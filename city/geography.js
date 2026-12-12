@@ -61,7 +61,7 @@ function drawMap(canvas,{paths,points,position,yaw,route}){
 }
 
 export function bindGeography({enterCity,leaveCity}){
-  const world=id('world'),canvas=id('view'),action=id('action'),turn=id('turn'),lesson=id('lesson'),pad=id('pad');
+  const world=id('world'),canvas=id('view'),action=id('action'),pad=id('pad');
   const stationLabel=id('station-label'),board=id('city-board');
   const windows=id('ride-windows'),pause=id('ride-pause');
   const windowButtons=[...windows.querySelectorAll('[data-ride-view]')];
@@ -70,7 +70,7 @@ export function bindGeography({enterCity,leaveCity}){
   const names={taichung:'臺中中區',changhua:'彰化市'};
   const previous=read();
   let state=previous,city,parkedCity,view,active=false,open=!!previous?.mapOpen,frame=0,last=0,pointer;
-  let destination=previous?.destination||'',showRoute=!!previous?.showRoute,turnMessage=false;
+  let destination=previous?.destination||'',showRoute=!!previous?.showRoute;
   let rideAngle='right',glance=0,paused=false,restoreMapAfterRide=false;
   const held=new Map(),keys=new Set();
   const resize=new ResizeObserver(()=>{if(active)render();});resize.observe(canvas);
@@ -159,7 +159,7 @@ export function bindGeography({enterCity,leaveCity}){
     const across=destination&&explorationPlaces[destination].area!==area;
     const note=active&&state.mode!=='walk'?'藍色箭頭是列車，沿山線依序停靠。':across?'先到'+explorationPlaces[endpoints[area]].name+'，搭台鐵前往目的地。'
       :city&&!active?'藍色箭頭是你。往東走出舊站廣場，接上現役臺中車站步道。'
-      :'藍色箭頭是你。站前與扇步道採教學縮尺。';
+      :'藍色箭頭是你。站前與站區步道採教學縮尺。';
     setText(id('map-note'),note);
     const county=area==='taichung'?'B':'N';
     id('atlas').href='/learning-lab-explore/knowledge-island/world.html?'+new URLSearchParams({county,journey:'resume'});
@@ -174,19 +174,17 @@ export function bindGeography({enterCity,leaveCity}){
     const other=explorationPlaces[endpoints[side]].name;
     const nearPoint=districtStops[area].find(([node])=>gap(local,network.nodes[node])<2.1)?.[1];
     const atPlatform=!ride&&arrivedAt(network.nodes.platform);
-    const atRoundhouse=area==='changhua'&&!ride&&arrivedAt(network.nodes.roundhouse,1.65);
     const location=state.mode==='arrived'?other+'・月台':ride?'台鐵山線・區間車':atPlatform?station+'・月台':
-      atRoundhouse?'彰化扇形車庫':nearPoint||names[area]+(area==='taichung'?'・車站步道':'・扇步道');
+      nearPoint||names[area]+(area==='taichung'?'・車站步道':'・站區步道');
     setText(id('location'),location);
     const note=state.mode==='arrived'?'列車已停妥。':ride?(ride.stopped?'停靠 ':'下一站 ')+(ride.stopped?ride.station.name:ride.next.name)+' · '+sceneryCue(ride):
-      turnMessage?'車臺已轉動。觀察中央軌道改接哪一條庫道。':
-      atPlatform?'月台可搭台鐵山線區間車。':atRoundhouse?'可轉動中央車臺。':
+      atPlatform?'月台可搭台鐵山線區間車。':
       '方向鍵或畫面按鈕步行，拖曳可轉向。';
     setText(id('status'),note);
     const actionLabel=state.mode==='arrived'?'在'+other+'下車':atPlatform?'搭區間車往'+(area==='taichung'?'彰化':'臺中'):'';
     setText(action,actionLabel);
     action.hidden=!actionLabel;
-    turn.hidden=!atRoundhouse;lesson.hidden=!atRoundhouse;pad.hidden=!!ride;
+    pad.hidden=!!ride;
     windows.hidden=!ride;
     windows.classList.toggle('ride-at-platform',state.mode==='arrived');
     pause.hidden=state.mode!=='ride';
@@ -224,7 +222,7 @@ export function bindGeography({enterCity,leaveCity}){
     const position=network.nodes[start.node];
     const path=network.paths[0];
     const next=network.nodes[start.node==='platform'?path[start.area==='taichung'?path.length-2:1]:
-      start.area==='taichung'?'city':'3121763991'];
+      'city'];
     const snapshot=options.resume?read():null;
     state=snapshot??{area:start.area,x:position[0],z:position[1],yaw:heading(position,next),seconds:0,mode:'walk'};
     if(snapshot){
@@ -233,9 +231,9 @@ export function bindGeography({enterCity,leaveCity}){
     }
     if(options.board){
       state.mode='ride';
-      if(!destination||explorationPlaces[destination]?.area==='taichung')setDestination('changhua-roundhouse');
+      if(!destination||explorationPlaces[destination]?.area==='taichung')setDestination('3360');
     }
-    if(!destination)setDestination(state.area==='taichung'?'3300':'changhua-roundhouse');
+    if(!destination)setDestination(state.area==='taichung'?'3300':'3360');
     routeButton.setAttribute('aria-pressed',String(showRoute));
     setText(routeButton,showRoute?'關閉建議路線':'開啟建議路線');
     if(state.area==='taichung'&&state.mode==='walk'){
@@ -247,7 +245,7 @@ export function bindGeography({enterCity,leaveCity}){
     try{view??=geographyView(canvas,window.ISLAND_COUNTIES);}
     catch{return false;}
     if(city)parkedCity=city;
-    active=true;city=null;turnMessage=false;
+    active=true;city=null;
     enterCity();
     world.hidden=false;sources.hidden=false;board.hidden=true;stationLabel.hidden=true;toggle.hidden=false;
     address(true);
@@ -255,12 +253,11 @@ export function bindGeography({enterCity,leaveCity}){
     else showMap(open,false);
     render();storePose();
     if(state.mode==='ride')schedule();
-    if(options.resume&&!lesson.hidden)lesson.focus({preventScroll:true});
-    else focusView();
+    focusView();
     return true;
   }
   function exit(pose){
-    storePose();active=false;world.hidden=true;clear();turnMessage=false;
+    storePose();active=false;world.hidden=true;clear();
     leaveCity(pose??parkedCity??stationCourt);
     parkedCity=null;
     if(!pose)address(false);
@@ -268,7 +265,7 @@ export function bindGeography({enterCity,leaveCity}){
   }
   function updateCity(pose,projected,available){
     if(active)return;
-    const onSite=available&&pose.mode==='walk'&&!pose.flying&&!pose.legacyRail&&taichungMapArea(pose.x,pose.z);
+    const onSite=available&&pose.mode==='walk'&&!pose.flying&&taichungMapArea(pose.x,pose.z);
     city=onSite?pose:null;
     const stage=onSite?taichungStationStage(pose.x,pose.z):'';
     toggle.hidden=!city;
@@ -306,7 +303,7 @@ export function bindGeography({enterCity,leaveCity}){
       const [x,z]=network.nodes.platform;
       const next=network.nodes[network.paths[0][area==='changhua'?1:network.paths[0].length-2]];
       Object.assign(state,{area,x,z,yaw:heading([x,z],next),mode:'walk',seconds:0});
-      if(!destination||['3300','3360'].includes(destination))setDestination(area==='changhua'?'changhua-roundhouse':'old-taichung-station');
+      if(!destination||['3300','3360'].includes(destination))setDestination(area==='changhua'?'3360':'old-taichung-station');
       showMap(restoreMapAfterRide||open,false);
       if(area==='taichung'){
         exit(stationToCity(x,z,state.yaw));
@@ -322,8 +319,6 @@ export function bindGeography({enterCity,leaveCity}){
     }
     clear();render();storePose();focusView();schedule();
   };
-  turn.onclick=()=>{if(active&&state.area==='changhua'&&view?.turn()){turnMessage=true;render();}};
-  lesson.onclick=storePose;
   window.addEventListener('pagehide',storePose);
   window.addEventListener('blur',clear);
   canvas.addEventListener('blur',()=>keys.clear());
@@ -345,7 +340,6 @@ export function bindGeography({enterCity,leaveCity}){
     const {canWalk}=networks[state.area];
     if(canWalk([state.x+dx,state.z]))state.x+=dx;
     if(canWalk([state.x,state.z+dz]))state.z+=dz;
-    turnMessage=false;
   }
   function animate(time){
     frame=0;

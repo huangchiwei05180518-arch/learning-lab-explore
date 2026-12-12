@@ -16,7 +16,6 @@ import {civicPlaces,canWalkCivic} from './civic-district.js?v=city-taichung-2-ci
 import {civicRoomById,civicRoomWalkDecision} from './civic-rooms.js?v=city-civic-interiors-1';
 import {OBSERVATIONS, SCENES} from '../ecology-profile-data.js';
 import {canWalkLandscape,walkingHeight} from './terrain.js?v=city-seabed-2';
-import {railWalkable} from './central-rail-route.js';
 
 const habitatLayout = [
   ['estuary','河口',65,19,'estuary',[61,26,-.24,-.16]], ['coast','岩岸潮間帶',104,26,'rock',[102,30,-2.36,-.14]],
@@ -116,7 +115,7 @@ function canWalkTransport(x,z){
   })) || (x>=-43&&x<=-18.7&&z>=56&&z<=76)
     || (x>=-10.6&&x<=12.6&&z>=59&&z<=80.5);
 }
-export function canWalkExtended(x,z,legacyRail=true) {
+export function canWalkExtended(x,z) {
   if(hospitalBlocked(x,z)||courtBlocked(x,z)||marketBlocked(x,z)||serviceObstacle(x,z)||forecourtRestBlocked(x,z))return false;
   const metro=metroFoot(x,z);if(metro!==null)return metro;
   const wafer=waferWalkDecision(x,z);if(wafer!==null)return wafer;
@@ -139,7 +138,7 @@ export function canWalkExtended(x,z,legacyRail=true) {
   for(const {bounds:[left,right,north,south]} of transportSolids){
     if(x>left-.1&&x<right+.1&&z>north-.1&&z<south+.1)return false;
   }
-  return (legacyRail&&railWalkable(x,z)) || canWalkTransport(x,z) || canWalkCivic(x,z) || canWalkLandscape(x,z)
+  return canWalkTransport(x,z) || canWalkCivic(x,z) || canWalkLandscape(x,z)
     || (x>=-33 && x<=17 && z>=14 && z<=32)
     || (x>=-33 && x<=-15 && z>=1 && z<=14)
     || (z>=11.8 && z<=17 && Math.abs(x)<=17);

@@ -45,7 +45,6 @@
       place('gaomei','高美濕地','nature','wetland','比較退潮後露出的泥灘與漲潮的水面。','要在露出的泥面觀察底棲小動物，哪個時段通常更有機會？',['退潮後泥灘露出時','泥灘已被潮水蓋住時'],'退潮後泥灘較容易從岸上觀察。實際潮時與開放狀況，應依現地公告。',{related:['河口與潮位','../ecology-profile.html?scene=ecosystem-estuary']})
     ]],
     N: ['中部','https://tourism.chcg.gov.tw/',[
-      place('changhua-roundhouse','彰化扇形車庫','industry','rail','中央平台可以轉向不同放射狀庫道。','要讓同一條進車線銜接另一條庫道，應該改變什麼？',['轉車臺對準的方向','整座扇形車庫的位置'],'中央轉車臺轉動後才會和特定軌道對齊，讓機車可從同一處分流。'),
     ]],
     M: ['中部','https://www.nantou.gov.tw/',[
       place('sun-moon-lake','日月潭','nature','lake','在同一湖岸切換水線，沿緩坡看露出地面的寬度。','同樣升高一些水位，哪種岸坡通常淹到更遠的水平距離？',['緩斜岸坡','很陡的岸坡'],'緩坡的地面高度升得慢。同樣的垂直水位變化，會讓水線沿緩坡移得更遠。',{source:'https://www.sunmoonlake.gov.tw/',related:['湖泊水線教具','../ecology-profile.html?scene=ecosystem-lake']}),
@@ -112,6 +111,7 @@
     ]]
   };
 
+  window.ISLAND_REGIONS = Object.fromEntries(Object.entries(groups).map(([code,[region]])=>[code,region]));
   window.ISLAND_LANDMARKS = Object.entries(groups).flatMap(([county, [region, portal, entries]]) =>
     entries.map(entry => ({...entry, county, region, source: entry.source ?? portal})));
 })();

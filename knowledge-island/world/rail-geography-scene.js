@@ -1,9 +1,8 @@
 import * as T from '../../vendor/three.module.js';
 import {countyShapes} from './world-scenes.js';
-import {block,cylinder,tree} from './model-kit.js';
-import {makeLandmark} from './landmark-models.js';
+import {block,cylinder} from './model-kit.js';
 import {geoLandmarks,railSegments,railStations} from './central-rail-geodata.js?v=landmark-catalog-2';
-import {mapPoint,mapScale,origin,walks} from './rail-geography-route.js';
+import {mapPoint,mapScale,origin} from './rail-geography-route.js';
 
 const tones={grass:0xa7b388,stone:0xe9dabe,path:0x398276,asphalt:0x515f60,roof:0x375453,glass:0x6f9e99,shade:0xc9ceba,white:0xf7ead7,rail:0x665d50};
 
@@ -75,12 +74,6 @@ export function makeGeography(counties){
   return {scene,train};
 }
 
-function rails(scene,x,z,length){
-  block(scene,x,.017,z,2.4,.06,length,0xb1a087);
-  for(let offset=-length/2+.5;offset<length/2;offset+=.88)block(scene,x,.065,z+offset,2.04,.09,.16,0x8c7258);
-  for(const side of [-1,1])block(scene,x+side*.64,.151,z,.115,.115,length,0x535b5b);
-}
-
 export function modernStation(scene,x,z,large){
   const {stone,roof,glass,shade,white}=tones;
   const width=large?14:11;
@@ -97,42 +90,4 @@ export function modernStation(scene,x,z,large){
     block(scene,x+side*2.14,.104,z,.13,.03,8,0xc59653);
     block(scene,x+side*2.33,1.04,z+1.7,.19,2.05,.23,roof);
   }
-}
-
-export function makeWalkingArea(area){
-  const scene=daylight(0xcadbd2);
-  scene.fog=new T.FogExp2(0xd3ded4,.014);
-  block(scene,0,-.25,0,130,.5,123,tones.grass);
-  block(scene,0,.022,16,57,.044,9,tones.asphalt);
-  for(const x of [-22,-17,-12,-7,-2,3,8,13,18,23])block(scene,x,.049,16,2.8,.01,.085,tones.white);
-  for(const [x,z,size] of [[-18,8,1.15],[-21,-8,1.2],[21,11,1.3],[19,-15,1.05],[-13,-17,1.15],[9,18,1.1]])tree(scene,x,z,size,{tint:0x779674});
-  for(const x of [-26,-19,21,27]){
-    block(scene,x,1.7,-30,5.1,3.4,6.1,x%2?0xac9385:0xc5b4a3);
-    block(scene,x,3.53,-30,5.4,.36,6.3,tones.roof);
-  }
-  let roundhouse;
-  if(area==='taichung'){
-    block(scene,1,.034,1,33,.068,26,tones.stone);
-    const old=makeLandmark('old-taichung-station');
-    old.object.position.set(-8,.11,-8);scene.add(old.object);
-    modernStation(scene,15,-13,true);
-    block(scene,18.5,.11,-11.5,10.2,.23,27,tones.stone);
-    rails(scene,22.7,-13.6,34);
-    const train=trainModel(.72);train.position.set(22.7,.12,-10.2);scene.add(train);
-  }else{
-    block(scene,-2,.035,14,13,.07,17,tones.stone);
-    modernStation(scene,-3,21,false);
-    rails(scene,-12,-1,55);
-    const train=trainModel(.72);train.position.set(-12,.12,15);scene.add(train);
-    for(const x of [-9,-7,-1,8,13]){
-      block(scene,x,.44,1.7,1.65,.88,.65,0xb2a58e);
-      tree(scene,x,1.7,.5,{height:.78,tint:0x78916c});
-    }
-    roundhouse=makeLandmark('changhua-roundhouse');
-    roundhouse.object.position.set(4,.11,-28);scene.add(roundhouse.object);
-    block(scene,4,.046,-24,24,.09,20,0xa7a897);
-  }
-  ribbon(scene,walks[area],.076,2.45,tones.stone,.03);
-  ribbon(scene,walks[area],.099,.13,tones.path,.02);
-  return {scene,roundhouse};
 }

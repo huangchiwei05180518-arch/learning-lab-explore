@@ -35,13 +35,6 @@
 .pad button{touch-action:none;user-select:none;-webkit-user-select:none;min-height:42px;color:white;background:#213e39eb;border:1px solid #d6e3d5;border-radius:7px;font-size:1.1rem}
 .pad button:first-child{grid-column:2}.pad button:nth-child(2){grid-column:1}
 .scene-tools{background:#e9ece1;border-top:1px solid #bbc8b9;min-height:40px;padding:5px 17px;display:flex;align-items:center;justify-content:space-between;gap:10px;color:#455b50;font-size:.85rem}
-.city-rail-tour{gap:.4rem .85rem;flex-wrap:wrap}
-.city-rail-tour p{margin:0;max-width:62ch}
-.city-rail-tour-actions{display:flex;gap:.28rem;flex-wrap:wrap;align-items:center}
-.city-rail-tour-actions button,.city-rail-tour-actions a{display:inline-flex;align-items:center;min-height:44px;padding:.2rem .6rem;border:1px solid #9daf9f;background:#fbfaf3;color:#183d37;border-radius:7px;font-weight:650}
-.city-rail-tour-actions a{text-decoration:none}
-.city-rail-tour-actions button:hover,.city-rail-tour-actions a:hover{background:#dce9dd}
-@media(max-height:455px){.city-rail-tour-actions button,.city-rail-tour-actions a{padding-inline:.38rem}}
 .dialog-head button,.retry{background:transparent;color:inherit;border:1px solid #a9b8aa;border-radius:6px;padding:5px 12px;font-weight:650}
 .hall-directory{padding:clamp(22px,3vw,40px) 0 36px}
 .hall-directory h2{font-size:clamp(1.35rem,2vw,1.8rem);letter-spacing:-.04em;margin:0 0 14px}
@@ -335,7 +328,7 @@ body:has(.scene.scene-expanded){overflow:hidden}
 .experiment-focus .focused-title h1{font-size:clamp(1.42rem,3.8vw,2.25rem);line-height:1.2;margin:.25rem 0}
 .experiment-focus .focused-title a{font-weight:700}
 .experiment-focus .city-shell{padding-top:clamp(.75rem,2vw,1.4rem)}
-.experiment-focus .city-title,.experiment-focus .hall-directory,.experiment-focus #ribbon-guide,.experiment-focus .city-map,.experiment-focus #plaza,.experiment-focus #walk,.experiment-focus #markers,.experiment-focus .pad,.experiment-focus #campus-wayfinding,.experiment-focus #campus-reading-dock,.experiment-focus #city-rail-tour,.experiment-focus #geo-map-toggle,.experiment-focus .city-hud,.experiment-focus #geo-city-board,.experiment-focus #view-location,.experiment-focus #city-place-controls:not([data-city-landmark="metro-station"]),.experiment-focus .city-space-tabs,.experiment-focus .city-page-end{display:none!important}
+.experiment-focus .city-title,.experiment-focus .hall-directory,.experiment-focus #ribbon-guide,.experiment-focus .city-map,.experiment-focus #plaza,.experiment-focus #walk,.experiment-focus #markers,.experiment-focus .pad,.experiment-focus #campus-wayfinding,.experiment-focus #campus-reading-dock,.experiment-focus #geo-map-toggle,.experiment-focus .city-hud,.experiment-focus #geo-city-board,.experiment-focus #view-location,.experiment-focus #city-place-controls:not([data-city-landmark="metro-station"]),.experiment-focus .city-space-tabs,.experiment-focus .city-page-end{display:none!important}
 
 .experiment-focus #lab-article-return,.experiment-focus .lab-secondary a{display:none!important}
 

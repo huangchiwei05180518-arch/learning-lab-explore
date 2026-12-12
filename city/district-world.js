@@ -24,7 +24,6 @@ import {buildMallPassage} from './mall-world.js?v=city-ground-1';
 import {urbanWalkwaySurfaces} from './urban-walkway.js?v=city-ground-1';
 import {buildTransport,transportLinks} from './transport-districts.js?v=city-ground-1';
 import {buildCivic,civicGround} from './civic-district.js?v=city-ground-1';
-import {buildRailWalk} from './central-rail-route.js';
 import * as T from '../vendor/three.module.js';
 import {moonDeck,observationPosition} from './districts.js?v=central-rail-1';
 import {coastline,habitatTrails,landscape,riverLevel,riverWidth,riverX,seaLevel,seaTrail,terrainHeight,walkingHeight} from './terrain.js?v=city-seabed-2';
@@ -312,13 +311,7 @@ function spaced(points) {
   return samples;
 }
 
-export function legacyRailMeshes(){
-  const meshes=[];
-  buildRailWalk(builder(meshes));
-  return meshes;
-}
-
-export function trailMeshes(includeLegacyRail=true){
+export function trailMeshes(){
   const list=[], b=builder(list), {west,north}=landscape;
   const east=landscape.east+40, south=landscape.south+24;
   const bands=new Map();
@@ -387,7 +380,6 @@ export function trailMeshes(includeLegacyRail=true){
   buildFireLookout(b,(vertices,color)=>surface(list,vertices,color));
   drawAviationWalk(b);
   buildStationGround(b,(vertices,color)=>surface(list,vertices,color));
-  if(includeLegacyRail)buildRailWalk(b);
   buildMallPassage(b);
   urbanWalkwaySurfaces((vertices,color)=>surface(list,vertices,color),transportLinks);
   drawShoreRoute((vertices,color)=>surface(list,vertices,color));

@@ -1,7 +1,6 @@
 // 與彰化鄉鎮市界共用投影。位置依觀光資料及 OpenStreetMap 地物校正（ODbL）。
 // bearing 為模型正面／園區入口從北方順時針量得的概略角度。
 export const changhuaPlaces=[
-  {"id":"changhua-roundhouse","name":"彰化扇形車庫","district":"彰化市","town":"10007010","point":[52947.2,134537.6],"bearing":163,"width":95,"kind":"building","orientation":"從庫門扇面朝向轉車臺","source":"https://www.changhua.gov.tw/RowContent/61","orientationSource":"https://www.openstreetmap.org/way/220285048"},
   {"id":"xingxian-academy","name":"員林興賢書院","district":"員林市","town":"10007100","point":[56420.4,148656.1],"bearing":193,"width":37,"kind":"building","orientation":"書院前庭、員林公園側","source":"https://media.taiwan.net.tw/zh-tw/portal/travel/details/attraction_376470000a_000105","orientationSource":"https://www.openstreetmap.org/way/542567939"},
   {"id":"daodong-academy","name":"和美道東書院","district":"和美鎮","town":"10007030","point":[48233.3,131673.7],"bearing":188,"width":57,"kind":"building","orientation":"經前埕朝和光路一側，依園區輪廓估計","source":"https://media.taiwan.net.tw/zh-tw/portal/travel/details/attraction_376470000a_000011","orientationSource":"https://www.openstreetmap.org/way/399018096"},
   {"id":"geli-barracks","name":"蛤蜊兵營","district":"線西鄉","town":"10007040","point":[43809.5,128086.9],"bearing":210,"width":94,"kind":"site","orientation":"沿宿舍長軸朝向南側出入口，依園區輪廓估計","source":"https://media.taiwan.net.tw/zh-tw/portal/travel/details/attraction_376470000a_000625","orientationSource":"https://www.openstreetmap.org/way/754502420"},

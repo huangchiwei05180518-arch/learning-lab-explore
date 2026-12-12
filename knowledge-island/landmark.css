@@ -9,7 +9,6 @@ a{color:#dcf0cc;text-underline-offset:.2em}
 .site-header span{color:var(--sub);font-size:.88rem}
 .site-header a,footer a{display:inline-flex;align-items:center;min-height:44px;font-weight:680}
 .site-header a{white-space:nowrap}
-#back-rail-tour{color:var(--bright)}
 main{width:min(100% - 2rem,66rem);margin:auto;padding:clamp(.8rem,2.7vw,2.25rem) 0}
 .intro{display:grid;gap:.35rem;margin-bottom:clamp(.65rem,2vw,1.4rem)}
 #location{color:var(--bright);font-size:.88rem;letter-spacing:.06em}

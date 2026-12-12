@@ -18,7 +18,7 @@ for(const name of ['北部','中部','南部','東部','離島']){
   const group=document.createElement('optgroup');
   group.label=name;
   for(const [code,entries] of groups){
-    if(entries[0].region===name)group.append(new Option(counties[code].name,code));
+    if((window.ISLAND_REGIONS?.[code]??entries[0]?.region)===name)group.append(new Option(counties[code].name,code));
   }
   countyMenu.append(group);
 }
@@ -30,9 +30,7 @@ const worldCamera=byId('world-camera');
 const walkReturn=byId('world-visit-return'),compass=byId('world-visit-compass');
 const hospital=hospitalUI({canvas, engine:()=>engine});
 const headings=['北','東北','東','東南','南','西南','西','西北'];
-const initialQuery=new URLSearchParams(location.search);
 const mainMap=document.body.dataset.experience!=='campus';
-const resumeTrip=initialQuery.get('journey')==='resume';
 const campusStandalone=document.body.dataset.experience==='campus';
 const campusRoom=byId('campus-room'), campusFrame=byId('campus-experience');
 const campusPlaces=Object.freeze([
@@ -68,7 +66,6 @@ function enterCampus(){
   document.title='中央學習區｜知識站';
   byId('world-stops').hidden=false;
   byId('world-stops').setAttribute('aria-label','中央廣場的兩座館');
-  byId('world-rail-geography').hidden=true;
   status.textContent='中央廣場 · 左邊是實驗館，右邊是體育館';
   walk.hidden=!engine;worldCamera.hidden=!engine;
   canvas.hidden=!engine;fallback.hidden=Boolean(engine);
@@ -225,7 +222,6 @@ function startVisit(place,saveAddress){
 function showWalking(title){
   countyAtlas.showControls(false);
   byId('world-stops').hidden=true;
-  byId('world-rail-geography').hidden=true;
   worldCamera.hidden=true;
   for(const item of [walk,walkReturn,compass])item.hidden=false;
   byId('world-title').textContent=title;
@@ -295,7 +291,6 @@ function load(code, at='', historyMode, town='', requestedVisit=false, requested
     placeId='';
     byId('world-title').textContent=countyCode?counties[countyCode].name+'｜知識島':'知識島 3D 地圖';
     document.title=byId('world-title').textContent;
-    byId('world-rail-geography').hidden=true;
     byId('world-stops').hidden=true;
     walk.hidden=true;
     worldCamera.hidden=!engine;
@@ -337,11 +332,6 @@ function load(code, at='', historyMode, town='', requestedVisit=false, requested
   closeAtlas.hidden=!countyCode;
   byId('world-stops').hidden=!countyCode;
   byId('world-city').hidden=true;
-  const railGeography=byId('world-rail-geography');
-  railGeography.hidden=Boolean(countyCode)&&!['B','N'].includes(countyCode);
-  const point=countyCode==='N'?'3360':'old-taichung-station';
-  railGeography.href='../knowledge-city.html?'+new URLSearchParams(resumeTrip?{world:'central'}:{world:'central',point});
-  railGeography.textContent=resumeTrip?'繼續 3D 試走':countyCode==='N'?'從彰化車站開始探索':'進入臺中—彰化 3D 試走';
   byId('world-mechanism').replaceChildren();
   fallback.hidden=Boolean(engine);
   canvas.hidden=!engine;

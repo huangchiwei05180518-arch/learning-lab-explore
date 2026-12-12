@@ -5,7 +5,6 @@ import {taichungPlaces} from './taichung-landmarks.js?v=landmark-catalog-2';
 export const geoLandmarks=[
   ...taichungPlaces.filter(place=>['old-taichung-station','ntmofa','gaomei'].includes(place.id))
     .map(({id,district,point,source})=>({id,county:'B',district,point,source})),
-  {"id":"changhua-roundhouse","county":"N","district":"彰化市","point":[52954.4,134530.7],"source":"https://www.changhua.gov.tw/RowContent/61"},
 ];
 export const railStations=[
   {"id":"3300","name":"臺中","point":[67887.0,128886.8]},

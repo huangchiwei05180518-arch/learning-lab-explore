@@ -45,10 +45,7 @@ export const walkAreas={
       "turn":[52890.2, 134603.4],
       "3121763964":[52900.7, 134589.7],
       "3121763963":[52902.7, 134584.0],
-      "roundhouse-fork":[52903.9, 134571.2],
-      "3121763992":[52933.4, 134572.4],
-      "3121763991":[52933.9, 134568.5],
-      "roundhouse":[52954.8, 134548.1],
+      "north-fork":[52903.9, 134571.2],
       "station-square":[52815.7, 134996.3],
       "front-street":[52831.1, 135010.4],
       "3121763961":[52907.1, 134559.4],
@@ -56,9 +53,9 @@ export const walkAreas={
       "north-path":[52913.1, 134536.6],
     },
     paths:[
-      ["platform", "station-exit", "2218235940", "3874630011", "skybridge", "rear-station", "8268736777", "8268736778", "8268736779", "green-corridor", "8268736781", "3124338634", "hub", "park", "turn", "3121763964", "3121763963", "roundhouse-fork", "3121763992", "3121763991", "roundhouse"],
+      ["platform", "station-exit", "2218235940", "3874630011", "skybridge", "rear-station", "8268736777", "8268736778", "8268736779", "green-corridor", "8268736781", "3124338634", "hub", "park", "turn", "3121763964", "3121763963", "north-fork"],
       ["station-exit", "station-square", "front-street"],
-      ["roundhouse-fork", "3121763961", "3121763960", "north-path"],
+      ["north-fork", "3121763961", "3121763960", "north-path"],
     ]
   },
 };

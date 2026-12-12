@@ -303,17 +303,6 @@ export const models = {
     }
     for(let i=0;i<9;i++)rock(g,i*1.27-5.7,.03,3.36+Math.sin(i)*.65,.43,.105,.26,i);
   },
-  'changhua-roundhouse'(g){
-    const turntable=new T.Group();
-    cylinder(g,0,.21,1.35,2.1,.42,c.stone,{sides:30});
-    tracks(turntable,0,0,3.8);turntable.position.set(0,.34,1.35);g.add(turntable);
-    for(let i=-3;i<=3;i++){
-      const angle=i*.31,x=Math.sin(angle)*6.3,z=1.35-Math.cos(angle)*6.3;
-      const bay=new T.Group();building(bay,0,0,2.0,3.55,2.45,{body:c.brick,cap:c.roof,kind:'gable',windows:0});
-      tracks(bay,0,2.1,4.5);bay.position.set(x,0,z);bay.rotation.y=-angle;g.add(bay);
-    }
-    return {name:'轉動車臺',move(steps=1){turntable.rotation.y+=.31*steps;}};
-  },
   'sun-moon-lake'(g){
     woodedPonds(g,{round:true});rock(g,.92,.32,.14,1.12,.39,1.33,1);
     roof(g,-4.65,1.42,-2,2.4,2.47,.82,c.roof,'hip');

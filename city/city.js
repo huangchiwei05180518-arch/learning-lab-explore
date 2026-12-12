@@ -17,16 +17,12 @@ import {halls as rooms, hallAt} from './places.js?v=city-gym-scale-1';
 import {setupFullscreen} from './fullscreen.js?v=city-terrain-1';
 import {createCityExpansion} from './expansion.js?v=featured-directory-1';
 import {stationCourt,taichungMapArea} from './geography-route.js?v=taichung-stations-1';
-import {railWalkStage} from './central-rail-route.js?v=rail-lesson-return-1';
 
 const $=id=>document.getElementById(id);
 const viewer=$('viewer'),canvas=$('world'),poster=$('view-poster'),markers=$('markers');
 const walkButton=$('walk'),plaza=$('plaza'),nearButton=$('near-action'),pad=viewer.querySelector('.pad');
 const biaLook=$('bia-look'),biaPin=$('bia-machine-pin');
 const railButton=$('rail-action'),railLive=$('rail-live'),railControls=$('rail-controls'),campusWay=$('campus-wayfinding');
-const railTourBar=$('city-rail-tour'),railTourNote=$('city-rail-tour-note');
-const railTourOut=$('city-rail-tour-out'),railTourBack=$('city-rail-tour-back'),railTourStop=$('city-rail-tour-stop');
-const railTourTurn=$('city-rail-tour-turn'),railTourLesson=$('city-rail-tour-lesson');
 const readingDock=$('campus-reading-dock'),readingOpen=$('campus-reading-open');
 const stationName=id=>metroStations.find(station=>station.id===id)?.name||'';
 const dialog=$('exhibit'),body=$('exhibit-body'), locationLabel=$('location'),help=$('view-help');
@@ -40,9 +36,8 @@ const reduceMotion=matchMedia('(prefers-reduced-motion: reduce)');
 let animation=0, shotStart=null, lastDraw=0, firing=false, flight=840;
 const firstFlight=840, nextFlight=340;
 const cityArticleKey='city-double-slit-article-v1';
-const railLessonKey='knowledge-city-rail-lesson-v1';
 const cityQuery=new URL(location.href).searchParams;
-const initialExhibit=cityQuery.get('exhibit');
+const initialExhibit=cityQuery.get('exhibit')||(cityQuery.has('rail-tour')?'old-taichung-station':null);
 const initialLab=initialExhibit==='double-slit';
 const focusedTitles={'double-slit':'電子雙縫模擬','observatory-sky':'臺中星空望遠鏡'};
 const focused=cityQuery.get('view')==='experiment'&&Object.hasOwn(focusedTitles,initialExhibit);
@@ -76,10 +71,6 @@ try{
 const worldEntry=cityQuery.get('world')==='central';
 const worldPoint=cityQuery.get('point');
 let worldModule,worldApp;
-const initialRailTour=cityQuery.get('rail-tour')==='1'&&!history.state?.railTourEntered;
-const returningRailLesson=history.state?.railLessonOpened===true||
-  (cityQuery.get('rail-tour')==='return'&&!history.state?.railLessonReturned);
-let focusRailLesson=returningRailLesson;
 const museumEntry=initialExhibit==='museum-ribbon'||initialExhibit==='museum-shadow';
 const initialMetro=initialExhibit==='metro-centre';
 const teachingEntry=['old-taichung-station','fire-station'].includes(initialExhibit);
@@ -134,9 +125,9 @@ function openWorld(){
 }
 function reportWorldPose(pose,projected){
   if(focused)return;
-  const available=!cameraMode&&!dialog.open&&!expansion.active&&!state.rail?.aboard&&!state.shuttle?.aboard&&!state.railPilotDirection;
+  const available=!cameraMode&&!dialog.open&&!expansion.active&&!state.rail?.aboard&&!state.shuttle?.aboard;
   if(worldApp){worldApp.updateCity({...pose},projected,available);return;}
-  if(available&&pose.mode==='walk'&&!pose.flying&&!pose.legacyRail&&taichungMapArea(pose.x,pose.z)){
+  if(available&&pose.mode==='walk'&&!pose.flying&&taichungMapArea(pose.x,pose.z)){
     openWorld().then(app=>app?.updateCity(engine?.snapshot()??pose,projected,available));
   }
 }
@@ -149,48 +140,6 @@ $('city-scene').addEventListener('keydown',event=>{
   if(event.key==='Escape'&&!dialog.open&&expansion.closeMenu?.(true))event.preventDefault();
 });
 function setText(node,text){if(node.textContent!==text)node.textContent=text;}
-const pilotLocations={station:'舊臺中車站・站前',taichung:'臺中・鐵道步道',changhua:'彰化・鐵道步道',roundhouse:'彰化扇形車庫'};
-function showRailTour(next){
-  const stage=next.railPilot, moving=next.railPilotDirection, arrived=stage==='roundhouse'&&!moving;
-  const fallback=!engine&&((initialRailTour&&next.district==='old-taichung-station')||(returningRailLesson&&!interacted));
-  railTourBar.hidden=!!cameraMode||expansion.active||(!fallback&&!(engine&&stage));
-  if(railTourBar.hidden)return;
-  railTourOut.hidden=fallback||!!moving||arrived;
-  railTourBack.hidden=fallback||!!moving||stage==='station';
-  railTourStop.hidden=!moving;
-  railTourTurn.hidden=!arrived||next.railPilotLoad!=='ready';
-  railTourLesson.hidden=!arrived&&!fallback;
-  const note=fallback?(booting?'正在載入鐵道路線。':'這個瀏覽器無法顯示 3D，可開啟扇形車庫教學。'):moving==='back'?'沿青綠線回舊臺中車站。':moving==='out'?
-    (stage==='changhua'||stage==='roundhouse'?'已進入彰化區域，前方是扇形車庫。':'沿青綠線往彰化。'):
-    arrived?(next.railPilotLoad==='failed'?'車庫模型未載入，可先看教學。':next.railPilotLoad!=='ready'?'正在載入車庫模型。':
-      next.railPilotTurns?'車臺已轉動 '+next.railPilotTurns+' 次。看看軌道對準哪一個庫道。':'看看放射狀的庫道，再轉動中央車臺。'):
-    stage==='station'?'沿站前的青綠標線往彰化。這是一條縮短距離的教學步道。':'沿青綠線走，或按下方按鈕繼續。';
-  setText(railTourNote,note);
-  if(focusRailLesson&&arrived&&next.railPilotLoad==='ready'){
-    focusRailLesson=false;
-    railTourLesson.scrollIntoView({block:'nearest',behavior:'instant'});
-    railTourLesson.focus({preventScroll:true});
-  }
-}
-railTourBar.addEventListener('click',event=>{
-  const guide=event.target.closest('button[data-rail-guide]');
-  if(guide&&engine){expansion.closeMenu?.();canvas.focus({preventScroll:true});engine.guideRailTour(guide.dataset.railGuide);}
-});
-railTourTurn.addEventListener('click',()=>engine?.turnRoundhouse());
-railTourLesson.addEventListener('click',event=>{
-  if(!engine||state.railPilot!=='roundhouse'||event.defaultPrevented||event.button!==0||event.altKey||event.ctrlKey||event.metaKey||event.shiftKey)return;
-  try{sessionStorage.setItem(railLessonKey,JSON.stringify(engine.snapshot()));}catch{}
-  history.replaceState({...history.state,railLessonOpened:true},'');
-});
-function markRailLessonReturned(){
-  history.replaceState({...history.state,railLessonOpened:false,railLessonReturned:true},'');
-}
-window.addEventListener('pageshow',event=>{
-  if(!event.persisted||!history.state?.railLessonOpened)return;
-  markRailLessonReturned();
-  focusRailLesson=true;
-  showRailTour(state);
-});
 function showState(next){
   state=next;
   const rail=next.rail, roadRide=next.shuttle, aboard=rail?.aboard||roadRide?.aboard;
@@ -212,9 +161,8 @@ function showState(next){
   const insideSports=Boolean(next.sports&&next.sports!=='入口外');
   expansion.sync(insideSports?{...state,district:''}:state,!!cameraMode);
   biaLook.hidden=!engine||!!cameraMode||!next.sports?.includes('健身房');
-  showRailTour(next);
   const previousWay=!cameraMode&&!expansion.active?(plazaParallaxNote(next.parallax)||marketNote(next.market)||courtNote(next.court)||campusWayNote(next.campusWay)||forecourtRestNote(next.publicRest)||centerWayNote(next.centerWay)) : '';
-  const wayNote=railTourBar.hidden?((!cameraMode&&!expansion.active&&(readingNote(next.readingNook)||fireLookoutNote(next.fireLookout)||museumShadowNote(next.museumShadow)))||previousWay):'';
+  const wayNote=((!cameraMode&&!expansion.active&&(readingNote(next.readingNook)||fireLookoutNote(next.fireLookout)||museumShadowNote(next.museumShadow)))||previousWay);
   readingDock.hidden=!engine||!!cameraMode||expansion.active||next.readingNook!=='read';
   setText(campusWay,wayNote);campusWay.hidden=!wayNote;
   viewer.classList.toggle('walking',!overview);
@@ -239,7 +187,7 @@ function showState(next){
   const stationLocation=next.taichungStation==='platform'?'現役臺中車站・月台':
     next.taichungStation==='approach'?'臺中・站前廣場':
     next.district==='old-taichung-station'&&!next.stationIndoor&&!next.flying?'舊臺中車站・站前':'';
-  setText(locationLabel,roadRide?.aboard?'教學接駁・'+(shuttleStops.find(s=>s.id===roadRide.to)?.name||''):aboard?'捷運・'+stationName(rail.at):pilotLocations[next.railPilot]||(!next.sports&&stationLocation)||(locationDetail?locationName+'・'+locationDetail:locationName));
+  setText(locationLabel,roadRide?.aboard?'教學接駁・'+(shuttleStops.find(s=>s.id===roadRide.to)?.name||''):aboard?'捷運・'+stationName(rail.at):(!next.sports&&stationLocation)||(locationDetail?locationName+'・'+locationDetail:locationName));
   const touch=matchMedia('(pointer:coarse)').matches;
   canvas.setAttribute('aria-label',cameraMode?'雙縫實驗 3D 裝置':'園區 3D 視野，可用方向鍵移動、拖曳轉向');
   if(focused&&!cameraMode)canvas.setAttribute('aria-label',focusedTitles[initialExhibit]+' 3D 場景');
@@ -268,13 +216,13 @@ function showState(next){
 function go(id,fromDirectory=false){
   if(worldApp?.active)worldApp.exit();
   if(state.rail?.aboard||state.shuttle?.aboard)return;
-  interacted=true;queuedPhysics=false;focusRailLesson=false;
+  interacted=true;queuedPhysics=false;
   expansion.closeMenu?.();
   expansion.leave();
   if(cameraMode)exitLab(false);
   if(engine)engine.go(id);
   else showState(id==='plaza'?{mode:'overview',hall:'plaza',near:null}:rooms[id]
-    ?{mode:'still',hall:id,near:id}:{mode:'still',hall:'plaza',near:null,district:id==='rail-tour-start'?'old-taichung-station':id});
+    ?{mode:'still',hall:id,near:id}:{mode:'still',hall:'plaza',near:null,district:id});
   if(fromDirectory && (viewer.getBoundingClientRect().top<0 || viewer.getBoundingClientRect().top>innerHeight*.6)){
     viewer.scrollIntoView({block:'start',behavior:'instant'});
   }
@@ -647,19 +595,13 @@ function lose3D(previous){
 showState(state);
 if(initialExhibit==='wafer-hall')go('wafer-hall');
 else if(observationEntry)go(observationEntry.id);
-else if(initialRailTour)showState({mode:'still',hall:'plaza',near:null,district:'old-taichung-station'});
 else if(saved?.mode==='still' && rooms[saved.hall])showState({mode:'still',hall:saved.hall,near:saved.hall});
 (async()=>{
   try{
     const {startWalk}=await import('./walk.js?v=city-ground-1');
     engine=startWalk(canvas,showState,lose3D,{cards:expansion.cards,onProjection:expansion.project,onPose:reportWorldPose,fixedExperiment:focused});
     if(observationEntry&&state.district===observationEntry.id)engine.setWater(observationEntry.id,initialWater);
-    if(returningRailLesson&&!interacted){
-      const pose=getSaved(railLessonKey);
-      if(!pose||railWalkStage(pose.x,pose.z)!=='roundhouse'||!engine.restore({...pose,legacyRail:true}))engine.go('rail-tour-roundhouse');
-      markRailLessonReturned();
-    }else if(initialRailTour&&!interacted){engine.go('rail-tour-start');history.replaceState({...history.state,railTourEntered:true},'');}
-    else if(worldEntry&&!interacted){
+    if(worldEntry&&!interacted){
       if(!engine.restore({mode:'walk',...stationCourt}))engine.go('old-taichung-station');
       const app=await openWorld();
       if(app&&worldPoint!=='old-taichung-station')app.activate(worldPoint,{resume:!worldPoint});

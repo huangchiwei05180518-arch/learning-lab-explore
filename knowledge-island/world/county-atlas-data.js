@@ -18,7 +18,6 @@ export const countyAtlases={
     code:'N',name:'彰化',allName:'彰化全縣',districtLabel:'鄉鎮市',
     districts:changhuaDistricts,extent:changhuaExtent,places:changhuaPlaces,makeLandmark:makeChanghuaLandmark,visits:changhuaVisits,
     boundaryName:'國土測繪中心鄉鎮市區界線',boundaryUrl:'https://data.gov.tw/dataset/7441',
-    overviewLink:['看臺中—彰化臺鐵地圖','./rail-geography.html?county=N'],
-    walkAt:'changhua-roundhouse',walkLink:['從彰化車站走到車庫','../knowledge-city.html?world=central&point=3360']
+    overviewLink:['進入知識島嶼','../knowledge-city.html']
   }
 };

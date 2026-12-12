@@ -56,23 +56,6 @@ function gardenBase(g,width,depth,color=lawn){
 }
 
 const models={
-  'changhua-roundhouse'(g){
-    const apron=new T.Group();g.add(apron);
-    cylinder(apron,0,.16,0,2.45,.32,0x888e86,{sides:36});
-    cylinder(apron,0,.32,0,2.17,.11,0x4e5e57,{sides:36});
-    tracks(apron,0,0,4.29,{gauge:.68});
-    for(let i=0;i<12;i++){
-      const bay=new T.Group();
-      if(i===5)openBuilding(bay,0,-8.6,1.47,3.45,2.20,{tone:0xcfb590,cap:0x54706f,height:.61,width:1.12});
-      else{
-        building(bay,0,-8.6,1.47,3.45,2.20,{body:0xcfb590,cap:0x54706f,height:.61,windows:0,door:false});
-        block(bay,0,1.09,-6.86,1.04,1.80,.12,c.darkGlass);
-      }
-      tracks(bay,0,-4.6,4.37,{gauge:.53});
-      bay.rotation.y=(i-5.5)*.188;g.add(bay);
-    }
-    tracks(g,0,4.56,4.77,{gauge:.68});
-  },
   'xingxian-academy'(g){
     gardenBase(g,10.6,12.3,walk);
     hall(g,-3.55,7.85,3.8,{tone:0xb55b40,cap:0x77635d,trim:0xbd8551});
