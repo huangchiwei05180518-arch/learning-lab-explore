@@ -1,0 +1,83 @@
+/* Presentation only: same map data and coordinates inside a stable, responsive viewbox. */
+:root{--frame-bg:#0f1d24;--panel-bg:rgba(14,27,34,.95);--frame-rule:#466268;--focus:#ffdf9e}
+html,body{min-block-size:100%;background:var(--frame-bg)}
+.island-shell{--dock-gap:.58rem;--panel-w:clamp(16rem,25vw,20rem);--drawer-h:clamp(9rem,42dvh,24rem);width:100%;max-width:none;block-size:100svh;min-block-size:12rem;margin:0;padding:0;display:grid;grid-template-rows:auto minmax(0,1fr) auto;isolation:isolate;background:var(--frame-bg)}
+.island-shell:fullscreen,.island-shell.is-expanded{block-size:100dvh;inline-size:100%;max-inline-size:none}
+.island-shell.is-expanded{position:fixed;inset:0;z-index:10}
+.island-bar{padding:.42rem clamp(.72rem,2.4vw,1.4rem);margin:0;display:flex;gap:.7rem;justify-content:space-between;align-items:center;border-block-end:1px solid #28434a}
+.island-bar-actions{display:flex;align-items:center;gap:.35rem}
+.island-bar-actions a.frame-button{text-decoration:none}
+.island-bar{position:relative;z-index:3}
+.island-ecology{position:relative}
+.island-ecology>summary{list-style:none}
+.island-ecology>summary::-webkit-details-marker{display:none}
+.island-ecology[open]>summary{background:#345058}
+.island-ecology-options{position:absolute;inset:calc(100% + .35rem) 0 auto auto;min-inline-size:max-content;display:grid;gap:.24rem;padding:.38rem;background:#13232b;border:1px solid var(--frame-rule);border-radius:.53rem;box-shadow:0 .4rem 1.2rem #06141660}
+.island-ecology-options a{display:flex;align-items:center;min-block-size:44px;padding-inline:.7rem;color:#e4efed;text-decoration:none;border-radius:.35rem}
+.island-ecology-options a:is(:hover,:focus-visible){background:#345058}
+.island-bar .eyebrow{font-size:.7rem;line-height:1.1;margin-block-end:.10rem;letter-spacing:.12em;color:#b9cbc8}
+.island-bar h1{font-size:clamp(1.28rem,3.5vw,1.85rem);line-height:1.1;margin:0}
+.frame-button{min-block-size:44px;display:inline-flex;align-items:center;justify-content:center;padding:.33rem .72rem;background:#20343d;border:1px solid var(--frame-rule);color:#e4efed;border-radius:.53rem;font:700 .84rem/1.15 system-ui,sans-serif;white-space:normal;cursor:pointer}
+.frame-button:focus-visible,.drawer-panel:focus-visible{outline:2px dashed var(--focus);outline-offset:3px}
+.map-drawer[open]>summary{background:#345058}
+.map-drawer>summary{list-style:none}
+.map-drawer>summary::-webkit-details-marker{display:none}
+.map-drawer>summary::after{content:' +';margin-inline-start:.3em;color:#ccddd6}
+.map-drawer[open]>summary::after{content:' −'}
+.island-shell .chart{display:block;position:relative;width:100%;height:auto;min-height:0;margin:0;border:0;border-radius:0;background:radial-gradient(ellipse at 58% 42%,#27474d,#132933 70%,#14232d);overflow:hidden;container-type:size}
+.chart > svg{position:absolute;inset:0 0 0 calc(var(--panel-w)*.68);width:calc(100% - var(--panel-w)*.68);height:100%}
+.chart .north{z-index:1;top:.52rem;right:clamp(.72rem,2.1vw,1.4rem);padding:0;font-size:.78rem}
+.chart #map-status{position:absolute;inset:1rem .8rem auto;padding:.4rem;text-align:center}
+.island-dock{display:flex;position:relative;gap:.6rem;align-items:center;justify-content:space-between;padding:var(--dock-gap) clamp(.66rem,2.4vw,1.4rem) max(var(--dock-gap),env(safe-area-inset-bottom));border-block-start:1px solid #38565e;background:#13232b;z-index:2}
+.island-dock .live{min-inline-size:0;display:flex;align-items:center;gap:.7rem;border:0;border-radius:0;background:none;padding:0}
+.island-dock .live h2{font-size:.95rem;line-height:1.12;color:#d5fb9b;margin:0;white-space:nowrap}
+.island-dock .live h2 span{display:block;color:#c9d7d2;font-size:.66rem;font-weight:500;margin-block-start:.24rem}
+.island-dock .live a{font-size:.86rem;white-space:nowrap;padding-inline:.62rem}
+.drawer-panel{position:absolute;inset:auto auto calc(100% + var(--dock-gap)) clamp(.66rem,2.4vw,1.4rem);inline-size:var(--panel-w);max-block-size:var(--drawer-h);overflow:auto;overscroll-behavior:contain;scrollbar-gutter:stable;padding:.48rem .72rem;background:var(--panel-bg);border:1px solid var(--frame-rule);border-radius:.73rem;box-shadow:0 .4rem 1.2rem #06141660}
+.drawer-panel h2{font-size:.95rem;line-height:1.2}
+.drawer-panel .filters{margin:.35rem 0 .3rem}
+.drawer-panel .filter-options{display:grid;grid-template-columns:1fr 1fr;gap:4px}
+.drawer-panel .filter-options label{font-size:.78rem}
+.drawer-panel #filter-state{margin:0 0 .25rem;line-height:1.3}
+.drawer-panel footer{font-size:.77rem;display:block;margin:.24rem 0 .45rem}
+.drawer-panel footer span{display:block;margin:.2rem 0}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+@media(max-width:560px){
+  .island-shell{--drawer-h:clamp(8rem,29dvh,14rem)}
+  .chart > svg{inset:0 0 auto;width:100%;height:calc(100% - var(--drawer-h) - var(--dock-gap))}
+  .island-dock{gap:.42rem}
+  .island-dock .live{gap:.5rem}
+  .island-dock .live a{font-size:.81rem;padding-inline:.49rem}
+  .island-dock .frame-button{font-size:.8rem;padding-inline:.49rem}
+  .drawer-panel{inset-inline:clamp(.66rem,2.4vw,1.4rem);width:auto}
+}
+@media(max-height:430px) and (min-width:561px){
+  .island-shell{--panel-w:clamp(12.5rem,32vw,16rem);--drawer-h:max(4.8rem,calc(100dvh - 8.4rem))}
+  .chart > svg{inset-inline-start:calc(var(--panel-w) + .5rem);width:calc(100% - var(--panel-w) - .5rem)}
+  .island-bar,.island-dock{padding-block:.24rem}
+}
+@media(max-width:340px){
+  .island-bar-actions .frame-button{padding-inline:.46rem}
+  .island-dock .live h2 span{font-size:.59rem}
+}
+
+#county-paths{isolation:isolate}
+.county-area{fill:#416652;stroke:#9bb099;stroke-width:1;stroke-linejoin:round;vector-effect:non-scaling-stroke;cursor:pointer}
+.county-area:hover,.county-area.is-selected,.county-inset:is(:hover,.is-selected) .county-area{fill:#819a61;stroke:#e4edb2}
+.county-area.is-selected,.county-inset.is-selected .inset-border{stroke:#f5df91;stroke-width:2}
+.county-inset{cursor:pointer}
+.inset-border{fill:#19323a;stroke:#64817b;stroke-width:1;vector-effect:non-scaling-stroke}
+.inset-name{fill:#dcebdc;font:650 10900px system-ui,sans-serif;pointer-events:none}
+.city-map-marker{pointer-events:none}
+#island-county{font:inherit;color:#edf5eb;background:#20343d;border:1px solid var(--frame-rule);border-radius:.45rem;width:100%;min-height:44px;margin:.25rem 0;padding:.45rem}
+#island-county:focus-visible{outline:2px dashed var(--focus);outline-offset:2px}
+.landmark-entry{margin-top:.34rem;text-decoration:none;max-inline-size:100%;overflow-wrap:anywhere}
+#planned-list .pin-info h3{font-size:.93rem}
+.island-ecology-options{max-height:calc(100dvh - 6rem);overflow:auto}
+
+#world-entry,#county-world-entry{text-decoration:none}
+#world-entry{white-space:nowrap;color:#e6f0b5;border-color:#6d8174}
+#county-world-entry{margin:.2rem 0 .3rem}
+.landmark-actions{display:flex;flex-wrap:wrap;align-items:center;gap:.3rem .42rem}
+.model-entry{background:#2c4a3e;border-color:#7a9980;color:#e8f3c7}
+@media(max-width:440px){.island-dock .live h2 span{display:none}}

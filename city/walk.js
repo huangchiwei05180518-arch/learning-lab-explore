@@ -1,0 +1,661 @@
+import {lawn} from './ground-finish.js';
+import {biaStation} from './body-composition-data.mjs';
+import {shotFor,positionInFlight} from '../packages/sports-hall/v2/activity.mjs';
+import {chargePower,shootingWindow} from '../packages/sports-hall/v2/shot-controls.mjs';
+import {stationIndoorAt} from './taichung-station.js?v=city-taichung-2-public-interiors-1';
+import {hospitalInteriorAt} from './hospital-lobby.js?v=city-hospital-lobby-1';
+import {campIndoorAt} from './camp-exhibition.js?v=city-camp-indoors-1';
+import {civicRoomAt} from './civic-rooms.js?v=city-civic-interiors-1';
+import {waferStationAt,waferStationById} from './wafer-equipment.js?v=city-wafer-line-1-probe-compact-1';
+import {museumShadowEntry,museumShadowStage} from './museum-shadow.js?v=museum-search-1';
+import {fireLookoutAt} from './fire-lookout.js?v=city-fire-lookout-1-civic-copy-1';
+import {readingAt} from './campus-reading.js?v=city-campus-reading-1-sign-1';
+import {plazaParallaxAt} from './plaza-parallax.js?v=city-plaza-parallax-1-copy-1';
+import {courtAt,courtCrosses} from './rain-court.js?v=city-rain-court-1';
+import {marketAt} from './neighborhood-market.js?v=city-neighborhood-market-1';
+import {createShuttle} from './shuttle.js?v=city-shuttle-1';
+import {forecourtRestAt,forecourtRestCovered} from './forecourt-rest.js?v=city-forecourt-rest-1';
+import {centerWayAt} from './center-wayfinding.js?v=city-ground-1';
+import {campusWayAt} from './campus-wayfinding.js?v=city-campus-way-1';
+import {landsideIndoor} from './airport-landside.js?v=city-airport-landside-1';
+import {shoreRouteStage} from './shore-route.js?v=city-shore-route-1';
+import {powerInteriorAt,powerStage} from './power-hall.js?v=city-power-hall-1';
+import {waferInteriorAt,waferStage} from './wafer-hall.js?v=v322-three-way-1';
+import {pierElevation,pierHeight,pierIn,pierStage} from './passenger-pier.js?v=city-passenger-service-1';
+import {aviationCheckpoint} from './aviation-walk.js?v=city-aviation-walk-2';
+import {createMetro,metroFloor,metroFoot,metroStations} from './metro.js?v=metro-3d-entry-1';
+import {cinemaVerticalZone,mallWalkElevation,validMallElevation} from './mall-stairs.js';
+import {mallRoomAt} from './mall-layout.js';
+import * as T from '../vendor/three.module.js';
+import {sportsAdvance,sportsFoot,sportsZone,sportsAction,sportsWater,sportsFrom,worldSports,sportsFlightArea,sportsGroundAt,sportsSkyFloor,CITY_SPORTS_SCALE} from './sports-integration.mjs?v=city-ground-1';
+import {batchMeshes, batchedCampus, overview} from './world.js?v=city-ground-1';
+import {canWalk, halls, hallAt, plazaStart, sportsDoor} from './places.js?v=city-gym-scale-1';
+import {districts, districtAt, districtById, observationPosition} from './districts.js?v=central-rail-1';
+import {districtMeshes, trailMeshes, legacyRailMeshes, metroMeshes, shuttleMeshes, waferWorkpieceMeshes} from './district-world.js?v=city-ground-1';
+import {canFlyAt,eyeHeight,oceanDepth,oceanStage,walkingHeight} from './terrain.js?v=city-flight-envelope-1';
+import {createRailTour,railModelInRange,railTourEntry,railTourRoundhouseEntry,railWalkStage} from './central-rail-route.js?v=rail-lesson-return-1';
+
+import {buildWavePulse} from './wave-pulse.js';
+import {buildSlitParts,slitView} from './slit-apparatus.js?v=electron-3d-1';
+import {networks,stationWalkOrigin,stationToCity,stationWalkingArea,taichungStationStage} from './geography-route.js?v=taichung-stations-1';
+import {makeTaichungStationExtension} from './geography-scene.js?v=taichung-stations-1';
+import {softwareRenderer} from './software.js?v=city-metro-1-shuttle-1';
+
+export function startWalk(canvas, onChange, onLost, {cards=new Map(),onProjection=()=>{},onPose=()=>{},fixedExperiment=false}={}) {
+  const campus=batchedCampus();
+  const context=canvas.getContext('webgl2',{antialias:true,alpha:false,powerPreference:'low-power'});
+  const renderer=context?new T.WebGLRenderer({canvas,context}):softwareRenderer(canvas,campus);
+  if(context){
+    renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.65));
+    renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;
+  }
+  const scene=new T.Scene(), camera=new T.PerspectiveCamera(48,1,.08,300);
+  const air=new T.Color(0xcadbd2), airFog=new T.Color(0xd3ded4);
+  const shallows=new T.Color(0x4d909b), deepWater=new T.Color(0x193d52);
+  scene.background=air.clone();scene.fog=new T.FogExp2(airFog,.006);
+  const sky=new T.HemisphereLight(0xfff4df,0xc7d4c3,2.05);
+  scene.add(sky);
+  const sun=new T.DirectionalLight(0xffebd0,2.65);sun.position.set(-14,24,15);sun.castShadow=true;
+  Object.assign(sun.shadow.camera,{left:-24,right:24,top:24,bottom:-24,far:85});sun.shadow.mapSize.set(1024,1024);sun.shadow.normalBias=.026;
+  scene.add(sun,campus);
+  const metro=createMetro(), layout=metroMeshes(), car=batchMeshes(layout.car);
+  scene.add(car);renderer.setVehicle?.(car.children);
+  const shuttle=createShuttle(),van=batchMeshes(shuttleMeshes());
+  scene.add(van);renderer.setShuttle?.(van.children);
+  const inTransit=()=>metro.busy()||shuttle.aboard();
+  const trails=batchMeshes([...trailMeshes(false),...layout.ground]);
+  scene.add(trails);
+  const districtGroups=new Map();
+  const waterStates=new Map();
+  const ground=new T.Mesh(new T.PlaneGeometry(370,540),new T.MeshStandardMaterial({color:lawn,roughness:1}));
+  ground.rotation.x=-Math.PI/2;ground.position.set(-90,-1.35,0);ground.receiveShadow=true;scene.add(ground);
+  const viewer=canvas.parentElement, keys=new Set(), projected=new T.Vector3();
+  const place={mode:'overview',...plazaStart,flying:false,lift:0,elevation:0,legacyRail:false};
+  let frame=0,lastTime=0,dirty=true,paused=false,disposed=false,drag=null,dragMoved=false,labView=null,apparatus=null,pulse=null;
+  let waferWorkpiece=null,waferWorkpieceKey='';
+  const biaPin=viewer.querySelector('#bia-machine-pin');
+  const ballUI=viewer.querySelector('#city-sports-ball'), meterUI=viewer.querySelector('#city-sports-meter'), resultUI=viewer.querySelector('#city-sports-result');
+  const meterShell=viewer.querySelector('#city-sports-meter-shell'),meterNeedle=viewer.querySelector('#city-sports-needle');
+  let shotStart=null,shotInput=null,sportsFlight=null;
+  function clearSports(){
+    shotStart=null;shotInput=null;sportsFlight=null;
+    if(ballUI)ballUI.hidden=true;
+    if(meterShell)meterShell.hidden=true;
+    if(resultUI)resultUI.hidden=true;
+  }
+  function drawSports(time){
+    if(!ballUI||!meterUI||!resultUI)return;
+    if(shotStart!==null&&sportsAction(place.x,place.z,place.elevation)!=='basket'){
+      clearSports();notify();return;
+    }
+    if(!sportsFoot(place.x,place.z)||place.flying){clearSports();return;}
+    if(shotStart!==null&&meterShell&&meterNeedle){
+      meterShell.hidden=false;meterUI.value=chargePower(time-shotStart);
+      meterNeedle.style.left=(meterUI.value*100)+'%';
+      meterShell.classList.toggle('ready',meterUI.value>=shootingWindow[0]&&meterUI.value<=shootingWindow[1]);
+    }
+    if(!sportsFlight){ballUI.hidden=true;return;}
+    const elapsed=(time-sportsFlight.started)/1000;
+    if(elapsed>=sportsFlight.targetTime&&!sportsFlight.reported){
+      sportsFlight.reported=true;resultUI.hidden=false;resultUI.textContent=sportsFlight.made?'投進了！':'沒進，再試一次。';
+    }
+    if(elapsed>1.42*sportsFlight.targetTime){sportsFlight=null;ballUI.hidden=true;return;}
+    const projectedBall=new T.Vector3(...worldSports(...positionInFlight(sportsFlight,elapsed))).project(camera);
+    ballUI.hidden=Math.abs(projectedBall.x)>1||Math.abs(projectedBall.y)>1||projectedBall.z>1||projectedBall.z< -1;
+    if(!ballUI.hidden){ballUI.style.left=((projectedBall.x+1)*50)+'%';ballUI.style.top=((1-projectedBall.y)*50)+'%';}
+  }
+  let districtSignature='',lastSpace=-Infinity,lastForward=-Infinity,sprinting=false,visualLift=0,takeoff=plazaStart;
+  const railTour=createRailTour();
+  let railModel,railGroup,railLoad,railLoadState='',railTurns=0;
+  let stationExtension,legacyPath;
+  const [platformX,platformZ]=networks.taichung.nodes.platform;
+  const stationRoof=stationToCity(platformX+7.6,platformZ+4.1,0);
+  const isWalkable=(x,z,legacy=place.legacyRail)=>
+    (!legacy&&stationWalkingArea(x,z))||canWalk(x,z,legacy);
+
+  function setRailGroup(group){
+    if(railGroup){scene.remove(railGroup);for(const mesh of railGroup.children)mesh.geometry.dispose();}
+    railGroup=group;
+    if(group)scene.add(group);
+    districtSignature='';
+  }
+  function updateRailModel(){
+    if(!place.legacyRail||!railModelInRange(place)){
+      if(railGroup)setRailGroup(null);
+      railLoad=null;railModel=null;
+      railLoadState='';
+      return;
+    }
+    if(railLoad)return;
+    railLoadState='loading';
+    const request=import('./central-rail-model.js');
+    railLoad=request;
+    request.then(({createRoundhouse})=>{
+      if(railLoad!==request||disposed||!place.legacyRail||!railModelInRange(place))return;
+      railModel=createRoundhouse(railTurns);
+      setRailGroup(railModel.batch());
+      railLoadState='ready';
+      notify();refresh();
+    }).catch(()=>{
+      if(railLoad!==request||disposed)return;
+      railLoadState='failed';notify();
+    });
+  }
+
+  function updateDistricts(){
+    const overviewMode=place.mode==='overview';
+    const nearby=districts.filter(district=>overviewMode
+      ? Math.hypot(district.x,district.z)<37
+      : Math.hypot(district.x-place.x,district.z-place.z)<(place.flying?52:30));
+    const showStation=!place.legacyRail&&!overviewMode&&Math.hypot(place.x-stationWalkOrigin.x,place.z-stationWalkOrigin.z)<68;
+    if(showStation&&!stationExtension){stationExtension=makeTaichungStationExtension();scene.add(stationExtension);}
+    if(place.legacyRail&&!legacyPath){legacyPath=batchMeshes(legacyRailMeshes());scene.add(legacyPath);}
+    if(stationExtension)stationExtension.visible=showStation;
+    if(legacyPath)legacyPath.visible=place.legacyRail;
+    const key=district=>district.id+'/'+(waterStates.get(district.id)||'low');
+    const signature=(showStation?'station,':place.legacyRail?'legacy,':'')+nearby.map(key).join(',');
+    if(signature===districtSignature)return;
+    districtSignature=signature;
+    const visible=new Set(nearby.map(key));
+    for(const district of nearby){
+      if(districtGroups.has(key(district)))continue;
+      const models=batchMeshes(districtMeshes(district,cards,waterStates.get(district.id)));
+      districtGroups.set(key(district),models);
+      scene.add(models);
+    }
+    for(const [id,models] of districtGroups)models.visible=visible.has(id);
+    renderer.setDistricts?.([...trails.children,...(showStation?stationExtension.children:place.legacyRail?legacyPath.children:[]),...nearby.flatMap(district=>districtGroups.get(key(district)).children),...(railGroup?.children??[]),...(visible.has('wafer-hall/low')?waferWorkpiece?.children??[]:[])]);
+  }
+  function viewpoint(){
+    if(labView){
+      const view=slitView(labView,camera.aspect);
+      camera.fov=view.fov;camera.position.fromArray(view.eye);camera.lookAt(...view.at);
+    }else if(shuttle.aboard()){
+      const {x,y,z,yaw}=shuttle.pose;
+      camera.fov=camera.aspect<1.1?68:61;
+      camera.position.set(x+2.65*Math.sin(yaw),y+2.35,z+2.65*Math.cos(yaw));
+      camera.lookAt(x,y+.83,z);
+    }else if(place.mode==='overview'){
+      const view=overview(camera.aspect);
+      camera.fov=view.fov;camera.position.fromArray(view.eye);camera.lookAt(...view.at);
+    }else{
+      camera.fov=camera.aspect<1.1?72:64;camera.rotation.order='YXZ';
+      const ground=metro.busy()?metroFloor:walkingHeight(place.x,place.z)+place.elevation;
+      const liftBase=T.MathUtils.lerp(ground,Math.max(0,ground),Math.min(1,visualLift/5));
+      camera.position.set(place.x,liftBase+eyeHeight+visualLift,place.z);
+      camera.rotation.set(place.pitch,place.yaw,0,'YXZ');
+    }
+    camera.updateProjectionMatrix();camera.updateMatrixWorld();
+  }
+  function state(){
+    const hall=place.flying?'plaza':hallAt(place.x,place.z);
+    const near=place.mode==='walk' && hall!=='plaza' && hall!=='sports' && Math.hypot(place.x-halls[hall].station[0],place.z-halls[hall].station[1])<4.85;
+    const district=place.mode==='walk'&&!shuttle.aboard()&&districtAt(place.x,place.z);
+    const rail=place.mode==='walk'&&!place.flying&&!shuttle.aboard()?metro.read(place.x,place.z):null;
+    const ride=place.mode==='walk'&&!place.flying&&!rail?shuttle.state(place.x,place.z):null;
+    const museumShadow=place.mode==='walk'&&!place.flying&&!near&&!rail?.aboard&&!ride?.aboard
+      ?museumShadowStage(place.x,place.z):'';
+    const onFoot=place.mode==='walk'&&!place.flying;
+    return {sportsCharging:shotStart!==null,sports:onFoot?sportsZone(place.x,place.z,place.elevation):'',sportsAction:onFoot?sportsAction(place.x,place.z,place.elevation):'',rail,shuttle:ride,museumShadow,waferStation:district?.id==='wafer-hall'&&!place.flying?waferStationAt(place.x,place.z):'',stationIndoor:onFoot&&stationIndoorAt(place.x,place.z),hospital:onFoot&&hospitalInteriorAt(place.x,place.z),campIndoor:onFoot?campIndoorAt(place.x,place.z):'',fireLookout:place.mode==='walk'&&!place.flying&&!rail?.aboard&&!ride?.aboard?fireLookoutAt(place.x,place.z):'',readingNook:place.mode==='walk'&&!place.flying&&!rail?.aboard&&!ride?.aboard?readingAt(place.x,place.z):'',parallax:place.mode==='walk'&&!place.flying&&!rail?.aboard&&!ride?.aboard?plazaParallaxAt(place.x,place.z):'',court:place.mode==='walk'&&!place.flying&&!rail?.aboard&&!ride?.aboard?courtAt(place.x,place.z):'',market:place.mode==='walk'&&!place.flying&&!rail?.aboard&&!ride?.aboard?marketAt(place.x,place.z):'',publicRest:place.mode==='walk'&&!place.flying&&!rail?.aboard&&!ride?.aboard?forecourtRestAt(place.x,place.z):'',centerWay:place.mode==='walk'&&!place.flying&&!rail?.aboard&&!ride?.aboard?centerWayAt(place.x,place.z):'',campusWay:place.mode==='walk'&&!place.flying&&!rail?.aboard&&!ride?.aboard?campusWayAt(place.x,place.z):'',shoreRoute:place.mode==='walk'&&!place.flying?shoreRouteStage(place.x,place.z):'',power:place.mode==='walk'&&!place.flying?powerStage(place.x,place.z):'',wafer:place.mode==='walk'&&!place.flying?waferStage(place.x,place.z):'',pier:place.mode==='walk'&&!place.flying?pierStage(place.x,place.z):'',aviation:district?.id==='aviation-terminal'&&!place.flying?(landsideIndoor(place.x,place.z)?'landside':aviationCheckpoint(place.x,place.z)):'',hall:place.mode==='overview'?'plaza':hall,near:near?hall:null,mode:place.mode,district:rail?.aboard?(rail.phase==='arrived'?rail.to:rail.at):district?.id,
+      civicRoom:place.mode==='walk'&&!place.flying?civicRoomAt(place.x,place.z):'',
+      indoors:place.mode==='walk'&&!place.flying?(cinemaVerticalZone(place.x,place.z,place.elevation)||mallRoomAt(place.x,place.z)):null,
+      elevation:place.elevation,
+      taichungStation:onFoot&&!place.legacyRail&&!inTransit()?taichungStationStage(place.x,place.z):'',
+      railPilot:place.legacyRail&&onFoot&&!inTransit()?railWalkStage(place.x,place.z):'',
+      railPilotDirection:railTour.direction,railPilotLoad:railLoadState,railPilotTurns:railTurns,
+      flying:place.flying,canTakeOff:canTakeOff(),ocean:place.mode==='walk'&&!place.flying?oceanStage(place.x,place.z):''};
+  }
+  function notify(){onChange(state());}
+  function draw(){
+    viewpoint();updateRailModel();updateDistricts();
+    car.position.z=metro.z;renderer.setVehicleZ?.(metro.z);
+    const pose=shuttle.pose;van.position.set(pose.x,pose.y,pose.z);van.rotation.y=pose.yaw;renderer.setShuttlePose?.(pose);
+    const {x,y,z}=camera.position, depth=oceanDepth(x,y,z);
+    scene.userData.oceanDepth=depth;
+    if(depth){
+      const t=Math.min(1,depth/10);
+      scene.background.copy(shallows).lerp(deepWater,t);
+      scene.fog.color.copy(scene.background);
+      scene.fog.density=.045+t*.022;
+      sun.intensity=1.95-t*.8;
+    }else{
+      scene.background.copy(air);scene.fog.color.copy(airFog);scene.fog.density=.006;
+      sun.intensity=2.65;
+    }
+    renderer.render(scene,camera);
+    drawSports(performance.now());
+    if(biaPin){
+      const inGym=place.mode==='walk'&&!place.flying&&!labView&&sportsZone(place.x,place.z,place.elevation).includes('健身房');
+      projected.fromArray(worldSports(biaStation.x,2.03,biaStation.z)).project(camera);
+      const close=sportsAction(place.x,place.z,place.elevation)==='bia';
+      const inView=inGym&&Math.abs(projected.x)<.82&&Math.abs(projected.y)<.83&&projected.z>=-1&&projected.z<=1;
+      biaPin.hidden=!inView;
+      if(inView){
+        biaPin.style.left=((projected.x+1)*50)+'%';
+        biaPin.style.top=((1-projected.y)*50)+'%';
+        biaPin.dataset.near=close?'yes':'no';
+        biaPin.title=close?'試測身體組成':'看向分析儀，走近後可試測';
+        biaPin.textContent=close?'身體組成分析儀 · 試測':'身體組成分析儀';
+      }
+    }
+    canvas.hidden=false;
+    viewer.querySelector('.poster').hidden=true;
+    if(place.mode==='overview')for(const [id,hall] of Object.entries(halls)){
+      projected.fromArray(hall.sign).project(camera);
+      const pin=viewer.querySelector('.pin[data-go="'+id+'"]');
+      if(id==='sports'){
+        // The west building is usually outside the central-plaza camera. A
+        // labelled shortcut is not a pin over another building.
+        const inView=Math.abs(projected.x)<.83&&Math.abs(projected.y)<.83&&projected.z>=-1&&projected.z<=1;
+        pin.toggleAttribute?.('data-edge-shortcut',!inView);
+        if(!inView)continue;
+      }
+      pin.style.left=(projected.x*.5+.5)*100+'%';
+      pin.style.setProperty('--pin-top',(-projected.y*.5+.5)*100+'%');
+    }
+    const district=place.mode==='walk'&&!place.flying?districtAt(place.x,place.z):null;
+    onProjection(district?.observations.map(item=>{
+      projected.fromArray(observationPosition(district,item));projected.y+=.65;projected.project(camera);
+      const inView=Math.abs(projected.x)<.97&&Math.abs(projected.y)<.91&&projected.z>=-1&&projected.z<=1;
+      return {id:item.id,x:(projected.x*.5+.5)*100,y:(.5-projected.y*.5)*100,inView};
+    })??[]);
+    let stationLabel;
+    if(stationExtension?.visible){
+      projected.set(stationRoof.x,5.1,stationRoof.z).project(camera);
+      if(Math.abs(projected.x)<.86&&Math.abs(projected.y)<.89&&projected.z>=-1&&projected.z<=1){
+        stationLabel={x:(projected.x*.5+.5)*100,y:(.5-projected.y*.5)*100};
+      }
+    }
+    onPose(place,stationLabel);
+  }
+  function pickHall(clientX,clientY){
+    if(place.mode!=='overview')return null;
+    const r=viewer.getBoundingClientRect();
+    const x=(clientX-r.left)/r.width,y=(clientY-r.top)/r.height;
+    const ray=new T.Raycaster();ray.setFromCamera(new T.Vector2(x*2-1,1-y*2),camera);
+    let nearest=null,distance=Infinity;
+    for(const [id,hall] of Object.entries(halls)){
+      const [l,r,n,s,h]=hall.pickBounds??[hall.x-5.8,hall.x+5.8,-11,.8,5];
+      const footprint=new T.Box3(new T.Vector3(l,0,n),new T.Vector3(r,h,s));
+      const point=ray.ray.intersectBox(footprint,new T.Vector3());
+      if(point && ray.ray.origin.distanceTo(point)<distance){nearest=id;distance=ray.ray.origin.distanceTo(point);}
+    }
+    return nearest;
+  }
+  function pickObservation(clientX,clientY){
+    const district=place.mode==='walk'&&districtAt(place.x,place.z);
+    if(!district||dragMoved||paused||place.flying)return null;
+    const rect=canvas.getBoundingClientRect();
+    const ray=new T.Raycaster();
+    ray.setFromCamera(new T.Vector2((clientX-rect.left)/rect.width*2-1,1-(clientY-rect.top)/rect.height*2),camera);
+    let nearest=null,distance=Infinity;
+    for(const observation of district.observations){
+      const center=new T.Vector3(...observationPosition(district,observation));center.y+=.44;
+      const point=ray.ray.intersectSphere(new T.Sphere(center,.64),new T.Vector3());
+      if(!point)continue;
+      const depth=ray.ray.origin.distanceTo(point);
+      if(depth<distance){distance=depth;nearest=observation;}
+    }
+    return nearest;
+  }
+  function pickLandmark(clientX,clientY){
+    const district=place.mode==='walk'&&districtAt(place.x,place.z);
+    if(!district||district.kind==='ecology'||dragMoved||paused||place.flying)return false;
+    const r=canvas.getBoundingClientRect();
+    const ray=new T.Raycaster();
+    ray.setFromCamera(new T.Vector2((clientX-r.left)/r.width*2-1,1-(clientY-r.top)/r.height*2),camera);
+    if(district.id==='wafer-hall'){
+      const station=waferStationById.get(waferStationAt(place.x,place.z));
+      if(!station)return false;
+      const [l,r,n,s]=station.bounds;
+      return !!ray.ray.intersectBox(new T.Box3(new T.Vector3(l,0,n),new T.Vector3(r,2.23,s)),new T.Vector3());
+    }
+    const span=district.kind==='agriculture'?4.5:district.kind==='urban'?(district.accessGap??1.5):1.6;
+    if(district.kind==='urban'&&!district.threshold)return false;
+    const front=district.kind==='urban'?district.footprint[3]:null;
+    const target=new T.Box3(new T.Vector3(district.x-span,.18,front===null?district.z-3.8:front-1.1),
+      new T.Vector3(district.x+span,district.pickHeight??2.4,front===null?district.z+span:front+.3));
+    return !!ray.ray.intersectBox(target,new T.Vector3());
+  }
+  function lookAtBia(){
+    if(!sportsUsable()||!sportsZone(place.x,place.z,place.elevation).includes('健身房'))return false;
+    const [tx,ty,tz]=worldSports(biaStation.x,1.22,biaStation.z);
+    stop();
+    place.yaw=Math.atan2(place.x-tx,place.z-tz);
+    place.pitch=Math.atan2(ty-eyeHeight-place.elevation,Math.hypot(place.x-tx,place.z-tz));
+    refresh();return true;
+  }
+  function pickBia(clientX,clientY){
+    if(dragMoved||!sportsUsable()||sportsAction(place.x,place.z,place.elevation)!=='bia')return false;
+    const r=canvas.getBoundingClientRect(),ray=new T.Raycaster();
+    if(!r.width||!r.height)return false;
+    ray.setFromCamera(new T.Vector2((clientX-r.left)/r.width*2-1,1-(clientY-r.top)/r.height*2),camera);
+    const a=new T.Vector3(...worldSports(biaStation.x-.7,0,biaStation.z-.73));
+    const b=new T.Vector3(...worldSports(biaStation.x+.78,1.9,biaStation.z+.73));
+    const bounds=new T.Box3().setFromPoints([a,b]);
+    return !!ray.ray.intersectBox(bounds,new T.Vector3());
+  }
+  function pickLab(clientX,clientY){
+    if(labView!=='apparatus'||paused)return null;
+    const r=canvas.getBoundingClientRect();
+    const ray=new T.Raycaster();
+    ray.setFromCamera(new T.Vector2((clientX-r.left)/r.width*2-1,1-(clientY-r.top)/r.height*2),camera);
+    const components=[
+      ['fire',[-9.67,.92,-5.50],[-8.84,1.41,-4.90]],
+      ['mode',[-8.10,.90,-5.88],[-7.75,1.98,-4.52]],
+      ['detector',[-6.81,.83,-6.06],[-6.62,2.23,-4.34]]
+    ];
+    let best=Infinity,action=null;
+    for(const [id,a,b] of components){
+      const p=ray.ray.intersectBox(new T.Box3(new T.Vector3(...a),new T.Vector3(...b)),new T.Vector3());
+      if(p&&ray.ray.origin.distanceTo(p)<best){best=ray.ray.origin.distanceTo(p);action=id;}
+    }
+    return action;
+  }
+  function move(dt){
+    if(inTransit())return;
+    const axis=(pos,neg)=>Number(keys.has(pos))-Number(keys.has(neg));
+    place.yaw+=axis('left','right')*1.65*dt;
+    const forward=axis('up','down'), strafe=axis('d','a'), length=Math.max(1,Math.hypot(forward,strafe));
+    const interior=!place.flying&&sportsFoot(place.x,place.z);
+    const speed=(place.flying?12.5:interior&&place.elevation<-.08?2.35:3.9)*(!interior&&sprinting&&forward>0?1.6:1);
+    const dx=(-Math.sin(place.yaw)*forward+Math.cos(place.yaw)*strafe)*dt*speed/length;
+    const dz=(-Math.cos(place.yaw)*forward-Math.sin(place.yaw)*strafe)*dt*speed/length;
+    if(interior||sportsFoot(place.x+dx,place.z+dz)){
+      const n=Math.max(1,Math.ceil(Math.hypot(dx,dz)/(.12*CITY_SPORTS_SCALE)));
+      for(let i=0;i<n;i++)translate(dx/n,dz/n);
+    }else translate(dx,dz);
+    if(place.flying)place.lift=T.MathUtils.clamp(place.lift+axis('rise','sink')*dt*10,Math.max(3,sportsSkyFloor(place.x,place.z)-eyeHeight),48);
+    notify();
+  }
+  function flyHere(x,z){
+    const roof=sportsSkyFloor(x,z);
+    return roof?Math.min(place.lift,visualLift)+eyeHeight>=roof-.0001:canFlyAt(x,z)||sportsFlightArea(x,z);
+  }
+  function translate(dx,dz){
+    const allowed=place.flying?flyHere:(x,z)=>{
+      const sports=sportsAdvance(place.x,place.z,place.elevation,x,z);
+      if(sports!==undefined){if(sports===null)return false;place.elevation=sports;return true;}
+      if(shuttle.blocks(x,z)||courtCrosses(place.x,place.z,x,z))return false;
+      const pier=pierElevation(place.x,place.z,x,z);
+      if(pier!==undefined){if(pier===null)return false;place.elevation=pier;return true;}
+      if(pierIn(place.x,place.z)&&x<97)place.elevation=0;
+      const h=mallWalkElevation(place.x,place.z,place.elevation,x,z);
+      if(h===null||(h===0&&!isWalkable(x,z)))return false;
+      place.elevation=h;
+      return true;
+    };
+    if(allowed(place.x+dx,place.z)) place.x+=dx;
+    if(allowed(place.x,place.z+dz)) place.z+=dz;
+  }
+  function tick(time){
+    frame=0;if(paused||disposed||document.hidden)return;
+    const elapsed=Math.min((time-(lastTime||time-16))/1000,.25);
+    if(metro.step(elapsed)){
+      if(metro.busy())place.z=metro.z;
+      notify();dirty=true;
+    }
+    if(shuttle.step(elapsed)){const {x,z}=shuttle.pose;place.x=x;place.z=z;notify();dirty=true;}
+    if(keys.size && place.mode==='walk'&&!inTransit()){
+      let dt=elapsed;
+      while(dt>.0001){const step=Math.min(dt,sprinting?.025:.045);move(step);dt-=step;}
+      dirty=true;
+    }
+    if(railTour.direction){
+      let dt=elapsed;
+      while(dt>.0001&&railTour.direction){const step=Math.min(dt,.025);railTour.advance(place,step,translate);dt-=step;}
+      notify();dirty=true;
+    }
+    if(visualLift!==place.lift){
+      visualLift=Math.abs(visualLift-place.lift)<.05?place.lift:
+        T.MathUtils.lerp(visualLift,place.lift,Math.min(1,elapsed*10));
+      dirty=true;
+    }
+    lastTime=time;
+    if(sportsFlight||shotStart!==null)dirty=true;
+    if(dirty){draw();dirty=false;}
+    if(keys.size||visualLift!==place.lift||metro.moving()||shuttle.riding()||railTour.direction||sportsFlight||shotStart!==null) frame=requestAnimationFrame(tick);
+  }
+  function refresh(){dirty=true;if(!frame && !paused && !disposed)frame=requestAnimationFrame(tick);}
+  function resize(){
+    if(disposed)return;
+    const w=viewer.clientWidth,h=viewer.clientHeight;camera.aspect=w/Math.max(1,h);renderer.setSize(w,h,false);refresh();
+  }
+  function go(id){
+    if(inTransit())return false;
+    railTour.cancel();
+    clearSports();stop();labView=null;place.flying=false;place.lift=0;visualLift=0;place.elevation=0;
+    place.legacyRail=id==='rail-tour-start'||id==='rail-tour-roundhouse';
+    if(id==='plaza'){place.mode='overview';}
+    else if(id==='walk'){Object.assign(place,{mode:'walk',...plazaStart});}
+    else if(id==='rail-tour-start'){Object.assign(place,{mode:'walk',...railTourEntry});}
+    else if(id==='rail-tour-roundhouse'){Object.assign(place,{mode:'walk',...railTourRoundhouseEntry});}
+    else if(id==='museum-shadow'){Object.assign(place,{mode:'walk',...museumShadowEntry});}
+    else if(id==='sports'){Object.assign(place,{mode:'walk',...sportsDoor});}
+    else if(halls[id]){Object.assign(place,{mode:'walk',x:halls[id].x,z:-2.22,yaw:0,pitch:id==='physics'?-.06:.12});}
+    else if(districtById.has(id)){
+      const [x,z,yaw,pitch]=districtById.get(id).entry;Object.assign(place,{mode:'walk',x,z,yaw,pitch});
+    }
+    canvas.hidden=false;
+    viewer.querySelector('.poster').hidden=true;
+    notify();resize();
+  }
+  function newInteriorAt(x,z){return stationIndoorAt(x,z)||hospitalInteriorAt(x,z)||campIndoorAt(x,z)||civicRoomAt(x,z);}
+  function canTakeOff(){
+    if(sportsSkyFloor(place.x,place.z))return false;
+    if(fixedExperiment)return false;
+    const {x,z}=place;
+    return !inTransit()&&(place.mode==='overview'||((canFlyAt(x,z)||sportsGroundAt(x,z))&&(hallAt(x,z)==='plaza'||sportsZone(x,z)==='入口外')
+      &&!newInteriorAt(x,z)&&!forecourtRestCovered(x,z)&&pierStage(x,z)!=='service'
+      &&!landsideIndoor(x,z)&&!waferInteriorAt(x,z)&&!powerInteriorAt(x,z)&&!mallRoomAt(x,z)));
+  }
+  function toggleFlight(){
+    if(paused||disposed||labView||inTransit()||(!place.flying&&!canTakeOff()))return false;
+    if(place.flying){
+      if(!canTakeOff()||shuttle.blocks(place.x,place.z)||pierIn(place.x,place.z)
+        ||metroFoot(place.x,place.z)===false||!isWalkable(place.x,place.z)){
+        place.x=takeoff.x;place.z=takeoff.z;place.elevation=takeoff.elevation;
+      }else place.elevation=0;
+      place.flying=false;place.lift=0;
+    }else{
+      if(place.mode==='overview')Object.assign(place,{mode:'walk',...plazaStart});
+      if((hallAt(place.x,place.z)!=='plaza'&&sportsZone(place.x,place.z)!=='入口外')||mallRoomAt(place.x,place.z))return false;
+      takeoff={x:place.x,z:place.z,elevation:place.elevation};
+      place.elevation=0;
+      place.flying=true;place.lift=5;place.pitch=Math.min(place.pitch,-.21);
+    }
+    railTour.cancel();stop();notify();refresh();return true;
+  }
+  const names={ArrowUp:'up',w:'up',ArrowDown:'down',s:'down',ArrowLeft:'left',ArrowRight:'right',a:'a',d:'d',' ':'rise',Shift:'sink'};
+  const keyName=e=>names[e.key]||names[e.key.toLowerCase()];
+  function press(k,time=-Infinity){if(inTransit()||!k||place.mode!=='walk'||labView||paused||disposed||(!place.flying&&['rise','sink'].includes(k)))return;
+    railTour.cancel();
+    if(k==='up'&&!keys.has(k)&&Number.isFinite(time)){sprinting=time-lastForward<300;lastForward=time;}
+    keys.add(k);lastTime=0;refresh();}
+  function release(k){keys.delete(k);if(k==='up')sprinting=false;}
+  function walkingKey(e){
+    if(fixedExperiment)return;
+    const k=keyName(e);
+    if(!k||k==='rise'||k==='sink'&&!place.flying||e.altKey||e.ctrlKey||e.metaKey)return;
+    e.preventDefault();
+    if(!e.repeat)press(k,e.timeStamp);
+  }
+  canvas.addEventListener('keydown',walkingKey);
+  document.addEventListener('keydown',e=>{
+    if(!paused&&!disposed&&!labView&&e.target.closest?.('#geo-map')&&!e.target.closest('select'))walkingKey(e);
+  });
+  document.addEventListener('keydown',e=>{
+    if(e.code!=='Space'||e.defaultPrevented||paused||disposed||labView||e.ctrlKey||e.metaKey||e.altKey)return;
+    if(e.target!==canvas&&e.target!==document.body)return;
+    if(!place.flying&&!canTakeOff())return;
+    e.preventDefault();
+    if(e.repeat)return;
+    if(e.timeStamp-lastSpace<350){
+      if(toggleFlight()){
+        if(e.target!==canvas)canvas.scrollIntoView({block:'nearest'});
+        canvas.focus({preventScroll:true});
+      }
+    }
+    else{lastSpace=e.timeStamp;press('rise');}
+  });
+  window.addEventListener('keyup',e=>release(keyName(e)));
+  function stop(){keys.clear();drag=null;lastTime=0;lastSpace=-Infinity;lastForward=-Infinity;sprinting=false;}
+  window.addEventListener('blur',stop);canvas.addEventListener('blur',stop);
+  document.addEventListener('visibilitychange',()=>{stop();if(!document.hidden)refresh();});
+  canvas.addEventListener('pointerdown',e=>{
+    if(fixedExperiment||place.mode!=='walk'||inTransit()||labView||paused||!e.isPrimary||e.button!==0)return;
+    dragMoved=false;
+    canvas.focus({preventScroll:true});canvas.setPointerCapture(e.pointerId);drag=[e.clientX,e.clientY];
+  });
+  canvas.addEventListener('pointermove',e=>{
+    if(!drag||!canvas.hasPointerCapture(e.pointerId))return;
+    if(Math.hypot(e.clientX-drag[0],e.clientY-drag[1])>2){dragMoved=true;if(railTour.direction){railTour.cancel();notify();}}
+    place.yaw-=(e.clientX-drag[0])*.0065;place.pitch=T.MathUtils.clamp(place.pitch-(e.clientY-drag[1])*.005,-1.08,1.08);
+    drag=[e.clientX,e.clientY];refresh();
+  });
+  canvas.addEventListener('lostpointercapture',()=>{drag=null;});
+  for(const button of viewer.querySelectorAll('[data-key]')){
+    const k=button.dataset.key;let started=0;
+    button.addEventListener('pointerdown',e=>{
+      if(e.button!==0||!e.isPrimary)return;e.preventDefault();button.setPointerCapture(e.pointerId);
+      started=performance.now();press(k,e.timeStamp);
+    });
+    button.addEventListener('pointerup',()=>{
+      if(started && performance.now()-started<110 && !labView && !paused && !disposed){move(.10);refresh();}
+      release(k);started=0;
+    });
+    button.addEventListener('lostpointercapture',()=>{release(k);started=0;});
+    button.addEventListener('click',e=>{if(e.detail===0&&!labView){press(k);move(.16);release(k);refresh();}});
+  }
+  const observer=new ResizeObserver(resize);observer.observe(viewer);
+  canvas.addEventListener('webglcontextlost',e=>{
+    e.preventDefault();disposed=true;observer.disconnect();cancelAnimationFrame(frame);railTour.cancel();stop();if(railGroup)setRailGroup(null);onLost(state());renderer.dispose?.();
+  },{once:true});
+  function showExperiment(mode,hits,weight,comparison=false,histogram=null){
+    if(apparatus){
+      scene.remove(apparatus);
+      for(const child of apparatus.children){child.geometry.dispose();child.material.dispose();}
+    }
+    apparatus=buildSlitParts(mode,hits,weight,comparison,histogram);
+    scene.add(apparatus);
+    renderer.setDynamic?.(apparatus.children);
+    refresh();
+  }
+  function showPulse(mode,progress){
+    if(pulse){
+      scene.remove(pulse);
+      for(const child of pulse.children){child.geometry.dispose();child.material.dispose();}
+    }
+    pulse=progress==null?null:buildWavePulse(mode,progress);
+    if(pulse)scene.add(pulse);
+    renderer.setPulse?.(pulse?.children??[]);
+    refresh();
+  }
+  showExperiment('double',[]);
+  resize();draw();
+  function startMetroLesson(){
+    if(paused||disposed||inTransit())return false;
+    metro.resetForLesson();
+    go('metro-centre');
+    return true;
+  }
+  function operateMetro(){
+    if(place.mode!=='walk'||place.flying||labView||paused||disposed)return false;
+    if(shuttle.aboard())return false;
+    const result=metro.act(place.x,place.z);if(result===false)return false;
+    if(result)Object.assign(place,result,{elevation:0});
+    stop();notify();refresh();return true;
+  }
+  function operateShuttle(){
+    if(place.mode!=='walk'||place.flying||labView||paused||disposed||metro.busy())return false;
+    const result=shuttle.action(place.x,place.z);if(result===false)return false;
+    if(result)Object.assign(place,result);
+    else Object.assign(place,{x:shuttle.pose.x,z:shuttle.pose.z,elevation:0});
+    stop();notify();refresh();return true;
+  }
+  const sportsUsable=()=>!paused&&!disposed&&place.mode==='walk'&&!place.flying&&!inTransit();
+  function beginSportsShot(input){
+    if(!sportsUsable()||shotStart!==null||sportsFlight||sportsAction(place.x,place.z,place.elevation)!=='basket')return false;
+    const current=sportsFrom(place.x,place.z,place.elevation);
+    const aimed=shotFor(current,.64),[tx,,tz]=worldSports(0,2.9,aimed.targetZ);
+    place.yaw=Math.atan2(place.x-tx,place.z-tz);place.pitch=.16;
+    shotStart=performance.now();shotInput=input;
+    if(resultUI){resultUI.hidden=false;resultUI.textContent='進綠色區就放開';}
+    stop();notify();refresh();return true;
+  }
+  function releaseSportsShot(input,override){
+    if(shotStart===null||shotInput!==input)return false;
+    if(!sportsUsable()||sportsAction(place.x,place.z,place.elevation)!=='basket'){clearSports();notify();refresh();return false;}
+    const now=performance.now(),current=sportsFrom(place.x,place.z,place.elevation);
+    sportsFlight={...shotFor(current,override??chargePower(now-shotStart)),started:now,reported:false};
+    shotStart=null;shotInput=null;if(meterShell)meterShell.hidden=true;
+    if(resultUI)resultUI.textContent='出手！';
+    notify();refresh();return true;
+  }
+  function cancelSportsShot(input){
+    if(shotStart!==null&&input===shotInput){clearSports();notify();refresh();}
+  }
+  return {go,state,beginSportsShot,releaseSportsShot,cancelSportsShot,operateSports(){
+      if(!sportsUsable())return false;
+      const action=sportsAction(place.x,place.z,place.elevation);
+      if(action==='basket')return false;
+      const next=sportsWater(place.x,place.z,place.elevation,action);
+      if(!next)return false;
+      Object.assign(place,next);
+      if(next.elevation<-.015){
+       const [tx,,tz]=worldSports(24.5,0,action==='southEntry'?-15.4:6.4);
+       place.yaw=Math.atan2(place.x-tx,place.z-tz);place.pitch=-.12;
+      }
+      if(resultUI){resultUI.hidden=false;resultUI.textContent=next.elevation<-.015?'已下水。可游到另一端，靠梯上岸。':'已上岸';}
+      stop();notify();refresh();return true;
+    },startMetroLesson,operateMetro,operateShuttle,toggleFlight,pickHall,pickLab,pickBia,lookAtBia,pickObservation,pickLandmark,showExperiment,showPulse,
+    guideRailTour(way){
+      if(disposed||paused||place.mode!=='walk'||place.flying||inTransit()||labView)return;
+      stop();
+      if(way==='stop')railTour.cancel();
+      else railTour.start(place,way);
+      notify();refresh();
+    },
+    turnRoundhouse(){
+      if(paused||disposed||!railModel||railTour.direction||railWalkStage(place.x,place.z)!=='roundhouse')return;
+      railTurns+=1;railModel.rotate();
+      setRailGroup(railModel.batch());notify();refresh();
+    },
+    setWaferWorkpiece(token){
+      const signature=token?JSON.stringify(token):'';
+      if(waferWorkpieceKey===signature)return;
+      waferWorkpieceKey=signature;
+      if(waferWorkpiece){scene.remove(waferWorkpiece);for(const mesh of waferWorkpiece.children)mesh.geometry.dispose();}
+      waferWorkpiece=token?batchMeshes(waferWorkpieceMeshes(token)):null;
+      if(waferWorkpiece)scene.add(waferWorkpiece);
+      districtSignature='';refresh();
+    },
+    getWater:id=>waterStates.get(id)||'low',
+    setWater(id,value){
+      if((waterStates.get(id)||'low')===value)return;
+      waterStates.set(id,value);refresh();
+    },
+    labCamera(value){labView=value;railTour.cancel();stop();refresh();},pause(value){paused=value;railTour.cancel();stop();if(!value)refresh();},
+    captureLabFrame(){
+      if(!labView||disposed||!canvas.width||!canvas.height)return null;
+      draw(); // Copy the WebGL frame before the drawing buffer is discarded.
+      return canvas.toDataURL('image/png');
+    },
+    snapshot(){
+      if(shuttle.aboard()){const {x,z,yaw}=shuttle.sidewalk;return {...place,x,z,yaw,pitch:0};}
+      if(!metro.busy())return {...place};
+      const rail=metro.read(place.x,place.z), station=metroStations.find(item=>item.id===rail.at);
+      return {...place,x:station.x,z:station.z,yaw:Math.PI/2};
+    },
+    restore(saved){
+      if(inTransit()||saved?.mode!=='walk' || ![saved.x,saved.z,saved.pitch,saved.yaw].every(Number.isFinite))return false;
+      if(shuttle.blocks(saved.x,saved.z))return false;
+      const elevation=saved.elevation??0,legacyRail=saved.legacyRail===true;
+      if(sportsFoot(saved.x,saved.z)){
+        if(sportsAdvance(saved.x,saved.z,elevation,saved.x,saved.z)===null)return false;
+      }else if(pierIn(saved.x,saved.z)){
+        if(!Number.isFinite(elevation)||Math.abs(elevation-pierHeight(saved.x,saved.z))>.001)return false;
+      }else if(metroFoot(saved.x,saved.z)===false||!validMallElevation(saved.x,saved.z,elevation)||(elevation===0&&!isWalkable(saved.x,saved.z,legacyRail)))return false;
+      Object.assign(place,{mode:'walk',x:saved.x,z:saved.z,elevation,legacyRail,yaw:saved.yaw,pitch:T.MathUtils.clamp(saved.pitch,-1.08,1.08)});notify();resize();return true;
+    }};
+}

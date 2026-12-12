@@ -1,0 +1,36 @@
+<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>銀河系裡的我們｜互動知識實驗室</title><link rel="stylesheet" href="galaxy.css"><script type="importmap">{"imports":{"three":"./vendor/three.module.js"}}</script><script src="galaxy-arrival.js" defer></script><script src="solar-reading-data.js" defer></script><script src="galaxy.js" defer></script><link rel="stylesheet" href="article-card-return.css"><noscript><style>.explorer{display:none}</style></noscript></head><body><a class="skip" href="#explore">跳到探索操作</a><header><a href="index.html" class="brand">互動知識實驗室</a><nav aria-label="網站導覽"><a href="universe.html">宇宙總覽</a><a href="articles.html">搜尋</a></nav></header><main><div class="intro"><div><p class="eyebrow">COSMIC ADDRESS / 我們的宇宙地址</p><h1 id="guideTitle">銀河系裡的我們</h1><p id="guideIntro">旋臂是銀河盤面上一道道彎曲的星帶。第一次來，可以先按「找到太陽系位置」，再按「進入太陽系」。</p></div><span class="badge" id="sceneCredit">ESA Gaia 銀河示意・非實拍</span></div><noscript><figure class="galaxy-fallback"><img src="assets/space/milky-way-gaia.webp" alt="根據 Gaia 觀測繪製的銀河系俯視圖，可見中央棒狀隆起與外圍的旋臂。" width="1080" height="1080"><figcaption><a href="https://www.esa.int/media/the-best-milky-way-map-by-gaia">ESA/Gaia/DPAC、Stefan Payne-Wardenaar</a>。也可以<a href="moon.html?from=galaxy">直接讀月球故事</a>。</figcaption></figure></noscript><section class="explorer" id="explore" aria-label="銀河系互動導覽"><div class="scene"><div class="topline"><h2 id="sceneName" tabindex="-1">01 / 銀河系</h2><div class="scene-view-controls">
+  <select id="solarFocus" aria-label="選天體近看" hidden><option value="">太陽系總覽</option></select>
+  <button id="recenterSolar" type="button" aria-controls="sky" hidden>天體置中</button>
+  <button id="reset" title="重設視角">重設視角</button>
+  <button id="expandSolar" type="button" aria-controls="solarViewDialog" aria-haspopup="dialog" hidden>全螢幕</button>
+  <button id="exitExpandedSolar" type="button" hidden>離開全螢幕</button>
+</div></div><div class="sky-field"><canvas tabindex="0" id="sky" aria-describedby="gestureHint" aria-label="銀河系示意；方向鍵轉動、加減鍵縮放。聚焦後滾輪縮放，Esc 離開。"></canvas><div id="markers" class="markers"></div></div><div class="chart-key" role="group" aria-label="星圖上的位置"><span>圖例</span><div id="markerKey"></div></div><div class="controls"><div class="control-group"><button id="solarPlayback" type="button" aria-controls="sky" hidden>播放動畫</button><button id="touchMode" aria-controls="sky" aria-pressed="false">操作場景</button><select id="solarMotion" aria-label="太陽系拖曳方式" hidden><option value="orbit">3D 旋轉</option><option value="pan">平移</option></select></div><div class="control-group"><button id="front">俯視</button><button id="tilt">斜看</button><button id="zoomIn" aria-label="放大場景">＋</button><button id="zoomOut" aria-label="縮小場景">−</button></div></div><p class="hint" id="gestureHint"><span class="mouse-hint" id="mouseGesture">滑鼠拖曳旋轉，點圖後滾輪縮放。</span><span id="touchHint" role="status" aria-atomic="true">手機可直接滑頁。想用手勢探索，先點「操作場景」。</span></p><p class="scale">大小、距離與位置為導覽示意，不按同一比例；星點不是星表。</p></div><aside class="inspector" aria-label="選取位置的介紹"><p class="eyebrow" id="kicker">從這裡開始</p><h2 id="title">我們不在銀河中央</h2><p id="description" aria-live="polite">太陽系位於銀河盤面的獵戶支臂附近。先找發亮的「太陽系位置」，看看我們在這座星系的哪裡。</p><div id="extra"></div><button class="model-open" id="openBodyCloseup" type="button" hidden>近看天體模型</button><div id="actions"><button class="primary" data-place="sun">找到太陽系位置 →</button></div><div class="textnav" id="galaxyTextNav"><h3>也可以直接選</h3><div id="textChoices"><button data-place="center">銀河中央</button><button data-place="arms">旋臂與盤面</button><button data-place="sun">太陽系位置</button></div></div><button class="back" id="backGalaxy" hidden>← 回到銀河系</button></aside></section><details class="sources" id="space-sources">
+<summary>這張圖怎麼看？資料與限制</summary>
+<p>銀河盤面使用根據 Gaia 觀測繪製的俯視圖。互動示意將它投影到可旋轉的盤面，並用星點表現中央隆起的厚薄差異。原圖是科學資料輔助的繪製圖，星點也沒有逐一對應到星表。</p>
+<ul>
+  <li>銀河圖：<a href="https://www.esa.int/media/the-best-milky-way-map-by-gaia">ESA/Gaia/DPAC、Stefan Payne-Wardenaar</a>，<a href="https://creativecommons.org/licenses/by-sa/3.0/igo/">CC BY-SA 3.0 IGO</a>。本站在互動中將原圖投影並疊上教學標記，原圖與這項呈現沿用同一授權。</li>
+  <li><a href="https://www.esa.int/media/the-best-milky-way-map-by-gaia-labelled">Gaia 標註原圖</a>可核對太陽、獵戶支臂及銀河中央的位置。<a href="https://science.nasa.gov/learn/basics-of-space-flight/chapter1-1/">NASA 的銀心距離說明</a>使用約 26,000 光年。光年是距離單位。</li>
+</ul>
+<p>切到太陽系時會換一套尺度。行星大小、軌道間距、排列及公轉與自轉速度均為教學示意。模型照明用於辨認表面和環的細節。</p>
+<p>太陽系使用 NASA 的 glTF 模型。本站壓縮貼圖並調整畫面尺度，模型來源與署名如下。</p>
+<ul>
+  <li><a href="https://science.nasa.gov/learn/heat/resource/sun-3d-model/">太陽</a>、<a href="https://science.nasa.gov/learn/heat/resource/earth-3d-model/">地球</a>：NASA Science，Heliophysics Education；<a href="https://science.nasa.gov/moon/facts/">月球</a>：NASA／VTAD；<a href="https://science.nasa.gov/resource/planet-mars-3d-model/">火星</a>：NASA/JPL-Caltech。</li>
+  <li><a href="https://science.nasa.gov/resource/mercury-3d-model/">水星</a>、<a href="https://science.nasa.gov/resource/venus-3d-model/">金星</a>、<a href="https://science.nasa.gov/resource/jupiter-3d-model/">木星</a>、<a href="https://science.nasa.gov/resource/saturn-3d-model/">土星</a>、<a href="https://science.nasa.gov/resource/uranus-3d-model/">天王星</a>、<a href="https://science.nasa.gov/resource/neptune-3d-model/">海王星</a>：NASA Visualization Technology Applications and Development（VTAD）。</li>
+  <li><a href="https://www.nasa.gov/nasa-brand-center/images-and-media/">NASA 影像與媒體使用準則</a>。</li>
+</ul>
+</details>
+</main>
+<dialog class="solar-view-dialog" id="solarViewDialog" aria-labelledby="sceneName"></dialog>
+<dialog class="model-dialog" id="bodyCloseup" aria-labelledby="bodyCloseupTitle">
+  <div class="model-dialog-head"><h2 id="bodyCloseupTitle">近看天體模型</h2><button id="closeBodyCloseup" type="button">關閉</button></div>
+  <label for="spaceBody">選擇天體
+    <select id="spaceBody" autofocus>
+      <option value="sun">太陽</option><option value="mercury">水星</option><option value="venus">金星</option>
+      <option value="earth" selected>地球與月球</option><option value="mars">火星</option><option value="jupiter">木星</option>
+      <option value="saturn">土星</option><option value="uranus">天王星</option><option value="neptune">海王星</option>
+    </select>
+  </label>
+  <canvas id="spaceGlobe" tabindex="0" aria-label="可旋轉的天體模型" aria-describedby="spaceModelPair spaceModelStatus"></canvas>
+  <p id="spaceModelPair" hidden>左側是地球，右側是月球。間距經過縮短。</p><p id="spaceModelStatus" role="status"></p>
+</dialog>
+<script src="galaxy-return.js" defer></script><script src="content-route-data.js" defer></script><script src="article-card-return.js" defer></script></body></html>

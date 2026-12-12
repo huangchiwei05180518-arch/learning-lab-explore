@@ -1,0 +1,18 @@
+:root{color:#193c36;background:#f5f7f2;font-family:system-ui,sans-serif}
+body{margin:0}
+.ribbon-lab{width:min(1040px,calc(100% - 1.8rem));margin:clamp(.8rem,4vh,2.5rem) auto}
+.ribbon-lab header{display:flex;flex-wrap:wrap;justify-content:space-between;gap:.6rem;align-items:end;margin-bottom:1rem}
+.ribbon-lab header p{margin:0;font-size:.9rem}
+.ribbon-lab h1{margin:.2rem 0 0;font-size:clamp(1.35rem,4vw,2rem);line-height:1.24}
+.ribbon-lab a{color:#174e40}.ribbon-work{display:grid;gap:1rem}
+.ribbon-model,.ribbon-action{min-width:0;margin:0}
+.ribbon-stage{aspect-ratio:1.45;width:100%;max-height:55vh}
+.ribbon-model img{width:min(100%,460px);height:auto;display:block}
+.ribbon-model [hidden],.ribbon-action [hidden]{display:none!important}
+.ribbon-model figcaption{margin:.36rem 0 0;font-size:.9rem}
+.ribbon-action{border:1px solid #cad9d2;border-radius:.7rem;background:#fff;padding:.85rem;align-self:start}
+.ribbon-action p{margin:0 0 .75rem}
+.ribbon-action #ribbon-lab-status{margin:.65rem 0}.ribbon-action label{display:grid;gap:.2rem}
+.ribbon-action input{width:100%;accent-color:#1b5e4a}
+:focus-visible{outline:3px solid #87521e;outline-offset:2px}
+@media(min-width:650px){.ribbon-work{grid-template-columns:minmax(0,2fr) minmax(215px,1fr)}}

@@ -171,3 +171,11 @@
 .eco-diagram-labels{display:flex;justify-content:space-around;gap:8px;font-size:1rem;line-height:1.45;color:var(--ink);text-align:center;margin:4px 0}
 .alpine-labels{display:grid;grid-template-columns:1fr .6fr 1.4fr}
 .eco-diagram svg{max-height:min(23dvh,190px)}
+
+/* The controls take their own row. Both modes retain the original interactive nodes. */
+.book-ready{grid-template-rows:auto auto minmax(0,1fr) auto}
+body[data-reading-mode=scroll] [data-book-source]{padding-top:14px}
+body[data-reading-mode=scroll] .book-spread{padding-block:18px 30px;border-bottom:1px solid var(--line)}
+body[data-reading-mode=scroll] .book-controls{margin-bottom:14px}
+body[data-reading-mode=scroll] .book-spread img{max-width:100%;height:auto}
+.book-visible:focus,.book-spread:focus{outline:none}

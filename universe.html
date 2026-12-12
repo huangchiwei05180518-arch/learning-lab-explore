@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>宇宙總覽｜互動知識實驗室</title>
+  <meta name="description" content="從銀河找到太陽系，近看天體，也能按專題讀文章、做實驗。">
+  <link rel="stylesheet" href="home-front.css">
+  <link rel="stylesheet" href="article-reading-theme.css?v=12">
+  <script src="home.js" defer></script>
+</head>
+<body>
+  <header class="home-frame home-header reading-page-header">
+    <a class="home-logo" href="index.html">知識實驗室</a>
+    <nav aria-label="網站導覽"><a href="explore.html">探索導覽</a><a href="articles.html">搜尋</a></nav>
+  </header>
+  <main class="home-frame topic-overview">
+    <section class="home-hero" aria-labelledby="topic-title">
+      <div class="home-hero-copy">
+        <h1 id="topic-title">宇宙</h1>
+        <p class="home-lead">從銀河找到太陽系，近看天體，也能按專題讀文章、做實驗。</p>
+        <div class="topic-actions"><a class="home-primary" href="galaxy.html">開啟 3D 宇宙導覽</a>
+        <a class="topic-shortcut" href="galaxy.html#solar-solar">直接進太陽系</a></div>
+        <a class="topic-browse" href="#all-series">瀏覽宇宙專題</a>
+      </div>
+      <figure class="home-hero-image"><img src="assets/galaxy-guide-cover.svg" alt="由上方斜看銀河盤面、中央亮區與旋臂的結構示意" fetchpriority="high">
+      <figcaption>原創銀河結構示意・非實拍，不按比例</figcaption></figure>
+    </section>
+
+    <section class="home-shelf" id="all-series" aria-labelledby="all-series-title" data-home-shelf>
+    <div class="home-section-heading">
+      <h2 id="all-series-title">宇宙專題</h2>
+      <div class="home-shelf-actions"><a class="home-section-link" href="articles.html?topic=universe">搜尋宇宙內容</a><div class="home-shelf-controls" hidden>
+    <button type="button" aria-label="宇宙專題往左" aria-controls="all-series-track" data-shelf-prev>‹</button>
+    <button type="button" aria-label="宇宙專題往右" aria-controls="all-series-track" data-shelf-next>›</button>
+  </div></div>
+    </div>
+    <ul class="home-track" id="all-series-track" aria-labelledby="all-series-title" tabindex="0">
+      <li class="home-card">
+      <a href="series-moon.html" class="home-card-link"><img src="assets/catalog-covers/moon-series.webp" alt="" width="480" height="270" loading="lazy">
+        <div class="home-card-copy"><h3>月球專題</h3><p class="home-card-summary">月面灰斑和月背的電波，藏著什麼線索？</p>
+        <p class="topic-content-count">2 篇文章 · 2 個實驗</p></div></a>
+      <p class="home-card-credit">原創圖解・非實拍
+        </p>
+    </li>
+<li class="home-card">
+      <a href="series-mars.html" class="home-card-link"><img src="assets/catalog-covers/mars-series.webp" alt="" width="480" height="270" loading="lazy">
+        <div class="home-card-copy"><h3>火星專題</h3><p class="home-card-summary">火星為什麼是紅色的？</p>
+        <p class="topic-content-count">1 篇文章</p></div></a>
+      <p class="home-card-credit">原創圖解・非實拍
+        </p>
+    </li>
+    </ul>
+  </section>
+  </main>
+</body>
+</html>

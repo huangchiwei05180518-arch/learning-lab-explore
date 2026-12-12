@@ -1,0 +1,37 @@
+:root {
+  color-scheme: dark;
+  --ink: #f2eee6;
+  --muted: #c5cbda;
+  --line: #3e485d;
+  --surface: #1b2332;
+  --green: #ffcc9b;
+  --gold: #ffcc9b;
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; background: #0e1421; color: var(--ink); }
+a { color: var(--green); text-underline-offset: .23em; }
+:focus-visible { outline: 3px solid var(--green); outline-offset: 4px; }
+
+.mars-story > section:not(:has(> .article-sources)) { border-bottom: 1px solid var(--line); }
+.mars-story h1 { margin-block: 0 .8rem; }
+.mars-story figure { margin: 1rem auto 1.35rem; }
+.mars-story figcaption { color: var(--muted); }
+.mars-story figure img,
+.mars-diagram svg { display: block; width: 100%; height: auto; border-radius: .7rem; }
+.mars-story .mars-cover { max-width: 35rem; }
+.mars-story .mars-detail { max-width: 31.375rem; }
+
+.mars-check {
+  border: 1px solid var(--line);
+  border-radius: .65rem;
+  background: var(--surface);
+  padding: 0 .8rem;
+}
+.mars-check summary {
+  min-height: 44px;
+  padding-block: .6rem;
+  cursor: pointer;
+  color: var(--green);
+}
+.mars-next { display: inline-flex; align-items: center; min-height: 44px; font-weight: 650; }

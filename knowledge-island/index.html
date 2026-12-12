@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>知識島｜3D 地圖</title>
+  <link rel="stylesheet" href="map.css"><link rel="stylesheet" href="island-shell.css?v=county-world-1">
+  <link rel="stylesheet" href="single-entry.css?v=compact-1">
+  <script defer src="counties.js"></script><script defer src="single-entry.js"></script>
+  <script defer src="island-shell.js?v=single-island-1"></script>
+</head>
+<body>
+<main id="island-shell" class="island-shell">
+  <header class="island-bar">
+    <div><p class="eyebrow">探索地圖</p><h1>知識島</h1></div>
+    <div class="island-bar-actions">
+      <a class="frame-button" id="island-explore-return" href="../explore.html">探索導覽</a>
+      <details class="island-ecology" id="island-ecology">
+        <summary class="frame-button" id="island-estuary">生態觀察</summary>
+        <nav class="island-ecology-options" aria-label="選擇棲地">
+          <!-- observation-routes:start -->
+          <a href="../ecology-profile.html?scene=ecosystem-estuary&amp;ecoEntry=island">河口</a>
+          <a href="../ecology-profile.html?scene=ecosystem-lake&amp;ecoEntry=island">湖泊與池塘</a>
+          <a id="island-eco-tide-pool" href="../ecology-profile.html?scene=ecosystem-coast&amp;ecoEntry=island">岩岸潮間帶・潮池</a>
+          <a id="island-eco-coral-bleaching" href="../ecology-profile.html?scene=ecosystem-nearshore&amp;ecoEntry=island">近岸淺海・珊瑚白化</a>
+      <!-- observation-routes:end -->
+        </nav>
+      </details>
+      <button class="frame-button" id="island-fullscreen" type="button" aria-pressed="false" hidden>全螢幕</button>
+    </div>
+  </header>
+  <section class="island-gateway" aria-labelledby="city-entry">
+    <div class="island-gateway-card">
+      <p class="eyebrow">同一張地圖</p>
+      <h2 id="city-entry" tabindex="-1">在 3D 地圖上探索知識島</h2>
+      <p id="entry-help">開啟後可拖曳地圖，也可從地圖上方選縣市。</p>
+      <a class="frame-button" id="world-entry" aria-describedby="entry-help" href="./world.html?view=main">開啟 3D 地圖</a>
+    </div>
+  </section>
+</main>
+</body>
+</html>

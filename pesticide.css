@@ -12,3 +12,65 @@
 #washFigure img{object-fit:contain;background:#17332a;height:100%} #washFigure>a{height:170px} @media(max-width:700px){#washFigure>a{height:220px}}
 
 @media(min-width:701px){.wash-detail{display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:center}.wash-detail #washFigure>a{height:220px}.wash-detail .explain{margin:0}}
+
+.tomato-leaf-compare { margin: .8rem 0; }
+.tomato-leaf-tiles { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: .55rem; }
+.tomato-leaf-tile {
+  --tile-bg: #e7eadc;
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: .3rem;
+  padding: .65rem .45rem;
+  background: var(--tile-bg);
+  color: #173328;
+  border-radius: .6rem;
+  text-align: center;
+}
+.tomato-leaf-tile span { font-size: .875rem; line-height: 1.55; }
+.tomato-leaf-shape {
+  width: min(100%, 7rem);
+  aspect-ratio: 1.45;
+  border-radius: 70% 10% 70% 10%;
+  background: linear-gradient(151deg, #69965c 49%, #d7e3b6 50%, #69965c 52%);
+}
+.tomato-leaf-shape.has-holes {
+  background:
+    radial-gradient(circle at 32% 45%,var(--tile-bg) 0 7%,transparent 8%),
+    radial-gradient(circle at 51% 69%,var(--tile-bg) 0 6%,transparent 7%),
+    radial-gradient(circle at 69% 32%,var(--tile-bg) 0 7%,transparent 8%),
+    linear-gradient(151deg, #69965c 49%, #d7e3b6 50%, #69965c 52%);
+}
+.tomato-leaf-shape.has-spots {
+  background:
+    radial-gradient(ellipse at 34% 43%,#66473a 0 8%,#af7b49 9% 13%,transparent 14%),
+    radial-gradient(ellipse at 61% 57%,#614538 0 10%,#ad804b 11% 15%,transparent 16%),
+    linear-gradient(151deg, #69965c 49%, #d7e3b6 50%, #69965c 52%);
+}
+.tomato-leaf-compare figcaption { margin-block-start: .4rem; }
+
+.pesticide-quick-read {
+  margin: 1rem 0;
+  padding: .8rem 1rem;
+  background: #1c382e;
+  border: 1px solid #567568;
+  border-radius: .65rem;
+}
+.pesticide-quick-read strong { color: var(--gold); }
+.pesticide-quick-read ul { margin: .25rem 0 0; padding-inline-start: 1.2rem; }
+.pesticide-quick-read a {
+  display: inline-block;
+  min-height: 44px;
+  padding-block: .5rem;
+  text-decoration: underline;
+  text-underline-offset: .2em;
+}
+
+@media (max-width:700px) {
+  .page[data-page="0"] .real-photo img {
+    height: clamp(10rem, 25svh, 13rem);
+    object-fit: cover;
+    object-position: 50% 58%;
+  }
+  .reader-rail-pilot .page[data-page="0"] .real-photo a > span { display: none; }
+}

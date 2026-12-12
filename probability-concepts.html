@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>機率密度與期望值｜互動知識實驗室</title>
+  <meta name="description" content="先學一般機率的定義，再看量子力學如何使用機率密度與期望值。">
+  <link rel="stylesheet" href="home-front.css">
+  <link rel="stylesheet" href="article-reading-theme.css?v=12">
+</head>
+<body>
+  <header class="home-frame home-header reading-page-header">
+    <a class="home-logo" href="index.html">知識實驗室</a>
+    <nav aria-label="網站導覽"><a href="articles.html?content=concept&amp;topic=mathematics#search">回觀念清單</a></nav>
+  </header>
+  <main class="reading-series">
+    <h1>機率的兩個基本觀念</h1>
+    <p>密度回答「落在這段範圍的機率是多少」；期望值回答「按機率算出的平均是多少」。</p>
+    <section id="probability-density" aria-labelledby="density-title">
+      <h2 id="density-title">機率密度</h2>
+      <p>對於有密度的連續隨機變數，密度曲線越高，附近的值越密集。要算落在一段範圍的機率，取該區間下方的面積，也就是對密度做積分。整條曲線下的面積是 1。</p>
+      <p><strong>例：</strong>在 0 到 0.5 秒之間均勻選一個時間，密度是每秒 2。落在前 0.1 秒的機率是 2 × 0.1 = 0.2。密度可以大於 1；它不是單點的機率。</p>
+      <p><strong>量子力學的應用：</strong>對已正規化的波函數，|ψ(x)|² 是粒子的位置機率密度。它是通用概念的一個用例，不是所有密度都寫成 |ψ(x)|²。</p>
+      <a class="article-series-all" href="quantum.html#concept-probability-density">看量子觀念圖：位置機率密度</a>
+    </section>
+    <section id="expectation-value" aria-labelledby="expectation-title">
+      <h2 id="expectation-title">期望值</h2>
+      <p>期望值是按機率加權的平均。離散結果把每個值乘上對應機率再加總；若連續變數有密度，就把值乘密度後積分。本卡以平均存在且有限的例子說明。</p>
+      <p><strong>例：</strong>一半機率得到 0 分，另一半得到 10 分，期望值是 0 × 0.5 + 10 × 0.5 = 5 分；但做一次只可能拿到 0 分或 10 分。前面均勻等待時間的平均則是區間中點 0.25 秒。</p>
+      <p><strong>量子力學的應用：</strong>反覆準備相同的量子態並量測位置，可用位置分布計算平均位置；它不預測某一次量測會出現在哪裡。</p>
+      <a class="article-series-all" href="quantum.html#concept-expectation-value">看量子觀念圖：量測的期望值</a>
+    </section>
+    <p>參考：<a href="https://ocw.mit.edu/courses/res-6-012-introduction-to-probability-spring-2018/pages/part-i-the-fundamentals/">MIT《Introduction to Probability》L05.8、L08.2–L08.5</a>。</p>
+  </main>
+</body>
+</html>

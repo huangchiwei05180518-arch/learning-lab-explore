@@ -1,0 +1,557 @@
+import {hospitalLobby} from './hospital-lobby.js?v=city-hospital-lobby-1';
+import {fireLookoutAlt,fireLookoutFallback} from './fire-lookout.js?v=city-fire-lookout-1-civic-copy-1';
+import {readingArticle,readingFallback} from './campus-reading.js?v=city-campus-reading-1-sign-1';
+import {plazaParallaxFallback} from './plaza-parallax.js?v=city-plaza-parallax-1-copy-1';
+import {courtFallback} from './rain-court.js?v=city-rain-court-1';
+import {marketFallback} from './neighborhood-market.js?v=city-neighborhood-market-1';
+import {districts, districtById, featuredDistricts, layoutObservationPins} from './districts.js?v=central-rail-1';
+import {cityReading,element} from './reading.js?v=estuary-pilot';
+import {createWaferUI} from './wafer-line-ui.js?v=city-shared-batch-1';
+import {waferStationById} from './wafer-equipment.js?v=city-wafer-line-1-probe-compact-1';
+
+const byId=id=>document.getElementById(id);
+const cityArticles=()=>typeof knowledgeArticleListings==='undefined'?[]:knowledgeArticleListings;
+const cityCards=()=>typeof knowledgeCardRecords==='undefined'?[]:knowledgeCardRecords;
+const bookRoutes=()=>typeof labContentRoutes==='undefined'?{articles:{},scenes:{}}:labContentRoutes;
+
+const studyTitles={human:'操作人體模型',space:'使用望遠鏡'};
+const studyModules={
+  human:()=>import('./human-study.js'),
+  space:()=>import('./space-study.js?v=shared-moon-models-2')
+};
+
+const labels={ecology:'生態',universe:'宇宙',human:'人體',agriculture:'農業',physics:'物理'};
+// Generated article listings use display names; knowledge cards use stable topic keys.
+function cityTopicResources(topic,articles,cards){
+  const display=labels[topic];
+  return [
+    ...articles.filter(record=>record.topic===topic||(display&&record.topic===display)).map(record=>({name:record.name,article:record.href})),
+    ...[...cards].filter(record=>record.topic===topic).map(record=>({name:record.name,card:record.id}))
+  ];
+}
+const regionGroups=[
+  ['水岸與海洋',place=>!place.band&&['estuary','stream','lake','rock','reef','dune','ocean'].includes(place.terrain)],
+  ['森林與高山',place=>!place.band&&['broadleaf','mixed','conifer','alpine','grass','ridge'].includes(place.terrain)],
+  ['山地植群',place=>place.band]
+];
+
+export function createCityExpansion({go,showDialog,getEngine,observationEntry,initialWater='low',fromIsland=false,appendExperimentSearch}){
+  const cards=new Map(cityCards().map(record=>[record.id,record])), routes=bookRoutes();
+  const panel=byId('city-place-controls'), pins=byId('city-observation-pins'), action=byId('city-place-action');
+  const viewport=byId('city-study-view'), controls=byId('city-study-controls'), viewer=byId('viewer');
+  const directory=byId('city-map'), mapToggle=byId('city-map-toggle'), placeToggle=byId('city-place-toggle');
+  const studies=new Map(), markerById=new Map();
+  const scenes=new Map(Object.values(routes.scenes).map(record=>[record.id,record]));
+  const waterByScene=new Map();
+  if(observationEntry)waterByScene.set(observationEntry.id,initialWater);
+  let location='', initialized='', activeStudy=null, launchId=0, currentStage=null, studyOpener=null, menu='', menuOpener=null;
+  const makeButton=(label,callback,attrs={})=>{
+    const item=element('button',label,{type:'button',...attrs});
+    item.onclick=callback;return item;
+  };
+  const reading=cityReading({body:byId('exhibit-body'),title:byId('exhibit-title'),hall:byId('exhibit-hall'),
+    close:byId('close-exhibit'),dialog:byId('exhibit'),back:byId('city-reader-back'),cards,routes,showDialog,chooseDestination});
+  const visit=(label,id)=>makeButton(label,()=>{
+    closeMenu();go(id,true);
+  });
+  const row=()=>element('div',null,{class:'city-study-row'});
+  const status=element('p',null,{role:'status',class:'city-study-loading'});
+  const stopButton=makeButton('回到原處',()=>leave(true),{class:'city-study-return'});
+  const studyHeader=element('div',null,{class:'city-study-header'});
+  studyHeader.append(status,stopButton);controls.append(studyHeader);
+  const focusStage=node=>node.focus({preventScroll:true});
+
+  function resources(topic,trigger){
+    reading.topic(labels[topic]||'城市',cityTopicResources(topic,cityArticles(),cards.values()),trigger);
+  }
+  function chooseDestination(url,close){
+    const file=url.pathname.split('/').pop().replace(/(?:\.html)?$/,'.html');
+    const key=file==='ecosystem-mountain-band.html'?file+'?zone='+url.searchParams.get('zone'):file;
+    const destination=routes.destinations?.[key]?.id;
+    if(districtById.has(destination)){close();go(destination,true);return true;}
+    if(file==='ecology-profile.html'){
+      const scene=url.searchParams.get('scene');
+      close();go(districtById.has(scene)?scene:'ecosystem-estuary',true);return true;
+    }
+    if(file==='human-body.html'){
+      close();go('hospital',true);enter('human');return true;
+    }
+    if(['moon-phase.html','radio.html','galaxy.html'].includes(file)){
+      close();go('observatory',true);
+      enter('space').then(study=>study?.open(file==='radio.html'?'radio':file==='galaxy.html'?'solar':'phase'));
+      return true;
+    }
+    if(file==='quantum.html'){close();go('physics',true);return true;}
+    return false;
+  }
+  function readButton(label,href,place){
+    const button=makeButton(label,()=>reading.article(href,button,place));
+    return button;
+  }
+  function cardButton(id,name,place){
+    const button=makeButton(name,()=>reading.card(id,button,place));
+    return button;
+  }
+  const mapContent=byId('city-map-content');
+  const central=element('section',null,{class:'city-map-group'});
+  const entrances=row();
+  entrances.append(visit('中央廣場','plaza'),visit('物理實驗樓','physics'),visit('博物館','museum'),visit('西側體育館','sports'),
+    ...featuredDistricts.slice(1).map(id=>visit(districtById.get(id).name,id)));
+  central.append(element('h3','廣場及周邊'),entrances);
+  mapContent.append(central);
+  for(const name of new Set(districts.map(place=>place.districtGroup).filter(Boolean))){
+    const group=element('section',null,{class:'city-map-group'}), destinations=row();
+    destinations.append(...districts.filter(place=>place.districtGroup===name).map(place=>visit(place.name,place.id)));
+    if(name==='臺灣地標')destinations.append(visit('臺中到彰化鐵道試走','rail-tour-start'));
+    group.append(element('h3',name),destinations);mapContent.append(group);
+  }
+  for(const [name,filter] of regionGroups){
+    const group=element('section',null,{class:'city-map-group'}),destinations=row();
+    for(const place of districts.filter(place=>place.kind==='ecology'&&filter(place)))destinations.append(visit(place.name,place.id));
+    group.append(element('h3',name),destinations);mapContent.append(group);
+  }
+  const localTitle=element('h2',null,{class:'city-local-title',id:'city-place-title'});
+  const localNote=element('p',null,{class:'city-local-note'});
+  const localActions=row(), localPlaces=row();
+  let waferMount=null, waferRun=null, powerMount=null, powerReady=false;
+  let observedExhibit=false, exhibitRoute=null, exhibitRouteDetails=null;
+  const placeClose=makeButton('關閉',()=>closeMenu(true),{'aria-label':'關閉觀察選單'});
+  const resumeWalk=makeButton('繼續走動',()=>{
+    const world=byId('world');
+    if(resumeWalk.hidden||world.hidden)return;
+    const wasInline=inlineDrawer('place');
+    closeMenu();
+    if(wasInline)viewer.scrollIntoView?.({block:'nearest',behavior:'instant'});
+    focusStage(world);
+  });
+  resumeWalk.hidden=true;
+  const mapClose=byId('city-map-close');
+  const localHeader=element('header',null,{class:'city-drawer-head'});
+  const localHeaderActions=element('div',null,{class:'city-drawer-actions'});
+  localHeaderActions.append(placeClose,resumeWalk);
+  localHeader.append(localTitle,localHeaderActions);
+  panel.append(localHeader,localNote,localActions,localPlaces);
+
+  function updateMenus(){
+    directory.hidden=menu!=='map';
+    panel.hidden=menu!=='place';
+    mapToggle.setAttribute('aria-expanded',String(menu==='map'));
+    placeToggle.setAttribute('aria-expanded',String(menu==='place'));
+    if(action.hasAttribute?.('aria-controls'))action.setAttribute('aria-expanded',String(menu==='place'));
+  }
+  function inlineDrawer(id){
+    if(document.fullscreenElement||byId('city-scene').classList.contains('scene-expanded'))return false;
+    if(id==='place'&&powerMount)return true;
+    return (id==='map'||(id==='place'&&(['taichung-station','aviation-terminal','passenger-pier','metro-station'].includes(panel.dataset.cityLandmark)||panel.hasAttribute('data-city-open-exhibit'))))
+      && globalThis.matchMedia?.('(max-width: 700px)').matches;
+  }
+  function closeMenu(restore=false){
+    if(!menu)return false;
+    const trigger=menuOpener||(menu==='map'?mapToggle:placeToggle);
+    const restoreDrawer=restore&&inlineDrawer(menu);
+    menu='';menuOpener=null;setExhibitMode(false);updateMenus();
+    if(restore&&!trigger.hidden){
+      if(restoreDrawer)trigger.scrollIntoView?.({block:'nearest',behavior:'instant'});
+      trigger.focus({preventScroll:true});
+    }
+    return true;
+  }
+  function setExhibitMode(enabled){
+    if(enabled)panel.setAttribute('data-city-open-exhibit','');
+    else panel.removeAttribute('data-city-open-exhibit');
+    if(powerMount){
+      localNote.hidden=enabled;
+      powerMount.hidden=!enabled;
+      if(enabled&&powerReady)syncPowerExhibit(powerMount);
+      else if(powerMount.querySelector('details'))powerMount.querySelector('details').open=false;
+      return;
+    }
+    if(!exhibitRouteDetails)return;
+    localNote.hidden=enabled;
+    exhibitRoute.hidden=enabled;
+    exhibitRouteDetails.hidden=!enabled;
+    if(!enabled)exhibitRouteDetails.open=false;
+  }
+  function toggleMenu(id,trigger=null,openExhibit=false){
+    if(menu===id){
+      if(!openExhibit||panel.hasAttribute('data-city-open-exhibit')){closeMenu(true);return;}
+      // The open route drawer can switch straight to the intentionally selected exhibit.
+    }
+    menu=id;menuOpener=trigger;setExhibitMode(openExhibit);updateMenus();
+    if(openExhibit)panel.scrollTop=0;
+    if(inlineDrawer(id))(id==='map'?directory:panel).scrollIntoView?.({block:openExhibit?'start':'nearest',behavior:'instant'});
+    (id==='map'?mapClose:placeClose).focus({preventScroll:true});
+  }
+  mapToggle.onclick=()=>toggleMenu('map');
+  placeToggle.onclick=()=>toggleMenu('place',powerReady?placeToggle:null,powerReady);
+  mapClose.onclick=()=>closeMenu(true);
+
+  function openObservation(observation,trigger){
+    const place=districtById.get(observation.scene);
+    if(!place||place.id!==location)return;
+    const scene=scenes.get(place.id), entry=scene?.reading[observation.point];
+    const pointLink=entry?{href:(entry.article||scene.article)+'#'+entry.section,label:entry.label,expand:entry.expand}:null;
+    reading.card(observation.card,trigger,place.name,pointLink);
+  }
+  function mountObservation(place,observation){
+    const button=makeButton(observation.label,()=>{
+      const trigger=markerById.get(observation.id);
+      openObservation(observation,trigger);
+    },{class:'city-world-pin','aria-haspopup':'dialog',title:observation.cue});
+    button.dataset.featured=String(observation.featured===true);
+    button.hidden=true;pins.append(button);markerById.set(observation.id,button);
+    const name=makeButton(observation.label,()=>openObservation(observation,name),{'aria-haspopup':'dialog',title:observation.cue});
+    localActions.append(name);
+  }
+  const fieldCards={
+    'ecosystem-estuary':'roots',
+    'ecosystem-coast':'tide-pool',
+    'ecosystem-nearshore':'coral-bleaching',
+    'ecosystem-ocean':'marine-snow'
+  };
+  function ecology(place){
+    const fieldCard=cards.get(fieldCards[place.id]);
+    if(fieldCard)localPlaces.append(cardButton(fieldCard.id,'讀知識卡：'+fieldCard.name,place.name));
+    for(const observation of place.observations)mountObservation(place,observation);
+    if(getEngine()&&['rock','reef','ocean'].includes(place.terrain)){
+      const direction=place.terrain==='ocean'?'沿海底步道繼續往下，回頭可沿同一路上岸。':'沿淺色步道往海裡走，可一路走到海床。';
+      localNote.textContent=direction+' '+localNote.textContent;
+    }
+    const scene=scenes.get(place.id);
+    const band=place.band&&window.mountainBands?.[place.id.slice('mountain-band-'.length)];
+    if(band){
+      localNote.textContent=band.body;
+      for(const [href,,label] of band.scene){
+        const id=href.replace(/\.html$/,'');
+        if(districtById.has(id))localPlaces.append(visit(label,id));
+      }
+    }
+    const parent=scenes.get(place.parent);
+    const article=scene?.article||parent?.article;
+    const section=scene?.section||parent?.section;
+    if(article)localPlaces.append(readButton('原地讀棲地文章',article+(section?'#'+section:''),place.name));
+    if(scene?.observationRoute){
+      const route=scene.observationRoute;
+      const lake=place.id==='ecosystem-lake';
+      const profileLink=element('a','在'+route.label+'剖面找'+route.pointLabel);
+      const readHref=lake?'ecosystem-lake-waterline.html#read-waterline':'ecosystem-estuary-shorebirds.html#estuary-water-level';
+      localPlaces.append(readButton(lake?'讀水位和臺灣水韭':'讀潮位和水鳥',readHref,place.name));
+      const waterStatus=element('span',null,{class:'city-water-state',role:'status'});
+      const low=makeButton(route.low.label,()=>water('low'));
+      const high=makeButton(route.high.label,()=>water('high'));
+      function water(value){
+        waterByScene.set(place.id,value);
+        const query=new URLSearchParams({scene:place.id,locate:route.observationId,[route.waterParam]:value});
+        if(fromIsland)query.set('ecoEntry','island');
+        profileLink.href='ecology-profile.html?'+query;
+        getEngine()?.setWater?.(place.id,value);
+        low.setAttribute('aria-pressed',String(value==='low'));
+        high.setAttribute('aria-pressed',String(value==='high'));
+        waterStatus.textContent=route[value].description;
+      }
+      localActions.prepend(low,high,waterStatus);
+      localPlaces.append(profileLink);
+      water(getEngine()?.getWater?.(place.id)??waterByScene.get(place.id)??'low');
+    }
+    const next=[...place.neighbors??[]];
+    if(place.id==='ecosystem-forest')next.push(['ecosystem-broadleaf','走向闊葉林'],['ecosystem-mixed','走向混合林'],['ecosystem-conifer','走向冷杉林']);
+    if(place.id==='ecosystem-alpine')next.push(['ecosystem-ridge','走向岩稜'],['ecosystem-grass','走向箭竹草坡']);
+    for(const [id,label] of next)if(districtById.has(id))localPlaces.append(visit(label,id));
+    const materials=makeButton('生態知識卡與文章',()=>resources('ecology',materials));
+    localPlaces.append(materials);
+  }
+  function farm(place){
+    localActions.append(
+      readButton('看番茄葉上的線索','pesticide.html#page=1',place.name),
+      cardButton('natural-enemies','看田間的天敵',place.name),
+      readButton('讀蔬果清洗','pesticide.html#page=8',place.name)
+    );
+    for(const id of ['ipm','preharvest-interval','pesticide-mrl']){
+      const card=cards.get(id);
+      if(card)localPlaces.append(cardButton(id,card.name,place.name));
+    }
+  }
+  function stationLearning(){
+    const lesson=element('section',null,{class:'city-landmark-learning','aria-label':'站前觀察'});
+    lesson.append(element('h3','站前找三處'),
+      element('p','站在廣場看正面。先指出中央那座較高的鐘塔，再找鐘塔左、右兩旁的翼樓。觀察翼樓窗戶和白色飾帶是不是重複排列。'));
+    const timeline=element('ol');
+    for(const label of [
+      '1905：臺中首座火車站設立。',
+      '1917：第二代站房完成，就是眼前這座舊站的主體。',
+      '2016：高架新站啟用，接手旅客服務。'
+    ])timeline.append(element('li',label));
+    lesson.append(timeline,element('p','想一想：為什麼同一個站區先後有三代站房，現在卻還能看到舊站？'));
+    const answer=element('details');
+    answer.append(element('summary','核對我的觀察'),
+      element('p','鐘塔在中央，兩翼都有成排窗戶與白飾帶。三代站房接續服務同一站區，不是同一棟房子。鐵路改為高架後，新站接手營運；1917 年的舊站則作為文化資產保存。'));
+    lesson.append(answer,element('p','外觀與年代參考臺中市文化資產處及文化部資料；模型未使用歷史照片貼圖。',{class:'city-local-note'}));
+    return lesson;
+  }
+  function appendExhibitRoute(place, routeText){
+    exhibitRoute=element('div',null);
+    exhibitRoute.append(element('p',routeText,{class:'city-local-note'}));
+    exhibitRouteDetails=element('details',null,{class:'city-exhibit-route'});
+    exhibitRouteDetails.hidden=true;
+    exhibitRouteDetails.append(element('summary','查看進出與回程路線'),
+      element('p',place.summary,{class:'city-local-note'}),element('p',routeText,{class:'city-local-note'}));
+    localActions.append(exhibitRoute);
+  }
+  function canonicalPlace(place){
+    const catalog=typeof labContentCatalog==='undefined'?null:labContentCatalog;
+    return catalog?.destinations?.find(row=>row.id===place.id&&!row.searchHidden&&row.type==='scene');
+  }
+  function renderPlace(place,cinemaFallback=false){
+    if(place?.id==='old-taichung-station')panel.dataset.cityLandmark='taichung-station';
+    else if(['aviation-terminal','passenger-pier','power-hall'].includes(place?.id))panel.dataset.cityLandmark=place.id;
+    else if(['metro-centre','metro-campus'].includes(place?.id))panel.dataset.cityLandmark='metro-station';
+    else delete panel.dataset.cityLandmark;
+    waferRun?.unmount();
+    syncPowerExhibit(null);
+    pins.replaceChildren();markerById.clear();localActions.replaceChildren();localPlaces.replaceChildren();waferMount=null;powerMount=null;exhibitRoute=null;exhibitRouteDetails=null;
+    localNote.hidden=false;
+    if(!place){localTitle.textContent='';localNote.textContent='';return;}
+    const habitat=place.kind==='ecology';
+    const shared=canonicalPlace(place);
+    localTitle.textContent=cinemaFallback?'電影院・2樓':shared?.name??place.name;
+    localNote.textContent=!getEngine()&&place.id==='old-taichung-station'?'這裡只顯示舊臺中車站外觀的圖文，不提供室內步行。3D 可用時，才能從中央紅磚拱門走進教學候車大廳。'
+      :!getEngine()&&place.id==='police-station'?'藍白門廊與市民資訊廳是虛構的公共空間。'
+      :!getEngine()&&place.id==='fire-station'?'中央行人門通往虛構的防災教育室；兩旁的紅車庫門只是外觀。'
+      :place.summary||'看這一帶的植被，再沿步道往其他棲地。';
+    if(shared){
+      localNote.textContent=shared.summary;
+      if(place.summary&&place.summary!==shared.summary)localActions.append(element('p',place.summary,{class:'city-local-note'}));
+      const card=element('details',null,{class:'city-city-catalogue'});
+      card.append(element('summary','場景資料'));
+      if(shared.cover){
+        const figure=element('figure');
+        const photo=element('img',null,{src:shared.cover,alt:shared.alt??shared.name+'封面',loading:'lazy',width:'320'});
+        figure.append(photo,element('figcaption',shared.caption??''));
+        card.append(figure);
+      }
+      card.append(element('a','從場景頁繼續看',{href:shared.href}));
+      localActions.append(card);
+    }
+    if(habitat)ecology(place);
+    if(place.kind==='agriculture')farm(place);
+    if(place.id==='hospital')localActions.append(element('p',getEngine()?hospitalLobby.route:hospitalLobby.fallback,{class:'city-local-note'}));
+    if(place.metro){
+      localActions.append(element('p','這是虛構教學線，採地面月台示意，不是實際臺中捷運。',{class:'city-local-note'}));
+      localActions.append(element('p',getEngine()?'辨認候車線與車門：停穩才上車；抵站後要下車才能走出月台。':'這裡是圖文備援，不提供 3D 搭乘。可用下方連結讀物理實驗。',{class:'city-local-note'}));
+      if(place.id==='metro-centre')localActions.append(element('p',getEngine()?'往客運棧橋：從站外街側沿青綠標線向南繞過軌道。回來跟金黃標線，不必搭車。':'港灣步道可由站外通往客運棧橋；這裡是圖文備援，不提供步行。',{class:'city-local-note'}));
+      if(place.id==='metro-campus'&&!getEngine())localActions.append(element('p',plazaParallaxFallback,{class:'city-local-note'}));
+      if(place.id==='metro-campus'&&!getEngine()){
+        const b02=readButton('讀 B02',readingArticle,'開架閱覽角・B02');
+        b02.setAttribute('aria-haspopup','dialog');
+        localActions.append(element('p',readingFallback,{class:'city-local-note'}),b02);
+      }
+      if(place.id==='metro-campus')localPlaces.append(visit('物理實驗樓','physics'));
+      else if(!getEngine())localPlaces.append(visit('看校園站圖文','metro-campus'));
+    }else if(place.kind==='urban'){
+      if(place.id==='shopping-centre'){
+        localActions.append(element('p','長桌素材：KayKit Furniture Bits 1.0／Kay Lousberg（CC0 1.0）',{class:'city-local-note'}));
+      }
+      if(place.id==='fire-station'){
+        const lookout=element('figure',null,{class:'city-local-note',style:'margin:.5rem 0'});
+        lookout.append(element('img',null,{src:'city/fire-lookout.svg',width:'320',height:'193',
+          loading:'lazy',alt:fireLookoutAlt,style:'display:block;max-width:100%;height:auto'}),
+          element('figcaption',getEngine()?'觀察兩條視線，哪一條會被屋頂擋住？也可以沿街走到站外的望火樓示意牌。':fireLookoutFallback));
+        localActions.append(lookout);
+        appendExperimentSearch?.('city-fire-lookout','消防局望火樓',localPlaces,'scene');
+      }
+      if((place.id==='fire-station'||place.id==='police-station')&&!getEngine())
+        localActions.append(element('p','這裡是虛構公共空間的圖文說明，不提供室內步行或現實服務。',{class:'city-local-note'}));
+      if(place.id==='old-taichung-station'){
+        localActions.append(stationLearning());
+        appendExperimentSearch?.('city-taichung-station','站前找三處',localPlaces,'scene');
+      }
+      if(place.id==='wafer-hall'){
+        appendExhibitRoute(place,'沿地面數字走到 1 至 8 號設備。完成或中途離開都可回原門，再接回市政街。');
+        waferMount=element('div',null,{id:'wafer-lab','data-city-wafer-anchor':''});
+        waferMount.hidden=true;
+        localActions.append(waferMount,exhibitRouteDetails);
+        waferRun??=createWaferUI(token=>getEngine()?.setWaferWorkpiece?.(token),
+          (id,opener,station)=>reading.card(id,opener,'晶圓學習館・第 '+station+' 站'));
+        waferRun.mount(waferMount);
+        appendExperimentSearch?.('city-wafer-line','晶圓產線',exhibitRoute);
+        appendExperimentSearch?.('city-wafer-line','晶圓產線',exhibitRouteDetails);
+      }
+      if(place.id==='power-hall'){
+        // A walking guide does not instantiate the exhibit.
+        localNote.textContent=getEngine()?'穿過正門，走到燈形標記前；看完沿原門回街。':'這裡是圖文版，不提供步行。';
+        powerMount=element('div',null,{id:'power-lab','data-city-power-anchor':''});
+        powerMount.hidden=true;
+        localActions.append(powerMount);
+      }
+      if(place.id==='clothing-shop'&&!getEngine())localActions.append(element('p',marketFallback,{class:'city-local-note'}),element('p',courtFallback,{class:'city-local-note'}));
+      if(place.id==='passenger-pier')localActions.append(element('p','由港灣步道穿過公共等候棚，沿原坡道到棧橋末端。欄杆外是水域，不可登船。回市中心站街側：從原坡道經等候棚回岸，再跟金黃標線。圖文備援不提供步行。',{class:'city-local-note'}));
+      if(place.id==='aviation-terminal')localActions.append(
+        element('p','由步道入口沿青綠路帶走到等候框。過等候點後直走到轉角，轉向入口可步行進公共等候室。回程由原門出去，沿橘色箭頭。',{class:'city-local-note'}),
+        element('p','只開放公共等候區，沒有登機或接駁服務。汽車、機車及民航機仍為靜態展示。',{class:'city-local-note'}));
+      if(place.id!=='power-hall')localPlaces.append(...districts.filter(other=>other.districtGroup===place.districtGroup&&other.id!==place.id)
+        .map(other=>visit(cinemaFallback&&other.id==='shopping-centre'?'回購物中心一樓':'前往'+other.name,other.id)));
+    }else if(!habitat){
+      const topic=place.kind==='space'?'universe':place.kind;
+      const materials=makeButton(labels[topic]+'知識卡與文章',()=>resources(topic,materials));
+      localPlaces.append(materials);
+    }
+  }
+  let powerController=null,mountedPowerHost=null,powerRequest=0;
+  function syncPowerExhibit(host){
+    if(host===mountedPowerHost)return;
+    const id=++powerRequest;
+    powerController?.destroy();
+    mountedPowerHost?.replaceChildren();
+    powerController=null;mountedPowerHost=host;
+    if(!host)return;
+    const tpl=document.getElementById('city-power-template');
+    if(!tpl?.content)return;
+    host.append(tpl.content.cloneNode(true));
+    appendExperimentSearch?.('city-power-five-stations','電力教學',host);
+    import('./power/embed/city-station.mjs?v=city-power-compact-1').then(({mountCityPowerStation})=>{
+      if(id!==powerRequest||mountedPowerHost!==host||!host.isConnected)return;
+      powerController=mountCityPowerStation(host.querySelector('[data-city-power-station]'));
+    }).catch(()=>{}); // Initial note and five readable entries remain available.
+  }
+  function sync(state,inLab){
+    const district=state.district||'';
+    const cinemaFallback=state.mode==='still'&&district==='cinema';
+    const key=cinemaFallback?'cinema:still-upper':district;
+    if(key!==initialized){
+      initialized=key;location=district;
+      if(menu==='place')closeMenu();
+      renderPlace(districtById.get(location),cinemaFallback);
+    }
+    const place=districtById.get(location), study=studyTitles[place?.kind];
+    const waferStation=waferMount?waferStationById.get(state.waferStation):null;
+    if(waferMount){
+      waferMount.hidden=!(waferStation||state.mode==='still');
+      waferRun.sync(state.mode==='still',waferStation?.id);
+    }
+    powerReady=Boolean(powerMount&&!state.flying&&(state.power==='observation'||state.mode==='still'));
+    if(powerMount){
+      localNote.textContent=state.mode==='still'?'這裡是圖文版，不提供步行。':'穿過正門，走到燈形標記前；看完沿原門回街。';
+      if(!powerReady)syncPowerExhibit(null);
+    }
+    observedExhibit=(!!waferMount&&!!waferStation)||powerReady;
+    if(!observedExhibit&&panel.hasAttribute('data-city-open-exhibit'))closeMenu(true);
+    const transitAboard=!!state.rail?.aboard||!!state.shuttle?.aboard;
+    mapToggle.hidden=inLab||!!activeStudy||transitAboard;
+    resumeWalk.hidden=mapToggle.hidden||!getEngine()||state.mode!=='walk'||state.flying||place?.id!=='old-taichung-station';
+    const observingCourt=state.court==='observe';
+    placeToggle.hidden=mapToggle.hidden||!place||state.flying||observingCourt;
+    if(mapToggle.hidden||(menu==='place'&&placeToggle.hidden))closeMenu();
+    pins.hidden=!place||!!activeStudy||inLab||state.flying;
+    action.hidden=transitAboard||observingCourt||!place||(!study&&!['agriculture','urban'].includes(place.kind))||!!activeStudy||inLab||state.flying;
+    if(study&&!action.hidden)action.textContent=place.id==='observatory'&&state.mode==='walk'?'操作望遠鏡':study;
+    if(place?.kind==='agriculture'&&!action.hidden)action.textContent='看番茄葉';
+    if(place?.kind==='urban'){
+      action.setAttribute('aria-controls','city-place-controls');
+      action.setAttribute('aria-expanded',String(menu==='place'));
+      if(!action.hidden)action.textContent=place.id==='power-hall'?(state.mode==='still'?'看電力教學':powerReady?'看電力展示':'看入站路線'):place.id==='wafer-hall'?(waferStation?'操作 '+waferStation.i+'｜'+waferStation.name:state.mode==='still'?'操作圖文教學產線':'看入館路線'):place.id==='passenger-pier'?'看棧橋路線':place.metro?'看站內指引':place.id==='old-taichung-station'?'觀察舊臺中車站'
+        :state.indoors==='cinema-upper'?'看二樓電影院'
+        :cinemaFallback?'看電影院・2樓'
+        :state.indoors==='cinema-stairs'?'看樓梯路線'
+        :state.indoors==='mall-passage'?'看共用走廊'
+        :state.indoors||state.civicRoom?'看'+place.name+'室內':'看'+place.name+'入口';
+      if(place.id==='cinema')localNote.textContent=state.indoors==='cinema-upper'
+        ?'二樓是放映螢幕和座位。沿原樓梯可走回一樓；欄杆旁不是出口。'
+        :cinemaFallback?'這張圖是二樓放映區。可用下方的「回購物中心一樓」回到大廳圖文。'
+        :place.summary;
+      if(place.id==='shopping-centre')localNote.textContent=state.indoors==='mall-passage'
+        ?'沿淺色地板走。青綠門回大廳，橘門進服飾店，紫門通往二樓電影院的樓梯。'
+        :state.indoors?'沿後方走廊前往服飾店、電影院。從原門可回街道。':place.summary;
+    }else if(action.hasAttribute?.('aria-controls')){
+      action.removeAttribute('aria-controls');action.removeAttribute('aria-expanded');
+    }
+  }
+  function project(placements){
+    if(!markerById.size)return;
+    const points=placements.filter(pos=>markerById.has(pos.id)).map(pos=>{
+      const marker=markerById.get(pos.id);
+      return {...pos,label:marker.textContent,featured:marker.dataset.featured==='true'};
+    });
+    const layout=layoutObservationPins(points,viewer.clientWidth,viewer.clientHeight);
+    for(const [id,marker] of markerById){
+      const position=layout.get(id);
+      marker.hidden=!position;
+      if(position){marker.style.left=position.x+'px';marker.style.top=position.y+'px';}
+    }
+  }
+  function leave(returnFocus=false){
+    if(!activeStudy)return;
+    ++launchId;
+    const opener=studyOpener;studyOpener=null;
+    currentStage?.deactivate();currentStage=null;activeStudy=null;
+    viewport.hidden=true;controls.hidden=true;
+    viewer.classList.remove('city-studying','city-eyepiece');
+    byId('world').hidden=!getEngine();
+    byId('view-poster').hidden=!!getEngine();
+    getEngine()?.pause(false);
+    onState();
+    if(returnFocus){
+      const target=opener?.isConnected&&!opener.hidden?opener:action;
+      if(!target.hidden)target.focus();
+    }
+  }
+  let onState=()=>{};
+  function syncOnStudyChange(fn){onState=fn;}
+  function showSpaceView(mode){
+    const worldVisible=mode==='ground'&&!!getEngine();
+    viewer.classList.toggle('city-eyepiece',worldVisible);
+    byId('world').hidden=!worldVisible;
+    byId('view-poster').hidden=true;
+    stopButton.textContent=mode==='ground'?'離開目鏡':'回到原處';
+    status.textContent=mode==='ground'?'觀月台・臺中天空':'觀月台';
+  }
+  async function enter(kind,opener=action){
+    if(activeStudy)return;
+    studyOpener=opener;
+    stopButton.textContent='回到原處';
+    activeStudy=kind;const id=++launchId;
+    status.textContent='正在準備展項…';
+    viewport.hidden=false;controls.hidden=false;viewer.classList.add('city-studying');
+    byId('world').hidden=true;byId('view-poster').hidden=true;
+    getEngine()?.pause(true);onState();stopButton.focus({preventScroll:true});
+    try{
+      if(!studies.has(kind)){
+        const module=await studyModules[kind]();
+        if(id!==launchId)return;
+        const mount=kind==='human'?module.humanStudy:module.spaceStudy;
+        studies.set(kind,mount({viewport,controls,reading,makeButton,focusStage,topicResources:resources,appendExperimentSearch,onMode:kind==='space'?showSpaceView:undefined}));
+      }
+      if(id!==launchId)return;
+      currentStage=studies.get(kind);
+      status.textContent=kind==='human'?'教學醫院・人體模型':'觀月台';
+      currentStage.activate();
+      return currentStage;
+    }catch{
+      if(id!==launchId)return;
+      leave(true);
+      resources(kind==='human'?'human':'universe',action);
+    }
+  }
+  function activatePlace(opener=action){
+    const place=districtById.get(location);
+    if(studyTitles[place?.kind])enter(place.kind,opener);
+    else if(place?.kind==='agriculture')reading.article('pesticide.html#page=1',action,place.name);
+    else if(place?.kind==='urban')toggleMenu('place',place.id==='wafer-hall'?opener:action,powerReady||(!powerMount&&observedExhibit&&Boolean(globalThis.matchMedia?.('(max-width: 700px)').matches)));
+  }
+  action.onclick=()=>activatePlace();
+  return {cards,sync,project,openObservation,leave,syncOnStudyChange,closeMenu,
+    openObservatory(){return enter('space').then(stage=>stage?.open('ground'));},
+    openLabArticle(trigger){return reading.article('quantum-probability-amplitude.html#add-then-square',trigger,'物理實驗樓・雙縫實驗');},
+    openLabCard(trigger){return reading.card('quantum-interference',trigger,'物理實驗樓・雙縫實驗');},
+    openCampusReading(trigger){return reading.article(readingArticle,trigger,'開架閱覽角・B02');},
+    get active(){return !!activeStudy;},get place(){return districtById.get(location);},
+    get fallback(){
+      const place=districtById.get(location);
+      if(!place)return null;
+      if(place.kind==='urban')return place.fallbackPoster?{src:place.fallbackPoster,alt:place.id==='power-hall'?'虛構電力教學站：由原門走到燈具前看展示、沿原門回街':place.id==='wafer-hall'?'虛構晶圓館：原門和 1 至 8 號設備示意，走同一扇門回市政街':place.id==='aviation-terminal'?'航空區：由步道入口經等候點進公共等候室，再循原門返回':place.metro?'虛構捷運的市中心站、校園站與物理實驗樓路線示意':place.id==='cinema'?'電影院・2樓，放映區與座位的示意圖':place.name+'・示意圖'}:null;
+      if(place.id==='hospital')return {src:'city/hospital-lobby.svg',alt:'衛教大廳示意：由街道跨入正門，中央是人體展示台；看完走原門回街道。'};
+      const sources={ecology:'assets/ecology-profile-art.svg',human:'assets/human/body-cover.webp',
+        space:'assets/full-moon.jpg',agriculture:'assets/pesticide-garden.jpg'};
+      return {src:sources[place.kind],alt:place.name+'・3D 無法載入時的圖文入口'};
+    },
+    openAction(opener){if(!action.hidden)activatePlace(opener);}};
+}

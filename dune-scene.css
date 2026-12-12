@@ -1,0 +1,51 @@
+:root{color-scheme:dark}*{box-sizing:border-box}body{margin:0;background:#0d2122;color:#f0efda;font:17px/1.65 system-ui,sans-serif}a{color:#dce6b8;text-underline-offset:4px}button{font:inherit;color:inherit;border:1px solid #82968a;background:#183738;border-radius:9px;cursor:pointer;padding:9px 15px;min-height:44px}button:hover{background:#2b5050}button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid #ffcf70;outline-offset:4px}header{max-width:1200px;margin:auto;padding:20px 28px;display:flex;gap:20px;align-items:center;flex-wrap:wrap}header span{margin-right:auto;color:#bacfc4}main{max-width:1120px;margin:auto;padding:12px 28px 60px}.intro{max-width:750px;margin:35px 0 48px}.eyebrow{color:#c4d69b;letter-spacing:.12em;font-size:.85rem}h1{font-size:clamp(2.5rem,6vw,4.7rem);line-height:1.15;letter-spacing:-.04em;margin:15px 0 25px}h2{font-size:1.7rem;line-height:1.3}.note{font-size:.85rem;color:#b9c7bd}.section-head{display:flex;gap:20px;justify-content:space-between;align-items:baseline}.section-head p{color:#c6d4c7}.scene{position:relative;border:1px solid #52706b;border-radius:18px;overflow:hidden}.scene>img{display:block;width:100%;height:auto}.spot{position:absolute;left:var(--x);top:var(--y);transform:translate(-50%,-50%);border:0;background:transparent;padding:0;display:grid;justify-items:center;gap:5px;min-width:48px}.spot i{display:grid;place-items:center;background:#112d2bde;border:2px solid #f7e9b1;width:46px;height:46px;border-radius:50%;font-size:27px;font-style:normal;box-shadow:0 0 0 8px #fff4}.spot span{padding:3px 8px;border-radius:4px;background:#102e2e;font-size:.85rem;white-space:nowrap;opacity:0}.spot:hover,.spot:focus{background:transparent}.spot:hover span,.spot:focus span,.hints .spot span{opacity:1}.spot.visited i{background:#365943;color:#fff3bc}section{margin:0 0 48px}footer{border-top:1px solid #3b5754;padding-top:24px;display:grid;gap:20px}.text-entries{display:flex;flex-wrap:wrap;gap:10px;padding:15px 0}summary{cursor:pointer}dialog{width:min(680px,calc(100% - 24px));max-height:90dvh;background:#f6f2e4;color:#243c36;border:1px solid #7d9582;border-radius:18px;padding:28px}dialog::backdrop{background:#071718d9}dialog a{color:#285b46}dialog .eyebrow{color:#507351}.close{position:sticky;top:0;float:right;background:#163b36;color:#fff;z-index:1}dialog figure{margin:20px 0}dialog img{display:block;width:100%;max-height:50dvh;object-fit:contain;background:#e5e2d4}figcaption{font-size:.8rem;margin-top:10px;overflow-wrap:anywhere}.latin{font-style:italic}.qualification{background:#e5e9d8;padding:14px;border-left:3px solid #6c8856}dialog nav{display:grid;gap:12px}dialog :focus-visible{outline-color:#326b49}@media(max-width:600px){header{padding:14px;gap:12px;font-size:.85rem}main{padding:0 14px 40px}.intro{margin:24px 0}.section-head{display:block}.section-head h2{margin-bottom:8px}.section-head p{margin-top:0;font-size:.9rem}.scene{border-radius:12px}.spot i{width:42px;height:42px;font-size:24px;box-shadow:0 0 0 4px #fff4}.spot span{font-size:.72rem}dialog{padding:20px}section{margin-bottom:35px}}
+
+/* The text route offers the same two habitats as the illustrated route. */
+.text-directory {min-width:0;margin:0 0 1.5rem;}
+.text-directory h2 {font-size:1.4rem;margin:0 0 .25rem;line-height:1.5;}
+.text-directory #progress {clear:both;padding-top:.25rem;color:#335549;font-size:1rem;margin:0 0 1rem;}
+.text-directory fieldset {min-width:0;margin:.65rem 0;padding:.4rem .75rem .7rem;border:1px solid #9daea3;border-radius:.6rem;}
+.text-directory legend {padding:0 .35rem;font-weight:700;font-size:1rem;}
+.text-directory .text-entries {gap:.5rem;padding:.2rem 0 0;}
+.text-directory button {display:inline-flex;gap:.45rem;align-items:center;min-height:44px;line-height:1.4;}
+.text-directory button.visited::after {content:"已看";font-size:.82rem;color:#d9edbc;}
+.zone-information .text-directory {padding-top:.35rem;}
+.zone-information .text-directory h2 {margin-right:6.2rem;}
+.zone-information .text-directory fieldset {clear:both;}
+footer .text-directory #progress {color:inherit;}
+
+/* One photograph at a time: the pit is the clue the visitor just found. */
+.antlion-card .eyebrow{margin:0 3.4rem .35rem 0;letter-spacing:.05em}
+.antlion-card h2{margin:0 3.4rem .65rem 0}
+.antlion-card fieldset{border:0;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:.4rem}
+.antlion-card legend{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden;white-space:nowrap}
+.antlion-card label{display:inline-flex;align-items:center;gap:.4rem;min-height:44px;padding:.25rem .65rem;border:1px solid #7c8c77;border-radius:.55rem;cursor:pointer;font-size:1rem;color:#213c32;background:#f7f5ea}
+.antlion-card label:has(:checked){font-weight:700;background:#dce8cc;border-color:#40623f}
+.antlion-card label:has(:focus-visible){outline:3px solid #326b49;outline-offset:2px}
+.antlion-card input{margin:0;accent-color:#315736}
+.antlion-card figure{clear:both;margin:.75rem 0 1rem}
+.antlion-card figure>a{display:block;width:fit-content;max-width:100%;margin-inline:auto}
+.antlion-card img{width:auto;height:auto;max-width:100%;max-height:min(336px,35dvh);border-radius:.4rem}
+.antlion-card figcaption{line-height:1.5}
+.antlion-card figcaption strong{font-size:1rem;color:#274b3c}
+.antlion-card figcaption p{font-size:1rem;margin:.25rem 0 .4rem}
+.antlion-card figcaption small{display:block;font-size:.8125rem}
+#detail:has(.antlion-card){color-scheme:light}
+@media(max-width:420px){
+ #detail:has(.antlion-card){width:calc(100% - 1rem);max-width:calc(100% - 1rem);padding:1rem}
+ #detail:has(.antlion-card) nav{display:flex;flex-wrap:wrap;gap:.15rem .9rem}
+ #detail:has(.antlion-card) nav a{display:inline-flex;align-items:center;min-height:44px;font-size:1rem}
+}
+
+/* On phones pull the visual tag off the two small clues. The full-size
+   mapped button stays on its original coordinates in both scenes. */
+@media(max-width:650px){
+ .scene-refresh.zone-viewport .spot:is([data-species="antlion"],[data-species="lark"]) i{
+   position:relative;transform:translate(20px,-6px) scale(.7)
+ }
+ .scene-refresh.zone-viewport .spot:is([data-species="antlion"],[data-species="lark"]) i::after{
+   content:"";position:absolute;left:6px;bottom:-21px;width:3px;height:24px;
+   transform-origin:top;transform:rotate(40deg);background:#faeabb;
+   border-radius:2px;box-shadow:0 0 0 1.5px #294135;pointer-events:none
+ }
+}

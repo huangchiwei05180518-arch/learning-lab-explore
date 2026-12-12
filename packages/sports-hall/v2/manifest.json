@@ -1,0 +1,51 @@
+{
+  "id": "sports-hall",
+  "version": "1.1.0",
+  "name": "體育館",
+  "units": "教學模型單位，非工程測量",
+  "axes": {
+    "up": "Y",
+    "entranceFaces": "−Z",
+    "scalePolicy": "uniform"
+  },
+  "geometry": "./geometry.mjs",
+  "physics": "./physics.mjs",
+  "layout": "./layout.mjs",
+  "activity": "./activity.mjs",
+  "bounds": {
+    "width": 74.2,
+    "depth": 54,
+    "roofTop": 10.75,
+    "trackFloor": 4.6
+  },
+  "entrance": {
+    "x": 0,
+    "z": -29.4,
+    "width": 6.7
+  },
+  "inspection": [
+    "大廳",
+    "籃球場",
+    "羽球場",
+    "健身房",
+    "環形跑道",
+    "泳池"
+  ],
+  "city": {
+    "state": "pending-integration",
+    "owns": [
+      "building placement",
+      "street connectivity",
+      "clearance"
+    ]
+  },
+  "activities": [
+    "basketball",
+    "swim-ladder-to-ladder"
+  ],
+  "features": [
+    "two badminton mesh nets",
+    "four upper-track corner columns",
+    "continuous ground foundation with pool opening"
+  ]
+}

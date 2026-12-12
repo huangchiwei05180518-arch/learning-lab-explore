@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="從臺灣各縣市的代表地標做一段觀察或試走。">
+  <title>地標探索｜知識島</title>
+  <link rel="stylesheet" href="landmark.css?v=rail-lesson-return-1">
+  <script src="counties.js" defer></script>
+  <script src="landmarks.js?v=landmark-catalog-2" defer></script>
+  <script type="module" src="landmark.js?v=city-landmark-retired-1"></script>
+</head>
+<body>
+  <header class="site-header">
+    <nav aria-label="返回地標">
+      <a id="back-rail-tour" href="../knowledge-city.html?rail-tour=return" hidden>← 回鐵道試走</a>
+      <a id="back" href="./">← 回縣市地標</a>
+    </nav>
+    <span>知識島</span>
+  </header>
+  <main>
+    <header class="intro">
+      <p id="location"></p>
+      <h1 id="title">地標探索</h1>
+      <p id="clue"></p>
+    </header>
+    <div class="workspace" id="workspace" hidden>
+      <figure class="visual">
+        <canvas id="scene" width="800" height="400" aria-describedby="caption"></canvas>
+        <figcaption id="caption"></figcaption>
+      </figure>
+      <section class="actions" aria-labelledby="task">
+        <h2 id="task" tabindex="-1"></h2>
+        <p id="progress" role="status"></p>
+        <div id="choices"></div>
+        <p id="result" role="status"></p>
+      </section>
+    </div>
+    <footer id="references" hidden>
+      <a id="source" rel="noopener">公開參考資料</a>
+      <a id="related" hidden></a>
+    </footer>
+    <noscript>請啟用 JavaScript 操作這個地標，或從頁首返回縣市地標。</noscript>
+  </main>
+</body>
+</html>

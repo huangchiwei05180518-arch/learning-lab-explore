@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="從量子干涉出發，沿知識圖探索相連的概念、文章與雙縫實驗。">
+  <title>量子實驗室｜互動知識實驗室</title>
+  <link rel="stylesheet" href="quantum.css?v=concept-diagrams-1">
+  <link rel="stylesheet" href="article-card-return.css">
+  <script src="quantum-entry.js" defer></script>
+  <script src="quantum-graph-data.js?v=prereq-phase-scope-1" defer></script>
+  <script src="quantum-mind-map.js?v=route-around-cards-1" defer></script>
+  <script src="concept-diagram-data.js?v=1" defer></script>
+  <script src="quantum-graph.js?v=concept-diagrams-1" defer></script>
+  <script src="content-route-data.js" defer></script><script src="article-card-return.js" defer></script>
+</head>
+<body>
+  <header class="ql-header">
+    <a class="ql-brand" href="index.html">互動知識實驗室</a>
+    <nav aria-label="網站導覽"><a href="explore.html">探索導覽</a><a href="articles.html">搜尋</a></nav>
+  </header>
+  <main class="ql-main ql-map-page">
+    <div class="ql-intro" id="route">
+      <p class="ql-kicker">量子實驗室</p>
+      <h1>量子知識圖</h1>
+    </div>
+    <section class="ql-panel ql-graph" id="route-double-slit" data-quantum-graph aria-label="量子知識圖">
+      <div class="ql-graph-stage">
+      <div class="ql-mind-map" data-mind-map hidden>
+        <div class="ql-mind-toolbar">
+          <p class="ql-mind-current">目前觀念 <strong data-map-current></strong></p>
+          <div role="group" aria-label="心智圖操作">
+            <a class="ql-mind-action" data-graph-previous hidden>上一站</a>
+            <button type="button" data-graph-find aria-expanded="false" aria-controls="find-quantum-concept">找觀念</button>
+            <button type="button" data-map-earlier aria-pressed="false" hidden>只看直接先備</button>
+
+            <button type="button" data-graph-open aria-controls="quantum-concept-panel" aria-expanded="false" hidden>讀觀念</button>
+          </div>
+        </div>
+        <form id="find-quantum-concept" class="ql-mind-search" role="search" aria-label="量子觀念" hidden>
+          <input type="search" data-graph-query aria-label="輸入觀念名稱" placeholder="輸入觀念名稱，例如穿隧" autocomplete="off">
+          <p data-graph-search-status role="status"></p>
+          <ul data-graph-results aria-label="符合的觀念"></ul>
+        </form>
+        <p class="ql-prereq-legend" data-map-legend hidden><strong>藍色實線</strong>：直接先備；<strong>藍色虛線</strong>：更早的先備。箭頭指向需要它的觀念，金色是目前觀念。</p>
+        <div class="ql-mind-viewport" data-map-viewport tabindex="0" role="region" aria-label="量子觀念連線圖">
+          <div class="ql-mind-size"><div class="ql-mind-world"></div></div>
+        </div>
+      </div>
+      <details class="ql-graph-trail" data-graph-trail hidden>
+        <summary>探索足跡</summary>
+        <nav aria-label="走過的觀念"><ol></ol></nav>
+      </details>
+      </div>
+      <div class="ql-concept-placeholder" data-concept-placeholder hidden>
+        <h2>觀念解釋</h2><p>點圖上的觀念，說明會出現在這裡。</p>
+      </div>
+      <aside class="ql-concept-panel" id="quantum-concept-panel" aria-label="觀念解釋" data-concept-panel>
+        <button type="button" class="ql-concept-close" data-graph-close hidden>關閉說明</button>
+      <div class="ql-graph-map">
+        <div class="ql-graph-hub">
+          <h2 id="concept-interference" data-graph-title tabindex="-1">量子干涉</h2>
+          <p data-graph-summary>逐顆發射的電子，在偵測螢幕上各留下一點。累積多次後，落點會聚成明暗相間的條紋。</p>
+        <figure class="ql-concept-diagram" data-graph-concept-diagram hidden><img alt="" width="640" height="320" decoding="async"><figcaption></figcaption></figure>
+          <p class="ql-graph-goal" data-graph-goal hidden><strong>學習目標</strong> <span></span></p>
+          <p class="ql-graph-next" data-graph-next hidden><span>建議下一步</span> <a></a></p>
+        </div>
+        <section class="ql-graph-prerequisites" data-graph-prerequisites aria-labelledby="graph-prereq-title" hidden>
+          <h3 class="ql-graph-related-title" id="graph-prereq-title">先備觀念</h3>
+          <ul class="ql-graph-neighbors"></ul>
+        </section>
+        <h3 class="ql-graph-related-title" id="graph-related-title" hidden>延伸概念</h3>
+        <ul class="ql-graph-neighbors" data-graph-neighbors aria-labelledby="graph-related-title"></ul>
+      </div>
+      <details class="ql-graph-extra" data-graph-extra hidden><summary>更多延伸概念</summary><ul></ul></details>
+      <div class="ql-graph-resources">
+        <section data-graph-reading>
+          <h3>讀文章</h3>
+          <ul><li><a href="quantum-double-slit.html">電子一顆顆抵達，為什麼最後有條紋？</a></li></ul>
+        </section>
+      </div>
+      </aside>
+    </section>
+    <section class="ql-panel" id="experiment" aria-labelledby="experiment-title" tabindex="-1" hidden>
+      <div class="ql-panel-head"><h2 id="experiment-title">電子雙縫實驗</h2><span>3D 實驗桌</span></div>
+      <p class="ql-note">在同一座裝置上切換單縫、雙縫和路徑標記，逐顆發射或用同樣的落點數比較。</p>
+      <div class="ql-reading-actions">
+        <a class="ql-primary" id="quantum-enter-3d" href="knowledge-city.html?exhibit=double-slit&amp;view=experiment#city-lab">開啟 3D 實驗</a>
+        <a href="quantum-double-slit.html">先讀電子雙縫文章</a>
+        <a href="quantum-interference.html" data-return-concept data-experiment-return>回量子干涉</a>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

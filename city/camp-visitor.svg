@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="440" viewBox="0 0 720 440" role="img" aria-labelledby="t d">
+  <title id="t">軍營展示區的靜態導覽</title>
+  <desc id="d">淺色中庭步道由兩棟平房之間通往後方的開放展示亭，入口是平整無門檻的步行通道。此圖只介紹一般營舍與公共展示。</desc>
+  <rect width="720" height="440" rx="24" fill="#e8eee2"/>
+  <path d="M0 229L720 214V440H0Z" fill="#98ab7c"/>
+  <path d="M264 440L312 251L405 251L459 440Z" fill="#e4d4b4"/>
+  <path d="M0 320H720V348H0Z" fill="#d5c8ad"/>
+  <path d="M283 192H435V215H283Z" fill="#ad765f"/>
+  <path d="M296 216V261M424 216V261" stroke="#644e42" stroke-width="9"/>
+  <path d="M296 252H424V267H296Z" fill="#c5b997"/>
+  <g>
+    <path d="M30 183L63 161H260V278H30Z" fill="#d6bd96"/>
+    <path d="M30 183L63 161H260L278 183Z" fill="#6d805e"/>
+    <path d="M37 197H262" stroke="#a56c53" stroke-width="7"/>
+    <path d="M446 177L470 155H670L693 177V277H446Z" fill="#d6bd96"/>
+    <path d="M446 177L470 155H670L693 177Z" fill="#6d805e"/>
+    <path d="M449 190H690" stroke="#a56c53" stroke-width="7"/>
+    <path d="M53 210h36v28H53z M99 210h36v28H99z M189 210h36v28H189z M454 205h40v28H454z M502 205h40v28H502z M625 205h37v28H625z" fill="#7f9e9c" stroke="#524f48" stroke-width="2"/>
+    <rect x="146" y="214" width="37" height="64" fill="#5a695c"/><rect x="553" y="209" width="41" height="68" fill="#5a695c"/>
+  </g>
+  <g fill="#d5bc94" stroke="#8e715e" stroke-width="2">
+    <rect x="230" y="286" width="20" height="77" rx="2"/><rect x="472" y="286" width="20" height="77" rx="2"/>
+    <path d="M223 279H500V297H223Z" fill="#3e7b70" stroke="#3e7b70"/>
+  </g>
+  <g stroke="#637253" stroke-width="6" fill="#80966f">
+    <path d="M93 312V369M625 316V379M166 297V333M550 304V349"/>
+    <circle cx="93" cy="311" r="23"/><circle cx="626" cy="312" r="25"/><circle cx="168" cy="296" r="18"/><circle cx="551" cy="302" r="18"/>
+  </g>
+  <text x="28" y="52" font-family="system-ui,sans-serif" font-size="34" font-weight="700" fill="#2d4138">軍營展示區</text>
+  <text x="31" y="84" font-family="system-ui,sans-serif" font-size="22" fill="#43554c">一般營舍、中庭與開放展示亭</text>
+</svg>

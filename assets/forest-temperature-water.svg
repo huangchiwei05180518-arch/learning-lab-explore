@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 760" role="img" aria-labelledby="t d"><title id="t">上升冷卻與霧水進入森林的兩個過程</title><desc id="d">上半部顯示濕潤空氣沿山坡上升冷卻，水氣足夠時形成雲霧；下半部顯示霧滴附著枝葉，聚集後部分滴入地面。</desc><defs><marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#286b83"/></marker></defs><rect width="600" height="760" rx="22" fill="#edf3ea"/><g font-family="sans-serif" font-size="32" fill="#173f33">
+<rect x="18" y="18" width="564" height="340" rx="16" fill="#e0edf0"/>
+<text x="38" y="61" font-weight="bold">① 空氣沿坡上升、冷卻</text>
+<path d="M35 325L370 142L565 325Z" fill="#9cb7a2"/>
+<path d="M66 251Q167 213 258 133" fill="none" stroke="#286b83" stroke-width="9" marker-end="url(#arrow)"/>
+<g fill="#fff"><ellipse cx="354" cy="108" rx="72" ry="26"/><ellipse cx="414" cy="100" rx="55" ry="32"/></g>
+<text x="58" y="305">濕潤空氣</text><text x="328" y="214">可能成霧</text>
+<rect x="18" y="378" width="564" height="364" rx="16" fill="#e4eddd"/>
+<text x="38" y="424" font-weight="bold">② 枝葉攔下霧滴</text>
+<g fill="#fff" opacity=".9"><ellipse cx="160" cy="480" rx="105" ry="24"/><ellipse cx="400" cy="478" rx="130" ry="23"/></g>
+<path d="M296 665V503M296 548L234 511M296 570L368 520" fill="none" stroke="#77553b" stroke-width="12"/>
+<g fill="#4b8058"><ellipse cx="220" cy="516" rx="53" ry="20" transform="rotate(20 220 516)"/><ellipse cx="370" cy="518" rx="58" ry="21" transform="rotate(-20 370 518)"/></g>
+<g fill="#286b83"><path d="M218 545q-14 24 0 24q14 0 0-24M375 551q-14 24 0 24q14 0 0-24M237 590q-14 24 0 24q14 0 0-24"/></g>
+<path d="M410 568V637" stroke="#286b83" stroke-width="7" marker-end="url(#arrow)"/>
+<path d="M40 665Q170 650 300 665T560 665V708H40Z" fill="#b39c78"/>
+<text x="49" y="718">部分水滴落到地面</text></g></svg>

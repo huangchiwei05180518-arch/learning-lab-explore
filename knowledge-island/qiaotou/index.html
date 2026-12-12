@@ -1,0 +1,49 @@
+<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>橋仔頭糖廠｜甘蔗怎麼出汁</title>
+<script defer src="../../experiment-search-return.js?v=2"></script>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f5efe3;color:#2b2920;font:16px/1.55 system-ui,sans-serif}main{max-width:620px;margin:auto;padding:14px 16px}.tag{color:#624930;margin:0;font-size:.86rem}h1{margin:.25rem 0 .4rem;font-size:clamp(24px,5vw,34px)}h2{font-size:1.12rem;margin:10px 0 4px}ol{display:flex;padding:0;list-style:none;gap:4px;margin:8px 0}li{flex:1;font-size:.79rem;text-align:center;padding:6px 3px;border-bottom:2px solid #baa98d}[aria-current=step]{font-weight:bold;border-color:#315447;color:#234b3d}.scene{display:block;width:100%;max-height:220px;background:#eadcca;border:1px solid #bdab91;border-radius:12px}p{margin:4px 0}nav{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}button{font:inherit;font-weight:650;min-height:44px;padding:6px 11px;color:#233a30;background:#fff9eb;border:1px solid #797359;border-radius:8px}button.primary{background:#24493d;color:white}button:focus-visible,a:focus-visible,h2:focus{outline:3px solid #a04d22;outline-offset:3px}nav a{display:inline-flex;align-items:center;min-height:44px}footer{margin-top:12px;font-size:.79rem;color:#554b3e}a{color:#274e40}[hidden]{display:none!important}
+</style><link rel="stylesheet" href="/learning-lab-explore/experiment-embed.css?v=1"><script src="/learning-lab-explore/experiment-embed.js?v=1" defer></script></head><body><main>
+<p class="tag">知識島 · 產業文化</p><h1>橋仔頭糖廠</h1>
+<ol aria-label="試走路線"><li>五分車展示</li><li>工場入口</li><li>壓榨示意</li></ol>
+<svg class="scene" id="scene" viewBox="0 0 420 170" role="img" aria-label=""></svg>
+<h2 tabindex="-1" id="station"></h2><p id="note"></p><p id="result" role="status"></p>
+<nav aria-label="試走操作"><button id="back">原路退一步</button><button id="next" class="primary">前往下一站</button><button id="press" class="primary">試壓一束甘蔗</button><button id="leave">結束試走</button><button id="restart" class="primary">重新試走</button><a href="../../articles.html?q=%E7%94%98%E8%94%97&amp;content=experiment#found-experiment-qiaotou-sugar-press" data-experiment-search-return>在實驗室查看此實驗</a><a id="return-island" hidden href="../?return=qiaotou">回知識島總圖</a></nav>
+<footer>教學示意，非實地平面圖。<a href="https://www.taisugar.com.tw/Chinese/Attractions_detail.aspx?n=10048&p=2&s=16">台糖｜製糖工場</a> · <a href="https://www.taisugar.com.tw/Monthly/CPN.aspx?ms=1367&amp;p=13384249&amp;s=13384252">台糖｜蔗渣再利用</a></footer>
+<script>
+const stations=Object.freeze(['戶外五分車展示','製糖工場入口','壓榨示意']);
+const start=()=>({station:0,pressed:false,closed:false});
+function step(state, action) {
+  if (state.closed) return state;
+  const {station}=state;
+  if(action==='next' && station<stations.length-1) return {...state,station:station+1};
+  if(action==='back' && station>0) return {...state,station:station-1};
+  if(action==='press' && station===2 && !state.pressed) return {...state,pressed:true};
+  if(action==='leave' && station===0) return {...state,closed:true};
+  return state;
+}
+
+const views=[
+ ['戶外五分車與軌道','園區戶外展示有糖鐵車輛。先看甘蔗怎麼送到工場，再進去看怎麼取出汁液。',`<path d="M0 129h420m0 16H0" stroke="#65584f" stroke-width="5"/><path d="M52 120h319" stroke="#a9875d" stroke-width="6" stroke-dasharray="8 10"/><path d="M60 85h168v34H60zM230 71h98v48h-98z" fill="#675445"/><path d="M243 57h56v17h-56z" fill="#675445"/><path d="M72 82l129-24m-128 10l133-20" stroke="#577242" stroke-width="7" stroke-linecap="round"/><g fill="#2c2a26"><circle cx="95" cy="121" r="13"/><circle cx="193" cy="121" r="13"/><circle cx="252" cy="121" r="13"/><circle cx="307" cy="121" r="13"/></g>`],
+ ['製糖工場入口','甘蔗進工場後，先經機械壓榨。這一步是把蔗汁從纖維中分離，還沒有變成砂糖。',`<path d="M44 75L210 30l166 45v72H44z" fill="#ad704b"/><path d="M42 75L210 30l168 45M29 146h362" fill="none" stroke="#665146" stroke-width="6"/><path d="M172 88h76v60h-76z" fill="#3d3b31"/><path d="M82 95h55v26H82zm202 0h55v26h-55z" fill="#efcf99"/><path d="M180 169l14-21m46 21l-14-21" stroke="#77624c" stroke-width="5"/>`],
+ ['從入口進來看甘蔗壓榨','試壓一束甘蔗，看同一份原料分成哪兩種東西。',`<path d="M28 83l123-25m-120 44l120-25" stroke="#557346" stroke-width="8"/><g fill="#5e5c4d" stroke="#373930" stroke-width="4"><circle cx="179" cy="57" r="29"/><circle cx="179" cy="117" r="29"/></g><path d="M142 149h93m-16-99v99" stroke="#776956" stroke-width="8"/><path class="juice" d="M201 97q20 28 52 29l15 25h50l8-32h-70q-35-3-55-22" fill="#d9a041"/><path class="fiber" d="M214 74h132m-127 10h127" stroke="#a87746" stroke-width="7"/>`]
+];
+const el=id=>document.getElementById(id);
+let s=start();
+const fromIsland=new URLSearchParams(location.search).get("from")==="island";
+function render(action){
+ const v=views[s.station];
+ el('station').textContent=s.closed?'試走結束':stations[s.station];
+ el('note').textContent=s.closed?'你已原路回到戶外展示。':v[1];
+ el('scene').innerHTML=v[2];el('scene').setAttribute('aria-label',v[0]);
+ el('scene').querySelectorAll('.juice,.fiber').forEach(x=>{if(!s.pressed)x.setAttribute('visibility','hidden')});
+ el('result').textContent=!s.closed&&s.station===2&&s.pressed?'台糖製程簡圖：蔗汁 → 清淨 → 蒸發濃縮；蔗渣 → 鍋爐燃料 → 蒸汽供熱。壓榨不會直接產出砂糖。':'';
+ Array.from(document.querySelectorAll('li')).forEach((x,i)=>{if(s.station===i&&!s.closed)x.setAttribute('aria-current','step');else x.removeAttribute('aria-current')});
+ const active={back:!s.closed&&s.station>0,next:!s.closed&&s.station<2,press:!s.closed&&s.station===2,leave:!fromIsland&&!s.closed&&s.station===0,restart:s.closed,'return-island':fromIsland&&!s.closed&&s.station===0};
+ for(const id of Object.keys(active))el(id).hidden=!active[id];
+ el('press').setAttribute('aria-disabled',String(s.pressed));
+ if(action&&action!=='press')el('station').focus();
+}
+for(const id of ['next','back','press','leave','restart']) el(id).onclick=()=>{s=id==='restart'?start():step(s,id);render(id)};
+render();
+</script></main></body></html>

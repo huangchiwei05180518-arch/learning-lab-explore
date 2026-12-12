@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="從單顆電子的落點到雙縫干涉，理解暗紋怎麼形成，以及路徑標記如何改變圖樣。">
+  <title>電子一顆顆抵達，為什麼最後有條紋？｜量子實驗室</title>
+  <link rel="stylesheet" href="quantum.css">
+  <link rel="stylesheet" href="article-card-return.css">
+  <link rel="stylesheet" href="article-reading-theme.css?v=11">
+  <link rel="stylesheet" href="reader-rail-pilot.css">
+  <script src="search-hit-reveal.js?v=2" defer></script>
+  <script src="article-resume-index.js" defer></script><script src="reading-progress.js?v=4" defer></script>
+  <script src="article-flow.js?v=9" defer></script>
+  <script src="reader-rail-pilot.js" defer></script>
+  <script src="knowledge-card-data.js" defer></script>
+  <script src="content-route-data.js" defer></script><script src="article-card-return.js?v=5" defer></script>
+</head>
+<body class="continuous-article reader-rail-pilot" data-reading-mode="scroll" data-article-layout>
+  <header class="article-header"><a class="article-brand" href="index.html">互動知識實驗室</a><nav aria-label="文章導覽"><span data-article-context><a href="quantum-interference.html#concept-interference">回量子干涉知識圖</a></span><a href="#article-toc" data-article-toc-jump>跳至文章目錄</a></nav></header>
+  <main class="ql-main ql-reader article-flow">
+    <!-- article-classification:start --><nav class="article-classification" aria-label="文章分類" data-reading-article="quantum-double-slit.html">
+      <a href="articles.html?topic=physics">物理</a> <span aria-hidden="true">›</span> <a href="series-quantum.html">量子力學專題</a>
+    </nav><!-- article-classification:end -->
+    <section class="story-section" id="first-hit">
+      <p class="ql-kicker">量子實驗室 · 雙縫實驗</p>
+      <h1 tabindex="-1">電子一顆顆抵達，為什麼最後有條紋？</h1>
+      <figure class="ql-article-cover">
+        <a href="assets/quantum-tonomura.jpg">
+          <img src="assets/quantum-tonomura.jpg" alt="外村彰團隊記錄電子落點逐步累積的四幅影像，後兩幅出現平行的干涉條紋。" width="2323" height="1358" data-article-cover="photo">
+        </a>
+        <figcaption>電子雙稜鏡實驗影像。<a href="https://commons.wikimedia.org/wiki/File:Double-slit_experiment_results_Tonomura_four.jpg" data-cover-credit="外村彰與 Belsazar">外村彰與 Belsazar</a> · <a href="https://creativecommons.org/licenses/by-sa/3.0/" data-cover-license>CC BY-SA 3.0</a></figcaption>
+      </figure>
+      <p>在電子雙縫實驗裡，每次偵測會在螢幕上留下一個局部落點。把電子一顆顆送出，第一個點看不出圖樣。你猜，累積很多個點之後，哪些位置會特別密集？</p>
+      <p>圖中是外村彰團隊用電子雙稜鏡取得的實驗影像。看前後幾格，零散的落點逐漸聚成明暗條紋。本站模擬用理想雙縫模型，讓你切換狹縫和路徑標記，練習比較落點分布。</p>
+      <div class="ql-reading-actions"><a href="quantum.html#experiment" data-article-experiment>回模擬看單顆落點</a><a class="ql-primary" href="#compare" rel="next">下一段 · 比較落點</a></div>
+    </section>
+    <div data-article-toc-sidebar><details class="article-toc" id="article-toc">
+      <summary>文章目錄 <span class="toc-position">5 節</span></summary>
+      <nav aria-label="文章目錄"><p class="article-toc-heading" aria-hidden="true">文章目錄</p><ol>
+        <li><a href="#compare">比較單縫與雙縫</a></li>
+        <li><a href="#measured-photon-buildup">選讀｜光子實測如何累積成條紋</a></li>
+        <li><a href="#amplitudes">暗紋怎麼形成</a></li>
+        <li><a href="#path-markers">加上路徑標記</a></li>
+        <li><a href="#sources">實驗與原理來源</a></li>
+      </ol></nav>
+    </details></div>
+    <section class="story-section" id="compare">
+      <h2 tabindex="-1">兩條縫一起開，暗帶出現了</h2>
+      <p>先選「單縫」，發射幾百顆。螢幕中央的落點較密，往旁邊逐漸變稀。再選「雙縫」，累積相同數量的落點，中央附近出現一條條交替的密集帶與稀疏帶。這種亮暗相間的分布稱為<a href="eco-cards.html#quantum-interference" data-term-anchor="double-slit-distribution">雙縫干涉</a>。</p>
+      <p>挑中央亮帶旁的第一道暗帶。在模型裡，單開任一條縫時，電子都有機會落到那個位置。兩條縫都開時，那裡的機率卻能降到接近零。哪一步改變了這個位置的機率？</p>
+      <div class="ql-reading-actions"><a href="quantum.html#experiment" data-article-experiment>比較模擬中的單縫與雙縫</a><a href="#measured-photon-buildup">看光子實測</a><a class="ql-primary" href="#amplitudes" rel="next">下一段 · 看暗紋</a></div>
+    </section>
+    <section class="story-section" id="measured-photon-buildup">
+      <h2 tabindex="-1">選讀｜光子實測如何累積成條紋</h2>
+      <p><strong>實測資料圖，不是本站模擬。</strong> 上一段用電子說明干涉；這裡看的則是光子。研究團隊讓光子通過相當於雙縫的兩條光路，用一排 32 個感測器記錄哪一格偵測到光子、何時偵測到。圖中沒有光子的飛行軌跡。</p>
+      <p>打開<a href="https://re.public.polimi.it/bitstream/11311/965027/1/2014%20-%20Kolenderski%20-%20Time-resolved%20double-slit%20interference%20pattern%20measurement%20with%20entangled%20photons.pdf#page=3">原論文 PDF 第 3 頁，圖 2</a>，依 <strong>(d) 20 次 → (c) 200 次 → (b) 2,000 次</strong> 的順序看。橫軸是感測器編號，三圖的縱軸刻度不同；比較峰和谷出現在哪一格、分布是否逐漸清楚，不要直接比柱高。(a) 另用時間軸呈現最早的 200 次偵測，不是第四種累積條件。</p>
+      <p>這三張是在同一種雙路條件下增加偵測次數，不是單縫、雙縫和加上路徑標記的對照。<small>實測來源：<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC4001097/#F2">Kolenderski 等，Scientific Reports 4, 4685 (2014)，圖 2</a>，<a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>。</small></p>
+      <div class="ql-reading-actions"><a href="#compare">回到單縫與雙縫比較</a><a href="#amplitudes">接著看暗紋怎麼形成</a></div>
+    </section>
+    <section class="story-section" id="amplitudes">
+      <h2 tabindex="-1">暗帶對應兩個振幅相消</h2>
+      <p><strong>機率振幅</strong>是用來算偵測機率的量。用箭頭表示時，長度是振幅的大小，方向代表相位。下面都看同一小塊螢幕區域，從單獨開一條縫開始。</p>
+      <ol class="ql-amplitude-steps">
+        <li>
+          <h3>單開一條縫</h3>
+          <p>只有一條可用路徑時，用一支箭頭表示它對應的振幅。只要這支箭頭有長度，電子就有機會落在這塊區域。</p>
+          <details class="ql-sources ql-answer">
+            <summary>只把箭頭轉向，落在這裡的機率會變嗎？</summary>
+            <p>機率維持相同。只有一支箭頭時，長度的平方決定機率，轉向只改變相位。</p>
+          </details>
+        </li>
+        <li>
+          <h3>兩條路徑的振幅先相加</h3>
+          <p>兩條縫都開，而且兩條路徑無法區分時，把通往同一塊區域的兩支箭頭首尾相接。假設它們等長、方向相反，先猜合成後還剩多少。</p>
+          <details class="ql-sources ql-answer">
+            <summary>看暗帶處的合成結果</summary>
+            <div class="ql-equation" aria-label="等長反向的振幅相加後為零">
+              <span aria-hidden="true">→ ＋ ← ＝ 0</span>
+              <span>兩支箭頭首尾相接後回到起點，總振幅為零。</span>
+            </div>
+          </details>
+        </li>
+        <li>
+          <h3>用合成振幅算機率</h3>
+          <p>波恩規則用振幅大小的平方給出偵測機率。相加這一步保留了兩支箭頭的方向差，平方則把合成後的長度換成機率。暗帶處合成長度接近零，因此很少有落點。</p>
+          <details class="ql-sources ql-answer">
+            <summary>兩支等長箭頭同向時，機率會是單支所對應的幾倍？</summary>
+            <p>四倍。合成箭頭是單支的兩倍長，平方後是四倍。亮帶附近的振幅因此比暗帶附近大，落點也較多。</p>
+          </details>
+        </li>
+      </ol>
+      <div class="ql-reading-actions"><a href="#compare" rel="prev">上一段 · 比較落點</a><a class="ql-primary" href="#path-markers" rel="next">下一段 · 試一個變化</a></div>
+    </section>
+    <section class="story-section" id="path-markers">
+      <h2 tabindex="-1">如果兩條路徑都能被辨認呢？</h2>
+      <p>保留兩條開縫，加上能完整區分路徑的標記。先猜一猜，螢幕上的落點累積起來，還會形成原來的干涉條紋嗎？</p>
+      <details class="ql-sources ql-answer">
+        <summary>看解答</summary>
+        <p>原本的干涉條紋會消失。只要裝置留下足以完整區分兩條路徑的資訊，即使沒有人讀取標記，合看螢幕上的所有落點時，兩條路徑的機率仍會各自計算後相加。</p>
+      </details>
+      <div class="ql-reading-actions"><a href="quantum.html#experiment" data-article-experiment>回模擬切換路徑標記</a><a class="ql-primary" href="quantum.html#concept-amplitude">在知識圖查看機率振幅</a></div>
+    </section>
+    <section class="story-section" id="sources">
+      <details class="ql-sources article-sources" data-article-sources>
+        <summary>實驗與原理來源</summary>
+        <ul>
+          <li><a href="https://doi.org/10.1119/1.16104">Tonomura 等人 · Demonstration of single-electron buildup of an interference pattern</a></li>
+          <li><a href="https://www.hitachi.com/rd/research/materials/quantum/doubleslit/">Hitachi · 電子雙稜鏡裝置與落點影像</a></li>
+          <li><a href="https://www.feynmanlectures.caltech.edu/I_37.html">The Feynman Lectures on Physics · Quantum Behavior</a></li>
+        </ul>
+      </details>
+    </section>
+
+
+
+    <footer class="article-footer">
+      <!-- article-more:start --><aside class="article-more" id="article-more" aria-label="延伸閱讀">
+        <section><h2>接著讀</h2><div class="reading-progress-card" data-recommendation-article="quantum-probability-amplitude.html"><a class="article-recommendation-link article-recommendation-next" href="quantum-probability-amplitude.html" id="recommend-quantum-probability-amplitude" data-reading-recommendation>
+      <span class="reading-finished-label" data-reading-finished hidden>已讀完</span><strong>機率振幅怎麼算出暗帶？</strong><span>用同一個偵測格算出雙縫暗帶，理解相位如何影響振幅相加，以及路徑標記怎麼改變落點分布。</span>
+    </a>
+      <a class="reading-card-continue" data-reading-resume hidden></a>
+    </div></section>
+        <a class="article-series-all" href="series-quantum.html">看全部量子力學文章</a>
+      </aside><!-- article-more:end -->
+      <p class="article-toc-return"><a href="#article-toc">回到文章目錄</a></p>
+    </footer>
+  </main>
+</body>
+</html>

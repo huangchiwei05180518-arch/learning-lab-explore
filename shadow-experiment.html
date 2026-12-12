@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>皮影小試驗｜互動知識實驗室</title>
+<meta name="description" content="在 3D 裝置上移動影偶，觀察幕上的影子如何放大。">
+<link rel="stylesheet" href="experiment-shell.css?v=1">
+<link rel="stylesheet" href="city/shadow/focused.css?v=2">
+<link rel="stylesheet" href="/learning-lab-explore/experiment-embed.css?v=1">
+<script src="experiment-search-return.js" defer></script><script src="/learning-lab-explore/experiment-embed.js?v=1" defer></script>
+<script type="module" src="city/shadow/focused.mjs?v=2"></script>
+</head>
+<body><main class="experiment-shell shadow-lab">
+<header class="experiment-shell-head"><div><p>互動知識實驗室</p><h1>皮影小試驗</h1></div><a href="articles.html?content=experiment#search" data-experiment-search-return>回實驗列表</a></header>
+<div class="experiment-work">
+<figure class="experiment-visual">
+<div class="shadow-stage" id="shadow-stage"><canvas id="shadow-world" role="img" aria-label="3D 皮影模型"></canvas></div>
+<figcaption>黃球是點光源，深色影偶可移動，右側白幕固定。金線標出光線通過影偶上、下緣的位置。</figcaption>
+</figure>
+<section class="experiment-controls" aria-label="皮影裝置操作">
+<p>把影偶往燈移，幕上的影子會變大還是變小？</p>
+<p class="shadow-constant">燈幕距離 6 格 · 影偶高 1 格</p>
+<label for="shadow-distance">影偶離燈的距離</label>
+<input id="shadow-distance" type="range" min="2" max="4" step="1" value="3" aria-valuetext="3 格" disabled>
+<div class="shadow-reading" role="status"><span>影偶離燈 <strong id="shadow-d">3 格</strong></span><span>幕上影高 <strong id="shadow-h">2 格</strong></span></div>
+<p class="shadow-note" id="shadow-note" role="status">載入 3D 裝置中…</p>
+</section>
+<details class="experiment-more"><summary>詳細說明</summary>
+<div class="shadow-views" role="group" aria-label="裝置視角">
+<button type="button" data-view="side" aria-pressed="true">看整套裝置</button>
+<button type="button" data-view="screen" aria-pressed="false">看幕上影子</button>
+</div>
+<p>理想點光源、薄影偶、影偶與幕平行，三角形相似，所以影高＝偶高 ×（燈到幕的距離 ÷ 燈到影偶的距離）。格數是模型單位，不是劇場尺寸。</p>
+</details>
+</div></main></body></html>

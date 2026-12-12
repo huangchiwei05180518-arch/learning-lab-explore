@@ -1,0 +1,18 @@
+Astronomy Engine 2.1.19
+Copyright Don Cross. MIT license, retained in astronomy-engine-2.1.19.js.
+https://github.com/cosinekitty/astronomy
+Distributed unchanged from the official npm package esm/astronomy.js.
+https://registry.npmjs.org/astronomy-engine/-/astronomy-engine-2.1.19.tgz
+
+HYG Database 4.1, David Nash / Astronomy Nexus
+https://github.com/astronexus/HYG-Database/tree/c7f7f883fe678cc7680169a50ccd7dcc49b060ce/hyg
+https://github.com/astronexus/HYG-Database/blob/c7f7f883fe678cc7680169a50ccd7dcc49b060ce/hyg/CURRENT/hygdata_v41.csv
+CC BY-SA 4.0, https://creativecommons.org/licenses/by-sa/4.0/
+
+assets/space/hyg-v41-mag6.json is adapted from the above catalogue and
+redistributed under the same CC BY-SA 4.0 license. The adaptation removes
+the Sun and records fainter than magnitude 6. Coordinates are converted and
+rounded. Each row contains J2000 right ascension and declination in degrees,
+visual magnitude, and proper motions in RA (including cos Dec) and Dec in
+milliarcseconds per year. An optional proper name is the last value.
+Regenerate with python build-city-star-catalog.py path/to/hygdata_v41.csv.

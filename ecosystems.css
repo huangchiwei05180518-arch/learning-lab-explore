@@ -93,6 +93,55 @@ h1 { margin: 0; font-family: "Noto Serif TC", "Songti TC", serif; font-size: cla
 .tide p { margin: 9px 0; font-size: .93rem; }
 #tide-low:checked ~ .high-description, #tide-high:checked ~ .low-description { display: none; }
 .tide figcaption { margin-top: 5px; }
+
+.estuary-foraging { width: 100%; margin-block: 1.25rem; border-collapse: collapse; font-size: .95rem; }
+.estuary-foraging caption { margin-bottom: .5rem; text-align: start; font-weight: 700; }
+.estuary-foraging :is(th, td) {
+  border-bottom: 1px solid var(--line);
+  padding: .5rem .3rem;
+  text-align: start;
+  vertical-align: top;
+}
+.estuary-foraging th:first-child { width: 5.2em; }
+.estuary-foraging th:nth-child(2) { width: 4em; }
+.estuary-tide .tide-scene { height: 155px; }
+/* Match the water polygons to the two intersections with the channel floor. */
+.estuary-tide .ground {
+  clip-path: polygon(0 27%, 30% 43%, 64% 79%, 81% 86%, 100% 70%, 100% 100%, 0 100%);
+}
+.estuary-tide .tide-scene .water {
+  inset: 0;
+  border: 0;
+  background: #318393;
+  clip-path: polygon(60% 75%, 94% 75%, 81% 86%, 64% 79%);
+}
+.estuary-tide #tide-high:checked ~ .tide-scene .water {
+  top: 0;
+  clip-path: polygon(30% 43%, 100% 43%, 100% 70%, 81% 86%, 64% 79%);
+}
+.estuary-tide .tide-mark {
+  position: absolute;
+  z-index: 1;
+  padding: 0 .35rem;
+  border-radius: 4px;
+  color: #fff;
+  background: #26362d;
+  line-height: 1.45;
+  font-size: .85rem;
+  transform: translateX(-50%);
+}
+.estuary-tide .tide-mark::after {
+  content: "";
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  height: var(--leader);
+  border-left: 2px solid #26362d;
+}
+.tide-mud { left: 14%; top: 9%; --leader: 15px; }
+.tide-shallow { left: 67%; top: 48%; --leader: 25px; }
+.tide-channel { left: 81%; top: 9%; --leader: 96px; }
+.estuary-tide #tide-high:checked ~ .tide-scene .tide-shallow { left: 41%; top: 18%; --leader: 22px; }
 @media (max-width: 920px) {
   .map-point { padding: 4px; }
   .point-name { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
@@ -162,3 +211,10 @@ h1 { margin: 0; font-family: "Noto Serif TC", "Songti TC", serif; font-size: cla
   .habitat-profiles { grid-template-columns: minmax(0, 1fr); gap: 9px; }
   .habitat-profile { padding: 13px 14px; }
 }
+/* Overview-only viewport layout: shared article styling remains unchanged. */
+.viewport-overview{height:100dvh;display:flex;flex-direction:column;overflow:hidden;font-size:16px;line-height:1.5}.viewport-overview>.mast{min-height:52px;flex-shrink:0}.viewport-overview>main{flex:1;min-height:0;display:flex;flex-direction:column;padding:12px 0;gap:10px}.viewport-overview .portal-title{margin:0;flex-shrink:0}.viewport-overview .portal-title h1{font-size:clamp(26px,4vw,44px)}.viewport-overview .portal-title .kicker{display:none}.viewport-overview .lead{margin:4px 0;font-size:15px}.viewport-overview .map-figure{flex:1;min-height:0;display:flex;flex-direction:column}.viewport-overview .map{flex:1;min-height:0;aspect-ratio:auto}.viewport-overview .map-figure>figcaption{font-size:12px;margin:5px 0}.viewport-overview .map-point{min-height:44px;font-size:15px}.compact-entries{display:none}.overview-actions{display:flex;justify-content:center;gap:12px;align-items:center;flex-shrink:0}.overview-actions a,.overview-actions button{min-height:44px;padding:8px 14px;border:1px solid #70877b;background:#183832;color:#eff4df;border-radius:10px;font:inherit;cursor:pointer}.viewport-overview dialog{width:min(800px,calc(100% - 24px));max-height:90dvh;overflow:auto;background:#122628;color:#f0f2de;border:1px solid #789583;border-radius:16px;padding:22px}.viewport-overview dialog::backdrop{background:#000b}.close-overview{position:sticky;top:0;margin-left:auto;display:block;min-height:44px;padding:8px 14px;background:#e5dfb4;color:#193b30;border:0;border-radius:8px;font:inherit}.viewport-overview dialog .wrap{width:100%}.viewport-overview button:focus-visible{outline:3px solid #ead394;outline-offset:3px}
+@media(max-width:700px){.viewport-overview .wrap{width:calc(100% - 24px)}.viewport-overview>.mast{min-height:48px}.viewport-overview>.mast .brand{font-size:13px}.viewport-overview>main{gap:6px;padding:6px 0}.viewport-overview .portal-title h1{font-size:26px}.viewport-overview .lead{font-size:14px}.viewport-overview .map-point{width:44px;height:44px;padding:0;min-width:44px;justify-content:center;transform:translate(-50%,-50%)}.viewport-overview .map-point .point-name{display:none}.viewport-overview .map-point .point-number{width:32px;height:32px;font-size:16px}.viewport-overview .map-figure>figcaption{font-size:12px;line-height:1.4}.compact-entries{display:grid;grid-template-columns:1fr 1fr;gap:4px;flex-shrink:0}.compact-entries a{min-height:44px;display:flex;align-items:center;padding:6px 10px;border:1px solid #45615a;border-radius:8px;text-decoration:none;font-size:14px}.compact-entries a:last-child{grid-column:1/-1}.overview-actions{gap:6px}.overview-actions a,.overview-actions button{font-size:14px;padding:6px 10px}.viewport-overview .map{min-height:100px}}
+@media(max-height:520px) and (min-width:701px){.viewport-overview .portal-title{display:flex;align-items:center;gap:18px}.viewport-overview .map-figure>figcaption{font-size:12px}.viewport-overview>main{gap:3px;padding:3px 0}}
+
+/* On very short screens, the full labelled directory remains in its dialog; keep the map and its controls reachable. */
+@media(max-height:520px){.viewport-overview .compact-entries{display:none}.viewport-overview .portal-title .lead{display:none}.viewport-overview .map-figure>figcaption{display:none}}

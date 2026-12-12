@@ -1,49 +1,78 @@
 <!doctype html>
 <html lang="zh-Hant">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="用一張地景示意圖探索臺灣從高山到深海的七個生態主題。">
-  <title>臺灣生態系｜互動知識實驗室</title>
-  <link rel="stylesheet" href="ecosystems.css">
-</head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>臺灣生態系｜環境導覽</title>
+<script src="ecology-profile-redirect.js" data-overview></script>
+<link rel="stylesheet" href="ecosystem-navigation-candidate.css">
+<link rel="stylesheet" href="article-card-return.css"></head>
 <body>
-<header class="mast wrap">
-  <a class="brand" href="index.html">互動知識實驗室</a>
-  <a class="back" href="index.html"><span aria-hidden="true">←</span>回實驗室首頁</a>
-</header>
-<main class="wrap">
-  <header class="portal-title">
-    <p class="kicker">從高山到深海</p>
-    <h1>臺灣生態系</h1>
-    <p class="lead">從圖上選一種棲地，看看那裡的生物怎麼生活。</p>
-  </header>
-  <figure class="map-figure">
-    <div class="map" aria-label="可點選的生態系總圖">
-      <img src="assets/ecosystem-landscape-original.svg" width="1440" height="640" alt="從左側的岩石山稜和森林，經草坡、溪流、湖泊與河口，延伸到右側淺海和深海的地景">
-      <a class="map-point" href="ecosystem-alpine.html" style="--x: 17%; --y: 29%"><span class="point-number" aria-hidden="true">1</span><span class="point-name">高山</span></a>
-      <a class="map-point" href="ecosystem-forest.html" style="--x: 33%; --y: 53%"><span class="point-number" aria-hidden="true">2</span><span class="point-name">森林</span></a>
-      <a class="map-point" href="ecosystem-dune.html" style="--x: 49%; --y: 63%"><span class="point-number" aria-hidden="true">3</span><span class="point-name">草原與沙丘</span></a>
-      <a class="map-point" href="ecosystem-freshwater.html" style="--x: 24%; --y: 75%"><span class="point-number" aria-hidden="true">4</span><span class="point-name">河流與湖泊</span></a>
-      <a class="map-point" href="ecosystem-estuary.html" style="--x: 58%; --y: 86%"><span class="point-number" aria-hidden="true">5</span><span class="point-name">河口濕地</span></a>
-      <a class="map-point" href="ecosystem-coast.html" style="--x: 74%; --y: 72%"><span class="point-number" aria-hidden="true">6</span><span class="point-name">潮間帶與淺海</span></a>
-      <a class="map-point" href="ecosystem-ocean.html" style="--x: 90%; --y: 89%"><span class="point-number" aria-hidden="true">7</span><span class="point-name">大洋與深海</span></a>
-    </div>
-    <figcaption>本站原創向量示意｜海拔、水深與棲地位置經過簡化，非實拍或地圖。</figcaption>
-  </figure>
-  <section class="entry-list" aria-labelledby="entries-title">
-    <h2 id="entries-title">依棲地選教學</h2>
-    <ul class="entries">
-      <li><a class="entry" href="ecosystem-alpine.html"><span class="point-number" aria-hidden="true">1</span><div><strong>高山</strong><span class="question">為什麼合歡山有些山坡只見箭竹？</span></div><span class="entry-arrow" aria-hidden="true">→</span></a></li>
-      <li><a class="entry" href="ecosystem-forest.html"><span class="point-number" aria-hidden="true">2</span><div><strong>森林</strong><span class="question">為什麼上山時，看到的樹一路在變？</span></div><span class="entry-arrow" aria-hidden="true">→</span></a></li>
-      <li><a class="entry" href="ecosystem-dune.html"><span class="point-number" aria-hidden="true">3</span><div><strong>草原與沙丘</strong><span class="question">強風吹過草坡和沙丘，植物怎麼站穩？</span></div><span class="entry-arrow" aria-hidden="true">→</span></a></li>
-      <li><a class="entry" href="ecosystem-freshwater.html"><span class="point-number" aria-hidden="true">4</span><div><strong>河流與湖泊</strong><span class="question">溪水那麼急，小動物怎麼不被沖走？</span></div><span class="entry-arrow" aria-hidden="true">→</span></a></li>
-      <li><a class="entry" href="ecosystem-estuary.html"><span class="point-number" aria-hidden="true">5</span><div><strong>河口濕地</strong><span class="question">紅樹林的根，為什麼有些會伸出泥地？</span></div><span class="entry-arrow" aria-hidden="true">→</span></a></li>
-      <li><a class="entry" href="ecosystem-coast.html"><span class="point-number" aria-hidden="true">6</span><div><strong>潮間帶與淺海</strong><span class="question">退潮之後，黏在岩石上的生物怎麼撐過去？</span></div><span class="entry-arrow" aria-hidden="true">→</span></a></li>
-      <li><a class="entry" href="ecosystem-ocean.html"><span class="point-number" aria-hidden="true">7</span><div><strong>大洋與深海</strong><span class="question">深海沒有陽光，熱泉旁的管蟲靠什麼活？</span></div><span class="entry-arrow" aria-hidden="true">→</span></a></li>
-    </ul>
-  </section>
+<header><a href="index.html">互動知識實驗室</a><a href="articles.html">搜尋</a></header>
+<main>
+  <p class="eyebrow">環境導覽・原創地景示意</p>
+  <h1>臺灣生態系</h1>
+  <p class="intro">想看棲地的相對位置，就點地圖入口。已經知道場景名稱，可展開文字入口。同一個環境可能跨組，海岸沙丘在陸地與河口海岸兩組都有入口。</p>
+  <a class="profile-preview-entry" href="ecology-profile.html">探索臺灣生態剖面</a>
+
+  <h2 class="map-entry-title">地圖入口</h2>
+  <nav class="groups" aria-label="依分組標示地圖與文字入口">
+    <button type="button" data-highlight="all" aria-pressed="true">全部</button>
+    <button type="button" data-highlight="land" aria-pressed="false">陸地</button>
+    <button type="button" data-highlight="fresh" aria-pressed="false">淡水</button>
+    <button type="button" data-highlight="shore" aria-pressed="false">河口與海岸</button>
+    <button type="button" data-highlight="sea" aria-pressed="false">海洋</button>
+  </nav>
+  <p class="selection" id="map-selection" role="status">顯示所有入口</p>
+  <p class="pan-hint" id="map-pan-hint">小螢幕可左右滑動地景，也可用下方文字入口。</p>
+
+  <div class="map-scroller" tabindex="0" role="region" aria-label="可左右移動的生態地景圖" aria-describedby="map-caption">
+    <figure class="landscape">
+      <img src="assets/ecosystem-landscape-original.svg" width="1440" height="640" alt="山稜、森林、草坡、溪流、湖泊和河口延伸到海洋的原創地景示意；下方文字入口可到達相同場景">
+      <!-- scene-pins:start -->
+      <a class="hotspot hotspot-route" data-entry="mountain" href="ecosystem-alpine.html?from=eco-map" style="--x:14.5%;--y:31%"><span class="pin-label">沿山路探索</span></a>
+      <a class="hotspot" data-entry="forest" data-habitats="land" href="ecosystem-forest.html?from=eco-map" style="--x:34%;--y:48%"><span class="pin-label">森林</span></a>
+      <a class="hotspot" data-entry="dune" data-habitats="land shore" href="ecosystem-dune.html?from=eco-map" style="--x:49.5%;--y:68%"><span class="pin-label">草坡與沙丘</span></a>
+      <a class="hotspot" data-entry="stream" data-habitats="fresh" href="ecosystem-freshwater.html?from=eco-map" style="--x:22%;--y:61%"><span class="pin-label">山地冷水溪流</span></a>
+      <a class="hotspot" data-entry="lake" data-habitats="fresh" href="ecosystem-lake.html?from=eco-map" style="--x:23.5%;--y:82%"><span class="pin-label">湖泊與池塘</span></a>
+      <a class="hotspot" data-entry="estuary" data-habitats="shore" href="ecosystem-estuary.html?from=eco-map" style="--x:55.5%;--y:85%"><span class="pin-label">河口濕地</span></a>
+      <a class="hotspot" data-entry="intertidal" data-habitats="shore" href="ecosystem-coast.html?from=eco-map#intertidal" style="--x:68.2%;--y:87%"><span class="pin-label">潮間帶</span></a>
+      <a class="hotspot" data-entry="nearshore" data-habitats="shore sea" href="ecosystem-nearshore.html?from=eco-map#nearshore" style="--x:80.5%;--y:88%"><span class="pin-label">近岸淺海</span></a>
+      <a class="hotspot" data-entry="ocean" data-habitats="sea" href="ecosystem-ocean.html?from=eco-map" style="--x:90%;--y:72.5%"><span class="pin-label">海面到深海</span></a>
+      <!-- scene-pins:end -->
+    </figure>
+  </div>
+  <p class="map-caption" id="map-caption">原創地景示意，非實拍或地圖；位置、海拔與水深經過簡化。虛線是探索路線，不是實際登山路徑。</p>
+
+  <details class="text-entry-disclosure">
+    <summary>文字入口｜按名稱進入場景</summary>
+    <nav class="text-entries" aria-label="場景文字入口">
+      <!-- scene-text:start -->
+      <a id="map-text-mountain" data-entry="mountain" href="ecosystem-alpine.html?from=eco-map&amp;mapText=mountain">沿山路探索<span>探索路線</span></a>
+      <a id="map-text-forest" data-entry="forest" data-habitats="land" href="ecosystem-forest.html?from=eco-map&amp;mapText=forest">森林</a>
+      <a id="map-text-dune" data-entry="dune" data-habitats="land shore" href="ecosystem-dune.html?from=eco-map&amp;mapText=dune">草坡與沙丘<span>陸地・河口與海岸</span></a>
+      <a id="map-text-stream" data-entry="stream" data-habitats="fresh" href="ecosystem-freshwater.html?from=eco-map&amp;mapText=stream">山地冷水溪流</a>
+      <a id="map-text-lake" data-entry="lake" data-habitats="fresh" href="ecosystem-lake.html?from=eco-map&amp;mapText=lake">湖泊與池塘</a>
+      <a id="map-text-estuary" data-entry="estuary" data-habitats="shore" href="ecosystem-estuary.html?from=eco-map&amp;mapText=estuary">河口濕地</a>
+      <a id="map-text-intertidal" data-entry="intertidal" data-habitats="shore" href="ecosystem-coast.html?from=eco-map&amp;mapText=intertidal#intertidal">潮間帶<span>岩岸與潮池</span></a>
+      <a id="map-text-nearshore" data-entry="nearshore" data-habitats="shore sea" href="ecosystem-nearshore.html?from=eco-map&amp;mapText=nearshore#nearshore">近岸淺海<span>水下礁體</span></a>
+      <a id="map-text-ocean" data-entry="ocean" data-habitats="sea" href="ecosystem-ocean.html?from=eco-map&amp;mapText=ocean">海面到深海</a>
+      <!-- scene-text:end -->
+    </nav>
+  </details>
+  <aside>
+    <div><strong>想沿著海拔往上走？</strong><p>這是一條穿過森林、草坡與岩稜的探索路線，不是另一種生態系分類。</p></div>
+    <a data-map-shortcut="mountain" data-entry="mountain" href="ecosystem-alpine.html?from=eco-map">沿山路探索 →</a>
+  </aside>
+  <nav class="resources" aria-label="其他閱讀方式">
+    <a href="ecosystem-forest-story-scroll.html">讀森林故事</a>
+    <a href="articles.html?content=card">查物種與概念</a>
+  </nav>
+  <details>
+    <summary>河口、潮間帶與近岸淺海怎麼分？</summary>
+    <p>河口是河水流進海的地方。潮間帶會隨漲退潮淹水、露出，可看岩岸與潮池。近岸淺海的礁體通常一直在水下。</p>
+  </details>
 </main>
-<footer class="site-foot wrap">教材範圍｜《高中基礎生物（下）》6-3〈多樣的生態系〉。各篇列出延伸查證資料與影像來源。</footer>
-</body>
+<script src="ecosystem-navigation-candidate.js"></script>
+<script src="content-route-data.js" defer></script><script src="ecology-reading-context.js" defer></script><script src="article-card-return.js" defer></script></body>
 </html>

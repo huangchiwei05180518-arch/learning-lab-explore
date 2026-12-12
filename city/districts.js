@@ -1,0 +1,146 @@
+import {hospitalLobby,hospitalBlocked} from './hospital-lobby.js?v=city-hospital-lobby-1';
+import {campWalkDecision} from './camp-exhibition.js?v=city-camp-indoors-1';
+import {courtBlocked} from './rain-court.js?v=city-rain-court-1';
+import {marketBlocked} from './neighborhood-market.js?v=city-neighborhood-market-1';
+import {forecourtRestBlocked} from './forecourt-rest.js?v=city-forecourt-rest-1';
+import {serviceObstacle} from './passenger-service.js?v=city-passenger-service-1';
+import {landsideDecision} from './airport-landside.js?v=city-airport-landside-1';
+import {powerHall,powerNearby,powerWalkDecision} from './power-hall.js?v=city-power-hall-1';
+import {waferHall,waferNearby,waferWalkDecision} from './wafer-hall.js?v=v322-three-way-1';
+import {passengerPier,pierNearby} from './passenger-pier.js?v=city-passenger-service-1';
+import {metroStations,metroFoot} from './metro.js';
+import {oldTaichungStation,stationWalkDecision} from './taichung-station.js?v=city-taichung-2-public-interiors-1';
+import {mallRoomAt,mallRoomById,mallWalkDecision} from './mall-layout.js';
+import {transportPlaces,transportLinks,transportSolids} from './transport-districts.js?v=city-airport-landside-1-public-interiors-1';
+import {civicPlaces,canWalkCivic} from './civic-district.js?v=city-taichung-2-civic-interiors-1';
+import {civicRoomById,civicRoomWalkDecision} from './civic-rooms.js?v=city-civic-interiors-1';
+import {OBSERVATIONS, SCENES} from '../ecology-profile-data.js';
+import {canWalkLandscape,walkingHeight} from './terrain.js?v=city-seabed-2';
+import {railWalkable} from './central-rail-route.js';
+
+const habitatLayout = [
+  ['estuary','河口',65,19,'estuary',[61,26,-.24,-.16]], ['coast','岩岸潮間帶',104,26,'rock',[102,30,-2.36,-.14]],
+  ['nearshore','近岸淺海',123,43,'reef',[117,43,-Math.PI/2,-.18]],
+  ['ocean','海面到深海',146,43,'ocean',[138,43,-Math.PI/2,-.24]],
+  ['freshwater','溪流',55,-36,'stream',[52,-29,-.25,-.25]], ['lake','湖泊與池塘',82,-23,'lake'],
+  ['dune','草坡與沙丘',95,5,'dune'], ['forest','森林',35,-39,'mixed'],
+  ['broadleaf','闊葉林',34,-18,'broadleaf'], ['mixed','針闊混合林',40,-62,'mixed'],
+  ['conifer','冷杉林',54,-81,'conifer'], ['alpine','高山',51,-103,'alpine',[46,-101,-1.19,-.32]],
+  ['grass','箭竹草坡',69,-91,'grass'], ['ridge','岩稜',36,-99,'ridge']
+];
+const bands = [
+  ['rong','榕楠林帶','broadleaf',26,-26], ['nan-oak','楠櫧／櫟林帶','broadleaf',27,-48],
+  ['mixed','針闊混合林帶','mixed',29,-66], ['tsuga','鐵杉雲杉林帶','conifer',31,-81],
+  ['fir','冷杉林帶','conifer',45,-91], ['alpine','高山植群','alpine',60,-114]
+];
+
+const habitats = habitatLayout.map(([key,name,x,z,terrain,entry]) => {
+  const id = 'ecosystem-' + key;
+  const scene = SCENES.find(item => item.id === id);
+  return {id, name, x, z, terrain, kind:'ecology', summary:scene.summary,
+    observations:OBSERVATIONS.filter(item => item.scene === id), neighbors:scene.next ?? [],
+    parent:scene.parent, entry:entry||[x,z+7,0,-.2]};
+});
+const mountain = bands.map(([key,name,terrain,x,z]) => {
+  return {id:'mountain-band-'+key,name,x,z,terrain,kind:'ecology',band:true,
+    observations:[], entry:[x,z+5,0,-.16]};
+});
+// Put the instrument east of the built-up campus; the deck faces open sky.
+export const moonDeck=Object.freeze({x:12,z:24,y:0.095,azimuth:90,elevation:32,entryX:8.4,standRadius:.48});
+const landmarks = [
+  {id:'hospital', name:'教學醫院', kind:'human', x:hospitalLobby.x,z:hospitalLobby.z, entry:hospitalLobby.entry,
+    summary:'虛構的公共衛教大廳。進門看人體模型，跟著血液或食物走一趟。'},
+  {id:'observatory', name:'觀月台', kind:'space', x:moonDeck.x,z:moonDeck.z, entry:[moonDeck.entryX,moonDeck.z,-Math.PI/2,.02],
+    summary:'從步道走到東側的露天觀月台，觀察月相，再飛到太空看地月軌道和太陽系。'},
+  {id:'garden', name:'番茄田', kind:'agriculture', x:-25,z:24, entry:[-25,28,0,-.1],
+    summary:'從番茄葉上的線索，閱讀田間管理和蔬果清洗。'}
+];
+
+export const districts = [...habitats, ...mountain, ...landmarks.map(place=>({...place,observations:[]})), ...civicPlaces, ...transportPlaces.map(place=>({...place,observations:[]})),oldTaichungStation,...metroStations,passengerPier,waferHall,powerHall];
+export const districtById = new Map(districts.map(place => [place.id,place]));
+export const featuredDistricts = ['ecosystem-estuary','hospital','observatory','garden'];
+
+export function districtAt(x,z) {
+  if(pierNearby(x,z))return passengerPier;
+  if(waferNearby(x,z))return waferHall;
+  if(powerNearby(x,z))return powerHall;
+  const indoors=mallRoomAt(x,z);
+  if(indoors)return districtById.get(indoors==='mall-passage'?'shopping-centre':indoors);
+  let active,distance=Infinity;
+  for(const place of districts){
+    if(place===passengerPier||place===waferHall||place===powerHall)continue;
+    const d=Math.hypot(x-place.x,z-place.z);
+    const radius=place.radius??(place.terrain==='ocean'?15:place.terrain==='reef'?12:place.band?6.5:place.kind==='ecology'?10:7.5);
+    if(d<radius&&d<distance){active=place;distance=d;}
+  }
+  return active;
+}
+
+// The city models sit along the descent, using height above the local seabed.
+const marineObservations={
+  'nearshore-stony-coral':[122,41.2,.05], 'nearshore-coral':[125,45.1,.05],
+  'nearshore-diadema':[128,41.6,.05], 'nearshore-sergeant':[130,44.4,1.2],
+  'ocean-diatom':[139,40.8,6.1], 'ocean-copepod':[141,44.7,7],
+  'ocean-anglerfish':[145,41.5,2.4], 'ocean-tubeworm':[153,44.5,.06]
+};
+
+export function observationPosition(place, observation) {
+  const marine=marineObservations[observation.id];
+  if(marine){
+    const [x,z,height]=marine;
+    return [x,walkingHeight(x,z)+height,z];
+  }
+  const [x,y] = observation.at;
+  const px=place.x+(x-.5)*12.2,pz=place.z+(y-.56)*7.8;
+  return [px,walkingHeight(px,pz)+.08,pz];
+}
+
+export function layoutObservationPins(placements,width,height) {
+  const shown=new Map(), occupied=[];
+  const ordered=[...placements].sort((a,b)=>Number(b.featured)-Number(a.featured));
+  for(const item of ordered){
+    if(!item.inView)continue;
+    const half=(item.label.length*12+16)/2;
+    const x=Math.max(half+4,Math.min(width-half-4,item.x*width/100)),y=item.y*height/100;
+    const box={left:x-half-3,right:x+half+3,top:y-33,bottom:y+5};
+    if(occupied.some(other=>box.left<other.right&&box.right>other.left&&box.top<other.bottom&&box.bottom>other.top))continue;
+    occupied.push(box);shown.set(item.id,{x,y});
+  }
+  return shown;
+}
+
+function canWalkTransport(x,z){
+  return transportLinks.some(({points,halfWidth:w})=>points.slice(1).some(([b,d],i)=>{
+    const [a,c]=points[i];
+    return x>=Math.min(a,b)-w&&x<=Math.max(a,b)+w&&z>=Math.min(c,d)-w&&z<=Math.max(c,d)+w;
+  })) || (x>=-43&&x<=-18.7&&z>=56&&z<=76)
+    || (x>=-10.6&&x<=12.6&&z>=59&&z<=80.5);
+}
+export function canWalkExtended(x,z,legacyRail=true) {
+  if(hospitalBlocked(x,z)||courtBlocked(x,z)||marketBlocked(x,z)||serviceObstacle(x,z)||forecourtRestBlocked(x,z))return false;
+  const metro=metroFoot(x,z);if(metro!==null)return metro;
+  const wafer=waferWalkDecision(x,z);if(wafer!==null)return wafer;
+  const power=powerWalkDecision(x,z);if(power!==null)return power;
+  if(Math.hypot(x-moonDeck.x,z-moonDeck.z)<moonDeck.standRadius)return false;
+  const station=stationWalkDecision(x,z);
+  if(station!==null)return station;
+  const indoor=mallWalkDecision(x,z);
+  if(indoor!==null)return indoor;
+  const civicRoom=civicRoomWalkDecision(x,z);
+  if(civicRoom!==null)return civicRoom;
+  for(const place of civicPlaces){
+    if(mallRoomById.has(place.id)||civicRoomById.has(place.id))continue;
+    const [left,right,north,south]=place.footprint;
+    if(x>left-.12 && x<right+.12 && z>north-.12 && z<south+.11
+      && !(z>south-.88 && Math.abs(x-place.x)<place.accessGap))return false;
+  }
+  const camp=campWalkDecision(x,z);if(camp!==null)return camp;
+  const airport=landsideDecision(x,z);if(airport!==null)return airport;
+  for(const {bounds:[left,right,north,south]} of transportSolids){
+    if(x>left-.1&&x<right+.1&&z>north-.1&&z<south+.1)return false;
+  }
+  return (legacyRail&&railWalkable(x,z)) || canWalkTransport(x,z) || canWalkCivic(x,z) || canWalkLandscape(x,z)
+    || (x>=-33 && x<=17 && z>=14 && z<=32)
+    || (x>=-33 && x<=-15 && z>=1 && z<=14)
+    || (z>=11.8 && z<=17 && Math.abs(x)<=17);
+}

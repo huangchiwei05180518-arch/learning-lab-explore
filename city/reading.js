@@ -1,0 +1,170 @@
+const ordinary = event => !event.altKey && !event.ctrlKey && !event.metaKey && !event.shiftKey && event.button===0;
+const leaf = url => url.pathname.split('/').pop()?.replace(/\.html$/,'') || '';
+
+export function element(tag,text,attrs={}) {
+  const node=document.createElement(tag);
+  if(text)node.textContent=text;
+  for(const [name,value] of Object.entries(attrs))node.setAttribute(name,value);
+  return node;
+}
+
+export function cityReading({body,title,hall,dialog,back,close,showDialog,cards,routes,chooseDestination}) {
+  const stack=[], pages=new Map(), allowed=new Map();
+  for(const [id,reader] of Object.entries(routes.articles)){
+    for(const name of [reader,id])allowed.set(name.replace(/\.html$/,''),reader);
+  }
+  let request=0;
+  const button=(label,action)=>{
+    const control=element('button',label,{type:'button'});
+    control.onclick=action;
+    return control;
+  };
+  function open(view,trigger) {
+    if(dialog.open){
+      stack.push({nodes:[...body.childNodes],title:title.textContent,hall:hall.textContent,
+        scroll:dialog.scrollTop,focus:document.activeElement});
+      title.textContent=view.title;hall.textContent=view.context;
+      body.replaceChildren();dialog.scrollTop=0;close.focus({preventScroll:true});
+    }else showDialog('resource',view.title,trigger,view.context);
+    back.hidden=!stack.length;
+    return ++request;
+  }
+  back.onclick=()=>{
+    const previous=stack.pop();
+    if(!previous)return;
+    ++request;
+    body.replaceChildren(...previous.nodes);title.textContent=previous.title;hall.textContent=previous.hall;
+    back.hidden=!stack.length;dialog.scrollTop=previous.scroll;
+    (previous.focus?.isConnected?previous.focus:close).focus({preventScroll:true});
+  };
+  dialog.addEventListener('close',()=>{
+    ++request;stack.length=0;back.hidden=true;
+  });
+  function link(label,href){
+    return element('a',label,{href,target:'_blank',rel:'noopener noreferrer'});
+  }
+  function figure(asset){
+    const figure=element('figure');
+    const img=element('img',null,{src:asset.path,alt:asset.alt||'',loading:'lazy'});
+    if(asset.path.startsWith('assets/')){
+      const enlarge=link('',asset.path);
+      enlarge.removeAttribute('target');enlarge.removeAttribute('rel');
+      enlarge.setAttribute('aria-label','放大：'+(asset.alt||'圖像'));
+      enlarge.onclick=event=>{
+        event.preventDefault();
+        open({title:'觀察圖像',context:''},enlarge);
+        body.append(element('img',null,{src:asset.path,alt:asset.alt||''}));
+      };
+      enlarge.append(img);figure.append(enlarge);
+    }else figure.append(img);
+    const caption=element('figcaption',asset.photoNote||asset.caption||'');
+    if(asset.credit){
+      caption.append(document.createTextNode('　'),asset.source?link(asset.credit,asset.source):document.createTextNode(asset.credit));
+      if(asset.license)caption.append(document.createTextNode(' · '),link(asset.licenseLabel||'授權',asset.license));
+    }
+    if(caption.childNodes.length)figure.append(caption);
+    return figure;
+  }
+  function card(id,trigger,place,pointLink){
+    const data=cards.get(id);
+    if(!data)return;
+    open({title:data.name,context:place||data.label||'知識卡'},trigger);
+    if(data.latin)body.append(element('p',data.latin,{class:'city-latin'}));
+    if(data.teaser)body.append(element('p',data.teaser,{class:'city-question'}));
+    if(data.photo||data.diagram)body.append(figure(data.photo||data.diagram));
+    body.append(element('p',data.description));
+    const actions=element('div',null,{class:'city-resources'});
+    if(pointLink)actions.append(button(pointLink.label,()=>article(pointLink.href,null,place,pointLink.expand)));
+    if(data.article&&!pointLink)actions.append(button(data.articleTitle||'同頁讀文章',()=>article(data.article,null,place)));
+    if(data.reference)actions.append(link('資料來源 ↗',data.reference));
+    if(data.comparisonPhoto)body.append(figure(data.comparisonPhoto));
+    if(data.photo&&data.diagram)body.append(figure(data.diagram));
+    body.append(actions);
+  }
+  function articlePath(href){
+    const address=new URL(href,location.href);
+    const file=address.origin===location.origin&&allowed.get(leaf(address));
+    return file?{file,address}:null;
+  }
+  function load(file){
+    if(!pages.has(file)){
+      pages.set(file,fetch(file).then(async response=>{
+        if(!response.ok)throw Error('Article unavailable');
+        const doc=new DOMParser().parseFromString(await response.text(),'text/html');
+        const main=doc.querySelector('main');
+        if(!main)throw Error('Article content unavailable');
+        main.querySelectorAll('script,iframe,object,embed,form,[data-article-context],.article-footer,.article-toc,.article-classification,.ql-reading-actions,[data-estuary-profile-link]').forEach(node=>node.remove());
+        // Reading windows show article content. Interactive stations keep their
+        // own controls in the scene, where they can preserve their state.
+        main.querySelectorAll('button,input,select,textarea').forEach(node=>node.hidden=true);
+        return {main,heading:main.querySelector('h1')?.textContent.trim()||doc.title};
+      }).catch(error=>{pages.delete(file);throw error;}));
+    }
+    return pages.get(file);
+  }
+  function setLinks(root,source){
+    for(const node of root.querySelectorAll('*')){
+      for(const attr of [...node.attributes])if(/^on/i.test(attr.name))node.removeAttribute(attr.name);
+      if(node.matches('img[src]'))node.src=new URL(node.getAttribute('src'),source).href;
+      if(!node.matches('a[href]'))continue;
+      const raw=node.getAttribute('href'), address=new URL(raw,source);
+      if(!['http:','https:'].includes(address.protocol)){node.removeAttribute('href');continue;}
+      node.href=address.href;
+      node.target='_blank';node.rel='noopener noreferrer';
+      if(address.origin!==location.origin)continue;
+      const cardId=leaf(address)==='eco-cards'&&decodeURIComponent(address.hash.slice(1));
+      node.addEventListener('click',event=>{
+        if(!ordinary(event))return;
+        if(cards.has(cardId)){event.preventDefault();card(cardId,node,hall.textContent);}
+        else if(articlePath(address.href)){event.preventDefault();article(address.href,node,hall.textContent);}
+        else if(chooseDestination(address,()=>dialog.close()))event.preventDefault();
+      });
+    }
+  }
+  async function article(href,trigger,place,summary){
+    const target=articlePath(href);
+    if(!target)return;
+    const anchor=decodeURIComponent(target.address.hash.slice(1));
+    const id=open({title:'讀文章',context:place||'原地閱讀'},trigger);
+    async function render(){
+      body.replaceChildren(element('p','正在載入文章…',{role:'status'}));
+      try{
+        const {main,heading}=await load(target.file);
+        if(id!==request||!dialog.open)return;
+        title.textContent=heading;
+        const reading=element('article',null,{class:'city-article'});
+        for(const node of main.children)reading.append(document.importNode(node,true));
+        const section=[...reading.querySelectorAll('[id]')].find(node=>node.id===anchor);
+        if(summary&&section){
+          for(const details of section.querySelectorAll('details')){
+            if(details.querySelector('summary')?.textContent.trim()===summary)details.open=true;
+          }
+        }
+        setLinks(reading,target.address);
+        for(const node of reading.querySelectorAll('[id]')){
+          const old=node.id;
+          node.id='city-article-'+old;
+          for(const label of reading.querySelectorAll('label[for]'))if(label.htmlFor===old)label.htmlFor=node.id;
+        }
+        body.replaceChildren(reading);
+        if(section)dialog.scrollTop+=section.getBoundingClientRect().top-title.closest('header').getBoundingClientRect().bottom-8;
+      }catch{
+        if(id!==request||!dialog.open)return;
+        body.replaceChildren(element('p','文章暫時未載入。'),button('再試一次',render));
+      }
+    }
+    await render();
+  }
+  function topic(place, records, trigger){
+    open({title:'相關教材',context:place},trigger);
+    const list=element('div',null,{class:'city-resource-list'});
+    for(const item of records){
+      const action=item.card
+        ? ()=>card(item.card,null,place)
+        : ()=>article(item.article,null,place);
+      list.append(button(item.name,action));
+    }
+    body.append(list);
+  }
+  return {card,article,topic};
+}

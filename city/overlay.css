@@ -1,0 +1,23 @@
+.wf-overlay{box-sizing:border-box;color:#18362f;background:#fcfcf7;border:1px solid #c3d6cd;border-radius:20px;padding:clamp(.8rem,2.6vw,2rem);font:1rem/1.6 system-ui,sans-serif}
+.wf-overlay *{box-sizing:border-box}
+.wf-overlay p{margin:.35rem 0 .85rem}.wf-overlay header p:last-child{color:#39564e}
+.wf-overlay .wf-kicker{color:#146555;font-size:.79rem;font-weight:780;letter-spacing:.1em}
+.wf-overlay h1{margin:0;font-size:clamp(1.5rem,5vw,2.55rem);line-height:1.12}
+.wf-work{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:clamp(.65rem,2vw,1.3rem);align-items:start}
+.wf-figure svg{display:block;width:100%;height:auto}
+.wf-key{margin:.4rem 0;list-style:none;padding:0;display:flex;gap:.3rem .85rem;flex-wrap:wrap;font-size:.82rem}
+.wf-key li{display:flex;align-items:center;gap:.25rem}
+.wf-key i{width:.86rem;height:.7rem;display:inline-block;border-radius:2px}
+.wf-pad{background:#2c8f85}.wf-contact{border:2px dashed #865806}.wf-overlap{background:repeating-linear-gradient(135deg,#146555 0 2px,#f0d78b 2px 4px)}
+.wf-overlay .wf-task{font-size:.94rem;margin:0 0 .52rem}
+.wf-value,.wf-ticks{display:flex;justify-content:space-between;gap:4px;font-size:.84rem}
+.wf-value label,.wf-value .wf-readout{font-weight:680}
+.wf-overlay input[type=range]{display:block;width:100%;margin:0;min-height:44px;accent-color:#176855}
+.wf-overlay button{font:inherit;font-size:.88rem;background:#edf4f0;color:#143e36;border:1px solid #8cafa0;border-radius:8px;min-height:44px;padding:.32rem .62rem}
+.wf-overlay :focus-visible{outline:3px solid #125fb1;outline-offset:2px}
+.wf-result{background:#edf3ec;border-left:4px solid #57766c;padding:.4rem .6rem;margin:.5rem 0;display:grid;line-height:1.42}
+.wf-result[data-state=full]{border-color:#146555}.wf-result[data-state=partial]{border-color:#9e641e}
+.wf-result b{font-size:.96rem}.wf-result small{font-size:.83rem}
+.wf-overlay footer{padding-top:.7rem;margin-top:.8rem;border-top:1px solid #d5dfd9;font-size:.8rem;color:#405a54}
+.wf-overlay a{color:#256357}.wf-overlay summary{cursor:pointer}
+@media(max-width:600px){.wf-work{grid-template-columns:minmax(0,1fr);gap:.65rem}.wf-overlay{border-radius:12px}.wf-overlay header p:last-child{font-size:.86rem;margin:.35rem 0 .65rem}}

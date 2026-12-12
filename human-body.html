@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="旋轉 3D 人體，點選器官看位置，沿著血液循環或食物消化路線逐步探索。">
+  <meta name="color-scheme" content="dark">
+  <title>人體總圖｜互動知識實驗室</title>
+  <link rel="stylesheet" href="human-body.css">
+  <link rel="stylesheet" href="article-card-return.css">
+  <script type="importmap">{"imports":{"three":"./vendor/three.module.js"}}</script>
+  <script src="knowledge-card-data.js" defer></script>
+  <script src="content-route-data.js" defer></script><script src="article-card-return.js" defer></script>
+  <script type="module" src="human-body.js?v=blood-return-2"></script>
+</head>
+<body>
+  <header class="body-sitebar">
+    <a class="body-brand" href="index.html">互動知識實驗室</a>
+    <nav aria-label="網站導覽"><a href="explore.html">探索導覽</a><a href="articles.html">搜尋</a></nav>
+  </header>
+  <main class="body-main">
+    <header class="body-intro">
+      <h1>人體總圖</h1>
+      <p id="body-start-hint" hidden>從「選擇器官」挑一個部位看位置。想按順序看，就選「跟著血液走一圈」或切到消化系統，開始食物導覽。</p>
+      <a class="body-flat-link" href="#body-flat-guide">看平面圖與學習路線</a>
+    </header>
+
+    <div class="body-entry-controls">
+      <div id="body-systems" class="body-systems" role="group" aria-label="選擇人體系統" hidden></div>
+      <button type="button" id="start-body-tour" class="body-primary" hidden></button>
+    </div>
+    <section id="body-organs" class="body-organ-picker" aria-labelledby="organs-title" hidden>
+      <h2 id="organs-title">選擇器官</h2>
+      <div id="organ-choices" class="organ-choices"></div>
+      <p id="organ-status" class="visually-hidden" role="status"></p>
+    </section>
+    <div id="body-workspace" class="body-workspace" hidden>
+      <section id="body-tour" class="body-box body-tour" aria-labelledby="tour-title" hidden>
+        <div class="tour-top">
+          <h2 id="tour-title" tabindex="-1"></h2>
+          <button type="button" id="end-tour" class="quiet-button">退出導覽</button>
+        </div>
+        <ol id="tour-steps" class="tour-steps" aria-label="切換導覽步驟"></ol>
+        <div class="tour-stage" aria-live="polite">
+          <p id="tour-count" class="body-subtle"></p>
+          <h3 id="tour-step"></h3>
+          <p id="tour-copy"></p>
+        </div>
+        <p id="tour-controls-hint" class="body-subtle tour-controls-hint"></p>
+        <div class="tour-controls">
+          <button type="button" id="prev-step">上一步</button>
+          <button type="button" id="tour-play" class="body-primary" disabled>播放導覽</button>
+          <button type="button" id="next-step">下一步</button>
+          <a id="tour-story" href="human-digestion.html" hidden>閱讀這一段</a>
+        </div>
+        <p class="body-subtle" id="tour-note" hidden></p>
+      </section>
+
+      <figure class="body-visual">
+        <div id="body-viewport" class="body-viewport" data-view="illustration">
+          <img id="body-preview" class="body-preview" src="assets/human/body-front.webp" width="700" height="930" alt="人體正面，胸腔內可見心臟和兩肺，腹部可見胃與腸道。">
+          <div id="body-canvas" class="body-canvas" role="region" aria-label="人體 3D 模型" tabindex="0" aria-describedby="body-instructions" hidden></div>
+          <span id="body-marker" class="body-marker" aria-hidden="true" hidden></span>
+          <p id="body-load" class="body-load" role="status" hidden></p>
+          <div class="body-camera" id="body-camera" aria-label="觀看角度" role="group" hidden>
+            <button type="button" id="full-view" title="回到全身視角">全身</button>
+            <button type="button" id="torso-view" title="胸腹近看">胸腹近看</button>
+            <button type="button" id="zoom-out" aria-label="縮小">−</button>
+            <button type="button" id="zoom-in" aria-label="放大">＋</button>
+          </div>
+        </div>
+        <figcaption id="body-instructions">目前可先看平面預覽。</figcaption>
+        <p id="blood-legend" class="blood-legend" hidden>
+          <span class="blood-low">較低含氧量</span><span class="blood-high">較高含氧量</span><small>箭頭標示流向，顏色表示相對含氧量。</small>
+        </p>
+      </figure>
+
+      <div class="body-panel">
+        <section id="body-organ-info" class="body-box body-organ-info" aria-labelledby="organ-name" hidden>
+          <div class="body-organ-heading">
+            <h2 id="organ-name"></h2>
+            <button type="button" id="clear-organ">清除選取</button>
+          </div>
+          <p id="organ-position"></p>
+          <p id="organ-summary"></p>
+          <div class="organ-actions">
+            <button type="button" id="organ-card"></button>
+            <a id="organ-story" href="human-circulation.html">閱讀相關文章</a>
+          </div>
+        </section>
+
+        <section class="body-box body-readings" aria-labelledby="readings-title">
+          <h2 id="readings-title">接著讀</h2>
+          <a href="human-circulation.html">血液為什麼要先經過肺？</a>
+          <a href="human-digestion.html">一口食物吞下去後，會經過哪裡？</a>
+        </section>
+      </div>
+    </div>
+
+    <section id="body-flat-guide" class="body-flat-guide" aria-labelledby="body-flat-title">
+      <h2 id="body-flat-title">從平面圖認識人體</h2>
+      <p>先在圖上找器官，再照步驟追蹤血液或食物經過的位置。</p>
+      <div class="body-flat-routes">
+        <section class="body-box body-flat-route" aria-labelledby="flat-circulation-title">
+          <h3 id="flat-circulation-title">血液循環</h3>
+          <figure>
+            <img src="assets/human/body-circulation-front.webp" width="700" height="930" alt="人體正面解剖圖。心臟位於胸腔內兩肺之間，主要血管從胸腔向頭部、手臂和腿部延伸。" loading="lazy">
+            <figcaption>在胸腔中央偏左找心臟，再看兩側的肺和伸向全身的血管。</figcaption>
+          </figure>
+          <ol>
+            <li>右心將全身回流的血液送往肺。</li>
+            <li>血液在肺取得氧氣，再回到左心。</li>
+            <li>左心將血液送往全身。血液流過各處組織後，再經靜脈回到右心。</li>
+          </ol>
+          <a data-blood-fallback-reading href="human-circulation.html#two-pumps">接著讀：血液為什麼要先經過肺？</a>
+        </section>
+        <section class="body-box body-flat-route" aria-labelledby="flat-digestion-title">
+          <h3 id="flat-digestion-title">食物消化</h3>
+          <figure>
+            <img src="assets/human/body-digestion-front.webp" width="700" height="930" alt="人體正面解剖圖。食道由胸腔向下接到胃，小腸盤繞在腹部，大腸沿小腸外側分布。" loading="lazy">
+            <figcaption>從胸腔中往下延伸的食道找胃，再比較腹腔內的小腸和外圍的大腸。</figcaption>
+          </figure>
+          <ol>
+            <li>食道的肌肉收縮，把吞下的食團推進胃。</li>
+            <li>胃攪拌食物，再分批送入小腸。小腸繼續消化並吸收大部分可利用的養分。</li>
+            <li>剩下的內容物進入大腸。大腸回收部分水分和鹽分。</li>
+          </ol>
+          <a href="human-digestion.html#swallow">接著讀：一口食物吞下去後，會經過哪裡？</a>
+        </section>
+      </div>
+    </section>
+
+    <details class="body-credits">
+      <summary>解剖模型與資料來源</summary>
+      <p>這套成人解剖模型呈現入門所需的器官與部分主要血管。血流箭頭標示方向，播放速度為教學示意。</p>
+      <p>解剖幾何源自 <a href="https://github.com/Z-Anatomy/Models-of-human-anatomy">Z-Anatomy</a>，以 <a href="https://dbarchive.biosciencedbc.jp/en/bodyparts3d/desc.html">BodyParts3D（© The Database Center for Life Science）</a> 為基礎。本頁選取並簡化 <a href="https://github.com/SeemaBansal1/3d-human-body-anatomy">SeemaBansal1 的網頁分件</a>，調整材質並製作血流標示。衍生模型與圖像以 <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a> 提供。<a href="assets/human/model-credits.txt">完整署名與模型檔</a></p>
+      <ul>
+        <li><a href="https://www.nhlbi.nih.gov/health/heart/blood-flow">NHLBI｜心臟內的血流</a></li>
+        <li><a href="https://www.niddk.nih.gov/health-information/digestive-diseases/digestive-system-how-it-works">NIDDK｜消化系統如何運作</a></li>
+      </ul>
+    </details>
+  </main>
+  <dialog id="body-knowledge" class="article-term-dialog" aria-labelledby="body-card-name">
+    <button type="button" class="article-term-close" id="close-body-card" autofocus>關閉知識卡</button>
+    <div id="body-card-content" class="article-term-body"></div>
+  </dialog>
+</body>
+</html>

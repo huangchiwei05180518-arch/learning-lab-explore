@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="480" height="320" viewBox="0 0 480 320" role="img" aria-labelledby="fabric-title">
+<title id="fabric-title">布料血跡處理：先看洗標，再依布料情境處理</title>
+<rect width="480" height="320" rx="19" fill="#edf3ed"/>
+<g font-family="Noto Sans CJK TC, sans-serif" text-anchor="middle"><rect x="91" y="25" width="298" height="70" rx="13" fill="#d3e5d9"/>
+<text x="240" y="56" font-size="26" font-weight="700" fill="#263f35">先看洗標</text><text x="240" y="81" font-size="17" fill="#374f46">這塊布能不能碰水？</text>
+<path d="M240 96v27m-160 35v-35h320v35m-160-35v35" fill="none" stroke="#517362" stroke-width="3"/>
+<g fill="#ffffff" stroke="#b6ccc0"><rect x="10" y="158" width="140" height="123" rx="13"/><rect x="170" y="158" width="140" height="123" rx="13"/><rect x="330" y="158" width="140" height="123" rx="13"/></g>
+<g font-size="22" font-weight="700" fill="#273e36"><text x="80" y="192">可水洗</text><text x="240" y="192">絲、羊毛</text><text x="400" y="192">沙發、床墊</text></g>
+<g font-size="18" fill="#3d6052"><text x="80" y="226">先吸，再冷洗</text><text x="80" y="253">污漬未去別烘</text><text x="240" y="226">依材質選洗劑</text><text x="240" y="253">乾洗品不泡水</text><text x="400" y="226">看廠商標籤</text><text x="400" y="253">允許才局部擦</text></g>
+</g></svg>

@@ -1,0 +1,704 @@
+import {biaApproach} from './sports-integration.mjs?v=city-bia-visible-4';
+import {renderBodyComposition} from './body-composition-ui.mjs';
+import {campRoomCopy} from './camp-exhibition.js?v=city-camp-indoors-1';
+import {civicRoomById,roomCopy} from './civic-rooms.js?v=city-civic-interiors-1';
+import {museumShadowNote} from './museum-shadow.js?v=city-museum-shadow-1';
+import {fireLookoutNote} from './fire-lookout.js?v=city-fire-lookout-1-civic-copy-1';
+import {readingNote} from './campus-reading.js?v=city-campus-reading-1-sign-1';
+import {plazaParallaxNote} from './plaza-parallax.js?v=city-plaza-parallax-1-copy-1';
+import {courtNote} from './rain-court.js?v=city-rain-court-1';
+import {marketNote} from './neighborhood-market.js?v=city-neighborhood-market-1';
+import {shuttleNote,shuttleStops} from './shuttle.js?v=city-shuttle-1';
+import {metroStations} from './metro.js';
+import {forecourtRestNote} from './forecourt-rest.js?v=city-forecourt-rest-1-shuttle-fork-1';
+import {centerWayNote} from './center-wayfinding.js?v=taichung-stations-1';
+import {campusWayNote} from './campus-wayfinding.js?v=city-campus-way-1-b02-1';
+import {halls as rooms, hallAt} from './places.js?v=city-gym-scale-1';
+import {setupFullscreen} from './fullscreen.js?v=city-terrain-1';
+import {createCityExpansion} from './expansion.js?v=shared-catalogue-1';
+import {stationCourt,taichungMapArea} from './geography-route.js?v=taichung-stations-1';
+import {railWalkStage} from './central-rail-route.js?v=rail-lesson-return-1';
+
+const $=id=>document.getElementById(id);
+const viewer=$('viewer'),canvas=$('world'),poster=$('view-poster'),markers=$('markers');
+const walkButton=$('walk'),plaza=$('plaza'),nearButton=$('near-action'),pad=viewer.querySelector('.pad');
+const biaLook=$('bia-look'),biaPin=$('bia-machine-pin');
+const railButton=$('rail-action'),railLive=$('rail-live'),railControls=$('rail-controls'),campusWay=$('campus-wayfinding');
+const railTourBar=$('city-rail-tour'),railTourNote=$('city-rail-tour-note');
+const railTourOut=$('city-rail-tour-out'),railTourBack=$('city-rail-tour-back'),railTourStop=$('city-rail-tour-stop');
+const railTourTurn=$('city-rail-tour-turn'),railTourLesson=$('city-rail-tour-lesson');
+const readingDock=$('campus-reading-dock'),readingOpen=$('campus-reading-open');
+const stationName=id=>metroStations.find(station=>station.id===id)?.name||'';
+const dialog=$('exhibit'),body=$('exhibit-body'), locationLabel=$('location'),help=$('view-help');
+const dialogTitle=$('exhibit-title'),dialogHall=$('exhibit-hall'),closeExhibit=$('close-exhibit');
+const labDock=$('city-lab'),labModes=[...labDock.querySelectorAll('[data-slit-mode]')];
+const labFire=$('lab-fire'),labCount=$('lab-count'),labLive=$('lab-live');
+const labCompare=$('lab-compare'),labFill=$('lab-fill'),labLegend=$('lab-comparison-legend');
+let labSession=null, cameraMode=null, booting=true, queuedPhysics=false;
+const photonKey='city-single-photon-v1';
+const reduceMotion=matchMedia('(prefers-reduced-motion: reduce)');
+let animation=0, shotStart=null, lastDraw=0, firing=false, flight=840;
+const firstFlight=840, nextFlight=340;
+const cityArticleKey='city-double-slit-article-v1';
+const railLessonKey='knowledge-city-rail-lesson-v1';
+const cityQuery=new URL(location.href).searchParams;
+const initialExhibit=cityQuery.get('exhibit');
+const initialLab=initialExhibit==='double-slit';
+const focusedTitles={'double-slit':'電子雙縫模擬','observatory-sky':'臺中星空望遠鏡'};
+const focused=cityQuery.get('view')==='experiment'&&Object.hasOwn(focusedTitles,initialExhibit);
+const islandEmbed=focused&&cityQuery.get('islandEmbed')==='1'&&window.parent!==window;
+function exitIslandExperiment(){window.parent.postMessage({type:'lab-campus-exit'},location.origin + '/learning-lab-explore/');}
+if(focused){
+  document.body.classList.add('experiment-focus');
+  if(islandEmbed){
+    const back=$('focused-back');back.textContent='回館門口';
+    back.addEventListener('click',event=>{event.preventDefault();exitIslandExperiment();});
+  }
+  document.title=focusedTitles[initialExhibit]+'｜互動知識實驗室';
+  $('focused-title').textContent=focusedTitles[initialExhibit];
+  try{
+    const requested=cityQuery.get('returnTo');
+    const target=new URL(requested||'about:blank',location.href);
+    if(target.origin===location.origin&&!target.username&&!target.password&&/^\/learning-lab-explore\/articles(?:\.html)?$/.test(target.pathname)){
+      $('focused-back').href=target.pathname+target.search+target.hash;
+      $('focused-back').textContent='回搜尋結果';
+    }
+  }catch{}
+  $('city-scene').setAttribute('aria-label','3D 實驗');
+}
+
+try{
+  const source=new URL(cityQuery.get('returnTo')||'',location.href);
+  if(source.origin===location.origin&&!source.username&&!source.password&&/^\/learning-lab-explore\/quantum-(double-slit|probability-amplitude)(?:\.html)?$/.test(source.pathname)&&source.hash){
+    const link=$('lab-article-return');link.href=source.href;link.hidden=false;
+  }
+}catch{}
+const worldEntry=cityQuery.get('world')==='central';
+const worldPoint=cityQuery.get('point');
+let worldModule,worldApp;
+const initialRailTour=cityQuery.get('rail-tour')==='1'&&!history.state?.railTourEntered;
+const returningRailLesson=history.state?.railLessonOpened===true||
+  (cityQuery.get('rail-tour')==='return'&&!history.state?.railLessonReturned);
+let focusRailLesson=returningRailLesson;
+const museumEntry=initialExhibit==='museum-ribbon'||initialExhibit==='museum-shadow';
+const initialMetro=initialExhibit==='metro-centre';
+const teachingEntry=['old-taichung-station','fire-station'].includes(initialExhibit);
+const cityScenes=typeof labContentRoutes==='undefined'?[]:Object.values(labContentRoutes.scenes);
+const observationEntry=cityScenes.find(record=>record.id===cityQuery.get('scene')&&record.observationRoute);
+const initialWater=observationEntry&&cityQuery.get(observationEntry.observationRoute.waterParam)==='high'?'high':'low';
+const cityArticleReturn=cityQuery.get('return')==='double-slit' && location.hash==='#city-lab';
+function readCityArticle(){
+  try{return JSON.parse(sessionStorage.getItem(cityArticleKey));}catch{return null;}
+}
+const returnSnapshot=cityArticleReturn?readCityArticle():null;
+function addCityArticle(parent,title,slug,section){
+  const link=append('a',title,parent);
+  link.href=slug+'.html?from=city-double-slit#'+section;
+  link.dataset.cityArticle='';
+}
+document.addEventListener('click',event=>{
+  if(!event.target.closest?.('a[data-city-article]'))return;
+  stopShots(false);if(activeExhibit!=='physics')labSession?.save();remember();
+  try{sessionStorage.setItem(cityArticleKey,JSON.stringify({
+    fallback:activeExhibit==='physics'
+  }));}catch{}
+});
+setupFullscreen($('city-scene'),$('scene-fullscreen'),dialog,document,()=>{
+  const current=$('geo-world').hidden?canvas:$('geo-view');
+  if(!current.hidden)current.focus({preventScroll:true});
+});
+const fallbackKey='knowledge-city-place-v1';
+let engine=null,state={mode:'overview',hall:'plaza',near:null}, activeExhibit='',opener=null,interacted=false;
+const expansion=createCityExpansion({go,showDialog,getEngine:()=>engine,observationEntry,initialWater,appendExperimentSearch,
+  fromIsland:Boolean(observationEntry)&&cityQuery.get('ecoEntry')==='island'});
+expansion.syncOnStudyChange(()=>showState(state));
+function openWorld(){
+  worldModule??=import('./geography.js?v=landmark-catalog-2').then(({bindGeography})=>{
+    worldApp=bindGeography({
+      enterCity(){
+        expansion.closeMenu?.();
+        engine?.pause(true);
+        canvas.inert=true;
+        $('city-scene').classList.add('city-geo-active');
+      },
+      leaveCity(pose){
+        $('city-scene').classList.remove('city-geo-active');
+        canvas.inert=false;
+        engine?.pause(false);
+        if(!engine?.restore({mode:'walk',...pose}))engine?.go('old-taichung-station');
+      }
+    });
+    return worldApp;
+  }).catch(()=>{worldModule=null;return null;});
+  return worldModule;
+}
+function reportWorldPose(pose,projected){
+  if(focused)return;
+  const available=!cameraMode&&!dialog.open&&!expansion.active&&!state.rail?.aboard&&!state.shuttle?.aboard&&!state.railPilotDirection;
+  if(worldApp){worldApp.updateCity({...pose},projected,available);return;}
+  if(available&&pose.mode==='walk'&&!pose.flying&&!pose.legacyRail&&taichungMapArea(pose.x,pose.z)){
+    openWorld().then(app=>app?.updateCity(engine?.snapshot()??pose,projected,available));
+  }
+}
+const flightToggle=$('city-flight-toggle'), flightControls=$('city-flight-controls');
+flightToggle.addEventListener('click',()=>{
+  expansion.closeMenu?.();
+  if(engine?.toggleFlight?.())canvas.focus({preventScroll:true});
+});
+$('city-scene').addEventListener('keydown',event=>{
+  if(event.key==='Escape'&&!dialog.open&&expansion.closeMenu?.(true))event.preventDefault();
+});
+function setText(node,text){if(node.textContent!==text)node.textContent=text;}
+const pilotLocations={station:'舊臺中車站・站前',taichung:'臺中・鐵道步道',changhua:'彰化・鐵道步道',roundhouse:'彰化扇形車庫'};
+function showRailTour(next){
+  const stage=next.railPilot, moving=next.railPilotDirection, arrived=stage==='roundhouse'&&!moving;
+  const fallback=!engine&&((initialRailTour&&next.district==='old-taichung-station')||(returningRailLesson&&!interacted));
+  railTourBar.hidden=!!cameraMode||expansion.active||(!fallback&&!(engine&&stage));
+  if(railTourBar.hidden)return;
+  railTourOut.hidden=fallback||!!moving||arrived;
+  railTourBack.hidden=fallback||!!moving||stage==='station';
+  railTourStop.hidden=!moving;
+  railTourTurn.hidden=!arrived||next.railPilotLoad!=='ready';
+  railTourLesson.hidden=!arrived&&!fallback;
+  const note=fallback?(booting?'正在載入鐵道路線。':'這個瀏覽器無法顯示 3D，可開啟扇形車庫教學。'):moving==='back'?'沿青綠線回舊臺中車站。':moving==='out'?
+    (stage==='changhua'||stage==='roundhouse'?'已進入彰化區域，前方是扇形車庫。':'沿青綠線往彰化。'):
+    arrived?(next.railPilotLoad==='failed'?'車庫模型未載入，可先看教學。':next.railPilotLoad!=='ready'?'正在載入車庫模型。':
+      next.railPilotTurns?'車臺已轉動 '+next.railPilotTurns+' 次。看看軌道對準哪一個庫道。':'看看放射狀的庫道，再轉動中央車臺。'):
+    stage==='station'?'沿站前的青綠標線往彰化。這是一條縮短距離的教學步道。':'沿青綠線走，或按下方按鈕繼續。';
+  setText(railTourNote,note);
+  if(focusRailLesson&&arrived&&next.railPilotLoad==='ready'){
+    focusRailLesson=false;
+    railTourLesson.scrollIntoView({block:'nearest',behavior:'instant'});
+    railTourLesson.focus({preventScroll:true});
+  }
+}
+railTourBar.addEventListener('click',event=>{
+  const guide=event.target.closest('button[data-rail-guide]');
+  if(guide&&engine){expansion.closeMenu?.();canvas.focus({preventScroll:true});engine.guideRailTour(guide.dataset.railGuide);}
+});
+railTourTurn.addEventListener('click',()=>engine?.turnRoundhouse());
+railTourLesson.addEventListener('click',event=>{
+  if(!engine||state.railPilot!=='roundhouse'||event.defaultPrevented||event.button!==0||event.altKey||event.ctrlKey||event.metaKey||event.shiftKey)return;
+  try{sessionStorage.setItem(railLessonKey,JSON.stringify(engine.snapshot()));}catch{}
+  history.replaceState({...history.state,railLessonOpened:true},'');
+});
+function markRailLessonReturned(){
+  history.replaceState({...history.state,railLessonOpened:false,railLessonReturned:true},'');
+}
+window.addEventListener('pageshow',event=>{
+  if(!event.persisted||!history.state?.railLessonOpened)return;
+  markRailLessonReturned();
+  focusRailLesson=true;
+  showRailTour(state);
+});
+function showState(next){
+  state=next;
+  const rail=next.rail, roadRide=next.shuttle, aboard=rail?.aboard||roadRide?.aboard;
+  const railNote=rail?.phase==='platform'?'已到月台。按「候車」，等列車進站。'
+    :rail?.phase==='riding'?'列車行駛中，下一站：'+stationName(rail.to)
+    :rail?.phase==='waiting'?'列車正在進站，請在月台等候。'
+    :rail?.phase==='elsewhere'?'列車正在前往另一站。'
+    :rail?.phase==='arrived'?'已到'+stationName(rail.at)+'。按「下車」回到月台。'
+    :rail?.phase==='boarded'?'已上車。按「發車」前往'+stationName(rail.to)+'。'
+    :rail?.phase==='ready'?'列車停靠，可上車。'
+    :next.mode==='walk'&&next.district==='metro-campus'&&!next.flying&&!next.campusWay?'經藍色校門回校園，再沿廣場步道走到物理實驗樓。':'';
+  const rideAction=rail?.action||roadRide?.action, transitNote=railNote||(roadRide?shuttleNote(roadRide):'');
+  railButton.hidden=!rideAction||!!cameraMode;
+  setText(railButton,rideAction||'');
+  setText(railLive,transitNote);
+  railLive.hidden=!transitNote;
+  railControls.hidden=railButton.hidden&&railLive.hidden;
+  const room=rooms[state.hall],overview=state.mode==='overview';
+  const insideSports=Boolean(next.sports&&next.sports!=='入口外');
+  expansion.sync(insideSports?{...state,district:''}:state,!!cameraMode);
+  biaLook.hidden=!engine||!!cameraMode||!next.sports?.includes('健身房');
+  showRailTour(next);
+  const previousWay=!cameraMode&&!expansion.active?(plazaParallaxNote(next.parallax)||marketNote(next.market)||courtNote(next.court)||campusWayNote(next.campusWay)||forecourtRestNote(next.publicRest)||centerWayNote(next.centerWay)) : '';
+  const wayNote=railTourBar.hidden?((!cameraMode&&!expansion.active&&(readingNote(next.readingNook)||fireLookoutNote(next.fireLookout)||museumShadowNote(next.museumShadow)))||previousWay):'';
+  readingDock.hidden=!engine||!!cameraMode||expansion.active||next.readingNook!=='read';
+  setText(campusWay,wayNote);campusWay.hidden=!wayNote;
+  viewer.classList.toggle('walking',!overview);
+  viewer.classList.toggle('lab-active',!!cameraMode);
+  $('scene-tools').hidden=!!cameraMode||expansion.active;locationLabel.parentElement.hidden=!!cameraMode||expansion.active;
+  markers.hidden=!overview;walkButton.hidden=focused||!engine||!overview;pad.hidden=focused||!engine||aboard||overview||!!cameraMode||expansion.active;plaza.hidden=focused||overview||!!aboard;
+  flightToggle.hidden=focused||!engine||!!cameraMode||expansion.active||(!next.flying&&next.canTakeOff===false);
+  flightControls.hidden=flightToggle.hidden||!next.flying;
+  flightToggle.setAttribute('aria-pressed',String(!!next.flying));
+  setText(flightToggle,next.flying?'降落':'飛行');
+  const porch=shadowReady();
+  const gymAction=next.sportsAction&&!cameraMode;
+  nearButton.hidden=(!state.near&&!porch&&!gymAction)||!!cameraMode;
+  nearButton.disabled=queuedPhysics;
+  if(next.sportsAction==='bia')nearButton.setAttribute('aria-haspopup','dialog');else nearButton.removeAttribute('aria-haspopup');
+  if(gymAction)setText(nearButton,next.sportsAction==='bia'?'試測身體組成':next.sportsAction==='basket'?(next.sportsCharging?'放開出手':'按住投籃'):next.sportsAction.includes('Entry')?'下水':'上岸');
+  else if(porch)setText(nearButton,'試皮影');
+  else if(state.near)setText(nearButton,queuedPhysics?'正在載入 3D 實驗室…':rooms[state.near].action);
+  const civicInside=civicRoomById.get(next.civicRoom);
+  const locationName=overview?'中央廣場':next.sports?'體育館・'+next.sports:room?room.name+'・'+room.room:next.stationIndoor?'舊臺中車站・候車大廳':next.hospital?'教學醫院・衛教大廳':campRoomCopy[next.campIndoor]?campRoomCopy[next.campIndoor].label:civicInside?(expansion.place?.name||'市政街')+'・'+civicInside.name:next.indoors==='mall-passage'?'商場共用走廊':next.indoors==='cinema-upper'?'二樓電影院':next.indoors==='cinema-stairs'?'商場樓梯':next.mode==='still'&&next.district==='cinema'?'電影院・2樓':next.power==='observation'?'電力教學站・觀察區':next.power==='hall'?'電力教學站・室內':next.wafer==='observation'?'晶圓學習館・對準與曝光':next.wafer==='hall'?'晶圓學習館・教學流水線':next.pier==='service'?'客運棧橋・公共等候棚':next.pier==='lookout'?'客運棧橋・觀海點':next.pier==='ramp'?'客運棧橋・岸側坡道':next.aviation==='landside'?'航空交通區・公共等候室':next.aviation==='waiting'?'航空交通區・等候點':next.aviation==='door'?'航空交通區・航廈外門':next.court==='observe'?'市場後小院':next.publicRest==='inside'?'站前休息區':expansion.place?.name||(next.shoreRoute?'港灣步道':'城市步道');
+  const locationDetail=next.flying?'飛行中':next.ocean;
+  const stationLocation=next.taichungStation==='platform'?'現役臺中車站・月台':
+    next.taichungStation==='approach'?'臺中・站前廣場':
+    next.district==='old-taichung-station'&&!next.stationIndoor&&!next.flying?'舊臺中車站・站前':'';
+  setText(locationLabel,roadRide?.aboard?'教學接駁・'+(shuttleStops.find(s=>s.id===roadRide.to)?.name||''):aboard?'捷運・'+stationName(rail.at):pilotLocations[next.railPilot]||(!next.sports&&stationLocation)||(locationDetail?locationName+'・'+locationDetail:locationName));
+  const touch=matchMedia('(pointer:coarse)').matches;
+  canvas.setAttribute('aria-label',cameraMode?'雙縫實驗 3D 裝置':'園區 3D 視野，可用方向鍵移動、拖曳轉向');
+  if(focused&&!cameraMode)canvas.setAttribute('aria-label',focusedTitles[initialExhibit]+' 3D 場景');
+  if(cameraMode)canvas.setAttribute('aria-describedby','lab-caption');else canvas.setAttribute('aria-describedby',wayNote?'view-help campus-wayfinding':'view-help');
+  setText(help,next.flying?'空白鍵升高，Shift 降低，連按兩下空白鍵降落。連按兩下前進並按住可加速。':overview?(engine?'從地圖選地點，或連按兩下空白鍵起飛。':'從島嶼地圖選地方。'):engine
+    ? (next.sports==='入口外'?'朝正前方的敞開館門步行。館內沿原門回城市街道。':next.sports?.includes('健身房')?'進門正前方的淺色「身體組成分析儀」。找不到時點「看向分析儀」。':next.sports?'球場按住 E 投籃；泳池梯按 E 下水或上岸。健身房可試測身體組成。':next.stationIndoor?'候車大廳為教學示意，非歷史室內復原。看候車座椅與服務櫃檯如何讓中央通道保持暢通；從原拱門回站前。':campRoomCopy[next.campIndoor]?campRoomCopy[next.campIndoor].help:civicInside?roomCopy[next.civicRoom]:next.indoors==='cinema-upper'?'這是二樓電影院。從原樓梯走回一樓。'
+      :next.indoors==='cinema-stairs'?'沿階梯走；樓梯上方可進二樓放映區。'
+      :next.indoors==='cinema'?'從共用走廊來，進門後向西找樓梯，再沿梯向街側上二樓；原門可回街。'
+      :next.indoors==='mall-passage'?'沿淺色線走；青綠門回大廳、橘門進服飾店、紫門進影院樓梯間。'
+      :next.indoors?'後方門框接共用走廊，原門可回街。用方向鍵移動，也可拖曳環視。'
+      :next.hospital?'大廳中央是人體展示。看完轉身，沿金黃箭頭走原門回街道。'
+      :next.district==='hospital'?'沿青綠標線直走，穿過正門進衛教大廳。'
+      :next.district==='metro-centre'&&!rail?'虛構捷運教學線。往前沿地面步道走到青綠色候車區；腳下靠軌道的黃線請勿跨越。'
+      :next.wafer==='hall'||next.wafer==='observation'?'走近地面編號操作設備，完成後循原門回街道。'
+      :next.shoreRoute?'沿青綠標線走到客運棧橋；循金黃標線可走回市中心站街側。'
+      :expansion.place?.observations?.length?'點眼前的生物或開啟觀察選單。用箭頭移動，連按兩下空白鍵起飛。'
+      :touch?'拖曳轉向，長按箭頭移動。連按兩下前進並按住可衝刺。':'方向鍵走動與轉向，A、D 可側移。連按兩下 W 或 ↑ 並按住可衝刺。')
+    :'圖像導覽・點展項可在原處操作與閱讀。');
+  if(!engine){
+    const visual=expansion.fallback;
+    poster.classList.toggle('station-poster',next.district==='hospital'||next.district==='old-taichung-station'||next.district?.startsWith('metro-')||next.district==='aviation-terminal'||next.district==='passenger-pier'||next.district==='wafer-hall'||next.district==='power-hall');
+    poster.src=state.hall==='sports'?'/learning-lab-explore/city/sports-cover.svg':visual?.src||'city/'+(room?room.image:'park')+'.webp';
+    poster.alt=visual?.alt||(room?room.alt:'中央廣場左側是物理實驗樓，右側是博物館。');
+  }
+}
+function go(id,fromDirectory=false){
+  if(worldApp?.active)worldApp.exit();
+  if(state.rail?.aboard||state.shuttle?.aboard)return;
+  interacted=true;queuedPhysics=false;focusRailLesson=false;
+  expansion.closeMenu?.();
+  expansion.leave();
+  if(cameraMode)exitLab(false);
+  if(engine)engine.go(id);
+  else showState(id==='plaza'?{mode:'overview',hall:'plaza',near:null}:rooms[id]
+    ?{mode:'still',hall:id,near:id}:{mode:'still',hall:'plaza',near:null,district:id==='rail-tour-start'?'old-taichung-station':id});
+  if(fromDirectory && (viewer.getBoundingClientRect().top<0 || viewer.getBoundingClientRect().top>innerHeight*.6)){
+    viewer.scrollIntoView({block:'start',behavior:'instant'});
+  }
+  const target=state.near||shadowReady()?nearButton:state.mode==='overview'?markers.querySelector('button'):engine?canvas:expansion.place?.kind==='urban'?$('city-place-action'):$('location');
+  target.focus({preventScroll:true});
+}
+document.querySelectorAll('[data-go]').forEach(control=>control.addEventListener('click',e=>{e.preventDefault();go(control.dataset.go,control.classList.contains('hall-card'));}));
+viewer.addEventListener('click',event=>{
+  if(event.target===canvas&&expansion.closeMenu?.())return;
+  if(engine && state.mode==='overview' && (event.target===canvas||event.target===poster)){
+    const hall=engine.pickHall(event.clientX,event.clientY);
+    if(hall)go(hall);
+  }else if(engine&&event.target===canvas&&!cameraMode&&!expansion.active){
+    if(engine.pickBia?.(event.clientX,event.clientY)){openBodyComposition(canvas);return;}
+    const observation=engine.pickObservation?.(event.clientX,event.clientY);
+    if(observation)expansion.openObservation(observation,canvas);
+    else if(engine.pickLandmark?.(event.clientX,event.clientY))expansion.openAction(state.waferStation||state.district==='observatory'?canvas:undefined);
+  }
+});
+railButton.addEventListener('click',()=>{
+  const alighting=state.rail?.phase==='arrived';
+  if(state.shuttle?.action?engine?.operateShuttle():engine?.operateMetro()){
+    if(!railButton.hidden&&!alighting)railButton.focus({preventScroll:true});
+    else canvas.focus({preventScroll:true});
+  }
+});
+walkButton.addEventListener('click',()=>go('walk'));plaza.addEventListener('click',()=>go('plaza'));
+$('ribbon-guide').hidden=true;
+function remember(){
+  if(focused)return;
+  try{sessionStorage.setItem(fallbackKey,JSON.stringify(engine?engine.snapshot():{mode:state.mode,hall:state.hall,district:state.district}));}catch{}
+}
+window.addEventListener('pagehide',remember);
+function getSaved(key=fallbackKey){try{return JSON.parse(sessionStorage.getItem(key));}catch{return null;}}
+const saved=getSaved();
+function append(tag,copy,parent=body){const el=document.createElement(tag);if(copy)el.textContent=copy;parent.append(el);return el;}
+
+function appendExperimentSearch(exhibitId, keyword, parent=body, type='experiment'){
+  const result='#found-'+type+'-'+exhibitId;
+  const fallback=new URL('articles.html',location.href);
+  fallback.searchParams.set('q',keyword);
+  fallback.searchParams.set('content',type);
+  fallback.hash=result;
+  const previous=document.querySelector('[data-experiment-search-return]:not([hidden])');
+  const fromSameResult=previous?.hash===result;
+  const actions=append('div',null,parent);
+  actions.className='city-resources';
+  const link=append('a',fromSameResult?'回原搜尋結果':type==='experiment'?'在實驗室查看此實驗':'在實驗室查看此教學',actions);
+  link.href=fromSameResult?previous.href:fallback;
+}
+
+let clearRibbonTrace=null;
+function museumDisplay(){
+  append('p','沿著《迴帶》的亮邊走，看看第幾圈才回到起點。');
+  const figure=append('figure');figure.className='museum-view';
+  const image=append('img',null,figure);image.width=760;image.height=570;
+  image.src='city/ribbon.webp';image.alt='正面所見的銅色莫比烏斯帶雕塑《迴帶》。';
+  const stage=append('div',null,figure);stage.className='ribbon-stage';stage.hidden=true;
+  const ribbonCanvas=append('canvas',null,stage);
+  ribbonCanvas.setAttribute('role','img');
+  ribbonCanvas.setAttribute('aria-label','《迴帶》原展品模型的近看視角');
+  const start=append('span',null,stage),marker=append('span',null,stage);
+  start.className='ribbon-trace-start';marker.className='ribbon-trace-dot';
+  start.setAttribute('aria-hidden','true');marker.setAttribute('aria-hidden','true');
+  const caption=append('figcaption','《迴帶》，本站為園區設計的數位雕塑習作。',figure);
+  const button=append('button','沿邊走一圈');button.type='button';button.className='ribbon-trace-action';button.hidden=true;
+  const status=append('p','正在準備追蹤。');status.setAttribute('role','status');
+  status.className='ribbon-trace-status';
+  function unavailable(){
+    stage.hidden=true;setText(status,'無法載入沿邊追蹤，可閱讀下方作品解說。');
+  }
+  import('./ribbon-view.js?v=ribbon-edge-1').then(({mountRibbonTrace})=>{
+    if(!dialog.open||activeExhibit!=='museum'||!figure.isConnected)return;
+    stage.hidden=false;
+    clearRibbonTrace=mountRibbonTrace({stage,canvas:ribbonCanvas,start,marker,button,status});
+    if(!clearRibbonTrace){unavailable();return;}
+    image.hidden=true;button.hidden=false;
+    setText(caption,'圓環是起點，青色圓點沿著作品的亮邊移動；繞到背面時，位置標記仍可見。');
+  }).catch(()=>{
+    if(dialog.open&&activeExhibit==='museum'&&figure.isConnected)unavailable();
+  });
+  const details=append('details');append('summary','看作品解說',details);
+  details.append(document.querySelector('#ribbon-guide>p').cloneNode(true));
+  append('p','《迴帶》是本站為這座展廳設計的數位雕塑習作。',details);
+  if(!engine){
+    const still=$('city-shadow-museum-still')?.cloneNode(true);
+    if(still){still.removeAttribute('id');body.append(still);}
+  }
+  appendExperimentSearch('city-museum-ribbon','莫比烏斯帶');
+}
+function physicsDisplay(){
+  append('p','這部裝置目前無法顯示 3D 操作台。可以先閱讀同一實驗的原理與實際累積圖。');
+  addCityArticle(body,'讀電子雙縫文章','quantum-double-slit','compare');
+  addCityArticle(body,'讀機率振幅','quantum-probability-amplitude','add-then-square');
+}
+function updateLab() {
+  const {mode,limit,experiments}=labSession,{hits}=experiments[mode];
+  for(const b of labModes)b.setAttribute('aria-pressed',String(b.dataset.slitMode===mode));
+  const comparison=cameraMode==='detector'?labSession.compareThree():null;
+  const fmt=n=>n.toLocaleString('zh-TW');
+  labFire.hidden=Boolean(comparison);labFill.hidden=!comparison||comparison.count>=400;
+  labLegend.hidden=!comparison;
+  labCompare.setAttribute('aria-pressed',String(Boolean(comparison)));
+  setText(labCompare,comparison?'回器材桌':'同量比較');
+  labFire.disabled=hits.length>=limit&&!firing;
+  setText(labFire,firing?'停止發射':hits.length>=limit?'已達上限':'開始發射');
+  setText(labCount,comparison?'每組 '+fmt(comparison.count)+' 個落點':fmt(hits.length)+' 個落點');
+  engine?.showExperiment(mode,comparison?[]:hits,null,comparison??false,null);
+}
+function countMessage(){
+  const {mode,experiments}=labSession;
+  if(cameraMode==='detector')return '由上至下為單縫、雙縫、雙縫加路徑標記。'+labCount.textContent+'。';
+  return experiments[mode].label+'，'+labCount.textContent+'。';
+}
+function enterLab() {
+  if(cameraMode)return;
+  const make=window.quantumDoubleSlitLab?.createSession;
+  if(!make){openDialog('physics');return;}
+  labSession=make(photonKey);
+  cameraMode='apparatus';engine.labCamera(cameraMode);
+  labDock.hidden=false;showState(state);updateLab();
+  setText(labLive,'');
+  labModes.find(b=>b.dataset.slitMode===labSession.mode)?.focus({preventScroll:true});
+}
+function exitLab(focus=true){
+  stopShots(false);cameraMode=null;engine?.labCamera(null);labDock.hidden=true;showState(state);
+  if(focus)nearButton.focus();
+}
+$('lab-exit').onclick=()=>islandEmbed?exitIslandExperiment():focused?location.assign($('focused-back').href):exitLab();
+function selectMode(mode){
+  if(cameraMode==='detector'){cameraMode='apparatus';engine.labCamera(cameraMode);}
+  else if(mode===labSession.mode)return;
+  stopShots(false);labSession.select(mode);labSession.save();updateLab();
+  setText(labLive,countMessage());
+}
+for(const b of labModes)b.onclick=()=>selectMode(b.dataset.slitMode);
+labCompare.onclick=()=>{
+  if(!cameraMode)return;
+  stopShots(false);
+  cameraMode=cameraMode==='detector'?'apparatus':'detector';engine.labCamera(cameraMode);updateLab();
+  setText(labLive,countMessage());
+};
+labFill.onclick=()=>{
+  if(cameraMode!=='detector')return;
+  labSession.fillAllTo(400);labSession.save();updateLab();labCompare.focus({preventScroll:true});
+  setText(labLive,countMessage());
+};
+function stopShots(redraw=true){
+  if(animation)cancelAnimationFrame(animation);
+  animation=0;shotStart=null;lastDraw=0;firing=false;
+  engine?.showPulse(labSession?.mode,null);
+  if(redraw&&labSession){updateLab();setText(labLive,countMessage());}
+}
+function step(time){
+  if(!cameraMode||document.hidden){stopShots();return;}
+  if(shotStart===null)shotStart=time;
+  const t=(time-shotStart)/flight;
+  if(t>=1){
+    labSession.fire(1);labSession.save();engine?.showPulse(labSession.mode,null);
+    shotStart=null;lastDraw=0;flight=nextFlight;
+    if(labSession.experiments[labSession.mode].hits.length>=labSession.limit){
+      stopShots();return;
+    }
+    updateLab();
+  }else if(!reduceMotion.matches&&(lastDraw===0||time-lastDraw>=31)){
+    engine?.showPulse(labSession.mode,t);lastDraw=time;
+  }
+  animation=requestAnimationFrame(step);
+}
+labFire.onclick=()=>{
+  if(cameraMode!=='apparatus'||!labSession)return;
+  if(firing){stopShots();return;}
+  if(labSession.experiments[labSession.mode].hits.length>=labSession.limit)return;
+  firing=true;flight=firstFlight;shotStart=performance.now();updateLab();
+  setText(labLive,'正在逐顆發射。');
+  animation=requestAnimationFrame(step);
+};
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&animation)stopShots();});
+const readerTrigger=labDock.querySelector('[data-city-reader]');
+const readerSections=['first-hit','compare','measured-photon-buildup','amplitudes','path-markers','sources'];
+let readerSource=null;
+function getLabArticle(){
+  if(!readerSource)readerSource=(async()=>{
+    const url=new URL(readerTrigger.href,location.href);
+    url.search='';url.hash='';
+    const response=await fetch(url);
+    if(!response.ok)throw Error('Article unavailable');
+    const page=new DOMParser().parseFromString(await response.text(),'text/html');
+    const blocks=readerSections.map(id=>page.querySelector('main.article-flow > section#'+id));
+    if(blocks.some(block=>!block))throw Error('Article sections missing');
+    for(const block of blocks){
+      block.querySelectorAll('script,iframe,object,embed,form,.ql-reading-actions').forEach(el=>el.remove());
+      for(const el of [block,...block.querySelectorAll('*')]){
+        for(const attr of Array.from(el.attributes))if(/^on/i.test(attr.name))el.removeAttribute(attr.name);
+        if(el.id)el.removeAttribute('id');
+        if(el.tagName==='A'){
+          const address=new URL(el.getAttribute('href'),url);
+          if(!['http:','https:'].includes(address.protocol))el.removeAttribute('href');
+          else{el.href=address.href;el.target='_blank';el.rel='noopener noreferrer';}
+        }
+      }
+    }
+    return blocks;
+  })().catch(error=>{readerSource=null;throw error;});
+  return readerSource;
+}
+function showIntro(event){
+  if(!cameraMode||dialog.open)return;
+  event.preventDefault();
+  // Stop firing, but allow the background canvas to redraw if the dialog changes its size.
+  stopShots();
+  showDialog('reader','雙縫實驗｜詳細介紹',readerTrigger);
+  const reading=append('article',null,body);
+  reading.className='lab-reader';reading.setAttribute('aria-label','雙縫實驗文章');
+  const pending=append('p','正在載入文章…',reading);pending.setAttribute('role','status');
+  async function load(){
+    reading.replaceChildren(pending);pending.textContent='正在載入文章…';
+    try{
+      const blocks=await getLabArticle();
+      if(activeExhibit!=='reader'||!reading.isConnected)return;
+      const links=append('div',null,reading);
+      links.className='city-resources';
+      const amplitude=append('button','讀文章：機率振幅',links);
+      const interference=append('button','知識卡：雙縫干涉',links);
+      for(const control of [amplitude,interference])control.type='button';
+      amplitude.onclick=()=>expansion.openLabArticle(amplitude);
+      interference.onclick=()=>expansion.openLabCard(interference);
+      reading.replaceChildren(links,...blocks.map(block=>document.importNode(block,true)));
+    }catch{
+      if(activeExhibit!=='reader'||!reading.isConnected)return;
+      pending.textContent='文章暫時未載入。';
+      const retry=append('button','再試一次',reading);retry.type='button';retry.className='retry';retry.onclick=load;
+    }
+  }
+  load();
+}
+readerTrigger?.addEventListener('click',showIntro);
+$('lab-screenshot').onclick=()=>{
+  if(!cameraMode||!labSession||dialog.open)return;
+  const trigger=$('lab-screenshot');
+  let src;
+  try{src=engine?.captureLabFrame();}catch{}
+  const captured=countMessage();
+  stopShots();
+  engine?.pause(true);
+  showDialog('screenshot','實驗截圖',trigger);
+  if(src?.startsWith('data:image/png;base64,')){
+    const figure=append('figure',null,body);
+    figure.className='lab-capture';
+    const img=append('img',null,figure);
+    img.alt='電子源、狹縫與偵測屏的 3D 模擬畫面';
+    img.src=src;
+    append('figcaption',captured+'橙點是模擬落點。',figure);
+  }else append('p','沒有擷取到 3D 畫面。關閉後可再試一次。');
+};
+function openBodyComposition(trigger){
+  if(dialog.open||cameraMode||expansion.active)return;
+  showDialog('resource','身體組成分析儀',trigger,'體育館 · 1F 健身房');
+  renderBodyComposition(body);
+}
+function openExhibit(id){
+  if(id==='sports'){canvas.focus({preventScroll:true});return;}
+  if(id==='physics' && booting){queuedPhysics=true;showState(state);return;}
+  if(id==='physics' && engine){enterLab();return;}
+  openDialog(id);
+}
+function openDialog(id){
+  if(!rooms[id]||dialog.open)return;
+  const room=rooms[id];
+  engine?.pause(true);
+  showDialog(id,id==='physics'?'電子雙縫｜3D 未載入':room.title,document.activeElement,room.name+' / '+room.room);
+  if(id==='physics')physicsDisplay();else museumDisplay();
+}
+function showDialog(id,title,trigger,hall=''){
+  activeExhibit=id;opener=trigger;
+  dialog.classList.toggle('lab-reader-dialog',id==='reader');
+  dialog.classList.toggle('lab-capture-dialog',id==='screenshot');
+  dialog.classList.toggle('city-resource-dialog',id==='resource');
+  if(id==='resource')engine?.pause(true);
+  dialogTitle.textContent=title;dialogHall.textContent=hall;
+  body.replaceChildren();dialog.showModal();dialog.scrollTop=0;
+  closeExhibit.focus({preventScroll:true});
+}
+function shadowReady(){
+  return !!engine&&!dialog.open&&!cameraMode&&!expansion.active&&!state.near&&state.museumShadow==='porch';
+}
+let clearShadowPuppet=null;
+function openShadow(){
+  if(shadowReady())showShadow(nearButton);
+}
+function showShadow(trigger){
+  const tmpl=$('city-shadow-template');
+  if(!tmpl?.content)return;
+  showDialog('resource','皮影小試驗',trigger,'博物館・右側門廊');
+  dialog.classList.add('city-shadow-dialog');
+  const host=tmpl.content.firstElementChild.cloneNode(true);
+  body.append(host);
+  appendExperimentSearch('city-museum-shadow','皮影');
+  showState(state);
+  // A finished import must never render into a later-opened exhibit.
+  import('./shadow/mount.mjs?v=city-museum-shadow-1').then(({mountShadowPuppet})=>{
+    if(!dialog.open||activeExhibit!=='resource'||body.firstElementChild!==host||!host.isConnected)return;
+    clearShadowPuppet=mountShadowPuppet(host);
+  }).catch(()=>{}); // the trusted static figure and three cases are already visible
+}
+nearButton.addEventListener('pointerdown',e=>{
+  if(e.button!==0||state.sportsAction!=='basket'||!engine?.beginSportsShot('pointer'))return;
+  e.preventDefault();nearButton.setPointerCapture(e.pointerId);
+});
+nearButton.addEventListener('pointerup',()=>engine?.releaseSportsShot('pointer'));
+for(const event of ['pointercancel','lostpointercapture'])nearButton.addEventListener(event,()=>engine?.cancelSportsShot('pointer'));
+nearButton.addEventListener('keydown',e=>{
+  if((e.key===' '||e.key==='Enter')&&state.sportsAction==='basket'){
+    e.preventDefault();if(!e.repeat)engine?.beginSportsShot('button-key');
+  }
+});
+nearButton.addEventListener('keyup',e=>{
+  if((e.key===' '||e.key==='Enter')&&state.sportsAction==='basket'){
+    e.preventDefault();engine?.releaseSportsShot('button-key');
+  }
+});
+nearButton.addEventListener('blur',()=>engine?.cancelSportsShot('button-key'));
+window.addEventListener('blur',()=>{for(const key of ['pointer','button-key','e'])engine?.cancelSportsShot(key);});
+window.addEventListener('keyup',e=>{if(e.key.toLowerCase()==='e')engine?.releaseSportsShot('e');});
+nearButton.onclick=e=>{
+  if(state.sportsAction==='basket'){
+    if(e.detail===0&&engine?.beginSportsShot('assistive'))engine.releaseSportsShot('assistive',.64);
+    return;
+  }
+  if(state.sportsAction==='bia'){openBodyComposition(nearButton);return;}
+  if(state.sportsAction){engine?.operateSports();canvas.focus({preventScroll:true});return;}
+  if(shadowReady())openShadow();else if(!dialog.open)openExhibit(state.near);
+};
+canvas.addEventListener('keydown',e=>{
+  if(e.key.toLowerCase()==='e'&&!e.repeat&&!e.altKey&&!e.ctrlKey&&!e.metaKey&&state.sportsAction){
+    e.preventDefault();if(state.sportsAction==='bia')openBodyComposition(canvas);else if(state.sportsAction==='basket')engine?.beginSportsShot('e');else engine?.operateSports();return;
+  }
+  if(e.key!=='Enter')return;
+  if(state.sportsAction==='bia'){e.preventDefault();openBodyComposition(canvas);return;}
+  if(state.rail?.action||state.shuttle?.action){e.preventDefault();railButton.click();}
+  else if(shadowReady()){e.preventDefault();openShadow();}
+  else if(state.near){e.preventDefault();openExhibit(state.near);}
+  else if(expansion.place){e.preventDefault();expansion.openAction(canvas);}
+});
+biaLook.onclick=()=>{if(engine?.lookAtBia())canvas.focus({preventScroll:true});};
+biaPin.onclick=()=>{if(state.sportsAction==='bia')openBodyComposition(biaPin);else biaLook.click();};
+readingOpen.onclick=()=>{if(!readingDock.hidden&&!dialog.open)expansion.openCampusReading(readingOpen);};
+closeExhibit.onclick=()=>dialog.close();
+dialog.addEventListener('close',()=>{
+  clearRibbonTrace?.();clearRibbonTrace=null;
+  const wasShadow=dialog.classList.contains('city-shadow-dialog');
+  clearShadowPuppet?.();clearShadowPuppet=null;
+  if(activeExhibit==='screenshot'||activeExhibit==='reader'||activeExhibit==='resource')body.replaceChildren();
+  dialog.classList.remove('lab-reader-dialog','lab-capture-dialog','city-resource-dialog');
+  dialog.classList.remove('city-shadow-dialog');
+  activeExhibit='';engine?.pause(expansion.active);
+  if(wasShadow)showState(state);
+  const returnFocus=cameraMode||engine||!state.near?opener:nearButton;
+  returnFocus?.focus({preventScroll:true});
+});
+dialog.addEventListener('click',e=>{
+  if(e.target!==dialog)return;
+  const r=dialog.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dialog.close();
+});
+function lose3D(previous){
+  engine=null;if(cameraMode)exitLab(false);canvas.hidden=true;poster.hidden=false;
+  showState(previous.district?{mode:'still',hall:'plaza',district:previous.district,near:null}
+    :rooms[previous.hall]?{mode:'still',hall:previous.hall,near:previous.hall}:{mode:'overview',hall:'plaza',near:null});
+}
+showState(state);
+if(initialExhibit==='wafer-hall')go('wafer-hall');
+else if(observationEntry)go(observationEntry.id);
+else if(initialRailTour)showState({mode:'still',hall:'plaza',near:null,district:'old-taichung-station'});
+else if(saved?.mode==='still' && rooms[saved.hall])showState({mode:'still',hall:saved.hall,near:saved.hall});
+(async()=>{
+  try{
+    const {startWalk}=await import('./walk.js?v=city-ground-1');
+    engine=startWalk(canvas,showState,lose3D,{cards:expansion.cards,onProjection:expansion.project,onPose:reportWorldPose,fixedExperiment:focused});
+    if(observationEntry&&state.district===observationEntry.id)engine.setWater(observationEntry.id,initialWater);
+    if(returningRailLesson&&!interacted){
+      const pose=getSaved(railLessonKey);
+      if(!pose||railWalkStage(pose.x,pose.z)!=='roundhouse'||!engine.restore({...pose,legacyRail:true}))engine.go('rail-tour-roundhouse');
+      markRailLessonReturned();
+    }else if(initialRailTour&&!interacted){engine.go('rail-tour-start');history.replaceState({...history.state,railTourEntered:true},'');}
+    else if(worldEntry&&!interacted){
+      if(!engine.restore({mode:'walk',...stationCourt}))engine.go('old-taichung-station');
+      const app=await openWorld();
+      if(app&&worldPoint!=='old-taichung-station')app.activate(worldPoint,{resume:!worldPoint});
+      else if(app)app.updateCity(engine.snapshot(),null,true);
+    }
+    else if(state.mode==='still' && (rooms[state.hall]||state.district))engine.go(state.district||state.hall);
+    else if(focused||interacted||!engine.restore(saved))engine.go('plaza');
+    if(!window.quantumDoubleSlitLab?.createSession && document.readyState!=='complete')await new Promise(resolve=>window.addEventListener('load',resolve,{once:true}));
+    labSession=window.quantumDoubleSlitLab?.createSession?.(photonKey);
+    if(labSession)updateLab();
+    if(dialog.open)engine.pause(true);
+  }catch{lose3D(state);if(!interacted && saved?.mode==='walk') {
+    const hall=hallAt(saved.x,saved.z);if(rooms[hall])showState({mode:'still',hall,near:hall});
+  }}finally{
+    booting=false;const wantsLab=queuedPhysics;queuedPhysics=false;showState(state);
+    if(returnSnapshot){
+      go('physics');
+      if(engine&&!returnSnapshot.fallback)enterLab();
+      else openDialog('physics');
+    }else if(initialLab&&!interacted){
+      go('physics');openExhibit('physics');
+    }else if(initialExhibit==='observatory-sky'&&!interacted){
+      // Let walkers see and operate the same physical instrument as normal arrivals.
+      go('observatory');
+      if(focused||!engine)expansion.openObservatory();
+    }else if(museumEntry&&!interacted){
+      const shadow=initialExhibit==='museum-shadow';
+      go(shadow&&engine?'museum-shadow':'museum');
+      if(shadow)showShadow(nearButton);
+      else openDialog('museum');
+    }else if(initialMetro&&!interacted){
+      if(engine?.startMetroLesson())canvas.focus({preventScroll:true});
+      else {go('metro-centre');expansion.openAction();}
+    }else if(teachingEntry&&!interacted){
+      go(initialExhibit);
+      expansion.openAction();
+    }else if(initialExhibit==='body-composition'&&!interacted){
+      engine?.restore(biaApproach);
+      openBodyComposition(engine?canvas:$('location'));
+    }else if(wantsLab&&state.hall==='physics')openExhibit('physics');
+  }
+})();

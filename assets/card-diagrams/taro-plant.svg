@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="32 154 536 390" width="536" height="390" role="img" aria-labelledby="plant-title"><title id="plant-title">芋的整株構造示意圖</title><defs>
+  <linearGradient id="green" x2="1" y2="1"><stop stop-color="#85a86e"/><stop offset="1" stop-color="#508253"/></linearGradient>
+  <linearGradient id="corm" x2="1" y2="1"><stop stop-color="#be93a0"/><stop offset="1" stop-color="#896273"/></linearGradient>
+  <pattern id="earth" patternUnits="userSpaceOnUse" width="37" height="29"><circle cx="6" cy="8" r="1" fill="#c49f86" opacity=".4"/><circle cx="22" cy="22" r="1.1" fill="#c49f86" opacity=".35"/><path d="m27 5 5 2" stroke="#c49f86" opacity=".35" stroke-linecap="round"/></pattern>
+  <clipPath id="plot"><rect x="32" y="154" width="536" height="390" rx="20"/></clipPath>
+</defs><g clip-path="url(#plot)" font-family="Noto Sans CJK TC, sans-serif">
+  <rect x="32" y="154" width="536" height="390" fill="#eaf1e8"/>
+  <path d="M32 348 H568 V544 H32Z" fill="#eee0d4"/>
+  <path d="M32 348 H568 V544 H32Z" fill="url(#earth)"/>
+  <path d="M32 348H568" stroke="#9a725e" stroke-width="2" stroke-dasharray="5 5"/>
+  <g stroke="#a27c65" fill="none" stroke-width="2.2" stroke-linecap="round">
+    <path d="M285 388 Q254 403 228 428 T168 450 M282 399 Q240 440 229 475 M282 410 Q271 454 237 501 M294 433 Q272 480 282 514 M309 438 Q319 483 309 519 M321 415 Q335 466 361 482 T392 510 M327 397 Q351 441 410 475"/>
+    <path d="M209 444q-9 26-25 35m56-25q-13 1-25 14m81 17q-10 10-12 20m64-40q8 7 16 6m11 24l-4 13m-104-63q-5 27-15 36"/>
+  </g>
+  <g stroke="#668451" fill="none" stroke-linecap="round">
+    <path d="M299 369 C290 312 246 289 187 250" stroke-width="13"/>
+    <path d="M309 370 C314 318 332 274 403 237" stroke-width="11"/>
+    <path d="M300 365 C294 319 290 254 308 212" stroke-width="12"/>
+  </g>
+  <g stroke="#386746" stroke-width="1.9" stroke-linejoin="round">
+    <path d="M222 224 C210 199 188 212 158 216 C133 218 113 206 91 210 C112 234 132 269 170 278 C198 285 224 265 215 243 C215 243 234 239 222 224Z" fill="url(#green)"/>
+    <path d="M361 219 C374 197 404 196 425 200 C449 203 473 197 491 193 C471 221 455 249 415 262 C385 272 364 253 373 237 C360 237 353 229 361 219Z" fill="url(#green)"/>
+    <path d="M278 194 C272 177 286 173 301 181 C320 165 346 177 349 196 C353 218 329 241 310 255 C297 243 283 222 278 194Z" fill="#94af71"/>
+  </g>
+  <g stroke="#dbe7b1" stroke-width="1.7" fill="none" opacity=".88" stroke-linecap="round">
+    <path d="M187 250Q152 238 94 213m93 37q-6-24-24-31m24 31q-21 16-36 16m36-16 19-22"/>
+    <path d="M403 237Q447 220 486 196m-83 41q16 3 30 9m-30-9q-2-23 7-33m-7 33-22-13"/>
+    <path d="M307 212l3 39m-3-39-9-29m9 29 26-24m-26 24-20 6"/>
+  </g>
+  <g stroke="#775468" stroke-width="2">
+    <path d="M271 365 C281 345 309 342 327 359 C340 374 339 399 328 424 C321 440 313 455 299 459 C285 456 276 441 269 422 C259 398 259 380 271 365Z" fill="url(#corm)"/>
+    <path d="M265 399Q247 389 234 402Q222 413 229 431Q232 445 242 448Q253 446 258 433Q264 421 269 413Z" fill="#ae8193"/>
+    <path d="M337 391Q358 378 371 393Q382 404 375 423Q370 435 361 437Q350 435 345 424Q338 413 332 408Z" fill="#b38a9a"/>
+  </g>
+  <g stroke="#714e63" opacity=".73" stroke-width="1.55" fill="none">
+    <path d="M269 369q26 15 58-7m-64 23q36 15 72-7m-70 25q37 15 70-9m-65 27q31 13 59-5m-54 22q21 10 43-5"/>
+    <path d="M232 409q12 9 27 4m-30 8q11 10 26 4m87-26q15 9 30-1m-24 14q12 7 27-2"/>
+  </g>
+  <g stroke="#526754" stroke-width="1.5" stroke-linecap="round" fill="none">
+    <path d="M98 188h24l20 25 M443 295h-42l-45-16 M98 338h18l14 12 M451 378h-67l-47 14 M458 434h-57l-28-17 M101 483h51l42-21"/>
+  </g>
+  <g fill="#294439" font-size="22" font-weight="700">
+    <text x="48" y="194">葉片</text><text x="449" y="301">葉柄</text><text x="49" y="331">地表</text>
+    <text x="457" y="384">母芋</text><text x="464" y="440">子芋</text><text x="51" y="489">鬚根</text>
+  </g></g></svg>

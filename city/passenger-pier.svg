@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 590 350" role="img" aria-labelledby="t">
+<title id="t">客運棧橋：由岸上經坡道到欄杆觀海，沿原路返回</title>
+<rect width="590" height="350" rx="20" fill="#e2ede6"/>
+<g font-family="system-ui,sans-serif" fill="#214b46" font-weight="700">
+<text x="34" y="50" font-size="28">客運棧橋</text><text x="35" y="84" font-size="17">圖文備援・可觀海，不可登船</text>
+<text x="47" y="155" font-size="18">岸上入口</text><text x="188" y="158" font-size="18">緩坡</text><text x="385" y="133" font-size="18">末端欄杆・觀海</text>
+<text x="43" y="273" font-size="17">沿坡道走回岸上</text><text x="43" y="308" font-size="17">欄杆外保留原水域，不開放水上操作。</text>
+</g>
+<path d="M29 218h185v28H29z" fill="#adad76"/>
+<path d="M214 239Q235 229 261 239t51 0t51 0t51 0t51 0h45v17H214z" fill="#6ca7a3"/>
+<path d="M87 216h71l95-26h248" fill="none" stroke="#18635b" stroke-width="9"/>
+<path d="M302 194v47m79-47v47m80-47v47" stroke="#7b7470" stroke-width="6"/>
+<path d="M500 149v43m0-23h-26" stroke="#18635b" stroke-width="6"/>
+<path d="m112 208-23 8 23 8" fill="none" stroke="#ffd59f" stroke-width="4"/>
+</svg>

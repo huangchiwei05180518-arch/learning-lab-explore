@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>資料庫｜知識卡</title>
+<link rel="canonical" href="/learning-lab-explore/articles.html?content=card">
+<script id="legacy-card-browse">
+(() => {
+  const old = new URL(location.href);
+  if(!/^\/learning-lab-explore\/eco-cards(?:\.html)?$/.test(old.pathname))return;
+  const dest = new URL('/learning-lab-explore/articles.html?content=card',old);
+  const topics = new Set(/* legacy-topics:start */["all","ecology","universe","agriculture","human","physics","interdisciplinary"]/* legacy-topics:end */);
+  let filters = old.searchParams;
+  try {
+    const raw = old.searchParams.get('returnTo');
+    if(raw){
+      const local=new URL(raw,old);
+      if(local.origin===old.origin&&/^\/learning-lab-explore\/articles(?:\.html)?$/.test(local.pathname))filters=local.searchParams;
+    }
+  }catch{}
+  for (const [key,value] of filters) {
+    if (key==='q'&&value.length<=100&&!/[\x00-\x1f\x7f]/.test(value))dest.searchParams.set(key,value);
+    if (key==='topic'&&topics.has(value))dest.searchParams.set(key,value);
+    if (key==='view'&&['cards','list'].includes(value))dest.searchParams.set(key,value);
+    if (key==='kind'&&value==='organism')dest.searchParams.set(key,value);
+    if (key==='shown'&&/^\d{1,3}$/.test(value))dest.searchParams.set(key,value);
+  }
+  const id=(old.hash.slice(1)||old.searchParams.get('open')?.split(',')[0]||'');
+  if(/^[a-z0-9-]{1,64}$/.test(id)){
+    dest.searchParams.set('card',id);dest.hash='found-card-'+id;
+  }
+  try {
+    const raw=old.searchParams.get('return');
+    if(raw){
+      const target=new URL(raw,old);
+      if(target.origin===old.origin&&!target.username&&!target.password&&/^\/learning-lab-explore\/[a-z0-9-]+(?:\.html)?$/.test(target.pathname))dest.searchParams.set('return',target.pathname+target.search+target.hash);
+    }
+  }catch{}
+  location.replace(dest.href);
+})();
+</script></head>
+<body><p><a href="/learning-lab-explore/articles.html?content=card">前往資料庫瀏覽知識卡</a></p></body></html>

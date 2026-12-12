@@ -1,0 +1,93 @@
+import {paving} from './ground-finish.js';
+import {biaStation,hitsBia,nearBia} from './body-composition-data.mjs';
+import {createSportsPhysics} from '../packages/sports-hall/v2/physics.mjs';
+
+// The workshop still owns its layout and dynamics. This city-only rigid
+// transform takes its south-facing renderer/physics frame to an east-facing lot.
+// The workshop rim is at 2.90 units; city lands it at 3.05 by scaling the
+// entire hall, not lifting an isolated element or changing the camera.
+export const CITY_SPORTS_SCALE=3.05/2.90;
+export const nativeCitySports=createSportsPhysics({x:0,front:0,scale:CITY_SPORTS_SCALE});
+const frontX=-52, centerZ=-8.35, nativeSite=nativeCitySports.sportsSite;
+export const sportsSite=Object.freeze({frontX,centerZ,rearX:frontX-nativeSite.rear,
+  halfWidth:nativeSite.maxX,doorHalfWidth:(nativeSite.doorway-.6)*CITY_SPORTS_SCALE});
+export const sportsBounds=Object.freeze([sportsSite.rearX-.16,frontX+.16,centerZ-37.1*CITY_SPORTS_SCALE,centerZ+37.1*CITY_SPORTS_SCALE]);
+export const sportsRoofTop=10.75*CITY_SPORTS_SCALE;
+
+// Quarter-turn about +y, applied to positions, meshes, and every action.
+export const sportsTurn=-Math.PI/2;
+export function nativeToCity(x,y,z){return [frontX-z,y,centerZ+x];}
+const cityToNative=(x,z)=>[z-centerZ,frontX-x];
+export function worldSports(x,y,z){return nativeToCity(...nativeCitySports.worldSports(x,y,z));}
+const [doorX,,doorZ]=nativeToCity(nativeCitySports.sportsDoor.x,0,nativeCitySports.sportsDoor.z);
+export const sportsDoor=Object.freeze({x:doorX,z:doorZ,yaw:nativeCitySports.sportsDoor.yaw+sportsTurn,pitch:0});
+export const sportsSign=Object.freeze(worldSports(0,4.56,29.45));
+export const sportsFoot=(x,z)=>nativeCitySports.sportsFoot(...cityToNative(x,z));
+export const sportsFrom=(x,z,elevation)=>nativeCitySports.sportsFrom(...cityToNative(x,z),elevation);
+export const sportsZone=(x,z,elevation)=>nativeCitySports.sportsZone(...cityToNative(x,z),elevation);
+export const sportsAction=(x,z,elevation)=>{
+ const native=cityToNative(x,z);
+ if(nativeCitySports.sportsFoot(...native)&&nearBia(nativeCitySports.sportsFrom(...native,elevation)))return 'bia';
+ return nativeCitySports.sportsAction(...native,elevation);
+};
+const [biaX,,biaZ]=worldSports(biaStation.spawnX,0,biaStation.spawnZ);
+const [biaTX,,biaTZ]=worldSports(biaStation.x,0,biaStation.z);
+export const biaApproach=Object.freeze({mode:'walk',x:biaX,z:biaZ,elevation:0,pitch:-.16,yaw:Math.atan2(biaX-biaTX,biaZ-biaTZ)});
+export function sportsWater(x,z,elevation,action){
+ const next=nativeCitySports.sportsWater(...cityToNative(x,z),elevation,action);
+ if(!next)return null;
+ const [xx,y,zz]=nativeToCity(next.x,next.elevation,next.z);
+ return {x:xx,z:zz,elevation:y};
+}
+export function sportsAdvance(x0,z0,elevation,x1,z1){
+ const [a,b]=cityToNative(x0,z0),[c,d]=cityToNative(x1,z1);
+ // At the exact lintel seam treat the crossing as the first indoor step.
+ const inside=z=>Math.abs(z)<1e-6?1e-6:z;
+ if(nativeCitySports.sportsFoot(c,inside(d))){
+  const next=nativeCitySports.sportsFrom(c,inside(d),elevation);
+  if(next.level===0&&hitsBia(next.x,next.z))return null;
+ }
+ return nativeCitySports.sportsAdvance(a,inside(b),elevation,c,inside(d));
+}
+
+// These three contiguous slabs use the same colour and walking datum. Start
+// on the existing west plaza rim; their common edges are never overlaid.
+export const sportsPavingTop=0;
+export const sportsPavingColor=paving;
+export const sportsFrontPaving=Object.freeze([
+ [-17,-15.44,centerZ+1.05,1.1],
+ [-38,-15.44,centerZ-1.05,centerZ+1.05],
+ [frontX,-38,centerZ-3.5,centerZ+3.5]
+].map(Object.freeze));
+export const sportsPaved=(x,z)=>sportsFrontPaving.some(([l,r,n,s])=>x>=l&&x<=r&&z>=n&&z<=s);
+export const sportsUnderRoof=(x,z)=>x>=sportsBounds[0]&&x<=frontX+.50&&z>=sportsBounds[2]&&z<=sportsBounds[3];
+export const sportsSkyFloor=(x,z)=>sportsUnderRoof(x,z)?sportsRoofTop+.25:0;
+// The west lot is solid ground, not an air bridge. Keep its southern edge
+// clear of the existing station; the other sides have room to fly around.
+const [west,,north,south]=sportsBounds;
+export const sportsYard=Object.freeze([
+ [west-9,-41,north-8,south+1.4],
+ [-41,-17,centerZ-6.5,centerZ+6.5]
+].map(Object.freeze));
+const inside=(x,z,[l,r,n,s])=>x>=l&&x<=r&&z>=n&&z<=s;
+export const sportsGroundAt=(x,z)=>sportsPaved(x,z)||
+ (!inside(x,z,sportsBounds)&&sportsYard.some(rect=>inside(x,z,rect)));
+export const sportsFlightArea=(x,z)=>sportsPaved(x,z)||
+ inside(x,z,[west-10,-43,north-10,south+2.45]);
+
+
+function subtractRect(rect,mask){
+ const [L,R,N,S]=rect,[a,b,c,e]=mask;
+ const l=Math.max(a,L),r=Math.min(b,R),n=Math.max(c,N),s=Math.min(e,S);
+ if(l>=r||n>=s)return [rect];
+ return [[L,l,N,S],[r,R,N,S],[l,r,N,n],[l,r,s,S]].filter(([x0,x1,z0,z1])=>x1>x0&&z1>z0);
+}
+function outside(x,z,w,d,masks){
+ const footprint=[x-w/2,x+w/2,z-d/2,z+d/2];
+ return masks.reduce((remaining,part)=>remaining.flatMap(rect=>subtractRect(rect,part)),[footprint])
+  .map(([x0,x1,z0,z1])=>[(x0+x1)/2,(z0+z1)/2,x1-x0,z1-z0]);
+}
+export const outsideSportsPaving=(x,z,w,d)=>outside(x,z,w,d,sportsFrontPaving);
+export const outsideSportsGround=(x,z,w,d)=>outside(x,z,w,d,[sportsBounds]);
+export const sportsYardGround=()=>sportsYard.flatMap(([l,r,n,s])=>
+ outside((l+r)/2,(n+s)/2,r-l,s-n,[sportsBounds,...sportsFrontPaving]));

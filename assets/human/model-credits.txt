@@ -1,0 +1,24 @@
+Human body atlas, Interactive Knowledge Lab — model assets
+License of the derivative GLB meshes and rendered body images: CC BY-SA 4.0
+https://creativecommons.org/licenses/by-sa/4.0/
+
+Z-Anatomy, Gauthier Kervyn and contributors, CC BY-SA 4.0
+https://github.com/Z-Anatomy/Models-of-human-anatomy
+https://github.com/Z-Anatomy/Models-of-human-anatomy/blob/master/License.txt
+
+Based on BodyParts3D, © The Database Center for Life Science.
+Archive license: https://dbarchive.biosciencedbc.jp/en/bodyparts3d/lic.html
+Original attribution for the source used by Z-Anatomy: CC BY-SA 2.1 Japan.
+https://creativecommons.org/licenses/by-sa/2.1/jp/
+
+Web mesh exports used as input (organs, skin, arteries and veins):
+SeemaBansal1, CC BY-SA 4.0.
+https://github.com/SeemaBansal1/3d-human-body-anatomy/tree/main/web/public/models
+Changes by Interactive Knowledge Lab: selected and grouped teaching structures
+in their shared coordinates, reduced polygon counts, assigned colors in the
+viewer, rendered still images, and created a separate illustrative flow route.
+
+Download the adapted meshes:
+model-outline.glb
+model-circulation.glb
+model-digestion.glb

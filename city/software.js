@@ -1,0 +1,111 @@
+// A depth-buffered, low-resolution view for browsers without WebGL.
+// It uses the same building meshes, coordinates, and camera as the GPU view.
+export function softwareRenderer(canvas, campus, {useCameraNear=false}={}) {
+  const ctx=canvas.getContext('2d',{alpha:false});
+  if(!ctx)throw new Error('Canvas unavailable');
+  let image, pixels, depth, width, height;
+  const rgba=(r,g,b)=>0xff000000|(b<<16)|(g<<8)|r;
+  function mix(from,to,amount){
+    const red=(from&255)*(1-amount)+(to&255)*amount;
+    const green=((from>>8)&255)*(1-amount)+((to>>8)&255)*amount;
+    const blue=((from>>16)&255)*(1-amount)+((to>>16)&255)*amount;
+    return rgba(Math.round(red),Math.round(green),Math.round(blue));
+  }
+  function batch(mesh){
+    const positions=mesh.geometry.attributes.position.array, normals=mesh.geometry.attributes.normal.array;
+    const base=mesh.material.color.clone().convertLinearToSRGB();
+    const colors=new Uint32Array(positions.length/9);
+    for(let j=0;j<positions.length;j+=9) {
+      const light=Math.max(0,(-normals[j]*.44+normals[j+1]*.75+normals[j+2]*.49));
+      const shade=.69+.31*light;
+      colors[j/9]=rgba(Math.round(255*base.r*shade),Math.round(255*base.g*shade),Math.round(255*base.b*shade));
+    }
+    return {positions,colors,opacity:mesh.material.transparent?mesh.material.opacity:1,transformed:new Float32Array(positions.length)};
+  }
+  const batches=campus.children.map(batch);
+  let additional=[],pulse=[],districts=[],vehicle=[],vehicleZ=0,shuttle=[],shuttlePose={x:0,y:0,z:0,yaw:0};
+  const prepared=new WeakMap();
+
+  function setSize(w,h){
+    const scale=Math.min(1,680/w,460/h);
+    const nextW=Math.max(1,Math.round(w*scale)),nextH=Math.max(1,Math.round(h*scale));
+    if(nextW===width && nextH===height)return;
+    width=canvas.width=nextW;height=canvas.height=nextH;
+    image=ctx.createImageData(width,height);pixels=new Uint32Array(image.data.buffer);depth=new Float32Array(width*height);
+  }
+  // Screen space barycentric coordinates interpolate reciprocal depth linearly.
+  function triangle(ax,ay,az,bx,by,bz,cx,cy,cz,color,opacity) {
+    const area=(bx-ax)*(cy-ay)-(by-ay)*(cx-ax);
+    if(Math.abs(area)<.001)return;
+    const x0=Math.max(0,Math.ceil(Math.min(ax,bx,cx)-.5)),x1=Math.min(width-1,Math.floor(Math.max(ax,bx,cx)-.5));
+    const y0=Math.max(0,Math.ceil(Math.min(ay,by,cy)-.5)),y1=Math.min(height-1,Math.floor(Math.max(ay,by,cy)-.5));
+    if(x1<x0 || y1<y0)return;
+    const ux=(cy-ay)/area,uy=(ax-cx)/area,vx=(ay-by)/area,vy=(bx-ax)/area;
+    let uRow=(x0+.5-ax)*ux+(y0+.5-ay)*uy,vRow=(x0+.5-ax)*vx+(y0+.5-ay)*vy;
+    const dz1=bz-az,dz2=cz-az;
+    for(let y=y0;y<=y1;y++,uRow+=uy,vRow+=vy){
+      let u=uRow,v=vRow,offset=y*width+x0;
+      for(let x=x0;x<=x1;x++,offset++,u+=ux,v+=vx){
+        if(u<-.00002||v<-.00002||u+v>1.00002)continue;
+        const z=az+u*dz1+v*dz2;
+        if(z>depth[offset]){
+          depth[offset]=z;
+          pixels[offset]=opacity===1?color:mix(pixels[offset],color,opacity);
+        }
+      }
+    }
+  }
+  function render(scene,camera){
+    const near=useCameraNear?camera.near:.085;
+    const m=camera.matrixWorldInverse.elements;
+    const fx=camera.projectionMatrix.elements[0]*width/2,fy=camera.projectionMatrix.elements[5]*height/2;
+    depth.fill(0);
+    const seawater=scene?.userData?.oceanDepth||0;
+    const waterColor=mix(rgba(77,144,155),rgba(25,61,82),Math.min(1,seawater/10));
+    // The ground and sky meet on the horizon even while the visitor looks up or down.
+    const horizon=height*.5+Math.tan(camera.rotation.x)*fy;
+    for(let y=0;y<height;y++){
+      const t=Math.max(0,Math.min(1,(horizon-y)/height));
+      const background=seawater?mix(waterColor,rgba(127,191,192),t*.38)
+        :y<horizon?rgba(215-34*t,227-15*t,222+8*t):rgba(171,191,165);
+      pixels.fill(background,y*width,(y+1)*width);
+    }
+    const meshes=[...batches,...districts,...additional,...pulse,...vehicle,...shuttle].sort((a,b)=>b.opacity-a.opacity);
+    for(const {positions,colors,opacity,transformed:q,onVehicle,onShuttle} of meshes){
+      const c=Math.cos(shuttlePose.yaw),s=Math.sin(shuttlePose.yaw);
+      for(let n=0;n<positions.length;n+=3){
+        let x=positions[n],y=positions[n+1],z=positions[n+2]+(onVehicle?vehicleZ:0);
+        if(onShuttle){const u=x;x=c*u+s*z+shuttlePose.x;z=-s*u+c*z+shuttlePose.z;y+=shuttlePose.y;}
+        q[n]=m[0]*x+m[4]*y+m[8]*z+m[12];
+        q[n+1]=m[1]*x+m[5]*y+m[9]*z+m[13];
+        q[n+2]=-(m[2]*x+m[6]*y+m[10]*z+m[14]);
+      }
+      for(let n=0;n<q.length;n+=9){
+        const za=q[n+2],zb=q[n+5],zc=q[n+8];
+        if(za<near && zb<near && zc<near)continue;
+        const color=seawater?mix(colors[n/9],waterColor,Math.min(.9,Math.max(za,zb,zc)/43)):colors[n/9];
+        const hw=width/2,hh=height/2;
+        if(za>=near && zb>=near && zc>=near){
+          triangle(hw+fx*q[n]/za,hh-fy*q[n+1]/za,1/za,hw+fx*q[n+3]/zb,hh-fy*q[n+4]/zb,1/zb,hw+fx*q[n+6]/zc,hh-fy*q[n+7]/zc,1/zc,color,opacity);
+          continue;
+        }
+        const points=[];
+        for(let k=0;k<3;k++){
+          const a=n+k*3,b=n+((k+1)%3)*3,z=q[a+2],next=q[b+2];
+          if(z>=near)points.push([q[a],q[a+1],z]);
+          if((z>=near)!==(next>=near)){
+            const t=(near-z)/(next-z);points.push([q[a]+t*(q[b]-q[a]),q[a+1]+t*(q[b+1]-q[a+1]),near]);
+          }
+        }
+        const p=points.map(([x,y,z])=>[hw+fx*x/z,hh-fy*y/z,1/z]);
+        for(let k=1;k<p.length-1;k++)triangle(...p[0],...p[k],...p[k+1],color,opacity);
+      }
+    }
+    ctx.putImageData(image,0,0);
+  }
+  return {setSize,render,setVehicle(meshes){vehicle=meshes.map(mesh=>({...batch(mesh),onVehicle:true}));},setVehicleZ(z){vehicleZ=z;},setShuttle(meshes){shuttle=meshes.map(mesh=>({...batch(mesh),onShuttle:true}));},setShuttlePose(pose){shuttlePose=pose;},setDynamic(meshes){additional=meshes.map(batch);},setPulse(meshes){pulse=meshes.map(batch);},
+    setDistricts(meshes){districts=meshes.map(mesh=>{
+      if(!prepared.has(mesh))prepared.set(mesh,batch(mesh));
+      return prepared.get(mesh);
+    });}};
+}

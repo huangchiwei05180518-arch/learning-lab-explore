@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 320" role="img" aria-labelledby="title desc">
+  <title id="title">巨型管蟲剖面</title>
+  <desc id="desc">管口外有紅色羽狀鰓，管內身體中段的營養體是共生細菌住的地方。</desc>
+  <rect width="480" height="320" rx="16" fill="#edf2e7"/>
+  <g fill="none" stroke="#a64740" stroke-width="7" stroke-linecap="round">
+    <path d="M146 107c0-24-8-53-26-75m26 75c1-31 3-58 16-80m-16 79c7-23 19-43 34-56m-34 55c-8-24-20-40-39-52m39 51c-12-13-21-20-33-25m33 25c13-14 22-20 35-25"/>
+  </g>
+  <path d="M107 114h78v149q-39 19-78 0z" fill="#fffdf4" stroke="#7e8c7c" stroke-width="3"/>
+  <ellipse cx="146" cy="113" rx="39" ry="8" fill="#d0d8c9" stroke="#7e8c7c" stroke-width="3"/>
+  <path d="M134 99h24q15 23 11 144-20 18-46 3c-2-71 0-122 11-147z" fill="#dda798" stroke="#854e48" stroke-width="2"/>
+  <path d="M133 155q12-14 26 0l2 69q-13 11-27 0z" fill="#75a681" stroke="#41674f" stroke-width="2"/>
+  <path d="M185 61h29l17-16h19m-65 85h29l17 3h19m-90 61h46l25 34h19" fill="none" stroke="#244e53" stroke-width="2.5"/>
+  <g fill="#1b3938" font-family="system-ui,sans-serif" font-size="24" font-weight="650">
+    <text x="260" y="53">羽狀鰓</text>
+    <text x="260" y="142">管壁</text>
+    <text x="260" y="234">營養體</text>
+    <text x="260" y="263" font-size="18" font-weight="500">共生細菌住在這裡</text>
+    <text x="463" y="301" text-anchor="end" font-size="15" font-weight="500">剖面示意・不按比例</text>
+  </g>
+</svg>

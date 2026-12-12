@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="480" height="320" viewBox="0 0 480 320" role="img" aria-labelledby="skin-title">
+<title id="skin-title">泡澡後皮膚搔癢時間軸</title>
+<rect width="480" height="320" rx="19" fill="#eff4ef"/>
+<path d="M39 58v181" stroke="#92b4a9" stroke-width="3"/>
+<g fill="#3f7665"><circle cx="39" cy="69" r="8"/><circle cx="39" cy="187" r="8"/></g>
+<g font-family="Noto Sans CJK TC, sans-serif" fill="#243b34">
+<rect x="60" y="26" width="394" height="108" rx="13" fill="#dcebe4"/>
+<text x="78" y="62" font-size="22" font-weight="700">泡完很快：緊繃、乾癢</text><text x="78" y="97" font-size="19">先避熱水與刺激，微濕時保濕。</text>
+<rect x="60" y="144" width="394" height="115" rx="13" fill="#dcebe4"/>
+<text x="78" y="183" font-size="22" font-weight="700">按摩池後幾天才出疹</text><text x="78" y="218" font-size="19">一粒粒癢疹或小膿疱，留意毛囊炎。</text>
+<text x="78" y="285" font-size="18" font-weight="700" fill="#4a675d">時間和外觀是線索，不是確診。</text></g></svg>

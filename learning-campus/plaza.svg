@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 560" role="img" aria-labelledby="title">
+<title id="title">中央廣場的實驗館與體育館</title>
+<defs><linearGradient id="sky" x2="0" y2="1"><stop stop-color="#cbded7"/><stop offset="1" stop-color="#ebeee0"/></linearGradient></defs>
+<rect width="1000" height="560" fill="url(#sky)"/>
+<path d="M0 273Q154 170 353 257Q483 164 610 252Q782 188 1000 256V560H0Z" fill="#879e7e"/>
+<path d="M453 360H546L723 560H276Z" fill="#eee3cc"/><path d="M293 330H355L519 456H446Z M655 330H713L558 456H484Z" fill="#ded1b5"/>
+<g stroke="#2b5b58" stroke-width="4"><path d="M160 193L213 171H389L349 193Z" fill="#478787"/><path d="M349 193L389 171V327L349 349Z" fill="#9aaf9b"/><path d="M160 193H349V349H160Z" fill="#edf2df"/><path d="M232 265H275V349H232Z" fill="#31544e"/><path d="M179 218H218V266H179Z M291 218H330V266H291Z" fill="#76a8a2"/></g>
+<g stroke="#804b40" stroke-width="4"><path d="M642 193L696 171H878L834 193Z" fill="#a75847"/><path d="M834 193L878 171V327L834 349Z" fill="#b99978"/><path d="M642 193H834V349H642Z" fill="#efe3cf"/><path d="M715 265H761V349H715Z" fill="#473939"/><path d="M661 218H700V266H661Z M777 218H816V266H777Z" fill="#a6bdb0"/></g>
+<g font-family="system-ui,sans-serif" font-weight="700" text-anchor="middle"><rect x="32" y="33" width="246" height="58" rx="15" fill="#f7f5e9"/><text x="155" y="73" font-size="30" fill="#234a43">中央學習區</text><text x="255" y="402" font-size="28" fill="#183a32">實驗館</text><text x="738" y="402" font-size="28" fill="#382e2b">體育館</text></g>
+</svg>

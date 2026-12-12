@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="440" viewBox="0 0 720 440" role="img" aria-labelledby="t d">
+  <title id="t">航空交通區的靜態展示導覽</title>
+  <desc id="d">淺色步道從下方往航站候機廊延伸。左側是汽車和機車模型，右側的深色展示坪停放一架民航機模型。</desc>
+  <rect width="720" height="440" rx="24" fill="#e0edf0"/>
+  <path d="M0 234L720 214V440H0Z" fill="#91a67b"/>
+  <path d="M283 440L302 268L459 268L480 440Z" fill="#e7d9bc"/>
+  <path d="M410 437L441 224L719 225V441Z" fill="#48575f"/>
+  <path d="M420 436L450 224" stroke="#edc576" stroke-width="4"/>
+  <path d="M669 258L653 410" stroke="#ded9c8" stroke-width="4" stroke-dasharray="18 19"/>
+  <path d="M54 147L129 113L354 114L385 146V258H54Z" fill="#39535c"/>
+  <path d="M54 147L129 113L354 114L385 146Z" fill="#f5ead4"/>
+  <path d="M72 167H365V245H72Z" fill="#76a1ad"/>
+  <path d="M82 182H355M82 218H355M108 166V247M164 166V247M223 166V247M285 166V247M337 166V247" stroke="#c3d9d4" stroke-width="3"/>
+  <path d="M55 153H384" stroke="#418579" stroke-width="12"/>
+  <path d="M195 254V192H251V257" fill="#c5dade" stroke="#263e49" stroke-width="3"/>
+  <g transform="translate(65 299)">
+    <ellipse cx="67" cy="45" rx="72" ry="19" fill="#708a68"/>
+    <path d="M4 22L27 19L45 0H91L109 17L132 22V45H4Z" fill="#277e73"/>
+    <path d="M47 5H89L101 17H36Z" fill="#93b5bf"/>
+    <circle cx="31" cy="44" r="13" fill="#28353b"/><circle cx="104" cy="44" r="13" fill="#28353b"/>
+    <circle cx="31" cy="44" r="5" fill="#cfdbd6"/><circle cx="104" cy="44" r="5" fill="#cfdbd6"/>
+  </g>
+  <g transform="translate(222 328)">
+    <circle cx="6" cy="34" r="14" fill="#26373c"/><circle cx="59" cy="34" r="14" fill="#26373c"/>
+    <path d="M6 34L23 13H47L59 34H6" fill="none" stroke="#cac9b5" stroke-width="5"/>
+    <path d="M19 12L42 8L46 20H23Z" fill="#e5a650"/>
+    <path d="M39 12L50 7L59 32M45 7H57M15 10H27" stroke="#383e40" stroke-width="4" fill="none"/>
+  </g>
+  <g transform="translate(555 313) rotate(18)">
+    <ellipse cx="0" cy="7" rx="100" ry="60" fill="#333f46" opacity=".4"/>
+    <path d="M-9-15L-101 10L-99 25L-7 13L0 70L10 71L13 12L97 23L99 10L15-16L10-66Q3-88-9-67Z" fill="#f8f0df" stroke="#d8d7cd" stroke-width="3"/>
+    <path d="M-16-61Q0-77 15-61L10-50H-11Z" fill="#5e99aa"/>
+    <path d="M-102 10L-90 8L-89 24L-99 25ZM90 8L99 10L97 24L89 23ZM-9 57L13 57L11 72H0Z" fill="#4d9a90"/>
+    <path d="M-42-3V28M44-3V28" stroke="#9caeb0" stroke-width="11" stroke-linecap="round"/>
+  </g>
+  <text x="28" y="52" font-family="system-ui,sans-serif" font-size="34" font-weight="700" fill="#21343d">航空交通區</text>
+  <text x="31" y="84" font-family="system-ui,sans-serif" font-size="22" fill="#39545d">汽車、機車、民航機為靜態展示</text>
+</svg>

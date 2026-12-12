@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 345" role="img" aria-labelledby="title desc">
+  <title id="title">活珊瑚蟲與累積的硬骨骼</title>
+  <desc id="desc">粉紅色珊瑚蟲住在硬骨骼表面。珊瑚蟲長大並增加數量，新的骨骼逐代累加到早期的骨骼上，成為礁體的一部分。</desc>
+  <rect width="520" height="345" rx="16" fill="#edf2e7"/>
+  <rect x="23" y="38" width="474" height="247" rx="12" fill="#d7e9e3"/>
+  <path d="M23 259c72-32 116-6 155-45 41-43 74-25 104-2 39 30 77-18 123 7l92 42v24H23z" fill="#b89674"/>
+  <path d="M23 259c72-32 116-6 155-45 41-43 74-25 104-2 39 30 77-18 123 7l92 42M33 271c67-24 109-8 151-44 49-36 72-16 92-5 29 18 63 16 91 7" fill="none" stroke="#8d6a52" stroke-width="2.5"/>
+  <path d="M117 236c3-35 2-64-26-94l15-8c16 12 31 22 36 38 4-22 4-44-6-70l17-5c9 18 13 38 15 57 16-20 31-25 48-32l7 19c-37 18-47 47-52 85z" fill="#e1c198" stroke="#92765b" stroke-width="2.5"/>
+  <path d="m91 142 15-8m30-32 17-5m63 25 7 19" fill="none" stroke="#9d544a" stroke-width="5" stroke-linecap="round"/>
+  <path d="M213 122c31-25 48-36 66-36" fill="none" stroke="#536a60" stroke-width="2" stroke-dasharray="5 5"/>
+  <circle cx="368" cy="114" r="72" fill="#f3f6ed" stroke="#536a60" stroke-width="2"/>
+  <path d="M321 142q47-5 94 0v19q-47 38-94 0z" fill="#d4ad81" stroke="#8d6a52" stroke-width="2"/>
+  <path d="M356 142c-3-17-6-27-17-39m29 40c-2-20-2-34 0-45m11 44c3-17 7-28 18-39m-29 12q-19-3-22-24m23 24q20-6 23-24m-24 25q-2-22 9-31" fill="none" stroke="#aa6556" stroke-width="5" stroke-linecap="round"/>
+  <g font-family="system-ui,sans-serif" fill="#203b35" font-size="19" font-weight="650">
+    <text x="35" y="71">一叢造礁石珊瑚</text>
+    <text x="368" y="70" text-anchor="middle">珊瑚蟲</text>
+    <text x="368" y="163" text-anchor="middle" font-size="17">硬骨骼</text>
+    <text x="357" y="270" text-anchor="middle">逐代累成礁體</text>
+    <text x="260" y="317" text-anchor="middle" font-size="16" font-weight="450">構造示意・不按比例</text>
+  </g>
+</svg>

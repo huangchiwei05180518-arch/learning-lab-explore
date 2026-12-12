@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 320" role="img" aria-labelledby="title desc">
+  <title id="title">溪裡的落葉成為食物的一部分</title>
+  <desc id="desc">落葉在溪水中碎開，微生物在葉片上生長，水生昆蟲可以吃下碎片或表面的微生物。</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M0 0l10 5-10 5z" fill="#31595b"/>
+    </marker>
+  </defs>
+  <rect width="480" height="320" rx="16" fill="#edf2e7"/>
+  <path d="M0 113q120-18 240 0t240 0v120H0z" fill="#dcebe5"/>
+  <g fill="#ac7249" stroke="#624431" stroke-width="2.5">
+    <path d="M53 159q24-61 79-39-13 45-61 49z"/>
+    <path d="M205 126l23-12 14 13-15 20-18-8zm51 41 18-14 16 9-6 17-22 5zm-42 21 10-8 12 10-9 12z"/>
+  </g>
+  <path d="M49 176l37-28 29-19" fill="none" stroke="#624431" stroke-width="3" stroke-linecap="round"/>
+  <g fill="#4a796e"><circle cx="221" cy="125" r="3"/><circle cx="231" cy="131" r="4"/><circle cx="271" cy="166" r="4"/><circle cx="279" cy="171" r="3"/></g>
+  <g fill="#58796a" stroke="#314e45" stroke-width="2.5">
+    <ellipse cx="365" cy="150" rx="11" ry="10"/><ellipse cx="380" cy="155" rx="11" ry="10"/>
+    <ellipse cx="395" cy="162" rx="10" ry="9"/><ellipse cx="407" cy="171" rx="9" ry="7"/>
+    <path d="m369 154-14 14m22-8-10 16m20-11-7 15m25-8 10 11" fill="none" stroke-linecap="round"/>
+  </g>
+  <path d="M149 158h43m109 0h40" stroke="#31595b" stroke-width="3" marker-end="url(#arrow)"/>
+  <g fill="#1b3938" font-family="system-ui,sans-serif" font-size="24" font-weight="650" text-anchor="middle">
+    <text x="92" y="231">落葉入水</text>
+    <text x="242" y="231">碎屑與微生物</text>
+    <text x="389" y="231">昆蟲取食</text>
+    <text x="240" y="280" font-size="17" font-weight="500">示意圖・圖中大小不按比例</text>
+  </g>
+</svg>

@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 320" role="img" aria-labelledby="title desc">
+  <title id="title">虛構的番茄殘留檢驗示例</title>
+  <desc id="desc">同一種農藥與作物組合，檢驗值 0.20 毫克每公斤低於示例的假設容許量 0.50 毫克每公斤。數字均為虛構，實際判讀需查法規。</desc>
+  <rect width="480" height="320" rx="16" fill="#edf2e7"/>
+  <rect x="24" y="20" width="432" height="280" rx="14" fill="#fffef8" stroke="#a8b9ad" stroke-width="2"/>
+  <path d="M44 119h392m-392 52h392m-392 51h392" stroke="#c1cec5" stroke-width="2"/>
+  <rect x="43" y="225" width="394" height="53" rx="9" fill="#dcE9dc"/>
+  <g fill="#233e3b" font-family="system-ui,sans-serif">
+    <text x="44" y="64" font-size="26" font-weight="700">檢驗單練習</text>
+    <text x="436" y="64" text-anchor="end" font-size="20" fill="#6c4720" font-weight="650">虛構數字</text>
+    <text x="44" y="101" font-size="21">作物：番茄　｜　農藥：示例 A</text>
+    <text x="44" y="153" font-size="23">檢驗值</text>
+    <text x="436" y="153" font-size="23" text-anchor="end">0.20 mg/kg</text>
+    <text x="44" y="205" font-size="23">假設容許量</text>
+    <text x="436" y="205" font-size="23" text-anchor="end">0.50 mg/kg</text>
+    <text x="240" y="259" font-size="22" text-anchor="middle" font-weight="700">這一項低於假設的容許量</text>
+  </g>
+</svg>

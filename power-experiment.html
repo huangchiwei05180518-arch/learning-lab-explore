@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>點亮一盞燈｜電力五站</title>
+<meta name="description" content="操作 3D 電力教具，從發電、輸電、變電、配電一路看到燈具發光。">
+<link rel="stylesheet" href="/learning-lab-explore/experiment-shell.css?v=1"><link rel="stylesheet" href="/learning-lab-explore/experiment-embed.css?v=1">
+<script src="/learning-lab-explore/experiment-search-return.js" defer></script><script src="/learning-lab-explore/experiment-embed.js?v=1" defer></script>
+<script src="/learning-lab-explore/city/power/focused.mjs" type="module"></script>
+<style>
+.power-stage{height:clamp(166px,30vw,330px);border-radius:.65rem;overflow:hidden;background:#d8e5d9}.power-stage canvas{display:block;width:100%;height:100%}.power-track{list-style:none;display:grid;grid-template-columns:repeat(5,1fr);gap:.15rem;margin:.3rem 0 0;padding:0}.power-track li{text-align:center;color:#345147;font-size:.88rem;padding:.23rem 0;border-bottom:3px solid #c7d1c6}.power-track li[data-passed]{border-color:#7a9f80}.power-track li[aria-current]{border-color:#a3650e;font-weight:bold;color:#694309}.power-action{min-height:40px;background:#245447;color:#fff;border:1px solid #27594f;border-radius:.4rem;font:inherit;padding:.35rem .65rem;margin:.04rem 0 .45rem}.power-read h2{font-size:1.05rem;margin:.1rem 0 .3rem}.power-read p{margin:0}.power-read{padding:.52rem .62rem;background:#eaf0e6;border-radius:.35rem}.power-step{font-size:.84rem}.power-caption{line-height:1.4}
+</style>
+</head>
+<body><main class="experiment-shell">
+<header class="experiment-shell-head"><div><p>互動知識實驗室</p><h1>點亮一盞燈｜電力五站</h1></div><a href="/learning-lab-explore/articles.html?content=experiment#search" data-experiment-search-return>回實驗列表</a></header>
+<div class="experiment-work">
+<figure class="experiment-visual">
+<div id="power-stage" class="power-stage"><canvas id="power-world" role="img" aria-label="電力五站模型，現在在發電站，燈未亮"></canvas></div>
+<figcaption class="power-caption">亮起的是目前的站；最右邊的燈具到第五站才發光。</figcaption>
+<ol class="power-track" aria-label="模型中的電力路徑">
+<li aria-current="step">發電</li><li>輸電</li><li>變電</li><li>配電</li><li>燈具</li>
+</ol>
+</figure>
+<section class="experiment-controls" aria-label="電力五站操作">
+<p>把電能送到下一站。這一站做了什麼？</p>
+<button type="button" class="power-action" id="power-next" disabled>下一站：輸電</button>
+<div class="power-read" role="status"><p id="power-step" class="power-step">第 1／5 站 · 發電 · 燈未亮</p><h2 id="power-caption">把其他能量轉成電能</h2><p id="power-body">發電得到電能；長距離輸電前通常先升壓。</p></div>
+<p id="power-fallback" hidden>3D 未載入，仍能操作下方讀值與路徑。</p>
+</section>
+<details class="experiment-more"><summary>詳細說明</summary>
+<p>這是簡化電網，不對應任何一座實際電廠。步驟不是電流移動的時間比例，也不是同一顆電子從電廠移動到燈具。真實電網可能多次變電、配電並同時供應多處。</p>
+<p>傳送功率相同時，提高電壓可減少所需電流；線路電阻不變時，電流越小，電阻造成的發熱損耗越少。<a href="/learning-lab-explore/city/power/">另看原五站圖解</a>。</p>
+</details>
+</div></main></body></html>

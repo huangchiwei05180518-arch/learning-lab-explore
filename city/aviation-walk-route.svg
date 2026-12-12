@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 365" role="img" aria-labelledby="t">
+<title id="t">航空區：步道入口經等候點到航廈外門，沿原路返回</title>
+<rect width="600" height="365" rx="18" fill="#e2eddf"/>
+<g font-family="system-ui,sans-serif" fill="#244a43" font-weight="700">
+<text x="37" y="55" font-size="29">航空交通區</text><text x="38" y="90" font-size="18">圖文備援・3D 步行路線示意</text>
+<text x="36" y="200" font-size="22">步道入口</text><text x="185" y="200" font-size="22">陸側等候點</text><text x="422" y="200" font-size="22">航廈外門</text>
+<text x="38" y="279" font-size="19">青綠箭頭往航廈　・　橘色箭頭回入口</text>
+<text x="38" y="316" font-size="17">汽車、機車與民航機為靜態展示。</text><text x="38" y="342" font-size="17">不進航廈、無接駁車行駛。</text>
+</g>
+<path d="M77 145H466" stroke="#127770" stroke-width="13"/><path d="M470 231H63" stroke="#c27a2e" stroke-width="9"/>
+<path d="m434 135 16 10-16 10M84 221l-15 10 15 10" fill="none" stroke="#f9f0cb" stroke-width="4"/>
+<g fill="#fff6d8" stroke="#28625a" stroke-width="5"><circle cx="77" cy="145" r="12"/><circle cx="235" cy="145" r="12"/><circle cx="470" cy="145" r="12"/></g>
+</svg>

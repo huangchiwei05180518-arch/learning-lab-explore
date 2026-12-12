@@ -1,0 +1,77 @@
+/* Screenshot-led refresh, scoped to the grass/dune and shore pilots. */
+.scene-refresh header,.scene-refresh .sv-header{font-size:16px;line-height:1.5;padding:10px 16px;gap:12px}
+.scene-refresh .zone-bar{padding:10px 16px;gap:12px}
+.scene-refresh .zone-bar h1,.scene-refresh .sv-title{font-size:clamp(22px,3vw,30px);line-height:1.35}
+.scene-refresh button,.scene-refresh .zone-bar button,.scene-refresh .sv-controls button{font-size:16px;min-height:44px;line-height:1.4}
+.scene-refresh .coast-region{font-size:16px;line-height:1.6;gap:10px}
+.scene-refresh .coast-region p{font-size:16px;line-height:1.6}
+.scene-refresh .scene-provenance{margin:0;padding:5px 16px;font-size:14px;line-height:1.5;color:#d7e5db;flex:none}
+.scene-refresh .zone-choice span{font-size:24px;line-height:1.4}
+.scene-refresh .zone-choice small{font-size:16px;line-height:1.5}
+.scene-refresh .zone-overview{max-width:1200px;margin:auto}
+.scene-refresh .sv-stage{flex:0 1 auto;aspect-ratio:1200/670;max-height:60dvh;background:#143534;border:1px solid #4b7069;align-self:center;max-width:1200px}
+.scene-refresh.sv-ready>main{padding:10px 16px 16px;gap:12px;justify-content:flex-start;overflow:auto}
+.scene-refresh .sv-progress{font-size:14px}
+.scene-refresh .sv-controls{gap:8px;justify-content:flex-start}
+.scene-refresh .coast-zone-marker{border-style:dashed;box-shadow:none;border-radius:18px;opacity:.8}
+@media(max-width:650px){
+ .scene-refresh header,.scene-refresh .sv-header{font-size:15px;padding:8px 12px;gap:10px}
+ .scene-refresh .zone-bar{padding:8px 12px}.scene-refresh .zone-bar h1{font-size:22px;flex:1}
+ .scene-refresh .zone-bar button{font-size:15px}
+ .scene-refresh .zone-overview{grid-template-columns:1fr;grid-template-rows:repeat(2,minmax(150px,1fr));gap:12px}
+ .scene-refresh .zone-choice span{font-size:24px}
+ .scene-refresh .sv-title{font-size:24px}
+ .scene-refresh .sv-stage{aspect-ratio:1200/670;max-height:55dvh;flex:none;width:100%;overflow:auto}
+ .scene-refresh .sv-controls button{font-size:15px;padding:8px 10px}
+ .scene-refresh .sv-progress{font-size:14px;text-align:left}
+ .scene-refresh .coast-region p{font-size:16px}
+ .scene-refresh .scene-provenance{font-size:14px;padding:4px 12px}
+}
+.scene-refresh .sv-stage .hotspot span,.scene-refresh .sv-stage .spot span,.scene-refresh.zone-viewport .spot span{font-size:16px!important;line-height:1.4}
+.scene-refresh.zone-viewport>main{overflow:auto;align-items:stretch}
+.scene-refresh.zone-viewport .zone-overview{min-height:320px}
+@media(max-height:600px){.scene-refresh.zone-viewport>main{display:block}.scene-refresh.zone-viewport .zone-overview{height:320px}.scene-refresh.zone-viewport main>section{min-height:260px}}
+/* Keep the existing vector scene fully visible; no cropping or AI claims. */
+.scene-refresh .zone-overview{height:auto;align-self:flex-start}
+.scene-refresh .zone-choice img{height:auto;flex:none;aspect-ratio:1000/580;object-fit:contain}
+@media(max-width:650px){.scene-refresh .zone-choice img{height:100%;aspect-ratio:auto}}
+
+/* Above-scene reading cues: keep species labels and provenance independent. */
+.scene-refresh .scene-reading-guide {
+ margin:0; padding:.45em .75em; font-size:1.125rem; line-height:1.5;
+ color:#f1f5df; background:#193936; border-inline-start:3px solid #dfc77e; border-radius:0 .4rem .4rem 0;
+}
+.scene-refresh .zone-guide {margin:0 1rem; flex:none;}
+.scene-refresh .zone-choice small{line-height:1.5;color:#eff0d5;}
+.scene-refresh .coast-region .scene-reading-guide{flex:1 1 22rem;font-size:1.125rem;line-height:1.5;}
+@media(max-width:650px){
+ .scene-refresh .zone-guide{margin-inline:12px;}
+ .scene-refresh .coast-region .scene-reading-guide{flex-basis:100%;}
+ .scene-refresh .coast-region nav{flex-wrap:wrap;}
+}
+@media(max-width:500px){
+ /* Fitted phone view: keep each target at least finger sized without shifting off the artwork. */
+ .scene-refresh .sv-stage:not(.sv-zoomed) .hotspot{width:44px;height:44px}
+}
+
+/* Keep the two-view scene usable before progressive enhancement as well. */
+.coast-diptych .scene>img{width:100%;height:100%;display:block}
+.coast-diptych .hotspot span{pointer-events:none}
+@media(max-width:650px){
+ .coast-diptych .hotspot[data-species="barnacle"] span{top:50%;left:0;transform:translate(-75%,-50%)}
+ .coast-diptych .hotspot[data-species="limpet"] span{top:50%;left:100%;transform:translate(-15%,-50%)}
+}
+
+.coast-diptych .scene-provenance{width:100%;margin-inline:auto;max-width:1200px;padding-inline:0}
+.coast-diptych-key{display:grid;grid-template-columns:58.7% 41.3%;margin-top:2px;color:#edf4e8;font-weight:650}
+.coast-diptych-key>span{border-block-end:2px solid #a6ad85;padding:1px 4px}
+.coast-diptych-key>span:last-child{border-color:#82bfd0}
+.coast-diptych-key .coast-key-context{display:none}
+.coast-diptych:has(.sv-stage.sv-zoomed) .coast-diptych-key{display:flex;flex-wrap:wrap;gap:0 .35em}
+.coast-diptych:has(.sv-stage.sv-zoomed) .coast-diptych-key>span{display:inline;padding:0;border:0}
+@media(max-width:650px){
+ .coast-diptych .sv-zoomed .hotspot[data-species="ulva"] span{top:50%;left:0;transform:translate(-80%,-50%)}
+ .coast-diptych .sv-zoomed .hotspot[data-species="limpet"] span{top:100%;left:50%;transform:translateX(-50%)}
+}
+.coast-diptych .coast-archive img{display:block;width:100%;height:auto;margin-block:.5em}
+@media(min-width:651px){.coast-diptych:has(.sv-stage:not(.sv-zoomed)) .coast-diptych-key{width:min(100%,104dvh);margin-inline:auto;text-align:center}}

@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>森林故事｜互動知識實驗室</title>
+  <link rel="canonical" href="ecosystem-forest-story-scroll.html">
+  <link rel="stylesheet" href="ecosystems.css">
+</head>
+<body>
+<header class="mast wrap"><a class="brand" href="index.html">互動知識實驗室</a><a href="ecosystems.html">返回生態系總圖</a></header>
+<main class="wrap"><article class="lesson"><h1>森林故事</h1><p><a href="ecosystem-forest-story-scroll.html">開啟完整文章</a></p></article></main>
+<script>
+(() => {
+  const current = new URL(location.href);
+  const target = new URL('ecosystem-forest-story-scroll.html', current);
+  if (current.searchParams.get('from') === 'eco-map') {
+    target.searchParams.set('from', 'eco-map');
+    const group = current.searchParams.get('group');
+    if (['land', 'fresh', 'shore', 'sea'].includes(group)) target.searchParams.set('group', group);
+    if (current.searchParams.get('ecoScene') === 'ecosystem-forest.html') {
+      target.searchParams.set('ecoScene', 'ecosystem-forest.html');
+    }
+  } else if (current.searchParams.get('from') === 'eco-scene' &&
+             current.searchParams.get('ecoScene') === 'ecosystem-forest.html' &&
+             current.searchParams.has('searchReturn')) {
+    target.searchParams.set('from', 'eco-scene');
+    target.searchParams.set('ecoScene', 'ecosystem-forest.html');
+  }
+  for (const key of ['expand', 'fromCard', 'resume', 'searchReturn']) {
+    if (current.searchParams.has(key)) target.searchParams.set(key, current.searchParams.get(key));
+  }
+  let hash = current.hash.slice(1);
+  try { hash = decodeURIComponent(hash); } catch {}
+  const key = hash.replace(/^(?:page=|story-)/, '').replace(/\.\d+$/, '');
+  if (/^[a-z][a-z0-9-]*$/.test(key)) target.hash = 'story-' + key;
+  location.replace(target.href);
+})();
+</script>
+</body>
+</html>

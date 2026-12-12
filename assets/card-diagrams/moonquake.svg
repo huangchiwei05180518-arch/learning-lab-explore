@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 345" role="img" aria-labelledby="title desc">
+  <title id="title">從月震的訊號推測月球分層</title>
+  <desc id="desc">左側月球剖面畫出兩條由月震源頭通往月面地震儀的假想路線。右側顯示一段虛構的地震儀波形。圖中路線和波形只示範推論原理。</desc>
+  <rect width="520" height="345" rx="16" fill="#edf2e7"/>
+  <circle cx="156" cy="166" r="113" fill="#ddd4bb" stroke="#7b776b" stroke-width="2"/>
+  <circle cx="156" cy="166" r="98" fill="#b8bbb2"/>
+  <circle cx="156" cy="166" r="37" fill="#8a8b82"/>
+  <g fill="none" stroke-width="3">
+    <path d="M85 194Q94 91 214 70" stroke="#3f7977"/>
+    <path d="M85 194q40 66 77 8l24-49q8-55 28-83" stroke="#8d5728" stroke-dasharray="6 5"/>
+  </g>
+  <circle cx="85" cy="194" r="6" fill="#9b4e49" stroke="#f9f7ea" stroke-width="2"/>
+  <path d="M204 76l14-18 11 8m-14-5 3-10" fill="none" stroke="#283f3b" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M225 63l49-15h47M84 201l-17 64H48" fill="none" stroke="#3f5e55" stroke-width="2"/>
+  <rect x="297" y="115" width="190" height="118" rx="10" fill="#f7f8ef" stroke="#a9b8ac" stroke-width="2"/>
+  <path d="M313 174h158" stroke="#9bb5a9" stroke-width="2"/>
+  <path d="M313 174h27l4-5 4 12 5-28 5 41 6-38 7 24 7-11 7 10 7-5 8 3 9-3h33" stroke="#3b6b64" stroke-width="2.5" fill="none" stroke-linejoin="round"/>
+  <g font-family="system-ui,sans-serif" fill="#203b35" font-size="20" font-weight="650">
+    <text x="327" y="55">月面地震儀</text>
+    <text x="44" y="289">震動源頭</text>
+    <text x="392" y="145" text-anchor="middle">儀器波形</text>
+    <text x="392" y="212" text-anchor="middle" font-size="17" font-weight="450">由左往右看時間</text>
+    <text x="260" y="321" text-anchor="middle" font-size="16" font-weight="450">路線與波形皆為示意・非實際量測</text>
+  </g>
+</svg>

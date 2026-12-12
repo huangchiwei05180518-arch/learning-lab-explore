@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="description" content="從臺灣 3D 總圖切換縣市，以第一人稱沿街走近各地的代表地標。">
+  <title>臺灣 3D 世界｜知識島</title>
+  <link rel="stylesheet" href="world.css?v=campus-2">
+  <script defer src="counties.js"></script>
+  <script defer src="landmarks.js?v=landmark-catalog-2"></script>
+  <script type="importmap">{"imports":{"three":"../vendor/three.module.js"}}</script>
+  <script type="module" src="world/world-app.js?v=city-landmark-retired-1"></script>
+</head>
+<body>
+  <main class="world-shell">
+    <header class="world-bar">
+      <nav aria-label="返回總圖" class="back-links">
+        <a id="world-return" href="./">← 臺灣總圖</a>
+        <button id="world-atlas" type="button" hidden>3D 臺灣</button>
+      </nav>
+      <h1 id="world-title" tabindex="-1">臺灣 3D 世界</h1>
+      <label class="county-picker">縣市
+        <select id="world-county"><option value="">3D 臺灣</option></select>
+      </label>
+    </header>
+    <section id="world-view" class="world-view" aria-label="3D 場景">
+      <canvas id="world-canvas" tabindex="0" aria-label="臺灣 3D 地圖。也可以使用縣市選單。"></canvas>
+      <div id="world-town-labels" class="world-town-labels" aria-hidden="true" hidden></div>
+      <div id="world-town-pins" class="world-labels world-town-pins" aria-label="地圖景點" hidden></div>
+      <div id="world-taichung-controls" class="world-taichung-controls" hidden>
+        <label><span id="world-town-label">區域</span> <select id="world-town-select"></select></label>
+        <button id="world-town-compass" type="button" aria-label="回到朝北視角"><span aria-hidden="true">↑</span> 北</button>
+        <button id="world-town-back" type="button" hidden>回地圖</button>
+        <button id="world-street-enter" type="button" hidden>走鹿港—福興</button>
+        <button id="world-visit-enter" type="button" hidden>到入口步行</button>
+      </div>
+      <div id="world-labels" class="world-labels" aria-label="場景中的地標"></div>
+      <aside class="world-hint">
+        <p id="world-help"></p>
+        <p id="world-status" role="status"></p>
+      </aside>
+      <button id="hospital-action" type="button" hidden></button>
+      <button id="world-visit-return" type="button" hidden>回地標總圖</button>
+      <p id="world-visit-compass" hidden></p>
+      <button id="world-street-toggle" type="button" aria-controls="world-street-map" aria-expanded="false" hidden>北向地圖</button>
+      <section class="world-street-map" id="world-street-map" aria-labelledby="world-street-title" hidden>
+        <header><h2 id="world-street-title">鹿港—福興北向地圖</h2><button id="world-street-close" type="button" aria-label="關閉北向地圖">關閉</button></header>
+        <canvas id="world-street-plan" width="360" height="239" role="img" aria-label="步道、鄉鎮交界及目前位置"></canvas>
+        <label for="world-street-target">目的地</label>
+        <select id="world-street-target"></select>
+        <button id="world-street-guide" type="button">沿步道前往</button>
+        <p>藍箭頭是你，橘線是建議路線，淡色帶是交界一帶。景點集中配置，街距採示意比例。</p>
+      </section>
+      <div id="world-fallback" class="world-fallback" hidden>
+        <h2>3D 場景目前無法顯示</h2>
+        <p>選一個縣市，可以開啟原有地標的圖文與教學操作。</p>
+      </div>
+      <a id="world-rail-geography" href="../knowledge-city.html?world=central&amp;point=old-taichung-station">進入臺中—彰化 3D 試走</a>
+      <div class="world-control" id="world-walk" hidden>
+        <div class="world-dpad" role="group" aria-label="移動方向">
+          <button type="button" data-move="up" aria-label="前進">↑</button>
+          <button type="button" data-move="left" aria-label="向左轉">←</button>
+          <button type="button" data-move="down" aria-label="後退">↓</button>
+          <button type="button" data-move="right" aria-label="向右轉">→</button>
+        </div>
+        <button type="button" id="world-run" aria-pressed="false">快跑</button>
+      </div>
+      <div id="world-camera" class="camera-actions" role="group" aria-label="3D 視角工具">
+        <button type="button" data-camera="turn-left" aria-label="向左轉視角">⟲</button>
+        <button type="button" data-camera="turn-right" aria-label="向右轉視角">⟳</button>
+        <button type="button" data-camera="far" aria-label="拉遠">−</button>
+        <button type="button" data-camera="near" aria-label="拉近">+</button>
+      </div>
+    </section>
+    <section id="world-stops" class="world-stops" aria-label="縣市地標" hidden>
+      <section id="world-taichung-panel" class="world-taichung-panel" aria-labelledby="world-town-title" hidden>
+        <div class="world-town-detail">
+          <h2 id="world-town-title" tabindex="-1"></h2>
+          <p id="world-town-note"></p>
+          <nav id="world-town-links" aria-label="選中景點的來源與入口"></nav>
+        </div>
+        <div id="world-town-places" class="world-town-places" aria-label="選擇近看的景點"></div>
+        <details class="world-town-sources">
+          <summary>圖資來源</summary>
+          <a id="world-town-boundary" href="https://data.gov.tw/dataset/84038">臺中市區界圖</a>
+          <a href="https://data.gov.tw/dataset/7777">觀光景點資料</a>
+          <a href="https://www.openstreetmap.org/copyright">建築輪廓與步道 © OpenStreetMap contributors（ODbL）</a>
+        </details>
+      </section>
+      <div id="world-stop-links" class="stop-links"></div>
+      <div id="world-mechanism" class="mechanism"></div>
+      <a id="world-city" href="../knowledge-city.html" hidden>進入知識島嶼</a>
+    </section>
+    <noscript><p>3D 探索需要 JavaScript。<a href="./">回臺灣總圖</a></p></noscript>
+  </main>
+  <dialog id="campus-room" aria-labelledby="campus-room-title">
+    <header>
+      <h2 id="campus-room-title">館內體驗</h2>
+      <form method="dialog"><button type="submit" autofocus>回館門口</button></form>
+    </header>
+    <iframe id="campus-experience" title="館內體驗"></iframe>
+  </dialog>
+  <dialog id="world-observation" aria-labelledby="observation-title">
+    <form method="dialog" class="observation-close"><button type="submit" aria-label="關閉地標觀察">關閉</button></form>
+    <p id="observation-county"></p>
+    <h2 id="observation-title"></h2>
+    <p id="observation-clue"></p>
+    <div class="observation-links">
+      <a id="observation-lesson">開啟原教學</a>
+      <a id="observation-source">公開參考資料</a>
+    </div>
+  </dialog>
+  <dialog id="hospital-exhibit" aria-labelledby="hospital-title">
+    <form method="dialog" class="observation-close"><button type="submit" aria-label="關閉教具，回到原站位">關閉</button></form>
+    <h2 id="hospital-title"></h2>
+    <section id="hospital-clinic" hidden>
+      <p>這是聲音示意，不是真人錄音或診斷訓練。</p>
+      <div class="hospital-listen" role="group" aria-label="胸前兩個聽診區">
+        <button type="button" data-listen="lung">肺區｜聽呼吸</button>
+        <button type="button" data-listen="heart">心臟區｜聽心音</button>
+      </div>
+      <p id="hospital-listen-status" role="status"></p>
+    </section>
+    <section id="hospital-heart" hidden>
+      <p>先找右心室，沿箭頭追到肺，再找回到左心房的血流。顏色表示相對含氧量，不是血液真的變成藍色。</p>
+      <button id="hospital-load-anatomy" type="button">操作既有 3D 人體模型</button>
+      <iframe id="hospital-anatomy" title="既有 3D 人體模型與循環教具" hidden></iframe>
+      <p><a href="./landmark.html?place=taipei-hospital">看簡易操作版</a> · <a href="https://www.nhlbi.nih.gov/health/heart/blood-flow">NHLBI｜心臟內的血流</a></p>
+    </section>
+    <p class="hospital-disclaimer">外觀參考<a href="https://www.ntuh.gov.tw/ntuh/Fpage.action?fid=7744">臺大醫院西址</a>。室內是虛構教學空間，非實際院區導覽。</p>
+  </dialog>
+</body>
+</html>

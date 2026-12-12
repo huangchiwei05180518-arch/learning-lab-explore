@@ -1,0 +1,26 @@
+/* Local to the highland story. Color is not used as a species identification. */
+.alpine-recall-prompt a { display:inline-flex;align-items:center;min-height:44px; }
+.alpine-photo-recall:not([open]) { display:none; }
+.alpine-photo-recall[open] { box-sizing:border-box;width:min(44rem,calc(100% - 1rem));max-height:94dvh;overflow:auto;padding:clamp(.65rem,2vw,1rem);border:1px solid #617c6b;border-radius:.7rem;background:#112322;color:#eaf1e8;margin:auto; }
+.alpine-photo-recall::backdrop { background:rgb(3 14 15/.82); }
+.alpine-recall-head { display:flex;align-items:center;justify-content:space-between;gap:.5rem; }
+.alpine-recall-head h2 { margin:0;font-size:clamp(1.15rem,3vw,1.5rem);line-height:1.3; }
+.alpine-photo-recall button { color:#ecf3e8;background:#263e35;border:1px solid #799181;min-height:44px;padding:.4rem .7rem;border-radius:.4rem;white-space:nowrap;font:inherit; }
+.alpine-photo-recall>img { display:block;width:100%;height:auto;max-height:min(57dvh,30rem);object-fit:contain;margin:.5rem auto; }
+.alpine-photo-recall>p { margin:.4rem 0 0;line-height:1.5;font-size:1rem; }
+.alpine-photo-recall>.alpine-recall-source { font-size:.875rem; }
+.alpine-photo-recall a { color:#c4dbbd;text-decoration:underline; }
+.alpine-photo-recall :focus-visible { outline:2px solid #f6d692;outline-offset:2px; }
+@media (max-width:700px) {
+  .reader-rail-pilot.book-ready .book-visible:has(>.alpine-recall-prompt) { padding-block:.45rem;gap:.4rem; }
+  .reader-rail-pilot.book-ready .book-visible:has(>.alpine-recall-prompt)>p { margin-block:.25rem;line-height:1.55;font-size:1rem; }
+}
+
+/* Keep the ridge observation, uncropped frame and interpretation together. */
+.alpine-ridge-photo>p { margin:0 0 .45rem;font-size:1rem;line-height:1.55; }
+@media (max-width:700px) {
+  .reader-rail-pilot.book-ready .book-visible:has(>.alpine-ridge-photo) { padding-block:.45rem;gap:.45rem; }
+  .reader-rail-pilot.book-ready .book-visible>.alpine-ridge-photo { width:100%;margin:0; }
+  .reader-rail-pilot.book-ready .book-visible>.alpine-ridge-photo img { max-height:clamp(8rem,29dvh,16rem);object-fit:contain; }
+  .reader-rail-pilot.book-ready .book-visible:has(>.alpine-ridge-photo)>p { margin:0;font-size:1rem;line-height:1.55; }
+}

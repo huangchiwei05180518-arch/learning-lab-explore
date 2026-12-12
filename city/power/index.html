@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="用五個短步驟看懂電能怎麼從發電送到你家燈具。">
+<title>點亮一盞燈｜知識島嶼・電力教育站</title>
+<link rel="stylesheet" href="./power-station.css">
+<script defer src="../../experiment-search-return.js?v=2"></script>
+<link rel="stylesheet" href="/learning-lab-explore/experiment-embed.css?v=1"><script src="/learning-lab-explore/experiment-embed.js?v=1" defer></script></head>
+<body class="kc-power-page">
+<main class="kc-power" data-power-station data-stage="generation">
+  <svg class="power-symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="kc-power-generation" viewBox="0 0 48 48">
+      <path d="M6 40h36M13 40V24l9 4v-5l10 5v12M34 40V17h6v23M16 34h3m5 0h3M11 12h11m-5-5v10M38 12h2" />
+    </symbol>
+    <symbol id="kc-power-transmission" viewBox="0 0 48 48">
+      <path d="M10 41h28M16 41l6-30h4l6 30M11 17h26M9 23h30M10 17v4m28-4v4M19 29l10 6m0-6-10 6M9 23v4m30-4v4" />
+    </symbol>
+    <symbol id="kc-power-substation" viewBox="0 0 48 48">
+      <rect x="7" y="11" width="34" height="28" rx="4"/><path d="M3 23h10a4 4 0 1 1 0 8M45 23H35a4 4 0 1 0 0 8M23 18v17m4-17v17" />
+    </symbol>
+    <symbol id="kc-power-distribution" viewBox="0 0 48 48">
+      <path d="M24 8v29M10 31v-8h28v8M10 38h1m13 0h1m13 0h1M24 8h1" />
+      <circle cx="10" cy="36" r="4"/><circle cx="24" cy="36" r="4"/><circle cx="38" cy="36" r="4" />
+    </symbol>
+    <symbol id="kc-power-fixture" viewBox="0 0 48 48">
+      <path d="M24 4v4m15 4-3 3M9 12l3 3M7 25h4m26 0h4M19 40h10m-8 4h6M18 35c0-6-5-6-5-12a11 11 0 1 1 22 0c0 6-5 6-5 12z" />
+    </symbol>
+  </svg>
+
+  <header class="power-intro">
+    <p class="power-eyebrow"><span>知識島嶼</span><span>電力教育站</span></p>
+    <h1>點亮一盞燈</h1>
+    <a href="../../articles.html?q=%E9%9B%BB%E5%8A%9B%E6%95%99%E5%AD%B8&amp;content=experiment#found-experiment-city-power-five-stations" data-experiment-search-return>在實驗室查看此實驗</a>
+    <p>燈具不直接接到電廠。跟著五個站點，看看電能如何送到我們家。</p>
+  </header>
+
+  <section class="power-board" aria-label="電能旅程">
+    <ol class="power-route" role="list" aria-label="從發電到燈具的五個站點">
+      <li data-power-stage="generation" aria-current="step"><svg aria-hidden="true"><use href="#kc-power-generation"/></svg><span>發電</span></li>
+      <li data-power-stage="transmission"><svg aria-hidden="true"><use href="#kc-power-transmission"/></svg><span>輸電</span></li>
+      <li data-power-stage="substation"><svg aria-hidden="true"><use href="#kc-power-substation"/></svg><span>變電</span></li>
+      <li data-power-stage="distribution"><svg aria-hidden="true"><use href="#kc-power-distribution"/></svg><span>配電</span></li>
+      <li data-power-stage="fixture"><svg aria-hidden="true"><use href="#kc-power-fixture"/></svg><span>燈具</span></li>
+    </ol>
+
+    <div class="power-note">
+      <div data-power-status role="status" aria-live="polite" aria-atomic="true">
+        <p class="power-step" data-power-step>第 1 站，共 5 站 · 發電</p>
+        <h2 data-power-title>把其他能量轉成電能</h2>
+        <p data-power-body>發電機可以把轉動轉成電能，太陽能板也可直接把光能轉成電能。送往遠方前，通常會先升高電壓。</p>
+      </div>
+      <button class="power-next" data-power-next hidden type="button">下一站：輸電</button>
+    </div>
+
+    <noscript><p class="power-fallback">遠距輸電使用較高電壓；變電所調整電壓；配電把電分送到街區，並可再降壓；燈具最後把電能轉成光和熱。</p></noscript>
+  </section>
+  <p class="power-disclaimer">這是為教學簡化的電能路徑，不對應任何現實電網或設施。本站為知識島嶼原創，並非台電官方展區。</p>
+  <details class="power-sources">
+    <summary>參考來源</summary>
+    <p>科普展示參考<a href="https://service.taipower.com.tw/dsone/about">台電「電幻1號所」公開展覽介紹</a>；流程參考<a href="https://www.eia.gov/energyexplained/electricity/delivery-to-consumers.php">美國能源資訊管理局：電力如何送到消費者</a>。圖解為原創。</p>
+  </details>
+</main>
+<script type="module" src="./power-station.mjs"></script>
+</body>
+</html>

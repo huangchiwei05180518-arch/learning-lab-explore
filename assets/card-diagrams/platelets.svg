@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 480" role="img" aria-labelledby="t d">
+<title id="t">血小板如何形成暫時的塞子</title><desc id="d">受傷前小圓盤在血管內流動。破口旁血小板黏附並伸出突起。更多血小板聚在破口，紫線示意纖維蛋白逐步加固。</desc>
+<defs>
+ <g id="disk"><ellipse rx="18" ry="8" fill="#ffd383" stroke="#9a4c24" stroke-width="3"/><path d="M-10-2Q0-5 10-2" fill="none" stroke="#fff2c7" stroke-width="2"/></g>
+ <g id="active">
+  <path d="M-13-5-24-13M-10-11-13-22M6-11 14-20M11-5 24-8M10 6 21 12M0 10 2 21M-9 7-18 15" fill="none" stroke="#a5562a" stroke-linecap="round" stroke-width="3"/>
+  <ellipse rx="13" ry="11" fill="#ffd383" stroke="#9a4c24" stroke-width="3"/>
+ </g>
+ <path id="wall" d="M36 282H272" stroke="#af4d54" stroke-width="14" stroke-linecap="round"/>
+ <path id="break" d="M36 282H122L137 300M173 302L187 282H272" fill="none" stroke="#af4d54" stroke-width="14" stroke-linecap="round"/>
+</defs>
+<rect width="960" height="480" fill="#fff1e8"/>
+<g font-family="system-ui, 'Noto Sans TC', sans-serif" font-weight="700">
+ <text x="480" y="61" text-anchor="middle" font-size="39" fill="#582734">血小板怎麼先堵住破口？</text>
+ <g fill="#fff8f0" stroke="#ddb6b0" stroke-width="2"><rect x="22" y="88" width="288" height="317" rx="20"/><rect x="336" y="88" width="288" height="317" rx="20"/><rect x="650" y="88" width="288" height="317" rx="20"/></g>
+ <g font-size="28" fill="#5f343d" text-anchor="middle"><text x="166" y="142">平時：小圓盤</text><text x="480" y="142">受傷：黏附、變形</text><text x="794" y="142">聚集：堵住破口</text></g>
+</g>
+<g stroke="#db9495" stroke-width="10" stroke-linecap="round"><path d="M36 185H272"/><path d="M350 185H586"/><path d="M664 185H900"/></g>
+<g><use href="#wall"/><use href="#break" x="314"/><use href="#break" x="628"/></g>
+<g><use href="#disk" x="81" y="221"/><use href="#disk" x="151" y="249" transform="rotate(-10 151 249)"/><use href="#disk" x="223" y="217" transform="rotate(9 223 217)"/>
+<use href="#disk" x="401" y="220"/><use href="#active" x="459" y="274"/><use href="#active" x="496" y="268"/>
+<use href="#active" x="756" y="278"/><use href="#active" x="786" y="279"/><use href="#active" x="816" y="280"/><use href="#active" x="775" y="254"/><use href="#active" x="806" y="253"/>
+<g stroke="#8b619b" stroke-width="3.5" fill="none" opacity=".94"><path d="M742 285L765 254 810 285 824 255M750 268L791 295 820 270 773 246M760 292L804 247 825 285"/></g></g>
+<g font-family="system-ui, 'Noto Sans TC', sans-serif" text-anchor="middle" font-size="22" fill="#643c43"><text x="165" y="364">在血液中流動</text><text x="480" y="364">伸出細小突起</text><text x="795" y="364">纖維蛋白網加固</text></g>
+<text x="929" y="448" text-anchor="end" font-family="system-ui, sans-serif" font-size="19" fill="#75575a">原創示意 · 不按比例</text>
+</svg>

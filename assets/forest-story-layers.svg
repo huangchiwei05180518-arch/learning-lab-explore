@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 650" role="img" aria-labelledby="t d"><title id="t">沿海拔上升的森林概略變化</title><desc id="d">由下往上依次畫出闊葉林、闊葉與針葉共同生長的混生林、針葉林，區段以漸變色相連而非硬邊界。箭頭指向海拔升高。這是概略趨勢，不是固定高度分界。</desc><defs><marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#286b83"/></marker></defs><rect width="600" height="650" rx="22" fill="#edf3ea"/><g font-family="sans-serif" font-size="32" fill="#173f33">
+<defs><linearGradient id="bands" x1="0" y1="1" x2="0" y2="0"><stop stop-color="#a6caa0"/><stop offset=".48" stop-color="#a0bda8"/><stop offset="1" stop-color="#bdd2d5"/></linearGradient></defs>
+<text x="30" y="48" font-weight="bold">沿海拔上升：概略趨勢</text>
+<rect x="125" y="82" width="447" height="490" rx="22" fill="url(#bands)"/>
+<path d="M65 554V106" stroke="#286b83" stroke-width="8" marker-end="url(#arrow)"/><text x="20" y="265">海</text><text x="20" y="309">拔</text><text x="20" y="353">升</text><text x="20" y="397">高</text>
+<g fill="#376650"><path d="M190 113L156 186H224Z M259 112L225 186H293Z M190 146L148 212H232Z M259 146L217 212H301Z"/></g><text x="341" y="183">針葉林</text>
+<g fill="#4f805b"><circle cx="191" cy="317" r="36"/><circle cx="235" cy="300" r="29"/></g><path d="M277 270L238 346H316Z" fill="#376650"/><text x="341" y="318">混生林</text>
+<g fill="#5b925f"><circle cx="184" cy="464" r="35"/><circle cx="230" cy="448" r="34"/><circle cx="270" cy="474" r="31"/></g><text x="341" y="475">闊葉林</text>
+<path d="M151 242Q240 228 325 244T547 239M151 390Q240 405 325 389T547 397" fill="none" stroke="#fff" stroke-width="4" stroke-dasharray="5 9"/>
+<text x="39" y="613">林型會交錯，沒有整齊分界</text></g></svg>

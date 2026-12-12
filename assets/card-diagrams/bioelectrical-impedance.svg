@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 448" role="img" aria-labelledby="t d">
+<title id="t">手腳的電極如何做身體組成估算</title><desc id="d">左側是站在分析儀上的人，手和腳都有電極。右側以儀器螢幕示意量到的是阻抗，身體組成是推估的結果。</desc>
+<rect width="720" height="448" fill="#122d30"/><rect x="33" y="30" width="654" height="388" rx="27" fill="#1b3d40"/>
+<g fill="none" stroke="#b8d1c6" stroke-linecap="round" stroke-width="17"><path d="M223 151v97m0-81-64 45m64-45 64 45m-64 36-30 90m30-90 30 90"/><circle cx="223" cy="111" r="25" fill="#b8d1c6" stroke="none"/></g>
+<rect x="133" y="344" width="179" height="21" rx="8" fill="#86a399"/><path d="M158 223v45h130v-45m-94 115v-35h59v35" stroke="#f7ba69" fill="none" stroke-width="4" stroke-dasharray="6 7"/>
+<g fill="#f7ba69"><circle cx="156" cy="214" r="10"/><circle cx="290" cy="214" r="10"/><circle cx="193" cy="342" r="10"/><circle cx="253" cy="342" r="10"/></g>
+<path d="M307 238h85" stroke="#f7ba69" stroke-width="4" stroke-dasharray="5 8"/><path d="m383 231 10 7-10 7" fill="none" stroke="#f7ba69" stroke-width="4"/>
+<rect x="402" y="127" width="239" height="204" rx="15" fill="#102629" stroke="#8dc4af" stroke-width="2"/>
+<g font-family="system-ui,sans-serif" fill="#e7f4e9"><text x="426" y="174" font-size="24">直接量：阻抗</text><path d="M427 215h32l9-14 12 26 10-14h126" stroke="#f7ba69" stroke-width="3" fill="none"/><text x="426" y="273" font-size="24">模型估：身體組成</text></g>
+</svg>

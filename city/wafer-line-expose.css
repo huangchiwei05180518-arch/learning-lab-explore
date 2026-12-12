@@ -1,0 +1,75 @@
+/* City-only compact production stations; the independent alignment page is unchanged. */
+.wf-line[data-wafer-stage=expose] .wf-line-expose-notes {margin-block:.4rem 0;font-size:.83rem}
+.wf-line-expose-notes summary {cursor:pointer;font-weight:700;min-height:30px;align-content:center}
+.wf-line .wf-line-card {min-height:44px;text-align:start}
+.wf-line-expose-more {margin-block:.35rem .6rem}
+.wf-line-expose-more [data-wf=reason] {display:block;margin:.3rem 0}
+.wf-line-expose-more [data-wf=reset] {min-height:44px}
+@media (max-width:700px) {
+  .scene > #city-place-controls[data-city-open-exhibit]:has(.wf-line:is([data-wafer-stage=expose],[data-wafer-stage=inspect])) {
+    scroll-margin-block-start:clamp(84px,25dvh,160px);
+  }
+  .scene:not(:fullscreen):not(.scene-expanded):has(> #city-place-controls[data-city-open-exhibit]:not([hidden]) .wf-line:is([data-wafer-stage=expose],[data-wafer-stage=inspect])) .viewer.walking {
+    height:clamp(104px,25dvh,160px);min-height:0
+  }
+  .wf-line:is([data-wafer-stage=expose],[data-wafer-stage=inspect]) {padding:.5rem;line-height:1.28}
+  .wf-line:is([data-wafer-stage=expose],[data-wafer-stage=inspect]) :is(.wf-line-kicker,.wf-line-asset,.wf-line-caption,.wf-line-next) {display:none}
+  .wf-line:is([data-wafer-stage=expose],[data-wafer-stage=inspect]) .wf-line-title {font-size:1.04rem;margin:0}
+  .wf-line:is([data-wafer-stage=expose],[data-wafer-stage=inspect]) .wf-line-part {padding:.18rem .35rem;gap:.32rem;margin:.28rem 0}
+  .wf-line:is([data-wafer-stage=expose],[data-wafer-stage=inspect]) .wf-line-id {font-size:.79rem;margin:0}
+  .wf-line:is([data-wafer-stage=expose],[data-wafer-stage=inspect]) .wf-line-workpiece {flex-basis:1rem;width:1rem;height:1rem}
+  .wf-line[data-wafer-stage=expose] .wf-overlay {padding:.25rem .35rem}
+  .wf-line[data-wafer-stage=expose] .wf-work {grid-template-columns:minmax(76px,.8fr) minmax(0,1.5fr);gap:.44rem;align-items:center}
+  .wf-line[data-wafer-stage=expose] .wf-figure svg {max-height:82px}
+  .wf-line[data-wafer-stage=expose] .wf-value {flex-wrap:wrap;justify-content:space-between;gap:1px 4px;font-size:.74rem;line-height:1.16}
+  .wf-line[data-wafer-stage=expose] .wf-ticks {display:none}
+  .wf-line[data-wafer-stage=expose] .wf-result {padding:.09rem .27rem;margin:0;border-left-width:3px}
+  .wf-line[data-wafer-stage=expose] .wf-result b {font-size:.74rem;line-height:1.17}
+  .wf-line:is([data-wafer-stage=expose],[data-wafer-stage=inspect]) .wf-line-main {margin:.36rem 0 .14rem;width:100%}
+  .wf-line:is([data-wafer-stage=expose],[data-wafer-stage=inspect]) .wf-line-notes {margin-top:.1rem}
+}
+@media (max-width:700px) and (max-height:430px) {
+  .scene > #city-place-controls[data-city-open-exhibit]:has(.wf-line:is([data-wafer-stage=expose],[data-wafer-stage=inspect])) {scroll-margin-block-start:79px}
+  .scene:not(:fullscreen):not(.scene-expanded):has(> #city-place-controls[data-city-open-exhibit]:not([hidden]) .wf-line:is([data-wafer-stage=expose],[data-wafer-stage=inspect])) .viewer.walking {height:96px}
+  #city-place-controls:has(.wf-line:is([data-wafer-stage=expose],[data-wafer-stage=inspect])) {gap:3px;padding-block:4px}
+  .wf-line:is([data-wafer-stage=expose],[data-wafer-stage=inspect]) {display:grid;grid-template-columns:minmax(0,max-content) minmax(0,1fr);column-gap:.5rem}
+  .wf-line:is([data-wafer-stage=expose],[data-wafer-stage=inspect]) > * {grid-column:1/-1}
+  .wf-line:is([data-wafer-stage=expose],[data-wafer-stage=inspect]) .wf-line-title {grid-column:1;grid-row:1;align-self:center}
+  .wf-line:is([data-wafer-stage=expose],[data-wafer-stage=inspect]) .wf-line-part {grid-column:2;grid-row:1;margin:0;justify-self:start}
+  .wf-line[data-wafer-stage=expose] .wf-line-align {margin-top:.25rem}
+  .wf-line[data-wafer-stage=expose] .wf-figure svg {max-height:63px}
+
+}
+
+@media (min-width:480px) and (max-width:700px) and (max-height:430px) {
+  /* Put Close in the same top row as the numbered station instead of a second title row. */
+  #city-place-controls:has(.wf-line:is([data-wafer-stage=expose],[data-wafer-stage=inspect])) > .city-drawer-head {
+    position:absolute;top:9px;right:17px;padding:0;background:transparent
+  }
+  #city-place-controls:has(.wf-line:is([data-wafer-stage=expose],[data-wafer-stage=inspect])) > .city-drawer-head h2 {
+    position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap
+  }
+  .wf-line:is([data-wafer-stage=expose],[data-wafer-stage=inspect]) .wf-line-part {margin-right:57px}
+  .wf-line[data-wafer-stage=expose] .wf-value {padding-inline-end:55px}
+  .wf-line[data-wafer-stage=expose] .wf-line-align {margin-top:.48rem}
+}
+
+.wf-line-probe-notes {font-size:.83rem;margin-top:.23rem}
+.wf-line-probe-notes summary {cursor:pointer;min-height:32px;align-content:center;font-weight:700}
+.wf-line[data-wafer-stage=inspect] .wf-line-caption {display:none}
+@media (max-width:700px) {
+  body:has(#city-place-controls[data-city-open-exhibit]:not([hidden]) .wf-line:is([data-wafer-stage=expose],[data-wafer-stage=inspect])) {
+    overflow-anchor:none
+  }
+  .wf-line:is([data-wafer-stage=expose],[data-wafer-stage=inspect]) .wf-line-ready {font-size:.79rem}
+  .wf-line[data-wafer-stage=inspect] .wf-probe-map {margin-top:.3rem;padding:.32rem .36rem}
+  .wf-line[data-wafer-stage=inspect] .wf-probe-grid {gap:.18rem;margin:.23rem 0 .03rem}
+  .wf-line[data-wafer-stage=inspect] .wf-probe-grid li {padding:.12rem .14rem;font-size:.73rem;line-height:1.25}
+  .wf-line[data-wafer-stage=inspect] .wf-probe-selection {margin:0;font-size:.79rem}
+}
+@media (min-width:480px) and (max-width:700px) and (max-height:430px) {
+  .wf-line[data-wafer-stage=inspect] .wf-line-main {margin-top:.6rem}
+  .wf-line[data-wafer-stage=inspect][data-wafer-probe-result=true] {grid-template-columns:minmax(12rem,1fr) minmax(0,1.2fr)}
+  .wf-line[data-wafer-stage=inspect][data-wafer-probe-result=true] .wf-line-ready {grid-column:1;grid-row:2;align-self:start;margin:.65rem .25rem 0 0}
+  .wf-line[data-wafer-stage=inspect][data-wafer-probe-result=true] .wf-probe-map {grid-column:2;grid-row:2;margin-top:.65rem}
+}

@@ -1,0 +1,42 @@
+/* Pilot media roles: preserve source framing; diagrams are not photo crops. */
+.reader-rail-pilot figure.photo{max-width:100%;margin:24px auto}
+.reader-rail-pilot figure.photo img{display:block;width:100%;height:auto;object-fit:contain;max-height:560px}
+.reader-rail-pilot figure.portrait-photo{max-width:420px}
+.reader-rail-pilot .leaf-comparison{margin-inline:auto;align-items:start}
+.reader-rail-pilot .leaf-comparison figure.photo{width:100%;margin:16px 0}
+.reader-rail-pilot figure.photo:has(img.teaching-diagram){max-width:560px}
+.reader-rail-pilot figure.photo img.teaching-diagram{max-height:none}
+.reader-rail-pilot figcaption{font-size:14px;line-height:1.65}
+@media(max-width:700px){.reader-rail-pilot figure.photo{max-width:100%;margin:20px auto}.reader-rail-pilot figure.photo img{max-height:none}.reader-rail-pilot figure.portrait-photo{max-width:380px}.reader-rail-pilot .leaf-comparison{grid-template-columns:1fr}.reader-rail-pilot figcaption{font-size:14px}}
+
+.reader-rail-pilot .pilot-zoom{display:block;margin:8px 0 0 auto;padding:8px 12px;min-height:44px;border:1px solid currentColor;border-radius:8px;background:transparent;color:inherit;font:inherit;cursor:pointer}
+.pilot-image-dialog{max-width:94vw;max-height:92dvh;padding:16px;border-radius:12px;background:#f9f6ed;color:#193b32}
+.pilot-image-dialog::backdrop{background:#000a}
+.pilot-image-dialog>button{position:sticky;top:0;display:block;margin-left:auto;padding:10px;min-height:44px;background:#193b32;color:white;border:0;border-radius:8px}
+.pilot-image-dialog img,.pilot-image-dialog svg{display:block;max-width:100%;width:auto;max-height:78dvh;height:auto;margin:auto}
+.pilot-image-dialog svg{width:min(900px,85vw)}
+/* Enlargement is independent of the article preview's height/width limits. */
+.pilot-image-dialog{box-sizing:border-box;width:calc(100vw - 24px);max-width:1400px;height:auto;max-height:94dvh;padding:12px;overflow:auto}
+.pilot-image-dialog .pilot-image-viewport{--image-height-limit:calc(94dvh - 130px);width:100%;overflow:auto;max-height:var(--image-height-limit);overscroll-behavior:contain}
+.pilot-image-dialog .pilot-image-viewport>img,.pilot-image-dialog .pilot-image-viewport>svg{box-sizing:border-box;display:block;width:100%;max-width:none;height:auto;max-height:none;margin:0;object-fit:contain}
+.pilot-image-dialog .pilot-image-viewport.show-detail>img,.pilot-image-dialog .pilot-image-viewport.show-detail>svg{width:var(--detail-width);min-width:100%}
+.pilot-image-dialog>button{display:inline-block;position:static;margin:0 8px 10px 0;font-size:16px}
+
+/* Keep standalone callouts aligned with the chapter text. */
+.reader-rail-pilot main :is(details.forest-aside,details.practice,details.forest-extension,.quiz){box-sizing:border-box;width:100%;max-width:var(--article-width);margin-inline:auto}
+.reader-rail-pilot main :is(details.forest-aside,details.practice,details.forest-extension,.quiz)>:is(p,h2,h3){max-width:none;margin-left:0;margin-right:0}
+
+/* Zoom affordance on the visual; original SVG/canvas gestures are not intercepted. */
+.reader-rail-pilot .pilot-media-frame{position:relative;min-width:0}
+.reader-rail-pilot .pilot-media-frame>a{display:block}
+.reader-rail-pilot .pilot-media-frame>.pilot-zoom{position:absolute;z-index:2;top:8px;right:8px;display:grid;place-items:center;width:44px;height:44px;min-height:44px;padding:10px;margin:0;border:1px solid #ffffff70;border-radius:50%;background:#142922b8;color:#fff;line-height:1;box-shadow:0 1px 5px #0003;cursor:pointer}
+.reader-rail-pilot .pilot-media-frame>.pilot-zoom svg{display:block;width:22px;height:22px;max-height:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
+.reader-rail-pilot .pilot-photo-trigger{cursor:zoom-in}
+.reader-rail-pilot :is(.pilot-photo-trigger,.pilot-zoom):focus-visible{outline:3px solid #efad55;outline-offset:3px}
+.reader-rail-pilot .pilot-media-frame>.pilot-zoom:hover{background:#142922ee}
+
+/* 「符合視窗」 shows the entire observation, also for a tall field photograph.
+   The default detail view retains its original zoom and two-axis scrolling. */
+.pilot-image-dialog .pilot-image-viewport:not(.show-detail)>:is(img,svg){
+  max-width:100%;max-height:var(--image-height-limit);object-fit:contain;
+}

@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>《迴帶》｜莫比烏斯帶實驗</title>
+<meta name="description" content="在 3D 模型上追蹤莫比烏斯帶的邊，比較走一圈與兩圈的位置。">
+<link rel="stylesheet" href="city/city.css?v=ribbon-edge-lab-1">
+<link rel="stylesheet" href="city/ribbon-experiment.css?v=1">
+<script src="experiment-search-return.js" defer></script>
+<script type="module" src="city/ribbon-experiment.js?v=1"></script>
+<link rel="stylesheet" href="/learning-lab-explore/experiment-embed.css?v=1"><script src="/learning-lab-explore/experiment-embed.js?v=1" defer></script></head>
+<body>
+<main class="ribbon-lab">
+<header><div><p>互動知識實驗室</p><h1>《迴帶》｜莫比烏斯帶</h1></div><a href="articles.html?content=experiment#search" data-experiment-search-return>回實驗列表</a></header>
+<div class="ribbon-work">
+<figure class="ribbon-model">
+<div id="ribbon-lab-stage" class="ribbon-stage" hidden>
+<canvas id="ribbon-lab-canvas" role="img" aria-label="3D 莫比烏斯帶，白環標起點，青色圓點沿亮邊移動"></canvas>
+<span id="ribbon-lab-start" class="ribbon-trace-start" aria-hidden="true"></span>
+<span id="ribbon-lab-marker" class="ribbon-trace-dot" aria-hidden="true"></span>
+</div>
+<img id="ribbon-lab-fallback" src="city/ribbon.webp" alt="金銅色莫比烏斯帶雕塑" width="760" height="570">
+<figcaption>白環是起點，青色點沿同一條邊前進。</figcaption>
+</figure>
+<section class="ribbon-action" aria-label="模型操作">
+<p>繞環身一圈，圓點會回到白環嗎？先猜，再讓它走。</p>
+<button id="ribbon-lab-advance" type="button" class="ribbon-trace-action" hidden>沿邊走一圈</button>
+<p id="ribbon-lab-status" class="ribbon-trace-status" role="status">正在準備 3D 模型…</p>
+<label id="ribbon-lab-angle-label" hidden>轉動模型 <input id="ribbon-lab-angle" type="range" min="-180" max="180" step="5" value="0"></label>
+</section>
+</div>
+</main>
+</body>
+</html>

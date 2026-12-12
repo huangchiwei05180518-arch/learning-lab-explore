@@ -1,0 +1,288 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>知識島嶼｜互動知識實驗室</title>
+  <meta name="description" content="從中央廣場走進實驗樓、博物館、教學醫院和臺灣生態步道，也能從觀月台飛往太陽系。">
+  <link rel="stylesheet" href="quantum.css">
+  <link rel="stylesheet" href="article-card-return.css">
+  <link rel="stylesheet" href="city/city.css?v=city-bia-visible-4">
+  <link rel="stylesheet" href="city/overlay.css?v=city-wafer-overlay-1">
+  <link rel="stylesheet" href="city/wafer-line.css?v=city-wafer-line-1-probe-compact-1">
+  <link rel="stylesheet" href="city/wafer-line-expose.css?v=wafer-inspection-card-1">
+  <script type="importmap">{"imports":{"three":"./vendor/three.module.js"}}</script>
+  <script src="quantum.js?v=electron-3d-1" defer></script>
+  <script src="quantum-graph-data.js?v=2" defer></script>
+  <script src="knowledge-card-data.js" defer></script>
+  <script src="knowledge-article-index.js" defer></script>
+  <script src="content-catalog.js?v=shared-catalogue-1" defer></script>
+  <script src="mountain-bands-data.js" defer></script>
+  <script src="content-route-data.js" defer></script><script src="article-card-return.js" defer></script>
+  <script src="experiment-search-return.js?v=city-teaching-1" defer></script>
+  <script type="module" src="city/city.js?v=island-name-1"></script>
+  <link rel="stylesheet" href="city/power/embed/city-station.css?v=city-power-compact-1">
+  <link rel="stylesheet" href="city/shadow/embed.css?v=city-museum-shadow-1-short-1">
+  <link rel="stylesheet" href="city/island-handoff.css">
+  <link rel="stylesheet" href="city/geography.css?v=rail-window-1">
+<link rel="stylesheet" href="/learning-lab-explore/experiment-embed.css?v=1"><script src="/learning-lab-explore/experiment-embed.js?v=1" defer></script></head>
+<body class="city-page">
+  <header class="mast"><div class="mast-inner">
+    <a class="brand" href="index.html"><span class="brand-icon" aria-hidden="true"><i></i><i></i><i></i></span>互動知識實驗室</a>
+    <nav aria-label="網站"><a href="explore.html">探索導覽</a><a href="articles.html">搜尋</a></nav>
+  </div></header>
+  <main class="city-shell">
+    <header class="city-title"><div><p class="eyebrow" lang="en">Knowledge Island</p><h1>知識島嶼</h1><a data-experiment-search-return hidden>回搜尋結果</a></div>
+      <p>從中央廣場開始漫步，或直接選下方的場館。</p>
+    </header>
+    <header class="focused-title"><div><p class="eyebrow">互動知識實驗室</p><h1 id="focused-title"></h1></div><a id="focused-back" href="articles.html?content=experiment#search">回實驗列表</a></header>
+    <section class="scene" id="city-scene" aria-label="沉浸園區">
+      <div class="viewer" id="viewer">
+        <img class="poster" id="view-poster" src="city/park.webp" width="1400" height="720" alt="從廣場望向兩館，物理實驗樓在左，博物館在右。">
+        <canvas id="world" tabindex="0" aria-describedby="view-help" aria-label="園區 3D 視野，可用方向鍵移動、拖曳轉向" hidden></canvas>
+        <div id="city-study-view" hidden></div>
+        <div class="geo-world" id="geo-world" hidden>
+          <canvas id="geo-view" tabindex="0" aria-label="臺中—彰化 3D 場景"></canvas>
+          <div class="geo-hud">
+            <strong id="geo-location"></strong><span id="geo-status" role="status"></span>
+          </div>
+          <div class="geo-actions" id="geo-actions">
+            <button id="geo-action" type="button" hidden></button>
+            <button id="geo-turn" type="button" hidden>轉動車臺</button>
+            <a id="geo-lesson" href="/learning-lab-explore/knowledge-island/landmark.html?place=changhua-roundhouse&amp;from=city-geography" hidden>讀扇形車庫教學</a>
+          </div>
+          <div class="geo-ride-windows" id="geo-ride-windows" role="group" aria-label="車上視角與行車" hidden>
+            <button type="button" data-ride-view="left" aria-pressed="false">左窗</button>
+            <button type="button" data-ride-view="front" aria-pressed="false">前窗</button>
+            <button type="button" data-ride-view="right" aria-pressed="true">右窗</button>
+            <button type="button" data-ride-view="overview" aria-pressed="false">路線俯瞰</button>
+            <button type="button" id="geo-ride-pause" aria-pressed="false">暫停看風景</button>
+          </div>
+          <div class="geo-pad" id="geo-pad" aria-label="步行控制">
+            <button type="button" data-geo-key="left" aria-label="向左轉">↶</button>
+            <button type="button" data-geo-key="forward" aria-label="前進">↑</button>
+            <button type="button" data-geo-key="back" aria-label="後退">↓</button>
+            <button type="button" data-geo-key="right" aria-label="向右轉">↷</button>
+          </div>
+        </div>
+        <span class="geo-station-label" id="geo-station-label" aria-hidden="true" hidden>現役臺中車站</span>
+        <button type="button" class="bia-machine-pin" id="bia-machine-pin" hidden>身體組成分析儀</button>
+        <button class="geo-map-toggle" id="geo-map-toggle" type="button" aria-expanded="false" aria-controls="geo-map" hidden>北向地圖</button>
+        <section class="geo-map" id="geo-map" aria-labelledby="geo-map-heading" hidden>
+          <header><h2 id="geo-map-heading">北向地圖</h2><button id="geo-map-close" type="button" aria-label="關閉北向地圖">關閉</button></header>
+          <div class="geo-map-controls">
+            <label for="geo-destination">目的地</label>
+            <select id="geo-destination"></select>
+            <button id="geo-route" type="button" aria-pressed="false">開啟建議路線</button>
+          </div>
+          <canvas id="geo-map-canvas" width="420" height="230" role="img" aria-label="步道路網、目前位置和面朝方向"></canvas>
+          <p id="geo-map-direction"></p>
+          <p id="geo-map-note"></p>
+          <a href="/learning-lab-explore/knowledge-island/world.html?county=B" id="geo-atlas">查看 3D 臺灣總圖</a>
+        </section>
+        <div class="city-sports-ball" id="city-sports-ball" aria-hidden="true" hidden></div>
+        <div class="city-sports-feedback"><div id="city-sports-meter-shell" hidden><div class="city-sports-good"></div><div id="city-sports-needle"></div><progress id="city-sports-meter" max="1" value="0" aria-label="投籃力度"></progress></div><p id="city-sports-result" role="status" hidden></p></div>
+        <div class="location"><i></i><span id="location" role="status">中央廣場</span></div>
+        <button id="plaza" class="plaza-button" type="button" hidden>回廣場總覽</button>
+        <button id="scene-fullscreen" class="scene-fullscreen" type="button" aria-pressed="false">全螢幕</button>
+        <div class="markers" id="markers" hidden>
+          <button data-go="physics" class="pin physics-pin"><i></i>物理實驗樓</button>
+          <button data-go="museum" class="pin museum-pin"><i></i>博物館</button>
+          <button data-go="sports" class="pin sports-pin" data-edge-shortcut><i aria-hidden="true"></i><span><span class="sports-west">西側・</span>體育館</span></button>
+        </div>
+        <div id="city-observation-pins" class="city-observation-pins" aria-label="眼前的觀察物件" hidden></div>
+        <div class="city-hud" aria-label="探索選單">
+          <button id="city-map-toggle" type="button" aria-expanded="false" aria-controls="city-map" hidden>地圖</button>
+          <button id="city-place-toggle" type="button" aria-expanded="false" aria-controls="city-place-controls" hidden>觀察</button>
+          <button id="city-flight-toggle" type="button" aria-pressed="false" title="連按兩下空白鍵" hidden>飛行</button>
+        </div>
+        <div class="viewer-bottom">
+          <button class="walk-button" id="walk" hidden>開始漫步 <b aria-hidden="true">↗</b></button>
+          <div class="rail-controls" id="rail-controls" hidden>
+            <p id="rail-live" role="status" hidden></p>
+            <button class="action-button" id="rail-action" type="button" hidden></button>
+          </div>
+          <button class="action-button" id="geo-city-board" type="button" hidden>搭區間車往彰化</button>
+          <button class="action-button" id="near-action" hidden>操作展項</button>
+          <button class="action-button" type="button" id="bia-look" hidden>看向分析儀</button>
+          <button class="action-button" id="city-place-action" type="button" hidden></button>
+          <div id="city-flight-controls" class="city-flight-controls" aria-label="飛行高度" hidden>
+            <button data-key="rise" type="button" aria-label="升高">升高</button>
+            <button data-key="sink" type="button" aria-label="降低">降低</button>
+          </div>
+          <div class="pad" aria-label="移動與轉向" hidden>
+            <button data-key="up" aria-label="前進">↑</button>
+            <button data-key="left" aria-label="向左轉">↶</button><button data-key="down" aria-label="後退">↓</button><button data-key="right" aria-label="向右轉">↷</button>
+          </div>
+        </div>
+      </div>
+      <section id="city-rail-tour" class="scene-tools city-rail-tour" aria-label="臺中到彰化的鐵道試走" hidden>
+        <p id="city-rail-tour-note" role="status"></p>
+        <div class="city-rail-tour-actions">
+          <button type="button" id="city-rail-tour-out" data-rail-guide="out">沿線走到彰化</button>
+          <button type="button" id="city-rail-tour-back" data-rail-guide="back">沿原路回舊臺中車站</button>
+          <button type="button" id="city-rail-tour-stop" data-rail-guide="stop">停止導覽</button>
+          <button type="button" id="city-rail-tour-turn">轉動車臺</button>
+          <a id="city-rail-tour-lesson" href="knowledge-island/landmark.html?place=changhua-roundhouse&amp;from=rail-tour">扇形車庫教學</a>
+        </div>
+      </section>
+      <details class="geo-sources" id="geo-sources" hidden>
+        <summary>臺中—彰化路線與圖資</summary>
+        <p>列車沿實際鐵路線形依序停靠。步行區、車廂和沿線景觀採教學縮尺。</p>
+        <a href="https://www.openstreetmap.org/copyright">步道路網與鐵路線形 © OpenStreetMap contributors（ODbL）</a>
+        <a href="https://www.changhua.gov.tw/RowContent/61">彰化市公所扇步道</a>
+        <a href="https://www.railway.gov.tw/tra-tip-web/tip/file/204b0fcb-265e-4f15-a0a2-c0a0aa2e4eb5">台鐵山線站序</a>
+        <a href="https://data.boch.gov.tw/upload/file/2021-01-17/ec92b673-087a-4bf4-b624-0c79b036c568/09-%E5%BD%B0%E5%8C%96%E7%B8%A3%E7%B8%A3%E5%AE%9A%E5%8F%A4%E8%B9%9F%E5%BD%B0%E5%8C%96%E6%89%87%E5%BD%A2%E8%BB%8A%E5%BA%AB%20%E8%AA%BF%E6%9F%A5%E7%A0%94%E7%A9%B6%E8%88%87%E4%BF%AE%E5%BE%A9%E8%A8%88%E7%95%AB.pdf">大肚溪鐵橋與山海線</a>
+      </details>
+      <div class="scene-tools" id="campus-wayfinding" hidden></div>
+      <div class="scene-tools" id="campus-reading-dock" hidden><button type="button" class="action-button" id="campus-reading-open" aria-haspopup="dialog" aria-controls="exhibit">讀 B02</button></div>
+      <section class="city-lab" id="city-lab" aria-labelledby="lab-name" hidden>
+        <h2 id="lab-name" class="lab-sr-only">電子雙縫實驗</h2>
+        <p id="lab-caption"><strong>切換縫板與路徑標記</strong>。觀察電子落點；發射動畫的波前是示意，不是電子軌跡。</p>
+        <div class="lab-simple-controls">
+          <div role="group" aria-label="選擇狹縫" class="lab-group">
+            <button type="button" data-slit-mode="single" aria-pressed="false">單縫</button>
+            <button type="button" data-slit-mode="double" aria-pressed="true">雙縫</button>
+            <button type="button" data-slit-mode="marked" aria-pressed="false">雙縫＋標記</button>
+          </div>
+          <button type="button" class="lab-primary-fire" id="lab-fire">開始發射</button>
+          <button type="button" id="lab-compare" aria-pressed="false">同量比較</button>
+          <button type="button" id="lab-fill" hidden>各組補到 400</button>
+          <button type="button" id="lab-exit">離開實驗</button>
+          <output id="lab-count" aria-live="off">0 個落點</output>
+          <p id="lab-live" role="status" class="lab-sr-only"></p>
+          <ol id="lab-comparison-legend" class="lab-comparison-legend" hidden aria-label="螢幕由上至下"><li>上｜單縫</li><li>中｜雙縫</li><li>下｜雙縫＋路徑標記</li></ol>
+          <a id="lab-article-return" hidden>回原來的文章段落</a>
+          <div class="lab-secondary" aria-label="實驗補充">
+            <a href="quantum-double-slit.html?from=city-double-slit#compare" data-city-reader aria-haspopup="dialog">詳細介紹</a>
+            <button type="button" id="lab-screenshot">截圖</button>
+          </div>
+        </div>
+      </section>
+      <template id="city-space-experiment-entries">
+        <button type="button" data-experiment-id="moon-phase" data-experiment-href="moon-phase-experiment.html">飛到地月軌道</button>
+        <button type="button" data-experiment-id="radio" data-experiment-href="radio-experiment.html">月背電波實驗</button>
+      </template>
+      <section id="city-study-controls" aria-label="展項操作" hidden></section>
+      <div class="lab-sr-only" id="scene-tools"><span id="view-help">可從畫面上的地圖選擇地點。</span></div>
+      <section id="city-place-controls" class="city-place-controls city-drawer" aria-labelledby="city-place-title" hidden></section>
+      <section id="city-map" class="city-map city-drawer" aria-labelledby="city-map-title" hidden>
+        <header class="city-drawer-head"><h2 id="city-map-title">島嶼地圖</h2><button id="city-map-close" type="button" aria-label="關閉地圖">關閉</button></header>
+        <div id="city-map-content"></div>
+      </section>
+      <dialog id="exhibit" aria-labelledby="exhibit-title">
+    <header class="dialog-head"><div><p id="exhibit-hall"></p><h2 id="exhibit-title"></h2></div><div class="dialog-actions"><button id="city-reader-back" type="button" hidden>返回上一則</button><button id="close-exhibit" aria-label="關閉展項，回到剛才的位置">關閉 <span aria-hidden="true">×</span></button></div></header>
+    <div class="dialog-body" id="exhibit-body"></div>
+  </dialog>
+    </section>
+    <section class="hall-directory" aria-labelledby="hall-title">
+      <h2 id="hall-title">選擇場館</h2>
+      <div class="hall-cards">
+        <a class="hall-card physics" href="quantum.html#experiment" data-go="physics">
+          <img src="city/lab.webp" alt="" width="800" height="500"><div><span>量子實驗室</span><h3>物理實驗樓</h3><p>逐顆發射電子，比較三種條件的落點。</p></div><b aria-hidden="true">↗</b>
+        </a>
+        <a class="hall-card museum" href="#ribbon-guide" data-go="museum">
+          <img src="city/museum.webp" alt="" width="800" height="500"><div><span>雕塑展廳</span><h3>博物館</h3><p>繞著一條扭轉的帶子，找找它的邊。</p></div><b aria-hidden="true">↗</b>
+        </a>
+        <a class="hall-card sports" href="#city-scene" data-go="sports">
+          <img src="city/sports-cover.svg" alt="" width="800" height="500"><div><span>運動體驗</span><h3>體育館</h3><p>從廣場西側沿淺色步道走到朝東的正門。進門投籃、跑步、游泳，也能在健身房試測身體組成。</p></div><b aria-hidden="true">↗</b>
+        </a>
+      </div>
+    </section>
+    <details id="ribbon-guide" class="static-guide"><summary>圖文展覽・《迴帶》</summary>
+      <figure><img src="city/ribbon.webp" alt="銅色帶狀雕塑扭轉半圈後接回自身。" width="760" height="570"><figcaption>《迴帶》，本站為園區設計的數位雕塑習作。</figcaption></figure>
+      <p>沿著帶子的邊緣走一圈。原本看起來在外側的邊緣會轉到內側，再沿下去才回到起點。雕塑以扭轉半圈再接合的莫比烏斯帶構成，整條帶子只有一條連續的邊界。</p>
+
+      <section id="city-shadow-museum-still" class="kc-shadow-still" aria-label="門廊小試驗圖文">
+        <h3>門廊小試驗（圖文）</h3>
+        <p>點光源和幕固定相距 6 格，薄影偶高 1 格。這裡只看示意讀值，不提供步行或操作。</p>
+        <table><caption>影偶距離與幕上影高</caption>
+          <thead><tr><th scope="col">離燈</th><th scope="col">影高</th></tr></thead>
+          <tbody><tr><td>2 格</td><td>3 格</td></tr><tr><td>3 格</td><td>2 格</td></tr><tr><td>4 格</td><td>1.5 格</td></tr></tbody></table>
+        <p>同一個偶越靠近點光源，固定幕上的影子越大；格數不是實際劇場尺寸。</p>
+      </section>
+    </details>
+    <noscript><p>雙縫實驗的原理也可閱讀〈<a href="quantum-double-slit.html">電子一顆顆抵達，為什麼最後有條紋？</a>〉。</p></noscript>
+  </main>
+
+<noscript><p class="city-local-note"><a href="city/power/index.html">閱讀電力教育站：發電、輸電、變電、配電與燈具</a></p></noscript>
+
+<template id="city-shadow-template">
+<section class="kc-shadow instrument" aria-label="皮影裝置與讀值">
+<p class="kc-shadow-prompt">把同一個薄影偶往燈移，幕上影子會變大還是變小？</p>
+
+ <div class="scale-line"><span>側視圖</span><span>燈幕距離 <b>6 格</b> ・ 偶高 <b>1 格</b></span></div>
+ <svg viewBox="0 0 360 220" role="img" aria-labelledby="city-shadow-apparatus-title" aria-describedby="city-shadow-apparatus-desc">
+  <title id="city-shadow-apparatus-title">皮影側視：點光源、影偶、固定幕</title>
+  <desc id="city-shadow-apparatus-desc">從側面看：燈與幕相距 6 格，影偶高 1 格，現在離燈 3 格，幕上影子高 2 格。兩條直線從點光源通過影偶上下緣到固定幕上。</desc>
+  <path class="grid" d="M32 32v154 M80 32v154 M128 32v154 M176 32v154 M224 32v154 M272 32v154 M320 32v154"/>
+  <path class="axis" d="M32 104h288"/>
+  <polygon id="city-shadow-fan" class="fan" points="32,104 176,80 176,128"/>
+  <polygon id="city-shadow-shadow-cone" class="cone" points="176,80 320,56 320,152 176,128"/>
+  <line id="city-shadow-upper-ray" class="edge" x1="32" y1="104" x2="320" y2="56"/>
+  <line id="city-shadow-lower-ray" class="edge" x1="32" y1="104" x2="320" y2="152"/>
+  <circle class="glow" cx="32" cy="104" r="15"/><circle class="bulb" cx="32" cy="104" r="6"/>
+  <path class="ruler" d="M32 184H320 M32 179v10 M80 180v8 M128 180v8 M176 179v10 M224 180v8 M272 180v8 M320 179v10"/>
+  <line id="city-shadow-puppet-guide" class="guide" x1="176" y1="134" x2="176" y2="183"/>
+  <line id="city-shadow-puppet" class="puppet" x1="176" y1="80" x2="176" y2="128"/>
+  <line class="screen" x1="320" x2="320" y1="28" y2="181"/>
+  <line id="city-shadow-shadow" class="shadow" x1="320" y1="56" x2="320" y2="152"/>
+  <path id="city-shadow-measure-bar" class="bracket" d="M330 56h7m-3.5 0v96m-3.5 0h7"/>
+  <text class="figure-label light-label" x="32" y="23">點光源</text>
+  <text id="city-shadow-puppet-label" class="figure-label puppet-label" x="176" y="207">影偶</text>
+  <text class="figure-label" x="318" y="23">固定幕</text>
+  <text class="figure-label shadow-label" x="319" y="207">幕上影子</text>
+ </svg>
+
+ <div id="city-shadow-interactive" hidden>
+  <div class="slider-zone">
+   <div class="slider-header"><label for="city-shadow-distance">影偶離燈的距離</label><span id="city-shadow-current-distance" aria-hidden="true">3 格</span></div>
+   <input id="city-shadow-distance" name="distance" type="range" min="2" max="4" value="3" step="1" aria-valuetext="3 格">
+   <div class="tick-labels" aria-hidden="true"><span>2 格</span><span>3 格</span><span>4 格</span></div>
+  </div>
+  <output for="city-shadow-distance" id="city-shadow-live-result" aria-live="polite" aria-atomic="true"><span>幕上影高 <strong id="city-shadow-measurement">2 格</strong></span><span>是偶高的 <strong id="city-shadow-magnification">2 倍</strong></span></output>
+ </div>
+ <div id="city-shadow-static">
+  <p>上圖固定在 3 格；也可直接比較這三組讀值。</p>
+  <table><caption>影偶離燈的距離與幕上影高</caption>
+   <thead><tr><th scope="col">離燈</th><th scope="col">影高</th></tr></thead>
+   <tbody><tr><td>2 格</td><td>3 格</td></tr><tr><td>3 格</td><td>2 格</td></tr><tr><td>4 格</td><td>1.5 格</td></tr></tbody>
+  </table>
+ </div>
+
+<p class="kc-shadow-explain">影偶越靠近點光源，兩條邊界光線張得越開，固定幕上的影子就越大。側面以線段表示薄影偶；格數不是實際劇場尺寸。</p>
+</section>
+</template>
+<template id="city-power-template">
+  <section data-city-power-station aria-label="電能的五個站點">
+    <div class="city-power-stepbox">
+      <div class="city-power-glyphs" aria-hidden="true">
+        <svg data-city-power-glyph="generation" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><path d="M6 40h36M13 40V24l9 4v-5l10 5v12M34 40V17h6v23M16 34h3m5 0h3M11 12h11m-5-5v10M38 12h2" /></svg>
+        <svg data-city-power-glyph="transmission" hidden viewBox="0 0 48 48" aria-hidden="true" focusable="false"><path d="M10 41h28M16 41l6-30h4l6 30M11 17h26M9 23h30M10 17v4m28-4v4M19 29l10 6m0-6-10 6M9 23v4m30-4v4" /></svg>
+        <svg data-city-power-glyph="substation" hidden viewBox="0 0 48 48" aria-hidden="true" focusable="false"><rect x="7" y="11" width="34" height="28" rx="4"/><path d="M3 23h10a4 4 0 1 1 0 8M45 23H35a4 4 0 1 0 0 8M23 18v17m4-17v17" /></svg>
+        <svg data-city-power-glyph="distribution" hidden viewBox="0 0 48 48" aria-hidden="true" focusable="false"><path d="M24 8v29M10 31v-8h28v8M10 38h1m13 0h1m13 0h1M24 8h1" />
+      <circle cx="10" cy="36" r="4"/><circle cx="24" cy="36" r="4"/><circle cx="38" cy="36" r="4" /></svg>
+        <svg data-city-power-glyph="fixture" hidden viewBox="0 0 48 48" aria-hidden="true" focusable="false"><path d="M24 4v4m15 4-3 3M9 12l3 3M7 25h4m26 0h4M19 40h10m-8 4h6M18 35c0-6-5-6-5-12a11 11 0 1 1 22 0c0 6-5 6-5 12z" /></svg>
+      </div>
+      <div role="status" aria-live="polite" aria-atomic="true">
+        <p data-city-power-step>1/5 · 發電</p>
+        <p data-city-power-note>發電設備把轉動、光等形式的能量轉成電能。</p>
+      </div>
+    </div>
+    <button type="button" data-city-power-next hidden>下一站：輸電</button>
+    <details class="city-power-detail">
+      <summary>看完整電力路線</summary>
+      <ol aria-label="五個站點的文字版">
+      <li><strong>發電：</strong>發電機可以把轉動轉成電能，太陽能板也可直接把光能轉成電能。送往遠方前，通常會先升高電壓。</li>
+      <li><strong>輸電：</strong>傳送相同功率時，提高電壓通常能降低電流，減少電線發熱造成的損耗。</li>
+      <li><strong>變電：</strong>利用變壓器調整電壓；真實輸送過程可能有多次轉換。變電不是新的發電來源。</li>
+      <li><strong>配電：</strong>將電分送到各街區；配電變壓器可再將電壓降到用戶設備適用的範圍。</li>
+      <li><strong>燈具：</strong>將電能變成光和熱。這是電能的輸送路徑，不是同一顆電子從電廠一路走到燈泡。</li>
+    </ol>
+      <p>這是簡化的教學路線，不是任何現實電網或設施，也不表示同一顆電子由電廠走到用戶。</p>
+      <p>流程參考：<a href="https://www.eia.gov/energyexplained/electricity/delivery-to-consumers.php">美國能源資訊管理局</a>；概念展示參考：<a href="https://service.taipower.com.tw/dsone/about">台電電幻1號所</a>。本站為原創，非官方展區。</p>
+    </details>
+  </section>
+</template>
+</body>
+</html>

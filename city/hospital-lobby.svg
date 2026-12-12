@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="480" height="270" viewBox="0 0 480 270">
+  <title>教學醫院衛教大廳示意圖</title>
+  <desc>街道上兩條青綠線穿過正門。門後的大廳中央有一個人體展示台；金黃箭頭指回原門。</desc>
+  <rect width="480" height="270" fill="#e8eee5"/>
+  <path d="M88 53h304v148h-99l-1-25H188l-1 25H88Z" fill="#a8c8c2" stroke="#46676b" stroke-width="4"/>
+  <path d="M98 70h284v104H98Z" fill="#f4ecdb"/>
+  <rect x="108" y="108" width="56" height="27" rx="4" fill="#c2b08e"/>
+  <rect x="334" y="101" width="35" height="57" rx="4" fill="#c2b08e"/>
+  <path d="M91 201h95m108 0h95" stroke="#3f696f" stroke-width="10"/>
+  <path d="M201 240v-51m78 51v-51" stroke="#4a887f" stroke-width="5"/>
+  <path d="M240 153v61m-13-15 13 15 13-15" fill="none" stroke="#9a682b" stroke-width="4"/>
+  <rect x="213" y="86" width="54" height="51" rx="8" fill="#75938f"/>
+  <circle cx="240" cy="98" r="5.4" fill="#f5e8d4"/>
+  <path d="M240 106v15m0-12-10 10m10-10 10 10m-10 2-5 8m5-8 5 8" stroke="#f5e8d4" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+  <text x="240" y="38" text-anchor="middle" fill="#28494f" font-size="20" font-family="system-ui,sans-serif">公共衛教大廳</text>
+  <text x="240" y="258" text-anchor="middle" fill="#28494f" font-size="17" font-family="system-ui,sans-serif">原門 → 街道</text>
+</svg>

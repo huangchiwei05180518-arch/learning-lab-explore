@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="在同一張互動生態剖面上從高山看向海底，近看溪湖、草坡與沙丘、河口、潮間帶、淺海礁面與深海熱泉。">
+  <meta name="color-scheme" content="dark">
+  <title>臺灣生態剖面｜互動知識實驗室</title>
+  <link rel="stylesheet" href="ecology-profile.css?v=7">
+  <link rel="stylesheet" href="article-card-return.css">
+  <script src="content-catalog.js" defer></script>
+  <script src="knowledge-card-data.js?v=9" defer></script>
+  <script src="scene-observations.js" defer></script>
+  <script src="mountain-bands-data.js" defer></script>
+  <script src="content-route-data.js" defer></script><script src="article-card-return.js?v=5" defer></script>
+  <script src="ecosystem-map-return.js" defer></script>
+  <script src="ecology-reading-context.js?v=3" defer></script>
+  <script src="ecology-profile.js?v=13" type="module"></script>
+</head>
+<body>
+  <header class="profile-site">
+    <a class="profile-brand" href="index.html">互動知識實驗室</a>
+    <nav aria-label="網站導覽">
+      <a id="profile-band-return" hidden></a>
+      <a href="knowledge-island/#island-estuary" id="profile-island-return" hidden>回知識島</a>
+      <a href="ecology-profile.html" data-profile-map-return hidden>返回棲地索引</a>
+      <a href="articles.html">搜尋</a>
+    </nav>
+  </header>
+  <main class="profile-main" data-profile-card-links>
+    <div class="profile-intro">
+      <div>
+        <h1>臺灣生態剖面</h1>
+        <p>點地圖上的棲地近看，或按名稱找棲地。</p>
+      </div>
+      <button id="profile-trail-start" type="button" hidden>走一遍山海路線</button>
+    </div>
+    <nav class="profile-trail" id="profile-trail" aria-label="山海入門路線" hidden>
+      <div>
+        <p id="profile-trail-position" role="status"></p>
+        <p id="profile-trail-prompt"></p>
+      </div>
+      <div class="profile-trail-controls">
+        <button id="profile-trail-prev" type="button">上一站</button>
+        <button id="profile-trail-next" type="button"></button>
+        <button id="profile-trail-resume" type="button" hidden></button>
+        <button id="profile-trail-restart" type="button" hidden>再走一遍</button>
+        <button id="profile-trail-exit" type="button">結束路線</button>
+      </div>
+    </nav>
+    <nav class="profile-browse" aria-label="生態探索">
+      <a id="profile-find-organisms" href="articles.html?content=card&amp;topic=ecology&amp;kind=organism">找生物</a>
+    </nav>
+    <div class="profile-tools" id="profile-tools" hidden>
+      <details id="profile-directory" class="profile-directory">
+        <summary id="profile-directory-toggle">按名稱找棲地</summary>
+        <div class="profile-directory-panel">
+          <div class="profile-directory-groups" role="group" aria-label="棲地分組">
+            <button type="button" data-group="all" aria-pressed="true">全部</button>
+            <button type="button" data-group="land" aria-pressed="false">陸地</button>
+            <button type="button" data-group="fresh" aria-pressed="false">淡水</button>
+            <button type="button" data-group="shore" aria-pressed="false">河口與海岸</button>
+            <button type="button" data-group="sea" aria-pressed="false">海洋</button>
+          </div>
+          <nav class="profile-directory-list" id="profile-directory-list" aria-label="按名稱選棲地"></nav>
+        </div>
+      </details>
+    </div>
+    <div class="profile-workspace" id="profile-workspace">
+      <figure class="profile-figure">
+        <div class="profile-map-heading">
+          <h2 class="profile-map-title" id="profile-map-title">棲地地圖</h2>
+          <button class="profile-observation-jump" id="profile-observation-jump" type="button" aria-controls="profile-observations" hidden></button>
+        </div>
+        <div class="profile-camera" id="profile-camera" role="group" aria-label="剖面視角" hidden>
+          <button type="button" id="profile-touch" aria-controls="profile-stage" aria-pressed="false">操作地圖</button>
+          <button type="button" id="profile-reset">回到全景</button>
+          <button type="button" id="profile-smaller" aria-label="縮小">−</button>
+          <button type="button" id="profile-larger" aria-label="放大">＋</button>
+        </div>
+        <div id="profile-water-controls" class="profile-actions profile-water-controls" role="group" hidden>
+          <button id="profile-water-low" type="button" aria-pressed="true"></button>
+          <button id="profile-water-high" type="button" aria-pressed="false"></button>
+          <a id="profile-city-link" href="knowledge-city.html"></a>
+          <p id="profile-water-status" role="status"></p>
+          <figure id="profile-lake-level" class="profile-lake-level" hidden>
+            <svg viewBox="0 0 110 58" width="132" height="70" role="img" aria-labelledby="profile-quillwort-title">
+              <title id="profile-quillwort-title">臺灣水韭與水線的位置</title>
+              <rect width="110" height="58" rx="5" fill="#1b3831"/>
+              <path d="M1 52Q30 45 57 52T109 50V57H1Z" fill="#786f53"/>
+              <use href="assets/ecology-profile-life.svg?v=3#taiwan-quillwort" x="28" y="1" width="54" height="51"/>
+              <rect id="profile-lake-water" x="1" y="33" width="108" height="20" fill="#74c5c7" fill-opacity=".43"/>
+              <line id="profile-lake-line" x1="1" x2="109" y1="33" y2="33" stroke="#b9eef0"/>
+            </svg>
+            <figcaption>臺灣水韭水線示意</figcaption>
+          </figure>
+        </div>
+        <div class="profile-stage" id="profile-stage" role="region" aria-labelledby="profile-map-title" aria-describedby="profile-map-instructions">
+          <svg id="profile-svg" class="profile-art" viewBox="0 0 1920 820" role="img" aria-labelledby="profile-art-title">
+            <title id="profile-art-title">左側的高山、森林與溪湖，經草坡與沙丘、河口、潮間帶及近岸礁體，延伸到右側的深海</title>
+            <image href="assets/ecology-profile-art.svg" width="1920" height="820"></image>
+            <path id="profile-high-water" display="none" aria-hidden="true" fill="#659ca3" fill-opacity=".84" stroke="#a4d6d4" stroke-width="1.3"
+              d="M994 547C1032 552 1071 568 1106 561C1143 553 1170 550 1201 553L1197 558C1162 563 1138 576 1122 595C1105 624 1090 640 1061 644C1036 647 1014 637 997 627C1002 612 1019 602 1017 586C1013 565 993 570 994 547Z"/>
+            <g id="profile-life" aria-hidden="true"></g>
+          </svg>
+          <div id="profile-pins" class="profile-pins"></div>
+        </div>
+        <figcaption class="profile-caption">
+          <span id="profile-map-instructions" hidden>
+            <span class="profile-desktop-hint">拖曳或按方向鍵移動，按＋、－縮放。</span>
+            <span class="profile-touch-hint">按「操作地圖」即可拖曳或用雙指縮放，再按一次恢復滑頁。</span>
+          </span>
+          <span>臺灣棲地示意，地形、海拔、水深和生物大小經過簡化。</span>
+        </figcaption>
+      </figure>
+      <section class="profile-inspector" id="profile-inspector" aria-labelledby="profile-location" hidden>
+        <div class="profile-scene-info">
+          <h2 id="profile-location">選一處開始</h2>
+          <p id="profile-summary">選一處拉近，看看圖上的生物住在哪裡。</p>
+          <div id="profile-subscenes" class="profile-actions"></div>
+          <details id="profile-belts" hidden>
+            <summary>認識山地植群帶</summary>
+            <p id="profile-band-note" hidden></p>
+            <div id="profile-belt-links" class="profile-actions"></div>
+          </details>
+        </div>
+        <div class="profile-scene-detail">
+          <div class="profile-observation-header">
+            <h3 id="profile-observation-title" tabindex="-1" hidden>找生物</h3>
+            <span id="profile-progress" role="status" hidden></span>
+          </div>
+          <div class="profile-observation-filters" id="profile-observation-filters" role="group" aria-label="篩選觀察點" hidden>
+            <label>名稱或別名 <input id="profile-observation-query" type="search" autocomplete="off" aria-controls="profile-observations"></label>
+            <label>生物類群 <select id="profile-observation-group" aria-controls="profile-observations"></select></label>
+          </div>
+          <p id="profile-observation-count" class="profile-observation-count" role="status" hidden></p>
+          <div id="profile-observations" class="profile-observation-list"></div>
+          <button id="profile-observation-more" class="profile-observation-more" type="button" aria-controls="profile-observations" aria-expanded="false" hidden></button>
+          <a id="profile-scene-link" class="profile-scene-link" href="ecosystems.html" hidden>進入完整場景</a>
+          <section id="profile-related-reading" class="profile-related-reading" aria-label="延伸閱讀" hidden></section>
+        </div>
+      </section>
+    </div>
+    <p id="profile-status" class="profile-sr" role="status"></p>
+    <noscript><p>可在上方看完整剖面，也能用<a href="ecosystems.html">臺灣生態系導覽</a>進入各場景。拖曳、縮放與知識卡需要 JavaScript。</p></noscript>
+  </main>
+</body>
+</html>
