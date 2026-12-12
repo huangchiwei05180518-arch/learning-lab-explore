@@ -18,10 +18,10 @@ export function hallAt(x,z) {
   return ['physics','museum'].find(id => Math.abs(x-halls[id].x)<5.5 && z<0.1 && z>-10.6) || 'plaza';
 }
 
-export function canWalk(x,z,legacyRail=true) {
+export function canWalk(x,z) {
   if (readingBlocked(x,z)||fireLookoutBlocked(x,z)) return false;
   if (sportsGroundAt(x,z)) return true;
-  if (Math.abs(x)>16 || z>13.8 || z< -11) return canWalkExtended(x,z,legacyRail);
+  if (Math.abs(x)>16 || z>13.8 || z< -11) return canWalkExtended(x,z);
   for (const hall of [halls.physics,halls.museum]) {
     const dx=Math.abs(x-hall.x);
     if (dx<5.65 && z>-10.95 && z<.42) {

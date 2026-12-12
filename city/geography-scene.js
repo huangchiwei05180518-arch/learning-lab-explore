@@ -1,7 +1,5 @@
 import * as T from '../vendor/three.module.js';
-import {geoLandmarks} from '../knowledge-island/world/central-rail-geodata.js?v=landmark-catalog-2';
 import {block,cylinder,tree} from '../knowledge-island/world/model-kit.js';
-import {makeLandmark} from '../knowledge-island/world/landmark-models.js';
 import {daylight,ribbon,trainModel,modernStation,makeGeography} from '../knowledge-island/world/rail-geography-scene.js?v=landmark-catalog-2';
 import {createSoftwareWorld} from '../knowledge-island/world/world-software.js';
 import {networks,stationWalkOrigin} from './geography-route.js?v=taichung-stations-1';
@@ -31,7 +29,7 @@ function buildStationArea(scene,area){
   scene.add(train);
   ribbon(scene,[[px-13,pz+7.3],[px+17,pz+7.3]],.025,2.2,0x676b62,.05);
   for(const side of [-.49,.49])ribbon(scene,[[px-13,pz+7.3+side],[px+17,pz+7.3+side]],.092,.086,0x4c5452,.08);
-  for(const waypoint of [nodes.platform,nodes.roundhouse].filter(Boolean)){
+  for(const waypoint of [nodes.platform]){
     cylinder(scene,waypoint[0],.063,waypoint[1],.68,.026,0x608a80,{sides:16});
     cylinder(scene,waypoint[0],.081,waypoint[1],.45,.016,0xece2cb,{sides:16});
   }
@@ -43,13 +41,7 @@ function makeChanghua(){
   const x=(Math.min(...xs)+Math.max(...xs))/2,z=(Math.min(...zs)+Math.max(...zs))/2;
   block(scene,x,-.25,z,Math.max(...xs)-Math.min(...xs)+135,.50,Math.max(...zs)-Math.min(...zs)+135,0xa5b692);
   buildStationArea(scene,'changhua');
-  ribbon(scene,network.route(network.nodes.platform,'roundhouse'),.061,.14,0x398276,.016);
-  const landmark=makeLandmark('changhua-roundhouse');
-  const reference=network.local(geoLandmarks.find(place=>place.id==='changhua-roundhouse').point);
-  landmark.object.scale.setScalar(.78);
-  landmark.object.position.set(reference[0],.08,reference[1]);
-  scene.add(landmark.object);
-  return {scene,mechanism:landmark.action};
+  return {scene};
 }
 
 export function makeTaichungStationExtension(){
@@ -128,11 +120,5 @@ export function geographyView(canvas,counties){
     camera.updateProjectionMatrix();camera.updateMatrixWorld(true);
     renderer.render(view.scene,camera);
   }
-  return {draw,turn(){
-    const local=prepare('changhua');
-    if(!local.mechanism)return false;
-    local.mechanism.move();
-    renderer.update?.();
-    return true;
-  }};
+  return {draw};
 }

@@ -33,7 +33,9 @@ function renderView(state = {}) {
   if (ctx) drawScene(ctx, place, state);
   caption.textContent = state.detail ?? place.clue;
 }
-if (!place) {
+if (placeId === 'changhua-roundhouse') {
+  location.replace('./world.html?county=N');
+} else if (!place) {
   title.textContent = '找不到這個地標';
   byId('clue').textContent = '請回臺灣總圖，重新選擇縣市與地標。';
 } else if (place.external) {
@@ -45,13 +47,6 @@ if (!place) {
   title.textContent = place.name;
   byId('clue').textContent = place.clue;
   byId('back').href = './?' + new URLSearchParams({county:place.county,return:place.id});
-  const from = query.get('from');
-  if (place.id === 'changhua-roundhouse' && ['rail-tour','rail-geography','city-geography'].includes(from)) {
-    const railBack = byId('back-rail-tour');
-    railBack.hidden = false;
-    if (from === 'rail-geography') railBack.href = './rail-geography.html?resume=1';
-    if (from === 'city-geography') railBack.href = '../knowledge-city.html?world=central&resume=1';
-  }
   byId('source').href = place.source;
   const related = byId('related');
   if (place.related) {

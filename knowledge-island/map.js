@@ -9,7 +9,6 @@
   const map = byId('map'), outline = byId('taiwan-outline'), drawer = byId('map-drawer');
   const status = byId('map-status'), list = byId('planned-list'), select = byId('island-county');
   const worldEntry = byId('county-world-entry');
-  const railGeography = byId('county-rail-geography');
   const filters = byId('filters'), count = byId('filter-state'), sources = byId('marker-source-list');
   const choices = [...filters.querySelectorAll('input')];
   const groups = new Map(Object.keys(counties ?? {}).map(code => [code, (landmarks ?? []).filter(place => place.county === code)]));
@@ -79,7 +78,7 @@
     const group = add(select,'optgroup');
     group.label = region;
     for (const [code, countyPlaces] of groups) {
-      if (countyPlaces[0]?.region !== region) continue;
+      if ((window.ISLAND_REGIONS?.[code]??countyPlaces[0]?.region) !== region) continue;
       const option = add(group,'option',counties[code].name);
       option.value = code;
     }
@@ -108,10 +107,6 @@
   function paintList() {
     select.value = selected;
     worldEntry.hidden = !selected;
-    if(railGeography){
-      railGeography.hidden = !['B','N'].includes(selected);
-      if(!railGeography.hidden)railGeography.href = './rail-geography.html?'+new URLSearchParams({county:selected});
-    }
     if (selected) {
       worldEntry.href = './world.html?' + new URLSearchParams({county:selected});
       worldEntry.textContent = '進入'+counties[selected].name+' 3D';
@@ -123,7 +118,8 @@
     const all = groups.get(selected) ?? [];
     const shown = all.filter(place=>enabled.has(place.theme));
     count.textContent = selected ? `${counties[selected].name} · 顯示 ${shown.length}／${all.length} 個地標` : '點地圖或用選單選擇縣市。';
-    if (selected && !shown.length) count.textContent += ' 可勾選其他類別。';
+    if (selected && !all.length) count.textContent = counties[selected].name+' · 請從 3D 地圖探索景點。';
+    else if (selected && !shown.length) count.textContent += ' 可勾選其他類別。';
     for (const place of shown) {
       const row = add(list,'li');
       row.dataset.key = place.id;

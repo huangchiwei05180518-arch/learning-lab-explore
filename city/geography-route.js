@@ -14,14 +14,12 @@ export const explorationPlaces={
   'old-taichung-station':{area:'taichung',node:'court',name:'舊臺中車站',county:'B',district:'中區'},
   '3300':{area:'taichung',node:'platform',name:'現役臺中車站',county:'B',district:'中區'},
   '3360':{area:'changhua',node:'platform',name:'彰化車站',county:'N',district:'彰化市'},
-  'changhua-roundhouse':{area:'changhua',node:'roundhouse',name:'彰化扇形車庫',county:'N',district:'彰化市'}
 };
 export const districtStops={
   taichung:[['concourse','臺中車站・站前廣場']],
   changhua:[['skybridge','人行天橋'],['green-corridor','後站綠廊'],['park','戶羽機關車園區']]
 };
-const labels={'old-taichung-station':'舊臺中車站',ntmofa:'國立臺灣美術館',gaomei:'高美濕地',
-  'changhua-roundhouse':'彰化扇形車庫'};
+const labels={'old-taichung-station':'舊臺中車站',ntmofa:'國立臺灣美術館',gaomei:'高美濕地'};
 export const atlasPlaces=[
   ...geoLandmarks.map(p=>({...p,name:labels[p.id],access:explorationPlaces[p.id]??null})),
   ...railStations.filter(s=>explorationPlaces[s.id]).map(s=>({...explorationPlaces[s.id],id:s.id,point:s.point,access:explorationPlaces[s.id]}))

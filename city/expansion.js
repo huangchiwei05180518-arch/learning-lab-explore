@@ -103,7 +103,6 @@ export function createCityExpansion({go,showDialog,getEngine,observationEntry,in
   for(const name of new Set(districts.map(place=>place.districtGroup).filter(Boolean))){
     const group=element('section',null,{class:'city-map-group'}), destinations=row();
     destinations.append(...districts.filter(place=>place.districtGroup===name).map(place=>visit(place.name,place.id)));
-    if(name==='臺灣地標')destinations.append(visit('臺中到彰化鐵道試走','rail-tour-start'));
     group.append(element('h3',name),destinations);mapContent.append(group);
   }
   for(const [name,filter] of regionGroups){

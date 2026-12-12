@@ -43,7 +43,7 @@
   .geo-map canvas { max-height:120px;object-fit:contain; }
 }
 
-.city-geo-active #city-rail-tour,.city-geo-active #campus-wayfinding,.city-geo-active #campus-reading-dock { display:none!important; }
+.city-geo-active #campus-wayfinding,.city-geo-active #campus-reading-dock { display:none!important; }
 
 .geo-station-label { position:absolute;z-index:2;transform:translate(-50%,-100%);padding:.25rem .6rem;border:1px solid #d5e4d8;border-radius:.4rem;background:#173c35ed;color:#fff8e8;font-size:.86rem;font-weight:700;white-space:nowrap;pointer-events:none; }
 
