@@ -40,6 +40,7 @@ export function createCityExpansion({go,showDialog,getEngine,observationEntry,in
   const panel=byId('city-place-controls'), pins=byId('city-observation-pins'), action=byId('city-place-action');
   const viewport=byId('city-study-view'), controls=byId('city-study-controls'), viewer=byId('viewer');
   const directory=byId('city-map'), mapToggle=byId('city-map-toggle'), placeToggle=byId('city-place-toggle');
+  const featuredMap=byId('city-map-featured');
   const studies=new Map(), markerById=new Map();
   const scenes=new Map(Object.values(routes.scenes).map(record=>[record.id,record]));
   const waterByScene=new Map();
@@ -110,6 +111,7 @@ export function createCityExpansion({go,showDialog,getEngine,observationEntry,in
     for(const place of districts.filter(place=>place.kind==='ecology'&&filter(place)))destinations.append(visit(place.name,place.id));
     group.append(element('h3',name),destinations);mapContent.append(group);
   }
+  const mapCount=mapContent.querySelectorAll('button').length;
   const localTitle=element('h2',null,{class:'city-local-title',id:'city-place-title'});
   const localNote=element('p',null,{class:'city-local-note'});
   const localActions=row(), localPlaces=row();
@@ -137,6 +139,10 @@ export function createCityExpansion({go,showDialog,getEngine,observationEntry,in
     panel.hidden=menu!=='place';
     mapToggle.setAttribute('aria-expanded',String(menu==='map'));
     placeToggle.setAttribute('aria-expanded',String(menu==='place'));
+    if(featuredMap){
+      featuredMap.setAttribute('aria-expanded',String(menu==='map'));
+      featuredMap.textContent=menu==='map'?'關閉完整地圖':'看完整地圖（'+mapCount+' 處）';
+    }
     if(action.hasAttribute?.('aria-controls'))action.setAttribute('aria-expanded',String(menu==='place'));
   }
   function inlineDrawer(id){
@@ -151,7 +157,7 @@ export function createCityExpansion({go,showDialog,getEngine,observationEntry,in
     const restoreDrawer=restore&&inlineDrawer(menu);
     menu='';menuOpener=null;setExhibitMode(false);updateMenus();
     if(restore&&!trigger.hidden){
-      if(restoreDrawer)trigger.scrollIntoView?.({block:'nearest',behavior:'instant'});
+      if(restoreDrawer||trigger===featuredMap)trigger.scrollIntoView?.({block:'nearest',behavior:'instant'});
       trigger.focus({preventScroll:true});
     }
     return true;
@@ -183,6 +189,14 @@ export function createCityExpansion({go,showDialog,getEngine,observationEntry,in
     (id==='map'?mapClose:placeClose).focus({preventScroll:true});
   }
   mapToggle.onclick=()=>toggleMenu('map');
+  if(featuredMap){
+    featuredMap.onclick=()=>{
+      if(mapToggle.hidden)return;
+      toggleMenu('map',featuredMap);
+      if(menu==='map')directory.scrollIntoView?.({block:'nearest',behavior:'instant'});
+    };
+    updateMenus();
+  }
   placeToggle.onclick=()=>toggleMenu('place',powerReady?placeToggle:null,powerReady);
   mapClose.onclick=()=>closeMenu(true);
 
@@ -369,7 +383,8 @@ export function createCityExpansion({go,showDialog,getEngine,observationEntry,in
         appendExhibitRoute(place,'沿地面數字走到 1 至 8 號設備。完成或中途離開都可回原門，再接回市政街。');
         waferMount=element('div',null,{id:'wafer-lab','data-city-wafer-anchor':''});
         waferMount.hidden=true;
-        localActions.append(waferMount,exhibitRouteDetails);
+        const waferLink=element('a','開啟晶圓八站小實驗',{href:'wafer-experiment.html',class:'city-wafer-direct'});
+        localActions.append(waferLink,waferMount,exhibitRouteDetails);
         waferRun??=createWaferUI(token=>getEngine()?.setWaferWorkpiece?.(token),
           (id,opener,station)=>reading.card(id,opener,'晶圓學習館・第 '+station+' 站'));
         waferRun.mount(waferMount);
@@ -437,6 +452,7 @@ export function createCityExpansion({go,showDialog,getEngine,observationEntry,in
     if(!observedExhibit&&panel.hasAttribute('data-city-open-exhibit'))closeMenu(true);
     const transitAboard=!!state.rail?.aboard||!!state.shuttle?.aboard;
     mapToggle.hidden=inLab||!!activeStudy||transitAboard;
+    if(featuredMap)featuredMap.hidden=mapToggle.hidden;
     resumeWalk.hidden=mapToggle.hidden||!getEngine()||state.mode!=='walk'||state.flying||place?.id!=='old-taichung-station';
     const observingCourt=state.court==='observe';
     placeToggle.hidden=mapToggle.hidden||!place||state.flying||observingCourt;

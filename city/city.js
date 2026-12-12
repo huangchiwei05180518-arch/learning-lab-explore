@@ -15,7 +15,7 @@ import {centerWayNote} from './center-wayfinding.js?v=taichung-stations-1';
 import {campusWayNote} from './campus-wayfinding.js?v=city-campus-way-1-b02-1';
 import {halls as rooms, hallAt} from './places.js?v=city-gym-scale-1';
 import {setupFullscreen} from './fullscreen.js?v=city-terrain-1';
-import {createCityExpansion} from './expansion.js?v=shared-catalogue-1';
+import {createCityExpansion} from './expansion.js?v=featured-directory-1';
 import {stationCourt,taichungMapArea} from './geography-route.js?v=taichung-stations-1';
 import {railWalkStage} from './central-rail-route.js?v=rail-lesson-return-1';
 
@@ -47,7 +47,7 @@ const initialLab=initialExhibit==='double-slit';
 const focusedTitles={'double-slit':'電子雙縫模擬','observatory-sky':'臺中星空望遠鏡'};
 const focused=cityQuery.get('view')==='experiment'&&Object.hasOwn(focusedTitles,initialExhibit);
 const islandEmbed=focused&&cityQuery.get('islandEmbed')==='1'&&window.parent!==window;
-function exitIslandExperiment(){window.parent.postMessage({type:'lab-campus-exit'},location.origin + '/learning-lab-explore/');}
+function exitIslandExperiment(){window.parent.postMessage({type:'lab-campus-exit'},location.origin);}
 if(focused){
   document.body.classList.add('experiment-focus');
   if(islandEmbed){
