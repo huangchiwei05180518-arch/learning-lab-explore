@@ -15,7 +15,7 @@ import {centerWayNote} from './center-wayfinding.js?v=taichung-stations-1';
 import {campusWayNote} from './campus-wayfinding.js?v=city-campus-way-1-b02-1';
 import {halls as rooms, hallAt} from './places.js?v=city-gym-scale-1';
 import {setupFullscreen} from './fullscreen.js?v=city-terrain-1';
-import {createCityExpansion} from './expansion.js?v=forest-labels-1';
+import {createCityExpansion} from './expansion.js?v=place-links-1';
 import {stationCourt,taichungMapArea} from './geography-route.js?v=taichung-stations-1';
 
 const $=id=>document.getElementById(id);
@@ -104,7 +104,7 @@ setupFullscreen($('city-scene'),$('scene-fullscreen'),dialog,document,()=>{
 });
 const fallbackKey='knowledge-city-place-v1';
 let engine=null,state={mode:'overview',hall:'plaza',near:null}, activeExhibit='',opener=null,interacted=false;
-const expansion=createCityExpansion({go,showDialog,getEngine:()=>engine,observationEntry,initialWater,appendExperimentSearch,
+const expansion=createCityExpansion({go:visitPlace,showDialog,getEngine:()=>engine,observationEntry,initialWater,appendExperimentSearch,
   fromIsland:Boolean(observationEntry)&&cityQuery.get('ecoEntry')==='island'});
 expansion.syncOnStudyChange(()=>showState(state));
 function openWorld(){
@@ -217,6 +217,29 @@ function showState(next){
     poster.alt=visual?.alt||(room?room.alt:'中央廣場左側是物理實驗樓，右側是博物館。');
   }
 }
+// Build the URL allowlist from the complete map, not unrelated exhibit IDs.
+const placeIds=new Set(Array.from(document.querySelectorAll('#city-map-content [data-place-id]'),button=>button.dataset.placeId));
+function readPlace(){
+  const key=new URL(location.href).searchParams.get('place');
+  const id=key==='physics-lab'?'physics':key;
+  return placeIds.has(id)?id:null;
+}
+let previousSearch=location.search;
+function visitPlace(id,fromDirectory=false){
+  if(!go(id,fromDirectory)||!placeIds.has(id)||focused||readPlace()===id)return;
+  const url=new URL(location.pathname,location.origin);
+  url.searchParams.set('place',id==='physics'?'physics-lab':id);
+  history.pushState({cityPlace:id},'',url);
+  previousSearch=location.search;
+}
+window.addEventListener('popstate',()=>{
+  if(focused||previousSearch===location.search)return;
+  previousSearch=location.search;
+  const id=readPlace();
+  if(!id&&location.search){location.reload();return;}
+  if(dialog.open)dialog.close();
+  if(!go(id||'plaza'))location.reload();
+});
 function go(id,fromDirectory=false){
   if(worldApp?.active)worldApp.exit();
   if(state.rail?.aboard||state.shuttle?.aboard)return;
@@ -232,13 +255,14 @@ function go(id,fromDirectory=false){
   }
   const target=state.near||shadowReady()?nearButton:state.mode==='overview'?markers.querySelector('button'):engine?canvas:expansion.place?.kind==='urban'?$('city-place-action'):$('location');
   target.focus({preventScroll:true});
+  return true;
 }
-document.querySelectorAll('[data-go]').forEach(control=>control.addEventListener('click',e=>{e.preventDefault();go(control.dataset.go,control.classList.contains('hall-card'));}));
+document.querySelectorAll('[data-go]').forEach(control=>control.addEventListener('click',e=>{e.preventDefault();visitPlace(control.dataset.go,control.classList.contains('hall-card'));}));
 viewer.addEventListener('click',event=>{
   if(event.target===canvas&&expansion.closeMenu?.())return;
   if(engine && state.mode==='overview' && (event.target===canvas||event.target===poster)){
     const hall=engine.pickHall(event.clientX,event.clientY);
-    if(hall)go(hall);
+    if(hall)visitPlace(hall);
   }else if(engine&&event.target===canvas&&!cameraMode&&!expansion.active){
     if(engine.pickBia?.(event.clientX,event.clientY)){openBodyComposition(canvas);return;}
     const observation=engine.pickObservation?.(event.clientX,event.clientY);
@@ -253,7 +277,7 @@ railButton.addEventListener('click',()=>{
     else canvas.focus({preventScroll:true});
   }
 });
-walkButton.addEventListener('click',()=>go('walk'));plaza.addEventListener('click',()=>go('plaza'));
+walkButton.addEventListener('click',()=>go('walk'));plaza.addEventListener('click',()=>visitPlace('plaza'));
 $('ribbon-guide').hidden=true;
 function remember(){
   if(focused)return;
@@ -598,7 +622,8 @@ function lose3D(previous){
     :rooms[previous.hall]?{mode:'still',hall:previous.hall,near:previous.hall}:{mode:'overview',hall:'plaza',near:null});
 }
 showState(state);
-if(initialExhibit==='wafer-hall')go('wafer-hall');
+if(!initialExhibit&&!observationEntry&&!worldEntry&&!returnSnapshot&&readPlace())go(readPlace());
+else if(initialExhibit==='wafer-hall')go('wafer-hall');
 else if(observationEntry)go(observationEntry.id);
 else if(saved?.mode==='still' && rooms[saved.hall])showState({mode:'still',hall:saved.hall,near:saved.hall});
 (async()=>{
