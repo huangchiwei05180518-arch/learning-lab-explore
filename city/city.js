@@ -145,6 +145,9 @@ $('city-scene').addEventListener('keydown',event=>{
   if(event.key==='Escape'&&!dialog.open&&expansion.closeMenu?.(true))event.preventDefault();
 });
 function setText(node,text){if(node.textContent!==text)node.textContent=text;}
+let entry='walk';
+const returnToEntry=$('return-to-entry');
+returnToEntry.addEventListener('click',()=>visitPlace(entry));
 function showState(next){
   state=next;
   const rail=next.rail, roadRide=next.shuttle, aboard=rail?.aboard||roadRide?.aboard;
@@ -166,6 +169,11 @@ function showState(next){
   if(!next.flying&&!aboard&&!roadRide?.aboard){
     markVisit?.(overview?(interacted?'plaza':null):room?next.hall:next.district);
   }
+  // Reuse the map's original entry pose even after walking out of the named area.
+  const here=room?next.hall:next.district;
+  if(overview)entry='walk';
+  else if(!next.flying&&!aboard&&placeIds.has(here))entry=here;
+  returnToEntry.hidden=focused||overview||!engine||!!aboard||!!cameraMode||expansion.active;
   const insideSports=Boolean(next.sports&&next.sports!=='入口外');
   expansion.sync(insideSports?{...state,district:''}:state,!!cameraMode);
   biaLook.hidden=!engine||!!cameraMode||!next.sports?.includes('健身房');
