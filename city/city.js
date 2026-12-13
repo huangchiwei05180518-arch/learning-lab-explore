@@ -598,7 +598,7 @@ else if(observationEntry)go(observationEntry.id);
 else if(saved?.mode==='still' && rooms[saved.hall])showState({mode:'still',hall:saved.hall,near:saved.hall});
 (async()=>{
   try{
-    const {startWalk}=await import('./walk.js?v=city-ground-1');
+    const {startWalk}=await import('./walk.js?v=walk-step-1');
     engine=startWalk(canvas,showState,lose3D,{cards:expansion.cards,onProjection:expansion.project,onPose:reportWorldPose,fixedExperiment:focused});
     if(observationEntry&&state.district===observationEntry.id)engine.setWater(observationEntry.id,initialWater);
     if(worldEntry&&!interacted){
