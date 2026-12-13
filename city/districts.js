@@ -24,7 +24,7 @@ const habitatLayout = [
   ['freshwater','溪流',55,-36,'stream',[52,-29,-.25,-.25]], ['lake','湖泊與池塘',82,-23,'lake'],
   ['dune','草坡與沙丘',95,5,'dune'], ['forest','森林',35,-39,'mixed'],
   ['broadleaf','闊葉林',34,-18,'broadleaf'], ['mixed','針闊混合林',40,-62,'mixed'],
-  ['conifer','冷杉林',54,-81,'conifer',[54,-74,.22,.11]], ['alpine','高山',51,-103,'alpine',[46,-101,-1.19,-.32]],
+  ['conifer','冷杉林',54,-81,'conifer',[54,-74,.22,.11]], ['alpine','高山',51,-103,'alpine',[55,-99,.8,.74]],
   ['grass','箭竹草坡',69,-91,'grass'], ['ridge','岩稜',36,-99,'ridge']
 ];
 const bands = [
