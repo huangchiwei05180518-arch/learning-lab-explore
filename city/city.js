@@ -15,7 +15,7 @@ import {centerWayNote} from './center-wayfinding.js?v=taichung-stations-1';
 import {campusWayNote} from './campus-wayfinding.js?v=city-campus-way-1-b02-1';
 import {halls as rooms, hallAt} from './places.js?v=city-gym-scale-1';
 import {setupFullscreen} from './fullscreen.js?v=city-terrain-1';
-import {createCityExpansion} from './expansion.js?v=featured-directory-categories-1';
+import {createCityExpansion} from './expansion.js?v=forest-labels-1';
 import {stationCourt,taichungMapArea} from './geography-route.js?v=taichung-stations-1';
 
 const $=id=>document.getElementById(id);
