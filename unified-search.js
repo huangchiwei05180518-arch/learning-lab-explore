@@ -2,6 +2,11 @@
 const {normalize,compact,match,sectionHit,snippet,highlightRanges,broaderMatch,suggestTerms}=window.LabSearchCore;
 const all=unifiedSearchItems.map(r=>r.type==='article'?{...r,sections:knowledgeArticleSections[r.href]||[]}:r);
 const $=s=>document.querySelector(s),labels={all:'全部',article:'文章',card:'知識卡',interactive:'場景與實驗',scene:'場景',experiment:'實驗',guide:'探索導覽',concept:'觀念',series:'專題'};
+const typeHelp=$('.result-help'),typeSummary=typeHelp.querySelector('summary');
+const typeNotes=typeHelp.querySelector('p').textContent.split(/[；。]/).filter(Boolean);
+const typeHint=key=>typeNotes.find(note=>note.startsWith(labels[key]));
+typeHelp.style.flexBasis='100%';
+$('#types').after(typeHelp);
 const params=()=>new URLSearchParams(location.search),el=(name,cls,txt)=>{const n=document.createElement(name);if(cls)n.className=cls;if(txt!=null)n.textContent=txt;return n};let type='all',topic='all',view='cards',take=12,found=[];
 const cardRecords=new Map((typeof knowledgeCardRecords==='undefined'?[]:knowledgeCardRecords).map(row=>[row.id,row]));
 let openedCard='';
@@ -441,6 +446,7 @@ function render(legacyConcept=null){
   $('#heading').textContent=q?'搜尋結果':series?seriesById.get(series).name+' · 文章'
     :organisms?'生態生物卡':topic!=='all'?label+' · '+(type==='all'?'所有內容':labels[type])
     :type==='all'?'可以從這裡開始':'瀏覽'+labels[type];const shown=Math.min(take,found.length),remaining=found.length-shown;$('#count').textContent=(q?'「'+q+'」':'')+'共 '+found.length+' 筆'+(remaining?'，已顯示 '+shown+' 筆，還有 '+remaining+' 筆':'');$('#clear').hidden=!q;
+typeSummary.textContent=typeHint(type)||[typeHint('card'),typeHint('concept')].filter(Boolean).join('；')||'各種搜尋結果怎麼用？';
 for(const b of document.querySelectorAll('[data-t]'))b.setAttribute('aria-pressed',String(b.dataset.t===type));for(const b of document.querySelectorAll('[data-v]'))b.setAttribute('aria-pressed',String(b.dataset.v===view));
 const root=$('#items');
 root.classList.toggle('list',view==='list');
