@@ -1,3 +1,4 @@
+import {firstRoute} from './first-route.js';
 import {biaApproach} from './sports-integration.mjs?v=city-bia-visible-4';
 import {renderBodyComposition} from './body-composition-ui.mjs';
 import {campRoomCopy} from './camp-exhibition.js?v=city-camp-indoors-1';
@@ -162,6 +163,9 @@ function showState(next){
   railLive.hidden=!transitNote;
   railControls.hidden=railButton.hidden&&railLive.hidden;
   const room=rooms[state.hall],overview=state.mode==='overview';
+  if(!next.flying&&!aboard&&!roadRide?.aboard){
+    markVisit?.(overview?(interacted?'plaza':null):room?next.hall:next.district);
+  }
   const insideSports=Boolean(next.sports&&next.sports!=='入口外');
   expansion.sync(insideSports?{...state,district:''}:state,!!cameraMode);
   biaLook.hidden=!engine||!!cameraMode||!next.sports?.includes('健身房');
@@ -219,6 +223,7 @@ function showState(next){
 }
 // Build the URL allowlist from the complete map, not unrelated exhibit IDs.
 const placeIds=new Set(Array.from(document.querySelectorAll('#city-map-content [data-place-id]'),button=>button.dataset.placeId));
+const markVisit=focused?null:firstRoute(document.querySelector('.city-title'),visitPlace);
 function readPlace(){
   const key=new URL(location.href).searchParams.get('place');
   const id=key==='physics-lab'?'physics':key;

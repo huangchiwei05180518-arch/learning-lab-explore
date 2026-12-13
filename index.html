@@ -233,6 +233,11 @@
   </section><!-- home-shelves:end -->
   </main>
   <footer class="home-frame home-footer">知識實驗室 · 科學圖解與互動故事</footer>
+  <link rel="stylesheet" href="city/first-route.css">
+  <script type="module">
+    import { firstRoute } from './city/first-route.js';
+    firstRoute(document.querySelector('#scenes-title').closest('section'));
+  </script>
   <script src="home.js" defer></script>
   <script src="article-resume-index.js" defer></script>
   <script src="reading-progress.js?v=3" defer></script>
