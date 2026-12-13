@@ -256,7 +256,7 @@ export function spaceStudy({viewport,controls,reading,makeButton,focusStage,topi
     draw();
   }
   function radioControls(){
-    control.append(element('p','切換望遠鏡在月球的位置與時段，看看哪些射電訊號會被月球遮住。'));
+    control.append(element('p',focusedMode==='radio'?'先把天線從月球正面移到背面，再切到月夜，看看地球和太陽的電波何時會被月球擋住。':'切換望遠鏡在月球的位置與時段，看看哪些射電訊號會被月球遮住。'));
     for(const [axis,name,items] of [
       ['side','月球位置',[['near','正面'],['far','背面']]],
       ['time','當地時段',[['day','白天'],['night','月夜']]]
