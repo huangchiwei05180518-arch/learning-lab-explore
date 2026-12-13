@@ -111,6 +111,13 @@ export function createCityExpansion({go,showDialog,getEngine,observationEntry,in
     group.append(element('h3',name),destinations);mapContent.append(group);
   }
   const mapCount=mapContent.querySelectorAll('button').length;
+  const mapSummary=byId('city-map-summary'), mapCategories=byId('city-map-categories');
+  if(mapSummary&&mapCategories&&mapCount){
+    const categoryNames=Array.from(mapContent.querySelectorAll('.city-map-group h3'),heading=>heading.textContent);
+    mapSummary.textContent='以下是三個入門場館。全島共有 '+mapCount+' 處地點，按下完整地圖就能前往。';
+    for(const name of categoryNames)mapCategories.append(element('li',name));
+    mapCategories.hidden=!categoryNames.length;
+  }
   const localTitle=element('h2',null,{class:'city-local-title',id:'city-place-title'});
   const localNote=element('p',null,{class:'city-local-note'});
   const localActions=row(), localPlaces=row();

@@ -7,7 +7,7 @@
   <meta name="description" content="從中央廣場走進實驗樓、博物館、教學醫院和臺灣生態步道，也能從觀月台飛往太陽系。">
   <link rel="stylesheet" href="quantum.css">
   <link rel="stylesheet" href="article-card-return.css">
-  <link rel="stylesheet" href="city/city.css?v=featured-directory-1">
+  <link rel="stylesheet" href="city/city.css?v=featured-directory-categories-1">
   <link rel="stylesheet" href="city/overlay.css?v=city-wafer-overlay-1">
   <link rel="stylesheet" href="city/wafer-line.css?v=city-wafer-line-1-probe-compact-1">
   <link rel="stylesheet" href="city/wafer-line-expose.css?v=wafer-inspection-card-1">
@@ -20,7 +20,7 @@
   <script src="mountain-bands-data.js" defer></script>
   <script src="content-route-data.js" defer></script><script src="article-card-return.js" defer></script>
   <script src="experiment-search-return.js?v=city-teaching-1" defer></script>
-  <script type="module" src="city/city.js?v=featured-directory-1"></script>
+  <script type="module" src="city/city.js?v=featured-directory-categories-1"></script>
   <link rel="stylesheet" href="city/power/embed/city-station.css?v=city-power-compact-1">
   <link rel="stylesheet" href="city/shadow/embed.css?v=city-museum-shadow-1-short-1">
   <link rel="stylesheet" href="city/island-handoff.css">
@@ -164,8 +164,9 @@
     <section class="hall-directory" aria-labelledby="hall-title">
       <div class="hall-directory-head">
         <div><h2 id="hall-title">精選場館</h2><p id="city-map-summary">這裡是三個入門場館，更多地點可從島嶼地圖進入。</p></div>
-        <button id="city-map-featured" type="button" aria-expanded="false" aria-controls="city-map" hidden>展開完整地圖</button>
+        <button id="city-map-featured" type="button" aria-expanded="false" aria-controls="city-map" aria-describedby="city-map-summary" hidden>展開完整地圖</button>
       </div>
+      <ul id="city-map-categories" class="hall-map-categories" aria-label="島嶼地圖分類" hidden></ul>
       <div class="hall-cards">
         <a class="hall-card physics" href="quantum.html#experiment" data-go="physics">
           <img src="city/lab.webp" alt="" width="800" height="500"><div><span>量子實驗室</span><h3>物理實驗樓</h3><p>逐顆發射電子，比較三種條件的落點。</p></div><b aria-hidden="true">↗</b>
