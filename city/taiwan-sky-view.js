@@ -108,7 +108,12 @@ export function createTaiwanSky({stage, redraw, makeButton}) {
     describeTarget(target);redraw();
   }
   function describeTarget(target) {
-    if(target.altitude<0){say(target.label+'目前在地平線下。可換個時間再看。');return;}
+    if(target.altitude<0){
+      if(target.id==='Moon'&&response.querySelector('a'))return;
+      say(target.label+'目前在地平線下。可換個時間再看。');
+      if(target.id==='Moon')response.append(' ',element('a','操作月相模型',{href:'moon-phase-experiment.html',style:'white-space:nowrap'}));
+      return;
+    }
     if(target.id==='Moon'&&computed.nearSun){say('月亮離太陽太近，這個時段難以看見。');return;}
     const where = heading(target.azimuth)+'方，高度 '+Math.round(target.altitude)+'°';
     if(target.id!=='Moon'&&!starOpacity(computed.sun,target)){
