@@ -60,7 +60,7 @@ export function createCityExpansion({go,showDialog,getEngine,observationEntry,in
     close:byId('close-exhibit'),dialog:byId('exhibit'),back:byId('city-reader-back'),cards,routes,showDialog,chooseDestination});
   const visit=(label,id)=>makeButton(label,()=>{
     closeMenu();go(id,true);
-  });
+  },{'data-place-id':id});
   const row=()=>element('div',null,{class:'city-study-row'});
   const status=element('p',null,{role:'status',class:'city-study-loading'});
   const stopButton=makeButton('回到原處',()=>leave(true),{class:'city-study-return'});
