@@ -53,6 +53,10 @@ if(focused){
   $('focused-title').textContent=focusedTitles[initialExhibit];
   try{
     const requested=cityQuery.get('returnTo');
+    if(initialLab&&!islandEmbed&&requested==='quantum.html#experiment'){
+      $('focused-back').href='quantum.html#experiment';
+      $('focused-back').textContent='回電子雙縫說明';
+    }
     const target=new URL(requested||'about:blank',location.href);
     if(target.origin===location.origin&&!target.username&&!target.password&&/^\/learning-lab-explore\/articles(?:\.html)?$/.test(target.pathname)){
       $('focused-back').href=target.pathname+target.search+target.hash;
