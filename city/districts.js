@@ -18,7 +18,7 @@ import {OBSERVATIONS, SCENES} from '../ecology-profile-data.js';
 import {canWalkLandscape,walkingHeight} from './terrain.js?v=city-seabed-2';
 
 const habitatLayout = [
-  ['estuary','河口',65,19,'estuary',[61,26,-.24,-.16]], ['coast','岩岸潮間帶',104,26,'rock',[102,30,-2.36,-.14]],
+  ['estuary','河口',65,19,'estuary',[61,26,-.24,-.16]], ['coast','岩岸潮間帶',104,26,'rock',[102,30,-.685,-.29]],
   ['nearshore','近岸淺海',123,43,'reef',[117,43,-Math.PI/2,-.18]],
   ['ocean','海面到深海',146,43,'ocean',[138,43,-Math.PI/2,-.24]],
   ['freshwater','溪流',55,-36,'stream',[52,-29,-.25,-.25]], ['lake','湖泊與池塘',82,-23,'lake'],
