@@ -35,6 +35,12 @@ const regionGroups=[
   ['山地植群',place=>place.band]
 ];
 
+function mapRegionLabel(place){
+  if(['ecosystem-mixed','ecosystem-conifer','ecosystem-alpine'].includes(place.id))return place.name+'（場景）';
+  if(place.id==='mountain-band-alpine')return place.name+'（植群帶）';
+  return place.name;
+}
+
 export function createCityExpansion({go,showDialog,getEngine,observationEntry,initialWater='low',fromIsland=false,appendExperimentSearch}){
   const cards=new Map(cityCards().map(record=>[record.id,record])), routes=bookRoutes();
   const panel=byId('city-place-controls'), pins=byId('city-observation-pins'), action=byId('city-place-action');
@@ -107,7 +113,7 @@ export function createCityExpansion({go,showDialog,getEngine,observationEntry,in
   }
   for(const [name,filter] of regionGroups){
     const group=element('section',null,{class:'city-map-group'}),destinations=row();
-    for(const place of districts.filter(place=>place.kind==='ecology'&&filter(place)))destinations.append(visit(place.name,place.id));
+    for(const place of districts.filter(place=>place.kind==='ecology'&&filter(place)))destinations.append(visit(mapRegionLabel(place),place.id));
     group.append(element('h3',name),destinations);mapContent.append(group);
   }
   const mapCount=mapContent.querySelectorAll('button').length;
