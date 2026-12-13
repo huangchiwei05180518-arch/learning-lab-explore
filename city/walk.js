@@ -316,8 +316,11 @@ export function startWalk(canvas, onChange, onLost, {cards=new Map(),onProjectio
     }
     return action;
   }
+  // Credit only the part of one walking step not already drawn by the frame loop.
+  let tapKey='',stepLeft=0;
   function move(dt){
     if(inTransit())return;
+    if(tapKey)stepLeft-=dt;
     const axis=(pos,neg)=>Number(keys.has(pos))-Number(keys.has(neg));
     place.yaw+=axis('left','right')*1.65*dt;
     const forward=axis('up','down'), strafe=axis('d','a'), length=Math.max(1,Math.hypot(forward,strafe));
@@ -424,20 +427,25 @@ export function startWalk(canvas, onChange, onLost, {cards=new Map(),onProjectio
   const names={ArrowUp:'up',w:'up',ArrowDown:'down',s:'down',ArrowLeft:'left',ArrowRight:'right',a:'a',d:'d',' ':'rise',Shift:'sink'};
   const keyName=e=>names[e.key]||names[e.key.toLowerCase()];
   function press(k,time=-Infinity){if(inTransit()||!k||place.mode!=='walk'||labView||paused||disposed||(!place.flying&&['rise','sink'].includes(k)))return;
+    tapKey='';
     if(k==='up'&&!keys.has(k)&&Number.isFinite(time)){sprinting=time-lastForward<300;lastForward=time;}
     keys.add(k);lastTime=0;refresh();}
-  function release(k){keys.delete(k);if(k==='up')sprinting=false;}
+  function release(k){if(tapKey&&names[tapKey]===k)tapKey='';keys.delete(k);if(k==='up')sprinting=false;}
+  function walkFocused(){
+    return document.activeElement===canvas&&!canvas.inert&&!canvas.hidden&&!document.hidden
+      &&!document.querySelector('#city-map:not([hidden]),#city-place-controls:not([hidden]),#geo-map:not([hidden]),dialog[open]');
+  }
   function walkingKey(e){
-    if(fixedExperiment)return;
+    if(fixedExperiment||!walkFocused()||e.defaultPrevented)return;
     const k=keyName(e);
     if(!k||k==='rise'||k==='sink'&&!place.flying||e.altKey||e.ctrlKey||e.metaKey)return;
     e.preventDefault();
-    if(!e.repeat)press(k,e.timeStamp);
+    if(e.repeat)return;
+    const single=!keys.size&&!place.flying&&(e.key==='ArrowUp'||e.key==='ArrowDown');
+    press(k,e.timeStamp);
+    if(single&&keys.has(k)){tapKey=e.key;stepLeft=.18;}
   }
   canvas.addEventListener('keydown',walkingKey);
-  document.addEventListener('keydown',e=>{
-    if(!paused&&!disposed&&!labView&&e.target.closest?.('#geo-map')&&!e.target.closest('select'))walkingKey(e);
-  });
   document.addEventListener('keydown',e=>{
     if(e.code!=='Space'||e.defaultPrevented||paused||disposed||labView||e.ctrlKey||e.metaKey||e.altKey)return;
     if(e.target!==canvas&&e.target!==document.body)return;
@@ -452,8 +460,17 @@ export function startWalk(canvas, onChange, onLost, {cards=new Map(),onProjectio
     }
     else{lastSpace=e.timeStamp;press('rise');}
   });
-  window.addEventListener('keyup',e=>release(keyName(e)));
-  function stop(){keys.clear();drag=null;lastTime=0;lastSpace=-Infinity;lastForward=-Infinity;sprinting=false;}
+  window.addEventListener('keyup',e=>{
+    const k=keyName(e);
+    if(tapKey===e.key&&keys.size===1&&keys.has(k)&&walkFocused()&&place.mode==='walk'
+        &&!place.flying&&!labView&&!paused&&!disposed&&!inTransit()){
+      // Keep collision checks at least as frequent as in continuous movement.
+      for(let i=0;i<8&&tapKey&&stepLeft>.0001&&!inTransit();i++)move(Math.min(stepLeft,.025));
+      refresh();
+    }
+    release(k);
+  });
+  function stop(){tapKey='';keys.clear();drag=null;lastTime=0;lastSpace=-Infinity;lastForward=-Infinity;sprinting=false;}
   window.addEventListener('blur',stop);canvas.addEventListener('blur',stop);
   document.addEventListener('visibilitychange',()=>{stop();if(!document.hidden)refresh();});
   canvas.addEventListener('pointerdown',e=>{
