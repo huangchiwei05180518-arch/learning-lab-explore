@@ -19,7 +19,7 @@ export function centerWayAt(x,z){
   return '';
 }
 const notes=Object.freeze({
-  plaza:'往市中心站：到物理實驗樓前的廣場橫道，沿紫箭頭離開廣場。',
+  plaza:'從漫步起點沿藍箭頭直走，就到物理實驗樓。',
   'plaza-exit':'沿紫箭頭到市政街，再往商業街走，可到捷運市中心站。',
   historic:'舊站正門通往候車大廳。搭台鐵請沿站前青綠步道前往現役臺中車站。紫箭頭通往虛構捷運市中心站，橘色地標可搭教學接駁。',
   junction:'紫箭頭往捷運市中心站；從市政街口轉回園區步道可回廣場。',
