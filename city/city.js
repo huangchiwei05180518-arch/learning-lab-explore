@@ -592,6 +592,7 @@ dialog.addEventListener('click',e=>{
   const r=dialog.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dialog.close();
 });
 function lose3D(previous){
+  if(!focused)document.querySelector('.city-title > p').textContent='點選場館或開啟地圖直達，再點展項操作。';
   engine=null;if(cameraMode)exitLab(false);canvas.hidden=true;poster.hidden=false;
   showState(previous.district?{mode:'still',hall:'plaza',district:previous.district,near:null}
     :rooms[previous.hall]?{mode:'still',hall:previous.hall,near:previous.hall}:{mode:'overview',hall:'plaza',near:null});
