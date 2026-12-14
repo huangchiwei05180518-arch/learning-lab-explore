@@ -1,5 +1,5 @@
 import {firstRoute} from './first-route.js';
-import {biaApproach} from './sports-integration.mjs?v=city-bia-visible-4';
+import {biaApproach,worldSports} from './sports-integration.mjs?v=city-bia-visible-4';
 import {renderBodyComposition} from './body-composition-ui.mjs';
 import {campRoomCopy} from './camp-exhibition.js?v=city-camp-indoors-1';
 import {civicRoomById,roomCopy} from './civic-rooms.js?v=city-civic-interiors-1';
@@ -640,6 +640,33 @@ if(sportsGuide){
   status.setAttribute('role','status');
   status.style.margin='0';
   sportsGuide.append(goBia,status);
+  // Coordinates are in the same local model as the sports collision geometry.
+  const stops=[
+    ['到籃球場投籃點',-5,11,0,12.3],
+    ['到泳池南側梯前乾岸',24.5,8.5,24.5,6.4],
+    ['到健身區',-20,7,-22.75,11.55]
+  ];
+  for(const [label,x,z,tx,tz] of stops){
+    const [wx,,wz]=worldSports(x,0,z);
+    const [lookX,,lookZ]=worldSports(tx,0,tz);
+    const pose={mode:'walk',x:wx,z:wz,elevation:0,pitch:-.16,yaw:Math.atan2(wx-lookX,wz-lookZ)};
+    const button=document.createElement('button');
+    button.type='button';
+    button.textContent=label;
+    button.style.minHeight='44px';
+    button.addEventListener('click',()=>{
+      if(sportsGuide.hidden||!sportsGuide.open||!state.sports||state.flying||dialog.open)return;
+      if(!engine?.restore(pose)){
+        status.textContent='目前無法直達。請依一樓導覽步行前往。';
+        return;
+      }
+      status.textContent='';
+      sportsGuide.open=false;
+      canvas.focus({preventScroll:true});
+    });
+    sportsGuide.insertBefore(button,status);
+  }
+
   goBia.addEventListener('click',()=>{
     if(sportsGuide.hidden||!sportsGuide.open||!state.sports||state.flying||dialog.open)return;
     if(!engine?.restore(biaApproach)){
