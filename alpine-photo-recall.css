@@ -24,3 +24,20 @@
   .reader-rail-pilot.book-ready .book-visible>.alpine-ridge-photo img { max-height:clamp(8rem,29dvh,16rem);object-fit:contain; }
   .reader-rail-pilot.book-ready .book-visible:has(>.alpine-ridge-photo)>p { margin:0;font-size:1rem;line-height:1.55; }
 }
+
+/* Reserve the full frame while loading the article photo or card. */
+.reader-rail-pilot img[src$="/eco-juniper.jpg"] {
+  aspect-ratio: auto 1280 / 853;
+  background-image: url("data:image/webp;base64,UklGRqoAAABXRUJQVlA4IJ4AAACQBgCdASokABgAPsFKo0qnpCMhsBqqqPAYCUAZEwLM9h4ZH1T1POw/1Nc/tRRuO0fuAc/mmwwc1kWp/UgAAP1Qc+yXnjP2SKxopB5rl77r/bot+zzdvM/3gTnzArmMXvC0iFWVViqN3Xy/upoNwVO3s4HyDxfDHqtZhQce/qAeJUf9/bq+u8fRP0KwWfT3mMS2wfS2FwdfgIbIAAAAAA==");
+  background-position: center;
+  background-size: contain;
+  background-repeat: no-repeat;
+}
+
+/* Keep dark fallback text legible in the light viewer, without tinting the photo. */
+.pilot-image-dialog img[src$="/eco-juniper.jpg"] {
+  background-image: linear-gradient(110deg, #d9e4e1, #f3f7f5, #d9e4e1);
+}
+.pilot-image-dialog .pilot-image-viewport:not(.show-detail) img[src$="/eco-juniper.jpg"] {
+  background-size: min(100%, calc(var(--image-height-limit) * 1280 / 853)) 100%;
+}
