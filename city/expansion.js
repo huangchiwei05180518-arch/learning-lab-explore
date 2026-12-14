@@ -531,6 +531,54 @@ export function createCityExpansion({go,showDialog,getEngine,observationEntry,in
         fish.x=x;fish.y=y;
       }
     }
+    // In the narrow stream view, keep labels clear of the wrapped HUD.
+    if(markerById.has('stream-salmon')){
+      for(const [id,marker] of markerById){
+        marker.hidden=!layout.has(id);
+        marker.classList.remove('lake-pin','stream-below');
+      }
+      const width=viewer.clientWidth,height=viewer.clientHeight;
+      if(width<=400&&layout.size){
+        const origin=pins.getBoundingClientRect();
+        const buttons=[...viewer.querySelectorAll('.city-hud button:not([hidden]),#scene-fullscreen,#plaza')]
+          .map(el=>el.getBoundingClientRect()).filter(r=>r.width)
+          .map(r=>({l:r.left-origin.left,t:r.top-origin.top,r:r.right-origin.left,b:r.bottom-origin.top}));
+        const labels=[...layout].map(([id,p])=>{
+          const marker=markerById.get(id);
+          return {p,marker,w:marker.offsetWidth/2,h:marker.offsetHeight};
+        });
+        const box=({w,h},x,y)=>({l:x-w,t:y-.94*h,r:x+w,b:y+.06*h});
+        const hits=(a,b,g=0)=>a.l<b.r+g&&a.r>b.l-g&&a.t<b.b+g&&a.b>b.t-g;
+        for(const label of labels){
+          const {p,marker,w,h}=label,{x,y}=p;
+          if(!buttons.some(r=>hits(box(label,x,y),r)))continue;
+          const options=[];
+          for(const r of buttons){
+            options.push([r.r+w+4,y],[r.l-w-4,y],[x,r.b+h+4],[x,r.t-6]);
+            for(const s of buttons)options.push([r.r+w+4,s.b+h+4],[r.l-w-4,s.b+h+4]);
+          }
+          // If the new label would cover its own anchor, drop it below the point.
+          for(const option of options){
+            if(option[1]>y+6&&option[1]<y+h+15)option[1]=y+h+15;
+          }
+          const distance=([u,v])=>Math.hypot(u-x,v-y);
+          const free=options.sort((a,b)=>distance(a)-distance(b)).find(([u,v])=>{
+            const rect=box(label,u,v);
+            return rect.l>=3&&rect.r<=width-3&&rect.t>=3&&rect.b<=height-3
+              &&!buttons.some(r=>hits(rect,r,2))
+              &&!labels.some(q=>q!==label&&hits(rect,box(q,q.p.x,q.p.y),2));
+          });
+          if(!free)continue;
+          [p.x,p.y]=free;
+          const below=p.y>y+8;
+          const dx=x-p.x,dy=y+8-p.y+(below ? .94*h : 0);
+          marker.classList.add('lake-pin');
+          marker.classList.toggle('stream-below',below);
+          marker.style.setProperty('--leader-length',Math.hypot(dx,dy)+'px');
+          marker.style.setProperty('--leader-angle',Math.atan2(-dx,dy)+'rad');
+        }
+      }
+    }
     for(const [id,marker] of markerById){
       const position=layout.get(id);
       marker.hidden=!position;
