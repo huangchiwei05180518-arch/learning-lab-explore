@@ -175,6 +175,12 @@ function showState(next){
   else if(!next.flying&&!aboard&&placeIds.has(here))entry=here;
   returnToEntry.hidden=focused||overview||!engine||!!aboard||!!cameraMode||expansion.active;
   const insideSports=Boolean(next.sports&&next.sports!=='入口外');
+  const sportsGuide=$('sports-floor-guide');
+  if(sportsGuide){
+    const hideGuide=focused||overview||!engine||!!cameraMode||expansion.active||!next.sports;
+    if(sportsGuide.hidden!==hideGuide) sportsGuide.hidden=hideGuide;
+    if(hideGuide&&sportsGuide.open) sportsGuide.open=false;
+  }
   expansion.sync(insideSports?{...state,district:''}:state,!!cameraMode);
   biaLook.hidden=!engine||!!cameraMode||!next.sports?.includes('健身房');
   const previousWay=!cameraMode&&!expansion.active?(plazaParallaxNote(next.parallax)||marketNote(next.market)||courtNote(next.court)||campusWayNote(next.campusWay)||forecourtRestNote(next.publicRest)||centerWayNote(next.centerWay)) : '';
