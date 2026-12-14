@@ -82,6 +82,39 @@
         <div class="city-sports-ball" id="city-sports-ball" aria-hidden="true" hidden></div>
         <div class="city-sports-feedback"><div id="city-sports-meter-shell" hidden><div class="city-sports-good"></div><div id="city-sports-needle"></div><progress id="city-sports-meter" max="1" value="0" aria-label="投籃力度"></progress></div><p id="city-sports-result" role="status" hidden></p></div>
         <div class="location"><i></i><span id="location" role="status">中央廣場</span></div>
+        <script>
+          // Only bridge the static plaza preview until the city module selects the destination.
+          (() => {
+            const query = new URLSearchParams(location.search);
+            if (query.get('place') !== 'ecosystem-estuary' || ['scene','world','exhibit'].some(k => query.has(k))) return;
+            const entry = document.querySelector('script[type="module"][src^="city/city.js"]');
+            const label = document.getElementById('location');
+            const poster = document.getElementById('view-poster');
+            label.textContent = '河口載入中…';
+            poster.style.visibility = 'hidden';
+            const wait = document.createElement('div');
+            wait.style.cssText = 'position:absolute;inset:24% 12%;display:grid;place-items:center;background:linear-gradient(110deg,#ecf4eb55,#f6f8eaac,#ecf4eb55);border-radius:1rem';
+            label.parentElement.after(wait);
+            function offerRetry() {
+              const retry = document.createElement('button');
+              retry.type = 'button';
+              retry.textContent = '重新載入河口';
+              retry.onclick = () => location.reload();
+              wait.replaceChildren(retry);
+            }
+            const slow = setTimeout(offerRetry, 8000);
+            entry.addEventListener('error', () => {
+              clearTimeout(slow);
+              label.textContent = '河口暫時無法載入';
+              offerRetry();
+            }, {once:true});
+            entry.addEventListener('load', () => {
+              clearTimeout(slow);
+              wait.remove();
+              poster.style.removeProperty('visibility');
+            }, {once:true});
+          })();
+        </script>
         <button id="plaza" class="plaza-button" type="button" hidden>回廣場總覽</button>
         <button id="scene-fullscreen" class="scene-fullscreen" type="button" aria-pressed="false">全螢幕</button>
         <div class="markers" id="markers" hidden>
