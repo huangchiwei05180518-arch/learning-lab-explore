@@ -4,7 +4,7 @@ export const metroStations=[
   {id:'metro-centre',name:'市中心站',z:43,entry:[13,43,-Math.PI/2,0]},
   {id:'metro-campus',name:'校園站',z:21,entry:[15.5,12.2,Math.PI,0]}
 ].map(s=>({...s,x:platformX, kind:'urban',districtGroup:'城市捷運',radius:10.6,
-  observations:[], fallbackPoster:'city/metro-route.svg',metro:true,summary:'虛構教學線，非實際臺中捷運。沿地面步道走上月台，在青綠色標記旁候車。'}));
+  observations:[], fallbackPoster:'city/metro-route.svg',metro:true,summary:'這是教學用的假想路線，不是臺中捷運。'}));
 const stations=new Map(metroStations.map(s=>[s.id,s]));
 const duration=3.8, approach=2.4;
 const other=id=>metroStations.find(s=>s.id!==id);
