@@ -545,6 +545,30 @@ export function createCityExpansion({go,showDialog,getEngine,observationEntry,in
         fish.x=x;fish.y=y;
       }
     }
+    // Shift only the plover label left of the arrow pad; keep its line on the bird.
+    const plover=layout.get('estuary-kentish-plover');
+    if(plover){
+      const marker=markerById.get('estuary-kentish-plover');
+      marker.classList.remove('lake-pin');
+      if(viewer.clientWidth<=400){
+        marker.hidden=false;
+        const origin=pins.getBoundingClientRect(), half=marker.offsetWidth/2, h=marker.offsetHeight;
+        const {x,y}=plover;
+        let left=x;
+        for(const key of viewer.querySelectorAll('button[data-key]')){
+          const r=key.getBoundingClientRect();
+          if(r.width&&y+.06*h>r.top-origin.top&&y-.94*h<r.bottom-origin.top
+            &&x+half>r.left-origin.left&&x-half<r.right-origin.left)
+            left=Math.min(left,r.left-origin.left-half-4);
+        }
+        if(left<x&&left>=half+3&&![...layout.values()].some(p=>p!==plover&&Math.abs(p.x-left)<78&&Math.abs(p.y-y)<38)){
+          plover.x=left;
+          marker.classList.add('lake-pin');
+          marker.style.setProperty('--leader-length',Math.hypot(x-left,8)+'px');
+          marker.style.setProperty('--leader-angle',Math.atan2(left-x,8)+'rad');
+        }
+      }
+    }
     // In the narrow stream view, keep labels clear of the wrapped HUD.
     if(markerById.has('stream-salmon')){
       for(const [id,marker] of markerById){
