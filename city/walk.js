@@ -236,6 +236,8 @@ export function startWalk(canvas, onChange, onLost, {cards=new Map(),onProjectio
         point.y+=(narrowBird?64:43)*100/canvas.clientHeight;
         if(narrowBird)point.x-=45*100/canvas.clientWidth;
         point.target={x:projected.x*.5+.5,y:.5-projected.y*.5};
+      }else if(inView&&item.id==='coast-barnacle'){
+        point.target={x:point.x/100,y:point.y/100};
       }else if(inView&&(lakeHeights.has(item.id)||item.id==='estuary-mudskipper')){
         projected.fromArray(position);projected.y+=item.id==='estuary-mudskipper' ? .36 : lakeHeights.get(item.id);projected.project(camera);
         point.inView=Math.abs(projected.x)<1&&Math.abs(projected.y)<1&&projected.z>=-1&&projected.z<=1;

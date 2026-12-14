@@ -142,6 +142,12 @@ function terrain(list,place,waterState){
 function animal(list,place,item,card){
   const [x,y,z]=observationPosition(place,item), b=builder(list,x,y,z);
   const art=item.art, group=card?.organismGroup;
+  if(item.id==='coast-barnacle'){
+    // The rock face crosses this axis at y + .391. Embed the flared base.
+    mesh(list,new T.CylinderGeometry(.145,.32,.42,9),0xfff7d9,x,y+.52,z,1,1,1);
+    b.rod(0x413b33,0,.735,0,.092,.018,.092);
+    return;
+  }
   if(group==='bird'){
     const wader=/spoonbill|egret/.test(art), pale=wader||art==='kentish-plover';
     const h=wader?.55:.22, color=pale?0xf3edde:/gold|lark/.test(art)?0xa28752:0x46554f;
