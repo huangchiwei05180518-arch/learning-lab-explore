@@ -512,6 +512,18 @@ export function createCityExpansion({go,showDialog,getEngine,observationEntry,in
     });
     const layout=layoutObservationPins(points,viewer.clientWidth,viewer.clientHeight);
     // Reserve the original footprint so neighbouring bird labels do not cover the fish.
+    const bird=layout.get('mixed-gold');
+    if(bird){
+      const marker=markerById.get('mixed-gold');
+      const dx=bird.y<60?84:0,dy=dx?8:(viewer.clientWidth<360&&bird.x<100&&bird.y<188?-6:-20);
+      const x=bird.x+dx,y=bird.y+dy;
+      if(x<viewer.clientWidth-38&&![...layout.values()].some(p=>p!==bird&&Math.abs(p.x-x)<78&&Math.abs(p.y-y)<38)){
+        bird.x=x;bird.y=y;
+        marker.classList.add('lake-pin');
+        marker.style.setProperty('--leader-length',Math.hypot(dx,8-dy)+'px');
+        marker.style.setProperty('--leader-angle',Math.atan2(dx,8-dy)+'rad');
+      }else marker.classList.remove('lake-pin');
+    }
     const fish=layout.get('estuary-mudskipper');
     if(fish){
       const x=Math.max(30,fish.x-76),y=Math.max(33,fish.y-66);
