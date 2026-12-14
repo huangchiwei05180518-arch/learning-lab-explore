@@ -236,6 +236,11 @@ export function startWalk(canvas, onChange, onLost, {cards=new Map(),onProjectio
         point.y+=(narrowBird?64:43)*100/canvas.clientHeight;
         if(narrowBird)point.x-=45*100/canvas.clientWidth;
         point.target={x:projected.x*.5+.5,y:.5-projected.y*.5};
+      }else if(inView&&item.id==='conifer-fir'){
+        // Point to the visible crown of the marked fir, above the foreground slope.
+        projected.fromArray(position);projected.y+=1.52;projected.project(camera);
+        point.y=(.5-projected.y*.5)*100+42*100/canvas.clientHeight;
+        point.target={x:projected.x*.5+.5,y:.5-projected.y*.5};
       }else if(inView&&item.id==='coast-barnacle'){
         point.target={x:point.x/100,y:point.y/100};
       }else if(inView&&(lakeHeights.has(item.id)||item.id==='estuary-mudskipper')){
