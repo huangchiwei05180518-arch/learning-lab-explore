@@ -43,9 +43,39 @@ export function cityReading({body,title,hall,dialog,back,close,showDialog,cards,
   function link(label,href){
     return element('a',label,{href,target:'_blank',rel:'noopener noreferrer'});
   }
+  // Keep a failed or slow estuary photograph readable even in the enlarged view.
+  function crabPhoto(asset,frame){
+    const box=element('div');
+    const status=element('div',null,{role:'status',style:'display:grid;place-items:center;gap:.5rem;min-height:9rem;padding:.75rem;background:#e6eeeb;color:#173d35;border-radius:.5rem;text-align:center'});
+    const retry=button('重新載入圖片',loadPhoto);
+    box.append(status);
+    let current;
+    function loadPhoto(){
+      const img=current=element('img',null,{alt:asset.alt||''});
+      const slow=setTimeout(()=>{if(current===img)status.append(retry);},8000);
+      status.replaceChildren(element('span','圖片載入中…'),element('span',null,{'aria-hidden':'true',style:'width:80%;height:3rem;background:linear-gradient(110deg,#ceded9,#f3f7f5,#ceded9);border-radius:.35rem'}));
+      img.onload=()=>{
+        clearTimeout(slow);
+        if(current!==img)return;
+        const restore=retry===document.activeElement;
+        if(frame)frame.append(img);
+        box.replaceChildren(frame||img);
+        if(restore)(frame||close).focus({preventScroll:true});
+      };
+      img.onerror=()=>{
+        clearTimeout(slow);
+        if(current!==img)return;
+        status.replaceChildren(element('span','圖片暫時無法顯示'),element('span','▧ '+asset.alt,{role:'img','aria-label':asset.alt}),retry);
+      };
+      img.src=asset.path;
+    }
+    loadPhoto();
+    return box;
+  }
   function figure(asset){
     const figure=element('figure');
-    const img=element('img',null,{src:asset.path,alt:asset.alt||'',loading:'lazy'});
+    const crab=asset.path==='assets/eco-evidence-crab.webp';
+    const img=!crab&&element('img',null,{src:asset.path,alt:asset.alt||'',loading:'lazy'});
     if(asset.path.startsWith('assets/')){
       const enlarge=link('',asset.path);
       enlarge.removeAttribute('target');enlarge.removeAttribute('rel');
@@ -53,9 +83,10 @@ export function cityReading({body,title,hall,dialog,back,close,showDialog,cards,
       enlarge.onclick=event=>{
         event.preventDefault();
         open({title:'觀察圖像',context:''},enlarge);
-        body.append(element('img',null,{src:asset.path,alt:asset.alt||''}));
+        body.append(crab?crabPhoto(asset):element('img',null,{src:asset.path,alt:asset.alt||''}));
       };
-      enlarge.append(img);figure.append(enlarge);
+      if(crab)figure.append(crabPhoto(asset,enlarge));
+      else{enlarge.append(img);figure.append(enlarge);}
     }else figure.append(img);
     const caption=element('figcaption',asset.photoNote||asset.caption||'');
     if(asset.credit){
