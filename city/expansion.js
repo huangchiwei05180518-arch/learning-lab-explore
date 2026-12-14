@@ -540,7 +540,19 @@ export function createCityExpansion({go,showDialog,getEngine,observationEntry,in
     }
     const fish=layout.get('estuary-mudskipper');
     if(fish){
-      const x=Math.max(30,fish.x-76),y=Math.max(33,fish.y-66);
+      const x=Math.max(30,fish.x-76);
+      let y=Math.max(33,fish.y-66);
+      if(viewer.clientWidth<=400){
+        const home=byId('return-to-entry')?.getBoundingClientRect();
+        if(home?.width){
+          const origin=pins.getBoundingClientRect(), marker=markerById.get('estuary-mudskipper');
+          marker.hidden=false;
+          const half=marker.offsetWidth/2, h=marker.offsetHeight;
+          if(x+half>home.left-origin.left&&x-half<home.right-origin.left
+            &&y+.06*h>home.top-origin.top&&y-.94*h<home.bottom-origin.top)
+            y=home.bottom-origin.top+.94*h+4;
+        }
+      }
       if(![...layout.values()].some(p=>p!==fish&&Math.abs(p.x-x)<78&&Math.abs(p.y-y)<38)){
         fish.x=x;fish.y=y;
       }
