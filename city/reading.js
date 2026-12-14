@@ -44,6 +44,10 @@ export function cityReading({body,title,hall,dialog,back,close,showDialog,cards,
     return element('a',label,{href,target:'_blank',rel:'noopener noreferrer'});
   }
   // Keep a failed or slow estuary photograph readable even in the enlarged view.
+  const photoSizes=new Map([
+    ['assets/coast-barnacles.jpg',[3872,2592]],
+    ['assets/eco-oak.jpg',[2048,1536]]
+  ]);
   function loadingPhoto(asset,frame){
     const box=element('div');
     const status=element('div',null,{role:'status',style:'display:grid;place-items:center;gap:.5rem;min-height:9rem;padding:.75rem;background:#e6eeeb;color:#173d35;border-radius:.5rem;text-align:center'});
@@ -52,8 +56,8 @@ export function cityReading({body,title,hall,dialog,back,close,showDialog,cards,
     let current;
     function loadPhoto(){
       const img=current=element('img',null,{alt:asset.alt||''});
-      if(asset.path==='assets/coast-barnacles.jpg'){
-        img.width=3872;img.height=2592;
+      if(photoSizes.has(asset.path)){
+        [img.width,img.height]=photoSizes.get(asset.path);
         img.style.cssText='max-width:100%;height:auto;object-fit:contain';
       }
       const slow=setTimeout(()=>{if(current===img)status.append(retry);},8000);
@@ -78,7 +82,7 @@ export function cityReading({body,title,hall,dialog,back,close,showDialog,cards,
   }
   function figure(asset){
     const figure=element('figure');
-    const withStatus=asset.path==='assets/eco-evidence-crab.webp'||asset.path==='assets/coast-barnacles.jpg';
+    const withStatus=asset.path==='assets/eco-evidence-crab.webp'||photoSizes.has(asset.path);
     const img=!withStatus&&element('img',null,{src:asset.path,alt:asset.alt||'',loading:'lazy'});
     if(asset.path.startsWith('assets/')){
       const enlarge=link('',asset.path);
