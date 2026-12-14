@@ -229,7 +229,14 @@ export function startWalk(canvas, onChange, onLost, {cards=new Map(),onProjectio
       projected.fromArray(position);projected.y+=.65;projected.project(camera);
       const inView=Math.abs(projected.x)<.97&&Math.abs(projected.y)<.91&&projected.z>=-1&&projected.z<=1;
       const point={id:item.id,x:(projected.x*.5+.5)*100,y:(.5-projected.y*.5)*100,inView};
-      if(inView&&(lakeHeights.has(item.id)||item.id==='estuary-mudskipper')){
+      if(inView&&(item.id==='ridge-accentor'||item.id==='ridge-rhodo')){
+        projected.fromArray(position);projected.y+=.4;projected.project(camera);
+        // Compensate for the shared 66px leader offset and leave the narrow toolbar clear.
+        const narrowBird=item.id==='ridge-accentor'&&canvas.clientWidth<440;
+        point.y+=(narrowBird?64:43)*100/canvas.clientHeight;
+        if(narrowBird)point.x-=45*100/canvas.clientWidth;
+        point.target={x:projected.x*.5+.5,y:.5-projected.y*.5};
+      }else if(inView&&(lakeHeights.has(item.id)||item.id==='estuary-mudskipper')){
         projected.fromArray(position);projected.y+=item.id==='estuary-mudskipper' ? .36 : lakeHeights.get(item.id);projected.project(camera);
         point.inView=Math.abs(projected.x)<1&&Math.abs(projected.y)<1&&projected.z>=-1&&projected.z<=1;
         point.target={x:projected.x*.5+.5,y:.5-projected.y*.5};

@@ -84,6 +84,15 @@ const marineObservations={
 };
 
 export function observationPosition(place, observation) {
+  // Perch on the flat top of ridge rock 4; root the shrub on the lower rock 2.
+  if(observation.id==='ridge-accentor'){
+    const x=place.x,z=place.z-2.2;
+    return [x,walkingHeight(x,z)+.7+.9*.850651-.006,z];
+  }
+  if(observation.id==='ridge-rhodo'){
+    const x=place.x-3,z=place.z-.4;
+    return [x,walkingHeight(x,z)+.7+.9*.850651-.14,z];
+  }
   const marine=marineObservations[observation.id];
   if(marine){
     const [x,z,height]=marine;
