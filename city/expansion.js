@@ -512,6 +512,20 @@ export function createCityExpansion({go,showDialog,getEngine,observationEntry,in
     });
     const layout=layoutObservationPins(points,viewer.clientWidth,viewer.clientHeight);
     // Reserve the original footprint so neighbouring bird labels do not cover the fish.
+    const ridge=layout.get('ridge-gold');
+    if(ridge){
+      const pin=markerById.get('ridge-gold');
+      // Keep the leader on the original bird, below the narrow toolbar.
+      const drop=88, y=ridge.y+drop;
+      const free=y<viewer.clientHeight-5&&![...layout.values()].some(p=>p!==ridge&&Math.abs(p.x-ridge.x)<78&&Math.abs(p.y-y)<38);
+      pin.classList.toggle('lake-pin',free);
+      pin.classList.toggle('stream-below',free);
+      if(free){
+        ridge.y=y;
+        pin.style.setProperty('--leader-length',(drop-8-28)+'px');
+        pin.style.setProperty('--leader-angle','180deg');
+      }
+    }
     const bird=layout.get('mixed-gold');
     if(bird){
       const marker=markerById.get('mixed-gold');
