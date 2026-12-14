@@ -364,9 +364,10 @@ export function createCityExpansion({go,showDialog,getEngine,observationEntry,in
     if(place.kind==='agriculture')farm(place);
     if(place.id==='hospital')localActions.append(element('p',getEngine()?hospitalLobby.route:hospitalLobby.fallback,{class:'city-local-note'}));
     if(place.metro){
-      localActions.append(element('p','這是虛構教學線，採地面月台示意，不是實際臺中捷運。',{class:'city-local-note'}));
-      localActions.append(element('p',getEngine()?'辨認候車線與車門：停穩才上車；抵站後要下車才能走出月台。':'這裡是圖文備援，不提供 3D 搭乘。可用下方連結讀物理實驗。',{class:'city-local-note'}));
-      if(place.id==='metro-centre')localActions.append(element('p',getEngine()?'往客運棧橋：從站外街側沿青綠標線向南繞過軌道。回來跟金黃標線，不必搭車。':'港灣步道可由站外通往客運棧橋；這裡是圖文備援，不提供步行。',{class:'city-local-note'}));
+      localActions.append(element('p',getEngine()
+        ?'沿步道走到地面月台，在青綠色標記旁等車。看到「候車」就按一下。車停穩後按「上車」，再按「發車」。到站後先按「下車」，再離開月台。'
+        :'這是圖文版，不能搭車或步行。',{class:'city-local-note'}));
+      if(place.id==='metro-centre')localActions.append(element('p',getEngine()?'往客運棧橋：從站外街側沿青綠標線向南繞過軌道。回來跟金黃標線，不必搭車。':'從站外沿港灣步道可到客運棧橋。',{class:'city-local-note'}));
       if(place.id==='metro-campus'&&!getEngine())localActions.append(element('p',plazaParallaxFallback,{class:'city-local-note'}));
       if(place.id==='metro-campus'&&!getEngine()){
         const b02=readButton('讀 B02',readingArticle,'開架閱覽角・B02');
