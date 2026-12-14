@@ -93,6 +93,10 @@ export function observationPosition(place, observation) {
     const x=place.x-3,z=place.z-.4;
     return [x,walkingHeight(x,z)+.7+.9*.850651-.14,z];
   }
+  if(observation.id==='stream-salmon'){
+    const x=place.x-.9,z=place.z+1.2;
+    return [x,walkingHeight(x,z)+.08,z];
+  }
   const marine=marineObservations[observation.id];
   if(marine){
     const [x,z,height]=marine;
