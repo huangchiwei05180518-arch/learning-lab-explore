@@ -59,7 +59,8 @@ export function createCityExpansion({go,showDialog,getEngine,observationEntry,in
   const reading=cityReading({body:byId('exhibit-body'),title:byId('exhibit-title'),hall:byId('exhibit-hall'),
     close:byId('close-exhibit'),dialog:byId('exhibit'),back:byId('city-reader-back'),cards,routes,showDialog,chooseDestination});
   const visit=(label,id)=>makeButton(label,()=>{
-    closeMenu();go(id,true);
+    const opener=menu==='map'?(menuOpener||mapToggle).id:null;
+    closeMenu();go(id,true,opener);
   },{'data-place-id':id});
   const row=()=>element('div',null,{class:'city-study-row'});
   const status=element('p',null,{role:'status',class:'city-study-loading'});
@@ -225,6 +226,7 @@ export function createCityExpansion({go,showDialog,getEngine,observationEntry,in
       openObservation(observation,trigger);
     },{class:'city-world-pin','aria-haspopup':'dialog',title:observation.cue});
     button.dataset.featured=String(observation.featured===true);
+    if(observation.id==='conifer-gold')button.classList.add('gold-wing-pin');
     button.hidden=true;pins.append(button);markerById.set(observation.id,button);
     const name=makeButton(observation.label,()=>openObservation(observation,name),{'aria-haspopup':'dialog',title:observation.cue});
     localActions.append(name);
@@ -497,13 +499,39 @@ export function createCityExpansion({go,showDialog,getEngine,observationEntry,in
     if(!markerById.size)return;
     const points=placements.filter(pos=>markerById.has(pos.id)).map(pos=>{
       const marker=markerById.get(pos.id);
-      return {...pos,label:marker.textContent,featured:marker.dataset.featured==='true'};
+      if(pos.id==='conifer-gold'&&pos.inView){
+        // Leave space for the controls and keep the leader on the bird.
+        const lift=Math.min(19,Math.max(0,pos.y*viewer.clientHeight/100-132));
+        marker.style.setProperty('--bird-leader',(8+lift)+'px');
+        pos={...pos,y:pos.y-lift*100/viewer.clientHeight};
+      }
+      const y=pos.target&&pos.id!=='estuary-mudskipper'?Math.max(33,pos.y*viewer.clientHeight/100-66)*100/viewer.clientHeight:pos.y;
+      // Route the nymph line beside the egret rather than across its body.
+      const x=pos.id==='lake-dragonfly-nymph'?pos.x-34*100/viewer.clientWidth:pos.x;
+      return {...pos,x,y,label:marker.textContent,featured:marker.dataset.featured==='true'};
     });
     const layout=layoutObservationPins(points,viewer.clientWidth,viewer.clientHeight);
+    // Reserve the original footprint so neighbouring bird labels do not cover the fish.
+    const fish=layout.get('estuary-mudskipper');
+    if(fish){
+      const x=Math.max(30,fish.x-76),y=Math.max(33,fish.y-66);
+      if(![...layout.values()].some(p=>p!==fish&&Math.abs(p.x-x)<78&&Math.abs(p.y-y)<38)){
+        fish.x=x;fish.y=y;
+      }
+    }
     for(const [id,marker] of markerById){
       const position=layout.get(id);
       marker.hidden=!position;
-      if(position){marker.style.left=position.x+'px';marker.style.top=position.y+'px';}
+      if(!position)continue;
+      const target=placements.find(p=>p.id===id)?.target;
+      const top=position.y;
+      marker.style.left=position.x+'px';marker.style.top=top+'px';
+      if(target){
+        const dx=target.x*viewer.clientWidth-position.x,dy=target.y*viewer.clientHeight-top-1;
+        marker.classList.add('lake-pin');
+        marker.style.setProperty('--leader-length',Math.hypot(dx,dy)+'px');
+        marker.style.setProperty('--leader-angle',Math.atan2(-dx,dy)+'rad');
+      }
     }
   }
   function leave(returnFocus=false){

@@ -69,6 +69,12 @@ export function startWalk(canvas, onChange, onLost, {cards=new Map(),onProjectio
   const ground=new T.Mesh(new T.PlaneGeometry(370,540),new T.MeshStandardMaterial({color:lawn,roughness:1}));
   ground.rotation.x=-Math.PI/2;ground.position.set(-90,-1.35,0);ground.receiveShadow=true;scene.add(ground);
   const viewer=canvas.parentElement, keys=new Set(), projected=new T.Vector3();
+  // Match the local centers of the lake meshes in district-world.
+  const lakeHeights=new Map([
+    ['lake-duck',.38],['lake-moorhen',.38],['lake-little-egret',.71],
+    ['lake-cattail',.36],['lake-quillwort',.36],['lake-pond-lily',.2],
+    ['lake-dragonfly',.19],['lake-dragonfly-nymph',.19]
+  ]);
   const place={mode:'overview',...plazaStart,flying:false,lift:0,elevation:0};
   let frame=0,lastTime=0,dirty=true,paused=false,disposed=false,drag=null,dragMoved=false,labView=null,apparatus=null,pulse=null;
   let waferWorkpiece=null,waferWorkpieceKey='';
@@ -219,9 +225,16 @@ export function startWalk(canvas, onChange, onLost, {cards=new Map(),onProjectio
     }
     const district=place.mode==='walk'&&!place.flying?districtAt(place.x,place.z):null;
     onProjection(district?.observations.map(item=>{
-      projected.fromArray(observationPosition(district,item));projected.y+=.65;projected.project(camera);
+      const position=observationPosition(district,item);
+      projected.fromArray(position);projected.y+=.65;projected.project(camera);
       const inView=Math.abs(projected.x)<.97&&Math.abs(projected.y)<.91&&projected.z>=-1&&projected.z<=1;
-      return {id:item.id,x:(projected.x*.5+.5)*100,y:(.5-projected.y*.5)*100,inView};
+      const point={id:item.id,x:(projected.x*.5+.5)*100,y:(.5-projected.y*.5)*100,inView};
+      if(inView&&(lakeHeights.has(item.id)||item.id==='estuary-mudskipper')){
+        projected.fromArray(position);projected.y+=item.id==='estuary-mudskipper' ? .36 : lakeHeights.get(item.id);projected.project(camera);
+        point.inView=Math.abs(projected.x)<1&&Math.abs(projected.y)<1&&projected.z>=-1&&projected.z<=1;
+        point.target={x:projected.x*.5+.5,y:.5-projected.y*.5};
+      }
+      return point;
     })??[]);
     let stationLabel;
     if(stationExtension?.visible){

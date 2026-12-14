@@ -19,6 +19,9 @@ export function hallAt(x,z) {
 }
 
 export function canWalk(x,z) {
+  // Campus metro gate: one post is inside the plaza, the other outside.
+  // Add .24 clearance to each post's .08 × .10 half-extents.
+  if(Math.abs(z-12.5)<=.34&&(Math.abs(x-14.55)<=.32||Math.abs(x-16.51)<=.32))return false;
   if (readingBlocked(x,z)||fireLookoutBlocked(x,z)) return false;
   if (sportsGroundAt(x,z)) return true;
   if (Math.abs(x)>16 || z>13.8 || z< -11) return canWalkExtended(x,z);

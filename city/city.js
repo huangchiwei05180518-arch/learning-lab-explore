@@ -238,11 +238,14 @@ function readPlace(){
   return placeIds.has(id)?id:null;
 }
 let previousSearch=location.search;
-function visitPlace(id,fromDirectory=false){
+let previousEntry=history.state;
+function visitPlace(id,fromDirectory=false,mapOpener=null){
   if(!go(id,fromDirectory)||!placeIds.has(id)||focused||readPlace()===id)return;
   const url=new URL(location.pathname,location.origin);
   url.searchParams.set('place',id==='physics'?'physics-lab':id);
-  history.pushState({cityPlace:id},'',url);
+  const cityStep=(history.state?.cityStep??0)+1;
+  history.pushState({cityPlace:id,cityStep,mapOpener},'',url);
+  previousEntry=history.state;
   previousSearch=location.search;
 }
 window.addEventListener('popstate',()=>{
@@ -251,7 +254,19 @@ window.addEventListener('popstate',()=>{
   const id=readPlace();
   if(!id&&location.search){location.reload();return;}
   if(dialog.open)dialog.close();
-  if(!go(id||'plaza'))location.reload();
+  // Restore the exact map button only when undoing that one map visit.
+  const opener=previousEntry?.cityStep===(history.state?.cityStep??0)+1?previousEntry.mapOpener:null;
+  previousEntry=history.state;
+  if(!go(id||'plaza')){location.reload();return;}
+  if(opener==='city-map-featured'||opener==='city-map-toggle'){
+    const button=$(opener);
+    if(button&&!button.hidden){
+      button.focus({preventScroll:true});
+      requestAnimationFrame(()=>{
+        if(document.activeElement===button)button.scrollIntoView({block:'nearest',behavior:'instant'});
+      });
+    }
+  }
 });
 function go(id,fromDirectory=false){
   if(worldApp?.active)worldApp.exit();
