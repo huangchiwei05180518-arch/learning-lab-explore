@@ -9,6 +9,8 @@ const stations=new Map(metroStations.map(s=>[s.id,s]));
 const duration=3.8, approach=2.4;
 const other=id=>metroStations.find(s=>s.id!==id);
 export function metroFoot(x,z){
+  // Campus canopy posts (.17 wide); leave the straight approach at x=15.5 open.
+  if(Math.abs(x-15.28)<=.19&&Math.abs(Math.abs(z-21)-.97)<=.19)return false;
   if(x>=fenceX&&x<=25&&z>=16.2&&z<=47.8)return false;
   if(x>=12.8&&x<fenceX&&Math.abs(z-43)<=1.55)return true;
   if(x>=15.2&&x<fenceX&&Math.abs(z-21)<=1.55)return true;
