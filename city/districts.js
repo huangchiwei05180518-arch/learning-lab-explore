@@ -115,7 +115,12 @@ function canWalkTransport(x,z){
   })) || (x>=-43&&x<=-18.7&&z>=56&&z<=76)
     || (x>=-10.6&&x<=12.6&&z>=59&&z<=80.5);
 }
+// The nine boulders of ecosystem-alpine only, matching terrain() in district-world.
+const alpine=habitats.find(p=>p.id==='ecosystem-alpine');
+const alpineRocks=Array.from({length:9},(_,i)=>[alpine.x-6+i*1.5,alpine.z-4+i%3*1.8]);
 export function canWalkExtended(x,z) {
+  if(Math.abs(x-alpine.x)<8&&Math.abs(z-alpine.z+2.2)<3.5
+    &&alpineRocks.some(([cx,cz])=>((x-cx)/1.84)**2+((z-cz)/1.64)**2<=1))return false;
   if(hospitalBlocked(x,z)||courtBlocked(x,z)||marketBlocked(x,z)||serviceObstacle(x,z)||forecourtRestBlocked(x,z))return false;
   const metro=metroFoot(x,z);if(metro!==null)return metro;
   const wafer=waferWalkDecision(x,z);if(wafer!==null)return wafer;
