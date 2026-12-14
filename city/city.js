@@ -630,6 +630,28 @@ canvas.addEventListener('keydown',e=>{
   else if(expansion.place){e.preventDefault();expansion.openAction(canvas);}
 });
 biaLook.onclick=()=>{if(engine?.lookAtBia())canvas.focus({preventScroll:true});};
+const sportsGuide=$('sports-floor-guide');
+if(sportsGuide){
+  const goBia=document.createElement('button');
+  goBia.type='button';
+  goBia.textContent='到身體組成分析儀前';
+  goBia.style.minHeight='44px';
+  const status=document.createElement('p');
+  status.setAttribute('role','status');
+  status.style.margin='0';
+  sportsGuide.append(goBia,status);
+  goBia.addEventListener('click',()=>{
+    if(sportsGuide.hidden||!sportsGuide.open||!state.sports||state.flying||dialog.open)return;
+    if(!engine?.restore(biaApproach)){
+      status.textContent='目前無法直達。請從正門靠左步行前往健身房。';
+      return;
+    }
+    status.textContent='';
+    sportsGuide.open=false;
+    canvas.focus({preventScroll:true});
+  });
+}
+
 biaPin.onclick=()=>{if(state.sportsAction==='bia')openBodyComposition(biaPin);else biaLook.click();};
 readingOpen.onclick=()=>{if(!readingDock.hidden&&!dialog.open)expansion.openCampusReading(readingOpen);};
 closeExhibit.onclick=()=>dialog.close();
