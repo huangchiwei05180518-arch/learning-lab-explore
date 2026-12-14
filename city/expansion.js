@@ -583,7 +583,7 @@ export function createCityExpansion({go,showDialog,getEngine,observationEntry,in
     }
     // Avoid the narrow HUD for stream markers and the maple/juniper markers.
     const streamPins=markerById.has('stream-salmon');
-    const treePin=markerById.get('mixed-maple')||markerById.get('ridge-juniper');
+    const treePin=markerById.get('mixed-maple')||markerById.get('ridge-juniper')||markerById.get('grass-bamboo');
     if(streamPins||treePin){
       for(const [id,marker] of markerById){
         if(!streamPins&&marker!==treePin)continue;
