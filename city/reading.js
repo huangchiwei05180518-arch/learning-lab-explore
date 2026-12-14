@@ -47,7 +47,8 @@ export function cityReading({body,title,hall,dialog,back,close,showDialog,cards,
   const photoSizes=new Map([
     ['assets/coast-barnacles.jpg',[3872,2592]],
     ['assets/eco-oak.jpg',[2048,1536]],
-    ['assets/card-radio-telescope.jpg',[1733,1920]]
+    ['assets/card-radio-telescope.jpg',[1733,1920]],
+    ['assets/lake-duck.jpg',[3000,1600]]
   ]);
   function loadingPhoto(asset,frame){
     const box=element('div');
