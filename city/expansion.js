@@ -581,25 +581,35 @@ export function createCityExpansion({go,showDialog,getEngine,observationEntry,in
         }
       }
     }
-    // In the narrow stream view, keep labels clear of the wrapped HUD.
-    if(markerById.has('stream-salmon')){
+    // Avoid the narrow HUD for stream markers and the maple/juniper markers.
+    const streamPins=markerById.has('stream-salmon');
+    const treePin=markerById.get('mixed-maple')||markerById.get('ridge-juniper');
+    if(streamPins||treePin){
       for(const [id,marker] of markerById){
+        if(!streamPins&&marker!==treePin)continue;
         marker.hidden=!layout.has(id);
         marker.classList.remove('lake-pin','stream-below');
       }
       const width=viewer.clientWidth,height=viewer.clientHeight;
       if(width<=400&&layout.size){
         const origin=pins.getBoundingClientRect();
-        const buttons=[...viewer.querySelectorAll('.city-hud button:not([hidden]),#scene-fullscreen,#plaza')]
+        const hud='.city-hud button:not([hidden]),#scene-fullscreen,#plaza';
+        const buttons=[...viewer.querySelectorAll(streamPins?hud:hud+',button[data-key]')]
           .map(el=>el.getBoundingClientRect()).filter(r=>r.width)
           .map(r=>({l:r.left-origin.left,t:r.top-origin.top,r:r.right-origin.left,b:r.bottom-origin.top}));
         const labels=[...layout].map(([id,p])=>{
           const marker=markerById.get(id);
-          return {p,marker,w:marker.offsetWidth/2,h:marker.offsetHeight};
+          return {id,p,marker,w:marker.offsetWidth/2,h:marker.offsetHeight};
         });
         const box=({w,h},x,y)=>({l:x-w,t:y-.94*h,r:x+w,b:y+.06*h});
         const hits=(a,b,g=0)=>a.l<b.r+g&&a.r>b.l-g&&a.t<b.b+g&&a.b>b.t-g;
         for(const label of labels){
+          if(!streamPins&&label.marker!==treePin)continue;
+          // A leader behind a control cannot identify the tree. Show it again on pan.
+          if(!streamPins&&buttons.some(r=>hits({l:label.p.x-4,r:label.p.x+4,t:label.p.y+4,b:label.p.y+12},r))){
+            layout.delete(label.id);
+            continue;
+          }
           const {p,marker,w,h}=label,{x,y}=p;
           if(!buttons.some(r=>hits(box(label,x,y),r)))continue;
           const options=[];
