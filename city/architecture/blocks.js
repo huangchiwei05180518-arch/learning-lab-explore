@@ -1,3 +1,4 @@
+import {skyDeck} from './sites.js';
 import {doors} from '../places.js?v=island-streets-1';
 import {units} from './fire-plan.js';
 import {school,library,gym,fire,mall,civic,marketSite,airfield,harbour,clinic,farm,gridHall,waferLab,metroLine,busLine,stationSite} from './sites.js';
@@ -101,8 +102,12 @@ function farmSilhouette(b){
   for(const [a,bx,c,d] of farm.beds){
     const x=(a+bx)/2;
     b.box(0xaf6e45,x,.336,0,bx-a,.409,d-c);
-    b.box(0x4d7e49,x,1.131,0,.837,1.261,d-c-.312);
-    for(const z of [c,0,d])b.ball(0xe06340,x,1.344,z,.157,.146,.157);
+    for(let j=0;j<5;j++){
+      const z=c+(j+.5)*(d-c)/5;
+      b.rod(0x806348,x,1.146,z,.031,1.61,.031);
+      b.ball(j%2?0x588847:0x4b784c,x,1.121,z,.392,.596,.383);
+      b.ball(0xdf6141,x+(j%2?-.27:.27),1.044,z+.202,.134,.142,.134);
+    }
   }
 }
 
@@ -191,7 +196,28 @@ function gymProfile({box}){
   box(0x153e58,0,2.254,29.701,6.67,4.51,.304);
   box(0xdf7535,0,4.978,30.53,10.76,.356,2.513);
 }
+function skyProfile(b){
+  // Keep the meridian recognizable from the library and in flight.
+  const {arc,radius,instrument:[x,z],floor,altitude}=skyDeck;
+  const entry=skyDeck.entrances.observatory[0];
+  b.box(0xe4d6b8,(entry-3.73)/2,.005,0,-entry-3.73,.155,2.25);
+  b.rod(0xdad1af,0,floor/2,0,radius,floor,radius);
+  b.box(0xdaaf5d,0,floor+.006,0,.14,.014,arc*2);
+  const phi=altitude*Math.PI/180;
+  b.rod(0x245260,x,.926,z,.26,1.81,.26);
+  b.rod(0xebeedc,x,1.988,z,.234,2.88,.234,phi-Math.PI/2);
+  b.rod(0x1f505b,x,1.988+1.265*Math.sin(phi),z-1.265*Math.cos(phi),.309,.414,.309,phi-Math.PI/2);
+  for(const side of [-1,1])b.rod(0x1d4b54,0,.57,side*arc,.285,1.07,.285);
+  for(let i=0;i<12;i++){
+    const a=(i+.5)*Math.PI/12;
+    b.box(0xba873d,0,.968+arc*Math.sin(a),arc*Math.cos(a),.149,.996,.153,-a);
+  }
+  b.box(0x20545c,-2.328,3.038,-2.684,3.84,.245,1.584,0,.69);
+  for(const d of [-1,1])b.box(0x224f56,-2.328+d*1.39,1.531,-2.684-d*.89,.165,3.036,.165);
+}
 export const blocks=[
+  {id:skyDeck.id,site:skyDeck,places:['observatory'],range:4.96,frontDoor:true,
+    preview:skyProfile,load:()=>import('./sky-studio.js')},
   {id:school.id,site:school,places:['school'],range:6.82,frontDoor:true,
     preview:schoolProfile,load:()=>import('./school.js')},
   {id:library.id,site:library,places:['library'],range:5.25,frontDoor:true,

@@ -1,3 +1,4 @@
+import {skyEntry} from './sky-frame.js';
 import {readingList,campusPlaces} from './architecture/learning-plan.js';
 import {hospitalLobby} from './hospital-lobby.js?v=city-hospital-lobby-1';
 import {fireLookoutAlt,fireLookoutFallback} from './fire-lookout.js?v=island-streets-1';
@@ -18,7 +19,10 @@ const bookRoutes=()=>typeof labContentRoutes==='undefined'?{articles:{},scenes:{
 const studyTitles={human:'操作人體模型',space:'使用望遠鏡'};
 const studyModules={
   human:()=>import('./human-study.js'),
-  space:()=>import('./space-study.js?v=shared-moon-models-2')
+  space:async()=>{
+    const {spaceStudy,createIslandSky}=await import('./sky-study.min.js?v=island-meridian-1');
+    return {spaceStudy:options=>spaceStudy({...options,createIslandSky})};
+  }
 };
 
 const labels={ecology:'生態',universe:'宇宙',human:'人體',agriculture:'農業',physics:'物理'};
@@ -42,7 +46,7 @@ function mapRegionLabel(place){
   return place.name;
 }
 
-export function createCityExpansion({go,showDialog,getEngine,observationEntry,initialWater='low',fromIsland=false,appendExperimentSearch}){
+export function createCityExpansion({go,showDialog,getEngine,observationEntry,initialWater='low',fromIsland=false,appendExperimentSearch,onExitSky}){
   const cards=new Map(cityCards().map(record=>[record.id,record])), routes=bookRoutes();
   const panel=byId('city-place-controls'), pins=byId('city-observation-pins'), action=byId('city-place-action');
   const viewport=byId('city-study-view'), controls=byId('city-study-controls'), viewer=byId('viewer');
@@ -162,7 +166,12 @@ export function createCityExpansion({go,showDialog,getEngine,observationEntry,in
     closeMenu(true);getEngine()?.inspectBuilding();
   },{id:'building-view'});
   inspect.hidden=true;
-  panel.append(localHeader,inspect,localNote,localActions,localPlaces,gymGuide);
+  const sideTrip=makeButton('',()=>{
+    closeMenu(true);
+    getEngine()?.walkConnection('sky');
+  },{id:'meridian-walk'});
+  sideTrip.hidden=true;
+  panel.append(localHeader,inspect,localNote,localActions,sideTrip,localPlaces,gymGuide);
 
   function updateMenus(){
     directory.hidden=menu!=='map';
@@ -179,9 +188,12 @@ export function createCityExpansion({go,showDialog,getEngine,observationEntry,in
     }
     if(action.hasAttribute?.('aria-controls'))action.setAttribute('aria-expanded',String(menu==='place'));
   }
+  const hasWalkButtons=()=>!byId('building-visit').hidden||!byId('building-use').hidden;
   function inlineDrawer(id){
     if(document.fullscreenElement||byId('city-scene').classList.contains('scene-expanded'))return false;
     if(id==='place'&&powerMount)return true;
+    if(id==='place'&&hasWalkButtons()&&!panel.hasAttribute('data-city-open-exhibit'))
+      return matchMedia('(max-width: 850px), (max-height: 540px)').matches;
     return (id==='map'||(id==='place'&&(['island-station','aviation-terminal','passenger-pier','metro-station'].includes(panel.dataset.cityLandmark)||panel.hasAttribute('data-city-open-exhibit'))))
       && globalThis.matchMedia?.('(max-width: 700px)').matches;
   }
@@ -234,6 +246,22 @@ export function createCityExpansion({go,showDialog,getEngine,observationEntry,in
     }else if(inlineDrawer(id))(id==='map'?directory:panel).scrollIntoView?.({block:openExhibit?'start':'nearest',behavior:'instant'});
     (id==='map'?mapClose:placeClose).focus({preventScroll:true});
   }
+  // A place drawer supplies context for the current stop. A click, tap or
+  // shortcut can carry on walking without finding a second Close control.
+  viewer.addEventListener('click',event=>{
+    if(menu==='place'&&event.target.closest?.('#building-visit,#building-use,#rail-direction,#near-action'))
+      closeMenu();
+  },true);
+  panel.addEventListener('keydown',event=>{
+    if(menu!=='place'||event.defaultPrevented||event.altKey||event.ctrlKey||event.metaKey||
+      event.target.closest('input,textarea,select,[contenteditable]')||panel.hasAttribute('data-city-open-exhibit'))return;
+    const key=event.code;
+    const button=key==='KeyF'?byId('building-visit'):key==='KeyE'?
+      (!byId('building-use').hidden?byId('building-use'):byId('rail-direction')):null;
+    if(!button||!button.getClientRects().length||(key==='KeyE'&&!button.hasAttribute('aria-keyshortcuts')))return;
+    event.preventDefault();
+    if(!event.repeat)button.click();
+  });
   mapToggle.onclick=()=>toggleMenu('map');
   if(featuredMap){
     featuredMap.onclick=()=>{
@@ -494,6 +522,11 @@ export function createCityExpansion({go,showDialog,getEngine,observationEntry,in
       if(place.id!=='power-hall')localPlaces.append(...districts.filter(other=>other.districtGroup===place.districtGroup&&other.id!==place.id)
         .map(other=>visit(cinemaFallback&&other.id==='shopping-centre'?'回購物中心一樓':'前往'+other.name,other.id)));
     }else if(!habitat){
+      if(place.kind==='space'){
+        const record=skyEntry();
+        localActions.append(makeButton(record.name,()=>{closeMenu();enter('space',action).then(s=>s?.open('ground'));}));
+        if(record.summary)localActions.append(element('p',record.summary,{class:'city-local-note'}));
+      }
       const topic=place.kind==='space'?'universe':place.kind;
       const materials=makeButton(labels[topic]+'知識卡與文章',()=>resources(topic,materials));
       localPlaces.append(materials);
@@ -521,11 +554,13 @@ export function createCityExpansion({go,showDialog,getEngine,observationEntry,in
   }
   function sync(state,inLab){
     const district=state.district||'';
+    sideTrip.hidden=!state.sideTrip;
+    if(state.sideTrip&&sideTrip.textContent!==state.sideTrip)sideTrip.textContent=state.sideTrip;
     backPath.hidden=!state.backPath;
     if(state.backPath&&backPath.textContent!==state.backPath)backPath.textContent=state.backPath;
     const cinemaFallback=state.mode==='still'&&district==='cinema';
     const marketView=district==='clothing-shop'&&(state.market==='entry'||state.market==='hub'||!!state.court);
-    inspect.hidden=!state.canInspect||!(state.gymGuide||district==='school'||district==='library');
+    inspect.hidden=!state.canInspect||!(state.gymGuide||district==='school'||district==='library'||district==='observatory');
     gymGuide.hidden=!state.gymGuide;
     if(state.gymGuide){
       gymGuide.classList.toggle('flat',!!state.flatGym);
@@ -757,9 +792,14 @@ export function createCityExpansion({go,showDialog,getEngine,observationEntry,in
       }
     }
   }
+  let scopeScroll,missingSky;
   function leave(returnFocus=false){
     if(!activeStudy)return;
     ++launchId;
+    missingSky?.remove();missingSky=null;
+    const wasSky=activeStudy==='space';
+    if(wasSky)onExitSky?.();
+    viewer.parentElement.classList.remove('sky-active');
     const opener=studyOpener;studyOpener=null;
     currentStage?.deactivate();currentStage=null;activeStudy=null;
     viewport.hidden=true;controls.hidden=true;delete controls.dataset.study;
@@ -768,9 +808,16 @@ export function createCityExpansion({go,showDialog,getEngine,observationEntry,in
     byId('view-poster').hidden=!!getEngine();
     getEngine()?.pause(false);
     onState();
+    if(returnFocus&&wasSky&&!document.fullscreenElement){
+      if(scopeScroll!=null)window.scrollTo({top:scopeScroll,behavior:'instant'});
+      if(viewer.getBoundingClientRect().bottom<100||viewer.getBoundingClientRect().top>100)
+        viewer.scrollIntoView({block:'start',behavior:'instant'});
+    }
+    scopeScroll=undefined;
     if(returnFocus){
-      const target=opener?.isConnected&&!opener.hidden?opener:action;
-      if(!target.hidden)target.focus();
+      const anchor=opener?.isConnected&&!opener.hidden?opener:action;
+      const target=anchor.getClientRects().length?anchor:byId('world');
+      if(!target.hidden)target.focus({preventScroll:true});
     }
   }
   let onState=()=>{};
@@ -780,16 +827,23 @@ export function createCityExpansion({go,showDialog,getEngine,observationEntry,in
     viewer.classList.toggle('city-eyepiece',worldVisible);
     byId('world').hidden=!worldVisible;
     byId('view-poster').hidden=true;
-    stopButton.textContent=mode==='ground'?'離開目鏡':'回到原處';
-    status.textContent=mode==='ground'?'觀月台・臺中天空':'觀月台';
+    stopButton.textContent=document.body.classList.contains('experiment-focus')?'回觀月台':
+      mode==='ground'?'離開目鏡':'回到原處';
+    viewer.parentElement.classList.toggle('sky-active',mode==='ground');
+    status.textContent=mode==='ground'?skyEntry().name+(worldVisible?'':' · 平面備援'):'觀月台';
+    controls.scrollTop=0;
+    if(!document.fullscreenElement&&Math.abs(viewer.getBoundingClientRect().top)>60)
+      viewer.scrollIntoView({block:'start',behavior:'instant'});
   }
   async function enter(kind,opener=action){
     if(activeStudy)return;
+    if(kind==='space'&&!document.body.classList.contains('experiment-focus'))scopeScroll=window.scrollY;
     studyOpener=opener;
     stopButton.textContent='回到原處';
     activeStudy=kind;const id=++launchId;
     status.textContent='正在準備展項…';
     controls.dataset.study=kind;
+    if(kind==='space')viewer.parentElement.classList.add('sky-active');
     viewport.hidden=false;controls.hidden=false;viewer.classList.add('city-studying');
     byId('world').hidden=true;byId('view-poster').hidden=true;
     getEngine()?.pause(true);onState();stopButton.focus({preventScroll:true});
@@ -804,12 +858,27 @@ export function createCityExpansion({go,showDialog,getEngine,observationEntry,in
       if(id!==launchId)return;
       currentStage=studies.get(kind);
       status.textContent=kind==='human'?'教學醫院・人體模型':'觀月台';
-      currentStage.activate();
+      currentStage.activate(kind==='space'?'ground':undefined);
       return currentStage;
     }catch{
       if(id!==launchId)return;
+      if(kind==='space'){
+        currentStage?.deactivate();currentStage=null;
+        studies.delete(kind);
+        status.textContent='觀月台 · 圖文備援';
+        stopButton.textContent='回觀月台';
+        missingSky=element('div',null,{class:'city-study-controls',id:'sky-missing'});
+        const shelf=makeButton('宇宙知識卡與文章',()=>resources('universe',shelf));
+        const actions=row();
+        actions.append(cardButton('moon-phase','讀月相知識卡','觀月台'),shelf,
+          makeButton('重新整理重試',()=>window.location.reload()));
+        missingSky.append(element('p','星圖暫時無法載入。可以先讀月相知識卡，或回觀月台。',{role:'alert'}),actions);
+        viewport.append(missingSky);
+        actions.firstChild.focus({preventScroll:true});
+        return;
+      }
       leave(true);
-      resources(kind==='human'?'human':'universe',action);
+      resources('human',action);
     }
   }
   function activatePlace(opener=action){
@@ -842,6 +911,8 @@ export function createCityExpansion({go,showDialog,getEngine,observationEntry,in
     },
     openBodyCard(trigger){return reading.card(readingList[2][2],trigger,'體育館 · 1F 健身房');},
     openAtFixture(key,opener){
+      if(location==='observatory'&&['studySky','studyNorth','studySouth'].includes(key))
+        return enter('space',opener).then(study=>study?.open('ground',key==='studyNorth'?0:key==='studySouth'?180:undefined));
       if(location==='library'){
         const item=readingList.find(([code])=>'study'+code===key);
         if(item){

@@ -208,27 +208,6 @@ function animal(list,place,item,card){
   if(art==='diadema-urchin')for(let i=0;i<9;i++)b.rod(0x303a40,0,.2,0,.017,.71,.017,1.1,i*.7);
 }
 
-function landmark(list,place){
-  const b=builder(list,place.x,0,place.z);
-  if(place.kind==='space'){
-    const {y, elevation}=moonDeck;
-    const pitch=elevation*Math.PI/180, tubeAngle=pitch-Math.PI/2;
-    const along=(d)=>[d*Math.cos(pitch),y+1.35+d*Math.sin(pitch),0];
-    // Flush with the path, with a clear perimeter to approach the eyepiece.
-    b.rod(paving,0,y-.0475,0,2.8,.095,2.8);
-    b.rod(0xb0c1af,0,y-.004,0,2.52,.015,2.52);
-    b.rod(0x3e6469,0,y+.065,0,.36,.13,.36);
-    b.rod(0x647d87,0,y+.66,0,.18,1.18,.18);
-    b.ball(0x354d58,0,y+1.23,0,.22,.2,.24);
-    const optic=(c,d,r,len)=>{const [x,y,z]=along(d);b.rod(c,x,y,z,r,len,r,0,0,tubeAngle);};
-    optic(0xe2ebdf,0,.19,1.43);
-    optic(0x254c57,.72,.225,.15);  // objective, on the open-sky side
-    optic(0x172e38,.802,.173,.028);
-    optic(0x344f59,-.735,.102,.27); // eyepiece, facing the approach
-    return;
-  }
-}
-
 export function districtMeshes(place,cards,waterState='low') {
   const list=[];
   if(place.kind==='ecology'){
@@ -239,7 +218,7 @@ export function districtMeshes(place,cards,waterState='low') {
     const b=builder(list,place.x,0,place.z);
     buildTransport(place,b);
   }
-  else landmark(list,place);
+
   return list;
 }
 
@@ -365,11 +344,13 @@ export function trailMeshes(line){
     const [x,z]=healthLane.world((l+r)/2,(n+f)/2);
     b.box(paving,x,.09,z,(r-l)*healthLane.scale,.11,(f-n)*healthLane.scale,0,healthLane.heading);
   }
-  const half=1.125;
-  pave(-17.08,half,20-half,20+half);
-  pave(-half,half,12,20-half);
-  pave(-half,half,20+half,moonDeck.z-half);
-  pave(-half,moonDeck.x,moonDeck.z-half,moonDeck.z+half);
+  const {axis,half,turn}=moonDeck.walkway;
+  const [entryX,entryZ]=moonDeck.entry;
+  pave(-17.08,axis+half,turn-half,turn+half);
+  pave(axis-half,axis+half,12,turn-half);
+  pave(axis-half,axis+half,turn+half,entryZ-half);
+  // The turn and the branch walk are tied to the actual west threshold.
+  pave(axis-half,entryX+.19,entryZ-half,entryZ+half);
   buildStationGround(b,(vertices,color)=>surface(list,vertices,color));
   drawShoreRoute((vertices,color)=>surface(list,vertices,color));
   drawCampusWay((vertices,color)=>surface(list,vertices,color));

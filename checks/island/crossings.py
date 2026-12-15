@@ -22,7 +22,8 @@ INSTRUMENT = """{
  const changes=window.assets={buffers:0,maxBuffers:0,maps:0,maxMaps:0,peak:0,heap:0};
  const gl=WebGL2RenderingContext.prototype;
  const memory=new WeakMap(),bindings=new WeakMap();
- const study=gl=>gl.canvas.parentElement?.classList.contains('city-body-stage');
+ const study=gl=>gl.canvas.parentElement?.classList.contains('city-body-stage')||
+   gl.canvas.classList.contains('city-solar-buffer');
  let studyBytes=0;
  function bound(ctx){
     if(!bindings.has(ctx))bindings.set(ctx,new Map());
@@ -77,7 +78,7 @@ INSTRUMENT = """{
  performance.mark=(name,options)=>{
    const m=mark(name,options);
    if(name==='island:memory')records.push({ms:+m.startTime.toFixed(3),...m.detail,
-     study:performance.getEntriesByName('island:residency').at(-1)?.detail.find(d=>d.id==='human-study')?.total||0,
+     study:performance.getEntriesByName('island:residency').at(-1)?.detail.find(d=>d.id==='human-study'||d.id==='sky-study')?.total||0,
      glStudy:studyBytes,glAtlas:changes.maps,glBuffer:changes.buffers,js:performance.memory?.usedJSHeapSize??null});
    if(name==='island:residency'&&m.detail.filter(r=>r.lod==='near').length>1)changes.overlap=true;
    return m;
@@ -216,7 +217,7 @@ def walk_course(page, plan, cycles, legs):
             act(page,'e')
             page.wait_for_function("document.querySelector('.city-study-controls [role=status]')?.textContent.includes('拖曳')")
             settle(page)
-            assert page.evaluate("performance.getEntriesByName('island:residency').at(-1).detail.some(d=>d.id==='human-study'&&d.total>0)")
+            assert page.evaluate("performance.getEntriesByName('island:residency').at(-1).detail.some(d=>d.id==='human-study'||d.id==='sky-study'&&d.total>0)")
             page.locator('.city-study-return').click()
             settle(page)
             assert page.locator(GUIDE).inner_text()==before and pose(page)==current

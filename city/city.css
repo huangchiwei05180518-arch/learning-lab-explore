@@ -170,16 +170,6 @@ body:has(.scene.scene-expanded){overflow:hidden}
 .city-space-stage>canvas,.city-body-stage>canvas{touch-action:none}
 /* An eyepiece focuses the instrument without cutting away from the 3D deck. */
 .city-eyepiece #city-study-view{background:transparent}
-.city-eyepiece .city-space-ground{background:#0b1c29b3}
-.viewer .city-space-ground>canvas{
-  position:absolute;inset:auto;left:50%;top:50%;transform:translate(-50%,-50%);
-  width:min(62vw, clamp(150px, 40vh, 315px));height:auto;aspect-ratio:1;box-sizing:border-box;
-  border:4px solid #91aaae;border-radius:50%;box-shadow:0 0 0 6px #192e3b,0 8px 20px #0006
-}
-.viewer .city-space-ground>canvas:focus-visible{outline:3px solid #def4c8;outline-offset:7px}
-@media(max-width:700px){
-  .viewer .city-space-ground>canvas{width:min(51vw,155px)}
-}
 .city-body-stage{background:radial-gradient(ellipse at 52% 30%,#416879,#182f40 65%,#152838)}
 .city-body-loading{position:absolute;top:45%;left:50%;transform:translateX(-50%);white-space:nowrap;background:#10283dd9;color:#fff;padding:.55em .85em;border-radius:.4em}
 .viewer .city-body-preview{object-fit:contain;padding:1rem}
@@ -195,29 +185,13 @@ body:has(.scene.scene-expanded){overflow:hidden}
   pointer-events:none
 }
 .viewer .city-phase-dial canvas{position:static;width:50px;height:50px}
+@media(max-width:600px),(max-height:540px){
+  .viewer .city-phase-dial{padding:1px 6px;bottom:6px}
+  .viewer .city-phase-dial canvas{width:34px;height:34px}
+  .viewer .city-space-mode{top:57px;font-size:.74rem;padding:3px 6px}
+}
 .city-phase-slider{display:flex;align-items:center;gap:8px;margin:6px 0;font-size:.85rem;flex-wrap:wrap}
 .city-phase-slider input{min-width:116px;max-width:360px;flex:1;accent-color:#24544a}
-.city-sky-tools,.city-sky-bearing{position:absolute;bottom:9px;color:#e8f2fd;}
-.city-sky-tools{left:10px;display:flex;gap:5px}
-.city-sky-tools button{
-  min-width:44px;min-height:44px;background:#15263ce8;color:inherit;border:1px solid #9bb2c477;
-  border-radius:7px;font:700 .77rem system-ui
-}
-.city-sky-tools button:disabled{opacity:.5}
-.city-sky-bearing{
-  right:10px;margin:0;padding:4px 7px;background:#15263ce8;border-radius:5px;
-  font-size:.73rem;pointer-events:none
-}
-.city-sky-shortcuts{align-items:center}
-.city-sky-control select,.city-sky-control input{
-  max-width:100%;min-height:44px;padding:5px 8px;border:1px solid #9daf9f;
-  border-radius:7px;background:#fbfaf3;color:#183d37;font:inherit;font-size:.86rem
-}
-.city-sky-moon-state,.city-sky-response{font-size:.83rem;color:#405e53}
-.city-sky-time{font-size:.83rem;color:#294f45;margin-block:4px}
-.city-sky-time summary{cursor:pointer;min-height:36px;align-content:center}
-.city-sky-time[open]{padding-bottom:5px}
-.city-sky-time label{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:6px}
 #exhibit.city-resource-dialog{width:min(650px,calc(100% - 40px));max-height:80dvh;overflow-x:hidden}
 #exhibit.city-resource-dialog::backdrop{background:#16272068}
 .dialog-actions{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:5px}
@@ -308,7 +282,6 @@ body:has(.scene.scene-expanded){overflow:hidden}
 .rail-controls[hidden]{display:none}
 #rail-action[data-to]::after{content:attr(data-to);display:block;font-size:.78rem;line-height:1.4}
 #rail-direction{font-size:.87rem;padding:6px 10px}
-@media(min-width:701px) and (pointer:fine){#rail-direction[aria-keyshortcuts]::after{content:'  E';font-size:.78em;opacity:.8;white-space:pre}}
 .rail-controls:has(#rail-action[data-to]){gap:4px}
 #rail-action[data-to]{padding:5px 11px;line-height:1.32}
 #rail-live{margin:0;padding:6px 9px;border-radius:8px;background:#12363a;color:#fff;font-size:.82rem;line-height:1.4;overflow-wrap:anywhere}
@@ -417,7 +390,26 @@ body:has(.scene.scene-expanded){overflow:hidden}
 
 /* Reserve space for the starter route before the map module arrives. */
 .experiment-focus #island-stops{display:none}
-#island-stops{min-height:44px;margin-bottom:.75rem}
+#island-version{display:inline-block;font-size:.84rem;color:var(--mute);font-variant-numeric:tabular-nums;
+  margin-block:1rem;text-underline-offset:3px}
+.island-start{display:flex;align-items:center;gap:.65rem 1.2rem;flex-wrap:wrap;margin-bottom:.75rem}
+.experiment-focus .island-start{display:none}
+#island-stops{min-height:44px}
+#campus-shortcut{min-height:44px;display:flex;align-items:center;gap:.45rem;background:#143e62;
+  color:#fffdf5;padding:.35rem .72rem;border-radius:.65rem;text-decoration:none;font-weight:720;
+  font-size:.96rem;line-height:1.25;margin-left:auto}
+#campus-shortcut:hover{background:#07527e}
+#campus-shortcut b{background:#fbd078;color:#153756;border-radius:.28rem;padding:.28em .38em;font-size:.88rem}
+#campus-shortcut small{font-size:.8rem;font-weight:500;color:#e3f6ff}
+#campus-shortcut span{margin-left:auto}
+@media(max-width:1150px){
+  .island-start{display:grid;gap:.38rem}
+  #campus-shortcut{margin:0}
+}
+@media(max-width:400px){
+  #campus-shortcut{padding-inline:.48rem;font-size:.86rem;gap:.28rem}
+  #campus-shortcut small{font-size:.74rem}
+}
 #island-stops .first-route{margin:0;gap:.6rem;align-items:center}
 #island-stops a{min-height:44px;padding:.57rem .64rem;text-align:center}
 #island-stops small{font-size:.84em}
@@ -435,16 +427,37 @@ body:has(.scene.scene-expanded){overflow:hidden}
 #building-visit:not([hidden]) + #city-place-action{display:none}
 #building-visit{min-height:44px;max-width:calc(100% - 134px);font-size:1rem}
 #building-visit::after{content:'  ›';font-weight:700}
-@media(min-width:701px){#building-visit::after{content:'    F';font-size:.8em;opacity:.65;white-space:pre}}
 @media(max-width:360px){#building-visit{padding-inline:8px;font-size:.9rem}}
 
 #building-use{position:absolute;bottom:54px;left:0;min-height:44px;background:#173e3a;color:#fffcf1;border-color:#d4dece}
 #building-use:not([hidden])~#city-place-action{display:none}
-@media(min-width:701px){#building-use::after{content:'    E';font-size:.8em;opacity:.78;white-space:pre}}
+/* The key owns a column. Its width and gap do not depend on the font's
+   space advances, which vary between fallback fonts on CJK desktops. */
+@media(min-width:701px) and (pointer:fine){
+  :is(#building-use,#building-visit,#rail-direction)[aria-keyshortcuts]{
+    display:inline-flex;align-items:center;justify-content:space-between;gap:12px;text-align:left}
+  :is(#building-use,#building-visit,#rail-direction)[aria-keyshortcuts]::after{
+    content:attr(aria-keyshortcuts);flex:none;display:inline-grid;place-items:center;
+    border:1px solid currentColor;border-radius:5px;min-width:22px;height:22px;
+    font:700 .78rem/1 system-ui;letter-spacing:normal;opacity:.9}
+}
 @media(max-width:400px){#building-use{padding-inline:8px;font-size:.92rem;max-width:calc(100% - 134px)}}
 
 #street-load{position:absolute;bottom:17px;left:50%;transform:translateX(-50%);max-width:calc(100% - 26px);white-space:nowrap;font-size:.875rem;background:#173e3af2;color:#fffdf6;border-radius:9px;padding:8px 12px;pointer-events:none}
 @media(max-width:700px){#street-load{bottom:36%}}
+/* Distant silhouettes stay distant. A direct arrival has a lightweight
+   place screen until the detailed block is installed. Nothing resizes. */
+#viewer:has(> #street-load.landing:not([hidden])){background:
+  repeating-radial-gradient(ellipse at 77% 128%,#9cb8ad24 0 1px,transparent 2px 29px),
+  linear-gradient(133deg,#eedfc8,#e1eee6 52%,#aac7b9)}
+#viewer:has(> #street-load.landing:not([hidden])) #world{opacity:0}
+#street-load.pending{display:flex;align-items:center;gap:.68rem;left:50%;top:50%;bottom:auto;
+  transform:translate(-50%,-50%);padding:.7rem 1rem;white-space:normal;line-height:1.45;
+  font-weight:680;max-width:calc(100% - 32px);width:max-content;box-shadow:0 4px 14px #12352828}
+#street-load.pending::before{content:'';display:block;width:18px;height:18px;border:2px solid #aad5ca70;
+  border-top-color:#ffdf91;border-radius:50%;flex:none;animation:island-loading .92s linear infinite}
+@keyframes island-loading{to{transform:rotate(1turn)}}
+@media(prefers-reduced-motion:reduce){#street-load.pending::before{animation:none}}
 
 #street-load button{display:block;pointer-events:auto;margin:6px auto 0;min-height:44px;color:#173e3a;background:#ffefc8;border:none;border-radius:7px;padding:6px 12px}
 @media(max-width:360px){
@@ -509,14 +522,28 @@ body:has(.scene.scene-expanded){overflow:hidden}
 @media(min-width:701px){#shuttle-view::after{content:'   V';font-size:.78em;opacity:.73;white-space:pre}}
 @media(max-width:700px){#shuttle-view{top:56px;right:8px;padding-inline:8px}}
 
+/* Let a visitor keep both action rows live while reading about a place.
+   The app's full-screen interactive exhibits keep their own layout. */
+.scene:has(#viewer :is(#building-visit,#building-use):not([hidden]))
+  > #city-place-controls:not([data-city-open-exhibit]){
+    left:auto;right:16px;top:72px;max-height:calc(100% - 248px)}
+@media(max-width:850px),(max-height:540px){
+  .scene:has(#viewer :is(#building-visit,#building-use):not([hidden]))
+    > #city-place-controls:not([data-city-open-exhibit]){
+      position:relative;inset:auto;width:calc(100% - 18px);max-height:min(41dvh,390px);
+      margin:0 9px 9px;flex:0 0 auto}
+}
+
 /* The guided walk uses the existing wayfinding strip outside the camera.
    Two lines fit a complete observation even on a narrow phone. */
-#campus-wayfinding.guided{min-height:46px;justify-content:flex-start;gap:9px;padding:6px 14px;color:#325750}
-#campus-wayfinding.guided::before{content:'';flex:none;width:8px;height:8px;border-radius:50%;background:#548179}
-#campus-wayfinding.guided.arrived{background:#f6f2e4;color:#213c37}
-#campus-wayfinding.guided.arrived::before{background:#c28223;box-shadow:0 0 0 3px #e9d8ab}
+#campus-wayfinding.guided{min-height:46px;justify-content:flex-start;
+  border-inline-start:4px solid #548179;padding:6px 15px;color:#244b43}
+#walking-cue{display:block;min-width:0;overflow-wrap:anywhere;text-indent:0}
+#campus-wayfinding.guided.arrived{background:#f6f2e4;color:#213c37;border-inline-start-color:#c28223}
 @media(max-width:700px){
   #campus-wayfinding.guided{font-size:.86rem;min-height:calc(2.9em + 14px);padding-inline:11px}
+  /* Keep the first baseline fixed as a one-line hint becomes two lines. */
+  #campus-wayfinding.guided #walking-cue{min-height:2.9em}
   #island-stops a[data-visited] small{color:#126153}
 }
 @media(pointer:coarse){
@@ -568,3 +595,132 @@ body:has(.scene.scene-expanded){overflow:hidden}
 #building-camera :is(#building-orbit-left,#building-orbit-right){font-size:1.32rem;padding:0}
 #building-camera #building-roof{background:#fff2d0;color:#352911;border-color:#f5d59f}
 @media(max-width:360px){#building-camera button{font-size:.84rem;padding-inline:9px}}
+
+/* A single sky and a short instrument rail. At phone widths the observer
+   can drag the latitude while seeing both the sky and the measurements. */
+.sky-active{--night:#0b2033;--glass:#133746;--edge:#44626b;--gold:#ffda93;--mint:#b6f4dd}
+.scene.sky-active{background:var(--night);color:#eff7f7;border-color:#173848}
+.sky-active #viewer{height:100%;background:var(--night);min-height:0}
+.scene.sky-active{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:41% minmax(0,1fr);
+  height:min(98dvh,980px)}
+.sky-active #city-study-controls{overflow:auto;max-height:100%;scrollbar-color:#548081 #0b2130}
+.sky-active .city-study-detail :is(button,select,summary,input){scroll-margin-block:62px 8px}
+#sky-coords span{white-space:nowrap}
+.sky-active .city-space-stage>canvas:focus-visible{outline:2px solid var(--mint)}
+.sky-active #city-study-view{z-index:1}
+.sky-active :is(#scene-fullscreen,#plaza,.city-sky-tools button){
+  background:#0d293ac9;color:#ebf5fa;border:1px solid #9db6c95e;
+  border-radius:8px;box-shadow:none;min-height:44px;font:630 .84rem system-ui
+}
+.sky-active #plaza,.sky-active #scene-fullscreen{top:8px;padding-inline:10px}
+.sky-active #plaza{left:8px;right:auto}
+.sky-active #scene-fullscreen{right:8px}
+.city-sky-tools,.city-sky-bearing,.sky-day{position:absolute;z-index:1;bottom:8px;color:#eff6fb}
+.city-sky-tools{left:9px;display:flex;gap:5px}
+.sky-active .city-sky-tools button{min-width:44px;font-size:1.15rem}
+.city-sky-bearing{right:9px;pointer-events:none;display:grid;justify-items:end;
+  text-shadow:0 1px 3px #000;font:500 .76rem/1.45 system-ui;font-variant-numeric:tabular-nums}
+.city-sky-bearing b{font-size:.84rem}
+.city-sky-bearing span{color:#c5e8ef}
+.sky-day{bottom:auto;top:61px;left:9px;font:600 .75rem/1.45 system-ui;
+  padding:4px 9px;background:#0b2538cf;border-radius:20px;text-align:center;pointer-events:none;white-space:nowrap}
+.sky-active #city-study-controls{background:#102b39;min-width:0;min-height:0;
+  color:#edf5f5;font-size:.9rem;line-height:1.45;font-variant-numeric:tabular-nums}
+.sky-active .city-study-header,.sky-active .city-study-controls{background:none;border:0;padding:7px 14px}
+.sky-active .city-study-header{background:#183a47;position:sticky;top:0;z-index:1}
+.sky-active .city-study-loading{font-size:1.02rem;font-weight:720;color:#fff}
+.sky-active .city-study-controls{display:flex;flex-direction:column;gap:10px;padding-block:10px}
+.sky-active .city-space-tabs{order:1;border-top:1px solid var(--edge);padding-top:10px;gap:6px}
+.sky-active .city-study-detail{display:flex;gap:6px;flex-wrap:wrap}
+.city-sky-control{width:100%;max-width:100%;min-width:0;display:flex;flex-direction:column;gap:9px}
+.sky-active #city-study-controls :is(button,select,input:not([type=range])){
+  font:650 .85rem/1.4 system-ui;max-width:100%;min-width:0;min-height:44px;padding:5px 10px;
+  border-radius:8px;border:1px solid var(--edge);color:#f2f7fa;background:#193f50;text-align:center
+}
+.sky-active #city-study-controls select{text-align:left}
+.sky-active #city-study-controls :is(button,select):hover{background:#275365;border-color:#76a5ae}
+.sky-active #city-study-controls button[aria-pressed=true]{
+  color:#0c3437;background:var(--mint);border-color:var(--mint)}
+.sky-active #city-study-controls .city-study-return{background:#0b2536}
+.sky-active #city-study-controls #sky-site{background:#d5f5ee;color:#12373b;border-color:#abdfd4;font-size:1rem;max-width:8em}
+.sky-active #city-study-controls #sky-pin{font-size:.8rem;padding-inline:8px}
+.sky-active :focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.sky-active a,.sky-active a:visited{color:var(--mint);text-underline-offset:3px}
+.sky-active .city-resources{font-size:.84rem;min-height:44px}
+.sky-locations,.sky-readout,.sky-settings,.sky-ticks,.sky-moves,.sky-moon-info,.sky-steps{
+  display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.sky-locations{display:grid;grid-template-columns:auto minmax(0,1fr) auto}
+.sky-active #city-study-controls #sky-site{min-width:0}
+#sky-coords{font-size:.82rem;color:#daedf1;text-align:center;line-height:1.4;text-wrap:balance}
+.sky-latitude{position:relative;margin:0 6px}
+#sky-latitude{appearance:none;width:100%;display:block;height:44px;cursor:ew-resize;margin:0;
+  background:linear-gradient(90deg,#91d7ee,#ffdf9d,#9cdeb8) center/100% 5px no-repeat;touch-action:pan-y}
+#sky-latitude::-webkit-slider-thumb{appearance:none;width:23px;height:23px;border:3px solid var(--gold);
+  background:#163644;border-radius:100%;box-shadow:0 0 0 2px #02182466}
+#sky-latitude::-moz-range-thumb{width:18px;height:18px;border:3px solid var(--gold);
+  border-radius:50%;background:var(--night)}
+.sky-ticks{margin-top:-4px;justify-content:space-between;color:#c3dce1;font-size:.76rem}
+.sky-readout{color:#eff9f7;justify-content:space-between;font-size:.87rem;min-height:29px}
+#sky-polaris{font-size:1.08rem;font-weight:730;color:var(--gold)}
+.sky-active .city-sky-control p{margin:0;font-size:.84rem;text-wrap:pretty;line-height:1.55;color:#cae3e8}
+.sky-active .city-sky-control .sky-hint{min-height:3.1em}
+.sky-moves{display:grid;grid-template-columns:auto auto auto minmax(0,1fr)}
+.sky-active .city-sky-control .sky-compare,.sky-active .city-sky-response:not([hidden]),.sky-unavailable{
+  padding:7px 10px;border-left:3px solid var(--gold);background:#193946;color:#fbe6c3;border-radius:3px}
+.sky-active .city-sky-control .sky-compare{color:var(--mint);border-color:var(--mint)}
+.sky-moon-info{padding-block:6px;border-block:1px solid #355661}
+.sky-moon-info canvas{margin-left:-3px;width:38px;height:38px;border-radius:50%;background:#0b2230}
+.city-sky-moon-state{font-size:.81rem;flex:1 1 130px}
+.sky-active #city-study-controls .sky-moon-info button{padding-inline:8px;font-size:.8rem}
+.sky-active #city-study-controls #sky-next{order:1}
+.sky-settings>*{flex-grow:1}
+.sky-more{font-size:.86rem}
+.sky-more summary{cursor:pointer;min-height:44px;line-height:1.5;align-content:center;color:var(--mint);font-weight:600}
+.sky-more[open]{padding-bottom:5px}
+.sky-more label{display:block}
+.sky-more #sky-date{color-scheme:dark;margin-block:5px 9px;width:100%;font-size:1rem}
+.sky-steps{display:grid;grid-template-columns:repeat(2,1fr)}
+.sky-active .sky-sources p+p{margin-top:.65em}
+.sky-active .city-sky-control .sky-help{font-size:.78rem}
+.sky-active .sky-sources{border-bottom:1px solid var(--edge)}
+.lab-embed .experiment-focus .city-study-header{display:none}
+.experiment-focus .sky-day{top:12px}
+.experiment-focus #island-stops{display:none}
+.scene.sky-active:is(.scene-expanded,:fullscreen){height:100dvh}
+.scene.sky-active:is(.scene-expanded,:fullscreen) #city-study-controls{max-height:100%;min-height:0}
+.lab-embed .experiment-focus .scene.sky-active{height:calc(100dvh - 1rem);max-height:100dvh}
+@media(min-width:850px),(min-width:590px) and (max-height:480px){
+  .scene.sky-active{display:grid;grid-template-columns:minmax(0,1fr) clamp(340px,33vw,425px);
+    grid-template-rows:minmax(0,1fr);height:clamp(510px,81svh,790px)}
+  .scene.sky-active #viewer{height:100%;min-width:0}
+  .sky-active #city-study-controls{border-left:1px solid #36576b}
+}
+@media(max-width:570px),(max-height:480px){
+  .sky-active #plaza span{display:none}
+  .sky-active #city-study-controls :is(select,button){font-size:.79rem;padding-inline:7px}
+  .sky-active .city-study-header,.sky-active .city-study-controls{padding-inline:10px}
+  .sky-active .city-study-header{padding-block:3px}
+  .sky-active .city-study-loading{font-size:.92rem}
+  .sky-active .city-study-controls{padding-top:7px}
+  .city-sky-control{gap:6px}
+  .sky-day{line-height:1.35}
+  .sky-active .city-sky-control p{font-size:.81rem}
+  #sky-polaris{font-size:.94rem}
+  .sky-readout{font-size:.78rem}
+}
+@media(max-width:365px),(min-width:590px) and (max-height:480px){
+  .sky-active #city-study-controls :is(button,select){font-size:.78rem;padding-inline:5px}
+  .sky-active #city-study-controls #sky-site{font-size:.86rem;max-width:7.45em}
+  .sky-active #city-study-controls #sky-pin,#sky-coords{font-size:.75rem}
+  .sky-active .city-study-header,.sky-active .city-study-controls{padding-inline:7px}
+  .sky-locations,.sky-readout,.sky-moves{gap:4px}
+  #sky-polaris{font-size:.87rem}
+}
+@media(min-width:590px) and (max-height:480px){
+  .scene.sky-active{height:96dvh;grid-template-columns:minmax(0,1fr) 48%}
+}
+
+#sky-missing{position:absolute;inset:0;overflow:auto;display:flex;align-items:center;flex-direction:column;
+  padding:clamp(60px,10vh,108px) 18px 12px;gap:1em;color:#fff;background:#102c3b}
+#sky-missing p,#sky-missing .city-study-row{max-width:25rem}
+#sky-missing button{color:#12373b;background:#d5f5ee}

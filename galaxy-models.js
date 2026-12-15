@@ -1,11 +1,11 @@
 import {
   AmbientLight, DirectionalLight, Group, OrthographicCamera, Scene, WebGLRenderer
 } from './vendor/three.module.js';
-import { GLTFLoader } from './vendor/loaders/GLTFLoader.js';
 import { createSoftwareRenderer } from './galaxy-software-renderer.js';
 
-export function createSolarRenderer(onChange) {
+export function createSolarRenderer(onChange,{study=false}={}) {
   const canvas = document.createElement('canvas');
+  if(study)canvas.className='city-solar-buffer';
   const attributes = {alpha:true, antialias:true, powerPreference:'low-power'};
   let renderer;
   try {
@@ -15,7 +15,7 @@ export function createSolarRenderer(onChange) {
     // A driver can expose a context without supporting renderer initialization.
   }
   const software = renderer ? null : createSoftwareRenderer();
-  const loader = new GLTFLoader();
+  let loader,orbit;
   const scene = new Scene();
   const camera = new OrthographicCamera(0, 1, 0, -1, 1, 4200);
   camera.position.z = 2000;
@@ -23,19 +23,33 @@ export function createSolarRenderer(onChange) {
   key.position.set(-450, 600, 900);
   scene.add(new AmbientLight(0xffffff, .72), key);
   const models = new Map();
-  let available = true;
+  let available = true, disposed = false;
   let size = '';
 
   canvas.addEventListener('webglcontextlost', () => {
     available = false;
-    onChange();
+    if (!disposed) onChange();
   });
 
-  function load(id, path = './assets/space/' + id + '.glb') {
-    return loader.loadAsync(new URL(path, import.meta.url).href)
-      .then(({scene: body}) => {
+  function load(id, path = './assets/space/' + id + '.glb', signal) {
+    // Standalone lessons retain their full GLBs. The island shares a sphere
+    // and only fetches visible surfaces, cancelling on exit.
+    let request;
+    if(study){
+      orbit??=import('./city/orbit-lod.js').then(m=>m.orbitModels(!!software));
+      request=orbit.then(load=>disposed?null:load(id,signal));
+    }else{
+      loader??=import('./vendor/loaders/GLTFLoader.js').then(m=>new m.GLTFLoader());
+      request=loader.then(l=>disposed?null:l.loadAsync(new URL(path,import.meta.url).href));
+    }
+    return request
+      .then(asset => {
+        if (!asset) return;
+        const body=asset.scene;
+        if (disposed) { release(body); return; }
         if (software) {
           models.set(id, software.prepare(body));
+          if(study)scene.add(body);
           onChange();
           return;
         }
@@ -86,5 +100,26 @@ export function createSolarRenderer(onChange) {
     target.drawImage(renderer.domElement, 0, 0, width, height);
   }
 
-  return {load, has, render, get unavailable() { return !available; }};
+  function release(group) {
+    const textures=new Set(),geometries=new Set();
+    group.traverse(node=>{
+      if(node.geometry)geometries.add(node.geometry);
+      for(const material of [node.material].flat()){
+        if(!material)continue;
+        for(const item of Object.values(material))if(item?.isTexture)textures.add(item);
+        material.dispose();
+      }
+    });
+    for(const geometry of geometries)geometry.dispose();
+    for(const texture of textures){texture.dispose();texture.image?.close?.();}
+  }
+  function dispose(){
+    if(disposed)return;
+    available=false;disposed=true;
+    release(scene);
+    scene.clear();models.clear();
+    renderer?.dispose();renderer?.forceContextLoss();
+    canvas.width=canvas.height=1;
+  }
+  return {load, has, render, dispose, get root(){return scene;}, get cpuOnly(){return !!software;},get unavailable() { return !available; }};
 }

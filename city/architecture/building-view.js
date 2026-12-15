@@ -27,7 +27,7 @@ export function sightlines(site,x,z){
 
 // Read the existing near model from another angle. The visitor, collision
 // frame, entrance, tour index and equipment remain entirely untouched.
-export function overviewOf(site,{side=-1,azimuth,tilt,focus,range,span,whole,cut}){
+export function overviewOf(site,{side=-1,azimuth,tilt,focus,range,span,whole,cut,plan=false}){
   return (canvas,update,returnToWalk)=>{
     const viewer=canvas.parentElement;
     const buttons=document.createElement('div');
@@ -51,10 +51,12 @@ export function overviewOf(site,{side=-1,azimuth,tilt,focus,range,span,whole,cut
     }
     function turn(sign){move(sign*Math.PI/9,0);update();}
     button('orbit-left','↶',()=>turn(-1),'向左轉動建築視角');
-    const roof=button('roof','揭開屋頂',()=>{
+    const first=plan?'俯看子午線':'揭開屋頂';
+    const roof=button('roof',first,()=>{
       open=!open;
-      slope=open?1.105:tilt;
-      roof.textContent=open?'蓋回屋頂':'揭開屋頂';
+      if(plan)angle=open?Math.PI-site.heading:azimuth;
+      slope=open?(plan?1.473:1.105):tilt;
+      roof.textContent=open?(plan?'回側面':'蓋回屋頂'):first;
       roof.setAttribute('aria-label',roof.textContent);
       update();
     });

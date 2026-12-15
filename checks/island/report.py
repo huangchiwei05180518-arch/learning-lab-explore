@@ -74,6 +74,15 @@ def crossing(path):
             raise ValueError('Missing study round trip')
         if not any(row.get('study') and row['near'] for row in rows):
             raise ValueError('Missing the concurrent body and hospital')
+    if proof.get('route') == 'meridian':
+        expected = ['library'] + ['sky','library'] * proof['cycles']
+        for step in ('request','ready','release'):
+            if [row['id'] for row in rows if row['phase']==step] != expected:
+                raise ValueError('Incomplete meridian round trip at '+step)
+        if sum(row['phase']=='study-close' for row in rows)<proof['cycles']:
+            raise ValueError('Missing telescope close')
+        if not any(row.get('study') and row['near'] for row in rows):
+            raise ValueError('Missing simultaneous deck and sky')
     if proof.get('route') == 'campus':
         areas = ['metro', 'school', 'library', 'gym', 'rail', 'gym', 'library', 'school', 'metro']
         for step in ('request', 'ready', 'release'):

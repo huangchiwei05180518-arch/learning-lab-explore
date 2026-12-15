@@ -16,3 +16,39 @@ rounded. Each row contains J2000 right ascension and declination in degrees,
 visual magnitude, and proper motions in RA (including cos Dec) and Dec in
 milliarcseconds per year. An optional proper name is the last value.
 Regenerate with python build-city-star-catalog.py path/to/hygdata_v41.csv.
+
+Observatory display assets
+vendor/astronomy-sky-2.1.19.js is a reduced, bundled ESM build of the
+above Astronomy Engine, with the full MIT notice inline. It excludes the
+Pluto integrator and its state table. The island telescope uses the Sun,
+Moon and five naked-eye planets. See checks/island/sky-assets.mjs. Both
+assets/space/hyg-v41-bright.bin and assets/space/hyg-v41-faint.bin
+are adaptations of hyg-v41-mag6.json. They split the display by magnitude
+and store quantized astrometry, including proper motion. The partitions
+and thumbnail rendered from them retain CC BY-SA 4.0. Credit David Nash /
+Astronomy Nexus, HYG 4.1. See checks/island/sky-assets.mjs to regenerate.
+The 24 stick figures are original diagrams for this sky viewer.
+The ground line is an original design inspired by the Royal Observatory
+Greenwich meridian, not a reconstruction of its buildings.
+https://www.rmg.co.uk/royal-observatory/attractions/stand-on-prime-meridian-line
+
+assets/space/orbit/ contains lighter versions of the existing NASA models
+used by the Earth-Moon and solar-system lessons. Their source materials
+were mapped onto a shared sphere with smaller WebP textures. The oblate
+shapes and ring radii use the original models. See checks/island/solar-assets.mjs.
+Sun, Earth: NASA Science / Heliophysics Education
+https://science.nasa.gov/learn/heat/resource/sun-3d-model/
+https://science.nasa.gov/learn/heat/resource/earth-3d-model/
+Moon: NASA / VTAD https://science.nasa.gov/moon/facts/
+Mars: NASA/JPL-Caltech https://science.nasa.gov/resource/planet-mars-3d-model/
+Mercury, Venus, Jupiter, Saturn, Uranus, Neptune: NASA / VTAD
+https://science.nasa.gov/resource/mercury-3d-model/
+https://science.nasa.gov/resource/venus-3d-model/
+https://science.nasa.gov/resource/jupiter-3d-model/
+https://science.nasa.gov/resource/saturn-3d-model/
+https://science.nasa.gov/resource/uranus-3d-model/
+https://science.nasa.gov/resource/neptune-3d-model/
+https://www.nasa.gov/nasa-brand-center/images-and-media/
+Galaxy illustration (separate lesson): ESA/Gaia/DPAC, Stefan Payne-Wardenaar
+https://www.esa.int/media/the-best-milky-way-map-by-gaia
+https://creativecommons.org/licenses/by-sa/3.0/igo/

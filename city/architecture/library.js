@@ -1,5 +1,6 @@
 import {overviewOf} from './building-view.js';
 import {library as site} from './sites.js';
+import {readingNook} from '../campus-reading.js?v=city-campus-reading-1-sign-1';
 import {readingList,reception,terminal,selfLoan,sunDesk,shelves,libraryEquipment} from './learning-plan.js';
 import {attendant} from './people.js';
 import {workshop,interact,deck,lights,chair,table,book,pot,spots,tile,paintText,pi,ink,paper,wood,oak} from './campus-fit.js';
@@ -10,9 +11,9 @@ const codes=['#205e71','#42653d','#964531'];
 const palette=[0xbd6344,0x2b6b63,0xe3b25d,0xb1be96,0x8a553e,0xf6d49b,0x38566c];
 
 export const inspect=overviewOf(site,{
-  focus:[0,1.774,2.382],range:16.4,span:9.28,azimuth:-.413,tilt:.348,
-  whole:'從正面轉到側面，看看屋簷在窗戶外伸出多遠。',
-  cut:'靠窗是閱覽席，書架退到後牆，從入口可以走到兩邊。'
+  focus:[0,1.774,2.382],range:16.7,span:9.43,azimuth:-.473,tilt:.322,
+  whole:'木平台是戶外閱覽角，隔著步道才是圖書館的格柵和屋簷。',
+  cut:'館內閱覽席在格柵窗旁，書架靠後牆。戶外兩排書架在木平台上。'
 });
 export const duty=[...libraryEquipment.flatMap(d=>d.ports),
   ['sort-cart',-4.93,1.01,5.251],['desk-bell',-4.862,1.164,3.02]];
@@ -48,6 +49,22 @@ export const walks=[site.route({
 function envelope(s){
   const {box,group,pane,tube,sign,part}=s;
   deck(s,site,0xe4c692);
+  // The nearby public shelves have their own floor, sign and shade. Attach
+  // posts to the bookcases, outside the clear aisle and library itinerary.
+  const [x,z]=site.local((readingNook.A[0]+readingNook.B[1])/2,readingNook.A[2]);
+  if(site.distance({x:readingNook.A[0],z:readingNook.A[3]})<4){
+    group(x,0,z,-site.heading,()=>{
+      for(const u of [-1.371,1.371]){
+        for(const v of [.034,1.705])box(teal,u,1.229,v,.07,2.438,.07);
+        box(oak,u*.829,2.377,.864,.925,.074,2.089);
+        box(teal,u*.829,2.433,.864,.978,.06,2.143);
+        box(wood,u*.829,2.398,1.888,.92,.106,.08);
+      }
+      box(teal,0,2.275,.031,2.809,.44,.108);
+      sign('戶外閱覽角',0,2.272,-.027,2.637,.419,pi,'#14544e',warm);
+      sign('戶外閱覽角',0,2.272,.092,2.637,.419,0,'#14544e',warm);
+    });
+  }
   // High daylight strip above the collection leaves a solid backing for
   // the stacks. The outer battens line up with the six clerestory bays.
   lights(s,0,5.64,12.28,3.541,2.836,3.423,6,0xdeba86);

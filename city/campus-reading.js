@@ -64,6 +64,13 @@ function board(b,surface,[x,y,z],id,value,bg){
   const words=[];text(words,value,(u,v)=>[x-u,y+v,z-.004],.225);surface(words,lettering);
 }
 export function buildCampusReading(b,surface){
+  // This is the existing outdoor A/B nook across the path, not part of
+  // the indoor reading desks. Keep both aisle entrances level and open.
+  const [west,east,near,far]=readingNook.plot;
+  const width=east-west,depth=far-near;
+  b.box(0x406462,(west+east)/2,.011,(near+far)/2,width,.01,depth);
+  for(let i=0;i<11;i++)b.box(i%3?0xca966a:0xc08c60,(west+east)/2,.018,
+    near+.067+(i+.5)*(depth-.134)/11,width-.134,.008,(depth-.134)/11-.012);
   for(const [id,[l,r,n,s],sign,accent] of [
     ['A',readingNook.A,[6.95,1.72,15.43],accentA],
     ['B',readingNook.B,[9.05,1.72,15.43],accentB]

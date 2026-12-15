@@ -43,7 +43,8 @@ export function sceneBytes(group,software=false){
     for(const attr of Object.values(attrs))attributes.add(attr.array.buffer);
     if(index)attributes.add(index.array.buffer);
     materials.add(mesh.material);
-    if(mesh.material.map)images.add(mesh.material.map.image);
+    for(const texture of [mesh.material.map,mesh.material.emissiveMap,mesh.material.normalMap])
+      if(texture?.image)images.add(texture.image);
   });
   let geometry=0,textures=0,mips=0;
   for(const a of attributes)geometry+=a.byteLength;

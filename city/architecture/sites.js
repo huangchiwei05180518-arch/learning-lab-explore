@@ -1,3 +1,4 @@
+import {deckElevation} from '../sky-frame.js';
 // Spatial parameters for the island renderer, independent of the learning
 // catalogue. Each plan retains its original drawing coordinates. To move the
 // whole group edit only position, heading (radians about +Y) and scale. The
@@ -334,7 +335,21 @@ export const gym=defineSite({
   eaves:[-37.26,37.26,-24.3,30.14],canopy:[-6.52,6.52,29.4,31.662],
   roofs:[],roof:13.12*rimScale
 });
-export const sites=[school,library,fire,mall,civic,marketSite,airfield,harbour,clinic,farm,gridHall,waferLab,metroLine,stationSite];
+// The meridian is a survey reference. The open instrument terrace sits
+// clear of the library eaves, shop backs and the two underground platforms.
+const deckRadius=4.4;
+export const skyDeck=defineSite({
+  id:'sky',origin:[0,0],position:[20.1,27.96],heading:0,scale:1,
+  radius:deckRadius,floor:.095,altitude:deckElevation,
+  footprint:[-deckRadius,deckRadius,-deckRadius,deckRadius],
+  walkway:{axis:0,half:1.125,turn:20},
+  lane:[-9.12,-3.75,-1.135,1.135],approach:[-9.12,4.56,-4.56,4.56],
+  entrances:{observatory:[-8.26,0,-Math.PI/2,.031]},
+  instrument:[1.906,-.279],arc:3.716,desk:[-2.268,-2.339,.704],
+  roof:0,roofs:[[-.275,.275,-3.94,3.94,4.79],[-4.06,-.713,-4.37,-1.12,3.493],
+    [1.257,2.567,-1.87,1.22,3.35],[-4.24,-3.73,-2.28,-.72,2.65]]
+});
+export const sites=[school,library,skyDeck,fire,mall,civic,marketSite,airfield,harbour,clinic,farm,gridHall,waferLab,metroLine,stationSite];
 export const siteFor=new Map([...sites,busLine,gym].flatMap(s=>Object.keys(s.entrances).map(id=>[id,s])));
 export const street={
   road:frontage.road,sidewalks:frontage.sidewalks,

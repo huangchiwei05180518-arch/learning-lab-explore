@@ -274,6 +274,46 @@ Chromium 390 × 844 CSS px、DPR 2、軟體 WebGL。首次進站無捲動，地�
 - 單獨跑 [390 px 驗收工具](phone.html?route=campus)，以雲端 Chromium 與 SwiftShader 在五個入口之間來回三趟，沿路看 9 次屋頂，換區釋放 24 次，峰值同為 13,984,012 B。移動期間記錄 10,000 次動畫幀間隔，平均每秒 34.2 次，間隔中位數 33.2 ms、P95 為 50.1 ms。這是含量測開銷的模擬結果，實機手機仍待測。
 - Node 模擬移動與旋轉基地，檢查 200 個導覽站位及 86 個設備區。校園步行另取樣 32,983 步與 156 條沿線視線，檢查窗、前後牆、入口和商場遮擋。裝置型號、瀏覽器及散熱對實機的影響待驗。
 
+## 第 10 批　觀月台和校園回訪
+
+[從步道進入](../../knowledge-city.html?place=observatory) · [直接用知識島星空望遠鏡](../../knowledge-city.html?exhibit=observatory-sky&view=experiment) · [廣場](../../knowledge-city.html) · [實驗搜尋](../../articles.html?content=experiment&q=北極星)
+
+### 怎麼走
+
+1. 廣場藍色的「M2 校園站」指向東南側，不用先開地圖。從校園站步行到學校，借還 C03 後去體育館。圖書館門口也可開「觀察」沿步道到觀月台，原路可走回來。
+2. 觀月台是島上原創的戶外教學場景。由西側入場，切換觀測桌照明、沿黃銅線朝北和朝南、找物鏡和光軸、到目鏡觀星，再走回入口。可自由走或按 F 跟著走，E 操作設備。「看建築全貌」可轉到側背面，俯看時北方在上。
+3. 固定同一 UTC，在赤道按「記下此地」，切換到格林威治與雪梨，比較北天極和北極星。緯度滑桿保留經度，鍵盤左右每次 1°，Shift 加方向鍵每次 10°。星圖可拖動，方向鍵轉向，N／S 轉向北／南。時間列可手動改時間、逐日播放或回到現在。
+4. 找月亮時，若在地平線下，可尋找七天內可能看到的時段。這項操作取樣半小時，沒有計算精確的月升月落。原地開月相卡或操作原有地月模型，關閉後保留觀測地點、時間及視角。模型用教學比例，與目鏡的天文方向分開。
+5. 首頁、清單、站內搜尋和島上都使用原實驗 ID `city-observatory-sky`。原來的 `?exhibit=observatory-sky` 仍到目鏡前，加上 `&view=experiment` 直接開實驗。舊搜尋詞只保留在別名，沒有新增第二個實驗。
+
+### 依據和範圍
+
+- 地上的觀測線取材自[格林威治皇家天文台](https://www.rmg.co.uk/royal-observatory/attractions/stand-on-prime-meridian-line)。島上的銅弧與平台是原創示意，並非實地復原。各地南北子午線都經過天頂。格林威治是其中經度 0° 的例子。島上 −Z 為北，+X 為東。鏡筒預設仰角 36°，可在目鏡中自由轉向。建築的天空為日間場景，時間及地點調整作用在目鏡，未加入全島晝夜或天氣。
+- 首次開鏡選赤道、經度 0°、當日 UTC 21 時。使用海平面地平座標，支援 2000 到 2099 年。冰島採雷克雅維克。兩極以選定經線的極限方向顯示。不請求裝置定位。方位從北往東量。幾何星位未計大氣折射、山脈、天氣和光害。白天天色與星圖可切換。
+- [Astronomy Engine、HYG、NASA 與 Gaia 來源及授權](../../vendor/ASTRONOMY-SOURCES.txt)。太陽、月球和五顆肉眼行星按經緯度與 UTC 計算，月相亮面依月球與太陽的相對方向旋轉。小相位圖採右側月盈的慣例。HYG 4.1 恆星依自行與日期旋轉到當地天空，廣角 1,839 顆，放大補到 5,070 顆。88 個天區由 IAU 界線判別，另有 24 組星座辨識連線。北極星不在北天極正中央，赤道偶爾也看不到它。
+- 基地、入口、地面占地和步道定在 `city/architecture/sites.js`。儀器、南北端點和碰撞使用 `sky-plan.js`，造型和七個停點在 `sky-studio.js`。經過圖書館的轉折與道路銜接仍是 `visits.js` 及 `district-world.js` 的人工設定。調整基地後須重驗路口、鋪面、高程、視線與碰撞。
+- 第 9 批回訪加上廣場校園入口，將 E／F 移出文字範圍，調整觀察面板和下一步的相對位置，分離站點提示的色條與正文。圖書館戶外閱覽角改用獨立木平台、遮棚和標示。到站等待時顯示地名和載入提示，連續步行時保留街景。博物館離場回到外部前庭，畫面標明門口外與回廣場方向。
+
+### 維護及驗收
+
+可編輯的目鏡程式在 `city/taiwan-sky.js`、`taiwan-sky-view.js`、`sky-figures.js`、`sky-painter.js`、`sky-frame.js` 與 `space-study.js`。舊模組路徑保留。改完執行 `node checks/island/sky-assets.mjs` 重建目鏡模組與星表。可用環境變數 ESBUILD 指向 esbuild 0.25.12。顯示模型共用一個球體，僅在進入既有教學時載入所需 WebP 表面，離開釋放材質。使用 `node checks/island/solar-assets.mjs` 從完整 NASA GLB 重新投影，需 ImageMagick。兩個資產命令加 `--check` 可驗再現性。
+
+```sh
+node checks/island/sky.mjs
+node checks/island/campus.mjs
+# 選用的獨立比對需 PyEphem 4.2
+python checks/island/sky_ephemeris.py
+# Chromium 和 Playwright。可加 --url 指向正式站的完整 knowledge-city.html
+python checks/island/campus_recheck.py --width 390 --captures /tmp/island-campus
+python checks/island/observatory.py --width 390 --out /tmp/island-sky
+python checks/island/observatory.py --width 320 --only rotate --out /tmp/island-rotate
+python checks/island/observatory.py --width 1920 --only links --out /tmp/island-desktop
+```
+
+[本機往返事件](proof/10-meridian-memory.json)和[本機量測摘要](proof/10-budget.json)是 Chromium 390 × 844、DPR 2 模擬。瀏覽器 Resource Timing 的 encodedBodySize 計回應主體，不含標頭，不把快取重讀重複列入傳輸。觀月台入場、目鏡及放大合計也以單區 96 KiB 為限。另列主動切換的既有教學。記憶體檢查包含共用底景、遠景、近景、目鏡星表與畫布、教學模型、分段建造及解碼的估計暫存。此估算與 JS 堆、作業系統 RSS 可能重疊，不能相加。沒有實體手機讀值。
+
+靜態頁頁尾指向程式版本。先提交測過的程式，再用 `python checks/island/stamp.py --write` 在乾淨工作樹產生版本連結，另提交只含頁尾的部署版。同版重驗後才發布。執行 `python checks/island/stamp.py` 可比對目前網站與連結的版本是否只相差頁尾。
+
 ## 搬動與擴建
 
 位置設定在 `city/architecture/`，只用於場景，沿用資料庫的地點 ID。完整移動街段可改 `sites.js` 的 `frontage`，移動其中一組建築可改 `fire`、`mall`、`civic`、`marketSite`、`gridHall` 或 `waferLab`。設計圖仍使用原有的座標，固定 `origin`，修改 `position: [x,z]`、`heading`（繞 Y 軸的弧度）和 `scale`（平面等比）。旋轉前先看正門方向，圖面正面向 +Z。改樓高須另配樓梯及樓板。新區域如有路網連接、上下層與舊設施重疊，要另外驗收。

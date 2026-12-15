@@ -1,8 +1,7 @@
-import {createSolarRenderer} from '../galaxy-models.js';
 import {drawPhaseDisk,illumination,phaseName} from '../phase-math.js';
 import {state as radioState,contrast} from '../radio-model.js';
-import {element} from './reading.js';
-import {createTaiwanSky} from './taiwan-sky-view.js?v=observatory-eyepiece-1';
+import {element} from './reading.js?v=estuary-pilot';
+import {skyEntry} from './sky-frame.js';
 
 export const planets = [
   ['sun','太陽',0,.115,'#e9b458'],['mercury','水星',.22,.034,'#a9a6a0'],
@@ -14,7 +13,7 @@ export const planets = [
 const plabels=Object.fromEntries(planets.map(([id,name])=>[id,name]));
 const skyColor='#122239';
 
-export function spaceStudy({viewport,controls,reading,makeButton,focusStage,topicResources,appendExperimentSearch,onMode,focusedMode,initialPhase=90,onPhaseChange}){
+export function spaceStudy({viewport,controls,reading,makeButton,focusStage,topicResources,appendExperimentSearch,onMode,focusedMode,initialPhase=90,onPhaseChange,studyAssets,createIslandSky}){
   const stage=element('div',null,{class:'city-space-stage'});
   const canvas=element('canvas',null,{tabindex:'0','aria-label':'天體視野。可拖曳或使用左右方向鍵轉向。'});
   const status=element('div',null,{class:'city-space-mode'});
@@ -29,24 +28,69 @@ export function spaceStudy({viewport,controls,reading,makeButton,focusStage,topi
   tabs.hidden=Boolean(focusedMode);
   root.append(tabs,control,note);
   const ctx=canvas.getContext('2d'), reduce=matchMedia('(prefers-reduced-motion: reduce)');
-  const artist=createSolarRenderer(draw);
+  let artist=null,models=null,loading,assetKey='';
   const requests=new Set();
   const gaia=new Image();gaia.onload=draw;
-  let mode=focusedMode||'ground', selected='earth', angle=initialPhase, yaw=0, playing=false, orbitTime=0;
+  let mode=focusedMode||'ground', selected='earth', angle=initialPhase, yaw=0, tilt=0, playing=false, orbitTime=0;
   let active=false, ratio=1,width=1,height=1, flight=0, timer=0, drag=null, didDrag=false, bodies=[];
   let side='near',day='day',radioAxis='';
   let phaseInput,radioOut;
-  const telescope=createTaiwanSky({stage,redraw:draw,makeButton});
+  const entry=skyEntry();
+  const telescope=focusedMode?null:createIslandSky({stage,redraw:draw,makeButton,studyAssets,
+    description:entry.summary,openPhase:()=>setMode('phase',true)});
 
   function loadModel(id){
-    if(requests.has(id))return;
+    if(!active||requests.has(id))return;
     requests.add(id);
-    artist.load(id,id==='moon'?'./assets/moon.glb':undefined).catch(()=>{});
+    loading??=new AbortController();
+    const {signal}=loading;
+    models??=import('../galaxy-models.js?v=island-meridian-1');
+    models.then(module=>{
+      if(!active||signal.aborted)return;
+      artist??=module.createSolarRenderer(draw,{study:!!studyAssets});
+      const file=id==='moon'?'./assets/moon.glb':undefined;
+      return artist.load(id,file,signal);
+    }).catch(()=>{
+      if(!signal.aborted){requests.delete(id);draw();}
+    });
+  }
+  function freeModels(){
+    loading?.abort();loading=null;
+    requests.clear();artist?.dispose();artist=null;
+    if(gaia.hasAttribute('src'))gaia.removeAttribute('src');
+    if(assetKey)studyAssets?.(null,true,0,'sky');
+    assetKey='';
+  }
+  const solarIds=planets.map(([id])=>id),phaseIds=['earth','moon','sun'];
+  let ids=[];
+  function loadLesson(){
+    if(!active)return;
+    ids=mode==='phase'||mode==='radio'?phaseIds:mode==='solar'?solarIds:mode==='planet'?[selected]:[];
+    if(!ids.length&&loading||[...requests].some(id=>!ids.includes(id))||mode!=='galaxy'&&gaia.hasAttribute('src'))freeModels();
+    for(const id of ids)loadModel(id);
+    if(mode==='galaxy'&&!gaia.hasAttribute('src'))gaia.src='assets/space/milky-way-gaia.webp';
+  }
+  function meter(){
+    if(!studyAssets||mode==='ground')return;
+    // Scene children also include lights, which are never completed loads.
+    const count=[...requests].filter(id=>artist?.has(id)).length;
+    const pending=requests.size-count;
+    const pixels=canvas.width*canvas.height;
+    const image=mode==='galaxy'?1080*1080*4:0;
+    const key=[mode,pixels,count,pending,artist?.cpuOnly].join('/');
+    if(assetKey===key)return;
+    assetKey=key;
+    // In addition to the scene, reserve a decode workspace for every
+    // pending material (encoded, decoded and texture staging), the visible
+    // 2D canvas, phase disks and the software renderer's texture copies.
+    const raster=artist?.cpuOnly?count*450000+Math.min(480000,pixels)*12:0;
+    const scratch=pixels*4+image+180*180*4*3+Math.max(0,pending)*580000+raster;
+    studyAssets(artist?.root,!!artist?.cpuOnly,scratch,'sky');
   }
   function measure(){
     if(!active||stage.hidden)return;
     width=canvas.clientWidth||1;height=canvas.clientHeight||1;
-    ratio=Math.min(devicePixelRatio||1,1.6);
+    ratio=Math.min(devicePixelRatio||1,1.6,Math.sqrt(1200000/(width*height)));
     if(canvas.width!==Math.round(width*ratio)||canvas.height!==Math.round(height*ratio)){
       canvas.width=Math.round(width*ratio);canvas.height=Math.round(height*ratio);
     }
@@ -70,7 +114,7 @@ export function spaceStudy({viewport,controls,reading,makeButton,focusStage,topi
   }
   function project(r,a){
     const d=a+yaw;
-    return [width*.5+Math.cos(d)*r,height*.53+Math.sin(d)*r*.56,Math.sin(d)];
+    return [width*.5+Math.cos(d)*r,height*(mode==='phase'?.454:.53)+Math.sin(d)*r*.56,Math.sin(d)];
   }
   function ring(r){
     ctx.beginPath();
@@ -86,19 +130,14 @@ export function spaceStudy({viewport,controls,reading,makeButton,focusStage,topi
     gradient.addColorStop(0,color);gradient.addColorStop(1,'#374256');
     ctx.fillStyle=gradient;ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill();
   }
-  function stars(){
+  function spaceBackdrop(){
     const gradient=ctx.createLinearGradient(0,0,0,height);
     gradient.addColorStop(0,'#091527');gradient.addColorStop(1,skyColor);
     ctx.fillStyle=gradient;ctx.fillRect(0,0,width,height);
-    for(let i=0;i<130;i++){
-      const x=((i*97+13)%241)/241*width,y=((i*89+22)%263)/263*height;
-      ctx.globalAlpha=.32+(i%7)*.085;
-      ctx.fillStyle=i%9?'#ccdef1':'#ffe0ad';ctx.fillRect(x,y,i%3?1:1.75,i%3?1:1.75);
-    }
     ctx.globalAlpha=1;
   }
   function paintBody(body){
-    if(artist.has(body.id))return;
+    if(artist?.has(body.id))return;
     orb(body.x,body.y,body.radius,body.color);
     if(body.id==='saturn'){
       ctx.strokeStyle='#d8bd86';ctx.lineWidth=2;ctx.beginPath();
@@ -107,24 +146,32 @@ export function spaceStudy({viewport,controls,reading,makeButton,focusStage,topi
   }
   function renderModels(bodiesToDraw){
     for(const item of [...bodiesToDraw].sort((a,b)=>a.d-b.d))paintBody(item);
-    artist.render(ctx,bodiesToDraw,{width,height,ratio,pitch:0,yaw:0});
+    const pitch=mode==='planet'?tilt:mode==='solar'?.36:0;
+    artist?.render(ctx,bodiesToDraw,{width,height,ratio,pitch,yaw:0});
   }
   function drawEarthMoon(){
-    const r=fit(), a=-angle*Math.PI/180;
+    const r=fit(), a=-angle*Math.PI/180, cy=height*.454;
     ring(r*.67);
     const [x,y,d]=project(r*.67,a);
     const [sx,sy]=project(r*.93,0);
     ctx.strokeStyle='#e7bd7582';ctx.lineWidth=1.3;
-    ctx.beginPath();ctx.moveTo(sx,sy);ctx.lineTo(width*.5,height*.53);ctx.stroke();
+    ctx.beginPath();ctx.moveTo(sx,sy);ctx.lineTo(width*.5,cy);ctx.stroke();
     renderModels([
-      {id:'earth',x:width*.5,y:height*.53,d:0,radius:r*.204,color:'#78c4df',spin:yaw},
+      {id:'earth',x:width*.5,y:cy,d:0,radius:r*.204,color:'#78c4df',spin:yaw},
       {id:'moon',x,y,d,radius:r*.079,color:'#ddd8cb',spin:-a},
       {id:'sun',x:sx,y:sy,d:0,radius:r*.095,color:'#f7d180'}
     ]);
     ctx.fillStyle='#f3e0ac';ctx.font='13px system-ui';ctx.textAlign='center';
-    ctx.fillText('太陽方向',sx,sy-r*.13);
-    ctx.fillStyle='#dbeaf8';ctx.fillText('地球',width*.5,height*.53+r*.27);
-    ctx.fillText('月球',x,y-r*.11);
+    ctx.textBaseline='middle';
+    const besideSun=Math.hypot(sx-x,sy-y)<55;
+    ctx.fillText('太陽方向',Math.max(31,Math.min(width-31,sx)),sy-r*.095-12);
+    ctx.fillStyle='#dbeaf8';
+    ctx.fillText('地球',width*.5,cy+(y>cy?-1:1)*(r*.204+12));
+    // Keep the Moon label off the Earth and out of the phase inset.
+    const flank=Math.abs(x-width*.5)<r*.32;
+    const mx=flank?x+(x>width*.5?-1:1)*(r*.079+20):x;
+    ctx.fillText('月球',mx,flank?y:y+(besideSun?1:-1)*(r*.079+11));
+    ctx.textBaseline='alphabetic';
   }
   function drawSolar(){
     const r=fit();
@@ -172,8 +219,9 @@ export function spaceStudy({viewport,controls,reading,makeButton,focusStage,topi
       telescope.draw(ctx,width,height);
       return;
     }
-    stars();
-    if(mode==='phase'||mode==='radio')stage.dataset.modelReady=String(['earth','moon','sun'].every(id=>artist.has(id)));
+    meter();spaceBackdrop();
+    const ready=String(mode==='galaxy'?!!gaia.naturalWidth:ids.every(id=>artist?.has(id)));
+    if(stage.dataset.modelReady!==ready)stage.dataset.modelReady=ready;
     if(mode==='phase')drawEarthMoon();
     else if(mode==='radio')drawRadio();
     else if(mode==='solar')drawSolar();
@@ -189,7 +237,7 @@ export function spaceStudy({viewport,controls,reading,makeButton,focusStage,topi
   }
   function travel(next){
     if(reduce.matches||!ctx){setMode(next,true);return;}
-    stopOrbit();telescope.deactivate();
+    stopOrbit();telescope?.deactivate();
     const start=performance.now();
     status.textContent=next==='phase'?'從地球升向地月軌道…':'飛回地面觀月台…';
     const skip=makeButton('跳過飛行',()=>setMode(next,true));
@@ -199,7 +247,7 @@ export function spaceStudy({viewport,controls,reading,makeButton,focusStage,topi
       const elapsed=Math.min(1,(now-start)/1100);
       if(elapsed===1){setMode(next,true);return;}
       const t=next==='phase'?elapsed:1-elapsed;
-      ctx.setTransform(ratio,0,0,ratio,0,0);stars();
+      ctx.setTransform(ratio,0,0,ratio,0,0);spaceBackdrop();
       const r=Math.max(38,height*(3.0-2.7*Math.sin(t*Math.PI/2)));
       const body={id:'earth',x:width/2,y:height*(2.9-2.38*t),d:0,radius:r,color:'#60a6c6',spin:t*.2};
       renderModels([body]);flight=requestAnimationFrame(animate);
@@ -221,11 +269,11 @@ export function spaceStudy({viewport,controls,reading,makeButton,focusStage,topi
   tabs.setAttribute('aria-label','從地球到銀河');
 
   function read(label,href){
-    const trigger=makeButton(label,()=>{stopOrbit();reading.article(href,trigger,'觀月台');});
+    const trigger=makeButton(label,()=>{stopOrbit();telescope?.pause();reading.article(href,trigger,'觀月台');});
     return trigger;
   }
   function readCard(id,label){
-    const trigger=makeButton(label,()=>{stopOrbit();reading.card(id,trigger,'觀月台');});
+    const trigger=makeButton(label,()=>{stopOrbit();telescope?.pause();reading.card(id,trigger,'觀月台');});
     return trigger;
   }
   function phaseControls(){
@@ -274,7 +322,7 @@ export function spaceStudy({viewport,controls,reading,makeButton,focusStage,topi
       read('讀月背觀測','moon-research.html#page=5'));
   }
   function choosePlanet(id){
-    selected=id;setMode('planet',true);
+    selected=id;tilt=id==='saturn'?.39:0;setMode('planet',true);
   }
   function orbitFrame(now){
     if(!playing||!active||mode!=='solar')return;
@@ -302,51 +350,60 @@ export function spaceStudy({viewport,controls,reading,makeButton,focusStage,topi
     if(selected==='earth')line.append(makeButton('看地球與月球',()=>setMode('phase',true)));
     if(selected==='mars')line.append(read('讀火星為什麼是紅色的','mars.html'));
     if(selected==='earth')line.append(read('讀地月觀察','moon.html#observe'));
-    control.append(element('p',selected==='saturn'?'轉動視角看土星環。':'拖曳轉動這個天體。'),line);
+    control.append(element('p',selected==='saturn'?'上下拖曳或按 ↑ ↓，側看土星環。':'拖曳轉動這個天體。'),line);
   }
   function setMode(next,focus=false){
     if(mode==='ground'&&next==='phase'&&Number.isFinite(telescope.phaseAngle))angle=telescope.phaseAngle;
-    telescope.deactivate();
+    telescope?.deactivate();
     stopOrbit();mode=next;phaseInput=null;
+    loadLesson();
     for(const [id,button] of Object.entries(nav))button.setAttribute('aria-pressed',String(next===id||(next==='planet'&&id==='solar')));
     phase.hidden=mode!=='phase';
     note.hidden=mode==='ground';
     control.replaceChildren();
     stage.classList.toggle('city-space-ground',mode==='ground');
     if(active)onMode?.(mode);
-    status.textContent={ground:'臺中・望遠鏡',phase:'地球與月球',radio:'月背電波・教學模擬',
+    if(!focusedMode&&next!=='ground'&&document.body.classList.contains('experiment-focus')){
+      control.append(makeButton('回望遠鏡',()=>setMode('ground',true),{id:'sky-return'}));
+    }
+    status.hidden=mode==='ground';
+    status.textContent={ground:entry.name,phase:'地球與月球',radio:'月背電波・教學模擬',
       solar:'太陽系總覽',planet:plabels[selected],galaxy:'銀河系・Gaia 影像'}[mode];
-    canvas.setAttribute('aria-label',mode==='ground'?'臺中觀測星空。拖曳或用方向鍵轉向，加減鍵縮放。':'天體視野。可拖曳或使用左右方向鍵轉向。');
+    canvas.setAttribute('aria-label',mode==='ground'?entry.name+'。拖曳或用方向鍵轉向，加減鍵縮放，N 朝北，S 朝南。':'天體視野。可拖曳或使用左右方向鍵轉向。');
     if(mode==='ground'){
       control.append(telescope.main);
-      appendExperimentSearch?.('city-observatory-sky','望遠鏡',control);
+      if(!document.body.classList.contains('experiment-focus'))
+        appendExperimentSearch?.(entry.id,entry.name,control);
       if(active)telescope.activate();
     }else if(mode==='phase'){
-      for(const id of ['earth','moon','sun'])loadModel(id);
       phaseControls();
     }else if(mode==='radio'){
-      for(const id of ['earth','moon','sun'])loadModel(id);
       radioControls();
     }
     else if(mode==='solar'){
-      for(const [id] of planets)loadModel(id);
       solarControls();
-    }else if(mode==='planet'){loadModel(selected);planetControls();}
-    else if(!gaia.src)gaia.src='assets/space/milky-way-gaia.webp';
+    }else if(mode==='planet')planetControls();
     if(mode==='galaxy'){
       control.append(element('p','銀河全景取自既有 Gaia 影像。地球與太陽都在銀河系中。'),makeButton('回太陽系',()=>setMode('solar',true)));
     }
-    const materials=makeButton('宇宙知識卡與文章',()=>{stopOrbit();topicResources('universe',materials);});
-    if(!focusedMode)control.append(materials);
+    const materials=makeButton('宇宙知識卡與文章',()=>{stopOrbit();telescope?.pause();topicResources('universe',materials);});
+    if(!focusedMode){
+      if(mode==='ground')control.append(readCard('moon-phase','讀月相知識卡'));
+      control.append(materials);
+    }
     drawPhase();measure();draw();
-    if(focus)control.querySelector('button')?.focus({preventScroll:true});
+    if(focus)focusStage(canvas);
   }
   canvas.onpointerdown=event=>{drag=[event.clientX,event.clientY];didDrag=false;canvas.setPointerCapture(event.pointerId);};
   canvas.onpointermove=event=>{
     if(drag===null)return;
     const dx=event.clientX-drag[0], dy=event.clientY-drag[1];
     if(mode==='ground')telescope.pan(dx,dy,Math.min(width,height));
-    else if(Math.abs(dx)>1){yaw+=dx*.011;didDrag=true;draw();}
+    else if(Math.abs(dx)>1||(mode==='planet'&&Math.abs(dy)>1)){
+      yaw+=dx*.011;
+      if(mode==='planet')tilt=clampTilt(tilt+dy*.009);
+      didDrag=true;draw();
+    }
     drag=[event.clientX,event.clientY];
   };
   canvas.onlostpointercapture=()=>{drag=null;};
@@ -356,16 +413,28 @@ export function spaceStudy({viewport,controls,reading,makeButton,focusStage,topi
     const body=bodies.map(item=>[Math.hypot(item.x-x,item.y-y),item]).filter(([d,item])=>d<item.radius+9).sort((a,b)=>a[0]-b[0])[0]?.[1];
     if(body)choosePlanet(body.id);
   };
+  const clampTilt=value=>Math.max(-Math.PI/2,Math.min(Math.PI/2,value));
   canvas.onkeydown=event=>{
     if(mode==='ground'){telescope.key(event);return;}
+    if(mode==='planet'&&['ArrowUp','ArrowDown'].includes(event.key)){
+      event.preventDefault();tilt=clampTilt(tilt+(event.key==='ArrowUp'?-.12:.12));draw();return;
+    }
     if(!['ArrowLeft','ArrowRight'].includes(event.key))return;
     event.preventDefault();yaw+=event.key==='ArrowLeft'?-.15:.15;draw();
   };
   setMode(mode);
-  return {activate(){active=true;stage.hidden=false;root.hidden=false;
+  return {activate(next){
+      if(next&&mode!==next)setMode(next);
+      active=true;stage.hidden=false;root.hidden=false;
       onMode?.(mode);
-      if(mode==='ground')telescope.activate();else loadModel('earth');
+      if(mode==='ground')telescope.activate();else loadLesson();
       measure();focusStage(canvas);},
-    deactivate(){telescope.deactivate();stopOrbit();active=false;stage.hidden=true;root.hidden=true;},
-    open(next){setMode(next,true);}};
+    deactivate(){
+      telescope?.deactivate();stopOrbit();freeModels();active=false;stage.hidden=true;root.hidden=true;
+      canvas.width=canvas.height=1;
+    },
+    open(next,azimuth){
+      if(next!==mode)setMode(next,true);
+      if(next==='ground')telescope?.focusMeridian(azimuth);
+    }};
 }

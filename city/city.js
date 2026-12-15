@@ -1,3 +1,4 @@
+import {skyEntry} from './sky-frame.js';
 import {islandPlatforms} from './station-line.js';
 import {firstRoute} from './first-route.js?v=island-streets-1';
 import {biaApproach,worldSports} from './sports-integration.mjs?v=city-bia-visible-4';
@@ -59,8 +60,8 @@ for(const key of ['place','exhibit'])if(cityQuery.get(key)==='old-taichung-stati
 if(cityURL.href!==location.href)history.replaceState(history.state,'',cityURL.href);
 const initialExhibit=cityQuery.get('exhibit');
 const initialLab=initialExhibit==='double-slit';
-const focusedTitles={'double-slit':'電子雙縫模擬','observatory-sky':'臺中星空望遠鏡'};
-const focused=cityQuery.get('view')==='experiment'&&Object.hasOwn(focusedTitles,initialExhibit);
+const focusedTitles={'double-slit':'電子雙縫模擬','observatory-sky':skyEntry().name};
+let focused=cityQuery.get('view')==='experiment'&&Object.hasOwn(focusedTitles,initialExhibit);
 const islandEmbed=focused&&cityQuery.get('islandEmbed')==='1'&&window.parent!==window;
 function exitIslandExperiment(){window.parent.postMessage({type:'lab-campus-exit'},location.origin);}
 if(focused){
@@ -83,7 +84,7 @@ if(focused){
       $('focused-back').textContent='回搜尋結果';
     }
   }catch{}
-  $('city-scene').setAttribute('aria-label','3D 實驗');
+  $('city-scene').setAttribute('aria-label',initialLab?'3D 實驗':skyEntry().name);
 }
 
 try{
@@ -121,7 +122,18 @@ setupFullscreen($('city-scene'),$('scene-fullscreen'),dialog,document,()=>{
 const fallbackKey='knowledge-city-place-v1';
 let engine=null,state={mode:'overview',hall:'plaza',near:null}, activeExhibit='',opener=null,interacted=false;
 const expansion=createCityExpansion({go:visitPlace,showDialog,getEngine:()=>engine,observationEntry,initialWater,appendExperimentSearch,
-  fromIsland:Boolean(observationEntry)&&cityQuery.get('ecoEntry')==='island'});
+  fromIsland:Boolean(observationEntry)&&cityQuery.get('ecoEntry')==='island',
+  onExitSky(){
+    if(!focused||initialExhibit!=='observatory-sky'||document.documentElement.classList.contains('lab-embed'))return;
+    focused=false;
+    engine?.resumeStreet();
+    markVisit??=firstRoute(document.querySelector('.city-title'),visitPlace,$('island-stops'));
+    document.body.classList.remove('experiment-focus');
+    cityQuery.delete('view');cityQuery.delete('exhibit');cityQuery.set('place','observatory');
+    history.replaceState(history.state,'',cityURL.href);
+    document.title='知識島嶼｜互動知識實驗室';
+    $('city-scene').setAttribute('aria-label','沉浸園區');
+  }});
 expansion.syncOnStudyChange(()=>showState(state));
 const flightToggle=$('city-flight-toggle'), flightControls=$('city-flight-controls');
 flightToggle.addEventListener('click',()=>{
@@ -129,7 +141,11 @@ flightToggle.addEventListener('click',()=>{
   if(engine?.toggleFlight?.())canvas.focus({preventScroll:true});
 });
 $('city-scene').addEventListener('keydown',event=>{
-  if(event.key==='Escape'&&!dialog.open&&expansion.closeMenu?.(true))event.preventDefault();
+  if(event.key!=='Escape'||dialog.open||event.defaultPrevented)return;
+  if(expansion.closeMenu?.(true))event.preventDefault();
+  else if(expansion.active&&$('city-study-controls').dataset.study==='space'&&!document.documentElement.classList.contains('lab-embed')){
+    event.preventDefault();expansion.leave(true);
+  }
 });
 function setText(node,text){if(node.textContent!==text)node.textContent=text;}
 let entry='walk';
@@ -198,15 +214,17 @@ function showState(next){
   if(lead)setText(lead,!engine&&!booting?'圖文備援｜3D 未載入。點選場館或開啟地圖直達，再點展項操作。'
     :guided?walkLead:originalLead);
   const learned=!cameraMode&&!expansion.active&&next.arrival;
-  const wayNote=next.inspection||learned||((!cameraMode&&!expansion.active&&(readingNote(next.readingNook)||fireLookoutNote(next.fireLookout)||museumShadowNote(next.museumShadow)))||previousWay);
+  const gateHint=next.connection&&next.district==='metro-campus'&&!next.guiding?
+    '往校園選「步行到學校」，搭捷運選「過藍色校門」下樓。':'';
+  const wayNote=next.inspection||learned||gateHint||((!cameraMode&&!expansion.active&&(readingNote(next.readingNook)||fireLookoutNote(next.fireLookout)||museumShadowNote(next.museumShadow)))||previousWay);
   readingDock.hidden=!engine||!!cameraMode||expansion.active||next.readingNook!=='read';
   campusWay.classList.toggle('market-note',!!(next.market||next.court));
-  const cue=(next.door?'往前走或按下方按鈕進館。':'')||wayNote||(guided?(next.roomUnavailable?'可以先按「觀察」閱讀，或重試載入室內。':
-    waiting?'正在準備室內導覽，載入後可以跟著走。':next.guiding?'沿著走道前進，隨時可以停下來。':
+  const cue=(next.door?'你在'+rooms[next.door].name+'門外，身後是中央廣場。往前走可進館。':'')||wayNote||(guided?(next.roomUnavailable?'可以先按「觀察」閱讀，或重試載入室內。':
+    waiting?'正在準備導覽，載入後可以跟著走。':next.guiding?'沿著走道前進，隨時可以停下來。':
     touchGuide?'按「下一步」跟著走，也能用箭頭自由探索。':'按 F 跟著走，也能用方向鍵自由探索。'):'');
   campusWay.classList.toggle('guided',!!(guided||learned));
   campusWay.classList.toggle('arrived',!!learned);
-  setText(campusWay,cue);campusWay.hidden=!cue;
+  setText($('walking-cue'),cue);campusWay.hidden=!cue;
   viewer.classList.toggle('walking',!overview);
   viewer.classList.toggle('lab-active',!!cameraMode);
   $('scene-tools').hidden=!!cameraMode||expansion.active;locationLabel.parentElement.hidden=!!cameraMode||expansion.active;
@@ -227,7 +245,7 @@ function showState(next){
   else if(state.near)setText(nearButton,queuedPhysics?'正在載入 3D 實驗室…':rooms[state.near].action);
   const civicInside=civicRoomById.get(next.civicRoom);
   const bay=next.fireZone==='車庫';
-  const locationName=overview?'中央廣場':next.changing?next.changing:next.door?rooms[next.door].name+'・門口':next.sports?'體育館・'+next.sports:room?room.name+'・'+room.room:next.stationIndoor?'知識島嶼站・候車大廳':next.hospital?'教學醫院・衛教大廳':campRoomCopy[next.campIndoor]?campRoomCopy[next.campIndoor].label:civicInside?(expansion.place?.name||'市政街')+'・'+(next.fireZone||next.civicZone||civicInside.name):next.liftStop?'商場・電梯':next.indoors==='mall-passage'?'商場共用走廊':next.indoors==='cinema-booth'?'電影院・放映室':next.indoors==='mall-balcony'?'商場・二樓迴廊':next.indoors==='cinema-upper'?'二樓電影院':next.indoors==='cinema-stairs'?'商場樓梯':next.mode==='still'&&next.district==='cinema'?'電影院・2樓':next.power==='observation'?'電力教學站・觀察區':next.power==='hall'?'電力教學站・室內':next.wafer==='observation'?'晶圓學習館・對準與曝光':next.wafer==='hall'?'晶圓學習館・教學流水線':next.pier==='service'?'客運棧橋・公共等候棚':next.pier==='lookout'?'客運棧橋・觀海點':next.pier==='ramp'?'客運棧橋・岸側坡道':next.aviation==='landside'?'航空交通區・公共等候室':next.aviation==='waiting'?'航空交通區・等候點':next.aviation==='door'?'航空交通區・航廈外門':next.court==='observe'?'市場後小院':next.court||next.market==='hub'||next.market==='entry'?'鄰里市場':next.publicRest==='inside'?'站前休息區':expansion.place?.name||(next.shoreRoute?'港灣步道':'城市步道');
+  const locationName=overview?'中央廣場':next.changing?next.changing:next.door?rooms[next.door].name+'・門口外':next.sports?'體育館・'+next.sports:room?room.name+'・'+room.room:next.stationIndoor?'知識島嶼站・候車大廳':next.hospital?'教學醫院・衛教大廳':campRoomCopy[next.campIndoor]?campRoomCopy[next.campIndoor].label:civicInside?(expansion.place?.name||'市政街')+'・'+(next.fireZone||next.civicZone||civicInside.name):next.liftStop?'商場・電梯':next.indoors==='mall-passage'?'商場共用走廊':next.indoors==='cinema-booth'?'電影院・放映室':next.indoors==='mall-balcony'?'商場・二樓迴廊':next.indoors==='cinema-upper'?'二樓電影院':next.indoors==='cinema-stairs'?'商場樓梯':next.mode==='still'&&next.district==='cinema'?'電影院・2樓':next.power==='observation'?'電力教學站・觀察區':next.power==='hall'?'電力教學站・室內':next.wafer==='observation'?'晶圓學習館・對準與曝光':next.wafer==='hall'?'晶圓學習館・教學流水線':next.pier==='service'?'客運棧橋・公共等候棚':next.pier==='lookout'?'客運棧橋・觀海點':next.pier==='ramp'?'客運棧橋・岸側坡道':next.aviation==='landside'?'航空交通區・公共等候室':next.aviation==='waiting'?'航空交通區・等候點':next.aviation==='door'?'航空交通區・航廈外門':next.court==='observe'?'市場後小院':next.court||next.market==='hub'||next.market==='entry'?'鄰里市場':next.publicRest==='inside'?'站前休息區':expansion.place?.name||(next.shoreRoute?'港灣步道':'城市步道');
   const locationDetail=next.flying?'飛行中':next.subway==='B1'?'地下月台 B1':next.subway||next.ocean;
   const stationLocation=next.district==='island-station'&&!next.flying?'知識島嶼站・'+(next.stationZone||'站前廣場'):'';
   setText(locationLabel,roadRide?.aboard?'教學接駁・'+(shuttleStops.find(s=>s.id===roadRide.to)?.name||''):aboard?(rail.island?'島內線・':'捷運・')+stationName(rail.at):next.busStop>=0?(next.publicRest==='inside'?'站前休息區':'教學接駁・'+shuttleStops[next.busStop].name):(!next.sports&&stationLocation)||(locationDetail?locationName+'・'+locationDetail:locationName));
@@ -262,7 +280,7 @@ function showState(next){
 }
 // Build the URL allowlist from the complete map, not unrelated exhibit IDs.
 const placeIds=new Set(Array.from(document.querySelectorAll('#city-map-content [data-place-id]'),button=>button.dataset.placeId));
-const markVisit=focused?null:firstRoute(document.querySelector('.city-title'),visitPlace,$('island-stops'));
+let markVisit=focused?null:firstRoute(document.querySelector('.city-title'),visitPlace,$('island-stops'));
 function readPlace(){
   const key=new URL(location.href).searchParams.get('place');
   const id=key==='physics-lab'?'physics':key;
@@ -309,14 +327,15 @@ function go(id,fromDirectory=false){
   else showState(id==='plaza'?{mode:'overview',hall:'plaza',near:null}:rooms[id]
     ?{mode:'still',hall:id,near:id}:id==='market'?{mode:'still',hall:'plaza',near:null,district:'clothing-shop',market:'entry'}
     :{mode:'still',hall:'plaza',near:null,district:id});
-  if(fromDirectory && (viewer.getBoundingClientRect().top<0 || viewer.getBoundingClientRect().top>innerHeight*.6)){
+  if(fromDirectory && (viewer.getBoundingClientRect().top<0 || viewer.getBoundingClientRect().top>innerHeight*.6 ||
+    viewer.getBoundingClientRect().bottom+campusWay.offsetHeight>innerHeight)){
     viewer.scrollIntoView({block:'start',behavior:'instant'});
   }
   const target=state.near||shadowReady()?nearButton:state.mode==='overview'?markers.querySelector('button'):engine?canvas:expansion.place?.kind==='urban'?$('city-place-action'):$('location');
   target.focus({preventScroll:true});
   return true;
 }
-document.querySelectorAll('[data-go]').forEach(control=>control.addEventListener('click',e=>{e.preventDefault();visitPlace(control.dataset.go,control.classList.contains('hall-card'));}));
+document.querySelectorAll('[data-go]').forEach(control=>control.addEventListener('click',e=>{e.preventDefault();visitPlace(control.dataset.go,control.matches('.hall-card,#campus-shortcut'));}));
 viewer.addEventListener('click',event=>{
   if(state.inspection||event.target===canvas&&expansion.closeMenu?.())return;
   if(engine && state.mode==='overview' && (event.target===canvas||event.target===poster)){
@@ -326,8 +345,10 @@ viewer.addEventListener('click',event=>{
     if(engine.pickBia?.(event.clientX,event.clientY)){openBodyComposition(canvas);return;}
     if(engine.pickEquipment?.(event.clientX,event.clientY))return;
     const observation=engine.pickObservation?.(event.clientX,event.clientY);
-    if(observation)expansion.openObservation(observation,canvas);
-    else if(engine.pickLandmark?.(event.clientX,event.clientY))expansion.openAction(state.waferStation||state.district==='observatory'?canvas:undefined);
+    if(observation){expansion.openObservation(observation,canvas);return;}
+    const hit=engine.pickLandmark?.(event.clientX,event.clientY);
+    if(typeof hit==='string')expansion.openAtFixture(hit,canvas);
+    else if(hit)expansion.openAction(state.waferStation?canvas:undefined);
   }
 });
 directionButton.addEventListener('click',()=>{
@@ -757,6 +778,7 @@ dialog.addEventListener('click',e=>{
   const r=dialog.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dialog.close();
 });
 function lose3D(previous){
+  $('street-load').hidden=true;canvas.removeAttribute('aria-busy');
   engine=null;if(cameraMode)exitLab(false);canvas.hidden=true;poster.hidden=false;
   if(previous.shuttle?.aboard){
     // A lost graphics context must not leave somebody stranded in traffic.

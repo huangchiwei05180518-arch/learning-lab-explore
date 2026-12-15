@@ -49,7 +49,9 @@ function doorway(id,position,heading,tint,ink){
   const [x,z]=site.world(0,.44);
   hall.sign=[x,4.61,z];
   hall.pickBounds=[...site.bounds(footprint),4.222];
-  return {id,site,tint,ink,hall,half:1.56};
+  // The outside landing is far enough back to see the nameplate, lintel
+  // and pavement together. Keep a clear path straight back to the jamb.
+  return {id,site,tint,ink,hall,half:1.56,landing:id==='art-gallery'?2.67:5.78};
 }
 export const doors=[
   doorway('physics',[-8,0],0,0x137470,'#0a5755'),
@@ -72,8 +74,8 @@ export function enterRoom(id){
 }
 export function outsideDoor(id,dx=0,heading=0){
   const door=doorById.get(id);
-  const [x,z,yaw]=door.site.pose([dx,2.67,heading]);
-  return {room:'',x,z,yaw,pitch:.044};
+  const [x,z,yaw]=door.site.pose([dx,door.landing,heading]);
+  return {room:'',x,z,yaw,pitch:.081};
 }
 export function roomWalkable(id,x,z){
   const d=doorById.get(id);
@@ -85,9 +87,9 @@ export function roomWalkable(id,x,z){
   return Math.abs(x-a)>=2.05||Math.abs(z-b)>=1.25;
 }
 export function facingDoor(place){
-  for(const {id,site} of doors){
+  for(const {id,site,landing} of doors){
     const {x,z,yaw}=site.locate(place);
-    if(z>=0&&z<3.11&&Math.abs(x)<1.91&&Math.cos(yaw)>.49)return id;
+    if(z>=0&&z<landing+.44&&Math.abs(x)<1.91&&Math.cos(yaw)>.49)return id;
   }
   return '';
 }

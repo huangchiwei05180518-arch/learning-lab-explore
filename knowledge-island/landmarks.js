@@ -65,7 +65,7 @@
       place('dongshi-fishermans-wharf','東石漁人碼頭','industry','harbor','看低地潮水和港內繫泊區的位置關係。','為何不能只看同一張岸邊照片就推斷全天水深？',['水位會受潮汐及當時條件改變','岸上的建築每小時都會搬動'],'照片只是某一時刻。需要潮位資訊或現場量測才能理解一天中的變化。')
     ]],
     D: ['南部','https://www.twtainan.net/zh-tw',[
-      place('nanying','南瀛天文館','science','sky','從觀景平台走到二樓圓頂，轉開口對準固定星位。','想讓望遠鏡透過圓頂開口看指定星位，要先做什麼？',['讓開口與觀測方向對齊','把開口轉到星位的反方向'],'圓頂的開口提供無遮擋的視線。它的方向要和望遠鏡的觀測方向配合。',{route:'observatory',source:'https://taea.tn.edu.tw/taea_area/item/page/a0000000-0000-0000-0000-000000000020',related:['觀月台望遠鏡','../knowledge-city.html?exhibit=observatory-sky']}),
+      place('nanying','南瀛天文館','science','sky','從觀景平台走到二樓圓頂，轉開口對準固定星位。','想讓望遠鏡透過圓頂開口看指定星位，要先做什麼？',['讓開口與觀測方向對齊','把開口轉到星位的反方向'],'圓頂的開口提供無遮擋的視線。它的方向要和望遠鏡的觀測方向配合。',{route:'observatory',source:'https://taea.tn.edu.tw/taea_area/item/page/a0000000-0000-0000-0000-000000000020',related:['知識島星空望遠鏡','../knowledge-city.html?exhibit=observatory-sky&view=experiment']}),
       place('anping-fort','安平古堡','heritage','building','比較城牆外側、城內與較高瞭望點的視野。','高處瞭望能改善哪一項？',['有機會越過近處遮擋看遠','可以改變遠處物體的大小'],'高度改變的是觀察視線與障礙的關係。遠處物體本身沒有改變。'),
       place('sicao','四草紅樹林','nature','wetland','在淺水岸邊找突出泥面的根部。','把氣生根暴露在空氣中，能作什麼用？',['幫助氣體交換','代替葉片吸收所有陽光'],'部分紅樹林植物利用露出土壤的根部協助和空氣交換氣體。不同物種根型不同。',{related:['呼吸根知識卡','../eco-cards.html#roots']})
     ]],

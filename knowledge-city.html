@@ -8,7 +8,7 @@
   <meta name="description" content="從中央廣場走進實驗樓、美術館、博物館、教學醫院和臺灣生態步道，也能從觀月台飛往太陽系。">
   <link rel="stylesheet" href="quantum.css">
   <link rel="stylesheet" href="article-card-return.css">
-  <link rel="stylesheet" href="city/city.css?v=island-campus-1">
+  <link rel="stylesheet" href="city/city.css?v=island-meridian-1">
   <link rel="stylesheet" href="city/overlay.css?v=city-wafer-overlay-1">
   <link rel="stylesheet" href="city/wafer-line.css?v=city-wafer-line-1-probe-compact-1">
   <link rel="stylesheet" href="city/wafer-line-expose.css?v=wafer-inspection-card-1">
@@ -17,9 +17,13 @@
       "three":"./vendor/three.module.js",
       "./city/architecture/equipment.js":"./city/architecture/equipment.js?v=island-campus-1",
       "./city/sports-integration.mjs?v=city-bia-visible-4":"./city/sports-integration.mjs?v=island-campus-1",
-      "./city/architecture/blocks.js":"./city/architecture/blocks.js?v=island-campus-1",
+      "./city/architecture/building-view.js":"./city/architecture/building-view.js?v=island-meridian-1",
+      "./city/taiwan-sky.js":"./city/taiwan-sky.js?v=island-meridian-1",
+      "./city/architecture/library.js":"./city/architecture/library.js?v=island-meridian-1",
+      "./city/campus-reading.js?v=city-campus-reading-1-sign-1":"./city/campus-reading.js?v=island-meridian-1",
+      "./city/architecture/blocks.js":"./city/architecture/blocks.js?v=island-meridian-1",
       "./city/architecture/campus-room.js":"./city/architecture/campus-room.js?v=island-transit-1",
-      "./city/architecture/guide-notes.js":"./city/architecture/guide-notes.js?v=island-campus-1",
+      "./city/architecture/guide-notes.js":"./city/architecture/guide-notes.js?v=island-meridian-1",
       "./city/architecture/metro-plan.js":"./city/architecture/metro-plan.js?v=island-transit-1",
       "./city/architecture/metro-stop.js":"./city/architecture/metro-stop.js?v=island-transit-1",
       "./city/architecture/metro-studio.js":"./city/architecture/metro-studio.js?v=island-transit-1",
@@ -27,30 +31,30 @@
       "./city/architecture/shuttle-coach.js":"./city/architecture/shuttle-coach.js?v=island-transit-1",
       "./city/architecture/shuttle-stop.js":"./city/architecture/shuttle-stop.js?v=island-transit-1",
       "./city/architecture/shuttle-studio.js":"./city/architecture/shuttle-studio.js?v=island-transit-2",
-      "./city/architecture/sites.js":"./city/architecture/sites.js?v=island-campus-1",
+      "./city/architecture/resources.js":"./city/architecture/resources.js?v=island-meridian-1",
+      "./city/architecture/sites.js":"./city/architecture/sites.js?v=island-meridian-1",
       "./city/architecture/station-coach.js":"./city/architecture/station-coach.js?v=island-transit-1",
       "./city/architecture/station-studio.js":"./city/architecture/station-studio.js?v=island-transit-2",
       "./city/architecture/studio.js":"./city/architecture/studio.js?v=island-station-1",
-      "./city/architecture/visits.js":"./city/architecture/visits.js?v=island-campus-1",
+      "./city/architecture/visits.js":"./city/architecture/visits.js?v=island-meridian-1",
       "./city/campus-wayfinding.js?v=city-campus-way-1":"./city/campus-wayfinding.js?v=island-transit-1",
       "./city/center-wayfinding.js?v=city-ground-1":"./city/center-wayfinding.js?v=island-transit-1",
-      "./city/district-world.js?v=island-streets-1":"./city/district-world.js?v=island-campus-1",
-      "./city/districts.js?v=island-streets-1":"./city/districts.js?v=island-campus-1",
-      "./city/expansion.js?v=island-streets-1":"./city/expansion.js?v=island-campus-1",
+      "./city/district-world.js?v=island-streets-1":"./city/district-world.js?v=island-meridian-1",
+      "./city/districts.js?v=island-streets-1":"./city/districts.js?v=island-meridian-1",
+      "./city/expansion.js?v=island-streets-1":"./city/expansion.js?v=island-meridian-1",
       "./city/first-route.js?v=island-streets-1":"./city/first-route.js?v=island-station-1",
       "./city/forecourt-rest.js?v=city-forecourt-rest-1":"./city/forecourt-rest.js?v=island-station-1",
       "./city/human-study.js":"./city/human-study.js?v=blood-clock-1",
       "./city/island-station.js":"./city/island-station.js?v=island-transit-1",
       "./city/metro.js":"./city/metro.js?v=island-transit-1",
-      "./city/places.js":"./city/places.js?v=island-campus-1",
-      "./city/places.js?v=island-streets-1":"./city/places.js?v=island-campus-1",
+      "./city/places.js":"./city/places.js?v=island-meridian-1",
+      "./city/places.js?v=island-streets-1":"./city/places.js?v=island-meridian-1",
       "./city/shore-route.js?v=city-shore-route-1":"./city/shore-route.js?v=island-transit-1",
       "./city/shuttle.js?v=city-shuttle-1":"./city/shuttle.js?v=island-transit-1",
       "./city/software.js":"./city/software.js?v=island-station-1",
       "./city/software.js?v=island-streets-1":"./city/software.js?v=island-station-1",
       "./city/station-line.js":"./city/station-line.js?v=island-transit-1",
-      "./city/taiwan-sky-view.js?v=observatory-eyepiece-1":"./city/taiwan-sky-view.js?v=island-station-1",
-      "./city/walk.js?v=island-streets-1":"./city/walk.js?v=island-campus-1",
+      "./city/walk.js?v=island-streets-1":"./city/walk.js?v=island-meridian-1",
       "./city/world.js?v=island-streets-1":"./city/world.js?v=island-campus-1",
       "./city/world.js?v=ribbon-edge-1":"./city/world.js?v=island-campus-1"
     }}
@@ -59,12 +63,12 @@
   <script src="quantum-graph-data.js?v=2" defer></script>
   <script src="knowledge-card-data.js" defer></script>
   <script src="knowledge-article-index.js" defer></script>
-  <script src="content-catalog.js?v=shared-catalogue-1" defer></script>
+  <script src="content-catalog.js?v=island-meridian-1" defer></script>
   <script src="mountain-bands-data.js" defer></script>
   <script src="content-route-data.js" defer></script><script src="article-card-return.js" defer></script>
   <script src="experiment-search-return.js?v=island-station-1" defer></script>
   <link rel="stylesheet" href="city/first-route.css">
-  <script type="module" src="city/city.js?v=island-campus-1"></script>
+  <script type="module" src="city/city.js?v=island-meridian-1"></script>
   <link rel="stylesheet" href="city/power/embed/city-station.css?v=city-power-compact-1">
   <link rel="stylesheet" href="city/shadow/embed.css?v=city-museum-shadow-1-short-1">
   <link rel="stylesheet" href="city/island-handoff.css">
@@ -78,7 +82,12 @@
     <header class="city-title"><div><p class="eyebrow" lang="en">Knowledge Island</p><h1>知識島嶼</h1><a data-experiment-search-return hidden>回搜尋結果</a></div>
       <p>點「開始漫步」後，用 ↑ ↓ 前進、後退，← → 左右轉。輕按走一步，長按連續走。手機長按畫面箭頭，拖曳轉向。也可點「地圖」直達。</p>
     </header>
-    <div id="island-stops"></div>
+    <div class="island-start">
+      <div id="island-stops"></div>
+      <a id="campus-shortcut" href="knowledge-city.html?place=metro-campus" data-go="metro-campus">
+        <b>M2</b> 校園站 <small>東南側 · 學校、圖書館、體育館</small><span aria-hidden="true">↗</span>
+      </a>
+    </div>
     <header class="focused-title"><div><p class="eyebrow">互動知識實驗室</p><h1 id="focused-title"></h1></div><a id="focused-back" href="articles.html?content=experiment#search">回實驗列表</a></header>
     <section class="scene" id="city-scene" aria-label="沉浸園區">
       <div class="viewer" id="viewer">
@@ -164,7 +173,7 @@
           </div>
         </div>
       </div>
-      <div class="scene-tools" id="campus-wayfinding" hidden></div>
+      <div class="scene-tools" id="campus-wayfinding" hidden><span id="walking-cue"></span></div>
       <div class="scene-tools" id="campus-reading-dock" hidden><button type="button" class="action-button" id="campus-reading-open" aria-haspopup="dialog" aria-controls="exhibit">讀 B02</button></div>
       <section class="city-lab" id="city-lab" aria-labelledby="lab-name" hidden>
         <h2 id="lab-name" class="lab-sr-only">電子雙縫實驗</h2>
@@ -267,6 +276,7 @@
       </section>
     </details>
     <noscript><p>雙縫實驗的原理也可閱讀〈<a href="quantum-double-slit.html">電子一顆顆抵達，為什麼最後有條紋？</a>〉。</p></noscript>
+    <p class="city-page-end"><a id="island-version" href="https://github.com/huangchiwei05180518-arch/learning-lab-explore/commits/main/" target="_blank" rel="noopener noreferrer">知識島嶼 · 開發中的版本</a></p>
   </main>
 
 <noscript><p class="city-local-note"><a href="city/power/index.html">閱讀電力教育站：發電、輸電、變電、配電與燈具</a></p></noscript>

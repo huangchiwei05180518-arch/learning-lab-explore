@@ -1,5 +1,5 @@
 import {turnout,reception,cleanup,refill,alarms,rescue,bookDesk,till,cafe,sewingBench} from './fixtures.js';
-import {fire,mall as arcade,busLine,stationSite,shopTransfer,metroLine,school,library,gym} from './sites.js';
+import {fire,mall as arcade,busLine,stationSite,shopTransfer,metroLine,school,library,gym,skyDeck} from './sites.js';
 import {contains} from './mall-plan.js';
 import {arrivalNote,controlLabel} from './guide-notes.js';
 import {fireAdvance} from './fire-plan.js';
@@ -147,9 +147,18 @@ for(let i=0;i<campusLoop.length-1;i++){
       transfer:true,links:[site,dest],clearance:.066,stops:[[label,...dest.pose(dest.entrances[target])]]});
   }
 }
+// A side trip, without taking over the existing E route to the gym.
+const libraryDoor=library.pose(library.entrances.library),deckDoor=skyDeck.pose(skyDeck.entrances.observatory);
+const spine=skyDeck.walkway.axis;
+const via=[library.world(-5.745,-3.666),libraryTurn,[spine,libraryTurn[1]],[spine,deckDoor[1]]];
+const deckPaths=[libraryDoor,deckDoor].map(([x,z],i)=>({
+  id:'meridian-walk',transfer:true,ordered:true,links:[library,skyDeck],clearance:.066,x,z,
+  via:i?[...via].reverse():via,stops:[i?['步行回圖書館',...libraryDoor]:['步行到觀月台',...deckDoor]]
+}));
 export function interchange(place,back=false){
   if(place.mode!=='walk'||place.room||place.flying||place.elevation!==0)return null;
-  return transfers.find(p=>!!p.back===back&&Math.hypot(place.x-p.x,place.z-p.z)<.63);
+  const atEntrance=p=>Math.hypot(place.x-p.x,place.z-p.z)<.63;
+  return back==='sky'?deckPaths.find(atEntrance):transfers.find(p=>!!p.back===back&&atEntrance(p));
 }
 const angle=a=>Math.atan2(Math.sin(a),Math.cos(a));
 const length=(a,b)=>Math.hypot(b[0]-a[0],b[1]-a[1]);

@@ -51,13 +51,14 @@ const mountain = bands.map(([key,name,terrain,x,z]) => {
   return {id:'mountain-band-'+key,name,x,z,terrain,kind:'ecology',band:true,
     observations:[], entry:[x,z+5,0,-.16]};
 });
-// Put the instrument east of the built-up campus; the deck faces open sky.
-export const moonDeck=Object.freeze({x:12,z:24,y:0.095,azimuth:90,elevation:32,entryX:8.4,standRadius:.48});
+import {moonDeck,deckDecision} from './architecture/sky-plan.js';
+import {skyDeck} from './architecture/sites.js';
+export {moonDeck};
 const landmarks = [
   {id:'hospital', name:'教學醫院', kind:'human', x:hospitalLobby.x,z:hospitalLobby.z, entry:hospitalLobby.entry,
     summary:'虛構的公共衛教大廳。進門看人體模型，跟著血液或食物走一趟。'},
-  {id:'observatory', name:'觀月台', kind:'space', x:moonDeck.x,z:moonDeck.z, entry:[moonDeck.entryX,moonDeck.z,-Math.PI/2,.02],
-    summary:'從步道走到東側的露天觀月台，觀察月相，再飛到太空看地月軌道和太陽系。'},
+  {id:'observatory', name:'觀月台', kind:'space', x:moonDeck.x,z:moonDeck.z, entry:moonDeck.entry,
+    summary:'從西側步道走上觀月台，沿金色子午線朝北或朝南。也能從望遠鏡飛到地月軌道和太陽系。'},
   {id:'garden', name:'番茄田', kind:'agriculture', x:farm.position[0],z:farm.position[1], entry:gardenEntry,
     summary:'從番茄葉上的線索，閱讀田間管理和蔬果清洗。'}
 ];
@@ -67,6 +68,7 @@ export const districtById = new Map(districts.map(place => [place.id,place]));
 export const featuredDistricts = ['ecosystem-estuary','hospital','observatory','garden'];
 
 export function districtAt(x,z,elevation=0) {
+  if(elevation===0&&skyDeck.within(x,z,skyDeck.lane))return districtById.get('observatory');
   const campus=atCampus(x,z);if(campus)return districtById.get(campus.id);
   const curb=shuttleStopAt(x,z);if(curb>=0)return curbs[curb];
   if(civic.within(x,z,civic.approach))return districtById.get('police-station');
@@ -170,7 +172,7 @@ export function canWalkExtended(x,z) {
   const metro=surfaceMetroAt(x,z);if(metro!==null)return metro;
   const wafer=waferWalkDecision(x,z);if(wafer!==null)return wafer;
   const power=powerWalkDecision(x,z);if(power!==null)return power;
-  if(Math.hypot(x-moonDeck.x,z-moonDeck.z)<moonDeck.standRadius)return false;
+  const deck=deckDecision(x,z);if(deck!==null)return deck;
   const station=stationWalkDecision(x,z);
   if(station!==null)return station;
   const indoor=mallWalkDecision(x,z);

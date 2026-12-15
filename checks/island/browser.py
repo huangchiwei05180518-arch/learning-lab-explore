@@ -25,7 +25,7 @@ STREETS = {'fire':'fire-station','mall':'shopping-centre','civic':'police-statio
            'air':'aviation-terminal','port':'passenger-pier','clinic':'hospital','farm':'garden',
            'grid':'power-hall','wafer':'wafer-hall','metro':'metro-centre','rail':'island-station',
            'shuttle':'shuttle-old','rail-shuttle':'island-station',
-           'school':'school','library':'library','gym':'sports',
+           'school':'school','library':'library','gym':'sports','sky':'observatory',
            **{id:id for id in ROOMS}}
 
 
@@ -197,7 +197,8 @@ def check_budget(browser, url, width, dpr=1, only=None):
                        or '/station-studio.js' in r['url'] or '/station-coach.js' in r['url']
                        or '/school.js' in r['url'] or '/library.js' in r['url'] or '/gym.js' in r['url']
                        or '/sports-world.mjs' in r['url'] or '/sports-hall/v2/geometry.mjs' in r['url']
-                       or '/campus-fit.js' in r['url']
+                       or '/campus-fit.js' in r['url'] or '/sky-studio.js' in r['url']
+                       or '/taiwan-sky' in r['url'] or '/sky-study.min' in r['url'] or '/astronomy-sky-' in r['url'] or '/hyg-v41-' in r['url']
                        or '/shuttle-' in r['url'] and '/shuttle-plan.js' not in r['url'] for r in baseline)
         assert not any(r['lod'] == 'near' for r in page.evaluate(
             "performance.getEntriesByName('island:residency').at(-1).detail"))

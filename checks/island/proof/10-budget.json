@@ -1,0 +1,246 @@
+{
+  "base": "5a695268bdb7ad648402ce94b3c08ee55bcd4b74",
+  "scope": "Local pre-publication Chromium, gzip level 6 for text. Resource Timing in bytes. Before source stamp.",
+  "physicalDevice": null,
+  "width": 390,
+  "dpr": 2,
+  "site": {
+    "changed": 54,
+    "bytes": 1046950,
+    "net": 284699,
+    "largest": 162073,
+    "name": "unified-search-data.js"
+  },
+  "first": {
+    "requests": 102,
+    "gzip": 865450,
+    "decoded": 3178207
+  },
+  "stops": {
+    "enter-sky": {
+      "requests": 5,
+      "encoded": 14914,
+      "decoded": 35037,
+      "cached": 0
+    },
+    "eye": {
+      "requests": 3,
+      "encoded": 57615,
+      "decoded": 112694,
+      "cached": 0
+    },
+    "zoom": {
+      "requests": 1,
+      "encoded": 21593,
+      "decoded": 21593,
+      "cached": 0
+    },
+    "phase": {
+      "requests": 6,
+      "encoded": 42925,
+      "decoded": 50473,
+      "cached": 2
+    },
+    "solar": {
+      "requests": 8,
+      "encoded": 26344,
+      "decoded": 26344,
+      "cached": 2
+    },
+    "saturn": {
+      "requests": 0,
+      "encoded": 0,
+      "decoded": 0,
+      "cached": 2
+    },
+    "galaxy": {
+      "requests": 1,
+      "encoded": 43428,
+      "decoded": 43428,
+      "cached": 0
+    },
+    "exit-lessons": {
+      "requests": 0,
+      "encoded": 0,
+      "decoded": 0,
+      "cached": 2
+    },
+    "enter-sky-2": {
+      "requests": 0,
+      "encoded": 0,
+      "decoded": 0,
+      "cached": 0
+    },
+    "enter-sky-3": {
+      "requests": 0,
+      "encoded": 0,
+      "decoded": 0,
+      "cached": 0
+    },
+    "enter-school": {
+      "requests": 6,
+      "encoded": 16418,
+      "decoded": 36966,
+      "cached": 0
+    },
+    "enter-school-2": {
+      "requests": 0,
+      "encoded": 0,
+      "decoded": 0,
+      "cached": 0
+    },
+    "enter-school-3": {
+      "requests": 0,
+      "encoded": 0,
+      "decoded": 0,
+      "cached": 0
+    },
+    "enter-library": {
+      "requests": 6,
+      "encoded": 16633,
+      "decoded": 37742,
+      "cached": 0
+    },
+    "enter-library-2": {
+      "requests": 0,
+      "encoded": 0,
+      "decoded": 0,
+      "cached": 0
+    },
+    "enter-library-3": {
+      "requests": 0,
+      "encoded": 0,
+      "decoded": 0,
+      "cached": 0
+    },
+    "enter-gym": {
+      "requests": 8,
+      "encoded": 22712,
+      "decoded": 51384,
+      "cached": 0
+    },
+    "enter-gym-2": {
+      "requests": 0,
+      "encoded": 0,
+      "decoded": 0,
+      "cached": 0
+    },
+    "enter-gym-3": {
+      "requests": 0,
+      "encoded": 0,
+      "decoded": 0,
+      "cached": 0
+    },
+    "enter-farm": {
+      "requests": 8,
+      "encoded": 18411,
+      "decoded": 42354,
+      "cached": 0
+    },
+    "enter-farm-2": {
+      "requests": 0,
+      "encoded": 0,
+      "decoded": 0,
+      "cached": 0
+    },
+    "enter-farm-3": {
+      "requests": 0,
+      "encoded": 0,
+      "decoded": 0,
+      "cached": 0
+    },
+    "enter-museum": {
+      "requests": 3,
+      "encoded": 7921,
+      "decoded": 18922,
+      "cached": 0
+    },
+    "enter-museum-2": {
+      "requests": 0,
+      "encoded": 0,
+      "decoded": 0,
+      "cached": 0
+    },
+    "enter-museum-3": {
+      "requests": 0,
+      "encoded": 0,
+      "decoded": 0,
+      "cached": 0
+    },
+    "enter-metro": {
+      "requests": 6,
+      "encoded": 17707,
+      "decoded": 42471,
+      "cached": 0
+    },
+    "enter-metro-2": {
+      "requests": 0,
+      "encoded": 0,
+      "decoded": 0,
+      "cached": 0
+    },
+    "enter-metro-3": {
+      "requests": 0,
+      "encoded": 0,
+      "decoded": 0,
+      "cached": 0
+    }
+  },
+  "deckEyeZoom": 94122,
+  "crossing": {
+    "route": "meridian",
+    "cycles": 3,
+    "peak": {
+      "ms": 23914.7,
+      "phase": "study",
+      "id": "sky",
+      "x": 11.84,
+      "z": 27.96,
+      "total": 13564864,
+      "base": 4174440,
+      "local": 6479616,
+      "far": 354888,
+      "near": 2555920,
+      "build": 0,
+      "glAtlas": 560194,
+      "glBuffer": 2914418,
+      "js": 28081300,
+      "study": 6479616,
+      "glStudy": 0
+    },
+    "exchanges": 6,
+    "releases": 7,
+    "events": 147,
+    "heap": 40976198,
+    "frame_heap": 40976198,
+    "event_heap": 37703397,
+    "rss": 203149312
+  },
+  "campus": {
+    "route": "campus",
+    "cycles": 1,
+    "peak": {
+      "ms": 276240.6,
+      "phase": "ready",
+      "id": "metro",
+      "x": 19.0855,
+      "z": 10.8061,
+      "total": 14102548,
+      "base": 4403784,
+      "local": 0,
+      "far": 374904,
+      "near": 9323860,
+      "build": 0,
+      "glAtlas": 0,
+      "glBuffer": 2185086,
+      "js": 46071837
+    },
+    "exchanges": 8,
+    "releases": 9,
+    "events": 203,
+    "heap": 53043653,
+    "frame_heap": 53043653,
+    "event_heap": 53043653,
+    "rss": 211628032
+  }
+}

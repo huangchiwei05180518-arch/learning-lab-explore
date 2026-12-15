@@ -72,6 +72,16 @@ function travel(current,walk,stop,meshes=[]){
   }
   return {...p,yaw:stop[3],pitch:stop[4]};
 }
+let meridian=points[2];
+for(const target of ['步行到觀月台','步行回圖書館']){
+  const walk=interchange(meridian,'sky');
+  assert.equal(walk.stops[0][0],target);
+  assert.ok(arrivalNote(target));
+  const path=pathTo(meridian,walk,walk.stops[0],advance);
+  assert.equal(path.length,walk.via.length+1,'sky walk must stay on pavement');
+  meridian=travel(meridian,walk,walk.stops[0]);
+}
+assert.ok(Math.hypot(meridian.x-points[2].x,meridian.z-points[2].z)<.001);
 for(const d of [-1,1]){
   for(let i=d>0?0:4;i+d>=0&&i+d<5;i+=d){
     const walk=interchange(points[i],d<0);
@@ -161,4 +171,4 @@ assert.ok(biaCard.includes('card='+readingList[2][2]));
 const [ax,bx,az,bz]=readingNook.read;
 assert.equal(readingAt((ax+bx)/2,(az+bz)/2),'read');
 assert.ok(canWalk((ax+bx)/2,(az+bz)/2));
-console.log('OK',samples,'footsteps,',clearances,'body sweeps in 3 models, 8 street walks, open windows, isolated fixtures and shared references');
+console.log('OK',samples,'footsteps,',clearances,'body sweeps in 3 models, 10 street walks, open windows, isolated fixtures and shared references');
