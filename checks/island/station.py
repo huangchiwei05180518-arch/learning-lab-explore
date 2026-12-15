@@ -135,12 +135,17 @@ def links(browser,url,width,dest=None):
     page.wait_for_url('**/knowledge-island/world.html?county=N*')
     page.wait_for_function("document.querySelector('#world-county')?.value==='N'")
     assert '扇形車庫' not in page.locator('body').inner_text()
+    # Pages is mounted below the host root. Chromium's implicit request
+    # for /favicon.ico would reach a different site and return a 404.
+    icon='link[rel="icon"][href^="data:image/svg+xml,"]'
+    assert page.locator(icon).count()==1
     page.goto(root+'/knowledge-island/world.html')
     page.locator('#world-county').select_option('B')
     history=page.locator('#world-status a[href*="landmark.html?place='+OLD+'"]')
     assert history.count()==1
     history.click()
     page.locator('#title:text-is("舊臺中車站")').wait_for()
+    assert page.locator(icon).count()==1
     page.get_by_role('button',name='中央鐘塔').click()
     assert '翼樓' in page.locator('#result').inner_text()
     page.locator('.actions summary').click()
