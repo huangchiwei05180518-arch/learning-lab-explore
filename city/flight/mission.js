@@ -5,7 +5,7 @@ import {instruments} from './instruments.js';
 import {diagram} from './planar.js';
 
 function styleSheet(signal){
-  const href=new URL('./flight.min.css?v=island-lift-1',import.meta.url).href;
+  const href=new URL('./flight.min.css?v=island-timer-1',import.meta.url).href;
   if(document.querySelector('link[data-mission]')?.sheet)return Promise.resolve();
   return new Promise((resolve,reject)=>{
     const tag=document.createElement('link');

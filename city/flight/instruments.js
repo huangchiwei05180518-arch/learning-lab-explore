@@ -40,6 +40,20 @@ function cupola(){
   }
   return svg;
 }
+function glossary(){
+  const details=element('details',null,{class:'mission-words'});
+  const list=element('dl');
+  for(const [label,meaning] of [
+    ['卡門線','升到離海平面 100 公里時，你會跨過這條約定的太空分界。那裡還有少量空氣。'],
+    ['棧橋','從塔上走到艙門的那段通道。人員登艙後，通道會往塔的方向收回，讓出起飛的空間。'],
+    ['乘員艙','太空人搭乘的空間。艙壁把空氣留在裡面，太空人才能在太空中呼吸。'],
+    ['對接口','飛船和太空站連在一起的地方。兩邊扣緊、確認密封並調整氣壓後，乘員才打開艙門通行。'],
+    ['返回艙','帶人穿過大氣層回到地面的艙體，底部的隔熱材料保護艙內。潮汐一號的乘員艙也兼作返回艙。'],
+    ['回收支腳','火箭第一節落地前伸出的支架。支腳把著地的位置向外展開，讓細長的箭身站得更穩。']
+  ])list.append(element('dt',label),element('dd',meaning));
+  details.append(element('summary','飛行用語 · 卡門線、棧橋等六個詞'),list);
+  return details;
+}
 function account(reference){
   const {name,latitude,longitude,epoch}=reference;
   const instant=new Date(epoch).toISOString().slice(0,16).replace('T',' ');
@@ -50,7 +64,7 @@ function account(reference){
       '為了方便觀察，時間已縮短，島嶼、飛船、太空站的大小、彼此間距和移動軌跡都採用示意比例。這裡省略了繞行和回收的部分過程。'],
     ['星空和觀月台','起點沿用觀月台最後一次觀測設定。'+name+'（緯度 '+latitude+'°，經度 '+longitude+'°），世界時 '+instant+' UTC。',
       '星星依星表和時間定位，日月方向隨觀測高度更新。用起點的經緯度垂直比較，方便辨認同一片天。星點加亮、白晝光照、雲況和地表示意都為了看清變化。'],
-    ['操作','空白鍵可暫停或繼續。用「跳站」前往下一個里程碑，用「返航」回島。按 Esc 可立即離開任務。']
+    ['操作','高度下方的細條顯示目前這段走了多少，剩餘秒數按目前的播放速度估算。空白鍵可暫停或繼續。用「跳站」前往下一個里程碑，用「返航」回島。按 Esc 可立即離開任務。']
   ];
 }
 export function instruments({viewport,controls,makeButton},actions,assets){
@@ -69,7 +83,12 @@ export function instruments({viewport,controls,makeButton},actions,assets){
   horizon.append(element('span','水平參考線'));
   const readout=div('reading'),dist=element('b'),caption=element('small','離地高度'),scale=element('span','時間已壓縮');
   const number=document.createTextNode('0');dist.append(number,element('i',' km'));
-  readout.append(caption,dist,scale);
+  const eta=element('time',null,{class:'mission-eta'});
+  const line=div('interval'),fill=element('i');
+  line.append(scale,eta);
+  const progress=element('div',null,{class:'mission-progress',role:'progressbar','aria-label':'目前這段飛行進度'});
+  progress.append(fill);
+  readout.append(caption,dist,line,progress);
   const rail=div('meter'),marker=element('u');
   const track=element('i');track.append(marker);
   rail.append(track,...['太空站 400','卡門線 100','島嶼 0'].map(v=>element('span',v)));
@@ -88,6 +107,7 @@ export function instruments({viewport,controls,makeButton},actions,assets){
   });
   const exit=makeButton('離開任務，回到塔下',actions.exit,{id:'flight-exit'});
   section.append(heading,close);panel.append(section,hops,notes);
+  notes.append(glossary());
   for(const [h,...paragraphs] of account(assets.reference))notes.append(element('h3',h),...paragraphs.map(p=>element('p',p)));
   const links=element('ul');
   for(const [label,href] of sources){
@@ -120,6 +140,17 @@ export function instruments({viewport,controls,makeButton},actions,assets){
     const atWindow=t===WINDOW&&!home;
     const label=flat?'平面備援':!assets.rows?'星表未載入':v.skip?'快轉中':'時間已壓縮';
     text(scale,label);
+    const seconds=Math.ceil(v.remaining/(v.skip||v.speed));
+    const portion=home?v.progress:clamp((t-v.start)/(v.goal-v.start));
+    eta.hidden=progress.hidden=held;
+    if(!held){
+      text(eta,'約剩 '+seconds+' 秒');
+      const duration='PT'+seconds+'S';
+      if(eta.dateTime!==duration)eta.dateTime=duration;
+      const percent=String(Math.min(99,Math.floor(portion*100)));
+      if(progress.getAttribute('aria-valuenow')!==percent)progress.setAttribute('aria-valuenow',percent);
+      fill.style.transform='scaleX('+portion.toFixed(4)+')';
+    }
     text(title,v.label);text(sentence,v.note);
     text(hint,flat?'3D 暫時無法顯示，以下為平面示意。':
       atWindow?'拖曳轉向 · '+(looked?'按「對準地平線」回正':'比較弧線和直線'):

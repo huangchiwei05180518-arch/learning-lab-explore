@@ -27,12 +27,21 @@ for(const dt of [1/120,1/60,.046,.112,.23]){
   assert.equal(f.read().t,BOARD);
   const until=(to)=>{
     const t=f.read().t;
-    for(let i=0;i<=14000&&f.read().moving;i++)f.advance(dt);
+    const from=f.read().start;
+    for(let i=0;i<=14000&&f.read().moving;i++){
+      const before=f.read();
+      assert.equal(before.start,from);
+      close(before.t+before.remaining,to);
+      f.advance(dt);
+      assert.ok(f.read().remaining<before.remaining&&f.read().remaining>=0);
+    }
     assert.equal(f.read().t,to,t+'→'+to);
     assert.equal(f.read().held,true);
   };
+  assert.equal(f.read().start,BOARD);
   until(READY);
   f.next();
+  assert.equal(f.read().start,READY);
   f.advance(dt);
   f.togglePause();
   const paused=f.read();
@@ -44,15 +53,21 @@ for(const dt of [1/120,1/60,.046,.112,.23]){
   assert.equal(f.read().h,400);
   for(const to of [READY,0,2,12,22,EDGE,38,ORBIT,54,DOCK,WINDOW]){
     const trip=createJourney();
+    trip.advance(dt);
+    const previous=trip.read().t;
     trip.go(to,true);
+    assert.equal(trip.read().start,previous);
+    close(trip.read().remaining,to-previous);
     for(let k=0;k<3200&&trip.read().moving;k++)trip.advance(dt);
     assert.equal(trip.read().t,to);
     const km=trip.read().h,elapsed=trip.read().elapsed;
     trip.returnHome();
     assert.equal(trip.read().h,km);
     for(let k=0;k<3200&&trip.read().moving;k++){
-      const prev=trip.read().h;
-      trip.advance(dt);assert.ok(trip.read().h<=prev);
+      const prev=trip.read();
+      trip.advance(dt);
+      const next=trip.read();
+      assert.ok(next.h<=prev.h&&next.remaining<prev.remaining&&next.progress>=prev.progress);
     }
     assert.ok(trip.read().done&&trip.read().elapsed>elapsed);
     assert.equal(trip.read().h,0);

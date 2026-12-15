@@ -363,7 +363,7 @@ function go(id,fromDirectory=false){
   target.focus({preventScroll:true});
   return true;
 }
-document.querySelectorAll('[data-go]').forEach(control=>control.addEventListener('click',e=>{e.preventDefault();visitPlace(control.dataset.go,control.matches('.hall-card,#campus-shortcut'));}));
+document.querySelectorAll('[data-go]').forEach(control=>control.addEventListener('click',e=>{e.preventDefault();visitPlace(control.dataset.go,control.matches('.hall-card,.island-express a'));}));
 viewer.addEventListener('click',event=>{
   if(state.inspection||event.target===canvas&&expansion.closeMenu?.())return;
   if(engine && state.mode==='overview' && (event.target===canvas||event.target===poster)){

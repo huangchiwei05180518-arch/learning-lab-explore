@@ -28,6 +28,10 @@
   padding:10px 15px 12px;border-radius:0 13px 13px 0;background:linear-gradient(90deg,#09233cd1,#06203e94);border-left:3px solid var(--sun)}
 .mission-reading small{color:#ddf9ff;font-size:.78rem;font-weight:610;letter-spacing:.065em}
 .mission-reading b{font-variant-numeric:tabular-nums;font-size:clamp(2rem,4.1vw,3.34rem);font-weight:580;letter-spacing:-.04em;display:block}
+.mission-interval{display:flex;align-items:baseline;gap:.6em;margin-top:2px;line-height:1.4}
+.mission-eta{font-size:.86rem;white-space:nowrap;font-variant-numeric:tabular-nums;color:#ffddac}
+.mission-progress{height:3px;background:#81adc562;border-radius:3px;overflow:hidden;margin-top:4px}
+.mission-progress i{display:block;width:100%;height:100%;background:var(--sun);transform-origin:left}
 .mission-reading span{display:block;color:var(--mint);font-size:.86rem}
 .mission-reading i{font-size:1.02rem;font-style:normal;letter-spacing:0;color:#e2eef4}
 .mission-bar{display:flex;gap:7px;top:12px;left:50%;transform:translateX(-50%);align-items:center}
@@ -61,6 +65,13 @@
   box-shadow:0 5px 28px #030c1685}
 .mission-drawer>header{display:flex;align-items:center;justify-content:space-between;gap:8px;
   color:var(--sun);font-weight:750;position:sticky;top:-14px;background:#0b2435;z-index:1;padding-block:4px 9px}
+.mission-words summary{min-height:44px;align-content:center;cursor:pointer;font-weight:650;
+  color:var(--mint);font-size:.92rem;line-height:1.6;border-bottom:1px solid var(--line);padding-block:5px}
+.mission-words summary:focus-visible{outline:2px solid var(--sun)}
+.mission-words dl{margin:9px 0 20px;font-size:.93rem}
+.mission-words dt{margin-top:12px;color:var(--sun);font-weight:bold}
+.mission-words dd{line-height:1.6;margin:3px 0 0}
+.mission-drawer{overflow-anchor:none}
 .mission-drawer a{color:var(--mint)}
 .mission-drawer h3{color:var(--sun);font-size:1.01rem;margin:18px 0 4px}
 .mission-drawer p{font-size:.935rem;color:#e9f6fa;line-height:1.64;margin:8px 0}
@@ -89,7 +100,8 @@
   .mission-reading{left:9px;top:63px;min-width:0;padding:7px 9px}
   .mission-reading b{font-size:1.84rem}
   .mission-reading small,.mission-caption small{font-size:.71rem}
-  .mission-reading span{font-size:.77rem}
+  .mission-interval{gap:.45em}
+  .mission-reading span,.mission-eta{font-size:.77rem}
   .mission-reading i{font-size:.85rem}
   .mission-meter{top:73px;right:9px;font-size:.73rem;height:27%}
   .mission-text{padding:42px 13px 11px;gap:9px}
@@ -109,12 +121,18 @@
   .mission-text{padding-left:9px}
 }
 @media(max-height:495px){
+  .mission-drawer{bottom:4px;max-height:calc(100% - 64px);padding:6px 14px 12px}
+  .mission-drawer>header{top:-6px;padding:0 0 3px}
+  .mission-words dl{margin-top:6px;font-size:.88rem}
+  .mission-words dt{margin-top:6px}
+  .mission-words dd{line-height:1.5}
   .scene.flight-active #city-study-controls{min-height:52px}
   .flight-active #city-study-controls .mission-controls{padding-block:4px}
   .mission-reading{top:58px;left:8px;padding:4px 9px;min-width:0}
   .mission-reading b{font-size:1.42rem}
   .mission-reading small,.mission-meter,.mission-caption small{display:none}
-  .mission-reading span{display:block;font-size:.74rem;margin-top:2px}
+  .mission-reading span,.mission-eta{font-size:.74rem}
+  .mission-progress{margin-top:2px}
   .mission-text{padding:25px 10px 7px}
   .mission-caption strong{font-size:.965rem}
   .mission-caption p{display:inline;margin-left:9px;font-size:.84rem;line-height:1.2}

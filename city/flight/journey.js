@@ -54,7 +54,7 @@ export function chapter(t){
   return ['太空站觀景窗','沿著水平參考線看，地球邊緣向左右兩側彎下去。'];
 }
 export function createJourney(){
-  let t=BOARD,goal=READY,speed=1,paused=false,skip=0,back=null,elapsed=0;
+  let t=BOARD,start=BOARD,goal=READY,speed=1,paused=false,skip=0,back=null,elapsed=0;
   function read(){
     const progress=back?back.age/back.duration:0;
     const h=back?back.height*(1-smooth(0,1,progress))**2:heightAt(t);
@@ -64,7 +64,7 @@ export function createJourney(){
     const [label,note]=done?['回到島上','乘員已回到太空中心。走回發射場，或再搭一次。']:
       back?(returning?['返回島上',h>7?'乘員留在返回艙裡。這段返航縮短了繞行和下降的時間。':'傘面張開後，空氣阻力讓返回艙慢下來。']:
       ['返回塔下','電梯會帶你回到島上的登艙口。']):chapter(t);
-    return {t,goal,speed,paused,skip,elapsed,h,progress,done,back:!!back,held,
+    return {t,goal,start,speed,paused,skip,elapsed,h,progress,done,back:!!back,held,
       moving:!held&&!paused,label,note,departure:back?.start,from:back?.height,
       remaining:back?back.duration-back.age:goal-t};
   }
@@ -83,7 +83,7 @@ export function createJourney(){
   }
   function go(target,fast=false){
     if(back||target<=t||target>WINDOW)return;
-    goal=target;paused=false;
+    start=t;goal=target;paused=false;
     skip=fast?clamp((target-t)/2.6,2,16):0;
   }
   function next(){

@@ -498,3 +498,17 @@ python checks/island/report.py HEAD^ HEAD --budget /tmp/island-budget.log --proo
 `field.py` 用 Chromium 模擬視窗複驗現場驗收工具，會測試取消與還原，輸出保持 `physicalDevice: null`。
 
 開啟同一版本的 [消防局與商場](phone.html)、[警察局到市場](phone.html?route=civic)、[航廈到棧橋](phone.html?route=transport)、[醫院到番茄田](phone.html?route=health)、[電力教學站到晶圓學習館](phone.html?route=gallery)、[走到車站搭捷運往返](phone.html?route=metro)、[島內線與接駁站](phone.html?route=station)、[接駁到商場再步行](phone.html?route=shuttle) 或 [校園站經三館到體育館站](phone.html?route=campus)，保持直向，點「開始實走」。測試使用原島的畫布、鍵盤事件與碰撞，量三次往返及移動期的動畫幀間隔。紀錄只留在當前頁面，可複製。幀間隔會包含取樣開銷，無法取得的資料保留 null。另以手指實際操作設備與導覽，記下型號、系統、瀏覽器、觸控遮擋或頓挫。尺寸和像素比無法證明裝置類型。此測試頁不會被島嶼首頁載入。
+
+### 第 11 批回訪　從廣場搭火箭
+
+- 首屏「M2 校園站」旁有「太空中心」。保持原三站新手路線、地圖和舊網址。點「前往登艙」可從門口直接進電梯，也可按原有教學動線走進任務控制室。
+- 高度下方的細條顯示當前一段經過的時間比例，右側是按播放速度估算的剩餘秒數。跳站從當下重新計算。暫停時秒數不變，抵達時收起。這是教學動畫的播放秒數。飛行手冊另說明哪些高度有依據，哪些尺寸採示意比例。
+- 在「說明」展開飛行用語，能讀到卡門線、棧橋、乘員艙、對接口、返回艙、回收支腳。關閉仍在同一段。按跳站抵達 100 km 可停下看卡門線，之後繼續升空、停靠、返航，回登艙塔再走回大廳。
+- 首屏與操作測試可傳完整 `--url` 到正式頁。其餘載入、全程與往返採用上方第 11 批的 `flight.py`。
+
+```sh
+node checks/island/flight-assets.mjs --check
+node checks/island/journey.mjs
+python checks/island/flight_brief.py --out /tmp/island-clock
+python checks/island/flight_brief.py --entry-only --sizes 360x740 366x713 375x667 844x390 1366x768 --out /tmp/island-first
+```

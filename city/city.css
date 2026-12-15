@@ -395,27 +395,43 @@ body:has(.scene.scene-expanded){overflow:hidden}
 .island-start{display:flex;align-items:center;gap:.65rem 1.2rem;flex-wrap:wrap;margin-bottom:.75rem}
 .experiment-focus .island-start{display:none}
 #island-stops{min-height:44px}
-#campus-shortcut{min-height:44px;display:flex;align-items:center;gap:.45rem;background:#143e62;
-  color:#fffdf5;padding:.35rem .72rem;border-radius:.65rem;text-decoration:none;font-weight:720;
-  font-size:.96rem;line-height:1.25;margin-left:auto}
-#campus-shortcut:hover{background:#07527e}
-#campus-shortcut b{background:#fbd078;color:#153756;border-radius:.28rem;padding:.28em .38em;font-size:.88rem}
-#campus-shortcut small{font-size:.8rem;font-weight:500;color:#e3f6ff}
-#campus-shortcut span{margin-left:auto}
+.island-express{display:flex;gap:8px;margin-left:auto;min-height:44px}
+.island-express a{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:1px 9px;
+  color:#fffdf5;padding:.34rem .74rem;border-radius:.65rem;text-decoration:none;font-weight:720;
+  font-size:.94rem;line-height:1.25;background:#143e62;min-height:44px}
+#port-shortcut{background:#174d51}
+.island-express a:hover{box-shadow:inset 0 0 0 2px #57b3a5}
+.island-express :is(b,svg){grid-row:1/3}
+.island-express small i{font-style:normal}
+.island-express b{background:#fbd078;color:#153756;border-radius:.28rem;padding:.28em .38em;font-size:.88rem}
+.island-express small{grid-column:2;grid-row:2;font-size:.75rem;font-weight:500;color:#e3f6ff}
+.island-express span{grid-row:1/3;grid-column:3}
 @media(max-width:1150px){
   .island-start{display:grid;gap:.38rem}
-  #campus-shortcut{margin:0}
+  .island-express{display:grid;grid-template-columns:1.1fr 1fr;margin:0}
 }
-@media(max-width:400px){
-  #campus-shortcut{padding-inline:.48rem;font-size:.86rem;gap:.28rem}
-  #campus-shortcut small{font-size:.74rem}
+@media(max-width:510px){
+  .island-express{gap:6px}
+  .island-express a{padding:.25rem .42rem;gap:2px 6px;font-size:.89rem}
+  .island-express span,.island-express small i{display:none}
+  .island-express b{font-size:.75rem}
+}
+@media(max-width:365px){
+  .island-express a{grid-template-columns:auto 1fr auto;padding:.18rem .48rem}
+  .island-express :is(b,svg){grid-row:1}
+  .island-express svg{height:20px;width:22px}
+  .island-express small{grid-column:1/-1;font-size:.72rem}
+  .island-express span{display:block;grid-row:1}
 }
 /* Keep the entire walk / map row above the fold on 320 × 568 phones. */
-@media(max-width:700px) and (max-height:735px) and (orientation:portrait){
+@media(max-width:700px) and (max-height:735px) and (orientation:portrait),
+       (max-width:990px) and (max-height:430px) and (orientation:landscape){
   .city-title{padding-block:8px;gap:4px}
   .city-title h1{font-size:1.85rem}
   .city-title .eyebrow{display:none}
   .city-title>p{line-height:1.4;font-size:.85rem}
+}
+@media(max-width:700px) and (max-height:735px) and (orientation:portrait){
   /* Wide, short tablets can have a taller poster than a phone. This cap
      applies only to the plaza preview, never to the walk or full screen. */
   .scene:not(:fullscreen,.scene-expanded,.sky-active)>.viewer:not(.walking,.city-studying){
