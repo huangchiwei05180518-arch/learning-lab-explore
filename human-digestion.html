@@ -16,6 +16,57 @@
   <script src="knowledge-card-data.js" defer></script>
   <script src="content-route-data.js" defer></script><script src="article-card-return.js?v=4" defer></script>
   <script type="module" src="human-reading-return.js"></script>
+  <style>
+    /* Reserve the content box at the photo's own ratio, inside the existing 480px frame. */
+    .human-story .cover-photo img {
+      box-sizing:content-box; width:calc(100% - 2px); max-width:calc(478px * 4 / 3); max-height:478px;
+      aspect-ratio:4 / 3; overflow:hidden; color:#fff;
+      --micrograph:url("data:image/webp;base64,UklGRnABAABXRUJQVlA4IGQBAAAwCACdASosACEAPsFKokqnpCMhsdmaAPAYCUAX+i8Li4eMRrJrmF0+FXdWEfQYHH4u4RGLWdTdcjl8X01OXuzPHWYzNj/aKJ7rAAD++u8GUbIS6YG0Kac/rEDnV/8Ml6Z8eBWCuG/yFsWFijCvZ1GW7EeaAnED/vKEDXxNcuYUZqUmmzAQbANaK2pxiiJTYitQ0E3dYpcm+58xUbqFANNkqAyxU1P2HbNsiphU0v/atF9x6y8p38aZDngZMBg7S3HCps6m4qUabhuTT+8ov57D3Ijh3d5hH9v6+jnbOBtdlztznvtarlplYtEKq8sZXPoU4APL3X27lGnRRIuSren5OJnN/SW9uMgIVOy2eBrGB04MeYsJX2k7ozyzbV/lIlnzfBf9gRn8vid6678+wl4nvsu3NUl6aMMhZtHK2V9VgJ99mCSa2Kx0wTukR1w8fjFCPLB80/4OKsboYLAKYbPDfa4AAA==");
+      background:#121f26 var(--micrograph) center/contain no-repeat;
+    }
+    .human-story .cover-photo img[data-unavailable] { background:#121f26; }
+    .human-story .cover-photo .pilot-media-frame { position:relative; }
+    .human-story .cover-photo .pilot-zoom svg { fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; }
+    .cover-photo .micrograph-retry {
+      position:absolute; bottom:52px; left:50%; transform:translateX(-50%); width:max-content; max-width:96%;
+      display:grid; align-items:center; min-height:44px; padding:0 10px;
+      background:#193942; color:#fff; border-radius:8px; font-size:1rem;
+    }
+    .pilot-image-dialog .pilot-image-viewport img[data-article-cover][data-unavailable] {
+      width:100%; height:auto; aspect-ratio:auto; background:#f9f6ed; color:#193b32; font:1rem/1.5 sans-serif;
+    }
+    @media (scripting:none) {
+      .human-story .cover-photo img { background-image:linear-gradient(#091720ae,#091720ae),var(--micrograph); }
+    }
+  </style>
+  <script>
+    (() => {
+      // Keep the original zoom trigger focusable even if the article and dialog share a failed request.
+      function unavailableMicrograph(image) {
+        if (!image?.matches?.('img[data-article-cover="photo"]')) return;
+        image.setAttribute('data-unavailable', '');
+        const frame = image.closest('.pilot-media-frame');
+        if (!frame || frame.querySelector('.micrograph-retry')) return;
+        const retry = document.createElement('a');
+        retry.className = 'micrograph-retry';
+        retry.href = image.getAttribute('src');
+        retry.target = '_blank';
+        retry.rel = 'noopener';
+        retry.textContent = '載入失敗，重開原圖 ↗';
+        frame.append(retry);
+      }
+      document.addEventListener('error', event => unavailableMicrograph(event.target), true);
+      document.addEventListener('load', ({target: image}) => {
+        if (!image.matches?.('img[data-unavailable][data-article-cover]')) return;
+        image.removeAttribute('data-unavailable');
+        image.closest('.pilot-media-frame')?.querySelector('.micrograph-retry')?.remove();
+      }, true);
+      document.addEventListener('DOMContentLoaded', () => {
+        const image = document.querySelector('.cover-photo img');
+        if (image?.complete && !image.naturalWidth) unavailableMicrograph(image);
+      });
+    })();
+  </script>
 </head>
 <body class="continuous-article" data-reading-mode="scroll" data-article-layout>
   <header class="article-header"><a class="article-brand" href="index.html">互動知識實驗室</a><nav aria-label="文章導覽"><span data-article-context><a class="back" data-body-return href="human-body.html?system=digestion">回到人體總圖</a></span><a href="#article-toc" data-article-toc-jump>跳至文章目錄</a></nav></header>
