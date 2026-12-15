@@ -153,6 +153,14 @@ function renderRecovery(query,topicLabel,pool,unscopedPool,habitat,filterReading
   tip.hidden=Boolean(broader||terms.length);
   tip.textContent=query&&!hasText?'輸入文字或數字，再試一次。':'試試較短的關鍵字，或清除條件開始瀏覽。';
 }
+// Guides use the original image. Reserve its own ratio before the narrow layout can shift.
+const guidePreviews=new Map([
+  ['assets/ecology-profile-art.svg',{width:1920,height:820,placeholder:'data:image/webp;base64,UklGRqwBAABXRUJQVlA4IKABAACQCwCdASpgACkAPsFUo04npCKiJzQNIPAYCUAXDHfBxgmb9s3d2+wpQcIagoTy5xMK4V2rcxXP7+Qvt39XGmOT5hzpwaFRo/UNWfea+jqlzKCoeGwWh/Gy8L9Cj1p4Gf5pjPy4lgD8WlC9lQ/c8vPnrr8ppXjlT99fFeuirkQ+XB1VxFwI+ggXd3lZIXujpKEFlxl0ilB/WjwkXmv7nYR+Mm+M2UV5T9hLQEk1+3WMPNXut9mzHVFI9o5edTJhIF10scT2+4swLmuRdpJcAVJ5KLFwH0pDQHkbcBffhUdRXD4UPi4q1j58kJVD3g3NoNT5lJUAbYJ9WlLwYY+IJ+Z3mpup1d/jTP50dT+JDjSsPWcjxW2sn1dwxDoSvxDog+zDjxTzyR/gq7ZVQyfkEIFJdyUa8tsbAUUMrr6I93LJZWwx29pU4cTujTu2cGBXYa2jdj+DP6BjG5UCE5aAjAA99KvySJ3jLkrvTakv9r/Tulvn4IHnXWS926kBtaFnqdIw5RQDTzkFfbXJvjm1NJrnNu19P/PHcfGCl8My9y+AAA=='}],
+  ['assets/galaxy-guide-cover.svg',{width:1000,height:560,placeholder:'data:image/webp;base64,UklGRuAAAABXRUJQVlA4INQAAADQBwCdASpkADgAPrlYoE0nJSKiKBtqSOAXCWcA0QggK1ztt0TQNB5mJoshJ0SuxstkoQ8R17EX4M0AIF3dCy1E0J8/ra7RIAD+9FCZoghJZ8ifOv4NRT8vMKj8DuANnFJkxqBwv1VmxEhRSv1b57uhtfKOLkSygpMQHruaMJiO5j9saMqYop7/k2CnrlH0IuL2cdihHKCMeTUumi28YNtLkjvY6Y5eS+MsMa/W4vmLhmpHC+fB9qFpoHd/ZKZltqBR1zyd5S8A8UE4w8NQe0STYpYAAA=='}],
+  ['assets/catalog-covers/quantum-guide.webp',{width:800,height:400,placeholder:'data:image/webp;base64,UklGRjwBAABXRUJQVlA4IDABAABwCQCdASpQACgAPqFGnEkmJCKhKrmcyMAUCWccAA62NakfTCJtQOZmGEi2NEcTHxvWXKTchKDH7mXG4XanbjHfHefw4ZyoZGHBOnCtgv3TQh5I2IAA/vd/JHZk0ptukR6dNvBlttD70l0uYvOWk5gvdEHGq723DyNEIzQ0jvIZLdtKZptIC+HnRDxbhN99+5TNcUTzJ6x5Lq+y9Q43u/OkcXL0gh8tx5zTrxPLXnIJXc5e0f8tVY1n32d9QAsfigSHhBnzppamX4hP9c4s9zBgTEEub9n1i9DpZqKLTDjwcNDaFZe2D1NzYJA/Vr/7Cza77XlaPewLIEH+fKnRL1DHcouJE0TSncSt0nRdewIMcE+j71Kmh+4ZKJSgzTrdxsaL60b95wmxgBla/2ECAAAA'}],
+  ['assets/human/body-cover.webp',{width:1000,height:560,placeholder:'data:image/webp;base64,UklGRkIBAABXRUJQVlA4IDYBAABQCQCdASpLACoAPsFSo0ynpKMlrNK7iPAYCWcAzJc0S/csOy+zsaYxudiD/Ylz/ayAdKQnVHwwLp8ZDRy7fGjjiV6xOgExBGeTaEnP9IfhdTT5AAD+9JusULRhWLWkQ8jB8gzYyL7NMXBPdaPzGJKhF/hNE+/DXH7SAFR0dk9onLeL4o8oYVi4kfdiMrBR4c9ND/oOYDgWv2qHuHvrnfJo0yOggzT3He4vDwBcD1C9l+h3MxwET1ta8syyT7RmOfr4I7zidziimQgcIDH6Ecb/MEwQ9TfrkTIdd60udvUM5yamveLPj7TX87oz9+LBWj6z6xAhzhoKgcCfeU7fp9r8WHXkbEUpPL60WwgTit7E/H6BZ2ZME6oWEBHd9Ik6TkNZhXwcMHfjHjXN0GE1VSdFJPblkgAA'}],
+  ['city/park.webp',{width:1400,height:720,placeholder:'data:image/webp;base64,UklGRjoBAABXRUJQVlA4IC4BAABwCgCdASpGACQAPsFOoUsnpCMhrNgNUPAYCWMAyURpSDR8vgHASeK7AeQkCdRhjKtfBQSOLzWL8/X5/pDV/H03JB6XhRZEqEkz5m9sRX/uELuWWwhZi/Sl5IEoAAD+77CvtbsD1z+XERG8wwefbibtNfjCDlFT6snFMVqWvrdlbNLATKHC1n5aayqYbVfrc4LdpiyD2ourOt7O8beJsHCBPrSwH7+PKJDmwzNiB28lU+qyeSY6bdWayHHuqpx+gZ6v/oOQi14zjDzKgnUYsLIEnXFydbPHYd/m2ohLFCJWxAWkQ6U2knTANwDprXGzvkpOrBybtPHVEUfLU/prckZsG23cX9kcHsWbcd/5+YIHaD7FvKWiU7UyXVGfK2fqWjQSFwxsatXMaYTlTAAAAA=='}],
+]);
 // Both states use the embedded placeholder. Only result tiles request the smaller file.
 const cardPreviews=new Map([
   ['assets/coast-barnacles.jpg',{src:'assets/search-thumbs/coast-barnacles.webp',placeholder:'data:image/webp;base64,UklGRlgAAABXRUJQVlA4IEwAAADQAwCdASoUAA0APvVmq04qpaQiMAgBUB6JZwCw7BddurGnRMGlB8AA3IRQCSA4w/jKAMtRiDR9RSfBY5N+E09EPJ0EWZZxaf/TWuAA'}],
@@ -172,6 +180,18 @@ function appendPreview(item,li,meta,useThumbnail=false){
   }
   img.alt='';
   img.loading='lazy';
+  const guide=item.type==='guide'&&guidePreviews.get(item.src);
+  if(guide){
+    img.width=guide.width;
+    img.height=guide.height;
+    art.style.background='center / contain no-repeat url("'+guide.placeholder+'")';
+    const clear=()=>art.style.removeProperty('background');
+    img.addEventListener('load',clear,{once:true});
+    img.addEventListener('error',()=>{
+      clear();
+      img.alt=item.name+'：導覽圖暫時無法載入';
+    },{once:true});
+  }
   const preview=item.type==='card'&&!item.thumb&&cardPreviews.get(item.src);
   if(preview){
     art.style.background='center / cover no-repeat url("'+preview.placeholder+'")';
