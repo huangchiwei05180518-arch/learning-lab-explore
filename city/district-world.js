@@ -18,6 +18,7 @@ import {civicGround} from './civic-district.js?v=island-streets-1';
 import * as T from '../vendor/three.module.js';
 import {template} from './architecture/resources.js';
 import {marketSite,healthLane,busLine} from './architecture/sites.js';
+import {spaceCentre} from './architecture/sites.js';
 import {moonDeck,observationPosition} from './districts.js?v=island-streets-1';
 import {coastline,habitatTrails,landscape,riverLevel,riverWidth,riverX,seaLevel,seaTrail,terrainHeight,walkingHeight} from './terrain.js?v=city-seabed-2';
 
@@ -351,6 +352,10 @@ export function trailMeshes(line){
   pave(axis-half,axis+half,turn+half,entryZ-half);
   // The turn and the branch walk are tied to the actual west threshold.
   pave(axis-half,entryX+.19,entryZ-half,entryZ+half);
+  // The east gate remains connected even during low-detail handoff.
+  const [porchX,porchZ]=spaceCentre.world(spaceCentre.footprint[0],0);
+  const root=moonDeck.x+4.063,dx=porchX-root,dz=porchZ-moonDeck.z;
+  b.box(paving,root+dx/2,.018,(porchZ+moonDeck.z)/2,Math.hypot(dx,dz)+.052,.114,2.244,0,-Math.atan2(dz,dx));
   buildStationGround(b,(vertices,color)=>surface(list,vertices,color));
   drawShoreRoute((vertices,color)=>surface(list,vertices,color));
   drawCampusWay((vertices,color)=>surface(list,vertices,color));

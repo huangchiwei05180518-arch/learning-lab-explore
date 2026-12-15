@@ -1,3 +1,4 @@
+import {spaceCentre} from './architecture/sites.js';
 // A connected landscape. The river descends between two ridges before opening
 // onto the coast. Both the mesh and the walking camera sample this surface.
 export const landscape={west:16,east:158,north:-125,south:67};
@@ -56,6 +57,12 @@ export function terrainHeight(x,z){
       const influence=1-smooth(width*.7,width+11,d);
       height=Math.min(height,height*(1-influence)+target*influence);
     }
+  }
+  // Grade the apron and taper back to the original DEM before the river
+  // path. Sample here so mesh vertices and walking eyes agree at the edge.
+  if(spaceCentre.within(x,z,spaceCentre.footprint,5)){
+    const d=spaceCentre.distance({x,z,lift:0});
+    height*=smooth(.96,4.51,d);
   }
   return height*(1-smooth(-16,0,shore));
 }

@@ -1,10 +1,11 @@
 import {telescope as skyScope,log as skyLog,ends as meridianEnds,pier} from './architecture/sky-plan.js';
-import {school,library,gym,skyDeck,fire,mall,civic,marketSite,sites,waferLab,gridHall,metroLine,busLine,stationSite,farm,airfield,harbour} from './architecture/sites.js';
+import {school,library,gym,skyDeck,spaceCentre,fire,mall,civic,marketSite,sites,waferLab,gridHall,metroLine,busLine,stationSite,farm,airfield,harbour} from './architecture/sites.js';
 import {fireFloorValid,fireLevelAt} from './architecture/fire-plan.js';
 import {contains,inLift} from './architecture/mall-plan.js';
 import {atCampus,schoolEquipment,libraryEquipment} from './architecture/learning-plan.js';
 import {createEquipment} from './architecture/equipment.js';
 import {createIslandLine,railLanding} from './station-line.js';
+import {devices as portEquipment} from './architecture/port-plan.js';
 import {createVisit,indoorFloor,toShuttle,interchange} from './architecture/visits.js';
 import {lawn} from './ground-finish.js';
 import {biaStation} from './body-composition-data.mjs';
@@ -53,6 +54,8 @@ import {softwareRenderer} from './software.js?v=island-streets-1';
 // derived once per page, including after a street is rotated or moved.
 const dockZ=harbour.entrances['passenger-pier'][1];
 const wideViews=[
+  [spaceCentre,spaceCentre.entrances.spaceport,.98,2.292],
+  [spaceCentre,[-5.97,-.81],.45,1.35],[spaceCentre,[.012,-.31],.611,1.9],
   [school,school.entrances.school,.7,4.3],[library,library.entrances.library,.7,3.24],
   [gym,gym.entrances.sports,1.84,6.3],
   [farm,farm.entrances.garden,1.12,2.09],[farm,farm.views.rows,.659,1.47],
@@ -210,7 +213,7 @@ export function startWalk(canvas, onChange, onLost, {cards=new Map(),onProjectio
       const size=root?sceneBytes(root):{cpu:0,gpu:0,total:0,scratch:0};
       // The body renderer reports its own canvas working storage.
       if(software){size.gpu=0;size.total=size.cpu;}
-      studyBudget={id:region==='sky'?'sky-study':'human-study',lod:'local',...size,
+      studyBudget={id:region==='clinic'?'human-study':region+'-study',lod:'local',...size,
         scratch:size.scratch+scratch,total:size.total+scratch};
     }
     const total=measure(studyBudget?'study':'study-close',region);
@@ -297,7 +300,7 @@ export function startWalk(canvas, onChange, onLost, {cards=new Map(),onProjectio
       (fire.within(place.x,place.z,fire.footprint,-.166)||mall.within(place.x,place.z,mall.enclosure)||civic.within(place.x,place.z,civic.enclosure));
     campus.visible=car.visible=!inside&&!streetRoom;
     trails.visible=inside==='metro'||campus.visible;
-    const revision=blocks.update(place,inside,camera,shuttle.aboard()?busLine.id:islandLine.busy()?stationSite.id:'',inspection);
+    const revision=blocks.update(place,inside,camera,metro.busy()?metroLine.id:shuttle.aboard()?busLine.id:islandLine.busy()?stationSite.id:'',inspection);
     const nearby=inside?[]:districts.filter(district=>!streamedPlaces.has(district.id)&&(overviewMode
       ?Math.hypot(district.x,district.z)<37
       :Math.hypot(district.x-place.x,district.z-place.z)<(place.flying?52:30)));
@@ -399,9 +402,11 @@ export function startWalk(canvas, onChange, onLost, {cards=new Map(),onProjectio
     const onFoot=place.mode==='walk'&&!place.flying;
     const [mx,mz]=mall.local(place.x,place.z);
     const connecting=onFoot&&!inTransit()&&!visit.moving&&!status;
+    const portWalk=connecting&&interchange(place,'port',blocks.walkAt(place));
     const sideTrip=connecting&&interchange(place,'sky');
     const connection=connecting&&interchange(place),backPath=connecting&&interchange(place,true);
     return {inspection:inspection?.caption,canInspect:onFoot&&!status&&!visit.moving&&!!blocks.inspect,
+      portWalk:portWalk?portWalk.stops[0][0]:'',
       changing:visit.connection,sideTrip:sideTrip?sideTrip.stops[0][0]:'',backPath:backPath?backPath.stops[0][0]:'',connection:connection?connection.stops[0][0]:'',door:onFoot&&!inTransit()?facingDoor(place):'',sportsCharging:shotStart!==null,sports:onFoot?sportsZone(place.x,place.z,place.elevation):'',sportsAction:onFoot&&!visit.moving&&!status?sportsAction(place.x,place.z,place.elevation):'',rail,shuttle:ride,museumShadow,waferStation:district?.id==='wafer-hall'&&!place.flying?waferStationAt(place.x,place.z):'',stationIndoor:onFoot&&stationIndoorAt(place.x,place.z),hospital:onFoot&&hospitalInteriorAt(place.x,place.z),campIndoor:onFoot?campIndoorAt(place.x,place.z):'',fireLookout:place.mode==='walk'&&!place.flying&&!rail?.aboard&&!ride?.aboard?fireLookoutAt(place.x,place.z):'',readingNook:place.mode==='walk'&&!place.flying&&!rail?.aboard&&!ride?.aboard?readingAt(place.x,place.z):'',parallax:place.mode==='walk'&&!place.flying&&!rail?.aboard&&!ride?.aboard?plazaParallaxAt(place.x,place.z):'',court:place.mode==='walk'&&!place.flying&&!rail?.aboard&&!ride?.aboard?courtAt(place.x,place.z):'',market:place.mode==='walk'&&!place.flying&&!rail?.aboard&&!ride?.aboard?marketAt(place.x,place.z):'',publicRest:place.mode==='walk'&&!place.flying&&!rail?.aboard&&!ride?.aboard?forecourtRestAt(place.x,place.z):'',centerWay:place.mode==='walk'&&!place.flying&&!rail?.aboard&&!ride?.aboard?centerWayAt(place.x,place.z):'',campusWay:place.mode==='walk'&&!place.flying&&!rail?.aboard&&!ride?.aboard?campusWayAt(place.x,place.z):'',shoreRoute:place.mode==='walk'&&!place.flying?shoreRouteStage(place.x,place.z):'',power:place.mode==='walk'&&!place.flying?powerStage(place.x,place.z):'',wafer:place.mode==='walk'&&!place.flying?waferStage(place.x,place.z):'',pier:place.mode==='walk'&&!place.flying?pierStage(place.x,place.z):'',aviation:district?.id==='aviation-terminal'&&!place.flying?(landsideIndoor(place.x,place.z)?'landside':aviationCheckpoint(place.x,place.z)):'',hall:place.mode==='overview'?'plaza':hall,near:near?hall:null,mode:place.mode,district:localRide?(localRide.at==='island-sports'?'island-sports':'island-station'):rail?.aboard?(rail.phase==='arrived'?rail.to:rail.at):district?.id,
       subway:onFoot?metroLevel(place.x,place.z,place.elevation):'',
       busStop:onFoot&&!inTransit()?busLine.zones.findIndex(r=>busLine.within(place.x,place.z,r)):-1,
@@ -557,8 +562,8 @@ export function startWalk(canvas, onChange, onLost, {cards=new Map(),onProjectio
     // Let a visitor tap only a device already in reach. The loan desk can
     // hold a borrowed copy of C03 and the return slot doubles as a book cart.
     const deck=skyDeck.within(place.x,place.z,skyDeck.approach)&&!place.elevation;
-    const site=deck?skyDeck:atCampus(place.x,place.z)||metroLine;
-    const devices=site===skyDeck?[skyLog]:site===library?libraryEquipment:site===school?schoolEquipment:platforms.flatMap(p=>p.fixtures);
+    const site=deck?skyDeck:!place.elevation&&spaceCentre.within(place.x,place.z,spaceCentre.approach)?spaceCentre:atCampus(place.x,place.z)||metroLine;
+    const devices=site===spaceCentre?portEquipment.map(([d])=>d):site===skyDeck?[skyLog]:site===library?libraryEquipment:site===school?schoolEquipment:platforms.flatMap(p=>p.fixtures);
     const key=useButton.dataset.equipment;
     const localPlace=site.locate(place);
     const device=devices.find(f=>(f.id===key||f.id==='scanLoan'&&key==='studyC03'||f.id==='bookReturn'&&key==='sortBooks')&&
@@ -573,7 +578,7 @@ export function startWalk(canvas, onChange, onLost, {cards=new Map(),onProjectio
     };
     const start=local(ray.ray.origin),end=local(ray.ray.at(1,new T.Vector3()));
     const [l,h,n,f]=device.footprint;
-    const height=site===skyDeck?1.763:device.id.endsWith('Reader')?2.02:site!==metroLine&&['bookQuery','bookReturn','scanLoan','classWeigh'].includes(device.id)?1.862:2.71;
+    const height=site===spaceCentre?3:site===skyDeck?1.763:device.id.endsWith('Reader')?2.02:site!==metroLine&&['bookQuery','bookReturn','scanLoan','classWeigh'].includes(device.id)?1.862:2.71;
     const bounds=new T.Box3(new T.Vector3(l-.045,.093,n-.044),new T.Vector3(h+.045,height,f+.044));
     if(!new T.Ray(start,end.sub(start).normalize()).intersectsBox(bounds))return false;
     operate();
@@ -602,6 +607,13 @@ export function startWalk(canvas, onChange, onLost, {cards=new Map(),onProjectio
       return false;
     }
     if(atCampus(place.x,place.z))return false;
+    if(district.id==='spaceport'){
+      const [u,v]=spaceCentre.pad;
+      const local=p=>{const [x,z]=spaceCentre.local(p.x,p.z);return new T.Vector3(x,p.y,z);};
+      const start=local(ray.ray.origin),to=local(ray.ray.at(40,new T.Vector3()));
+      const pad=new T.Box3(new T.Vector3(u-1,.19,v-1),new T.Vector3(u+1,14,v+1));
+      return new T.Ray(start,to.sub(start).normalize()).intersectsBox(pad);
+    }
     if(district.id==='wafer-hall'||district.id==='power-hall'){
       const wafer=district.id==='wafer-hall';
       const bench=wafer?waferStationById.get(waferStationAt(place.x,place.z))?.bench
@@ -1037,7 +1049,7 @@ export function startWalk(canvas, onChange, onLost, {cards=new Map(),onProjectio
       notify();refresh();return true;
     },startMetroLesson,operateMetro,operateShuttle,toggleShuttleView,toggleFlight,pickHall,pickLab,pickBia,lookAtBia,pickEquipment,pickObservation,pickLandmark,showExperiment,showPulse,
     walkConnection(back=false){
-      const path=interchange(place,back);
+      const path=interchange(place,back,blocks.walkAt(place));
       if(!path||disposed||paused||inTransit()||visit.moving||labView||blocks.status(place))return;
       stop();canvas.focus({preventScroll:true});visit.start(path);notify();refresh();
     },
@@ -1063,6 +1075,10 @@ export function startWalk(canvas, onChange, onLost, {cards=new Map(),onProjectio
       waterStates.set(id,value);refresh();
     },
     studyAssets,
+    flightHost(){
+      if(!paused||disposed||!context||!blocks.launchPad)return null;
+      return {renderer,scene,canvas,pad:blocks.launchPad,camera:camera.clone()};
+    },
     resumeStreet(){fixedExperiment=false;},
     labCamera(value){labView=value;stop();refresh();},
     pause(value){

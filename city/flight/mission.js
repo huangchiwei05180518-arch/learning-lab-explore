@@ -1,0 +1,168 @@
+import {readSky} from './atmosphere.js';
+import {flightView} from './flight-view.js';
+import {createJourney,WINDOW,ORBIT} from './journey.js';
+import {instruments} from './instruments.js';
+import {diagram} from './planar.js';
+
+function styleSheet(signal){
+  const href=new URL('./flight.min.css?v=island-lift-1',import.meta.url).href;
+  if(document.querySelector('link[data-mission]')?.sheet)return Promise.resolve();
+  return new Promise((resolve,reject)=>{
+    const tag=document.createElement('link');
+    tag.rel='stylesheet';tag.dataset.mission='';tag.href=href;
+    const failed=()=>{tag.remove();reject(new Error('Flight styles unavailable'));};
+    const abort=()=>{if(!tag.sheet)failed();};
+    tag.onload=()=>{signal.removeEventListener('abort',abort);resolve();};
+    tag.onerror=failed;signal.addEventListener('abort',abort,{once:true});
+    document.head.append(tag);
+  });
+}
+
+export function flightStudy(options){
+  const {viewport,flightHost,studyAssets,leave}=options;
+  const world=document.getElementById('world');
+  const shell=viewport.closest('.scene');
+  const controller=new AbortController(),{signal}=controller;
+  let ui,view,observer,request,stamp,down,assets,host,sluggish=0;
+  let flight=createJourney();
+  const look={window:false};
+  const event=(el,type,handler)=>el.addEventListener(type,handler,{signal});
+  function animate(){
+    if(!signal.aborted&&!request&&!document.hidden)request=requestAnimationFrame(tick);
+  }
+  function fallback(error){
+    if(error)console.warn('Flight using a marked diagram',error);
+    view?.dispose();view=null;
+    assets.image?.close();world.hidden=true;
+    ui.fallback();view=diagram(ui.hud,assets,studyAssets);
+  }
+  function tick(ms){
+    request=0;
+    if(signal.aborted)return;
+    const dt=stamp==null?0:Math.min(.25,(ms-stamp)/1000);
+    stamp=ms;
+    if(!ui.menu)flight.advance(dt);
+    const state=flight.read();
+    if(state.t>=ORBIT||state.back)look.window=false;
+    if(dt>.04&&state.moving&&sluggish<8)sluggish++;
+    // On a slow renderer limit pixel cost during travel. A held view still
+    // settles at full resolution, including the horizon comparison.
+    view.detail?.(sluggish>=8&&state.moving&&!ui.menu);
+    let frame;
+    try{frame=view.render(state,dt,look);}
+    catch(e){fallback(e);frame=view.render(state,dt,look);}
+    ui.update(state,frame,look);
+    if(performance.mark){
+      performance.clearMarks('island:flight');
+      performance.mark('island:flight',{detail:{...state,...frame,epoch:assets.reference.epoch}});
+    }
+    if(!ui.menu&&(state.moving||view.moving))animate();else stamp=null;
+  }
+  function reset(){
+    view.home();ui.pan(false);animate();
+  }
+  function action(fn){
+    return (...args)=>{ui.close();fn(...args);animate();};
+  }
+  const primary=action(()=>{
+    const state=flight.read();
+    if(state.done)return leave();
+    if(state.t===WINDOW&&!state.back)return ui.toggleLine();
+    if(state.held){
+      reset();flight.next();
+    }else flight.togglePause();
+  });
+  const actions={primary,exit:leave,reset,menu(){stamp=null;animate();},
+    jump:action(target=>{reset();flight.go(target,true);}),
+    speed:action(()=>flight.cycle()),
+    view:action(()=>{look.window=!look.window;reset();}),
+    back:action(()=>{
+      const v=flight.read();
+      reset();
+      if(v.done){flight=createJourney();return;}
+      if(v.back)return leave();
+      flight.returnHome();
+    })};
+  function pan(dx,dy){
+    if(flight.read().t<0||ui.menu)return;
+    view.pan(dx,dy);ui.pan(true);animate();
+  }
+  function input(){
+    const {hud}=ui;
+    event(window,'keydown',e=>{
+      if(e.altKey||e.ctrlKey||e.metaKey||e.defaultPrevented||!shell.contains(e.target))return;
+      if(e.key==='Escape'){
+        e.preventDefault();
+        if(ui.menu)ui.close();else leave();
+        return;
+      }
+      if(e.target.closest('button,a')||ui.menu)return;
+      if(e.key===' '||e.key==='Enter'){
+        if(!e.repeat)primary();
+      }else if(e.key==='ArrowLeft')pan(.094,0);
+      else if(e.key==='ArrowRight')pan(-.094,0);
+      else if(e.key==='ArrowUp')pan(0,.084);
+      else if(e.key==='ArrowDown')pan(0,-.084);
+      else if(e.key==='Home')reset();
+      else return;
+      e.preventDefault();
+    });
+    event(hud,'pointerdown',e=>{
+      if(e.button!==0||e.target.closest('button,.mission-drawer'))return;
+      if(ui.menu){ui.close();return;}
+      down={id:e.pointerId,x:e.clientX,y:e.clientY};
+      hud.focus({preventScroll:true});hud.setPointerCapture(e.pointerId);
+    });
+    event(hud,'pointermove',e=>{
+      if(e.pointerId!==down?.id)return;
+      pan((e.clientX-down.x)*.006,(e.clientY-down.y)*.005);
+      down.x=e.clientX;down.y=e.clientY;
+    });
+    for(const key of ['pointerup','pointercancel','lostpointercapture'])event(hud,key,()=>{down=null;});
+    event(world,'webglcontextlost',()=>{if(!signal.aborted){fallback();animate();}});
+    event(document,'visibilitychange',()=>{
+      stamp=null;
+      if(document.hidden){cancelAnimationFrame(request);request=0;}
+      else animate();
+    });
+    // Browsers restore the old document scroll position when leaving
+    // fullscreen. Keep both the controls and readouts in the same viewport.
+    const align=()=>{
+      if(signal.aborted||shell.matches(':fullscreen,.scene-expanded'))return;
+      const r=shell.getBoundingClientRect();
+      if(r.top<0||r.bottom>innerHeight+1)shell.scrollIntoView({block:'start',behavior:'instant'});
+    };
+    event(document,'fullscreenchange',()=>requestAnimationFrame(align));
+    observer=new ResizeObserver(()=>{
+      if(signal.aborted)return;
+      align();view.resize();animate();
+    });
+    observer.observe(viewport);
+  }
+  async function activate(){
+    if(!document.fullscreenElement)shell.scrollIntoView({block:'start',behavior:'instant'});
+    await Promise.all([
+      styleSheet(signal),
+      readSky(signal).then(data=>{assets=data;})
+    ]);
+    if(signal.aborted){assets?.image?.close();return;}
+    host=flightHost();
+    ui=instruments(options,actions,assets);
+    if(host){
+      world.hidden=false;
+      ui.hud.dataset.view='3d';
+      try{view=flightView(host,assets,studyAssets);}catch(e){fallback(e);}
+    }else fallback();
+    input();
+    ui.hud.focus({preventScroll:true});
+    tick(performance.now());
+  }
+  function deactivate(){
+    controller.abort();cancelAnimationFrame(request);observer?.disconnect();
+    if(view)view.dispose();else assets?.image?.close();
+    ui?.dispose();
+    view=ui=assets=host=null;
+    performance.clearMarks('island:flight');
+  }
+  return {activate,deactivate};
+}

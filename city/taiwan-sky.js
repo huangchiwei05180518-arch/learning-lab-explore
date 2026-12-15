@@ -117,20 +117,21 @@ function solarBody(id,label,time,observer){
   const {azimuth,altitude}=Horizon(time,observer,eq.ra,eq.dec);
   return {id,label,azimuth:turn(azimuth),altitude,vector:skyVector(azimuth,altitude),distance:eq.dist};
 }
-export function observerAt({latitude,longitude}){
+export function observerAt({latitude,longitude,elevationMeters=0}){
   if(!Number.isFinite(latitude)||Math.abs(latitude)>90||!Number.isFinite(longitude)||Math.abs(longitude)>180)
     throw new RangeError('Invalid observation site');
-  return new Observer(latitude,longitude,0);
+  if(!Number.isFinite(elevationMeters))throw new RangeError('Invalid observer height');
+  return new Observer(latitude,longitude,elevationMeters);
 }
 const dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
-export function calculateSky(date,stars=[],location=equator){
+export function calculateSky(date,stars=[],location=equator,includePlanets=true){
   const observer=observerAt(location),time=new AstroTime(date);
   const rotation=Rotation_EQJ_HOR(time,observer).rot;
   rotateStars(stars,rotation,time.tt/365.25);
   const sun=solarBody(Body.Sun,'太陽',time,observer),moon=solarBody(Body.Moon,'月亮',time,observer);
-  const planets=nakedEyePlanets.map(([id,label])=>({
+  const planets=includePlanets?nakedEyePlanets.map(([id,label])=>({
     ...solarBody(id,label,time,observer),mag:Illumination(id,time).mag,planet:true
-  }));
+  })):[];
   return {sun,moon,rotation,planets,skyStars:stars,
     sunlit:Illumination(Body.Moon,time).phase_fraction,phase:MoonPhase(time),
     angularRadius:Math.asin(MOON_RADIUS_AU/moon.distance)/RAD,

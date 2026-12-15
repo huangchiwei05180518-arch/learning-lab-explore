@@ -52,13 +52,17 @@ const mountain = bands.map(([key,name,terrain,x,z]) => {
     observations:[], entry:[x,z+5,0,-.16]};
 });
 import {moonDeck,deckDecision} from './architecture/sky-plan.js';
-import {skyDeck} from './architecture/sites.js';
+import {skyDeck,spaceCentre} from './architecture/sites.js';
+import {portDecision} from './architecture/port-plan.js';
 export {moonDeck};
 const landmarks = [
   {id:'hospital', name:'教學醫院', kind:'human', x:hospitalLobby.x,z:hospitalLobby.z, entry:hospitalLobby.entry,
     summary:'虛構的公共衛教大廳。進門看人體模型，跟著血液或食物走一趟。'},
   {id:'observatory', name:'觀月台', kind:'space', x:moonDeck.x,z:moonDeck.z, entry:moonDeck.entry,
     summary:'從西側步道走上觀月台，沿金色子午線朝北或朝南。也能從望遠鏡飛到地月軌道和太陽系。'},
+  {id:'spaceport',name:'太空中心',kind:'flight',districtGroup:'航太探索',
+    x:spaceCentre.position[0],z:spaceCentre.position[1],radius:0,entry:spaceCentre.pose(spaceCentre.entrances.spaceport),
+    summary:'從任務大廳穿過發射場，搭登艙電梯。飛越 100 公里的卡門線，在約 400 公里高的太空站回望地球。'},
   {id:'garden', name:'番茄田', kind:'agriculture', x:farm.position[0],z:farm.position[1], entry:gardenEntry,
     summary:'從番茄葉上的線索，閱讀田間管理和蔬果清洗。'}
 ];
@@ -69,6 +73,7 @@ export const featuredDistricts = ['ecosystem-estuary','hospital','observatory','
 
 export function districtAt(x,z,elevation=0) {
   if(elevation===0&&skyDeck.within(x,z,skyDeck.lane))return districtById.get('observatory');
+  if(elevation===0&&spaceCentre.within(x,z,spaceCentre.approach))return districtById.get('spaceport');
   const campus=atCampus(x,z);if(campus)return districtById.get(campus.id);
   const curb=shuttleStopAt(x,z);if(curb>=0)return curbs[curb];
   if(civic.within(x,z,civic.approach))return districtById.get('police-station');
@@ -172,6 +177,7 @@ export function canWalkExtended(x,z) {
   const metro=surfaceMetroAt(x,z);if(metro!==null)return metro;
   const wafer=waferWalkDecision(x,z);if(wafer!==null)return wafer;
   const power=powerWalkDecision(x,z);if(power!==null)return power;
+  const port=portDecision(x,z);if(port!==null)return port;
   const deck=deckDecision(x,z);if(deck!==null)return deck;
   const station=stationWalkDecision(x,z);
   if(station!==null)return station;

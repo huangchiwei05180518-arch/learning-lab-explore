@@ -83,6 +83,16 @@ def crossing(path):
             raise ValueError('Missing telescope close')
         if not any(row.get('study') and row['near'] for row in rows):
             raise ValueError('Missing simultaneous deck and sky')
+    if proof.get('route') == 'spaceport':
+        count=proof['cycles']
+        ready=[r['id'] for r in rows if r['phase']=='ready']
+        if ready!=['sky']+['spaceport','sky']*count:
+            raise ValueError('Missing observatory / launch pad walk')
+        for kind in ('sky','flight'):
+            if sum(r['phase']=='study-close' and r['id']==kind for r in rows)!=count:
+                raise ValueError('Missing release for '+kind)
+            if not any(r['id']==kind and r.get('study') and r['near'] for r in rows):
+                raise ValueError('Missing active study at '+kind)
     if proof.get('route') == 'campus':
         areas = ['metro', 'school', 'library', 'gym', 'rail', 'gym', 'library', 'school', 'metro']
         for step in ('request', 'ready', 'release'):

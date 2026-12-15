@@ -18,6 +18,19 @@ export function skyVector(azimuth,altitude){
   return [h*Math.cos(az),h*Math.sin(az),Math.sin(alt)];
 }
 
+// In-memory handoff only. A visit to the telescope sets the astronomical
+// epoch and reference meridian for the next flight in this same island.
+let observation;
+export function rememberSky(date,{latitude,longitude,name}){
+  observation={epoch:+date,latitude,longitude,name:name||'自訂緯度'};
+}
+export function skyReference(){
+  if(observation)return {...observation};
+  const date=new Date();
+  date.setUTCHours(21,0,0,0);
+  return {epoch:+date,latitude:0,longitude:0,name:'赤道'};
+}
+
 // Both the experiment drawer and the physical instrument use the lab's
 // record. Older catalogue caches and offline text still have a usable label.
 export function skyEntry(){

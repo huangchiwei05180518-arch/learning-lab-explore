@@ -1,4 +1,4 @@
-import {skyDeck} from './sites.js';
+import {skyDeck,spaceCentre} from './sites.js';
 import {doors} from '../places.js?v=island-streets-1';
 import {units} from './fire-plan.js';
 import {school,library,gym,fire,mall,civic,marketSite,airfield,harbour,clinic,farm,gridHall,waferLab,metroLine,busLine,stationSite} from './sites.js';
@@ -215,7 +215,29 @@ function skyProfile(b){
   b.box(0x20545c,-2.328,3.038,-2.684,3.84,.245,1.584,0,.69);
   for(const d of [-1,1])b.box(0x224f56,-2.328+d*1.39,1.531,-2.684-d*.89,.165,3.036,.165);
 }
+function launchProfile({box,rod,ball}){
+  const [w,e,n,s]=spaceCentre.hall,[x,z]=spaceCentre.pad,[u,v]=spaceCentre.mast;
+  const dark=0x164253,porcelain=0xececdf,orange=0xe65b26;
+  box(0xc2c7be,.089,.022,0,20.78,.11,11.442);
+  for(const side of [-1,1]){
+    box(0x43808c,(w+e)/2,1.833,side*3.25,e-w,3.59,3.41);
+    box(porcelain,(w+e)/2,3.636,side*2.701,e-w+2,.295,5.723,side*.192);
+  }
+  box(dark,w-.461,3.175,0,.737,.814,9.541);
+  box(orange,w-.866,3.62,0,.062,.165,9.534);
+  box(orange,u,7.35,v,1.53,14.71,1.58);
+  box(porcelain,u,12.42,(v+z)/2,1.4,1.87,z-v);
+  for(let i=1;i<=6;i++)box(dark,u,2.26*i,v,1.811,.207,1.77);
+  rod(0x778588,x,.291,z,2.056,.571,2.056);
+  rod(porcelain,x,6.421,z,.965,11.59,.965);
+  rod(dark,x,7.311,z,.986,1.03,.986);
+  rod(orange,x,10.051,z,.982,.427,.982);
+  ball(porcelain,x,12.11,z,.943,1.98,.943);
+  rod(dark,x,12.34,z,.931,.37,.931);
+}
 export const blocks=[
+  {id:spaceCentre.id,site:spaceCentre,places:['spaceport'],range:5.81,frontDoor:true,
+    preview:launchProfile,load:()=>import('./spaceport.js')},
   {id:skyDeck.id,site:skyDeck,places:['observatory'],range:4.96,frontDoor:true,
     preview:skyProfile,load:()=>import('./sky-studio.js')},
   {id:school.id,site:school,places:['school'],range:6.82,frontDoor:true,
@@ -402,6 +424,9 @@ export function createBlocks({scene,software,equipment,refresh,measure=()=>0,con
     const changing=connecting();
     let best=null,cost=Infinity;
     for(const block of blocks){
+      // The spaceport walk crosses directly over the B1 tracks. A street
+      // door must never outrank an underground platform in the same X/Z.
+      if(block.site===spaceCentre&&place.elevation<0)continue;
       // Stay with the transit network until the visitor leaves the footpath.
       if(changing&&!(Array.isArray(changing)?changing.includes(block.site):
           block.site===metroLine||block.site===busLine||block.site===stationSite))continue;
@@ -508,6 +533,9 @@ export function createBlocks({scene,software,equipment,refresh,measure=()=>0,con
       return true;
     },
     get inspect(){return program()?.inspect;},
+    // A temporary camera may borrow the street model only while the walk
+    // is paused. Scene ownership and disposal remain here.
+    get launchPad(){return active.get('spaceport')?.lod==='near'?active.get('spaceport').model:null;},
     walkAt:place=>program()?.walks?.find(w=>w.near(place)),
     fixtureAt:(place,values)=>program()?.fixtureAt?.(place,values),
     visible(){return [...active.values()].flatMap(r=>r.model?.visible?r.model.children:[]);},

@@ -2,7 +2,7 @@ import {drawPhaseDisk,phaseName} from '../phase-math.js';
 import {element} from './reading.js?v=estuary-pilot';
 import {calculateSky,DAY,decodeStars,equator,FIRST_TIME,HOUR,horizontal,LAST_TIME,locations,
   nakedEyePlanets,namedStars,nextMoonView,parseUTC,prepareStars,rowAt,utcInputValue} from './taiwan-sky.js';
-import {deckElevation,turn,direction} from './sky-frame.js';
+import {deckElevation,turn,direction,rememberSky} from './sky-frame.js';
 import {figures,patternLabel} from './sky-figures.js';
 import {brightness,paintSky} from './sky-painter.js';
 
@@ -255,6 +255,7 @@ export function createIslandSky({stage,redraw,makeButton,openPhase,studyAssets,d
   function refresh(follow=false){
     if(!active)return;
     const {latitude,longitude}=site;
+    rememberSky(date,site);
     computed=calculateSky(date,records,site);phaseAngle=computed.phase;
     target=targetId?find(targetId):null;
     if(target&&follow)aimAt(target,false);

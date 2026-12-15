@@ -1,5 +1,5 @@
 import {turnout,reception,cleanup,refill,alarms,rescue,bookDesk,till,cafe,sewingBench} from './fixtures.js';
-import {fire,mall as arcade,busLine,stationSite,shopTransfer,metroLine,school,library,gym,skyDeck} from './sites.js';
+import {fire,mall as arcade,busLine,stationSite,shopTransfer,metroLine,school,library,gym,skyDeck,spaceCentre} from './sites.js';
 import {contains} from './mall-plan.js';
 import {arrivalNote,controlLabel} from './guide-notes.js';
 import {fireAdvance} from './fire-plan.js';
@@ -155,9 +155,30 @@ const deckPaths=[libraryDoor,deckDoor].map(([x,z],i)=>({
   id:'meridian-walk',transfer:true,ordered:true,links:[library,skyDeck],clearance:.066,x,z,
   via:i?[...via].reverse():via,stops:[i?['步行回圖書館',...libraryDoor]:['步行到觀月台',...deckDoor]]
 }));
-export function interchange(place,back=false){
+// Bypass the telescope pier on the south; run the identical bends in
+// reverse. The library route and the original E at the eyepiece stay put.
+const portDoor=spaceCentre.pose(spaceCentre.entrances.spaceport);
+const bends=[[-4.55,0],[-1.484,0],[.595,1.464],[2.824,1.437],[4.49,0]].map(p=>skyDeck.world(...p));
+const eastGate=skyDeck.world(4.47,0);
+const portPaths=[deckDoor,portDoor,eastGate].map(([x,z],i)=>({
+  id:'port-walk',transfer:true,ordered:true,links:[skyDeck,spaceCentre],clearance:.066,x,z,
+  via:i===2?[]:i?[...bends].reverse():bends,
+  stops:[i===1?['步行回觀月台',...deckDoor]:['步行到太空中心',...portDoor]]
+}));
+transfers.push(portPaths[2]);
+export function interchange(place,back=false,local){
   if(place.mode!=='walk'||place.room||place.flying||place.elevation!==0)return null;
   const atEntrance=p=>Math.hypot(place.x-p.x,place.z-p.z)<.63;
+  if(back==='port'){
+    const gate=portPaths.find(atEntrance);
+    if(gate)return gate;
+    // Resume from the telescope, hall or lift, using only the current
+    // district's loaded waypoints. Never import a whole building for a path.
+    const i=local?.id==='observatory'?0:local?.id==='spaceport'?1:-1;
+    if(i<0)return null;
+    const start=portPaths[i];
+    return {...start,ordered:false,via:[...local.via,[start.x,start.z],...start.via]};
+  }
   return back==='sky'?deckPaths.find(atEntrance):transfers.find(p=>!!p.back===back&&atEntrance(p));
 }
 const angle=a=>Math.atan2(Math.sin(a),Math.cos(a));

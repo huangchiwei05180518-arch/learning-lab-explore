@@ -35,10 +35,10 @@ export function sceneBytes(group,software=false){
   const attributes=new Set(),images=new Set(),materials=new Set();
   let triangles=0,positions=0;
   for(const root of Array.isArray(group)?group:[group])root.traverse(mesh=>{
-    if(!mesh.isMesh)return;
+    if(!mesh.isMesh&&!mesh.isPoints)return;
     const {attributes:attrs,index}=mesh.geometry;
     const n=(index||attrs.position).count;
-    triangles+=n/3;
+    if(mesh.isMesh)triangles+=n/3;
     positions+=attrs.position.count;
     for(const attr of Object.values(attrs))attributes.add(attr.array.buffer);
     if(index)attributes.add(index.array.buffer);

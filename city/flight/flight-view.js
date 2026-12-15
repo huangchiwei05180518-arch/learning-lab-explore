@@ -1,0 +1,212 @@
+import * as T from '../../vendor/three.module.js';
+import {spaceCentre as port} from '../architecture/sites.js';
+import {RAD} from '../sky-frame.js';
+import {BOARD,READY,ORBIT,DOCK,WINDOW,smooth,clamp,mix,dip} from './journey.js';
+import {hardware} from './hardware.js';
+import {makeSky} from './atmosphere.js';
+
+const [x,z]=port.pad,[mx,mz]=port.mast;
+const seatY=port.padFloor+11.862;
+const HALF=Math.PI/2;
+const bearing=(a,b,k)=>a+Math.atan2(Math.sin(b-a),Math.cos(b-a))*k;
+function point(p,u,h,v){
+  const [wx,wz]=port.world(u,v);
+  return p.set(wx,h,wz);
+}
+
+// Flight is another camera on the island's existing renderer, never a new
+// WebGL context. The only auxiliary buffer holds the live street pass.
+export function flightView(host,assets,studyAssets){
+  const {canvas,scene,renderer,pad,camera}=host;
+  const background=scene.background,fog=scene.fog,auto=renderer.autoClear;
+  const clear=renderer.getClearColor(new T.Color()),alpha=renderer.getClearAlpha();
+  const previous=renderer.getRenderTarget();
+  const oldRatio=renderer.getPixelRatio(),cast=renderer.shadowMap.autoUpdate;
+  const goal=new T.Vector3(),seat=new T.Vector3(),bay=new T.Vector3(),entry=camera.position.clone();
+  const startYaw=camera.rotation.y-port.heading,startPitch=camera.rotation.x,startFov=camera.fov;
+  const newFog=new T.FogExp2(0xaad3e4,.004);
+  const target=new T.WebGLRenderTarget(1,1,{depthBuffer:true,stencilBuffer:false});
+  const sky=makeSky(assets,target),objects=hardware(pad);
+  const {owned,actors}=objects;
+  let yaw=0,tilt=0,ratio=0,ready=false,gone=false,detail=1;
+  // Framebuffer storage is 4 colour + up to 4 depth bytes per pixel.
+  // Retain the common street geometry only once. Charge the temporary
+  // catalogue decode and the geometry builder's high-water mark at start.
+  const tableBytes=assets.rows?assets.rows.length*16*8:0;
+  function account(extra=0){
+    const cost=target.width*target.height*8+tableBytes+extra;
+    studyAssets([owned,sky.sky],false,cost,'flight');
+  }
+  function resize(){
+    const w=canvas.clientWidth,h=canvas.clientHeight;
+    if(!w||!h)return;
+    const next=Math.min(1.4,window.devicePixelRatio||1,Math.sqrt(855000/(w*h)))*detail;
+    if(Math.abs(ratio-next)>.002){renderer.setPixelRatio(next);ratio=next;}
+    if(canvas.width!==Math.floor(w*ratio)||canvas.height!==Math.floor(h*ratio))
+      renderer.setSize(w,h,false);
+    const sample=Math.min(next,Math.sqrt(396000/(w*h)));
+    const W=Math.ceil(w*sample),H=Math.ceil(h*sample);
+    if(target.width!==W||target.height!==H){
+      target.setSize(W,H);account();
+    }
+    camera.aspect=w/h;
+    camera.near=.044;camera.far=720;
+  }
+  function init(){
+    renderer.autoClear=false;renderer.shadowMap.autoUpdate=false;
+    scene.background=null;scene.fog=newFog;
+    resize();
+    account(objects.peak+13115);
+    ready=true;
+  }
+  let currentYaw=0,currentTilt=0,windowMix=0,windowTarget=0;
+  const pose=(v,dt,look)=>{
+    const {t,h,progress:r,back,departure,from}=v;
+    const aspect=camera.aspect,portrait=aspect<1;
+    const boardReturn=back&&!from;
+    const step=boardReturn?mix(departure,BOARD,smooth(0,1,r)):t;
+    const leave=back&&from>0?smooth(0,.287,r):0;
+    const docking=smooth(ORBIT,DOCK,t)*(1-leave);
+    const cupola=smooth(DOCK,WINDOW,t)*(1-leave);
+    const cruise=smooth(18,49,t);
+    const takeoff=smooth(-4.78,-2.22,step);
+    const align=smooth(-8.397,-6.34,step);
+    const inside=smooth(-6.39,-5.11,step);
+    const board=smooth(-8.88,READY,step);
+    const fallout=boardReturn?0:leave*smooth(0,.7,r);
+    const returning=back&&from>0;
+    const scripted=look.window&&!returning&&(t>=0&&t<ORBIT);
+    windowTarget=scripted?1:0;
+    windowMix=mix(windowMix,windowTarget,1-Math.exp(-5.9*dt));
+    if(Math.abs(windowMix-windowTarget)<.004)windowMix=windowTarget;
+    const portView=Math.max(1-takeoff,windowMix,cupola);
+    const time=step;
+    // Heights shown to users are km. Scale only the immediate neighbourhood:
+    // beyond the clouds, near objects stay in a camera-relative frame.
+    const above=Math.min(545,h*219);
+    const angle=smooth(9,50,t)*HALF*(1-leave);
+    const sep=smooth(22,31,t);
+    const displayHeight=mix(seatY,1.096,leave);
+    const [homeX,homeZ]=port.returnPad;
+    point(seat,mix(x,homeX,leave),above+displayHeight,mix(z,homeZ,leave));
+    const kind=smooth(42,50,t);
+    const horizontal=smooth(28,50,t);
+    const angularDip=dip(h);
+    // At the station, the optical axis can point exactly at the geometric
+    // limb. A straight reference through the centre makes curvature visible.
+    let pitch=mix(.063,-.396,smooth(-.75,3,t));
+    pitch-=.283*(smooth(1.54,5,t)-smooth(5,12,t));
+    // Stay over the town long enough to see the actual plaza, shoreline and
+    // streets contract before entering the first cloud layer.
+    const glance=smooth(3.73,6.67,t)*(1-smooth(7.43,10.82,t));
+    pitch=mix(pitch,-.983-.366*smooth(.31,1.29,h),glance);
+    pitch=mix(pitch,-.207,smooth(8,14,t));
+    pitch=mix(pitch,-angularDip+.048,horizontal);
+    pitch=mix(pitch,-angularDip,cupola);
+    pitch=mix(pitch,-angularDip-.21,leave);
+    let azimuth=mix(.735,-.217,cruise);
+    azimuth=mix(azimuth,.839,glance);
+    azimuth=mix(azimuth,1.063,fallout);
+    currentYaw=mix(currentYaw,yaw,1-Math.exp(-11*dt));
+    currentTilt=mix(currentTilt,tilt,1-Math.exp(-11*dt));
+    const control=smooth(-2.16,0,t)*(1-smooth(.69,.98,r));
+    const a=azimuth+currentYaw*control;
+    const p=clamp(pitch+currentTilt*control,-1.39,1.37);
+    const baseFov=portrait?71:52;
+    const orbitFov=portrait?79:68;
+    const halfWidth=aspect*Math.tan(orbitFov*RAD/2);
+    // Frame the capsule (negative X after pitching over) and then the
+    // complete station. A tall window needs extra dolly distance.
+    let range=mix(20.87,Math.max(11.56,4.361/(aspect*Math.tan(baseFov*RAD/2))),sep);
+    range=mix(range,Math.max(22.08,3.64+15.254/halfWidth),kind);
+    range=mix(range,Math.max(12.41,1.75+7.203/halfWidth),docking);
+    range=mix(range,14.527,leave);
+    const q=1-windowMix;
+    const c=mix(range,1.491,1-q);
+    const focusY=-mix(5.397,1.726,sep)*Math.cos(angle);
+    const focusX=mix(-1.703*Math.sin(angle),8.129,kind);
+    goal.copy(seat);
+    goal.y+=mix(focusY,2.431*smooth(4,0,h),leave)*q;
+    goal.x+=mix(mix(focusX,2.049,docking),0,leave)*q;
+    goal.z+=1.1*docking*q;
+    const viewX=Math.sin(a)*Math.cos(p),viewZ=Math.cos(a)*Math.cos(p);
+    camera.position.set(goal.x+c*viewX,goal.y-c*Math.sin(p),goal.z+c*viewZ);
+    if(cupola){
+      // Follow a curved path just below the dark glass at the bottom
+      // of the second node. Pass below the rim and between the wings
+      // before the final frame. No sight line goes through a solid wall.
+      bay.set(seat.x+1.341+4.424,seat.y-2.07-2.094*Math.sin(Math.PI*cupola),seat.z-1.067);
+      camera.position.lerp(bay,1-(1-cupola)**1.88);
+    }
+    let pitchNow=p,yawNow=a;
+    let fov=mix(baseFov,orbitFov,kind);
+    fov=mix(fov,portrait?108:79,cupola);
+    if(step<-2.216){
+      // Continuous lift on the open west side, an eastward curve onto
+      // the bridge and a turn inside the capsule to look over the island.
+      const entryProgress=smooth(-10,-9.21,time);
+      const rise=smooth(-9.371,-6.95,time);
+      const bridge=smooth(-7.41,-5.813,time);
+      const offset=smooth(-8.061,-6.174,time);
+      const eye=new T.Vector3();
+      point(eye,mx-1.566*(1-offset),mix(1.76,port.bridge+1.35,rise),mz+mix(.232,1.44,align)+bridge*.955);
+      eye.lerp(point(new T.Vector3(),x-1.081,seatY+.12,z-.663),inside);
+      eye.lerp(entry,1-entryProgress);
+      camera.position.lerp(eye,1-takeoff);
+      const liftYaw=bearing(startYaw,-Math.PI,smooth(-9.65,-7.27,time));
+      const exitYaw=bearing(liftYaw,1.651,inside);
+      yawNow=bearing(exitYaw,a,takeoff);
+      pitchNow=mix(mix(startPitch,.011,entryProgress)-.577*board,p,takeoff);
+      fov=mix(mix(startFov,74,entryProgress),fov,takeoff);
+    }
+    camera.fov=fov;
+    camera.rotation.set(pitchNow,yawNow+port.heading,0,'YXZ');
+    camera.updateProjectionMatrix();camera.updateMatrixWorld(true);
+    objects.prepare(step);
+    objects.update(v,seat,angle,(step< -5.512||takeoff>.065)&&windowMix<.965&&cupola<.9,cupola);
+    return {
+      cockpit:Math.max(inside*(1-smooth(-4.81,-3.488,step)),windowMix),
+      cupola:smooth(.57,.986,cupola),angle:angularDip/RAD,pitch:pitchNow/RAD,azimuth:yawNow/RAD,
+      fov,ratio,eye:camera.position.toArray()
+    };
+  };
+  function render(v,dt,look){
+    if(!ready){init();}
+    if(gone)return;
+    const frame=pose(v,dt,look);
+    const street=1-smooth(1.104,2.216,v.h);
+    renderer.setClearColor(0,0);
+    if(street>.0001){
+      newFog.density=mix(.004,.00171,smooth(.004,.671,v.h));
+      renderer.setRenderTarget(target);
+      renderer.clear(true,true,false);
+      renderer.render(scene,camera);
+    }
+    const skyState=sky.update(camera,v.h,v.elapsed,street,ratio);
+    renderer.setRenderTarget(null);
+    renderer.clear(true,true,false);
+    renderer.render(sky.sky,camera);
+    renderer.clearDepth();
+    renderer.render(actors,camera);
+    return {...frame,stars:skyState.skyStars.length,sunlit:skyState.sunlit};
+  }
+  function dispose(){
+    if(gone)return;
+    gone=true;
+    scene.background=background;scene.fog=fog;
+    renderer.shadowMap.autoUpdate=cast;renderer.autoClear=auto;
+    renderer.setRenderTarget(previous);renderer.setClearColor(clear,alpha);
+    target.dispose();sky.dispose();objects.dispose();
+    renderer.setPixelRatio(oldRatio);
+    studyAssets(null,false,0,'flight');
+  }
+  return {render,dispose,resize,
+    get moving(){return Math.abs(currentYaw-yaw)+Math.abs(currentTilt-tilt)>.001||windowMix!==windowTarget;},
+    pan(dx,dy){yaw+=dx;tilt=clamp(tilt+dy,-1.157,1.673);},
+    home(){yaw=tilt=0;},
+    detail(low){
+      const next=low?.609:1;
+      if(detail!==next){detail=next;resize();}
+    }
+  };
+}

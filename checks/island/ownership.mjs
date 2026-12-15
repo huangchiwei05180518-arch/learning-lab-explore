@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict';
 import * as T from '../../vendor/three.module.js';
 import {createBlocks,blocks} from '../../city/architecture/blocks.js';
-import {fire,mall,civic,marketSite,airfield,harbour,clinic,farm,gridHall,waferLab,metroLine} from '../../city/architecture/sites.js';
+import {fire,mall,civic,marketSite,airfield,harbour,clinic,farm,gridHall,waferLab,metroLine,spaceCentre} from '../../city/architecture/sites.js';
 import {createMetro} from '../../city/metro.js';
 import {shuttleStops} from '../../city/shuttle.js?v=city-shuttle-1';
 import {limits} from '../../city/architecture/resources.js';
@@ -129,12 +129,23 @@ const changes=events.length;
 while(metro.moving()){
   metro.step(.1);
   const [x,z]=metro.position;
-  walk({...enter(metroLine),x,z});
+  // The grade-level visitor at the same coordinates now stands on the
+  // spaceport path. Use the real coach elevation, as operateMetro does.
+  walk({...enter(metroLine),x,z,elevation:metroLine.datum});
   assert.ok(loader.present('metro',metro));
   assert.equal(coach.position.z,z);
 }
 assert.equal(events.length,changes);
 assert.equal(coach.position.z,21);
+const [portX,portZ]=spaceCentre.pose(spaceCentre.entrances.spaceport);
+const above={...enter(spaceCentre),x:portX,z:portZ};
+assert.ok(metroLine.within(portX,portZ,metroLine.track));
+walk({...above,elevation:metroLine.datum});
+assert.ok(loader.present('metro',metro));
+walk(above);
+assert.equal(loader.present('metro',metro),false);
+await ready(above,'spaceport');
+assert.equal(loader.walkAt(above).id,'spaceport');
 walk(atMall);
 assert.equal(loader.present('metro',metro),false);
 assert.equal(scene.getObjectByName('metro-coach'),undefined);

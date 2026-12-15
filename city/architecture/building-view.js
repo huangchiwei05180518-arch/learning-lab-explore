@@ -27,7 +27,7 @@ export function sightlines(site,x,z){
 
 // Read the existing near model from another angle. The visitor, collision
 // frame, entrance, tour index and equipment remain entirely untouched.
-export function overviewOf(site,{side=-1,azimuth,tilt,focus,range,span,whole,cut,plan=false}){
+export function overviewOf(site,{side=-1,azimuth,tilt,focus,range,span,whole,cut,plan=false,minHalfHeight=0}){
   return (canvas,update,returnToWalk)=>{
     const viewer=canvas.parentElement;
     const buttons=document.createElement('div');
@@ -79,7 +79,7 @@ export function overviewOf(site,{side=-1,azimuth,tilt,focus,range,span,whole,cut
         const [x,z]=site.world(cx+radial*Math.sin(angle),cz+side*radial*Math.cos(angle));
         const y=(open?cy*.58:cy)*vertical;
         camera.position.set(x,y+range*Math.sin(slope)*site.scale,z);
-        camera.fov=2*Math.atan(span/(range*Math.min(camera.aspect,1.365)))*180/Math.PI;
+        camera.fov=2*Math.atan(Math.max(minHalfHeight,span/Math.min(camera.aspect,1.365))/range)*180/Math.PI;
         camera.lookAt(tx,y,tz);
       },
       drag(dx,dy){move(-dx*.0072,-dy*.005);},

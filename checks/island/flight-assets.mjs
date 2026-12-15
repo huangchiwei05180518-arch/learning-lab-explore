@@ -1,0 +1,25 @@
+// One lazy client module for the flight. Keep shared imports external so a
+// telescope visitor never downloads the ephemeris library or Three.js twice.
+import {readFileSync,writeFileSync} from 'node:fs';
+import {execFileSync} from 'node:child_process';
+import {fileURLToPath} from 'node:url';
+import assert from 'node:assert/strict';
+import {gzipSync} from 'node:zlib';
+
+process.chdir(fileURLToPath(new URL('../../city/flight/',import.meta.url)));
+const build=process.env.ESBUILD||'esbuild';
+assert.equal(execFileSync(build,['--version'],{encoding:'utf8'}).trim(),'0.25.12');
+function emit(file,data){
+  if(process.argv.includes('--check'))assert.ok(readFileSync(file).equals(data),file);
+  else writeFileSync(file,data);
+  console.log(file,data.length,'bytes',gzipSync(data).length,'gzip (local)');
+}
+const option=['--target=es2022','--charset=utf8','--minify','--legal-comments=inline'];
+const js=execFileSync(build,[...option,'--format=esm','--bundle','--external:../../vendor/*','--external:../architecture/*',
+  '--external:../reading.js*','--external:../sky-frame.js','--external:../taiwan-sky.js',
+  '--banner:js=/* Generated from city/flight/mission.js by checks/island/flight-assets.mjs */','mission.js']);
+for(const name of ['../taiwan-sky.js','../../vendor/three.module.js','../architecture/sites.js','../sky-frame.js'])
+  assert.ok(js.includes(name),'Missing external import '+name);
+assert.ok(!js.includes('class WebGLRenderer'));
+emit('mission.min.js',js);
+emit('flight.min.css',execFileSync(build,[...option,'flight.css']));

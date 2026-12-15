@@ -349,7 +349,23 @@ export const skyDeck=defineSite({
   roof:0,roofs:[[-.275,.275,-3.94,3.94,4.79],[-4.06,-.713,-4.37,-1.12,3.493],
     [1.257,2.567,-1.87,1.22,3.35],[-4.24,-3.73,-2.28,-.72,2.65]]
 });
-export const sites=[school,library,skyDeck,fire,mall,civic,marketSite,airfield,harbour,clinic,farm,gridHall,waferLab,metroLine,stationSite];
+// East end of the meridian walk. All dimensions below are island drawing
+// units. The visitor centre, tower, capsule eye and chase camera use one pad.
+const mast=[6.26,-4.39],pad=[mast[0],-.62],hall=[-10.08,-1.78,-5.1,5.1];
+const [west,east,back,front]=hall,[px,pz]=pad,[mx,mz]=mast;
+export const spaceCentre=defineSite({
+  id:'spaceport',origin:[0,0],parent:skyDeck,position:[22.4,0],pad,mast,hall,
+  footprint:[-10.27,10.58,-5.87,5.7],approach:[-14.89,10.83,-6.11,6.08],
+  lane:[-14.89,-9.9,-1.19,1.19],eaves:[-11.79,10.63,-6.12,6.08],
+  entrances:{spaceport:[-13.39,0,-Math.PI/2,.127]},
+  padFloor:.614,returnPad:[7.387,3.643],bridge:11.58,leg:[1.43,3.53],floor:.083,
+  roof:0,roofs:[[west-1.48,east+.8,back-.61,front+.61,5.43],
+    [px-1.37,px+1.37,pz-1.37,pz+1.37,14.82],
+    [mx-1.05,mx+1.05,mz-1.21,mz+1.18,16.05],
+    [mx-.89,mx+.89,mz+1,pz-.7,14.03],
+    [-.09,2.99,2.03,5.16,3.96]]
+});
+export const sites=[school,library,skyDeck,spaceCentre,fire,mall,civic,marketSite,airfield,harbour,clinic,farm,gridHall,waferLab,metroLine,stationSite];
 export const siteFor=new Map([...sites,busLine,gym].flatMap(s=>Object.keys(s.entrances).map(id=>[id,s])));
 export const street={
   road:frontage.road,sidewalks:frontage.sidewalks,

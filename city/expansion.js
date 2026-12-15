@@ -16,11 +16,12 @@ const cityArticles=()=>typeof knowledgeArticleListings==='undefined'?[]:knowledg
 const cityCards=()=>typeof knowledgeCardRecords==='undefined'?[]:knowledgeCardRecords;
 const bookRoutes=()=>typeof labContentRoutes==='undefined'?{articles:{},scenes:{}}:labContentRoutes;
 
-const studyTitles={human:'操作人體模型',space:'使用望遠鏡'};
+const studyTitles={flight:'前往登艙',human:'操作人體模型',space:'使用望遠鏡'};
 const studyModules={
   human:()=>import('./human-study.js'),
+  flight:()=>import('./flight/mission.min.js?v=island-lift-1'),
   space:async()=>{
-    const {spaceStudy,createIslandSky}=await import('./sky-study.min.js?v=island-meridian-1');
+    const {spaceStudy,createIslandSky}=await import('./sky-study.min.js?v=island-lift-1');
     return {spaceStudy:options=>spaceStudy({...options,createIslandSky})};
   }
 };
@@ -170,8 +171,11 @@ export function createCityExpansion({go,showDialog,getEngine,observationEntry,in
     closeMenu(true);
     getEngine()?.walkConnection('sky');
   },{id:'meridian-walk'});
-  sideTrip.hidden=true;
-  panel.append(localHeader,inspect,localNote,localActions,sideTrip,localPlaces,gymGuide);
+  const portWalk=makeButton('',()=>{
+    closeMenu(true);getEngine()?.walkConnection('port');
+  },{id:'port-walk'});
+  portWalk.hidden=sideTrip.hidden=true;
+  panel.append(localHeader,inspect,localNote,portWalk,localActions,sideTrip,localPlaces,gymGuide);
 
   function updateMenus(){
     directory.hidden=menu!=='map';
@@ -527,7 +531,11 @@ export function createCityExpansion({go,showDialog,getEngine,observationEntry,in
         localActions.append(makeButton(record.name,()=>{closeMenu();enter('space',action).then(s=>s?.open('ground'));}));
         if(record.summary)localActions.append(element('p',record.summary,{class:'city-local-note'}));
       }
-      const topic=place.kind==='space'?'universe':place.kind;
+      if(place.kind==='flight'){
+        localActions.append(makeButton('前往登艙',()=>{closeMenu();activatePlace();}));
+        localPlaces.append(visit('回觀月台','observatory'));
+      }
+      const topic=place.kind==='space'||place.kind==='flight'?'universe':place.kind;
       const materials=makeButton(labels[topic]+'知識卡與文章',()=>resources(topic,materials));
       localPlaces.append(materials);
     }
@@ -554,13 +562,15 @@ export function createCityExpansion({go,showDialog,getEngine,observationEntry,in
   }
   function sync(state,inLab){
     const district=state.district||'';
+    portWalk.hidden=!state.portWalk||!!state.connection;
+    if(state.portWalk&&portWalk.textContent!==state.portWalk)portWalk.textContent=state.portWalk;
     sideTrip.hidden=!state.sideTrip;
     if(state.sideTrip&&sideTrip.textContent!==state.sideTrip)sideTrip.textContent=state.sideTrip;
     backPath.hidden=!state.backPath;
     if(state.backPath&&backPath.textContent!==state.backPath)backPath.textContent=state.backPath;
     const cinemaFallback=state.mode==='still'&&district==='cinema';
     const marketView=district==='clothing-shop'&&(state.market==='entry'||state.market==='hub'||!!state.court);
-    inspect.hidden=!state.canInspect||!(state.gymGuide||district==='school'||district==='library'||district==='observatory');
+    inspect.hidden=!state.canInspect||!(state.gymGuide||district==='school'||district==='library'||district==='observatory'||district==='spaceport');
     gymGuide.hidden=!state.gymGuide;
     if(state.gymGuide){
       gymGuide.classList.toggle('flat',!!state.flatGym);
@@ -606,6 +616,10 @@ export function createCityExpansion({go,showDialog,getEngine,observationEntry,in
     pins.hidden=!place||!!activeStudy||inLab||state.flying;
     action.hidden=transitAboard||observingCourt||!place||(!study&&!['agriculture','urban'].includes(place.kind))||!!activeStudy||inLab||state.flying;
     if(study&&!action.hidden)action.textContent=place.id==='observatory'&&state.mode==='walk'?'操作望遠鏡':study;
+    if(place?.kind==='flight'&&!action.hidden){
+      action.hidden=!!state.guiding||!!state.arriving||(!byId('building-use').hidden&&byId('building-use').dataset.equipment==='studyFlight');
+      action.textContent=getEngine()&&!state.roomUnavailable?'前往登艙':'平面備援 · 升空';
+    }
     if(place?.kind==='agriculture'&&!action.hidden)action.textContent='看番茄葉';
     if(place?.kind==='urban'){
       action.setAttribute('aria-controls','city-place-controls');
@@ -797,9 +811,10 @@ export function createCityExpansion({go,showDialog,getEngine,observationEntry,in
     if(!activeStudy)return;
     ++launchId;
     missingSky?.remove();missingSky=null;
-    const wasSky=activeStudy==='space';
+    const wasFlight=activeStudy==='flight',wasSky=activeStudy==='space';
+    if(wasFlight)studies.delete('flight');
     if(wasSky)onExitSky?.();
-    viewer.parentElement.classList.remove('sky-active');
+    viewer.parentElement.classList.remove('sky-active','flight-active');
     const opener=studyOpener;studyOpener=null;
     currentStage?.deactivate();currentStage=null;activeStudy=null;
     viewport.hidden=true;controls.hidden=true;delete controls.dataset.study;
@@ -808,7 +823,7 @@ export function createCityExpansion({go,showDialog,getEngine,observationEntry,in
     byId('view-poster').hidden=!!getEngine();
     getEngine()?.pause(false);
     onState();
-    if(returnFocus&&wasSky&&!document.fullscreenElement){
+    if(returnFocus&&(wasSky||wasFlight)&&!document.fullscreenElement){
       if(scopeScroll!=null)window.scrollTo({top:scopeScroll,behavior:'instant'});
       if(viewer.getBoundingClientRect().bottom<100||viewer.getBoundingClientRect().top>100)
         viewer.scrollIntoView({block:'start',behavior:'instant'});
@@ -837,31 +852,50 @@ export function createCityExpansion({go,showDialog,getEngine,observationEntry,in
   }
   async function enter(kind,opener=action){
     if(activeStudy)return;
-    if(kind==='space'&&!document.body.classList.contains('experiment-focus'))scopeScroll=window.scrollY;
+    if((kind==='space'||kind==='flight')&&!document.body.classList.contains('experiment-focus'))scopeScroll=window.scrollY;
     studyOpener=opener;
     stopButton.textContent='回到原處';
     activeStudy=kind;const id=++launchId;
     status.textContent='正在準備展項…';
     controls.dataset.study=kind;
     if(kind==='space')viewer.parentElement.classList.add('sky-active');
+    if(kind==='flight'){
+      viewer.parentElement.classList.add('flight-active');
+      stopButton.textContent='離開任務';
+    }
     viewport.hidden=false;controls.hidden=false;viewer.classList.add('city-studying');
-    byId('world').hidden=true;byId('view-poster').hidden=true;
+    byId('world').hidden=kind!=='flight'||!getEngine();byId('view-poster').hidden=true;
     getEngine()?.pause(true);onState();stopButton.focus({preventScroll:true});
+    if(kind==='flight'&&!document.fullscreenElement)
+      viewer.parentElement.scrollIntoView({block:'start',behavior:'instant'});
     try{
       if(!studies.has(kind)){
         const module=await studyModules[kind]();
         if(id!==launchId)return;
-        const mount=kind==='human'?module.humanStudy:module.spaceStudy;
+        const mount=kind==='flight'?module.flightStudy:kind==='human'?module.humanStudy:module.spaceStudy;
         studies.set(kind,mount({viewport,controls,reading,makeButton,focusStage,
+          flightHost:()=>getEngine()?.flightHost(),leave:()=>leave(true),
           studyAssets:(...args)=>getEngine()?.studyAssets?.(...args),topicResources:resources,appendExperimentSearch,onMode:kind==='space'?showSpaceView:undefined}));
       }
       if(id!==launchId)return;
       currentStage=studies.get(kind);
-      status.textContent=kind==='human'?'教學醫院・人體模型':'觀月台';
-      currentStage.activate(kind==='space'?'ground':undefined);
+      status.textContent=kind==='flight'?'太空中心':kind==='human'?'教學醫院・人體模型':'觀月台';
+      await currentStage.activate(kind==='space'?'ground':undefined);
+      if(id!==launchId)return;
       return currentStage;
     }catch{
       if(id!==launchId)return;
+      if(kind==='flight'){
+        currentStage?.deactivate();currentStage=null;studies.delete(kind);
+        status.textContent='太空中心 · 圖文備援';
+        missingSky=element('div',null,{id:'flight-missing'});
+        missingSky.append(element('p','飛行畫面未載入。越過 100 公里的卡門線，再往上約 300 公里，就到了示意太空站的軌道高度。從這裡能看到地平線彎成一道弧。',{role:'alert'}),
+          makeButton('閱讀宇宙知識卡',()=>resources('universe',stopButton)),makeButton('重試',()=>window.location.reload()));
+        viewport.append(missingSky);
+        if(!document.fullscreenElement)viewer.parentElement.scrollIntoView({block:'start',behavior:'instant'});
+        missingSky.querySelector('button').focus({preventScroll:true});
+        return;
+      }
       if(kind==='space'){
         currentStage?.deactivate();currentStage=null;
         studies.delete(kind);
@@ -883,6 +917,7 @@ export function createCityExpansion({go,showDialog,getEngine,observationEntry,in
   }
   function activatePlace(opener=action){
     const place=districtById.get(location);
+    if(place?.kind==='flight'&&getEngine()?.toStation(place.id,0,()=>enter('flight',opener)))return;
     if(studyTitles[place?.kind])enter(place.kind,opener);
     else if(place?.kind==='agriculture')reading.article(farmReadings.studyLeaf[1],opener,place.name);
     else if(place?.kind==='urban')toggleMenu('place',place.id==='wafer-hall'?opener:action,observedExhibit);
@@ -906,11 +941,13 @@ export function createCityExpansion({go,showDialog,getEngine,observationEntry,in
       if(place.kind==='urban')return place.fallbackPoster?{src:place.fallbackPoster,alt:place.id==='power-hall'?'虛構電力教學站：由原門走到燈具前看展示、沿原門回街':place.id==='wafer-hall'?'虛構晶圓館：原門和 1 至 8 號設備示意，走同一扇門回市政街':place.id==='aviation-terminal'?'航空區：由步道入口經等候點進公共等候室，再循原門返回':place.metro?'虛構捷運的市中心站、校園站與物理實驗樓路線示意':place.id==='cinema'?'電影院・2樓，放映區與座位的示意圖':place.name+'・示意圖'}:null;
       if(place.id==='hospital')return {src:'city/hospital-lobby.svg',alt:'衛教大廳示意：由街道跨入正門，中央是人體展示台；看完走原門回街道。'};
       const sources={ecology:'assets/ecology-profile-art.svg',human:'assets/human/body-cover.webp',
-        space:'assets/full-moon.jpg',agriculture:'city/pesticide-garden.webp'};
+        flight:'assets/full-moon.jpg',space:'assets/full-moon.jpg',agriculture:'city/pesticide-garden.webp'};
       return {src:sources[place.kind],alt:place.name+'・3D 無法載入時的圖文入口'};
     },
     openBodyCard(trigger){return reading.card(readingList[2][2],trigger,'體育館 · 1F 健身房');},
     openAtFixture(key,opener){
+      if(location==='spaceport'&&key==='studyBoard')return activatePlace(opener);
+      if(location==='spaceport'&&key==='studyFlight')return enter('flight',opener);
       if(location==='observatory'&&['studySky','studyNorth','studySouth'].includes(key))
         return enter('space',opener).then(study=>study?.open('ground',key==='studyNorth'?0:key==='studySouth'?180:undefined));
       if(location==='library'){

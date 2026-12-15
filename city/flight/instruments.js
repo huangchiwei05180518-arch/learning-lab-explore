@@ -1,0 +1,162 @@
+import {READY,ORBIT,DOCK,WINDOW,stations,clamp} from './journey.js';
+import {element} from '../reading.js?v=estuary-pilot';
+const sources=[
+  ['NASA · 阿波羅 11 號任務','https://www.nasa.gov/mission/apollo-11/'],
+  ['NASA 影像庫 · 第一節回收','https://images.nasa.gov/details/KSC-20240130-PH-KLS01_0111'],
+  ['NASA · 天空為什麼是藍色？','https://spaceplace.nasa.gov/blue-sky/en/'],
+  ['NASA · 大氣層與卡門線','https://science.nasa.gov/earth/earth-atmosphere/earths-atmosphere-a-multi-layered-cake/'],
+  ['ESA · 太空站的高度','https://www.esa.int/Science_Exploration/Human_and_Robotic_Exploration/International_Space_Station/Where_is_the_International_Space_Station'],
+  ['ESA · 太空站觀景窗','https://www.esa.int/Science_Exploration/Human_and_Robotic_Exploration/International_Space_Station/Cupola'],
+  ['NASA · 衛星怎麼留在軌道？','https://spaceplace.nasa.gov/how-orbits-work/en/'],
+  ['HYG 4.1 星表 · David Nash，CC BY-SA 4.0','https://github.com/astronexus/HYG-Database'],
+  ['Astronomy Engine · Don Cross，MIT','https://github.com/cosinekitty/astronomy']
+];
+const div=(name,text)=>element('div',text,{class:'mission-'+name});
+const text=(node,value)=>{if(node.textContent!==value)node.textContent=value;};
+const opacity=(node,value)=>{
+  if(node.opacity!==value){node.opacity=value;node.style.opacity=value.toFixed(3);}
+};
+const svgName='http://www.w3.org/2000/svg';
+function cupola(){
+  // Six angled panes around an unobstructed centre, drawn over the same
+  // moving surface. Only the frame is SVG. Every window looks into 3D.
+  function node(type,attrs){
+    const e=document.createElementNS(svgName,type);
+    for(const [key,value] of Object.entries(attrs))e.setAttribute(key,value);
+    return e;
+  }
+  const svg=node('svg',{class:'mission-port',viewBox:'0 0 760 560',preserveAspectRatio:'none','aria-hidden':'true'});
+  for(const [width,color] of [[28,'#072039'],[18,'#344b5e'],[13,'#162d40']]){
+    for(let i=0;i<6;i++){
+      const a=(i*60+30)*Math.PI/180;
+      const x=Math.sin(a),y=Math.cos(a);
+      svg.append(node('line',{x1:380+265*x,y1:280+189*y,x2:380+599*x,y2:280+432*y,stroke:color,'stroke-width':width}));
+    }
+    svg.append(node('ellipse',{cx:380,cy:280,rx:265,ry:189,stroke:color,'stroke-width':width,fill:'none'}));
+  }
+  for(let i=0;i<24;i++){
+    const a=i*Math.PI/12;
+    svg.append(node('circle',{cx:380+265*Math.sin(a),cy:280+189*Math.cos(a),r:3.6,fill:'#77899a'}));
+  }
+  return svg;
+}
+function account(reference){
+  const {name,latitude,longitude,epoch}=reference;
+  const instant=new Date(epoch).toISOString().slice(0,16).replace('T',' ');
+  return [
+    ['看窗外','拖曳畫面或用方向鍵轉動視角。按「跟隨」回到預設視線。停靠後用觀景窗的直線，比對弧形的地球邊緣。'],
+    ['從島上到太空','「潮汐一號」是島上原創的教學模型。分節和乘員艙的構想來自阿波羅任務，第一節另外回收的想法則參考獵鷹 9 號。'],
+    ['真實高度、壓縮旅程','高度表以公里顯示離地高度。地球採用平均半徑 6,371 公里的球體，視線以真實高度計算地平線。卡門線是常用分界，太空站示意高度約 400 公里。',
+      '為了方便觀察，時間已縮短，島嶼、飛船、太空站的大小、彼此間距和移動軌跡都採用示意比例。這裡省略了繞行和回收的部分過程。'],
+    ['星空和觀月台','起點沿用觀月台最後一次觀測設定。'+name+'（緯度 '+latitude+'°，經度 '+longitude+'°），世界時 '+instant+' UTC。',
+      '星星依星表和時間定位，日月方向隨觀測高度更新。用起點的經緯度垂直比較，方便辨認同一片天。星點加亮、白晝光照、雲況和地表示意都為了看清變化。'],
+    ['操作','空白鍵可暫停或繼續。用「跳站」前往下一個里程碑，用「返航」回島。按 Esc 可立即離開任務。']
+  ];
+}
+export function instruments({viewport,controls,makeButton},actions,assets){
+  const hud=element('div',null,{id:'mission',class:'mission flight-running',tabindex:'0',role:'group',
+    'aria-label':'潮汐一號飛行視角，拖曳或使用方向鍵轉動，空白鍵暫停，Esc 離開'});
+  const footer=div('controls');
+  const launch=makeButton('登艙中',actions.primary,{id:'flight-go'});
+  const speed=makeButton('1×',actions.speed,{id:'flight-speed'});
+  const jumps=makeButton('跳站',()=>toggle('stops'),{id:'flight-jump','aria-expanded':'false','aria-controls':'flight-panel'});
+  const back=makeButton('返航',actions.back,{id:'flight-back'});
+  const mode=makeButton('舷窗',actions.view,{id:'flight-mode'});
+  const info=makeButton('說明',()=>toggle('info'),{id:'flight-info','aria-expanded':'false','aria-controls':'flight-panel'});
+  const reset=makeButton('跟隨',actions.reset,{id:'flight-reset'});reset.hidden=true;
+  const corners=div('corners'),mask=div('mask'),port=cupola();
+  const horizon=div('horizon');horizon.hidden=true;
+  horizon.append(element('span','水平參考線'));
+  const readout=div('reading'),dist=element('b'),caption=element('small','離地高度'),scale=element('span','時間已壓縮');
+  const number=document.createTextNode('0');dist.append(number,element('i',' km'));
+  readout.append(caption,dist,scale);
+  const rail=div('meter'),marker=element('u');
+  const track=element('i');track.append(marker);
+  rail.append(track,...['太空站 400','卡門線 100','島嶼 0'].map(v=>element('span',v)));
+  const group=div('bar');group.append(mode,info);
+  const feedback=div('text'),explain=div('caption'),count=div('count');
+  const title=element('strong',null,{'aria-live':'polite'}),sentence=element('p'),hint=element('small');
+  explain.append(title,sentence,hint);feedback.append(explain,count);
+  const panel=div('drawer');panel.hidden=true;panel.id='flight-panel';
+  const close=makeButton('關閉',()=>toggle(''),{id:'flight-close'});
+  const section=element('header'),heading=element('strong');
+  const notes=div('notes'),hops=div('stops');
+  const stationButtons=stations.map(([t,name])=>{
+    const button=makeButton(name,()=>{toggle('',false);actions.jump(t);hud.focus({preventScroll:true});},{'data-station':t});
+    hops.append(button);
+    return [t,button];
+  });
+  const exit=makeButton('離開任務，回到塔下',actions.exit,{id:'flight-exit'});
+  section.append(heading,close);panel.append(section,hops,notes);
+  for(const [h,...paragraphs] of account(assets.reference))notes.append(element('h3',h),...paragraphs.map(p=>element('p',p)));
+  const links=element('ul');
+  for(const [label,href] of sources){
+    const item=element('li');item.append(element('a',label,{href,target:'_blank',rel:'noopener noreferrer'}));links.append(item);
+  }
+  notes.append(element('h3','參考資料'),links,exit);
+  hud.append(mask,port,horizon,corners,rail,readout,group,feedback,reset,panel);
+  footer.append(launch,speed,jumps,back);
+  viewport.append(hud);controls.append(footer);
+  let drawer='',state,flat=false,angle=false,looked=false;
+  function toggle(key,focus=true){
+    const previous=drawer;
+    drawer=key===previous?'':key;
+    panel.hidden=!drawer;
+    const jumpsOpen=drawer==='stops';
+    info.setAttribute('aria-expanded',String(drawer==='info'));
+    jumps.setAttribute('aria-expanded',String(jumpsOpen));
+    hops.hidden=!jumpsOpen;notes.hidden=jumpsOpen;
+    heading.textContent=jumpsOpen?'快轉到下一站':'飛行手冊';
+    if(drawer){
+      for(const [t,button] of stationButtons)button.disabled=state.t>=t;
+      panel.scrollTop=0;
+      close.focus({preventScroll:true});
+    }else if(focus)(previous==='stops'?jumps:info).focus({preventScroll:true});
+    actions.menu(!!drawer);
+  }
+  function update(v,pose,look){
+    state=v;
+    const {t,h,done,back:home,paused,held}=v;
+    const atWindow=t===WINDOW&&!home;
+    const label=flat?'平面備援':!assets.rows?'星表未載入':v.skip?'快轉中':'時間已壓縮';
+    text(scale,label);
+    text(title,v.label);text(sentence,v.note);
+    text(hint,flat?'3D 暫時無法顯示，以下為平面示意。':
+      atWindow?'拖曳轉向 · '+(looked?'跟隨可回到地平線':'比較弧線和直線'):
+      done?'任務結束':t===READY?'準備好後按「開始倒數」':t>=0&&!home?'拖曳轉動視角 · 尺寸為示意':'');
+    hint.hidden=!hint.textContent;
+    const digits=h>0&&h<1?3:h>0&&h<10?2:h>0&&h<400?1:0;
+    text(number,h.toFixed(digits));
+    marker.style.height=clamp(h/400)*100+'%';
+    const countdown=t<0&&t>READY&&!home;
+    count.hidden=!countdown;if(countdown)text(count,String(Math.ceil(-t)));
+    const labelGo=done?'回到塔下':held?
+      t===READY?'開始倒數':t===ORBIT?'停靠太空站':t===DOCK?'到觀景窗':atWindow?(angle?'顯示直線':'收起直線'):'繼續飛行':
+      paused?'繼續':'暫停';
+    text(launch,labelGo);
+    text(speed,'加速 '+v.speed+'×');
+    speed.setAttribute('aria-label','調整速度，目前 '+v.speed+' 倍');
+    text(back,done?'再飛一次':home?'回島':'返航');
+    back.setAttribute('aria-label',done?'再飛一次':home?'立即回島':'返回島上');
+    jumps.hidden=home||t===WINDOW;
+    speed.hidden=done||atWindow;
+    mode.hidden=flat||home||t<0||t>=ORBIT;
+    text(mode,look.window?'外觀':'舷窗');
+    reset.hidden=!looked||flat||home;
+    rail.hidden=t>=ORBIT&&(!home||v.progress<.17)||done;
+    horizon.hidden=!atWindow||angle||looked;
+    horizon.style.top='50%';
+    opacity(mask,pose?.cockpit||0);
+    opacity(port,pose?.cupola||0);
+    hud.dataset.state=done?'landed':home?'return':t===READY?'ready':atWindow?'window':t===DOCK?'docked':t===ORBIT?'orbit':t<READY?'board':t<0?'countdown':'ascent';
+    hud.dataset.altitude=h.toFixed(4);
+    hud.dataset.time=t.toFixed(4);
+    hud.dataset.paused=String(paused);
+  }
+  return {hud,update,get menu(){return drawer;},
+    close(){if(drawer)toggle('');},
+    pan(on){looked=on;},toggleLine(){angle=!angle;},
+    fallback(){flat=true;hud.dataset.view='flat';},
+    dispose(){hud.remove();footer.remove();}
+  };
+}

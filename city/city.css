@@ -753,3 +753,19 @@ body:has(.scene.scene-expanded){overflow:hidden}
   padding:clamp(60px,10vh,108px) 18px 12px;gap:1em;color:#fff;background:#102c3b}
 #sky-missing p,#sky-missing .city-study-row{max-width:25rem}
 #sky-missing button{color:#12373b;background:#d5f5ee}
+
+/* Reserve the mission surface before fetching the optional flight UI. */
+.scene.flight-active,.scene.flight-active:is(:fullscreen,.scene-expanded){
+  display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;
+  height:min(98dvh,993px);background:#071925;color:#f3fafc
+}
+.scene.flight-active:is(:fullscreen,.scene-expanded){height:100dvh}
+.scene.flight-active #viewer{height:100%;min-height:0;max-height:none;background:#071925}
+.scene.flight-active #city-study-controls{max-height:none;min-height:66px;background:#0c2633;overflow:visible}
+.scene.flight-active #city-study-view{z-index:2;background:transparent}
+.scene.flight-active .city-study-header{color:#e1f0f5;background:#0c2633}
+.scene.flight-active .city-study-header button{background:#123d51;color:white}
+.scene.flight-active .city-study-loading{color:#d9f1ff}
+#flight-missing{position:absolute;inset:58px 0 0;overflow:auto;padding:12px;color:#f3f7fb;background:#122d42}
+#flight-missing p{max-width:40em;line-height:1.7;color:#f0fbff}
+#flight-missing button{padding:9px;margin:4px;min-height:44px;color:white;background:#225168;border:1px solid #739896;border-radius:8px}

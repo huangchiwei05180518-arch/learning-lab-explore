@@ -314,6 +314,48 @@ python checks/island/observatory.py --width 1920 --only links --out /tmp/island-
 
 靜態頁頁尾指向程式版本。先提交測過的程式，再用 `python checks/island/stamp.py --write` 在乾淨工作樹產生版本連結，另提交只含頁尾的部署版。同版重驗後才發布。執行 `python checks/island/stamp.py` 可比對目前網站與連結的版本是否只相差頁尾。
 
+## 第 11 批　從島嶼走到發射場，升到太空站
+
+從 [太空中心](../../knowledge-city.html?place=spaceport) 入場。在地圖找「航太探索」，或在觀月台打開「觀察」選「步行到太空中心」。入口的「前往登艙」會沿現場走道經過大廳，再到登艙塔。用「下一步」或 F 可改走七站導覽。用「互動」或 E 試試設備。
+
+| 位置 | 動作 | 可觀察的變化 |
+| --- | --- | --- |
+| 任務控制室 | 比對兩個高度 | 先找離地 100 公里的卡門線，再找約 400 公里的軌道 |
+| 太空衣架 | 檢查通話 | 看地面端文字回覆和耳機訊號 |
+| 返回艙剖面 | 試看舷窗 | 比較座椅、艙壁和弧形地平線的位置 |
+| 發射場 | 抬頭看橘塔 | 比對登艙橋與上方的乘員艙 |
+| 第一節模型 | 展開、收起支腳 | 找到另行回收的部位 |
+| 登艙電梯 | 上樓、開始倒數 | 經過棧橋，從舷窗認出大廳。升空後可拖動視角 |
+| 回到塔下 | 走回太空中心門口 | 接回原本的步行路線，或直接從塔下開「觀察」步行回觀月台 |
+
+升空途中可暫停、加速、切換舷窗、快轉到下一站或返航。到站後請按「停靠太空站」與「到觀景窗」。在視野中央開關水平直線，看地球邊緣如何往左右兩側彎下。拖曳後按「跟隨」可復原視角。Esc 離開任務，左上角可直接回廣場。3D 失效時顯示有標記的平面圖，星表無法下載時保留實際缺星狀態。
+
+### 比例、參考與位置
+
+- 原創模型「潮汐一號」採用[阿波羅任務](https://www.nasa.gov/mission/apollo-11/)的分節、載人與返回架構。可對照 NASA 的[登艙塔](https://images.nasa.gov/details/S69-27915)、[任務控制室](https://images.nasa.gov/details/KSC-20170606-PH_SWW01_0002)和[回收第一節](https://images.nasa.gov/details/KSC-20240130-PH-KLS01_0111)。站體參考 ESA [軌道高度](https://www.esa.int/Science_Exploration/Human_and_Robotic_Exploration/International_Space_Station/Where_is_the_International_Space_Station)與[觀景窗](https://www.esa.int/Science_Exploration/Human_and_Robotic_Exploration/International_Space_Station/Cupola)。照片僅供比對。島上的位置、外觀、內裝和通行範圍都是教學設計。
+- [卡門線和大氣層](https://science.nasa.gov/earth/earth-atmosphere/earths-atmosphere-a-multi-layered-cake/)、[為什麼天空是藍色的](https://spaceplace.nasa.gov/blue-sky/en/)與[衛星軌道](https://spaceplace.nasa.gov/how-orbits-work/en/)可在手冊查閱。飛行時間、動線、模型比例與天氣經過簡化，第一節的獨立回收只展示分離與地面支腳操作。高度表使用公里，地球平均半徑採 6,371 公里。地平線俯角由球面相切關係求出。400 公里處約 19.8°。
+- 觀月台上次的 UTC 和經緯度只留在本頁記憶體。兩處使用相同的 Astronomy Engine 和 HYG 4.1。飛行時以出發地上空作垂直比較，依時間及高度更新日月和恆星方向。圖面採白天曝光，星點加亮，雲層與光照為示意。地球貼圖來自站上既有的 `assets/space/orbit/earth.webp`。
+- `architecture/sites.js` 的 `spaceCentre` 依附觀月台，管理腹地、入口、屋頂、塔座、展示位置及著陸點。`port-plan.js` 提供現場設備、碰撞、操作範圍與步行節點。`visits.js` 以觀月台的區域座標避開望遠鏡，再串接兩端的步行節點。地下捷運與地面街區分層判定。調整相對方位時須連同地勢和兩地之間的轉折點複驗。塔內高度、艙體造型、門洞細節、鏡頭偏移、站體和飛行分鏡仍由模型及程式決定。
+- 廣場不下載任務模組。太空中心近景按街區載入，登艙才取用飛行程式、樣式、地球圖和星表。使用同一個 WebGL 畫布，借用發射場幾何。離開任務會歸還模型、還原渲染設定，釋放目標緩衝、貼圖和軌道物件。離開街區才卸載地面設備。靜態模組與瀏覽器 HTTP 快取不計入 24 MiB 活躍場景上限。
+- 量測分開記錄回應本文、場景資產估計值、WebGL 配置、JS 堆與 Linux 繪圖程序 RSS。場景上限含基礎場景、遠近模型、建造暫存、星表及飛行離屏緩衝。瀏覽器基礎開銷、驅動與螢幕合成不在這個上限內。390 × 844 是 Chromium 觸控模擬，實體手機另驗。
+
+### 重跑
+
+```sh
+# ESBUILD 指向 esbuild 0.25.12。要重建時省略 --check
+node checks/island/sky-assets.mjs --check
+node checks/island/flight-assets.mjs --check
+node checks/island/spaceport.mjs
+node checks/island/journey.mjs
+python checks/island/flight.py --width 390 --out /tmp/island-flight
+python checks/island/flight.py --width 320 --only tour --out /tmp/island-flight
+python checks/island/flight.py --width 1920 --only tour --out /tmp/island-flight
+# 加 --url 和完整 knowledge-city.html 網址可測正式站
+```
+
+
+[本機預算紀錄](proof/11-budget.json)與[三趟往返事件](proof/11-flight-memory.json)取自 390 × 844 模擬。正式站部署後重新開啟冷快取量測，兩組數字分開保留。
+
 ## 搬動與擴建
 
 位置設定在 `city/architecture/`，只用於場景，沿用資料庫的地點 ID。完整移動街段可改 `sites.js` 的 `frontage`，移動其中一組建築可改 `fire`、`mall`、`civic`、`marketSite`、`gridHall` 或 `waferLab`。設計圖仍使用原有的座標，固定 `origin`，修改 `position: [x,z]`、`heading`（繞 Y 軸的弧度）和 `scale`（平面等比）。旋轉前先看正門方向，圖面正面向 +Z。改樓高須另配樓梯及樓板。新區域如有路網連接、上下層與舊設施重疊，要另外驗收。
