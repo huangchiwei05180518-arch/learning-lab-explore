@@ -534,6 +534,23 @@ body:has(.scene.scene-expanded){overflow:hidden}
       margin:0 9px 9px;flex:0 0 auto}
 }
 
+/* Rotating with a guide open must still leave two rows for movement.
+   Reserve a scrollable column instead of shrinking the camera vertically. */
+@media (orientation:landscape) and (max-height:540px) and (min-width:480px){
+  #city-scene:is(:fullscreen,.scene-expanded):has(#viewer :is(#building-visit,#building-use):not([hidden]))
+    :is(#city-place-controls:not([data-city-open-exhibit]),#city-map):not([hidden]){
+      position:absolute;inset:8px 8px 8px auto;margin:0;width:calc(var(--guide-column) - 8px);
+      max-width:none;max-height:none;overflow:auto;align-content:start;padding-inline:9px}
+  #city-scene:is(:fullscreen,.scene-expanded):has(#viewer :is(#building-visit,#building-use):not([hidden]))
+    :is(#city-place-controls,#city-map) .city-drawer-head button{min-height:44px}
+  #city-scene:is(:fullscreen,.scene-expanded):has(#viewer :is(#building-visit,#building-use):not([hidden]))
+    :is(#city-place-controls,#city-map) .city-drawer-head{flex-wrap:wrap}
+  #city-scene:is(:fullscreen,.scene-expanded):has(#viewer :is(#building-visit,#building-use):not([hidden])):has(
+    > :is(#city-place-controls:not([data-city-open-exhibit]),#city-map):not([hidden])){
+      --guide-column:min(340px,37vw,100vw - 312px);
+      box-sizing:border-box;padding-inline-end:var(--guide-column)}
+}
+
 /* The guided walk uses the existing wayfinding strip outside the camera.
    Two lines fit a complete observation even on a narrow phone. */
 #campus-wayfinding.guided{min-height:46px;justify-content:flex-start;
@@ -644,8 +661,9 @@ body:has(.scene.scene-expanded){overflow:hidden}
 .sky-active #city-study-controls .city-study-return{background:#0b2536}
 .sky-active #city-study-controls #sky-site{background:#d5f5ee;color:#12373b;border-color:#abdfd4;font-size:1rem;max-width:8em}
 .sky-active #city-study-controls #sky-pin{font-size:.8rem;padding-inline:8px}
-.sky-active :focus-visible{outline:2px solid var(--gold);outline-offset:2px}
-.sky-active a,.sky-active a:visited{color:var(--mint);text-underline-offset:3px}
+.sky-active :is(#viewer,#city-study-controls) :focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.sky-active #city-study-controls a:any-link{color:var(--mint);text-underline-offset:3px}
+.sky-active #exhibit a:any-link:not(.action-button){color:#12564e;text-decoration:underline;text-underline-offset:3px}
 .sky-active .city-resources{font-size:.84rem;min-height:44px}
 .sky-locations,.sky-readout,.sky-settings,.sky-ticks,.sky-moves,.sky-moon-info,.sky-steps{
   display:flex;align-items:center;gap:6px;flex-wrap:wrap}

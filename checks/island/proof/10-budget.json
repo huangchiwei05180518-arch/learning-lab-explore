@@ -6,15 +6,15 @@
   "dpr": 2,
   "site": {
     "changed": 54,
-    "bytes": 1046950,
-    "net": 284699,
+    "bytes": 1048449,
+    "net": 286198,
     "largest": 162073,
     "name": "unified-search-data.js"
   },
   "first": {
     "requests": 102,
-    "gzip": 865450,
-    "decoded": 3178207
+    "gzip": 865751,
+    "decoded": 3179706
   },
   "stops": {
     "enter-sky": {

@@ -350,6 +350,9 @@ def operate(p,dest):
     press(p,'button:text-is("讀月相知識卡")')
     q('#exhibit[open]').wait_for()
     assert '月相' in q('#exhibit-title').inner_text()
+    # Credits in the light reading dialog must not inherit the dark sky theme.
+    credits=q('#exhibit figcaption a[href]')
+    assert credits.count() and credits.first.evaluate("a=>getComputedStyle(a).color")=='rgb(18, 86, 78)'
     save(p,dest,'reading')
     if touch(p):press(p,'#close-exhibit')
     else:p.keyboard.press('Escape')

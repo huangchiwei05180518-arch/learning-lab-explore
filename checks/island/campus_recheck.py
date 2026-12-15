@@ -6,7 +6,7 @@ from pathlib import Path
 import shutil
 from browser import (new_page, settle, GUIDE, USE, act, follow, plaza, visible_controls, pose,
                      server, sync_playwright)
-from campus import at, press, save, touch, view
+from campus import at, close, press, save, title, touch, view
 from rooms import wait_area
 from visitor import hit
 
@@ -71,6 +71,39 @@ def from_panel(p, dest, tag, *, keyboard=False):
        ![s,'停下來','靠近走道再試'].includes(document.querySelector('#building-visit').innerText)""",
                         arg=label, timeout=45000)
     settle(p)
+
+
+def rotate_with_loan(p, dest):
+    """Hit the actual C03 card, not the entrance button above it, after rotating."""
+    g = p.locator
+    fullscreen = '#scene-fullscreen'
+    initial = p.viewport_size
+    width = initial['width']
+    entry = pose(p)
+    press(p, fullscreen)
+    g(fullscreen + "[aria-pressed='true']").wait_for()
+    press(p, OBS)
+    settle(p)
+    assert g(PANEL).is_visible()
+    p.set_viewport_size({'width': 568 if width == 320 else 844, 'height': width})
+    settle(p)
+    for selector in (GUIDE, USE, '#plaza', fullscreen, OBS, '#return-to-entry',
+                     '#city-map-toggle', '.pad button:first-child', '.pad button:last-child'):
+        hit(p, selector)
+    assert g(PANEL).evaluate("el=>el.scrollWidth<=el.clientWidth")
+    save(p, dest, 'landscape-guide')
+    g(USE).tap()
+    title(p)
+    close(p)
+    p.set_viewport_size(initial)
+    settle(p)
+    if g(PANEL).is_visible():
+        press(p, PANEL + ' button[aria-label="關閉觀察選單"]')
+    press(p, fullscreen)
+    g(fullscreen + "[aria-pressed='true']").wait_for(state='hidden')
+    view(p)
+    assert pose(p) == entry
+    print('PASS', width, 'rotate, read C03, restore', flush=True)
 
 
 def tour(browser, url, width, dest):
@@ -151,6 +184,8 @@ def tour(browser, url, width, dest):
         assert '讀借來的 C03' in g(USE).inner_text()
         layout(p,[GUIDE,USE])
         save(p,dest,'borrowed')
+        if touch(p):
+            rotate_with_loan(p, dest)
         from_panel(p,dest,'loan-with-guide')
         assert g(USE).get_attribute('data-equipment')=='libraryShade'
         follow(p);act(p,'e')
