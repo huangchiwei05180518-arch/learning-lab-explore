@@ -18,7 +18,7 @@ import {forecourtRestNote} from './forecourt-rest.js?v=city-forecourt-rest-1';
 import {centerWayNote} from './center-wayfinding.js?v=city-ground-1';
 import {campusWayNote} from './campus-wayfinding.js?v=city-campus-way-1';
 import {halls as rooms, hallAt, plazaSigns} from './places.js?v=island-streets-1';
-import {setupFullscreen} from './fullscreen.js?v=city-terrain-1';
+import {setupFullscreen} from './fullscreen.js?v=island-walk-1';
 import {createCityExpansion} from './expansion.js?v=island-streets-1';
 
 const $=id=>document.getElementById(id);
@@ -35,8 +35,7 @@ viewer.append(busView);
 const lead=document.querySelector('.city-title>p'),originalLead=lead?.textContent;
 const touchGuide=matchMedia('(pointer:coarse)').matches;
 const walkLead=touchGuide?'按「下一步」走到下一站，再按一次可停下。靠近設備按「互動」。也可長按箭頭走動，拖曳轉向。':'按 F 走到下一站，再按一次可停下。靠近設備按 E 互動。也可用方向鍵走動、拖曳轉向，從地圖直達其他地點。';
-campusWay.setAttribute('role','status');
-campusWay.setAttribute('aria-atomic','true');
+const walkNext=$('walk-next'),walkMeter=$('walk-meter'),walkProgress=$('walk-progress'),walkPercent=$('walk-percent');
 const readingDock=$('campus-reading-dock'),readingOpen=$('campus-reading-open');
 const stationName=id=>metroStations.find(s=>s.id===id)?.name||islandPlatforms.find(s=>s.id===id)?.name||'';
 const dialog=$('exhibit'),body=$('exhibit-body'), locationLabel=$('location'),help=$('view-help');
@@ -118,7 +117,15 @@ document.addEventListener('click',event=>{
 });
 setupFullscreen($('city-scene'),$('scene-fullscreen'),dialog,document,()=>{
   if(!canvas.hidden)canvas.focus({preventScroll:true});
-});
+},fitWalk);
+function fitWalk(){
+  if(expansion.active||cameraMode||dialog.open||document.fullscreenElement||
+     viewer.parentElement.classList.contains('scene-expanded'))return;
+  const bounds=viewer.getBoundingClientRect();
+  if(bounds.top<0||bounds.top>innerHeight*.6||bounds.bottom+campusWay.offsetHeight>innerHeight){
+    viewer.scrollIntoView({block:'start',behavior:'instant'});
+  }
+}
 const fallbackKey='knowledge-city-place-v1';
 let engine=null,state={mode:'overview',hall:'plaza',near:null}, activeExhibit='',opener=null,interacted=false;
 const expansion=createCityExpansion({go:visitPlace,showDialog,getEngine:()=>engine,observationEntry,initialWater,appendExperimentSearch,
@@ -159,6 +166,7 @@ returnToEntry.addEventListener('click',()=>{
   }else visitPlace(entry);
 });
 function showState(next){
+  const departing=next.path&&!state.path;
   state=next;
   // A direct experiment link can start before the lab's lazy shell arrives.
   // Hand the reader the same article fallback if that separate request fails.
@@ -214,17 +222,40 @@ function showState(next){
   if(lead)setText(lead,!engine&&!booting?'圖文備援｜3D 未載入。點選場館或開啟地圖直達，再點展項操作。'
     :guided?walkLead:originalLead);
   const learned=!cameraMode&&!expansion.active&&next.arrival;
-  const gateHint=next.connection&&next.district==='metro-campus'&&!next.guiding?
-    '往校園選「步行到學校」，搭捷運選「過藍色校門」下樓。':'';
+  const path=guided&&next.path;
+  const gateHint=next.connection&&next.gate===1&&!next.guiding?
+    '選「步行到學校」走地面步道。':'';
+  const museum=next.inRoom==='museum'&&!focused&&!cameraMode&&!expansion.active&&!next.roomUnavailable;
+  const entrance=museum&&!next.arriving?(next.near?'眼前是《迴帶》。':'往展廳深處走，找《迴帶》。'):'';
   const wayNote=next.inspection||learned||gateHint||((!cameraMode&&!expansion.active&&(readingNote(next.readingNook)||fireLookoutNote(next.fireLookout)||museumShadowNote(next.museumShadow)))||previousWay);
   readingDock.hidden=!engine||!!cameraMode||expansion.active||next.readingNook!=='read';
   campusWay.classList.toggle('market-note',!!(next.market||next.court));
-  const cue=(next.door?'你在'+rooms[next.door].name+'門外，身後是中央廣場。往前走可進館。':'')||wayNote||(guided?(next.roomUnavailable?'可以先按「觀察」閱讀，或重試載入室內。':
+  // A walk in progress owns the strip even when it passes another route.
+  const cue=path?path.label:(next.door?'你在'+rooms[next.door].name+'門外，身後是中央廣場。':'')||wayNote||entrance||(guided?(next.roomUnavailable?'可以先按「觀察」閱讀，或重試載入室內。':
     waiting?'正在準備導覽，載入後可以跟著走。':next.guiding?'沿著走道前進，隨時可以停下來。':
     touchGuide?'按「下一步」跟著走，也能用箭頭自由探索。':'按 F 跟著走，也能用方向鍵自由探索。'):'');
   campusWay.classList.toggle('guided',!!(guided||learned));
   campusWay.classList.toggle('arrived',!!learned);
-  setText($('walking-cue'),cue);campusWay.hidden=!cue;
+  // Give the station, gate and museum a visible next action alongside
+  // the observation. The live region stays quiet as the percentage changes.
+  const suggestion=!cue||path||cameraMode||expansion.active||next.inspection||next.flying?''
+    :next.door?'往前走，或按「進入'+rooms[next.door].name+'」。'
+    :museum?(next.near?'按「近看《迴帶》」觀察細節。':'按「出館」回到門口。')
+    :rail&&!aboard?railNote
+    :next.gate===2?'沿樓梯下到 B1 月台。'
+    :gateHint?'搭捷運先過藍色校門，再下樓。'
+    :next.subway==='B1'?'沿青綠色標記走到候車區。'
+    :next.subway==='樓梯'?'往下到 B1，往上回街道。':'';
+  setText($('walking-cue'),cue);
+  setText(walkNext,suggestion);
+  walkNext.hidden=!suggestion;
+  walkMeter.hidden=!path;
+  if(path){
+    if(walkProgress.value!==path.percent)walkProgress.value=path.percent;
+    setText(walkPercent,path.percent+'%');
+  }
+  campusWay.hidden=!cue;
+  if(departing)requestAnimationFrame(fitWalk);
   viewer.classList.toggle('walking',!overview);
   viewer.classList.toggle('lab-active',!!cameraMode);
   $('scene-tools').hidden=!!cameraMode||expansion.active;locationLabel.parentElement.hidden=!!cameraMode||expansion.active;
@@ -327,10 +358,7 @@ function go(id,fromDirectory=false){
   else showState(id==='plaza'?{mode:'overview',hall:'plaza',near:null}:rooms[id]
     ?{mode:'still',hall:id,near:id}:id==='market'?{mode:'still',hall:'plaza',near:null,district:'clothing-shop',market:'entry'}
     :{mode:'still',hall:'plaza',near:null,district:id});
-  if(fromDirectory && (viewer.getBoundingClientRect().top<0 || viewer.getBoundingClientRect().top>innerHeight*.6 ||
-    viewer.getBoundingClientRect().bottom+campusWay.offsetHeight>innerHeight)){
-    viewer.scrollIntoView({block:'start',behavior:'instant'});
-  }
+  if(fromDirectory)fitWalk();
   const target=state.near||shadowReady()?nearButton:state.mode==='overview'?markers.querySelector('button'):engine?canvas:expansion.place?.kind==='urban'?$('city-place-action'):$('location');
   target.focus({preventScroll:true});
   return true;
@@ -806,7 +834,8 @@ function alignPlaza(){
 alignPlaza();
 if(typeof ResizeObserver==='function')new ResizeObserver(alignPlaza).observe(viewer);
 showState(state);
-if(!initialExhibit&&!observationEntry&&!returnSnapshot&&readPlace())go(readPlace());
+const initialPlace=readPlace();
+if(!initialExhibit&&!observationEntry&&!returnSnapshot&&initialPlace)go(initialPlace,initialPlace!=='plaza');
 else if(initialExhibit==='wafer-hall')go('wafer-hall');
 else if(observationEntry)go(observationEntry.id);
 else if(saved?.mode==='still' && rooms[saved.hall])showState({mode:'still',hall:saved.hall,near:saved.hall});

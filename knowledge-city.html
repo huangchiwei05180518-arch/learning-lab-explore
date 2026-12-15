@@ -8,12 +8,13 @@
   <meta name="description" content="從中央廣場走進實驗樓、美術館、博物館、教學醫院和臺灣生態步道，也能從觀月台飛往太陽系。">
   <link rel="stylesheet" href="quantum.css">
   <link rel="stylesheet" href="article-card-return.css">
-  <link rel="stylesheet" href="city/city.css?v=island-lift-1">
+  <link rel="stylesheet" href="city/city.css?v=island-walk-1">
   <link rel="stylesheet" href="city/overlay.css?v=city-wafer-overlay-1">
   <link rel="stylesheet" href="city/wafer-line.css?v=city-wafer-line-1-probe-compact-1">
   <link rel="stylesheet" href="city/wafer-line-expose.css?v=wafer-inspection-card-1">
   <script type="importmap">
     {"imports":{
+      "./city/sky-study.min.js?v=island-lift-1":"./city/sky-study.min.js?v=island-walk-1",
       "./city/sky-frame.js":"./city/sky-frame.js?v=island-lift-1",
       "./city/terrain.js?v=city-seabed-2":"./city/terrain.js?v=island-lift-1",
       "three":"./vendor/three.module.js",
@@ -38,7 +39,7 @@
       "./city/architecture/station-coach.js":"./city/architecture/station-coach.js?v=island-transit-1",
       "./city/architecture/station-studio.js":"./city/architecture/station-studio.js?v=island-transit-2",
       "./city/architecture/studio.js":"./city/architecture/studio.js?v=island-station-1",
-      "./city/architecture/visits.js":"./city/architecture/visits.js?v=island-lift-1",
+      "./city/architecture/visits.js":"./city/architecture/visits.js?v=island-walk-1",
       "./city/campus-wayfinding.js?v=city-campus-way-1":"./city/campus-wayfinding.js?v=island-transit-1",
       "./city/center-wayfinding.js?v=city-ground-1":"./city/center-wayfinding.js?v=island-transit-1",
       "./city/district-world.js?v=island-streets-1":"./city/district-world.js?v=island-lift-1",
@@ -56,7 +57,7 @@
       "./city/software.js":"./city/software.js?v=island-station-1",
       "./city/software.js?v=island-streets-1":"./city/software.js?v=island-station-1",
       "./city/station-line.js":"./city/station-line.js?v=island-transit-1",
-      "./city/walk.js?v=island-streets-1":"./city/walk.js?v=island-lift-1",
+      "./city/walk.js?v=island-streets-1":"./city/walk.js?v=island-walk-1",
       "./city/world.js?v=island-streets-1":"./city/world.js?v=island-campus-1",
       "./city/world.js?v=ribbon-edge-1":"./city/world.js?v=island-campus-1"
     }}
@@ -70,7 +71,7 @@
   <script src="content-route-data.js" defer></script><script src="article-card-return.js" defer></script>
   <script src="experiment-search-return.js?v=island-station-1" defer></script>
   <link rel="stylesheet" href="city/first-route.css">
-  <script type="module" src="city/city.js?v=island-meridian-1"></script>
+  <script type="module" src="city/city.js?v=island-walk-1"></script>
   <link rel="stylesheet" href="city/power/embed/city-station.css?v=city-power-compact-1">
   <link rel="stylesheet" href="city/shadow/embed.css?v=city-museum-shadow-1-short-1">
   <link rel="stylesheet" href="city/island-handoff.css">
@@ -175,7 +176,15 @@
           </div>
         </div>
       </div>
-      <div class="scene-tools" id="campus-wayfinding" hidden><span id="walking-cue"></span></div>
+      <div class="scene-tools" id="campus-wayfinding" hidden>
+        <div id="walk-lines" role="status" aria-atomic="true">
+          <span id="walking-cue"></span><span id="walk-next" hidden></span>
+        </div>
+        <div id="walk-meter" hidden>
+          <progress id="walk-progress" aria-label="這一段的步行進度" value="0" max="100"></progress>
+          <span id="walk-percent" aria-hidden="true"></span>
+        </div>
+      </div>
       <div class="scene-tools" id="campus-reading-dock" hidden><button type="button" class="action-button" id="campus-reading-open" aria-haspopup="dialog" aria-controls="exhibit">讀 B02</button></div>
       <section class="city-lab" id="city-lab" aria-labelledby="lab-name" hidden>
         <h2 id="lab-name" class="lab-sr-only">電子雙縫實驗</h2>

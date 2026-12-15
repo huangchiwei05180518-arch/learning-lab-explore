@@ -128,10 +128,13 @@ def tour(browser, url, width, dest):
         hit(p, NOTE)
         layout(p, [GUIDE, '#rail-direction'])
         assert p.evaluate("""()=>{
-          const e=document.querySelector('#walking-cue'), r=e.parentElement.getBoundingClientRect();
-          const t=document.createRange();t.selectNodeContents(e);const text=t.getBoundingClientRect();
-          return text.left-r.left>=10&&text.right<r.right&&text.top>r.top&&text.bottom<r.bottom&&
-            e.scrollWidth<=e.clientWidth+1;
+          const r=document.querySelector('#campus-wayfinding').getBoundingClientRect();
+          return ['#walking-cue','#walk-next'].every(id=>{
+            const e=document.querySelector(id);
+            const t=document.createRange();t.selectNodeContents(e);const text=t.getBoundingClientRect();
+            return text.height>12&&text.left-r.left>=10&&text.right<r.right&&text.top>r.top&&
+              text.bottom<r.bottom&&text.bottom<=innerHeight&&e.scrollWidth<=e.clientWidth+1;
+          });
         }""")
         save(p, dest, 'm2-arrival')
         print('M2', width, g(NOTE).inner_text(), flush=True)

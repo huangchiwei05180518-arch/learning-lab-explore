@@ -358,6 +358,23 @@ python checks/island/flight.py --width 1920 --only tour --out /tmp/island-flight
 
 [本機預算紀錄](proof/11-budget.json)與[三趟往返事件](proof/11-flight-memory.json)取自 390 × 844 模擬。正式站部署後重新開啟冷快取量測，兩組數字分開保留。
 
+### 第 11 批回訪　看清月台方向與步行進度
+
+- 在廣場按「M2 校園站」。地面走到學校與下樓往月台仍是兩條路。「下樓進月台 1/2」穿過藍色校門，「下樓進月台 2/2」沿原樓梯到 B1。各站原有回饋保留。
+- 自動步行時，路線名稱、進度條和百分比取代路過地點的提示。百分比以這一段在地面的折線長度為分母，只計入通過碰撞檢查的位移。最後轉身時最多顯示 99%，到站換成觀察回饋。可按 F 或「停下來」中止。下次從當下位置重新計算。螢幕閱讀器接收地點和提示，不會逐幀朗讀百分比。
+- 在校門、地下月台、博物館內外，同時讀現況和下一步。列車停靠時，第二句從候車更新為上車。窄螢幕可以換行。橫放後退出全螢幕會檢查視野和提示是否都在畫面內。從舊連結進站時也會檢查。
+- 在觀月台目鏡展開「怎麼讀星圖與資料來源」，查看方位角、高度角、赤緯的用法。天文計算、原實驗 ID 和資料庫不變。
+- 東窗碰撞複測改從內外各長按三次，取樣每一幀和放鍵後的站位，距玻璃中心應至少 0.26 個場景單位。幀間隔會改變最後一步長度，無須把人吸附到固定座標。門洞仍能雙向通過。
+
+```sh
+node checks/island/footsteps.mjs
+python checks/island/wayfinding.py --out /tmp/island-walk
+python checks/island/wayfinding.py --direct --out /tmp/island-door --sizes 320x568 568x320 390x844 844x390 1366x768 1920x959
+python checks/island/flight.py --only perimeter --width 390 --out /tmp/island-glass
+```
+
+兩個瀏覽器測試都可加 `--url` 和完整的 `knowledge-city.html` 網址。紀錄使用 Chromium 視窗和觸控模擬，不代替實機。
+
 ## 搬動與擴建
 
 位置設定在 `city/architecture/`，只用於場景，沿用資料庫的地點 ID。完整移動街段可改 `sites.js` 的 `frontage`，移動其中一組建築可改 `fire`、`mall`、`civic`、`marketSite`、`gridHall` 或 `waferLab`。設計圖仍使用原有的座標，固定 `origin`，修改 `position: [x,z]`、`heading`（繞 Y 軸的弧度）和 `scale`（平面等比）。旋轉前先看正門方向，圖面正面向 +Z。改樓高須另配樓梯及樓板。新區域如有路網連接、上下層與舊設施重疊，要另外驗收。

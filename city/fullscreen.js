@@ -1,10 +1,15 @@
-export function setupFullscreen(scene,button,dialog,doc=document,onPointerEnter){
-  let expanded=false,busy=false,restoreFocus=null;
+export function setupFullscreen(scene,button,dialog,doc=document,onPointerEnter,onExit){
+  let expanded=false,busy=false,restoreFocus=null,wasActive=false;
   const lockedBackground=new Set();
   function sync(){
     const active=expanded||doc.fullscreenElement===scene;
     button.textContent=active?'退出全螢幕':'全螢幕';
     button.setAttribute('aria-pressed',String(active));
+    if(wasActive&&!active&&onExit){
+      // The browser restores its own page offset after a native exit.
+      doc.defaultView.requestAnimationFrame(()=>{if(!wasActive)onExit();});
+    }
+    wasActive=active;
   }
   function setExpanded(value){
     expanded=value;scene.classList.toggle('scene-expanded',value);

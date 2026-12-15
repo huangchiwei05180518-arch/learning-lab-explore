@@ -34,8 +34,14 @@ function sources(){
     external('HYG 4.1','https://github.com/astronexus/HYG-Database/tree/c7f7f883fe678cc7680169a50ccd7dcc49b060ce/hyg'),
     '，廣角先畫 1,839 顆亮星，放大時補到 5,070 顆（六等或更亮）。精簡星表依 ',
     external('CC BY-SA 4.0','https://creativecommons.org/licenses/by-sa/4.0/'),' 分享。');
-  root.append(element('summary','怎麼讀星圖與資料來源'),chart,north,
-    element('p','地平線是 0°，頭頂是 90°。方位從正北往東算。準星顯示所在的星座天區，共 88 區。24 組連線幫你認星，不代表天區邊界。'),
+  const angles=element('dl',null,{class:'sky-angles'});
+  for(const [term,how] of [
+    ['方位角 · 朝哪邊看？','沿地平線從正北往東量。北是 0°，東是 90°，南是 180°，西是 270°。'],
+    ['高度角 · 要抬頭多高？','地平線是 0°，頭頂是 90°。仰角 45° 在兩者正中間，負值表示天體在地平線下。'],
+    ['赤緯 · 星在天球的哪一側？','把地球赤道向外延伸到天空，就是天球赤道。從這條線往北量為正，往南量為負。換地點看同一顆恆星，高度角會改變，赤緯幾乎不變。']
+  ])angles.append(element('dt',term),element('dd',how));
+  root.append(element('summary','怎麼讀星圖與資料來源'),angles,chart,north,
+    element('p','準星顯示所在的星座天區，共 88 區。24 組連線幫你認星，不代表天區邊界。'),
     element('p','各站採近似經緯度與海平面高度。經度改變會移動天體的方位，同一刻的月相幾乎不變。視野中月球的亮面朝向太陽，亮面比例旁的小圖統一以右亮表示月盈、左亮表示月虧。'),
     element('p','星圖白天也標星位，切到「看天色」可模擬日光。亮度、顏色與小光點大小經簡化，未計大氣折射、地形、光害和天氣。切勿用望遠鏡直視太陽。'),credits);
   return root;

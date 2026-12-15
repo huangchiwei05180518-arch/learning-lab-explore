@@ -100,8 +100,8 @@ PROBE = """{
 }"""
 
 
-def new_page(browser, url, width, errors, dpr=1, init=''):
-    page = browser.new_page(viewport={'width': width, 'height': 844}, device_scale_factor=dpr,
+def new_page(browser, url, width, errors, dpr=1, init='', *, height=844):
+    page = browser.new_page(viewport={'width': width, 'height': height}, device_scale_factor=dpr,
                             is_mobile=width < 600, has_touch=width < 600, locale='zh-TW')
     page.set_default_timeout(20000)
     page.on('pageerror', lambda error: errors.append(str(error)))
@@ -302,7 +302,7 @@ def check_arrival(page, place, index):
     problems=page.evaluate("""()=>{
       const el=document.querySelector('#campus-wayfinding'),r=el.getBoundingClientRect();
       const bad=[];
-      if(!el.classList.contains('arrived')||!/^[^。！？]+[。！？]$/.test(el.innerText)||
+      if(!el.classList.contains('arrived')||!/^[^。！？]+[。！？]$/.test(el.querySelector('#walking-cue').innerText)||
          r.height<12||r.top<0||r.bottom>innerHeight+1||el.scrollWidth>el.clientWidth||
          !el.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)))
         bad.push([el.innerText,r.top,r.bottom,innerHeight]);

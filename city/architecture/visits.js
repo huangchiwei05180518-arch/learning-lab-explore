@@ -238,6 +238,16 @@ export function pathTo(place,walk,stop,advance){
 
 export function createVisit(place,button,advance,local){
   let walk,step=0,route=null,blocked=false,lesson=null,arrival=null;
+  let progress,total,travelled;
+  // Keep the two observations and their original lookup keys. Name the
+  // destination on both buttons, including the first one at street level.
+  function gateStep(){
+    return walk?.id==='metro-campus'&&step<2?step+1:0;
+  }
+  function nextLabel(){
+    const gate=gateStep();
+    return gate?'下樓進月台 '+gate+'/2':walk.stops[step][0];
+  }
   // A completed stop can hand off directly to another guide (e.g. the
   // corridor). Keep only the caption and position, never a district object.
   function feedback(){
@@ -258,7 +268,7 @@ export function createVisit(place,button,advance,local){
     if(!button)return;
     button.hidden=!walk;
     if(!walk)return;
-    const copy=route?'停下來':blocked?'靠近走道再試':walk.stops[step][0];
+    const copy=route?'停下來':blocked?'靠近走道再試':nextLabel();
     controlLabel(button,copy,route||blocked?'':'下一步','F');
   }
   function cancel(){
@@ -272,6 +282,12 @@ export function createVisit(place,button,advance,local){
     const nodes=pathTo(place,walk,walk.stops[step],advance);
     blocked=!nodes.length;
     route=blocked?null:nodes;
+    if(route){
+      const first=[place.x,place.z];
+      total=route.reduce((sum,node,i)=>sum+length(i?route[i-1]:first,node),0);
+      travelled=0;
+      progress={label:walk.stops[step][0],percent:0};
+    }
     sync();
   }
   // An in-place exhibit can request an existing stop. Keep collision,
@@ -300,6 +316,10 @@ export function createVisit(place,button,advance,local){
     place.yaw+=Math.max(-dt*2.96,Math.min(dt*2.96,turn*Math.min(1,dt*9)));
     place.pitch+=(pitch-place.pitch)*Math.min(1,dt*7);
     Object.assign(place,{x:tx,z:tz,elevation:h});
+    // Measure accepted movement around corners, including slower stairs.
+    // While turning at the last waypoint keep the stop button available.
+    travelled+=d*f;
+    progress.percent=total>.001?Math.min(99,Math.floor(travelled/total*100)):99;
     if(f===1&&(!last||Math.abs(turn)<.014&&Math.abs(pitch-place.pitch)<.008)){
       route.shift();
       if(!route.length){
@@ -310,6 +330,7 @@ export function createVisit(place,button,advance,local){
       }
     }
   }
-  return {sync,cancel,start,toStation,update,feedback,get links(){return route&&walk?.links;},clearFeedback(){arrival=null;},get connection(){return route&&walk?.transfer?walk.stops[0][0]:'';},
+  return {sync,cancel,start,toStation,update,feedback,get progress(){return route?progress:null;},
+    get gate(){return gateStep();},get links(){return route&&walk?.links;},clearFeedback(){arrival=null;},get connection(){return route&&walk?.transfer?walk.stops[0][0]:'';},
     get travelling(){return lesson?.id;},get moving(){return !!route;}};
 }

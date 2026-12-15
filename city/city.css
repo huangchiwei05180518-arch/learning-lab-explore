@@ -566,12 +566,40 @@ body:has(.scene.scene-expanded){overflow:hidden}
    Two lines fit a complete observation even on a narrow phone. */
 #campus-wayfinding.guided{min-height:46px;justify-content:flex-start;
   border-inline-start:4px solid #548179;padding:6px 15px;color:#244b43}
-#walking-cue{display:block;min-width:0;overflow-wrap:anywhere;text-indent:0}
+/* Leave the route text and both action rows in sight on a short phone
+   even when a shared station link opens directly in landscape. */
+@media(orientation:landscape) and (max-height:460px){
+  .scene:not(:fullscreen,.scene-expanded)>.viewer.walking:not(.city-studying,.lab-active,.city-demo){
+    max-height:max(226px,calc(100svh - 78px))}
+}
+@media(orientation:landscape) and (max-height:460px) and (min-width:480px) and (max-width:700px){
+  .viewer.walking .city-hud{width:calc(100% - 109px)}
+  .viewer.walking .city-hud button{min-width:44px}
+  .viewer.walking #city-flight-toggle{margin-inline-start:auto}
+}
+#walk-lines{display:flex;align-items:center;min-width:0;gap:16px}
+#walking-cue,#walk-next{display:block;min-width:0;overflow-wrap:anywhere;text-indent:0}
+#walk-next{padding-inline-start:16px;border-inline-start:1px solid #90aaa3;color:#185444;font-weight:650}
+#walk-meter{display:flex;align-items:center;gap:.6em;width:min(39%,300px);margin-inline-start:auto;
+  color:#115143;font-size:.94em;font-weight:720;font-variant-numeric:tabular-nums}
+#walk-progress{width:100%;min-width:0;flex:1 1 0;height:7px;appearance:none;border:0;border-radius:8px;
+  overflow:hidden;background:#c4d4c8;accent-color:#23685b}
+#walk-progress::-webkit-progress-bar{background:#c4d4c8}
+#walk-progress::-webkit-progress-value{background:#23685b}
+#walk-progress::-moz-progress-bar{background:#23685b}
+#walk-percent{min-width:4ch;text-align:end;line-height:1.4}
+@media(max-width:900px){
+  #walk-lines{flex-direction:column;align-items:start;gap:0}
+  #walk-next{padding:0;border:0}
+  #walk-meter{min-width:clamp(86px,27vw,120px)}
+}
 #campus-wayfinding.guided.arrived{background:#f6f2e4;color:#213c37;border-inline-start-color:#c28223}
 @media(max-width:700px){
   #campus-wayfinding.guided{font-size:.86rem;min-height:calc(2.9em + 14px);padding-inline:11px}
   /* Keep the first baseline fixed as a one-line hint becomes two lines. */
-  #campus-wayfinding.guided #walking-cue{min-height:2.9em}
+  #campus-wayfinding.guided #walk-lines{min-height:2.9em}
+  #campus-wayfinding:has(#walk-next:not([hidden])){padding:6px 10px;font-size:.86rem}
+  #campus-wayfinding:has(#walk-meter:not([hidden])) #walk-lines{justify-content:center}
   #island-stops a[data-visited] small{color:#126153}
 }
 @media(pointer:coarse){
@@ -709,6 +737,9 @@ body:has(.scene.scene-expanded){overflow:hidden}
 .sky-more label{display:block}
 .sky-more #sky-date{color-scheme:dark;margin-block:5px 9px;width:100%;font-size:1rem}
 .sky-steps{display:grid;grid-template-columns:repeat(2,1fr)}
+.sky-angles{margin:0 0 1em}
+.sky-angles dt{color:var(--gold);font-weight:700;margin:.75em 0 .2em}
+.sky-angles dd{margin:0;line-height:1.6}
 .sky-active .sky-sources p+p{margin-top:.65em}
 .sky-active .city-sky-control .sky-help{font-size:.78rem}
 .sky-active .sky-sources{border-bottom:1px solid var(--edge)}

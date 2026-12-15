@@ -50,14 +50,14 @@ import {createBlocks,streamedPlaces} from './architecture/blocks.js';
 import {disposeBlock,sceneBytes,reportBudget,limits} from './architecture/resources.js';
 import {softwareRenderer} from './software.js?v=island-streets-1';
 
-// Widen the lens around actual itinerary views. World coordinates are
-// derived once per page, including after a street is rotated or moved.
+// Derive the wide-angle stops from each site's pose, including rotation.
 const dockZ=harbour.entrances['passenger-pier'][1];
 const wideViews=[
   [spaceCentre,spaceCentre.entrances.spaceport,.98,2.292],
   [spaceCentre,[-5.97,-.81],.45,1.35],[spaceCentre,[.012,-.31],.611,1.9],
   [school,school.entrances.school,.7,4.3],[library,library.entrances.library,.7,3.24],
   [gym,gym.entrances.sports,1.84,6.3],
+  [metroLine,metroLine.entrances['metro-campus'],.42,2.4],
   [farm,farm.entrances.garden,1.12,2.09],[farm,farm.views.rows,.659,1.47],
   [mall,mall.entrances['shopping-centre'],1,3.15],[mall,mall.views.atrium,.591,2.416],
   [mall,mall.views.atriumReturn,.48,1.575],
@@ -435,7 +435,8 @@ export function startWalk(canvas, onChange, onLost, {cards=new Map(),onProjectio
       busStop:onFoot&&!inTransit()?busLine.zones.findIndex(r=>busLine.within(place.x,place.z,r)):-1,
       travelling:visit.travelling,
       arriving:status==='loading'||visit.moving,
-      guiding:visit.moving,arrival:onFoot&&!inTransit()?visit.feedback():'',
+      guiding:visit.moving,path:visit.progress,gate:visit.gate,
+      arrival:onFoot&&!inTransit()?visit.feedback():'',
       marketSite:onFoot&&marketSite.within(place.x,place.z,marketSite.approach),
       roomUnavailable:status==='failed',
       gridBench:district?.id==='power-hall'&&onFoot?powerIndex(place.x,place.z):-1,
@@ -715,8 +716,7 @@ export function startWalk(canvas, onChange, onLost, {cards=new Map(),onProjectio
     }else translate(dx,dz);
     if(place.flying)place.lift=T.MathUtils.clamp(place.lift+axis('rise','sink')*dt*10,Math.max(3,roofAt(place.x,place.z)-eyeHeight),48);
   }
-  // Keep collision substeps for every input, including a short tap on a
-  // phone. Update the DOM once per frame instead of at every substep.
+  // Resolve short collision steps even on a tap, then update the DOM once.
   function move(seconds){
     if(!keys.size||inTransit())return;
     while(seconds>.0001){

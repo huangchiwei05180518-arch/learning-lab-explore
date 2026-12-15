@@ -596,24 +596,50 @@ def perimeter(b,url,w,dest):
         step('a','z',-(gap+.24),-1)
         window=step('w','x',east-1.52)
         save(p,dest,'window')
+        samples=[]
         def hold(key):
             world.focus()
+            p.evaluate("""()=>{
+                window.wallRun=[];
+                function capture(t){
+                    window.dispatchEvent(new PageTransitionEvent('pagehide'));
+                    const {x,z}=JSON.parse(sessionStorage.getItem('knowledge-city-place-v1'));
+                    wallRun.push([t,x,z]);
+                    window.wallFrame=requestAnimationFrame(capture);
+                }
+                window.wallFrame=requestAnimationFrame(capture);
+            }""")
             p.keyboard.down(key)
-            p.wait_for_timeout(1200)
+            p.wait_for_function("wallRun.length>=10&&wallRun.at(-1)[0]-wallRun[0][0]>=1200")
             p.keyboard.up(key)
             settle(p)
-            return pose(p)
+            end=pose(p)
+            run=p.evaluate("()=>{cancelAnimationFrame(window.wallFrame);return wallRun}")
+            sign=1 if key=='w' else -1
+            gap1=[sign*(x+east-v[1]) for v in run]+[sign*(x+east-end['x'])]
+            samples.append(dict(side='inside' if key=='w' else 'outside',minGap=min(gap1),final=gap1[-1],samples=run))
+            record(dest/(str(w)+'-glass.json'),dict(wallX=x+east,minimum=.26,passes=samples))
+            # All positions are on the correct side of the .26 collision plane,
+            # including repeated holds at low frame rates. The saved pose rounds
+            # to 5 decimals. One accepted walking substep is at most 45ms * 3.9.
+            assert min(gap1)>=.26-.00001 and gap1[-1]<.26+.045*3.9+.00001,(key,min(gap1),gap1[-1])
+            print('glass',w,key,len(run),end['x'],round(gap1[-1],5),flush=True)
+            return end
         wall=hold('w')
-        assert window['x']<wall['x'] and .18<x+east-wall['x']<.42,(window,wall)
+        assert window['x']<wall['x'],(window,wall)
         save(p,dest,'window-close')
-        assert hold('w')['x']==wall['x']
+        for _ in range(2):
+            follow=hold('w')
+            assert follow['x']>=wall['x'] and follow['z']==wall['z']
         step('d','z',-.53)
         after=step('w','x',east+.83)
         assert after['x']>x+east
         save(p,dest,'through-door')
         step('a','z',-(gap+.26),-1)
         outside=hold('s')
-        assert .18<outside['x']-x-east<.42,(wall,outside)
+        for _ in range(2):
+            follow=hold('s')
+            assert follow['x']<=outside['x'] and follow['z']==outside['z']
         step('d','z',-.5)
         step('s','x',.43,-1)
         save(p,dest,'street')
