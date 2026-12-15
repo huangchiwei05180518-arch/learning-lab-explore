@@ -6,8 +6,8 @@
   "dpr": 2,
   "site": {
     "changed": 31,
-    "bytes": 547252,
-    "net": 146876,
+    "bytes": 547836,
+    "net": 147460,
     "largest": 65504,
     "name": "city/walk.js"
   },
@@ -18,8 +18,8 @@
   },
   "districtIncludingFlight": {
     "requests": 11,
-    "encoded": 89225,
-    "decoded": 175112
+    "encoded": 89287,
+    "decoded": 175287
   },
   "stops": {
     "spaceport": {
@@ -30,8 +30,8 @@
     },
     "board": {
       "requests": 6,
-      "encoded": 71810,
-      "decoded": 133365,
+      "encoded": 71872,
+      "decoded": 133540,
       "cached": 0
     },
     "cupola": {
@@ -51,7 +51,7 @@
     "route": "spaceport",
     "cycles": 3,
     "peak": {
-      "ms": 23281.2,
+      "ms": 17556.6,
       "phase": "study",
       "id": "flight",
       "x": 46.37,
@@ -64,17 +64,17 @@
       "build": 0,
       "glAtlas": 1403676,
       "glBuffer": 2974255,
-      "js": 34951546,
+      "js": 27038801,
       "study": 5294116,
       "glStudy": 0
     },
     "exchanges": 6,
     "releases": 7,
     "events": 162,
-    "heap": 43068394,
-    "frame_heap": 43068394,
-    "event_heap": 39972120,
-    "rss": 205664256
+    "heap": 41535740,
+    "frame_heap": 41535740,
+    "event_heap": 39618163,
+    "rss": 201687040
   },
   "attachments": {
     "bytes": 0,

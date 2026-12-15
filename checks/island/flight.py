@@ -260,6 +260,9 @@ def memory(b,url,w,dest,cycles=3):
             jump(p,61)
             assert frame(p)['stars']==1839 and frame(p)['h']==400
             press(p,'#flight-back')
+            # Until the next paint, the speed button is hidden. Focusing
+            # a hidden button would send Enter to "return" a second time.
+            p.locator('#flight-speed').wait_for(state='visible')
             if not i:press(p,'#flight-speed')
             press(p,'#flight-speed')
             at(p,'landed')
@@ -294,6 +297,29 @@ def memory(b,url,w,dest,cycles=3):
         print(errors,p.evaluate("crossings.filter(r=>['ready','release','study-close'].includes(r.phase)).map(r=>r.phase+' '+r.id)"))
         raise
     finally:p.context.close()
+
+def drag_window(p):
+    box=p.locator('#mission').bounding_box()
+    cdp=p.context.new_cdp_session(p)
+    try:
+        for i in range(8):
+            cdp.send('Input.dispatchTouchEvent',dict(type='touchMove' if i else 'touchStart',
+              touchPoints=[dict(x=box['x']+box['width']*.5,y=box['y']+box['height']*(.32+i*.04))]))
+        cdp.send('Input.dispatchTouchEvent',dict(type='touchEnd',touchPoints=[]))
+    finally:cdp.detach()
+
+def first_tap(p):
+    # Do not wait for inertia to subside. A fling immediately followed by
+    # a tap used to deliver touchend but no browser-generated click.
+    line=p.locator('.mission-horizon')
+    button=p.locator('#flight-go')
+    box=button.bounding_box()
+    drag_window(p)
+    for action in ('hidden','visible'):
+        p.touchscreen.tap(box['x']+box['width']*.5,box['y']+box['height']*.5)
+        line.wait_for(state=action,timeout=2400)
+    assert button.inner_text()=='收起直線'
+    print('PASS drag and first tap',p.viewport_size)
 
 def tour(b,url,w,dest,height=0):
     errors=[]
@@ -384,14 +410,7 @@ def tour(b,url,w,dest,height=0):
             p.locator('#mission').focus()
             p.keyboard.press('ArrowUp')
         else:
-            box=p.locator('#mission').bounding_box()
-            cdp=p.context.new_cdp_session(p)
-            try:
-                for i in range(8):
-                    cdp.send('Input.dispatchTouchEvent',dict(type='touchMove' if i else 'touchStart',
-                      touchPoints=[dict(x=w*.5,y=box['y']+box['height']*.4+i*9)]))
-                cdp.send('Input.dispatchTouchEvent',dict(type='touchEnd',touchPoints=[]))
-            finally:cdp.detach()
+            drag_window(p)
         p.wait_for_function("x=>Math.abs(performance.getEntriesByName('island:flight').at(-1).detail.pitch-x)>2",arg=initial)
         shot(p,dest,'pan')
         assert p.locator('#flight-go').inner_text()=='對準地平線'
@@ -739,6 +758,12 @@ def fallback(b,url,w,dest,cases=None):
                     assert q('#flight-go').inner_text()=='收起直線'
                     for _ in range(2):press(p,'#flight-go')
                     q('.mission-horizon').wait_for(state='visible')
+                    if w<600 and case=='software':
+                        for x,y in [(320,568),(568,320),(844,390),(390,844),(w,844)]:
+                            p.set_viewport_size(dict(width=x,height=y))
+                            settle(p)
+                            hit_check(p)
+                            first_tap(p)
                 press(p,'#flight-back')
                 at(p,'return')
                 press(p,'#flight-back')

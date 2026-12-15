@@ -73,7 +73,7 @@ export function flightStudy(options){
       reset();flight.next();
     }else flight.togglePause();
   });
-  const actions={primary,exit:leave,reset,menu(){stamp=null;animate();},
+  const actions={primary,exit:leave,reset,menu(open){stamp=null;if(open)align();animate();},
     jump:action(target=>{reset();flight.go(target,true);}),
     speed:action(()=>flight.cycle()),
     view:action(()=>{look.window=!look.window;reset();}),
@@ -88,6 +88,13 @@ export function flightStudy(options){
     if(flight.read().t<0||ui.menu||ui.hud.dataset.view==='flat'||(!dx&&!dy))return;
     view.pan(dx,dy);ui.pan(true);animate();
   }
+  // A swipe along the bottom controls or leaving fullscreen can scroll
+  // the page. Bring the entire instrument back before opening its drawer.
+  const align=()=>{
+    if(signal.aborted||shell.matches(':fullscreen,.scene-expanded'))return;
+    const r=shell.getBoundingClientRect();
+    if(r.top<0||r.bottom>innerHeight+1)shell.scrollIntoView({block:'start',behavior:'instant'});
+  };
   function input(){
     const {hud}=ui;
     event(window,'keydown',e=>{
@@ -108,6 +115,12 @@ export function flightStudy(options){
       else return;
       e.preventDefault();
     });
+    // A fast pan can start a native fling, which consumes the very next
+    // tap even on a stationary button. Cancel only the camera gesture.
+    // Keep native clicks, zoom and scrolling inside the flight manual.
+    hud.addEventListener('touchmove',e=>{
+      if(e.cancelable&&e.touches.length===1&&!e.target.closest('button,.mission-drawer'))e.preventDefault();
+    },{passive:false,signal});
     event(hud,'pointerdown',e=>{
       if(e.button!==0||e.target.closest('button,.mission-drawer'))return;
       if(ui.menu){ui.close();return;}
@@ -126,13 +139,6 @@ export function flightStudy(options){
       if(document.hidden){cancelAnimationFrame(request);request=0;}
       else animate();
     });
-    // Browsers restore the old document scroll position when leaving
-    // fullscreen. Keep both the controls and readouts in the same viewport.
-    const align=()=>{
-      if(signal.aborted||shell.matches(':fullscreen,.scene-expanded'))return;
-      const r=shell.getBoundingClientRect();
-      if(r.top<0||r.bottom>innerHeight+1)shell.scrollIntoView({block:'start',behavior:'instant'});
-    };
     event(document,'fullscreenchange',()=>requestAnimationFrame(align));
     observer=new ResizeObserver(()=>{
       if(signal.aborted)return;
