@@ -67,6 +67,29 @@ const wideViews=[
   [harbour,[harbour.views.ship,dockZ],1.73,4.1]
 ].map(([site,[x,z],reach,fade])=>[...site.world(x,z),reach*site.scale,fade*site.scale]);
 
+// In a short phone viewport the two banks of controls share the ends
+// of the frame with the physical placards. Ease back around the exhibits
+// without changing the saved pose, the walking route or the touch layout.
+const shortViews=portEquipment.map(([d])=>{
+  const [x,z,yaw,pitch]=spaceCentre.pose(d.views[0]);
+  const tilt={missionBoard:0,crewSeal:.137,crewWindow:-.184,recovery:-.035,studyFlight:.277};
+  return {x,z,yaw,pitch,offset:tilt[d.id]||0};
+});
+function frameExhibit(camera,place,height){
+  if(height>=432||place.flying||place.elevation||place.room||
+     !spaceCentre.within(place.x,place.z,spaceCentre.approach))return 0;
+  for(const shot of shortViews){
+    const range=Math.hypot(place.x-shot.x,place.z-shot.z)/spaceCentre.scale;
+    if(range>1.24)continue;
+    const weight=(1-T.MathUtils.smoothstep(height,318,432))*
+      (1-T.MathUtils.smoothstep(range,.21,1.24))*
+      T.MathUtils.smoothstep(Math.cos(place.yaw-shot.yaw),.48,.97);
+    camera.fov+=weight*Math.max(0,108-camera.fov);
+    return weight*shot.offset*(1-T.MathUtils.smoothstep(Math.abs(place.pitch-shot.pitch),.11,.91));
+  }
+  return 0;
+}
+
 function streetLens(place,aspect,base){
   const f=fire.locate(place);
   let wide=contains(f.x,f.z,fire.approach)?T.MathUtils.smoothstep(f.z,40.88,fire.entrances['fire-station'][1]):0;
@@ -369,7 +392,7 @@ export function startWalk(canvas, onChange, onLost, {cards=new Map(),onProjectio
         below?place.elevation:walkingHeight(place.x,place.z)+place.elevation;
       const liftBase=T.MathUtils.lerp(ground,Math.max(0,ground),Math.min(1,visualLift/5));
       camera.position.set(place.x,liftBase+eyeHeight+visualLift,place.z);
-      let pitch=place.pitch;
+      let pitch=place.pitch+frameExhibit(camera,place,viewer.clientHeight);
       if(below==='樓梯'&&!visit.moving){
         const stair=stairAt(place.x,place.z);
         const t=place.elevation/subwayY,face=Math.cos(place.yaw-metroLine.heading-stair.entry[2]);
@@ -451,7 +474,16 @@ export function startWalk(canvas, onChange, onLost, {cards=new Map(),onProjectio
     equipment.sync(ready&&place.mode==='walk'&&!place.flying,visit.moving);
     onChange(state(status));
   }
+  // Resizing a WebGL drawing buffer clears it. A paused walk keeps its
+  // previous image while another scene loads or owns the same canvas.
+  let resizePending=true;
   function draw(){
+    if(resizePending){
+      const w=viewer.clientWidth,h=viewer.clientHeight;
+      camera.aspect=w/Math.max(1,h);
+      renderer.setSize(w,h,false);
+      resizePending=false;
+    }
     if(place.room!=='physics')releaseLab();
     viewpoint();equipment.apply();updateDistricts();
     if(place.room==='physics'&&!apparatus&&blocks.status(place)==='')buildExperiment();
@@ -793,7 +825,7 @@ export function startWalk(canvas, onChange, onLost, {cards=new Map(),onProjectio
   function refresh(){dirty=true;if(!frame && !paused && !disposed)frame=requestAnimationFrame(tick);}
   function resize(){
     if(disposed)return;
-    const w=viewer.clientWidth,h=viewer.clientHeight;camera.aspect=w/Math.max(1,h);renderer.setSize(w,h,false);refresh();
+    resizePending=true;refresh();
   }
   function go(id){
     if(inTransit())return false;
@@ -1081,10 +1113,17 @@ export function startWalk(canvas, onChange, onLost, {cards=new Map(),onProjectio
     },
     resumeStreet(){fixedExperiment=false;},
     labCamera(value){labView=value;stop();refresh();},
-    pause(value){
+    pause(value,repaint=false){
       if(value&&!paused&&place.room&&blocks.status(place)==='loading')draw();
       paused=value;stop();
-      if(value)equipment.quiet();else{notify();refresh();}
+      if(value)equipment.quiet();
+      else{
+        notify();
+        // Flight has just restored the street pixel ratio. Paint before
+        // the browser can present the newly cleared drawing buffer.
+        if(repaint&&!disposed){resizePending=true;draw();}
+        refresh();
+      }
     },
     captureLabFrame(){
       if(!labView||disposed||!canvas.width||!canvas.height)return null;

@@ -7,7 +7,7 @@ const sources=[
   ['NASA · 大氣層與卡門線','https://science.nasa.gov/earth/earth-atmosphere/earths-atmosphere-a-multi-layered-cake/'],
   ['ESA · 太空站的高度','https://www.esa.int/Science_Exploration/Human_and_Robotic_Exploration/International_Space_Station/Where_is_the_International_Space_Station'],
   ['ESA · 太空站觀景窗','https://www.esa.int/Science_Exploration/Human_and_Robotic_Exploration/International_Space_Station/Cupola'],
-  ['NASA · 衛星怎麼留在軌道？','https://spaceplace.nasa.gov/how-orbits-work/en/'],
+  ['NASA · 衛星怎麼留在軌道？','https://spaceplace.nasa.gov/orbits/en/'],
   ['HYG 4.1 星表 · David Nash，CC BY-SA 4.0','https://github.com/astronexus/HYG-Database'],
   ['Astronomy Engine · Don Cross，MIT','https://github.com/cosinekitty/astronomy']
 ];
@@ -122,7 +122,7 @@ export function instruments({viewport,controls,makeButton},actions,assets){
     text(scale,label);
     text(title,v.label);text(sentence,v.note);
     text(hint,flat?'3D 暫時無法顯示，以下為平面示意。':
-      atWindow?'拖曳轉向 · '+(looked?'跟隨可回到地平線':'比較弧線和直線'):
+      atWindow?'拖曳轉向 · '+(looked?'按「對準地平線」回正':'比較弧線和直線'):
       done?'任務結束':t===READY?'準備好後按「開始倒數」':t>=0&&!home?'拖曳轉動視角 · 尺寸為示意':'');
     hint.hidden=!hint.textContent;
     const digits=h>0&&h<1?3:h>0&&h<10?2:h>0&&h<400?1:0;
@@ -131,7 +131,7 @@ export function instruments({viewport,controls,makeButton},actions,assets){
     const countdown=t<0&&t>READY&&!home;
     count.hidden=!countdown;if(countdown)text(count,String(Math.ceil(-t)));
     const labelGo=done?'回到塔下':held?
-      t===READY?'開始倒數':t===ORBIT?'停靠太空站':t===DOCK?'到觀景窗':atWindow?(angle?'顯示直線':'收起直線'):'繼續飛行':
+      t===READY?'開始倒數':t===ORBIT?'停靠太空站':t===DOCK?'到觀景窗':atWindow?(looked?'對準地平線':angle?'顯示直線':'收起直線'):'繼續飛行':
       paused?'繼續':'暫停';
     text(launch,labelGo);
     text(speed,'加速 '+v.speed+'×');
@@ -155,8 +155,12 @@ export function instruments({viewport,controls,makeButton},actions,assets){
   }
   return {hud,update,get menu(){return drawer;},
     close(){if(drawer)toggle('');},
-    pan(on){looked=on;},toggleLine(){angle=!angle;},
-    fallback(){flat=true;hud.dataset.view='flat';},
+    pan(on){looked=on;},
+    toggleLine(){
+      if(looked){angle=false;actions.reset();}
+      else angle=!angle;
+    },
+    fallback(){looked=false;flat=true;hud.dataset.view='flat';},
     dispose(){hud.remove();footer.remove();}
   };
 }

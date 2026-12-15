@@ -821,7 +821,7 @@ export function createCityExpansion({go,showDialog,getEngine,observationEntry,in
     viewer.classList.remove('city-studying','city-eyepiece');
     byId('world').hidden=!getEngine();
     byId('view-poster').hidden=!!getEngine();
-    getEngine()?.pause(false);
+    getEngine()?.pause(false,wasFlight);
     onState();
     if(returnFocus&&(wasSky||wasFlight)&&!document.fullscreenElement){
       if(scopeScroll!=null)window.scrollTo({top:scopeScroll,behavior:'instant'});

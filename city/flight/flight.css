@@ -113,7 +113,8 @@
   .flight-active #city-study-controls .mission-controls{padding-block:4px}
   .mission-reading{top:58px;left:8px;padding:4px 9px;min-width:0}
   .mission-reading b{font-size:1.42rem}
-  .mission-reading span,.mission-reading small,.mission-meter,.mission-caption small{display:none}
+  .mission-reading small,.mission-meter,.mission-caption small{display:none}
+  .mission-reading span{display:block;font-size:.74rem;margin-top:2px}
   .mission-text{padding:25px 10px 7px}
   .mission-caption strong{font-size:.965rem}
   .mission-caption p{display:inline;margin-left:9px;font-size:.84rem;line-height:1.2}

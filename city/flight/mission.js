@@ -23,7 +23,7 @@ export function flightStudy(options){
   const world=document.getElementById('world');
   const shell=viewport.closest('.scene');
   const controller=new AbortController(),{signal}=controller;
-  let ui,view,observer,request,stamp,down,assets,host,sluggish=0;
+  let ui,view,observer,request,stamp,down,assets,host,resizePending=false,sluggish=0;
   let flight=createJourney();
   const look={window:false};
   const event=(el,type,handler)=>el.addEventListener(type,handler,{signal});
@@ -41,6 +41,7 @@ export function flightStudy(options){
     if(signal.aborted)return;
     const dt=stamp==null?0:Math.min(.25,(ms-stamp)/1000);
     stamp=ms;
+    if(resizePending){resizePending=false;view.resize();}
     if(!ui.menu)flight.advance(dt);
     const state=flight.read();
     if(state.t>=ORBIT||state.back)look.window=false;
@@ -84,7 +85,7 @@ export function flightStudy(options){
       flight.returnHome();
     })};
   function pan(dx,dy){
-    if(flight.read().t<0||ui.menu)return;
+    if(flight.read().t<0||ui.menu||ui.hud.dataset.view==='flat'||(!dx&&!dy))return;
     view.pan(dx,dy);ui.pan(true);animate();
   }
   function input(){
@@ -135,7 +136,7 @@ export function flightStudy(options){
     event(document,'fullscreenchange',()=>requestAnimationFrame(align));
     observer=new ResizeObserver(()=>{
       if(signal.aborted)return;
-      align();view.resize();animate();
+      align();resizePending=true;animate();
     });
     observer.observe(viewport);
   }

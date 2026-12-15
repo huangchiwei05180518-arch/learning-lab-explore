@@ -1,5 +1,6 @@
 """Same-origin island to orbit checks. No injected poses, heights or clocks."""
 import argparse
+import base64
 import json
 import math
 import shutil
@@ -93,6 +94,10 @@ def hit_check(p):
       const bad=[];
       const hud=document.querySelector('#mission');
       const read=hud.getBoundingClientRect();
+      const badge=hud.querySelector('.mission-reading span');
+      const status=badge.getBoundingClientRect();
+      if(!status.width||!status.height||status.top<0||status.bottom>read.bottom||
+           (hud.dataset.view==='flat'&&badge.textContent!=='平面備援'))bad.push(['status',badge.textContent]);
       if(!(read.width>=260&&read.height>=175))bad.push(['frame',read.width,read.height]);
       if(document.documentElement.scrollWidth>innerWidth+1)bad.push('scroll');
       const rects=[];
@@ -389,6 +394,14 @@ def tour(b,url,w,dest,height=0):
             finally:cdp.detach()
         p.wait_for_function("x=>Math.abs(performance.getEntriesByName('island:flight').at(-1).detail.pitch-x)>2",arg=initial)
         shot(p,dest,'pan')
+        assert p.locator('#flight-go').inner_text()=='對準地平線'
+        press(p,'#flight-go')
+        p.locator('.mission-horizon').wait_for(state='visible')
+        assert p.locator('#flight-go').inner_text()=='收起直線'
+        p.wait_for_function("x=>Math.abs(performance.getEntriesByName('island:flight').at(-1).detail.pitch-x)<.12",arg=initial)
+        shot(p,dest,'aligned')
+        p.locator('#mission').focus()
+        p.keyboard.press('ArrowUp')
         press(p,'#flight-reset')
         p.wait_for_function("x=>Math.abs(performance.getEntriesByName('island:flight').at(-1).detail.pitch-x)<.12",arg=initial)
         press(p,'#flight-back')
@@ -409,6 +422,65 @@ def tour(b,url,w,dest,height=0):
         print('failure',errors,frame(p),p.locator('body').inner_text()[:280])
         save(p,dest,'failed')
         raise
+    finally:p.context.close()
+
+def handoff(b,url,w,dest):
+    """Observe the compositor, including the frames before the next rAF.
+
+    A normal screenshot after returning to the tower misses a cleared
+    drawing buffer between flight and the first complete street frame.
+    """
+    errors=[]
+    p=new_page(b,url+'?place=spaceport',w,errors,2 if w==390 else 1)
+    try:
+        ready(p,BLOCK)
+        view(p)
+        press(p,'#scene-fullscreen')
+        p.wait_for_function("!!document.fullscreenElement||!!document.querySelector('.scene-expanded')")
+        launch(p)
+        jump(p,28)
+        press(p,'#flight-back')
+        press(p,'#flight-speed')
+        at(p,'landed')
+        capture=p.context.new_cdp_session(p)
+        frames=[]
+        def take(packet):
+            frames.append(packet['data'])
+            capture.send('Page.screencastFrameAck',dict(sessionId=packet['sessionId']))
+        capture.on('Page.screencastFrame',take)
+        try:
+            capture.send('Page.startScreencast',dict(format='jpeg',quality=86,maxWidth=480,maxHeight=864))
+            p.wait_for_timeout(480)
+            return_to_pad(p)
+            p.wait_for_timeout(450)
+        finally:
+            capture.send('Page.stopScreencast')
+            capture.detach()
+        levels=p.evaluate("""async images=>{
+          const canvas=document.createElement('canvas');
+          canvas.width=60;canvas.height=48;
+          const ctx=canvas.getContext('2d',{willReadFrequently:true});
+          const values=[];
+          for(const data of images){
+            const img=new Image();
+            img.src='data:image/jpeg;base64,'+data;await img.decode();
+            const w=img.width,h=img.height;
+            ctx.drawImage(img,.23*w,.32*h,.54*w,.28*h,0,0,60,48);
+            const raw=ctx.getImageData(0,0,60,48).data;
+            let lit=0;
+            for(let i=0;i<raw.length;i+=4)if(Math.max(raw[i],raw[i+1],raw[i+2])>14)lit++;
+            values.push(lit/(60*48));
+          }
+          return values;
+        }""",frames)
+        if dest:
+            dest.mkdir(exist_ok=True,parents=True)
+            for i,data in enumerate(frames):
+                (dest/f'{w}-handoff-{i:02}.jpg').write_bytes(base64.b64decode(data))
+            record(dest/f'{w}-handoff.json',dict(url=url,width=w,litFractions=levels))
+        assert len(levels)>=2 and min(levels)>.25,levels
+        assert not errors,errors
+        print('PASS flight → street',w,'composited frames',len(levels),'min lit fraction',min(levels))
     finally:p.context.close()
 
 def sweep(b,url,w,dest):
@@ -650,8 +722,23 @@ def fallback(b,url,w,dest,cases=None):
                     assert frame(p)['flat'] and '平面備援' in q('#mission').inner_text()
                     assert q('#mission > canvas').is_visible()
                 shot(p,dest,case)
+                if case in ('flat','catalogue','software') and w<600:
+                    tag='星表未載入' if case=='catalogue' else '平面備援'
+                    for x,y in [(568,320),(844,390),(w,844)]:
+                        p.set_viewport_size(dict(width=x,height=y))
+                        shot(p,dest,case+'-rotate')
+                        assert q('.mission-reading span').is_visible()
+                        assert q('.mission-reading span').inner_text()==tag
                 jump(p,61)
                 shot(p,dest,case+'-window')
+                if frame(p).get('flat'):
+                    q('#mission').focus()
+                    p.keyboard.press('ArrowLeft')
+                    settle(p)
+                    assert q('.mission-horizon').is_visible()
+                    assert q('#flight-go').inner_text()=='收起直線'
+                    for _ in range(2):press(p,'#flight-go')
+                    q('.mission-horizon').wait_for(state='visible')
                 press(p,'#flight-back')
                 at(p,'return')
                 press(p,'#flight-back')
@@ -670,7 +757,7 @@ def fallback(b,url,w,dest,cases=None):
 
 
 if __name__=='__main__':
-    cases={fn.__name__:fn for fn in [sizes,tour,perimeter,layouts,fallback,sweep,memory]}
+    cases={fn.__name__:fn for fn in [sizes,tour,perimeter,layouts,fallback,handoff,sweep,memory]}
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--width',type=int,default=390)
     parser.add_argument('--url',help='Deployed URL ending in knowledge-city.html')
