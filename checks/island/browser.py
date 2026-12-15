@@ -1,0 +1,437 @@
+"""Local integration and transfer checks. Run from any directory with Playwright installed."""
+from __future__ import annotations
+
+import argparse
+import contextlib
+import gzip
+import http.server
+import json
+import mimetypes
+import os
+from pathlib import Path
+import shutil
+import threading
+from urllib.parse import unquote, urlsplit
+
+from playwright.sync_api import sync_playwright
+
+ROOT = Path(__file__).resolve().parents[2]
+PREFIX = '/learning-lab-explore/'
+RESOURCE = 'island:residency'
+GUIDE = '#building-visit'
+USE = '#building-use'
+STREETS = {'fire': 'fire-station', 'mall': 'shopping-centre'}
+
+
+class LocalPages(http.server.BaseHTTPRequestHandler):
+    """Apply the same deterministic gzip-6 budget to every branch."""
+    def do_GET(self):
+        name = unquote(urlsplit(self.path).path)
+        if name == '/favicon.ico':
+            self.send_response(204)
+            self.end_headers()
+            return
+        path = (ROOT / name.removeprefix(PREFIX)).resolve()
+        if (not name.startswith(PREFIX) or not path.is_relative_to(ROOT)
+            or any(p.startswith('.') for p in path.relative_to(ROOT).parts)
+            or not path.is_file()):
+            self.send_error(404)
+            return
+        body = path.read_bytes()
+        mime = mimetypes.guess_type(path)[0] or 'application/octet-stream'
+        self.send_response(200)
+        self.send_header('Content-Type', mime)
+        if path.suffix in {'.js', '.mjs', '.html', '.css', '.svg', '.json'}:
+            body = gzip.compress(body, compresslevel=6, mtime=0)
+            self.send_header('Content-Encoding', 'gzip')
+        self.send_header('Content-Length', str(len(body)))
+        self.end_headers()
+        try:
+            self.wfile.write(body)
+        except (ConnectionResetError, BrokenPipeError):
+            pass  # browser abandoned the request
+
+    def log_message(self, *args):
+        pass
+
+
+@contextlib.contextmanager
+def server():
+    with http.server.ThreadingHTTPServer(('127.0.0.1', 0), LocalPages) as httpd:
+        thread = threading.Thread(target=httpd.serve_forever, daemon=True)
+        thread.start()
+        try:
+            yield f'http://127.0.0.1:{httpd.server_port}{PREFIX}knowledge-city.html'
+        finally:
+            httpd.shutdown()
+            thread.join()
+
+
+# Count actual driver allocations and deletes as well as model bytes. Do not
+# retain the objects. The production page is unmodified.
+PROBE = """{
+  const live=window.live={Buffer:0,Texture:0,sounds:0,frames:[],cls:0};
+  const gl=WebGL2RenderingContext.prototype;
+  for(const kind of ['Texture','Buffer'])for(const verb of ['create','delete']){
+    const name=verb+kind,fn=gl[name];
+    gl[name]=function(...args){
+      const result=fn.apply(this,args);
+      if(this.canvas.id==='world')live[kind]+=(verb==='create'?1:-1);
+      return result;
+    };
+  }
+  const audio=window.AudioContext;
+  if(audio)window.AudioContext=class extends audio{
+    constructor(...a){super(...a);live.sounds++}
+    close(){live.sounds--;return super.close()}
+  };
+  if(PerformanceObserver.supportedEntryTypes.includes('layout-shift')){
+    new PerformanceObserver(list=>{
+      for(const r of list.getEntries())if(!r.hadRecentInput)live.cls+=r.value;
+    }).observe({type:'layout-shift',buffered:true});
+  }
+  performance.setResourceTimingBufferSize(1500);
+}"""
+
+
+def new_page(browser, url, width, errors, dpr=1, init=''):
+    page = browser.new_page(viewport={'width': width, 'height': 844}, device_scale_factor=dpr,
+                            is_mobile=width < 600, has_touch=width < 600, locale='zh-TW')
+    page.set_default_timeout(20000)
+    page.on('pageerror', lambda error: errors.append(str(error)))
+    page.on('response', lambda r: errors.append(f'{r.status} {r.url}') if r.status >= 400 else None)
+    page.on('console', lambda m: errors.append(m.text[:500]) if m.type == 'error' else None)
+    page.add_init_script(PROBE + init)
+    page.goto(url, wait_until='domcontentloaded')
+    page.locator('#world').wait_for(state='visible')
+    page.wait_for_function("performance.getEntriesByName('island:residency').length>0")
+    page.evaluate('document.fonts.ready')
+    return page
+
+
+def choose(page, place, block=None):
+    if page.locator('#city-map').is_hidden():
+        page.locator('#city-map-toggle').click()
+    page.locator(f'#city-map-content [data-place-id="{place}"]').click()
+    if block:
+        page.wait_for_function("""id=>performance.getEntriesByName('island:residency').at(-1)
+            ?.detail.some(r=>r.id===id&&r.lod==='near')""", arg=block)
+        page.locator(GUIDE).wait_for(state='visible')
+    settle(page)
+
+
+def settle(page):
+    page.evaluate("new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(()=>done())))")
+
+
+def plaza(page):
+    page.locator('#plaza').click()
+    page.wait_for_function("""()=>document.querySelector('#location').innerText==='中央廣場'
+      && !performance.getEntriesByName('island:residency').at(-1)?.detail.some(r=>r.lod==='near')""")
+    settle(page)
+
+
+def resources(page):
+    return page.evaluate("""()=>[...performance.getEntriesByType('navigation'),
+      ...performance.getEntriesByType('resource')].filter(r=>r.name.startsWith(location.origin+'/learning-lab-explore/'))
+      .map(r=>({url:r.name.split('/learning-lab-explore/')[1],decoded:r.decodedBodySize,encoded:r.encodedBodySize}))""")
+
+
+def transferred(files):
+    assert all(r['encoded'] for r in files), [r for r in files if not r['encoded']]
+    return {'requests': len(files), 'gzip': sum(r['encoded'] for r in files),
+            'decoded': sum(r['decoded'] for r in files)}
+
+
+def check_budget(browser, url, width, dpr=1):
+    errors = []
+    for block, place in STREETS.items():
+        page = new_page(browser, url, width, errors, dpr)
+        page.wait_for_load_state('networkidle')
+        limits = page.evaluate("import('./city/architecture/resources.js').then(m=>m.limits)")
+        baseline = resources(page)
+        start = transferred(baseline)
+        assert start['gzip'] <= limits['initial'], start
+        assert not any('/firehouse.js' in r['url'] or '/mall.js' in r['url']
+                       or '/studio.js' in r['url'] for r in baseline)
+        assert not any(r['lod'] == 'near' for r in page.evaluate(
+            "performance.getEntriesByName('island:residency').at(-1).detail"))
+        before = page.evaluate('live.Texture')
+        count = len(baseline)
+        for i in range(3):
+            choose(page, place, block)
+            current = resources(page)
+            delta = transferred(current[count:])
+            detail = page.evaluate("performance.getEntriesByName('island:residency').at(-1).detail")
+            near = [r for r in detail if r.get('lod') == 'near']
+            assert sum(r['total'] for r in near) <= limits['active']
+            size = next(r for r in near if r['id'] == block)
+            assert size['total'] <= limits['resident'], size
+            assert delta['gzip'] <= limits['district'] and delta['decoded'] <= limits['decoded'], delta
+            if not i:
+                print(json.dumps({'width': width, 'dpr': dpr, 'block': block,
+                     'initial': start, 'added': delta, 'resident': size,
+                     'files': [r['url'] for r in current[count:]]}, ensure_ascii=False), flush=True)
+            else:
+                assert delta['gzip'] == 0, ('reloaded', current[count:])
+            if block == 'mall':
+                for door in ['cinema','clothing-shop']:
+                    choose(page, door, block)
+                    assert not resources(page)[len(current):], 'Shared mall fetched again'
+            plaza(page)
+            count = len(resources(page))
+            probe = page.evaluate('live')
+            assert probe['cls'] < .01, ('unexpected layout shift',probe)
+            assert probe['Texture'] == before, ('texture leak', before, probe)
+            if not i:
+                buffers = probe['Buffer']
+            assert probe['Buffer'] == buffers, ('buffer leak', buffers, probe)
+            assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
+        print('three returns', block, 'revisit=0', probe, flush=True)
+        page.close()
+    assert not errors, errors
+
+
+
+def pose(page):
+    # Use the site's own navigation-away snapshot so the test also covers resume.
+    return page.evaluate("""()=>{
+        window.dispatchEvent(new PageTransitionEvent('pagehide'));
+        return JSON.parse(sessionStorage.getItem('knowledge-city-place-v1'));
+    }""")
+
+
+def visible_controls(page):
+    problems = page.evaluate("""()=>{
+        const bad=[];
+        if(document.documentElement.scrollWidth>innerWidth)bad.push('horizontal overflow');
+        for(const b of document.querySelectorAll('#viewer button')){
+            if(!b.getClientRects().length || getComputedStyle(b).visibility==='hidden')continue;
+            const r=b.getBoundingClientRect();
+            if(!r.width||!r.height)continue;
+            const hit=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);
+            if(r.left<0||r.right>innerWidth+1||!b.contains(hit))bad.push([b.id||b.textContent.trim(),hit?.id]);
+        }
+        return bad;
+    }""")
+    assert not problems, problems
+
+
+def act(page, key):
+    control = page.locator(GUIDE if key == 'f' else USE)
+    control.wait_for(state='visible')
+    if page.viewport_size['width'] < 600:
+        control.tap()
+    else:
+        page.locator('#world').focus()
+        page.keyboard.press(key)
+
+
+def follow(page):
+    previous = page.locator(GUIDE).inner_text()
+    act(page, 'f')
+    page.wait_for_function("""label=>{
+       const b=document.querySelector('#building-visit');
+       return !b.hidden&&![label,'停下來'].includes(b.innerText);
+    }""", arg=previous, timeout=33000)
+    settle(page)
+    assert page.locator(GUIDE).inner_text() != '靠近走道再試', previous
+
+
+def capture(page, dest, name):
+    if dest:
+        dest.mkdir(parents=True, exist_ok=True)
+        page.locator('#viewer').screenshot(path=dest / (name+'.png'))
+
+
+# Expected public stops and equipment, independent from the runtime guide.
+TOURS = {
+    'fire-station': ('fire', 20, {4:'water', 5:'shutter'}),
+    'shopping-centre': ('mall', 8, {2:'book', 4:'lift', 7:'projector', 8:'music'}),
+    'cinema': ('mall', 7, {1:'ticket', 2:'corn', 5:'projector', 6:'music'}),
+    'clothing-shop': ('mall', 5, {2:'stitch', 3:'brew', 4:'brew'}),
+}
+
+
+def exercise(page, key):
+    use = page.locator(USE)
+    assert use.is_visible() and use.get_attribute('data-equipment') == key, key
+    previous = use.inner_text()
+    act(page, 'e')
+    page.wait_for_function("""label=>{
+        const b=document.querySelector('#building-use');
+        return !b.hidden && b.innerText!==label;
+    }""", arg=previous)
+    settle(page)
+    if key == 'music':
+        assert page.evaluate('live.sounds') == 1
+    if key == 'lift':
+        assert abs(pose(page)['elevation'] - 2.55) < .001
+    if key in ('shutter', 'projector'):
+        act(page, 'e')
+        page.wait_for_function("""label=>{
+           const b=document.querySelector('#building-use');
+           return !b.hidden&&b.innerText===label;
+        }""", arg=previous)
+    settle(page)
+
+
+def check_walks(browser, url, width, dpr, dest, only=None):
+    errors = []
+    page = new_page(browser,url,width,errors,dpr)
+    for place,(block,count,devices) in TOURS.items():
+        if only and place not in only:
+            continue
+        choose(page, place, block)
+        page.locator('#viewer').scroll_into_view_if_needed()
+        capture(page,dest,f'{width}-{place}-00')
+        visible_controls(page)
+        for i in range(1,count+1):
+            follow(page)
+            visible_controls(page)
+            name=f'{width}-{place}-{i:02}'
+            capture(page,dest,name)
+            if i in devices:
+                key=devices[i]
+                exercise(page,key)
+                capture(page,dest,name+'-used')
+            assert not errors, errors
+        if place == 'cinema':
+            assert page.evaluate('live.sounds') == 0, 'audio escaped the theatre'
+            assert page.locator('#location').inner_text() == '商場共用走廊'
+        if place == 'fire-station':
+            assert pose(page)['z'] > 39
+        plaza(page)
+        assert page.evaluate('live.sounds') == 0
+        print(width,place,count,'stops',list(devices.values()),'OK',flush=True)
+    assert not errors,errors
+    page.close()
+
+
+def check_recovery(browser, url, width, dpr, dest):
+    errors = []
+    page = new_page(browser, url+'?place=cinema', width, errors, dpr)
+    page.locator(GUIDE).wait_for(state='visible')
+    assert page.locator('#location').inner_text() == '商場共用走廊'
+    entry = pose(page)
+    follow(page)
+    exercise(page, 'ticket')
+    label = page.locator(USE).inner_text()
+    seat = pose(page)
+    page.locator('#city-place-toggle').click()
+    assert page.locator('#city-place-title').inner_text() == '電影院'
+    page.locator('button[aria-label="關閉觀察選單"]').click()
+    assert pose(page) == seat and page.locator(USE).inner_text() == label
+    page.locator('#return-to-entry').click()
+    assert pose(page) == entry and page.url.endswith('?place=cinema')
+    page.locator('#city-place-toggle').click()
+    assert page.locator('#city-place-title').inner_text() == '電影院'
+    page.locator('button[aria-label="關閉觀察選單"]').click()
+    print(width, 'shared door, observe, progress, return OK', flush=True)
+    page.goto(url+'?exhibit=fire-station')
+    page.locator('#city-place-controls').wait_for(state='visible')
+    assert '望火樓' in page.locator('#city-place-controls').inner_text()
+    page.locator('button[aria-label="關閉觀察選單"]').click()
+    page.locator(GUIDE).wait_for(state='visible')
+    settle(page)
+    takeoff = pose(page)
+    page.locator('#world').focus()
+    for flying in (True,False):
+        page.keyboard.press('Space')
+        page.keyboard.press('Space')
+        page.wait_for_function("v=>document.querySelector('#city-flight-toggle').ariaPressed===String(v)",arg=flying)
+        settle(page)
+    assert takeoff == pose(page)
+    act(page, 'f')
+    page.keyboard.press('ArrowUp')
+    settle(page)
+    assert page.locator(GUIDE).inner_text() == '進門看接報'
+    print(width, 'legacy lookout, double space, cancel OK', flush=True)
+    page.set_viewport_size({'width':844,'height':390})
+    page.locator('#viewer').scroll_into_view_if_needed()
+    settle(page)
+    visible_controls(page)
+    capture(page, dest, '844-landscape')
+    page.set_viewport_size({'width':width,'height':844})
+    settle(page)
+    assert not errors,errors
+    # Force the renderer out of service after a successful visit.
+    page.evaluate("""() => {
+        const gl=document.querySelector('#world').getContext('webgl2');
+        gl.getExtension('WEBGL_lose_context').loseContext();
+    }""")
+    page.locator('#world').wait_for(state='hidden')
+    assert page.locator('#viewer .poster').is_visible()
+    assert page.locator(GUIDE).is_hidden() and page.locator(USE).is_hidden()
+    page.locator('#city-place-toggle').click()
+    assert '望火樓' in page.locator('#city-place-controls').inner_text()
+    page.locator('button[aria-label="關閉觀察選單"]').click()
+    choose(page,'cinema')
+    assert '電影院' in page.locator('#location').inner_text()
+    page.locator('#city-place-toggle').click()
+    assert '圖文' in page.locator('#city-place-controls').inner_text()
+    print(width, 'context loss and flat reading OK', flush=True)
+    page.close()
+    assert not errors,errors
+
+    page = new_page(browser,url,width,errors,dpr)
+    blocked = '**/city/architecture/firehouse.js*'
+    page.route(blocked, lambda route:route.abort())
+    choose(page,'fire-station')
+    retry = page.locator('#street-load button')
+    retry.wait_for(state='visible')
+    assert page.locator(GUIDE).is_hidden()
+    assert len(errors)==1 and 'net::ERR_FAILED' in errors[0], errors
+    errors.clear()
+    visible_controls(page)
+    capture(page,dest,'failure')
+    page.locator('#city-place-toggle').click()
+    assert '望火樓' in page.locator('#city-place-controls').inner_text()
+    page.locator('button[aria-label="關閉觀察選單"]').click()
+    page.unroute(blocked)
+    with page.expect_navigation():
+        retry.click()
+    page.locator(GUIDE).wait_for(state='visible')
+    assert page.locator('#street-load').is_hidden()
+    assert page.locator('#location').inner_text()=='消防局'
+    plaza(page)
+    # No stale model or guide after immediately leaving during a load.
+    page.evaluate("""()=>{
+      document.querySelector('#city-map-toggle').click();
+      document.querySelector('[data-place-id="clothing-shop"]').click();
+      document.querySelector('#plaza').click();
+    }""")
+    page.wait_for_load_state('networkidle')
+    settle(page)
+    assert page.locator(GUIDE).is_hidden()
+    assert not page.evaluate("performance.getEntriesByName('island:residency').at(-1).detail.some(r=>r.lod==='near')")
+    assert not errors,errors
+    print(width, 'failed import, reading, retry, cancellation OK',flush=True)
+    page.close()
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('suite', choices=['budget','walks','recovery'])
+    parser.add_argument('--width', type=int, default=390)
+    parser.add_argument('--dpr', type=float, default=1)
+    parser.add_argument('--software', action='store_true')
+    parser.add_argument('--captures',type=Path)
+    parser.add_argument('--only',nargs='+')
+    args = parser.parse_args()
+    with server() as url, sync_playwright() as p:
+        flags = ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--disable-dev-shm-usage']
+        if args.software:
+            flags.append('--disable-webgl')
+        executable = os.getenv('CHROMIUM') or shutil.which('chromium')
+        with p.chromium.launch(headless=True, executable_path=executable, args=flags) as browser:
+            if args.suite=='budget':
+                check_budget(browser, url, args.width, args.dpr)
+            elif args.suite=='recovery':
+                check_recovery(browser,url,args.width,args.dpr,args.captures)
+            elif args.suite=='walks':
+                check_walks(browser,url,args.width,args.dpr,args.captures,args.only)
+
+
+if __name__ == '__main__':
+    main()

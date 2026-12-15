@@ -1,106 +1,237 @@
-import {paving} from './ground-finish.js';
+// One continuous mall. All fixtures and floor plates are in island coordinates.
+import {mallRoomWalls,mallPassageWalls,mallRooms,rearDoorLimits,rearDoorZ,passage} from './mall-layout.js';
 import {cinemaStair,stairTreads} from './mall-stairs.js';
-import {mallRoomWalls,mallPassageWalls,mallRooms,mallStreetDoorHalf,rearDoorLimits,mallProps,passage,rearDoorZ} from './mall-layout.js';
-const cream=0xe7dbbd, sand=0xc6ad88, warm=0xf6e6ba, neutral=0x6a716d, dark=0x29383e;
-function span(b,c,[l,r,n,s],height,base=0,x=0,z=0){
- b.box(c,(l+r)/2-x,base+height/2,(n+s)/2-z,r-l,height,s-n);
+import {mezzanine,deckRails,lift,liftWalls} from './architecture/mall-plan.js';
+import {studio} from './architecture/studio.js';
+import {floor,hangingLight,rampSign} from './architecture/finishes.js';
+
+const gold=0xeab573,brass=0xb67c46,ivory=0xe9e0cc,ink=0x253445,stone=0xbcb5a4,
+  pine=0x216962,slate=0x385b64,aubergine=0x523853,light=0xffedb5;
+const {level,top,bottom}=cinemaStair;
+const half=Math.PI/2;
+export function slab(s,c,[l,r,n,f],y,h){
+  s.box(c,(l+r)/2,y+h/2,(n+f)/2,r-l,h,f-n);
 }
-function roomProps(room,b){
- const {id}=room;
- if(id==='shopping-centre'){
-   // Bench base and soft seat lie inside the reserved furniture footprints.
-   b.box(0x427d75,-2.5,.27,-.58,1.5,.55,.8);
-   b.box(0xefe2b8,-2.5,.58,-.58,1.54,.14,.82);
-   b.box(0x427d75,-2.5,.78,-.91,1.5,.40,.13);
-   // Small directory on the KayKit table mounted separately as indexed geometry.
-   b.box(neutral,2.42,.61,.63,.43,.20,.12,0,.16,0);
- }else if(id!=='cinema'){
-   for(const side of [-1,1]){
-    const X=side*2.07;
-    b.box(0xb29970,X,.13,.2,1.10,.25,2.32);
-    for(const dz of [-.77,1.13])b.box(dark,X,.88,dz,.09,1.68,.085);
-    b.box(dark,X,1.52,.18,.10,.08,2);
-    for(let i=0;i<4;i++){
-     const z=-.56+i*.47,c=[0x84445c,0xdb9253,0x59968b,0xeed5a0][(i+(side>0?1:0))%4];
-     b.box(c,X,1.13,z,.47,.65,.09);
-     b.box(c,X-.26,1.28,z,.16,.23,.09);
-     b.box(c,X+.26,1.28,z,.16,.23,.09);
+
+function facade(s){
+  const {box,sign,soft,tube,group}=s;
+  // Shared cornice, stone bands and public street canopy. The openings
+  // below line up with the original three shop fronts and both side arcades.
+  box(ink,-2.55,5.986,33.85,28.025,.239,8.632);
+  box(0x9a9b92,-2.55,6.117,33.816,27.413,.046,8.091);
+  box(0xa08f75,-2.55,5.745,38.008,27.85,.31,.201);
+  box(ivory,-2.55,5.622,38.172,27.914,.19,.168);
+  box(0x293c48,-2.55,2.681,38.011,27.79,.171,.634);
+  box(gold,-2.55,2.613,38.348,27.792,.076,.059);
+  for(const room of mallRooms){
+    const {x,w,front,id,color}=room;
+    const sideWidth=w/2-.94;
+    for(const a of [-1,1]){
+      const cx=x+a*(.94+sideWidth/2);
+      box(ink,cx,.234,front,sideWidth,.306,.213);
+      box(gold,cx,.405,front,sideWidth,.031,.233);
+      s.pane(cx,1.345,front,sideWidth,1.907);
+      box(ink,cx,2.178,front+.033,sideWidth,.057,.095);
+      // Clear display openings with recessed jambs. Full-height panes are
+      // bounded by the same sill rectangles as the pedestrian collision.
+      for(const t of [-.487,0,.487])box(0x29494a,cx+t*sideWidth,1.456,front,.069,2.164,.159);
+      box(stone,x+a*(w/2-.143),1.365,front+.052,.29,2.607,.313);
+      box(ink,x+a*.992,1.34,front+.04,.113,2.592,.285);
+      box(gold,x+a*.998,1.32,front+.195,.035,2.365,.038);
     }
-   }
- }
-}
-function buildCinemaUpper(room,b){
- const {x,z,left,right,front,color}=room;
- const {left:slotL,right:slotR,bottom,top,level}=cinemaStair;
- const holeL=slotL-.13,holeR=slotR+.13,holeN=bottom-.14;
- const yC=level-.15;
- const floor=0x784b62, rail=0x44374b;
- // Four floor pieces form a real open stairwell. No invisible slab inside it.
- for(const rect of [[left,holeL,holeN,top],[holeR,right,holeN,top],
-   [left,right,rearDoorZ,holeN],[left,right,top,front]])span(b,floor,rect,.15,yC,x,z);
- // Upper-only front/rear walls have no opening off the edge.
- span(b,cream,[left,right,front-.11,front+.11],2.83,level,x,z);
- span(b,cream,[left,right,rearDoorZ-.11,rearDoorZ+.11],2.83,level,x,z);
- // Open walking ramp is physically rendered as fifteen treads.
- for(const {near,far,y} of stairTreads)
-   span(b,far===top?0xb68c75:0xa77963,[slotL,slotR,near,far],y,0,x,z);
- const gradient=Math.atan2(level,top-bottom);
- for(const edge of [slotL,slotR]){
-  for(const i of [0,3,6,9,12,14]){
-   const {near,far,y}=stairTreads[i];
-   b.box(rail,edge-x,y+.46,(near+far)/2-z,.09,.92,.09);
+    box(ink,x,2.429,front,w,.267,.311);
+    box(color,x,2.518,front+.579,w-.412,.145,1.622);
+    box(0xfce1a1,x,2.455,front+1.389,w-.399,.058,.034);
+    if(id==='shopping-centre'){
+      soft(pine,x,3.322,38.159,5.484,1.063,.277,.129);
+      sign('島 嶼 商 場',x,3.402,38.304,4.377,.688,0,'#185c54');
+      sign('購物中心',x,2.319,38.33,1.958,.351,0,'#185c54');
+      for(const a of [-1,1])tube(gold,[x+a*2.28,3.036,38.33],[x+a*2.28,3.65,38.33],.037);
+    }else if(id==='cinema'){
+      box(0xf5bd67,x,2.469,front+.795,w-.489,.16,1.663);
+      soft(ink,x,2.62,39.023,5.277,.55,.167,.163);
+      sign('商場南口    ・    電影院  2F',x,2.626,39.112,4.517,.369);
+      for(let i=-11;i<=11;i++)box(light,x+i*.219,2.399,39.108,.059,.053,.027);
+    }else{
+      for(let i=-6;i<=6;i++){
+        const c=i%2===0?0xd57542:0xffefcc;
+        box(c,x+i*.453,2.51,front+.638,.453,.1,1.635,.153);
+        soft(c,x+i*.453,2.294,front+1.444,.453,.272,.071,.07);
+      }
+      rampSign(s,'服 飾 店',x,2.792,38.638,2.234,0,'#8f402c');
+    }
   }
-  b.box(rail,edge-x,.94+level/2,(bottom+top)/2-z,.10,.12,Math.hypot(top-bottom,level),-gradient);
- }
- for(const edge of [holeL,holeR]){
-  for(const Z of [holeN+.10,(holeN+top)/2,top-.10])b.box(rail,edge-x,level+.49,Z-z,.10,.98,.10);
-  b.box(rail,edge-x,level+.93,(holeN+top)/2-z,.10,.11,top-holeN);
- }
- b.box(rail,(holeL+holeR)/2-x,level+.93,holeN-z,holeR-holeL,.11,.10);
- for(const edge of [holeL,holeR])b.box(rail,edge-x,level+.49,holeN-z,.10,.98,.10);
- // Small screening room faces east; the clear aisle is west of the chairs.
- b.box(0x392b42,2.95,level+1.28,.18,.16,1.22,2.66);
- b.box(0xffeec9,2.86,level+1.28,.18,.055,1.04,2.5);
- for(let i=0;i<3;i++){
-  const X=1,Z=-.80+i*1.04;
-  b.box(0x583148,X,level+.23,Z,.63,.47,.62);
-  b.box(0xb36374,X-.32,level+.67,Z,.18,.59,.64);
-  b.box(0xb36374,X+.12,level+.50,Z,.47,.13,.65);
- }
- b.box(warm,.17,5.16,.55,2.2,.10,.20);
- b.box(warm,-2.23,3.08,-1.57,.30,.13,.35);
- b.box(color,0,3.99,front-z+.13,4.25,.55,.15);
+  // The centre and the cinema share the same deep cornice.
+  for(let i=0;i<12;i++){
+    const x=-15.117+i*2.281;
+    box(0x665d4d,x,5.581,38.31,1.944,.091,.271);
+    for(const a of [-1,1])box(light,x+a*.578,5.529,38.331,.106,.017,.131);
+  }
+  // High clerestory across the arcade. The opaque cinema is set back from it.
+  for(let i=0;i<28;i++){
+    const x=-15.92+i*.991;
+    if(x< -7.779){
+      s.pane(x,4.126,37.916,.991,2.849);
+    }else box(i%3===1?0x41717b:slate,x,4.126,37.916,.985,2.849,.113);
+    box(brass,x-.478,4.126,38.102,.058,2.858,.261);
+    box(0x739494,x,4.794,37.995,.912,.049,.031);
+  }
+  for(const x of [-16.288,-7.748,-5.563,1.557,4.832,11.167]){
+    box(ivory,x,4.169,38.055,.329,2.905,.314);
+    for(const a of [-1,1])box(0xc0b296,x+a*.091,4.151,38.221,.025,2.709,.028);
+  }
+  // Roof lights over the atrium, screened mechanical plant above the film hall.
+  for(let i=0;i<4;i++){
+    box(ink,-12.63,6.231,31.669+i*1.538,4.98,.182,1.514);
+    box(0x7ba5a0,-12.63,6.338,31.669+i*1.538,4.817,.076,1.382);
+  }
+  for(const x of [-3.97,-1.66,.651]){
+    box(stone,x,6.474,34.417,1.98,.671,2.445);
+    tube(ink,[x,6.789,34.417],[x,6.83,34.417],.707,.707,16);
+    for(let i=-3;i<=3;i++)box(0x71777c,x,6.863,34.417+i*.167,1.153,.052,.059);
+  }
+  for(const a of [-1,1]){
+    const x=a<0?-16.358:11.249;
+    box(ivory,x,4.178,33.773,.155,3.533,8.13);
+    for(let j=0;j<6;j++)box(stone,x+a*.098,4.112,30.236+j*1.373,.058,3.38,.044);
+  }
+  box(stone,-2.55,4.143,29.792,27.72,3.51,.19);
+  for(let i=0;i<18;i++){
+    box(ink,-15.586+i*1.534,4.337,29.648,1.378,1.168,.092);
+    box(0x518089,-15.586+i*1.534,4.337,29.584,1.251,1.065,.036);
+  }
+  for(const x of [-16.288,-7.752,-5.55,1.484,4.894,11.167]){
+    box(0xa89b84,x,2.847,29.656,.226,5.613,.202);
+    tube(ink,[x,.245,29.501],[x,5.797,29.501],.061);
+  }
+  for(const h of [.307,2.576,2.725])box(h<1?slate:pine,-2.553,h,29.686,27.781,.137,.181);
+  for(const x of [-10.576,-2.762,5.092]){
+    for(let i=0;i<7;i++)box(0xb8ab94,x+i*.279,1.523,29.626,.155,1.5,.091);
+  }
+  group(-12,0,29.53,Math.PI,()=>sign('島嶼商場',0,2.498,.05,2.584,.422,0,'#21514b'));
 }
-export function buildMallRoom(room,b,ceiling){
- const {id,x,z,left,right,front,color}=room;
- if(id==='cinema')ceiling=5.34;
- span(b,id==='cinema'?0x774954:sand,[left,right,rearDoorZ,front],.085,-.035,x,z);
- span(b,cream,[left,right,rearDoorZ,front],.24,ceiling,x,z);
- for(const bounds of mallRoomWalls(room))span(b,cream,bounds,ceiling+.07,0,x,z);
- // A lower portal frame on the public hall side; a different trim color for each entrance.
- const [rearLeft,rearRight]=rearDoorLimits(room);
- for(const edge of [rearLeft-.12,rearRight+.12])
-   b.box(color,edge-x,1.2,rearDoorZ-z,.18,2.4,.31);
- b.box(color,(rearLeft+rearRight)/2-x,2.52,rearDoorZ-z,rearRight-rearLeft+.26,.24,.32);
- b.box(warm,0,2.93,rearDoorZ-z+.85,1.38,.09,.27);
- b.box(warm,0,2.91,front-z-1.23,1.45,.09,.28);
- for(const side of [-1,1])
-   b.box(color,side*(mallStreetDoorHalf+.10),1.12,front-z,.18,2.25,.20);
- b.box(0xe7d6a2,0,.065,(front+rearDoorZ)/2-z,1.55,.034,front-rearDoorZ);
- if(id==='cinema')buildCinemaUpper(room,b);else roomProps(room,b);
+
+function arcade(s){
+  const {box,tube,sign}=s;
+  slab(s,stone,passage,-.026,.114);
+  floor(s,'promenade',passage,.097,'#ede1c8','#cfc3a7',[],1.337);
+  for(const wall of mallPassageWalls)slab(s,ivory,wall,0,2.447);
+  for(const r of mallRooms){
+    const [l,rgt]=rearDoorLimits(r),cx=(l+rgt)/2;
+    const walls=mallRoomWalls(r);
+    for(const i of [0,1,4,5])slab(s,ivory,walls[i],0,i<2?2.54:2.424);
+    for(const edge of [l-.065,rgt+.065]){
+      box(r.color,edge,1.26,rearDoorZ,.125,2.364,.342);
+      box(gold,edge,1.26,rearDoorZ-.184,.033,2.217,.023);
+    }
+    box(r.color,cx,2.32,rearDoorZ,rgt-l+.25,.246,.318);
+    box(r.color,cx,.112,32.13,rgt-l+.1,.032,.139);
+    if(r.id!=='cinema'){
+      const title=r.id==='clothing-shop'?'服飾店':'購物中心';
+      rampSign(s,title,cx,2.243,32.147,2.045,Math.PI,r.id==='clothing-shop'?'#99492e':'#205c55');
+    }
+    box(brass,cx,.113,31.736,.087,.022,.775);
+  }
+  // One continuous brass line with short branches at every entrance.
+  box(0xb58a47,-2.555,.11,31.35,26.783,.018,.106);
+  for(let i=0;i<14;i++){
+    const x=-15.387+i*1.985;
+    box(0xb5a585,x,1.22,29.94,.095,2.271,.069);
+    box(light,x,2.338,31.096,1.475,.054,.133);
+  }
+  for(const [x,w] of [[-6.659,1.905],[3.197,3.013]]){
+    box(stone,x,.052,34.937,w,.083,5.015);
+    box(0xbda175,x,.098,34.623,.067,.027,4.35);
+    rampSign(s,x<0?'中庭 ←':'咖啡吧',x,2.197,32.455,1.562,Math.PI,'#614432');
+  }
+  for(const [x,label] of [[-12,'← 書店   中庭   電梯 →'],[-6.571,'← 中庭      電影院 →'],[3.556,'← 電影院      服飾店 →'],[8,'← 影城    咖啡吧']]){
+    rampSign(s,label,x,1.667,30.025,2.923);
+  }
+  for(const z of [32.918,34.868,36.816]){
+    box(ink,3.19,2.634,z,3.061,.22,.132);
+    box(0xe4cea4,3.19,2.662,z-.975,3.055,.164,1.871);
+  }
+  box(0xe2c497,6.016,2.587,31.054,10.615,.136,2.621);
+  box(0xbbab99,-2.019,2.47,31.054,7.553,.149,2.642);
+  for(const x of [-6.67,3.237])for(const z of [33.4,35.527]){
+    tube(light,[x,2.318,z],[x,2.357,z],.235);
+  }
 }
-export function buildMallPassage(b){
- span(b,paving,passage,.095,-.038);
- span(b,0xc3b59b,passage,.25,3.08);
- for(const bounds of mallPassageWalls)span(b,cream,bounds,3.11);
- for(const room of mallRooms){
-   const x=room.x;
-   b.box(room.color,x,.078,rearDoorZ-.48,1.59,.035,.18);
-   b.box(warm,x,2.98,31.32,1.67,.10,.33);
-   // A colored tall jamb is legible while facing along the corridor.
-   const [rearLeft,rearRight]=rearDoorLimits(room);
-   for(const edge of [rearLeft-.055,rearRight+.055])
-     b.box(room.color,edge,1.19,32.20,.12,2.38,.12);
- }
- b.box(0xf0dba2,-2.55,.072,31.35,26.2,.036,.115);
+function balcony(s){
+  const {box,tube}=s;
+  for(const rect of mezzanine)slab(s,0xbfae95,rect,level-.16,.16);
+  for(const [l,r,n,f] of deckRails){
+    const w=r-l,d=f-n;
+    slab(s,0x3c5354,[l,r,n,f],level,.148);
+    slab(s,brass,[l,r,n,f],level+1.005,.087);
+    const count=Math.ceil(Math.max(w,d)/.641);
+    for(let i=0;i<=count;i++){
+      const x=w>d?l+w*i/count:(l+r)/2,z=w>d?(n+f)/2:n+d*i/count;
+      tube(ink,[x,level+.105,z],[x,level+1.018,z],.027,.027,6);
+    }
+  }
+  // Balcony route starts at the accessible lift and ends at the stair landing.
+  box(0x8e573f,-8.735,2.559,31.36,4.56,.018,.117);
+  box(0x8e573f,-10.972,2.56,32.517,.112,.018,2.394);
+  box(0x8e573f,-6.554,2.558,34.236,.124,.018,5.799);
+  box(0x8e573f,-4.384,2.558,37.103,4.443,.018,.128);
+  rampSign(s,'影廳  →',-10.78,4.178,30.088,1.961,0,'#513458');
+  rampSign(s,'←  影廳',-6.633,4.623,37.364,1.597,0+Math.PI,'#513458');
+  rampSign(s,'電梯  →',-6.759,4.24,30.065,1.784);
+  rampSign(s,'← 電梯    影廳 →',-4.112,4.612,37.664,2.629,Math.PI,'#52355c');
+}
+function stairs(s){
+  const {box,tube}=s;
+  const {left,right}=cinemaStair;
+  for(const {near,far,y} of stairTreads){
+    slab(s,0x4c344a,[left,right,near,far],0,y-.026);
+    slab(s,0x966252,[left,right,near,far],y-.027,.027);
+    box(gold,(left+right)/2,y-.018,near,2.043,.026,.038);
+    for(const x of [left+.176,right-.176])box(light,x,y-.071,near-.004,.121,.026,.041);
+  }
+  for(const x of [left,right]){
+    for(let i=0;i<15;i+=2){
+      const {near,y}=stairTreads[i];
+      tube(ink,[x,y,near+.036],[x,y+.926,near+.036],.033);
+    }
+    tube(brass,[x,.986,bottom],[x,3.549,top],.051);
+    tube(ink,[x,.537,bottom],[x,3.104,top],.022);
+  }
+  box(aubergine,-2.89,1.37,34.81,.11,2.663,3.737);
+  rampSign(s,'↑   2F  影廳',-4.029,2.19,32.926,1.922,Math.PI,'#533559');
+  rampSign(s,'↓   1F  商場',-4.037,3.641,32.786,1.86,0,'#533559');
+}
+function elevator(s){
+  const {box,tube,part,sign}=s;
+  for(const rect of liftWalls)slab(s,slate,rect,0,5.472);
+  for(const z of [32.819,34.45])for(const x of [-10.179,-8.428]){
+    tube(brass,[x,.066,z],[x,5.644,z],.057);
+  }
+  for(const h of [0,level]){
+    rampSign(s,(h?'2F':'1F')+'   電梯',-10.242,2.215+h,33.641,1.416,-half);
+    box(ink,-10.206,.964+h,34.391,.083,.463,.216);
+    tube(light,[-10.246,1.064+h,34.39],[-10.279,1.064+h,34.39],.043);
+    // The inactive landing remains closed even when the other floor is occupied.
+    part({channel:'upperLift',active:!h},()=>{
+      for(const a of [-1,1])box(0x789096,-10.13,1.115+h,33.635+a*.315,.078,2.084,.61);
+    });
+  }
+  part({motion:'cab'},()=>{
+    slab(s,ink,lift,0,.088);
+    slab(s,0xcbb28b,[-10.063,-8.396,32.82,34.43],.084,.016);
+    box(0xc1bdac,-8.489,1.159,33.635,.111,2.294,1.63);
+    box(light,-9.337,2.283,33.63,1.52,.066,1.388);
+    box(ink,-8.573,1.346,33.668,.08,.644,.321);
+    for(const h of [1.178,1.503]){
+      tube(gold,[-8.608,h,33.651],[-8.638,h,33.651],.091,.091,12);
+    }
+    for(const z of [32.934,34.361])tube(brass,[-10.07,.962,z],[-8.553,.962,z],.039);
+    sign('2',-8.646,1.501,33.651,.12,.12,-half);
+    sign('1',-8.646,1.178,33.651,.12,.12,-half);
+  });
+}
+export function buildMall(list){
+  const s=studio(list);
+  facade(s);arcade(s);balcony(s);stairs(s);elevator(s);
+  s.finish();
 }

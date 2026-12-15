@@ -1,10 +1,10 @@
 import {hospitalLobby} from './hospital-lobby.js?v=city-hospital-lobby-1';
-import {fireLookoutAlt,fireLookoutFallback} from './fire-lookout.js?v=city-fire-lookout-1-civic-copy-1';
+import {fireLookoutAlt,fireLookoutFallback} from './fire-lookout.js?v=island-streets-1';
 import {readingArticle,readingFallback} from './campus-reading.js?v=city-campus-reading-1-sign-1';
 import {plazaParallaxFallback} from './plaza-parallax.js?v=city-plaza-parallax-1-copy-1';
 import {courtFallback} from './rain-court.js?v=city-rain-court-1';
 import {marketFallback} from './neighborhood-market.js?v=city-neighborhood-market-1';
-import {districts, districtById, featuredDistricts, layoutObservationPins} from './districts.js?v=central-rail-1';
+import {districts, districtById, featuredDistricts, layoutObservationPins} from './districts.js?v=island-streets-1';
 import {cityReading,element} from './reading.js?v=estuary-pilot';
 import {createWaferUI} from './wafer-line-ui.js?v=city-shared-batch-1';
 import {waferStationById} from './wafer-equipment.js?v=city-wafer-line-1-probe-compact-1';
@@ -150,6 +150,10 @@ export function createCityExpansion({go,showDialog,getEngine,observationEntry,in
   function updateMenus(){
     directory.hidden=menu!=='map';
     panel.hidden=menu!=='place';
+    if(!panel.hidden)for(const img of panel.querySelectorAll('img[data-panel-src]')){
+      img.src=img.dataset.panelSrc;
+      delete img.dataset.panelSrc;
+    }
     mapToggle.setAttribute('aria-expanded',String(menu==='map'));
     placeToggle.setAttribute('aria-expanded',String(menu==='place'));
     if(featuredMap){
@@ -344,7 +348,7 @@ export function createCityExpansion({go,showDialog,getEngine,observationEntry,in
     localTitle.textContent=cinemaFallback?'電影院・2樓':shared?.name??place.name;
     localNote.textContent=!getEngine()&&place.id==='old-taichung-station'?'這裡只顯示舊臺中車站外觀的圖文，不提供室內步行。3D 可用時，才能從中央紅磚拱門走進教學候車大廳。'
       :!getEngine()&&place.id==='police-station'?'藍白門廊與市民資訊廳是虛構的公共空間。'
-      :!getEngine()&&place.id==='fire-station'?'中央行人門通往虛構的防災教育室；兩旁的紅車庫門只是外觀。'
+      :!getEngine()&&place.id==='fire-station'?'中央行人門通往虛構的防災教育室，左側是消防車庫。圖文版不提供步行。'
       :place.summary||'看這一帶的植被，再沿步道往其他棲地。';
     if(shared){
       localNote.textContent=shared.summary;
@@ -382,7 +386,7 @@ export function createCityExpansion({go,showDialog,getEngine,observationEntry,in
       }
       if(place.id==='fire-station'){
         const lookout=element('figure',null,{class:'city-local-note',style:'margin:.5rem 0'});
-        lookout.append(element('img',null,{src:'city/fire-lookout.svg',width:'320',height:'193',
+        lookout.append(element('img',null,{[panel.hidden?'data-panel-src':'src']:'city/fire-lookout.svg',width:'320',height:'193',
           loading:'lazy',alt:fireLookoutAlt,style:'display:block;max-width:100%;height:auto'}),
           element('figcaption',getEngine()?'觀察兩條視線，哪一條會被屋頂擋住？也可以沿街走到站外的望火樓示意牌。':fireLookoutFallback));
         localActions.append(lookout);
@@ -486,11 +490,11 @@ export function createCityExpansion({go,showDialog,getEngine,observationEntry,in
         :state.indoors==='mall-passage'?'看共用走廊'
         :state.indoors||state.civicRoom?'看'+place.name+'室內':'看'+place.name+'入口';
       if(place.id==='cinema')localNote.textContent=state.indoors==='cinema-upper'
-        ?'二樓是放映螢幕和座位。沿原樓梯可走回一樓；欄杆旁不是出口。'
+        ?'沿原樓梯回到一樓售票大廳，也可以走二樓迴廊到中庭電梯。'
         :cinemaFallback?'這張圖是二樓放映區。可用下方的「回購物中心一樓」回到大廳圖文。'
         :place.summary;
       if(place.id==='shopping-centre')localNote.textContent=state.indoors==='mall-passage'
-        ?'沿淺色地板走。青綠門回大廳，橘門進服飾店，紫門通往二樓電影院的樓梯。'
+        ?'青綠門回中庭，橘門進服飾店，紫門通往電影院。'
         :state.indoors?'沿後方走廊前往服飾店、電影院。從原門可回街道。':place.summary;
     }else if(action.hasAttribute?.('aria-controls')){
       action.removeAttribute('aria-controls');action.removeAttribute('aria-expanded');

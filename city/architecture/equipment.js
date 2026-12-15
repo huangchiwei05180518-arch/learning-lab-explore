@@ -1,0 +1,119 @@
+import {doorAt,rollDoors,units,doorwayOccupied} from './fire-plan.js';
+// Equipment state lives only in this visit. Nothing here writes to the shared
+// catalogue, experiment sessions, learning progress or the URL.
+import {inLift,inTheatre,inBooth,contains} from './mall-plan.js';
+import {cinemaStair} from '../mall-stairs.js';
+const {level}=cinemaStair;
+
+export function fixtureAt({x,z,elevation:y}){
+  if(inLift(x,z))return ['lift',y>0?'搭電梯下樓':'搭電梯上樓'];
+  if(inBooth(x,z,y))return ['projector','打開放映機','關閉放映機'];
+  if(inTheatre(x,z,y))return ['music','試聽配樂','停止配樂'];
+  if(y!==0)return null;
+  if(contains(x,z,[-25.328,-24.33,32.575,34.74]))return ['water','看供水路線','收起供水路線'];
+  const gate=units.find(u=>Math.abs(u.x-x)<1.596&&Math.abs(z-37.58)<2.681);
+  if(gate&&!doorAt(x,z,.33)){
+    const open=rollDoors.get(gate.id)>.5;
+    return ['shutter',open?'關車庫門':'開車庫門',gate.id];
+  }
+  if(contains(x,z,[-15.65,-13.361,34.767,36.443]))return ['book','掃描書籍','換下一本'];
+  if(contains(x,z,[-2.769,.146,34.892,37.171]))return ['ticket','印電影票','取走票券'];
+  if(contains(x,z,[-2.769,.146,32.735,34.892]))return ['corn','裝爆米花','取走爆米花'];
+  if(contains(x,z,[1.8,3.166,33.177,36.9]))return ['brew','沖咖啡','取走咖啡'];
+  if(contains(x,z,[6.54,9.24,34.474,36.28]))return ['stitch','車縫布料','換一塊布'];
+  return null;
+}
+
+export function createEquipment(place,button,refresh){
+  const values=new Map([['projector',true]]);
+  const parts=new Set();
+  let ride=null,sound=null,fixture=null,shutter=null;
+
+  function quiet(){
+    if(sound){sound.close().catch(()=>{});sound=null;}
+    values.set('music',false);
+  }
+  function music(){
+    const Sound=globalThis.AudioContext||globalThis.webkitAudioContext;
+    if(!Sound)return;
+    sound=new Sound();
+    sound.resume().catch(quiet);
+    const line=sound.createBuffer(1,sound.sampleRate*8,sound.sampleRate),samples=line.getChannelData(0);
+    const notes=[293.66,440,493.88,369.99,329.63,440,293.66,246.94];
+    for(let i=0;i<samples.length;i++){
+      const t=i/sound.sampleRate,f=t%1,wave=t*Math.PI*2*notes[Math.floor(t)];
+      samples[i]=.049*Math.sin(f*Math.PI)**2*(Math.sin(wave)+.22*Math.sin(wave*2.002));
+    }
+    const source=sound.createBufferSource();
+    source.buffer=line;source.loop=true;source.connect(sound.destination);source.start();
+    values.set('music',true);
+  }
+  function sync(enabled,moving=false){
+    fixture=enabled&&!ride&&!moving&&!shutter?fixtureAt(place):null;
+    if(!enabled||!inTheatre(place.x,place.z,place.elevation)||!values.get('projector'))quiet();
+    if(fixture?.[0]==='music'&&(!values.get('projector')||!(globalThis.AudioContext||globalThis.webkitAudioContext)))fixture=null;
+    if(!button)return;
+    button.hidden=!fixture;
+    if(!fixture)return;
+    const [key,off,on]=fixture;
+    const text=values.get(key)&&on?on:off;
+    if(button.textContent!==text)button.textContent=text;
+    button.dataset.equipment=key;
+    button.setAttribute('aria-label',text+'（E）');
+  }
+  function use(){
+    if(ride||!fixture)return;
+    const [key]=fixture;
+    if(key==='shutter'){
+      const id=fixture[2],from=rollDoors.get(id);
+      const unit=units.find(u=>u.id===id);
+      if(doorAt(place.x,place.z,.33)||from&&doorwayOccupied(unit))return;
+      shutter={id,from,to:1-from,elapsed:0};
+    }else if(key==='lift'){
+      ride={from:place.elevation,to:place.elevation?0:level,elapsed:0};
+    }else if(key==='music'){
+      if(sound)quiet();else music();
+    }else values.set(key,!values.get(key));
+    sync(true);refresh();
+  }
+  function update(dt){
+    if(shutter){
+      const {id,from,to}=shutter;
+      const t=Math.min(1,(shutter.elapsed+=dt)/1.166);
+      if(!to&&(doorAt(place.x,place.z,.38)?.id===id||doorwayOccupied(units.find(u=>u.id===id)))){
+        rollDoors.set(id,1);shutter=null;
+      }else{
+        rollDoors.set(id,from+(to-from)*t);
+        if(t===1)shutter=null;
+      }
+    }
+    if(!ride)return;
+    const t=Math.min(1,(ride.elapsed+=dt)/1.84);
+    place.elevation=ride.from+(ride.to-ride.from)*t*t*(3-2*t);
+    if(t===1){place.elevation=ride.to;ride=null;}
+  }
+  function apply(){
+    values.set('upperLift',place.elevation>level*.5);
+    for(const part of parts){
+      const {channel,active,motion}=part.userData;
+      if(channel)part.visible=!!values.get(channel)===active;
+      if(motion==='cab')part.position.y=Math.max(0,Math.min(level,place.elevation));
+      if(motion==='shutter'){
+        // Roll the lower edge into the header instead of sending a slab through the roof.
+        const amount=rollDoors.get(part.userData.bay);
+        part.visible=amount<.999;
+        part.scale.y=Math.max(.001,1-amount);
+        part.position.y=amount*(part.userData.bay==='water'?2.469:2.91);
+      }
+    }
+  }
+  function reset(){
+    ride=null;quiet();sync(false);
+    if(shutter){rollDoors.set(shutter.id,shutter.to);shutter=null;}
+  }
+  return {sync,reset,use,apply,update,quiet,
+    register(mesh){if(mesh.userData.channel||mesh.userData.motion)parts.add(mesh);},
+    unregister(mesh){parts.delete(mesh);},
+    get moving(){return !!ride||!!shutter;},get riding(){return !!ride;},get departure(){return ride?.from;}
+  };
+}

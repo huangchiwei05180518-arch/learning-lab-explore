@@ -1,25 +1,24 @@
-// Street-side teaching sign. The existing fictional station, pavement,
-// garage doors and tower are unchanged. Section coordinates are diagram
+// Street-side teaching sign. Aligned with the new bay edge. Section coordinates are diagram
 // units only, not a reconstruction of a place or an actual fire service.
 export const fireLookout=Object.freeze({
-  x:-28.62,y:1.46,z:37.51,width:1.16,height:.70,
-  view:Object.freeze([-28.62,39.02]), bounds:Object.freeze([-29.23,-28.01,37.43,37.59])
+  x:-35.105,y:1.46,z:37.51,width:1.16,height:.70,
+  view:Object.freeze([-35.105,39.02]), bounds:Object.freeze([-35.715,-34.495,37.43,37.59])
 });
 const s=fireLookout,[l,r,n,f]=s.bounds,between=(x,a,b)=>x>=a&&x<=b;
 export const fireLookoutBlocked=(x,z)=>between(x,l,r)&&between(z,n,f);
 export function fireLookoutAt(x,z){
   if(Math.abs(x-s.x)<=.62&&between(z,38.52,39.67))return 'observe';
-  if(Math.abs(x+34)<=.48&&between(z,39.91,40.94))return 'start';
-  if(between(x,-34.48,-29.25)&&between(z,38.39,39.18))return 'approach';
+  if(Math.abs(x+38.17)<=.48&&between(z,39.91,40.94))return 'start';
+  if(between(x,-38.65,-35.735)&&between(z,38.39,39.18))return 'approach';
   return '';
 }
 const notes=Object.freeze({
   start:'望火樓示意牌：先朝警察局走到人行道，再沿同側向東。紫箭頭仍往捷運。',
   approach:'沿這側人行道，找消防局外的小牌。看完沿原人行道回警察局。',
-  observe:'同一個遠方記號，哪一條視線被屋頂擋住？高處有機會看見被近屋遮住的目標。這是街邊示意，不開放登塔或進車庫。'
+  observe:'同一個遠方記號，哪一條視線被屋頂擋住？高處有機會看見被近屋遮住的目標。望火樓是街邊示意。旁邊的車庫可以走進去，後方樓梯通往訓練塔。'
 });
 export const fireLookoutNote=stage=>notes[stage]??'';
-export const fireLookoutFallback='望火樓圖文（不提供步行）：街面低線先撞上近屋，較高的實線越過同一屋頂，到同一個遠方記號。較高有機會看得見，不代表所有遮擋都會消失。這是虛構站房外的示意，不提供登塔或車庫通行。';
+export const fireLookoutFallback='望火樓圖文（不提供步行）：街面低線先撞上近屋，較高的實線越過同一屋頂，到同一個遠方記號。較高有機會看得見，不代表所有遮擋都會消失。這是虛構站房外的示意，不提供登塔。';
 export const fireLookoutAlt='同一屋頂和同一目標。標「低」的眼睛走向近牆，後段轉虛線；標「高」的眼睛用實線越過屋頂。';
 
 export const lookoutSection=Object.freeze({

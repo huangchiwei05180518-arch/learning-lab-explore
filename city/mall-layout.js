@@ -1,3 +1,4 @@
+import {bookcase,bookDesk,liftWalls,till,cafe,sewingBench} from './architecture/mall-plan.js';
 // One continuous indoor floor on the same world coordinates as the existing street.
 // Front thresholds are not teleporters. The dimensions match the original facades.
 const dimensions=[
@@ -33,13 +34,12 @@ export const mallPassageWalls=[
  box(passage[0],passage[1],passage[2],passage[2]+wallThickness),
  box(passage[0],passage[0]+wallThickness,passage[2],passage[3]),
  box(passage[1]-wallThickness,passage[1],passage[2],passage[3]),
- box(mallRooms[0].right,mallRooms[1].left,n,s),
- box(mallRooms[1].right,mallRooms[2].left,n,s)
+ // The side arcades now open onto the same passage.
 ];
 export const mallProps={
- 'shopping-centre':[[-15.3,-13.7,33.35,34.50],[-10.4,-8.8,34.8,35.65]],
- 'cinema':[], // Floor-one stair hall stays clear; upper furniture is gated in mall-stairs.js.
- 'clothing-shop':[[5.10,6.62,33.43,36.03],[9.35,10.88,33.43,36.03]]
+ 'shopping-centre':[[-15.3,-13.7,33.35,34.50],[-10.4,-8.8,34.8,35.65],bookcase,bookDesk,...liftWalls,cafe],
+ 'cinema':[till],
+ 'clothing-shop':[[5.10,6.62,33.43,36.03],[9.35,10.88,33.43,36.03],sewingBench]
 };
 const solids=[...mallPassageWalls,...mallRooms.flatMap(mallRoomWalls),...Object.values(mallProps).flat()];
 const inRect=(x,z,[l,r,n,s],pad=0)=>x>=l-pad&&x<=r+pad&&z>=n-pad&&z<=s+pad;
@@ -48,6 +48,7 @@ export function mallRoomAt(x,z) {
  for(const room of mallRooms){
   if(inRect(x,z,[room.left,room.right,rearDoorZ,room.front]))return room.id;
  }
+ if(x>=passage[0]&&x<=passage[1]&&z>=rearDoorZ&&z<37.16)return 'mall-passage';
  return null;
 }
 // Only adjudicates the area covered by an interior/collision piece; null preserves old routing.

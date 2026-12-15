@@ -1,7 +1,7 @@
 import {paving,lawn,cityMaterial} from './ground-finish.js';
-import {sportsYard} from './sports-integration.mjs?v=city-ground-1';
-import {buildHospitalLobby} from './hospital-lobby.js?v=city-ground-1';
-import {buildFireLookout} from './fire-lookout.js?v=city-fire-lookout-1-civic-copy-1';
+import {sportsYard} from './sports-integration.mjs?v=city-bia-visible-4';
+import {buildHospitalLobby} from './hospital-lobby.js?v=city-hospital-lobby-1';
+import {buildFireLookout} from './fire-lookout.js?v=island-streets-1';
 import {buildCampusReading} from './campus-reading.js?v=city-campus-reading-1-sign-1';
 import {drawPlazaParallax} from './plaza-parallax.js?v=city-plaza-parallax-1-copy-1';
 import {buildRainCourt,rainCourt} from './rain-court.js?v=city-rain-court-1';
@@ -18,14 +18,12 @@ import {buildWaferHall} from './wafer-hall.js?v=v322-three-way-1';
 import {buildPassengerPier} from './passenger-pier.js?v=city-passenger-service-1';
 import {drawAviationWalk} from './aviation-walk.js?v=city-aviation-walk-2';
 import {buildMetroGround,buildMetroStation,buildMetroCar} from './metro.js';
-import {buildOldTaichungStation,buildStationGround} from './taichung-station.js?v=city-ground-1';
-import {makeKaykitFurnitureMeshes} from './kaykit-table-local.js';
-import {buildMallPassage} from './mall-world.js?v=city-ground-1';
+import {buildOldTaichungStation,buildStationGround} from './taichung-station.js?v=city-taichung-2-public-interiors-1';
 import {urbanWalkwaySurfaces} from './urban-walkway.js?v=city-ground-1';
-import {buildTransport,transportLinks} from './transport-districts.js?v=city-ground-1';
-import {buildCivic,civicGround} from './civic-district.js?v=city-ground-1';
+import {buildTransport,transportLinks} from './transport-districts.js?v=city-airport-landside-1-public-interiors-1';
+import {buildCivic,civicGround} from './civic-district.js?v=island-streets-1';
 import * as T from '../vendor/three.module.js';
-import {moonDeck,observationPosition} from './districts.js?v=central-rail-1';
+import {moonDeck,observationPosition} from './districts.js?v=island-streets-1';
 import {coastline,habitatTrails,landscape,riverLevel,riverWidth,riverX,seaLevel,seaTrail,terrainHeight,walkingHeight} from './terrain.js?v=city-seabed-2';
 
 const wood=0x8b684b, reed=0x83985b, foliage=0x496e4b, moss=0x678452, rock=0x807f75;
@@ -35,7 +33,11 @@ const cone=new T.ConeGeometry(1,1,7), cylinder=new T.CylinderGeometry(1,1,1,8);
 const materials=new Map();
 
 function mesh(list,geometry,color,x,y,z,sx,sy,sz,rx=0,ry=0,rz=0) {
-  if(!materials.has(color))materials.set(color,cityMaterial(T,color,.82));
+  if(!materials.has(color)){
+    const material=cityMaterial(T,color,.82);
+    material.userData.shared=true;
+    materials.set(color,material);
+  }
   const object=new T.Mesh(geometry,materials.get(color));
   object.position.set(x,y,z);
   object.scale.set(sx,sy,sz);
@@ -43,7 +45,7 @@ function mesh(list,geometry,color,x,y,z,sx,sy,sz,rx=0,ry=0,rz=0) {
   object.updateMatrix();
   list.push(object);
 }
-function builder(list,x=0,y=0,z=0) {
+export function builder(list,x=0,y=0,z=0) {
   const shape=(geometry)=>(c,dx,dy,dz,w,h,d,rx,ry,rz)=>mesh(list,geometry,c,x+dx,y+dy,z+dz,w,h,d,rx,ry,rz);
   return {box:shape(cube),ball:shape(ball),cone:shape(cone),rod:shape(cylinder)};
 }
@@ -248,17 +250,20 @@ export function districtMeshes(place,cards,waterState='low') {
   if(place.kind==='ecology'){
     terrain(list,place,waterState);
     for(const item of place.observations)animal(list,place,item,cards.get(item.card));
+
   }else if(place.id==='power-hall'){
     const b=builder(list);
     buildPowerHall(b,(...args)=>{
       b.box(...args);
       const pane=list.at(-1);
       pane.material=pane.material.clone();
+      pane.material.userData.shared=false;
       Object.assign(pane.material,{transparent:true,opacity:.23,depthWrite:false});
     },(color,...args)=>{
       b.ball(color,...args);
       const lamp=list.at(-1);
       lamp.material=lamp.material.clone();
+      lamp.material.userData.shared=false;
       lamp.material.emissive.setHex(color);
       lamp.material.emissiveIntensity=.55;
     });
@@ -268,6 +273,7 @@ export function districtMeshes(place,cards,waterState='low') {
       b.box(...args);
       const pane=list.at(-1);
       pane.material=pane.material.clone();
+      pane.material.userData.shared=false;
       Object.assign(pane.material,{transparent:true,opacity:.24,depthWrite:false});
     });
   }else if(place.id==='passenger-pier'){
@@ -281,9 +287,6 @@ export function districtMeshes(place,cards,waterState='low') {
       buildForecourtRest(builder(list));
       buildOldTaichungStation(b,(color,vertices)=>surface(list,vertices.map((n,i)=>n+(i%3===0?place.x:i%3===2?place.z:0)),color));
     }else if(!buildTransport(place,b))buildCivic(place,b);
-    if(place.id==='shopping-centre'){
-      list.push(...makeKaykitFurnitureMeshes(T,'table_medium_long',{x:-9.60,y:.04,z:35.22,scale:.45}));
-    }
   }
   else landmark(list,place);
   return list;
@@ -315,6 +318,17 @@ function spaced(points) {
     for(let j=1;j<=count;j++)samples.push([a+(c-a)*j/count,b+(d-b)*j/count]);
   }
   return samples;
+}
+
+// Small set visible through the civic street's ground-floor windows.
+export function streetMeshes(){
+  const list=[],b=builder(list);
+  civicGround(b);
+  buildFireLookout(b,(vertices,color)=>surface(list,vertices,color));
+  urbanWalkwaySurfaces((vertices,color)=>surface(list,vertices,color),transportLinks);
+  buildShuttleStops(b);
+  buildNeighborhoodMarket(b,(vertices,color)=>surface(list,vertices,color));
+  return list;
 }
 
 export function trailMeshes(){
@@ -382,20 +396,14 @@ export function trailMeshes(){
   pave(-half,half,12,20-half);
   pave(-half,half,20+half,moonDeck.z-half);
   pave(-half,moonDeck.x,moonDeck.z-half,moonDeck.z+half);
-  civicGround(b);
-  buildFireLookout(b,(vertices,color)=>surface(list,vertices,color));
   drawAviationWalk(b);
   buildStationGround(b,(vertices,color)=>surface(list,vertices,color));
-  buildMallPassage(b);
-  urbanWalkwaySurfaces((vertices,color)=>surface(list,vertices,color),transportLinks);
   drawShoreRoute((vertices,color)=>surface(list,vertices,color));
   drawCampusWay((vertices,color)=>surface(list,vertices,color));
   drawCenterWay((vertices,color)=>surface(list,vertices,color));
-  buildShuttleStops(b);
   buildRainCourt(b,(vertices,color)=>surface(list,vertices,color));
   drawPlazaParallax((vertices,color)=>surface(list,vertices,color));
   buildCampusReading(b,(vertices,color)=>surface(list,vertices,color));
-  buildNeighborhoodMarket(b,(vertices,color)=>surface(list,vertices,color));
   return list;
 }
 

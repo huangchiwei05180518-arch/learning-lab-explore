@@ -5,7 +5,7 @@ const stops=[
 ];
 const key='knowledge-island:first-route:visited';
 
-export function firstRoute(after,visit){
+export function firstRoute(after,visit,slot){
   const map=new Map(Array.from(document.querySelectorAll('#city-map-content [data-place-id]'),el=>[el.dataset.placeId,el]));
   const nav=document.createElement('nav');
   nav.className='first-route';
@@ -17,7 +17,12 @@ export function firstRoute(after,visit){
   const links=stops.map(([id,name,minutes],i)=>{
     const link=document.createElement('a');
     link.href='knowledge-city.html?place='+(id==='physics'?'physics-lab':id);
-    link.textContent=(i+1)+'．'+name+' 約'+minutes+'分鐘';
+    const label=(i+1)+'．'+name,estimate=' 約'+minutes+'分鐘';
+    if(slot){
+      const time=document.createElement('small');
+      time.textContent=estimate;
+      link.append(label,time);
+    }else link.textContent=label+estimate;
     if(visit)link.addEventListener('click',e=>{
       if(e.ctrlKey||e.metaKey||e.altKey||e.shiftKey||e.button!==0)return;
       e.preventDefault();
@@ -27,7 +32,7 @@ export function firstRoute(after,visit){
     map.get(id)?.prepend('推薦 '+(i+1)+' · ');
     return link;
   });
-  after.after(nav);
+  if(slot)slot.replaceChildren(nav);else after.after(nav);
   const seen=new Set();
   function update(){
     const next=stops.findIndex(([id])=>!seen.has(id));

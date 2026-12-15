@@ -1,9 +1,9 @@
 import {paving,lawn,cityMaterial} from './ground-finish.js';
 import * as T from '../vendor/three.module.js';
 
-import {sportsBounds,sportsFrontPaving,sportsPavingTop,sportsPavingColor,outsideSportsPaving,sportsYardGround} from './sports-integration.mjs?v=city-ground-1';
+import {sportsBounds,sportsFrontPaving,sportsPavingTop,sportsPavingColor,outsideSportsPaving,sportsYardGround} from './sports-integration.mjs?v=city-bia-visible-4';
 import {sportsMeshes} from './sports-world.mjs?v=city-bia-visible-4';
-import {sportsDoor,halls} from './places.js?v=city-gym-scale-1';
+import {sportsDoor,halls} from './places.js?v=island-streets-1';
 
 export function overview(aspect) {
   const spread=Math.max(1,1.85/aspect);
@@ -180,27 +180,50 @@ export function buildCampus() {
 
 // Batch shapes sharing a finish. The campus is static and needs only one draw per material.
 export function batchedCampus() {
-  return batchMeshes(buildCampus());
+  return batchMeshes(buildCampus(),24);
 }
 
-export function batchMeshes(meshes) {
-  const batches=new Map();
+// Opaque civic surfaces share the same shader. Bake their linear RGB into
+// vertices and batch by street cell, so a distant district can be culled
+// without testing one draw per paint colour. Retain glass, mapped surfaces,
+// emissive and individually animated exhibit materials as supplied.
+const palette=new Map();
+function sharedPaint(m){
+  if(!m.isMeshStandardMaterial||m.transparent||m.map||m.emissive.getHex()||m.metalness!==0)return null;
+  const key=[m.side,m.roughness,m.userData.ground||false].join('/');
+  if(!palette.has(key)){
+    const paint=m.clone();
+    paint.color.set(0xffffff);paint.vertexColors=true;
+    paint.userData.shared=true;
+    palette.set(key,paint);
+  }
+  return palette.get(key);
+}
+
+export function batchMeshes(meshes,cell=0) {
+  const group=new T.Group(),batches=new Map();
   for(const mesh of meshes) {
+    // The architectural builder already batches in world coordinates, with UVs and vertex colours.
+    if(mesh.userData.architecture){group.add(mesh);continue;}
     const attribute=mesh.geometry.attributes, index=mesh.geometry.index, n=index?index.count:attribute.position.count;
-    if(!batches.has(mesh.material)) batches.set(mesh.material,{positions:[],normals:[]});
-    const {positions,normals}=batches.get(mesh.material), normalMatrix=new T.Matrix3().getNormalMatrix(mesh.matrix);
+    const paint=cell&&sharedPaint(mesh.material);
+    const id=paint?[paint.id,Math.round(mesh.position.x/cell),Math.round(mesh.position.z/cell)].join('/'):mesh.material;
+    if(!batches.has(id))batches.set(id,{material:paint||mesh.material,positions:[],normals:[],colors:[]});
+    const {positions,normals,colors}=batches.get(id),normalMatrix=new T.Matrix3().getNormalMatrix(mesh.matrix);
+    const color=mesh.material.color;
     const v=new T.Vector3();
     for(let i=0;i<n;i++) {
       const j=index?index.getX(i):i;
       v.fromBufferAttribute(attribute.position,j).applyMatrix4(mesh.matrix); positions.push(v.x,v.y,v.z);
       v.fromBufferAttribute(attribute.normal,j).applyNormalMatrix(normalMatrix); normals.push(v.x,v.y,v.z);
+      if(paint)colors.push(Math.round(color.r*65535),Math.round(color.g*65535),Math.round(color.b*65535));
     }
   }
-  const group=new T.Group();
-  for(const [material,{positions,normals}] of batches) {
+  for(const {material,positions,normals,colors} of batches.values()) {
     const g=new T.BufferGeometry();
     g.setAttribute('position',new T.Float32BufferAttribute(positions,3));
     g.setAttribute('normal',new T.Float32BufferAttribute(normals,3));
+    if(colors.length)g.setAttribute('color',new T.Uint16BufferAttribute(colors,3,true));
     const mesh=new T.Mesh(g,material);mesh.castShadow=!material.userData.ground;mesh.receiveShadow=true; group.add(mesh);
   }
   return group;

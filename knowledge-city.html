@@ -7,7 +7,7 @@
   <meta name="description" content="從中央廣場走進實驗樓、博物館、教學醫院和臺灣生態步道，也能從觀月台飛往太陽系。">
   <link rel="stylesheet" href="quantum.css">
   <link rel="stylesheet" href="article-card-return.css">
-  <link rel="stylesheet" href="city/city.css?v=featured-directory-categories-1">
+  <link rel="stylesheet" href="city/city.css?v=island-streets-1">
   <link rel="stylesheet" href="city/overlay.css?v=city-wafer-overlay-1">
   <link rel="stylesheet" href="city/wafer-line.css?v=city-wafer-line-1-probe-compact-1">
   <link rel="stylesheet" href="city/wafer-line-expose.css?v=wafer-inspection-card-1">
@@ -21,7 +21,7 @@
   <script src="content-route-data.js" defer></script><script src="article-card-return.js" defer></script>
   <script src="experiment-search-return.js?v=city-teaching-1" defer></script>
   <link rel="stylesheet" href="city/first-route.css">
-  <script type="module" src="city/city.js?v=b3-sports-stops-1"></script>
+  <script type="module" src="city/city.js?v=island-streets-1"></script>
   <link rel="stylesheet" href="city/power/embed/city-station.css?v=city-power-compact-1">
   <link rel="stylesheet" href="city/shadow/embed.css?v=city-museum-shadow-1-short-1">
   <link rel="stylesheet" href="city/island-handoff.css">
@@ -36,6 +36,7 @@
     <header class="city-title"><div><p class="eyebrow" lang="en">Knowledge Island</p><h1>知識島嶼</h1><a data-experiment-search-return hidden>回搜尋結果</a></div>
       <p>點「開始漫步」後，用 ↑ ↓ 前進、後退，← → 左右轉。輕按走一步，長按連續走。手機長按畫面箭頭，拖曳轉向。也可點「地圖」直達。</p>
     </header>
+    <div id="island-stops"></div>
     <header class="focused-title"><div><p class="eyebrow">互動知識實驗室</p><h1 id="focused-title"></h1></div><a id="focused-back" href="articles.html?content=experiment#search">回實驗列表</a></header>
     <section class="scene" id="city-scene" aria-label="沉浸園區">
       <div class="viewer" id="viewer">
@@ -115,7 +116,7 @@
             }, {once:true});
           })();
         </script>
-        <button id="plaza" class="plaza-button" type="button" hidden>回廣場總覽</button>
+        <button id="plaza" class="plaza-button" type="button" aria-label="回廣場總覽" hidden>回廣場<span>總覽</span></button>
         <button id="scene-fullscreen" class="scene-fullscreen" type="button" aria-pressed="false">全螢幕</button>
         <div class="markers" id="markers" hidden>
           <button data-go="physics" class="pin physics-pin"><i></i>物理實驗樓</button>
@@ -129,6 +130,9 @@
           <button id="city-flight-toggle" type="button" aria-pressed="false" title="連按兩下空白鍵" hidden>飛行</button>
           <button id="return-to-entry" type="button" hidden>回到入口</button>
         </div>
+        <div id="street-load" hidden>
+          <span role="status"></span><button type="button" hidden>重新載入</button>
+        </div>
         <div class="viewer-bottom">
           <button class="walk-button" id="walk" hidden>開始漫步 <b aria-hidden="true">↗</b></button>
           <div class="rail-controls" id="rail-controls" hidden>
@@ -138,6 +142,8 @@
           <button class="action-button" id="geo-city-board" type="button" hidden>搭區間車往彰化</button>
           <button class="action-button" id="near-action" hidden>操作展項</button>
           <button class="action-button" type="button" id="bia-look" hidden>看向分析儀</button>
+          <button class="action-button" id="building-use" type="button" aria-keyshortcuts="E" hidden></button>
+          <button class="action-button" id="building-visit" type="button" title="跟著走或停下來（F）" aria-keyshortcuts="F" hidden></button>
           <button class="action-button" id="city-place-action" type="button" hidden></button>
           <div id="city-flight-controls" class="city-flight-controls" aria-label="飛行高度" hidden>
             <button data-key="rise" type="button" aria-label="升高">升高</button>
@@ -224,11 +230,13 @@
   </dialog>
     </section>
     <section class="hall-directory" aria-labelledby="hall-title">
-      <div class="hall-directory-head">
-        <div><h2 id="hall-title">精選場館</h2><p id="city-map-summary">這裡是三個入門場館，更多地點可從島嶼地圖進入。</p></div>
-        <button id="city-map-featured" type="button" aria-expanded="false" aria-controls="city-map" aria-describedby="city-map-summary" hidden>展開完整地圖</button>
+      <div class="hall-map-preview">
+        <div class="hall-directory-head">
+          <div><h2 id="hall-title">精選場館</h2><p id="city-map-summary">這裡是三個入門場館，更多地點可從島嶼地圖進入。</p></div>
+          <button id="city-map-featured" type="button" aria-expanded="false" aria-controls="city-map" aria-describedby="city-map-summary" hidden>展開完整地圖</button>
+        </div>
+        <ul id="city-map-categories" class="hall-map-categories" aria-label="島嶼地圖分類" hidden></ul>
       </div>
-      <ul id="city-map-categories" class="hall-map-categories" aria-label="島嶼地圖分類" hidden></ul>
       <div class="hall-cards">
         <a class="hall-card physics" href="quantum.html#experiment" data-go="physics">
           <img src="city/lab.webp" alt="" width="800" height="500"><div><span>量子實驗室</span><h3>物理實驗樓</h3><p>逐顆發射電子，比較三種條件的落點。</p></div><b aria-hidden="true">↗</b>
@@ -242,7 +250,7 @@
       </div>
     </section>
     <details id="ribbon-guide" class="static-guide"><summary>圖文展覽・《迴帶》</summary>
-      <figure><img src="city/ribbon.webp" alt="銅色帶狀雕塑扭轉半圈後接回自身。" width="760" height="570"><figcaption>《迴帶》，本站為園區設計的數位雕塑習作。</figcaption></figure>
+      <figure><img loading="lazy" decoding="async" src="city/ribbon.webp" alt="銅色帶狀雕塑扭轉半圈後接回自身。" width="760" height="570"><figcaption>《迴帶》，本站為園區設計的數位雕塑習作。</figcaption></figure>
       <p>沿著帶子的邊緣走一圈。原本看起來在外側的邊緣會轉到內側，再沿下去才回到起點。雕塑以扭轉半圈再接合的莫比烏斯帶構成，整條帶子只有一條連續的邊界。</p>
 
       <section id="city-shadow-museum-still" class="kc-shadow-still" aria-label="門廊小試驗圖文">
