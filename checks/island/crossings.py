@@ -1,0 +1,261 @@
+"""Walk across an actual street. Never use a map jump between the doors.
+
+Usage from repository root
+    python checks/island/crossings.py --width 390 --dpr 2 --cycles 3
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import os
+from pathlib import Path
+import shutil
+from playwright.sync_api import sync_playwright
+from browser import server, new_page, choose, plaza, visible_controls, settle, pose, GUIDE
+
+
+# Every memory event is retained in this test page only. Recording marks instead
+# of polling once per animation frame catches a release AND a request in one tick.
+# No camera assignment, test-only collision mode or production source rewriting.
+INSTRUMENT = """{
+ const records=window.crossings=[];
+ const changes=window.assets={buffers:0,maxBuffers:0,maps:0,maxMaps:0,peak:0,heap:0};
+ const gl=WebGL2RenderingContext.prototype;
+ const memory=new WeakMap(),bound=new Map();
+ function trace(name,fn){
+    const before=gl[name];
+    gl[name]=function(...args){
+      const result=before.apply(this,args);
+      if(this.canvas.id==='world')fn(this,...args);
+      return result;
+    }
+ }
+ function size(obj,key,n){
+    if(!obj)return;
+    changes[key]+=n-(memory.get(obj)||0);
+    memory.set(obj,n);
+    changes.maxBuffers=Math.max(changes.maxBuffers,changes.buffers);
+    changes.maxMaps=Math.max(changes.maxMaps,changes.maps);
+    changes.peak=Math.max(changes.peak,changes.buffers+changes.maps);
+ }
+ trace('bindBuffer',(_,target,obj)=>bound.set(target,obj));
+ trace('bufferData',(_,target,src,usage,offset=0,len=0)=>{
+    const bytes=typeof src==='number'?src:len?len*(src.BYTES_PER_ELEMENT||1):
+      src.byteLength-offset*(src.BYTES_PER_ELEMENT||1);
+    size(bound.get(target),'buffers',bytes);
+ });
+ trace('deleteBuffer',(_,obj)=>{
+    size(obj,'buffers',0);
+    for(const [target,b] of bound)if(b===obj)bound.delete(target);
+ });
+ // Count the actual packed atlas allocations including mip levels. Exclude
+ // render targets, which are never RGB5_A1. No retained JS object references.
+ trace('texStorage2D',(ctx,target,levels,format,w,h)=>{
+    if(format!==ctx.RGB5_A1||target!==ctx.TEXTURE_2D)return;
+    let bytes=0;
+    for(let i=0;i<levels;i++){bytes+=w*h*2;w=Math.max(1,w>>1);h=Math.max(1,h>>1);}
+    size(ctx.getParameter(ctx.TEXTURE_BINDING_2D),'maps',bytes);
+ });
+ trace('deleteTexture',(_,obj)=>size(obj,'maps',0));
+ const probe=()=>{
+    changes.heap=Math.max(changes.heap,performance.memory?.usedJSHeapSize||0);
+    requestAnimationFrame(probe);
+ };
+ requestAnimationFrame(probe);
+ // Read the GL counters synchronously at the mark, before the next
+ // request in the same frame. Buffered observer delivery would be too late.
+ const mark=performance.mark.bind(performance);
+ performance.mark=(name,options)=>{
+   const m=mark(name,options);
+   if(name==='island:memory')records.push({ms:+m.startTime.toFixed(3),...m.detail,
+     glAtlas:changes.maps,glBuffer:changes.buffers,js:performance.memory?.usedJSHeapSize??null});
+   if(name==='island:residency'&&m.detail.filter(r=>r.lod==='near').length>1)changes.overlap=true;
+   return m;
+ };
+ // Release keys on the target animation frame, not after a network round trip
+ // to Playwright. Read the site's existing save-on-leave pose, never write it.
+ window.stride=({key,axis,goal,sign})=>new Promise(resolve=>{
+   const origin=performance.now();
+   function sample(){
+     window.dispatchEvent(new PageTransitionEvent('pagehide'));
+     const p=JSON.parse(sessionStorage.getItem('knowledge-city-place-v1'));
+     const blocked=performance.now()-origin>18000;
+     if((p[axis]-goal)*sign>=0||blocked){
+       window.dispatchEvent(new KeyboardEvent('keyup',{key,bubbles:true}));
+       resolve({x:p.x,z:p.z,blocked});return;
+     }
+     requestAnimationFrame(sample);
+   }
+   const canvas=document.querySelector('#world');
+   canvas.focus({preventScroll:true});
+   canvas.dispatchEvent(new KeyboardEvent('keydown',{key,code:'Key'+key.toUpperCase(),bubbles:true,cancelable:true}));
+   requestAnimationFrame(sample);
+ });
+}"""
+
+
+def stride(page, key, goal):
+    step = dict(key=key, axis='x' if key in 'ad' else 'z',
+                sign=1 if key in 'sd' else -1, goal=goal)
+    result = page.evaluate('step=>stride(step)', step)
+    assert not result['blocked'], (step, result)
+    return result
+
+
+def align(page,x):
+    # Short keyboard presses center the camera between the two door jambs
+    # on a slow frame. Each press moves through normal collision handling.
+    for _ in range(20):
+        dx=x-pose(page)['x']
+        if abs(dx)<.175:
+            return
+        page.evaluate('''key=>new Promise(done=>{
+          const world=document.querySelector('#world');
+          world.dispatchEvent(new KeyboardEvent('keydown',{key,bubbles:true,cancelable:true}));
+          requestAnimationFrame(()=>{
+            window.dispatchEvent(new KeyboardEvent('keyup',{key,bubbles:true}));done();
+          });
+        })''','d' if dx>0 else 'a')
+    raise AssertionError(('missed doorway',pose(page)))
+
+
+def entered(page, expected):
+    page.wait_for_function("""id=>performance.getEntriesByName('island:residency').at(-1)
+        .detail.some(r=>r.lod==='near'&&r.id===id)""", arg=expected)
+    page.locator(GUIDE).wait_for(state='visible')
+    settle(page)
+    visible_controls(page)
+
+
+def transitions(records):
+    active = None
+    requested = None
+    for row in records:
+        phase,block=row['phase'],row['id']
+        if phase=='request':
+            assert active is None and requested is None and not row['glAtlas'], ('old block alive',row)
+            requested=block
+        elif phase=='ready':
+            assert active is None and requested==block, ('unmatched build',row)
+            requested=None
+            active=block
+        elif phase=='release':
+            assert active==block and requested is None and row['near']==0 and not row['glAtlas'], ('bad release',row)
+            active=None
+        elif phase=='cancel':
+            assert requested==block and active is None and row['build']==0, ('bad cancellation',row)
+            requested=None
+    assert active is None and requested is None
+
+
+def process_peak(browser):
+    # One isolated browser, one test tab. VmHWM is the high-water RSS of the
+    # largest single Linux renderer process, including the engine, page,
+    # framebuffers, profiler and allocator slack. Do not add it to asset bytes.
+    session=browser.new_browser_cdp_session()
+    try:
+        processes=session.send('SystemInfo.getProcessInfo')['processInfo']
+    finally:
+        session.detach()
+    peaks=[]
+    for proc in processes:
+        if proc['type'].lower()!='renderer':
+            continue
+        try:
+            status=Path('/proc',str(proc['id']),'status').read_text().splitlines()
+        except OSError:
+            continue
+        peaks.extend(int(line.split()[1])*1024 for line in status if line.startswith('VmHWM:'))
+    return max(peaks,default=None)
+
+
+def compact_trace(summary,marks):
+    # One line per event for PR review. --output preserves full precision
+    # and the intermediate stride endpoints as well.
+    fields="ms phase id x z total base local far near build glAtlas glBuffer js".split()
+    meta=dict(scope="Chromium viewport simulation",physicalDevice=None,
+              units="bytes, ms, island coordinates",columns=fields,
+              **{k:summary[k] for k in ('browser','width','dpr','software','cycles','events','limit','allocations')})
+    header=json.dumps(meta,indent=2)[:-2]
+    rows=[json.dumps([round(r[k],4) if k in ('x','z') else r[k] for k in fields],separators=(',',':'))
+          for r in marks]
+    return header+',\n  "samples": [\n    '+',\n    '.join(rows)+'\n  ]\n}\n'
+
+
+def traverse(browser,url,width,dpr,cycles,software,output,proof=None):
+    errors=[]
+    page=new_page(browser,url,width,errors,dpr,INSTRUMENT)
+    page.wait_for_load_state('networkidle')
+    limit=page.evaluate("import('./city/architecture/resources.js').then(m=>m.limits.active)")
+    assert limit<=24*1024**2
+    choose(page,'fire-station','fire')
+    legs=[]
+    # Start just outside the pedestrian door, then walk inside before
+    # recording the repeated indoor-to-indoor round trips.
+    legs.append(stride(page,'w',40.19))
+    legs.append(stride(page,'d',-24.415))
+    align(page,-24)
+    legs.append(stride(page,'w',36.85))
+    assert '防災教育室' in page.locator('#location').inner_text(), (legs,pose(page),page.locator('#location').inner_text())
+    for _ in range(cycles):
+        legs.append(stride(page,'s',39.92))
+        # Starting on the same pavement after the first entrance.
+        legs.append(stride(page,'d',-12.41))
+        align(page,-12)
+        legs.append(stride(page,'w',36.51))
+        entered(page,'mall')
+        assert '購物中心' in page.locator('#location').inner_text(), pose(page)
+        legs.append(stride(page,'s',39.92))
+        legs.append(stride(page,'a',-23.58))
+        align(page,-24)
+        legs.append(stride(page,'w',36.85))
+        entered(page,'fire')
+        assert '防災教育室' in page.locator('#location').inner_text(), pose(page)
+    plaza(page)
+    settle(page)
+    marks=page.evaluate('crossings')
+    assert marks and all(r['total']==sum(r[k] for k in ('base','local','near','far','build')) for r in marks)
+    allocations=page.evaluate('assets')
+    allocations['linuxRendererPeakRSS']=process_peak(browser)
+    assert not errors,errors
+    assert not allocations.get('overlap')
+    assert not allocations['maps'],allocations
+    if not software:
+        assert allocations['maxMaps']>0 and allocations['maxBuffers']>0,allocations
+    transitions(marks)
+    ready=[r['id'] for r in marks if r['phase']=='ready']
+    assert ready==['fire']+['mall','fire']*cycles,ready
+    assert all(r['base']>0 for r in marks)
+    peak=max(marks,key=lambda r:r['total'])
+    build=max((r for r in marks if r['phase']=='build'),key=lambda r:r['total'])
+    assert peak['total']<=limit, peak
+    report=dict(browser=browser.version,width=width,dpr=dpr,software=software,cycles=cycles,events=len(marks),limit=limit,
+                peak=peak,construction=build,allocations=allocations,
+                releases=[r for r in marks if r['phase']=='release'])
+    print(json.dumps(report,ensure_ascii=False),flush=True)
+    if output:
+        output.parent.mkdir(parents=True,exist_ok=True)
+        output.write_text(json.dumps(dict(summary=report,legs=legs,marks=marks),indent=2)+'\n')
+    if proof:
+        proof.parent.mkdir(parents=True,exist_ok=True)
+        proof.write_text(compact_trace(report,marks))
+    page.close()
+
+
+if __name__=='__main__':
+    args=argparse.ArgumentParser(description=__doc__)
+    args.add_argument('--width',type=int,default=390)
+    args.add_argument('--dpr',type=float,default=2)
+    args.add_argument('--cycles',type=int,default=3)
+    args.add_argument('--software',action='store_true')
+    args.add_argument('--output',type=Path)
+    args.add_argument('--proof',type=Path)
+    options=args.parse_args()
+    with server() as url,sync_playwright() as driver:
+        executable=os.getenv('CHROMIUM') or shutil.which('chromium')
+        flags=['--use-angle=swiftshader','--enable-unsafe-swiftshader',
+               '--enable-precise-memory-info','--disable-dev-shm-usage']
+        if options.software:
+            flags.append('--disable-webgl')
+        with driver.chromium.launch(headless=True,executable_path=executable,args=flags) as b:
+            traverse(b,url,options.width,options.dpr,options.cycles,options.software,options.output,options.proof)

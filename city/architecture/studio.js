@@ -2,8 +2,9 @@
 // building. All fittings in a layer share one draw call, including rounded surfaces.
 import * as T from '../../vendor/three.module.js';
 
-const boxGeometry=new T.BoxGeometry();
-const sheet=new T.PlaneGeometry();
+import {allocateScratch,template} from './resources.js';
+const boxGeometry=template(new T.BoxGeometry());
+const sheet=template(new T.PlaneGeometry());
 // One solid finish for the whole island. Colour lives in each vertex.
 const solid=new T.MeshBasicMaterial({vertexColors:true});
 solid.userData.shared=true;
@@ -16,8 +17,12 @@ function shape(key,make) {
   if(!shapes.has(key)){
     // The reusable templates never go to the GPU. Cap the catalogue even
     // when later districts introduce new profiles.
-    if(shapes.size>=128)shapes.delete(shapes.keys().next().value);
-    shapes.set(key,make());
+    if(shapes.size>=128){
+      const first=shapes.keys().next().value;
+      template(shapes.get(first),false);
+      shapes.delete(first);
+    }
+    shapes.set(key,template(make()));
   }
   return shapes.get(key);
 }
@@ -28,8 +33,31 @@ function pigment(hex) {
   }
   return ink.get(hex);
 }
+// A growable typed writer avoids holding every triangle as boxed numbers.
+function writer(Type){
+  let data;
+  let length=0;
+  function push(a,b,c){
+    const n=arguments.length;
+    if(!data||length+n>data.length){
+      const next=new Type(data?data.length*2:96);
+      allocateScratch(next.byteLength);
+      if(data){next.set(data);allocateScratch(-data.byteLength);}
+      data=next;
+    }
+    data[length++]=a;
+    if(n>1)data[length++]=b;
+    if(n>2)data[length++]=c;
+  }
+  function take(){
+    const result=data.slice(0,length);
+    allocateScratch(-data.byteLength);data=null;length=0;
+    return result;
+  }
+  return {push,take,get length(){return length;}};
+}
 function buffer(){
-  return {positions:[],colors:[],uv:[]};
+  return {positions:writer(Float32Array),colors:writer(Uint8Array),uv:writer(Float32Array),indices:writer(Uint32Array)};
 }
 
 // A sign atlas is local to the building, so visiting one place never loads
@@ -38,38 +66,44 @@ function signSheet(){
   const size=1024;
   const page=globalThis.document?.createElement('canvas');
   if(!page)return null;
-  page.width=page.height=size;
-  const ctx=page.getContext('2d');
+  const ctx=page.getContext('2d',{willReadFrequently:true});
   if(!ctx)return null;
   let x=0,y=0,row=0,right=0;
   const areas=new Map();
   function draw(key,w,h,paint){
-    if(areas.has(key))return areas.get(key);
+    if(areas.has(key))return areas.get(key).uv;
     if(x+w+6>size){x=0;y+=row;row=0;}
     if(y+h+6>size||w+6>size)throw new RangeError('Sign atlas overflow: '+key);
-    ctx.save();
-    ctx.translate(x+3,y+3);
-    ctx.beginPath();ctx.rect(-3,-3,w+6,h+6);ctx.clip();
-    paint(ctx,w,h);
-    ctx.restore();
     const uv=[(x+3)/size,1-(y+h+3)/size,w/size,h/size];
-    areas.set(key,uv);
+    areas.set(key,{x,y,w,h,uv,paint});
     row=Math.max(row,h+6);x+=w+6;right=Math.max(right,x);
     return uv;
   }
-  // The artwork is opaque. Store cropped, packed RGB5_A1 rather than an
-  // RGBA canvas and its backing store. Pack bottom row first for WebGL.
+  // A single tile-sized canvas, never a full 1024-square staging texture.
+  // Pack directly into the final cropped texture, bottom row first for GL.
   function trim(){
     const width=Math.max(1,right),height=Math.max(1,y+row);
-    const pixels=ctx.getImageData(0,0,width,height).data;
-    page.width=page.height=0;
     const data=new Uint16Array(width*height);
-    for(let j=0,i=0;j<height;j++){
-      let k=(height-1-j)*width;
-      for(let u=0;u<width;u++,i+=4){
-        data[k++]=(pixels[i]>>3)<<11|(pixels[i+1]>>3)<<6|(pixels[i+2]>>3)<<1|1;
+    let mw=1,mh=1;
+    for(const {w,h} of areas.values()){mw=Math.max(mw,w+6);mh=Math.max(mh,h+6);}
+    page.width=mw;page.height=mh;
+    allocateScratch(mw*mh*4);
+    for(const {x,y,w,h,paint} of areas.values()){
+      ctx.clearRect(0,0,w+6,h+6);ctx.save();ctx.translate(3,3);
+      ctx.beginPath();ctx.rect(-3,-3,w+6,h+6);ctx.clip();
+      paint(ctx,w,h);ctx.restore();
+      const pixels=ctx.getImageData(0,0,w+6,h+6).data;
+      allocateScratch(pixels.byteLength);
+      for(let j=0,i=0;j<h+6;j++){
+        let k=(height-1-y-j)*width+x;
+        for(let u=0;u<w+6;u++,i+=4){
+          data[k++]=(pixels[i]>>3)<<11|(pixels[i+1]>>3)<<6|(pixels[i+2]>>3)<<1|1;
+        }
       }
+      allocateScratch(-pixels.byteLength);
     }
+    areas.clear();page.width=page.height=0;
+    allocateScratch(-mw*mh*4);
     const map=new T.DataTexture(data,width,height,T.RGBAFormat,T.UnsignedShort5551Type);
     map.magFilter=T.LinearFilter;
     map.minFilter=T.LinearMipMapLinearFilter;
@@ -102,8 +136,9 @@ export function studio(list,x=0,y=0,z=0){
     basis.getNormalMatrix(mat);
     const c=pigment(color);
     const count=index?index.count:a.position.count;
-    for(let i=0;i<count;i++){
-      const j=index?index.getX(i):i;
+    const offset=data.positions.length/3;
+    for(let i=0;i<count;i++)data.indices.push(offset+(index?index.getX(i):i));
+    for(let j=0;j<a.position.count;j++){
       v.fromBufferAttribute(a.position,j).applyMatrix4(mat);
       data.positions.push(v.x,v.y,v.z);
       if(uv){
@@ -201,16 +236,22 @@ export function studio(list,x=0,y=0,z=0){
     for(const [data,name,behavior] of [[exterior,'shell'],[fittings,'detail'],[graphics,'signs'],[glass,'glass'],...variants]){
       if(!data.positions.length)continue;
       const geometry=new T.BufferGeometry();
-      const attribute=(name,values,stride)=>geometry.setAttribute(name,new T.Float32BufferAttribute(values,stride));
-      attribute('position',data.positions,3);
+      const positions=data.positions.take();
+      geometry.setAttribute('position',new T.BufferAttribute(positions,3));
+      const indices=data.indices.take();
+      const small=positions.length/3<65535;
+      if(small)allocateScratch(indices.byteLength);
+      geometry.setIndex(new T.BufferAttribute(small?new Uint16Array(indices):indices,1));
+      if(small)allocateScratch(-indices.byteLength);
       if(name==='signs'){
-        for(let i=0;i<data.uv.length;i+=2){
-          data.uv[i]*=atlas.size/image.width;
-          data.uv[i+1]=1-(1-data.uv[i+1])*atlas.size/image.height;
+        const uv=data.uv.take();
+        for(let i=0;i<uv.length;i+=2){
+          uv[i]*=atlas.size/image.width;
+          uv[i+1]=1-(1-uv[i+1])*atlas.size/image.height;
         }
-        attribute('uv',data.uv,2);
+        geometry.setAttribute('uv',new T.BufferAttribute(uv,2));
       }else{
-        geometry.setAttribute('color',new T.Uint8BufferAttribute(data.colors,3,true));
+        geometry.setAttribute('color',new T.BufferAttribute(data.colors.take(),3,true));
       }
       geometry.computeBoundingSphere();
       const mesh=new T.Mesh(geometry,name==='signs'?image.material:name==='glass'?glazing:solid);

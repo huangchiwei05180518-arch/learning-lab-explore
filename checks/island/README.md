@@ -22,32 +22,57 @@
 - `fire-plan.js` 集中門、街側水源、車身、轉向路徑、派遣與裝備座標、三個備用任務點。`turnout` 群組能依名稱取出派遣、警鈴、換裝、呼吸器和消防栓位置。水箱車的接點跟著車身移動。
 - 三車各自保有 `root.rig`。後續控制器可接 `setPose`、`steering`、`roll`、`seat`、`eye`、`lights` 和 `sound`。警笛預留事件。可行駛範圍目前驗到車庫外雙向轉彎。尚未啟用駕車、任務或滅火玩法。
 
+## 搬動與擴建
+
+位置設定在 `city/architecture/`，只用於場景，沿用資料庫的地點 ID。完整移動街段可改 `sites.js` 的 `frontage`，移動其中一組建築可改 `fire` 或 `mall`。設計圖仍使用原有的座標，固定 `origin`，修改 `position: [x,z]`、`heading`（繞 Y 軸的弧度）和 `scale`（平面等比）。旋轉前先看正門方向，圖面正面向 +Z。改樓高須另配樓梯及樓板。新區域如有路網連接、上下層與舊設施重疊，要另外驗收。
+
+| 位置來源 | 已跟著移動的項目 | 仍需手調的項目 |
+| --- | --- | --- |
+| `sites.js` → `civic-district.js`、`districts.js` | 街道範圍、路面與人行道、建築占地、朝向、地圖入口、門檻、屋頂、可視開口、遠近景、朝向與碰撞反算 | 島上其他街區尚有自己的地圖、地形和交通配置，捷運、接駁站及跨區接路不會自動改道 |
+| `fire-plan.js`、`fire-lookout.js` | 車庫牆門、轉向與車身、樓梯、管線、水源、任務點、望火樓示意牌及其觀察位置 | 車道轉彎曲線、各層輪廓、示意牌往鄰棟的引導，仍依街道與室內配置設計 |
+| `mall-layout.js`、`mall-stairs.js`、`mall-plan.js` | 各店寬深與出入口、牆面、走廊、樓板與樓梯、電梯、座位和放映區的通行判定 | 影廳座位排列、樓板開口、裝潢和招牌仍採店內尺寸。要改房間拓撲須一起調整 |
+| `fixtures.js` → `equipment.js`、`visits.js` 和各區模型 | 接報、著裝、清消、補充、防火、救援、書架與書店結帳、售票與爆米花、咖啡、縫紉的個別位置、朝向、占地與對應停靠點、操作或預留接點 | 動線的中途轉折點、未獨立設點的展示桌、燈具等仍用建築內座標。移動整棟會跟著走，個別改排須重驗通道 |
+
+`placement.mjs` 在載入時改街道、兩棟建築和書店櫃台的設定，再用原圖的地圖入口、位置、樓梯、車輛和每一個停靠點驗證。導覽用可達性搜尋選路，每個線段都走一般碰撞判定。沒有以瞬移跳過牆面。
+
 ## 預算與量測
 
 | 項目 | 上限 | 計法 |
 | --- | ---: | --- |
-| 冷啟動廣場 | 896 KiB | 同源 HTML 及初次請求的回應主體，文字使用 gzip 等級 6 |
+| 冷啟動廣場 | 896 KiB | 同源 HTML 及首次請求的回應主體，文字使用 gzip 等級 6 |
 | 單區冷載入 | 96 KiB | 從廣場進區後新增的全部回應，含尚未快取的共用模組 |
 | 單區解壓大小 | 320 KiB | 同批請求的 decodedBodySize |
-| 單區常駐模型 | 24 MiB | 頂點、索引和圖集去重後的 CPU 陣列，加上 GPU 副本及所有 mip 層的估算 |
-| 近景合計 | 48 MiB | 同時至多兩區，走遠或進入被牆隔開的房間就回收 |
+| 單區模型及跨區全程的場景合計 | 24 MiB | 共用基礎模型、模板、周邊舊景、遠景、唯一近景及建造暫存。任一超過就驗收失敗 |
 
-單位以 1024 換算。模型預算不含瀏覽器執行環境、JS 快取、共用引擎、畫面緩衝和建造期間的暫存。軟體繪圖模式把投影暫存算入，無 GPU 副本。可在開發工具查詢 `performance.getEntriesByName('island:residency').at(-1).detail`。這是當前分區快照，不會傳出站外。
+1. 使用玩家到實際占地的距離。在兩個建築間，下一棟比目前這棟近超過 0.78 個島上單位才交接。無接手建築時，一般建築在 8.4 內載入，走到 10.45 外就釋放。回廣場也直接回收。
+2. 在同一畫格先移除舊模型、解除設備綁定、處置專用幾何、圖集和材質，記下 `release`，再送下一個 `request`。下載中或只建了一部分就離開，以 `cancel` 中止，關閉產生器並釋放已建部分。已發出的模組請求可能完成，但不會安裝過期模型。共用材質和有限量幾何模板留用。
+3. 每次分段建造後記下 `build`，保守合計目前模型陣列與施工期間最大的屬性寫入器、暫存畫布和像素緩衝。安裝前以 `admit` 檢查剩餘空間，超過預算就拒絕。完成後記下 `ready`。周邊場景變動記下 `scene`。
+4. 以 1024 換算。常駐模型計底層緩衝、索引和圖集的 CPU 位元組，加上 GPU 副本與所有 mip 層估算。軟體繪圖模式改計投影與顏色暫存。共用模板只計 CPU。測試另外追蹤 WebGL buffer、RGB5_A1 圖集配置及刪除，並記錄 Chromium 的 JS 堆取樣與 Linux 單一 renderer 程序 RSS 高水位。這些口徑有重疊，不可相加。
+5. 24 MiB 僅限場景資產。JS 物件、模組快取、字型、音訊、畫面及陰影緩衝、圖形驅動、其他原生記憶體或系統尚未回收的空間均未包含。釋放時間指應用解除所有權及送出刪除指令的時刻，作業系統何時回收實體記憶體無法由網頁保證。
+
+頁面只保留最新一筆 `performance.getEntriesByName('island:residency').at(-1).detail` 和 `island:memory`。測試工具在每一筆標記當下記錄，能分開同一畫格內先後發生的釋放與載入。第一批的 [390 px 三趟逐次紀錄](proof/01-memory.json) 欄名依 `columns`。時間為自載入起的毫秒數，資源單位為 B。
 
 ## 重跑
 
-Node 22 以上、Python 3.10 以上、Playwright 及 Chromium。瀏覽器測試自行啟動限本機的 HTTP 伺服器。可用 CHROMIUM 指定執行檔，或使用 Playwright 的 Chromium。加上 `--captures /tmp/island` 可留存逐站畫面。用 `--only cinema` 可限制走訪地點。
+Node 22.15 以上、Python 3.10 以上、Playwright 和 Chromium。瀏覽器測試自行啟動本機 HTTP 伺服器。可用 CHROMIUM 指定執行檔。加上 `--captures /tmp/island` 可保留逐站畫面。用 `--only cinema` 可限制走訪地點。
 
 ```sh
 node checks/island/routes.mjs
+node checks/island/placement.mjs
+node checks/island/ownership.mjs
 python checks/island/browser.py budget --width 390 --dpr 2
 python checks/island/browser.py walks --width 1280
-python checks/island/browser.py walks --width 390
+python checks/island/browser.py walks --width 390 --dpr 2
 python checks/island/browser.py walks --width 320
 python checks/island/browser.py walks --width 390 --software
 python checks/island/browser.py recovery --width 390
+python checks/island/crossings.py --cycles 3 --width 390 --dpr 2 --proof /tmp/trace.json --output /tmp/full.json
 ```
 
-- 路線測試逐段加密取樣，另測牆、樓梯、電梯、捲門、車身、三車左右轉與資源處置。
-- 冷載入測試各用全新瀏覽器環境，各往返三次。記錄傳輸、模型記憶體、畫面位移和 WebGL 資源的實際配置與刪除次數。重訪不應重新抓模型，回廣場後緩衝數應穩定。
-- 瀏覽器用 Chromium 軟體 WebGL，桌機鍵盤、窄屏觸控為視窗模擬。另停用 WebGL 測 CPU 繪圖。故障測試涵蓋匯入失敗、重載、快速離開、WebGL 中斷與圖文觀察、原入口、觀察後回位、橫向窄高和飛行。尚未量測實機幀率及行動網路延遲。
+- 靜態路線測試逐段加密取樣，另測牆、樓梯、電梯、捲門、車身、三車左右轉與資源處置。另測匯入及興建途中來回切換、交界往返與拒絕超額模型。
+- 各區各用全新瀏覽器環境，往返廣場三次。記錄傳輸、模型記憶體、畫面位移和 WebGL 資源的配置與刪除。重訪不應重新抓模型，回廣場後緩衝數應穩定。跨區測試從消防局室內出發，走過實際街道路面進入商場，再走回消防局室內。中途不開地圖。
+- 雲端瀏覽器使用 Chromium 軟體 WebGL。桌機鍵盤、窄屏觸控均為視窗模擬。另停用 WebGL 測 CPU 繪圖。故障測試包含匯入失敗、重試、快速離開、WebGL 中斷與圖文觀察、原入口、觀察後回位、橫向窄高和飛行。
+
+### 390 px 實機
+
+使用同一份分支預覽的 [手機驗收頁](phone.html)，保持直向，點「開始實走」。測試使用原島的畫布、鍵盤事件與碰撞，量三次往返及移動期的動畫幀間隔。紀錄只留在當前頁面，可複製。幀間隔會包含取樣開銷，無法取得的資料保留 null。另以手指實際操作設備與導覽，記下型號、系統、瀏覽器、觸控遮擋或頓挫。尺寸和像素比無法證明裝置類型。此測試頁不會被島嶼首頁載入。

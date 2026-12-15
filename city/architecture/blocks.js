@@ -1,10 +1,9 @@
-import {fireSite,units} from './fire-plan.js';
-import {contains} from './mall-plan.js';
+import {units} from './fire-plan.js';
+import {fire,mall} from './sites.js';
 import {mallRooms} from '../mall-layout.js';
 import {builder} from '../district-world.js?v=island-streets-1';
 import {batchMeshes} from '../world.js?v=island-streets-1';
-import {districtById} from '../districts.js?v=island-streets-1';
-import {limits,sceneBytes,disposeBlock} from './resources.js';
+import {limits,sceneBytes,disposeBlock,duringBuild} from './resources.js';
 
 // Distant volumes use only the small common colour palette. No images,
 // lettering, furniture or vehicle rigs are downloaded or allocated here.
@@ -36,33 +35,48 @@ function mallSilhouette(b){
 // A block owns scenery only. Place IDs, visits, running experiments, door
 // positions and player collision stay available independently of its LOD.
 export const blocks=[
-  {id:'fire',places:['fire-station'],bounds:fireSite,preview:fireSilhouette,
-    load:()=>import('./firehouse.js').then(({firehouse})=>list=>firehouse(list,districtById.get('fire-station')))},
-  {id:'mall',places:mallRooms.map(r=>r.id),bounds:[-16.4,11.3,29.7,38.12],preview:mallSilhouette,
+  {id:fire.id,site:fire,places:Object.keys(fire.entrances),preview:fireSilhouette,
+    load:()=>import('./firehouse.js').then(m=>m.firehouse)},
+  {id:mall.id,site:mall,places:Object.keys(mall.entrances),preview:mallSilhouette,
     load:()=>import('./mall.js').then(m=>m.mall)},
   {id:'rail',places:[],bounds:[-109,-63,37,57],range:18,
     load:()=>import('../geography-scene.js?v=landmark-catalog-2').then(m=>m.makeTaichungStationExtension)}
 ];
 export const streamedPlaces=new Set(blocks.flatMap(b=>b.places));
-function distance({x,z,lift},[l,r,n,s]){
+function distance(place,block){
+  if(block.site)return block.site.distance(place);
+  const {x,z,lift}=place,[l,r,n,s]=block.bounds;
   return Math.hypot(Math.max(l-x,0,x-r),Math.max(n-z,0,z-s),Math.max(0,(lift||0)-8));
 }
 const paint=()=>new Promise(resolve=>requestAnimationFrame(resolve));
 
-export function createBlocks({scene,software,equipment,refresh}){
+export function createBlocks({scene,software,equipment,refresh,measure=()=>0}){
   const active=new Map();
-  let revision=0;
+  let revision=0,owner='';
+  function abandon(rec){
+    rec.iterator?.return?.();
+    if(rec.pieces?.length){
+      // Before installation nothing has been registered with the controls
+      // or uploaded to WebGL. Drop even the partially built room immediately.
+      for(const part of rec.pieces)disposeBlock(part);
+      rec.pieces.length=0;
+    }
+    rec.pieces=rec.iterator=rec.partial=null;
+  }
   function discard(rec){
     rec.cancelled=true;
+    abandon(rec);
     if(rec.model)disposeBlock(rec.model,equipment);
     active.delete(rec.id);
     revision++;
+    if(rec.requested)measure(rec.loading?'cancel':'release',rec.id);
   }
   function install(rec,model,lod){
+    rec.site?.place(model);
     const size=sceneBytes(model,software);
-    if(size.total>limits.resident){
-      disposeBlock(model,equipment);
-      throw new RangeError(rec.id+' exceeds the district limit');
+    if(lod==='near'&&(size.total>limits.resident||measure('admit',rec.id)+size.total>limits.active)){
+      disposeBlock(model);
+      throw new RangeError(rec.id+' exceeds the remaining scene budget');
     }
     if(rec.model)disposeBlock(rec.model,equipment);
     rec.model=model;rec.size=size;rec.lod=lod;
@@ -70,26 +84,43 @@ export function createBlocks({scene,software,equipment,refresh}){
     model.traverse(mesh=>{if(mesh.isMesh)equipment.register(mesh);});
     scene.add(model);
     revision++;
+    if(lod==='near')measure('ready',rec.id);
+  }
+  function checkpoint(rec,parts){
+    // Until installation only CPU arrays exist. Add the largest simultaneous
+    // scratch allocation to all pieces so far, a conservative upper bound.
+    const {cpu}=sceneBytes(parts);
+    const scratch=rec.meter.peak;
+    rec.partial={cpu,gpu:0,scratch,total:cpu+scratch};
+    if(measure('build',rec.id)>limits.active)throw new RangeError(rec.id+' construction budget');
   }
   async function load(block,rec){
     rec.loading=true;
-    const pieces=[];
+    rec.pieces=[];
+    rec.meter={bytes:0,peak:0};
+    measure('request',rec.id);
     try{
       const build=await block.load();
       if(rec.cancelled)return;
-      const result=build(pieces);
-      // Yield between rooms. Abandon construction when the camera changes
-      // neighbourhood, including during imports and intermediate frames.
+      const result=duringBuild(rec.meter,()=>build(rec.pieces));
       if(!result?.isGroup){
-        for(const _ of result){
+        rec.iterator=result;
+        // Give up ownership synchronously on a street change, even while
+        // waiting on import() or the frame between two rooms.
+        while(!duringBuild(rec.meter,()=>result.next()).done){
+          checkpoint(rec,rec.pieces);
           await paint();
           if(rec.cancelled)return;
         }
       }
-      if(!rec.cancelled)install(rec,result?.isGroup?result:batchMeshes(pieces),'near');
+      if(rec.cancelled)return;
+      const model=result?.isGroup?result:batchMeshes(rec.pieces);
+      checkpoint(rec,model);
+      rec.pieces=rec.iterator=rec.partial=null;
+      install(rec,model,'near');
     }catch(error){
       if(!rec.cancelled){
-        rec.failed=true;
+        abandon(rec);rec.failed=true;
         console.warn('District unavailable',block.id,error);
       }
     }finally{
@@ -97,28 +128,38 @@ export function createBlocks({scene,software,equipment,refresh}){
       if(!rec.cancelled)refresh();
     }
   }
+  function nearest(place){
+    if(place.mode!=='walk')return null;
+    let best=null,cost=Infinity;
+    for(const block of blocks){
+      const d=distance(place,block);
+      const held=owner===block.id;
+      if(d>=(block.range??8.4)+(held?2.05:0))continue;
+      // A shallow dead band prevents rebuilding at every step on the seam.
+      const score=d-(held?.78:0);
+      if(score<cost){cost=score;best=block;}
+    }
+    return best;
+  }
   function update(place,inside,camera){
-    // Only two close blocks can be resident at once. Hysteresis keeps
-    // crossing a shop threshold from rebuilding its neighbour every frame.
     const eye=place.mode==='overview'?{x:0,z:0}:place;
-    const desired=blocks.map(block=>({block,d:distance(eye,block.bounds)}));
-    // A workshop behind a solid wall is not a neighbour about to be entered.
-    // This also avoids loading the entire mall from the duty desk window.
-    const host=place.mode==='walk'&&!place.flying&&blocks.find(b=>contains(eye.x,eye.z,b.bounds,-.54));
-    const nearIds=place.mode==='walk'?desired
-      .filter(({block})=>!host||block===host)
-      .filter(({block,d})=>d<(block.range??8.4)+(active.get(block.id)?.requested?2.05:0))
-      .sort((a,b)=>a.d-b.d)
-      .slice(0,Math.floor(limits.active/limits.resident)).map(({block})=>block.id):[];
+    const desired=blocks.map(block=>({block,d:distance(eye,block)}));
+    const next=nearest(place)?.id||'';
+    // Two phases are intentional. Registry order must never affect whether
+    // the previous building is still live when its replacement starts.
+    if(next!==owner){
+      if(owner&&active.has(owner))discard(active.get(owner));
+      owner=next;
+    }
     for(const {block,d} of desired){
       let rec=active.get(block.id);
-      const near=nearIds.includes(block.id);
+      const near=owner===block.id;
       const far=block.preview&&d<(place.flying?67:45);
       const visible=!inside||inside===block.id||(inside==='cinema'&&block.id==='mall');
       if(rec&&!near&&(rec.requested||!far)){discard(rec);rec=null;}
       if(!near&&!far)continue;
       if(!rec){
-        rec={id:block.id,visible};
+        rec={id:block.id,site:block.site,visible};
         active.set(block.id,rec);
         if(block.preview){
           const list=[];
@@ -131,8 +172,9 @@ export function createBlocks({scene,software,equipment,refresh}){
       if(!rec.model)continue;
       rec.model.visible=visible;
       if(visible&&rec.lod==='near'){
-        const room=block.id==='mall'&&!place.flying&&place.elevation===0&&place.z>32.73&&place.z<36.99
-          ?mallRooms.find(r=>place.x>=r.left&&place.x<=r.right):null;
+        const {x,z}=block.site?.locate(place)??place;
+        const room=block.id==='mall'&&!place.flying&&place.elevation===0&&z>32.73&&z<36.99
+          ?mallRooms.find(r=>x>=r.left&&x<=r.right):null;
         for(const mesh of rec.model.children){
           // Two shops along the same side of a corridor cannot see
           // each other's fittings through their common rear wall.
@@ -143,7 +185,11 @@ export function createBlocks({scene,software,equipment,refresh}){
           }
           if(mesh.userData.architecture!=='detail')continue;
           const sphere=mesh.geometry.boundingSphere;
-          mesh.visible=camera.position.distanceToSquared(sphere.center)<(sphere.radius+9)**2;
+          if(block.site?.shifted){
+            const [u,v]=block.site.world(sphere.center.x,sphere.center.z);
+            const p=camera.position;
+            mesh.visible=Math.hypot(p.x-u,p.y-sphere.center.y,p.z-v)<sphere.radius*Math.max(block.site.scale,1)+9;
+          }else mesh.visible=camera.position.distanceToSquared(sphere.center)<(sphere.radius+9)**2;
         }
       }
     }
@@ -151,19 +197,22 @@ export function createBlocks({scene,software,equipment,refresh}){
   }
   function status(place){
     if(place.mode!=='walk'||place.flying)return '';
-    let nearest,range=6.98;
-    for(const block of blocks){
-      const d=distance(place,block.bounds);
-      if(block.places.length&&d<range){nearest=block;range=d;}
-    }
-    if(!nearest)return '';
-    const rec=active.get(nearest.id);
+    const target=nearest(place);
+    if(!target?.places.length||distance(place,target)>=6.98)return '';
+    const rec=active.get(target.id);
     return rec?.failed?'failed':rec?.lod==='near'?'':'loading';
   }
   return {update,status,
     get rail(){return active.get('rail')?.model;},
     visible(){return [...active.values()].flatMap(r=>r.model?.visible?r.model.children:[]);},
-    sizes(){return [...active.values()].map(({id,lod,size})=>({id,lod,...size}));},
+    sizes(){
+      const items=[];
+      for(const {id,lod,size,partial} of active.values()){
+        if(size)items.push({id,lod,...size});
+        if(partial)items.push({id,lod:'build',...partial});
+      }
+      return items;
+    },
     close(){for(const rec of active.values())discard(rec);}
   };
 }

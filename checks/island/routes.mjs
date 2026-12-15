@@ -10,7 +10,7 @@ import {fireAdvance,units,pullOut,waterPoints,fireWalls,turnoutSequence,
   incidentStaging,rollDoors,vehicleAt,doorwayOccupied,fireFloorValid} from '../../city/architecture/fire-plan.js';
 import {fireEngine} from '../../city/architecture/fire-engine.js';
 import {createEquipment,fixtureAt} from '../../city/architecture/equipment.js';
-import {walks,pathTo,createVisit} from '../../city/architecture/visits.js';
+import {walks,pathTo,createVisit,indoorFloor} from '../../city/architecture/visits.js';
 import {blocks} from '../../city/architecture/blocks.js';
 import {sceneBytes,limits,disposeBlock} from '../../city/architecture/resources.js';
 import {batchMeshes} from '../../city/world.js';
@@ -18,7 +18,7 @@ import {batchMeshes} from '../../city/world.js';
 const shuttle=createShuttle();
 function advance(x,z,y,tx,tz){
   if(shuttle.blocks(tx,tz)||courtCrosses(x,z,tx,tz))return null;
-  const f=fireAdvance(x,z,y,tx,tz),h=f===undefined?mallWalkElevation(x,z,y,tx,tz):f;
+  const h=indoorFloor(x,z,y,tx,tz);
   return h===0&&!canWalk(tx,tz)?null:h;
 }
 

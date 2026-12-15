@@ -164,7 +164,8 @@ def check_budget(browser, url, width, dpr=1):
             delta = transferred(current[count:])
             detail = page.evaluate("performance.getEntriesByName('island:residency').at(-1).detail")
             near = [r for r in detail if r.get('lod') == 'near']
-            assert sum(r['total'] for r in near) <= limits['active']
+            assert len(near) == 1, detail
+            assert sum(r['total'] for r in detail) <= limits['active'], detail
             size = next(r for r in near if r['id'] == block)
             assert size['total'] <= limits['resident'], size
             assert delta['gzip'] <= limits['district'] and delta['decoded'] <= limits['decoded'], delta

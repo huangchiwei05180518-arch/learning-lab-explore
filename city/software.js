@@ -12,20 +12,23 @@ export function softwareRenderer(canvas, campus, {useCameraNear=false}={}) {
     return rgba(Math.round(red),Math.round(green),Math.round(blue));
   }
   function batch(mesh){
-    const positions=mesh.geometry.attributes.position.array, normals=mesh.geometry.attributes.normal?.array;
+    const positions=mesh.geometry.attributes.position.array, normals=mesh.geometry.attributes.normal;
+    const indices=mesh.geometry.index?.array;
     const base=mesh.material.color.clone().convertLinearToSRGB();
     const tint=mesh.geometry.attributes.color;
     const atlas=mesh.material.map?.image;
     const isSign=mesh.userData.architecture==='signs'&&atlas;
     const texture=isSign?{data:atlas.data,size:atlas.width,rows:atlas.height,uv:mesh.geometry.attributes.uv.array}:null;
-    const colors=new Uint32Array(positions.length/9);
-    for(let j=0;j<positions.length;j+=9) {
-      const light=normals?Math.max(0,(-normals[j]*.44+normals[j+1]*.75+normals[j+2]*.49)):1;
-      if(tint)base.fromBufferAttribute(tint,j/3).convertLinearToSRGB();
+    const count=indices?.length??positions.length/3;
+    const colors=new Uint32Array(count/3);
+    for(let i=0;i<count;i+=3) {
+      const j=indices?indices[i]:i;
+      const light=normals?Math.max(0,-normals.getX(j)*.44+normals.getY(j)*.75+normals.getZ(j)*.49):1;
+      if(tint)base.fromBufferAttribute(tint,j).convertLinearToSRGB();
       const shade=normals?.69+.31*light:1;
-      colors[j/9]=rgba(Math.round(255*base.r*shade),Math.round(255*base.g*shade),Math.round(255*base.b*shade));
+      colors[i/3]=rgba(Math.round(255*base.r*shade),Math.round(255*base.g*shade),Math.round(255*base.b*shade));
     }
-    return {mesh,texture,positions,colors,opacity:mesh.material.transparent?mesh.material.opacity:1,transformed:new Float32Array(positions.length)};
+    return {mesh,texture,positions,indices,colors,opacity:mesh.material.transparent?mesh.material.opacity:1,transformed:new Float32Array(positions.length)};
   }
   const batches=campus.children.map(batch);
   let additional=[],pulse=[],districts=[],vehicle=[],vehicleZ=0,shuttle=[],shuttlePose={x:0,y:0,z:0,yaw:0};
@@ -83,35 +86,42 @@ export function softwareRenderer(canvas, campus, {useCameraNear=false}={}) {
       pixels.fill(background,y*width,(y+1)*width);
     }
     const meshes=[...batches,...districts,...additional,...pulse,...vehicle,...shuttle].sort((a,b)=>b.opacity-a.opacity);
-    for(const {mesh,texture,positions,colors,opacity,transformed:q,onVehicle,onShuttle} of meshes){
+    for(const {mesh,texture,positions,indices,colors,opacity,transformed:q,onVehicle,onShuttle} of meshes){
       let ancestor=mesh;
       while(ancestor?.visible)ancestor=ancestor.parent;
       if(ancestor)continue;
-      if(mesh.userData.localGeometry)mesh.updateWorldMatrix(true,false);
-      const m=mesh.userData.localGeometry
+      const local=mesh.userData.localGeometry;
+      if(local)mesh.updateWorldMatrix(true,false);
+      const m=local
         ?transform.multiplyMatrices(camera.matrixWorldInverse,mesh.matrixWorld).elements
         :camera.matrixWorldInverse.elements;
       const c=Math.cos(shuttlePose.yaw),s=Math.sin(shuttlePose.yaw);
       for(let n=0;n<positions.length;n+=3){
-        let x=positions[n],y=positions[n+1]*mesh.scale.y+mesh.position.y,z=positions[n+2]+(onVehicle?vehicleZ:0);
+        let x=positions[n],y=local?positions[n+1]:positions[n+1]*mesh.scale.y+mesh.position.y,z=positions[n+2]+(onVehicle?vehicleZ:0);
         if(onShuttle){const u=x;x=c*u+s*z+shuttlePose.x;z=-s*u+c*z+shuttlePose.z;y+=shuttlePose.y;}
         q[n]=m[0]*x+m[4]*y+m[8]*z+m[12];
         q[n+1]=m[1]*x+m[5]*y+m[9]*z+m[13];
         q[n+2]=-(m[2]*x+m[6]*y+m[10]*z+m[14]);
       }
-      for(let n=0;n<q.length;n+=9){
-        const za=q[n+2],zb=q[n+5],zc=q[n+8];
+      const uv=texture?new Float32Array(6):null;
+      for(let i=0;i<colors.length;i++){
+        const n=i*3;
+        const a=(indices?indices[n]:n)*3,b=(indices?indices[n+1]:n+1)*3,c=(indices?indices[n+2]:n+2)*3;
+        const za=q[a+2],zb=q[b+2],zc=q[c+2];
         if(za<near && zb<near && zc<near)continue;
-        const color=seawater?mix(colors[n/9],waterColor,Math.min(.9,Math.max(za,zb,zc)/43)):colors[n/9];
+        const color=seawater?mix(colors[i],waterColor,Math.min(.9,Math.max(za,zb,zc)/43)):colors[i];
         const hw=width/2,hh=height/2;
-        const uv=texture?texture.uv.subarray(n/3*2,n/3*2+6):null;
+        if(texture)for(let k=0;k<3;k++){
+          const j=(indices?indices[n+k]:n+k)*2;
+          uv[k*2]=texture.uv[j];uv[k*2+1]=texture.uv[j+1];
+        }
         if(za>=near && zb>=near && zc>=near){
-          triangle(hw+fx*q[n]/za,hh-fy*q[n+1]/za,1/za,hw+fx*q[n+3]/zb,hh-fy*q[n+4]/zb,1/zb,hw+fx*q[n+6]/zc,hh-fy*q[n+7]/zc,1/zc,color,opacity,texture,uv);
+          triangle(hw+fx*q[a]/za,hh-fy*q[a+1]/za,1/za,hw+fx*q[b]/zb,hh-fy*q[b+1]/zb,1/zb,hw+fx*q[c]/zc,hh-fy*q[c+1]/zc,1/zc,color,opacity,texture,uv);
           continue;
         }
-        const points=[];
+        const points=[],corners=[a,b,c];
         for(let k=0;k<3;k++){
-          const a=n+k*3,b=n+((k+1)%3)*3,z=q[a+2],next=q[b+2];
+          const a=corners[k],b=corners[(k+1)%3],z=q[a+2],next=q[b+2];
           const j=k*2,l=(j+2)%6;
           if(z>=near)points.push([q[a],q[a+1],z,uv?.[j],uv?.[j+1]]);
           if((z>=near)!==(next>=near)){

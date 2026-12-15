@@ -1,0 +1,132 @@
+// Spatial parameters for the island renderer, independent of the learning
+// catalogue. Each plan retains its original drawing coordinates. To move the
+// whole group edit only position, heading (radians about +Y) and scale. The
+// plan origin is fixed. Scale affects horizontal distances, not floor heights.
+export function defineSite({id,origin,position,heading=0,scale=1,parent,...plan}){
+  // Nested placements use the same basis. Moving a street moves its shops,
+  // apron, entries, sidewalks and fixed service ports in one edit.
+  if(parent){
+    position=parent.world(...position);
+    heading+=parent.heading;
+    scale*=parent.scale;
+  }
+  if(!(scale>0)||![...origin,...position,heading,scale].every(Number.isFinite)){
+    throw new TypeError('Invalid placement '+id);
+  }
+  const [ox,oz]=origin,[px,pz]=position;
+  const c=Math.cos(heading),s=Math.sin(heading);
+  const shifted=heading!==0||scale!==1||ox!==px||oz!==pz;
+  function world(x,z){
+    if(!shifted)return [x,z];
+    return [px+scale*((x-ox)*c+(z-oz)*s),pz+scale*((z-oz)*c-(x-ox)*s)];
+  }
+  function local(x,z){
+    if(!shifted)return [x,z];
+    return [ox+((x-px)*c-(z-pz)*s)/scale,oz+((z-pz)*c+(x-px)*s)/scale];
+  }
+  function locate(place){
+    if(!shifted)return place;
+    const [x,z]=local(place.x,place.z);
+    return {...place,x,z,yaw:(place.yaw||0)-heading};
+  }
+  function pose([x,z,yaw,...rest]){return [...world(x,z),yaw+heading,...rest];}
+  function bounds([l,r,n,f]){
+    if(!shifted)return [l,r,n,f];
+    const [x,z]=world((l+r)/2,(n+f)/2);
+    const dx=scale*(Math.abs(c)*(r-l)+Math.abs(s)*(f-n))/2;
+    const dz=scale*(Math.abs(s)*(r-l)+Math.abs(c)*(f-n))/2;
+    return [x-dx,x+dx,z-dz,z+dz];
+  }
+  function within(x,z,rect=plan.footprint,pad=0){
+    const [l,r,n,f]=rect;
+    if(shifted)[x,z]=local(x,z);
+    return x>=l-pad&&x<=r+pad&&z>=n-pad&&z<=f+pad;
+  }
+  function distance({x,z,lift}){
+    if(shifted)[x,z]=local(x,z);
+    const [l,r,n,f]=plan.footprint;
+    return Math.hypot(Math.max(l-x,0,x-r)*scale,Math.max(n-z,0,z-f)*scale,Math.max(0,(lift||0)-8));
+  }
+  // The same parent transform moves the detailed object, low LOD,
+  // staff, wheeled vehicle rigs, driver cameras and equipment mounts.
+  function place(group){
+    if(shifted){
+      const [x,z]=world(0,0);
+      group.position.set(x,0,z);
+      group.rotation.y=heading;
+      group.scale.set(scale,1,scale);
+      group.traverse(mesh=>{if(mesh.isMesh)mesh.userData.localGeometry=true;});
+      group.updateMatrixWorld(true);
+    }
+    return group;
+  }
+  function route({near,via,stops,...other}){
+    return {...other,near:p=>near(locate(p)),
+      via:via.map(([x,z,...rest])=>[...world(x,z),...rest]),
+      stops:stops.map(([name,...point])=>[name,...pose(point)])};
+  }
+  function portals(makeBox){
+    return plan.openings.map(([a,y,b,d,h,e])=>{
+      const [l,r,n,f]=bounds([a,d,b,e]);
+      return makeBox(l,y,n,r,h,f);
+    });
+  }
+  function roof(x,z){
+    if(!within(x,z,plan.footprint,.26))return 0;
+    if(shifted)[x,z]=local(x,z);
+    return plan.roofs.find(([l,r,n,f])=>x>=l&&x<r&&z>=n&&z<f)?.[4]??plan.roof;
+  }
+  return {id,parent,origin,position,heading,scale,shifted,...plan,world,local,locate,pose,bounds,
+    within,distance,place,route,portals,roofAt:roof};
+}
+
+// Plan of the shared firehouse and shopping frontage. Connections to the
+// older transport network are independent. Moving to a different street
+// requires connecting its public approaches as well.
+export const frontage=defineSite({
+  id:'frontage',origin:[-15,37],position:[-15,37],heading:0,scale:1,
+  footprint:[-43.05,14.75,29.16,45.07],
+  plots:[[-41.52,14.5,31,44.2]],
+  road:[[-43.05,-19.3,38.71,43.79],[-19.3,14.75,38.71,42.905]],
+  sidewalks:[[-40.75,14.75,37.465,39.335],[-43.05,-19.3,43.79,45.07],[-19.3,14.75,42.905,44.195]],
+  centreline:41,verge:[-41,16,31.8,41.8],crossing:[-19.3,-16.7,30.805,39.245]
+});
+
+export const fire=defineSite({
+  id:'fire',parent:frontage,origin:[-24,34.5],position:[-24,34.5],heading:0,scale:1,
+  footprint:[-34.36,-20.3,29.16,37.7],approach:[-34.36,-20.3,29.16,44.2],
+  enclosure:[-34.115,-20.545,29.405,37.455],front:37.47,
+  openings:[[-34.4,0,37.37,-20.25,3.5,37.91],[-20.63,2.43,31.32,-20.22,3.19,37.7]],
+  roof:4.467,roofs:[[-34.7,-29.87,28.89,31.976,10.83],[-34.7,-27.58,28.89,38,7.313],
+    [-27.58,-25.274,28.89,33.814,8.461]],
+  entrances:{'fire-station':[-27.448,43.984,0,.227]},
+  // All front doors open onto the same street apron.
+  hall:[-24,7.4,6.4,0xad3a3b],apron:[-34.33,-24.961,37.784,39.345],
+  lookout:{x:-35.105,y:1.46,z:37.51,width:1.16,height:.70},
+  stripes:[-34.232,-31.004,-27.745,-24.993]
+});
+export const mall=defineSite({
+  id:'mall',parent:frontage,origin:[-2,34.5],position:[-2,34.5],heading:0,scale:1,
+  footprint:[-16.4,11.3,29.7,38.12],approach:[-16.4,11.3,29.7,42.18],
+  enclosure:[-16.29,11.17,29.856,37.166],front:37.1,
+  openings:[[-16.4,0,36.97,11.4,2.49,38.069],[-16.4,2.6,37.875,-7.71,5.6,38.141]],
+  roof:7.312,roofs:[],passage:[-16.4,11.3,29.7,32.45],
+  entrances:{'shopping-centre':[-12,42.034,0,.145],cinema:[-1.369,30.166,2.697,.088],
+    'clothing-shop':[8,42.034,0,.145]},
+  // Original place ID, centre X, plan width, depth, height, finish.
+  rooms:[
+    ['shopping-centre',-12,8.8,6.8,4.85,0x277d7a],
+    ['cinema',-2,7.4,5.8,5.55,0x6c4279],
+    ['clothing-shop',8,6.6,5.3,3.8,0xb05337]
+  ]
+});
+
+export const sites=[fire,mall];
+export const siteFor=new Map(sites.flatMap(s=>Object.keys(s.entrances).map(id=>[id,s])));
+export const street={
+  road:frontage.road,sidewalks:frontage.sidewalks,
+  walkable:[...frontage.plots,...frontage.road,...frontage.sidewalks],
+  water:[[fire,-22.72,38.284],[frontage,-36.321,38.272],[mall,-14.988,38.318],[mall,4.964,38.399]],
+  staging:[[frontage,-37.93,39.91],[mall,-12.28,39.965],[mall,7.95,39.938]]
+};
+export const placedPoint=([site,x,z])=>site?site.world(x,z):[x,z];

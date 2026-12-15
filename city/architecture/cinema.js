@@ -1,3 +1,4 @@
+import {till} from './fixtures.js';
 import * as T from '../../vendor/three.module.js';
 import {studio} from './studio.js';
 import {attendant} from './people.js';
@@ -49,7 +50,7 @@ function poster(s,x,y,z,yaw,alt){
 }
 function concessions(s){
   const {box,soft,group,sign,tube,oval,part}=s;
-  group(.372,.104,34.939,-half,()=>{
+  group(...till.mount(),()=>{
     box(plum,0,.455,0,3.752,.91,.555);
     for(let i=-15;i<=15;i++)box(0x714336,.121*i,.462,.288,.063,.866,.026);
     soft(0xbb7d50,0,.932,0,3.784,.106,.612,.038);

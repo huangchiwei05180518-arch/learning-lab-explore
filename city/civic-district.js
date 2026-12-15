@@ -1,25 +1,32 @@
-import {fireSite,waterPoints} from './architecture/fire-plan.js';
+import {fire,mall,frontage,siteFor,street} from './architecture/sites.js';
+import {contains} from './architecture/mall-plan.js';
+import {waterPoints} from './architecture/fire-plan.js';
 import {paving,lawn} from './ground-finish.js';
 import {buildCivicRoom,civicRoomById} from './civic-rooms.js?v=island-streets-1';
 import {mallRoomById} from './mall-layout.js';
 // Original geometric models. No external assets. Fronts face the shared street (+z).
 const facade = 0xf2e6cf, glass=0x386d78, light=0xf9eacb, deep=0x23354b;
+const dimensions=id=>{
+ const room=mallRoomById.get(id);
+ return [room.x,room.w,room.d,room.color];
+};
 const places = [
  ['police-station','警察局','市政街',-38.17,6.4,5.7,0x32649b,'藍白門廊的原正門通往虛構的市民資訊廳。看完從同一扇門回街。'],
- ['fire-station','消防局','市政街',-24,7.4,6.4,0xad3a3b,'中央行人門通往防災教育室，左側車庫也能進入。沿消防車側邊走到裝備櫃，兩個入口都能回街。'],
- ['shopping-centre','購物中心','商業街',-12,8.8,6.8,0x277d7a,'從青綠色大門走進中庭，書店旁有電梯。後方共用走廊通往電影院、咖啡吧和服飾店。'],
- ['cinema','電影院','商業街',-2,7.4,5.8,0x6c4279,'從商場共用走廊的紫色入口進售票大廳。沿左側樓梯上二樓，到放映室和影廳。循原路下樓回商場。'],
- ['clothing-shop','服飾店','商業街',8,6.6,5.3,0xb05337,'從橘白條紋雨棚進店，可看兩側衣架；後門接商場共用走廊，前門回街道。']
+ ['fire-station','消防局','市政街',...fire.hall,'中央行人門通往防災教育室，左側車庫也能進入。沿消防車側邊走到裝備櫃，兩個入口都能回街。'],
+ ['shopping-centre','購物中心','商業街',...dimensions('shopping-centre'),'從青綠色大門走進中庭，書店旁有電梯。後方共用走廊通往電影院、咖啡吧和服飾店。'],
+ ['cinema','電影院','商業街',...dimensions('cinema'),'從商場共用走廊的紫色入口進售票大廳。沿左側樓梯上二樓，到放映室和影廳。循原路下樓回商場。'],
+ ['clothing-shop','服飾店','商業街',...dimensions('clothing-shop'),'從橘白條紋雨棚進店，可看兩側衣架；後門接商場共用走廊，前門回街道。']
 ];
-export const civicPlaces=places.map(([id,name,districtGroup,x,w,d,color,summary])=>{
- const z=34.5, door=z+d/2;
- const entry=id==='fire-station'?[-27.448,43.984,0,.227]
-   :id==='cinema'?[-1.369,30.166,2.697,.088]
-   :mallRoomById.has(id)?[x,42.034,0,.145]:[x,door+3.45,0,.055];
- return {id,name,kind:'urban',districtGroup,x,z,w,d,color,summary,radius:7.75,
-  fallbackPoster:'city/'+id+(mallRoomById.has(id)?'-interior':'')+'.webp', entry,threshold:[x,door-.2],
-  footprint:id==='fire-station'?fireSite:[x-w/2,x+w/2,z-d/2,z+d/2],
-  accessGap:.75, neighbors:[], observations:[]};
+export const civicPlaces=places.map(([id,name,districtGroup,cx,width,depth,color,summary])=>{
+ const site=siteFor.get(id),cz=site?.origin[1]??34.5,door=cz+depth/2;
+ const [x,z]=site?site.world(cx,cz):[cx,cz];
+ const w=width*(site?.scale??1),d=depth*(site?.scale??1);
+ const entry=site?site.pose(site.entrances[id]):[cx,door+3.45,0,.055];
+ const threshold=site?site.world(cx,door-.2):[cx,door-.2];
+ const plot=site===fire?site.footprint:[cx-width/2,cx+width/2,cz-depth/2,cz+depth/2];
+ return {id,name,kind:'urban',districtGroup,x,z,w,d,color,summary,radius:7.75*(site?.scale??1),
+  fallbackPoster:'city/'+id+(mallRoomById.has(id)?'-interior':'')+'.webp',entry,threshold,
+  footprint:site?site.bounds(plot):plot,accessGap:.75,neighbors:[],observations:[]};
 });
 // The common mall and fire station have their own world-space builders.
 export function buildCivic(place,b){
@@ -44,19 +51,21 @@ export function buildCivic(place,b){
  b.box(0x5889bf,-w/2+.52,roof+.09,front-1,.18,.35,.18);
 }
 export function civicGround(b) {
- b.box(lawn,-12.5,-.13,36.8,57,.25,10.0);
- b.box(paving,-18,.072,35.025,2.6,.11,8.44);
- // A continuous apron for the full swept envelope of the three vehicles.
- // The south sidewalk moves back here. The east end keeps the shop shuttle stop.
- const slab=(l,r,n,f,top,color)=>b.box(color,(l+r)/2,top-.05,(n+f)/2,r-l,.10,f-n);
- slab(-43.05,-19.3,38.71,43.79,.0545,0x6a716d);
- slab(-19.3,14.75,38.71,42.905,.0545,0x6a716d);
- slab(-40.75,14.75,37.465,39.335,.0875,paving);
- slab(-43.05,-19.3,43.79,45.07,.0875,paving);
- slab(-19.3,14.75,42.905,44.195,.0875,paving);
- slab(-34.33,-24.961,37.784,39.345,.098,0x6b6c69);
- for(let i=-42;i<15;i+=3)b.box(0xe4d6a1,i,.065,41,1.33,.013,.095);
- for(const x of [-34.232,-31.004,-27.745,-24.993])b.box(0xd6b172,x,.113,38.525,.045,.011,1.694);
+ // Slabs and road markings share one coordinate frame with foot tests.
+ function slab([l,r,n,f],top,color,site=frontage,h=.1){
+  const [x,z]=site.world((l+r)/2,(n+f)/2);
+  b.box(color,x,top-h/2,z,(r-l)*site.scale,h,(f-n)*site.scale,0,site.heading);
+ }
+ slab(frontage.verge,-.005,lawn,frontage,.25);
+ slab(frontage.crossing,.127,paving,frontage,.11);
+ for(const bounds of street.road)slab(bounds,.0545,0x6a716d);
+ for(const bounds of street.sidewalks)slab(bounds,.0875,paving);
+ slab(fire.apron,.098,0x6b6c69,fire);
+ const line=frontage.centreline;
+ for(let x=street.road[0][0]+1.05;x<street.road.at(-1)[1]+.25;x+=3){
+  slab([x-.665,x+.665,line-.0475,line+.0475],.0715,0xe4d6a1,frontage,.013);
+ }
+ for(const x of fire.stripes)slab([x-.0225,x+.0225,37.678,39.372],.1185,0xd6b172,fire,.011);
  // The four fixed supply points stay on the street after the firehouse unloads.
  for(const [x,z] of waterPoints){
    b.rod(0x394957,x,.146,z,.203,.104,.203);
@@ -68,5 +77,6 @@ export function civicGround(b) {
  }
 }
 export function canWalkCivic(x,z){
- return (x>=-41.52&&x<=14.5&&z>=31&&z<=44.2)||(x>=-43.05&&x<=-19.3&&z>=38.71&&z<=45.07);
+ const [u,v]=frontage.local(x,z);
+ return street.walkable.some(r=>contains(u,v,r))||fire.within(x,z,fire.approach)||mall.within(x,z,mall.approach);
 }

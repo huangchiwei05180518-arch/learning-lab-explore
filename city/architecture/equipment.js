@@ -1,3 +1,5 @@
+import {bookDesk,till,cafe,sewingBench} from './fixtures.js';
+import {fire,mall} from './sites.js';
 import {doorAt,rollDoors,units,doorwayOccupied} from './fire-plan.js';
 // Equipment state lives only in this visit. Nothing here writes to the shared
 // catalogue, experiment sessions, learning progress or the URL.
@@ -5,22 +7,24 @@ import {inLift,inTheatre,inBooth,contains} from './mall-plan.js';
 import {cinemaStair} from '../mall-stairs.js';
 const {level}=cinemaStair;
 
-export function fixtureAt({x,z,elevation:y}){
+export function fixtureAt(place){
+  const {x,z,elevation:y}=mall.locate(place);
   if(inLift(x,z))return ['lift',y>0?'搭電梯下樓':'搭電梯上樓'];
   if(inBooth(x,z,y))return ['projector','打開放映機','關閉放映機'];
   if(inTheatre(x,z,y))return ['music','試聽配樂','停止配樂'];
   if(y!==0)return null;
-  if(contains(x,z,[-25.328,-24.33,32.575,34.74]))return ['water','看供水路線','收起供水路線'];
-  const gate=units.find(u=>Math.abs(u.x-x)<1.596&&Math.abs(z-37.58)<2.681);
-  if(gate&&!doorAt(x,z,.33)){
+  const [u,v]=fire.local(place.x,place.z);
+  if(contains(u,v,[-25.328,-24.33,32.575,34.74]))return ['water','看供水路線','收起供水路線'];
+  const gate=units.find(truck=>Math.abs(truck.x-u)<1.596&&Math.abs(v-37.58)<2.681);
+  if(gate&&!doorAt(u,v,.33)){
     const open=rollDoors.get(gate.id)>.5;
     return ['shutter',open?'關車庫門':'開車庫門',gate.id];
   }
-  if(contains(x,z,[-15.65,-13.361,34.767,36.443]))return ['book','掃描書籍','換下一本'];
-  if(contains(x,z,[-2.769,.146,34.892,37.171]))return ['ticket','印電影票','取走票券'];
-  if(contains(x,z,[-2.769,.146,32.735,34.892]))return ['corn','裝爆米花','取走爆米花'];
-  if(contains(x,z,[1.8,3.166,33.177,36.9]))return ['brew','沖咖啡','取走咖啡'];
-  if(contains(x,z,[6.54,9.24,34.474,36.28]))return ['stitch','車縫布料','換一塊布'];
+  if(bookDesk.reach('book',x,z))return ['book','掃描書籍','換下一本'];
+  if(till.reach('ticket',x,z))return ['ticket','印電影票','取走票券'];
+  if(till.reach('corn',x,z))return ['corn','裝爆米花','取走爆米花'];
+  if(cafe.reach('brew',x,z))return ['brew','沖咖啡','取走咖啡'];
+  if(sewingBench.reach('stitch',x,z))return ['stitch','車縫布料','換一塊布'];
   return null;
 }
 
@@ -50,7 +54,7 @@ export function createEquipment(place,button,refresh){
   }
   function sync(enabled,moving=false){
     fixture=enabled&&!ride&&!moving&&!shutter?fixtureAt(place):null;
-    if(!enabled||!inTheatre(place.x,place.z,place.elevation)||!values.get('projector'))quiet();
+    if(!enabled||!inTheatre(...mall.local(place.x,place.z),place.elevation)||!values.get('projector'))quiet();
     if(fixture?.[0]==='music'&&(!values.get('projector')||!(globalThis.AudioContext||globalThis.webkitAudioContext)))fixture=null;
     if(!button)return;
     button.hidden=!fixture;
@@ -67,7 +71,7 @@ export function createEquipment(place,button,refresh){
     if(key==='shutter'){
       const id=fixture[2],from=rollDoors.get(id);
       const unit=units.find(u=>u.id===id);
-      if(doorAt(place.x,place.z,.33)||from&&doorwayOccupied(unit))return;
+      if(doorAt(...fire.local(place.x,place.z),.33)||from&&doorwayOccupied(unit))return;
       shutter={id,from,to:1-from,elapsed:0};
     }else if(key==='lift'){
       ride={from:place.elevation,to:place.elevation?0:level,elapsed:0};
@@ -80,7 +84,7 @@ export function createEquipment(place,button,refresh){
     if(shutter){
       const {id,from,to}=shutter;
       const t=Math.min(1,(shutter.elapsed+=dt)/1.166);
-      if(!to&&(doorAt(place.x,place.z,.38)?.id===id||doorwayOccupied(units.find(u=>u.id===id)))){
+      if(!to&&(doorAt(...fire.local(place.x,place.z),.38)?.id===id||doorwayOccupied(units.find(u=>u.id===id)))){
         rollDoors.set(id,1);shutter=null;
       }else{
         rollDoors.set(id,from+(to-from)*t);

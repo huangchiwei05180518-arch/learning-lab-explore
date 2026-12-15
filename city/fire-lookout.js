@@ -1,15 +1,21 @@
+import {fire,frontage} from './architecture/sites.js';
 // Street-side teaching sign. Aligned with the new bay edge. Section coordinates are diagram
 // units only, not a reconstruction of a place or an actual fire service.
+const {x:cx,z:cz,width}=fire.lookout;
+const s=fire.lookout;
+const body=[cx-width/2-.03,cx+width/2+.03,cz-.08,cz+.08];
+const [x,z]=fire.world(cx,cz);
 export const fireLookout=Object.freeze({
-  x:-35.105,y:1.46,z:37.51,width:1.16,height:.70,
-  view:Object.freeze([-35.105,39.02]), bounds:Object.freeze([-35.715,-34.495,37.43,37.59])
+  ...s,x,z,width:width*fire.scale,view:Object.freeze(fire.world(cx,cz+1.51)),bounds:Object.freeze(fire.bounds(body))
 });
-const s=fireLookout,[l,r,n,f]=s.bounds,between=(x,a,b)=>x>=a&&x<=b;
-export const fireLookoutBlocked=(x,z)=>between(x,l,r)&&between(z,n,f);
+const between=(x,a,b)=>x>=a&&x<=b;
+export const fireLookoutBlocked=(x,z)=>fire.within(x,z,body);
 export function fireLookoutAt(x,z){
-  if(Math.abs(x-s.x)<=.62&&between(z,38.52,39.67))return 'observe';
-  if(Math.abs(x+38.17)<=.48&&between(z,39.91,40.94))return 'start';
-  if(between(x,-38.65,-35.735)&&between(z,38.39,39.18))return 'approach';
+  const [u,v]=fire.local(x,z);
+  if(Math.abs(u-cx)<=width/2+.04&&between(v,cz+1.01,cz+2.16))return 'observe';
+  const [a,b]=frontage.local(x,z);
+  if(Math.abs(a+38.17)<=.48&&between(b,39.91,40.94))return 'start';
+  if(between(a,-38.65,-35.735)&&between(b,38.39,39.18))return 'approach';
   return '';
 }
 const notes=Object.freeze({
@@ -94,7 +100,11 @@ function boardUV(x,y){
   return [fit.margin+(x-fit.x0)/(fit.x1-fit.x0)*(s.width-2*fit.margin),
     fit.margin+(y-fit.y0)/(fit.y1-fit.y0)*(s.height-2*fit.margin)];
 }
-export function buildFireLookout(b,surface){
+export function buildFireLookout(builder,surface){
+  const b={box(c,u,y,v,w,h,d){
+    const [x,z]=fire.world(u,v);
+    builder.box(c,x,y,z,w*fire.scale,h,d*fire.scale,0,fire.heading);
+  }};
   b.box(c.frame,s.x,s.y,s.z,s.width,s.height,.083);
   b.box(c.frame,s.x,.58,s.z-.026,.075,1.16,.075);
   // The plate sits at the edge, not on the active walking strip.
@@ -104,7 +114,8 @@ export function buildFireLookout(b,surface){
   for(const [i,{color,p}] of lookoutDrawing().entries()){
     const v=p.map(q=>{
       const [u,h]=boardUV(...q);
-      return [s.x-s.width/2+u,s.y-s.height/2+h,front+.00030*(1+i)];
+      const [x,z]=fire.world(s.x-s.width/2+u,front+.00030*(1+i));
+      return [x,s.y-s.height/2+h,z];
     }),tri=[];
     for(let j=1;j<v.length-1;j++)tri.push(...v[0],...v[j],...v[j+1]);
     surface(tri,color);

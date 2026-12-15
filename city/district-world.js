@@ -23,6 +23,7 @@ import {urbanWalkwaySurfaces} from './urban-walkway.js?v=city-ground-1';
 import {buildTransport,transportLinks} from './transport-districts.js?v=city-airport-landside-1-public-interiors-1';
 import {buildCivic,civicGround} from './civic-district.js?v=island-streets-1';
 import * as T from '../vendor/three.module.js';
+import {template} from './architecture/resources.js';
 import {moonDeck,observationPosition} from './districts.js?v=island-streets-1';
 import {coastline,habitatTrails,landscape,riverLevel,riverWidth,riverX,seaLevel,seaTrail,terrainHeight,walkingHeight} from './terrain.js?v=city-seabed-2';
 
@@ -30,6 +31,7 @@ const wood=0x8b684b, reed=0x83985b, foliage=0x496e4b, moss=0x678452, rock=0x807f
 const sand=0xc7aa7b, mud=0x9a7857, path=0xe4d6b8, water=0x50a6ac;
 const cube=new T.BoxGeometry(1,1,1), ball=new T.IcosahedronGeometry(1,0);
 const cone=new T.ConeGeometry(1,1,7), cylinder=new T.CylinderGeometry(1,1,1,8);
+for(const g of [cube,ball,cone,cylinder])template(g);
 const materials=new Map();
 
 function mesh(list,geometry,color,x,y,z,sx,sy,sz,rx=0,ry=0,rz=0) {

@@ -1,4 +1,16 @@
-import {fireStreet} from './fire-plan.js';
+import {turnout,reception,cleanup,refill,alarms,rescue,bookDesk,till,cafe,sewingBench} from './fixtures.js';
+import {fire,mall as arcade} from './sites.js';
+import {contains} from './mall-plan.js';
+import {fireAdvance} from './fire-plan.js';
+import {mallWalkElevation} from '../mall-stairs.js';
+
+// Both user movement and generated paths cross the same oriented floors.
+export function indoorFloor(x,z,y,tx,tz){
+  const station=fireAdvance(...fire.local(x,z),y,...fire.local(tx,tz));
+  if(station!==undefined)return station;
+  return mallWalkElevation(...arcade.local(x,z),y,...arcade.local(tx,tz));
+}
+
 // Camera blocking only. The learning catalogue, place IDs and saved position
 // continue to belong to the island. A stop is [button, x, z, yaw, pitch, floor].
 const half=Math.PI/2;
@@ -13,7 +25,7 @@ const east=[[8,37.715],[8,35.238],[8,33],[8,31.35],[2.483,31.35],[2.481,33.287],
 export const walks=[
   {
     id:'fire-station',
-    near:({x,z})=>fireStreet(x,z),
+    near:({x,z})=>contains(x,z,fire.approach),
     via:[
       [-24,38.22],[-24,37.15],[-24,35.4],[-24,34.45],[-24.858,33.03],[-24.805,31.958],
       [-24.89,36.963],[-26.29,36.959],[-26.29,38.088],[-21,32.148],[-21,33.57],
@@ -24,8 +36,8 @@ export const walks=[
       [-31.658,35.632,3.78],[-33.252,35.612,3.78],[-30.314,33.768,3.78],[-30.234,31.86,3.78]
     ],
     stops:[
-      ['進門看接報',-24.285,36.34,-half-.046,-.18],
-      ['看消防裝備',-24.188,34.58,-half+.015,-.138],
+      ['進門看接報',...reception.views[0]],
+      ['看消防裝備',...turnout.views[0]],
       ['走到駕駛座',-24.526,35.995,1.073,-.201],
       ['看水帶和幫浦',-24.352,33.699,1.616,-.109],
       ['走到車庫門',-26.374,36.986,Math.PI,-.037],
@@ -33,10 +45,10 @@ export const walks=[
       ['看救護車',-29.327,40.474,0,.072],
       ['看雲梯車',-32.372,40.846,.033,.1],
       ['走進雲梯車庫',-32.552,36.939,.11,-.269],
-      ['看救援工具',-32.793,31.687,1.717,-.257],
-      ['回局看清消',-25.769,31.802,.066,-.185],
-      ['看裝備補充',-23.603,31.14,.009,.056],
-      ['看防火教育區',-22.685,30.493,-half+.081,-.083],
+      ['看救援工具',...rescue.views[0]],
+      ['回局看清消',...cleanup.views[0]],
+      ['看裝備補充',...refill.views[0]],
+      ['看防火教育區',...alarms.views[0]],
       ['看水帶晾曬',-30.93,33.411,.023,.298],
       ['到訓練塔樓梯',-27.559,30.161,half,.315],
       ['走上訓練塔',-33.503,30.277,-1.967,.284,3.78],
@@ -51,8 +63,8 @@ export const walks=[
     near:({x,z})=>x>=-5.64&&x<1.7&&z>29.968&&z<42.18,
     via:gallery,
     stops:[
-      ['去售票櫃台',-2.031,35.762,-1.526,-.188],
-      ['看爆米花機',-1.642,33.967,-half,-.184],
+      ['去售票櫃台',...till.views[0]],
+      ['看爆米花機',...till.views[1]],
       ['找二樓入口',-3.91,30.395,Math.PI,.161],
       ['沿樓梯上樓',-2.257,37.136,-.265,-.094,2.55],
       ['走進放映室',-.616,36.673,-1.365,-.19,2.55],
@@ -70,7 +82,7 @@ export const walks=[
     id:'shopping-centre',
     near:({x,z})=>x>=-16.4&&x< -5.64&&z>29.968&&z<42.18,
     via:mall,
-    stops:[['走進中庭',-12.661,36.774,.199,.311],['看書店結帳',-14.433,35.034,Math.PI,-.24],
+    stops:[['走進中庭',-12.661,36.774,.199,.311],['看書店結帳',...bookDesk.views[0]],
       ['找電梯',-12.479,33.91,-1.443,.073],['走進電梯',-9.254,33.601,half,.067],
       ['回到中庭',-12.65,35.23,.183,.286]]
   },
@@ -78,16 +90,16 @@ export const walks=[
     id:'clothing-shop',
     near:({x,z})=>x>=4.7&&x<11.32&&z>29.968&&z<42.18,
     via:east,
-    stops:[['進店看衣架',8.658,34.827,1.511,-.129],['看縫紉機',7.997,34.48,-Math.PI,-.213],
-      ['沿走廊喝咖啡',2.23,34.884,-half,-.254]]
+    stops:[['進店看衣架',8.658,34.827,1.511,-.129],['看縫紉機',...sewingBench.views[0]],
+      ['沿走廊喝咖啡',...cafe.views[0]]]
   },
   {
     id:'cafe',
     near:({x,z})=>x>=1.7&&x<4.7&&z>29.968&&z<38.367,
     via:east,
-    stops:[['靠近咖啡機',2.073,35.075,-half,-.286],['沿走廊看電影',-1.369,30.166,2.697,.088]]
+    stops:[['靠近咖啡機',...cafe.views[1]],['沿走廊看電影',-1.369,30.166,2.697,.088]]
   }
-];
+].map(w=>(w.id==='fire-station'?fire:arcade).route(w));
 const angle=a=>Math.atan2(Math.sin(a),Math.cos(a));
 const length=(a,b)=>Math.hypot(b[0]-a[0],b[1]-a[1]);
 

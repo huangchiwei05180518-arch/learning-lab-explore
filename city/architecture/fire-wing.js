@@ -1,6 +1,7 @@
+import {cleanup,refill,alarms,rescue} from './fixtures.js';
 import {studio} from './studio.js';
 import {floor,rampSign} from './finishes.js';
-import {fireWalls,units,waterPoints,upperWalls,trainingStair,hoseTower} from './fire-plan.js';
+import {fireWalls,units,localHydrant,upperWalls,trainingStair,hoseTower} from './fire-plan.js';
 
 const iron=0x394957,metal=0x90a7ae,orange=0xeb803a,red=0xc3332c,brick=0x8d2931,ink=0x203242,
   pale=0xddd3bf,paper=0xffedc2,amber=0xfec051,wood=0x9f6746,aqua=0x36838a,half=Math.PI/2;
@@ -61,7 +62,7 @@ function garage(s){
   // Looped bay markings connect the wash station and stairs without crossing a truck.
   box(amber,-29.147,.118,31.725,8.28,.014,.057);
   box(amber,-28.192,.118,30.938,.058,.014,1.588);
-  const [x,z]=waterPoints[0];
+  const [x,z]=localHydrant;
   tube(0x357985,[x,.276,z+.09],[x,.276,z+.196],.066);
   sign('消防栓',x,.678,z+.157,.485,.152,0,'#8c292c');
 }
@@ -70,7 +71,7 @@ function garage(s){
 function serviceRoom(s){
   const {box,soft,tube,oval,ring,sign,group}=s;
   floor(s,'wash',[-27.575,-20.524,29.384,31.298],.112,'#a8b7b3','#91a19e',[[-25.88,29.8,1.781,.931],[-23.459,29.8,1.285,.982]],.61);
-  group(-25.92,.118,29.74,0,()=>{
+  group(...cleanup.mount(),()=>{
     box(iron,0,.415,0,2.468,.793,.618);
     box(metal,0,.889,.034,2.491,.18,.64);
     box(0x466375,-.57,.988,.035,1.084,.012,.494);
@@ -87,7 +88,7 @@ function serviceRoom(s){
     sign('回局清消',0,1.934,-.217,2.07,.333,0,'#23655e');
     sign('清洗   →   消毒   →   晾乾',0,1.658,-.209,2.378,.189,0,'#e6eadd','#225c59');
   });
-  group(-23.614,.119,29.58,0,()=>{
+  group(...refill.mount(),()=>{
     for(const x of [-.773,.773])box(iron,x,1.079,.127,.079,2.137,.553);
     for(const h of [.13,.825,1.522,2.103])box(steel,0,h,.127,1.546,.046,.562);
     for(let i=0;i<3;i++){
@@ -99,7 +100,7 @@ function serviceRoom(s){
     sign('裝備補充',0,2.13,.431,1.568,.291,0,'#24635f');
   });
   // Civilian fire prevention exhibit, using original illustrative props.
-  group(-20.72,.111,30.316,-half,()=>{
+  group(...alarms.mount(),()=>{
     box(aqua,0,1.288,-.073,1.789,2.413,.148);
     sign('防火教育',0,2.31,.019,1.516,.314,0,'#14595b');
     box(pale,-.427,1.31,.046,.717,1.346,.139);
@@ -120,7 +121,7 @@ function serviceRoom(s){
     sign('濃煙逃生',.421,.519,.109,.762,.177,0,'#173e46');
   });
   // Hydraulic rescue tool on an open cradle by the vehicle lane.
-  group(-34.022,.101,31.889,half,()=>{
+  group(...rescue.mount(),()=>{
     box(iron,0,1.166,-.064,1.29,2.159,.185);
     sign('油壓剪',0,1.874,.048,1.105,.24);
     tube(orange,[-.469,1.252,.088],[.173,1.252,.088],.117);

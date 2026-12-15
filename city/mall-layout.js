@@ -1,17 +1,14 @@
-import {bookcase,bookDesk,liftWalls,till,cafe,sewingBench} from './architecture/mall-plan.js';
+import {mall} from './architecture/sites.js';
+import {liftWalls,contains as inRect} from './architecture/mall-plan.js';
+import {bookcase,bookDesk,till,cafe,sewingBench} from './architecture/fixtures.js';
 // One continuous indoor floor on the same world coordinates as the existing street.
 // Front thresholds are not teleporters. The dimensions match the original facades.
-const dimensions=[
-  ['shopping-centre',-12,8.8,6.8,4.85,0x277d7a],
-  ['cinema',-2,7.4,5.8,5.55,0x6c4279],
-  ['clothing-shop',8,6.6,5.3,3.8,0xb05337]
-];
-const centerZ=34.5;
-export const rearDoorZ=32.45;
+const dimensions=mall.rooms,centerZ=mall.origin[1];
+export const passage=mall.passage;
+export const rearDoorZ=passage[3];
 export const mallStreetDoorHalf=.94;
 export const mallRearDoorHalf=1.17;
 export const rearDoorLimits=room=>[room.x-(room.id==='cinema'?2.97:mallRearDoorHalf),room.x+mallRearDoorHalf];
-export const passage=[-16.4,11.3,29.7,rearDoorZ];
 export const mallRooms=dimensions.map(([id,x,w,d,roof,color])=>({
  id,x,w,d,roof,color,z:centerZ,left:x-w/2,right:x+w/2,front:centerZ+d/2
 }));
@@ -42,8 +39,8 @@ export const mallProps={
  'clothing-shop':[[5.10,6.62,33.43,36.03],[9.35,10.88,33.43,36.03],sewingBench]
 };
 const solids=[...mallPassageWalls,...mallRooms.flatMap(mallRoomWalls),...Object.values(mallProps).flat()];
-const inRect=(x,z,[l,r,n,s],pad=0)=>x>=l-pad&&x<=r+pad&&z>=n-pad&&z<=s+pad;
-export function mallRoomAt(x,z) {
+export const mallRoomAt=(x,z)=>roomInPlan(...mall.local(x,z));
+function roomInPlan(x,z){
  if(inRect(x,z,passage) && z<rearDoorZ)return 'mall-passage';
  for(const room of mallRooms){
   if(inRect(x,z,[room.left,room.right,rearDoorZ,room.front]))return room.id;
@@ -53,6 +50,7 @@ export function mallRoomAt(x,z) {
 }
 // Only adjudicates the area covered by an interior/collision piece; null preserves old routing.
 export function mallWalkDecision(x,z){
+ if(mall.shifted)[x,z]=mall.local(x,z);
  if(solids.some(bounds=>inRect(x,z,bounds,.13)))return false;
- return mallRoomAt(x,z)?true:null;
+ return roomInPlan(x,z)?true:null;
 }

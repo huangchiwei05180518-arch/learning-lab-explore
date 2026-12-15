@@ -1,3 +1,4 @@
+import {bookcase,bookDesk,cafe,sewingBench} from './fixtures.js';
 import {studio} from './studio.js';
 import {attendant} from './people.js';
 import {floor,planter,hangingLight,rampSign} from './finishes.js';
@@ -12,7 +13,7 @@ function binding(s,x,y,z,color,thick=.07){
 }
 function bookshop(s){
   const {box,sign,group,part,soft,tube}=s;
-  group(-15.935,.103,36.117,half,()=>{
+  group(...bookcase.mount(),()=>{
     box(dark,0,1.16,-.13,2.679,2.299,.134);
     for(let i=0;i<5;i++){
       const h=.146+i*.422;
@@ -23,7 +24,7 @@ function bookshop(s){
     for(const x of [-1.312,0,1.312])box(oak,x,1.155,.051,.052,2.277,.411);
     sign('島嶼書店',0,2.124,.19,2.539,.337,0,'#3c2925');
   });
-  group(-14.569,.11,36.655,Math.PI,()=>{
+  group(...bookDesk.mount(),()=>{
     soft(oak,0,.482,-.066,1.388,.922,.486,.044);
     box(dark,0,.958,-.059,1.472,.091,.547);
     sign('結帳',.004,.699,.184,.814,.281,0,'#563426');
@@ -105,7 +106,7 @@ function blouse(s,x,y,z,color,angle=0,scale=1){
 }
 function sewing(s){
   const {box,soft,tube,group,part,sign,ring}=s;
-  group(7.936,.1,36.46,Math.PI,()=>{
+  group(...sewingBench.mount(),()=>{
     box(oak,0,.863,0,2.489,.143,.525);
     for(const x of [-1.049,1.049])box(dark,x,.406,0,.121,.823,.494);
     box(0x90644d,0,.648,0,2.243,.238,.063);
@@ -167,7 +168,7 @@ export function clothing(list){
 
 export function coffeeStand(list){
   const s=studio(list),{group,box,soft,part,tube,sign,oval}=s;
-  group(3.463,.111,35.037,-half,()=>{
+  group(...cafe.mount(),()=>{
     box(0x345453,0,.442,0,3.481,.871,.577);
     box(oak,0,.918,0,3.535,.104,.641);
     for(let i=-13;i<=13;i++)box(0x527669,i*.127,.44,.298,.043,.721,.023);

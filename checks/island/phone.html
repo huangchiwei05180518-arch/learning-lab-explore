@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="zh-Hant">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>知識島嶼 · 街區實走量測</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f5f4ed;color:#173b35;font:16px/1.55 system-ui,sans-serif}
+main{margin:8vh auto;padding:1.4rem;max-width:34rem}
+h1{font-size:1.55rem;margin:.5rem 0}
+small{letter-spacing:.09em;color:#37675f}
+button{color:white;background:#164e47;border:0;border-radius:.6rem;padding:.7rem 1rem;font:700 1rem system-ui;min-height:46px}
+button:focus-visible{outline:3px solid #bb6c19;outline-offset:3px}
+#stop{font-size:.9rem;padding:.45rem .65rem}
+#running{position:fixed;inset:0;background:#173b35}
+#running header{height:58px;display:flex;align-items:center;justify-content:space-between;color:white;padding:0 .7rem}
+iframe{border:none;display:block;width:100%;height:calc(100% - 58px);pointer-events:none}
+textarea{width:100%;height:12rem;resize:vertical}
+</style>
+<main>
+  <small>知識島嶼　/　現場驗收</small>
+  <h1>消防局與商場往返</h1>
+  <p id="screen"></p>
+  <p>保持直向亮屏，測試會用原島的移動鍵來回走三趟。途中請勿切換分頁。可隨時停止。只在本機顯示結果，不上傳記錄。</p>
+  <button id="start" type="button">開始實走</button>
+  <p id="message" role="status"></p>
+  <section id="result" hidden>
+    <p>視窗尺寸無法證明使用實機。送驗時請另註手機型號、作業系統和瀏覽器。幀間隔只統計移動時，無法取得的數值會留空。</p>
+    <button id="copy" type="button">複製紀錄</button>
+    <p><textarea aria-label="驗收紀錄" readonly></textarea></p>
+  </section>
+</main>
+<div id="running" hidden>
+  <header><span id="step" role="status">準備場景</span><button id="stop" type="button">停止</button></header>
+</div>
+<script type="module" src="./phone.js"></script>
+</html>

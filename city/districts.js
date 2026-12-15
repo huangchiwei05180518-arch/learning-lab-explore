@@ -1,3 +1,4 @@
+import {mall} from './architecture/sites.js';
 import {fireStreet} from './architecture/fire-plan.js';
 import {hospitalLobby,hospitalBlocked} from './hospital-lobby.js?v=city-hospital-lobby-1';
 import {campWalkDecision} from './camp-exhibition.js?v=city-camp-indoors-1';
@@ -69,8 +70,9 @@ export function districtAt(x,z) {
   // The shared corridor is part of the mall. At each shop door keep
   // observation and Return to entry linked to that shop's own map ID.
   if(indoors==='mall-passage'){
+    const [u]=mall.local(x,z);
     for(const room of mallRoomById.values()){
-      if(x>=room.left&&x<=room.right)return districtById.get(room.id);
+      if(u>=room.left&&u<=room.right)return districtById.get(room.id);
     }
     return districtById.get('shopping-centre');
   }

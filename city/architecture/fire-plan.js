@@ -1,10 +1,12 @@
+import {turnout,reception,cleanup,refill,alarms,rescue} from './fixtures.js';
 // Local scene geometry only. No entries in the shared learning catalogue.
 // The three vehicles face +Z. Door jambs, step heights and wheel paths share
 // these dimensions in rendering, route previews and pedestrian collision.
+import {fire,placedPoint,street} from './sites.js';
 import {contains} from './mall-plan.js';
 
-export const fireSite=[-34.36,-20.3,29.16,37.7];
-export const fireStreet=(x,z)=>contains(x,z,[-34.36,-20.3,29.16,44.2]);
+export const fireSite=fire.footprint;
+export const fireStreet=(x,z)=>fire.within(x,z,fire.approach);
 export const units=[
   {id:'water',name:'水箱車',role:'供水滅火',x:-26.359,z:34.155,scale:.915,door:[-27.59,-25.055]},
   {id:'medical',name:'救護車',role:'緊急救護',x:-29.327,z:34.225,scale:.863,door:[-30.74,-27.92]},
@@ -13,28 +15,23 @@ export const units=[
 export const insideBay=(x,z)=>x<-24.33&&z>31.54&&z<37.48;
 // Local service ports move with the independent water tender.
 export const pumpPorts={hose:[1.096,1.525,-.81],inlet:[1.091,1.219,.189],outlet:[1.091,1.219,-.139]};
-export const waterPoints=[[-22.72,38.284],[-36.321,38.272],[-14.988,38.318],[4.964,38.399]];
+export const waterPoints=street.water.map(placedPoint);
+export const localHydrant=street.water[0].slice(1);
 export const turnoutSequence=[
-  ['bell',-20.817,2.149,37.11],['dispatch',-20.65,1.841,36.425],
-  ['coat',-21.054,1.151,34.942],['air',-21.064,1.397,33.978],
-  ['hydrant',waterPoints[0][0],.474,waterPoints[0][1]]
+  ...reception.ports,...turnout.ports,['hydrant',localHydrant[0],.474,localHydrant[1]]
 ];
 // Reserved outdoor rendezvous, without starting a game or modifying a lesson.
-export const incidentStaging=[[-37.93,39.91],[-12.28,39.965],[7.95,39.938]];
+export const incidentStaging=street.staging.map(placedPoint);
 export const fireWalls=[
   [-34.36,-34.16,29.16,37.7],[-20.54,-20.3,29.16,37.7],[-34.36,-20.3,29.16,29.36],
   [-24.53,-20.3,31.3,31.54],[-34.36,-34,37.46,37.7],[-31.15,-30.74,37.46,37.7],
   [-27.92,-27.59,37.46,37.7],[-25.055,-24.89,37.46,37.7],[-23.11,-20.3,37.46,37.7]
 ];
-export const wash=[-27.196,-24.706,29.369,30.047];
-export const resupply=[-24.45,-22.799,29.371,30.011];
-export const prevention=[-21.004,-20.536,29.416,31.227];
 export const hoseTower=[-31.803,-30.152,30.984,31.495];
-export const garageObstacles=[wash,resupply,prevention,hoseTower,
-  [-34.165,-33.843,31.251,32.535],
+export const garageObstacles=[cleanup,refill,alarms,hoseTower,rescue,
   [-24.075,-21.25,32.58,33.324], // original orange teaching models
   [-24.238,-22.628,31.588,32.037], // bench
-  [-22.852,-20.541,35.484,37.367],[-21.267,-20.539,33.473,35.443]
+  reception,turnout
 ];
 export const upperWalls=[
   [-34.36,-34.16,29.16,37.7],[-27.767,-27.59,29.16,37.7],
@@ -109,6 +106,7 @@ export function doorAt(x,z,pad=0){
 }
 export function fireGround(x,z){
   if(waterPoints.some(([a,b])=>Math.hypot(a-x,b-z)<.344))return false;
+  if(fire.shifted)[x,z]=fire.local(x,z);
   if(units.some(u=>vehicleAt(u,x,z)))return false;
   if(!contains(x,z,fireSite,.118))return null;
   const d=doorAt(x,z,.126);

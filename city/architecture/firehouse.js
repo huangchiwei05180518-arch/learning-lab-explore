@@ -1,3 +1,5 @@
+import {turnout,reception} from './fixtures.js';
+import {fire} from './sites.js';
 import {floor} from './finishes.js';
 import * as T from '../../vendor/three.module.js';
 import {units,turnoutSequence} from './fire-plan.js';
@@ -12,7 +14,7 @@ const turn=Math.PI/2;
 
 function coatRack(s){
   const {box,tube,oval,soft,sign,group}=s;
-  group(3.37,.105,-.04,-turn,()=>{
+  group(...turnout.mount(fire.origin),()=>{
     box(charcoal,0,1.172,0,1.97,2.34,.116);
     for(const y of [.09,1.789,2.262])box(steel,0,y,.3,1.98,.07,.63);
     for(const x of [-.964,0,.964])box(steel,x,1.17,.283,.058,2.16,.578);
@@ -60,7 +62,7 @@ function coatRack(s){
 const alloy=0xbdc9cf;
 function dispatchDesk(s){
   const {box,group,soft,sign,tube}=s;
-  group(1.48,.105,1.925,-turn,()=>{
+  group(...reception.mount(fire.origin),()=>{
     soft(0x844838,0,.502,0,1.793,.924,.53,.074);
     box(timber,0,.997,0,1.868,.097,.663);
     for(let i=-6;i<=6;i++)box(0x9f5a41,i*.129,.492,.274,.058,.817,.041);
@@ -197,8 +199,8 @@ function envelope(s){
   lookout(s);
 }
 
-export function* firehouse(list,place){
-  const s=studio(list,place.x,0,place.z);
+export function* firehouse(list){
+  const s=studio(list,fire.origin[0],0,fire.origin[1]);
   envelope(s);
   // Named, unrendered anchors for a later duty controller. Vehicle ports
   // belong to the rig because their world positions change on departure.

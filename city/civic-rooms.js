@@ -1,3 +1,4 @@
+import {fire} from './architecture/sites.js';
 import {fireGround,fireLevelAt} from './architecture/fire-plan.js';
 // Two original PUBLIC educational rooms. These are not actual station plans.
 const wallColor=0xf2e6cf, inside=0xf1e6d4;
@@ -11,7 +12,7 @@ export const civicRooms=Object.freeze([
     [0x466687,2.37,1.07,.61,.82,.47]
   ]),
   // The fire wing has its own irregular floor plan and rolling doors.
-  room('fire-station','防災教育室',-24,7.4,6.4,0xad3a3b,0xe0ceb1,[])
+  room('fire-station','防災教育室',...fire.hall,0xe0ceb1,[])
 ]);
 export const civicRoomById=new Map(civicRooms.map(r=>[r.id,r]));
 function layout(r){
@@ -25,8 +26,8 @@ function layout(r){
 }
 const hit=(x,z,[a,b,w,d],p=0)=>Math.abs(x-a)<w/2+p&&Math.abs(z-b)<d/2+p;
 export function civicRoomWalkDecision(x,z){
-  const fire=fireGround(x,z);
-  if(fire!==null)return fire;
+  const garage=fireGround(x,z);
+  if(garage!==null)return garage;
   for(const r of civicRooms){
     if(r.id==='fire-station')continue;
     const a=x-r.x,b=z-r.z;
@@ -38,7 +39,8 @@ export function civicRoomWalkDecision(x,z){
   return null;
 }
 export function civicRoomAt(x,z){
-  if(z<37.47&&fireLevelAt(x,z,0))return 'fire-station';
+  const [fx,fz]=fire.local(x,z);
+  if(fz<fire.front&&fireLevelAt(fx,fz,0))return 'fire-station';
   for(const r of civicRooms){
     if(r.id==='fire-station')continue;
     const a=x-r.x,b=z-r.z, X=r.w/2,Z=r.d/2;

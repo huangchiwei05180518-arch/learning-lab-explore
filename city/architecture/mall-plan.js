@@ -1,4 +1,4 @@
-// World-space construction limits [west,east,north,south]. Both the scene
+// Building plan limits [west,east,north,south]. Both the scene
 // builder and the walking checks use these rectangles. The public arcade and
 // all three street entrances stay at their original coordinates.
 export const lift=[-10.19,-8.32,32.715,34.558];
@@ -6,13 +6,12 @@ export const liftWalls=[
   [-10.19,-8.32,32.715,32.819],[-10.19,-8.32,34.454,34.558],
   [-8.435,-8.32,32.715,34.558],[-10.19,-10.094,32.715,33.002],[-10.19,-10.094,34.261,34.558]
 ];
-export const contains=(x,z,[l,r,n,s],pad=0)=>x>=l-pad&&x<=r+pad&&z>=n-pad&&z<=s+pad;
+export function contains(x,z,rect,pad=0){
+  if(rect.within)return rect.within(x,z,rect.footprint,pad);
+  const [l,r,n,s]=rect;
+  return x>=l-pad&&x<=r+pad&&z>=n-pad&&z<=s+pad;
+}
 export const inLift=(x,z)=>contains(x,z,lift,-.17);
-export const bookcase=[-16.14,-15.694,34.857,37.46];
-export const bookDesk=[-15.326,-13.88,36.38,37.554];
-export const cafe=[3.166,4.72,33.263,36.885];
-export const till=[.095,1.483,32.989,36.918];
-export const sewingBench=[6.64,9.157,36.194,36.77];
 // A continuous balcony over the public corridor, around the open atrium
 // and out to the same landing as the fifteen original cinema steps.
 export const mezzanine=[

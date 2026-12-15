@@ -208,21 +208,26 @@ export function batchMeshes(meshes,cell=0) {
     const attribute=mesh.geometry.attributes, index=mesh.geometry.index, n=index?index.count:attribute.position.count;
     const paint=cell&&sharedPaint(mesh.material);
     const id=paint?[paint.id,Math.round(mesh.position.x/cell),Math.round(mesh.position.z/cell)].join('/'):mesh.material;
-    if(!batches.has(id))batches.set(id,{material:paint||mesh.material,positions:[],normals:[],colors:[]});
-    const {positions,normals,colors}=batches.get(id),normalMatrix=new T.Matrix3().getNormalMatrix(mesh.matrix);
+    if(!batches.has(id))batches.set(id,{material:paint||mesh.material,positions:[],normals:[],colors:[],indices:[]});
+    const {positions,normals,colors,indices}=batches.get(id),normalMatrix=new T.Matrix3().getNormalMatrix(mesh.matrix);
     const color=mesh.material.color;
     const v=new T.Vector3();
-    for(let i=0;i<n;i++) {
-      const j=index?index.getX(i):i;
+    // Keep shared corners shared. Preserving source indices also preserves
+    // hard edges, smooth normals, and seams without an expensive weld pass.
+    const offset=positions.length/3;
+    for(let i=0;i<n;i++)indices.push(offset+(index?index.getX(i):i));
+    for(let j=0;j<attribute.position.count;j++){
       v.fromBufferAttribute(attribute.position,j).applyMatrix4(mesh.matrix); positions.push(v.x,v.y,v.z);
-      v.fromBufferAttribute(attribute.normal,j).applyNormalMatrix(normalMatrix); normals.push(v.x,v.y,v.z);
+      v.fromBufferAttribute(attribute.normal,j).applyNormalMatrix(normalMatrix);
+      normals.push(Math.round(127*v.x),Math.round(127*v.y),Math.round(127*v.z));
       if(paint)colors.push(Math.round(color.r*65535),Math.round(color.g*65535),Math.round(color.b*65535));
     }
   }
-  for(const {material,positions,normals,colors} of batches.values()) {
+  for(const {material,positions,normals,colors,indices} of batches.values()) {
     const g=new T.BufferGeometry();
     g.setAttribute('position',new T.Float32BufferAttribute(positions,3));
-    g.setAttribute('normal',new T.Float32BufferAttribute(normals,3));
+    g.setAttribute('normal',new T.Int8BufferAttribute(normals,3,true));
+    g.setIndex(indices);
     if(colors.length)g.setAttribute('color',new T.Uint16BufferAttribute(colors,3,true));
     const mesh=new T.Mesh(g,material);mesh.castShadow=!material.userData.ground;mesh.receiveShadow=true; group.add(mesh);
   }
