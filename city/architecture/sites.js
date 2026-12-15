@@ -44,8 +44,19 @@ export function defineSite({id,origin,position,heading=0,scale=1,parent,...plan}
   }
   function distance({x,z,lift}){
     if(shifted)[x,z]=local(x,z);
+    // A long, narrow link between two buildings must not claim neighbouring
+    // blocks inside its rectangular map bounds.
+    const over=Math.max(0,(lift||0)-8);
+    if(plan.zones){
+      let best=Infinity;
+      for(const [l,r,n,f] of plan.zones){
+        const a=Math.max(l-x,0,x-r),b=Math.max(n-z,0,z-f);
+        best=Math.min(best,a*a+b*b);
+      }
+      return Math.sqrt(best*scale*scale+over*over);
+    }
     const [l,r,n,f]=plan.footprint;
-    return Math.hypot(Math.max(l-x,0,x-r)*scale,Math.max(n-z,0,z-f)*scale,Math.max(0,(lift||0)-8));
+    return Math.hypot(Math.max(l-x,0,x-r)*scale,Math.max(n-z,0,z-f)*scale,over);
   }
   // The same parent transform moves the detailed object, low LOD,
   // staff, wheeled vehicle rigs, driver cameras and equipment mounts.
@@ -196,7 +207,21 @@ function gallery(id,place,x,radius,door,position){
 }
 export const gridHall=gallery('grid','power-hall',5.25,4.048,1.15,[5.25,45.4]);
 export const waferLab=gallery('wafer','wafer-hall',-8,4.204,1.13,[-8,45.4]);
-export const sites=[fire,mall,civic,marketSite,airfield,harbour,clinic,farm,gridHall,waferLab];
+// Both platforms and the moving coach share one local railway frame. A
+// single owner covers the continuous ride without unloading mid-journey.
+const centreZ=43,campusZ=21;
+const platform=[13.875,20.15,centreZ-2.56,centreZ+2.56];
+const campus=[14.83,20.15,campusZ-2.57,campusZ+2.48];
+const link=[14.8,16.4,12,campusZ],track=[20.15,25,campusZ-4.8,centreZ+4.8];
+export const metroLine=defineSite({
+  id:'metro',origin:[22.5,32],position:[22.5,32],heading:0,scale:1,
+  footprint:[12.8,25,12,track[3]],zones:[platform,campus,track,link],
+  roof:0,roofs:[[13.826,20.48,platform[2]-.1,platform[3]+.1,3.866],
+    [14.63,20.48,campus[2]-.1,campus[3]+.1,3.88],[14.21,16.83,12.25,12.74,2.79],[...track,4.25]],
+  platform,campus,link,track,platformX:18.6,trackX:22.5,centreZ,campusZ,
+  entrances:{'metro-centre':[13,centreZ,-Math.PI/2,0],'metro-campus':[15.5,12.2,Math.PI,0]}
+});
+export const sites=[fire,mall,civic,marketSite,airfield,harbour,clinic,farm,gridHall,waferLab,metroLine];
 export const siteFor=new Map(sites.flatMap(s=>Object.keys(s.entrances).map(id=>[id,s])));
 export const street={
   road:frontage.road,sidewalks:frontage.sidewalks,

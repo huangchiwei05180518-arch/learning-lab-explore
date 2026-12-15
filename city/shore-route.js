@@ -3,9 +3,11 @@
 // These surfaces never modify walk/rail collision or water; the final point
 // meets the existing public pier ramp and has no connection to water or freight.
 import {landscape,terrainHeight} from './terrain.js?v=city-seabed-2';
-const points=[[13,43.55],[13.25,43],[17.45,43],[17.45,51.5],[34,51.5],[45,55.4],[59,60.3],[95.7,60.3],[97,60.3]].map(p=>Object.freeze(p));
+import {metroLine as line} from './architecture/sites.js';
+const apron=[[13,line.centreZ+.55],[13.25,line.centreZ],[17.45,line.centreZ],[17.45,51.5]];
+const points=[...apron.map(p=>line.world(...p)),[34,51.5],[45,55.4],[59,60.3],[95.7,60.3],[97,60.3]].map(p=>Object.freeze(p));
 export const shoreRoute=Object.freeze({
-  points:Object.freeze(points), widths:Object.freeze([.42,.42,.42,1.05,1.05,1.05,1.05,.70]), city:[13,43.55],port:[97,60.3]
+  points:Object.freeze(points), widths:Object.freeze([.42,.42,.42,1.05,1.05,1.05,1.05,.70]), city:points[0],port:[97,60.3]
 });
 export const shoreColors=Object.freeze({bed:0x4d6970,port:0x26b6a5,return:0xffcf7e});
 const segments=points.slice(1).map(([x,z],i)=>{
@@ -19,7 +21,8 @@ function dist2(x,z,{a,b,len,u,v}){
 export function shoreRouteStage(x,z){
   if(!segments.some(s=>dist2(x,z,s)<=s.width*s.width))return '';
   if(x>=93.8)return 'shore';
-  return x<18&&z<44.45?'city':'trail';
+  const [u,v]=line.local(x,z);
+  return u<18&&v<line.centreZ+1.45?'city':'trail';
 }
 // The existing terrain mesh is triangulated on the same 3.3u grid, so sample
 // mesh triangles, not a curve that may dip below the rendered ground in gaps.
@@ -36,7 +39,7 @@ export function shoreMarkHeight(x,z){
   // touch this finite route. Their actual surface heights are fixed below.
   if(x<=14.75&&z>=42.905&&z<=44.195)y=Math.max(y,.0875);
   if(x<=14.75&&z>=38.71&&z<=43.29)y=Math.max(y,.0545);
-  if(x>=13.875&&x<=20.125&&z>=41.58&&z<=44.42)y=Math.max(y,.115);
+  if(line.within(x,z,line.platform))y=Math.max(y,.115);
   return y;
 }
 export function drawShoreRoute(surface){

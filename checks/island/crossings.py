@@ -112,17 +112,45 @@ def stride(page, key, goal, heading=1):
     return result
 
 
+def rail_trip(page, destination):
+    button=page.locator('#rail-action')
+    for label in ('上車','發車','下車'):
+        page.wait_for_function("t=>document.querySelector('#rail-action:not([hidden])')?.innerText===t",arg=label)
+        visible_controls(page)
+        if page.viewport_size['width']<600:
+            button.tap()
+        else:
+            page.locator('#world').focus()
+            page.keyboard.press('Enter')
+        settle(page)
+    entered(page,'metro')
+    assert destination in page.locator('#location').inner_text()
+    assert '出口' in page.locator(GUIDE).inner_text()
+
+
 def walk_course(page, plan, cycles, legs):
     # Evaluate both directions with real keyup frames. A deck endpoint
     # must remain above the water on every visit.
     points=plan['waypoints']
     heading=plan['heading']
+    off_train=False
     for target in plan['approach']+[points[0]]+(points[1:]+points[-2::-1])*cycles:
         for axis,goal,pair in zip('xz',target,('ad','ws')):
             for _ in range(32):
                 delta=goal-pose(page)[axis]
                 if abs(delta)<.124:
                     break
+                if off_train:
+                    # Leaving on the west-facing side rotates the local
+                    # controls by a quarter turn. Never patch the saved pose.
+                    options='ws' if axis=='x' else 'da'
+                    direction=1 if delta>0 else -1
+                    continuous=abs(delta)>.57
+                    move=dict(axis=axis,key=options[int(delta>0)],sign=direction if continuous else 0,
+                              goal=goal-.42*direction)
+                    result=page.evaluate('step=>stride(step)',move)
+                    assert not result['blocked'],(move,result)
+                    continue
                 key=pair[int(heading*delta>0)]
                 if abs(delta)>.57:
                     stride(page,key,goal-(.42 if delta>0 else -.42),heading)
@@ -136,6 +164,11 @@ def walk_course(page, plan, cycles, legs):
             entered(page,target[2])
             actual=page.locator('#location').inner_text()
             assert target[3] in actual, (target,actual,current)
+        if len(target)>4 and target[4]=='roundTrip':
+            for destination in ('校園站','市中心站'):
+                rail_trip(page,destination)
+                legs.append(pose(page))
+            off_train=True
         if len(target)>4 and target[4]=='studyBody':
             assert page.locator(USE).get_attribute('data-equipment')=='studyBody'
             before=page.locator(GUIDE).inner_text()
@@ -301,6 +334,9 @@ def traverse(browser,url,width,dpr,cycles,software,output,proof=None,route='fire
     if route=='health':
         assert sum(r['phase']=='study-close' for r in marks)==cycles+1
         assert any(r['study'] and r['near'] for r in marks)
+    if route=='metro':
+        for stage in ('board','depart','arrive','exit'):
+            assert sum(r['phase']=='ride-'+stage and r['id']=='metro' for r in marks)==cycles*2
     if route=='gallery':
         for area in plan['blocks']:
             assert sum(r['phase']=='display' and r['id']==area for r in marks)>=cycles

@@ -5,10 +5,7 @@ import {sportsBounds,sportsFrontPaving,sportsPavingTop,sportsPavingColor,outside
 import {sportsMeshes} from './sports-world.mjs?v=city-bia-visible-4';
 import {sportsDoor,halls} from './places.js?v=island-streets-1';
 
-export function overview(aspect) {
-  const spread=Math.max(1,1.85/aspect);
-  return {eye:[3.1*spread,17.8*spread+0.7,36*spread], at:[0,1.65,5.1], fov:48};
-}
+export {overview} from './places.js?v=island-streets-1';
 
 export function mobiusGeometry() {
   const positions=[], indices=[], strips=96, bands=10;
@@ -207,7 +204,12 @@ export function batchMeshes(meshes,cell=0) {
     if(mesh.userData.architecture){group.add(mesh);continue;}
     const attribute=mesh.geometry.attributes, index=mesh.geometry.index, n=index?index.count:attribute.position.count;
     const paint=cell&&sharedPaint(mesh.material);
-    const id=paint?[paint.id,Math.round(mesh.position.x/cell),Math.round(mesh.position.z/cell)].join('/'):mesh.material;
+    // Imported halls and shifted street furniture can have a baked parent
+    // transform. Use the same frame for spatial bins and for the vertices.
+    const m=mesh.matrix.elements;
+    const id=paint?(mesh.userData.tile===undefined
+      ?[paint.id,Math.round(m[12]/cell),Math.round(m[14]/cell)].join('/')
+      :paint.id+'/terrain/'+mesh.userData.tile):mesh.material;
     if(!batches.has(id))batches.set(id,{material:paint||mesh.material,positions:[],normals:[],colors:[],indices:[]});
     const {positions,normals,colors,indices}=batches.get(id),normalMatrix=new T.Matrix3().getNormalMatrix(mesh.matrix);
     const color=mesh.material.color;

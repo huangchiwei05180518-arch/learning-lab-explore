@@ -114,8 +114,8 @@ $('start').onclick=async()=>{
       if(!Number.isFinite(saved?.x))throw Error('無法讀取目前位置');
       return saved;
     }
-    async function move(key,goal,once=false){
-      const axis='ad'.includes(key)?'x':'z',direction=('sd'.includes(key)?1:-1)*(plan.heading||1);
+    async function move(key,goal,once=false,axis='ad'.includes(key)?'x':'z',
+        direction=('sd'.includes(key)?1:-1)*(plan.heading||1)){
       const options={key,code:'Key'+key.toUpperCase(),bubbles:true,cancelable:true};
       canvas.focus({preventScroll:true});
       const start=p.now();
@@ -158,16 +158,41 @@ $('start').onclick=async()=>{
     }
     // Route data also drives the browser suite. Use only movement keys,
     // including on the bridge ramp and when returning across the island.
+    let offTrain=false;
+    async function ride(destination){
+      const button=doc.getElementById('rail-action');
+      for(const label of ['上車','發車','下車']){
+        const start=p.now();
+        let previous;
+        while(button.hidden||button.innerText!==label){
+          ensure();
+          if(p.now()-start>30000)throw Error('未能'+label);
+          const now=await frame();
+          if(label==='下車'&&previous&&now>previous)samples.push(now-previous);
+          previous=now;
+        }
+        button.click();
+        await frame();
+      }
+      await arrive('metro',destination);
+      data.trips=(data.trips||0)+1;
+      offTrain=true;
+    }
     async function waypoint(target){
       for(const [axis,goal,pair] of [['x',target[0],'ad'],['z',target[1],'ws']]){
         for(let i=0;i<32;i++){
           const dx=goal-pose()[axis];
           if(Math.abs(dx)<.124)break;
           if(i===31)throw Error('未能抵達轉角');
-          await move(pair[Number(dx*plan.heading>0)],goal-.42*Math.sign(dx),Math.abs(dx)<=.57);
+          const key=offTrain?(axis==='x'?'ws':'da')[Number(dx>0)]:pair[Number(dx*plan.heading>0)];
+          await move(key,goal-.42*Math.sign(dx),Math.abs(dx)<=.57,axis,Math.sign(dx));
         }
       }
       if(target[2])await arrive(target[2],target[3]);
+      if(target[4]==='roundTrip'){
+        await ride('校園站');
+        await ride('市中心站');
+      }
       if(['admitWafer','studyGrid','studyWafer'].includes(target[4])){
         const button=doc.getElementById('building-use'),start=p.now();
         if(target[4]==='admitWafer'){

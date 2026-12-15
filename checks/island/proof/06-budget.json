@@ -1,0 +1,184 @@
+{
+  "scope": "Local Chromium viewport, gzip level 6, bytes",
+  "physicalDevice": null,
+  "base": "de946d99bedf62c1094a4f8e626ae906554ce7ea",
+  "site": {
+    "changed": 16,
+    "bytes": 245108,
+    "net": 32555,
+    "largest": 49490,
+    "name": "city/walk.js"
+  },
+  "streets": {
+    "fire": {
+      "initial": {
+        "requests": 105,
+        "gzip": 848580,
+        "decoded": 3114780
+      },
+      "district": {
+        "requests": 7,
+        "gzip": 21320,
+        "decoded": 49610
+      },
+      "resident": 10404186
+    },
+    "mall": {
+      "initial": {
+        "requests": 105,
+        "gzip": 848580,
+        "decoded": 3114780
+      },
+      "district": {
+        "requests": 8,
+        "gzip": 24666,
+        "decoded": 60817
+      },
+      "resident": 15237488
+    },
+    "civic": {
+      "initial": {
+        "requests": 105,
+        "gzip": 848580,
+        "decoded": 3114780
+      },
+      "district": {
+        "requests": 7,
+        "gzip": 19317,
+        "decoded": 44257
+      },
+      "resident": 8476830
+    },
+    "market": {
+      "initial": {
+        "requests": 105,
+        "gzip": 848580,
+        "decoded": 3114780
+      },
+      "district": {
+        "requests": 5,
+        "gzip": 13570,
+        "decoded": 31366
+      },
+      "resident": 4106658
+    },
+    "air": {
+      "initial": {
+        "requests": 105,
+        "gzip": 848580,
+        "decoded": 3114780
+      },
+      "district": {
+        "requests": 9,
+        "gzip": 21487,
+        "decoded": 49069
+      },
+      "resident": 7632364
+    },
+    "port": {
+      "initial": {
+        "requests": 105,
+        "gzip": 848580,
+        "decoded": 3114780
+      },
+      "district": {
+        "requests": 7,
+        "gzip": 17001,
+        "decoded": 39232
+      },
+      "resident": 4671988
+    },
+    "clinic": {
+      "initial": {
+        "requests": 105,
+        "gzip": 848580,
+        "decoded": 3114780
+      },
+      "district": {
+        "requests": 7,
+        "gzip": 16920,
+        "decoded": 39114
+      },
+      "resident": 5980536
+    },
+    "farm": {
+      "initial": {
+        "requests": 105,
+        "gzip": 848580,
+        "decoded": 3114780
+      },
+      "district": {
+        "requests": 8,
+        "gzip": 18321,
+        "decoded": 42154
+      },
+      "resident": 6241450
+    },
+    "grid": {
+      "initial": {
+        "requests": 105,
+        "gzip": 848580,
+        "decoded": 3114780
+      },
+      "district": {
+        "requests": 7,
+        "gzip": 15211,
+        "decoded": 34898
+      },
+      "resident": 3856982
+    },
+    "wafer": {
+      "initial": {
+        "requests": 105,
+        "gzip": 848580,
+        "decoded": 3114780
+      },
+      "district": {
+        "requests": 8,
+        "gzip": 18157,
+        "decoded": 41912
+      },
+      "resident": 4290166
+    },
+    "metro": {
+      "initial": {
+        "requests": 105,
+        "gzip": 848580,
+        "decoded": 3114780
+      },
+      "district": {
+        "requests": 6,
+        "gzip": 16888,
+        "decoded": 40401
+      },
+      "resident": 9279802
+    }
+  },
+  "crossing": {
+    "route": "metro",
+    "cycles": 3,
+    "peak": {
+      "ms": 21165.1,
+      "phase": "scene",
+      "id": "",
+      "x": 11.1723,
+      "z": 43,
+      "total": 14986386,
+      "base": 5350904,
+      "local": 208008,
+      "far": 147672,
+      "near": 9279802,
+      "build": 0,
+      "glAtlas": 4265716,
+      "glBuffer": 3225115,
+      "js": 22082777
+    },
+    "exchanges": 6,
+    "releases": 7,
+    "events": 169,
+    "heap": 45140819,
+    "frame_heap": 45140819,
+    "event_heap": 43089623,
+    "rss": 192344064
+  }
+}

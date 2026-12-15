@@ -351,7 +351,8 @@ body:has(.scene.scene-expanded){overflow:hidden}
 .sports-pin[data-edge-shortcut] .sports-west{display:inline}
 
 @media(max-width:700px){
-  .viewer:not(.walking) .city-hud{top:auto;left:auto;right:9px;bottom:9px;max-width:46%;justify-content:flex-end}
+  /* Keep the same target for the map while the flight control loads. */
+  .viewer:not(.walking) .city-hud{top:auto;left:auto;right:9px;bottom:9px;max-width:46%;display:grid;grid-template-columns:repeat(2,minmax(44px,1fr));width:106px}
   .viewer:not(.walking) .pin{min-height:44px}
   .viewer:not(.walking) .physics-pin{left:27%!important;top:51%}
   .viewer:not(.walking) .museum-pin{left:73%!important;top:51%}
@@ -483,3 +484,9 @@ body:has(.scene.scene-expanded){overflow:hidden}
 #wafer-lab .wf-line-walk{margin:.36rem 0;min-height:44px;background:#164943;color:#fff7da;max-width:100%}
 #wafer-lab .wf-line[data-transfer] :is(.wf-line-main,.wf-line-next){display:none}
 #city-place-controls [aria-disabled="true"]{cursor:progress}
+
+/* Keep the ride and the optional station exit in the existing action lane. */
+.viewer-bottom:has(#building-visit:not([hidden])) .rail-controls{position:absolute;bottom:54px;left:0}
+.viewer-bottom:has(#building-visit:not([hidden])) .rail-controls:has(#rail-action:not([hidden])) #rail-live{
+  position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);padding:0;white-space:nowrap
+}

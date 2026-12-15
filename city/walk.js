@@ -1,4 +1,4 @@
-import {fire,mall,civic,marketSite,sites,waferLab,gridHall} from './architecture/sites.js';
+import {fire,mall,civic,marketSite,sites,waferLab,gridHall,metroLine} from './architecture/sites.js';
 import {fireFloorValid,fireLevelAt} from './architecture/fire-plan.js';
 import {contains,inLift} from './architecture/mall-plan.js';
 import {createEquipment} from './architecture/equipment.js';
@@ -54,6 +54,7 @@ export function startWalk(canvas, onChange, onLost, {cards=new Map(),onProjectio
   const context=canvas.getContext('webgl2',{antialias:!denseTouch,alpha:false,powerPreference:'low-power'});
   const renderer=context?new T.WebGLRenderer({canvas,context}):softwareRenderer(canvas,campus);
   const restingRatio=Math.min(devicePixelRatio||1,1.65);
+  const motionRatio=denseTouch?.94:Math.max(.79,restingRatio*.65);
   let slowFrames=0,reduced=false;
   if(context){
     renderer.setPixelRatio(restingRatio);
@@ -70,6 +71,11 @@ export function startWalk(canvas, onChange, onLost, {cards=new Map(),onProjectio
   Object.assign(sun.shadow.camera,{left:-24,right:24,top:24,bottom:-24,far:85});sun.shadow.mapSize.set(1024,1024);sun.shadow.normalBias=.026;
   scene.add(sun,campus);
   const metro=createMetro(), layout=metroMeshes(), car=batchMeshes(layout.car);
+  metroLine.place(car);
+  if(metroLine.shifted){
+    const frame=metroLine.place(new T.Group());
+    for(const mesh of layout.ground)mesh.matrix.premultiply(frame.matrixWorld);
+  }
   scene.add(car);renderer.setVehicle?.(car.children);
   const shuttle=createShuttle(),van=batchMeshes(shuttleMeshes());
   scene.add(van);renderer.setShuttle?.(van.children);
@@ -321,7 +327,11 @@ export function startWalk(canvas, onChange, onLost, {cards=new Map(),onProjectio
   }
   function draw(){
     viewpoint();equipment.apply();updateDistricts();
-    car.position.z=metro.z;renderer.setVehicleZ?.(metro.z);
+    if(blocks.present('metro',metro))car.visible=false;
+    if(metroLine.shifted){
+      const [x,z]=metroLine.world(0,metro.z);
+      car.position.set(x,0,z);
+    }else{car.position.z=metro.z;renderer.setVehicleZ?.(metro.z);}
     const pose=shuttle.pose;van.position.set(pose.x,pose.y,pose.z);van.rotation.y=pose.yaw;renderer.setShuttlePose?.(pose);
     const {x,y,z}=camera.position, depth=oceanDepth(x,y,z);
     scene.userData.oceanDepth=depth;
@@ -337,7 +347,8 @@ export function startWalk(canvas, onChange, onLost, {cards=new Map(),onProjectio
     }
     // None of the street interiors is a moving shadow caster. Reuse the
     // campus shadow map during a visit and restore dynamic shadows outside.
-    if(context)renderer.shadowMap.autoUpdate=!sun.shadow.map||!guide||guide.hidden;
+    if(context)renderer.shadowMap.autoUpdate=!sun.shadow.map||
+      (!metro.busy()&&(!guide||guide.hidden));
     renderer.render(scene,camera);
     drawSports(performance.now());
     if(biaPin){
@@ -356,19 +367,6 @@ export function startWalk(canvas, onChange, onLost, {cards=new Map(),onProjectio
     }
     canvas.hidden=false;
     viewer.querySelector('.poster').hidden=true;
-    if(place.mode==='overview')for(const [id,hall] of Object.entries(halls)){
-      projected.fromArray(hall.sign).project(camera);
-      const pin=viewer.querySelector('.pin[data-go="'+id+'"]');
-      if(id==='sports'){
-        // The west building is usually outside the central-plaza camera. A
-        // labelled shortcut is not a pin over another building.
-        const inView=Math.abs(projected.x)<.83&&Math.abs(projected.y)<.83&&projected.z>=-1&&projected.z<=1;
-        pin.toggleAttribute?.('data-edge-shortcut',!inView);
-        if(!inView)continue;
-      }
-      pin.style.left=(projected.x*.5+.5)*100+'%';
-      pin.style.setProperty('--pin-top',(-projected.y*.5+.5)*100+'%');
-    }
     const district=place.mode==='walk'&&!place.flying?districtAt(place.x,place.z):null;
     onProjection(district?.observations.map(item=>{
       const position=observationPosition(district,item);
@@ -552,8 +550,14 @@ export function startWalk(canvas, onChange, onLost, {cards=new Map(),onProjectio
     frame=0;if(paused||disposed||document.hidden)return;
     const elapsed=Math.min((time-(lastTime||time-16))/1000,.25);
     if(metro.step(elapsed)){
-      if(metro.busy())place.z=metro.z;
-      notify();dirty=true;
+      if(metro.busy()){
+        [place.x,place.z]=metro.position;
+        if(!metro.moving())measure('ride-arrive','metro');
+      }
+      // Waiting and riding have no new controls until arrival. Movement
+      // keys already notify on foot. Keep updating the actual car each frame.
+      if(!metro.moving())notify();
+      dirty=true;
     }
     if(shuttle.step(elapsed)){const {x,z}=shuttle.pose;place.x=x;place.z=z;notify();dirty=true;}
     if(equipment.moving){
@@ -577,14 +581,14 @@ export function startWalk(canvas, onChange, onLost, {cards=new Map(),onProjectio
     // Adapt only the drawing buffer on a sustained slow walk. The DOM,
     // controls, collision and camera aspect never resize. Stop at full detail.
     if(context){
-      const motion=!labView&&(visit.moving||keys.size>0||equipment.riding);
+      const motion=!labView&&(visit.moving||keys.size>0||equipment.riding||metro.moving()||shuttle.riding());
       if(!motion)slowFrames=0;
       else if(elapsed>.038)slowFrames=Math.min(4,slowFrames+1);
       else if(!reduced)slowFrames=Math.max(0,slowFrames-1);
-      const next=motion&&(reduced||slowFrames>=3);
+      const next=motion&&(reduced||slowFrames>=3||denseTouch&&inTransit());
       if(next!==reduced){
         reduced=next;
-        renderer.setPixelRatio(reduced?Math.max(.79,restingRatio*.65):restingRatio);
+        renderer.setPixelRatio(reduced?motionRatio:restingRatio);
         dirty=true;
       }
     }
@@ -654,6 +658,12 @@ export function startWalk(canvas, onChange, onLost, {cards=new Map(),onProjectio
   }
   function walkingKey(e){
     if(fixedExperiment||!walkFocused()||e.defaultPrevented)return;
+    if(metro.busy()&&['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.key)){
+      e.preventDefault();
+      if(e.key==='ArrowLeft'||e.key==='ArrowRight')place.yaw+=e.key==='ArrowLeft'?.147:-.147;
+      else place.pitch=T.MathUtils.clamp(place.pitch+(e.key==='ArrowUp'?.099:-.099),-1.08,1.08);
+      refresh();return;
+    }
     if(e.code==='KeyE'&&useButton&&!useButton.hidden&&!e.altKey&&!e.ctrlKey&&!e.metaKey){
       e.preventDefault();if(!e.repeat)operate();return;
     }
@@ -698,7 +708,8 @@ export function startWalk(canvas, onChange, onLost, {cards=new Map(),onProjectio
   });
   document.addEventListener('visibilitychange',()=>{stop();equipment.quiet();if(!document.hidden){notify();refresh();}});
   canvas.addEventListener('pointerdown',e=>{
-    if(fixedExperiment||place.mode!=='walk'||inTransit()||labView||paused||!e.isPrimary||e.button!==0)return;
+    // Look around from the train without letting free walking move the rider.
+    if(fixedExperiment||place.mode!=='walk'||shuttle.aboard()||labView||paused||!e.isPrimary||e.button!==0)return;
     if(visit.travelling){visit.cancel();notify();}else visit.cancel();
     dragMoved=false;
     canvas.focus({preventScroll:true});canvas.setPointerCapture(e.pointerId);drag=[e.clientX,e.clientY];
@@ -758,8 +769,11 @@ export function startWalk(canvas, onChange, onLost, {cards=new Map(),onProjectio
   function operateMetro(){
     if(place.mode!=='walk'||place.flying||labView||paused||disposed)return false;
     if(shuttle.aboard())return false;
+    const state=metro.read(place.x,place.z);
     const result=metro.act(place.x,place.z);if(result===false)return false;
     if(result)Object.assign(place,result,{elevation:0});
+    const stage={ready:'board',boarded:'depart',arrived:'exit'}[state?.phase];
+    if(stage)measure('ride-'+stage,'metro');
     stop();notify();refresh();return true;
   }
   function operateShuttle(){
@@ -833,7 +847,7 @@ export function startWalk(canvas, onChange, onLost, {cards=new Map(),onProjectio
       if(shuttle.aboard()){const {x,z,yaw}=shuttle.sidewalk;return {...place,x,z,yaw,pitch:0};}
       if(!metro.busy())return {...place};
       const rail=metro.read(place.x,place.z), station=metroStations.find(item=>item.id===rail.at);
-      return {...place,x:station.x,z:station.z,yaw:Math.PI/2};
+      return {...place,x:station.x,z:station.z,yaw:Math.PI/2+metroLine.heading,pitch:-.078};
     },
     restore(saved){
       if(inTransit()||saved?.mode!=='walk' || ![saved.x,saved.z,saved.pitch,saved.yaw].every(Number.isFinite))return false;

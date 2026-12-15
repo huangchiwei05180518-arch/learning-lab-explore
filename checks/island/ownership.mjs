@@ -3,7 +3,8 @@
 import assert from 'node:assert/strict';
 import * as T from '../../vendor/three.module.js';
 import {createBlocks,blocks} from '../../city/architecture/blocks.js';
-import {fire,mall,civic,marketSite,airfield,harbour,clinic,farm,gridHall,waferLab} from '../../city/architecture/sites.js';
+import {fire,mall,civic,marketSite,airfield,harbour,clinic,farm,gridHall,waferLab,metroLine} from '../../city/architecture/sites.js';
+import {createMetro} from '../../city/metro.js';
 import {limits} from '../../city/architecture/resources.js';
 
 const pending=[],events=[],scene=new T.Scene(),camera=new T.PerspectiveCamera();
@@ -106,6 +107,35 @@ for(const [site,door] of [[waferLab,'wafer-hall'],[mall,'shopping-centre'],
   walk(arrival);
   await ready(arrival,site.id);
 }
+// One streamed owner across a live ride, then no accessible coach once
+// its station is released. No extra mutable trip on the rendering side.
+const metro=createMetro();
+for(const door of ['metro-centre','metro-campus']){
+  const [x,z,yaw]=metroLine.pose(metroLine.entrances[door]);
+  const p={...enter(metroLine),x,z,yaw};
+  walk(p);
+  await ready(p,'metro');
+  assert.equal(loader.walkAt(p).id,door);
+  assert.equal(loader.present('metro',metro),true);
+}
+const coach=scene.getObjectByName('metro-coach');
+assert.equal(metro.act(18.6,43).x,22.5);
+metro.act(22.5,43);
+const changes=events.length;
+while(metro.moving()){
+  metro.step(.1);
+  const [x,z]=metro.position;
+  walk({...enter(metroLine),x,z});
+  assert.ok(loader.present('metro',metro));
+  assert.equal(coach.position.z,z);
+}
+assert.equal(events.length,changes);
+assert.equal(coach.position.z,21);
+walk(atMall);
+assert.equal(loader.present('metro',metro),false);
+assert.equal(scene.getObjectByName('metro-coach'),undefined);
+assert.equal(bindings.size,0);
+await ready(atMall,'mall');
 // Crossing a doorway releases both mesh controls and non-mesh controls
 // such as a live vehicle beacon. No detached route may answer afterwards.
 for(const site of [civic,marketSite,civic,marketSite]){

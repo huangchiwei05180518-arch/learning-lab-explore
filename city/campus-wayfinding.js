@@ -1,6 +1,7 @@
 // Mark only the existing walk between the fictional station and the original
 // physics hall. These meshes never participate in movement or rail eligibility.
-const route=[[18.6,21],[15.55,21],[15.55,10.82],[-8,10.82],[-8,.68],[-8,-2.65]];
+import {metroLine as line} from './architecture/sites.js';
+const route=[line.world(line.platformX,line.campusZ),line.world(15.55,line.campusZ),line.world(15.55,10.82),[-8,10.82],[-8,.68],[-8,-2.65]];
 const legs=route.slice(1).map(([x,z],i)=>{
   const [a,b]=route[i],len=Math.hypot(x-a,z-b),u=(x-a)/len,v=(z-b)/len;
   return {a,b,len,u,v};
@@ -39,7 +40,8 @@ export function drawCampusWay(surface){
     const vertices=[];
     paints.forEach((points,i)=>{
       const {u,v}=legs[i],lane=direction*.117;
-      for(const [x,z,top] of points){
+      for(const [px,pz,top] of points){
+        const [x,z]=i<2?line.world(px,pz):[px,pz];
         const point=(along,across)=>[x+u*along-v*(lane+across),top+.021,z+v*along+u*(lane+across)];
         const tail=point(-.36*direction,-.033),upper=point(-.36*direction,.033);
         const a=point(.03*direction,-.033),b=point(.03*direction,.033);

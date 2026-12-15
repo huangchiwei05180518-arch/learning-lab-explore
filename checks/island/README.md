@@ -60,6 +60,19 @@
 - `grid-duty` 包括五座模型、交接及派工、燈形標記與入口九處。`wafer-duty` 包括八臺機器、交接及派工、入口與上方輸送十二處。任務尚未啟用。
 - [實走畫面](proof/05.webp) · [檔案與載入](proof/05-budget.json) · [雙館三趟記憶體](proof/05-memory.json)。起點開啟電力展示，走到晶圓機上進料，回到燈形標記，再進館看同一片晶圓。`display-build` 計入舊工件、建造新工件與暫存重疊，`release` 需在下一館請求之前。
 
+## 第 6 批
+
+| 從網址進入 | 實走方向 | 可試操作 |
+| --- | --- | --- |
+| `?exhibit=metro-centre` | 原有教學路線。由市中心站沿綠色地標直走到月台，候車、上車、發車，在校園站下車。 | 站務臺與售票機均可略過。在車內用手指拖曳，或讓畫布取得焦點後用方向鍵看窗外。由月台循藍箭頭去實驗樓，橘箭頭帶回車站。 |
+| `?place=metro-centre` 或 `?place=metro-campus` | 可從任一站進站、試設備、看下一站、搭車。校園站由藍色校門進站，市中心站旁為原有的棧橋步道。 | 按 F 或點左下角依序走。面對站務臺、售票機、讀卡機和路線圖，按 E 或點操作鍵確認交接、取示範票、刷卡或標示下一站。車門與月台門依原有旅程狀態一同動作。 |
+
+- 兩站與一列車共用一個近景，使用既有的假想教學線、站名和時間。列車移動時門保持關閉，到站再開。車內把視野留給車窗，移動結束還原解析度。`metro-duty` 每站 9 個接點，包含站務交接、派遣、設備、候車和門檻。`metro-coach.rig` 保留乘客視角、乘務座位、車頭視角、門與目的地板接點，未開啟駕駛或派遣玩法。
+- [實走畫面](proof/06.webp) · [檔案與載入](proof/06-budget.json) · [三趟往返](proof/06-memory.json)。從電力教學站走到市中心站，搭車往返校園站，再步行回館。量測包括 `ride-board`、`ride-depart`、`ride-arrive`、`ride-exit` 和建造及釋放事件。
+- 地形依 16 × 16 格切分，平移過的街景依實際矩陣分組。遠離視野時可以略過整組。驗收逐一比對地形三角形、高度、法線及顏色。沿用靜態校園陰影，避免每格重畫。
+- 廣場圖上的入口按鈕和 3D 鏡頭共用視角。延遲載入 `walk.js` 時，比對桌機和兩款手機尺寸在前後的按鈕位置、大小與中心可點性。窄螢幕為飛行按鈕保留一格，避免地圖移位。
+- 本次 Chromium 390 CSS px、DPR 2 跑 3 趟，6 次換區，舊區清空後 0.1～0.7 ms 才請求下一區。169 筆事件的資產峰值 14,986,386 B，JS 堆取樣高點 45,140,819 B，Linux 繪圖程序高水位 192,344,064 B。另以現場量測頁單獨重跑，移動時平均 29.5 fps，1,370 個間隔的中位數為 33.3 ms，第 95 百分位為 66.7 ms。此為軟體 WebGL 模擬，實機手機尚未取得。
+
 ### 後續接點
 
 - `city/architecture/blocks.js` 按實際建築群登記範圍、原地點 ID、遠景輪廓和近景模組。共用走廊的房間只登記一組。近景建造函式可在房間之間 yield。遠景不要匯入近景模型。
@@ -74,7 +87,7 @@
 
 | 位置來源 | 已跟著移動的項目 | 仍需手調的項目 |
 | --- | --- | --- |
-| `sites.js` → `civic-district.js`、`districts.js` | 街道範圍、路面與人行道、建築占地、朝向、地圖入口、門檻、屋頂、可視開口、遠近景、朝向與碰撞反算 | 島上其他街區尚有自己的地圖、地形和交通配置，捷運、接駁站及跨區接路不會自動改道 |
+| `sites.js` → `civic-district.js`、`districts.js` | 街道範圍、路面與人行道、建築占地、朝向、地圖入口、門檻、屋頂、可視開口、遠近景、朝向與碰撞反算 | 島上其他街區尚有自己的地圖、地形和交通配置，接駁站及跨區接路不會自動改道 |
 | `fire-plan.js`、`fire-lookout.js` | 車庫牆門、轉向與車身、樓梯、管線、水源、任務點、望火樓示意牌及其觀察位置 | 車道轉彎曲線、各層輪廓、示意牌往鄰棟的引導，仍依街道與室內配置設計 |
 | `mall-layout.js`、`mall-stairs.js`、`mall-plan.js` | 各店寬深與出入口、牆面、走廊、樓板與樓梯、電梯、座位和放映區的通行判定 | 影廳座位排列、樓板開口、裝潢和招牌仍採店內尺寸。要改房間拓撲須一起調整 |
 | `fixtures.js` → `equipment.js`、`visits.js` 和各區模型 | 接報、著裝、清消、補充、防火、救援、書架與書店結帳、售票與爆米花、咖啡、縫紉的個別位置、朝向、占地與對應停靠點、操作或預留接點 | 動線的中途轉折點、未獨立設點的展示桌、燈具等仍用建築內座標。移動整棟會跟著走，個別改排須重驗通道 |
@@ -85,8 +98,9 @@
 | `healthLane` → `clinic`、`hospital-lobby.js` | 共用通道、牆、門廊、玻璃、屋頂、入口和七組設備的位置及其碰撞、停點和操作方向。報到與人體展示可各自調整 | 玻璃分格、木格柵、櫃台內物件、導覽轉角及通往校園的接縫需手調 |
 | `healthLane` → `farm`、`farm-plan.js` | 田畦、藤架柱、服務棚、設備臺、搬運車。採收、放大鏡、滴頭視角與碰撞使用同一份畦心或設備資料 | 棚頂、配水管折點、植株節距和導覽轉角以目前三畦配置繪製。改畦數或前後方向需檢查 |
 | `frontage` → `gridHall`、`waferLab`、`gallery-plan.js` | 街側入口、進場優先區、通行面積、屋頂、門和玻璃。兩館的設備位置、朝向、占地、停點、接點與操作範圍取自 `power-hall.js`、`wafer-plan.js` | 各機臺內部構件、隊列、頂部輸送軌與行走轉折仍按室內位置布置。改門寬需檢查整段街道與入口引導 |
+| `metroLine` → `metro-plan.js`、`metro-studio.js` | 車站、軌道和校門共用平面位置、朝向與縮放。四塊範圍決定近景。設備、碰撞、停點、上下車、車廂視角、近站步道與第一段箭頭一起移動 | 長距離改線仍需重接外部步道。兩站的內部轉折、軌枕與電桿節距、站距、車門與月台間隙依這條直線配置 |
 
-`placement.mjs` 在載入時改街段、十組建築、書店櫃台、取號機、模型桌、派勤桌、提籃架、水果攤、航空報到台、舵輪、醫院、農圃和兩座教學館設備的設定，再用原圖的地圖入口、位置、樓梯、車輛和每一個停靠點驗證。導覽用可達性搜尋選路，每個線段都走一般碰撞判定。沒有以瞬移跳過牆面。
+`placement.mjs` 在載入時改街段、十一組建築和交通設施、書店櫃台、取號機、模型桌、派勤桌、提籃架、水果攤、航空報到台、舵輪、醫院、農圃、兩座教學館和兩站設備的設定，再用原圖的地圖入口、位置、樓梯、車輛和每一個停靠點驗證。導覽用可達性搜尋選路，每個線段都走一般碰撞判定。沒有以瞬移跳過牆面。
 
 ## 預算與量測
 
@@ -97,7 +111,7 @@
 | 單區解壓大小 | 320 KiB | 同批請求的 decodedBodySize |
 | 單區模型及跨區全程的場景合計 | 24 MiB | 共用基礎模型、模板、周邊舊景、遠景、唯一近景及建造暫存。任一超過就驗收失敗 |
 
-1. 使用玩家到實際占地的距離。在兩個建築間，下一棟比目前這棟近超過 0.78 個島上單位才交接。無接手建築時，一般建築在 8.4 內載入，走到 10.45 外就釋放。市場深巷距離較短，為 4.35 與 6.40。兩座教學館為 4.12 與 6.17。市場入口通道、商場和教學館的門前有優先切換區，避免走到門口仍載入對面建築。回廣場也直接回收。
+1. 使用玩家到實際占地的距離。在兩個建築間，下一棟比目前這棟近超過 0.78 個島上單位才交接。無接手建築時，一般建築在 8.4 內載入，走到 10.45 外就釋放。市場深巷距離較短，為 4.35 與 6.40。兩座教學館為 4.12 與 6.17。捷運為 3.36 與 5.41。市場入口通道、商場和教學館的門前有優先切換區，避免走到門口仍載入對面建築。回廣場也直接回收。
 2. 在同一畫格先移除舊模型、解除設備綁定、處置專用幾何、圖集和材質，記下 `release`，再送下一個 `request`。下載中或只建了一部分就離開，以 `cancel` 中止，關閉產生器並釋放已建部分。已發出的模組請求可能完成，但不會安裝過期模型。共用材質和有限量幾何模板留用。
 3. 每次分段建造後記下 `build`，保守合計目前模型陣列與施工期間最大的屬性寫入器、暫存畫布和像素緩衝。安裝前以 `admit` 檢查剩餘空間，超過預算就拒絕。完成後記下 `ready`。周邊場景變動記下 `scene`。
 4. 以 1024 換算。常駐模型計底層緩衝、索引和圖集的 CPU 位元組，加上 GPU 副本與所有 mip 層估算。軟體繪圖模式改計投影與顏色暫存。共用模板只計 CPU。測試另外追蹤 WebGL buffer、RGB5_A1 圖集配置及刪除，並記錄 Chromium 的 JS 堆取樣與 Linux 單一 renderer 程序 RSS 高水位。逐幀取樣的 JS 堆高點是 `allocations.heap`，事件當下是每列的 `js`，取兩者最大。這些口徑有重疊，不可相加。
@@ -113,6 +127,8 @@ Node 22.15 以上、Python 3.10 以上、Playwright 和 Chromium。瀏覽器測�
 node checks/island/routes.mjs
 node checks/island/placement.mjs
 node checks/island/ownership.mjs
+node checks/island/spatial.mjs
+node checks/island/metro.mjs
 python checks/island/browser.py budget --width 390 --dpr 2 > /tmp/island-budget.log
 python checks/island/browser.py walks --width 1280
 python checks/island/browser.py walks --width 390 --dpr 2
@@ -124,6 +140,10 @@ python checks/island/crossings.py --route civic --cycles 3 --width 390 --dpr 2 -
 python checks/island/crossings.py --route transport --cycles 3 --width 390 --dpr 2 --proof /tmp/transport.json
 python checks/island/crossings.py --route health --cycles 3 --width 390 --dpr 2 --proof /tmp/health.json
 python checks/island/crossings.py --route gallery --cycles 3 --width 390 --dpr 2 --proof /tmp/gallery.json
+python checks/island/crossings.py --route metro --cycles 3 --width 390 --dpr 2 --proof /tmp/metro.json
+python checks/island/metro.py --width 390
+python checks/island/metro.py --width 320 --recovery
+python checks/island/metro.py --width 390 --software
 python checks/island/gallery.py --width 390 --extra
 python checks/island/gallery.py --width 320 --recovery
 python checks/island/entry.py
@@ -132,6 +152,7 @@ python checks/island/health.py --width 390 --extra
 python checks/island/field.py --smoke --width 320 --dpr 1
 python checks/island/field.py --route transport
 python checks/island/field.py --route gallery
+python checks/island/field.py --route metro
 python checks/island/report.py HEAD^ HEAD --budget /tmp/island-budget.log --proof /tmp/health.json
 ```
 
@@ -144,4 +165,4 @@ python checks/island/report.py HEAD^ HEAD --budget /tmp/island-budget.log --proo
 
 `field.py` 用 Chromium 模擬視窗複驗現場驗收工具，會測試取消與還原，輸出保持 `physicalDevice: null`。
 
-開啟同一版本的 [消防局與商場](phone.html)、[警察局到市場](phone.html?route=civic)、[航廈到棧橋](phone.html?route=transport)、[醫院到番茄田](phone.html?route=health) 或 [電力教學站到晶圓學習館](phone.html?route=gallery)，保持直向，點「開始實走」。測試使用原島的畫布、鍵盤事件與碰撞，量三次往返及移動期的動畫幀間隔。紀錄只留在當前頁面，可複製。幀間隔會包含取樣開銷，無法取得的資料保留 null。另以手指實際操作設備與導覽，記下型號、系統、瀏覽器、觸控遮擋或頓挫。尺寸和像素比無法證明裝置類型。此測試頁不會被島嶼首頁載入。
+開啟同一版本的 [消防局與商場](phone.html)、[警察局到市場](phone.html?route=civic)、[航廈到棧橋](phone.html?route=transport)、[醫院到番茄田](phone.html?route=health)、[電力教學站到晶圓學習館](phone.html?route=gallery) 或 [走到車站搭捷運往返](phone.html?route=metro)，保持直向，點「開始實走」。測試使用原島的畫布、鍵盤事件與碰撞，量三次往返及移動期的動畫幀間隔。紀錄只留在當前頁面，可複製。幀間隔會包含取樣開銷，無法取得的資料保留 null。另以手指實際操作設備與導覽，記下型號、系統、瀏覽器、觸控遮擋或頓挫。尺寸和像素比無法證明裝置類型。此測試頁不會被島嶼首頁載入。

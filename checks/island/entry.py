@@ -6,7 +6,7 @@ Regenerate a card without changing the full-size source (replace NAME):
 import os
 import shutil
 from playwright.sync_api import sync_playwright
-from browser import new_page, resources, server, transferred
+from browser import new_page, resources, server, transferred, PROBE
 
 
 def directory(page):
@@ -23,6 +23,36 @@ def directory(page):
         if item['id'] in ('physics','museum'):
             assert item['natural']==[432,270] and item['width']<=181,item
     return items
+
+
+def delayed_walk(browser,url,width,dpr):
+    # Hold only the 3D module. The live poster, map, and every hall button
+    # should work and stay put while it is still waiting on the network.
+    page=browser.new_page(viewport={'width':width,'height':844},device_scale_factor=dpr,
+                          is_mobile=width<600,has_touch=width<600,locale='zh-TW')
+    pending=[]
+    page.add_init_script(PROBE)
+    page.route('**/city/walk.js*',lambda r:pending.append(r))
+    page.goto(url,wait_until='domcontentloaded')
+    pins=page.locator('#markers .pin, #city-map-toggle')
+    pins.first.wait_for()
+    page.evaluate('document.fonts.ready')
+    def boxes():
+        return pins.evaluate_all('''pins=>pins.map(el=>{
+            const {x,y,width:w,height:h}=el.getBoundingClientRect();
+            return [x,y,w,h,el.contains(document.elementFromPoint(x+w/2,y+h/2))];
+        })''')
+    page.locator('#city-map-toggle').wait_for()
+    before=boxes()
+    assert len(before)==4 and all(b[-1] for b in before),before
+    assert len(pending)==1 and not page.locator('#world').is_visible()
+    pending[0].continue_()
+    page.locator('#world').wait_for()
+    page.wait_for_load_state('networkidle')
+    assert before==boxes(),(before,boxes())
+    assert page.evaluate('live.cls')==0,page.evaluate('live.cls')
+    page.close()
+    print('OK',width,'poster buttons before and after deferred renderer, CLS 0',flush=True)
 
 
 def test(browser,url,width,dpr):
@@ -74,3 +104,4 @@ if __name__=='__main__':
                 args=['--use-angle=swiftshader','--enable-unsafe-swiftshader','--disable-dev-shm-usage']) as b:
             for width,dpr in [(390,2),(320,1),(1280,1)]:
                 test(b,base,width,dpr)
+                delayed_walk(b,base,width,dpr)

@@ -14,7 +14,7 @@ import {metroStations} from './metro.js';
 import {forecourtRestNote} from './forecourt-rest.js?v=city-forecourt-rest-1';
 import {centerWayNote} from './center-wayfinding.js?v=city-ground-1';
 import {campusWayNote} from './campus-wayfinding.js?v=city-campus-way-1';
-import {halls as rooms, hallAt} from './places.js?v=island-streets-1';
+import {halls as rooms, hallAt, plazaSigns} from './places.js?v=island-streets-1';
 import {setupFullscreen} from './fullscreen.js?v=city-terrain-1';
 import {createCityExpansion} from './expansion.js?v=island-streets-1';
 import {stationCourt,taichungMapArea} from './geography-route.js?v=taichung-stations-1';
@@ -156,9 +156,9 @@ function showState(next){
     :rail?.phase==='waiting'?'列車正在進站，請在月台等候。'
     :rail?.phase==='elsewhere'?'列車正在前往另一站。'
     :rail?.phase==='arrived'?'已到'+stationName(rail.at)+'。按「下車」回到月台。'
-    :rail?.phase==='boarded'?'已上車。按「發車」前往'+stationName(rail.to)+'。'
+    :rail?.phase==='boarded'?'拖曳或用方向鍵環視。按「發車」前往'+stationName(rail.to)+'。'
     :rail?.phase==='ready'?'列車停靠，可上車。'
-    :next.mode==='walk'&&next.district==='metro-campus'&&!next.flying&&!next.campusWay?'經藍色校門回校園，再沿廣場步道走到物理實驗樓。':'';
+    :next.mode==='walk'&&next.district==='metro-campus'&&!next.flying&&!next.campusWay&&$('building-visit').hidden?'經藍色校門回校園，再沿廣場步道走到物理實驗樓。':'';
   const rideAction=rail?.action||roadRide?.action, transitNote=railNote||(roadRide?shuttleNote(roadRide):'');
   railButton.hidden=!rideAction||!!cameraMode;
   setText(railButton,rideAction||'');
@@ -214,7 +214,7 @@ function showState(next){
     next.district==='old-taichung-station'&&!next.stationIndoor&&!next.flying?'舊臺中車站・站前':'';
   setText(locationLabel,roadRide?.aboard?'教學接駁・'+(shuttleStops.find(s=>s.id===roadRide.to)?.name||''):aboard?'捷運・'+stationName(rail.at):(!next.sports&&stationLocation)||(locationDetail?locationName+'・'+locationDetail:locationName));
   const touch=matchMedia('(pointer:coarse)').matches;
-  canvas.setAttribute('aria-label',cameraMode?'雙縫實驗 3D 裝置':'園區 3D 視野，可用方向鍵移動、拖曳轉向');
+  canvas.setAttribute('aria-label',rail?.aboard?'捷運車廂，可拖曳或用方向鍵環視':cameraMode?'雙縫實驗 3D 裝置':'園區 3D 視野，可用方向鍵移動、拖曳轉向');
   if(focused&&!cameraMode)canvas.setAttribute('aria-label',focusedTitles[initialExhibit]+' 3D 場景');
   if(cameraMode)canvas.setAttribute('aria-describedby','lab-caption');else canvas.setAttribute('aria-describedby',wayNote?'view-help campus-wayfinding':'view-help');
   setText(help,next.flying?'空白鍵升高，Shift 降低，連按兩下空白鍵降落。連按兩下前進並按住可加速。':overview?(engine?'從地圖選地點，或連按兩下空白鍵起飛。':'從島嶼地圖選地方。'):engine
@@ -708,6 +708,23 @@ function lose3D(previous){
   showState(previous.district?{mode:'still',hall:'plaza',district:previous.district,near:null}
     :rooms[previous.hall]?{mode:'still',hall:previous.hall,near:previous.hall}:{mode:'overview',hall:'plaza',near:null});
 }
+function alignPlaza(){
+  const {clientWidth:w,clientHeight:h}=viewer;
+  if(!w||!h)return;
+  for(const {id,px,py,depth} of plazaSigns(w/h)){
+    const pin=markers.querySelector('[data-go="'+id+'"]');
+    if(id==='sports'){
+      // The west shortcut must never point at the wrong building.
+      const visible=Math.abs(px)<.83&&Math.abs(py)<.83&&depth>=.08&&depth<=300;
+      pin.toggleAttribute('data-edge-shortcut',!visible);
+      if(!visible)continue;
+    }
+    pin.style.left=(px*.5+.5)*100+'%';
+    pin.style.setProperty('--pin-top',(.5-py*.5)*100+'%');
+  }
+}
+alignPlaza();
+if(typeof ResizeObserver==='function')new ResizeObserver(alignPlaza).observe(viewer);
 showState(state);
 if(!initialExhibit&&!observationEntry&&!worldEntry&&!returnSnapshot&&readPlace())go(readPlace());
 else if(initialExhibit==='wafer-hall')go('wafer-hall');

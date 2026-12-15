@@ -1,8 +1,10 @@
 import {units} from './fire-plan.js';
-import {fire,mall,civic,marketSite,airfield,harbour,clinic,farm,gridHall,waferLab} from './sites.js';
+import {fire,mall,civic,marketSite,airfield,harbour,clinic,farm,gridHall,waferLab,metroLine} from './sites.js';
 import {vehicles,section} from '../airport-landside.js?v=city-airport-landside-1';
 import {ferryPose} from '../passenger-service.js?v=city-passenger-service-1';
 import {pierPlane} from '../passenger-pier.js?v=city-passenger-service-1';
+import {platforms} from './metro-plan.js';
+import {buildMetroStation} from '../metro.js';
 import {mallRooms} from '../mall-layout.js';
 import {builder} from '../district-world.js?v=island-streets-1';
 import {batchMeshes} from '../world.js?v=island-streets-1';
@@ -137,6 +139,8 @@ export const blocks=[
     preview:b=>gallerySilhouette(b,gridHall,0x9b5735),load:()=>import('./power-studio.js')},
   {id:waferLab.id,site:waferLab,places:Object.keys(waferLab.entrances),lane:waferLab.approach,range:4.12,
     preview:b=>gallerySilhouette(b,waferLab,0x226274),load:()=>import('./wafer-studio.js')},
+  {id:metroLine.id,site:metroLine,places:Object.keys(metroLine.entrances),range:3.36,
+    preview:b=>platforms.forEach(p=>buildMetroStation(b,p)),load:()=>import('./metro-studio.js')},
   {id:'rail',places:[],bounds:[-109,-63,37,57],range:18,
     load:()=>import('../geography-scene.js?v=landmark-catalog-2').then(m=>m.makeTaichungStationExtension)}
 ];
@@ -357,6 +361,14 @@ export function createBlocks({scene,software,equipment,refresh,measure=()=>0}){
   }
   const program=()=>active.get(owner)?.program;
   return {update,status,setDisplay,
+    // Live transport reads the existing controller; the block owns only
+    // a view. Once released no mesh, event or callback is retained here.
+    present(id,state){
+      const rec=active.get(id);
+      if(!rec?.program?.present||!rec.visible)return false;
+      rec.program.present(rec.model,state);
+      return true;
+    },
     walkAt:place=>program()?.walks?.find(w=>w.near(place)),
     fixtureAt:place=>program()?.fixtureAt?.(place),
     get rail(){return active.get('rail')?.model;},

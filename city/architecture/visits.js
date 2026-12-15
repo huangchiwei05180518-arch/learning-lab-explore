@@ -162,6 +162,7 @@ export function createVisit(place,button,advance,local){
       walk=next;route=null;lesson=null;step=0;blocked=false;
       if(walk?.id==='cinema'&&place.elevation>0)step=place.elevation<2.55?3:4;
     }
+    if(walk?.freeStep&&!route&&!blocked)step=walk.freeStep(place,step);
     if(!button)return;
     button.hidden=!walk;
     if(!walk)return;

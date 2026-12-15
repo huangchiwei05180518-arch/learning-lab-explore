@@ -22,7 +22,7 @@ GUIDE = '#building-visit'
 USE = '#building-use'
 STREETS = {'fire':'fire-station','mall':'shopping-centre','civic':'police-station','market':'market',
            'air':'aviation-terminal','port':'passenger-pier','clinic':'hospital','farm':'garden',
-           'grid':'power-hall','wafer':'wafer-hall'}
+           'grid':'power-hall','wafer':'wafer-hall','metro':'metro-centre'}
 
 
 class LocalPages(http.server.BaseHTTPRequestHandler):
@@ -173,7 +173,8 @@ def check_budget(browser, url, width, dpr=1, only=None):
                        or '/studio.js' in r['url'] or '/terminal.js' in r['url'] or '/harbour.js' in r['url']
                        or '/clinic.js' in r['url'] or '/farm.js' in r['url']
                        or '/gallery-shell.js' in r['url'] or '/power-studio.js' in r['url']
-                       or '/wafer-studio.js' in r['url'] for r in baseline)
+                       or '/wafer-studio.js' in r['url'] or '/metro-studio.js' in r['url']
+                       or '/metro-stop.js' in r['url'] or '/metro-train.js' in r['url'] for r in baseline)
         assert not any(r['lod'] == 'near' for r in page.evaluate(
             "performance.getEntriesByName('island:residency').at(-1).detail"))
         before = page.evaluate('live.Texture')
@@ -267,6 +268,8 @@ def capture(page, dest, name):
 
 # Expected public stops and equipment, independent from the runtime guide.
 TOURS = {
+    'metro-centre': ('metro',8,{2:'centreOffice',3:'centreTicket',4:'centreReader',5:'centreBoard'}),
+    'metro-campus': ('metro',9,{3:'campusOffice',4:'campusTicket',5:'campusReader',6:'campusBoard'}),
     'power-hall': ('grid',10,{2:'studyGrid',3:'studyGrid/0',4:'studyGrid/1',5:'gridCall',
                               6:'studyGrid/2',7:'studyGrid/3',8:'studyGrid/4'}),
     'wafer-hall': ('wafer',12,{**{i:'studyWafer' for i in range(2,10)},10:'waferCall'}),

@@ -39,6 +39,8 @@ def run(browser, url, route, width, dpr, smoke=False):
         page.locator('#result').wait_for(state='visible', timeout=780000)
         result = json.loads(page.locator('textarea').input_value())
         assert result['physicalDevice'] is None and result['route'] == route
+        if route=='metro' and not stop:
+            assert result.get('trips')==6,result
         assert page.locator('iframe').count() == 0
         assert page.evaluate(saved) == before, 'field check overwrote the last visit'
         assert not errors, errors

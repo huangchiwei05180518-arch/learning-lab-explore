@@ -10,7 +10,7 @@ import {buildForecourtRest} from './forecourt-rest.js?v=city-forecourt-rest-1';
 import {drawCenterWay} from './center-wayfinding.js?v=city-ground-1';
 import {drawCampusWay} from './campus-wayfinding.js?v=city-campus-way-1';
 import {drawShoreRoute} from './shore-route.js?v=city-shore-route-1';
-import {buildMetroGround,buildMetroStation,buildMetroCar} from './metro.js';
+import {buildMetroGround,buildMetroCar} from './metro.js';
 import {buildOldTaichungStation,buildStationGround} from './taichung-station.js?v=city-taichung-2-public-interiors-1';
 import {urbanWalkwaySurfaces} from './urban-walkway.js?v=city-ground-1';
 import {buildTransport,transportLinks} from './transport-districts.js?v=city-airport-landside-1-public-interiors-1';
@@ -235,8 +235,6 @@ export function districtMeshes(place,cards,waterState='low') {
     terrain(list,place,waterState);
     for(const item of place.observations)animal(list,place,item,cards.get(item.card));
 
-  }else if(place.metro){
-    buildMetroStation(builder(list),place);
   }else if(place.kind==='urban'){
     const b=builder(list,place.x,0,place.z);
     if(place.id==='old-taichung-station'){
@@ -308,18 +306,25 @@ export function trailMeshes(){
     if(z< -33)return y>12?0x728876:0x839673;
     return y>2.2?0x95a477:lawn;
   };
-  const step=3.3;
-  for(let z=north;z<south;z+=step)for(let x=west;x<east;x+=step){
+  const step=3.3,span=16,columns=Math.ceil((east-west)/(step*span));
+  for(let z=north,row=0;z<south;z+=step,row++)for(let x=west,col=0;x<east;x+=step,col++){
+    const tile=Math.floor(row/span)*columns+Math.floor(col/span);
     const X=Math.min(east,x+step), Z=Math.min(south,z+step);
     const a=[x,terrainHeight(x,z),z], b=[X,terrainHeight(X,z),z];
     const c=[x,terrainHeight(x,Z),Z], d=[X,terrainHeight(X,Z),Z];
     for(const points of [[a,c,b],[b,c,d]]){
       const color=colorAt(...[0,2,1].map(i=>(points[0][i]+points[1][i]+points[2][i])/3));
-      if(!bands.has(color))bands.set(color,[]);
-      bands.get(color).push(...points.flat());
+      const id=tile*0x1000000+color;
+      if(!bands.has(id))bands.set(id,{color,tile,vertices:[]});
+      bands.get(id).vertices.push(...points.flat());
     }
   }
-  for(const [color,vertices] of bands)surface(list,vertices,color);
+  // Keep every original triangle, height, normal and colour. Group
+  // nearby terrain together so a carriage window need not draw the island.
+  for(const {color,vertices,tile} of bands.values()){
+    surface(list,vertices,color);
+    list.at(-1).userData.tile=tile;
+  }
   const ocean=[];
   for(let z=north;z<south;z+=2.4){
     const next=Math.min(south,z+2.4), a=coastline(z), c=coastline(next);

@@ -72,6 +72,11 @@ def crossing(path):
             raise ValueError('Missing study round trip')
         if not any(row.get('study') and row['near'] for row in rows):
             raise ValueError('Missing the concurrent body and hospital')
+    if proof.get('route') == 'metro':
+        rides=[r for r in rows if r['phase'].startswith('ride-')]
+        expected=['ride-'+key for key in ('board','depart','arrive','exit')]*proof['cycles']*2
+        if [r['phase'] for r in rides]!=expected or any(r['id']!='metro' or not r['near'] for r in rides):
+            raise ValueError('Incomplete ride or missing station')
     if proof.get('route') == 'gallery':
         for area in ('grid', 'wafer'):
             for phase in ('display-build', 'display'):
