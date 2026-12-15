@@ -1,18 +1,18 @@
+import {fire} from './architecture/sites.js';
+import {fireGround,fireLevelAt} from './architecture/fire-plan.js';
 // Two original PUBLIC educational rooms. These are not actual station plans.
 const wallColor=0xf2e6cf, inside=0xf1e6d4;
 const doorHalf=.89, wall=.24, walkPad=.12, roomRoof=3.62;
 const room=(id,name,x,w,d,ink,floor,fixtures)=>Object.freeze({id,name,x,z:34.5,w,d,ink,floor,fixtures});
 export const civicRooms=Object.freeze([
-  room('police-station','市民資訊廳',-34,6.4,5.7,0x32649b,0xb8c3ba,[
+  room('police-station','市民資訊廳',-38.17,6.4,5.7,0x32649b,0xb8c3ba,[
     // Info counter and two seats: both decorative and solid at foot height.
     [0x876140,-1.24,-1.28,2.54,.52,1.03],
     [0x466687,2.37,-.31,.61,1.23,.47],
     [0x466687,2.37,1.07,.61,.82,.47]
   ]),
-  room('fire-station','防災教育室',-24,7.4,6.4,0xad3a3b,0xe0ceb1,[
-    [0x9a684a,1.34,-1.54,2.82,.71,.95],
-    [0x885b3f,-2.66,-.02,.60,1.61,.45]
-  ])
+  // The fire wing has its own irregular floor plan and rolling doors.
+  room('fire-station','防災教育室',...fire.hall,0xe0ceb1,[])
 ]);
 export const civicRoomById=new Map(civicRooms.map(r=>[r.id,r]));
 function layout(r){
@@ -26,7 +26,10 @@ function layout(r){
 }
 const hit=(x,z,[a,b,w,d],p=0)=>Math.abs(x-a)<w/2+p&&Math.abs(z-b)<d/2+p;
 export function civicRoomWalkDecision(x,z){
+  const garage=fireGround(x,z);
+  if(garage!==null)return garage;
   for(const r of civicRooms){
+    if(r.id==='fire-station')continue;
     const a=x-r.x,b=z-r.z;
     if(!hit(a,b,[0,0,r.w,r.d],walkPad))continue;
     if(layout(r).some(bounds=>hit(a,b,bounds,walkPad)))return false;
@@ -36,7 +39,10 @@ export function civicRoomWalkDecision(x,z){
   return null;
 }
 export function civicRoomAt(x,z){
+  const [fx,fz]=fire.local(x,z);
+  if(fz<fire.front&&fireLevelAt(fx,fz,0))return 'fire-station';
   for(const r of civicRooms){
+    if(r.id==='fire-station')continue;
     const a=x-r.x,b=z-r.z, X=r.w/2,Z=r.d/2;
     // Status begins *after* the actual wall, not at the map arrival or frame.
     if(Math.abs(a)<X-wall&&b>-Z+wall&&b<Z-wall)return r.id;
@@ -71,17 +77,6 @@ export function buildCivicRoom(r,b){
     b.ball(0xffe8c0,-1.37,1.91,-2.508,.10,.10,.04);
     b.box(inside,-.28,1.26,-1.35,.25,.22,.16);
     for(const z of [-.31,1.07])b.box(0x7b9bb0,2.58,.70,z,.18,.51,.76);
-  }else{
-    b.box(0x564e40,1.34,1.054,-1.54,2.78,.09,.71);
-    // An original set of visibly fictional block-roof teaching models.
-    for(const [x,z,h] of [[.43,-1.54,.31],[.96,-1.54,.47],[1.54,-1.54,.36],[2.07,-1.54,.42]]){
-      b.box(0xf1ca9b,x,1.10+h/2,z,.34,h,.32);
-      b.box(0xb06349,x,1.105+h,z,.41,.063,.40);
-    }
-    b.box(0xc4794d,.84,1.84,-2.90,2.49,1.06,.06);
-    b.box(0xf4dec0,.84,1.83,-2.86,2.30,.86,.032);
-    for(let i=0;i<3;i++)b.box(0xa95843,.13+i*.7,1.68+i*.13,-2.835,.43,.34,.022);
-    b.box(0xf2d4a3,-2.65,.657,-.02,.58,.073,1.60);
   }
   // Visible repeatable signature on the inside of the same street door.
   b.box(r.ink,0,2.325,Z-.28,1.04,.24,.043);

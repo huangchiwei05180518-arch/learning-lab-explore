@@ -1,8 +1,8 @@
-import {fireLookoutBlocked} from './fire-lookout.js?v=city-fire-lookout-1-civic-copy-1';
+import {fireLookoutBlocked} from './fire-lookout.js?v=island-streets-1';
 import {readingBlocked} from './campus-reading.js?v=city-campus-reading-1-sign-1';
-import {canWalkExtended} from './districts.js?v=taichung-stations-1';
+import {canWalkExtended} from './districts.js?v=island-streets-1';
 
-import {sportsBounds,sportsDoor,sportsGroundAt,sportsRoofTop,sportsSign,sportsZone} from './sports-integration.mjs?v=city-gym-scale-1';
+import {sportsBounds,sportsDoor,sportsGroundAt,sportsRoofTop,sportsSign,sportsZone} from './sports-integration.mjs?v=city-bia-visible-4';
 export {sportsDoor};
 
 export const halls = {

@@ -1,0 +1,116 @@
+// Deterministically turn around between two animation frames using the same
+// builders as the browser. No wall-clock delay or WebGL context required.
+import assert from 'node:assert/strict';
+import * as T from '../../vendor/three.module.js';
+import {createBlocks,blocks} from '../../city/architecture/blocks.js';
+import {fire,mall} from '../../city/architecture/sites.js';
+import {limits} from '../../city/architecture/resources.js';
+
+const pending=[],events=[],scene=new T.Scene(),camera=new T.PerspectiveCamera();
+globalThis.requestAnimationFrame=cb=>pending.push(cb);
+const bindings=new Set(),released=new Set();
+const equipment={
+  register(mesh){
+    if(mesh.userData.channel||mesh.userData.motion)bindings.add(mesh);
+    mesh.geometry.addEventListener('dispose',()=>released.add(mesh.geometry));
+  },
+  unregister(mesh){bindings.delete(mesh);}
+};
+let artificialLoad=0;
+const loader=createBlocks({scene,software:false,equipment,refresh(){},measure(phase,id){
+  const sizes=loader.sizes();
+  const live=sizes.filter(r=>['near','build'].includes(r.lod));
+  assert.ok(live.length<=1,JSON.stringify(live));
+  if(['request','cancel','release'].includes(phase)){
+    assert.equal(live.length,0);
+    assert.equal(bindings.size,0);
+  }
+  events.push([phase,id]);
+  return sizes.reduce((sum,r)=>sum+r.total,artificialLoad);
+}});
+const enter=site=>({mode:'walk',x:site.position[0],z:site.position[1],lift:0,elevation:0});
+const atFire=enter(fire),atMall=enter(mall);
+function walk(here){
+  loader.update(here,'',camera);
+}
+const busy=()=>loader.sizes().some(r=>r.lod==='build');
+async function frame(){
+  await new Promise(resolve=>setImmediate(resolve));
+  for(const fn of pending.splice(0))fn();
+  await Promise.resolve();
+}
+async function until(ok){
+  for(let i=0;i<60&&!ok();i++)await frame();
+  assert.ok(ok(),JSON.stringify(events));
+}
+async function ready(here,id){
+  await until(()=>loader.sizes().some(r=>r.id===id&&r.lod==='near'));
+  walk(here);
+  assert.equal(loader.status(here),'');
+  assert.ok(bindings.size>0);
+}
+const original=blocks.find(b=>b.site===fire);
+const load=original.load;
+let resume;
+const cached=await load();
+original.load=()=>new Promise(resolve=>{resume=()=>resolve(cached);});
+walk(atFire);
+assert.equal(loader.status(atFire),'loading');
+walk(atMall);
+resume();
+original.load=load;
+await ready(atMall,'mall');
+assert.deepEqual(events.slice(0,3),[['request','fire'],['cancel','fire'],['request','mall']]);
+const previous=[...bindings].map(m=>m.geometry);
+let returned=0,temporary=[];
+original.load=async()=>{
+  const build=await load();
+  return function*(pieces){
+    const it=build(pieces);
+    try{
+      it.next();
+      for(const part of pieces)part.traverse(mesh=>{
+        if(!mesh.isMesh)return;
+        temporary.push(mesh.geometry);
+        mesh.geometry.addEventListener('dispose',()=>released.add(mesh.geometry));
+      });
+      yield;
+      yield* it;
+    }finally{it.return();returned++;}
+  };
+};
+walk(atFire);
+assert.ok(previous.every(g=>released.has(g)),'the old shop stayed registered');
+await until(busy);
+assert.ok(temporary.length);
+walk(atMall);
+assert.ok(temporary.every(g=>released.has(g)),'unfinished room retained');
+assert.equal(returned,1);
+original.load=load;
+await ready(atMall,'mall');
+walk(atFire);
+await ready(atFire,'fire');
+const count=events.length;
+// A small oscillation at the shared edge should not rebuild either block.
+for(let i=0;i<14;i++)walk({mode:'walk',x:-18.35+.1*(i%2),z:36});
+assert.equal(events.length,count);
+walk(atMall);
+await ready(atMall,'mall');
+walk({mode:'overview'});
+assert.equal(bindings.size,0);
+assert.ok(!busy());
+// A deliberately full budget cannot admit a new model or leave controls.
+artificialLoad=limits.active-1;
+const warn=console.warn,errors=[];
+console.warn=(...args)=>errors.push(args.at(-1));
+try{
+  walk(atFire);
+  await until(()=>loader.status(atFire)==='failed');
+  assert.ok(errors.length===1&&errors[0] instanceof RangeError);
+  assert.equal(bindings.size,0);
+  assert.equal(loader.sizes().some(r=>r.lod==='near'||r.lod==='build'),false);
+}finally{console.warn=warn;}
+loader.close();
+assert.equal(scene.children.length,0);
+assert.equal(loader.sizes().length,0);
+console.log('OK import cancellation, mid-build turnaround, release, seam, budget refusal, close');

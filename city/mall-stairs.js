@@ -1,3 +1,5 @@
+import {mezzanine,deckRails,lift,liftWalls,contains,theatreWalls,auditoriumSeats,screenBase,
+  projectorBase,inBooth,inTheatre} from './architecture/mall-plan.js';
 // Feet and geometry share the same stair profile; no scene change or teleport.
 export const cinemaStair=Object.freeze({
  left:-5.03,right:-2.98,bottom:33.06,top:36.68,level:2.55,steps:15
@@ -13,12 +15,12 @@ export function stairFloorAt(x,z){
 }
 export const stairTreads=Object.freeze(Array.from({length:steps},(_,i)=>
  Object.freeze({near:bottom+i*tread,far:bottom+(i+1)*tread,y:riser*(i+1)})));
-export const upperProps=Object.freeze([[-1.45,-.59,33.28,35.87],[.79,1.30,33.31,36.16]]);
-const inside=(x,z,[l,r,n,s],pad=0)=>x>=l-pad&&x<=r+pad&&z>=n-pad&&z<=s+pad;
+export const upperProps=Object.freeze([...deckRails,...liftWalls,...theatreWalls,
+  auditoriumSeats,screenBase,projectorBase]);
 export function canWalkCinemaUpper(x,z){
- if(!inside(x,z,[-5.44,1.44,32.73,37.17]))return false;
- if(z<top && x<right+.24)return false;
- return !upperProps.some(bounds=>inside(x,z,bounds,.12));
+ if(!mezzanine.some(bounds=>contains(x,z,bounds))&&!contains(x,z,lift))return false;
+ if(z<top&&x>right-.1&&x<right+.24)return false;
+ return !upperProps.some(bounds=>contains(x,z,bounds,.12));
 }
 export function validMallElevation(x,z,y=0){
  const stair=stairFloorAt(x,z);
@@ -45,6 +47,10 @@ export function mallWalkElevation(x,z,y,toX,toZ){
 }
 export function cinemaVerticalZone(x,z,elevation){
  if(stairFloorAt(x,z)!==null&&elevation>0)return 'cinema-stairs';
- if(elevation>=level-eps&&canWalkCinemaUpper(x,z))return 'cinema-upper';
+ if(elevation>=level-eps&&canWalkCinemaUpper(x,z)){
+   if(inBooth(x,z,elevation))return 'cinema-booth';
+   if(inTheatre(x,z,elevation))return 'cinema-upper';
+   return 'mall-balcony';
+ }
  return null;
 }

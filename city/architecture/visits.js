@@ -1,0 +1,199 @@
+import {turnout,reception,cleanup,refill,alarms,rescue,bookDesk,till,cafe,sewingBench} from './fixtures.js';
+import {fire,mall as arcade} from './sites.js';
+import {contains} from './mall-plan.js';
+import {fireAdvance} from './fire-plan.js';
+import {mallWalkElevation} from '../mall-stairs.js';
+
+// Both user movement and generated paths cross the same oriented floors.
+export function indoorFloor(x,z,y,tx,tz){
+  const station=fireAdvance(...fire.local(x,z),y,...fire.local(tx,tz));
+  if(station!==undefined)return station;
+  return mallWalkElevation(...arcade.local(x,z),y,...arcade.local(tx,tz));
+}
+
+// Camera blocking only. The learning catalogue, place IDs and saved position
+// continue to belong to the island. A stop is [button, x, z, yaw, pitch, floor].
+const half=Math.PI/2;
+const steps=[[-2,38.07],[-2,36.62],[-2,33.6],[-2,31.528],[-4,31.528],[-4,32.87],
+  [-4,37.13,2.55],[-2.245,37.13,2.55],[-2.245,35.52,2.55],[-2.245,33.41,2.55],[1.17,33.41,2.55],
+  [-.514,37.13,2.55],[-1.371,36.021,2.55],[-6.612,37.13,2.55]];
+const gallery=[[-10.924,33.667,2.55],[-10.924,31.398,2.55],[-6.612,31.398,2.55],...steps];
+const mall=[[-12,38.363],[-12,37.348],[-12,35.458],[-14.434,35.36],[-12,33.52],[-11.01,33.612],
+  [-12,31.35],[-6.65,31.35],[-6.65,37.834],[-8.35,36.21],[-11,36.29],[-10.767,35.01]];
+const east=[[8,37.715],[8,35.238],[8,33],[8,31.35],[2.483,31.35],[2.481,33.287],[2.454,37.513],[-2,31.35]];
+
+export const walks=[
+  {
+    id:'fire-station',
+    near:({x,z})=>contains(x,z,fire.approach),
+    via:[
+      [-24,38.22],[-24,37.15],[-24,35.4],[-24,34.45],[-24.858,33.03],[-24.805,31.958],
+      [-24.89,36.963],[-26.29,36.959],[-26.29,38.088],[-21,32.148],[-21,33.57],
+      [-26.33,39.931],[-32.562,39.931],[-32.55,36.931],[-29.368,36.938],[-29.368,39.995],
+      [-30.943,36.921],[-30.958,31.678],[-27.944,36.914],[-27.952,31.797],
+      [-33.11,31.703],[-32.461,30.978],[-29.124,31.588],[-27.71,30.224],[-24.844,30.73],[-22.479,30.678],
+      [-33.487,30.214,3.78],[-33.481,31.921,3.78],[-32.04,32.037,3.78],[-31.66,33.753,3.78],
+      [-31.658,35.632,3.78],[-33.252,35.612,3.78],[-30.314,33.768,3.78],[-30.234,31.86,3.78]
+    ],
+    stops:[
+      ['進門看接報',...reception.views[0]],
+      ['看消防裝備',...turnout.views[0]],
+      ['走到駕駛座',-24.526,35.995,1.073,-.201],
+      ['看水帶和幫浦',-24.352,33.699,1.616,-.109],
+      ['走到車庫門',-26.374,36.986,Math.PI,-.037],
+      ['到街上看消防栓',-23.753,39.843,-.572,-.518],
+      ['看救護車',-29.327,40.474,0,.072],
+      ['看雲梯車',-32.372,40.846,.033,.1],
+      ['走進雲梯車庫',-32.552,36.939,.11,-.269],
+      ['看救援工具',...rescue.views[0]],
+      ['回局看清消',...cleanup.views[0]],
+      ['看裝備補充',...refill.views[0]],
+      ['看防火教育區',...alarms.views[0]],
+      ['看水帶晾曬',-30.93,33.411,.023,.298],
+      ['到訓練塔樓梯',-27.559,30.161,half,.315],
+      ['走上訓練塔',-33.503,30.277,-1.967,.284,3.78],
+      ['走進備勤室',-32.139,32.168,2.805,-.286,3.78],
+      ['走進寢室',-30.507,33.762,-1.881,-.315,3.78],
+      ['下樓看防災模型',-22.996,34.91,.097,-.223],
+      ['從行人門回街',-24,42.034,0,.145]
+    ]
+  },
+  {
+    id:'cinema',
+    near:({x,z})=>x>=-5.64&&x<1.7&&z>29.968&&z<42.18,
+    via:gallery,
+    stops:[
+      ['去售票櫃台',...till.views[0]],
+      ['看爆米花機',...till.views[1]],
+      ['找二樓入口',-3.91,30.395,Math.PI,.161],
+      ['沿樓梯上樓',-2.257,37.136,-.265,-.094,2.55],
+      ['走進放映室',-.616,36.673,-1.365,-.19,2.55],
+      ['進影廳觀影',-2.218,35.949,-.509,-.124,2.55],
+      ['下樓回商場',-1.369,30.166,2.697,.088]
+    ]
+  },
+  {
+    id:'mall-balcony',
+    near:({x,z,elevation})=>elevation===2.55&&x< -5.64&&x> -16.4&&z<38&&z>29.968,
+    via:gallery,
+    stops:[['俯瞰中庭',-12.483,31.517,-2.926,-.323,2.55],['走到影城',-2.257,37.136,-.265,-.094,2.55]]
+  },
+  {
+    id:'shopping-centre',
+    near:({x,z})=>x>=-16.4&&x< -5.64&&z>29.968&&z<42.18,
+    via:mall,
+    stops:[['走進中庭',-12.661,36.774,.199,.311],['看書店結帳',...bookDesk.views[0]],
+      ['找電梯',-12.479,33.91,-1.443,.073],['走進電梯',-9.254,33.601,half,.067],
+      ['回到中庭',-12.65,35.23,.183,.286]]
+  },
+  {
+    id:'clothing-shop',
+    near:({x,z})=>x>=4.7&&x<11.32&&z>29.968&&z<42.18,
+    via:east,
+    stops:[['進店看衣架',8.658,34.827,1.511,-.129],['看縫紉機',...sewingBench.views[0]],
+      ['沿走廊喝咖啡',...cafe.views[0]]]
+  },
+  {
+    id:'cafe',
+    near:({x,z})=>x>=1.7&&x<4.7&&z>29.968&&z<38.367,
+    via:east,
+    stops:[['靠近咖啡機',...cafe.views[1]],['沿走廊看電影',-1.369,30.166,2.697,.088]]
+  }
+].map(w=>(w.id==='fire-station'?fire:arcade).route(w));
+const angle=a=>Math.atan2(Math.sin(a),Math.cos(a));
+const length=(a,b)=>Math.hypot(b[0]-a[0],b[1]-a[1]);
+
+// Reuse actual walking rules for both path selection and every movement.
+// This also lets a visitor leave the path, turn around, and join it again.
+export function pathTo(place,walk,stop,advance){
+  const from=[place.x,place.z,place.elevation];
+  const end=[stop[1],stop[2],stop[5]||0];
+  const points=[from,end,...walk.via];
+  function clear(a,b){
+    let [x,z,y=0]=a;
+    const n=Math.max(1,Math.ceil(length(a,b)/.083));
+    for(let i=1;i<=n;i++){
+      const tx=a[0]+(b[0]-a[0])*i/n,tz=a[1]+(b[1]-a[1])*i/n;
+      y=advance(x,z,y,tx,tz);
+      if(y===null)return false;
+      x=tx;z=tz;
+    }
+    return Math.abs(y-(b[2]||0))<.001;
+  }
+  if(clear(from,end))return [end];
+  // Optimise distance, not the number of corners. A broad room can otherwise
+  // make a route double back through several adjacent bays.
+  const previous=new Map(),distance=new Map([[from,0]]),open=new Set([from]);
+  const score=p=>distance.get(p)+length(p,end);
+  while(open.size){
+    let p;
+    for(const candidate of open)if(!p||score(candidate)<score(p))p=candidate;
+    open.delete(p);
+    if(p===end){
+      const result=[];
+      for(let v=p;v!==from;v=previous.get(v))result.unshift(v);
+      return result;
+    }
+    for(const q of points){
+      const cost=distance.get(p)+length(p,q)+.121;
+      if(cost>=(distance.get(q)??Infinity)||!clear(p,q))continue;
+      distance.set(q,cost);previous.set(q,p);open.add(q);
+    }
+  }
+  return [];
+}
+
+export function createVisit(place,button,advance){
+  let walk,step=0,route=null,blocked=false;
+  function sync(enabled=true){
+    const next=enabled&&place.mode==='walk'&&!place.flying?route?walk:walks.find(w=>w.near(place)):null;
+    if(walk!==next){
+      walk=next;route=null;step=0;blocked=false;
+      if(walk?.id==='cinema'&&place.elevation>0)step=place.elevation<2.55?3:4;
+    }
+    if(!button)return;
+    button.hidden=!walk;
+    if(!walk)return;
+    const copy=route?'停下來':blocked?'靠近走道再試':walk.stops[step][0];
+    if(button.textContent!==copy)button.textContent=copy;
+    button.setAttribute('aria-label',copy+'（F）');
+  }
+  function cancel(){
+    if(route||blocked){route=null;blocked=false;sync();}
+  }
+  function start(){
+    if(!walk)return;
+    if(route){cancel();return;}
+    const nodes=pathTo(place,walk,walk.stops[step],advance);
+    blocked=!nodes.length;
+    route=blocked?null:nodes;
+    sync();
+  }
+  function update(dt){
+    if(!route)return;
+    const [x,z]=route[0],dx=x-place.x,dz=z-place.z;
+    const goal=walk.stops[step],d=Math.hypot(dx,dz);
+    const last=route.length===1;
+    // Slow down on steps. Never skip an individual stair tread on a slow device.
+    const speed=place.elevation>0&&place.elevation!==(walk.id==='fire-station'?3.78:2.55)?1.82:2.72;
+    const f=d<.0001?1:Math.min(1,speed*dt/d);
+    const tx=place.x+dx*f,tz=place.z+dz*f;
+    const h=advance(place.x,place.z,place.elevation,tx,tz);
+    if(h===null){route=null;blocked=true;sync();return;}
+    const facing=last&&d<1.33?goal[3]:Math.atan2(-dx,-dz);
+    const pitch=last&&d<1.33?goal[4]:Math.atan2(h-place.elevation,Math.max(.24,d*f))*.53;
+    const turn=angle(facing-place.yaw);
+    place.yaw+=Math.max(-dt*2.96,Math.min(dt*2.96,turn*Math.min(1,dt*9)));
+    place.pitch+=(pitch-place.pitch)*Math.min(1,dt*7);
+    Object.assign(place,{x:tx,z:tz,elevation:h});
+    if(f===1&&(!last||Math.abs(turn)<.014&&Math.abs(pitch-place.pitch)<.008)){
+      route.shift();
+      if(!route.length){
+        route=null;place.yaw=goal[3];place.pitch=goal[4];
+        step=(step+1)%walk.stops.length;
+        sync();
+      }
+    }
+  }
+  return {sync,cancel,start,update,get moving(){return !!route;}};
+}

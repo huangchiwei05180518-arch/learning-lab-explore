@@ -12,15 +12,23 @@ export function softwareRenderer(canvas, campus, {useCameraNear=false}={}) {
     return rgba(Math.round(red),Math.round(green),Math.round(blue));
   }
   function batch(mesh){
-    const positions=mesh.geometry.attributes.position.array, normals=mesh.geometry.attributes.normal.array;
+    const positions=mesh.geometry.attributes.position.array, normals=mesh.geometry.attributes.normal;
+    const indices=mesh.geometry.index?.array;
     const base=mesh.material.color.clone().convertLinearToSRGB();
-    const colors=new Uint32Array(positions.length/9);
-    for(let j=0;j<positions.length;j+=9) {
-      const light=Math.max(0,(-normals[j]*.44+normals[j+1]*.75+normals[j+2]*.49));
-      const shade=.69+.31*light;
-      colors[j/9]=rgba(Math.round(255*base.r*shade),Math.round(255*base.g*shade),Math.round(255*base.b*shade));
+    const tint=mesh.geometry.attributes.color;
+    const atlas=mesh.material.map?.image;
+    const isSign=mesh.userData.architecture==='signs'&&atlas;
+    const texture=isSign?{data:atlas.data,size:atlas.width,rows:atlas.height,uv:mesh.geometry.attributes.uv.array}:null;
+    const count=indices?.length??positions.length/3;
+    const colors=new Uint32Array(count/3);
+    for(let i=0;i<count;i+=3) {
+      const j=indices?indices[i]:i;
+      const light=normals?Math.max(0,-normals.getX(j)*.44+normals.getY(j)*.75+normals.getZ(j)*.49):1;
+      if(tint)base.fromBufferAttribute(tint,j).convertLinearToSRGB();
+      const shade=normals?.69+.31*light:1;
+      colors[i/3]=rgba(Math.round(255*base.r*shade),Math.round(255*base.g*shade),Math.round(255*base.b*shade));
     }
-    return {positions,colors,opacity:mesh.material.transparent?mesh.material.opacity:1,transformed:new Float32Array(positions.length)};
+    return {mesh,texture,positions,indices,colors,opacity:mesh.material.transparent?mesh.material.opacity:1,transformed:new Float32Array(positions.length)};
   }
   const batches=campus.children.map(batch);
   let additional=[],pulse=[],districts=[],vehicle=[],vehicleZ=0,shuttle=[],shuttlePose={x:0,y:0,z:0,yaw:0};
@@ -34,7 +42,7 @@ export function softwareRenderer(canvas, campus, {useCameraNear=false}={}) {
     image=ctx.createImageData(width,height);pixels=new Uint32Array(image.data.buffer);depth=new Float32Array(width*height);
   }
   // Screen space barycentric coordinates interpolate reciprocal depth linearly.
-  function triangle(ax,ay,az,bx,by,bz,cx,cy,cz,color,opacity) {
+  function triangle(ax,ay,az,bx,by,bz,cx,cy,cz,color,opacity,texture,uv) {
     const area=(bx-ax)*(cy-ay)-(by-ay)*(cx-ax);
     if(Math.abs(area)<.001)return;
     const x0=Math.max(0,Math.ceil(Math.min(ax,bx,cx)-.5)),x1=Math.min(width-1,Math.floor(Math.max(ax,bx,cx)-.5));
@@ -50,14 +58,21 @@ export function softwareRenderer(canvas, campus, {useCameraNear=false}={}) {
         const z=az+u*dz1+v*dz2;
         if(z>depth[offset]){
           depth[offset]=z;
-          pixels[offset]=opacity===1?color:mix(pixels[offset],color,opacity);
+          if(texture){
+            const {size,data}=texture;
+            const a=(1-u-v)*az/z,b=u*bz/z,c=v*cz/z;
+            const sx=Math.floor((a*uv[0]+b*uv[2]+c*uv[4])*size);
+            const sy=Math.floor((a*uv[1]+b*uv[3]+c*uv[5])*texture.rows);
+            const texel=data[sy*size+sx];
+            pixels[offset]=rgba((texel>>11)*255/31,((texel>>6)&31)*255/31,((texel>>1)&31)*255/31);
+          }else pixels[offset]=opacity===1?color:mix(pixels[offset],color,opacity);
         }
       }
     }
   }
   function render(scene,camera){
     const near=useCameraNear?camera.near:.085;
-    const m=camera.matrixWorldInverse.elements;
+    const transform=camera.matrixWorldInverse.clone();
     const fx=camera.projectionMatrix.elements[0]*width/2,fy=camera.projectionMatrix.elements[5]*height/2;
     depth.fill(0);
     const seawater=scene?.userData?.oceanDepth||0;
@@ -71,40 +86,62 @@ export function softwareRenderer(canvas, campus, {useCameraNear=false}={}) {
       pixels.fill(background,y*width,(y+1)*width);
     }
     const meshes=[...batches,...districts,...additional,...pulse,...vehicle,...shuttle].sort((a,b)=>b.opacity-a.opacity);
-    for(const {positions,colors,opacity,transformed:q,onVehicle,onShuttle} of meshes){
+    for(const {mesh,texture,positions,indices,colors,opacity,transformed:q,onVehicle,onShuttle} of meshes){
+      let ancestor=mesh;
+      while(ancestor?.visible)ancestor=ancestor.parent;
+      if(ancestor)continue;
+      const local=mesh.userData.localGeometry;
+      if(local)mesh.updateWorldMatrix(true,false);
+      const m=local
+        ?transform.multiplyMatrices(camera.matrixWorldInverse,mesh.matrixWorld).elements
+        :camera.matrixWorldInverse.elements;
       const c=Math.cos(shuttlePose.yaw),s=Math.sin(shuttlePose.yaw);
       for(let n=0;n<positions.length;n+=3){
-        let x=positions[n],y=positions[n+1],z=positions[n+2]+(onVehicle?vehicleZ:0);
+        let x=positions[n],y=local?positions[n+1]:positions[n+1]*mesh.scale.y+mesh.position.y,z=positions[n+2]+(onVehicle?vehicleZ:0);
         if(onShuttle){const u=x;x=c*u+s*z+shuttlePose.x;z=-s*u+c*z+shuttlePose.z;y+=shuttlePose.y;}
         q[n]=m[0]*x+m[4]*y+m[8]*z+m[12];
         q[n+1]=m[1]*x+m[5]*y+m[9]*z+m[13];
         q[n+2]=-(m[2]*x+m[6]*y+m[10]*z+m[14]);
       }
-      for(let n=0;n<q.length;n+=9){
-        const za=q[n+2],zb=q[n+5],zc=q[n+8];
+      const uv=texture?new Float32Array(6):null;
+      for(let i=0;i<colors.length;i++){
+        const n=i*3;
+        const a=(indices?indices[n]:n)*3,b=(indices?indices[n+1]:n+1)*3,c=(indices?indices[n+2]:n+2)*3;
+        const za=q[a+2],zb=q[b+2],zc=q[c+2];
         if(za<near && zb<near && zc<near)continue;
-        const color=seawater?mix(colors[n/9],waterColor,Math.min(.9,Math.max(za,zb,zc)/43)):colors[n/9];
+        const color=seawater?mix(colors[i],waterColor,Math.min(.9,Math.max(za,zb,zc)/43)):colors[i];
         const hw=width/2,hh=height/2;
+        if(texture)for(let k=0;k<3;k++){
+          const j=(indices?indices[n+k]:n+k)*2;
+          uv[k*2]=texture.uv[j];uv[k*2+1]=texture.uv[j+1];
+        }
         if(za>=near && zb>=near && zc>=near){
-          triangle(hw+fx*q[n]/za,hh-fy*q[n+1]/za,1/za,hw+fx*q[n+3]/zb,hh-fy*q[n+4]/zb,1/zb,hw+fx*q[n+6]/zc,hh-fy*q[n+7]/zc,1/zc,color,opacity);
+          triangle(hw+fx*q[a]/za,hh-fy*q[a+1]/za,1/za,hw+fx*q[b]/zb,hh-fy*q[b+1]/zb,1/zb,hw+fx*q[c]/zc,hh-fy*q[c+1]/zc,1/zc,color,opacity,texture,uv);
           continue;
         }
-        const points=[];
+        const points=[],corners=[a,b,c];
         for(let k=0;k<3;k++){
-          const a=n+k*3,b=n+((k+1)%3)*3,z=q[a+2],next=q[b+2];
-          if(z>=near)points.push([q[a],q[a+1],z]);
+          const a=corners[k],b=corners[(k+1)%3],z=q[a+2],next=q[b+2];
+          const j=k*2,l=(j+2)%6;
+          if(z>=near)points.push([q[a],q[a+1],z,uv?.[j],uv?.[j+1]]);
           if((z>=near)!==(next>=near)){
-            const t=(near-z)/(next-z);points.push([q[a]+t*(q[b]-q[a]),q[a+1]+t*(q[b+1]-q[a+1]),near]);
+            const t=(near-z)/(next-z);points.push([q[a]+t*(q[b]-q[a]),q[a+1]+t*(q[b+1]-q[a+1]),near,
+              uv&&uv[j]+t*(uv[l]-uv[j]),uv&&uv[j+1]+t*(uv[l+1]-uv[j+1])]);
           }
         }
         const p=points.map(([x,y,z])=>[hw+fx*x/z,hh-fy*y/z,1/z]);
-        for(let k=1;k<p.length-1;k++)triangle(...p[0],...p[k],...p[k+1],color,opacity);
+        for(let k=1;k<p.length-1;k++)triangle(...p[0],...p[k],...p[k+1],color,opacity,texture,
+          texture&&[0,k,k+1].flatMap(i=>points[i].slice(3)));
       }
     }
     ctx.putImageData(image,0,0);
   }
   return {setSize,render,setVehicle(meshes){vehicle=meshes.map(mesh=>({...batch(mesh),onVehicle:true}));},setVehicleZ(z){vehicleZ=z;},setShuttle(meshes){shuttle=meshes.map(mesh=>({...batch(mesh),onShuttle:true}));},setShuttlePose(pose){shuttlePose=pose;},setDynamic(meshes){additional=meshes.map(batch);},setPulse(meshes){pulse=meshes.map(batch);},
-    setDistricts(meshes){districts=meshes.map(mesh=>{
+    setDistricts(meshes){districts=meshes.flatMap(root=>{
+      if(!root.isGroup)return [root];
+      const children=[];root.traverse(mesh=>{if(mesh.isMesh)children.push(mesh);});
+      return children;
+    }).map(mesh=>{
       if(!prepared.has(mesh))prepared.set(mesh,batch(mesh));
       return prepared.get(mesh);
     });}};

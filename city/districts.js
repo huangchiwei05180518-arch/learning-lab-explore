@@ -1,3 +1,5 @@
+import {mall} from './architecture/sites.js';
+import {fireStreet} from './architecture/fire-plan.js';
 import {hospitalLobby,hospitalBlocked} from './hospital-lobby.js?v=city-hospital-lobby-1';
 import {campWalkDecision} from './camp-exhibition.js?v=city-camp-indoors-1';
 import {courtBlocked} from './rain-court.js?v=city-rain-court-1';
@@ -12,8 +14,8 @@ import {metroStations,metroFoot} from './metro.js';
 import {oldTaichungStation,stationWalkDecision} from './taichung-station.js?v=city-taichung-2-public-interiors-1';
 import {mallRoomAt,mallRoomById,mallWalkDecision} from './mall-layout.js';
 import {transportPlaces,transportLinks,transportSolids} from './transport-districts.js?v=city-airport-landside-1-public-interiors-1';
-import {civicPlaces,canWalkCivic} from './civic-district.js?v=city-taichung-2-civic-interiors-1';
-import {civicRoomById,civicRoomWalkDecision} from './civic-rooms.js?v=city-civic-interiors-1';
+import {civicPlaces,canWalkCivic} from './civic-district.js?v=island-streets-1';
+import {civicRoomById,civicRoomWalkDecision} from './civic-rooms.js?v=island-streets-1';
 import {OBSERVATIONS, SCENES} from '../ecology-profile-data.js';
 import {canWalkLandscape,walkingHeight} from './terrain.js?v=city-seabed-2';
 
@@ -60,11 +62,21 @@ export const districtById = new Map(districts.map(place => [place.id,place]));
 export const featuredDistricts = ['ecosystem-estuary','hospital','observatory','garden'];
 
 export function districtAt(x,z) {
+  if(fireStreet(x,z))return districtById.get('fire-station');
   if(pierNearby(x,z))return passengerPier;
   if(waferNearby(x,z))return waferHall;
   if(powerNearby(x,z))return powerHall;
   const indoors=mallRoomAt(x,z);
-  if(indoors)return districtById.get(indoors==='mall-passage'?'shopping-centre':indoors);
+  // The shared corridor is part of the mall. At each shop door keep
+  // observation and Return to entry linked to that shop's own map ID.
+  if(indoors==='mall-passage'){
+    const [u]=mall.local(x,z);
+    for(const room of mallRoomById.values()){
+      if(u>=room.left&&u<=room.right)return districtById.get(room.id);
+    }
+    return districtById.get('shopping-centre');
+  }
+  if(indoors)return districtById.get(indoors);
   let active,distance=Infinity;
   for(const place of districts){
     if(place===passengerPier||place===waferHall||place===powerHall)continue;

@@ -1,0 +1,218 @@
+import {units} from './fire-plan.js';
+import {fire,mall} from './sites.js';
+import {mallRooms} from '../mall-layout.js';
+import {builder} from '../district-world.js?v=island-streets-1';
+import {batchMeshes} from '../world.js?v=island-streets-1';
+import {limits,sceneBytes,disposeBlock,duringBuild} from './resources.js';
+
+// Distant volumes use only the small common colour palette. No images,
+// lettering, furniture or vehicle rigs are downloaded or allocated here.
+function fireSilhouette(b){
+  b.box(0xdfcfb7,-27.33,1.794,33.099,14.06,3.588,7.801);
+  b.box(0xa82c2e,-27.33,3.164,37.411,14.06,1.059,.86);
+  b.box(0x3e4955,-27.33,3.715,33.446,14.23,.216,8.756);
+  b.box(0xdfcfb7,-30.975,5.294,33.295,6.741,3.203,8.472);
+  b.box(0x34485b,-30.975,5.676,37.57,6.556,1.902,.202);
+  b.box(0x9b3232,-30.975,6.931,33.476,6.857,.441,8.665);
+  for(const unit of units){
+    b.box(0x34485b,unit.x,1.348,37.062,2.56,2.685,.132);
+    b.box(unit.id==='medical'?0xe8dec6:0xb03330,unit.x,.931,37.145,1.854,1.812,.127);
+    b.box(0x34485b,unit.x,1.422,37.222,1.699,.712,.055);
+  }
+}
+function mallSilhouette(b){
+  b.box(0xdad1ba,-2.55,2.886,33.74,27.7,5.772,8.08);
+  b.box(0x385b64,-2.55,4.14,37.916,27.702,2.86,.312);
+  b.box(0x253445,-2.55,5.92,33.85,28.02,.273,8.62);
+  b.box(0x3f7c79,-12.43,6.147,33.815,4.877,.294,6.05);
+  for(const {x,w,color} of mallRooms){
+    b.box(0x385b64,x,1.275,37.794,w-.544,2.441,.216);
+    b.box(color,x,2.57,38.253,w-.281,.286,1.449);
+    for(let i=-2;i<=2;i++)b.box(0xe2c294,x+i*(w-.35)*.2,4.14,38.12,.131,2.865,.206);
+  }
+}
+
+// A block owns scenery only. Place IDs, visits, running experiments, door
+// positions and player collision stay available independently of its LOD.
+export const blocks=[
+  {id:fire.id,site:fire,places:Object.keys(fire.entrances),preview:fireSilhouette,
+    load:()=>import('./firehouse.js').then(m=>m.firehouse)},
+  {id:mall.id,site:mall,places:Object.keys(mall.entrances),preview:mallSilhouette,
+    load:()=>import('./mall.js').then(m=>m.mall)},
+  {id:'rail',places:[],bounds:[-109,-63,37,57],range:18,
+    load:()=>import('../geography-scene.js?v=landmark-catalog-2').then(m=>m.makeTaichungStationExtension)}
+];
+export const streamedPlaces=new Set(blocks.flatMap(b=>b.places));
+function distance(place,block){
+  if(block.site)return block.site.distance(place);
+  const {x,z,lift}=place,[l,r,n,s]=block.bounds;
+  return Math.hypot(Math.max(l-x,0,x-r),Math.max(n-z,0,z-s),Math.max(0,(lift||0)-8));
+}
+const paint=()=>new Promise(resolve=>requestAnimationFrame(resolve));
+
+export function createBlocks({scene,software,equipment,refresh,measure=()=>0}){
+  const active=new Map();
+  let revision=0,owner='';
+  function abandon(rec){
+    rec.iterator?.return?.();
+    if(rec.pieces?.length){
+      // Before installation nothing has been registered with the controls
+      // or uploaded to WebGL. Drop even the partially built room immediately.
+      for(const part of rec.pieces)disposeBlock(part);
+      rec.pieces.length=0;
+    }
+    rec.pieces=rec.iterator=rec.partial=null;
+  }
+  function discard(rec){
+    rec.cancelled=true;
+    abandon(rec);
+    if(rec.model)disposeBlock(rec.model,equipment);
+    active.delete(rec.id);
+    revision++;
+    if(rec.requested)measure(rec.loading?'cancel':'release',rec.id);
+  }
+  function install(rec,model,lod){
+    rec.site?.place(model);
+    const size=sceneBytes(model,software);
+    if(lod==='near'&&(size.total>limits.resident||measure('admit',rec.id)+size.total>limits.active)){
+      disposeBlock(model);
+      throw new RangeError(rec.id+' exceeds the remaining scene budget');
+    }
+    if(rec.model)disposeBlock(rec.model,equipment);
+    rec.model=model;rec.size=size;rec.lod=lod;
+    model.visible=rec.visible;
+    model.traverse(mesh=>{if(mesh.isMesh)equipment.register(mesh);});
+    scene.add(model);
+    revision++;
+    if(lod==='near')measure('ready',rec.id);
+  }
+  function checkpoint(rec,parts){
+    // Until installation only CPU arrays exist. Add the largest simultaneous
+    // scratch allocation to all pieces so far, a conservative upper bound.
+    const {cpu}=sceneBytes(parts);
+    const scratch=rec.meter.peak;
+    rec.partial={cpu,gpu:0,scratch,total:cpu+scratch};
+    if(measure('build',rec.id)>limits.active)throw new RangeError(rec.id+' construction budget');
+  }
+  async function load(block,rec){
+    rec.loading=true;
+    rec.pieces=[];
+    rec.meter={bytes:0,peak:0};
+    measure('request',rec.id);
+    try{
+      const build=await block.load();
+      if(rec.cancelled)return;
+      const result=duringBuild(rec.meter,()=>build(rec.pieces));
+      if(!result?.isGroup){
+        rec.iterator=result;
+        // Give up ownership synchronously on a street change, even while
+        // waiting on import() or the frame between two rooms.
+        while(!duringBuild(rec.meter,()=>result.next()).done){
+          checkpoint(rec,rec.pieces);
+          await paint();
+          if(rec.cancelled)return;
+        }
+      }
+      if(rec.cancelled)return;
+      const model=result?.isGroup?result:batchMeshes(rec.pieces);
+      checkpoint(rec,model);
+      rec.pieces=rec.iterator=rec.partial=null;
+      install(rec,model,'near');
+    }catch(error){
+      if(!rec.cancelled){
+        abandon(rec);rec.failed=true;
+        console.warn('District unavailable',block.id,error);
+      }
+    }finally{
+      rec.loading=false;
+      if(!rec.cancelled)refresh();
+    }
+  }
+  function nearest(place){
+    if(place.mode!=='walk')return null;
+    let best=null,cost=Infinity;
+    for(const block of blocks){
+      const d=distance(place,block);
+      const held=owner===block.id;
+      if(d>=(block.range??8.4)+(held?2.05:0))continue;
+      // A shallow dead band prevents rebuilding at every step on the seam.
+      const score=d-(held?.78:0);
+      if(score<cost){cost=score;best=block;}
+    }
+    return best;
+  }
+  function update(place,inside,camera){
+    const eye=place.mode==='overview'?{x:0,z:0}:place;
+    const desired=blocks.map(block=>({block,d:distance(eye,block)}));
+    const next=nearest(place)?.id||'';
+    // Two phases are intentional. Registry order must never affect whether
+    // the previous building is still live when its replacement starts.
+    if(next!==owner){
+      if(owner&&active.has(owner))discard(active.get(owner));
+      owner=next;
+    }
+    for(const {block,d} of desired){
+      let rec=active.get(block.id);
+      const near=owner===block.id;
+      const far=block.preview&&d<(place.flying?67:45);
+      const visible=!inside||inside===block.id||(inside==='cinema'&&block.id==='mall');
+      if(rec&&!near&&(rec.requested||!far)){discard(rec);rec=null;}
+      if(!near&&!far)continue;
+      if(!rec){
+        rec={id:block.id,site:block.site,visible};
+        active.set(block.id,rec);
+        if(block.preview){
+          const list=[];
+          block.preview(builder(list));
+          install(rec,batchMeshes(list,64),'far');
+        }
+      }
+      if(rec.visible!==visible){rec.visible=visible;revision++;}
+      if(near&&!rec.requested){rec.requested=true;load(block,rec);}
+      if(!rec.model)continue;
+      rec.model.visible=visible;
+      if(visible&&rec.lod==='near'){
+        const {x,z}=block.site?.locate(place)??place;
+        const room=block.id==='mall'&&!place.flying&&place.elevation===0&&z>32.73&&z<36.99
+          ?mallRooms.find(r=>x>=r.left&&x<=r.right):null;
+        for(const mesh of rec.model.children){
+          // Two shops along the same side of a corridor cannot see
+          // each other's fittings through their common rear wall.
+          if(mesh.userData.shop){
+            if(!mesh.userData.channel)mesh.visible=true;
+            if(room&&room.id!==mesh.userData.shop)mesh.visible=false;
+            if(!mesh.visible)continue;
+          }
+          if(mesh.userData.architecture!=='detail')continue;
+          const sphere=mesh.geometry.boundingSphere;
+          if(block.site?.shifted){
+            const [u,v]=block.site.world(sphere.center.x,sphere.center.z);
+            const p=camera.position;
+            mesh.visible=Math.hypot(p.x-u,p.y-sphere.center.y,p.z-v)<sphere.radius*Math.max(block.site.scale,1)+9;
+          }else mesh.visible=camera.position.distanceToSquared(sphere.center)<(sphere.radius+9)**2;
+        }
+      }
+    }
+    return revision;
+  }
+  function status(place){
+    if(place.mode!=='walk'||place.flying)return '';
+    const target=nearest(place);
+    if(!target?.places.length||distance(place,target)>=6.98)return '';
+    const rec=active.get(target.id);
+    return rec?.failed?'failed':rec?.lod==='near'?'':'loading';
+  }
+  return {update,status,
+    get rail(){return active.get('rail')?.model;},
+    visible(){return [...active.values()].flatMap(r=>r.model?.visible?r.model.children:[]);},
+    sizes(){
+      const items=[];
+      for(const {id,lod,size,partial} of active.values()){
+        if(size)items.push({id,lod,...size});
+        if(partial)items.push({id,lod:'build',...partial});
+      }
+      return items;
+    },
+    close(){for(const rec of active.values())discard(rec);}
+  };
+}
