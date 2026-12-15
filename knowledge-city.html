@@ -35,11 +35,11 @@
   </div></header>
   <main class="city-shell">
     <header class="city-title"><div><p class="eyebrow" lang="en">Knowledge Island</p><h1>知識島嶼</h1><a data-experiment-search-return hidden>回搜尋結果</a></div>
-      <p>點「開始漫步」後，用 ↑ ↓ 前進、後退，← → 左右轉。輕按走一步，長按連續走。手機長按畫面箭頭，拖曳轉向。也可點「地圖」直達。</p>
+      <p>點「開始漫步」後，用方向鍵走路，或點「地圖」直達。↑ ↓ 前進、後退，← → 左右轉。輕按走一步，長按連續走。手機長按畫面箭頭，拖曳轉向。</p>
     </header>
     <div id="island-stops"></div>
     <header class="focused-title"><div><p class="eyebrow">互動知識實驗室</p><h1 id="focused-title"></h1></div><a id="focused-back" href="articles.html?content=experiment#search">回實驗列表</a></header>
-    <section class="scene" id="city-scene" aria-label="沉浸園區">
+    <section class="scene" id="city-scene" aria-label="3D 園區">
       <div class="viewer" id="viewer">
         <img class="poster" id="view-poster" src="city/park.webp" width="1400" height="720" alt="從廣場望向兩館，物理實驗樓在左，博物館在右。">
         <canvas id="world" tabindex="0" aria-describedby="view-help" aria-label="園區 3D 視野，開始漫步後上、下鍵前進後退，左、右鍵轉向" hidden></canvas>
@@ -166,7 +166,7 @@
       <div class="scene-tools" id="campus-reading-dock" hidden><button type="button" class="action-button" id="campus-reading-open" aria-haspopup="dialog" aria-controls="exhibit">讀 B02</button></div>
       <section class="city-lab" id="city-lab" aria-labelledby="lab-name" hidden>
         <h2 id="lab-name" class="lab-sr-only">電子雙縫實驗</h2>
-        <p id="lab-caption"><strong>切換縫板與路徑標記</strong>。觀察電子落點；發射動畫的波前是示意，不是電子軌跡。</p>
+        <p id="lab-caption"><strong>選一道縫或兩道縫</strong>，看電子一顆顆落在螢幕哪裡。兩道縫也可加上能分辨路徑的記號（路徑標記）。動畫只是示意，不是電子真的走的路。</p>
         <div class="lab-simple-controls">
           <div role="group" aria-label="選擇狹縫" class="lab-group">
             <button type="button" data-slit-mode="single" aria-pressed="false">單縫</button>
@@ -240,10 +240,10 @@
       </div>
       <div class="hall-cards">
         <a class="hall-card physics" href="quantum.html#experiment" data-go="physics">
-          <img src="city/lab-card.webp" alt="" width="432" height="270" decoding="async"><div><span>量子實驗室</span><h3>物理實驗樓</h3><p>逐顆發射電子，比較三種條件的落點。</p></div><b aria-hidden="true">↗</b>
+          <img src="city/lab-card.webp" alt="" width="432" height="270" decoding="async"><div><span>量子實驗室</span><h3>物理實驗樓</h3><p>一次發射一顆電子，比較三種設定下它落在螢幕哪裡。</p></div><b aria-hidden="true">↗</b>
         </a>
         <a class="hall-card museum" href="#ribbon-guide" data-go="museum">
-          <img src="city/museum-card.webp" alt="" width="432" height="270" decoding="async"><div><span>雕塑展廳</span><h3>博物館</h3><p>繞著一條扭轉的帶子，找找它的邊。</p></div><b aria-hidden="true">↗</b>
+          <img src="city/museum-card.webp" alt="" width="432" height="270" decoding="async"><div><span>雕塑展廳</span><h3>博物館</h3><p>沿《迴帶》唯一的一條邊走，繞兩圈回到起點。</p></div><b aria-hidden="true">↗</b>
         </a>
         <a class="hall-card sports" href="#city-scene" data-go="sports">
           <img src="city/sports-cover.svg" alt="" width="800" height="500"><div><span>運動體驗</span><h3>體育館</h3><p>從廣場西側沿淺色步道走到朝東的正門。進門投籃、跑步、游泳，也能在健身房試測身體組成。</p></div><b aria-hidden="true">↗</b>
