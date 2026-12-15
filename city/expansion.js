@@ -293,12 +293,15 @@ export function createCityExpansion({go,showDialog,getEngine,observationEntry,in
     const materials=makeButton('生態知識卡與文章',()=>resources('ecology',materials));
     localPlaces.append(materials);
   }
+  const farmReadings={
+    studyLeaf:['看番茄葉上的線索','pesticide.html#page=1'],
+    studyInsects:['看田間的天敵','natural-enemies',true],
+    studyWash:['讀蔬果清洗','pesticide.html#page=8']
+  };
   function farm(place){
-    localActions.append(
-      readButton('看番茄葉上的線索','pesticide.html#page=1',place.name),
-      cardButton('natural-enemies','看田間的天敵',place.name),
-      readButton('讀蔬果清洗','pesticide.html#page=8',place.name)
-    );
+    for(const [name,id,card] of Object.values(farmReadings)){
+      localActions.append(card?cardButton(id,name,place.name):readButton(name,id,place.name));
+    }
     for(const id of ['ipm','preharvest-interval','pesticide-mrl']){
       const card=cards.get(id);
       if(card)localPlaces.append(cardButton(id,card.name,place.name));
@@ -707,7 +710,8 @@ export function createCityExpansion({go,showDialog,getEngine,observationEntry,in
         const module=await studyModules[kind]();
         if(id!==launchId)return;
         const mount=kind==='human'?module.humanStudy:module.spaceStudy;
-        studies.set(kind,mount({viewport,controls,reading,makeButton,focusStage,topicResources:resources,appendExperimentSearch,onMode:kind==='space'?showSpaceView:undefined}));
+        studies.set(kind,mount({viewport,controls,reading,makeButton,focusStage,
+          studyAssets:(...args)=>getEngine()?.studyAssets?.(...args),topicResources:resources,appendExperimentSearch,onMode:kind==='space'?showSpaceView:undefined}));
       }
       if(id!==launchId)return;
       currentStage=studies.get(kind);
@@ -723,7 +727,7 @@ export function createCityExpansion({go,showDialog,getEngine,observationEntry,in
   function activatePlace(opener=action){
     const place=districtById.get(location);
     if(studyTitles[place?.kind])enter(place.kind,opener);
-    else if(place?.kind==='agriculture')reading.article('pesticide.html#page=1',action,place.name);
+    else if(place?.kind==='agriculture')reading.article(farmReadings.studyLeaf[1],opener,place.name);
     else if(place?.kind==='urban')toggleMenu('place',place.id==='wafer-hall'?opener:action,powerReady||(!powerMount&&observedExhibit&&Boolean(globalThis.matchMedia?.('(max-width: 700px)').matches)));
   }
   action.onclick=()=>activatePlace();
@@ -739,8 +743,15 @@ export function createCityExpansion({go,showDialog,getEngine,observationEntry,in
       if(place.kind==='urban')return place.fallbackPoster?{src:place.fallbackPoster,alt:place.id==='power-hall'?'虛構電力教學站：由原門走到燈具前看展示、沿原門回街':place.id==='wafer-hall'?'虛構晶圓館：原門和 1 至 8 號設備示意，走同一扇門回市政街':place.id==='aviation-terminal'?'航空區：由步道入口經等候點進公共等候室，再循原門返回':place.metro?'虛構捷運的市中心站、校園站與物理實驗樓路線示意':place.id==='cinema'?'電影院・2樓，放映區與座位的示意圖':place.name+'・示意圖'}:null;
       if(place.id==='hospital')return {src:'city/hospital-lobby.svg',alt:'衛教大廳示意：由街道跨入正門，中央是人體展示台；看完走原門回街道。'};
       const sources={ecology:'assets/ecology-profile-art.svg',human:'assets/human/body-cover.webp',
-        space:'assets/full-moon.jpg',agriculture:'assets/pesticide-garden.jpg'};
+        space:'assets/full-moon.jpg',agriculture:'city/pesticide-garden.webp'};
       return {src:sources[place.kind],alt:place.name+'・3D 無法載入時的圖文入口'};
+    },
+    openAtFixture(key,opener){
+      if(key==='studyBody'&&location==='hospital')return enter('human',opener);
+      if(location==='garden'&&Object.hasOwn(farmReadings,key)){
+        const [,id,card]=farmReadings[key],name=districtById.get(location).name;
+        return card?reading.card(id,opener,name):reading.article(id,opener,name);
+      }
     },
     openAction(opener){if(!action.hidden)activatePlace(opener);}};
 }

@@ -11,10 +11,10 @@ function viewport(){
 viewport();
 addEventListener('resize',viewport);
 const requested=new URLSearchParams(location.search).get('route');
-const route=['civic','transport'].includes(requested)?requested:'fire';
-let plan,doors,active=null;
+let route,plan,doors,active=null;
 try{
   const routes=await fetch('./frontage.json').then(r=>r.json());
+  route=Object.hasOwn(routes,requested)&&routes[requested]?.blocks?requested:'fire';
   plan=routes[route];
   doors=routes.doors;
   $('title').textContent=plan.title;
@@ -168,6 +168,23 @@ $('start').onclick=async()=>{
         }
       }
       if(target[2])await arrive(target[2],target[3]);
+      if(target[4]==='studyBody'){
+        const button=doc.getElementById('building-use'),start=p.now();
+        if(button.hidden||button.dataset.equipment!=='studyBody')throw Error('未到人體模型');
+        button.click();
+        while(!doc.querySelector('.city-study-controls [role=status]')?.textContent.includes('拖曳')){
+          ensure();
+          if(p.now()-start>35000||doc.querySelector('.city-body-preview:not([hidden])'))throw Error('人體模型未載入');
+          await frame();
+        }
+        await frame();await frame();
+        const assets=()=>p.getEntriesByName('island:residency').at(-1)?.detail.find(r=>r.id==='human-study');
+        if(!assets()?.total)throw Error('未取得展項用量');
+        doc.querySelector('.city-study-return').click();
+        await frame();
+        if(assets()||doc.querySelector('.city-body-stage canvas'))throw Error('展項仍在運行');
+        doc.getElementById('viewer').scrollIntoView({block:'center'});
+      }
     }
     const path=plan.waypoints;
     if(path){

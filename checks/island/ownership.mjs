@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict';
 import * as T from '../../vendor/three.module.js';
 import {createBlocks,blocks} from '../../city/architecture/blocks.js';
-import {fire,mall,civic,marketSite,airfield,harbour} from '../../city/architecture/sites.js';
+import {fire,mall,civic,marketSite,airfield,harbour,clinic,farm} from '../../city/architecture/sites.js';
 import {limits} from '../../city/architecture/resources.js';
 
 const pending=[],events=[],scene=new T.Scene(),camera=new T.PerspectiveCamera();
@@ -115,7 +115,8 @@ for(const site of [civic,marketSite,civic,marketSite]){
   assert.ok(live.every(m=>!bindings.has(m)),site.id+' retained controls');
   await ready(atMall,'mall');
 }
-for(const [site,stop,key] of [[airfield,3,'airDesk'],[harbour,8,'deckLight'],[airfield,12,'tug'],[harbour,4,'rudder']]){
+for(const [site,stop,key] of [[airfield,3,'airDesk'],[harbour,8,'deckLight'],[airfield,12,'tug'],[harbour,4,'rudder'],
+    [clinic,2,'checkIn'],[farm,5,'studyInsects'],[clinic,10,'studyBody'],[farm,11,'cartLight']]){
   const here=enter(site);
   walk(here);
   await ready(here,site.id);

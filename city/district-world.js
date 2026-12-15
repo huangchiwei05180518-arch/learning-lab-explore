@@ -1,6 +1,5 @@
 import {paving,lawn,cityMaterial} from './ground-finish.js';
 import {sportsYard} from './sports-integration.mjs?v=city-bia-visible-4';
-import {buildHospitalLobby} from './hospital-lobby.js?v=city-hospital-lobby-1';
 import {buildFireLookout} from './fire-lookout.js?v=island-streets-1';
 import {buildCampusReading} from './campus-reading.js?v=city-campus-reading-1-sign-1';
 import {drawPlazaParallax} from './plaza-parallax.js?v=city-plaza-parallax-1-copy-1';
@@ -21,7 +20,7 @@ import {buildTransport,transportLinks} from './transport-districts.js?v=city-air
 import {civicGround} from './civic-district.js?v=island-streets-1';
 import * as T from '../vendor/three.module.js';
 import {template} from './architecture/resources.js';
-import {marketSite} from './architecture/sites.js';
+import {marketSite,healthLane} from './architecture/sites.js';
 import {moonDeck,observationPosition} from './districts.js?v=island-streets-1';
 import {coastline,habitatTrails,landscape,riverLevel,riverWidth,riverX,seaLevel,seaTrail,terrainHeight,walkingHeight} from './terrain.js?v=city-seabed-2';
 
@@ -214,8 +213,6 @@ function animal(list,place,item,card){
 
 function landmark(list,place){
   const b=builder(list,place.x,0,place.z);
-  if(place.kind==='human'){buildHospitalLobby(b);return;}
-  if(place.kind==='agriculture')b.box(paving,.25,-.1,-.0625,11.5,.4,10.125);
   if(place.kind==='space'){
     const {y, elevation}=moonDeck;
     const pitch=elevation*Math.PI/180, tubeAngle=pitch-Math.PI/2;
@@ -232,16 +229,6 @@ function landmark(list,place){
     optic(0x172e38,.802,.173,.028);
     optic(0x344f59,-.735,.102,.27); // eyepiece, facing the approach
     return;
-  }
-  for(const x of [-3.2,0,3.2]){
-    b.box(0x896649,x,.14,0,2.25,.38,5.6);
-    for(let i=-2;i<=2;i++){
-      b.rod(0xa38566,x+.2,.63,i,.03,1.1,.03);
-      b.rod(moss,x,.45,i,.042,.68,.042);
-      b.ball(foliage,x,.72,i,.26,.29,.25);
-      b.ball(0xc9654c,x-.15,.58,i,.097,.1,.1);
-      b.ball(0xd98253,x+.11,.52,i+.15,.11,.1,.1);
-    }
   }
 }
 
@@ -394,8 +381,10 @@ export function trailMeshes(){
   // The hospital turn ends at the edge of the garden apron. The east
   // path turns once and continues to the telescope without a gap.
   const pave=(l,r,n,s,top=0)=>b.box(paving,(l+r)/2,top-.055,(n+s)/2,r-l,.11,s-n);
-  pave(-26.325,-14.5,8.6,12,.145);
-  pave(-26.325,-23.675,12,18.875,.145);
+  for(const [l,r,n,f] of healthLane.paths){
+    const [x,z]=healthLane.world((l+r)/2,(n+f)/2);
+    b.box(paving,x,.09,z,(r-l)*healthLane.scale,.11,(f-n)*healthLane.scale,0,healthLane.heading);
+  }
   const half=1.125;
   pave(-17.08,half,20-half,20+half);
   pave(-half,half,12,20-half);

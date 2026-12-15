@@ -37,6 +37,18 @@
 - `air-duty` 含報到、呼叫、看板、秤重、送帶、上櫃、路邊等候、交接和停機位九個位置。`port-duty` 含取號、聯絡、動線、舵輪、台面、集合、上坡和泊位八個位置。地勤拖車和行李車的連接點會重合。汽車、機車、牽引車和行李車各有可轉向車輪。民航機與客船各保留獨立位置及視角、服務接點。
 - [第三批實走畫面](proof/03.webp) 和 [航廈經商場到棧橋三趟紀錄](proof/03-memory.json)。每趟從公共等候室經正門走到商場前方，橫越街區到候船棚，走上棧橋並回到同一間等候室。
 
+## 第 4 批
+
+| 從網址進入 | 實走方向 | 可試操作 |
+| --- | --- | --- |
+| `?place=hospital` | 沿青綠線進衛教大廳，經報到、候診、輪椅到診間。走到觀片台、洗手台和人體展示兩側，沿金黃箭頭走出正門。 | 取 B12 對照兩處叫號、展開腳踏板、查看監視器、點亮觀片燈箱、操作洗手乳。從人體模型啟動原有血液與消化導覽，原地開文章與知識卡。 |
+| `?place=garden` | 由原三排番茄架之間進入棚下，到育苗與滴灌臺。沿架間看葉片、放大鏡、採收籃和滴頭，再到清洗、裝箱、搬運車，回到正面入口。 | 取苗、看閥門與出水同步、採收、清洗、分選、開車燈。從葉片、放大鏡與清洗臺圖卡分別看原文章、天敵卡與清洗段落。 |
+
+- 叫號、監視器曲線及肋骨圖都是繪製的示意。人體模型沿用主站 GLB，抵達大廳不抓模型。第一次主動開啟全身展示另計 2,018,931 B，含模組及原三個 GLB。返回會取消未完成的讀取、釋放展示用 WebGL 和幾何，再次開啟還原系統、器官、導覽步驟與鏡頭。未能顯示模型時可讀既有平面圖及解說。
+- 三張番茄田照片縮圖共 63,318 B，點圖才讀原圖。可用 ImageMagick 以 `magick assets/pesticide-NAME.jpg -filter Lanczos -resize 512x -strip -quality 72 -define webp:method=6 city/pesticide-NAME.webp` 重建，NAME 為 garden、parasitoid 或 tomatoes。原圖和署名仍在原文。
+- `clinic-duty` 預留報到、派遣、叫號、人體、監視器、移床、觀片、洗手、候診、輪椅與門前兩處共十二個位置。`farm-duty` 有苗盤、灌溉、水槽、圖卡、裝箱、訂單、放大鏡、採收、裝載及出口十處。搬運車有獨立車身、轉向、視角與車燈。未啟動駕駛與任務。
+- [實走畫面](proof/04.webp) · [檔案與載入](proof/04-budget.json) · [醫院與番茄田三趟記憶體](proof/04-memory.json)。起點和每次回醫院都開關人體模型，共四次。模型讀入暫存、解碼後幾何和暫停中的街區一併計算。`study` 已含在 `local`，`glStudy` 已含在 `glBuffer`。關閉、交接時兩欄必須歸零。
+
 ### 後續接點
 
 - `city/architecture/blocks.js` 按實際建築群登記範圍、原地點 ID、遠景輪廓和近景模組。共用走廊的房間只登記一組。近景建造函式可在房間之間 yield。遠景不要匯入近景模型。
@@ -59,8 +71,10 @@
 | `marketSite` → `market-hall.js`、`market.js`、`neighborhood-market.js`、`rain-court.js` | 柱列、兩攤、提籃、推車的區域和操作點共用平面位置。相機與任務點依攤位方向換算。小院、標示和地圖入口隨整個市場一起移動 | 六角路線、外牆格柵、折板屋頂和小院盆地放在區內座標，改動巷寬或與服飾店分離須重排。QA 的 `frontage.json` 是獨立驗收路線，改道後也要核對 |
 | `airfield` → `airport-landside.js`、`terminal.js` | 占地、入口、牆、門與屋頂、長椅、報到及託運台、看板、剖面、標柱和各載具位置。接點、鏡頭、大部分碰撞和標線隨地塊變換 | 彎頂斷面、座椅排距、停機坪油漆、部分導覽折點與聯外道路端點採固定尺寸。車輛以含突出件的外接範圍作保守判定，機翼下不穿行 |
 | `harbour` → `passenger-service.js`、`passenger-pier.js`、`harbour.js` | 候船台、舵輪、圖板、椅柱、泊位、坡道起點、橋面與可走範圍。自由行走和導覽都使用逐點地形高差 | 棚架曲面、候船示意圖、船身剖面、吊燈和繫纜在區內固定。整區可搬，單移船隻要重調停泊聯接，搬到另一段岸線要重接原港灣標線和核對水位 |
+| `healthLane` → `clinic`、`hospital-lobby.js` | 共用通道、牆、門廊、玻璃、屋頂、入口和七組設備的位置及其碰撞、停點和操作方向。報到與人體展示可各自調整 | 玻璃分格、木格柵、櫃台內物件、導覽轉角及通往校園的接縫需手調 |
+| `healthLane` → `farm`、`farm-plan.js` | 田畦、藤架柱、服務棚、設備臺、搬運車。採收、放大鏡、滴頭視角與碰撞使用同一份畦心或設備資料 | 棚頂、配水管折點、植株節距和導覽轉角以目前三畦配置繪製。改畦數或前後方向需檢查 |
 
-`placement.mjs` 在載入時改街段、六組建築、書店櫃台、取號機、模型桌、派勤桌、提籃架、水果攤、航空報到台與舵輪的設定，再用原圖的地圖入口、位置、樓梯、車輛和每一個停靠點驗證。導覽用可達性搜尋選路，每個線段都走一般碰撞判定。沒有以瞬移跳過牆面。
+`placement.mjs` 在載入時改街段、八組建築、書店櫃台、取號機、模型桌、派勤桌、提籃架、水果攤、航空報到台、舵輪、醫院及農圃設備的設定，再用原圖的地圖入口、位置、樓梯、車輛和每一個停靠點驗證。導覽用可達性搜尋選路，每個線段都走一般碰撞判定。沒有以瞬移跳過牆面。
 
 ## 預算與量測
 
@@ -96,12 +110,16 @@ python checks/island/browser.py recovery --width 390
 python checks/island/crossings.py --cycles 3 --width 390 --dpr 2 --proof /tmp/trace.json --output /tmp/full.json
 python checks/island/crossings.py --route civic --cycles 3 --width 390 --dpr 2 --proof /tmp/civic.json
 python checks/island/crossings.py --route transport --cycles 3 --width 390 --dpr 2 --proof /tmp/transport.json
+python checks/island/crossings.py --route health --cycles 3 --width 390 --dpr 2 --proof /tmp/health.json
+python checks/island/entry.py
+python checks/island/health.py --width 390
+python checks/island/health.py --width 390 --extra
 python checks/island/field.py --smoke --width 320 --dpr 1
 python checks/island/field.py --route transport
-python checks/island/report.py 9bb9a61 HEAD --budget /tmp/island-budget.log --proof /tmp/transport.json
+python checks/island/report.py HEAD^ HEAD --budget /tmp/island-budget.log --proof /tmp/health.json
 ```
 
-- `report.py` 從 Git 的共同祖先比較已提交檔案，將網站和驗收用檔案分開計算。總大小是該批變動檔案在分支上的大小，另列淨增量。更換批次時換成該 PR 的基底和送驗版提交。可一併讀取同版本的首次與單區紀錄、跨區峰值。
+- `report.py` 從 Git 的共同祖先比較已提交檔案，將網站和驗收用檔案分開計算。總大小是該批變動檔案在分支上的大小，另列淨增量。更換批次時換成該批基底和送驗版提交。送出前可用 `python checks/island/report.py HEAD --staged --budget /tmp/island-budget.log --proof /tmp/health.json --record /tmp/04-budget.json` 從暫存區輸出。量測須和送驗程式同版，單獨存的紀錄只算網站檔案，不把驗收檔案算進自己。
 - 靜態路線測試逐段加密取樣，另測牆、樓梯、電梯、捲門、車身、三車左右轉與資源處置。另測匯入及興建途中來回切換、交界往返與拒絕超額模型。
 - 各區各用全新瀏覽器環境，往返廣場三次。記錄傳輸、模型記憶體、畫面位移和 WebGL 資源的配置與刪除。重訪不應重新抓模型，回廣場後緩衝數應穩定。跨區測試從消防局室內出發，走過實際街道路面進入商場，再走回消防局室內。第二批從市民資訊廳走進消防局、購物中心、鄰里市場後循原路返回。中途不開地圖。
 - 雲端瀏覽器使用 Chromium 軟體 WebGL。桌機鍵盤、窄屏觸控均為視窗模擬。另停用 WebGL 測 CPU 繪圖。故障測試包含匯入失敗、重試、快速離開、WebGL 中斷與圖文觀察、原入口、觀察後回位、橫向窄高和飛行。
@@ -110,4 +128,4 @@ python checks/island/report.py 9bb9a61 HEAD --budget /tmp/island-budget.log --pr
 
 `field.py` 用 Chromium 模擬視窗複驗現場驗收工具，會測試取消與還原，輸出保持 `physicalDevice: null`。
 
-使用同一份分支預覽的 [消防局與商場](phone.html)、[警察局到市場](phone.html?route=civic) 或 [航廈到棧橋](phone.html?route=transport)，保持直向，點「開始實走」。測試使用原島的畫布、鍵盤事件與碰撞，量三次往返及移動期的動畫幀間隔。紀錄只留在當前頁面，可複製。幀間隔會包含取樣開銷，無法取得的資料保留 null。另以手指實際操作設備與導覽，記下型號、系統、瀏覽器、觸控遮擋或頓挫。尺寸和像素比無法證明裝置類型。此測試頁不會被島嶼首頁載入。
+開啟同一版本的 [消防局與商場](phone.html)、[警察局到市場](phone.html?route=civic)、[航廈到棧橋](phone.html?route=transport) 或 [醫院到番茄田](phone.html?route=health)，保持直向，點「開始實走」。測試使用原島的畫布、鍵盤事件與碰撞，量三次往返及移動期的動畫幀間隔。紀錄只留在當前頁面，可複製。幀間隔會包含取樣開銷，無法取得的資料保留 null。另以手指實際操作設備與導覽，記下型號、系統、瀏覽器、觸控遮擋或頓挫。尺寸和像素比無法證明裝置類型。此測試頁不會被島嶼首頁載入。

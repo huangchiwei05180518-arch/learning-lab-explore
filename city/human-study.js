@@ -1,19 +1,24 @@
 import {BODY_GUIDES,ORGANS,SYSTEMS} from '../human-body-data.js';
 import {createBodyView} from '../human-body-view.js';
-import {element} from './reading.js';
+import {element} from './reading.js?v=estuary-pilot';
 
-export function humanStudy({viewport,controls,reading,makeButton,focusStage}){
+export function humanStudy({viewport,controls,reading,makeButton,focusStage,studyAssets}){
   const place='教學醫院';
   const stage=element('div',null,{class:'city-body-stage',tabindex:'0','aria-label':'人體模型，可拖曳旋轉'});
-  const preview=element('img',null,{class:'city-body-preview',src:'assets/human/body-front.webp',alt:'人體全身解剖示意'});
+  const preview=element('img',null,{class:'city-body-preview',alt:'人體全身解剖示意'});
   const marker=element('span',null,{class:'city-body-marker','aria-hidden':'true'});
-  marker.hidden=true;
-  stage.append(preview,marker);
+  const loading=element('span','正在載入人體模型…',{class:'city-body-loading'});
+  preview.hidden=marker.hidden=true;
+  stage.append(preview,marker,loading);
   viewport.append(stage);
   const root=element('div',null,{class:'city-study-controls'});
   controls.append(root);
   let view, system='all', organ=null, step=null, request=0, frame=0, playing=false, progress=0;
 
+  let lifetime,camera,flat=false;
+  preview.onload=()=>{
+    if(lifetime&&flat)studyAssets?.(null,true,preview.naturalWidth*preview.naturalHeight*4);
+  };
   function previewImage(){
     preview.src='assets/human/body'+(system==='all'?'':'-'+system)+'-front.webp';
     preview.alt=SYSTEMS[system].name+'平面示意';
@@ -22,7 +27,9 @@ export function humanStudy({viewport,controls,reading,makeButton,focusStage}){
     playing=false;cancelAnimationFrame(frame);
   }
   function failure(){
-    view=undefined;preview.hidden=false;previewImage();
+    if(!lifetime||flat)return;
+    flat=true;request++;view?.dispose();view=undefined;
+    lifetime.abort();loading.hidden=true;preview.hidden=false;previewImage();
     status.textContent='目前顯示平面圖。可用器官及路線按鈕繼續觀察。';
   }
   function setView(focus){
@@ -36,24 +43,25 @@ export function humanStudy({viewport,controls,reading,makeButton,focusStage}){
     else view.focusOrgan(organ);
   }
   async function loadSystem(focus){
-    previewImage();
+    if(flat){previewImage();return;}
     if(!view)return;
     const id=++request, model=view;
     status.textContent='正在載入'+SYSTEMS[system].name+'…';
     try{
       await model.loadSystem(system);
       if(id!==request||view!==model)return;
-      preview.hidden=true;status.textContent='拖曳旋轉，或選器官近看。箭頭顯示流向。';
-      setView(focus);
+      loading.hidden=true;status.textContent='拖曳旋轉，或選器官近看。箭頭顯示流向。';
       model.resize();
+      setView(focus);
+      if(camera){model.setCamera(camera);camera=null;}
     }catch{
       if(id!==request||view!==model)return;
-      view.dispose();failure();
+      failure();
     }
   }
   function chooseOrgan(id){
     if(!SYSTEMS[system].parts.includes(id))return;
-    stop();step=null;organ=id;setView(true);render();
+    stop();camera=null;step=null;organ=id;setView(true);render();
   }
 
   const intro=element('p','選一個器官，或跟著血液和食物走。');
@@ -64,7 +72,7 @@ export function humanStudy({viewport,controls,reading,makeButton,focusStage}){
   root.append(intro,systems,organGroup,details,status);
   const systemChoices=new Map(Object.entries(SYSTEMS).map(([id,item])=>[id,makeButton(item.name,()=>{
     if(system===id)return;
-    stop();system=id;organ=null;step=null;progress=0;render();loadSystem(true);
+    stop();camera=null;system=id;organ=null;step=null;progress=0;render();loadSystem(true);
   })]));
   systems.append(...systemChoices.values());
   const buttonFor=(title,handler)=>makeButton(title,handler);
@@ -122,7 +130,7 @@ export function humanStudy({viewport,controls,reading,makeButton,focusStage}){
     if(focus)title.focus({preventScroll:true});
   }
   function setStep(index){
-    stop();step=index;organ=BODY_GUIDES[system].steps[step].organ;progress=0;
+    stop();camera=null;step=index;organ=BODY_GUIDES[system].steps[step].organ;progress=0;
     setView(true);render(true);
   }
   function animate(button){
@@ -143,12 +151,36 @@ export function humanStudy({viewport,controls,reading,makeButton,focusStage}){
     frame=requestAnimationFrame(tick);
   }
   stage.addEventListener('keydown',event=>{
-    if(!view||!['+','-','='].includes(event.key))return;
-    event.preventDefault();view.zoom(event.key==='-'?1.22:.82);
+    if(view&&event.key==='='){event.preventDefault();view.zoom(.82);}
   });
-  createBodyView(stage,marker,chooseOrgan,()=>{},failure)
-    .then(model=>{view=model;loadSystem(false);}).catch(failure);
+  async function activate(){
+    if(lifetime)return;
+    const controller=lifetime=new AbortController();
+    const {signal}=controller;
+    flat=false;
+    stage.hidden=root.hidden=loading.hidden=false;
+    status.textContent=loading.textContent;
+    focusStage(stage);
+    try{
+      const model=await createBodyView(stage,marker,chooseOrgan,()=>{},()=>{
+        if(lifetime===controller)failure();
+      },{signal,onResources:studyAssets});
+      if(lifetime!==controller||signal.aborted){model.dispose();return;}
+      view=model;
+      await loadSystem(!camera);
+    }catch{if(lifetime===controller)failure();}
+  }
+  function deactivate(){
+    if(!lifetime)return;
+    stop();request++;
+    if(view&&loading.hidden)camera=view.getCamera();
+    const controller=lifetime;
+    lifetime=null;controller.abort();view=undefined;
+    if(flat)studyAssets?.(null);
+    preview.hidden=marker.hidden=stage.hidden=root.hidden=true;
+    preview.removeAttribute('src');
+    render();
+  }
   render();
-  return {activate(){stage.hidden=false;root.hidden=false;view?.resize();focusStage(stage);},
-    deactivate(){stop();stage.hidden=true;root.hidden=true;render();}};
+  return {activate,deactivate};
 }

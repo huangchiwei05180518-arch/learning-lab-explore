@@ -21,7 +21,7 @@ RESOURCE = 'island:residency'
 GUIDE = '#building-visit'
 USE = '#building-use'
 STREETS = {'fire':'fire-station','mall':'shopping-centre','civic':'police-station','market':'market',
-           'air':'aviation-terminal','port':'passenger-pier'}
+           'air':'aviation-terminal','port':'passenger-pier','clinic':'hospital','farm':'garden'}
 
 
 class LocalPages(http.server.BaseHTTPRequestHandler):
@@ -169,7 +169,8 @@ def check_budget(browser, url, width, dpr=1, only=None):
         assert start['gzip'] <= limits['initial'], start
         assert not any('/firehouse.js' in r['url'] or '/mall.js' in r['url']
                        or '/civic.js' in r['url'] or '/market.js' in r['url']
-                       or '/studio.js' in r['url'] or '/terminal.js' in r['url'] or '/harbour.js' in r['url'] for r in baseline)
+                       or '/studio.js' in r['url'] or '/terminal.js' in r['url'] or '/harbour.js' in r['url']
+                       or '/clinic.js' in r['url'] or '/farm.js' in r['url'] for r in baseline)
         assert not any(r['lod'] == 'near' for r in page.evaluate(
             "performance.getEntriesByName('island:residency').at(-1).detail"))
         before = page.evaluate('live.Texture')
@@ -263,6 +264,9 @@ def capture(page, dest, name):
 
 # Expected public stops and equipment, independent from the runtime guide.
 TOURS = {
+    'hospital': ('clinic',13,{3:'checkIn',5:'wheelchair',7:'tracing',8:'film',9:'soap',11:'studyBody'}),
+    'garden': ('farm',13,{3:'seedling',4:'drip',5:'studyLeaf',6:'studyInsects',7:'harvest',8:'drip',9:'rinse',
+                         10:'studyWash',11:'pack',12:'cartLight'}),
     'fire-station': ('fire', 20, {4:'water', 5:'shutter'}),
     'police-station': ('civic', 15, {1:'queue',4:'parcel',5:'crossing',7:'dispatch',9:'kit',11:'communityLight'}),
     'aviation-terminal': ('air',15,{4:'airDesk',5:'airBelt',6:'airBoard',11:'cabinBin',13:'tug'}),
@@ -277,6 +281,32 @@ TOURS = {
 def exercise(page, key):
     use = page.locator(USE)
     assert use.is_visible() and use.get_attribute('data-equipment') == key, key
+    if key.startswith('study'):
+        state=pose(page),page.locator(GUIDE).inner_text(),page.url
+        act(page,'e')
+        if key=='studyBody':
+            page.wait_for_function("document.querySelector('.city-study-controls [role=status]')?.textContent.includes('拖曳')")
+            page.locator('.city-study-return').click()
+            assert not page.locator('.city-body-stage canvas').count()
+        else:
+            view=page.locator('#exhibit[open]')
+            if key=='studyInsects':
+                view.locator('.city-resources').wait_for()
+                assert '天敵' in view.inner_text()
+            else:
+                anchor='page=8' if key=='studyWash' else 'page=1'
+                section=view.locator(f'[id="city-article-{anchor}"]')
+                section.wait_for()
+                settle(page)
+                assert section.evaluate('''s=>{
+                    const d=s.closest('dialog'),r=s.getBoundingClientRect();
+                    return r.top>=d.getBoundingClientRect().top-4&&r.top<d.getBoundingClientRect().bottom-20;
+                }'''),anchor
+            page.locator('#close-exhibit').click()
+        settle(page)
+        assert (pose(page),page.locator(GUIDE).inner_text(),page.url)==state
+        assert use.get_attribute('data-equipment')==key and use.is_visible()
+        return
     previous = use.inner_text()
     act(page, 'e')
     page.wait_for_function("""label=>{

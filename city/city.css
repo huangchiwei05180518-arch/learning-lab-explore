@@ -179,8 +179,10 @@ body:has(.scene.scene-expanded){overflow:hidden}
   .viewer .city-space-ground>canvas{width:min(51vw,155px)}
 }
 .city-body-stage{background:radial-gradient(ellipse at 52% 30%,#416879,#182f40 65%,#152838)}
+.city-body-loading{position:absolute;top:45%;left:50%;transform:translateX(-50%);white-space:nowrap;background:#10283dd9;color:#fff;padding:.55em .85em;border-radius:.4em}
 .viewer .city-body-preview{object-fit:contain;padding:1rem}
-.city-body-marker{position:absolute;border:2px solid #e1e9f0;border-radius:50%;width:15px;height:15px;box-shadow:0 0 0 2px #132538;pointer-events:none}
+.city-body-marker{position:absolute;z-index:1;pointer-events:none;white-space:nowrap;border:1px solid #f0cf97;border-radius:6px;padding:.22rem .5rem;background:#112532f0;color:#fff0dc;font-size:.875rem;font-weight:650}
+.city-body-marker::after{content:"";position:absolute;left:var(--leader-x);top:var(--leader-y);width:var(--leader-length);height:1.5px;background:#f0cf97;transform:rotate(var(--leader-angle));transform-origin:left center}
 .city-space-mode{
   position:absolute;top:68px;left:12px;color:#eff6fe;background:#18293cdd;border:1px solid #9bb2c477;
   padding:4px 9px;border-radius:6px;font-size:.78rem;pointer-events:none
@@ -415,6 +417,7 @@ body:has(.scene.scene-expanded){overflow:hidden}
 }
 
 /* 觀察 remains available in the HUD. Use the existing action slot for walking. */
+.city-studying :is(#building-visit,#building-use){display:none}
 #building-visit:not([hidden]) + #city-place-action{display:none}
 #building-visit{min-height:44px;max-width:calc(100% - 134px);font-size:1rem}
 #building-visit::after{content:'  ›';font-weight:700}

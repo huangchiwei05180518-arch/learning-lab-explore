@@ -1,4 +1,4 @@
-"""Summarise a committed PR plus optional local budget output and trace."""
+"""Measure a change from Git, with optional reproducible budget and crossing evidence."""
 import argparse
 import json
 from pathlib import Path
@@ -63,6 +63,15 @@ def crossing(path):
     loads = [row for row in rows if row['phase'] == 'request']
     if any(row['glAtlas'] or row['near'] or row['build'] for row in releases + loads):
         raise ValueError('Private resources still present at handoff')
+    for row in rows:
+        if row['phase'] in ('study-close', 'release', 'request', 'cancel'):
+            if row.get('study') or row.get('glStudy'):
+                raise ValueError('Study still attached at handoff')
+    if proof.get('route') == 'health':
+        if sum(row['phase'] == 'study-close' for row in rows) != proof['cycles'] + 1:
+            raise ValueError('Missing study round trip')
+        if not any(row.get('study') and row['near'] for row in rows):
+            raise ValueError('Missing the concurrent body and hospital')
     live = None
     for row in rows:
         event, name = row['phase'], row['id']
@@ -89,16 +98,27 @@ def crossing(path):
 
 if __name__ == '__main__':
     args = argparse.ArgumentParser(description=__doc__)
-    args.add_argument('base', help='PR base ref or merge base')
+    args.add_argument('base', help='Previous commit or PR base ref')
     args.add_argument('head', nargs='?', default='HEAD')
     args.add_argument('--budget', type=Path, help='stdout from browser.py budget')
     args.add_argument('--proof', type=Path, help='compact JSON from crossings.py --proof')
+    args.add_argument('--staged', action='store_true', help='Use staged files in place of the head tree')
+    args.add_argument('--record', type=Path, help='Save site sizes and measurements without counting the report itself')
     opts = args.parse_args()
+    if opts.staged and opts.head != 'HEAD':
+        args.error('Use --staged with the current checkout')
     merge_base = git('merge-base', opts.base, opts.head).decode().strip()
-    result = dict(base=merge_base, head=git('rev-parse', opts.head).decode().strip(),
-                  files=files(merge_base, opts.head))
+    head = (git('write-tree') if opts.staged else git('rev-parse', opts.head)).decode().strip()
+    result = dict(base=merge_base, head=head, files=files(merge_base, head))
     if opts.budget:
         result['budget'] = budget(opts.budget)
     if opts.proof:
         result['memory'] = crossing(opts.proof)
+    if opts.record:
+        if not opts.proof or not opts.budget:
+            args.error('--record needs both --budget and --proof for the same site')
+        snapshot = dict(scope='Local Chromium viewport, gzip level 6, bytes', physicalDevice=None,
+                        base=merge_base, site=result['files']['site'],
+                        streets=result['budget'], crossing=result['memory'])
+        opts.record.write_text(json.dumps(snapshot, ensure_ascii=False, indent=2)+'\n')
     print(json.dumps(result, ensure_ascii=False, indent=2))

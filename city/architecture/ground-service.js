@@ -1,20 +1,10 @@
 import {vehicles} from '../airport-landside.js?v=city-airport-landside-1';
-import {vehicleRig} from './vehicle.js';
+import {vehicleRig,axles} from './vehicle.js';
 import {luggage,skin} from './transport-studio.js';
 
 const teal=0x167770,ivory=0xfff7df,ink=0x243748,steel=0x80939b,glass=0x8cb6c3,
-  lamp=0xffecd0,amber=0xf1ac3f,tyre=0x242b32;
+  lamp=0xffecd0,amber=0xf1ac3f;
 const half=Math.PI/2;
-function axles(xs,zs,r,w){
-  return zs.flatMap(z=>xs.map(x=>({x,y:r,z,radius:r,steers:z>0,
-    draw({tube}){
-      tube(tyre,[-w,r*.006,0],[w,r*.006,0],r,r,14);
-      tube(steel,[-w-.009,0,0],[w+.009,0,0],r*.641,r*.641,12);
-      tube(ink,[-w-.019,0,0],[w+.019,0,0],r*.387,r*.387,9);
-    }
-  })));
-}
-
 function hatchback(s){
   const {soft,box,tube,ring,pane}=s;
   const profiles=[[-1.717,.601,.749],[-1.499,.804,.927],[-.71,.88,.948],

@@ -11,7 +11,7 @@ import os
 from pathlib import Path
 import shutil
 from playwright.sync_api import sync_playwright
-from browser import server, new_page, choose, plaza, visible_controls, settle, pose, GUIDE
+from browser import server, new_page, choose, plaza, visible_controls, settle, pose, GUIDE, USE, act
 
 
 # Every memory event is retained in this test page only. Recording marks instead
@@ -21,12 +21,18 @@ INSTRUMENT = """{
  const records=window.crossings=[];
  const changes=window.assets={buffers:0,maxBuffers:0,maps:0,maxMaps:0,peak:0,heap:0};
  const gl=WebGL2RenderingContext.prototype;
- const memory=new WeakMap(),bound=new Map();
+ const memory=new WeakMap(),bindings=new WeakMap();
+ const study=gl=>gl.canvas.parentElement?.classList.contains('city-body-stage');
+ let studyBytes=0;
+ function bound(ctx){
+    if(!bindings.has(ctx))bindings.set(ctx,new Map());
+    return bindings.get(ctx);
+ }
  function trace(name,fn){
     const before=gl[name];
     gl[name]=function(...args){
       const result=before.apply(this,args);
-      if(this.canvas.id==='world')fn(this,...args);
+      if(this.canvas.id==='world'||study(this))fn(this,...args);
       return result;
     }
  }
@@ -38,15 +44,18 @@ INSTRUMENT = """{
     changes.maxMaps=Math.max(changes.maxMaps,changes.maps);
     changes.peak=Math.max(changes.peak,changes.buffers+changes.maps);
  }
- trace('bindBuffer',(_,target,obj)=>bound.set(target,obj));
- trace('bufferData',(_,target,src,usage,offset=0,len=0)=>{
+ trace('bindBuffer',(ctx,target,obj)=>bound(ctx).set(target,obj));
+ trace('bufferData',(ctx,target,src,usage,offset=0,len=0)=>{
     const bytes=typeof src==='number'?src:len?len*(src.BYTES_PER_ELEMENT||1):
       src.byteLength-offset*(src.BYTES_PER_ELEMENT||1);
-    size(bound.get(target),'buffers',bytes);
+    const buffer=bound(ctx).get(target);
+    if(buffer&&study(ctx))studyBytes+=bytes-(memory.get(buffer)||0);
+    size(buffer,'buffers',bytes);
  });
- trace('deleteBuffer',(_,obj)=>{
+ trace('deleteBuffer',(ctx,obj)=>{
+    if(study(ctx))studyBytes-=memory.get(obj)||0;
     size(obj,'buffers',0);
-    for(const [target,b] of bound)if(b===obj)bound.delete(target);
+    for(const [target,b] of bound(ctx))if(b===obj)bound(ctx).delete(target);
  });
  // Count the actual packed atlas allocations including mip levels. Exclude
  // render targets, which are never RGB5_A1. No retained JS object references.
@@ -68,7 +77,8 @@ INSTRUMENT = """{
  performance.mark=(name,options)=>{
    const m=mark(name,options);
    if(name==='island:memory')records.push({ms:+m.startTime.toFixed(3),...m.detail,
-     glAtlas:changes.maps,glBuffer:changes.buffers,js:performance.memory?.usedJSHeapSize??null});
+     study:performance.getEntriesByName('island:residency').at(-1)?.detail.find(d=>d.id==='human-study')?.total||0,
+     glStudy:studyBytes,glAtlas:changes.maps,glBuffer:changes.buffers,js:performance.memory?.usedJSHeapSize??null});
    if(name==='island:residency'&&m.detail.filter(r=>r.lod==='near').length>1)changes.overlap=true;
    return m;
  };
@@ -103,8 +113,8 @@ def stride(page, key, goal, heading=1):
 
 
 def walk_course(page, plan, cycles, legs):
-    # The terminal faces south. Let each orthogonal leg end on an actual
-    # keyup frame. The final point is over water on the raised deck.
+    # Evaluate both directions with real keyup frames. A deck endpoint
+    # must remain above the water on every visit.
     points=plan['waypoints']
     heading=plan['heading']
     for target in plan['approach']+[points[0]]+(points[1:]+points[-2::-1])*cycles:
@@ -126,7 +136,18 @@ def walk_course(page, plan, cycles, legs):
             entered(page,target[2])
             actual=page.locator('#location').inner_text()
             assert target[3] in actual, (target,actual,current)
-        if target==points[-1]:
+        if len(target)>4 and target[4]=='studyBody':
+            assert page.locator(USE).get_attribute('data-equipment')=='studyBody'
+            before=page.locator(GUIDE).inner_text()
+            act(page,'e')
+            page.wait_for_function("document.querySelector('.city-study-controls [role=status]')?.textContent.includes('拖曳')")
+            settle(page)
+            assert page.evaluate("performance.getEntriesByName('island:residency').at(-1).detail.some(d=>d.id==='human-study'&&d.total>0)")
+            page.locator('.city-study-return').click()
+            settle(page)
+            assert page.locator(GUIDE).inner_text()==before and pose(page)==current
+            assert not page.locator('.city-body-stage canvas').count()
+        if plan.get('deck') and target==points[-1]:
             assert current['elevation']>.5, current
 
 
@@ -201,6 +222,8 @@ def compact_trace(summary,marks):
     # One line per event for PR review. --output preserves full precision
     # and the intermediate stride endpoints as well.
     fields="ms phase id x z total base local far near build glAtlas glBuffer js".split()
+    if any(r.get('study') for r in marks):
+        fields.extend(['study','glStudy'])  # subsets of local and glBuffer respectively
     meta=dict(scope="Chromium viewport simulation",physicalDevice=None,
               units="bytes, ms, island coordinates",columns=fields,
               **{k:summary[k] for k in ('browser','width','dpr','software','route','cycles','events','limit','allocations')})
@@ -253,6 +276,12 @@ def traverse(browser,url,width,dpr,cycles,software,output,proof=None,route='fire
     if not software:
         assert allocations['maxMaps']>0 and allocations['maxBuffers']>0,allocations
     transitions(marks)
+    for mark in marks:
+        if mark['phase'] in ['study-close','release','request']:
+            assert not mark['study'] and not mark['glStudy'],mark
+    if route=='health':
+        assert sum(r['phase']=='study-close' for r in marks)==cycles+1
+        assert any(r['study'] and r['near'] for r in marks)
     ready=[r['id'] for r in marks if r['phase']=='ready']
     assert ready==expected,ready
     assert all(r['base']>0 for r in marks)
@@ -276,7 +305,7 @@ if __name__=='__main__':
     args=argparse.ArgumentParser(description=__doc__)
     args.add_argument('--width',type=int,default=390)
     args.add_argument('--dpr',type=float,default=2)
-    args.add_argument('--route',choices=['fire','civic','transport'],default='fire')
+    args.add_argument('--route',choices=[k for k,p in json.loads(Path(__file__).with_name('frontage.json').read_text()).items() if 'blocks' in p],default='fire')
     args.add_argument('--cycles',type=int,default=3)
     args.add_argument('--software',action='store_true')
     args.add_argument('--output',type=Path)

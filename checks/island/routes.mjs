@@ -16,7 +16,10 @@ import {vehicles,airPoles,airCounter,airBelt,airBoard,section} from '../../city/
 import {pierPlane,pierIn,pierHeight,pierFloor} from '../../city/passenger-pier.js?v=city-passenger-service-1';
 import {ferryPose,hallPosts,benches,ferryCounter,passageChart,helm} from '../../city/passenger-service.js?v=city-passenger-service-1';
 import {walkingHeight} from '../../city/terrain.js?v=city-seabed-2';
-import {civic,marketSite,frontage,airfield,harbour,parkedAt} from '../../city/architecture/sites.js';
+import {cartPose,plants,tables} from '../../city/architecture/farm-plan.js';
+import {clinicPoints} from '../../city/hospital-lobby.js';
+import {fixtureAt as medical} from '../../city/architecture/clinic.js';
+import {civic,marketSite,frontage,airfield,harbour,clinic,farm,parkedAt} from '../../city/architecture/sites.js';
 import {market} from '../../city/neighborhood-market.js';
 import {rainCourt} from '../../city/rain-court.js';
 import {fireEngine} from '../../city/architecture/fire-engine.js';
@@ -38,7 +41,7 @@ const origin={
   market:[...market.entry,0],
   cafe:[2.23,34.884,0]
 };
-const required={'aviation-terminal':'航空交通區','passenger-pier':'客運棧橋','police-station':'警察局','fire-station':'消防局','shopping-centre':'購物中心',cinema:'電影院','clothing-shop':'服飾店'};
+const required={hospital:'教學醫院',garden:'番茄田','aviation-terminal':'航空交通區','passenger-pier':'客運棧橋','police-station':'警察局','fire-station':'消防局','shopping-centre':'購物中心',cinema:'電影院','clothing-shop':'服飾店'};
 for(const [id,name] of Object.entries(required)){
   const record=districtById.get(id);
   assert.equal(record.name,name);
@@ -274,6 +277,19 @@ assert.ok(!canWalk(-39.01,31.739)&&!canWalk(-41.27,29.048),'passed through civic
   for(let j=-26;j<=26;j++)assert.ok(canWalk(...section.world(0,j/10)),'blocked cabin aisle');
 }
 
+// Both reworked locations share one connector and still have the original
+// 15 planting places. Test both directions with the real obstacle resolver.
+assert.equal(plants.length,15);
+for(const point of clinicPoints)assert.ok(!canWalk(...clinic.world(...point.position)),point.id);
+for(const point of tables)assert.ok(!canWalk(...farm.world(...point.position)),point.id);
+for(const plant of plants)assert.ok(!canWalk(...farm.world(plant.x,plant.z)));
+for(const post of [...farm.trellis,...farm.canopy])assert.ok(!canWalk(...farm.world(...post)));
+for(const x of [-1.6,1.6])for(let z=-3.2;z<3.2;z+=.03)assert.ok(canWalk(...farm.world(x,z)),[x,z]);
+for(let z=7.39;z<20.65;z+=.025)assert.ok(canWalk(-25,z),'lane blocked at '+z);
+const desk=clinicPoints.find(p=>p.id==='admission');
+const [x,z,yaw]=clinic.pose(desk.views[0]);
+assert.equal(medical({x,z,yaw})[0],'checkIn');
+assert.equal(medical({x,z,yaw:yaw+Math.PI}),null);
 function checkCraft(group,craft){
   for(const [id,pose] of craft){
     const root=group.getObjectByName(id);
@@ -320,6 +336,7 @@ for(const block of blocks.filter(b=>b.preview)){
     const anchor=key=>group.getObjectByName(key).getWorldPosition(new T.Vector3());
     assert.ok(anchor('coupler').distanceTo(anchor('drawbar'))<.001);
   }
+  if(block.site===farm)checkCraft(group,[['farm-carrier',cartPose]]);
   if(block.site===harbour)checkCraft(group,[['passenger-ferry',ferryPose]]);
   const anchors=block.site===civic?dutyAnchors:block.site===marketSite?marketDuty:mod.duty;
   if(anchors){

@@ -716,7 +716,7 @@ else if(saved?.mode==='still' && rooms[saved.hall])showState({mode:'still',hall:
 (async()=>{
   try{
     const {startWalk}=await import('./walk.js?v=island-streets-1');
-    engine=startWalk(canvas,showState,lose3D,{cards:expansion.cards,onProjection:expansion.project,onPose:reportWorldPose,fixedExperiment:focused});
+    engine=startWalk(canvas,showState,lose3D,{cards:expansion.cards,onProjection:expansion.project,onPose:reportWorldPose,onStudy:expansion.openAtFixture,fixedExperiment:focused});
     if(observationEntry&&state.district===observationEntry.id)engine.setWater(observationEntry.id,initialWater);
     if(worldEntry&&!interacted){
       if(!engine.restore({mode:'walk',...stationCourt}))engine.go('old-taichung-station');

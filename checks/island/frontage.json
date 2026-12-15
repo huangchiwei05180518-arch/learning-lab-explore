@@ -20,7 +20,21 @@
     "title": "警察局經消防局、商場到市場往返",
     "sidewalk": 39.92
   },
+  "health": {
+    "place": "hospital",
+    "start": "教學醫院",
+    "title": "教學醫院經步道到番茄田往返",
+    "blocks": ["clinic", "farm"],
+    "heading": 1,
+    "approach": [[-25,9.58]],
+    "waypoints": [
+      [-25,7.43,"clinic","衛教大廳","studyBody"],
+      [-25,11],[-25,18],[-25,20.67,"farm","番茄田"],
+      [-23.41,20.67],[-23.41,24,"farm","番茄田"],[-23.41,27.34,"farm","番茄田"]
+    ]
+  },
   "transport": {
+    "deck": true,
     "place": "aviation-terminal",
     "start": "航空交通區",
     "title": "航廈經商場到客運棧橋往返",

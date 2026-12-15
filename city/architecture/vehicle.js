@@ -33,6 +33,17 @@ export function contactPatch(side,length){
   return mesh;
 }
 
+export function axles(xs,zs,r,w){
+  const tyre=0x242b32,steel=0x80939b,ink=0x243748;
+  return zs.flatMap(z=>xs.map(x=>({x,y:r,z,radius:r,steers:z>0,
+    draw({tube}){
+      tube(tyre,[-w,r*.006,0],[w,r*.006,0],r,r,14);
+      tube(steel,[-w-.009,0,0],[w+.009,0,0],r*.641,r*.641,12);
+      tube(ink,[-w-.019,0,0],[w+.019,0,0],r*.387,r*.387,9);
+    }
+  })));
+}
+
 // +Z forward, +Y up. Wheels turn about their hubs, steering is a parent
 // transform. The seat camera and light/sound mounts travel with the cab.
 export function vehicleRig(name,scale,pose,body,wheels,driver=[.365,1.585,1.354],wheelbase=2.718){

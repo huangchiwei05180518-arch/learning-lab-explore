@@ -18,6 +18,12 @@ export function fixture(id,[x,y,z,heading],footprint,{actions={},views=[],ports=
   };
 }
 
+// Use the actual sight line for free-standing displays that can be seen
+// from either side. Works in the coordinate frame of the room or the street.
+export function inSight({x,z,yaw=0},[u,v],cone=.57){
+  return (x-u)*Math.sin(yaw)+(z-v)*Math.cos(yaw)>=cone*Math.hypot(u-x,v-z);
+}
+
 // Where adjacent reach zones overlap, use the counter facing the visitor.
 // Transform yaw into plan coordinates before scoring a rotated building.
 export function facingControl(controls,{x,z,yaw=0}){

@@ -158,7 +158,30 @@ export const harbour=defineSite({
   entrances:{'passenger-pier':[95.7,60.3,-Math.PI/2,-.03]},
   roof:0,roofs:[[88.55,96.12,53.98,62.45,4.67],[111.65,122.45,53.23,58.23,5.37],[96.48,118.38,59.3,61.3,1.71]]
 });
-export const sites=[fire,mall,civic,marketSite,airfield,harbour];
+// North and south ends of the same campus lane. Child coordinates stay
+// relative to their own front doors. Plan changes do not edit lesson data.
+export const healthLane=defineSite({
+  id:'health-lane',origin:[0,0],position:[-25,8],heading:0,scale:1,
+  footprint:[-6.09,10.5,-6.96,21],paths:[[-1.325,10.5,.6,4],[-1.325,1.325,4,10.875]]
+});
+export const clinic=defineSite({
+  id:'clinic',parent:healthLane,origin:[0,0],position:[0,0],heading:0,scale:1,
+  footprint:[-5.383,5.383,-6.774,2.462],approach:[-5.719,5.721,-6.911,6.141],
+  enclosure:[-5.014,5.014,-6.388,.826],front:.82,door:[-1.4,1.4],
+  roof:5.032,roofs:[],entrances:{hospital:[0,3,0,.161]},
+  openings:[[-5.18,.36,.66,5.18,3.782,1.958],[-5.33,.86,-5.9,-4.944,3.383,-.364],
+    [4.944,.86,-5.9,5.33,3.383,-.364],[-3.188,.848,-6.638,3.188,3.787,-6.311]]
+});
+export const farm=defineSite({
+  id:'farm',parent:healthLane,origin:[0,0],position:[0,16],heading:0,scale:1,
+  footprint:[-5.5,6,-5.125,4.97],approach:[-5.631,6.063,-6.228,5.095],
+  roof:0,roofs:[[-4.476,4.447,-3.341,3.2,3.793],[-5.42,5.827,-5.087,-3.221,3.02]],
+  entrances:{garden:[0,4.338,0,.192]},
+  beds:[-3.2,0,3.2].map(x=>[x-.867,x+.867,-2.488,2.498]),
+  trellis:[-4.253,-1.058,1.058,4.247].flatMap(x=>[-2.648,0,2.648].map(z=>[x,z])),
+  canopy:[-5.18,5.628].flatMap(x=>[-4.858,-3.416].map(z=>[x,z]))
+});
+export const sites=[fire,mall,civic,marketSite,airfield,harbour,clinic,farm];
 export const siteFor=new Map(sites.flatMap(s=>Object.keys(s.entrances).map(id=>[id,s])));
 export const street={
   road:frontage.road,sidewalks:frontage.sidewalks,

@@ -1,0 +1,60 @@
+import {clinic as site} from './sites.js';
+import {contains} from './mall-plan.js';
+import {facingControl,inSight} from './fixtures.js';
+import {clinicDesk,torso,bed,imaging,wash,clinicSeats,chair,clinicPoints} from '../hospital-lobby.js?v=city-hospital-lobby-1';
+import {workPoints} from './transport-studio.js';
+import {studio} from './studio.js';
+import {pavilion,reception,waiting} from './clinic-hall.js';
+import {anatomy,examRoom,teachingRoom} from './clinic-equipment.js';
+
+export const duty=[
+  ...clinicPoints.flatMap(device=>device.ports),
+  ['drop-off',.87,.171,3.467],['dispatch-lane',-1.536,.146,1.943]
+];
+export function* build(list){
+  for(const draw of [pavilion,reception,waiting,anatomy,examRoom,teachingRoom]){
+    const s=studio(list);
+    draw(s);s.finish();
+    yield;
+  }
+  workPoints(list,'clinic-duty',duty);
+}
+const study=['studyBody','操作人體模型'];
+const controls=[
+  [clinicDesk,'checkIn','報到看叫號','收回號碼單'],
+  [bed,'tracing','看監視器示範','收起示範'],
+  [imaging,'film','點亮觀片燈箱','關閉燈箱'],
+  [wash,'soap','按壓洗手乳','沖淨泡沫'],
+  [chair,'wheelchair','展開腳踏板','收合腳踏板'],
+  [torso,...study]
+];
+export function fixtureAt(place){
+  const local=site.locate(place);
+  if(!contains(local.x,local.z,site.approach))return null;
+  const nearby=controls.filter(([d])=>inSight(local,d.position));
+  const direct=facingControl(nearby,local);
+  if(direct)return direct;
+  // Direct access from the open entry. Don't offer a display behind a wall.
+  return Math.abs(local.x)<site.door[1]&&local.z>-.992&&inSight(local,torso.position,.81)?study:null;
+}
+export const walks=[site.route({
+  id:'hospital',near:({x,z})=>contains(x,z,site.approach),
+  via:[[0,1.913],[0,.546],[0,-.901],[-1.636,-.728],[-1.579,-2.281],[-1.607,-3.687],
+    [-3.021,-3.893],[-4.714,-3.723],[-4.721,-1.608],[0,-3.873],[1.588,-3.841],
+    [3.036,-4.038],[1.535,-1.288],[1.532,-.742],[3.457,-.632]],
+  stops:[
+    ['退到街邊看正門',.108,5.482,.022,.149],
+    ['沿青綠線進大廳',0,-.515,0,.017],
+    ['走到報到櫃台',...clinicDesk.views[0]],
+    ['看候診區與叫號',...clinicSeats.views[0]],
+    ['到輪椅停放處',...chair.views[0]],
+    ['進診間看病床',...bed.views[0]],
+    ['近看床邊監視器',...bed.views[1]],
+    ['到觀片台',...imaging.views[0]],
+    ['觀察洗手台',...wash.views[0]],
+    ['從側面看人體',...torso.views[1]],
+    ['正面看人體模型',...torso.views[0]],
+    ['循金黃箭頭出門',0,-1.277,Math.PI,-.208],
+    ['從街上回望大廳',...site.entrances.hospital]
+  ]
+})];

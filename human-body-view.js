@@ -29,14 +29,17 @@ function makeFlow(entry) {
     group.add(arrow);
   }
   const tracer = new THREE.Mesh(new THREE.SphereGeometry(.009, 12, 10),
-    new THREE.MeshBasicMaterial({color: entry.color, depthTest: false, depthWrite: false}));
+    new THREE.MeshBasicMaterial({color: entry.color, transparent:true, depthTest: false, depthWrite: false}));
   tracer.visible = false;
   tracer.renderOrder = 13;
   group.add(tracer);
   return {group, path, material, tracer};
 }
 
-export async function createBodyView(container, marker, onPick, onCamera, onFailure) {
+// Plain body page and the island use the same model. A temporary exhibit can
+// cancel downloads and account for geometry without taking ownership of it.
+export async function createBodyView(container, marker, onPick, onCamera, onFailure, {signal, onResources} = {}) {
+  signal?.throwIfAborted();
   const webglCanvas = document.createElement('canvas');
   const options = {alpha:true, antialias:true, powerPreference:'low-power'};
   const context = webglCanvas.getContext('webgl2', options);
@@ -49,6 +52,7 @@ export async function createBodyView(container, marker, onPick, onCamera, onFail
     renderer.toneMappingExposure = 1.18;
   } else {
     const {HumanCanvasRenderer} = await import('./human-canvas-renderer.js');
+    signal?.throwIfAborted();
     renderer = new HumanCanvasRenderer();
   }
   container.dataset.renderer = context ? 'webgl' : 'canvas';
@@ -83,6 +87,21 @@ export async function createBodyView(container, marker, onPick, onCamera, onFail
   let viewportHeight = 0;
   let frame = 0;
   let destroyed = false;
+  let pendingBytes = 0;
+
+  function report() {
+    if (!onResources || destroyed) return;
+    // The alternate canvas renderer owns five RGBA-sized buffers and
+    // four float components per projected vertex, including cached meshes.
+    let scratch = pendingBytes;
+    if (!context) {
+      scratch += canvas.width * canvas.height * 20;
+      scene.traverse(object => {
+        if (object.isMesh) scratch += object.geometry.attributes.position.count * 16;
+      });
+    }
+    onResources(scene, !context, scratch);
+  }
 
   function getCamera() { return [...camera.position.toArray(), ...controls.target.toArray()]; }
 
@@ -165,12 +184,15 @@ export async function createBodyView(container, marker, onPick, onCamera, onFail
 
   function resize() {
     const {clientWidth: width, clientHeight: height} = container;
-    if (!width || !height) return;
+    if (destroyed || !width || !height) return;
     const changed = camera.aspect !== width / height || viewportHeight !== height;
     viewportHeight = height;
     camera.aspect = width / height;
     camera.updateProjectionMatrix();
     renderer.setSize(width, height, false);
+    if (changed && onResources) {
+      try { report(); } catch { dispose(); onFailure(); return; }
+    }
     if (changed && focusBounds(framedBounds)) onCamera();
     schedule();
   }
@@ -217,7 +239,13 @@ export async function createBodyView(container, marker, onPick, onCamera, onFail
       mesh.visible = visible;
       mesh.material.opacity = opacity;
       // Keep the selection at full opacity and draw it after the translucent surroundings.
-      mesh.material.transparent = opacity < 1 || foreground;
+      // Three compiles OPAQUE into the shader. Switching from the full body
+      // to a cutaway must use the same shader as reopening the cutaway.
+      const transparent = opacity < 1 || foreground;
+      if (mesh.material.transparent !== transparent) {
+        mesh.material.transparent = transparent;
+        mesh.material.needsUpdate = true;
+      }
       mesh.material.depthWrite = opacity === 1;
       mesh.material.emissive.setHex(selected ? 0xffb29b : 0x000000);
       mesh.material.emissiveIntensity = selected ? .35 : 0;
@@ -232,9 +260,22 @@ export async function createBodyView(container, marker, onPick, onCamera, onFail
     schedule();
   }
 
+  async function source(file) {
+    if (!signal) return loader.loadAsync(base + file);
+    const response = await fetch(base + file, {signal});
+    if (!response.ok) throw new Error('Unable to load ' + file);
+    const bytes = await response.arrayBuffer();
+    signal.throwIfAborted();
+    pendingBytes += bytes.byteLength;
+    report();
+    // Keep the input in the meter until its decoded geometry is registered.
+    return {scene:(await loader.parseAsync(bytes, base)).scene, size:bytes.byteLength};
+  }
+
   function load(file) {
     if (models.has(file)) return models.get(file);
-    const promise = loader.loadAsync(base + file).then(gltf => {
+    const promise = source(file).then(gltf => {
+      if (destroyed) { release(gltf.scene); return; }
       gltf.scene.traverse(mesh => {
         if (!mesh.isMesh) return;
         if (!Object.hasOwn(ORGANS, mesh.name) && mesh.name !== 'body') return;
@@ -249,6 +290,8 @@ export async function createBodyView(container, marker, onPick, onCamera, onFail
         parts.set(mesh.name, mesh);
       });
       scene.add(gltf.scene);
+      report();
+      if (gltf.size) { pendingBytes -= gltf.size; report(); }
       tuneParts();
     });
     models.set(file, promise);
@@ -289,7 +332,7 @@ export async function createBodyView(container, marker, onPick, onCamera, onFail
     manualCameraChanged();
   }
 
-  container.addEventListener('keydown', event => {
+  function keydown(event) {
     const direction = {
       ArrowLeft: [-.19, 0], ArrowRight: [.19, 0], ArrowUp: [0, -.16], ArrowDown: [0, .16]
     }[event.key];
@@ -300,27 +343,56 @@ export async function createBodyView(container, marker, onPick, onCamera, onFail
       event.preventDefault();
       zoom(event.key === '+' ? .8 : 1.25);
     }
-  });
+  }
+  container.addEventListener('keydown', keydown);
 
+  function release(root) {
+    // Arrows share one geometry. Disposing the renderer alone does not
+    // dispose application buffers or unlink meshes from late GLB loads.
+    const owned = new Set();
+    root.traverse(item => {
+      if (!item.isMesh) return;
+      owned.add(item.geometry);
+      for (const material of [item.material].flat()) {
+        owned.add(material);
+        if (material.map) owned.add(material.map);
+      }
+    });
+    for (const resource of owned) resource.dispose();
+    root.clear();
+  }
   function dispose() {
+    if (destroyed) return;
     destroyed = true;
+    signal?.removeEventListener('abort', dispose);
+    container.removeEventListener('keydown', keydown);
+    canvas.removeEventListener('webglcontextlost', lost);
     cancelAnimationFrame(frame);
     resizeObserver.disconnect();
     controls.dispose();
+    release(scene);
+    models.clear(); parts.clear(); boundsByPart.clear();
     renderer.dispose();
+    if (context && !context.isContextLost()) renderer.forceContextLoss?.();
+    canvas.width = canvas.height = 1;
     canvas.remove();
+    marker.hidden = true;
+    onResources?.(null);
   }
-
-  canvas.addEventListener('webglcontextlost', event => {
+  function lost(event) {
     event.preventDefault();
     dispose();
     onFailure();
-  }, {once: true});
+  }
+  signal?.addEventListener('abort', dispose, {once:true});
+  canvas.addEventListener('webglcontextlost', lost, {once:true});
   setCamera(fullCamera);
   resize();
 
   try {
+    signal?.throwIfAborted();
     await load('model-outline.glb');
+    signal?.throwIfAborted();
   } catch (error) {
     dispose();
     throw error;

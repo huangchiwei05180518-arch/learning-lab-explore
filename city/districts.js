@@ -1,4 +1,5 @@
-import {mall,civic,marketSite,airfield} from './architecture/sites.js';
+import {gardenBlocked,gardenEntry} from './architecture/farm-plan.js';
+import {mall,civic,marketSite,airfield,clinic,farm,healthLane} from './architecture/sites.js';
 import {civicOutsideBlocked} from './architecture/civic-plan.js';
 import {fireStreet} from './architecture/fire-plan.js';
 import {hospitalLobby,hospitalBlocked} from './hospital-lobby.js?v=city-hospital-lobby-1';
@@ -54,7 +55,7 @@ const landmarks = [
     summary:'虛構的公共衛教大廳。進門看人體模型，跟著血液或食物走一趟。'},
   {id:'observatory', name:'觀月台', kind:'space', x:moonDeck.x,z:moonDeck.z, entry:[moonDeck.entryX,moonDeck.z,-Math.PI/2,.02],
     summary:'從步道走到東側的露天觀月台，觀察月相，再飛到太空看地月軌道和太陽系。'},
-  {id:'garden', name:'番茄田', kind:'agriculture', x:-25,z:24, entry:[-25,28,0,-.1],
+  {id:'garden', name:'番茄田', kind:'agriculture', x:farm.position[0],z:farm.position[1], entry:gardenEntry,
     summary:'從番茄葉上的線索，閱讀田間管理和蔬果清洗。'}
 ];
 
@@ -66,6 +67,8 @@ export function districtAt(x,z) {
   if(civic.within(x,z,civic.approach))return districtById.get('police-station');
   if(marketSite.within(x,z,marketSite.approach))return districtById.get('clothing-shop');
   if(fireStreet(x,z))return districtById.get('fire-station');
+  if(clinic.within(x,z,clinic.approach))return districtById.get('hospital');
+  if(farm.within(x,z,farm.approach))return districtById.get('garden');
   if(pierNearby(x,z))return passengerPier;
   if(airfield.within(x,z,airfield.approach))return districtById.get('aviation-terminal');
   if(waferNearby(x,z))return waferHall;
@@ -150,7 +153,8 @@ const alpineRocks=Array.from({length:9},(_,i)=>[alpine.x-6+i*1.5,alpine.z-4+i%3*
 export function canWalkExtended(x,z) {
   if(Math.abs(x-alpine.x)<8&&Math.abs(z-alpine.z+2.2)<3.5
     &&alpineRocks.some(([cx,cz])=>((x-cx)/1.84)**2+((z-cz)/1.64)**2<=1))return false;
-  if(civicOutsideBlocked(x,z)||hospitalBlocked(x,z)||courtBlocked(x,z)||marketBlocked(x,z)||serviceObstacle(x,z)||forecourtRestBlocked(x,z))return false;
+  if(civicOutsideBlocked(x,z)||hospitalBlocked(x,z)||gardenBlocked(x,z)||courtBlocked(x,z)||marketBlocked(x,z)||serviceObstacle(x,z)||forecourtRestBlocked(x,z))return false;
+  if(clinic.within(x,z)||farm.within(x,z)||healthLane.paths.some(p=>healthLane.within(x,z,p)))return true;
   const metro=metroFoot(x,z);if(metro!==null)return metro;
   const wafer=waferWalkDecision(x,z);if(wafer!==null)return wafer;
   const power=powerWalkDecision(x,z);if(power!==null)return power;

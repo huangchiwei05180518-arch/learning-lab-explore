@@ -1,5 +1,5 @@
 import {units} from './fire-plan.js';
-import {fire,mall,civic,marketSite,airfield,harbour} from './sites.js';
+import {fire,mall,civic,marketSite,airfield,harbour,clinic,farm} from './sites.js';
 import {vehicles,section} from '../airport-landside.js?v=city-airport-landside-1';
 import {ferryPose} from '../passenger-service.js?v=city-passenger-service-1';
 import {pierPlane} from '../passenger-pier.js?v=city-passenger-service-1';
@@ -79,6 +79,27 @@ function portSilhouette(b){
   b.box(0x427e8f,ferryPose.x+.38,2.127,ferryPose.z,5.963,.767,3.464);
 }
 
+function clinicSilhouette(b){
+  b.box(0xdddccf,0,1.944,-2.827,10.34,3.935,7.608);
+  b.box(0x417373,0,2.183,.997,9.442,2.847,.097);
+  b.box(0x286661,0,3.338,1.603,10.547,.587,1.533);
+  b.box(0x163f4d,0,4.111,-2.795,10.633,.283,7.79);
+  b.box(0xe6eee3,0,4.413,-2.476,3.902,.547,5.649);
+  for(const [w,h] of [[.798,.232],[.232,.798]])b.box(0xa43d38,0,3.727,2.404,w,h,.06);
+}
+function farmSilhouette(b){
+  const [l,r,n,f]=farm.footprint;
+  b.box(0xe6dabc,(l+r)/2,.021,(n+f)/2,r-l,.211,f-n);
+  b.box(0x287b6a,.19,2.63,-4.139,11.086,.281,1.746);
+  for(const [x,z] of farm.trellis)b.box(0x66887a,x,1.372,z,.076,2.556,.076);
+  for(const [a,bx,c,d] of farm.beds){
+    const x=(a+bx)/2;
+    b.box(0xaf6e45,x,.336,0,bx-a,.409,d-c);
+    b.box(0x4d7e49,x,1.131,0,.837,1.261,d-c-.312);
+    for(const z of [c,0,d])b.ball(0xe06340,x,1.344,z,.157,.146,.157);
+  }
+}
+
 // A block owns scenery only. Place IDs, visits, running experiments, door
 // positions and player collision stay available independently of its LOD.
 export const blocks=[
@@ -94,6 +115,10 @@ export const blocks=[
     load:()=>import('./terminal.js')},
   {id:harbour.id,site:harbour,places:Object.keys(harbour.entrances),preview:portSilhouette,
     load:()=>import('./harbour.js')},
+  {id:clinic.id,site:clinic,places:Object.keys(clinic.entrances),preview:clinicSilhouette,
+    load:()=>import('./clinic.js')},
+  {id:farm.id,site:farm,places:Object.keys(farm.entrances),preview:farmSilhouette,
+    load:()=>import('./farm.js')},
   {id:'rail',places:[],bounds:[-109,-63,37,57],range:18,
     load:()=>import('../geography-scene.js?v=landmark-catalog-2').then(m=>m.makeTaichungStationExtension)}
 ];

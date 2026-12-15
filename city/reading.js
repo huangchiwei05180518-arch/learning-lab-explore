@@ -43,8 +43,12 @@ export function cityReading({body,title,hall,dialog,back,close,showDialog,cards,
   function link(label,href){
     return element('a',label,{href,target:'_blank',rel:'noopener noreferrer'});
   }
-  // Keep a failed or slow estuary photograph readable even in the enlarged view.
+  // Keep the credit, original link and full image on the source article.
+  // A third value is an optional small copy for the in-scene reader.
   const photoSizes=new Map([
+    ['assets/pesticide-garden.jpg',[1400,1236,'city/pesticide-garden.webp']],
+    ['assets/pesticide-parasitoid.jpg',[1400,1050,'city/pesticide-parasitoid.webp']],
+    ['assets/pesticide-tomatoes.jpg',[1400,927,'city/pesticide-tomatoes.webp']],
     ['assets/coast-barnacles.jpg',[3872,2592]],
     ['assets/eco-oak.jpg',[2048,1536]],
     ['assets/card-radio-telescope.jpg',[1733,1920]],
@@ -56,6 +60,8 @@ export function cityReading({body,title,hall,dialog,back,close,showDialog,cards,
     const status=element('div',null,{role:'status',style:'display:grid;place-items:center;gap:.5rem;min-height:9rem;padding:.75rem;background:#e6eeeb;color:#173d35;border-radius:.5rem;text-align:center'});
     const retry=button('重新載入圖片',loadPhoto);
     box.append(status);
+    const [width,height,preview]=photoSizes.get(asset.path)||[];
+    if(preview)status.style.aspectRatio=width+'/'+height;
     let current;
     function loadPhoto(){
       const img=current=element('img',null,{alt:asset.alt||''});
@@ -78,10 +84,19 @@ export function cityReading({body,title,hall,dialog,back,close,showDialog,cards,
         if(current!==img)return;
         status.replaceChildren(element('span','圖片暫時無法顯示'),element('span','▧ '+asset.alt,{role:'img','aria-label':asset.alt}),retry);
       };
-      img.src=asset.path;
+      img.src=frame&&preview?preview:asset.path;
     }
     loadPhoto();
     return box;
+  }
+  function enlargePhoto(link,asset){
+    link.removeAttribute('target');link.removeAttribute('rel');
+    link.addEventListener('click',event=>{
+      if(!ordinary(event))return;
+      event.preventDefault();
+      open({title:'觀察圖像',context:''},link);
+      body.append(loadingPhoto(asset));
+    });
   }
   function figure(asset){
     const figure=element('figure');
@@ -89,13 +104,8 @@ export function cityReading({body,title,hall,dialog,back,close,showDialog,cards,
     const img=!withStatus&&element('img',null,{src:asset.path,alt:asset.alt||'',loading:'lazy'});
     if(asset.path.startsWith('assets/')){
       const enlarge=link('',asset.path);
-      enlarge.removeAttribute('target');enlarge.removeAttribute('rel');
       enlarge.setAttribute('aria-label','放大：'+(asset.alt||'圖像'));
-      enlarge.onclick=event=>{
-        event.preventDefault();
-        open({title:'觀察圖像',context:''},enlarge);
-        body.append(withStatus?loadingPhoto(asset):element('img',null,{src:asset.path,alt:asset.alt||''}));
-      };
+      enlargePhoto(enlarge,asset);
       if(withStatus)figure.append(loadingPhoto(asset,enlarge));
       else{enlarge.append(img);figure.append(enlarge);}
     }else figure.append(img);
@@ -139,6 +149,13 @@ export function cityReading({body,title,hall,dialog,back,close,showDialog,cards,
         // Reading windows show article content. Interactive stations keep their
         // own controls in the scene, where they can preserve their state.
         main.querySelectorAll('button,input,select,textarea').forEach(node=>node.hidden=true);
+        // Change src before importing into the live document, so the browser
+        // cannot start a speculative full-size download while it builds the view.
+        for(const img of main.querySelectorAll('img[src]')){
+          const src=img.getAttribute('src');
+          const [w,h,small]=photoSizes.get(src)||[];
+          if(small){img.width=w;img.height=h;img.setAttribute('src',small);}
+        }
         return {main,heading:main.querySelector('h1')?.textContent.trim()||doc.title};
       }).catch(error=>{pages.delete(file);throw error;}));
     }
@@ -154,6 +171,12 @@ export function cityReading({body,title,hall,dialog,back,close,showDialog,cards,
       node.href=address.href;
       node.target='_blank';node.rel='noopener noreferrer';
       if(address.origin!==location.origin)continue;
+      const preview=photoSizes.get(raw)?.[2],photo=node.querySelector('img');
+      if(preview&&photo){
+        enlargePhoto(node,{path:raw,alt:photo.alt});
+        photo.addEventListener('error',()=>{photo.src=address.href;},{once:true});
+        continue;
+      }
       const cardId=leaf(address)==='eco-cards'&&decodeURIComponent(address.hash.slice(1));
       node.addEventListener('click',event=>{
         if(!ordinary(event))return;

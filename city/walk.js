@@ -43,10 +43,10 @@ import {buildWavePulse} from './wave-pulse.js';
 import {buildSlitParts,slitView} from './slit-apparatus.js';
 import {networks,stationToCity,stationWalkingArea,taichungStationStage} from './geography-route.js?v=taichung-stations-1';
 import {createBlocks,streamedPlaces} from './architecture/blocks.js';
-import {disposeBlock,sceneBytes,reportBudget} from './architecture/resources.js';
+import {disposeBlock,sceneBytes,reportBudget,limits} from './architecture/resources.js';
 import {softwareRenderer} from './software.js?v=island-streets-1';
 
-export function startWalk(canvas, onChange, onLost, {cards=new Map(),onProjection=()=>{},onPose=()=>{},fixedExperiment=false}={}) {
+export function startWalk(canvas, onChange, onLost, {cards=new Map(),onProjection=()=>{},onPose=()=>{},onStudy=()=>{},fixedExperiment=false}={}) {
   const campus=batchedCampus();
   // A high-density touch screen already renders at more than one sample
   // per CSS pixel. Avoid a second multisampled framebuffer on top of it.
@@ -137,6 +137,7 @@ export function startWalk(canvas, onChange, onLost, {cards=new Map(),onProjectio
   const useButton=viewer.querySelector('#building-use');
   const equipment=createEquipment(place,useButton,refresh,p=>blocks.fixtureAt(p));
   const common=sceneBytes([campus,car,van,trails,street,ground],!context);
+  let studyBudget=null;
   function measure(phase,id){
     const detail=[{id:'island',lod:'base',...common},...blocks.sizes()];
     for(const [key,g] of districtGroups){
@@ -148,7 +149,23 @@ export function startWalk(canvas, onChange, onLost, {cards=new Map(),onProjectio
       extra.userData.budget??=sceneBytes(extra,!context);
       detail.push({id:extra.uuid,lod:'local',...extra.userData.budget});
     }
+    if(studyBudget)detail.push(studyBudget);
     return reportBudget(place,detail,phase,id);
+  }
+  // The study replaces the view, but the paused room is still resident.
+  // Retain only numbers, so this meter can never pin an inactive 3D view.
+  function studyAssets(root,software=false,scratch=0){
+    if(disposed)return;
+    studyBudget=null;
+    if(root||scratch){
+      const size=root?sceneBytes(root):{cpu:0,gpu:0,total:0,scratch:0};
+      // The body renderer reports its own canvas working storage.
+      if(software){size.gpu=0;size.total=size.cpu;}
+      studyBudget={id:'human-study',lod:'local',...size,
+        scratch:size.scratch+scratch,total:size.total+scratch};
+    }
+    const total=measure(studyBudget?'study':'study-close','clinic');
+    if(studyBudget&&total>limits.active)throw new RangeError('Study scene budget');
   }
   const blocks=createBlocks({scene,software:!context,equipment,measure,refresh(){
     if(disposed)return;
@@ -163,7 +180,9 @@ export function startWalk(canvas, onChange, onLost, {cards=new Map(),onProjectio
     if(disposed||paused||labView||inTransit()||useButton?.hidden)return;
     canvas.focus({preventScroll:true});visit.cancel();
     keys.clear();tapKey='';lastTime=0;
-    if(useButton.dataset.equipment==='marketWalk'){
+    const key=useButton.dataset.equipment;
+    if(key.startsWith('study'))return onStudy(key,useButton);
+    if(key==='marketWalk'){
       visit.start({via:[mall.world(8,38.355),marketSite.world(11.881,38.382)],
         stops:[['沿街去市場',...marketSite.pose(marketSite.entrances.market)]]});
       refresh();
@@ -294,7 +313,7 @@ export function startWalk(canvas, onChange, onLost, {cards=new Map(),onProjectio
       retry.hidden=status!=='failed';
     }
     const crossing=status==='loading'&&visit.moving&&!paused&&!disposed&&!inTransit()&&!labView;
-    visit.sync((ready||crossing)&&!equipment.riding);
+    if(!paused||disposed)visit.sync((ready||crossing)&&!equipment.riding);
     equipment.sync(ready&&place.mode==='walk'&&!place.flying,visit.moving);
     onChange(state());
   }
@@ -795,6 +814,7 @@ export function startWalk(canvas, onChange, onLost, {cards=new Map(),onProjectio
       if((waterStates.get(id)||'low')===value)return;
       waterStates.set(id,value);refresh();
     },
+    studyAssets,
     labCamera(value){labView=value;stop();refresh();},pause(value){paused=value;stop();if(value)equipment.quiet();else{notify();refresh();}},
     captureLabFrame(){
       if(!labView||disposed||!canvas.width||!canvas.height)return null;
