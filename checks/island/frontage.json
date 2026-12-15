@@ -79,6 +79,13 @@
       [-40.16,41.03],[-40.16,43.71],[-48.62,43.71],[-48.62,43.28,"shuttle","車站前"]
     ]
   },
+  "campus": {
+    "place": "metro-campus",
+    "start": "校園站",
+    "title": "捷運經學校、圖書館、體育館到地面火車往返",
+    "blocks": ["metro", "school", "library", "gym", "rail"],
+    "guided": ["校園站", "學校", "圖書館", "體育館", "體育館站"]
+  },
   "transport": {
     "deck": true,
     "place": "aviation-terminal",

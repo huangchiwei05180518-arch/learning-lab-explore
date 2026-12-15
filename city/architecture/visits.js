@@ -1,5 +1,5 @@
 import {turnout,reception,cleanup,refill,alarms,rescue,bookDesk,till,cafe,sewingBench} from './fixtures.js';
-import {fire,mall as arcade,busLine,stationSite,shopTransfer} from './sites.js';
+import {fire,mall as arcade,busLine,stationSite,shopTransfer,metroLine,school,library,gym} from './sites.js';
 import {contains} from './mall-plan.js';
 import {arrivalNote,controlLabel} from './guide-notes.js';
 import {fireAdvance} from './fire-plan.js';
@@ -125,9 +125,31 @@ transfers.push({
   via:toShuttle.via.slice().reverse(),
   stops:[['步行轉火車',...stationSite.pose(stationSite.entrances['island-station'])]]
 });
-export function interchange(place){
+// E joins the public doors. F remains the local tour, even for a first
+// visitor who has not visited either of the preceding buildings.
+// Follow the paving through the plaza, keeping clear of the outdoor A/B
+// shelves. The map can retrace each leg without taking another map arrival.
+const schoolTurn=school.world(0,-10.95),libraryTurn=library.world(-5.809,-5.75);
+const westTurn=[-15.032,10.93],gymTurn=[-16.225,gym.position[1]];
+const campusLoop=[
+  [metroLine,'metro-campus','步行回校園站',[schoolTurn]],
+  [school,'school','步行到學校',[schoolTurn,libraryTurn,library.world(-5.745,-3.666)]],
+  [library,'library','步行到圖書館',[library.world(-5.745,-3.666),libraryTurn,westTurn,[westTurn[0],3.24],[-16.225,.39],gymTurn]],
+  [gym,'sports','步行到體育館',[[stationSite.world(...stationSite.entrances['island-sports'])[0],gym.position[1]]]],
+  [stationSite,'island-sports','步行回體育館站']
+];
+for(let i=0;i<campusLoop.length-1;i++){
+  const turns=campusLoop[i][3];
+  for(const back of [false,true]){
+    const [site,id]=campusLoop[back?i+1:i],[dest,target,label]=campusLoop[back?i:i+1];
+    const [x,z]=site.world(...site.entrances[id]);
+    transfers.push({id:id+'-footpath',x,z,back,via:back?[...turns].reverse():turns,ordered:true,
+      transfer:true,links:[site,dest],clearance:.066,stops:[[label,...dest.pose(dest.entrances[target])]]});
+  }
+}
+export function interchange(place,back=false){
   if(place.mode!=='walk'||place.room||place.flying||place.elevation!==0)return null;
-  return transfers.find(p=>Math.hypot(place.x-p.x,place.z-p.z)<.63);
+  return transfers.find(p=>!!p.back===back&&Math.hypot(place.x-p.x,place.z-p.z)<.63);
 }
 const angle=a=>Math.atan2(Math.sin(a),Math.cos(a));
 const length=(a,b)=>Math.hypot(b[0]-a[0],b[1]-a[1]);
@@ -156,6 +178,10 @@ export function pathTo(place,walk,stop,advance){
       x=tx;z=tz;
     }
     return Math.abs(y-(b[2]||0))<.001;
+  }
+  if(walk.ordered){
+    const road=[...walk.via,end];
+    if(road.every((at,i)=>clear(i?road[i-1]:from,at)))return road;
   }
   if(clear(from,end))return [end];
   // Optimise distance, not the number of corners. A broad room can otherwise
@@ -254,6 +280,6 @@ export function createVisit(place,button,advance,local){
       }
     }
   }
-  return {sync,cancel,start,toStation,update,feedback,clearFeedback(){arrival=null;},get connection(){return route&&walk?.transfer?walk.stops[0][0]:'';},
+  return {sync,cancel,start,toStation,update,feedback,get links(){return route&&walk?.links;},clearFeedback(){arrival=null;},get connection(){return route&&walk?.transfer?walk.stops[0][0]:'';},
     get travelling(){return lesson?.id;},get moving(){return !!route;}};
 }

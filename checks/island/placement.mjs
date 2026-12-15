@@ -6,6 +6,9 @@ import * as T from '../../vendor/three.module.js';
 
 const edits={
   'sites.js':[
+    ['position:[-7.62,21.88],heading:0,scale:1','position:[-7.53,21.94],heading:.008,scale:1.002'],
+    ['position:[8,16.68],heading:0,scale:1','position:[8.015,16.662],heading:-.008,scale:.999'],
+    ['position:[-52,-8.35],heading:Math.PI/2','position:[-51.91,-8.307],heading:Math.PI/2+.004'],
     ['position:[-72.4,46.8],heading:0,scale:1','position:[-72.27,46.74],heading:.007,scale:1.002'],
     ['position:[-45.9,44.05],heading:0,scale:1','position:[-45.922,44.101],heading:.0016,scale:.999'],
     ['position:[29.5,32],heading:0,scale:1','position:[29.575,31.93],heading:.023,scale:.991'],
@@ -72,11 +75,12 @@ registerHooks({
   }
 });
 
-const {defineSite,fire,mall,frontage,siteFor,civic,marketSite,airfield,harbour,healthLane,clinic,farm,gridHall,waferLab,metroLine,busLine,stationSite}=await import('../../city/architecture/sites.js');
+const {defineSite,school,library,gym,fire,mall,frontage,siteFor,civic,marketSite,airfield,harbour,healthLane,clinic,farm,gridHall,waferLab,metroLine,busLine,stationSite}=await import('../../city/architecture/sites.js');
 const {bookDesk,fixture}=await import('../../city/architecture/fixtures.js');
 const {walks,pathTo,indoorFloor,interchange,toShuttle}=await import('../../city/architecture/visits.js');
 const {fixtureAt}=await import('../../city/architecture/equipment.js');
 const {districtById,districtAt}=await import('../../city/districts.js');
+const {sportsAdvance,sportsDoor,worldSports,sportsFrom}=await import('../../city/sports-integration.mjs');
 const {canWalk}=await import('../../city/places.js');
 const {fireLookout,fireLookoutAt}=await import('../../city/fire-lookout.js');
 const {waterPoints,units}=await import('../../city/architecture/fire-plan.js');
@@ -88,7 +92,7 @@ const {campusWayAt}=await import('../../city/campus-wayfinding.js');
 const {shoreRoute,shoreRouteStage}=await import('../../city/shore-route.js');
 
 const close=(a,b)=>assert.ok(Math.abs(a-b)<1e-6,[a,b].join(' != '));
-assert.ok([frontage,fire,mall,civic,marketSite,airfield,harbour,healthLane,clinic,farm,gridHall,waferLab,metroLine,busLine,stationSite].every(s=>s.shifted));
+assert.ok([school,library,gym,frontage,fire,mall,civic,marketSite,airfield,harbour,healthLane,clinic,farm,gridHall,waferLab,metroLine,busLine,stationSite].every(s=>s.shifted));
 for(const heading of [0,.28,Math.PI/2,Math.PI,-1.152]){
   const site=defineSite({id:'rotated',parent:frontage,origin:[6,-9],position:[50,45],
     scale:1.375,heading,footprint:[-1,7,-9,1]});
@@ -116,12 +120,18 @@ assert.equal(canWalk(...fire.world(-22.17,37.6)),false);
 assert.equal(fire.roofAt(...fire.world(-32,30)),10.83);
 
 function advance(x,z,y,tx,tz){
+  const court=sportsAdvance(x,z,y,tx,tz);
+  if(court!==undefined)return court;
   const h=indoorFloor(x,z,y,tx,tz);
   return h===0&&!canWalk(tx,tz)?null:h;
 }
-// Walk all four transfer legs after independently moving the bus and both
+// Walk the transfer legs and school paths after independently moving the bus and both
 // rail lines. A link must finish on the relocated entrance, never the track.
 for(const [a,from,b,to] of [
+  [metroLine,'metro-campus',school,'school'],
+  [school,'school',library,'library'],
+  [library,'library',gym,'sports'],
+  [gym,'sports',stationSite,'island-sports'],
   [busLine,'shuttle-old',stationSite,'island-station'],
   [stationSite,'island-station',busLine,'shuttle-old'],
   [metroLine,'metro-centre',busLine,'shuttle-shops'],
@@ -146,7 +156,16 @@ assert.equal(marketAt(...marketSite.world(...marketSite.origin)),'hub');
 assert.equal(civicRoomAt(...civic.world(-37.711,30.363)),'police-station');
 assert.equal(canWalk(...civic.world(-41.27,29.048)),false);
 assert.equal(canWalk(...civic.world(-41.27,30.196)),true);
-const programs=await Promise.all(blocks.filter(b=>[civic,marketSite,airfield,harbour,clinic,farm,gridHall,waferLab,metroLine,busLine,stationSite].includes(b.site)).map(b=>b.load()));
+// The gym has two coordinate systems. Relocate and rotate just the lot,
+// then check that public door, workshop physics and architecture still agree.
+assert.deepEqual([sportsDoor.x,sportsDoor.z,sportsDoor.yaw,sportsDoor.pitch],gym.pose(gym.entrances.sports));
+for(const [x,z] of [[-25,9],[24.5,6.4],[7.78,13.1]]){
+  const [u,y,v]=worldSports(x,0,z);
+  const point=sportsFrom(u,v,y);
+  const [a,b]=gym.world(x,z);
+  assert.ok(Math.hypot(a-u,b-v,point.x-x,point.z-z)<1e-7);
+}
+const programs=await Promise.all(blocks.filter(b=>[school,library,gym,civic,marketSite,airfield,harbour,clinic,farm,gridHall,waferLab,metroLine,busLine,stationSite].includes(b.site)).map(b=>b.load()));
 const start={market:[...marketSite.world(...marketSite.entrances.market),0],'mall-balcony':[...mall.world(-9.254,33.601),2.55],cafe:[...mall.world(2.23,34.884),0]};
 const devices=new Set();
 let steps=0;
@@ -176,6 +195,8 @@ for(const key of ['shutter','water','lift','ticket','corn','stitch','book','brew
   'shuttleOffice','oldBusPlan','oldBusCall','plazaBusPlan','plazaBusCall','shopsBusPlan','shopsBusCall',
   'centreTicket','centreOffice','centreReader','centreBoard','campusTicket','campusOffice','campusReader','campusBoard',
   'studyGrid',...Array.from({length:5},(_,i)=>'studyGrid/'+i),'studyWafer','waferCall','gridCall',
+  'question','classWeigh','airFlow','bookQuery','studyC03','scanLoan','libraryShade','sortBooks',
+  'gymPass','netLine','locker','span',
   'checkIn','tracing','film','soap','wheelchair','studyBody',
   'seedling','drip','studyLeaf','studyInsects','harvest','rinse','studyWash','pack','cartLight']){
   assert.ok(devices.has(key),key);
@@ -222,7 +243,7 @@ for(const block of blocks.filter(b=>b.preview)){
     for(const [id,u,y,v] of module.duty){
       const [x,z]=block.site.world(u,v);
       const actual=group.getObjectByName(block.id+'-duty').getObjectByName(id).getWorldPosition(new T.Vector3());
-      close(x,actual.x);close(y+(block.site.datum||0),actual.y);close(z,actual.z);
+      close(x,actual.x);close(y*(block.site.heightScale??1)+(block.site.datum||0),actual.y);close(z,actual.z);
     }
   }
   group.traverse(mesh=>{if(mesh.isMesh)assert.ok(mesh.userData.localGeometry);});

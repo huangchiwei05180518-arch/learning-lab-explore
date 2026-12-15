@@ -65,7 +65,7 @@ export function defineSite({id,origin,position,heading=0,scale=1,parent,...plan}
       const [x,z]=world(0,0);
       group.position.set(x,plan.datum||0,z);
       group.rotation.y=heading;
-      group.scale.set(scale,1,scale);
+      group.scale.set(scale,plan.heightScale??1,scale);
       group.traverse(mesh=>{if(mesh.isMesh)mesh.userData.localGeometry=true;});
       group.updateMatrixWorld(true);
     }
@@ -82,13 +82,23 @@ export function defineSite({id,origin,position,heading=0,scale=1,parent,...plan}
       return makeBox(l,y,n,r,h,f);
     });
   }
+  function treeAt(x,z,crown=false){
+    if(!plan.trees||!within(x,z,plan.footprint,7))return 0;
+    const [u,v]=local(x,z);
+    for(const [a,b,h] of plan.trees){
+      const radius=crown?h*.334+.12:.584;
+      if((a-u)**2+(b-v)**2<radius**2)return h*(plan.heightScale||1)+.19;
+    }
+    return 0;
+  }
   function roof(x,z){
-    if(!within(x,z,plan.footprint,.26))return 0;
+    if(plan.trees){const top=treeAt(x,z,true);if(top)return Math.max(top,within(x,z,plan.eaves,.26)?plan.roof:0);}
+    if(!within(x,z,plan.eaves||plan.footprint,.26))return 0;
     if(shifted)[x,z]=local(x,z);
     return plan.roofs.find(([l,r,n,f])=>x>=l&&x<r&&z>=n&&z<f)?.[4]??plan.roof;
   }
   return {id,parent,origin,position,heading,scale,shifted,...plan,world,local,locate,pose,bounds,
-    within,distance,place,route,portals,roofAt:roof};
+    within,distance,place,route,portals,treeAt,roofAt:roof};
 }
 
 // Plan of the shared firehouse and shopping frontage. Connections to the
@@ -290,8 +300,42 @@ export const stationSite=defineSite({
   stops:[[0,'大廳月台','isle-hall'],[-31,'西側月台','isle-west'],[gymDistance,'體育館站','island-sports']],track:trackZ,edge:-6.64,
   link:[[0,7.2],[10.685,7.2],[10.685,-2.976]],square:stationSquare
 });
-export const sites=[fire,mall,civic,marketSite,airfield,harbour,clinic,farm,gridHall,waferLab,metroLine,stationSite];
-export const siteFor=new Map([...sites,busLine].flatMap(s=>Object.keys(s.entrances).map(id=>[id,s])));
+// Two teaching buildings facing north onto the existing campus paths.
+// Coordinates here are local to the front wall. The outdoor A/B shelves,
+// public telescope and shopping street remain outside both footprints.
+export const school=defineSite({
+  id:'school',origin:[0,0],position:[-7.62,21.88],heading:0,scale:1,
+  footprint:[-6,6,0,6.84],door:[-1.09,1.09],front:0,eaves:[-6.56,6.56,-1.114,7.301],
+  approach:[-6,6,-5.32,6.84],lane:[-2,2,-5.32,0],
+  trees:[[-4.612,-4.866,4.45],[4.92,-4.845,4.207],[-7.903,3.667,4.892]],
+  entrances:{school:[0,-5.06,Math.PI,.158]},
+  roofs:[],roof:5.08
+});
+export const library=defineSite({
+  id:'library',origin:[0,0],position:[8,16.68],heading:0,scale:1,
+  footprint:[-6.19,6.19,0,5.76],door:[-4.77,-2.59],front:0,eaves:[-6.64,6.64,-1.587,6.293],
+  approach:[-6.19,6.19,-.852,5.76],lane:[-5.52,-2.16,-3.85,.01],
+  trees:[[3.693,-3.206,4.381],[7.985,2.376,4.548]],
+  entrances:{library:[-3.68,-3.49,Math.PI,.173]},
+  roofs:[],roof:4.66
+});
+// The workshop's existing local +Z points out the front door. Its vertical
+// scale, court, pool and shooting geometry must stay in the same proportion.
+const rimScale=3.05/2.90;
+export const gym=defineSite({
+  id:'gym',origin:[0,29.4],position:[-52,-8.35],heading:Math.PI/2,scale:rimScale,heightScale:rimScale,
+  footprint:[-37,37,-23.6,29.4],entrances:{sports:[0,38.4,0,.094]},
+  lane:[-2.83,2.83,29.4,38.7],zones:[[-37,37,-23.6,29.4],[-2.83,2.83,29.4,38.7]],
+  // Keep the eastbound rail approach and the public entrance clear.
+  trees:[[-9.81,33.64,5.661],[-18.68,33.783,6.838],[-29.245,34.2,6.384],
+    [-40.828,20.8,6.61],[-40.1,3.311,6.036],[-40.2,-14.56,6.192],
+    [-23.51,-27.473,5.992],[0,-27.582,6.316],[24.363,-27.627,6.873]],
+  ceiling:x=>9.47+2.89*Math.cos(x*.109)+.48*Math.sin(x*.202),
+  eaves:[-37.26,37.26,-24.3,30.14],canopy:[-6.52,6.52,29.4,31.662],
+  roofs:[],roof:13.12*rimScale
+});
+export const sites=[school,library,fire,mall,civic,marketSite,airfield,harbour,clinic,farm,gridHall,waferLab,metroLine,stationSite];
+export const siteFor=new Map([...sites,busLine,gym].flatMap(s=>Object.keys(s.entrances).map(id=>[id,s])));
 export const street={
   road:frontage.road,sidewalks:frontage.sidewalks,
   walkable:[...frontage.plots,...frontage.road,...frontage.sidewalks],

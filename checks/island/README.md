@@ -230,6 +230,50 @@ Chromium 390 × 844 CSS px、DPR 2、軟體 WebGL。首次進站無捲動，地�
 - [從火車站搭公車、沿商場和市政街步行往返三趟](proof/08-curb-shuttle.json)記錄 280 個事件。20 次換區都先釋放，間隔 0.1～6.1 ms，峰值 21,427,052 B（20.43 MiB）。兩份記錄均為 Chromium 模擬，實機待驗。
 - [手機測試頁](phone.html?route=shuttle)也走完兩段乘車和三趟步行。以 390×844、DPR 2 的 Chromium 和 SwiftShader 單獨測量，移動期間 1,682 個幀間隔，平均每秒 20.9 幀，中位數 49.9 ms，第 95 百分位 83.4 ms。與另一組測試並行時降到每秒 11.7 幀。兩次都還原測試前的位置，均有卡頓，沒有實機手機幀率。
 
+## 第 9 批｜從學校走到圖書館和體育館
+
+[校園站](../../knowledge-city.html?place=metro-campus) → [學校](../../knowledge-city.html?place=school) → [圖書館](../../knowledge-city.html?place=library) → [體育館](../../knowledge-city.html?place=sports) → [體育館站](../../knowledge-city.html?place=island-sports)。每棟可單獨到達。入口的步行按鈕或 E 走到下一棟，地圖頂端可循原路回上一棟。室內按 F 或「下一步」跟著走，按 E 或「互動」操作。任何一站都能回廣場。
+
+### 一個問題，三個場景
+
+- 學校有 6 站。在教室先猜喝水後體脂也會增加嗎，到量測桌把容器歸零，再加水讀秤。水量取自既有 `biaScenarios` 的兩筆體重差。
+- 圖書館有 6 站。查詢機標出 C03，依架號拿書、試借、讀卡、歸還、放回書車。戶外書架和 B02 都開原本的森林文章。A01 連溪流，C03 連既有 `bioelectrical-impedance`。在「觀察」可按主題查原有文章和知識卡。
+- 體育館有 11 站。從服務臺進健身房，比較體重讀值和體脂推估。原地打開知識卡，返回保留選過的情境。再經羽球網、籃球架、二樓跑道、更衣區到泳池。保留原入口、快捷移動、投籃和游泳，沿用運動場館工作坊的場地及物理運算。
+- 「觀察」→「看建築全貌」可拖曳或用方向鍵看四面。「揭開屋頂」或 E 隱藏外層屋面，「回原處」或 Esc 恢復原來的視角與器材。沿用當前模型，沒有第二個畫布。當鏡頭繞到鄰棟後方，只暫時隱去遮住目標的遠景外殼。這三棟沒有開放屋頂降落。
+
+### 建築參考
+
+三棟都是為島內教學設計的虛構空間。尺寸、位置、外觀、設備與通行範圍都是示意。原站沒有載入下列案例的照片或模型。
+
+| 島內觀察點 | 對照來源 | 能從模型看出的事 |
+| --- | --- | --- |
+| 學校，量測桌旁通風圖 | [甘多小學，Kéré Architecture](https://www.kerearchitecture.com/work/building/gando-primary-school-3) | 比較金屬外頂和下方天花的高度。打開氣流示意，再抬頭找開口。箭頭表示通風路徑，未模擬風速。 |
+| 圖書館，窗邊閱覽席 | [北投分館，臺北市立圖書館](https://tpml.gov.taipei/News_Content.aspx?n=4F66F55F388033A7&s=8D29886CA91B88A4&sms=CFFFC938B352678A) | 從街道看深遮陽，進館轉動直立木格柵，對照同一條街。桌面投影用來比較角度。 |
+| 體育館，跑道和泳池 | [倫敦水上運動中心，Zaha Hadid Architects](https://www.zha.com/projects/architecture/london-aquatics-centre) | 先從樓上看跨越場地的起伏屋頂，再從水邊找支點。三角桁架是島上的教學構造。 |
+
+### 搬動與載入
+
+- `city/architecture/sites.js` 管三塊基地的位置、占地、朝向、尺度、入口、屋簷、樹和飛行高度。外殼、室內、門前鋪面、碰撞、導覽停點及站位使用同一座標轉換。`learning-plan.js` 中的設備位置也用於點選、靠近和預留操作點。體育館將原工作坊的座標對齊同一基地，投籃、上下樓、下水和分析儀沿用共同位置。
+- 仍須手調的有各館內家具和構件的局部尺寸、原工作坊場地及球架比例、戶外書架、廣場到西側道路的轉角、體育館外側地坪與區域邊界。大幅換地或轉向時，先重接 `visits.js` 的轉彎點、`sports-integration.mjs` 的廣場路段與車站前步道，再跑平移旋轉與雙向步行測試。
+- 遠景使用 `blocks.js` 的簡化屋面與門廊，靠近才匯入單一館舍。共用幾何和材質，招牌由程式繪製成裁切的 RGB5_A1 圖集。換區先解除舊館的設備與私有資源。失敗時仍能開示意圖、讀文章、操作身體組成示例和重試。未更動文章、卡片、實驗資料或共享資料庫格式。
+
+### 第 9 批量測
+
+相較 `ae95431`，25 個網站檔案合計 422,709 B，淨增 81,219 B。最大檔 `city/walk.js` 為 60,789 B。驗收用程式與紀錄另計。[本機 gzip-6 測量](proof/09-budget.json)涵蓋 20 組載入與轉乘，均為 Chromium 390 × 844、DPR 2 的視窗模擬。每組回廣場再入場，重訪新增的模型傳輸均為 0 B。
+
+| 入口 | 請求數 | 傳輸 | 解壓後 | 單區近景資源 |
+| --- | ---: | ---: | ---: | ---: |
+| 首次進廣場 | 100 | 857,029 B | 3,151,887 B | 初始不載入三館近景 |
+| 學校 | 6 | 16,335 B | 36,831 B | 4,250,216 B |
+| 圖書館 | 6 | 16,196 B | 36,687 B | 3,816,038 B |
+| 體育館 | 8 | 22,629 B | 51,249 B | 5,642,250 B |
+
+- [往返紀錄](proof/09-campus-memory.json)共 201 筆。從校園站進入三館，走完 23 站及 8 段街道，到體育館站後循路返回校園站，再回廣場。場景峰值 13,984,012 B（13.34 MiB）出現在返回校園站，由基礎資源 4,389,960 B、周邊 23,304 B、遠景 246,888 B、捷運 9,323,860 B 構成。釋放 9 次，8 次換區全在下一區請求前清空近景、建造暫存與專用圖集。相鄰的體育館和火車站交接間隔往返各為 1.0 ms、0.1 ms，其他路段步行經過 3.31～21.10 秒再載入下一區。
+- 同次 JS 堆取樣峰值 42.06 MiB，Linux 最大單一渲染程序 RSS 高水位 181.31 MiB。它們採樣範圍不同，不能直接相加。24 MiB 預算只適用於上述場景資源。
+- 1280 px 鍵盤及 320、390 px 觸控模擬各走完整條路。對照屋頂開關前後的位置、樓層、導覽文字、設備與圖集，另在 667 × 320、844 × 390 全螢幕轉向檢查操作。48 個地圖入口在 390 px 逐一開啟，舊展項連結、三館開門、8 段交通轉乘、番茄田及軟體繪圖另驗。整個繪圖程式未載入和個別街區載入失敗分開測。
+- 單獨跑 [390 px 驗收工具](phone.html?route=campus)，以雲端 Chromium 與 SwiftShader 在五個入口之間來回三趟，沿路看 9 次屋頂，換區釋放 24 次，峰值同為 13,984,012 B。移動期間記錄 10,000 次動畫幀間隔，平均每秒 34.2 次，間隔中位數 33.2 ms、P95 為 50.1 ms。這是含量測開銷的模擬結果，實機手機仍待測。
+- Node 模擬移動與旋轉基地，檢查 200 個導覽站位及 86 個設備區。校園步行另取樣 32,983 步與 156 條沿線視線，檢查窗、前後牆、入口和商場遮擋。裝置型號、瀏覽器及散熱對實機的影響待驗。
+
 ## 搬動與擴建
 
 位置設定在 `city/architecture/`，只用於場景，沿用資料庫的地點 ID。完整移動街段可改 `sites.js` 的 `frontage`，移動其中一組建築可改 `fire`、`mall`、`civic`、`marketSite`、`gridHall` 或 `waferLab`。設計圖仍使用原有的座標，固定 `origin`，修改 `position: [x,z]`、`heading`（繞 Y 軸的弧度）和 `scale`（平面等比）。旋轉前先看正門方向，圖面正面向 +Z。改樓高須另配樓梯及樓板。新區域如有路網連接、上下層與舊設施重疊，要另外驗收。
@@ -332,6 +376,14 @@ python checks/island/field.py --route gallery
 python checks/island/field.py --route metro
 python checks/island/field.py --route station
 python checks/island/field.py --route shuttle
+node checks/island/campus.mjs
+python checks/island/campus.py --width 390 --captures /tmp/island-campus --proof /tmp/campus.json
+python checks/island/campus.py --width 320
+python checks/island/campus.py --width 1280
+python checks/island/campus_access.py --width 390 --captures /tmp/island-access
+python checks/island/campus_access.py --width 320
+python checks/island/campus_access.py --width 1280
+python checks/island/field.py --route campus
 python checks/island/report.py HEAD^ HEAD --budget /tmp/island-budget.log --proof /tmp/health.json
 ```
 
@@ -344,4 +396,4 @@ python checks/island/report.py HEAD^ HEAD --budget /tmp/island-budget.log --proo
 
 `field.py` 用 Chromium 模擬視窗複驗現場驗收工具，會測試取消與還原，輸出保持 `physicalDevice: null`。
 
-開啟同一版本的 [消防局與商場](phone.html)、[警察局到市場](phone.html?route=civic)、[航廈到棧橋](phone.html?route=transport)、[醫院到番茄田](phone.html?route=health)、[電力教學站到晶圓學習館](phone.html?route=gallery)、[走到車站搭捷運往返](phone.html?route=metro)、[島內線與接駁站](phone.html?route=station) 或 [接駁到商場再步行](phone.html?route=shuttle)，保持直向，點「開始實走」。測試使用原島的畫布、鍵盤事件與碰撞，量三次往返及移動期的動畫幀間隔。紀錄只留在當前頁面，可複製。幀間隔會包含取樣開銷，無法取得的資料保留 null。另以手指實際操作設備與導覽，記下型號、系統、瀏覽器、觸控遮擋或頓挫。尺寸和像素比無法證明裝置類型。此測試頁不會被島嶼首頁載入。
+開啟同一版本的 [消防局與商場](phone.html)、[警察局到市場](phone.html?route=civic)、[航廈到棧橋](phone.html?route=transport)、[醫院到番茄田](phone.html?route=health)、[電力教學站到晶圓學習館](phone.html?route=gallery)、[走到車站搭捷運往返](phone.html?route=metro)、[島內線與接駁站](phone.html?route=station)、[接駁到商場再步行](phone.html?route=shuttle) 或 [校園站經三館到體育館站](phone.html?route=campus)，保持直向，點「開始實走」。測試使用原島的畫布、鍵盤事件與碰撞，量三次往返及移動期的動畫幀間隔。紀錄只留在當前頁面，可複製。幀間隔會包含取樣開銷，無法取得的資料保留 null。另以手指實際操作設備與導覽，記下型號、系統、瀏覽器、觸控遮擋或頓挫。尺寸和像素比無法證明裝置類型。此測試頁不會被島嶼首頁載入。

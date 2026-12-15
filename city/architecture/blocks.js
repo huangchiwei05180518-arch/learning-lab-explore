@@ -1,6 +1,6 @@
 import {doors} from '../places.js?v=island-streets-1';
 import {units} from './fire-plan.js';
-import {fire,mall,civic,marketSite,airfield,harbour,clinic,farm,gridHall,waferLab,metroLine,busLine,stationSite} from './sites.js';
+import {school,library,gym,fire,mall,civic,marketSite,airfield,harbour,clinic,farm,gridHall,waferLab,metroLine,busLine,stationSite} from './sites.js';
 import {vehicles,section} from '../airport-landside.js?v=city-airport-landside-1';
 import {ferryPose} from '../passenger-service.js?v=city-passenger-service-1';
 import {pierPlane} from '../passenger-pier.js?v=city-passenger-service-1';
@@ -159,7 +159,45 @@ function shuttleSilhouette(b){
     b.box(0xe59822,u,2.082,v,.434,.731,.135);
   }
 }
+// The public paths still see the roof profile after private rooms and
+// lettering are freed. No high-resolution shell is part of the plaza.
+function schoolProfile({box}){
+  box(0xb65b3f,0,1.48,3.44,11.99,2.96,6.79);
+  box(0x345863,0,1.48,-.018,10.76,1.87,.117);
+  for(const sign of [-1,1]){
+    box(0xce8252,4.94*sign,1.754,-.162,1.16,3.508,.661);
+    box(0x873e30,4.94*sign,3.507,-.162,1.27,.177,.855);
+    box(0xb86b47,.803*sign,3.856,-.329,1.93,.228,.761,0,0,-sign*.48);
+    box(0x1e5860,3.265*sign,3.86,3.1,6.64,.206,8.143,0,0,-sign*.132);
+  }
+  box(0x18414b,0,1.318,-.183,2.2,2.64,.192);
+}
+function libraryProfile({box}){
+  box(0x355966,0,1.565,2.88,12.328,3.13,5.761);
+  box(0x246554,0,3.519,2.49,13.21,.299,7.08,-.06);
+  box(0xd29453,0,3.233,-.671,13,.41,1.214);
+  box(0x173d46,-3.68,1.2,-.067,2.14,2.401,.145);
+  for(let i=0;i<13;i++)box(0xd49e62,-1.865+i*.627,1.535,-.143,.152,3.069,.277,0,.452);
+}
+function gymProfile({box}){
+  box(0x29576a,0,3.19,2.8,73.96,6.38,53.29);
+  for(let i=0;i<12;i++){
+    const x=(i-5.5)*6.19,h=gym.ceiling(x);
+    const slope=Math.atan2(gym.ceiling(x+3.095)-gym.ceiling(x-3.095),6.19);
+    box(0x3d737d,x,(h+6.08)/2,2.8,6.214,h-6.08,53.25);
+    box(0xe6e5da,x,h,2.81,6.31/Math.cos(slope),.61,54.139,0,0,slope);
+  }
+  box(0xa34128,0,5.24,29.616,73.935,1.077,.371);
+  box(0x153e58,0,2.254,29.701,6.67,4.51,.304);
+  box(0xdf7535,0,4.978,30.53,10.76,.356,2.513);
+}
 export const blocks=[
+  {id:school.id,site:school,places:['school'],range:6.82,frontDoor:true,
+    preview:schoolProfile,load:()=>import('./school.js')},
+  {id:library.id,site:library,places:['library'],range:5.25,frontDoor:true,
+    preview:libraryProfile,load:()=>import('./library.js')},
+  {id:gym.id,site:gym,places:['sports'],range:5.7,frontDoor:true,tile:22,
+    preview:gymProfile,load:()=>import('./gym.js')},
   // A campus interior is chosen by its door. It has no street radius
   // and shares the same exclusive owner and release accounting as a block.
   ...doors.map(({id})=>({id,room:true,places:[id],
@@ -315,7 +353,7 @@ export function createBlocks({scene,software,equipment,refresh,measure=()=>0,con
         }
       }
       if(rec.cancelled)return;
-      const model=result?.isGroup?result:batchMeshes(rec.pieces);
+      const model=result?.isGroup?result:batchMeshes(rec.pieces,block.tile);
       checkpoint(rec,model);
       rec.pieces=rec.iterator=rec.partial=null;
       install(rec,model,'near');
@@ -339,7 +377,8 @@ export function createBlocks({scene,software,equipment,refresh,measure=()=>0,con
     let best=null,cost=Infinity;
     for(const block of blocks){
       // Stay with the transit network until the visitor leaves the footpath.
-      if(changing&&block.site!==metroLine&&block.site!==busLine&&block.site!==stationSite)continue;
+      if(changing&&!(Array.isArray(changing)?changing.includes(block.site):
+          block.site===metroLine||block.site===busLine||block.site===stationSite))continue;
       const d=distance(place,block);
       const held=owner===block.id;
       if(d>=(block.range??8.4)+(held?2.05:0))continue;
@@ -348,13 +387,19 @@ export function createBlocks({scene,software,equipment,refresh,measure=()=>0,con
       // Give each entrance its own approach before applying hysteresis.
       const lane=block.lane||block.site?.lane;
       const inLane=lane&&block.site.within(place.x,place.z,lane);
+      if(inLane&&block.frontDoor)return block;
+      // The other side of the lane belongs to the telescope and the mall.
+      if(block.site===library||block.site===school){
+        const [,z]=block.site.local(place.x,place.z);
+        if(z>block.site.footprint[3]+.7)continue;
+      }
       const entered=d===0&&block.preview||inLane;
       const score=(inLane?0:d)-(entered?1:0)-(held?.78:0);
       if(score<cost){cost=score;best=block;}
     }
     return best;
   }
-  function update(place,inside,camera,vehicle=''){
+  function update(place,inside,camera,vehicle='',inspection=null){
     const eye=place.mode==='overview'?{x:0,z:0}:place;
     const desired=blocks.map(block=>({block,d:distance(eye,block)}));
     // In transit retain the loaded vehicle rather than streaming all
@@ -370,7 +415,7 @@ export function createBlocks({scene,software,equipment,refresh,measure=()=>0,con
       let rec=active.get(block.id);
       const near=owner===block.id;
       const far=!place.room&&block.preview&&d<(place.flying?67:45);
-      const visible=!inside||inside===block.id||(inside==='cinema'&&block.id==='mall');
+      let visible=!inside||inside===block.id||(inside==='cinema'&&block.id==='mall');
       if(rec&&!near&&(rec.requested||!far)){discard(rec);rec=null;}
       if(!near&&!far)continue;
       if(!rec){
@@ -378,10 +423,16 @@ export function createBlocks({scene,software,equipment,refresh,measure=()=>0,con
         active.set(block.id,rec);
         if(block.preview){
           const list=[];
-          block.preview(builder(list));
+          const facade=builder(list);
+          block.preview(facade);
+          for(const [x,z,h] of block.site?.trees||[]){
+            facade.rod(0x71492f,x,h*.32,z,h*.027,h*.64,h*.027);
+            facade.ball(0x477455,x,h*.754,z,h*.281,h*.251,h*.281);
+          }
           install(rec,batchMeshes(list,64),'far');
         }
       }
+      if(inspection&&!near&&rec.model&&inspection.obstructed(rec.model,camera.position))visible=false;
       if(rec.visible!==visible){rec.visible=visible;revision++;}
       if(near&&!rec.requested){rec.requested=true;load(block,rec);}
       if(!rec.model)continue;
@@ -391,6 +442,7 @@ export function createBlocks({scene,software,equipment,refresh,measure=()=>0,con
         const room=block.id==='mall'&&!place.flying&&place.elevation===0&&z>32.73&&z<36.99
           ?mallRooms.find(r=>x>=r.left&&x<=r.right):null;
         for(const mesh of rec.model.children){
+          if(mesh.userData.roofPanel)mesh.visible=!inspection?.cutaway;
           // Two shops along the same side of a corridor cannot see
           // each other's fittings through their common rear wall.
           if(mesh.userData.shop){
@@ -403,7 +455,7 @@ export function createBlocks({scene,software,equipment,refresh,measure=()=>0,con
           if(block.site?.shifted){
             const [u,v]=block.site.world(sphere.center.x,sphere.center.z);
             const p=camera.position;
-            mesh.visible=Math.hypot(p.x-u,p.y-sphere.center.y,p.z-v)<sphere.radius*Math.max(block.site.scale,1)+9;
+            mesh.visible=Math.hypot(p.x-u,p.y-sphere.center.y*(block.site.heightScale??1),p.z-v)<sphere.radius*Math.max(block.site.scale,1)+9;
           }else mesh.visible=camera.position.distanceToSquared(sphere.center)<(sphere.radius+9)**2;
         }
       }
@@ -429,8 +481,9 @@ export function createBlocks({scene,software,equipment,refresh,measure=()=>0,con
       rec.program.present(rec.model,state);
       return true;
     },
+    get inspect(){return program()?.inspect;},
     walkAt:place=>program()?.walks?.find(w=>w.near(place)),
-    fixtureAt:place=>program()?.fixtureAt?.(place),
+    fixtureAt:(place,values)=>program()?.fixtureAt?.(place,values),
     visible(){return [...active.values()].flatMap(r=>r.model?.visible?r.model.children:[]);},
     sizes(){
       const items=[];

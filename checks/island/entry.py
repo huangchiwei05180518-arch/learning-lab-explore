@@ -106,7 +106,7 @@ def delayed_rooms(browser,url,width,dpr):
     def bounds():
         return page.locator('#viewer,#campus-wayfinding,.hall-directory').evaluate_all(
             'rows=>rows.map(el=>[el.getBoundingClientRect().top,el.offsetHeight])')
-    for block in ('fire','mall','clinic','grid','port','metro'):
+    for block in ('fire','mall','clinic','grid','port','metro','school','library','gym'):
         pending=[]
         page.route('**/architecture/*.js*',lambda r:pending.append(r),times=1)
         page.locator('#city-map-toggle').click()

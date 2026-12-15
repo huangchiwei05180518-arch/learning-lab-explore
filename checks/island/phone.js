@@ -13,7 +13,7 @@ addEventListener('resize',viewport);
 const requested=new URLSearchParams(location.search).get('route');
 let route,plan,doors,active=null;
 try{
-  const routes=await fetch('./frontage.json?v=island-transit-2').then(r=>r.json());
+  const routes=await fetch('./frontage.json?v=island-campus-1').then(r=>r.json());
   route=Object.hasOwn(routes,requested)&&routes[requested]?.blocks?requested:'fire';
   plan=routes[route];
   doors=routes.doors;
@@ -265,13 +265,47 @@ $('start').onclick=async()=>{
       for(let i=0;i<3;i++)await follow();
       await arrive(first,'購物中心');
     }
+    // Use the public walking buttons. The return item retraces the same
+    // pavement, it does not jump to a map destination or alter the camera.
+    async function footpath(index,back,turn){
+      const area=plan.blocks[index],label=plan.guided[index];
+      reset('第 '+turn+' 趟　步行到'+label);
+      const button=id=>doc.getElementById(id);
+      if(back)button('city-map-toggle').click();
+      const link=button(back?'campus-return':'rail-direction');
+      if(!link||link.hidden||!link.innerText.includes(label))throw Error('找不到前往'+label+'的步道');
+      link.click();
+      const guide=button('building-visit'),start=p.now();
+      let previous;
+      do{
+        ensure();
+        const now=await frame();
+        if(previous&&now>previous)samples.push(now-previous);
+        previous=now;
+        if(guide.innerText==='靠近走道再試'||p.now()-start>95000)throw Error('前往'+label+'途中受阻');
+      }while(guide.hidden||guide.innerText==='停下來'||here!==area);
+      await arrive(area,label);
+      if(index>0&&index<plan.blocks.length-1&&!back){
+        button('city-place-toggle').click();
+        button('building-view').click();
+        await frame();
+        button('building-roof').click();
+        await frame();await frame();
+        button('building-resume').click();
+        await frame();
+        data.roofViews=(data.roofViews||0)+1;
+      }
+    }
     const path=plan.waypoints;
     if(path){
       for(const t of [...plan.approach,path[0]])await waypoint(t);
-    }else if(!station)await enter(first,0);
+    }else if(!station&&!plan.guided)await enter(first,0);
     const expected=bus?['rail','shuttle',first]:[first];
     for(let i=1;i<=3;i++){
-      if(station){
+      if(plan.guided){
+        for(let j=1;j<plan.blocks.length;j++)await footpath(j,false,i);
+        for(let j=plan.blocks.length-2;j>=0;j--)await footpath(j,true,i);
+      }else if(station){
         reset('第 '+i+' 趟　走進大廳搭乘島內線');
         for(let j=0;j<6;j++)await follow();
         await ride('體育館站');await ride('大廳月台');

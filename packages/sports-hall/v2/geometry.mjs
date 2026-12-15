@@ -2,7 +2,7 @@ import * as T from '../../../vendor/three.module.js';
 import {height,stair,outer,barriers,trackPosts} from './layout.mjs';
 
 
-export function sportsMeshes(TPhysics){
+export function sportsMeshes(TPhysics,{island=false}={}){
 const {worldSports,sportsSite}=TPhysics;
 const meshes=[],mats=new Map();
 function mat(c){if(!mats.has(c))mats.set(c,new T.MeshStandardMaterial({color:c,roughness:.76,side:T.DoubleSide}));return mats.get(c)}
@@ -28,6 +28,9 @@ for(const [a,b,c,d] of [[18.4,22,-23,13.6],[33,36.75,-23,13.6],[22,33,-23,-16],[
  for(let x=Math.ceil(a);x<b;x+=1)lineZ(x,c,d,.02,'#8ab0a5',.019);
  for(let z=Math.ceil(c);z<d;z+=1)lineX(a,b,z,.02,'#8ab0a5',.019);
 }
+// The island keeps the workshop floor plan, court and running deck. Its
+// cross-span shell, machine mounts and placement belong to the street.
+if(!island){
 for(const x of [-36.9,36.9])box(x,4.3,3,.3,8.6,53,'#849e8f');
 box(0,4.4,-23.55,74,8.8,.4,'#aec5b6');
 box(-20.2,3,29.42,33.72,6,.5,'#e3d5bd');box(20.2,3,29.42,33.72,6,.5,'#e3d5bd');
@@ -46,6 +49,7 @@ for(const x of [-3.72,3.72])box(x,2.49,29.83,.27,4.98,.4,'#46685d');
 box(0,4.72,29.45,7,.24,.68,'#ac5b4b');
 for(const x of [-31,-21,21,31])for(const z of [-21,28.9])box(x,4.8,z,.45,9.6,.45,'#4c6b60');
 for(const z of [-21,-11,0,11,22,28])box(0,10.2,z,74,.19,.33,'#526b62');
+}
 for(const b of barriers){if(b.x1===22&&b.x2===33)continue;const full=b.x1>16||b.x2< -16;
  box((b.x1+b.x2)/2,1.83,(b.z1+b.z2)/2,b.x2-b.x1,full?3.66:3.1,b.z2-b.z1,b.x1>16?'#719e95':'#809988');}
 rect(-9.5,9.5,-13.5,13.5,.027);
@@ -85,7 +89,7 @@ for(const x of [-31,-23]){
  }
  for(let j=1;j<7;j++)box(x,1.485-j*.105,z,5.53,.024,.027,'#d0dbc8');
 }
-for(const x of [-31,-25,-20.5])for(const z of [3,9,15]){box(x,.23,z,2.3,.3,1.15,'#394f54');box(x,.77,z-.35,1.22,.88,.14,'#566a69');}
+if(!island)for(const x of [-31,-25,-20.5])for(const z of [3,9,15]){box(x,.23,z,2.3,.3,1.15,'#394f54');box(x,.77,z-.35,1.22,.88,.14,'#566a69');}
 // Contrasting recessed water, cream coping and blue inner sidewalls.
 box(27.5,-.18,-4.5,10.91,.15,22.91,'#247db6');
 for(const [x,z,w,d] of [[22,-4.5,.31,23.26],[33,-4.5,.31,23.26],[27.5,-16,10.94,.31],[27.5,7,10.94,.31]]){
@@ -101,7 +105,7 @@ for(const x of [24.2,26.4,28.6,30.8]){
  lineZ(x,-15.72,6.72,-.067,'#e0ede3',.034);
  for(let i=0;i<30;i++){const z=-15.53+i*.75,nearEnd=i<4||i>25;box(x,-.054,z,.17,.116,.47,nearEnd?'#d47052':i%2?'#f0efe0':'#327aa8');}
 }
-for(const z of [16.1,17.3,18.5]){box(32,.92,z,3.3,1.8,1,'#b89b78');box(30.2,.41,z,2.2,.54,.5,'#94b0a2');}
+if(!island)for(const z of [16.1,17.3,18.5]){box(32,.92,z,3.3,1.8,1,'#b89b78');box(30.2,.41,z,2.2,.54,.5,'#94b0a2');}
 // Upper walkway leaves the playing volume open all the way to the roof beams.
 const bar='#436c5b',track='#a65d45',deck='#c58669';
 const {x1,x2,z1,z2}=outer;
@@ -123,6 +127,10 @@ for(const p of trackPosts){
 const count=23,run=stair.z2-stair.z1;
 for(let i=0;i<count;i++){const h=(i+1)/count*height;box(0,h/2,stair.z2-(i+.5)/count*run,4,h,run/count+.02,'#a5ac89');lineX(-1.93,1.93,stair.z2-(i+.87)/count*run,h+.008,'#e3debc',.028);}
 for(const x of [-1.96,1.96]){const midZ=(stair.z1+stair.z2)/2,p=box(x,height/2+.95,midZ,.085,.085,Math.hypot(height,run),bar);p.rotation.x=Math.atan2(height,run);}
+if(island){
+ for(const mesh of meshes)mesh.updateMatrix();
+ return meshes;
+}
 // Roof is shared by the exterior and the interior. No freestanding sign in the running path.
 box(0,10.55,3,74.2,.4,54,'#a54a3e').name='roof';
 box(0,9.61,-23.6,74,1.88,.43,'#aec5b6');

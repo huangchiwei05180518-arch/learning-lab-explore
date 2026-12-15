@@ -41,6 +41,8 @@ def run(browser, url, route, width, dpr, smoke=False):
         assert result['physicalDevice'] is None and result['route'] == route
         if route in ('metro','station') and not stop:
             assert result.get('trips')==6,result
+        if route=='campus' and not stop:
+            assert result.get('roofViews')==9,result
         if route=='shuttle' and not stop:
             assert result.get('trips')==2,result
         assert page.locator('iframe').count() == 0

@@ -1,3 +1,4 @@
+import {readingList,campusPlaces} from './architecture/learning-plan.js';
 import {hospitalLobby} from './hospital-lobby.js?v=city-hospital-lobby-1';
 import {fireLookoutAlt,fireLookoutFallback} from './fire-lookout.js?v=island-streets-1';
 import {readingArticle,readingFallback} from './campus-reading.js?v=city-campus-reading-1-sign-1';
@@ -101,6 +102,12 @@ export function createCityExpansion({go,showDialog,getEngine,observationEntry,in
     return button;
   }
   const mapContent=byId('city-map-content');
+  const backPath=makeButton('',()=>{
+    closeMenu(true);
+    getEngine()?.walkConnection(true);
+  },{id:'campus-return'});
+  backPath.hidden=true;
+  mapContent.before(backPath);
   const central=element('section',null,{class:'city-map-group'});
   const entrances=row();
   entrances.append(visit('中央廣場','plaza'),visit('物理實驗樓','physics'),visit('美術館','art-gallery'),visit('博物館','museum'),visit('西側體育館','sports'),
@@ -109,7 +116,7 @@ export function createCityExpansion({go,showDialog,getEngine,observationEntry,in
   mapContent.append(central);
   // Keep the three connections together, with one visit button per place.
   const routesFirst=['island-station','metro-centre','shuttle-plaza'].map(id=>districtById.get(id));
-  for(const name of new Set([...routesFirst,...districts].map(place=>place.districtGroup).filter(Boolean))){
+  for(const name of new Set([...routesFirst,...campusPlaces,...districts].map(place=>place.districtGroup).filter(Boolean))){
     const group=element('section',null,{class:'city-map-group'}), destinations=row();
     destinations.append(...districts.filter(place=>place.districtGroup===name).map(place=>visit(place.name,place.id)));
     if(name===districtById.get('clothing-shop').districtGroup)destinations.append(visit('鄰里市場','market'));
@@ -148,7 +155,14 @@ export function createCityExpansion({go,showDialog,getEngine,observationEntry,in
   const localHeaderActions=element('div',null,{class:'city-drawer-actions'});
   localHeaderActions.append(placeClose,resumeWalk);
   localHeader.append(localTitle,localHeaderActions);
-  panel.append(localHeader,localNote,localActions,localPlaces);
+  // Occupy the same observation drawer as the other venues. Entering the
+  // gym must never push the rest of the page down by an extra floor guide.
+  const gymGuide=byId('sports-floor-guide');
+  const inspect=makeButton('看建築全貌',()=>{
+    closeMenu(true);getEngine()?.inspectBuilding();
+  },{id:'building-view'});
+  inspect.hidden=true;
+  panel.append(localHeader,inspect,localNote,localActions,localPlaces,gymGuide);
 
   function updateMenus(){
     directory.hidden=menu!=='map';
@@ -389,9 +403,43 @@ export function createCityExpansion({go,showDialog,getEngine,observationEntry,in
         b02.setAttribute('aria-haspopup','dialog');
         localActions.append(element('p',readingFallback,{class:'city-local-note'}),b02);
       }
-      if(place.id==='metro-campus')localPlaces.append(visit('物理實驗樓','physics'));
+      if(place.id==='metro-campus')localPlaces.append(visit('物理實驗樓','physics'),...campusPlaces.map(p=>visit(p.name,p.id)));
       else if(!getEngine())localPlaces.append(visit('看校園站圖文','metro-campus'));
     }else if(place.kind==='urban'){
+      if(campusPlaces.includes(place)){
+        const school=place.id==='school';
+        const source=school?
+          ['甘多小學 · Kéré Architecture','https://www.kerearchitecture.com/work/building/gando-primary-school-3']:
+          ['北投分館 · 臺北市立圖書館','https://tpml.gov.taipei/News_Content.aspx?n=4F66F55F388033A7&s=8D29886CA91B88A4&sms=CFFFC938B352678A'];
+        localActions.append(element('p',school?
+          '先猜一猜，喝水後體重上升，脂肪也會增加嗎？秤能量到重量的變化，要找體脂估算的線索，請讀 C03。':
+          '查書名，按架號取書。借書時核對書號，還書後由館員分類上架。A、B 兩架在門外也能找到。',{class:'city-local-note'}));
+        for(const [code,title,key,card] of readingList){
+          if(school&&!card)continue;
+          localActions.append((card?cardButton(key,code+' '+title,place.name):readButton(code+' '+title,key,place.name)));
+        }
+        if(!school){
+          const shelves=element('details',null,{class:'campus-shelves'});
+          shelves.append(element('summary','按主題查館藏'));
+          const books=row();
+          for(const [topic,label] of Object.entries(labels)){
+            const matches=cityTopicResources(topic,cityArticles(),cards.values());
+            if(!matches.length)continue;
+            const b=makeButton(label,()=>reading.topic(label,matches,b));
+            books.append(b);
+          }
+          shelves.append(books);localActions.append(shelves);
+        }
+        const ref=element('details',null,{class:'campus-design'});
+        const figure=element('img',null,{[panel.hidden?'data-panel-src':'src']:place.fallbackPoster,width:'800',height:'500',
+          loading:'lazy',alt:school?'空氣從側窗進入，穿過天花開口，從上方屋簷排出。':'由門口看進去，左邊是閱覽席和人體書架，右邊是還書口。'});
+        ref.append(element('summary','看建築設計與來源'),figure,
+          element('p',school?'抬頭找天花和金屬屋頂間的空隙，觀察教室怎麼通風。':'從閱讀桌望向步道，看看深屋簷和直立木格柵怎麼遮陽。'),
+          element('p','此處為島上原創的教學建築，空間和設備均為示意。'),
+          element('a',source[0],{href:source[1],target:'_blank',rel:'noopener noreferrer'}));
+        localActions.append(ref);
+        localPlaces.append(visit('西側體育館','sports'),visit('捷運校園站','metro-campus'));
+      }
       if(place.id==='shopping-centre'){
         localActions.append(element('p','長桌素材：KayKit Furniture Bits 1.0／Kay Lousberg（CC0 1.0）',{class:'city-local-note'}));
       }
@@ -473,13 +521,25 @@ export function createCityExpansion({go,showDialog,getEngine,observationEntry,in
   }
   function sync(state,inLab){
     const district=state.district||'';
+    backPath.hidden=!state.backPath;
+    if(state.backPath&&backPath.textContent!==state.backPath)backPath.textContent=state.backPath;
     const cinemaFallback=state.mode==='still'&&district==='cinema';
     const marketView=district==='clothing-shop'&&(state.market==='entry'||state.market==='hub'||!!state.court);
-    const key=marketView?'market':cinemaFallback?'cinema:still-upper':district;
+    inspect.hidden=!state.canInspect||!(state.gymGuide||district==='school'||district==='library');
+    gymGuide.hidden=!state.gymGuide;
+    if(state.gymGuide){
+      gymGuide.classList.toggle('flat',!!state.flatGym);
+      byId('sports-reading').hidden=!state.flatGym;
+    }
+    const key=state.gymGuide?'gym:guide':marketView?'market':cinemaFallback?'cinema:still-upper':district;
     if(key!==initialized){
       initialized=key;location=district;
       if(menu==='place')closeMenu();
       renderPlace(districtById.get(location),cinemaFallback);
+      if(state.gymGuide){
+        localNote.hidden=true;
+        localTitle.textContent='體育館 · 一樓導覽';
+      }
     }
     const place=districtById.get(location), study=studyTitles[place?.kind];
     const waferStation=waferMount?waferStationById.get(state.waferStation):null;
@@ -506,7 +566,7 @@ export function createCityExpansion({go,showDialog,getEngine,observationEntry,in
     if(featuredMap)featuredMap.hidden=mapToggle.hidden;
     resumeWalk.hidden=mapToggle.hidden||!getEngine()||state.mode!=='walk'||state.flying||place?.id!=='island-station';
     const observingCourt=state.court==='observe'&&!marketView;
-    placeToggle.hidden=mapToggle.hidden||!place||state.flying||observingCourt;
+    placeToggle.hidden=mapToggle.hidden||(!place&&!state.gymGuide)||state.flying||observingCourt;
     if(mapToggle.hidden||(menu==='place'&&placeToggle.hidden))closeMenu();
     pins.hidden=!place||!!activeStudy||inLab||state.flying;
     action.hidden=transitAboard||observingCourt||!place||(!study&&!['agriculture','urban'].includes(place.kind))||!!activeStudy||inLab||state.flying;
@@ -515,7 +575,7 @@ export function createCityExpansion({go,showDialog,getEngine,observationEntry,in
     if(place?.kind==='urban'){
       action.setAttribute('aria-controls','city-place-controls');
       action.setAttribute('aria-expanded',String(menu==='place'));
-      if(!action.hidden)action.textContent=place.id==='power-hall'?(flatGallery?'看電力教學':powerReady?'看電力展示':'看入站路線'):place.id==='wafer-hall'?(waferStation?'操作 '+waferStation.i+'｜'+waferStation.name:flatGallery?'操作圖文教學產線':'看入館路線'):place.id==='passenger-pier'?'看棧橋路線':place.metro?'看站內指引':place.id==='island-station'?'看車站指引'
+      if(!action.hidden)action.textContent=campusPlaces.includes(place)?(getEngine()&&!state.roomUnavailable?'看館內指引':'圖文備援 · '+place.name):place.id==='power-hall'?(flatGallery?'看電力教學':powerReady?'看電力展示':'看入站路線'):place.id==='wafer-hall'?(waferStation?'操作 '+waferStation.i+'｜'+waferStation.name:flatGallery?'操作圖文教學產線':'看入館路線'):place.id==='passenger-pier'?'看棧橋路線':place.metro?'看站內指引':place.id==='island-station'?'看車站指引'
         :marketView?'看鄰里市場'
         :state.indoors==='cinema-upper'?'看二樓電影院'
         :cinemaFallback?'看電影院・2樓'
@@ -769,6 +829,9 @@ export function createCityExpansion({go,showDialog,getEngine,observationEntry,in
       const place=districtById.get(location);
       if(!place)return null;
       if(place.id.startsWith('shuttle-'))return {src:place.fallbackPoster,alt:'路邊公車雙向接駁，依序為車站前、中央廣場、商圈。'};
+      if(campusPlaces.includes(place))return {src:place.fallbackPoster,alt:place===campusPlaces[0]?
+        '學校屋頂剖面示意。金屬屋頂和開縫天花之間留出通風空間，進門往左是量測桌，往右是教室。':
+        '圖書館平面示意。進門往左查架號，往書架找 C03，窗前有閱讀座位，右邊是還書口。'};
       if(place.id==='island-sports')return {src:place.fallbackPoster,alt:'地面火車從知識島嶼站沿彎道前往體育館站。'};
       if(place.id==='island-station')return {src:place.fallbackPoster,alt:'知識島嶼站平面導覽。由站前廣場進入，左邊售票、右邊候車，經驗票口到大廳月台，站前東側可轉乘接駁車。'};
       if(place.kind==='urban')return place.fallbackPoster?{src:place.fallbackPoster,alt:place.id==='power-hall'?'虛構電力教學站：由原門走到燈具前看展示、沿原門回街':place.id==='wafer-hall'?'虛構晶圓館：原門和 1 至 8 號設備示意，走同一扇門回市政街':place.id==='aviation-terminal'?'航空區：由步道入口經等候點進公共等候室，再循原門返回':place.metro?'虛構捷運的市中心站、校園站與物理實驗樓路線示意':place.id==='cinema'?'電影院・2樓，放映區與座位的示意圖':place.name+'・示意圖'}:null;
@@ -777,7 +840,15 @@ export function createCityExpansion({go,showDialog,getEngine,observationEntry,in
         space:'assets/full-moon.jpg',agriculture:'city/pesticide-garden.webp'};
       return {src:sources[place.kind],alt:place.name+'・3D 無法載入時的圖文入口'};
     },
+    openBodyCard(trigger){return reading.card(readingList[2][2],trigger,'體育館 · 1F 健身房');},
     openAtFixture(key,opener){
+      if(location==='library'){
+        const item=readingList.find(([code])=>'study'+code===key);
+        if(item){
+          const [code,,id,card]=item,source='圖書館 · '+code;
+          return card?reading.card(id,opener,source):reading.article(id,opener,source);
+        }
+      }
       if(key==='studyBody'&&location==='hospital')return enter('human',opener);
       if(key==='studyWafer'&&location==='wafer-hall'&&observedExhibit){
         return toggleMenu('place',opener,true);

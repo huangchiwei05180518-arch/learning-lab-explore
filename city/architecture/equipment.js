@@ -55,7 +55,7 @@ export function createEquipment(place,button,refresh,local){
     values.set('music',true);
   }
   function sync(enabled,moving=false){
-    fixture=enabled&&!ride&&!moving&&!shutter?(local?.(place)||fixtureAt(place)):null;
+    fixture=enabled&&!ride&&!moving&&!shutter?(local?.(place,values)||fixtureAt(place)):null;
     if(!enabled||!inTheatre(...mall.local(place.x,place.z),place.elevation)||!values.get('projector'))quiet();
     if(fixture?.[0]==='music'&&(!values.get('projector')||!(globalThis.AudioContext||globalThis.webkitAudioContext)))fixture=null;
     if(!button)return;
@@ -78,6 +78,12 @@ export function createEquipment(place,button,refresh,local){
       ride={from:place.elevation,to:place.elevation?0:level,elapsed:0};
     }else if(key==='music'){
       if(sound)quiet();else music();
+    }else if(key==='bookReturn'){
+      values.set('scanLoan',false);
+      values.set('bookReturn',true);
+    }else if(key==='scanLoan'){
+      values.set('scanLoan',true);
+      values.set('bookReturn',false);
     }else values.set(key,!values.get(key));
     sync(true);refresh();
   }

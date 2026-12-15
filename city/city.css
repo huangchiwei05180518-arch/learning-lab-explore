@@ -372,7 +372,7 @@ body:has(.scene.scene-expanded){overflow:hidden}
   .viewer:not(.walking) .sports-pin[data-edge-shortcut]{left:9px!important;bottom:57px}
 }
 
-.city-sports-ball{position:absolute;pointer-events:none;width:13px;height:13px;border-radius:50%;background:#d77c40;box-shadow:inset -3px -2px 1px #784632;transform:translate(-50%,-50%);z-index:2}.city-sports-feedback{position:absolute;left:50%;bottom:17%;transform:translateX(-50%);pointer-events:none;z-index:3;text-align:center;max-width:70%}.city-sports-feedback p{background:#f4f6eb;border-radius:8px;padding:.3rem .6rem;margin:.2rem 0}.city-sports-feedback progress{width:min(28vw,180px);accent-color:#b45434}.city-sports-feedback [hidden],.city-sports-ball[hidden]{display:none}
+.city-sports-ball{position:absolute;pointer-events:none;width:13px;height:13px;border-radius:50%;background:#d77c40;box-shadow:inset -3px -2px 1px #784632;transform:translate(-50%,-50%);z-index:2}.city-sports-feedback{position:absolute;left:50%;bottom:max(17%,122px);transform:translateX(-50%);pointer-events:none;z-index:3;text-align:center;width:max-content;max-width:86%}.city-sports-feedback p{background:#f4f6eb;border-radius:8px;padding:.3rem .6rem;margin:.2rem 0}.city-sports-feedback progress{width:min(28vw,180px);accent-color:#b45434}.city-sports-feedback [hidden],.city-sports-ball[hidden]{display:none}
 
 #near-action{touch-action:manipulation}
 #city-sports-meter-shell{position:relative;margin:auto;width:min(174px,42vw);height:17px;border-radius:6px;background:#273e39;border:2px solid #f5f4e8}
@@ -533,3 +533,38 @@ body:has(.scene.scene-expanded){overflow:hidden}
 @media(pointer:coarse) and (max-width:360px){
   #building-use:not([hidden]),#building-visit:not([hidden]){padding-inline:7px;font-size:.83rem;max-width:calc(100% - 132px)}
 }
+
+/* Use the same two thumb rows as the other walks. The exercise or
+   swim action stays separate from navigation and never squeezes the pad. */
+.viewer-bottom:has(#building-visit:not([hidden])) :is(#near-action,#bia-look):not([hidden]){
+  position:absolute;left:0;bottom:54px;min-height:44px;max-width:calc(100% - 132px);
+  background:#173e3a;border-color:#d4dece;color:#fffcf1
+}
+.campus-shelves,.campus-design{width:100%;border-top:1px solid #bdccc0}
+.campus-shelves summary,.campus-design summary{cursor:pointer;font-weight:700;min-height:44px;align-content:center}
+.campus-design img{display:block;max-width:100%;height:auto;border-radius:6px}
+.campus-design p{margin:.5rem 0}
+#sports-floor-guide button{margin:0 5px 6px 0}
+#campus-return{margin:0 0 12px;min-height:44px;padding:7px 12px;background:#173e3a;color:#fff8e8;border-radius:8px}
+#sports-floor-guide.flat>button:not(#sports-reading){display:none}
+#sports-reading{min-height:44px;padding:.45rem .8rem;border:1px solid #205449;border-radius:.5rem;background:#205449;color:#fff}
+@media(max-width:360px){
+  .viewer-bottom:has(#building-visit:not([hidden])) :is(#near-action,#bia-look){font-size:.86rem;padding-inline:7px}
+  .viewer-bottom:has(.pad:not([hidden])) #near-action{min-width:0;white-space:normal;text-wrap:balance;line-height:1.28}
+}
+
+/* Another view of the same building. Leave the plaza and fullscreen
+   controls in reach, without moving the canvas or the visitor. */
+.viewer.observing-building :is(.viewer-bottom,.city-hud,.bia-machine-pin,.city-sports-feedback,.city-observation-pins){display:none}
+#building-view{background:#164d49;color:#fffaf0;text-align:center;min-height:44px}
+#building-camera{
+  position:absolute;z-index:3;bottom:max(11px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);
+  max-width:calc(100% - 10px);display:flex;align-items:center;gap:6px;
+}
+#building-camera button{
+  min-width:44px;min-height:44px;border:1px solid #cbe0d0;background:#183d37f5;color:#fffbef;border-radius:8px;
+  padding:7px 12px;font-weight:700;font-size:.94rem;white-space:nowrap;box-shadow:0 1px 5px #193e3540;
+}
+#building-camera :is(#building-orbit-left,#building-orbit-right){font-size:1.32rem;padding:0}
+#building-camera #building-roof{background:#fff2d0;color:#352911;border-color:#f5d59f}
+@media(max-width:360px){#building-camera button{font-size:.84rem;padding-inline:9px}}

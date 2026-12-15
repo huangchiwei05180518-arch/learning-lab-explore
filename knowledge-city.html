@@ -8,16 +8,18 @@
   <meta name="description" content="從中央廣場走進實驗樓、美術館、博物館、教學醫院和臺灣生態步道，也能從觀月台飛往太陽系。">
   <link rel="stylesheet" href="quantum.css">
   <link rel="stylesheet" href="article-card-return.css">
-  <link rel="stylesheet" href="city/city.css?v=island-transit-3">
+  <link rel="stylesheet" href="city/city.css?v=island-campus-1">
   <link rel="stylesheet" href="city/overlay.css?v=city-wafer-overlay-1">
   <link rel="stylesheet" href="city/wafer-line.css?v=city-wafer-line-1-probe-compact-1">
   <link rel="stylesheet" href="city/wafer-line-expose.css?v=wafer-inspection-card-1">
   <script type="importmap">
     {"imports":{
       "three":"./vendor/three.module.js",
-      "./city/architecture/blocks.js":"./city/architecture/blocks.js?v=island-transit-1",
+      "./city/architecture/equipment.js":"./city/architecture/equipment.js?v=island-campus-1",
+      "./city/sports-integration.mjs?v=city-bia-visible-4":"./city/sports-integration.mjs?v=island-campus-1",
+      "./city/architecture/blocks.js":"./city/architecture/blocks.js?v=island-campus-1",
       "./city/architecture/campus-room.js":"./city/architecture/campus-room.js?v=island-transit-1",
-      "./city/architecture/guide-notes.js":"./city/architecture/guide-notes.js?v=island-transit-1",
+      "./city/architecture/guide-notes.js":"./city/architecture/guide-notes.js?v=island-campus-1",
       "./city/architecture/metro-plan.js":"./city/architecture/metro-plan.js?v=island-transit-1",
       "./city/architecture/metro-stop.js":"./city/architecture/metro-stop.js?v=island-transit-1",
       "./city/architecture/metro-studio.js":"./city/architecture/metro-studio.js?v=island-transit-1",
@@ -25,32 +27,32 @@
       "./city/architecture/shuttle-coach.js":"./city/architecture/shuttle-coach.js?v=island-transit-1",
       "./city/architecture/shuttle-stop.js":"./city/architecture/shuttle-stop.js?v=island-transit-1",
       "./city/architecture/shuttle-studio.js":"./city/architecture/shuttle-studio.js?v=island-transit-2",
-      "./city/architecture/sites.js":"./city/architecture/sites.js?v=island-transit-2",
+      "./city/architecture/sites.js":"./city/architecture/sites.js?v=island-campus-1",
       "./city/architecture/station-coach.js":"./city/architecture/station-coach.js?v=island-transit-1",
       "./city/architecture/station-studio.js":"./city/architecture/station-studio.js?v=island-transit-2",
       "./city/architecture/studio.js":"./city/architecture/studio.js?v=island-station-1",
-      "./city/architecture/visits.js":"./city/architecture/visits.js?v=island-transit-2",
+      "./city/architecture/visits.js":"./city/architecture/visits.js?v=island-campus-1",
       "./city/campus-wayfinding.js?v=city-campus-way-1":"./city/campus-wayfinding.js?v=island-transit-1",
       "./city/center-wayfinding.js?v=city-ground-1":"./city/center-wayfinding.js?v=island-transit-1",
-      "./city/district-world.js?v=island-streets-1":"./city/district-world.js?v=island-transit-1",
-      "./city/districts.js?v=island-streets-1":"./city/districts.js?v=island-transit-1",
-      "./city/expansion.js?v=island-streets-1":"./city/expansion.js?v=island-transit-2",
+      "./city/district-world.js?v=island-streets-1":"./city/district-world.js?v=island-campus-1",
+      "./city/districts.js?v=island-streets-1":"./city/districts.js?v=island-campus-1",
+      "./city/expansion.js?v=island-streets-1":"./city/expansion.js?v=island-campus-1",
       "./city/first-route.js?v=island-streets-1":"./city/first-route.js?v=island-station-1",
       "./city/forecourt-rest.js?v=city-forecourt-rest-1":"./city/forecourt-rest.js?v=island-station-1",
       "./city/human-study.js":"./city/human-study.js?v=blood-clock-1",
       "./city/island-station.js":"./city/island-station.js?v=island-transit-1",
       "./city/metro.js":"./city/metro.js?v=island-transit-1",
-      "./city/places.js":"./city/places.js?v=island-transit-1",
-      "./city/places.js?v=island-streets-1":"./city/places.js?v=island-transit-1",
+      "./city/places.js":"./city/places.js?v=island-campus-1",
+      "./city/places.js?v=island-streets-1":"./city/places.js?v=island-campus-1",
       "./city/shore-route.js?v=city-shore-route-1":"./city/shore-route.js?v=island-transit-1",
       "./city/shuttle.js?v=city-shuttle-1":"./city/shuttle.js?v=island-transit-1",
       "./city/software.js":"./city/software.js?v=island-station-1",
       "./city/software.js?v=island-streets-1":"./city/software.js?v=island-station-1",
       "./city/station-line.js":"./city/station-line.js?v=island-transit-1",
       "./city/taiwan-sky-view.js?v=observatory-eyepiece-1":"./city/taiwan-sky-view.js?v=island-station-1",
-      "./city/walk.js?v=island-streets-1":"./city/walk.js?v=island-transit-1",
-      "./city/world.js?v=island-streets-1":"./city/world.js?v=island-transit-1",
-      "./city/world.js?v=ribbon-edge-1":"./city/world.js?v=island-transit-1"
+      "./city/walk.js?v=island-streets-1":"./city/walk.js?v=island-campus-1",
+      "./city/world.js?v=island-streets-1":"./city/world.js?v=island-campus-1",
+      "./city/world.js?v=ribbon-edge-1":"./city/world.js?v=island-campus-1"
     }}
   </script>
   <script src="quantum.js?v=electron-3d-1" defer></script>
@@ -62,7 +64,7 @@
   <script src="content-route-data.js" defer></script><script src="article-card-return.js" defer></script>
   <script src="experiment-search-return.js?v=island-station-1" defer></script>
   <link rel="stylesheet" href="city/first-route.css">
-  <script type="module" src="city/city.js?v=island-transit-1"></script>
+  <script type="module" src="city/city.js?v=island-campus-1"></script>
   <link rel="stylesheet" href="city/power/embed/city-station.css?v=city-power-compact-1">
   <link rel="stylesheet" href="city/shadow/embed.css?v=city-museum-shadow-1-short-1">
   <link rel="stylesheet" href="city/island-handoff.css">
@@ -192,8 +194,7 @@
         <button type="button" data-experiment-id="radio" data-experiment-href="radio-experiment.html">月背電波實驗</button>
       </template>
       <section id="city-study-controls" aria-label="展項操作" hidden></section>
-      <details id="sports-floor-guide" hidden style="margin:.65rem 0;padding:.5rem .75rem;border:1px solid #b9cbc5;border-radius:.55rem;background:#f2f9f5;color:#15362d">
-        <summary style="cursor:pointer;padding:.2rem 0;font-weight:600">館內導覽｜一樓四站</summary>
+      <section id="sports-floor-guide" hidden aria-label="體育館一樓導覽">
         <p style="margin:.55rem 0">以進正門、面向中央樓梯為準。直上樓梯是二樓跑道。</p>
         <figure style="margin:.45rem 0;max-width:22rem">
           <svg viewBox="0 0 300 164" role="img" aria-labelledby="sports-plan-title sports-plan-desc" style="display:block;width:100%;height:auto">
@@ -213,12 +214,14 @@
           <figcaption style="margin-top:.25rem">一樓示意，以入門朝向為準，不按比例。</figcaption>
         </figure>
         <ul style="margin:.4rem 0;padding-inline-start:1.25rem">
-          <li><b>左側：</b>健身房；身體組成分析儀在房內。</li>
-          <li><b>樓梯兩側：</b>沿一樓繞過樓梯，往籃球場。</li>
-          <li><b>右側：</b>經更衣和淋浴區，往泳池。</li>
+          <li>往左經服務臺到健身房，房內有身體組成分析儀。</li>
+          <li>從樓梯兩側繞到一樓的籃球場。</li>
+          <li>往右經更衣區和淋浴區到泳池。</li>
         </ul>
-        <p style="margin:.5rem 0 0">要回城市街道，從原門出去。</p>
-      </details>
+        <p>站在泳池旁抬頭，找找跨過水面的梁。島上體育館為原創教學模型，起伏屋頂的設計參考<a href="https://www.zha.com/projects/architecture/london-aquatics-centre" rel="noopener noreferrer" target="_blank">倫敦水上運動中心</a>。</p>
+        <button type="button" id="sports-reading" hidden>圖文備援 · 試測身體組成</button>
+        <p style="margin:.5rem 0 0">要回島上街道，從原門出去。</p>
+      </section>
       <div class="lab-sr-only" id="scene-tools"><span id="view-help">可從畫面上的地圖選擇地點。</span></div>
       <section id="city-place-controls" class="city-place-controls city-drawer" aria-labelledby="city-place-title" hidden></section>
       <section id="city-map" class="city-map city-drawer" aria-labelledby="city-map-title" hidden>
@@ -246,7 +249,7 @@
           <img src="city/museum-card.webp" alt="" width="432" height="270" decoding="async"><div><span>雕塑展廳</span><h3>博物館</h3><p>繞著一條扭轉的帶子，找找它的邊。</p></div><b aria-hidden="true">↗</b>
         </a>
         <a class="hall-card sports" href="#city-scene" data-go="sports">
-          <img src="city/sports-cover.svg" alt="" width="800" height="500"><div><span>運動體驗</span><h3>體育館</h3><p>從廣場西側沿淺色步道走到朝東的正門。進門投籃、跑步、游泳，也能在健身房試測身體組成。</p></div><b aria-hidden="true">↗</b>
+          <img src="city/gym.svg" alt="" width="800" height="500"><div><span>運動體驗</span><h3>體育館</h3><p>從廣場西側沿淺色步道走到朝東的正門。進門投籃、跑步、游泳，也能在健身房試測身體組成。</p></div><b aria-hidden="true">↗</b>
         </a>
       </div>
     </section>

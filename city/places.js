@@ -1,3 +1,4 @@
+import {campusBlocked} from './architecture/learning-plan.js';
 import {onApron,shuttleObstacle} from './architecture/shuttle-plan.js';
 import {gateBlocked} from './architecture/metro-plan.js';
 import {defineSite,sites,stationSite} from './architecture/sites.js';
@@ -5,14 +6,14 @@ import {fireLookoutBlocked} from './fire-lookout.js?v=island-streets-1';
 import {readingBlocked} from './campus-reading.js?v=city-campus-reading-1-sign-1';
 import {canWalkExtended} from './districts.js?v=island-streets-1';
 
-import {sportsBounds,sportsDoor,sportsGroundAt,sportsRoofTop,sportsSign,sportsZone} from './sports-integration.mjs?v=city-bia-visible-4';
+import {sportsBounds,sportsDoor,sportsPaved,sportsGroundAt,sportsRoofTop,sportsSign,sportsZone} from './sports-integration.mjs?v=city-bia-visible-4';
 export {sportsDoor};
 
 export const halls = {
   physics: {name:'物理實驗樓', room:'量子實驗室', title:'電子雙縫實驗', action:'操作雙縫實驗', image:'bench', alt:'側看操作台上的電子源、狹縫隔板與偵測屏。', x:-8, station:[-8,-5.2]},
   museum: {name:'博物館', room:'雕塑展廳', title:'迴帶', action:'近看《迴帶》', image:'ribbon', alt:'銅色的扭帶雕塑陳列在博物館展座上。', x:8, station:[8,-6]},
   'art-gallery':{name:'美術館',room:'光影展廳',title:'皮影小試驗',action:'試皮影',image:'art-gallery',alt:'光影展廳內的燈、影偶和投影幕。',x:0,station:[0,-5.8]},
-  sports: {name:'體育館',room:'入口',title:'體育館',action:'朝門口前進',image:'sports-cover',alt:'磚紅色體育館入口示意。',x:sportsDoor.x,sign:sportsSign,pickBounds:[sportsBounds[0],sportsBounds[1],sportsBounds[2],sportsBounds[3],sportsRoofTop],station:[sportsDoor.x,sportsDoor.z]}
+  sports: {name:'體育館',room:'入口',title:'體育館',action:'朝門口前進',image:'gym',alt:'體育館波浪屋頂和正門示意。入門左邊是健身房，樓梯上跑道，右邊經更衣區到泳池。',x:sportsDoor.x,sign:sportsSign,pickBounds:[sportsBounds[0],sportsBounds[1],sportsBounds[2],sportsBounds[3],sportsRoofTop],station:[sportsDoor.x,sportsDoor.z]}
 };
 
 export const plazaStart={x:-6.8,z:7.6,yaw:Math.atan2(1.2,7.6),pitch:.015};
@@ -109,13 +110,16 @@ export function roomStep(place,x,z){
 export function canWalk(x,z) {
   // Campus metro gate: one post is inside the plaza, the other outside.
   // Add .24 clearance to each post's .08 × .10 half-extents.
-  if(gateBlocked(x,z)||shuttleObstacle(x,z))return false;
+  if(campusBlocked(x,z)||gateBlocked(x,z)||shuttleObstacle(x,z))return false;
   for(const {site,half} of doors){
     if(!site.within(x,z,site.footprint,.171))continue;
     const [u,v]=site.local(x,z);
     if(v<=0||Math.abs(u)>half)return false;
   }
   if(onApron(x,z))return true;
+  // The north walk ends inside the gym's front paving. Its clearance
+  // band is not a platform edge. Keep both sides of this seam traversable.
+  if(sportsPaved(x,z)&&stationSite.within(x,z,stationSite.northWalk,.18))return true;
   if (readingBlocked(x,z)||fireLookoutBlocked(x,z)) return false;
   // A grass verge from the old sports yard overlaps the west end of
   // the civic street. It cannot override a nearby building's walls.

@@ -415,7 +415,7 @@ if __name__=='__main__':
     args=argparse.ArgumentParser(description=__doc__)
     args.add_argument('--width',type=int,default=390)
     args.add_argument('--dpr',type=float,default=2)
-    args.add_argument('--route',choices=[k for k,p in json.loads(Path(__file__).with_name('frontage.json').read_text()).items() if 'blocks' in p],default='fire')
+    args.add_argument('--route',choices=[k for k,p in json.loads(Path(__file__).with_name('frontage.json').read_text()).items() if 'blocks' in p and 'guided' not in p],default='fire')
     args.add_argument('--cycles',type=int,default=3)
     args.add_argument('--software',action='store_true')
     args.add_argument('--output',type=Path)

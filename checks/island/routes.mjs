@@ -23,6 +23,7 @@ import {powerBenches} from '../../city/power-hall.js';
 import {clinicPoints} from '../../city/hospital-lobby.js';
 import {fixtureAt as medical} from '../../city/architecture/clinic.js';
 import {civic,marketSite,frontage,airfield,harbour,clinic,farm,gridHall,waferLab,parkedAt} from '../../city/architecture/sites.js';
+import {sportsAdvance,sportsFrom} from '../../city/sports-integration.mjs?v=city-bia-visible-4';
 import {market} from '../../city/neighborhood-market.js';
 import {rainCourt} from '../../city/rain-court.js';
 import {fireEngine} from '../../city/architecture/fire-engine.js';
@@ -36,6 +37,8 @@ import {batchMeshes} from '../../city/world.js';
 const shuttle=createShuttle();
 function advance(x,z,y,tx,tz){
   if(shuttle.blocks(tx,tz)||courtCrosses(x,z,tx,tz))return null;
+  const g=sportsAdvance(x,z,y,tx,tz);
+  if(g!==undefined)return g;
   const h=indoorFloor(x,z,y,tx,tz);
   return h===0&&!canWalk(tx,tz)?null:h;
 }
@@ -87,6 +90,9 @@ for(const walk of [...walks,...local]){
       assert.ok(Math.abs(current.elevation-pierHeight(current.x,current.z))<.001,message);
     }else if(walk.id.startsWith('metro-')&&current.elevation<0){
       assert.equal(metroLevel(current.x,current.z,current.elevation),'B1',message);
+    }else if(walk.id==='sports'){
+      const p=sportsFrom(current.x,current.z,current.elevation);
+      assert.equal(p.level,current.elevation===0?0:2,message);
     }else assert.ok(validMallElevation(current.x,current.z,current.elevation),message);
     reached++;
   }

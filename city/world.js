@@ -1,8 +1,8 @@
+import {school,library,gym} from './architecture/sites.js';
 import {paving,lawn,cityMaterial} from './ground-finish.js';
 import * as T from '../vendor/three.module.js';
 
 import {sportsBounds,sportsFrontPaving,sportsPavingTop,sportsPavingColor,outsideSportsPaving,sportsYardGround} from './sports-integration.mjs?v=city-bia-visible-4';
-import {sportsMeshes} from './sports-world.mjs?v=city-bia-visible-4';
 import {doors} from './places.js?v=island-streets-1';
 
 export {overview} from './places.js?v=island-streets-1';
@@ -70,6 +70,18 @@ export function buildCampus() {
   for(const [x,z,w,d] of outsideSportsPaving(0,3,34,6))box(x,.03,z,w,.08,d,paving);
   box(0,.03,10,29,.08,4,paving);
   for(const x of [-8,8])box(x,.04,5.3,4.2,.09,13.4,paving);
+  // Continuous paving between the plaza and the school crossing. The
+  // other side of the street meets the threshold in the detailed model.
+  function apron(site,x,z,w,d,top=.015){
+    const [u,v]=site.world(x,z);
+    box(u,top-.04,v,w*site.scale,.08,d*site.scale,paving,0,site.heading);
+  }
+  apron(school,0,-6.443,2.463,6.873);
+  apron(school,0,-.438,12.012,.877);
+  apron(library,-1.491,-2.339,6.857,4.678);
+  apron(library,3.939,-.378,4.006,.756);
+  apron(gym,0,30.264,73.928,1.56);
+  apron(gym,-17.928,32.044,34.119,2.001);
   // Keep the campus stem inside the transverse plaza; the gym now has a west path.
   box(0,.04,5.3,4.6,.09,13.4,paving);
   for(const [x,z,w,d] of sportsYardGround())box(x,-.68,z,w,1.33,d,p.lawn).name='sports-west-ground';
@@ -174,7 +186,7 @@ export function buildCampus() {
   // The west gym keeps the workshop's proportions and complete interior.
   const [gymL,gymR,gymN,gymS]=sportsBounds;
   box((gymL+gymR)/2,-.735,(gymN+gymS)/2,gymR-gymL,1.23,gymS-gymN,p.seam);
-  meshes.push(...sportsMeshes());
+  // The sports interior streams with its own facade when the entrance is near.
   return meshes;
 }
 

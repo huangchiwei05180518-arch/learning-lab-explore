@@ -185,15 +185,10 @@ function showState(next){
   else if(!next.flying&&!aboard&&placeIds.has(here))entry=here;
   setText(returnToEntry,next.inRoom?'出館':'回到入口');
   returnToEntry.hidden=!!next.door||focused||overview||!engine||!!aboard||!!cameraMode||expansion.active;
-  const insideSports=Boolean(next.sports&&next.sports!=='入口外');
-  const sportsGuide=$('sports-floor-guide');
-  if(sportsGuide){
-    const hideGuide=focused||overview||!engine||!!cameraMode||expansion.active||!next.sports;
-    if(sportsGuide.hidden!==hideGuide) sportsGuide.hidden=hideGuide;
-    if(hideGuide&&sportsGuide.open) sportsGuide.open=false;
-  }
-  expansion.sync(insideSports?{...state,district:''}:state,!!cameraMode);
-  biaLook.hidden=!engine||!!cameraMode||!next.sports?.includes('健身房');
+  const flatGym=next.hall==='sports'&&!overview&&!cameraMode&&(!engine||next.roomUnavailable);
+  const gymGuide=!focused&&!overview&&!cameraMode&&!expansion.active&&!next.changing&&(flatGym||!!next.sports);
+  expansion.sync(gymGuide?{...state,district:'',gymGuide,flatGym}:state,!!cameraMode);
+  biaLook.hidden=!engine||!!cameraMode||next.arriving||!!next.sportsAction||!next.sports?.includes('健身房');
   const previousWay=!cameraMode&&!expansion.active?(plazaParallaxNote(next.parallax)||marketNote(next.market)||courtNote(next.court)||campusWayNote(next.campusWay)||forecourtRestNote(next.publicRest)||centerWayNote(next.centerWay)) : '';
   // Reserve the final two-line note and header as soon as a destination
   // is chosen. A slow room import must not move the camera under a finger.
@@ -203,7 +198,7 @@ function showState(next){
   if(lead)setText(lead,!engine&&!booting?'圖文備援｜3D 未載入。點選場館或開啟地圖直達，再點展項操作。'
     :guided?walkLead:originalLead);
   const learned=!cameraMode&&!expansion.active&&next.arrival;
-  const wayNote=learned||((!cameraMode&&!expansion.active&&(readingNote(next.readingNook)||fireLookoutNote(next.fireLookout)||museumShadowNote(next.museumShadow)))||previousWay);
+  const wayNote=next.inspection||learned||((!cameraMode&&!expansion.active&&(readingNote(next.readingNook)||fireLookoutNote(next.fireLookout)||museumShadowNote(next.museumShadow)))||previousWay);
   readingDock.hidden=!engine||!!cameraMode||expansion.active||next.readingNook!=='read';
   campusWay.classList.toggle('market-note',!!(next.market||next.court));
   const cue=(next.door?'往前走或按下方按鈕進館。':'')||wayNote||(guided?(next.roomUnavailable?'可以先按「觀察」閱讀，或重試載入室內。':
@@ -221,11 +216,12 @@ function showState(next){
   flightToggle.setAttribute('aria-pressed',String(!!next.flying));
   setText(flightToggle,next.flying?'降落':'飛行');
   const porch=shadowReady();
-  const gymAction=next.sportsAction&&!cameraMode;
+  const gymAction=flatGym||next.sportsAction&&!cameraMode;
   nearButton.hidden=(!state.near&&!next.door&&!porch&&!gymAction)||!!cameraMode;
   nearButton.disabled=queuedPhysics;
-  if(next.sportsAction==='bia')nearButton.setAttribute('aria-haspopup','dialog');else nearButton.removeAttribute('aria-haspopup');
+  if(flatGym||next.sportsAction==='bia')nearButton.setAttribute('aria-haspopup','dialog');else nearButton.removeAttribute('aria-haspopup');
   if(next.door)setText(nearButton,'進入'+rooms[next.door].name);
+  else if(flatGym)setText(nearButton,'圖文備援 · 試測身體組成');
   else if(gymAction)setText(nearButton,next.sportsAction==='bia'?'試測身體組成':next.sportsAction==='basket'?(next.sportsCharging?'放開出手':'按住投籃'):next.sportsAction.includes('Entry')?'下水':'上岸');
   else if(porch)setText(nearButton,'試皮影');
   else if(state.near)setText(nearButton,queuedPhysics?'正在載入 3D 實驗室…':rooms[state.near].action);
@@ -236,7 +232,7 @@ function showState(next){
   const stationLocation=next.district==='island-station'&&!next.flying?'知識島嶼站・'+(next.stationZone||'站前廣場'):'';
   setText(locationLabel,roadRide?.aboard?'教學接駁・'+(shuttleStops.find(s=>s.id===roadRide.to)?.name||''):aboard?(rail.island?'島內線・':'捷運・')+stationName(rail.at):next.busStop>=0?(next.publicRest==='inside'?'站前休息區':'教學接駁・'+shuttleStops[next.busStop].name):(!next.sports&&stationLocation)||(locationDetail?locationName+'・'+locationDetail:locationName));
   const touch=matchMedia('(pointer:coarse)').matches;
-  canvas.setAttribute('aria-label',roadRide?.aboard?'教學接駁，可用 V 切換視角，拖曳或方向鍵環視':rail?.aboard?(rail.island?'島內線':'捷運')+'車廂，可拖曳或用方向鍵環視':cameraMode?'雙縫實驗 3D 裝置':'園區 3D 視野，可用方向鍵移動、拖曳轉向');
+  canvas.setAttribute('aria-label',next.inspection?'建築觀察。用方向鍵或拖曳轉動視角，按 E 切換屋頂，Esc 回原處。':roadRide?.aboard?'教學接駁，可用 V 切換視角，拖曳或方向鍵環視':rail?.aboard?(rail.island?'島內線':'捷運')+'車廂，可拖曳或用方向鍵環視':cameraMode?'雙縫實驗 3D 裝置':'園區 3D 視野，可用方向鍵移動、拖曳轉向');
   if(focused&&!cameraMode)canvas.setAttribute('aria-label',focusedTitles[initialExhibit]+' 3D 場景');
   if(cameraMode)canvas.setAttribute('aria-describedby','lab-caption');else canvas.setAttribute('aria-describedby',cue?'view-help campus-wayfinding':'view-help');
   setText(help,next.flying?'空白鍵升高，Shift 降低，連按兩下空白鍵降落。連按兩下前進並按住可加速。':overview?(engine?'從地圖選地點，或連按兩下空白鍵起飛。':'從島嶼地圖選地方。'):engine
@@ -259,8 +255,8 @@ function showState(next){
   }
   if(!engine){
     const visual=expansion.fallback;
-    poster.classList.toggle('station-poster',next.district==='hospital'||next.district?.startsWith('island-')||next.district?.startsWith('shuttle-')||next.district?.startsWith('metro-')||next.district==='aviation-terminal'||next.district==='passenger-pier'||next.district==='wafer-hall'||next.district==='power-hall');
-    poster.src=state.hall==='sports'?'/learning-lab-explore/city/sports-cover.svg':visual?.src||'city/'+(room?room.image:'campus')+'.webp';
+    poster.classList.toggle('station-poster',flatGym||next.district==='school'||next.district==='library'||next.district==='hospital'||next.district?.startsWith('island-')||next.district?.startsWith('shuttle-')||next.district?.startsWith('metro-')||next.district==='aviation-terminal'||next.district==='passenger-pier'||next.district==='wafer-hall'||next.district==='power-hall');
+    poster.src=flatGym?'city/gym.svg':visual?.src||'city/'+(room?room.image:'campus')+'.webp';
     poster.alt=visual?.alt||(room?room.alt:'中央廣場由左至右是物理實驗樓、美術館和博物館。');
   }
 }
@@ -322,7 +318,7 @@ function go(id,fromDirectory=false){
 }
 document.querySelectorAll('[data-go]').forEach(control=>control.addEventListener('click',e=>{e.preventDefault();visitPlace(control.dataset.go,control.classList.contains('hall-card'));}));
 viewer.addEventListener('click',event=>{
-  if(event.target===canvas&&expansion.closeMenu?.())return;
+  if(state.inspection||event.target===canvas&&expansion.closeMenu?.())return;
   if(engine && state.mode==='overview' && (event.target===canvas||event.target===poster)){
     const hall=engine.pickHall(event.clientX,event.clientY);
     if(hall)visitPlace(hall);
@@ -579,10 +575,20 @@ function openBodyComposition(trigger){
   if(dialog.open||cameraMode||expansion.active)return;
   showDialog('resource','身體組成分析儀',trigger,'體育館 · 1F 健身房');
   renderBodyComposition(body);
+  const why=body.querySelector('a[href*="card=bioelectrical-impedance"]');
+  why?.addEventListener('click',event=>{
+    if(event.button!==0||event.ctrlKey||event.metaKey||event.shiftKey||event.altKey)return;
+    event.preventDefault();
+    expansion.openBodyCard(why);
+  });
 }
 function openExhibit(id){
   if(id==='art-gallery'){showShadow(nearButton);return;}
-  if(id==='sports'){canvas.focus({preventScroll:true});return;}
+  if(id==='sports'){
+    if(!engine||state.roomUnavailable)openBodyComposition(nearButton);
+    else canvas.focus({preventScroll:true});
+    return;
+  }
   if(id==='physics' && booting){queuedPhysics=true;showState(state);return;}
   if(id==='physics' && engine&&!state.roomUnavailable){enterLab();return;}
   openDialog(id);
@@ -654,6 +660,7 @@ nearButton.addEventListener('blur',()=>engine?.cancelSportsShot('button-key'));
 window.addEventListener('blur',()=>{for(const key of ['pointer','button-key','e'])engine?.cancelSportsShot(key);});
 window.addEventListener('keyup',e=>{if(e.key.toLowerCase()==='e')engine?.releaseSportsShot('e');});
 nearButton.onclick=e=>{
+  if(state.hall==='sports'&&(!engine||state.roomUnavailable)){openBodyComposition(nearButton);return;}
   if(state.door){visitPlace(state.door);return;}
   if(state.sportsAction==='basket'){
     if(e.detail===0&&engine?.beginSportsShot('assistive'))engine.releaseSportsShot('assistive',.64);
@@ -664,6 +671,7 @@ nearButton.onclick=e=>{
   if(shadowReady())openShadow();else if(!dialog.open)openExhibit(state.near);
 };
 canvas.addEventListener('keydown',e=>{
+  if(state.inspection)return;
   if(state.connection&&e.key.toLowerCase()==='e'&&!e.repeat&&!e.altKey&&!e.ctrlKey&&!e.metaKey){
     e.preventDefault();engine?.walkConnection();return;
   }
@@ -681,6 +689,7 @@ canvas.addEventListener('keydown',e=>{
 biaLook.onclick=()=>{if(engine?.lookAtBia())canvas.focus({preventScroll:true});};
 const sportsGuide=$('sports-floor-guide');
 if(sportsGuide){
+  $('sports-reading').onclick=()=>openBodyComposition($('sports-reading'));
   const goBia=document.createElement('button');
   goBia.type='button';
   goBia.textContent='到身體組成分析儀前';
@@ -704,26 +713,26 @@ if(sportsGuide){
     button.textContent=label;
     button.style.minHeight='44px';
     button.addEventListener('click',()=>{
-      if(sportsGuide.hidden||!sportsGuide.open||!state.sports||state.flying||dialog.open)return;
+      if(sportsGuide.hidden||$('city-place-controls').hidden||!state.sports||state.flying||dialog.open)return;
       if(!engine?.restore(pose)){
         status.textContent='目前無法直達。請依一樓導覽步行前往。';
         return;
       }
       status.textContent='';
-      sportsGuide.open=false;
+      expansion.closeMenu();
       canvas.focus({preventScroll:true});
     });
     sportsGuide.insertBefore(button,status);
   }
 
   goBia.addEventListener('click',()=>{
-    if(sportsGuide.hidden||!sportsGuide.open||!state.sports||state.flying||dialog.open)return;
+    if(sportsGuide.hidden||$('city-place-controls').hidden||!state.sports||state.flying||dialog.open)return;
     if(!engine?.restore(biaApproach)){
       status.textContent='目前無法直達。請從正門靠左步行前往健身房。';
       return;
     }
     status.textContent='';
-    sportsGuide.open=false;
+    expansion.closeMenu();
     canvas.focus({preventScroll:true});
   });
 }

@@ -1,4 +1,5 @@
 import {gardenBlocked,gardenEntry} from './architecture/farm-plan.js';
+import {campusPlaces,atCampus} from './architecture/learning-plan.js';
 import {mall,civic,marketSite,airfield,clinic,farm,healthLane} from './architecture/sites.js';
 import {civicOutsideBlocked} from './architecture/civic-plan.js';
 import {fireStreet} from './architecture/fire-plan.js';
@@ -61,11 +62,12 @@ const landmarks = [
     summary:'從番茄葉上的線索，閱讀田間管理和蔬果清洗。'}
 ];
 
-export const districts = [...habitats, ...mountain, ...landmarks.map(place=>({...place,observations:[]})), ...civicPlaces, ...transportPlaces.map(place=>({...place,observations:[]})),islandStation,sportsStation,...metroStations,...curbs,passengerPier,waferHall,powerHall];
+export const districts = [...habitats, ...mountain, ...landmarks.map(place=>({...place,observations:[]})), ...civicPlaces, ...transportPlaces.map(place=>({...place,observations:[]})),islandStation,sportsStation,...metroStations,...curbs,...campusPlaces,passengerPier,waferHall,powerHall];
 export const districtById = new Map(districts.map(place => [place.id,place]));
 export const featuredDistricts = ['ecosystem-estuary','hospital','observatory','garden'];
 
 export function districtAt(x,z,elevation=0) {
+  const campus=atCampus(x,z);if(campus)return districtById.get(campus.id);
   const curb=shuttleStopAt(x,z);if(curb>=0)return curbs[curb];
   if(civic.within(x,z,civic.approach))return districtById.get('police-station');
   if(marketSite.within(x,z,marketSite.approach))return districtById.get('clothing-shop');
@@ -96,7 +98,7 @@ export function districtAt(x,z,elevation=0) {
   for(const place of districts){
     // A path directly above a B1 platform is a street. A visitor needs
     // to reach the gate or descend before it counts as a station visit.
-    if((place.metro&&elevation>=0)||place===passengerPier||place===waferHall||place===powerHall)continue;
+    if(campusPlaces.includes(place)||(place.metro&&elevation>=0)||place===passengerPier||place===waferHall||place===powerHall)continue;
     const d=Math.hypot(x-place.x,z-place.z);
     const radius=place.radius??(place.terrain==='ocean'?15:place.terrain==='reef'?12:place.band?6.5:place.kind==='ecology'?10:7.5);
     if(d<radius&&d<distance){active=place;distance=d;}

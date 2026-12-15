@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" width="800" height="500" role="img" aria-labelledby="title desc">
+  <title id="title">圖書館　從正門看向書架</title>
+  <desc id="desc">進門往左查詢，向前找 A、B、C 三座書架。來到窗邊看格柵，右邊有服務臺與還書口。</desc>
+  <defs>
+    <pattern id="books" width="44" height="36" patternUnits="userSpaceOnUse">
+      <path d="M2 36V10H10V36M12 36V3H22V36M26 36L24 6L33 5L35 36M37 36V9H43V36" fill="#ffe1a2"/>
+    </pattern>
+  </defs>
+  <rect width="800" height="500" fill="#e4f0e8"/>
+  <path d="M553 425H46V67H754V425H678" fill="#fff7e7" stroke="#154e49" stroke-width="10"/>
+  <g stroke="#71422c" stroke-width="4">
+    <rect x="75" y="94" width="146" height="89" rx="4" fill="#9e5035"/>
+    <rect x="236" y="94" width="146" height="89" rx="4" fill="#42653d"/>
+    <rect x="397" y="94" width="146" height="89" rx="4" fill="#205e71"/>
+    <path d="M85 143H211V176H85ZM246 143H372V176H246ZM407 143H533V176H407Z" fill="url(#books)" stroke="none"/>
+  </g>
+  <g fill="#efc78b" stroke="#b66d37" stroke-width="4">
+    <rect x="421" y="235" width="116" height="57" rx="8"/>
+    <rect x="318" y="348" width="175" height="53" rx="8"/>
+    <rect x="80" y="348" width="192" height="53" rx="8"/>
+    <rect x="658" y="180" width="65" height="138" rx="12"/>
+  </g>
+  <path d="M611 446V210H148V297" fill="none" stroke="#ae4229" stroke-dasharray="12 7" stroke-width="6"/>
+  <path d="M148 327 132 290H164Z" fill="#ae4229"/>
+  <path d="M68 441H532" stroke="#ae6e46" stroke-width="28" stroke-dasharray="9 13" transform="skewX(0)"/>
+  <g text-anchor="middle" font-family="system-ui,sans-serif" font-size="29" font-weight="700" fill="#193f40">
+    <text x="400" y="43">查架號，找書，再借還</text>
+    <g fill="#fff8e8"><text x="148" y="130">C03 人體</text><text x="309" y="130">B02 森林</text><text x="470" y="130">A01 溪流</text></g>
+    <text x="479" y="273">查詢</text><text x="405" y="384">自助借書</text>
+    <text x="176" y="384">窗邊閱覽</text><text x="690" y="241">還</text><text x="690" y="278">書</text>
+    <text x="612" y="481">入口</text><text x="211" y="489">遮陽格柵</text>
+  </g>
+</svg>
