@@ -445,8 +445,8 @@ const knowledgeExploreRecords = [
     "publishedOn": "2026-11-29",
     "href": "ribbon-experiment.html",
     "type": "experiment",
-    "name": "《迴帶》｜沿莫比烏斯帶的邊走",
-    "summary": "直接操作銅色雕塑的 3D 模型；讓標記沿邊走兩圈，比較兩次停下來的位置。",
+    "name": "《迴帶》｜沿一條扭轉帶的邊走",
+    "summary": "這條帶子扭半圈接起來，只有一條邊（莫比烏斯帶）。讓標記沿著雕塑的邊走兩圈，比較兩次停下的位置。",
     "cover": "city/ribbon.webp",
     "caption": "原創數位雕塑・非實拍",
     "aliases": [
