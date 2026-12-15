@@ -168,6 +168,27 @@ $('start').onclick=async()=>{
         }
       }
       if(target[2])await arrive(target[2],target[3]);
+      if(['admitWafer','studyGrid','studyWafer'].includes(target[4])){
+        const button=doc.getElementById('building-use'),start=p.now();
+        if(target[4]==='admitWafer'){
+          doc.getElementById('city-place-toggle').click();
+          const part=doc.querySelector('.wf-line[data-wafer-stage=load] .wf-line-workpiece');
+          if(part?.dataset.phase==='empty')doc.querySelector('.wf-line-main').click();
+          if(part?.dataset.phase!=='blank')throw Error('未能進料');
+        }else{
+          if(button.hidden||button.dataset.equipment!==target[4])throw Error('未到設備');
+          button.click();
+          if(target[4]==='studyGrid'){
+            while(!doc.querySelector('[data-city-power-next]:not([hidden])')){
+              ensure();if(p.now()-start>25000)throw Error('電力展示未載入');
+              await frame();
+            }
+          }else if(!doc.querySelector('.wf-line-id').textContent.includes('W001'))throw Error('工件未保留');
+        }
+        await frame();await frame();
+        doc.querySelector('[aria-label="關閉觀察選單"]').click();
+        doc.getElementById('viewer').scrollIntoView({block:'center'});
+      }
       if(target[4]==='studyBody'){
         const button=doc.getElementById('building-use'),start=p.now();
         if(button.hidden||button.dataset.equipment!=='studyBody')throw Error('未到人體模型');

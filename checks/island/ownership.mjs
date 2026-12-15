@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict';
 import * as T from '../../vendor/three.module.js';
 import {createBlocks,blocks} from '../../city/architecture/blocks.js';
-import {fire,mall,civic,marketSite,airfield,harbour,clinic,farm} from '../../city/architecture/sites.js';
+import {fire,mall,civic,marketSite,airfield,harbour,clinic,farm,gridHall,waferLab} from '../../city/architecture/sites.js';
 import {limits} from '../../city/architecture/resources.js';
 
 const pending=[],events=[],scene=new T.Scene(),camera=new T.PerspectiveCamera();
@@ -20,7 +20,8 @@ let artificialLoad=0;
 const loader=createBlocks({scene,software:false,equipment,refresh(){},measure(phase,id){
   const sizes=loader.sizes();
   const live=sizes.filter(r=>['near','build'].includes(r.lod));
-  assert.ok(live.length<=1,JSON.stringify(live));
+  assert.ok(new Set(live.map(s=>s.id)).size<=1,JSON.stringify(live));
+  if(live.length>1)assert.equal(phase,'display-build');
   if(['request','cancel','release'].includes(phase)){
     assert.equal(live.length,0);
     assert.equal(bindings.size,0);
@@ -96,6 +97,15 @@ for(let i=0;i<14;i++)walk({mode:'walk',x:-18.35+.1*(i%2),z:36});
 assert.equal(events.length,count);
 walk(atMall);
 await ready(atMall,'mall');
+// A direct map arrival must win over the store across the street, even
+// when the latter owns the detailed mesh just before the map shortcut.
+for(const [site,door] of [[waferLab,'wafer-hall'],[mall,'shopping-centre'],
+    [gridHall,'power-hall'],[mall,'clothing-shop'],[waferLab,'wafer-hall'],[mall,'shopping-centre']]){
+  const [x,z,yaw]=site.pose(site.entrances[door]);
+  const arrival={...enter(site),x,z,yaw};
+  walk(arrival);
+  await ready(arrival,site.id);
+}
 // Crossing a doorway releases both mesh controls and non-mesh controls
 // such as a live vehicle beacon. No detached route may answer afterwards.
 for(const site of [civic,marketSite,civic,marketSite]){
@@ -116,13 +126,41 @@ for(const site of [civic,marketSite,civic,marketSite]){
   await ready(atMall,'mall');
 }
 for(const [site,stop,key] of [[airfield,3,'airDesk'],[harbour,8,'deckLight'],[airfield,12,'tug'],[harbour,4,'rudder'],
-    [clinic,2,'checkIn'],[farm,5,'studyInsects'],[clinic,10,'studyBody'],[farm,11,'cartLight']]){
+    [clinic,2,'checkIn'],[farm,5,'studyInsects'],[clinic,10,'studyBody'],[farm,11,'cartLight'],
+    [gridHall,2,'studyGrid/0'],[waferLab,1,'studyWafer'],[gridHall,4,'gridCall'],[waferLab,9,'waferCall']]){
   const here=enter(site);
   walk(here);
   await ready(here,site.id);
   const route=loader.walkAt(here);
   const [,x,z,yaw,,elevation=0]=route.stops[stop];
   assert.equal(loader.fixtureAt({...here,x,z,yaw,elevation})[0],key);
+}
+for(const [site,input] of [[gridHall,{index:1}],[waferLab,{station:'load',phase:'blank'}]]){
+  const here=enter(site);
+  walk(here);
+  await ready(here,site.id);
+  const size=()=>loader.sizes().find(r=>r.id===site.id).total;
+  const plain=size(),before=new Set();
+  scene.traverse(g=>before.add(g));
+  assert.equal(loader.setDisplay(site.id,input),true);
+  assert.ok(!loader.setDisplay(site.id,{...input}));
+  const shown=size();
+  assert.ok(shown>plain);
+  let owned=0,freed=0;
+  scene.traverse(g=>{
+    if(!before.has(g)&&g.isMesh&&!g.geometry.userData.shared){
+      owned++;g.geometry.addEventListener('dispose',()=>freed++);
+    }
+  });
+  assert.ok(owned);
+  walk(atMall);
+  assert.equal(owned,freed);
+  await ready(atMall,'mall');
+  walk(here);
+  await ready(here,site.id);
+  assert.equal(size(),shown);
+  loader.setDisplay(site.id,null);
+  assert.equal(size(),plain);
 }
 walk({mode:'overview'});
 assert.equal(bindings.size,0);

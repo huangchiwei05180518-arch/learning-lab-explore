@@ -7,7 +7,7 @@ import {marketFallback,marketNote} from './neighborhood-market.js?v=city-neighbo
 import {districts, districtById, featuredDistricts, layoutObservationPins} from './districts.js?v=island-streets-1';
 import {cityReading,element} from './reading.js?v=estuary-pilot';
 import {createWaferUI} from './wafer-line-ui.js?v=city-shared-batch-1';
-import {waferStationById} from './wafer-equipment.js?v=city-wafer-line-1-probe-compact-1';
+import {waferStationById} from './architecture/wafer-plan.js';
 
 const byId=id=>document.getElementById(id);
 const cityArticles=()=>typeof knowledgeArticleListings==='undefined'?[]:knowledgeArticleListings;
@@ -129,7 +129,7 @@ export function createCityExpansion({go,showDialog,getEngine,observationEntry,in
   const localTitle=element('h2',null,{class:'city-local-title',id:'city-place-title'});
   const localNote=element('p',null,{class:'city-local-note'});
   const localActions=row(), localPlaces=row();
-  let waferMount=null, waferRun=null, powerMount=null, powerReady=false;
+  let waferMount=null, waferRun=null, powerMount=null, powerReady=false,flatGallery=false,gridBench=-1;
   let observedExhibit=false, exhibitRoute=null, exhibitRouteDetails=null;
   const placeClose=makeButton('關閉',()=>closeMenu(true),{'aria-label':'關閉觀察選單'});
   const resumeWalk=makeButton('繼續走動',()=>{
@@ -181,12 +181,17 @@ export function createCityExpansion({go,showDialog,getEngine,observationEntry,in
     return true;
   }
   function setExhibitMode(enabled){
+    if(!enabled&&viewer.classList.contains('city-demo'))getEngine()?.stopAtStation?.();
+    viewer.classList.toggle('city-demo',Boolean(enabled&&!flatGallery&&getEngine()&&(powerMount||waferMount)));
     if(enabled)panel.setAttribute('data-city-open-exhibit','');
     else panel.removeAttribute('data-city-open-exhibit');
     if(powerMount){
-      localNote.hidden=enabled;
+      localNote.hidden=enabled&&!flatGallery;
       powerMount.hidden=!enabled;
-      if(enabled&&powerReady)syncPowerExhibit(powerMount);
+      if(enabled&&powerReady){
+        if(gridBench>=0&&gridStep!==gridBench){gridStep=gridBench;powerController?.select(gridStep);}
+        syncPowerExhibit(powerMount);
+      }
       else if(powerMount.querySelector('details'))powerMount.querySelector('details').open=false;
       return;
     }
@@ -203,7 +208,9 @@ export function createCityExpansion({go,showDialog,getEngine,observationEntry,in
     }
     menu=id;menuOpener=trigger;setExhibitMode(openExhibit);updateMenus();
     if(openExhibit)panel.scrollTop=0;
-    if(inlineDrawer(id))(id==='map'?directory:panel).scrollIntoView?.({block:openExhibit?'start':'nearest',behavior:'instant'});
+    if(openExhibit&&viewer.classList.contains('city-demo')){
+      viewer.scrollIntoView?.({block:'start',behavior:'instant'});
+    }else if(inlineDrawer(id))(id==='map'?directory:panel).scrollIntoView?.({block:openExhibit?'start':'nearest',behavior:'instant'});
     (id==='map'?mapClose:placeClose).focus({preventScroll:true});
   }
   mapToggle.onclick=()=>toggleMenu('map');
@@ -215,7 +222,7 @@ export function createCityExpansion({go,showDialog,getEngine,observationEntry,in
     };
     updateMenus();
   }
-  placeToggle.onclick=()=>toggleMenu('place',powerReady?placeToggle:null,powerReady);
+  placeToggle.onclick=()=>toggleMenu('place',placeToggle,observedExhibit);
   mapClose.onclick=()=>closeMenu(true);
 
   function openObservation(observation,trigger){
@@ -407,9 +414,10 @@ export function createCityExpansion({go,showDialog,getEngine,observationEntry,in
         waferMount=element('div',null,{id:'wafer-lab','data-city-wafer-anchor':''});
         waferMount.hidden=true;
         const waferLink=element('a','開啟晶圓八站小實驗',{href:'wafer-experiment.html',class:'city-wafer-direct'});
-        localActions.append(waferLink,waferMount,exhibitRouteDetails);
+        localActions.append(waferMount,exhibitRouteDetails,waferLink);
         waferRun??=createWaferUI(token=>getEngine()?.setWaferWorkpiece?.(token),
-          (id,opener,station)=>reading.card(id,opener,'晶圓學習館・第 '+station+' 站'));
+          (id,opener,station)=>reading.card(id,opener,'晶圓學習館・第 '+station+' 站'),
+          index=>getEngine()?.toStation?.('wafer-hall',index));
         waferRun.mount(waferMount);
         appendExperimentSearch?.('city-wafer-line','晶圓產線',exhibitRoute);
         appendExperimentSearch?.('city-wafer-line','晶圓產線',exhibitRouteDetails);
@@ -434,7 +442,7 @@ export function createCityExpansion({go,showDialog,getEngine,observationEntry,in
       localPlaces.append(materials);
     }
   }
-  let powerController=null,mountedPowerHost=null,powerRequest=0;
+  let powerController=null,mountedPowerHost=null,powerRequest=0,gridStep=0;
   function syncPowerExhibit(host){
     if(host===mountedPowerHost)return;
     const id=++powerRequest;
@@ -448,7 +456,10 @@ export function createCityExpansion({go,showDialog,getEngine,observationEntry,in
     appendExperimentSearch?.('city-power-five-stations','電力教學',host);
     import('./power/embed/city-station.mjs?v=city-power-compact-1').then(({mountCityPowerStation})=>{
       if(id!==powerRequest||mountedPowerHost!==host||!host.isConnected)return;
-      powerController=mountCityPowerStation(host.querySelector('[data-city-power-station]'));
+      powerController=mountCityPowerStation(host.querySelector('[data-city-power-station]'),{
+        initial:gridStep,onStage(index){gridStep=index;getEngine()?.showPowerStage?.(index);},
+        onTravel:(index,arrive)=>getEngine()?.toStation?.('power-hall',index,arrive)
+      });
     }).catch(()=>{}); // Initial note and five readable entries remain available.
   }
   function sync(state,inLab){
@@ -463,16 +474,23 @@ export function createCityExpansion({go,showDialog,getEngine,observationEntry,in
     }
     const place=districtById.get(location), study=studyTitles[place?.kind];
     const waferStation=waferMount?waferStationById.get(state.waferStation):null;
+    flatGallery=!!(waferMount||powerMount)&&(state.mode==='still'||!!state.roomUnavailable);
+    if(flatGallery)viewer.classList.remove('city-demo');
+    gridBench=state.gridBench??-1;
+    const transferring=state.travelling==='wafer-hall';
     if(waferMount){
-      waferMount.hidden=!(waferStation||state.mode==='still');
-      waferRun.sync(state.mode==='still',waferStation?.id);
+      waferMount.hidden=!(waferStation||flatGallery||transferring);
+      waferRun.sync(flatGallery,waferStation?.id,transferring);
     }
-    powerReady=Boolean(powerMount&&!state.flying&&(state.power==='observation'||state.mode==='still'));
+    const gridMoving=state.travelling==='power-hall';
+    powerReady=Boolean(powerMount&&!state.flying&&(state.power==='observation'||flatGallery||gridMoving));
     if(powerMount){
-      localNote.textContent=state.mode==='still'?'這裡是圖文版，不提供步行。':'穿過正門，走到燈形標記前；看完沿原門回街。';
+      if(flatGallery)localNote.hidden=false;
+      localNote.textContent=flatGallery?'圖文備援・3D 展示未載入，可依序查看五站。':'穿過正門，走到燈形標記前；看完沿原門回街。';
       if(!powerReady)syncPowerExhibit(null);
+      else powerController?.setMoving(gridMoving);
     }
-    observedExhibit=(!!waferMount&&!!waferStation)||powerReady;
+    observedExhibit=(!!waferMount&&(!!waferStation||transferring||flatGallery))||powerReady;
     if(!observedExhibit&&panel.hasAttribute('data-city-open-exhibit'))closeMenu(true);
     const transitAboard=!!state.rail?.aboard||!!state.shuttle?.aboard;
     mapToggle.hidden=inLab||!!activeStudy||transitAboard;
@@ -488,7 +506,7 @@ export function createCityExpansion({go,showDialog,getEngine,observationEntry,in
     if(place?.kind==='urban'){
       action.setAttribute('aria-controls','city-place-controls');
       action.setAttribute('aria-expanded',String(menu==='place'));
-      if(!action.hidden)action.textContent=place.id==='power-hall'?(state.mode==='still'?'看電力教學':powerReady?'看電力展示':'看入站路線'):place.id==='wafer-hall'?(waferStation?'操作 '+waferStation.i+'｜'+waferStation.name:state.mode==='still'?'操作圖文教學產線':'看入館路線'):place.id==='passenger-pier'?'看棧橋路線':place.metro?'看站內指引':place.id==='old-taichung-station'?'觀察舊臺中車站'
+      if(!action.hidden)action.textContent=place.id==='power-hall'?(flatGallery?'看電力教學':powerReady?'看電力展示':'看入站路線'):place.id==='wafer-hall'?(waferStation?'操作 '+waferStation.i+'｜'+waferStation.name:flatGallery?'操作圖文教學產線':'看入館路線'):place.id==='passenger-pier'?'看棧橋路線':place.metro?'看站內指引':place.id==='old-taichung-station'?'觀察舊臺中車站'
         :marketView?'看鄰里市場'
         :state.indoors==='cinema-upper'?'看二樓電影院'
         :cinemaFallback?'看電影院・2樓'
@@ -729,7 +747,7 @@ export function createCityExpansion({go,showDialog,getEngine,observationEntry,in
     const place=districtById.get(location);
     if(studyTitles[place?.kind])enter(place.kind,opener);
     else if(place?.kind==='agriculture')reading.article(farmReadings.studyLeaf[1],opener,place.name);
-    else if(place?.kind==='urban')toggleMenu('place',place.id==='wafer-hall'?opener:action,powerReady||(!powerMount&&observedExhibit&&Boolean(globalThis.matchMedia?.('(max-width: 700px)').matches)));
+    else if(place?.kind==='urban')toggleMenu('place',place.id==='wafer-hall'?opener:action,observedExhibit);
   }
   action.onclick=()=>activatePlace();
   return {cards,sync,project,openObservation,leave,syncOnStudyChange,closeMenu,
@@ -749,6 +767,12 @@ export function createCityExpansion({go,showDialog,getEngine,observationEntry,in
     },
     openAtFixture(key,opener){
       if(key==='studyBody'&&location==='hospital')return enter('human',opener);
+      if(key==='studyWafer'&&location==='wafer-hall'&&observedExhibit){
+        return toggleMenu('place',opener,true);
+      }
+      if(key.startsWith('studyGrid')&&location==='power-hall'&&powerReady){
+        return toggleMenu('place',opener,true);
+      }
       if(location==='garden'&&Object.hasOwn(farmReadings,key)){
         const [,id,card]=farmReadings[key],name=districtById.get(location).name;
         return card?reading.card(id,opener,name):reading.article(id,opener,name);

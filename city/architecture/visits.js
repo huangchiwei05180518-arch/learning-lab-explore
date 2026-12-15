@@ -114,11 +114,19 @@ export function pathTo(place,walk,stop,advance){
   const points=[from,end,...walk.via];
   function clear(a,b){
     let [x,z,y=0]=a;
-    const n=Math.max(1,Math.ceil(length(a,b)/.083));
+    const distance=length(a,b),n=Math.max(1,Math.ceil(distance/.083));
+    const margin=walk.clearance||0;
+    const dx=(b[1]-a[1])*margin/(distance||1),dz=(a[0]-b[0])*margin/(distance||1);
     for(let i=1;i<=n;i++){
       const tx=a[0]+(b[0]-a[0])*i/n,tz=a[1]+(b[1]-a[1])*i/n;
       y=advance(x,z,y,tx,tz);
       if(y===null)return false;
+      // A diagonal can graze the corner of a machine between samples.
+      // Leave room on both sides, tapering at a user-chosen start point.
+      if(margin){
+        const f=Math.min(1,distance*i/n/(2*margin));
+        if(advance(tx,tz,y,tx+dx*f,tz+dz*f)===null||advance(tx,tz,y,tx-dx*f,tz-dz*f)===null)return false;
+      }
       x=tx;z=tz;
     }
     return Math.abs(y-(b[2]||0))<.001;
@@ -147,11 +155,11 @@ export function pathTo(place,walk,stop,advance){
 }
 
 export function createVisit(place,button,advance,local){
-  let walk,step=0,route=null,blocked=false;
+  let walk,step=0,route=null,blocked=false,lesson=null;
   function sync(enabled=true){
     const next=enabled&&place.mode==='walk'&&!place.flying?route?walk:(local?.(place)||walks.find(w=>w.near(place))):null;
     if(walk!==next){
-      walk=next;route=null;step=0;blocked=false;
+      walk=next;route=null;lesson=null;step=0;blocked=false;
       if(walk?.id==='cinema'&&place.elevation>0)step=place.elevation<2.55?3:4;
     }
     if(!button)return;
@@ -162,16 +170,25 @@ export function createVisit(place,button,advance,local){
     button.setAttribute('aria-label',copy+'（F）');
   }
   function cancel(){
-    if(route||blocked){route=null;blocked=false;sync();}
+    if(route||blocked){route=null;lesson=null;blocked=false;sync();}
   }
   function start(approach){
-    if(approach){walk=approach;step=0;route=null;blocked=false;}
+    if(approach){walk=approach;step=0;route=null;lesson=null;blocked=false;}
     if(!walk)return;
     if(route){cancel();return;}
     const nodes=pathTo(place,walk,walk.stops[step],advance);
     blocked=!nodes.length;
     route=blocked?null:nodes;
     sync();
+  }
+  // An in-place exhibit can request an existing stop. Keep collision,
+  // arrival angles and cancellation identical to the walking guide.
+  function toStation(id,index,arrive){
+    const target=walk?.lessonStops?.[index];
+    if(route||walk?.id!==id||!Number.isInteger(target)||!walk.stops[target])return false;
+    step=target;start();
+    if(route)lesson={id,arrive};
+    return !!route;
   }
   function update(dt){
     if(!route)return;
@@ -183,7 +200,7 @@ export function createVisit(place,button,advance,local){
     const f=d<.0001?1:Math.min(1,speed*dt/d);
     const tx=place.x+dx*f,tz=place.z+dz*f;
     const h=advance(place.x,place.z,place.elevation,tx,tz);
-    if(h===null){route=null;blocked=true;sync();return;}
+    if(h===null){route=null;lesson=null;blocked=true;sync();return;}
     const facing=last&&d<1.33?goal[3]:Math.atan2(-dx,-dz);
     const pitch=last&&d<1.33?goal[4]:Math.atan2(h-place.elevation,Math.max(.24,d*f))*.53;
     const turn=angle(facing-place.yaw);
@@ -195,9 +212,9 @@ export function createVisit(place,button,advance,local){
       if(!route.length){
         route=null;place.yaw=goal[3];place.pitch=goal[4];
         step=(step+1)%walk.stops.length;
-        sync();
+        const done=lesson;lesson=null;sync();done?.arrive?.();
       }
     }
   }
-  return {sync,cancel,start,update,get moving(){return !!route;}};
+  return {sync,cancel,start,toStation,update,get travelling(){return lesson?.id;},get moving(){return !!route;}};
 }

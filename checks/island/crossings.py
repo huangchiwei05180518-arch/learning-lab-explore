@@ -147,6 +147,25 @@ def walk_course(page, plan, cycles, legs):
             settle(page)
             assert page.locator(GUIDE).inner_text()==before and pose(page)==current
             assert not page.locator('.city-body-stage canvas').count()
+        if len(target)>4 and target[4] in ('admitWafer','studyGrid','studyWafer'):
+            if target[4]=='admitWafer':
+                page.locator('#city-place-toggle').click()
+                page.locator('.wf-line[data-wafer-stage="load"]').wait_for()
+                token=page.locator('.wf-line-workpiece')
+                if token.get_attribute('data-phase')=='empty':
+                    page.locator('.wf-line-main').click()
+                assert token.get_attribute('data-phase')=='blank'
+            else:
+                assert page.locator(USE).get_attribute('data-equipment')==target[4]
+                act(page,'e')
+                if target[4]=='studyGrid':
+                    page.locator('[data-city-power-next]').wait_for()
+                else:
+                    assert 'W001' in page.locator('.wf-line-id').inner_text()
+            page.locator('[aria-label="關閉觀察選單"]').click()
+            page.locator('#viewer').scroll_into_view_if_needed()
+            settle(page)
+            assert pose(page)==current
         if plan.get('deck') and target==points[-1]:
             assert current['elevation']>.5, current
 
@@ -282,6 +301,9 @@ def traverse(browser,url,width,dpr,cycles,software,output,proof=None,route='fire
     if route=='health':
         assert sum(r['phase']=='study-close' for r in marks)==cycles+1
         assert any(r['study'] and r['near'] for r in marks)
+    if route=='gallery':
+        for area in plan['blocks']:
+            assert sum(r['phase']=='display' and r['id']==area for r in marks)>=cycles
     ready=[r['id'] for r in marks if r['phase']=='ready']
     assert ready==expected,ready
     assert all(r['base']>0 for r in marks)

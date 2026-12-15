@@ -10,9 +10,6 @@ import {buildForecourtRest} from './forecourt-rest.js?v=city-forecourt-rest-1';
 import {drawCenterWay} from './center-wayfinding.js?v=city-ground-1';
 import {drawCampusWay} from './campus-wayfinding.js?v=city-campus-way-1';
 import {drawShoreRoute} from './shore-route.js?v=city-shore-route-1';
-import {buildPowerHall} from './power-hall.js?v=city-power-hall-1';
-import {buildWaferWorkpiece} from './wafer-equipment.js?v=city-wafer-line-1-probe-compact-1';
-import {buildWaferHall} from './wafer-hall.js?v=v322-three-way-1';
 import {buildMetroGround,buildMetroStation,buildMetroCar} from './metro.js';
 import {buildOldTaichungStation,buildStationGround} from './taichung-station.js?v=city-taichung-2-public-interiors-1';
 import {urbanWalkwaySurfaces} from './urban-walkway.js?v=city-ground-1';
@@ -238,31 +235,6 @@ export function districtMeshes(place,cards,waterState='low') {
     terrain(list,place,waterState);
     for(const item of place.observations)animal(list,place,item,cards.get(item.card));
 
-  }else if(place.id==='power-hall'){
-    const b=builder(list);
-    buildPowerHall(b,(...args)=>{
-      b.box(...args);
-      const pane=list.at(-1);
-      pane.material=pane.material.clone();
-      pane.material.userData.shared=false;
-      Object.assign(pane.material,{transparent:true,opacity:.23,depthWrite:false});
-    },(color,...args)=>{
-      b.ball(color,...args);
-      const lamp=list.at(-1);
-      lamp.material=lamp.material.clone();
-      lamp.material.userData.shared=false;
-      lamp.material.emissive.setHex(color);
-      lamp.material.emissiveIntensity=.55;
-    });
-  }else if(place.id==='wafer-hall'){
-    const b=builder(list);
-    buildWaferHall(b,(...args)=>{
-      b.box(...args);
-      const pane=list.at(-1);
-      pane.material=pane.material.clone();
-      pane.material.userData.shared=false;
-      Object.assign(pane.material,{transparent:true,opacity:.24,depthWrite:false});
-    });
   }else if(place.metro){
     buildMetroStation(builder(list),place);
   }else if(place.kind==='urban'){
@@ -399,6 +371,5 @@ export function trailMeshes(){
   return list;
 }
 
-export function waferWorkpieceMeshes(token){const list=[];buildWaferWorkpiece(builder(list),token);return list;}
 export function shuttleMeshes(){const list=[];buildShuttle(builder(list));return list;}
 export function metroMeshes(){const ground=[],car=[];buildMetroGround(builder(ground));buildMetroCar(builder(car));return {ground,car};}

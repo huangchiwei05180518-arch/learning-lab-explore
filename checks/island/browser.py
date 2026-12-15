@@ -21,7 +21,8 @@ RESOURCE = 'island:residency'
 GUIDE = '#building-visit'
 USE = '#building-use'
 STREETS = {'fire':'fire-station','mall':'shopping-centre','civic':'police-station','market':'market',
-           'air':'aviation-terminal','port':'passenger-pier','clinic':'hospital','farm':'garden'}
+           'air':'aviation-terminal','port':'passenger-pier','clinic':'hospital','farm':'garden',
+           'grid':'power-hall','wafer':'wafer-hall'}
 
 
 class LocalPages(http.server.BaseHTTPRequestHandler):
@@ -170,7 +171,9 @@ def check_budget(browser, url, width, dpr=1, only=None):
         assert not any('/firehouse.js' in r['url'] or '/mall.js' in r['url']
                        or '/civic.js' in r['url'] or '/market.js' in r['url']
                        or '/studio.js' in r['url'] or '/terminal.js' in r['url'] or '/harbour.js' in r['url']
-                       or '/clinic.js' in r['url'] or '/farm.js' in r['url'] for r in baseline)
+                       or '/clinic.js' in r['url'] or '/farm.js' in r['url']
+                       or '/gallery-shell.js' in r['url'] or '/power-studio.js' in r['url']
+                       or '/wafer-studio.js' in r['url'] for r in baseline)
         assert not any(r['lod'] == 'near' for r in page.evaluate(
             "performance.getEntriesByName('island:residency').at(-1).detail"))
         before = page.evaluate('live.Texture')
@@ -264,6 +267,9 @@ def capture(page, dest, name):
 
 # Expected public stops and equipment, independent from the runtime guide.
 TOURS = {
+    'power-hall': ('grid',10,{2:'studyGrid',3:'studyGrid/0',4:'studyGrid/1',5:'gridCall',
+                              6:'studyGrid/2',7:'studyGrid/3',8:'studyGrid/4'}),
+    'wafer-hall': ('wafer',12,{**{i:'studyWafer' for i in range(2,10)},10:'waferCall'}),
     'hospital': ('clinic',13,{3:'checkIn',5:'wheelchair',7:'tracing',8:'film',9:'soap',11:'studyBody'}),
     'garden': ('farm',13,{3:'seedling',4:'drip',5:'studyLeaf',6:'studyInsects',7:'harvest',8:'drip',9:'rinse',
                          10:'studyWash',11:'pack',12:'cartLight'}),
@@ -278,13 +284,55 @@ TOURS = {
 }
 
 
+def align_wafer(page):
+    slider = page.locator('.wf-line input[type=range]')
+    offset = int(slider.input_value())
+    for _ in range(abs(offset)):
+        slider.press('ArrowRight' if offset < 0 else 'ArrowLeft')
+    assert int(slider.input_value()) == 0
+
+
+def operate_wafer(page):
+    stage = page.locator('.wf-line').get_attribute('data-wafer-stage')
+    expect = {'load':'blank','coat':'coated','expose':'exposed','etch':'etched','inspect':'probed',
+              'dice':'die','pack':'package','test':'qualified'}
+    if stage == 'expose':
+        align_wafer(page)
+    button = page.locator('.wf-line-main')
+    assert button.is_enabled() and button.is_visible(), stage
+    button.click()
+    piece = page.locator('.wf-line-workpiece')
+    if stage == 'inspect':
+        assert piece.get_attribute('data-phase') == 'optical-pass'
+        button.click()
+        assert 'B2' in page.locator('.wf-probe-selection').inner_text()
+    assert piece.get_attribute('data-phase') == expect[stage], stage
+    if stage in ('dice','pack','test'):
+        assert 'W001·B2' in page.locator('.wf-line-id').inner_text()
+
+
 def exercise(page, key):
     use = page.locator(USE)
     assert use.is_visible() and use.get_attribute('data-equipment') == key, key
     if key.startswith('study'):
         state=pose(page),page.locator(GUIDE).inner_text(),page.url
         act(page,'e')
-        if key=='studyBody':
+        if key.startswith('studyGrid') or key=='studyWafer':
+            drawer = page.locator('#city-place-controls[data-city-open-exhibit]')
+            drawer.wait_for()
+            if key=='studyWafer':
+                operate_wafer(page)
+            else:
+                page.locator('[data-city-power-next]').wait_for()
+                if '/' in key:
+                    number = int(key.split('/')[1])+1
+                    assert page.locator('[data-city-power-step]').inner_text().startswith(str(number)+'/5')
+            settle(page)
+            assert drawer.evaluate('e=>e.scrollWidth<=e.clientWidth+1')
+            assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
+            page.locator('[aria-label="關閉觀察選單"]').click()
+            page.locator('#viewer').scroll_into_view_if_needed()
+        elif key=='studyBody':
             page.wait_for_function("document.querySelector('.city-study-controls [role=status]')?.textContent.includes('拖曳')")
             page.locator('.city-study-return').click()
             assert not page.locator('.city-body-stage canvas').count()

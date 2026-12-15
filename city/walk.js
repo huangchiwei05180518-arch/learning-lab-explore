@@ -1,4 +1,4 @@
-import {fire,mall,civic,marketSite,sites} from './architecture/sites.js';
+import {fire,mall,civic,marketSite,sites,waferLab,gridHall} from './architecture/sites.js';
 import {fireFloorValid,fireLevelAt} from './architecture/fire-plan.js';
 import {contains,inLift} from './architecture/mall-plan.js';
 import {createEquipment} from './architecture/equipment.js';
@@ -11,7 +11,7 @@ import {stationIndoorAt} from './taichung-station.js?v=city-taichung-2-public-in
 import {hospitalInteriorAt} from './hospital-lobby.js?v=city-hospital-lobby-1';
 import {campIndoorAt} from './camp-exhibition.js?v=city-camp-indoors-1';
 import {civicRoomAt,civicInteriorLabel} from './civic-rooms.js?v=island-streets-1';
-import {waferStationAt,waferStationById} from './wafer-equipment.js?v=city-wafer-line-1-probe-compact-1';
+import {waferStationAt,waferStationById} from './architecture/wafer-plan.js';
 import {museumShadowEntry,museumShadowStage} from './museum-shadow.js?v=city-museum-shadow-1';
 import {fireLookoutAt} from './fire-lookout.js?v=island-streets-1';
 import {readingAt} from './campus-reading.js?v=city-campus-reading-1-sign-1';
@@ -24,7 +24,7 @@ import {centerWayAt} from './center-wayfinding.js?v=city-ground-1';
 import {campusWayAt} from './campus-wayfinding.js?v=city-campus-way-1';
 import {landsideIndoor} from './airport-landside.js?v=city-airport-landside-1';
 import {shoreRouteStage} from './shore-route.js?v=city-shore-route-1';
-import {powerInteriorAt,powerStage} from './power-hall.js?v=city-power-hall-1';
+import {powerInteriorAt,powerStage,powerIndex,powerBenches} from './power-hall.js?v=city-power-hall-1';
 import {waferInteriorAt,waferStage} from './wafer-hall.js?v=v322-three-way-1';
 import {pierHeight,pierIn,pierStage} from './passenger-pier.js?v=city-passenger-service-1';
 import {aviationCheckpoint} from './aviation-walk.js?v=city-aviation-walk-2';
@@ -36,7 +36,7 @@ import {sportsAdvance,sportsFoot,sportsZone,sportsAction,sportsWater,sportsFrom,
 import {batchMeshes, batchedCampus, overview} from './world.js?v=island-streets-1';
 import {canWalk, halls, hallAt, plazaStart, sportsDoor} from './places.js?v=island-streets-1';
 import {districts, districtAt, districtById, observationPosition} from './districts.js?v=island-streets-1';
-import {districtMeshes, trailMeshes, streetMeshes, metroMeshes, shuttleMeshes, waferWorkpieceMeshes} from './district-world.js?v=island-streets-1';
+import {districtMeshes, trailMeshes, streetMeshes, metroMeshes, shuttleMeshes} from './district-world.js?v=island-streets-1';
 import {canFlyAt,eyeHeight,oceanDepth,oceanStage,walkingHeight} from './terrain.js?v=city-seabed-2';
 
 import {buildWavePulse} from './wave-pulse.js';
@@ -90,7 +90,6 @@ export function startWalk(canvas, onChange, onLost, {cards=new Map(),onProjectio
   ]);
   const place={mode:'overview',...plazaStart,flying:false,lift:0,elevation:0};
   let frame=0,lastTime=0,dirty=true,paused=false,disposed=false,drag=null,dragMoved=false,labView=null,apparatus=null,pulse=null;
-  let waferWorkpiece=null,waferWorkpieceKey='';
   const biaPin=viewer.querySelector('#bia-machine-pin');
   const ballUI=viewer.querySelector('#city-sports-ball'), meterUI=viewer.querySelector('#city-sports-meter'), resultUI=viewer.querySelector('#city-sports-result');
   const meterShell=viewer.querySelector('#city-sports-meter-shell'),meterNeedle=viewer.querySelector('#city-sports-needle');
@@ -144,7 +143,7 @@ export function startWalk(canvas, onChange, onLost, {cards=new Map(),onProjectio
       g.userData.budget??=sceneBytes(g,!context);
       detail.push({id:key,lod:'local',...g.userData.budget});
     }
-    for(const extra of [waferWorkpiece,apparatus,pulse]){
+    for(const extra of [apparatus,pulse]){
       if(!extra)continue;
       extra.userData.budget??=sceneBytes(extra,!context);
       detail.push({id:extra.uuid,lod:'local',...extra.userData.budget});
@@ -251,8 +250,7 @@ export function startWalk(canvas, onChange, onLost, {cards=new Map(),onProjectio
       scene.add(models);
     }
     renderer.setDistricts?.([...trails.children,...street.children,...blocks.visible(),
-      ...nearby.flatMap(district=>districtGroups.get(key(district)).children),
-      ...(visible.has('wafer-hall/low')?waferWorkpiece?.children??[]:[])]);
+      ...nearby.flatMap(district=>districtGroups.get(key(district)).children)]);
     measure('scene','');
   }
   function viewpoint(){
@@ -274,6 +272,7 @@ export function startWalk(canvas, onChange, onLost, {cards=new Map(),onProjectio
         const front=contains(x,z,fire.approach)?T.MathUtils.smoothstep(z,40.88,43.98):0;
         camera.fov=Math.min(98+front*10,Math.max(camera.fov,2*Math.atan((.902+front*.202)/camera.aspect)*180/Math.PI));
       }
+      if(viewer.classList.contains('city-demo'))camera.fov=Math.max(camera.fov,81);
       camera.rotation.order='YXZ';
       const ground=metro.busy()?metroFloor:walkingHeight(place.x,place.z)+place.elevation;
       const liftBase=T.MathUtils.lerp(ground,Math.max(0,ground),Math.min(1,visualLift/5));
@@ -282,7 +281,7 @@ export function startWalk(canvas, onChange, onLost, {cards=new Map(),onProjectio
     }
     camera.updateProjectionMatrix();camera.updateMatrixWorld();
   }
-  function state(){
+  function state(status){
     const hall=place.flying?'plaza':hallAt(place.x,place.z);
     const near=place.mode==='walk' && hall!=='plaza' && hall!=='sports' && Math.hypot(place.x-halls[hall].station[0],place.z-halls[hall].station[1])<4.85;
     const district=place.mode==='walk'&&!shuttle.aboard()&&districtAt(place.x,place.z);
@@ -293,6 +292,9 @@ export function startWalk(canvas, onChange, onLost, {cards=new Map(),onProjectio
     const onFoot=place.mode==='walk'&&!place.flying;
     const [mx,mz]=mall.local(place.x,place.z);
     return {sportsCharging:shotStart!==null,sports:onFoot?sportsZone(place.x,place.z,place.elevation):'',sportsAction:onFoot?sportsAction(place.x,place.z,place.elevation):'',rail,shuttle:ride,museumShadow,waferStation:district?.id==='wafer-hall'&&!place.flying?waferStationAt(place.x,place.z):'',stationIndoor:onFoot&&stationIndoorAt(place.x,place.z),hospital:onFoot&&hospitalInteriorAt(place.x,place.z),campIndoor:onFoot?campIndoorAt(place.x,place.z):'',fireLookout:place.mode==='walk'&&!place.flying&&!rail?.aboard&&!ride?.aboard?fireLookoutAt(place.x,place.z):'',readingNook:place.mode==='walk'&&!place.flying&&!rail?.aboard&&!ride?.aboard?readingAt(place.x,place.z):'',parallax:place.mode==='walk'&&!place.flying&&!rail?.aboard&&!ride?.aboard?plazaParallaxAt(place.x,place.z):'',court:place.mode==='walk'&&!place.flying&&!rail?.aboard&&!ride?.aboard?courtAt(place.x,place.z):'',market:place.mode==='walk'&&!place.flying&&!rail?.aboard&&!ride?.aboard?marketAt(place.x,place.z):'',publicRest:place.mode==='walk'&&!place.flying&&!rail?.aboard&&!ride?.aboard?forecourtRestAt(place.x,place.z):'',centerWay:place.mode==='walk'&&!place.flying&&!rail?.aboard&&!ride?.aboard?centerWayAt(place.x,place.z):'',campusWay:place.mode==='walk'&&!place.flying&&!rail?.aboard&&!ride?.aboard?campusWayAt(place.x,place.z):'',shoreRoute:place.mode==='walk'&&!place.flying?shoreRouteStage(place.x,place.z):'',power:place.mode==='walk'&&!place.flying?powerStage(place.x,place.z):'',wafer:place.mode==='walk'&&!place.flying?waferStage(place.x,place.z):'',pier:place.mode==='walk'&&!place.flying?pierStage(place.x,place.z):'',aviation:district?.id==='aviation-terminal'&&!place.flying?(landsideIndoor(place.x,place.z)?'landside':aviationCheckpoint(place.x,place.z)):'',hall:place.mode==='overview'?'plaza':hall,near:near?hall:null,mode:place.mode,district:rail?.aboard?(rail.phase==='arrived'?rail.to:rail.at):district?.id,
+      travelling:visit.travelling,
+      roomUnavailable:status==='failed',
+      gridBench:district?.id==='power-hall'&&onFoot?powerIndex(place.x,place.z):-1,
       civicRoom:onFoot?civicRoomAt(place.x,place.z):'',
       civicZone:onFoot?civicInteriorLabel(place.x,place.z):'',
       fireZone:onFoot?fireLevelAt(...fire.local(place.x,place.z),place.elevation):'',
@@ -315,7 +317,7 @@ export function startWalk(canvas, onChange, onLost, {cards=new Map(),onProjectio
     const crossing=status==='loading'&&visit.moving&&!paused&&!disposed&&!inTransit()&&!labView;
     if(!paused||disposed)visit.sync((ready||crossing)&&!equipment.riding);
     equipment.sync(ready&&place.mode==='walk'&&!place.flying,visit.moving);
-    onChange(state());
+    onChange(state(status));
   }
   function draw(){
     viewpoint();equipment.apply();updateDistricts();
@@ -439,11 +441,13 @@ export function startWalk(canvas, onChange, onLost, {cards=new Map(),onProjectio
     const r=canvas.getBoundingClientRect();
     const ray=new T.Raycaster();
     ray.setFromCamera(new T.Vector2((clientX-r.left)/r.width*2-1,1-(clientY-r.top)/r.height*2),camera);
-    if(district.id==='wafer-hall'){
-      const station=waferStationById.get(waferStationAt(place.x,place.z));
-      if(!station)return false;
-      const [l,r,n,s]=station.bounds;
-      return !!ray.ray.intersectBox(new T.Box3(new T.Vector3(l,0,n),new T.Vector3(r,2.23,s)),new T.Vector3());
+    if(district.id==='wafer-hall'||district.id==='power-hall'){
+      const wafer=district.id==='wafer-hall';
+      const bench=wafer?waferStationById.get(waferStationAt(place.x,place.z))?.bench
+        :powerBenches[powerIndex(place.x,place.z)];
+      if(!bench)return false;
+      const [l,r,n,s]=(wafer?waferLab:gridHall).bounds(bench.bounds(bench.footprint));
+      return !!ray.ray.intersectBox(new T.Box3(new T.Vector3(l,0,n),new T.Vector3(r,2.526,s)),new T.Vector3());
     }
     const span=district.kind==='agriculture'?4.5:district.kind==='urban'?(district.accessGap??1.5):1.6;
     if(district.kind==='urban'&&!district.threshold)return false;
@@ -690,12 +694,13 @@ export function startWalk(canvas, onChange, onLost, {cards=new Map(),onProjectio
   });
   function stop(){visit.cancel();tapKey='';keys.clear();drag=null;lastTime=0;lastSpace=-Infinity;lastForward=-Infinity;sprinting=false;}
   window.addEventListener('blur',()=>{stop();equipment.quiet();notify();refresh();});canvas.addEventListener('blur',event=>{
-    if(event.relatedTarget!==guide)stop();
+    if(event.relatedTarget!==guide){const travelling=visit.travelling;stop();if(travelling)notify();}
   });
   document.addEventListener('visibilitychange',()=>{stop();equipment.quiet();if(!document.hidden){notify();refresh();}});
   canvas.addEventListener('pointerdown',e=>{
     if(fixedExperiment||place.mode!=='walk'||inTransit()||labView||paused||!e.isPrimary||e.button!==0)return;
-    visit.cancel();dragMoved=false;
+    if(visit.travelling){visit.cancel();notify();}else visit.cancel();
+    dragMoved=false;
     canvas.focus({preventScroll:true});canvas.setPointerCapture(e.pointerId);drag=[e.clientX,e.clientY];
   });
   canvas.addEventListener('pointermove',e=>{
@@ -800,15 +805,17 @@ export function startWalk(canvas, onChange, onLost, {cards=new Map(),onProjectio
       if(resultUI){resultUI.hidden=false;resultUI.textContent=next.elevation<-.015?'已下水。可游到另一端，靠梯上岸。':'已上岸';}
       stop();notify();refresh();return true;
     },startMetroLesson,operateMetro,operateShuttle,toggleFlight,pickHall,pickLab,pickBia,lookAtBia,pickObservation,pickLandmark,showExperiment,showPulse,
-    setWaferWorkpiece(token){
-      const signature=token?JSON.stringify(token):'';
-      if(waferWorkpieceKey===signature)return;
-      waferWorkpieceKey=signature;
-      if(waferWorkpiece){scene.remove(waferWorkpiece);for(const mesh of waferWorkpiece.children)mesh.geometry.dispose();}
-      waferWorkpiece=token?batchMeshes(waferWorkpieceMeshes(token)):null;
-      if(waferWorkpiece)scene.add(waferWorkpiece);
-      districtSignature='';refresh();
+    setWaferWorkpiece(token){if(blocks.setDisplay('wafer',token))refresh();},
+    toStation(id,index,arrive){
+      if(disposed||paused||labView||place.flying||!visit.toStation(id,index,arrive))return false;
+      keys.clear();tapKey='';lastTime=0;notify();refresh();return true;
     },
+    stopAtStation(){
+      if(!visit.travelling)return;
+      visit.cancel();refresh();
+      queueMicrotask(()=>{if(!disposed)notify();});
+    },
+    showPowerStage(index){if(blocks.setDisplay('grid',{index}))refresh();},
     getWater:id=>waterStates.get(id)||'low',
     setWater(id,value){
       if((waterStates.get(id)||'low')===value)return;

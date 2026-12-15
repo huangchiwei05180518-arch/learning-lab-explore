@@ -8,7 +8,7 @@ const compactDescriptions=Object.freeze([
   '燈具把電能轉成光和熱。'
 ]);
 const mounted=new WeakMap();
-export function mountCityPowerStation(root){
+export function mountCityPowerStation(root,{initial=0,onStage,onTravel}={}){
   if(!root?.hasAttribute('data-city-power-station'))return null;
   if(mounted.has(root))return mounted.get(root);
   const icons=[...root.querySelectorAll('[data-city-power-glyph]')];
@@ -16,21 +16,36 @@ export function mountCityPowerStation(root){
   const note=root.querySelector('[data-city-power-note]');
   const button=root.querySelector('[data-city-power-next]');
   if(!step||!note||!button||icons.length!==stages.length||icons.some((icon,i)=>icon.dataset.cityPowerGlyph!==stages[i].id))return null;
-  let index=0;
+  const valid=i=>Number.isInteger(i)&&i>=0&&i<stages.length;
+  let index=valid(initial)?initial:0,moving=false;
+  function label(){
+    const state=stationState(index);
+    button.setAttribute('aria-disabled',String(moving));
+    button.textContent=moving?'移動中，關閉可停下':state.next===0?'從第 1 站重看':state.action;
+  }
   function render(){
     const state=stationState(index);
+    onStage?.(index);
     for(let i=0;i<icons.length;i++)icons[i].toggleAttribute('hidden',i!==index);
     step.textContent=(index+1)+'/'+state.count+' · '+state.stage.label;
     note.textContent=compactDescriptions[index];
-    button.textContent=state.next===0?'從第 1 站重看':state.action;
+    label();
   }
-  function next(){index=stationState(index).next;render();}
-  const handle=Object.freeze({destroy(){
-    if(mounted.get(root)!==handle)return;
-    button.removeEventListener('click',next);
-    button.hidden=true;index=0;render();
-    mounted.delete(root);
-  }});
+  function next(){
+    if(moving)return;
+    const dest=stationState(index).next;
+    if(!onTravel?.(dest,()=>handle.select(dest)))handle.select(dest);
+  }
+  const handle=Object.freeze({
+    setMoving(flag){if(moving!==flag){moving=flag;label();}},
+    select(i){if(mounted.get(root)===handle&&valid(i)){index=i;render();}},
+    destroy(){
+      if(mounted.get(root)!==handle)return;
+      button.removeEventListener('click',next);
+      button.hidden=true;
+      mounted.delete(root);
+    }
+  });
   render();
   button.addEventListener('click',next);
   button.hidden=false;

@@ -1,5 +1,5 @@
 import {units} from './fire-plan.js';
-import {fire,mall,civic,marketSite,airfield,harbour,clinic,farm} from './sites.js';
+import {fire,mall,civic,marketSite,airfield,harbour,clinic,farm,gridHall,waferLab} from './sites.js';
 import {vehicles,section} from '../airport-landside.js?v=city-airport-landside-1';
 import {ferryPose} from '../passenger-service.js?v=city-passenger-service-1';
 import {pierPlane} from '../passenger-pier.js?v=city-passenger-service-1';
@@ -102,10 +102,22 @@ function farmSilhouette(b){
 
 // A block owns scenery only. Place IDs, visits, running experiments, door
 // positions and player collision stay available independently of its LOD.
+function gallerySilhouette(b,site,accent){
+  const [l,r,f,z]=site.footprint,m=(l+r)/2,w=r-l;
+  b.box(0xe2d9bb,m,1.78,(f+z)*.5+.018,w,3.56,z-f-.036);
+  b.box(0x416471,m,1.473,f-.005,w-.31,2.318,.059);
+  b.box(accent,m,2.889,f-.14,w+.07,.47,.381);
+  b.box(0x354555,m,3.681,(z+f)*.5,w+.21,.252,z-f+.28);
+  b.box(0x22434b,m,1.365,f-.102,2.26,2.581,.165);
+  for(const x of [l+.165,r-.165])b.box(0xdfc693,x,1.61,f-.072,.249,3.2,.221);
+  b.box(accent,m,2.78,f-.388,3.61,.151,1.036);
+  if(site===gridHall)b.ball(0xffde74,m,3.335,f-.319,.269,.269,.181);
+  else b.rod(0x99cbcf,m,3.344,f-.32,.61,.08,.61,Math.PI/2);
+}
 export const blocks=[
   {id:fire.id,site:fire,places:Object.keys(fire.entrances),preview:fireSilhouette,
     load:()=>import('./firehouse.js').then(m=>m.firehouse)},
-  {id:mall.id,site:mall,places:Object.keys(mall.entrances),preview:mallSilhouette,
+  {id:mall.id,site:mall,places:Object.keys(mall.entrances),lane:mall.approach,preview:mallSilhouette,
     load:()=>import('./mall.js').then(m=>m.mall)},
   {id:civic.id,site:civic,places:Object.keys(civic.entrances),preview:civicSilhouette,
     load:()=>import('./civic.js')},
@@ -119,6 +131,12 @@ export const blocks=[
     load:()=>import('./clinic.js')},
   {id:farm.id,site:farm,places:Object.keys(farm.entrances),preview:farmSilhouette,
     load:()=>import('./farm.js')},
+  // These exhibits face the shopping street. They need no geometry
+  // download for visitors continuing on the far pavement to the pier.
+  {id:gridHall.id,site:gridHall,places:Object.keys(gridHall.entrances),lane:gridHall.approach,range:4.12,
+    preview:b=>gallerySilhouette(b,gridHall,0x9b5735),load:()=>import('./power-studio.js')},
+  {id:waferLab.id,site:waferLab,places:Object.keys(waferLab.entrances),lane:waferLab.approach,range:4.12,
+    preview:b=>gallerySilhouette(b,waferLab,0x226274),load:()=>import('./wafer-studio.js')},
   {id:'rail',places:[],bounds:[-109,-63,37,57],range:18,
     load:()=>import('../geography-scene.js?v=landmark-catalog-2').then(m=>m.makeTaichungStationExtension)}
 ];
@@ -145,11 +163,56 @@ export function createBlocks({scene,software,equipment,refresh,measure=()=>0}){
   }
   function discard(rec){
     rec.cancelled=true;
-    abandon(rec);rec.program=null;
+    abandon(rec);rec.program=null;rec.insert=null;
     if(rec.model)disposeBlock(rec.model,equipment);
     active.delete(rec.id);
     revision++;
     if(rec.requested)measure(rec.loading?'cancel':'release',rec.id);
+  }
+  // Only the small state from the existing experiment survives a street
+  // change. The movable workpiece is owned and metered with the near room.
+  const displays=new Map();
+  function replaceDisplay(rec){
+    if(!rec?.program?.display||rec.lod!=='near')return;
+    const input=displays.get(rec.id)?.value;
+    if(!input&&!rec.insert?.length)return;
+    for(const part of rec.insert||[])disposeBlock(part);
+    rec.insert=[];
+    rec.size=sceneBytes(rec.model,software);
+    if(input){
+      const list=[],meter={bytes:0,peak:0};
+      duringBuild(meter,()=>rec.program.display(list,input));
+      const group=batchMeshes(list);
+      const {total:amount,cpu}=sceneBytes(group,software);
+      // While the bench remains in view include the new piece's CPU buffers
+      // and the largest temporary allocation. GPU upload is a later event.
+      rec.partial={cpu,gpu:0,scratch:meter.peak,total:cpu+meter.peak};
+      const building=measure('display-build',rec.id);
+      rec.partial=null;
+      if(building>limits.active||rec.size.total+amount>limits.resident||
+          measure('display-admit',rec.id)+amount>limits.active){
+        disposeBlock(group);
+        revision++;
+        return;
+      }
+      rec.insert=group.children.slice();
+      for(const part of rec.insert){
+        if(rec.site.shifted)part.userData.localGeometry=true;
+        rec.model.add(part);
+      }
+      group.clear();
+    }
+    rec.size=sceneBytes(rec.model,software);
+    measure('display',rec.id);
+    revision++;
+  }
+  function setDisplay(id,value){
+    const key=value?JSON.stringify(value):'';
+    if((displays.get(id)?.key||'')===key)return;
+    if(value)displays.set(id,{value,key});
+    else displays.delete(id);
+    replaceDisplay(active.get(id));
+    return true;
   }
   function install(rec,model,lod){
     rec.site?.place(model);
@@ -202,6 +265,7 @@ export function createBlocks({scene,software,equipment,refresh,measure=()=>0}){
       rec.pieces=rec.iterator=rec.partial=null;
       install(rec,model,'near');
       rec.program=module;
+      replaceDisplay(rec);
     }catch(error){
       if(!rec.cancelled){
         abandon(rec);rec.failed=true;
@@ -220,7 +284,10 @@ export function createBlocks({scene,software,equipment,refresh,measure=()=>0}){
       const held=owner===block.id;
       if(d>=(block.range??8.4)+(held?2.05:0))continue;
       // A shallow dead band prevents rebuilding at every step on the seam.
-      const inLane=block.site?.lane&&block.site.within(place.x,place.z,block.site.lane);
+      // Opposite shopfronts can be closer to the other's map landing.
+      // Give each entrance its own approach before applying hysteresis.
+      const lane=block.lane||block.site?.lane;
+      const inLane=lane&&block.site.within(place.x,place.z,lane);
       const entered=d===0&&block.preview||inLane;
       const score=(inLane?0:d)-(entered?1:0)-(held?.78:0);
       if(score<cost){cost=score;best=block;}
@@ -289,7 +356,7 @@ export function createBlocks({scene,software,equipment,refresh,measure=()=>0}){
     return rec?.failed?'failed':rec?.lod==='near'?'':'loading';
   }
   const program=()=>active.get(owner)?.program;
-  return {update,status,
+  return {update,status,setDisplay,
     walkAt:place=>program()?.walks?.find(w=>w.near(place)),
     fixtureAt:place=>program()?.fixtureAt?.(place),
     get rail(){return active.get('rail')?.model;},
@@ -302,6 +369,6 @@ export function createBlocks({scene,software,equipment,refresh,measure=()=>0}){
       }
       return items;
     },
-    close(){for(const rec of active.values())discard(rec);}
+    close(){for(const rec of active.values())discard(rec);displays.clear();}
   };
 }

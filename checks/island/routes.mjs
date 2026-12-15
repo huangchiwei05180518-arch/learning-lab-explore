@@ -17,9 +17,11 @@ import {pierPlane,pierIn,pierHeight,pierFloor} from '../../city/passenger-pier.j
 import {ferryPose,hallPosts,benches,ferryCounter,passageChart,helm} from '../../city/passenger-service.js?v=city-passenger-service-1';
 import {walkingHeight} from '../../city/terrain.js?v=city-seabed-2';
 import {cartPose,plants,tables} from '../../city/architecture/farm-plan.js';
+import {waferStations} from '../../city/architecture/wafer-plan.js';
+import {powerBenches} from '../../city/power-hall.js';
 import {clinicPoints} from '../../city/hospital-lobby.js';
 import {fixtureAt as medical} from '../../city/architecture/clinic.js';
-import {civic,marketSite,frontage,airfield,harbour,clinic,farm,parkedAt} from '../../city/architecture/sites.js';
+import {civic,marketSite,frontage,airfield,harbour,clinic,farm,gridHall,waferLab,parkedAt} from '../../city/architecture/sites.js';
 import {market} from '../../city/neighborhood-market.js';
 import {rainCourt} from '../../city/rain-court.js';
 import {fireEngine} from '../../city/architecture/fire-engine.js';
@@ -41,7 +43,7 @@ const origin={
   market:[...market.entry,0],
   cafe:[2.23,34.884,0]
 };
-const required={hospital:'教學醫院',garden:'番茄田','aviation-terminal':'航空交通區','passenger-pier':'客運棧橋','police-station':'警察局','fire-station':'消防局','shopping-centre':'購物中心',cinema:'電影院','clothing-shop':'服飾店'};
+const required={'power-hall':'電力教學站','wafer-hall':'晶圓學習館',hospital:'教學醫院',garden:'番茄田','aviation-terminal':'航空交通區','passenger-pier':'客運棧橋','police-station':'警察局','fire-station':'消防局','shopping-centre':'購物中心',cinema:'電影院','clothing-shop':'服飾店'};
 for(const [id,name] of Object.entries(required)){
   const record=districtById.get(id);
   assert.equal(record.name,name);
@@ -280,6 +282,31 @@ assert.ok(!canWalk(-39.01,31.739)&&!canWalk(-41.27,29.048),'passed through civic
 // Both reworked locations share one connector and still have the original
 // 15 planting places. Test both directions with the real obstacle resolver.
 assert.equal(plants.length,15);
+for(const [site,benches] of [[gridHall,powerBenches],[waferLab,waferStations.map(t=>t.bench)]]){
+  for(const b of benches)assert.ok(!canWalk(...site.world(...b.position)),b.id);
+  assert.ok(canWalk(...site.position));
+  for(const side of site.door)assert.ok(!canWalk(...site.world(side,site.front)));
+  const hall=local.find(w=>w.id in site.entrances);
+  assert.equal(hall.lessonStops.length,benches.length);
+  // Try every pair, including returning to loading after a rejected wafer.
+  for(const a of hall.lessonStops)for(const b of hall.lessonStops){
+    if(a===b)continue;
+    const [,x,z,yaw,pitch]=hall.stops[a],place={x,z,yaw,pitch,elevation:0,mode:'walk'};
+    const guide=createVisit(place,null,advance,()=>hall);
+    guide.sync();
+    let reached=0;
+    const go=()=>guide.toStation(hall.id,hall.lessonStops.indexOf(b),()=>reached++);
+    assert.equal(go(),true);
+    assert.equal(go(),false);
+    guide.update(.022);guide.cancel();
+    assert.equal(reached,0);
+    assert.equal(go(),true);
+    for(let i=0;i<480&&guide.moving;i++)guide.update(.021);
+    assert.equal(reached,1,hall.id+' '+a+' → '+b);
+    assert.equal(guide.travelling,undefined);
+    assert.ok(Math.hypot(place.x-hall.stops[b][1],place.z-hall.stops[b][2])<.001);
+  }
+}
 for(const point of clinicPoints)assert.ok(!canWalk(...clinic.world(...point.position)),point.id);
 for(const point of tables)assert.ok(!canWalk(...farm.world(...point.position)),point.id);
 for(const plant of plants)assert.ok(!canWalk(...farm.world(plant.x,plant.z)));

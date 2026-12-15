@@ -49,6 +49,17 @@
 - `clinic-duty` 預留報到、派遣、叫號、人體、監視器、移床、觀片、洗手、候診、輪椅與門前兩處共十二個位置。`farm-duty` 有苗盤、灌溉、水槽、圖卡、裝箱、訂單、放大鏡、採收、裝載及出口十處。搬運車有獨立車身、轉向、視角與車燈。未啟動駕駛與任務。
 - [實走畫面](proof/04.webp) · [檔案與載入](proof/04-budget.json) · [醫院與番茄田三趟記憶體](proof/04-memory.json)。起點和每次回醫院都開關人體模型，共四次。模型讀入暫存、解碼後幾何和暫停中的街區一併計算。`study` 已含在 `local`，`glStudy` 已含在 `glBuffer`。關閉、交接時兩欄必須歸零。
 
+## 第 5 批
+
+| 從網址進入 | 實走方向 | 可試操作 |
+| --- | --- | --- |
+| `?place=power-hall` | 商場對街的燈泡招牌下進門。循燈形標記到風機、塔架、展示臺、變壓器、街屋和桌燈，沿金黃箭頭回街。 | 站在模型前按 E 或點操作鍵。原展示的「下一站」會帶人走到對應的模型。中途關閉會停下，按 F 可續走。展示臺可拿起、放回交接單。 |
+| `?place=wafer-hall` | 青綠線進館。從左側進料，走過 8 臺機器到右側交接臺，回正門。 | 進料後沿用同一片工件。操作區可走到當前需要的機臺。調整對準、看量測、在原表格選晶粒，經切割與封裝到成品終測。可故意偏移，觀察退件後再走一次。 |
+
+- 原有站名、燈形標記、晶圓落點、單獨實驗、電力與晶圓狀態邏輯沿用同一份來源。展櫃、裝置與工作人員均是教學模型。桌機在景物旁操作，窄螢幕保留上方視野。讀卡、關閉再看，或離館再進，保留本次狀態。3D 中斷時保留平面操作與重試入口。
+- `grid-duty` 包括五座模型、交接及派工、燈形標記與入口九處。`wafer-duty` 包括八臺機器、交接及派工、入口與上方輸送十二處。任務尚未啟用。
+- [實走畫面](proof/05.webp) · [檔案與載入](proof/05-budget.json) · [雙館三趟記憶體](proof/05-memory.json)。起點開啟電力展示，走到晶圓機上進料，回到燈形標記，再進館看同一片晶圓。`display-build` 計入舊工件、建造新工件與暫存重疊，`release` 需在下一館請求之前。
+
 ### 後續接點
 
 - `city/architecture/blocks.js` 按實際建築群登記範圍、原地點 ID、遠景輪廓和近景模組。共用走廊的房間只登記一組。近景建造函式可在房間之間 yield。遠景不要匯入近景模型。
@@ -59,7 +70,7 @@
 
 ## 搬動與擴建
 
-位置設定在 `city/architecture/`，只用於場景，沿用資料庫的地點 ID。完整移動街段可改 `sites.js` 的 `frontage`，移動其中一組建築可改 `fire`、`mall`、`civic` 或 `marketSite`。設計圖仍使用原有的座標，固定 `origin`，修改 `position: [x,z]`、`heading`（繞 Y 軸的弧度）和 `scale`（平面等比）。旋轉前先看正門方向，圖面正面向 +Z。改樓高須另配樓梯及樓板。新區域如有路網連接、上下層與舊設施重疊，要另外驗收。
+位置設定在 `city/architecture/`，只用於場景，沿用資料庫的地點 ID。完整移動街段可改 `sites.js` 的 `frontage`，移動其中一組建築可改 `fire`、`mall`、`civic`、`marketSite`、`gridHall` 或 `waferLab`。設計圖仍使用原有的座標，固定 `origin`，修改 `position: [x,z]`、`heading`（繞 Y 軸的弧度）和 `scale`（平面等比）。旋轉前先看正門方向，圖面正面向 +Z。改樓高須另配樓梯及樓板。新區域如有路網連接、上下層與舊設施重疊，要另外驗收。
 
 | 位置來源 | 已跟著移動的項目 | 仍需手調的項目 |
 | --- | --- | --- |
@@ -73,8 +84,9 @@
 | `harbour` → `passenger-service.js`、`passenger-pier.js`、`harbour.js` | 候船台、舵輪、圖板、椅柱、泊位、坡道起點、橋面與可走範圍。自由行走和導覽都使用逐點地形高差 | 棚架曲面、候船示意圖、船身剖面、吊燈和繫纜在區內固定。整區可搬，單移船隻要重調停泊聯接，搬到另一段岸線要重接原港灣標線和核對水位 |
 | `healthLane` → `clinic`、`hospital-lobby.js` | 共用通道、牆、門廊、玻璃、屋頂、入口和七組設備的位置及其碰撞、停點和操作方向。報到與人體展示可各自調整 | 玻璃分格、木格柵、櫃台內物件、導覽轉角及通往校園的接縫需手調 |
 | `healthLane` → `farm`、`farm-plan.js` | 田畦、藤架柱、服務棚、設備臺、搬運車。採收、放大鏡、滴頭視角與碰撞使用同一份畦心或設備資料 | 棚頂、配水管折點、植株節距和導覽轉角以目前三畦配置繪製。改畦數或前後方向需檢查 |
+| `frontage` → `gridHall`、`waferLab`、`gallery-plan.js` | 街側入口、進場優先區、通行面積、屋頂、門和玻璃。兩館的設備位置、朝向、占地、停點、接點與操作範圍取自 `power-hall.js`、`wafer-plan.js` | 各機臺內部構件、隊列、頂部輸送軌與行走轉折仍按室內位置布置。改門寬需檢查整段街道與入口引導 |
 
-`placement.mjs` 在載入時改街段、八組建築、書店櫃台、取號機、模型桌、派勤桌、提籃架、水果攤、航空報到台、舵輪、醫院及農圃設備的設定，再用原圖的地圖入口、位置、樓梯、車輛和每一個停靠點驗證。導覽用可達性搜尋選路，每個線段都走一般碰撞判定。沒有以瞬移跳過牆面。
+`placement.mjs` 在載入時改街段、十組建築、書店櫃台、取號機、模型桌、派勤桌、提籃架、水果攤、航空報到台、舵輪、醫院、農圃和兩座教學館設備的設定，再用原圖的地圖入口、位置、樓梯、車輛和每一個停靠點驗證。導覽用可達性搜尋選路，每個線段都走一般碰撞判定。沒有以瞬移跳過牆面。
 
 ## 預算與量測
 
@@ -85,7 +97,7 @@
 | 單區解壓大小 | 320 KiB | 同批請求的 decodedBodySize |
 | 單區模型及跨區全程的場景合計 | 24 MiB | 共用基礎模型、模板、周邊舊景、遠景、唯一近景及建造暫存。任一超過就驗收失敗 |
 
-1. 使用玩家到實際占地的距離。在兩個建築間，下一棟比目前這棟近超過 0.78 個島上單位才交接。無接手建築時，一般建築在 8.4 內載入，走到 10.45 外就釋放。市場深巷距離較短，為 4.35 與 6.40。進入標示的市場入口通道會優先切換。回廣場也直接回收。
+1. 使用玩家到實際占地的距離。在兩個建築間，下一棟比目前這棟近超過 0.78 個島上單位才交接。無接手建築時，一般建築在 8.4 內載入，走到 10.45 外就釋放。市場深巷距離較短，為 4.35 與 6.40。兩座教學館為 4.12 與 6.17。市場入口通道、商場和教學館的門前有優先切換區，避免走到門口仍載入對面建築。回廣場也直接回收。
 2. 在同一畫格先移除舊模型、解除設備綁定、處置專用幾何、圖集和材質，記下 `release`，再送下一個 `request`。下載中或只建了一部分就離開，以 `cancel` 中止，關閉產生器並釋放已建部分。已發出的模組請求可能完成，但不會安裝過期模型。共用材質和有限量幾何模板留用。
 3. 每次分段建造後記下 `build`，保守合計目前模型陣列與施工期間最大的屬性寫入器、暫存畫布和像素緩衝。安裝前以 `admit` 檢查剩餘空間，超過預算就拒絕。完成後記下 `ready`。周邊場景變動記下 `scene`。
 4. 以 1024 換算。常駐模型計底層緩衝、索引和圖集的 CPU 位元組，加上 GPU 副本與所有 mip 層估算。軟體繪圖模式改計投影與顏色暫存。共用模板只計 CPU。測試另外追蹤 WebGL buffer、RGB5_A1 圖集配置及刪除，並記錄 Chromium 的 JS 堆取樣與 Linux 單一 renderer 程序 RSS 高水位。逐幀取樣的 JS 堆高點是 `allocations.heap`，事件當下是每列的 `js`，取兩者最大。這些口徑有重疊，不可相加。
@@ -111,11 +123,15 @@ python checks/island/crossings.py --cycles 3 --width 390 --dpr 2 --proof /tmp/tr
 python checks/island/crossings.py --route civic --cycles 3 --width 390 --dpr 2 --proof /tmp/civic.json
 python checks/island/crossings.py --route transport --cycles 3 --width 390 --dpr 2 --proof /tmp/transport.json
 python checks/island/crossings.py --route health --cycles 3 --width 390 --dpr 2 --proof /tmp/health.json
+python checks/island/crossings.py --route gallery --cycles 3 --width 390 --dpr 2 --proof /tmp/gallery.json
+python checks/island/gallery.py --width 390 --extra
+python checks/island/gallery.py --width 320 --recovery
 python checks/island/entry.py
 python checks/island/health.py --width 390
 python checks/island/health.py --width 390 --extra
 python checks/island/field.py --smoke --width 320 --dpr 1
 python checks/island/field.py --route transport
+python checks/island/field.py --route gallery
 python checks/island/report.py HEAD^ HEAD --budget /tmp/island-budget.log --proof /tmp/health.json
 ```
 
@@ -128,4 +144,4 @@ python checks/island/report.py HEAD^ HEAD --budget /tmp/island-budget.log --proo
 
 `field.py` 用 Chromium 模擬視窗複驗現場驗收工具，會測試取消與還原，輸出保持 `physicalDevice: null`。
 
-開啟同一版本的 [消防局與商場](phone.html)、[警察局到市場](phone.html?route=civic)、[航廈到棧橋](phone.html?route=transport) 或 [醫院到番茄田](phone.html?route=health)，保持直向，點「開始實走」。測試使用原島的畫布、鍵盤事件與碰撞，量三次往返及移動期的動畫幀間隔。紀錄只留在當前頁面，可複製。幀間隔會包含取樣開銷，無法取得的資料保留 null。另以手指實際操作設備與導覽，記下型號、系統、瀏覽器、觸控遮擋或頓挫。尺寸和像素比無法證明裝置類型。此測試頁不會被島嶼首頁載入。
+開啟同一版本的 [消防局與商場](phone.html)、[警察局到市場](phone.html?route=civic)、[航廈到棧橋](phone.html?route=transport)、[醫院到番茄田](phone.html?route=health) 或 [電力教學站到晶圓學習館](phone.html?route=gallery)，保持直向，點「開始實走」。測試使用原島的畫布、鍵盤事件與碰撞，量三次往返及移動期的動畫幀間隔。紀錄只留在當前頁面，可複製。幀間隔會包含取樣開銷，無法取得的資料保留 null。另以手指實際操作設備與導覽，記下型號、系統、瀏覽器、觸控遮擋或頓挫。尺寸和像素比無法證明裝置類型。此測試頁不會被島嶼首頁載入。

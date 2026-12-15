@@ -72,6 +72,11 @@ def crossing(path):
             raise ValueError('Missing study round trip')
         if not any(row.get('study') and row['near'] for row in rows):
             raise ValueError('Missing the concurrent body and hospital')
+    if proof.get('route') == 'gallery':
+        for area in ('grid', 'wafer'):
+            for phase in ('display-build', 'display'):
+                if sum(r['phase'] == phase and r['id'] == area for r in rows) < proof['cycles']:
+                    raise ValueError(f'Missing {area} {phase} events')
     live = None
     for row in rows:
         event, name = row['phase'], row['id']

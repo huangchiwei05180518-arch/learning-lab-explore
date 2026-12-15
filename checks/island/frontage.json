@@ -33,6 +33,20 @@
       [-23.41,20.67],[-23.41,24,"farm","番茄田"],[-23.41,27.34,"farm","番茄田"]
     ]
   },
+  "gallery": {
+    "place": "power-hall",
+    "start": "電力教學站",
+    "title": "電力教學站與晶圓學習館往返",
+    "blocks": ["grid", "wafer"],
+    "heading": -1,
+    "approach": [],
+    "waypoints": [
+      [5.25,47.45,"grid","電力教學站","studyGrid"],
+      [5.25,43.5],[-8,43.5],[-8,46.23],
+      [-9.52,46.23,"wafer","晶圓學習館","admitWafer"],
+      [-8,46.23],[-8,47.45,"wafer","晶圓學習館","studyWafer"]
+    ]
+  },
   "transport": {
     "deck": true,
     "place": "aviation-terminal",

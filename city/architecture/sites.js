@@ -85,10 +85,10 @@ export function defineSite({id,origin,position,heading=0,scale=1,parent,...plan}
 // requires connecting its public approaches as well.
 export const frontage=defineSite({
   id:'frontage',origin:[-15,37],position:[-15,37],heading:0,scale:1,
-  footprint:[-44.88,14.75,28.36,45.07],
+  footprint:[-44.88,14.75,28.36,50.73],
   plots:[[-41.52,14.5,31,44.2]],
   road:[[-44.88,-19.3,38.71,43.79],[-19.3,14.75,38.71,42.905]],
-  sidewalks:[[-44.88,14.75,37.465,39.335],[-44.88,-19.3,43.79,45.07],[-19.3,14.75,42.905,44.195]],
+  sidewalks:[[-44.88,14.75,37.465,39.335],[-44.88,-19.3,43.79,45.07],[-19.3,14.75,42.905,44.195],[-12.35,9.45,44.195,45.4]],
   centreline:41,verge:[-41,16,31.8,41.8],crossing:[-19.3,-16.7,30.805,39.245]
 });
 
@@ -181,7 +181,22 @@ export const farm=defineSite({
   trellis:[-4.253,-1.058,1.058,4.247].flatMap(x=>[-2.648,0,2.648].map(z=>[x,z])),
   canopy:[-5.18,5.628].flatMap(x=>[-4.858,-3.416].map(z=>[x,z]))
 });
-export const sites=[fire,mall,civic,marketSite,airfield,harbour,clinic,farm];
+// The two teaching rooms face north across the same street as the mall.
+// Keep their original plan coordinates, including the exposure and lamp marks.
+function gallery(id,place,x,radius,door,position){
+  const front=45.4,back=50.73,l=x-radius,r=x+radius;
+  return defineSite({id,parent:frontage,origin:[x,front],position,heading:0,scale:1,
+    footprint:[l,r,front,back],approach:[l,r,42.83,back],
+    enclosure:[l+.18,r-.18,front+.106,back-.18],
+    front,back,door:[x-door,x+door],roof:3.956,roofs:[],
+    openings:[[l+.15,.88,front-.086,r-.15,2.655,front+.102],
+      [x-door,0,front-.281,x+door,2.611,front+.102]],
+    entrances:{[place]:[x,43.173,Math.PI,.147]}
+  });
+}
+export const gridHall=gallery('grid','power-hall',5.25,4.048,1.15,[5.25,45.4]);
+export const waferLab=gallery('wafer','wafer-hall',-8,4.204,1.13,[-8,45.4]);
+export const sites=[fire,mall,civic,marketSite,airfield,harbour,clinic,farm,gridHall,waferLab];
 export const siteFor=new Map(sites.flatMap(s=>Object.keys(s.entrances).map(id=>[id,s])));
 export const street={
   road:frontage.road,sidewalks:frontage.sidewalks,

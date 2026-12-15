@@ -454,3 +454,32 @@ body:has(.scene.scene-expanded){overflow:hidden}
   content:"";display:block;margin:1.25em 1em;height:9em;border-radius:6px;
   background:repeating-linear-gradient(to bottom,#dbe5dc 0 2.6em,transparent 2.6em 3.2em);
 }
+
+/* Keep the selected machine in sight when using the existing exhibit.
+   Closing the drawer restores the first-person view and the same pose. */
+.viewer.city-demo :is(.viewer-bottom,.city-hud,.location){display:none}
+#city-scene:has(> .city-demo){position:relative;--bench-height:clamp(132px,33dvh,306px)}
+#city-scene:has(> .city-demo) > #city-place-controls[data-city-open-exhibit]{
+  box-sizing:border-box;overflow:auto;overscroll-behavior:contain;overflow-anchor:none;
+  min-width:0;max-width:none;margin:0;align-content:start;
+}
+@media(max-width:700px){
+  #city-scene:has(> .city-demo) > #viewer.viewer.walking.city-demo{
+    height:var(--bench-height);min-height:0;flex:0 0 var(--bench-height)
+  }
+  #city-scene:has(> .city-demo) > #city-place-controls[data-city-open-exhibit]{
+    position:relative;inset:auto;width:100%;max-height:calc(100dvh - var(--bench-height) - 8px);
+    scroll-margin-block-start:var(--bench-height);border-radius:0;
+  }
+}
+@media(min-width:701px){
+  #city-scene:has(> .city-demo){--bench-panel:clamp(315px,37%,432px)}
+  #city-scene > .viewer.walking.city-demo{width:calc(100% - var(--bench-panel))}
+  #city-scene:has(> .city-demo) > #city-place-controls[data-city-open-exhibit]{
+    position:absolute;inset:0 0 0 auto;width:var(--bench-panel);height:100%;max-height:100%;border-radius:0;
+  }
+}
+
+#wafer-lab .wf-line-walk{margin:.36rem 0;min-height:44px;background:#164943;color:#fff7da;max-width:100%}
+#wafer-lab .wf-line[data-transfer] :is(.wf-line-main,.wf-line-next){display:none}
+#city-place-controls [aria-disabled="true"]{cursor:progress}

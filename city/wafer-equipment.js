@@ -1,26 +1,8 @@
-import {waferSteps,waferWork} from './wafer-line-model.mjs?v=city-wafer-line-1-probe-compact-1';
-// All geometry, footprints, and positions are in stylized city units.
-const footprints=[
-  [-10.74,46.20,-9.55,46.20,1],
-  [-10.74,47.48,-9.55,47.48,1],
-  [-8.00,48.66,-8.00,47.45,0],
-  [-10.74,48.77,-9.55,48.77,1],
-  [-10.74,50.02,-9.55,50.02,1],
-  [-5.27,50.02,-6.48,50.02,-1],
-  [-5.27,48.72,-6.48,48.72,-1],
-  [-5.27,47.39,-6.48,47.39,-1]
-];
-const colors=[0x527f9e,0x8777ae,0x477f9a,0xb1764d,0x418e80,0x9f844b,0x557e77,0x5a7094];
-export const waferStations=Object.freeze(footprints.map(([x,z,ax,az,side],i)=>Object.freeze({
-  ...waferSteps[i],i:i+1,x,z,ax,az,side,color:colors[i],bounds:Object.freeze([x-.57,x+.57,z-.49,z+.49])
-})));
-export const waferStationById=new Map(waferStations.map(row=>[row.id,row]));
-export function waferStationAt(x,z){
-  return waferStations.find(row=>Math.hypot(x-row.ax,z-row.az)<=.55)?.id||'';
-}
-export function waferEquipmentBlocked(x,z){
-  return waferStations.some(({bounds:[l,r,n,s]})=>x>=l-.08&&x<=r+.08&&z>=n-.08&&z<=s+.08);
-}
+import {waferWork} from './wafer-line-model.mjs?v=city-wafer-line-1-probe-compact-1';
+import {waferStationById,waferStations} from './architecture/wafer-plan.js';
+export {waferStationById,waferStations,waferStationAt,waferEquipmentBlocked} from './architecture/wafer-plan.js';
+// Standalone single-machine views keep their drawing functions. The island
+// brings in the same workpiece only after entering the lab.
 const P={light:0xeaf0eb,navy:0x263e4a,grey:0xa4b5b3,ice:0xa3dcd2,blue:0x5a98b7,violet:0x9b77c5,copper:0xba824d,mercury:0xaec7c6,wafer:0x7dadb7,ink:0x324b57,gold:0xe3ba6e,green:0x79c989};
 const digit=[[1,2],[0,1,6,4,3],[0,1,2,3,6],[5,6,1,2],[0,5,6,2,3],[0,5,4,3,2,6],[0,1,2],[0,1,2,3,4,5,6]];
 const segments=[[0,.078,.080,0],[.046,.04,0,.062],[.046,-.04,0,.062],[0,-.078,.080,0],[-.046,-.04,0,.062],[-.046,.04,0,.062],[0,0,.080,0]];

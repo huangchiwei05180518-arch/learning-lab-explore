@@ -14,18 +14,27 @@ const intel='https://www.intel.com/content/www/us/en/newsroom/tech101/manufactur
 const ase='https://ase.aseglobal.com/ch/test-services/';
 const rejected=phase=>['reject','electrical-reject'].includes(phase);
 
-export function createWaferUI(onToken,openCard){
+export function createWaferUI(onToken,openCard,walkTo){
   const line=createWaferLine();
-  let active='',fallback=false,dom=null,overlay=null,message='',previewOffset=-7;
+  let active='',fallback=false,moving=false,dom=null,overlay=null,message='',previewOffset=-7;
   const visual=()=>{
     const p=line.snapshot();
     const station=!fallback&&active&&stationIdForAction(p.next)===active&&active!=='load'?active:p.stage;
     onToken?.(station&&p.waferId?{station,phase:p.phase,offset:p.offset,workId:p.workId,dies:p.dies,selected:p.selected}:null);
   };
+  function transfer(){
+    if(!dom||!walkTo)return;
+    const pending=index.get(stationIdForAction(line.snapshot().next));
+    dom.travel.hidden=!!(fallback||!active||!pending||pending.id===active);
+    dom.travel.setAttribute('aria-disabled',String(moving));
+    dom.travel.textContent=moving?'移動中，關閉可停下':pending?'走到 '+pending.i+'・'+pending.name:'';
+    dom.panel.toggleAttribute('data-transfer',!dom.travel.hidden);
+  }
   function showStatus(regenerate=false, focusFromAction=false){
     if(!dom)return;
     const p=line.snapshot(),step=index.get(active);
     const pending=index.get(stationIdForAction(p.next));
+    transfer();
     const needProbe=p.next==='probe'&&active==='inspect';
     const expectedHere=stationIdForAction(p.next)===active;
     dom.panel.dataset.waferStage=active;
@@ -95,7 +104,13 @@ export function createWaferUI(onToken,openCard){
       }else dom.exposeContent.replaceChildren();
     }
   }
-  function renderStage(still,near){
+  function renderStage(still,near,inTransit=false){
+    if(moving!==inTransit){
+      moving=inTransit;
+      if(moving){transfer();return;}
+    }
+    if(moving)return;
+    const redirect=dom&&dom.travel===dom.panel.ownerDocument.activeElement;
     const p=line.snapshot();
     const fallbackChange=fallback!==still;
     fallback=still;const id=still?(p.phase==='qualified'?'test':stationIdForAction(p.next)||'load'):near||'';
@@ -103,7 +118,13 @@ export function createWaferUI(onToken,openCard){
        active=id;message=rejected(p.phase)&&active==='load'?'這次會取得新編號，不會重用量測不合格的前片。':'';
        showStatus(true);
        visual();
-    }
+       if(redirect){
+         const target=active==='expose'?dom.align.querySelector('input[type=range]'):dom.main;
+         target?.focus({preventScroll:true});
+         const drawer=dom.panel.closest('#city-place-controls');
+         if(drawer)drawer.scrollTop=0;
+       }
+    }else if(dom?.travel.getAttribute('aria-disabled')==='true')transfer();
   }
   function mount(host){
     unmount();
@@ -117,6 +138,13 @@ export function createWaferUI(onToken,openCard){
     const label=make('div'),lineText=make('p','wf-line-id'),next=make('p','wf-line-next');
     label.append(lineText,next);row.append(work,label);
     const main=make('button','wf-line-main');main.type='button';
+    const travel=make('button','wf-line-walk');
+    travel.type='button';travel.hidden=true;
+    travel.addEventListener('click',()=>{
+      if(moving||fallback)return;
+      const pending=index.get(stationIdForAction(line.snapshot().next));
+      if(pending&&pending.id!==active)walkTo?.(pending.i-1);
+    });
     const ready=make('p','wf-line-ready');ready.setAttribute('role','status');ready.setAttribute('aria-live','polite');ready.setAttribute('aria-atomic','true');ready.tabIndex=-1;
     const align=make('div','wf-line-align');
     const probeMap=make('section','wf-probe-map');
@@ -148,9 +176,9 @@ export function createWaferUI(onToken,openCard){
     const exposeNotes=make('details','wf-line-expose-notes'),exposeContent=make('div','wf-line-expose-more');
     exposeNotes.append(make('summary','','圖例、對準說明與知識卡'),exposeContent,
       cardButton('wafer-alignment-exposure','晶圓對準與曝光',3));
-    panel.append(kicker,heading,asset,caption,row,align,main,ready,probeMap,exposeNotes,probeNotes,stationNotes,notes);
+    panel.append(kicker,heading,asset,caption,row,align,main,ready,travel,probeMap,exposeNotes,probeNotes,stationNotes,notes);
     host.replaceChildren(panel);
-    dom={panel,kicker,heading,asset,caption,work,line:lineText,next,main,ready,align,exposeNotes,exposeContent,probeMap,probeNotes,stationNotes,stationTip,stationCards,cardButton,tiles,pick};
+    dom={panel,kicker,heading,asset,caption,work,line:lineText,next,main,ready,travel,align,exposeNotes,exposeContent,probeMap,probeNotes,stationNotes,stationTip,stationCards,cardButton,tiles,pick};
     main.addEventListener('click',()=>{
       const p=line.snapshot();
       const hadMainFocus=d.activeElement===main;
@@ -180,6 +208,6 @@ export function createWaferUI(onToken,openCard){
     });
     showStatus(true);
   }
-  function unmount(){overlay?.destroy();overlay=null;dom?.panel.remove();dom=null;active='';fallback=false;}
+  function unmount(){overlay?.destroy();overlay=null;dom?.panel.remove();dom=null;active='';fallback=false;moving=false;}
   return {mount,unmount,sync:renderStage,snapshot:line.snapshot};
 }
