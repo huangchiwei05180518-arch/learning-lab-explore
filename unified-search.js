@@ -153,7 +153,12 @@ function renderRecovery(query,topicLabel,pool,unscopedPool,habitat,filterReading
   tip.hidden=Boolean(broader||terms.length);
   tip.textContent=query&&!hasText?'輸入文字或數字，再試一次。':'試試較短的關鍵字，或清除條件開始瀏覽。';
 }
-function appendPreview(item,li,meta){
+// Both states use the embedded placeholder. Only result tiles request the smaller file.
+const cardPreviews=new Map([
+  ['assets/coast-barnacles.jpg',{src:'assets/search-thumbs/coast-barnacles.webp',placeholder:'data:image/webp;base64,UklGRlgAAABXRUJQVlA4IEwAAADQAwCdASoUAA0APvVmq04qpaQiMAgBUB6JZwCw7BddurGnRMGlB8AA3IRQCSA4w/jKAMtRiDR9RSfBY5N+E09EPJ0EWZZxaf/TWuAA'}],
+  ['assets/coast-limpet.jpg',{src:'assets/search-thumbs/coast-limpet.webp',placeholder:'data:image/webp;base64,UklGRmYAAABXRUJQVlA4IFoAAADQAwCdASoUAA8APvVkqk4qpaOiMAgBUB6JQBadA0XQlfy0HT8VygAA98oebonGL1UdAAzbvK4MKZ83uCs9GSRoEJ+du63H9WOHk89EmrIXVAbTqvkQhWVygAA='}],
+]);
+function appendPreview(item,li,meta,useThumbnail=false){
   const photo=Boolean(item.source),ai=item.credit.startsWith('AI');
   const art=el('div',photo?'art photo':ai?'art ai':'art');
   const img=el('img');
@@ -164,7 +169,23 @@ function appendPreview(item,li,meta){
   }
   img.alt='';
   img.loading='lazy';
-  img.src=item.thumb||item.src;
+  const preview=item.type==='card'&&!item.thumb&&cardPreviews.get(item.src);
+  if(preview){
+    art.style.background='center / cover no-repeat url("'+preview.placeholder+'")';
+    const clearPreview=()=>art.style.removeProperty('background');
+    const showAlt=()=>{
+      clearPreview();
+      img.alt=cardRecords.get(item.id)?.photo?.alt||item.name;
+    };
+    img.addEventListener('load',clearPreview,{once:true});
+    if(useThumbnail){
+      img.addEventListener('error',()=>{
+        img.addEventListener('error',showAlt,{once:true});
+        img.src=item.src;
+      },{once:true});
+    }else img.addEventListener('error',showAlt,{once:true});
+  }
+  img.src=preview&&useThumbnail?preview.src:item.thumb||item.src;
   art.append(img);
   if(photo||item.type==='card'){
     const figure=el('figure','result-preview');
@@ -463,7 +484,7 @@ for(const item of found.slice(0,take)){
   const readingState=readingStates.get(item.id);
   if(readingState?.finished)meta.append(el('span','topic reading-finished','已讀完'));
   if(organisms&&item.organismGroup)meta.append(el('span','topic',item.organismGroup));
-  if(view==='cards' && item.src)appendPreview(item,li,meta);
+  if(view==='cards' && item.src)appendPreview(item,li,meta,true);
   const h=el('h3'),a=el('a');
   a.id=resultId;
   a.setAttribute('aria-describedby',kind.id);
