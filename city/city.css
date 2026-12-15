@@ -425,7 +425,7 @@ body:has(.scene.scene-expanded){overflow:hidden}
 }
 
 /* 觀察 remains available in the HUD. Use the existing action slot for walking. */
-.city-studying :is(#building-visit,#building-use){display:none}
+.viewer.city-studying :is(#building-visit,#building-use){display:none}
 #building-visit:not([hidden]) + #city-place-action{display:none}
 #building-visit{min-height:44px;max-width:calc(100% - 134px);font-size:1rem}
 #building-visit::after{content:'  ›';font-weight:700}

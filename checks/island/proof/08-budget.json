@@ -241,27 +241,27 @@
     "route": "metro",
     "cycles": 3,
     "peak": {
-      "ms": 33374.7,
+      "ms": 69861.5,
       "phase": "scene",
       "id": "",
-      "x": 11.3693,
+      "x": 9.6288,
       "z": 43,
-      "total": 15347304,
+      "total": 15357672,
       "base": 5640116,
       "local": 187272,
-      "far": 196056,
+      "far": 206424,
       "near": 9323860,
       "build": 0,
       "glAtlas": 4277608,
-      "glBuffer": 3422544,
-      "js": 22991458
+      "glBuffer": 3426392,
+      "js": 23920736
     },
     "exchanges": 6,
     "releases": 7,
-    "events": 181,
-    "heap": 40174100,
-    "frame_heap": 40174100,
-    "event_heap": 39337494,
-    "rss": 189411328
+    "events": 185,
+    "heap": 47885762,
+    "frame_heap": 47885762,
+    "event_heap": 43529422,
+    "rss": 198381568
   }
 }

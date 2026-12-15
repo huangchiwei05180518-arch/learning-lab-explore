@@ -1,0 +1,264 @@
+{
+  "scope": "GitHub Pages, Chromium at 390 CSS px and DPR 2, transferred response body bytes",
+  "physicalDevice": null,
+  "site": "https://huangchiwei05180518-arch.github.io/learning-lab-explore/knowledge-city.html",
+  "commit": "a53dc92923c957638eab5687d436b53bbfdea700",
+  "deployment": 49574366241,
+  "verifiedFiles": 63,
+  "verifiedBytes": 927335,
+  "streets": {
+    "fire": {
+      "initial": {
+        "requests": 101,
+        "gzip": 860857,
+        "decoded": 3132284
+      },
+      "district": {
+        "requests": 7,
+        "gzip": 21663,
+        "decoded": 50369
+      },
+      "resident": 10611446
+    },
+    "mall": {
+      "initial": {
+        "requests": 101,
+        "gzip": 860857,
+        "decoded": 3132284
+      },
+      "district": {
+        "requests": 8,
+        "gzip": 24862,
+        "decoded": 61022
+      },
+      "resident": 15237488
+    },
+    "civic": {
+      "initial": {
+        "requests": 101,
+        "gzip": 860857,
+        "decoded": 3132284
+      },
+      "district": {
+        "requests": 7,
+        "gzip": 19483,
+        "decoded": 44459
+      },
+      "resident": 8476830
+    },
+    "market": {
+      "initial": {
+        "requests": 101,
+        "gzip": 860857,
+        "decoded": 3132284
+      },
+      "district": {
+        "requests": 5,
+        "gzip": 13721,
+        "decoded": 31568
+      },
+      "resident": 4106658
+    },
+    "air": {
+      "initial": {
+        "requests": 101,
+        "gzip": 860857,
+        "decoded": 3132284
+      },
+      "district": {
+        "requests": 9,
+        "gzip": 21826,
+        "decoded": 49708
+      },
+      "resident": 7635416
+    },
+    "port": {
+      "initial": {
+        "requests": 101,
+        "gzip": 860857,
+        "decoded": 3132284
+      },
+      "district": {
+        "requests": 7,
+        "gzip": 17830,
+        "decoded": 40862
+      },
+      "resident": 4754290
+    },
+    "clinic": {
+      "initial": {
+        "requests": 101,
+        "gzip": 860857,
+        "decoded": 3132284
+      },
+      "district": {
+        "requests": 7,
+        "gzip": 17113,
+        "decoded": 39393
+      },
+      "resident": 5980536
+    },
+    "farm": {
+      "initial": {
+        "requests": 101,
+        "gzip": 860857,
+        "decoded": 3132284
+      },
+      "district": {
+        "requests": 8,
+        "gzip": 18454,
+        "decoded": 42354
+      },
+      "resident": 6253350
+    },
+    "grid": {
+      "initial": {
+        "requests": 101,
+        "gzip": 860857,
+        "decoded": 3132284
+      },
+      "district": {
+        "requests": 7,
+        "gzip": 15353,
+        "decoded": 35100
+      },
+      "resident": 3856982
+    },
+    "wafer": {
+      "initial": {
+        "requests": 101,
+        "gzip": 860857,
+        "decoded": 3132284
+      },
+      "district": {
+        "requests": 8,
+        "gzip": 18303,
+        "decoded": 42114
+      },
+      "resident": 4290166
+    },
+    "metro": {
+      "initial": {
+        "requests": 101,
+        "gzip": 860857,
+        "decoded": 3132284
+      },
+      "district": {
+        "requests": 6,
+        "gzip": 17787,
+        "decoded": 42471
+      },
+      "resident": 9323860
+    },
+    "rail": {
+      "initial": {
+        "requests": 101,
+        "gzip": 860857,
+        "decoded": 3132284
+      },
+      "district": {
+        "requests": 5,
+        "gzip": 17517,
+        "decoded": 41878
+      },
+      "resident": 6112918
+    },
+    "shuttle": {
+      "initial": {
+        "requests": 101,
+        "gzip": 860857,
+        "decoded": 3132284
+      },
+      "district": {
+        "requests": 7,
+        "gzip": 16926,
+        "decoded": 38933
+      },
+      "resident": 6151322
+    },
+    "rail-shuttle": {
+      "initial": {
+        "requests": 101,
+        "gzip": 860857,
+        "decoded": 3132284
+      },
+      "district": {
+        "requests": 9,
+        "gzip": 27554,
+        "decoded": 64122
+      },
+      "resident": 6151322,
+      "transfer": {
+        "requests": 4,
+        "gzip": 10037,
+        "decoded": 22244
+      }
+    },
+    "physics": {
+      "initial": {
+        "requests": 101,
+        "gzip": 860857,
+        "decoded": 3132284
+      },
+      "district": {
+        "requests": 3,
+        "gzip": 7943,
+        "decoded": 18922
+      },
+      "resident": 678100
+    },
+    "museum": {
+      "initial": {
+        "requests": 101,
+        "gzip": 860857,
+        "decoded": 3132284
+      },
+      "district": {
+        "requests": 3,
+        "gzip": 7943,
+        "decoded": 18922
+      },
+      "resident": 398724
+    },
+    "art-gallery": {
+      "initial": {
+        "requests": 101,
+        "gzip": 860857,
+        "decoded": 3132284
+      },
+      "district": {
+        "requests": 3,
+        "gzip": 7943,
+        "decoded": 18922
+      },
+      "resident": 292782
+    }
+  },
+  "crossing": {
+    "route": "interchange",
+    "cycles": 1,
+    "peak": {
+      "ms": 139144.7,
+      "phase": "scene",
+      "id": "",
+      "x": 9.5123,
+      "z": 43.0818,
+      "total": 15494040,
+      "base": 5776484,
+      "local": 187272,
+      "far": 206424,
+      "near": 9323860,
+      "build": 0,
+      "glAtlas": 4277608,
+      "glBuffer": 3706814,
+      "js": 23005861
+    },
+    "exchanges": 4,
+    "releases": 5,
+    "events": 147,
+    "heap": 41419261,
+    "frame_heap": 39989732,
+    "event_heap": 41419261,
+    "rss": 200925184
+  }
+}

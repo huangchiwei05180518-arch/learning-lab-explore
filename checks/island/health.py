@@ -86,6 +86,7 @@ def test(b,url,width,software,dest):
     def leave():
         press(page.locator(CLOSE))
         button.wait_for(state='visible')
+        assert header.is_visible(), 'Street guidance must return after leaving the model'
         assert (pose(page),header.inner_text())==original
         assert page.url==home and not stage.is_visible()
         assert stage.locator('canvas').count()==0
@@ -133,6 +134,7 @@ def test(b,url,width,software,dest):
     first=image()
     capture(page,dest,f'{width}-hospital-circulation')
     leave()
+    capture(page,dest,f'{width}-hospital-exit')
     start()
     assert '第 2／4 站' in detail.inner_text()
     capture(page,dest,f'{width}-hospital-reopen')
