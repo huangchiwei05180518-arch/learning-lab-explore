@@ -331,16 +331,6 @@ button { font: inherit; }
     min-height: 44px;
   }
   .home-source .home-card-credit a:last-child { justify-content: center; min-width: 44px; }
-  @media print {
-    .home-source-toggle, .home-source-heading { display: none; }
-    .home-source[popover] { all: unset; display: block; }
-    .home-source::backdrop { background: transparent; }
-    /* Printing while a source is open: put it back where its button was. */
-    .home-source-toggle:has(+ .home-source:popover-open) { display: block; visibility: hidden; width: 100%; min-height: 4em; }
-    .home-source[popover]:popover-open { position: absolute; inset: anchor(top) auto auto anchor(left); width: anchor-size(width); }
-    .home-source .home-card-credit { display: block; font-size: .72rem; border: 0; }
-    .home-source .home-card-credit a { display: inline; color: inherit; }
-  }
 }
 @media screen {
   /* A touch can synthesize a click just after the popover closes. */
@@ -367,7 +357,11 @@ button { font: inherit; }
     background: var(--home-panel);
     break-inside: avoid;
   }
-  #stories .home-shelf-controls { display: none; }
+  /* An open popover sits in the top layer, outside the printed card's page.
+     Print the matching in-flow credit instead, whether scripting is on or off. */
+  #stories .home-shelf-controls, #stories .home-source-toggle, #stories .home-source { display: none; }
+  #stories .home-source::backdrop { display: none; }
+  #stories .home-print-credit[hidden] { display: block !important; }
   #stories-track {
     grid-auto-flow: row;
     grid-template-columns: repeat(3, minmax(0, 1fr));
