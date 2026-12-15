@@ -9,6 +9,10 @@
   <link rel="stylesheet" href="ecosystems.css">
 <link rel="stylesheet" href="ecosystem-reader.css"><link rel="stylesheet" href="article-card-return.css?v=2"><link rel="stylesheet" href="article-reading-theme.css?v=11"><link rel="stylesheet" href="reader-rail-pilot.css"><link rel="stylesheet" href="estuary-observations.css">
 <style>
+/* Inline miniature from the same photo: visible before the lazy image decodes. */
+.estuary-crab-photo img[src="assets/eco-mudflat-crab.webp"] { color:#fff; background-image:linear-gradient(rgb(0 0 0 / 60%),rgb(0 0 0 / 60%)),url("data:image/webp;base64,UklGRpAAAABXRUJQVlA4IIQAAABQBQCdASoUACwAPtVWpEyoJKOltVQIAQAaiWcAw3A5YE27jVX5lJa4SDCk1IgDKfSy+QAA/viy+oByVNgJYz6F2215E20WKLOzBD/wK478sLQShb/LF9EfZQ+/XHanw0ousUZlVWif6u6PbAipSZcBmqalh4BkSOAND048pbKJib4AAAA="); background-position:center; background-repeat:no-repeat; background-size:100% 100%,contain; }
+.estuary-crab-photo img[src="assets/eco-mudflat-crab.webp"][data-crab-load-error] { background:#192622; }
+.estuary-crab-photo > .pilot-media-frame:has(> img[data-crab-load-error]) > .pilot-zoom { display:none; }
 /* Size the centered zoom wrapper before the photo loads; keep the existing 6rem/8rem caps. */
 @media (max-width:700px) {
   .estuary-crab-photo > .pilot-media-frame { width:100%; }
@@ -93,7 +97,7 @@
           </figure>
         </details>
         <figure class="photo estuary-crab-photo">
-      <img src="assets/eco-mudflat-crab.webp" width="353" height="780" alt="泥面上的招潮蟹面向鏡頭，右側可見一隻紅色大螯" loading="lazy">
+      <img src="assets/eco-mudflat-crab.webp" width="353" height="780" alt="泥面上的招潮蟹面向鏡頭，右側可見一隻紅色大螯" loading="lazy" onerror="this.setAttribute('data-crab-load-error','')">
       <figcaption>高美濕地實拍｜許多雄招潮蟹都有一隻大螯，這隻的大螯是紅色的。<br>
         <a href="https://commons.wikimedia.org/wiki/File:%E9%AB%98%E7%BE%8E%E6%BF%95%E5%9C%B0%E8%9F%B9%E8%9F%B9%E6%B3%A5.jpg">Nicknss321</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a> · 本站縮圖
       </figcaption>
@@ -130,5 +134,33 @@
       <p class="article-toc-return"><a href="#article-toc">回到文章目錄</a></p>
     </footer>
   </main>
-<script src="knowledge-card-data.js?v=crab-terms-1" defer></script><script src="content-route-data.js" defer></script><script src="article-card-return.js?v=4" defer></script><script src="ecology-reading-context.js?v=2" defer></script><script src="reader-rail-pilot.js" defer></script></body>
+<script src="knowledge-card-data.js?v=crab-terms-1" defer></script><script src="content-route-data.js" defer></script><script src="article-card-return.js?v=4" defer></script><script src="ecology-reading-context.js?v=2" defer></script><script src="reader-rail-pilot.js" defer></script><script>
+(() => {
+  const figure = document.querySelector('.estuary-crab-photo');
+  const image = figure?.querySelector('img[src="assets/eco-mudflat-crab.webp"]');
+  if (!image) return;
+  const failed = () => image.complete && image.naturalWidth === 0;
+  const disableZoom = () => {
+    if (!failed()) return;
+    image.setAttribute('data-crab-load-error', '');
+    for (const attr of ['tabindex', 'role', 'aria-haspopup', 'aria-label']) image.removeAttribute(attr);
+    image.classList.remove('pilot-photo-trigger');
+    const zoom = figure.querySelector('.pilot-zoom');
+    if (zoom) zoom.disabled = true;
+  };
+  const guardZoom = event => {
+    if (!failed() || (event.type === 'keydown' && !['Enter', ' '].includes(event.key))) return;
+    if (event.target !== image && !event.target.closest('.pilot-zoom')) return;
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    disableZoom();
+  };
+  figure.addEventListener('click', guardZoom, true);
+  figure.addEventListener('keydown', guardZoom, true);
+  image.addEventListener('error', disableZoom);
+  document.addEventListener('DOMContentLoaded', disableZoom, { once: true });
+  disableZoom();
+})();
+</script>
+</body>
 </html>
