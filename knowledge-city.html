@@ -8,7 +8,7 @@
   <meta name="description" content="從中央廣場走進實驗樓、美術館、博物館、教學醫院和臺灣生態步道，也能從觀月台飛往太陽系。">
   <link rel="stylesheet" href="quantum.css">
   <link rel="stylesheet" href="article-card-return.css">
-  <link rel="stylesheet" href="city/city.css?v=island-transit-2">
+  <link rel="stylesheet" href="city/city.css?v=island-transit-3">
   <link rel="stylesheet" href="city/overlay.css?v=city-wafer-overlay-1">
   <link rel="stylesheet" href="city/wafer-line.css?v=city-wafer-line-1-probe-compact-1">
   <link rel="stylesheet" href="city/wafer-line-expose.css?v=wafer-inspection-card-1">
@@ -24,16 +24,17 @@
       "./city/architecture/openings.js":"./city/architecture/openings.js?v=island-transit-1",
       "./city/architecture/shuttle-coach.js":"./city/architecture/shuttle-coach.js?v=island-transit-1",
       "./city/architecture/shuttle-stop.js":"./city/architecture/shuttle-stop.js?v=island-transit-1",
-      "./city/architecture/sites.js":"./city/architecture/sites.js?v=island-transit-1",
+      "./city/architecture/shuttle-studio.js":"./city/architecture/shuttle-studio.js?v=island-transit-2",
+      "./city/architecture/sites.js":"./city/architecture/sites.js?v=island-transit-2",
       "./city/architecture/station-coach.js":"./city/architecture/station-coach.js?v=island-transit-1",
-      "./city/architecture/station-studio.js":"./city/architecture/station-studio.js?v=island-transit-1",
+      "./city/architecture/station-studio.js":"./city/architecture/station-studio.js?v=island-transit-2",
       "./city/architecture/studio.js":"./city/architecture/studio.js?v=island-station-1",
-      "./city/architecture/visits.js":"./city/architecture/visits.js?v=island-transit-1",
+      "./city/architecture/visits.js":"./city/architecture/visits.js?v=island-transit-2",
       "./city/campus-wayfinding.js?v=city-campus-way-1":"./city/campus-wayfinding.js?v=island-transit-1",
       "./city/center-wayfinding.js?v=city-ground-1":"./city/center-wayfinding.js?v=island-transit-1",
       "./city/district-world.js?v=island-streets-1":"./city/district-world.js?v=island-transit-1",
       "./city/districts.js?v=island-streets-1":"./city/districts.js?v=island-transit-1",
-      "./city/expansion.js?v=island-streets-1":"./city/expansion.js?v=island-transit-1",
+      "./city/expansion.js?v=island-streets-1":"./city/expansion.js?v=island-transit-2",
       "./city/first-route.js?v=island-streets-1":"./city/first-route.js?v=island-station-1",
       "./city/forecourt-rest.js?v=city-forecourt-rest-1":"./city/forecourt-rest.js?v=island-station-1",
       "./city/human-study.js":"./city/human-study.js?v=blood-clock-1",
@@ -154,8 +155,10 @@
             <button data-key="sink" type="button" aria-label="降低">降低</button>
           </div>
           <div class="pad" aria-label="移動與轉向" hidden>
-            <button data-key="up" aria-label="前進">↑</button>
-            <button data-key="left" aria-label="向左轉">↶</button><button data-key="down" aria-label="後退">↓</button><button data-key="right" aria-label="向右轉">↷</button>
+            <button data-key="up" aria-label="前進"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21V3m-7 7 7-7 7 7"/></svg></button>
+            <button data-key="left" aria-label="向左轉"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 19v-4a6 6 0 0 0-6-6H4m6-6L4 9l6 6"/></svg></button>
+            <button data-key="down" aria-label="後退"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18m-7-7 7 7 7-7"/></svg></button>
+            <button data-key="right" aria-label="向右轉"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19v-4a6 6 0 0 1 6-6h10m-6-6 6 6-6 6"/></svg></button>
           </div>
         </div>
       </div>

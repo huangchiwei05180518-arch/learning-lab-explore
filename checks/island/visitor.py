@@ -61,7 +61,31 @@ def first_screen(browser,url,width,dest,all_places=True):
     assert page.locator('#city-map').is_visible()
     assert page.evaluate("document.documentElement.scrollWidth<=innerWidth")
     hit(page,'#city-map-close')
+    # Both ground rail stations are actionable without scrolling the drawer.
+    for stop in ('island-station','island-sports'):
+        hit(page,f'{MAP}[data-place-id="{stop}"]')
+    groups=page.locator('#city-map-content .city-map-group').evaluate_all(
+        "rows=>rows.map(g=>g.querySelector('[data-place-id]')?.dataset.placeId)")
+    assert groups[:4]==['plaza','island-station','metro-centre','shuttle-old'],groups
     screen(page,dest,'map')
+    short={320:568,390:664,1280:720}.get(width)
+    if short:
+        original=page.viewport_size
+        push(page,'#city-map-close')
+        page.set_viewport_size({'width':width,'height':short})
+        page.evaluate('window.scrollTo(0,0)')
+        settle(page)
+        hit(page,'#city-map-toggle')
+        push(page,'#city-map-toggle')
+        for stop in ('island-station','island-sports'):
+            bounds=hit(page,f'{MAP}[data-place-id="{stop}"]')
+            drawer=page.locator('#city-map').bounding_box()
+            assert bounds[1]+bounds[3]<=drawer['y']+drawer['height'],(stop,bounds,drawer)
+        screen(page,dest,'map-short')
+        push(page,'#city-map-close')
+        page.set_viewport_size(original)
+        settle(page)
+        push(page,'#city-map-toggle')
     order=['market','power-hall','physics','museum','fire-station','hospital','metro-centre','metro-campus']
     if all_places:
         order.extend(k for k in ids if k not in order)
@@ -92,6 +116,16 @@ def first_screen(browser,url,width,dest,all_places=True):
             assert page.locator('#location').inner_text().startswith('鄰里市場')
             assert 'clothing-shop' not in markers(page)
             screen(page,dest,'market')
+            pad='.pad [data-key]'
+            assert page.locator(pad+'[aria-label] svg[aria-hidden=true] path').count()==4
+            for key,sign in [('left',1),('right',-1)]:
+                control=pad+f'[data-key="{key}"]'
+                hit(page,control)
+                before=pose(page)
+                push(page,control)
+                after=pose(page)
+                assert sign*(after['yaw']-before['yaw'])>0,(key,before,after)
+                assert (after['x'],after['z'])==(before['x'],before['z'])
         if key in ('physics','museum','sports'):
             card=page.locator(f'.hall-card[data-go="{key}"][data-visited]')
             assert card.count()==1 and card.inner_text().count('已訪')==1

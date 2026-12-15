@@ -108,9 +108,10 @@ export const walks=[
   }
 ].map(w=>(w.id==='fire-station'?fire:arcade).route(w));
 // The station entrance offers a direct transfer, independent of the hall tour.
+const stationCurb=busLine.pose(busLine.entrances['shuttle-old']);
 export const toShuttle={
   id:'station-transfer',via:[...stationSite.link.map(p=>stationSite.world(...p)),busLine.world(-51.31,43.836)],
-  clearance:.058,stops:[['往接駁站',...busLine.pose([...busLine.stops[0].slice(2,4),2.942,-.273])]]
+  clearance:.058,stops:[['往接駁站',...stationCurb]]
 };
 const transfers=shopTransfer.map(([x,z],i)=>({
   id:'shopping-transfer',transfer:true,x,z,clearance:.06,via:[],
@@ -118,7 +119,7 @@ const transfers=shopTransfer.map(([x,z],i)=>({
 }));
 // Visitors at the station curb may follow the service tour with F, or
 // retrace the rail-side walkway with E. Both end on the public forecourt.
-const [curbX,curbZ]=busLine.pose(busLine.entrances['shuttle-old']);
+const [curbX,curbZ]=stationCurb;
 transfers.push({
   id:'rail-transfer',transfer:true,x:curbX,z:curbZ,clearance:toShuttle.clearance,
   via:toShuttle.via.slice().reverse(),

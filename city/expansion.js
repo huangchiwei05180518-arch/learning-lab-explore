@@ -107,7 +107,9 @@ export function createCityExpansion({go,showDialog,getEngine,observationEntry,in
     ...featuredDistricts.slice(1).map(id=>visit(districtById.get(id).name,id)));
   central.append(element('h3','廣場及周邊'),entrances);
   mapContent.append(central);
-  for(const name of new Set(districts.map(place=>place.districtGroup).filter(Boolean))){
+  // Keep the three connections together, with one visit button per place.
+  const routesFirst=['island-station','metro-centre','shuttle-plaza'].map(id=>districtById.get(id));
+  for(const name of new Set([...routesFirst,...districts].map(place=>place.districtGroup).filter(Boolean))){
     const group=element('section',null,{class:'city-map-group'}), destinations=row();
     destinations.append(...districts.filter(place=>place.districtGroup===name).map(place=>visit(place.name,place.id)));
     if(name===districtById.get('clothing-shop').districtGroup)destinations.append(visit('鄰里市場','market'));

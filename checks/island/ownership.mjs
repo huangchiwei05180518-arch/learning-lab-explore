@@ -5,6 +5,7 @@ import * as T from '../../vendor/three.module.js';
 import {createBlocks,blocks} from '../../city/architecture/blocks.js';
 import {fire,mall,civic,marketSite,airfield,harbour,clinic,farm,gridHall,waferLab,metroLine} from '../../city/architecture/sites.js';
 import {createMetro} from '../../city/metro.js';
+import {shuttleStops} from '../../city/shuttle.js?v=city-shuttle-1';
 import {limits} from '../../city/architecture/resources.js';
 
 const pending=[],events=[],scene=new T.Scene(),camera=new T.PerspectiveCamera();
@@ -158,7 +159,10 @@ for(const z of [39.92,40.1572,40.546,40.88,41.03]){
 // entire railway just because the road crosses the outside of the bend.
 for(const z of [43.58,43.71,43.84]){
   const start=events.length;
-  const pavement=Array.from({length:117},(_,i)=>({mode:'walk',x:-40.16-i*.05,z,elevation:0,lift:0}));
+  const [curb]=shuttleStops;
+  const steps=Math.ceil(Math.abs(curb.x+40.16)/.05);
+  const pavement=Array.from({length:steps+1},(_,i)=>({mode:'walk',x:-40.16+(curb.x+40.16)*i/steps,z,elevation:0,lift:0}));
+  pavement.push({mode:'walk',x:curb.x,z:curb.z,elevation:0,lift:0});
   for(const p of [...pavement,...pavement.slice().reverse()])walk(p);
   const loads=events.slice(start).filter(([phase])=>phase==='request').map(([,id])=>id);
   assert.ok(loads.includes('shuttle')&&!loads.includes('rail'),[z,loads]);

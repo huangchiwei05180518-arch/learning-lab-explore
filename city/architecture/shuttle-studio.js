@@ -53,9 +53,10 @@ export const walks=stops.map(p=>{
   const {id,i,u,v,map,pole}=p;
   const points=[
     ['看接駁路線',...map.views[0]],
-    ['試站牌燈',...pole.views[0]],
-    ...(i===2?[]:[['到橘色地標',u,v,i===0?Math.PI:half,-.18]])
+    ['試站牌燈',...pole.views[0]]
   ];
+  if(i===0)points.push(['到橘色地標',...line.entrances['shuttle-old']]);
+  if(i===1)points.push(['到橘色地標',u,v,half,-.18]);
   if(i===0)points.unshift(['進休息棚',-48.833,48.369,Math.PI,-.141],
     ['到接駁值班臺',...dutyDesk.views[0]]);
   const back=stationSite.world(3.69,7.12);
@@ -63,7 +64,7 @@ export const walks=stops.map(p=>{
     ['走回中央廣場',-6.8,7.6,.156,.015],
     ['往購物中心',-12,41.991,0,.152]][i];
   const via=[
-    [[-48.83,47.636],[-48.833,44.066],[-48.41,43.649],[-50.013,43.868],[-45.9,44.05],[-47.537,43.855],[-51.14,43.871],...stationSite.link.slice(1).map(p=>line.local(...stationSite.world(...p))) ],
+    [[-48.83,47.636],[-48.833,44.066],[-48.41,43.649],[-50.013,43.868],[u,v],[-47.537,43.855],[-51.14,43.871],...stationSite.link.slice(1).map(p=>line.local(...stationSite.world(...p))) ],
     [[-18,11.51],[-17.12,11.245],[-15.641,11.162],[-10.824,10.754],[-7.976,10.683]],
     [[-11.957,43.55],[-10.451,43.55],[-10.081,43.239]]
   ][i];

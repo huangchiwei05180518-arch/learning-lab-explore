@@ -13,7 +13,7 @@ addEventListener('resize',viewport);
 const requested=new URLSearchParams(location.search).get('route');
 let route,plan,doors,active=null;
 try{
-  const routes=await fetch('./frontage.json?v=island-transit-1').then(r=>r.json());
+  const routes=await fetch('./frontage.json?v=island-transit-2').then(r=>r.json());
   route=Object.hasOwn(routes,requested)&&routes[requested]?.blocks?requested:'fire';
   plan=routes[route];
   doors=routes.doors;

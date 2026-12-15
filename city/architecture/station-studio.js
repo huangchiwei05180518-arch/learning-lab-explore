@@ -345,7 +345,7 @@ function sportsBranch(s){
     const vz=z+dir*5.201;
     soft(teal,mid,2.796,vz,w-.228,.654,.126,.081);
     sign('R2   體育館站',mid,2.783,vz+dir*.079,3.193,.542,dir<0?Math.PI:0,blue,yellow);
-    sign(dir<0?'出口  ↑  體育館':'體育館  ↶',mid,2.785,vz-dir*.079,3.209,.493,dir<0?0:Math.PI,blue);
+    sign(dir<0?'出口  ↑  體育館':'回頭往體育館',mid,2.785,vz-dir*.079,3.209,.493,dir<0?0:Math.PI,blue);
     for(const d of [-1,1])box(ink,mid+d*1.374,3.179,vz,.055,.292,.061);
   }
   box(ink,x+1.755,2.267,z,.152,.362,2.061);

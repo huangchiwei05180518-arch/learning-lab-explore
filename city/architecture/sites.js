@@ -241,7 +241,7 @@ export const metroLine=defineSite({
 // Fictional neighbourhood service. Keep the seats and stop markers local
 // to the route. The three tiny curb areas do not claim the shops between.
 const stops=[
-  ['old','車站前',-45.90,44.05,-2.97,[-46.205,45.47],.112],
+  ['old','車站前',-48.62,43.28,-2.32,[-46.205,45.47],.112],
   ['plaza','中央廣場',-18.15,11.22,-.392,[-19.708,11.89],.15],
   ['shops','商圈',-10.45,43.55,2.707,[-10.257,42.105],.0875]
 ];

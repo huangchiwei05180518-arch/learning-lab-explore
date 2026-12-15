@@ -1,5 +1,6 @@
 // Exercise real rig parts and public movement rules, without a renderer.
 import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
 import * as T from '../../vendor/three.module.js';
 import {batchMeshes} from '../../city/world.js';
 import {canWalk} from '../../city/places.js';
@@ -7,7 +8,7 @@ import {forecourtSolids} from '../../city/forecourt-rest.js?v=city-forecourt-res
 import {shuttleStops,shuttlePose,shuttleLength,shuttleStopAt,shuttleEnvelope,createShuttle} from '../../city/shuttle.js?v=city-shuttle-1';
 import {build,walks,present,fixtureAt} from '../../city/architecture/shuttle-studio.js';
 import {stops,braces,besideBus} from '../../city/architecture/shuttle-plan.js';
-import {pathTo} from '../../city/architecture/visits.js';
+import {pathTo,toShuttle} from '../../city/architecture/visits.js';
 import {disposeBlock} from '../../city/architecture/resources.js';
 
 const close=(a,b)=>assert.ok(Math.abs(a-b)<1e-6,[a,b].join(' ≠ '));
@@ -24,6 +25,18 @@ for(const name of ['driver-seat','driver-view','passenger-eye','reverse-seat','m
 }
 const walkable=(x,z)=>canWalk(x,z);
 const {halfLength,halfWidth}=shuttleEnvelope;
+// A map arrival, the transfer and the curb walk must all show the same
+// open door from the sidewalk, clear of the nearest corner of the coach.
+const curb=shuttleStops[0],vehicle=shuttlePose(0,0);
+const curbView=toShuttle.stops[0].slice(1);
+const course=JSON.parse(readFileSync(new URL('frontage.json',import.meta.url),'utf8'));
+assert.deepEqual(course.shuttle.waypoints.at(-1),[curb.x,curb.z,'shuttle',curb.name]);
+assert.deepEqual(curbView,walks[0].stops.at(-2).slice(1));
+assert.deepEqual(curbView.slice(0,3),[curb.x,curb.z,curb.yaw]);
+const dx=vehicle.x-curb.x,dz=vehicle.z-curb.z;
+const distance=Math.hypot(dx,dz);
+assert.ok(distance-Math.hypot(halfWidth,halfLength)>1.5);
+assert.ok(-(dx*Math.sin(curb.yaw)+dz*Math.cos(curb.yaw))/distance>.99);
 let sweeps=0,frames=0,paths=0;
 for(const {x,z} of forecourtSolids)assert.ok(!walkable(x,z));
 for(const [x,z] of braces)assert.ok(!walkable(x,z));
@@ -131,6 +144,7 @@ function ride(i,j,alternate=false,call=false){
     assert.equal(bus.state(x,z).to,shuttleStops[j].id);
     const out=bus.action(x,z);
     close(out.x,shuttleStops[j].x);close(out.z,shuttleStops[j].z);
+    if(j===0)assert.deepEqual([out.x,out.z,out.yaw,out.pitch],curbView);
   }
 }
 ride(2,1);ride(1,0);
