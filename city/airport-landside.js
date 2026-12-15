@@ -1,40 +1,61 @@
-// Original public waiting room within the existing fictional shell; no secure or airside access.
-export const landsidePlan=Object.freeze({cx:-37.45,left:-42.2,right:-32.75,front:62.80,doorZ:63.2,doorHalf:.84,rear:69.40});
+// Public display only. All dimensions are in the island's fictional airfield.
+import {airfield as site,parkedAt} from './architecture/sites.js';
+import {fixture} from './architecture/fixtures.js';
+
+const half=Math.PI/2;
+const [l,r,n,f]=site.terminal,[a,b]=site.door;
+export const landsidePlan=Object.freeze({
+  cx:(a+b)/2,left:l-.1,right:r+.1,front:n-.1,doorZ:site.front,doorHalf:(b-a)/2,rear:site.envelope[3]
+});
 const p=landsidePlan;
-export const landsideIndoor=(x,z)=>x>-41.47&&x<-33.42&&z>63.37&&z<p.rear;
+export const airportWalls=[
+  [l,a,n,63.37],[b,r,n,63.37],[l,-41.47,63.37,p.rear],
+  [-33.42,r,63.37,p.rear],[l,r,p.rear,f]
+];
+export const airSeats=[-1,1].map(side=>[p.cx+side*2.6,65.422]);
+export const airCounter=fixture('airDesk',[-39.986,.097,68.258,Math.PI],[-1.29,1.29,-.902,.443],{
+  views:[[-.158,1.853,.052,.043]],actions:{airDesk:[-1.189,1.431,.433,2.04]},
+  ports:{reception:[0,1.304,.222],call:[.633,1.192,.214]}
+});
+export const airBelt=fixture('airBelt',[-34.956,.097,68.264,Math.PI],[-1.292,1.292,-.73,.421],{
+  views:[[.061,1.921,-.043,-.052]],actions:{airBelt:[-1.284,1.324,.4,2.113]},
+  ports:{weigh:[-.637,.71,.02],transfer:[.897,.731,.012]}
+});
+export const airBoard=fixture('airBoard',[p.cx,.097,69.208,Math.PI],[-1.022,1.022,-.107,.091],{
+  views:[[0,2.982,0,.201]],actions:{airBoard:[-1.061,1.061,.29,3.331]},
+  ports:{dispatch:[0,2.169,.102]}
+});
+// The full-size cabin cross section is on the pedestrian plaza. Its open
+// ends and level aisle are independent of the aircraft across the apron.
+export const section=fixture('cabin',[-25.646,.09,60.077,Math.PI],[-2.419,2.419,-2.733,2.733],{
+  views:[[.011,4.348,0,.275],[-.117,.813,-.917,.223],[-.037,-2.186,.107,-.061]],
+  actions:{cabinBin:[-.729,.719,-1.865,1.907]},ports:{stow:[1.41,2.151,-.471]}
+});
+export const sectionRows=[-1.33,.089,1.499];
+export const vehicles={
+  car:{y:.053,x:-37.26,z:58.95,yaw:Math.PI,width:1.92,length:3.634},
+  scooter:{y:.053,x:-40.05,z:59.4,yaw:Math.PI,width:1.01,length:2.25},
+  plane:{x:-24.61,z:70.65,yaw:Math.PI,width:9.94,length:10.73},
+  tug:{y:.053,x:-30.145,z:64.18,yaw:half,width:1.289,length:2.87},
+  dolly:{y:.053,x:-32.134,z:64.18,yaw:half,width:1.045,length:1.386}
+};
+export const airPoles=[[-32.63,56.945],[-29.533,61.254],[-32.106,69.904]];
+export const landsideIndoor=(x,z)=>site.within(x,z,site.envelope);
+const desks=[airCounter,airBelt,airBoard];
 export function landsideDecision(x,z){
- if(x<=p.left||x>=p.right||z<=p.front||z>=70.0)return null;
- if(z<=63.37)return Math.abs(x-p.cx)<p.doorHalf;
- if(!landsideIndoor(x,z))return false;
- if(Math.abs(x-p.cx)>1.65&&Math.abs(x-p.cx)<3.55&&z>=65.48&&z<=66.32)return false;
- return true;
-}
-export function buildAirportLandside(b){
- const frame=0x34454c,floor=0xc4c6b6,clear=0x8cb7bb,ink=0x364d54,teal=0x36746d,amber=0xe3ae5b;
- const center=-6.45, north=-1.8;
- b.box(floor,center,.02,1.41,8.48,.056,6.35);
- b.box(floor,center,.056,-2.02,1.84,.035,.68);
- // Two fixed panel wings preserve the old frontage without spanning the centre aperture.
- for(const side of [-1,1]){
-   const dx=side*2.62;
-   b.box(clear,center+dx,1.55,north,3.30,2.38,.12);
-   b.box(frame,center+dx,.19,north,3.32,.28,.12);
-   for(const fx of [1.00,2.46,4.20])b.box(frame,center+side*fx,1.49,north-.055,.08,2.64,.15);
-   b.box(frame,center+side*4.18,1.57,1.37,.16,3.15,6.18);
- }
- b.box(frame,center,2.69,north,8.52,.20,.12);
- b.box(teal,center,2.69,-2.10,8.63,.22,.60);
- b.box(frame,center,1.57,4.55,8.45,3.14,.16);
- // Small land-side seating bays with a visible, unobstructed centre aisle.
- for(const side of [-1,1]){
-   const xx=center+side*2.6;
-   b.box(ink,xx,.48,1.0,1.65,.18,.62);
-   b.box(teal,xx,.73,1.26,1.65,.42,.13);
-   for(const t of [-.62,.62])b.box(frame,xx+t,.24,1.0,.055,.34,.45);
- }
- b.box(teal,center-.24,.051,.03,.08,.018,3.54);
- b.box(amber,center+.24,.051,.03,.08,.018,3.54);
- b.box(amber,center+.24,.053,-1.54,.39,.02,.09);
- b.box(teal,center-.24,.053,1.75,.39,.02,.09);
- b.box(clear,center,1.90,4.44,2.42,.54,.04);
+  if(!site.within(x,z,site.footprint))return null;
+  if(site.shifted)[x,z]=site.local(x,z);
+  if(x>p.left&&x<p.right&&z>p.front&&z<f+.1){
+    if(z<=63.37)return Math.abs(x-p.cx)<p.doorHalf-.089;
+    if(x<=site.envelope[0]||x>=site.envelope[1]||z>=p.rear)return false;
+    return !airSeats.some(([u,v])=>Math.abs(x-u)<1.038&&Math.abs(z-v)<.518)
+      &&!desks.some(d=>d.within(x,z,d.footprint,.11));
+  }
+  if(section.within(x,z,section.footprint,.099)){
+    const [u,v]=section.local(x,z);
+    if(Math.abs(u)>2.113)return false;
+    if(Math.abs(u)>.635&&sectionRows.some(row=>Math.abs(v-row)<.543))return false;
+  }
+  for(const car of Object.values(vehicles))if(parkedAt(car,x,z))return false;
+  return !airPoles.some(([u,v])=>Math.abs(x-u)<.191&&Math.abs(z-v)<.191);
 }

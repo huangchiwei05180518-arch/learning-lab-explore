@@ -18,6 +18,18 @@ export function fixture(id,[x,y,z,heading],footprint,{actions={},views=[],ports=
   };
 }
 
+// Where adjacent reach zones overlap, use the counter facing the visitor.
+// Transform yaw into plan coordinates before scoring a rotated building.
+export function facingControl(controls,{x,z,yaw=0}){
+  let choice=null,best=-Infinity;
+  for(const [unit,...action] of controls){
+    if(!unit.reach(action[0],x,z))continue;
+    const score=Math.cos(yaw-unit.heading);
+    if(score>best){best=score;choice=action;}
+  }
+  return choice;
+}
+
 const half=Math.PI/2;
 export const reception=fixture('reception',[-22.52,.105,36.425,-half],[-.941,.942,-1.979,.332],{
   views:[[-.085,1.765,-.046,-.18]],

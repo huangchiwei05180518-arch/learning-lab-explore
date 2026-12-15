@@ -7,7 +7,10 @@ const shade=new T.MeshBasicMaterial({vertexColors:true,transparent:true,depthWri
 shade.userData.shared=true;
 function contact(wheels){
   const side=Math.max(...wheels.map(w=>Math.abs(w.x)))+.324;
-  const length=Math.max(...wheels.map(w=>Math.abs(w.z)))+.94;
+  const length=Math.max(...wheels.map(w=>Math.abs(w.z)+Math.min(.94,2.79*w.radius)));
+  return contactPatch(side,length);
+}
+export function contactPatch(side,length){
   const g=new T.BufferGeometry();
   const n=20,position=[0,.012,0],tint=[3,4,8,255],index=[];
   const curve=v=>Math.sign(v)*Math.sqrt(Math.abs(v));
@@ -68,7 +71,7 @@ export function vehicleRig(name,scale,pose,body,wheels,driver=[.365,1.585,1.354]
   beacon.visible=false;
   const siren=mount('siren',0,.67,2.213);
   siren.userData.enabled=false;
-  function setPose({x,z,yaw,y=.115}){
+  function setPose({x,z,yaw,y=pose.y??.115}){
     Object.assign(pose,{x,z,yaw});
     root.position.set(x,y,z);root.rotation.y=yaw;
     root.updateMatrixWorld(true);

@@ -1,4 +1,4 @@
-import {fire,mall,civic,marketSite} from './architecture/sites.js';
+import {fire,mall,civic,marketSite,sites} from './architecture/sites.js';
 import {fireFloorValid,fireLevelAt} from './architecture/fire-plan.js';
 import {contains,inLift} from './architecture/mall-plan.js';
 import {createEquipment} from './architecture/equipment.js';
@@ -26,7 +26,7 @@ import {landsideIndoor} from './airport-landside.js?v=city-airport-landside-1';
 import {shoreRouteStage} from './shore-route.js?v=city-shore-route-1';
 import {powerInteriorAt,powerStage} from './power-hall.js?v=city-power-hall-1';
 import {waferInteriorAt,waferStage} from './wafer-hall.js?v=v322-three-way-1';
-import {pierElevation,pierHeight,pierIn,pierStage} from './passenger-pier.js?v=city-passenger-service-1';
+import {pierHeight,pierIn,pierStage} from './passenger-pier.js?v=city-passenger-service-1';
 import {aviationCheckpoint} from './aviation-walk.js?v=city-aviation-walk-2';
 import {createMetro,metroFloor,metroFoot,metroStations} from './metro.js';
 import {cinemaVerticalZone,validMallElevation} from './mall-stairs.js';
@@ -497,7 +497,16 @@ export function startWalk(canvas, onChange, onLost, {cards=new Map(),onProjectio
     notify();
   }
   function roofAt(x,z){
-    return fire.roofAt(x,z)||mall.roofAt(x,z)||civic.roofAt(x,z)||marketSite.roofAt(x,z)||sportsSkyFloor(x,z);
+    for(const site of sites){
+      const roof=site.roofAt(x,z);
+      if(!roof)continue;
+      // Invert the same five-unit camera blend used over water. A mast
+      // above a submerged deck must use its world height, not seabed height.
+      const ground=Math.min(0,walkingHeight(x,z));
+      return ground<0&&roof<eyeHeight+5
+        ?eyeHeight+(roof-eyeHeight-ground)/(1-ground/5):roof;
+    }
+    return sportsSkyFloor(x,z);
   }
   function flyHere(x,z){
     const roof=roofAt(x,z);
@@ -508,9 +517,6 @@ export function startWalk(canvas, onChange, onLost, {cards=new Map(),onProjectio
       const sports=sportsAdvance(place.x,place.z,place.elevation,x,z);
       if(sports!==undefined){if(sports===null)return false;place.elevation=sports;return true;}
 
-      const pier=pierElevation(place.x,place.z,x,z);
-      if(pier!==undefined){if(pier===null)return false;place.elevation=pier;return true;}
-      if(pierIn(place.x,place.z)&&x<97)place.elevation=0;
       const h=indoorAdvance(place.x,place.z,place.elevation,x,z);
       if(h===null)return false;
       place.elevation=h;

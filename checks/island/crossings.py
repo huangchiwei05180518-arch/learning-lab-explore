@@ -79,8 +79,8 @@ INSTRUMENT = """{
    function sample(){
      window.dispatchEvent(new PageTransitionEvent('pagehide'));
      const p=JSON.parse(sessionStorage.getItem('knowledge-city-place-v1'));
-     const blocked=performance.now()-origin>18000;
-     if((p[axis]-goal)*sign>=0||blocked){
+     const blocked=performance.now()-origin>36000;
+     if(!sign||(p[axis]-goal)*sign>=0||blocked){
        window.dispatchEvent(new KeyboardEvent('keyup',{key,bubbles:true}));
        resolve({x:p.x,z:p.z,blocked});return;
      }
@@ -94,12 +94,40 @@ INSTRUMENT = """{
 }"""
 
 
-def stride(page, key, goal):
+def stride(page, key, goal, heading=1):
     step = dict(key=key, axis='x' if key in 'ad' else 'z',
-                sign=1 if key in 'sd' else -1, goal=goal)
+                sign=heading if key in 'sd' else -heading, goal=goal)
     result = page.evaluate('step=>stride(step)', step)
     assert not result['blocked'], (step, result)
     return result
+
+
+def walk_course(page, plan, cycles, legs):
+    # The terminal faces south. Let each orthogonal leg end on an actual
+    # keyup frame. The final point is over water on the raised deck.
+    points=plan['waypoints']
+    heading=plan['heading']
+    for target in plan['approach']+[points[0]]+(points[1:]+points[-2::-1])*cycles:
+        for axis,goal,pair in zip('xz',target,('ad','ws')):
+            for _ in range(32):
+                delta=goal-pose(page)[axis]
+                if abs(delta)<.124:
+                    break
+                key=pair[int(heading*delta>0)]
+                if abs(delta)>.57:
+                    stride(page,key,goal-(.42 if delta>0 else -.42),heading)
+                else:
+                    stride(page,key,goal,0)
+            else:
+                raise AssertionError(('missed turn',target,pose(page)))
+        current=pose(page)
+        legs.append(current)
+        if len(target)>2:
+            entered(page,target[2])
+            actual=page.locator('#location').inner_text()
+            assert target[3] in actual, (target,actual,current)
+        if target==points[-1]:
+            assert current['elevation']>.5, current
 
 
 def align(page,x):
@@ -196,20 +224,23 @@ def traverse(browser,url,width,dpr,cycles,software,output,proof=None,route='fire
     expected=[sequence[0]]+(sequence[1:]+sequence[-2::-1])*cycles
     legs=[]
     choose(page,plan['place'],sequence[0])
-    for index,block in enumerate(expected):
-        x,z,label=doors[block]
-        if index:
-            legs.append(stride(page,'s',plan['sidewalk']))
-        elif 'approach' in plan:
-            legs.append(stride(page,'w',plan['approach']))
-        dx=x-pose(page)['x']
-        if abs(dx)>.41:
-            legs.append(stride(page,'d' if dx>0 else 'a',x+(-.41 if dx>0 else .41)))
-        align(page,x)
-        legs.append(stride(page,'w',z))
-        entered(page,block)
-        actual=page.locator('#location').inner_text()
-        assert label in actual,(block,actual,pose(page))
+    if 'waypoints' in plan:
+        walk_course(page,plan,cycles,legs)
+    else:
+        for index,block in enumerate(expected):
+            x,z,label=doors[block]
+            if index:
+                legs.append(stride(page,'s',plan['sidewalk']))
+            elif 'approach' in plan:
+                legs.append(stride(page,'w',plan['approach']))
+            dx=x-pose(page)['x']
+            if abs(dx)>.41:
+                legs.append(stride(page,'d' if dx>0 else 'a',x+(-.41 if dx>0 else .41)))
+            align(page,x)
+            legs.append(stride(page,'w',z))
+            entered(page,block)
+            actual=page.locator('#location').inner_text()
+            assert label in actual,(block,actual,pose(page))
     plaza(page)
     settle(page)
     marks=page.evaluate('crossings')
@@ -245,7 +276,7 @@ if __name__=='__main__':
     args=argparse.ArgumentParser(description=__doc__)
     args.add_argument('--width',type=int,default=390)
     args.add_argument('--dpr',type=float,default=2)
-    args.add_argument('--route',choices=['fire','civic'],default='fire')
+    args.add_argument('--route',choices=['fire','civic','transport'],default='fire')
     args.add_argument('--cycles',type=int,default=3)
     args.add_argument('--software',action='store_true')
     args.add_argument('--output',type=Path)

@@ -155,6 +155,26 @@ export function studio(list,x=0,y=0,z=0){
       }
     }
   }
+  // Folded roofs, tapered wings and hull frames share the same batch as
+  // the walls. Each planar face owns its normal, never a new material.
+  const edge=new T.Vector3(),faceNormal=new T.Vector3();
+  function face(color,a,b,c,d){
+    const tint=pigment(color),first=layer.positions.length/3;
+    v.fromArray(a);
+    edge.fromArray(b).sub(v);faceNormal.fromArray(c).sub(v);
+    normal.crossVectors(edge,faceNormal).transformDirection(frame);
+    const light=Math.max(0,-.42*normal.x+.74*normal.y+.52*normal.z);
+    const ambient=.66+.12*normal.y;
+    const red=Math.min(255,Math.round(255*tint.r*(ambient+.55*light)));
+    const green=Math.min(255,Math.round(255*tint.g*(ambient+.49*light)));
+    const blue=Math.min(255,Math.round(255*tint.b*(ambient+.4*light)));
+    for(const p of d?[a,b,c,d]:[a,b,c]){
+      v.fromArray(p).applyMatrix4(frame);
+      layer.positions.push(v.x,v.y,v.z);layer.colors.push(red,green,blue);
+    }
+    layer.indices.push(first,first+1,first+2);
+    if(d)layer.indices.push(first,first+2,first+3);
+  }
   const rotation=(rx,ry,rz)=>quat.setFromEuler(new T.Euler(rx,ry,rz,'YXZ'));
   function box(color,x,y,z,w,h,d,rx=0,ry=0,rz=0){
     emit(boxGeometry,color,x,y,z,w,h,d,rotation(rx,ry,rz));
@@ -261,5 +281,5 @@ export function studio(list,x=0,y=0,z=0){
       list.push(mesh);
     }
   }
-  return {box,soft,oval,tube,ring,group,pane,detail,part,art,sign,finish};
+  return {box,soft,oval,tube,ring,face,group,pane,detail,part,art,sign,finish};
 }

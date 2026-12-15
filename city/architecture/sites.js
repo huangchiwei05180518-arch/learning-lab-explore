@@ -142,7 +142,23 @@ export const marketSite=defineSite({
   stores:[[11.671,12.109,31.914,32.766],[13.635,14.196,31.981,32.766]],
   stalls:[[11.58,12.101,32.887,34.953],[13.566,14.15,32.909,34.915]]
 });
-export const sites=[fire,mall,civic,marketSite];
+// The two ends of the public transport walk use their own plan origins.
+export const airfield=defineSite({
+  id:'air',origin:[-31,65],position:[-31,65],heading:0,scale:1,
+  footprint:[-43.18,-18.62,55.5,76.28],approach:[-43.18,-18.62,54.27,76.28],
+  entrances:{'aviation-terminal':[-31,56.8,Math.PI,-.08]},
+  terminal:[-42.10,-32.85,62.90,69.90],front:63.2,door:[-38.29,-36.61],
+  envelope:[-41.47,-33.42,63.37,69.40],
+  roof:0,roofs:[[-42.89,-32.12,61.68,70.65,5.46],[-28.42,-22.83,56.82,63.48,4.08],
+    [-29.95,-18.93,64.42,76,4.34],[-41.33,-35.71,56.8,61,2.12]]
+});
+export const harbour=defineSite({
+  id:'port',origin:[95.7,60.3],position:[95.7,60.3],heading:0,scale:1,
+  footprint:[88.45,122.68,53.26,62.51],approach:[88,122.77,53.05,62.77],
+  entrances:{'passenger-pier':[95.7,60.3,-Math.PI/2,-.03]},
+  roof:0,roofs:[[88.55,96.12,53.98,62.45,4.67],[111.65,122.45,53.23,58.23,5.37],[96.48,118.38,59.3,61.3,1.71]]
+});
+export const sites=[fire,mall,civic,marketSite,airfield,harbour];
 export const siteFor=new Map(sites.flatMap(s=>Object.keys(s.entrances).map(id=>[id,s])));
 export const street={
   road:frontage.road,sidewalks:frontage.sidewalks,
@@ -151,3 +167,15 @@ export const street={
   staging:[[civic,-37.93,39.91],[mall,-12.28,39.965],[mall,7.95,39.938]]
 };
 export const placedPoint=([site,x,z])=>site?site.world(x,z):[x,z];
+
+// Plan bounds for map picks and inverse, oriented visitor collisions.
+export function bodyRect({x,z,width,length,yaw}){
+  const c=Math.abs(Math.cos(yaw)),s=Math.abs(Math.sin(yaw));
+  const w=(c*width+s*length)/2,d=(s*width+c*length)/2;
+  return [x-w,x+w,z-d,z+d];
+}
+export function parkedAt(car,x,z,extra=.113){
+  const {width,length,yaw}=car,c=Math.cos(yaw),s=Math.sin(yaw);
+  const dx=x-car.x,dz=z-car.z;
+  return Math.abs(c*dx-s*dz)<width*.5+extra&&Math.abs(s*dx+c*dz)<length*.5+extra;
+}

@@ -1,5 +1,8 @@
 import {units} from './fire-plan.js';
-import {fire,mall,civic,marketSite} from './sites.js';
+import {fire,mall,civic,marketSite,airfield,harbour} from './sites.js';
+import {vehicles,section} from '../airport-landside.js?v=city-airport-landside-1';
+import {ferryPose} from '../passenger-service.js?v=city-passenger-service-1';
+import {pierPlane} from '../passenger-pier.js?v=city-passenger-service-1';
 import {mallRooms} from '../mall-layout.js';
 import {builder} from '../district-world.js?v=island-streets-1';
 import {batchMeshes} from '../world.js?v=island-streets-1';
@@ -54,6 +57,28 @@ function marketSilhouette(b){
   }
 }
 
+function airSilhouette(b){
+  const [l,r,n,f]=airfield.terminal;
+  b.box(0x618f94,(l+r)/2,1.951,(n+f)/2,r-l,3.9,f-n);
+  b.box(0xf7edd3,(l+r)/2,4.147,(n+f)/2-.42,r-l+1.3,.362,f-n+1.8);
+  b.box(0x4c867e,(l+r)/2,3.103,n-.396,r-l-.2,.542,.895);
+  b.box(0xefedda,section.position[0],1.494,section.position[1],4.68,2.991,5.29);
+  const {x,z}=vehicles.plane;
+  b.box(0xf7edcf,x,1.379,z,1.419,1.342,9.948);
+  b.box(0x356068,x,1.192,z,9.86,.218,1.44);
+  b.box(0x306958,x,2.307,z+4.31,.271,2.34,1.246);
+}
+function portSilhouette(b){
+  const {z,deckY,deck,end,half}=pierPlane;
+  b.box(0xc09a71,(deck+end)/2,deckY-.089,z,end-deck,.176,half*2);
+  for(const a of [-1,1])b.box(0x2c655f,(deck+end)/2,deckY+.76,z+a*half,end-deck,.12,.102);
+  b.box(0x436b6c,92.34,3.11,58.047,7.9,.412,8.08);
+  b.box(0xecd4ac,91.59,1.471,55.739,6.247,2.878,1.433);
+  b.box(0x205168,ferryPose.x,.26,ferryPose.z,9.92,1.69,3.684);
+  b.box(0xf6edd5,ferryPose.x,1.742,ferryPose.z,6.525,1.744,3.358);
+  b.box(0x427e8f,ferryPose.x+.38,2.127,ferryPose.z,5.963,.767,3.464);
+}
+
 // A block owns scenery only. Place IDs, visits, running experiments, door
 // positions and player collision stay available independently of its LOD.
 export const blocks=[
@@ -65,6 +90,10 @@ export const blocks=[
     load:()=>import('./civic.js')},
   {id:marketSite.id,site:marketSite,places:Object.keys(marketSite.entrances),preview:marketSilhouette,range:4.35,
     load:()=>import('./market.js')},
+  {id:airfield.id,site:airfield,places:Object.keys(airfield.entrances),preview:airSilhouette,
+    load:()=>import('./terminal.js')},
+  {id:harbour.id,site:harbour,places:Object.keys(harbour.entrances),preview:portSilhouette,
+    load:()=>import('./harbour.js')},
   {id:'rail',places:[],bounds:[-109,-63,37,57],range:18,
     load:()=>import('../geography-scene.js?v=landmark-catalog-2').then(m=>m.makeTaichungStationExtension)}
 ];

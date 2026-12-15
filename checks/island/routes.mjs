@@ -10,8 +10,13 @@ import {fireAdvance,units,pullOut,waterPoints,fireWalls,turnoutSequence,
   incidentStaging,rollDoors,vehicleAt,doorwayOccupied,fireFloorValid} from '../../city/architecture/fire-plan.js';
 import {civicCar} from '../../city/architecture/civic-car.js';
 import {civicVehicle,serviceCarAt,servicePost,civicDeparture,carHome,dutyAnchors} from '../../city/architecture/civic-plan.js';
+import {fixtureAt as pierFixture} from '../../city/architecture/harbour.js';
 import {marketDuty,fixtureAt as marketControl} from '../../city/architecture/market.js';
-import {civic,marketSite,frontage} from '../../city/architecture/sites.js';
+import {vehicles,airPoles,airCounter,airBelt,airBoard,section} from '../../city/airport-landside.js?v=city-airport-landside-1';
+import {pierPlane,pierIn,pierHeight,pierFloor} from '../../city/passenger-pier.js?v=city-passenger-service-1';
+import {ferryPose,hallPosts,benches,ferryCounter,passageChart,helm} from '../../city/passenger-service.js?v=city-passenger-service-1';
+import {walkingHeight} from '../../city/terrain.js?v=city-seabed-2';
+import {civic,marketSite,frontage,airfield,harbour,parkedAt} from '../../city/architecture/sites.js';
 import {market} from '../../city/neighborhood-market.js';
 import {rainCourt} from '../../city/rain-court.js';
 import {fireEngine} from '../../city/architecture/fire-engine.js';
@@ -33,7 +38,7 @@ const origin={
   market:[...market.entry,0],
   cafe:[2.23,34.884,0]
 };
-const required={'police-station':'警察局','fire-station':'消防局','shopping-centre':'購物中心',cinema:'電影院','clothing-shop':'服飾店'};
+const required={'aviation-terminal':'航空交通區','passenger-pier':'客運棧橋','police-station':'警察局','fire-station':'消防局','shopping-centre':'購物中心',cinema:'電影院','clothing-shop':'服飾店'};
 for(const [id,name] of Object.entries(required)){
   const record=districtById.get(id);
   assert.equal(record.name,name);
@@ -69,7 +74,9 @@ for(const walk of [...walks,...local]){
       assert.ok(Math.abs(current.elevation-Y)<.001,message+' wrong floor');
     }
     if(walk.id==='fire-station'&&current.elevation>0)assert.ok(fireFloorValid(current.x,current.z,current.elevation),message);
-    else assert.ok(validMallElevation(current.x,current.z,current.elevation),message);
+    else if(walk.id==='passenger-pier'&&pierIn(current.x,current.z)){
+      assert.ok(Math.abs(current.elevation-pierHeight(current.x,current.z))<.001,message);
+    }else assert.ok(validMallElevation(current.x,current.z,current.elevation),message);
     reached++;
   }
 }
@@ -244,6 +251,62 @@ for(const [l,r,n,f] of [...marketSite.stalls,...marketSite.stores,marketSite.bas
 assert.ok(canWalk(-37.729,31.739)&&canWalk(-41.27,30.109),'public doorway blocked');
 assert.ok(!canWalk(-39.01,31.739)&&!canWalk(-41.27,29.048),'passed through civic wall');
 
+// The same sweep must work in both directions at the pier foot. Side
+// entry, running over the end, and walking through a desk must all fail.
+{
+  const {foot,end,z,walkEnd,walkHalf}=pierPlane;
+  for(const x of [foot+.37,foot+2,end-1,walkEnd]){
+    const h=pierHeight(x,z);
+    assert.ok(Math.abs(walkingHeight(x,z)+h-pierFloor(x))<1e-6);
+    assert.equal(advance(x,z+walkHalf-.02,h,x,z+walkHalf+.02),null);
+    assert.equal(advance(x,z-walkHalf-.02,0,x,z-walkHalf+.02),null);
+  }
+  assert.equal(advance(walkEnd-.01,z,pierHeight(walkEnd-.01,z),walkEnd+.02,z),null);
+  assert.equal(advance(foot+.08,z,pierHeight(foot+.08,z),foot-.02,z),0);
+  assert.ok(advance(foot-.04,z,0,foot+.09,z)!==null);
+  for(const [x,z] of [...hallPosts,...airPoles,...benches,...[airCounter,airBelt,airBoard,ferryCounter,helm,passageChart].map(f=>f.position)]){
+    assert.ok(!canWalk(x,z),'unblocked fixture '+[x,z]);
+  }
+  const [x,v,yaw]=helm.views[0];
+  for(const [angle,key] of [[yaw,'rudder'],[0,'ferryMap']]){
+    assert.equal(pierFixture({x,z:v,yaw:angle})[0],key,'adjacent monitors must follow gaze');
+  }
+  for(let j=-26;j<=26;j++)assert.ok(canWalk(...section.world(0,j/10)),'blocked cabin aisle');
+}
+
+function checkCraft(group,craft){
+  for(const [id,pose] of craft){
+    const root=group.getObjectByName(id);
+    assert.ok(root?.rig,id+' lost its own controls');
+    root.updateWorldMatrix(true,true);
+    const inverse=root.matrixWorld.clone().invert();
+    const v=new T.Vector3();
+    root.traverseVisible(mesh=>{
+      if(!mesh.geometry||mesh.name==='contact')return;
+      const points=mesh.geometry.attributes.position;
+      for(let i=0;i<points.count;i++){
+        v.fromBufferAttribute(points,i).applyMatrix4(mesh.matrixWorld).applyMatrix4(inverse);
+        assert.ok(Math.abs(v.x)<=pose.width/2&&Math.abs(v.z)<=pose.length/2,id+' outside hull '+v.toArray());
+      }
+    });
+    const original={...pose};
+    root.rig.setPose({x:original.x,z:original.z,yaw:Math.PI/4});
+    assert.ok(parkedAt(pose,pose.x,pose.z));
+    assert.ok(!parkedAt(pose,pose.x+pose.width*.4,pose.z-pose.width*.4,0));
+    root.rig.setPose(original);
+    if(!root.rig.hubs)continue;
+    root.rig.steering(.26);root.rig.roll(.77);
+    for(const hub of root.rig.hubs){
+      assert.ok(hub.hub.rotation.x>0);
+      assert.equal(!!hub.knuckle.rotation.y,hub.steers);
+    }
+    if(id==='bag-trailer')continue;
+    const eye=root.rig.eye;
+    const ray=new T.Raycaster(eye.getWorldPosition(v),eye.getWorldDirection(new T.Vector3()).negate());
+    assert.equal(ray.intersectObject(root,true).filter(h=>!h.object.material.transparent).length,0,id+' driver view');
+  }
+}
+
 // Exercise the exact near/far builders without a DOM, including disposal
 // of private buffers and survival of shared material instances.
 for(const block of blocks.filter(b=>b.preview)){
@@ -251,9 +314,16 @@ for(const block of blocks.filter(b=>b.preview)){
   for(const _ of build(pieces)){/* drain the frame-sized batches */}
   const group=batchMeshes(pieces);
   assert.ok(sceneBytes(group).total<limits.resident);
-  if(block.site===civic||block.site===marketSite){
-    const anchors=block.site===civic?dutyAnchors:marketDuty;
-    const duty=group.getObjectByName(block.site===civic?'community-duty':'market-duty');
+  if(block.site===airfield){
+    checkCraft(group,[['display-car',vehicles.car],['display-scooter',vehicles.scooter],
+      ['luggage-tractor',vehicles.tug],['bag-trailer',vehicles.dolly],['civil-aircraft',vehicles.plane]]);
+    const anchor=key=>group.getObjectByName(key).getWorldPosition(new T.Vector3());
+    assert.ok(anchor('coupler').distanceTo(anchor('drawbar'))<.001);
+  }
+  if(block.site===harbour)checkCraft(group,[['passenger-ferry',ferryPose]]);
+  const anchors=block.site===civic?dutyAnchors:block.site===marketSite?marketDuty:mod.duty;
+  if(anchors){
+    const duty=group.getObjectByName(block.site===civic?'community-duty':block.id+'-duty');
     assert.equal(new Set(anchors.map(a=>a[0])).size,anchors.length);
     for(const [key,x,y,z] of anchors){
       assert.deepEqual(duty.getObjectByName(key).position.toArray(),[x,y,z]);

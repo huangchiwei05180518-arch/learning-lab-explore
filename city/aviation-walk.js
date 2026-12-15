@@ -1,6 +1,8 @@
-// Keep existing collision and all vehicles static; this is a walking guide only.
+// Paint and checkpoints follow the public terminal, even after moving the site.
+import {airfield} from './architecture/sites.js';
 export const aviationRoute=[[-31,56.8],[-31,57.8],[-31,61.8],[-37.45,61.8],[-37.45,62.55]];
 export function aviationCheckpoint(x,z){
+ if(airfield.shifted)[x,z]=airfield.local(x,z);
  if(Math.hypot(x+37.45,z-62.49)<.52)return 'door';
  if(Math.hypot(x+31,z-57.8)<1)return 'waiting';
  return '';

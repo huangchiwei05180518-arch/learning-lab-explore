@@ -10,13 +10,10 @@ import {buildShuttle,buildShuttleStops} from './shuttle.js?v=city-shuttle-1';
 import {buildForecourtRest} from './forecourt-rest.js?v=city-forecourt-rest-1';
 import {drawCenterWay} from './center-wayfinding.js?v=city-ground-1';
 import {drawCampusWay} from './campus-wayfinding.js?v=city-campus-way-1';
-import {buildPassengerService} from './passenger-service.js?v=city-passenger-service-1';
 import {drawShoreRoute} from './shore-route.js?v=city-shore-route-1';
 import {buildPowerHall} from './power-hall.js?v=city-power-hall-1';
 import {buildWaferWorkpiece} from './wafer-equipment.js?v=city-wafer-line-1-probe-compact-1';
 import {buildWaferHall} from './wafer-hall.js?v=v322-three-way-1';
-import {buildPassengerPier} from './passenger-pier.js?v=city-passenger-service-1';
-import {drawAviationWalk} from './aviation-walk.js?v=city-aviation-walk-2';
 import {buildMetroGround,buildMetroStation,buildMetroCar} from './metro.js';
 import {buildOldTaichungStation,buildStationGround} from './taichung-station.js?v=city-taichung-2-public-interiors-1';
 import {urbanWalkwaySurfaces} from './urban-walkway.js?v=city-ground-1';
@@ -279,9 +276,6 @@ export function districtMeshes(place,cards,waterState='low') {
       pane.material.userData.shared=false;
       Object.assign(pane.material,{transparent:true,opacity:.24,depthWrite:false});
     });
-  }else if(place.id==='passenger-pier'){
-    buildPassengerPier(builder(list),(vertices,color)=>surface(list,vertices,color));
-    buildPassengerService(builder(list));
   }else if(place.metro){
     buildMetroStation(builder(list),place);
   }else if(place.kind==='urban'){
@@ -407,7 +401,6 @@ export function trailMeshes(){
   pave(-half,half,12,20-half);
   pave(-half,half,20+half,moonDeck.z-half);
   pave(-half,moonDeck.x,moonDeck.z-half,moonDeck.z+half);
-  drawAviationWalk(b);
   buildStationGround(b,(vertices,color)=>surface(list,vertices,color));
   drawShoreRoute((vertices,color)=>surface(list,vertices,color));
   drawCampusWay((vertices,color)=>surface(list,vertices,color));
