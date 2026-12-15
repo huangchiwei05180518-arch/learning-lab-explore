@@ -260,6 +260,30 @@ def follow(page):
     assert page.locator(GUIDE).inner_text() != '靠近走道再試', previous
 
 
+def check_arrival(page, place, index):
+    # The guidance is outside the canvas, so a viewer-only screenshot
+    # cannot catch an off-screen sentence or a missing touch affordance.
+    problems=page.evaluate("""()=>{
+      const el=document.querySelector('#campus-wayfinding'),r=el.getBoundingClientRect();
+      const bad=[];
+      if(!el.classList.contains('arrived')||!/^[^。！？]+[。！？]$/.test(el.innerText)||
+         r.height<12||r.top<0||r.bottom>innerHeight+1||el.scrollWidth>el.clientWidth||
+         !el.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)))
+        bad.push([el.innerText,r.top,r.bottom,innerHeight]);
+      const touch=matchMedia('(pointer:coarse)').matches;
+      for(const [id,verb,key] of [['visit','下一步','F'],['use','互動','E']]){
+        const b=document.querySelector('#building-'+id);
+        if(b.hidden)continue;
+        const text=b.getAttribute('aria-label')||'';
+        if(touch?(!text.startsWith(verb+'，')||!getComputedStyle(b,'::before').content.includes(verb)||
+                     b.getBoundingClientRect().height<44):!text.endsWith('（'+key+'）'))
+          bad.push([id,text,getComputedStyle(b,'::before').content]);
+      }
+      return bad;
+    }""")
+    assert not problems,(place,index,problems)
+
+
 def capture(page, dest, name):
     if dest:
         dest.mkdir(parents=True, exist_ok=True)
@@ -391,6 +415,7 @@ def check_walks(browser, url, width, dpr, dest, only=None):
         for i in range(1,count+1):
             follow(page)
             visible_controls(page)
+            check_arrival(page,place,i)
             name=f'{width}-{place}-{i:02}'
             capture(page,dest,name)
             if i in devices:
@@ -513,6 +538,8 @@ def check_recovery(browser, url, width, dpr, dest):
     choose(page,'fire-station')
     retry = page.locator('#street-load button')
     retry.wait_for(state='visible')
+    stamp='#city-map-content [data-place-id="fire-station"]'
+    assert page.locator(stamp).get_attribute('data-visited') is None
     assert page.locator(GUIDE).is_hidden()
     assert len(errors)==1 and 'net::ERR_FAILED' in errors[0], errors
     errors.clear()
@@ -527,6 +554,7 @@ def check_recovery(browser, url, width, dpr, dest):
     page.locator(GUIDE).wait_for(state='visible')
     assert page.locator('#street-load').is_hidden()
     assert page.locator('#location').inner_text()=='消防局'
+    assert page.locator(stamp).get_attribute('data-visited')=='true'
     plaza(page)
     # No stale model or guide after immediately leaving during a load.
     page.evaluate("""()=>{
@@ -539,6 +567,7 @@ def check_recovery(browser, url, width, dpr, dest):
     assert page.locator(GUIDE).is_hidden()
     assert not page.evaluate("performance.getEntriesByName('island:residency').at(-1).detail.some(r=>r.lod==='near')")
     assert not errors,errors
+    assert page.locator('#city-map-content [data-place-id="clothing-shop"]').get_attribute('data-visited') is None
     print(width, 'failed import, reading, retry, cancellation OK',flush=True)
     page.close()
 

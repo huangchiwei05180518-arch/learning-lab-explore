@@ -175,7 +175,12 @@ export function createCityExpansion({go,showDialog,getEngine,observationEntry,in
     const restoreDrawer=restore&&inlineDrawer(menu);
     menu='';menuOpener=null;setExhibitMode(false);updateMenus();
     if(restore&&!trigger.hidden){
-      if(restoreDrawer||trigger===featuredMap)trigger.scrollIntoView?.({block:'nearest',behavior:'instant'});
+      if(restoreDrawer||trigger===featuredMap){
+        // Returning to a lower HUD row alone can leave the top controls
+        // clipped. Restore the whole scene whenever it fits on screen.
+        const target=viewer.contains(trigger)&&viewer.clientHeight<=window.innerHeight?viewer:trigger;
+        target.scrollIntoView?.({block:'nearest',behavior:'instant'});
+      }
       trigger.focus({preventScroll:true});
     }
     return true;

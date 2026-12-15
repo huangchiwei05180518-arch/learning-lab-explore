@@ -36,7 +36,7 @@ export function fixtureAt(place){
   const {x,z}=local;
   const control=facingControl(controls,local);
   if(control)return control;
-  if(x>=114.12&&x<=117.134&&Math.abs(z-p.z)<.72)return ['deckLight','看船側位置燈','收起燈光示意'];
+  if(x>=111.13&&x<=117.134&&Math.abs(z-p.z)<.72)return ['deckLight','看船側位置燈','收起燈光示意'];
   return null;
 }
 export const walks=[site.route({
@@ -45,16 +45,16 @@ export const walks=[site.route({
   via:[[89.97,p.z],[91.863,p.z],[92.173,58.705],[92.572,56.65],[94.118,p.z],
     [96.733,p.z],[96.978,p.z],point(97.076),point(98.27),point(103),point(109),point(116)],
   stops:[
-    ['回看候船棚',96.855,p.z,half+.002,.338],
+    ['回看候船棚',...deck(site.views.shelter,half-.256,.089)],
     ['走進候船空間',92.062,p.z,.018,.027],
     ['到售票台取號',...ferryCounter.views[0]],
     ['找候船動線',...passageChart.views[0]],
     ['到岸上駕駛台',...helm.views[0]],
     ['回到候船長椅旁',93.523,p.z,-half,.038],
     ['沿原坡道上橋',...deck(101.192,-half,-.086)],
-    ['看棧橋和客船',...deck(108.63,-1.054,-.026)],
-    ['看客船側面',...deck(115.592,-.334,-.026)],
-    ['走到末端觀海',...deck(117.321,-1.08,-.192)],
+    ['看棧橋和客船',...deck(106.21,-1.173,-.063)],
+    ['看客船側面',...deck(site.views.ship,-.786,.025)],
+    ['走到末端觀海',...deck(116.821,-1.61,-.113)],
     ['轉身看回岸標線',...deck(114.354,half,-.17)],
     ['走回岸邊入口',...site.entrances['passenger-pier']]
   ]

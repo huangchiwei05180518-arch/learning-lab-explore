@@ -11,6 +11,7 @@ import {courtNote} from './rain-court.js?v=city-rain-court-1';
 import {marketNote} from './neighborhood-market.js?v=city-neighborhood-market-1';
 import {shuttleNote,shuttleStops} from './shuttle.js?v=city-shuttle-1';
 import {metroStations} from './metro.js';
+import {siteFor} from './architecture/sites.js';
 import {forecourtRestNote} from './forecourt-rest.js?v=city-forecourt-rest-1';
 import {centerWayNote} from './center-wayfinding.js?v=city-ground-1';
 import {campusWayNote} from './campus-wayfinding.js?v=city-campus-way-1';
@@ -24,6 +25,11 @@ const viewer=$('viewer'),canvas=$('world'),poster=$('view-poster'),markers=$('ma
 const walkButton=$('walk'),plaza=$('plaza'),nearButton=$('near-action'),pad=viewer.querySelector('.pad');
 const biaLook=$('bia-look'),biaPin=$('bia-machine-pin');
 const railButton=$('rail-action'),railLive=$('rail-live'),railControls=$('rail-controls'),campusWay=$('campus-wayfinding');
+const lead=document.querySelector('.city-title>p'),originalLead=lead?.textContent;
+const touchGuide=matchMedia('(pointer:coarse)').matches;
+const walkLead=touchGuide?'按「下一步」走到下一站，再按一次可停下。靠近設備按「互動」。也可長按箭頭走動，拖曳轉向。':'按 F 走到下一站，再按一次可停下。靠近設備按 E 互動。也可用方向鍵走動、拖曳轉向，從地圖直達其他地點。';
+campusWay.setAttribute('role','status');
+campusWay.setAttribute('aria-atomic','true');
 const readingDock=$('campus-reading-dock'),readingOpen=$('campus-reading-open');
 const stationName=id=>metroStations.find(station=>station.id===id)?.name||'';
 const dialog=$('exhibit'),body=$('exhibit-body'), locationLabel=$('location'),help=$('view-help');
@@ -166,12 +172,13 @@ function showState(next){
   railLive.hidden=!transitNote;
   railControls.hidden=railButton.hidden&&railLive.hidden;
   const room=rooms[state.hall],overview=state.mode==='overview';
-  if(!next.flying&&!aboard&&!roadRide?.aboard){
-    markVisit?.(overview?(interacted?'plaza':null):room?next.hall:next.district);
-  }
-  // Reuse the map's original entry pose even after walking out of the named area.
-  const atMarket=next.court||next.market==='hub'||next.market==='entry';
+  // The market shares an observation source with the clothing shop, but
+  // owns its map entry. Use the arrival, never the URL or a passing vehicle.
+  const atMarket=next.marketSite||next.court||next.market==='hub'||next.market==='entry';
   const here=room?next.hall:atMarket?'market':next.district;
+  if(!(booting&&next.mode==='still')&&!next.flying&&!aboard&&!next.arriving&&!next.roomUnavailable){
+    markVisit?.(overview?(interacted?'plaza':null):here);
+  }
   if(overview)entry='walk';
   else if(!next.flying&&!aboard&&placeIds.has(here))entry=here;
   returnToEntry.hidden=focused||overview||!engine||!!aboard||!!cameraMode||expansion.active;
@@ -185,10 +192,22 @@ function showState(next){
   expansion.sync(insideSports?{...state,district:''}:state,!!cameraMode);
   biaLook.hidden=!engine||!!cameraMode||!next.sports?.includes('健身房');
   const previousWay=!cameraMode&&!expansion.active?(plazaParallaxNote(next.parallax)||marketNote(next.market)||courtNote(next.court)||campusWayNote(next.campusWay)||forecourtRestNote(next.publicRest)||centerWayNote(next.centerWay)) : '';
-  const wayNote=((!cameraMode&&!expansion.active&&(readingNote(next.readingNook)||fireLookoutNote(next.fireLookout)||museumShadowNote(next.museumShadow)))||previousWay);
+  // Reserve the final two-line note and header as soon as a destination
+  // is chosen. A slow room import must not move the camera under a finger.
+  const waiting=(booting&&next.mode==='still'&&siteFor.has(here))||(next.arriving&&!next.guiding);
+  const guided=!overview&&!next.flying&&!aboard&&!cameraMode&&!expansion.active&&
+    (waiting||next.roomUnavailable||!$('building-visit').hidden);
+  if(lead)setText(lead,guided?walkLead:originalLead);
+  const learned=!cameraMode&&!expansion.active&&next.arrival;
+  const wayNote=learned||((!cameraMode&&!expansion.active&&(readingNote(next.readingNook)||fireLookoutNote(next.fireLookout)||museumShadowNote(next.museumShadow)))||previousWay);
   readingDock.hidden=!engine||!!cameraMode||expansion.active||next.readingNook!=='read';
   campusWay.classList.toggle('market-note',!!(next.market||next.court));
-  setText(campusWay,wayNote);campusWay.hidden=!wayNote;
+  const cue=wayNote||(guided?(next.roomUnavailable?'可以先按「觀察」閱讀，或重試載入室內。':
+    waiting?'正在準備室內導覽，載入後可以跟著走。':next.guiding?'沿著走道前進，隨時可以停下來。':
+    touchGuide?'按「下一步」跟著走，也能用箭頭自由探索。':'按 F 跟著走，也能用方向鍵自由探索。'):'');
+  campusWay.classList.toggle('guided',!!(guided||learned));
+  campusWay.classList.toggle('arrived',!!learned);
+  setText(campusWay,cue);campusWay.hidden=!cue;
   viewer.classList.toggle('walking',!overview);
   viewer.classList.toggle('lab-active',!!cameraMode);
   $('scene-tools').hidden=!!cameraMode||expansion.active;locationLabel.parentElement.hidden=!!cameraMode||expansion.active;
@@ -216,7 +235,7 @@ function showState(next){
   const touch=matchMedia('(pointer:coarse)').matches;
   canvas.setAttribute('aria-label',rail?.aboard?'捷運車廂，可拖曳或用方向鍵環視':cameraMode?'雙縫實驗 3D 裝置':'園區 3D 視野，可用方向鍵移動、拖曳轉向');
   if(focused&&!cameraMode)canvas.setAttribute('aria-label',focusedTitles[initialExhibit]+' 3D 場景');
-  if(cameraMode)canvas.setAttribute('aria-describedby','lab-caption');else canvas.setAttribute('aria-describedby',wayNote?'view-help campus-wayfinding':'view-help');
+  if(cameraMode)canvas.setAttribute('aria-describedby','lab-caption');else canvas.setAttribute('aria-describedby',cue?'view-help campus-wayfinding':'view-help');
   setText(help,next.flying?'空白鍵升高，Shift 降低，連按兩下空白鍵降落。連按兩下前進並按住可加速。':overview?(engine?'從地圖選地點，或連按兩下空白鍵起飛。':'從島嶼地圖選地方。'):engine
     ? (next.sports==='入口外'?'由正前方進館。進門面向中央樓梯時：左繞到健身房與身體組成分析儀，沿樓梯兩側到籃球場，右繞經更衣區到泳池。要回街道，走原門。':next.sports?.includes('健身房')?'進門正前方的淺色「身體組成分析儀」。找不到時點「看向分析儀」。':next.sports?'一樓路線（以進門面向中央樓梯為準）：左側健身房與分析儀、樓梯兩側往籃球場、右側經更衣區往泳池；直上樓梯是二樓跑道。球場可按住 E 投籃，泳池梯按 E 下水或上岸。':next.stationIndoor?'候車大廳為教學示意，非歷史室內復原。看候車座椅與服務櫃檯如何讓中央通道保持暢通；從原拱門回站前。':campRoomCopy[next.campIndoor]?campRoomCopy[next.campIndoor].help:bay?'沿車側看器材艙。車頭前方通往街道，也能往旁邊走回防災教育室。':next.fireZone&&next.fireZone!=='防災教育室'?'沿樓梯與地面標線回到車庫或防災教育室。':civicInside?roomCopy[next.civicRoom]:next.indoors==='cinema-booth'?'從放映機旁的小門回到二樓，旁邊是影廳入口。':next.indoors==='mall-balcony'?'沿迴廊的銅色線可到電梯或影廳。':next.indoors==='cinema-upper'?'這是二樓電影院。從原樓梯走回一樓。'
       :next.indoors==='cinema-stairs'?'沿階梯走；樓梯上方可進二樓放映區。'
@@ -303,6 +322,7 @@ viewer.addEventListener('click',event=>{
     if(hall)visitPlace(hall);
   }else if(engine&&event.target===canvas&&!cameraMode&&!expansion.active){
     if(engine.pickBia?.(event.clientX,event.clientY)){openBodyComposition(canvas);return;}
+    if(engine.pickEquipment?.(event.clientX,event.clientY))return;
     const observation=engine.pickObservation?.(event.clientX,event.clientY);
     if(observation)expansion.openObservation(observation,canvas);
     else if(engine.pickLandmark?.(event.clientX,event.clientY))expansion.openAction(state.waferStation||state.district==='observatory'?canvas:undefined);

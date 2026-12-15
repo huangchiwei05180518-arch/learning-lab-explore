@@ -1,4 +1,4 @@
-import {facingControl} from './fixtures.js';
+import {facingControl,inSight} from './fixtures.js';
 import {contains} from './mall-plan.js';
 import {airfield as site} from './sites.js';
 import {airCounter,airBelt,airBoard,section,vehicles} from '../airport-landside.js?v=city-airport-landside-1';
@@ -40,7 +40,7 @@ export function fixtureAt(place){
   const {x,z,elevation}=local;
   if(elevation!==0)return null;
   const control=facingControl(controls,local);
-  if(control)return control;
+  if(control&&(control[0]!=='airBelt'||inSight(local,airBelt.position)))return control;
   if(Math.abs(x-cart.x)<2.13&&z>cart.z+.664&&z<cart.z+2.728)return ['tug','確認拖車連接','放開連接'];
   return null;
 }
@@ -50,19 +50,19 @@ export const walks=[site.route({
   near:({x,z})=>contains(x,z,site.approach),
   via:[...aviationRoute,[-37.45,63.69],[-37.45,65.49],[-37.45,66.972],[-39.68,66.85],
     [-35.32,66.85],[-37.449,64.189],[-36.316,64.074],[-34.452,64.257],
-    [-31.672,61.71],[-31.45,59.061],[-29.066,56.972],[-25.66,56.814],
-    [-25.66,60.14],[-25.649,62.984],[-27.634,63.419],[-27.641,65.03],[-30.367,65.017],
+    [-31.672,61.71],[-31.45,59.061],[-29.066,56.972],[section.position[0],56.814],
+    section.position,[section.position[0],62.984],[-27.634,63.419],[-27.641,65.03],[-30.367,65.017],
     [-30.351,65.663],[-32.21,65.393],[-32.182,61.796],[-41.67,61.56]],
   stops:[
-    ['走到等候框',-31.031,57.87,.727+half,.054],
+    ['走到等候框',...site.views.waiting],
     ['循箭頭到航廈',-35.194,61.525,2.243,.251],
     ['由正門進入',-37.451,64.22,pi,-.003],
     ['到服務台領票',...airCounter.views[0]],
     ['觀察行李輸送',...airBelt.views[0]],
     ['看航班看板',...airBoard.views[0]],
-    ['坐席旁看窗外',-35.874,64.094,-2.17,-.011],
+    ['坐席旁看窗外',...site.views.window],
     ['出正門到前庭',-37.445,61.844,-half,-.059],
-    ['看展示車位',-39.535,61.917,-.332,-.239],
+    ['看展示車位',-38.37,62.362,.466,-.162],
     ['看客艙剖面',...section.views[0]],
     ['進入展示走道',...section.views[1]],
     ['看整架民航機',...section.views[2]],

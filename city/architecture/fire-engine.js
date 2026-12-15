@@ -32,7 +32,19 @@ function chassis(s,unit){
     box(cream,0,1.13,2.222,1.87,.114,.066);
     soft(tread,0,2.081,1.798,1.60,.069,.32,.034);
     soft(cream,0,2.168,1.791,1.49,.135,.245,.061);
-    sign(unit.name,0,1.115,2.264,.667,.151,0,'#a12621','#ffefd8');
+    // The identifier stays on the vehicle, even when it leaves the bay.
+    const badge=medic?'#106359':unit.id==='water'?'#135471':'#802821';
+    sign(unit.name,0,1.097,2.286,1.112,.228,0,badge,'#fff8df');
+    if(medic){
+      soft(0xf8f5e5,0,2.068,-.761,1.799,.304,2.776,.141);
+      for(const a of [-1,1]){
+        box(0x167863,a*.731,1.08,2.26,.241,.065,.024);
+        box(0x167863,a*.731,1.08,2.26,.065,.241,.024);
+      }
+    }
+    for(const a of [-1,1]){
+      sign(unit.name,a*.977,.909,1.683,.558,.162,a*Math.PI/2,badge);
+    }
     for(const a of [-1,1]){
       const k=a*Math.PI/2;
       soft(0xff5446,a*.511,2.169,1.79,.581,.147,.259,.059);
@@ -72,7 +84,7 @@ function chassis(s,unit){
           box(paint,a*.969,1.555,-1.409,.052,.041,1.217);
           box(0x1b8285,a*.968,1.416,-.271,.031,.508,.154);
           box(0x1b8285,a*.966,1.411,-.276,.049,.154,.503);
-          sign('緊急救護',a*.969,1.104,-1.391,1.061,.224,a*Math.PI/2,'#f8f4e1','#164552');
+          sign(unit.role,a*.996,1.104,-1.391,1.061,.224,a*Math.PI/2,'#f8f4e1','#164552');
         }
         box(tread,a*.962,.989,1.021,.03,.052,.23);
         if(!medic)for(const z of [-1.685,-.81,.066]){
@@ -138,6 +150,7 @@ function chassis(s,unit){
       box(0xe59e35,0,2.289,2.028,1.19,.102,.536);
       for(const y of [2.44,2.632])box(0xefb34b,0,y,2.281,1.178,.052,.043);
     }
+    sign(unit.name,0,1.861,-2.308,1.053,.188,Math.PI,badge);
     // Rear loading doors, marker lamps and cab access on all three units.
     for(const a of [-1,1]){
       soft(medic?0xeff1ea:0x9d332e,a*.405,1.256,-2.237,.765,1.35,.057,.052);

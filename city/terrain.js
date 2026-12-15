@@ -20,7 +20,13 @@ export function riverX(z){
 }
 export const riverLevel=z=>.14+15*Math.pow(clamp((23-z)/136,0,1),1.63);
 export const riverWidth=z=>1.05+3.9*smooth(-14,25,z)+3.2*smooth(25,39,z);
-export const coastline=z=>111+5*Math.sin(z*.092)+3.4*Math.sin(z*.038)-9*Math.exp(-(((z-34)/13)**2));
+// The sheltered harbour opens south of the intertidal and seabed
+// trails. The same shore drives water, slope, supports and walking height.
+export const coastline=z=>{
+  const beach=111+5*Math.sin(z*.092)+3.4*Math.sin(z*.038)-9*Math.exp(-(((z-34)/13)**2));
+  const quay=98.65+.107*(z-60.3)**2;
+  return beach+(quay-beach)*smooth(49,56,z)*(1-smooth(67,81,z));
+};
 export const seaLevel=.04, eyeHeight=1.76;
 
 export function terrainHeight(x,z){

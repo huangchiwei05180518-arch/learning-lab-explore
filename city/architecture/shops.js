@@ -82,7 +82,7 @@ export function atrium(list){
       tube(ink,[x,h,z],[x,5.771,z],.008,.008,5);
     }
   }
-  rampSign(s,'共用走廊    影城  →',-12,2.233,32.682,2.649);
+  rampSign(s,'共用走廊    影城  →',-12,2.347,32.606,2.092);
   s.detail(()=>{
     bookshop(s);
     hangingLight(s,-14.623,5.761,36.29,2.837);

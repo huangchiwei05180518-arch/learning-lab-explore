@@ -26,6 +26,7 @@ import {market} from '../../city/neighborhood-market.js';
 import {rainCourt} from '../../city/rain-court.js';
 import {fireEngine} from '../../city/architecture/fire-engine.js';
 import {createEquipment,fixtureAt} from '../../city/architecture/equipment.js';
+import {arrivalNote} from '../../city/architecture/guide-notes.js';
 import {walks,pathTo,createVisit,indoorFloor} from '../../city/architecture/visits.js';
 import {blocks} from '../../city/architecture/blocks.js';
 import {sceneBytes,limits,disposeBlock} from '../../city/architecture/resources.js';
@@ -62,6 +63,8 @@ for(const walk of [...walks,...local]){
   assert.ok(walk.near(current),walk.id+' entry does not reach the visit control');
   for(const stop of walk.stops){
     const message=walk.id+' '+stop[0];
+    const note=arrivalNote(stop[0]);
+    assert.ok(note.length<=32 && /^[^。！？]+[。！？]$/.test(note),message+' needs one observation');
     const route=pathTo(current,walk,stop,advance);
     assert.ok(route.length,message+' cannot be reached');
     // Sample more densely than the in-game route planner. The path must not

@@ -12,6 +12,7 @@ export const units=[
   {id:'medical',name:'救護車',role:'緊急救護',x:-29.327,z:34.225,scale:.863,door:[-30.74,-27.92]},
   {id:'ladder',name:'雲梯車',role:'高處救援',x:-32.576,z:34.426,scale:.956,door:[-34,-31.15]}
 ];
+export const bayLabel=unit=>unit.name+' · '+unit.role;
 export const insideBay=(x,z)=>x<-24.33&&z>31.54&&z<37.48;
 // Local service ports move with the independent water tender.
 export const pumpPorts={hose:[1.096,1.525,-.81],inlet:[1.091,1.219,.189],outlet:[1.091,1.219,-.139]};

@@ -1,3 +1,4 @@
+import {controlLabel} from './guide-notes.js';
 import {bookDesk,till,cafe,sewingBench} from './fixtures.js';
 import {fire,mall} from './sites.js';
 import {doorAt,rollDoors,units,doorwayOccupied} from './fire-plan.js';
@@ -62,9 +63,8 @@ export function createEquipment(place,button,refresh,local){
     if(!fixture)return;
     const [key,off,on]=fixture;
     const text=values.get(key)&&on?on:off;
-    if(button.textContent!==text)button.textContent=text;
+    controlLabel(button,text,'互動','E');
     button.dataset.equipment=key;
-    button.setAttribute('aria-label',text+'（E）');
   }
   function use(){
     if(ride||!fixture)return;

@@ -1,7 +1,7 @@
 import {harbour} from './sites.js';
 import {pierPlane as p,pierFloor,pierFootY} from '../passenger-pier.js?v=city-passenger-service-1';
 import {ferryPose,ferryCounter,passageChart,helm,hallPosts,benches,servicePlan} from '../passenger-service.js?v=city-passenger-service-1';
-import {walkingHeight,seaLevel} from '../terrain.js?v=city-seabed-2';
+import {coastline,walkingHeight,seaLevel} from '../terrain.js?v=city-seabed-2';
 import {attendant} from './people.js';
 import {hangingLight} from './finishes.js';
 
@@ -9,7 +9,42 @@ const ink=0x153e4d,blue=0x216c78,turquoise=0x358e89,ivory=0xfff0d2,
   warm=0xc17a45,wood=0xb78255,brass=0xe7ad54,canvas=0xfffbeb,steel=0x799391,
   night='#163d50',green='#185e5b',orange='#994625',half=Math.PI/2,pi=Math.PI;
 const ground=(x,z)=>walkingHeight(...harbour.world(x,z));
+// Follow the actual beach, including after a surveyed move of the pier.
+// A thin foreshore, open water and scattered highlights are one solid batch.
+// Leave the underwater trail (north of z=49) and the approach untouched.
+function cove(face){
+  const h=seaLevel+.006;
+  const point=(x,z,lift=0)=>{
+    const [a,b]=harbour.local(x,z);
+    return [a,h+lift,b];
+  };
+  const shore=z=>coastline(Math.min(z,81));
+  const line=z=>{
+    const x=shore(z);
+    return [x,x+.26,x+1.15,x+4.47,x+10.38,x+21,148,321].map(a=>point(a,z));
+  };
+  const palette=[0x99d5c6,0x5bbfb4,0x38ada9,0x23979e,0x208499,0x247b91,0x427d94];
+  let row=line(49);
+  // Extend the horizon beyond the walkable shelf. The open water
+  // fans out beyond the landscape only, never across the diving trail.
+  face(palette.at(-1),point(159,49),point(321,49),point(321,-140));
+  for(let k=1;k<=33;k++){
+    const z=k===33?213:k>26?68.5+(k-26)*2.5:49+k*.75,next=line(z);
+    for(let i=0;i<palette.length;i++){
+      face(palette[i],row[i],next[i],next[i+1],row[i+1]);
+    }
+    row=next;
+  }
+  for(let j=0;j<172;j++){
+    const z=49.7+(1.29831*j)%19;
+    const x=shore(z)+.16+(j*7.7264)%30;
+    const w=.19+.74*((j*.732)%1),d=.032+.049*((j*.105)%1);
+    face([0x85ccc2,0x43b4b1,0x76bfb7,0x98d8cc,0x56abb5][j%5],
+      point(x-w/2,z,.008),point(x+.027,z+d,.008),point(x+w/2,z-.011,.008),point(x,z-d,.008));
+  }
+}
 export function pierDeck({box,tube,face,ring,sign}){
+  cove(face);
   const {deck,deckY,end,z,half:w,foot}=p;
   const plank=(a,b,u,v,h,color)=>{
     face(color,[a,pierFloor(a)+h,u],[a,pierFloor(a)+h,v],[b,pierFloor(b)+h,v],[b,pierFloor(b)+h,u]);
@@ -152,11 +187,11 @@ export function portico(s){
     });
   }
   for(const [x,yaw,name] of [[95.761,half,'候船棚'],[88.773,-half,'客運棧橋']]){
-    const z=servicePlan.z;
-    for(const a of [-1,1])tube(ink,[x,2.586,z+a*.917],[x,3.393+.078*a,z+a*.917],.021);
-    box(ink,x,2.598,z,.116,.526,2.199);
-    sign(name,x+Math.sign(yaw)*.062,2.598,z,2.095,.45,yaw,night);
-    sign(yaw>0?'往棧橋':'沿港灣步道回岸',x-Math.sign(yaw)*.062,2.598,z,2.095,.45,-yaw,green);
+    const z=servicePlan.z,h=yaw>0?2.589:2.73;
+    for(const a of [-1,1])tube(ink,[x,h-.04,z+a*.69],[x,3.393+.078*a,z+a*.69],.021);
+    box(ink,x,h,z,.116,.39,1.642);
+    sign(name,x+Math.sign(yaw)*.062,h,z,1.513,.313,yaw,night);
+    sign(yaw>0?'往棧橋':'沿港灣步道回岸',x-Math.sign(yaw)*.062,h,z,1.513,.313,-yaw,green);
   }
 }
 

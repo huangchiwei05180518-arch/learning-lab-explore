@@ -1,6 +1,7 @@
 import {turnout,reception,cleanup,refill,alarms,rescue,bookDesk,till,cafe,sewingBench} from './fixtures.js';
 import {fire,mall as arcade} from './sites.js';
 import {contains} from './mall-plan.js';
+import {arrivalNote,controlLabel} from './guide-notes.js';
 import {fireAdvance} from './fire-plan.js';
 import {pierElevation} from '../passenger-pier.js?v=city-passenger-service-1';
 import {mallWalkElevation} from '../mall-stairs.js';
@@ -41,13 +42,13 @@ export const walks=[
     stops:[
       ['進門看接報',...reception.views[0]],
       ['看消防裝備',...turnout.views[0]],
-      ['走到駕駛座',-24.526,35.995,1.073,-.201],
+      ['到水箱車駕駛座',-24.526,35.995,1.073,-.201],
       ['看水帶和幫浦',-24.352,33.699,1.616,-.109],
       ['走到車庫門',-26.374,36.986,Math.PI,-.037],
       ['到街上看消防栓',-23.753,39.843,-.572,-.518],
       ['看救護車',-29.327,40.474,0,.072],
       ['看雲梯車',-32.372,40.846,.033,.1],
-      ['走進雲梯車庫',-32.552,36.939,.11,-.269],
+      ['走進雲梯車庫',-33.946,36.841,-.61,.032],
       ['看救援工具',...rescue.views[0]],
       ['回局看清消',...cleanup.views[0]],
       ['看裝備補充',...refill.views[0]],
@@ -85,9 +86,9 @@ export const walks=[
     id:'shopping-centre',
     near:({x,z})=>x>=-16.4&&x< -5.64&&z>29.968&&z<42.18,
     via:mall,
-    stops:[['走進中庭',-12.661,36.774,.199,.311],['看書店結帳',...bookDesk.views[0]],
+    stops:[['走進中庭',...arcade.views.atrium],['看書店結帳',...bookDesk.views[0]],
       ['找電梯',-12.479,33.91,-1.443,.073],['走進電梯',-9.254,33.601,half,.067],
-      ['回到中庭',-12.65,35.23,.183,.286]]
+      ['回到中庭',...arcade.views.atriumReturn]]
   },
   {
     id:'clothing-shop',
@@ -155,7 +156,17 @@ export function pathTo(place,walk,stop,advance){
 }
 
 export function createVisit(place,button,advance,local){
-  let walk,step=0,route=null,blocked=false,lesson=null;
+  let walk,step=0,route=null,blocked=false,lesson=null,arrival=null;
+  // A completed stop can hand off directly to another guide (e.g. the
+  // corridor). Keep only the caption and position, never a district object.
+  function feedback(){
+    if(!arrival)return '';
+    const {x,z,y,note}=arrival;
+    if(place.mode!=='walk'||place.flying||Math.hypot(place.x-x,place.z-z,place.elevation-y)>.79){
+      arrival=null;return '';
+    }
+    return note;
+  }
   function sync(enabled=true){
     const next=enabled&&place.mode==='walk'&&!place.flying?route?walk:(local?.(place)||walks.find(w=>w.near(place))):null;
     if(walk!==next){
@@ -167,8 +178,7 @@ export function createVisit(place,button,advance,local){
     button.hidden=!walk;
     if(!walk)return;
     const copy=route?'停下來':blocked?'靠近走道再試':walk.stops[step][0];
-    if(button.textContent!==copy)button.textContent=copy;
-    button.setAttribute('aria-label',copy+'（F）');
+    controlLabel(button,copy,route||blocked?'':'下一步','F');
   }
   function cancel(){
     if(route||blocked){route=null;lesson=null;blocked=false;sync();}
@@ -177,6 +187,7 @@ export function createVisit(place,button,advance,local){
     if(approach){walk=approach;step=0;route=null;lesson=null;blocked=false;}
     if(!walk)return;
     if(route){cancel();return;}
+    arrival=null;
     const nodes=pathTo(place,walk,walk.stops[step],advance);
     blocked=!nodes.length;
     route=blocked?null:nodes;
@@ -212,10 +223,11 @@ export function createVisit(place,button,advance,local){
       route.shift();
       if(!route.length){
         route=null;place.yaw=goal[3];place.pitch=goal[4];
+        arrival={x,z,y:h,note:arrivalNote(goal[0])};
         step=(step+1)%walk.stops.length;
         const done=lesson;lesson=null;sync();done?.arrive?.();
       }
     }
   }
-  return {sync,cancel,start,toStation,update,get travelling(){return lesson?.id;},get moving(){return !!route;}};
+  return {sync,cancel,start,toStation,update,feedback,clearFeedback(){arrival=null;},get travelling(){return lesson?.id;},get moving(){return !!route;}};
 }

@@ -4,7 +4,7 @@ import {facingControl,inSight} from './fixtures.js';
 import {clinicDesk,torso,bed,imaging,wash,clinicSeats,chair,clinicPoints} from '../hospital-lobby.js?v=city-hospital-lobby-1';
 import {workPoints} from './transport-studio.js';
 import {studio} from './studio.js';
-import {pavilion,reception,waiting} from './clinic-hall.js';
+import {queueNumber,pavilion,reception,waiting} from './clinic-hall.js';
 import {anatomy,examRoom,teachingRoom} from './clinic-equipment.js';
 
 export const duty=[
@@ -21,7 +21,7 @@ export function* build(list){
 }
 const study=['studyBody','操作人體模型'];
 const controls=[
-  [clinicDesk,'checkIn','報到看叫號','收回號碼單'],
+  [clinicDesk,'checkIn','報到取 '+queueNumber,'收回 '+queueNumber+' 號碼單'],
   [bed,'tracing','看監視器示範','收起示範'],
   [imaging,'film','點亮觀片燈箱','關閉燈箱'],
   [wash,'soap','按壓洗手乳','沖淨泡沫'],

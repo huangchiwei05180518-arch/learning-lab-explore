@@ -2,7 +2,7 @@ import {turnout,reception} from './fixtures.js';
 import {fire} from './sites.js';
 import {floor} from './finishes.js';
 import * as T from '../../vendor/three.module.js';
-import {units,turnoutSequence} from './fire-plan.js';
+import {units,turnoutSequence,bayLabel} from './fire-plan.js';
 import {fireWing} from './fire-wing.js';
 import {studio} from './studio.js';
 import {attendant} from './people.js';
@@ -183,7 +183,8 @@ function envelope(s){
   box(0x747876,-2.199,.106,0,2.374,.018,5.95);
   for(const x of [-3.34,-1.105])box(gold,x,.12,0,.051,.012,5.676);
   sign('03   出車',-.9,2.715,1.146,1.777,.325,turn,'#9a2b27');
-  sign('水箱車 · 供水滅火',-2.347,3.155,3.252,2.031,.354,0,'#8d2c27');
+  const tank=units.find(u=>u.id==='water');
+  sign(bayLabel(tank),tank.x+24,3.155,3.252,2.031,.354,0,'#8d2c27');
   for(const x of [-2.196,.014,2.216]){
     for(const z of [-1.641,1.167]){
       box(steel,x,3.466,z,1.318,.097,.369);

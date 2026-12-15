@@ -53,7 +53,7 @@ export const walks=[site.route({
   via:[-aisle,aisle].flatMap(x=>[[x,3.388],[x,2.33],[x,-2.032],[x,-3.072]])
     .concat([[-3.811,-3.072],[3.845,-3.072],[cart.x,-3.072],[cart.x,1.817],[cart.x,3.377],[0,3.388]]),
   stops:[
-    ['看整座番茄田',.184,4.791,.04,.079],
+    ['看整座番茄田',...site.views.rows],
     ['沿左側走道入棚',-aisle,3.41,0,-.09],
     ['到育苗臺',...nursery.views[0]],
     ['看滴灌設備',...dripper.views[0]],

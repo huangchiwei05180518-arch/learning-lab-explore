@@ -10,6 +10,7 @@ const half=Math.PI/2,pi=Math.PI;
 const jade=0x14867f,green=0x175852,steel=0x456571,ink=0x1e394a,milk=0xfdf6e6,
   ivory=0xeceede,sky=0x92cdd1,mint=0xadd1c4,oak=0xb68658,honey=0xe1b16e,gold=0xf7b352;
 const teal='#125d5a',navy='#18384f',warm='#ffdb87';
+export const queueNumber='B11';
 const [l,r,n,f]=site.enclosure;
 
 function windowWall(s,[a,b,c,d],side=false){
@@ -110,7 +111,7 @@ function queue(s,x,y,z,w){
   s.soft(ink,x,y,z,w,.421,.097,.06);
   for(const active of [false,true]){
     s.part({channel:'checkIn',active},()=>{
-      s.sign(active?'候診    B 12':'候診    B 11',x,y,z+.054,w-.092,.327,0,navy,active?warm:'#ebfaf2');
+      s.sign((active?'叫號　':'報到　')+queueNumber,x,y,z+.054,w-.092,.327,0,navy,active?warm:'#ebfaf2');
       s.oval(active?gold:jade,x+w*.421,y+.111,z+.057,.035,.035,.017);
     });
   }
@@ -143,7 +144,7 @@ export function reception(s){
     soft(gold,-.742,1.236,.126,.162,.042,.124,.01);
     part({channel:'checkIn',active:true},()=>{
       soft(milk,-.741,1.164,.394,.233,.147,.018,.01,-.26);
-      sign('B 12',-.742,1.164,.427,.198,.101,0,'#fff8de',navy);
+      sign(queueNumber,-.742,1.164,.427,.206,.118,0,'#fff8de',navy);
     });
     queue(s,-.015,2.147,-.358,1.969);
     sign('01   報到與詢問',-.031,2.526,-.348,2.012,.298,0,teal);

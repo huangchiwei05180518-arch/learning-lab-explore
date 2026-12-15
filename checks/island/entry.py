@@ -6,7 +6,7 @@ Regenerate a card without changing the full-size source (replace NAME):
 import os
 import shutil
 from playwright.sync_api import sync_playwright
-from browser import new_page, resources, server, transferred, PROBE
+from browser import new_page, resources, server, transferred, PROBE, STREETS, GUIDE, settle, plaza
 
 
 def directory(page):
@@ -97,6 +97,37 @@ def test(browser,url,width,dpr):
     plain.close()
 
 
+def delayed_rooms(browser,url,width,dpr):
+    # Hold the first district dependency beyond the recent-input exclusion
+    # for CLS. Measure both edges of the scene and the directory below it.
+    errors=[]
+    page=new_page(browser,url,width,errors,dpr)
+    page.wait_for_load_state('networkidle')
+    def bounds():
+        return page.locator('#viewer,#campus-wayfinding,.hall-directory').evaluate_all(
+            'rows=>rows.map(el=>[el.getBoundingClientRect().top,el.offsetHeight])')
+    for block in ('fire','mall','clinic','grid','port','metro'):
+        pending=[]
+        page.route('**/architecture/*.js*',lambda r:pending.append(r),times=1)
+        page.locator('#city-map-toggle').click()
+        marker=page.locator(f'#city-map-content [data-place-id="{STREETS[block]}"]')
+        marker.click()
+        page.wait_for_timeout(750)
+        assert len(pending)==1 and page.locator(GUIDE).is_hidden(),block
+        assert marker.get_attribute('data-visited') is None,block
+        before=bounds()
+        pending[0].continue_()
+        page.locator(GUIDE).wait_for()
+        settle(page)
+        assert marker.get_attribute('data-visited')=='true',block
+        assert before==bounds(),(block,before,bounds())
+        plaza(page)
+    cls=page.evaluate('live.cls')
+    assert cls<.01 and not errors,(cls,errors)
+    page.close()
+    print('OK',width,'delayed room imports and visit timing, CLS',cls,flush=True)
+
+
 if __name__=='__main__':
     with server() as base,sync_playwright() as driver:
         chromium=os.getenv('CHROMIUM') or shutil.which('chromium')
@@ -105,3 +136,4 @@ if __name__=='__main__':
             for width,dpr in [(390,2),(320,1),(1280,1)]:
                 test(b,base,width,dpr)
                 delayed_walk(b,base,width,dpr)
+                delayed_rooms(b,base,width,dpr)

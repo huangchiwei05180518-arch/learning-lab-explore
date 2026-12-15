@@ -27,19 +27,19 @@ export const airBoard=fixture('airBoard',[p.cx,.097,69.208,Math.PI],[-1.022,1.02
 });
 // The full-size cabin cross section is on the pedestrian plaza. Its open
 // ends and level aisle are independent of the aircraft across the apron.
-export const section=fixture('cabin',[-25.646,.09,60.077,Math.PI],[-2.419,2.419,-2.733,2.733],{
-  views:[[.011,4.348,0,.275],[-.117,.813,-.917,.223],[-.037,-2.186,.107,-.061]],
+export const section=fixture('cabin',[-24.823,.09,60.077,Math.PI],[-2.419,2.419,-2.733,2.733],{
+  views:[[.011,4.348,0,.275],[-.117,.813,-.917,.223],[-.037,-2.186,-.09,-.057]],
   actions:{cabinBin:[-.729,.719,-1.865,1.907]},ports:{stow:[1.41,2.151,-.471]}
 });
 export const sectionRows=[-1.33,.089,1.499];
 export const vehicles={
-  car:{y:.053,x:-37.26,z:58.95,yaw:Math.PI,width:1.92,length:3.634},
-  scooter:{y:.053,x:-40.05,z:59.4,yaw:Math.PI,width:1.01,length:2.25},
-  plane:{x:-24.61,z:70.65,yaw:Math.PI,width:9.94,length:10.73},
+  car:{y:.053,x:-39.321,z:58.626,yaw:Math.PI,width:1.92,length:3.634},
+  scooter:{y:.053,x:-41.325,z:58.943,yaw:Math.PI,width:1.01,length:2.25},
+  plane:{x:-25.573,z:70.65,yaw:Math.PI,width:9.94,length:10.73},
   tug:{y:.053,x:-30.145,z:64.18,yaw:half,width:1.289,length:2.87},
   dolly:{y:.053,x:-32.134,z:64.18,yaw:half,width:1.045,length:1.386}
 };
-export const airPoles=[[-32.63,56.945],[-29.533,61.254],[-32.106,69.904]];
+export const airPoles=[[-32.63,56.945],[-32.744,60.75],[-32.106,69.904]];
 export const landsideIndoor=(x,z)=>site.within(x,z,site.envelope);
 const desks=[airCounter,airBelt,airBoard];
 export function landsideDecision(x,z){

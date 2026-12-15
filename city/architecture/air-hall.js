@@ -36,7 +36,7 @@ function foldedRoof(s){
   }
   for(const a of [-1,1]){
     box(teal,cx+a*5.265,3.857,66.593,.095,.241,7.621);
-    for(const z of [63.449,66.5,69.23]){
+    for(const z of [63.449,a>0?65.283:66.5,69.23]){
       const x=cx+a*4.203;
       tube(cream,[x,0,z],[x,3.021,z],.121,.086);
       tube(cream,[x,2.491,z],[x-a*1.326,4.228,z],.072);
@@ -58,10 +58,10 @@ function approach({tube,box,soft,sign}){
     soft(ink,x+.428,3.6,z,.583,.088,.269,.044);
     box(white,x+.421,3.547,z,.48,.018,.219);
     if(index===1){
-      sign('←  展示客艙',x,2.326,z-.073,2.275,.428,pi,dark);
-      sign('航廈  →',x,1.839,z-.073,1.834,.415,pi,green);
+      sign('←  展示客艙',x,2.309,z-.073,1.762,.349,pi,dark);
+      sign('航廈  →',x,1.876,z-.073,1.586,.346,pi,green);
     }else if(index===2){
-      sign('民航機展示',x+.472,2.288,z-.07,2.048,.39,pi,dark);
+      sign('民航機展示',x+.472,2.69,z-.07,1.797,.336,pi,dark);
     }
   }
   // A clear curb opening between the parked car and the original footpath.
@@ -81,7 +81,9 @@ export function concourse(s){
   box(paving,-31,.031,61.936,2.622,.041,13.144);
   box(paving,-35.867,.042,61.91,12.461,.042,1.948);
   box(0x686f74,-26.227,.027,69.263,14.332,.042,13.879);
-  box(0x697175,-38.674,.028,58.675,7.046,.039,4.513);
+  box(0x697175,-39.807,.028,58.675,4.714,.039,4.513);
+  box(paving,-35.424,.035,58.675,4.052,.043,4.513);
+  for(let i=0;i<7;i++)box(cream,-37.982,.062,57.066+.531*i,.895,.022,.222);
   box(paving,section.position[0],.033,59.419,6.826,.043,6.016);
   drawAviationWalk(s);
   for(let j=0;j<11;j++){
@@ -106,8 +108,14 @@ export function concourse(s){
     const x=cx+a*4.252;
     pane(x,2.014,66.302,6.331,3.612,half,0x72a6ab);
     box(cream,x,.341,66.302,.205,.609,6.348);
-    for(const y of [.711,1.519,2.896,3.731])box(steel,x,y,66.302,.134,.079,6.342);
-    for(let k=0;k<=6;k++)box(steel,x,2.012,63.189+k*1.047,.136,3.537,.075);
+    // A picture window faces the display aircraft. Keep mullions and
+    // crossbars out of the seated sight line through the centre bay.
+    for(const y of a>0?[.711,2.994,3.731]:[.711,1.519,2.896,3.731]){
+      box(steel,x,y,66.302,.134,.079,6.342);
+    }
+    for(const k of a>0?[0,1,2,5.6,6]:[0,1,2,3,4,5,6]){
+      box(steel,x,2.012,63.189+k*1.047,.136,3.537,.075);
+    }
     tube(teal,[cx+a*.956,.101,zDoor-.162],[cx+a*.956,2.884,zDoor-.162],.083);
     box(cream,cx+a*.956,2.772,zDoor-.161,.244,.061,.274);
     box(teal,cx+a*1.234,.222,zDoor-.128,.415,.243,.264);

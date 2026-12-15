@@ -13,7 +13,7 @@ const turn=Math.PI;
 function station(id,z,campus,edge){
   const code=campus?'M2':'M1',tag=campus?'campus':'centre';
   const desk=fixture(tag+'Office',[campus?15.89:15.426,.115,z+2.037,turn],
-    [-.88,.88,-.432,.43],{
+    [-.891,.891,-.436,.586],{
       views:[[0,1.986,0,-.112]],
       ports:{[tag+'-duty']:[.516,1.203,.18],[tag+'-dispatch']:[-.506,1.136,.211]}
     });
@@ -50,9 +50,11 @@ export function metroFoot(x,z){
   if(u>=line.track[0]&&u<=line.track[1]&&v>=line.track[2]&&v<=line.track[3])return false;
   if(gateBlocked(x,z))return false;
   for(const p of platforms){
-    if(!line.within(x,z,p.approach,.113))continue;
+    // Leave room for the camera at the projecting counter and clipboard,
+    // also on the back of the kiosk where the platform footprint ends.
+    if(!line.within(x,z,p.approach,.473))continue;
     if(p.columns.some(([a,b])=>Math.abs(u-a)<=.19&&Math.abs(v-b)<=.19)||
-       p.fixtures.some(b=>b.within(u,v,b.footprint,.111)))return false;
+       p.fixtures.some(b=>b.within(u,v,b.footprint,b===p.desk?.382:.158)))return false;
     if(line.within(x,z,p.approach))return true;
   }
   return line.within(x,z,line.link)?true:null;

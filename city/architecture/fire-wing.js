@@ -1,7 +1,7 @@
 import {cleanup,refill,alarms,rescue} from './fixtures.js';
 import {studio} from './studio.js';
 import {floor,rampSign} from './finishes.js';
-import {fireWalls,units,localHydrant,upperWalls,trainingStair,hoseTower} from './fire-plan.js';
+import {fireWalls,units,bayLabel,localHydrant,upperWalls,trainingStair,hoseTower} from './fire-plan.js';
 
 const iron=0x394957,metal=0x90a7ae,orange=0xeb803a,red=0xc3332c,brick=0x8d2931,ink=0x203242,
   pale=0xddd3bf,paper=0xffedc2,amber=0xfec051,wood=0x9f6746,aqua=0x36838a,half=Math.PI/2;
@@ -46,7 +46,7 @@ function garage(s){
     if(u.id!=='water'){
       box(iron,x,2.849,37.593,w,.112,.209);
       soft(brick,x,3.241,37.823,w-.235,.532,.118,.064);
-      sign(u.name+'  ·  '+u.role,x,3.235,37.891,w-.253,.389,0,'#892e32');
+      sign(bayLabel(u),x,3.235,37.891,w-.253,.389,0,'#892e32');
       for(const a of [-1,1])box(amber,x+a*1.152,.122,34.478,.051,.014,5.995);
       for(const z of [32.798,35.803]){
         box(ink,x,3.522,z,1.687,.119,.456);
@@ -54,7 +54,7 @@ function garage(s){
       }
     }
     for(const a of [-1,1])for(let i=0;i<3;i++)box(amber,x+a*.776,.124,37.828+i*.321,.331,.017,.096,0,-a*.44);
-    sign(u.name+'  ·  '+u.role,x,2.965,37.414,w-.284,.354,Math.PI,'#5a3535');
+    sign(bayLabel(u),x,2.965,37.414,w-.284,.354,Math.PI,'#5a3535');
     box(0xe9e2cf,l-.061,1.393,37.802,.117,.31,.057);
     tube(aqua,[l-.061,1.467,37.818],[l-.061,1.467,37.844],.039);
     tube(0xa73637,[l-.061,1.331,37.818],[l-.061,1.331,37.844],.039);

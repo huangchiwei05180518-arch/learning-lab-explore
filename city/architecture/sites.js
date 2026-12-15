@@ -124,6 +124,7 @@ export const mall=defineSite({
   roof:7.312,roofs:[],passage:[-16.4,11.3,29.7,32.45],
   entrances:{'shopping-centre':[-12,42.034,0,.145],cinema:[-1.369,30.166,2.697,.088],
     'clothing-shop':[8,42.034,0,.145]},
+  views:{atrium:[-12.033,37.441,.088,.249],atriumReturn:[-11.671,32.989,2.94,.258]},
   // Original place ID, centre X, plan width, depth, height, finish.
   rooms:[
     ['shopping-centre',-12,8.8,6.8,4.85,0x277d7a],
@@ -157,16 +158,18 @@ export const marketSite=defineSite({
 export const airfield=defineSite({
   id:'air',origin:[-31,65],position:[-31,65],heading:0,scale:1,
   footprint:[-43.18,-18.62,55.5,76.28],approach:[-43.18,-18.62,54.27,76.28],
-  entrances:{'aviation-terminal':[-31,56.8,Math.PI,-.08]},
+  entrances:{'aviation-terminal':[-31,56.8,Math.PI,.015]},
+  views:{waiting:[-31.031,57.87,Math.PI+.138,.029],window:[-34.201,66.582,-2.001,.048]},
   terminal:[-42.10,-32.85,62.90,69.90],front:63.2,door:[-38.29,-36.61],
   envelope:[-41.47,-33.42,63.37,69.40],
-  roof:0,roofs:[[-42.89,-32.12,61.68,70.65,5.46],[-28.42,-22.83,56.82,63.48,4.08],
-    [-29.95,-18.93,64.42,76,4.34],[-41.33,-35.71,56.8,61,2.12]]
+  roof:0,roofs:[[-42.89,-32.12,61.68,70.65,5.46],[-27.544,-22.051,56.82,63.48,4.08],
+    [-29.95,-18.93,64.42,76,4.34],[-42.11,-38.15,56.52,60.86,2.12]]
 });
 export const harbour=defineSite({
   id:'port',origin:[95.7,60.3],position:[95.7,60.3],heading:0,scale:1,
   footprint:[88.45,122.68,53.26,62.51],approach:[88,122.77,53.05,62.77],
-  entrances:{'passenger-pier':[95.7,60.3,-Math.PI/2,-.03]},
+  entrances:{'passenger-pier':[93.973,60.3,-1.491,-.058]},
+  views:{shelter:98.948,ship:111.545},
   roof:0,roofs:[[88.55,96.12,53.98,62.45,4.67],[111.65,122.45,53.23,58.23,5.37],[96.48,118.38,59.3,61.3,1.71]]
 });
 // North and south ends of the same campus lane. Child coordinates stay
@@ -187,7 +190,7 @@ export const farm=defineSite({
   id:'farm',parent:healthLane,origin:[0,0],position:[0,16],heading:0,scale:1,
   footprint:[-5.5,6,-5.125,4.97],approach:[-5.631,6.063,-6.228,5.095],
   roof:0,roofs:[[-4.476,4.447,-3.341,3.2,3.793],[-5.42,5.827,-5.087,-3.221,3.02]],
-  entrances:{garden:[0,4.338,0,.192]},
+  entrances:{garden:[0,4.84,0,.038]},views:{rows:[-1.991,4.917,-.338,-.04]},
   beds:[-3.2,0,3.2].map(x=>[x-.867,x+.867,-2.488,2.498]),
   trellis:[-4.253,-1.058,1.058,4.247].flatMap(x=>[-2.648,0,2.648].map(z=>[x,z])),
   canopy:[-5.18,5.628].flatMap(x=>[-4.858,-3.416].map(z=>[x,z]))

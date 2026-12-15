@@ -6,7 +6,13 @@ const stops=[
 const key='knowledge-island:first-route:visited';
 
 export function firstRoute(after,visit,slot){
-  const map=new Map(Array.from(document.querySelectorAll('#city-map-content [data-place-id]'),el=>[el.dataset.placeId,el]));
+  const map=new Map();
+  for(const button of document.querySelectorAll('#city-map-content [data-place-id]')){
+    const id=button.dataset.placeId;
+    if(!map.has(id))map.set(id,[]);
+    map.get(id).push(button);
+  }
+  const cards=document.querySelectorAll('.hall-card[data-go]');
   const nav=document.createElement('nav');
   nav.className='first-route';
   nav.setAttribute('aria-label','知識島嶼新手路線');
@@ -29,7 +35,7 @@ export function firstRoute(after,visit,slot){
       visit(id,true);
     });
     nav.append(link);
-    map.get(id)?.prepend('推薦 '+(i+1)+' · ');
+    for(const button of map.get(id)||[])button.prepend('推薦 '+(i+1)+' · ');
     return link;
   });
   if(slot)slot.replaceChildren(nav);else after.after(nav);
@@ -37,9 +43,23 @@ export function firstRoute(after,visit,slot){
   function update(){
     const next=stops.findIndex(([id])=>!seen.has(id));
     status.textContent=next<0?'三站都逛過了':(next===0?'先到':'下一站：')+stops[next][1];
-    links.forEach((link,i)=>link.classList.toggle('is-next',i===next));
-    for(const [id,button] of map){
-      if(seen.has(id)&&!button.dataset.visited){
+    links.forEach((link,i)=>{
+      link.classList.toggle('is-next',i===next);
+      const [id,,minutes]=stops[i];
+      if(!seen.has(id)||link.dataset.visited)return;
+      link.dataset.visited='true';
+      if(slot)link.querySelector('small').textContent=minutes+' 分鐘 · 已訪';
+      else link.append(' ✓ 已訪');
+    });
+    for(const card of cards){
+      if(!seen.has(card.dataset.go)||card.dataset.visited)continue;
+      card.dataset.visited='true';
+      card.querySelector('div > span')?.append(' · 已訪');
+    }
+    for(const [id,buttons] of map){
+      if(!seen.has(id))continue;
+      for(const button of buttons){
+        if(button.dataset.visited)continue;
         button.dataset.visited='true';
         button.append(' ✓ 已訪');
       }
