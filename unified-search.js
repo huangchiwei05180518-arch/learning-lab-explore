@@ -157,6 +157,9 @@ function renderRecovery(query,topicLabel,pool,unscopedPool,habitat,filterReading
 const cardPreviews=new Map([
   ['assets/coast-barnacles.jpg',{src:'assets/search-thumbs/coast-barnacles.webp',placeholder:'data:image/webp;base64,UklGRlgAAABXRUJQVlA4IEwAAADQAwCdASoUAA0APvVmq04qpaQiMAgBUB6JZwCw7BddurGnRMGlB8AA3IRQCSA4w/jKAMtRiDR9RSfBY5N+E09EPJ0EWZZxaf/TWuAA'}],
   ['assets/coast-limpet.jpg',{src:'assets/search-thumbs/coast-limpet.webp',placeholder:'data:image/webp;base64,UklGRmYAAABXRUJQVlA4IFoAAADQAwCdASoUAA8APvVkqk4qpaOiMAgBUB6JQBadA0XQlfy0HT8VygAA98oebonGL1UdAAzbvK4MKZ83uCs9GSRoEJ+du63H9WOHk89EmrIXVAbTqvkQhWVygAA='}],
+  ['assets/eco-oak.jpg',{src:'assets/search-thumbs/forest-quercus-glauca-preview.webp',placeholder:'data:image/webp;base64,UklGRlwAAABXRUJQVlA4IFAAAACQAwCdASoUAA8APvVkq04qpaQiMAgBUB6JZAC06BD/J8ISdLLAAP2FAw1BOOxz7cFfynXFzY/CSDtoNSKPUd3CeaYUUGv+zQx3hSOBWpAAAA=='}],
+  ['assets/freshwater-dipper-japan.jpg',{src:'assets/search-thumbs/freshwater-dipper-japan.webp',placeholder:'data:image/webp;base64,UklGRlwAAABXRUJQVlA4IFAAAADwAwCdASoUABAAPvVmq04qpaQiMAgBUB6JZwAAW4VwCYOeHlIEdp9gAP7DVwO8Spi9KFsjylHlVDPwYObm2t+/GrxyZzF00mD89UStADw0AA=='}],
+  ['assets/lake-duck.jpg',{src:'assets/search-thumbs/lake-duck.webp',placeholder:'data:image/webp;base64,UklGRlAAAABXRUJQVlA4IEQAAACwAwCdASoUAAsAPvVmq04qpaQiMAgBUB6JYgCAAAipgQgMVO73wAD+VmZZCO1uEy3/+wW08Ccb9YPAho4hKblIWmgAAA=='}],
 ]);
 function appendPreview(item,li,meta,useThumbnail=false){
   const photo=Boolean(item.source),ai=item.credit.startsWith('AI');
