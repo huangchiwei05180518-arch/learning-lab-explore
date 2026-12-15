@@ -75,7 +75,9 @@ def first_screen(browser,url,width,dest,all_places=True):
         page.set_viewport_size({'width':width,'height':short})
         page.evaluate('window.scrollTo(0,0)')
         settle(page)
-        hit(page,'#city-map-toggle')
+        for target in ('#campus-shortcut','#walk','#city-map-toggle','#scene-fullscreen'):
+            hit(page,target)
+        screen(page,dest,'first-short')
         push(page,'#city-map-toggle')
         for stop in ('island-station','island-sports'):
             bounds=hit(page,f'{MAP}[data-place-id="{stop}"]')
