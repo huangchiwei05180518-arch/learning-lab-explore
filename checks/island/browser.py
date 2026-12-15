@@ -20,7 +20,8 @@ PREFIX = '/learning-lab-explore/'
 RESOURCE = 'island:residency'
 GUIDE = '#building-visit'
 USE = '#building-use'
-STREETS = {'fire':'fire-station','mall':'shopping-centre','civic':'police-station','market':'market'}
+STREETS = {'fire':'fire-station','mall':'shopping-centre','civic':'police-station','market':'market',
+           'air':'aviation-terminal','port':'passenger-pier'}
 
 
 class LocalPages(http.server.BaseHTTPRequestHandler):
@@ -168,7 +169,7 @@ def check_budget(browser, url, width, dpr=1, only=None):
         assert start['gzip'] <= limits['initial'], start
         assert not any('/firehouse.js' in r['url'] or '/mall.js' in r['url']
                        or '/civic.js' in r['url'] or '/market.js' in r['url']
-                       or '/studio.js' in r['url'] for r in baseline)
+                       or '/studio.js' in r['url'] or '/terminal.js' in r['url'] or '/harbour.js' in r['url'] for r in baseline)
         assert not any(r['lod'] == 'near' for r in page.evaluate(
             "performance.getEntriesByName('island:residency').at(-1).detail"))
         before = page.evaluate('live.Texture')
@@ -264,6 +265,8 @@ def capture(page, dest, name):
 TOURS = {
     'fire-station': ('fire', 20, {4:'water', 5:'shutter'}),
     'police-station': ('civic', 15, {1:'queue',4:'parcel',5:'crossing',7:'dispatch',9:'kit',11:'communityLight'}),
+    'aviation-terminal': ('air',15,{4:'airDesk',5:'airBelt',6:'airBoard',11:'cabinBin',13:'tug'}),
+    'passenger-pier': ('port',12,{3:'ferryTicket',4:'ferryMap',5:'rudder',9:'deckLight'}),
     'market': ('market',8,{1:'basket',3:'bag',4:'weigh',5:'stock',6:'inlet'}),
     'shopping-centre': ('mall', 8, {2:'book', 4:'lift', 7:'projector', 8:'music'}),
     'cinema': ('mall', 7, {1:'ticket', 2:'corn', 5:'projector', 6:'music'}),
@@ -350,13 +353,17 @@ def check_recovery(browser, url, width, dpr, dest):
     assert page.locator('#city-place-title').inner_text() == '電影院'
     page.locator('button[aria-label="關閉觀察選單"]').click()
     print(width, 'shared door, observe, progress, return OK', flush=True)
-    for place,title,key in [('market','鄰里市場','basket'),('police-station','警察局','queue')]:
+    for place,title,key,stop,block in [
+        ('market','鄰里市場','basket',1,'market'),('police-station','警察局','queue',1,'civic'),
+        ('aviation-terminal','航空交通區','airDesk',4,'air'),('passenger-pier','客運棧橋','rudder',5,'port')
+    ]:
         page.goto(url+'?place='+place)
         page.locator(GUIDE).wait_for(state='visible')
         settle(page)
-        assert page.locator('#location').inner_text()==title, place
+        assert title in page.locator('#location').inner_text(), place
         entry=pose(page)
-        follow(page)
+        for _ in range(stop):
+            follow(page)
         exercise(page,key)
         saved=pose(page),page.locator(USE).inner_text()
         page.locator('#city-place-toggle').click()
@@ -368,10 +375,11 @@ def check_recovery(browser, url, width, dpr, dest):
         # Leave the street, free the module and return via the same map
         # without losing the previous device setting in this session.
         plaza(page)
-        choose(page,place,'market' if place=='market' else 'civic')
-        follow(page)
+        choose(page,place,block)
+        for _ in range(stop):
+            follow(page)
         assert saved==(pose(page),page.locator(USE).inner_text()),place
-    print(width,'market shortcut, civic door, retained equipment and reading OK',flush=True)
+    print(width,'market shortcut, civic door, terminal, pier, retained equipment and reading OK',flush=True)
     page.goto(url+'?exhibit=fire-station')
     page.locator('#city-place-controls').wait_for(state='visible')
     assert '望火樓' in page.locator('#city-place-controls').inner_text()

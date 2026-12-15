@@ -10,6 +10,8 @@ const edits={
     ['position:[-24,34.5],heading:0,scale:1','position:[-23.897,34.67],heading:-.042,scale:.978'],
     ['position:[-38.17,34.5],heading:0,scale:1','position:[-38.185,34.398],heading:.021,scale:.997'],
     ['position:[12.85,34.3],heading:0,scale:1','position:[13.04,34.375],heading:-.039,scale:.982'],
+    ['position:[-31,65],heading:0,scale:1','position:[-30.96,65.32],heading:.032,scale:.964'],
+    ['position:[95.7,60.3],heading:0,scale:1','position:[95.84,60.25],heading:.012,scale:1.02'],
     ['[11.475,11.949,35.519,36.924]','[11.495,11.969,35.597,37.002]'],
     ['[13.566,14.15,32.909,34.915]','[13.596,14.18,32.946,34.952]'],
     ['position:[-2,34.5],heading:0,scale:1','position:[-1.844,34.56],heading:.033,scale:.984']
@@ -19,6 +21,12 @@ const edits={
     ['[1.907,-1.877,1.845,.891]','[1.85,-1.952,1.845,.891]'],
     ['[1.481,-4.898,2.457,.662]','[1.409,-4.843,2.457,.662]']
   ],
+  'airport-landside.js':[
+    ['[-39.986,.097,68.258,Math.PI]','[-39.932,.097,68.243,Math.PI+.059]']
+  ],
+  'passenger-service.js':[
+    ['[95.103,.194,56.74,-Math.PI/2]','[95.053,.194,56.664,-Math.PI/2-.041]']
+  ],
   'fixtures.js':[
     ['[-14.569,.11,36.655,Math.PI]','[-14.497,.11,36.576,Math.PI-.052]']
   ]
@@ -26,7 +34,7 @@ const edits={
 registerHooks({
   load(url,context,next){
     const result=next(url,context),name=new URL(url).pathname.split('/').pop();
-    if(!url.includes('/city/architecture/')||!edits[name])return result;
+    if(!url.includes('/city/')||!edits[name])return result;
     let source=result.source.toString();
     for(const [from,to] of edits[name]){
       assert.ok(source.includes(from),from);
@@ -36,7 +44,7 @@ registerHooks({
   }
 });
 
-const {defineSite,fire,mall,frontage,siteFor,civic,marketSite}=await import('../../city/architecture/sites.js');
+const {defineSite,fire,mall,frontage,siteFor,civic,marketSite,airfield,harbour}=await import('../../city/architecture/sites.js');
 const {bookDesk,fixture}=await import('../../city/architecture/fixtures.js');
 const {walks,pathTo,indoorFloor}=await import('../../city/architecture/visits.js');
 const {fixtureAt}=await import('../../city/architecture/equipment.js');
@@ -49,7 +57,7 @@ const {blocks}=await import('../../city/architecture/blocks.js');
 const {batchMeshes}=await import('../../city/world.js');
 
 const close=(a,b)=>assert.ok(Math.abs(a-b)<1e-6,[a,b].join(' != '));
-assert.ok([frontage,fire,mall,civic,marketSite].every(s=>s.shifted));
+assert.ok([frontage,fire,mall,civic,marketSite,airfield,harbour].every(s=>s.shifted));
 for(const heading of [0,.28,Math.PI/2,Math.PI,-1.152]){
   const site=defineSite({id:'rotated',parent:frontage,origin:[6,-9],position:[50,45],
     scale:1.375,heading,footprint:[-1,7,-9,1]});
@@ -89,7 +97,7 @@ assert.equal(marketAt(...marketSite.world(...marketSite.origin)),'hub');
 assert.equal(civicRoomAt(...civic.world(-37.711,30.363)),'police-station');
 assert.equal(canWalk(...civic.world(-41.27,29.048)),false);
 assert.equal(canWalk(...civic.world(-41.27,30.196)),true);
-const programs=await Promise.all(blocks.filter(b=>[civic,marketSite].includes(b.site)).map(b=>b.load()));
+const programs=await Promise.all(blocks.filter(b=>[civic,marketSite,airfield,harbour].includes(b.site)).map(b=>b.load()));
 const start={market:[...marketSite.world(...marketSite.entrances.market),0],'mall-balcony':[...mall.world(-9.254,33.601),2.55],cafe:[...mall.world(2.23,34.884),0]};
 const devices=new Set();
 let steps=0;
@@ -114,7 +122,8 @@ for(const walk of [...walks,...programs.flatMap(m=>m.walks)]){
   }
 }
 for(const key of ['shutter','water','lift','ticket','corn','stitch','book','brew','projector','music',
-  'queue','parcel','crossing','dispatch','kit','communityLight','basket','bag','weigh','stock','inlet']){
+  'queue','parcel','crossing','dispatch','kit','communityLight','basket','bag','weigh','stock','inlet',
+  'airDesk','airBelt','airBoard','cabinBin','tug','ferryTicket','ferryMap','rudder','deckLight']){
   assert.ok(devices.has(key),key);
 }
 for(const block of blocks.filter(b=>b.preview)){
@@ -125,6 +134,13 @@ for(const block of blocks.filter(b=>b.preview)){
     const {x,z,id}=units[0],actual=group.getObjectByName(id).getWorldPosition(new T.Vector3());
     const [u,v]=fire.world(x,z);
     close(actual.x,u);close(actual.z,v);
+  }
+  if(module.duty){
+    for(const [id,u,y,v] of module.duty){
+      const [x,z]=block.site.world(u,v);
+      const actual=group.getObjectByName(block.id+'-duty').getObjectByName(id).getWorldPosition(new T.Vector3());
+      close(x,actual.x);close(y,actual.y);close(z,actual.z);
+    }
   }
   group.traverse(mesh=>{if(mesh.isMesh)assert.ok(mesh.userData.localGeometry);});
 }

@@ -26,6 +26,17 @@
 - `market-duty` 組提供訂單、收貨、青菜、秤、取貨、送貨六個位置。離區釋放設備與導覽的綁定，局部按鍵狀態保留於本次造訪。資料庫、課文與卡片不存模擬狀態。
 - [第二批實走畫面](proof/02.webp) 和 [四區三趟紀錄](proof/02-memory.json)。高像素比觸控裝置採用單次取樣與基本陰影，靜止時還原原本的像素比。室內先繪製近處牆面，保留開口和窗外視野。這些調整不能替代實機幀率。
 
+## 第 3 批
+
+| 從網址進入 | 實走方向 | 可試操作 |
+| --- | --- | --- |
+| `?place=aviation-terminal` | 沿舊青綠線到等候框，進玻璃航廈，從座位看窗外。回到前庭看車位、走進客艙剖面，經民航機、拖車再回原入口。 | 取得 IS 17／3A 示範票，送走皮箱時看秤和滾筒，對照看板，在剖面把座位上的手提行李放進上櫃，查看拖車連接。 |
+| `?place=passenger-pier` | 回看候船棚，經售票台、動線圖、岸上模擬駕駛台和靠椅，沿同一條坡道走到觀海點，從棧橋回岸。 | 取 A12、在圖上找候船位置、轉舵輪看舵片、從棧橋看右舷位置燈。兩個操作區重疊時轉身換設備。 |
+
+- 原有航空交通區和客運棧橋仍是靜態交通展示，不提供航班、載客或駕車。客艙剖面在前庭，可從兩端走入。舵輪示範在岸上，棧橋末端仍有欄杆。班號和號碼牌是辨認示範的道具。保留原讀物、圖文備援、地圖及地面引導，沒有新增學習紀錄。
+- `air-duty` 含報到、呼叫、看板、秤重、送帶、上櫃、路邊等候、交接和停機位九個位置。`port-duty` 含取號、聯絡、動線、舵輪、台面、集合、上坡和泊位八個位置。地勤拖車和行李車的連接點會重合。汽車、機車、牽引車和行李車各有可轉向車輪。民航機與客船各保留獨立位置及視角、服務接點。
+- [第三批實走畫面](proof/03.webp) 和 [航廈經商場到棧橋三趟紀錄](proof/03-memory.json)。每趟從公共等候室經正門走到商場前方，橫越街區到候船棚，走上棧橋並回到同一間等候室。
+
 ### 後續接點
 
 - `city/architecture/blocks.js` 按實際建築群登記範圍、原地點 ID、遠景輪廓和近景模組。共用走廊的房間只登記一組。近景建造函式可在房間之間 yield。遠景不要匯入近景模型。
@@ -46,8 +57,10 @@
 | `fixtures.js` → `equipment.js`、`visits.js` 和各區模型 | 接報、著裝、清消、補充、防火、救援、書架與書店結帳、售票與爆米花、咖啡、縫紉的個別位置、朝向、占地與對應停靠點、操作或預留接點 | 動線的中途轉折點、未獨立設點的展示桌、燈具等仍用建築內座標。移動整棟會跟著走，個別改排須重驗通道 |
 | `civic-plan.js`、`civic-rooms.js`、`civic.js` | 正門牆面、後室門洞、取號機、櫃台、等候椅、路口模型、派勤桌、櫃架、用品桌與車位影響實物、碰撞及對應操作或預留點 | 門楣、棚頂、佈燈、街邊轉彎與牆面拆分仍需按棟設計。改設備平面占地不等於所有裝飾會自動縮放 |
 | `marketSite` → `market-hall.js`、`market.js`、`neighborhood-market.js`、`rain-court.js` | 柱列、兩攤、提籃、推車的區域和操作點共用平面位置。相機與任務點依攤位方向換算。小院、標示和地圖入口隨整個市場一起移動 | 六角路線、外牆格柵、折板屋頂和小院盆地放在區內座標，改動巷寬或與服飾店分離須重排。QA 的 `frontage.json` 是獨立驗收路線，改道後也要核對 |
+| `airfield` → `airport-landside.js`、`terminal.js` | 占地、入口、牆、門與屋頂、長椅、報到及託運台、看板、剖面、標柱和各載具位置。接點、鏡頭、大部分碰撞和標線隨地塊變換 | 彎頂斷面、座椅排距、停機坪油漆、部分導覽折點與聯外道路端點採固定尺寸。車輛以含突出件的外接範圍作保守判定，機翼下不穿行 |
+| `harbour` → `passenger-service.js`、`passenger-pier.js`、`harbour.js` | 候船台、舵輪、圖板、椅柱、泊位、坡道起點、橋面與可走範圍。自由行走和導覽都使用逐點地形高差 | 棚架曲面、候船示意圖、船身剖面、吊燈和繫纜在區內固定。整區可搬，單移船隻要重調停泊聯接，搬到另一段岸線要重接原港灣標線和核對水位 |
 
-`placement.mjs` 在載入時改街段、四組建築、書店櫃台、取號機、模型桌、派勤桌、提籃架和水果攤的設定，再用原圖的地圖入口、位置、樓梯、車輛和每一個停靠點驗證。導覽用可達性搜尋選路，每個線段都走一般碰撞判定。沒有以瞬移跳過牆面。
+`placement.mjs` 在載入時改街段、六組建築、書店櫃台、取號機、模型桌、派勤桌、提籃架、水果攤、航空報到台與舵輪的設定，再用原圖的地圖入口、位置、樓梯、車輛和每一個停靠點驗證。導覽用可達性搜尋選路，每個線段都走一般碰撞判定。沒有以瞬移跳過牆面。
 
 ## 預算與量測
 
@@ -82,7 +95,10 @@ python checks/island/browser.py walks --width 390 --software
 python checks/island/browser.py recovery --width 390
 python checks/island/crossings.py --cycles 3 --width 390 --dpr 2 --proof /tmp/trace.json --output /tmp/full.json
 python checks/island/crossings.py --route civic --cycles 3 --width 390 --dpr 2 --proof /tmp/civic.json
-python checks/island/report.py 7e009cd HEAD --budget /tmp/island-budget.log --proof /tmp/civic.json
+python checks/island/crossings.py --route transport --cycles 3 --width 390 --dpr 2 --proof /tmp/transport.json
+python checks/island/field.py --smoke --width 320 --dpr 1
+python checks/island/field.py --route transport
+python checks/island/report.py 9bb9a61 HEAD --budget /tmp/island-budget.log --proof /tmp/transport.json
 ```
 
 - `report.py` 從 Git 的共同祖先比較已提交檔案，將網站和驗收用檔案分開計算。總大小是該批變動檔案在分支上的大小，另列淨增量。更換批次時換成該 PR 的基底和送驗版提交。可一併讀取同版本的首次與單區紀錄、跨區峰值。
@@ -92,4 +108,6 @@ python checks/island/report.py 7e009cd HEAD --budget /tmp/island-budget.log --pr
 
 ### 390 px 實機
 
-使用同一份分支預覽的 [消防局與商場](phone.html) 或 [四區往返手機驗收頁](phone.html?route=civic)，保持直向，點「開始實走」。測試使用原島的畫布、鍵盤事件與碰撞，量三次往返及移動期的動畫幀間隔。紀錄只留在當前頁面，可複製。幀間隔會包含取樣開銷，無法取得的資料保留 null。另以手指實際操作設備與導覽，記下型號、系統、瀏覽器、觸控遮擋或頓挫。尺寸和像素比無法證明裝置類型。此測試頁不會被島嶼首頁載入。
+`field.py` 用 Chromium 模擬視窗複驗現場驗收工具，會測試取消與還原，輸出保持 `physicalDevice: null`。
+
+使用同一份分支預覽的 [消防局與商場](phone.html)、[警察局到市場](phone.html?route=civic) 或 [航廈到棧橋](phone.html?route=transport)，保持直向，點「開始實走」。測試使用原島的畫布、鍵盤事件與碰撞，量三次往返及移動期的動畫幀間隔。紀錄只留在當前頁面，可複製。幀間隔會包含取樣開銷，無法取得的資料保留 null。另以手指實際操作設備與導覽，記下型號、系統、瀏覽器、觸控遮擋或頓挫。尺寸和像素比無法證明裝置類型。此測試頁不會被島嶼首頁載入。

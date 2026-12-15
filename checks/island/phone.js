@@ -10,16 +10,21 @@ function viewport(){
 }
 viewport();
 addEventListener('resize',viewport);
-const route=new URLSearchParams(location.search).get('route')==='civic'?'civic':'fire';
+const requested=new URLSearchParams(location.search).get('route');
+const route=['civic','transport'].includes(requested)?requested:'fire';
 let plan,doors,active=null;
 try{
   const routes=await fetch('./frontage.json').then(r=>r.json());
   plan=routes[route];
   doors=routes.doors;
-  const other=route==='fire'?'civic':'fire';
   $('title').textContent=plan.title;
-  $('other').href='?route='+other;
-  $('other').textContent='改測'+routes[other].title;
+  const alternates=Object.keys(routes).filter(k=>k!==route&&routes[k].blocks);
+  $('other').parentElement.replaceChildren(...alternates.map(other=>{
+    const a=document.createElement('a');
+    a.href='?route='+other;
+    a.textContent=routes[other].title;
+    return a;
+  }));
   $('start').disabled=false;
 }catch{
   $('message').textContent='未取得路線，請重新整理頁面。';
@@ -110,7 +115,7 @@ $('start').onclick=async()=>{
       return saved;
     }
     async function move(key,goal,once=false){
-      const axis='ad'.includes(key)?'x':'z',direction='sd'.includes(key)?1:-1;
+      const axis='ad'.includes(key)?'x':'z',direction=('sd'.includes(key)?1:-1)*(plan.heading||1);
       const options={key,code:'Key'+key.toUpperCase(),bubbles:true,cancelable:true};
       canvas.focus({preventScroll:true});
       const start=p.now();
@@ -123,7 +128,7 @@ $('start').onclick=async()=>{
           previous=now;
           if(p.memory?.usedJSHeapSize)data.jsHeapPeak=Math.max(data.jsHeapPeak||0,p.memory.usedJSHeapSize);
           if(once||(pose()[axis]-goal)*direction>=0)break;
-          if(p.now()-start>20000)throw Error('行進受阻');
+          if(p.now()-start>36000)throw Error('行進受阻');
         }
       }finally{w.dispatchEvent(new w.KeyboardEvent('keyup',options));}
     }
@@ -151,13 +156,32 @@ $('start').onclick=async()=>{
       await move('w',z);
       await arrive(id,label);
     }
-    await enter(first,0);
+    // Route data also drives the browser suite. Use only movement keys,
+    // including on the bridge ramp and when returning across the island.
+    async function waypoint(target){
+      for(const [axis,goal,pair] of [['x',target[0],'ad'],['z',target[1],'ws']]){
+        for(let i=0;i<32;i++){
+          const dx=goal-pose()[axis];
+          if(Math.abs(dx)<.124)break;
+          if(i===31)throw Error('未能抵達轉角');
+          await move(pair[Number(dx*plan.heading>0)],goal-.42*Math.sign(dx),Math.abs(dx)<=.57);
+        }
+      }
+      if(target[2])await arrive(target[2],target[3]);
+    }
+    const path=plan.waypoints;
+    if(path){
+      for(const t of [...plan.approach,path[0]])await waypoint(t);
+    }else await enter(first,0);
     const expected=[first];
     for(let i=1;i<=3;i++){
-      for(const id of round){
-        await enter(id,i);
-        expected.push(id);
-      }
+      if(path){
+        for(const t of [...path.slice(1),...path.slice(0,-1).reverse()]){
+          if(t[3])reset('第 '+i+' 趟　'+t[3]);
+          await waypoint(t);
+        }
+      }else for(const id of round)await enter(id,i);
+      expected.push(...round);
       data.turns++;
     }
     ensure();
