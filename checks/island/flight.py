@@ -185,7 +185,7 @@ def cross(p,going):
     assert trace['label']==('進任務控制室' if going else '到觀測桌')
     check_arrival(p,'port walk',going)
 
-def sizes(b,url,w,dest):
+def sizes(b,url,w,dest,journey=None):
     errors=[]
     dpr=2 if w==390 else 1
     p=new_page(b,url,w,errors,dpr)
@@ -218,12 +218,26 @@ def sizes(b,url,w,dest):
         jump(p,61)
         later=measure('cupola')
         assert later['encoded']==0
-        press(p,'#flight-back')
+        if journey:
+            assert not any('lunar.' in f['url'] or '/moon.webp' in f['url']
+                           for row in report['steps'] for f in row['files'])
+            journey(p)
+            moon=measure('lunar')
+            assert 0<moon['encoded']<=96*1024 and moon['decoded']<=320*1024,moon
+            assert p.locator('#lunar[data-stage="land"]').count()
+            press(p,'#lunar-go')
+            press(p,'#lunar-back')
+            at(p,'return')
+        else:
+            press(p,'#flight-back')
         press(p,'#flight-back')
         ready(p,BLOCK)
         plaza(p)
         choose(p,BLOCK,BLOCK)
         launch(p)
+        if journey:
+            jump(p,61)
+            journey(p)
         again=measure('re-enter')
         assert not again['encoded'],again
         assert first['encoded']<=896*1024,first
@@ -234,7 +248,7 @@ def sizes(b,url,w,dest):
         record(dest/(str(w)+'-sizes.json'),report)
         p.context.close()
 
-def memory(b,url,w,dest,cycles=3):
+def memory(b,url,w,dest,cycles=3,journey=None):
     errors=[]
     dpr=2 if w==390 else 1
     p=new_page(b,url,w,errors,dpr,INSTRUMENT+ATTACHMENTS)
@@ -259,7 +273,11 @@ def memory(b,url,w,dest,cycles=3):
                 save(p,dest,'ascent-ready')
             jump(p,61)
             assert frame(p)['stars']==1839 and frame(p)['h']==400
-            press(p,'#flight-back')
+            if journey:
+                journey(p,i,dest)
+                at(p,'return')
+            else:
+                press(p,'#flight-back')
             # Until the next paint, the speed button is hidden. Focusing
             # a hidden button would send Enter to "return" a second time.
             p.locator('#flight-speed').wait_for(state='visible')
@@ -283,6 +301,8 @@ def memory(b,url,w,dest,cycles=3):
                 assert not r['study'] and not r['glStudy'],r
         stats=p.evaluate('assets')
         stats['attachments']=extra=p.evaluate('flightStorage')
+        if journey:
+            stats['legs']=p.evaluate('window.legs')
         assert extra['peak']>0 and extra['closed']==[0]*cycles and not extra['bytes'],extra
         stats['linuxRendererPeakRSS']=process_peak(b)
         assert not stats.get('overlap') and not stats['maps'],stats

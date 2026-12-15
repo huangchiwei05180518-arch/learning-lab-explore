@@ -137,3 +137,10 @@
   .mission-caption strong{font-size:.965rem}
   .mission-caption p{display:inline;margin-left:9px;font-size:.84rem;line-height:1.2}
 }
+
+.flight-active #city-study-controls #flight-moon{color:var(--mint);border-color:#9bddcc}
+.flight-active #city-study-controls #flight-moon:disabled{opacity:.85}
+.flight-active #city-study-controls .mission-controls:has(#flight-moon:not([hidden])) #flight-go{min-width:0}
+@media(max-width:355px){
+  .flight-active #city-study-controls .mission-controls #flight-moon{font-size:.78rem;white-space:nowrap}
+}

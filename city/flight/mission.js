@@ -5,7 +5,7 @@ import {instruments} from './instruments.js';
 import {diagram} from './planar.js';
 
 function styleSheet(signal){
-  const href=new URL('./flight.min.css?v=island-timer-1',import.meta.url).href;
+  const href=new URL('./flight.min.css?v=island-luna-1',import.meta.url).href;
   if(document.querySelector('link[data-mission]')?.sheet)return Promise.resolve();
   return new Promise((resolve,reject)=>{
     const tag=document.createElement('link');
@@ -18,13 +18,14 @@ function styleSheet(signal){
   });
 }
 
+let failedImports=0;
 export function flightStudy(options){
   const {viewport,flightHost,studyAssets,leave}=options;
   const world=document.getElementById('world');
   const shell=viewport.closest('.scene');
   const controller=new AbortController(),{signal}=controller;
   let ui,view,observer,request,stamp,down,assets,host,resizePending=false,sluggish=0;
-  let flight=createJourney();
+  let flight=createJourney(),leg,pending;
   const look={window:false};
   const event=(el,type,handler)=>el.addEventListener(type,handler,{signal});
   function animate(){
@@ -32,6 +33,7 @@ export function flightStudy(options){
   }
   function fallback(error){
     if(error)console.warn('Flight using a marked diagram',error);
+    leg?.flatten();
     view?.dispose();view=null;
     assets.image?.close();world.hidden=true;
     ui.fallback();view=diagram(ui.hud,assets,studyAssets);
@@ -42,7 +44,21 @@ export function flightStudy(options){
     const dt=stamp==null?0:Math.min(.25,(ms-stamp)/1000);
     stamp=ms;
     if(resizePending){resizePending=false;view.resize();}
-    if(!ui.menu)flight.advance(dt);
+    if(leg){
+      let next;
+      try{next=leg.tick(view,dt);}
+      catch(error){
+        if(view.lunar){fallback(error);next=leg.tick(view,0);}
+        else throw error;
+      }
+      if(!next.done){
+        if(next.moving)animate();else stamp=null;
+        return;
+      }
+      leg.dispose();leg=null;stamp=null;
+      flight.returnHome(next.seconds,next.speed);
+      ui.hud.focus({preventScroll:true});
+    }else if(!ui.menu)flight.advance(dt);
     const state=flight.read();
     if(state.t>=ORBIT||state.back)look.window=false;
     if(dt>.04&&state.moving&&sluggish<8)sluggish++;
@@ -73,11 +89,46 @@ export function flightStudy(options){
       reset();flight.next();
     }else flight.togglePause();
   });
-  const actions={primary,exit:leave,reset,menu(open){stamp=null;if(open)align();animate();},
+  function cancelTrip(){
+    if(!pending)return;
+    pending.abort();pending=null;ui.waitMoon(false);
+  }
+  async function startTrip(){
+    if(leg||pending||flight.read().back||flight.read().t!==WINDOW)return;
+    ui.close();
+    const next=pending=new AbortController();
+    ui.waitMoon(true);align();
+    try{
+      // Browsers cache failed module resolutions. A retry of the same
+      // URL can fail permanently even after the connection has returned.
+      let mod;
+      try{
+        mod=await (failedImports?
+          import(new URL('./lunar.min.js?v=island-luna-1&retry='+failedImports,import.meta.url).href):
+          import('./lunar.min.js?v=island-luna-1'));
+      }catch(error){failedImports++;throw error;}
+      if(next.signal.aborted)return;
+      const supplies=await mod.load(next.signal,!!view.lunar);
+      if(next.signal.aborted){supplies.image?.close();return;}
+      try{
+        ui.close();
+        leg=mod.begin({ui,view,assets,supplies,entry:flight.read(),options,animate,align,
+          restart(){stamp=null;animate();}});
+      }catch(error){supplies.image?.close();throw error;}
+      pending=null;stamp=null;down=null;ui.waitMoon(false);
+      ui.hud.focus({preventScroll:true});animate();
+    }catch(error){
+      if(next.signal.aborted)return;
+      console.warn('Moon leg unavailable',error);
+      pending=null;ui.waitMoon(false,true);
+    }
+  }
+  const actions={primary,moon:startTrip,exit:leave,reset,menu(open){stamp=null;if(open)align();animate();},
     jump:action(target=>{reset();flight.go(target,true);}),
     speed:action(()=>flight.cycle()),
     view:action(()=>{look.window=!look.window;reset();}),
     back:action(()=>{
+      cancelTrip();
       const v=flight.read();
       reset();
       if(v.done){flight=createJourney();return;}
@@ -85,6 +136,7 @@ export function flightStudy(options){
       flight.returnHome();
     })};
   function pan(dx,dy){
+    if(leg)return leg.pan(dx,dy);
     if(flight.read().t<0||ui.menu||ui.hud.dataset.view==='flat'||(!dx&&!dy))return;
     view.pan(dx,dy);ui.pan(true);animate();
   }
@@ -99,6 +151,7 @@ export function flightStudy(options){
     const {hud}=ui;
     event(window,'keydown',e=>{
       if(e.altKey||e.ctrlKey||e.metaKey||e.defaultPrevented||!shell.contains(e.target))return;
+      if(leg)return leg.key(e);
       if(e.key==='Escape'){
         e.preventDefault();
         if(ui.menu)ui.close();else leave();
@@ -123,6 +176,7 @@ export function flightStudy(options){
     },{passive:false,signal});
     event(hud,'pointerdown',e=>{
       if(e.button!==0||e.target.closest('button,.mission-drawer'))return;
+      if(leg?.dismiss())return;
       if(ui.menu){ui.close();return;}
       down={id:e.pointerId,x:e.clientX,y:e.clientY};
       hud.focus({preventScroll:true});hud.setPointerCapture(e.pointerId);
@@ -166,6 +220,7 @@ export function flightStudy(options){
   }
   function deactivate(){
     controller.abort();cancelAnimationFrame(request);observer?.disconnect();
+    cancelTrip();leg?.dispose();leg=null;
     if(view)view.dispose();else assets?.image?.close();
     ui?.dispose();
     view=ui=assets=host=null;

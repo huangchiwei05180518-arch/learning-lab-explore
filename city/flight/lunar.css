@@ -1,0 +1,62 @@
+/* Fit the second leg into the first leg's viewport and bottom bar. */
+#mission.lunar-active>:is(.mission-horizon,.mission-meter,.mission-reading,.mission-bar,.mission-text,#flight-reset){display:none!important}
+#lunar{inset:0}
+#lunar>*{position:absolute}
+#lunar .mission-reading b{font-size:clamp(2rem,3.1vw,2.94rem)}
+#lunar .mission-reading small{letter-spacing:.02em}
+#lunar .mission-reading span{font-variant-numeric:tabular-nums}
+.lunar-link{top:76px;right:18px;display:flex;flex-direction:column;gap:7px;align-items:flex-end}
+.lunar-link span{background:#072237da;padding:7px 12px;border-radius:24px;font-size:.87rem;letter-spacing:.055em;
+  font-weight:620;display:flex;align-items:center;gap:.5em;color:var(--mint)}
+.lunar-link span::before{display:block;content:"";width:.58em;height:.58em;border-radius:50%;
+  background:currentColor;box-shadow:0 0 .1em .21em #99f4de24}
+#lunar[data-blackout="true"] .lunar-link span{color:#ffc47e}
+#lunar[data-blackout="true"] .lunar-link span::before{box-shadow:0 0 .1em .21em #ffb17426}
+#lunar .mission-drawer{width:min(25rem,100% - 24px)}
+.flight-active #viewer #lunar #lunar-zoom,.flight-active #viewer #lunar #lunar-call{color:#bafff4;border-color:#9bddcc}
+.flight-active #city-study-controls #lunar-go,.flight-active #viewer #lunar #lunar-send{
+  background:var(--sun);color:var(--mid);border-color:#f8bd64;min-width:8.9rem}
+.flight-active #city-study-controls #lunar-speed{color:var(--mint)}
+.lunar-radio>div:first-child{display:flex;align-items:center;gap:12px;line-height:1.42}
+.lunar-radio strong{font-size:.93rem;color:var(--mint)}
+.lunar-radio[data-signal="blocked"] strong{color:#ffc47e}
+.lunar-endpoints{display:flex;align-items:center;justify-content:space-between;font-weight:630;font-size:.87rem;margin:17px 0 8px}
+.lunar-endpoints time{font-variant-numeric:tabular-nums;color:var(--sun)}
+.lunar-trail{position:relative;height:3px;background:#96cedf5c;margin:0 15px 18px}
+.lunar-trail i{position:absolute;top:50%;transform:translate(-50%,-50%);background:var(--sun);
+  box-shadow:0 0 14px #ffd38485;width:13px;height:13px;border-radius:50%}
+.lunar-radio[data-signal="ready"] .lunar-trail i{display:none}
+.lunar-radio:is([data-signal="earth"],[data-signal="reply"]) .lunar-trail i{background:var(--mint)}
+.lunar-disks{display:flex;gap:5px;text-align:center;padding-top:6px}
+.lunar-disks>div{flex:1;display:grid;gap:3px;justify-items:center;font-size:.9rem}
+.lunar-disks svg{display:block;width:min(86%,95px)}
+.lunar-disks b{color:var(--sun);font-variant-numeric:tabular-nums}
+.lunar-disks>div+div b{color:#88e3ff}
+@media(max-width:640px){
+  .flight-active #city-study-controls #lunar-go{flex:1;min-width:0}
+  .flight-active #viewer #lunar #lunar-send{min-width:6rem}
+  #lunar .mission-reading b{font-size:1.72rem}
+  #lunar .mission-reading span,#lunar .mission-eta{font-size:.72rem}
+  #lunar .mission-interval{gap:.37em}
+  .lunar-link{top:64px;right:9px;gap:5px}
+  .lunar-link span{font-size:.77rem;padding:6px 10px}
+  .lunar-radio strong{font-size:.85rem}
+  .lunar-disks>div{font-size:.82rem}
+}
+@media(max-width:355px){
+  #lunar .mission-reading b{font-size:1.44rem}
+  #lunar .mission-reading small{font-size:.68rem}
+}
+@media(max-height:495px){
+  #lunar .mission-reading small{display:block;font-size:.69rem}
+  #lunar .mission-reading b{font-size:1.21rem}
+  #lunar .mission-reading span,#lunar .mission-eta{font-size:.7rem}
+  .lunar-link{top:55px;right:9px;gap:4px;align-items:center;flex-flow:row wrap;max-width:37%;justify-content:flex-end}
+  .lunar-link span{width:max-content;margin-left:45%;white-space:nowrap;font-size:.72rem;padding:4px 10px}
+  .lunar-disks svg{width:58px;grid-area:1 / 1 / 3 / 2}
+  .lunar-disks>div{align-items:center;font-size:.79rem;grid-template-columns:58px auto}
+}
+.lunar-marker{display:flex;align-items:center;gap:4px;transform:translate(max(9px,1.52vh),-50%);
+  color:#dafaff;font-size:clamp(.69rem,1.65vh,.88rem);font-weight:600;
+  letter-spacing:.06em;text-shadow:0 1px 3px #011822;white-space:nowrap}
+.lunar-marker::before{content:"";height:1px;width:clamp(10px,2.45vw,24px);background:#aae0eeab}

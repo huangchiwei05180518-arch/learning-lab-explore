@@ -94,8 +94,9 @@ export function createJourney(){
     else if(t<DOCK)go(DOCK);
     else go(WINDOW);
   }
-  function returnHome(){
+  function returnHome(cruiseSeconds=0,returnSpeed=speed){
     if(back)return;
+    elapsed+=cruiseSeconds;speed=returnSpeed;
     const height=heightAt(t);
     back={age:0,start:t,height,duration:height===0?3.16:7+Math.sqrt(height)*.38};
     paused=false;skip=0;

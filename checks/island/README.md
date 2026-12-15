@@ -375,6 +375,10 @@ python checks/island/flight.py --only perimeter --width 390 --out /tmp/island-gl
 
 兩個瀏覽器測試都可加 `--url` 和完整的 `knowledge-city.html` 網址。紀錄使用 Chromium 視窗和觸控模擬，不代替實機。
 
+## 第 12 批　太空站到月球
+
+[完整路線、比例與重跑方式](lunar.md)涵蓋觀景窗換乘、地月通話、遮蔽失聯、登月回望、原路返航及三趟資源量測。
+
 ## 搬動與擴建
 
 位置設定在 `city/architecture/`，只用於場景，沿用資料庫的地點 ID。完整移動街段可改 `sites.js` 的 `frontage`，移動其中一組建築可改 `fire`、`mall`、`civic`、`marketSite`、`gridHall` 或 `waferLab`。設計圖仍使用原有的座標，固定 `origin`，修改 `position: [x,z]`、`heading`（繞 Y 軸的弧度）和 `scale`（平面等比）。旋轉前先看正門方向，圖面正面向 +Z。改樓高須另配樓梯及樓板。新區域如有路網連接、上下層與舊設施重疊，要另外驗收。

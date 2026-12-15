@@ -63,5 +63,5 @@ export function diagram(hud,assets,account){
     return {angle:dipAngle*180/Math.PI,stars:rows?.length||0,sunlit:body.sunlit,flat:true};
   }
   resize();
-  return {render,resize,home(){},pan(){},dispose(){canvas.remove();canvas.width=canvas.height=0;account(null,false,0,'flight');}};
+  return {canvas,render,resize,home(){},pan(){},dispose(){canvas.remove();canvas.width=canvas.height=0;account(null,false,0,'flight');}};
 }

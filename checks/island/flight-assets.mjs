@@ -16,10 +16,19 @@ function emit(file,data){
 }
 const option=['--target=es2022','--charset=utf8','--minify','--legal-comments=inline'];
 const js=execFileSync(build,[...option,'--format=esm','--bundle','--external:../../vendor/*','--external:../architecture/*',
-  '--external:../reading.js*','--external:../sky-frame.js','--external:../taiwan-sky.js',
+  '--external:./lunar.min.js*','--external:../reading.js*','--external:../sky-frame.js','--external:../taiwan-sky.js',
   '--banner:js=/* Generated from city/flight/mission.js by checks/island/flight-assets.mjs */','mission.js']);
 for(const name of ['../taiwan-sky.js','../../vendor/three.module.js','../architecture/sites.js','../sky-frame.js'])
   assert.ok(js.includes(name),'Missing external import '+name);
 assert.ok(!js.includes('class WebGLRenderer'));
 emit('mission.min.js',js);
 emit('flight.min.css',execFileSync(build,[...option,'flight.css']));
+
+const leg=execFileSync(build,[...option,'--format=esm','--bundle','--external:../../vendor/*','--external:../architecture/*',
+  '--external:../reading.js*','--external:../sky-frame.js','--external:../taiwan-sky.js',
+  '--banner:js=/* Generated from city/flight/lunar.js by checks/island/flight-assets.mjs */','lunar.js']);
+assert.ok(js.includes('import("./lunar.min.js?'));
+for(const path of ['astronomy-sky-2.1.19.js','../taiwan-sky.js','../../vendor/three.module.js'])
+  assert.ok(leg.includes(path),'Moon module was missing '+path);
+emit('lunar.min.js',leg);
+emit('lunar.min.css',execFileSync(build,[...option,'lunar.css']));

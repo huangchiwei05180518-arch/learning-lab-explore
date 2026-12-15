@@ -33,9 +33,10 @@ export function flightView(host,assets,studyAssets){
   // Retain the common street geometry only once. Charge the temporary
   // catalogue decode and the geometry builder's high-water mark at start.
   const tableBytes=assets.rows?assets.rows.length*16*8:0;
+  let cargo=[],working=0;
   function account(extra=0){
     const cost=target.width*target.height*8+tableBytes+extra;
-    studyAssets([owned,sky.sky],false,cost,'flight');
+    studyAssets([owned,sky.sky,...cargo],false,cost+working,'flight');
   }
   function resize(){
     const w=canvas.clientWidth,h=canvas.clientHeight;
@@ -201,6 +202,8 @@ export function flightView(host,assets,studyAssets){
     studyAssets(null,false,0,'flight');
   }
   return {render,dispose,resize,
+    lunar:{camera,renderer,earth:sky.earth,fog:sky.fog,
+      record(roots,bytes=0){cargo=roots;working=bytes;if(!gone)account();}},
     get moving(){return Math.abs(currentYaw-yaw)+Math.abs(currentTilt-tilt)>.001||windowMix!==windowTarget;},
     pan(dx,dy){yaw+=dx;tilt=clamp(tilt+dy,-1.157,1.673);},
     home(){yaw=tilt=0;},

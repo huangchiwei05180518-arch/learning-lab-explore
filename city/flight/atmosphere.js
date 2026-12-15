@@ -264,5 +264,5 @@ export function makeSky({image,rows,reference},target){
     if(image){earth.dispose();image.close();}
     sky.clear();
   }
-  return {sky,update,dispose,reference};
+  return {sky,update,dispose,reference,earth,fog};
 }
