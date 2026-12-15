@@ -1,20 +1,20 @@
 {
   "scope": "Local Chromium viewport, gzip level 6, bytes",
   "physicalDevice": null,
-  "base": "a53dc92923c957638eab5687d436b53bbfdea700",
+  "base": "805b559bdabfe93631f94f0f1f545c07fa9c694e",
   "site": {
-    "changed": 2,
-    "bytes": 69231,
-    "net": 7,
-    "largest": 40759,
-    "name": "city/city.css"
+    "changed": 35,
+    "bytes": 515552,
+    "net": 100219,
+    "largest": 58941,
+    "name": "city/walk.js"
   },
   "streets": {
     "fire": {
       "initial": {
         "requests": 101,
-        "gzip": 850154,
-        "decoded": 3132291
+        "gzip": 850177,
+        "decoded": 3132362
       },
       "district": {
         "requests": 7,
@@ -26,8 +26,8 @@
     "mall": {
       "initial": {
         "requests": 101,
-        "gzip": 850154,
-        "decoded": 3132291
+        "gzip": 850177,
+        "decoded": 3132362
       },
       "district": {
         "requests": 8,
@@ -39,8 +39,8 @@
     "civic": {
       "initial": {
         "requests": 101,
-        "gzip": 850154,
-        "decoded": 3132291
+        "gzip": 850177,
+        "decoded": 3132362
       },
       "district": {
         "requests": 7,
@@ -52,8 +52,8 @@
     "market": {
       "initial": {
         "requests": 101,
-        "gzip": 850154,
-        "decoded": 3132291
+        "gzip": 850177,
+        "decoded": 3132362
       },
       "district": {
         "requests": 5,
@@ -65,8 +65,8 @@
     "air": {
       "initial": {
         "requests": 101,
-        "gzip": 850154,
-        "decoded": 3132291
+        "gzip": 850177,
+        "decoded": 3132362
       },
       "district": {
         "requests": 9,
@@ -78,8 +78,8 @@
     "port": {
       "initial": {
         "requests": 101,
-        "gzip": 850154,
-        "decoded": 3132291
+        "gzip": 850177,
+        "decoded": 3132362
       },
       "district": {
         "requests": 7,
@@ -91,8 +91,8 @@
     "clinic": {
       "initial": {
         "requests": 101,
-        "gzip": 850154,
-        "decoded": 3132291
+        "gzip": 850177,
+        "decoded": 3132362
       },
       "district": {
         "requests": 7,
@@ -104,8 +104,8 @@
     "farm": {
       "initial": {
         "requests": 101,
-        "gzip": 850154,
-        "decoded": 3132291
+        "gzip": 850177,
+        "decoded": 3132362
       },
       "district": {
         "requests": 8,
@@ -117,8 +117,8 @@
     "grid": {
       "initial": {
         "requests": 101,
-        "gzip": 850154,
-        "decoded": 3132291
+        "gzip": 850177,
+        "decoded": 3132362
       },
       "district": {
         "requests": 7,
@@ -130,8 +130,8 @@
     "wafer": {
       "initial": {
         "requests": 101,
-        "gzip": 850154,
-        "decoded": 3132291
+        "gzip": 850177,
+        "decoded": 3132362
       },
       "district": {
         "requests": 8,
@@ -143,8 +143,8 @@
     "metro": {
       "initial": {
         "requests": 101,
-        "gzip": 850154,
-        "decoded": 3132291
+        "gzip": 850177,
+        "decoded": 3132362
       },
       "district": {
         "requests": 6,
@@ -156,8 +156,8 @@
     "rail": {
       "initial": {
         "requests": 101,
-        "gzip": 850154,
-        "decoded": 3132291
+        "gzip": 850177,
+        "decoded": 3132362
       },
       "district": {
         "requests": 5,
@@ -169,8 +169,8 @@
     "shuttle": {
       "initial": {
         "requests": 101,
-        "gzip": 850154,
-        "decoded": 3132291
+        "gzip": 850177,
+        "decoded": 3132362
       },
       "district": {
         "requests": 7,
@@ -182,8 +182,8 @@
     "rail-shuttle": {
       "initial": {
         "requests": 101,
-        "gzip": 850154,
-        "decoded": 3132291
+        "gzip": 850177,
+        "decoded": 3132362
       },
       "district": {
         "requests": 9,
@@ -200,8 +200,8 @@
     "physics": {
       "initial": {
         "requests": 101,
-        "gzip": 850154,
-        "decoded": 3132291
+        "gzip": 850177,
+        "decoded": 3132362
       },
       "district": {
         "requests": 3,
@@ -213,8 +213,8 @@
     "museum": {
       "initial": {
         "requests": 101,
-        "gzip": 850154,
-        "decoded": 3132291
+        "gzip": 850177,
+        "decoded": 3132362
       },
       "district": {
         "requests": 3,
@@ -226,8 +226,8 @@
     "art-gallery": {
       "initial": {
         "requests": 101,
-        "gzip": 850154,
-        "decoded": 3132291
+        "gzip": 850177,
+        "decoded": 3132362
       },
       "district": {
         "requests": 3,
@@ -241,29 +241,29 @@
     "route": "health",
     "cycles": 3,
     "peak": {
-      "ms": 23395.1,
+      "ms": 17198,
       "phase": "study",
       "id": "clinic",
-      "x": -25.1221,
-      "z": 7.4983,
-      "total": 16784420,
+      "x": -24.9243,
+      "z": 7.537,
+      "total": 16455564,
       "base": 5737748,
-      "local": 4847496,
+      "local": 4518640,
       "far": 218640,
       "near": 5980536,
       "build": 0,
       "glAtlas": 2773716,
-      "glBuffer": 2720453,
-      "js": 34229670,
-      "study": 4847496,
-      "glStudy": 91568
+      "glBuffer": 3608221,
+      "js": 43167161,
+      "study": 4518640,
+      "glStudy": 974756
     },
     "exchanges": 6,
     "releases": 7,
-    "events": 166,
-    "heap": 46778210,
-    "frame_heap": 46778210,
-    "event_heap": 46771138,
-    "rss": 193863680
+    "events": 165,
+    "heap": 46813748,
+    "frame_heap": 45756794,
+    "event_heap": 46813748,
+    "rss": 200839168
   }
 }

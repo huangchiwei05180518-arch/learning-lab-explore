@@ -210,14 +210,16 @@ Chromium 390 × 844 CSS px、DPR 2、軟體 WebGL。首次進站無捲動，地�
 以瀏覽器模擬 320、390 和桌面視窗。未接實機手機，不能據此確認手機幀率、耗電、溫度或系統記憶體上限。
 
 
-### 觸控版複驗與修正
+### 第 8 批上線後複驗與修正
 
-正式站複驗時發現，手機進入醫院的人體模型後，街道的「下一步」與「互動」仍會蓋住模型。調整樣式的優先順序，進入展項就收起街道按鈕，離開後恢復。原來的教學、站點、走路控制和學習資料均未變更。
+正式站 390 px 觸控模擬時發現，進入醫院的人體模型後，街道的「下一步」與「互動」仍會蓋住模型。調整樣式的優先順序，進入展項就收起街道按鈕，離開後恢復。原來的教學、站點、走路控制和學習資料均未變更。
 
-- 以 a53dc92 為基準，網站只更新 CSS 和入口 HTML，兩檔共 69,231 B，淨增 7 B。相較 805b559，累計網站仍是 34 個檔案，507,335 B，淨增 100,055 B。
-- 本機冷啟動 850,154 B，醫院大廳追加 17,075 B。第一次主動操作人體模型時，既有模型與程式另載 2,018,931 B，未計入路過或進入醫院的載入量。詳見[本機載入量](proof/08-study-budget.json)。
+桌機另有一次在血流播放後報錯。測試讓第一幀的時間戳早於點擊 12 毫秒，重現了負進度導致曲線取樣失敗。現在起始進度至少為零，暫停後繼續也不會倒退。以 `health.py --early-frame` 模擬較早的一幀，常規測試仍用瀏覽器實際時間。
+
+- [觸控樣式修正](https://github.com/huangchiwei05180518-arch/learning-lab-explore/commit/1ed8056f519458199070bb7cbdfc73bc5f3ef5a8) 相較 a53dc92 的兩個網站檔案為 69,231 B，淨增 7 B。接續的血流修正更新按需載入的控制程式與入口版本，兩檔共 36,689 B，淨增 164 B。相較 805b559，整批網站共 35 個變更檔，515,552 B，淨增 100,219 B。
+- 修正後本機冷啟動 850,177 B，醫院大廳追加 17,075 B。第一次主動操作人體模型時，既有模型與程式另載 2,018,982 B，未計入路過或進入醫院的載入量。詳見[本機載入量](proof/08-study-budget.json)。
 - 1280、390、320 px 驗證血液循環與消化各四站、原地閱讀、離開與重開、知識卡與返回大廳。390 px 三次關閉模型後，197 個 WebGL 緩衝物件皆已回收。測試也涵蓋停用 WebGL、延遲與中斷載入、圖文備援及重試。
-- [醫院與番茄田三趟往返](proof/08-health-memory.json) 含四次開關人體模型，記錄 166 個事件。換區 6 次，都先釋放舊區。全程場景資產峰值 16,784,420 B（16.01 MiB）。
+- [醫院與番茄田三趟往返](proof/08-health-memory.json) 含四次開關人體模型，記錄 165 個事件。換區 6 次，都先釋放舊區。全程場景資產峰值 16,455,564 B（15.69 MiB），前次測試為 16,784,420 B（16.01 MiB）。
 
 ## 搬動與擴建
 
@@ -313,6 +315,7 @@ python checks/island/interchange.py --width 390
 python checks/island/interchange.py --width 390 --bookmarks
 python checks/island/interchange.py --width 390 --through --proof /tmp/interchange.json
 python checks/island/health.py --width 390
+python checks/island/health.py --width 1280 --early-frame
 python checks/island/health.py --width 390 --extra
 python checks/island/field.py --smoke --width 320 --dpr 1
 python checks/island/field.py --route transport

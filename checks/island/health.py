@@ -49,7 +49,7 @@ STATUS='.city-study-controls [role=status]'
 DETAIL='.city-study-detail'
 
 
-def test(b,url,width,software,dest):
+def test(b,url,width,software,dest,early_frame=False):
     errors=[]
     page=new_page(b,url,width,errors,2 if width==390 else 1,PROBE)
     choose(page,'hospital','clinic')
@@ -116,7 +116,26 @@ def test(b,url,width,software,dest):
     assert not page.locator('.city-body-preview').get_attribute('src')
     click('跟著血液走一圈')
     ready()
-    click('看血流方向')
+    if early_frame:
+        # A click can land after the rendering frame has already begun. Only
+        # replace the timestamp for callbacks requested in this click task.
+        play=page.locator('.city-study-controls').get_by_text('看血流方向',exact=True)
+        invoked=play.evaluate("""button=>{
+            const request=window.requestAnimationFrame;
+            const start=performance.now()-12;
+            let calls=0;
+            window.requestAnimationFrame=callback=>{
+                calls++;
+                return request.call(window,()=>callback(start));
+            };
+            try { button.click(); } finally { window.requestAnimationFrame=request; }
+            return calls;
+        }""")
+        assert invoked>0
+        settle(page)
+        assert not errors,errors
+    else:
+        click('看血流方向')
     page.wait_for_timeout(180)
     click('暫停血流')
     click('下一站')
@@ -369,6 +388,7 @@ if __name__=='__main__':
     parser.add_argument('--software',action='store_true')
     parser.add_argument('--captures',type=Path)
     parser.add_argument('--extra',action='store_true')
+    parser.add_argument('--early-frame',action='store_true',help='Start blood flow in a frame already 12 ms old')
     parser.add_argument('--slow',action='store_true',help='Check a delayed first study module')
     args=parser.parse_args()
     with server() as url,sync_playwright() as driver:
@@ -383,4 +403,4 @@ if __name__=='__main__':
                 original_body(b,url,args.width)
                 field_photos(b,url,args.width)
             else:
-                test(b,url,args.width,args.software,args.captures)
+                test(b,url,args.width,args.software,args.captures,args.early_frame)

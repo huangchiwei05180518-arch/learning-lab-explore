@@ -143,7 +143,8 @@ export function humanStudy({viewport,controls,reading,makeButton,focusStage,stud
     const started=performance.now()-progress*3200;
     function tick(now){
       if(!playing)return;
-      progress=Math.min((now-started)/3200,1);
+      // A frame timestamp can precede the click. Never rewind on resume.
+      progress=Math.min(1,Math.max(progress,(now-started)/3200));
       view?.follow(step,progress);
       if(progress<1)frame=requestAnimationFrame(tick);
       else{stop();button.textContent='重看血流方向';}
