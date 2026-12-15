@@ -8,5 +8,66 @@ const washPhotos={
  tomato:{src:'assets/pesticide-tomatoes.jpg',alt:'帶有蒂頭的番茄實拍',caption:'番茄表面與蒂頭實拍。',credit:'Ivan Timov · CC0 ↗',url:'https://commons.wikimedia.org/wiki/File:Healthy_Vegetables_(Unsplash).jpg'},
  berry:{src:'assets/pesticide-strawberries.jpg',alt:'保留綠色蒂頭的草莓實拍',caption:'草莓實拍：清洗時先保留蒂頭。',credit:'MartinThoma · CC0 ↗',url:'https://commons.wikimedia.org/wiki/File:Strawberries-1.jpg'}
 };
-function updateWashPhoto(key){const p=washPhotos[key];document.getElementById('washPhoto').setAttribute('src',p.src);document.getElementById('washPhoto').setAttribute('alt',p.alt);document.getElementById('washPhotoLink').setAttribute('href',p.src);document.getElementById('washPhotoCaption').textContent=p.caption;document.getElementById('washPhotoCredit').textContent=p.credit;document.getElementById('washPhotoCredit').setAttribute('href',p.url)}
+const washFigure = document.getElementById('washFigure');
+const washPhoto = document.getElementById('washPhoto');
+const washLink = document.getElementById('washPhotoLink');
+const washCredit = document.getElementById('washPhotoCredit');
+const washRecovery = document.createElement('div');
+const washOriginal = document.createElement('a');
+washRecovery.id = 'washRecovery';
+washRecovery.hidden = true;
+washRecovery.setAttribute('role', 'status');
+washOriginal.target = '_blank';
+washOriginal.rel = 'noopener';
+washOriginal.textContent = '開啟原圖';
+washRecovery.append('照片載入失敗。', washOriginal);
+washLink.after(washRecovery);
+
+function focusWashRecovery(src, previous) {
+  if (!washRecovery.hidden && washOriginal.href === src &&
+      (document.activeElement === document.body || previous.contains(document.activeElement)))
+    washOriginal.focus();
+}
+function settleWashPhoto() {
+  // An earlier request can finish after the reader has changed the selection.
+  if (!washPhoto.complete || washPhoto.currentSrc !== washLink.href) return;
+  const failed = !washPhoto.naturalWidth;
+  const frame = washPhoto.closest('.pilot-media-frame') || washLink;
+  if (failed && frame.contains(document.activeElement)) {
+    const url = washLink.href;
+    requestAnimationFrame(() => focusWashRecovery(url, frame));
+  }
+  washRecovery.hidden = !failed;
+  washFigure.dataset.washStatus = failed ? 'error' : 'ready';
+  washFigure.setAttribute('aria-busy', 'false');
+}
+washPhoto.addEventListener('load', settleWashPhoto);
+washPhoto.addEventListener('error', settleWashPhoto);
+document.addEventListener('close', ({target: dialog}) => {
+  if (dialog.matches?.('.pilot-image-dialog:not([open])'))
+    focusWashRecovery(dialog.querySelector('img')?.src, dialog);
+}, true);
+document.addEventListener('error', ({target: image}) => {
+  if (image.matches?.('.pilot-image-dialog img') && image.src === washLink.href)
+    image.classList.add('wash-original-missing');
+}, true);
+
+function updateWashPhoto(key) {
+  const photo = washPhotos[key];
+  const retry = washFigure.dataset.washStatus === 'error';
+  // Replace stale pixels with the selected photo's own preview before changing its credit.
+  washFigure.dataset.washCurrent = key;
+  washFigure.dataset.washStatus = 'loading';
+  washFigure.setAttribute('aria-busy', 'true');
+  washRecovery.hidden = true;
+  washPhoto.alt = photo.alt;
+  washLink.href = washOriginal.href = photo.src;
+  washLink.setAttribute('aria-label', '放大圖片：' + photo.alt);
+  document.getElementById('washPhotoCaption').textContent = photo.caption;
+  washCredit.textContent = photo.credit;
+  washCredit.href = photo.url;
+  if (retry || washPhoto.getAttribute('src') !== photo.src) washPhoto.src = photo.src;
+  else settleWashPhoto();
+}
+updateWashPhoto('tomato');
 for(const [kind,data] of [['report',reports],['wash',washes]])document.querySelectorAll(`[data-${kind}]`).forEach(b=>b.onclick=()=>{const key=b.dataset[kind];pressed(`data-${kind}`,key);document.getElementById(kind+'Title').textContent=data[key][0];document.getElementById(kind+'Text').textContent=data[key][1];if(kind==='wash')updateWashPhoto(key)});
