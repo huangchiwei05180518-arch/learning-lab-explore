@@ -127,6 +127,8 @@ def links(browser,url,width,dest=None):
     result=page.locator('#found-guide-knowledge-city')
     result.wait_for()
     assert '知識島嶼' in result.inner_text()
+    icon='link[rel="icon"][href^="data:image/svg+xml,"]'
+    assert page.locator(icon).count()==1
     if dest:
         dest.mkdir(exist_ok=True,parents=True)
         page.screenshot(path=dest/f'{width}-search.png')
@@ -137,7 +139,6 @@ def links(browser,url,width,dest=None):
     assert '扇形車庫' not in page.locator('body').inner_text()
     # Pages is mounted below the host root. Chromium's implicit request
     # for /favicon.ico would reach a different site and return a 404.
-    icon='link[rel="icon"][href^="data:image/svg+xml,"]'
     assert page.locator(icon).count()==1
     page.goto(root+'/knowledge-island/world.html')
     page.locator('#world-county').select_option('B')
