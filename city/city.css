@@ -439,3 +439,18 @@ body:has(.scene.scene-expanded){overflow:hidden}
   .viewer.walking #plaza span{display:none}
   .viewer.walking #plaza{font-size:.84rem}
 }
+
+/* Allow for the header, 44px controls, wrapped organ rows and load status
+   from the first click, even on a slow module fetch. No space while walking. */
+#city-study-controls[data-study="human"]{--body-panel:18.125em;min-height:var(--body-panel)}
+@media(max-width:760px){
+  #city-study-controls[data-study="human"]{--body-panel:21.25em}
+}
+@media(max-width:374px){
+  #city-study-controls[data-study="human"]{--body-panel:26.125em}
+}
+.scene:is(:fullscreen,.scene-expanded) #city-study-controls[data-study="human"]{min-height:min(44dvh,var(--body-panel))}
+#city-study-controls[data-study="human"]:not(:has(.city-study-controls))::after{
+  content:"";display:block;margin:1.25em 1em;height:9em;border-radius:6px;
+  background:repeating-linear-gradient(to bottom,#dbe5dc 0 2.6em,transparent 2.6em 3.2em);
+}

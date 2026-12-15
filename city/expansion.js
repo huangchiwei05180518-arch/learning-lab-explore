@@ -675,7 +675,7 @@ export function createCityExpansion({go,showDialog,getEngine,observationEntry,in
     ++launchId;
     const opener=studyOpener;studyOpener=null;
     currentStage?.deactivate();currentStage=null;activeStudy=null;
-    viewport.hidden=true;controls.hidden=true;
+    viewport.hidden=true;controls.hidden=true;delete controls.dataset.study;
     viewer.classList.remove('city-studying','city-eyepiece');
     byId('world').hidden=!getEngine();
     byId('view-poster').hidden=!!getEngine();
@@ -702,6 +702,7 @@ export function createCityExpansion({go,showDialog,getEngine,observationEntry,in
     stopButton.textContent='回到原處';
     activeStudy=kind;const id=++launchId;
     status.textContent='正在準備展項…';
+    controls.dataset.study=kind;
     viewport.hidden=false;controls.hidden=false;viewer.classList.add('city-studying');
     byId('world').hidden=true;byId('view-poster').hidden=true;
     getEngine()?.pause(true);onState();stopButton.focus({preventScroll:true});

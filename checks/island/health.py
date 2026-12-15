@@ -172,6 +172,40 @@ def test(b,url,width,software,dest):
     page.close()
 
 
+def slow_controls(b,url,width):
+    errors=[]
+    page=new_page(b,url,width,errors,2 if width==390 else 1)
+    choose(page,'hospital','clinic')
+    page.locator('#viewer').scroll_into_view_if_needed()
+    original=pose(page)
+    before=[]
+    def measure():
+        return page.evaluate("""()=>{
+           const node=document.querySelector('#city-study-controls');
+           const box=node.getBoundingClientRect();
+           const next=document.querySelector('.hall-directory').getBoundingClientRect();
+           return [box.height,next.top+scrollY];
+        }""")
+    def delay_module(req):
+        # Delay long enough that unexpected movement counts as a layout shift.
+        page.wait_for_timeout(750)
+        before.append(measure())
+        req.continue_()
+    page.route('**/city/human-study.js*',delay_module)
+    act(page,'e')
+    page.wait_for_function("s=>document.querySelector(s)?.textContent.includes('拖曳')",arg=STATUS)
+    settle(page)
+    after=measure()
+    assert len(before)==1 and before[0][0]>200
+    assert all(abs(x-y)<1 for x,y in zip(before[0],after)),(width,before,after)
+    assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
+    page.locator(CLOSE).click()
+    assert page.locator('#city-study-controls').is_hidden() and pose(page)==original
+    assert not errors,errors
+    print('OK delayed controls, space reserved',width,before[0],after,flush=True)
+    page.close()
+
+
 def interruption(b,url,width,software):
     errors=[]
     page=new_page(b,url,width,errors,2 if width==390 else 1,PROBE)
@@ -333,12 +367,15 @@ if __name__=='__main__':
     parser.add_argument('--software',action='store_true')
     parser.add_argument('--captures',type=Path)
     parser.add_argument('--extra',action='store_true')
+    parser.add_argument('--slow',action='store_true',help='Check a delayed first study module')
     args=parser.parse_args()
     with server() as url,sync_playwright() as driver:
         flags=['--use-angle=swiftshader','--enable-unsafe-swiftshader','--disable-dev-shm-usage']
         if args.software:flags.append('--disable-webgl')
         with driver.chromium.launch(headless=True,executable_path=os.getenv('CHROMIUM') or shutil.which('chromium'),args=flags) as b:
-            if args.extra:
+            if args.slow:
+                slow_controls(b,url,args.width)
+            elif args.extra:
                 lost_district(b,url,args.width)
                 interruption(b,url,args.width,args.software)
                 original_body(b,url,args.width)
