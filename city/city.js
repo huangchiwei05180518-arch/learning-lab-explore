@@ -24,6 +24,7 @@ const $=id=>document.getElementById(id);
 const viewer=$('viewer'),canvas=$('world'),poster=$('view-poster'),markers=$('markers');
 const walkButton=$('walk'),plaza=$('plaza'),nearButton=$('near-action'),pad=viewer.querySelector('.pad');
 const biaLook=$('bia-look'),biaPin=$('bia-machine-pin');
+const directionButton=$('rail-direction');
 const railButton=$('rail-action'),railLive=$('rail-live'),railControls=$('rail-controls'),campusWay=$('campus-wayfinding');
 const busView=document.createElement('button');
 busView.id='shuttle-view';busView.type='button';busView.hidden=true;
@@ -136,9 +137,18 @@ const returnToEntry=$('return-to-entry');
 // The map and return controls keep their position when flight becomes
 // unavailable under a roof. Keep the keyboard order identical.
 $('city-map-toggle').after(returnToEntry);
-returnToEntry.addEventListener('click',()=>visitPlace(entry));
+returnToEntry.addEventListener('click',()=>{
+  if(state.inRoom){
+    if(engine?.leaveRoom())canvas.focus({preventScroll:true});
+  }else visitPlace(entry);
+});
 function showState(next){
   state=next;
+  // A direct experiment link can start before the lab's lazy shell arrives.
+  // Hand the reader the same article fallback if that separate request fails.
+  if(next.roomUnavailable&&next.inRoom==='physics'&&cameraMode){
+    exitLab(false);openDialog('physics');return;
+  }
   const rail=next.rail, roadRide=next.shuttle, aboard=rail?.aboard||roadRide?.aboard;
   const railNote=rail?.phase==='platform'?'已到月台。按「候車」，等列車進站。'
     :rail?.phase==='riding'?'列車行駛中，下一站：'+stationName(rail.to)
@@ -152,10 +162,17 @@ function showState(next){
   setText(busView,roadRide?.interior?'看車外':'到車內');
   const rideAction=rail?.action||roadRide?.action, transitNote=railNote||(roadRide?shuttleNote(roadRide):'');
   railButton.hidden=!rideAction||!!cameraMode;
+  const busName=id=>shuttleStops.find(s=>s.id===id)?.name;
+  directionButton.hidden=(!next.connection&&!rail?.alternate&&!roadRide?.alternate)||!!cameraMode;
+  if(next.connection)directionButton.setAttribute('aria-keyshortcuts','E');
+  else directionButton.removeAttribute('aria-keyshortcuts');
+  if(roadRide?.phase==='ready')railButton.dataset.to='往'+busName(roadRide.to);
+  else delete railButton.dataset.to;
+  setText(directionButton,next.connection?next.connection:roadRide?.alternate?'搭往'+busName(roadRide.alternate):rail?.alternate?'改往'+stationName(rail.alternate):'');
   setText(railButton,rideAction||'');
   setText(railLive,transitNote);
   railLive.hidden=!transitNote;
-  railControls.hidden=railButton.hidden&&railLive.hidden;
+  railControls.hidden=railButton.hidden&&railLive.hidden&&directionButton.hidden;
   const room=rooms[state.hall],overview=state.mode==='overview';
   // The market shares an observation source with the clothing shop, but
   // owns its map entry. Use the arrival, never the URL or a passing vehicle.
@@ -166,7 +183,8 @@ function showState(next){
   }
   if(overview)entry='walk';
   else if(!next.flying&&!aboard&&placeIds.has(here))entry=here;
-  returnToEntry.hidden=focused||overview||!engine||!!aboard||!!cameraMode||expansion.active;
+  setText(returnToEntry,next.inRoom?'出館':'回到入口');
+  returnToEntry.hidden=!!next.door||focused||overview||!engine||!!aboard||!!cameraMode||expansion.active;
   const insideSports=Boolean(next.sports&&next.sports!=='入口外');
   const sportsGuide=$('sports-floor-guide');
   if(sportsGuide){
@@ -180,14 +198,15 @@ function showState(next){
   // Reserve the final two-line note and header as soon as a destination
   // is chosen. A slow room import must not move the camera under a finger.
   const waiting=(booting&&next.mode==='still'&&siteFor.has(here))||(next.arriving&&!next.guiding);
-  const guided=!overview&&!next.flying&&!aboard&&!cameraMode&&!expansion.active&&
+  const guided=!next.inRoom&&!overview&&!next.flying&&!aboard&&!cameraMode&&!expansion.active&&
     (waiting||next.roomUnavailable||!$('building-visit').hidden);
-  if(lead)setText(lead,guided?walkLead:originalLead);
+  if(lead)setText(lead,!engine&&!booting?'圖文備援｜3D 未載入。點選場館或開啟地圖直達，再點展項操作。'
+    :guided?walkLead:originalLead);
   const learned=!cameraMode&&!expansion.active&&next.arrival;
   const wayNote=learned||((!cameraMode&&!expansion.active&&(readingNote(next.readingNook)||fireLookoutNote(next.fireLookout)||museumShadowNote(next.museumShadow)))||previousWay);
   readingDock.hidden=!engine||!!cameraMode||expansion.active||next.readingNook!=='read';
   campusWay.classList.toggle('market-note',!!(next.market||next.court));
-  const cue=wayNote||(guided?(next.roomUnavailable?'可以先按「觀察」閱讀，或重試載入室內。':
+  const cue=(next.door?'往前走或按下方按鈕進館。':'')||wayNote||(guided?(next.roomUnavailable?'可以先按「觀察」閱讀，或重試載入室內。':
     waiting?'正在準備室內導覽，載入後可以跟著走。':next.guiding?'沿著走道前進，隨時可以停下來。':
     touchGuide?'按「下一步」跟著走，也能用箭頭自由探索。':'按 F 跟著走，也能用方向鍵自由探索。'):'');
   campusWay.classList.toggle('guided',!!(guided||learned));
@@ -203,16 +222,17 @@ function showState(next){
   setText(flightToggle,next.flying?'降落':'飛行');
   const porch=shadowReady();
   const gymAction=next.sportsAction&&!cameraMode;
-  nearButton.hidden=(!state.near&&!porch&&!gymAction)||!!cameraMode;
+  nearButton.hidden=(!state.near&&!next.door&&!porch&&!gymAction)||!!cameraMode;
   nearButton.disabled=queuedPhysics;
   if(next.sportsAction==='bia')nearButton.setAttribute('aria-haspopup','dialog');else nearButton.removeAttribute('aria-haspopup');
-  if(gymAction)setText(nearButton,next.sportsAction==='bia'?'試測身體組成':next.sportsAction==='basket'?(next.sportsCharging?'放開出手':'按住投籃'):next.sportsAction.includes('Entry')?'下水':'上岸');
+  if(next.door)setText(nearButton,'進入'+rooms[next.door].name);
+  else if(gymAction)setText(nearButton,next.sportsAction==='bia'?'試測身體組成':next.sportsAction==='basket'?(next.sportsCharging?'放開出手':'按住投籃'):next.sportsAction.includes('Entry')?'下水':'上岸');
   else if(porch)setText(nearButton,'試皮影');
   else if(state.near)setText(nearButton,queuedPhysics?'正在載入 3D 實驗室…':rooms[state.near].action);
   const civicInside=civicRoomById.get(next.civicRoom);
   const bay=next.fireZone==='車庫';
-  const locationName=overview?'中央廣場':next.sports?'體育館・'+next.sports:room?room.name+'・'+room.room:next.stationIndoor?'知識島嶼站・候車大廳':next.hospital?'教學醫院・衛教大廳':campRoomCopy[next.campIndoor]?campRoomCopy[next.campIndoor].label:civicInside?(expansion.place?.name||'市政街')+'・'+(next.fireZone||next.civicZone||civicInside.name):next.liftStop?'商場・電梯':next.indoors==='mall-passage'?'商場共用走廊':next.indoors==='cinema-booth'?'電影院・放映室':next.indoors==='mall-balcony'?'商場・二樓迴廊':next.indoors==='cinema-upper'?'二樓電影院':next.indoors==='cinema-stairs'?'商場樓梯':next.mode==='still'&&next.district==='cinema'?'電影院・2樓':next.power==='observation'?'電力教學站・觀察區':next.power==='hall'?'電力教學站・室內':next.wafer==='observation'?'晶圓學習館・對準與曝光':next.wafer==='hall'?'晶圓學習館・教學流水線':next.pier==='service'?'客運棧橋・公共等候棚':next.pier==='lookout'?'客運棧橋・觀海點':next.pier==='ramp'?'客運棧橋・岸側坡道':next.aviation==='landside'?'航空交通區・公共等候室':next.aviation==='waiting'?'航空交通區・等候點':next.aviation==='door'?'航空交通區・航廈外門':next.court==='observe'?'市場後小院':next.court||next.market==='hub'||next.market==='entry'?'鄰里市場':next.publicRest==='inside'?'站前休息區':expansion.place?.name||(next.shoreRoute?'港灣步道':'城市步道');
-  const locationDetail=next.flying?'飛行中':next.ocean;
+  const locationName=overview?'中央廣場':next.changing?next.changing:next.door?rooms[next.door].name+'・門口':next.sports?'體育館・'+next.sports:room?room.name+'・'+room.room:next.stationIndoor?'知識島嶼站・候車大廳':next.hospital?'教學醫院・衛教大廳':campRoomCopy[next.campIndoor]?campRoomCopy[next.campIndoor].label:civicInside?(expansion.place?.name||'市政街')+'・'+(next.fireZone||next.civicZone||civicInside.name):next.liftStop?'商場・電梯':next.indoors==='mall-passage'?'商場共用走廊':next.indoors==='cinema-booth'?'電影院・放映室':next.indoors==='mall-balcony'?'商場・二樓迴廊':next.indoors==='cinema-upper'?'二樓電影院':next.indoors==='cinema-stairs'?'商場樓梯':next.mode==='still'&&next.district==='cinema'?'電影院・2樓':next.power==='observation'?'電力教學站・觀察區':next.power==='hall'?'電力教學站・室內':next.wafer==='observation'?'晶圓學習館・對準與曝光':next.wafer==='hall'?'晶圓學習館・教學流水線':next.pier==='service'?'客運棧橋・公共等候棚':next.pier==='lookout'?'客運棧橋・觀海點':next.pier==='ramp'?'客運棧橋・岸側坡道':next.aviation==='landside'?'航空交通區・公共等候室':next.aviation==='waiting'?'航空交通區・等候點':next.aviation==='door'?'航空交通區・航廈外門':next.court==='observe'?'市場後小院':next.court||next.market==='hub'||next.market==='entry'?'鄰里市場':next.publicRest==='inside'?'站前休息區':expansion.place?.name||(next.shoreRoute?'港灣步道':'城市步道');
+  const locationDetail=next.flying?'飛行中':next.subway==='B1'?'地下月台 B1':next.subway||next.ocean;
   const stationLocation=next.district==='island-station'&&!next.flying?'知識島嶼站・'+(next.stationZone||'站前廣場'):'';
   setText(locationLabel,roadRide?.aboard?'教學接駁・'+(shuttleStops.find(s=>s.id===roadRide.to)?.name||''):aboard?(rail.island?'島內線・':'捷運・')+stationName(rail.at):next.busStop>=0?(next.publicRest==='inside'?'站前休息區':'教學接駁・'+shuttleStops[next.busStop].name):(!next.sports&&stationLocation)||(locationDetail?locationName+'・'+locationDetail:locationName));
   const touch=matchMedia('(pointer:coarse)').matches;
@@ -227,17 +247,21 @@ function showState(next){
       :next.indoors?'後方門框接共用走廊，原門可回街。用方向鍵移動，也可拖曳環視。'
       :next.hospital?'大廳中央是人體展示。看完轉身，沿金黃箭頭走原門回街道。'
       :next.district==='hospital'?'沿青綠標線直走，穿過正門進衛教大廳。'
-      :next.district==='metro-centre'&&!rail?'虛構捷運教學線。往前沿地面步道走到青綠色候車區；腳下靠軌道的黃線請勿跨越。'
+      :next.district?.startsWith('metro-')&&!rail?(next.subway==='B1'?'青綠色地標是候車區，沿出口指標上樓回街道。':'沿樓梯往下走到 B1 月台，或跟著下一步進站。')
       :next.wafer==='hall'||next.wafer==='observation'?'走近地面編號操作設備，完成後循原門回街道。'
       :next.shoreRoute?'沿青綠標線走到客運棧橋；循金黃標線可走回市中心站街側。'
       :expansion.place?.observations?.length?'點眼前的生物或開啟觀察選單。用箭頭移動，連按兩下空白鍵起飛。'
       :touch?'拖曳轉向，長按箭頭移動。連按兩下前進並按住可衝刺。':'方向鍵走動與轉向，A、D 可側移。連按兩下 W 或 ↑ 並按住可衝刺。')
     :'圖像導覽・點展項可在原處操作與閱讀。');
+  if(engine&&next.inRoom&&next.roomUnavailable){
+    poster.src='city/'+room.image+'.webp';poster.alt=room.alt;
+    poster.hidden=false;canvas.hidden=true;
+  }
   if(!engine){
     const visual=expansion.fallback;
-    poster.classList.toggle('station-poster',next.district==='hospital'||next.district==='island-station'||next.district?.startsWith('metro-')||next.district==='aviation-terminal'||next.district==='passenger-pier'||next.district==='wafer-hall'||next.district==='power-hall');
-    poster.src=state.hall==='sports'?'/learning-lab-explore/city/sports-cover.svg':visual?.src||'city/'+(room?room.image:'park')+'.webp';
-    poster.alt=visual?.alt||(room?room.alt:'中央廣場左側是物理實驗樓，右側是博物館。');
+    poster.classList.toggle('station-poster',next.district==='hospital'||next.district?.startsWith('island-')||next.district?.startsWith('shuttle-')||next.district?.startsWith('metro-')||next.district==='aviation-terminal'||next.district==='passenger-pier'||next.district==='wafer-hall'||next.district==='power-hall');
+    poster.src=state.hall==='sports'?'/learning-lab-explore/city/sports-cover.svg':visual?.src||'city/'+(room?room.image:'campus')+'.webp';
+    poster.alt=visual?.alt||(room?room.alt:'中央廣場由左至右是物理實驗樓、美術館和博物館。');
   }
 }
 // Build the URL allowlist from the complete map, not unrelated exhibit IDs.
@@ -309,6 +333,11 @@ viewer.addEventListener('click',event=>{
     if(observation)expansion.openObservation(observation,canvas);
     else if(engine.pickLandmark?.(event.clientX,event.clientY))expansion.openAction(state.waferStation||state.district==='observatory'?canvas:undefined);
   }
+});
+directionButton.addEventListener('click',()=>{
+  if(state.connection){engine?.walkConnection();return;}
+  if(state.shuttle?.alternate){if(engine?.operateShuttle(true))canvas.focus({preventScroll:true});return;}
+  if(engine?.changeTrain())railButton.focus({preventScroll:true});
 });
 railButton.addEventListener('click',()=>{
   const alighting=(state.rail||state.shuttle)?.phase==='arrived';
@@ -552,9 +581,10 @@ function openBodyComposition(trigger){
   renderBodyComposition(body);
 }
 function openExhibit(id){
+  if(id==='art-gallery'){showShadow(nearButton);return;}
   if(id==='sports'){canvas.focus({preventScroll:true});return;}
   if(id==='physics' && booting){queuedPhysics=true;showState(state);return;}
-  if(id==='physics' && engine){enterLab();return;}
+  if(id==='physics' && engine&&!state.roomUnavailable){enterLab();return;}
   openDialog(id);
 }
 function openDialog(id){
@@ -577,14 +607,14 @@ function showDialog(id,title,trigger,hall=''){
 function shadowReady(){
   return !!engine&&!dialog.open&&!cameraMode&&!expansion.active&&!state.near&&state.museumShadow==='porch';
 }
-let clearShadowPuppet=null;
+let clearShadowPuppet=null,shadowDistance=3;
 function openShadow(){
   if(shadowReady())showShadow(nearButton);
 }
 function showShadow(trigger){
   const tmpl=$('city-shadow-template');
   if(!tmpl?.content)return;
-  showDialog('resource','皮影小試驗',trigger,'博物館・右側門廊');
+  showDialog('resource','皮影小試驗',trigger,state.hall==='art-gallery'?'美術館・光影展廳':'博物館・右側門廊');
   dialog.classList.add('city-shadow-dialog');
   const host=tmpl.content.firstElementChild.cloneNode(true);
   body.append(host);
@@ -593,7 +623,15 @@ function showShadow(trigger){
   // A finished import must never render into a later-opened exhibit.
   import('./shadow/mount.mjs?v=city-museum-shadow-1').then(({mountShadowPuppet})=>{
     if(!dialog.open||activeExhibit!=='resource'||body.firstElementChild!==host||!host.isConnected)return;
-    clearShadowPuppet=mountShadowPuppet(host);
+    const slider=host.querySelector('#city-shadow-distance');
+    slider.value=String(shadowDistance);
+    const update=()=>{
+      shadowDistance=Number(slider.value);
+      engine?.setShadowDistance(shadowDistance);
+    };
+    slider.addEventListener('input',update);
+    const unmount=mountShadowPuppet(host);
+    clearShadowPuppet=()=>{slider.removeEventListener('input',update);unmount();};
   }).catch(()=>{}); // the trusted static figure and three cases are already visible
 }
 nearButton.addEventListener('pointerdown',e=>{
@@ -616,6 +654,7 @@ nearButton.addEventListener('blur',()=>engine?.cancelSportsShot('button-key'));
 window.addEventListener('blur',()=>{for(const key of ['pointer','button-key','e'])engine?.cancelSportsShot(key);});
 window.addEventListener('keyup',e=>{if(e.key.toLowerCase()==='e')engine?.releaseSportsShot('e');});
 nearButton.onclick=e=>{
+  if(state.door){visitPlace(state.door);return;}
   if(state.sportsAction==='basket'){
     if(e.detail===0&&engine?.beginSportsShot('assistive'))engine.releaseSportsShot('assistive',.64);
     return;
@@ -625,12 +664,16 @@ nearButton.onclick=e=>{
   if(shadowReady())openShadow();else if(!dialog.open)openExhibit(state.near);
 };
 canvas.addEventListener('keydown',e=>{
+  if(state.connection&&e.key.toLowerCase()==='e'&&!e.repeat&&!e.altKey&&!e.ctrlKey&&!e.metaKey){
+    e.preventDefault();engine?.walkConnection();return;
+  }
   if(e.key.toLowerCase()==='e'&&!e.repeat&&!e.altKey&&!e.ctrlKey&&!e.metaKey&&state.sportsAction){
     e.preventDefault();if(state.sportsAction==='bia')openBodyComposition(canvas);else if(state.sportsAction==='basket')engine?.beginSportsShot('e');else engine?.operateSports();return;
   }
   if(e.key!=='Enter')return;
   if(state.sportsAction==='bia'){e.preventDefault();openBodyComposition(canvas);return;}
   if(state.rail?.action||state.shuttle?.action){e.preventDefault();railButton.click();}
+  else if(state.door){e.preventDefault();visitPlace(state.door);}
   else if(shadowReady()){e.preventDefault();openShadow();}
   else if(state.near){e.preventDefault();openExhibit(state.near);}
   else if(expansion.place){e.preventDefault();expansion.openAction(canvas);}
@@ -705,12 +748,11 @@ dialog.addEventListener('click',e=>{
   const r=dialog.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dialog.close();
 });
 function lose3D(previous){
-  if(!focused)document.querySelector('.city-title > p').textContent='點選場館或開啟地圖直達，再點展項操作。';
   engine=null;if(cameraMode)exitLab(false);canvas.hidden=true;poster.hidden=false;
   if(previous.shuttle?.aboard){
     // A lost graphics context must not leave somebody stranded in traffic.
     const bus=previous.shuttle,stop=bus.phase==='arrived'?bus.to:bus.stop;
-    previous={district:stop==='old'?'island-station':stop==='shops'?'shopping-centre':null};
+    previous={district:'shuttle-'+stop};
   }
   showState(previous.district?{mode:'still',hall:'plaza',district:previous.district,near:null}
     :rooms[previous.hall]?{mode:'still',hall:previous.hall,near:previous.hall}:{mode:'overview',hall:'plaza',near:null});
@@ -749,7 +791,7 @@ else if(saved?.mode==='still' && rooms[saved.hall])showState({mode:'still',hall:
     if(labSession)updateLab();
     if(dialog.open)engine.pause(true);
   }catch{lose3D(state);if(!interacted && saved?.mode==='walk') {
-    const hall=hallAt(saved.x,saved.z);if(rooms[hall])showState({mode:'still',hall,near:hall});
+    const hall=hallAt(saved.x,saved.z,saved.room);if(rooms[hall])showState({mode:'still',hall,near:hall});
   }}finally{
     booting=false;const wantsLab=queuedPhysics;queuedPhysics=false;showState(state);
     if(returnSnapshot){

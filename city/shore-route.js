@@ -4,7 +4,8 @@
 // meets the existing public pier ramp and has no connection to water or freight.
 import {landscape,terrainHeight} from './terrain.js?v=city-seabed-2';
 import {metroLine as line} from './architecture/sites.js';
-const apron=[[13,line.centreZ+.55],[13.25,line.centreZ],[17.45,line.centreZ],[17.45,51.5]];
+const [entryX]=line.entrances['metro-centre'],bend=line.centreZ+1.92;
+const apron=[[entryX,line.centreZ+.24],[entryX,bend],[10.45,bend],[10.45,51.5]];
 const points=[...apron.map(p=>line.world(...p)),[34,51.5],[45,55.4],[59,60.3],[95.7,60.3],[97,60.3]].map(p=>Object.freeze(p));
 export const shoreRoute=Object.freeze({
   points:Object.freeze(points), widths:Object.freeze([.42,.42,.42,1.05,1.05,1.05,1.05,.70]), city:points[0],port:[97,60.3]
@@ -39,7 +40,9 @@ export function shoreMarkHeight(x,z){
   // touch this finite route. Their actual surface heights are fixed below.
   if(x<=14.75&&z>=42.905&&z<=44.195)y=Math.max(y,.0875);
   if(x<=14.75&&z>=38.71&&z<=43.29)y=Math.max(y,.0545);
-  if(line.within(x,z,line.platform))y=Math.max(y,.115);
+  const [u,v]=line.local(x,z);
+  if((u>=5.538&&u<=11.21&&v>line.centreZ+1.28&&v<line.centreZ+2.576)||
+    (u>5.745&&u<8.12&&Math.abs(v-line.centreZ)<1.25))y=Math.max(y,.115);
   return y;
 }
 export function drawShoreRoute(surface){

@@ -117,7 +117,7 @@ function mapPanel(s,p){
     }
     soft(ink,0,1.468,0,1.798,1.489,.168,.105);
     soft(ivory,0,1.47,.084,1.687,1.328,.04,.068);
-    sign(p.name,0,2.021,.111,1.602,.221,0,deep,orange);
+    sign(p.name+[' · 轉火車','',' · 轉捷運'][p.i],0,2.021,.111,1.602,.221,0,deep,orange);
     for(const active of [false,true])part({channel:p.map.id,active},()=>{
       // Print the line already used by the ride. Keep the current and
       // following stop legible without opening another panel.

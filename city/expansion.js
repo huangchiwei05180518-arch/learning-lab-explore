@@ -103,7 +103,7 @@ export function createCityExpansion({go,showDialog,getEngine,observationEntry,in
   const mapContent=byId('city-map-content');
   const central=element('section',null,{class:'city-map-group'});
   const entrances=row();
-  entrances.append(visit('中央廣場','plaza'),visit('物理實驗樓','physics'),visit('博物館','museum'),visit('西側體育館','sports'),
+  entrances.append(visit('中央廣場','plaza'),visit('物理實驗樓','physics'),visit('美術館','art-gallery'),visit('博物館','museum'),visit('西側體育館','sports'),
     ...featuredDistricts.slice(1).map(id=>visit(districtById.get(id).name,id)));
   central.append(element('h3','廣場及周邊'),entrances);
   mapContent.append(central);
@@ -343,7 +343,7 @@ export function createCityExpansion({go,showDialog,getEngine,observationEntry,in
     return catalog?.destinations?.find(row=>row.id===place.id&&!row.searchHidden&&row.type==='scene');
   }
   function renderPlace(place,cinemaFallback=false){
-    if(place?.id==='island-station')panel.dataset.cityLandmark='island-station';
+    if(['island-station','island-sports'].includes(place?.id))panel.dataset.cityLandmark='island-station';
     else if(['aviation-terminal','passenger-pier','power-hall'].includes(place?.id))panel.dataset.cityLandmark=place.id;
     else if(['metro-centre','metro-campus'].includes(place?.id))panel.dataset.cityLandmark='metro-station';
     else delete panel.dataset.cityLandmark;
@@ -378,9 +378,9 @@ export function createCityExpansion({go,showDialog,getEngine,observationEntry,in
     if(place.id==='hospital')localActions.append(element('p',getEngine()?hospitalLobby.route:hospitalLobby.fallback,{class:'city-local-note'}));
     if(place.metro){
       localActions.append(element('p',getEngine()
-        ?'沿步道走到地面月台，在青綠色標記旁等車。看到「候車」就按一下。車停穩後按「上車」，再按「發車」。到站後先按「下車」，再離開月台。'
+        ?'從地面入口下樓到 B1，走到青綠色候車標記。看到「候車」就按一下。車停穩後按「上車」，再按「發車」。到站後先按「下車」，再沿出口標示上樓回到地面。'
         :'這是圖文版，不能搭車或步行。',{class:'city-local-note'}));
-      if(place.id==='metro-centre')localActions.append(element('p',getEngine()?'往客運棧橋：從站外街側沿青綠標線向南繞過軌道。回來跟金黃標線，不必搭車。':'從站外沿港灣步道可到客運棧橋。',{class:'city-local-note'}));
+      if(place.id==='metro-centre')localActions.append(element('p',getEngine()?'往客運棧橋：從地面入口沿青綠標線向南走。回來跟金黃標線，不必搭車。':'從站外沿港灣步道可到客運棧橋。',{class:'city-local-note'}));
       if(place.id==='metro-campus'&&!getEngine())localActions.append(element('p',plazaParallaxFallback,{class:'city-local-note'}));
       if(place.id==='metro-campus'&&!getEngine()){
         const b02=readButton('讀 B02',readingArticle,'開架閱覽角・B02');
@@ -403,6 +403,15 @@ export function createCityExpansion({go,showDialog,getEngine,observationEntry,in
       }
       if((place.id==='fire-station'||place.id==='police-station')&&!getEngine())
         localActions.append(element('p','這裡是虛構公共空間的圖文說明，不提供室內步行或現實服務。',{class:'city-local-note'}));
+      if(place.id.startsWith('shuttle-')){
+        const target={'shuttle-old':'island-station','shuttle-plaza':'plaza','shuttle-shops':'shopping-centre'}[place.id];
+        localPlaces.append(visit('去'+(districtById.get(target)?.name||'中央廣場'),target));
+        if(!getEngine())localActions.append(element('p','圖文版｜從橘色站牌辨認上車位置，這裡不能實際搭車。'));
+      }
+      if(place.id==='island-sports'){
+        localPlaces.append(visit('西側體育館','sports'));
+        if(!getEngine())localActions.append(element('p','圖文版｜地面火車連接知識島嶼站和體育館站。此處無法搭車。'));
+      }
       if(place.id==='island-station'){
         localActions.append(stationLearning());
         appendExperimentSearch?.('knowledge-city','知識島嶼',localPlaces,'guide');
@@ -757,6 +766,8 @@ export function createCityExpansion({go,showDialog,getEngine,observationEntry,in
     get fallback(){
       const place=districtById.get(location);
       if(!place)return null;
+      if(place.id.startsWith('shuttle-'))return {src:place.fallbackPoster,alt:'路邊公車雙向接駁，依序為車站前、中央廣場、商圈。'};
+      if(place.id==='island-sports')return {src:place.fallbackPoster,alt:'地面火車從知識島嶼站沿彎道前往體育館站。'};
       if(place.id==='island-station')return {src:place.fallbackPoster,alt:'知識島嶼站平面導覽。由站前廣場進入，左邊售票、右邊候車，經驗票口到大廳月台，站前東側可轉乘接駁車。'};
       if(place.kind==='urban')return place.fallbackPoster?{src:place.fallbackPoster,alt:place.id==='power-hall'?'虛構電力教學站：由原門走到燈具前看展示、沿原門回街':place.id==='wafer-hall'?'虛構晶圓館：原門和 1 至 8 號設備示意，走同一扇門回市政街':place.id==='aviation-terminal'?'航空區：由步道入口經等候點進公共等候室，再循原門返回':place.metro?'虛構捷運的市中心站、校園站與物理實驗樓路線示意':place.id==='cinema'?'電影院・2樓，放映區與座位的示意圖':place.name+'・示意圖'}:null;
       if(place.id==='hospital')return {src:'city/hospital-lobby.svg',alt:'衛教大廳示意：由街道跨入正門，中央是人體展示台；看完走原門回街道。'};

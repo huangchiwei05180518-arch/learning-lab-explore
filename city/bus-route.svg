@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 660 368" role="img" aria-labelledby="title desc">
+  <title id="title">路邊公車・短程接駁</title>
+  <desc id="desc">橘色站牌在路邊，公車從車站前經中央廣場開到商圈，回程經過相同站點。</desc>
+  <rect width="660" height="368" rx="22" fill="#e4efe8"/>
+  <g fill="#143e40" font-family="sans-serif" font-weight="bold">
+    <text x="44" y="60" font-size="32">路邊公車</text>
+    <text x="45" y="99" font-size="21">短程接駁・沿原路往返</text>
+    <path d="M90 193H570" fill="none" stroke="#9c430f" stroke-width="12"/>
+    <path d="M198 167h23l-9-8 5-6 19 18-19 17-5-6 9-8h-23zM460 215h-23l9 8-5 6-19-18 19-17 5 6-9 8h23z" fill="#a84915"/>
+    <g stroke="#a74313" stroke-width="7" fill="#fff1ce">
+      <circle cx="90" cy="193" r="15"/><circle cx="330" cy="193" r="15"/><circle cx="570" cy="193" r="15"/>
+    </g>
+    <g text-anchor="middle" font-size="23">
+      <text x="90" y="249">車站前</text><text x="330" y="249">中央廣場</text><text x="570" y="249">商圈</text>
+      <g font-size="18" fill="#365f57">
+        <text x="90" y="282">轉地面火車</text><text x="330" y="282">步行進館</text><text x="570" y="282">步行到商場或捷運口</text>
+        <text x="330" y="336">知識島嶼教學路線示意</text>
+      </g>
+    </g>
+  </g>
+</svg>

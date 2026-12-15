@@ -1,6 +1,5 @@
 import {exhibitRig,skin} from './transport-studio.js';
-import {stationSite} from './sites.js';
-import {islandPlatforms} from '../station-line.js';
+import {islandPlatforms,railFrame} from '../station-line.js';
 
 const teal=0x087674,ink=0x1d3742,ivory=0xf8f5e8,yellow=0xffc141,
   dark=0x314558,steel=0x93a7a7,glass=0x85c2d1,half=Math.PI/2;
@@ -8,7 +7,8 @@ const teal=0x087674,ink=0x1d3742,ivory=0xf8f5e8,yellow=0xffc141,
 // One low-floor, double-ended observation car. The sole set of sliding
 // leaves faces the platform, including on the return trip.
 export function islandCoach(crest){
-  const pose={x:islandPlatforms[0].z,z:stationSite.track,yaw:0};
+  const [x,z,yaw]=railFrame(islandPlatforms[0].z);
+  const pose={x,z,yaw};
   const rig=exhibitRig('island-coach',pose,0,s=>{
     const {box,soft,pane,group,tube,part,sign}=s;
     box(0x8e9fa1,0,.091,0,8.12,.097,2.286);
@@ -100,7 +100,8 @@ export function islandCoach(crest){
   rig.door=mount('boarding',0,.15,1.207);
   for(const end of [-1,1])mount('cab-'+end,4.124*end,1.684,0).rotation.y=-end*half;
   rig.sync=ride=>{
-    rig.setPose({x:ride.z,z:stationSite.track,yaw:0});
+    const [x,z,yaw]=railFrame(ride.z);
+    rig.setPose({x,z,yaw});
     for(const mesh of root.children){
       const {isleDoor,isleDestination}=mesh.userData;
       if(isleDoor)mesh.position.x=.753*isleDoor*ride.open;

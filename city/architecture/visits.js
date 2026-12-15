@@ -1,13 +1,16 @@
 import {turnout,reception,cleanup,refill,alarms,rescue,bookDesk,till,cafe,sewingBench} from './fixtures.js';
-import {fire,mall as arcade,busLine,stationSite} from './sites.js';
+import {fire,mall as arcade,busLine,stationSite,shopTransfer} from './sites.js';
 import {contains} from './mall-plan.js';
 import {arrivalNote,controlLabel} from './guide-notes.js';
 import {fireAdvance} from './fire-plan.js';
+import {metroAdvance} from './metro-plan.js';
 import {pierElevation} from '../passenger-pier.js?v=city-passenger-service-1';
 import {mallWalkElevation} from '../mall-stairs.js';
 
 // Both user movement and generated paths cross the same oriented floors.
 export function indoorFloor(x,z,y,tx,tz){
+  const metro=metroAdvance(x,z,y,tx,tz);
+  if(metro!==undefined)return metro;
   const deck=pierElevation(x,z,tx,tz);
   if(deck!==undefined)return deck;
   const station=fireAdvance(...fire.local(x,z),y,...fire.local(tx,tz));
@@ -109,6 +112,22 @@ export const toShuttle={
   id:'station-transfer',via:[...stationSite.link.map(p=>stationSite.world(...p)),busLine.world(-51.31,43.836)],
   clearance:.058,stops:[['往接駁站',...busLine.pose([...busLine.stops[0].slice(2,4),2.942,-.273])]]
 };
+const transfers=shopTransfer.map(([x,z],i)=>({
+  id:'shopping-transfer',transfer:true,x,z,clearance:.06,via:[],
+  stops:[[i?'步行轉公車':'步行轉捷運',...shopTransfer[1-i]]]
+}));
+// Visitors at the station curb may follow the service tour with F, or
+// retrace the rail-side walkway with E. Both end on the public forecourt.
+const [curbX,curbZ]=busLine.pose(busLine.entrances['shuttle-old']);
+transfers.push({
+  id:'rail-transfer',transfer:true,x:curbX,z:curbZ,clearance:toShuttle.clearance,
+  via:toShuttle.via.slice().reverse(),
+  stops:[['步行轉火車',...stationSite.pose(stationSite.entrances['island-station'])]]
+});
+export function interchange(place){
+  if(place.mode!=='walk'||place.room||place.flying||place.elevation!==0)return null;
+  return transfers.find(p=>Math.hypot(place.x-p.x,place.z-p.z)<.63);
+}
 const angle=a=>Math.atan2(Math.sin(a),Math.cos(a));
 const length=(a,b)=>Math.hypot(b[0]-a[0],b[1]-a[1]);
 
@@ -219,7 +238,7 @@ export function createVisit(place,button,advance,local){
     const h=advance(place.x,place.z,place.elevation,tx,tz);
     if(h===null){route=null;lesson=null;blocked=true;sync();return;}
     const facing=last&&d<1.33?goal[3]:Math.atan2(-dx,-dz);
-    const pitch=last&&d<1.33?goal[4]:Math.atan2(h-place.elevation,Math.max(.24,d*f))*.53;
+    const pitch=last&&d<1.33?goal[4]:Math.atan2(h-place.elevation,Math.max(h<0?.018:.24,d*f))*(h<0?.75:.53);
     const turn=angle(facing-place.yaw);
     place.yaw+=Math.max(-dt*2.96,Math.min(dt*2.96,turn*Math.min(1,dt*9)));
     place.pitch+=(pitch-place.pitch)*Math.min(1,dt*7);
@@ -234,5 +253,6 @@ export function createVisit(place,button,advance,local){
       }
     }
   }
-  return {sync,cancel,start,toStation,update,feedback,clearFeedback(){arrival=null;},get travelling(){return lesson?.id;},get moving(){return !!route;}};
+  return {sync,cancel,start,toStation,update,feedback,clearFeedback(){arrival=null;},get connection(){return route&&walk?.transfer?walk.stops[0][0]:'';},
+    get travelling(){return lesson?.id;},get moving(){return !!route;}};
 }

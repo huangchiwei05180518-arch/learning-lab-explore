@@ -26,6 +26,7 @@
 .markers{position:absolute;inset:0;pointer-events:none}.pin{pointer-events:auto;position:absolute;transform:translate(-50%,-100%);color:white;background:#174c47f5;border:1px solid #ffffffb3;border-radius:6px;padding:8px 13px;white-space:nowrap;font-size:.87rem;min-height:42px;display:flex;gap:8px;align-items:center}
 .pin:after{content:'';position:absolute;top:100%;left:50%;height:14px;border-left:2px solid currentColor;opacity:.92}
 .pin{top:var(--pin-top,41%)}
+.gallery-pin{left:50%;background:#753853f5}.gallery-pin i{background:#ffbeaa}
 .physics-pin{left:29%}.museum-pin{left:69%;background:#6f402bf5}
 .viewer-bottom{position:absolute;bottom:14px;left:14px;right:14px;pointer-events:none;display:flex;align-items:end;gap:8px;justify-content:space-between}
 .viewer-bottom button{pointer-events:auto}
@@ -299,6 +300,11 @@ body:has(.scene.scene-expanded){overflow:hidden}
 /* Keep the rail status by its action without occupying the walking pad's lane. */
 .rail-controls{min-width:0;max-width:min(300px,calc(100% - 143px));display:grid;gap:5px;justify-items:start;align-items:end}
 .rail-controls[hidden]{display:none}
+#rail-action[data-to]::after{content:attr(data-to);display:block;font-size:.78rem;line-height:1.4}
+#rail-direction{font-size:.87rem;padding:6px 10px}
+@media(min-width:701px) and (pointer:fine){#rail-direction[aria-keyshortcuts]::after{content:'  E';font-size:.78em;opacity:.8;white-space:pre}}
+.rail-controls:has(#rail-action[data-to]){gap:4px}
+#rail-action[data-to]{padding:5px 11px;line-height:1.32}
 #rail-live{margin:0;padding:6px 9px;border-radius:8px;background:#12363a;color:#fff;font-size:.82rem;line-height:1.4;overflow-wrap:anywhere}
 .viewer:has(.rail-controls:not([hidden])) #city-place-action{display:none}
 @media(max-width:700px){.rail-controls{max-width:min(300px,calc(100% - 134px))}}
@@ -354,8 +360,9 @@ body:has(.scene.scene-expanded){overflow:hidden}
   /* Keep the same target for the map while the flight control loads. */
   .viewer:not(.walking) .city-hud{top:auto;left:auto;right:9px;bottom:9px;max-width:46%;display:grid;grid-template-columns:repeat(2,minmax(44px,1fr));width:106px}
   .viewer:not(.walking) .pin{min-height:44px}
-  .viewer:not(.walking) .physics-pin{left:27%!important;top:51%}
-  .viewer:not(.walking) .museum-pin{left:73%!important;top:51%}
+  .viewer:not(.walking) .gallery-pin{left:50%!important;top:calc(51% - 58px)}
+  .viewer:not(.walking) .physics-pin{left:24%!important;top:51%}
+  .viewer:not(.walking) .museum-pin{left:76%!important;top:51%}
   .viewer:not(.walking) .sports-pin[data-edge-shortcut]{left:9px!important;bottom:57px}
 }
 

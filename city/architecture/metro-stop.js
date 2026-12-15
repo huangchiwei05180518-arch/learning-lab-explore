@@ -1,6 +1,5 @@
 import {paving} from '../ground-finish.js';
 import {metroLine as line} from './sites.js';
-import {archPosts} from './metro-plan.js';
 import {attendant} from './people.js';
 
 const chalk=0xf3eee2,brass=0xf2ac42,bronze=0xa36738,ink=0x193341,
@@ -48,22 +47,70 @@ function canopy(s,p){
   }
 }
 
-export function gate(s,station){
-  const {box,soft,sign}=s;
-  box(paving,15.56,.0415,15.297,1.509,.083,6.36);
-  for(const x of archPosts){
-    box(steel,x,1.281,12.5,.151,2.514,.194);
-    box(ink,x,.364,12.5,.236,.51,.259);
-    box(0x458ac8,x,1.501,12.5,.175,.681,.224);
+export function gate(s,p,station){
+  const {box,soft,sign,tube,pane}=s;
+  const {stair:st,accent,ink:bg}=p;
+  const {top,end,half:w}=st,L=end-top,h=-line.datum;
+  const [x,z]=st.point(top);
+  s.group(x,h,z,st.entry[2],()=>{
+    const W=2*w+.48;
+    // A lit, open street portal. The two handrails follow the step pitch.
+    for(const side of [-1,1]){
+      const ax=side*(w+.082);
+      for(const v of [0,-2.24,-L+.09]){
+        box(ink,ax,1.78,v,.154,2.97,.163);
+        box(brass,ax,2.223,v,.17,.058,.186);
+      }
+      pane(ax,1.911,-L/2,L,1.69,half);
+      for(let j=0;j<3;j++)box(accent,ax,1.178+j*.272,-L/2,.047,.064,L);
+      box(accent,ax,2.824,-L/2,.146,.157,L);
+      const u=side*(w-.089);
+      tube(brass,[u,.949,.218],[u,.949-h,-L+.218],.044);
+      for(let k=0;k<=6;k++){
+        const v=-L*k/6;
+        tube(steel,[u,.871-h*k/6,v],[ax,.871-h*k/6,v],.033);
+      }
+      box(light,side*w*.78,2.873,-L/2,.076,.05,L-.25);
+    }
+    for(let j=0;j<7;j++)box(wood,0,2.944,-j*L/6,W,.125,.113);
+    box(accent,0,3.054,-L/2,W+.13,.157,L+.71);
+    soft(accent,0,2.505,.092,W,.623,.243,.081);
+    sign(p.code+'  '+station.name,0,2.525,.228,W-.155,.487,0,bg);
+    box(brass,0,2.179,.092,W,.047,.255);
+    box(steel,0,1.644,-L+.079,1.508,.415,.098);
+    sign('B1   ↓   月台',0,1.644,-L+.14,1.455,.359,0,bg,'#fff0a3');
+    // Soffit faces the arriving passenger before the final stair.
+    box(mist,0,.46,-L+.024,2*w,2.445,.14);
+    box(accent,0,.58,-L+.111,w*2,.145,.037);
+    box(mist,0,-.77,-L-.047,w*2+.286,.331,.248);
+    sign('↑  出口',0,2.526,-.046,1.389,.409,pi,bg);
+  });
+}
+
+// End walls are split at the stair opening. The reverse view therefore
+// sees a walkable way up, without an overlay or a cut to a second page.
+function stationWalls(s,p){
+  const {box}=s,{edge:[a,b,n,f],stair:st,accent}=p;
+  const wall=(side,x1,x2,v)=>{
+    if(x2<=x1)return;
+    const c=(x1+x2)/2,w=x2-x1;
+    for(const [height,h,tint] of [[1.58,3.13,0xc3d0cb],[.44,.57,steel],[2.158,.142,accent],[2.284,.041,brass]]){
+      const d=tint===0xc3d0cb?.13:.155;
+      if(side)box(tint,v,height,c,d,h,w);
+      else box(tint,c,height,v,w,h,d);
+    }
+  };
+  const lo=st.at-st.half,hi=st.at+st.half;
+  if(p.campus){
+    wall(false,a,lo,n-.068);wall(false,hi,b,n-.068);
+    wall(true,n,f,a-.078);
+  }else{
+    wall(true,n,lo,a-.071);wall(true,hi,f,a-.071);
+    wall(false,a,b,n-.068);
   }
-  soft(0x275a87,15.53,2.429,12.5,2.47,.533,.326,.143);
-  box(brass,15.53,2.157,12.5,2.167,.043,.365);
-  sign('M2   '+station.name,15.53,2.426,12.327,1.921,.391,pi,'#164773');
-  sign('←   校園',15.53,2.426,12.676,1.698,.378,0,'#164773');
-  for(const x of [14.908,16.203]){
-    box(0x416f99,x,.088,15.483,.047,.008,5.792);
-    for(let j=0;j<6;j++)box(light,x,.094,12.876+j,.076,.006,.141);
-  }
+  wall(false,a,b,f+.068);
+  box(0xc7d7d0,(a+b)/2,3.953,p.z,b-a+.56,.09,5.54);
+  for(const side of [-1,1])box(light,(a+b)/2,3.654,p.z+side*.33,b-a,.044,.107);
 }
 
 export function concourse(s,p){
@@ -91,7 +138,7 @@ export function concourse(s,p){
   });
   box(steel,20.525,.088,z,.765,.153,4.767);
   box(mist,20.575,.131,z,.693,.147,2.741,0,0,.24);
-  canopy(s,p);
+  stationWalls(s,p);canopy(s,p);
 }
 
 function ticketMachine(s,p,destination){
@@ -294,30 +341,26 @@ export function platformSigns(s,p,station,destination){
     sign(words,(l+20.109)*.5,2.979,v+end*.115,1.939,.309,end<0?pi:0,bg);
   }
   soft(accent,16.304,2.556,z,2.279,.498,.101,.063,0,half);
-  sign(p.campus?'出口  ›  校園':'出口  ›  市政街',16.361,2.552,z,2.189,.354,half,bg);
-  if(!p.campus){
-    soft(ink,17.699,2.488,z+1.488,1.766,.362,.102,.06);
-    sign('↑  客運棧橋',17.699,2.488,z+1.427,1.669,.311,pi,'#116559');
-    sign('↑  轉乘捷運',17.699,2.488,z+1.547,1.669,.311,0,'#116559');
-    box(steel,17.7,2.889,z+1.49,.042,.473,.047);
-  }
+  sign(p.campus?'出口  →  校園':'出口  ↑  市政街',16.361,2.552,z,2.189,.354,half,bg);
 }
 
-
-// Green verge entirely on the non-walking side of the existing fence.
-// Numbered markers give a moving passenger a visible sense of direction.
+// The original platforms and gates share one closed B1 tunnel.
 export function trackside(s){
-  const {box,soft,oval,tube,sign}=s;
-  box(0x879786,24.841,.241,32,.302,.381,31.294);
-  for(let i=0;i<14;i++){
-    const z=17.117+i*2.295;
-    const top=2.042+.339*Math.cos(i*1.863);
-    tube(0x785638,[24.887,.429,z],[24.916,top,z],.093,.057,8);
-    const t=i%2?0x4b7757:0x537a51;
-    oval(t,24.909,top+.585,z,.618,1.079,.813,0,.34,.19);
-    oval(i%3===0?0x789845:0x769667,24.796,top+.281,z-.433,.561,.693,.662,.089,.27,-.215);
-    oval(0x628459,24.827,.713,z,.256,.379,1.264);
+  const {box,soft,tube,sign}=s, [l,r,n,f]=line.track;
+  const c=(n+f)/2,L=f-n;
+  box(0x20363e,r-.079,1.891,c,.147,4.21,L);
+  box(0x293e44,line.trackX,3.871,c,r-l+.42,.167,L);
+  for(const v of [n,f])box(ink,line.trackX,1.89,v,r-l+.3,4,.165);
+  for(const [a,b] of [[n,line.campus[2]],[line.campus[3],line.platform[2]],[line.platform[3],f]]){
+    box(0x243b44,l-.065,1.837,(a+b)/2,.104,4.132,b-a);
+    box(steel,l+.008,1.295,(a+b)/2,.096,.117,b-a);
   }
+  for(let i=0;i<16;i++){
+    const v=n+(i+.5)*L/16;
+    box(steel,r-.209,1.891,v,.114,3.831,.141);
+    box(i%4?mist:light,r-.248,2.765,v,.184,.131,1.28);
+  }
+  box(0x57cabb,r-.204,1.184,c,.062,.137,L);
   for(const [z,accent,word] of [[line.campusZ,0x235378,'M2'],[line.centreZ,0x0f6669,'M1']]){
     soft(accent,24.591,1.639,z,3.947,1.11,.129,.096,0,-half);
     sign(word,24.521,1.655,z,1.218,.717,-half,'#f3f3e3','#174b4a');

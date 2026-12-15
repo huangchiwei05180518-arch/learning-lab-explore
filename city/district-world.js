@@ -9,6 +9,7 @@ import {buildShuttle,buildShuttleStops} from './shuttle.js?v=city-shuttle-1';
 import {drawCenterWay} from './center-wayfinding.js?v=city-ground-1';
 import {drawCampusWay} from './campus-wayfinding.js?v=city-campus-way-1';
 import {drawShoreRoute} from './shore-route.js?v=city-shore-route-1';
+import {streetCuts} from './architecture/openings.js';
 import {buildMetroGround,buildMetroCar} from './metro.js';
 import {buildStationGround} from './island-station.js';
 import {urbanWalkwaySurfaces} from './urban-walkway.js?v=city-ground-1';
@@ -294,7 +295,8 @@ export function streetMeshes(){
   return list;
 }
 
-export function trailMeshes(){
+export function trailMeshes(line){
+  const clip=line&&streetCuts(line),northEdge=line?.bounds(line.footprint)[2];
   const list=[], b=builder(list), {west,north}=landscape;
   const east=landscape.east+40, south=landscape.south+24;
   const bands=new Map();
@@ -317,7 +319,7 @@ export function trailMeshes(){
       const color=colorAt(...[0,2,1].map(i=>(points[0][i]+points[1][i]+points[2][i])/3));
       const id=tile*0x1000000+color;
       if(!bands.has(id))bands.set(id,{color,tile,vertices:[]});
-      bands.get(id).vertices.push(...points.flat());
+      bands.get(id).vertices.push(...(clip&&z>northEdge-step?clip(points):points.flat()));
     }
   }
   // Keep every original triangle, height, normal and colour. Group

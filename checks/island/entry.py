@@ -44,7 +44,7 @@ def delayed_walk(browser,url,width,dpr):
         })''')
     page.locator('#city-map-toggle').wait_for()
     before=boxes()
-    assert len(before)==4 and all(b[-1] for b in before),before
+    assert len(before)==5 and all(b[-1] for b in before),before
     assert len(pending)==1 and not page.locator('#world').is_visible()
     pending[0].continue_()
     page.locator('#world').wait_for()

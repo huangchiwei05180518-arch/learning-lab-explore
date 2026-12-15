@@ -54,7 +54,12 @@ def on_site(browser,url,width,dest,software):
     photo('entry')
     # The lecture link starts at the street. No walkthrough, check-in or
     # ticket machine must gate this original direct path.
-    along(page,'x',18.52)
+    along(page,'x',17.85)
+    assert -3.1<pose(page)['elevation']<-1.7,pose(page)
+    assert page.locator(ACTION).is_hidden()
+    photo('stairs')
+    along(page,'x',25.52)
+    assert abs(pose(page)['elevation']+4.32)<.001
     assert '出口' in page.locator(GUIDE).inner_text()
     photo('waiting')
     before=(pose(page),page.url)
@@ -86,7 +91,7 @@ def on_site(browser,url,width,dest,software):
         block.detach()
     photo('look')
     assert stage.screenshot()!=base
-    assert pose(page)['x']==18.6 and pose(page)['z']==43
+    assert pose(page)['x']==25.6 and pose(page)['z']==43
     button(page,'發車')
     assert '行駛中' in page.locator('#rail-live').inner_text()
     photo('depart')
@@ -96,7 +101,7 @@ def on_site(browser,url,width,dest,software):
     assert '往校園出口' in page.locator(GUIDE).inner_text()
     assert pose(page)['z']==21
     follow(page);follow(page)
-    assert abs(pose(page)['z']-12.2)<.002
+    assert abs(pose(page)['z']-10.79)<.002
     photo('exit')
     if width<=390:
         page.set_viewport_size({'width':width,'height':568 if width==320 else 710})
@@ -147,7 +152,7 @@ def failures(browser,url,width):
         retry.click()
     page.locator(GUIDE).wait_for()
     assert pose(page)==before
-    along(page,'x',18.41)
+    along(page,'x',25.41)
     button(page,'上車')
     button(page,'發車')
     page.wait_for_function("document.querySelector('#rail-live').innerText.includes('行駛中')")

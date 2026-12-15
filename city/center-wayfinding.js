@@ -1,3 +1,4 @@
+import {shopTransfer} from './architecture/sites.js';
 import {stationPath} from './island-station.js';
 const within=(x,z,left,right,north,south)=>x>=left&&x<=right&&z>=north&&z<=south;
 const near=(x,z,ax,az,bx,bz,w)=>{
@@ -5,8 +6,10 @@ const near=(x,z,ax,az,bx,bz,w)=>{
   const t=Math.max(0,Math.min(1,((x-ax)*dx+(z-az)*dz)/(dx*dx+dz*dz)));
   return Math.hypot(x-ax-t*dx,z-az-t*dz)<=w;
 };
+const [[shopX,shopZ],[gateX,gateZ]]=shopTransfer;
 export function centerWayAt(x,z){
-  if(within(x,z,12.3,13.65,42.5,43.63))return 'transfer';
+  if(Math.hypot(x-gateX,z-gateZ)<.88)return 'transfer';
+  if(near(x,z,shopX,shopZ,gateX,gateZ,.56)&&Math.hypot(x-shopX,z-shopZ)>1.25)return 'connection';
   if(within(x,z,-20,-17.4,39.85,42.15))return 'junction';
   if(near(x,z,-40.3,41,13,41,1.1)||near(x,z,13,41,13,42.5,.8))return 'street';
   if(stationPath.some((p,i)=>i&&near(x,z,...stationPath[i-1],...p,1.18)))return 'station';
@@ -22,7 +25,8 @@ const notes=Object.freeze({
   station:'黃線通往島內線月台，橘色站牌可轉乘接駁，紫箭頭往捷運。',
   junction:'紫箭頭往捷運市中心站；從市政街口轉回園區步道可回廣場。',
   street:'紫箭頭往虛構捷運市中心站；回車站沿原街反向走。',
-  transfer:'往校園到站棚上月台；去棧橋跟青綠地線向南；回車站沿商業街向西。'
+  transfer:'往校園請下樓到 B1 月台。去棧橋跟青綠地線，轉公車可步行到商圈。',
+  connection:'沿人行道的紫箭頭往捷運，反方向走到商圈公車站。'
 });
 export const centerWayNote=way=>notes[way]??'';
 export const centerWayColors=Object.freeze({direction:0x68326f,outline:0xffeec9});
@@ -42,6 +46,10 @@ const paint=[
   [-16.55,13.2,0,1,.15],[-16.96,16,-.41,.91,.15],
   ...[[19,.15],[23.7,.15],[28.2,.15],[32.8,.127],[36.8,.127],[39.7,.127]].map(([z,y])=>[-18.75,z,0,1,y]),
   ...transferMarks(),
+  ...Array.from({length:7},(_,i)=>{
+    const dx=gateX-shopX,dz=gateZ-shopZ,d=Math.hypot(dx,dz),t=(i+1)/8;
+    return [shopX+t*dx,shopZ+t*dz,dx/d,dz/d,.0875];
+  }),
   ...[-39.2,-34.6,-30,-25.4,-21,-16,-12,-7,-2,3,8,11.5].map(x=>[x,41.22,1,0,.0545]),
   [13,41.89,0,1,.0545],
 ];

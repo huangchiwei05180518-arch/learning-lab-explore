@@ -15,7 +15,7 @@ export function defineSite({id,origin,position,heading=0,scale=1,parent,...plan}
   }
   const [ox,oz]=origin,[px,pz]=position;
   const c=Math.cos(heading),s=Math.sin(heading);
-  const shifted=heading!==0||scale!==1||ox!==px||oz!==pz;
+  const shifted=!!plan.datum||heading!==0||scale!==1||ox!==px||oz!==pz;
   function world(x,z){
     if(!shifted)return [x,z];
     return [px+scale*((x-ox)*c+(z-oz)*s),pz+scale*((z-oz)*c-(x-ox)*s)];
@@ -63,7 +63,7 @@ export function defineSite({id,origin,position,heading=0,scale=1,parent,...plan}
   function place(group){
     if(shifted){
       const [x,z]=world(0,0);
-      group.position.set(x,0,z);
+      group.position.set(x,plan.datum||0,z);
       group.rotation.y=heading;
       group.scale.set(scale,1,scale);
       group.traverse(mesh=>{if(mesh.isMesh)mesh.userData.localGeometry=true;});
@@ -217,14 +217,26 @@ export const waferLab=gallery('wafer','wafer-hall',-8,4.204,1.13,[-8,45.4]);
 const centreZ=43,campusZ=21;
 const platform=[13.875,20.15,centreZ-2.56,centreZ+2.56];
 const campus=[14.83,20.15,campusZ-2.57,campusZ+2.48];
-const link=[14.8,16.4,12,campusZ],track=[20.15,25,campusZ-4.8,centreZ+4.8];
+const track=[20.15,25,campusZ-4.8,centreZ+4.8];
+// The top edge, bottom edge, half-width and axis define both the visible
+// opening in the street and a continuous flight down to B1. Coordinates of
+// the coach and station equipment stay in the platform frame throughout.
+const stairs=[
+  {id:'metro-centre',axis:0,at:centreZ,top:8.12,end:platform[0],half:1.05,run:2.12},
+  {id:'metro-campus',axis:1,at:15.56,top:12.72,end:campus[2],half:.79,run:1.93}
+].map(s=>{
+  const {at,axis,top,end,half,run}=s;
+  const point=(d,c=0)=>axis?[at+c,d]:[d,at+c];
+  const rect=(a,b,w)=>axis?[at-w,at+w,a,b]:[a,b,at-w,at+w];
+  return {...s,point,rect,steps:24,opening:rect(top,end,half),shell:rect(top-.36,end+.14,half+.23),
+    entry:[...point(top-run),axis?Math.PI:-Math.PI/2,axis?.074:.025]};
+});
 export const metroLine=defineSite({
-  id:'metro',origin:[22.5,32],position:[22.5,32],heading:0,scale:1,
-  footprint:[12.8,25,12,track[3]],zones:[platform,campus,track,link],
-  roof:0,roofs:[[13.826,20.48,platform[2]-.1,platform[3]+.1,3.866],
-    [14.63,20.48,campus[2]-.1,campus[3]+.1,3.88],[14.21,16.83,12.25,12.74,2.79],[...track,4.25]],
-  platform,campus,link,track,platformX:18.6,trackX:22.5,centreZ,campusZ,
-  entrances:{'metro-centre':[13,centreZ,-Math.PI/2,0],'metro-campus':[15.5,12.2,Math.PI,0]}
+  id:'metro',origin:[22.5,32],position:[29.5,32],heading:0,scale:1,datum:-4.32,
+  footprint:[5.72,25,10.4,track[3]],zones:[platform,campus,track,...stairs.map(s=>s.rect(s.top-s.run-.17,s.end,s.half+.23))],
+  roof:0,roofs:stairs.map(s=>[...s.shell,3.43]),
+  platform,campus,stairs,track,platformX:18.6,trackX:22.5,centreZ,campusZ,
+  entrances:Object.fromEntries(stairs.map(s=>[s.id,s.entry]))
 });
 // Fictional neighbourhood service. Keep the seats and stop markers local
 // to the route. The three tiny curb areas do not claim the shops between.
@@ -240,24 +252,46 @@ export const busLine=defineSite({
   apron:[[-47.889,44.222],[-45.123,43.566],[-42.635,42.018],[-40.753,41.185],
     [-39.516,41.189],[-39.516,43.475],[-42.189,45.473],[-43.882,46.411],[-47.889,46.501]],
   laneX:-18.014,crossZ:39.33,
+  entrances:Object.fromEntries(stops.map(([id,,x,z,yaw])=>['shuttle-'+id,[x,z,yaw,-.119]])),
   roofs:[[-51.18,-46.42,48.05,51.18,3.059],[-51.35,-44.981,41.61,43.82,3.16],
     [-18.914,-15.625,9.067,10.722,2.98],[-12.338,-9.653,43.413,45.175,2.965]]
 });
-// Local metres around the centre of the concourse. The two platforms and
-// station square are one precinct. The small orange curb belongs to busLine.
+// Both endpoints are ordinary street landings. The transfer never
+// resolves to the underground station centre or a vehicle interior.
+export const shopTransfer=[
+  busLine.pose(busLine.entrances['shuttle-shops']),
+  metroLine.pose(metroLine.entrances['metro-centre'])
+];
+// Ground railway. Distances increase eastward from the hall centre, then
+// north around the quarter circle. A second stop opens on the gym forecourt.
+// Keep the actual corridor separate from its overall bounding rectangle.
 const stationSquare=[-11.15,11.15,3.59,21.61];
+const trackZ=-7.945,bend=14.41,radius=9.79,stopZ=-42.61,railX=bend+radius;
+const sportsPlatform=[railX+1.62,railX+5.239,stopZ-5.671,stopZ+5.671];
+const spur=[railX-1.79,railX+1.62,stopZ-6.29,trackZ-radius];
+// Use a chain of short annular sectors. The outer corner of a single
+// enclosing rectangle includes the bus pavement, where a train never goes.
+const arc=Array.from({length:12},(_,i)=>{
+  const a=i*Math.PI/24,b=(i+1)*Math.PI/24,inner=radius-1.81,outer=radius+1.91;
+  return [bend+inner*Math.sin(a)-.04,bend+outer*Math.sin(b)+.04,
+    trackZ-radius+inner*Math.cos(b)-.04,trackZ-radius+outer*Math.cos(a)+.04];
+});
+const northWalk=[railX+1.813,railX+4.203,stopZ-12.414,stopZ];
+const gymDistance=bend+Math.PI*radius/2+trackZ-radius-stopZ;
 export const stationSite=defineSite({
-  id:'rail',origin:[0,0],position:[-62.5,46.8],heading:0,scale:1,
-  footprint:[-37.5,10.36,-10.3,5.1],roof:0,
-  roofs:[[-10.38,10.36,-3.98,5.12,7.12],[-37.5,8.94,-9.98,-3.98,4.37]],
-  zones:[[-37.5,9.85,-9.94,-3],[-9.88,9.85,-3,4.7],stationSquare,[9.43,11.36,-3.68,5.6]],
+  id:'rail',origin:[0,0],position:[-72.4,46.8],heading:0,scale:1,
+  footprint:[-37.5,sportsPlatform[1],northWalk[2],5.1],roof:0,
+  terminal:[-37.5,10.36,-10.3,5.1],bend,radius,railX,stopZ,spur,arc,sportsPlatform,northWalk,
+  roofs:[[-10.38,10.36,-3.98,5.12,7.12],[-37.5,8.94,-9.98,-3.98,4.37],
+    [...sportsPlatform,3.93],[...spur,3.46],...arc.map(rect=>[...rect,3.46])],
+  zones:[[-37.5,bend,-9.94,-6.53],[-37.5,9.85,-9.94,-3],[-9.88,9.85,-3,4.7],stationSquare,[9.43,11.36,-3.68,5.6],sportsPlatform,spur,...arc,northWalk],
   lane:[-6.86,4.98,4,21.6],hall:[-9.28,9.28,-2.6,3.62],platform:[-36.47,8.58,-6.31,-2.46],
-  entrances:{'island-station':[.155,16.61,.011,.134]},
-  stops:[[0,'大廳月台'],[-31,'西側月台']],track:-7.945,edge:-6.64,
+  entrances:{'island-station':[.155,16.61,.011,.134],'island-sports':[railX+3.015,stopZ-7.6,Math.PI,.041]},
+  stops:[[0,'大廳月台','isle-hall'],[-31,'西側月台','isle-west'],[gymDistance,'體育館站','island-sports']],track:trackZ,edge:-6.64,
   link:[[0,7.2],[10.685,7.2],[10.685,-2.976]],square:stationSquare
 });
 export const sites=[fire,mall,civic,marketSite,airfield,harbour,clinic,farm,gridHall,waferLab,metroLine,stationSite];
-export const siteFor=new Map(sites.flatMap(s=>Object.keys(s.entrances).map(id=>[id,s])));
+export const siteFor=new Map([...sites,busLine].flatMap(s=>Object.keys(s.entrances).map(id=>[id,s])));
 export const street={
   road:frontage.road,sidewalks:frontage.sidewalks,
   walkable:[...frontage.plots,...frontage.road,...frontage.sidewalks],

@@ -1,9 +1,11 @@
+import {doors} from '../places.js?v=island-streets-1';
 import {units} from './fire-plan.js';
 import {fire,mall,civic,marketSite,airfield,harbour,clinic,farm,gridHall,waferLab,metroLine,busLine,stationSite} from './sites.js';
 import {vehicles,section} from '../airport-landside.js?v=city-airport-landside-1';
 import {ferryPose} from '../passenger-service.js?v=city-passenger-service-1';
 import {pierPlane} from '../passenger-pier.js?v=city-passenger-service-1';
 import {platforms} from './metro-plan.js';
+import {railFrame} from '../station-line.js';
 import {besideBus,stops,canopies} from './shuttle-plan.js';
 import {buildForecourtRest} from '../forecourt-rest.js?v=city-forecourt-rest-1';
 import {buildMetroStation} from '../metro.js';
@@ -119,6 +121,19 @@ function gallerySilhouette(b,site,accent){
   else b.rod(0x99cbcf,m,3.344,f-.32,.61,.08,.61,Math.PI/2);
 }
 function stationSilhouette(b){
+  const {railX:x,stopZ:z,sportsPlatform:[,,lo,hi],bend,radius,track}=stationSite;
+  // Show a continuous track without boarding hardware at street distance.
+  const end=bend+radius*Math.PI/2;
+  const step=(end-bend)/8;
+  b.box(0x756c60,(bend-37)/2,-.017,track,bend+37,.065,2.43);
+  b.box(0x756c60,x,-.017,(track-radius+lo)/2,2.43,.065,track-radius-lo);
+  for(let i=0;i<8;i++){
+    const [a,bz,t]=railFrame(bend+(i+.5)*step);
+    b.box(0x756c60,a,-.016+(i%2)*.002,bz,step+.226,.065,2.43,0,t);
+  }
+  b.box(0x09686a,x+3.29,3.43,z,4.27,.224,hi-lo+.74);
+  b.box(0xe8ddbb,x+3.29,.036,z,3.93,.152,hi-lo);
+  for(const d of [-4.52,4.52])b.box(0x21454a,x+4.78,1.721,z+d,.21,3.429,.21);
   b.box(0x517479,0,1.79,.42,18.53,3.54,6.42);
   b.box(0xd1ba8b,0,.053,.42,18.55,.106,6.47);
   b.box(0x364651,0,1.57,3.655,5.12,3.1,.09);
@@ -145,6 +160,10 @@ function shuttleSilhouette(b){
   }
 }
 export const blocks=[
+  // A campus interior is chosen by its door. It has no street radius
+  // and shares the same exclusive owner and release accounting as a block.
+  ...doors.map(({id})=>({id,room:true,places:[id],
+    load:()=>import('./campus-room.js').then(m=>m.room(id))})),
   {id:fire.id,site:fire,places:Object.keys(fire.entrances),preview:fireSilhouette,
     load:()=>import('./firehouse.js').then(m=>m.firehouse)},
   {id:mall.id,site:mall,places:Object.keys(mall.entrances),lane:mall.approach,preview:mallSilhouette,
@@ -169,7 +188,7 @@ export const blocks=[
     preview:b=>gallerySilhouette(b,waferLab,0x226274),load:()=>import('./wafer-studio.js')},
   {id:metroLine.id,site:metroLine,places:Object.keys(metroLine.entrances),range:3.36,
     preview:b=>platforms.forEach(p=>buildMetroStation(b,p)),load:()=>import('./metro-studio.js')},
-  {id:busLine.id,site:busLine,places:[],range:.31,preview:shuttleSilhouette,
+  {id:busLine.id,site:busLine,places:Object.keys(busLine.entrances),range:.31,preview:shuttleSilhouette,
     load:()=>import('./shuttle-studio.js')},
   {id:stationSite.id,site:stationSite,places:Object.keys(stationSite.entrances),range:5.6,
     preview:stationSilhouette,load:()=>import('./station-studio.js')}
@@ -177,13 +196,14 @@ export const blocks=[
 const shuttleBlock=blocks.find(b=>b.site===busLine);
 export const streamedPlaces=new Set(blocks.flatMap(b=>b.places));
 function distance(place,block){
+  if(block.room)return place.room===block.id?0:Infinity;
   if(block.site)return block.site.distance(place);
   const {x,z,lift}=place,[l,r,n,s]=block.bounds;
   return Math.hypot(Math.max(l-x,0,x-r),Math.max(n-z,0,z-s),Math.max(0,(lift||0)-8));
 }
 const paint=()=>new Promise(resolve=>requestAnimationFrame(resolve));
 
-export function createBlocks({scene,software,equipment,refresh,measure=()=>0}){
+export function createBlocks({scene,software,equipment,refresh,measure=()=>0,connecting=()=>false}){
   const active=new Map();
   let revision=0,owner='';
   function abandon(rec){
@@ -313,9 +333,13 @@ export function createBlocks({scene,software,equipment,refresh,measure=()=>0}){
   }
   function nearest(place){
     if(place.mode!=='walk')return null;
+    if(place.room)return blocks.find(b=>b.room&&b.id===place.room);
     if(besideBus(place))return shuttleBlock;
+    const changing=connecting();
     let best=null,cost=Infinity;
     for(const block of blocks){
+      // Stay with the transit network until the visitor leaves the footpath.
+      if(changing&&block.site!==metroLine&&block.site!==busLine&&block.site!==stationSite)continue;
       const d=distance(place,block);
       const held=owner===block.id;
       if(d>=(block.range??8.4)+(held?2.05:0))continue;
@@ -345,7 +369,7 @@ export function createBlocks({scene,software,equipment,refresh,measure=()=>0}){
     for(const {block,d} of desired){
       let rec=active.get(block.id);
       const near=owner===block.id;
-      const far=block.preview&&d<(place.flying?67:45);
+      const far=!place.room&&block.preview&&d<(place.flying?67:45);
       const visible=!inside||inside===block.id||(inside==='cinema'&&block.id==='mall');
       if(rec&&!near&&(rec.requested||!far)){discard(rec);rec=null;}
       if(!near&&!far)continue;

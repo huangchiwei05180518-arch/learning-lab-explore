@@ -1,6 +1,7 @@
 // Run with Node 22+. No server, GL context or external packages required.
 import assert from 'node:assert/strict';
 import * as T from '../../vendor/three.module.js';
+import {metroLevel} from '../../city/architecture/metro-plan.js';
 import {canWalk} from '../../city/places.js';
 import {districtById} from '../../city/districts.js';
 import {createShuttle} from '../../city/shuttle.js';
@@ -84,6 +85,8 @@ for(const walk of [...walks,...local]){
     if(walk.id==='fire-station'&&current.elevation>0)assert.ok(fireFloorValid(current.x,current.z,current.elevation),message);
     else if(walk.id==='passenger-pier'&&pierIn(current.x,current.z)){
       assert.ok(Math.abs(current.elevation-pierHeight(current.x,current.z))<.001,message);
+    }else if(walk.id.startsWith('metro-')&&current.elevation<0){
+      assert.equal(metroLevel(current.x,current.z,current.elevation),'B1',message);
     }else assert.ok(validMallElevation(current.x,current.z,current.elevation),message);
     reached++;
   }

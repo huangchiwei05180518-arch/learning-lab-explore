@@ -3,8 +3,8 @@ import {stationSite as site} from './sites.js';
 import {studio} from './studio.js';
 import {workPoints} from './transport-studio.js';
 import {attendant} from './people.js';
-import {ticketDesk,ticketMachine,gates,canopyFeet,platformPosts,stationPanels,waitingSeats,outsidePlants,squareLights} from '../island-station.js';
-import {islandPlatforms,waitZ} from '../station-line.js';
+import {ticketDesk,ticketMachine,gates,canopyFeet,platformPosts,stationPanels,waitingSeats,outsidePlants,squareLights,sportsPillars} from '../island-station.js';
+import {islandPlatforms,railFrame,waitZ,islandBoardingAt} from '../station-line.js';
 import {inSight} from './fixtures.js';
 import {islandCoach} from './station-coach.js';
 
@@ -12,9 +12,13 @@ const white=0xf9f6e6,sand=0xe8ddbb,stone=0xb5c2b3,teal=0x09686a,sea=0x359d96,
   ink=0x163741,metal=0x465a62,wood=0xa9613a,oak=0xd69559,gold=0xffbf38,glow=0xffecab;
 const blue='#113846',warm='#fff5d4',yellow='#ffcb47',half=Math.PI/2;
 const slots=[ticketDesk,ticketMachine,...gates];
-export const duty=[...slots.flatMap(item=>item.ports),...islandPlatforms.flatMap(({z,id})=>[
-  [id+'-platform',z,.11,waitZ],[id+'-dispatch',z,2.7,-3.32],[id+'-door',z,.13,site.track+1.16]
-])];
+export const duty=[...slots.flatMap(item=>item.ports),...islandPlatforms.flatMap(({z,id})=>{
+  const port=(name,h,d)=>{
+    const [u,v]=railFrame(z,d);
+    return [id+name,u,h,v];
+  };
+  return [port('-platform',.11,waitZ-site.track),port('-dispatch',2.7,-3.32-site.track),port('-door',.13,1.16)];
+})];
 const controls=[
   [ticketDesk,'查月台','看路線圖'],[ticketMachine,'列印車票','收好車票'],[gates[0],'刷票看箭頭','重設驗票口']
 ];
@@ -25,6 +29,14 @@ export function fixtureAt(place){
     if(item.within(p.x,p.z,[-1.32,1.36,.52,2.653])&&inSight(p,item.position,.51))return [item.id,...copy];
   }
 }
+const stopX=site.railX+waitZ-site.track;
+const sportsWalk=site.route({
+  id:'island-sports',clearance:.048,
+  near:({x,z})=>[site.sportsPlatform,site.northWalk].some(([l,r,a,b])=>x>=l&&x<=r&&z>=a&&z<=b),
+  via:[[stopX,site.stopZ-6],[stopX,site.stopZ-2]],
+  stops:[['走到體育館站月台',stopX,site.stopZ,half,.044],['出站去體育館',stopX,site.stopZ-12.315,half,.062]],
+  freeStep:(p,i)=>islandBoardingAt(p.x,p.z)?.id==='island-sports'?1:i
+});
 export const walks=[site.route({
   id:'island-station',clearance:.055,
   near:({x,z})=>site.zones.some(([l,r,n,s])=>x>=l&&x<=r&&z>=n&&z<=s)&&z>=-6.35,
@@ -37,7 +49,7 @@ export const walks=[site.route({
     ['回站前看轉乘',3.691,7.115,-1.48,-.095]
   ],
   freeStep:(place,step)=>site.locate(place).z<=-4.06&&step<6?6:step
-})];
+}),sportsWalk];
 
 // The station symbol repeats on the coach nose, main sign and ticket.
 function crest(s,x,y,z,k=1){
@@ -155,7 +167,7 @@ function concourse(s){
     soft(ink,0,.674,.406,.825,.231,.077,.04);
     box(metal,0,.567,.477,.905,.045,.184);
     for(const active of [false,true])part({channel:ticketMachine.id,active},()=>{
-      sign(active?'請取票 ↓':'西側月台',0,1.36,.447,.832,.381,0,active?'#056854':blue,active?yellow:warm);
+      sign(active?'請取票 ↓':'體育館站',0,1.36,.447,.832,.381,0,active?'#056854':blue,active?yellow:warm);
       if(active){
         box(white,0,.665,.587,.426,.023,.321,.15);
         box(0x148982,0,.682,.613,.445,.012,.042,.15);
@@ -197,7 +209,7 @@ function concourse(s){
   const x=5.966;
   soft(ink,x,2.239,-2.232,4.891,1.352,.153,.12);
   sign('島內線   乘車方向',x,2.539,-2.142,3.475,.443,0,blue);
-  sign('大廳  →  西側',x,2.019,-2.142,3.837,.548,0,blue,yellow);
+  sign('西側  ←  大廳  →  體育館',x,2.019,-2.142,3.837,.548,0,blue,yellow);
   for(const u of [-1.823,1.823])box(metal,x+u,3.058,-2.264,.066,.452,.076);
   for(const [u,v] of waitingSeats)bench(s,u,v,0);
   sign('← 接駁車   出口',0,2.945,3.473,3.831,.496,Math.PI,blue,yellow);
@@ -233,14 +245,16 @@ function platforms(s){
   for(let i=0;i<3;i++)box(glow,x,.138,z+.569+i*.072,w,.012,.031);
   for(let u=l+.09;u<=r;u+=1.564)box(0xacb8ae,u,.111,-4.131,.014,.003,3.041);
   const track=site.track;
-  box(0x7d796d,x,-.326,track,w+1.566,.31,2.52);
-  for(let u=l-.213;u<r+.65;u+=.734)box(0x645243,u,-.148,track,.253,.103,1.985);
+  const start=l-.929,span=site.bend-start,middle=start+span/2;
+  box(0x7d796d,middle,-.138,track,span,.29,2.46);
+  for(let u=l-.213;u<site.bend;u+=.734)box(0x645243,u,.009,track,.253,.042,1.985);
   for(const side of [-1,1]){
-    box(metal,x,-.069,track+side*.683,w+1.54,.091,.084);
-    box(0xd8dee2,x,-.021,track+side*.683,w+1.54,.029,.097);
+    box(metal,middle,.041,track+side*.683,span,.069,.084);
+    box(0xd8dee2,middle,.073,track+side*.683,span,.014,.097);
     const u=side<0?l+.186:r-.172;
     for(const v of [-6.259,-3.061])box(metal,u,.743,v,.106,1.284,.109);
     for(const h of [.416,.977,1.324])box(metal,u,h,-4.66,.112,.074,3.237);
+    if(side>0)continue;
     box(ink,u,.175,track,.33,.451,1.996);
     for(const k of [-1,1])box(0xe66a38,u-.155*side,.255,track+k*.632,.126,.219,.484);
   }
@@ -254,7 +268,7 @@ function platforms(s){
     box(oak,u,3.794,-4.651,.142,.222,4.24);
     tube(metal,[u,2.721,-3.218],[u,3.69,-5.391],.065);
   }
-  for(const p of islandPlatforms){
+  for(const p of islandPlatforms.slice(0,2)){
     const u=p.z;
     for(const dir of [-1,1]){
       box(white,u+dir*.793,.129,waitZ,.062,.014,1.563);
@@ -280,6 +294,67 @@ function platforms(s){
   }
   for(const h of [.481,1.297,2.277])box(teal,-23.353,h,-2.691,26.216,.076,.106);
 }
+// The track and the coach share arc length, including the curved section.
+// Stop the curve beyond the straight boarding pad. Both public ends have
+// an unobstructed level way out, independent of ticket-machine activities.
+function sportsBranch(s){
+  const {box,tube,sign,soft,face}=s;
+  const {railX:x,stopZ:z,sportsPlatform:[,east,lo,hi]}=site;
+  const end=islandPlatforms[2].z+6.208, inc=.688;
+  const at=(u,h,d)=>{const [a,b]=railFrame(u,d);return [a,h,b];};
+  for(let u=site.bend;u<end;u+=inc){
+    const v=Math.min(end,u+inc);
+    face(0x797972,at(u,.007,-1.21),at(u,.007,1.22),at(v,.007,1.22),at(v,.007,-1.21));
+    const [a,b,t]=railFrame((u+v)/2);
+    box(0x513f36,a,.011,b,.218,.042,1.936,0,t);
+    for(const d of [-.683,.683])tube(metal,at(u,.047,d),at(v,.047,d),.045,.045,5);
+  }
+  for(const side of [-1,1]){
+    const u=x+side*1.619;
+    const a=side<0?lo-.53:hi,b=site.spur[3]-5.3;
+    for(let v=a;v<b;v+=2.5)box(metal,u,.429,v,.066,.904,.076);
+    for(const y of [.32,.83])box(metal,u,y,(a+b)/2,.067,.057,b-a);
+  }
+  const edge=x+1.305,w=east-edge,mid=(edge+east)*.5;
+  box(ink,mid,-.088,z,w,.327,hi-lo);
+  box(sand,mid,.093,z,w,.039,hi-lo);
+  box(white,edge+.094,.115,z,.193,.012,hi-lo);
+  box(gold,edge+.479,.127,z,.197,.037,hi-lo);
+  for(let i=-5;i<=5;i++)box(0xc0b49b,mid+.381,.114,z+i*1.008,w-.818,.004,.017);
+  const base=x+waitZ-site.track;
+  for(const d of [-1,1]){
+    box(white,base,.126,z+d*.804,1.589,.021,.081);
+    box(white,base+.748,.127,z+d*.635,.091,.021,.391);
+  }
+  box(ink,x,.25,lo-.436,2.377,.521,.157);
+  for(let i=-2;i<=2;i++)box(gold,x+i*.447,.307,lo-.35,.193,.292,.074,0,0,-.394);
+  for(const [u,v] of sportsPillars){
+    box(teal,u,1.724,v,.174,3.324,.178);
+    box(white,u,.424,v,.208,.688,.209);
+    tube(metal,[u,2.184,v],[u-1.687,3.21,v],.073);
+    box(wood,mid,3.264,v,w+.21,.158,.158);
+  }
+  for(const y of [.412,.942]){
+    box(metal,east-.047,y,z,.078,.063,hi-lo);
+    box(metal,mid,y,hi-.021,w,.063,.078);
+  }
+  box(wood,mid,3.377,z,w+.338,.107,hi-lo+.647);
+  box(teal,mid,3.483,z,w+.427,.155,hi-lo+.762);
+  box(glow,mid-.81,3.21,z,.096,.049,hi-lo+.25);
+  for(const dir of [-1,1]){
+    const vz=z+dir*5.201;
+    soft(teal,mid,2.796,vz,w-.228,.654,.126,.081);
+    sign('R2   體育館站',mid,2.783,vz+dir*.079,3.193,.542,dir<0?Math.PI:0,blue,yellow);
+    sign(dir<0?'出口  ↑  體育館':'體育館  ↶',mid,2.785,vz-dir*.079,3.209,.493,dir<0?0:Math.PI,blue);
+    for(const d of [-1,1])box(ink,mid+d*1.374,3.179,vz,.055,.292,.061);
+  }
+  box(ink,x+1.755,2.267,z,.152,.362,2.061);
+  sign('往 知識島嶼站',x+1.837,2.267,z,1.82,.279,half,blue,yellow);
+  for(const d of [-1,1])box(metal,x+1.755,2.846,z+d*.886,.043,.843,.046);
+  sign('體育館  →',east-.178,2.458,z,2.734,.454,-half,blue,warm);
+  box(ink,east-.087,2.453,z,.141,.541,2.919);
+}
+
 function square(s){
   const {box,tube,oval}=s;
   // Large, level paving slabs. Lines are laid once on one material,
@@ -340,7 +415,7 @@ function planting(s){
     }
     oval(0x75934d,u,3.302,v,.99,.891,.856);
   }
-  for(let i=0;i<14;i++){
+  for(let i=0;i<13;i++){
     const u=-37+3.457*i,d=1.839+1.448*Math.sin(i*1.57);
     oval(i%3?0x5d876f:0x95aa5e,u,.096,-12.592,3.457,d,1.977);
     tube(wood,[u,0,-12.193],[u,2.861,-12.146],.101,.067);
@@ -354,6 +429,7 @@ export function* build(list){
   concourse(main);main.finish();yield;
   const line=studio(list,0,0,0,46);
   platforms(line);line.finish();yield;
+  const branch=studio(list);sportsBranch(branch);branch.finish();yield;
   const garden=studio(list);
   square(garden);planting(garden);garden.finish();yield;
   list.push(islandCoach(crest));

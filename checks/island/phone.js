@@ -13,7 +13,7 @@ addEventListener('resize',viewport);
 const requested=new URLSearchParams(location.search).get('route');
 let route,plan,doors,active=null;
 try{
-  const routes=await fetch('./frontage.json').then(r=>r.json());
+  const routes=await fetch('./frontage.json?v=island-transit-1').then(r=>r.json());
   route=Object.hasOwn(routes,requested)&&routes[requested]?.blocks?requested:'fire';
   plan=routes[route];
   doors=routes.doors;
@@ -274,7 +274,7 @@ $('start').onclick=async()=>{
       if(station){
         reset('第 '+i+' 趟　走進大廳搭乘島內線');
         for(let j=0;j<6;j++)await follow();
-        await ride('西側月台');await ride('大廳月台');
+        await ride('體育館站');await ride('大廳月台');
         await follow();await follow();
         await toBus();
         for(let j=0;j<6;j++)await follow();

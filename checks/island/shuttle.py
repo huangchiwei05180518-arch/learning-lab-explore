@@ -104,6 +104,7 @@ def tour(browser,url,width,dest,software=False,quick=False):
         wait_area(page,'shuttle')
         wait_stop(page,to)
         shot('alight-'+name)
+        if i==1:assert page.locator(ACTION).get_attribute('data-to')=='往中央廣場'
         if not quick:
             use(name+'-plan',name+'BusPlan')
             use(name+'-light',name+'BusCall')
@@ -111,8 +112,8 @@ def tour(browser,url,width,dest,software=False,quick=False):
                 walk();shot('next')
     assert page.evaluate("crossings.filter(r=>r.id==='shuttle'&&r.phase==='request').length") == 1
     assert not page.evaluate("assets.overlap")
-    assert page.locator(ACTION).is_hidden()
     if not quick:
+        assert page.locator(ACTION).is_hidden()
         walk()
         wait_area(page,'mall')
         shot('mall')
@@ -164,7 +165,7 @@ def failures(browser,url,width):
     page.locator('#world').wait_for(state='hidden')
     for sel in [ACTION,GUIDE,CAMERA,'#street-load']:
         assert page.locator(sel).is_hidden(),sel
-    assert '知識島嶼站' in page.locator('#location').inner_text()
+    assert '車站前' in page.locator('#location').inner_text()
     push(page,'#city-place-toggle')
     assert '知識島嶼站' in page.locator(MENU).inner_text()
     push(page,CLOSE)
@@ -175,11 +176,48 @@ def failures(browser,url,width):
     print('OK',width,'interrupted coach download, retry, loss during a ride, reading and plaza',flush=True)
 
 
+def reverse(browser,url,width,dest=None):
+    errors=[]
+    page=new_page(browser,url,width,errors,2 if width==390 else 1,INSTRUMENT)
+    choose(page,'shuttle-shops','shuttle')
+    page.locator('#viewer').scroll_into_view_if_needed()
+    start=pose(page)
+    assert '商圈' in page.locator('#location').inner_text()
+    button(page,'候車')
+    assert '正開往商圈' in page.locator('#rail-live').inner_text()
+    page.wait_for_function("document.querySelector('#rail-action').innerText==='搭接駁車'",timeout=48000)
+    assert start==pose(page)
+    assert page.locator(ACTION).get_attribute('data-to')=='往中央廣場'
+    visible_controls(page)
+    capture(page,dest,f'{width}-call')
+    for i,destination in enumerate(['中央廣場','車站前','中央廣場','車站前']):
+        visible_controls(page)
+        if i in (1,3):
+            capture(page,dest,f'{width}-fork-{i}')
+        if i==3:
+            assert '搭往車站前' in page.locator('#rail-direction').inner_text()
+            push(page,'#rail-direction')
+        else:
+            assert page.locator(ACTION).get_attribute('data-to')=='往'+destination
+            button(page,'搭接駁車')
+        wait_stop(page,destination)
+        assert page.locator(CAMERA).is_visible()
+        button(page,'下車')
+        wait_stop(page,destination)
+        visible_controls(page)
+    assert not page.evaluate('assets.overlap')
+    assert not errors,errors
+    plaza(page)
+    page.close()
+    print('OK',width,'curb call, no passenger motion, return and direction choice',flush=True)
+
+
 if __name__=='__main__':
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--width',type=int,default=390)
     parser.add_argument('--captures',type=Path)
     parser.add_argument('--software',action='store_true')
+    parser.add_argument('--reverse',action='store_true')
     parser.add_argument('--quick',action='store_true')
     parser.add_argument('--recovery',action='store_true')
     args=parser.parse_args()
@@ -188,7 +226,9 @@ if __name__=='__main__':
         flags.append('--disable-webgl')
     with server() as base,sync_playwright() as driver:
         with driver.chromium.launch(executable_path=os.getenv('CHROMIUM') or shutil.which('chromium'),args=flags) as browser:
-            if args.recovery:
+            if args.reverse:
+                reverse(browser,base,args.width,args.captures)
+            elif args.recovery:
                 failures(browser,base,args.width)
             else:
                 tour(browser,base,args.width,args.captures,args.software,args.quick)

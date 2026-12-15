@@ -2,8 +2,8 @@ import {fire,mall,civic,marketSite,sites,waferLab,gridHall,metroLine,busLine,sta
 import {fireFloorValid,fireLevelAt} from './architecture/fire-plan.js';
 import {contains,inLift} from './architecture/mall-plan.js';
 import {createEquipment} from './architecture/equipment.js';
-import {createIslandLine} from './station-line.js';
-import {createVisit,indoorFloor,toShuttle} from './architecture/visits.js';
+import {createIslandLine,railLanding} from './station-line.js';
+import {createVisit,indoorFloor,toShuttle,interchange} from './architecture/visits.js';
 import {lawn} from './ground-finish.js';
 import {biaStation} from './body-composition-data.mjs';
 import {shotFor,positionInFlight} from '../packages/sports-hall/v2/activity.mjs';
@@ -29,14 +29,14 @@ import {powerInteriorAt,powerStage,powerIndex,powerBenches} from './power-hall.j
 import {waferInteriorAt,waferStage} from './wafer-hall.js?v=v322-three-way-1';
 import {pierHeight,pierIn,pierStage} from './passenger-pier.js?v=city-passenger-service-1';
 import {aviationCheckpoint} from './aviation-walk.js?v=city-aviation-walk-2';
-import {platforms} from './architecture/metro-plan.js';
-import {createMetro,metroFloor,metroFoot,metroStations} from './metro.js';
+import {platforms,subwayY,metroLevel,stairAt} from './architecture/metro-plan.js';
+import {createMetro,metroFloor,metroStations} from './metro.js';
 import {cinemaVerticalZone,validMallElevation} from './mall-stairs.js';
 import {mallRoomAt} from './mall-layout.js';
 import * as T from '../vendor/three.module.js';
 import {sportsAdvance,sportsFoot,sportsZone,sportsAction,sportsWater,sportsFrom,worldSports,sportsFlightArea,sportsGroundAt,sportsSkyFloor,CITY_SPORTS_SCALE} from './sports-integration.mjs?v=city-bia-visible-4';
 import {batchMeshes, batchedCampus, overview} from './world.js?v=island-streets-1';
-import {canWalk, halls, hallAt, plazaStart, sportsDoor} from './places.js?v=island-streets-1';
+import {canWalk,halls,hallAt,plazaStart,sportsDoor,doors,enterRoom,outsideDoor,roomWalkable,roomStep,facingDoor} from './places.js?v=island-streets-1';
 import {districts, districtAt, districtById, observationPosition} from './districts.js?v=island-streets-1';
 import {districtMeshes, trailMeshes, streetMeshes, metroMeshes, shuttleMeshes} from './district-world.js?v=island-streets-1';
 import {canFlyAt,eyeHeight,oceanDepth,oceanStage,walkingHeight} from './terrain.js?v=city-seabed-2';
@@ -110,13 +110,24 @@ export function startWalk(canvas, onChange, onLost, {cards=new Map(),onProjectio
   }
   scene.add(van);renderer.setShuttle?.(van.children);
   const inTransit=()=>metro.busy()||islandLine.busy()||shuttle.aboard();
-  const trails=batchMeshes([...trailMeshes(),...layout.ground],24);
+  const trails=batchMeshes([...trailMeshes(metroLine),...layout.ground],24);
   const street=batchMeshes(streetMeshes(),24);
   scene.add(trails,street);
   const districtGroups=new Map();
   const waterStates=new Map();
-  const ground=new T.Mesh(new T.PlaneGeometry(370,540),new T.MeshStandardMaterial({color:lawn,roughness:1}));
-  ground.rotation.x=-Math.PI/2;ground.position.set(-90,-1.35,0);ground.receiveShadow=true;scene.add(ground);
+  // Cut the lower terrain backing as well as the visible turf. Otherwise
+  // a second horizontal floor would run right through both stairwells.
+  const base=new T.Shape([[-275,-270],[95,-270],[95,270],[-275,270]].map(([x,y])=>new T.Vector2(x,y)));
+  for(const {edge,stair:{opening}} of platforms){
+    const a=Math.min(edge[0],opening[0]),b=metroLine.track[1];
+    const c=Math.min(edge[2],opening[2]),d=edge[3];
+    base.holes.push(new T.Path([[a,c],[b,c],[b,d],[a,d]].map(([u,v])=>{
+      const [x,z]=metroLine.world(u,v);
+      return new T.Vector2(x,-z);
+    })));
+  }
+  const ground=new T.Mesh(new T.ShapeGeometry(base),new T.MeshStandardMaterial({color:lawn,roughness:1}));
+  ground.rotation.x=-Math.PI/2;ground.position.y=-1.35;ground.receiveShadow=true;scene.add(ground);
   const viewer=canvas.parentElement, keys=new Set(), projected=new T.Vector3();
   // Match the local centers of the lake meshes in district-world.
   const lakeHeights=new Map([
@@ -124,7 +135,7 @@ export function startWalk(canvas, onChange, onLost, {cards=new Map(),onProjectio
     ['lake-cattail',.36],['lake-quillwort',.36],['lake-pond-lily',.2],
     ['lake-dragonfly',.19],['lake-dragonfly-nymph',.19]
   ]);
-  const place={mode:'overview',...plazaStart,flying:false,lift:0,elevation:0};
+  const place={room:'',mode:'overview',...plazaStart,flying:false,lift:0,elevation:0};
   let frame=0,lastTime=0,dirty=true,paused=false,disposed=false,drag=null,dragMoved=false,labView=null,apparatus=null,pulse=null;
   const biaPin=viewer.querySelector('#bia-machine-pin');
   const ballUI=viewer.querySelector('#city-sports-ball'), meterUI=viewer.querySelector('#city-sports-meter'), resultUI=viewer.querySelector('#city-sports-result');
@@ -199,9 +210,12 @@ export function startWalk(canvas, onChange, onLost, {cards=new Map(),onProjectio
     const total=measure(studyBudget?'study':'study-close','clinic');
     if(studyBudget&&total>limits.active)throw new RangeError('Study scene budget');
   }
-  const blocks=createBlocks({scene,software:!context,equipment,measure,refresh(){
+  const blocks=createBlocks({scene,software:!context,equipment,measure,connecting:()=>visit.connection,refresh(){
     if(disposed)return;
-    notify();refresh();
+    notify();
+    // A bookmarked exhibit can open its reader before the first frame.
+    // Paint the room once behind it without starting a paused animation.
+    if(paused&&place.room)draw();else refresh();
   }});
   const loading=viewer.querySelector('#street-load');
   // A failed ESM import can remain rejected for the lifetime of the page.
@@ -239,6 +253,8 @@ export function startWalk(canvas, onChange, onLost, {cards=new Map(),onProjectio
   const openings={fire:fire.portals(volume),mall:mall.portals(volume),civic:civic.portals(volume)};
   const projection=new T.Matrix4(),frustum=new T.Frustum();
   function enclosure(){
+    if(place.room)return place.room;
+    if(metro.busy())return 'metro';
     if(place.mode!=='walk'||place.flying||labView||inTransit())return '';
     const {x,z,elevation}=mall.locate(place);
     if(elevation===2.55&&x>-2.718&&x<1.497&&z<36.488&&z>32.61)return 'cinema';
@@ -255,7 +271,8 @@ export function startWalk(canvas, onChange, onLost, {cards=new Map(),onProjectio
     // campus is behind a solid rear wall throughout these rooms.
     const streetRoom=place.mode==='walk'&&!place.flying&&place.elevation===0&&
       (fire.within(place.x,place.z,fire.footprint,-.166)||mall.within(place.x,place.z,mall.enclosure)||civic.within(place.x,place.z,civic.enclosure));
-    campus.visible=trails.visible=car.visible=!inside&&!streetRoom;
+    campus.visible=car.visible=!inside&&!streetRoom;
+    trails.visible=inside==='metro'||campus.visible;
     const revision=blocks.update(place,inside,camera,shuttle.aboard()?busLine.id:islandLine.busy()?stationSite.id:'');
     const nearby=inside?[]:districts.filter(district=>!streamedPlaces.has(district.id)&&(overviewMode
       ?Math.hypot(district.x,district.z)<37
@@ -271,7 +288,7 @@ export function startWalk(canvas, onChange, onLost, {cards=new Map(),onProjectio
       const district=districtById.get(id.split('/')[0]);
       // Turning towards an interior wall is not leaving the street. Keep a
       // short margin around the visibility cut to avoid allocation thrashing.
-      const keep=place.mode==='walk'&&key(district)===id&&
+      const keep=!place.room&&place.mode==='walk'&&key(district)===id&&
         Math.hypot(district.x-place.x,district.z-place.z)<(place.flying?56:34);
       if(!keep){
         disposeBlock(models,equipment);
@@ -303,7 +320,7 @@ export function startWalk(canvas, onChange, onLost, {cards=new Map(),onProjectio
         // The hospital wall is just behind the outbound cab at the
         // plaza. Start from the open side and ease behind once clear.
         const away=shuttle.pose.v-busLine.stops[1][5][1];
-        const lead=shuttle.destination===2?1-T.MathUtils.smoothstep(away,2.9,7.83):0;
+        const lead=shuttle.destination!==1?1-T.MathUtils.smoothstep(away,2.9,7.83):0;
         const angle=yaw+place.yaw+1.776*lead;
         const distance=4.326*busLine.scale;
         camera.position.set(x+distance*Math.sin(angle),y+3.028+place.pitch,z+distance*Math.cos(angle));
@@ -314,32 +331,51 @@ export function startWalk(canvas, onChange, onLost, {cards=new Map(),onProjectio
       camera.fov=view.fov;camera.position.fromArray(view.eye);camera.lookAt(...view.at);
     }else{
       camera.fov=camera.aspect<1.1?72:64;
-      if(guide&&(!guide.hidden||blocks.status(place))){
+      if(!place.room&&guide&&(!guide.hidden||blocks.status(place))){
         camera.fov=streetLens(place,camera.aspect,camera.fov);
       }
       if(viewer.classList.contains('city-demo'))camera.fov=Math.max(camera.fov,81);
       camera.rotation.order='YXZ';
-      const ground=metro.busy()?metroFloor:islandLine.busy()?.132:walkingHeight(place.x,place.z)+place.elevation;
+      const below=metroLevel(place.x,place.z,place.elevation);
+      const ground=place.room?.094:metro.busy()?subwayY+metroFloor:islandLine.busy()?.132:
+        below?place.elevation:walkingHeight(place.x,place.z)+place.elevation;
       const liftBase=T.MathUtils.lerp(ground,Math.max(0,ground),Math.min(1,visualLift/5));
       camera.position.set(place.x,liftBase+eyeHeight+visualLift,place.z);
-      camera.rotation.set(place.pitch,place.yaw,0,'YXZ');
+      let pitch=place.pitch;
+      if(below==='樓梯'&&!visit.moving){
+        const stair=stairAt(place.x,place.z);
+        const t=place.elevation/subwayY,face=Math.cos(place.yaw-metroLine.heading-stair.entry[2]);
+        // Ease the sight line along the stairs while leaving drag and the
+        // saved orientation untouched. Turn around to look up the same way.
+        const weight=T.MathUtils.smoothstep(Math.min(t,1-t),0,.18);
+        pitch=T.MathUtils.clamp(pitch-weight*face*(face>0?.586:.455),-1.08,1.08);
+      }
+      camera.rotation.set(pitch,place.yaw,0,'YXZ');
     }
     camera.updateProjectionMatrix();camera.updateMatrixWorld();
   }
   function state(status){
-    const hall=place.flying?'plaza':hallAt(place.x,place.z);
+    const hall=place.flying?'plaza':hallAt(place.x,place.z,place.room);
     const near=place.mode==='walk' && hall!=='plaza' && hall!=='sports' && Math.hypot(place.x-halls[hall].station[0],place.z-halls[hall].station[1])<4.85;
-    const district=place.mode==='walk'&&!shuttle.aboard()&&districtAt(place.x,place.z);
+    if(place.room){
+      return {hall,mode:place.mode,inRoom:place.room,near:near?hall:null,
+        museumShadow:hall==='museum'&&!near?museumShadowStage(place.x,place.z):'',
+        arriving:status==='loading',roomUnavailable:status==='failed',elevation:0,
+        canTakeOff:false,busStop:-1,gridBench:-1};
+    }
+    const district=place.mode==='walk'&&!visit.connection&&!shuttle.aboard()&&districtAt(place.x,place.z,place.elevation);
     const atRail=place.mode==='walk'&&!place.flying&&!shuttle.aboard();
     const localRide=atRail&&(!status||islandLine.busy())&&islandLine.read(place.x,place.z);
-    const rail=localRide?{...localRide,island:true}:atRail?metro.read(place.x,place.z):null;
-    const ride=place.mode==='walk'&&!place.flying&&!rail&&(!status||shuttle.aboard())?shuttle.state(place.x,place.z):null;
+    const rail=localRide?{...localRide,island:true}:atRail?metro.read(place.x,place.z,place.elevation):null;
+    const ride=place.mode==='walk'&&!visit.connection&&!place.flying&&!rail&&(!status||shuttle.aboard())?shuttle.state(place.x,place.z):null;
     if(ride?.aboard)ride.interior=onboard;
-    const museumShadow=place.mode==='walk'&&!place.flying&&!near&&!rail?.aboard&&!ride?.aboard
+    const museumShadow=place.mode==='walk'&&!place.flying&&!near&&!rail?.aboard&&!ride?.aboard&&facingDoor(place)==='museum'
       ?museumShadowStage(place.x,place.z):'';
     const onFoot=place.mode==='walk'&&!place.flying;
     const [mx,mz]=mall.local(place.x,place.z);
-    return {sportsCharging:shotStart!==null,sports:onFoot?sportsZone(place.x,place.z,place.elevation):'',sportsAction:onFoot?sportsAction(place.x,place.z,place.elevation):'',rail,shuttle:ride,museumShadow,waferStation:district?.id==='wafer-hall'&&!place.flying?waferStationAt(place.x,place.z):'',stationIndoor:onFoot&&stationIndoorAt(place.x,place.z),hospital:onFoot&&hospitalInteriorAt(place.x,place.z),campIndoor:onFoot?campIndoorAt(place.x,place.z):'',fireLookout:place.mode==='walk'&&!place.flying&&!rail?.aboard&&!ride?.aboard?fireLookoutAt(place.x,place.z):'',readingNook:place.mode==='walk'&&!place.flying&&!rail?.aboard&&!ride?.aboard?readingAt(place.x,place.z):'',parallax:place.mode==='walk'&&!place.flying&&!rail?.aboard&&!ride?.aboard?plazaParallaxAt(place.x,place.z):'',court:place.mode==='walk'&&!place.flying&&!rail?.aboard&&!ride?.aboard?courtAt(place.x,place.z):'',market:place.mode==='walk'&&!place.flying&&!rail?.aboard&&!ride?.aboard?marketAt(place.x,place.z):'',publicRest:place.mode==='walk'&&!place.flying&&!rail?.aboard&&!ride?.aboard?forecourtRestAt(place.x,place.z):'',centerWay:place.mode==='walk'&&!place.flying&&!rail?.aboard&&!ride?.aboard?centerWayAt(place.x,place.z):'',campusWay:place.mode==='walk'&&!place.flying&&!rail?.aboard&&!ride?.aboard?campusWayAt(place.x,place.z):'',shoreRoute:place.mode==='walk'&&!place.flying?shoreRouteStage(place.x,place.z):'',power:place.mode==='walk'&&!place.flying?powerStage(place.x,place.z):'',wafer:place.mode==='walk'&&!place.flying?waferStage(place.x,place.z):'',pier:place.mode==='walk'&&!place.flying?pierStage(place.x,place.z):'',aviation:district?.id==='aviation-terminal'&&!place.flying?(landsideIndoor(place.x,place.z)?'landside':aviationCheckpoint(place.x,place.z)):'',hall:place.mode==='overview'?'plaza':hall,near:near?hall:null,mode:place.mode,district:localRide?'island-station':rail?.aboard?(rail.phase==='arrived'?rail.to:rail.at):district?.id,
+    const connection=onFoot&&!inTransit()&&!visit.moving&&!status&&interchange(place);
+    return {changing:visit.connection,connection:connection?connection.stops[0][0]:'',door:onFoot&&!inTransit()?facingDoor(place):'',sportsCharging:shotStart!==null,sports:onFoot?sportsZone(place.x,place.z,place.elevation):'',sportsAction:onFoot?sportsAction(place.x,place.z,place.elevation):'',rail,shuttle:ride,museumShadow,waferStation:district?.id==='wafer-hall'&&!place.flying?waferStationAt(place.x,place.z):'',stationIndoor:onFoot&&stationIndoorAt(place.x,place.z),hospital:onFoot&&hospitalInteriorAt(place.x,place.z),campIndoor:onFoot?campIndoorAt(place.x,place.z):'',fireLookout:place.mode==='walk'&&!place.flying&&!rail?.aboard&&!ride?.aboard?fireLookoutAt(place.x,place.z):'',readingNook:place.mode==='walk'&&!place.flying&&!rail?.aboard&&!ride?.aboard?readingAt(place.x,place.z):'',parallax:place.mode==='walk'&&!place.flying&&!rail?.aboard&&!ride?.aboard?plazaParallaxAt(place.x,place.z):'',court:place.mode==='walk'&&!place.flying&&!rail?.aboard&&!ride?.aboard?courtAt(place.x,place.z):'',market:place.mode==='walk'&&!place.flying&&!rail?.aboard&&!ride?.aboard?marketAt(place.x,place.z):'',publicRest:place.mode==='walk'&&!place.flying&&!rail?.aboard&&!ride?.aboard?forecourtRestAt(place.x,place.z):'',centerWay:place.mode==='walk'&&!place.flying&&!rail?.aboard&&!ride?.aboard?centerWayAt(place.x,place.z):'',campusWay:place.mode==='walk'&&!place.flying&&!rail?.aboard&&!ride?.aboard?campusWayAt(place.x,place.z):'',shoreRoute:place.mode==='walk'&&!place.flying?shoreRouteStage(place.x,place.z):'',power:place.mode==='walk'&&!place.flying?powerStage(place.x,place.z):'',wafer:place.mode==='walk'&&!place.flying?waferStage(place.x,place.z):'',pier:place.mode==='walk'&&!place.flying?pierStage(place.x,place.z):'',aviation:district?.id==='aviation-terminal'&&!place.flying?(landsideIndoor(place.x,place.z)?'landside':aviationCheckpoint(place.x,place.z)):'',hall:place.mode==='overview'?'plaza':hall,near:near?hall:null,mode:place.mode,district:localRide?(localRide.at==='island-sports'?'island-sports':'island-station'):rail?.aboard?(rail.phase==='arrived'?rail.to:rail.at):district?.id,
+      subway:onFoot?metroLevel(place.x,place.z,place.elevation):'',
       busStop:onFoot&&!inTransit()?busLine.zones.findIndex(r=>busLine.within(place.x,place.z,r)):-1,
       travelling:visit.travelling,
       arriving:status==='loading'||visit.moving,
@@ -358,10 +394,12 @@ export function startWalk(canvas, onChange, onLost, {cards=new Map(),onProjectio
   }
   function notify(){
     const status=blocks.status(place);
-    const ready=!fixedExperiment&&!labView&&!inTransit()&&!disposed&&!paused&&!status;
+    const ready=!place.room&&!fixedExperiment&&!labView&&!inTransit()&&!disposed&&!paused&&!status;
     if(loading){
       loading.hidden=!status||!!labView||paused||disposed||inTransit();
-      const copy=status==='failed'?'設施載入失敗，可重試或繼續探索':'載入設施…';
+      const copy=status==='failed'
+        ?(place.room?'3D 未載入，可先看圖文或重試。':'設施載入失敗，可重試或繼續探索')
+        :place.room?'正在進入'+halls[place.room].room+'…':'載入設施…';
       const label=loading.querySelector('span');
       if(status&&label.textContent!==copy)label.textContent=copy;
       retry.hidden=status!=='failed';
@@ -372,12 +410,15 @@ export function startWalk(canvas, onChange, onLost, {cards=new Map(),onProjectio
     onChange(state(status));
   }
   function draw(){
+    if(place.room!=='physics')releaseLab();
     viewpoint();equipment.apply();updateDistricts();
+    if(place.room==='physics'&&!apparatus&&blocks.status(place)==='')buildExperiment();
+    if(place.room==='art-gallery')blocks.present('art-gallery',shadowDistance);
     blocks.present('rail',islandLine);
     if(blocks.present('metro',metro))car.visible=false;
     if(metroLine.shifted){
       const [x,z]=metroLine.world(0,metro.z);
-      car.position.set(x,0,z);
+      car.position.set(x,subwayY,z);
     }else{car.position.z=metro.z;renderer.setVehicleZ?.(metro.z);}
     if(blocks.present('shuttle',shuttle))van.visible=false;
     const pose=shuttle.pose;van.position.set(pose.x,pose.y,pose.z);van.rotation.y=pose.yaw;renderer.setShuttlePose?.(pose);
@@ -413,9 +454,10 @@ export function startWalk(canvas, onChange, onLost, {cards=new Map(),onProjectio
         biaPin.textContent=close?'身體組成分析儀 · 試測':'身體組成分析儀';
       }
     }
-    canvas.hidden=false;
-    viewer.querySelector('.poster').hidden=true;
-    const district=place.mode==='walk'&&!place.flying?districtAt(place.x,place.z):null;
+    const fallback=!!place.room&&blocks.status(place)==='failed';
+    canvas.hidden=fallback;
+    viewer.querySelector('.poster').hidden=!fallback;
+    const district=!place.room&&place.mode==='walk'&&!place.flying?districtAt(place.x,place.z,place.elevation):null;
     onProjection(district?.observations.map(item=>{
       const position=observationPosition(district,item);
       projected.fromArray(position);projected.y+=.65;projected.project(camera);
@@ -458,7 +500,7 @@ export function startWalk(canvas, onChange, onLost, {cards=new Map(),onProjectio
     return nearest;
   }
   function pickObservation(clientX,clientY){
-    const district=place.mode==='walk'&&districtAt(place.x,place.z);
+    const district=!place.room&&place.mode==='walk'&&districtAt(place.x,place.z,place.elevation);
     if(!district||dragMoved||paused||place.flying)return null;
     const rect=canvas.getBoundingClientRect();
     const ray=new T.Raycaster();
@@ -484,7 +526,7 @@ export function startWalk(canvas, onChange, onLost, {cards=new Map(),onProjectio
     ray.setFromCamera(new T.Vector2((clientX-r.left)/r.width*2-1,1-(clientY-r.top)/r.height*2),camera);
     const local=p=>{
       const [x,z]=device.local(...metroLine.local(p.x,p.z));
-      return new T.Vector3(x,p.y,z);
+      return new T.Vector3(x,p.y-subwayY,z);
     };
     const start=local(ray.ray.origin),end=local(ray.ray.at(1,new T.Vector3()));
     const [l,h,n,f]=device.footprint;
@@ -495,7 +537,7 @@ export function startWalk(canvas, onChange, onLost, {cards=new Map(),onProjectio
     return true;
   }
   function pickLandmark(clientX,clientY){
-    const district=place.mode==='walk'&&districtAt(place.x,place.z);
+    const district=!place.room&&place.mode==='walk'&&districtAt(place.x,place.z,place.elevation);
     if(!district||district.kind==='ecology'||dragMoved||paused||place.flying)return false;
     const r=canvas.getBoundingClientRect();
     const ray=new T.Raycaster();
@@ -579,6 +621,7 @@ export function startWalk(canvas, onChange, onLost, {cards=new Map(),onProjectio
     notify();
   }
   function roofAt(x,z){
+    if(doors.some(({site})=>site.within(x,z,site.footprint,.42)))return 5.84;
     const canopy=busLine.roofAt(x,z);
     if(canopy)return canopy;
     for(const site of sites){
@@ -606,14 +649,26 @@ export function startWalk(canvas, onChange, onLost, {cards=new Map(),onProjectio
       place.elevation=h;
       return true;
     };
-    if(allowed(place.x+dx,place.z)) place.x+=dx;
-    if(allowed(place.x,place.z+dz)) place.z+=dz;
+    const attempt=(x,z)=>{
+      if(!place.flying){
+        const step=roomStep(place,x,z);
+        if(step!==undefined){
+          if(step)Object.assign(place,step);
+          return;
+        }
+      }
+      if(allowed(x,z))Object.assign(place,{x,z});
+    };
+    if(dx)attempt(place.x+dx,place.z);
+    if(dz)attempt(place.x,place.z+dz);
   }
   function tick(time){
     frame=0;if(paused||disposed||document.hidden)return;
     const elapsed=Math.min((time-(lastTime||time-16))/1000,.25);
+    const previousAngle=islandLine.angle;
     for(const line of [metro,islandLine])if(line.step(elapsed)){
       if(line.busy()){
+        if(line===islandLine)place.yaw+=line.angle-previousAngle;
         [place.x,place.z]=line.position;
         if(!line.moving())measure('ride-arrive',line===metro?'metro':'rail');
       }
@@ -623,8 +678,10 @@ export function startWalk(canvas, onChange, onLost, {cards=new Map(),onProjectio
       dirty=true;
     }
     if(shuttle.step(elapsed)){
-      const {x,z}=shuttle.pose;
-      place.x=x;place.z=z;
+      if(shuttle.aboard()){
+        const {x,z}=shuttle.pose;
+        place.x=x;place.z=z;
+      }
       if(!shuttle.riding()){measure('bus-arrive','shuttle');notify();}
       dirty=true;
     }
@@ -671,11 +728,12 @@ export function startWalk(canvas, onChange, onLost, {cards=new Map(),onProjectio
   function go(id){
     if(inTransit())return false;
     clearSports();stop();equipment.reset();visit.clearFeedback();visit.sync(false);labView=null;place.flying=false;place.lift=0;visualLift=0;place.elevation=0;
+    place.room='';
     if(id==='plaza'){place.mode='overview';}
     else if(id==='walk'){Object.assign(place,{mode:'walk',...plazaStart});}
-    else if(id==='museum-shadow'){Object.assign(place,{mode:'walk',...museumShadowEntry});}
+    else if(id==='museum-shadow'){Object.assign(place,{mode:'walk',room:'museum',...museumShadowEntry});}
     else if(id==='sports'){Object.assign(place,{mode:'walk',...sportsDoor});}
-    else if(halls[id]){Object.assign(place,{mode:'walk',x:halls[id].x,z:-2.22,yaw:0,pitch:id==='physics'?-.06:.12});}
+    else if(halls[id]){Object.assign(place,{mode:'walk',...enterRoom(id)});}
     else if(id==='market'){
       const [x,z,yaw,pitch]=marketSite.pose(marketSite.entrances.market);
       Object.assign(place,{mode:'walk',x,z,yaw,pitch});
@@ -688,10 +746,10 @@ export function startWalk(canvas, onChange, onLost, {cards=new Map(),onProjectio
   }
   function newInteriorAt(x,z){return stationIndoorAt(x,z)||hospitalInteriorAt(x,z)||campIndoorAt(x,z)||civicRoomAt(x,z);}
   function canTakeOff(){
-    if(roofAt(place.x,place.z))return false;
+    if(roofAt(place.x,place.z)||metroLevel(place.x,place.z,place.elevation))return false;
     if(fixedExperiment)return false;
     const {x,z}=place;
-    return !inTransit()&&(place.mode==='overview'||((canFlyAt(x,z)||sportsGroundAt(x,z))&&(hallAt(x,z)==='plaza'||sportsZone(x,z)==='入口外')
+    return !inTransit()&&(place.mode==='overview'||((canFlyAt(x,z)||sportsGroundAt(x,z))&&(hallAt(x,z,place.room)==='plaza'||sportsZone(x,z)==='入口外')
       &&!newInteriorAt(x,z)&&!forecourtRestCovered(x,z)&&pierStage(x,z)!=='service'
       &&!landsideIndoor(x,z)&&!waferInteriorAt(x,z)&&!powerInteriorAt(x,z)&&!mallRoomAt(x,z)));
   }
@@ -699,14 +757,14 @@ export function startWalk(canvas, onChange, onLost, {cards=new Map(),onProjectio
     if(paused||disposed||labView||inTransit()||(!place.flying&&!canTakeOff()))return false;
     if(place.flying){
       if(!canTakeOff()||shuttle.blocks(place.x,place.z)||pierIn(place.x,place.z)
-        ||metroFoot(place.x,place.z)===false||!isWalkable(place.x,place.z)
+        ||!isWalkable(place.x,place.z)
         ||(takeoff.x===place.x&&takeoff.z===place.z)){
         Object.assign(place,takeoff);
       }else place.elevation=0;
       place.flying=false;place.lift=0;
     }else{
       if(place.mode==='overview')Object.assign(place,{mode:'walk',...plazaStart});
-      if((hallAt(place.x,place.z)!=='plaza'&&sportsZone(place.x,place.z)!=='入口外')||mallRoomAt(place.x,place.z))return false;
+      if((hallAt(place.x,place.z,place.room)!=='plaza'&&sportsZone(place.x,place.z)!=='入口外')||mallRoomAt(place.x,place.z))return false;
       takeoff={x:place.x,z:place.z,elevation:place.elevation,pitch:place.pitch,yaw:place.yaw};
       place.elevation=0;
       place.flying=true;place.lift=5;place.pitch=Math.min(place.pitch,-.21);
@@ -813,29 +871,35 @@ export function startWalk(canvas, onChange, onLost, {cards=new Map(),onProjectio
   }
   const observer=new ResizeObserver(resize);observer.observe(viewer);
   canvas.addEventListener('webglcontextlost',e=>{
-    e.preventDefault();disposed=true;observer.disconnect();cancelAnimationFrame(frame);stop();equipment.reset();visit.sync(false);blocks.close();if(loading)loading.hidden=true;onLost(state());renderer.dispose?.();
+    e.preventDefault();disposed=true;observer.disconnect();cancelAnimationFrame(frame);stop();equipment.reset();visit.sync(false);releaseLab();blocks.close();if(loading)loading.hidden=true;onLost(state());renderer.dispose?.();
   },{once:true});
-  function showExperiment(mode,hits,weight,comparison=false,histogram=null){
-    if(apparatus){
-      scene.remove(apparatus);
-      for(const child of apparatus.children){child.geometry.dispose();child.material.dispose();}
-    }
-    apparatus=buildSlitParts(mode,hits,weight,comparison,histogram);
+  // Keep the small numeric run, never meshes from an unmounted lab.
+  let lastExperiment=['double',[]],shadowDistance=3;
+  function releaseLab(){
+    if(apparatus){disposeBlock(apparatus);apparatus=null;renderer.setDynamic?.([]);}
+    if(pulse){disposeBlock(pulse);pulse=null;renderer.setPulse?.([]);}
+  }
+  function buildExperiment(){
+    if(apparatus)disposeBlock(apparatus);
+    apparatus=buildSlitParts(...lastExperiment);
     scene.add(apparatus);
     renderer.setDynamic?.(apparatus.children);
-    refresh();
+    measure('experiment','physics');
+  }
+  function showExperiment(...settings){
+    lastExperiment=settings;
+    if(place.room!=='physics'||blocks.status(place))return;
+    buildExperiment();refresh();
   }
   function showPulse(mode,progress){
-    if(pulse){
-      scene.remove(pulse);
-      for(const child of pulse.children){child.geometry.dispose();child.material.dispose();}
-    }
-    pulse=progress==null?null:buildWavePulse(mode,progress);
+    if(pulse)disposeBlock(pulse);
+    pulse=progress==null||place.room!=='physics'?null:buildWavePulse(mode,progress);
     if(pulse)scene.add(pulse);
     renderer.setPulse?.(pulse?.children??[]);
+    if(pulse)measure('wave','physics');
     refresh();
   }
-  showExperiment('double',[]);
+
   resize();draw();
   function startMetroLesson(){
     if(paused||disposed||inTransit())return false;
@@ -848,19 +912,19 @@ export function startWalk(canvas, onChange, onLost, {cards=new Map(),onProjectio
     if(shuttle.aboard())return false;
     const line=islandLine.read(place.x,place.z)?islandLine:metro;
     if(line===islandLine&&!islandLine.busy()&&blocks.status(place))return false;
-    const state=line.read(place.x,place.z);
-    const result=line.act(place.x,place.z);if(result===false)return false;
-    if(result)Object.assign(place,result,{elevation:0});
+    const state=line.read(place.x,place.z,place.elevation);
+    const result=line.act(place.x,place.z,place.elevation);if(result===false)return false;
+    if(result)Object.assign(place,result,{elevation:line===metro?subwayY:0});
     const stage={ready:'board',boarded:'depart',arrived:'exit'}[state?.phase];
     if(stage)measure('ride-'+stage,line===metro?'metro':'rail');
     stop();notify();refresh();return true;
   }
-  function operateShuttle(){
+  function operateShuttle(alternate=false){
     if(place.mode!=='walk'||place.flying||labView||paused||disposed||metro.busy()||islandLine.busy())return false;
-    const result=shuttle.action(place.x,place.z);if(result===false)return false;
+    const result=shuttle.action(place.x,place.z,alternate);if(result===false)return false;
     if(result)Object.assign(place,result);
-    else Object.assign(place,{x:shuttle.pose.x,z:shuttle.pose.z,elevation:0,yaw:0,pitch:0});
-    measure(result?'bus-exit':'bus-board','shuttle');
+    else if(shuttle.aboard())Object.assign(place,{x:shuttle.pose.x,z:shuttle.pose.z,elevation:0,yaw:0,pitch:0});
+    measure(result?'bus-exit':shuttle.aboard()?'bus-board':'bus-call','shuttle');
     stop();notify();refresh();return true;
   }
   function toggleShuttleView(){
@@ -903,7 +967,23 @@ export function startWalk(canvas, onChange, onLost, {cards=new Map(),onProjectio
       }
       if(resultUI){resultUI.hidden=false;resultUI.textContent=next.elevation<-.015?'已下水。可游到另一端，靠梯上岸。':'已上岸';}
       stop();notify();refresh();return true;
+    },changeTrain(){
+      if(paused||disposed||!islandLine.busy())return false;
+      const pose=islandLine.changeDirection();
+      if(!pose)return false;
+      Object.assign(place,pose);
+      notify();refresh();return true;
     },startMetroLesson,operateMetro,operateShuttle,toggleShuttleView,toggleFlight,pickHall,pickLab,pickBia,lookAtBia,pickEquipment,pickObservation,pickLandmark,showExperiment,showPulse,
+    walkConnection(){
+      const path=interchange(place);
+      if(!path||disposed||paused||inTransit()||visit.moving||labView||blocks.status(place))return;
+      stop();canvas.focus({preventScroll:true});visit.start(path);notify();refresh();
+    },
+    leaveRoom(){
+      if(!place.room||labView||paused||disposed)return false;
+      stop();Object.assign(place,outsideDoor(place.room));canvas.hidden=false;notify();refresh();return true;
+    },
+    setShadowDistance(value){shadowDistance=value;refresh();},
     setWaferWorkpiece(token){if(blocks.setDisplay('wafer',token))refresh();},
     toStation(id,index,arrive){
       if(disposed||paused||labView||place.flying||!visit.toStation(id,index,arrive))return false;
@@ -921,7 +1001,12 @@ export function startWalk(canvas, onChange, onLost, {cards=new Map(),onProjectio
       waterStates.set(id,value);refresh();
     },
     studyAssets,
-    labCamera(value){labView=value;stop();refresh();},pause(value){paused=value;stop();if(value)equipment.quiet();else{notify();refresh();}},
+    labCamera(value){labView=value;stop();refresh();},
+    pause(value){
+      if(value&&!paused&&place.room&&blocks.status(place)==='loading')draw();
+      paused=value;stop();
+      if(value)equipment.quiet();else{notify();refresh();}
+    },
     captureLabFrame(){
       if(!labView||disposed||!canvas.width||!canvas.height)return null;
       draw(); // Copy the WebGL frame before the drawing buffer is discarded.
@@ -932,24 +1017,29 @@ export function startWalk(canvas, onChange, onLost, {cards=new Map(),onProjectio
       if(shuttle.aboard()){const {x,z,yaw}=shuttle.sidewalk;return {...place,x,z,yaw,pitch:0};}
       if(islandLine.busy()){
         const {at}=islandLine.read(place.x,place.z);
-        const [x,z]=stationSite.world(stationSite.stops[at==='isle-west'?1:0][0],-4.93);
-        return {...place,x,z,yaw:stationSite.heading,pitch:-.078};
+        return {...place,...railLanding(at)};
       }
       if(!metro.busy())return {...place};
-      const rail=metro.read(place.x,place.z), station=metroStations.find(item=>item.id===rail.at);
+      const rail=metro.read(place.x,place.z,place.elevation), station=metroStations.find(item=>item.id===rail.at);
       return {...place,x:station.x,z:station.z,yaw:Math.PI/2+metroLine.heading,pitch:-.078};
     },
     restore(saved){
       if(inTransit()||saved?.mode!=='walk' || ![saved.x,saved.z,saved.pitch,saved.yaw].every(Number.isFinite))return false;
       if(shuttle.blocks(saved.x,saved.z))return false;
       const elevation=saved.elevation??0;
-      if(sportsFoot(saved.x,saved.z)){
+      const previous=saved.room??hallAt(saved.x,saved.z);
+      const room=doors.some(d=>d.id===previous)?previous:'';
+      if(room){
+        if(elevation!==0||!roomWalkable(room,saved.x,saved.z))return false;
+      }else if(sportsFoot(saved.x,saved.z)){
         if(sportsAdvance(saved.x,saved.z,elevation,saved.x,saved.z)===null)return false;
       }else if(pierIn(saved.x,saved.z)){
         if(!Number.isFinite(elevation)||Math.abs(elevation-pierHeight(saved.x,saved.z))>.001)return false;
       }else if(fire.within(saved.x,saved.z)){
         if(!fireFloorValid(...fire.local(saved.x,saved.z),elevation)||(elevation===0&&!isWalkable(saved.x,saved.z)))return false;
-      }else if(metroFoot(saved.x,saved.z)===false||!validMallElevation(...mall.local(saved.x,saved.z),elevation)||(elevation===0&&!isWalkable(saved.x,saved.z)))return false;
-      Object.assign(place,{mode:'walk',x:saved.x,z:saved.z,elevation,yaw:saved.yaw,pitch:T.MathUtils.clamp(saved.pitch,-1.08,1.08)});notify();resize();return true;
+      }else if(elevation<0&&metroLine.within(saved.x,saved.z)){
+        if(!metroLevel(saved.x,saved.z,elevation))return false;
+      }else if(!validMallElevation(...mall.local(saved.x,saved.z),elevation)||(elevation===0&&!isWalkable(saved.x,saved.z)))return false;
+      Object.assign(place,{mode:'walk',room,x:saved.x,z:saved.z,elevation,yaw:saved.yaw,pitch:T.MathUtils.clamp(saved.pitch,-1.08,1.08)});notify();resize();return true;
     }};
 }

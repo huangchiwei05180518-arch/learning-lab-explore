@@ -2,9 +2,9 @@
 <title id="t">虛構捷運的市中心站、校園站與物理實驗樓路線示意</title>
 <rect width="650" height="370" rx="20" fill="#e2eddf"/>
 <g font-family="system-ui,sans-serif" fill="#1b3f42" font-weight="700">
-<text x="65" y="68" font-size="30">城市捷運</text><text x="65" y="104" font-size="18">虛構教學線・非實際臺中捷運</text>
+<text x="65" y="68" font-size="30">城市捷運・地下線</text><text x="65" y="104" font-size="18">虛構教學線・非實際臺中捷運</text>
 <text x="67" y="276" font-size="22">市中心站</text><text x="271" y="276" font-size="22">校園站</text><text x="450" y="276" font-size="22">物理實驗樓</text>
-<text x="156" y="182" font-size="17">搭乘捷運</text><text x="384" y="182" font-size="17">下車後步行</text>
+<text x="156" y="182" font-size="17">下樓搭車</text><text x="384" y="182" font-size="17">上樓後步行</text>
 </g>
 <path d="M119 223 H307" stroke="#28797c" stroke-width="14"/>
 <path d="M307 223 H504" stroke="#5b7170" stroke-width="7" stroke-dasharray="12 10"/>

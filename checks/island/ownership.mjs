@@ -119,8 +119,11 @@ for(const door of ['metro-centre','metro-campus']){
   assert.equal(loader.present('metro',metro),true);
 }
 const coach=scene.getObjectByName('metro-coach');
-assert.equal(metro.act(18.6,43).x,22.5);
-metro.act(22.5,43);
+const berth=metroLine.world(metroLine.platformX,metroLine.centreZ);
+const track=metroLine.world(metroLine.trackX,metroLine.centreZ);
+assert.equal(metro.act(...berth,0),false);
+assert.equal(metro.act(...berth,metroLine.datum).x,track[0]);
+metro.act(...track,metroLine.datum);
 const changes=events.length;
 while(metro.moving()){
   metro.step(.1);
@@ -150,6 +153,15 @@ for(const z of [39.92,40.1572,40.546,40.88,41.03]){
   const loads=events.slice(start).filter(([phase])=>phase==='request').map(([,id])=>id);
   assert.deepEqual(loads,['market','mall'],'street z='+z+' loaded '+loads);
   await ready(atMall,'mall');
+}
+// A curb visit across the shopping street must not bring up the
+// entire railway just because the road crosses the outside of the bend.
+for(const z of [43.58,43.71,43.84]){
+  const start=events.length;
+  const pavement=Array.from({length:117},(_,i)=>({mode:'walk',x:-40.16-i*.05,z,elevation:0,lift:0}));
+  for(const p of [...pavement,...pavement.slice().reverse()])walk(p);
+  const loads=events.slice(start).filter(([phase])=>phase==='request').map(([,id])=>id);
+  assert.ok(loads.includes('shuttle')&&!loads.includes('rail'),[z,loads]);
 }
 // Crossing a doorway releases both mesh controls and non-mesh controls
 // such as a live vehicle beacon. No detached route may answer afterwards.

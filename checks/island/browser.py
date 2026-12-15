@@ -20,9 +20,12 @@ PREFIX = '/learning-lab-explore/'
 RESOURCE = 'island:residency'
 GUIDE = '#building-visit'
 USE = '#building-use'
+ROOMS = ('physics','museum','art-gallery')
 STREETS = {'fire':'fire-station','mall':'shopping-centre','civic':'police-station','market':'market',
            'air':'aviation-terminal','port':'passenger-pier','clinic':'hospital','farm':'garden',
-           'grid':'power-hall','wafer':'wafer-hall','metro':'metro-centre','rail':'island-station','shuttle':'island-station'}
+           'grid':'power-hall','wafer':'wafer-hall','metro':'metro-centre','rail':'island-station',
+           'shuttle':'shuttle-old','rail-shuttle':'island-station',
+           **{id:id for id in ROOMS}}
 
 
 class LocalPages(http.server.BaseHTTPRequestHandler):
@@ -115,12 +118,13 @@ def choose(page, place, block=None):
     if page.locator('#city-map').is_hidden():
         page.locator('#city-map-toggle').click()
     page.locator(f'#city-map-content [data-place-id="{place}"]').click()
-    if block=='shuttle':
+    if block=='shuttle' and place=='island-station':
         transfer(page)
     if block:
         page.wait_for_function("""id=>performance.getEntriesByName('island:residency').at(-1)
             ?.detail.some(r=>r.id===id&&r.lod==='near')""", arg=block)
-        page.locator(GUIDE).wait_for(state='visible')
+        if block not in ROOMS:
+            page.locator(GUIDE).wait_for(state='visible')
     settle(page)
 
 
@@ -172,7 +176,8 @@ def transferred(files):
 
 def check_budget(browser, url, width, dpr=1, only=None):
     errors = []
-    for block, place in STREETS.items():
+    for route, place in STREETS.items():
+        block = 'shuttle' if route=='rail-shuttle' else route
         if only and place not in only:
             continue
         page = new_page(browser, url, width, errors, dpr)
@@ -183,7 +188,7 @@ def check_budget(browser, url, width, dpr=1, only=None):
         assert start['gzip'] <= limits['initial'], start
         assert not any('/firehouse.js' in r['url'] or '/mall.js' in r['url']
                        or '/civic.js' in r['url'] or '/market.js' in r['url']
-                       or '/studio.js' in r['url'] or '/terminal.js' in r['url'] or '/harbour.js' in r['url']
+                       or '/campus-room.js' in r['url'] or '/studio.js' in r['url'] or '/terminal.js' in r['url'] or '/harbour.js' in r['url']
                        or '/clinic.js' in r['url'] or '/farm.js' in r['url']
                        or '/gallery-shell.js' in r['url'] or '/power-studio.js' in r['url']
                        or '/wafer-studio.js' in r['url'] or '/metro-studio.js' in r['url']
@@ -197,7 +202,7 @@ def check_budget(browser, url, width, dpr=1, only=None):
         for i in range(3):
             # Also measure just the second leg. Keep the entire cold
             # route under the same district cap as a direct visit.
-            if block=='shuttle':
+            if route=='rail-shuttle':
                 choose(page, place, 'rail')
                 split = len(resources(page))
                 transfer(page)
@@ -216,9 +221,9 @@ def check_budget(browser, url, width, dpr=1, only=None):
             assert size['total'] <= limits['resident'], size
             assert delta['gzip'] <= limits['district'] and delta['decoded'] <= limits['decoded'], delta
             if not i:
-                print(json.dumps({'width': width, 'dpr': dpr, 'block': block,
+                print(json.dumps({'width': width, 'dpr': dpr, 'block': route,
                      'initial': start, 'added': delta, 'resident': size,
-                     **({'transfer':transferred(current[split:])} if block=='shuttle' else {}),
+                     **({'transfer':transferred(current[split:])} if route=='rail-shuttle' else {}),
                      'files': current[count:]}, ensure_ascii=False), flush=True)
             else:
                 assert delta['gzip'] == 0, ('reloaded', current[count:])
@@ -235,7 +240,7 @@ def check_budget(browser, url, width, dpr=1, only=None):
                 buffers = probe['Buffer']
             assert probe['Buffer'] == buffers, ('buffer leak', buffers, probe)
             assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
-        print('three returns', block, 'revisit=0', probe, flush=True)
+        print('three returns', route, 'revisit=0', probe, flush=True)
         page.close()
     assert not errors, errors
 
@@ -319,6 +324,7 @@ def capture(page, dest, name):
 # Expected public stops and equipment, independent from the runtime guide.
 TOURS = {
     'island-station': ('rail',8,{1:'isleOffice',2:'isleTicket',4:'isleGate0'}),
+    'island-sports': ('rail',2,{}),
     'metro-centre': ('metro',8,{2:'centreOffice',3:'centreTicket',4:'centreReader',5:'centreBoard'}),
     'metro-campus': ('metro',9,{3:'campusOffice',4:'campusTicket',5:'campusReader',6:'campusBoard'}),
     'power-hall': ('grid',10,{2:'studyGrid',3:'studyGrid/0',4:'studyGrid/1',5:'gridCall',

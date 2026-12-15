@@ -12,8 +12,10 @@ import {landsideDecision} from './airport-landside.js?v=city-airport-landside-1'
 import {powerHall,powerNearby,powerWalkDecision} from './power-hall.js?v=city-power-hall-1';
 import {waferHall,waferNearby,waferWalkDecision} from './wafer-hall.js?v=v322-three-way-1';
 import {passengerPier,pierNearby} from './passenger-pier.js?v=city-passenger-service-1';
-import {metroStations,metroFoot} from './metro.js';
-import {islandStation,stationWalkDecision,stationZoneAt} from './island-station.js';
+import {surfaceMetroAt,stairAt} from './architecture/metro-plan.js';
+import {metroStations} from './metro.js';
+import {curbs,shuttleStopAt} from './shuttle.js?v=city-shuttle-1';
+import {islandStation,sportsStation,atSportsStation,stationWalkDecision,stationZoneAt} from './island-station.js';
 import {mallRoomAt,mallRoomById,mallWalkDecision} from './mall-layout.js';
 import {transportPlaces,transportLinks,transportSolids} from './transport-districts.js?v=city-airport-landside-1-public-interiors-1';
 import {civicPlaces,canWalkCivic} from './civic-district.js?v=island-streets-1';
@@ -59,18 +61,23 @@ const landmarks = [
     summary:'從番茄葉上的線索，閱讀田間管理和蔬果清洗。'}
 ];
 
-export const districts = [...habitats, ...mountain, ...landmarks.map(place=>({...place,observations:[]})), ...civicPlaces, ...transportPlaces.map(place=>({...place,observations:[]})),islandStation,...metroStations,passengerPier,waferHall,powerHall];
+export const districts = [...habitats, ...mountain, ...landmarks.map(place=>({...place,observations:[]})), ...civicPlaces, ...transportPlaces.map(place=>({...place,observations:[]})),islandStation,sportsStation,...metroStations,...curbs,passengerPier,waferHall,powerHall];
 export const districtById = new Map(districts.map(place => [place.id,place]));
 export const featuredDistricts = ['ecosystem-estuary','hospital','observatory','garden'];
 
-export function districtAt(x,z) {
+export function districtAt(x,z,elevation=0) {
+  const curb=shuttleStopAt(x,z);if(curb>=0)return curbs[curb];
   if(civic.within(x,z,civic.approach))return districtById.get('police-station');
   if(marketSite.within(x,z,marketSite.approach))return districtById.get('clothing-shop');
+  if(atSportsStation(x,z))return sportsStation;
   if(stationZoneAt(x,z))return islandStation;
   if(fireStreet(x,z))return districtById.get('fire-station');
   if(clinic.within(x,z,clinic.approach))return districtById.get('hospital');
   if(farm.within(x,z,farm.approach))return districtById.get('garden');
   if(pierNearby(x,z))return passengerPier;
+  const stairs=stairAt(x,z);if(stairs)return districtById.get(stairs.id);
+  const station=metroStations.find(s=>Math.hypot(x-s.entry[0],z-s.entry[1])<2.5);
+  if(station)return station;
   if(airfield.within(x,z,airfield.approach))return districtById.get('aviation-terminal');
   if(waferNearby(x,z))return waferHall;
   if(powerNearby(x,z))return powerHall;
@@ -87,7 +94,9 @@ export function districtAt(x,z) {
   if(indoors)return districtById.get(indoors);
   let active,distance=Infinity;
   for(const place of districts){
-    if(place===passengerPier||place===waferHall||place===powerHall)continue;
+    // A path directly above a B1 platform is a street. A visitor needs
+    // to reach the gate or descend before it counts as a station visit.
+    if((place.metro&&elevation>=0)||place===passengerPier||place===waferHall||place===powerHall)continue;
     const d=Math.hypot(x-place.x,z-place.z);
     const radius=place.radius??(place.terrain==='ocean'?15:place.terrain==='reef'?12:place.band?6.5:place.kind==='ecology'?10:7.5);
     if(d<radius&&d<distance){active=place;distance=d;}
@@ -156,7 +165,7 @@ export function canWalkExtended(x,z) {
     &&alpineRocks.some(([cx,cz])=>((x-cx)/1.84)**2+((z-cz)/1.64)**2<=1))return false;
   if(civicOutsideBlocked(x,z)||hospitalBlocked(x,z)||gardenBlocked(x,z)||courtBlocked(x,z)||marketBlocked(x,z)||serviceObstacle(x,z)||forecourtRestBlocked(x,z))return false;
   if(clinic.within(x,z)||farm.within(x,z)||healthLane.paths.some(p=>healthLane.within(x,z,p)))return true;
-  const metro=metroFoot(x,z);if(metro!==null)return metro;
+  const metro=surfaceMetroAt(x,z);if(metro!==null)return metro;
   const wafer=waferWalkDecision(x,z);if(wafer!==null)return wafer;
   const power=powerWalkDecision(x,z);if(power!==null)return power;
   if(Math.hypot(x-moonDeck.x,z-moonDeck.z)<moonDeck.standRadius)return false;

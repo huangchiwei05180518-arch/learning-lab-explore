@@ -68,7 +68,7 @@ function pose(){
   }
   for(const m of coach.children){
     const target=m.userData.busDestination;
-    if(target)assert.equal(m.visible,target===bus.destination);
+    if(target!==undefined)assert.equal(m.visible,target===bus.destination);
   }
   const position=rig.passenger.getWorldPosition(new T.Vector3());
   close(position.x,p.x);close(position.z,p.z);close(position.y,p.y+1.529);
@@ -88,8 +88,7 @@ for(const [i,walk] of walks.entries()){
   }
   assert.equal(bus.action(-200,-200),false);
   if(i===2){
-    assert.equal(bus.state(x,z).phase,'terminal');
-    assert.equal(bus.action(x,z),false);break;
+    assert.equal(bus.state(x,z).to,'plaza');break;
   }
   const parked=bus.pose;
   assert.equal(bus.state(x,z).action,'搭接駁車');
@@ -112,5 +111,30 @@ for(const [i,walk] of walks.entries()){
   close(exit.x,next.x);close(exit.z,next.z);
   assert.ok(!bus.aboard()&&walkable(exit.x,exit.z)&&!bus.blocks(exit.x,exit.z));
 }
+// Both directions share the same curve. Calling an empty bus never
+// boards the visitor, and at the intermediate stop either end is selectable.
+function ride(i,j,alternate=false,call=false){
+  const {x,z}=shuttleStops[i];
+  assert.equal(bus.action(x,z,alternate),null);
+  let n=0;
+  while(bus.riding()){
+    assert.ok(++n<1300);
+    assert.equal(bus.aboard(),!call);
+    const prev=bus.pose;
+    bus.step(.027);pose();
+    assert.ok(Math.hypot(bus.pose.x-prev.x,bus.pose.z-prev.z)<.19);
+  }
+  if(call){
+    assert.equal(bus.state(x,z).phase,'ready');
+    assert.equal(bus.platform,i);
+  }else{
+    assert.equal(bus.state(x,z).to,shuttleStops[j].id);
+    const out=bus.action(x,z);
+    close(out.x,shuttleStops[j].x);close(out.z,shuttleStops[j].z);
+  }
+}
+ride(2,1);ride(1,0);
+ride(2,2,false,true);ride(2,1);ride(1,2,true);
+ride(0,0,false,true);ride(0,1);ride(1,0,true);
 disposeBlock(group);
 console.log('OK',paths,'curb paths,',sweeps,'body samples,',frames,'cabin, door and steering frames');

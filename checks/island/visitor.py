@@ -55,7 +55,9 @@ def first_screen(browser,url,width,dest,all_places=True):
     print('first-screen',width,'map bounds',bounds,'CLS',cls,transferred(resources(page)),flush=True)
     push(page,'#city-map-toggle')
     ids=page.locator(MAP).evaluate_all("els=>els.map(el=>el.dataset.placeId)")
-    assert len(ids)==len(set(ids)) and len(ids)>=41,ids
+    assert len(ids)==len(set(ids)) and len(ids)>=46,ids
+    assert {'island-station','island-sports','metro-centre','metro-campus',
+            'shuttle-old','shuttle-plaza','shuttle-shops','art-gallery'}<=set(ids)
     assert page.locator('#city-map').is_visible()
     assert page.evaluate("document.documentElement.scrollWidth<=innerWidth")
     hit(page,'#city-map-close')

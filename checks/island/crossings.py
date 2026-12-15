@@ -127,26 +127,34 @@ def rail_trip(page, destination, shuttle=False, island=False):
     entered(page,'shuttle' if shuttle else 'rail' if island else 'metro')
     assert destination in page.locator('#location').inner_text()
     if island:
-        assert '回大廳' in page.locator(GUIDE).inner_text()
+        assert ('出站去體育館' if destination=='體育館站' else '回大廳') in page.locator(GUIDE).inner_text()
     elif not shuttle:
         assert '出口' in page.locator(GUIDE).inner_text()
 
 
-def station_round_trip(page):
+def station_to_shuttle(page):
     for label in ('進站找服務臺','在售票機取票','找候車座位','到驗票口','確認行車方向','走到大廳月台'):
         assert label==page.locator(GUIDE).inner_text()
         follow(page)
-    for stop in ('西側月台','大廳月台'):
+    for stop in ('體育館站','大廳月台'):
         rail_trip(page,stop,island=True)
     follow(page)
     follow(page)
     transfer(page)
     entered(page,'shuttle')
+
+
+def back_to_station(page):
     for label in ('進休息棚','到接駁值班臺','看接駁路線','試站牌燈','到橘色地標','回車站前'):
         assert label==page.locator(GUIDE).inner_text()
         follow(page)
     entered(page,'rail')
     assert '知識島嶼站' in page.locator('#location').inner_text()
+
+
+def station_round_trip(page):
+    station_to_shuttle(page)
+    back_to_station(page)
 
 
 def shuttle_approach(page):

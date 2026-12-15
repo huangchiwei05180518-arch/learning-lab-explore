@@ -138,6 +138,72 @@ Chromium 390 × 844 CSS px、DPR 2、軟體 WebGL。首次進站無捲動，地�
 - `fire-plan.js` 集中門、街側水源、車身、轉向路徑、派遣與裝備座標、三個備用任務點。`turnout` 群組能依名稱取出派遣、警鈴、換裝、呼吸器和消防栓位置。水箱車的接點跟著車身移動。
 - 三車各自保有 `root.rig`。後續控制器可接 `setPose`、`steering`、`roll`、`seat`、`eye`、`lights` 和 `sound`。警笛預留事件。可行駛範圍目前驗到車庫外雙向轉彎。尚未啟用駕車、任務或滅火玩法。
 
+## 第 8 批｜地下捷運、地面火車、路邊公車和廣場三館
+
+[正式入口](../../knowledge-city.html)的交通和展館共用一個場景、地圖和已訪紀錄。站名、站距、路線和車輛是島內教學設計。原有車站、實驗和展項連結保留。
+
+| 從地圖或連結出發 | 可走通的動線 |
+| --- | --- |
+| [市中心站](../../knowledge-city.html?place=metro-centre) ↔ [校園站](../../knowledge-city.html?place=metro-campus) | M1、M2 都從地面進站。循樓梯下到 B1，沿青綠地標到候車框。可以自由走，或用 F 依序看站務、售票、讀卡與路線。候車、上車、發車、下車後循出口上樓。原本的 `?exhibit=metro-centre` 也從地面開始。 |
+| [知識島嶼站](../../knowledge-city.html?place=island-station) ↔ [體育館站](../../knowledge-city.html?place=island-sports) | 地面火車由車站大廳沿彎道跨區，從體育館站月台可走到西側體育館。大廳月台上車後仍可改往原西側月台，沿有頂通廊步行回大廳。 |
+| [車站前](../../knowledge-city.html?place=shuttle-old) ↔ [中央廣場](../../knowledge-city.html?place=shuttle-plaza) ↔ [商圈](../../knowledge-city.html?place=shuttle-shops) | 路邊橘色站牌雙向接駁。按候車時只有公車移動，停靠後再上車。中途站能選方向。車站前可按「步行轉火車」，商圈可按「步行轉捷運」。兩端也可按 E 步行轉乘，途中可按 F 停下。回車站的六個站務停點仍可用 F 依序造訪。 |
+| [物理實驗樓](../../knowledge-city.html?place=physics-lab) | 開始漫步後直走。穿門到量子實驗室，試單縫或雙縫、發射、查看落點、原地閱讀和截圖。出館只保留實驗狀態，釋放器材模型。 |
+| [美術館](../../knowledge-city.html?place=art-gallery) | 廣場中央的彩扇門通往光影展廳。改變皮影距離後關閉操作窗，展廳內影偶和影子同步改變。與博物館門廊共用同一個皮影實驗、讀值和搜尋入口。 |
+| [博物館](../../knowledge-city.html?place=museum) | 看《迴帶》、走近追蹤同一條邊兩圈、看作品解說、關閉回到同一視角。右側門廊入口和 `?exhibit=museum-shadow` 仍可使用。 |
+
+三館都可以從外面走過門檻、在門前按進入，或直接點地圖。室內轉身穿過出口可回街上，也可按「出館」回到該門前。「回廣場總覽」維持隨時可用。沒有新增知識庫條目或改動文章、卡片、實驗的資料結構。
+
+### 本批範圍與驗收
+
+- 只先固定站點、軌道、步行範圍、上下層與轉乘。車站設備和登車沿用既有控制。沒有擴張到島外或增加真實路網。
+- 廣場只畫三個門面與淺門廊。進門才請求 `campus-room.js`，每次只建一館。廣場、室內和設備共用批次繪製與釋放流程。兩張 WebP 由本版場景擷取，供起始預覽和美術館備援。
+- 舊區釋放與下一區請求分開記錄。彎道用十二段範圍取代外接矩形，從警察局走去車站前站牌不會誤載火車站。走商圈轉乘指引只看沿街外觀，主動停下來才恢復一般探索。
+- [檔案與冷載入量](proof/08-budget.json) · [捷運](proof/08-memory.json) · [跨區列車和轉乘](proof/08-station-memory.json) · [接駁、商場與市政街](proof/08-shuttle-memory.json) · [航廈到棧橋](proof/08-transport-memory.json)
+
+### 第 8 批量測
+
+以 805b559 為基準，網站變更 34 個檔案，變更後合計 507,328 B，淨增 100,048 B。最大的單檔是 city/walk.js，58,941 B。兩張 WebP 分別為 44,652 B、13,204 B。測試和證據另計，不會隨島嶼載入。
+
+本機 Chromium，390 CSS px、DPR 2，統一使用 gzip 第 6 級。冷啟動 101 個同源請求，850,153 B，低於 896 KiB。單區上限為 96 KiB 傳輸與 320 KiB 解碼。17 組入口各進出三次，後兩次無新增傳輸。下表列出本次主線和最大單區。
+
+| 路線 | 進入增加 B | 解碼 B | 近景資產 B |
+| --- | ---: | ---: | ---: |
+| 地下捷運 | 17,707 | 42,471 | 9,323,860 |
+| 地面火車 | 17,429 | 41,878 | 6,112,918 |
+| 路邊公車 | 16,882 | 38,933 | 6,151,322 |
+| 火車再轉公車 | 27,438 | 64,122 | 到站後保留公車，轉乘追加 10,009 B |
+| 三館共用室內模組 | 7,921 | 18,922 | 實驗室 678,100，博物館 398,724，美術館 292,782 |
+| 商場 | 24,776 | 61,022 | 15,237,488 |
+
+八段連續轉乘只從地圖選過一次起點。先搭火車到體育館站往返，步行轉公車，經廣場到商圈，步行到市中心站，下樓搭到校園站後回地面。再下樓搭回市中心站，步行轉公車，經廣場回車站前，按「步行轉火車」回到相同站前位置與朝向。這條走完一次完整往返，其餘六條各三趟。舊版沿途六站的教學動線仍可用 F 走完。
+
+| 路線 | 事件 | 換區 | 釋放至請求 ms | 場景峰值 B | 場景 MiB | JS 堆 MiB | 繪圖程序 RSS MiB |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| [八段連續轉乘，含回程](proof/08-interchange-memory.json) | 149 | 4 | 0.1～6328.4 | 15,494,040 | 14.78 | 38.11 | 176.89 |
+| [捷運兩站與電力教學站](proof/08-memory.json) | 181 | 6 | 0.4～20.7 | 15,347,304 | 14.64 | 38.31 | 180.64 |
+| [地面火車往返與公車步道](proof/08-station-memory.json) | 180 | 6 | 0.1～37.9 | 11,925,258 | 11.37 | 42.54 | 180.41 |
+| [三站接駁與商場、消防局、市政街](proof/08-shuttle-memory.json) | 281 | 20 | 0.1～6.1 | 21,427,052 | 20.43 | 44.49 | 176.40 |
+| [航廈、商場、捷運與棧橋](proof/08-transport-memory.json) | 369 | 18 | 0.1～20935.4 | 21,432,040 | 20.44 | 61.47 | 205.78 |
+| [消防局與商場](proof/08-fire-memory.json) | 97 | 6 | 0.2～0.9 | 21,414,788 | 20.42 | 53.76 | 191.33 |
+| [警察局與市場沿街各館](proof/08-civic-memory.json) | 260 | 18 | 0.0～7.2 | 21,416,232 | 20.42 | 54.43 | 195.32 |
+
+八段往返中，火車站到車站前的交接相隔 0.1 ms，回程 10.3 ms。商圈到市中心站中間有一段露天步道，去程先釋放公車站，走了 6.10 秒才進入捷運口的範圍。回程先釋放捷運，6.33 秒後才請求公車站。這段可自由走動，時間計入步行，沒有等候畫面。
+
+場景資產含基礎、共用、遠景、當前近景及建置暫存，合計上限 24 MiB。每次請求新區前，上一區的近景、暫存和私有圖集都已歸零。間隔含在戶外步行的時間，零值代表時間戳落在同一取樣精度。JS 堆、Linux 繪圖程序 RSS 各自列出，計量範圍彼此重疊，不能相加。
+
+三館從同一頁逐一進出、操作和重訪。1280、390、320 px 的三館流程資產峰值皆為 6,015,904 B。三個寬度都另測了延遲載入，頁首、預覽和導覽列沒有位移（CLS 0）。完全阻擋 3D 模組時，七個交通入口與三館仍可開圖文並回廣場。
+
+另將 [實機量測頁](phone.html?route=metro) 在雲端 Linux Chromium 單獨執行，使用 SwiftShader 軟體 WebGL，每條各跑三趟。幀間隔統計只採乘車與手動移動，不含 F 自動導覽、靜止及進場讀取。數字為螢幕更新回呼取樣，未量測手機 GPU。
+
+| 路線 | 乘車段數 | 取樣間隔數 | 平均 fps | 中位數 ms | 第 95 百分位 ms |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 捷運與電力教學站 | 6 | 1,955 | 34.2 | 33.2 | 50.1 |
+| 地面火車與車站前步道 | 6 | 1,134 | 29.8 | 33.3 | 66.6 |
+| 路邊接駁與商場街區 | 2 | 1,746 | 22.9 | 33.4 | 83.2 |
+
+以瀏覽器模擬 320、390 和桌面視窗。未接實機手機，不能據此確認手機幀率、耗電、溫度或系統記憶體上限。
+
+
 ## 搬動與擴建
 
 位置設定在 `city/architecture/`，只用於場景，沿用資料庫的地點 ID。完整移動街段可改 `sites.js` 的 `frontage`，移動其中一組建築可改 `fire`、`mall`、`civic`、`marketSite`、`gridHall` 或 `waferLab`。設計圖仍使用原有的座標，固定 `origin`，修改 `position: [x,z]`、`heading`（繞 Y 軸的弧度）和 `scale`（平面等比）。旋轉前先看正門方向，圖面正面向 +Z。改樓高須另配樓梯及樓板。新區域如有路網連接、上下層與舊設施重疊，要另外驗收。
@@ -155,11 +221,12 @@ Chromium 390 × 844 CSS px、DPR 2、軟體 WebGL。首次進站無捲動，地�
 | `healthLane` → `clinic`、`hospital-lobby.js` | 共用通道、牆、門廊、玻璃、屋頂、入口和七組設備的位置及其碰撞、停點和操作方向。報到與人體展示可各自調整 | 玻璃分格、木格柵、櫃台內物件、導覽轉角及通往校園的接縫需手調 |
 | `healthLane` → `farm`、`farm-plan.js` | 田畦、藤架柱、服務棚、設備臺、搬運車。採收、放大鏡、滴頭視角與碰撞使用同一份畦心或設備資料 | 棚頂、配水管折點、植株節距和導覽轉角以目前三畦配置繪製。改畦數或前後方向需檢查 |
 | `frontage` → `gridHall`、`waferLab`、`gallery-plan.js` | 街側入口、進場優先區、通行面積、屋頂、門和玻璃。兩館的設備位置、朝向、占地、停點、接點與操作範圍取自 `power-hall.js`、`wafer-plan.js` | 各機臺內部構件、隊列、頂部輸送軌與行走轉折仍按室內位置布置。改門寬需檢查整段街道與入口引導 |
-| `metroLine` → `metro-plan.js`、`metro-studio.js` | 車站、軌道和校門共用平面位置、朝向與縮放。四塊範圍決定近景。設備、碰撞、停點、上下車、車廂視角、近站步道與第一段箭頭一起移動 | 長距離改線仍需重接外部步道。兩站的內部轉折、軌枕與電桿節距、站距、車門與月台間隙依這條直線配置 |
-| `stationSite` → `island-station.js`、`station-line.js`、`station-studio.js` | 基準點、朝向、縮放、範圍、入口、月台、軌道、車廂對位和步行通廊共用站內座標。站前廣場、廳門、柱、座位、機器與驗票口共用模型和碰撞資料 | 頂棚曲線、柱距與通廊轉角依站房設計。改變月台間距後需重排頂棚、柱與候車標記 |
-| `busLine` → `shuttle-plan.js`、`shuttle-studio.js`、`shuttle.js` | 三站的停靠、可走區、亭棚、設備、視角及派遣接點隨整線變換。站前轉乘步道由兩地座標相接 | 轉彎曲線、車體外廓、各站銜接街道的端點依街口設計，改街後要重驗車身與沿街步行 |
+| `metroLine` → `metro-plan.js`、`openings.js`、`metro-studio.js` | 兩組入口、軸向、步數、樓層高度、天井切口、碰撞、地圖、導覽與月台使用同一組站點。車廂、車門和候車框在 B1 | 站內設備、轉角和欄杆按現有月台配置。大幅移站需重接外部步道並檢查地面交界 |
+| `stationSite` → `station-line.js`、`island-station.js`、`station-studio.js` | 站房和線路共用位置、朝向、縮放。直線、彎道中心、半徑和軌道里程決定車身、車門、駕駛視角、近景範圍和體育館站位置 | 頂棚曲線、柱距、票口和通廊依站房設計。改半徑或站距須重驗掃過範圍、體育館步道和車身淨空 |
+| `busLine`、`shopTransfer` → `shuttle-plan.js`、`shuttle.js`、`visits.js` | 三站的站牌、候車點、停靠、車身、座位、地圖和支線隨整線移動。步行轉乘端點和紫箭頭讀取兩端入口 | 車道轉彎、站亭裝置、街口與人行道寬度依現有街廓配置。移路後要重驗直通路徑 |
+| `places.js` 的 `doors` → `world.js`、`campus-room.js` | 門的位置、占地、朝向、可走寬度、拾取和進出座標共用。館內用獨立座標，實驗桌、展臺及相機無須跟著搬 | 廣場鋪面、長椅、門面造型、室內尺寸及展品配置仍按館設計。入口移位後須檢查外部動線與視角 |
 
-`placement.mjs` 在載入時改街段、十三組建築和交通設施、書店櫃台、取號機、模型桌、派勤桌、提籃架、水果攤、航空報到台、舵輪、醫院、農圃、兩座教學館和兩站設備的設定，再用原圖的地圖入口、位置、樓梯、車輛和每一個停靠點驗證。導覽用可達性搜尋選路，每個線段都走一般碰撞判定。沒有以瞬移跳過牆面。
+`placement.mjs` 在載入時改街段、十三組建築和交通設施、書店櫃台、取號機、模型桌、派勤桌、提籃架、水果攤、航空報到台、舵輪、醫院、農圃、兩座教學館和兩站設備的設定，再用原圖的地圖入口、位置、樓梯、車輛和每一個停靠點驗證。交通部分會獨立移動三條線，在兩端分別檢查轉乘步道，全程使用新入口及同一套通行規則。導覽用可達性搜尋選路，每個線段都走一般碰撞判定。沒有以瞬移跳過牆面。
 
 ## 預算與量測
 
@@ -189,11 +256,13 @@ node checks/island/ownership.mjs
 node checks/island/spatial.mjs
 node checks/island/metro.mjs
 node checks/island/station.mjs
+node checks/island/rooms.mjs
 node checks/island/shuttle.mjs
 python checks/island/station.py --width 390
 python checks/island/station.py --width 390 --software --only tour
 python checks/island/shuttle.py --width 390
 python checks/island/shuttle.py --width 390 --recovery
+python checks/island/shuttle.py --width 390 --reverse
 python checks/island/atlas.py --width 390
 python checks/island/atlas.py --width 390 --software
 python checks/island/visitor.py --width 390 --captures /tmp/island-visits
@@ -219,6 +288,15 @@ python checks/island/metro.py --width 390 --software
 python checks/island/gallery.py --width 390 --extra
 python checks/island/gallery.py --width 320 --recovery
 python checks/island/entry.py
+python checks/island/rooms.py --width 390
+python checks/island/rooms.py --width 390 --street
+python checks/island/rooms.py --width 390 --links
+python checks/island/rooms.py --width 390 --software
+python checks/island/rooms.py --width 390 --recovery
+python checks/island/rooms.py --width 390 --flat
+python checks/island/interchange.py --width 390
+python checks/island/interchange.py --width 390 --bookmarks
+python checks/island/interchange.py --width 390 --through --proof /tmp/interchange.json
 python checks/island/health.py --width 390
 python checks/island/health.py --width 390 --extra
 python checks/island/field.py --smoke --width 320 --dpr 1

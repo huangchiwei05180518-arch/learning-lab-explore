@@ -1,5 +1,6 @@
 // Reversible electric teaching shuttle. Both cabs belong to this one body.
 // The axle centres, doors, boarding step, eyes and dispatch light move with it.
+import {busLine as line} from './sites.js';
 import {axles,vehicleRig} from './vehicle.js';
 import {shuttleEnvelope,shuttlePose,shuttleStops} from '../shuttle.js?v=city-shuttle-1';
 import {skin} from './transport-studio.js';
@@ -66,7 +67,7 @@ function ends(s){
     soft(dark,0,1.041,1.217,1.166,.091,.132,.022);
     pane(0,1.468,1.235,1.112,.859,0,0x8dabb3,-.082);
     box(dark,0,1.99,1.15,1.203,.294,.126);
-    for(const i of [1,2])part({busDestination:i},()=>{
+    for(const i of [0,1,2])part({busDestination:i},()=>{
       sign('S  '+shuttleStops[i].name,0,1.988,1.219,1.023,.205,0,'#102c39','#ffde88');
     });
     for(const x of [-.471,.471]){
@@ -99,7 +100,7 @@ function cabin(s){
       if(x<0)soft(honey,x,1.197,.963,.414,.068,.099,.028);
     }
     soft(ink,0,1.982,1.089,1.05,.291,.072,.049);
-    for(const i of [1,2])part({busDestination:i},()=>{
+    for(const i of [0,1,2])part({busDestination:i},()=>{
       sign('往  '+shuttleStops[i].name,0,1.974,1.039,.891,.2,Math.PI,'#173742','#ffebad');
     });
     tube(honey,[.501,1.949,-1.032],[.501,1.949,1.032],.022);
@@ -136,10 +137,10 @@ export function makeShuttle(){
   // of wheel travel reverses at the plaza while the body stays put.
   rig.sync=shuttle=>{
     const {pose,platform,open,destination}=shuttle;
-    const direction=destination===1?1:-1;
+    const direction=Math.cos(pose.yaw-line.heading-pose.body)<0?1:-1;
     const curb=platform===1?-1:1;
     rig.setPose({x:pose.u,z:pose.v,yaw:pose.body,y:pose.y});
-    const tan=Math.tan(pose.steer)*direction;
+    const tan=Math.tan(pose.steer)*(pose.leg===0?1:-1);
     for(const {knuckle,hub,radius,x,steers} of rig.hubs){
       const track=1-x*tan/.805;
       knuckle.rotation.y=(steers?1:-1)*Math.atan(tan/track);
@@ -148,7 +149,7 @@ export function makeShuttle(){
     for(const mesh of root.children){
       const {busLeaf,busSide,busDestination,busHead}=mesh.userData;
       if(busLeaf)mesh.position.z=busLeaf*(busSide===curb?.454*open:0);
-      if(busDestination)mesh.visible=busDestination===destination;
+      if(busDestination!==undefined)mesh.visible=busDestination===destination;
       if(busHead)mesh.visible=busHead===direction;
     }
   };

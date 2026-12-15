@@ -1,5 +1,5 @@
 import {metroLine as line} from './sites.js';
-import {platforms} from './metro-plan.js';
+import {platforms,subwayY as y} from './metro-plan.js';
 import {metroStations,boardingAt} from '../metro.js';
 import {inSight} from './fixtures.js';
 import {studio} from './studio.js';
@@ -10,12 +10,12 @@ import {trainModel} from './metro-train.js';
 const half=Math.PI/2;
 export const duty=platforms.flatMap(p=>[...p.fixtures.flatMap(b=>b.ports),
   [p.tag+'-wait',line.platformX,.145,p.z],[p.tag+'-threshold',20.14,.313,p.z],
-  [p.tag+'-service',p.campus?15.55:13,.125,p.campus?12.5:p.z]]);
+  [p.tag+'-service',p.stair.entry[0],.125-y,p.stair.entry[1]]]);
 export function* build(list){
   for(const [i,p] of platforms.entries()){
     let s=studio(list);
     concourse(s,p);
-    if(p.campus)gate(s,metroStations[i]);
+    gate(s,p,metroStations[i]);
     s.finish();yield;
     s=studio(list);
     stationFurniture(s,p,metroStations[i],metroStations[1-i]);
@@ -51,7 +51,7 @@ const devices=[
   ['map','找下一站','看全線']
 ];
 export function fixtureAt(place){
-  if(boardingAt(place.x,place.z))return null;
+  if(place.elevation!==y||boardingAt(place.x,place.z,y))return null;
   const local=line.locate(place);
   for(const p of platforms){
     for(const [name,...labels] of devices){
@@ -63,27 +63,30 @@ export function fixtureAt(place){
   return null;
 }
 export const walks=platforms.map(p=>{
-  const {z,id,campus,approach,ticket,desk,reader,map}=p;
-  const via=[[15.56,z],[16.697,z],[17.503,z],[17.881,z],[line.platformX,z],
-    ...(campus?[[15.55,12.8],[15.55,z-2.47],[15.54,z-1.01]]:[[13,z],[14.46,z],[17.45,z+1.5]])];
+  const {z,id,campus,approach,ticket,desk,reader,map,stair:s}=p;
+  const start=[...s.point(s.top-.14),0],bottom=[...s.point(s.end+.122),y];
+  const via=[start,bottom,...[15.56,16.697,17.503,17.881,line.platformX].map(x=>[x,z,y]),
+    [15.55,z-1.01,y],[14.46,z,y],[17.45,z+1.5,y]];
   const stops=[
-    ...(campus?[['過藍色校門',15.55,14.781,Math.PI,.047]]:[]),
-    [campus?'進校園站':'走進站廳',campus?15.55:14.279,campus?z-1.832:z,campus?Math.PI:-half,-.051],
-    ['到站務臺',...desk.views[0]],['看售票機',...ticket.views[0]],
-    ['試感應讀卡機',...reader.views[0]],['看路線圖',...map.views[0]],
-    ['到候車區',line.platformX,z,-half,.016],
-    [campus?'往校園出口':'往街道出口',campus?15.577:15.069,z,campus?0:half,-.221],
-    [campus?'回望校園站':'回望市中心站',...line.entrances[id]]
+    ...(campus?[['過藍色校門',...s.point(s.top-.276),Math.PI,-.494]]:[]),
+    [campus?'下樓進校園站':'下樓進站廳',campus?15.56:14.279,campus?z-1.832:z,campus?Math.PI:-half,-.051,y],
+    ['到站務臺',...desk.views[0],y],['看售票機',...ticket.views[0],y],
+    ['試感應讀卡機',...reader.views[0],y],['看路線圖',...map.views[0],y],
+    ['到候車區',line.platformX,z,-half,.016,y],
+    [campus?'往校園出口':'往街道出口',campus?15.577:15.069,z,campus?0:half,.186,y],
+    [campus?'上樓回校園':'上樓回市政街',...line.entrances[id]]
   ];
-  return line.route({id,via,stops,clearance:.069,
+  return line.route({id,via,stops,clearance:.055,
     freeStep(place,current){
-      const {x,z:v}=line.locate(place);
-      if(boardingAt(place.x,place.z)?.id===id)return stops.length-2;
-      if(!current&&campus&&v>z-2.76)return 2;
-      if(!current&&!campus&&x>14.891)return 1;
+      if(place.elevation!==y)return current===stops.length-1?current:current===1&&campus?1:0;
+      if(boardingAt(place.x,place.z,y)?.id===id)return stops.length-2;
+      if(!current)return campus?2:1;
       return current;
     },
-    near:({x,z})=>(x>=approach[0]-.15&&x<=line.track[0]&&Math.abs(z-p.z)<2.58)
-      ||(campus&&x>=14.8&&x<=16.401&&z>=12&&z<=p.z)
+    near:({x,z,elevation})=>{
+      if(elevation===y)return x>=approach[0]-.15&&x<=line.track[0]&&Math.abs(z-p.z)<2.58;
+      const d=s.axis?z:x;
+      return d>=s.top-s.run-.47&&d<s.end&&Math.abs((s.axis?x:z)-s.at)<=s.half+.07;
+    }
   });
 });

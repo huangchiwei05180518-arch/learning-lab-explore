@@ -6,9 +6,9 @@ import * as T from '../../vendor/three.module.js';
 
 const edits={
   'sites.js':[
-    ['position:[-62.5,46.8],heading:0,scale:1','position:[-62.37,46.74],heading:.007,scale:1.002'],
+    ['position:[-72.4,46.8],heading:0,scale:1','position:[-72.27,46.74],heading:.007,scale:1.002'],
     ['position:[-45.9,44.05],heading:0,scale:1','position:[-45.922,44.101],heading:.0016,scale:.999'],
-    ['position:[22.5,32],heading:0,scale:1','position:[22.575,31.93],heading:.023,scale:.991'],
+    ['position:[29.5,32],heading:0,scale:1','position:[29.575,31.93],heading:.023,scale:.991'],
     ['1.15,[5.25,45.4]','1.15,[5.14,45.56]'],
     ['1.13,[-8,45.4]','1.13,[-8.047,45.542]'],
     ['position:[-15,37],heading:0,scale:1','position:[-14.97,37.08],heading:.012,scale:.996'],
@@ -74,7 +74,7 @@ registerHooks({
 
 const {defineSite,fire,mall,frontage,siteFor,civic,marketSite,airfield,harbour,healthLane,clinic,farm,gridHall,waferLab,metroLine,busLine,stationSite}=await import('../../city/architecture/sites.js');
 const {bookDesk,fixture}=await import('../../city/architecture/fixtures.js');
-const {walks,pathTo,indoorFloor}=await import('../../city/architecture/visits.js');
+const {walks,pathTo,indoorFloor,interchange,toShuttle}=await import('../../city/architecture/visits.js');
 const {fixtureAt}=await import('../../city/architecture/equipment.js');
 const {districtById,districtAt}=await import('../../city/districts.js');
 const {canWalk}=await import('../../city/places.js');
@@ -118,6 +118,24 @@ assert.equal(fire.roofAt(...fire.world(-32,30)),10.83);
 function advance(x,z,y,tx,tz){
   const h=indoorFloor(x,z,y,tx,tz);
   return h===0&&!canWalk(tx,tz)?null:h;
+}
+// Walk all four transfer legs after independently moving the bus and both
+// rail lines. A link must finish on the relocated entrance, never the track.
+for(const [a,from,b,to] of [
+  [busLine,'shuttle-old',stationSite,'island-station'],
+  [stationSite,'island-station',busLine,'shuttle-old'],
+  [metroLine,'metro-centre',busLine,'shuttle-shops'],
+  [busLine,'shuttle-shops',metroLine,'metro-centre']
+]){
+  const [x,z]=a.pose(a.entrances[from]);
+  const place={mode:'walk',x,z,elevation:0};
+  const route=a===stationSite?toShuttle:interchange(place);
+  const [label,tx,tz]=route.stops[0];
+  const [gx,gz]=b.pose(b.entrances[to]);
+  close(tx,gx);close(tz,gz);
+  const points=pathTo(place,route,route.stops[0],advance);
+  assert.ok(points.length,label);
+  close(points.at(-1)[0],gx);close(points.at(-1)[1],gz);
 }
 const {rainCourt,courtBlocked,courtAt}=await import('../../city/rain-court.js');
 const {marketAt}=await import('../../city/neighborhood-market.js');
@@ -174,13 +192,13 @@ for(const block of blocks.filter(b=>b.preview)){
   if(block.site===metroLine){
     const [a,b]=metroStations,rail=createMetro();
     const {world,platformX,trackX,centreZ,campusZ,heading}=metroLine;
-    const entry=world(13,centreZ+.55);
+    const entry=world(metroLine.entrances['metro-centre'][0],centreZ+.24);
     shoreRoute.city.forEach((v,i)=>close(v,entry[i]));
     assert.equal(shoreRouteStage(...entry),'city');
     assert.equal(campusWayAt(...world(15.55,13.5)),'gate');
     assert.equal(campusWayAt(b.x,b.z),'platform');
-    for(const stop of [a,b])assert.equal(boardingAt(stop.x,stop.z),stop);
-    const start=rail.act(a.x,a.z);
+    for(const stop of [a,b])assert.equal(boardingAt(stop.x,stop.z,metroLine.datum),stop);
+    const start=rail.act(a.x,a.z,metroLine.datum);
     close(start.yaw,heading);
     close(start.x,world(trackX,centreZ)[0]);
     close(start.z,world(trackX,centreZ)[1]);
@@ -192,7 +210,7 @@ for(const block of blocks.filter(b=>b.preview)){
       const eye=coach.rig.eye.getWorldPosition(new T.Vector3());
       const [x,z]=rail.position;
       close(x,eye.x);close(z,eye.z);
-      assert.equal(canWalk(x,z),false);
+      assert.equal(boardingAt(x,z,metroLine.datum),null);
     }
     const exit=rail.act(...rail.position);
     close(exit.x,world(platformX,campusZ)[0]);
@@ -204,7 +222,7 @@ for(const block of blocks.filter(b=>b.preview)){
     for(const [id,u,y,v] of module.duty){
       const [x,z]=block.site.world(u,v);
       const actual=group.getObjectByName(block.id+'-duty').getObjectByName(id).getWorldPosition(new T.Vector3());
-      close(x,actual.x);close(y,actual.y);close(z,actual.z);
+      close(x,actual.x);close(y+(block.site.datum||0),actual.y);close(z,actual.z);
     }
   }
   group.traverse(mesh=>{if(mesh.isMesh)assert.ok(mesh.userData.localGeometry);});

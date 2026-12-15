@@ -1,4 +1,4 @@
-// One fictional teaching trip; no out-of-service movements or real schedule.
+// One fictional short route on the island, independent of real schedules.
 import {paving} from './ground-finish.js';
 import {busLine as line,parkedAt} from './architecture/sites.js';
 
@@ -6,6 +6,11 @@ export const shuttleStops=line.stops.map(([id,name,u,v,heading,pad])=>{
   const [x,z,yaw]=line.pose([u,v,heading]);
   return Object.freeze({id,name,x,z,yaw,car:Object.freeze(line.world(...pad))});
 });
+export const curbs=shuttleStops.map(({id,name,x,z})=>({
+  id:'shuttle-'+id,name:name+'・公車',x,z,radius:.64*line.scale,entry:line.pose(line.entrances['shuttle-'+id]),
+  kind:'urban',districtGroup:'路邊公車・短程接駁',observations:[],fallbackPoster:'city/bus-route.svg',
+  summary:'在路邊橘色站牌候車。車站前可轉地面火車，商圈可沿人行道走到捷運市中心站。公車雙向都經過中央廣場。'
+}));
 const P=shuttleStops;
 const [old,plaza,shops]=line.stops.map(p=>p[5]);
 const {laneX:x,crossZ:z}=line;
@@ -66,7 +71,7 @@ export function shuttlePose(i,d){
   const prev=heading(i,Math.max(0,d-.17)),next=heading(i,Math.min(lanes[i].length,d+.17));
   const curvature=Math.atan2(Math.sin(next-prev),Math.cos(next-prev))/.34;
   const [x,z,yaw]=line.pose([u,v,angle]);
-  return {x,z,yaw,y:height(u,v),steer:Math.atan(.801*curvature),u,v,
+  return {x,z,yaw,leg:i,y:height(u,v),steer:Math.atan(.801*curvature),u,v,
     body:angle+(i===0?Math.PI:0),travel:i?lanes[0].length-d:d};
 }
 export function shuttleStopAt(x,z){
@@ -74,38 +79,64 @@ export function shuttleStopAt(x,z){
 }
 
 const stroke=.371,acceleration=.662;
+// A single two-ended shuttle, one curb at a time. An empty approach
+// follows the same road and door strokes as a passenger trip, without
+// moving the caller. Walking away never attaches a passenger to a vehicle.
 export function createShuttle(){
-  let stop=0,phase='',elapsed=0,pose=shuttlePose(0,0),open=1,platform=0;
-  const riding=()=>phase==='riding',aboard=()=>!!phase;
+  let stop=0,to=1,dir=1,call=-1,phase='',elapsed=0,pose=shuttlePose(0,0),open=1,platform=0;
+  const riding=()=>phase==='riding'||phase==='approach',aboard=()=>phase==='riding'||phase==='arrived';
+  const next=()=>stop===0?1:stop===2?1:stop+dir;
   function state(x,z){
-    if(aboard())return {phase,aboard:true,stop:P[stop].id,to:P[stop+1].id,position:pose,action:riding()?'':'下車'};
+    if(aboard())return {phase,aboard:true,stop:P[stop].id,to:P[to].id,position:pose,action:riding()?'':'下車'};
     const i=shuttleStopAt(x,z);
     if(i<0)return null;
-    return {phase:i===2?'terminal':i===stop?'ready':'no-car',stop:P[i].id,to:P[i+1]?.id,
-      action:i===stop&&i<2?'搭接駁車':''};
+    if(call>=0)return {phase:'approach',stop:P[i].id,to:P[call].id,action:''};
+    if(i!==stop)return {phase:'no-car',stop:P[i].id,action:'候車'};
+    return {phase:'ready',stop:P[i].id,to:P[next()].id,alternate:i===1?P[i-dir].id:null,action:'搭接駁車'};
   }
-  function action(x,z){
+  function start(target){
+    dir=Math.sign(target-stop);
+    to=stop+dir;
+    phase=call>=0?'approach':'riding';
+    elapsed=0;
+    pose=travelPose(0);
+  }
+  function travelPose(t){
+    const leg=Math.min(stop,to),p=shuttlePose(leg,(dir>0?t:1-t)*shuttleLength(leg));
+    // The body stays put at a reversal. Swap the driver's view and lights.
+    if(dir<0)p.yaw+=Math.PI;
+    return p;
+  }
+  function action(x,z,alternate=false){
     if(phase==='arrived'){
-      const {x,z,yaw}=P[++stop];phase='';return {x,z,yaw,pitch:-.119,elevation:0};
+      stop=to;phase='';
+      const {x,z,yaw}=P[stop];
+      return {x,z,yaw,pitch:-.119,elevation:0};
     }
-    if(state(x,z)?.phase!=='ready')return false;
-    phase='riding';elapsed=0;pose=shuttlePose(stop,0);return null;
+    const i=shuttleStopAt(x,z);
+    if(phase||i<0||(alternate&&(i!==1||i!==stop)))return false;
+    if(i!==stop)call=i;
+    start(call>=0?call:alternate?i-dir:next());
+    return null;
   }
   function step(dt){
     if(!riding())return false;
-    const total=shuttleLength(stop),duration=total/7+acceleration;
+    const total=shuttleLength(Math.min(stop,to)),duration=total/7+acceleration;
     const end=duration+stroke*2;
-    // Even if a slow frame straddles departure or arrival, render
-    // the stopped car with its doors shut before entering the next phase.
+    // Never move with the doors open, even on a slow frame.
     const arrival=duration+stroke;
     const boundary=elapsed<stroke?stroke:elapsed<arrival?arrival:end;
     elapsed=Math.min(boundary,elapsed+dt);
     const t=elapsed>=arrival?1:clamp((elapsed-stroke)/duration),r=acceleration/duration;
     const v=t<r?t*t/(2*r):t>1-r?1-r-(1-t)**2/(2*r):t-r/2;
-    pose=shuttlePose(stop,t===1?total:total*v/(1-r));
-    platform=t===0?stop:t===1?stop+1:-1;
+    pose=travelPose(t===1?1:v/(1-r));
+    platform=t===0?stop:t===1?to:-1;
     open=platform<0?0:blend(1-Math.min(elapsed,end-elapsed)/stroke);
-    if(elapsed===end)phase='arrived';
+    if(elapsed===end){
+      if(call<0)phase='arrived';
+      else if((stop=to)===call){call=-1;phase='';}
+      else start(call);
+    }
     return true;
   }
   function blocks(x,z){
@@ -115,8 +146,8 @@ export function createShuttle(){
       ...line.local(x,z),.128);
   }
   return {state,action,step,riding,aboard,blocks,get pose(){return pose;},
-    get sidewalk(){return P[phase==='arrived'?stop+1:stop];},get platform(){return platform;},
-    get open(){return open;},get destination(){return Math.min(2,stop+1);}};
+    get sidewalk(){return P[phase==='arrived'?to:stop];},get platform(){return platform;},
+    get open(){return open;},get destination(){return phase?to:next();}};
 }
 const colors={gold:0xd6963d,ink:0x2d4247,cream:0xf6edcd,glass:0x6d99a0,black:0x32383a};
 export const shuttleColors=Object.freeze(colors);
@@ -143,8 +174,8 @@ export function shuttleNote(state){
  if(phase==='ready')return '教學接駁｜下一站：'+name(to)+'。不是實際營運路線。';
  if(phase==='riding')return (state.interior?'乘車視角':'隨車視角')+'｜前往'+name(to);
  if(phase==='arrived')return '已到'+name(to)+'。可下車回步道。';
- if(phase==='terminal')return '教學接駁終點。沿商業街往西可步行回車站前。';
- return stop==='plaza'?'教學接駁要從車站前開始；這裡仍可步行探索。':'教學接駁已離開；可從原步道探索。';
+ if(phase==='approach')return '接駁公車正開往'+name(to)+'。請在路邊等候。';
+ return '點「候車」等接駁公車開到本站。';
 }
 export function buildShuttleStops(b,draw){
  // The turning apron uses the same outline as the free walk surface.

@@ -67,21 +67,32 @@ def tour(browser,url,width,dest=None,software=False):
     east=pose(page)
     # A visitor can move freely on the apron but cannot walk through the car.
     assert page.locator(ACTION).inner_text()=='上車'
-    for n,target in enumerate(('西側月台','大廳月台','西側月台')):
+    for n,target in enumerate(('體育館站','大廳月台','西側月台','大廳月台','西側月台')):
         button(page,'上車')
         assert page.locator('#plaza').is_hidden() and page.locator(GUIDE).is_hidden()
         assert page.locator('#world').get_attribute('aria-label').startswith('島內線')
+        if target=='西側月台':
+            push(page,'#rail-direction')
+        assert target in page.locator('#rail-live').inner_text()
         shot(f'seat-{n}')
         button(page,'發車')
+        if n==0:
+            page.wait_for_function("document.querySelector('#rail-live').innerText.includes('行駛中')")
+            page.wait_for_timeout(1830)
+            shot('curve')
         page.wait_for_function("document.querySelector('#rail-action').innerText==='下車'")
         assert target in page.locator('#location').inner_text()
         button(page,'下車')
         shot(f'stop-{n}')
-        assert page.locator(GUIDE).inner_text()=='沿通廊回大廳'
+        if n==0:
+            assert abs(pose(page)['z']-4.19)<.01 and abs(pose(page)['x']+45.185)<.01
+            assert page.locator(GUIDE).inner_text()=='出站去體育館'
+        else:
+            assert page.locator(GUIDE).inner_text()=='沿通廊回大廳'
         if n==1:
             assert abs(pose(page)['x']-east['x'])<.01
     assert pose(page)['x']<east['x']-25
-    # Walk back instead of taking a fourth trip, then call the car from the
+    # Walk back instead of taking another trip, then call the car from the
     # other stop. The alighting yaw is north and the gate corridor stays clear.
     stride(page,'d',east['x']-.46)
     settle(page)
@@ -97,7 +108,7 @@ def tour(browser,url,width,dest=None,software=False):
     plaza(page)
     assert not page.evaluate('assets.maps')
     assert not errors,errors
-    print('OK',width,'software' if software else 'WebGL','3 devices, observation+resume, 3 trips, walk back, call, plaza',flush=True)
+    print('OK',width,'software' if software else 'WebGL','3 devices, observation+resume, 5 trips, walk back, call, plaza',flush=True)
     page.close()
 
 
@@ -189,7 +200,7 @@ def recovery(browser,url,width,dest=None):
     for sel in (ACTION,GUIDE,USE,'#street-load'):
         assert page.locator(sel).is_hidden(),sel
     assert TITLE in page.locator('#location').inner_text()
-    assert page.locator('#view-poster').evaluate("im=>im.decode().then(()=>im.src.endsWith('island-station.svg'))")
+    assert page.locator('#view-poster').evaluate("im=>im.decode().then(()=>new URL(im.src).pathname.endsWith('island-station.svg'))")
     capture(page,dest,str(width)+'-flat')
     push(page,'#city-place-toggle')
     assert '圖文版' in page.locator(MENU).inner_text()

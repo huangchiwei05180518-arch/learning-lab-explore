@@ -1,6 +1,6 @@
 import {onApron,shuttleObstacle} from './architecture/shuttle-plan.js';
 import {gateBlocked} from './architecture/metro-plan.js';
-import {sites} from './architecture/sites.js';
+import {defineSite,sites,stationSite} from './architecture/sites.js';
 import {fireLookoutBlocked} from './fire-lookout.js?v=island-streets-1';
 import {readingBlocked} from './campus-reading.js?v=city-campus-reading-1-sign-1';
 import {canWalkExtended} from './districts.js?v=island-streets-1';
@@ -9,8 +9,9 @@ import {sportsBounds,sportsDoor,sportsGroundAt,sportsRoofTop,sportsSign,sportsZo
 export {sportsDoor};
 
 export const halls = {
-  physics: {name:'物理實驗樓', room:'量子實驗室', title:'電子雙縫實驗', action:'操作雙縫實驗', image:'bench', alt:'側看操作台上的電子源、狹縫隔板與偵測屏。', x:-8, sign:[-8,6.8,0], station:[-8,-5.2]},
-  museum: {name:'博物館', room:'雕塑展廳', title:'迴帶', action:'近看《迴帶》', image:'ribbon', alt:'銅色的扭帶雕塑陳列在博物館展座上。', x:8, sign:[8,5.9,0], station:[8,-6]},
+  physics: {name:'物理實驗樓', room:'量子實驗室', title:'電子雙縫實驗', action:'操作雙縫實驗', image:'bench', alt:'側看操作台上的電子源、狹縫隔板與偵測屏。', x:-8, station:[-8,-5.2]},
+  museum: {name:'博物館', room:'雕塑展廳', title:'迴帶', action:'近看《迴帶》', image:'ribbon', alt:'銅色的扭帶雕塑陳列在博物館展座上。', x:8, station:[8,-6]},
+  'art-gallery':{name:'美術館',room:'光影展廳',title:'皮影小試驗',action:'試皮影',image:'art-gallery',alt:'光影展廳內的燈、影偶和投影幕。',x:0,station:[0,-5.8]},
   sports: {name:'體育館',room:'入口',title:'體育館',action:'朝門口前進',image:'sports-cover',alt:'磚紅色體育館入口示意。',x:sportsDoor.x,sign:sportsSign,pickBounds:[sportsBounds[0],sportsBounds[1],sportsBounds[2],sportsBounds[3],sportsRoofTop],station:[sportsDoor.x,sportsDoor.z]}
 };
 
@@ -37,28 +38,90 @@ export function plazaSigns(aspect) {
   });
 }
 
-export function hallAt(x,z) {
+// Three street doors, three independent local rooms. The inner coordinate
+// frame never moves with a campus relocation (lab/collection coordinates,
+// camera poses and equipment mounts remain valid). Only the jambs and the
+// short vestibule occupy the lot above ground.
+function doorway(id,position,heading,tint,ink){
+  const hall=halls[id],footprint=[-3.622,3.622,-2.72,.25];
+  const site=defineSite({id,position,heading,origin:[0,0],footprint});
+  const [x,z]=site.world(0,.44);
+  hall.sign=[x,4.61,z];
+  hall.pickBounds=[...site.bounds(footprint),4.222];
+  return {id,site,tint,ink,hall,half:1.56};
+}
+export const doors=[
+  doorway('physics',[-8,0],0,0x137470,'#0a5755'),
+  doorway('art-gallery',[0,0],0,0x8d4e62,'#70334d'),
+  doorway('museum',[8,0],0,0xb45b35,'#813918')
+];
+const doorById=new Map(doors.map(d=>[d.id,d]));
+export function hallAt(x,z,room){
+  if(doorById.has(room))return room;
   if(sportsZone(x,z))return 'sports';
-  return ['physics','museum'].find(id => Math.abs(x-halls[id].x)<5.5 && z<0.1 && z>-10.6) || 'plaza';
+  // Older sessions predate distinct room IDs. Recover them only on restore.
+  if(room==null&&z<.1&&z>-10.6){
+    return ['physics','museum'].find(id=>Math.abs(x-halls[id].x)<5.5)||'plaza';
+  }
+  return 'plaza';
+}
+export function enterRoom(id){
+  const hall=halls[id];
+  return {room:id,x:hall.x,z:id==='physics'?-1.05:id==='museum'?-1.62:-1.4,yaw:0,pitch:id==='physics'?-.09:id==='museum'?.105:.022};
+}
+export function outsideDoor(id,dx=0,heading=0){
+  const door=doorById.get(id);
+  const [x,z,yaw]=door.site.pose([dx,2.67,heading]);
+  return {room:'',x,z,yaw,pitch:.044};
+}
+export function roomWalkable(id,x,z){
+  const d=doorById.get(id);
+  if(!d)return false;
+  const dx=Math.abs(x-d.hall.x);
+  if(dx>4.99||z< -10.05||z>.12||(z>-.44&&dx>d.half))return false;
+  if(id==='art-gallery')return !(Math.abs(x)<2.783&&z< -4.076&&z> -8.98);
+  const [a,b]=d.hall.station;
+  return Math.abs(x-a)>=2.05||Math.abs(z-b)>=1.25;
+}
+export function facingDoor(place){
+  for(const {id,site} of doors){
+    const {x,z,yaw}=site.locate(place);
+    if(z>=0&&z<3.11&&Math.abs(x)<1.91&&Math.cos(yaw)>.49)return id;
+  }
+  return '';
+}
+export function roomStep(place,x,z){
+  if(place.room){
+    const door=doorById.get(place.room);
+    const dx=x-door.hall.x;
+    if(z>.1&&Math.abs(dx)<=door.half)return outsideDoor(place.room,dx,place.yaw);
+    return roomWalkable(place.room,x,z)?{x,z}:null;
+  }
+  for(const {id,site,hall,half} of doors){
+    if(!site.within(x,z,site.footprint,.28))continue;
+    const [dx,dz]=site.local(x,z);
+    if(dz>0||dz<-.29||Math.abs(dx)>half)continue;
+    const [from,prev]=site.local(place.x,place.z);
+    if(prev>=0&&Math.abs(from)<=half)return {room:id,x:hall.x+dx,z:-.48+dz,yaw:place.yaw-site.heading};
+  }
 }
 
 export function canWalk(x,z) {
   // Campus metro gate: one post is inside the plaza, the other outside.
   // Add .24 clearance to each post's .08 × .10 half-extents.
   if(gateBlocked(x,z)||shuttleObstacle(x,z))return false;
+  for(const {site,half} of doors){
+    if(!site.within(x,z,site.footprint,.171))continue;
+    const [u,v]=site.local(x,z);
+    if(v<=0||Math.abs(u)>half)return false;
+  }
   if(onApron(x,z))return true;
   if (readingBlocked(x,z)||fireLookoutBlocked(x,z)) return false;
   // A grass verge from the old sports yard overlaps the west end of
   // the civic street. It cannot override a nearby building's walls.
-  if(sportsGroundAt(x,z)&&!sites.some(s=>s.within(x,z,s.footprint,.16)))return true;
+  if(sportsGroundAt(x,z)&&!sites.some(s=>s===stationSite?
+    s.within(x,z,s.terminal,.16)||s.distance({x,z})<.16:s.within(x,z,s.footprint,.16)))return true;
   if (Math.abs(x)>16 || z>13.8 || z< -11) return canWalkExtended(x,z);
-  for (const hall of [halls.physics,halls.museum]) {
-    const dx=Math.abs(x-hall.x);
-    if (dx<5.65 && z>-10.95 && z<.42) {
-      if (dx>5.02 || z< -10.05 || (z>-.44 && dx>1.72)) return false;
-      if (Math.abs(x-hall.station[0])<2.05 && Math.abs(z-hall.station[1])<1.25) return false;
-    }
-  }
   if (Math.abs(Math.abs(x)-4.8)<1.28 && (Math.abs(z-6.8)<.52 || Math.abs(z-11.8)<.52))return false;
   if (Math.abs(Math.abs(x)-13.7)<1.18 && [1.9,4.25,9.75].some(row=>Math.abs(z-row)<.85))return false;
   if (Math.abs(x)<2 && z>3.3 && z<7.1) return false;

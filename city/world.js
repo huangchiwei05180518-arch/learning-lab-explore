@@ -3,7 +3,7 @@ import * as T from '../vendor/three.module.js';
 
 import {sportsBounds,sportsFrontPaving,sportsPavingTop,sportsPavingColor,outsideSportsPaving,sportsYardGround} from './sports-integration.mjs?v=city-bia-visible-4';
 import {sportsMeshes} from './sports-world.mjs?v=city-bia-visible-4';
-import {sportsDoor,halls} from './places.js?v=island-streets-1';
+import {doors} from './places.js?v=island-streets-1';
 
 export {overview} from './places.js?v=island-streets-1';
 
@@ -110,64 +110,67 @@ export function buildCampus() {
   }
   for(const x of [-12,12])for(const z of [3.1,8.2]){cyl(x,.48,z,.075,.8,p.dark,10);cyl(x,.89,z,.11,.12,p.light,12);}
 
-  function shell(id) {
-    const x=halls[id].x, lab=id==='physics', tint=lab?p.accent:p.copper;
-    box(x,.04,-5.28,11.55,.13,10.76,p.stone);
-    box(x,2.03,-10.58,10.95,4.08,.28,lab?p.frame:p.stone);
-    for(const side of [-1,1]) {
-      const sx=x+side*5.47;
-      box(sx,2.02,-5.28,.24,4.05,10.56,lab?p.glass:p.stone);
-      box(x+side*3.72,1.95,-.14,3.4,3.88,.26,lab?p.glass:p.clay);
-      for(let i=0;i<5;i++) box(x+side*(2.24+i*.72),2.0,.024,.065,3.92,.11,lab?p.dark:p.copper);
-      box(x+side*3.72,1.1,.025,3.45,.062,.09,lab?p.dark:p.copper);
-      box(x+side*2.02,1.91,.10,.22,3.83,.46,tint);
-    }
-    box(x,3.89,0,11.6,.22,.82,p.light);
-    box(x,3.58,.24,4.5,.30,.55,tint);
-    box(x,.11,.44,4.25,.12,.84,p.seam);
-    if(lab) {
-      // A glass clerestory and paired floating horizontal roof slabs.
-      box(x,4.14,-5.15,12.05,.34,11.35,p.light);
-      box(x,4.59,-5.55,9.95,.65,8.7,p.dark);
-      for(let i=0;i<12;i++) box(x-4.63+i*.84,4.59,-1.17,.70,.43,.095,i%3===0?p.window:p.glass);
-      box(x,4.97,-5.45,10.65,.19,9.35,p.light);
-      cyl(x-1,5.18,-4.9,1.65,.32,p.accent);
-      ring(x-1,6.38,-4.9,1.48,.078,p.accent,.48,.22,.36);
-      ring(x-1,6.38,-4.9,1.40,.056,p.copper,-.82,.32,-.22);
-      orb(x-1,6.38,-4.9,.30,p.copper);
-      for(let i=0;i<7;i++)box(x-5.62,2.1,-.8-i*1.48,.12,3.9,.14,p.dark);
-      // Side view of the source, slits, and detection screen on one table.
-      box(x,.75,-5.2,3.98,.20,1.85,p.stone);
-      for(const dx of [-1.5,1.5])box(x+dx,.39,-5.2,.24,.73,1.2,p.dark);
-      box(x-1.25,1.15,-5.2,.75,.42,.52,p.accent);
-      box(x+1.3,1.52,-5.2,.11,1.38,1.7,0x274c52);
-      box(x+1.235,1.52,-5.2,.022,1.24,1.56,0x0e2330);
-      box(x+1.3,.86,-5.2,.25,.17,.44,p.frame);
-      box(x,2.05,-10.39,5.65,2.45,.12,p.dark);
-      box(x,2.05,-10.315,5.43,2.22,.02,0x436361);
-      for(let j=-3;j<=3;j++)box(x+j*.71,2.05,-10.295,.028,2.11,.026,j%2?p.accent:p.glass);
-      box(x,1.14,-10.27,5.3,.075,.05,p.copper);
-      box(x,2.97,-10.27,5.3,.075,.05,p.window);
-
-    } else {
-      // A folded sawtooth roof with a deep timber portico.
-      box(x,4.09,-5.15,12,.31,11.5,p.light);
-      for(let i=0;i<4;i++) {
-        const gx=x-4.25+i*2.85;
-        box(gx,4.57,-5.1,2.98,.19,11.55,p.clay,0,0,.23);
-        box(gx+1.36,4.62,-5.1,.16,.77,11.4,p.copper);
+  // Only the visitor entrance is outdoors. The coloured fins, roofline
+  // and symbol identify each destination even before the label is in reach.
+  for(const {id,site,tint,half} of doors){
+    const lab=id==='physics',gallery=id==='art-gallery',width=site.footprint[1];
+    const start=meshes.length;
+    box(0,.023,-1.15,width*2,.17,3.16,paving);
+    box(0,.121,.24,2*half,.029,.49,0xc3ac86);
+    // A shallow, illuminated foyer gives a sight line through the door
+    // without mounting any of the exhibit models on the plaza.
+    box(0,1.7,-2.57,width*2,3.29,.24,lab?0xb1cbcc:gallery?0x512338:0xe7d2ad);
+    // Recessed soffit, deep jambs and a line of light frame the threshold.
+    for(const side of [-1,1]){
+      box(side*(width-.12),1.704,-1.209,.213,3.246,2.581,lab?p.frame:p.stone);
+      box(side*(half+.936),1.694,-.18,1.886,3.217,.298,lab?0x317078:gallery?0x79445d:0xb66036);
+      box(side*(half+.146),1.61,-1.163,.238,3.16,2.48,tint);
+      box(side*(half+.041),1.703,-.563,.052,3.097,.068,p.light);
+      for(let j=0;j<6;j++){
+        const u=side*(half+.31+j*.301);
+        box(u,1.713,.085,.089,3.22,.327,
+          lab?(j%2?p.glass:p.window):gallery?(j%2?0xc97569:0xe6a87e):0xf1c589,0,side*.355);
       }
-      for(const side of [-1,1])for(let j=0;j<5;j++)box(x+side*(2.58+j*.65),2.05,.65,.17,4.03,.52,p.copper);
-      box(x,4.02,.72,12.1,.26,1.8,p.clay);
-      box(x,.27,-6,3.6,.44,2,p.stone);box(x,.73,-6,2.4,.52,1.25,p.dark);
-      add(mobiusGeometry(),ribbonFinish.band,x,ribbonPose.y,ribbonPose.z,1,1,1,...ribbonPose.rotation);
-      add(ribbonEdge(),ribbonFinish.edge,x,ribbonPose.y,ribbonPose.z,1,1,1,...ribbonPose.rotation);
-      box(x,2.1,-10.31,6.35,3.54,.12,p.light);
-      for(let j=0;j<7;j++)box(x-3+j,2.2,-10.2,.038,3.24,.04,p.seam);
+      for(let j=0;j<3;j++)box(side*(half-.112*j),1.561,-.746-j*.731,.042,2.97,.129,p.window);
     }
-    for(const side of [-1,1])box(x+side*4.15,2.02,-7.2,.16,1.05,.35,lab?p.window:p.copper);
+    box(0,3.391,-1.047,width*2+.255,.295,3.413,tint);
+    box(0,3.191,-.207,2*half+.4,.125,1.483,0xf5dfb7);
+    box(0,3.602,-1.047,width*2+.405,.139,3.578,p.light);
+    for(let i=0;i<4;i++)box(0,.052+i*.031,-.5-i*.529,2*half,.155,.53,0xc2b096);
+    for(const side of [-1,1]){
+      box(.89*side,.198,-1.33,.057,.046,2.24,p.light,-.045);
+      box(side*1.329,1.72,-2.338,.059,2.94,.084,p.light);
+      box(side*.9,3.094,-1.34,.089,.068,2.217,p.light);
+    }
+    if(lab){
+      ring(0,4.643,-.734,1.012,.072,p.accent,.84,.251,-.55);
+      ring(0,4.643,-.734,1.012,.061,p.copper,-.946,.215,.31);
+      orb(0,4.635,-.734,.259,p.copper);
+      box(0,1.56,-2.248,2.42,1.34,.08,0x2b575b);
+      for(const i of [-1,1])ring(0,1.64,-2.153,.463,.026,p.light,.77,i*.49,i*.94);
+      orb(0,1.64,-2.101,.121,p.copper);
+      box(0,.759,-1.79,2.04,.112,.49,p.stone);
+      for(const i of [-1,1])box(i*.733,.487,-1.79,.11,.488,.37,p.frame);
+    }else if(gallery){
+      // A fan of translucent-looking colour swatches over the art entrance.
+      for(let j=-2;j<=2;j++){
+        const a=j*.437;
+        box(1.139*Math.sin(a),3.941+.587*Math.cos(a),-.848-j*.119,.534,1.615,.182,
+          [0x6c4b6a,0xb5505e,0xd38552,0xffbd59,0x3b8886][j+2],0,0,-a);
+      }
+      box(0,1.74,-2.383,2.218,1.68,.087,0xffd385);
+      for(let i=0;i<3;i++){
+        box(-.428+i*.414,1.73,-2.274+i*.023,.416,1.085,.035,[0x723653,0xba4345,0xca7542][i],0,0,-.48+i*.48);
+      }
+    }else{
+      for(let i=-2;i<=2;i++)box(i*1.396,3.855,-.99,1.428,.147,3.361,p.clay,0,0,.248);
+      for(const side of [-1,1])ring(side*.371,4.714,-.723,.689,.137,tint,.207,side*.51,0);
+      cyl(0,.49,-1.926,.557,.534,p.stone);
+      for(const side of [-1,1])ring(side*.227,1.419,-1.969,.493,.072,p.copper,.312,side*.632,.312);
+    }
+    const frame=site.place(new T.Group());
+    for(let i=start;i<meshes.length;i++)meshes[i].matrix.premultiply(frame.matrixWorld);
   }
-  shell('physics');shell('museum');
   // The west gym keeps the workshop's proportions and complete interior.
   const [gymL,gymR,gymN,gymS]=sportsBounds;
   box((gymL+gymR)/2,-.735,(gymN+gymS)/2,gymR-gymL,1.23,gymS-gymN,p.seam);
