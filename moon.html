@@ -30,7 +30,20 @@ figure[data-lunar-image] { min-width:0; }
 }
 </style>
 <script>
+// A failed article image hides its original zoom control. Only return focus to that image's link.
+function focusLunarFallback(src, previous) {
+  if (!src || (document.activeElement !== document.body && !previous.contains(document.activeElement))) return;
+  const links = document.querySelectorAll('figure[data-lunar-image] [data-image-fallback]:not([hidden]) a');
+  Array.from(links).find(link => link.href === src)?.focus();
+}
+document.addEventListener('close', ({target: dialog}) => {
+  if (dialog.matches?.('.pilot-image-dialog:not([open])'))
+    focusLunarFallback(dialog.querySelector('img')?.src, dialog);
+}, true);
 document.addEventListener('error', ({target: image}) => {
+  const frame = image.closest?.('figure[data-lunar-image] .pilot-media-frame');
+  if (frame?.contains(document.activeElement))
+    requestAnimationFrame(() => focusLunarFallback(image.src, frame));
   if (!image.matches?.('.pilot-image-dialog img')) return;
   const originals = document.querySelectorAll('figure[data-lunar-image] img');
   if (Array.from(originals).some(original => original.src === image.src))
