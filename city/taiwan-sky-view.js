@@ -44,6 +44,15 @@ function sources(){
     element('p','準星顯示所在的星座天區，共 88 區。24 組連線幫你認星，不代表天區邊界。'),
     element('p','各站採近似經緯度與海平面高度。經度改變會移動天體的方位，同一刻的月相幾乎不變。視野中月球的亮面朝向太陽，亮面比例旁的小圖統一以右亮表示月盈、左亮表示月虧。'),
     element('p','星圖白天也標星位，切到「看天色」可模擬日光。亮度、顏色與小光點大小經簡化，未計大氣折射、地形、光害和天氣。切勿用望遠鏡直視太陽。'),credits);
+  // Keep the first term below the sticky controls, even when Chromium anchors
+  // to the experiment tabs that follow the expanded bibliography.
+  root.addEventListener('toggle',()=>{
+    const panel=root.closest('#city-study-controls');
+    if(!root.open||!panel)return;
+    const head=panel.querySelector('.city-study-header');
+    const top=panel.getBoundingClientRect().top+(head?.offsetHeight||0);
+    panel.scrollTop+=root.getBoundingClientRect().top-top-5;
+  });
   return root;
 }
 

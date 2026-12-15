@@ -27,6 +27,67 @@ WATCH = """()=>{
   sample();
 }"""
 
+def glossary(p,dest):
+    # Swipe until the summary is above the tabs. Blindly centring the
+    # definitions after opening masks scroll anchoring below the glossary.
+    cdp=p.context.new_cdp_session(p) if touch(p) else None
+    def read():
+        return p.locator('.sky-sources summary').evaluate("""summary=>{
+          const panel=summary.closest('#city-study-controls'),rect=summary.getBoundingClientRect();
+          const top=panel.querySelector('.city-study-header').getBoundingClientRect().bottom;
+          const end=Math.min(innerHeight,panel.getBoundingClientRect().bottom);
+          const terms=[...panel.querySelectorAll('.sky-angles dt')].map(e=>{
+            const a=e.getBoundingClientRect(),b=e.nextElementSibling.getBoundingClientRect();
+            return {term:e.innerText,top:a.top,bottom:b.bottom,
+              visible:e.nextElementSibling.innerText.length>=20&&a.top>=top-.5&&b.bottom<=end+.5
+                  &&e.contains(document.elementFromPoint(a.x+10,a.y+6))};
+          });
+          return {top,end,x:rect.x+rect.width/2,y:rect.y+rect.height/2,heading:rect.y,
+            expanded:summary.parentElement.open,scroll:panel.scrollTop,terms};
+        }""")
+    def swipe(r,dy):
+        y=r['end']-21
+        distance=min(r['end']-r['top']-46,dy+14)
+        for i in range(8):
+            cdp.send('Input.dispatchTouchEvent',dict(type='touchStart' if i==0 else 'touchMove',
+                     touchPoints=[dict(x=r['x'],y=y-distance*i/7)]))
+            p.wait_for_timeout(18)
+        p.wait_for_timeout(155)
+        cdp.send('Input.dispatchTouchEvent',dict(type='touchEnd',touchPoints=[]))
+        settle(p)
+    r=read()
+    if cdp:
+        for _ in range(5):
+            if r['y']<=r['end']-90: break
+            swipe(r,max(49,r['heading']-r['top']-72))
+            r=read()
+        assert r['heading']>=r['top'] and r['y']<=r['end']-24,r
+        save(p,dest,'angles-closed')
+        p.touchscreen.tap(r['x'],r['y'])
+    else:
+        press(p,'.sky-sources summary')
+    p.locator('.sky-sources[open]').wait_for()
+    settle(p)
+    after=read()
+    assert after['top']-1<=after['heading']<=after['top']+10,after
+    assert after['terms'][0]['visible'],after
+    assert p.locator('.sky-angles').evaluate("e=>e.scrollWidth<=e.clientWidth+1")
+    save(p,dest,'angles')
+    seen=[after]
+    for i,term in enumerate(('方位角','高度角','赤緯')):
+        assert term in after['terms'][i]['term']
+        if any(r['terms'][i]['visible'] for r in seen): continue
+        if cdp:
+            swipe(seen[-1],seen[-1]['terms'][i]['top']-seen[-1]['top']-17)
+        else:
+            p.locator('.sky-angles dt').nth(i).evaluate("e=>e.scrollIntoView({block:'start'})")
+        seen.append(read())
+        assert seen[-1]['terms'][i]['visible'],seen
+        save(p,dest,f'angles-{i}')
+    if cdp: cdp.detach()
+    return dict(before=r,views=seen)
+
+
 def tour(browser, url, width, height, dest):
     errors=[]
     p=new_page(browser,url,width,errors,2 if width==390 else 1,height=height)
@@ -179,16 +240,7 @@ def tour(browser, url, width, height, dest):
         act(p,'e')
         stage(p)
         network('sky')
-        press(p,'.sky-sources summary')
-        for term in ('方位角','高度角','赤緯'):
-            entry=g('.sky-angles dt').filter(has_text=term)
-            entry.scroll_into_view_if_needed()
-            assert entry.is_visible()
-            assert entry.evaluate("e=>e.nextElementSibling.innerText.length>=20")
-        g('.sky-angles').evaluate("e=>e.scrollIntoView({block:'center',behavior:'instant'})")
-        settle(p)
-        assert g('.sky-angles').evaluate("e=>e.scrollWidth<=e.clientWidth+1")
-        save(p,dest,'angles')
+        rows['glossary']=glossary(p,dest)
         press(p,LEAVE)
         ready(p,'sky')
         plaza(p)

@@ -659,7 +659,7 @@ body:has(.scene.scene-expanded){overflow:hidden}
 .sky-active #viewer{height:100%;background:var(--night);min-height:0}
 .scene.sky-active{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:41% minmax(0,1fr);
   height:min(98dvh,980px)}
-.sky-active #city-study-controls{overflow:auto;max-height:100%;scrollbar-color:#548081 #0b2130}
+.sky-active #city-study-controls{overflow:auto;overflow-anchor:none;max-height:100%;scrollbar-color:#548081 #0b2130}
 .sky-active .city-study-detail :is(button,select,summary,input){scroll-margin-block:62px 8px}
 #sky-coords span{white-space:nowrap}
 .sky-active .city-space-stage>canvas:focus-visible{outline:2px solid var(--mint)}
