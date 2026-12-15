@@ -276,7 +276,7 @@ body:has(.scene.scene-expanded){overflow:hidden}
   .scene:fullscreen .city-drawer,.scene.scene-expanded .city-drawer{max-height:calc(100% - 108px);max-width:calc(100% - 18px)}
   /* On a phone the map and walking guides sit below the movement controls. */
   .scene:not(:fullscreen):not(.scene-expanded) > #city-map,
-  .scene:not(:fullscreen):not(.scene-expanded) > #city-place-controls:is([data-city-landmark="taichung-station"],[data-city-landmark="aviation-terminal"],[data-city-landmark="passenger-pier"],[data-city-landmark="metro-station"]){
+  .scene:not(:fullscreen):not(.scene-expanded) > #city-place-controls:is([data-city-landmark="island-station"],[data-city-landmark="aviation-terminal"],[data-city-landmark="passenger-pier"],[data-city-landmark="metro-station"]){
     position:relative;top:auto;left:auto;width:calc(100% - 18px);
     max-height:49vh;max-height:49dvh;margin:0 9px 9px;
   }
@@ -285,7 +285,7 @@ body:has(.scene.scene-expanded){overflow:hidden}
     position:relative;top:auto;left:auto;width:calc(100% - 18px);
     max-height:min(44dvh,calc(100% - 110px));margin:0 9px 9px;
   }
-  #city-place-controls:is([data-city-landmark="taichung-station"],[data-city-landmark="aviation-terminal"],[data-city-landmark="passenger-pier"],[data-city-landmark="metro-station"]) .city-drawer-head button{min-height:44px}
+  #city-place-controls:is([data-city-landmark="island-station"],[data-city-landmark="aviation-terminal"],[data-city-landmark="passenger-pier"],[data-city-landmark="metro-station"]) .city-drawer-head button{min-height:44px}
 }
 
 .city-landmark-learning{width:100%;border-top:1px solid #c4cfc2;padding-top:8px}
@@ -339,7 +339,7 @@ body:has(.scene.scene-expanded){overflow:hidden}
 .experiment-focus .focused-title h1{font-size:clamp(1.42rem,3.8vw,2.25rem);line-height:1.2;margin:.25rem 0}
 .experiment-focus .focused-title a{font-weight:700}
 .experiment-focus .city-shell{padding-top:clamp(.75rem,2vw,1.4rem)}
-.experiment-focus .city-title,.experiment-focus .hall-directory,.experiment-focus #ribbon-guide,.experiment-focus .city-map,.experiment-focus #plaza,.experiment-focus #walk,.experiment-focus #markers,.experiment-focus .pad,.experiment-focus #campus-wayfinding,.experiment-focus #campus-reading-dock,.experiment-focus #geo-map-toggle,.experiment-focus .city-hud,.experiment-focus #geo-city-board,.experiment-focus #view-location,.experiment-focus #city-place-controls:not([data-city-landmark="metro-station"]),.experiment-focus .city-space-tabs,.experiment-focus .city-page-end{display:none!important}
+.experiment-focus .city-title,.experiment-focus .hall-directory,.experiment-focus #ribbon-guide,.experiment-focus .city-map,.experiment-focus #plaza,.experiment-focus #walk,.experiment-focus #markers,.experiment-focus .pad,.experiment-focus #campus-wayfinding,.experiment-focus #campus-reading-dock,.experiment-focus .city-hud,.experiment-focus #view-location,.experiment-focus #city-place-controls:not([data-city-landmark="metro-station"]),.experiment-focus .city-space-tabs,.experiment-focus .city-page-end{display:none!important}
 
 .experiment-focus #lab-article-return,.experiment-focus .lab-secondary a{display:none!important}
 
@@ -490,6 +490,11 @@ body:has(.scene.scene-expanded){overflow:hidden}
 .viewer-bottom:has(#building-visit:not([hidden])) .rail-controls:has(#rail-action:not([hidden])) #rail-live{
   position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);padding:0;white-space:nowrap
 }
+/* The shuttle camera takes the place of Return to plaza only while aboard. */
+#shuttle-view{position:absolute;z-index:2;top:62px;right:12px;min-height:44px;padding:6px 12px;
+  border:1px solid #b5d1be;border-radius:7px;font-size:.875rem;font-weight:700;color:#faf8e9;background:#183d37ee}
+@media(min-width:701px){#shuttle-view::after{content:'   V';font-size:.78em;opacity:.73;white-space:pre}}
+@media(max-width:700px){#shuttle-view{top:56px;right:8px;padding-inline:8px}}
 
 /* The guided walk uses the existing wayfinding strip outside the camera.
    Two lines fit a complete observation even on a narrow phone. */

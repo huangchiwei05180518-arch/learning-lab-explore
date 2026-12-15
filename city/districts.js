@@ -13,7 +13,7 @@ import {powerHall,powerNearby,powerWalkDecision} from './power-hall.js?v=city-po
 import {waferHall,waferNearby,waferWalkDecision} from './wafer-hall.js?v=v322-three-way-1';
 import {passengerPier,pierNearby} from './passenger-pier.js?v=city-passenger-service-1';
 import {metroStations,metroFoot} from './metro.js';
-import {oldTaichungStation,stationWalkDecision} from './taichung-station.js?v=city-taichung-2-public-interiors-1';
+import {islandStation,stationWalkDecision,stationZoneAt} from './island-station.js';
 import {mallRoomAt,mallRoomById,mallWalkDecision} from './mall-layout.js';
 import {transportPlaces,transportLinks,transportSolids} from './transport-districts.js?v=city-airport-landside-1-public-interiors-1';
 import {civicPlaces,canWalkCivic} from './civic-district.js?v=island-streets-1';
@@ -59,13 +59,14 @@ const landmarks = [
     summary:'從番茄葉上的線索，閱讀田間管理和蔬果清洗。'}
 ];
 
-export const districts = [...habitats, ...mountain, ...landmarks.map(place=>({...place,observations:[]})), ...civicPlaces, ...transportPlaces.map(place=>({...place,observations:[]})),oldTaichungStation,...metroStations,passengerPier,waferHall,powerHall];
+export const districts = [...habitats, ...mountain, ...landmarks.map(place=>({...place,observations:[]})), ...civicPlaces, ...transportPlaces.map(place=>({...place,observations:[]})),islandStation,...metroStations,passengerPier,waferHall,powerHall];
 export const districtById = new Map(districts.map(place => [place.id,place]));
 export const featuredDistricts = ['ecosystem-estuary','hospital','observatory','garden'];
 
 export function districtAt(x,z) {
   if(civic.within(x,z,civic.approach))return districtById.get('police-station');
   if(marketSite.within(x,z,marketSite.approach))return districtById.get('clothing-shop');
+  if(stationZoneAt(x,z))return islandStation;
   if(fireStreet(x,z))return districtById.get('fire-station');
   if(clinic.within(x,z,clinic.approach))return districtById.get('hospital');
   if(farm.within(x,z,farm.approach))return districtById.get('garden');

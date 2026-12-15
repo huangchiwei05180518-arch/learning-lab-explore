@@ -99,7 +99,7 @@ export function countyAtlasInterface({getEngine,saveAddress,legacyPlaces,visitPl
       notes.textContent=(place.kind==='trail'?'步道延伸':place.kind==='site'?'入口朝向':'模型正面')+' '+directions[Math.round(heading/45)%8]+'（約 '+heading+'°） · '+place.orientation;
       links.append(a('景點來源',place.source),a('朝向圖資',place.orientationSource));
       const original=legacyPlaces.find(legacy=>legacy.id===selected);
-      if(original)links.append(a('看地標教學',original.external??'./landmark.html?'+new URLSearchParams({place:selected})));
+      if(original&&atlas.walkAt!==selected)links.append(a('看地標教學',original.external??'./landmark.html?'+new URLSearchParams({place:selected})));
       if(atlas.walkAt===selected)links.append(a(...atlas.walkLink));
     }else{
       title.textContent=town?byTown.get(town).name:atlas.allName;

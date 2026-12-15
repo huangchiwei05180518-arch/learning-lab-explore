@@ -1,5 +1,5 @@
 import {turnout,reception,cleanup,refill,alarms,rescue,bookDesk,till,cafe,sewingBench} from './fixtures.js';
-import {fire,mall as arcade} from './sites.js';
+import {fire,mall as arcade,busLine,stationSite} from './sites.js';
 import {contains} from './mall-plan.js';
 import {arrivalNote,controlLabel} from './guide-notes.js';
 import {fireAdvance} from './fire-plan.js';
@@ -104,6 +104,11 @@ export const walks=[
     stops:[['靠近咖啡機',...cafe.views[1]],['沿走廊看電影',-1.369,30.166,2.697,.088]]
   }
 ].map(w=>(w.id==='fire-station'?fire:arcade).route(w));
+// The station entrance offers a direct transfer, independent of the hall tour.
+export const toShuttle={
+  id:'station-transfer',via:[...stationSite.link.map(p=>stationSite.world(...p)),busLine.world(-51.31,43.836)],
+  clearance:.058,stops:[['往接駁站',...busLine.pose([...busLine.stops[0].slice(2,4),2.942,-.273])]]
+};
 const angle=a=>Math.atan2(Math.sin(a),Math.cos(a));
 const length=(a,b)=>Math.hypot(b[0]-a[0],b[1]-a[1]);
 

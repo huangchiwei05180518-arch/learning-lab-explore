@@ -5,11 +5,23 @@
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="description" content="從臺灣 3D 總圖切換縣市，以第一人稱沿街走近各地的代表地標。">
   <title>臺灣 3D 世界｜知識島</title>
-  <link rel="stylesheet" href="world.css?v=campus-2">
+  <link rel="stylesheet" href="world.css?v=station-history-1">
   <script defer src="counties.js"></script>
-  <script defer src="landmarks.js?v=landmark-catalog-2"></script>
-  <script type="importmap">{"imports":{"three":"../vendor/three.module.js"}}</script>
-  <script type="module" src="world/world-app.js?v=city-landmark-retired-1"></script>
+  <script defer src="landmarks.js?v=station-history-1"></script>
+  <script type="importmap">
+    {"imports":{
+      "three":"../vendor/three.module.js",
+      "../city/software.js?v=county-atlas-1":"../city/software.js?v=island-station-1",
+      "./world/county-atlas-data.js?v=landmark-catalog-2":"./world/county-atlas-data.js?v=island-station-1",
+      "./world/county-atlas-ui.js?v=landmark-catalog-2":"./world/county-atlas-ui.js?v=island-station-1",
+      "./world/county-visit-scene.js":"./world/county-visit-scene.js?v=island-station-1",
+      "./world/county-visit-scene.js?v=lukang-streets-1":"./world/county-visit-scene.js?v=island-station-1",
+      "./world/lukang-street.js?v=landmark-catalog-2":"./world/lukang-street.js?v=island-station-1",
+      "./world/world-scenes.js?v=campus-1":"./world/world-scenes.js?v=island-station-1",
+      "./world/world-software.js?v=changhua-walk-1":"./world/world-software.js?v=island-station-1"
+    }}
+  </script>
+  <script type="module" src="world/world-app.js?v=station-history-1"></script>
 </head>
 <body>
   <main class="world-shell">

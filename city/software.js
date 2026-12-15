@@ -1,6 +1,6 @@
 // A depth-buffered, low-resolution view for browsers without WebGL.
 // It uses the same building meshes, coordinates, and camera as the GPU view.
-export function softwareRenderer(canvas, campus, {useCameraNear=false}={}) {
+export function softwareRenderer(canvas, campus, {useCameraNear=false,worldMatrices=false}={}) {
   const ctx=canvas.getContext('2d',{alpha:false});
   if(!ctx)throw new Error('Canvas unavailable');
   let image, pixels, depth, width, height;
@@ -21,9 +21,13 @@ export function softwareRenderer(canvas, campus, {useCameraNear=false}={}) {
     const texture=isSign?{data:atlas.data,size:atlas.width,rows:atlas.height,uv:mesh.geometry.attributes.uv.array}:null;
     const count=indices?.length??positions.length/3;
     const colors=new Uint32Array(count/3);
+    const normal=worldMatrices&&normals?mesh.position.clone():null;
+    if(normal)mesh.normalMatrix.getNormalMatrix(mesh.matrixWorld);
     for(let i=0;i<count;i+=3) {
       const j=indices?indices[i]:i;
-      const light=normals?Math.max(0,-normals.getX(j)*.44+normals.getY(j)*.75+normals.getZ(j)*.49):1;
+      if(normal)normal.fromBufferAttribute(normals,j).applyNormalMatrix(mesh.normalMatrix);
+      const light=normal?Math.max(0,-normal.x*.44+normal.y*.75+normal.z*.49)
+        :normals?Math.max(0,-normals.getX(j)*.44+normals.getY(j)*.75+normals.getZ(j)*.49):1;
       if(tint)base.fromBufferAttribute(tint,j).convertLinearToSRGB();
       const shade=normals?.69+.31*light:1;
       colors[i/3]=rgba(Math.round(255*base.r*shade),Math.round(255*base.g*shade),Math.round(255*base.b*shade));
@@ -90,8 +94,8 @@ export function softwareRenderer(canvas, campus, {useCameraNear=false}={}) {
       let ancestor=mesh;
       while(ancestor?.visible)ancestor=ancestor.parent;
       if(ancestor)continue;
-      const local=mesh.userData.localGeometry;
-      if(local)mesh.updateWorldMatrix(true,false);
+      const local=worldMatrices||mesh.userData.localGeometry;
+      if(local&&!worldMatrices)mesh.updateWorldMatrix(true,false);
       const m=local
         ?transform.multiplyMatrices(camera.matrixWorldInverse,mesh.matrixWorld).elements
         :camera.matrixWorldInverse.elements;

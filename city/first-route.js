@@ -66,7 +66,7 @@ export function firstRoute(after,visit,slot){
     }
   }
   function restore(){
-    try{for(const id of JSON.parse(sessionStorage.getItem(key)||'[]'))seen.add(id);}catch{}
+    try{for(const id of JSON.parse(sessionStorage.getItem(key)||'[]'))seen.add(id==='old-taichung-station'?'island-station':id);}catch{}
     update();
   }
   restore();

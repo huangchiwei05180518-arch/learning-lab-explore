@@ -1,9 +1,11 @@
 import {units} from './fire-plan.js';
-import {fire,mall,civic,marketSite,airfield,harbour,clinic,farm,gridHall,waferLab,metroLine} from './sites.js';
+import {fire,mall,civic,marketSite,airfield,harbour,clinic,farm,gridHall,waferLab,metroLine,busLine,stationSite} from './sites.js';
 import {vehicles,section} from '../airport-landside.js?v=city-airport-landside-1';
 import {ferryPose} from '../passenger-service.js?v=city-passenger-service-1';
 import {pierPlane} from '../passenger-pier.js?v=city-passenger-service-1';
 import {platforms} from './metro-plan.js';
+import {besideBus,stops,canopies} from './shuttle-plan.js';
+import {buildForecourtRest} from '../forecourt-rest.js?v=city-forecourt-rest-1';
 import {buildMetroStation} from '../metro.js';
 import {mallRooms} from '../mall-layout.js';
 import {builder} from '../district-world.js?v=island-streets-1';
@@ -116,6 +118,32 @@ function gallerySilhouette(b,site,accent){
   if(site===gridHall)b.ball(0xffde74,m,3.335,f-.319,.269,.269,.181);
   else b.rod(0x99cbcf,m,3.344,f-.32,.61,.08,.61,Math.PI/2);
 }
+function stationSilhouette(b){
+  b.box(0x517479,0,1.79,.42,18.53,3.54,6.42);
+  b.box(0xd1ba8b,0,.053,.42,18.55,.106,6.47);
+  b.box(0x364651,0,1.57,3.655,5.12,3.1,.09);
+  for(const u of [-7.18,-2.63,2.63,7.18]){
+    b.box(0xe8e6d6,u,4.78-.12*u,.75,5.36,.28,8.51,0,0,-.12);
+    b.box(0x155361,u,4.54-.12*u,.75,5.33,.22,8.47,0,0,-.12);
+  }
+  b.box(0x246270,-13.65,3.979,-4.76,45.39,.251,3.6);
+  b.box(0xd3cab1,-13.9,.01,-4.83,45.28,.18,3.65);
+  for(let x=-35.68;x<=8.5;x+=6.16)b.box(0xb88658,x,2.05,-3.25,.215,3.94,.215);
+}
+function shuttleSilhouette(b){
+  buildForecourtRest(b);
+  for(const p of stops){
+    const [x,y,z,w,d]=canopies[p.i];
+    b.box(0x146161,x,y,z,w,.187,d);
+    b.box(0xe59822,x,y-.166,z,w,.146,d);
+    const [a,h,c]=p.map.mount();
+    b.box(0x193443,a,h+1.453,c,1.777,1.41,.167);
+    for(const side of [-1,1])b.box(0x3a535d,a+side*.783,1.36,c,.1,2.72,.114);
+    const [u,,v]=p.pole.mount();
+    b.box(0x193443,u,1.372,v,.141,2.744,.137);
+    b.box(0xe59822,u,2.082,v,.434,.731,.135);
+  }
+}
 export const blocks=[
   {id:fire.id,site:fire,places:Object.keys(fire.entrances),preview:fireSilhouette,
     load:()=>import('./firehouse.js').then(m=>m.firehouse)},
@@ -141,9 +169,12 @@ export const blocks=[
     preview:b=>gallerySilhouette(b,waferLab,0x226274),load:()=>import('./wafer-studio.js')},
   {id:metroLine.id,site:metroLine,places:Object.keys(metroLine.entrances),range:3.36,
     preview:b=>platforms.forEach(p=>buildMetroStation(b,p)),load:()=>import('./metro-studio.js')},
-  {id:'rail',places:[],bounds:[-109,-63,37,57],range:18,
-    load:()=>import('../geography-scene.js?v=landmark-catalog-2').then(m=>m.makeTaichungStationExtension)}
+  {id:busLine.id,site:busLine,places:[],range:.31,preview:shuttleSilhouette,
+    load:()=>import('./shuttle-studio.js')},
+  {id:stationSite.id,site:stationSite,places:Object.keys(stationSite.entrances),range:5.6,
+    preview:stationSilhouette,load:()=>import('./station-studio.js')}
 ];
+const shuttleBlock=blocks.find(b=>b.site===busLine);
 export const streamedPlaces=new Set(blocks.flatMap(b=>b.places));
 function distance(place,block){
   if(block.site)return block.site.distance(place);
@@ -282,6 +313,7 @@ export function createBlocks({scene,software,equipment,refresh,measure=()=>0}){
   }
   function nearest(place){
     if(place.mode!=='walk')return null;
+    if(besideBus(place))return shuttleBlock;
     let best=null,cost=Infinity;
     for(const block of blocks){
       const d=distance(place,block);
@@ -298,10 +330,12 @@ export function createBlocks({scene,software,equipment,refresh,measure=()=>0}){
     }
     return best;
   }
-  function update(place,inside,camera){
+  function update(place,inside,camera,vehicle=''){
     const eye=place.mode==='overview'?{x:0,z:0}:place;
     const desired=blocks.map(block=>({block,d:distance(eye,block)}));
-    const next=nearest(place)?.id||'';
+    // In transit retain the loaded vehicle rather than streaming all
+    // the unrelated interiors that pass the window.
+    const next=vehicle||nearest(place)?.id||'';
     // Two phases are intentional. Registry order must never affect whether
     // the previous building is still live when its replacement starts.
     if(next!==owner){
@@ -355,7 +389,9 @@ export function createBlocks({scene,software,equipment,refresh,measure=()=>0}){
   function status(place){
     if(place.mode!=='walk'||place.flying)return '';
     const target=nearest(place);
-    if(!target?.places.length||distance(place,target)>=((target.range??8.4)-1.42))return '';
+    if(target===shuttleBlock){
+      if(!besideBus(place))return '';
+    }else if(!target?.places.length||distance(place,target)>=((target.range??8.4)-1.42))return '';
     const rec=active.get(target.id);
     return rec?.failed?'failed':rec?.lod==='near'?'':'loading';
   }
@@ -371,7 +407,6 @@ export function createBlocks({scene,software,equipment,refresh,measure=()=>0}){
     },
     walkAt:place=>program()?.walks?.find(w=>w.near(place)),
     fixtureAt:place=>program()?.fixtureAt?.(place),
-    get rail(){return active.get('rail')?.model;},
     visible(){return [...active.values()].flatMap(r=>r.model?.visible?r.model.children:[]);},
     sizes(){
       const items=[];

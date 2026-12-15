@@ -166,7 +166,7 @@ export function createCityExpansion({go,showDialog,getEngine,observationEntry,in
   function inlineDrawer(id){
     if(document.fullscreenElement||byId('city-scene').classList.contains('scene-expanded'))return false;
     if(id==='place'&&powerMount)return true;
-    return (id==='map'||(id==='place'&&(['taichung-station','aviation-terminal','passenger-pier','metro-station'].includes(panel.dataset.cityLandmark)||panel.hasAttribute('data-city-open-exhibit'))))
+    return (id==='map'||(id==='place'&&(['island-station','aviation-terminal','passenger-pier','metro-station'].includes(panel.dataset.cityLandmark)||panel.hasAttribute('data-city-open-exhibit'))))
       && globalThis.matchMedia?.('(max-width: 700px)').matches;
   }
   function closeMenu(restore=false){
@@ -322,18 +322,11 @@ export function createCityExpansion({go,showDialog,getEngine,observationEntry,in
   function stationLearning(){
     const lesson=element('section',null,{class:'city-landmark-learning','aria-label':'站前觀察'});
     lesson.append(element('h3','站前找三處'),
-      element('p','站在廣場看正面。先指出中央那座較高的鐘塔，再找鐘塔左、右兩旁的翼樓。觀察翼樓窗戶和白色飾帶是不是重複排列。'));
-    const timeline=element('ol');
-    for(const label of [
-      '1905：臺中首座火車站設立。',
-      '1917：第二代站房完成，就是眼前這座舊站的主體。',
-      '2016：高架新站啟用，接手旅客服務。'
-    ])timeline.append(element('li',label));
-    lesson.append(timeline,element('p','想一想：為什麼同一個站區先後有三代站房，現在卻還能看到舊站？'));
+      element('p','找出波浪屋頂下的站徽、通往月台的黃線，以及通往接駁站的橘色站牌。要轉乘公車，該往哪走？'));
     const answer=element('details');
     answer.append(element('summary','核對我的觀察'),
-      element('p','鐘塔在中央，兩翼都有成排窗戶與白飾帶。三代站房接續服務同一站區，不是同一棟房子。鐵路改為高架後，新站接手營運；1917 年的舊站則作為文化資產保存。'));
-    lesson.append(answer,element('p','外觀與年代參考臺中市文化資產處及文化部資料；模型未使用歷史照片貼圖。',{class:'city-local-note'}));
+      element('p','站徽下是大廳入口。進站後沿黃線走過驗票口就到月台。轉乘接駁車則從大廳回到站前，面向正門時往右找橘色站牌。'));
+    lesson.append(answer);
     return lesson;
   }
   function appendExhibitRoute(place, routeText){
@@ -350,7 +343,7 @@ export function createCityExpansion({go,showDialog,getEngine,observationEntry,in
     return catalog?.destinations?.find(row=>row.id===place.id&&!row.searchHidden&&row.type==='scene');
   }
   function renderPlace(place,cinemaFallback=false){
-    if(place?.id==='old-taichung-station')panel.dataset.cityLandmark='taichung-station';
+    if(place?.id==='island-station')panel.dataset.cityLandmark='island-station';
     else if(['aviation-terminal','passenger-pier','power-hall'].includes(place?.id))panel.dataset.cityLandmark=place.id;
     else if(['metro-centre','metro-campus'].includes(place?.id))panel.dataset.cityLandmark='metro-station';
     else delete panel.dataset.cityLandmark;
@@ -362,7 +355,7 @@ export function createCityExpansion({go,showDialog,getEngine,observationEntry,in
     const habitat=place.kind==='ecology';
     const shared=canonicalPlace(place);
     localTitle.textContent=cinemaFallback?'電影院・2樓':shared?.name??place.name;
-    localNote.textContent=!getEngine()&&place.id==='old-taichung-station'?'這裡只顯示舊臺中車站外觀的圖文，不提供室內步行。3D 可用時，才能從中央紅磚拱門走進教學候車大廳。'
+    localNote.textContent=!getEngine()&&place.id==='island-station'?'圖文版｜波浪屋頂下是車站大廳，左側售票，正前方通往島內線月台，站外右側可轉乘接駁車。'
       :!getEngine()&&place.id==='police-station'?'藍白門廊與市民資訊廳是虛構的公共空間。'
       :!getEngine()&&place.id==='fire-station'?'中央行人門通往虛構的防災教育室，左側是消防車庫。圖文版不提供步行。'
       :place.summary||'看這一帶的植被，再沿步道往其他棲地。';
@@ -410,9 +403,9 @@ export function createCityExpansion({go,showDialog,getEngine,observationEntry,in
       }
       if((place.id==='fire-station'||place.id==='police-station')&&!getEngine())
         localActions.append(element('p','這裡是虛構公共空間的圖文說明，不提供室內步行或現實服務。',{class:'city-local-note'}));
-      if(place.id==='old-taichung-station'){
+      if(place.id==='island-station'){
         localActions.append(stationLearning());
-        appendExperimentSearch?.('city-taichung-station','站前找三處',localPlaces,'scene');
+        appendExperimentSearch?.('knowledge-city','知識島嶼',localPlaces,'guide');
       }
       if(place.id==='wafer-hall'){
         appendExhibitRoute(place,'沿地面數字走到 1 至 8 號設備。完成或中途離開都可回原門，再接回市政街。');
@@ -500,7 +493,7 @@ export function createCityExpansion({go,showDialog,getEngine,observationEntry,in
     const transitAboard=!!state.rail?.aboard||!!state.shuttle?.aboard;
     mapToggle.hidden=inLab||!!activeStudy||transitAboard;
     if(featuredMap)featuredMap.hidden=mapToggle.hidden;
-    resumeWalk.hidden=mapToggle.hidden||!getEngine()||state.mode!=='walk'||state.flying||place?.id!=='old-taichung-station';
+    resumeWalk.hidden=mapToggle.hidden||!getEngine()||state.mode!=='walk'||state.flying||place?.id!=='island-station';
     const observingCourt=state.court==='observe'&&!marketView;
     placeToggle.hidden=mapToggle.hidden||!place||state.flying||observingCourt;
     if(mapToggle.hidden||(menu==='place'&&placeToggle.hidden))closeMenu();
@@ -511,7 +504,7 @@ export function createCityExpansion({go,showDialog,getEngine,observationEntry,in
     if(place?.kind==='urban'){
       action.setAttribute('aria-controls','city-place-controls');
       action.setAttribute('aria-expanded',String(menu==='place'));
-      if(!action.hidden)action.textContent=place.id==='power-hall'?(flatGallery?'看電力教學':powerReady?'看電力展示':'看入站路線'):place.id==='wafer-hall'?(waferStation?'操作 '+waferStation.i+'｜'+waferStation.name:flatGallery?'操作圖文教學產線':'看入館路線'):place.id==='passenger-pier'?'看棧橋路線':place.metro?'看站內指引':place.id==='old-taichung-station'?'觀察舊臺中車站'
+      if(!action.hidden)action.textContent=place.id==='power-hall'?(flatGallery?'看電力教學':powerReady?'看電力展示':'看入站路線'):place.id==='wafer-hall'?(waferStation?'操作 '+waferStation.i+'｜'+waferStation.name:flatGallery?'操作圖文教學產線':'看入館路線'):place.id==='passenger-pier'?'看棧橋路線':place.metro?'看站內指引':place.id==='island-station'?'看車站指引'
         :marketView?'看鄰里市場'
         :state.indoors==='cinema-upper'?'看二樓電影院'
         :cinemaFallback?'看電影院・2樓'
@@ -764,6 +757,7 @@ export function createCityExpansion({go,showDialog,getEngine,observationEntry,in
     get fallback(){
       const place=districtById.get(location);
       if(!place)return null;
+      if(place.id==='island-station')return {src:place.fallbackPoster,alt:'知識島嶼站平面導覽。由站前廣場進入，左邊售票、右邊候車，經驗票口到大廳月台，站前東側可轉乘接駁車。'};
       if(place.kind==='urban')return place.fallbackPoster?{src:place.fallbackPoster,alt:place.id==='power-hall'?'虛構電力教學站：由原門走到燈具前看展示、沿原門回街':place.id==='wafer-hall'?'虛構晶圓館：原門和 1 至 8 號設備示意，走同一扇門回市政街':place.id==='aviation-terminal'?'航空區：由步道入口經等候點進公共等候室，再循原門返回':place.metro?'虛構捷運的市中心站、校園站與物理實驗樓路線示意':place.id==='cinema'?'電影院・2樓，放映區與座位的示意圖':place.name+'・示意圖'}:null;
       if(place.id==='hospital')return {src:'city/hospital-lobby.svg',alt:'衛教大廳示意：由街道跨入正門，中央是人體展示台；看完走原門回街道。'};
       const sources={ecology:'assets/ecology-profile-art.svg',human:'assets/human/body-cover.webp',

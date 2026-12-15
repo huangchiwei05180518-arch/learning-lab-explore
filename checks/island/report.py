@@ -48,6 +48,8 @@ def budget(path):
             event = json.loads(line)
             result[event['block']] = dict(initial=event['initial'], district=event['added'],
                                           resident=event['resident']['total'])
+            if 'transfer' in event:
+                result[event['block']]['transfer']=event['transfer']
     if not result:
         raise ValueError('No budget results found')
     return result
@@ -72,10 +74,24 @@ def crossing(path):
             raise ValueError('Missing study round trip')
         if not any(row.get('study') and row['near'] for row in rows):
             raise ValueError('Missing the concurrent body and hospital')
-    if proof.get('route') == 'metro':
+    if proof.get('route') == 'shuttle':
+        rides=[r for r in rows if r['phase'].startswith('bus-')]
+        expected=['bus-'+key for key in ('board','arrive','exit')]*2
+        if [r['phase'] for r in rides]!=expected or any(r['id']!='shuttle' or not r['near'] for r in rides):
+            raise ValueError('Missing the three-stop service')
+        ready=[r['id'] for r in rows if r['phase']=='ready']
+        loop=['fire','civic','shuttle','civic','fire','mall']
+        if ready!=['rail','shuttle','mall']+loop*proof['cycles']:
+            raise ValueError('Missing the return walk past the emergency services')
+    if proof.get('route') in ('metro', 'station'):
+        area = 'rail' if proof['route']=='station' else 'metro'
+        if area=='rail':
+            ready=[r['id'] for r in rows if r['phase']=='ready']
+            if ready!=['rail']+['shuttle','rail']*proof['cycles']:
+                raise ValueError('Missing station to shuttle walk or return')
         rides=[r for r in rows if r['phase'].startswith('ride-')]
         expected=['ride-'+key for key in ('board','depart','arrive','exit')]*proof['cycles']*2
-        if [r['phase'] for r in rides]!=expected or any(r['id']!='metro' or not r['near'] for r in rides):
+        if [r['phase'] for r in rides]!=expected or any(r['id']!=area or not r['near'] for r in rides):
             raise ValueError('Incomplete ride or missing station')
     if proof.get('route') == 'gallery':
         for area in ('grid', 'wafer'):

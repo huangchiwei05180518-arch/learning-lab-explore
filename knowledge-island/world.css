@@ -25,6 +25,7 @@ button:hover,button[aria-pressed=true],button[aria-current=true],.world-stops .s
 .world-hint{position:absolute;inset:.55rem auto auto .60rem;max-width:min(calc(100% - 1.2rem),37ch);display:grid;gap:.23rem;background:#f9f8f0f5;color:#183d36;padding:.45rem .64rem;border:1px solid #ffffff9c;border-radius:.60rem;pointer-events:none;font-size:.86rem;line-height:1.3;box-shadow:0 2px 8px #192f3226}
 .world-hint p:empty{display:none}
 #world-status{color:var(--bright);font-weight:690}
+#world-status a{display:flex;align-items:center;width:fit-content;min-height:44px;color:#0d574d;text-underline-offset:3px;pointer-events:auto}
 .world-control,.camera-actions{position:absolute;bottom:.65rem;display:flex;gap:.36rem;align-items:flex-end}
 .world-control{left:.65rem}
 .camera-actions{right:.65rem}

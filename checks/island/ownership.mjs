@@ -136,6 +136,21 @@ assert.equal(loader.present('metro',metro),false);
 assert.equal(scene.getObjectByName('metro-coach'),undefined);
 assert.equal(bindings.size,0);
 await ready(atMall,'mall');
+// The public apron runs straight from the shops to the produce stalls.
+// Walk it at different offsets, including the measured x=11.6646 seam.
+// A single stray metro import would show up even if cancelled before upload.
+for(const z of [39.92,40.1572,40.546,40.88,41.03]){
+  const start=events.length;
+  for(const delta of [1,-1]){
+    for(let i=0;i<=80;i++){
+      const x=delta===1?10.92+i*.025:12.92-i*.025;
+      walk({...atMall,x,z});
+    }
+  }
+  const loads=events.slice(start).filter(([phase])=>phase==='request').map(([,id])=>id);
+  assert.deepEqual(loads,['market','mall'],'street z='+z+' loaded '+loads);
+  await ready(atMall,'mall');
+}
 // Crossing a doorway releases both mesh controls and non-mesh controls
 // such as a live vehicle beacon. No detached route may answer afterwards.
 for(const site of [civic,marketSite,civic,marketSite]){

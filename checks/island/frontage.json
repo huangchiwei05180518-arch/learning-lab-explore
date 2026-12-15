@@ -60,6 +60,25 @@
       [18.6,43.03,"metro","市中心站","roundTrip"]
     ]
   },
+  "station": {
+    "place": "island-station",
+    "start": "知識島嶼站",
+    "title": "知識島嶼站搭車，再從接駁站走回大廳",
+    "blocks": ["rail", "shuttle"]
+  },
+  "shuttle": {
+    "place": "island-station",
+    "start": "知識島嶼站",
+    "title": "車站前搭接駁，沿商場和消防局往返車站",
+    "blocks": ["mall", "fire", "civic", "shuttle"],
+    "heading": 1,
+    "approach": [],
+    "waypoints": [
+      [-12.033,37.441,"mall","購物中心"],[-12,41.03],
+      [-27.4,41.03,"fire","消防局"],[-39,41.03,"civic","警察局"],
+      [-40.16,41.03],[-40.16,43.71],[-45.9,43.71,"shuttle","車站前"]
+    ]
+  },
   "transport": {
     "deck": true,
     "place": "aviation-terminal",

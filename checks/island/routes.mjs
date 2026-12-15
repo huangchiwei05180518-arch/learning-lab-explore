@@ -44,7 +44,7 @@ const origin={
   market:[...market.entry,0],
   cafe:[2.23,34.884,0]
 };
-const required={'power-hall':'電力教學站','wafer-hall':'晶圓學習館',hospital:'教學醫院',garden:'番茄田','aviation-terminal':'航空交通區','passenger-pier':'客運棧橋','police-station':'警察局','fire-station':'消防局','shopping-centre':'購物中心',cinema:'電影院','clothing-shop':'服飾店'};
+const required={'island-station':'知識島嶼站','power-hall':'電力教學站','wafer-hall':'晶圓學習館',hospital:'教學醫院',garden:'番茄田','aviation-terminal':'航空交通區','passenger-pier':'客運棧橋','police-station':'警察局','fire-station':'消防局','shopping-centre':'購物中心',cinema:'電影院','clothing-shop':'服飾店'};
 for(const [id,name] of Object.entries(required)){
   const record=districtById.get(id);
   assert.equal(record.name,name);
@@ -58,7 +58,7 @@ for(const b of blocks.filter(b=>b.preview)){
   local.push(...(module.walks||[]));
 }
 for(const walk of [...walks,...local]){
-  const [x,z,elevation=0]=origin[walk.id]??districtById.get(walk.id).entry.slice(0,2);
+  const [x,z,elevation=0]=origin[walk.id]??walk.start??districtById.get(walk.id).entry.slice(0,2);
   const current={x,z,elevation,yaw:0,pitch:0,mode:'walk'};
   assert.ok(walk.near(current),walk.id+' entry does not reach the visit control');
   for(const stop of walk.stops){

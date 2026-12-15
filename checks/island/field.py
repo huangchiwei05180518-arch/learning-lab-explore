@@ -39,8 +39,10 @@ def run(browser, url, route, width, dpr, smoke=False):
         page.locator('#result').wait_for(state='visible', timeout=780000)
         result = json.loads(page.locator('textarea').input_value())
         assert result['physicalDevice'] is None and result['route'] == route
-        if route=='metro' and not stop:
+        if route in ('metro','station') and not stop:
             assert result.get('trips')==6,result
+        if route=='shuttle' and not stop:
+            assert result.get('trips')==2,result
         assert page.locator('iframe').count() == 0
         assert page.evaluate(saved) == before, 'field check overwrote the last visit'
         assert not errors, errors
@@ -48,6 +50,8 @@ def run(browser, url, route, width, dpr, smoke=False):
             assert not result['complete'] and '中止' in result['error']
             continue
         print(json.dumps({k:v for k,v in result.items() if k!='exchanges'},ensure_ascii=False),flush=True)
+        if not result['complete']:
+            print([(r['phase'],r['id'],r['x'],r['z']) for r in result['exchanges'] if r['phase'] in ('cancel','release')],flush=True)
         assert result['complete'] and result['turns']==3
         assert result['peak']<=24*1024**2 and not result.get('overlap')
         assert result['movement']['intervals']>0

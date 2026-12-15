@@ -6,6 +6,8 @@ import * as T from '../../vendor/three.module.js';
 
 const edits={
   'sites.js':[
+    ['position:[-62.5,46.8],heading:0,scale:1','position:[-62.37,46.74],heading:.007,scale:1.002'],
+    ['position:[-45.9,44.05],heading:0,scale:1','position:[-45.922,44.101],heading:.0016,scale:.999'],
     ['position:[22.5,32],heading:0,scale:1','position:[22.575,31.93],heading:.023,scale:.991'],
     ['1.15,[5.25,45.4]','1.15,[5.14,45.56]'],
     ['1.13,[-8,45.4]','1.13,[-8.047,45.542]'],
@@ -70,7 +72,7 @@ registerHooks({
   }
 });
 
-const {defineSite,fire,mall,frontage,siteFor,civic,marketSite,airfield,harbour,healthLane,clinic,farm,gridHall,waferLab,metroLine}=await import('../../city/architecture/sites.js');
+const {defineSite,fire,mall,frontage,siteFor,civic,marketSite,airfield,harbour,healthLane,clinic,farm,gridHall,waferLab,metroLine,busLine,stationSite}=await import('../../city/architecture/sites.js');
 const {bookDesk,fixture}=await import('../../city/architecture/fixtures.js');
 const {walks,pathTo,indoorFloor}=await import('../../city/architecture/visits.js');
 const {fixtureAt}=await import('../../city/architecture/equipment.js');
@@ -86,7 +88,7 @@ const {campusWayAt}=await import('../../city/campus-wayfinding.js');
 const {shoreRoute,shoreRouteStage}=await import('../../city/shore-route.js');
 
 const close=(a,b)=>assert.ok(Math.abs(a-b)<1e-6,[a,b].join(' != '));
-assert.ok([frontage,fire,mall,civic,marketSite,airfield,harbour,healthLane,clinic,farm,gridHall,waferLab,metroLine].every(s=>s.shifted));
+assert.ok([frontage,fire,mall,civic,marketSite,airfield,harbour,healthLane,clinic,farm,gridHall,waferLab,metroLine,busLine,stationSite].every(s=>s.shifted));
 for(const heading of [0,.28,Math.PI/2,Math.PI,-1.152]){
   const site=defineSite({id:'rotated',parent:frontage,origin:[6,-9],position:[50,45],
     scale:1.375,heading,footprint:[-1,7,-9,1]});
@@ -126,7 +128,7 @@ assert.equal(marketAt(...marketSite.world(...marketSite.origin)),'hub');
 assert.equal(civicRoomAt(...civic.world(-37.711,30.363)),'police-station');
 assert.equal(canWalk(...civic.world(-41.27,29.048)),false);
 assert.equal(canWalk(...civic.world(-41.27,30.196)),true);
-const programs=await Promise.all(blocks.filter(b=>[civic,marketSite,airfield,harbour,clinic,farm,gridHall,waferLab,metroLine].includes(b.site)).map(b=>b.load()));
+const programs=await Promise.all(blocks.filter(b=>[civic,marketSite,airfield,harbour,clinic,farm,gridHall,waferLab,metroLine,busLine,stationSite].includes(b.site)).map(b=>b.load()));
 const start={market:[...marketSite.world(...marketSite.entrances.market),0],'mall-balcony':[...mall.world(-9.254,33.601),2.55],cafe:[...mall.world(2.23,34.884),0]};
 const devices=new Set();
 let steps=0;
@@ -138,7 +140,7 @@ for(const walk of [...walks,...programs.flatMap(m=>m.walks)]){
     assert.equal(districtAt(...record.entry).id,walk.id);
     assert.ok(canWalk(...record.entry));
   }
-  const [x,z,elevation=0]=start[walk.id]??record.entry.slice(0,2);
+  const [x,z,elevation=0]=start[walk.id]??walk.start??record.entry.slice(0,2);
   const position={x,z,elevation,yaw:0,pitch:0,mode:'walk'};
   assert.ok(walk.near(position),walk.id);
   for(const stop of walk.stops){
@@ -153,6 +155,7 @@ for(const walk of [...walks,...programs.flatMap(m=>m.walks)]){
 for(const key of ['shutter','water','lift','ticket','corn','stitch','book','brew','projector','music',
   'queue','parcel','crossing','dispatch','kit','communityLight','basket','bag','weigh','stock','inlet',
   'airDesk','airBelt','airBoard','cabinBin','tug','ferryTicket','ferryMap','rudder','deckLight',
+  'shuttleOffice','oldBusPlan','oldBusCall','plazaBusPlan','plazaBusCall','shopsBusPlan','shopsBusCall',
   'centreTicket','centreOffice','centreReader','centreBoard','campusTicket','campusOffice','campusReader','campusBoard',
   'studyGrid',...Array.from({length:5},(_,i)=>'studyGrid/'+i),'studyWafer','waferCall','gridCall',
   'checkIn','tracing','film','soap','wheelchair','studyBody',

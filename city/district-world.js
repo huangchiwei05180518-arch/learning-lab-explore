@@ -6,18 +6,17 @@ import {drawPlazaParallax} from './plaza-parallax.js?v=city-plaza-parallax-1-cop
 import {buildRainCourt,rainCourt} from './rain-court.js?v=city-rain-court-1';
 import {buildNeighborhoodMarket} from './neighborhood-market.js?v=city-neighborhood-market-1';
 import {buildShuttle,buildShuttleStops} from './shuttle.js?v=city-shuttle-1';
-import {buildForecourtRest} from './forecourt-rest.js?v=city-forecourt-rest-1';
 import {drawCenterWay} from './center-wayfinding.js?v=city-ground-1';
 import {drawCampusWay} from './campus-wayfinding.js?v=city-campus-way-1';
 import {drawShoreRoute} from './shore-route.js?v=city-shore-route-1';
 import {buildMetroGround,buildMetroCar} from './metro.js';
-import {buildOldTaichungStation,buildStationGround} from './taichung-station.js?v=city-taichung-2-public-interiors-1';
+import {buildStationGround} from './island-station.js';
 import {urbanWalkwaySurfaces} from './urban-walkway.js?v=city-ground-1';
 import {buildTransport,transportLinks} from './transport-districts.js?v=city-airport-landside-1-public-interiors-1';
 import {civicGround} from './civic-district.js?v=island-streets-1';
 import * as T from '../vendor/three.module.js';
 import {template} from './architecture/resources.js';
-import {marketSite,healthLane} from './architecture/sites.js';
+import {marketSite,healthLane,busLine} from './architecture/sites.js';
 import {moonDeck,observationPosition} from './districts.js?v=island-streets-1';
 import {coastline,habitatTrails,landscape,riverLevel,riverWidth,riverX,seaLevel,seaTrail,terrainHeight,walkingHeight} from './terrain.js?v=city-seabed-2';
 
@@ -237,10 +236,7 @@ export function districtMeshes(place,cards,waterState='low') {
 
   }else if(place.kind==='urban'){
     const b=builder(list,place.x,0,place.z);
-    if(place.id==='old-taichung-station'){
-      buildForecourtRest(builder(list));
-      buildOldTaichungStation(b,(color,vertices)=>surface(list,vertices.map((n,i)=>n+(i%3===0?place.x:i%3===2?place.z:0)),color));
-    }else buildTransport(place,b);
+    buildTransport(place,b);
   }
   else landmark(list,place);
   return list;
@@ -280,7 +276,12 @@ export function streetMeshes(){
   civicGround(b);
   buildFireLookout(b,(vertices,color)=>surface(list,vertices,color));
   urbanWalkwaySurfaces((vertices,color)=>surface(list,vertices,color),transportLinks);
-  buildShuttleStops(b);
+  const roadStart=list.length;
+  buildShuttleStops(b,(vertices,color)=>surface(list,vertices,color));
+  if(busLine.shifted){
+    const frame=busLine.place(new T.Group());
+    for(let i=roadStart;i<list.length;i++)list[i].matrix.premultiply(frame.matrixWorld);
+  }
   const start=list.length,draw=(vertices,color)=>surface(list,vertices,color);
   buildNeighborhoodMarket(b,draw);
   buildRainCourt(b,draw);

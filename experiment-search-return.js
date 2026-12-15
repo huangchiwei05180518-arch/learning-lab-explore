@@ -2,7 +2,7 @@
   const back = document.querySelector('[data-experiment-search-return]');
   const params = new URLSearchParams(location.search);
   const landmark = /^\/learning-lab-explore\/knowledge-city(?:\.html)?$/.test(location.pathname) &&
-    ['old-taichung-station','fire-station'].includes(params.get('exhibit'));
+    ['island-station','old-taichung-station','fire-station'].includes(params.get('exhibit'));
   const source = params.get(landmark ? 'searchReturn' : 'returnTo');
   if (!back || !source) return;
   try {

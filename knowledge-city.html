@@ -8,11 +8,34 @@
   <meta name="description" content="從中央廣場走進實驗樓、博物館、教學醫院和臺灣生態步道，也能從觀月台飛往太陽系。">
   <link rel="stylesheet" href="quantum.css">
   <link rel="stylesheet" href="article-card-return.css">
-  <link rel="stylesheet" href="city/city.css?v=island-streets-1">
+  <link rel="stylesheet" href="city/city.css?v=island-station-1">
   <link rel="stylesheet" href="city/overlay.css?v=city-wafer-overlay-1">
   <link rel="stylesheet" href="city/wafer-line.css?v=city-wafer-line-1-probe-compact-1">
   <link rel="stylesheet" href="city/wafer-line-expose.css?v=wafer-inspection-card-1">
-  <script type="importmap">{"imports":{"three":"./vendor/three.module.js"}}</script>
+  <script type="importmap">
+    {"imports":{
+      "three":"./vendor/three.module.js",
+      "./city/architecture/blocks.js":"./city/architecture/blocks.js?v=island-station-1",
+      "./city/architecture/guide-notes.js":"./city/architecture/guide-notes.js?v=island-station-1",
+      "./city/architecture/sites.js":"./city/architecture/sites.js?v=island-station-1",
+      "./city/architecture/studio.js":"./city/architecture/studio.js?v=island-station-1",
+      "./city/architecture/visits.js":"./city/architecture/visits.js?v=island-station-1",
+      "./city/center-wayfinding.js?v=city-ground-1":"./city/center-wayfinding.js?v=island-station-1",
+      "./city/district-world.js?v=island-streets-1":"./city/district-world.js?v=island-station-1",
+      "./city/districts.js?v=island-streets-1":"./city/districts.js?v=island-station-1",
+      "./city/expansion.js?v=island-streets-1":"./city/expansion.js?v=island-station-1",
+      "./city/first-route.js?v=island-streets-1":"./city/first-route.js?v=island-station-1",
+      "./city/forecourt-rest.js?v=city-forecourt-rest-1":"./city/forecourt-rest.js?v=island-station-1",
+      "./city/metro.js":"./city/metro.js?v=island-station-1",
+      "./city/places.js":"./city/places.js?v=island-station-1",
+      "./city/places.js?v=island-streets-1":"./city/places.js?v=island-station-1",
+      "./city/shuttle.js?v=city-shuttle-1":"./city/shuttle.js?v=island-station-1",
+      "./city/software.js":"./city/software.js?v=island-station-1",
+      "./city/software.js?v=island-streets-1":"./city/software.js?v=island-station-1",
+      "./city/taiwan-sky-view.js?v=observatory-eyepiece-1":"./city/taiwan-sky-view.js?v=island-station-1",
+      "./city/walk.js?v=island-streets-1":"./city/walk.js?v=island-station-1"
+    }}
+  </script>
   <script src="quantum.js?v=electron-3d-1" defer></script>
   <script src="quantum-graph-data.js?v=2" defer></script>
   <script src="knowledge-card-data.js" defer></script>
@@ -20,14 +43,13 @@
   <script src="content-catalog.js?v=shared-catalogue-1" defer></script>
   <script src="mountain-bands-data.js" defer></script>
   <script src="content-route-data.js" defer></script><script src="article-card-return.js" defer></script>
-  <script src="experiment-search-return.js?v=city-teaching-1" defer></script>
+  <script src="experiment-search-return.js?v=island-station-1" defer></script>
   <link rel="stylesheet" href="city/first-route.css">
-  <script type="module" src="city/city.js?v=island-streets-1"></script>
+  <script type="module" src="city/city.js?v=island-station-1"></script>
   <link rel="stylesheet" href="city/power/embed/city-station.css?v=city-power-compact-1">
   <link rel="stylesheet" href="city/shadow/embed.css?v=city-museum-shadow-1-short-1">
   <link rel="stylesheet" href="city/island-handoff.css">
-  <link rel="stylesheet" href="city/geography.css?v=rail-window-1">
-<link rel="stylesheet" href="/learning-lab-explore/experiment-embed.css?v=1"><script src="/learning-lab-explore/experiment-embed.js?v=1" defer></script></head>
+<link rel="stylesheet" href="/learning-lab-explore/experiment-embed.css?v=island-station-1"><script src="/learning-lab-explore/experiment-embed.js?v=1" defer></script></head>
 <body class="city-page">
   <header class="mast"><div class="mast-inner">
     <a class="brand" href="index.html"><span class="brand-icon" aria-hidden="true"><i></i><i></i><i></i></span>互動知識實驗室</a>
@@ -44,43 +66,7 @@
         <img class="poster" id="view-poster" src="city/park.webp" width="1400" height="720" alt="從廣場望向兩館，物理實驗樓在左，博物館在右。">
         <canvas id="world" tabindex="0" aria-describedby="view-help" aria-label="園區 3D 視野，開始漫步後上、下鍵前進後退，左、右鍵轉向" hidden></canvas>
         <div id="city-study-view" hidden></div>
-        <div class="geo-world" id="geo-world" hidden>
-          <canvas id="geo-view" tabindex="0" aria-label="臺中—彰化 3D 場景"></canvas>
-          <div class="geo-hud">
-            <strong id="geo-location"></strong><span id="geo-status" role="status"></span>
-          </div>
-          <div class="geo-actions" id="geo-actions">
-            <button id="geo-action" type="button" hidden></button>
-          </div>
-          <div class="geo-ride-windows" id="geo-ride-windows" role="group" aria-label="車上視角與行車" hidden>
-            <button type="button" data-ride-view="left" aria-pressed="false">左窗</button>
-            <button type="button" data-ride-view="front" aria-pressed="false">前窗</button>
-            <button type="button" data-ride-view="right" aria-pressed="true">右窗</button>
-            <button type="button" data-ride-view="overview" aria-pressed="false">路線俯瞰</button>
-            <button type="button" id="geo-ride-pause" aria-pressed="false">暫停看風景</button>
-          </div>
-          <div class="geo-pad" id="geo-pad" aria-label="步行控制">
-            <button type="button" data-geo-key="left" aria-label="向左轉">↶</button>
-            <button type="button" data-geo-key="forward" aria-label="前進">↑</button>
-            <button type="button" data-geo-key="back" aria-label="後退">↓</button>
-            <button type="button" data-geo-key="right" aria-label="向右轉">↷</button>
-          </div>
-        </div>
-        <span class="geo-station-label" id="geo-station-label" aria-hidden="true" hidden>現役臺中車站</span>
         <button type="button" class="bia-machine-pin" id="bia-machine-pin" hidden>身體組成分析儀</button>
-        <button class="geo-map-toggle" id="geo-map-toggle" type="button" aria-expanded="false" aria-controls="geo-map" hidden>北向地圖</button>
-        <section class="geo-map" id="geo-map" aria-labelledby="geo-map-heading" hidden>
-          <header><h2 id="geo-map-heading">北向地圖</h2><button id="geo-map-close" type="button" aria-label="關閉北向地圖">關閉</button></header>
-          <div class="geo-map-controls">
-            <label for="geo-destination">目的地</label>
-            <select id="geo-destination"></select>
-            <button id="geo-route" type="button" aria-pressed="false">開啟建議路線</button>
-          </div>
-          <canvas id="geo-map-canvas" width="420" height="230" role="img" aria-label="步道路網、目前位置和面朝方向"></canvas>
-          <p id="geo-map-direction"></p>
-          <p id="geo-map-note"></p>
-          <a href="/learning-lab-explore/knowledge-island/world.html?county=B" id="geo-atlas">查看 3D 臺灣總圖</a>
-        </section>
         <div class="city-sports-ball" id="city-sports-ball" aria-hidden="true" hidden></div>
         <div class="city-sports-feedback"><div id="city-sports-meter-shell" hidden><div class="city-sports-good"></div><div id="city-sports-needle"></div><progress id="city-sports-meter" max="1" value="0" aria-label="投籃力度"></progress></div><p id="city-sports-result" role="status" hidden></p></div>
         <div class="location"><i></i><span id="location" role="status">中央廣場</span></div>
@@ -140,7 +126,6 @@
             <p id="rail-live" role="status" hidden></p>
             <button class="action-button" id="rail-action" type="button" hidden></button>
           </div>
-          <button class="action-button" id="geo-city-board" type="button" hidden>搭區間車往彰化</button>
           <button class="action-button" id="near-action" hidden>操作展項</button>
           <button class="action-button" type="button" id="bia-look" hidden>看向分析儀</button>
           <button class="action-button" id="building-use" type="button" aria-keyshortcuts="E" hidden></button>
@@ -156,12 +141,6 @@
           </div>
         </div>
       </div>
-      <details class="geo-sources" id="geo-sources" hidden>
-        <summary>臺中—彰化路線與圖資</summary>
-        <p>列車沿實際鐵路線形依序停靠。步行區、車廂和沿線景觀採教學縮尺。</p>
-        <a href="https://www.openstreetmap.org/copyright">步道路網與鐵路線形 © OpenStreetMap contributors（ODbL）</a>
-        <a href="https://www.railway.gov.tw/tra-tip-web/tip/file/204b0fcb-265e-4f15-a0a2-c0a0aa2e4eb5">台鐵山線站序</a>
-      </details>
       <div class="scene-tools" id="campus-wayfinding" hidden></div>
       <div class="scene-tools" id="campus-reading-dock" hidden><button type="button" class="action-button" id="campus-reading-open" aria-haspopup="dialog" aria-controls="exhibit">讀 B02</button></div>
       <section class="city-lab" id="city-lab" aria-labelledby="lab-name" hidden>

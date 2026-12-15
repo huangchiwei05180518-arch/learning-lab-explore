@@ -297,6 +297,18 @@ function load(code, at='', historyMode, town='', requestedVisit=false, requested
     closeAtlas.hidden=!countyCode;
     closeAtlas.textContent='回臺灣全圖';
     status.textContent=countyCode?'目前選擇：'+counties[countyCode].name:'';
+    // Keep the observation accessible on the active county map. The old
+    // street viewer's stop list is intentionally hidden in this mode.
+    const atlas=countyAtlases[countyCode];
+    if(atlas?.walkLink){
+      const place=places.find(p=>p.id===atlas.walkAt&&p.county===countyCode);
+      if(place){
+        const link=document.createElement('a');
+        link.textContent=place.name+'・'+atlas.walkLink[0];
+        link.href=atlas.walkLink[1];
+        status.append(link);
+      }
+    }
     help.textContent=engine?'拖曳旋轉地圖，點縣市或用上方選單移動視角。':'';
     fallback.hidden=Boolean(engine);
     canvas.hidden=!engine;

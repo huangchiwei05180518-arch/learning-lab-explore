@@ -121,7 +121,7 @@ function signSheet(){
   return {draw,trim,size};
 }
 
-export function studio(list,x=0,y=0,z=0){
+export function studio(list,x=0,y=0,z=0,signHeight=66){
   const exterior=buffer(),fittings=buffer(),graphics=buffer(),glass=buffer();
   const variants=[];
   let layer=exterior,atlas=null,paintLayer=graphics;
@@ -243,11 +243,13 @@ export function studio(list,x=0,y=0,z=0){
     emit(sheet,fallback,x,y,z,w,h,1,rotation(pitch,yaw,0),uv);
   }
   function sign(text,x,y,z,w,h,yaw=0,back='#253449',fg='#fff1cf'){
-    const width=Math.min(448,Math.max(96,Math.round(w/h*66)));
-    art(text+back+fg,x,y,z,w,h,yaw,width,66,(c,W,H)=>{
+    // Choose one texel density per sheet. The footprint in metres and
+    // the proportions of a glyph are independent of the source resolution.
+    const width=Math.round(Math.min(448/66,Math.max(96/66,w/h))*signHeight);
+    art(text+back+fg,x,y,z,w,h,yaw,width,signHeight,(c,W,H)=>{
       c.fillStyle=back;c.fillRect(-3,-3,W+6,H+6);
       c.textAlign='center';c.textBaseline='middle';
-      c.font='bold 44px "Noto Sans CJK TC","PingFang TC","Microsoft JhengHei",sans-serif';
+      c.font='bold '+Math.round(H*2/3)+'px "Noto Sans CJK TC","PingFang TC","Microsoft JhengHei",sans-serif';
       c.fillStyle=fg;c.fillText(text,W/2,H*.51,W*.91);
     },new T.Color(back).getHex());
   }

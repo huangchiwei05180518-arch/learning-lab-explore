@@ -12,7 +12,7 @@ export const countyAtlases={
     districts:taichungDistricts,extent:taichungExtent,places:taichungPlaces,makeLandmark:makeTaichungLandmark,
     boundaryName:'臺中市區界圖',boundaryUrl:'https://data.gov.tw/dataset/84038',
     overviewLink:['進入知識島嶼','../knowledge-city.html'],
-    walkAt:'old-taichung-station',walkLink:['從原街景開始走','../knowledge-city.html?world=central&point=old-taichung-station']
+    walkAt:'old-taichung-station',walkLink:['站前找三處','./landmark.html?place=old-taichung-station']
   },
   N:{
     code:'N',name:'彰化',allName:'彰化全縣',districtLabel:'鄉鎮市',

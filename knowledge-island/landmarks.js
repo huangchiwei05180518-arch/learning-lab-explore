@@ -40,7 +40,7 @@
       place('longteng-bridge','龍騰斷橋','heritage','building','看拱形、橋墩和現在缺失的橋跨。','拱橋的拱形把荷重主要傳向哪裡？',['兩端支承','懸空的中央上方'],'拱形能沿拱圈傳遞壓力，需要兩端支承抵抗水平推力。這張圖只示意原理。')
     ]],
     B: ['中部','https://travel.taichung.gov.tw/zh-tw',[
-      place('old-taichung-station','舊臺中車站','heritage','building','沿中軸看鐘塔，再比較左右翼樓。','正面中軸上最容易認出的部分是哪個？',['中央鐘塔','左翼最外側的窗'],'鐘塔在中央，兩旁翼樓的窗框和橫向飾帶形成重複節奏。',{source:'https://www.tchac.taichung.gov.tw/building?pid=1&uid=33',related:['開啟城內舊站教學','../knowledge-city.html?exhibit=old-taichung-station']}),
+      place('old-taichung-station','舊臺中車站','heritage','building','沿中軸看鐘塔，再比較左右翼樓。','正面中軸上最容易認出的部分是哪個？',['中央鐘塔','左翼最外側的窗'],'鐘塔在中央，兩旁翼樓的窗框和橫向飾帶形成重複節奏。',{source:'https://www.tchac.taichung.gov.tw/building?pid=1&uid=33',related:['前往知識島嶼站','../knowledge-city.html?place=island-station']}),
       place('ntmofa','國立臺灣美術館','heritage','light','先看一件帶狀雕塑的一側，再想像沿邊移動。','莫比烏斯帶沿同一條邊走一圈，標記會在哪裡？',['在起點旁的另一側','立即回到起始標記'],'沒有跨邊的情況下，會先經過看起來在另一側的位置，再走一圈才回原處。可試站內《迴帶》教具。',{source:'https://www.ntmofa.gov.tw/',related:['操作《迴帶》','../knowledge-city.html?exhibit=museum-ribbon']}),
       place('gaomei','高美濕地','nature','wetland','比較退潮後露出的泥灘與漲潮的水面。','要在露出的泥面觀察底棲小動物，哪個時段通常更有機會？',['退潮後泥灘露出時','泥灘已被潮水蓋住時'],'退潮後泥灘較容易從岸上觀察。實際潮時與開放狀況，應依現地公告。',{related:['河口與潮位','../ecology-profile.html?scene=ecosystem-estuary']})
     ]],

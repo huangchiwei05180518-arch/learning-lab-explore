@@ -22,7 +22,7 @@ GUIDE = '#building-visit'
 USE = '#building-use'
 STREETS = {'fire':'fire-station','mall':'shopping-centre','civic':'police-station','market':'market',
            'air':'aviation-terminal','port':'passenger-pier','clinic':'hospital','farm':'garden',
-           'grid':'power-hall','wafer':'wafer-hall','metro':'metro-centre'}
+           'grid':'power-hall','wafer':'wafer-hall','metro':'metro-centre','rail':'island-station','shuttle':'island-station'}
 
 
 class LocalPages(http.server.BaseHTTPRequestHandler):
@@ -115,11 +115,24 @@ def choose(page, place, block=None):
     if page.locator('#city-map').is_hidden():
         page.locator('#city-map-toggle').click()
     page.locator(f'#city-map-content [data-place-id="{place}"]').click()
+    if block=='shuttle':
+        transfer(page)
     if block:
         page.wait_for_function("""id=>performance.getEntriesByName('island:residency').at(-1)
             ?.detail.some(r=>r.id===id&&r.lod==='near')""", arg=block)
         page.locator(GUIDE).wait_for(state='visible')
     settle(page)
+
+
+def transfer(page):
+    page.locator(USE+'[data-equipment=toShuttle]').wait_for()
+    act(page,'e')
+    page.wait_for_function("""()=>{
+      const b=document.querySelector('#building-visit');
+      return !b.hidden&&b.innerText==='進休息棚';
+    }""", timeout=40000)
+    settle(page)
+    check_arrival(page,'shuttle','往接駁站')
 
 
 def arrive(page, place, block):
@@ -174,15 +187,27 @@ def check_budget(browser, url, width, dpr=1, only=None):
                        or '/clinic.js' in r['url'] or '/farm.js' in r['url']
                        or '/gallery-shell.js' in r['url'] or '/power-studio.js' in r['url']
                        or '/wafer-studio.js' in r['url'] or '/metro-studio.js' in r['url']
-                       or '/metro-stop.js' in r['url'] or '/metro-train.js' in r['url'] for r in baseline)
+                       or '/metro-stop.js' in r['url'] or '/metro-train.js' in r['url']
+                       or '/station-studio.js' in r['url'] or '/station-coach.js' in r['url']
+                       or '/shuttle-' in r['url'] and '/shuttle-plan.js' not in r['url'] for r in baseline)
         assert not any(r['lod'] == 'near' for r in page.evaluate(
             "performance.getEntriesByName('island:residency').at(-1).detail"))
         before = page.evaluate('live.Texture')
         count = len(baseline)
         for i in range(3):
-            choose(page, place, block)
+            # Also measure just the second leg. Keep the entire cold
+            # route under the same district cap as a direct visit.
+            if block=='shuttle':
+                choose(page, place, 'rail')
+                split = len(resources(page))
+                transfer(page)
+            else:
+                choose(page, place, block)
             current = resources(page)
             delta = transferred(current[count:])
+            if block=='shuttle':
+                assert not any(f in r['url'] for f in ('/counties.js','/world-scenes.js','/taichung-districts.js','/changhua-districts.js')
+                               for r in current), 'Walking past a stop loaded the regional atlas'
             detail = page.evaluate("performance.getEntriesByName('island:residency').at(-1).detail")
             near = [r for r in detail if r.get('lod') == 'near']
             assert len(near) == 1, detail
@@ -193,6 +218,7 @@ def check_budget(browser, url, width, dpr=1, only=None):
             if not i:
                 print(json.dumps({'width': width, 'dpr': dpr, 'block': block,
                      'initial': start, 'added': delta, 'resident': size,
+                     **({'transfer':transferred(current[split:])} if block=='shuttle' else {}),
                      'files': current[count:]}, ensure_ascii=False), flush=True)
             else:
                 assert delta['gzip'] == 0, ('reloaded', current[count:])
@@ -292,6 +318,7 @@ def capture(page, dest, name):
 
 # Expected public stops and equipment, independent from the runtime guide.
 TOURS = {
+    'island-station': ('rail',8,{1:'isleOffice',2:'isleTicket',4:'isleGate0'}),
     'metro-centre': ('metro',8,{2:'centreOffice',3:'centreTicket',4:'centreReader',5:'centreBoard'}),
     'metro-campus': ('metro',9,{3:'campusOffice',4:'campusTicket',5:'campusReader',6:'campusBoard'}),
     'power-hall': ('grid',10,{2:'studyGrid',3:'studyGrid/0',4:'studyGrid/1',5:'gridCall',
@@ -412,8 +439,13 @@ def check_walks(browser, url, width, dpr, dest, only=None):
         page.locator('#viewer').scroll_into_view_if_needed()
         capture(page,dest,f'{width}-{place}-00')
         visible_controls(page)
+        retreat=page.locator('#return-to-entry')
+        anchor=retreat.bounding_box()
+        assert anchor,place
         for i in range(1,count+1):
             follow(page)
+            current=retreat.bounding_box()
+            assert current and abs(current['x']-anchor['x'])<.5,(place,i,anchor,current)
             visible_controls(page)
             check_arrival(page,place,i)
             name=f'{width}-{place}-{i:02}'

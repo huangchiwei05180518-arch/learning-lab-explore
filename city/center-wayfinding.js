@@ -1,4 +1,4 @@
-// Sparse markings on the original paths only; no change to the road or movement.
+import {stationPath} from './island-station.js';
 const within=(x,z,left,right,north,south)=>x>=left&&x<=right&&z>=north&&z<=south;
 const near=(x,z,ax,az,bx,bz,w)=>{
   const dx=bx-ax,dz=bz-az;
@@ -9,9 +9,7 @@ export function centerWayAt(x,z){
   if(within(x,z,12.3,13.65,42.5,43.63))return 'transfer';
   if(within(x,z,-20,-17.4,39.85,42.15))return 'junction';
   if(near(x,z,-40.3,41,13,41,1.1)||near(x,z,13,41,13,42.5,.8))return 'street';
-  if(within(x,z,-60,-52.5,39.88,58.2)
-    ||near(x,z,-56.5,43.8,-44.8,43.8,1.1)
-    ||near(x,z,-44.8,43.8,-40.3,41,1.05))return 'historic';
+  if(stationPath.some((p,i)=>i&&near(x,z,...stationPath[i-1],...p,1.18)))return 'station';
   if(near(x,z,-16.55,11,-16.55,15.1,1)||near(x,z,-16.55,15.1,-18,18.3,1)
     ||near(x,z,-18.75,10.82,-18.75,41,1.07))return 'plaza-exit';
   if(within(x,z,-10.0,-5.1,6.2,9.45)||near(x,z,-8,8.0,-8,10.82,1.05)
@@ -21,23 +19,29 @@ export function centerWayAt(x,z){
 const notes=Object.freeze({
   plaza:'從漫步起點沿藍箭頭直走，就到物理實驗樓。',
   'plaza-exit':'沿紫箭頭到市政街，再往商業街走，可到捷運市中心站。',
-  historic:'舊站正門通往候車大廳。搭台鐵請沿站前青綠步道前往現役臺中車站。紫箭頭通往虛構捷運市中心站，橘色地標可搭教學接駁。',
+  station:'黃線通往島內線月台，橘色站牌可轉乘接駁，紫箭頭往捷運。',
   junction:'紫箭頭往捷運市中心站；從市政街口轉回園區步道可回廣場。',
-  street:'紫箭頭往虛構捷運市中心站；回舊站沿原街反向走。',
-  transfer:'往校園到站棚上月台；去棧橋跟青綠地線向南；回舊站沿商業街向西。'
+  street:'紫箭頭往虛構捷運市中心站；回車站沿原街反向走。',
+  transfer:'往校園到站棚上月台；去棧橋跟青綠地線向南；回車站沿商業街向西。'
 });
 export const centerWayNote=way=>notes[way]??'';
 export const centerWayColors=Object.freeze({direction:0x68326f,outline:0xffeec9});
 
-// [x,z,unit direction x,z,old paving top]. Forecourt markings converge on the
-// existing lateral exit rather than leading visitors into the old station.
+// [x,z,direction x,direction z,paving top]. Move the arrows with the
+// transfer path, including its bend around the east side of the concourse.
+function transferMarks(){
+  const result=[];
+  for(let i=1;i<stationPath.length;i++){
+    const [x,z]=stationPath[i-1],[u,v]=stationPath[i],d=Math.hypot(u-x,v-z);
+    for(let a=1.15;a<d-.6;a+=2.753)result.push([x+a*(u-x)/d,z+a*(v-z)/d,(u-x)/d,(v-z)/d,.105]);
+  }
+  return result;
+}
 const paint=[
   [-9.38,10.82,-1,0,.085],[-12.6,10.82,-1,0,.07],[-15.6,10.82,-1,0,.145],[-16.55,11.5,0,1,.145],
   [-16.55,13.2,0,1,.15],[-16.96,16,-.41,.91,.15],
   ...[[19,.15],[23.7,.15],[28.2,.15],[32.8,.127],[36.8,.127],[39.7,.127]].map(([z,y])=>[-18.75,z,0,1,y]),
-  [-56.5,54,0,-1,.0685],[-56.5,46.3,0,-1,.0685],[-56.5,42.35,0,1,.1175],
-  ...[-54,-50.5,-47.4].map(x=>[x,43.8,1,0,.105]),
-  [-43.45,42.96,.849,-.528,.105],
+  ...transferMarks(),
   ...[-39.2,-34.6,-30,-25.4,-21,-16,-12,-7,-2,3,8,11.5].map(x=>[x,41.22,1,0,.0545]),
   [13,41.89,0,1,.0545],
 ];

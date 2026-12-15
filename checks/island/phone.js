@@ -142,7 +142,8 @@ $('start').onclick=async()=>{
     }
     const [first,...outbound]=plan.blocks;
     const round=[...outbound,...plan.blocks.slice(0,-1).reverse()];
-    await arrive(first,plan.start);
+    const bus=route==='shuttle',station=route==='station';
+    await arrive(bus?'rail':first,plan.start);
     data.webgl=!!canvas.getContext('webgl2');
     doc.getElementById('viewer').scrollIntoView({block:'center'});
     async function enter(id,turn){
@@ -159,9 +160,9 @@ $('start').onclick=async()=>{
     // Route data also drives the browser suite. Use only movement keys,
     // including on the bridge ramp and when returning across the island.
     let offTrain=false;
-    async function ride(destination){
+    async function ride(destination,byBus=false){
       const button=doc.getElementById('rail-action');
-      for(const label of ['上車','發車','下車']){
+      for(const label of byBus?['搭接駁車','下車']:['上車','發車','下車']){
         const start=p.now();
         let previous;
         while(button.hidden||button.innerText!==label){
@@ -174,9 +175,22 @@ $('start').onclick=async()=>{
         button.click();
         await frame();
       }
-      await arrive('metro',destination);
+      await arrive(byBus?'shuttle':station?'rail':'metro',destination);
       data.trips=(data.trips||0)+1;
-      offTrain=true;
+      offTrain=!byBus;
+    }
+    async function follow(){
+      const button=doc.getElementById('building-visit'),start=p.now();
+      const wait=async()=>{
+        ensure();
+        if(p.now()-start>35000)throw Error('未能完成接駁導覽');
+        await frame();
+      };
+      while(button.hidden)await wait();
+      const label=button.innerText;
+      button.click();
+      while(button.hidden||[label,'停下來'].includes(button.innerText))await wait();
+      if(button.innerText==='靠近走道再試')throw Error('接駁步道無法通行');
     }
     async function waypoint(target){
       for(const [axis,goal,pair] of [['x',target[0],'ad'],['z',target[1],'ws']]){
@@ -232,13 +246,40 @@ $('start').onclick=async()=>{
         doc.getElementById('viewer').scrollIntoView({block:'center'});
       }
     }
+    async function toBus(){
+      const start=p.now();
+      reset('從車站前轉乘教學接駁');
+      const link=doc.getElementById('building-use');
+      if(link.hidden||link.dataset.equipment!=='toShuttle')throw Error('車站沒有接駁指引');
+      link.click();
+      await arrive('shuttle','車站前');
+      while(doc.getElementById('building-visit').innerText!=='進休息棚'){
+        ensure();await frame();
+        if(p.now()-start>35000)throw Error('前往接駁站途中受阻');
+      }
+    }
+    if(bus){
+      await toBus();
+      await ride('中央廣場',true);
+      await ride('商圈',true);
+      for(let i=0;i<3;i++)await follow();
+      await arrive(first,'購物中心');
+    }
     const path=plan.waypoints;
     if(path){
       for(const t of [...plan.approach,path[0]])await waypoint(t);
-    }else await enter(first,0);
-    const expected=[first];
+    }else if(!station)await enter(first,0);
+    const expected=bus?['rail','shuttle',first]:[first];
     for(let i=1;i<=3;i++){
-      if(path){
+      if(station){
+        reset('第 '+i+' 趟　走進大廳搭乘島內線');
+        for(let j=0;j<6;j++)await follow();
+        await ride('西側月台');await ride('大廳月台');
+        await follow();await follow();
+        await toBus();
+        for(let j=0;j<6;j++)await follow();
+        await arrive('rail','知識島嶼站');
+      }else if(path){
         for(const t of [...path.slice(1),...path.slice(0,-1).reverse()]){
           if(t[3])reset('第 '+i+' 趟　'+t[3]);
           await waypoint(t);

@@ -1,3 +1,4 @@
+import {element} from '../city/reading.js';
 import {drawScene} from './landmark-art.js';
 import {createWalk} from './landmark-walk.js';
 
@@ -55,6 +56,10 @@ if (placeId === 'changhua-roundhouse') {
   }
   byId('references').hidden = false;
   byId('workspace').hidden = false;
+  if (placeId === 'old-taichung-station') {
+    byId('workspace').after(stationHistory());
+    byId('back').href = './world.html?county='+place.county;
+  }
   if (place.route) {
     createWalk(place, setTask, renderView);
   } else {
@@ -69,4 +74,23 @@ if (placeId === 'changhua-roundhouse') {
     }
     paint();
   }
+}
+
+function stationHistory(){
+  const lesson=element('section',null,{class:'actions','aria-label':'站前觀察'});
+  lesson.append(element('h2','站前找三處'),
+    element('img',null,{src:'./station-history.webp',width:680,height:410,loading:'lazy',alt:'舊站正面與兩翼，歷史建築教學示意圖'}),
+    element('p','站在廣場看正面。先指出中央那座較高的鐘塔，再找鐘塔左、右兩旁的翼樓。觀察翼樓窗戶和白色飾帶是不是重複排列。'));
+  const timeline=element('ol');
+  for(const label of [
+    '1905：臺中首座火車站設立。',
+    '1917：第二代站房完成，就是眼前這座舊站的主體。',
+    '2016：高架新站啟用，接手旅客服務。'
+  ])timeline.append(element('li',label));
+  lesson.append(timeline,element('p','想一想：為什麼同一個站區先後有三代站房，現在卻還能看到舊站？'));
+  const answer=element('details');
+  answer.append(element('summary','核對我的觀察'),
+    element('p','鐘塔在中央，兩翼都有成排窗戶與白飾帶。三代站房接續服務同一站區，不是同一棟房子。鐵路改為高架後，新站接手營運；1917 年的舊站則作為文化資產保存。'));
+  lesson.append(answer,element('p','外觀與年代參考臺中市文化資產處及文化部資料；模型未使用歷史照片貼圖。',{}));
+  return lesson;
 }

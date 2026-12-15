@@ -6,7 +6,7 @@ const walkerRadius=.16;
 const pathColor=0x428b75;
 
 // Collision is derived from the same meshes as the visible model. Rotated walls
-// keep their own axes so a doorway in the roundhouse stays open.
+// keep their own axes so each doorway stays open.
 export function modelBarriers(model){
   const rocks=[];
   model.updateMatrixWorld(true);

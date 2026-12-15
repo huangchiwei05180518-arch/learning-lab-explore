@@ -1,6 +1,6 @@
 import {drawPhaseDisk,phaseName} from '../phase-math.js';
 import {element} from './reading.js';
-import {moonDeck} from './districts.js?v=central-rail-1';
+import {moonDeck} from './districts.js?v=island-streets-1';
 import {
   calculateSky, DAY, FIRST_TIME, HOUR, LAST_TIME, moonSunwardAngle, nakedEyePlanets, namedStars,
   parseTaiwanTime, prepareStars, skyProjection, skyVector, taiwanInputValue

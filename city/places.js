@@ -1,3 +1,4 @@
+import {onApron,shuttleObstacle} from './architecture/shuttle-plan.js';
 import {gateBlocked} from './architecture/metro-plan.js';
 import {sites} from './architecture/sites.js';
 import {fireLookoutBlocked} from './fire-lookout.js?v=island-streets-1';
@@ -44,7 +45,8 @@ export function hallAt(x,z) {
 export function canWalk(x,z) {
   // Campus metro gate: one post is inside the plaza, the other outside.
   // Add .24 clearance to each post's .08 × .10 half-extents.
-  if(gateBlocked(x,z))return false;
+  if(gateBlocked(x,z)||shuttleObstacle(x,z))return false;
+  if(onApron(x,z))return true;
   if (readingBlocked(x,z)||fireLookoutBlocked(x,z)) return false;
   // A grass verge from the old sports yard overlaps the west end of
   // the civic street. It cannot override a nearby building's walls.

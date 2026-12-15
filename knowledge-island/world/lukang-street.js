@@ -1,5 +1,5 @@
 import * as T from '../../vendor/three.module.js';
-import {daylight,ribbon} from './rail-geography-scene.js';
+import {daylight,ribbon} from './street-kit.js';
 import {block,cylinder} from './model-kit.js';
 import {modelBarriers,inVisitArea} from './county-visit-scene.js';
 import {interiorAssets} from './lukang-asset-collision.js';

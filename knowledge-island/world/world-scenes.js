@@ -1,7 +1,6 @@
 import * as T from '../../vendor/three.module.js';
 import {colors as c,block,blob,cylinder,tree} from './model-kit.js';
 import {makeLandmark} from './landmark-models.js?v=landmark-catalog-2';
-import {geoLandmarks} from './central-rail-geodata.js?v=landmark-catalog-2';
 import {countyAtlases} from './county-atlas-data.js?v=landmark-catalog-2';
 import {obstacle,regionBounds} from './world-navigation.js?v=changhua-walk-1';
 
@@ -159,7 +158,10 @@ export function makeAtlas(counties, places, {showLandmarks=true}={}) {
   for(const [code,county] of all){
     const shapes=countyShapes(county,scale,origin);
     const height=code==='W'||code==='Z'||code==='X'?1.16:['B','M','U','V','E'].includes(code)?2.15:1.45;
-    const color=countyTints[byRegion.get(code)];
+    // A county may use its own district catalogue without any entries in
+    // the older landmarks list. Match the county menu in world-app.
+    const region=globalThis.ISLAND_REGIONS?.[code]??byRegion.get(code);
+    const color=countyTints[region]??0x95a47c;
     const geometry=new T.ExtrudeGeometry(shapes,{depth:height,bevelEnabled:false,curveSegments:1});
     const skin=new T.MeshStandardMaterial({color,roughness:.85});
     const mesh=new T.Mesh(geometry,skin);
@@ -178,8 +180,7 @@ export function makeAtlas(counties, places, {showLandmarks=true}={}) {
     scene.add(new T.LineSegments(edge,new T.LineBasicMaterial({color:0xd4d4aa})));
     byCode.set(code,{mesh,color,height});
   }
-  const placed=[...geoLandmarks.filter(place=>!countyAtlases[place.county]),
-    ...Object.values(countyAtlases).flatMap(({code,places})=>places.map(place=>({...place,county:code})))];
+  const placed=Object.values(countyAtlases).flatMap(({code,places})=>places.map(place=>({...place,county:code})));
   for(const {county,point:[e,n]} of showLandmarks?placed:[]){
     const surface=byCode.get(county);
     if(surface)cylinder(scene,(e-origin.x)*scale,surface.height+.085,(n-origin.z)*scale,.185,.17,0xe3c678,{sides:10});

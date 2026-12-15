@@ -11,7 +11,7 @@ import os
 from pathlib import Path
 import shutil
 from playwright.sync_api import sync_playwright
-from browser import server, new_page, choose, plaza, visible_controls, settle, pose, GUIDE, USE, act
+from browser import server, new_page, choose, plaza, visible_controls, settle, pose, GUIDE, USE, act, follow, transfer
 
 
 # Every memory event is retained in this test page only. Recording marks instead
@@ -112,9 +112,10 @@ def stride(page, key, goal, heading=1):
     return result
 
 
-def rail_trip(page, destination):
+def rail_trip(page, destination, shuttle=False, island=False):
     button=page.locator('#rail-action')
-    for label in ('上車','發車','下車'):
+    actions=('搭接駁車','下車') if shuttle else ('上車','發車','下車')
+    for label in actions:
         page.wait_for_function("t=>document.querySelector('#rail-action:not([hidden])')?.innerText===t",arg=label)
         visible_controls(page)
         if page.viewport_size['width']<600:
@@ -123,9 +124,41 @@ def rail_trip(page, destination):
             page.locator('#world').focus()
             page.keyboard.press('Enter')
         settle(page)
-    entered(page,'metro')
+    entered(page,'shuttle' if shuttle else 'rail' if island else 'metro')
     assert destination in page.locator('#location').inner_text()
-    assert '出口' in page.locator(GUIDE).inner_text()
+    if island:
+        assert '回大廳' in page.locator(GUIDE).inner_text()
+    elif not shuttle:
+        assert '出口' in page.locator(GUIDE).inner_text()
+
+
+def station_round_trip(page):
+    for label in ('進站找服務臺','在售票機取票','找候車座位','到驗票口','確認行車方向','走到大廳月台'):
+        assert label==page.locator(GUIDE).inner_text()
+        follow(page)
+    for stop in ('西側月台','大廳月台'):
+        rail_trip(page,stop,island=True)
+    follow(page)
+    follow(page)
+    transfer(page)
+    entered(page,'shuttle')
+    for label in ('進休息棚','到接駁值班臺','看接駁路線','試站牌燈','到橘色地標','回車站前'):
+        assert label==page.locator(GUIDE).inner_text()
+        follow(page)
+    entered(page,'rail')
+    assert '知識島嶼站' in page.locator('#location').inner_text()
+
+
+def shuttle_approach(page):
+    # Board only at the first stop, change direction on the plaza.
+    transfer(page)
+    entered(page,'shuttle')
+    for dest in ('中央廣場','商圈'):
+        rail_trip(page,dest,True)
+    for label in ('看接駁路線','試站牌燈','往購物中心'):
+        assert label==page.locator(GUIDE).inner_text()
+        follow(page)
+    entered(page,'mall')
 
 
 def walk_course(page, plan, cycles, legs):
@@ -298,8 +331,17 @@ def traverse(browser,url,width,dpr,cycles,software,output,proof=None,route='fire
     sequence=plan['blocks']
     expected=[sequence[0]]+(sequence[1:]+sequence[-2::-1])*cycles
     legs=[]
-    choose(page,plan['place'],sequence[0])
-    if 'waypoints' in plan:
+    if route=='shuttle':
+        choose(page,plan['place'],'rail')
+        shuttle_approach(page)
+        expected=['rail','shuttle']+expected
+    else:
+        choose(page,plan['place'],sequence[0])
+    if route=='station':
+        for _ in range(cycles):
+            station_round_trip(page)
+            legs.append(pose(page))
+    elif 'waypoints' in plan:
         walk_course(page,plan,cycles,legs)
     else:
         for index,block in enumerate(expected):
@@ -334,9 +376,11 @@ def traverse(browser,url,width,dpr,cycles,software,output,proof=None,route='fire
     if route=='health':
         assert sum(r['phase']=='study-close' for r in marks)==cycles+1
         assert any(r['study'] and r['near'] for r in marks)
-    if route=='metro':
+    if route=='shuttle':
+        assert [r['phase'] for r in marks if r['phase'].startswith('bus-')]==['bus-board','bus-arrive','bus-exit']*2
+    if route in ('metro','station'):
         for stage in ('board','depart','arrive','exit'):
-            assert sum(r['phase']=='ride-'+stage and r['id']=='metro' for r in marks)==cycles*2
+            assert sum(r['phase']=='ride-'+stage and r['id']==('rail' if route=='station' else 'metro') for r in marks)==cycles*2
     if route=='gallery':
         for area in plan['blocks']:
             assert sum(r['phase']=='display' and r['id']==area for r in marks)>=cycles

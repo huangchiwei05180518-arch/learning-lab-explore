@@ -1,6 +1,6 @@
 /* Original scene geometry for a fictional educational line. Units are scene coordinates. */
 import {metroLine as line} from './architecture/sites.js';
-import {platforms,platformFor,metroFoot,archPosts} from './architecture/metro-plan.js';
+import {platforms,metroFoot,archPosts} from './architecture/metro-plan.js';
 export {metroFoot};
 export const {platformX,trackX}=line,fenceX=line.track[0],metroFloor=.36;
 export const metroStations=platforms.map(({id,z,campus})=>{
@@ -10,7 +10,6 @@ export const metroStations=platforms.map(({id,z,campus})=>{
     observations:[],fallbackPoster:'city/metro-route.svg',metro:true,summary:'這是教學用的假想路線，不是臺中捷運。'};
 });
 const duration=3.8, approach=2.4, doorTime=.336;
-const other=id=>metroStations.find(s=>s.id!==id);
 export function boardingAt(x,z){
   const [u,v]=line.local(x,z);
   if(u<18||u>=fenceX)return null;
@@ -18,11 +17,17 @@ export function boardingAt(x,z){
   return i>=0&&metroFoot(x,z)===true?metroStations[i]:null;
 }
 export function createMetro(){
-  let railZ=line.centreZ, phase='', from='', to='', startZ=railZ, endZ=railZ, time=0;
+  return twoStopRail({platforms,boardingAt,line,trackX,platformX});
+}
+// Each controller owns only numbers. The station and metro use the same
+// approach, boarding, door timing, departure and alighting sequence.
+export function twoStopRail({platforms,boardingAt,line,trackX,platformX,exitTurn=Math.PI/2}){
+  const platformFor=id=>platforms.find(p=>p.id===id),other=id=>platforms.find(p=>p.id!==id);
+  let railZ=platforms[0].z, phase='', from='', to='', startZ=railZ, endZ=railZ, time=0;
   // The lesson starts on the street with the train at the opposite station,
   // so the learner observes an actual approach before first boarding.
   function resetForLesson(){
-    railZ=platformFor('metro-campus').z;
+    railZ=platforms[1].z;
     phase='';from='';to='';startZ=railZ;endZ=railZ;time=0;
   }
   const busy=()=>['boarded','riding','arrived'].includes(phase);
@@ -52,7 +57,7 @@ export function createMetro(){
     }
     if(status.phase==='arrived'){
       const [a,b]=line.world(platformX,platformFor(to).z);
-      phase='';return {x:a,z:b,yaw:line.heading+Math.PI/2,pitch:-.078};
+      phase='';return {x:a,z:b,yaw:line.heading+exitTurn,pitch:-.078};
     }
     return false;
   }

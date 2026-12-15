@@ -144,9 +144,11 @@ export const civic=defineSite({
 });
 // A viewpoint on the existing clothing-shop route, with its own terrain
 // and two stalls. No second learning record or standalone scene.
+// The queue starts at the east edge of the mall approach. A gap here
+// would briefly claim the metro while crossing the shared pavement.
 export const marketSite=defineSite({
   id:'market',parent:frontage,origin:[12.85,34.3],position:[12.85,34.3],heading:0,scale:1,
-  footprint:[11.51,14.35,30.25,37.38],approach:[11.349,14.35,30.25,40.179],lane:[12.032,13.639,37.21,40.179],
+  footprint:[11.51,14.35,30.25,37.38],approach:[11.349,14.35,30.25,40.179],lane:[11.3,13.639,37.21,41.094],
   entrances:{market:[12.865,39.985,0,.068]},roof:3.851,roofs:[[11.23,14.67,29.98,32.625,1.995]],
   plot:[11.57,14.17,32.75,37.38],sign:[14.132,1.688,37.158],
   posts:[11.537,14.214].flatMap(x=>[32.785,35.228,37.233].map(z=>[x,z])),
@@ -224,7 +226,37 @@ export const metroLine=defineSite({
   platform,campus,link,track,platformX:18.6,trackX:22.5,centreZ,campusZ,
   entrances:{'metro-centre':[13,centreZ,-Math.PI/2,0],'metro-campus':[15.5,12.2,Math.PI,0]}
 });
-export const sites=[fire,mall,civic,marketSite,airfield,harbour,clinic,farm,gridHall,waferLab,metroLine];
+// Fictional neighbourhood service. Keep the seats and stop markers local
+// to the route. The three tiny curb areas do not claim the shops between.
+const stops=[
+  ['old','車站前',-45.90,44.05,-2.97,[-46.205,45.47],.112],
+  ['plaza','中央廣場',-18.15,11.22,-.392,[-19.708,11.89],.15],
+  ['shops','商圈',-10.45,43.55,2.707,[-10.257,42.105],.0875]
+];
+export const busLine=defineSite({
+  id:'shuttle',origin:[-45.9,44.05],position:[-45.9,44.05],heading:0,scale:1,stops,
+  footprint:[-51.38,-8.8,8.97,51.34],roof:0,
+  zones:[[-51.38,-44.84,42.042,51.34],[-19.078,-16.63,9.2,12.122],[-12.118,-9.606,42.217,44.569]],
+  apron:[[-47.889,44.222],[-45.123,43.566],[-42.635,42.018],[-40.753,41.185],
+    [-39.516,41.189],[-39.516,43.475],[-42.189,45.473],[-43.882,46.411],[-47.889,46.501]],
+  laneX:-18.014,crossZ:39.33,
+  roofs:[[-51.18,-46.42,48.05,51.18,3.059],[-51.35,-44.981,41.61,43.82,3.16],
+    [-18.914,-15.625,9.067,10.722,2.98],[-12.338,-9.653,43.413,45.175,2.965]]
+});
+// Local metres around the centre of the concourse. The two platforms and
+// station square are one precinct. The small orange curb belongs to busLine.
+const stationSquare=[-11.15,11.15,3.59,21.61];
+export const stationSite=defineSite({
+  id:'rail',origin:[0,0],position:[-62.5,46.8],heading:0,scale:1,
+  footprint:[-37.5,10.36,-10.3,5.1],roof:0,
+  roofs:[[-10.38,10.36,-3.98,5.12,7.12],[-37.5,8.94,-9.98,-3.98,4.37]],
+  zones:[[-37.5,9.85,-9.94,-3],[-9.88,9.85,-3,4.7],stationSquare,[9.43,11.36,-3.68,5.6]],
+  lane:[-6.86,4.98,4,21.6],hall:[-9.28,9.28,-2.6,3.62],platform:[-36.47,8.58,-6.31,-2.46],
+  entrances:{'island-station':[.155,16.61,.011,.134]},
+  stops:[[0,'大廳月台'],[-31,'西側月台']],track:-7.945,edge:-6.64,
+  link:[[0,7.2],[10.685,7.2],[10.685,-2.976]],square:stationSquare
+});
+export const sites=[fire,mall,civic,marketSite,airfield,harbour,clinic,farm,gridHall,waferLab,metroLine,stationSite];
 export const siteFor=new Map(sites.flatMap(s=>Object.keys(s.entrances).map(id=>[id,s])));
 export const street={
   road:frontage.road,sidewalks:frontage.sidewalks,

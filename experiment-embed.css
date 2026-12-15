@@ -1,5 +1,5 @@
 .lab-embed [data-experiment-search-return],.lab-embed #focused-back,.lab-embed #lab-exit,.lab-embed footer{display:none!important}
-.lab-embed .city-page .mast,.lab-embed .city-page .city-title,.lab-embed .city-page .hall-directory,.lab-embed .city-page #ribbon-guide,.lab-embed .city-page .city-hud,.lab-embed .city-page #plaza,.lab-embed .city-page #walk,.lab-embed .city-page #geo-city-board{display:none!important}
+.lab-embed .city-page .mast,.lab-embed .city-page .city-title,.lab-embed .city-page .hall-directory,.lab-embed .city-page #ribbon-guide,.lab-embed .city-page .city-hud,.lab-embed .city-page #plaza,.lab-embed .city-page #walk{display:none!important}
 .lab-embed .ribbon-lab header,.lab-embed .experiment-focus .focused-title,.lab-embed .kc-power-page .power-intro{display:none!important}
 .lab-embed .city-page .city-shell,.lab-embed .ribbon-lab{margin-top:.2rem;padding-top:.35rem}
 .lab-embed body:has(.observatory)>header,.lab-embed body:has(.observatory) .destinations{display:none!important}

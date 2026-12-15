@@ -1,16 +1,18 @@
+import {busLine as site} from './architecture/sites.js';
 // Original open-sided public rest shelter on the fictional city's already
-// walkable forecourt. It is not part of the historical building or any service.
+// walkable forecourt. It is not part of the station hall or any service.
 export const forecourtRest=Object.freeze({x:-48.8,z:49.62,left:-51.18,right:-46.42,north:48.05,south:51.18,floor:.0685});
 const p=forecourtRest;
 const inside=(x,z,b,m=0)=>x>=b.x-b.w/2-m&&x<=b.x+b.w/2+m&&z>=b.z-b.d/2-m&&z<=b.z+b.d/2+m;
 const piece=(x,z,w,d)=>Object.freeze({x,z,w,d});
 const posts=[48.26,50.94].flatMap(z=>[-50.9,-46.72].map(x=>piece(x,z,.16,.16)));
 const bench=piece(p.x,50.54,3.16,.55), rear=piece(p.x,50.78,3.16,.12);
-export const forecourtSolids=Object.freeze([...posts,bench,rear]);
-export function forecourtRestBlocked(x,z){return forecourtSolids.some(part=>inside(x,z,part,.10));}
-export function forecourtRestCovered(x,z){return x>=p.left&&x<=p.right&&z>=p.north&&z<=p.south;}
+export const forecourtSolids=Object.freeze([...posts,bench,rear,piece(p.x,50.921,4.038,.095)]);
+export function forecourtRestBlocked(x,z){[x,z]=site.local(x,z);return forecourtSolids.some(part=>inside(x,z,part,.10));}
+export function forecourtRestCovered(x,z){[x,z]=site.local(x,z);return x>=p.left&&x<=p.right&&z>=p.north&&z<=p.south;}
 export function forecourtRestAt(x,z){
   if(forecourtRestCovered(x,z)&&!forecourtRestBlocked(x,z))return 'inside';
+  [x,z]=site.local(x,z);
   if(Math.abs(x-p.x)<=.90&&z>=43.28&&z<p.north)return 'approach';
   return '';
 }
@@ -35,5 +37,8 @@ export function buildForecourtRest(b){
  b.box(cue,x,2.04,p.north+.049,.34,.035,.02);
  b.box(cue,x,2.115,p.north+.049,.34,.027,.02);
  for(const a of [-.14,.14])b.box(cue,x+a,1.993,p.north+.049,.027,.085,.02);
- for(const z of [44.73,45.57,46.41,47.25])b.box(cue,x,.0805,z,.16,.012,.35);
+ buildForecourtMarks(b);
+}
+export function buildForecourtMarks({box}){
+ for(const z of [44.73,45.57,46.41,47.25])box(forecourtColors.cue,p.x,.0805,z,.16,.012,.35);
 }

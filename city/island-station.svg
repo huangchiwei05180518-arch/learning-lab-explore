@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 460" role="img" aria-labelledby="title description">
+  <title id="title">知識島嶼站平面導覽</title>
+  <desc id="description">從南側廣場進門，左邊售票、右邊候車。沿黃線通過驗票口到月台，往西可搭島內線或沿通廊步行。接駁站在站前東側。</desc>
+  <rect width="600" height="460" fill="#cadbd2"/>
+  <g font-family="sans-serif" font-size="23" font-weight="bold" fill="#123c40" text-anchor="middle">
+    <text x="300" y="41" font-size="28">知識島嶼站 · 平面導覽</text>
+    <path fill="none" stroke="#496065" stroke-width="19" stroke-dasharray="6 7" d="M56 82H508"/>
+    <path fill="none" stroke="#173b41" stroke-width="4" d="M56 76H508M56 88H508"/>
+    <path fill="#173b41" d="M66 82l22-19v38zM499 82l-22-19v38z"/>
+    <rect x="214" y="57" width="130" height="47" rx="10" fill="#09666c"/>
+    <text x="279" y="89" fill="#fff6da">島內線</text>
+    <path fill="#fff6dd" stroke="#326465" stroke-width="3" d="M26 117h481v246H152V177H26z"/>
+    <path fill="#f9b93f" d="M313 368V178h-13l20-22 20 22h-13v190z"/>
+    <path stroke="#2e7c77" stroke-width="5" stroke-dasharray="7 9" d="M117 161h169"/>
+    <text x="99" y="149">西側月台</text>
+    <text x="322" y="149">大廳月台</text>
+    <g fill="#194851">
+      <rect x="181" y="198" width="258" height="46" rx="7"/>
+      <rect x="171" y="264" width="122" height="69" rx="7"/>
+      <rect x="354" y="264" width="129" height="69" rx="7"/>
+      <rect x="252" y="345" width="136" height="42" rx="7"/>
+    </g>
+    <g fill="#fff8e6">
+      <text x="310" y="229">驗票口 ↑</text>
+      <text x="232" y="294">服務臺</text>
+      <text x="232" y="322">售票機</text>
+      <text x="418" y="307">候車區</text>
+      <text x="320" y="374">正門</text>
+    </g>
+    <text x="320" y="426">站前廣場</text>
+    <path d="M388 419H543V339" fill="none" stroke="#a44a16" stroke-width="7"/>
+    <path d="M529 343l14-20 14 20z" fill="#a44a16"/>
+    <text x="547" y="242" fill="#913716"><tspan>接</tspan><tspan x="547" dy="29">駁</tspan><tspan x="547" dy="29">站</tspan></text>
+  </g>
+</svg>
