@@ -1,9 +1,38 @@
 import * as T from '../../vendor/three.module.js';
 import {studio} from './studio.js';
 
+// A tapered tyre footprint that travels with the chassis. One small
+// vertex-coloured decal per moving vehicle, no light or shadow map.
+const shade=new T.MeshBasicMaterial({vertexColors:true,transparent:true,depthWrite:false,opacity:.55});
+shade.userData.shared=true;
+function contact(wheels){
+  const side=Math.max(...wheels.map(w=>Math.abs(w.x)))+.324;
+  const length=Math.max(...wheels.map(w=>Math.abs(w.z)))+.94;
+  const g=new T.BufferGeometry();
+  const n=20,position=[0,.012,0],tint=[3,4,8,255],index=[];
+  const curve=v=>Math.sign(v)*Math.sqrt(Math.abs(v));
+  for(const r of [.72,1]){
+    for(let i=0;i<n;i++){
+      const a=2*Math.PI*i/n;
+      position.push(r*side*curve(Math.cos(a)),.012,-r*length*curve(Math.sin(a)));
+      tint.push(3,4,8,r===1?0:207);
+    }
+  }
+  for(let i=1;i<=n;i++){
+    const j=i%n+1;
+    index.push(0,i,j,i,i+n,j,j,i+n,j+n);
+  }
+  g.setAttribute('position',new T.Float32BufferAttribute(position,3));
+  g.setAttribute('color',new T.Uint8BufferAttribute(tint,4,true));
+  g.setIndex(index);
+  const mesh=new T.Mesh(g,shade);
+  mesh.name='contact';mesh.userData.localGeometry=true;
+  return mesh;
+}
+
 // +Z forward, +Y up. Wheels turn about their hubs, steering is a parent
 // transform. The seat camera and light/sound mounts travel with the cab.
-export function vehicleRig(name,scale,pose,body,wheels,driver=[.365,1.585,1.354]){
+export function vehicleRig(name,scale,pose,body,wheels,driver=[.365,1.585,1.354],wheelbase=2.718){
   const root=new T.Group();
   root.name=name;
   root.userData.architecture='vehicle';
@@ -22,6 +51,7 @@ export function vehicleRig(name,scale,pose,body,wheels,driver=[.365,1.585,1.354]
     }
   }
   geometry(root,body);
+  root.add(contact(wheels));
   const hubs=wheels.map(({x,y,z,radius,steers,draw},i)=>{
     const knuckle=mount('steer-'+i,x,y,z);
     const hub=mount('hub-'+i,0,0,0,knuckle);
@@ -47,7 +77,6 @@ export function vehicleRig(name,scale,pose,body,wheels,driver=[.365,1.585,1.354]
     for(const {knuckle,steers,x} of hubs){
       if(!steers)continue;
       const tangent=Math.tan(T.MathUtils.clamp(angle,-.73,.73));
-      const wheelbase=2.718;
       knuckle.rotation.y=Math.atan(wheelbase*tangent/(wheelbase-x*tangent));
     }
   }

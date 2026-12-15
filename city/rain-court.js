@@ -1,5 +1,6 @@
 // A local dry-section model behind the fictional market. No water simulation,
 // private entrances, new road, or change to the old walking domain.
+import {marketSite} from './architecture/sites.js';
 export const rainCourt=Object.freeze({
   plot:Object.freeze([11.64,14.34,30.25,32.82]),
   basin:Object.freeze([13.52,14.10,30.62,31.52]),
@@ -15,19 +16,25 @@ const bounds=Object.freeze([
   Object.freeze([13.97,14.17,30.26,30.74]) // little observation placard
 ]);
 const inBox=(x,z,[a,b,f,g])=>x>=a&&x<=b&&z>=f&&z<=g;
-export const courtBlocked=(x,z)=>inBox(x,z,c.basin)||bounds.some(b=>inBox(x,z,b));
+const blocked=(x,z)=>inBox(x,z,c.basin)||bounds.some(b=>inBox(x,z,b));
+export const courtBlocked=(x,z)=>blocked(...marketSite.local(x,z));
 // Foot updates outside the plot are untouched. Sweep only this small boundary
 // so a slow render frame cannot step through the 0.13u north lip.
 export function courtCrosses(x0,z0,x1,z1){
+  if(marketSite.shifted){
+    [x0,z0]=marketSite.local(x0,z0);
+    [x1,z1]=marketSite.local(x1,z1);
+  }
   if(Math.max(x0,x1)<l||Math.min(x0,x1)>r||Math.max(z0,z1)<n||Math.min(z0,z1)>s)return false;
   const nSteps=Math.ceil(Math.hypot(x1-x0,z1-z0)/.035);
   for(let i=1;i<=nSteps;i++){
     const t=i/nSteps;
-    if(courtBlocked(x0+(x1-x0)*t,z0+(z1-z0)*t))return true;
+    if(blocked(x0+(x1-x0)*t,z0+(z1-z0)*t))return true;
   }
   return false;
 }
 export function courtAt(x,z){
+  if(marketSite.shifted)[x,z]=marketSite.local(x,z);
   if(x<12.46||x>13.25)return '';
   if(z>=30.40&&z<=31.55)return 'observe';
   if(z>31.55&&z<32.70)return 'approach';

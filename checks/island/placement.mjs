@@ -8,7 +8,16 @@ const edits={
   'sites.js':[
     ['position:[-15,37],heading:0,scale:1','position:[-14.97,37.08],heading:.012,scale:.996'],
     ['position:[-24,34.5],heading:0,scale:1','position:[-23.897,34.67],heading:-.042,scale:.978'],
+    ['position:[-38.17,34.5],heading:0,scale:1','position:[-38.185,34.398],heading:.021,scale:.997'],
+    ['position:[12.85,34.3],heading:0,scale:1','position:[13.04,34.375],heading:-.039,scale:.982'],
+    ['[11.475,11.949,35.519,36.924]','[11.495,11.969,35.597,37.002]'],
+    ['[13.566,14.15,32.909,34.915]','[13.596,14.18,32.946,34.952]'],
     ['position:[-2,34.5],heading:0,scale:1','position:[-1.844,34.56],heading:.033,scale:.984']
+  ],
+  'civic-plan.js':[
+    ['[-2.473,1.80,.702,.516]','[-2.397,1.719,.702,.516]'],
+    ['[1.907,-1.877,1.845,.891]','[1.85,-1.952,1.845,.891]'],
+    ['[1.481,-4.898,2.457,.662]','[1.409,-4.843,2.457,.662]']
   ],
   'fixtures.js':[
     ['[-14.569,.11,36.655,Math.PI]','[-14.497,.11,36.576,Math.PI-.052]']
@@ -27,7 +36,7 @@ registerHooks({
   }
 });
 
-const {defineSite,fire,mall,frontage,siteFor}=await import('../../city/architecture/sites.js');
+const {defineSite,fire,mall,frontage,siteFor,civic,marketSite}=await import('../../city/architecture/sites.js');
 const {bookDesk,fixture}=await import('../../city/architecture/fixtures.js');
 const {walks,pathTo,indoorFloor}=await import('../../city/architecture/visits.js');
 const {fixtureAt}=await import('../../city/architecture/equipment.js');
@@ -40,7 +49,7 @@ const {blocks}=await import('../../city/architecture/blocks.js');
 const {batchMeshes}=await import('../../city/world.js');
 
 const close=(a,b)=>assert.ok(Math.abs(a-b)<1e-6,[a,b].join(' != '));
-assert.ok(frontage.shifted&&fire.shifted&&mall.shifted);
+assert.ok([frontage,fire,mall,civic,marketSite].every(s=>s.shifted));
 for(const heading of [0,.28,Math.PI/2,Math.PI,-1.152]){
   const site=defineSite({id:'rotated',parent:frontage,origin:[6,-9],position:[50,45],
     scale:1.375,heading,footprint:[-1,7,-9,1]});
@@ -71,10 +80,20 @@ function advance(x,z,y,tx,tz){
   const h=indoorFloor(x,z,y,tx,tz);
   return h===0&&!canWalk(tx,tz)?null:h;
 }
-const start={'mall-balcony':[...mall.world(-9.254,33.601),2.55],cafe:[...mall.world(2.23,34.884),0]};
+const {rainCourt,courtBlocked,courtAt}=await import('../../city/rain-court.js');
+const {marketAt}=await import('../../city/neighborhood-market.js');
+const {civicRoomAt}=await import('../../city/civic-rooms.js');
+assert.equal(courtBlocked(...marketSite.world(...rainCourt.inlet)),true);
+assert.equal(courtAt(...marketSite.world(rainCourt.pathX,rainCourt.visitZ)),'observe');
+assert.equal(marketAt(...marketSite.world(...marketSite.origin)),'hub');
+assert.equal(civicRoomAt(...civic.world(-37.711,30.363)),'police-station');
+assert.equal(canWalk(...civic.world(-41.27,29.048)),false);
+assert.equal(canWalk(...civic.world(-41.27,30.196)),true);
+const programs=await Promise.all(blocks.filter(b=>[civic,marketSite].includes(b.site)).map(b=>b.load()));
+const start={market:[...marketSite.world(...marketSite.entrances.market),0],'mall-balcony':[...mall.world(-9.254,33.601),2.55],cafe:[...mall.world(2.23,34.884),0]};
 const devices=new Set();
 let steps=0;
-for(const walk of walks){
+for(const walk of [...walks,...programs.flatMap(m=>m.walks)]){
   const site=siteFor.get(walk.id)??mall,record=districtById.get(walk.id);
   if(record){
     const expected=site.pose(site.entrances[walk.id]);
@@ -88,17 +107,18 @@ for(const walk of walks){
   for(const stop of walk.stops){
     const route=pathTo(position,walk,stop,advance);
     assert.ok(route.length,walk.id+' / '+stop[0]);
-    Object.assign(position,{x:stop[1],z:stop[2],elevation:stop[5]||0});
-    const action=fixtureAt(position);
+    Object.assign(position,{x:stop[1],z:stop[2],yaw:stop[3],elevation:stop[5]||0});
+    const action=programs.map(m=>m.fixtureAt(position)).find(Boolean)||fixtureAt(position);
     if(action)devices.add(action[0]);
     steps++;
   }
 }
-for(const key of ['shutter','water','lift','ticket','corn','stitch','book','brew','projector','music']){
+for(const key of ['shutter','water','lift','ticket','corn','stitch','book','brew','projector','music',
+  'queue','parcel','crossing','dispatch','kit','communityLight','basket','bag','weigh','stock','inlet']){
   assert.ok(devices.has(key),key);
 }
-for(const block of blocks.filter(b=>b.site===fire||b.site===mall)){
-  const pieces=[],build=await block.load();
+for(const block of blocks.filter(b=>b.preview)){
+  const pieces=[],module=await block.load(),build=module.build||module;
   for(const _ of build(pieces)){/* finish every room */}
   const group=block.site.place(batchMeshes(pieces));
   if(block.site===fire){

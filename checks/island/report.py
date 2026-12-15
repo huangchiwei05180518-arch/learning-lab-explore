@@ -1,0 +1,104 @@
+"""Summarise a committed PR plus optional local budget output and trace."""
+import argparse
+import json
+from pathlib import Path
+from subprocess import check_output
+
+ROOT = Path(__file__).resolve().parents[2]
+
+
+def git(*args):
+    return check_output(['git', *args], cwd=ROOT)
+
+
+def tree(rev):
+    result = {}
+    for item in git('ls-tree', '-r', '-z', '--long', rev).split(b'\0'):
+        if not item:
+            continue
+        metadata, path = item.split(b'\t', 1)
+        mode, kind, sha, size = metadata.split()
+        if kind == b'blob':
+            result[path.decode()] = (mode, sha, int(size))
+    return result
+
+
+def files(base, head):
+    before, after = tree(base), tree(head)
+    groups = {}
+    for name in sorted(set(before) | set(after)):
+        if before.get(name) == after.get(name):
+            continue
+        section = 'review' if name.startswith('checks/island/') else 'site'
+        entry = groups.setdefault(section, dict(changed=0, bytes=0, net=0, largest=0, name=None))
+        old = before[name][2] if name in before else 0
+        new = after[name][2] if name in after else 0
+        entry['changed'] += 1
+        entry['bytes'] += new
+        entry['net'] += new - old
+        if new > entry['largest']:
+            entry.update(largest=new, name=name)
+    return groups
+
+
+def budget(path):
+    result = {}
+    for line in path.read_text().splitlines():
+        if line.startswith('{'):
+            event = json.loads(line)
+            result[event['block']] = dict(initial=event['initial'], district=event['added'],
+                                          resident=event['resident']['total'])
+    if not result:
+        raise ValueError('No budget results found')
+    return result
+
+
+def crossing(path):
+    proof = json.loads(path.read_text())
+    rows = [dict(zip(proof['columns'], sample, strict=True)) for sample in proof['samples']]
+    if len(rows) != proof['events']:
+        raise ValueError('Incomplete trace')
+    peak = max(rows, key=lambda row: row['total'])
+    releases = [row for row in rows if row['phase'] == 'release']
+    loads = [row for row in rows if row['phase'] == 'request']
+    if any(row['glAtlas'] or row['near'] or row['build'] for row in releases + loads):
+        raise ValueError('Private resources still present at handoff')
+    live = None
+    for row in rows:
+        event, name = row['phase'], row['id']
+        if event == 'request':
+            if live:
+                raise ValueError('New request before previous release')
+            live = name
+        if event in ('release', 'cancel'):
+            if live != name:
+                raise ValueError('Release with no matching request')
+            live = None
+    if live:
+        raise ValueError('Last district still attached after returning to the plaza')
+    if peak['total'] > proof['limit']:
+        raise ValueError('Scene too large')
+    frame_heap = proof['allocations']['heap'] or None
+    event_heap = max((row['js'] for row in rows if row['js'] is not None), default=None)
+    heap = max(filter(None, (frame_heap, event_heap)), default=None)
+    return dict(route=proof.get('route', 'fire'), cycles=proof['cycles'], peak=peak,
+                exchanges=len(loads)-1, releases=len(releases), events=len(rows),
+                heap=heap, frame_heap=frame_heap, event_heap=event_heap,
+                rss=proof['allocations']['linuxRendererPeakRSS'])
+
+
+if __name__ == '__main__':
+    args = argparse.ArgumentParser(description=__doc__)
+    args.add_argument('base', help='PR base ref or merge base')
+    args.add_argument('head', nargs='?', default='HEAD')
+    args.add_argument('--budget', type=Path, help='stdout from browser.py budget')
+    args.add_argument('--proof', type=Path, help='compact JSON from crossings.py --proof')
+    opts = args.parse_args()
+    merge_base = git('merge-base', opts.base, opts.head).decode().strip()
+    result = dict(base=merge_base, head=git('rev-parse', opts.head).decode().strip(),
+                  files=files(merge_base, opts.head))
+    if opts.budget:
+        result['budget'] = budget(opts.budget)
+    if opts.proof:
+        result['memory'] = crossing(opts.proof)
+    print(json.dumps(result, ensure_ascii=False, indent=2))

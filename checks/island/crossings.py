@@ -175,42 +175,41 @@ def compact_trace(summary,marks):
     fields="ms phase id x z total base local far near build glAtlas glBuffer js".split()
     meta=dict(scope="Chromium viewport simulation",physicalDevice=None,
               units="bytes, ms, island coordinates",columns=fields,
-              **{k:summary[k] for k in ('browser','width','dpr','software','cycles','events','limit','allocations')})
+              **{k:summary[k] for k in ('browser','width','dpr','software','route','cycles','events','limit','allocations')})
     header=json.dumps(meta,indent=2)[:-2]
     rows=[json.dumps([round(r[k],4) if k in ('x','z') else r[k] for k in fields],separators=(',',':'))
           for r in marks]
     return header+',\n  "samples": [\n    '+',\n    '.join(rows)+'\n  ]\n}\n'
 
 
-def traverse(browser,url,width,dpr,cycles,software,output,proof=None):
+def traverse(browser,url,width,dpr,cycles,software,output,proof=None,route='fire'):
     errors=[]
     page=new_page(browser,url,width,errors,dpr,INSTRUMENT)
     page.wait_for_load_state('networkidle')
     limit=page.evaluate("import('./city/architecture/resources.js').then(m=>m.limits.active)")
     assert limit<=24*1024**2
-    choose(page,'fire-station','fire')
+    # All sample doors face the public lane. Enter each building to force
+    # installation, and back out to the same sidewalk before going on.
+    walks=json.loads(Path(__file__).with_name('frontage.json').read_text())
+    doors,plan=walks['doors'],walks[route]
+    sequence=plan['blocks']
+    expected=[sequence[0]]+(sequence[1:]+sequence[-2::-1])*cycles
     legs=[]
-    # Start just outside the pedestrian door, then walk inside before
-    # recording the repeated indoor-to-indoor round trips.
-    legs.append(stride(page,'w',40.19))
-    legs.append(stride(page,'d',-24.415))
-    align(page,-24)
-    legs.append(stride(page,'w',36.85))
-    assert '防災教育室' in page.locator('#location').inner_text(), (legs,pose(page),page.locator('#location').inner_text())
-    for _ in range(cycles):
-        legs.append(stride(page,'s',39.92))
-        # Starting on the same pavement after the first entrance.
-        legs.append(stride(page,'d',-12.41))
-        align(page,-12)
-        legs.append(stride(page,'w',36.51))
-        entered(page,'mall')
-        assert '購物中心' in page.locator('#location').inner_text(), pose(page)
-        legs.append(stride(page,'s',39.92))
-        legs.append(stride(page,'a',-23.58))
-        align(page,-24)
-        legs.append(stride(page,'w',36.85))
-        entered(page,'fire')
-        assert '防災教育室' in page.locator('#location').inner_text(), pose(page)
+    choose(page,plan['place'],sequence[0])
+    for index,block in enumerate(expected):
+        x,z,label=doors[block]
+        if index:
+            legs.append(stride(page,'s',plan['sidewalk']))
+        elif 'approach' in plan:
+            legs.append(stride(page,'w',plan['approach']))
+        dx=x-pose(page)['x']
+        if abs(dx)>.41:
+            legs.append(stride(page,'d' if dx>0 else 'a',x+(-.41 if dx>0 else .41)))
+        align(page,x)
+        legs.append(stride(page,'w',z))
+        entered(page,block)
+        actual=page.locator('#location').inner_text()
+        assert label in actual,(block,actual,pose(page))
     plaza(page)
     settle(page)
     marks=page.evaluate('crossings')
@@ -224,12 +223,12 @@ def traverse(browser,url,width,dpr,cycles,software,output,proof=None):
         assert allocations['maxMaps']>0 and allocations['maxBuffers']>0,allocations
     transitions(marks)
     ready=[r['id'] for r in marks if r['phase']=='ready']
-    assert ready==['fire']+['mall','fire']*cycles,ready
+    assert ready==expected,ready
     assert all(r['base']>0 for r in marks)
     peak=max(marks,key=lambda r:r['total'])
     build=max((r for r in marks if r['phase']=='build'),key=lambda r:r['total'])
     assert peak['total']<=limit, peak
-    report=dict(browser=browser.version,width=width,dpr=dpr,software=software,cycles=cycles,events=len(marks),limit=limit,
+    report=dict(browser=browser.version,route=route,width=width,dpr=dpr,software=software,cycles=cycles,events=len(marks),limit=limit,
                 peak=peak,construction=build,allocations=allocations,
                 releases=[r for r in marks if r['phase']=='release'])
     print(json.dumps(report,ensure_ascii=False),flush=True)
@@ -246,6 +245,7 @@ if __name__=='__main__':
     args=argparse.ArgumentParser(description=__doc__)
     args.add_argument('--width',type=int,default=390)
     args.add_argument('--dpr',type=float,default=2)
+    args.add_argument('--route',choices=['fire','civic'],default='fire')
     args.add_argument('--cycles',type=int,default=3)
     args.add_argument('--software',action='store_true')
     args.add_argument('--output',type=Path)
@@ -258,4 +258,4 @@ if __name__=='__main__':
         if options.software:
             flags.append('--disable-webgl')
         with driver.chromium.launch(headless=True,executable_path=executable,args=flags) as b:
-            traverse(b,url,options.width,options.dpr,options.cycles,options.software,options.output,options.proof)
+            traverse(b,url,options.width,options.dpr,options.cycles,options.software,options.output,options.proof,options.route)

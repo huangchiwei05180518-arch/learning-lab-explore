@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict';
 import * as T from '../../vendor/three.module.js';
 import {createBlocks,blocks} from '../../city/architecture/blocks.js';
-import {fire,mall} from '../../city/architecture/sites.js';
+import {fire,mall,civic,marketSite} from '../../city/architecture/sites.js';
 import {limits} from '../../city/architecture/resources.js';
 
 const pending=[],events=[],scene=new T.Scene(),camera=new T.PerspectiveCamera();
@@ -12,7 +12,7 @@ const bindings=new Set(),released=new Set();
 const equipment={
   register(mesh){
     if(mesh.userData.channel||mesh.userData.motion)bindings.add(mesh);
-    mesh.geometry.addEventListener('dispose',()=>released.add(mesh.geometry));
+    mesh.geometry?.addEventListener('dispose',()=>released.add(mesh.geometry));
   },
   unregister(mesh){bindings.delete(mesh);}
 };
@@ -72,7 +72,7 @@ original.load=async()=>{
       for(const part of pieces)part.traverse(mesh=>{
         if(!mesh.isMesh)return;
         temporary.push(mesh.geometry);
-        mesh.geometry.addEventListener('dispose',()=>released.add(mesh.geometry));
+        mesh.geometry?.addEventListener('dispose',()=>released.add(mesh.geometry));
       });
       yield;
       yield* it;
@@ -96,6 +96,25 @@ for(let i=0;i<14;i++)walk({mode:'walk',x:-18.35+.1*(i%2),z:36});
 assert.equal(events.length,count);
 walk(atMall);
 await ready(atMall,'mall');
+// Crossing a doorway releases both mesh controls and non-mesh controls
+// such as a live vehicle beacon. No detached route may answer afterwards.
+for(const site of [civic,marketSite,civic,marketSite]){
+  const here=enter(site);
+  walk(here);
+  await ready(here,site.id);
+  const route=loader.walkAt(here);
+  assert.equal(route.id,site===civic?'police-station':'market');
+  const [,x,z,yaw]=route.stops[0];
+  const target={...here,x,z,yaw};
+  assert.equal(loader.fixtureAt(target)[0],site===civic?'queue':'basket');
+  if(site===civic)assert.ok([...bindings].some(m=>m.isGroup&&m.userData.channel==='communityLight'));
+  const live=[...bindings];
+  walk(atMall);
+  assert.equal(loader.walkAt(here),undefined);
+  assert.equal(loader.fixtureAt(target),undefined);
+  assert.ok(live.every(m=>!bindings.has(m)),site.id+' retained controls');
+  await ready(atMall,'mall');
+}
 walk({mode:'overview'});
 assert.equal(bindings.size,0);
 assert.ok(!busy());
@@ -113,4 +132,4 @@ try{
 loader.close();
 assert.equal(scene.children.length,0);
 assert.equal(loader.sizes().length,0);
-console.log('OK import cancellation, mid-build turnaround, release, seam, budget refusal, close');
+console.log('OK import cancellation, mid-build turnaround, release, seam, vehicle and route detachment, budget refusal, close');

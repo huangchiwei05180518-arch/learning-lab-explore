@@ -1,0 +1,23 @@
+{
+  "doors": {
+    "civic": [-38.17, 36.522, "市民資訊廳"],
+    "fire": [-24, 36.85, "防災教育室"],
+    "mall": [-12, 36.51, "購物中心"],
+    "market": [12.85, 34.329, "鄰里市場"]
+  },
+  "fire": {
+    "place": "fire-station",
+    "start": "消防局",
+    "blocks": ["fire", "mall"],
+    "title": "消防局與商場往返",
+    "approach": 40.19,
+    "sidewalk": 39.92
+  },
+  "civic": {
+    "place": "police-station",
+    "start": "警察局",
+    "blocks": ["civic", "fire", "mall", "market"],
+    "title": "警察局經消防局、商場到市場往返",
+    "sidewalk": 39.92
+  }
+}
