@@ -30,6 +30,13 @@ def test(browser,url,width,dpr):
     page = new_page(browser,url,width,errors,dpr)
     page.wait_for_load_state('networkidle')
     items = directory(page)
+    # Project Pages has no host-level /favicon.ico. The mark travels with the page.
+    assert page.locator('link[rel="icon"]').evaluate("""async link=>{
+        const image=new Image(32,32);
+        image.src=link.href;
+        await image.decode();
+        return link.href.startsWith('data:image/svg+xml,') && image.naturalWidth>0;
+    }""")
     initial = resources(page)
     count = transferred(initial)
     assert count['gzip']<=896*1024,count
