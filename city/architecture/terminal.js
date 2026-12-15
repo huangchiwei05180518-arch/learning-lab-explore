@@ -1,0 +1,73 @@
+import {facingControl} from './fixtures.js';
+import {contains} from './mall-plan.js';
+import {airfield as site} from './sites.js';
+import {airCounter,airBelt,airBoard,section,vehicles} from '../airport-landside.js?v=city-airport-landside-1';
+import {aviationRoute} from '../aviation-walk.js?v=city-aviation-walk-2';
+import {studio} from './studio.js';
+import {workPoints} from './transport-studio.js';
+import {concourse,waitingRoom,serviceDesk} from './air-hall.js';
+import {displayAircraft,cabin} from './aircraft.js';
+import {parkedCar,scooter,tug,trolley} from './ground-service.js';
+
+const pi=Math.PI,half=pi/2;
+const cart=vehicles.tug;
+export const duty=[
+  ...airCounter.ports,...airBoard.ports,...airBelt.ports,...section.ports,
+  ['kerb',-31,.14,57.8],['handoff',cart.x-.21,.301,cart.z-.87],
+  ['stand',vehicles.plane.x-2.016,.142,vehicles.plane.z-3.563]
+];
+export function* build(list){
+  for(const draw of [concourse,waitingRoom,serviceDesk,cabin]){
+    const s=studio(list);
+    draw(s);s.finish();
+    yield;
+  }
+  list.push(displayAircraft().root);
+  yield;
+  list.push(parkedCar().root,scooter().root);
+  yield;
+  list.push(tug().root,trolley().root);
+  workPoints(list,'air-duty',duty);
+}
+const controls=[
+  [airCounter,'airDesk','領取示範票','放回示範票'],
+  [airBelt,'airBelt','送行李上帶','重置行李'],
+  [airBoard,'airBoard','核對班次','看全部班次'],
+  [section,'cabinBin','收好手提行李','取出手提行李']
+];
+export function fixtureAt(place){
+  const local=site.locate(place);
+  const {x,z,elevation}=local;
+  if(elevation!==0)return null;
+  const control=facingControl(controls,local);
+  if(control)return control;
+  if(Math.abs(x-cart.x)<2.13&&z>cart.z+.664&&z<cart.z+2.728)return ['tug','確認拖車連接','放開連接'];
+  return null;
+}
+
+export const walks=[site.route({
+  id:'aviation-terminal',
+  near:({x,z})=>contains(x,z,site.approach),
+  via:[...aviationRoute,[-37.45,63.69],[-37.45,65.49],[-37.45,66.972],[-39.68,66.85],
+    [-35.32,66.85],[-37.449,64.189],[-36.316,64.074],[-34.452,64.257],
+    [-31.672,61.71],[-31.45,59.061],[-29.066,56.972],[-25.66,56.814],
+    [-25.66,60.14],[-25.649,62.984],[-27.634,63.419],[-27.641,65.03],[-30.367,65.017],
+    [-30.351,65.663],[-32.21,65.393],[-32.182,61.796],[-41.67,61.56]],
+  stops:[
+    ['走到等候框',-31.031,57.87,.727+half,.054],
+    ['循箭頭到航廈',-35.194,61.525,2.243,.251],
+    ['由正門進入',-37.451,64.22,pi,-.003],
+    ['到服務台領票',...airCounter.views[0]],
+    ['觀察行李輸送',...airBelt.views[0]],
+    ['看航班看板',...airBoard.views[0]],
+    ['坐席旁看窗外',-35.874,64.094,-2.17,-.011],
+    ['出正門到前庭',-37.445,61.844,-half,-.059],
+    ['看展示車位',-39.535,61.917,-.332,-.239],
+    ['看客艙剖面',...section.views[0]],
+    ['進入展示走道',...section.views[1]],
+    ['看整架民航機',...section.views[2]],
+    ['去行李拖車旁',cart.x-.917,cart.z+2.388,-.168,-.293],
+    ['側看機翼和引擎',-31.498,68.033,-1.778,-.075],
+    ['循橘線回步道',...site.entrances['aviation-terminal']]
+  ]
+})];

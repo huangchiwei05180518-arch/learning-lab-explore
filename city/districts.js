@@ -1,4 +1,4 @@
-import {mall,civic,marketSite} from './architecture/sites.js';
+import {mall,civic,marketSite,airfield} from './architecture/sites.js';
 import {civicOutsideBlocked} from './architecture/civic-plan.js';
 import {fireStreet} from './architecture/fire-plan.js';
 import {hospitalLobby,hospitalBlocked} from './hospital-lobby.js?v=city-hospital-lobby-1';
@@ -67,6 +67,7 @@ export function districtAt(x,z) {
   if(marketSite.within(x,z,marketSite.approach))return districtById.get('clothing-shop');
   if(fireStreet(x,z))return districtById.get('fire-station');
   if(pierNearby(x,z))return passengerPier;
+  if(airfield.within(x,z,airfield.approach))return districtById.get('aviation-terminal');
   if(waferNearby(x,z))return waferHall;
   if(powerNearby(x,z))return powerHall;
   const indoors=mallRoomAt(x,z);
@@ -140,7 +141,7 @@ function canWalkTransport(x,z){
   return transportLinks.some(({points,halfWidth:w})=>points.slice(1).some(([b,d],i)=>{
     const [a,c]=points[i];
     return x>=Math.min(a,b)-w&&x<=Math.max(a,b)+w&&z>=Math.min(c,d)-w&&z<=Math.max(c,d)+w;
-  })) || (x>=-43&&x<=-18.7&&z>=56&&z<=76)
+  })) || airfield.within(x,z)
     || (x>=-10.6&&x<=12.6&&z>=59&&z<=80.5);
 }
 // The nine boulders of ecosystem-alpine only, matching terrain() in district-world.
@@ -168,7 +169,8 @@ export function canWalkExtended(x,z) {
   }
   const camp=campWalkDecision(x,z);if(camp!==null)return camp;
   const airport=landsideDecision(x,z);if(airport!==null)return airport;
-  for(const {bounds:[left,right,north,south]} of transportSolids){
+  for(const {bounds:[left,right,north,south],district} of transportSolids){
+    if(district==='aviation-terminal')continue;
     if(x>left-.1&&x<right+.1&&z>north-.1&&z<south+.1)return false;
   }
   return canWalkTransport(x,z) || canWalkCivic(x,z) || canWalkLandscape(x,z)
