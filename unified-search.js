@@ -161,6 +161,13 @@ const guidePreviews=new Map([
   ['assets/human/body-cover.webp',{width:1000,height:560,placeholder:'data:image/webp;base64,UklGRkIBAABXRUJQVlA4IDYBAABQCQCdASpLACoAPsFSo0ynpKMlrNK7iPAYCWcAzJc0S/csOy+zsaYxudiD/Ylz/ayAdKQnVHwwLp8ZDRy7fGjjiV6xOgExBGeTaEnP9IfhdTT5AAD+9JusULRhWLWkQ8jB8gzYyL7NMXBPdaPzGJKhF/hNE+/DXH7SAFR0dk9onLeL4o8oYVi4kfdiMrBR4c9ND/oOYDgWv2qHuHvrnfJo0yOggzT3He4vDwBcD1C9l+h3MxwET1ta8syyT7RmOfr4I7zidziimQgcIDH6Ecb/MEwQ9TfrkTIdd60udvUM5yamveLPj7TX87oz9+LBWj6z6xAhzhoKgcCfeU7fp9r8WHXkbEUpPL60WwgTit7E/H6BZ2ZME6oWEBHd9Ik6TkNZhXwcMHfjHjXN0GE1VSdFJPblkgAA'}],
   ['city/park.webp',{width:1400,height:720,placeholder:'data:image/webp;base64,UklGRjoBAABXRUJQVlA4IC4BAABwCgCdASpGACQAPsFOoUsnpCMhrNgNUPAYCWMAyURpSDR8vgHASeK7AeQkCdRhjKtfBQSOLzWL8/X5/pDV/H03JB6XhRZEqEkz5m9sRX/uELuWWwhZi/Sl5IEoAAD+77CvtbsD1z+XERG8wwefbibtNfjCDlFT6snFMVqWvrdlbNLATKHC1n5aayqYbVfrc4LdpiyD2ourOt7O8beJsHCBPrSwH7+PKJDmwzNiB28lU+qyeSY6bdWayHHuqpx+gZ6v/oOQi14zjDzKgnUYsLIEnXFydbPHYd/m2ohLFCJWxAWkQ6U2knTANwDprXGzvkpOrBybtPHVEUfLU/prckZsG23cX9kcHsWbcd/5+YIHaD7FvKWiU7UyXVGfK2fqWjQSFwxsatXMaYTlTAAAAA=='}],
 ]);
+// Original covers in search: three series and the probability-amplitude article.
+const searchCovers=new Map([
+  ['assets/quantum-amplitude-cover.webp',{width:1008,height:504,placeholder:'data:image/webp;base64,UklGRrYAAABXRUJQVlA4IKoAAAAQBwCdASpQACgAPtFWqE0oJCQirNqpyQAaCWcA06Ss4PVtt1xAiarxvop7lvjLppFZjLM1fIJLFK3nbHjM5biXIAD+8DhZHh5t+YTdh3V4glOH9jWc5zuTIUzNwUSGdXeSBVvXJFdPA0MqRMUhSdV4AZGLUS8Mro37kbINHgVFYpkiqtL3CouYdYzzvY0YItv7fBGYE/uvOVJOmwylFo4QtUCCRmSXAAAAAA=='}],
+  ['assets/catalog-covers/moon-series.webp',{width:800,height:400,placeholder:'data:image/webp;base64,UklGRpIBAABXRUJQVlA4IIYBAADQCwCdASpQACgAPtFcqU4oJSQjKJgLoQAaCWUAx+gIHY0OcsYgxxDHGEIvjPAvdVRKS8UieA98GOwkk4daxN9iiQHfuFbdqppdvlCHgN92Pfj+TKYdkuO6IfA9sT1RFItVdfvoHJXgAP71cAS5pUe1HrsREWmmS/8aTyrcTDt9Wk0R+Jwsi9/oc7qmsYQ9ICAsDiOu7BFDbyJWH7Eno7PnoWdmlgq+7/kHXJuJ1XMoOy7YssOcQjHTv4aCQzZlK+B09lcY2objYZD0/7Y0ExDV7QUIXsmwu0MQ+gzAgC2DZpzwj7dGHRgb2bvisBneKZXGl7wx61w6OJ6q2UZ6GeoBoyWr0xvRwpQaJSGCxBhLbqDFMuQDsasd6fP6rZMXv3Vdbsp6M2A9/GxXl4D57kgcmWUD+Noi/khMrqcIfxawmtNRBXdtzZmnadGIqMXrCEDeC3yI4ZLJPcdPdT/DPyHPZrIDOVS1JRYP7jB4VPMAnv3uMZl6SmctNH1ioO2cwjyLCZIAAAA='}],
+  ['assets/quantum-series-cover.webp',{width:1008,height:504,placeholder:'data:image/webp;base64,UklGRh4BAABXRUJQVlA4IBIBAACQBgCdASpQACgAPtFaqFAoJKOipnVcAQAaCWlsRF3PGzX2zqtgEa3Mc+dtle27kLamNfBJWxyHLDskbvGgAP7y5a+U25eoe0XbrCTRjf+F2QmrwPV4IUrE2IrdkUU/2OK4YppkSBoVhtVl8xcc33dtD3/cegJHxf4imZjlAgQsd4AnjDaZ2BHZJqH1NAuvijeQ1QLKIPljuw7E0+LrCR23bh3aThImcp3uhfhoCEYGa/QY6YmhPFFudMrns2/HgOaVmyrWtNYWOp/lIW5NnHJCS1KgMOB2vZO15i/zd6hEN8x2U1c2i1k1TKM3Nru8mgiDWFidQo1AQ6KuLxBE2vtYVYMN3CtNuNFxKLI3CXnoAAAA'}],
+  ['assets/catalog-covers/mars-series.webp',{width:800,height:400,placeholder:'data:image/webp;base64,UklGRnYBAABXRUJQVlA4IGoBAACwCwCdASpQACgAPtFWpE2oJCMiMRIMkQAaCUWYF+gR32UqRzG2QGeyaLHO1m+wv9Tch+m29nA3GVpBoWBULlXAEieAYp6o72qeu8MBfWl7Ri5XZUVtQpQ0aLE6ZEHIZaXef7csTWAA/vKnmW6TBfQ3I1AJ7vfmf99m7nIjmaDObUsZ3hO50xBfxK1jqFCeS8pYXOrznyRefxB0RsytxTM8ljexAwpQguqJZjQbaCKSDS8ywirsOWzxl/x8YB0JJg69Ysmsfm5AY/Mapx7Gq3Lz1NCnJIMkl/w3019x5JhZ1FbJoLR5VQ1PXqjsAMwKjO/AcAdaRFSZl0bcCO5YefvzKJ8AyUKWWr6mGObXo8KaYxCjB9GmKXgBNorb69YYwWzD5u8TQLtlGGZupzXOaMUknBpV+AFVcAfNFQakFzMdYrbupqLQ28sBcEa8UZJTzSDsRKVbskQS4mzRORVvAWaLL8sLKHb1e0AAAA=='}],
+]);
 // Both states use the embedded placeholder. Only result tiles request the smaller file.
 const cardPreviews=new Map([
   ['assets/coast-barnacles.jpg',{src:'assets/search-thumbs/coast-barnacles.webp',placeholder:'data:image/webp;base64,UklGRlgAAABXRUJQVlA4IEwAAADQAwCdASoUAA0APvVmq04qpaQiMAgBUB6JZwCw7BddurGnRMGlB8AA3IRQCSA4w/jKAMtRiDR9RSfBY5N+E09EPJ0EWZZxaf/TWuAA'}],
@@ -188,15 +195,22 @@ function appendPreview(item,li,meta,useThumbnail=false){
   img.alt='';
   img.loading='lazy';
   const guide=item.type==='guide'&&guidePreviews.get(item.src);
-  if(guide){
-    img.width=guide.width;
-    img.height=guide.height;
-    art.style.background='center / contain no-repeat url("'+guide.placeholder+'")';
+  const cover=useThumbnail&&(item.type==='series'||item.type==='article')&&searchCovers.get(item.src);
+  const illustration=guide||cover;
+  if(illustration){
+    img.width=illustration.width;
+    img.height=illustration.height;
+    art.style.background='center / contain no-repeat url("'+illustration.placeholder+'")';
     const clear=()=>art.style.removeProperty('background');
     img.addEventListener('load',clear,{once:true});
     img.addEventListener('error',()=>{
       clear();
-      img.alt=item.name+'：導覽圖暫時無法載入';
+      if(cover){
+        // Broken images lose their intrinsic height on narrow cards.
+        img.style.aspectRatio=cover.width+' / '+cover.height;
+        if(item.type==='series')img.style.color='#fff';
+        img.alt='封面載入失敗';
+      }else img.alt=item.name+'：導覽圖暫時無法載入';
     },{once:true});
   }
   const preview=item.type==='card'&&!item.thumb&&cardPreviews.get(item.src);
