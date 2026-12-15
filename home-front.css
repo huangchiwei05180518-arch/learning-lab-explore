@@ -279,6 +279,108 @@ button { font: inherit; }
   overflow-wrap: anywhere;
 }
 .home-card-credit a { text-decoration: underline; text-underline-offset: 2px; }
+/* Without native popovers the original credit and both links stay inline. */
+.home-source-toggle, .home-source-heading { display: none; }
+@supports selector(:popover-open) {
+  .home-source-toggle, .home-source-heading button {
+    min-height: 44px;
+    padding: 0 13px;
+    border: 0;
+    background: transparent;
+    color: var(--home-muted);
+    font-size: .84rem;
+    cursor: pointer;
+  }
+  .home-source-toggle {
+    display: block;
+    align-self: flex-start;
+    text-decoration: underline;
+    text-underline-offset: .2em;
+  }
+  .home-source-toggle:focus-visible, .home-source-heading button:focus-visible { outline-offset: -3px; }
+  .home-source-toggle:hover, .home-source-heading button:hover,
+  .home-source .home-card-credit a:last-child { color: var(--home-gold); }
+  .home-source:popover-open {
+    width: min(23rem, calc(100% - 32px));
+    margin: auto;
+    padding: 4px 0;
+    border: 1px solid #657c90;
+    border-radius: 12px;
+    background: var(--home-panel);
+    color: var(--home-ink);
+    box-shadow: 0 12px 36px #0008;
+  }
+  .home-source::backdrop { background: #07111d88; }
+  .home-source-heading, .home-source .home-card-credit {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding-left: 14px;
+    font-size: .94rem;
+  }
+  .home-source-heading button, .home-source .home-card-credit a:last-child { flex: none; }
+  .home-source .home-card-credit {
+    border-top: 1px solid var(--home-line);
+    padding-block: 6px;
+    font-size: .88rem;
+  }
+  .home-source .home-card-credit a {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+  }
+  .home-source .home-card-credit a:last-child { justify-content: center; min-width: 44px; }
+  @media print {
+    .home-source-toggle, .home-source-heading { display: none; }
+    .home-source[popover] { all: unset; display: block; }
+    .home-source::backdrop { background: transparent; }
+    /* Printing while a source is open: put it back where its button was. */
+    .home-source-toggle:has(+ .home-source:popover-open) { display: block; visibility: hidden; width: 100%; min-height: 4em; }
+    .home-source[popover]:popover-open { position: absolute; inset: anchor(top) auto auto anchor(left); width: anchor-size(width); }
+    .home-source .home-card-credit { display: block; font-size: .72rem; border: 0; }
+    .home-source .home-card-credit a { display: inline; color: inherit; }
+  }
+}
+@media screen {
+  /* A touch can synthesize a click just after the popover closes. */
+  body:has(#stories .home-source)::after {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    visibility: hidden;
+    transition: visibility 0s .15s;
+  }
+  body:has(#stories .home-source:popover-open)::after { visibility: visible; transition-delay: 0s; }
+}
+@media screen and (max-width: 760px) {
+  #stories .home-source-toggle { align-self: center; }
+}
+@media print {
+  #stories {
+    --home-ink: #171b20;
+    --home-muted: #2d343d;
+    --home-panel: #fff;
+    --home-gold: #13435d;
+    color: var(--home-ink);
+    background: var(--home-panel);
+    break-inside: avoid;
+  }
+  #stories .home-shelf-controls { display: none; }
+  #stories-track {
+    grid-auto-flow: row;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    overflow: visible;
+    scroll-snap-type: none;
+    gap: 12px;
+  }
+  #stories-track .home-card { break-inside: avoid; overflow: visible; }
+  #stories-track .home-card-summary { display: block; overflow: visible; }
+}
+@media print and (max-width: 640px) {
+  #stories-track { grid-template-columns: 1fr; }
+}
 .topic-overview { padding-bottom: 3rem; }
 .topic-overview .home-hero { min-height: 308px; }
 .topic-actions { display: flex; align-items: center; flex-wrap: wrap; gap: .6rem 1rem; }
