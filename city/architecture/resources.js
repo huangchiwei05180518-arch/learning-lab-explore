@@ -87,8 +87,8 @@ export function disposeBlock(group,equipment){
   group.removeFromParent();
   const dispose=new Set();
   group.traverse(mesh=>{
-    if(!mesh.isMesh)return;
     equipment?.unregister(mesh);
+    if(!mesh.isMesh)return;
     if(!mesh.geometry.userData.shared)dispose.add(mesh.geometry);
     const m=mesh.material;
     if(!m.userData.shared){

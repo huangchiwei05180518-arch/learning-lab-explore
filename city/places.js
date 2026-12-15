@@ -1,3 +1,4 @@
+import {sites} from './architecture/sites.js';
 import {fireLookoutBlocked} from './fire-lookout.js?v=island-streets-1';
 import {readingBlocked} from './campus-reading.js?v=city-campus-reading-1-sign-1';
 import {canWalkExtended} from './districts.js?v=island-streets-1';
@@ -23,7 +24,9 @@ export function canWalk(x,z) {
   // Add .24 clearance to each post's .08 × .10 half-extents.
   if(Math.abs(z-12.5)<=.34&&(Math.abs(x-14.55)<=.32||Math.abs(x-16.51)<=.32))return false;
   if (readingBlocked(x,z)||fireLookoutBlocked(x,z)) return false;
-  if (sportsGroundAt(x,z)) return true;
+  // A grass verge from the old sports yard overlaps the west end of
+  // the civic street. It cannot override a nearby building's walls.
+  if(sportsGroundAt(x,z)&&!sites.some(s=>s.within(x,z,s.footprint,.16)))return true;
   if (Math.abs(x)>16 || z>13.8 || z< -11) return canWalkExtended(x,z);
   for (const hall of [halls.physics,halls.museum]) {
     const dx=Math.abs(x-hall.x);

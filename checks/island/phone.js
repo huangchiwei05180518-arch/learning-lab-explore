@@ -10,7 +10,20 @@ function viewport(){
 }
 viewport();
 addEventListener('resize',viewport);
-let active=null;
+const route=new URLSearchParams(location.search).get('route')==='civic'?'civic':'fire';
+let plan,doors,active=null;
+try{
+  const routes=await fetch('./frontage.json').then(r=>r.json());
+  plan=routes[route];
+  doors=routes.doors;
+  const other=route==='fire'?'civic':'fire';
+  $('title').textContent=plan.title;
+  $('other').href='?route='+other;
+  $('other').textContent='改測'+routes[other].title;
+  $('start').disabled=false;
+}catch{
+  $('message').textContent='未取得路線，請重新整理頁面。';
+}
 $('copy').onclick=async()=>{
   try{await navigator.clipboard.writeText(output.value);$('copy').textContent='已複製';}
   catch{output.focus();output.select();$('copy').textContent='請複製反白文字';}
@@ -25,7 +38,7 @@ $('start').onclick=async()=>{
   const stamp=new Date().toISOString();
   const before=sessionStorage.getItem(sessionKey);
   const restore=()=>before===null?sessionStorage.removeItem(sessionKey):sessionStorage.setItem(sessionKey,before);
-  const data={stamp,width:innerWidth,dpr:devicePixelRatio,physicalDevice:null,
+  const data={stamp,route,width:innerWidth,dpr:devicePixelRatio,physicalDevice:null,
     complete:false,turns:0,peak:0,buildPeak:0,jsHeapPeak:null,exchanges:[],movement:null};
   const samples=[];
   let observer,here=null,pending=null;
@@ -41,7 +54,7 @@ $('start').onclick=async()=>{
       const finish=fn=>{clearTimeout(timer);fn();};
       signal.addEventListener('abort',()=>finish(()=>fail(Error('測試中止'))),{once:true});
       view.onload=()=>finish(ok);
-      view.src='../../knowledge-city.html?place=fire-station';
+      view.src='../../knowledge-city.html?place='+plan.place;
       $('running').append(view);
     });
     const w=view.contentWindow,doc=w.document,canvas=doc.getElementById('world'),p=w.performance;
@@ -51,6 +64,8 @@ $('start').onclick=async()=>{
     const inspect=m=>{
       if(!m)return;
       const {phase,id,near,build,total,x,z}=m;
+      // Observer delivery can lag a build. Sample here and during motion.
+      if(p.memory?.usedJSHeapSize)data.jsHeapPeak=Math.max(data.jsHeapPeak||0,p.memory.usedJSHeapSize);
       data.peak=Math.max(data.peak,total);
       if(phase==='build')data.buildPeak=Math.max(data.buildPeak,total);
       if(!['ready','request','release','cancel'].includes(phase))return;
@@ -120,25 +135,35 @@ $('start').onclick=async()=>{
       }
       throw Error('無法對齊入口');
     }
-    await arrive('fire','消防局');
+    const [first,...outbound]=plan.blocks;
+    const round=[...outbound,...plan.blocks.slice(0,-1).reverse()];
+    await arrive(first,plan.start);
     data.webgl=!!canvas.getContext('webgl2');
-    view.contentDocument.getElementById('viewer').scrollIntoView({block:'center'});
-    reset('走進消防局');
-    await move('w',40.19);
-    await move('d',-24.415);await doorway(-24);
-    await move('w',36.85);await arrive('fire','防災教育室');
+    doc.getElementById('viewer').scrollIntoView({block:'center'});
+    async function enter(id,turn){
+      const [x,z,label]=doors[id];
+      reset((turn?'第 '+turn+' 趟　':'')+'走進'+label);
+      if(turn)await move('s',plan.sidewalk);
+      else if(plan.approach)await move('w',plan.approach);
+      const dx=x-pose().x;
+      if(Math.abs(dx)>.41)await move(dx>0?'d':'a',x-.41*Math.sign(dx));
+      await doorway(x);
+      await move('w',z);
+      await arrive(id,label);
+    }
+    await enter(first,0);
+    const expected=[first];
     for(let i=1;i<=3;i++){
-      reset('第 '+i+' 趟　前往購物中心');
-      await move('s',39.92);await move('d',-12.41);await doorway(-12);
-      await move('w',36.51);await arrive('mall','購物中心');
-      reset('第 '+i+' 趟　返回消防局');
-      await move('s',39.92);await move('a',-23.58);await doorway(-24);
-      await move('w',36.85);await arrive('fire','防災教育室');
+      for(const id of round){
+        await enter(id,i);
+        expected.push(id);
+      }
       data.turns++;
     }
     ensure();
     const order=data.exchanges.filter(r=>r.phase==='release').map(r=>r.id);
-    if(order.join(' ')!=='fire mall fire mall fire mall')throw Error('未錄到完整的六次釋放');
+    expected.pop(); // The starting block is still installed at the last door.
+    if(order.join(' ')!==expected.join(' '))throw Error('未錄到完整的 '+expected.length+' 次釋放');
     data.complete=true;
   }catch(e){data.error=e.message;}
   finally{

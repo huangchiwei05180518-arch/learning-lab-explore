@@ -21,9 +21,10 @@ import {buildMetroGround,buildMetroStation,buildMetroCar} from './metro.js';
 import {buildOldTaichungStation,buildStationGround} from './taichung-station.js?v=city-taichung-2-public-interiors-1';
 import {urbanWalkwaySurfaces} from './urban-walkway.js?v=city-ground-1';
 import {buildTransport,transportLinks} from './transport-districts.js?v=city-airport-landside-1-public-interiors-1';
-import {buildCivic,civicGround} from './civic-district.js?v=island-streets-1';
+import {civicGround} from './civic-district.js?v=island-streets-1';
 import * as T from '../vendor/three.module.js';
 import {template} from './architecture/resources.js';
+import {marketSite} from './architecture/sites.js';
 import {moonDeck,observationPosition} from './districts.js?v=island-streets-1';
 import {coastline,habitatTrails,landscape,riverLevel,riverWidth,riverX,seaLevel,seaTrail,terrainHeight,walkingHeight} from './terrain.js?v=city-seabed-2';
 
@@ -288,7 +289,7 @@ export function districtMeshes(place,cards,waterState='low') {
     if(place.id==='old-taichung-station'){
       buildForecourtRest(builder(list));
       buildOldTaichungStation(b,(color,vertices)=>surface(list,vertices.map((n,i)=>n+(i%3===0?place.x:i%3===2?place.z:0)),color));
-    }else if(!buildTransport(place,b))buildCivic(place,b);
+    }else buildTransport(place,b);
   }
   else landmark(list,place);
   return list;
@@ -329,7 +330,15 @@ export function streetMeshes(){
   buildFireLookout(b,(vertices,color)=>surface(list,vertices,color));
   urbanWalkwaySurfaces((vertices,color)=>surface(list,vertices,color),transportLinks);
   buildShuttleStops(b);
-  buildNeighborhoodMarket(b,(vertices,color)=>surface(list,vertices,color));
+  const start=list.length,draw=(vertices,color)=>surface(list,vertices,color);
+  buildNeighborhoodMarket(b,draw);
+  buildRainCourt(b,draw);
+  if(marketSite.shifted){
+    // Bake permanent paving, section and signs into the same local frame
+    // as the stall module, without retaining any stall furniture at distance.
+    const root=marketSite.place(new T.Group());
+    for(let i=start;i<list.length;i++)list[i].matrix.premultiply(root.matrixWorld);
+  }
   return list;
 }
 
@@ -383,7 +392,7 @@ export function trailMeshes(){
   const grass=(l,r,n,s)=>b.box(lawn,(l+r)/2,-.68,(n+s)/2,r-l,1.33,s-n);
   const [yardWest,yardEast,,yardEnd]=sportsYard[1];
   grass(yardWest,yardEast,yardEnd,16);
-  const [left,right,near]=rainCourt.plot, far=rainCourt.oldWalkZ;
+  const [left,right,near]=marketSite.bounds(rainCourt.plot), far=rainCourt.oldWalkZ;
   grass(yardWest,landscape.west,16,near);
   grass(yardWest,left,near,far);
   grass(right,landscape.west,near,far);
@@ -403,7 +412,6 @@ export function trailMeshes(){
   drawShoreRoute((vertices,color)=>surface(list,vertices,color));
   drawCampusWay((vertices,color)=>surface(list,vertices,color));
   drawCenterWay((vertices,color)=>surface(list,vertices,color));
-  buildRainCourt(b,(vertices,color)=>surface(list,vertices,color));
   drawPlazaParallax((vertices,color)=>surface(list,vertices,color));
   buildCampusReading(b,(vertices,color)=>surface(list,vertices,color));
   return list;

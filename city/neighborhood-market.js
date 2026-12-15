@@ -1,13 +1,22 @@
 // Fictional two-stall learning stop. One paved branch, its original way back.
-export const market=Object.freeze({cx:12.85,cz:34.30,entry:[12.85,37.45],sign:[13.56,1.68,37.12],
-  plot:[11.57,14.17,32.75,37.38],stalls:[[11.58,12.07,33.31,34.03],[13.59,14.15,32.95,33.81]]});
+import {marketSite} from './architecture/sites.js';
+export const market=Object.freeze({cx:marketSite.origin[0],cz:marketSite.origin[1],
+  entry:marketSite.entrances.market.slice(0,2),sign:marketSite.sign,plot:marketSite.plot,stalls:marketSite.stalls});
 const inBox=(x,z,[a,b,c,d])=>x>=a&&x<=b&&z>=c&&z<=d;
-const post=[13.58,13.73,37.02,37.19];
-export const marketBlocked=(x,z)=>market.stalls.some(b=>inBox(x,z,b))||inBox(x,z,post);
+const [px,,pz]=market.sign;
+const post=[px+.02,px+.17,pz-.1,pz+.07];
+const goods=[...market.stalls,...marketSite.stores,marketSite.baskets,marketSite.planter];
+export function marketBlocked(x,z){
+  if(marketSite.shifted)[x,z]=marketSite.local(x,z);
+  return goods.some(([l,r,n,f])=>x>=l-.093&&x<=r+.093&&z>=n-.075&&z<=f+.075)
+    ||marketSite.posts.some(([u,v])=>Math.abs(u-x)<.149&&Math.abs(v-z)<.149)
+    ||inBox(x,z,post);
+}
 export function marketAt(x,z){
+  if(marketSite.shifted)[x,z]=marketSite.local(x,z);
   if(Math.abs(x-market.cx)<=.64&&z>=33.82&&z<=34.71)return 'hub';
-  if(inBox(x,z,[11.45,14.28,32.72,37.50]))return 'entry';
-  return inBox(x,z,[7.20,13.30,37.21,39.03])?'approach':'';
+  if(inBox(x,z,[11.45,14.28,32.69,40.179]))return 'entry';
+  return inBox(x,z,[6.727,13.30,37.17,42.293])?'approach':'';
 }
 const notes=Object.freeze({
   approach:'從橘白雨棚前往東，見「市場」六角牌後轉入小巷。',
@@ -39,21 +48,7 @@ function belt(out,a,b,half,y){
 export function buildNeighborhoodMarket(b,surface){
   const [xmin,xmax,zmin,zmax]=market.plot;
   b.box(paving,(xmin+xmax)/2,-.007,(zmin+zmax)/2,xmax-xmin,.018,zmax-zmin);
-  for(const [i,[a,c,f,g]] of market.stalls.entries()){
-    const x=(a+c)/2,z=(f+g)/2,w=c-a,d=g-f;
-    const canopy=i?0x7b7754:0x985443, tray=i?0x96572d:0x5d6938;
-    for(const dz of [-1,1]){
-      b.box(steel,x,.45,z+dz*(d*.44),w*.84,.90,.055);
-      b.box(steel,x+w*.35,.97,z+dz*(d*.44),.045,1.94,.045);
-    }
-    b.box(cream,x,.80,z,w,.09,d);
-    for(let j=0;j<4;j++)b.box(j%2?cream:canopy,x-w/2+(j+.5)*w/4,1.93,z,w/4,.06,d);
-    b.box(canopy,x+(i?-1:1)*w*.43,1.81,z,.065,.19,d);
-    for(const dz of [-.24,0,.24]){
-      b.box(tray,x,.892,z+dz*d,w*.62,.12,d*.20);
-      for(const dx of [-.12,.12])b.ball(i?0xe48f3c:0x9db75f,x+dx*w,.971,z+dz*d,.08,.10,.08);
-    }
-  }
+  // Produce, timber canopies, vendors and working scales stream as one market.
   const floor=(x,z)=>[x,.022,z], back=[], branches=[], hub=[];
   hex(hub,market.cx,market.cz,.39,floor,.32);
   for(const [a,c] of [[[12.47,34.12],[12.02,33.9]],[[13.23,34.12],[13.59,33.62]]])belt(branches,a,c,.036,.023);
@@ -64,7 +59,7 @@ export function buildNeighborhoodMarket(b,surface){
   surface(hub,steel);surface(branches,stallLine);surface(back,exit);
   // Face the original sidewalk and the branch; not a freestanding obstacle on the aisle.
   const [sx,sy,sz]=market.sign, a=Math.SQRT1_2;
-  b.box(steel,13.655,.50,37.105,.15,1,.17);
+  b.box(steel,sx+.095,.50,sz-.015,.15,1,.17);
   b.box(steel,sx,sy,sz,1.38,.57,.083,0,-Math.PI/4,0);
   b.box(steel,sx+.04,1.22,sz-.017,.09,.46,.09);
   const face=(x,y)=>[sx+a*x-a*.049,sy+y,sz+a*x+a*.049];

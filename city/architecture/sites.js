@@ -85,10 +85,10 @@ export function defineSite({id,origin,position,heading=0,scale=1,parent,...plan}
 // requires connecting its public approaches as well.
 export const frontage=defineSite({
   id:'frontage',origin:[-15,37],position:[-15,37],heading:0,scale:1,
-  footprint:[-43.05,14.75,29.16,45.07],
+  footprint:[-44.88,14.75,28.36,45.07],
   plots:[[-41.52,14.5,31,44.2]],
-  road:[[-43.05,-19.3,38.71,43.79],[-19.3,14.75,38.71,42.905]],
-  sidewalks:[[-40.75,14.75,37.465,39.335],[-43.05,-19.3,43.79,45.07],[-19.3,14.75,42.905,44.195]],
+  road:[[-44.88,-19.3,38.71,43.79],[-19.3,14.75,38.71,42.905]],
+  sidewalks:[[-44.88,14.75,37.465,39.335],[-44.88,-19.3,43.79,45.07],[-19.3,14.75,42.905,44.195]],
   centreline:41,verge:[-41,16,31.8,41.8],crossing:[-19.3,-16.7,30.805,39.245]
 });
 
@@ -121,12 +121,33 @@ export const mall=defineSite({
   ]
 });
 
-export const sites=[fire,mall];
+export const civic=defineSite({
+  id:'civic',parent:frontage,origin:[-38.17,34.5],position:[-38.17,34.5],heading:0,scale:1,
+  footprint:[-44.67,-34.97,28.36,37.35],approach:[-44.676,-34.468,28.36,43.275],
+  hall:[-38.17,6.4,5.7,0x32649b],enclosure:[-41.13,-35.21,28.60,37.11],
+  entrances:{'police-station':[-38.17,42.886,0,.115]},
+  openings:[[-41.38,0,36.95,-34.94,3.43,37.792],[-41.61,0,29.15,-40.97,3,30.85],
+    [-41.61,.86,31.62,-40.97,3.1,37.44],[-35.29,.86,31.62,-34.77,3.1,37.44]],
+  roof:5.148,roofs:[[-45,-41.414,31,38,3.29]]
+});
+// A viewpoint on the existing clothing-shop route, with its own terrain
+// and two stalls. No second learning record or standalone scene.
+export const marketSite=defineSite({
+  id:'market',parent:frontage,origin:[12.85,34.3],position:[12.85,34.3],heading:0,scale:1,
+  footprint:[11.51,14.35,30.25,37.38],approach:[11.349,14.35,30.25,40.179],lane:[12.032,13.639,37.21,40.179],
+  entrances:{market:[12.865,39.985,0,.068]},roof:3.851,roofs:[[11.23,14.67,29.98,32.625,1.995]],
+  plot:[11.57,14.17,32.75,37.38],sign:[14.132,1.688,37.158],
+  posts:[11.537,14.214].flatMap(x=>[32.785,35.228,37.233].map(z=>[x,z])),
+  baskets:[11.475,11.949,35.519,36.924],planter:[13.826,14.301,35.557,36.897],
+  stores:[[11.671,12.109,31.914,32.766],[13.635,14.196,31.981,32.766]],
+  stalls:[[11.58,12.101,32.887,34.953],[13.566,14.15,32.909,34.915]]
+});
+export const sites=[fire,mall,civic,marketSite];
 export const siteFor=new Map(sites.flatMap(s=>Object.keys(s.entrances).map(id=>[id,s])));
 export const street={
   road:frontage.road,sidewalks:frontage.sidewalks,
   walkable:[...frontage.plots,...frontage.road,...frontage.sidewalks],
-  water:[[fire,-22.72,38.284],[frontage,-36.321,38.272],[mall,-14.988,38.318],[mall,4.964,38.399]],
-  staging:[[frontage,-37.93,39.91],[mall,-12.28,39.965],[mall,7.95,39.938]]
+  water:[[fire,-22.72,38.284],[civic,-36.321,38.272],[mall,-14.988,38.318],[mall,4.964,38.399]],
+  staging:[[civic,-37.93,39.91],[mall,-12.28,39.965],[mall,7.95,39.938]]
 };
 export const placedPoint=([site,x,z])=>site?site.world(x,z):[x,z];

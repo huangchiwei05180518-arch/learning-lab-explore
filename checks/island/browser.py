@@ -20,7 +20,7 @@ PREFIX = '/learning-lab-explore/'
 RESOURCE = 'island:residency'
 GUIDE = '#building-visit'
 USE = '#building-use'
-STREETS = {'fire': 'fire-station', 'mall': 'shopping-centre'}
+STREETS = {'fire':'fire-station','mall':'shopping-centre','civic':'police-station','market':'market'}
 
 
 class LocalPages(http.server.BaseHTTPRequestHandler):
@@ -120,6 +120,18 @@ def choose(page, place, block=None):
     settle(page)
 
 
+def arrive(page, place, block):
+    if place == 'market':
+        choose(page,'clothing-shop','mall')
+        assert page.locator(USE).get_attribute('data-equipment')=='marketWalk'
+        act(page,'e')
+        page.wait_for_function("document.querySelector('#building-visit').innerText==='到入口取籃'")
+        assert '?place=clothing-shop' in page.url
+        settle(page)
+    else:
+        choose(page,place,block)
+
+
 def settle(page):
     page.evaluate("new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(()=>done())))")
 
@@ -143,9 +155,11 @@ def transferred(files):
             'decoded': sum(r['decoded'] for r in files)}
 
 
-def check_budget(browser, url, width, dpr=1):
+def check_budget(browser, url, width, dpr=1, only=None):
     errors = []
     for block, place in STREETS.items():
+        if only and place not in only:
+            continue
         page = new_page(browser, url, width, errors, dpr)
         page.wait_for_load_state('networkidle')
         limits = page.evaluate("import('./city/architecture/resources.js').then(m=>m.limits)")
@@ -153,6 +167,7 @@ def check_budget(browser, url, width, dpr=1):
         start = transferred(baseline)
         assert start['gzip'] <= limits['initial'], start
         assert not any('/firehouse.js' in r['url'] or '/mall.js' in r['url']
+                       or '/civic.js' in r['url'] or '/market.js' in r['url']
                        or '/studio.js' in r['url'] for r in baseline)
         assert not any(r['lod'] == 'near' for r in page.evaluate(
             "performance.getEntriesByName('island:residency').at(-1).detail"))
@@ -172,7 +187,7 @@ def check_budget(browser, url, width, dpr=1):
             if not i:
                 print(json.dumps({'width': width, 'dpr': dpr, 'block': block,
                      'initial': start, 'added': delta, 'resident': size,
-                     'files': [r['url'] for r in current[count:]]}, ensure_ascii=False), flush=True)
+                     'files': current[count:]}, ensure_ascii=False), flush=True)
             else:
                 assert delta['gzip'] == 0, ('reloaded', current[count:])
             if block == 'mall':
@@ -248,6 +263,8 @@ def capture(page, dest, name):
 # Expected public stops and equipment, independent from the runtime guide.
 TOURS = {
     'fire-station': ('fire', 20, {4:'water', 5:'shutter'}),
+    'police-station': ('civic', 15, {1:'queue',4:'parcel',5:'crossing',7:'dispatch',9:'kit',11:'communityLight'}),
+    'market': ('market',8,{1:'basket',3:'bag',4:'weigh',5:'stock',6:'inlet'}),
     'shopping-centre': ('mall', 8, {2:'book', 4:'lift', 7:'projector', 8:'music'}),
     'cinema': ('mall', 7, {1:'ticket', 2:'corn', 5:'projector', 6:'music'}),
     'clothing-shop': ('mall', 5, {2:'stitch', 3:'brew', 4:'brew'}),
@@ -283,7 +300,7 @@ def check_walks(browser, url, width, dpr, dest, only=None):
     for place,(block,count,devices) in TOURS.items():
         if only and place not in only:
             continue
-        choose(page, place, block)
+        arrive(page, place, block)
         page.locator('#viewer').scroll_into_view_if_needed()
         capture(page,dest,f'{width}-{place}-00')
         visible_controls(page)
@@ -300,6 +317,10 @@ def check_walks(browser, url, width, dpr, dest, only=None):
         if place == 'cinema':
             assert page.evaluate('live.sounds') == 0, 'audio escaped the theatre'
             assert page.locator('#location').inner_text() == '商場共用走廊'
+        if place == 'market':
+            assert 6.5 < pose(page)['x'] < 9.72 and page.url.endswith('?place=clothing-shop')
+        if place == 'police-station':
+            assert page.locator('#location').inner_text()=='警察局'
         if place == 'fire-station':
             assert pose(page)['z'] > 39
         plaza(page)
@@ -329,6 +350,28 @@ def check_recovery(browser, url, width, dpr, dest):
     assert page.locator('#city-place-title').inner_text() == '電影院'
     page.locator('button[aria-label="關閉觀察選單"]').click()
     print(width, 'shared door, observe, progress, return OK', flush=True)
+    for place,title,key in [('market','鄰里市場','basket'),('police-station','警察局','queue')]:
+        page.goto(url+'?place='+place)
+        page.locator(GUIDE).wait_for(state='visible')
+        settle(page)
+        assert page.locator('#location').inner_text()==title, place
+        entry=pose(page)
+        follow(page)
+        exercise(page,key)
+        saved=pose(page),page.locator(USE).inner_text()
+        page.locator('#city-place-toggle').click()
+        assert page.locator('#city-place-title').inner_text()==title,place
+        page.locator('button[aria-label="關閉觀察選單"]').click()
+        assert saved==(pose(page),page.locator(USE).inner_text()),place
+        page.locator('#return-to-entry').click()
+        assert entry==pose(page) and page.url.endswith('?place='+place)
+        # Leave the street, free the module and return via the same map
+        # without losing the previous device setting in this session.
+        plaza(page)
+        choose(page,place,'market' if place=='market' else 'civic')
+        follow(page)
+        assert saved==(pose(page),page.locator(USE).inner_text()),place
+    print(width,'market shortcut, civic door, retained equipment and reading OK',flush=True)
     page.goto(url+'?exhibit=fire-station')
     page.locator('#city-place-controls').wait_for(state='visible')
     assert '望火樓' in page.locator('#city-place-controls').inner_text()
@@ -427,7 +470,7 @@ def main():
         executable = os.getenv('CHROMIUM') or shutil.which('chromium')
         with p.chromium.launch(headless=True, executable_path=executable, args=flags) as browser:
             if args.suite=='budget':
-                check_budget(browser, url, args.width, args.dpr)
+                check_budget(browser, url, args.width, args.dpr, args.only)
             elif args.suite=='recovery':
                 check_recovery(browser,url,args.width,args.dpr,args.captures)
             elif args.suite=='walks':

@@ -321,6 +321,12 @@ body:has(.scene.scene-expanded){overflow:hidden}
 
 /* The walking cue occupies normal flow, leaving every overlay button clear. */
 #campus-wayfinding{font-size:.9rem;line-height:1.45;color:#173d36}
+@media(max-width:700px){
+  #campus-wayfinding.market-note{min-height:calc(2.9em + 11px);font-size:.84rem;padding-inline:11px}
+}
+@media(max-width:350px){
+  #campus-wayfinding.market-note{font-size:.8rem;padding-inline:8px}
+}
 
 .lab-comparison-legend:not([hidden]){display:flex;gap:.65rem;flex-wrap:wrap;list-style:none;margin:0;padding:0;font-size:.84rem;color:#29483e}
 @media(max-width:500px){.lab-group{flex-wrap:wrap}.lab-comparison-legend:not([hidden]){width:100%;gap:.25rem .6rem}}

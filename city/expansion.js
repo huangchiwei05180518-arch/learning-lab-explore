@@ -2,8 +2,8 @@ import {hospitalLobby} from './hospital-lobby.js?v=city-hospital-lobby-1';
 import {fireLookoutAlt,fireLookoutFallback} from './fire-lookout.js?v=island-streets-1';
 import {readingArticle,readingFallback} from './campus-reading.js?v=city-campus-reading-1-sign-1';
 import {plazaParallaxFallback} from './plaza-parallax.js?v=city-plaza-parallax-1-copy-1';
-import {courtFallback} from './rain-court.js?v=city-rain-court-1';
-import {marketFallback} from './neighborhood-market.js?v=city-neighborhood-market-1';
+import {courtFallback,courtNote} from './rain-court.js?v=city-rain-court-1';
+import {marketFallback,marketNote} from './neighborhood-market.js?v=city-neighborhood-market-1';
 import {districts, districtById, featuredDistricts, layoutObservationPins} from './districts.js?v=island-streets-1';
 import {cityReading,element} from './reading.js?v=estuary-pilot';
 import {createWaferUI} from './wafer-line-ui.js?v=city-shared-batch-1';
@@ -110,6 +110,7 @@ export function createCityExpansion({go,showDialog,getEngine,observationEntry,in
   for(const name of new Set(districts.map(place=>place.districtGroup).filter(Boolean))){
     const group=element('section',null,{class:'city-map-group'}), destinations=row();
     destinations.append(...districts.filter(place=>place.districtGroup===name).map(place=>visit(place.name,place.id)));
+    if(name===districtById.get('clothing-shop').districtGroup)destinations.append(visit('鄰里市場','market'));
     group.append(element('h3',name),destinations);mapContent.append(group);
   }
   for(const [name,filter] of regionGroups){
@@ -450,7 +451,8 @@ export function createCityExpansion({go,showDialog,getEngine,observationEntry,in
   function sync(state,inLab){
     const district=state.district||'';
     const cinemaFallback=state.mode==='still'&&district==='cinema';
-    const key=cinemaFallback?'cinema:still-upper':district;
+    const marketView=district==='clothing-shop'&&(state.market==='entry'||state.market==='hub'||!!state.court);
+    const key=marketView?'market':cinemaFallback?'cinema:still-upper':district;
     if(key!==initialized){
       initialized=key;location=district;
       if(menu==='place')closeMenu();
@@ -473,7 +475,7 @@ export function createCityExpansion({go,showDialog,getEngine,observationEntry,in
     mapToggle.hidden=inLab||!!activeStudy||transitAboard;
     if(featuredMap)featuredMap.hidden=mapToggle.hidden;
     resumeWalk.hidden=mapToggle.hidden||!getEngine()||state.mode!=='walk'||state.flying||place?.id!=='old-taichung-station';
-    const observingCourt=state.court==='observe';
+    const observingCourt=state.court==='observe'&&!marketView;
     placeToggle.hidden=mapToggle.hidden||!place||state.flying||observingCourt;
     if(mapToggle.hidden||(menu==='place'&&placeToggle.hidden))closeMenu();
     pins.hidden=!place||!!activeStudy||inLab||state.flying;
@@ -484,11 +486,17 @@ export function createCityExpansion({go,showDialog,getEngine,observationEntry,in
       action.setAttribute('aria-controls','city-place-controls');
       action.setAttribute('aria-expanded',String(menu==='place'));
       if(!action.hidden)action.textContent=place.id==='power-hall'?(state.mode==='still'?'看電力教學':powerReady?'看電力展示':'看入站路線'):place.id==='wafer-hall'?(waferStation?'操作 '+waferStation.i+'｜'+waferStation.name:state.mode==='still'?'操作圖文教學產線':'看入館路線'):place.id==='passenger-pier'?'看棧橋路線':place.metro?'看站內指引':place.id==='old-taichung-station'?'觀察舊臺中車站'
+        :marketView?'看鄰里市場'
         :state.indoors==='cinema-upper'?'看二樓電影院'
         :cinemaFallback?'看電影院・2樓'
         :state.indoors==='cinema-stairs'?'看樓梯路線'
         :state.indoors==='mall-passage'?'看共用走廊'
         :state.indoors||state.civicRoom?'看'+place.name+'室內':'看'+place.name+'入口';
+      if(marketView){
+        localTitle.textContent=state.court==='observe'?'市場後小院':'鄰里市場';
+        localNote.textContent=state.mode==='still'?'市場在服飾店旁，這裡可讀圖文指引。'
+          :courtNote(state.court)||marketNote(state.market);
+      }
       if(place.id==='cinema')localNote.textContent=state.indoors==='cinema-upper'
         ?'沿原樓梯回到一樓售票大廳，也可以走二樓迴廊到中庭電梯。'
         :cinemaFallback?'這張圖是二樓放映區。可用下方的「回購物中心一樓」回到大廳圖文。'

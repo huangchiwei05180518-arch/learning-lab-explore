@@ -8,6 +8,12 @@ import {courtCrosses} from '../../city/rain-court.js';
 import {mallWalkElevation,validMallElevation} from '../../city/mall-stairs.js';
 import {fireAdvance,units,pullOut,waterPoints,fireWalls,turnoutSequence,
   incidentStaging,rollDoors,vehicleAt,doorwayOccupied,fireFloorValid} from '../../city/architecture/fire-plan.js';
+import {civicCar} from '../../city/architecture/civic-car.js';
+import {civicVehicle,serviceCarAt,servicePost,civicDeparture,carHome,dutyAnchors} from '../../city/architecture/civic-plan.js';
+import {marketDuty,fixtureAt as marketControl} from '../../city/architecture/market.js';
+import {civic,marketSite,frontage} from '../../city/architecture/sites.js';
+import {market} from '../../city/neighborhood-market.js';
+import {rainCourt} from '../../city/rain-court.js';
 import {fireEngine} from '../../city/architecture/fire-engine.js';
 import {createEquipment,fixtureAt} from '../../city/architecture/equipment.js';
 import {walks,pathTo,createVisit,indoorFloor} from '../../city/architecture/visits.js';
@@ -24,9 +30,10 @@ function advance(x,z,y,tx,tz){
 
 const origin={
   'mall-balcony':[-9.254,33.601,2.55],
+  market:[...market.entry,0],
   cafe:[2.23,34.884,0]
 };
-const required={'fire-station':'消防局','shopping-centre':'購物中心',cinema:'電影院','clothing-shop':'服飾店'};
+const required={'police-station':'警察局','fire-station':'消防局','shopping-centre':'購物中心',cinema:'電影院','clothing-shop':'服飾店'};
 for(const [id,name] of Object.entries(required)){
   const record=districtById.get(id);
   assert.equal(record.name,name);
@@ -34,7 +41,12 @@ for(const [id,name] of Object.entries(required)){
 }
 
 let reached=0;
-for(const walk of walks){
+const local=[];
+for(const b of blocks.filter(b=>b.preview)){
+  const module=await b.load();
+  local.push(...(module.walks||[]));
+}
+for(const walk of [...walks,...local]){
   const [x,z,elevation=0]=origin[walk.id]??districtById.get(walk.id).entry.slice(0,2);
   const current={x,z,elevation,yaw:0,pitch:0,mode:'walk'};
   assert.ok(walk.near(current),walk.id+' entry does not reach the visit control');
@@ -111,6 +123,15 @@ for(const [x,z] of waterPoints)assert.equal(canWalk(x,z),false);
 for(const [x,z] of incidentStaging)assert.equal(canWalk(x,z),true,'incident approach inaccessible');
 assert.equal(new Set(turnoutSequence.map(a=>a[0])).size,turnoutSequence.length);
 
+// The contact decal is painted light on the road outside the body.
+// Include mirrors, lights, wheels and every other child in swept bounds.
+function bodyBounds(root){
+  const decal=root.getObjectByName('contact'),body=new T.Box3();
+  assert.equal(decal.parent,root);
+  assert.ok(decal.material.transparent&&!decal.material.depthWrite);
+  for(const part of root.children)if(part!==decal)body.expandByObject(part,true);
+  return body.translate(root.position.clone().negate());
+}
 let sweeps=0;
 for(const unit of units){
   const {x,z,id}=unit;
@@ -133,7 +154,7 @@ for(const unit of units){
   root.updateMatrixWorld(true);
   const rays=new T.Raycaster(eye.getWorldPosition(new T.Vector3()),new T.Vector3(0,0,1));
   assert.equal(rays.intersectObject(root,true).length,0,id+' driver view blocked');
-  const body=new T.Box3().setFromObject(root,true).translate(root.position.clone().negate());
+  const body=bodyBounds(root);
   assert.ok(body.min.y>=-.001,'tyre below road');
   assert.ok(body.max.y+.115<(id==='water'?2.437:2.795),id+' too tall');
   assert.ok(body.max.x<Math.min(x-unit.door[0],unit.door[1]-x),id+' too wide');
@@ -171,13 +192,73 @@ for(const unit of units){
   rig.setPose(home);
 }
 
+// Test the actual community-service vehicle, including mirrors. A transparent
+// windscreen is allowed to cross the ray between the seat and the road.
+{
+  const car=civicCar(),{root,hubs,eye}=car;
+  root.updateMatrixWorld(true);
+  assert.equal(hubs.filter(w=>w.steers).length,2);
+  assert.equal(hubs.length,4);
+  for(const slope of [-.12,0,.05]){
+    const ray=new T.Raycaster(eye.getWorldPosition(new T.Vector3()),new T.Vector3(0,slope,1).normalize());
+    assert.equal(ray.intersectObject(root,true).filter(h=>!h.object.material.transparent).length,0);
+  }
+  const body=bodyBounds(root);
+  assert.ok(body.min.y>=-.001&&body.max.y+.094<2.498);
+  const {x,z}=carHome;
+  assert.ok(serviceCarAt(x+body.max.x,z,0)&&serviceCarAt(x,z+body.max.z,0));
+  const barriers=[...hazards,[-41.37,-34.97,civic.footprint[2],37.35],
+    ...servicePost.slice(2).map(z=>[servicePost[0],servicePost[1],z-.075,z+.075]),
+    [-49,frontage.road[0][0],31,43.79],[-44.88,-19.3,43.79,45.07]];
+  for(let i=-220;i<=440;i++){
+    const next=civicDeparture(i/220);
+    for(const barrier of barriers){
+      assert.ok(!overlap(next,body,barrier,.036),'service car at '+i+' crossed '+barrier);
+    }
+    car.setPose(next);
+    assert.ok(serviceCarAt(next.x,next.z));
+  }
+  assert.equal(canWalk(x,z),true);
+  assert.equal(canWalk(civicVehicle.x,civicVehicle.z),false);
+  car.setPose(carHome);
+  car.steering(.37);car.roll(1.6);
+  for(const w of hubs){
+    assert.ok(w.hub.rotation.x>0);
+    assert.equal(!!w.knuckle.rotation.y,w.steers);
+  }
+  car.lights(true);car.sound(true);
+  assert.ok(car.beacon.visible&&car.siren.userData.enabled);
+  car.sound(false);car.lights(false);
+  sweeps++;
+}
+assert.equal(canWalk(...market.entry),true);
+for(const [yaw,key] of [[Math.PI/2,'bag'],[-Math.PI/2,'weigh']]){
+  assert.equal(marketControl({x:market.cx,z:market.cz,elevation:0,yaw})?.[0],key,'prompt on wrong stall');
+}
+assert.equal(canWalk(...rainCourt.inlet),false,'walked into the basin');
+assert.equal(canWalk(market.cx,market.cz),true,'covered the original hexagon');
+for(const [x,z] of marketSite.posts)assert.equal(canWalk(x,z),false,'walked through a post');
+for(const [l,r,n,f] of [...marketSite.stalls,...marketSite.stores,marketSite.baskets,marketSite.planter]){
+  assert.equal(canWalk((l+r)/2,(n+f)/2),false,'walked through a market fixture');
+}
+assert.ok(canWalk(-37.729,31.739)&&canWalk(-41.27,30.109),'public doorway blocked');
+assert.ok(!canWalk(-39.01,31.739)&&!canWalk(-41.27,29.048),'passed through civic wall');
+
 // Exercise the exact near/far builders without a DOM, including disposal
 // of private buffers and survival of shared material instances.
 for(const block of blocks.filter(b=>b.preview)){
-  const build=await block.load(),pieces=[];
+  const mod=await block.load(),build=mod.build||mod,pieces=[];
   for(const _ of build(pieces)){/* drain the frame-sized batches */}
   const group=batchMeshes(pieces);
   assert.ok(sceneBytes(group).total<limits.resident);
+  if(block.site===civic||block.site===marketSite){
+    const anchors=block.site===civic?dutyAnchors:marketDuty;
+    const duty=group.getObjectByName(block.site===civic?'community-duty':'market-duty');
+    assert.equal(new Set(anchors.map(a=>a[0])).size,anchors.length);
+    for(const [key,x,y,z] of anchors){
+      assert.deepEqual(duty.getObjectByName(key).position.toArray(),[x,y,z]);
+    }
+  }
   const disposed=new Set(),pooled=new Set(),geometries=new Set();
   group.traverse(m=>{
     if(!m.isMesh)return;

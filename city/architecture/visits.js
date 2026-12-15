@@ -143,10 +143,10 @@ export function pathTo(place,walk,stop,advance){
   return [];
 }
 
-export function createVisit(place,button,advance){
+export function createVisit(place,button,advance,local){
   let walk,step=0,route=null,blocked=false;
   function sync(enabled=true){
-    const next=enabled&&place.mode==='walk'&&!place.flying?route?walk:walks.find(w=>w.near(place)):null;
+    const next=enabled&&place.mode==='walk'&&!place.flying?route?walk:(local?.(place)||walks.find(w=>w.near(place))):null;
     if(walk!==next){
       walk=next;route=null;step=0;blocked=false;
       if(walk?.id==='cinema'&&place.elevation>0)step=place.elevation<2.55?3:4;
@@ -161,7 +161,8 @@ export function createVisit(place,button,advance){
   function cancel(){
     if(route||blocked){route=null;blocked=false;sync();}
   }
-  function start(){
+  function start(approach){
+    if(approach){walk=approach;step=0;route=null;blocked=false;}
     if(!walk)return;
     if(route){cancel();return;}
     const nodes=pathTo(place,walk,walk.stops[step],advance);

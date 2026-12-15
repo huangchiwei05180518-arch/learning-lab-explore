@@ -199,10 +199,10 @@ export function studio(list,x=0,y=0,z=0){
   }
   // A low-opacity pane. All panes in a section use one shared material,
   // with real street geometry visible on either side.
-  function pane(x,y,z,w,h,yaw=0,color=0x86bcce){
+  function pane(x,y,z,w,h,yaw=0,color=0x86bcce,tilt=0){
     const saved=layer;
     layer=glass;
-    emit(sheet,color,x,y,z,w,h,1,rotation(0,yaw,0));
+    emit(sheet,color,x,y,z,w,h,1,rotation(tilt,yaw,0));
     layer=saved;
   }
   function detail(draw){

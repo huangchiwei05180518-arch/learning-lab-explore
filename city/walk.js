@@ -1,4 +1,4 @@
-import {fire,mall} from './architecture/sites.js';
+import {fire,mall,civic,marketSite} from './architecture/sites.js';
 import {fireFloorValid,fireLevelAt} from './architecture/fire-plan.js';
 import {contains,inLift} from './architecture/mall-plan.js';
 import {createEquipment} from './architecture/equipment.js';
@@ -10,7 +10,7 @@ import {chargePower,shootingWindow} from '../packages/sports-hall/v2/shot-contro
 import {stationIndoorAt} from './taichung-station.js?v=city-taichung-2-public-interiors-1';
 import {hospitalInteriorAt} from './hospital-lobby.js?v=city-hospital-lobby-1';
 import {campIndoorAt} from './camp-exhibition.js?v=city-camp-indoors-1';
-import {civicRoomAt} from './civic-rooms.js?v=island-streets-1';
+import {civicRoomAt,civicInteriorLabel} from './civic-rooms.js?v=island-streets-1';
 import {waferStationAt,waferStationById} from './wafer-equipment.js?v=city-wafer-line-1-probe-compact-1';
 import {museumShadowEntry,museumShadowStage} from './museum-shadow.js?v=city-museum-shadow-1';
 import {fireLookoutAt} from './fire-lookout.js?v=island-streets-1';
@@ -48,13 +48,17 @@ import {softwareRenderer} from './software.js?v=island-streets-1';
 
 export function startWalk(canvas, onChange, onLost, {cards=new Map(),onProjection=()=>{},onPose=()=>{},fixedExperiment=false}={}) {
   const campus=batchedCampus();
-  const context=canvas.getContext('webgl2',{antialias:true,alpha:false,powerPreference:'low-power'});
+  // A high-density touch screen already renders at more than one sample
+  // per CSS pixel. Avoid a second multisampled framebuffer on top of it.
+  const denseTouch=devicePixelRatio>=1.5&&matchMedia('(pointer: coarse)').matches;
+  const context=canvas.getContext('webgl2',{antialias:!denseTouch,alpha:false,powerPreference:'low-power'});
   const renderer=context?new T.WebGLRenderer({canvas,context}):softwareRenderer(canvas,campus);
   const restingRatio=Math.min(devicePixelRatio||1,1.65);
   let slowFrames=0,reduced=false;
   if(context){
     renderer.setPixelRatio(restingRatio);
-    renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;
+    renderer.shadowMap.enabled=true;
+    renderer.shadowMap.type=denseTouch?T.BasicShadowMap:T.PCFSoftShadowMap;
   }
   const scene=new T.Scene(), camera=new T.PerspectiveCamera(48,1,.08,300);
   const air=new T.Color(0xcadbd2), airFog=new T.Color(0xd3ded4);
@@ -131,7 +135,7 @@ export function startWalk(canvas, onChange, onLost, {cards=new Map(),onProjectio
     return h===0&&!isWalkable(tx,tz)?null:h;
   }
   const useButton=viewer.querySelector('#building-use');
-  const equipment=createEquipment(place,useButton,refresh);
+  const equipment=createEquipment(place,useButton,refresh,p=>blocks.fixtureAt(p));
   const common=sceneBytes([campus,car,van,trails,street,ground],!context);
   function measure(phase,id){
     const detail=[{id:'island',lod:'base',...common},...blocks.sizes()];
@@ -159,11 +163,16 @@ export function startWalk(canvas, onChange, onLost, {cards=new Map(),onProjectio
     if(disposed||paused||labView||inTransit()||useButton?.hidden)return;
     canvas.focus({preventScroll:true});visit.cancel();
     keys.clear();tapKey='';lastTime=0;
-    equipment.use();notify();
+    if(useButton.dataset.equipment==='marketWalk'){
+      visit.start({via:[mall.world(8,38.355),marketSite.world(11.881,38.382)],
+        stops:[['沿街去市場',...marketSite.pose(marketSite.entrances.market)]]});
+      refresh();
+    }else equipment.use();
+    notify();
   }
   useButton?.addEventListener('click',operate);
   const guide=viewer.querySelector('#building-visit');
-  const visit=createVisit(place,guide,indoorAdvance);
+  const visit=createVisit(place,guide,indoorAdvance,blocks.walkAt);
   function follow(){
     if(disposed||paused||labView||inTransit()||guide?.hidden||equipment.riding)return;
     canvas.focus({preventScroll:true});
@@ -174,13 +183,13 @@ export function startWalk(canvas, onChange, onLost, {cards=new Map(),onProjectio
   // An enclosed view cannot see the rest of the island through solid walls.
   // Keep neighbouring streets alive whenever a real opening is in the frustum.
   const volume=(x,y,z,X,Y,Z)=>new T.Box3(new T.Vector3(x,y,z),new T.Vector3(X,Y,Z));
-  const openings={fire:fire.portals(volume),mall:mall.portals(volume)};
+  const openings={fire:fire.portals(volume),mall:mall.portals(volume),civic:civic.portals(volume)};
   const projection=new T.Matrix4(),frustum=new T.Frustum();
   function enclosure(){
     if(place.mode!=='walk'||place.flying||labView||inTransit())return '';
     const {x,z,elevation}=mall.locate(place);
     if(elevation===2.55&&x>-2.718&&x<1.497&&z<36.488&&z>32.61)return 'cinema';
-    const wing=fire.within(place.x,place.z,fire.enclosure)?'fire':contains(x,z,mall.enclosure)?'mall':'';
+    const wing=fire.within(place.x,place.z,fire.enclosure)?'fire':civic.within(place.x,place.z,civic.enclosure)?'civic':contains(x,z,mall.enclosure)?'mall':'';
     if(!wing||wing==='fire'&&elevation>0)return '';
     frustum.setFromProjectionMatrix(projection.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse));
     return openings[wing].some(o=>frustum.intersectsBox(o))?'':wing;
@@ -192,7 +201,7 @@ export function startWalk(canvas, onChange, onLost, {cards=new Map(),onProjectio
     // The ground-floor bay doors and shop windows open to the south. The
     // campus is behind a solid rear wall throughout these rooms.
     const streetRoom=place.mode==='walk'&&!place.flying&&place.elevation===0&&
-      (fire.within(place.x,place.z,fire.footprint,-.166)||mall.within(place.x,place.z,mall.enclosure));
+      (fire.within(place.x,place.z,fire.footprint,-.166)||mall.within(place.x,place.z,mall.enclosure)||civic.within(place.x,place.z,civic.enclosure));
     campus.visible=trails.visible=car.visible=!inside&&!streetRoom;
     const revision=blocks.update(place,inside,camera);
     const nearby=inside?[]:districts.filter(district=>!streamedPlaces.has(district.id)&&(overviewMode
@@ -266,6 +275,7 @@ export function startWalk(canvas, onChange, onLost, {cards=new Map(),onProjectio
     const [mx,mz]=mall.local(place.x,place.z);
     return {sportsCharging:shotStart!==null,sports:onFoot?sportsZone(place.x,place.z,place.elevation):'',sportsAction:onFoot?sportsAction(place.x,place.z,place.elevation):'',rail,shuttle:ride,museumShadow,waferStation:district?.id==='wafer-hall'&&!place.flying?waferStationAt(place.x,place.z):'',stationIndoor:onFoot&&stationIndoorAt(place.x,place.z),hospital:onFoot&&hospitalInteriorAt(place.x,place.z),campIndoor:onFoot?campIndoorAt(place.x,place.z):'',fireLookout:place.mode==='walk'&&!place.flying&&!rail?.aboard&&!ride?.aboard?fireLookoutAt(place.x,place.z):'',readingNook:place.mode==='walk'&&!place.flying&&!rail?.aboard&&!ride?.aboard?readingAt(place.x,place.z):'',parallax:place.mode==='walk'&&!place.flying&&!rail?.aboard&&!ride?.aboard?plazaParallaxAt(place.x,place.z):'',court:place.mode==='walk'&&!place.flying&&!rail?.aboard&&!ride?.aboard?courtAt(place.x,place.z):'',market:place.mode==='walk'&&!place.flying&&!rail?.aboard&&!ride?.aboard?marketAt(place.x,place.z):'',publicRest:place.mode==='walk'&&!place.flying&&!rail?.aboard&&!ride?.aboard?forecourtRestAt(place.x,place.z):'',centerWay:place.mode==='walk'&&!place.flying&&!rail?.aboard&&!ride?.aboard?centerWayAt(place.x,place.z):'',campusWay:place.mode==='walk'&&!place.flying&&!rail?.aboard&&!ride?.aboard?campusWayAt(place.x,place.z):'',shoreRoute:place.mode==='walk'&&!place.flying?shoreRouteStage(place.x,place.z):'',power:place.mode==='walk'&&!place.flying?powerStage(place.x,place.z):'',wafer:place.mode==='walk'&&!place.flying?waferStage(place.x,place.z):'',pier:place.mode==='walk'&&!place.flying?pierStage(place.x,place.z):'',aviation:district?.id==='aviation-terminal'&&!place.flying?(landsideIndoor(place.x,place.z)?'landside':aviationCheckpoint(place.x,place.z)):'',hall:place.mode==='overview'?'plaza':hall,near:near?hall:null,mode:place.mode,district:rail?.aboard?(rail.phase==='arrived'?rail.to:rail.at):district?.id,
       civicRoom:onFoot?civicRoomAt(place.x,place.z):'',
+      civicZone:onFoot?civicInteriorLabel(place.x,place.z):'',
       fireZone:onFoot?fireLevelAt(...fire.local(place.x,place.z),place.elevation):'',
       liftStop:onFoot&&inLift(mx,mz),
       indoors:place.mode==='walk'&&!place.flying?(cinemaVerticalZone(mx,mz,place.elevation)||mallRoomAt(place.x,place.z)):null,
@@ -283,7 +293,8 @@ export function startWalk(canvas, onChange, onLost, {cards=new Map(),onProjectio
       if(status&&label.textContent!==copy)label.textContent=copy;
       retry.hidden=status!=='failed';
     }
-    visit.sync(ready&&!equipment.riding);
+    const crossing=status==='loading'&&visit.moving&&!paused&&!disposed&&!inTransit()&&!labView;
+    visit.sync((ready||crossing)&&!equipment.riding);
     equipment.sync(ready&&place.mode==='walk'&&!place.flying,visit.moving);
     onChange(state());
   }
@@ -486,7 +497,7 @@ export function startWalk(canvas, onChange, onLost, {cards=new Map(),onProjectio
     notify();
   }
   function roofAt(x,z){
-    return fire.roofAt(x,z)||mall.roofAt(x,z)||sportsSkyFloor(x,z);
+    return fire.roofAt(x,z)||mall.roofAt(x,z)||civic.roofAt(x,z)||marketSite.roofAt(x,z)||sportsSkyFloor(x,z);
   }
   function flyHere(x,z){
     const roof=roofAt(x,z);
@@ -564,7 +575,10 @@ export function startWalk(canvas, onChange, onLost, {cards=new Map(),onProjectio
     else if(id==='museum-shadow'){Object.assign(place,{mode:'walk',...museumShadowEntry});}
     else if(id==='sports'){Object.assign(place,{mode:'walk',...sportsDoor});}
     else if(halls[id]){Object.assign(place,{mode:'walk',x:halls[id].x,z:-2.22,yaw:0,pitch:id==='physics'?-.06:.12});}
-    else if(districtById.has(id)){
+    else if(id==='market'){
+      const [x,z,yaw,pitch]=marketSite.pose(marketSite.entrances.market);
+      Object.assign(place,{mode:'walk',x,z,yaw,pitch});
+    }else if(districtById.has(id)){
       const [x,z,yaw,pitch]=districtById.get(id).entry;Object.assign(place,{mode:'walk',x,z,yaw,pitch});
     }
     canvas.hidden=false;

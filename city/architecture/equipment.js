@@ -25,10 +25,11 @@ export function fixtureAt(place){
   if(till.reach('corn',x,z))return ['corn','裝爆米花','取走爆米花'];
   if(cafe.reach('brew',x,z))return ['brew','沖咖啡','取走咖啡'];
   if(sewingBench.reach('stitch',x,z))return ['stitch','車縫布料','換一塊布'];
+  if(contains(x,z,[6.487,9.721,37.381,42.168]))return ['marketWalk','沿街去市場'];
   return null;
 }
 
-export function createEquipment(place,button,refresh){
+export function createEquipment(place,button,refresh,local){
   const values=new Map([['projector',true]]);
   const parts=new Set();
   let ride=null,sound=null,fixture=null,shutter=null;
@@ -53,7 +54,7 @@ export function createEquipment(place,button,refresh){
     values.set('music',true);
   }
   function sync(enabled,moving=false){
-    fixture=enabled&&!ride&&!moving&&!shutter?fixtureAt(place):null;
+    fixture=enabled&&!ride&&!moving&&!shutter?(local?.(place)||fixtureAt(place)):null;
     if(!enabled||!inTheatre(...mall.local(place.x,place.z),place.elevation)||!values.get('projector'))quiet();
     if(fixture?.[0]==='music'&&(!values.get('projector')||!(globalThis.AudioContext||globalThis.webkitAudioContext)))fixture=null;
     if(!button)return;
