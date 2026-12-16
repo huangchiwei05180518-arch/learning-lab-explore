@@ -37,9 +37,9 @@ export function cityReading({body,title,hall,dialog,back,close,showDialog,cards,
     back.hidden=!stack.length;dialog.scrollTop=previous.scroll;
     (previous.focus?.isConnected?previous.focus:close).focus({preventScroll:true});
   };
-  dialog.addEventListener('close',()=>{
+  function reset(){
     ++request;stack.length=0;back.hidden=true;
-  });
+  }
   function link(label,href){
     return element('a',label,{href,target:'_blank',rel:'noopener noreferrer'});
   }
@@ -254,5 +254,5 @@ export function cityReading({body,title,hall,dialog,back,close,showDialog,cards,
     }
     body.append(list);
   }
-  return {card,article,topic};
+  return {card,article,topic,reset};
 }

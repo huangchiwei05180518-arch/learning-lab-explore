@@ -934,6 +934,7 @@ export function createCityExpansion({go,showDialog,getEngine,observationEntry,in
   }
   action.onclick=()=>activatePlace();
   return {cards,sync,project,openObservation,leave,syncOnStudyChange,closeMenu,
+    resetReading:reading.reset,
     openObservatory(){return enter('space').then(stage=>stage?.open('ground'));},
     openLabArticle(trigger){return reading.article('quantum-probability-amplitude.html#add-then-square',trigger,'物理實驗樓・雙縫實驗');},
     openLabCard(trigger){return reading.card('quantum-interference',trigger,'物理實驗樓・雙縫實驗');},

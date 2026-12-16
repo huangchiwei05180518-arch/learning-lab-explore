@@ -711,6 +711,85 @@ def memory(b,url,w,dest,cycles=3):
     finally:p.context.close()
 
 
+def rapid(b,url,w,dest):
+    """Force a queued close to arrive after the next article has opened."""
+    errors=[];pending={}
+    p=new_page(b,url+'?place=observatory',w,errors,2 if w==390 else 1,
+               height={320:568,390:844,568:320}.get(w,959))
+    q=p.locator
+    report=dict(width=w,height=p.viewport_size['height'],passed=False,errors=errors)
+    def hold(r):
+        pending[r.request.url.split('/')[-1]]=r
+    def reopen(n):
+        # Two DOM control activations in one task deterministically put the
+        # second dialog ahead of the first close event. No state is assigned.
+        assert p.evaluate("""async n=>{
+            const d=document.querySelector('#exhibit');
+            const closed=new Promise(resolve=>d.addEventListener('close',()=>resolve(d.open),{once:true}));
+            document.querySelector('#close-exhibit').click();
+            document.querySelectorAll('.or-read button')[n].click();
+            return await closed;
+        }""",n)
+        settle(p)
+        assert q('#exhibit[open].city-resource-dialog').count()
+        assert q('#city-reader-back').is_hidden()
+        assert q('#close-exhibit').evaluate('el=>document.activeElement===el')
+    def release(topic):
+        with p.expect_request_finished(lambda r:r.url.endswith('/'+topic)):
+            pending.pop(topic).continue_()
+        settle(p)
+    try:
+        ready(p,'sky');view(p)
+        start=pose(p);menu(p);clock(p,REF)
+        op(p,'bodies');op(p,'mars');stable(p)
+        report['before']=canvas_hash(p)
+        op(p,'more')
+        # Keep routing active until both overlapping responses finish.
+        p.route('**/{mars,moon}.html',hold)
+        press(p,'.or-read button:first-child')
+        q('#exhibit[open] #exhibit-body [role=status]').wait_for()
+        with p.expect_request(lambda r:r.url.endswith('/moon.html')):reopen(1)
+        q('#exhibit[open] #exhibit-body [role=status]').wait_for()
+        assert set(pending)=={'mars.html','moon.html'}
+        save(p,dest,'waiting')
+        release('moon.html')
+        q('#exhibit[open] .city-article').wait_for()
+        release('mars.html')
+        title=q('#exhibit-title').inner_text()
+        assert '月面' in title and '月面' in q('.city-article').inner_text()
+        report['afterLateMars']=title
+        image=q('#exhibit-body .city-article img[src$="/moon-interior.webp"]')
+        image.evaluate("el=>el.scrollIntoView({block:'center',behavior:'instant'})")
+        image.evaluate('el=>el.decode()')
+        save(p,dest,'moon')
+        if touch(p):image.tap()
+        else:image.locator('..').press('Enter')
+        q('#city-reader-back').wait_for()
+        q('#exhibit-body img').evaluate('el=>el.decode()')
+        save(p,dest,'enlarged')
+        reopen(0)
+        q('#exhibit[open] .city-article').wait_for()
+        report['afterImage']=q('#exhibit-title').inner_text()
+        assert '火星' in report['afterImage'] and '火星' in q('.city-article').inner_text()
+        save(p,dest,'mars')
+        press(p,'#close-exhibit')
+        q('#exhibit').wait_for(state='hidden')
+        settle(p);op(p,'dismiss')
+        check(p);save(p,dest,'restored')
+        report['after']=canvas_hash(p)
+        assert report['after']==report['before']
+        press(p,LEAVE);street(p)
+        assert pose(p)==start and not errors
+        report['passed']=True
+        print('PASS late close, reversed responses, enlarged photo, rapid reopen',w,flush=True)
+    except BaseException:
+        save(p,dest,'rapid-failure')
+        print('FAIL rapid',w,errors,q('#exhibit').inner_text()[:120],list(pending),flush=True)
+        raise
+    finally:
+        p.context.close();write(dest,f'{w}-rapid.json',report)
+
+
 def surface_luma(p):
     # Only sample a square inscribed inside Mars. A clock, a label or
     # subpixel rounding on the limb cannot make a stationary globe pass.
@@ -971,7 +1050,7 @@ def pace(b,url,w,dest):
         p.context.close();write(dest,f'{w}-pace.json',result)
 
 if __name__=='__main__':
-    cases={f.__name__:f for f in [tour,arrival,reader,sizes,memory,fallback,layouts,pace]}
+    cases={f.__name__:f for f in [tour,arrival,reader,rapid,sizes,memory,fallback,layouts,pace]}
     ap=argparse.ArgumentParser(description=__doc__)
     ap.add_argument('--out',type=Path,required=True)
     ap.add_argument('--only',choices=list(cases))

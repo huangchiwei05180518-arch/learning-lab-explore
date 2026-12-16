@@ -662,6 +662,9 @@ function openDialog(id){
   if(id==='physics')physicsDisplay();else museumDisplay();
 }
 function showDialog(id,title,trigger,hall=''){
+  // HTMLDialogElement.close() hides the dialog synchronously, but its
+  // close event may run after the next lesson has already opened.
+  if(activeExhibit&&!dialog.open)releaseExhibit();
   activeExhibit=id;opener=trigger;
   dialog.classList.toggle('lab-reader-dialog',id==='reader');
   dialog.classList.toggle('lab-capture-dialog',id==='screenshot');
@@ -801,15 +804,21 @@ if(sportsGuide){
 biaPin.onclick=()=>{if(state.sportsAction==='bia')openBodyComposition(biaPin);else biaLook.click();};
 readingOpen.onclick=()=>{if(!readingDock.hidden&&!dialog.open)expansion.openCampusReading(readingOpen);};
 closeExhibit.onclick=()=>dialog.close();
-dialog.addEventListener('close',()=>{
+function releaseExhibit(){
+  expansion.resetReading();
   clearRibbonTrace?.();clearRibbonTrace=null;
   const wasShadow=dialog.classList.contains('city-shadow-dialog');
   clearShadowPuppet?.();clearShadowPuppet=null;
   if(activeExhibit==='screenshot'||activeExhibit==='reader'||activeExhibit==='resource')body.replaceChildren();
   dialog.classList.remove('lab-reader-dialog','lab-capture-dialog','city-resource-dialog');
   dialog.classList.remove('city-shadow-dialog');
-  activeExhibit='';engine?.pause(expansion.active);
+  activeExhibit='';
   if(wasShadow)showState(state);
+}
+dialog.addEventListener('close',()=>{
+  if(dialog.open||!activeExhibit)return;
+  releaseExhibit();
+  engine?.pause(expansion.active);
   const returnFocus=cameraMode||engine||!state.near?opener:nearButton;
   returnFocus?.focus({preventScroll:true});
 });
