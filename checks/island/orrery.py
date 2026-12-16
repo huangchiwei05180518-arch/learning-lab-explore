@@ -1223,8 +1223,14 @@ def search(b,url,w,dest):
         press(p,LEAVE)
         ready(p,'sky');street(p)
         assert '?place=observatory' in p.url or '&place=observatory' in p.url
+        data['onDeck']=p.evaluate("document.activeElement.id")
+        assert data['onDeck']=='world',data['onDeck']
         save(p,dest,'deck')
-        press(p,'#plaza')
+        if not touch(p):
+            p.keyboard.press('Tab')
+            assert p.evaluate("document.activeElement.id")=='plaza'
+            p.keyboard.press('Enter')
+        else:press(p,'#plaza')
         p.wait_for_function("()=>document.querySelector('#location').innerText==='中央廣場'")
         save(p,dest,'plaza')
         press(p,'[data-experiment-search-return]')

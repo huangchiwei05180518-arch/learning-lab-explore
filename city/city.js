@@ -901,7 +901,9 @@ else if(saved?.mode==='still' && rooms[saved.hall])showState({mode:'still',hall:
     }else if(initialLab&&!interacted){
       go('physics');openExhibit('physics');
     }else if(initialExhibit==='studySolar'&&!interacted){
-      go('observatory');expansion.openAtFixture(initialExhibit);
+      // A deep link has no walk-up trigger. The temporary place button
+      // disappears when the deck finishes loading. Resume on the walk.
+      go('observatory');expansion.openAtFixture(initialExhibit,engine?canvas:undefined);
     }else if(initialExhibit==='observatory-sky'&&!interacted){
       // Let walkers see and operate the same physical instrument as normal arrivals.
       go('observatory');
