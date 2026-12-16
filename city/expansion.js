@@ -829,7 +829,10 @@ export function createCityExpansion({go,showDialog,getEngine,observationEntry,in
     onState();
     if(returnFocus&&(wasSky||wasFlight)&&!document.fullscreenElement){
       if(scopeScroll!=null)window.scrollTo({top:scopeScroll,behavior:'instant'});
-      if(viewer.getBoundingClientRect().bottom<100||viewer.getBoundingClientRect().top>100)
+      // An inline observation menu can scroll the location and fullscreen
+      // control offscreen before entry. Keep an unobstructed view in place.
+      const {top,bottom}=viewer.getBoundingClientRect();
+      if(top<0||top>100||bottom<100)
         viewer.scrollIntoView({block:'start',behavior:'instant'});
     }
     scopeScroll=undefined;

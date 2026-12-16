@@ -278,6 +278,7 @@ def tour(b,url,w,dest,h=0):
         p.wait_for_function("document.querySelector('#location').innerText==='中央廣場'")
         assert not q('.or-ui').count() and not q('#city-scene.orrery-active').count()
         settle(p);save(p,dest,'home')
+        data['plaza']=check_header(p)
         data['cls']=p.evaluate('live.cls')
         data['shifts']=p.evaluate('shifts')
         assert p.evaluate("performance.getEntriesByType('navigation').length===1")
@@ -291,6 +292,19 @@ def tour(b,url,w,dest,h=0):
         write(dest,f'{w}-tour.json',data)
         p.context.close()
 
+
+def check_header(p):
+    """Read the viewport before another tap or focus can scroll a clipped header back."""
+    settle(p)
+    header=p.evaluate("""()=>Object.fromEntries(['#location','#scene-fullscreen'].map(id=>{
+       const el=document.querySelector(id),r=el.getBoundingClientRect();
+       return [id,{top:r.top,bottom:r.bottom,width:r.width,height:r.height,
+         hit:el.matches('button')?el.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2)):null}];
+    }))""")
+    for r in header.values():
+        assert r['height']>0 and r['top']>=-.5 and r['bottom']<=p.viewport_size['height']+.5,header
+    assert header['#scene-fullscreen']['hit'],header
+    return header
 
 def arrival(b,url,w,dest):
     """Hold the real near module at the map entrance, then release it."""
@@ -319,7 +333,20 @@ def arrival(b,url,w,dest):
         after=measure()
         save(p,dest,'ready')
         shift=max(abs(x-y) for name in before for x,y in zip(before[name],after[name]))
-        write(dest,f'{w}-arrival.json',dict(width=w,ready=after,pending=before,maxChange=shift,realPhone=None))
+        # Opening the observation drawer below the walking view can scroll
+        # its heading out of sight. Exercise this before approaching the desk.
+        menu(p)
+        press(p,LEAVE)
+        q(GUIDE).wait_for()
+        settle(p);save(p,dest,'menu-return')
+        back=check_header(p)
+        street(p)
+        press(p,'#plaza')
+        q('#location:text-is("中央廣場")').wait_for()
+        settle(p);save(p,dest,'plaza')
+        home=check_header(p)
+        write(dest,f'{w}-arrival.json',dict(width=w,ready=after,pending=before,maxChange=shift,
+              street=back,plaza=home,realPhone=None))
         assert not errors and shift<1,(errors,before,after)
         print('PASS held arrival',w,shift,flush=True)
     finally:p.context.close()
