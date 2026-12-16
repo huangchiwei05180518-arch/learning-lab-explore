@@ -38,7 +38,13 @@
   color:var(--or-ink);background:var(--or-gold);border-color:var(--or-gold)
 }
 .orrery-active #viewer .or-ui #or-bodies{color:var(--tone);min-width:7em}
-#or-bodies::after{content:'⌄';padding-left:6px;vertical-align:2px;line-height:1}
+/* Draw the disclosure mark even on systems without a matching symbol font. */
+#or-bodies::after{
+  content:'';display:inline-block;box-sizing:border-box;width:.51em;height:.51em;
+  margin:0 .14em .25em .55em;vertical-align:middle;
+  border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg)
+}
+#or-bodies[aria-expanded=true]::after{transform:rotate(225deg);margin-bottom:-.25em}
 .or-ui :is(#or-bodies,.or-picker button)::before{
   content:'';display:inline-block;width:.65em;height:.65em;vertical-align:1px;
   margin-right:7px;border-radius:50%;background:var(--tone);box-shadow:inset -2px -2px #081b2b44

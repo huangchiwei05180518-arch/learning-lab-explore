@@ -1,6 +1,22 @@
 (()=>{'use strict';
 const {normalize,compact,match,sectionHit,snippet,highlightRanges,broaderMatch,suggestTerms}=window.LabSearchCore;
 const all=unifiedSearchItems.map(r=>r.type==='article'?{...r,sections:knowledgeArticleSections[r.href]||[]}:r);
+// A walk-up instrument in the existing observatory. Project its equipment
+// link here without changing the lab experiment or duplicating its lesson.
+const observatory=all.find(r=>r.id==='city-observatory-sky');
+if(observatory&&!all.some(r=>r.id==='studySolar')){
+  const {type,topic,href}=observatory;
+  const instrument=new URL(href,location.href);
+  const id='studySolar';
+  instrument.searchParams.set('exhibit',id);
+  instrument.searchParams.delete('view');
+  all.splice(all.indexOf(observatory)+1,0,{
+    id,type,topic,href:instrument.href,name:'太陽系模型',
+    aliases:['八大行星','行星模型','太陽系儀','土星環','觀月台','真比例模式','看得見模式','行星軌道'],
+    summary:'在知識島嶼的觀月台近看土星環，切換真比例，改日期比較八大行星的位置。',
+    src:'city/orrery/saturn.jpg',credit:'本站模型畫面・非實拍'
+  });
+}
 const $=s=>document.querySelector(s),labels={all:'全部',article:'文章',card:'知識卡',interactive:'場景與實驗',scene:'場景',experiment:'實驗',guide:'探索導覽',concept:'觀念',series:'專題'};
 const typeHelp=$('.result-help'),typeSummary=typeHelp.querySelector('summary');
 const typeNotes=typeHelp.querySelector('p').textContent.split(/[；。]/).filter(Boolean);
@@ -219,6 +235,7 @@ function appendPreview(item,li,meta,useThumbnail=false){
   }
   img.alt='';
   img.loading='lazy';
+  if(item.id==='studySolar'){img.width=526;img.height=266;}
   const guide=item.type==='guide'&&guidePreviews.get(item.src);
   const cover=useThumbnail&&(item.type==='series'||item.type==='article')&&searchCovers.get(item.src);
   const illustration=guide||cover;

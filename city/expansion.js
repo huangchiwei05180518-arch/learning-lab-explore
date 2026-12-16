@@ -23,7 +23,7 @@ const studyModules={
   flight:()=>import('./flight/mission.min.js?v=island-lift-1'),
   space:async()=>{
     const {spaceStudy,createIslandSky}=await (skyAttempt?
-      import('./sky-study.min.js?v=island-planets-2&retry='+skyAttempt):
+      import('./sky-study.min.js?v=island-planets-3&retry='+skyAttempt):
       import('./sky-study.min.js?v=island-lift-1'));
     return {spaceStudy:options=>spaceStudy({...options,createIslandSky})};
   }

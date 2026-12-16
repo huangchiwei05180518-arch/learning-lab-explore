@@ -1049,8 +1049,115 @@ def pace(b,url,w,dest):
         result['cls']=p.evaluate('live.cls')
         p.context.close();write(dest,f'{w}-pace.json',result)
 
+def search(b,url,w,dest):
+    """The equipment shortcut belongs to an experiment, never a second article."""
+    from observatory import make_page
+    from urllib.parse import urlparse,parse_qs
+    errors=[]
+    p=make_page(b,w,errors)
+    h={320:568,390:844,568:320}.get(w,959)
+    p.set_viewport_size(dict(width=w,height=h))
+    q=p.locator
+    result='#found-experiment-studySolar'
+    scope='#found-experiment-city-observatory-sky'
+    data=dict(width=w,height=h,realPhone=None,touch=touch(p),url=url,passed=False,
+              browser=b.version,errors=errors,queries={})
+    def find(text,expected=True):
+        q('#q').fill(text)
+        q('#q').press('Enter')
+        p.wait_for_function("s=>new URL(location).searchParams.get('q')===s",arg=text)
+        settle(p)
+        assert q(result).count()==int(expected),text
+        if expected:assert q(result).inner_text()=='太陽系模型'
+        data['queries'][text]=q('#count').inner_text()
+    def arrow(opened):
+        field=q('#or-bodies')
+        assert field.get_attribute('aria-controls')=='or-drawer'
+        assert field.get_attribute('aria-expanded')==str(opened).lower()
+        css=field.evaluate("""el=>{
+           const c=getComputedStyle(el,'::after');
+           return [c.content,c.borderBottomWidth,c.borderRightWidth,c.transform,c.display]
+        }""")
+        assert css[0] in ('""',"''") and css[1:3]==['2px','2px'] and css[3]!='none',css
+        return css
+    try:
+        site=url.rsplit('/',1)[0]+'/'
+        p.goto(site+'articles.html',wait_until='domcontentloaded')
+        find('太陽系模型')
+        assert '共 1 筆' in q('#count').inner_text()
+        assert q('[data-t=all]').get_attribute('aria-pressed')=='true'
+        tile=q('li[data-key="experiment:studySolar"]')
+        tile.evaluate("el=>el.scrollIntoView({block:'center',behavior:'instant'})")
+        p.wait_for_function("()=>document.querySelector('[data-key=\"experiment:studySolar\"] img')?.naturalWidth===526")
+        settle(p)
+        assert p.evaluate('document.documentElement.scrollWidth<=innerWidth+1')
+        save(p,dest,'found')
+        for key in ('scene','article','experiment'):
+            press(p,'[data-t='+key+']')
+            assert q(result).count()==int(key=='experiment')
+        q('#topic').select_option(label='宇宙')
+        for term in ('太陽系','土星環','太陽系 模型','觀月台'):
+            find(term)
+        assert q(scope).is_visible() and 'observatory-sky' in q(scope).get_attribute('href')
+        find('北極星',False)
+        assert q(scope).inner_text()=='知識島星空望遠鏡'
+        find('太陽系模型')
+        href=q(result).get_attribute('href')
+        entry=parse_qs(urlparse(href).query)
+        assert entry['exhibit']==['studySolar'] and 'view' not in entry
+        assert entry['returnTo'][0].endswith(result)
+        data['href']=href
+        press(p,result)
+        models_ready(p)
+        assert p.url==href and '知識島嶼' in p.title()
+        assert q('#plaza').is_visible() and q(LEAVE).inner_text()=='回到原處'
+        assert q('#or-bodies').inner_text()=='土星'
+        check(p)
+        data['closed']=arrow(False)
+        save(p,dest,'model')
+        op(p,'bodies')
+        data['open']=arrow(True)
+        assert data['closed'][3]!=data['open'][3]
+        save(p,dest,'choice')
+        op(p,'uranus')
+        stable(p);check(p)
+        assert q('#or-bodies').inner_text()=='天王星'
+        assert data['closed']==arrow(False)
+        save(p,dest,'changed')
+        op(p,'more')
+        assert q('.or-drawer .city-space-tabs button:visible').count()==4
+        save(p,dest,'guide')
+        press(p,'.city-space-tabs button:nth-child(1)')
+        stage(p)
+        assert q(LEAVE).inner_text()=='離開目鏡'
+        save(p,dest,'scope')
+        press(p,LEAVE)
+        ready(p,'sky');street(p)
+        assert '?place=observatory' in p.url or '&place=observatory' in p.url
+        save(p,dest,'deck')
+        press(p,'#plaza')
+        p.wait_for_function("()=>document.querySelector('#location').innerText==='中央廣場'")
+        save(p,dest,'plaza')
+        press(p,'[data-experiment-search-return]')
+        q(result).wait_for()
+        assert urlparse(p.url).fragment==result[1:]
+        assert q('#q').input_value()=='太陽系模型' and q('[data-t=experiment]').get_attribute('aria-pressed')=='true'
+        assert q('#topic option:checked').inner_text()=='宇宙'
+        data['returnTo']=p.url
+        settle(p);save(p,dest,'return')
+        assert not errors,errors
+        data['passed']=True
+        print('PASS model search, separate filters, arrow, scope, plaza and return',w)
+    except Exception:
+        save(p,dest,'failure')
+        print(p.url,errors,p.locator('body').inner_text()[:315])
+        raise
+    finally:
+        write(dest,f'{w}-search.json',data)
+        p.context.close()
+
 if __name__=='__main__':
-    cases={f.__name__:f for f in [tour,arrival,reader,rapid,sizes,memory,fallback,layouts,pace]}
+    cases={f.__name__:f for f in [tour,arrival,reader,rapid,search,sizes,memory,fallback,layouts,pace]}
     ap=argparse.ArgumentParser(description=__doc__)
     ap.add_argument('--out',type=Path,required=True)
     ap.add_argument('--only',choices=list(cases))

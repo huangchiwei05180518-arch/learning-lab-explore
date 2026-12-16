@@ -69,10 +69,12 @@ export function panel({stage,root,control,tabs,makeButton:button,read},view,acti
   const heading=make('b','heading');heading.id='or-heading';
   const dismiss=press('dismiss','收起',()=>show(''));
   const drawer=row('drawer',row('bar',heading,dismiss),pickView,clockView,guide);
-  drawer.hidden=true;drawer.setAttribute('role','region');drawer.setAttribute('aria-labelledby',heading.id);
+  drawer.id='or-drawer';drawer.setAttribute('role','region');drawer.setAttribute('aria-labelledby',heading.id);
   const ui=row('ui',name,header,core,bottom,notice,drawer);
   const focus=el=>el.focus({preventScroll:true});
   const toggles={pick:['選天體',pickView,chooseBody],clock:['時間',clockView,changeClock],guide:['觀測指南',guide,more]};
+  for(const [,,opener] of Object.values(toggles))opener.setAttribute('aria-controls',drawer.id);
+  unfold('');
   stage.append(ui);
   function unfold(name,previous){
     drawer.hidden=!name;ui.classList.toggle('or-open',!!name);

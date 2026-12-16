@@ -8,7 +8,7 @@ let sheet;
 export function styles(){
   return sheet??=new Promise((ok,fail)=>{
     const link=document.createElement('link');
-    link.rel='stylesheet';link.href=new URL('./table.min.css?v=island-planets-1',import.meta.url);
+    link.rel='stylesheet';link.href=new URL('./table.min.css?v=island-planets-3',import.meta.url);
     link.onload=ok;link.onerror=()=>{sheet=null;link.remove();fail(new Error('orrery CSS'));};
     document.head.append(link);
   });

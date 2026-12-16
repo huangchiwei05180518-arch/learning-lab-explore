@@ -135,6 +135,14 @@ let engine=null,state={mode:'overview',hall:'plaza',near:null}, activeExhibit=''
 const expansion=createCityExpansion({go:visitPlace,showDialog,getEngine:()=>engine,observationEntry,initialWater,appendExperimentSearch,
   fromIsland:Boolean(observationEntry)&&cityQuery.get('ecoEntry')==='island',
   onExitSky(){
+    // A model link enters the full island. After leaving, reload at
+    // the deck, retaining the search return, not inside the instrument.
+    if(cityQuery.get('exhibit')==='studySolar'&&location.href===cityURL.href){
+      cityQuery.delete('exhibit');cityQuery.set('place','observatory');
+      history.replaceState(history.state,'',cityURL.href);
+      previousSearch=location.search;
+      return;
+    }
     if(!focused||initialExhibit!=='observatory-sky'||document.documentElement.classList.contains('lab-embed'))return;
     focused=false;
     engine?.resumeStreet();
@@ -881,6 +889,8 @@ else if(saved?.mode==='still' && rooms[saved.hall])showState({mode:'still',hall:
       else openDialog('physics');
     }else if(initialLab&&!interacted){
       go('physics');openExhibit('physics');
+    }else if(initialExhibit==='studySolar'&&!interacted){
+      go('observatory');expansion.openAtFixture(initialExhibit);
     }else if(initialExhibit==='observatory-sky'&&!interacted){
       // Let walkers see and operate the same physical instrument as normal arrivals.
       go('observatory');
