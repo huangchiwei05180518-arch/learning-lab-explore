@@ -228,7 +228,8 @@ export function createTable(options){
     if(view.close)sharpen(planets[view.index].id);
     meter(canvas.width*canvas.height);notice();
     picks=paint(ctx,planets,view,box,focus,artist,{width,height,ratio});
-    if(picks)hud.values(planets[view.index],picks.radius);
+    const current=planets[view.index];
+    if(picks)hud.values(current,picks.radius,!artist.has(current.id));
   }
   canvas.setAttribute('aria-label','太陽系模型。方向鍵轉動，0 選太陽，1 到 8 選行星，Enter 切換近看，空白鍵播放或暫停。');
   hud.update();

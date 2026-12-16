@@ -36,11 +36,13 @@ do
     python checks/island/orrery.py --out /tmp/orrery --width "$width" --only "$route"
   done
 done
+python checks/island/orrery.py --out /tmp/orrery --width 1920 --only fallback
 python checks/island/observatory.py --out /tmp/orrery-sky --width 390 --only sizes
 ```
 
 用 `--url` 指定完整正式頁網址可以重跑線上路線。`tour` 從廣場開地圖，到觀月台後按方向鍵、拖曳轉向並實際走到模型。沒有直接寫座標。`arrival` 刻意延遲觀月台近景並比較畫面、提示和目錄的位置，`layouts` 量原生與頁內全螢幕，`fallback` 擋特定檔案或中斷繪圖，`pace` 記錄各模式播放時實際更新。390 px 是 Chromium、DPR 2、SwiftShader 觸控模擬。實機與 Safari 需分別驗證。
 
+- `fallback` 在 390 和 1920 寬度分別測十種情況。故意阻擋模型程式或樣式時，先等文章載入提示，再恢復網路、檢查標題與正文、回到模型。若 WebGL 在操作途中中斷，示意球的青色經線使用同一套自轉資料，只畫出朝向鏡頭的一半。用火星中央區域的 10,000 個取樣點，檢查時間前進 6 小時有明顯變化，再調回原時間檢查復原。這個測試用來找出球面停住的問題，角度和軌道另用星曆測試。
 - `sizes` 使用新的瀏覽器環境，記錄 Navigation Timing、Resource Timing 的 `encodedBodySize` 和 `decodedBodySize`。傳輸統計排除已快取的資源和 HTTP 標頭。廣場上限 896 KiB，從廣場進觀月台開模型並近看所有行星合計 96 KiB、解碼 320 KiB，改進望遠鏡放大也從冷廣場獨立量測。不同課程照實另列。廣場不請求模型資源，直接開模型也不請求恆星表。五張較大的表面有遠近兩種解析度，其餘共用小圖。
 - `arrival` 另從入口「觀察」開模型，停住火星與月球文章回應 700 毫秒。月球首次刻意回傳不完整的 HTML，再從原地重試。比對閱讀窗和關閉鍵的尺寸、位置及關閉鍵中心是否可點。另延後火星塵旋風與月球剖面原圖，再延後載入地面望遠鏡，核對教材按鈕、視角、返回和全螢幕的位置。返回觀月台和廣場後，未捲動畫面前先核對地點與全螢幕鍵仍在視窗內。四種尺寸分別為 320×568、568×320、390×844 和 1920×959，與 `tour`、`reader` 相同。
 - `reader` 分別打開火星與地月原文，捲動到全部圖片，再逐張放大原圖、回文章與模型。使用既有 `city/reading.js` 的 `photoSizes` 載入八張預覽，維持原授權與文章網址。主動選讀的每篇和按圖展開的原圖分開記錄，先查整篇預覽小於 96 KiB，再核對各張原圖僅在點擊後才送出。閱讀前後比較同一張畫布的預乘透明度 RGBA 與原位置。

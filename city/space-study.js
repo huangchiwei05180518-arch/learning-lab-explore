@@ -306,7 +306,7 @@ export function spaceStudy({viewport,controls,reading,makeButton,focusStage,topi
     stage.dataset.modelReady='false';status.hidden=false;
     status.textContent='正在準備八大行星…';
     try{
-      const module=await instrument('./orrery/table.min.js?v=island-planets-1');
+      const module=await instrument('./orrery/table.min.js?v=island-planets-2');
       if(id!==visit)return;
       await module.styles();
       if(id!==visit)return;

@@ -108,7 +108,7 @@ export function panel({stage,root,control,tabs,makeButton:button,read},view,acti
     ui.classList.toggle('or-close',close);
     ui.classList.toggle('or-true',trueScale);
   }
-  function values(p,radius){
+  function values(p,radius,grid){
     const {close,trueScale,measure}=view;
     set(changeClock,timeValue(view.epoch).replace('T',' ')+' UTC');
     const dist=p.orbit?'距日 '+p.distance.toFixed(3)+' AU':'位於模型中心';
@@ -120,7 +120,7 @@ export function panel({stage,root,control,tabs,makeButton:button,read},view,acti
       dist+(p.period?'　公轉約 '+p.period.toLocaleString('zh-TW',{maximumFractionDigits:0})+' 天':'　直徑 '+span));
     set(instruction,view.playing?(close?'每秒 6 小時':'每秒 7 天'):
       close?(measure?(p.retrograde?'超過 90°，逆向自轉':'金色轉軸與藍色虛線的夾角'):
-        view.edge?'從環面上方約 2° 看，環像細線':'拖曳轉向 · 金線是自轉軸'):
+        view.edge?'從環面上方約 2° 看，環像細線':grid?'金線是軸 · 青線隨球轉':'拖曳轉向 · 金線是自轉軸'):
       view.inner?'水星、金星、地球、火星':'拖曳轉向 · 點天體近看');
   }
   return {core,drawer,ui,unfold,update,values,notice,run,

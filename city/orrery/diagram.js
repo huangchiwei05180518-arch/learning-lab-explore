@@ -129,6 +129,30 @@ function glow(c,x,y,r,ink){
   light.addColorStop(0,ink+'66');light.addColorStop(.364,ink+'19');light.addColorStop(1,ink+'00');
   disk(c,x,y,r,light,true);
 }
+// A lost context can leave us without any maps. Project a small rotating
+// grid from the same body frame as the textured mesh, not screen angles.
+// For the great circle u cos(t) + v sin(t), the half centred on maximum
+// camera depth is visible. This also handles a direct view of the pole.
+function grid(c,{x,y,radius:r,basis:[a,n,b]}){
+  if(r<24)return;
+  c.save();
+  function arc(u,v,accent){
+    const start=Math.atan2(v[2],u[2])-tau/4;
+    c.beginPath();
+    for(let i=0;i<=64;i++){
+      const t=start+tau*i/128,m=r*Math.cos(t),s=r*Math.sin(t);
+      c.lineTo(x+m*u[0]+s*v[0],y-m*u[1]-s*v[1]);
+    }
+    c.lineWidth=accent?3.4:1.1;c.strokeStyle='#0b274690';c.stroke();
+    if(accent){c.lineWidth=1.65;c.strokeStyle='#b5fff5';c.stroke();}
+  }
+  arc(a,b,false);
+  for(let i=1;i<=5;i++){
+    const t=i*Math.PI/5;
+    arc(a.map((k,j)=>k*Math.cos(t)+b[j]*Math.sin(t)),n,i===5);
+  }
+  c.restore();
+}
 function guide(c,p){
   // The ellipses use the same equatorial plane as the spatial mesh.
   const {x,y,radius:r,basis:[,n]}=p;
@@ -151,6 +175,7 @@ function guide(c,p){
   const light=c.createRadialGradient(x-r*.32,y-r*.39,0,x,y,r);
   light.addColorStop(0,milk);light.addColorStop(.35,p.color);light.addColorStop(1,'#364052');
   disk(c,x,y,r,light,true);
+  grid(c,p);
   rings(true);
 }
 export function paint(ctx,planets,view,box,focus,renderer,viewport){

@@ -711,6 +711,30 @@ def memory(b,url,w,dest,cycles=3):
     finally:p.context.close()
 
 
+def surface_luma(p):
+    # Only sample a square inscribed inside Mars. A clock, a label or
+    # subpixel rounding on the limb cannot make a stationary globe pass.
+    return p.locator(FIELD).evaluate("""canvas=>{
+      const rect=canvas.getBoundingClientRect(),b=document.querySelector('.or-field').getBoundingClientRect();
+      const k=canvas.width/rect.width;
+      const a=Math.floor(Math.min(b.width,b.height)*.20*k);
+      const x=Math.round((b.x+b.width/2-rect.x)*k);
+      const y=Math.round((b.y+b.height/2-rect.y)*canvas.height/rect.height);
+      // Repeated getImageData on the source can make Chromium switch
+      // to a different rasterizer between the two passes.
+      const sample=document.createElement('canvas');
+      sample.width=sample.height=2*a;
+      const ctx=sample.getContext('2d',{willReadFrequently:true});
+      ctx.drawImage(canvas,a-x,a-y);
+      const rgba=ctx.getImageData(0,0,2*a,2*a).data;
+      const samples=[];
+      for(let j=0;j<100;j++)for(let i=0;i<100;i++){
+        const u=4*(Math.floor((j+.5)*2*a/100)*2*a+Math.floor((i+.5)*2*a/100));
+        samples.push((rgba[u]+2*rgba[u+1]+rgba[u+2])>>2);
+      }
+      return samples;
+    }""")
+
 def fallback(b,url,w,dest):
     from observatory import make_page
     record=[]
@@ -786,9 +810,19 @@ def fallback(b,url,w,dest):
                 q('.city-study-detail [role=alert]').wait_for()
                 assert len(failed)==1 and '圖文備援' in q('.city-space-mode').inner_text()
                 save(p,dest,case)
-                press(p,'.city-study-detail button:text-is("讀火星為什麼是紅色的")')
-                q('#exhibit[open]').wait_for()
-                assert '火星' in q('#exhibit-title').inner_text()
+                # The dialog opens before the article request completes.
+                # Exercise both states even when all resources are local.
+                p.route('**/mars.html',lambda r:delayed.append(r),times=1)
+                with p.expect_request(lambda r:r.url.endswith('/mars.html')):
+                    press(p,'.city-study-detail button:text-is("讀火星為什麼是紅色的")')
+                q('#exhibit[open] #exhibit-body [role=status]').wait_for()
+                assert len(delayed)==1
+                save(p,dest,case+'-reading-pending')
+                delayed.pop().continue_()
+                article=q('#exhibit[open] .city-article')
+                article.wait_for()
+                assert '火星' in q('#exhibit-title').inner_text() and '火星' in article.inner_text()
+                save(p,dest,case+'-reading')
                 press(p,'#close-exhibit')
                 press(p,'.city-study-detail button:text-is("重試模型")')
                 models_ready(p)
@@ -812,11 +846,25 @@ def fallback(b,url,w,dest):
                 op(p,'bodies');op(p,'mars');stable(p)
                 clock(p,REF)
                 first=p.locator('.or-stats').inner_text()
-                start=canvas_hash(p)
+                if case=='lost':
+                    assert '青線隨球轉' in q('.or-tip').inner_text()
+                    save(p,dest,'lost-before')
+                    before=surface_luma(p)
+                else:start=canvas_hash(p)
                 clock(p,'2026-12-17T03:00')
                 assert first==p.locator('.or-stats').inner_text()
-                assert start!=canvas_hash(p)
+                if case=='lost':
+                    changed=sum(abs(a-b)>24 for a,b in zip(before,surface_luma(p)))
+                    entry['surfaceChangesPer10000']=changed
+                    assert changed>=100,entry
+                else:assert start!=canvas_hash(p)
                 save(p,dest,case+'-mars')
+                if case=='lost':
+                    clock(p,REF)
+                    residual=sum(abs(a-b)>24 for a,b in zip(before,surface_luma(p)))
+                    entry['residualPer10000']=residual
+                    assert residual<10,entry
+                    save(p,dest,'lost-restored')
                 entry['peak']=p.evaluate("performance.getEntriesByName('island:memory').at(-1)?.detail.total")
             press(p,LEAVE)
             if case!='flat':
