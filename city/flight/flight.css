@@ -121,6 +121,9 @@
   .mission-text{padding-left:9px}
 }
 @media(max-height:495px){
+  /* Keep the observation window visible without a hidden fourth row. */
+  #flight-panel .mission-stops{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+  #flight-panel .mission-stops button:last-child{grid-column:span 2}
   .mission-drawer{bottom:4px;max-height:calc(100% - 64px);padding:6px 14px 12px}
   .mission-drawer>header{top:-6px;padding:0 0 3px}
   .mission-words dl{margin-top:6px;font-size:.88rem}

@@ -53,6 +53,27 @@ def hop(p,n):
     press(p,f'#lunar-panel [data-lunar="{n}"]')
     return at(p,dict(STOPS)[n])
 
+def window_menu(p,dest):
+    # No scrolling, keyboard focus transfer or Playwright auto-scroll
+    # before the hit tests. Otherwise the last row can be out of view.
+    press(p,'#flight-jump')
+    settle(p)
+    report=p.evaluate("""()=>{const drawer=document.querySelector('#flight-panel');
+       const frame=drawer.getBoundingClientRect(),header=drawer.querySelector('header').getBoundingClientRect();
+       return {scroll:drawer.scrollTop,items:Array.from(drawer.querySelectorAll('[data-station]'),node=>{
+         const b=node.getBoundingClientRect(),hit=document.elementFromPoint(b.x+b.width/2,b.y+b.height/2);
+         return {label:node.innerText,live:node.contains(hit),y:b.y,bottom:b.bottom,
+          fits:b.top>=header.bottom-1&&b.bottom<=frame.bottom+1&&b.left>=frame.left-1&&b.right<=frame.right+1&&
+           b.width>=43&&b.height>=43&&b.bottom<innerHeight&&node.scrollWidth<=node.clientWidth+1};
+       })};
+    }""")
+    save(p,dest,'station-menu')
+    assert report['scroll']==0 and len(report['items'])==7,report
+    assert all(v['fits'] and v['live'] for v in report['items']),report
+    press(p,'#flight-panel [data-station="61"]')
+    flight.at(p,'window')
+    return report
+
 def begin(p):
     press(p,'#flight-moon')
     p.locator('#lunar').wait_for(timeout=37000)
@@ -191,7 +212,7 @@ def tour(b,url,w,dest,height=0):
         assert p.evaluate('performance.timeOrigin')==before
         from_port=pose(p)
         flight.launch(p)
-        flight.jump(p,61)
+        trace['stationMenu']=window_menu(p,dest)
         flight.shot(p,dest,'cupola')
         v=flight.frame(p)
         begin(p)
