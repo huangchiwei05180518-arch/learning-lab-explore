@@ -719,7 +719,9 @@ body:has(.scene.scene-expanded){overflow:hidden}
 .sky-active .city-study-controls{display:flex;flex-direction:column;gap:10px;padding-block:10px}
 .sky-active .city-space-tabs{order:1;border-top:1px solid var(--edge);padding-top:10px;gap:6px}
 .sky-active .city-study-detail{display:flex;gap:6px;flex-wrap:wrap}
-.city-sky-control{width:100%;max-width:100%;min-width:0;display:flex;flex-direction:column;gap:9px}
+/* Reserve the instrument rail before the sky module arrives. */
+.city-sky-control:has(>button){min-height:0}
+.city-sky-control{width:100%;max-width:100%;min-width:0;min-height:32rem;display:flex;flex-direction:column;gap:9px}
 .sky-active #city-study-controls :is(button,select,input:not([type=range])){
   font:650 .85rem/1.4 system-ui;max-width:100%;min-width:0;min-height:44px;padding:5px 10px;
   border-radius:8px;border:1px solid var(--edge);color:#f2f7fa;background:#193f50;text-align:center
@@ -795,7 +797,7 @@ body:has(.scene.scene-expanded){overflow:hidden}
   .sky-active .city-study-header{padding-block:3px}
   .sky-active .city-study-loading{font-size:.92rem}
   .sky-active .city-study-controls{padding-top:7px}
-  .city-sky-control{gap:6px}
+  .city-sky-control{gap:6px;min-height:30rem}
   .sky-day{line-height:1.35}
   .sky-active .city-sky-control p{font-size:.81rem}
   #sky-polaris{font-size:.94rem}

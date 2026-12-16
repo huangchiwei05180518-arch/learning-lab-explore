@@ -345,10 +345,65 @@ def delayed_reader(p,dest):
         delta=max(abs(x-y) for k in before for x,y in zip(before[k],after[k]))
         rows.append(dict(topic=topic,pending=before,ready=after,retry=retry,maxChange=delta))
         assert delta<1,rows[-1]
+        # One original is narrower than the desktop dialog. The other is
+        # shorter than the usual loading message on a 320 px screen.
+        base='mars-dust-devil' if topic=='mars' else 'moon-interior'
+        photo=q(f'#exhibit-body .city-article img[src$="/{base}.webp"]')
+        photo.evaluate("e=>e.scrollIntoView({block:'center',behavior:'instant'})")
+        photo.evaluate("e=>e.decode()")
+        link=photo.locator('..')
+        href=link.get_attribute('href')
+        p.route(href,lambda r:pending.append(r),times=1)
+        with p.expect_request(lambda r:r.url==href):
+            if touch(p):photo.tap()
+            else:link.press('Enter')
+        q('#city-reader-back').wait_for()
+        loading=boxes()
+        save(p,dest,topic+'-image-waiting')
+        p.wait_for_timeout(700)
+        assert len(pending)==1
+        pending.pop().continue_()
+        q('#exhibit-body img').evaluate("e=>e.decode()")
+        shown=boxes()
+        save(p,dest,topic+'-image-ready')
+        delta=max(abs(x-y) for k in loading for x,y in zip(loading[k],shown[k]))
+        rows[-1]['image']=dict(src=href,pending=loading,ready=shown,maxChange=delta)
+        assert delta<1,rows[-1]
+        press(p,'#city-reader-back')
+        q('#exhibit[open] .city-article').wait_for()
         press(p,'#close-exhibit')
         q('#exhibit').wait_for(state='hidden')
     op(p,'dismiss')
     return rows
+
+def delayed_scope(p,dest):
+    pending=[]
+    p.route('**/sky-ground.min.js*',lambda r:pending.append(r),times=1)
+    def boxes():
+        settle(p)
+        return p.evaluate("""()=>Object.fromEntries(['.city-space-tabs','.city-study-detail>.city-resources',
+          '.city-study-return','#scene-fullscreen'].map(selector=>{
+            const r=document.querySelector(selector).getBoundingClientRect()
+            return [selector,[r.x,r.y,r.width,r.height]]
+        }))""")
+    clock(p,'2024-02-29T03:04')
+    op(p,'more')
+    with p.expect_request(lambda r:'sky-ground.min.js' in r.url):
+        press(p,'.city-space-tabs button:first-child')
+    p.locator('.city-sky-control[role=status]').wait_for()
+    before=boxes()
+    save(p,dest,'scope-pending')
+    p.wait_for_timeout(700)
+    assert len(pending)==1
+    pending.pop().continue_()
+    stage(p)
+    after=boxes()
+    save(p,dest,'scope-ready')
+    delta=max(abs(x-y) for k in before for x,y in zip(before[k],after[k]))
+    assert delta<1,(before,after)
+    press(p,'.city-space-tabs button:nth-child(3)')
+    models_ready(p)
+    return dict(pending=before,ready=after,maxChange=delta)
 
 def arrival(b,url,w,dest):
     """Hold the real near module at the map entrance, then release it."""
@@ -381,6 +436,7 @@ def arrival(b,url,w,dest):
         # its heading out of sight. Exercise this before approaching the desk.
         menu(p)
         articles=delayed_reader(p,dest)
+        scope=delayed_scope(p,dest)
         press(p,LEAVE)
         q(GUIDE).wait_for()
         settle(p);save(p,dest,'menu-return')
@@ -391,7 +447,7 @@ def arrival(b,url,w,dest):
         settle(p);save(p,dest,'plaza')
         home=check_header(p)
         write(dest,f'{w}-arrival.json',dict(width=w,ready=after,pending=before,maxChange=shift,
-              street=back,plaza=home,articles=articles,realPhone=None))
+              street=back,plaza=home,articles=articles,scope=scope,realPhone=None))
         assert not errors and shift<1,(errors,before,after)
         print('PASS held arrival',w,shift,flush=True)
     finally:p.context.close()

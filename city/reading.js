@@ -69,7 +69,13 @@ export function cityReading({body,title,hall,dialog,back,close,showDialog,cards,
     const retry=button('重新載入圖片',loadPhoto);
     box.append(status);
     const [width,height,preview]=photoSizes.get(asset.path)||[];
-    if(preview)status.style.aspectRatio=width+'/'+height;
+    // Match both the intrinsic maximum and the scaled image on small
+    // screens. A fixed loading height can move the close button twice.
+    if(preview){
+      box.style.cssText='max-width:'+width+'px;margin-inline:auto';
+      status.style.aspectRatio=width+'/'+height;
+      status.style.minHeight='0';
+    }
     let current;
     function loadPhoto(){
       const img=current=element('img',null,{alt:asset.alt||''});
