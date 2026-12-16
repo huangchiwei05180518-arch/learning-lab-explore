@@ -278,6 +278,7 @@ body:has(.scene.scene-expanded){overflow:hidden}
 .city-landmark-learning summary{cursor:pointer;min-height:38px;align-content:center;font-weight:700}
 
 /* Preserve both wings in the narrow image-only guide. */
+#view-poster[src$="/saturn.jpg"]{object-fit:contain;background:#0c2134}
 .viewer #view-poster.station-poster{object-fit:contain;background:#cadbd2}
 
 /* Keep the rail status by its action without occupying the walking pad's lane. */

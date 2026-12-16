@@ -104,8 +104,7 @@ function streetLens(place,aspect,base){
 
 export function startWalk(canvas, onChange, onLost, {cards=new Map(),onProjection=()=>{},onStudy=()=>{},fixedExperiment=false}={}) {
   const campus=batchedCampus();
-  // A high-density touch screen already renders at more than one sample
-  // per CSS pixel. Avoid a second multisampled framebuffer on top of it.
+  // Dense displays already sample multiple pixels. Skip redundant MSAA.
   const denseTouch=devicePixelRatio>=1.5&&matchMedia('(pointer: coarse)').matches;
   const context=canvas.getContext('webgl2',{antialias:!denseTouch,alpha:false,powerPreference:'low-power'});
   const renderer=context?new T.WebGLRenderer({canvas,context}):softwareRenderer(canvas,campus);
@@ -245,8 +244,7 @@ export function startWalk(canvas, onChange, onLost, {cards=new Map(),onProjectio
   const blocks=createBlocks({scene,software:!context,equipment,measure,connecting:()=>visit.links||visit.connection,refresh(){
     if(disposed)return;
     notify();
-    // A bookmarked exhibit can open its reader before the first frame.
-    // Paint the room once behind it without starting a paused animation.
+    // Draw the paused room once behind a reader opened by a bookmark.
     if(paused&&place.room)draw();else refresh();
   }});
   let inspection=null;
@@ -449,16 +447,13 @@ export function startWalk(canvas, onChange, onLost, {cards=new Map(),onProjectio
       stationZone:onFoot&&!inTransit()?stationZoneAt(place.x,place.z):'',
       flying:place.flying,canTakeOff:canTakeOff(),ocean:onFoot&&!pierIn(place.x,place.z)?oceanStage(place.x,place.z):''};
   }
-  function notify(){
-    const status=blocks.status(place);
-    const ready=!place.room&&!fixedExperiment&&!labView&&!inTransit()&&!disposed&&!paused&&!status;
+  function showLoading(status){
     if(loading){
       loading.hidden=!status||!!labView||paused||disposed||inTransit();
       if(status!=='loading')landing='';
       const pending=!loading.hidden&&status==='loading';
       loading.classList.toggle('pending',pending);
-      // On a map arrival the far silhouette may be under the camera.
-      // Keep the street visible during continuous walking and crossings.
+      // Mask a direct arrival, never a continuous crossing.
       loading.classList.toggle('landing',pending&&!!(landing||place.room)&&!visit.moving);
       if(canvas.getAttribute('aria-busy')!==String(pending))canvas.setAttribute('aria-busy',String(pending));
       const target=pending?(place.room?halls[place.room].room:landing==='sports'?'體育館':
@@ -470,6 +465,11 @@ export function startWalk(canvas, onChange, onLost, {cards=new Map(),onProjectio
       if(status&&label.textContent!==copy)label.textContent=copy;
       retry.hidden=status!=='failed';
     }
+  }
+  function notify(){
+    const status=blocks.status(place);
+    const ready=!place.room&&!fixedExperiment&&!labView&&!inTransit()&&!disposed&&!paused&&!status;
+    showLoading(status);
     const crossing=status==='loading'&&visit.moving&&!paused&&!disposed&&!inTransit()&&!labView;
     if(!paused||disposed)visit.sync((ready||crossing)&&!equipment.riding);
     equipment.sync(ready&&place.mode==='walk'&&!place.flying,visit.moving);
@@ -1116,8 +1116,11 @@ export function startWalk(canvas, onChange, onLost, {cards=new Map(),onProjectio
     pause(value,repaint=false){
       if(value&&!paused&&place.room&&blocks.status(place)==='loading')draw();
       paused=value;stop();
-      if(value)equipment.quiet();
-      else{
+      if(value){
+        equipment.quiet();
+        // A bookmarked instrument can pause before the first street frame.
+        showLoading(blocks.status(place));
+      }else{
         notify();
         // Flight has just restored the street pixel ratio. Paint before
         // the browser can present the newly cleared drawing buffer.

@@ -20,7 +20,7 @@
 - 傾角是公轉角動量與自轉角動量的夾角。金星和天王星自轉為逆向。量角時兩條軸都平行畫面，可直接讀角。太陽以黃道面為參考。側看環時保留約 2° 視角，讓零厚度環仍可辨認。素材來源見 [天文來源表](../../vendor/ASTRONOMY-SOURCES.txt)。光照、地貌經度和環厚作示意，請勿用於導航。
 - 黃銅桌依 2000-01-01 12 時 UTC 的看得見模式製作，桌牌標出時間。`city/architecture/sky-plan.js` 的 `orrery` 在 `sites.js` 的 `skyDeck` 座標內。`mount`、`footprint`、`views`、`ports` 和 `reach` 供模型、碰撞、視點與操作共用。移桌還須檢查指標朝向、視線和步道。模型本身的支架、桌面刻度和指標位置在 `sky-studio.js`，周邊轉折與地形不隨桌子移動。
 
-搜尋頁從觀月台既有實驗 `city-observatory-sky` 取用網址、類型和主題，以島內的設備 ID `studySolar` 組出入口。這個捷徑只在搜尋介面顯示，沒有另外登記文章或修改資料結構。望遠鏡原本的標題、舊網址與搜尋別名保持不變。`city/orrery/saturn.jpg` 是本模型近看土星時的遊戲畫面，時間設定為 2026 年 12 月 16 日 21 時 UTC。縮圖不在島上預載。名稱旁的展開和收合箭頭由 CSS 邊框繪出，螢幕閱讀器可讀取 `aria-expanded` 狀態。
+搜尋頁從觀月台既有實驗 `city-observatory-sky` 取用網址、類型和主題，以島內的設備 ID `studySolar` 組出入口。這個捷徑只在搜尋介面顯示，沒有另外登記文章或修改資料結構。望遠鏡原本的標題、舊網址與搜尋別名保持不變。`city/orrery/saturn.jpg` 是本模型近看土星時的遊戲畫面，時間設定為 2026 年 12 月 16 日 21 時 UTC。從搜尋直達模型時重用 8,316 B 土星預覽，不重複載入廣場圖。一般廣場入口仍用 44,652 B 的廣場原圖。名稱旁的展開和收合箭頭由 CSS 邊框繪出，螢幕閱讀器可讀取 `aria-expanded` 狀態。
 
 ## 重跑驗收
 
@@ -34,7 +34,7 @@ node checks/island/orrery.mjs --json
 python checks/island/orrery.py --out /tmp/orrery --width 390
 for width in 320 568 1920
 do
-  for route in tour arrival reader rapid search
+  for route in tour arrival reader rapid search preview
   do
     python checks/island/orrery.py --out /tmp/orrery --width "$width" --only "$route"
   done
@@ -45,7 +45,8 @@ python checks/island/observatory.py --out /tmp/orrery-sky --width 390 --only siz
 
 用 `--url` 指定完整正式頁網址可以重跑線上路線。`tour` 從廣場開地圖，到觀月台後按方向鍵、拖曳轉向並實際走到模型。沒有直接寫座標。`arrival` 刻意延遲觀月台近景並比較畫面、提示和目錄的位置，`layouts` 量原生與頁內全螢幕，`fallback` 擋特定檔案或中斷繪圖，`pace` 記錄各模式播放時實際更新。390 px 是 Chromium、DPR 2、SwiftShader 觸控模擬。實機與 Safari 需分別驗證。
 
-- `search` 在「全部」和「實驗」驗證太陽系模型，切到「場景」和「文章」檢查不混列，再用鍵盤或觸控從搜尋直達模型、展開天體清單、轉到望遠鏡、回觀月台與廣場，最後回到原篩選和關鍵字。
+- `preview` 暫停街道程式，檢查廣場和模型入口各自只讀取對應的預覽，再恢復載入。另以停用 JavaScript 的頁面核對廣場圖、雙縫與《迴帶》連結。
+- `search` 在「全部」和「實驗」驗證太陽系模型，切到「場景」和「文章」檢查不混列，再用鍵盤或觸控從搜尋直達模型、展開天體清單、切到地月軌道、銀河全景、太陽系模型和望遠鏡，檢查四個視角都已清除街區載入訊息與忙碌狀態，再回觀月台與廣場，最後回到原篩選和關鍵字。
 - `rapid` 在同一個事件循環工作中依序觸發「關閉」與下一篇文章，讓舊關閉事件確實晚到。先送回第二篇月球，再放行第一篇火星，檢查月球文章不會消失。放大月球剖面、關窗立即換回火星，檢查不殘留舊的返回鍵、模型方向與時間不變。這項是用控制項排出極短間隔的回歸測試，另有 `reader` 的一般鍵盤與觸控操作。
 - `fallback` 在 390 和 1920 寬度分別測十種情況。故意阻擋模型程式或樣式時，先等文章載入提示，再恢復網路、檢查標題與正文、回到模型。若 WebGL 在操作途中中斷，示意球的青色經線使用同一套自轉資料，只畫出朝向鏡頭的一半。用火星中央區域的 10,000 個取樣點，檢查時間前進 6 小時有明顯變化，再調回原時間檢查復原。這個測試用來找出球面停住的問題，角度和軌道另用星曆測試。
 - `sizes` 使用新的瀏覽器環境，記錄 Navigation Timing、Resource Timing 的 `encodedBodySize` 和 `decodedBodySize`。傳輸統計排除已快取的資源和 HTTP 標頭。廣場上限 896 KiB，從廣場進觀月台開模型並近看所有行星合計 96 KiB、解碼 320 KiB，改進望遠鏡放大也從冷廣場獨立量測。不同課程照實另列。廣場不請求模型資源，直接開模型也不請求恆星表。五張較大的表面有遠近兩種解析度，其餘共用小圖。

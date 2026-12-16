@@ -315,6 +315,11 @@ function showState(next){
     poster.hidden=false;canvas.hidden=true;
   }
   if(!engine){
+    if(initialExhibit==='studySolar'&&!interacted){
+      markers.hidden=true;
+      setText(locationLabel,'太陽系模型載入中…');
+      return;
+    }
     const visual=expansion.fallback;
     poster.classList.toggle('station-poster',flatGym||next.district==='school'||next.district==='library'||next.district==='hospital'||next.district?.startsWith('island-')||next.district?.startsWith('shuttle-')||next.district?.startsWith('metro-')||next.district==='aviation-terminal'||next.district==='passenger-pier'||next.district==='wafer-hall'||next.district==='power-hall');
     poster.src=flatGym?'city/gym.svg':visual?.src||'city/'+(room?room.image:'campus')+'.webp';
@@ -419,7 +424,7 @@ function remember(){
 }
 window.addEventListener('pagehide',remember);
 function getSaved(key=fallbackKey){try{return JSON.parse(sessionStorage.getItem(key));}catch{return null;}}
-const saved=getSaved();
+const saved=initialExhibit==='studySolar'?null:getSaved();
 function append(tag,copy,parent=body){const el=document.createElement(tag);if(copy)el.textContent=copy;parent.append(el);return el;}
 
 function appendExperimentSearch(exhibitId, keyword, parent=body, type='experiment'){

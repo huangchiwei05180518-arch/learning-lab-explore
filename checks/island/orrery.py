@@ -1049,6 +1049,67 @@ def pace(b,url,w,dest):
         result['cls']=p.evaluate('live.cls')
         p.context.close();write(dest,f'{w}-pace.json',result)
 
+def preview(b,url,w,dest):
+    """Hold the street engine, then inspect the real poster and original no-script routes."""
+    from observatory import make_page
+    h={320:568,390:844,568:320}.get(w,959)
+    errors=[]
+    data=dict(width=w,height=h,realPhone=None,url=url,passed=False,errors=errors)
+    for case in ('plaza','solar','plain'):
+        direct=case=='solar'
+        waiting=[]
+        path=url+('?exhibit=studySolar' if direct else '')
+        if case=='plain':
+            p=b.new_page(java_script_enabled=False,locale='zh-TW',viewport=dict(width=w,height=h))
+        else:
+            p=make_page(b,w,errors)
+            p.set_viewport_size(dict(width=w,height=h))
+            p.route('**/city/walk.js*',lambda r:waiting.append(r))
+        q=p.locator
+        try:
+            p.goto(path,wait_until='domcontentloaded')
+            if case=='plain':
+                assert q('.hall-card.physics').get_attribute('href')=='quantum.html#experiment'
+                assert q('.hall-card.museum').get_attribute('href')=='#ribbon-guide'
+                assert q('#ribbon-guide img').get_attribute('src')=='city/ribbon.webp'
+                poster=q('#viewer noscript img')
+            else:
+                q('#location').wait_for()
+                if direct:
+                    assert q('#markers').is_hidden()
+                    assert '太陽系模型' in q('#location').inner_text()
+                else:
+                    q('#markers .pin').first.wait_for()
+                poster=q('#view-poster')
+            poster.wait_for()
+            shot=poster.evaluate("""async el=>{
+                await el.decode();
+                return [el.getAttribute('src'),el.naturalWidth,el.naturalHeight];
+            }""")
+            data[case]=shot
+            assert shot==(['city/orrery/saturn.jpg',526,266] if direct else ['city/campus.webp',1400,720]),shot
+            if case!='plain':
+                resources="performance.getEntriesByType('resource').map(item=>new URL(item.name).pathname)"
+                paths=p.evaluate(resources)
+                assert not any(path.endswith(('/campus.webp' if direct else '/orrery/saturn.jpg')) for path in paths)
+                assert len(waiting)==1
+            save(p,dest,case)
+            if case!='plain':
+                waiting.pop().continue_()
+                if direct:
+                    models_ready(p);check(p)
+                    assert not any(path.endswith('/campus.webp') for path in p.evaluate(resources))
+                else:
+                    q('#world').wait_for()
+                    q('#markers .pin').first.wait_for()
+            assert not errors,errors
+            print('PASS preview',w,case,shot)
+        finally:
+            write(dest,f'{w}-preview.json',data)
+            p.context.close()
+    data['passed']=True
+    write(dest,f'{w}-preview.json',data)
+
 def search(b,url,w,dest):
     """The equipment shortcut belongs to an experiment, never a second article."""
     from observatory import make_page
@@ -1127,8 +1188,24 @@ def search(b,url,w,dest):
         op(p,'more')
         assert q('.or-drawer .city-space-tabs button:visible').count()==4
         save(p,dest,'guide')
-        press(p,'.city-space-tabs button:nth-child(1)')
-        stage(p)
+        # A direct link can pause the walk while its landing is pending.
+        # Exercise views without the orrery's higher stacking order.
+        data['instruments']={}
+        for index,key in [(2,'phase'),(4,'galaxy'),(3,'solar'),(1,'scope')]:
+            tab='.city-space-tabs button:nth-child('+str(index)+')'
+            press(p,tab)
+            if key=='scope':stage(p)
+            else:models_ready(p)
+            assert q(tab).get_attribute('aria-pressed')=='true'
+            state=p.evaluate("""()=>{
+              const banner=document.querySelector('#street-load');
+              return [banner.hidden,banner.classList.contains('pending'),
+                banner.classList.contains('landing'),document.querySelector('#world').getAttribute('aria-busy')];
+            }""")
+            data['instruments'][key]=state
+            assert state==[True,False,False,'false'],(key,state)
+            if key=='solar':op(p,'more')
+            if key in ('phase','galaxy'):save(p,dest,key)
         assert q(LEAVE).inner_text()=='離開目鏡'
         save(p,dest,'scope')
         press(p,LEAVE)
@@ -1157,7 +1234,7 @@ def search(b,url,w,dest):
         p.context.close()
 
 if __name__=='__main__':
-    cases={f.__name__:f for f in [tour,arrival,reader,rapid,search,sizes,memory,fallback,layouts,pace]}
+    cases={f.__name__:f for f in [tour,arrival,reader,rapid,preview,search,sizes,memory,fallback,layouts,pace]}
     ap=argparse.ArgumentParser(description=__doc__)
     ap.add_argument('--out',type=Path,required=True)
     ap.add_argument('--only',choices=list(cases))
