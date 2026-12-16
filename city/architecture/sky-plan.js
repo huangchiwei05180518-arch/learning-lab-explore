@@ -27,6 +27,12 @@ export const log=fixture('skyLight',[a,site.floor,b,c],[-1.242,1.242,-.949,.414]
   ports:{'sky-log':[-.667,1.09,.26],'sky-red':[.749,1.267,.12]},
   actions:{skyLight:[-1.48,1.48,.44,2.621]},views:[[.019,1.89,.003,-.165]]
 });
+// The instrument occupies its own plinth on the south side of the west
+// approach. A visitor can stand in front of it without blocking the lane.
+export const orrery=fixture('studySolar',[-6.103,site.floor,2.179,Math.PI],[-.898,.898,-.898,.898],{
+  ports:{'orrery-sun':[0,1.352,0],'orrery-dial':[0,.887,.862]},
+  actions:{studySolar:[-1.678,1.678,.944,3.298]},views:[[0,2.19,0,-.23]]
+});
 export const bench=fixture('skySeat',[-2.369,0,2.49,Math.PI-.742],[-.8,.8,-.25,.249]);
 export const column=[[-3.837,-1.706],[-3.218,-2.612],[-1.847,-3.703],[-.929,-4.035]];
 export const posts=[[-4.021,-1.599],[-4.021,1.594]];
@@ -44,6 +50,7 @@ export function deckDecision(x,z){
   for(const [a,b] of posts)if(Math.hypot(a-p,b-q)<.25)return false;
   for(const [a,b] of column)if(Math.hypot(a-p,b-q)<.238)return false;
   for(const [a,b] of ends)if(Math.hypot(a-p,b-q)<.521)return false;
+  if(orrery.within(p,q,orrery.footprint,.131))return false;
   if(log.within(p,q,log.footprint,.16)||bench.within(p,q,bench.footprint,.165))return false;
   const [t,r]=telescope.local(p,q);
   if(Math.hypot(t,r)<.718||(t>=-1.413&&t<.33&&Math.abs(r)<.442))return false;

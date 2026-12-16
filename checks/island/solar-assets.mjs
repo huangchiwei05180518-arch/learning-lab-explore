@@ -100,7 +100,7 @@ function sample(id,size){
     }
   }
   emit(id,convert(target,'-size',W+'x'+H,'-depth','8','rgb:-','-resize','50%','-strip',
-    '-quality','84','-define','webp:method=6','webp:-'));
+    '-quality',['sun','mercury','earth','mars','jupiter'].includes(id)?'63':'84','-define','webp:method=6','webp:-'));
 }
 for(const id of 'earth moon sun mercury venus mars jupiter saturn uranus neptune'.split(' '))sample(id,id==='sun'||id==='mercury'?240:320);
 console.log('WebP orbit total',total);

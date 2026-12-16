@@ -415,5 +415,9 @@ export function createIslandSky({stage,redraw,makeButton,openPhase,studyAssets,d
   function pause(){
     if(playback||realTime){stop();realTime=false;refresh();}
   }
-  return {main,activate,deactivate,pause,focusMeridian,draw,pan,key,get phaseAngle(){return phaseAngle;}};
+  function setTime(epoch){
+    stop();realTime=false;date=new Date(fit(epoch,MIN,MAX));
+    rememberSky(date,site);refresh(true);
+  }
+  return {main,activate,deactivate,pause,focusMeridian,draw,pan,key,setTime,get phaseAngle(){return phaseAngle;}};
 }

@@ -1,7 +1,7 @@
 // Original open-air terrace. The Greenwich reference is the walkable
 // meridian inlay and a transit sight, not a reconstruction of a building.
 import {skyDeck as site} from './sites.js';
-import {telescope,log,bench,column,ends,posts,along,onDeck,axis,pier,ring,gap} from './sky-plan.js';
+import {telescope,log,orrery,bench,column,ends,posts,along,onDeck,axis,pier,ring,gap} from './sky-plan.js';
 import {inSight} from './fixtures.js';
 import {studio} from './studio.js';
 import {attendant} from './people.js';
@@ -14,7 +14,7 @@ const pearl=0xece8d7,salt=0xf9f4df,iron=0x294052,teal=0x0a636a,brass=0xe7aa4d,in
 const cream='#fff8dc',navy='#123441';
 const [n,s]=ends;
 const center=[0,site.floor+.04,0];
-export const duty=[...telescope.ports,...log.ports,
+export const duty=[...telescope.ports,...log.ports,...orrery.ports,
   ['meridian-north',n[0],1,n[1]],['meridian-south',s[0],1,s[1]],
   ['meridian-center',...center],['meridian-zenith',0,site.arc+.97,0]];
 export const inspect=overviewOf(site,{
@@ -26,6 +26,7 @@ const study=['studySky','操作望遠鏡'];
 export function fixtureAt(place){
   const p=site.locate(place);
   if(!onDeck(p.x,p.z))return null;
+  if(orrery.reach(orrery.id,p.x,p.z)&&inSight(p,orrery.position,.869))return [orrery.id,'操作太陽系模型'];
   if(log.reach(log.id,p.x,p.z)&&inSight(p,log.position))return [log.id,'切到紅光','切回白光'];
   if(Math.abs(p.x)<.63&&Math.abs(p.z)<3.21){
     if(inSight(p,n,.826))return ['studyNorth','沿線看北天'];
@@ -53,6 +54,59 @@ export const walks=[site.route({
     ['走回觀月步道',...site.entrances.observatory]
   ]
 })];
+
+// Fixed working model at 2000-01-01 12:00 UTC. Coordinates are the
+// plan projection of the visitor's enlarged view, in metres. A raised
+// mounting pin and a circular groove show the distance on the dial.
+export const dial=[
+  [-.044,.152,.024,0xcdbaa5],[-.206,.009,.036,0xffb15e],
+  [-.051,-.279,.042,0x41bfde],[.338,.003,.034,0xde6841],
+  [.374,-.274,.078,0xf3bd84],[.413,-.423,.055,0xffcd73],
+  [.550,.523,.046,0x77dfd5],[.465,.691,.045,0x4e8eee]
+];
+function solarTable({group,tube,box,soft,oval,sign,face}){
+  group(...orrery.mount(),()=>{
+    const post=(c,y,h,r,R=r)=>tube(c,[0,y,0],[0,h,0],r,R,40);
+    post(iron,-.24,.072,.837);
+    post(pearl,.072,.16,.79,.674);
+    post(teal,.16,.678,.54,.442);
+    post(wood,.673,.794,.525,.85);
+    post(iron,.788,.927,.874);
+    post(brass,.927,.958,.893);
+    post(ink,.958,.979,.865);
+    post(brass,.978,1.076,.111,.077);
+    post(iron,1.076,1.334,.031);
+    oval(0xffad2b,0,1.352,0,.113,.113,.113);
+    const point=(a,r)=>[Math.cos(a)*r,.983,Math.sin(a)*r];
+    for(const [x,z,r,c] of dial){
+      const t=Math.hypot(x,z),h=1.104+r*1.75;
+      for(let i=0;i<36;i++){
+        const a=tau*i/36,b=a+tau/36;
+        face(edge,point(a,t),point(b,t),point(b,t+.009),point(a,t+.009));
+      }
+      tube(brass,[0,h-.081-t*.059,0],[x,h-.081-t*.059,z],.008,.008,6);
+      tube(brass,[x,.98,z],[x,h,z],.009,.009,6);
+      oval(c,x,h,z,r,r,r);
+      if(r===.055){
+        // A continuous gap between the gold band and the ball.
+        const ring=(a,d)=>[x+.894*Math.cos(a)*d,h-.448*Math.cos(a)*d,z+Math.sin(a)*d];
+        for(let j=0;j<24;j++){
+          const a=tau*j/24,b=tau*(j+1)/24;
+          const strip=[ring(a,.072),ring(b,.072),ring(b,.118),ring(a,.118)];
+          face(brass,...strip);face(pearl,...strip.reverse());
+        }
+      }
+    }
+    for(let i=0;i<24;i++){
+      const a=tau*i/24;
+      box(brass,.869*Math.sin(a),.879,.869*Math.cos(a),.014,i%3?.036:.084,.017,0,a);
+      if(i%3===0)tube(brass,[0,.271,0],[.56*Math.sin(a),.723,.56*Math.cos(a)],.036,.018);
+    }
+    soft(brass,0,.82,.882,1.06,.359,.064,.034);
+    sign('太陽系模型',0,.888,.924,1.011,.177,0,navy,cream);
+    sign('2000.01.01  12 UTC',0,.733,.924,1.011,.132,0,navy,cream);
+  });
+}
 
 function instrument(s){
   const {tube,box,soft,oval,part,sign}=s;
@@ -231,6 +285,10 @@ function terrace({box,tube,soft,group,art,sign,face}){
   soft(iron,u,2.051,v,1.565,.675,.151,.071,0,-half);
   sign('觀月台',u-.082,2.051,v,1.427,.533,-half,navy,cream);
   sign('中央廣場',u+.082,2.051,v,1.405,.488,half,navy,cream);
+  const [a,b]=posts[1];
+  tube(teal,[a,1.063,b],[a,1.865,b],.06);
+  soft(iron,a,1.815,b,1.938,.495,.131,.058,0,-half);
+  sign('太陽系模型 →',a-.072,1.815,b,1.867,.407,-half,navy,'#ffdc8d');
   // The connecting street and the deck share a bevel-free landing.
   const x=site.entrances.observatory[0];
   box(0xe4d6b8,(x-3.73)/2,.005,0,-x-3.73,.155,2.25);
@@ -309,7 +367,7 @@ export function* build(list){
   const ground=studio(list,0,0,0,53);
   terrace(ground);meridian(ground);ground.finish();yield;
   const room=studio(list,0,0,0,58);
-  shelter(room);logbook(room);room.finish();yield;
+  shelter(room);logbook(room);solarTable(room);room.finish();yield;
   const scope=studio(list,0,0,0,52);
   scope.group(...telescope.mount(),()=>instrument(scope));
   scope.finish();yield;

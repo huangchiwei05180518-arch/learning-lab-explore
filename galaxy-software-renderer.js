@@ -4,7 +4,7 @@ import {Matrix3, Vector3} from './vendor/three.module.js';
 export function createSoftwareRenderer() {
   const surface = document.createElement('canvas');
   const context = surface.getContext('2d');
-  const textures = new Map();
+  const textures = new WeakMap();
 
   function textureData(map) {
     if (textures.has(map)) return textures.get(map);
@@ -46,7 +46,8 @@ export function createSoftwareRenderer() {
   }
 
   function drawBody(target, body, view) {
-    const {id,x,y,radius,meshes,spin=0} = body;
+    const {id,x,y,radius,meshes} = body;
+    const spin=body.basis?0:(body.spin??0);
     const extent=radius*(id==='saturn'?2.4:1.06);
     const left=Math.max(0,x-extent), top=Math.max(0,y-extent);
     const visibleWidth=Math.min(view.width,x+extent)-left;
@@ -65,6 +66,11 @@ export function createSoftwareRenderer() {
 
     for (const {vertices,indices,texture,emissive,transparent} of meshes) {
       const projected = vertices.map(([px,py,pz,nx,ny,nz,u,v]) => {
+        if(body.basis){
+          const [a,b,c]=body.basis;
+          [px,py,pz]=[a[0]*px+b[0]*py+c[0]*pz,a[1]*px+b[1]*py+c[1]*pz,a[2]*px+b[2]*py+c[2]*pz];
+          [nx,ny,nz]=[a[0]*nx+b[0]*ny+c[0]*nz,a[1]*nx+b[1]*ny+c[1]*nz,a[2]*nx+b[2]*ny+c[2]*nz];
+        }
         const z = px*sy+pz*cy, normalZ = nx*sy+nz*cy;
         const screenX = (x-left+(px*cy-pz*sy)*radius)*scaleX;
         const screenY = (y-top-(py*cp+z*sp)*radius)*scaleY;

@@ -287,6 +287,10 @@ function distance(place,block){
   const {x,z,lift}=place,[l,r,n,s]=block.bounds;
   return Math.hypot(Math.max(l-x,0,x-r),Math.max(n-z,0,z-s),Math.max(0,(lift||0)-8));
 }
+function inApproach(place,block){
+  const lane=block.lane||block.site?.lane;
+  return lane&&block.site.within(place.x,place.z,lane);
+}
 const paint=()=>new Promise(resolve=>requestAnimationFrame(resolve));
 
 export function createBlocks({scene,software,equipment,refresh,measure=()=>0,connecting=()=>false}){
@@ -436,8 +440,7 @@ export function createBlocks({scene,software,equipment,refresh,measure=()=>0,con
       // A shallow dead band prevents rebuilding at every step on the seam.
       // Opposite shopfronts can be closer to the other's map landing.
       // Give each entrance its own approach before applying hysteresis.
-      const lane=block.lane||block.site?.lane;
-      const inLane=lane&&block.site.within(place.x,place.z,lane);
+      const inLane=inApproach(place,block);
       if(inLane&&block.frontDoor)return block;
       // The other side of the lane belongs to the telescope and the mall.
       if(block.site===library||block.site===school){
@@ -518,7 +521,12 @@ export function createBlocks({scene,software,equipment,refresh,measure=()=>0,con
     const target=nearest(place);
     if(target===shuttleBlock){
       if(!besideBus(place))return '';
-    }else if(!target?.places.length||distance(place,target)>=((target.range??8.4)-1.42))return '';
+    }else if(!target?.places.length)return '';
+    // A map arrival on the signed approach already belongs to its door.
+    // Reserve the guide before the near module arrives, including on the
+    // outer part of the lane where passing traffic needs no loading UI.
+    else if(distance(place,target)>=(target.range??8.4)-1.42&&
+      !(target.frontDoor&&inApproach(place,target)))return '';
     const rec=active.get(target.id);
     return rec?.failed?'failed':rec?.lod==='near'?'':'loading';
   }

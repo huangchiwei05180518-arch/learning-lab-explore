@@ -724,7 +724,7 @@ body:has(.scene.scene-expanded){overflow:hidden}
   display:flex;align-items:center;gap:6px;flex-wrap:wrap}
 .sky-locations{display:grid;grid-template-columns:auto minmax(0,1fr) auto}
 .sky-active #city-study-controls #sky-site{min-width:0}
-#sky-coords{font-size:.82rem;color:#daedf1;text-align:center;line-height:1.4;text-wrap:balance}
+#sky-coords{min-height:2.8em;align-content:center;font-size:.82rem;color:#daedf1;text-align:center;line-height:1.4;text-wrap:balance}
 .sky-latitude{position:relative;margin:0 6px}
 #sky-latitude{appearance:none;width:100%;display:block;height:44px;cursor:ew-resize;margin:0;
   background:linear-gradient(90deg,#91d7ee,#ffdf9d,#9cdeb8) center/100% 5px no-repeat;touch-action:pan-y}
@@ -734,6 +734,7 @@ body:has(.scene.scene-expanded){overflow:hidden}
   border-radius:50%;background:var(--night)}
 .sky-ticks{margin-top:-4px;justify-content:space-between;color:#c3dce1;font-size:.76rem}
 .sky-readout{color:#eff9f7;justify-content:space-between;font-size:.87rem;min-height:29px}
+#sky-pole{min-width:7.15em;text-align:right;font-variant-numeric:tabular-nums}
 #sky-polaris{font-size:1.08rem;font-weight:730;color:var(--gold)}
 .sky-active .city-sky-control p{margin:0;font-size:.84rem;text-wrap:pretty;line-height:1.55;color:#cae3e8}
 .sky-active .city-sky-control .sky-hint{min-height:3.1em}
@@ -743,7 +744,8 @@ body:has(.scene.scene-expanded){overflow:hidden}
 .sky-active .city-sky-control .sky-compare{color:var(--mint);border-color:var(--mint)}
 .sky-moon-info{padding-block:6px;border-block:1px solid #355661}
 .sky-moon-info canvas{margin-left:-3px;width:38px;height:38px;border-radius:50%;background:#0b2230}
-.city-sky-moon-state{font-size:.81rem;flex:1 1 130px}
+.city-sky-moon-state{font-size:.81rem;flex:1 1 75px}
+.sky-moon-info #sky-phase{margin-inline-start:auto}
 .sky-active #city-study-controls .sky-moon-info button{padding-inline:8px;font-size:.8rem}
 .sky-active #city-study-controls #sky-next{order:1}
 .sky-settings>*{flex-grow:1}
@@ -816,3 +818,80 @@ body:has(.scene.scene-expanded){overflow:hidden}
 #flight-missing{position:absolute;inset:58px 0 0;overflow:auto;padding:12px;color:#f3f7fb;background:#122d42}
 #flight-missing p{max-width:40em;line-height:1.7;color:#f0fbff}
 #flight-missing button{padding:9px;margin:4px;min-height:44px;color:white;background:#225168;border:1px solid #739896;border-radius:8px}
+
+/* The instrument fills the same slot before and after its lazy renderer. */
+.scene.orrery-active:not(.scene-expanded,:fullscreen){position:relative}
+.scene.orrery-active,.scene.orrery-active:is(:fullscreen,.scene-expanded){
+  display:block;height:min(98dvh,992px);background:#09192a
+}
+.scene.orrery-active:is(:fullscreen,.scene-expanded){height:100dvh}
+#city-scene.orrery-active #viewer{height:100%;max-height:none;min-height:0;background:#09192a}
+#city-scene.orrery-active #city-study-controls{
+  position:absolute;inset:auto 0 0;max-height:58%;overflow:auto;z-index:4
+}
+.orrery-active .city-study-header{background:#e6eadd}
+.orrery-active .or-fail .city-space-mode{
+  top:var(--or-gap);left:50%;transform:translateX(-50%);white-space:nowrap
+}
+#city-scene.orrery-active:has(.or-fail) #city-study-controls{
+  inset:calc(58px + var(--or-gap)) 0 auto;max-height:calc(100% - 80px);
+  max-width:min(96%,35rem);margin:auto;border-radius:12px
+}
+.orrery-active:has(.or-fail) .city-study-controls{display:grid;gap:12px}
+.orrery-active:has(.or-fail) .city-space-tabs{order:1}
+.orrery-active:has(.or-fail) .city-study-detail p{margin-top:0}
+.orrery-active:has(.or-fail) .city-study-detail button:first-of-type{
+  background:#24544a;color:white
+}
+#city-scene.orrery-active:has(#sky-missing) #city-study-controls{max-height:72px}
+.orrery-active #sky-missing{padding-top:72px;padding-bottom:80px}
+
+.orrery-active{
+  --or-mint:#90eee0;--or-ink:#081b2b;--or-gold:#ffce83;
+  --or-rim:#92bdce51;--or-type:#edf8ff;
+  --or-pill:#102b40ee;--or-gap:11px;
+}
+#city-scene.orrery-active:not(:has(.or-fail,#sky-missing)) #city-study-controls{
+  top:var(--or-gap);bottom:auto;max-height:none;overflow:visible;
+  pointer-events:none;display:flex;justify-content:center
+}
+.orrery-active:not(:has(.or-fail,#sky-missing)) :is(.city-study-header,.city-study-controls){
+  background:transparent;border:0;padding:0;margin:0
+}
+.orrery-active:not(:has(.or-fail,#sky-missing)) :is(.city-study-loading,.city-study-controls){display:none}
+.orrery-active #viewer #plaza,.orrery-active #viewer #scene-fullscreen{position:absolute;top:var(--or-gap);z-index:3}
+.orrery-active #viewer #plaza{left:var(--or-gap);right:auto}
+.orrery-active #viewer #plaza span{display:none}
+.orrery-active #viewer #scene-fullscreen{right:var(--or-gap)}
+.orrery-active #city-study-view{z-index:2}
+.orrery-active #viewer :is(.scene-fullscreen,.plaza-button,.or-ui button,.or-ui input),
+.orrery-active:not(:has(.or-fail,#sky-missing)) #city-study-controls .city-study-return{
+  color:var(--or-type);background:var(--or-pill);border:1px solid var(--or-rim);border-radius:10px;
+  min-width:44px;min-height:44px;font:620 .9rem/1.25 system-ui,sans-serif;pointer-events:auto;
+  padding:6px 12px;box-shadow:none;margin:0;touch-action:manipulation;text-align:center;
+  text-shadow:none;letter-spacing:.01em;white-space:nowrap
+}
+.orrery-active #viewer button:disabled{opacity:.45;cursor:default}
+.orrery-active #viewer button:is(:hover,[aria-expanded=true]),
+.orrery-active #city-study-controls button.city-study-return:hover{color:var(--or-mint);border-color:var(--or-mint)}
+.orrery-active :focus-visible{outline:2px solid var(--or-mint);outline-offset:2px}
+@media(min-width:900px) and (min-height:501px){
+  #city-scene.orrery-active:not(:has(.or-fail,#sky-missing)) #city-study-controls{justify-content:flex-end;right:119px}
+}
+@media(max-width:510px),(max-height:500px){
+  .orrery-active{--or-gap:7px}
+  .orrery-active #viewer :is(.scene-fullscreen,.plaza-button,.or-ui button),
+  .orrery-active:not(:has(.or-fail,#sky-missing)) #city-study-controls .city-study-return{
+    font-size:.835rem;padding-inline:8px
+  }
+}
+
+.orrery-active:not(:has(.or-fail,#sky-missing)) #city-study-view{
+  background:radial-gradient(ellipse at center,#143752,#05111f)
+}
+.orrery-active:not(:has(.or-stage,.or-fail)) #viewer .city-space-mode{
+  top:50%;left:50%;transform:translate(-50%,-50%);white-space:nowrap;
+  font:560 1rem/1.5 system-ui,sans-serif;border:none;background:none;color:#f8eace
+}
+.orrery-active:has(.or-fail) .city-study-loading{display:none}
+.orrery-active:has(.or-fail) .city-study-header{justify-content:flex-end}

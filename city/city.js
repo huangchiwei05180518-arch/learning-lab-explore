@@ -119,8 +119,12 @@ setupFullscreen($('city-scene'),$('scene-fullscreen'),dialog,document,()=>{
   if(!canvas.hidden)canvas.focus({preventScroll:true});
 },fitWalk);
 function fitWalk(){
-  if(expansion.active||cameraMode||dialog.open||document.fullscreenElement||
-     viewer.parentElement.classList.contains('scene-expanded'))return;
+  const scene=viewer.parentElement;
+  if(cameraMode||dialog.open||document.fullscreenElement||scene.classList.contains('scene-expanded'))return;
+  if(expansion.active){
+    if(scene.classList.contains('orrery-active'))scene.scrollIntoView({block:'start',behavior:'instant'});
+    return;
+  }
   const bounds=viewer.getBoundingClientRect();
   if(bounds.top<0||bounds.top>innerHeight*.6||bounds.bottom+campusWay.offsetHeight>innerHeight){
     viewer.scrollIntoView({block:'start',behavior:'instant'});
@@ -364,6 +368,14 @@ function go(id,fromDirectory=false){
   return true;
 }
 document.querySelectorAll('[data-go]').forEach(control=>control.addEventListener('click',e=>{e.preventDefault();visitPlace(control.dataset.go,control.matches('.hall-card,.island-express a'));}));
+// A tap just after panning can have a pointerup but no click on touch
+// devices. The existing equipment test rejects drags, occluded controls,
+// and rays outside the reachable tabletop. Enter pauses further picking.
+canvas.addEventListener('pointerup',event=>{
+  if(event.pointerType==='touch'&&event.isPrimary&&!cameraMode&&!expansion.active&&!state.inspection&&
+      $('building-use').dataset.equipment==='studySolar'&&$('city-map').hidden&&$('city-place-controls').hidden)
+    engine?.pickEquipment?.(event.clientX,event.clientY);
+});
 viewer.addEventListener('click',event=>{
   if(state.inspection||event.target===canvas&&expansion.closeMenu?.())return;
   if(engine && state.mode==='overview' && (event.target===canvas||event.target===poster)){

@@ -1,5 +1,5 @@
 import {
-  AmbientLight, DirectionalLight, Group, OrthographicCamera, Scene, WebGLRenderer
+  AmbientLight, DirectionalLight, Group, Matrix4, OrthographicCamera, Scene, WebGLRenderer
 } from './vendor/three.module.js';
 import { createSoftwareRenderer } from './galaxy-software-renderer.js';
 
@@ -15,14 +15,15 @@ export function createSolarRenderer(onChange,{study=false}={}) {
     // A driver can expose a context without supporting renderer initialization.
   }
   const software = renderer ? null : createSoftwareRenderer();
-  let loader,orbit;
+  let loader,orbit,coarse,full;
   const scene = new Scene();
   const camera = new OrthographicCamera(0, 1, 0, -1, 1, 4200);
   camera.position.z = 2000;
   const key = new DirectionalLight(0xffffff, 2.2);
   key.position.set(-450, 600, 900);
   scene.add(new AmbientLight(0xffffff, .72), key);
-  const models = new Map();
+  const models = new Map(), sources = new Map();
+  const attitude = new Matrix4();
   let available = true, disposed = false;
   let size = '';
 
@@ -31,13 +32,13 @@ export function createSolarRenderer(onChange,{study=false}={}) {
     if (!disposed) onChange();
   });
 
-  function load(id, path = './assets/space/' + id + '.glb', signal) {
+  function load(id, path = './assets/space/' + id + '.glb', signal, small=false) {
     // Standalone lessons retain their full GLBs. The island shares a sphere
     // and only fetches visible surfaces, cancelling on exit.
     let request;
     if(study){
       orbit??=import('./city/orbit-lod.js').then(m=>m.orbitModels(!!software));
-      request=orbit.then(load=>disposed?null:load(id,signal));
+      request=orbit.then(load=>disposed?null:load(id,signal,small));
     }else{
       loader??=import('./vendor/loaders/GLTFLoader.js').then(m=>new m.GLTFLoader());
       request=loader.then(l=>disposed?null:l.loadAsync(new URL(path,import.meta.url).href));
@@ -47,6 +48,10 @@ export function createSolarRenderer(onChange,{study=false}={}) {
         if (!asset) return;
         const body=asset.scene;
         if (disposed) { release(body); return; }
+        if(small){
+          sources.set(id,body);
+          coarse??=asset.smallSphere();full=body.children[0].geometry;
+        }
         if (software) {
           models.set(id, software.prepare(body));
           if(study)scene.add(body);
@@ -60,6 +65,25 @@ export function createSolarRenderer(onChange,{study=false}={}) {
         scene.add(model);
         onChange();
       });
+  }
+
+  // Replace just the globe's map. No second set of meshes, no duplicate
+  // CPU raster after a close-up, and no uploads after leaving the exhibit.
+  async function sharpen(id,signal){
+    const body=sources.get(id);
+    if(!body||disposed)return;
+    const {materialMap}=await import('./city/orbit-lod.js');
+    if(disposed||signal.aborted)return;
+    const next=await materialMap(id,signal);
+    if(disposed||signal.aborted){
+      next.dispose();next.image.close?.();return;
+    }
+    const material=body.children[0].material;
+    const key=material.emissiveMap?'emissiveMap':'map',old=material[key];
+    material[key]=next;
+    if(software)models.set(id,software.prepare(body));
+    old.dispose();old.image.close?.();sources.delete(id);
+    onChange();
   }
 
   function has(id) {
@@ -85,7 +109,7 @@ export function createSolarRenderer(onChange,{study=false}={}) {
       camera.updateProjectionMatrix();
     }
     for (const model of models.values()) model.visible = false;
-    for (const {id, x, y, d, radius, spin=0} of bodies) {
+    for (const {id, x, y, d, radius, spin=0,basis} of bodies) {
       const model = models.get(id);
       if (!model) continue;
       model.visible = true;
@@ -93,10 +117,18 @@ export function createSolarRenderer(onChange,{study=false}={}) {
       // Saturn's ring meshes extend past that radius.
       model.scale.setScalar(radius / 500);
       model.position.set(x, -y, d * 150);
-      model.rotation.set(-pitch, -yaw, 0);
-      model.children[0].rotation.y=-spin;
+      if(basis){
+        const [a,b,c]=basis;
+        model.setRotationFromMatrix(attitude.set(
+          a[0],b[0],c[0],0, a[1],b[1],c[1],0, a[2],b[2],c[2],0, 0,0,0,1));
+      }else model.rotation.set(-pitch, -yaw, 0);
+      // A supplied basis already includes the sidereal spin. Applying
+      // the legacy child rotation too would cancel the globe's rotation.
+      model.children[0].rotation.y=basis?0:-spin;
+      if(coarse&&basis)model.children[0].children[0].geometry=radius<24?coarse:full;
     }
     renderer.render(scene, camera);
+    if(coarse)for(const body of models.values())body.children[0].children[0].geometry=full;
     target.drawImage(renderer.domElement, 0, 0, width, height);
   }
 
@@ -116,10 +148,10 @@ export function createSolarRenderer(onChange,{study=false}={}) {
   function dispose(){
     if(disposed)return;
     available=false;disposed=true;
-    release(scene);
-    scene.clear();models.clear();
+    release(scene);coarse?.dispose();
+    scene.clear();models.clear();sources.clear();
     renderer?.dispose();renderer?.forceContextLoss();
     canvas.width=canvas.height=1;
   }
-  return {load, has, render, dispose, get root(){return scene;}, get cpuOnly(){return !!software;},get unavailable() { return !available; }};
+  return {load, sharpen, has, render, dispose, get root(){return scene;}, get cpuOnly(){return !!software;},get unavailable() { return !available; }};
 }

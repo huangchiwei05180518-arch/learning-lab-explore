@@ -17,11 +17,14 @@ const cityCards=()=>typeof knowledgeCardRecords==='undefined'?[]:knowledgeCardRe
 const bookRoutes=()=>typeof labContentRoutes==='undefined'?{articles:{},scenes:{}}:labContentRoutes;
 
 const studyTitles={flight:'前往登艙',human:'操作人體模型',space:'使用望遠鏡'};
+let skyAttempt=0;
 const studyModules={
   human:()=>import('./human-study.js'),
   flight:()=>import('./flight/mission.min.js?v=island-lift-1'),
   space:async()=>{
-    const {spaceStudy,createIslandSky}=await import('./sky-study.min.js?v=island-lift-1');
+    const {spaceStudy,createIslandSky}=await (skyAttempt?
+      import('./sky-study.min.js?v=island-planets-1&retry='+skyAttempt):
+      import('./sky-study.min.js?v=island-lift-1'));
     return {spaceStudy:options=>spaceStudy({...options,createIslandSky})};
   }
 };
@@ -92,7 +95,7 @@ export function createCityExpansion({go,showDialog,getEngine,observationEntry,in
     }
     if(['moon-phase.html','radio.html','galaxy.html'].includes(file)){
       close();go('observatory',true);
-      enter('space').then(study=>study?.open(file==='radio.html'?'radio':file==='galaxy.html'?'solar':'phase'));
+      enter('space',action,file==='radio.html'?'radio':file==='galaxy.html'?'solar':'phase');
       return true;
     }
     if(file==='quantum.html'){close();go('physics',true);return true;}
@@ -529,6 +532,7 @@ export function createCityExpansion({go,showDialog,getEngine,observationEntry,in
       if(place.kind==='space'){
         const record=skyEntry();
         localActions.append(makeButton(record.name,()=>{closeMenu();enter('space',action).then(s=>s?.open('ground'));}));
+        localActions.append(makeButton('操作太陽系模型',()=>{closeMenu();enter('space',action,'solar');}));
         if(record.summary)localActions.append(element('p',record.summary,{class:'city-local-note'}));
       }
       if(place.kind==='flight'){
@@ -814,7 +818,7 @@ export function createCityExpansion({go,showDialog,getEngine,observationEntry,in
     const wasFlight=activeStudy==='flight',wasSky=activeStudy==='space';
     if(wasFlight)studies.delete('flight');
     if(wasSky)onExitSky?.();
-    viewer.parentElement.classList.remove('sky-active','flight-active');
+    viewer.parentElement.classList.remove('sky-active','flight-active','orrery-active');
     const opener=studyOpener;studyOpener=null;
     currentStage?.deactivate();currentStage=null;activeStudy=null;
     viewport.hidden=true;controls.hidden=true;delete controls.dataset.study;
@@ -845,20 +849,23 @@ export function createCityExpansion({go,showDialog,getEngine,observationEntry,in
     stopButton.textContent=document.body.classList.contains('experiment-focus')?'回觀月台':
       mode==='ground'?'離開目鏡':'回到原處';
     viewer.parentElement.classList.toggle('sky-active',mode==='ground');
+    viewer.parentElement.classList.toggle('orrery-active',mode==='solar');
     status.textContent=mode==='ground'?skyEntry().name+(worldVisible?'':' · 平面備援'):'觀月台';
     controls.scrollTop=0;
     if(!document.fullscreenElement&&Math.abs(viewer.getBoundingClientRect().top)>60)
       viewer.scrollIntoView({block:'start',behavior:'instant'});
   }
-  async function enter(kind,opener=action){
-    if(activeStudy)return;
-    if((kind==='space'||kind==='flight')&&!document.body.classList.contains('experiment-focus'))scopeScroll=window.scrollY;
+  async function enter(kind,opener=action,view='ground',retry=false){
+    if(activeStudy){
+      if(!retry||activeStudy!==kind||!missingSky)return;
+      missingSky.remove();missingSky=null;
+    }else if((kind==='space'||kind==='flight')&&!document.body.classList.contains('experiment-focus'))scopeScroll=window.scrollY;
     studyOpener=opener;
     stopButton.textContent='回到原處';
     activeStudy=kind;const id=++launchId;
     status.textContent='正在準備展項…';
     controls.dataset.study=kind;
-    if(kind==='space')viewer.parentElement.classList.add('sky-active');
+    if(kind==='space')viewer.parentElement.classList.add(view==='solar'?'orrery-active':'sky-active');
     if(kind==='flight'){
       viewer.parentElement.classList.add('flight-active');
       stopButton.textContent='離開任務';
@@ -866,7 +873,7 @@ export function createCityExpansion({go,showDialog,getEngine,observationEntry,in
     viewport.hidden=false;controls.hidden=false;viewer.classList.add('city-studying');
     byId('world').hidden=kind!=='flight'||!getEngine();byId('view-poster').hidden=true;
     getEngine()?.pause(true);onState();stopButton.focus({preventScroll:true});
-    if(kind==='flight'&&!document.fullscreenElement)
+    if((kind==='flight'||view==='solar')&&!document.fullscreenElement)
       viewer.parentElement.scrollIntoView({block:'start',behavior:'instant'});
     try{
       if(!studies.has(kind)){
@@ -880,7 +887,7 @@ export function createCityExpansion({go,showDialog,getEngine,observationEntry,in
       if(id!==launchId)return;
       currentStage=studies.get(kind);
       status.textContent=kind==='flight'?'太空中心':kind==='human'?'教學醫院・人體模型':'觀月台';
-      await currentStage.activate(kind==='space'?'ground':undefined);
+      await currentStage.activate(kind==='space'?view:undefined);
       if(id!==launchId)return;
       return currentStage;
     }catch{
@@ -898,15 +905,15 @@ export function createCityExpansion({go,showDialog,getEngine,observationEntry,in
       }
       if(kind==='space'){
         currentStage?.deactivate();currentStage=null;
-        studies.delete(kind);
+        studies.delete(kind);skyAttempt++;
         status.textContent='觀月台 · 圖文備援';
         stopButton.textContent='回觀月台';
         missingSky=element('div',null,{class:'city-study-controls',id:'sky-missing'});
         const shelf=makeButton('宇宙知識卡與文章',()=>resources('universe',shelf));
         const actions=row();
         actions.append(cardButton('moon-phase','讀月相知識卡','觀月台'),shelf,
-          makeButton('重新整理重試',()=>window.location.reload()));
-        missingSky.append(element('p','星圖暫時無法載入。可以先讀月相知識卡，或回觀月台。',{role:'alert'}),actions);
+          makeButton('原地重試',()=>enter(kind,opener,view,true)));
+        missingSky.append(element('p',(view==='solar'?'模型':'星圖')+'暫時無法載入。可以先讀月相知識卡，或回觀月台。',{role:'alert'}),actions);
         viewport.append(missingSky);
         actions.firstChild.focus({preventScroll:true});
         return;
@@ -948,6 +955,7 @@ export function createCityExpansion({go,showDialog,getEngine,observationEntry,in
     openAtFixture(key,opener){
       if(location==='spaceport'&&key==='studyBoard')return activatePlace(opener);
       if(location==='spaceport'&&key==='studyFlight')return enter('flight',opener);
+      if(location==='observatory'&&key==='studySolar')return enter('space',opener,'solar');
       if(location==='observatory'&&['studySky','studyNorth','studySouth'].includes(key))
         return enter('space',opener).then(study=>study?.open('ground',key==='studyNorth'?0:key==='studySouth'?180:undefined));
       if(location==='library'){

@@ -379,6 +379,10 @@ python checks/island/flight.py --only perimeter --width 390 --out /tmp/island-gl
 
 [完整路線、比例與重跑方式](lunar.md)涵蓋觀景窗換乘、地月通話、遮蔽失聯、登月回望、原路返航及三趟資源量測。
 
+## 第 13 批　觀月台的太陽系模型
+
+從觀月台入口靠右走到黃銅桌，點桌面或按 E。也可以從「觀察」選「操作太陽系模型」。[模型比例、天文比對、走法與量測](orrery.md)涵蓋八大行星、土星環、自轉軸、同頁閱讀和觀測時間接到太空旅程。
+
 ## 搬動與擴建
 
 位置設定在 `city/architecture/`，只用於場景，沿用資料庫的地點 ID。完整移動街段可改 `sites.js` 的 `frontage`，移動其中一組建築可改 `fire`、`mall`、`civic`、`marketSite`、`gridHall` 或 `waferLab`。設計圖仍使用原有的座標，固定 `origin`，修改 `position: [x,z]`、`heading`（繞 Y 軸的弧度）和 `scale`（平面等比）。旋轉前先看正門方向，圖面正面向 +Z。改樓高須另配樓梯及樓板。新區域如有路網連接、上下層與舊設施重疊，要另外驗收。

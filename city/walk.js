@@ -1,4 +1,4 @@
-import {telescope as skyScope,log as skyLog,ends as meridianEnds,pier} from './architecture/sky-plan.js';
+import {telescope as skyScope,log as skyLog,orrery,ends as meridianEnds,pier} from './architecture/sky-plan.js';
 import {school,library,gym,skyDeck,spaceCentre,fire,mall,civic,marketSite,sites,waferLab,gridHall,metroLine,busLine,stationSite,farm,airfield,harbour} from './architecture/sites.js';
 import {fireFloorValid,fireLevelAt} from './architecture/fire-plan.js';
 import {contains,inLift} from './architecture/mall-plan.js';
@@ -596,7 +596,7 @@ export function startWalk(canvas, onChange, onLost, {cards=new Map(),onProjectio
     // hold a borrowed copy of C03 and the return slot doubles as a book cart.
     const deck=skyDeck.within(place.x,place.z,skyDeck.approach)&&!place.elevation;
     const site=deck?skyDeck:!place.elevation&&spaceCentre.within(place.x,place.z,spaceCentre.approach)?spaceCentre:atCampus(place.x,place.z)||metroLine;
-    const devices=site===spaceCentre?portEquipment.map(([d])=>d):site===skyDeck?[skyLog]:site===library?libraryEquipment:site===school?schoolEquipment:platforms.flatMap(p=>p.fixtures);
+    const devices=site===spaceCentre?portEquipment.map(([d])=>d):site===skyDeck?[skyLog,orrery]:site===library?libraryEquipment:site===school?schoolEquipment:platforms.flatMap(p=>p.fixtures);
     const key=useButton.dataset.equipment;
     const localPlace=site.locate(place);
     const device=devices.find(f=>(f.id===key||f.id==='scanLoan'&&key==='studyC03'||f.id==='bookReturn'&&key==='sortBooks')&&

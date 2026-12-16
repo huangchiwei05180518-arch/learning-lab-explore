@@ -3,7 +3,7 @@
 import {DoubleSide, Group, Mesh, MeshStandardMaterial, RingGeometry,
   SphereGeometry, SRGBColorSpace, Texture} from '../vendor/three.module.js';
 
-async function materialMap(name,signal){
+export async function materialMap(name,signal){
   const src=new URL('../assets/space/orbit/'+name+'.webp',import.meta.url);
   const response=await fetch(src,{signal,cache:'force-cache'});
   if(!response.ok)throw new Error(name+' '+response.status);
@@ -43,12 +43,17 @@ function rings(texture,cpu){
 }
 
 const polarScale={earth:.997,moon:.998,mars:.994,jupiter:.936,saturn:.902,uranus:.978,neptune:.982};
-export function orbitModels(cpu){
-  const sphere=new SphereGeometry(500,48,30);
+function globe(w,h){
+  const sphere=new SphereGeometry(500,w,h);
   const uv=sphere.attributes.uv;
   for(let i=0;i<uv.count;i++)uv.setY(i,1-uv.getY(i));
-  return async (id,signal)=>{
-    const texture=await materialMap(id,signal);
+  return sphere;
+}
+export function orbitModels(cpu){
+  const sphere=globe(48,30);
+  let distant;
+  return async (id,signal,small=false)=>{
+    const texture=await materialMap((small?'small/':'')+id,signal);
     const group=new Group();
     const surface=new MeshStandardMaterial(id==='sun'?
       {emissiveMap:texture,emissive:0xffffff,color:0}:{map:texture,roughness:.92,metalness:0});
@@ -63,6 +68,6 @@ export function orbitModels(cpu){
         throw error;
       }
     }
-    return {scene:group};
+    return {scene:group,smallSphere:()=>distant??=globe(18,12)};
   };
 }

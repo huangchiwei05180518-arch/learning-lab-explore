@@ -1,0 +1,709 @@
+"""Walk the island and operate the solar model on the served application.
+
+Use Chromium's mobile viewport and touch simulation. Never assign a pose,
+inject a simulation time, replace the ephemeris, or count this as a phone.
+"""
+import argparse
+from contextlib import nullcontext
+import json
+import math
+from pathlib import Path
+import shutil
+import statistics
+import flight
+from browser import server,new_page,sync_playwright,choose,pose,plaza,settle,act,USE,GUIDE
+from campus import save,view,press,touch
+from campus_recheck import ready
+from crossings import INSTRUMENT, process_peak, transitions, compact_trace
+from observatory import stage,street,models_ready,LEAVE,sky_frame,date
+
+BODIES=['sun','mercury','venus','earth','mars','jupiter','saturn','uranus','neptune']
+NAMES=['太陽','水星','金星','地球','火星','木星','土星','天王星','海王星']
+FIELD='.or-stage > canvas'
+OPEN='#city-place-controls button:text-is("操作太陽系模型")'
+REF='2026-12-16T21:00'
+DIAL='2000-01-01T12:00'
+MEMORY=24*1024**2
+def write(dest,name,data):
+    (dest/name).write_text(json.dumps(data,indent=1,ensure_ascii=False)+'\n')
+
+def check(p):
+    bad=p.evaluate("""()=>{
+      const errors=[],occupied=[];
+      const el=document.querySelector('.or-field'),r=el.getBoundingClientRect();
+      if(r.width<159||r.height<164)errors.push(['field',r]);
+      if(document.documentElement.scrollWidth>innerWidth+1)errors.push('horizontal scroll');
+      const scope=document.querySelector('.or-drawer:not([hidden])');
+      if(scope&&scope.scrollWidth>scope.clientWidth+1)errors.push('drawer width');
+      for(const b of document.querySelectorAll('.or-ui button,#plaza,#scene-fullscreen,.city-study-return')){
+        if(scope&&!b.closest('.or-drawer'))continue;
+        const q=b.getBoundingClientRect();
+        if(!q.width||!q.height)continue;
+        const x=q.left+q.width/2,y=q.top+q.height/2;
+        if(scope&&b.id!=='or-dismiss'&&(q.y<scope.getBoundingClientRect().top+60||q.bottom>scope.getBoundingClientRect().bottom))continue;
+        const top=document.elementFromPoint(x,y);
+        if(!b.contains(top)||q.x<-.5||q.y<-.5||q.bottom>innerHeight+1||q.right>innerWidth+1||
+           q.height<43.9||q.width<43.9||b.scrollWidth>b.clientWidth+1)errors.push([b.id,q,top?.id]);
+        for(const [id,a] of occupied)if(Math.min(a.right,q.right)-Math.max(a.x,q.x)>1&&
+          Math.min(a.bottom,q.bottom)-Math.max(a.y,q.y)>1)errors.push(['overlap',id,b.id]);
+        occupied.push([b.id,q]);
+      }
+      for(const e of document.querySelectorAll('.or-stats,.or-caption,.or-tip')){
+        const q=e.getBoundingClientRect();
+        if(q.x<-.1||q.right>innerWidth+1||q.bottom>innerHeight+1)errors.push([e.className,q]);
+      }
+      return errors;
+    }""")
+    assert not bad,bad
+
+def canvas_hash(p):
+    return p.locator(FIELD).evaluate("""el=>{
+       const c=el.getContext('2d');
+       const a=c.getImageData(0,0,el.width,el.height).data;
+       let h=2166136261;
+       for(let n=0;n<a.length;n+=4)h=Math.imul(h^a[n]^a[n+1]*256^a[n+2]*65536,16777619);
+       return h>>>0;
+    }""")
+
+def op(p,id):
+    press(p,'#or-'+id)
+
+def stable(p):
+    models_ready(p)
+    p.wait_for_timeout(635)
+    settle(p)
+
+def menu(p):
+    press(p,'#city-place-toggle')
+    press(p,OPEN)
+    p.locator('.or-stage').wait_for()
+    models_ready(p)
+
+def clock(p,stamp):
+    op(p,'time')
+    p.locator('#or-date').fill(stamp)
+    op(p,'apply')
+    p.locator('.or-drawer').wait_for(state='hidden')
+    assert p.locator('#or-time').inner_text()==stamp.replace('T',' ')+' UTC'
+
+def slide(p,where,x,y):
+    box=p.locator(where).bounding_box()
+    u,v=box['x']+box['width']*.5-x*.5,box['y']+box['height']*.5-y*.5
+    if touch(p):
+        session=p.context.new_cdp_session(p)
+        for i in range(6):
+            coords=[dict(x=u+x*i/5,y=v+y*i/5)]
+            session.send('Input.dispatchTouchEvent',dict(type='touchMove' if i else 'touchStart',touchPoints=coords))
+        session.send('Input.dispatchTouchEvent',dict(type='touchEnd',touchPoints=[]))
+        session.detach()
+    else:
+        p.mouse.move(u,v);p.mouse.down();p.mouse.move(u+x,v+y,steps=5);p.mouse.up()
+    settle(p)
+
+def approach(p,dest):
+    # Approach from the actual west entrance on foot. The read-only position
+    # comes from the island's own navigation-away snapshot.
+    start=pose(p)
+    assert abs(start['x']-11.84)<.1 and abs(start['z']-27.96)<.15,start
+    if touch(p):
+        s=p.context.new_cdp_session(p)
+        r=p.locator('button[data-key=up]').bounding_box()
+        s.send('Input.dispatchTouchEvent',dict(type='touchStart',touchPoints=[
+            dict(x=r['x']+r['width']/2,y=r['y']+r['height']/2)]))
+    else:
+        p.locator('#world').focus()
+        p.keyboard.down('w')
+    p.wait_for_function("""()=>{
+      window.dispatchEvent(new PageTransitionEvent('pagehide'));
+      const x=JSON.parse(sessionStorage.getItem('knowledge-city-place-v1')).x;
+      if(x<13.69)return false;
+      // Release on the reached frame, before Chromium's next slow
+      // software-rendered desktop frame can overshoot the narrow table.
+      if(!navigator.maxTouchPoints)window.dispatchEvent(new KeyboardEvent('keyup',{key:'w',code:'KeyW'}));
+      return true;
+    }""",timeout=12000,polling='raf')
+    if touch(p):
+        s.send('Input.dispatchTouchEvent',dict(type='touchEnd',touchPoints=[]));s.detach()
+    else:p.keyboard.up('w')
+    settle(p)
+    here=pose(p)
+    assert 13.6<here['x']<15.56,here
+    angle=math.atan2(13.997-here['x'],30.139-here['z'])-math.pi
+    dx=(here['yaw']-angle)/.0065
+    for i in range(2):slide(p,'#world',dx/2,29)
+    p.locator(USE+'[data-equipment=studySolar]').wait_for(timeout=3800)
+    assert p.locator(USE).inner_text()=='操作太陽系模型'
+    save(p,dest,'desk')
+    print('TABLE',pose(p),flush=True)
+    return pose(p)
+
+def tap_desk(p):
+    if touch(p):
+        r=p.locator('#world').bounding_box()
+        p.touchscreen.tap(r['x']+r['width']*.5,r['y']+r['height']*.539)
+    else:act(p,'e')
+    models_ready(p)
+    check(p)
+
+
+def tour(b,url,w,dest,h=0):
+    errors=[]
+    dpr=2 if w==390 else 1
+    p=new_page(b,url,w,errors,dpr,init="""{
+      window.shifts=[];
+      new PerformanceObserver(list=>{
+        for(const r of list.getEntries())if(!r.hadRecentInput)window.shifts.push([r.value,r.startTime,
+        r.sources.map(o=>[o.node?.id||o.node?.className||o.node?.nodeName,o.previousRect,o.currentRect])]);
+      }).observe({type:'layout-shift',buffered:true});
+    }""",height=h or {320:568,390:844,568:320}.get(w,959))
+    q=p.locator
+    data=dict(width=w,height=p.viewport_size['height'],dpr=dpr,touch=touch(p),
+              browser=b.version,realPhone=None,shots=[],passed=False,errors=errors)
+    def shot(key):
+        settle(p);check(p)
+        save(p,dest,key)
+        stats=q('.or-stats').inner_text()
+        selected=q('#or-bodies').inner_text()
+        entry=dict(name=key,selection=selected,utc=q('#or-time').inner_text(),stats=stats,
+                   exact=q('#or-exact').get_attribute('aria-pressed')=='true',
+                   hash=canvas_hash(p))
+        data['shots'].append(entry)
+        print(w,key,selected,stats,flush=True)
+        return entry['hash']
+    try:
+        choose(p,'observatory','sky')
+        ready(p,'sky')
+        view(p);save(p,dest,'arrive')
+        data['approach']=approach(p,dest)
+        tap_desk(p)
+        clock(p,REF)
+        start=shot('model')
+        op(p,'look')
+        assert shot('overhead')!=start
+        op(p,'exact')
+        assert shot('actual')!=start
+        assert 'px' in q('.or-stats').inner_text() and '空心圈' in q('.or-caption').inner_text()
+        op(p,'inner')
+        shot('inner')
+        assert q('#or-bodies').inner_text()=='地球'
+        op(p,'detail');stable(p)
+        shot('earth')
+        op(p,'look')
+        shot('earth-axis')
+        assert '23.4°' in q('.or-stats').inner_text()
+        op(p,'detail');stable(p)
+        op(p,'inner')
+        op(p,'visible')
+        op(p,'bodies')
+        check(p);save(p,dest,'picker')
+        op(p,'saturn');stable(p)
+        oblique=shot('saturn')
+        op(p,'edge')
+        assert shot('edge')!=oblique
+        op(p,'look')
+        measured=shot('tilt')
+        assert '26.7°' in q('.or-stats').inner_text()
+        if touch(p):slide(p,'.or-field',40,44)
+        else:q(FIELD).press('ArrowDown')
+        assert shot('dragged')!=measured
+        op(p,'bodies');op(p,'uranus')
+        op(p,'look')
+        shot('uranus')
+        assert '逆向自轉' in q('.or-tip').inner_text()
+        op(p,'bodies');op(p,'venus')
+        shot('venus')
+        assert '177.' in q('.or-stats').inner_text()
+        op(p,'bodies');op(p,'mars')
+        stable(p)
+        slide(p,'.or-field',66,19)
+        before=shot('mars')
+        op(p,'more')
+        q('.or-drawer').wait_for(timeout=3000)
+        press(p,'.or-read button:first-child')
+        q('#exhibit[open]').wait_for()
+        q('#exhibit-body').get_by_text('火星',exact=False).first.wait_for(timeout=12000)
+        save(p,dest,'reader')
+        assert '火星' in q('#exhibit-title').inner_text()
+        if touch(p):press(p,'#close-exhibit')
+        else:p.keyboard.press('Escape')
+        q('#exhibit').wait_for(state='hidden')
+        op(p,'dismiss')
+        assert shot('restored')==before
+        op(p,'run')
+        p.wait_for_function("()=>!document.getElementById('or-time').innerText.includes('21:00')")
+        op(p,'run')
+        assert shot('spin')!=before
+        if not touch(p):
+            q(FIELD).press('Escape')
+            assert q('#or-detail').inner_text().startswith('近看')
+        else:op(p,'detail')
+        stable(p)
+        op(p,'time')
+        check(p);save(p,dest,'date')
+        op(p,'dial')
+        assert q('#or-time').inner_text().startswith('2000-01-01 12:00')
+        dial=shot('dial')
+        op(p,'run')
+        p.wait_for_function("document.querySelector('#or-time').innerText.slice(0,10)>'2000-01-02'")
+        op(p,'run')
+        assert shot('progress')!=dial
+        clock(p,'2099-12-31T23:59')
+        assert q('#or-run').is_disabled()
+        op(p,'time')
+        q('#or-date').fill('2100-01-01T00:00')
+        op(p,'apply')
+        assert q('.or-drawer [role=alert]').is_visible()
+        op(p,'dismiss')
+        clock(p,'2024-02-29T03:04')
+        op(p,'more')
+        press(p,'.city-space-tabs button:nth-child(1)')
+        stage(p)
+        data['shared']=sky_frame(p)[:3]
+        assert data['shared'][2]=='2024-02-29T03:04'
+        save(p,dest,'telescope')
+        q('#sky-site').select_option('sydney')
+        date(p,REF)
+        press(p,'.city-space-tabs button:nth-child(3)')
+        models_ready(p)
+        assert q('#or-time').inner_text().startswith('2026-12-16 21:00')
+        shot('handoff')
+        press(p,LEAVE)
+        street(p);data['returned']=pose(p)
+        assert data['approach']==data['returned']
+        save(p,dest,'return')
+        menu(p)
+        shot('menu')
+        press(p,'#plaza')
+        p.wait_for_function("document.querySelector('#location').innerText==='中央廣場'")
+        assert not q('.or-ui').count() and not q('#city-scene.orrery-active').count()
+        settle(p);save(p,dest,'home')
+        data['cls']=p.evaluate('live.cls')
+        data['shifts']=p.evaluate('shifts')
+        assert p.evaluate("performance.getEntriesByType('navigation').length===1")
+        assert not errors,errors
+        data['passed']=True
+    except BaseException:
+        print('FAIL',w,errors,q('#city-scene').inner_text()[:280],flush=True)
+        save(p,dest,'fail')
+        raise
+    finally:
+        write(dest,f'{w}-tour.json',data)
+        p.context.close()
+
+
+def arrival(b,url,w,dest):
+    """Hold the real near module at the map entrance, then release it."""
+    errors=[];pending=[]
+    p=new_page(b,url,w,errors,2 if w==390 else 1,height={320:568,390:844,568:320}.get(w,959))
+    q=p.locator
+    def measure():
+        return p.evaluate("""()=>Object.fromEntries(['#viewer','#campus-wayfinding','.hall-directory']
+          .map(s=>{const r=document.querySelector(s).getBoundingClientRect();
+          return [s,[r.x+scrollX,r.y+scrollY,r.width,r.height]]}))""")
+    try:
+        p.route('**/sky-studio.min.js*',lambda r:pending.append(r),times=1)
+        press(p,'#city-map-toggle')
+        with p.expect_request(lambda r:'sky-studio.min.js' in r.url):
+            press(p,'#city-map-content [data-place-id="observatory"]')
+        q('#campus-wayfinding').get_by_text('正在準備導覽',exact=False).wait_for(timeout=4500)
+        view(p)
+        assert len(pending)==1 and not q(GUIDE).is_visible()
+        before=measure()
+        save(p,dest,'pending')
+        p.wait_for_timeout(650)
+        pending.pop().continue_()
+        ready(p,'sky')
+        q(GUIDE).wait_for()
+        settle(p)
+        after=measure()
+        save(p,dest,'ready')
+        shift=max(abs(x-y) for name in before for x,y in zip(before[name],after[name]))
+        write(dest,f'{w}-arrival.json',dict(width=w,ready=after,pending=before,maxChange=shift,realPhone=None))
+        assert not errors and shift<1,(errors,before,after)
+        print('PASS held arrival',w,shift,flush=True)
+    finally:p.context.close()
+
+def sizes(b,url,w,dest):
+    dpr=2 if w==390 else 1
+    errors=[]
+    p=new_page(b,url,w,errors,dpr)
+    p.evaluate('performance.setResourceTimingBufferSize(1000)')
+    report=dict(width=w,browser=b.version,url=url,dpr=dpr,realPhone=None,steps=[],
+                scope='Cold context. Encoded response bodies without headers or cached reads. Detailed maps only on selected close-ups.')
+    steps=report['steps']
+    n=0
+    def delta(tag):
+        nonlocal n
+        p.wait_for_load_state('networkidle');settle(p)
+        rows=p.evaluate("""()=>[...performance.getEntriesByType('navigation'),...performance.getEntriesByType('resource')]
+          .filter(r=>r.name.startsWith('http')).map(r=>({url:r.name.split('/learning-lab-explore/').at(-1),
+            encoded:r.encodedBodySize,decoded:r.decodedBodySize,transfer:r.transferSize}))""")
+        new=rows[n:];n=len(rows)
+        received=[r for r in new if r['transfer']]
+        assert all(r['encoded']>0 for r in received),new
+        item=dict(step=tag,requests=len(received),encoded=sum(r['encoded'] for r in received),
+                  decoded=sum(r['decoded'] for r in received),cached=len(new)-len(received))
+        print(w,item,flush=True)
+        steps.append(dict(**item,files=new))
+        return item
+    def total(key,items):
+        row={k:sum(item[k] for item in items) for k in ('encoded','decoded')}
+        print('combined',key,row,flush=True)
+        report[key]=row
+        assert 0<row['encoded']<=96*1024 and 0<row['decoded']<=320*1024,row
+    try:
+        cold=delta('cold-plaza')
+        assert 0<cold['encoded']<=896*1024
+        choose(p,'observatory','sky');ready(p,'sky')
+        deck=delta('deck')
+        assert not any('/orrery/' in r['url'] or 'orbit/' in r['url'] for item in steps for r in item['files'])
+        menu(p)
+        model=delta('model')
+        total('fromPlaza',[deck,model])
+        files=[r['url'] for r in steps[-1]['files']]
+        assert sum('orbit/small/' in a for a in files)==5 and not any('hyg-' in a for a in files)
+        assert sum('astronomy-sky-' in a for a in files)==1
+        assert not any('sky-ground' in a for a in files)
+        # Fetch all higher-resolution surfaces, once each, by actually
+        # visiting them. Distinguish the extra bytes from the arrival.
+        for index in [6,3,0,1,2,4,5,7,8]:
+            name=BODIES[index]
+            op(p,'bodies');op(p,name);stable(p)
+            item=delta(name)
+            assert p.locator('#or-bodies').inner_text()==NAMES[index]
+            if index in [3,0,1,4,5]:assert 0<item['encoded']<12288
+            else:assert item['encoded']==0,item
+        total('allCloseups',steps[3:])
+        total('deckPlusEveryBody',steps[1:])
+        press(p,LEAVE);street(p);plaza(p)
+        choose(p,'observatory','sky');ready(p,'sky')
+        menu(p)
+        op(p,'bodies');op(p,'earth');stable(p)
+        assert delta('re-enter')['encoded']==0
+        press(p,LEAVE);street(p)
+        act(p,'e');stage(p);opener=sky_frame(p)
+        press(p,'#sky-in')
+        p.wait_for_function("performance.getEntriesByType('resource').some(e=>e.name.includes('hyg-v41-faint.bin'))")
+        delta('zoom')
+        press(p,'#sky-phase');models_ready(p)
+        delta('phase')
+        press(p,'.city-space-tabs button:nth-child(3)');models_ready(p)
+        assert delta('from-phase')['encoded']==0
+        op(p,'more');press(p,'.city-space-tabs button:nth-child(4)');models_ready(p)
+        delta('gaia')
+        assert opener[0]=='equator'
+        assert not errors,errors
+        report['passed']=True
+    except BaseException:
+        save(p,dest,'fail')
+        print('FAIL',errors,p.locator('#city-scene').inner_text()[:202],flush=True)
+        raise
+    finally:
+        write(dest,f'{w}-sizes.json',report)
+        p.context.close()
+
+
+def memory(b,url,w,dest,cycles=3):
+    from browser import follow
+    from datetime import datetime,timezone
+    import lunar
+    errors=[];dpr=2 if w==390 else 1
+    p=new_page(b,url,w,errors,dpr,INSTRUMENT+flight.ATTACHMENTS)
+    epochs=[]
+    try:
+        choose(p,'observatory','sky')
+        view(p);original=pose(p)
+        for i in range(cycles):
+            menu(p)
+            stamp=[REF,DIAL,'2024-02-29T03:04'][i%3]
+            clock(p,stamp)
+            for name in ['sun','mercury','earth','mars','jupiter','saturn']:
+                op(p,'bodies');op(p,name);models_ready(p)
+            stable(p)
+            assert not p.locator('.or-notice').is_visible()
+            if not i:save(p,dest,'all-surfaces')
+            assert p.evaluate("performance.getEntriesByName('island:residency').at(-1).detail.some(r=>r.id==='sky-study'&&r.triangles>20000)")
+            press(p,LEAVE);street(p)
+            assert pose(p)==original
+            flight.cross(p,True)
+            flight.launch(p)
+            f=flight.frame(p)
+            expected=round(datetime.fromisoformat(stamp).replace(tzinfo=timezone.utc).timestamp()*1000)
+            assert f['epoch']==expected,(stamp,expected,f)
+            press(p,'#flight-info')
+            save(p,dest,'handoff-'+str(i))
+            press(p,'#flight-close')
+            flight.jump(p,61)
+            assert flight.frame(p)['h']==400
+            lunar.direct(p)
+            moon=lunar.frame(p)
+            assert moon['epoch']==expected+254951000,moon
+            epochs.append(dict(utc=stamp,epoch=expected,launch=f['epoch'],landing=moon['epoch'],phase=moon['light']))
+            if not i:save(p,dest,'landing')
+            lunar.button(p,'go');lunar.button(p,'back')
+            flight.at(p,'return')
+            p.locator('#flight-speed').wait_for()
+            if not i:press(p,'#flight-speed')
+            press(p,'#flight-speed')
+            flight.at(p,'landed')
+            flight.return_to_pad(p);follow(p)
+            flight.cross(p,False)
+            assert pose(p)==original
+            print('loop',i+1,epochs[-1],flush=True)
+        plaza(p)
+        rows=p.evaluate('crossings')
+        transitions(rows)
+        seq=[r['id'] for r in rows if r['phase']=='ready']
+        assert seq==['sky']+['spaceport','sky']*cycles,seq
+        peak=max(rows,key=lambda r:r['total'])
+        assert peak['total']<=MEMORY,peak
+        assert sum(bool(r['glStudy']) for r in rows)>=cycles
+        for kind in ['sky','flight']:
+            assert sum(r['phase']=='study-close' and r['id']==kind for r in rows)==cycles
+        for r in rows:
+            if r['phase'] in ['study-close','request','release','cancel']:
+                assert not r['study'] and not r['glStudy'],r
+        stats=p.evaluate('assets')
+        extra=stats['attachments']=p.evaluate('flightStorage')
+        assert extra['peak']>0 and extra['closed']==[0]*cycles and not extra['bytes'],extra
+        stats['linuxRendererPeakRSS']=process_peak(b)
+        assert not stats.get('overlap') and not stats['maps'],stats
+        assert not errors,errors
+        write(dest,f'{w}-epochs.json',epochs)
+        summary=dict(browser=b.version,width=w,dpr=dpr,software=False,route='spaceport',cycles=cycles,
+                     scenario='orrery-all-maps-to-moon',events=len(rows),limit=MEMORY,allocations=stats)
+        (dest/f'{w}-memory.json').write_text(compact_trace(summary,rows))
+        print('PASS',w,seq,peak,stats,len(rows),flush=True)
+    except BaseException:
+        save(p,dest,'memory-fail')
+        print('FAIL',errors,p.locator('#city-scene').inner_text()[:280],p.evaluate('crossings.slice(-1)'),flush=True)
+        raise
+    finally:p.context.close()
+
+
+def fallback(b,url,w,dest):
+    from observatory import make_page
+    record=[]
+    for case in ['late','shell','module','style','ground','texture','cpu','lost','flat','motion']:
+        errors=[];p=make_page(b,w,errors,True)
+        entry=dict(case=case,passed=False)
+        failed=[];delayed=[]
+        q=p.locator
+        try:
+            def block(route):
+                failed.append(route.request.url);route.abort()
+            if case=='late':p.route('**/orrery/table.min.js*',lambda r:delayed.append(r),times=1)
+            elif case=='shell':p.route('**/sky-study.min.js*',block,times=1)
+            elif case in ('module','style'):
+                p.route('**/orrery/table.min.'+('js' if case=='module' else 'css')+'*',block,times=1)
+            elif case=='ground':p.route('**/sky-ground.min.js*',block,times=1)
+            elif case=='flat':p.route('**/city/walk.js*',block)
+            elif case=='motion':p.emulate_media(reduced_motion='reduce')
+            elif case=='texture':p.route('**/orbit/rings.webp',block)
+            elif case in ['cpu','lost']:
+                p.add_init_script("""{
+                   const canvas=HTMLCanvasElement.prototype,get=canvas.getContext;
+                   canvas.getContext=function(...args){
+                     if(!this.classList.contains('city-solar-buffer')||args[0]!=='webgl2')return get.call(this,...args);
+                     if(%s)return null;
+                     const ctx=get.call(this,...args);
+                     window.lose=()=>ctx.getExtension('WEBGL_lose_context').loseContext();return ctx;
+                   };
+                }"""%('true' if case=='cpu' else 'false'))
+            p.goto(url+'?place=observatory',wait_until='domcontentloaded')
+            if case!='flat':ready(p,'sky')
+            view(p)
+            if case!='flat':original=pose(p)
+            if case=='ground':
+                act(p,'e')
+                q('.city-sky-control').get_by_text('望遠鏡未載入',exact=False).wait_for()
+                save(p,dest,case)
+                press(p,'.city-sky-control button:text-is("重試望遠鏡")')
+                stage(p)
+                assert sky_frame(p)[0]=='equator'
+                entry['retry']=len(failed)==1
+                assert entry['retry']
+                save(p,dest,case+'-retry')
+                press(p,'.city-space-tabs button:nth-child(3)')
+            else:
+                if q('#city-place-toggle').is_visible():press(p,'#city-place-toggle')
+                if case=='late':
+                    with p.expect_request(lambda req:'orrery/table.min.js' in req.url):press(p,OPEN)
+                    q('.city-space-mode:text-is("正在準備八大行星…")').wait_for()
+                    save(p,dest,'loading')
+                    assert len(delayed)==1
+                    press(p,LEAVE);street(p)
+                    with p.expect_request_finished(lambda req:'orrery/table.min.js' in req.url):delayed.pop().continue_()
+                    settle(p)
+                    assert not q('.or-ui').count() and not q('#city-scene.orrery-active').count()
+                    assert not p.evaluate("performance.getEntriesByType('resource').some(r=>r.name.includes('/orbit/'))")
+                    menu(p)
+                else:press(p,OPEN)
+            if case=='shell':
+                q('#sky-missing').wait_for()
+                save(p,dest,case)
+                press(p,'#sky-missing button:first-child')
+                q('#exhibit[open]').wait_for()
+                assert '月相' in q('#exhibit-title').inner_text()
+                press(p,'#close-exhibit')
+                press(p,'#sky-missing button:text-is("原地重試")')
+                models_ready(p)
+                entry['retry']=not q('.or-notice').is_visible() and len(failed)==1
+                assert entry['retry']
+                check(p)
+                save(p,dest,case+'-retry')
+            elif case in ['module','style']:
+                q('.city-study-detail [role=alert]').wait_for()
+                assert len(failed)==1 and '圖文備援' in q('.city-space-mode').inner_text()
+                save(p,dest,case)
+                press(p,'.city-study-detail button:text-is("讀火星為什麼是紅色的")')
+                q('#exhibit[open]').wait_for()
+                assert '火星' in q('#exhibit-title').inner_text()
+                press(p,'#close-exhibit')
+                press(p,'.city-study-detail button:text-is("重試模型")')
+                models_ready(p)
+                entry['retry']=not q('.or-notice').is_visible() and len(failed)==1
+                assert entry['retry']
+                check(p)
+                save(p,dest,case+'-retry')
+            else:
+                models_ready(p)
+                op(p,'detail');stable(p)
+                if case=='lost':
+                    p.evaluate('lose()')
+                    q('.or-notice').get_by_text('繪圖中斷',exact=False).wait_for()
+                if case in ('texture','cpu','lost'):
+                    entry['notice']=q('.or-notice').inner_text()
+                    assert entry['notice'] and q('.or-notice').is_visible()
+                if case=='motion':assert p.evaluate("matchMedia('(prefers-reduced-motion: reduce)').matches")
+                if case=='flat':assert len(failed)==1
+                check(p)
+                save(p,dest,case+'-saturn')
+                op(p,'bodies');op(p,'mars');stable(p)
+                clock(p,REF)
+                first=p.locator('.or-stats').inner_text()
+                start=canvas_hash(p)
+                clock(p,'2026-12-17T03:00')
+                assert first==p.locator('.or-stats').inner_text()
+                assert start!=canvas_hash(p)
+                save(p,dest,case+'-mars')
+                entry['peak']=p.evaluate("performance.getEntriesByName('island:memory').at(-1)?.detail.total")
+            press(p,LEAVE)
+            if case!='flat':
+                street(p)
+                assert pose(p)==original
+            else:q('.or-ui').wait_for(state='detached')
+            assert p.evaluate("performance.getEntriesByType('navigation').length===1")
+            assert not q('.or-ui').count()
+            assert not errors,errors
+            entry['passed']=True
+            print('PASS',case,entry,flush=True)
+        except BaseException:
+            print('FAIL',case,errors,q('#city-scene').inner_text()[:297],flush=True)
+            save(p,dest,case+'-failure')
+            raise
+        finally:
+            p.context.close();record.append(entry)
+            write(dest,f'{w}-fallback.json',record)
+
+
+def layouts(b,url,w,dest):
+    report=[]
+    for normal in [True,False]:
+        errors=[]
+        init='' if normal else """Object.defineProperty(document,'fullscreenEnabled',{value:false})"""
+        p=new_page(b,url+'?place=observatory',w,errors,2,init)
+        q=p.locator
+        try:
+            ready(p,'sky');view(p);menu(p)
+            if normal:
+                op(p,'bodies');op(p,'uranus');stable(p)
+                op(p,'look');check(p)
+            press(p,'#scene-fullscreen')
+            p.wait_for_function("!!document.fullscreenElement||!!document.querySelector('.scene-expanded')")
+            actual=p.evaluate("!!document.fullscreenElement")
+            assert actual==normal
+            for width,height in [(390,844),(844,390),(568,320),(320,568),(667,375),(412,915),(390,844)]:
+                p.set_viewport_size(dict(width=width,height=height))
+                settle(p)
+                for exact in [False,True]:
+                    op(p,'exact' if exact else 'visible')
+                    check(p)
+                    if normal:
+                        assert '97.8°' in q('.or-stats').inner_text()
+                    name=('full' if actual else 'expanded')+'-'+str(height)+('-actual' if exact else '-large')
+                    save(p,dest,name)
+                    report.append(dict(width=width,height=height,exact=exact,native=actual,
+                        scene=q('#city-scene').bounding_box(),field=q('.or-field').bounding_box()))
+                op(p,'time');settle(p);check(p)
+                op(p,'dismiss')
+            press(p,'#scene-fullscreen')
+            p.wait_for_function("!document.fullscreenElement&&!document.querySelector('.scene-expanded')")
+            settle(p);check(p)
+            press(p,LEAVE);street(p)
+            assert not errors,errors
+            print('PASS layouts',normal,len(report),flush=True)
+        except BaseException:
+            print('FAIL layout',normal,p.viewport_size,errors,flush=True)
+            save(p,dest,'fail')
+            raise
+        finally:
+            p.context.close();write(dest,'layouts.json',report)
+
+def pace(b,url,w,dest):
+    # Observe presentation, not just the rate of requestAnimationFrame
+    # callbacks. Each completed clock change follows one ephemeris draw.
+    errors=[];dpr=2 if w==390 else 1
+    p=new_page(b,url+'?place=observatory',w,errors,dpr)
+    result=dict(width=w,dpr=dpr,realPhone=None,browser=b.version,renderer='Chromium SwiftShader',modes=[])
+    try:
+        ready(p,'sky');view(p);menu(p);clock(p,REF)
+        for phase in ['whole','mars','saturn','actual']:
+            if phase in ['mars','saturn']:
+                op(p,'bodies');op(p,phase);stable(p)
+            if phase=='actual':op(p,'detail');stable(p);op(p,'exact')
+            check(p)
+            op(p,'run')
+            sample=p.evaluate("""async()=>{
+              const when=document.getElementById('or-time'),canvas=document.querySelector('.or-stage>canvas');
+              const start=performance.now(),out={draws:[],frames:[],pixels:canvas.width*canvas.height,start:when.innerText};
+              const watch=new MutationObserver(()=>out.draws.push(performance.now()-start));
+              watch.observe(when,{subtree:true,childList:true,characterData:true});
+              await new Promise(done=>{function sample(t){
+                if(t-start>4800)return done();out.frames.push(t-start);requestAnimationFrame(sample)
+              }requestAnimationFrame(sample)});
+              watch.disconnect();out.end=when.innerText;
+              return out;
+            }""")
+            op(p,'run')
+            assert sample['start']!=sample['end']
+            for field in ('draws','frames'):
+                times=sample[field]
+                gap=[c-a for a,c in zip(times,times[1:])]
+                assert len(gap)>6
+                sample[field+'Report']=dict(fps=round(1000/statistics.mean(gap),2),frames=len(times),
+                    medianMs=round(statistics.median(gap),2),p95Ms=round(sorted(gap)[int(.95*len(gap))],2),
+                    over100=sum(t>100 for t in gap),maxMs=round(max(gap),2))
+            sample['mode']=phase
+            print('timing',phase,sample['drawsReport'],sample['framesReport'],flush=True)
+            result['modes'].append(sample)
+        assert not errors,errors
+    finally:
+        result['cls']=p.evaluate('live.cls')
+        p.context.close();write(dest,f'{w}-pace.json',result)
+
+if __name__=='__main__':
+    cases={f.__name__:f for f in [tour,arrival,sizes,memory,fallback,layouts,pace]}
+    ap=argparse.ArgumentParser(description=__doc__)
+    ap.add_argument('--out',type=Path,required=True)
+    ap.add_argument('--only',choices=list(cases))
+    ap.add_argument('--url',help='Full public knowledge-city.html URL')
+    ap.add_argument('--width',type=int,default=390)
+    options=ap.parse_args()
+    with (nullcontext(options.url) if options.url else server()) as address,sync_playwright() as pw:
+        flags=['--use-angle=swiftshader','--enable-unsafe-swiftshader','--disable-dev-shm-usage']
+        with pw.chromium.launch(executable_path=shutil.which('chromium'),headless=True,args=flags) as browser:
+            for case,fn in cases.items():
+                if options.only and options.only!=case:continue
+                output=options.out/case;output.mkdir(parents=True,exist_ok=True)
+                fn(browser,address,options.width,output)
