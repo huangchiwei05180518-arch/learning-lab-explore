@@ -193,6 +193,9 @@ body:has(.scene.scene-expanded){overflow:hidden}
 .city-phase-slider{display:flex;align-items:center;gap:8px;margin:6px 0;font-size:.85rem;flex-wrap:wrap}
 .city-phase-slider input{min-width:116px;max-width:360px;flex:1;accent-color:#24544a}
 #exhibit.city-resource-dialog{width:min(650px,calc(100% - 40px));max-height:80dvh;overflow-x:hidden}
+/* Reserve the reading surface before the fetch, including a slow retry. */
+#exhibit.city-resource-dialog:has(.city-article,.city-article-note){height:80dvh;scrollbar-gutter:stable}
+.city-article-note[role=status]::after{content:"";display:block;width:90%;height:68px;margin-top:1em;background:repeating-linear-gradient(#bacabd66 0 9px,transparent 9px 26px)}
 #exhibit.city-resource-dialog::backdrop{background:#16272068}
 .dialog-actions{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:5px}
 .city-resource-dialog p{overflow-wrap:anywhere}

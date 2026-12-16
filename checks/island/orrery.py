@@ -306,6 +306,50 @@ def check_header(p):
     assert header['#scene-fullscreen']['hit'],header
     return header
 
+def delayed_reader(p,dest):
+    """Hold both article requests beyond the input window. Do not move the close target."""
+    q=p.locator
+    pending=[]
+    def boxes():
+        settle(p)
+        return p.evaluate("""()=>Object.fromEntries(['#exhibit','#close-exhibit'].map(selector=>{
+           const el=document.querySelector(selector),r=el.getBoundingClientRect();
+           if(selector==='#close-exhibit'&&!el.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)))
+              throw Error('Article close is obscured');
+           return [selector,[r.x,r.y,r.width,r.height]]
+        }))""")
+    op(p,'more')
+    rows=[]
+    for i,topic in enumerate(('mars','moon')):
+        p.route('**/'+topic+'.html',lambda r:pending.append(r),times=1)
+        with p.expect_request(lambda r:r.url.endswith('/'+topic+'.html')):
+            press(p,f'.or-read button:nth-child({i+1})')
+        q('#exhibit-body [role=status]').wait_for()
+        before=boxes()
+        save(p,dest,topic+'-waiting')
+        p.wait_for_timeout(700)
+        assert len(pending)==1
+        retry=None
+        if topic=='moon':
+            # Incomplete HTML is a successful HTTP response but not a lesson.
+            pending.pop().fulfill(status=200,content_type='text/html',body='<!DOCTYPE html><title>Incomplete</title>')
+            q('#exhibit-body [role=alert]').wait_for()
+            retry=boxes()
+            save(p,dest,topic+'-retry')
+            assert retry==before,(retry,before)
+            press(p,'#exhibit-body button:text-is("再試一次")')
+        else:pending.pop().continue_()
+        q('#exhibit[open] .city-article').wait_for()
+        after=boxes()
+        save(p,dest,topic+'-loaded')
+        delta=max(abs(x-y) for k in before for x,y in zip(before[k],after[k]))
+        rows.append(dict(topic=topic,pending=before,ready=after,retry=retry,maxChange=delta))
+        assert delta<1,rows[-1]
+        press(p,'#close-exhibit')
+        q('#exhibit').wait_for(state='hidden')
+    op(p,'dismiss')
+    return rows
+
 def arrival(b,url,w,dest):
     """Hold the real near module at the map entrance, then release it."""
     errors=[];pending=[]
@@ -336,6 +380,7 @@ def arrival(b,url,w,dest):
         # Opening the observation drawer below the walking view can scroll
         # its heading out of sight. Exercise this before approaching the desk.
         menu(p)
+        articles=delayed_reader(p,dest)
         press(p,LEAVE)
         q(GUIDE).wait_for()
         settle(p);save(p,dest,'menu-return')
@@ -346,7 +391,7 @@ def arrival(b,url,w,dest):
         settle(p);save(p,dest,'plaza')
         home=check_header(p)
         write(dest,f'{w}-arrival.json',dict(width=w,ready=after,pending=before,maxChange=shift,
-              street=back,plaza=home,realPhone=None))
+              street=back,plaza=home,articles=articles,realPhone=None))
         assert not errors and shift<1,(errors,before,after)
         print('PASS held arrival',w,shift,flush=True)
     finally:p.context.close()
@@ -354,9 +399,10 @@ def arrival(b,url,w,dest):
 def reader(b,url,w,dest):
     """Count the separately requested articles, then enlarge their source photos."""
     errors=[]
-    p=new_page(b,url,w,errors,2 if w==390 else 1)
+    h={320:568,390:844,568:320}.get(w,959)
+    p=new_page(b,url,w,errors,2 if w==390 else 1,height=h)
     q=p.locator
-    result=dict(width=w,url=url,steps=[],lessons=[],realPhone=None,passed=False)
+    result=dict(width=w,height=h,url=url,steps=[],lessons=[],realPhone=None,passed=False)
     def requests():
         return p.evaluate("""()=>performance.getEntriesByType('resource')
           .filter(r=>r.name.startsWith('http')).map(r=>({url:r.name.split('/learning-lab-explore/').at(-1),

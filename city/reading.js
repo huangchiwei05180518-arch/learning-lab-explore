@@ -209,7 +209,7 @@ export function cityReading({body,title,hall,dialog,back,close,showDialog,cards,
     const anchor=decodeURIComponent(target.address.hash.slice(1));
     const id=open({title:'讀文章',context:place||'原地閱讀'},trigger);
     async function render(){
-      body.replaceChildren(element('p','正在載入文章…',{role:'status'}));
+      body.replaceChildren(element('p','正在載入文章…',{class:'city-article-note',role:'status'}));
       try{
         const {main,heading}=await load(target.file);
         if(id!==request||!dialog.open)return;
@@ -232,7 +232,7 @@ export function cityReading({body,title,hall,dialog,back,close,showDialog,cards,
         if(section)dialog.scrollTop+=section.getBoundingClientRect().top-title.closest('header').getBoundingClientRect().bottom-8;
       }catch{
         if(id!==request||!dialog.open)return;
-        body.replaceChildren(element('p','文章暫時未載入。'),button('再試一次',render));
+        body.replaceChildren(element('p','文章暫時未載入。',{class:'city-article-note',role:'alert'}),button('再試一次',render));
       }
     }
     await render();
