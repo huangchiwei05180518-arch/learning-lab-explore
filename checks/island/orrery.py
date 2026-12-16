@@ -772,9 +772,21 @@ def rapid(b,url,w,dest):
         report['afterImage']=q('#exhibit-title').inner_text()
         assert '火星' in report['afterImage'] and '火星' in q('.city-article').inner_text()
         save(p,dest,'mars')
-        press(p,'#close-exhibit')
-        q('#exhibit').wait_for(state='hidden')
-        settle(p);op(p,'dismiss')
+        # Focus the next control before the asynchronous close event. Enter
+        # must activate that control, not reopen the article just dismissed.
+        report['nextFocus']=p.evaluate("""async()=>{
+            const d=document.querySelector('#exhibit');
+            const closed=new Promise(resolve=>d.addEventListener('close',()=>resolve(),{once:true}));
+            document.querySelector('#close-exhibit').click();
+            document.querySelector('#or-dismiss').focus({preventScroll:true});
+            await closed;
+            return document.activeElement.id;
+        }""")
+        assert report['nextFocus']=='or-dismiss'
+        p.keyboard.press('Enter')
+        q('.or-drawer').wait_for(state='hidden')
+        assert not q('#exhibit').is_visible()
+        settle(p)
         check(p);save(p,dest,'restored')
         report['after']=canvas_hash(p)
         assert report['after']==report['before']

@@ -674,10 +674,12 @@ function openDialog(id){
   showDialog(id,id==='physics'?'電子雙縫｜3D 未載入':room.title,document.activeElement,room.name+' / '+room.room);
   if(id==='physics')physicsDisplay();else museumDisplay();
 }
+let nativeReturnFocus=null;
 function showDialog(id,title,trigger,hall=''){
   // HTMLDialogElement.close() hides the dialog synchronously, but its
   // close event may run after the next lesson has already opened.
   if(activeExhibit&&!dialog.open)releaseExhibit();
+  if(!dialog.open)nativeReturnFocus=document.activeElement;
   activeExhibit=id;opener=trigger;
   dialog.classList.toggle('lab-reader-dialog',id==='reader');
   dialog.classList.toggle('lab-capture-dialog',id==='screenshot');
@@ -825,15 +827,19 @@ function releaseExhibit(){
   if(activeExhibit==='screenshot'||activeExhibit==='reader'||activeExhibit==='resource')body.replaceChildren();
   dialog.classList.remove('lab-reader-dialog','lab-capture-dialog','city-resource-dialog');
   dialog.classList.remove('city-shadow-dialog');
-  activeExhibit='';
+  activeExhibit='';nativeReturnFocus=null;
   if(wasShadow)showState(state);
 }
 dialog.addEventListener('close',()=>{
   if(dialog.open||!activeExhibit)return;
+  // The browser restores focus before queuing close. Respect a new keyboard
+  // target chosen in the meantime, even within the same instrument panel.
+  const focus=document.activeElement;
+  const restore=focus===document.body||focus===nativeReturnFocus||dialog.contains(focus);
   releaseExhibit();
   engine?.pause(expansion.active);
   const returnFocus=cameraMode||engine||!state.near?opener:nearButton;
-  returnFocus?.focus({preventScroll:true});
+  if(restore)returnFocus?.focus({preventScroll:true});
 });
 dialog.addEventListener('click',e=>{
   if(e.target!==dialog)return;
