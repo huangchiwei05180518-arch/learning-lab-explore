@@ -633,6 +633,18 @@ body:has(.scene.scene-expanded){overflow:hidden}
   #building-use:not([hidden]),#building-visit:not([hidden]){padding-inline:7px;font-size:.83rem;max-width:calc(100% - 132px)}
 }
 
+/* Leave the date on the brass tabletop clear above the thumb controls. */
+@media(pointer:coarse) and (max-width:480px){
+  .viewer-bottom:has(#building-use[data-equipment=studySolar]:not([hidden])){gap:4px}
+  #building-use[data-equipment=studySolar]:not([hidden]){
+    position:static;order:1;min-width:0;white-space:normal;text-wrap:balance;padding-inline:3px
+  }
+  #building-use[data-equipment=studySolar]:not([hidden])~.pad{order:2;flex:none}
+  #building-use[data-equipment=studySolar]:not([hidden])+#building-visit{
+    min-width:calc(4em + 11px);max-width:32%;padding-inline:4px;white-space:normal;text-wrap:balance
+  }
+}
+
 /* Use the same two thumb rows as the other walks. The exercise or
    swim action stays separate from navigation and never squeezes the pad. */
 .viewer-bottom:has(#building-visit:not([hidden])) :is(#near-action,#bia-look):not([hidden]){

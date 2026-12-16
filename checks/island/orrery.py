@@ -61,7 +61,13 @@ def canvas_hash(p):
        const c=el.getContext('2d');
        const a=c.getImageData(0,0,el.width,el.height).data;
        let h=2166136261;
-       for(let n=0;n<a.length;n+=4)h=Math.imul(h^a[n]^a[n+1]*256^a[n+2]*65536,16777619);
+       // Compare the stored premultiplied RGBA pixels. Chromium can round
+       // the unpremultiplied value either way at a translucent boundary.
+       for(let n=0;n<a.length;n+=4){
+         const alpha=a[n+3],k=alpha/255;
+         const rgba=Math.round(a[n]*k)|Math.round(a[n+1]*k)<<8|Math.round(a[n+2]*k)<<16|alpha<<24;
+         h=Math.imul(h^rgba,16777619);
+       }
        return h>>>0;
     }""")
 
@@ -105,34 +111,29 @@ def approach(p,dest):
     # comes from the island's own navigation-away snapshot.
     start=pose(p)
     assert abs(start['x']-11.84)<.1 and abs(start['z']-27.96)<.15,start
-    if touch(p):
-        s=p.context.new_cdp_session(p)
-        r=p.locator('button[data-key=up]').bounding_box()
-        s.send('Input.dispatchTouchEvent',dict(type='touchStart',touchPoints=[
-            dict(x=r['x']+r['width']/2,y=r['y']+r['height']/2)]))
-    else:
-        p.locator('#world').focus()
-        p.keyboard.down('w')
-    p.wait_for_function("""()=>{
-      window.dispatchEvent(new PageTransitionEvent('pagehide'));
-      const x=JSON.parse(sessionStorage.getItem('knowledge-city-place-v1')).x;
-      if(x<13.69)return false;
-      // Release on the reached frame, before Chromium's next slow
-      // software-rendered desktop frame can overshoot the narrow table.
-      if(!navigator.maxTouchPoints)window.dispatchEvent(new KeyboardEvent('keyup',{key:'w',code:'KeyW'}));
-      return true;
-    }""",timeout=12000,polling='raf')
-    if touch(p):
-        s.send('Input.dispatchTouchEvent',dict(type='touchEnd',touchPoints=[]));s.detach()
-    else:p.keyboard.up('w')
+    # Discrete steps avoid assuming a fixed release latency for a key held
+    # across several frames, especially in a busy software renderer.
+    p.locator('#world').focus()
+    for _ in range(8):
+        if pose(p)['x']>=13.27:break
+        if touch(p):p.locator('button[data-key=up]').tap()
+        else:p.keyboard.press('ArrowUp')
+        p.wait_for_timeout(320)
     settle(p)
     here=pose(p)
-    assert 13.6<here['x']<15.56,here
+    assert 13.26<here['x']<15.56,here
     angle=math.atan2(13.997-here['x'],30.139-here['z'])-math.pi
     dx=(here['yaw']-angle)/.0065
     for i in range(2):slide(p,'#world',dx/2,29)
     p.locator(USE+'[data-equipment=studySolar]').wait_for(timeout=3800)
-    assert p.locator(USE).inner_text()=='操作太陽系模型'
+    assert p.locator(USE).inner_text()==('太陽系模型' if touch(p) else '操作太陽系模型')
+    if touch(p) and p.viewport_size['width']<=480:
+        assert p.locator(USE).get_attribute('aria-label')=='互動，太陽系模型'
+        actions=[p.locator(k).bounding_box() for k in [GUIDE,USE,'.pad']]
+        for i in range(2):
+            rect=actions[i]
+            assert rect['height']>=44 and rect['x']+rect['width']<actions[i+1]['x'],actions
+        assert abs(actions[0]['y']-actions[1]['y'])<2,actions
     save(p,dest,'desk')
     print('TABLE',pose(p),flush=True)
     return pose(p)
@@ -322,6 +323,106 @@ def arrival(b,url,w,dest):
         assert not errors and shift<1,(errors,before,after)
         print('PASS held arrival',w,shift,flush=True)
     finally:p.context.close()
+
+def reader(b,url,w,dest):
+    """Count the separately requested articles, then enlarge their source photos."""
+    errors=[]
+    p=new_page(b,url,w,errors,2 if w==390 else 1)
+    q=p.locator
+    result=dict(width=w,url=url,steps=[],lessons=[],realPhone=None,passed=False)
+    def requests():
+        return p.evaluate("""()=>performance.getEntriesByType('resource')
+          .filter(r=>r.name.startsWith('http')).map(r=>({url:r.name.split('/learning-lab-explore/').at(-1),
+            encoded:r.encodedBodySize,decoded:r.decodedBodySize,transfer:r.transferSize}))""")
+    n=0
+    def delta(name):
+        nonlocal n
+        p.wait_for_load_state('networkidle');settle(p)
+        r=requests();items=r[n:];n=len(r)
+        count=sum(x['encoded'] for x in items if x['transfer'])
+        out=dict(step=name,files=items,encoded=count)
+        result['steps'].append(out)
+        return out
+    try:
+        p.evaluate('performance.setResourceTimingBufferSize(1000)')
+        choose(p,'observatory','sky');ready(p,'sky');view(p)
+        original=pose(p);menu(p)
+        op(p,'bodies');op(p,'mars');stable(p)
+        slide(p,'.or-field',30,32)
+        n=len(requests())
+        assert not any('/orrery/plates/' in x['url'] for x in requests())
+        for i,(topic,number) in enumerate([('mars',2),('moon',6)]):
+            models_ready(p);save(p,dest,topic+'-start')
+            frame=canvas_hash(p)
+            op(p,'more')
+            press(p,'.or-read button:nth-child('+str(i+1)+')')
+            q('#exhibit[open] .city-article').wait_for()
+            head=q('#exhibit-title').inner_text()
+            assert ('月' if i else '火星') in head
+            assert q('#exhibit-body img').count()>=number
+            save(p,dest,topic+'-opened')
+            # Read across any collapsed sections and scroll the lazy images in.
+            for summary in q('#exhibit-body details:not([open]):has(img) > summary').all():
+                if summary.is_visible():
+                    if touch(p):summary.tap()
+                    else:summary.press('Enter')
+            photos=q('#exhibit-body .city-article img')
+            sources={}
+            for index,photo in enumerate(photos.all()):
+                path=photo.get_attribute('src')
+                assert '/orrery/plates/' in path and photo.locator('..').evaluate('a=>a.tagName==="A"')
+                photo.evaluate("e=>e.scrollIntoView({block:'center',behavior:'instant'})")
+                photo.evaluate('e=>e.decode()')
+                assert photo.is_visible()
+                sources[path]=index
+            before=delta(topic+'-article')
+            assert len(sources)==number,sources
+            assert 0<before['encoded']<=96*1024,before
+            assert not any('assets/' in f['url'] and f['transfer'] for f in before['files']),before
+            assert len({x['url'] for x in before['files'] if '/plates/' in x['url']})==number,before
+            assert q('#exhibit').evaluate("d=>d.scrollWidth<=d.clientWidth+1")
+            values=dict(id=topic,title=head,encoded=before['encoded'],photos=number,originals=[],before=frame)
+            result['lessons'].append(values)
+            save(p,dest,topic+'-read')
+            for img,index in sources.items():
+                photo=photos.nth(index)
+                photo.evaluate("e=>e.scrollIntoView({block:'center',behavior:'instant'})")
+                link=photo.locator('..')
+                full=link.get_attribute('href')
+                assert '/assets/' in full
+                if touch(p):photo.tap()
+                else:link.press('Enter')
+                q('#city-reader-back').wait_for()
+                q('#exhibit-body img').wait_for()
+                q('#exhibit-body img').evaluate("e=>e.decode()")
+                assert q('#exhibit-body img').get_attribute('src').split('/')[-1]==full.split('/')[-1]
+                if not values['originals']:save(p,dest,topic+'-full')
+                originalSize=delta(topic+'-'+full.split('/')[-1])
+                if not originalSize['encoded']:
+                    assert any(f['url'].endswith(full.split('/')[-1]) and f['transfer']>0 for f in requests()),full
+                    originalSize['alreadyCached']=True
+                values['originals'].append(originalSize['encoded'])
+                press(p,'#city-reader-back')
+                q('#exhibit[open] .city-article').wait_for()
+                assert q('#exhibit-title').inner_text()==head
+            press(p,'#close-exhibit')
+            op(p,'dismiss')
+            settle(p);save(p,dest,topic+'-restored')
+            values['after']=canvas_hash(p)
+            assert values['after']==frame,(frame,values['after'])
+            print('PASS article, previews, originals, return',w,values,flush=True)
+        press(p,LEAVE);street(p)
+        assert pose(p)==original and not errors,errors
+        assert len(p.context.pages)==1 and p.evaluate("performance.getEntriesByType('navigation').length===1")
+        result['passed']=True
+    except BaseException:
+        save(p,dest,'reader-failed')
+        raise
+    finally:
+        write(dest,f'{w}-pictures.json',result)
+        p.context.close()
+
+
 
 def sizes(b,url,w,dest):
     dpr=2 if w==390 else 1
@@ -693,7 +794,7 @@ def pace(b,url,w,dest):
         p.context.close();write(dest,f'{w}-pace.json',result)
 
 if __name__=='__main__':
-    cases={f.__name__:f for f in [tour,arrival,sizes,memory,fallback,layouts,pace]}
+    cases={f.__name__:f for f in [tour,arrival,reader,sizes,memory,fallback,layouts,pace]}
     ap=argparse.ArgumentParser(description=__doc__)
     ap.add_argument('--out',type=Path,required=True)
     ap.add_argument('--only',choices=list(cases))

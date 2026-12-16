@@ -23,10 +23,11 @@ export const inspect=overviewOf(site,{
   cut:'上方是北。金色子午線穿過方位盤中央，望遠鏡在東邊，西側是步道。'
 });
 const study=['studySky','操作望遠鏡'];
+const touch=globalThis.matchMedia?.('(pointer:coarse)');
 export function fixtureAt(place){
   const p=site.locate(place);
   if(!onDeck(p.x,p.z))return null;
-  if(orrery.reach(orrery.id,p.x,p.z)&&inSight(p,orrery.position,.869))return [orrery.id,'操作太陽系模型'];
+  if(orrery.reach(orrery.id,p.x,p.z)&&inSight(p,orrery.position,.869))return [orrery.id,touch?.matches?'太陽系模型':'操作太陽系模型'];
   if(log.reach(log.id,p.x,p.z)&&inSight(p,log.position))return [log.id,'切到紅光','切回白光'];
   if(Math.abs(p.x)<.63&&Math.abs(p.z)<3.21){
     if(inSight(p,n,.826))return ['studyNorth','沿線看北天'];

@@ -46,6 +46,14 @@ export function cityReading({body,title,hall,dialog,back,close,showDialog,cards,
   // Keep the credit, original link and full image on the source article.
   // A third value is an optional small copy for the in-scene reader.
   const photoSizes=new Map([
+    ['assets/mars-viking-mosaic.jpg',[1100,1100,'city/orrery/plates/mars-viking-mosaic.webp']],
+    ['assets/mars-dust-devil.jpg',[502,426,'city/orrery/plates/mars-dust-devil.webp']],
+    ['assets/card-lunar-mare.webp',[1178,1120,'city/orrery/plates/card-lunar-mare.webp']],
+    ['assets/moon-water.jpg',[1280,720,'city/orrery/plates/moon-water.webp']],
+    ['assets/earth-moon.jpg',[1571,1580,'city/orrery/plates/earth-moon.webp']],
+    ['assets/full-moon.jpg',[1041,694,'city/orrery/plates/full-moon.webp']],
+    ['assets/moon-interior.png',[1920,900,'city/orrery/plates/moon-interior.webp']],
+    ['assets/apollo-flag.jpg',[1041,1026,'city/orrery/plates/apollo-flag.webp']],
     ['assets/pesticide-garden.jpg',[1400,1236,'city/pesticide-garden.webp']],
     ['assets/pesticide-parasitoid.jpg',[1400,1050,'city/pesticide-parasitoid.webp']],
     ['assets/pesticide-tomatoes.jpg',[1400,927,'city/pesticide-tomatoes.webp']],
@@ -154,7 +162,16 @@ export function cityReading({body,title,hall,dialog,back,close,showDialog,cards,
         for(const img of main.querySelectorAll('img[src]')){
           const src=img.getAttribute('src');
           const [w,h,small]=photoSizes.get(src)||[];
-          if(small){img.width=w;img.height=h;img.setAttribute('src',small);}
+          if(!small)continue;
+          img.width=w;img.height=h;img.setAttribute('src',small);
+          // Several shared lessons have an unlinked photo. Give it the
+          // same in-place enlargement as an existing link to the original.
+          if(!img.closest('a')){
+            const link=doc.createElement('a');
+            link.setAttribute('href',src);
+            link.setAttribute('aria-label','放大：'+(img.alt||'圖片'));
+            img.replaceWith(link);link.append(img);
+          }
         }
         return {main,heading:main.querySelector('h1')?.textContent.trim()||doc.title};
       }).catch(error=>{pages.delete(file);throw error;}));

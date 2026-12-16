@@ -65,3 +65,22 @@ https://www.nasa.gov/nasa-brand-center/images-and-media/
 Galaxy illustration (separate lesson): ESA/Gaia/DPAC, Stefan Payne-Wardenaar
 https://www.esa.int/media/the-best-milky-way-map-by-gaia
 https://creativecommons.org/licenses/by-sa/3.0/igo/
+
+Island reading-window previews (city/orrery/plates/*.webp)
+Resized and converted from the project's same-named assets by
+checks/island/orrery-assets.mjs. Full images, credits and links remain in
+mars.html and moon.html. No crops, recolouring or new annotations.
+card-lunar-mare: Gregory H. Revera, CC BY-SA 3.0. Resized preview released
+under the same licence https://creativecommons.org/licenses/by-sa/3.0/
+https://commons.wikimedia.org/wiki/File:FullMoon2010.jpg
+mars-viking-mosaic: NASA/JPL-Caltech/USGS
+https://science.nasa.gov/resource/mosaic-of-mars/
+mars-dust-devil: NASA/JPL-Caltech/University of Arizona
+https://science.nasa.gov/resource/martian-dust-devil-with-track-and-shadow/
+moon-interior: NASA / Vi Nguyen https://science.nasa.gov/moon/composition/
+moon-water: NASA https://science.nasa.gov/moon/moon-water-and-ices/
+earth-moon: NASA https://science.nasa.gov/resource/the-earth-moon-system/
+full-moon: NASA https://www.nasa.gov/image-article/full-moon-pictured-from-international-space-station-2/
+apollo-flag: NASA / Neil Armstrong https://www.nasa.gov/image-article/apollo-11-moonwalk/
+https://www.jpl.nasa.gov/jpl-image-use-policy/
+https://www.nasa.gov/nasa-brand-center/images-and-media/

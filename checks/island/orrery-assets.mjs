@@ -28,3 +28,31 @@ for(const id of ['sun','earth','mercury','mars','jupiter']){
   emit(output+'/'+file,execFileSync(process.env.MAGICK||'convert',['assets/space/orbit/'+file,
     '-resize','72x36!','-strip','-quality','74','-define','webp:method=6','webp:-']));
 }
+
+// The original lesson, credits and full images stay at their canonical
+// URLs. The same reader can defer the original until a visitor enlarges it.
+const illustrations='city/orrery/plates';
+if(!verify)mkdirSync(illustrations,{recursive:true});
+for(const [lesson,items] of Object.entries({
+  mars:[['mars-viking-mosaic.jpg',640,73],['mars-dust-devil.jpg',390,73]],
+  moon:[['apollo-flag.jpg',408,68],['card-lunar-mare.webp',544,68],['earth-moon.jpg',524,68],
+        ['full-moon.jpg',464,68],['moon-interior.png',524,68],['moon-water.jpg',512,68]]
+})){
+  const html=readFileSync(lesson+'.html');
+  const reader=readFileSync('city/reading.js','utf8');
+  let bytes=gzipSync(html,{level:6}).length;
+  for(const [file,width,q] of items){
+    const stem=file.split('.')[0];
+    const dest=illustrations+'/'+stem+'.webp';
+    assert.ok(html.includes('src="assets/'+file+'"')&&reader.includes(dest),file);
+    // The ISS photograph has malformed metadata. Strip it, retaining
+    // the pixels and the attribution in the article. Encoding errors and
+    // differences from the checked-in preview still fail this build.
+    const input=file==='full-moon.jpg'?['-quiet','assets/'+file]:['assets/'+file];
+    const data=execFileSync(process.env.MAGICK||'convert',[...input,
+      '-resize',width+'x>','-strip','-quality',String(q),'-define','webp:method=6','webp:-']);
+    emit(dest,data);
+    bytes+=data.length;
+  }
+  assert.ok(bytes<=96*1024,lesson);
+}
