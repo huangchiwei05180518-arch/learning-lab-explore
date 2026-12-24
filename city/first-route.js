@@ -42,26 +42,26 @@ export function firstRoute(after,visit,slot){
   const seen=new Set();
   function update(){
     const next=stops.findIndex(([id])=>!seen.has(id));
-    status.textContent=next<0?'三站都逛過了':(next===0?'先到':'下一站：')+stops[next][1];
+    status.textContent=next<0?'三站都抵達過了':(next===0?'先到':'下一站：')+stops[next][1];
     links.forEach((link,i)=>{
       link.classList.toggle('is-next',i===next);
       const [id,,minutes,goal]=stops[i];
       if(!seen.has(id)||link.dataset.visited)return;
       link.dataset.visited='true';
-      if(slot)link.querySelector('small').textContent=minutes+' 分鐘 · 已訪 · '+goal;
-      else link.append(' ✓ 已訪');
+      if(slot)link.querySelector('small').textContent=minutes+' 分鐘 · 已抵達 · '+goal;
+      else link.append(' ✓ 已抵達');
     });
     for(const card of cards){
       if(!seen.has(card.dataset.go)||card.dataset.visited)continue;
       card.dataset.visited='true';
-      card.querySelector('div > span')?.append(' · 已訪');
+      card.querySelector('div > span')?.append(' · 已抵達');
     }
     for(const [id,buttons] of map){
       if(!seen.has(id))continue;
       for(const button of buttons){
         if(button.dataset.visited)continue;
         button.dataset.visited='true';
-        button.append(' ✓ 已訪');
+        button.append(' ✓ 已抵達');
       }
     }
   }
