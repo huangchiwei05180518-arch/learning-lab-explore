@@ -1796,6 +1796,17 @@
       "cover": "assets/freshwater-dipper-japan.jpg",
       "article": "ecosystem-freshwater-story.html#habitats",
       "articleTitle": "溪水與兩岸的生物"
+    },
+    {
+      "id": "formosan-alder",
+      "type": "card",
+      "href": "articles.html?content=card&card=formosan-alder#found-card-formosan-alder",
+      "name": "臺灣赤楊",
+      "summary": "從溪岸的樹往上看，臺灣赤楊的葉緣有什麼形狀？",
+      "detail": "臺灣赤楊常見於溪流、河谷和崩塌形成的開闊地，是較早在擾動地生長的先驅植物。湊近看，葉片邊緣有一排細鋸齒。",
+      "cover": "assets/eco-evidence-alder.webp",
+      "article": "ecosystem-freshwater-story.html#habitats",
+      "articleTitle": "溪岸的樹與水裡的生物"
     }
   ],
   "quantumConcepts": [
@@ -2072,6 +2083,46 @@
       "goal": "區分單邊結果的隨機性與兩邊結果的關聯。",
       "cover": "assets/concept-diagrams/quantum-entanglement.svg",
       "alt": "示例的糾纏態用 0、1 基底測得 00 或 11，各半；此分布單獨不能證明糾纏。",
+      "credit": "原創圖解・非實拍"
+    },
+    {
+      "id": "quantum-interference",
+      "type": "concept",
+      "href": "quantum.html#concept-interference",
+      "name": "量子干涉",
+      "summary": "當通往同一結果的路徑保持相干且不可區分，就先相加機率振幅。相對相位讓某些落點增強、某些減弱；即使電子逐顆抵達，累積結果也能形成條紋。",
+      "goal": "為什麼電子一顆顆抵達，最後卻會累積成明暗條紋？",
+      "cover": "assets/concept-diagrams/quantum-interference.svg",
+      "alt": "兩條不可區分的相干路徑匯到偵測屏，振幅相加後形成強弱相間的條紋。",
+      "credit": "原創圖解・非實拍"
+    }
+  ],
+  "series": [
+    {
+      "id": "moon",
+      "type": "series",
+      "href": "series-moon.html",
+      "name": "月球專題",
+      "summary": "從月相和月面觀察出發，讀到月壤與月背研究。",
+      "cover": "assets/catalog-covers/moon-series.webp",
+      "credit": "原創圖解・非實拍"
+    },
+    {
+      "id": "quantum",
+      "type": "series",
+      "href": "series-quantum.html",
+      "name": "量子力學專題",
+      "summary": "從電子雙縫實驗開始，理解落點如何累積成干涉條紋。",
+      "cover": "assets/quantum-series-cover.webp",
+      "credit": "原創圖解・非實拍"
+    },
+    {
+      "id": "mars",
+      "type": "series",
+      "href": "series-mars.html",
+      "name": "火星專題",
+      "summary": "從火星全貌與沙塵痕跡，追查鐵礦物、風和古水環境留下的線索。",
+      "cover": "assets/catalog-covers/mars-series.webp",
       "credit": "原創圖解・非實拍"
     }
   ]
