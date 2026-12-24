@@ -1,0 +1,42 @@
+name: Quantum graph article return independent three widths
+on:
+  push:
+    branches: ['dot-quantum-return-independent-r2-20261224']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        width: [1363,390,320]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: cd622d7198ff5caad15208de8e87a392e28350ac
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: d551ac4ca760c9f8995e0023335dcaf5bb5e20e5
+          persist-credentials: false
+          sparse-checkout: checks/island/d4-quantum-return-independent.mjs
+          sparse-checkout-cone-mode: false
+          path: qa-harness
+      - run: |
+          npm install --prefix "$RUNNER_TEMP/route-qa" --no-save playwright@1.55.0
+          python3 -m pip install --break-system-packages playwright==1.55.0
+          ln -s "$RUNNER_TEMP/route-qa/node_modules" "$GITHUB_WORKSPACE/node_modules"
+      - run: |
+          python3 -c "import runpy,http.server; src=runpy.run_path('checks/island/browser.py'); http.server.ThreadingHTTPServer(('127.0.0.1',8766),src['LocalPages']).serve_forever()" >/tmp/route-server.log 2>&1 &
+          trap 'kill $! || true' EXIT
+          for n in $(seq 1 10); do curl -fsS http://127.0.0.1:8766/learning-lab-explore/articles.html >/dev/null && break; sleep 1; done
+          export CHROMIUM_PATH="$(command -v google-chrome || command -v chromium)"
+          export QA_WIDTH=${{ matrix.width }}
+          node qa-harness/checks/island/d4-quantum-return-independent.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: quantum-return-independent-${{ matrix.width }}
+          path: out/
