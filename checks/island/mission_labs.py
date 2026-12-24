@@ -110,6 +110,82 @@ def gravity(p, dest, touch):
     return dict(predictions=trials,comparison=rows)
 
 
+def duty(p,dest,station,wrong,fix,correct,answer,extra):
+    before=deck.pose(p)
+    assert before['station']==station,before
+    press(p,deck.ACTION)
+    p.locator(key('run')).wait_for()
+    panel(p,dest,station)
+    first=p.locator(key('result')).inner_text()
+    message=predict(p,wrong,False,'原先猜')
+    for name,value in fix.items():set_value(p,name,value)
+    second=p.locator(key('result')).inner_text()
+    assert first!=second
+    second_message=predict(p,correct,True,answer)
+    assert p.locator(key('history')+' article').count()==2
+    assert p.locator('.station-sensor').inner_text()==second
+    panel(p,dest,station+'-balanced')
+    for name,value in extra.items():set_value(p,name,value)
+    assert second!=p.locator(key('result')).inner_text()
+    press(p,deck.CLOSE)
+    assert before==deck.pose(p)
+    return [first,message,second,second_message]
+
+
+def observe(p,dest,touch):
+    deck.move(p,'w',-10.4,touch)
+    before=deck.pose(p)
+    assert before['room']=='observation'
+    press(p,deck.ACTION)
+    p.locator(key('run')).wait_for()
+    panel(p,dest,'photo-start')
+    results=[]
+    for height,minute,angle,light,answer in [(100,0,'10.1°','晝',False),(600,45,'23.9°','夜',True)]:
+        set_value(p,'height',height)
+        set_value(p,'minute',minute)
+        row=p.locator(key('result')).inner_text()
+        assert angle in row and light in row,row
+        results.append([row,predict(p,2,answer,'地平線' if answer else '地表')])
+        panel(p,dest,'photo-'+str(height))
+    hist=p.locator(key('history'))
+    hist.scroll_into_view_if_needed()
+    metrics=hist.locator('img').evaluate_all("""async nodes=>{
+      const seen=new Set(),out=[];
+      for(const img of nodes){
+        await img.decode();seen.add(img.src);
+        const cv=document.createElement('canvas'),c=cv.getContext('2d');
+        c.drawImage(img,0,0);
+        const rgb=c.getImageData(0,0,240,135).data;
+        let high=0,mean=0;
+        for(let i=0;i<rgb.length;i+=4){
+          if(rgb[i+2]>80)high++;
+          const x=i/4%240,y=Math.floor(i/960);
+          if(x>=95&&x<145&&y>=85&&y<110)mean+=rgb[i+1]/1250;
+        }
+        out.push({width:img.naturalWidth,height:img.naturalHeight,lit:high/32400,earthGreen:mean});
+      }
+      return {n:seen.size,out};
+    }""")
+    assert metrics['n']==2 and all(im['width']==240 and im['height']==135 and im['lit']>.1
+                                   for im in metrics['out']),metrics
+    assert metrics['out'][0]['earthGreen']>metrics['out'][1]['earthGreen']+20,metrics
+    panel(p,dest,'photos')
+    press(p,key('log'))
+    text=p.locator('.kse-log').inner_text()
+    for station in ['對接口艙壓表','空氣處理機','微重力實驗艙','太陽能配電盤','觀景艙']:
+        assert station in text.replace(' · ',''),text
+    panel(p,dest,'five-stations')
+    press(p,key('back'))
+    p.keyboard.press('Escape')
+    assert before==deck.pose(p)
+    press(p,deck.ACTION)
+    p.locator(key('history')+' img').first.wait_for()
+    assert p.locator(key('height')).input_value()=='600'
+    press(p,deck.CLOSE)
+    print('PASS five stations, log, photo pair, gaze',results,metrics)
+    return dict(readings=results,photos=metrics)
+
+
 def visit(browser,url,width,dest):
     touch=width<600
     errors=[]
@@ -123,7 +199,14 @@ def visit(browser,url,width,dest):
         flight.jump(p,57)
         press(p,'#flight-station')
         p.locator(deck.DECK).wait_for()
+        report['hatch']=duty(p,dest,'hatch',1,dict(pressure=101),1,'抵消',dict(diameter=1.4,pressure=105))
+        deck.move(p,'w',.49,touch)
+        report['air']=duty(p,dest,'air',2,dict(capacity=4),1,'剛好',dict(people=6))
         report['microgravity']=gravity(p,dest,touch)
+        deck.move(p,'a',.18,touch)
+        deck.move(p,'w',-6.4,touch)
+        report['power']=duty(p,dest,'power',2,dict(angle=0,load=8),1,'平衡',dict(angle=90))
+        report['observation']=observe(p,dest,touch)
         press(p,deck.EXIT)
         flight.at(p,'docked')
         assert not errors,errors

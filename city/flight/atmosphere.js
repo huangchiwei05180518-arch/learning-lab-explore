@@ -46,6 +46,7 @@ const fragmentShader=/* glsl */`
   uniform sampler2D globe,weatherMap,street;
   uniform float heightKm,dipSin,streetMix,moonRadius,hasMap,globeRadius;
   uniform vec3 eye,sun,moon;
+  uniform vec2 orbitLight;
   uniform mat3 earthFrame;
   varying vec2 st;
   varying vec3 sight;
@@ -120,6 +121,13 @@ const fragmentShader=/* glsl */`
       float haze=pow(1.-incidence,3.)*(.92-.523*topTurning);
       water=mix(water,vec3(.684,.852,.956),haze);
       water+=vec3(.251,.391,.402)*exp(-abs(rim)*2.8/width);
+      // On the cupola bench only, light the globe with the same parallel
+      // rays as its section diagram. A faint rim keeps the limb legible.
+      if(dot(orbitLight,orbitLight)>.5){
+        float shade=smoothstep(-.14,.14,dot(p.xy,orbitLight));
+        vec3 night=water*vec3(.072,.114,.217)+vec3(.09,.24,.53)*arc;
+        water=mix(night,water,shade);
+      }
       color=mix(color,water,1.-smoothstep(-.001,.001,rim));
     }
     float visibleCity=0.;
@@ -220,7 +228,7 @@ export function makeSky({image,rows,reference},target){
   for(const [key,value] of Object.entries({globe:earth,weatherMap:fog,street:target.texture,
     heightKm:0,globeRadius:EARTH,ratio:1,dipSin:0,eye:new T.Vector3(),sun:new T.Vector3(),
     moon:new T.Vector3(),hasMap:image?1:0,moonRadius:0,streetMix:1,earthFrame:matrix,
-    span:new T.Vector2(),basis:new T.Matrix3()}))uniforms[key]={value};
+    orbitLight:new T.Vector2(),span:new T.Vector2(),basis:new T.Matrix3()}))uniforms[key]={value};
   const dome=new T.Mesh(new T.PlaneGeometry(2,2),new T.ShaderMaterial({
     uniforms,vertexShader,fragmentShader,depthTest:true,depthWrite:false
   }));
@@ -232,7 +240,12 @@ export function makeSky({image,rows,reference},target){
   const stars=starField(rows||[],uniforms);sky.add(stars);
   let last='',bodies;
   const copy=({value},[n,e,u])=>value.set(e,u,-n);
-  function update(camera,km,seconds,weight,ratio){
+  function update(camera,km,seconds,weight,ratio,orbitMinute=null){
+    if(orbitMinute===null)uniforms.orbitLight.value.set(0,0);
+    else{
+      const phase=orbitMinute*Math.PI/45;
+      uniforms.orbitLight.value.set(-Math.sin(phase),Math.cos(phase));
+    }
     const instant=Math.round(seconds),bucket=Math.round(km);
     const next=instant+':'+bucket;
     if(next!==last){

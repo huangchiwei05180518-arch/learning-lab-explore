@@ -13,7 +13,9 @@ const pi=Math.PI,black=0x091525,seam=0x1e3143,rail=0x374c62,alloy=0x72869a,
 export const deckPlan={
   eye:1.55,entry:[0,3.6],rack:[6.607,1.665,-1.35],port:[0,1.55,-13.76],
   passage:[-1.58,1.58,-11.9,4.65],laboratory:[1.35,5.1,-2.72,.72],
-  observationAt:-8.1,experimentAt:3.15
+  observationAt:-8.1,experimentAt:3.15,
+  hatchAt:1.15,powerAt:-3.17,
+  hatch:[0,1.97,4.805],air:[-1.761,1.685,.085],power:[1.761,1.685,-6.8625]
 };
 export function clearDeck(x,z){
   const inside=([a,b,c,d])=>x>a&&x<b&&z>c&&z<d;
@@ -309,12 +311,50 @@ function build(s){
 
   // Shallow fittings keep the original two rectangles of walkable space.
   // A wall is omitted at the right-hand intersection, not painted over.
+  function systems(kind){
+    const power=kind==='power',c=power?grip:mint;
+    box(seam,0,1.659,.069,1.795,1.381,.109);
+    box(black,0,1.66,.124,1.739,1.324,.025);
+    placard(power?'太陽能配電盤':'空氣處理機',power?'P':'A',1.357,.213,0,2.17,.158,power?'#ffc36b':'#7bf5e2');
+    for(const side of [-1,1]){
+      handle(c,side*.926,1.622,.083,.851,true);
+      const x=side*.49;
+      if(power){
+        box(steel,x,1.516,.15,.684,.791,.043);
+        for(let i=0;i<2;i++)for(let j=0;j<5;j++){
+          const u=x+.313*(i-.5),y=1.203+.157*j;
+          box(navy,u,y,.177,.298,.136,.037);
+          box(alloy,u-.055,y,.219,.096,.068,.074);
+          box((i+j)%4?mint:grip,u+.076,y,.201,.061,.023,.015);
+        }
+      }else{
+        for(const k of [-1,1]){
+          const u=x+.132*k;
+          tube(ice,[u,1.225,.145],[u,1.765,.145],.099,.099,12);
+          for(const y of [1.205,1.751]){
+            tube(steel,[u,y,.145],[u,y+.053,.145],.108,.108,12);
+            tube(route,[u,y-.022,.145],[u,y,.145],.104,.104,12);
+          }
+          box(rail,u,1.491,.244,.057,.285,.014);
+          box(mint,u,1.452,.254,.021,.164,.01);
+          tube(steel,[u,1.8,.157],[u,1.886,.157],.034);
+        }
+        tube(route,[x-.135,1.883,.157],[x+.136,1.883,.157],.031);
+      }
+    }
+    box(rail,0,1.59,.168,.325,1.026,.08);
+    grille(0,1.27,.23,.241,.215,5);
+    for(let i=0;i<3;i++)box(i===0?c:steel,0,1.505+i*.113,.224,.148,.076,.038);
+    box(seam,0,1.961,.232,1.404,.149,.062);
+    for(let i=-5;i<=5;i++)box(steel,i*.122,1.905,.266,.009,.022,.007);
+  }
   function bay(w,kind){
     if(kind==='port')shellWithPort(0,1.64,0,.697,w,3.11);
     else{
       box(steel,0,1.55,-.056,w+.014,3.12,.107);
       box(rail,0,1.568,.006,w-.087,1.755,.052);
-      if(kind==='cargo'){
+      if(kind==='power'||kind==='scrubber')systems(kind);
+      else if(kind==='cargo'){
         for(const k of [-1,1]){
           baggage(k*w*.221,1.873,.055,w*.431,.762);
           drawer(k*w*.221,1.152,.046,w*.431,.515);
@@ -366,7 +406,9 @@ function build(s){
         onWall(1.977*side,center,-side*pi/2,()=>{
           if(k===0){
             for(const i of [-1,1])onWall(i*length/4,0,0,()=>bay(length/2,i===side?'port':'air'));
-          }else bay(length,side>0?(k===3?'cargo':'air'):(join?(k===1?'air':'port'):k===3?'locker':'port'));
+          }else if(k===1)bay(length,'scrubber');
+          else if(k===4&&side===1)bay(length,'power');
+          else bay(length,side>0?(k===3?'cargo':'air'):(join?(k===1?'air':'port'):k===3?'locker':'port'));
         });
       }
     }
@@ -412,6 +454,8 @@ function build(s){
         }
       });
       for(const k of [-1,1])handle(grip,k*1.431,1.45,.078,1.453,true);
+      box(seam,0,2.059,.113,.894,.134,.059);
+      for(let i=-4;i<=4;i++)box(ice,i*.096,2.008,.146,.008,.021,.004);
       placard('對接口','00',1.27,.266,0,2.684,.155,'#dae8f7');
     });
     placard('微重力實驗艙','01',1.706,.29,0,2.624,1.381,'#ffc063','right');
@@ -767,6 +811,29 @@ export function stationInterior(wings){
     panel.position.set(-10.856,-4.341,-3.769);panel.scale.setScalar(1.129);
     scene.add(panel);
   }
+  // Each instrument has its own physical indicator. The thin white
+  // pointer marks the balance point even when the bars share a colour.
+  const bars={},bar=new T.BoxGeometry(1,.057,.017);
+  for(const key of ['hatch','air','power']){
+    const base=new T.Group(),back=key==='hatch';
+    base.position.set(back?0:key==='air'?-1.693:1.693,back?2.063:1.967,back?4.84:deckPlan[key][2]);
+    base.rotation.y=back?pi:key==='air'?pi/2:-pi/2;
+    const lit=new T.Mesh(bar,new T.MeshBasicMaterial());
+    const target=new T.Mesh(bar,new T.MeshBasicMaterial({color:0xffffff}));
+    target.scale.set(.016,1.7,1);target.position.z=.014;
+    base.add(lit,target);cabin.add(base);
+    bars[key]={lit,target,width:back?.768:1.22};
+  }
+  function reading(key,{needle,neutral}){
+    const {lit,target,width}=bars[key];
+    lit.visible=needle>0;
+    lit.scale.x=width*needle;lit.position.x=width*(needle-1)/2;
+    lit.material.color.set(needle<neutral?grip:mint);
+    target.position.x=width*(neutral-.5);
+  }
+  reading('hatch',{needle:9/25,neutral:16/25});
+  reading('air',{needle:3/8,neutral:4/8});
+  reading('power',{needle:.4,neutral:.6});
   function release(time,sample){
     // At rest both balls start 60 cm above the stop. The bench already
     // accounts for contact and returns relative displacement in metres.
@@ -778,5 +845,5 @@ export function stationInterior(wings){
     panel?.removeFromParent();
     disposeBlock(windows);disposeBlock(cabin);
   }
-  return {scene,windows,cabin,meter,release,dispose};
+  return {scene,windows,cabin,meter,release,reading,dispose};
 }

@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import {dropTest,gravityFields} from '../../city/flight/station-physics.js';
+import {dropTest,gravityFields,horizonTest,sealTest,filterTest,energyTest} from '../../city/flight/station-physics.js';
 
 const near=(a,b)=>assert.ok(Math.abs(a-b)<1e-8,[a,b].join(' vs '));
 const old=dropTest({elapsed:.30});
@@ -29,3 +29,39 @@ for(const push of [0,.6,1.2])for(const free of [0,1])for(const mass of [.25,1,2]
 assert.equal(dropTest({gap:.6,push:1.2}).first,0);
 assert.equal(dropTest({gap:.1,push:1.2,field:1}).first,2);
 console.log('PASS',samples,'positions, units, mass, three fields, both boundary conditions and inertial drift');
+
+for(const diameter of [.6,.8,1,1.2,1.4])for(const delta of [-7,-1,0,2,5]){
+  const pressure=101+delta,result=sealTest({pressure,diameter});
+  near(result.force,delta*1000*Math.PI*diameter**2/4);
+  near(result.difference,delta);
+  near(sealTest({pressure,diameter:diameter*2}).force,result.force*4);
+}
+for(let people=1;people<=8;++people)for(let capacity=1;capacity<=10;++capacity){
+  const {surplus,left}=filterTest({people,capacity});
+  assert.equal(left+Math.min(people,capacity),people);
+  assert.equal(surplus,capacity-people);
+}
+for(let load=1;load<=10;++load){
+  assert.equal(energyTest({angle:90,load}).generation,0);
+  assert.equal(energyTest({angle:60,load}).balance,4-load);
+  let prev=Infinity;
+  for(let angle=0;angle<=90;angle+=5){
+    const {generation,balance}=energyTest({angle,load});
+    assert.ok(generation<prev&&generation>=0);
+    assert.ok(Math.abs(balance-generation+load)<=.00000051);
+    prev=generation;
+  }
+}
+for(const minute of [0,15,30,45,60,75,90]){
+  let prev=0;
+  for(let height=100;height<=600;height+=10){
+    const {angle,distance,x,y,night}=horizonTest({height,minute});
+    near(Math.hypot(x,y),49*(1+height/6371));
+    near((6371+height)*Math.cos(angle),6371);
+    near(angle*6371,distance);
+    assert.ok(distance>prev);
+    if([0,45,90].includes(minute))assert.equal(night,minute===45);
+    prev=distance;
+  }
+}
+console.log('PASS hatch pressure / force, daily CO₂ balance, solar projection, tangent and day/night diagram');

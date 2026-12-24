@@ -65,12 +65,16 @@ export function flightView(host,assets,studyAssets){
   // The visitor looks along the tangent at 400 km. Reuse the held sky
   // (including the star catalogue, cloud field and observation epoch).
   const glassCamera=new T.PerspectiveCamera();
-  const tangent=new T.Quaternion().setFromEuler(new T.Euler(-dip(400)-.022,-.217,0,'YXZ'));
-  function windowView(eye,cabin){
+  const tangent=new T.Quaternion(),horizon=new T.Euler(0,-.217,0,'YXZ');
+  function windowView(eye,cabin,height=400,orbitMinute=null){
+    // Only the active observation bench changes the demonstration height.
+    // The flight clock and the docked vehicle remain at their held values.
+    horizon.x=-dip(height)-.022;
+    tangent.setFromEuler(horizon);
     glassCamera.copy(eye,false);
     glassCamera.quaternion.premultiply(tangent);
     glassCamera.updateMatrixWorld(true);
-    sky.update(glassCamera,400,instant,0,ratio);
+    sky.update(glassCamera,height,instant,0,ratio,orbitMinute);
     renderer.setRenderTarget(null);
     renderer.clear(true,true,false);
     // Opaque bulkheads write depth first. Skip the weather shader

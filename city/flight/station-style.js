@@ -133,7 +133,7 @@ export default `/* Included with the visitor deck, never with the island or laun
 }
 @container deck (min-width:470px) and (min-aspect-ratio:1/1), (min-width:900px){
   .station-tour[data-position] .station-card{
-    --side:1;right:var(--gap);transform:none;width:min(400px,44%);max-height:calc(100% - 68px - var(--pad))
+    --side:1;right:var(--gap);transform:none;width:min(400px,44%);height:calc(100% - 68px - var(--pad));max-height:100%
   }
 }
 @container deck (max-width:730px), (max-height:600px){

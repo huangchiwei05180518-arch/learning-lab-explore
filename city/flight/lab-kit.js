@@ -34,6 +34,9 @@ const skin=`
 .ki-station-exp .kse-history{display:grid;gap:5px;margin-block:10px}
 .ki-station-exp .kse-history article,.ki-station-exp .kse-log p{background:#182e42;border-radius:8px;padding:8px;color:#d4e7f6}
 .ki-station-exp .kse-history strong{color:var(--lamp)}
+.ki-station-exp .kse-history article img{display:block;position:static;inset:auto;pointer-events:none;max-width:100%;width:100%;height:auto;border-radius:5px;margin:5px auto}
+.ki-station-exp .kse-history:has(img){grid-template-columns:repeat(2,minmax(0,1fr))}
+.ki-station-exp .kse-history:has(img)>:not(article){grid-column:1/-1}
 .ki-station-exp .kse-log{padding-bottom:8px}
 .ki-station-exp .kse-log h3{margin-top:12px;color:var(--lamp)}
 .ki-station-exp summary{display:list-item;line-height:1.45;padding:10px 2px;color:#a7d6f4}
@@ -65,7 +68,7 @@ function keyed(el,key){
 
 // read(values) is pure. It returns the current reading, correct choice,
 // plain-language explanation and a compact pair of log entries.
-export function bench(root,{id,name,defaults,question,picks,run,read,change,compare,play}){
+export function bench(root,{id,name,defaults,question,picks,run,read,change,compare,play,photo}){
   const test=session(id,name,defaults),v=test.values;
   const style=node('style',skin),main=node('div'),log=node('div',null,'log');
   const prompt=node('h3',question);
@@ -128,7 +131,14 @@ export function bench(root,{id,name,defaults,question,picks,run,read,change,comp
     history.append(node('h3',runs.length===1?'已記下第一組，換一個條件再試':'比較兩組結果'));
     for(const [i,row] of runs.entries()){
       const article=node('article');
-      article.append(node('strong',(i+1)+' · '+row.setup),node('div',row.summary));
+      article.append(node('strong',(i+1)+' · '+row.setup));
+      const src=photo?.get(row.setup);
+      if(src){
+        const image=node('img');
+        Object.assign(image,{width:240,height:135,alt:row.setup+' 的觀景艙模擬照片',src});
+        article.append(image);
+      }
+      article.append(node('div',row.summary));
       history.append(article);
     }
     if(runs.length===2&&compare)history.append(node('p',compare(...runs)));
@@ -144,6 +154,7 @@ export function bench(root,{id,name,defaults,question,picks,run,read,change,comp
       correct?'猜中了！':'原先猜「'+picks[test.choice]+'」，結果是「'+picks[answer]+'」。';
     test.verdict={copy:note+why,correct};
     record(test,{setup,summary,verdict:note,snapshot,values:{...v}});
+    photo?.take(test.runs);
     paint();snapshots();
   }
   function submitRun(){

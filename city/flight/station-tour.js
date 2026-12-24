@@ -6,8 +6,11 @@ import skin from './station-style.js';
 // flight share no controls; a panel only drives its own instrument.
 const rooms={
   corridor:{name:'主走廊',guide:'直走到觀景艙，右側黃門通往微重力艙。'},
-  microgravity:{name:'微重力實驗艙',guide:'對照兩座實驗柱，觀察小球相對盒子的位移。',aim:'看向設備',target:deck.rack},
-  observation:{name:'觀景艙',guide:'走近圓窗，沿著地球邊緣看弧度。',aim:'看向地球',target:deck.port}
+  hatch:{name:'對接口艙壓表',action:'比較艙壓',aim:'看向艙門',target:deck.hatch},
+  air:{name:'空氣處理機',action:'調整空氣處理',aim:'看向濾床',target:deck.air},
+  power:{name:'太陽能配電盤',action:'比較發電量',aim:'看向配電盤',target:deck.power},
+  microgravity:{action:'微重力實驗',name:'微重力實驗艙',guide:'對照兩座實驗柱，觀察小球相對盒子的位移。',aim:'看向設備',target:deck.rack},
+  observation:{action:'地球觀測實驗',name:'觀景艙',guide:'走近圓窗，沿著地球邊緣看弧度。',aim:'看向地球',target:deck.port}
 };
 const moves=[
   ['↑','w','前進'],['↓','s','後退'],['←','a','向左走'],['→','d','向右走'],
@@ -60,8 +63,28 @@ export function mountStationTour({viewport,view,onExit}){
   viewport.append(root);
   let cabin,eye,observer,raf=0,stamp=0,slow=0,low=false;
   let [x,z]=deck.entry,yaw=0,pitch=0,drag,armed,room='',noHUD=false,frameRack=false;
-  let cleanup,serial=0,alternative;
-  const buttons=new Map(),pressed=new Map(),settings=new Map();
+  let cleanup,serial=0,alternative,station='',height=400,orbitMinute=null;
+  const buttons=new Map(),pressed=new Map(),album=new Map();
+  // Only two small previews live in a deck visit. The textual log may
+  // outlive it, but no data URL, canvas or GL resource crosses the exit.
+  const track=(extra=0)=>{
+    let previews=0;
+    for(const url of album.values())previews+=url.length*2+240*135*4;
+    view.lunar.record([cabin.scene,cabin.windows],previews+extra);
+  };
+  const camera={
+    get:key=>album.get(key),
+    take(runs){
+      for(const key of album.keys())if(!runs.some(row=>row.setup===key))album.delete(key);
+      const key=runs.at(-1).setup;
+      album.delete(key);
+      track(240*135*8);
+      try{
+        const shot=draw(true);
+        if(shot)album.set(key,shot);
+      }finally{track();}
+    }
+  };
 
   function setQuiet(hide){
     stop();noHUD=hide;
@@ -76,7 +99,7 @@ export function mountStationTour({viewport,view,onExit}){
   // The experiment retains its readings independently of the camera.
   function closeCard(){
     serial++;stop();cleanup?.();cleanup=null;
-    card.hidden=true;sensor.hidden=true;card.replaceChildren();
+    card.hidden=true;sensor.hidden=true;sensor.textContent='';height=400;orbitMinute=null;card.replaceChildren();
     quiet.hidden=!!alternative;foot.hidden=noHUD||!!alternative;
     if(alternative)alternative.hidden=false;
     focus();queue();
@@ -99,29 +122,20 @@ export function mountStationTour({viewport,view,onExit}){
         import('./station-experiments.js'));
       if(signal.aborted||request!==serial)return;
       inner.replaceChildren();
-      const sync=cabin&&key==='microgravity'?(sample,values)=>{
-        cabin.release(values.elapsed,sample);
-        sensor.textContent=values.elapsed.toFixed(2)+' s　A ↓ '+sample.a.down.toFixed(3)+' m　B ↓ '+sample.b.down.toFixed(3)+' m';
+      const sync=cabin?(sample,values)=>{
+        if(key==='microgravity'){
+          cabin.release(values.elapsed,sample);
+          sensor.textContent=values.elapsed.toFixed(2)+' s　A ↓ '+sample.a.down.toFixed(3)+' m　B ↓ '+sample.b.down.toFixed(3)+' m';
+        }else if(key==='observation'){
+          height=values.height;orbitMinute=values.minute;
+          sensor.textContent='模擬高度 '+height+' km　地心角 '+sample.degrees.toFixed(1)+'°';
+        }else{
+          cabin.reading(key,sample);
+          sensor.textContent=sample.summary;
+        }
         queue();
       }:null;
-      cleanup=mod.mountStationExperiment(inner,key,sync);
-      if(key==='microgravity')return;
-      const controls=Array.from(inner.querySelectorAll('input[type=range]'));
-      const save=()=>{
-        for(const c of controls){
-          const name=c.dataset.kse;
-          settings.set(name,c.value);
-        }
-      };
-      for(const c of controls){
-        const saved=settings.get(c.dataset.kse);
-        if(saved!=null){c.value=saved;c.dispatchEvent(new Event('input'));}
-      }
-      // These handlers live on the temporary card contents; removal of
-      // the subtree drops them without retaining old figures or controls.
-      inner.addEventListener('input',save);
-      inner.addEventListener('click',e=>{if(e.target.closest('[data-kse=reset]'))save();});
-      save();
+      cleanup=mod.mountStationExperiment(inner,key,sync,cabin&&key==='observation'?camera:null);
     }catch(error){
       experimentRetries++;
       if(!signal.aborted&&request===serial)inner.textContent='實驗暫時無法載入。請關閉後再試，你仍可繼續參觀。';
@@ -139,9 +153,9 @@ export function mountStationTour({viewport,view,onExit}){
     listen(el,'pointercancel',()=>armed=null);
     return el;
   }
-  const interact=deliberate('station-action',()=>inspect(room));
+  const interact=deliberate('station-action',()=>inspect(station));
   const look=deliberate('station-aim',()=>{
-    const [u,v,w]=rooms[room].target;
+    const [u,v,w]=rooms[station].target;
     frameRack=room==='microgravity';
     yaw=Math.atan2(x-u,z-w);
     pitch=Math.atan2(v-deck.eye,Math.hypot(x-u,z-w));
@@ -152,16 +166,16 @@ export function mountStationTour({viewport,view,onExit}){
   nav.append(actions,movement);foot.append(place,nav);
   function updatePosition(){
     const next=z<deck.observationAt?'observation':x>deck.experimentAt?'microgravity':'corridor';
-    if(room!==next){
-      room=next;armed=null;frameRack=false;
-      const {name,aim,guide:copy}=rooms[room];
-      root.dataset.room=room;title.textContent='太空站｜'+name;guide.textContent=copy;
-      interact.disabled=look.disabled=actions.hidden=!aim;
-      if(aim){
-        interact.textContent=room==='observation'?'地球觀測實驗':'微重力實驗';
-        interact.setAttribute('aria-label','操作'+name+'實驗');
-        look.textContent=aim;
-      }
+    const task=next==='corridor'?(z>deck.hatchAt?'hatch':z>deck.powerAt?'air':'power'):next;
+    if(station!==task){
+      room=next;station=task;armed=null;frameRack=false;
+      const {name,aim,action}=rooms[task];
+      root.dataset.room=room;root.dataset.station=task;
+      title.textContent='太空站｜'+rooms[room].name;
+      guide.textContent=rooms[room].guide;
+      interact.textContent=action;
+      interact.setAttribute('aria-label','操作'+name+'實驗');
+      look.textContent=aim;
     }
     if(room==='corridor'){
       const toward=Math.cos(yaw),side=-Math.sin(yaw);
@@ -193,7 +207,7 @@ export function mountStationTour({viewport,view,onExit}){
     if(clearDeck(x+dx,z))x+=dx;
     if(clearDeck(x,z+dz))z+=dz;
   }
-  function draw(){
+  function draw(snapshot=false){
     updatePosition();
     const {renderer}=view.lunar,cv=renderer.domElement;
     const W=cv.clientWidth,H=cv.clientHeight;
@@ -208,11 +222,10 @@ export function mountStationTour({viewport,view,onExit}){
       if(side)w=Math.max(1,card.offsetLeft-8);
       const bottom=side?H:card.offsetTop-6;
       h=Math.max(1,bottom-58);
-      if(lab){
-        sensor.hidden=!sensor.textContent||w<240||h<180;
-        sensor.style.left=w/2+'px';sensor.style.top=bottom-32+'px';
-      }
-      const [u,v,d]=rooms[room].target,range=Math.hypot(x-u,z-d);
+      sensor.hidden=!sensor.textContent||w<240||h<180;
+      sensor.style.left=w/2+'px';sensor.style.top=bottom-32+'px';
+      sensor.style.maxWidth=(w-8)+'px';
+      const [u,v,d]=rooms[station].target,range=Math.hypot(x-u,z-d);
       az=Math.atan2(x-u,z-d);
       alt=Math.atan2((lab?1.743:v)-deck.eye,range);
       // Size the two columns together, including a margin for the labels.
@@ -240,8 +253,17 @@ export function mountStationTour({viewport,view,onExit}){
     eye.position.set(x,deck.eye,z);eye.rotation.set(alt,az,0,'YXZ');
     eye.updateMatrixWorld(true);
     try{
-      view.station.windowView(eye,cabin.scene);
+      view.station.windowView(eye,cabin.scene,height,orbitMinute);
       renderer.render(cabin.windows,eye);
+      if(snapshot){
+        // Copy inside the paint call. WebGL's drawing buffer is transient.
+        const thumb=document.createElement('canvas');
+        thumb.width=240;thumb.height=135;
+        const r=cv.width/W,s=cv.height/H;
+        const width=Math.min(w,h*16/9),high=width*9/16;
+        thumb.getContext('2d').drawImage(cv,(w-width)*r/2,(58+(h-high)/2)*s,width*r,high*s,0,0,240,135);
+        return thumb.toDataURL('image/webp',.86);
+      }
     }finally{
       if(reading)renderer.setViewport(0,0,W,H);
     }
@@ -337,7 +359,7 @@ export function mountStationTour({viewport,view,onExit}){
   }
   function destroy(){
     if(signal.aborted)return;
-    life.abort();cleanup?.();releaseDeck();
+    life.abort();cleanup?.();album.clear();releaseDeck();
     root.remove();
   }
   function fallback(){
@@ -347,8 +369,9 @@ export function mountStationTour({viewport,view,onExit}){
     root.style.background='#0c2237';foot.hidden=pan.hidden=quiet.hidden=true;
     alternative=node('div','station-fallback');
     alternative.append(node('strong','','太空站｜文字備援'),
-      node('p','','3D 暫無法顯示。從對接口沿主走廊前進就是觀景艙，右側是微重力實驗艙。你仍可在這裡操作兩個實驗。'),
+      node('p','','3D 暫無法顯示。從對接口沿主走廊前進就是觀景艙，右側是微重力實驗艙。你仍可在這裡操作五項設備。'),
       button('','地球觀測實驗',()=>inspect('observation')),
+      ...['hatch','air','power'].map(key=>button('',rooms[key].action,()=>inspect(key))),
       button('','微重力實驗',()=>inspect('microgravity')));
     root.append(alternative);focus();return destroy;
   }

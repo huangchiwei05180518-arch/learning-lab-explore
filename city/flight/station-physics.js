@@ -16,3 +16,26 @@ export function dropTest({field=0,gap=.6,push=0,free=1,mass=1,elapsed=0}={}){
   const first=Math.abs(a.hit-b.hit)<1e-8?1:a.hit<b.hit?0:2;
   return {a,b,first,body,g,gap};
 }
+
+// A 90-minute demonstration clock. Parallel sunlight from the left,
+// zero inclination to the light and an opaque spherical Earth.
+export function horizonTest({height,minute}){
+  const R=6371,angle=Math.acos(R/(R+height));
+  const orbit=Math.PI+minute/90*2*Math.PI;
+  const orbitRadius=49*(1+height/R);
+  const x=orbitRadius*Math.cos(orbit),y=orbitRadius*Math.sin(orbit);
+  return {angle,degrees:angle*180/Math.PI,distance:R*angle,orbitRadius,x,y,night:x>0&&Math.abs(y)<49};
+}
+
+export function sealTest({pressure,diameter}){
+  const difference=pressure-101;
+  return {difference,force:difference*1000*Math.PI*(diameter/2)**2};
+}
+export function filterTest({people,capacity}){
+  // 1 kg of CO₂ per person per day is a classroom assumption.
+  return {surplus:capacity-people,left:Math.max(0,people-capacity)};
+}
+export function energyTest({angle,load}){
+  const generation=angle===90?0:8*Math.cos(angle*Math.PI/180);
+  return {generation,balance:Math.round((generation-load)*1e6)/1e6};
+}

@@ -1,41 +1,38 @@
-import {dropTest,gravityFields} from './station-physics.js';
+import {dropTest,gravityFields,horizonTest,sealTest,filterTest,energyTest} from './station-physics.js';
 import {bench} from './lab-kit.js';
 
-// Lazy, self-contained education panels for station arrival. No top-level DOM mutations.
-const CSS = `
-.ki-station-exp{box-sizing:border-box;max-width:100%;padding:12px;border-radius:12px;background:#142235;color:#f2f6ff;font:inherit;line-height:1.55;overflow-wrap:anywhere}
-.ki-station-exp *, .ki-station-exp *::before,.ki-station-exp *::after{box-sizing:border-box}
-.ki-station-exp h3{font-size:1.05rem;margin:0 0 .35em;color:#fff}
-.ki-station-exp p{margin:.5em 0}
-.ki-station-exp .kse-control{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:4px 8px;margin:12px 0}
-.ki-station-exp .kse-control input{grid-column:1/-1;width:100%;min-width:0;min-height:44px;accent-color:#80e5ff}
-.ki-station-exp .kse-control output{font-weight:bold;white-space:nowrap}
-.ki-station-exp svg{display:block;width:100%;height:auto;max-width:100%;max-height:230px;background:#081323;border-radius:8px}
-.ki-station-exp .kse-result{padding:8px;background:#213a50;border-radius:8px;color:#fff}
-.ki-station-exp button{background:#355675;color:#fff;border:1px solid #9eb6ce;border-radius:8px;padding:8px 12px;min-height:44px;font:inherit}
-.ki-station-exp a{color:#9deaff;text-decoration:underline}
-.ki-station-exp :focus-visible{outline:3px solid #ffe083;outline-offset:3px}
-.ki-station-exp .kse-source{font-size:.88em;color:#d4e2f4}
-`;
-let series=0;
 function get(root,name){return root.querySelector('[data-kse="'+name+'"]')}
 function attr(root,name,values){const e=get(root,name);for(const [k,v] of Object.entries(values)) e.setAttribute(k,String(v));}
 function write(root,name,value){get(root,name).textContent=value}
-function ctl(root, key, label, min, max, step, value, unit){
-  const row=document.createElement('div');
-  row.className='kse-control';
-  const id='kse-'+(++series);
-  const l=document.createElement('label'); l.htmlFor=id; l.textContent=label;
-  const o=document.createElement('output'); o.setAttribute('for',id); o.setAttribute('data-kse',key+'-value'); o.textContent=value+' '+unit;
-  const input=document.createElement('input');input.id=id;input.type='range';input.min=min;input.max=max;input.step=step;input.value=value;
-  input.setAttribute('data-kse',key);
-  row.append(l,o,input);get(root,'controls').append(row);return input;
-}
-function observation(root){
-  root.insertAdjacentHTML('beforeend',`
-<h3>觀測窗｜地球為什麼有弧度？</h3>
-<p>從太空向下看，地球的邊緣是彎曲的。比較高度，再沿示意的一圈觀察日光如何切換。</p>
-<div data-kse="controls"></div>
+
+function observation(root,onSample,photo){
+  function read(v){
+    const data=horizonTest(v);
+    const {degrees,distance,night}=data;
+    const light=night?'地影中（夜）':'有陽光（晝）';
+    const summary='地心角 '+degrees.toFixed(1)+'°，沿地表約 '+Math.round(distance)+' km。'+light;
+    const answer=Math.sign(v.height-400)+1;
+    const why=[
+      '降低高度，視線較快碰到地表，所以能看到的範圍變小。',
+      '高度沒變，地平線就一樣遠。試著改成 100 或 600 公里再拍一次。',
+      '升高後，視線能越過原來的地平線，看到更遠的地表。'
+    ][answer];
+    return {...data,answer,summary,why,setup:v.height+' km · '+v.minute+' min',
+      result:summary,help:'先猜，調高度看弧度，再改時間看地球明暗。'};
+  }
+  const ui=bench(root,{
+    id:'observation',name:'太空站 · 觀景艙',defaults:{height:400,minute:0},
+    question:'和離地 400 公里比，地平線有多遠？',picks:['比較近','一樣遠','比較遠'],
+    run:photo?'拍照比較':'記下觀測',read,change:onSample,photo,
+    compare(a,b){
+      const diff=Math.round(horizonTest(b.values).distance-horizonTest(a.values).distance);
+      return diff?'第二次沿地表到地平線的距離'+(diff>0?'多':'少')+'了約 '+Math.abs(diff)+' km。':'兩張高度相同。時間可以改變是否照得到陽光，無法改變切線的長度。';
+    }
+  });
+  ui.range('height','觀測高度',100,600,50,'km');
+  ui.range('minute','軌道示意時間',0,90,1,'min');
+  const fig=ui.extra;
+  fig.insertAdjacentHTML('beforeend',`
 <svg viewBox="0 0 320 198" role="img" aria-label="球形地球上方觀測者的可見範圍剖面與地心角，以及日照的軌道示意">
  <circle cx="94" cy="99" r="65" fill="#276a9b" stroke="#9adbef" stroke-width="1.5"/>
  <path data-kse="cap" fill="#80e5ff" opacity=".5"/>
@@ -44,34 +41,106 @@ function observation(root){
  <g transform="translate(166 0)">
    <circle cx="77" cy="99" r="49" fill="#132438" stroke="#9adbef"/>
    <path d="M77 50 A49 49 0 0 0 77 148 Z" fill="#4f9ac3"/>
-   <circle cx="77" cy="99" r="64" fill="none" stroke="#788ea6" stroke-dasharray="3 3"/>
+   <path d="M77 50 h76 v98 H77Z" fill="#0d172d" opacity=".5"/>
+   <circle data-kse="orbit" cx="77" cy="99" r="52" fill="none" stroke="#788ea6" stroke-dasharray="3 3"/>
    <path d="M2 81 h17 m-5 -4 l5 4 -5 4 M2 99 h17 m-5 -4 l5 4 -5 4 M2 117 h17 m-5 -4 l5 4 -5 4" stroke="#ffe083" fill="none" stroke-width="2"/>
    <circle data-kse="sat" r="4" stroke="#fff" stroke-width="1.5"/>
  </g>
  <g font-family="sans-serif" font-size="12" fill="#dbefff"><text x="9" y="185">可見範圍／地心角</text><text x="178" y="185">日照（俯視示意）</text></g>
 </svg>
-<p class="kse-result" data-kse="result" aria-live="polite"></p><button type="button" data-kse="reset">回到初始條件</button>
-<p>試試看：把高度提高，切線所圍的地表是否變大？拖動時間，找出由亮轉暗和由暗轉亮的位置。</p>
-<p class="kse-source">模型假設：地球為半徑 6,371 km 的球；高度控制只改左圖，右圖以約 90 分鐘一圈的獨立示意時間表示，陽光方向固定並假設軌道穿過地影。非等比例、非即時地球或太空站追蹤，也不預測實際日蝕時間。</p>
-<p class="kse-source">來源：<a href="https://www.nasa.gov/international-space-station/space-station-facts-and-figures/" target="_blank" rel="noopener noreferrer">NASA 國際太空站事實資料</a>、<a href="https://nssdc.gsfc.nasa.gov/planetary/factsheet/earthfact.html" target="_blank" rel="noopener noreferrer">NASA 地球資料表</a>；左圖由球面切線幾何推導；陰影是地心扇形剖面，不代表實際可見表面積。</p>`);
-  const h=ctl(root,'height','觀測高度',100,600,50,400,'km');
-  const t=ctl(root,'minute','示意時間',0,90,1,0,'min');
-  function paint(){
-    const height=+h.value,minute=+t.value,R=6371,r=65, cx=94,cy=99;
-    const theta=Math.acos(R/(R+height)), sx=r*Math.sin(theta), sy=cy-r*Math.cos(theta);
-    // Tangent geometry uses the same radius and altitude scale in the left diagram.
-    const vy=cy-r*(1+height/R);
-    attr(root,'viewer',{cx,cy:vy});attr(root,'ray1',{x1:cx,y1:vy,x2:cx-sx,y2:sy});attr(root,'ray2',{x1:cx,y1:vy,x2:cx+sx,y2:sy});
-    attr(root,'cap',{d:'M '+(cx-sx)+' '+sy+' A '+r+' '+r+' 0 0 1 '+(cx+sx)+' '+sy+' L '+cx+' '+cy+' Z'});
-    const a=Math.PI+minute/90*2*Math.PI, px=77+64*Math.cos(a),py=99+64*Math.sin(a);
-    const shadow=px>77&&Math.abs(py-99)<49;
-    attr(root,'sat',{cx:px,cy:py,fill:shadow?'#7287ff':'#ffe083'});
-    write(root,'height-value',height+' km');write(root,'minute-value',minute+' min');
-    write(root,'result','地心到可見地平線的角度約 '+(theta*180/Math.PI).toFixed(1)+'°；沿地表至地平線約 '+Math.round(R*theta).toLocaleString('zh-TW')+' km。此刻示意：'+(shadow?'進入地影（夜）':'受到陽光（晝）')+'。');
-  }
-  h.addEventListener('input',paint); t.addEventListener('input',paint);
-  get(root,'reset').addEventListener('click',()=>{h.value=400;t.value=0;paint();});paint();
+<p>左圖的白線剛好擦過地球表面，稱為切線。從地心看，兩條半徑分別指向腳下和地平線，夾出的角度就是地心角。右圖讓光從左邊照過來，時間調到 45 分鐘，看看地球擋住了什麼。</p>`);
+  ui.notes('照片、軌道和計算方法',`
+<p>照片是觀景窗的即時 3D 示意。調整的是模擬高度和地表日照。太空站仍停在 400 公里，關閉後恢復原先景色。離開艙內會釋放照片，本頁仍保留讀值。文字備援用剖面圖比較相同條件。</p>
+<p>把地球當成半徑 6,371 公里的球。地心角的餘弦等於地球半徑除以「地球半徑加高度」。半徑乘上以弧度表示的地心角，就得到沿地表到地平線的距離。</p>
+<p>日照示意把每一圈都用 90 分鐘表示，方便比較。假設陽光平行照進軌道平面。右圖的點進入地影時，地球遮住太陽。窗外地表用相同光向示意，不代表真實地點的日出時間。</p>
+<p class="kse-source">參考 <a href="https://www.nasa.gov/international-space-station/space-station-facts-and-figures/" target="_blank" rel="noopener noreferrer">NASA 國際太空站資料</a>、<a href="https://science.nasa.gov/earth/facts/" target="_blank" rel="noopener noreferrer">NASA 地球資料</a>。</p>`);
+  ui.onPaint(({angle,orbitRadius,x,y,night})=>{
+    attr(root,'orbit',{r:orbitRadius});
+    const sx=65*Math.sin(angle),sy=99-65*Math.cos(angle),vy=99-65*(1+ui.values.height/6371);
+    attr(root,'viewer',{cx:94,cy:vy});
+    attr(root,'ray1',{x1:94,y1:vy,x2:94-sx,y2:sy});
+    attr(root,'ray2',{x1:94,y1:vy,x2:94+sx,y2:sy});
+    attr(root,'cap',{d:'M '+(94-sx)+' '+sy+' A65 65 0 0 1 '+(94+sx)+' '+sy+' L94 99 Z'});
+    attr(root,'sat',{cx:77+x,cy:99+y,fill:night?'#7287ff':'#ffe083'});
+  });
+  return ui.start();
 }
+
+// Each stop uses readings in physical units. The set points are for this
+// fictional teaching station; no thresholds are spacecraft procedures.
+const staff={
+  hatch:{
+    name:'對接口 · 艙壓表',question:'兩邊的空氣會把艙蓋推向哪裡？',picks:['飛船','平衡','站內'],
+    defaults:{pressure:94,diameter:1},run:'量壓差',label:'兩側氣壓',
+    inputs:[['pressure','飛船氣壓',85,110,1,'kPa'],['diameter','圓形艙蓋直徑',.6,1.4,.1,'m',1]],
+    hint:'太空站維持 101 kPa。先量一次，再讓兩邊氣壓一樣。',
+    read(v){
+      const {difference,force}=sealTest(v);
+      const newtons=Math.round(Math.abs(force));
+      return {answer:Math.sign(difference)+1,needle:(v.pressure-85)/25,neutral:16/25,
+        setup:'飛船 '+v.pressure+' kPa · 直徑 '+v.diameter.toFixed(1)+' m',
+        summary:'壓差 '+Math.abs(difference)+' kPa，合力 '+newtons.toLocaleString('zh-TW')+' N',
+        why:difference?'壓力高的那邊推得更用力。同樣的壓差，大艙蓋受的力更大。':'兩側仍有空氣，只是兩邊推力一樣大，互相抵消了。'};
+    },
+    compare:'壓差不變時，直徑加倍，面積和合力都會變成四倍。兩側氣壓相等時，合力才是零。',
+    notes:'合力等於兩側的壓差乘上圓面積。1 kPa 是每平方公尺 1,000 牛頓。這裡只比較氣體的作用力，沒有模擬機械鎖或開門程序。'
+  },
+  air:{
+    name:'主走廊 · 空氣處理機',question:'這台設備處理得完大家呼出的二氧化碳嗎？',
+    picks:['不夠','剛好','有餘量'],defaults:{people:4,capacity:3},run:'跑一天',label:'處理能力',
+    inputs:[['people','艙內人數',1,6,1,'人'],['capacity','每日可移除量',1,8,1,'kg']],
+    hint:'假設每人一天呼出 1 kg 二氧化碳。多來一位，濾床還夠用嗎？',
+    read(v){
+      const {surplus,left}=filterTest(v);
+      return {answer:Math.sign(surplus)+1,needle:v.capacity/8,neutral:v.people/8,
+        setup:v.people+' 人 · 每日最多移除 '+v.capacity+' kg',
+        summary:'新增 '+v.people+' kg，移除 '+Math.min(v.people,v.capacity)+' kg，累積 '+left+' kg',
+        why:left?'移除量跟不上呼出的量，二氧化碳就會在密閉艙裡累積。':surplus?'處理量有餘裕。用不完的能力不會把二氧化碳變成負數。':'剛好能移除今天新增的量，再多一人就會有累積。'};
+    },
+    compare:'比較兩次的累積量。人數增加時，如果處理能力沒有跟著增加，多出的氣體就留在艙裡。',
+    notes:'實際太空站會從循環的艙內空氣移除二氧化碳。每人產生量會隨活動改變，這裡只算一天新增的質量，不能用來判斷空氣是否安全。'
+  },
+  power:{
+    name:'主走廊 · 太陽能配電盤',question:'太陽能板現在夠用嗎？',picks:['要用電池','剛好','可充電'],
+    defaults:{angle:60,load:6},run:'查供電',label:'發電功率',
+    inputs:[['angle','陽光偏離正面的角度',0,90,5,'°'],['load','設備用電功率',1,10,1,'kW']],
+    hint:'正對陽光發電 8 kW。改變板面角度，再試著開更多設備。',
+    read(v){
+      const {generation,balance}=energyTest(v);
+      return {answer:Math.sign(balance)+1,needle:generation/10,neutral:v.load/10,
+        setup:'偏角 '+v.angle+'° · 用電 '+v.load+' kW',
+        summary:'發電 '+generation.toFixed(2)+' kW，'+(balance<0?'缺少 ':'剩餘 ')+Math.abs(balance).toFixed(2)+' kW',
+        why:balance<0?'板面越斜，接到的光越少。轉向太陽或減少用電，就能少用一些電池。':balance?'供應大於需求，多出的電力可以送去替電池充電。':'現在收支平衡。一旦進入地影，就要改由電池供電。'};
+    },
+    compare:'比較偏角 0° 和 60°。同樣的板面在 60° 只攔到一半的光，發電功率也減半。',
+    notes:'假設陽光強度固定，板面沒有遮蔽，發電功率等於正對太陽時的功率乘上偏角的餘弦。忽略轉換損耗和電池容量。'
+  }
+};
+function duty(root,id,onSample){
+  const unit=staff[id];
+  const ui=bench(root,{...unit,id,name:'太空站 · '+unit.name,change:onSample,
+    read(v){
+      const data=unit.read(v);
+      return {...data,help:unit.hint,result:data.summary};
+    },
+    compare:()=>unit.compare
+  });
+  for(const field of unit.inputs)ui.range(...field);
+  ui.chart.innerHTML=`<div class="kse-fine">${unit.label}　細線是${id==='air'?'每日呼出量':id==='hatch'?'站內氣壓':'用電需求'}</div>
+    <svg viewBox="0 0 312 26" aria-hidden="true">
+      <rect x="8" y="8" width="296" height="10" rx="3" fill="#25485c"/>
+      <rect data-kse="meter" x="8" y="8" height="10" rx="3"/>
+      <path data-kse="target" stroke="white" stroke-width="3"/>
+    </svg>`;
+  ui.onPaint(({needle,neutral})=>{
+    attr(root,'meter',{width:needle*296,fill:needle<neutral?'#ffbf6b':'#7ff5db'});
+    attr(root,'target',{d:'M '+(8+neutral*296)+' 3 v20'});
+  });
+  const url=id==='air'?'reference/environmental-control-and-life-support-systems-eclss':'international-space-station/space-station-facts-and-figures';
+  ui.notes('了解計算與限制','<p>'+unit.notes+'</p><p>本島設備的數值是教學假設。參考 <a target="_blank" rel="noopener noreferrer" href="https://www.nasa.gov/'+url+'/">NASA 太空站設備說明</a>。</p>');
+  return ui.start();
+}
+
 const massNames={.25:'250 g',1:'1 kg',2:'2 kg'};
 function release(v,paint,done){
   // One short, deliberately slowed animation. The slider and both 3D
@@ -103,7 +172,7 @@ function freeFall(v){
     push?'B 球跟盒子一起加速，推一下就會以原來的相對速度漂向盒底。':
       'B 的盒子也在落下，球追不上盒底。太空人和太空站也一起繞地球落下，所以會飄。':
     push?'兩盒固定時，兩球加速一樣快。B 一開始就往下移，所以先到。':
-      '兩盒都固定，從同一高度放手，重球和輕球一起到。重球受的引力大，也比較難加速。';
+      '兩盒都固定，兩球從同一高度同時放手，就會同時碰底。就算改變 B 球的質量，下落的加速度仍相同。';
   const help='A 盒固定，B 盒'+relative+'。'+(push?'向下推 B 球。':'兩球同時放手。');
   return {...sample,result,help,answer:first,setup,summary,why:times+'。'+why};
 }
@@ -163,17 +232,14 @@ function microgravity(root,onSample){
   return ui.start();
 }
 
-export function mountStationExperiment(container,kind,onSample){
-  if(!container||typeof container.append!=='function') throw new TypeError('Station experiment requires a DOM container');
-  if(kind!=='observation'&&kind!=='microgravity') throw new RangeError('Unknown station experiment: '+kind);
-  const root=document.createElement('section');root.className='ki-station-exp';
-  root.setAttribute('aria-label',kind==='observation'?'地球觀測實驗':'微重力實驗');
+export function mountStationExperiment(container,kind,onSample,photo){
+  if(!container||typeof container.append!=='function')throw new TypeError('Station experiment requires a DOM container');
+  const title=kind==='observation'?'地球觀測實驗':kind==='microgravity'?'微重力實驗':staff[kind]?.name;
+  if(!title)throw new RangeError('Unknown station experiment: '+kind);
+  const root=document.createElement('section');
+  root.className='ki-station-exp';root.setAttribute('aria-label',title);
   container.append(root);
-  let cancel;
-  if(kind==='microgravity')cancel=microgravity(root,onSample);
-  else{
-    const style=document.createElement('style');style.textContent=CSS;root.append(style);
-    observation(root);
-  }
-  return ()=>{cancel?.();root.remove();root.replaceChildren();};
+  const cancel=kind==='microgravity'?microgravity(root,onSample):
+    kind==='observation'?observation(root,onSample,photo):duty(root,kind,onSample);
+  return ()=>{cancel();root.remove();root.replaceChildren();};
 }
