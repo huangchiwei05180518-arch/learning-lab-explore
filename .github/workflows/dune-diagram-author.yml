@@ -1,0 +1,60 @@
+name: Dune graphic candidate three-width QA
+on:
+  push:
+    branches: [dot-dune-diagram-author-qa-20261224]
+permissions:
+  contents: read
+jobs:
+  proof:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 673e2277b141954eb190f79b5871a5a36c479d06
+          fetch-depth: 8
+          persist-credentials: false
+      - run: |
+          node --check dune-diagram.js
+          node - <<'NODE'
+          const assert=require('node:assert/strict'),fs=require('node:fs'),cp=require('node:child_process');
+          const current=fs.readFileSync('ecosystem-dune-story.html','utf8'),before=cp.execFileSync('git',['show','a4065caf666614f1bf9448e2e04ec5a04b1a11be:ecosystem-dune-story.html'],{encoding:'utf8'});
+          const extract=z=>z.match(/<article class="lesson lesson-book">[\s\S]*?<\/article>/)[0];
+          assert.equal(extract(current),extract(before));
+          assert.deepEqual(cp.execFileSync('git',['diff','--name-only','a4065caf666614f1bf9448e2e04ec5a04b1a11be','673e2277b141954eb190f79b5871a5a36c479d06'],{encoding:'utf8'}).trim().split('\n').sort(),['dune-diagram.js','ecosystem-dune-story.html']);
+          console.log('original book exact; only HTML and opt-in JS');
+          NODE
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        width: [1363,390,320]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: fd9d726933cef2f74a3d048ae523d6fc5d6812eb
+          sparse-checkout: checks/island/dune-diagram-author.mjs
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: 673e2277b141954eb190f79b5871a5a36c479d06
+          path: learning-lab-explore
+          persist-credentials: false
+      - run: |
+          sudo apt-get install -y --no-install-recommends fonts-noto-cjk
+          fc-match 'Noto Sans CJK TC'
+          npm install --no-audit --no-fund playwright
+          npx playwright install chromium
+      - env:
+          WIDTH: ${{ matrix.width }}
+        run: |
+          python3 -m http.server 8766 --bind 127.0.0.1 >"$RUNNER_TEMP/dune-http.log" 2>&1 &
+          node checks/island/dune-diagram-author.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: dune-${{ matrix.width }}
+          path: out
