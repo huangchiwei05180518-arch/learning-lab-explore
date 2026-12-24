@@ -248,7 +248,7 @@ def sizes(b,url,w,dest,journey=None):
         record(dest/(str(w)+'-sizes.json'),report)
         p.context.close()
 
-def memory(b,url,w,dest,cycles=3,journey=None):
+def memory(b,url,w,dest,cycles=3,journey=None,at_dock=None):
     errors=[]
     dpr=2 if w==390 else 1
     p=new_page(b,url,w,errors,dpr,INSTRUMENT+ATTACHMENTS)
@@ -271,6 +271,9 @@ def memory(b,url,w,dest,cycles=3,journey=None):
                 assert '格林威治' in p.locator('#flight-panel').inner_text()
                 press(p,'#flight-close')
                 save(p,dest,'ascent-ready')
+            if at_dock:
+                jump(p,57)
+                at_dock(p,i,dest)
             jump(p,61)
             assert frame(p)['stars']==1839 and frame(p)['h']==400
             if journey:

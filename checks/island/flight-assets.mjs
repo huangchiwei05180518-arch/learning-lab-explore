@@ -16,13 +16,22 @@ function emit(file,data){
 }
 const option=['--target=es2022','--charset=utf8','--minify','--legal-comments=inline'];
 const js=execFileSync(build,[...option,'--format=esm','--bundle','--external:../../vendor/*','--external:../architecture/*',
-  '--external:./lunar.min.js*','--external:./station-tour.js*','--external:../reading.js*','--external:../sky-frame.js','--external:../taiwan-sky.js',
+  '--external:./lunar.min.js*','--external:./station-tour.min.js*','--external:../reading.js*','--external:../sky-frame.js','--external:../taiwan-sky.js',
   '--banner:js=/* Generated from city/flight/mission.js by checks/island/flight-assets.mjs */','mission.js']);
 for(const name of ['../taiwan-sky.js','../../vendor/three.module.js','../architecture/sites.js','../sky-frame.js'])
   assert.ok(js.includes(name),'Missing external import '+name);
 assert.ok(!js.includes('class WebGLRenderer'));
 emit('mission.min.js',js);
 emit('flight.min.css',execFileSync(build,[...option,'flight.css']));
+
+// Bundle deck geometry and its small scoped stylesheet atomically. The
+// experiments stay separate until the visitor operates a workstation.
+const deck=execFileSync(build,[...option,'--format=esm','--bundle','--external:../../vendor/*',
+  '--external:../architecture/*','--external:./station-experiments.js*',
+  '--banner:js=/* Generated from city/flight/station-tour.js by checks/island/flight-assets.mjs */','station-tour.js']);
+assert.ok(js.includes('import("./station-tour.min.js?')&&!js.includes('station-movement'));
+assert.ok(deck.includes('import("./station-experiments.js")')&&!deck.includes('class WebGLRenderer'));
+emit('station-tour.min.js',deck);
 
 const leg=execFileSync(build,[...option,'--format=esm','--bundle','--external:../../vendor/*','--external:../architecture/*',
   '--external:../reading.js*','--external:../sky-frame.js','--external:../taiwan-sky.js',

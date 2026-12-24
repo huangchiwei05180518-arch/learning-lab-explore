@@ -1,11 +1,11 @@
 import {readSky} from './atmosphere.js';
 import {flightView} from './flight-view.js';
-import {createJourney,WINDOW,ORBIT,DOCK} from './journey.js';
+import {createJourney,WINDOW,DOCK} from './journey.js';
 import {instruments} from './instruments.js';
 import {diagram} from './planar.js';
 
 function styleSheet(signal){
-  const href=new URL('./flight.min.css?v=island-docked-ui-1',import.meta.url).href;
+  const href=new URL('./flight.min.css?v=island-orbital-2',import.meta.url).href;
   if(document.querySelector('link[data-mission]')?.sheet)return Promise.resolve();
   return new Promise((resolve,reject)=>{
     const tag=document.createElement('link');
@@ -18,7 +18,7 @@ function styleSheet(signal){
   });
 }
 
-let failedImports=0;
+let failedImports=0,stationAttempt=0;
 export function flightStudy(options){
   const {viewport,flightHost,studyAssets,leave}=options;
   const world=document.getElementById('world');
@@ -26,7 +26,6 @@ export function flightStudy(options){
   const controller=new AbortController(),{signal}=controller;
   let ui,view,observer,request,stamp,down,assets,host,resizePending=false,sluggish=0;
   let flight=createJourney(),leg,pending,station,stationPending;
-  let stationAttempt=0;
   const look={window:false};
   const event=(el,type,handler)=>el.addEventListener(type,handler,{signal});
   function animate(){
@@ -61,7 +60,7 @@ export function flightStudy(options){
       ui.hud.focus({preventScroll:true});
     }else if(!ui.menu)flight.advance(dt);
     const state=flight.read();
-    if(state.t>=ORBIT||state.back)look.window=false;
+    if(state.t>DOCK||state.back)look.window=false;
     if(dt>.04&&state.moving&&sluggish<8)sluggish++;
     // On a slow renderer limit pixel cost during travel. A held view still
     // settles at full resolution, including the horizon comparison.
@@ -79,8 +78,12 @@ export function flightStudy(options){
   function reset(){
     view.home();ui.pan(false);animate();
   }
+  function cancelBoarding(){
+    // A slow download must not pull a visitor out of a later flight leg.
+    if(stationPending){stationPending=null;ui.waitStation(false);}
+  }
   function action(fn){
-    return (...args)=>{ui.close();fn(...args);animate();};
+    return (...args)=>{cancelBoarding();ui.close();fn(...args);animate();};
   }
   const primary=action(()=>{
     const state=flight.read();
@@ -138,8 +141,8 @@ export function flightStudy(options){
     ui.waitStation(true);
     try{
       const mod=await (stationAttempt?
-        import(new URL('./station-tour.js?v=island-docked-ui-1&retry='+stationAttempt,import.meta.url).href):
-        import('./station-tour.js?v=island-docked-ui-1'));
+        import(new URL('./station-tour.min.js?v=island-orbital-2&retry='+stationAttempt,import.meta.url).href):
+        import('./station-tour.min.js?v=island-orbital-2'));
       if(signal.aborted||stationPending!==token)return;
       ui.hud.hidden=true;ui.footer.style.display='none';
       station=mod.mountStationTour({viewport,view,onExit:closeStation});
@@ -151,7 +154,7 @@ export function flightStudy(options){
       console.warn('Station tour unavailable',error);
     }
   }
-  const actions={primary,station:startStation,moon:startTrip,exit:leave,reset,menu(open){stamp=null;if(open)align();animate();},
+  const actions={primary,station:startStation,moon:startTrip,exit:leave,reset,menu(open){stamp=null;if(open){cancelBoarding();align();}animate();},
     jump:action(target=>{reset();flight.go(target,true);}),
     speed:action(()=>flight.cycle()),
     view:action(()=>{look.window=!look.window;}),
@@ -178,11 +181,12 @@ export function flightStudy(options){
   function input(){
     const {hud}=ui;
     event(window,'keydown',e=>{
-      if(station||stationPending||e.altKey||e.ctrlKey||e.metaKey||e.defaultPrevented||!shell.contains(e.target))return;
+      if(station||e.altKey||e.ctrlKey||e.metaKey||e.defaultPrevented||!shell.contains(e.target))return;
       if(leg)return leg.key(e);
       if(e.key==='Escape'){
         e.preventDefault();
-        if(ui.menu)ui.close();else leave();
+        if(stationPending){cancelBoarding();ui.hud.focus({preventScroll:true});animate();}
+        else if(ui.menu)ui.close();else leave();
         return;
       }
       if(e.target.closest('button,a')||ui.menu)return;

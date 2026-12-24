@@ -159,7 +159,7 @@ function starField(rows,uniforms){
   geometry.setAttribute('position',positions);
   geometry.setAttribute('magnitude',new T.Float32BufferAttribute(rows.map(s=>s.mag),1));
   const material=new T.ShaderMaterial({
-    uniforms,transparent:true,depthTest:false,depthWrite:false,blending:T.AdditiveBlending,
+    uniforms,transparent:true,depthTest:true,depthWrite:false,blending:T.AdditiveBlending,
     vertexShader:`
       uniform float heightKm,dipSin,ratio;
       attribute float magnitude;
@@ -167,6 +167,7 @@ function starField(rows,uniforms){
       void main(){
         vec3 p=mat3(viewMatrix)*position;
         gl_Position=projectionMatrix*vec4(p,1.);
+        gl_Position.z=gl_Position.w; // Far plane, behind the visitor deck.
         float a=smoothstep(13.,56.,heightKm)*smoothstep(.018,.077,position.y+dipSin);
         float b=clamp(1.-(magnitude+1.5)/7.,0.,1.);
         light=a*(.522+.478*sqrt(b));
@@ -221,7 +222,7 @@ export function makeSky({image,rows,reference},target){
     moon:new T.Vector3(),hasMap:image?1:0,moonRadius:0,streetMix:1,earthFrame:matrix,
     span:new T.Vector2(),basis:new T.Matrix3()}))uniforms[key]={value};
   const dome=new T.Mesh(new T.PlaneGeometry(2,2),new T.ShaderMaterial({
-    uniforms,vertexShader,fragmentShader,depthTest:false,depthWrite:false
+    uniforms,vertexShader,fragmentShader,depthTest:true,depthWrite:false
   }));
   dome.frustumCulled=false;
   // The sphere and the weather texture belong to this shader alone. Supply

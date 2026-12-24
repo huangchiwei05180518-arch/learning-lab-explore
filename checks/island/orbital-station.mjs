@@ -1,0 +1,95 @@
+// No canvas required. Exercise the exact station modules, including their
+// shaders' input geometry and the collision rectangles used on the site.
+import assert from 'node:assert/strict';
+import * as T from '../../vendor/three.module.js';
+import {orbitalStation} from '../../city/flight/orbital-station.js';
+import {deckPlan,clearDeck,stationInterior} from '../../city/flight/station-interior.js';
+import {duringBuild,disposeBlock,sceneBytes} from '../../city/architecture/resources.js';
+
+const stats={peak:0,bytes:0};
+const station=duringBuild(stats,orbitalStation);
+const power=station.getObjectByName('Solar wings');
+const visit=stationInterior(power);
+const {scene,windows,cabin,meter}=visit;
+assert.equal(stats.bytes,0);
+assert.equal(meter.bytes,0);
+assert.equal(scene.getObjectByName('Photovoltaic blankets').geometry,
+  station.getObjectByName('Photovoltaic blankets').geometry,'Panel buffers must be borrowed');
+const total=sceneBytes([station,scene,windows]);
+const outer=sceneBytes(station);
+const inside=sceneBytes([cabin,windows]);
+assert.equal(total.geometry,outer.geometry+inside.geometry,'Duplicate station buffers');
+assert.ok(outer.triangles<28000&&inside.triangles<46000);
+assert.ok(total.total+meter.peak<8*1024*1024);
+for(const root of [station,scene,windows]){
+  root.updateMatrixWorld(true);
+  root.traverse(m=>{
+    if(!m.isMesh)return;
+    const g=m.geometry;
+    for(const a of Object.values(g.attributes))assert.ok(a.array.every(Number.isFinite),m.name);
+    assert.ok(g.index.array.every(i=>i<g.attributes.position.count),m.name);
+    g.computeBoundingBox();
+    assert.ok(Number.isFinite(g.boundingBox.min.x));
+  });
+}
+const [a,b,c,d]=deckPlan.passage,[e,f,g,h]=deckPlan.laboratory;
+const [start,z0]=deckPlan.entry;
+const ray=new T.Raycaster();
+const cast=(x,z,dx,dz,y=deckPlan.eye,dy=0,root=cabin)=>{
+  ray.set(new T.Vector3(x,y,z),new T.Vector3(dx,dy,dz).normalize());
+  return ray.intersectObject(root,true)[0]?.distance??Infinity;
+};
+// Uninterrupted clearance at eye, waist and ankle heights. Walk nearest
+// both jambs of the side hatch and through each threshold in both directions.
+for(const y of [.09,.86,deckPlan.eye,1.941]){
+  for(const x of [a+.03,start,b-.03]){
+    assert.ok(cast(x,z0,0,-1,y)>z0-c-.36,'Obstructed corridor at '+[x,y]);
+    assert.ok(cast(x,c+.08,0,1,y)>d-c-.41,'Obstructed return at '+[x,y]);
+  }
+  for(const z of [g+.03,-1,h-.03]){
+    assert.ok(cast(0,z,1,0,y)>f-.1,'Obstructed lab entry at '+[y,z]);
+    assert.ok(cast(f-.25,z,-1,0,y)>f-.26,'Obstructed lab exit at '+[y,z]);
+  }
+}
+for(let i=0;i<300;i++){
+  const t=i/300;
+  const z=c+.01+(d-c-.02)*t,X=e+.01+(f-e-.02)*t;
+  assert.ok(clearDeck(0,z)&&clearDeck(X,-1));
+  assert.ok(!clearDeck(a-.01,z)&&!clearDeck(X,c-.1));
+}
+assert.ok(!clearDeck(0,c-.01)&&!clearDeck(0,d+.01)&&!clearDeck(f+.01,-1));
+assert.ok(!clearDeck(f-.05,g-.02)&&!clearDeck(f-.05,h+.02));
+assert.ok(clearDeck(0,deckPlan.observationAt-.1)&&clearDeck(deckPlan.experimentAt+.1,-1));
+// The view through the centre and all six side lights is real space.
+assert.equal(cast(0,-10,0,-1),Infinity);
+for(let i=0;i<6;i++){
+  const theta=(i+.5)*Math.PI/3;
+  assert.equal(cast(0,-10,1.7*Math.cos(theta),-3.22,deckPlan.eye,1.21*Math.sin(theta)),
+    Infinity,'Cupola spoke blocks a pane '+i);
+}
+assert.ok(cast(0,3.6,0,1)<1.48,'Missing closed hatch');
+assert.ok(cast(0,-4,1,0)<2.05,'Missing corridor wall');
+assert.ok(cast(0,-4,-1,0)<2.05,'Missing corridor wall');
+assert.ok(cast(0,-10.102,-1,0,1.589)===Infinity,'Side window blocked');
+const ground=cabin.getObjectByName('Fixed chamber'),fall=cabin.getObjectByName('Falling chamber');
+const first=fall.position.y;
+assert.ok(ground.position.z<fall.position.z&&ground.position.y===first);
+visit.release(.3);
+assert.ok(Math.abs(ground.position.y-first+.441)<1e-8&&fall.position.y===first);
+visit.release(0);
+assert.equal(ground.position.y,first);
+// The visitor owns its geometry, but never the flight's power truss.
+const disposed=new Set();
+for(const root of [station,cabin,windows])root.traverse(m=>{
+  if(!m.isMesh)return;
+  for(const obj of [m.geometry,m.material])obj.addEventListener('dispose',()=>disposed.add(obj));
+});
+visit.dispose();
+assert.ok(disposed.has(ground.geometry)&&!windows.children.length);
+power.traverse(m=>{if(m.isMesh)assert.ok(!disposed.has(m.geometry)&&!disposed.has(m.material));});
+const blanket=station.getObjectByName('Photovoltaic blankets').geometry;
+disposeBlock(station);
+assert.ok(disposed.has(blanket));
+console.log('PASS docking shell, deck, windows, labs and disposal',JSON.stringify({
+  outer:outer.triangles,cabin:inside.triangles,uniqueBuffers:total.geometry,build:[stats.peak,meter.peak]
+}));

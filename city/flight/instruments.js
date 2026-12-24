@@ -30,26 +30,56 @@ const flatNotes={
   '太空站觀景窗':'比較示意中的水平參考線與彎曲地球邊緣。'
 };
 const svgName='http://www.w3.org/2000/svg';
-function cupola(){
-  // Six angled panes around an unobstructed centre, drawn over the same
-  // moving surface. Only the frame is SVG. Every window looks into 3D.
-  function node(type,attrs){
+// Both guided views look through open frames at the flight's live sky.
+// The cupola stays round across screen ratios; the capsule follows the
+// edges of the screen so neither width nor height limits the approach.
+function windowFrame(capsule=false){
+  function add(parent,type,attrs){
     const e=document.createElementNS(svgName,type);
     for(const [key,value] of Object.entries(attrs))e.setAttribute(key,value);
-    return e;
+    parent?.append(e);return e;
   }
-  const svg=node('svg',{class:'mission-port',viewBox:'0 0 760 560',preserveAspectRatio:'none','aria-hidden':'true'});
-  for(const [width,color] of [[28,'#072039'],[18,'#344b5e'],[13,'#162d40']]){
-    for(let i=0;i<6;i++){
-      const a=(i*60+30)*Math.PI/180;
-      const x=Math.sin(a),y=Math.cos(a);
-      svg.append(node('line',{x1:380+265*x,y1:280+189*y,x2:380+599*x,y2:280+432*y,stroke:color,'stroke-width':width}));
+  const id=capsule?'crew-rim':'station-rim';
+  const svg=add(null,'svg',{class:capsule?'mission-mask':'mission-port',viewBox:capsule?'-390 -278 780 556':'-300 -300 600 600',
+    preserveAspectRatio:capsule?'none':'xMidYMid meet','aria-hidden':'true'});
+  const metal=add(add(svg,'defs',{}),'linearGradient',{id,x1:0,y1:0,x2:.4,y2:1});
+  for(const [offset,c] of [[0,'#bbd3de'],[.28,'#748ca2'],[.6,'#3c536b'],[.94,'#90acbc'],[1,'#cdd7d5']])
+    add(metal,'stop',{offset,'stop-color':c});
+  const rim='url(#'+id+')',navy='#0e2236',rubber='#040f20',cyan='#64efee',brass='#ffb656';
+  if(capsule){
+    const d='M-237 -255H237Q267 -255 287 -237L354 -165Q372 -144 372 -111V111Q372 144 354 165L287 237Q267 255 237 255H-237Q-267 255 -287 237L-354 165Q-372 144 -372 111V-111Q-372 -144 -354 -165L-287 -237Q-267 -255 -237 -255Z';
+    add(svg,'path',{d:'M-391 -279H391V279H-391Z'+d,'fill-rule':'evenodd',fill:navy});
+    for(const [width,stroke] of [[39,'#091b3544'],[28,rubber],[23,rim],[19,'#3a526a'],[14,navy],[6,rim]])
+      add(svg,'path',{d,stroke,'stroke-width':width,fill:'none'});
+    for(const x of [-1,1])for(const y of [-1,1]){
+      const g=add(svg,'g',{transform:'scale('+x+' '+y+')'});
+      add(g,'path',{d:'M315 278L390 195V278Z',fill:'#1e354b',stroke:'#4e697e','stroke-width':3});
+      add(g,'path',{d:'M305 244L350 197',stroke:'#8ca2b5','stroke-width':3});
+      add(g,'path',{d:'M309 217L330 194',stroke:brass,'stroke-width':6});
+      for(const cy of [35,49,63])add(g,'rect',{x:366,y:cy,width:12,height:8,rx:1,fill:cyan});
+      for(const [cx,cy] of [[242,254],[367,139],[364,248]]){
+        add(g,'circle',{cx,cy,r:6,fill:rubber,stroke:'#96afbe','stroke-width':1.5});
+        add(g,'circle',{cx,cy,r:2,fill:'#5a7387'});
+      }
     }
-    svg.append(node('ellipse',{cx:380,cy:280,rx:265,ry:189,stroke:color,'stroke-width':width,fill:'none'}));
-  }
-  for(let i=0;i<24;i++){
-    const a=i*Math.PI/12;
-    svg.append(node('circle',{cx:380+265*Math.sin(a),cy:280+189*Math.cos(a),r:3.6,fill:'#77899a'}));
+  }else{
+    for(let i=0;i<6;i++){
+      const arm=add(svg,'g',{transform:'rotate('+(60*i)+')'});
+      for(const [height,fill] of [[30,rubber],[25,'#3e526a'],[14,'#9cabb9'],[9,'#647d95']])
+        add(arm,'rect',{x:202,y:-height/2,width:1600,height,fill});
+      add(arm,'rect',{x:236,y:-6,width:36,height:12,fill:navy});
+      add(arm,'rect',{x:242,y:-3,width:23,height:6,fill:cyan});
+    }
+    for(const [r,width,stroke] of [[210,44,rubber],[215,31,rim],[203,17,'#30465a'],[203,10,navy],[192,3,'#648296']])
+      add(svg,'circle',{r,stroke,'stroke-width':width,fill:'none'});
+    for(let i=0;i<24;i++){
+      const g=add(svg,'g',{transform:'rotate('+(i*15)+')'});
+      add(g,'circle',{cx:220,cy:0,r:3.4,fill:navy,stroke:'#95acbe'});
+      if(i%4===0){
+        add(g,'rect',{x:205,y:-17,width:24,height:34,rx:4,fill:navy});
+        add(g,'rect',{x:214,y:-12,width:7,height:24,fill:i%12?brass:cyan});
+      }
+    }
   }
   return svg;
 }
@@ -96,7 +126,7 @@ export function instruments({viewport,controls,makeButton},actions,assets){
   const mode=makeButton('舷窗',actions.view,{id:'flight-mode'});
   const info=makeButton('說明',()=>toggle('info'),{id:'flight-info','aria-expanded':'false','aria-controls':'flight-panel'});
   const reset=makeButton('跟隨',actions.reset,{id:'flight-reset'});reset.hidden=true;
-  const corners=div('corners'),mask=div('mask'),port=cupola();
+  const corners=div('corners'),mask=windowFrame(true),port=windowFrame();
   const horizon=div('horizon');horizon.hidden=true;
   horizon.append(element('span','水平參考線'));
   const readout=div('reading'),dist=element('b'),caption=element('small','離地高度'),scale=element('span','時間已壓縮');
@@ -191,7 +221,7 @@ export function instruments({viewport,controls,makeButton},actions,assets){
     speed.hidden=done||atWindow;
     moon.hidden=!atWindow;
     station.hidden=home||t!==DOCK;
-    mode.hidden=home||t<0||t>=ORBIT;
+    mode.hidden=home||t<0||t>DOCK;
     mode.disabled=flat;
     text(mode,flat?'第一人稱暫不可用':look.window?'切換外觀':'艙內第一人稱');
     mode.setAttribute('aria-pressed',String(!flat&&look.window));

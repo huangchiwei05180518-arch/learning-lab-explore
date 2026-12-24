@@ -33,7 +33,7 @@ export function flightView(host,assets,studyAssets){
   // Retain the common street geometry only once. Charge the temporary
   // catalogue decode and the geometry builder's high-water mark at start.
   const tableBytes=assets.rows?assets.rows.length*16*8:0;
-  let cargo=[],working=0;
+  let cargo=[],working=0,streetBuffer=true;
   function account(extra=0){
     const cost=target.width*target.height*8+tableBytes+extra;
     studyAssets([owned,sky.sky,...cargo],false,cost+working,'flight');
@@ -46,7 +46,7 @@ export function flightView(host,assets,studyAssets){
     if(canvas.width!==Math.floor(w*ratio)||canvas.height!==Math.floor(h*ratio))
       renderer.setSize(w,h,false);
     const sample=Math.min(next,Math.sqrt(396000/(w*h)));
-    const W=Math.ceil(w*sample),H=Math.ceil(h*sample);
+    const W=streetBuffer?Math.ceil(w*sample):1,H=streetBuffer?Math.ceil(h*sample):1;
     if(target.width!==W||target.height!==H){
       target.setSize(W,H);account();
     }
@@ -60,7 +60,23 @@ export function flightView(host,assets,studyAssets){
     account(objects.peak+13115);
     ready=true;
   }
-  let currentYaw=0,currentTilt=0,windowMix=0,windowTarget=0;
+  let currentYaw=0,currentTilt=0,windowMix=0,windowTarget=0,instant=0;
+  // The visitor looks along the tangent at 400 km. Reuse the held sky
+  // (including the star catalogue, cloud field and observation epoch).
+  const glassCamera=new T.PerspectiveCamera();
+  const tangent=new T.Quaternion().setFromEuler(new T.Euler(-dip(400)-.022,-.217,0,'YXZ'));
+  function windowView(eye,cabin){
+    glassCamera.copy(eye,false);
+    glassCamera.quaternion.premultiply(tangent);
+    glassCamera.updateMatrixWorld(true);
+    sky.update(glassCamera,400,instant,0,ratio);
+    renderer.setRenderTarget(null);
+    renderer.clear(true,true,false);
+    // Opaque bulkheads write depth first. Skip the weather shader
+    // wherever neither a porthole nor the cupola exposes the sky.
+    renderer.render(cabin,eye);
+    renderer.render(sky.sky,glassCamera);
+  }
   const pose=(v,dt,look)=>{
     const {t,h,progress:r,back,departure,from}=v;
     const aspect=camera.aspect,portrait=aspect<1;
@@ -76,11 +92,11 @@ export function flightView(host,assets,studyAssets){
     const board=smooth(-8.88,READY,step);
     const fallout=boardReturn?0:leave*smooth(0,.7,r);
     const returning=back&&from>0;
-    const scripted=look.window&&!returning&&(t>=0&&t<ORBIT);
+    const scripted=look.window&&!returning&&(t>=0&&t<=DOCK);
     windowTarget=scripted?1:0;
     windowMix=mix(windowMix,windowTarget,1-Math.exp(-5.9*dt));
     if(Math.abs(windowMix-windowTarget)<.004)windowMix=windowTarget;
-    const portView=Math.max(1-takeoff,windowMix,cupola);
+    instant=v.elapsed;
     const time=step;
     // Heights shown to users are km. Scale only the immediate neighbourhood:
     // beyond the clouds, near objects stay in a camera-relative frame.
@@ -105,7 +121,9 @@ export function flightView(host,assets,studyAssets){
     pitch=mix(pitch,-angularDip+.048,horizontal);
     pitch=mix(pitch,-angularDip,cupola);
     pitch=mix(pitch,-angularDip-.21,leave);
-    let azimuth=mix(.735,-.217,cruise);
+    const rendezvous=smooth(39,50,t)*(1-leave)*(1-cupola);
+    let azimuth=mix(.735,-.217,cruise)-(.241+.218*docking)*rendezvous;
+    pitch+=rendezvous*(.077+.029*docking);
     azimuth=mix(azimuth,.839,glance);
     azimuth=mix(azimuth,1.063,fallout);
     currentYaw=mix(currentYaw,yaw,1-Math.exp(-11*dt));
@@ -119,19 +137,27 @@ export function flightView(host,assets,studyAssets){
     // Frame the capsule (negative X after pitching over) and then the
     // complete station. A tall window needs extra dolly distance.
     let range=mix(20.87,Math.max(11.56,4.361/(aspect*Math.tan(baseFov*RAD/2))),sep);
-    range=mix(range,Math.max(22.08,3.64+15.254/halfWidth),kind);
-    range=mix(range,Math.max(12.41,1.75+7.203/halfWidth),docking);
+    range=mix(range,Math.max(20.05,4.8+14.83/halfWidth),kind);
+    range=mix(range,Math.max(17.08,4.18+9.641/halfWidth),docking);
     range=mix(range,14.527,leave);
     const q=1-windowMix;
     const c=mix(range,1.491,1-q);
     const focusY=-mix(5.397,1.726,sep)*Math.cos(angle);
-    const focusX=mix(-1.703*Math.sin(angle),8.129,kind);
+    const focusX=mix(-1.703*Math.sin(angle),8.602,kind);
     goal.copy(seat);
     goal.y+=mix(focusY,2.431*smooth(4,0,h),leave)*q;
-    goal.x+=mix(mix(focusX,2.049,docking),0,leave)*q;
+    goal.x+=mix(mix(focusX,4.02,docking),0,leave)*q;
     goal.z+=1.1*docking*q;
+    goal.y+=.772*docking*q;
     const viewX=Math.sin(a)*Math.cos(p),viewZ=Math.cos(a)*Math.cos(p);
     camera.position.set(goal.x+c*viewX,goal.y-c*Math.sin(p),goal.z+c*viewZ);
+    // Keep the pressure ring in the forward window even as the craft
+    // pitches over. The external camera still frames both spacecraft.
+    const forward=smooth(39,49.5,t)*(1-leave)*(1-cupola)*windowMix;
+    if(forward){
+      bay.set(seat.x-1.009,seat.y+.116,seat.z+.148);
+      camera.position.lerp(bay,forward);
+    }
     if(cupola){
       // Follow a curved path just below the dark glass at the bottom
       // of the second node. Pass below the rim and between the wings
@@ -141,6 +167,13 @@ export function flightView(host,assets,studyAssets){
     }
     let pitchNow=p,yawNow=a;
     let fov=mix(baseFov,orbitFov,kind);
+    if(forward){
+      const dockX=2.35+14.181*(1-smooth(36,50,t))+6.672*(1-docking);
+      const dockZ=.148+Math.max(0,50-t)**2*1.79;
+      yawNow=mix(a,-Math.atan2(dockX,dockZ)+currentYaw,forward);
+      pitchNow=clamp(mix(p,-Math.atan2(.116,Math.hypot(dockX,dockZ))+currentTilt,forward),-1.39,1.37);
+      fov=mix(fov,mix(portrait?96:81,portrait?78:60,docking),forward);
+    }
     fov=mix(fov,portrait?108:79,cupola);
     if(step<-2.216){
       // Continuous lift on the open west side, an eastward curve onto
@@ -164,7 +197,7 @@ export function flightView(host,assets,studyAssets){
     camera.rotation.set(pitchNow,yawNow+port.heading,0,'YXZ');
     camera.updateProjectionMatrix();camera.updateMatrixWorld(true);
     objects.prepare(step);
-    objects.update(v,seat,angle,(step< -5.512||takeoff>.065)&&windowMix<.965&&cupola<.9,cupola);
+    objects.update(v,seat,angle,(step< -5.512||takeoff>.065)&&cupola<.9,cupola,windowMix);
     return {
       cockpit:Math.max(inside*(1-smooth(-4.81,-3.488,step)),windowMix),
       cupola:smooth(.57,.986,cupola),angle:angularDip/RAD,pitch:pitchNow/RAD,azimuth:yawNow/RAD,
@@ -177,7 +210,14 @@ export function flightView(host,assets,studyAssets){
     const frame=pose(v,dt,look);
     const street=1-smooth(1.104,2.216,v.h);
     renderer.setClearColor(0,0);
-    if(street>.0001){
+    // The city pass has no consumers in orbit. Release the attachments
+    // before loading either the station interior or the Moon, and size
+    // them again only when the streets fade back in on descent.
+    if(streetBuffer!==(street>.0001)){
+      streetBuffer=street>.0001;
+      resize();
+    }
+    if(streetBuffer){
       newFog.density=mix(.004,.00171,smooth(.004,.671,v.h));
       renderer.setRenderTarget(target);
       renderer.clear(true,true,false);
@@ -202,6 +242,7 @@ export function flightView(host,assets,studyAssets){
     studyAssets(null,false,0,'flight');
   }
   return {render,dispose,resize,
+    station:{windowView,wings:objects.lab.getObjectByName('Solar wings')},
     lunar:{camera,renderer,earth:sky.earth,fog:sky.fog,
       record(roots,bytes=0){cargo=roots;working=bytes;if(!gone)account();}},
     get moving(){return Math.abs(currentYaw-yaw)+Math.abs(currentTilt-tilt)>.001||windowMix!==windowTarget;},

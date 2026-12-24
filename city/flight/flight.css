@@ -56,8 +56,7 @@
 .mission-horizon{left:8%;right:8%;width:auto;border-top:1px dashed #ffdb74d1;color:#fff0b0;
   text-align:center;font-size:.79rem;text-shadow:0 1px 2px #112a40}
 .mission-horizon span{position:relative;top:-24px;background:#081b2ed4;border-radius:6px;padding:3px 8px}
-.mission-mask{inset:-1%;background:radial-gradient(ellipse farthest-side at center,transparent 79%,#07152b80 86%,#051425 88%,#749097 89%,#16293d 91%,#09192c 95%)}
-.mission .mission-port{position:absolute;inset:0;width:100%;height:100%}
+.mission :is(.mission-port,.mission-mask){position:absolute;inset:0;width:100%;height:100%;overflow:hidden}
 .mission-drawer{position:absolute;inset:auto 12px 9px auto;max-height:calc(100% - 74px);
   overflow:auto;touch-action:pan-y;overscroll-behavior:contain;pointer-events:auto;user-select:text;
   padding:14px 15px 18px;width:min(27rem,100% - 24px);box-sizing:border-box;cursor:auto;
