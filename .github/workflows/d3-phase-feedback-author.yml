@@ -1,0 +1,46 @@
+name: D3 phase author true browser
+on:
+  push:
+    branches: [dot-d3-phase-author-qa-20261224]
+permissions:
+  contents: read
+jobs:
+  verify:
+    strategy:
+      fail-fast: false
+      matrix:
+        width: [320, 390, 1363]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 136b5f7eca94b433c9970351ed0155e6e8d70b6e
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: 7c118c9d27fa5d5b8bb399196127b473ae432100
+          sparse-checkout: checks/island/d3-phase-feedback-author.mjs
+          sparse-checkout-cone-mode: false
+          path: qa-harness
+          persist-credentials: false
+      - name: Browser and CJK fonts
+        run: |
+          npm install --prefix "$RUNNER_TEMP/phase-route-qa" --no-save playwright@1.55.0 esbuild@0.25.12
+          python3 -m pip install --break-system-packages playwright==1.55.0
+          sudo apt-get update -qq && sudo apt-get install -y fonts-noto-cjk >/dev/null
+          ln -s "$RUNNER_TEMP/phase-route-qa/node_modules" "$GITHUB_WORKSPACE/node_modules"
+      - name: Canonical bundle and real phase/radio feedback
+        env:
+          WIDTH: ${{ matrix.width }}
+        run: |
+          test "$(git rev-parse HEAD)" = "136b5f7eca94b433c9970351ed0155e6e8d70b6e"
+          ESBUILD="$RUNNER_TEMP/phase-route-qa/node_modules/.bin/esbuild" node checks/island/sky-assets.mjs --check
+          python3 -c "import runpy,http.server; src=runpy.run_path('checks/island/browser.py'); http.server.ThreadingHTTPServer(('127.0.0.1',8766),src['LocalPages']).serve_forever()" >/tmp/phase-server.log 2>&1 &
+          export CHROMIUM_PATH="$(command -v google-chrome || command -v chromium)"
+          node qa-harness/checks/island/d3-phase-feedback-author.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: phase-evidence-${{ matrix.width }}
+          path: phase-artifacts/
