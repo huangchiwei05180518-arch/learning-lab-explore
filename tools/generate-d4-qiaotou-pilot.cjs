@@ -535,7 +535,7 @@ function testMath(row,source,first){
 // repeats the same name, teaser, detail and diagram. BIA is deliberately
 // a concept entry, not an additional card result. Only BIA repeats alt in
 // the concept diagram map; the wafer card's own alt stays unchanged.
-const cardDisplayTypes={'bioelectrical-impedance':'concept','wafer-loading':'card','wafer-film-resist':'card','wafer-pattern-transfer':'card','wafer-dicing':'card','wafer-packaging':'card','wafer-final-test':'card','wafer-inspection-sorting':'card','wafer-alignment-exposure':'card'};
+const cardDisplayTypes={'bioelectrical-impedance':'concept','wafer-loading':'card','wafer-film-resist':'card','wafer-pattern-transfer':'card','wafer-dicing':'card','wafer-packaging':'card','wafer-final-test':'card','wafer-inspection-sorting':'card','wafer-alignment-exposure':'card','taro':'card','fabric-blood-stain':'card','bath-itch':'card','platelets':'card'};
 function cardDisplayRecords(source){
   const rows=source.cardDisplays??[];
   if(!Array.isArray(rows)||new Set(rows.map(r=>r.id)).size!==rows.length)throw new Error('Invalid card display records');
