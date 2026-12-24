@@ -45,7 +45,11 @@ assert.ok(js.includes('import("./station-tour.min.js?')&&!js.includes('station-m
 assert.ok(deck.includes('import("./station-experiments.js")')&&!deck.includes('class WebGLRenderer'));
 emit('station-tour.min.js',deck);
 
-const leg=execFileSync(build,[...option,'--format=esm','--bundle','--external:../../vendor/*','--external:../architecture/*',
+const fieldwork=execFileSync(build,[...option,'--format=esm','--bundle','--external:./lab-kit.js',
+  '--banner:js=/* Generated from fieldwork.js by checks/island/flight-assets.mjs */','fieldwork.js']);
+assert.ok(fieldwork.includes('./lab-kit.js'));
+emit('fieldwork.min.js',fieldwork);
+const leg=execFileSync(build,[...option,'--format=esm','--bundle','--external:./fieldwork.min.js*','--external:../../vendor/*','--external:../architecture/*',
   '--external:../reading.js*','--external:../sky-frame.js','--external:../taiwan-sky.js',
   '--banner:js=/* Generated from city/flight/lunar.js by checks/island/flight-assets.mjs */','lunar.js']);
 assert.ok(js.includes('import("./lunar.min.js?'));

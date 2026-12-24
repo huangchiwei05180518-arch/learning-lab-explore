@@ -5,7 +5,7 @@ import {instruments} from './instruments.js';
 import {diagram} from './planar.js';
 
 function styleSheet(signal){
-  const href=new URL('./flight.min.css?v=island-flightdeck-1',import.meta.url).href;
+  const href=new URL('./flight.min.css?v=island-flightdeck-2',import.meta.url).href;
   if(document.querySelector('link[data-mission]')?.sheet)return Promise.resolve();
   return new Promise((resolve,reject)=>{
     const tag=document.createElement('link');
@@ -109,8 +109,8 @@ export function flightStudy(options){
       let mod;
       try{
         mod=await (failedImports?
-          import(new URL('./lunar.min.js?v=island-luna-1&retry='+failedImports,import.meta.url).href):
-          import('./lunar.min.js?v=island-luna-1'));
+          import(new URL('./lunar.min.js?v=island-flightdeck-2&retry='+failedImports,import.meta.url).href):
+          import('./lunar.min.js?v=island-flightdeck-2'));
       }catch(error){failedImports++;throw error;}
       if(next.signal.aborted)return;
       const supplies=await mod.load(next.signal,!!view.lunar);
@@ -142,8 +142,8 @@ export function flightStudy(options){
     ui.waitStation(true);
     try{
       const mod=await (stationAttempt?
-        import(new URL('./station-tour.min.js?v=island-flightdeck-1&retry='+stationAttempt,import.meta.url).href):
-        import('./station-tour.min.js?v=island-flightdeck-1'));
+        import(new URL('./station-tour.min.js?v=island-flightdeck-2&retry='+stationAttempt,import.meta.url).href):
+        import('./station-tour.min.js?v=island-flightdeck-2'));
       if(signal.aborted||stationPending!==token)return;
       ui.hud.hidden=true;ui.footer.style.display='none';
       station=mod.mountStationTour({viewport,view,onExit:closeStation});

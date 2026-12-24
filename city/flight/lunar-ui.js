@@ -64,6 +64,15 @@ export function cockpit({ui,options,assets,supplies,align,restart},act){
     const {box,prepare,open,name}=panels[key];
     label.textContent=name;
     prepare(scene,current);
+    if((key==='phase'||key==='call')&&!panels[key].trial){
+      const slot=element('div','準備比較工具…');
+      panels[key].trial=slot;box.append(slot);
+      import('./fieldwork.min.js?v=island-flightdeck-2').then(m=>{
+        if(!slot.isConnected)return;
+        slot.replaceChildren();
+        m.addComparison(slot,key==='phase'?'pair':'call');
+      }).catch(()=>{slot.textContent='比較工具暫未載入。上方的原始觀測仍可使用。';});
+    }
     open.setAttribute('aria-expanded','true');
     drawer.hidden=box.hidden=false;
     drawer.scrollTop=0;align();focus(shut);restart();

@@ -23,6 +23,7 @@ READINGS = """{
   const fill = proto.fillText, mark = performance.mark.bind(performance);
   const lines={};
   window.crewSamples=[];
+  let priorLabel;
   proto.fillText=function(value,x,y,...rest){
     if(this.canvas.width===640&&this.canvas.height===192)lines[[x,y]]=value;
     return fill.call(this,value,x,y,...rest);
@@ -31,7 +32,10 @@ READINGS = """{
     const m=mark(name,options);
     if(name==='island:flight'){
       const d=m.detail;
-      if(d.cockpit===1&&!d.back){
+      // Sample the first visible display for each stage. The flight's
+      // existing telemetry separately covers monotonic time and height.
+      if(d.cockpit===1&&!d.back&&d.label!==priorLabel){
+        priorLabel=d.label;
         const {t,h,climb,label,altitude,headYaw,headPitch,speed,stars,skip}=d;
         const rate=document.querySelector('.mission-rate').textContent;
         const good=lines['21,42']===label&&lines['20,159']===altitude&&
@@ -177,8 +181,13 @@ def check(b,url,w,dest,continuous):
         assert samples and all(row['good'] and row['stars']==1839 for row in samples)
         if continuous:
             trace=[r for r in samples if 0<=r['t']<=57]
-            assert len(trace)>210 and trace[0]['t']<=.25 and trace[-1]['t']==57
-            assert all(0<=b['t']-a['t']<=.25001 and b['h']>=a['h'] for a,b in zip(trace,trace[1:]))
+            assert {'穿過雲層','越過卡門線','已停靠'}<={r['label'] for r in trace}
+            assert trace[0]['t']<=.25 and trace[-1]['t']==57
+            assert all(b['t']>a['t'] and b['h']>=a['h'] for a,b in zip(trace,trace[1:]))
+            assert p.evaluate("""()=>flights.every((b,i)=>{
+               const a=flights[i-1];
+               return !a||a[1]<0||b[1]>57||(b[1]>=a[1]&&b[1]-a[1]<=.25001&&b[2]>=a[2]);
+            })""")
             assert all(row['speed']==1 and not row['skip'] for row in samples)
             log['ascentToDockSamples']=len(trace)
         press(p,'#flight-back')

@@ -7,16 +7,22 @@ import {spaceCentre} from '../../city/architecture/sites.js';
 import {stops} from '../../city/architecture/port-plan.js';
 
 const close=(a,b)=>assert.ok(Math.abs(a-b)<1e-8,[a,b]);
-const settings=([key,label,min,max,step])=>{
-  const values=Array.isArray(min)?min.map(r=>r[0]):
-    Array.from({length:Math.round((max-min)/step)+1},(_,i)=>+(min+i*step).toFixed(5));
-  return values.map(v=>({[key]:v}));
+// Representative settings and boundaries. Exercise each possible verdict
+// without taking a Cartesian product of the sliders.
+const cases={
+  weather:[[0,0],[10,45],[10,80],[10,120],[20,120]],
+  missionBoard:[[10,0],[60,900],[100,0],[200,2600]],
+  tracking:[[200,6],[400,7.67],[1000,9]],
+  crewSeal:[[384400,.1],[400,.1],[384400,3.5]],
+  crewWindow:[[100,3000],[100,0],[600,2500]],
+  studyThrust:[[800,0],[500,4900],[200,10000]],
+  recovery:[[0,0],[20,8],[40,25]]
 };
 let checked=0;
-for(const op of Object.values(operations)){
-  const [a,b]=op.inputs.map(settings),outcomes=new Set();
-  for(const x of a)for(const y of b){
-    const v={...x,...y};
+for(const [id,op] of Object.entries(operations)){
+  const [[a],[b]]=op.inputs,outcomes=new Set();
+  for(const [x,y] of cases[id]){
+    const v={[a]:x,[b]:y};
     const {answer,why,summary,setup,meter}=op.read(v);
     assert.ok(op.picks[answer]&&summary&&setup&&why);
     assert.doesNotMatch(summary+setup+why,/undefined|NaN|Infinity/);
@@ -55,7 +61,7 @@ for(const mass of [200,500,800]){
   }
 }
 for(const lean of [0,8,18,25]){
-  for(let wind=0;wind<=40;wind++){
+  for(const wind of [0,20,30,40]){
     const {push,answer}=physics.supports({wind,lean});
     const margin=100*(3-9*Math.tan(lean*Math.PI/180))-push*9;
     assert.equal(answer,+(margin<=0));

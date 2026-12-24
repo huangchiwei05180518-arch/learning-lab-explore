@@ -28,7 +28,7 @@ export function spaceStudy({viewport,controls,reading,makeButton,focusStage,topi
   let active=false,ratio=1,width=1,height=1,flight=0,drag=null;
   let table,visit=0;
   let side='near',day='day',radioAxis='';
-  let phaseInput,phaseFeedback,radioOut;
+  let phaseInput,phaseFeedback,radioOut,compare;
   const entry=skyEntry();
   const telescope=focusedMode?null:createIslandSky({stage,redraw:draw,makeButton,studyAssets,
     description:entry.summary,openPhase:()=>setMode('phase',true)});
@@ -102,7 +102,7 @@ export function spaceStudy({viewport,controls,reading,makeButton,focusStage,topi
   }
   function selectAngle(value){
     const before=angle;
-    angle=value;drawPhase();draw();onPhaseChange?.(angle);
+    angle=value;drawPhase();draw();onPhaseChange?.(angle);compare?.();
     if(phaseFeedback&&normalizedAngle(before)!==normalizedAngle(angle)){
       const oldPercent=Math.round(illumination(before)*100),newPercent=Math.round(illumination(angle)*100);
       const oldPhase=phaseName(before),newPhase=phaseName(angle);
@@ -256,6 +256,16 @@ export function spaceStudy({viewport,controls,reading,makeButton,focusStage,topi
     const trigger=makeButton(label,()=>{stopOrbit();telescope?.pause();reading.card(id,trigger,'觀月台');});
     return trigger;
   }
+  function addTrial(kind){
+    const slot=element('div','準備比較工具…');
+    slot.style.cssText='width:100%;min-height:44px';
+    control.append(slot);
+    import('./flight/fieldwork.min.js?v=island-flightdeck-2').then(m=>{
+      if(slot.parentElement!==control)return;
+      slot.replaceChildren();
+      compare=m.addComparison(slot,kind,()=>({angle,side,day}));
+    }).catch(()=>{slot.textContent='比較工具暫未載入。上方的模型仍可操作。';});
+  }
   function phaseControls(){
     const row=element('div',null,{class:'city-study-row',role:'group','aria-label':'常見月相'});
     for(const [value,label] of [[0,'新月'],[90,'上弦'],[180,'滿月'],[270,'下弦']]){
@@ -271,13 +281,14 @@ export function spaceStudy({viewport,controls,reading,makeButton,focusStage,topi
       read('讀月相解說','moon.html#phases'),exhibitButton('radio','月背電波實驗',()=>setMode('radio',true)));
     phaseFeedback=element('p','先猜：從上弦月移到滿月，從地球看見的亮面會變多、變少，還是不變？',{role:'status'});
     control.append(phaseFeedback,row,slider);
+    addTrial('phase');
     if(!focusedMode)control.append(extras);
   }
   function changeRadio(axis,value){
     if(value===(axis==='side'?side:day))return;
     if(axis==='side')side=value;else day=value;
     radioAxis=axis;
-    renderRadio();
+    renderRadio();compare?.();
   }
   function renderRadio(){
     for(const item of control.querySelectorAll('[data-radio]')){
@@ -302,7 +313,7 @@ export function spaceStudy({viewport,controls,reading,makeButton,focusStage,topi
       control.append(row);
     }
     radioOut=element('p',null,{role:'status'});control.append(radioOut);
-    renderRadio();
+    renderRadio();addTrial('radio');
     if(!focusedMode)control.append(makeButton('回月相',()=>setMode('phase',true)),readCard('radio-telescope','讀知識卡：無線電望遠鏡'),
       read('讀月背觀測','moon-research.html#page=5'));
   }
@@ -340,7 +351,7 @@ export function spaceStudy({viewport,controls,reading,makeButton,focusStage,topi
   function setMode(next,focus=false){
     if(mode==='ground'&&next==='phase'&&Number.isFinite(telescope.phaseAngle))angle=telescope.phaseAngle;
     telescope?.deactivate();
-    stopOrbit();closeTable();mode=next;phaseInput=null;phaseFeedback=null;drag=null;
+    stopOrbit();closeTable();mode=next;phaseInput=null;phaseFeedback=null;compare=null;drag=null;
     loadLesson();
     for(const [id,button] of Object.entries(nav))button.setAttribute('aria-pressed',String(next===id));
     phase.hidden=mode!=='phase';

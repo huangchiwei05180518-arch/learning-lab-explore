@@ -79,6 +79,10 @@ export function bench(root,{id,name,defaults,question,picks,run,read,change,comp
   const toolbar=node('div',null,'toolbar');
   const chart=node('div'),extra=node('div'),history=node('div',null,'history');
   const scroller=root.closest('.station-card,.port-bench,.mission-drawer')||root;
+  function reveal(el){
+    if(root.closest('details[data-compare]'))el.scrollIntoView({block:'nearest',behavior:'instant'});
+    else scroller.scrollTop=0;
+  }
   const reflow=[];
   let cancel,active=false;
   const choices=picks.map((copy,i)=>{
@@ -94,16 +98,16 @@ export function bench(root,{id,name,defaults,question,picks,run,read,change,comp
   const submit=keyed(button(run,submitRun,'run'),'run');
   const reset=keyed(button('重設',()=>{
     stop();Object.assign(v,defaults);test.choice=null;test.verdict=null;paint();
-    scroller.scrollTop=0;
+    reveal(prompt);
   },'reset'),'reset');
   const logButton=keyed(button('任務紀錄',()=>{
     stop();showLog(logBody);main.hidden=true;log.hidden=false;
-    scroller.scrollTop=0;back.focus({preventScroll:true});
+    reveal(back);back.focus({preventScroll:true});
   },'log-button'),'log');
   const logBody=node('div');
   const back=keyed(button('回到設備',()=>{
     log.hidden=true;main.hidden=false;logBody.replaceChildren();
-    scroller.scrollTop=0;logButton.focus({preventScroll:true});
+    reveal(logButton);logButton.focus({preventScroll:true});
   }),'back');
   log.hidden=true;log.append(back,logBody);
   toolbar.append(submit,reset,logButton);

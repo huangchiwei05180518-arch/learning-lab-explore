@@ -35,5 +35,5 @@ export function showLog(parent){
       add('p',run.setup+'。'+run.summary+'。'+run.verdict);
     }
   }
-  if(!missions.has('missionBoard'))add('p','還沒到任務控制室。從太空中心門口選「進任務控制室」，可以比較飛行高度。');
+  if(missions.has('studyFlight')&&!missions.has('missionBoard'))add('p','還沒到任務控制室。從太空中心門口選「進任務控制室」，可以比較飛行高度。');
 }
