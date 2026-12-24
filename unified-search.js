@@ -235,6 +235,15 @@ function appendPreview(item,li,meta,useThumbnail=false){
   }
   img.alt='';
   img.loading='lazy';
+  // Keep the existing image box and card link when these experiment covers fail.
+  if(item.type==='experiment'&&['city-museum-ribbon','city-museum-shadow','city-wafer-line'].includes(item.id)){
+    img.addEventListener('error',()=>{
+      art.classList.add('preview-failed');
+      const message=el('span','preview-unavailable','預覽載入失敗，仍可開啟實驗');
+      message.setAttribute('role','status');
+      art.append(message);
+    },{once:true});
+  }
   if(item.id==='studySolar'){img.width=526;img.height=266;}
   const guide=item.type==='guide'&&guidePreviews.get(item.src);
   const cover=useThumbnail&&(item.type==='series'||item.type==='article')&&searchCovers.get(item.src);
