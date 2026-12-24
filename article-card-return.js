@@ -288,10 +288,55 @@
     if (search && reader !== 'legacy') target.searchParams.set('searchReturn', internalPath(search));
     return target;
   }
+  // A canonical search card is not the older eco-cards reader. Only these
+  // observed card → article edges may offer the original search card back.
+  function canonicalCardSearchOrigin() {
+    const edges = {
+      roots: ['ecosystem-estuary-story.html', 'concept-1'],
+      mudskipper: ['ecosystem-estuary-story.html', 'habitats'],
+      'yushan-rhododendron': ['ecosystem-alpine-story.html', 'habitat-2'],
+      'alpine-accentor': ['ecosystem-alpine-story.html', 'habitat-2'],
+      copepods: ['ecosystem-ocean-story.html', 'habitats']
+    };
+    const unique = p => [...p.keys()].every(k => p.getAll(k).length === 1);
+    const id = current.searchParams.get('fromCard'), raw = current.searchParams.get('searchReturn');
+    if (!Object.hasOwn(edges,id) || !raw || raw.length > 2048 || !unique(current.searchParams)) return null;
+    if ([...current.searchParams.keys()].some(k => !['fromCard','searchReturn','resume'].includes(k)) ||
+        (current.searchParams.has('resume') && current.searchParams.get('resume') !== '1')) return null;
+    const [file,spread] = edges[id];
+    if (current.pathname !== '/learning-lab-explore/' + file) return null;
+    // The book's reader may save a real sub-block hash when returning to a term.
+    // Reject other chapters and invented block indices instead of clamping them.
+    const section = document.querySelector('article [data-spread="' + spread + '"]');
+    if (!section) return null;
+    const block = current.hash.match(/^#page=([a-z0-9-]+)\.(\d+)$/);
+    if (current.hash !== '#page=' + spread && !(spread === 'habitats' && current.hash === '#habitats')) {
+      if (!block || block[1] !== spread || !/^[1-9]\d*$/.test(block[2])) return null;
+      const blocks = [...section.children].slice(1).filter(n => !n.matches('.field-jump, .article-chapter-switch'));
+      if (Number(block[2]) >= blocks.length) return null;
+    }
+    try {
+      const target = new URL(raw,location.origin + '/learning-lab-explore/');
+      const p = target.searchParams;
+      if (target.origin !== location.origin || target.username || target.password ||
+          target.pathname !== '/learning-lab-explore/articles.html' || target.hash !== '#found-card-' + id ||
+          !unique(p) || p.get('content') !== 'card' || p.get('card') !== id ||
+          [...p.keys()].some(k => !['q','content','topic','kind','habitat','view','shown','card'].includes(k))) return null;
+      if (p.has('q') && (!p.get('q').trim() || p.get('q').length > 100 || /[\u0000-\u001f\u007f]/.test(p.get('q')))) return null;
+      if (p.has('topic') && p.get('topic') !== 'ecology') return null;
+      if (p.has('kind') && (p.get('kind') !== 'organism' || p.get('topic') !== 'ecology' || id === 'roots')) return null;
+      if (p.has('habitat') && (p.get('kind') !== 'organism' ||
+          !Object.values(labContentRoutes.scenes ?? {}).some(scene => scene.profile && scene.id === p.get('habitat') && scene.points.length))) return null;
+      if (p.has('view') && p.get('view') !== 'list') return null;
+      if (p.has('shown') && (!/^[1-9]\d{1,2}$/.test(p.get('shown')) || Number(p.get('shown')) <= 12)) return null;
+      return target;
+    } catch { return null; }
+  }
   const article = routes.get(slug);
   const resultHash = '#found-article-' + article;
   const search=searchDestination(current.searchParams.get('searchReturn'),
     hash=>[resultHash,resultHash+'-section',resultHash+'-resume'].includes(hash));
+  const cardSearch = canonicalCardSearchOrigin();
   const previous = readingOrigin(current.searchParams.get('readingReturn'), article);
   const collection = seriesOrigin(current.searchParams.get('seriesReturn'), article);
   const graphOrigin = quantumReadingOrigin();
@@ -299,6 +344,7 @@
   else if(search)addReturnTrail(search,
     search.searchParams.get('content') === 'article' && !search.searchParams.get('q') ?
       '回到文章列表' : '回到剛才的搜尋結果',true);
+  else if(cardSearch)addReturnTrail(cardSearch,'回到剛才的搜尋結果',true);
   else if(collection) {
     addReturnTrail(collection.target, '回' + collection.name + '專題', true);
     const footer = document.querySelector('#article-more .article-series-all');
