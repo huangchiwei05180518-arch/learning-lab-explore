@@ -232,14 +232,26 @@
     if (conceptId && typeof quantumGraph !== 'undefined' && Object.hasOwn(quantumGraph.concepts, conceptId)) {
       addDestinationSearch({type:'concept', id:'quantum-'+conceptId});
     }
-    // The quantum guide and quantum series share an ID, not a route or result type.
-    // Restore only the published guide root's original guide (or all-results) search.
-    const quantumGuide = destinations['quantum.html'];
-    if (current.pathname === '/learning-lab-explore/quantum.html' && !current.hash &&
-        quantumGuide?.type === 'guide' && quantumGuide.id === 'quantum') {
+    // Match only the four explicitly published guide roots, never arbitrary
+    // scene routes or the similarly named series. Keep the existing profile path.
+    const guideRoots = {
+      '/learning-lab-explore/quantum.html': 'quantum',
+      '/learning-lab-explore/galaxy.html': 'galaxy',
+      '/learning-lab-explore/human-body.html': 'human-body',
+      '/learning-lab-explore/knowledge-city.html': 'knowledge-city'
+    };
+    const guideId = Object.hasOwn(guideRoots,current.pathname) ? guideRoots[current.pathname] : null;
+    const publishedGuide = guideId && destinations[current.pathname.split('/').pop()];
+    // The new three guide roots only receive a searchReturn, never a place,
+    // exhibit, scene, object or other sub-route parameter.
+    const rootQuery = guideId === 'quantum' || (
+      current.searchParams.getAll('searchReturn').length === 1 &&
+      [...current.searchParams.keys()].every(key => key === 'searchReturn'));
+    if (guideId && !current.hash && rootQuery &&
+        publishedGuide?.type === 'guide' && publishedGuide.id === guideId) {
       const raw = current.searchParams.get('searchReturn');
       const target = raw && raw.length <= 2000 && searchDestination(raw,
-        hash => hash === '#found-guide-quantum');
+        hash => hash === '#found-guide-' + guideId);
       const content = target?.searchParams.getAll('content') || [];
       if (target && content.length <= 1 && (!content.length || ['guide','all'].includes(content[0]))) {
         showSearchReturn(target, true);
