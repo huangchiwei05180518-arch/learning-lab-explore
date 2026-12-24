@@ -28,6 +28,14 @@
 .result-meta .topic { margin: 0; }
 .media-credit { color: #475d51; font-size: .75rem; line-height: 1.35; }
 .art.portrait img { object-fit: contain; }
+/* An error message overlays the old art box without moving the card or its link. */
+.art.preview-failed { position: relative; }
+.art.preview-failed .preview-unavailable {
+  position: absolute; inset: 0; z-index: 1; display: grid; place-items: center;
+  padding: .35rem; background: #edf2e7; color: #245343;
+  text-align: center; font-size: .8rem; line-height: 1.4; overflow-wrap: anywhere;
+  pointer-events: none;
+}
 /* Scene covers are environmental previews; preserve contain on diagrams elsewhere. */
 #items [data-key^="scene:"] .art:is(.ai,.photo) img { object-fit: cover; }
 .copy { min-width: 0; }
