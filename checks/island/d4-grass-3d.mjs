@@ -4,7 +4,7 @@ await fs.mkdir('stress-out',{recursive:true});
 const browser=await chromium.launch({channel:'chrome',headless:true,args:['--no-sandbox','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
 const ctx=await browser.newContext({viewport:{width:w,height:w===1363?936:844},deviceScaleFactor:1,isMobile:w<1000,hasTouch:w<1000,locale:'zh-TW'});const p=await ctx.newPage();const r={width:w,steps:[]};
 try{
-const go=async(url)=>{const resp=await p.goto(url,{waitUntil:'domcontentloaded'});assert(resp.ok());};
+const go=async(url)=>{const resp=await p.goto(url,{waitUntil:'domcontentloaded',timeout:45000});assert(resp.ok(), 'HTTP '+resp.status()+' '+url);};
 const visible=async(sel)=>await p.locator(sel).waitFor({state:'visible',timeout:30000});
 const screenshot=async(name)=>p.screenshot({path:'stress-out/'+name+'.png'});
 await go(base+'articles.html?q='+encodeURIComponent('高山草坡'));
@@ -25,5 +25,5 @@ await go(base+'ecology-profile.html?scene='+other);await visible('#profile-scene
 if(other!=='ecosystem-alpine'){await visible('#profile-water-controls');await p.locator('#profile-water-high').click();let u=new URL(await p.locator('#profile-city-link').getAttribute('href'),p.url());assert.equal(u.searchParams.get('scene'),other);assert([...u.searchParams.values()].includes('high'));r.steps.push('water controls unchanged '+other+' '+u.href);}
 else assert.equal(await p.locator('#profile-water-controls').isVisible(),false);}
 r.pass=true;
-}catch(e){r.error=String(e);r.url=p.url();await screenshot('failure').catch(()=>{});}
+}catch(e){r.error=String(e);r.url=p.url();await p.screenshot({path:'stress-out/failure.png'}).catch(()=>{});}
 console.log(JSON.stringify(r));await fs.writeFile('stress-out/results.json',JSON.stringify(r,null,2));await browser.close();if(!r.pass)process.exitCode=1;
