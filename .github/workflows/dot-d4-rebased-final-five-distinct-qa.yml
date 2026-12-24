@@ -1,0 +1,67 @@
+name: D4 rebased final five distinct artwork independent QA
+on:
+  push:
+    branches: ['dot-d4-final-five-distinct-artwork-rebase-independent-20261224']
+permissions:
+  contents: read
+jobs:
+  node:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 7856fccfc40ae929cb98c927ec98c2ca0b046326
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: 877b41e972b812dda5f25e2df81b3d0438989b72
+          persist-credentials: false
+          sparse-checkout: checks/island/d4-final-five-distinct-artwork-node.cjs
+          sparse-checkout-cone-mode: false
+          path: qa-harness
+      - uses: actions/checkout@v4
+        with:
+          ref: 4bfdf33cefc399b824aac614a53446b76836711e
+          persist-credentials: false
+          sparse-checkout: data/d4-qiaotou-pilot.json
+          sparse-checkout-cone-mode: false
+          path: qa-old
+      - run: |
+          node --check tools/generate-d4-qiaotou-pilot.cjs
+          node qa-harness/checks/island/d4-final-five-distinct-artwork-node.cjs
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        width: [390]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 7856fccfc40ae929cb98c927ec98c2ca0b046326
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: 877b41e972b812dda5f25e2df81b3d0438989b72
+          persist-credentials: false
+          sparse-checkout: checks/island/d4-final-five-distinct-artwork-browser.mjs
+          sparse-checkout-cone-mode: false
+          path: qa-harness
+      - run: |
+          npm install --prefix "$RUNNER_TEMP/route-qa" --no-save playwright@1.55.0
+          python3 -m pip install --break-system-packages playwright==1.55.0
+          ln -s "$RUNNER_TEMP/route-qa/node_modules" "$GITHUB_WORKSPACE/node_modules"
+      - run: |
+          python3 -c "import runpy,http.server; src=runpy.run_path('checks/island/browser.py'); http.server.ThreadingHTTPServer(('127.0.0.1',8766),src['LocalPages']).serve_forever()" >/tmp/route-server.log 2>&1 &
+          trap 'kill $! || true' EXIT
+          for n in $(seq 1 10); do curl -fsS http://127.0.0.1:8766/learning-lab-explore/articles.html >/dev/null && break; sleep 1; done
+          export CHROMIUM_PATH="$(command -v google-chrome || command -v chromium)"
+          export QA_WIDTH=${{ matrix.width }}
+          node qa-harness/checks/island/d4-final-five-distinct-artwork-browser.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: rebased-final-five-distinct-artwork-${{ matrix.width }}
+          path: out/
