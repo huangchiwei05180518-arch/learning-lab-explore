@@ -1,7 +1,7 @@
 import {skyEntry} from './sky-frame.js';
 import {islandPlatforms} from './station-line.js';
-import {firstRoute,actions} from './first-route.js?v=island-streets-1';
-import {complete} from './learning-record.js';
+import {firstRoute,actions,stops as firstStops} from './first-route.js?v=island-streets-1';
+import {complete,learned as measured} from './learning-record.js';
 import {biaApproach,worldSports} from './sports-integration.mjs?v=city-bia-visible-4';
 import {renderBodyComposition} from './body-composition-ui.mjs';
 import {campRoomCopy} from './camp-exhibition.js?v=city-camp-indoors-1';
@@ -304,7 +304,11 @@ function showState(next){
   campusWay.classList.toggle('arrived',!!learned);
   // Give the station, gate and museum a visible next action alongside
   // the observation. The live region stays quiet as the percentage changes.
+  const completedRoom=next.door||next.inRoom;
+  const leaving=actions[completedRoom]&&measured(actions[completedRoom]);
+  const remaining=leaving&&firstStops.find(([id])=>!measured(actions[id]));
   const suggestion=!cue||path||cameraMode||expansion.active||next.inspection||next.flying?''
+    :leaving?remaining?(next.inRoom?'按「出館」，':'')+'跟著小地圖去'+remaining[1]+'。':'新手三站已完成，可以回廣場。'
     :next.door?'往前走，或按「進入'+rooms[next.door].name+'」。'
     :museum?(next.near?'按「近看《迴帶》」觀察細節。':'按「出館」回到門口。')
     :rail&&!aboard?railNote

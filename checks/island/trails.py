@@ -48,6 +48,32 @@ def check(b, site, w, path, cabin):
         press(p,'.first-route a:nth-of-type('+str(i)+')')
         view(p)
         p.locator('.lesson-trail:visible').wait_for()
+    def next_leg(tag,goal,label,modal=False):
+        panel=('#exhibit .lesson-transfer' if modal else '.lesson-trail')+f'[data-goal="{goal}"]'
+        card=p.locator(panel)
+        card.wait_for(timeout=5000)
+        rect=card.evaluate("""e=>{
+          const r=e.getBoundingClientRect(), hit=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);
+          return [r.x>=0&&r.right<=innerWidth+1&&r.y>=0&&r.bottom<=innerHeight+1,
+                  e.scrollWidth<=e.clientWidth+1,e.contains(hit),e.innerText];
+        }""")
+        assert rect[0] and rect[1] and (not modal or rect[2]),rect
+        assert label in rect[3] and ' m' in rect[3] and '秒' in rect[3],rect
+        if modal:
+            assert p.locator('.ribbon-trace-status').evaluate("""status=>{
+              const parent=status.parentElement.getBoundingClientRect();
+              const button=document.querySelector('.ribbon-trace-action').getBoundingClientRect();
+              return status.getBoundingClientRect().bottom<=parent.bottom+1 && button.top>=parent.top-1;
+            }""")
+            data[tag]=dict(text=rect[3],distance=card.locator('.trail-leg').inner_text())
+            save(p,path,tag)
+        else:
+            snap(tag)
+            if tag.startswith('out-'):
+                cue=p.locator('#walk-next').inner_text()
+                assert label in cue and '往前走，或按' not in cue,cue
+                data[tag]['cue']=cue
+        return data[tag]['distance'].split(' m')[0].split()[-1]
     def exercise(n):
         press(p,deck.ACTION);p.locator(key('run')).wait_for()
         press(p,key('run'));p.locator(key('verdict')).wait_for()
@@ -88,16 +114,28 @@ def check(b, site, w, path, cabin):
             press(p,'#lab-fire');p.wait_for_function("!document.querySelector('#lab-count').innerText.startsWith('0 ')")
             press(p,'#lab-fire');snap('fired',False)
             press(p,'#lab-compare');press(p,'#lab-fill')
-            count(1);p.locator('.lesson-trail').wait_for(state='hidden')
-            snap('compare',False)
+            count(1)
+            leg=next_leg('compare','museum','博物館')
             press(p,'#lab-exit')
+            assert leg==next_leg('exit-lab','museum','博物館')
+            press(p,'#return-to-entry')
+            p.locator('#return-to-entry').wait_for(state='hidden')
+            settle(p)
+            assert leg==next_leg('out-physics','museum','博物館')
             select(2);snap('museum')
             press(p,'#near-action')
             for i,text in enumerate(['相對側','回到起點']):
                 press(p,'.ribbon-trace-action')
                 p.wait_for_function("s=>document.querySelector('.ribbon-trace-status').innerText.includes(s)",arg=text)
                 count(i+1)
-            save(p,path,'boundary');press(p,'#close-exhibit')
+            leg=next_leg('boundary','power-hall','電力教學站',True)
+            press(p,'#close-exhibit')
+            p.locator('#exhibit').wait_for(state='hidden')
+            assert leg==next_leg('exit-museum','power-hall','電力教學站')
+            press(p,'#return-to-entry')
+            p.locator('#return-to-entry').wait_for(state='hidden')
+            settle(p)
+            assert leg==next_leg('out-museum','power-hall','電力教學站')
             select(3);snap('power-hall')
             for _ in range(3):follow(p)
             act(p,'e');p.locator(gallery.GRID).wait_for()
@@ -105,6 +143,7 @@ def check(b, site, w, path, cabin):
             for i in range(2,6):
                 gallery.arrive(p,gallery.GRID,f"document.querySelector('{gallery.STEP}').textContent.startsWith('{i}/5')")
             count(3);save(p,path,'fixture')
+            p.locator('.lesson-trail').wait_for(state='hidden')
             press(p,gallery.CLOSE);press(p,'#plaza')
             p.evaluate("window.scrollTo({top:0,behavior:'instant'})")
             settle(p);save(p,path,'earned')

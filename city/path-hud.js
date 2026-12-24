@@ -23,6 +23,15 @@ const skin=`
 `;
 
 function set(el,text){if(el.textContent!==text)el.textContent=text;}
+// Use one walking clock for live directions and the paused exhibit footer.
+export function legText({x,z},path,speed,caption){
+  let distance=0;
+  for(const [a,b] of path){
+    distance+=Math.hypot(x-a,z-b);x=a;z=b;
+  }
+  return distance<.36?'已抵達 · 可操作':
+    caption+' '+distance.toFixed(1)+' m · 約'+Math.ceil(distance/speed)+'秒';
+}
 export function trail(parent,panel){
   const style=document.createElement('style');
   style.textContent=skin;
@@ -43,7 +52,7 @@ export function trail(parent,panel){
     panel.dataset.end='';
   };
   hide();
-  function show({x,z,yaw},path,polygons,target,project,label,speed,arrived=false){
+  function show({x,z,yaw},path,polygons,target,project,label,speed,arrived=false,caption){
     if(!path.length){hide();return;}
     delete panel.dataset.end;
     leg.hidden=map.hidden=false;
@@ -59,16 +68,12 @@ export function trail(parent,panel){
     const [gx,gy]=xy(route.at(-1));
     goal.setAttribute('cx',gx);goal.setAttribute('cy',gy);
     arrow.setAttribute('transform','translate('+xy(route[0])+') rotate('+(-yaw*180/Math.PI)+')');
-    let distance=0;
-    path.forEach(([a,b],i)=>distance+=Math.hypot(route[i][0]-a,route[i][1]-b));
     const [a,b]=path.find(([a,b])=>Math.hypot(x-a,z-b)>.27)||path.at(-1);
     const dx=a-x,dz=b-z,s=Math.sin(yaw),c=Math.cos(yaw);
     const angle=Math.atan2(c*dx-s*dz,-s*dx-c*dz);
     const side=angle>0?'右':'左';
     const aim=Math.abs(angle)>2.53?'往回走':Math.abs(angle)<.33?'往前走':Math.abs(angle)<1.24?side+'前方':'往'+side+'轉';
-    const close=distance<.36;
-    const eta=Math.ceil(distance/speed);
-    set(leg,close?'已抵達 · 可操作':(arrived?'可操作':aim)+' '+distance.toFixed(1)+' m · 約'+eta+'秒');
+    set(leg,legText({x,z},path,speed,caption||(arrived?'可操作':aim)));
     const v=project(...target);
     const front=v.z>=-1&&v.z<=1&&Math.abs(v.x)<.91&&Math.abs(v.y)<.92;
     pin.hidden=arrived&&!front;

@@ -1,7 +1,7 @@
-import {trail} from './path-hud.js';
+import {trail,legText} from './path-hud.js';
 import {learned} from './learning-record.js';
 import {stops,actions} from './first-route.js?v=island-streets-1';
-import {doors,halls} from './places.js?v=island-streets-1';
+import {doors,halls,outsideDoor,canWalk} from './places.js?v=island-streets-1';
 import {pathTo} from './architecture/visits.js';
 import {gridHall} from './architecture/sites.js';
 import {powerAnchor,powerBenches,powerPlan} from './power-hall.js?v=city-power-hall-1';
@@ -16,8 +16,26 @@ const style=`
 .lesson-trail strong{display:block;color:var(--goal);font-weight:750}
 #viewer>.lesson-trail[data-action]{min-height:0;bottom:7px;max-width:calc(100% - 24px);padding:6px 10px}
 #viewer>.lesson-trail[data-action] strong{display:inline;margin-right:5px}
+#viewer>.lesson-trail[data-action] .trail-map{display:none}
+#viewer>.lesson-trail[data-action] .trail-leg{display:inline;margin-left:5px}
+#exhibit[open]:has(.ribbon-trace-action){
+  display:grid;grid-template-rows:auto minmax(0,1fr) auto;overflow:hidden
+}
+#exhibit:has(.ribbon-trace-action)>.dialog-body{min-height:0;overflow:auto;overscroll-behavior:contain}
+#exhibit>.lesson-transfer{display:none}
+#exhibit:has(.ribbon-trace-action)>.lesson-transfer:not([hidden]){
+  display:flex;flex-wrap:wrap;gap:2px 9px;justify-content:center;
+  background:#062827;color:#ffd271;font:700 14px/1.5 system-ui;padding:8px 5px;
+  box-shadow:0 -2px 8px #11383526
+}
+#exhibit>.lesson-transfer .trail-leg{color:#8befd4;font-variant-numeric:tabular-nums}
+@media(max-width:360px),(max-height:590px){
+  #exhibit:has(.ribbon-trace-action)>.dialog-head{padding-block:7px}
+  #exhibit:has(.ribbon-trace-action)>.lesson-transfer:not([hidden]){font-size:12px;padding-block:6px}
+}
 #viewer>.trail-pin{--trail-top:133px;--trail-base:calc(100% - 176px)}
-#viewer:is(.city-studying,.city-demo)>:is(.lesson-trail,.trail-pin),
+#viewer.city-studying>:is(.lesson-trail,.trail-pin),
+#viewer.city-demo>:is(.lesson-trail:not([data-action]),.trail-pin),
 #viewer>.lesson-trail[hidden],#viewer>.lesson-trail [hidden]{display:none!important}
 @media(max-width:520px){
   #viewer>.lesson-trail{left:7px;bottom:65px;max-width:calc(100% - 110px);font-size:13px;min-height:66px;padding:5px 6px 5px 65px}
@@ -46,20 +64,43 @@ const hall=[rect(gridHall.bounds(gridHall.footprint))];
 export const westWalk=[[-8,8.5],[-17,13],[-17,39.8],entrance];
 // Pick the remaining leg by projecting onto the marked street, including
 // its first diagonal. Do not route someone back to an earlier junction.
-export function remainingStreet(x,z){
+export function remainingStreet(x,z,back=false){
   let best=Infinity,leg=0;
   for(let i=1;i<westWalk.length;i++){
     const [a,b]=westWalk[i-1],[u,v]=westWalk[i],dx=u-a,dz=v-b;
     const f=Math.max(0,Math.min(1,((x-a)*dx+(z-b)*dz)/(dx*dx+dz*dz)));
     const d=Math.hypot(x-a-dx*f,z-b-dz*f);
     if(d<=best){
-      best=d;leg=i+(i+1<westWalk.length&&Math.hypot(u-x,v-z)<.38?1:0);
+      best=d;
+      if(back)leg=i-(i>1&&Math.hypot(a-x,b-z)<.38?1:0);
+      else leg=i+(i+1<westWalk.length&&Math.hypot(u-x,v-z)<.38?1:0);
     }
   }
-  return best<1.34&&z>=westWalk[0][1]-.3?westWalk.slice(leg):null;
+  if(best>=1.34||z<westWalk[0][1]-.3)return null;
+  return back?westWalk.slice(0,leg).reverse():westWalk.slice(leg);
 }
 const stages=powerBenches.map(b=>gridHall.world(...b.views[0]));
 const gridDoor=gridHall.world(powerPlan.x,powerPlan.front+.48);
+
+const entries=Object.fromEntries(doors.map(d=>[d.id,d.site.world(0,.24)]));
+const plazaWalk={via:plazaCorners,clearance:.045};
+const firstPending=()=>stops.find(([key])=>!learned(actions[key]));
+const speed=3.9;
+
+// Room poses are in a separate coordinate system. Start at the same
+// outdoor landing as 出館. The modal can use this leg while WebGL is paused.
+const legs=new Map();
+export function exteriorLeg(room,to){
+  const key=room+'/'+to;
+  if(!legs.has(key)){
+    const start=room==='street'?{x:westWalk[0][0],z:westWalk[0][1]}:outsideDoor(room);
+    const grid=to==='power-hall',end=grid?westWalk[0]:entries[to];
+    const path=pathTo(start,plazaWalk,['',...end],(_x,_z,_h,x,z)=>canWalk(x,z)?0:null);
+    if(grid&&path.length)path.push(...westWalk.slice(1));
+    legs.set(key,{start,path});
+  }
+  return legs.get(key);
+}
 
 export function mountTrail(viewer,engine,lesson,state,lab){
   const panel=document.createElement('div'),skin=document.createElement('style');
@@ -68,6 +109,29 @@ export function mountTrail(viewer,engine,lesson,state,lab){
   tip.setAttribute('role','status');skin.textContent=style;
   panel.append(skin,heading,tip);viewer.append(panel);
   const hud=trail(viewer,panel);
+  // Native dialogs cover the viewer. Keep the same next leg visible in
+  // the real dialog, below the conclusion, without moving the sculpture.
+  const footer=document.createElement('div'),next=document.createElement('strong');
+  const leg=document.createElement('span');
+  footer.className='lesson-transfer';leg.className='trail-leg';
+  footer.setAttribute('role','status');footer.hidden=true;
+  footer.append(next,leg);document.getElementById('exhibit').append(footer);
+  function syncFooter(){
+    const pending=firstPending();
+    footer.hidden=!learned(actions.museum)||!pending;
+    if(footer.hidden)return;
+    const [id,name]=pending,{start,path}=exteriorLeg('museum',id);
+    next.textContent='下一站 '+name;
+    leg.textContent=legText(start,path,speed,'出館後');
+    footer.dataset.goal=id;
+    const result=document.querySelector('#exhibit[open] .ribbon-trace-status');
+    if(result){
+      const body=result.parentElement;
+      const delta=result.getBoundingClientRect().bottom-body.getBoundingClientRect().bottom;
+      if(delta>0)body.scrollTop+=delta+5;
+    }
+  }
+  syncFooter();
   let cache;
   function hide(){panel.hidden=true;hud.hide();cache=null;}
   function card(id,copy,atDesk=false){
@@ -91,19 +155,48 @@ export function mountTrail(viewer,engine,lesson,state,lab){
       if(len>.1&&Math.abs((x-a)*(d-b)-(z-b)*(c-a))/len<.65&&
         Math.hypot(c-x,d-z)<len+.72)return cache.steps;
     }
-    const steps=pathTo(p,{via:plazaCorners,clearance:.045},['',...end],advance);
+    const walk=end===entrance?{via:[light,gridDoor],clearance:.045}:plazaWalk;
+    const steps=pathTo(p,walk,['',...end],advance);
     if(steps.length)cache={end,origin:[x,z],steps};
     return steps;
   }
-  const entries=Object.fromEntries(doors.map(d=>[d.id,d.site.world(0,.24)]));
   function frame(p,project,advance){
     const s=state(),{x,z}=p;
-    const street=learned(actions.physics)&&learned(actions.museum)&&!learned(actions['power-hall'])&&remainingStreet(x,z);
-    if(s.mode!=='walk'||s.roomUnavailable||s.arriving||s.flying||s.inspection||s.shuttle?.aboard||s.rail?.aboard||
-      s.museumShadow||s.inRoom&&!actions[s.inRoom]||s.district&&!s.power&&!street&&s.district!=='power-hall')return hide();
+    const pending=firstPending();
+    if(!pending||s.mode!=='walk'||s.roomUnavailable||s.arriving||s.flying||s.inspection||s.shuttle?.aboard||s.rail?.aboard||
+       s.museumShadow==='porch'||s.inRoom&&!actions[s.inRoom])return hide();
     const onGrid=s.power||s.district==='power-hall';
-    const id=s.inRoom||(onGrid?'power-hall':actions[s.door]?s.door:stops.find(([k])=>!learned(actions[k]))?.[0]);
-    if(!id||learned(actions[id]))return hide();
+    const here=s.inRoom||(onGrid?'power-hall':actions[s.door]?s.door:null);
+    const id=here&&!learned(actions[here])?here:pending[0];
+    const back=learned(actions['power-hall']);
+    const street=(back||id==='power-hall')&&remainingStreet(x,z,back);
+    if(s.district&&!onGrid&&!street)return hide();
+    if(s.inRoom&&here!==id){
+      const {start,path}=exteriorLeg(here,id);
+      const compact=!!lab();
+      card(id,(compact?'':'出館去')+pending[1],compact);
+      hud.show(start,path,id==='power-hall'?plaza.concat(hall):plaza,
+        [halls[here].x,1.72,.08],project,'出館',speed,false,'出館後');
+      if(compact)hud.conceal();
+      return;
+    }
+    // A visitor may complete the power gallery first. Follow the same
+    // pavements in reverse instead of pointing through the row of shops.
+    if(back&&(onGrid||street)){
+      const outdoor=exteriorLeg('street',id);
+      let path=street;
+      if(!path){
+        const entry=approach(p,entrance,advance);
+        if(!entry.length)return hide();
+        path=entry.concat(westWalk.slice(0,-1).reverse());
+      }
+      path=path.concat(outdoor.path);
+      const compact=viewer.classList.contains('city-demo');
+      card(id,(compact?'':'回廣場去')+pending[1],compact);
+      hud.show(p,path,plaza.concat(hall),[path[0][0],1.3,path[0][1]],project,'轉彎處',speed,false,compact?'步行':null);
+      if(compact)hud.conceal();
+      return;
+    }
     if(lab()){
       hud.hide();
       if(lesson.comparison!==null)card(id,'各組補到 400，對照落點',true);
@@ -118,7 +211,7 @@ export function mountTrail(viewer,engine,lesson,state,lab){
       const end=[u,v+1.7],path=[end];
       if(z<v+1.3)path.unshift([u+(x<u?-2.36:2.36),v+1.7]);
       if(z<v-1.25&&Math.abs(x-u)<2.36)path.unshift([path[0][0],z]);
-      hud.show(p,path,[rect([u-5,u+5,-10,0])],[u,1.84,v],project,physics?'雙縫實驗':'迴帶',3.9,canUse);
+      hud.show(p,path,[rect([u-5,u+5,-10,0])],[u,1.84,v],project,physics?'雙縫實驗':'迴帶',speed,canUse);
       return;
     }
     if(onGrid){
@@ -129,7 +222,7 @@ export function mountTrail(viewer,engine,lesson,state,lab){
       if(!ready&&gridHall.local(x,z)[1]<powerPlan.front-.35)path.unshift(gridDoor);
       const name=target===light?'燈形標記':powerBenches[stages.indexOf(target)].label;
       card(id,ready?'看電力展示，從發電追到燈具':s.travelling?'前往'+name+'，看電能怎麼傳遞':'到燈形標記點燈');
-      hud.show(p,path,hall,[target[0],.8,target[1]],project,name,3.9,ready);
+      hud.show(p,path,hall,[target[0],.8,target[1]],project,name,speed,ready);
       return;
     }
     if(z<0||z>44||Math.abs(x)>20)return hide();
@@ -145,8 +238,8 @@ export function mountTrail(viewer,engine,lesson,state,lab){
     const corner=path.length>1;
     const [u,v]=path[0],name=stops.find(([k])=>k===id)[1];
     card(id,(s.door===id?'進':'到')+name+(grid?'點燈':id==='physics'?'發射電子':'看《迴帶》'));
-    hud.show(p,path,grid?plaza.concat(hall):plaza,[u,corner?1.25:2.25,v],project,corner?'轉彎處':name,3.9,s.door===id);
+    hud.show(p,path,grid?plaza.concat(hall):plaza,[u,corner?1.25:2.25,v],project,corner?'轉彎處':name,speed,s.door===id);
   }
   engine.showRoute(frame);
-  window.addEventListener('island-learned',()=>engine.showRoute(frame));
+  window.addEventListener('island-learned',()=>{syncFooter();engine.showRoute(frame);});
 }
