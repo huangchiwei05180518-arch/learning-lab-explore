@@ -1,0 +1,8 @@
+{
+  "migration": "新建的 D4 單一來源遷移試點；不是恢復舊 build-content-catalog.py。只管理此實驗的四個顯示欄位。難度與分鐘無已核資料，不填。",
+  "id": "qiaotou-sugar-press",
+  "name": "橋仔頭糖廠｜甘蔗怎麼出汁",
+  "summary": "試壓一束甘蔗，看蔗汁流入下方的槽裡、蔗渣從右邊排出。",
+  "cover": "assets/qiaotou-sugar-press.webp",
+  "href": "qiaotou-experiment.html"
+}
