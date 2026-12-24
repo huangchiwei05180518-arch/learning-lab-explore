@@ -1,0 +1,33 @@
+name: Wafer pre-start visibility independent QA
+on:
+  push:
+    branches: [dot-wafer-d3-r3-independent-20261224]
+permissions:
+  contents: read
+jobs:
+  audit:
+    strategy:
+      fail-fast: false
+      matrix:
+        width: [1363,390,320]
+    runs-on: ubuntu-latest
+    timeout-minutes: 22
+    steps:
+    - uses: actions/checkout@v4
+    - uses: actions/setup-node@v4
+      with:
+        node-version: 22
+    - run: npm install --no-save playwright
+    - run: npx playwright install --with-deps chromium
+    - run: |
+        mkdir -p /tmp/qa-serve
+        ln -s "$GITHUB_WORKSPACE" /tmp/qa-serve/learning-lab-explore
+        python3 -m http.server --directory /tmp/qa-serve 8123 >/tmp/wafer-audit-serve.log 2>&1 &
+        node checks/island/wafer-d3-r3-visibility-audit.mjs
+      env:
+        WIDTH: ${{ matrix.width }}
+    - uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: wafer-d3-r3-visibility-${{ matrix.width }}
+        path: '*.png'
