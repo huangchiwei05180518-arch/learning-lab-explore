@@ -20,7 +20,7 @@ const stationPose=p=>stationRoot(p).evaluate(e=>({position:e.dataset.position,ro
 const heldMove=async (p,label,ms,touch)=>{const b=p.getByRole('button',{name:label,exact:true});const box=await b.boundingBox();assert.ok(box,'move control not visible: '+label);const x=box.x+box.width/2,y=box.y+box.height/2;if(touch){const cdp=await p.context().newCDPSession(p);await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x,y}]});await p.waitForTimeout(ms);await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});await cdp.detach()}else{await p.mouse.move(x,y);await p.mouse.down();await p.waitForTimeout(ms);await p.mouse.up()}};
 const moveTo=async(p,key,label,axis,target,sign,mobile)=>{const stop=async()=>p.waitForFunction(({axis,target,sign})=>{let v=document.querySelector('.station-tour')?.dataset.position?.split(',').map(Number);return v&&sign*(v[axis]-target)>=0},{axis,target,sign},{timeout:30000});if(mobile){const b=p.getByRole('button',{name:label,exact:true});const box=await b.boundingBox();assert.ok(box,'missing touch target');const c=await p.context().newCDPSession(p);await c.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:box.x+box.width/2,y:box.y+box.height/2}]});try{await stop()}finally{await c.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});await c.detach()}}else{await stationRoot(p).focus();await p.keyboard.down(key);try{await stop()}finally{await p.keyboard.up(key)}}};
 for(const viewport of widths){
- const ctx=await browser.newContext({viewport,deviceScaleFactor:viewport.width<400?2:1,isMobile:viewport.width<400,hasTouch:viewport.width<400,ignoreHTTPSErrors:false});
+ const ctx=await browser.newContext({viewport,deviceScaleFactor:viewport.width<400?2:1,isMobile:viewport.width<400,hasTouch:viewport.width<400,ignoreHTTPSErrors:false,locale:'zh-TW'});
  const p=await ctx.newPage();await p.addInitScript(()=>{const mark=performance.mark.bind(performance);window.__stationQaMemory=[];performance.mark=(name,options)=>{const m=mark(name,options);if(name==='island:memory'&&m.detail&&typeof m.detail.total==='number')window.__stationQaMemory.push({phase:m.detail.phase,id:m.detail.id,total:m.detail.total,local:m.detail.local,near:m.detail.near,build:m.detail.build});return m;}});const capture=async name=>p.screenshot({path:'station-qa-'+viewport.width+'-'+name+'.png'});const faults=[],requests=[],r={viewport};p.on('pageerror',e=>faults.push(e.message));p.on('request',q=>requests.push(q.url()));
  try{
   await p.goto(base,{waitUntil:'networkidle'});
@@ -74,13 +74,19 @@ for(const viewport of widths){
   await p.locator('#flight-go').click();await waitState(p,'window');await p.locator('#flight-moon').waitFor({state:'visible'});await noOverflow(p,'window');
   r.step='moon-return';// Confirm the lunar module starts, then choose the existing safe return controls.
   await p.locator('#flight-moon').click();await p.locator('#lunar-controls').waitFor({state:'visible',timeout:90000});await capture('moon-leg');
-  await p.locator('#lunar-back').click();await p.getByRole('button',{name:'快轉回程',exact:true}).click();
+  await p.locator('#lunar-back').click();
+  // An early return may auto-complete faster than the optional fast-forward button can be clicked.
+  // Wait for the actual landing/return state rather than requiring the transient button.
   await p.locator('#lunar-controls').waitFor({state:'hidden',timeout:90000});
-  // Depending on baseline route, returns to station or directly initiates ground return.
+  await p.waitForFunction(()=>{const h=document.querySelector('#mission');return !h||['return','landed'].includes(h.dataset.state)},null,{timeout:90000});
   if(await getHud(p).isVisible()){
     const old=await snap(p);r.moonReturn=old;
-    if(old.state==='window'||old.state==='docked'){await p.locator('#flight-back').click()}
-    if(await getHud(p).isVisible() && await p.locator('#flight-back').isVisible()){await p.locator('#flight-back').click()}
+    if(old.state==='landed')await p.locator('#flight-go').click();
+    else if(old.state==='return'){
+      // A normal return can complete while we are waiting; either public action is valid.
+      if((await snap(p)).state==='landed')await p.locator('#flight-go').click();
+      else await p.locator('#flight-back').click();
+    }
   }
   await getHud(p).waitFor({state:'hidden',timeout:90000});await p.locator('#world').waitFor({state:'visible',timeout:90000});assert.match(await p.locator('#location').innerText(),/太空中心|太空|塔/);
   await noOverflow(p,'ground');assert.deepEqual(faults,[],'browser page errors');
