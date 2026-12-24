@@ -24,7 +24,7 @@ jobs:
           path: qa-harness
       - uses: actions/checkout@v4
         with:
-          ref: bbda9f56
+          ref: bbda9f56954fc57811c8ba9835c84e55c1a55bec
           persist-credentials: false
           sparse-checkout: data/d4-qiaotou-pilot.json
           sparse-checkout-cone-mode: false
