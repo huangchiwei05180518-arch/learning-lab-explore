@@ -18,14 +18,16 @@ jobs:
           npm install --prefix "$RUNNER_TEMP/station-qa" --no-save playwright@1.55.0
           ln -s "$RUNNER_TEMP/station-qa/node_modules" "$GITHUB_WORKSPACE/node_modules"
           command -v google-chrome || command -v chromium
+          python3 -m pip install --break-system-packages playwright==1.55.0
       - name: Serve fixed candidate and test viewport route
         env:
           QA_URL: http://127.0.0.1:8766/learning-lab-explore/knowledge-city.html
+          QA_ASSERT_COMPRESSED_BUDGET: '1'
         run: |
           test "$(git rev-parse HEAD)" = "18cc599d71b6fe14013ab7a99f7a20d612483940"
           mkdir -p "$RUNNER_TEMP/station-site"
           ln -s "$GITHUB_WORKSPACE" "$RUNNER_TEMP/station-site/learning-lab-explore"
-          python3 -m http.server 8766 --bind 127.0.0.1 --directory "$RUNNER_TEMP/station-site" > /tmp/station-server.log 2>&1 &
+          python3 -c "import runpy,http.server; src=runpy.run_path('checks/island/browser.py'); http.server.ThreadingHTTPServer(('127.0.0.1',8766),src['LocalPages']).serve_forever()" > /tmp/station-server.log 2>&1 &
           trap 'kill $! || true' EXIT
           for n in $(seq 1 20); do curl -fsS "$QA_URL" >/dev/null && break; sleep 1; done
           export CHROMIUM_PATH="$(command -v google-chrome || command -v chromium)"
