@@ -1,0 +1,100 @@
+name: D4 final six existing quantum concepts and original routes proof
+on:
+  push:
+    branches: [dot-d4-quantum-concept-final6-author-qa-20261224]
+permissions:
+  contents: read
+jobs:
+  verify:
+    timeout-minutes: 15
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: cd44d11b21262abac2f54abd6bc279c1568b18f4
+          persist-credentials: false
+      - name: Actual Node graph and typed identity invariants
+        run: |
+          test "$(git rev-parse HEAD)" = "cd44d11b21262abac2f54abd6bc279c1568b18f4"
+          node tools/generate-d4-qiaotou-pilot.cjs --check
+          node tools/generate-d4-qiaotou-pilot.cjs
+          node tools/generate-d4-qiaotou-pilot.cjs
+          git diff --exit-code
+          for p in content-catalog.js unified-search-data.js index.html knowledge-article-index.js mountain-bands-data.js explore.html concept-diagram-data.js concept-probability-density.html concept-expectation-value.html knowledge-card-data.js quantum-graph-data.js; do echo "$p $(git hash-object "$p")"; done
+          node - <<'NODE'
+          const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm'),g=require('./tools/generate-d4-qiaotou-pilot.cjs'),src=JSON.parse(fs.readFileSync('data/d4-qiaotou-pilot.json'));
+          const paths=['content-catalog.js','unified-search-data.js','index.html','knowledge-article-index.js','mountain-bands-data.js','explore.html','concept-diagram-data.js','concept-probability-density.html','concept-expectation-value.html','knowledge-card-data.js','quantum-graph-data.js'];
+          const inputs=paths.map(p=>fs.readFileSync(p,'utf8'));const {quantumConcepts,...old}=src;
+          assert.equal(old.records.length+old.articles.length+old.scenes.length+old.guides.length+old.mathConcepts.length+old.cardDisplays.length,122);assert.equal(quantumConcepts.length,25);assert.deepEqual(g.generate({...src,quantumConcepts:quantumConcepts.slice(0,19)},inputs),inputs);
+          assert.deepEqual(g.generate(old,inputs),inputs);assert.deepEqual(g.generate(old,inputs.slice(0,10)),inputs.slice(0,10));
+          assert.deepEqual(g.generate({...old,cardDisplays:old.cardDisplays.slice(0,65)},inputs.slice(0,10)),inputs.slice(0,10));
+          const {cardDisplays,...legacy}=old;assert.deepEqual(g.generate(legacy,inputs.slice(0,9)),inputs.slice(0,9));assert.deepEqual(g.generate(legacy,inputs),inputs);
+          assert.throws(()=>g.generate(src,inputs.slice(0,10)));
+          const api=t=>JSON.parse(t.slice(t.indexOf('=')+1).trim().replace(/;$/,''));
+          const diagram=t=>api(t.split(';\nconst conceptGraphDiagramIds')[0]);
+          const graph=t=>JSON.parse(JSON.stringify(vm.runInNewContext(t+'\nquantumGraph',{},{timeout:1000})));
+          const s0=api(inputs[1]),d0=diagram(inputs[6]),q0=graph(inputs[10]);
+          const mapping={records:'experiment',articles:'article',scenes:'scene',guides:'guide',mathConcepts:'concept'};
+          const joined=Object.keys(mapping).flatMap(k=>src[k].map(x=>({id:x.id,type:mapping[k],href:x.href}))).concat(cardDisplays.map(x=>({id:x.id,type:x.type,href:x.href})),quantumConcepts);
+          assert.equal(joined.length,147);assert.equal(new Set(joined.map(x=>x.type+':'+x.id)).size,147);
+          for(const r of joined)assert.equal(s0.filter(x=>x.id===r.id&&x.type===r.type&&x.href===r.href).length,1);
+          assert.deepEqual(s0.filter(x=>x.id==='quantum').map(x=>x.type).sort(),['guide','series']);assert.deepEqual(s0.filter(x=>x.id==='moon-phase').map(x=>x.type).sort(),['card','experiment']);
+          assert.equal(Object.keys(q0.concepts).length,28);
+          for(const row of quantumConcepts.slice(19)){
+            const k=row.id.slice(8),sOriginal=s0.find(x=>x.type==='concept'&&x.id===row.id);
+            const dOriginal=d0[row.id],nOriginal=q0.concepts[k];
+            assert.equal(sOriginal.href,row.href);assert.equal(sOriginal.inlineConcept.graphHref,row.href);assert.equal(sOriginal.credit,row.credit);assert.equal(dOriginal.credit,row.credit);
+            assert.equal(nOriginal.title,row.name);assert.equal(nOriginal.summary,row.summary);assert.equal(nOriginal.goal,row.goal);
+            const tests={name:"D4 'quote' & <name>",summary:"D4 quote' \\ & <summary>",goal:"D4 'goal' & <literal>",cover:'assets/d4-proof.svg',alt:'D4 "alt" & proof'};
+            for(const [field,v] of Object.entries(tests)){
+              const trial=g.generate({...src,quantumConcepts:quantumConcepts.map(x=>x.id===row.id?{...x,[field]:v}:x)},inputs);
+              const ss=api(trial[1]),dd=diagram(trial[6]),qq=graph(trial[10]),s=ss.find(x=>x.type==='concept'&&x.id===row.id),d=dd[row.id],n=qq.concepts[k];
+              let expectedS=JSON.parse(JSON.stringify(sOriginal)),expectedD={...dOriginal},expectedN={...nOriginal};
+              if(field==='goal'){expectedS.inlineConcept.goal=v;expectedN.goal=v;}else if(field==='cover'){expectedS.src=v;expectedD.src=v;}else if(field==='alt'){expectedS.alt=v;expectedD.alt=v;}else{expectedS[field]=v;expectedN[field==='name'?'title':field]=v;}
+              assert.deepEqual(s,expectedS);assert.deepEqual(d,expectedD);assert.deepEqual(n,expectedN);
+              assert.deepEqual(ss.filter(x=>x.type!==row.type||x.id!==row.id),s0.filter(x=>x.type!==row.type||x.id!==row.id));
+              assert.deepEqual({...dd,[row.id]:dOriginal},d0);
+              assert.deepEqual({...qq,concepts:{...qq.concepts,[k]:nOriginal}},q0);
+              for(const i of [0,2,3,4,5,7,8,9])assert.equal(trial[i],inputs[i]);
+              if(field==='cover'||field==='alt')assert.equal(trial[10],inputs[10]);else assert.equal(trial[6],inputs[6]);
+              assert.deepEqual(g.generate(src,trial),inputs);console.log(row.id,field,'PASS');
+            }
+            for(const patch of [{href:'bad.html'},{type:'card'},{credit:'invented credit'},{id:'quantum-interference'},{cover:'../unsafe.svg'}])assert.throws(()=>g.generate({...src,quantumConcepts:quantumConcepts.map(x=>x.id===row.id?{...x,...patch}:x)},inputs));
+          }
+          NODE
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      matrix:
+        width: [1363,390,320]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: b413fff58b03ee3ddc4938b39e48e74ccc198992
+          persist-credentials: false
+          sparse-checkout: checks/island/d4-quantum-final6-author-browser.mjs
+          sparse-checkout-cone-mode: false
+      - uses: actions/checkout@v4
+        with:
+          ref: cd44d11b21262abac2f54abd6bc279c1568b18f4
+          path: learning-lab-explore
+          persist-credentials: false
+      - name: Install browser driver
+        run: |
+          npm install --no-audit --no-fund playwright
+          npx playwright install --with-deps chromium
+          echo "CHROMIUM_PATH=$(node -p "require('playwright').chromium.executablePath()")" >> "$GITHUB_ENV"
+      - name: True top-level candidate original entry checks
+        env:
+          QA_WIDTH: ${{ matrix.width }}
+        run: |
+          test "$(git -C learning-lab-explore rev-parse HEAD)" = "cd44d11b21262abac2f54abd6bc279c1568b18f4"
+          python3 -m http.server 8766 --bind 127.0.0.1 >"$RUNNER_TEMP/d4-http.log" 2>&1 &
+          node checks/island/d4-quantum-final6-author-browser.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: candidate-quantum-final6-${{ matrix.width }}
+          path: out
