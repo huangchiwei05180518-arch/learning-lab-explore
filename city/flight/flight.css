@@ -56,7 +56,7 @@
 .mission-horizon{left:8%;right:8%;width:auto;border-top:1px dashed #ffdb74d1;color:#fff0b0;
   text-align:center;font-size:.79rem;text-shadow:0 1px 2px #112a40}
 .mission-horizon span{position:relative;top:-24px;background:#081b2ed4;border-radius:6px;padding:3px 8px}
-.mission :is(.mission-port,.mission-mask){position:absolute;inset:0;width:100%;height:100%;overflow:hidden}
+.mission .mission-port{position:absolute;inset:0;width:100%;height:100%;overflow:hidden}
 .mission-drawer{position:absolute;inset:auto 12px 9px auto;max-height:calc(100% - 74px);
   overflow:auto;touch-action:pan-y;overscroll-behavior:contain;pointer-events:auto;user-select:text;
   padding:14px 15px 18px;width:min(27rem,100% - 24px);box-sizing:border-box;cursor:auto;
@@ -152,4 +152,23 @@
 @media(max-width:640px){
   .flight-active #city-study-controls .mission-controls #flight-station:not([hidden]){flex:0 0 100%;box-sizing:border-box;order:-1;white-space:normal}
   .flight-active #city-study-controls .mission-controls:has(#flight-station:not([hidden])) #flight-go{flex:1 0 auto;min-width:max-content}
+}
+
+/* Leave the forward glass and the physical control surface unobstructed. */
+.flight-active #viewer .mission[data-camera=first-person] #flight-reset{
+  left:auto;right:12px;top:68px;transform:none
+}
+.mission[data-camera=first-person] .mission-rate{display:block;color:#e8fffe;white-space:nowrap}
+.mission[data-camera=first-person] .mission-corners{background:linear-gradient(180deg,#031c2e55,transparent 20%,transparent 78%,#031321bf 98%)}
+.mission[data-camera=first-person] .mission-text{padding-top:12px}
+@media(min-width:1000px) and (min-height:600px){
+  .mission[data-camera=first-person] .mission-caption{max-width:30%}
+}
+@media(max-width:640px){
+  .flight-active #viewer .mission[data-camera=first-person] #flight-reset{right:7px;top:59px}
+  .mission[data-camera=first-person] .mission-reading b{font-size:1.38rem}
+}
+@media(max-height:510px){
+  .mission[data-camera=first-person] .mission-caption p{display:none}
+  .mission[data-camera=first-person] .mission-reading b{font-size:1.02rem}
 }

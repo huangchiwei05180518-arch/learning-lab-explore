@@ -65,6 +65,11 @@ export default `/* Included with the visitor deck, never with the island or laun
   padding:6px 10px;gap:8px;background:#0a1f33;z-index:1
 }
 .station-card-head strong{color:var(--accent);font-size:15px;letter-spacing:.04em}
+.station-sensor{
+  position:absolute;transform:translateX(-50%);pointer-events:none;
+  white-space:nowrap;font-size:clamp(11px,3.3cqw,14px);font-variant-numeric:tabular-nums;
+  background:#061a2af2;color:#cafff8;padding:4px 9px;border-radius:8px
+}
 .station-card-body{padding:2px 6px 6px}
 .station-tour .ki-station-exp{padding:10px;font-size:14px}
 .station-tour .ki-station-exp h3{font-size:16px}
@@ -135,8 +140,6 @@ export default `/* Included with the visitor deck, never with the island or laun
   .station-tour[data-position] .ki-station-exp{padding:8px;font-size:13px}
   .station-tour[data-position] .station-card-head{padding:4px 8px}
   .station-tour[data-position] .ki-station-exp .kse-control{margin:4px 0;gap:1px 6px}
-  .station-tour[data-position] .ki-station-exp:has([data-kse=elapsed]){display:flex;flex-direction:column}
-  .station-tour[data-position] .ki-station-exp:has([data-kse=elapsed]) [data-kse=controls]{order:-1}
 }
 @media(max-width:740px),(max-height:480px){
   .station-tour{--gap:8px}

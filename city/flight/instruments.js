@@ -30,55 +30,35 @@ const flatNotes={
   '太空站觀景窗':'比較示意中的水平參考線與彎曲地球邊緣。'
 };
 const svgName='http://www.w3.org/2000/svg';
-// Both guided views look through open frames at the flight's live sky.
-// The cupola stays round across screen ratios; the capsule follows the
-// edges of the screen so neither width nor height limits the approach.
-function windowFrame(capsule=false){
+// The guided window at the station is separate from the launch cockpit.
+function windowFrame(){
   function add(parent,type,attrs){
     const e=document.createElementNS(svgName,type);
     for(const [key,value] of Object.entries(attrs))e.setAttribute(key,value);
     parent?.append(e);return e;
   }
-  const id=capsule?'crew-rim':'station-rim';
-  const svg=add(null,'svg',{class:capsule?'mission-mask':'mission-port',viewBox:capsule?'-390 -278 780 556':'-300 -300 600 600',
-    preserveAspectRatio:capsule?'none':'xMidYMid meet','aria-hidden':'true'});
+  const id='station-rim';
+  const svg=add(null,'svg',{class:'mission-port',viewBox:'-300 -300 600 600',
+    preserveAspectRatio:'xMidYMid meet','aria-hidden':'true'});
   const metal=add(add(svg,'defs',{}),'linearGradient',{id,x1:0,y1:0,x2:.4,y2:1});
   for(const [offset,c] of [[0,'#bbd3de'],[.28,'#748ca2'],[.6,'#3c536b'],[.94,'#90acbc'],[1,'#cdd7d5']])
     add(metal,'stop',{offset,'stop-color':c});
   const rim='url(#'+id+')',navy='#0e2236',rubber='#040f20',cyan='#64efee',brass='#ffb656';
-  if(capsule){
-    const d='M-237 -255H237Q267 -255 287 -237L354 -165Q372 -144 372 -111V111Q372 144 354 165L287 237Q267 255 237 255H-237Q-267 255 -287 237L-354 165Q-372 144 -372 111V-111Q-372 -144 -354 -165L-287 -237Q-267 -255 -237 -255Z';
-    add(svg,'path',{d:'M-391 -279H391V279H-391Z'+d,'fill-rule':'evenodd',fill:navy});
-    for(const [width,stroke] of [[39,'#091b3544'],[28,rubber],[23,rim],[19,'#3a526a'],[14,navy],[6,rim]])
-      add(svg,'path',{d,stroke,'stroke-width':width,fill:'none'});
-    for(const x of [-1,1])for(const y of [-1,1]){
-      const g=add(svg,'g',{transform:'scale('+x+' '+y+')'});
-      add(g,'path',{d:'M315 278L390 195V278Z',fill:'#1e354b',stroke:'#4e697e','stroke-width':3});
-      add(g,'path',{d:'M305 244L350 197',stroke:'#8ca2b5','stroke-width':3});
-      add(g,'path',{d:'M309 217L330 194',stroke:brass,'stroke-width':6});
-      for(const cy of [35,49,63])add(g,'rect',{x:366,y:cy,width:12,height:8,rx:1,fill:cyan});
-      for(const [cx,cy] of [[242,254],[367,139],[364,248]]){
-        add(g,'circle',{cx,cy,r:6,fill:rubber,stroke:'#96afbe','stroke-width':1.5});
-        add(g,'circle',{cx,cy,r:2,fill:'#5a7387'});
-      }
-    }
-  }else{
-    for(let i=0;i<6;i++){
-      const arm=add(svg,'g',{transform:'rotate('+(60*i)+')'});
-      for(const [height,fill] of [[30,rubber],[25,'#3e526a'],[14,'#9cabb9'],[9,'#647d95']])
-        add(arm,'rect',{x:202,y:-height/2,width:1600,height,fill});
-      add(arm,'rect',{x:236,y:-6,width:36,height:12,fill:navy});
-      add(arm,'rect',{x:242,y:-3,width:23,height:6,fill:cyan});
-    }
-    for(const [r,width,stroke] of [[210,44,rubber],[215,31,rim],[203,17,'#30465a'],[203,10,navy],[192,3,'#648296']])
-      add(svg,'circle',{r,stroke,'stroke-width':width,fill:'none'});
-    for(let i=0;i<24;i++){
-      const g=add(svg,'g',{transform:'rotate('+(i*15)+')'});
-      add(g,'circle',{cx:220,cy:0,r:3.4,fill:navy,stroke:'#95acbe'});
-      if(i%4===0){
-        add(g,'rect',{x:205,y:-17,width:24,height:34,rx:4,fill:navy});
-        add(g,'rect',{x:214,y:-12,width:7,height:24,fill:i%12?brass:cyan});
-      }
+  for(let i=0;i<6;i++){
+    const arm=add(svg,'g',{transform:'rotate('+(60*i)+')'});
+    for(const [height,fill] of [[30,rubber],[25,'#3e526a'],[14,'#9cabb9'],[9,'#647d95']])
+      add(arm,'rect',{x:202,y:-height/2,width:1600,height,fill});
+    add(arm,'rect',{x:236,y:-6,width:36,height:12,fill:navy});
+    add(arm,'rect',{x:242,y:-3,width:23,height:6,fill:cyan});
+  }
+  for(const [r,width,stroke] of [[210,44,rubber],[215,31,rim],[203,17,'#30465a'],[203,10,navy],[192,3,'#648296']])
+    add(svg,'circle',{r,stroke,'stroke-width':width,fill:'none'});
+  for(let i=0;i<24;i++){
+    const g=add(svg,'g',{transform:'rotate('+(i*15)+')'});
+    add(g,'circle',{cx:220,cy:0,r:3.4,fill:navy,stroke:'#95acbe'});
+    if(i%4===0){
+      add(g,'rect',{x:205,y:-17,width:24,height:34,rx:4,fill:navy});
+      add(g,'rect',{x:214,y:-12,width:7,height:24,fill:i%12?brass:cyan});
     }
   }
   return svg;
@@ -107,6 +87,7 @@ function account(reference){
       '為了方便觀察，時間已縮短，島嶼、飛船、太空站的大小、彼此間距和移動軌跡都採用示意比例。這裡省略了繞行和回收的部分過程。'],
     ['星空和觀月台','起點沿用觀月台最後一次觀測設定。'+name+'（緯度 '+latitude+'°，經度 '+longitude+'°），世界時 '+instant+' UTC。',
       '星星依星表和時間定位，日月方向隨觀測高度更新。用起點的經緯度垂直比較，方便辨認同一片天。星點加亮、白晝光照、雲況和地表示意都為了看清變化。'],
+    ['座艙儀表','選「艙內第一人稱」，往下拖看舷窗上方、往上拖看儀表，也可以按方向鍵或「看儀表」。T 是相對升空的動畫秒數。爬升速度以 1 倍速動畫每秒增加的高度計算，只表示往上的分量。2 倍和 5 倍只改播放速度。停靠時高度不再增加，飛船仍和太空站一起繞地球飛行。'],
     ['站內參觀','停靠後可選「進入太空站參觀」，自由走到觀景艙或微重力實驗艙。此為簡化教學模型，不是實際站內走路。'],
     ['下一段到月球','抵達太空站後，進入觀景窗，選「飛向月球」換乘登月艇。也可以留在觀景窗比較地平線，再直接返航。'],
     ['操作','高度下方的細條顯示目前這段走了多少，剩餘秒數按目前的播放速度估算。空白鍵可暫停或繼續。用「跳站」前往下一個里程碑，用「返航」回島。按 Esc 可立即離開任務。']
@@ -125,8 +106,9 @@ export function instruments({viewport,controls,makeButton},actions,assets){
   const back=makeButton('返航',actions.back,{id:'flight-back'});
   const mode=makeButton('舷窗',actions.view,{id:'flight-mode'});
   const info=makeButton('說明',()=>toggle('info'),{id:'flight-info','aria-expanded':'false','aria-controls':'flight-panel'});
-  const reset=makeButton('跟隨',actions.reset,{id:'flight-reset'});reset.hidden=true;
-  const corners=div('corners'),mask=windowFrame(true),port=windowFrame();
+  const reset=makeButton('跟隨',()=>hud.dataset.camera==='first-person'&&!looked?actions.panel():actions.reset(),{id:'flight-reset'});reset.hidden=true;
+  const corners=div('corners'),port=windowFrame();
+  const rate=element('small',null,{class:'mission-rate'});
   const horizon=div('horizon');horizon.hidden=true;
   horizon.append(element('span','水平參考線'));
   const readout=div('reading'),dist=element('b'),caption=element('small','離地高度'),scale=element('span','時間已壓縮');
@@ -136,7 +118,7 @@ export function instruments({viewport,controls,makeButton},actions,assets){
   line.append(scale,eta);
   const progress=element('div',null,{class:'mission-progress',role:'progressbar','aria-label':'目前這段飛行進度'});
   progress.append(fill);
-  readout.append(caption,dist,line,progress);
+  readout.append(caption,dist,line,progress,rate);
   const rail=div('meter'),marker=element('u');
   const track=element('i');track.append(marker);
   rail.append(track,...['太空站 400','卡門線 100','島嶼 0'].map(v=>element('span',v)));
@@ -162,7 +144,7 @@ export function instruments({viewport,controls,makeButton},actions,assets){
     const item=element('li');item.append(element('a',label,{href,target:'_blank',rel:'noopener noreferrer'}));links.append(item);
   }
   notes.append(element('h3','參考資料'),links,exit);
-  hud.append(mask,port,horizon,corners,rail,readout,group,feedback,reset,panel);
+  hud.append(port,horizon,corners,rail,readout,group,feedback,reset,panel);
   footer.append(launch,speed,jumps,station,moon,back);
   viewport.append(hud);controls.append(footer);
   let drawer='',state,flat=false,angle=false,looked=false;
@@ -186,6 +168,7 @@ export function instruments({viewport,controls,makeButton},actions,assets){
     state=v;
     const {t,h,done,back:home,paused,held}=v;
     const atWindow=t===WINDOW&&!home;
+    const pilot=!flat&&look.window;
     const label=flat?'平面備援':!assets.rows?'星表未載入':v.skip?'快轉中':'時間已壓縮';
     text(scale,label);
     const seconds=Math.ceil(v.remaining/(v.skip||v.speed));
@@ -199,13 +182,22 @@ export function instruments({viewport,controls,makeButton},actions,assets){
       if(progress.getAttribute('aria-valuenow')!==percent)progress.setAttribute('aria-valuenow',percent);
       fill.style.transform='scaleX('+portion.toFixed(4)+')';
     }
-    text(title,v.label);text(sentence,flat?(flatNotes[v.label]||v.note):v.note);
+    const pilotHint=pilot&&({
+      '已登艙':'舷窗下方是太空中心。試試看儀表，再開始倒數。',
+      '發射倒數':'T 到零時升空。注意舷窗外的屋頂與爬升速度。',
+      '第一節分離':'第一節離開，乘員艙繼續爬升。切換外觀能看到分離。',
+      '抵達太空站':'高度保持 400 公里，爬升速度歸零。飛船仍在繞地球飛行。',
+      '已停靠':'對接口已扣合。進入站內，沿著主走廊去做實驗。'
+    })[v.label];
+    text(title,v.label);text(sentence,flat?(flatNotes[v.label]||v.note):pilotHint||v.note);
     text(hint,flat?'3D 暫時無法顯示，以下為平面示意。':
       atWindow?(looked?'按「對準地平線」回正':'可換乘登月艇飛向月球，或直接返航'):
-      done?'任務結束':t===READY?'準備好後按「開始倒數」':t>=0&&!home?'拖曳轉動視角 · 尺寸為示意':'');
+      done?'任務結束':pilot?'拖曳或用方向鍵轉頭 · 爬升按 1 倍速動畫計算':
+      t===READY?'試試「艙內第一人稱」，再開始倒數':t>=0&&!home?'拖曳轉動視角 · 尺寸為示意':'');
     hint.hidden=!hint.textContent;
-    const digits=h>0&&h<1?3:h>0&&h<10?2:h>0&&h<400?1:0;
-    text(number,h.toFixed(digits));
+    text(number,v.altitude);
+    rate.hidden=!pilot;
+    if(pilot)text(rate,'爬升 '+v.climb.toFixed(3)+' km/s');
     marker.style.height=clamp(h/400)*100+'%';
     const countdown=t<0&&t>READY&&!home;
     count.hidden=!countdown;if(countdown)text(count,String(Math.ceil(-t)));
@@ -221,15 +213,15 @@ export function instruments({viewport,controls,makeButton},actions,assets){
     speed.hidden=done||atWindow;
     moon.hidden=!atWindow;
     station.hidden=home||t!==DOCK;
-    mode.hidden=home||t<0||t>DOCK;
+    mode.hidden=home||t>DOCK;
     mode.disabled=flat;
     text(mode,flat?'第一人稱暫不可用':look.window?'切換外觀':'艙內第一人稱');
     mode.setAttribute('aria-pressed',String(!flat&&look.window));
-    reset.hidden=!looked||flat||home;
-    rail.hidden=t>=ORBIT&&(!home||v.progress<.17)||done;
+    reset.hidden=(!looked&&!pilot)||flat||home;
+    text(reset,pilot?(looked?'看舷窗':'看儀表'):'跟隨');
+    rail.hidden=pilot||t>=ORBIT&&(!home||v.progress<.17)||done;
     horizon.hidden=!atWindow||angle||looked;
     horizon.style.top='50%';
-    opacity(mask,pose?.cockpit||0);
     opacity(port,pose?.cupola||0);
     hud.dataset.state=done?'landed':home?'return':t===READY?'ready':atWindow?'window':t===DOCK?'docked':t===ORBIT?'orbit':t<READY?'board':t<0?'countdown':'ascent';
     hud.dataset.altitude=h.toFixed(4);

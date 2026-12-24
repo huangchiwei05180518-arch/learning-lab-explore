@@ -1,0 +1,203 @@
+import {record,session,showLog} from './mission-log.js';
+
+// A bench runs in a panel beside its real instrument. Neither navigation
+// nor time in the world depends on getting an answer right.
+const skin=`
+.ki-station-exp{box-sizing:border-box;color:#f2f8ff;font:500 14px/1.47 system-ui,sans-serif;overflow-wrap:anywhere;padding:8px;--lamp:#80ead9}
+.ki-station-exp *,.ki-station-exp *::before,.ki-station-exp *::after{box-sizing:border-box}
+.ki-station-exp [hidden]{display:none!important}
+.ki-station-exp h3{font-size:1.07em;color:white;margin:0}
+.ki-station-exp p{margin:.4em 0}
+.ki-station-exp .kse-bar,.ki-station-exp .kse-row{display:flex;align-items:center;gap:6px}
+.ki-station-exp .kse-bar{justify-content:space-between;min-height:44px}
+.ki-station-exp .kse-row>*{flex:1}
+.ki-station-exp :is(button,select,input,summary){font:inherit;min-height:44px;min-width:44px;cursor:pointer;touch-action:manipulation}
+.ki-station-exp :is(button,select){
+  background:#18344b;border:1px solid #50718b;color:#f6fbff;
+  border-radius:9px;padding:6px;font-weight:650;line-height:1.27;margin:0
+}
+.ki-station-exp button:is([aria-pressed=true],.kse-run){background:var(--lamp);border-color:transparent;color:#0a263d}
+.ki-station-exp .kse-run{flex:1.8;background:#ffce7b}
+.ki-station-exp :focus-visible{outline:3px solid #ffbd60;outline-offset:1px}
+.ki-station-exp .kse-controls{display:grid;gap:5px 8px;grid-template-columns:repeat(2,minmax(0,1fr));margin-block:7px}
+.ki-station-exp .kse-controls>*{grid-column:1/-1}
+.ki-station-exp label{color:#dceff9;margin:0;display:block}
+.ki-station-exp .kse-choice{grid-column:auto}
+.ki-station-exp select{display:block;width:100%;margin-top:2px}
+.ki-station-exp .kse-control{display:grid;align-items:center;grid-template-columns:auto 1fr auto;gap:0 5px}
+.ki-station-exp .kse-control label{grid-column:1/3}
+.ki-station-exp input[type=range]{min-width:0;width:100%;accent-color:var(--lamp);margin:0;touch-action:pan-y}
+.ki-station-exp output{color:var(--lamp);font-weight:700;white-space:nowrap;justify-self:end;font-variant-numeric:tabular-nums}
+.ki-station-exp .kse-result{font-variant-numeric:tabular-nums;padding:8px 10px;border-radius:8px;color:#d5fff8;background:#15394b}
+.ki-station-exp .kse-verdict{border-left:3px solid #ffce7b;padding-left:8px;margin:.6em 0}
+.ki-station-exp .kse-verdict[data-correct=true]{border-color:var(--lamp)}
+.ki-station-exp .kse-history{display:grid;gap:5px;margin-block:10px}
+.ki-station-exp .kse-history article,.ki-station-exp .kse-log p{background:#182e42;border-radius:8px;padding:8px;color:#d4e7f6}
+.ki-station-exp .kse-history strong{color:var(--lamp)}
+.ki-station-exp .kse-log{padding-bottom:8px}
+.ki-station-exp .kse-log h3{margin-top:12px;color:var(--lamp)}
+.ki-station-exp summary{display:list-item;line-height:1.45;padding:10px 2px;color:#a7d6f4}
+.ki-station-exp details{border-top:1px solid #395269;margin-top:6px}
+.ki-station-exp .kse-source{color:#cadce9;font-weight:450}
+.ki-station-exp a{color:#92ecff;text-decoration:underline}
+.ki-station-exp svg{display:block;max-width:100%;width:100%;height:auto;max-height:215px;background:#071626;border-radius:8px}
+.ki-station-exp .kse-fine{color:#bfd2e3;font-size:.95em}
+.ki-station-exp .kse-toolbar{gap:5px;display:flex;align-items:stretch;margin-top:6px}
+.ki-station-exp :is(.kse-log-button,.kse-reset){padding-inline:9px;white-space:nowrap}
+@media(hover:hover){.ki-station-exp button:hover{border-color:#fff;box-shadow:inset 0 0 0 1px #fff}}
+`;
+let uid=0;
+function node(tag,copy,cls){
+  const el=document.createElement(tag);
+  if(copy!=null)el.textContent=copy;
+  if(cls)el.className='kse-'+cls;
+  return el;
+}
+function button(copy,act,cls){
+  const el=node('button',copy,cls);
+  el.type='button';el.addEventListener('click',act);
+  return el;
+}
+function keyed(el,key){
+  el.dataset.kse=key;
+  return el;
+}
+
+// read(values) is pure. It returns the current reading, correct choice,
+// plain-language explanation and a compact pair of log entries.
+export function bench(root,{id,name,defaults,question,picks,run,read,change,compare,play}){
+  const test=session(id,name,defaults),v=test.values;
+  const style=node('style',skin),main=node('div'),log=node('div',null,'log');
+  const prompt=node('h3',question);
+  const predictions=node('div',null,'row'),help=node('p',null,'fine');
+  const result=keyed(node('p',null,'result'),'result');
+  const verdict=keyed(node('p',null,'verdict'),'verdict');
+  const controls=keyed(node('div',null,'controls'),'controls');
+  const toolbar=node('div',null,'toolbar');
+  const chart=node('div'),extra=node('div'),history=node('div',null,'history');
+  const scroller=root.closest('.station-card,.port-bench')||root;
+  const reflow=[];
+  let cancel,active=false;
+  const choices=picks.map((copy,i)=>{
+    const b=button(copy,()=>{
+      stop();test.choice=i;test.verdict=null;paint();
+    });
+    b.dataset.pick=String(i);return b;
+  });
+  prompt.id='forecast-'+(++uid);
+  predictions.setAttribute('role','group');
+  predictions.setAttribute('aria-labelledby',prompt.id);
+  predictions.append(...choices);
+  const submit=keyed(button(run,submitRun,'run'),'run');
+  const reset=keyed(button('重設',()=>{
+    stop();Object.assign(v,defaults);test.choice=null;test.verdict=null;paint();
+    scroller.scrollTop=0;
+  },'reset'),'reset');
+  const logButton=keyed(button('任務紀錄',()=>{
+    stop();showLog(logBody);main.hidden=true;log.hidden=false;
+    scroller.scrollTop=0;back.focus({preventScroll:true});
+  },'log-button'),'log');
+  const logBody=node('div');
+  const back=keyed(button('回到設備',()=>{
+    log.hidden=true;main.hidden=false;logBody.replaceChildren();
+    scroller.scrollTop=0;logButton.focus({preventScroll:true});
+  }),'back');
+  log.hidden=true;log.append(back,logBody);
+  toolbar.append(submit,reset,logButton);
+  verdict.setAttribute('role','status');
+  history.dataset.kse='history';
+  main.append(prompt,help,predictions,toolbar,verdict,result,chart,controls,history,extra);
+  root.append(style,main,log);
+  function paint(){
+    const sample=read(v);
+    for(const [i,b] of choices.entries())b.setAttribute('aria-pressed',String(test.choice===i));
+    result.textContent=sample.result;
+    help.textContent=sample.help||'';help.hidden=!sample.help;
+    for(const fn of reflow)fn(sample);
+    verdict.hidden=!test.verdict;
+    if(test.verdict){
+      verdict.dataset.correct=String(test.verdict.correct);
+      verdict.textContent=test.verdict.copy;
+    }
+    change?.(sample,v);
+  }
+  function snapshots(){
+    history.replaceChildren();
+    const runs=test.runs;
+    if(!runs.length)return;
+    history.append(node('h3',runs.length===1?'已記下第一組，換一個條件再試':'比較兩組結果'));
+    for(const [i,row] of runs.entries()){
+      const article=node('article');
+      article.append(node('strong',(i+1)+' · '+row.setup),node('div',row.summary));
+      history.append(article);
+    }
+    if(runs.length===2&&compare)history.append(node('p',compare(...runs)));
+  }
+  function stop(){
+    cancel?.();cancel=null;active=false;submit.textContent=run;
+  }
+  function finish(){
+    stop();
+    const {answer,summary,setup,why,snapshot}=read(v);
+    const correct=test.choice===answer;
+    const note=test.choice==null?'這次的結果是「'+picks[answer]+'」。':
+      correct?'猜中了！':'原先猜「'+picks[test.choice]+'」，結果是「'+picks[answer]+'」。';
+    test.verdict={copy:note+why,correct};
+    record(test,{setup,summary,verdict:note,snapshot,values:{...v}});
+    paint();snapshots();
+  }
+  function submitRun(){
+    if(active){stop();submit.textContent='繼續';return;}
+    test.verdict=null;
+    if(!play)return finish();
+    active=true;submit.textContent='暫停';
+    cancel=play(v,paint,finish);
+  }
+  function set(key,value){
+    stop();
+    if(test.verdict&&key!=='elapsed')test.choice=null;
+    test.verdict=null;
+    v[key]=value;
+    if(key!=='elapsed'&&'elapsed' in v)v.elapsed=0;
+    paint();
+  }
+  function select(key,title,options){
+    const label=node('label',title,'choice');
+    const el=keyed(node('select'),key);
+    for(const [value,text] of options)el.add(new Option(text,String(value)));
+    el.addEventListener('change',()=>set(key,+el.value));
+    label.append(el);controls.append(label);
+    reflow.push(()=>{el.value=String(v[key]);});
+    return el;
+  }
+  function range(key,title,min,max,step,unit,decimals=0){
+    const box=node('div',null,'control');
+    const label=node('label',title),output=keyed(node('output'),key+'-value');
+    const slider=keyed(node('input'),key);
+    Object.assign(slider,{id:'range-'+(++uid),type:'range',min,max,step});
+    label.htmlFor=slider.id;output.htmlFor.add(slider.id);
+    const move=d=>{
+      const b=button(d>0?'＋':'−',()=>{slider.stepUp(d);set(key,+slider.value);});
+      b.setAttribute('aria-label',(d>0?'增加':'減少')+title);
+      return b;
+    };
+    slider.addEventListener('input',()=>set(key,+slider.value));
+    box.append(label,output,move(-1),slider,move(1));
+    controls.append(box);
+    reflow.push(()=>{
+      if(+slider.value!==v[key])slider.value=v[key];
+      const text=Number(v[key]).toFixed(decimals)+' '+unit;
+      output.textContent=text;slider.setAttribute('aria-valuetext',text);
+    });
+    return slider;
+  }
+  function notes(label,html,open=false){
+    const d=node('details');
+    d.open=open;d.append(node('summary',label));d.insertAdjacentHTML('beforeend',html);
+    extra.append(d);
+    return d;
+  }
+  return {range,select,notes,chart,controls,extra,history,main,paint,set,values:v,
+    onPaint(fn){reflow.push(fn);},
+    start(){paint();snapshots();return stop;}};
+}

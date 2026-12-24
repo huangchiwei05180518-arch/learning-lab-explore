@@ -5,7 +5,7 @@ import {instruments} from './instruments.js';
 import {diagram} from './planar.js';
 
 function styleSheet(signal){
-  const href=new URL('./flight.min.css?v=island-orbital-3',import.meta.url).href;
+  const href=new URL('./flight.min.css?v=island-flightdeck-1',import.meta.url).href;
   if(document.querySelector('link[data-mission]')?.sheet)return Promise.resolve();
   return new Promise((resolve,reject)=>{
     const tag=document.createElement('link');
@@ -60,7 +60,7 @@ export function flightStudy(options){
       ui.hud.focus({preventScroll:true});
     }else if(!ui.menu)flight.advance(dt);
     const state=flight.read();
-    if(state.t>DOCK||state.back)look.window=false;
+    if((state.t>DOCK||state.back)&&look.window){look.window=false;view.home();}
     if(dt>.04&&state.moving&&sluggish<8)sluggish++;
     // On a slow renderer limit pixel cost during travel. A held view still
     // settles at full resolution, including the horizon comparison.
@@ -90,7 +90,8 @@ export function flightStudy(options){
     if(state.done)return leave();
     if(state.t===WINDOW&&!state.back)return ui.toggleLine();
     if(state.held){
-      reset();flight.next();
+      if(!look.window||state.t===DOCK)reset();
+      flight.next();
     }else flight.togglePause();
   });
   function cancelTrip(){
@@ -141,8 +142,8 @@ export function flightStudy(options){
     ui.waitStation(true);
     try{
       const mod=await (stationAttempt?
-        import(new URL('./station-tour.min.js?v=island-orbital-3&retry='+stationAttempt,import.meta.url).href):
-        import('./station-tour.min.js?v=island-orbital-3'));
+        import(new URL('./station-tour.min.js?v=island-flightdeck-1&retry='+stationAttempt,import.meta.url).href):
+        import('./station-tour.min.js?v=island-flightdeck-1'));
       if(signal.aborted||stationPending!==token)return;
       ui.hud.hidden=true;ui.footer.style.display='none';
       station=mod.mountStationTour({viewport,view,onExit:closeStation});
@@ -157,7 +158,8 @@ export function flightStudy(options){
   const actions={primary,station:startStation,moon:startTrip,exit:leave,reset,menu(open){stamp=null;if(open){cancelBoarding();align();}animate();},
     jump:action(target=>{reset();flight.go(target,true);}),
     speed:action(()=>flight.cycle()),
-    view:action(()=>{look.window=!look.window;}),
+    view:action(()=>{reset();look.window=!look.window;}),
+    panel:action(()=>{view.panel();ui.pan(true);}),
     back:action(()=>{
       cancelTrip();
       const v=flight.read();
@@ -168,7 +170,7 @@ export function flightStudy(options){
     })};
   function pan(dx,dy){
     if(leg)return leg.pan(dx,dy);
-    if(flight.read().t<0||ui.menu||ui.hud.dataset.view==='flat'||(!dx&&!dy))return;
+    if((flight.read().t<0&&!look.window)||ui.menu||ui.hud.dataset.view==='flat'||(!dx&&!dy))return;
     view.pan(dx,dy);ui.pan(true);animate();
   }
   // A swipe along the bottom controls or leaving fullscreen can scroll
@@ -189,8 +191,9 @@ export function flightStudy(options){
         else if(ui.menu)ui.close();else leave();
         return;
       }
-      if(e.target.closest('button,a')||ui.menu)return;
+      if(ui.menu)return;
       if(e.key===' '||e.key==='Enter'){
+        if(e.target.closest('button,a'))return;
         if(!e.repeat)primary();
       }else if(e.key==='ArrowLeft')pan(.094,0);
       else if(e.key==='ArrowRight')pan(-.094,0);

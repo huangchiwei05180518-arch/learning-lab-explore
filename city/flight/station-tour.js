@@ -2,8 +2,8 @@ import * as T from '../../vendor/three.module.js';
 import {clearDeck,deckPlan as deck,stationInterior} from './station-interior.js';
 import skin from './station-style.js';
 
-// One visit borrows the suspended flight's renderer. Only these two
-// experiments are interactive, with their original formulas and sources.
+// One visit borrows the suspended flight's renderer. The visitor and
+// flight share no controls; a panel only drives its own instrument.
 const rooms={
   corridor:{name:'主走廊',guide:'直走到觀景艙，右側黃門通往微重力艙。'},
   microgravity:{name:'微重力實驗艙',guide:'對照兩座實驗柱，觀察小球相對盒子的位移。',aim:'看向設備',target:deck.rack},
@@ -51,10 +51,12 @@ export function mountStationTour({viewport,view,onExit}){
   const actions=node('div','station-room-actions');
   const movement=node('div','station-movement');
   const card=node('section','station-card');card.hidden=true;
+  const sensor=node('div','station-sensor');sensor.hidden=true;
+  sensor.setAttribute('aria-hidden','true');
   const quiet=button('station-quiet','',()=>setQuiet(!noHUD));
   quiet.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M3 8V4h5m8 0h5v4M3 16v4h5m8 0h5v-4"/><circle cx="12" cy="12" r="4.1"/></svg>';
   quiet.setAttribute('aria-keyshortcuts','H');
-  root.append(style,pan,exit,quiet,foot,card);
+  root.append(style,pan,exit,quiet,foot,sensor,card);
   viewport.append(root);
   let cabin,eye,observer,raf=0,stamp=0,slow=0,low=false;
   let [x,z]=deck.entry,yaw=0,pitch=0,drag,armed,room='',noHUD=false,frameRack=false;
@@ -71,11 +73,10 @@ export function mountStationTour({viewport,view,onExit}){
     focus();
   }
   // Keep the position and orientation unchanged while the reader opens.
-  // Cache slider values for this visit only, so the physical columns and
-  // their experiment always agree, including after closing or resetting.
+  // The experiment retains its readings independently of the camera.
   function closeCard(){
     serial++;stop();cleanup?.();cleanup=null;
-    card.hidden=true;card.replaceChildren();
+    card.hidden=true;sensor.hidden=true;card.replaceChildren();
     quiet.hidden=!!alternative;foot.hidden=noHUD||!!alternative;
     if(alternative)alternative.hidden=false;
     focus();queue();
@@ -97,13 +98,19 @@ export function mountStationTour({viewport,view,onExit}){
         import(new URL('./station-experiments.js?retry='+experimentRetries,import.meta.url).href):
         import('./station-experiments.js'));
       if(signal.aborted||request!==serial)return;
-      inner.replaceChildren();cleanup=mod.mountStationExperiment(inner,key);
+      inner.replaceChildren();
+      const sync=cabin&&key==='microgravity'?(sample,values)=>{
+        cabin.release(values.elapsed,sample);
+        sensor.textContent=values.elapsed.toFixed(2)+' s　A ↓ '+sample.a.down.toFixed(3)+' m　B ↓ '+sample.b.down.toFixed(3)+' m';
+        queue();
+      }:null;
+      cleanup=mod.mountStationExperiment(inner,key,sync);
+      if(key==='microgravity')return;
       const controls=Array.from(inner.querySelectorAll('input[type=range]'));
       const save=()=>{
         for(const c of controls){
           const name=c.dataset.kse;
           settings.set(name,c.value);
-          if(name==='elapsed'&&cabin){cabin.release(+c.value);queue();}
         }
       };
       for(const c of controls){
@@ -201,6 +208,10 @@ export function mountStationTour({viewport,view,onExit}){
       if(side)w=Math.max(1,card.offsetLeft-8);
       const bottom=side?H:card.offsetTop-6;
       h=Math.max(1,bottom-58);
+      if(lab){
+        sensor.hidden=!sensor.textContent||w<240||h<180;
+        sensor.style.left=w/2+'px';sensor.style.top=bottom-32+'px';
+      }
       const [u,v,d]=rooms[room].target,range=Math.hypot(x-u,z-d);
       az=Math.atan2(x-u,z-d);
       alt=Math.atan2((lab?1.743:v)-deck.eye,range);
