@@ -1,0 +1,52 @@
+name: C4 Mars r3 original geometry independent QA
+on:
+  push:
+    branches: ['dot-c4-mars-r3-independent-20261224']
+permissions:
+  contents: read
+jobs:
+  verify:
+    strategy:
+      fail-fast: false
+      matrix:
+        width: [1363,390,320]
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 53197549c30a1a6674d980dfeae494b7ed48a0a5
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: 405e58cb17aeb38cf83df1951b7f89ebae5484d9
+          persist-credentials: false
+          path: qa-base
+      - uses: actions/checkout@v4
+        with:
+          ref: 936d34308444bae1e92dec69821b3340038faa0c
+          persist-credentials: false
+          sparse-checkout: checks/island/c4-mars-r3-independent.mjs
+          sparse-checkout-cone-mode: false
+          path: qa-harness
+      - name: Browser and CJK fonts
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq fonts-noto-cjk
+          npm install --prefix "$RUNNER_TEMP/route-qa" --no-save playwright@1.55.0
+          python3 -m pip install --break-system-packages playwright==1.55.0
+          ln -s "$RUNNER_TEMP/route-qa/node_modules" "$GITHUB_WORKSPACE/node_modules"
+      - name: Actual old geometry vs candidate load/error, zoom and practice
+        env:
+          WIDTH: ${{ matrix.width }}
+        run: |
+          test "$(git rev-parse HEAD)" = 53197549c30a1a6674d980dfeae494b7ed48a0a5
+          test "$(git -C qa-base rev-parse HEAD)" = 405e58cb17aeb38cf83df1951b7f89ebae5484d9
+          python3 -c "import runpy,http.server; src=runpy.run_path('checks/island/browser.py'); http.server.ThreadingHTTPServer(('127.0.0.1',8000),src['LocalPages']).serve_forever()" >/tmp/route-server.log 2>&1 &
+          (cd qa-base; python3 -c "import runpy,http.server; src=runpy.run_path('checks/island/browser.py'); http.server.ThreadingHTTPServer(('127.0.0.1',8001),src['LocalPages']).serve_forever()") >/tmp/route-old.log 2>&1 &
+          node qa-harness/checks/island/c4-mars-r3-independent.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: c4-mars-r3-${{ matrix.width }}
+          path: stress-out/
