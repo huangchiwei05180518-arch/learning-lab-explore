@@ -11,17 +11,17 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: 82ab27bdb181b83114a762803ea49d67b8a53726
+          ref: 5808ee04855ad4bbf10103aa738991c4a6251b32
           fetch-depth: 8
           persist-credentials: false
       - run: |
           node --check shorebirds-diagram.js
           node - <<'NODE'
           const assert=require('node:assert/strict'),fs=require('node:fs'),cp=require('node:child_process');
-          const current=fs.readFileSync('ecosystem-estuary-shorebirds.html','utf8'),before=cp.execFileSync('git',['show','87ae447fa4f1ada847bc3ec273a1acdb8bdd064c:ecosystem-estuary-shorebirds.html'],{encoding:'utf8'});
+          const current=fs.readFileSync('ecosystem-estuary-shorebirds.html','utf8'),before=cp.execFileSync('git',['show','54a7a1ff8a63736e1596bebfe84839d94161a0cb:ecosystem-estuary-shorebirds.html'],{encoding:'utf8'});
           const extract=z=>z.slice(z.indexOf('<section class="story-section" id="estuary-bird-start">'),z.includes('    </details><script src="shorebirds-diagram.js"')?z.indexOf('    </details><script src="shorebirds-diagram.js"'):z.indexOf('    <footer class="article-footer">'));
           assert.equal(extract(current),extract(before));
-          assert.deepEqual(cp.execFileSync('git',['diff','--name-only','87ae447fa4f1ada847bc3ec273a1acdb8bdd064c','82ab27bdb181b83114a762803ea49d67b8a53726'],{encoding:'utf8'}).trim().split('\n').sort(),['ecosystem-estuary-shorebirds.html','shorebirds-diagram.js']);
+          assert.deepEqual(cp.execFileSync('git',['diff','--name-only','54a7a1ff8a63736e1596bebfe84839d94161a0cb','5808ee04855ad4bbf10103aa738991c4a6251b32'],{encoding:'utf8'}).trim().split('\n').sort(),['ecosystem-estuary-shorebirds.html','shorebirds-diagram.js']);
           console.log('original book exact; only HTML and opt-in JS');
           NODE
   browser:
@@ -34,13 +34,13 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: 7bb598d58ad24d90c50c4b5a7b539328e0394b9a
+          ref: d63c5052a5b9f85d064ec0608fa47730191ba56d
           sparse-checkout: checks/island/shorebirds-diagram-author.mjs
           sparse-checkout-cone-mode: false
           persist-credentials: false
       - uses: actions/checkout@v4
         with:
-          ref: 82ab27bdb181b83114a762803ea49d67b8a53726
+          ref: 5808ee04855ad4bbf10103aa738991c4a6251b32
           path: learning-lab-explore
           persist-credentials: false
       - run: |
