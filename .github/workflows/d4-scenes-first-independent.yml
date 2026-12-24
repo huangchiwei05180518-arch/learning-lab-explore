@@ -1,0 +1,58 @@
+name: D4 seventh source article batch independent QA only
+on:
+  push:
+    branches: ['dot-d4-scenes-first-independent-20261224']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 429ba9b4e6515bbdf51a9703f240e89317eefc79
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: c2172bf0c6de3b0b5ae49d95859ce12df91eb1ad
+          persist-credentials: false
+          sparse-checkout: |
+            checks/island/d4-scenes-first-independent.cjs
+            checks/island/d4-scenes-first-browser.mjs
+          sparse-checkout-cone-mode: false
+          path: qa-harness
+      - uses: actions/checkout@v4
+        with:
+          ref: dbe3a554a798a732cfe8ce3ea9f7b92e74b94e5f
+          persist-credentials: false
+          sparse-checkout: data/d4-qiaotou-pilot.json
+          sparse-checkout-cone-mode: false
+          path: qa-old
+      - name: True Node source invariants and idempotence
+        run: |
+          node tools/generate-d4-qiaotou-pilot.cjs --check
+          node tools/generate-d4-qiaotou-pilot.cjs --selftest
+          node tools/generate-d4-qiaotou-pilot.cjs
+          git diff --exit-code
+          node tools/generate-d4-qiaotou-pilot.cjs
+          git diff --exit-code
+          node qa-harness/checks/island/d4-scenes-first-independent.cjs
+      - name: Browser and CJK fonts
+        run: |
+          if ! fc-list :lang=zh | grep -q .; then timeout 60 sudo apt-get -o Acquire::Retries=1 -o Acquire::http::Timeout=10 update -qq && timeout 60 sudo apt-get -o Acquire::Retries=1 -o Acquire::http::Timeout=10 install -y -qq fonts-noto-cjk || true; fi
+          npm install --prefix "$RUNNER_TEMP/route-qa" --no-save playwright@1.55.0
+          python3 -m pip install --break-system-packages playwright==1.55.0
+          ln -s "$RUNNER_TEMP/route-qa/node_modules" "$GITHUB_WORKSPACE/node_modules"
+      - name: Original two live experiment entry and focus smoke
+        run: |
+          python3 -c "import runpy,http.server; src=runpy.run_path('checks/island/browser.py'); http.server.ThreadingHTTPServer(('127.0.0.1',8766),src['LocalPages']).serve_forever()" >/tmp/route-server.log 2>&1 &
+          trap 'kill $! || true' EXIT
+          for n in $(seq 1 20); do curl -fsS http://127.0.0.1:8766/learning-lab-explore/articles.html >/dev/null && break; sleep 1; done
+          export CHROMIUM_PATH="$(command -v google-chrome || command -v chromium)"
+          node qa-harness/checks/island/d4-scenes-first-browser.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: d4-scenes-first
+          path: d4-two-article-browser/
