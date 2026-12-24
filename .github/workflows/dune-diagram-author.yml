@@ -34,7 +34,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: 4443f62cd53ed56a6d24089613867f939bb47ee5
+          ref: a844f731181294e94bb9ea8d339195226c6aa389
           sparse-checkout: checks/island/dune-diagram-author.mjs
           sparse-checkout-cone-mode: false
           persist-credentials: false
