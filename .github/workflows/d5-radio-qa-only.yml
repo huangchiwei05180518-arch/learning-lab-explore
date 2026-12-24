@@ -15,7 +15,7 @@ jobs:
           persist-credentials: false
       - uses: actions/checkout@v4
         with:
-          ref: 13eda050c0f221bad527a6b77d3eee9dc4bd6d5a
+          ref: 15a0acda5321577ceae0d9ff195ca9463b1062b6
           persist-credentials: false
           sparse-checkout: checks/island/d5-radio-qa.mjs
           sparse-checkout-cone-mode: false
@@ -28,6 +28,10 @@ jobs:
           npm install --prefix "$RUNNER_TEMP/route-qa" --no-save playwright@1.55.0
           python3 -m pip install --break-system-packages playwright==1.55.0
           ln -s "$RUNNER_TEMP/route-qa/node_modules" "$GITHUB_WORKSPACE/node_modules"
+      - name: Verify deterministic bundled sky model
+        run: |
+          npm install --prefix "$RUNNER_TEMP/sky-build" --no-save esbuild@0.25.12
+          ESBUILD="$RUNNER_TEMP/sky-build/node_modules/.bin/esbuild" node checks/island/sky-assets.mjs --check
       - name: Four radio state combinations and true observatory route
         env:
           QA_URL: http://127.0.0.1:8766/learning-lab-explore/knowledge-city.html
