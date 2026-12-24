@@ -12,12 +12,14 @@
   <script src="search-hit-reveal.js?v=2" defer></script>
   <script src="article-resume-index.js" defer></script>
   <script src="reading-progress.js?v=4" defer></script>
+  <script src="amplitude-editorial-board.js" defer></script>
   <script src="article-flow.js?v=9" defer></script>
   <script src="reader-rail-pilot.js" defer></script>
   <script src="knowledge-card-data.js" defer></script>
   <script src="content-route-data.js" defer></script><script src="article-card-return.js?v=quantum-reader-return-1" defer></script>
+  <link rel="stylesheet" href="amplitude-editorial-board.css">
 </head>
-<body class="continuous-article reader-rail-pilot" data-reading-mode="scroll" data-article-layout>
+<body class="continuous-article reader-rail-pilot amp-editorial" data-reading-mode="scroll" data-article-layout>
   <header class="article-header">
     <a class="article-brand" href="index.html">互動知識實驗室</a>
     <nav aria-label="文章導覽">
@@ -36,9 +38,43 @@
         <img src="assets/quantum-amplitude-cover.webp" alt="等長反向的兩個振幅 A 與 B，合成為零。" width="1008" height="504" data-article-cover="diagram">
         <figcaption>原創圖解・非實拍。兩個等長反向的振幅相加，可用來解釋理想暗帶。</figcaption>
       </figure>
+      <a class="amp-jump" href="#amp-board-title">先猜計算順序 ↓</a>
       <p>在<a href="quantum-double-slit.html#compare">上一篇的實驗影像</a>，亮帶旁的暗帶落點較少。在理想<a href="eco-cards.html#quantum-interference" data-term-anchor="double-slit-interference">雙縫干涉</a>模型裡，固定看暗帶的一個偵測格，單開左縫或右縫都可能測到電子。兩條縫一起開，那格為什麼反而更少落點？接下來只看這一格，算出兩條路徑怎麼改變偵測機率。</p>
       <div class="ql-reading-actions"><a href="quantum-double-slit.html#compare" rel="prev">回上篇比較單縫與雙縫</a></div>
     </section>
+    <div class="amp-board" aria-labelledby="amp-board-title">
+      <p class="amp-eyebrow">同一偵測格 · 比較兩個條件</p>
+      <h2 id="amp-board-title">振幅與機率，不能混著加</h2>
+      <p>看的是同一格、兩支等長反向振幅。先猜：如果裝置留下完整的路徑標記，這個位置還會完全相消嗎？</p>
+      <div class="amp-grid">
+        <div class="amp-figure">
+          <fieldset class="amp-controls"><legend>比較路徑資訊</legend>
+            <button type="button" disabled data-amp-choice="indistinguishable" aria-pressed="false">無法區分路徑</button>
+            <button type="button" disabled data-amp-choice="marked" aria-pressed="false">完整路徑標記</button>
+          </fieldset>
+          <div class="amp-flow" hidden data-amp-mode aria-hidden="true">
+            <div class="amp-branch"><span>左縫　→</span><span>右縫　←</span></div>
+            <div class="amp-connector" data-amp-connector>↓　同一偵測結果　↓</div>
+            <div class="amp-operation" data-amp-operation>先合成振幅 → 再算機率</div>
+            <div class="amp-outcome" data-amp-outcome>理想相消</div>
+          </div>
+          <p class="amp-result" role="status" aria-live="polite" data-amp-result>選一個條件，再比對計算的順序。</p>
+          <p class="amp-note">箭頭表示振幅的相位，不是電子飛行方向。步驟示意，不是裝置量測結果。</p>
+        </div>
+        <div class="amp-guide">
+          <p class="amp-eyebrow">看清楚兩個量</p>
+          <dl>
+            <dt>機率振幅</dt><dd>箭頭有長度和方向。同一個不可區分結果的貢獻，先合成箭頭。</dd>
+            <dt>偵測機率</dt><dd>由振幅長度的平方取得。不同且可區分的結果，機率才各自計算後相加。</dd>
+          </dl>
+          <p class="amp-note">完整標記與部分標記不同；這裡只比較原教材的兩個理想條件，不把它當成所有裝置的結果。</p>
+          <a class="amp-primary" href="#add-then-square">展開原箭頭圖與完整推理</a>
+          <p><a href="quantum.html#experiment" data-article-experiment>去原模擬比較落點</a> · <a href="#compare-path-markers">看原路徑標記解說</a></p>
+          <p class="amp-note">原理來源：<a href="https://www.feynmanlectures.caltech.edu/III_01.html">Feynman Lectures III 第 1 章</a>、<a href="https://www.feynmanlectures.caltech.edu/III_03.html">第 3 章</a>；<a href="#sources">完整來源</a>。</p>
+        </div>
+      </div>
+    </div>
+    <details id="amp-reading" open><summary>展開原教材・完整計算、原圖與來源</summary>
     <div data-article-toc-sidebar>
       <details class="article-toc" id="article-toc">
         <summary>文章目錄 <span class="toc-position">4 節</span></summary>
@@ -98,6 +134,7 @@
         </ul>
       </details>
     </section>
+    </details>
     <footer class="article-footer">
       <!-- article-more:start --><aside class="article-more" id="article-more" aria-label="延伸閱讀">
         <section><h2>同專題延伸</h2><ul><li><div class="reading-progress-card" data-recommendation-article="quantum-double-slit.html"><a class="article-recommendation-link" href="quantum-double-slit.html" id="recommend-quantum-double-slit" data-reading-recommendation>
