@@ -232,6 +232,20 @@
     if (conceptId && typeof quantumGraph !== 'undefined' && Object.hasOwn(quantumGraph.concepts, conceptId)) {
       addDestinationSearch({type:'concept', id:'quantum-'+conceptId});
     }
+    // The quantum guide and quantum series share an ID, not a route or result type.
+    // Restore only the published guide root's original guide (or all-results) search.
+    const quantumGuide = destinations['quantum.html'];
+    if (current.pathname === '/learning-lab-explore/quantum.html' && !current.hash &&
+        quantumGuide?.type === 'guide' && quantumGuide.id === 'quantum') {
+      const raw = current.searchParams.get('searchReturn');
+      const target = raw && raw.length <= 2000 && searchDestination(raw,
+        hash => hash === '#found-guide-quantum');
+      const content = target?.searchParams.getAll('content') || [];
+      if (target && content.length <= 1 && (!content.length || ['guide','all'].includes(content[0]))) {
+        showSearchReturn(target, true);
+        return;
+      }
+    }
     const file = slug === 'ecosystems' ? 'ecology-profile.html' : slug + '.html';
     const match = Object.entries(destinations).find(([route, destination]) => {
       if (destination.type !== 'guide' && destination.type !== 'scene') return false;
