@@ -1023,6 +1023,28 @@
       "cover": "assets/card-diagrams/lunar-mare.svg",
       "article": "moon.html#observe",
       "articleTitle": "月海與撞擊坑，長什麼樣？"
+    },
+    {
+      "id": "intertidal-zone",
+      "type": "card",
+      "href": "articles.html?content=card&card=intertidal-zone#found-card-intertidal-zone",
+      "name": "潮間帶",
+      "summary": "一下被海水淹沒、一下露出水面，生物如何在這裡生活？",
+      "detail": "海岸上介於高潮與低潮水位之間的區域，隨潮水漲退而反覆浸水、露出。它不只在岩石海岸，也可以是沙灘或泥灘；住在這裡的生物得面對乾濕與波浪等條件變化。",
+      "cover": "assets/card-diagrams/intertidal-zone.svg",
+      "article": "ecosystem-coast-story.html#page=start",
+      "articleTitle": "退潮之後，黏在岩石上的生物怎麼撐過去？"
+    },
+    {
+      "id": "stolon",
+      "type": "card",
+      "href": "articles.html?content=card&card=stolon#found-card-stolon",
+      "name": "匍匐莖",
+      "summary": "一條貼地伸展的莖，如何讓植物向外擴展？",
+      "detail": "沿著地面橫向伸展的莖，能在「節」的位置長出根或新芽，讓植物向外擴展。它是莖，不是躺在地上的根。文章中的馬鞍藤，就用貼地伸長、沿途扎根的方式，在多個位置抓住沙地。",
+      "cover": "assets/card-diagrams/stolon.svg",
+      "article": "ecosystem-dune-story.html#page=concept-1",
+      "articleTitle": "馬鞍藤怎麼抓住鬆沙？"
     }
   ]
 }
