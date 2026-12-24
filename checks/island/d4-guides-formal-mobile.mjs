@@ -25,7 +25,7 @@ if(mode==='home'){
  r.fit=await link.evaluate(e=>{let rect=e.getBoundingClientRect();return {left:rect.left,right:rect.right,scroll:e.scrollWidth,client:e.clientWidth}});assert(r.fit.left>=-1&&r.fit.right<=w+1&&r.fit.scroll<=r.fit.client+1);
 }else{
  const card=p.locator('#items li[data-key="guide:'+g.id+'"]');await card.waitFor({timeout:20000});selector='#items li[data-key="guide:'+g.id+'"] h3 a';link=p.locator(selector);
- r.name=await link.innerText();assert.equal(r.name,g.name);r.img=await loaded(card.locator('img').first());assert.equal(r.img.src,g.cover);r.copy=await card.locator('.copy p').innerText();r.credit=await card.innerText();assert(r.credit.includes('非實拍'));assert(r.copy.length>10);r.fit=await card.evaluate(e=>{let rect=e.getBoundingClientRect();return {left:rect.left,right:rect.right,scroll:e.scrollWidth,client:e.clientWidth}});assert(r.fit.left>=-1&&r.fit.right<=w+1&&r.fit.scroll<=r.fit.client+1);
+ r.name=await link.innerText();assert.equal(r.name,g.name);r.img=await loaded(card.locator('img').first());assert.equal(r.img.src,g.cover);r.copy=await card.locator('.copy p').innerText();r.credit=await card.innerText();r.mediaType=await card.locator('.media-credit').innerText();assert.equal(r.mediaType,'圖解');assert(r.copy.length>10);r.fit=await card.evaluate(e=>{let rect=e.getBoundingClientRect();return {left:rect.left,right:rect.right,scroll:e.scrollWidth,client:e.clientWidth}});assert(r.fit.left>=-1&&r.fit.right<=w+1&&r.fit.scroll<=r.fit.client+1);
 }
 await link.scrollIntoViewIfNeeded();r.originGeom=await geometry();await screenshot('origin');await link.click();
 if(mode==='home'&&g.id==='galaxy'){
