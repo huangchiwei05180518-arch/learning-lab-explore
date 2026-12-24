@@ -24,7 +24,13 @@ export function mountStationTour({viewport,view,onExit}) {
   lower.style.cssText='margin:0 8px 8px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:center;background:#092333dc;padding:8px;border-radius:10px;pointer-events:auto';
   const hint=document.createElement('span');
   hint.style.cssText='width:100%;text-align:center;font-size:12px';hint.textContent='WASD／方向鍵移動、Q/E 或拖曳轉頭。這是可行走的教學示意，實際微重力太空站內並非如此行走。';
-  lower.append(hint);
+  const guide=document.createElement('span');
+  guide.className='station-guide';
+  guide.style.cssText='flex-basis:100%;min-width:0;text-align:center;font-size:12px;line-height:1.4;font-weight:700;color:#f5fcff';
+  const corridorGuide='入站：直走青綠門到觀景艙；右側琥珀門進微重力艙。';
+  guide.textContent=corridorGuide;
+  hint.textContent='WASD／方向鍵移動，Q/E 或拖曳轉頭。教學示意，非實際微重力走法。';
+  lower.append(guide,hint);
   const interact=button('查看艙內設備',()=>inspect());interact.hidden=true;
   const card=document.createElement('div');
   card.style.cssText='display:none;pointer-events:auto;align-self:center;max-width:min(90%,440px);max-height:50%;overflow:auto;background:#092333f5;border-radius:10px;padding:12px;box-sizing:border-box;z-index:2';
@@ -70,7 +76,7 @@ export function mountStationTour({viewport,view,onExit}) {
   function destroy(){
     if(closed)return;closed=true;life.abort();cancelAnimationFrame(raf);observer?.disconnect();
     clearCard();root.remove();
-    scene?.traverse(obj=>{obj.geometry?.dispose();if(obj.material){for(const m of [].concat(obj.material))m.dispose();}});
+    scene?.traverse(obj=>{obj.geometry?.dispose();if(obj.material){for(const m of [].concat(obj.material)){m.map?.dispose();m.dispose();}}});
     view?.lunar?.record([]);
   }
   if(!view?.lunar)return fallback();
@@ -81,6 +87,23 @@ export function mountStationTour({viewport,view,onExit}) {
     const material=(color)=>new T.MeshBasicMaterial({color});
     const mat={wall:material(0xc2d6df),floor:material(0x405967),trim:material(0x677e8d),dark:material(0x192f45),glass:material(0x14385c),teal:material(0x47b8b6),amber:material(0xe8ac60),white:material(0xf0f5fa),blue:material(0x327ac3),earth:material(0x397caa),land:material(0x709b70)};
     function box(w,h,d,x,y,z,m){let o=new T.Mesh(new T.BoxGeometry(w,h,d),m);o.position.set(x,y,z);scene.add(o);return o;}
+    // In-world door plates generated locally with the existing renderer.
+    // No external fonts, image fetches, or initial assets are added.
+    function sign(label,color,x,y,z,angle){
+      const textureSource=document.createElement('canvas');
+      textureSource.width=384;textureSource.height=96;
+      const ctx=textureSource.getContext('2d');
+      if(!ctx)return; // text guide remains available if 2D canvas fails.
+      ctx.fillStyle=color;ctx.fillRect(0,0,384,96);
+      ctx.fillStyle='#102432';ctx.fillRect(5,5,374,86);
+      ctx.fillStyle='#f5fcff';ctx.font='700 48px "Noto Sans TC","Microsoft JhengHei",sans-serif';
+      ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(label,192,49,360);
+      const map=new T.CanvasTexture(textureSource);
+      map.colorSpace=T.SRGBColorSpace;
+      map.generateMipmaps=false;map.minFilter=T.LinearFilter;
+      const plate=new T.Mesh(new T.PlaneGeometry(2.32,.58),new T.MeshBasicMaterial({map,side:T.DoubleSide}));
+      plate.position.set(x,y,z);plate.rotation.y=angle;plate.name=label;scene.add(plate);
+    }
     // Corridor has a real open side hatch at the lab and open forward hatch.
     box(3.7,.15,17,0,-.08,-3.5,mat.floor);box(3.7,.18,17,0,2.7,-3.5,mat.wall);
     box(.18,2.7,17,-1.94,1.35,-3.5,mat.wall);
@@ -105,6 +128,7 @@ export function mountStationTour({viewport,view,onExit}) {
       box(.65,.34,.04,5.99,1.52,-2.4+k*1.05,mat.teal);
     }
     box(.1,2.6,.18,2.02,1.3,-3.02,mat.amber);box(.1,2.6,.18,2.02,1.3,1.02,mat.amber);
+    sign('微重力實驗艙','#e8ac60',1.83,2.31,-1,-Math.PI/2);
     // Observation cabin: black window wall with simplified globe outside.
     box(4.5,.15,4.5,0,-.08,-11.7,mat.floor);box(4.5,.16,4.5,0,2.7,-11.7,mat.wall);
     for(const xx of [-2.25,2.25])box(.16,2.7,4.5,xx,1.35,-11.7,mat.wall);
@@ -114,6 +138,7 @@ export function mountStationTour({viewport,view,onExit}) {
     earth.position.set(.5,-1.7,-20);scene.add(earth);
     const land=new T.Mesh(new T.SphereGeometry(.65,12,8),mat.land);land.position.set(.4,-.6,-16.85);land.scale.set(1.5,.55,.22);scene.add(land);
     box(3.6,.12,.16,0,2.58,-9.8,mat.teal);
+    sign('觀景艙','#47b8b6',0,2.31,-9.2,0);
     view.lunar.record([scene]);
     const resize=()=>{const cv=renderer.domElement;camera.aspect=Math.max(1,cv.clientWidth)/Math.max(1,cv.clientHeight);camera.updateProjectionMatrix();};
     observer=new ResizeObserver(resize);observer.observe(viewport);resize();
@@ -135,6 +160,8 @@ export function mountStationTour({viewport,view,onExit}) {
       camera.position.set(x,1.55,z);camera.rotation.set(pitch,yaw,0,'YXZ');
       const next=places.find(p=>p.near(x,z));
       active=next?.kind||'';title.textContent='太空站｜'+(next?.title||'主走廊');
+      const copy=next?'已抵達'+next.title+'，可操作下方實驗；另一艙請沿主走廊前往。':corridorGuide;
+      if(guide.textContent!==copy)guide.textContent=copy;
       interact.hidden=!next;if(next)interact.textContent='操作'+next.title+'實驗';
       root.dataset.position=[x.toFixed(2),z.toFixed(2)].join(',');root.dataset.room=active||'corridor';
       renderer.setRenderTarget(null);renderer.clear(true,true,false);renderer.render(scene,camera);
