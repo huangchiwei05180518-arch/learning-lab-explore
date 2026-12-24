@@ -37,6 +37,10 @@ const lakeWater = byId('profile-lake-water');
 const lakeLine = byId('profile-lake-line');
 const sceneLink = byId('profile-scene-link');
 const grassCityLink = byId('profile-grass-city-link');
+const cityHabitatLabels = new Map([
+  ['ecosystem-grass','箭竹草坡'], ['ecosystem-forest','森林'], ['ecosystem-broadleaf','闊葉林'],
+  ['ecosystem-mixed','針闊葉混生林'], ['ecosystem-conifer','冷杉林'], ['ecosystem-ridge','岩稜'], ['ecosystem-alpine','高山']
+]);
 const relatedReading = byId('profile-related-reading');
 const smaller = byId('profile-smaller');
 const larger = byId('profile-larger');
@@ -607,7 +611,12 @@ function drawInspector() {
     sceneLink.href = entry.href;
     sceneLink.textContent = '進入完整場景';
   }
-  grassCityLink.hidden = selected?.id !== 'ecosystem-grass';
+  const cityLabel = cityHabitatLabels.get(selected?.id);
+  grassCityLink.hidden = !cityLabel;
+  if (cityLabel) {
+    grassCityLink.href = 'knowledge-city.html?' + new URLSearchParams({place: selected.id});
+    grassCityLink.textContent = '進入 3D ' + cityLabel + ' →';
+  }
   drawRelatedReading(readings);
   resetObservationFilters();
   drawObservationList();
