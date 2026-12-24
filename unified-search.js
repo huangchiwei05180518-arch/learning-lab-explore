@@ -875,8 +875,23 @@ function refreshReadingResults(){
   render();
   if(key?.startsWith('found-')&&!focusResult(key,false,true))$('#heading').focus({preventScroll:true});
 }
+// A native fragment navigation can reset focus after the initial hidden
+// search title is replaced by the open reader. On a normal canonical load,
+// restore focus to the actual visible close control without scrolling again.
+// Do not take focus from a user or override the browser's history restore.
+function restoreCanonicalOpenFocus(){
+  const p=params();
+  if(!openedCard||p.getAll('card').length!==1||p.get('card')!==openedCard||
+     p.get('content')!=='card'||location.hash!=='#found-card-'+openedCard||
+     (document.activeElement!==document.body&&document.activeElement!==document.documentElement))return;
+  const close=document.getElementById('inline-card-'+openedCard)?.querySelector('[data-close-card]');
+  if(close?.dataset.closeCard===openedCard&&close.getClientRects().length&&!close.disabled)
+    close.focus({preventScroll:true});
+}
 progress?.onStorage(refreshReadingResults);
 addEventListener('pageshow',e=>{
+  if(!e.persisted&&performance.getEntriesByType('navigation')[0]?.type!=='back_forward')
+    requestAnimationFrame(()=>requestAnimationFrame(restoreCanonicalOpenFocus));
   if(e.persisted)refreshReadingResults();
   if(e.persisted||performance.getEntriesByType('navigation')[0]?.type==='back_forward'){
     const point=history.state?.hubFocus;
