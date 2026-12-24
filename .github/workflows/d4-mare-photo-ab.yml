@@ -1,0 +1,40 @@
+name: D4 mare original photo and diagram alt A B
+on:
+  push:
+    branches: ['dot-d4-mare-photo-alt-ab-20261224']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 7
+    strategy:
+      fail-fast: false
+      matrix:
+        ref: ['0cc8ef2aff42a319324a48534a694895b831da69','6277c7e5a12a265703c60dedd7d320ae5dffe3da']
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ matrix.ref }}
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: 252d35074bdcf12522fc638af091ec901d00afe3
+          persist-credentials: false
+          sparse-checkout: checks/island/d4-mare-photo-ab.mjs
+          sparse-checkout-cone-mode: false
+          path: qa-harness
+      - run: |
+          npm install --prefix "$RUNNER_TEMP/route-qa" --no-save playwright@1.55.0
+          python3 -m pip install --break-system-packages playwright==1.55.0
+          ln -s "$RUNNER_TEMP/route-qa/node_modules" "$GITHUB_WORKSPACE/node_modules"
+      - run: |
+          python3 -c "import runpy,http.server; src=runpy.run_path('checks/island/browser.py'); http.server.ThreadingHTTPServer(('127.0.0.1',8766),src['LocalPages']).serve_forever()" >/tmp/route-server.log 2>&1 &
+          trap 'kill $! || true' EXIT
+          export CHROMIUM_PATH="$(command -v google-chrome || command -v chromium)"
+          for w in 1363 390 320; do QA_WIDTH="$w" node qa-harness/checks/island/d4-mare-photo-ab.mjs || exit 1; done
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: mare-photo-ab-${{ matrix.ref }}
+          path: d4-two-article-browser-*/
