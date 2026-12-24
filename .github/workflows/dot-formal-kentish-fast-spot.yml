@@ -1,0 +1,28 @@
+name: Independent Kentish fast formal spot
+on:
+  push:
+    branches: [dot-d4-kentish-formal-fast-spot-20261224]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 152aacf4276956493f808da48e1b0ebe74323bcf
+          persist-credentials: false
+          sparse-checkout: checks/island/d4-kentish-formal-fast-spot.mjs
+          sparse-checkout-cone-mode: false
+      - name: Public Chrome fast spot
+        run: |
+          npm install --no-save playwright@1.55.0
+          export CHROMIUM_PATH="$(command -v google-chrome || command -v chromium)"
+          test -x "$CHROMIUM_PATH"
+          QA_WIDTH=390 node checks/island/d4-kentish-formal-fast-spot.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: formal-kentish-fast-spot
+          path: out/
