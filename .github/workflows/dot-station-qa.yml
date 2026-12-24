@@ -10,8 +10,8 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - variant: touch-guide
-            sha: 317aa0116a15040112a43974111f8928d33ab651
+          - variant: optional-look
+            sha: 89615ceb8caec02240ccdef0944aebc0880a3255
             guide: '1'
     runs-on: ubuntu-latest
     timeout-minutes: 15
@@ -23,7 +23,7 @@ jobs:
       - name: Fetch independent revised test harness
         uses: actions/checkout@v4
         with:
-          ref: f0b00157dfc6cedf560fcc1967c9668fe1a8421a
+          ref: 543578bf83c2a6de834beab1830497fd9dc0e6b8
           persist-credentials: false
           sparse-checkout: checks/island/station-visitor-qa.mjs
           sparse-checkout-cone-mode: false
