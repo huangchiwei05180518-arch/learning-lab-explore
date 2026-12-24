@@ -40,8 +40,7 @@ jobs:
           node qa-harness/checks/island/d4-fifth-articles-independent.cjs
       - name: Browser and CJK fonts
         run: |
-          sudo apt-get update -qq
-          sudo apt-get install -y -qq fonts-noto-cjk
+          if ! fc-list :lang=zh | grep -q .; then timeout 60 sudo apt-get -o Acquire::Retries=1 -o Acquire::http::Timeout=10 update -qq && timeout 60 sudo apt-get -o Acquire::Retries=1 -o Acquire::http::Timeout=10 install -y -qq fonts-noto-cjk || true; fi
           npm install --prefix "$RUNNER_TEMP/route-qa" --no-save playwright@1.55.0
           python3 -m pip install --break-system-packages playwright==1.55.0
           ln -s "$RUNNER_TEMP/route-qa/node_modules" "$GITHUB_WORKSPACE/node_modules"
