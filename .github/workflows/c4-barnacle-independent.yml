@@ -1,0 +1,47 @@
+name: C4 Barnacle pair direct article independent QA
+on:
+  push:
+    branches: ['dot-c4-barnacle-independent-20261224']
+permissions:
+  contents: read
+jobs:
+  verify:
+    strategy:
+      fail-fast: false
+      matrix:
+        width: [1363,390,320]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 73ca69ed012b0982ef65e85021e388627e611408
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: f9cbe7a5430f8c963f1289170afd33595de5ac90
+          persist-credentials: false
+          sparse-checkout: checks/island/c4-barnacle-independent.mjs
+          sparse-checkout-cone-mode: false
+          path: qa-harness
+      - name: Browser and CJK fonts
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq fonts-noto-cjk
+          npm install --prefix "$RUNNER_TEMP/route-qa" --no-save playwright@1.55.0
+          python3 -m pip install --break-system-packages playwright==1.55.0
+          ln -s "$RUNNER_TEMP/route-qa/node_modules" "$GITHUB_WORKSPACE/node_modules"
+      - name: Actual image request blocked & decoded, fallback and zoom
+        env:
+          WIDTH: ${{ matrix.width }}
+        run: |
+          test "$(git rev-parse HEAD)" = 73ca69ed012b0982ef65e85021e388627e611408
+          python3 -c "import runpy,http.server; src=runpy.run_path('checks/island/browser.py'); http.server.ThreadingHTTPServer(('127.0.0.1',8000),src['LocalPages']).serve_forever()" >/tmp/route-server.log 2>&1 &
+          trap 'kill $! || true' EXIT
+          for n in $(seq 1 20); do curl -fsS http://127.0.0.1:8000/learning-lab-explore/ecosystem-coast-story.html >/dev/null && break; sleep 1; done
+          node qa-harness/checks/island/c4-barnacle-independent.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: c4-barnacle-${{ matrix.width }}
+          path: stress-out/
