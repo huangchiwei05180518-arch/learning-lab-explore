@@ -1,0 +1,50 @@
+name: C4 D/E baseline independent QA only
+on:
+  push:
+    branches: ['dot-c4-de-baseline-independent-20261224']
+permissions:
+  contents: read
+jobs:
+  verify:
+    strategy:
+      fail-fast: false
+      matrix:
+        width: [1363,390,320]
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 7b523f6e8a549a8e646904440093eba048935637
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: d0f5e65780bebe0227cb1dd84781f63309c6ecdf
+          persist-credentials: false
+          sparse-checkout: checks/island/c4-de-baseline-independent.mjs
+          sparse-checkout-cone-mode: false
+          path: qa-harness
+      - name: Browser and CJK fonts
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq fonts-noto-cjk
+          fc-match 'Noto Sans CJK TC'
+          npm install --prefix "$RUNNER_TEMP/route-qa" --no-save playwright@1.55.0
+          python3 -m pip install --break-system-packages playwright==1.55.0
+          ln -s "$RUNNER_TEMP/route-qa/node_modules" "$GITHUB_WORKSPACE/node_modules"
+      - name: 42 genuine preview and navigation tests
+        env:
+          WIDTH: ${{ matrix.width }}
+          QA_URL: http://127.0.0.1:8766/learning-lab-explore/knowledge-city.html
+        run: |
+          test "$(git rev-parse HEAD)" = "7b523f6e8a549a8e646904440093eba048935637"
+          python3 -c "import runpy,http.server; src=runpy.run_path('checks/island/browser.py'); http.server.ThreadingHTTPServer(('127.0.0.1',8766),src['LocalPages']).serve_forever()" >/tmp/route-server.log 2>&1 &
+          trap 'kill $! || true' EXIT
+          for n in $(seq 1 20); do curl -fsS "$QA_URL" >/dev/null && break; sleep 1; done
+          export CHROMIUM_PATH="$(command -v google-chrome || command -v chromium)"
+          node qa-harness/checks/island/c4-de-baseline-independent.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: c4-de-baseline-${{ matrix.width }}
+          path: stress-bc-independent/
