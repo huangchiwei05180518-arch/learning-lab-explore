@@ -15,7 +15,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: f146fccf031f086fc2de2dcdb986d5e0ed8ddad1
+          ref: 6faa5c1f43b1d322a77fc16c6b5dada07c3bb793
           persist-credentials: false
           sparse-checkout: checks/island/c4-formal-final-spot.mjs
           sparse-checkout-cone-mode: false
