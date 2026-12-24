@@ -1,5 +1,5 @@
 {
-  "migration": "新建 D4 單一來源遷移清單。沿用原試點 URL，非恢復舊生成器。records 為實驗，articles 為文章；兩者只涵蓋已核實的顯示欄位及既有首頁入口或版型變體，難度與分鐘無已核資料，不填。",
+  "migration": "新建 D4 單一來源遷移清單。沿用原試點 URL，非恢復舊生成器。records 為實驗，articles 為文章，scenes 為生態場景清單顯示資料；只涵蓋已核實的顯示欄位及既有首頁入口或版型變體。場景地理、短地名、觀察旁白與閱讀路線另有既有用途，保持原樣；難度與分鐘無已核資料，不填。",
   "records": [
     {
       "id": "qiaotou-sugar-press",
@@ -272,6 +272,26 @@
       "reader": null,
       "homeFallback": false,
       "catalogFields": []
+    }
+  ],
+  "scenes": [
+    {
+      "id": "ecosystem-forest",
+      "name": "森林探索",
+      "summary": "選擇闊葉林、混生林與針葉林。",
+      "cover": "assets/catalog-covers/forest-overview.webp",
+      "href": "ecosystem-forest.html",
+      "thumb": null,
+      "homeFallback": false
+    },
+    {
+      "id": "ecosystem-broadleaf",
+      "name": "闊葉林",
+      "summary": "走進樹蔭，觀察青剛櫟與林地生物。",
+      "cover": "assets/broadleaf-ai-forest-preview.webp",
+      "href": "ecosystem-broadleaf.html",
+      "thumb": "assets/search-thumbs/broadleaf-ai-forest-preview.webp",
+      "homeFallback": false
     }
   ]
 }
