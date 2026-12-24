@@ -1,0 +1,29 @@
+name: D3 phase canonical build only
+on:
+  push:
+    branches: [dot-d3-phase-bundle-build-20261224]
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: a86917e2440038b868b8acfae8bcd5370b658d90
+          persist-credentials: false
+      - run: npm install --prefix "$RUNNER_TEMP/phase-esbuild" --no-save esbuild@0.25.12
+      - name: Rebuild public sky bundle using canonical script
+        run: |
+          test "$(git rev-parse HEAD)" = "a86917e2440038b868b8acfae8bcd5370b658d90"
+          export ESBUILD="$RUNNER_TEMP/phase-esbuild/node_modules/.bin/esbuild"
+          node checks/island/sky-assets.mjs
+          test "$(git diff --name-only)" = 'city/sky-study.min.js'
+          node checks/island/sky-assets.mjs --check
+          git hash-object city/sky-study.min.js
+          node -e "const s=require('node:fs').readFileSync('city/sky-study.min.js','utf8');for(let i=0;i<s.length;i+=3000)console.log('PHASE_BUNDLE_CHUNK '+JSON.stringify(s.slice(i,i+3000)))"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: phase-sky-bundle
+          path: city/sky-study.min.js
