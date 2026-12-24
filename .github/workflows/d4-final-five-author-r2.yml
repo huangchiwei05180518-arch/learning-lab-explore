@@ -1,0 +1,42 @@
+name: D4 five dual-media text-only cards original photo and diagram proof
+on:
+  push:
+    branches: [dot-d4-final-five-author-r2-qa-20261224]
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      matrix:
+        width: [1363,390,320]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: bf720fc3d8fc280cc9f2d36b65cad6ce2a51bac5
+          persist-credentials: false
+          sparse-checkout: checks/island/d4-final-five-author-r2-browser.mjs
+          sparse-checkout-cone-mode: false
+      - uses: actions/checkout@v4
+        with:
+          ref: 4c4fdd589a39c2fbdb1c37c922f353b024039f97
+          path: learning-lab-explore
+          persist-credentials: false
+      - name: Browser driver
+        run: |
+          npm install --no-audit --no-fund playwright
+          npx playwright install --with-deps chromium
+      - name: Exact candidate original photo and diagram routes
+        env:
+          WIDTH: ${{ matrix.width }}
+        run: |
+          test "$(git -C learning-lab-explore rev-parse HEAD)" = "4c4fdd589a39c2fbdb1c37c922f353b024039f97"
+          python3 -m http.server 8766 --bind 127.0.0.1 >"$RUNNER_TEMP/d4-http.log" 2>&1 &
+          node checks/island/d4-final-five-author-r2-browser.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: candidate-five-dual-media-text-${{ matrix.width }}
+          path: out
