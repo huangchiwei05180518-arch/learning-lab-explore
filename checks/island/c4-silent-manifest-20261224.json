@@ -1,0 +1,3098 @@
+{
+  "schema": "c4-search-preview-silent-manifest/v1",
+  "sourceSnapshot": "03486bcf19fecb4978bb444a2234f7224b0ee3cd",
+  "sourceScriptBlob": "96257772ca813f48de0fd6a8e1e7f2f232c3eb6b",
+  "scope": "search result previews only; no site/runtime or card detail changes",
+  "denominator": {
+    "searchKeys": 203,
+    "formallyPublishedMessages": 65,
+    "pendingSilent": 92,
+    "existingAltOrRecovery": 46
+  },
+  "constraints": {
+    "exactMatch": "useThumbnail === true; type:id and exact original src and explicit thumb (null means absent); do not match if a fallback map exists",
+    "preserve": [
+      "image URL and dimensions",
+      "source/credit/license",
+      "existing original fallback and long alt",
+      "card inline detail and interaction",
+      "all preexisting notice behavior"
+    ],
+    "verification": "real Chrome 1363/390/320: normal load, slow source then first-source failure, correct content-type notice; source and credit identical, no layout movement/overflow, original entry and search return; preserve controls by actual single/dual-source failure; non-author review before release"
+  },
+  "batchPlan": [
+    {
+      "batch": "A27",
+      "count": 27,
+      "typeCounts": {
+        "article": 4,
+        "concept": 15,
+        "scene": 7,
+        "card": 1
+      },
+      "explicitThumb": 11,
+      "direct": 16
+    },
+    {
+      "batch": "B20",
+      "count": 20,
+      "typeCounts": {
+        "concept": 8,
+        "article": 3,
+        "card": 9
+      },
+      "explicitThumb": 9,
+      "direct": 11
+    },
+    {
+      "batch": "C20",
+      "count": 20,
+      "typeCounts": {
+        "card": 20
+      },
+      "explicitThumb": 8,
+      "direct": 12
+    },
+    {
+      "batch": "D25",
+      "count": 25,
+      "typeCounts": {
+        "card": 25
+      },
+      "explicitThumb": 0,
+      "direct": 25
+    }
+  ],
+  "entries": [
+    {
+      "batch": "A27",
+      "key": "article:ecosystem-ocean-story.html",
+      "type": "article",
+      "id": "ecosystem-ocean-story.html",
+      "name": "大洋：深海熱泉旁的管蟲靠什麼活？",
+      "src": "assets/eco-deep.webp",
+      "thumb": "assets/search-thumbs/eco-deep.webp",
+      "request": "assets/search-thumbs/eco-deep.webp",
+      "href": "ecosystem-ocean-story.html",
+      "credit": "實拍：NOAA／OAR／NURP · 公有領域",
+      "source": "https://commons.wikimedia.org/wiki/File:Nur04507.jpg",
+      "license": "https://commons.wikimedia.org/wiki/File:Nur04507.jpg",
+      "hasFallback": false,
+      "expectedMessage": "預覽載入失敗，仍可閱讀文章",
+      "testedWidths": [
+        1363,
+        390,
+        320
+      ],
+      "status": "silent-error-confirmed-await-independent-patch-review",
+      "evidence": {
+        "group": "H9",
+        "run": 51501354991,
+        "artifacts": [
+          17733832922,
+          17733619019,
+          17732803188
+        ],
+        "baseline": "4613f160df78564f536d1e502d76f46571a6beab",
+        "qa": "13335826885afc9b9438b41c00857720cf8a9e10"
+      }
+    },
+    {
+      "batch": "A27",
+      "key": "article:ecosystem-coast-story.html",
+      "type": "article",
+      "id": "ecosystem-coast-story.html",
+      "name": "海岸：退潮後岩岸生物怎麼撐過去？",
+      "src": "assets/eco-coast.webp",
+      "thumb": "assets/search-thumbs/eco-coast.webp",
+      "request": "assets/search-thumbs/eco-coast.webp",
+      "href": "ecosystem-coast-story.html",
+      "credit": "實拍：魏琬臻 · CC BY-SA 4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Little_Bali_Island_Coral_Reef_Beach%EF%BC%88WEI%2C_WAN-CHEN%EF%BC%89%EF%BC%8D%E5%B0%8F%E5%B7%B4%E9%87%8C%E5%B3%B6%E7%8F%8A%E7%91%9A%E7%A4%81%E5%B2%A9%E7%81%981.jpg",
+      "license": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "hasFallback": false,
+      "expectedMessage": "預覽載入失敗，仍可閱讀文章",
+      "testedWidths": [
+        1363,
+        390,
+        320
+      ],
+      "status": "silent-error-confirmed-await-independent-patch-review",
+      "evidence": {
+        "group": "H9",
+        "run": 51501354991,
+        "artifacts": [
+          17733832922,
+          17733619019,
+          17732803188
+        ],
+        "baseline": "4613f160df78564f536d1e502d76f46571a6beab",
+        "qa": "13335826885afc9b9438b41c00857720cf8a9e10"
+      }
+    },
+    {
+      "batch": "A27",
+      "key": "article:ecosystem-freshwater-story.html",
+      "type": "article",
+      "id": "ecosystem-freshwater-story.html",
+      "name": "淡水：跟著水走，溪流裡藏著什麼？",
+      "src": "assets/eco-stream.webp",
+      "thumb": "assets/search-thumbs/eco-stream.webp",
+      "request": "assets/search-thumbs/eco-stream.webp",
+      "href": "ecosystem-freshwater-story.html",
+      "credit": "實拍：De-Shao Liu · CC BY-SA 4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:%E6%AD%A6%E9%99%B5%E8%BE%B2%E5%A0%B4_%E4%B8%83%E5%AE%B6%E7%81%A3%E6%BA%AA.jpg",
+      "license": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "hasFallback": false,
+      "expectedMessage": "預覽載入失敗，仍可閱讀文章",
+      "testedWidths": [
+        1363,
+        390,
+        320
+      ],
+      "status": "silent-error-confirmed-await-independent-patch-review",
+      "evidence": {
+        "group": "H9",
+        "run": 51501354991,
+        "artifacts": [
+          17733832922,
+          17733619019,
+          17732803188
+        ],
+        "baseline": "4613f160df78564f536d1e502d76f46571a6beab",
+        "qa": "13335826885afc9b9438b41c00857720cf8a9e10"
+      }
+    },
+    {
+      "batch": "A27",
+      "key": "article:ecosystem-dune-story.html",
+      "type": "article",
+      "id": "ecosystem-dune-story.html",
+      "name": "草坡與沙丘：植物怎麼站穩？",
+      "src": "assets/eco-grassland.webp",
+      "thumb": "assets/search-thumbs/eco-grassland.webp",
+      "request": "assets/search-thumbs/eco-grassland.webp",
+      "href": "ecosystem-dune-story.html",
+      "credit": "實拍：Junyu-K · CC BY 4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:202506_%E6%97%A9%E6%99%A8%E8%B5%B7%E9%9C%A7%E7%9A%84%E6%93%8E%E5%A4%A9%E5%B4%97%E8%8D%89%E5%8E%9F_02.jpg",
+      "license": "https://creativecommons.org/licenses/by/4.0/",
+      "hasFallback": false,
+      "expectedMessage": "預覽載入失敗，仍可閱讀文章",
+      "testedWidths": [
+        1363,
+        390,
+        320
+      ],
+      "status": "silent-error-confirmed-await-independent-patch-review",
+      "evidence": {
+        "group": "H9",
+        "run": 51501354991,
+        "artifacts": [
+          17733832922,
+          17733619019,
+          17732803188
+        ],
+        "baseline": "4613f160df78564f536d1e502d76f46571a6beab",
+        "qa": "13335826885afc9b9438b41c00857720cf8a9e10"
+      }
+    },
+    {
+      "batch": "A27",
+      "key": "concept:quantum-wave-function",
+      "type": "concept",
+      "id": "quantum-wave-function",
+      "name": "波函數",
+      "src": "assets/concept-diagrams/quantum-wave-function.svg",
+      "thumb": null,
+      "request": "assets/concept-diagrams/quantum-wave-function.svg",
+      "href": "quantum.html#concept-wave-function",
+      "credit": "原創圖解・非實拍",
+      "source": null,
+      "license": null,
+      "hasFallback": false,
+      "expectedMessage": "預覽載入失敗，仍可查看觀念",
+      "testedWidths": [
+        1363,
+        390,
+        320
+      ],
+      "status": "silent-error-confirmed-await-independent-patch-review",
+      "evidence": {
+        "group": "H9",
+        "run": 51501354991,
+        "artifacts": [
+          17733832922,
+          17733619019,
+          17732803188
+        ],
+        "baseline": "4613f160df78564f536d1e502d76f46571a6beab",
+        "qa": "13335826885afc9b9438b41c00857720cf8a9e10"
+      }
+    },
+    {
+      "batch": "A27",
+      "key": "concept:quantum-measurement",
+      "type": "concept",
+      "id": "quantum-measurement",
+      "name": "路徑標記與測量",
+      "src": "assets/concept-diagrams/quantum-measurement.svg",
+      "thumb": null,
+      "request": "assets/concept-diagrams/quantum-measurement.svg",
+      "href": "quantum.html#concept-measurement",
+      "credit": "原創圖解・非實拍",
+      "source": null,
+      "license": null,
+      "hasFallback": false,
+      "expectedMessage": "預覽載入失敗，仍可查看觀念",
+      "testedWidths": [
+        1363,
+        390,
+        320
+      ],
+      "status": "silent-error-confirmed-await-independent-patch-review",
+      "evidence": {
+        "group": "H9",
+        "run": 51501354991,
+        "artifacts": [
+          17733832922,
+          17733619019,
+          17732803188
+        ],
+        "baseline": "4613f160df78564f536d1e502d76f46571a6beab",
+        "qa": "13335826885afc9b9438b41c00857720cf8a9e10"
+      }
+    },
+    {
+      "batch": "A27",
+      "key": "scene:ecosystem-alpine",
+      "type": "scene",
+      "id": "ecosystem-alpine",
+      "name": "沿山路探索",
+      "src": "assets/alpine-bamboo-slope-preview.webp",
+      "thumb": "assets/search-thumbs/alpine-bamboo-slope-preview.webp",
+      "request": "assets/search-thumbs/alpine-bamboo-slope-preview.webp",
+      "href": "ecosystem-alpine.html",
+      "credit": "AI 情境示意・非實拍",
+      "source": null,
+      "license": null,
+      "hasFallback": false,
+      "expectedMessage": "預覽載入失敗，仍可進入場景",
+      "testedWidths": [
+        1363,
+        390,
+        320
+      ],
+      "status": "silent-error-confirmed-await-independent-patch-review",
+      "evidence": {
+        "group": "H9",
+        "run": 51501354991,
+        "artifacts": [
+          17733832922,
+          17733619019,
+          17732803188
+        ],
+        "baseline": "4613f160df78564f536d1e502d76f46571a6beab",
+        "qa": "13335826885afc9b9438b41c00857720cf8a9e10"
+      }
+    },
+    {
+      "batch": "A27",
+      "key": "scene:ecosystem-freshwater",
+      "type": "scene",
+      "id": "ecosystem-freshwater",
+      "name": "溪流探索",
+      "src": "assets/freshwater-scene-preview.webp",
+      "thumb": "assets/search-thumbs/freshwater-scene-preview.webp",
+      "request": "assets/search-thumbs/freshwater-scene-preview.webp",
+      "href": "ecosystem-freshwater.html",
+      "credit": "AI 情境示意・非實拍",
+      "source": null,
+      "license": null,
+      "hasFallback": false,
+      "expectedMessage": "預覽載入失敗，仍可進入場景",
+      "testedWidths": [
+        1363,
+        390,
+        320
+      ],
+      "status": "silent-error-confirmed-await-independent-patch-review",
+      "evidence": {
+        "group": "H9",
+        "run": 51501354991,
+        "artifacts": [
+          17733832922,
+          17733619019,
+          17732803188
+        ],
+        "baseline": "4613f160df78564f536d1e502d76f46571a6beab",
+        "qa": "13335826885afc9b9438b41c00857720cf8a9e10"
+      }
+    },
+    {
+      "batch": "A27",
+      "key": "card:taro",
+      "type": "card",
+      "id": "taro",
+      "name": "芋頭",
+      "src": "assets/card-diagrams/taro-plant.svg",
+      "thumb": null,
+      "request": "assets/card-diagrams/taro-plant.svg",
+      "href": "articles.html?content=card&card=taro#found-card-taro",
+      "credit": "原創圖解・非實拍",
+      "source": null,
+      "license": null,
+      "hasFallback": false,
+      "expectedMessage": "預覽載入失敗，仍可查看知識卡",
+      "testedWidths": [
+        1363,
+        390,
+        320
+      ],
+      "status": "silent-error-confirmed-await-independent-patch-review",
+      "evidence": {
+        "group": "H9",
+        "run": 51501354991,
+        "artifacts": [
+          17733832922,
+          17733619019,
+          17732803188
+        ],
+        "baseline": "4613f160df78564f536d1e502d76f46571a6beab",
+        "qa": "13335826885afc9b9438b41c00857720cf8a9e10"
+      }
+    },
+    {
+      "batch": "A27",
+      "key": "scene:ecosystem-mixed",
+      "type": "scene",
+      "id": "ecosystem-mixed",
+      "name": "針闊葉混生林",
+      "src": "assets/mixed-scene-preview.webp",
+      "thumb": "assets/search-thumbs/mixed-scene-preview.webp",
+      "request": "assets/search-thumbs/mixed-scene-preview.webp",
+      "href": "ecosystem-mixed.html",
+      "credit": "AI 情境示意・非實拍",
+      "source": null,
+      "license": null,
+      "hasFallback": false,
+      "expectedMessage": "預覽載入失敗，仍可進入場景",
+      "testedWidths": [
+        1363,
+        390,
+        320
+      ],
+      "status": "silent-error-confirmed-await-independent-patch-review",
+      "evidence": {
+        "group": "I18",
+        "run": 51501797857,
+        "artifacts": [
+          17734550888,
+          17734177574,
+          17732374335
+        ],
+        "baseline": "0a7f82de1b9dccdc6d72e503af8ffa56802ab5ad",
+        "qa": "4b2005191ea90a532fcfaa69614c9c87946fa55d"
+      }
+    },
+    {
+      "batch": "A27",
+      "key": "scene:ecosystem-conifer",
+      "type": "scene",
+      "id": "ecosystem-conifer",
+      "name": "針葉林",
+      "src": "assets/conifer-scene-preview.webp",
+      "thumb": "assets/search-thumbs/conifer-scene-preview.webp",
+      "request": "assets/search-thumbs/conifer-scene-preview.webp",
+      "href": "ecosystem-conifer.html",
+      "credit": "AI 情境示意・非實拍",
+      "source": null,
+      "license": null,
+      "hasFallback": false,
+      "expectedMessage": "預覽載入失敗，仍可進入場景",
+      "testedWidths": [
+        1363,
+        390,
+        320
+      ],
+      "status": "silent-error-confirmed-await-independent-patch-review",
+      "evidence": {
+        "group": "I18",
+        "run": 51501797857,
+        "artifacts": [
+          17734550888,
+          17734177574,
+          17732374335
+        ],
+        "baseline": "0a7f82de1b9dccdc6d72e503af8ffa56802ab5ad",
+        "qa": "4b2005191ea90a532fcfaa69614c9c87946fa55d"
+      }
+    },
+    {
+      "batch": "A27",
+      "key": "scene:ecosystem-lake",
+      "type": "scene",
+      "id": "ecosystem-lake",
+      "name": "湖泊探索",
+      "src": "assets/lake-ai-shore-preview.webp",
+      "thumb": "assets/search-thumbs/lake-ai-shore-preview.webp",
+      "request": "assets/search-thumbs/lake-ai-shore-preview.webp",
+      "href": "ecosystem-lake.html",
+      "credit": "AI 情境示意・非實拍",
+      "source": null,
+      "license": null,
+      "hasFallback": false,
+      "expectedMessage": "預覽載入失敗，仍可進入場景",
+      "testedWidths": [
+        1363,
+        390,
+        320
+      ],
+      "status": "silent-error-confirmed-await-independent-patch-review",
+      "evidence": {
+        "group": "I18",
+        "run": 51501797857,
+        "artifacts": [
+          17734550888,
+          17734177574,
+          17732374335
+        ],
+        "baseline": "0a7f82de1b9dccdc6d72e503af8ffa56802ab5ad",
+        "qa": "4b2005191ea90a532fcfaa69614c9c87946fa55d"
+      }
+    },
+    {
+      "batch": "A27",
+      "key": "scene:ecosystem-estuary",
+      "type": "scene",
+      "id": "ecosystem-estuary",
+      "name": "河口探索",
+      "src": "assets/estuary-ai-mudflat-preview.webp",
+      "thumb": "assets/search-thumbs/estuary-ai-mudflat-preview.webp",
+      "request": "assets/search-thumbs/estuary-ai-mudflat-preview.webp",
+      "href": "ecosystem-estuary.html",
+      "credit": "AI 情境示意・非實拍",
+      "source": null,
+      "license": null,
+      "hasFallback": false,
+      "expectedMessage": "預覽載入失敗，仍可進入場景",
+      "testedWidths": [
+        1363,
+        390,
+        320
+      ],
+      "status": "silent-error-confirmed-await-independent-patch-review",
+      "evidence": {
+        "group": "I18",
+        "run": 51501797857,
+        "artifacts": [
+          17734550888,
+          17734177574,
+          17732374335
+        ],
+        "baseline": "0a7f82de1b9dccdc6d72e503af8ffa56802ab5ad",
+        "qa": "4b2005191ea90a532fcfaa69614c9c87946fa55d"
+      }
+    },
+    {
+      "batch": "A27",
+      "key": "scene:ecosystem-dune",
+      "type": "scene",
+      "id": "ecosystem-dune",
+      "name": "草坡與沙丘",
+      "src": "assets/dune-ai-habitat.webp",
+      "thumb": "assets/search-thumbs/dune-ai-habitat.webp",
+      "request": "assets/search-thumbs/dune-ai-habitat.webp",
+      "href": "ecosystem-dune.html",
+      "credit": "AI 情境示意・非實拍",
+      "source": null,
+      "license": null,
+      "hasFallback": false,
+      "expectedMessage": "預覽載入失敗，仍可進入場景",
+      "testedWidths": [
+        1363,
+        390,
+        320
+      ],
+      "status": "silent-error-confirmed-await-independent-patch-review",
+      "evidence": {
+        "group": "I18",
+        "run": 51501797857,
+        "artifacts": [
+          17734550888,
+          17734177574,
+          17732374335
+        ],
+        "baseline": "0a7f82de1b9dccdc6d72e503af8ffa56802ab5ad",
+        "qa": "4b2005191ea90a532fcfaa69614c9c87946fa55d"
+      }
+    },
+    {
+      "batch": "A27",
+      "key": "concept:quantum-de-broglie-wavelength",
+      "type": "concept",
+      "id": "quantum-de-broglie-wavelength",
+      "name": "德布羅意波長",
+      "src": "assets/concept-diagrams/quantum-de-broglie-wavelength.svg",
+      "thumb": null,
+      "request": "assets/concept-diagrams/quantum-de-broglie-wavelength.svg",
+      "href": "quantum.html#concept-de-broglie-wavelength",
+      "credit": "原創圖解・非實拍",
+      "source": null,
+      "license": null,
+      "hasFallback": false,
+      "expectedMessage": "預覽載入失敗，仍可查看觀念",
+      "testedWidths": [
+        1363,
+        390,
+        320
+      ],
+      "status": "silent-error-confirmed-await-independent-patch-review",
+      "evidence": {
+        "group": "I18",
+        "run": 51501797857,
+        "artifacts": [
+          17734550888,
+          17734177574,
+          17732374335
+        ],
+        "baseline": "0a7f82de1b9dccdc6d72e503af8ffa56802ab5ad",
+        "qa": "4b2005191ea90a532fcfaa69614c9c87946fa55d"
+      }
+    },
+    {
+      "batch": "A27",
+      "key": "concept:quantum-electron-diffraction",
+      "type": "concept",
+      "id": "quantum-electron-diffraction",
+      "name": "電子繞射",
+      "src": "assets/concept-diagrams/quantum-electron-diffraction.svg",
+      "thumb": null,
+      "request": "assets/concept-diagrams/quantum-electron-diffraction.svg",
+      "href": "quantum.html#concept-electron-diffraction",
+      "credit": "原創圖解・非實拍",
+      "source": null,
+      "license": null,
+      "hasFallback": false,
+      "expectedMessage": "預覽載入失敗，仍可查看觀念",
+      "testedWidths": [
+        1363,
+        390,
+        320
+      ],
+      "status": "silent-error-confirmed-await-independent-patch-review",
+      "evidence": {
+        "group": "I18",
+        "run": 51501797857,
+        "artifacts": [
+          17734550888,
+          17734177574,
+          17732374335
+        ],
+        "baseline": "0a7f82de1b9dccdc6d72e503af8ffa56802ab5ad",
+        "qa": "4b2005191ea90a532fcfaa69614c9c87946fa55d"
+      }
+    },
+    {
+      "batch": "A27",
+      "key": "concept:quantum-superposition",
+      "type": "concept",
+      "id": "quantum-superposition",
+      "name": "量子疊加",
+      "src": "assets/concept-diagrams/quantum-superposition.svg",
+      "thumb": null,
+      "request": "assets/concept-diagrams/quantum-superposition.svg",
+      "href": "quantum.html#concept-superposition",
+      "credit": "原創圖解・非實拍",
+      "source": null,
+      "license": null,
+      "hasFallback": false,
+      "expectedMessage": "預覽載入失敗，仍可查看觀念",
+      "testedWidths": [
+        1363,
+        390,
+        320
+      ],
+      "status": "silent-error-confirmed-await-independent-patch-review",
+      "evidence": {
+        "group": "I18",
+        "run": 51501797857,
+        "artifacts": [
+          17734550888,
+          17734177574,
+          17732374335
+        ],
+        "baseline": "0a7f82de1b9dccdc6d72e503af8ffa56802ab5ad",
+        "qa": "4b2005191ea90a532fcfaa69614c9c87946fa55d"
+      }
+    },
+    {
+      "batch": "A27",
+      "key": "concept:quantum-born-rule",
+      "type": "concept",
+      "id": "quantum-born-rule",
+      "name": "波恩規則",
+      "src": "assets/concept-diagrams/quantum-born-rule.svg",
+      "thumb": null,
+      "request": "assets/concept-diagrams/quantum-born-rule.svg",
+      "href": "quantum.html#concept-born-rule",
+      "credit": "原創圖解・非實拍",
+      "source": null,
+      "license": null,
+      "hasFallback": false,
+      "expectedMessage": "預覽載入失敗，仍可查看觀念",
+      "testedWidths": [
+        1363,
+        390,
+        320
+      ],
+      "status": "silent-error-confirmed-await-independent-patch-review",
+      "evidence": {
+        "group": "I18",
+        "run": 51501797857,
+        "artifacts": [
+          17734550888,
+          17734177574,
+          17732374335
+        ],
+        "baseline": "0a7f82de1b9dccdc6d72e503af8ffa56802ab5ad",
+        "qa": "4b2005191ea90a532fcfaa69614c9c87946fa55d"
+      }
+    },
+    {
+      "batch": "A27",
+      "key": "concept:quantum-normalization",
+      "type": "concept",
+      "id": "quantum-normalization",
+      "name": "正規化",
+      "src": "assets/concept-diagrams/quantum-normalization.svg",
+      "thumb": null,
+      "request": "assets/concept-diagrams/quantum-normalization.svg",
+      "href": "quantum.html#concept-normalization",
+      "credit": "原創圖解・非實拍",
+      "source": null,
+      "license": null,
+      "hasFallback": false,
+      "expectedMessage": "預覽載入失敗，仍可查看觀念",
+      "testedWidths": [
+        1363,
+        390,
+        320
+      ],
+      "status": "silent-error-confirmed-await-independent-patch-review",
+      "evidence": {
+        "group": "I18",
+        "run": 51501797857,
+        "artifacts": [
+          17734550888,
+          17734177574,
+          17732374335
+        ],
+        "baseline": "0a7f82de1b9dccdc6d72e503af8ffa56802ab5ad",
+        "qa": "4b2005191ea90a532fcfaa69614c9c87946fa55d"
+      }
+    },
+    {
+      "batch": "A27",
+      "key": "concept:quantum-uncertainty",
+      "type": "concept",
+      "id": "quantum-uncertainty",
+      "name": "海森堡不確定性原理",
+      "src": "assets/concept-diagrams/quantum-uncertainty.svg",
+      "thumb": null,
+      "request": "assets/concept-diagrams/quantum-uncertainty.svg",
+      "href": "quantum.html#concept-uncertainty",
+      "credit": "原創圖解・非實拍",
+      "source": null,
+      "license": null,
+      "hasFallback": false,
+      "expectedMessage": "預覽載入失敗，仍可查看觀念",
+      "testedWidths": [
+        1363,
+        390,
+        320
+      ],
+      "status": "silent-error-confirmed-await-independent-patch-review",
+      "evidence": {
+        "group": "I18",
+        "run": 51501797857,
+        "artifacts": [
+          17734550888,
+          17734177574,
+          17732374335
+        ],
+        "baseline": "0a7f82de1b9dccdc6d72e503af8ffa56802ab5ad",
+        "qa": "4b2005191ea90a532fcfaa69614c9c87946fa55d"
+      }
+    },
+    {
+      "batch": "A27",
+      "key": "concept:quantum-schrodinger-equation",
+      "type": "concept",
+      "id": "quantum-schrodinger-equation",
+      "name": "薛丁格方程",
+      "src": "assets/concept-diagrams/quantum-schrodinger-equation.svg",
+      "thumb": null,
+      "request": "assets/concept-diagrams/quantum-schrodinger-equation.svg",
+      "href": "quantum.html#concept-schrodinger-equation",
+      "credit": "原創圖解・非實拍",
+      "source": null,
+      "license": null,
+      "hasFallback": false,
+      "expectedMessage": "預覽載入失敗，仍可查看觀念",
+      "testedWidths": [
+        1363,
+        390,
+        320
+      ],
+      "status": "silent-error-confirmed-await-independent-patch-review",
+      "evidence": {
+        "group": "I18",
+        "run": 51501797857,
+        "artifacts": [
+          17734550888,
+          17734177574,
+          17732374335
+        ],
+        "baseline": "0a7f82de1b9dccdc6d72e503af8ffa56802ab5ad",
+        "qa": "4b2005191ea90a532fcfaa69614c9c87946fa55d"
+      }
+    },
+    {
+      "batch": "A27",
+      "key": "concept:quantum-hamiltonian",
+      "type": "concept",
+      "id": "quantum-hamiltonian",
+      "name": "哈密頓算符",
+      "src": "assets/concept-diagrams/quantum-hamiltonian.svg",
+      "thumb": null,
+      "request": "assets/concept-diagrams/quantum-hamiltonian.svg",
+      "href": "quantum.html#concept-hamiltonian",
+      "credit": "原創圖解・非實拍",
+      "source": null,
+      "license": null,
+      "hasFallback": false,
+      "expectedMessage": "預覽載入失敗，仍可查看觀念",
+      "testedWidths": [
+        1363,
+        390,
+        320
+      ],
+      "status": "silent-error-confirmed-await-independent-patch-review",
+      "evidence": {
+        "group": "I18",
+        "run": 51501797857,
+        "artifacts": [
+          17734550888,
+          17734177574,
+          17732374335
+        ],
+        "baseline": "0a7f82de1b9dccdc6d72e503af8ffa56802ab5ad",
+        "qa": "4b2005191ea90a532fcfaa69614c9c87946fa55d"
+      }
+    },
+    {
+      "batch": "A27",
+      "key": "concept:quantum-stationary-state",
+      "type": "concept",
+      "id": "quantum-stationary-state",
+      "name": "定態",
+      "src": "assets/concept-diagrams/quantum-stationary-state.svg",
+      "thumb": null,
+      "request": "assets/concept-diagrams/quantum-stationary-state.svg",
+      "href": "quantum.html#concept-stationary-state",
+      "credit": "原創圖解・非實拍",
+      "source": null,
+      "license": null,
+      "hasFallback": false,
+      "expectedMessage": "預覽載入失敗，仍可查看觀念",
+      "testedWidths": [
+        1363,
+        390,
+        320
+      ],
+      "status": "silent-error-confirmed-await-independent-patch-review",
+      "evidence": {
+        "group": "I18",
+        "run": 51501797857,
+        "artifacts": [
+          17734550888,
+          17734177574,
+          17732374335
+        ],
+        "baseline": "0a7f82de1b9dccdc6d72e503af8ffa56802ab5ad",
+        "qa": "4b2005191ea90a532fcfaa69614c9c87946fa55d"
+      }
+    },
+    {
+      "batch": "A27",
+      "key": "concept:quantum-energy-levels",
+      "type": "concept",
+      "id": "quantum-energy-levels",
+      "name": "離散能階",
+      "src": "assets/concept-diagrams/quantum-energy-levels.svg",
+      "thumb": null,
+      "request": "assets/concept-diagrams/quantum-energy-levels.svg",
+      "href": "quantum.html#concept-energy-levels",
+      "credit": "原創圖解・非實拍",
+      "source": null,
+      "license": null,
+      "hasFallback": false,
+      "expectedMessage": "預覽載入失敗，仍可查看觀念",
+      "testedWidths": [
+        1363,
+        390,
+        320
+      ],
+      "status": "silent-error-confirmed-await-independent-patch-review",
+      "evidence": {
+        "group": "I18",
+        "run": 51501797857,
+        "artifacts": [
+          17734550888,
+          17734177574,
+          17732374335
+        ],
+        "baseline": "0a7f82de1b9dccdc6d72e503af8ffa56802ab5ad",
+        "qa": "4b2005191ea90a532fcfaa69614c9c87946fa55d"
+      }
+    },
+    {
+      "batch": "A27",
+      "key": "concept:quantum-infinite-well",
+      "type": "concept",
+      "id": "quantum-infinite-well",
+      "name": "無限深位能井",
+      "src": "assets/concept-diagrams/quantum-infinite-well.svg",
+      "thumb": null,
+      "request": "assets/concept-diagrams/quantum-infinite-well.svg",
+      "href": "quantum.html#concept-infinite-well",
+      "credit": "原創圖解・非實拍",
+      "source": null,
+      "license": null,
+      "hasFallback": false,
+      "expectedMessage": "預覽載入失敗，仍可查看觀念",
+      "testedWidths": [
+        1363,
+        390,
+        320
+      ],
+      "status": "silent-error-confirmed-await-independent-patch-review",
+      "evidence": {
+        "group": "I18",
+        "run": 51501797857,
+        "artifacts": [
+          17734550888,
+          17734177574,
+          17732374335
+        ],
+        "baseline": "0a7f82de1b9dccdc6d72e503af8ffa56802ab5ad",
+        "qa": "4b2005191ea90a532fcfaa69614c9c87946fa55d"
+      }
+    },
+    {
+      "batch": "A27",
+      "key": "concept:quantum-finite-well",
+      "type": "concept",
+      "id": "quantum-finite-well",
+      "name": "有限深位能井",
+      "src": "assets/concept-diagrams/quantum-finite-well.svg",
+      "thumb": null,
+      "request": "assets/concept-diagrams/quantum-finite-well.svg",
+      "href": "quantum.html#concept-finite-well",
+      "credit": "原創圖解・非實拍",
+      "source": null,
+      "license": null,
+      "hasFallback": false,
+      "expectedMessage": "預覽載入失敗，仍可查看觀念",
+      "testedWidths": [
+        1363,
+        390,
+        320
+      ],
+      "status": "silent-error-confirmed-await-independent-patch-review",
+      "evidence": {
+        "group": "I18",
+        "run": 51501797857,
+        "artifacts": [
+          17734550888,
+          17734177574,
+          17732374335
+        ],
+        "baseline": "0a7f82de1b9dccdc6d72e503af8ffa56802ab5ad",
+        "qa": "4b2005191ea90a532fcfaa69614c9c87946fa55d"
+      }
+    },
+    {
+      "batch": "A27",
+      "key": "concept:quantum-potential-barrier",
+      "type": "concept",
+      "id": "quantum-potential-barrier",
+      "name": "位能障壁",
+      "src": "assets/concept-diagrams/quantum-potential-barrier.svg",
+      "thumb": null,
+      "request": "assets/concept-diagrams/quantum-potential-barrier.svg",
+      "href": "quantum.html#concept-potential-barrier",
+      "credit": "原創圖解・非實拍",
+      "source": null,
+      "license": null,
+      "hasFallback": false,
+      "expectedMessage": "預覽載入失敗，仍可查看觀念",
+      "testedWidths": [
+        1363,
+        390,
+        320
+      ],
+      "status": "silent-error-confirmed-await-independent-patch-review",
+      "evidence": {
+        "group": "I18",
+        "run": 51501797857,
+        "artifacts": [
+          17734550888,
+          17734177574,
+          17732374335
+        ],
+        "baseline": "0a7f82de1b9dccdc6d72e503af8ffa56802ab5ad",
+        "qa": "4b2005191ea90a532fcfaa69614c9c87946fa55d"
+      }
+    },
+    {
+      "batch": "B20",
+      "key": "concept:quantum-boundary-matching",
+      "type": "concept",
+      "id": "quantum-boundary-matching",
+      "name": "邊界條件",
+      "src": "assets/concept-diagrams/quantum-boundary-matching.svg",
+      "thumb": null,
+      "request": "assets/concept-diagrams/quantum-boundary-matching.svg",
+      "href": "quantum.html#concept-boundary-matching",
+      "credit": "原創圖解・非實拍",
+      "source": null,
+      "license": null,
+      "hasFallback": false,
+      "expectedMessage": "預覽載入失敗，仍可查看觀念",
+      "testedWidths": [
+        1363,
+        390,
+        320
+      ],
+      "status": "silent-error-confirmed-await-independent-patch-review",
+      "evidence": {
+        "group": "J8",
+        "run": 51502670757,
+        "artifacts": [
+          17735025268,
+          17734825613,
+          17733578415
+        ],
+        "baseline": "0a7f82de1b9dccdc6d72e503af8ffa56802ab5ad",
+        "qa": "f7e7344802b096503976a5acc4db4a45f4edbcba"
+      }
+    },
+    {
+      "batch": "B20",
+      "key": "concept:quantum-probability-current",
+      "type": "concept",
+      "id": "quantum-probability-current",
+      "name": "機率流",
+      "src": "assets/concept-diagrams/quantum-probability-current.svg",
+      "thumb": null,
+      "request": "assets/concept-diagrams/quantum-probability-current.svg",
+      "href": "quantum.html#concept-probability-current",
+      "credit": "原創圖解・非實拍",
+      "source": null,
+      "license": null,
+      "hasFallback": false,
+      "expectedMessage": "預覽載入失敗，仍可查看觀念",
+      "testedWidths": [
+        1363,
+        390,
+        320
+      ],
+      "status": "silent-error-confirmed-await-independent-patch-review",
+      "evidence": {
+        "group": "J8",
+        "run": 51502670757,
+        "artifacts": [
+          17735025268,
+          17734825613,
+          17733578415
+        ],
+        "baseline": "0a7f82de1b9dccdc6d72e503af8ffa56802ab5ad",
+        "qa": "f7e7344802b096503976a5acc4db4a45f4edbcba"
+      }
+    },
+    {
+      "batch": "B20",
+      "key": "concept:quantum-tunneling",
+      "type": "concept",
+      "id": "quantum-tunneling",
+      "name": "量子穿隧",
+      "src": "assets/concept-diagrams/quantum-tunneling.svg",
+      "thumb": null,
+      "request": "assets/concept-diagrams/quantum-tunneling.svg",
+      "href": "quantum.html#concept-tunneling",
+      "credit": "原創圖解・非實拍",
+      "source": null,
+      "license": null,
+      "hasFallback": false,
+      "expectedMessage": "預覽載入失敗，仍可查看觀念",
+      "testedWidths": [
+        1363,
+        390,
+        320
+      ],
+      "status": "silent-error-confirmed-await-independent-patch-review",
+      "evidence": {
+        "group": "J8",
+        "run": 51502670757,
+        "artifacts": [
+          17735025268,
+          17734825613,
+          17733578415
+        ],
+        "baseline": "0a7f82de1b9dccdc6d72e503af8ffa56802ab5ad",
+        "qa": "f7e7344802b096503976a5acc4db4a45f4edbcba"
+      }
+    },
+    {
+      "batch": "B20",
+      "key": "concept:quantum-harmonic-oscillator",
+      "type": "concept",
+      "id": "quantum-harmonic-oscillator",
+      "name": "量子簡諧振子",
+      "src": "assets/concept-diagrams/quantum-harmonic-oscillator.svg",
+      "thumb": null,
+      "request": "assets/concept-diagrams/quantum-harmonic-oscillator.svg",
+      "href": "quantum.html#concept-harmonic-oscillator",
+      "credit": "原創圖解・非實拍",
+      "source": null,
+      "license": null,
+      "hasFallback": false,
+      "expectedMessage": "預覽載入失敗，仍可查看觀念",
+      "testedWidths": [
+        1363,
+        390,
+        320
+      ],
+      "status": "silent-error-confirmed-await-independent-patch-review",
+      "evidence": {
+        "group": "J8",
+        "run": 51502670757,
+        "artifacts": [
+          17735025268,
+          17734825613,
+          17733578415
+        ],
+        "baseline": "0a7f82de1b9dccdc6d72e503af8ffa56802ab5ad",
+        "qa": "f7e7344802b096503976a5acc4db4a45f4edbcba"
+      }
+    },
+    {
+      "batch": "B20",
+      "key": "concept:quantum-spin",
+      "type": "concept",
+      "id": "quantum-spin",
+      "name": "自旋",
+      "src": "assets/concept-diagrams/quantum-spin.svg",
+      "thumb": null,
+      "request": "assets/concept-diagrams/quantum-spin.svg",
+      "href": "quantum.html#concept-spin",
+      "credit": "原創圖解・非實拍",
+      "source": null,
+      "license": null,
+      "hasFallback": false,
+      "expectedMessage": "預覽載入失敗，仍可查看觀念",
+      "testedWidths": [
+        1363,
+        390,
+        320
+      ],
+      "status": "silent-error-confirmed-await-independent-patch-review",
+      "evidence": {
+        "group": "J8",
+        "run": 51502670757,
+        "artifacts": [
+          17735025268,
+          17734825613,
+          17733578415
+        ],
+        "baseline": "0a7f82de1b9dccdc6d72e503af8ffa56802ab5ad",
+        "qa": "f7e7344802b096503976a5acc4db4a45f4edbcba"
+      }
+    },
+    {
+      "batch": "B20",
+      "key": "concept:quantum-stern-gerlach",
+      "type": "concept",
+      "id": "quantum-stern-gerlach",
+      "name": "史登－革拉赫實驗",
+      "src": "assets/concept-diagrams/quantum-stern-gerlach.svg",
+      "thumb": null,
+      "request": "assets/concept-diagrams/quantum-stern-gerlach.svg",
+      "href": "quantum.html#concept-stern-gerlach",
+      "credit": "原創圖解・非實拍",
+      "source": null,
+      "license": null,
+      "hasFallback": false,
+      "expectedMessage": "預覽載入失敗，仍可查看觀念",
+      "testedWidths": [
+        1363,
+        390,
+        320
+      ],
+      "status": "silent-error-confirmed-await-independent-patch-review",
+      "evidence": {
+        "group": "J8",
+        "run": 51502670757,
+        "artifacts": [
+          17735025268,
+          17734825613,
+          17733578415
+        ],
+        "baseline": "0a7f82de1b9dccdc6d72e503af8ffa56802ab5ad",
+        "qa": "f7e7344802b096503976a5acc4db4a45f4edbcba"
+      }
+    },
+    {
+      "batch": "B20",
+      "key": "concept:quantum-qubit",
+      "type": "concept",
+      "id": "quantum-qubit",
+      "name": "量子位元",
+      "src": "assets/concept-diagrams/quantum-qubit.svg",
+      "thumb": null,
+      "request": "assets/concept-diagrams/quantum-qubit.svg",
+      "href": "quantum.html#concept-qubit",
+      "credit": "原創圖解・非實拍",
+      "source": null,
+      "license": null,
+      "hasFallback": false,
+      "expectedMessage": "預覽載入失敗，仍可查看觀念",
+      "testedWidths": [
+        1363,
+        390,
+        320
+      ],
+      "status": "silent-error-confirmed-await-independent-patch-review",
+      "evidence": {
+        "group": "J8",
+        "run": 51502670757,
+        "artifacts": [
+          17735025268,
+          17734825613,
+          17733578415
+        ],
+        "baseline": "0a7f82de1b9dccdc6d72e503af8ffa56802ab5ad",
+        "qa": "f7e7344802b096503976a5acc4db4a45f4edbcba"
+      }
+    },
+    {
+      "batch": "B20",
+      "key": "concept:quantum-entanglement",
+      "type": "concept",
+      "id": "quantum-entanglement",
+      "name": "量子糾纏",
+      "src": "assets/concept-diagrams/quantum-entanglement.svg",
+      "thumb": null,
+      "request": "assets/concept-diagrams/quantum-entanglement.svg",
+      "href": "quantum.html#concept-entanglement",
+      "credit": "原創圖解・非實拍",
+      "source": null,
+      "license": null,
+      "hasFallback": false,
+      "expectedMessage": "預覽載入失敗，仍可查看觀念",
+      "testedWidths": [
+        1363,
+        390,
+        320
+      ],
+      "status": "silent-error-confirmed-await-independent-patch-review",
+      "evidence": {
+        "group": "J8",
+        "run": 51502670757,
+        "artifacts": [
+          17735025268,
+          17734825613,
+          17733578415
+        ],
+        "baseline": "0a7f82de1b9dccdc6d72e503af8ffa56802ab5ad",
+        "qa": "f7e7344802b096503976a5acc4db4a45f4edbcba"
+      }
+    },
+    {
+      "batch": "B20",
+      "key": "article:ecosystem-lake-waterline.html",
+      "type": "article",
+      "id": "ecosystem-lake-waterline.html",
+      "name": "湖泊與池塘：沿著水面線找生物",
+      "src": "assets/eco-lake.webp",
+      "thumb": null,
+      "request": "assets/eco-lake.webp",
+      "href": "ecosystem-lake-waterline.html",
+      "credit": "實拍：Tslai",
+      "source": "https://commons.wikimedia.org/wiki/File:9025_-_Menghuan_Pond_Important_Wetland_1.jpg",
+      "license": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "hasFallback": false,
+      "expectedMessage": "預覽載入失敗，仍可閱讀文章",
+      "testedWidths": [
+        1363,
+        390,
+        320
+      ],
+      "status": "silent-error-confirmed-await-independent-patch-review",
+      "evidence": {
+        "group": "Earliest3",
+        "run": 51487696760,
+        "artifacts": [
+          17728112693
+        ],
+        "baseline": null,
+        "qa": null
+      }
+    },
+    {
+      "batch": "B20",
+      "key": "article:ecosystem-pond-birds.html",
+      "type": "article",
+      "id": "ecosystem-pond-birds.html",
+      "name": "池塘岸邊，怎麼分辨游過的鳥？",
+      "src": "assets/eco-pond-lily.webp",
+      "thumb": null,
+      "request": "assets/eco-pond-lily.webp",
+      "href": "ecosystem-pond-birds.html",
+      "credit": "實拍：lienyuan lee",
+      "source": "https://commons.wikimedia.org/wiki/File:Yellow_Water_Lily_(Nuphar_shimadai_Hayata)_%E5%8F%B0%E7%81%A3%E8%90%8D%E8%93%AC%E8%8D%89_-_panoramio.jpg",
+      "license": "https://creativecommons.org/licenses/by/3.0/",
+      "hasFallback": false,
+      "expectedMessage": "預覽載入失敗，仍可閱讀文章",
+      "testedWidths": [
+        1363,
+        390,
+        320
+      ],
+      "status": "silent-error-confirmed-await-independent-patch-review",
+      "evidence": {
+        "group": "Earliest3",
+        "run": 51487696760,
+        "artifacts": [
+          17728112693
+        ],
+        "baseline": null,
+        "qa": null
+      }
+    },
+    {
+      "batch": "B20",
+      "key": "article:quantum-double-slit.html",
+      "type": "article",
+      "id": "quantum-double-slit.html",
+      "name": "電子一顆顆抵達，為什麼最後有條紋？",
+      "src": "assets/quantum-tonomura.jpg",
+      "thumb": null,
+      "request": "assets/quantum-tonomura.jpg",
+      "href": "quantum-double-slit.html",
+      "credit": "實拍：外村彰與 Belsazar",
+      "source": "https://commons.wikimedia.org/wiki/File:Double-slit_experiment_results_Tonomura_four.jpg",
+      "license": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "hasFallback": false,
+      "expectedMessage": "預覽載入失敗，仍可閱讀文章",
+      "testedWidths": [
+        1363,
+        390,
+        320
+      ],
+      "status": "silent-error-confirmed-await-independent-patch-review",
+      "evidence": {
+        "group": "Earliest3",
+        "run": 51487696760,
+        "artifacts": [
+          17728112693
+        ],
+        "baseline": null,
+        "qa": null
+      }
+    },
+    {
+      "batch": "B20",
+      "key": "card:vivipary",
+      "type": "card",
+      "id": "vivipary",
+      "name": "胎生苗",
+      "src": "assets/eco-kandelia-propagules.webp",
+      "thumb": "assets/search-thumbs/eco-kandelia-propagules.webp",
+      "request": "assets/search-thumbs/eco-kandelia-propagules.webp",
+      "href": "articles.html?content=card&card=vivipary#found-card-vivipary",
+      "credit": "實拍：Anonymous Powered · CC BY 3.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Kandelia_obovata_Propagules.jpg",
+      "license": "https://creativecommons.org/licenses/by/3.0/",
+      "hasFallback": false,
+      "expectedMessage": "預覽載入失敗，仍可查看知識卡",
+      "testedWidths": [
+        1363,
+        390,
+        320
+      ],
+      "status": "silent-error-confirmed-await-independent-patch-review",
+      "evidence": {
+        "group": "K10",
+        "run": 51503128417,
+        "artifacts": [
+          17734581033,
+          17734458824,
+          17732649822
+        ],
+        "baseline": "ce99563e95232693f15d88e16e2cf1466162aef7",
+        "qa": "c7c389075cee916b57d38d2583d464f95422c26d"
+      }
+    },
+    {
+      "batch": "B20",
+      "key": "card:moon-phase",
+      "type": "card",
+      "id": "moon-phase",
+      "name": "月相",
+      "src": "assets/card-moon-phases.webp",
+      "thumb": "assets/search-thumbs/card-moon-phases.webp",
+      "request": "assets/search-thumbs/card-moon-phases.webp",
+      "href": "articles.html?content=card&card=moon-phase#found-card-moon-phase",
+      "credit": "實拍：Jessie Eastland · CC BY-SA 4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Two_Lunar_Phases.jpg",
+      "license": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "hasFallback": false,
+      "expectedMessage": "預覽載入失敗，仍可查看知識卡",
+      "testedWidths": [
+        1363,
+        390,
+        320
+      ],
+      "status": "silent-error-confirmed-await-independent-patch-review",
+      "evidence": {
+        "group": "K10",
+        "run": 51503128417,
+        "artifacts": [
+          17734581033,
+          17734458824,
+          17732649822
+        ],
+        "baseline": "ce99563e95232693f15d88e16e2cf1466162aef7",
+        "qa": "c7c389075cee916b57d38d2583d464f95422c26d"
+      }
+    },
+    {
+      "batch": "B20",
+      "key": "card:marine-snow",
+      "type": "card",
+      "id": "marine-snow",
+      "name": "海雪",
+      "src": "assets/card-marine-snow.webp",
+      "thumb": "assets/search-thumbs/card-marine-snow.webp",
+      "request": "assets/search-thumbs/card-marine-snow.webp",
+      "href": "articles.html?content=card&card=marine-snow#found-card-marine-snow",
+      "credit": "實拍：Saskia Rühl、Klas Ove Möller · CC BY 4.0",
+      "source": "https://plymsea.ac.uk/id/eprint/10198/1/1-s2.0-S0272771424001550-main.pdf#page=10",
+      "license": "https://creativecommons.org/licenses/by/4.0/",
+      "hasFallback": false,
+      "expectedMessage": "預覽載入失敗，仍可查看知識卡",
+      "testedWidths": [
+        1363,
+        390,
+        320
+      ],
+      "status": "silent-error-confirmed-await-independent-patch-review",
+      "evidence": {
+        "group": "K10",
+        "run": 51503128417,
+        "artifacts": [
+          17734581033,
+          17734458824,
+          17732649822
+        ],
+        "baseline": "ce99563e95232693f15d88e16e2cf1466162aef7",
+        "qa": "c7c389075cee916b57d38d2583d464f95422c26d"
+      }
+    },
+    {
+      "batch": "B20",
+      "key": "card:atomic-clock",
+      "type": "card",
+      "id": "atomic-clock",
+      "name": "原子鐘",
+      "src": "assets/card-nist-f2.webp",
+      "thumb": "assets/search-thumbs/card-nist-f2.webp",
+      "request": "assets/search-thumbs/card-nist-f2.webp",
+      "href": "articles.html?content=card&card=atomic-clock#found-card-atomic-clock",
+      "credit": "實拍：NIST · NIST 公開資訊使用說明",
+      "source": "https://www.nist.gov/image/f2atomicclockjpg",
+      "license": "https://www.nist.gov/copyrights-disclaimers",
+      "hasFallback": false,
+      "expectedMessage": "預覽載入失敗，仍可查看知識卡",
+      "testedWidths": [
+        1363,
+        390,
+        320
+      ],
+      "status": "silent-error-confirmed-await-independent-patch-review",
+      "evidence": {
+        "group": "K10",
+        "run": 51503128417,
+        "artifacts": [
+          17734581033,
+          17734458824,
+          17732649822
+        ],
+        "baseline": "ce99563e95232693f15d88e16e2cf1466162aef7",
+        "qa": "c7c389075cee916b57d38d2583d464f95422c26d"
+      }
+    },
+    {
+      "batch": "B20",
+      "key": "card:antenna-array",
+      "type": "card",
+      "id": "antenna-array",
+      "name": "天線陣列",
+      "src": "assets/card-alma-array.webp",
+      "thumb": "assets/search-thumbs/card-alma-array.webp",
+      "request": "assets/search-thumbs/card-alma-array.webp",
+      "href": "articles.html?content=card&card=antenna-array#found-card-antenna-array",
+      "credit": "實拍：ESO · CC BY 4.0",
+      "source": "https://www.eso.org/public/images/ann23013d/",
+      "license": "https://creativecommons.org/licenses/by/4.0/",
+      "hasFallback": false,
+      "expectedMessage": "預覽載入失敗，仍可查看知識卡",
+      "testedWidths": [
+        1363,
+        390,
+        320
+      ],
+      "status": "silent-error-confirmed-await-independent-patch-review",
+      "evidence": {
+        "group": "K10",
+        "run": 51503128417,
+        "artifacts": [
+          17734581033,
+          17734458824,
+          17732649822
+        ],
+        "baseline": "ce99563e95232693f15d88e16e2cf1466162aef7",
+        "qa": "c7c389075cee916b57d38d2583d464f95422c26d"
+      }
+    },
+    {
+      "batch": "B20",
+      "key": "card:treeline",
+      "type": "card",
+      "id": "treeline",
+      "name": "林線",
+      "src": "assets/card-xueshan-treeline.webp",
+      "thumb": "assets/search-thumbs/card-xueshan-treeline.webp",
+      "request": "assets/search-thumbs/card-xueshan-treeline.webp",
+      "href": "articles.html?content=card&card=treeline#found-card-treeline",
+      "credit": "實拍：GemLee · CC BY-SA 4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Forest_Line_at_Mt._Sylvia_,GemLee.jpg",
+      "license": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "hasFallback": false,
+      "expectedMessage": "預覽載入失敗，仍可查看知識卡",
+      "testedWidths": [
+        1363,
+        390,
+        320
+      ],
+      "status": "silent-error-confirmed-await-independent-patch-review",
+      "evidence": {
+        "group": "K10",
+        "run": 51503128417,
+        "artifacts": [
+          17734581033,
+          17734458824,
+          17732649822
+        ],
+        "baseline": "ce99563e95232693f15d88e16e2cf1466162aef7",
+        "qa": "c7c389075cee916b57d38d2583d464f95422c26d"
+      }
+    },
+    {
+      "batch": "B20",
+      "key": "card:coral-bleaching",
+      "type": "card",
+      "id": "coral-bleaching",
+      "name": "珊瑚白化",
+      "src": "assets/card-coral-bleaching.webp",
+      "thumb": "assets/search-thumbs/card-coral-bleaching.webp",
+      "request": "assets/search-thumbs/card-coral-bleaching.webp",
+      "href": "articles.html?content=card&card=coral-bleaching#found-card-coral-bleaching",
+      "credit": "實拍：Matt Kieffer · CC BY-SA 2.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Partially_bleached_hard_and_soft_corals_on_Molasses_Reef_(15274978947).jpg",
+      "license": "https://creativecommons.org/licenses/by-sa/2.0/",
+      "hasFallback": false,
+      "expectedMessage": "預覽載入失敗，仍可查看知識卡",
+      "testedWidths": [
+        1363,
+        390,
+        320
+      ],
+      "status": "silent-error-confirmed-await-independent-patch-review",
+      "evidence": {
+        "group": "K10",
+        "run": 51503128417,
+        "artifacts": [
+          17734581033,
+          17734458824,
+          17732649822
+        ],
+        "baseline": "ce99563e95232693f15d88e16e2cf1466162aef7",
+        "qa": "c7c389075cee916b57d38d2583d464f95422c26d"
+      }
+    },
+    {
+      "batch": "B20",
+      "key": "card:tide-pool",
+      "type": "card",
+      "id": "tide-pool",
+      "name": "潮池",
+      "src": "assets/eco-shore-pools.webp",
+      "thumb": "assets/search-thumbs/eco-shore-pools.webp",
+      "request": "assets/search-thumbs/eco-shore-pools.webp",
+      "href": "articles.html?content=card&card=tide-pool#found-card-tide-pool",
+      "credit": "實拍：氏子 · CC BY-SA 4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:%E5%92%8C%E5%B9%B3%E5%B3%B6%E5%85%AC%E5%9C%92%E6%BD%AE%E9%96%93%E5%B8%B6.jpg",
+      "license": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "hasFallback": false,
+      "expectedMessage": "預覽載入失敗，仍可查看知識卡",
+      "testedWidths": [
+        1363,
+        390,
+        320
+      ],
+      "status": "silent-error-confirmed-await-independent-patch-review",
+      "evidence": {
+        "group": "K10",
+        "run": 51503128417,
+        "artifacts": [
+          17734581033,
+          17734458824,
+          17732649822
+        ],
+        "baseline": "ce99563e95232693f15d88e16e2cf1466162aef7",
+        "qa": "c7c389075cee916b57d38d2583d464f95422c26d"
+      }
+    },
+    {
+      "batch": "B20",
+      "key": "card:bamboo",
+      "type": "card",
+      "id": "bamboo",
+      "name": "玉山箭竹",
+      "src": "assets/eco-bamboo.webp",
+      "thumb": "assets/search-thumbs/eco-bamboo.webp",
+      "request": "assets/search-thumbs/eco-bamboo.webp",
+      "href": "articles.html?content=card&card=bamboo#found-card-bamboo",
+      "credit": "實拍：Cheng-Tao Lin · CC BY 4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Yushania_niitakayamensis_leaves.jpg",
+      "license": "https://creativecommons.org/licenses/by/4.0/",
+      "hasFallback": false,
+      "expectedMessage": "預覽載入失敗，仍可查看知識卡",
+      "testedWidths": [
+        1363,
+        390,
+        320
+      ],
+      "status": "silent-error-confirmed-await-independent-patch-review",
+      "evidence": {
+        "group": "L18",
+        "run": 51503125155,
+        "artifacts": [
+          17734791034,
+          17734213335,
+          17734153695
+        ],
+        "baseline": "ce99563e95232693f15d88e16e2cf1466162aef7",
+        "qa": "f8c4b8d5a00a2a9155af3aab53e7341fe735f451"
+      }
+    },
+    {
+      "batch": "C20",
+      "key": "card:bird",
+      "type": "card",
+      "id": "bird",
+      "name": "金翼白眉",
+      "src": "assets/eco-alpine-bird.webp",
+      "thumb": "assets/search-thumbs/eco-alpine-bird.webp",
+      "request": "assets/search-thumbs/eco-alpine-bird.webp",
+      "href": "articles.html?content=card&card=bird#found-card-bird",
+      "credit": "實拍：Charles Lam · CC BY-SA 2.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Trochalopteron_morrisonianum_-Taiwan-8.jpg",
+      "license": "https://creativecommons.org/licenses/by-sa/2.0/",
+      "hasFallback": false,
+      "expectedMessage": "預覽載入失敗，仍可查看知識卡",
+      "testedWidths": [
+        1363,
+        390,
+        320
+      ],
+      "status": "silent-error-confirmed-await-independent-patch-review",
+      "evidence": {
+        "group": "L18",
+        "run": 51503125155,
+        "artifacts": [
+          17734791034,
+          17734213335,
+          17734153695
+        ],
+        "baseline": "ce99563e95232693f15d88e16e2cf1466162aef7",
+        "qa": "f8c4b8d5a00a2a9155af3aab53e7341fe735f451"
+      }
+    },
+    {
+      "batch": "C20",
+      "key": "card:roots",
+      "type": "card",
+      "id": "roots",
+      "name": "呼吸根",
+      "src": "assets/eco-breathing-roots.webp",
+      "thumb": "assets/search-thumbs/eco-breathing-roots.webp",
+      "request": "assets/search-thumbs/eco-breathing-roots.webp",
+      "href": "articles.html?content=card&card=roots#found-card-roots",
+      "credit": "實拍：Sirajum Munir Galib · CC BY-SA 4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Breathing_roots_of_Mangrove_forest.jpg",
+      "license": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "hasFallback": false,
+      "expectedMessage": "預覽載入失敗，仍可查看知識卡",
+      "testedWidths": [
+        1363,
+        390,
+        320
+      ],
+      "status": "silent-error-confirmed-await-independent-patch-review",
+      "evidence": {
+        "group": "L18",
+        "run": 51503125155,
+        "artifacts": [
+          17734791034,
+          17734213335,
+          17734153695
+        ],
+        "baseline": "ce99563e95232693f15d88e16e2cf1466162aef7",
+        "qa": "f8c4b8d5a00a2a9155af3aab53e7341fe735f451"
+      }
+    },
+    {
+      "batch": "C20",
+      "key": "card:lunar-regolith",
+      "type": "card",
+      "id": "lunar-regolith",
+      "name": "月壤",
+      "src": "assets/research-soil.jpg",
+      "thumb": "assets/search-thumbs/research-soil.webp",
+      "request": "assets/search-thumbs/research-soil.webp",
+      "href": "articles.html?content=card&card=lunar-regolith#found-card-lunar-regolith",
+      "credit": "實拍：Apollo 17 Crew / NASA · NASA 影像使用指引",
+      "source": "https://science.nasa.gov/image-article/apod-2001-may-23-strange-orange-soil-on-the-moon/",
+      "license": "https://www.nasa.gov/nasa-brand-center/images-and-media/",
+      "hasFallback": false,
+      "expectedMessage": "預覽載入失敗，仍可查看知識卡",
+      "testedWidths": [
+        1363,
+        390,
+        320
+      ],
+      "status": "silent-error-confirmed-await-independent-patch-review",
+      "evidence": {
+        "group": "L18",
+        "run": 51503125155,
+        "artifacts": [
+          17734791034,
+          17734213335,
+          17734153695
+        ],
+        "baseline": "ce99563e95232693f15d88e16e2cf1466162aef7",
+        "qa": "f8c4b8d5a00a2a9155af3aab53e7341fe735f451"
+      }
+    },
+    {
+      "batch": "C20",
+      "key": "card:natural-enemies",
+      "type": "card",
+      "id": "natural-enemies",
+      "name": "天敵",
+      "src": "assets/pesticide-parasitoid.jpg",
+      "thumb": "assets/search-thumbs/pesticide-parasitoid.webp",
+      "request": "assets/search-thumbs/pesticide-parasitoid.webp",
+      "href": "articles.html?content=card&card=natural-enemies#found-card-natural-enemies",
+      "credit": "實拍：Lcstrite · CC0 1.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Tomato_Hornworm_with_parasitic_wasp_cocoons.jpg",
+      "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "hasFallback": false,
+      "expectedMessage": "預覽載入失敗，仍可查看知識卡",
+      "testedWidths": [
+        1363,
+        390,
+        320
+      ],
+      "status": "silent-error-confirmed-await-independent-patch-review",
+      "evidence": {
+        "group": "L18",
+        "run": 51503125155,
+        "artifacts": [
+          17734791034,
+          17734213335,
+          17734153695
+        ],
+        "baseline": "ce99563e95232693f15d88e16e2cf1466162aef7",
+        "qa": "f8c4b8d5a00a2a9155af3aab53e7341fe735f451"
+      }
+    },
+    {
+      "batch": "C20",
+      "key": "card:caddisfly-case",
+      "type": "card",
+      "id": "caddisfly-case",
+      "name": "護管",
+      "src": "assets/freshwater-caddis-usgs.jpg",
+      "thumb": "assets/search-thumbs/freshwater-caddis-usgs.webp",
+      "request": "assets/search-thumbs/freshwater-caddis-usgs.webp",
+      "href": "articles.html?content=card&card=caddisfly-case#found-card-caddisfly-case",
+      "credit": "實拍：美國地質調查局（USGS） · Public Domain",
+      "source": "https://www.usgs.gov/media/images/caddisfly-larva-limnephilus-sp",
+      "license": "https://www.usgs.gov/media/images/caddisfly-larva-limnephilus-sp",
+      "hasFallback": false,
+      "expectedMessage": "預覽載入失敗，仍可查看知識卡",
+      "testedWidths": [
+        1363,
+        390,
+        320
+      ],
+      "status": "silent-error-confirmed-await-independent-patch-review",
+      "evidence": {
+        "group": "L18",
+        "run": 51503125155,
+        "artifacts": [
+          17734791034,
+          17734213335,
+          17734153695
+        ],
+        "baseline": "ce99563e95232693f15d88e16e2cf1466162aef7",
+        "qa": "f8c4b8d5a00a2a9155af3aab53e7341fe735f451"
+      }
+    },
+    {
+      "batch": "C20",
+      "key": "card:soft-coral",
+      "type": "card",
+      "id": "soft-coral",
+      "name": "軟珊瑚",
+      "src": "assets/eco-soft-coral.webp",
+      "thumb": "assets/search-thumbs/eco-soft-coral.webp",
+      "request": "assets/search-thumbs/eco-soft-coral.webp",
+      "href": "articles.html?content=card&card=soft-coral#found-card-soft-coral",
+      "credit": "實拍：高國維 · CC BY-SA 4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:墾丁獨立礁的海雞冠.jpg",
+      "license": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "hasFallback": false,
+      "expectedMessage": "預覽載入失敗，仍可查看知識卡",
+      "testedWidths": [
+        1363,
+        390,
+        320
+      ],
+      "status": "silent-error-confirmed-await-independent-patch-review",
+      "evidence": {
+        "group": "M18",
+        "run": 51503243335,
+        "artifacts": [
+          17734931871,
+          17734811102,
+          17734158787
+        ],
+        "baseline": "ce99563e95232693f15d88e16e2cf1466162aef7",
+        "qa": "d3776eb57796d493f0d53bc923cbf866663a5954"
+      }
+    },
+    {
+      "batch": "C20",
+      "key": "card:radio-telescope",
+      "type": "card",
+      "id": "radio-telescope",
+      "name": "無線電望遠鏡",
+      "src": "assets/card-radio-telescope.jpg",
+      "thumb": "assets/search-thumbs/card-radio-telescope.webp",
+      "request": "assets/search-thumbs/card-radio-telescope.webp",
+      "href": "articles.html?content=card&card=radio-telescope#found-card-radio-telescope",
+      "credit": "實拍：B. Saxton, NRAO/AUI/NSF · CC BY 3.0",
+      "source": "https://public.nrao.edu/gallery/the-40foot-telescope/",
+      "license": "https://creativecommons.org/licenses/by/3.0/",
+      "hasFallback": false,
+      "expectedMessage": "預覽載入失敗，仍可查看知識卡",
+      "testedWidths": [
+        1363,
+        390,
+        320
+      ],
+      "status": "silent-error-confirmed-await-independent-patch-review",
+      "evidence": {
+        "group": "M18",
+        "run": 51503243335,
+        "artifacts": [
+          17734931871,
+          17734811102,
+          17734158787
+        ],
+        "baseline": "ce99563e95232693f15d88e16e2cf1466162aef7",
+        "qa": "d3776eb57796d493f0d53bc923cbf866663a5954"
+      }
+    },
+    {
+      "batch": "C20",
+      "key": "card:beach-morning-glory",
+      "type": "card",
+      "id": "beach-morning-glory",
+      "name": "馬鞍藤",
+      "src": "assets/eco-dune.webp",
+      "thumb": "assets/search-thumbs/eco-dune.webp",
+      "request": "assets/search-thumbs/eco-dune.webp",
+      "href": "articles.html?content=card&card=beach-morning-glory#found-card-beach-morning-glory",
+      "credit": "實拍：蒹瑜 · CC0 1.0",
+      "source": "https://commons.wikimedia.org/wiki/File:海邊_馬鞍藤_(Ipomoea_pes-caprae).jpg",
+      "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "hasFallback": false,
+      "expectedMessage": "預覽載入失敗，仍可查看知識卡",
+      "testedWidths": [
+        1363,
+        390,
+        320
+      ],
+      "status": "silent-error-confirmed-await-independent-patch-review",
+      "evidence": {
+        "group": "N8",
+        "run": 51503239831,
+        "artifacts": [
+          17734431227,
+          17733364829,
+          17733304620
+        ],
+        "baseline": "ce99563e95232693f15d88e16e2cf1466162aef7",
+        "qa": "b2b24880d76439063997c6c04fbb783657a0350e"
+      }
+    },
+    {
+      "batch": "C20",
+      "key": "card:fabric-blood-stain",
+      "type": "card",
+      "id": "fabric-blood-stain",
+      "name": "布料血跡處理",
+      "src": "assets/card-diagrams/blood-stain-fabric.svg",
+      "thumb": null,
+      "request": "assets/card-diagrams/blood-stain-fabric.svg",
+      "href": "articles.html?content=card&card=fabric-blood-stain#found-card-fabric-blood-stain",
+      "credit": "原創圖解・非實拍",
+      "source": null,
+      "license": null,
+      "hasFallback": false,
+      "expectedMessage": "預覽載入失敗，仍可查看知識卡",
+      "testedWidths": [
+        1363,
+        390,
+        320
+      ],
+      "status": "silent-error-confirmed-await-independent-patch-review",
+      "evidence": {
+        "group": "K10",
+        "run": 51503128417,
+        "artifacts": [
+          17734581033,
+          17734458824,
+          17732649822
+        ],
+        "baseline": "ce99563e95232693f15d88e16e2cf1466162aef7",
+        "qa": "c7c389075cee916b57d38d2583d464f95422c26d"
+      }
+    },
+    {
+      "batch": "C20",
+      "key": "card:bath-itch",
+      "type": "card",
+      "id": "bath-itch",
+      "name": "泡澡後皮膚搔癢",
+      "src": "assets/card-diagrams/bath-itch-timeline.svg",
+      "thumb": null,
+      "request": "assets/card-diagrams/bath-itch-timeline.svg",
+      "href": "articles.html?content=card&card=bath-itch#found-card-bath-itch",
+      "credit": "原創圖解・非實拍",
+      "source": null,
+      "license": null,
+      "hasFallback": false,
+      "expectedMessage": "預覽載入失敗，仍可查看知識卡",
+      "testedWidths": [
+        1363,
+        390,
+        320
+      ],
+      "status": "silent-error-confirmed-await-independent-patch-review",
+      "evidence": {
+        "group": "K10",
+        "run": 51503128417,
+        "artifacts": [
+          17734581033,
+          17734458824,
+          17732649822
+        ],
+        "baseline": "ce99563e95232693f15d88e16e2cf1466162aef7",
+        "qa": "c7c389075cee916b57d38d2583d464f95422c26d"
+      }
+    },
+    {
+      "batch": "C20",
+      "key": "card:lunar-mare",
+      "type": "card",
+      "id": "lunar-mare",
+      "name": "月海",
+      "src": "assets/card-diagrams/lunar-mare.svg",
+      "thumb": null,
+      "request": "assets/card-diagrams/lunar-mare.svg",
+      "href": "articles.html?content=card&card=lunar-mare#found-card-lunar-mare",
+      "credit": "原創圖解・非實拍",
+      "source": null,
+      "license": null,
+      "hasFallback": false,
+      "expectedMessage": "預覽載入失敗，仍可查看知識卡",
+      "testedWidths": [
+        1363,
+        390,
+        320
+      ],
+      "status": "silent-error-confirmed-await-independent-patch-review",
+      "evidence": {
+        "group": "L18",
+        "run": 51503125155,
+        "artifacts": [
+          17734791034,
+          17734213335,
+          17734153695
+        ],
+        "baseline": "ce99563e95232693f15d88e16e2cf1466162aef7",
+        "qa": "f8c4b8d5a00a2a9155af3aab53e7341fe735f451"
+      }
+    },
+    {
+      "batch": "C20",
+      "key": "card:pesticide-resistance",
+      "type": "card",
+      "id": "pesticide-resistance",
+      "name": "抗藥性",
+      "src": "assets/card-diagrams/pesticide-resistance.svg",
+      "thumb": null,
+      "request": "assets/card-diagrams/pesticide-resistance.svg",
+      "href": "articles.html?content=card&card=pesticide-resistance#found-card-pesticide-resistance",
+      "credit": "原創圖解・非實拍",
+      "source": null,
+      "license": null,
+      "hasFallback": false,
+      "expectedMessage": "預覽載入失敗，仍可查看知識卡",
+      "testedWidths": [
+        1363,
+        390,
+        320
+      ],
+      "status": "silent-error-confirmed-await-independent-patch-review",
+      "evidence": {
+        "group": "L18",
+        "run": 51503125155,
+        "artifacts": [
+          17734791034,
+          17734213335,
+          17734153695
+        ],
+        "baseline": "ce99563e95232693f15d88e16e2cf1466162aef7",
+        "qa": "f8c4b8d5a00a2a9155af3aab53e7341fe735f451"
+      }
+    },
+    {
+      "batch": "C20",
+      "key": "card:ipm",
+      "type": "card",
+      "id": "ipm",
+      "name": "整合性有害生物管理",
+      "src": "assets/card-diagrams/ipm.svg",
+      "thumb": null,
+      "request": "assets/card-diagrams/ipm.svg",
+      "href": "articles.html?content=card&card=ipm#found-card-ipm",
+      "credit": "原創圖解・非實拍",
+      "source": null,
+      "license": null,
+      "hasFallback": false,
+      "expectedMessage": "預覽載入失敗，仍可查看知識卡",
+      "testedWidths": [
+        1363,
+        390,
+        320
+      ],
+      "status": "silent-error-confirmed-await-independent-patch-review",
+      "evidence": {
+        "group": "L18",
+        "run": 51503125155,
+        "artifacts": [
+          17734791034,
+          17734213335,
+          17734153695
+        ],
+        "baseline": "ce99563e95232693f15d88e16e2cf1466162aef7",
+        "qa": "f8c4b8d5a00a2a9155af3aab53e7341fe735f451"
+      }
+    },
+    {
+      "batch": "C20",
+      "key": "card:cold-trap",
+      "type": "card",
+      "id": "cold-trap",
+      "name": "冷阱",
+      "src": "assets/card-diagrams/cold-trap.svg",
+      "thumb": null,
+      "request": "assets/card-diagrams/cold-trap.svg",
+      "href": "articles.html?content=card&card=cold-trap#found-card-cold-trap",
+      "credit": "原創圖解・非實拍",
+      "source": null,
+      "license": null,
+      "hasFallback": false,
+      "expectedMessage": "預覽載入失敗，仍可查看知識卡",
+      "testedWidths": [
+        1363,
+        390,
+        320
+      ],
+      "status": "silent-error-confirmed-await-independent-patch-review",
+      "evidence": {
+        "group": "L18",
+        "run": 51503125155,
+        "artifacts": [
+          17734791034,
+          17734213335,
+          17734153695
+        ],
+        "baseline": "ce99563e95232693f15d88e16e2cf1466162aef7",
+        "qa": "f8c4b8d5a00a2a9155af3aab53e7341fe735f451"
+      }
+    },
+    {
+      "batch": "C20",
+      "key": "card:giant-impact",
+      "type": "card",
+      "id": "giant-impact",
+      "name": "大撞擊假說",
+      "src": "assets/card-diagrams/giant-impact.svg",
+      "thumb": null,
+      "request": "assets/card-diagrams/giant-impact.svg",
+      "href": "articles.html?content=card&card=giant-impact#found-card-giant-impact",
+      "credit": "原創圖解・非實拍",
+      "source": null,
+      "license": null,
+      "hasFallback": false,
+      "expectedMessage": "預覽載入失敗，仍可查看知識卡",
+      "testedWidths": [
+        1363,
+        390,
+        320
+      ],
+      "status": "silent-error-confirmed-await-independent-patch-review",
+      "evidence": {
+        "group": "L18",
+        "run": 51503125155,
+        "artifacts": [
+          17734791034,
+          17734213335,
+          17734153695
+        ],
+        "baseline": "ce99563e95232693f15d88e16e2cf1466162aef7",
+        "qa": "f8c4b8d5a00a2a9155af3aab53e7341fe735f451"
+      }
+    },
+    {
+      "batch": "C20",
+      "key": "card:synchronous-rotation",
+      "type": "card",
+      "id": "synchronous-rotation",
+      "name": "同步自轉",
+      "src": "assets/card-diagrams/synchronous-rotation.svg",
+      "thumb": null,
+      "request": "assets/card-diagrams/synchronous-rotation.svg",
+      "href": "articles.html?content=card&card=synchronous-rotation#found-card-synchronous-rotation",
+      "credit": "原創圖解・非實拍",
+      "source": null,
+      "license": null,
+      "hasFallback": false,
+      "expectedMessage": "預覽載入失敗，仍可查看知識卡",
+      "testedWidths": [
+        1363,
+        390,
+        320
+      ],
+      "status": "silent-error-confirmed-await-independent-patch-review",
+      "evidence": {
+        "group": "L18",
+        "run": 51503125155,
+        "artifacts": [
+          17734791034,
+          17734213335,
+          17734153695
+        ],
+        "baseline": "ce99563e95232693f15d88e16e2cf1466162aef7",
+        "qa": "f8c4b8d5a00a2a9155af3aab53e7341fe735f451"
+      }
+    },
+    {
+      "batch": "C20",
+      "key": "card:chemosynthesis",
+      "type": "card",
+      "id": "chemosynthesis",
+      "name": "化學合成",
+      "src": "assets/card-diagrams/chemosynthesis.svg",
+      "thumb": null,
+      "request": "assets/card-diagrams/chemosynthesis.svg",
+      "href": "articles.html?content=card&card=chemosynthesis#found-card-chemosynthesis",
+      "credit": "原創圖解・非實拍",
+      "source": null,
+      "license": null,
+      "hasFallback": false,
+      "expectedMessage": "預覽載入失敗，仍可查看知識卡",
+      "testedWidths": [
+        1363,
+        390,
+        320
+      ],
+      "status": "silent-error-confirmed-await-independent-patch-review",
+      "evidence": {
+        "group": "L18",
+        "run": 51503125155,
+        "artifacts": [
+          17734791034,
+          17734213335,
+          17734153695
+        ],
+        "baseline": "ce99563e95232693f15d88e16e2cf1466162aef7",
+        "qa": "f8c4b8d5a00a2a9155af3aab53e7341fe735f451"
+      }
+    },
+    {
+      "batch": "C20",
+      "key": "card:bt",
+      "type": "card",
+      "id": "bt",
+      "name": "蘇力菌",
+      "src": "assets/card-diagrams/bt.svg",
+      "thumb": null,
+      "request": "assets/card-diagrams/bt.svg",
+      "href": "articles.html?content=card&card=bt#found-card-bt",
+      "credit": "原創圖解・非實拍",
+      "source": null,
+      "license": null,
+      "hasFallback": false,
+      "expectedMessage": "預覽載入失敗，仍可查看知識卡",
+      "testedWidths": [
+        1363,
+        390,
+        320
+      ],
+      "status": "silent-error-confirmed-await-independent-patch-review",
+      "evidence": {
+        "group": "L18",
+        "run": 51503125155,
+        "artifacts": [
+          17734791034,
+          17734213335,
+          17734153695
+        ],
+        "baseline": "ce99563e95232693f15d88e16e2cf1466162aef7",
+        "qa": "f8c4b8d5a00a2a9155af3aab53e7341fe735f451"
+      }
+    },
+    {
+      "batch": "C20",
+      "key": "card:magnetosphere",
+      "type": "card",
+      "id": "magnetosphere",
+      "name": "磁層",
+      "src": "assets/card-diagrams/magnetosphere.svg",
+      "thumb": null,
+      "request": "assets/card-diagrams/magnetosphere.svg",
+      "href": "articles.html?content=card&card=magnetosphere#found-card-magnetosphere",
+      "credit": "原創圖解・非實拍",
+      "source": null,
+      "license": null,
+      "hasFallback": false,
+      "expectedMessage": "預覽載入失敗，仍可查看知識卡",
+      "testedWidths": [
+        1363,
+        390,
+        320
+      ],
+      "status": "silent-error-confirmed-await-independent-patch-review",
+      "evidence": {
+        "group": "L18",
+        "run": 51503125155,
+        "artifacts": [
+          17734791034,
+          17734213335,
+          17734153695
+        ],
+        "baseline": "ce99563e95232693f15d88e16e2cf1466162aef7",
+        "qa": "f8c4b8d5a00a2a9155af3aab53e7341fe735f451"
+      }
+    },
+    {
+      "batch": "C20",
+      "key": "card:pesticide-fate",
+      "type": "card",
+      "id": "pesticide-fate",
+      "name": "農藥環境流布",
+      "src": "assets/card-diagrams/pesticide-fate.svg",
+      "thumb": null,
+      "request": "assets/card-diagrams/pesticide-fate.svg",
+      "href": "articles.html?content=card&card=pesticide-fate#found-card-pesticide-fate",
+      "credit": "原創圖解・非實拍",
+      "source": null,
+      "license": null,
+      "hasFallback": false,
+      "expectedMessage": "預覽載入失敗，仍可查看知識卡",
+      "testedWidths": [
+        1363,
+        390,
+        320
+      ],
+      "status": "silent-error-confirmed-await-independent-patch-review",
+      "evidence": {
+        "group": "L18",
+        "run": 51503125155,
+        "artifacts": [
+          17734791034,
+          17734213335,
+          17734153695
+        ],
+        "baseline": "ce99563e95232693f15d88e16e2cf1466162aef7",
+        "qa": "f8c4b8d5a00a2a9155af3aab53e7341fe735f451"
+      }
+    },
+    {
+      "batch": "D25",
+      "key": "card:intertidal-zone",
+      "type": "card",
+      "id": "intertidal-zone",
+      "name": "潮間帶",
+      "src": "assets/card-diagrams/intertidal-zone.svg",
+      "thumb": null,
+      "request": "assets/card-diagrams/intertidal-zone.svg",
+      "href": "articles.html?content=card&card=intertidal-zone#found-card-intertidal-zone",
+      "credit": "原創圖解・非實拍",
+      "source": null,
+      "license": null,
+      "hasFallback": false,
+      "expectedMessage": "預覽載入失敗，仍可查看知識卡",
+      "testedWidths": [
+        1363,
+        390,
+        320
+      ],
+      "status": "silent-error-confirmed-await-independent-patch-review",
+      "evidence": {
+        "group": "L18",
+        "run": 51503125155,
+        "artifacts": [
+          17734791034,
+          17734213335,
+          17734153695
+        ],
+        "baseline": "ce99563e95232693f15d88e16e2cf1466162aef7",
+        "qa": "f8c4b8d5a00a2a9155af3aab53e7341fe735f451"
+      }
+    },
+    {
+      "batch": "D25",
+      "key": "card:stolon",
+      "type": "card",
+      "id": "stolon",
+      "name": "匍匐莖",
+      "src": "assets/card-diagrams/stolon.svg",
+      "thumb": null,
+      "request": "assets/card-diagrams/stolon.svg",
+      "href": "articles.html?content=card&card=stolon#found-card-stolon",
+      "credit": "原創圖解・非實拍",
+      "source": null,
+      "license": null,
+      "hasFallback": false,
+      "expectedMessage": "預覽載入失敗，仍可查看知識卡",
+      "testedWidths": [
+        1363,
+        390,
+        320
+      ],
+      "status": "silent-error-confirmed-await-independent-patch-review",
+      "evidence": {
+        "group": "L18",
+        "run": 51503125155,
+        "artifacts": [
+          17734791034,
+          17734213335,
+          17734153695
+        ],
+        "baseline": "ce99563e95232693f15d88e16e2cf1466162aef7",
+        "qa": "f8c4b8d5a00a2a9155af3aab53e7341fe735f451"
+      }
+    },
+    {
+      "batch": "D25",
+      "key": "card:magnetotail",
+      "type": "card",
+      "id": "magnetotail",
+      "name": "地球磁尾",
+      "src": "assets/card-diagrams/magnetotail.svg",
+      "thumb": null,
+      "request": "assets/card-diagrams/magnetotail.svg",
+      "href": "articles.html?content=card&card=magnetotail#found-card-magnetotail",
+      "credit": "原創圖解・非實拍",
+      "source": null,
+      "license": null,
+      "hasFallback": false,
+      "expectedMessage": "預覽載入失敗，仍可查看知識卡",
+      "testedWidths": [
+        1363,
+        390,
+        320
+      ],
+      "status": "silent-error-confirmed-await-independent-patch-review",
+      "evidence": {
+        "group": "M18",
+        "run": 51503243335,
+        "artifacts": [
+          17734931871,
+          17734811102,
+          17734158787
+        ],
+        "baseline": "ce99563e95232693f15d88e16e2cf1466162aef7",
+        "qa": "d3776eb57796d493f0d53bc923cbf866663a5954"
+      }
+    },
+    {
+      "batch": "D25",
+      "key": "card:isotope",
+      "type": "card",
+      "id": "isotope",
+      "name": "同位素",
+      "src": "assets/card-diagrams/isotope.svg",
+      "thumb": null,
+      "request": "assets/card-diagrams/isotope.svg",
+      "href": "articles.html?content=card&card=isotope#found-card-isotope",
+      "credit": "原創圖解・非實拍",
+      "source": null,
+      "license": null,
+      "hasFallback": false,
+      "expectedMessage": "預覽載入失敗，仍可查看知識卡",
+      "testedWidths": [
+        1363,
+        390,
+        320
+      ],
+      "status": "silent-error-confirmed-await-independent-patch-review",
+      "evidence": {
+        "group": "M18",
+        "run": 51503243335,
+        "artifacts": [
+          17734931871,
+          17734811102,
+          17734158787
+        ],
+        "baseline": "ce99563e95232693f15d88e16e2cf1466162aef7",
+        "qa": "d3776eb57796d493f0d53bc923cbf866663a5954"
+      }
+    },
+    {
+      "batch": "D25",
+      "key": "card:magnetosheath",
+      "type": "card",
+      "id": "magnetosheath",
+      "name": "磁鞘",
+      "src": "assets/card-diagrams/magnetosheath.svg",
+      "thumb": null,
+      "request": "assets/card-diagrams/magnetosheath.svg",
+      "href": "articles.html?content=card&card=magnetosheath#found-card-magnetosheath",
+      "credit": "原創圖解・非實拍",
+      "source": null,
+      "license": null,
+      "hasFallback": false,
+      "expectedMessage": "預覽載入失敗，仍可查看知識卡",
+      "testedWidths": [
+        1363,
+        390,
+        320
+      ],
+      "status": "silent-error-confirmed-await-independent-patch-review",
+      "evidence": {
+        "group": "M18",
+        "run": 51503243335,
+        "artifacts": [
+          17734931871,
+          17734811102,
+          17734158787
+        ],
+        "baseline": "ce99563e95232693f15d88e16e2cf1466162aef7",
+        "qa": "d3776eb57796d493f0d53bc923cbf866663a5954"
+      }
+    },
+    {
+      "batch": "D25",
+      "key": "card:neutral-hydrogen",
+      "type": "card",
+      "id": "neutral-hydrogen",
+      "name": "中性氫",
+      "src": "assets/card-diagrams/neutral-hydrogen.svg",
+      "thumb": null,
+      "request": "assets/card-diagrams/neutral-hydrogen.svg",
+      "href": "articles.html?content=card&card=neutral-hydrogen#found-card-neutral-hydrogen",
+      "credit": "原創圖解・非實拍",
+      "source": null,
+      "license": null,
+      "hasFallback": false,
+      "expectedMessage": "預覽載入失敗，仍可查看知識卡",
+      "testedWidths": [
+        1363,
+        390,
+        320
+      ],
+      "status": "silent-error-confirmed-await-independent-patch-review",
+      "evidence": {
+        "group": "M18",
+        "run": 51503243335,
+        "artifacts": [
+          17734931871,
+          17734811102,
+          17734158787
+        ],
+        "baseline": "ce99563e95232693f15d88e16e2cf1466162aef7",
+        "qa": "d3776eb57796d493f0d53bc923cbf866663a5954"
+      }
+    },
+    {
+      "batch": "D25",
+      "key": "card:wavelength",
+      "type": "card",
+      "id": "wavelength",
+      "name": "波長",
+      "src": "assets/card-diagrams/wavelength.svg",
+      "thumb": null,
+      "request": "assets/card-diagrams/wavelength.svg",
+      "href": "articles.html?content=card&card=wavelength#found-card-wavelength",
+      "credit": "原創圖解・非實拍",
+      "source": null,
+      "license": null,
+      "hasFallback": false,
+      "expectedMessage": "預覽載入失敗，仍可查看知識卡",
+      "testedWidths": [
+        1363,
+        390,
+        320
+      ],
+      "status": "silent-error-confirmed-await-independent-patch-review",
+      "evidence": {
+        "group": "M18",
+        "run": 51503243335,
+        "artifacts": [
+          17734931871,
+          17734811102,
+          17734158787
+        ],
+        "baseline": "ce99563e95232693f15d88e16e2cf1466162aef7",
+        "qa": "d3776eb57796d493f0d53bc923cbf866663a5954"
+      }
+    },
+    {
+      "batch": "D25",
+      "key": "card:solar-wind",
+      "type": "card",
+      "id": "solar-wind",
+      "name": "太陽風",
+      "src": "assets/card-diagrams/solar-wind.svg",
+      "thumb": null,
+      "request": "assets/card-diagrams/solar-wind.svg",
+      "href": "articles.html?content=card&card=solar-wind#found-card-solar-wind",
+      "credit": "原創圖解・非實拍",
+      "source": null,
+      "license": null,
+      "hasFallback": false,
+      "expectedMessage": "預覽載入失敗，仍可查看知識卡",
+      "testedWidths": [
+        1363,
+        390,
+        320
+      ],
+      "status": "silent-error-confirmed-await-independent-patch-review",
+      "evidence": {
+        "group": "M18",
+        "run": 51503243335,
+        "artifacts": [
+          17734931871,
+          17734811102,
+          17734158787
+        ],
+        "baseline": "ce99563e95232693f15d88e16e2cf1466162aef7",
+        "qa": "d3776eb57796d493f0d53bc923cbf866663a5954"
+      }
+    },
+    {
+      "batch": "D25",
+      "key": "card:pesticide-selectivity",
+      "type": "card",
+      "id": "pesticide-selectivity",
+      "name": "選擇性",
+      "src": "assets/card-diagrams/pesticide-selectivity.svg",
+      "thumb": null,
+      "request": "assets/card-diagrams/pesticide-selectivity.svg",
+      "href": "articles.html?content=card&card=pesticide-selectivity#found-card-pesticide-selectivity",
+      "credit": "原創圖解・非實拍",
+      "source": null,
+      "license": null,
+      "hasFallback": false,
+      "expectedMessage": "預覽載入失敗，仍可查看知識卡",
+      "testedWidths": [
+        1363,
+        390,
+        320
+      ],
+      "status": "silent-error-confirmed-await-independent-patch-review",
+      "evidence": {
+        "group": "M18",
+        "run": 51503243335,
+        "artifacts": [
+          17734931871,
+          17734811102,
+          17734158787
+        ],
+        "baseline": "ce99563e95232693f15d88e16e2cf1466162aef7",
+        "qa": "d3776eb57796d493f0d53bc923cbf866663a5954"
+      }
+    },
+    {
+      "batch": "D25",
+      "key": "card:symbiotic-algae",
+      "type": "card",
+      "id": "symbiotic-algae",
+      "name": "共生藻",
+      "src": "assets/card-diagrams/symbiotic-algae.svg",
+      "thumb": null,
+      "request": "assets/card-diagrams/symbiotic-algae.svg",
+      "href": "articles.html?content=card&card=symbiotic-algae#found-card-symbiotic-algae",
+      "credit": "原創圖解・非實拍",
+      "source": null,
+      "license": null,
+      "hasFallback": false,
+      "expectedMessage": "預覽載入失敗，仍可查看知識卡",
+      "testedWidths": [
+        1363,
+        390,
+        320
+      ],
+      "status": "silent-error-confirmed-await-independent-patch-review",
+      "evidence": {
+        "group": "M18",
+        "run": 51503243335,
+        "artifacts": [
+          17734931871,
+          17734811102,
+          17734158787
+        ],
+        "baseline": "ce99563e95232693f15d88e16e2cf1466162aef7",
+        "qa": "d3776eb57796d493f0d53bc923cbf866663a5954"
+      }
+    },
+    {
+      "batch": "D25",
+      "key": "card:photosynthesis",
+      "type": "card",
+      "id": "photosynthesis",
+      "name": "光合作用",
+      "src": "assets/card-diagrams/photosynthesis.svg",
+      "thumb": null,
+      "request": "assets/card-diagrams/photosynthesis.svg",
+      "href": "articles.html?content=card&card=photosynthesis#found-card-photosynthesis",
+      "credit": "原創圖解・非實拍",
+      "source": null,
+      "license": null,
+      "hasFallback": false,
+      "expectedMessage": "預覽載入失敗，仍可查看知識卡",
+      "testedWidths": [
+        1363,
+        390,
+        320
+      ],
+      "status": "silent-error-confirmed-await-independent-patch-review",
+      "evidence": {
+        "group": "M18",
+        "run": 51503243335,
+        "artifacts": [
+          17734931871,
+          17734811102,
+          17734158787
+        ],
+        "baseline": "ce99563e95232693f15d88e16e2cf1466162aef7",
+        "qa": "d3776eb57796d493f0d53bc923cbf866663a5954"
+      }
+    },
+    {
+      "batch": "D25",
+      "key": "card:food-web",
+      "type": "card",
+      "id": "food-web",
+      "name": "食物網",
+      "src": "assets/card-diagrams/food-web.svg",
+      "thumb": null,
+      "request": "assets/card-diagrams/food-web.svg",
+      "href": "articles.html?content=card&card=food-web#found-card-food-web",
+      "credit": "原創圖解・非實拍",
+      "source": null,
+      "license": null,
+      "hasFallback": false,
+      "expectedMessage": "預覽載入失敗，仍可查看知識卡",
+      "testedWidths": [
+        1363,
+        390,
+        320
+      ],
+      "status": "silent-error-confirmed-await-independent-patch-review",
+      "evidence": {
+        "group": "M18",
+        "run": 51503243335,
+        "artifacts": [
+          17734931871,
+          17734811102,
+          17734158787
+        ],
+        "baseline": "ce99563e95232693f15d88e16e2cf1466162aef7",
+        "qa": "d3776eb57796d493f0d53bc923cbf866663a5954"
+      }
+    },
+    {
+      "batch": "D25",
+      "key": "card:ionosphere",
+      "type": "card",
+      "id": "ionosphere",
+      "name": "電離層",
+      "src": "assets/card-diagrams/ionosphere.svg",
+      "thumb": null,
+      "request": "assets/card-diagrams/ionosphere.svg",
+      "href": "articles.html?content=card&card=ionosphere#found-card-ionosphere",
+      "credit": "原創圖解・非實拍",
+      "source": null,
+      "license": null,
+      "hasFallback": false,
+      "expectedMessage": "預覽載入失敗，仍可查看知識卡",
+      "testedWidths": [
+        1363,
+        390,
+        320
+      ],
+      "status": "silent-error-confirmed-await-independent-patch-review",
+      "evidence": {
+        "group": "M18",
+        "run": 51503243335,
+        "artifacts": [
+          17734931871,
+          17734811102,
+          17734158787
+        ],
+        "baseline": "ce99563e95232693f15d88e16e2cf1466162aef7",
+        "qa": "d3776eb57796d493f0d53bc923cbf866663a5954"
+      }
+    },
+    {
+      "batch": "D25",
+      "key": "card:forest-type",
+      "type": "card",
+      "id": "forest-type",
+      "name": "林型",
+      "src": "assets/forest-story-layers.svg",
+      "thumb": null,
+      "request": "assets/forest-story-layers.svg",
+      "href": "articles.html?content=card&card=forest-type#found-card-forest-type",
+      "credit": "原創圖解・非實拍",
+      "source": null,
+      "license": null,
+      "hasFallback": false,
+      "expectedMessage": "預覽載入失敗，仍可查看知識卡",
+      "testedWidths": [
+        1363,
+        390,
+        320
+      ],
+      "status": "silent-error-confirmed-await-independent-patch-review",
+      "evidence": {
+        "group": "M18",
+        "run": 51503243335,
+        "artifacts": [
+          17734931871,
+          17734811102,
+          17734158787
+        ],
+        "baseline": "ce99563e95232693f15d88e16e2cf1466162aef7",
+        "qa": "d3776eb57796d493f0d53bc923cbf866663a5954"
+      }
+    },
+    {
+      "batch": "D25",
+      "key": "card:forest-vegetation-belt",
+      "type": "card",
+      "id": "forest-vegetation-belt",
+      "name": "森林植群帶",
+      "src": "assets/forest-story-conditions.svg",
+      "thumb": null,
+      "request": "assets/forest-story-conditions.svg",
+      "href": "articles.html?content=card&card=forest-vegetation-belt#found-card-forest-vegetation-belt",
+      "credit": "原創圖解・非實拍",
+      "source": null,
+      "license": null,
+      "hasFallback": false,
+      "expectedMessage": "預覽載入失敗，仍可查看知識卡",
+      "testedWidths": [
+        1363,
+        390,
+        320
+      ],
+      "status": "silent-error-confirmed-await-independent-patch-review",
+      "evidence": {
+        "group": "M18",
+        "run": 51503243335,
+        "artifacts": [
+          17734931871,
+          17734811102,
+          17734158787
+        ],
+        "baseline": "ce99563e95232693f15d88e16e2cf1466162aef7",
+        "qa": "d3776eb57796d493f0d53bc923cbf866663a5954"
+      }
+    },
+    {
+      "batch": "D25",
+      "key": "card:cupule",
+      "type": "card",
+      "id": "cupule",
+      "name": "殼斗",
+      "src": "assets/forest-story-leaf-acorn.svg",
+      "thumb": null,
+      "request": "assets/forest-story-leaf-acorn.svg",
+      "href": "articles.html?content=card&card=cupule#found-card-cupule",
+      "credit": "原創圖解・非實拍",
+      "source": null,
+      "license": null,
+      "hasFallback": false,
+      "expectedMessage": "預覽載入失敗，仍可查看知識卡",
+      "testedWidths": [
+        1363,
+        390,
+        320
+      ],
+      "status": "silent-error-confirmed-await-independent-patch-review",
+      "evidence": {
+        "group": "M18",
+        "run": 51503243335,
+        "artifacts": [
+          17734931871,
+          17734811102,
+          17734158787
+        ],
+        "baseline": "ce99563e95232693f15d88e16e2cf1466162aef7",
+        "qa": "d3776eb57796d493f0d53bc923cbf866663a5954"
+      }
+    },
+    {
+      "batch": "D25",
+      "key": "card:slope-aspect",
+      "type": "card",
+      "id": "slope-aspect",
+      "name": "坡向",
+      "src": "assets/forest-story-monsoon.svg",
+      "thumb": null,
+      "request": "assets/forest-story-monsoon.svg",
+      "href": "articles.html?content=card&card=slope-aspect#found-card-slope-aspect",
+      "credit": "原創圖解・非實拍",
+      "source": null,
+      "license": null,
+      "hasFallback": false,
+      "expectedMessage": "預覽載入失敗，仍可查看知識卡",
+      "testedWidths": [
+        1363,
+        390,
+        320
+      ],
+      "status": "silent-error-confirmed-await-independent-patch-review",
+      "evidence": {
+        "group": "M18",
+        "run": 51503243335,
+        "artifacts": [
+          17734931871,
+          17734811102,
+          17734158787
+        ],
+        "baseline": "ce99563e95232693f15d88e16e2cf1466162aef7",
+        "qa": "d3776eb57796d493f0d53bc923cbf866663a5954"
+      }
+    },
+    {
+      "batch": "D25",
+      "key": "card:turbidity",
+      "type": "card",
+      "id": "turbidity",
+      "name": "濁度",
+      "src": "assets/freshwater-turbidity-usgs.jpg",
+      "thumb": null,
+      "request": "assets/freshwater-turbidity-usgs.jpg",
+      "href": "articles.html?content=card&card=turbidity#found-card-turbidity",
+      "credit": "實拍：美國地質調查局（USGS） · 公有領域",
+      "source": "https://www.usgs.gov/media/images/cloudiness-water-seen-various-bottles-water",
+      "license": "https://www.usgs.gov/media/images/cloudiness-water-seen-various-bottles-water",
+      "hasFallback": false,
+      "expectedMessage": "預覽載入失敗，仍可查看知識卡",
+      "testedWidths": [
+        1363,
+        390,
+        320
+      ],
+      "status": "silent-error-confirmed-await-independent-patch-review",
+      "evidence": {
+        "group": "M18",
+        "run": 51503243335,
+        "artifacts": [
+          17734931871,
+          17734811102,
+          17734158787
+        ],
+        "baseline": "ce99563e95232693f15d88e16e2cf1466162aef7",
+        "qa": "d3776eb57796d493f0d53bc923cbf866663a5954"
+      }
+    },
+    {
+      "batch": "D25",
+      "key": "card:organic-detritus",
+      "type": "card",
+      "id": "organic-detritus",
+      "name": "有機碎屑",
+      "src": "assets/card-diagrams/organic-detritus.svg",
+      "thumb": null,
+      "request": "assets/card-diagrams/organic-detritus.svg",
+      "href": "articles.html?content=card&card=organic-detritus#found-card-organic-detritus",
+      "credit": "原創圖解・非實拍",
+      "source": null,
+      "license": null,
+      "hasFallback": false,
+      "expectedMessage": "預覽載入失敗，仍可查看知識卡",
+      "testedWidths": [
+        1363,
+        390,
+        320
+      ],
+      "status": "silent-error-confirmed-await-independent-patch-review",
+      "evidence": {
+        "group": "N8",
+        "run": 51503239831,
+        "artifacts": [
+          17734431227,
+          17733364829,
+          17733304620
+        ],
+        "baseline": "ce99563e95232693f15d88e16e2cf1466162aef7",
+        "qa": "b2b24880d76439063997c6c04fbb783657a0350e"
+      }
+    },
+    {
+      "batch": "D25",
+      "key": "card:preharvest-interval",
+      "type": "card",
+      "id": "preharvest-interval",
+      "name": "安全採收期",
+      "src": "assets/card-diagrams/preharvest-interval.svg",
+      "thumb": null,
+      "request": "assets/card-diagrams/preharvest-interval.svg",
+      "href": "articles.html?content=card&card=preharvest-interval#found-card-preharvest-interval",
+      "credit": "原創圖解・非實拍",
+      "source": null,
+      "license": null,
+      "hasFallback": false,
+      "expectedMessage": "預覽載入失敗，仍可查看知識卡",
+      "testedWidths": [
+        1363,
+        390,
+        320
+      ],
+      "status": "silent-error-confirmed-await-independent-patch-review",
+      "evidence": {
+        "group": "N8",
+        "run": 51503239831,
+        "artifacts": [
+          17734431227,
+          17733364829,
+          17733304620
+        ],
+        "baseline": "ce99563e95232693f15d88e16e2cf1466162aef7",
+        "qa": "b2b24880d76439063997c6c04fbb783657a0350e"
+      }
+    },
+    {
+      "batch": "D25",
+      "key": "card:pesticide-mrl",
+      "type": "card",
+      "id": "pesticide-mrl",
+      "name": "農藥殘留容許量",
+      "src": "assets/card-diagrams/pesticide-mrl.svg",
+      "thumb": null,
+      "request": "assets/card-diagrams/pesticide-mrl.svg",
+      "href": "articles.html?content=card&card=pesticide-mrl#found-card-pesticide-mrl",
+      "credit": "原創圖解・非實拍",
+      "source": null,
+      "license": null,
+      "hasFallback": false,
+      "expectedMessage": "預覽載入失敗，仍可查看知識卡",
+      "testedWidths": [
+        1363,
+        390,
+        320
+      ],
+      "status": "silent-error-confirmed-await-independent-patch-review",
+      "evidence": {
+        "group": "N8",
+        "run": 51503239831,
+        "artifacts": [
+          17734431227,
+          17733364829,
+          17733304620
+        ],
+        "baseline": "ce99563e95232693f15d88e16e2cf1466162aef7",
+        "qa": "b2b24880d76439063997c6c04fbb783657a0350e"
+      }
+    },
+    {
+      "batch": "D25",
+      "key": "card:vascular-cambium",
+      "type": "card",
+      "id": "vascular-cambium",
+      "name": "形成層",
+      "src": "assets/card-diagrams/vascular-cambium.svg",
+      "thumb": null,
+      "request": "assets/card-diagrams/vascular-cambium.svg",
+      "href": "articles.html?content=card&card=vascular-cambium#found-card-vascular-cambium",
+      "credit": "原創圖解・非實拍",
+      "source": null,
+      "license": null,
+      "hasFallback": false,
+      "expectedMessage": "預覽載入失敗，仍可查看知識卡",
+      "testedWidths": [
+        1363,
+        390,
+        320
+      ],
+      "status": "silent-error-confirmed-await-independent-patch-review",
+      "evidence": {
+        "group": "N8",
+        "run": 51503239831,
+        "artifacts": [
+          17734431227,
+          17733364829,
+          17733304620
+        ],
+        "baseline": "ce99563e95232693f15d88e16e2cf1466162aef7",
+        "qa": "b2b24880d76439063997c6c04fbb783657a0350e"
+      }
+    },
+    {
+      "batch": "D25",
+      "key": "card:moonquake",
+      "type": "card",
+      "id": "moonquake",
+      "name": "月震",
+      "src": "assets/card-diagrams/moonquake.svg",
+      "thumb": null,
+      "request": "assets/card-diagrams/moonquake.svg",
+      "href": "articles.html?content=card&card=moonquake#found-card-moonquake",
+      "credit": "原創圖解・非實拍",
+      "source": null,
+      "license": null,
+      "hasFallback": false,
+      "expectedMessage": "預覽載入失敗，仍可查看知識卡",
+      "testedWidths": [
+        1363,
+        390,
+        320
+      ],
+      "status": "silent-error-confirmed-await-independent-patch-review",
+      "evidence": {
+        "group": "N8",
+        "run": 51503239831,
+        "artifacts": [
+          17734431227,
+          17733364829,
+          17733304620
+        ],
+        "baseline": "ce99563e95232693f15d88e16e2cf1466162aef7",
+        "qa": "b2b24880d76439063997c6c04fbb783657a0350e"
+      }
+    },
+    {
+      "batch": "D25",
+      "key": "card:hydrothermal-vent",
+      "type": "card",
+      "id": "hydrothermal-vent",
+      "name": "海底熱泉",
+      "src": "assets/card-diagrams/hydrothermal-vent.svg",
+      "thumb": null,
+      "request": "assets/card-diagrams/hydrothermal-vent.svg",
+      "href": "articles.html?content=card&card=hydrothermal-vent#found-card-hydrothermal-vent",
+      "credit": "原創圖解・非實拍",
+      "source": null,
+      "license": null,
+      "hasFallback": false,
+      "expectedMessage": "預覽載入失敗，仍可查看知識卡",
+      "testedWidths": [
+        1363,
+        390,
+        320
+      ],
+      "status": "silent-error-confirmed-await-independent-patch-review",
+      "evidence": {
+        "group": "N8",
+        "run": 51503239831,
+        "artifacts": [
+          17734431227,
+          17733364829,
+          17733304620
+        ],
+        "baseline": "ce99563e95232693f15d88e16e2cf1466162aef7",
+        "qa": "b2b24880d76439063997c6c04fbb783657a0350e"
+      }
+    },
+    {
+      "batch": "D25",
+      "key": "card:platelets",
+      "type": "card",
+      "id": "platelets",
+      "name": "血小板",
+      "src": "assets/card-diagrams/platelets.svg",
+      "thumb": null,
+      "request": "assets/card-diagrams/platelets.svg",
+      "href": "articles.html?content=card&card=platelets#found-card-platelets",
+      "credit": "原創圖解・非實拍",
+      "source": null,
+      "license": null,
+      "hasFallback": false,
+      "expectedMessage": "預覽載入失敗，仍可查看知識卡",
+      "testedWidths": [
+        1363,
+        390,
+        320
+      ],
+      "status": "silent-error-confirmed-await-independent-patch-review",
+      "evidence": {
+        "group": "N8",
+        "run": 51503239831,
+        "artifacts": [
+          17734431227,
+          17733364829,
+          17733304620
+        ],
+        "baseline": "ce99563e95232693f15d88e16e2cf1466162aef7",
+        "qa": "b2b24880d76439063997c6c04fbb783657a0350e"
+      }
+    }
+  ]
+}
