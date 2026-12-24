@@ -1,0 +1,57 @@
+name: Circulation page layout candidate
+on:
+  push:
+    branches: [dot-circulation-layout-author-qa-20261225]
+permissions:
+  contents: read
+jobs:
+  proof:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: da08712c14af9ec816a4c88f3257a3a226f4c8a0
+          fetch-depth: 8
+          persist-credentials: false
+      - run: |
+          node - <<'NODE'
+          const assert=require('node:assert/strict'),fs=require('node:fs'),cp=require('node:child_process');
+          const current=fs.readFileSync('human-circulation.html','utf8'),before=cp.execFileSync('git',['show','e4e0c7709632564e0cd330ef26f26917ed432e12:human-circulation.html'],{encoding:'utf8'});
+          for(const pattern of [/<article class="scroll-story">[\s\S]*?<\/article>/,/<svg class="map"[\s\S]*?<\/svg>/])assert.equal(current.match(pattern)[0],before.match(pattern)[0]);
+          assert.deepEqual(cp.execFileSync('git',['diff','--name-only','e4e0c7709632564e0cd330ef26f26917ed432e12','da08712c14af9ec816a4c88f3257a3a226f4c8a0'],{encoding:'utf8'}).trim().split('\n').sort(),['human-circulation-diagram.css','human-circulation.html']);
+          console.log('original SVG and legacy article exact; unchanged original interaction JS; only page-specific layout assets');
+          NODE
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        width: [1363,390,320]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: cb482a62d5ab6644ec5b9bf6da6ff00276d7bd4a
+          sparse-checkout: checks/island/circulation-layout-author.mjs
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: da08712c14af9ec816a4c88f3257a3a226f4c8a0
+          path: learning-lab-explore
+          persist-credentials: false
+      - run: |
+          sudo apt-get install -y --no-install-recommends fonts-noto-cjk
+          npm install --no-audit --no-fund playwright
+          npx playwright install chromium
+      - env:
+          WIDTH: ${{ matrix.width }}
+        run: |
+          python3 -m http.server 8766 --bind 127.0.0.1 >"$RUNNER_TEMP/circulation-http.log" 2>&1 &
+          node checks/island/circulation-layout-author.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: circulation-${{ matrix.width }}
+          path: out
