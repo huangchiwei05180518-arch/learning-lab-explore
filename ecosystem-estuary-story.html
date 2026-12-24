@@ -18,6 +18,7 @@
   .estuary-crab-photo > .pilot-media-frame { width:100%; }
 }
 </style>
+<link rel="stylesheet" href="estuary-diagram.css?v=1">
 </head>
 <body class="continuous-article reader-rail-pilot" data-reading-mode="scroll" data-article-layout>
 <header class="article-header"><a class="article-brand" href="index.html">互動知識實驗室</a><nav aria-label="文章導覽"><span data-article-context><a class="back" href="ecosystems.html"><span aria-hidden="true">←</span>返回生態系總圖</a></span><a href="#article-toc" data-article-toc-jump>跳至文章目錄</a></nav></header>
@@ -25,6 +26,61 @@
     <!-- article-classification:start --><nav class="article-classification" aria-label="文章分類" data-reading-article="ecosystem-estuary-story.html">
       <a href="articles.html?topic=ecology">生態</a>
     </nav><!-- article-classification:end -->
+<div class="estuary-diagram" id="estuary-diagram" aria-labelledby="estuary-diagram-title">
+  <p class="ed-kicker">河口濕地 · 觀察圖解</p>
+  <h1 id="estuary-diagram-title">泥裡的細棒，是根還是幼苗？</h1>
+  <p class="ed-lead">外形相似，連接方向不同：一個從地下往上長，另一個先在母株上長。</p>
+  <div class="ed-controls" role="group" aria-label="選擇圖解觀察重點">
+    <button type="button" data-ed-mode="both" aria-pressed="true">並排對照</button>
+    <button type="button" data-ed-mode="roots" aria-pressed="false">呼吸根</button>
+    <button type="button" data-ed-mode="seed" aria-pressed="false">胎生苗</button>
+  </div>
+  <div class="ed-pair" data-mode="both">
+    <div class="ed-panel ed-roots">
+      <h2>海茄苳 <span>呼吸根</span></h2>
+      <svg viewBox="0 0 160 166" role="img" aria-labelledby="ed-r-title ed-r-desc">
+        <title id="ed-r-title">呼吸根從泥地下向上伸出，氧氣沿根進入地下</title><desc id="ed-r-desc">空氣在泥面上方，箭頭由空氣進入露出的根，再沿著根到埋在濕泥中的部分。</desc>
+        <defs><marker id="ed-r-arrow" markerWidth="6" markerHeight="6" refX="4.8" refY="3" orient="auto"><path d="M0 0L6 3L0 6Z" fill="#167e89"/></marker></defs>
+        <rect x="2" y="2" width="156" height="162" rx="12" fill="#eaf6f2"/>
+        <path d="M2 86 Q40 79 80 86 T158 86V164H2Z" fill="#8e7257"/>
+        <path d="M2 89 Q40 82 80 89 T158 89" fill="none" stroke="#398b9b" stroke-width="4"/>
+        <path d="M16 114 Q53 138 86 119 Q121 108 144 132M69 126 Q70 93 70 49M112 120 Q111 88 111 55" fill="none" stroke="#d8ab70" stroke-width="9" stroke-linecap="round"/>
+        <path d="M70 49V126M111 55V119" fill="none" stroke="#f9df9c" stroke-width="3" stroke-linecap="round"/>
+        <path d="M60 26 Q70 35 70 44V111 Q70 125 90 121" fill="none" stroke="#167e89" stroke-width="3" stroke-linecap="round" marker-end="url(#ed-r-arrow)"/>
+        <circle cx="58" cy="23" r="12" fill="#fff" stroke="#167e89" stroke-width="2"/><text x="58" y="27" text-anchor="middle" font-size="11" font-weight="800" fill="#125365">O₂</text>
+        <text x="11" y="76" font-size="13" fill="#275f68" font-weight="700">泥面</text><text x="11" y="153" font-size="12" fill="#fff8e5" font-weight="700">濕泥</text>
+      </svg>
+      <ol><li>濕泥裡氧氣難進入。</li><li>根露在空氣中，氧氣沿根內空隙到地下。</li></ol>
+      <a class="ed-evidence" href="#page=concept-1">看呼吸根實照 ↗</a>
+    </div>
+    <div class="ed-panel ed-seeds">
+      <h2>水筆仔 <span>胎生苗</span></h2>
+      <svg viewBox="0 0 160 166" role="img" aria-labelledby="ed-s-title ed-s-desc">
+        <title id="ed-s-title">胎生苗在母株果實上先伸長，掉落後可能留在泥灘或被潮水帶走</title><desc id="ed-s-desc">畫面上方枝條連著果實與長條幼苗；下方箭頭指成熟掉落，另箭頭表示潮水可能帶走幼苗。</desc>
+        <defs><marker id="ed-s-arrow" markerWidth="6" markerHeight="6" refX="4.8" refY="3" orient="auto"><path d="M0 0L6 3L0 6Z" fill="#a05b2b"/></marker></defs>
+        <rect x="2" y="2" width="156" height="162" rx="12" fill="#f4f4e1"/>
+        <path d="M8 35Q67 11 153 29" fill="none" stroke="#765333" stroke-width="8" stroke-linecap="round"/>
+        <path d="M46 26Q21 0 15 14Q17 40 46 26M96 26Q128 2 138 12Q139 31 96 26" fill="#4c874b"/>
+        <path d="M80 29V39" stroke="#765333" stroke-width="5"/><ellipse cx="80" cy="43" rx="8" ry="7" fill="#b8a447"/>
+        <path d="M75 45Q69 77 82 101Q90 76 85 45Z" fill="#57904a" stroke="#376b36" stroke-width="1.6"/>
+        <text x="8" y="15" font-size="12" fill="#624c26" font-weight="700">母株</text>
+        <path d="M89 99L89 121" stroke="#a05b2b" stroke-width="3" marker-end="url(#ed-s-arrow)"/>
+        <path d="M2 139Q45 130 80 139T158 139V164H2Z" fill="#8e7257"/><path d="M2 134Q45 125 80 134T158 134" fill="none" stroke="#398b9b" stroke-width="5"/>
+        <path d="M78 126L66 157L84 142Z" fill="#57904a"/><path d="M99 127H142" stroke="#a05b2b" stroke-width="2.5" stroke-dasharray="5 3" marker-end="url(#ed-s-arrow)"/>
+        <text x="8" y="153" font-size="12" fill="#fff8e5" font-weight="700">泥灘</text>
+      </svg>
+      <ol><li>果實仍連著母株，胚先開始伸長。</li><li>成熟掉落，可能留在泥灘或被潮水帶走。</li></ol>
+      <a class="ed-evidence" href="#page=concept-2">看胎生苗實照 ↗</a>
+    </div>
+  </div>
+  <div class="ed-observe" aria-live="polite" aria-atomic="true">
+    <strong id="ed-observe-title">辨認時，先看細棒接在哪裡</strong>
+    <p id="ed-observe-text">泥下的根向上，枝頭的幼苗向下。如果基部被泥遮住，只看外形還不能判斷。</p>
+    <a href="#page=roots-comparison">實拍比較</a> · <a href="#page=sources">原文資料來源</a>
+  </div>
+  <p class="ed-note">機制示意，非實拍、非比例尺；氧氣路徑與幼苗去向不代表實測數值或必然定殖。</p>
+</div>
+  <details class="estuary-original" id="estuary-original" open><summary>展開原教材、實照、目錄與來源</summary>
   <article class="lesson lesson-book"><div data-book-source=""><section data-spread="start" class="book-spread" id="page=start"><h1>紅樹林的根，為什麼有些會伸出泥地？</h1>
       <p class="kicker">河口濕地</p>
       <p class="lead">在淡水河口的水筆仔林，細長如筆的幼苗掛在枝頭。到了台江，海茄苳旁的泥面也伸出一排細棒。兩者乍看相像，一個是新植株生命的開始，另一個卻關係著一棵樹怎麼在濕泥裡呼吸。</p>
@@ -117,6 +173,7 @@
     <details class="practice" data-previous-summary="退潮時，觀察海茄苳，泥面上會看得到什麼？"><summary>退潮後，要去哪裡找招潮蟹和黑面琵鷺的覓食線索？</summary><p>新露出的濕泥和洞口附近，常能找到招潮蟹。黑面琵鷺則會在仍有淺水的地方，把喙伸進水裡左右掃。</p></details>
     <div id="estuary-related-cards" data-related-cards-summary><h3>相關知識卡</h3><p><a href="eco-cards.html#roots" data-term-anchor="roots-2">呼吸根知識卡</a> · <a href="eco-cards.html#vivipary" data-term-anchor="vivipary-2">胎生苗知識卡</a></p></div></section><section data-spread="sources" class="book-spread" id="page=sources"><details class="article-sources" data-article-sources><summary>資料來源</summary><p class="source-item"><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC9745573/">大肚溪口｜乳白南方招潮的野外研究</a></p><p class="source-item"><a href="https://ws.moi.gov.tw/Download.ashx?icon=..pdf&amp;n=MjAxMzExMjYxNTU4NTM5OTA5NjcucGRm&amp;u=LzAwMS9VcGxvYWQvT2xkRmlsZV9USk5QL1Jlc3VsdC8yMDEzMTEyNjE1NTg1Mzk5MDk2Ny5wZGY%3D">台江國家公園調查｜海寮紅樹林與海茄苳呼吸根（頁 2-28，PDF）</a></p><p class="source-item"><a href="https://www.taiwan.nps.gov.tw/home/zh-tw/eco-gallery/21654.html">臺灣國家公園｜水筆仔</a></p><p class="source-item"><a href="https://www.forest.gov.tw/0007950">林業及自然保育署｜淡水河紅樹林自然保留區</a></p><p class="source-item"><a href="https://www.taiwan.nps.gov.tw/home/zh-tw/topic/18678">臺灣國家公園｜台江鹽水溪的生態觀察</a></p><p class="source-item"><a href="https://www.nmmba.gov.tw/cp.aspx?n=1B9564664158991B&amp;s=29F23D208704F27A">國立海洋生物博物館｜彈塗魚的棲地與活動</a></p><p class="source-item"><a href="https://www.tjnp.gov.tw/ch/titlelist/black-faced-spoonbill-news/2447">台江國家公園｜黑面琵鷺野外辨識</a></p><p class="source-item"><a href="https://ws.moi.gov.tw/Download.ashx?icon=..pdf&amp;n=MjAxNTAyMTIxMTU3MzczODU2MjMucGRm&amp;u=LzAwMS9VcGxvYWQvT2xkRmlsZV9USk5QL1Jlc3VsdC8yMDE1MDIxMTIxMTU3MzczODU2MjMucGRm%3D">台江國家公園｜沿海與潟湖生態資源調查</a></p><p class="source-item"><a href="https://floridadep.gov/sites/default/files/06.15.07%20Approved%20Plan.pdf">美國佛羅里達州環境保護局｜夏洛特港紅樹林的落葉與碎屑食物網（第 40 頁）</a></p><p class="source-item"><a href="https://ws.moi.gov.tw/Download.ashx?icon=..pdf&amp;n=MjAxMzExMjYxNTU2MDgwOTYzMDkucGRm&amp;u=LzAwMS9VcGxvYWQvT2xkRmlsZV9USk5QL0ZpbGVVcGxvYWRMaXN0LzIwMTMxMTI2MTU1NjA4MDk2MzA5LnBkZg%3D%3D">台江國家公園｜彈塗魚野外覓食與胃內容物（圖 3-4-11）</a></p><p class="source-item"><a href="https://www.oca.gov.tw/ch/home.jsp?dataserno=202202220025&amp;id=522&amp;mcustomize=ocamaritime_view.jsp&amp;parentpath=0%2C298">海洋保育署｜挖子尾觀察到乳白南方招潮覓食</a></p><p class="source-item"><a href="https://www.jstage.jst.go.jp/article/suisan/78/2/78_2_220/_article">日本水產學會｜宮崎一葉潟底泥與覓食泥丸的碳氮分析</a></p>
       <p class="source-item"><a href="https://taieol.tw/pages/126170/articles">臺灣生命大百科｜陳育賢記述乳白南方招潮的覓食方式</a></p></details></section></div></article>
+  </details><script src="estuary-diagram.js?v=1"></script>
   <footer class="article-footer">
       <!-- article-more:start --><aside class="article-more" id="article-more" aria-label="閱讀與探索">
         <section><h2>相關生態閱讀</h2><ul><li><div class="reading-progress-card" data-recommendation-article="ecosystem-estuary-shorebirds.html"><a class="article-recommendation-link" href="ecosystem-estuary-shorebirds.html" id="recommend-ecosystem-estuary-shorebirds" data-reading-recommendation>
