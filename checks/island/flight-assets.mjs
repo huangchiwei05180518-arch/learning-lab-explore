@@ -18,7 +18,7 @@ function emit(file,data){
 buildNavigation(build,emit);
 const option=['--target=es2022','--charset=utf8','--minify','--legal-comments=inline'];
 const js=execFileSync(build,[...option,'--format=esm','--bundle','--external:../../vendor/*','--external:../architecture/*',
-  '--external:./mission-log.js','--external:./lunar.min.js*','--external:./station-tour.min.js*','--external:../reading.js*','--external:../sky-frame.js','--external:../taiwan-sky.js',
+  '--external:../display.js','--external:./mission-log.js','--external:./lunar.min.js*','--external:./station-tour.min.js*','--external:../reading.js*','--external:../sky-frame.js','--external:../taiwan-sky.js',
   '--banner:js=/* Generated from city/flight/mission.js by checks/island/flight-assets.mjs */','mission.js']);
 for(const name of ['../taiwan-sky.js','../../vendor/three.module.js','../architecture/sites.js','../sky-frame.js'])
   assert.ok(js.includes(name),'Missing external import '+name);
@@ -27,7 +27,7 @@ emit('mission.min.js',js);
 emit('flight.min.css',execFileSync(build,[...option,'flight.css']));
 // Preserve one visit journal across physical stations and flight stages.
 // Ship UI code only when pressing E or using a workstation in the cabin.
-assert.ok(js.includes('./mission-log.js'));
+assert.ok(js.includes('./mission-log.js')&&js.includes('../display.js'));
 const ground=execFileSync(build,[...option,'--format=esm','--bundle','--external:./lab-kit.js',
   '--banner:js=/* Generated from ground-labs.js by checks/island/flight-assets.mjs */','ground-labs.js']);
 assert.ok(ground.includes('./lab-kit.js'));
@@ -39,10 +39,10 @@ for(const name of ['lab-kit','mission-log']){
 // Bundle deck geometry and its small scoped stylesheet atomically. The
 // experiments stay separate until the visitor operates a workstation.
 const deck=execFileSync(build,[...option,'--format=esm','--bundle','--external:../../vendor/*',
-  '--external:../architecture/*','--external:./mission-log.js','--external:./station-experiments.js*','--external:../path-hud.js',
+  '--external:../architecture/*','--external:../display.js','--external:./mission-log.js','--external:./station-experiments.js*','--external:../path-hud.js',
   '--banner:js=/* Generated from city/flight/station-tour.js by checks/island/flight-assets.mjs */','station-tour.js']);
 assert.ok(js.includes('import("./station-tour.min.js?')&&!js.includes('station-movement'));
-assert.ok(deck.includes('import("./station-experiments.js")')&&!deck.includes('class WebGLRenderer'));
+assert.ok(deck.includes('../display.js')&&deck.includes('import("./station-experiments.js")')&&!deck.includes('class WebGLRenderer'));
 emit('station-tour.min.js',deck);
 
 const fieldwork=execFileSync(build,[...option,'--format=esm','--bundle','--external:./lab-kit.js',

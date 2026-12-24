@@ -1,0 +1,56 @@
+import {configure,display} from './display.js';
+
+// Loaded only by an explicit request. Native controls retain arrow-key
+// selection and focus returns to the invoking button, even in fullscreen.
+export function showDisplay(){
+  const dialog=document.createElement('dialog');
+  dialog.className='island-display';
+  dialog.setAttribute('aria-labelledby','display-title');
+  dialog.innerHTML=`<style>
+    .island-display{box-sizing:border-box;padding:0;border:1px solid #aec9bc;border-radius:20px;
+      width:min(420px,100% - 18px);max-height:calc(100svh - 22px);margin:auto;overscroll-behavior:contain;
+      box-shadow:0 16px 62px #08171345;background:#fbfaf2;color:#143b35;font:500 16px/1.4 system-ui}
+    .island-display::backdrop{background:#031d23a1}
+    .island-display header{position:sticky;inset:0 0 auto;display:flex;justify-content:space-between;align-items:center;
+      color:white;background:#153e38;padding:12px 16px;z-index:1}
+    .island-display h2{font-size:1.22rem;margin:0;letter-spacing:.04em}
+    .island-display button{font:700 15px system-ui;background:#faf8ed;color:#153e38;border-radius:10px;padding:0 14px;border:0;min-height:44px}
+    .island-display form{padding:14px}
+    .island-display fieldset{border:0;min-width:0;padding:0;margin:0 0 12px}
+    .island-display legend{font-size:.84rem;letter-spacing:.1em;color:#41665b}
+    .island-display label{display:flex;align-items:center;gap:12px;min-height:48px;
+      border-top:1px solid #d0dcd6;font-weight:700;padding:4px 10px;cursor:pointer}
+    .island-display fieldset label{border:1px solid #c9d5cd;padding:10px;border-radius:11px;background:#fffefa;margin-top:6px}
+    .island-display fieldset label:has(:checked){border-color:#187567;background:#e5f2e8;box-shadow:inset 0 0 0 1px #187567}
+    .island-display input{flex:none;width:21px;height:21px;accent-color:#156258;margin:0}
+    .island-display small,.island-display p{display:block;font-size:.855rem;color:#49635a;font-weight:500;line-height:1.45;margin-top:2px}
+    .island-display p{margin:8px 8px 0}
+    @media (max-width:360px){.island-display form{padding:10px}.island-display label{gap:9px}}
+  </style>
+  <header><h2 id="display-title">顯示設定</h2><button type="button" autofocus>完成</button></header>
+  <form>
+    <fieldset><legend>畫質與耗電</legend>
+      <label><input type="radio" name="mode" value="auto"><span>自動調整<small>移動不順時降低解析度，停下來看細節。</small></span></label>
+      <label><input type="radio" name="mode" value="light"><span>輕量<small>持續用較低解析度，保留文字與操作。</small></span></label>
+      <label><input type="radio" name="mode" value="eco"><span>省電 · 最高 30 FPS<small>使用輕量畫質，減少重畫次數。飛行與實驗仍照原速度進行。</small></span></label>
+    </fieldset>
+    <label><input type="checkbox" name="fps"><span>顯示 FPS<small>每秒畫面更新次數。靜止時會降到 0。</small></span></label>
+    <label><input type="checkbox" name="large">放大操作介面（HUD）</label>
+    <p role="status">立即套用，設定只留在這個瀏覽器。</p>
+  </form>`;
+  const form=dialog.querySelector('form');
+  for(const input of form.elements){
+    if(input.type==='radio')input.checked=input.value===display.mode;
+    if(input.type==='checkbox')input.checked=display[input.name];
+  }
+  form.onchange=e=>{
+    const input=e.target;
+    const saved=configure({[input.name]:input.type==='radio'?input.value:input.checked});
+    dialog.querySelector('p').textContent=saved?'已套用並儲存在此瀏覽器。':'已套用。本次離開後無法保留設定。';
+  };
+  dialog.querySelector('button').onclick=()=>dialog.close();
+  dialog.addEventListener('keydown',e=>e.stopPropagation());
+  dialog.addEventListener('close',()=>dialog.remove(),{once:true});
+  document.getElementById('city-scene').append(dialog);
+  dialog.showModal();
+}

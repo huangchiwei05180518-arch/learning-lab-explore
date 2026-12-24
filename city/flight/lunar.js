@@ -89,8 +89,9 @@ export function begin(context){
     const aspect=view.lunar?.camera.aspect;
     // The two real-time waits for a radio reply do not require another
     // GPU pass if the camera is stationary. Resizing still redraws it.
+    const painted=!live||!radio||!frame||frame.moving||ratio!==aspect;
     if(!live)frame=diagram(view.canvas,v);
-    else if(!radio||!frame||frame.moving||ratio!==aspect){
+    else if(painted){
       frame=live.render(v,{...state,moving:state.moving&&!meters.menu},dt,closeup);
       ratio=aspect;
     }
@@ -102,7 +103,7 @@ export function begin(context){
       performance.mark('island:lunar',{detail:{...frame,...state,moving,radio,closeup,moved,
         departure,odometer:v.odometer,distance:v.distance,light:v.light,blackout:v.blackout,height:v.height}});
     }
-    return {moving,done:state.done,seconds:state.seconds,speed:state.speed};
+    return {moving,painted,done:state.done,seconds:state.seconds,speed:state.speed};
   }
   function dispose(){
     meters.dispose();flatten();

@@ -19,7 +19,7 @@ export function firstRoute(after,visit,slot){
   nav.className='first-route';
   nav.setAttribute('aria-label','知識島嶼新手路線');
   const title=document.createElement('strong'),status=document.createElement('span');
-  title.textContent='第一次逛知識島嶼？三站入門，不用先備。';
+  title.textContent=slot?'新手三站 · 不用先備':'第一次逛知識島嶼？三站入門，不用先備。';
   status.setAttribute('role','status');
   nav.append(title,status);
   const links=stops.map(([id,name,minutes,goal],i)=>{

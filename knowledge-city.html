@@ -8,7 +8,7 @@
   <meta name="description" content="從中央廣場走進實驗樓、美術館、博物館、教學醫院和臺灣生態步道，也能從觀月台飛往太陽系。">
   <link rel="stylesheet" href="quantum.css">
   <link rel="stylesheet" href="article-card-return.css">
-  <link rel="stylesheet" href="city/city.css?v=island-revisit-2">
+  <link rel="stylesheet" href="city/city.min.css?v=island-revisit-3">
   <link rel="stylesheet" href="city/overlay.css?v=city-wafer-overlay-1">
   <link rel="stylesheet" href="city/wafer-line.css?v=city-wafer-line-1-probe-compact-1">
   <link rel="stylesheet" href="city/wafer-line-expose.css?v=wafer-prediction-2">
@@ -22,9 +22,9 @@
       "./galaxy-models.js?v=island-meridian-1":"./galaxy-models.js?v=island-planets-1",
       "./galaxy-software-renderer.js":"./galaxy-software-renderer.js?v=island-planets-1",
       "./city/orbit-lod.js":"./city/orbit-lod.js?v=island-planets-1",
-      "./city/sky-study.min.js?v=island-lift-1":"./city/sky-study.min.js?v=island-flightdeck-2",
-      "./city/flight/mission.min.js?v=island-lift-1":"./city/flight/mission.min.js?v=island-flightdeck-7",
-      "./city/architecture/spaceport.js":"./city/architecture/spaceport.js?v=island-flightdeck-2",
+      "./city/sky-study.min.js?v=island-lift-1":"./city/sky-study.min.js?v=island-revisit-3",
+      "./city/flight/mission.min.js?v=island-lift-1":"./city/flight/mission.min.js?v=island-flightdeck-8",
+      "./city/architecture/spaceport.js":"./city/architecture/spaceport.min.js?v=island-revisit-3",
       "./city/flight/ground.min.js":"./city/flight/ground.min.js?v=island-flightdeck-5",
       "./city/flight/lab-kit.js":"./city/flight/lab-kit.min.js?v=island-flightdeck-5",
       "./city/flight/mission-log.js":"./city/flight/mission-log.min.js?v=island-flightdeck-7",
@@ -57,9 +57,9 @@
       "./city/architecture/visits.js":"./city/architecture/visits.js?v=island-revisit-2",
       "./city/campus-wayfinding.js?v=city-campus-way-1":"./city/campus-wayfinding.js?v=island-transit-1",
       "./city/center-wayfinding.js?v=city-ground-1":"./city/center-wayfinding.js?v=island-transit-1",
-      "./city/district-world.js?v=island-streets-1":"./city/district-world.js?v=island-lift-1",
+      "./city/district-world.js?v=island-streets-1":"./city/district-world.min.js?v=island-revisit-3",
       "./city/districts.js?v=island-streets-1":"./city/districts.js?v=island-lift-1",
-      "./city/expansion.js?v=island-streets-1":"./city/expansion.js?v=island-revisit-1",
+      "./city/expansion.js?v=island-streets-1":"./city/expansion.min.js?v=island-revisit-3",
       "./city/shadow/mount.mjs?v=city-museum-shadow-1":"./city/shadow/mount.mjs?v=d3-shadow-1",
       "./city/passport.js":"./city/passport.js?v=island-revisit-2",
       "./city/flight/deck-route.js":"./city/flight/deck-route.js?v=island-revisit-2",
@@ -67,9 +67,12 @@
       "./city/island-trail.js":"./city/island-trail.js?v=island-revisit-1",
       "./city/ribbon-view.js?v=ribbon-edge-1":"./city/ribbon-view.js?v=island-revisit-1",
       "./city/path-hud.js":"./city/path-hud.js?v=island-revisit-1",
-      "./city/first-route.js?v=island-streets-1":"./city/first-route.js?v=island-revisit-1",
+      "./city/first-route.js?v=island-streets-1":"./city/first-route.js?v=island-revisit-3",
       "./city/forecourt-rest.js?v=city-forecourt-rest-1":"./city/forecourt-rest.js?v=island-station-1",
-      "./city/human-study.js":"./city/human-study.js?v=organ-guide-1",
+      "./city/display.js":"./city/display.min.js?v=island-revisit-3",
+      "./city/display-tools.js":"./city/display-tools.js?v=island-revisit-3",
+      "./human-body-view.js":"./human-body-view.js?v=island-revisit-3",
+      "./city/human-study.js":"./city/human-study.js?v=island-revisit-3",
       "./city/wafer-line-ui.js?v=city-shared-batch-1":"./city/wafer-line-ui.js?v=city-wafer-prediction-2",
       "./city/island-station.js":"./city/island-station.js?v=island-transit-1",
       "./city/metro.js":"./city/metro.js?v=island-transit-1",
@@ -80,9 +83,9 @@
       "./city/software.js":"./city/software.js?v=island-station-1",
       "./city/software.js?v=island-streets-1":"./city/software.js?v=island-station-1",
       "./city/station-line.js":"./city/station-line.js?v=island-transit-1",
-      "./city/walk.js?v=island-streets-1":"./city/walk.js?v=island-revisit-2",
-      "./city/world.js?v=island-streets-1":"./city/world.js?v=island-campus-1",
-      "./city/world.js?v=ribbon-edge-1":"./city/world.js?v=island-campus-1"
+      "./city/walk.js?v=island-streets-1":"./city/walk.js?v=island-revisit-3",
+      "./city/world.js?v=island-streets-1":"./city/world.min.js?v=island-revisit-3",
+      "./city/world.js?v=ribbon-edge-1":"./city/world.min.js?v=island-revisit-3"
     },"scopes":{"./city/flight/":{
       "./city/taiwan-sky.js":"./city/flight/nav.min.js?v=island-flightdeck-2",
       "./vendor/astronomy-sky-2.1.19.js":"./city/flight/nav.min.js?v=island-flightdeck-2"
@@ -97,7 +100,7 @@
   <script src="content-route-data.js" defer></script><script src="article-card-return.js" defer></script>
   <script src="experiment-search-return.js?v=island-station-1" defer></script>
   <link rel="stylesheet" href="city/first-route.css">
-  <script type="module" src="city/city.js?v=island-revisit-2"></script>
+  <script type="module" src="city/city.js?v=island-revisit-3"></script>
   <link rel="stylesheet" href="city/power/embed/city-station.css?v=city-power-compact-1">
   <link rel="stylesheet" href="city/shadow/embed.css?v=city-museum-shadow-1-short-1">
   <link rel="stylesheet" href="city/island-handoff.css">
@@ -108,8 +111,39 @@
     <nav aria-label="網站"><a href="explore.html">探索導覽</a><a href="articles.html">搜尋</a></nav>
   </div></header>
   <main class="city-shell">
-    <header class="city-title"><div><p class="eyebrow" lang="en">Knowledge Island</p><div class="island-heading"><h1>知識島嶼</h1><div class="island-tools"><button type="button" data-passport aria-haspopup="dialog">學習護照</button></div></div><a data-experiment-search-return hidden>回搜尋結果</a></div>
-      <p>點「開始漫步」後，用 ↑ ↓ 前進、後退，← → 左右轉。輕按走一步，長按連續走。手機長按畫面箭頭，拖曳轉向。也可點「地圖」直達。</p>
+    <header class="city-title"><div><p class="eyebrow" lang="en">Knowledge Island</p><div class="island-heading"><h1>知識島嶼</h1><div class="island-tools"><button type="button" data-display aria-label="顯示設定" title="顯示設定" aria-haspopup="dialog"><svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M3 7h4m5 0h9M3 17h9m5 0h4"/><circle cx="9.5" cy="7" r="2.5"/><circle cx="14.5" cy="17" r="2.5"/></svg><span>顯示</span></button><button type="button" data-passport aria-haspopup="dialog">學習護照</button></div></div><a data-experiment-search-return hidden>回搜尋結果</a></div>
+      <p class="island-intro"><span>點「開始漫步」，長按箭頭移動、拖曳轉向。也可開地圖直達。</span>
+        <span id="island-startup" hidden>
+          <span><b role="status">準備島嶼資料…</b><span id="warmup">暖身 · 卡門線高幾公里？</span></span>
+          <span role="group" aria-labelledby="warmup"><button type="button">100</button><button type="button">400</button></span>
+        </span>
+      </p>
+      <script>
+        // This part also works while the entry module and its imports are in flight.
+        (() => {
+          const box=document.getElementById('island-startup');
+          const phase=box.querySelector('b'),question=document.getElementById('warmup');
+          let until=0;
+          box.hidden=false;
+          box.onclick=e=>{
+            if(e.target.tagName!=='BUTTON')return;
+            const right=e.target.textContent==='100';
+            question.textContent=right?'答對了 · 卡門線 100 km':'卡門線 100 km，太空站約 400 km';
+            question.setAttribute('role','status');
+            until=Date.now()+2400;
+          };
+          function finish(){
+            phase.textContent='可以出發了';
+            if(until>Date.now())setTimeout(()=>box.hidden=true,until-Date.now());
+            else box.hidden=true;
+          }
+          document.addEventListener('island-stage',e=>{
+            if(e.detail)phase.textContent=e.detail;
+            else finish();
+          });
+          document.querySelector('script[src^="city/city.js"]').addEventListener('error',()=>box.hidden=true);
+        })();
+      </script>
     </header>
     <div class="island-start">
       <div id="island-stops"></div>
@@ -126,6 +160,7 @@
     <header class="focused-title"><div><p class="eyebrow">互動知識實驗室</p><h1 id="focused-title"></h1></div><a id="focused-back" href="articles.html?content=experiment#search">回實驗列表</a></header>
     <section class="scene" id="city-scene" aria-label="沉浸園區">
       <div class="viewer" id="viewer">
+        <span id="island-fps" hidden aria-hidden="true"></span>
         <img class="poster" id="view-poster" hidden width="1400" height="720" alt="從廣場望向三館，由左至右是物理實驗樓、美術館和博物館。">
         <noscript><img width="1400" height="720" src="city/campus.webp" alt="從廣場望向三館，由左至右是物理實驗樓、美術館和博物館。"></noscript>
         <canvas id="world" tabindex="0" aria-describedby="view-help" aria-label="園區 3D 視野，開始漫步後上、下鍵前進後退，左、右鍵轉向" hidden></canvas>
@@ -284,7 +319,7 @@
       <div class="lab-sr-only" id="scene-tools"><span id="view-help">可從畫面上的地圖選擇地點。</span></div>
       <section id="city-place-controls" class="city-place-controls city-drawer" aria-labelledby="city-place-title" hidden></section>
       <section id="city-map" class="city-map city-drawer" aria-labelledby="city-map-title" hidden>
-        <header class="city-drawer-head"><h2 id="city-map-title">島嶼地圖</h2><button type="button" data-passport aria-haspopup="dialog">學習護照</button><button id="city-map-close" type="button" aria-label="關閉地圖">關閉</button></header>
+        <header class="city-drawer-head"><h2 id="city-map-title">島嶼地圖</h2><button type="button" data-passport aria-haspopup="dialog">學習護照</button><button type="button" data-display aria-label="顯示設定" aria-haspopup="dialog">顯示</button><button id="city-map-close" type="button" aria-label="關閉地圖">關閉</button></header>
         <div id="city-map-content"></div>
       </section>
       <dialog id="exhibit" aria-labelledby="exhibit-title">

@@ -1,0 +1,18 @@
+// Keep the public modules independent. Their dynamic imports still load
+// only on demand and all paths continue to resolve beside the sources.
+import {readFileSync,writeFileSync} from 'node:fs';
+import {execFileSync} from 'node:child_process';
+import {fileURLToPath} from 'node:url';
+import assert from 'node:assert/strict';
+process.chdir(fileURLToPath(new URL('../../city/',import.meta.url)));
+const build=process.env.ESBUILD||'esbuild';
+assert.equal(execFileSync(build,['--version'],{encoding:'utf8'}).trim(),'0.25.12');
+for(const source of ['world.js','district-world.js','expansion.js','city.css','display.js','architecture/spaceport.js']){
+  const kind=source.split('.').pop(),output=source.replace(/\.(js|css)$/,'.min.$1');
+  const flags=kind==='js'?['--format=esm']:[];
+  const bytes=execFileSync(build,['--target=es2022','--minify','--charset=utf8','--legal-comments=inline',...flags,
+    '--banner:'+kind+'=/* Generated from city/'+source+' by checks/island/street-assets.mjs */',source]);
+  if(process.argv.includes('--check'))assert.ok(readFileSync(output).equals(bytes),output);
+  else writeFileSync(output,bytes);
+  console.log(output,bytes.length);
+}

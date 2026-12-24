@@ -33,7 +33,7 @@ busView.id='shuttle-view';busView.type='button';busView.hidden=true;
 busView.setAttribute('aria-keyshortcuts','V');
 busView.onclick=()=>{engine?.toggleShuttleView();canvas.focus({preventScroll:true});};
 viewer.append(busView);
-const lead=document.querySelector('.city-title>p'),originalLead=lead?.textContent;
+const lead=document.querySelector('.city-title>p>span:first-child'),originalLead=lead?.textContent;
 const touchGuide=matchMedia('(pointer:coarse)').matches;
 const walkLead=touchGuide?'按「下一步」走到下一站，再按一次可停下。靠近設備按「互動」。也可長按箭頭走動，拖曳轉向。':'按 F 走到下一站，再按一次可停下。靠近設備按 E 互動。也可用方向鍵走動、拖曳轉向，從地圖直達其他地點。';
 const walkNext=$('walk-next'),walkMeter=$('walk-meter'),walkProgress=$('walk-progress'),walkPercent=$('walk-percent');
@@ -141,6 +141,20 @@ let trailRequest;
 const lesson={power:new Set(),stage:-1,hits:0,comparison:null};
 let whenReady,openingTool=false;
 document.addEventListener('click',async event=>{
+  const control=event.target.closest('[data-display]');
+  if(control&&!openingTool){
+    openingTool=true;
+    control.setAttribute('aria-busy','true');
+    try{
+      const {showDisplay}=await import('./display-tools.js');
+      showDisplay();
+    }catch(error){
+      control.textContent='重試';console.warn(error);
+    }finally{
+      openingTool=false;control.removeAttribute('aria-busy');
+    }
+    return;
+  }
   const button=event.target.closest('[data-passport]');
   if(!button||openingTool)return;
   openingTool=true;
@@ -923,10 +937,14 @@ if(!initialExhibit&&!observationEntry&&!returnSnapshot&&initialPlace)go(initialP
 else if(initialExhibit==='wafer-hall')go('wafer-hall');
 else if(observationEntry)go(observationEntry.id);
 else if(saved?.mode==='still' && rooms[saved.hall])showState({mode:'still',hall:saved.hall,near:saved.hall});
+function stage(detail){
+  document.dispatchEvent(new CustomEvent('island-stage',{detail}));
+}
 (async()=>{
   try{
+    stage('準備建築與街道…');
     const {startWalk}=await import('./walk.js?v=island-streets-1');
-    engine=startWalk(canvas,showState,lose3D,{cards:expansion.cards,onProjection:expansion.project,onStudy:expansion.openAtFixture,fixedExperiment:focused});
+    engine=await startWalk(canvas,showState,lose3D,{stage,cards:expansion.cards,onProjection:expansion.project,onStudy:expansion.openAtFixture,fixedExperiment:focused});
     if(observationEntry&&state.district===observationEntry.id)engine.setWater(observationEntry.id,initialWater);
     if(state.mode==='still' && (rooms[state.hall]||state.district))engine.go(state.market==='entry'?'market':state.district||state.hall);
     else if(focused||interacted||!engine.restore(saved))engine.go('plaza');
@@ -937,6 +955,7 @@ else if(saved?.mode==='still' && rooms[saved.hall])showState({mode:'still',hall:
   }catch{lose3D(state);if(!interacted && saved?.mode==='walk') {
     const hall=hallAt(saved.x,saved.z,saved.room);if(rooms[hall])showState({mode:'still',hall,near:hall});
   }}finally{
+    stage('');
     booting=false;const wantsLab=queuedPhysics;queuedPhysics=false;showState(state);
     if(returnSnapshot){
       go('physics');

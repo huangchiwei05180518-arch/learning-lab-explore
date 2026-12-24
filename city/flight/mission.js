@@ -1,3 +1,4 @@
+import {frameClock,light} from '../display.js';
 import {readSky} from './atmosphere.js';
 import {flightView} from './flight-view.js';
 import {createJourney,WINDOW,DOCK} from './journey.js';
@@ -26,7 +27,7 @@ export function flightStudy(options){
   const controller=new AbortController(),{signal}=controller;
   let ui,view,observer,request,stamp,down,assets,host,resizePending=false,sluggish=0;
   let flight=createJourney(),leg,pending,station,stationPending;
-  const look={window:false};
+  const look={window:false},clock=frameClock('flight');
   const event=(el,type,handler)=>el.addEventListener(type,handler,{signal});
   function animate(){
     if(!signal.aborted&&!station&&!stationPending&&!request&&!document.hidden)request=requestAnimationFrame(tick);
@@ -41,6 +42,7 @@ export function flightStudy(options){
   function tick(ms){
     request=0;
     if(signal.aborted||station||stationPending)return;
+    if(clock.skip(ms))return animate();
     const dt=stamp==null?0:Math.min(.25,(ms-stamp)/1000);
     stamp=ms;
     if(resizePending){resizePending=false;view.resize();}
@@ -51,6 +53,7 @@ export function flightStudy(options){
         if(view.lunar){fallback(error);next=leg.tick(view,0);}
         else throw error;
       }
+      if(next.painted)clock.paint(view.low);
       if(!next.done){
         if(view.needsRepaint?.()||next.moving)animate();else stamp=null;
         return;
@@ -68,6 +71,7 @@ export function flightStudy(options){
     let frame;
     try{frame=view.render(state,dt,look);}
     catch(e){fallback(e);frame=view.render(state,dt,look);}
+    clock.paint(view.low??light());
     ui.update(state,frame,look);
     if(performance.mark){
       performance.clearMarks('island:flight');
@@ -109,8 +113,8 @@ export function flightStudy(options){
       let mod;
       try{
         mod=await (failedImports?
-          import(new URL('./lunar.min.js?v=island-flightdeck-2&retry='+failedImports,import.meta.url).href):
-          import('./lunar.min.js?v=island-flightdeck-2'));
+          import(new URL('./lunar.min.js?v=island-flightdeck-8&retry='+failedImports,import.meta.url).href):
+          import('./lunar.min.js?v=island-flightdeck-8'));
       }catch(error){failedImports++;throw error;}
       if(next.signal.aborted)return;
       const supplies=await mod.load(next.signal,!!view.lunar);
@@ -142,8 +146,8 @@ export function flightStudy(options){
     ui.waitStation(true);
     try{
       const mod=await (stationAttempt?
-        import(new URL('./station-tour.min.js?v=island-flightdeck-7&retry='+stationAttempt,import.meta.url).href):
-        import('./station-tour.min.js?v=island-flightdeck-7'));
+        import(new URL('./station-tour.min.js?v=island-flightdeck-8&retry='+stationAttempt,import.meta.url).href):
+        import('./station-tour.min.js?v=island-flightdeck-8'));
       if(signal.aborted||stationPending!==token)return;
       ui.hud.hidden=true;ui.footer.style.display='none';
       station=mod.mountStationTour({viewport,view,onExit:closeStation});
@@ -223,6 +227,7 @@ export function flightStudy(options){
     });
     for(const key of ['pointerup','pointercancel','lostpointercapture'])event(hud,key,()=>{down=null;});
     event(world,'webglcontextlost',()=>{if(!signal.aborted){if(station)closeStation();fallback();animate();}});
+    event(window,'island-display',animate);
     event(document,'visibilitychange',()=>{
       stamp=null;
       if(document.hidden){cancelAnimationFrame(request);request=0;}

@@ -3,6 +3,7 @@ import {clearDeck,deckPlan as deck,stationInterior} from './station-interior.js'
 import skin from './station-style.js';
 import {visit,measured} from './mission-log.js';
 import {deckPath} from './deck-route.js';
+import {frameClock,light} from '../display.js';
 import {trail} from '../path-hud.js';
 
 // One visit borrows the suspended flight's renderer. The visitor and
@@ -227,11 +228,12 @@ export function mountStationTour({viewport,view,onExit}){
   // Hiding the docking controls makes the CSS box taller. Keep the live
   // WebGL buffer through that hand-off: recreating it here can present a
   // black frame while WebKit is building the cabin. The lens uses CSS aspect.
-  let width,heightCSS;
+  const clock=frameClock('deck');
+  let width,heightCSS,resizePending=false;
   function resize(){
     if(!eye||!cabin)return;
     const w=viewport.clientWidth,h=viewport.clientHeight;
-    if(width&&(w!==width||h!==heightCSS))view.resize();
+    if(width&&(w!==width||h!==heightCSS))resizePending=true;
     width=w;heightCSS=h;
     queue();
   }
@@ -312,6 +314,7 @@ export function mountStationTour({viewport,view,onExit}){
     try{
       view.station.windowView(eye,cabin.scene,height,orbitMinute);
       renderer.render(cabin.windows,eye);
+      if(!snapshot)clock.paint(low);
       if(snapshot){
         // Copy inside the paint call. WebGL's drawing buffer is transient.
         const thumb=document.createElement('canvas');
@@ -328,6 +331,8 @@ export function mountStationTour({viewport,view,onExit}){
   function frame(now){
     raf=0;
     if(!cabin||signal.aborted)return;
+    if(clock.skip(now))return queue();
+    if(resizePending){resizePending=false;view.resize();}
     const walking=pressed.size&&card.hidden;
     const elapsed=stamp?Math.max(0,(now-stamp)/1000):0;
     stamp=walking?now:0;
@@ -336,7 +341,7 @@ export function mountStationTour({viewport,view,onExit}){
       const keys=new Set(pressed.values());
       for(let left=Math.min(elapsed,.11);left>0;left-=.04)step(keys,Math.min(left,.04));
     }
-    const next=!!((walking||drag)&&slow>=3);
+    const next=light()||!!((walking||drag)&&slow>=3);
     if(low!==next){low=next;view.detail(low);}
     draw();
     if(view.needsRepaint()||walking)queue(); // No idle frame loop.
@@ -390,6 +395,7 @@ export function mountStationTour({viewport,view,onExit}){
     e.preventDefault();e.stopPropagation();
   },true);
   listen(window,'keyup',e=>release(e.key.toLowerCase()));
+  listen(window,'island-display',queue);
   listen(window,'blur',stop);
   listen(document,'visibilitychange',()=>{stop();queue();});
   listen(pan,'pointerdown',e=>{

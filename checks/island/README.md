@@ -559,3 +559,24 @@ python checks/island/station_deck.py --width 390 --only resilience --out /tmp/is
 ```
 
 另以 [既有三寬驗收](station-visitor-qa.mjs) 獨立檢查升空、視角、停靠、實驗、月球航段與回島。傳輸採新瀏覽器環境的 `encodedBodySize`，以 `transferSize` 辨識快取命中。請把正式站與本機伺服器的數值分開記錄。
+
+### 島嶼顯示與首屏載入
+
+從頁首或地圖的「顯示」開啟設定。瀏覽器只在按下時取得 `city/display-tools.js`。輕量與省電共用較小的繪圖緩衝區，省電另限制連續場景更新上限。各場景保留自己的時鐘，不覆寫全站的動畫函式。視角切換與尺寸改變需要立即補繪，靜止時則停止循環。FPS 是場景繪製頻率，無法推算螢幕更新率或硬體耗電量。
+
+`knowledge-city.html` 的 import map 將原有匯入指向縮小檔。改動街區繪製、太空中心、顯示設定或島嶼樣式後，使用 esbuild 0.25.12 執行對應的建置指令，重建時移除 `--check`。保留可讀原始檔與產物，並更新島頁對應的版本參數。人體共用檢視器只在島嶼傳入繪製時鐘時啟用節流。
+
+```sh
+node checks/island/street-assets.mjs --check
+node checks/island/flight-assets.mjs --check
+node checks/island/sky-assets.mjs --check
+node checks/island/frame-clock.mjs
+
+# 可加入 --url 與正式頁完整網址。手機尺寸為 Chromium 觸控模擬。
+python checks/island/display.py --width 390 --trip --studies --out /tmp/island-display
+python checks/island/display.py --width 320 --trip --out /tmp/island-small
+python checks/island/display.py --width 1280 --trip --out /tmp/island-desktop
+
+# 單獨延遲街景模組，檢查暖身選項與視野位置。結果不計入正常載入數字。
+python checks/island/display.py --width 390 --wait --out /tmp/island-slow
+```

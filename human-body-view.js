@@ -38,7 +38,7 @@ function makeFlow(entry) {
 
 // Plain body page and the island use the same model. A temporary exhibit can
 // cancel downloads and account for geometry without taking ownership of it.
-export async function createBodyView(container, marker, onPick, onCamera, onFailure, {signal, onResources} = {}) {
+export async function createBodyView(container, marker, onPick, onCamera, onFailure, {signal, onResources, frames, light} = {}) {
   signal?.throwIfAborted();
   const webglCanvas = document.createElement('canvas');
   const options = {alpha:true, antialias:true, powerPreference:'low-power'};
@@ -171,10 +171,16 @@ export async function createBodyView(container, marker, onPick, onCamera, onFail
     marker.style.setProperty('--leader-angle', Math.atan2(dy,dx) + 'rad');
   }
 
-  function render() {
+  function render(time) {
     frame = 0;
     if (destroyed) return;
+    if (frames?.skip(time)) return schedule();
+    if (context && light) {
+      const ratio = Math.min(devicePixelRatio, 1.65) * (light() ? .68 : 1);
+      if (renderer.getPixelRatio() !== ratio) renderer.setPixelRatio(ratio);
+    }
     renderer.render(scene, camera);
+    frames?.paint();
     updateMarker();
   }
 
@@ -365,6 +371,7 @@ export async function createBodyView(container, marker, onPick, onCamera, onFail
     if (destroyed) return;
     destroyed = true;
     signal?.removeEventListener('abort', dispose);
+    if (frames) window.removeEventListener('island-display', schedule);
     container.removeEventListener('keydown', keydown);
     canvas.removeEventListener('webglcontextlost', lost);
     cancelAnimationFrame(frame);
@@ -385,6 +392,7 @@ export async function createBodyView(container, marker, onPick, onCamera, onFail
     onFailure();
   }
   signal?.addEventListener('abort', dispose, {once:true});
+  if (frames) window.addEventListener('island-display', schedule);
   canvas.addEventListener('webglcontextlost', lost, {once:true});
   setCamera(fullCamera);
   resize();

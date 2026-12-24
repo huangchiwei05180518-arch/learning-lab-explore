@@ -1,3 +1,4 @@
+import {frameClock,light} from './display.js';
 import {drawPhaseDisk,illumination,normalizedAngle,phaseName} from '../phase-math.js';
 import {state as radioState,contrast} from '../radio-model.js';
 import {element} from './reading.js?v=estuary-pilot';
@@ -7,6 +8,8 @@ import {instrument} from './sky-loader.js';
 const skyColor='#122239';
 
 export function spaceStudy({viewport,controls,reading,makeButton,focusStage,topicResources,appendExperimentSearch,onMode,focusedMode,initialPhase=90,onPhaseChange,studyAssets,createIslandSky}){
+  const clock=frameClock('sky');
+  let pending=0;
   const stage=element('div',null,{class:'city-space-stage'});
   const canvas=element('canvas',null,{tabindex:'0','aria-label':'天體視野。可拖曳或使用左右方向鍵轉向。'});
   const status=element('div',null,{class:'city-space-mode'});
@@ -84,11 +87,12 @@ export function spaceStudy({viewport,controls,reading,makeButton,focusStage,topi
   function measure(){
     if(!active||stage.hidden)return;
     width=canvas.clientWidth||1;height=canvas.clientHeight||1;
-    ratio=Math.min(devicePixelRatio||1,1.6,Math.sqrt((mode==='solar'?570000:1200000)/(width*height)));
+    ratio=Math.min(devicePixelRatio||1,1.6,Math.sqrt((mode==='solar'?570000:1200000)/(width*height)))*(light()?.72:1);
     if(canvas.width!==Math.round(width*ratio)||canvas.height!==Math.round(height*ratio)){
       canvas.width=Math.round(width*ratio);canvas.height=Math.round(height*ratio);
     }
-    draw();
+    // Resizing clears a canvas immediately, including while throttled.
+    paint();
   }
   new ResizeObserver(measure).observe(canvas);
   function drawPhase(){
@@ -194,7 +198,17 @@ export function spaceStudy({viewport,controls,reading,makeButton,focusStage,topi
     ctx.fillText('望遠鏡',receiver.x,receiver.y+19);
   }
   function draw(){
+    if(!active||!ctx||pending)return;
+    if(clock.skip(performance.now())){
+      // Coalesce rapid input, but always draw the final date / angle.
+      pending=requestAnimationFrame(()=>{pending=0;draw();});
+      return;
+    }
+    paint();
+  }
+  function paint(){
     if(!active||!ctx)return;
+    clock.paint();
     ctx.setTransform(ratio,0,0,ratio,0,0);ctx.clearRect(0,0,width,height);
     if(mode==='solar'){
       if(table)table.render(ctx,width,height,ratio);else spaceBackdrop();
@@ -224,13 +238,14 @@ export function spaceStudy({viewport,controls,reading,makeButton,focusStage,topi
     control.replaceChildren(skip);skip.focus({preventScroll:true});
     function animate(now){
       if(!active)return;
+      if(clock.skip(now)){flight=requestAnimationFrame(animate);return;}
       const elapsed=Math.min(1,(now-start)/1100);
       if(elapsed===1){setMode(next,true);return;}
       const t=next==='phase'?elapsed:1-elapsed;
       ctx.setTransform(ratio,0,0,ratio,0,0);spaceBackdrop();
       const r=Math.max(38,height*(3.0-2.7*Math.sin(t*Math.PI/2)));
       const body={id:'earth',x:width/2,y:height*(2.9-2.38*t),d:0,radius:r,color:'#60a6c6',spin:t*.2};
-      renderModels([body]);flight=requestAnimationFrame(animate);
+      renderModels([body]);clock.paint();flight=requestAnimationFrame(animate);
     }
     flight=requestAnimationFrame(animate);
   }
@@ -318,7 +333,7 @@ export function spaceStudy({viewport,controls,reading,makeButton,focusStage,topi
       read('讀月背觀測','moon-research.html#page=5'));
   }
   function stopOrbit(){
-    cancelAnimationFrame(flight);table?.pause();
+    cancelAnimationFrame(flight);cancelAnimationFrame(pending);pending=0;table?.pause();
   }
   function closeTable(){
     visit++;table?.close();table=null;
@@ -409,11 +424,13 @@ export function spaceStudy({viewport,controls,reading,makeButton,focusStage,topi
   setMode(mode);
   return {activate(next){
       if(next&&mode!==next)setMode(next);
+      window.addEventListener('island-display',measure);
       active=true;stage.hidden=false;root.hidden=false;
       onMode?.(mode);
       if(mode==='ground')telescope.activate();else if(mode==='solar')openTable();else loadLesson();
       measure();focusStage(canvas);},
     deactivate(){
+      window.removeEventListener('island-display',measure);
       telescope?.deactivate();stopOrbit();closeTable();freeModels();active=false;stage.hidden=true;root.hidden=true;
       canvas.width=canvas.height=1;
     },

@@ -1,3 +1,4 @@
+import {frameClock,light} from './display.js';
 import {BODY_GUIDES,ORGANS,SYSTEMS} from '../human-body-data.js';
 import {createBodyView} from '../human-body-view.js';
 import {element} from './reading.js?v=estuary-pilot';
@@ -166,7 +167,7 @@ export function humanStudy({viewport,controls,reading,makeButton,focusStage,stud
     try{
       const model=await createBodyView(stage,marker,chooseOrgan,()=>{},()=>{
         if(lifetime===controller)failure();
-      },{signal,onResources:studyAssets});
+      },{signal,onResources:studyAssets,frames:frameClock('body'),light});
       if(lifetime!==controller||signal.aborted){model.dispose();return;}
       view=model;
       await loadSystem(!camera);

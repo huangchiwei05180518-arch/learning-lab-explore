@@ -48,6 +48,7 @@ import {buildWavePulse} from './wave-pulse.js';
 import {buildSlitParts,slitView} from './slit-apparatus.js';
 import {createBlocks,streamedPlaces} from './architecture/blocks.js';
 import {disposeBlock,sceneBytes,reportBudget,limits} from './architecture/resources.js';
+import {frameClock,light} from './display.js';
 import {softwareRenderer} from './software.js?v=island-streets-1';
 
 // Derive the wide-angle stops from each site's pose, including rotation.
@@ -102,7 +103,7 @@ function streetLens(place,aspect,base){
   return Math.min(98+wide*10,Math.max(base+wide*16,vertical));
 }
 
-export function startWalk(canvas, onChange, onLost, {cards=new Map(),onProjection=()=>{},onStudy=()=>{},fixedExperiment=false}={}) {
+export async function startWalk(canvas, onChange, onLost, {stage,cards=new Map(),onProjection=()=>{},onStudy=()=>{},fixedExperiment=false}={}) {
   const campus=batchedCampus();
   // Dense displays already sample multiple pixels. Skip redundant MSAA.
   const denseTouch=devicePixelRatio>=1.5&&matchMedia('(pointer: coarse)').matches;
@@ -110,9 +111,10 @@ export function startWalk(canvas, onChange, onLost, {cards=new Map(),onProjectio
   const renderer=context?new T.WebGLRenderer({canvas,context}):softwareRenderer(canvas,campus);
   const restingRatio=Math.min(devicePixelRatio||1,1.65);
   const motionRatio=denseTouch?.94:Math.max(.79,restingRatio*.65);
-  let slowFrames=0,reduced=false;
+  const clock=frameClock('street');
+  let slowFrames=0,reduced=light();
   if(context){
-    renderer.setPixelRatio(restingRatio);
+    renderer.setPixelRatio(reduced?motionRatio:restingRatio);
     renderer.shadowMap.enabled=true;
     renderer.shadowMap.type=denseTouch?T.BasicShadowMap:T.PCFSoftShadowMap;
   }
@@ -125,6 +127,13 @@ export function startWalk(canvas, onChange, onLost, {cards=new Map(),onProjectio
   const sun=new T.DirectionalLight(0xffebd0,2.65);sun.position.set(-14,24,15);sun.castShadow=true;
   Object.assign(sun.shadow.camera,{left:-24,right:24,top:24,bottom:-24,far:85});sun.shadow.mapSize.set(1024,1024);sun.shadow.normalBias=.026;
   scene.add(sun,campus);
+  // Yield at the campus / transport boundary, including on background tabs
+  // where RAF is suspended. No minimum loading screen duration.
+  stage?.('準備交通…');
+  if(!document.hidden)await new Promise(resolve=>{
+    const guard=setTimeout(resolve,60);
+    requestAnimationFrame(()=>{clearTimeout(guard);setTimeout(resolve,0);});
+  });
   const islandLine=createIslandLine(),metro=createMetro(), layout=metroMeshes(), car=batchMeshes(layout.car);
   metroLine.place(car);
   if(metroLine.shifted){
@@ -517,11 +526,12 @@ export function startWalk(canvas, onChange, onLost, {cards=new Map(),onProjectio
       scene.background.copy(air);scene.fog.color.copy(airFog);scene.fog.density=.006;
       sun.intensity=2.65;
     }
-    // None of the street interiors is a moving shadow caster. Reuse the
-    // campus shadow map during a visit and restore dynamic shadows outside.
+    // Moving the camera does not move the sun. Reuse static shadows during
+    // a reduced-quality walk and refresh them on the final stationary draw.
     if(context)renderer.shadowMap.autoUpdate=!sun.shadow.map||
-      (!inTransit()&&(!guide||guide.hidden));
+      (!inTransit()&&(!guide||guide.hidden)&&!(reduced&&(keys.size||visit.moving)));
     renderer.render(scene,camera);
+    clock.paint(reduced);
     drawSports(performance.now());
     if(biaPin){
       const inGym=!inspection&&!visit.moving&&!blocks.status(place)&&place.mode==='walk'&&!place.flying&&!labView&&sportsZone(place.x,place.z,place.elevation).includes('健身房');
@@ -774,6 +784,7 @@ export function startWalk(canvas, onChange, onLost, {cards=new Map(),onProjectio
   }
   function tick(time){
     frame=0;if(paused||disposed||document.hidden)return;
+    if(clock.skip(time)){frame=requestAnimationFrame(tick);return;}
     const elapsed=Math.min((time-(lastTime||time-16))/1000,.25);
     const previousAngle=islandLine.angle;
     for(const line of [metro,islandLine])if(line.step(elapsed)){
@@ -820,7 +831,7 @@ export function startWalk(canvas, onChange, onLost, {cards=new Map(),onProjectio
       if(!motion)slowFrames=0;
       else if(elapsed>.038)slowFrames=Math.min(4,slowFrames+1);
       else if(!reduced)slowFrames=Math.max(0,slowFrames-1);
-      const next=motion&&(reduced||slowFrames>=3||denseTouch&&inTransit());
+      const next=light()||motion&&(reduced||slowFrames>=3||denseTouch&&inTransit());
       if(next!==reduced){
         reduced=next;
         renderer.setPixelRatio(reduced?motionRatio:restingRatio);
@@ -828,8 +839,10 @@ export function startWalk(canvas, onChange, onLost, {cards=new Map(),onProjectio
       }
     }
     if(dirty){draw();dirty=false;}
-    if(equipment.moving||visit.moving||keys.size||visualLift!==place.lift||metro.moving()||islandLine.moving()||shuttle.riding()||sportsFlight||shotStart!==null) frame=requestAnimationFrame(tick);
+    if(!frame&&(equipment.moving||visit.moving||keys.size||visualLift!==place.lift||metro.moving()||
+        islandLine.moving()||shuttle.riding()||sportsFlight||shotStart!==null))frame=requestAnimationFrame(tick);
   }
+  window.addEventListener('island-display',refresh);
   function refresh(){dirty=true;if(!frame && !paused && !disposed)frame=requestAnimationFrame(tick);}
   function resize(){
     if(disposed)return;

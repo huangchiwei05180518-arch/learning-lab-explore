@@ -1,3 +1,4 @@
+import {light} from '../display.js';
 import * as T from '../../vendor/three.module.js';
 import {spaceCentre as port} from '../architecture/sites.js';
 import {RAD} from '../sky-frame.js';
@@ -279,8 +280,9 @@ export function flightView(host,assets,studyAssets){
     },
     panel(){yaw=0;tilt=-.383;focus=1;},
     home(){yaw=tilt=focus=0;},
+    get low(){return detail<1;},
     detail(low){
-      const next=low?.609:1;
+      const next=(low||light())?.609:1;
       if(detail!==next){detail=next;resize();}
     }
   };
