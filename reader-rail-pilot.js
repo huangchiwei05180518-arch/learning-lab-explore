@@ -1,12 +1,92 @@
-/* Allow article photos and diagrams to be viewed at their original size. */
+/* The article stays mounted. Only a deliberately enlarged image can pan. */
 (() => {
- const dialog=document.createElement('dialog');dialog.className='pilot-image-dialog';dialog.setAttribute('aria-label','圖片放大檢視');
- const close=document.createElement('button');close.type='button';close.textContent='關閉放大';
- const detail=document.createElement('button');detail.type='button';detail.textContent='放大細節';detail.setAttribute('aria-pressed','false');
- const media=document.createElement('div');media.className='pilot-image-viewport';media.tabIndex=0;media.setAttribute('aria-label','放大圖片，可用方向鍵捲動查看細節');dialog.append(close,detail,media);document.body.append(dialog);
- detail.onclick=()=>{const on=detail.getAttribute('aria-pressed')!=='true';detail.setAttribute('aria-pressed',String(on));detail.textContent=on?'符合視窗':'放大細節';media.classList.toggle('show-detail',on);};
- let opener=null;close.onclick=()=>dialog.close();dialog.addEventListener('close',()=>opener?.focus());
- dialog.addEventListener('click',e=>{if(e.target===dialog)dialog.close()});
+ const dialog=document.createElement('dialog');
+ dialog.className='pilot-image-dialog';dialog.setAttribute('aria-label','圖片放大檢視');
+ function control(label,action){
+  const b=document.createElement('button');
+  b.type='button';b.textContent=label;b.onclick=action;
+  return b;
+ }
+ const close=control('關閉放大',()=>dialog.close());
+ const fit=control('符合視窗',()=>resize(false));
+ const detail=control('放大細節',()=>resize(true));
+ const media=document.createElement('div');
+ media.className='pilot-image-viewport';media.setAttribute('role','region');
+ dialog.append(close,fit,detail,media);document.body.append(dialog);
+ let opener;
+ function resize(zoom){
+  fit.setAttribute('aria-pressed',String(!zoom));
+  detail.setAttribute('aria-pressed',String(zoom));
+  media.setAttribute('aria-label',zoom?'放大圖片，可用方向鍵捲動查看細節':'圖片全貌');
+  media.tabIndex=zoom?0:-1;
+  media.classList.toggle('show-detail',zoom);
+  // Keep the visible centre in view instead of jumping to the top-left sky.
+  if(zoom){
+   media.scrollTo((media.scrollWidth-media.clientWidth)/2,(media.scrollHeight-media.clientHeight)/2);
+   media.focus({preventScroll:true});
+  }else media.scrollTo(0,0);
+ }
+ function showPhoto(source,description){
+  // Set the error handler before src, even when the thumbnail was cached.
+  const photo=new Image();
+  photo.alt=description;photo.decoding='async';
+  fit.disabled=detail.disabled=true;
+  media.setAttribute('aria-busy','true');
+  photo.onload=()=>{
+   if(!media.contains(photo))return;
+   dialog.style.setProperty('--ratio',photo.naturalWidth/photo.naturalHeight);
+   media.style.setProperty('--detail-width',Math.max(900,photo.naturalWidth)+'px');
+   fit.disabled=detail.disabled=false;
+   media.removeAttribute('aria-busy');
+  };
+  photo.onerror=()=>{
+   if(!media.contains(photo))return;
+   const message=document.createElement('div');
+   message.className='pilot-photo-error';message.setAttribute('role','status');
+   const title=document.createElement('strong'),caption=document.createElement('p');
+   title.textContent='大圖暫時無法載入';
+   caption.textContent=description||'可以關閉預覽，繼續閱讀原文。';
+   const retry=control('重新載入',()=>{
+    close.focus({preventScroll:true});
+    showPhoto(source,description);
+   });
+   message.append(title,caption,retry);
+   media.removeAttribute('aria-busy');media.replaceChildren(message);
+  };
+  media.replaceChildren(photo);photo.src=source;
+ }
+ function showDiagram(original){
+  const copy=original.cloneNode(true);
+  for(const attr of ['id','tabindex','aria-labelledby','width','height'])copy.removeAttribute(attr);
+  copy.style.removeProperty('width');copy.style.removeProperty('height');
+  copy.setAttribute('preserveAspectRatio','xMidYMid meet');
+  copy.setAttribute('aria-label',original.querySelector('title')?.textContent||'放大圖解');
+  // Preserve gradients and arrowheads without duplicating the page's IDs.
+  for(const node of copy.querySelectorAll('[id]')){
+   const before=node.id;
+   node.id='pilot-copy-'+before;
+   for(const ref of copy.querySelectorAll('*')){
+    for(const a of ref.attributes){
+     if(a.value.includes('url(#'+before+')'))a.value=a.value.replaceAll('url(#'+before+')','url(#'+node.id+')');
+     if(a.localName==='href'&&a.value==='#'+before)a.value='#'+node.id;
+    }
+   }
+  }
+  fit.disabled=detail.disabled=false;
+  media.style.setProperty('--detail-width',Math.max(original.viewBox.baseVal.width||900,900)+'px');
+  media.replaceChildren(copy);
+ }
+ dialog.addEventListener('close',()=>{
+  if(dialog.open)return;
+  media.replaceChildren();media.removeAttribute('aria-busy');
+  if(opener?.isConnected)opener.focus({preventScroll:true});
+  opener=null;
+ });
+ dialog.addEventListener('click',e=>{
+  if(e.target!==dialog)return;
+  const r=dialog.getBoundingClientRect();
+  if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dialog.close();
+ });
  const icon='<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false"><circle cx="10" cy="10" r="6.5"/><path d="m15 15 6 6M7 10h6M10 7v6"/></svg>';
  const decorate=button=>{button.classList.add('pilot-zoom');const name=button.getAttribute('aria-label')||button.textContent.trim()||'放大圖片';button.setAttribute('aria-label',name);button.title=name;button.innerHTML=icon;};
  document.querySelectorAll('figure').forEach(figure=>{
@@ -22,29 +102,44 @@
   const button=document.createElement('button');button.type='button';button.className='pilot-zoom';button.textContent='放大圖片';
   const open=from=>{
    opener=from;
-   const copy=graphic.cloneNode(true);
-   for(const attr of ['id','tabindex','role','aria-labelledby'])copy.removeAttribute(attr);
-   copy.style.removeProperty('width');copy.style.removeProperty('height');
-   if(isImage && imageLink){
-    // Use the full image dimensions once the original file has loaded.
-    copy.addEventListener('load',()=>{
-     if(media.contains(copy)&&copy.naturalWidth)media.style.setProperty('--detail-width',Math.max(900,copy.naturalWidth)+'px');
-    },{once:true});
-    copy.removeAttribute('srcset');copy.removeAttribute('sizes');copy.loading='eager';copy.src=imageLink.href;
-   }
-   copy.querySelectorAll('[id]').forEach(n=>n.removeAttribute('id'));
-   if(!isImage)copy.setAttribute('aria-label',graphic.querySelector('title')?.textContent||'放大圖解');
-   const initialWidth=isImage?graphic.naturalWidth:graphic.viewBox.baseVal.width;
-   media.style.setProperty('--detail-width',Math.max(initialWidth||900,900)+'px');
-   detail.setAttribute('aria-pressed','true');detail.textContent='符合視窗';media.classList.add('show-detail');
-   media.replaceChildren(copy);dialog.showModal();media.scrollTo(0,0);
+   const w=isImage?graphic.naturalWidth:graphic.viewBox.baseVal.width;
+   const h=isImage?graphic.naturalHeight:graphic.viewBox.baseVal.height;
+   dialog.style.setProperty('--ratio',w&&h?w/h:1);
+   resize(false);
+   if(isImage)showPhoto(imageLink?.href||graphic.currentSrc||graphic.src,graphic.alt);
+   else showDiagram(graphic);
+   dialog.showModal();media.scrollTo(0,0);
   };
   button.onclick=()=>open(button);decorate(button);host.append(button);
   const notice = figure.querySelector('[data-image-fallback]');
-  if (isImage && notice) {
-   const showNotice = () => { host.hidden = true; notice.hidden = false; };
-   graphic.addEventListener('error', showNotice);
-   if (graphic.complete && !graphic.naturalWidth) showNotice();
+  // Keep page-specific recovery controls, including the microscope's
+  // original-photo link, usable even if that image is already unavailable.
+  const custom=graphic.matches('.human-story [data-article-cover="photo"],[onerror]')||
+    figure.matches('[data-field-photo],#washFigure');
+  if(isImage&&(notice||!custom)){
+   let failure=notice;
+   function showNotice(){
+    if(!failure){
+     failure=document.createElement('div');failure.className='pilot-photo-error';
+     failure.setAttribute('role','status');
+     const caption=document.createElement('p');
+     caption.textContent=graphic.alt||'可先閱讀圖說與原文。';
+     const retry=control('重新載入',()=>{
+      graphic.loading='eager';
+      graphic.src=graphic.src;
+     });
+     failure.append('圖片暫時無法載入',caption,retry);host.after(failure);
+    }
+    host.hidden=true;failure.hidden=false;
+   }
+   graphic.addEventListener('error',showNotice);
+   graphic.addEventListener('load',()=>{
+    if(!failure)return;
+    const restore=failure.contains(document.activeElement);
+    host.hidden=false;failure.hidden=true;
+    if(restore)button.focus({preventScroll:true});
+   });
+   if(graphic.complete&&!graphic.naturalWidth)showNotice();
   }
   if(isImage&&!graphic.closest('[data-interactive],.interactive,[role="application"]')){
    const trigger=imageLink||graphic;trigger.classList.add('pilot-photo-trigger');trigger.setAttribute('aria-haspopup','dialog');trigger.setAttribute('aria-label','放大圖片：'+(graphic.alt||'照片'));
