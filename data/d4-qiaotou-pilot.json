@@ -178,6 +178,45 @@
       "catalogFields": [
         "summary"
       ]
+    },
+    {
+      "id": "ecosystem-lake-waterline.html",
+      "name": "湖泊與池塘：沿著水面線找生物",
+      "summary": "從夢幻湖照片找水面線，再用生態剖面比較香蒲和臺灣水韭的葉長在哪裡。",
+      "cover": "assets/eco-lake.webp",
+      "href": "ecosystem-lake-waterline.html",
+      "thumb": null,
+      "reader": null,
+      "homeFallback": false,
+      "catalogFields": [
+        "listingTitle"
+      ]
+    },
+    {
+      "id": "ecosystem-estuary-shorebirds.html",
+      "name": "河口：潮水漲退，水鳥去哪裡找食物？",
+      "summary": "從小白鷺伸嘴、黑面琵鷺掃水和東方環頸鴴啄食，看河口水位如何改變鳥能利用的覓食空間。",
+      "cover": "assets/eco-kentish-plover.webp",
+      "href": "ecosystem-estuary-shorebirds.html",
+      "thumb": null,
+      "reader": null,
+      "homeFallback": false,
+      "catalogFields": [
+        "listingTitle"
+      ]
+    },
+    {
+      "id": "ecosystem-pond-birds.html",
+      "name": "池塘岸邊，怎麼分辨游過的鳥？",
+      "summary": "用額頭、嘴尖和身側白紋分辨紅冠水雞與花嘴鴨，再用岸邊浮葉記錄觀察位置。",
+      "cover": "assets/eco-pond-lily.webp",
+      "href": "ecosystem-pond-birds.html",
+      "thumb": null,
+      "reader": null,
+      "homeFallback": false,
+      "catalogFields": [
+        "listingTitle"
+      ]
     }
   ]
 }
