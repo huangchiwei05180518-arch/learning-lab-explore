@@ -1,0 +1,22 @@
+name: Official term navigation read only QA
+on:
+  push:
+    branches: ['dot-d4-official-ipm-route-check-20261224']
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 9cb32f1bcd1ba0a5b32f5846b66301a6ddf017fd
+          persist-credentials: false
+          sparse-checkout: checks/island/d4-official-ipm-check.mjs
+          sparse-checkout-cone-mode: false
+      - run: |
+          npm install --prefix "$RUNNER_TEMP/route-qa" --no-save playwright@1.55.0
+          ln -s "$RUNNER_TEMP/route-qa/node_modules" "$GITHUB_WORKSPACE/node_modules"
+          export CHROMIUM_PATH="$(command -v google-chrome || command -v chromium)"
+          node checks/island/d4-official-ipm-check.mjs
