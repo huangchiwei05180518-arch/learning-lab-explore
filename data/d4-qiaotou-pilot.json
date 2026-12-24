@@ -530,5 +530,26 @@
       "example": "一半機率得 0 分，另一半得 10 分，期望值是 5 分；單次結果卻不可能是 5 分。",
       "applicationSummary": "反覆準備相同的量子態並量測位置時，期望值是按位置分布算出的平均位置。"
     }
+  ],
+  "cardDisplays": [
+    {
+      "id": "bioelectrical-impedance",
+      "type": "concept",
+      "href": "articles.html?content=card&card=bioelectrical-impedance#found-card-bioelectrical-impedance",
+      "name": "生物電阻抗（BIA）",
+      "summary": "體脂計量的是阻抗，為什麼能估體脂？",
+      "detail": "儀器用手腳的電極送入微弱交流電，量身體對電流的阻礙。含較多水分與電解質的組織通常較容易導電。儀器再把阻抗和體重等資料帶入模型，推估身體水分、去脂體重與脂肪。體脂不是直接量到的；喝水、站姿或剛運動完都可能影響估值。比較進度時，用同一台、在相近條件下看趨勢，比解讀單次變動更有用。",
+      "cover": "assets/card-diagrams/bioelectrical-impedance.svg",
+      "alt": "手腳電極量到的是阻抗，右側顯示身體組成是模型估算。"
+    },
+    {
+      "id": "wafer-loading",
+      "type": "card",
+      "href": "articles.html?content=card&card=wafer-loading#found-card-wafer-loading",
+      "name": "晶圓進料",
+      "summary": "載具和機械手各做什麼？",
+      "detail": "載具讓多片晶圓依槽位安全存放。機械手從載具取出一片晶圓，送到下一台設備。教具從裸晶圓開始，用 W001 這樣的編號追蹤同一片晶圓。",
+      "cover": "assets/card-diagrams/wafer-loading.webp"
+    }
   ]
 }
