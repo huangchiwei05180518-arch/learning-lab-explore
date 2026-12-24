@@ -613,6 +613,42 @@
       "summary": "每層圖案的位置都要對上。偏移時，上層接點還能落在下層焊墊內嗎？",
       "detail": "對準是利用晶圓上的標記，讓這一次要印的圖案對齊先前做好的層。曝光則以光把光罩的圖案投到光阻上，改變受光區域的化學性質，讓下一站顯影時能留下所需的光阻圖樣。晶圓館第 3 站用上下兩個矩形示意層間偏移。接點完全落在焊墊內時，教具才判定為示意接通。滑桿的格數是教具尺度，實際晶片的接通須另外量測。",
       "cover": "assets/card-diagrams/wafer-alignment-exposure.webp"
+    },
+    {
+      "id": "taro",
+      "type": "card",
+      "href": "articles.html?content=card&card=taro#found-card-taro",
+      "name": "芋頭",
+      "summary": "土裡長大的莖：我們吃的是球莖，不是根。",
+      "detail": "芋的葉柄往下連到地下的短莖。隨著植株生長，短莖逐漸膨大、儲存澱粉，成為我們吃的球莖。從球莖伸向土裡的細鬚才是根。中間的大球莖叫母芋，旁邊長出的小球莖叫子芋。有些品種主要收母芋，有些則以子芋為主。",
+      "cover": "assets/card-diagrams/taro-plant.svg"
+    },
+    {
+      "id": "fabric-blood-stain",
+      "type": "card",
+      "href": "articles.html?content=card&card=fabric-blood-stain#found-card-fabric-blood-stain",
+      "name": "布料血跡處理",
+      "summary": "為什麼先看洗標，而不是先用熱水？",
+      "detail": "血跡含有蛋白質，熱水可能讓污漬更難去除。但冷水不是每種布料都能用。先看洗標或家具廠商標籤，再分情境處理。",
+      "cover": "assets/card-diagrams/blood-stain-fabric.svg"
+    },
+    {
+      "id": "bath-itch",
+      "type": "card",
+      "href": "articles.html?content=card&card=bath-itch#found-card-bath-itch",
+      "name": "泡澡後皮膚搔癢",
+      "summary": "泡完就癢，和隔幾天才冒疹，不一樣。",
+      "detail": "先注意搔癢何時開始、皮膚有沒有一顆顆疹子，以及是否用過按摩池。時間和外觀是線索，不是確診。",
+      "cover": "assets/card-diagrams/bath-itch-timeline.svg"
+    },
+    {
+      "id": "platelets",
+      "type": "card",
+      "href": "articles.html?content=card&card=platelets#found-card-platelets",
+      "name": "血小板",
+      "summary": "血管破了，為什麼血小板會變形？",
+      "detail": "平時，血小板像扁平的小圓盤。血管受傷時，血小板會黏在破口附近，活化後伸出細小突起，並招來更多血小板。它們聚成一個暫時的塞子，先減少出血；纖維蛋白形成的網再把塞子加固。",
+      "cover": "assets/card-diagrams/platelets.svg"
     }
   ]
 }
