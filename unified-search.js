@@ -496,6 +496,19 @@ function legacyArticleReturn(cardId){
   if(legacy||indexed){candidate.searchParams.set('resume','1');return route(el('a',null,'← 回到剛才的文章位置'),candidate.href);}
  }catch{}
 }
+// These five published search illustrations intentionally differ from the card's media.
+const inlineCardCoverAlts=new Map([
+  ['card:forest-vegetation-belt:assets/forest-story-conditions.svg','森林條件受高度與地方環境共同影響'],
+  ['card:cupule:assets/forest-story-leaf-acorn.svg','闊葉與殼斗果實示意'],
+  ['card:habitat:assets/catalog-covers/habitat-profile.webp','棲地的圖解（非實拍）'],
+  ['card:lunar-impact-crater:assets/catalog-covers/lunar-crater-section.webp','撞擊坑的圖解（非實拍）'],
+  ['card:kentish-plover:assets/catalog-covers/kentish-plover-outline.webp','東方環頸鴴的圖解（非實拍）']
+]);
+function inlineCardImageAlt(item,record,diagramFirst){
+  const ownCover=(!item.thumb||item.thumb===item.src)
+    ? inlineCardCoverAlts.get(item.type+':'+item.id+':'+item.src) : undefined;
+  return ownCover||(diagramFirst?record.diagram:record.photo??record.diagram)?.alt||item.name;
+}
 function makeInlineCard(item,resultId){
  const r=cardRecords.get(item.id);
  // These three existing covers intentionally use the diagram, not the photo.
@@ -507,7 +520,7 @@ function makeInlineCard(item,resultId){
  title.id=panel.id+'-title';close.type='button';close.dataset.closeCard=item.id;head.append(title,close);
  const media=el('div','inline-card-media');
  if(item.src){
-  appendPreview(item,media,el('div')).alt=(diagramFirst?r.diagram:r.photo??r.diagram)?.alt||item.name;
+  appendPreview(item,media,el('div')).alt=inlineCardImageAlt(item,r,diagramFirst);
  }
  const body=el('div','inline-card-reading');body.tabIndex=0;body.setAttribute('role','region');body.setAttribute('aria-label',item.name+'：內文可上下捲動');
  if(r.latin)body.append(el('i',null,r.latin));
