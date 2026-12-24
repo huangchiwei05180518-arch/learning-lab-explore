@@ -1,0 +1,27 @@
+name: D4 grass 3D reader loop
+on:
+  push:
+    branches: [dot-d4-grass-3d-author-20261224]
+permissions:
+  contents: read
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        width: [1363, 390, 320]
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          path: learning-lab-explore
+          persist-credentials: false
+      - run: npm install --no-save --ignore-scripts playwright
+      - run: timeout 80s sudo apt-get update -qq && timeout 80s sudo apt-get install -y fonts-noto-cjk; fc-list :lang=zh | head -n 2
+      - run: python3 -m http.server 8000 > /tmp/grass-http.log 2>&1 & cp learning-lab-explore/checks/island/d4-grass-3d.mjs .; WIDTH=${{ matrix.width }} node d4-grass-3d.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: grass-${{ matrix.width }}
+          path: stress-out
