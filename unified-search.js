@@ -481,8 +481,19 @@ function legacyArticleReturn(cardId){
  try{
   const query=params(), back=query.get('return');
   const candidate=back&&query.get('card')===cardId?new URL(back,location.origin + '/learning-lab-explore/'):null;
-  const known=candidate&&candidate.origin===location.origin&&!candidate.username&&!candidate.password&&knowledgeArticleListings.some(row=>new URL(row.href,location.origin + '/learning-lab-explore/').pathname.replace(/\.html$/,'')===candidate.pathname.replace(/\.html$/,''));
-  if(known){candidate.searchParams.set('resume','1');return route(el('a',null,'← 回到剛才的文章位置'),candidate.href);}
+  if(!candidate||candidate.origin!==location.origin||candidate.username||candidate.password||
+     !/^\/learning-lab-explore\/[a-z0-9-]+(?:\.html)?$/.test(candidate.pathname)||
+     (candidate.hash&&!/^#[a-z0-9][a-z0-9=-]{0,63}(?:\.\d{1,3})?$/.test(candidate.hash)))return;
+  const path=raw=>new URL(raw,location.origin+'/learning-lab-explore/').pathname.replace(/\.html$/,'');
+  const legacy=knowledgeArticleListings.some(row=>path(row.href)===path(candidate.href));
+  // A reader may have a separate canonical filename (e.g. forest's scroll reader).
+  // Only the shared article route table and the corresponding indexed section can authorize it.
+  const routes=typeof labContentRoutes==='undefined'?{}:labContentRoutes.articles;
+  const canonicalId=Object.keys(routes).find(id=>path(routes[id])===path(candidate.href));
+  const indexed=canonicalId&&typeof knowledgeArticleSections!=='undefined'&&
+    (knowledgeArticleSections[canonicalId]??[]).some(section=>
+      path(section.href)===path(candidate.href)&&new URL(section.href,location.href).hash===candidate.hash);
+  if(legacy||indexed){candidate.searchParams.set('resume','1');return route(el('a',null,'← 回到剛才的文章位置'),candidate.href);}
  }catch{}
 }
 function makeInlineCard(item,resultId){
