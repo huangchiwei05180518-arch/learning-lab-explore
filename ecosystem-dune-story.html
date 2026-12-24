@@ -7,7 +7,15 @@
   <meta name="description" content="臺灣生態系教學。強風吹過草坡和沙丘，植物怎麼站穩？">
   <title>強風吹過草坡和沙丘，植物怎麼站穩？｜互動知識實驗室</title>
   <link rel="stylesheet" href="ecosystems.css">
-<link rel="stylesheet" href="ecosystem-reader.css"><link rel="stylesheet" href="article-card-return.css?v=2"><link rel="stylesheet" href="article-reading-theme.css?v=11"><link rel="stylesheet" href="reader-rail-pilot.css"><link rel="stylesheet" href="dune-root-reader.css"></head>
+<link rel="stylesheet" href="ecosystem-reader.css"><link rel="stylesheet" href="article-card-return.css?v=2"><link rel="stylesheet" href="article-reading-theme.css?v=11"><link rel="stylesheet" href="reader-rail-pilot.css"><link rel="stylesheet" href="dune-root-reader.css"><style>
+  /* Reserve the existing crop and both instances of the root diagram independently. */
+  .dune-cover-image .dune-cover-slot{position:relative;aspect-ratio:2.12;width:100%;min-width:0}
+  .dune-root-pair .dune-root-slot{position:relative;aspect-ratio:760/280;width:100%;min-width:0}
+  .dune-cover-slot>[data-image-fallback]:not([hidden]),.dune-root-slot>[data-image-fallback]:not([hidden]){position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;align-items:center;box-sizing:border-box;margin:0;text-align:center;color:#245343;background:#edf2e7}
+  .dune-cover-slot>[data-image-fallback] br{display:none}
+  .dune-root-slot>[data-image-fallback]:not([hidden]){padding:.35rem;gap:.15rem;font-size:.85rem;line-height:1.35}
+  .dune-alt-for-reader{position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+</style></head>
 <body class="continuous-article reader-rail-pilot" data-reading-mode="scroll" data-article-layout>
 <header class="article-header"><a class="article-brand" href="index.html">互動知識實驗室</a><nav aria-label="文章導覽"><span data-article-context><a class="back" href="ecosystems.html"><span aria-hidden="true">←</span>返回生態系總圖</a></span><a href="#article-toc" data-article-toc-jump>跳至文章目錄</a></nav></header>
 <main class="article-flow wrap book-main">
@@ -18,8 +26,8 @@
       <p class="kicker">草坡與沙丘</p>
       <p class="lead dune-landscape-lead">擎天崗的矮草覆著山坡，海邊的馬鞍藤伏在沙上。風吹來時，眼前都是低低的一片綠，地底下抓住土和沙的方式卻很不一樣。</p>
       <figure class="photo dune-cover-image">
-        <img data-article-cover="photo" src="assets/eco-grassland.webp" alt="擎天崗的草坡與圍欄步道，上方罩著晨霧" width="1280" height="720" fetchpriority="high" decoding="async">
-        <p class="article-image-notice" data-image-fallback hidden>本站縮圖暫時無法載入。<br><a href="https://commons.wikimedia.org/wiki/File:202506_%E6%97%A9%E6%99%A8%E8%B5%B7%E9%9C%A7%E7%9A%84%E6%93%8E%E5%A4%A9%E5%B4%97%E8%8D%89%E5%8E%9F_02.jpg">查看擎天崗原始照片</a></p>
+        <div class="dune-cover-slot"><img data-article-cover="photo" src="assets/eco-grassland.webp" alt="擎天崗的草坡與圍欄步道，上方罩著晨霧" width="1280" height="720" fetchpriority="high" decoding="async">
+        <p class="article-image-notice" data-image-fallback hidden>本站縮圖暫時無法載入。<br><a href="https://commons.wikimedia.org/wiki/File:202506_%E6%97%A9%E6%99%A8%E8%B5%B7%E9%9C%A7%E7%9A%84%E6%93%8E%E5%A4%A9%E5%B4%97%E8%8D%89%E5%8E%9F_02.jpg">查看擎天崗原始照片</a></p></div>
         <figcaption>實拍｜晨霧中的擎天崗。請看前景的草坡，再沿著步道看向後方。<span class="book-attribution"><a data-cover-credit="Junyu-K · CC BY 4.0" href="https://commons.wikimedia.org/wiki/File:202506_%E6%97%A9%E6%99%A8%E8%B5%B7%E9%9C%A7%E7%9A%84%E6%93%8E%E5%A4%A9%E5%B4%97%E8%8D%89%E5%8E%9F_02.jpg">Junyu-K｜原始照片</a> · <a data-cover-license href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> · 本站縮圖，頁面預覽略裁</span></figcaption>
       </figure></section>
 <div data-article-toc-sidebar><details class="article-toc" id="article-toc"><summary>文章目錄</summary><nav aria-label="文章目錄"><p class="article-toc-heading" aria-hidden="true">文章目錄</p><ol><li><a href="#page=concept-1">馬鞍藤怎麼抓住鬆沙？</a></li><li><a href="#dune-root-origins">根從哪裡長出？</a></li><li><a href="#habitats">擎天崗的草根，怎麼留住坡上的土？</a></li><li><a href="#page=habitat-2">鬆沙裡，誰把地面變成陷阱？</a></li><li><a href="#page=practice">一小段沙被吹走，馬鞍藤還能站穩嗎？</a></li><li><a href="#page=sources">資料來源</a></li></ol></nav></details></div>
@@ -31,7 +39,7 @@
   </figcaption>
 </figure></section><section data-spread="concept-2" class="book-spread" id="dune-root-origins"><h2>根從哪裡長出？</h2><figure class="photo dune-root-pair">
       <div class="dune-panel-names"><span>左｜成叢禾草</span><span>右｜馬鞍藤</span></div>
-      <img src="assets/dune-root-origins.svg" width="760" height="280" loading="lazy" alt="兩幅地下剖面。在左圖，細根從 A 所在的草叢基部向土裡伸展，B 標在一條根的末端。右圖的橫莖在數個位置連著葉柄和下方的根，C 指其中一處；D 指兩處之間的莖段。">
+      <div class="dune-root-slot"><img src="assets/dune-root-origins.svg" width="760" height="280" loading="lazy" alt="兩幅地下剖面。在左圖，細根從 A 所在的草叢基部向土裡伸展，B 標在一條根的末端。右圖的橫莖在數個位置連著葉柄和下方的根，C 指其中一處；D 指兩處之間的莖段。"><p data-image-fallback hidden role="status">圖解暫時無法載入。<span class="dune-alt-for-reader">兩幅地下剖面。在左圖，細根從 A 所在的草叢基部向土裡伸展，B 標在一條根的末端。右圖的橫莖在數個位置連著葉柄和下方的根，C 指其中一處；D 指兩處之間的莖段。</span><a href="assets/dune-root-origins.svg">重開原圖</a></p></div>
       <figcaption>淺色是根，綠色是莖葉。構造示意，不依比例。</figcaption></figure>
       <div class="dune-root-copy"><p>左圖的 A 在草叢基部，許多粗細相近的根從這一帶往土裡散開，這就是<a href="eco-cards.html#fibrous-roots" data-term-anchor="fibrous-roots-1">鬚根</a>。右圖的馬鞍藤有一條橫向延伸的莖，沿著它走到 C，就能找到另一處扎進沙裡的根。</p>
       <details class="practice dune-root-guide"><summary>看解析：兩種植物怎麼站穩？</summary><p><strong>看左圖 A：</strong>挑一條細根往上追，附近好幾條根都回到草叢基部。它們從這一帶分散穿入土壤，幫助固定植株。左圖畫的是成叢禾草的鬚根模式，不是依擎天崗照片鑑定的草種。</p>
@@ -65,7 +73,7 @@
       <div class="article-observation-group"><details class="article-inline-observation" data-scene="ecosystem-dune" data-scene-observation="antlion"><summary>近看蟻獅幼蟲</summary><!-- observation-preview:start --><div class="article-observation-preview"><figure><img src="assets/dune-antlion-larva-880.webp" alt="手掌上的一隻蟻蛉幼蟲，頭部前方伸出一對向內彎的大顎。" loading="lazy"><figcaption>實拍 · <a href="https://commons.wikimedia.org/wiki/File:Myrmeleon_bore_larva_on_hand.jpg">Anders Endrestøl／Norsk institutt for naturforskning</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>。頭前方可見一對彎曲的大顎。照片中是 Myrmeleon bore 的幼蟲，拍攝地未註明。本站等比縮圖。</figcaption></figure><div><p><strong>剖面位置</strong>　鬆沙上的蟻蛉幼蟲（放大）</p><p>蟻獅是蟻蛉的幼蟲。牠頭前有一對彎曲的大顎，可以夾住獵物。有些種類會在乾燥的鬆沙裡挖漏斗坑，再埋伏在坑底。小昆蟲踏上斜坡時，鬆沙可能連同牠一起滑下去。沙坑能提供行為線索，要辨認是哪一種蟻蛉，還要看幼蟲本身。</p></div></div><!-- observation-preview:end --></details></div></section><section data-spread="practice" class="book-spread" id="page=practice"><h2>一小段沙被吹走，馬鞍藤還能站穩嗎？</h2>
       <div class="dune-root-task"><p>看右圖。風把 C 下方附近的沙吹走，讓這一處的根失去支撐。沿著同一條綠色莖往兩邊找，哪個位置還可能固定植株？</p><figure class="photo dune-root-pair">
       <div class="dune-panel-names"><span>左｜成叢禾草</span><span>右｜馬鞍藤</span></div>
-      <img src="assets/dune-root-origins.svg" width="760" height="280" loading="lazy" alt="兩幅地下剖面。在左圖，細根從 A 所在的草叢基部向土裡伸展，B 標在一條根的末端。右圖的橫莖在數個位置連著葉柄和下方的根，C 指其中一處；D 指兩處之間的莖段。">
+      <div class="dune-root-slot"><img src="assets/dune-root-origins.svg" width="760" height="280" loading="lazy" alt="兩幅地下剖面。在左圖，細根從 A 所在的草叢基部向土裡伸展，B 標在一條根的末端。右圖的橫莖在數個位置連著葉柄和下方的根，C 指其中一處；D 指兩處之間的莖段。"><p data-image-fallback hidden role="status">圖解暫時無法載入。<span class="dune-alt-for-reader">兩幅地下剖面。在左圖，細根從 A 所在的草叢基部向土裡伸展，B 標在一條根的末端。右圖的橫莖在數個位置連著葉柄和下方的根，C 指其中一處；D 指兩處之間的莖段。</span><a href="assets/dune-root-origins.svg">重開原圖</a></p></div>
       <figcaption>回到前面的根系示意。這次比較 C 附近的沙移走後，其他根的位置。</figcaption></figure>
       <fieldset class="dune-sand-choices"><legend>哪裡還可能固定馬鞍藤？</legend>
         <label><input type="radio" name="vine-position" value="rooted"> C 右邊最遠、仍埋在沙裡的根</label>
