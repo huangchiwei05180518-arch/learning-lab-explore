@@ -1,0 +1,29 @@
+name: Spaceport shortcut formal three-width audit
+on:
+  push:
+    branches: [dot-spaceport-entry-formal-20261224]
+permissions:
+  contents: read
+jobs:
+  audit:
+    strategy:
+      fail-fast: false
+      matrix:
+        width: [1363,390,320]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+    - uses: actions/checkout@v4
+    - uses: actions/setup-node@v4
+      with:
+        node-version: 22
+    - run: npm install --no-save playwright
+    - run: npx playwright install --with-deps chromium
+    - run: node checks/island/spaceport-entry-formal-audit.mjs
+      env:
+        WIDTH: ${{ matrix.width }}
+    - uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: spaceport-entry-formal-${{ matrix.width }}
+        path: '*.png'
