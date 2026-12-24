@@ -535,15 +535,17 @@ function testMath(row,source,first){
 // repeats the same name, teaser, detail and diagram. BIA is deliberately
 // a concept entry, not an additional card result. Only BIA repeats alt in
 // the concept diagram map; the wafer card's own alt stays unchanged.
-const cardDisplayTypes={'bioelectrical-impedance':'concept','wafer-loading':'card','wafer-film-resist':'card','wafer-pattern-transfer':'card','wafer-dicing':'card','wafer-packaging':'card','wafer-final-test':'card','wafer-inspection-sorting':'card','wafer-alignment-exposure':'card','taro':'card','fabric-blood-stain':'card','bath-itch':'card','platelets':'card'};
+const cardDisplayTypes={'bioelectrical-impedance':'concept','wafer-loading':'card','wafer-film-resist':'card','wafer-pattern-transfer':'card','wafer-dicing':'card','wafer-packaging':'card','wafer-final-test':'card','wafer-inspection-sorting':'card','wafer-alignment-exposure':'card','taro':'card','fabric-blood-stain':'card','bath-itch':'card','platelets':'card','cold-trap':'card','giant-impact':'card'};
+const attachedDisplayIds=new Set(['cold-trap','giant-impact']);
 function cardDisplayRecords(source){
   const rows=source.cardDisplays??[];
   if(!Array.isArray(rows)||new Set(rows.map(r=>r.id)).size!==rows.length)throw new Error('Invalid card display records');
   for(const row of rows){
-    const alt=row.id==='bioelectrical-impedance';
+    const alt=row.id==='bioelectrical-impedance',attached=attachedDisplayIds.has(row.id);
     if(!Object.hasOwn(cardDisplayTypes,row.id)||row.type!==cardDisplayTypes[row.id]||
-       Object.keys(row).sort().join()!==['id','type','href','name','summary','detail','cover',...(alt?['alt']:[])].sort().join()||
+       Object.keys(row).sort().join()!==['id','type','href','name','summary','detail','cover',...(alt?['alt']:[]),...(attached?['article','articleTitle']:[])].sort().join()||
        row.href!=='articles.html?content=card&card='+row.id+'#found-card-'+row.id||
+       attached&&(!/^[A-Za-z0-9][A-Za-z0-9_./-]*\.html#[A-Za-z0-9_.%=-]+$/.test(row.article)||row.article.includes('..')||typeof row.articleTitle!=='string'||!row.articleTitle.trim())||
        ['name','summary','detail','cover',...(alt?['alt']:[])].some(k=>typeof row[k]!=='string'||!row[k].trim())||
        !/^[A-Za-z0-9][A-Za-z0-9_./-]*$/.test(row.cover)||row.cover.includes('..'))throw new Error('Invalid existing card display '+row.id);
   }
@@ -562,7 +564,10 @@ function patchCardDisplay(text,row,index){
       if(!Object.hasOwn(record,k))throw new Error('Missing search field '+k);record[k]=v;
     }
   }else {
-    if(!record.standalone||!record.diagram||Object.hasOwn(record,'conceptSearchId')!==(row.type==='concept')||record.conceptSearchId&&record.conceptSearchId!==row.id)throw new Error('Original card type changed');
+    if(!record.diagram||Object.hasOwn(record,'conceptSearchId')!==(row.type==='concept')||record.conceptSearchId&&record.conceptSearchId!==row.id)throw new Error('Original card type changed');
+    if(attachedDisplayIds.has(row.id)){
+      if(Object.hasOwn(record,'standalone')||record.article!==row.article||record.articleTitle!==row.articleTitle||Object.hasOwn(record,'photo'))throw new Error('Original attached article route, title or image changed');
+    }else if(!record.standalone)throw new Error('Original standalone card type changed');
     for(const [k,v] of Object.entries({name:row.name,teaser:row.summary,description:row.detail})){if(!Object.hasOwn(record,k))throw new Error('Missing card field '+k);record[k]=v;}
     if(!Object.hasOwn(record.diagram,'path'))throw new Error('Missing original diagram path');
     record.diagram.path=row.cover;
@@ -583,6 +588,10 @@ function cardDisplayInvariant(before,after,row,index){
 }
 function applyCardDisplay(row,inputs){
   if(inputs.length!==10)throw new Error('Existing card reader data required');
+  if(attachedDisplayIds.has(row.id)){
+    const catalog=JSON.parse(inputs[0].slice(inputs[0].indexOf('=')+1).trim().replace(/;$/,''));
+    if(Object.hasOwn(catalog.cardCoverArtwork,row.id))throw new Error('Attached card artwork requires separate variant review');
+  }
   const out=inputs.slice();
   out[1]=patchCardDisplay(inputs[1],row,1);
   out[9]=patchCardDisplay(inputs[9],row,9);
