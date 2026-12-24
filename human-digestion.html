@@ -113,6 +113,45 @@
 @media(max-width:360px){.digest-map .digest-controls{grid-template-columns:repeat(2,minmax(0,1fr))}.digest-map .digest-sheet{padding:8px}}
 @media(prefers-reduced-motion:reduce){.digest-map *{animation:none!important;transition:none!important}}
 </style>
+<style>
+/* Page-local editorial treatment: retain the original scientific SVG and every control. */
+body[data-article-layout] .digest-map{--paper:#f9f5eb;--editor-ink:#193c42;--editor-accent:#ba533a;--editor-rule:#d8cec0;max-width:64rem;padding:clamp(16px,3vw,32px);background:var(--paper);color:var(--editor-ink);border:1px solid var(--editor-rule);border-radius:6px;box-shadow:0 12px 28px #242c2720}
+.digest-map .digest-head{margin:0 0 1.1rem;padding:0 0 1rem;border-bottom:1px solid var(--editor-rule)}
+.digest-map .digest-kicker{font-size:.84rem;letter-spacing:.1em;font-weight:750;color:var(--editor-accent);margin:0 0 .4rem}
+.digest-map .digest-title{font-size:clamp(1.65rem,3.7vw,2.8rem);line-height:1.18;letter-spacing:.015em;color:var(--editor-ink)}
+.digest-map .digest-lead{color:#42595a;max-width:43em}
+.digest-map .digest-sheet{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);grid-template-areas:"legend legend" "diagram side";align-items:start;gap:1.2rem 1.5rem;background:transparent;border:0;border-radius:0;padding:0;box-shadow:none}
+.digest-map .digest-legend{grid-area:legend;padding:0 0 .6rem;border-bottom:1px solid var(--editor-rule);font-size:.91rem}
+.digest-map .digest-svg{grid-area:diagram;max-width:none;width:100%;margin:0 auto;background:#fffaf1;border:1px solid #e0d6c8;border-radius:9px;padding:clamp(2px,.7vw,8px)}
+.digest-map .digest-editor-side{grid-area:side;min-width:0}
+.digest-map .digest-editor-label{font-size:.88rem;font-weight:750;letter-spacing:.06em;color:var(--editor-accent);margin:0 0 .5rem}
+.digest-map .digest-controls:not([hidden]){grid-template-columns:repeat(2,minmax(0,1fr));margin:0 0 .8rem;gap:8px}
+.digest-map .digest-controls button{border-color:#c8c1b1;border-radius:6px;background:#fffdf6;color:var(--editor-ink)}
+.digest-map .digest-controls button[aria-pressed=true]{background:var(--editor-ink);border-color:var(--editor-ink);color:white}
+.digest-map .digest-explain{min-height:0;border:0;border-left:3px solid var(--editor-accent);border-radius:0;background:#f1e8d8;padding:.8rem .8rem;margin:0;color:var(--editor-ink)}
+.digest-map .digest-explain strong{color:var(--editor-accent);font-size:.88rem}
+.digest-map .digest-evidence{margin:1.4rem 0 0;border-top:1px solid var(--editor-rule);padding-top:1rem}
+.digest-map .digest-evidence img{display:block;width:100%;max-width:360px;height:auto;aspect-ratio:4/3;object-fit:contain;margin:0;background:#e8e2d6;border-radius:4px}
+.digest-map .digest-evidence figcaption{font-size:.88rem;line-height:1.45;margin:.55rem 0 0;color:#42595a}
+.digest-map .digest-evidence figcaption a{color:#285b63;font-weight:650;text-decoration:underline;text-underline-offset:3px}
+.digest-map .digest-note{border-top:1px solid var(--editor-rule);padding:.85rem 0 0;margin:1rem 0 .25rem;color:#42595a}
+.digest-map .digest-foot{margin:.3rem 0 0;gap:.2rem 1rem}
+.digest-map .digest-foot a{font-weight:650;color:#285b63}
+@media(max-width:680px){
+ body[data-article-layout] .digest-map{padding:clamp(10px,3vw,16px);margin:.8rem auto;border-radius:8px}
+ .digest-map .digest-head{margin-bottom:.7rem;padding-bottom:.7rem}
+ .digest-map .digest-sheet{display:flex;flex-direction:column;gap:.65rem}
+ .digest-map .digest-editor-side{display:contents}
+ .digest-map .digest-legend{order:1;width:100%;font-size:.84rem;gap:.35rem .75rem}
+ .digest-map .digest-editor-label{order:2;margin:.2rem 0 0}
+ .digest-map .digest-controls:not([hidden]){order:3;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));width:100%;gap:5px;margin:0}
+ .digest-map .digest-explain{order:4;width:100%;padding:.6rem .65rem}
+ .digest-map .digest-svg{order:5;width:100%;padding:0}
+ .digest-map .digest-evidence{order:6;width:100%;margin:.4rem 0 0}
+ .digest-map .digest-evidence img{max-width:100%}
+}
+@media(max-width:350px){.digest-map .digest-controls:not([hidden]){grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
 </head>
 <body class="continuous-article" data-reading-mode="scroll" data-article-layout>
   <header class="article-header"><a class="article-brand" href="index.html">互動知識實驗室</a><nav aria-label="文章導覽"><span data-article-context><a class="back" data-body-return href="human-body.html?system=digestion">回到人體總圖</a></span><a href="#article-toc" data-article-toc-jump>跳至文章目錄</a></nav></header>
@@ -121,7 +160,7 @@
       <a href="articles.html?topic=human">人體</a>
     </nav><!-- article-classification:end -->
 <section class="digest-map" id="digestion-diagram" aria-label="食物消化與吸收互動圖解">
-  <div class="digest-head"><div class="digest-title" role="heading" aria-level="1">一口食物怎麼變成身體可用的養分？</div><p class="digest-lead">沿食物箭頭找消化道，再看消化液從哪裡加入、養分從哪裡離開腸道。</p></div>
+  <div class="digest-head"><p class="digest-kicker">人體圖解・消化與吸收</p><div class="digest-title" role="heading" aria-level="1">一口食物怎麼變成身體可用的養分？</div><p class="digest-lead">沿食物箭頭找消化道，再看消化液從哪裡加入、養分從哪裡離開腸道。</p></div>
   <div class="digest-sheet">
     <div class="digest-legend" aria-label="三種箭頭圖例"><span><i aria-hidden="true"></i>食物路線</span><span><i class="juice-key" aria-hidden="true"></i>消化液加入</span><span><i class="abs-key" aria-hidden="true"></i>養分吸收</span></div>
     <svg class="digest-svg" viewBox="0 0 360 594" role="img" aria-labelledby="digest-title digest-desc">
@@ -205,10 +244,11 @@
       </g>
       <text x="180" y="572" text-anchor="middle" class="caption">原創機制示意・非人體比例</text>
     </svg>
-    <div class="digest-controls" data-digest-controls hidden role="group" aria-label="選擇要觀察的器官">
+    <aside class="digest-editor-side" aria-label="觀察方式與原實拍"><p class="digest-editor-label">觀察 01—04｜選擇器官</p><div class="digest-controls" data-digest-controls hidden role="group" aria-label="選擇要觀察的器官">
       <button type="button" data-digest-step="push" aria-pressed="false">食道</button><button type="button" data-digest-step="mix" aria-pressed="false">胃</button><button type="button" data-digest-step="absorb" aria-pressed="false">小腸</button><button type="button" data-digest-step="water" aria-pressed="false">大腸</button>
     </div>
     <div class="digest-explain" aria-live="polite" aria-atomic="true"><strong id="digest-step-label">三條路・先看整體</strong><p id="digest-step-text">移動是沿管腔前進；消化是把大分子分解；吸收則是養分跨過腸壁進入身體。</p></div>
+    <figure class="digest-evidence"><a href="#start" data-digest-open><img src="assets/human/jejunum-histology.webp" width="1024" height="768" loading="lazy" decoding="async" alt="人體空腸的低倍顯微切片，黏膜表面有許多伸向腸腔的突起。"></a><figcaption>原實拍｜人體空腸切片。對照主圖的絨毛放大示意。<br><a href="https://commons.wikimedia.org/wiki/File:Jejunum_histology.jpg">Netha Hussain／原圖</a> · <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a> · <a href="#start" data-digest-open>查看完整原圖說</a></figcaption></figure></aside>
   </div>
   <p class="digest-note">小腸也吸收水；大腸回收剩餘的一部分水和鹽。主圖以一口含澱粉的食物追蹤葡萄糖，不是所有營養都直接進入微血管。</p>
   <div class="digest-foot"><a data-body-return href="human-body.html?system=digestion">← 人體總圖</a><a href="#sources" data-digest-open>原資料來源</a><a href="#start" data-digest-open>實拍與原完整教材 →</a><a href="https://openstax.org/books/anatomy-and-physiology-2e/pages/23-6-accessory-organs-in-digestion-the-liver-pancreas-and-gallbladder">膽胰補充來源 ↗</a></div>
