@@ -61,7 +61,7 @@ jobs:
             r.pageNoOverflow=await p.locator('html').evaluate(e=>e.scrollWidth<=e.clientWidth+1);assert.ok(r.pageNoOverflow);await ret.click();
             await p.waitForURL(u=>u.searchParams.get('place')==='power-hall',{timeout:20000});
             await p.waitForFunction(()=>document.querySelector('#location')?.textContent.includes('電力'),{timeout:30000});
-            r.location=await p.locator('#location').textContent();await p.screenshot({path:'/tmp/d5-power/'+width+'-power-return.png'});r.status='PASS';
+            r.location=await p.locator('#location').textContent();await p.locator('#street-load').waitFor({state:'hidden',timeout:45000});await p.locator('#world').waitFor({state:'visible',timeout:45000});await p.waitForTimeout(500);r.loaded=await p.locator('#street-load').isHidden();assert.ok(r.loaded);await p.screenshot({path:'/tmp/d5-power/'+width+'-power-return.png'});r.status='PASS';
            }catch(e){r.status='FAIL';r.error=String(e);try{await p.screenshot({path:'/tmp/d5-power/'+width+'-failure.png'})}catch{}}
            r.faults=faults;results.push(r);console.log(JSON.stringify(r));await ctx.close();
           }
