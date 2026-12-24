@@ -550,6 +550,69 @@
       "summary": "載具和機械手各做什麼？",
       "detail": "載具讓多片晶圓依槽位安全存放。機械手從載具取出一片晶圓，送到下一台設備。教具從裸晶圓開始，用 W001 這樣的編號追蹤同一片晶圓。",
       "cover": "assets/card-diagrams/wafer-loading.webp"
+    },
+    {
+      "id": "wafer-film-resist",
+      "type": "card",
+      "href": "articles.html?content=card&card=wafer-film-resist#found-card-wafer-film-resist",
+      "name": "薄膜與塗膠",
+      "summary": "薄膜和光阻都覆蓋晶圓，兩層各做什麼？",
+      "detail": "沉積先在晶圓表面形成待加工的薄膜。再覆上感光的光阻。後續由曝光與顯影在光阻上形成遮罩，再利用遮罩把圖樣轉移到薄膜。旋轉塗佈是使液態光阻在晶圓表面鋪展的方法之一。",
+      "cover": "assets/card-diagrams/wafer-film-resist.webp"
+    },
+    {
+      "id": "wafer-pattern-transfer",
+      "type": "card",
+      "href": "articles.html?content=card&card=wafer-pattern-transfer#found-card-wafer-pattern-transfer",
+      "name": "顯影、蝕刻與剝膠",
+      "summary": "曝光留下的圖樣，怎麼移到薄膜上？",
+      "detail": "本站以正光阻為例，顯影優先去除受光的光阻，讓部分薄膜露出。蝕刻移除露出的薄膜，受光阻保護的區域留下。剝膠再移除用完的光阻，晶圓上留下已轉移的薄膜圖樣。",
+      "cover": "assets/card-diagrams/wafer-pattern-transfer.webp"
+    },
+    {
+      "id": "wafer-dicing",
+      "type": "card",
+      "href": "articles.html?content=card&card=wafer-dicing#found-card-wafer-dicing",
+      "name": "晶圓切割",
+      "summary": "整片晶圓上的電路如何分成一顆顆裸晶？",
+      "detail": "晶圓上做出許多相同的晶粒，中間留有供切割的狹窄區域。沿切割道分離後，每片帶有單一晶粒電路的工件稱為裸晶。教具沿用分選圖的座標，只把選定且通過的裸晶送往下一站。",
+      "cover": "assets/card-diagrams/wafer-dicing.webp"
+    },
+    {
+      "id": "wafer-packaging",
+      "type": "card",
+      "href": "articles.html?content=card&card=wafer-packaging#found-card-wafer-packaging",
+      "name": "晶片封裝",
+      "summary": "裸晶要如何接到外部電路？",
+      "detail": "封裝把裸晶固定，形成通往外部的電氣連接，並保護裸晶。圖中以裸晶、基板和外部接點示意這些功能。不同產品可以使用不同的封裝結構。封裝後，同一顆工件會送到測試座。",
+      "cover": "assets/card-diagrams/wafer-packaging.webp"
+    },
+    {
+      "id": "wafer-final-test",
+      "type": "card",
+      "href": "articles.html?content=card&card=wafer-final-test#found-card-wafer-final-test",
+      "name": "成品終測",
+      "summary": "裸晶通過分選後，封裝成品為什麼還要測？",
+      "detail": "晶圓分選時，探針接觸的是未封裝裸晶的測試端點。終測用測試座接到封裝後的外部端子，檢查成品的電氣連接和規定功能。教具讓同一顆裸晶完成封裝後再接受終測，示意結果只反映教具設定。",
+      "cover": "assets/card-diagrams/wafer-final-test.webp"
+    },
+    {
+      "id": "wafer-inspection-sorting",
+      "type": "card",
+      "href": "articles.html?content=card&card=wafer-inspection-sorting#found-card-wafer-inspection-sorting",
+      "name": "光學量測與電性分選",
+      "summary": "圖樣的位置量得準，就能確定每顆裸晶的電路都正常嗎？",
+      "detail": "光學量測用光讀取晶圓上的標記或圖樣，檢查特徵的位置或尺寸。電性分選則讓探針卡接觸各顆裸晶的測試端點，送入測試訊號並判定電路是否符合測試條件。晶圓館第 5 站先檢查教具中的圖樣，通過後才按下探針做分選。格子的座標用來追蹤同一顆裸晶，通過者才送往切割。圖中的分選結果是教具預設，實際結果需要量測。",
+      "cover": "assets/card-diagrams/wafer-inspection-sorting.webp"
+    },
+    {
+      "id": "wafer-alignment-exposure",
+      "type": "card",
+      "href": "articles.html?content=card&card=wafer-alignment-exposure#found-card-wafer-alignment-exposure",
+      "name": "晶圓對準與曝光",
+      "summary": "每層圖案的位置都要對上。偏移時，上層接點還能落在下層焊墊內嗎？",
+      "detail": "對準是利用晶圓上的標記，讓這一次要印的圖案對齊先前做好的層。曝光則以光把光罩的圖案投到光阻上，改變受光區域的化學性質，讓下一站顯影時能留下所需的光阻圖樣。晶圓館第 3 站用上下兩個矩形示意層間偏移。接點完全落在焊墊內時，教具才判定為示意接通。滑桿的格數是教具尺度，實際晶片的接通須另外量測。",
+      "cover": "assets/card-diagrams/wafer-alignment-exposure.webp"
     }
   ]
 }
