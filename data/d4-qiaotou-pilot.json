@@ -1639,6 +1639,61 @@
       "cover": "assets/pesticide-parasitoid.jpg",
       "article": "pesticide.html#page=3",
       "articleTitle": "番茄田裡，不只有害蟲"
+    },
+    {
+      "id": "soft-coral",
+      "type": "card",
+      "href": "articles.html?content=card&card=soft-coral#found-card-soft-coral",
+      "name": "軟珊瑚",
+      "summary": "柔軟的珊瑚枝叢由許多珊瑚蟲組成，並不是海底植物。",
+      "detail": "海雞冠是由許多珊瑚蟲組成的軟珊瑚，個別珊瑚蟲有八根觸手。看紅海近照裡展開的觸手，再對照墾丁照的整叢分枝。珊瑚蟲可用觸手捕捉水流帶來的食物。紅海研究測到其中一種會吃浮游植物。墾丁較深的礁緣有棘穗軟珊瑚屬的調查紀錄。獨立礁照片那一叢仍需骨針等細部資料才能進一步鑑定。",
+      "cover": "assets/eco-soft-coral.webp",
+      "article": "ecosystem-coast-story.html#page=reef-photo",
+      "articleTitle": "水下看見的海雞冠"
+    },
+    {
+      "id": "reef-building-coral",
+      "type": "card",
+      "href": "articles.html?content=card&card=reef-building-coral#found-card-reef-building-coral",
+      "name": "造礁石珊瑚",
+      "summary": "石珊瑚留下的硬骨骼，怎麼慢慢累成魚能藏身的礁？",
+      "detail": "多數造礁石珊瑚由許多小小的珊瑚蟲組成。珊瑚蟲在身體下方分泌碳酸鈣，形成硬骨骼。這些骨骼逐代累積，成為珊瑚礁的一部分。不同種類能長成團塊、片層或分枝，礁上的縫隙讓小魚與其他動物有地方躲藏。 在礁坡照比較團塊與片層的輪廓，在顯微照分辨一個個活體珊瑚蟲。兩張圖來自不同海域與樣本。",
+      "cover": "assets/eco-proof-stony-coral-polyps.webp",
+      "article": "ecosystem-coast-story.html#page=habitat-2",
+      "articleTitle": "珊瑚長成的礁，魚能躲在哪裡？"
+    },
+    {
+      "id": "taiwan-juniper",
+      "type": "card",
+      "href": "articles.html?content=card&card=taiwan-juniper#found-card-taiwan-juniper",
+      "name": "玉山圓柏",
+      "summary": "看玉山圓柏在岩稜上怎麼伸展。",
+      "detail": "先用花蓮秀林的近照找短而尖的針狀葉，再切到玉山全景看低伏的樹形。在風強、土薄的岩稜，枝條沿地面伸展；有遮蔽時也能長得較直立。玉山主峰線調查記錄山羌、水鹿等利用圓柏球果。原近照以「香青」（Juniperus squamata）記錄。",
+      "cover": "assets/eco-juniper.jpg",
+      "article": "ecosystem-alpine-story.html#page=habitat-2",
+      "articleTitle": "玉山岩稜上貼地生長的樹"
+    },
+    {
+      "id": "taiwan-fir",
+      "type": "card",
+      "href": "articles.html?content=card&card=taiwan-fir#found-card-taiwan-fir",
+      "name": "臺灣冷杉",
+      "summary": "遠看尖塔樹冠，近看站在枝上的雌毬果。",
+      "detail": "臺灣冷杉是高山針葉樹。遠景看成片的尖塔形樹冠，近景看細長葉和向上直立的雌毬果。樹冠能指引你先看哪棵；要辨認一棵樹，近看枝上的構造，比只猜它長在哪個海拔可靠。",
+      "cover": "assets/eco-fir.webp",
+      "article": "ecosystem-forest-story-scroll.html#story-fir-leaves",
+      "articleTitle": "靠近冷杉，葉片和毬果怎麼看？"
+    },
+    {
+      "id": "caddisfly-larva",
+      "type": "card",
+      "href": "articles.html?content=card&card=caddisfly-larva#found-card-caddisfly-larva",
+      "name": "石蠶蛾幼蟲",
+      "summary": "沿管口找深色頭部和彎曲的胸足，認識在溪底活動的水生昆蟲。",
+      "detail": "石蠶蛾是毛翅目昆蟲，幼蟲會在溪流、泉水或靜水裡成長。從全身照找硬質頭部、三對胸足和柔軟的分節腹部。臺中大里的側照辨至紋石蛾屬，種級鑑定需要更清楚的頭部特徵或標本。有些幼蟲在石縫結網，有些會用砂粒或植物碎片做護管。不同種類可吃藻類、碎屑或小型動物，幼蟲也會被魚吃。",
+      "cover": "assets/eco-caddis-larva-full.jpg",
+      "article": "ecosystem-freshwater-story.html#page=concept-1",
+      "articleTitle": "溪流：石蠶蛾幼蟲怎麼認？"
     }
   ],
   "quantumConcepts": [
