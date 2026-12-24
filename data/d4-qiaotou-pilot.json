@@ -1045,6 +1045,94 @@
       "cover": "assets/card-diagrams/stolon.svg",
       "article": "ecosystem-dune-story.html#page=concept-1",
       "articleTitle": "馬鞍藤怎麼抓住鬆沙？"
+    },
+    {
+      "id": "bamboo",
+      "type": "card",
+      "href": "articles.html?content=card&card=bamboo#found-card-bamboo",
+      "name": "玉山箭竹",
+      "summary": "高山草坡上成片的竹叢，如何從葉片認出玉山箭竹？",
+      "detail": "在高山草坡可成片生長，也見於森林中；細長葉片是辨識線索之一。 林業研究在太平溪溪源的水鹿排遺中辨認出玉山箭竹，它是該高海拔樣區的主要食草之一。",
+      "cover": "assets/eco-bamboo.webp",
+      "article": "ecosystem-alpine-story.html#habitats",
+      "articleTitle": "高山：為什麼有些山坡只見箭竹？"
+    },
+    {
+      "id": "bird",
+      "type": "card",
+      "href": "articles.html?content=card&card=bird#found-card-bird",
+      "name": "金翼白眉",
+      "summary": "金黃色翅斑與白色眉紋，是認識這隻高山鳥的線索。",
+      "detail": "高山灌叢和林緣可見的鳥。留意翅膀金黃色斑塊與臉側白紋。 牠常在林下找無脊椎動物，也會啄食植物果實。",
+      "cover": "assets/eco-alpine-bird.webp",
+      "article": "ecosystem-alpine-story.html#page=alpine-bird",
+      "articleTitle": "高山：金翼白眉怎麼認？"
+    },
+    {
+      "id": "epiphyte",
+      "type": "card",
+      "href": "articles.html?content=card&card=epiphyte#found-card-epiphyte",
+      "name": "附生",
+      "summary": "鳥巢蕨長在樹上，水分和養分從哪裡來？",
+      "detail": "有些植物會長在其他植物身上，借樹幹或枝條支撐自己，這種方式叫附生。像鳥巢蕨這類附生植物並不直接從支撐它的樹抽取養分。葉叢可接住雨水和落葉，落葉分解後也能提供養分。",
+      "cover": "assets/forest-dorrigo-epiphyte-454.webp",
+      "article": "ecosystem-forest-story-scroll.html#story-forest-lives",
+      "articleTitle": "樹幹與樹梢，還有哪些生活空間？"
+    },
+    {
+      "id": "turbidity",
+      "type": "card",
+      "href": "articles.html?content=card&card=turbidity#found-card-turbidity",
+      "name": "濁度",
+      "summary": "同樣是水，為什麼有一瓶看不清後面的背景？",
+      "detail": "濁度用來描述水的混濁程度。泥沙、微小藻類等物質會讓光散射，背景就比較難看清。儀器可以照一束光進水樣，測量散射光來比較濁度。只靠濁度，無法判斷水裡有哪些物質。",
+      "cover": "assets/freshwater-turbidity-usgs.jpg",
+      "article": "ecosystem-freshwater-story.html#page=concept-2",
+      "articleTitle": "離開急流，光又成了問題"
+    },
+    {
+      "id": "barnacle-cirri",
+      "type": "card",
+      "href": "articles.html?content=card&card=barnacle-cirri#found-card-barnacle-cirri",
+      "name": "蔓足",
+      "summary": "藤壺黏在岩石上，怎麼把水裡的食物送到嘴邊？",
+      "detail": "藤壺用蔓足從水中攔下食物。這些附肢張開時像小羽扇，會反覆伸出、收回，把攔到的食物帶到嘴邊。看照片時，可以從殼口找伸向水中的羽狀構造。",
+      "cover": "assets/coast-barnacle-patagonia.webp",
+      "article": "ecosystem-coast-story.html#page=concept-1",
+      "articleTitle": "能附著，也得能等海水回來"
+    },
+    {
+      "id": "tide-pool",
+      "type": "card",
+      "href": "articles.html?content=card&card=tide-pool#found-card-tide-pool",
+      "name": "潮池",
+      "summary": "退潮後，先找哪一處還蓄著海水。",
+      "detail": "潮池是退潮後留在岩岸凹處的一池海水。看照片，找出積水的邊界，再比旁邊已露出的岩面。這張照片能讓你區分有水和沒水的位置，但看不出水留了多久；要知道何時再接上外海，得比較不同潮位的同一處。",
+      "cover": "assets/eco-shore-pools.webp",
+      "article": "ecosystem-coast-story.html#habitats",
+      "articleTitle": "海水退了，哪裡還留著水？"
+    },
+    {
+      "id": "cattail",
+      "type": "card",
+      "href": "articles.html?content=card&card=cattail#found-card-cattail",
+      "name": "香蒲",
+      "summary": "從哪裡看得出香蒲的葉露出水面？",
+      "detail": "香蒲是多年生水生草本，細長的葉從淺水或濕泥裡挺出水面。照片的棕色圓柱是雌花序。開花時，上方的雄花序和下方的雌花序相接。水燭的兩段花序之間會露出一小截花莖。八德埤塘曾記錄紅冠水雞折彎香蒲屬植物的葉來遮巢，那叢植物仍缺能辨認到種的花序紀錄。",
+      "cover": "assets/lake-cattail.jpg",
+      "article": "ecosystem-freshwater-story.html#page=habitat-2",
+      "articleTitle": "在湖岸，再找一次光"
+    },
+    {
+      "id": "formosan-landlocked-salmon",
+      "type": "card",
+      "href": "articles.html?content=card&card=formosan-landlocked-salmon#found-card-formosan-landlocked-salmon",
+      "name": "櫻花鉤吻鮭",
+      "summary": "先看溪岸的樹蔭，再找水裡的鮭魚。",
+      "detail": "櫻花鉤吻鮭一生留在淡水。看場景時，先找岸邊樹冠遮住哪一段溪水，再看溪石、深潭和魚所在的位置。樹蔭能減少溪水受日照，但只看畫面不能讀出水溫或溶氧。文章比較築巢、魚卵孵化和養殖管理用到的不同證據。",
+      "cover": "assets/eco-stream-salmon.webp",
+      "article": "ecosystem-freshwater-story.html#habitats",
+      "articleTitle": "溪水不只屬於水裡的居民"
     }
   ]
 }
