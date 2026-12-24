@@ -1309,6 +1309,61 @@
       "cover": "assets/ocean-copepod.jpg",
       "article": "ecosystem-ocean-story.html#habitats",
       "articleTitle": "浮游生物如何連起食物網？"
+    },
+    {
+      "id": "vivipary",
+      "type": "card",
+      "href": "articles.html?content=card&card=vivipary#found-card-vivipary",
+      "name": "胎生苗",
+      "summary": "水筆仔的幼苗，為什麼還掛在樹上就開始長？",
+      "detail": "水筆仔的胚在果實仍掛在母株時開始伸長，落下後可能在附近泥灘生長，也可能被潮水帶走。",
+      "cover": "assets/eco-kandelia-propagules.webp",
+      "article": "ecosystem-estuary-story.html#page=concept-2",
+      "articleTitle": "河口：水筆仔的幼苗在枝上就開始長"
+    },
+    {
+      "id": "moon-phase",
+      "type": "card",
+      "href": "articles.html?content=card&card=moon-phase#found-card-moon-phase",
+      "name": "月相",
+      "summary": "上弦月看起來只亮一半，另一半是被地球擋住嗎？",
+      "detail": "月相是我們從地球看見月球受光部分的形狀。看上弦月，先找陽光方向，再找地球視角：月球約有半個球面受日照，但地球上只看見其中一部分。平時的月相不是地球遮光；月球進入地球影子才會出現月食。",
+      "cover": "assets/card-moon-phases.webp",
+      "article": "moon.html#phases",
+      "articleTitle": "月亮為什麼時圓時缺？"
+    },
+    {
+      "id": "marine-snow",
+      "type": "card",
+      "href": "articles.html?content=card&card=marine-snow#found-card-marine-snow",
+      "name": "海雪",
+      "summary": "深海沒有陽光，從上方飄落的碎屑如何送來食物？",
+      "detail": "海水裡慢慢下沉、看起來像雪花的碎屑，常包括浮游生物、遺體和排泄物，途中也會黏上其他顆粒。它不是冰雪，而是把上層水域的有機物送往深處，供許多深海生物取食。",
+      "cover": "assets/card-marine-snow.webp",
+      "article": "ecosystem-ocean-story.html#page=concept-1",
+      "articleTitle": "不少深海生物靠海面送下來的食物"
+    },
+    {
+      "id": "lunar-regolith",
+      "type": "card",
+      "href": "articles.html?content=card&card=lunar-regolith#found-card-lunar-regolith",
+      "name": "月壤",
+      "summary": "月面的細塵與岩屑從哪裡來？為何不同於地球土壤？",
+      "detail": "覆蓋月面的鬆散岩屑與細塵，主要由撞擊把岩石打碎、反覆翻攪而形成。雖然常被叫作月球的「土」，它不像地球土壤那樣含有生物留下的有機物，也沒有雨水把顆粒邊緣磨圓。",
+      "cover": "assets/research-soil.jpg",
+      "article": "moon-research.html#page=2",
+      "articleTitle": "月球的土裡，怎麼會有地球的線索？"
+    },
+    {
+      "id": "caddisfly-case",
+      "type": "card",
+      "href": "articles.html?content=card&card=caddisfly-case#found-card-caddisfly-case",
+      "name": "護管",
+      "summary": "石蠶幼蟲如何用砂粒和植物碎片，做出保護身體的外套？",
+      "detail": "這裡指某些石蠶蛾幼蟲用絲把砂粒、碎石或植物碎片黏成的保護外套。幼蟲把柔軟的腹部藏在裡面，有的能帶著它移動。材料和形狀因種類而異，也不是每種石蠶蛾都會造護管。",
+      "cover": "assets/freshwater-caddis-usgs.jpg",
+      "article": "ecosystem-freshwater-story.html#page=concept-1",
+      "articleTitle": "石頭後面，有一個小小的家"
     }
   ],
   "quantumConcepts": [
