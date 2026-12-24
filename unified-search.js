@@ -25,7 +25,7 @@ typeHelp.style.flexBasis='100%';
 $('#types').after(typeHelp);
 const params=()=>new URLSearchParams(location.search),el=(name,cls,txt)=>{const n=document.createElement(name);if(cls)n.className=cls;if(txt!=null)n.textContent=txt;return n};let type='all',topic='all',view='cards',take=12,found=[];
 const cardRecords=new Map((typeof knowledgeCardRecords==='undefined'?[]:knowledgeCardRecords).map(row=>[row.id,row]));
-let openedCard='';
+let openedCard='',retainedCard='',openedCardInjected=false;
 const topicSelect=$('#topic'),topicNames=new Map(Array.from(topicSelect.options,o=>[o.value,o.textContent]));
 const seriesSelect=$('#article-series');
 const seriesById=new Map(all.filter(item=>item.type==='series')
@@ -71,7 +71,7 @@ function searchParameters(){
   if(take>12)p.set('shown',take);
   return p;
 }
-function sync(){let u=new URL(location.href);u.search=searchParameters();u.hash='';if(openedCard){u.searchParams.set('card',openedCard);u.hash='found-card-'+openedCard;const back=params().get('return');if(back)u.searchParams.set('return',back);}try{history.replaceState(history.state,'',u.href)}catch{}}
+function sync(){let u=new URL(location.href);u.search=searchParameters();u.hash='';if(openedCard){u.searchParams.set('card',openedCard);u.hash='found-card-'+openedCard;const back=params().get('return');if(back)u.searchParams.set('return',back);}else if(retainedCard){u.hash='found-card-'+retainedCard;}try{history.replaceState(history.state,'',u.href)}catch{}}
 function resultDestination(item,resultId,href=item.href,parameter=item.type==='card'||item.type==='experiment'?'returnTo':'searchReturn'){
   const result=new URL(location.pathname,location.origin + '/learning-lab-explore/');
   result.search=searchParameters();
@@ -86,6 +86,8 @@ function read(){
   const legacyConceptId=cardRecords.get(id)?.conceptSearchId;
   const legacyConcept=legacyConceptId?all.find(item=>item.type==='concept'&&item.id===legacyConceptId):null;
   openedCard=cardRecords.has(id)&&!legacyConcept?id:'';
+  const closedId=!id&&p.get('content')==='card'&&location.hash.startsWith('#found-card-')?location.hash.slice(12):'';
+  retainedCard=cardRecords.has(closedId)&&!cardRecords.get(closedId)?.conceptSearchId?closedId:'';
   $('#q').value=(p.get('q')||'').slice(0,100);
   type=Object.hasOwn(labels,p.get('content'))?p.get('content'):location.hash==='#article-directory'?'article':'all';
   if(openedCard)type='card';
@@ -106,6 +108,7 @@ function read(){
     openConceptCard(legacyConcept,opener);
   });
   if(openedCard)requestAnimationFrame(()=>document.getElementById('inline-card-'+openedCard)?.closest('li')?.scrollIntoView({block:'start'}));
+  else if(retainedCard)requestAnimationFrame(()=>{const target=document.getElementById('found-card-'+retainedCard);target?.focus({preventScroll:true});target?.scrollIntoView({block:'nearest'});});
 }
 const generalSearchIntro=$('#search-intro').textContent;
 function applyShortcut(query,nextType=type,nextTopic=topic){
@@ -532,7 +535,9 @@ function makeInlineCard(item,resultId){
 }
 function toggleInlineCard(id){
  if(!cardRecords.has(id))return;
- const opening=openedCard!==id;openedCard=opening?id:'';
+ const opening=openedCard!==id;
+ retainedCard=!opening&&openedCardInjected?id:'';
+ openedCard=opening?id:'';
  sync();render();
  const target=opening?document.querySelector('#inline-card-'+id+' button'):document.getElementById('found-card-'+id);
  target?.focus({preventScroll:true});
@@ -716,8 +721,11 @@ function render(legacyConcept=null){
   found=!q&&type==='all'?spread(matches):matches;
   if(legacyConcept&&!found.slice(0,take).includes(legacyConcept))
     found=[legacyConcept,...found.filter(row=>row!==legacyConcept)];
-  if(openedCard&&!found.slice(0,take).some(row=>row.type==='card'&&row.id===openedCard)){
-    const pinned=all.find(row=>row.type==='card'&&row.id===openedCard);
+  const pinnedId=openedCard||retainedCard;
+  const needsPin=Boolean(pinnedId)&&!found.slice(0,take).some(row=>row.type==='card'&&row.id===pinnedId);
+  openedCardInjected=Boolean(openedCard)&&needsPin;
+  if(needsPin){
+    const pinned=all.find(row=>row.type==='card'&&row.id===pinnedId);
     if(pinned)found=[pinned,...found.filter(row=>row!==pinned)];
   }
   $('#heading').textContent=q?'搜尋結果':series?seriesById.get(series).name+' · 文章'
@@ -792,7 +800,7 @@ $('#quick-search').hidden=Boolean(q||type!=='all'||topic!=='all');
 $('#empty').hidden=Boolean(found.length);
 if(!found.length)renderRecovery(q,label,pool,unscopedPool,habitat,filterReading);
 $('#more').hidden=remaining===0;$('#more').textContent='再顯示 '+Math.min(12,remaining)+' 筆'}
-function change(){openedCard='';if(!onlyOrganisms())habitatSelect.value='';if(type!=='article')readingSelect.value='';updateSeriesOptions();sync();render()}
+function change(){openedCard='';retainedCard='';if(!onlyOrganisms())habitatSelect.value='';if(type!=='article')readingSelect.value='';updateSeriesOptions();sync();render()}
 topicSelect.addEventListener('change',()=>{topic=topicSelect.value;take=12;change()});
 organismToggle?.addEventListener('change',()=>{take=12;change()});
 habitatSelect.addEventListener('change',()=>{take=12;change()});
