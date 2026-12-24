@@ -13,13 +13,53 @@
   .barnacle-pair .barnacle-photo-slot>[data-image-fallback]:not([hidden]){position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:.15rem;box-sizing:border-box;margin:0;padding:.35rem;text-align:center;font-size:.85rem;line-height:1.35;color:#245343;background:#edf2e7}
   .barnacle-pair .barnacle-alt-for-reader{position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
   @media(min-width:701px){.barnacle-pair .barnacle-photo-slot{max-height:min(28vh,14rem)}}
-</style></head>
+</style><link rel="stylesheet" href="coast-tide-diagram.css?v=1"></head>
 <body class="continuous-article reader-rail-pilot" data-reading-mode="scroll" data-article-layout>
 <header class="article-header"><a class="article-brand" href="index.html">互動知識實驗室</a><nav aria-label="文章導覽"><span data-article-context><a class="back" href="ecosystems.html"><span aria-hidden="true">←</span>返回生態系總圖</a></span><a href="#article-toc" data-article-toc-jump>跳至文章目錄</a></nav></header>
 <main class="article-flow wrap book-main">
     <!-- article-classification:start --><nav class="article-classification" aria-label="文章分類" data-reading-article="ecosystem-coast-story.html">
       <a href="articles.html?topic=ecology">生態</a>
     </nav><!-- article-classification:end -->
+<div class="coast-tide-diagram" id="coast-tide-diagram" aria-labelledby="coast-tide-title">
+  <p class="ct-kicker">潮間帶與淺海 · 互動剖面</p>
+  <h1 id="coast-tide-title">海水退了，岩岸生物怎麼撐過去？</h1>
+  <p class="ct-lead">切換漲潮、退潮，看同一段岩岸哪些地方露出、哪些仍有水。</p>
+  <div class="ct-controls" role="group" aria-label="切換剖面潮水"><button type="button" data-ct-state="low" aria-pressed="true">退潮</button><button type="button" data-ct-state="high" aria-pressed="false">漲潮</button></div>
+  <svg class="ct-scene" data-tide="low" viewBox="0 0 360 225" role="img" aria-labelledby="ct-svg-title ct-svg-desc">
+    <title id="ct-svg-title">岩岸、潮池與近岸海水的兩種潮位示意</title>
+    <desc id="ct-svg-desc">退潮時，凸岩露出，凹處潮池保水，近岸仍淹水；漲潮時海水淹沒該岩面與潮池。岩岸和生物位置不改變。</desc>
+    <rect width="360" height="225" rx="13" fill="#eaf3f3"/>
+    <path d="M0 78H360" stroke="#3a8594" stroke-width="1.8" stroke-dasharray="6 4" opacity=".6"/><text x="353" y="70" text-anchor="end" fill="#245d6c" font-size="13" font-weight="700">示意高潮線</text>
+    <path class="ct-high-water" d="M0 78H360V225H0Z" fill="#83cbd6" opacity=".7"/>
+    <path class="ct-low-water" d="M0 151H360V225H0Z" fill="#83cbd6" opacity=".75"/>
+    <path d="M0 42L40 59L65 86L80 91L100 126L133 126L151 91L169 105L193 151L230 173L260 185L297 193L360 209V225H0Z" fill="#89745f" stroke="#554d42" stroke-width="1.7"/>
+    <path d="M0 47L40 64L65 91L80 96L100 131H133L151 96L169 110L193 156L230 178" fill="none" stroke="#b5a18a" stroke-width="6" stroke-linejoin="round"/>
+    <path class="ct-pool" d="M88 105H143L133 126H100Z" fill="#54a9bd" stroke="#327f90" stroke-width="1.5"/>
+    <path class="ct-high-front" d="M65 78H360V209L297 193L260 185L230 173L193 151L169 105L151 91L133 126H100L80 91L65 86Z" fill="#58bfd0" opacity=".4"/>
+    <path d="M0 151H360" stroke="#287b91" stroke-width="1.8" stroke-dasharray="6 4" opacity=".75"/><text x="353" y="143" text-anchor="end" fill="#245d6c" font-size="13" font-weight="700">示意低潮線</text>
+    <g aria-hidden="true" transform="translate(163 102)">
+      <path d="M-13 9L-8 -4L-3 2L4 -8L11 7Z" fill="#e2d6bf" stroke="#634e3b" stroke-width="1.8"/>
+      <path class="ct-closed" d="M-6 -1L5 5" stroke="#634e3b" stroke-width="2.2"/>
+      <g class="ct-open" stroke="#6e5233" stroke-width="1.5" fill="none" stroke-linecap="round"><path d="M0 2Q-10 -18 -19 -15M0 2Q-4 -20 -12 -22M0 2Q5 -15 13 -16M0 2Q12 -8 18 -4"/></g>
+    </g>
+    <g aria-hidden="true" transform="translate(265 180)" fill="none" stroke="#c75f63" stroke-width="5" stroke-linecap="round"><path d="M0 8V-15M0 -3L-11 -12M0 -8L11 -20M10 5L18 -11M-10 6L-19 -8"/></g>
+    <g font-size="13" font-weight="800" fill="#173f46">
+      <rect x="6" y="12" width="75" height="23" rx="5" fill="#fffef5"/><text x="43" y="28" text-anchor="middle">凸起岩面</text>
+      <path d="M60 35L82 90" fill="none" stroke="#3f5b5c" stroke-width="1.3"/>
+      <rect x="85" y="61" width="58" height="23" rx="5" fill="#fffef5"/><text x="114" y="77" text-anchor="middle">潮池</text><path d="M115 84V108" fill="none" stroke="#3f5b5c" stroke-width="1.3"/>
+      <rect x="177" y="94" width="60" height="23" rx="5" fill="#fffef5"/><text x="207" y="110" text-anchor="middle">藤壺</text><path d="M177 107L168 107" fill="none" stroke="#3f5b5c" stroke-width="1.3"/>
+      <rect x="278" y="166" width="73" height="23" rx="5" fill="#fffef5"/><text x="314" y="182" text-anchor="middle">近岸珊瑚</text><path d="M278 177L273 177" fill="none" stroke="#3f5b5c" stroke-width="1.3"/>
+    </g>
+  </svg>
+  <p class="ct-current" id="ct-current" aria-live="polite" aria-atomic="true"><strong id="ct-current-label">退潮：</strong><span id="ct-current-text">凸起岩面露出，凹處仍積水；近岸仍在海水中。</span></p>
+  <div class="ct-facts">
+    <div><h2>岩面 · 藤壺</h2><p id="ct-barnacle">合緊殼板，減少水分散失。</p><a href="#page=concept-1">殼口實拍 ↗</a></div>
+    <div><h2>潮池 · 蓄水</h2><p id="ct-pool">短暫與外海分隔，水況可能改變。</p><a href="#habitats">潮池實拍 ↗</a></div>
+    <div><h2>近岸 · 珊瑚</h2><p>通常浸在海中；長時間水溫過高仍可能白化。</p><a href="#page=concept-2">珊瑚證據 ↗</a></div>
+  </div>
+  <p class="ct-note">同一剖面、兩個示意狀態，不代表實測潮位、時間或存活率。原珊瑚白化照片不能單獨判定死亡或成因。<a href="#page=sources">資料來源</a></p>
+</div>
+  <details class="coast-original" id="coast-original" open><summary>展開原教材、實照、目錄與來源</summary>
   <article class="lesson lesson-book"><div data-book-source=""><section data-spread="start" class="book-spread" id="page=start"><h1>退潮之後，黏在岩石上的生物怎麼撐過去？</h1>
       <p class="kicker">潮間帶與淺海</p>
       <p class="lead">同一塊岩石，漲潮時沉在海裡，退潮時卻曬在空氣中。長在這段海岸上的藤壺黏在原地，海水走了，牠怎麼留住身體裡的水？答案就藏在殼口。這片隨潮汐反覆露出、淹沒的地方叫作<strong><a href="eco-cards.html#intertidal-zone" data-term-anchor="intertidal-zone-1">潮間帶</a></strong>。</p>
@@ -113,6 +153,7 @@
     </section><section data-spread="sources" class="book-spread" id="page=sources"><details class="article-sources" data-article-sources><summary>資料來源</summary><p class="source-item"><a href="https://oceanservice.noaa.gov/facts/tide-pool.html">NOAA｜潮池在低潮與高潮的環境變化</a></p><p class="source-item"><a href="https://oceanservice.noaa.gov/facts/coral_bleach.html">NOAA｜珊瑚白化與存活</a></p><p class="source-item"><a href="https://ejournal.undip.ac.id/index.php/ijms/article/view/16971">臺灣北部與南部潮池魚類調查</a></p><p class="source-item"><a href="https://doi.org/10.4319/lo.1995.40.7.1290">海雞冠野外攝食實驗</a></p><p class="source-item"><a href="https://shell.sinica.edu.tw/english/shellpic_T.php?science_no=58">中研院｜花笠螺棲地與食物</a></p><p class="source-item"><a href="https://www.oca.gov.tw/ch/home.jsp?dataserno=202212150005&amp;id=535&amp;mcustomize=ocamaritime_view.jsp&amp;parentpath=0%2C298">海洋保育署｜大野石蓴與石蓴的辨認</a></p><p class="source-item"><a href="https://www.ktnp.gov.tw/News_Video_Content.aspx?n=7D6B9BB2B62B80A5&amp;s=7DBA4B50C62C794A&amp;sms=AAB1485BCDFBB925">墾丁國家公園｜潮間帶的生物與環境</a></p><p class="source-item"><a href="https://oceanservice.noaa.gov/facts/coral_bleach.html">美國 NOAA｜珊瑚白化是什麼？</a></p><p class="source-item"><a href="https://www.taiwan.nps.gov.tw/home/zh-tw/topic/33869">臺灣國家公園｜墾丁萬里桐的潮池與珊瑚</a></p><p class="source-item"><a href="https://www.ktnp.gov.tw/cp.aspx?n=C60222ACEB170E83">墾丁國家公園｜海洋生態與珊瑚礁魚類</a></p><p class="source-item"><a href="https://liuchiu-intertidal.pthg.gov.tw/index.php?eId=103&amp;inter=ecosystem&amp;tab=2">屏東縣政府潮琉生態保育網｜刺冠海膽</a></p><p class="source-item"><a href="https://fishdb.sinica.edu.tw/taxon/382312-fishdb">臺灣魚類資料庫｜條紋豆娘魚</a></p><p class="source-item"><a href="https://mpa.oca.gov.tw/Files/Knowledge/cdc47203a5ab401184a7764e06266d15.pdf">海洋保護區知識網｜墾丁海域魚類報告附錄六</a></p><p class="source-item">教材｜《高中基礎生物（下）》6-3，頁 152–156</p><p class="source-item"><a href="https://zoolstud.sinica.edu.tw/Journals/23.2/159.pdf">中研院｜龜吼條紋豆娘魚在礁上方覓食的水下研究（原文 PDF）</a> · <a href="https://cache.eurekamag.com/research/021/193/021193191.php">同篇研究摘要</a></p>
       <p class="source-item"><a href="https://mpa.oca.gov.tw/Files/Knowledge/e7aea0f3673c467a89a0e0cee11a396a.pdf">基隆市海洋保護區｜2024 年海藻調查，表 22</a></p>
       <p class="source-item"><a href="https://www.oca.gov.tw/ch/home.jsp?dataserno=202401150019&amp;id=571&amp;mcustomize=ocamaritime_view.jsp&amp;parentpath=0,298">海洋保育署｜大棘穗軟珊瑚與近似種辨識</a></p></details></section></div></article>
+  </details><script src="coast-tide-diagram.js?v=1"></script>
   <footer class="article-footer">
       <!-- article-more:start --><aside class="article-more" id="article-more" aria-label="閱讀與探索">
         <section><h2>相關生態閱讀</h2><ul><li><div class="reading-progress-card" data-recommendation-article="ecosystem-estuary-shorebirds.html"><a class="article-recommendation-link" href="ecosystem-estuary-shorebirds.html" id="recommend-ecosystem-estuary-shorebirds" data-reading-recommendation>
