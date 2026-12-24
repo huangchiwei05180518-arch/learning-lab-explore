@@ -508,5 +508,27 @@
       "homeLabel": "知識島嶼",
       "action": "進入知識島嶼"
     }
+  ],
+  "mathConcepts": [
+    {
+      "id": "math-probability-density",
+      "href": "concept-probability-density.html#probability-density",
+      "name": "機率密度",
+      "summary": "把機率密度在指定區間積分，就得到落在該區間的機率。密度的高度不是機率，數值可以大於 1。",
+      "cover": "assets/concept-diagrams/math-probability-density.svg",
+      "alt": "曲線在 a 至 b 的陰影面積，才是 X 落入該區間的機率。",
+      "example": "在 0 到 0.5 秒之間均勻選一個時間，密度是每秒 2；落在前 0.1 秒的機率是 2 × 0.1 = 0.2。密度 2 不是機率。",
+      "applicationSummary": "在量子力學中，正規化波函數的 |ψ(x)|² 是粒子位置的機率密度。"
+    },
+    {
+      "id": "math-expectation-value",
+      "href": "concept-expectation-value.html#expectation-value",
+      "name": "期望值",
+      "summary": "依機率加權算出的平均。離散情形把各結果乘上機率再加總；若有密度，就把結果乘上密度再積分。期望值不一定是單次可能得到的結果。",
+      "cover": "assets/concept-diagrams/math-expectation-value.svg",
+      "alt": "結果 0 和 10 各有一半機率，平衡點在 5；單次不會得到 5。",
+      "example": "一半機率得 0 分，另一半得 10 分，期望值是 5 分；單次結果卻不可能是 5 分。",
+      "applicationSummary": "反覆準備相同的量子態並量測位置時，期望值是按位置分布算出的平均位置。"
+    }
   ]
 }
