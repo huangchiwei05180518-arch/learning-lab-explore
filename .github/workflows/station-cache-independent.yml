@@ -37,7 +37,7 @@ jobs:
           path: qa-old-css
       - uses: actions/checkout@v4
         with:
-          ref: 103f6d6ec473a94e90b34cfeb6eeb2c4ab1d58b4
+          ref: 2bc6a39700379c89dc2bbfb82eef596809f0cc7d
           sparse-checkout: checks/island/station-cache-independent.mjs
           sparse-checkout-cone-mode: false
           persist-credentials: false
