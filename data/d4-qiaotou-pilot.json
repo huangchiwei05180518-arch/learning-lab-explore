@@ -391,6 +391,45 @@
       "href": "ecosystem-nearshore.html",
       "thumb": null,
       "homeFallback": false
+    },
+    {
+      "id": "ecosystem-ocean",
+      "name": "海面到深海",
+      "summary": "沿著深度觀察光、食物與海洋生命。",
+      "cover": "assets/search-thumbs/ocean-realistic-cover.webp",
+      "href": "ecosystem-ocean.html",
+      "thumb": null,
+      "homeFallback": false
+    },
+    {
+      "id": "mountain-band-rong",
+      "name": "榕楠林帶介紹",
+      "summary": "先別急著爬高。低處的森林讓我們看見溫暖環境裡的常綠樹冠。榕楠林帶是臺灣植群分帶的低海拔起點，不代表每片林地只長榕樹和楠木。",
+      "cover": "assets/catalog-covers/lowland-forest-floor.webp",
+      "href": "ecosystem-mountain-band.html?zone=rong",
+      "thumb": null,
+      "homeFallback": false,
+      "bandKey": "rong"
+    },
+    {
+      "id": "mountain-band-nan-oak",
+      "name": "楠櫧／櫟林帶介紹",
+      "summary": "往上走，森林不會在某條刻度突然換裝。玉山的楠櫧林帶約在500–1,500公尺，櫟林帶約在1,500–2,500公尺。櫟林帶不是「全是櫟樹」：闊葉林、檜木林與混合林可以鑲嵌在不同坡面。",
+      "cover": "assets/forest-panorama-ai-v1-small.webp",
+      "href": "ecosystem-mountain-band.html?zone=nan-oak",
+      "thumb": null,
+      "homeFallback": false,
+      "bandKey": "nan-oak"
+    },
+    {
+      "id": "mountain-band-mixed",
+      "name": "針闊混合林介紹",
+      "summary": "這次換一個問題：不是問森林有多高，而是問哪些樹一起生長。針葉樹與闊葉樹共同組成的森林稱為針闊混合林；雲霧、坡向與演替都會影響組成。它和「櫟林帶」描述的是不同分類軸。",
+      "cover": "assets/catalog-covers/mixed-leaves.webp",
+      "href": "ecosystem-mountain-band.html?zone=mixed",
+      "thumb": null,
+      "homeFallback": false,
+      "bandKey": "mixed"
     }
   ]
 }
