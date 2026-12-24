@@ -137,6 +137,7 @@ body[data-article-layout] .digest-map{--paper:#f9f5eb;--editor-ink:#193c42;--edi
 .digest-map .digest-note{border-top:1px solid var(--editor-rule);padding:.85rem 0 0;margin:1rem 0 .25rem;color:#42595a}
 .digest-map .digest-foot{margin:.3rem 0 0;gap:.2rem 1rem}
 .digest-map .digest-foot a{font-weight:650;color:#285b63}
+@media(min-width:1000px){body[data-article-layout] .digest-map{position:relative;left:50%;transform:translateX(-50%);width:min(64rem,calc(100vw - 2rem));max-width:none;margin-left:0;margin-right:0}}
 @media(max-width:680px){
  body[data-article-layout] .digest-map{padding:clamp(10px,3vw,16px);margin:.8rem auto;border-radius:8px}
  .digest-map .digest-head{margin-bottom:.7rem;padding-bottom:.7rem}
