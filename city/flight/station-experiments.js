@@ -33,7 +33,7 @@ function observation(root){
 <h3>觀測窗｜地球為什麼有弧度？</h3>
 <p>從太空向下看，地球的邊緣是彎曲的。比較高度，再沿示意的一圈觀察日光如何切換。</p>
 <div data-kse="controls"></div>
-<svg viewBox="0 0 320 198" role="img" aria-label="球形地球上方觀測者可見範圍，以及日照的軌道示意">
+<svg viewBox="0 0 320 198" role="img" aria-label="球形地球上方觀測者的可見範圍剖面與地心角，以及日照的軌道示意">
  <circle cx="94" cy="99" r="65" fill="#276a9b" stroke="#9adbef" stroke-width="1.5"/>
  <path data-kse="cap" fill="#80e5ff" opacity=".5"/>
  <g stroke="#d8f8ff" stroke-dasharray="3 3"><line data-kse="ray1"/><line data-kse="ray2"/></g>
@@ -45,12 +45,12 @@ function observation(root){
    <path d="M2 81 h17 m-5 -4 l5 4 -5 4 M2 99 h17 m-5 -4 l5 4 -5 4 M2 117 h17 m-5 -4 l5 4 -5 4" stroke="#ffe083" fill="none" stroke-width="2"/>
    <circle data-kse="sat" r="4" stroke="#fff" stroke-width="1.5"/>
  </g>
- <g font-family="sans-serif" font-size="12" fill="#dbefff"><text x="9" y="185">可見地表（剖面）</text><text x="178" y="185">日照（俯視示意）</text></g>
+ <g font-family="sans-serif" font-size="12" fill="#dbefff"><text x="9" y="185">可見範圍／地心角</text><text x="178" y="185">日照（俯視示意）</text></g>
 </svg>
 <p class="kse-result" data-kse="result" aria-live="polite"></p><button type="button" data-kse="reset">回到初始條件</button>
 <p>試試看：把高度提高，切線所圍的地表是否變大？拖動時間，找出由亮轉暗和由暗轉亮的位置。</p>
 <p class="kse-source">模型假設：地球為半徑 6,371 km 的球；高度控制只改左圖，右圖以約 90 分鐘一圈的獨立示意時間表示，陽光方向固定並假設軌道穿過地影。非等比例、非即時地球或太空站追蹤，也不預測實際日蝕時間。</p>
-<p class="kse-source">來源：<a href="https://www.nasa.gov/international-space-station/space-station-facts-and-figures/" target="_blank" rel="noopener noreferrer">NASA 國際太空站事實資料</a>、<a href="https://nssdc.gsfc.nasa.gov/planetary/factsheet/earthfact.html" target="_blank" rel="noopener noreferrer">NASA 地球資料表</a>；左圖由球面切線幾何推導。</p>`);
+<p class="kse-source">來源：<a href="https://www.nasa.gov/international-space-station/space-station-facts-and-figures/" target="_blank" rel="noopener noreferrer">NASA 國際太空站事實資料</a>、<a href="https://nssdc.gsfc.nasa.gov/planetary/factsheet/earthfact.html" target="_blank" rel="noopener noreferrer">NASA 地球資料表</a>；左圖由球面切線幾何推導；陰影是地心扇形剖面，不代表實際可見表面積。</p>`);
   const h=ctl(root,'height','觀測高度',100,600,50,400,'km');
   const t=ctl(root,'minute','示意時間',0,90,1,0,'min');
   function paint(){
