@@ -430,6 +430,36 @@
       "thumb": null,
       "homeFallback": false,
       "bandKey": "mixed"
+    },
+    {
+      "id": "mountain-band-tsuga",
+      "name": "鐵杉雲杉林帶介紹",
+      "summary": "在這一帶，針葉樹更顯眼，但鐵杉與雲杉不是冷杉的別名。玉山資料記載，鐵杉林與雲杉林向下也可延伸，並混入更多闊葉樹；所以林帶邊界不是一條整齊直線。",
+      "cover": "assets/catalog-covers/tsuga-canopy.webp",
+      "href": "ecosystem-mountain-band.html?zone=tsuga",
+      "thumb": null,
+      "homeFallback": false,
+      "bandKey": "tsuga"
+    },
+    {
+      "id": "mountain-band-fir",
+      "name": "冷杉林帶介紹",
+      "summary": "再往上，來到冷杉形成的森林。林下仍可能有玉山箭竹，上緣也會和玉山圓柏交錯。先看高大的樹，再看腳邊的植物，就能發現森林和開闊植群並非截然分開。",
+      "cover": "assets/catalog-covers/fir-cones.webp",
+      "href": "ecosystem-mountain-band.html?zone=fir",
+      "thumb": null,
+      "homeFallback": false,
+      "bandKey": "fir"
+    },
+    {
+      "id": "mountain-band-alpine",
+      "name": "高山植群介紹",
+      "summary": "風更強、土更薄，植物常以低矮的姿態生活。從這裡選擇草坡或岩稜繼續觀察；箭竹草坡也會出現在林線附近及較低的開闊地，不等於只存在高山植群帶。",
+      "cover": "assets/mountain-realistic-ai-20261117-preview.webp",
+      "href": "ecosystem-mountain-band.html?zone=alpine",
+      "thumb": null,
+      "homeFallback": false,
+      "bandKey": "alpine"
     }
   ]
 }
