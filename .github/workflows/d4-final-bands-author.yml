@@ -1,0 +1,60 @@
+name: D4 final three mountain bodies proof
+on:
+  push:
+    branches: [dot-d4-final-bands-author-qa-20261224]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 86e48ea6859ee9d796b8394e75b8e74c1c564e0c
+          persist-credentials: false
+      - name: Actual Node five-output body and display variants
+        run: |
+          test "$(git rev-parse HEAD)" = "86e48ea6859ee9d796b8394e75b8e74c1c564e0c"
+          node tools/generate-d4-qiaotou-pilot.cjs --check
+          node tools/generate-d4-qiaotou-pilot.cjs
+          node tools/generate-d4-qiaotou-pilot.cjs
+          git diff --exit-code
+          for p in content-catalog.js unified-search-data.js index.html knowledge-article-index.js mountain-bands-data.js; do echo "$p $(git hash-object "$p")"; done
+          node - <<'NODE'
+          const assert=require('node:assert/strict'),fs=require('node:fs');
+          const g=require('./tools/generate-d4-qiaotou-pilot.cjs'),source=JSON.parse(fs.readFileSync('data/d4-qiaotou-pilot.json'));
+          const inputs=['content-catalog.js','unified-search-data.js','index.html','knowledge-article-index.js','mountain-bands-data.js'].map(p=>fs.readFileSync(p,'utf8'));
+          const {articles,scenes,...legacy}=source,older={...source,scenes:source.scenes.slice(0,17)};
+          assert.equal(source.records.length,9);assert.equal(articles.length,18);assert.equal(scenes.length,20);
+          assert.deepEqual(g.generate(legacy,inputs),inputs);
+          assert.deepEqual(g.generate(older,inputs),inputs);
+          assert.throws(()=>g.generate(older,inputs.slice(0,4)));
+          assert.throws(()=>g.generate(source,inputs.slice(0,4)));
+          const api=t=>JSON.parse(t.slice(t.indexOf('=')+1).trim().replace(/;$/,''));
+          const trial=(id,key,value)=>g.generate({...source,scenes:scenes.map(r=>r.id===id?{...r,[key]:value}:r)},inputs);
+          const managed=['name','summary','cover','href','src','thumb'];
+          const strip=r=>Object.fromEntries(Object.entries(r).filter(([k])=>!managed.includes(k)));
+          for(const row of scenes.slice(17)){
+            for(const key of ['name','summary','cover','href']){
+              const value=['name','summary'].includes(key)?'D4 proof & "literal" <test>':key==='href'?'scene-proof.html?zone=proof':'assets/proof.webp';
+              const out=trial(row.id,key,value);assert.deepEqual(g.generate(source,out),inputs);
+              assert.equal(out[2],inputs[2]);assert.equal(out[3],inputs[3]);
+              const c=api(out[0]).destinations.find(x=>x.id===row.id&&x.type==='scene'),s=api(out[1]).find(x=>x.id===row.id&&x.type==='scene');
+              const oldC=api(inputs[0]).destinations.find(x=>x.id===row.id&&x.type==='scene'),oldS=api(inputs[1]).find(x=>x.id===row.id&&x.type==='scene');
+              assert.deepEqual(strip(c),strip(oldC));assert.deepEqual(strip(s),strip(oldS));
+              assert(!Object.hasOwn(s,'thumb'));assert.equal(s.credit,'AI 情境示意・非實拍');assert.equal(s.src,s.cover);
+              if(row.bandKey&&key==='summary'){
+                const bandBefore=api(inputs[4]),bandAfter=api(out[4]);assert.equal(bandAfter[row.bandKey].body,value);
+                assert.equal(c.summary,value);assert.equal(s.summary,value);
+                bandBefore[row.bandKey].body=bandAfter[row.bandKey].body;
+                assert.deepEqual(bandAfter,bandBefore);
+              }else assert.equal(out[4],inputs[4]);
+              console.log(row.id,key,'variants + restore PASS');
+            }
+            assert.throws(()=>trial(row.id,'thumb','assets/proof.webp'));
+            assert.throws(()=>trial(row.id,'homeFallback',true));
+            assert.throws(()=>trial(row.id,'bandKey','unrelated'));
+          }
+          console.log('Three existing band bodies sync; all other band fields, scene relation metadata, no card/thumbnail invention and old 44 records intact PASS');
+          NODE
