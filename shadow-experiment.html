@@ -8,7 +8,7 @@
 <link rel="stylesheet" href="city/shadow/focused.css?v=2">
 <link rel="stylesheet" href="/learning-lab-explore/experiment-embed.css?v=1">
 <script src="experiment-search-return.js" defer></script><script src="/learning-lab-explore/experiment-embed.js?v=1" defer></script>
-<script type="module" src="city/shadow/focused.mjs?v=2"></script>
+<script type="module" src="city/shadow/focused.mjs?v=d3-shadow-1"></script>
 </head>
 <body><main class="experiment-shell shadow-lab">
 <header class="experiment-shell-head"><div><p>互動知識實驗室</p><h1>皮影小試驗</h1></div><nav aria-label="展品導覽" style="display:flex;flex-wrap:wrap;gap:.7rem"><a href="knowledge-city.html?exhibit=museum-shadow">回島上皮影裝置</a><a href="articles.html?content=experiment#search" data-experiment-search-return>回實驗列表</a></nav></header>
@@ -24,6 +24,7 @@
 <label for="shadow-distance">影偶離燈的距離</label>
 <input id="shadow-distance" type="range" min="2" max="4" step="1" value="3" aria-valuetext="3 格" disabled>
 <div class="shadow-reading" role="status"><span>影偶離燈 <strong id="shadow-d">3 格</strong></span><span>幕上影高 <strong id="shadow-h">2 格</strong></span></div>
+<p class="shadow-note" id="shadow-feedback" role="status" hidden></p>
 <p class="shadow-note" id="shadow-note" role="status">載入 3D 裝置中…</p>
 </section>
 <details class="experiment-more"><summary>詳細說明</summary>
