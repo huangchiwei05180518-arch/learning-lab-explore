@@ -1,0 +1,39 @@
+name: Independent newest mixed five photo formal spot
+on:
+  push:
+    branches: [dot-d4-newest-mixed-five-photo-formal-spot-20261224]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: b13a1efc43d6c50d75a403adace8e9a5ef8c7128
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: 08430bd7fb6ce43bde870fdc2fe019281c0aa5cd
+          persist-credentials: false
+          sparse-checkout: checks/island/d4-newest-mixed-five-photo-formal-spot.mjs
+          sparse-checkout-cone-mode: false
+          path: qa-harness
+      - name: Public HTTP exact
+        run: |
+          for f in unified-search-data.js knowledge-card-data.js unified-search.js articles.html ecosystem-forest-story-scroll.html article-card-return.js content-route-data.js; do
+            curl -fsSL "https://huangchiwei05180518-arch.github.io/learning-lab-explore/$f?qa=b13a1efc" -o /tmp/qa-file
+            cmp "$f" /tmp/qa-file
+            echo "EXACT $f $(git hash-object /tmp/qa-file)"
+          done
+      - name: Real mobile public spot
+        run: |
+          npm install --no-save playwright
+          npx playwright install chromium --with-deps
+          QA_WIDTH=390 node qa-harness/checks/island/d4-newest-mixed-five-photo-formal-spot.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: formal-newest-mixed-five-photo-spot
+          path: out/
