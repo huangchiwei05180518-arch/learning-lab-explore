@@ -9,7 +9,7 @@
   <link rel="stylesheet" href="article-reading-theme.css?v=11">
   <link rel="stylesheet" href="article-card-return.css">
   <link rel="stylesheet" href="reader-rail-pilot.css">
-  <link rel="stylesheet" href="human-circulation-diagram.css?v=1">
+  <link rel="stylesheet" href="human-circulation-diagram.css?v=magazine-1">
   <script src="search-hit-reveal.js?v=2" defer></script>
   <script src="article-resume-index.js" defer></script><script src="reading-progress.js?v=4" defer></script>
   <script src="article-flow.js?v=9" defer></script>
@@ -69,17 +69,13 @@
     })();
   </script>
 </head>
-<body class="continuous-article" data-reading-mode="scroll" data-article-layout>
+<body class="continuous-article mag-circulation" data-reading-mode="scroll" data-article-layout>
   <header class="article-header"><a class="article-brand" href="index.html">互動知識實驗室</a><nav aria-label="文章導覽"><span data-article-context><a class="back" data-body-return href="human-body.html?system=circulation">回到人體總圖</a></span><a href="#article-toc" data-article-toc-jump>跳至文章目錄</a></nav></header>
-  <main class="article-flow human-story">
+  <main class="article-flow human-story mag-page">
     <!-- article-classification:start --><nav class="article-classification" aria-label="文章分類" data-reading-article="human-circulation.html">
       <a href="articles.html?topic=human">人體</a>
     </nav><!-- article-classification:end -->
-    <div class="circulation-diagram" id="circulation-diagram" aria-label="血液循環互動圖解">
-<div class="diagram-header"><div class="diagram-title" role="heading" aria-level="1">血液如何把氧送到全身？</div><p class="subtitle">先看肺泡怎麼換氣，再沿箭頭走完一圈。</p></div>
-<div class="sheet diagram-sheet" role="region" aria-label="血液循環互動圖">
-<div class="legend" aria-label="圖例"><span><i class="low"></i>含氧較低</span><span><i class="high"></i>含氧較高</span><span><b class="arrow">→</b>流動方向</span></div>
-<svg class="map" viewBox="0 0 360 460" role="img" aria-labelledby="map-title map-desc">
+    <div class="circulation-diagram" id="circulation-diagram" aria-label="血液循環互動圖解"><header class="hero"><p class="eyeline">人體運作｜血液循環</p><h1>血液如何把氧送到全身？</h1><p>肺泡交換氣體，心臟把血推向兩個迴路。沿圖上的箭頭，選一站就能看懂下一步。</p></header><div class="mag-spread"><div class="feature"><p class="feature-label">主圖｜跟著血液走一圈 <span>互動示意</span></p><div class="legend" aria-label="圖例"><span><i class="low"></i>含氧較低</span><span><i class="high"></i>含氧較高</span><span><b class="arrow">→</b>流動方向</span></div><svg class="map" viewBox="0 0 360 460" role="img" aria-labelledby="map-title map-desc">
 <title id="map-title">血液連續流經組織、右心、肺與左心，再回到組織。</title>
 <desc id="map-desc">組織利用氧氣並產生二氧化碳，含氧較低的血經體靜脈回右心，經肺動脈送往肺。肺泡的氧進入血，二氧化碳由血進入肺泡。含氧較高的血經肺靜脈回左心，再經體動脈送到組織。示意循環沒有唯一起點，藍色僅代表相對低氧。</desc>
 <defs>
@@ -139,17 +135,8 @@
  <circle cx="118" cy="327" r="11" class="badge"/><text x="118" y="331" text-anchor="middle" class="node-num">1</text>
 </g>
 <text x="180" y="450" text-anchor="middle" class="node-sub">示意圖・非人體比例</text>
-</svg>
-<div class="steps" role="group" aria-label="選擇循環步驟">
-<button data-step="0">1 組織</button><button data-step="1">2 右心</button><button data-step="2">3 肺</button><button data-step="3">4 左心</button>
-</div>
-<div class="explain" id="reading" aria-live="polite" aria-atomic="true"><div class="eyebrow" id="step-label">03 / 04 · 肺</div><p id="step-text">肺泡周圍的微血管發生氣體交換：氧氣進入血液，二氧化碳進入肺泡並呼出。血液沿肺靜脈回左心。</p></div>
-<div class="controls" role="group" aria-label="循環導覽控制"><button id="prev">← 上一步</button><button id="play" class="play" aria-pressed="false">▶ 自動導覽</button><button id="next">下一步 →</button></div>
-</div>
-<p class="note">血液一直在循環，沒有固定的第一站。藍色／紅色是相對含氧量示意，不是血液實際顏色。</p>
-<details class="check"><summary>想一想：肺動脈的血含氧量較高還是較低？</summary><div class="choice"><button type="button" data-answer="high">較高</button><button type="button" data-answer="low">較低</button></div><p id="feedback" role="status">選一個答案。</p></details><div class="foot"><a data-body-return href="human-body.html?system=circulation">← 人體總圖</a><a href="#sources" data-circulation-open>資料來源</a><a href="#start" data-circulation-open>閱讀原教材 →</a></div>
-</div>
-    <details class="circulation-reading" id="circulation-reading" open><summary>原教材・完整閱讀</summary>
+</svg><p class="note">血液持續循環，沒有固定第一站。顏色只代表相對含氧量，並非血液真實顏色。</p></div><aside class="guide" aria-label="圖解導覽與觀察"><h2 class="guide-label">選一站，追蹤血流</h2><div class="steps" role="group" aria-label="選擇循環步驟"><button data-step="0">1 組織</button><button data-step="1">2 右心</button><button data-step="2">3 肺</button><button data-step="3">4 左心</button></div><div class="explain" id="reading" aria-live="polite" aria-atomic="true"><div class="eyebrow" id="step-label">03 / 04 · 肺</div><p id="step-text">肺泡周圍的微血管發生氣體交換：氧氣進入血液，二氧化碳進入肺泡並呼出。血液沿肺靜脈回左心。</p></div><div class="controls" role="group" aria-label="循環導覽控制"><button id="prev">← 上一步</button><button id="play" class="play" aria-pressed="false">▶ 自動導覽</button><button id="next">下一步 →</button></div><details class="check"><summary>想一想：肺動脈的血含氧量較高還是較低？</summary><div class="choice"><button type="button" data-answer="high">較高</button><button type="button" data-answer="low">較低</button></div><p id="feedback" role="status">選一個答案。</p></details><section class="mini-lesson"><h2>02｜兩條迴路，命名看方向</h2><p><span class="callout">動脈</span> 送血離開心臟；<span class="callout">靜脈</span> 帶血返回心臟。肺動脈送含氧較低的血往肺，肺靜脈把含氧較高的血帶回左心。</p></section><section class="evidence" aria-label="原顯微照片"><div class="mag-photo"><img id="sem-photo" src="assets/human/red-blood-cells.webp" width="1020" height="850" alt="掃描電子顯微鏡下的紅血球，每個血球呈扁圓盤，中央較凹。"><p class="mag-photo-status" hidden role="status">照片暫無法載入，可查看原照。</p></div><div class="evidence-caption"><strong>03｜真實影像：紅血球</strong>紅血球裡的血紅素會攜帶氧氣。<span id="mag-sem-caption">這張顯微照片展示其形態，不是含氧量測量。</span><span class="credit"><a href="https://commons.wikimedia.org/wiki/File:Red_blood_cells_(2).jpg">Scootdive・原圖</a> · <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a> · 原站縮圖，未另裁切。</span></div></section><nav class="mag-links" aria-label="延伸閱讀"><strong>04｜繼續探索</strong><a data-body-return href="human-body.html?system=circulation">人體總圖 →</a><a href="#sources" data-circulation-open>資料來源</a><a href="#start" data-circulation-open>閱讀原教材與詞卡 →</a></nav></aside></div></div>
+    <details class="circulation-reading legacy" id="circulation-reading" open><summary>原教材・完整閱讀</summary>
     <article class="scroll-story">
       <section class="story-section" id="start">
         <h1>血液為什麼要先經過肺？</h1>
@@ -224,5 +211,6 @@
     </footer>
   </main>
   <script src="human-circulation-diagram.js?v=1"></script>
+<script>(()=>{const image=document.querySelector("#sem-photo"),box=image?.closest(".mag-photo"),notice=box?.querySelector(".mag-photo-status"),caption=document.querySelector("#mag-sem-caption");if(!image||!notice||!caption)return;const update=()=>{const state=!image.complete?"loading":image.naturalWidth>0?"ready":"failed";box.dataset.photoState=state;notice.hidden=state==="ready";notice.textContent=state==="failed"?"照片暫無法載入，可查看原照。":"照片載入中。";caption.textContent=state==="ready"?"這張顯微照片展示其形態，不是含氧量測量。":state==="failed"?"照片暫無法載入，不能據此觀察；可查看原照。":"照片載入中，尚不能觀察形態。";};image.addEventListener("load",update);image.addEventListener("error",update);update();})();</script>
 </body>
 </html>
