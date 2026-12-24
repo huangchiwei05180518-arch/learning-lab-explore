@@ -1,0 +1,40 @@
+name: Independent final five distinct formal spot
+on:
+  push:
+    branches: [dot-d4-final-five-distinct-formal-spot-20261224]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 7856fccfc40ae929cb98c927ec98c2ca0b046326
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: 9055b37fa684150c06a827513b2f6b2cc4b9ce25
+          persist-credentials: false
+          sparse-checkout: checks/island/d4-final-five-distinct-formal-spot.mjs
+          sparse-checkout-cone-mode: false
+          path: qa-harness
+      - name: Public HTTP exact
+        run: |
+          for f in unified-search-data.js knowledge-card-data.js unified-search.js articles.html ecosystem-forest-story-scroll.html ecosystem-freshwater-story.html ecology-profile.html article-card-return.js content-route-data.js; do
+            curl -fsSL "https://huangchiwei05180518-arch.github.io/learning-lab-explore/$f?qa=7856fccf" -o /tmp/qa-file
+            cmp "$f" /tmp/qa-file
+            echo "EXACT $f $(git hash-object /tmp/qa-file)"
+          done
+      - name: Public Chrome spot
+        run: |
+          npm install --no-save playwright@1.55.0
+          export CHROMIUM_PATH="$(command -v google-chrome || command -v chromium)"
+          test -x "$CHROMIUM_PATH"
+          QA_WIDTH=390 node qa-harness/checks/island/d4-final-five-distinct-formal-spot.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: formal-final-five-distinct-spot
+          path: out/
