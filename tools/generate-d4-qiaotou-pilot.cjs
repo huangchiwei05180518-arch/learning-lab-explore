@@ -130,9 +130,13 @@ function articleRecords(source) {
   const rows=source.articles;
   if(new Set(rows.map(x=>x.id)).size!==rows.length)throw new Error('Duplicated article record');
   const relative=/^[A-Za-z0-9][A-Za-z0-9_./-]*$/;
+  const required=['id','homeFallback','thumb','reader',...fields];
   for(const row of rows){
     if(!/^[a-z0-9-]+\.html$/.test(row.id)||typeof row.homeFallback!=='boolean'||
-       Object.keys(row).sort().join()!==['id','homeFallback','thumb','reader',...fields].sort().join()||
+       required.some(k=>!Object.hasOwn(row,k))||
+       Object.keys(row).some(k=>![...required,'homeSummary','catalogFields'].includes(k))||
+       (Object.hasOwn(row,'homeSummary')&&(!row.homeFallback||typeof row.homeSummary!=='string'||!row.homeSummary.trim()))||
+       (Object.hasOwn(row,'catalogFields')&&(!Array.isArray(row.catalogFields)||row.catalogFields.length!==1||row.catalogFields[0]!=='summary'))||
        [...fields,'thumb'].some(k=>typeof row[k]!=='string'||!row[k].trim())||
        !['cover','href','thumb'].every(k=>relative.test(row[k])&&!row[k].includes('..'))||
        !(row.reader===null||typeof row.reader==='string'&&relative.test(row.reader)&&!row.reader.includes('..')))throw new Error('Invalid article '+row.id);
@@ -164,14 +168,18 @@ function articleSpan(text,id,index){
   throw new Error('Unterminated article '+id);
 }
 function articleFields(index,row){
-  if(index===0)return {listingTitle:row.name,summary:row.summary};
+  if(index===0)return row.catalogFields?{summary:row.summary}:{listingTitle:row.name,summary:row.summary};
   const values={name:row.name,summary:row.summary,src:row.cover,href:row.href};
   if(index===1)values.thumb=row.thumb;
   return values;
 }
 function patchArticle(text,row,index){
   const a=articleSpan(text,row.id,index),r=a.record;
-  if(index===0&&(r.reader??null)!==row.reader)throw new Error('Reader route must match the existing catalog; review route separately: '+row.id);
+  if(index===0){
+    if((r.reader??null)!==row.reader)throw new Error('Reader route must match the existing catalog; review route separately: '+row.id);
+    const managed=Object.keys(articleFields(index,row));
+    for(const k of ['listingTitle','summary'])if(Object.hasOwn(r,k)!==managed.includes(k))throw new Error('Existing catalog field shape changed; review separately: '+row.id+' '+k);
+  }
   for(const [key,value] of Object.entries(articleFields(index,row))){
     if(!Object.hasOwn(r,key))throw new Error('Missing '+key+' for '+row.id);
     r[key]=value;
@@ -187,7 +195,7 @@ function articleInvariant(oldText,newText,index,row){
 }
 function applyArticle(row,inputs){
   if(inputs.length!==4)throw new Error('Article listing index required');
-  const home={...row,cover:row.thumb,href:row.reader??row.href};
+  const home={...row,summary:row.homeSummary??row.summary,cover:row.thumb,href:row.reader??row.href};
   const out=[patchArticle(inputs[0],row,0),patchArticle(inputs[1],row,1),patchHome(inputs[2],home),patchArticle(inputs[3],row,3)];
   out.forEach((value,i)=>articleInvariant(inputs[i],value,i,row));
   return out;
@@ -196,6 +204,7 @@ function testArticle(row,source,first){
   // Mutate each public display field in memory, keeping explicit reader and
   // thumbnail variants as distinct concepts, then verify exact restoration.
   const tests={name:'D4_ARTICLE_TEST_'+row.id,summary:'D4_ARTICLE_TEST & <test>',cover:'assets/d4-article-full.webp',href:'d4-article-test.html',thumb:'assets/d4-article-thumb.webp'};
+  if(Object.hasOwn(row,'homeSummary'))tests.homeSummary='D4_ARTICLE_HOME_TEST & <short>';
   for(const [key,value] of Object.entries(tests)){
     const changed={...row,[key]:value};
     const trial=generate({...source,articles:articleRecords(source).map(x=>x.id===row.id?changed:x)},first);
@@ -206,9 +215,12 @@ function testArticle(row,source,first){
     }
     if(row.homeFallback){
       const home=one(trial[2],homePattern(row.id),'article trial card')[0];
-      if(!home.includes('<h3>'+esc(changed.name)+'</h3>')||!home.includes('<p class="home-card-summary">'+esc(changed.summary)+'</p>')||
+      if(!home.includes('<h3>'+esc(changed.name)+'</h3>')||!home.includes('<p class="home-card-summary">'+esc(changed.homeSummary??changed.summary)+'</p>')||
          !home.includes('href="'+esc(changed.reader??changed.href)+'"')||!home.includes('src="'+esc(changed.thumb)+'"'))throw new Error('Article home variant missed');
     }else if(trial[2]!==first[2])throw new Error('Trial created absent article card');
+    if(key==='homeSummary'&&[0,1,3].some(i=>trial[i]!==first[i]))throw new Error('Home summary variant changed other surfaces');
+    if(key==='summary'&&Object.hasOwn(row,'homeSummary')&&trial[2]!==first[2])throw new Error('Canonical summary overwrote home variant');
+    if(key==='name'&&row.catalogFields&&trial[0]!==first[0])throw new Error('Absent catalog listingTitle was invented');
     if(JSON.stringify(generate(source,trial))!==JSON.stringify(first))throw new Error('Article trial restore mismatch');
   }
 }
