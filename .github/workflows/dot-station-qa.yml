@@ -13,6 +13,14 @@ jobs:
         with:
           ref: 18cc599d71b6fe14013ab7a99f7a20d612483940
           persist-credentials: false
+      - name: Fetch independent revised test harness
+        uses: actions/checkout@v4
+        with:
+          ref: 250daffeea6025c98cdccabe24e9f1c077e2463c
+          persist-credentials: false
+          sparse-checkout: checks/island/station-visitor-qa.mjs
+          sparse-checkout-cone-mode: false
+          path: qa-harness
       - name: Browser dependencies
         run: |
           npm install --prefix "$RUNNER_TEMP/station-qa" --no-save playwright@1.55.0
@@ -32,7 +40,7 @@ jobs:
           for n in $(seq 1 20); do curl -fsS "$QA_URL" >/dev/null && break; sleep 1; done
           export CHROMIUM_PATH="$(command -v google-chrome || command -v chromium)"
           set -o pipefail
-          node checks/island/station-visitor-qa.mjs | tee station-qa-results.json
+          node qa-harness/checks/island/station-visitor-qa.mjs | tee station-qa-results.json
       - uses: actions/upload-artifact@v4
         if: always()
         with:
