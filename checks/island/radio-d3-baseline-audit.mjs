@@ -12,7 +12,7 @@ for(const width of [320,390])for(const mode of ['standalone','island']){
  const p=await ctx.newPage(),r={width,mode};const errs=[];p.on('pageerror',e=>errs.push(e.message));
  const check=async()=>{const x=await p.evaluate(()=>({inner:innerWidth,client:document.documentElement.clientWidth,scroll:document.documentElement.scrollWidth}));assert.equal(x.inner,width);assert(x.scroll<=x.client+1,JSON.stringify(x));return x;};
  try{
- await p.goto(base+(mode==='standalone'?'radio-experiment.html':'knowledge-city.html?exhibit=observatory-sky&view=experiment'),{waitUntil:'domcontentloaded',timeout:90000});
+ await p.goto(base+(mode==='standalone'?'radio-experiment.html':'knowledge-city.html?exhibit=observatory-sky'),{waitUntil:'domcontentloaded',timeout:90000});
  if(mode==='island'){
  await p.waitForFunction(()=>document.querySelector('#location')?.innerText.includes('觀月台'),null,{timeout:90000});
  const telescope=p.locator('#building-use[data-equipment="studySky"]');await telescope.waitFor({state:'visible',timeout:30000});await telescope.click();
