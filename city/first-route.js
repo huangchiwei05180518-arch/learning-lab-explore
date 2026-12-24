@@ -1,7 +1,7 @@
 const stops=[
-  ['physics','物理實驗樓',3],
-  ['museum','博物館',2],
-  ['power-hall','電力教學站',3]
+  ['physics','物理實驗樓',3,'逐顆發射電子，比較三種落點'],
+  ['museum','博物館',2,'沿扭轉帶的一條邊走'],
+  ['power-hall','電力教學站',3,'跟著五站點亮燈具']
 ];
 const key='knowledge-island:first-route:visited';
 
@@ -17,18 +17,18 @@ export function firstRoute(after,visit,slot){
   nav.className='first-route';
   nav.setAttribute('aria-label','知識島嶼新手路線');
   const title=document.createElement('strong'),status=document.createElement('span');
-  title.textContent='第一次逛知識島嶼？';
+  title.textContent='第一次逛知識島嶼？三站入門，不用先備。';
   status.setAttribute('role','status');
   nav.append(title,status);
-  const links=stops.map(([id,name,minutes],i)=>{
+  const links=stops.map(([id,name,minutes,goal],i)=>{
     const link=document.createElement('a');
     link.href='knowledge-city.html?place='+(id==='physics'?'physics-lab':id);
     const label=(i+1)+'．'+name,estimate=' 約'+minutes+'分鐘';
     if(slot){
       const time=document.createElement('small');
-      time.textContent=estimate;
+      time.textContent=estimate+' · '+goal;
       link.append(label,time);
-    }else link.textContent=label+estimate;
+    }else link.textContent=label+estimate+' · '+goal;
     if(visit)link.addEventListener('click',e=>{
       if(e.ctrlKey||e.metaKey||e.altKey||e.shiftKey||e.button!==0)return;
       e.preventDefault();
@@ -45,10 +45,10 @@ export function firstRoute(after,visit,slot){
     status.textContent=next<0?'三站都逛過了':(next===0?'先到':'下一站：')+stops[next][1];
     links.forEach((link,i)=>{
       link.classList.toggle('is-next',i===next);
-      const [id,,minutes]=stops[i];
+      const [id,,minutes,goal]=stops[i];
       if(!seen.has(id)||link.dataset.visited)return;
       link.dataset.visited='true';
-      if(slot)link.querySelector('small').textContent=minutes+' 分鐘 · 已訪';
+      if(slot)link.querySelector('small').textContent=minutes+' 分鐘 · 已訪 · '+goal;
       else link.append(' ✓ 已訪');
     });
     for(const card of cards){
