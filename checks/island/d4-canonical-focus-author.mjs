@@ -1,6 +1,6 @@
 import {chromium} from 'playwright';import fs from 'node:fs/promises';import assert from 'node:assert/strict';
 const w=+process.env.WIDTH,b=await chromium.launch({channel:'chrome',headless:true,args:['--no-sandbox']});await fs.mkdir('stress-out',{recursive:true});
-const bases={formal:'https://huangchiwei05180518-arch.github.io/learning-lab-explore/',candidate:'http://127.0.0.1:8000/learning-lab-explore/'};
+const bases={formal:'http://127.0.0.1:8000/learning-lab-explore/',candidate:'https://huangchiwei05180518-arch.github.io/learning-lab-explore/'};
 const ids=[['roots','呼吸根'],['mudskipper','彈塗魚'],['yushan-rhododendron','玉山杜鵑'],['alpine-accentor','岩鷚'],['copepods','橈腳類'],['moon-phase','月相']];
 const rows=[];const context=()=>b.newContext({viewport:{width:w,height:844},isMobile:w<600,hasTouch:w<600,locale:'zh-TW'});
 const focus=p=>p.evaluate(()=>({tag:document.activeElement.tagName,id:document.activeElement.id,close:document.activeElement.dataset.closeCard??null,scroll:scrollY}));
