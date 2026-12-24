@@ -11,17 +11,17 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: 673e2277b141954eb190f79b5871a5a36c479d06
+          ref: 3c3e502d2576f39c9c020cc97c5a3f6a3cc37315
           fetch-depth: 8
           persist-credentials: false
       - run: |
           node --check dune-diagram.js
           node - <<'NODE'
           const assert=require('node:assert/strict'),fs=require('node:fs'),cp=require('node:child_process');
-          const current=fs.readFileSync('ecosystem-dune-story.html','utf8'),before=cp.execFileSync('git',['show','a4065caf666614f1bf9448e2e04ec5a04b1a11be:ecosystem-dune-story.html'],{encoding:'utf8'});
+          const current=fs.readFileSync('ecosystem-dune-story.html','utf8'),before=cp.execFileSync('git',['show','012da1213d08012195174963fd23ff3c2913d038:ecosystem-dune-story.html'],{encoding:'utf8'});
           const extract=z=>z.match(/<article class="lesson lesson-book">[\s\S]*?<\/article>/)[0];
           assert.equal(extract(current),extract(before));
-          assert.deepEqual(cp.execFileSync('git',['diff','--name-only','a4065caf666614f1bf9448e2e04ec5a04b1a11be','673e2277b141954eb190f79b5871a5a36c479d06'],{encoding:'utf8'}).trim().split('\n').sort(),['dune-diagram.js','ecosystem-dune-story.html']);
+          assert.deepEqual(cp.execFileSync('git',['diff','--name-only','012da1213d08012195174963fd23ff3c2913d038','3c3e502d2576f39c9c020cc97c5a3f6a3cc37315'],{encoding:'utf8'}).trim().split('\n').sort(),['dune-diagram.js','ecosystem-dune-story.html']);
           console.log('original book exact; only HTML and opt-in JS');
           NODE
   browser:
@@ -40,7 +40,7 @@ jobs:
           persist-credentials: false
       - uses: actions/checkout@v4
         with:
-          ref: 673e2277b141954eb190f79b5871a5a36c479d06
+          ref: 3c3e502d2576f39c9c020cc97c5a3f6a3cc37315
           path: learning-lab-explore
           persist-credentials: false
       - run: |
