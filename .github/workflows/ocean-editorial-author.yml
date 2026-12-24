@@ -1,0 +1,58 @@
+name: Ocean editorial board three-width QA
+on:
+  push:
+    branches: [dot-ocean-editorial-author-qa-20261225]
+permissions:
+  contents: read
+jobs:
+  proof:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 6573b302bc9dcba0b164e6bb6bb512ea919af45c
+          fetch-depth: 12
+          persist-credentials: false
+      - run: |
+          node --check ocean-editorial-board.js
+          node - <<'NODE'
+          const assert=require('node:assert/strict'),fs=require('node:fs'),cp=require('node:child_process');
+          const current=fs.readFileSync('ecosystem-ocean-story.html','utf8'),before=cp.execFileSync('git',['show','98649c45edaf162d5827a79b7d299f5f30f2bd07:ecosystem-ocean-story.html'],{encoding:'utf8'});
+          const book=s=>s.match(/<article class="lesson lesson-book">[\s\S]*?<\/article>/)[0];assert.equal(book(current),book(before));
+          assert.deepEqual(cp.execFileSync('git',['diff','--name-only','98649c45edaf162d5827a79b7d299f5f30f2bd07','6573b302bc9dcba0b164e6bb6bb512ea919af45c'],{encoding:'utf8'}).trim().split('\n').sort(),['ecosystem-ocean-story.html','ocean-editorial-board.css','ocean-editorial-board.js']);
+          console.log('original source book exact including every image, original flowchart and source path');
+          NODE
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        width: [1363,390,320]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: bab2da522a3c2d42b84736a6d921c238805c2721
+          sparse-checkout: checks/island/ocean-editorial-author.mjs
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: 6573b302bc9dcba0b164e6bb6bb512ea919af45c
+          path: learning-lab-explore
+          persist-credentials: false
+      - run: |
+          sudo apt-get install -y --no-install-recommends fonts-noto-cjk
+          npm install --no-audit --no-fund playwright
+          npx playwright install chromium
+      - env:
+          WIDTH: ${{ matrix.width }}
+        run: |
+          python3 -m http.server 8766 --bind 127.0.0.1 >"$RUNNER_TEMP/ocean-http.log" 2>&1 &
+          node checks/island/ocean-editorial-author.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ocean-${{ matrix.width }}
+          path: out
