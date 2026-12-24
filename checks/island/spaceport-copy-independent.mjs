@@ -33,7 +33,7 @@ try{
  await mission.waitFor({state:'visible',timeout:60000});assert.equal(await mission.getAttribute('data-view'),'3d');
  const lost=await p.locator('#world').evaluate(canvas=>{const gl=canvas.getContext('webgl2')||canvas.getContext('webgl');const ex=gl?.getExtension('WEBGL_lose_context');if(!ex)return false;ex.loseContext();return true});assert(lost,'real WebGL context-loss extension not available');
  await p.locator('#mission[data-view="flat"]').waitFor({state:'visible',timeout:30000});
- result.fallback=(await mission.innerText()).slice(0,700);assert.match(result.fallback,/平面備援|平面示意/);
+ await p.waitForFunction(()=>/平面備援|平面示意/.test(document.querySelector('#mission')?.innerText||''),null,{timeout:10000});result.fallback=(await mission.innerText()).slice(0,700);assert.match(result.fallback,/平面備援|平面示意/);
  await snap('fallback');
  await p.keyboard.press('Escape');await mission.waitFor({state:'hidden',timeout:30000});await p.waitForFunction(()=>document.querySelector('#location')?.innerText.includes('太空中心'));
  result.faults=faults;assert.equal(faults.length,0);result.pass=true;
