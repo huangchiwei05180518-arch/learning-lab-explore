@@ -18,7 +18,7 @@ let experimentRetries=0;
 
 export function mountStationTour({viewport,view,onExit}){
   const life=new AbortController(),{signal}=life;
-  const listen=(el,event,fn)=>el.addEventListener(event,fn,{signal});
+  const listen=(el,event,fn,capture=false)=>el.addEventListener(event,fn,{signal,capture});
   const node=(tag,cls,copy='')=>{
     const el=document.createElement(tag);
     el.className=cls;el.textContent=copy;
@@ -33,7 +33,9 @@ export function mountStationTour({viewport,view,onExit}){
   const focus=()=>root.focus({preventScroll:true});
   const style=node('style','station-style',skin);
   const pan=node('div','station-pan');
-  const exit=button('station-exit','回到停靠畫面',onExit);
+  const exit=button('station-exit','回到停靠',onExit);
+  exit.append(node('span','','畫面'));
+  exit.setAttribute('aria-label','回到停靠畫面');
   const foot=node('div','station-foot');
   const place=node('div','station-place');
   const title=node('strong','station-place-title');
@@ -55,7 +57,7 @@ export function mountStationTour({viewport,view,onExit}){
   root.append(style,pan,exit,quiet,foot,card);
   viewport.append(root);
   let cabin,eye,observer,raf=0,stamp=0,slow=0,low=false;
-  let [x,z]=deck.entry,yaw=0,pitch=0,drag,armed,room='',noHUD=false;
+  let [x,z]=deck.entry,yaw=0,pitch=0,drag,armed,room='',noHUD=false,frameRack=false;
   let cleanup,serial=0,alternative;
   const buttons=new Map(),pressed=new Map(),settings=new Map();
 
@@ -76,7 +78,7 @@ export function mountStationTour({viewport,view,onExit}){
     card.hidden=true;card.replaceChildren();
     quiet.hidden=!!alternative;foot.hidden=noHUD||!!alternative;
     if(alternative)alternative.hidden=false;
-    focus();
+    focus();queue();
   }
   async function inspect(key){
     if(!card.hidden||!rooms[key]?.target)return;
@@ -89,7 +91,7 @@ export function mountStationTour({viewport,view,onExit}){
     const inner=node('div','station-card-body','正在準備實驗…');
     card.append(top,inner);
     close.focus({preventScroll:true});
-    card.scrollTop=0;
+    card.scrollTop=0;queue();
     try{
       const mod=await (experimentRetries?
         import(new URL('./station-experiments.js?retry='+experimentRetries,import.meta.url).href):
@@ -133,6 +135,7 @@ export function mountStationTour({viewport,view,onExit}){
   const interact=deliberate('station-action',()=>inspect(room));
   const look=deliberate('station-aim',()=>{
     const [u,v,w]=rooms[room].target;
+    frameRack=room==='microgravity';
     yaw=Math.atan2(x-u,z-w);
     pitch=Math.atan2(v-deck.eye,Math.hypot(x-u,z-w));
     focus();queue();
@@ -143,7 +146,7 @@ export function mountStationTour({viewport,view,onExit}){
   function updatePosition(){
     const next=z<deck.observationAt?'observation':x>deck.experimentAt?'microgravity':'corridor';
     if(room!==next){
-      room=next;armed=null;
+      room=next;armed=null;frameRack=false;
       const {name,aim,guide:copy}=rooms[room];
       root.dataset.room=room;title.textContent='太空站｜'+name;guide.textContent=copy;
       interact.disabled=look.disabled=actions.hidden=!aim;
@@ -171,11 +174,6 @@ export function mountStationTour({viewport,view,onExit}){
   function resize(){
     if(!eye||!cabin)return;
     view.resize();
-    const cv=view.lunar.renderer.domElement;
-    eye.aspect=Math.max(1,cv.clientWidth)/Math.max(1,cv.clientHeight);
-    // Keep two columns and a route through the hatches in view in portrait.
-    eye.fov=T.MathUtils.clamp(2*Math.atan(.445/eye.aspect)*180/Math.PI,69,93);
-    eye.updateProjectionMatrix();
     queue();
   }
   function step(keys,dt){
@@ -190,10 +188,52 @@ export function mountStationTour({viewport,view,onExit}){
   }
   function draw(){
     updatePosition();
-    eye.position.set(x,deck.eye,z);eye.rotation.set(pitch,yaw,0,'YXZ');
+    const {renderer}=view.lunar,cv=renderer.domElement;
+    const W=cv.clientWidth,H=cv.clientHeight;
+    if(!W||!H)return;
+    let w=W,h=H,az=yaw,alt=pitch;
+    const reading=!card.hidden;
+    const lab=reading&&room==='microgravity';
+    if(reading){
+      // Frame the apparatus at eye height, in the remaining space
+      // next to the experiment. Neither stored gaze nor flight pose changes.
+      const side=getComputedStyle(card).getPropertyValue('--side').trim()==='1';
+      if(side)w=Math.max(1,card.offsetLeft-8);
+      const bottom=side?H:card.offsetTop-6;
+      h=Math.max(1,bottom-58);
+      const [u,v,d]=rooms[room].target,range=Math.hypot(x-u,z-d);
+      az=Math.atan2(x-u,z-d);
+      alt=Math.atan2((lab?1.743:v)-deck.eye,range);
+      // Size the two columns together, including a margin for the labels.
+      if(lab)eye.fov=2*Math.atan(Math.max(.961*h/w,1.068)/(range-.273))*180/Math.PI;
+      renderer.setViewport(0,H-bottom,w,h);
+    }
+    eye.aspect=w/h;
+    if(!lab){
+      eye.fov=T.MathUtils.clamp(2*Math.atan(.445/eye.aspect)*180/Math.PI,69,93);
+      if(frameRack){
+        // Fit the title below the toolbar in a close-up. Blend back to
+        // the walking lens as the visitor turns away or backs up.
+        const [u,,d]=deck.rack,range=Math.hypot(x-u,z-d);
+        const fit=2*Math.atan(Math.max(1.465,.786/eye.aspect)/(range-.273))*180/Math.PI;
+        const alignment=Math.cos(yaw-Math.atan2(x-u,z-d));
+        const weight=T.MathUtils.smoothstep(alignment,.42,.94);
+        eye.fov+=weight*Math.max(0,Math.min(fit,102)-eye.fov);
+      }
+    }
+    // At wide landscape aspect ratios the corners of the near plane can
+    // reach farther than the eye clearance, even with a short focal length.
+    const half=Math.tan(eye.fov*Math.PI/360);
+    eye.near=Math.min(.035,.075/Math.hypot(1,half,half*eye.aspect));
+    eye.updateProjectionMatrix();
+    eye.position.set(x,deck.eye,z);eye.rotation.set(alt,az,0,'YXZ');
     eye.updateMatrixWorld(true);
-    view.station.windowView(eye,cabin.scene);
-    view.lunar.renderer.render(cabin.windows,eye);
+    try{
+      view.station.windowView(eye,cabin.scene);
+      renderer.render(cabin.windows,eye);
+    }finally{
+      if(reading)renderer.setViewport(0,0,W,H);
+    }
   }
   function frame(now){
     raf=0;
@@ -244,8 +284,12 @@ export function mountStationTour({viewport,view,onExit}){
       listen(el,type,e=>release(e.pointerId));
     movement.append(el);
   }
-  listen(root,'keydown',e=>{
-    if(e.altKey||e.ctrlKey||e.metaKey)return;
+  // Fullscreen moves focus to the shared canvas (or its toggle). Keep
+  // movement scoped to the active visitor, including those two targets.
+  // Capture these keys before the suspended street walker consumes WASD.
+  listen(viewport.closest('#viewer')||root,'keydown',e=>{
+    if(!root.contains(e.target)&&!e.target.matches('#world,#scene-fullscreen'))return;
+    if(e.defaultPrevented||e.altKey||e.ctrlKey||e.metaKey)return;
     const k=e.key.toLowerCase(),key=aliases[k]||k;
     if(k==='escape'){
       if(!e.repeat){if(!card.hidden)closeCard();else onExit();}
@@ -254,7 +298,7 @@ export function mountStationTour({viewport,view,onExit}){
     else if(buttons.has(key)){if(!e.repeat)press(k,key);}
     else return;
     e.preventDefault();e.stopPropagation();
-  });
+  },true);
   listen(window,'keyup',e=>release(e.key.toLowerCase()));
   listen(window,'blur',stop);
   listen(document,'visibilitychange',()=>{stop();queue();});
@@ -288,6 +332,7 @@ export function mountStationTour({viewport,view,onExit}){
   function fallback(){
     releaseDeck();
     root.setAttribute('aria-label','太空站文字備援');
+    root.removeAttribute('aria-describedby');
     root.style.background='#0c2237';foot.hidden=pan.hidden=quiet.hidden=true;
     alternative=node('div','station-fallback');
     alternative.append(node('strong','','太空站｜文字備援'),
@@ -303,7 +348,7 @@ export function mountStationTour({viewport,view,onExit}){
     eye=new T.PerspectiveCamera(69,1,.035,70);
     resize();draw();
     view.lunar.record([cabin.scene,cabin.windows]);
-    observer=new ResizeObserver(resize);observer.observe(viewport);
+    observer=new ResizeObserver(resize);observer.observe(viewport);observer.observe(card);
     setQuiet(false);
     return destroy;
   }catch(error){

@@ -25,10 +25,8 @@ export default `/* Included with the visitor deck, never with the island or laun
 .station-tour .st-button:focus-visible{outline:3px solid #ffe083;outline-offset:-4px}
 @media(hover:hover){.station-tour .st-button:hover{color:var(--accent);border-color:currentColor}}
 .station-tour .st-button:is([data-held],:active){color:#082236;background:var(--accent)}
-.station-tour .station-exit{position:absolute;top:12px;left:50%;translate:-50% 0}
-@container deck (min-width:610px){
-  .station-tour .station-exit{left:96px;translate:0 0}
-}
+.station-tour .station-exit{position:absolute;top:12px;left:96px}
+
 .station-foot{
   position:absolute;bottom:var(--pad);left:var(--gap);right:var(--gap);
   display:flex;align-items:end;justify-content:space-between;gap:12px
@@ -49,7 +47,7 @@ export default `/* Included with the visitor deck, never with the island or laun
 .station-tour .station-movement .st-button{padding:0;font-size:20px;touch-action:none}
 .station-tour .station-movement .st-button:nth-last-child(-n+2){border-color:#8ac3d69e}
 .station-tour .station-quiet{
-  position:absolute;right:var(--gap);top:64px;
+  position:absolute;right:124px;top:12px;
   padding:0;display:grid;place-items:center;background:#061a2ae0
 }
 .station-tour .station-quiet svg{width:23px;height:23px}
@@ -87,16 +85,11 @@ export default `/* Included with the visitor deck, never with the island or laun
   }
   .station-place strong{font-size:14px}
   .station-guide,.station-tour .st-button{font-size:13px}
-  .station-tour .station-quiet{right:var(--gap);bottom:auto;top:58px}
   .station-movement{width:min(336px,100%);grid-template-columns:repeat(6,1fr);gap:4px}
   .station-tour .station-card{max-height:min(70%,100% - 60px - var(--pad));right:50%;transform:translateX(50%)}
 }
 @container deck (max-width:640px){
-  .station-tour .station-exit{top:7px}
   .station-tour .st-button{border-radius:8px;padding-inline:10px}
-}
-@container deck (max-width:609px){
-  .station-tour .station-exit{left:47%}
 }
 @container deck (max-width:365px){
   .station-foot{left:4px;right:4px}
@@ -109,12 +102,41 @@ export default `/* Included with the visitor deck, never with the island or laun
   .station-foot{display:block;left:7px;right:7px;bottom:max(6px,env(safe-area-inset-bottom))}
   .station-navigation{display:flex;align-items:end;justify-content:space-between;flex-wrap:wrap-reverse}
   .station-movement{order:-1;width:285px;grid-template-columns:repeat(6,1fr);gap:4px}
-  .station-tour .station-quiet{top:61px;bottom:auto}
   .station-tour .station-card{width:min(372px,100% - 18px);max-height:calc(100% - 65px);right:7px;transform:none;bottom:5px}
   .station-tour .st-button{padding-inline:8px;font-size:13px}
 }
-@container deck (max-width:550px) and (max-height:480px){
+/* Keep the centre clear of the direction boards. */
+@media(max-width:640px){
+  .station-tour .station-exit{left:76px;top:7px}
+  .station-tour .station-quiet{top:7px;right:98px}
+}
+@media(max-width:355px){
+  .station-tour .station-exit{left:65px}
+  .station-tour .station-quiet{right:92px}
+}
+@container deck (max-width:353px) or ((max-width:610px) and (max-height:480px)){
+  .station-tour .station-exit span{display:none}
+}
+@container deck (max-width:490px) and (max-height:480px){
   .station-navigation{flex-direction:column-reverse;align-items:center;gap:4px}
+}
+/* The same controls and diagram stay in the scrollable reader. Their
+   neighbouring 3D viewport shows the physical rig as the slider moves. */
+.station-tour[data-position] .station-card{
+  --side:0;right:50%;transform:translateX(50%);width:min(600px,100% - 14px);
+  max-height:clamp(188px,46%,422px);bottom:var(--pad)
+}
+@container deck (min-width:470px) and (min-aspect-ratio:1/1), (min-width:900px){
+  .station-tour[data-position] .station-card{
+    --side:1;right:var(--gap);transform:none;width:min(400px,44%);max-height:calc(100% - 68px - var(--pad))
+  }
+}
+@container deck (max-width:730px), (max-height:600px){
+  .station-tour[data-position] .ki-station-exp{padding:8px;font-size:13px}
+  .station-tour[data-position] .station-card-head{padding:4px 8px}
+  .station-tour[data-position] .ki-station-exp .kse-control{margin:4px 0;gap:1px 6px}
+  .station-tour[data-position] .ki-station-exp:has([data-kse=elapsed]){display:flex;flex-direction:column}
+  .station-tour[data-position] .ki-station-exp:has([data-kse=elapsed]) [data-kse=controls]{order:-1}
 }
 @media(max-width:740px),(max-height:480px){
   .station-tour{--gap:8px}

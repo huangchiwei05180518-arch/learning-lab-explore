@@ -520,3 +520,42 @@ node checks/island/journey.mjs
 python checks/island/flight_brief.py --out /tmp/island-clock
 python checks/island/flight_brief.py --entry-only --sizes 360x740 366x713 375x667 844x390 1366x768 --out /tmp/island-first
 ```
+
+## 太空站外觀與艙內參觀
+
+從[太空中心](../../knowledge-city.html?place=spaceport)選「前往登艙」。要看對接過程，可由「跳站」到「400 km」，切至「艙內第一人稱」再按「停靠太空站」。也可以直接跳至「停靠」。
+
+- 按「進入太空站參觀」。沿青綠線直走到觀景艙，沿黃線右轉到微重力實驗艙。使用 WASD／方向鍵、Q／E 轉身、拖曳視線或按住螢幕方向鍵。H 或取景框按鈕可收起下方導覽。
+- 「看向設備」和「看向地球」只改取景。兩項實驗沿用 `station-experiments.js`。操作時從原地看向相應設備，關閉便恢復視線。本趟重開實驗保留滑桿，重新釋放小球可歸零。觀測窗外是停靠時的 400 km 景象，觀測實驗的高度與時間滑桿只控制原圖解。
+- Esc 依序關閉實驗、退出參觀。停靠時還能走原本的「到觀景窗」、對照地平線、飛向月球或返航。3D 無法繪製時，文字備援仍可操作兩項實驗。
+
+### 場景與生命週期
+
+這是知識島嶼的原創教學模型。外觀以 [NASA 太空站結構](https://www.nasa.gov/international-space-station/space-station-facts-and-figures/)的桁架、供電與散熱分工為參考。實驗架與七面窗分別參考 [Destiny](https://www.nasa.gov/international-space-station/destiny-laboratory-module/) 及 [ESA Cupola](https://www.esa.int/articles/cupola)。艙內為步行放大，與外部航行使用不同示意比例，步行僅為操作方式。未匯入太空機構照片或模型。
+
+- `city/flight/orbital-station.js` 產生外部構件。登艙時隨任務載入，廣場與太空中心門口都不需要。近地街景的暫存畫面在高空釋放，返航才重建。
+- `station-interior.js` 的 `deckPlan` 集中眼高、入口、可走範圍、實驗觸發界線與取景目標。調整牆、窗、設備實體造型時也應查驗通行範圍。模型、導引與局部樣式由 `station-tour.js` 打包，點參觀才載入。實驗模組在首次操作時取用。
+- 重用飛行畫布、天空、星表與太陽能翼的幾何和材質。參觀時暫停飛行時鐘，只有輸入、重排或實驗更新時繪製。退艙先分離借用的翼，再釋放本艙的網格、標牌圖集、事件與排程，還原停靠視角。
+- 預算分別檢查廣場冷載 896 KiB、太空中心加登艙 96 KiB、入艙加實驗 96 KiB，單區解碼上限 320 KiB。24 MiB 是含場景基底、街區、建造暫存與圖形資產的島內估算上限。瀏覽器總用量與實機幀率需另測。
+
+### 驗收
+
+```sh
+# 重建時移除 --check，使用 esbuild 0.25.12
+node checks/island/flight-assets.mjs --check
+node checks/island/orbital-station.mjs
+node checks/island/journey.mjs
+node checks/island/lunar.mjs
+node checks/island/spaceport.mjs
+
+# Chromium 觸控模擬和桌面鍵盤。加 --url <knowledge-city.html 完整網址> 可複驗部署
+python checks/island/station_deck.py --width 390 --out /tmp/island-station-touch
+python checks/island/station_deck.py --width 320 --out /tmp/island-station-close
+python checks/island/station_deck.py --width 1440 --out /tmp/island-station-keys
+python checks/island/station_deck.py --width 390 --only memory --cycles 3 --out /tmp/island-station-budget
+
+# 本機模擬載入失敗、取消、重試、繪圖環境失效和文字備援
+python checks/island/station_deck.py --width 390 --only resilience --out /tmp/island-station-recovery
+```
+
+另以 [既有三寬驗收](station-visitor-qa.mjs) 獨立檢查升空、視角、停靠、實驗、月球航段與回島。傳輸採新瀏覽器環境的 `encodedBodySize`，以 `transferSize` 辨識快取命中。請把正式站與本機伺服器的數值分開記錄。

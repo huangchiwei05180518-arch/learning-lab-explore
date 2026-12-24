@@ -34,6 +34,22 @@ for(const root of [station,scene,windows]){
 }
 const [a,b,c,d]=deckPlan.passage,[e,f,g,h]=deckPlan.laboratory;
 const [start,z0]=deckPlan.entry;
+// Full geometry also matters between the ray samples. A near-plane
+// corner never extends beyond 7.5 cm, even on an ultrawide screen.
+const hulls=[deckPlan.passage,deckPlan.laboratory].flatMap(([x0,x1,z0,z1])=>{
+  const slab=(y0,y1)=>new T.Box3(new T.Vector3(x0,y0,z0),new T.Vector3(x1,y1,z1));
+  return [slab(.08,1.96),slab(deckPlan.eye,deckPlan.eye).expandByScalar(.075)];
+});
+const tri=new T.Triangle();
+for(const block of [cabin,windows])block.traverse(m=>{
+  if(!m.isMesh)return;
+  const {index,attributes:{position}}=m.geometry;
+  for(let i=0;i<index.count;i+=3){
+    tri.setFromAttributeAndIndices(position,index.getX(i),index.getX(i+1),index.getX(i+2));
+    for(const point of [tri.a,tri.b,tri.c])point.applyMatrix4(m.matrixWorld);
+    assert.ok(hulls.every(box=>!box.intersectsTriangle(tri)),m.name+' entered the walkable volume');
+  }
+});
 const ray=new T.Raycaster();
 const cast=(x,z,dx,dz,y=deckPlan.eye,dy=0,root=cabin)=>{
   ray.set(new T.Vector3(x,y,z),new T.Vector3(dx,dy,dz).normalize());
@@ -42,7 +58,7 @@ const cast=(x,z,dx,dz,y=deckPlan.eye,dy=0,root=cabin)=>{
 // Uninterrupted clearance at eye, waist and ankle heights. Walk nearest
 // both jambs of the side hatch and through each threshold in both directions.
 for(const y of [.09,.86,deckPlan.eye,1.941]){
-  for(const x of [a+.03,start,b-.03]){
+  for(const x of [a+.002,start,b-.002]){
     assert.ok(cast(x,z0,0,-1,y)>z0-c-.36,'Obstructed corridor at '+[x,y]);
     assert.ok(cast(x,c+.08,0,1,y)>d-c-.41,'Obstructed return at '+[x,y]);
   }

@@ -11,8 +11,8 @@ const pi=Math.PI,black=0x091525,seam=0x1e3143,rail=0x374c62,alloy=0x72869a,
   thermal=0xe18d38,grip=0xffb344,signal=0xfc732f,navy=0x164258,
   route=0x11bebb,mint=0x40fff1,lit=0xdcfbff,bulb=0xffdb86;
 export const deckPlan={
-  eye:1.55,entry:[0,3.6],rack:[6.607,1.598,-1.35],port:[0,1.55,-13.76],
-  passage:[-1.63,1.63,-11.9,4.65],laboratory:[1.35,5.8,-2.72,.72],
+  eye:1.55,entry:[0,3.6],rack:[6.607,1.665,-1.35],port:[0,1.55,-13.76],
+  passage:[-1.58,1.58,-11.9,4.65],laboratory:[1.35,5.1,-2.72,.72],
   observationAt:-8.1,experimentAt:3.15
 };
 export function clearDeck(x,z){
@@ -515,6 +515,19 @@ function build(s){
         box(seam,x,2.258,.355,.608,.191,.151);
         box(steel,x,2.258,.437,.6,.183,.015);
         s.sign(label,x,2.258,.449,.571,.153,0,'#132638','#f0faff');
+      }
+      // The instrument rail marks the closest standing position. Keep
+      // both beads in frame even at the end of the short portrait walk.
+      const bar=deckPlan.rack[0]+.229-deckPlan.laboratory[1]-.32;
+      for(const j of [-1.33,-.79,.79,2.01]){
+        box(alloy,j,.43,bar-.49,.076,.095,.99);
+        box(seam,j,.532,bar,.116,.313,.116);
+        tube(steel,[j,.622,bar],[j,.82,bar],.047,.047,8);
+        box(rail,j,.811,bar,.087,.121,.115);
+      }
+      for(const [a,b,color] of [[-1.489,-.85,alloy],[-.85,-.071,grip],[-.071,.071,alloy],
+                                 [.071,.85,mint],[.85,2.177,alloy]]){
+        tube(color,[a,.821,bar],[b,.821,bar],.046,.046,10);
       }
       box(rail,0,2.853,.021,1.571,.228,.42);
       box(lit,0,2.754,.326,1.332,.03,.254);

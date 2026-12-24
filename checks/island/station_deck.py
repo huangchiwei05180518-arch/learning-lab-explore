@@ -161,13 +161,25 @@ def deck_walk(p,snap,touch):
     assert pose(p)==start
     move(p,'w',-.84,touch)
     snap('junction')
-    move(p,'d',4.17,touch)
+    move(p,'d',4.98 if p.viewport_size['width']==320 else 4.17,touch)
     snap('lab')
     before=pose(p)
     press(p,LOOK)
     p.wait_for_function("Number(document.querySelector('.station-tour').dataset.yaw)<-1")
     assert pose(p)['position']==before['position']
     snap('columns')
+    if touch:
+        # The sign over the two columns used to be covered in landscape.
+        portrait, at_rack = p.viewport_size, pose(p)
+        p.set_viewport_size(dict(width=568,height=320))
+        snap('wide-columns')
+        for on in ['true','false']:
+            p.locator('#scene-fullscreen').tap()
+            p.locator('#scene-fullscreen[aria-pressed='+on+']').wait_for()
+            snap('wide-full' if on=='true' else 'wide-inline')
+        p.set_viewport_size(portrait)
+        settle(p)
+        assert pose(p)==at_rack
     free=inspect(p,'microgravity',snap)
     aim_forward(p,touch)
     move(p,'a',.19,touch)
@@ -205,20 +217,28 @@ def released(p,before,during):
 
 def memory_stop(p,i,dest):
     # Repeat the same walk across the observatory/spaceport boundary as
-    # flight.py, and additionally force a deck allocation before the Moon.
+    # flight.py. Visit both instruments on the first crossing, then check
+    # two further allocations and evictions before the Moon leg.
     before=sample(p)
     press(p,'#flight-station')
     p.locator(DECK).wait_for()
     settle(p)
     check_controls(p)
+    entry=sample(p)
+    log=[]
     if not i:
         save(p,dest,'station-entry')
+        def observe(name):
+            settle(p)
+            check_controls(p)
+            log.append(dict(view=name,pose=pose(p),memory=sample(p)))
+        deck_walk(p,observe,p.viewport_size['width']<600)
     during=sample(p)
-    assert during['atlas']>before['atlas']
+    assert during['atlas']==entry['atlas']>before['atlas']
     press(p,EXIT)
     after=released(p,before,during)
     flight.record(dest/(str(p.viewport_size['width'])+'-stop-'+str(i)+'.json'),
-                  dict(before=before,during=during,after=after))
+                  dict(before=before,entry=entry,walk=log,during=during,after=after))
     print('PASS released deck',i,before,during,after,flush=True)
 
 
@@ -231,7 +251,8 @@ def tour(browser,url,width,dest):
     p.set_default_timeout(42000)
     steps=[]
     poses={}
-    report=dict(browser=browser.version,url=url,width=width,viewport=p.viewport_size,dpr=dpr,
+    report=dict(browser=browser.version,renderer='WebGL 2 via ANGLE SwiftShader',
+                url=url,width=width,viewport=p.viewport_size,dpr=dpr,
                 physicalPhone=None,controls='emulated touch' if touch else 'keyboard',
                 errors=errors,steps=steps,views=poses)
     seen=0
@@ -293,8 +314,27 @@ def tour(browser,url,width,dest):
         if touch:
             for w,h in [(568,320),(844,390),(width,report['viewport']['height'])]:
                 p.set_viewport_size(dict(width=w,height=h))
-                snap('rotate')
+                snap('rotate-'+str(w))
                 assert pose(p)['position']=='0.00,3.60'
+        else:
+            # Click (focus returns to the shared canvas), then move without
+            # a synthetic refocus. Repeat using the keyboard to exit.
+            btn=p.locator('#scene-fullscreen')
+            btn.click()
+            p.locator('#scene-fullscreen[aria-pressed=true]').wait_for()
+            snap('fullscreen')
+            p.keyboard.press('w')
+            p.wait_for_function("document.querySelector('.station-tour').dataset.position!=='0.00,3.60'")
+            btn.focus()
+            p.keyboard.press('Enter')
+            p.locator('#scene-fullscreen[aria-pressed=false]').wait_for()
+            settle(p)
+            earlier=pose(p)
+            p.keyboard.press('s')
+            p.wait_for_function("a=>document.querySelector('.station-tour').dataset.position!==a",
+                                arg=earlier['position'])
+            report['fullscreenWalk']=[poses['fullscreen']['pose'],earlier,pose(p)]
+            print('PASS fullscreen keys', [r['position'] for r in report['fullscreenWalk']],flush=True)
         report['results']=deck_walk(p,snap,touch)
         lab=measure('experiments')
         during=sample(p)
@@ -333,19 +373,105 @@ def tour(browser,url,width,dest):
         p.context.close()
 
 
+def resilience(browser,url,width,dest):
+    """Only with explicit --only resilience: fail controlled loads locally."""
+    errors=[]
+    p=flight.make_page(browser,width,errors,controlled=True)
+    p.set_default_timeout(50000)
+    waiting=[]
+    def hold(route):
+        waiting.append(route)
+    try:
+        p.goto(url+'?place=spaceport',wait_until='domcontentloaded')
+        flight.ready(p,flight.BLOCK)
+        flight.view(p)
+        flight.launch(p)
+        flight.jump(p,57)
+        # Reject the deck itself, then change plans before its retry ends.
+        p.route('**/station-tour.min.js*',hold)
+        with p.expect_request('**/station-tour.min.js*'):
+            press(p,'#flight-station')
+        p.wait_for_function("document.querySelector('#flight-station').disabled")
+        waiting.pop().abort()
+        p.get_by_role('button',name='重試太空站參觀').wait_for()
+        save(p,dest,'retry')
+        with p.expect_request('**/station-tour.min.js*retry=*'):
+            press(p,'#flight-station')
+        press(p,'#flight-info')
+        p.locator('#flight-panel').wait_for()
+        with p.expect_request_finished(lambda r:'station-tour.min.js' in r.url):
+            waiting.pop().continue_()
+        press(p,'#flight-close')
+        settle(p)
+        assert not p.locator(ROOT).count(), 'Cancelled visit reopened after import'
+        p.unroute('**/station-tour.min.js*',hold)
+        press(p,'#flight-station')
+        p.locator(DECK).wait_for()
+        check_controls(p)
+        print('PASS cancelled import, delayed response, retry',width,flush=True)
+        p.evaluate("""document.querySelector('#world').getContext('webgl2')
+                    .getExtension('WEBGL_lose_context').loseContext()""")
+        p.locator('#mission[data-view=flat]').wait_for()
+        assert not p.locator(ROOT).count()
+        assert flight.frame(p)['h']==400
+        for w,h in [(320,568),(568,320),(390,844),(844,390),(width,844)]:
+            p.set_viewport_size(dict(width=w,height=h))
+            settle(p)
+            save(p,dest,'fallback-at-dock')
+            flight.hit_check(p)
+        press(p,'#flight-station')
+        p.locator('.station-fallback').wait_for()
+        assert '文字備援' in p.locator(ROOT).inner_text()
+        check_controls(p)
+        save(p,dest,'text')
+        p.route('**/station-experiments.js*',lambda r:r.abort(),times=1)
+        press(p,'.station-fallback button:last-child')
+        p.get_by_text('實驗暫時無法載入',exact=False).wait_for()
+        press(p,CLOSE)
+        for which,name in [('last','elapsed'),('first','height')]:
+            press(p,'.station-fallback button:'+which+'-of-type')
+            p.locator(EXPERIMENT).wait_for()
+            control=p.locator('[data-kse='+name+']')
+            control.fill('0.3' if name=='elapsed' else '600')
+            assert ('0.441' if which=='last' else '23.9') in p.locator('[data-kse=result]').inner_text()
+            save(p,dest,'text-'+name)
+            press(p,CLOSE)
+        press(p,EXIT)
+        flight.at(p,'docked')
+        press(p,'#flight-go')
+        flight.at(p,'window')
+        assert flight.frame(p)['flat']
+        press(p,'#flight-back')
+        flight.at(p,'return')
+        press(p,'#flight-back')
+        p.locator('#mission').wait_for(state='detached')
+        assert not errors,errors
+        print('PASS context loss, marked text alternative, experiment retry, both sliders and return',width)
+    except Exception:
+        save(p,dest,'failure')
+        print(errors)
+        raise
+    finally:
+        for req in waiting:
+            req.abort()
+        p.context.close()
+
+
 def main():
     ap=argparse.ArgumentParser(description=__doc__)
     ap.add_argument('--url',help='URL ending in knowledge-city.html')
     ap.add_argument('--out',type=Path,required=True)
     ap.add_argument('--width',type=int,default=390)
     ap.add_argument('--cycles',type=int,default=3)
-    ap.add_argument('--only',choices=['tour','memory'],default='tour')
+    ap.add_argument('--only',choices=['tour','memory','resilience'],default='tour')
     args=ap.parse_args()
     options=['--use-angle=swiftshader','--enable-unsafe-swiftshader','--disable-dev-shm-usage']
     with (nullcontext(args.url) if args.url else server()) as url,sync_playwright() as pw:
         with pw.chromium.launch(executable_path=shutil.which('chromium'),args=options) as browser:
             if args.only=='memory':
                 flight.memory(browser,url,args.width,args.out,args.cycles,lunar.memory_leg,at_dock=memory_stop)
+            elif args.only=='resilience':
+                resilience(browser,url,args.width,args.out)
             else:
                 tour(browser,url,args.width,args.out)
 
