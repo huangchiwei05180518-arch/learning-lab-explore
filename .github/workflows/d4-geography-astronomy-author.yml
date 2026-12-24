@@ -1,0 +1,52 @@
+name: D4 five astronomy and ecology cards ten-output proof
+on:
+  push:
+    branches: [dot-d4-geography-astronomy-author-qa-20261224]
+permissions:
+  contents: read
+jobs:
+  verify:
+    timeout-minutes: 8
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 2a07b15874954559cd17cab3c612a38f1bffa90e
+          persist-credentials: false
+      - name: Actual Node strict card display and no shape changes
+        run: |
+          test "$(git rev-parse HEAD)" = "2a07b15874954559cd17cab3c612a38f1bffa90e"
+          node tools/generate-d4-qiaotou-pilot.cjs --check
+          node tools/generate-d4-qiaotou-pilot.cjs
+          node tools/generate-d4-qiaotou-pilot.cjs
+          git diff --exit-code
+          for p in content-catalog.js unified-search-data.js index.html knowledge-article-index.js mountain-bands-data.js explore.html concept-diagram-data.js concept-probability-density.html concept-expectation-value.html knowledge-card-data.js; do echo "$p $(git hash-object "$p")"; done
+          node - <<'NODE'
+          const assert=require('node:assert/strict'),fs=require('node:fs'),g=require('./tools/generate-d4-qiaotou-pilot.cjs'),src=JSON.parse(fs.readFileSync('data/d4-qiaotou-pilot.json'));
+          const paths=['content-catalog.js','unified-search-data.js','index.html','knowledge-article-index.js','mountain-bands-data.js','explore.html','concept-diagram-data.js','concept-probability-density.html','concept-expectation-value.html','knowledge-card-data.js'];
+          const inputs=paths.map(p=>fs.readFileSync(p,'utf8'));const {cardDisplays,...old}=src;
+          assert.equal(old.records.length+old.articles.length+old.scenes.length+old.guides.length+old.mathConcepts.length,54);assert.equal(cardDisplays.length,35);assert.deepEqual(g.generate({...old,cardDisplays:cardDisplays.slice(0,30)},inputs),inputs);
+          assert.deepEqual(g.generate(old,inputs.slice(0,9)),inputs.slice(0,9));assert.deepEqual(g.generate(old,inputs),inputs);
+          assert.throws(()=>g.generate(src,inputs.slice(0,9)));
+          const api=t=>JSON.parse(t.slice(t.indexOf('=')+1).trim().replace(/;$/,''));
+          const diagram=t=>api(t.split(';\nconst conceptGraphDiagramIds')[0]);
+          const cards=t=>api(t.split(';\nconst ecologyObservationGroups')[0]);
+          const s0=api(inputs[1]),d0=diagram(inputs[6]),c0=cards(inputs[9]);
+          assert.equal(c0.length,120);assert.equal(s0.filter(x=>x.type==='card').length,118);
+          for(const row of cardDisplays.slice(30)){
+            const tests={name:'D4 & <name>',summary:'D4 teaser & <summary>',detail:'D4 detail & <literal>',cover:'assets/d4-proof.svg',...(row.alt?{alt:'D4 "alt" & proof'}:{})};
+            for(const [k,v] of Object.entries(tests)){
+              const trial=g.generate({...src,cardDisplays:cardDisplays.map(x=>x.id===row.id?{...x,[k]:v}:x)},inputs),s=api(trial[1]),d=diagram(trial[6]),c=cards(trial[9]);
+              const a=s.find(x=>x.id===row.id),b=c.find(x=>x.id===row.id),oldS=s0.find(x=>x.id===row.id),oldC=c0.find(x=>x.id===row.id);
+              assert.equal(a[k==='cover'?'src':k],v);assert.equal(k==='cover'?b.diagram.path:k==='alt'?b.diagram.alt:b[{summary:'teaser',detail:'description'}[k]??k],v);
+              assert.equal(a.href,oldS.href);assert.equal(a.credit,oldS.credit);assert.deepEqual(a.aliases,oldS.aliases);assert.equal(b.reference,oldC.reference);assert.equal(b.article,row.article);assert.equal(b.articleTitle,row.articleTitle);assert(!Object.hasOwn(b,'standalone'));assert(!Object.hasOwn(b,'photo'));assert.deepEqual(b.sections,oldC.sections);
+              assert.deepEqual(c.filter(x=>x.id!==row.id),c0.filter(x=>x.id!==row.id));assert.deepEqual(s.filter(x=>x.id!==row.id),s0.filter(x=>x.id!==row.id));
+              if(row.type==='concept'&&['cover','alt'].includes(k))assert.equal(d[row.id][k==='cover'?'src':k],v);else assert.deepEqual(d,d0);
+              if(row.type==='card'){assert.equal(Object.hasOwn(a,'alt'),false);assert.equal(b.diagram.alt,oldC.diagram.alt);}
+              for(const i of [0,2,3,4,5,7,8])assert.equal(trial[i],inputs[i]);
+              assert.deepEqual(g.generate(src,trial),inputs);
+              console.log(row.id,k,'PASS');
+            }
+            for(const patch of [{href:'fake.html'},{type:row.type==='card'?'concept':'card'},{article:'moon.html#page=1'},{articleTitle:'invented title'}])assert.throws(()=>g.generate({...src,cardDisplays:cardDisplays.map(x=>x.id===row.id?{...x,...patch}:x)},inputs));
+          }
+          NODE
