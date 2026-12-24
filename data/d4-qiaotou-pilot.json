@@ -1474,6 +1474,61 @@
       "cover": "assets/eco-evidence-quillwort.webp",
       "article": "ecosystem-freshwater-story.html#lake-underwater",
       "articleTitle": "水面下有哪些生物？"
+    },
+    {
+      "id": "fiddler-crab",
+      "type": "card",
+      "href": "articles.html?content=card&card=fiddler-crab#found-card-fiddler-crab",
+      "name": "招潮蟹",
+      "summary": "退潮後露出的泥灘上，哪一隻螯特別大？",
+      "detail": "退潮後，乳白南方招潮會到泥灘上覓食。照片裡的雄蟹有一大一小兩隻螯。牠用小螯把泥沙送到嘴邊，濾出藻類和微生物來吃（濾食）。挑剩的泥沙在泥面上形成一顆顆小泥球（覓食泥丸）。八里挖子尾有牠覓食的紀錄。大肚溪口的研究測的是泥灘最上層的有機物（表層底泥有機物），不是蟹吃進去的量。要知道牠在挖子尾吃了什麼、各占多少，還得在當地量測。",
+      "cover": "assets/eco-evidence-crab.webp",
+      "article": "ecosystem-estuary-story.html#page=habitat-2",
+      "articleTitle": "招潮蟹在哪裡找食物？"
+    },
+    {
+      "id": "ulva",
+      "type": "card",
+      "href": "articles.html?content=card&card=ulva#found-card-ulva",
+      "name": "石蓴",
+      "summary": "潮池裡鮮綠色的薄片，邊緣透光時看起來有什麼變化？",
+      "detail": "石蓴是潮間帶常見的綠藻。看看鮮綠薄片的皺褶和附著處。外形相似的薄片可能來自不同種。基隆和平島和大坪的名錄有大野石蓴（Ulva ohnoi）。臺灣潮池草食魚胃裡的石蓴辨至屬。澎湖的光手滑面蟹也曾在實驗室攝食石蓴。野外攝食者究竟吃到哪一種石蓴，仍需連回原潮池的證據。",
+      "cover": "assets/coast-ulva.jpeg",
+      "article": "ecosystem-coast-story.html#habitats",
+      "articleTitle": "海水退了，哪裡還留著水？"
+    },
+    {
+      "id": "limpet",
+      "type": "card",
+      "href": "articles.html?content=card&card=limpet#found-card-limpet",
+      "name": "笠螺",
+      "summary": "笠形殼下面，哪個構造讓牠貼穩岩面？",
+      "detail": "笠螺的殼像一頂低矮的斗笠，身體下方有寬大的足，能緊貼岩面。牠可以在岩面上移動，照片中的普通笠螺會用齒舌刮食岩面的藻膜。剖面圖上可找從殼頂向外展開的殼紋，翻看實拍則能辨認足的位置。 臺灣潮間帶的花笠螺也會取食礁石上的海藻。腹面照片所示則是普通笠螺。",
+      "cover": "assets/coast-limpet.jpg",
+      "article": "ecosystem-coast-story.html#habitats",
+      "articleTitle": "比較潮池與露出的岩面"
+    },
+    {
+      "id": "taiwan-maple",
+      "type": "card",
+      "href": "articles.html?content=card&card=taiwan-maple#found-card-taiwan-maple",
+      "name": "臺灣紅榨槭",
+      "summary": "先找葉緣的淺裂口，再找連接葉片的葉柄。",
+      "detail": "臺灣紅榨槭的葉片較寬，常可辨認出淺裂的輪廓和鋸齒狀葉緣。葉柄可呈暗紅色。照片拍的是乾燥標本，適合用來比對葉片和葉柄的形狀。 它是臺灣特有樹種，常見於中高海拔森林，檜木林中尤其多。 臺灣紅榨槭也是靛色琉灰蝶的寄主植物。食草紀錄列出幼蟲取食新芽和嫩葉。",
+      "cover": "assets/eco-maple-specimen.jpg",
+      "article": "ecosystem-forest-story-scroll.html#story-habitat-2",
+      "articleTitle": "從闊葉看混生林"
+    },
+    {
+      "id": "formosan-macaque",
+      "type": "card",
+      "href": "articles.html?content=card&card=formosan-macaque#found-card-formosan-macaque",
+      "name": "臺灣獼猴",
+      "summary": "順著較粗的枝條找臺灣獼猴的身影。",
+      "detail": "臺灣獼猴會在樹上和地面活動。圖上畫的是抓著枝條的個體。照片可看到灰棕色的毛和裸露的面部，也可看見向上彎起的長尾。 牠會吃果實、種子、嫩葉與昆蟲。 在臺灣的野外研究中，研究者觀察到獼猴取食果實後，會把部分種子帶到離母樹有一段距離的地方。",
+      "cover": "assets/eco-evidence-macaque.webp",
+      "article": "ecosystem-forest-story-scroll.html#story-forest-lives",
+      "articleTitle": "樹幹與樹梢，還有哪些生活空間？"
     }
   ],
   "quantumConcepts": [
