@@ -11,7 +11,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: 2c952b08cee88d7ba4f27806501459ed952bcb73
+          ref: ce65cd1ec4d44da8df1d69c69c6cb749ed13054b
           fetch-depth: 8
           persist-credentials: false
       - run: |
@@ -19,7 +19,7 @@ jobs:
           const assert=require('node:assert/strict'),fs=require('node:fs'),cp=require('node:child_process');
           const current=fs.readFileSync('human-circulation.html','utf8'),before=cp.execFileSync('git',['show','34c0d7980dfb9e901a4fecf10ac333edd3ed9b27:human-circulation.html'],{encoding:'utf8'});
           for(const pattern of [/<article class="scroll-story">[\s\S]*?<\/article>/,/<svg class="map"[\s\S]*?<\/svg>/])assert.equal(current.match(pattern)[0],before.match(pattern)[0]);
-          assert.deepEqual(cp.execFileSync('git',['diff','--name-only','34c0d7980dfb9e901a4fecf10ac333edd3ed9b27','2c952b08cee88d7ba4f27806501459ed952bcb73'],{encoding:'utf8'}).trim().split('\n').sort(),['human-circulation-diagram.css','human-circulation.html']);
+          assert.deepEqual(cp.execFileSync('git',['diff','--name-only','34c0d7980dfb9e901a4fecf10ac333edd3ed9b27','ce65cd1ec4d44da8df1d69c69c6cb749ed13054b'],{encoding:'utf8'}).trim().split('\n').sort(),['human-circulation-diagram.css','human-circulation.html']);
           console.log('original SVG and legacy article exact; unchanged original interaction JS; only page-specific layout assets');
           NODE
   browser:
@@ -32,13 +32,13 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: 901c36496161c4892961b165d65619e3af8de26e
+          ref: 69045f02bb07d06a343266b523da817a8abb18a3
           sparse-checkout: checks/island/circulation-layout-author.mjs
           sparse-checkout-cone-mode: false
           persist-credentials: false
       - uses: actions/checkout@v4
         with:
-          ref: 2c952b08cee88d7ba4f27806501459ed952bcb73
+          ref: ce65cd1ec4d44da8df1d69c69c6cb749ed13054b
           path: learning-lab-explore
           persist-credentials: false
       - run: |
