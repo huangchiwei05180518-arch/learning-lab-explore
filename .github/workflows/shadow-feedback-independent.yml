@@ -1,0 +1,46 @@
+name: D3 shadow feedback independent QA
+on:
+  push:
+    branches: ['dot-shadow-feedback-independent-20261224']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 38e718938ef7999a20ce2176393f28363032b942
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: 0b0bc8a927b4dd22f80155440ee3093df6de0547
+          sparse-checkout: checks/island/shadow-feedback-independent.mjs
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+          path: qa-harness
+      - name: Browser and CJK fonts
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq fonts-noto-cjk
+          npm install --prefix "$RUNNER_TEMP/route-qa" --no-save playwright@1.55.0
+          python3 -m pip install --break-system-packages playwright==1.55.0
+          ln -s "$RUNNER_TEMP/route-qa/node_modules" "$GITHUB_WORKSPACE/node_modules"
+      - name: Three-width shared feedback live operation and return
+        env:
+          QA_URL: http://127.0.0.1:8766/learning-lab-explore/articles.html
+          QA_CASE: shadow
+          QA_OUT: d5-artifacts
+        run: |
+          test "$(git rev-parse HEAD)" = "38e718938ef7999a20ce2176393f28363032b942"
+          python3 -c "import runpy,http.server; src=runpy.run_path('checks/island/browser.py'); http.server.ThreadingHTTPServer(('127.0.0.1',8766),src['LocalPages']).serve_forever()" >/tmp/route-server.log 2>&1 &
+          trap 'kill $! || true' EXIT
+          for n in $(seq 1 20); do curl -fsS "$QA_URL" >/dev/null && break; sleep 1; done
+          export CHROMIUM_PATH="$(command -v google-chrome || command -v chromium)"
+          node qa-harness/checks/island/shadow-feedback-independent.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: shadow-feedback-independent
+          path: d5-artifacts/
