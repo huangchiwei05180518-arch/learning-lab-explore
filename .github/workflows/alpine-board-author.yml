@@ -35,7 +35,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: 2ebda9f9ee52a01cc59282601162343408c3662a
+          ref: f9354c8834da404d83c588561d44783a3a30db65
           sparse-checkout: checks/island/alpine-board-author.mjs
           sparse-checkout-cone-mode: false
           persist-credentials: false
