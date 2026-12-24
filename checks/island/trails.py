@@ -1,0 +1,133 @@
+"""Walk the beginner and five-station routes using published controls."""
+from contextlib import nullcontext
+from pathlib import Path
+import argparse, shutil
+from browser import act, follow, new_page, server, settle, sync_playwright
+from campus import press, view, save
+from campus_recheck import ready
+from mission_labs import key
+import gallery, flight, station_deck as deck
+
+
+def check(b, site, w, path, cabin):
+    errors=[]
+    p=new_page(b,site,w,errors,2 if w==390 else 1,height={320:568,390:844}.get(w,820))
+    p.set_default_timeout(45000)
+    path.mkdir(parents=True,exist_ok=True)
+    data=dict(url=p.url,source=p.locator('#island-version').get_attribute('href'),width=w,physical=False,errors=errors)
+    def snap(name,active=True):
+        settle(p)
+        save(p,path,name)
+        result=p.evaluate("""() => {
+          const panel=document.querySelector('.station-tour .trail-panel,.lesson-trail:not([hidden])');
+          const bad=[];
+          for(const el of document.querySelectorAll('.lesson-trail,.trail-pin,.station-place')){
+            const a=el.getBoundingClientRect();
+            if(!a.height||!a.width)continue;
+            if(a.left<0||a.right>innerWidth+1||el.scrollWidth>el.clientWidth+1)bad.push([el.className,a.toJSON()]);
+            for(const b of document.querySelectorAll('#viewer button')){
+              const r=b.getBoundingClientRect();
+              if(!r.width||!r.height)continue;
+              if(Math.min(r.right,a.right)-Math.max(r.left,a.left)>1 &&
+                 Math.min(r.bottom,a.bottom)-Math.max(r.top,a.top)>1)bad.push([el.className,b.id||b.outerHTML.slice(0,64)]);
+            }
+          }
+          return {bad,text:panel?.innerText,line:panel?.querySelector('.trail-map path:nth-child(2)')?.getAttribute('d'),
+             distance:panel?.querySelector('.trail-leg')?.innerText,
+             pin:Array.from(document.querySelectorAll('.trail-pin')).filter(x=>x.offsetWidth).map(x=>x.innerText),
+             complete:document.querySelectorAll('.first-route a[data-learned]').length}
+        }""")
+        data[name]=result
+        print(name,result,flush=True)
+        assert not result['bad'],result
+        if active:assert result.get('line') and result.get('distance'),result
+        return result
+    def count(n):
+        p.wait_for_function("n=>document.querySelectorAll('.first-route a[data-learned]').length===n",arg=n)
+    def select(i):
+        press(p,'.first-route a:nth-of-type('+str(i)+')')
+        view(p)
+        p.locator('.lesson-trail:visible').wait_for()
+    def exercise(n):
+        press(p,deck.ACTION);p.locator(key('run')).wait_for()
+        press(p,key('run'));p.locator(key('verdict')).wait_for()
+        press(p,deck.CLOSE)
+        p.wait_for_function("n=>document.querySelector('.station-place-title').innerText.includes(n+' / 5')",arg=n)
+        deck.check_controls(p)
+    try:
+        if cabin:
+            press(p,'#port-shortcut');ready(p,'spaceport');view(p)
+            flight.launch(p);flight.jump(p,57)
+            press(p,'#flight-station');p.locator(deck.DECK).wait_for()
+            snap('hatch');exercise(1)
+            start=snap('next-air')
+            deck.move(p,'w',1.95,w<600)
+            midway=snap('walking')
+            assert start['line']!=midway['line'] and start['distance']!=midway['distance']
+            deck.move(p,'w',-.7,w<600);snap('air');exercise(2)
+            snap('yellow');deck.move(p,'d',4.0,w<600);snap('rack');exercise(3)
+            snap('leave-lab')
+            deck.move(p,'a',.27,w<600);deck.move(p,'w',-6,w<600);snap('power');exercise(4)
+            snap('to-window');deck.move(p,'w',-9,w<600);snap('window');exercise(5)
+            snap('complete',False)
+            assert not p.locator('.station-tour .trail-map').is_visible()
+            assert not p.locator('.station-tour .trail-pin').is_visible()
+            press(p,deck.EXIT);flight.at(p,'docked');press(p,'#plaza')
+            p.locator('#mission').wait_for(state='detached')
+        else:
+            press(p,'#walk');view(p)
+            p.locator('.lesson-trail:visible').wait_for()
+            start=snap('start')
+            if w<600:press(p,'.pad [data-key="up"]')
+            else:
+                p.locator('#world').focus();p.keyboard.down('w');p.wait_for_timeout(340);p.keyboard.up('w')
+            p.wait_for_function("v=>document.querySelector('.lesson-trail .trail-leg').innerText!==v",arg=start['distance'])
+            assert start['line']!=snap('closer')['line']
+            select(1);snap('physics')
+            count(0);press(p,'#near-action')
+            press(p,'#lab-fire');p.wait_for_function("!document.querySelector('#lab-count').innerText.startsWith('0 ')")
+            press(p,'#lab-fire');snap('fired',False)
+            press(p,'#lab-compare');press(p,'#lab-fill')
+            count(1);p.locator('.lesson-trail').wait_for(state='hidden')
+            snap('compare',False)
+            press(p,'#lab-exit')
+            select(2);snap('museum')
+            press(p,'#near-action')
+            for i,text in enumerate(['相對側','回到起點']):
+                press(p,'.ribbon-trace-action')
+                p.wait_for_function("s=>document.querySelector('.ribbon-trace-status').innerText.includes(s)",arg=text)
+                count(i+1)
+            save(p,path,'boundary');press(p,'#close-exhibit')
+            select(3);snap('power-hall')
+            for _ in range(3):follow(p)
+            act(p,'e');p.locator(gallery.GRID).wait_for()
+            save(p,path,'power-1')
+            for i in range(2,6):
+                gallery.arrive(p,gallery.GRID,f"document.querySelector('{gallery.STEP}').textContent.startsWith('{i}/5')")
+            count(3);save(p,path,'fixture')
+            press(p,gallery.CLOSE);press(p,'#plaza')
+            p.evaluate("window.scrollTo({top:0,behavior:'instant'})")
+            settle(p);save(p,path,'earned')
+            p.reload(wait_until='domcontentloaded');count(3)
+            assert p.locator('.first-route [data-learned]').count()==3
+        assert not errors,errors
+        data['status']='PASS'
+    except Exception:
+        save(p,path,'error')
+        raise
+    finally:
+        flight.record(path/f'{w}-{"station" if cabin else "beginner"}.json',data)
+        p.context.close()
+
+
+if __name__=='__main__':
+    ap=argparse.ArgumentParser()
+    ap.add_argument('--url')
+    ap.add_argument('--width',type=int,default=390)
+    ap.add_argument('--station',action='store_true')
+    ap.add_argument('--out',type=Path,required=True)
+    a=ap.parse_args()
+    with (nullcontext(a.url) if a.url else server()) as site,sync_playwright() as pw:
+        with pw.chromium.launch(executable_path=shutil.which('chromium'),
+            args=['--enable-unsafe-swiftshader','--use-angle=swiftshader','--disable-dev-shm-usage']) as b:
+            check(b,site,a.width,a.out,a.station)

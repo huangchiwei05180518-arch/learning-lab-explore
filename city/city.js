@@ -1,6 +1,7 @@
 import {skyEntry} from './sky-frame.js';
 import {islandPlatforms} from './station-line.js';
-import {firstRoute} from './first-route.js?v=island-streets-1';
+import {firstRoute,actions} from './first-route.js?v=island-streets-1';
+import {complete} from './learning-record.js';
 import {biaApproach,worldSports} from './sports-integration.mjs?v=city-bia-visible-4';
 import {renderBodyComposition} from './body-composition-ui.mjs';
 import {campRoomCopy} from './camp-exhibition.js?v=city-camp-indoors-1';
@@ -135,7 +136,20 @@ function fitWalk(){
 }
 const fallbackKey='knowledge-city-place-v1';
 let engine=null,state={mode:'overview',hall:'plaza',near:null}, activeExhibit='',opener=null,interacted=false;
+// Leave the outdoor plan out of the plaza, transport and launch downloads.
+let trailRequest;
+const lesson={power:new Set(),stage:-1,hits:0,comparison:null};
+function startTrail(){
+  if(focused||trailRequest)return;
+  trailRequest=import('./island-trail.js').then(({mountTrail})=>{
+    if(engine)mountTrail(viewer,engine,lesson,()=>state,()=>cameraMode);
+  }).catch(()=>{trailRequest=null;}); // The original 3D controls remain usable.
+}
 const expansion=createCityExpansion({go:visitPlace,showDialog,getEngine:()=>engine,observationEntry,initialWater,appendExperimentSearch,
+  onPowerStage(i){
+    lesson.stage=i;lesson.power.add(i);
+    if(lesson.power.size===5)complete(actions['power-hall']);
+  },
   fromIsland:Boolean(observationEntry)&&cityQuery.get('ecoEntry')==='island',
   onExitSky(){
     // A model link enters the full island. After leaving, reload at
@@ -183,6 +197,7 @@ returnToEntry.addEventListener('click',()=>{
 function showState(next){
   const departing=next.path&&!state.path;
   state=next;
+  if(next.mode==='walk'&&(next.power||next.inRoom==='physics'||next.inRoom==='museum'||next.door))startTrail();
   // A direct experiment link can start before the lab's lazy shell arrives.
   // Hand the reader the same article fallback if that separate request fails.
   if(next.roomUnavailable&&next.inRoom==='physics'&&cameraMode){
@@ -374,6 +389,7 @@ function go(id,fromDirectory=false){
   expansion.closeMenu?.();
   expansion.leave();
   if(cameraMode)exitLab(false);
+  if(id==='walk')startTrail();
   if(engine)engine.go(id);
   else showState(id==='plaza'?{mode:'overview',hall:'plaza',near:null}:rooms[id]
     ?{mode:'still',hall:id,near:id}:id==='market'?{mode:'still',hall:'plaza',near:null,district:'clothing-shop',market:'entry'}
@@ -467,7 +483,8 @@ function museumDisplay(){
   import('./ribbon-view.js?v=ribbon-edge-1').then(({mountRibbonTrace})=>{
     if(!dialog.open||activeExhibit!=='museum'||!figure.isConnected)return;
     stage.hidden=false;
-    clearRibbonTrace=mountRibbonTrace({stage,canvas:ribbonCanvas,start,marker,button,status});
+    clearRibbonTrace=mountRibbonTrace({stage,canvas:ribbonCanvas,start,marker,button,status,
+      onComplete:()=>complete(actions.museum)});
     if(!clearRibbonTrace){unavailable();return;}
     image.hidden=true;button.hidden=false;
     setText(caption,'圓環是起點，青色圓點沿著作品的亮邊移動；繞到背面時，位置標記仍可見。');
@@ -492,6 +509,9 @@ function updateLab() {
   const {mode,limit,experiments}=labSession,{hits}=experiments[mode];
   for(const b of labModes)b.setAttribute('aria-pressed',String(b.dataset.slitMode===mode));
   const comparison=cameraMode==='detector'?labSession.compareThree():null;
+  lesson.hits=hits.length;
+  lesson.comparison=comparison?.count??null;
+  if(comparison?.count>=400)complete(actions.physics);
   const fmt=n=>n.toLocaleString('zh-TW');
   labFire.hidden=Boolean(comparison);labFill.hidden=!comparison||comparison.count>=400;
   labLegend.hidden=!comparison;

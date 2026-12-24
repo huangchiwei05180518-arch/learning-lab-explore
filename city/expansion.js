@@ -50,7 +50,7 @@ function mapRegionLabel(place){
   return place.name;
 }
 
-export function createCityExpansion({go,showDialog,getEngine,observationEntry,initialWater='low',fromIsland=false,appendExperimentSearch,onExitSky}){
+export function createCityExpansion({go,showDialog,getEngine,observationEntry,initialWater='low',fromIsland=false,appendExperimentSearch,onExitSky,onPowerStage}){
   const cards=new Map(cityCards().map(record=>[record.id,record])), routes=bookRoutes();
   const panel=byId('city-place-controls'), pins=byId('city-observation-pins'), action=byId('city-place-action');
   const viewport=byId('city-study-view'), controls=byId('city-study-controls'), viewer=byId('viewer');
@@ -562,7 +562,7 @@ export function createCityExpansion({go,showDialog,getEngine,observationEntry,in
     import('./power/embed/city-station.mjs?v=city-power-compact-1').then(({mountCityPowerStation})=>{
       if(id!==powerRequest||mountedPowerHost!==host||!host.isConnected)return;
       powerController=mountCityPowerStation(host.querySelector('[data-city-power-station]'),{
-        initial:gridStep,onStage(index){gridStep=index;getEngine()?.showPowerStage?.(index);},
+        initial:gridStep,onStage(index){gridStep=index;getEngine()?.showPowerStage?.(index);onPowerStage?.(index);},
         onTravel:(index,arrive)=>getEngine()?.toStation?.('power-hall',index,arrive)
       });
     }).catch(()=>{}); // Initial note and five readable entries remain available.

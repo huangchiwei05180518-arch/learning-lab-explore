@@ -50,7 +50,7 @@ export function createRibbonPlayback({draw,report,frame,cancel,reduced,duration=
   }};
 }
 
-export function mountRibbonTrace({stage,canvas,start,marker,button,status,rotation}){
+export function mountRibbonTrace({stage,canvas,start,marker,button,status,rotation,onComplete}){
   if(!canvas.getContext('2d',{alpha:false}))return null;
   const model=ribbonStage();
   const renderer=softwareRenderer(canvas,model.group);
@@ -84,6 +84,7 @@ export function mountRibbonTrace({stage,canvas,start,marker,button,status,rotati
       button.textContent=label;
       button.setAttribute('aria-disabled',String(running));
       status.textContent=copy;
+      if(!running&&position===2)onComplete?.();
     },
     frame:cb=>requestAnimationFrame(cb),cancel:id=>cancelAnimationFrame(id),
     reduced:()=>matchMedia('(prefers-reduced-motion: reduce)').matches

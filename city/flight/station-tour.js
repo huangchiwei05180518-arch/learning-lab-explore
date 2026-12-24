@@ -2,6 +2,8 @@ import * as T from '../../vendor/three.module.js';
 import {clearDeck,deckPlan as deck,stationInterior} from './station-interior.js';
 import skin from './station-style.js';
 import {visit,measured} from './mission-log.js';
+import {deckPath} from './deck-route.js';
+import {trail} from '../path-hud.js';
 
 // One visit borrows the suspended flight's renderer. The visitor and
 // flight share no controls; a panel only drives its own instrument.
@@ -70,6 +72,10 @@ export function mountStationTour({viewport,view,onExit}){
   let cabin,eye,observer,raf=0,stamp=0,slow=0,low=false;
   let [x,z]=deck.entry,yaw=0,pitch=0,drag,armed,room='',noHUD=false,frameRack=false;
   let cleanup,serial=0,alternative,station='',height=400,orbitMinute=null;
+  const pathHUD=trail(root,place);
+  const floor=[deck.passage,deck.laboratory].map(([l,r,a,b])=>[[l,a],[r,a],[r,b],[l,b]]);
+  const project=(u,v,w)=>projection.set(u,v,w).project(eye);
+  const labels={hatch:'艙壓表',air:'空氣處理機',microgravity:'雙球實驗',power:'配電盤',observation:'觀景窗'};
   const buttons=new Map(),pressed=new Map(),album=new Map();
   // Only two small previews live in a deck visit. The textual log may
   // outlive it, but no data URL, canvas or GL resource crosses the exit.
@@ -96,7 +102,7 @@ export function mountStationTour({viewport,view,onExit}){
     stop();noHUD=hide;
     root.toggleAttribute('data-quiet',hide);
     foot.hidden=hide;
-    if(hide)door.hidden=true;else queue();
+    if(hide){door.hidden=true;pathHUD.conceal();}else queue();
     quiet.title=hide?'顯示艙內操作 (H)':'收起艙內操作 (H)';
     quiet.setAttribute('aria-label',quiet.title);
     quiet.setAttribute('aria-pressed',String(hide));
@@ -115,7 +121,7 @@ export function mountStationTour({viewport,view,onExit}){
     if(!card.hidden||!rooms[key]?.target)return;
     stop();
     const request=++serial;
-    card.hidden=false;foot.hidden=true;quiet.hidden=true;door.hidden=true;
+    card.hidden=false;foot.hidden=true;quiet.hidden=true;door.hidden=true;pathHUD.conceal();
     if(alternative)alternative.hidden=true;
     const top=node('div','station-card-head'),close=button('','關閉實驗',closeCard);
     top.append(node('strong','',rooms[key].name),close);
@@ -198,10 +204,12 @@ export function mountStationTour({viewport,view,onExit}){
     }
     const tip=(goal?'下一步 · ':'五項完成 · ')+hint;
     if(guide.textContent!==tip)guide.textContent=tip;
+    guide.hidden=!goal;
     const heading=rooms[task].name+'　'+(sequence.length-pending.length)+' / '+sequence.length;
     if(title.textContent!==heading)title.textContent=heading;
     root.dataset.position=x.toFixed(2)+','+z.toFixed(2);
     root.dataset.yaw=yaw.toFixed(4);root.dataset.pitch=pitch.toFixed(4);
+    return goal;
   }
 
   function queue(){
@@ -229,7 +237,7 @@ export function mountStationTour({viewport,view,onExit}){
     if(clearDeck(x,z+dz))z+=dz;
   }
   function draw(snapshot=false){
-    updatePosition();
+    const goal=updatePosition();
     const {renderer}=view.lunar,cv=renderer.domElement;
     const W=cv.clientWidth,H=cv.clientHeight;
     if(!W||!H)return;
@@ -282,6 +290,15 @@ export function mountStationTour({viewport,view,onExit}){
     if(!door.hidden){
       door.style.left='clamp(58px,'+(projection.x+1)*50+'%,100% - 58px)';
       door.style.top=(1-projection.y)*50+'%';
+    }
+    if(!goal||reading||noHUD||alternative)pathHUD.hide();
+    else{
+      const path=deckPath(deck,x,z,goal);
+      const turn=path.length>1;
+      const target=turn?[path[0][0],1.55,path[0][1]]:rooms[goal].target;
+      const label=turn?(goal==='microgravity'?'到黃門':'回走廊'):labels[goal];
+      pathHUD.show({x,z,yaw},path,floor,target,project,label,2.2,goal===station);
+      if(goal==='microgravity'&&!door.hidden&&room==='corridor')pathHUD.conceal();
     }
     try{
       view.station.windowView(eye,cabin.scene,height,orbitMinute);

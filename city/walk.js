@@ -483,6 +483,8 @@ export function startWalk(canvas, onChange, onLost, {cards=new Map(),onProjectio
   // Resizing a WebGL drawing buffer clears it. A paused walk keeps its
   // previous image while another scene loads or owns the same canvas.
   let resizePending=true;
+  let routeFrame;
+  const projectTarget=(x,y,z)=>projected.set(x,y,z).project(camera);
   function draw(){
     if(resizePending){
       const w=viewer.clientWidth,h=viewer.clientHeight;
@@ -492,6 +494,7 @@ export function startWalk(canvas, onChange, onLost, {cards=new Map(),onProjectio
     }
     if(place.room!=='physics')releaseLab();
     viewpoint();equipment.apply();updateDistricts();
+    routeFrame?.(place,projectTarget,indoorAdvance);
     if(place.room==='physics'&&!apparatus&&blocks.status(place)==='')buildExperiment();
     if(place.room==='art-gallery')blocks.present('art-gallery',shadowDistance);
     blocks.present('rail',islandLine);
@@ -1065,7 +1068,7 @@ export function startWalk(canvas, onChange, onLost, {cards=new Map(),onProjectio
   function cancelSportsShot(input){
     if(shotStart!==null&&input===shotInput){clearSports();notify();refresh();}
   }
-  return {go,state,inspectBuilding,beginSportsShot,releaseSportsShot,cancelSportsShot,operateSports(){
+  return {go,state,showRoute(fn){routeFrame=fn;refresh();},inspectBuilding,beginSportsShot,releaseSportsShot,cancelSportsShot,operateSports(){
       if(!sportsUsable())return false;
       const action=sportsAction(place.x,place.z,place.elevation);
       if(action==='basket')return false;

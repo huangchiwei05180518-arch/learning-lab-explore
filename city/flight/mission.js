@@ -142,8 +142,8 @@ export function flightStudy(options){
     ui.waitStation(true);
     try{
       const mod=await (stationAttempt?
-        import(new URL('./station-tour.min.js?v=island-flightdeck-4&retry='+stationAttempt,import.meta.url).href):
-        import('./station-tour.min.js?v=island-flightdeck-4'));
+        import(new URL('./station-tour.min.js?v=island-flightdeck-6&retry='+stationAttempt,import.meta.url).href):
+        import('./station-tour.min.js?v=island-flightdeck-6'));
       if(signal.aborted||stationPending!==token)return;
       ui.hud.hidden=true;ui.footer.style.display='none';
       station=mod.mountStationTour({viewport,view,onExit:closeStation});

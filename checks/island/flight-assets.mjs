@@ -39,7 +39,7 @@ for(const name of ['lab-kit','mission-log']){
 // Bundle deck geometry and its small scoped stylesheet atomically. The
 // experiments stay separate until the visitor operates a workstation.
 const deck=execFileSync(build,[...option,'--format=esm','--bundle','--external:../../vendor/*',
-  '--external:../architecture/*','--external:./mission-log.js','--external:./station-experiments.js*',
+  '--external:../architecture/*','--external:./mission-log.js','--external:./station-experiments.js*','--external:../path-hud.js',
   '--banner:js=/* Generated from city/flight/station-tour.js by checks/island/flight-assets.mjs */','station-tour.js']);
 assert.ok(js.includes('import("./station-tour.min.js?')&&!js.includes('station-movement'));
 assert.ok(deck.includes('import("./station-experiments.js")')&&!deck.includes('class WebGLRenderer'));

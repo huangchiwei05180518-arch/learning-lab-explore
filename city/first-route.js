@@ -1,4 +1,6 @@
-const stops=[
+import {learned} from './learning-record.js';
+export const actions={physics:'electron-slits',museum:'city-museum-ribbon','power-hall':'city-power-five-stations'};
+export const stops=[
   ['physics','物理實驗樓',3,'逐顆發射電子，比較三種落點'],
   ['museum','博物館',2,'沿扭轉帶的一條邊走'],
   ['power-hall','電力教學站',3,'跟著五站點亮燈具']
@@ -41,15 +43,20 @@ export function firstRoute(after,visit,slot){
   if(slot)slot.replaceChildren(nav);else after.after(nav);
   const seen=new Set();
   function update(){
-    const next=stops.findIndex(([id])=>!seen.has(id));
-    status.textContent=next<0?'三站都抵達過了':(next===0?'先到':'下一站：')+stops[next][1];
+    const next=stops.findIndex(([id])=>slot?!learned(actions[id]):!seen.has(id));
+    status.textContent=next<0?(slot?'三項都完成了':'三站都抵達過了'):
+      (slot?'下一項 · ':next===0?'先到':'下一站 · ')+stops[next][1];
     links.forEach((link,i)=>{
       link.classList.toggle('is-next',i===next);
       const [id,,minutes,goal]=stops[i];
-      if(!seen.has(id)||link.dataset.visited)return;
-      link.dataset.visited='true';
-      if(slot)link.querySelector('small').textContent=minutes+' 分鐘 · 已抵達 · '+goal;
-      else link.append(' ✓ 已抵達');
+      if(slot){
+        const done=learned(actions[id]);
+        link.toggleAttribute('data-learned',done);
+        link.querySelector('small').textContent=(done?'✓ 已完成':seen.has(id)?'已抵達':'約'+minutes+'分鐘')+' · '+goal;
+        if(seen.has(id))link.dataset.visited='true';
+      }else if(seen.has(id)&&!link.dataset.visited){
+        link.dataset.visited='true';link.append(' ✓ 已抵達');
+      }
     });
     for(const card of cards){
       if(!seen.has(card.dataset.go)||card.dataset.visited)continue;
@@ -71,6 +78,7 @@ export function firstRoute(after,visit,slot){
   }
   restore();
   window.addEventListener('pageshow',restore);
+  if(slot)window.addEventListener('island-learned',update);
   return id=>{
     if(!map.has(id)||seen.has(id))return;
     seen.add(id);
