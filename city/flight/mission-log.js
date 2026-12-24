@@ -1,5 +1,6 @@
 // One page visit, shared by the pad, flight and crew deck. Keep only
 // serialisable readings, never an element, texture, image or live callback.
+import {complete} from '../learning-record.js';
 const missions=new Map();
 
 export function visit(id,name){
@@ -22,6 +23,7 @@ export function record(test,reading){
   if(same)test.runs.pop();
   test.runs.push(reading);
   if(test.runs.length>2)test.runs.shift();
+  for(const [id,entry] of missions)if(entry===test)complete(id);
 }
 
 export function showLog(parent){
@@ -30,6 +32,9 @@ export function showLog(parent){
     const e=document.createElement(tag);
     e.textContent=text;parent.append(e);
   };
+  const passport=document.createElement('button');
+  passport.type='button';passport.dataset.passport='';passport.textContent='學習護照';
+  passport.setAttribute('aria-haspopup','dialog');parent.append(passport);
   add('p','本頁每站保留最近兩組不同設定，重新整理就會清除。');
   for(const test of missions.values()){
     add('h3',test.name);

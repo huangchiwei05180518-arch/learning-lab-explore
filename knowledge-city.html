@@ -8,7 +8,7 @@
   <meta name="description" content="從中央廣場走進實驗樓、美術館、博物館、教學醫院和臺灣生態步道，也能從觀月台飛往太陽系。">
   <link rel="stylesheet" href="quantum.css">
   <link rel="stylesheet" href="article-card-return.css">
-  <link rel="stylesheet" href="city/city.css?v=island-planets-2">
+  <link rel="stylesheet" href="city/city.css?v=island-revisit-2">
   <link rel="stylesheet" href="city/overlay.css?v=city-wafer-overlay-1">
   <link rel="stylesheet" href="city/wafer-line.css?v=city-wafer-line-1-probe-compact-1">
   <link rel="stylesheet" href="city/wafer-line-expose.css?v=wafer-prediction-2">
@@ -23,11 +23,11 @@
       "./galaxy-software-renderer.js":"./galaxy-software-renderer.js?v=island-planets-1",
       "./city/orbit-lod.js":"./city/orbit-lod.js?v=island-planets-1",
       "./city/sky-study.min.js?v=island-lift-1":"./city/sky-study.min.js?v=island-flightdeck-2",
-      "./city/flight/mission.min.js?v=island-lift-1":"./city/flight/mission.min.js?v=island-flightdeck-6",
+      "./city/flight/mission.min.js?v=island-lift-1":"./city/flight/mission.min.js?v=island-flightdeck-7",
       "./city/architecture/spaceport.js":"./city/architecture/spaceport.js?v=island-flightdeck-2",
       "./city/flight/ground.min.js":"./city/flight/ground.min.js?v=island-flightdeck-5",
       "./city/flight/lab-kit.js":"./city/flight/lab-kit.min.js?v=island-flightdeck-5",
-      "./city/flight/mission-log.js":"./city/flight/mission-log.min.js?v=island-flightdeck-4",
+      "./city/flight/mission-log.js":"./city/flight/mission-log.min.js?v=island-flightdeck-7",
       "./city/flight/station-physics.js":"./city/flight/station-physics.js?v=island-flightdeck-2",
       "./city/flight/station-experiments.js":"./city/flight/station-experiments.js?v=island-flightdeck-2",
       "./city/sky-frame.js":"./city/sky-frame.js?v=island-lift-1",
@@ -54,13 +54,15 @@
       "./city/architecture/station-coach.js":"./city/architecture/station-coach.js?v=island-transit-1",
       "./city/architecture/station-studio.js":"./city/architecture/station-studio.js?v=island-transit-2",
       "./city/architecture/studio.js":"./city/architecture/studio.js?v=island-station-1",
-      "./city/architecture/visits.js":"./city/architecture/visits.js?v=island-walk-1",
+      "./city/architecture/visits.js":"./city/architecture/visits.js?v=island-revisit-2",
       "./city/campus-wayfinding.js?v=city-campus-way-1":"./city/campus-wayfinding.js?v=island-transit-1",
       "./city/center-wayfinding.js?v=city-ground-1":"./city/center-wayfinding.js?v=island-transit-1",
       "./city/district-world.js?v=island-streets-1":"./city/district-world.js?v=island-lift-1",
       "./city/districts.js?v=island-streets-1":"./city/districts.js?v=island-lift-1",
       "./city/expansion.js?v=island-streets-1":"./city/expansion.js?v=island-revisit-1",
       "./city/shadow/mount.mjs?v=city-museum-shadow-1":"./city/shadow/mount.mjs?v=d3-shadow-1",
+      "./city/passport.js":"./city/passport.js?v=island-revisit-2",
+      "./city/flight/deck-route.js":"./city/flight/deck-route.js?v=island-revisit-2",
       "./city/learning-record.js":"./city/learning-record.js?v=island-revisit-1",
       "./city/island-trail.js":"./city/island-trail.js?v=island-revisit-1",
       "./city/ribbon-view.js?v=ribbon-edge-1":"./city/ribbon-view.js?v=island-revisit-1",
@@ -78,7 +80,7 @@
       "./city/software.js":"./city/software.js?v=island-station-1",
       "./city/software.js?v=island-streets-1":"./city/software.js?v=island-station-1",
       "./city/station-line.js":"./city/station-line.js?v=island-transit-1",
-      "./city/walk.js?v=island-streets-1":"./city/walk.js?v=island-revisit-1",
+      "./city/walk.js?v=island-streets-1":"./city/walk.js?v=island-revisit-2",
       "./city/world.js?v=island-streets-1":"./city/world.js?v=island-campus-1",
       "./city/world.js?v=ribbon-edge-1":"./city/world.js?v=island-campus-1"
     },"scopes":{"./city/flight/":{
@@ -95,7 +97,7 @@
   <script src="content-route-data.js" defer></script><script src="article-card-return.js" defer></script>
   <script src="experiment-search-return.js?v=island-station-1" defer></script>
   <link rel="stylesheet" href="city/first-route.css">
-  <script type="module" src="city/city.js?v=island-revisit-1"></script>
+  <script type="module" src="city/city.js?v=island-revisit-2"></script>
   <link rel="stylesheet" href="city/power/embed/city-station.css?v=city-power-compact-1">
   <link rel="stylesheet" href="city/shadow/embed.css?v=city-museum-shadow-1-short-1">
   <link rel="stylesheet" href="city/island-handoff.css">
@@ -106,7 +108,7 @@
     <nav aria-label="網站"><a href="explore.html">探索導覽</a><a href="articles.html">搜尋</a></nav>
   </div></header>
   <main class="city-shell">
-    <header class="city-title"><div><p class="eyebrow" lang="en">Knowledge Island</p><h1>知識島嶼</h1><a data-experiment-search-return hidden>回搜尋結果</a></div>
+    <header class="city-title"><div><p class="eyebrow" lang="en">Knowledge Island</p><div class="island-heading"><h1>知識島嶼</h1><div class="island-tools"><button type="button" data-passport aria-haspopup="dialog">學習護照</button></div></div><a data-experiment-search-return hidden>回搜尋結果</a></div>
       <p>點「開始漫步」後，用 ↑ ↓ 前進、後退，← → 左右轉。輕按走一步，長按連續走。手機長按畫面箭頭，拖曳轉向。也可點「地圖」直達。</p>
     </header>
     <div class="island-start">
@@ -282,7 +284,7 @@
       <div class="lab-sr-only" id="scene-tools"><span id="view-help">可從畫面上的地圖選擇地點。</span></div>
       <section id="city-place-controls" class="city-place-controls city-drawer" aria-labelledby="city-place-title" hidden></section>
       <section id="city-map" class="city-map city-drawer" aria-labelledby="city-map-title" hidden>
-        <header class="city-drawer-head"><h2 id="city-map-title">島嶼地圖</h2><button id="city-map-close" type="button" aria-label="關閉地圖">關閉</button></header>
+        <header class="city-drawer-head"><h2 id="city-map-title">島嶼地圖</h2><button type="button" data-passport aria-haspopup="dialog">學習護照</button><button id="city-map-close" type="button" aria-label="關閉地圖">關閉</button></header>
         <div id="city-map-content"></div>
       </section>
       <dialog id="exhibit" aria-labelledby="exhibit-title">

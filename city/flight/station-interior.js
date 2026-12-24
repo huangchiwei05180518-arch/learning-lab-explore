@@ -2,6 +2,7 @@
 // visitor. +Y is the teaching deck's up direction, not artificial gravity.
 // All three bays share shell and trim batches, a sign atlas, and the
 // flight's original sky, renderer and solar wing buffers.
+import {deckPlan} from './deck-route.js';
 import * as T from '../../vendor/three.module.js';
 import {studio} from '../architecture/studio.js';
 import {duringBuild,disposeBlock} from '../architecture/resources.js';
@@ -10,13 +11,7 @@ const pi=Math.PI,black=0x091525,seam=0x1e3143,rail=0x374c62,alloy=0x72869a,
   steel=0x9fb2bf,ice=0xc6d4dc,bone=0xdde1de,linen=0xd9cead,
   thermal=0xe18d38,grip=0xffb344,signal=0xfc732f,navy=0x164258,
   route=0x11bebb,mint=0x40fff1,lit=0xdcfbff,bulb=0xffdb86;
-export const deckPlan={
-  eye:1.55,entry:[0,3.6],rack:[6.607,1.665,-1.35],port:[0,1.55,-13.76],
-  passage:[-1.58,1.58,-11.9,4.65],laboratory:[1.35,5.1,-2.72,.72],
-  observationAt:-8.1,experimentAt:3.15,
-  hatchAt:1.15,powerAt:-3.17,
-  hatch:[0,1.97,4.805],air:[-1.761,1.685,.085],power:[1.761,1.685,-6.8625]
-};
+export {deckPlan};
 export function clearDeck(x,z){
   const inside=([a,b,c,d])=>x>a&&x<b&&z>c&&z<d;
   return inside(deckPlan.passage)||inside(deckPlan.laboratory);

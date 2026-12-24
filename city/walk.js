@@ -1099,8 +1099,8 @@ export function startWalk(canvas, onChange, onLost, {cards=new Map(),onProjectio
     },
     setShadowDistance(value){shadowDistance=value;refresh();},
     setWaferWorkpiece(token){if(blocks.setDisplay('wafer',token))refresh();},
-    toStation(id,index,arrive){
-      if(disposed||paused||labView||place.flying||!visit.toStation(id,index,arrive))return false;
+    toStation(id,index,arrive,waypoint=false){
+      if(disposed||paused||labView||place.flying||!visit.toStation(id,index,arrive,waypoint))return false;
       keys.clear();tapKey='';lastTime=0;notify();refresh();return true;
     },
     stopAtStation(){

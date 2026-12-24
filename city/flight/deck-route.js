@@ -1,3 +1,11 @@
+export const deckPlan={
+  eye:1.55,entry:[0,3.6],rack:[6.607,1.665,-1.35],port:[0,1.55,-13.76],
+  passage:[-1.58,1.58,-11.9,4.65],laboratory:[1.35,5.1,-2.72,.72],
+  observationAt:-8.1,experimentAt:3.15,
+  hatchAt:1.15,powerAt:-3.17,
+  hatch:[0,1.97,4.805],air:[-1.761,1.685,.085],power:[1.761,1.685,-6.8625]
+};
+
 // Only the doorway connects the two slabs. Both turns are inside the
 // walkable volume. Do not aim through the lab wall from the observatory.
 export function deckPath(deck,x,z,goal){

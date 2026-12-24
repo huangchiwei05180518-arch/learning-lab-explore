@@ -177,6 +177,14 @@ export function mountStationTour({viewport,view,onExit}){
   look.id='station-look-equipment';
   actions.append(interact,look);
   nav.append(actions,movement);foot.append(place,nav);
+  let priority;
+  listen(root,'island-priority',event=>{
+    if(!sequence.includes(event.detail))return;
+    priority=event.detail;
+    if(!card.hidden)closeCard();
+    if(noHUD)setQuiet(false);
+    focus();queue();
+  });
   function updatePosition(){
     const next=z<deck.observationAt?'observation':x>deck.experimentAt?'microgravity':'corridor';
     const task=next==='corridor'?(z>deck.hatchAt?'hatch':z>deck.powerAt?'air':'power'):next;
@@ -191,7 +199,8 @@ export function mountStationTour({viewport,view,onExit}){
     }
     // A run, rather than crossing a room boundary, earns a check mark.
     const pending=sequence.filter(id=>!measured(id));
-    const goal=pending[0];
+    if(!pending.includes(priority))priority=null;
+    const goal=priority||pending[0];
     let hint=rooms[room].guide;
     if(goal){
       if(goal===task)hint='在這裡'+shortName[goal]+'，留下讀值。';

@@ -292,8 +292,10 @@ export function createVisit(place,button,advance,local){
   }
   // An in-place exhibit can request an existing stop. Keep collision,
   // arrival angles and cancellation identical to the walking guide.
-  function toStation(id,index,arrive){
-    const target=walk?.lessonStops?.[index];
+  function toStation(id,index,arrive,waypoint=false){
+    // An explicitly chosen passport stop follows the very same legs and
+    // cancellation rules. Do not redefine the lesson's stop ordering.
+    const target=waypoint?index:walk?.lessonStops?.[index];
     if(route||walk?.id!==id||!Number.isInteger(target)||!walk.stops[target])return false;
     step=target;start();
     if(route)lesson={id,arrive};

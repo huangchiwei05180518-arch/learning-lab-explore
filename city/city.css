@@ -12,6 +12,13 @@
 .brand-icon i{height:64%;width:7px;background:#264e49}.brand-icon i:nth-child(2){height:100%;background:#d16a43}.brand-icon i:nth-child(3){height:82%}
 .mast nav{display:flex;gap:1.45rem}.mast nav a{font-size:.88rem;color:var(--mute);padding:10px 0}
 .city-title{display:flex;align-items:end;justify-content:space-between;gap:12px;padding:clamp(16px,2.7vw,35px) 0 clamp(14px,2vw,24px)}
+.island-heading,.island-tools{display:flex;align-items:center;gap:8px}
+.island-heading{justify-content:space-between}
+.island-tools{gap:5px}
+.island-tools button{font:700 14px/1.2 system-ui;border:1px solid #87a99c;background:#fffdf4;color:#164238;white-space:nowrap;padding:0 11px;min-height:44px;min-width:44px;border-radius:12px;cursor:pointer}
+.island-tools button:is(:hover,:focus-visible){background:#173e37;color:white}
+@media(max-width:700px){.city-title>div{width:100%}}
+@media(max-width:360px){.island-tools button{font-size:13px;padding:0 7px}}
 .city-title .eyebrow{color:var(--orange);text-transform:uppercase;letter-spacing:.20em;font-size:.72rem;font-weight:780}
 .city-title h1{white-space:nowrap;font-size:clamp(2.45rem,4.5vw,4.3rem);font-weight:820;line-height:1.16;letter-spacing:-.06em}
 .city-title>p{font-size:clamp(.88rem,1.3vw,1.05rem);color:var(--mute);margin:0 0 .25em}

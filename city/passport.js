@@ -1,0 +1,280 @@
+import {actions,stops} from './first-route.js?v=island-streets-1';
+import {learned} from './learning-record.js';
+import {plazaStart,doors,outsideDoor} from './places.js?v=island-streets-1';
+import {spaceCentre,gridHall} from './architecture/sites.js';
+import {stops as portStops} from './architecture/port-plan.js';
+import {deckPath,deckPlan} from './flight/deck-route.js';
+
+// These are links to measured actions, not another copy of the lessons.
+// Never import an exhibit, flight geometry or the search index to show stamps.
+const regions=['新手路線','太空中心','太空站'];
+const symbols={
+  slits:'M7 4H11V13H7ZM7 18H11V26H7ZM7 31H11V40H7ZM16 4H21V13H16ZM16 18H21V26H16ZM16 31H21V40H16ZM27 16a3 3 0 1 0 .1 0M36 10a3 3 0 1 0 .1 0M33 25a4 4 0 1 0 .1 0',
+  loop:'M3 23C4 8 15 8 22 17C33 5 42 13 41 24Q39 42 22 29Q8 41 3 23ZM10 22Q13 29 18 22Q12 15 10 22ZM26 22Q33 29 34 22Q31 15 26 22Z',
+  lamp:'M15 30C14 25 8 23 8 16A14 14 0 1 1 36 16C36 23 30 25 29 30ZM15 33H29V37H15ZM18 39H26V42H18Z',
+  cloud:'M10 27A8 8 0 0 1 10 11C15 0 28 2 31 13C43 12 46 27 34 27ZM8 31H37V34H8ZM4 37H27V40H4Z',
+  rocket:'M22 2Q32 10 29 26L35 35L26 32H18L9 35L15 26Q12 10 22 2ZM22 12A4 4 0 1 0 22.1 12ZM19 35H25L22 42Z',
+  orbit:'M4 29Q6 14 29 8Q48 5 39 20Q32 33 16 36Q2 39 4 29ZM9 28Q8 34 20 30Q35 24 36 14Q33 10 21 16Q10 21 9 28ZM22 13A9 9 0 1 0 22.1 13ZM34 5A5 5 0 1 0 34.1 5Z',
+  radio:'M6 12L32 32Q10 41 6 12ZM21 16L31 10L34 13L24 19ZM16 30H22L26 39H10ZM29 4Q41 6 41 18H37Q37 9 29 8Z',
+  window:'M13 3H31L41 14V31L31 41H13L3 31V14ZM22 9A13 13 0 1 0 22.1 9ZM9 25Q22 17 35 25L31 33H13Z',
+  flame:'M21 2C22 15 10 14 13 24L7 19Q2 37 22 42Q46 33 32 14L30 21ZM22 23Q12 35 22 39Q30 35 22 23Z',
+  legs:'M16 4H28V26H16ZM16 21L5 36H12L18 25ZM27 21L39 36H32L25 25ZM3 37H15V41H3ZM29 37H41V41H29Z',
+  gauge:'M22 3A19 19 0 1 0 22.1 3ZM22 8A14 14 0 1 0 22.1 8ZM19 21L32 11L25 25L19 26ZM14 30H30V33H14Z',
+  filter:'M8 4H36V10H8ZM8 34H36V40H8ZM11 13H16V31H11ZM19 13H25V31H19ZM28 13H33V31H28Z',
+  drop:'M4 3H20V40H4ZM7 6H17V37H7ZM24 3H40V40H24ZM27 6H37V37H27ZM12 26A4 4 0 1 0 12.1 26ZM32 11A4 4 0 1 0 32.1 11Z',
+  panel:'M14 13H30V31H14ZM2 7H12V37H2ZM32 7H42V37H32ZM20 3H24V11H20ZM20 33H24V41H20Z',
+  earth:'M3 34Q22 9 41 34L36 38Q22 20 8 38ZM14 3A7 7 0 1 0 14.1 3ZM31 4L33 9L38 11L33 13L31 18L29 13L24 11L29 9Z'
+};
+const ground=[
+  ['weather','雲與風速','氣象台',0,'cloud'],
+  ['missionBoard','慣性與最高點','航線台',0,'rocket'],
+  ['tracking','圓軌道速度','追蹤台',0,'orbit','missionBoard'],
+  ['crewSeal','通訊往返時間','太空衣架',1,'radio'],
+  ['crewWindow','看得多遠','返回艙剖面',2,'window'],
+  ['studyThrust','推力與重量','發射場',3,'flame'],
+  ['recovery','重心與穩定','回收腳',4,'legs']
+];
+const orbit=[
+  ['hatch','艙壓平衡','對接口','gauge'],
+  ['air','二氧化碳過濾','空氣處理機','filter'],
+  ['microgravity','一起自由落下','微重力實驗艙','drop'],
+  ['power','太陽能發電','配電盤','panel'],
+  ['observation','地球的弧度','觀景艙','earth']
+];
+const concepts=[
+  ...stops.map(([place,source],i)=>({
+    id:actions[place],source,place,area:0,name:['電子的落點','連續的邊','電能的旅程'][i],icon:['slits','loop','lamp'][i],
+    point:place==='power-hall'?gridHall.world(...gridHall.entrances[place]):doors.find(d=>d.id===place).site.world(0,.24)
+  })),
+  ...ground.map(([id,name,source,stop,icon,needs],desk)=>({
+    id,name,source,area:1,place:'spaceport',stop,icon,needs,desk:stop===0?desk:undefined,
+    point:spaceCentre.world(...portStops[stop].slice(1))
+  })),
+  ...orbit.map(([id,name,source,icon])=>({id,name,source,area:2,icon,place:'spaceport'}))
+];
+const key='knowledge-island:wishes:1';
+const wishes=new Set();
+function stored(){
+  try{
+    wishes.clear();
+    const ids=JSON.parse(localStorage.getItem(key)||'[]');
+    for(const item of concepts)if(ids.includes(item.id))wishes.add(item.id);
+    return true;
+  }catch{return false;}
+}
+let persistent=stored();
+
+function distance(goal,pose,deck){
+  if(deck){
+    if(goal.area!==2)return Infinity;
+    let [x,z]=deck,length=0;
+    for(const [a,b] of deckPath(deckPlan,x,z,goal.id)){
+      length+=Math.hypot(a-x,b-z);x=a;z=b;
+    }
+    return length;
+  }
+  if(goal.area===2)return Infinity;
+  if(goal.place===pose.room)return 0;
+  const {x,z}=pose.room&&doors.some(d=>d.id===pose.room)?outsideDoor(pose.room):pose;
+  return Math.hypot(x-goal.point[0],z-goal.point[1]);
+}
+
+export function nearby(pose,deck,has=learned){
+  return concepts.filter(row=>!has(row.id)&&(!row.needs||has(row.needs))&&Number.isFinite(distance(row,pose,deck)))
+    .sort((a,b)=>distance(a,pose,deck)-distance(b,pose,deck)).slice(0,5);
+}
+
+function choose(row,{visitPlace,engine,afterLanding,expansion,state},station){
+  if(station){
+    station.dispatchEvent(new CustomEvent('island-priority',{detail:row.id}));
+    return;
+  }
+  if(row.area!==1||!engine){visitPlace(row.place,true);return;}
+  const opener=document.getElementById('building-use');
+  const id=row.stop===0?'missionBoard':row.id;
+  function operate(){
+    if(opener.hidden||opener.dataset.equipment!==id)return;
+    const panel=document.querySelector('.port-bench');
+    if(!panel){expansion.openAtFixture(id,opener,row.desk);return;}
+    // All three desks share the same control room and workbench.
+    panel.querySelector('[data-kse="back"]')?.click();
+    panel.querySelector('[data-desk="'+row.id+'"]')?.click();
+    panel.querySelector('[data-kse="run"]')?.focus({preventScroll:true});
+  }
+  function walk(){
+    return engine.toStation('spaceport',row.stop,()=>queueMicrotask(operate),true);
+  }
+  if(state.district==='spaceport'&&!state.arriving&&!state.roomUnavailable){
+    expansion.closeMenu();
+    if(!opener.hidden&&opener.dataset.equipment===id){operate();return;}
+    if(walk())return;
+  }
+  visitPlace('spaceport',true);
+  afterLanding(s=>{
+    if(s.district==='spaceport'&&!s.roomUnavailable&&!s.arriving)walk();
+  });
+}
+
+export function openPassport(options){
+  const {engine,state}=options;
+  const station=document.querySelector('.station-tour[data-position]');
+  const deck=station?.dataset.position.split(',').map(Number);
+  const transit=!deck&&(document.querySelector('#mission')||state.rail?.aboard||state.shuttle?.aboard||
+    document.querySelector('#viewer.city-studying'));
+  const p=engine?.snapshot();
+  const pose=p?.mode==='walk'?p:plazaStart;
+  if(persistent)persistent=stored();
+  const dialog=document.createElement('dialog');
+  dialog.className='island-passport';
+  dialog.setAttribute('aria-labelledby','passport-title');
+  dialog.innerHTML=`<style>${css}</style>
+    <header><div><small>知識島嶼　／　${station?'站內':'探索'}</small><h2 id="passport-title">學習護照</h2></div>
+    <button type="button" class="pp-close" autofocus>關閉</button></header>
+    <div class="pp-tabs" role="group" aria-label="篩選學習目標">
+      <button type="button">現在去得到</button><button type="button">分區</button><button type="button">想學清單</button>
+    </div>
+    <div class="pp-regions" role="group" aria-label="選擇區域" hidden></div>
+    <p class="pp-note" role="status"></p><div class="pp-list"></div>
+    <footer>剪影代表還沒完成。完成記號和收藏只存於此瀏覽器。</footer>`;
+  const q=s=>dialog.querySelector(s);
+  const tabs=[...dialog.querySelectorAll('.pp-tabs button')],box=q('.pp-list');
+  let tab=0,area=station?2:state.district==='spaceport'?1:0;
+  function make(parent,text,fn){
+    const button=document.createElement('button');
+    button.type='button';button.textContent=text;button.onclick=fn;
+    parent.append(button);return button;
+  }
+  const zones=regions.map((label,i)=>{
+    const all=concepts.filter(g=>g.area===i);
+    return make(q('.pp-regions'),label+' '+all.filter(g=>learned(g.id)).length+'/'+all.length,()=>{area=i;render();});
+  });
+  function render(){
+    tabs.forEach((el,i)=>el.setAttribute('aria-pressed',String(tab===i)));
+    zones.forEach((el,i)=>el.setAttribute('aria-pressed',String(area===i)));
+    q('.pp-regions').hidden=tab!==1;
+    const rows=tab?concepts.filter(g=>tab===2?wishes.has(g.id):g.area===area):transit?[]:nearby(pose,deck);
+    q('.pp-note').textContent=tab===2?'可隨時按星號取消收藏。':tab===1?'完成操作才會留下記號。':
+      transit?'旅程途中可以先收藏，進站或下車後再選目標。':
+      station?'依艙內步行距離排列，已排除完成項目。':'依先備操作與直線距離，最多推薦五項。';
+    box.replaceChildren();box.scrollTop=0;
+    if(!rows.length){
+      const empty=document.createElement('p');
+      empty.textContent=tab===2?'還沒有收藏。按下目標旁的星號，就能在這裡找到它。':
+        transit?'切到「分區」查看各站。':station?'站內五項都完成了。':'附近任務已完成。可從分區查看太空站。';
+      box.append(empty);
+    }
+    for(const goal of rows){
+      const {name,id,icon,source}=goal,done=learned(id);
+      const distanceHere=distance(goal,pose,deck);
+      const here=Number.isFinite(distanceHere)&&!transit;
+      const item=document.createElement('article');
+      item.dataset.concept=id;item.toggleAttribute('data-earned',done);
+      item.innerHTML=`<span class="pp-stamp" aria-hidden="true"><svg viewBox="0 0 44 44"><path fill-rule="evenodd" fill="currentColor" d="${symbols[icon]}"/></svg></span>
+        <div><strong>${done?'✓ ':''}${name}</strong><small>${regions[goal.area]} · ${goal.stop===0?'控制室／':''}${source}</small></div>`;
+      const pending=goal.needs&&!learned(goal.needs);
+      const meta=document.createElement('small');
+      if(pending)meta.textContent='建議先到航線台推算高度';
+      else if(here)meta.textContent=distanceHere<.6?'就在這裡':(deck?'步行約 ':'直距約 ')+Math.ceil(distanceHere)+' m';
+      else meta.textContent=goal.area===2?'從太空中心登艙，停靠後進站':'返回島上後可前往';
+      item.querySelector('div').append(meta);
+      const star=make(item,'',()=>{
+        if(wishes.has(id))wishes.delete(id);else wishes.add(id);
+        try{localStorage.setItem(key,JSON.stringify([...wishes]));}catch{persistent=false;}
+        if(tab===2){
+          const next=item.nextElementSibling||item.previousElementSibling;
+          if(next){item.remove();next.querySelector('.pp-star').focus();}
+          else{render();tabs[2].focus();}
+        }else adjust();
+        storageNote();
+      });
+      star.className='pp-star';
+      function adjust(){
+        const yes=wishes.has(id);
+        star.textContent=yes?'★':'☆';
+        star.setAttribute('aria-label',(yes?'取消收藏':'收藏')+name);
+        star.setAttribute('aria-pressed',String(yes));
+      }
+      adjust();
+      if(here&&!(station&&done)){
+        const label=station?'引導':goal.area===1&&distanceHere<.6?'操作':'前往';
+        const go=make(item,label,()=>{
+          dialog.close();choose(goal,options,station);
+        });
+        go.className='pp-go';go.setAttribute('aria-label',go.textContent+source+' · '+name);
+      }
+      box.append(item);
+    }
+  }
+  function storageNote(){
+    if(!persistent)q('footer').textContent='無法存入瀏覽器，僅保留本頁紀錄。';
+  }
+  q('.pp-close').onclick=()=>dialog.close();
+  tabs.forEach((b,i)=>b.onclick=()=>{tab=i;render();});
+  dialog.addEventListener('keydown',e=>e.stopPropagation());
+  dialog.addEventListener('close',()=>dialog.remove(),{once:true});
+  document.getElementById('city-scene').append(dialog);
+  render();storageNote();dialog.showModal();
+}
+
+const css=`
+#city-scene .island-passport{
+  position:fixed;inset:0;padding:0;margin:auto;box-sizing:border-box;
+  width:min(510px,96vw);max-width:96vw;height:min(715px,93dvh);max-height:93dvh;
+  border:0;border-radius:19px;overflow:hidden;color:#153a36;
+  background:#faf9f0;font:500 15px/1.42 system-ui,sans-serif;box-shadow:0 22px 82px #001a245c
+}
+.island-passport[open]{display:flex;flex-direction:column}
+.island-passport::backdrop{background:#00192283}
+.island-passport *{box-sizing:border-box}
+.island-passport header,.island-passport .pp-tabs,.island-passport .pp-regions{display:flex;align-items:center;gap:6px}
+.island-passport header{padding:14px 18px 13px;justify-content:space-between;color:white;background:#123c39}
+.island-passport header small{letter-spacing:.1em;color:#92e9c8;font-size:12px}
+.island-passport h2{font:780 25px/1.3 system-ui;margin:0;color:white}
+.island-passport button{
+  font:700 14px/1.2 system-ui;min-width:44px;min-height:44px;cursor:pointer;border-radius:9px;
+  color:#133d36;background:#f9faf1;border:1px solid #99b5a8;padding:5px 10px
+}
+.island-passport button:focus-visible{outline:3px solid #db8221;outline-offset:-3px}
+.island-passport button:hover{box-shadow:inset 0 0 0 2px #deb46a}
+.island-passport .pp-tabs,.island-passport .pp-regions{padding:12px 13px 0}
+.island-passport .pp-regions{padding-top:5px}
+.island-passport .pp-regions[hidden]{display:none}
+.island-passport :is(.pp-tabs,.pp-regions) button{flex:1;white-space:nowrap;padding:5px}
+.island-passport .pp-tabs button[aria-pressed=true],.island-passport .pp-go{background:#16594e;color:white;border-color:transparent}
+.island-passport .pp-regions button[aria-pressed=true]{color:#0a483e;background:#d2efe2;border-color:#166454}
+.island-passport .pp-note{margin:0;padding:9px 16px;color:#3b5b53;font-size:13px}
+.island-passport .pp-list{padding:0 13px 10px;flex:1;overflow:auto;overscroll-behavior:contain}
+.island-passport .pp-list article{
+  display:flex;align-items:center;gap:8px;background:#fffef9;margin:0 0 8px;
+  border:1px solid #d7e0d8;border-radius:13px;padding:10px;min-height:85px
+}
+.island-passport article div{flex:1;min-width:0}
+.island-passport article strong{display:block;font:750 16px/1.42 system-ui;color:#133f39}
+.island-passport article small{display:block;font-size:13px;color:#48635b}
+.island-passport article small:last-child{color:#895018}
+.island-passport .pp-stamp{
+  display:grid;place-items:center;background:#dae4df;color:#47675f;flex:none;
+  width:49px;height:55px;border:1px dashed #6b8d80;border-radius:50% 50% 9px 9px
+}
+.island-passport .pp-stamp svg{width:77%;height:77%}
+.island-passport [data-earned] .pp-stamp{background:#0f564a;color:#ffe29c;box-shadow:inset 0 0 0 3px #0f564a,inset 0 0 0 4px #f5c375;border:0}
+.island-passport .pp-star{background:transparent;border:0;padding:0;color:#48635b;font-size:26px}
+.island-passport .pp-star[aria-pressed=true]{color:#a15a08;background:#fff0bf}
+.island-passport footer{color:#456158;border-top:1px solid #d3e0d3;margin:0;padding:11px 16px;font-size:12px}
+@media(max-width:420px){
+ .island-passport :is(.pp-tabs,.pp-regions){padding-inline:8px;gap:4px}
+ .island-passport :is(.pp-tabs,.pp-regions) button{font-size:13px;padding:3px}
+ .island-passport .pp-list{padding-inline:8px}
+ .island-passport .pp-list article{padding:8px 6px;gap:4px}
+ .island-passport .pp-stamp{width:40px;height:48px}
+ .island-passport .pp-go{padding:5px 7px}
+ .island-passport article small{font-size:12px}
+ .island-passport article strong{font-size:15px}
+}
+@media(max-height:560px){
+ .island-passport header{padding:4px 9px}
+ .island-passport :is(footer,header small){display:none}
+ .island-passport :is(.pp-tabs,.pp-regions){padding-top:5px}
+ .island-passport .pp-note{padding-block:4px}
+}
+`;

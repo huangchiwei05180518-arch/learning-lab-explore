@@ -139,6 +139,24 @@ let engine=null,state={mode:'overview',hall:'plaza',near:null}, activeExhibit=''
 // Leave the outdoor plan out of the plaza, transport and launch downloads.
 let trailRequest;
 const lesson={power:new Set(),stage:-1,hits:0,comparison:null};
+let whenReady,openingTool=false;
+document.addEventListener('click',async event=>{
+  const button=event.target.closest('[data-passport]');
+  if(!button||openingTool)return;
+  openingTool=true;
+  button.setAttribute('aria-busy','true');
+  try{
+    const {openPassport}=await import('./passport.js');
+    openPassport({engine,expansion,visitPlace,button,state,afterLanding(fn){
+      if(state.arriving)whenReady=fn;
+      else fn(state);
+    }});
+  }catch(error){
+    button.textContent='重試護照';console.warn(error);
+  }finally{
+    openingTool=false;button.removeAttribute('aria-busy');
+  }
+},true);
 function startTrail(){
   if(focused||trailRequest)return;
   trailRequest=import('./island-trail.js').then(({mountTrail})=>{
@@ -197,6 +215,7 @@ returnToEntry.addEventListener('click',()=>{
 function showState(next){
   const departing=next.path&&!state.path;
   state=next;
+  if(whenReady&&!next.arriving){const fn=whenReady;whenReady=null;queueMicrotask(()=>fn(state));}
   if(next.mode==='walk'&&(next.power||next.inRoom==='physics'||next.inRoom==='museum'||next.door))startTrail();
   // A direct experiment link can start before the lab's lazy shell arrives.
   // Hand the reader the same article fallback if that separate request fails.
@@ -385,7 +404,7 @@ window.addEventListener('popstate',()=>{
 });
 function go(id,fromDirectory=false){
   if(state.rail?.aboard||state.shuttle?.aboard)return;
-  interacted=true;queuedPhysics=false;
+  whenReady=null;interacted=true;queuedPhysics=false;
   expansion.closeMenu?.();
   expansion.leave();
   if(cameraMode)exitLab(false);
