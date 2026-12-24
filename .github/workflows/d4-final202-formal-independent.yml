@@ -1,0 +1,43 @@
+name: D4 final 202 independent public QA
+on:
+  push:
+    branches: ['dot-d4-final202-formal-independent-20261224']
+permissions:
+  contents: read
+jobs:
+  public:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 4c4fdd589a39c2fbdb1c37c922f353b024039f97
+          persist-credentials: false
+      - name: Exact public files
+        run: |
+          set -eu
+          base=https://huangchiwei05180518-arch.github.io/learning-lab-explore
+          for f in content-catalog.js unified-search-data.js index.html knowledge-article-index.js mountain-bands-data.js explore.html concept-probability-density.html concept-expectation-value.html concept-diagram-data.js knowledge-card-data.js quantum-graph-data.js series-moon.html series-quantum.html series-mars.html universe.html articles.html unified-search.js ecosystem-freshwater-story.html ecology-profile.html quantum.html quantum-interference.html quantum-double-slit.html article-card-return.js; do
+            curl --retry 2 -fsSL "$base/$f?qa=4c4fdd58" -o /tmp/public-file
+            cmp "$f" /tmp/public-file
+            echo "$f $(git hash-object "$f") exact"
+          done
+      - uses: actions/checkout@v4
+        with:
+          ref: 781f9428cf33b86a403f8650736eabc9caf8a04c
+          persist-credentials: false
+          sparse-checkout: checks/island/d4-final202-formal.mjs
+          sparse-checkout-cone-mode: false
+          path: qa-harness
+      - run: |
+          npm install --prefix "$RUNNER_TEMP/route-qa" --no-save playwright@1.55.0
+          ln -s "$RUNNER_TEMP/route-qa/node_modules" "$GITHUB_WORKSPACE/node_modules"
+          export CHROMIUM_PATH="$(command -v google-chrome || command -v chromium)"
+          test -x "$CHROMIUM_PATH"
+          export QA_WIDTH=390
+          node qa-harness/checks/island/d4-final202-formal.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: final202-formal390
+          path: out/
