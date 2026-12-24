@@ -1,0 +1,38 @@
+name: D4 official three article scene round trips
+on:
+  push:
+    branches: ['dot-d4-scene-loop-formal-20261224']
+permissions:
+  contents: read
+jobs:
+  verify:
+    strategy:
+      fail-fast: false
+      matrix:
+        width: [1363,390]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: bd3b13a49b2b87e50974ceb1e0c08c792942db6c
+          persist-credentials: false
+          sparse-checkout: checks/island/d4-scene-loop-formal.mjs
+          sparse-checkout-cone-mode: false
+      - name: Browser and CJK fonts
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq fonts-noto-cjk
+          npm install --prefix "$RUNNER_TEMP/route-qa" --no-save playwright@1.55.0
+          ln -s "$RUNNER_TEMP/route-qa/node_modules" "$GITHUB_WORKSPACE/node_modules"
+      - name: Actual official Pages article and scene clicks
+        env:
+          WIDTH: ${{ matrix.width }}
+        run: |
+          export CHROMIUM_PATH="$(command -v google-chrome || command -v chromium)"
+          node checks/island/d4-scene-loop-formal.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: d4-scene-loop-${{ matrix.width }}
+          path: d4-scene-loop/
