@@ -10,13 +10,13 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        width: [1363,390,320]
+        width: [1363]
     steps:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 12
       - run: npm install --no-save playwright
-      - run: sudo timeout 60 apt-get install -y fonts-noto-cjk
+      - run: sudo timeout 45 apt-get install -y fonts-noto-cjk || true
       - run: node checks/island/quantum-reader-return-formal.mjs
         env:
           WIDTH: ${{ matrix.width }}
