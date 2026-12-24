@@ -36,7 +36,7 @@
   window.addEventListener('hashchange',()=>reveal(originalTarget(location.hash)));
   window.addEventListener('pageshow',()=>{if(originalContext())reader.open=true;reveal(originalTarget(location.hash));});
   const steps={
-    push:{label:'食道・只是移動',nodes:['mouth','esophagus'],text:'口腔咀嚼、唾液開始分解澱粉；食道後方收縮、前方放鬆，把食團推到胃。食道不是主要消化位置。'},
+    push:{label:'食道・只是移動',nodes:['mouth','esophagus'],text:'口腔咀嚼、唾液開始分解澱粉；食道以蠕動推進：後方收縮、前方放鬆，把食團送到胃。食道不是主要消化位置。'},
     mix:{label:'胃・讓食物變成食糜',nodes:['stomach'],text:'胃攪拌食物，胃酸和酵素開始處理蛋白質，食糜分批進十二指腸。'},
     absorb:{label:'小腸・消化與吸收',nodes:['duodenum','secretions','small','absorption'],text:'膽囊送膽汁、胰臟送胰液入十二指腸。膽汁助脂肪分散，不是酵素；胰液有酵素。消化後的葡萄糖穿過小腸上皮進微血管。'},
     water:{label:'大腸・回收剩餘水分',nodes:['large','exit'],text:'小腸已吸收大部分養分，也吸收水；大腸再回收部分水與鹽，剩餘內容物經直腸、肛門排出。'}
