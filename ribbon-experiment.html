@@ -11,7 +11,7 @@
 <link rel="stylesheet" href="/learning-lab-explore/experiment-embed.css?v=1"><script src="/learning-lab-explore/experiment-embed.js?v=1" defer></script></head>
 <body>
 <main class="ribbon-lab">
-<header><div><p>互動知識實驗室</p><h1>《迴帶》｜莫比烏斯帶</h1></div><a href="articles.html?content=experiment#search" data-experiment-search-return>回實驗列表</a></header>
+<header><div><p>互動知識實驗室</p><h1>《迴帶》｜莫比烏斯帶</h1></div><nav aria-label="展品導覽" style="display:flex;flex-wrap:wrap;gap:.7rem"><a href="knowledge-city.html?exhibit=museum-ribbon">回島上博物館的《迴帶》</a><a href="articles.html?content=experiment#search" data-experiment-search-return>回實驗列表</a></nav></header>
 <div class="ribbon-work">
 <figure class="ribbon-model">
 <div id="ribbon-lab-stage" class="ribbon-stage" hidden>
@@ -23,10 +23,12 @@
 <figcaption>想像把紙帶的一端扭半圈，再把兩端接起來（莫比烏斯帶）。白環是起點，青色點沿著邊走。</figcaption>
 </figure>
 <section class="ribbon-action" aria-label="模型操作">
+<p>學習目標：比較沿邊走一圈與兩圈的停點，推斷這條帶子有幾條邊。</p>
 <p>繞環身一圈，圓點會回到白環嗎？先猜，再讓它走。</p>
 <button id="ribbon-lab-advance" type="button" class="ribbon-trace-action" hidden>沿邊走一圈</button>
 <p id="ribbon-lab-status" class="ribbon-trace-status" role="status">正在準備 3D 模型…</p>
 <label id="ribbon-lab-angle-label" hidden>轉動模型 <input id="ribbon-lab-angle" type="range" min="-180" max="180" step="5" value="0"></label>
+<details style="margin-top:.8rem"><summary>看結論與來源</summary><p>沿邊繞環身一圈，會到達起點的相對側。再走一圈才回到起點：這表示扭半圈接起的莫比烏斯帶只有一條連續邊界。</p><p>這是理想紙帶的幾何示意，並非實體雕塑的測量；觀察的是邊，不是沿中心線走。</p><p><a href="https://mathworld.wolfram.com/MoebiusStrip.html" target="_blank" rel="noopener noreferrer">來源：Wolfram MathWorld — Möbius Strip</a></p></details>
 </section>
 </div>
 </main>
