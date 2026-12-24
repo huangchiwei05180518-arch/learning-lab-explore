@@ -16,6 +16,7 @@
   <script src="knowledge-card-data.js" defer></script>
   <script src="content-route-data.js" defer></script><script src="article-card-return.js?v=4" defer></script>
   <script src="ecology-reading-context.js?v=return-base-1" defer></script>
+<link rel="stylesheet" href="lake-waterline-diagram.css?v=1">
 </head>
 <body class="continuous-article reader-rail-pilot" data-reading-mode="scroll" data-article-layout>
   <header class="article-header">
@@ -29,6 +30,44 @@
     <!-- article-classification:start --><nav class="article-classification" aria-label="文章分類" data-reading-article="ecosystem-lake-waterline.html">
       <a href="articles.html?topic=ecology">生態</a>
     </nav><!-- article-classification:end -->
+<div class="lake-line-diagram" id="lake-line-diagram" aria-labelledby="ll-title">
+  <p class="ll-kicker">湖泊與池塘 · 互動水線</p><h1 id="ll-title">水線改變，葉子會露出來嗎？</h1>
+  <p class="ll-lead">先找葉從哪裡長出，再比葉尖和水面。切換水位，看同一叢葉的變化。</p>
+  <div class="ll-controls" role="group" aria-label="切換示意水位"><button type="button" data-ll-state="high" aria-pressed="true">較高水位</button><button type="button" data-ll-state="low" aria-pressed="false">較低水位</button></div>
+  <svg class="ll-scene" data-water="high" viewBox="0 0 360 230" role="img" aria-labelledby="ll-svg-title ll-svg-desc">
+    <title id="ll-svg-title">同一湖岸的兩種示意水位與葉的位置</title><desc id="ll-svg-desc">香蒲長葉挺出水面；臺灣水韭細葉從濕泥基部伸出，高水位時整叢在水裡，水位較低時葉尖可能露出。一片無特定物種的浮葉停留在水面。圖示不代表同一地點的實測。</desc>
+    <rect width="360" height="230" rx="13" fill="#edf6ed"/>
+    <rect class="ll-high-water" x="0" y="101" width="360" height="129" fill="#8acbd9" opacity=".78"/>
+    <rect class="ll-low-water" x="0" y="154" width="360" height="76" fill="#8acbd9" opacity=".78"/>
+    <path d="M0 138Q33 137 59 168Q100 194 152 192Q228 210 360 198V230H0Z" fill="#9b7959" stroke="#71523b" stroke-width="1.5"/>
+    <path d="M0 141Q33 140 59 171Q100 197 152 195Q228 213 360 201" fill="none" stroke="#c2a378" stroke-width="4"/>
+    <g aria-hidden="true" stroke="#498454" stroke-width="5" stroke-linecap="round" fill="none">
+      <path d="M70 181Q66 104 47 48M70 181Q77 105 101 55M70 181Q67 88 79 35M70 181Q53 117 33 89"/>
+      <path d="M69 178L60 57" stroke="#796447" stroke-width="3"/><path d="M60 54L59 34" stroke="#9b633b" stroke-width="9"/>
+      <g stroke-width="3.5"><path d="M203 199Q190 171 180 137M203 199Q201 165 203 130M203 199Q216 164 222 139M203 199Q229 178 239 147M203 199Q183 180 174 157"/></g>
+    </g>
+    <path class="ll-high-front" d="M0 101H360V198Q228 210 152 192Q100 194 59 168Q33 137 0 138Z" fill="#60bcd0" opacity=".28"/>
+    <path class="ll-low-front" d="M47 154H360V198Q228 210 152 192Q100 194 59 168Z" fill="#60bcd0" opacity=".28"/>
+    <g class="ll-high-float" aria-hidden="true"><ellipse cx="294" cy="101" rx="23" ry="5" fill="#468653" stroke="#275e39" stroke-width="1.5"/></g>
+    <g class="ll-low-float" aria-hidden="true"><ellipse cx="294" cy="154" rx="23" ry="5" fill="#468653" stroke="#275e39" stroke-width="1.5"/></g>
+    <g font-size="13" fill="#225465" font-weight="800">
+      <path d="M0 101H360" stroke="#357d8d" stroke-width="1.6" stroke-dasharray="6 4"/><text x="354" y="94" text-anchor="end">示意較高水線</text>
+      <path d="M0 154H360" stroke="#357d8d" stroke-width="1.6" stroke-dasharray="6 4"/><text x="354" y="147" text-anchor="end">示意較低水線</text>
+    </g>
+    <g font-size="13" fill="#214a3d" font-weight="800">
+      <rect x="8" y="10" width="101" height="24" rx="5" fill="#fffef5"/><text x="58" y="26" text-anchor="middle">香蒲｜挺水葉</text>
+      <path d="M58 34L60 47" fill="none" stroke="#325c45" stroke-width="1.5"/>
+      <rect x="120" y="107" width="116" height="24" rx="5" fill="#fffef5"/><text x="178" y="123" text-anchor="middle">臺灣水韭細葉</text><path d="M203 131L203 136" fill="none" stroke="#325c45" stroke-width="1.5"/>
+      <rect x="253" y="8" width="99" height="24" rx="5" fill="#fffef5"/><text x="302" y="24" text-anchor="middle">一般浮葉示意</text>
+      <path class="ll-high-float" d="M302 32L294 96" fill="none" stroke="#325c45" stroke-width="1.5" stroke-dasharray="4 3"/><path class="ll-low-float" d="M302 32L294 149" fill="none" stroke="#325c45" stroke-width="1.5" stroke-dasharray="4 3"/>
+      <text x="12" y="214" fill="#fff8e7" font-size="14">濕泥／底泥</text>
+    </g>
+  </svg>
+  <p class="ll-current" aria-live="polite" aria-atomic="true"><strong id="ll-current-label">較高水位：</strong><span id="ll-current-text">水韭整叢細葉在水下；香蒲長葉仍伸出水面。</span></p>
+  <div class="ll-facts"><div><h2>香蒲</h2><p>長葉從淺水或濕泥挺出水面。</p><a href="#check-evidence">原香蒲實照 ↗</a></div><div><h2>臺灣水韭</h2><p id="ll-quillwort">細葉成叢長出，較高水位可以整叢沉水。</p><a href="#read-waterline">原水韭實照 ↗</a></div><div><h2>一般浮葉</h2><p>示意浮葉在水面，不指定物種。</p><a href="#lake-opening">原湖景 ↗</a></div></div>
+  <p class="ll-note">比較示意，非同一地點實測或鑑種。若照片看不清水底，只能記「看不清水下的葉」，不能直接判定物種。<a href="#sources">資料來源</a></p>
+</div>
+<details class="lake-original" id="lake-original" open><summary>展開原教材、實照、目錄與來源</summary>
     <section class="story-section" id="lake-opening">
       <h1>湖泊與池塘：沿著水面線找生物</h1>
       <p>從岸上觀察湖泊時，先找水面和岸邊交會的位置。沿著這條線，把眼前的景物分成露出水面的、浮在水面的，以及需要往水裡看才能找到的。這個方法能幫你分清哪些線索已經看見，哪些還要換觀察角度。</p>
@@ -69,6 +108,7 @@
         </ul>
       </details>
     </section>
+</details><script src="lake-waterline-diagram.js?v=1"></script>
     <footer class="article-footer">
       <!-- article-more:start --><aside class="article-more" id="article-more" aria-label="閱讀與探索">
         <section><h2>相關生態閱讀</h2><ul><li><div class="reading-progress-card" data-recommendation-article="ecosystem-freshwater-story.html"><a class="article-recommendation-link" href="ecosystem-freshwater-story.html" id="recommend-ecosystem-freshwater-story" data-reading-recommendation>
