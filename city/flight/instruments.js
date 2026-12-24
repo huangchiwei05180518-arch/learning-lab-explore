@@ -16,6 +16,19 @@ const text=(node,value)=>{if(node.textContent!==value)node.textContent=value;};
 const opacity=(node,value)=>{
   if(node.opacity!==value){node.opacity=value;node.style.opacity=value.toFixed(3);}
 };
+const flatNotes={
+  '登艙電梯':'這段示意前往乘員艙的步行與登艙時間。',
+  '已登艙':'乘員已就位，可以開始倒數。',
+  '發射倒數':'登艙結束後，棧橋收回，接著進入升空。',
+  '離開發射場':'留意高度表開始增加，代表飛船已離開地面。',
+  '穿過雲層':'水滴和冰晶會將陽光向各方散射，使雲層看起來亮白。',
+  '第一節分離':'這段示意第一節分離後，乘員艙繼續上升。',
+  '地球的弧線':'高度提高，能看到更遠的地平線；大氣集中在地球表面附近。',
+  '尋找太空站':'高度逐漸接近 400 公里，準備進入停靠航段。',
+  '已停靠':'可選「進入太空站參觀」開啟文字導覽與實驗，或選「到觀景窗」。',
+  '走向觀景窗':'即將進入地球地平線的平面示意。',
+  '太空站觀景窗':'比較示意中的水平參考線與彎曲地球邊緣。'
+};
 const svgName='http://www.w3.org/2000/svg';
 function cupola(){
   // Six angled panes around an unobstructed centre, drawn over the same
@@ -156,7 +169,7 @@ export function instruments({viewport,controls,makeButton},actions,assets){
       if(progress.getAttribute('aria-valuenow')!==percent)progress.setAttribute('aria-valuenow',percent);
       fill.style.transform='scaleX('+portion.toFixed(4)+')';
     }
-    text(title,v.label);text(sentence,v.note);
+    text(title,v.label);text(sentence,flat?(flatNotes[v.label]||v.note):v.note);
     text(hint,flat?'3D 暫時無法顯示，以下為平面示意。':
       atWindow?(looked?'按「對準地平線」回正':'可換乘登月艇飛向月球，或直接返航'):
       done?'任務結束':t===READY?'準備好後按「開始倒數」':t>=0&&!home?'拖曳轉動視角 · 尺寸為示意':'');
