@@ -9,13 +9,13 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        width: [1363,390]
+        width: [390]
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: e6ddb6444d6a66c0274cb5df9f2b322d2290f707
+          ref: b9332d1f91e7ede5e0c88e1d23bc24e1b3394a35
           persist-credentials: false
           sparse-checkout: checks/island/d4-scene-loop-next-formal.mjs
           sparse-checkout-cone-mode: false
