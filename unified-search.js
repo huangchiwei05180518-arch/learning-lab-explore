@@ -235,11 +235,15 @@ function appendPreview(item,li,meta,useThumbnail=false){
   }
   img.alt='';
   img.loading='lazy';
-  // Keep the existing image box and card link when these experiment covers fail.
-  if(item.type==='experiment'&&['city-museum-ribbon','city-museum-shadow','city-wafer-line'].includes(item.id)){
+  // C4: limit messages to verified preview positions. Keep original dimensions and links.
+  const previewFailure=
+    item.type==='experiment'&&['city-museum-ribbon','city-museum-shadow','city-wafer-line','qiaotou-sugar-press'].includes(item.id)?'仍可開啟實驗':
+    item.type==='article'&&item.href==='human-circulation.html'&&item.src==='assets/human/red-blood-cells.webp'?'仍可閱讀文章':
+    item.type==='concept'&&item.id==='math-probability-density'?'仍可查看觀念':null;
+  if(previewFailure){
     img.addEventListener('error',()=>{
       art.classList.add('preview-failed');
-      const message=el('span','preview-unavailable','預覽載入失敗，仍可開啟實驗');
+      const message=el('span','preview-unavailable','預覽載入失敗，'+previewFailure);
       message.setAttribute('role','status');
       art.append(message);
     },{once:true});
