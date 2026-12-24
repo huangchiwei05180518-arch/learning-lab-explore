@@ -1,0 +1,43 @@
+name: D4 five articles generation proof
+on:
+  push:
+    branches: [dot-d4-three-articles-author-qa-20261224]
+permissions:
+  contents: read
+jobs:
+  generate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 79b85f805f712b179a98577b5b9d98d3b12e0c03
+          persist-credentials: false
+      - name: Verify canonical records and unchanged bytes
+        run: |
+          test "$(git rev-parse HEAD)" = "79b85f805f712b179a98577b5b9d98d3b12e0c03"
+          node tools/generate-d4-qiaotou-pilot.cjs --check
+          node tools/generate-d4-qiaotou-pilot.cjs
+          node tools/generate-d4-qiaotou-pilot.cjs
+          git diff --exit-code
+          for p in content-catalog.js unified-search-data.js index.html knowledge-article-index.js; do echo "$p $(git hash-object "$p")"; done
+          node - <<'NODE'
+          const assert=require('node:assert/strict');
+          const fs=require('node:fs');
+          const g=require('./tools/generate-d4-qiaotou-pilot.cjs');
+          const source=JSON.parse(fs.readFileSync('data/d4-qiaotou-pilot.json'));
+          const inputs=['content-catalog.js','unified-search-data.js','index.html','knowledge-article-index.js'].map(p=>fs.readFileSync(p,'utf8'));
+          const {articles,...legacy}=source;
+          assert.deepEqual(g.generate(legacy,inputs),inputs);
+          assert.deepEqual(g.generate({...source,articles:articles.slice(0,2)},inputs),inputs);
+          for(const row of articles.slice(2)){
+            for(const field of ['name','summary','cover','href','thumb']){
+              const value=['name','summary'].includes(field)?'D4 proof & literal':field==='href'?'article-proof.html':'assets/proof.webp';
+              const next={...source,articles:articles.map(r=>r.id===row.id?{...r,[field]:value}:r)};
+              const out=g.generate(next,inputs);
+              assert.deepEqual(g.generate(source,out),inputs);
+              if(!row.homeFallback)assert.equal(out[2],inputs[2]);
+              console.log(row.id,field,'variants + restore PASS');
+            }
+          }
+          NODE
