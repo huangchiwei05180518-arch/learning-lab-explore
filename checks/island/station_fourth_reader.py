@@ -78,10 +78,10 @@ def station(browser,url,width,dest):
         press(p,deck.ACTION);p.locator(labs.key('run')).wait_for()
         screenshot(p,dest,'observation-reader')
         # Use the existing public visual comparison; do not verify engineering calculations.
-        for minute in ['0','45']:
+        for idx,minute in enumerate(['0','45'],1):
             p.locator(labs.key('minute')).fill(minute)
             press(p,'[data-pick="2"]');press(p,labs.key('run'))
-            p.locator(labs.key('verdict')).wait_for()
+            p.locator(labs.key('verdict')).wait_for();p.wait_for_function('n=>document.querySelectorAll("[data-kse=history] article").length===n',arg=idx)
         history=p.locator(labs.key('history'));history.scroll_into_view_if_needed()
         assert history.locator('article').count()==2
         screenshot(p,dest,'observation-photos')
