@@ -47,6 +47,13 @@ const skin=`
 .ki-station-exp .kse-fine{color:#bfd2e3;font-size:.95em}
 .ki-station-exp .kse-toolbar{gap:5px;display:flex;align-items:stretch;margin-top:6px}
 .ki-station-exp :is(.kse-log-button,.kse-reset){padding-inline:9px;white-space:nowrap}
+.kse-work,.ki-station-exp:has(.kse-work){display:flex;flex-direction:column;min-height:0;flex:1}
+.kse-scroll,.kse-work~.kse-log{overflow:auto;overscroll-behavior:contain;scroll-padding-block:6px;min-height:0;flex:1}
+.kse-work .kse-toolbar{flex:none;margin-top:4px}
+.kse-work .kse-result,.kse-work .kse-verdict{flex:none;line-height:1.38;margin:4px 0 0;padding:5px 8px}
+.kse-work .kse-verdict{color:white;background:#123248}
+.kse-work .kse-row{margin-block:6px}
+.kse-work .kse-control{margin:0}
 @media(hover:hover){.ki-station-exp button:hover{border-color:#fff;box-shadow:inset 0 0 0 1px #fff}}
 `;
 let uid=0;
@@ -78,7 +85,10 @@ export function bench(root,{id,name,defaults,question,picks,run,read,change,comp
   const controls=keyed(node('div',null,'controls'),'controls');
   const toolbar=node('div',null,'toolbar');
   const chart=node('div'),extra=node('div'),history=node('div',null,'history');
-  const scroller=root.closest('.station-card,.port-bench,.mission-drawer')||root;
+  // Keep the action, reading and explanation outside the independently
+  // scrollable settings. Articles and the Moon manual keep their own flow.
+  const docked=!!root.closest('.station-card,.port-bench');
+  const scroller=docked?node('div',null,'scroll'):root.closest('.mission-drawer')||root;
   function reveal(el){
     if(root.closest('details[data-compare]'))el.scrollIntoView({block:'nearest',behavior:'instant'});
     else scroller.scrollTop=0;
@@ -102,19 +112,27 @@ export function bench(root,{id,name,defaults,question,picks,run,read,change,comp
   },'reset'),'reset');
   const logButton=keyed(button('任務紀錄',()=>{
     stop();showLog(logBody);main.hidden=true;log.hidden=false;
-    reveal(back);back.focus({preventScroll:true});
+    if(docked)log.scrollTop=0;else reveal(back);
+    back.focus({preventScroll:true});
   },'log-button'),'log');
   const logBody=node('div');
   const back=keyed(button('回到設備',()=>{
     log.hidden=true;main.hidden=false;logBody.replaceChildren();
-    reveal(logButton);logButton.focus({preventScroll:true});
+    if(!docked)reveal(logButton);
+    logButton.focus({preventScroll:true});
   }),'back');
   log.hidden=true;log.append(back,logBody);
   toolbar.append(submit,reset,logButton);
   verdict.setAttribute('role','status');
   history.dataset.kse='history';
-  main.append(prompt,help,predictions,toolbar,verdict,result,chart,controls,history,extra);
-  if(inputsFirst)main.insertBefore(controls,predictions);
+  if(docked){
+    main.className='kse-work';
+    scroller.append(prompt,help,predictions,controls,chart,history,extra);
+    main.append(scroller,result,verdict,toolbar);
+  }else{
+    main.append(prompt,help,predictions,toolbar,verdict,result,chart,controls,history,extra);
+    if(inputsFirst)main.insertBefore(controls,predictions);
+  }
   root.append(style,main,log);
   function paint(){
     const sample=read(v);
@@ -161,6 +179,7 @@ export function bench(root,{id,name,defaults,question,picks,run,read,change,comp
     record(test,{setup,summary,verdict:note,snapshot,values:{...v}});
     photo?.take(test.runs);
     paint();snapshots();
+    if(docked)return;
     // Never scroll the whole page (or the viewer) to reveal feedback.
     // Keep the prediction and the explanation together on narrow decks.
     const bounds=scroller.getBoundingClientRect();

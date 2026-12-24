@@ -1,6 +1,7 @@
 // Keep station-tour.js usable as native ESM as well as the lazy bundle.
 export default `/* Included with the visitor deck, never with the island or launch pad. */
 .scene.flight-active:has(.station-tour) #city-study-controls{display:none}
+.scene.flight-active:has(.station-tour) #world{object-fit:fill}
 .station-tour{
   position:absolute;inset:0;z-index:3;overflow:hidden;pointer-events:none;
   container:deck / size;color:#f5fcff;outline:0;font:600 14px/1.38 system-ui,sans-serif;
@@ -15,6 +16,13 @@ export default `/* Included with the visitor deck, never with the island or laun
   background:linear-gradient(180deg,#00132748,transparent 12%,transparent 78%,#03132294);
 }
 .station-pan:active{cursor:grabbing}
+.station-door{
+  position:absolute;transform:translate(-50%,-50%);pointer-events:none;
+  background:#30200be6;border:1px solid #efbb68;color:#ffe4aa;
+  font-size:14px;line-height:1.35;padding:5px 9px;border-radius:7px;
+  white-space:nowrap;max-width:calc(100% - 6px)
+}
+.station-door::after{content:'';position:absolute;top:100%;left:50%;height:16px;border-left:2px solid #ffbe61}
 .station-tour .st-button{
   position:relative;cursor:pointer;pointer-events:auto;color:white;
   min-height:44px;min-width:44px;padding:7px 13px;line-height:1.24;
@@ -57,11 +65,10 @@ export default `/* Included with the visitor deck, never with the island or laun
   pointer-events:auto;position:absolute;right:var(--gap);bottom:var(--pad);
   max-height:calc(100% - 70px - var(--pad));width:min(400px,100% - var(--gap)*2);
   background:#0b2035fa;border:1px solid #65839f;border-radius:14px;
-  box-shadow:0 5px 30px #0005;overflow:auto;overscroll-behavior:contain;
-  scroll-padding-top:63px;user-select:text
+  display:flex;flex-direction:column;box-shadow:0 5px 30px #0005;overflow:hidden;user-select:text
 }
 .station-card-head{
-  position:sticky;top:0;display:flex;align-items:center;justify-content:space-between;
+  flex:none;display:flex;align-items:center;justify-content:space-between;
   padding:6px 10px;gap:8px;background:#0a1f33;z-index:1
 }
 .station-card-head strong{color:var(--accent);font-size:15px;letter-spacing:.04em}
@@ -70,7 +77,7 @@ export default `/* Included with the visitor deck, never with the island or laun
   white-space:nowrap;font-size:clamp(11px,3.3cqw,14px);font-variant-numeric:tabular-nums;
   background:#061a2af2;color:#cafff8;padding:4px 9px;border-radius:8px
 }
-.station-card-body{padding:2px 6px 6px}
+.station-card-body{display:flex;flex-direction:column;flex:1;min-height:0;padding:2px 6px 6px}
 .station-tour .ki-station-exp{padding:10px;font-size:14px}
 .station-tour .ki-station-exp h3{font-size:16px}
 .station-tour .ki-station-exp input{scroll-margin-bottom:10px}
@@ -103,7 +110,9 @@ export default `/* Included with the visitor deck, never with the island or laun
   .station-guide{font-size:12px}
 }
 @container deck (max-height:480px){
-  .station-place,.station-help{display:none}
+  .station-help{display:none}
+  .station-tour .station-place{position:absolute;bottom:calc(100% + 4px);left:0;max-width:95%;padding:4px 8px}
+  .station-place strong,.station-guide{font-size:12px}
   .station-foot{display:block;left:7px;right:7px;bottom:max(6px,env(safe-area-inset-bottom))}
   .station-navigation{display:flex;align-items:end;justify-content:space-between;flex-wrap:wrap-reverse}
   .station-movement{order:-1;width:285px;grid-template-columns:repeat(6,1fr);gap:4px}
@@ -125,11 +134,10 @@ export default `/* Included with the visitor deck, never with the island or laun
 @container deck (max-width:490px) and (max-height:480px){
   .station-navigation{flex-direction:column-reverse;align-items:center;gap:4px}
 }
-/* The same controls and diagram stay in the scrollable reader. Their
-   neighbouring 3D viewport shows the physical rig as the slider moves. */
+/* Keep the working equipment in the viewport above or beside the controls. */
 .station-tour[data-position] .station-card{
   --side:0;right:50%;transform:translateX(50%);width:min(600px,100% - 14px);
-  max-height:clamp(188px,46%,422px);bottom:var(--pad)
+  height:min(62%,540px);max-height:calc(100% - 61px - var(--pad));bottom:var(--pad)
 }
 @container deck (min-width:470px) and (min-aspect-ratio:1/1), (min-width:900px){
   .station-tour[data-position] .station-card{
@@ -139,7 +147,18 @@ export default `/* Included with the visitor deck, never with the island or laun
 @container deck (max-width:730px), (max-height:600px){
   .station-tour[data-position] .ki-station-exp{padding:8px;font-size:13px}
   .station-tour[data-position] .station-card-head{padding:4px 8px}
-  .station-tour[data-position] .ki-station-exp .kse-control{margin:4px 0;gap:1px 6px}
+  .station-tour[data-position] .ki-station-exp .kse-control{gap:1px 6px}
+  .station-tour .station-card-body{padding:0}
+}
+@container deck (max-height:600px) and (max-aspect-ratio:1/1){
+  .station-tour[data-position] .station-card{height:68%}
+}
+@container deck (max-height:385px){
+  .station-tour[data-position] .station-card{width:min(375px,54%)}
+  .station-tour[data-position] .ki-station-exp{font-size:12px;padding:2px 6px}
+  .station-tour[data-position] .station-card-head{padding:1px 6px}
+  .station-tour .kse-work :is(.kse-verdict,.kse-result){margin-top:2px;padding-block:2px}
+  .station-tour .kse-work:has(.kse-verdict:not([hidden])) .kse-result{display:none}
 }
 @media(max-width:740px),(max-height:480px){
   .station-tour{--gap:8px}

@@ -7,14 +7,15 @@ const style=`
   border-color:#2d5064;--rail:clamp(300px,35vw,434px)
 }
 #city-scene.port-open:is(:fullscreen,.scene-expanded){height:100dvh}
-#city-scene.port-open>#viewer{height:clamp(256px,43dvh,456px);flex:none;min-height:0}
-#city-scene.port-open>#campus-wayfinding{order:1;flex:none;background:#eaf0e7}
+#city-scene.port-open>#viewer{height:clamp(130px,34dvh,380px);flex:none;min-height:0}
+#city-scene.port-open>#campus-wayfinding,
+#city-scene.port-open #viewer :is(.pad,.city-hud,#building-visit,#city-place-action){display:none!important}
 #city-scene.port-open>.port-bench{
-  order:2;flex:1 1 0;overflow:auto;min-height:0;overscroll-behavior:contain;
+  order:2;display:flex;flex-direction:column;flex:1 1 0;overflow:hidden;min-height:0;
   color:#f2f8ff;background:#0b2031;scrollbar-color:#3e6378 #0d2536;
   scroll-padding:62px 0 20px;padding-bottom:max(12px,env(safe-area-inset-bottom));
 }
-.port-bench .port-head,.port-bench .port-switch{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.port-bench .port-head,.port-bench .port-switch{flex:none;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
 .port-bench .port-head{
   position:sticky;top:0;z-index:1;background:#102e44;border-bottom:1px solid #385568;
   justify-content:space-between;padding:5px 10px;color:#92e8d6;font:700 15px/1.28 system-ui
@@ -28,7 +29,10 @@ const style=`
   font:650 14px/1.2 system-ui;min-height:44px;padding:6px 8px;cursor:pointer
 }
 .port-bench .port-switch button[aria-pressed=true]{background:#ffd18b;color:#39280f;border-color:transparent}
-.port-bench .ki-station-exp{max-width:620px;margin:auto;padding:10px 11px}
+.port-bench .ki-station-exp{width:min(100%,620px);margin-inline:auto;padding:8px 11px}
+@media(max-height:720px){.port-bench .ki-station-exp{font-size:13px;padding:5px 7px}
+  #city-scene.port-open>.port-bench{padding-bottom:4px}
+  #city-scene.port-open>#viewer{height:26dvh}}
 .port-bench svg text{fill:#d1e8f5;font:600 13px system-ui}
 @media(min-width:960px),(min-width:550px) and (orientation:landscape) and (max-height:540px){
   #city-scene.port-open{padding-right:var(--rail);height:min(91dvh,850px)}
@@ -37,8 +41,9 @@ const style=`
 }
 @media(orientation:landscape) and (max-height:540px){
   #city-scene.port-open{--rail:min(42vw,345px);height:100dvh}
-  #city-scene.port-open>#campus-wayfinding{font-size:12px;padding:4px 8px}
-  .port-bench .ki-station-exp{padding:8px;font-size:13px}
+  .port-bench .ki-station-exp{padding:2px 6px;font-size:12px}
+  .port-bench .port-switch,.port-bench .port-head{padding:2px 6px}
+  .port-bench .kse-work:has(.kse-verdict:not([hidden])) .kse-result{display:none}
 }
 `;
 

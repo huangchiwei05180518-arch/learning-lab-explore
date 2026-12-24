@@ -1,7 +1,7 @@
 import * as T from '../../vendor/three.module.js';
 import {clearDeck,deckPlan as deck,stationInterior} from './station-interior.js';
 import skin from './station-style.js';
-import {visit} from './mission-log.js';
+import {visit,measured} from './mission-log.js';
 
 // One visit borrows the suspended flight's renderer. The visitor and
 // flight share no controls; a panel only drives its own instrument.
@@ -13,6 +13,8 @@ const rooms={
   microgravity:{action:'微重力實驗',name:'微重力實驗艙',guide:'對照兩座實驗柱，觀察小球相對盒子的位移。',aim:'看向設備',target:deck.rack},
   observation:{action:'地球觀測實驗',name:'觀景艙',guide:'走近圓窗，沿著地球邊緣看弧度。',aim:'看向地球',target:deck.port}
 };
+const sequence=['hatch','air','microgravity','power','observation'];
+const shortName={hatch:'比較艙壓',air:'測二氧化碳',microgravity:'釋放雙球',power:'比較發電量',observation:'觀測地球'};
 const moves=[
   ['↑','w','前進'],['↓','s','後退'],['←','a','向左走'],['→','d','向右走'],
   ['↶','q','向左轉'],['↷','e','向右轉']
@@ -60,7 +62,10 @@ export function mountStationTour({viewport,view,onExit}){
   const quiet=button('station-quiet','',()=>setQuiet(!noHUD));
   quiet.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M3 8V4h5m8 0h5v4M3 16v4h5m8 0h5v-4"/><circle cx="12" cy="12" r="4.1"/></svg>';
   quiet.setAttribute('aria-keyshortcuts','H');
-  root.append(style,pan,exit,quiet,foot,sensor,card);
+  const door=node('span','station-door','微重力實驗艙');
+  const projection=new T.Vector3(),buffer=new T.Vector2();
+  door.hidden=true;
+  root.append(style,pan,exit,quiet,foot,sensor,card,door);
   viewport.append(root);
   let cabin,eye,observer,raf=0,stamp=0,slow=0,low=false;
   let [x,z]=deck.entry,yaw=0,pitch=0,drag,armed,room='',noHUD=false,frameRack=false;
@@ -91,6 +96,7 @@ export function mountStationTour({viewport,view,onExit}){
     stop();noHUD=hide;
     root.toggleAttribute('data-quiet',hide);
     foot.hidden=hide;
+    if(hide)door.hidden=true;else queue();
     quiet.title=hide?'顯示艙內操作 (H)':'收起艙內操作 (H)';
     quiet.setAttribute('aria-label',quiet.title);
     quiet.setAttribute('aria-pressed',String(hide));
@@ -109,7 +115,7 @@ export function mountStationTour({viewport,view,onExit}){
     if(!card.hidden||!rooms[key]?.target)return;
     stop();
     const request=++serial;
-    card.hidden=false;foot.hidden=true;quiet.hidden=true;
+    card.hidden=false;foot.hidden=true;quiet.hidden=true;door.hidden=true;
     if(alternative)alternative.hidden=true;
     const top=node('div','station-card-head'),close=button('','關閉實驗',closeCard);
     top.append(node('strong','',rooms[key].name),close);
@@ -173,20 +179,27 @@ export function mountStationTour({viewport,view,onExit}){
       const {name,aim,action}=rooms[task];
       visit(task,'太空站 · '+name);
       root.dataset.room=room;root.dataset.station=task;
-      title.textContent='太空站｜'+rooms[room].name;
-      guide.textContent=rooms[room].guide;
       interact.textContent=action;
       interact.setAttribute('aria-label','操作'+name+'實驗');
       look.textContent=aim;
     }
-    if(room==='corridor'){
-      const toward=Math.cos(yaw),side=-Math.sin(yaw);
-      const tip=toward<-.68?'前方是對接口，轉身看觀景艙。':
-        toward<.69&&Math.abs(side)>.69?
-          (side>0&&z>deck.laboratory[2]&&z<deck.laboratory[3]?'穿過黃門，進入微重力實驗艙。':'沿青綠色箭頭走，前往觀景艙。'):
-        z<deck.laboratory[2]?'前方是觀景艙，往回走可到微重力艙。':rooms.corridor.guide;
-      if(guide.textContent!==tip)guide.textContent=tip;
+    // A run, rather than crossing a room boundary, earns a check mark.
+    const pending=sequence.filter(id=>!measured(id));
+    const goal=pending[0];
+    let hint=rooms[room].guide;
+    if(goal){
+      if(goal===task)hint='在這裡'+shortName[goal]+'，留下讀值。';
+      else if(room==='microgravity')hint='先離開黃門，回主走廊。';
+      else if(goal==='air')hint=(z<deck.powerAt?'走過了，回黃門對面':'到黃門對面')+'找空氣處理機，測二氧化碳。';
+      else if(goal==='microgravity')hint=(z<deck.laboratory[2]?'往回走，':z>deck.laboratory[3]?'沿走廊走，':'')+'穿過黃色側門，到微重力艙釋放雙球。';
+      else if(goal==='power')hint='到觀景艙前的配電盤比較發電量。';
+      else if(goal==='observation')hint='走到走廊盡頭，拍下地球。';
+      else hint='回對接口比較艙壓。';
     }
+    const tip=(goal?'下一步 · ':'五項完成 · ')+hint;
+    if(guide.textContent!==tip)guide.textContent=tip;
+    const heading=rooms[task].name+'　'+(sequence.length-pending.length)+' / '+sequence.length;
+    if(title.textContent!==heading)title.textContent=heading;
     root.dataset.position=x.toFixed(2)+','+z.toFixed(2);
     root.dataset.yaw=yaw.toFixed(4);root.dataset.pitch=pitch.toFixed(4);
   }
@@ -194,9 +207,15 @@ export function mountStationTour({viewport,view,onExit}){
   function queue(){
     if(!raf&&cabin&&!signal.aborted&&!document.hidden)raf=requestAnimationFrame(frame);
   }
+  // Hiding the docking controls makes the CSS box taller. Keep the live
+  // WebGL buffer through that hand-off: recreating it here can present a
+  // black frame while WebKit is building the cabin. The lens uses CSS aspect.
+  let width,heightCSS;
   function resize(){
     if(!eye||!cabin)return;
-    view.resize();
+    const w=viewport.clientWidth,h=viewport.clientHeight;
+    if(width&&(w!==width||h!==heightCSS))view.resize();
+    width=w;heightCSS=h;
     queue();
   }
   function step(keys,dt){
@@ -232,7 +251,8 @@ export function mountStationTour({viewport,view,onExit}){
       alt=Math.atan2((lab?1.743:v)-deck.eye,range);
       // Size the two columns together, including a margin for the labels.
       if(lab)eye.fov=2*Math.atan(Math.max(.961*h/w,1.068)/(range-.273))*180/Math.PI;
-      renderer.setViewport(0,H-bottom,w,h);
+      renderer.getSize(buffer);
+      renderer.setViewport(0,(H-bottom)*buffer.y/H,w*buffer.x/W,h*buffer.y/H);
     }
     eye.aspect=w/h;
     if(!lab){
@@ -254,6 +274,15 @@ export function mountStationTour({viewport,view,onExit}){
     eye.updateProjectionMatrix();
     eye.position.set(x,deck.eye,z);eye.rotation.set(alt,az,0,'YXZ');
     eye.updateMatrixWorld(true);
+    // Place an accessible caption at the actual side opening, not an
+    // always-on screen corner. Suppress it behind the camera and in labs.
+    projection.set(1.68,2.18,-1).project(eye);
+    door.hidden=reading||noHUD||room!=='corridor'||projection.z<0||projection.z>1||
+      Math.abs(projection.x)>.97||Math.abs(projection.y)>.64||Math.abs(z+1)>5;
+    if(!door.hidden){
+      door.style.left='clamp(58px,'+(projection.x+1)*50+'%,100% - 58px)';
+      door.style.top=(1-projection.y)*50+'%';
+    }
     try{
       view.station.windowView(eye,cabin.scene,height,orbitMinute);
       renderer.render(cabin.windows,eye);
@@ -267,7 +296,7 @@ export function mountStationTour({viewport,view,onExit}){
         return thumb.toDataURL('image/webp',.86);
       }
     }finally{
-      if(reading)renderer.setViewport(0,0,W,H);
+      if(reading)renderer.setViewport(0,0,buffer.x,buffer.y);
     }
   }
   function frame(now){

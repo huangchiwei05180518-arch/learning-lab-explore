@@ -5,6 +5,9 @@ const missions=new Map();
 export function visit(id,name){
   if(!missions.has(id))missions.set(id,{name,runs:[],choice:null});
 }
+// A visit alone is not evidence that the instrument has been used.
+export function measured(id){return !!missions.get(id)?.runs.length;}
+
 export function session(id,name,defaults){
   visit(id,name);
   const test=missions.get(id);
