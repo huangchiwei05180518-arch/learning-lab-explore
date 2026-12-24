@@ -56,6 +56,22 @@
       "href": "wafer-experiment.html",
       "cover": "city/wafer-hall.svg",
       "homeFallback": false
+    },
+    {
+      "id": "electron-slits",
+      "name": "電子雙縫模擬",
+      "summary": "先預測，再發射電子，比較單縫、雙縫和加上路徑標記後的落點。",
+      "cover": "assets/quantum-guide-cover.webp",
+      "href": "knowledge-city.html?exhibit=double-slit&view=experiment#city-lab",
+      "homeFallback": true
+    },
+    {
+      "id": "city-observatory-sky",
+      "name": "知識島星空望遠鏡",
+      "summary": "切換地點或拉動緯度，比較北極星的高度。調整日期與時間，看星座、行星和月相怎麼變。",
+      "cover": "assets/city-observatory-sky.webp",
+      "href": "knowledge-city.html?exhibit=observatory-sky&view=experiment",
+      "homeFallback": true
     }
   ]
 }
