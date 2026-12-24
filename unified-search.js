@@ -247,6 +247,23 @@ const verifiedSearchPreviewFailures=new Map([
   ['scene:mountain-band-nan-oak',['assets/forest-panorama-ai-v1-small.webp','仍可進入場景']],
   ['card:fibrous-roots',['assets/dune-switchgrass-detail.webp','仍可查看知識卡']],
   ['card:heart-valves',['assets/human/card-valves.webp','仍可查看知識卡']],
+  ['card:wafer-loading',['assets/card-diagrams/wafer-loading.webp','仍可查看知識卡']],
+  ['card:wafer-film-resist',['assets/card-diagrams/wafer-film-resist.webp','仍可查看知識卡']],
+  ['card:wafer-pattern-transfer',['assets/card-diagrams/wafer-pattern-transfer.webp','仍可查看知識卡']],
+  ['card:pulmonary-circuit',['assets/human/card-pulmonary.webp','仍可查看知識卡']],
+  ['card:gut-peristalsis',['assets/human/card-peristalsis.webp','仍可查看知識卡']],
+  ['scene:ecosystem-forest',['assets/catalog-covers/forest-overview.webp','仍可進入場景']],
+  ['scene:ecosystem-grass',['assets/catalog-covers/highland-grass.webp','仍可進入場景']],
+  ['card:wafer-dicing',['assets/card-diagrams/wafer-dicing.webp','仍可查看知識卡']],
+  ['card:wafer-packaging',['assets/card-diagrams/wafer-packaging.webp','仍可查看知識卡']],
+  ['card:wafer-final-test',['assets/card-diagrams/wafer-final-test.webp','仍可查看知識卡']],
+  ['card:intestinal-villi',['assets/human/card-villi.webp','仍可查看知識卡']],
+  ['scene:mountain-band-rong',['assets/catalog-covers/lowland-forest-floor.webp','仍可進入場景']],
+  ['scene:mountain-band-mixed',['assets/catalog-covers/mixed-leaves.webp','仍可進入場景']],
+  ['scene:mountain-band-tsuga',['assets/catalog-covers/tsuga-canopy.webp','仍可進入場景']],
+  ['card:habitat',['assets/catalog-covers/habitat-profile.webp','仍可查看知識卡']],
+  ['card:lunar-impact-crater',['assets/catalog-covers/lunar-crater-section.webp','仍可查看知識卡']],
+  ['card:kentish-plover',['assets/catalog-covers/kentish-plover-outline.webp','仍可查看知識卡']],
 ]);
 function appendPreview(item,li,meta,useThumbnail=false){
   const photo=Boolean(item.source),ai=item.credit.startsWith('AI');
