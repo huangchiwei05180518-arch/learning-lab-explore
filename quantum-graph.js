@@ -205,10 +205,34 @@
     }));
   }
 
+  // Only existing graph reading edges may carry the originating concept.
+  const quantumReadingReturns = {
+    amplitude: ['quantum-probability-amplitude.html','quantum-double-slit.html#amplitudes'],
+    phase: ['quantum-probability-amplitude.html#phase','quantum-double-slit.html#amplitudes'],
+    measurement: ['quantum-double-slit.html#path-markers'],
+    'born-rule': ['quantum-probability-amplitude.html#add-then-square']
+  };
   function withConcept(href, id) {
     const destination = new URL(href, location.href);
     if (destination.origin === location.origin && destination.hash === '#experiment' && id !== start) {
       destination.searchParams.set('concept', id);
+    }
+    const allowed = Object.hasOwn(quantumReadingReturns, id) ? quantumReadingReturns[id] : [];
+    const root = '/learning-lab-explore/';
+    if (destination.origin === location.origin && !destination.username && !destination.password &&
+        allowed.some(raw => root + raw === destination.pathname + destination.hash)) {
+      destination.searchParams.set('graphConcept', id);
+      if (location.pathname === root + 'quantum-interference.html') destination.searchParams.set('graphReader','legacy');
+      // Reuse only the existing same-site search result that opened this node.
+      const raw = new URL(location.href).searchParams.get('searchReturn');
+      if (raw && raw.length <= 2000) try {
+        const search = new URL(raw, location.href);
+        if (search.origin === location.origin && !search.username && !search.password &&
+            /^\/learning-lab-explore\/articles(?:\.html)?$/.test(search.pathname) &&
+            search.hash === '#found-concept-quantum-' + id) {
+          destination.searchParams.set('searchReturn', search.pathname + search.search + search.hash);
+        }
+      } catch {}
     }
     return destination.href;
   }
