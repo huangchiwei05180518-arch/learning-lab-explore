@@ -1,0 +1,23 @@
+name: D4 four forest scene formal 390px
+on:
+  push:
+    branches: [dot-d4-forest-formal390-20261224]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          path: learning-lab-explore
+          persist-credentials: false
+      - run: npm install --no-save --ignore-scripts playwright
+      - run: timeout 80s sudo apt-get update -qq && timeout 80s sudo apt-get install -y fonts-noto-cjk; fc-list :lang=zh | head -n 2
+      - run: cp learning-lab-explore/checks/island/d4-forest-formal390.mjs .; node d4-forest-formal390.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: forest-formal-390
+          path: stress-out
