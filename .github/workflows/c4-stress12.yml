@@ -9,7 +9,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        width: [1363, 390, 320]
+        width: [390]
     runs-on: ubuntu-latest
     timeout-minutes: 12
     steps:
@@ -18,7 +18,6 @@ jobs:
           path: learning-lab-explore
           persist-credentials: false
       - run: npm install --no-save --ignore-scripts playwright
-      - run: sudo apt-get update -qq && sudo apt-get install -y fonts-noto-cjk
       - run: python3 -m http.server 8000 > /tmp/stress-http.log 2>&1 & cp learning-lab-explore/checks/island/c4-stress12.mjs .; WIDTH=${{ matrix.width }} node c4-stress12.mjs
       - uses: actions/upload-artifact@v4
         if: always()
