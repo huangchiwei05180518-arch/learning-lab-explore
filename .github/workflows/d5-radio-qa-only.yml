@@ -15,7 +15,7 @@ jobs:
           persist-credentials: false
       - uses: actions/checkout@v4
         with:
-          ref: 0061af09a989d2fe597dd499562a4f68b640bdb5
+          ref: 13eda050c0f221bad527a6b77d3eee9dc4bd6d5a
           persist-credentials: false
           sparse-checkout: checks/island/d5-radio-qa.mjs
           sparse-checkout-cone-mode: false
