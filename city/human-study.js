@@ -64,7 +64,7 @@ export function humanStudy({viewport,controls,reading,makeButton,focusStage,stud
     stop();camera=null;step=null;organ=id;setView(true);render();
   }
 
-  const intro=element('p','選一個器官，或跟著血液和食物走。');
+  const intro=element('p','先猜器官在哪裡，再點選確認位置和用途；也可跟著血液或食物走。');
   const systems=element('div',null,{class:'city-study-row city-system-buttons',role:'group','aria-label':'人體系統'});
   const organGroup=element('div',null,{class:'city-study-row city-organ-buttons',role:'group','aria-label':'選擇器官'});
   const details=element('div',null,{class:'city-study-detail'});
@@ -88,10 +88,11 @@ export function humanStudy({viewport,controls,reading,makeButton,focusStage,stud
       }));
     }
     for(const control of organGroup.children)control.setAttribute('aria-pressed',String(control.dataset.organ===organ));
-    const guide=BODY_GUIDES[system==='all'?'circulation':system];
+    const guideSystem=system==='all'?(SYSTEMS.digestion.parts.includes(organ)?'digestion':'circulation'):system;
+    const guide=BODY_GUIDES[guideSystem];
     if(step===null){
       const start=buttonFor(guide.title,()=>{
-        if(system==='all')system='circulation';
+        if(system==='all')system=guideSystem;
         setStep(0);loadSystem(true);
       });
       details.replaceChildren(start);
