@@ -1,6 +1,29 @@
+import {firstGoals,ground,orbit} from './city/passport-targets.js';
 (()=>{'use strict';
 const {normalize,compact,match,sectionHit,snippet,highlightRanges,broaderMatch,suggestTerms}=window.LabSearchCore;
-const all=unifiedSearchItems.map(r=>r.type==='article'?{...r,sections:knowledgeArticleSections[r.href]||[]}:r);
+// Match the existing experiment or island guide. Neither the underlying
+// records nor the number of catalogue entries change when a badge is added.
+const islandGoals=[
+  ...ground.map(([id,name,source])=>({id,name,source,zone:'太空中心'})),
+  ...orbit.map(([id,name,source])=>({id,name,source,zone:'太空站',boarding:true}))
+];
+const all=unifiedSearchItems.map(r=>{
+  if(r.type==='article')return {...r,sections:knowledgeArticleSections[r.href]||[]};
+  const goals=r.type==='experiment'&&firstGoals.has(r.id)?[{name:firstGoals.get(r.id)}]:
+    r.type==='guide'&&r.id==='knowledge-city'?islandGoals:null;
+  return goals?{...r,goals,aliases:[...new Set([...r.aliases,...goals.map(g=>g.name)])]}:r;
+});
+function goalMatch(item,query){
+  const term=compact(query);
+  if(!term||!item.goals)return;
+  const goal=item.goals.find(g=>compact(g.name)===term);
+  if(!goal)return;
+  if(!goal.id)return {title:goal.name+' · '+item.name};
+  const url=new URL(item.href,location.href);
+  url.searchParams.set('place','spaceport');
+  url.searchParams.set('goal',goal.id);
+  return {...goal,title:goal.name+' · '+goal.zone+' · '+goal.source,href:url.href};
+}
 // A walk-up instrument in the existing observatory. Project its equipment
 // link here without changing the lab experiment or duplicating its lesson.
 const observatory=all.find(r=>r.id==='city-observatory-sky');
@@ -776,6 +799,7 @@ for(const item of found.slice(0,take)){
   if(readingState?.finished)meta.append(el('span','topic reading-finished','已讀完'));
   if(organisms&&item.organismGroup)meta.append(el('span','topic',item.organismGroup));
   if(view==='cards' && item.src)appendPreview(item,li,meta,true);
+  const goal=goalMatch(item,q);
   const h=el('h3'),a=el('a');
   a.id=resultId;
   a.setAttribute('aria-describedby',kind.id);
@@ -784,13 +808,17 @@ for(const item of found.slice(0,take)){
     a.setAttribute('aria-expanded',String(openedCard===item.id));
   }else if(item.inlineConcept){
     route(a,item.inlineConcept.graphHref?resultDestination(item,resultId):item.href);a.dataset.inlineConcept=item.id;a.setAttribute('aria-haspopup','dialog');
+  }else if(goal?.id){
+    route(a,resultDestination(item,resultId,goal.href,'returnTo'));
   }else route(a,resultDestination(item,resultId));
-  a.append(setHighlightedText(el('span'),item.name,q));
+  a.append(setHighlightedText(el('span'),goal?.title||item.name,q));
   h.append(a);
   const detailMatches=highlightRanges(item.detail,q).length;
   const preview=detailMatches&&!highlightRanges(item.summary,q).length
     ?snippet(item.detail,q,100):item.summary;
-  copy.append(meta,h,setHighlightedText(el('p'),preview,q));
+  const instruction=goal?.id?(goal.boarding?'從知識島嶼的太空中心登艙，停靠後跟著引導前往'+goal.source+'。':
+    '在知識島嶼的太空中心跟著引導，抵達後操作設備，取得「'+goal.name+'」的讀值。'):preview;
+  copy.append(meta,h,setHighlightedText(el('p'),instruction,q));
   li.append(copy);
   if(readingState?.continuation){
     const resume=readingState.continuation;

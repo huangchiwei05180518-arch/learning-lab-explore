@@ -1,3 +1,4 @@
+import {firstGoals,ground,orbit} from './passport-targets.js';
 import {actions,stops} from './first-route.js?v=island-streets-1';
 import {learned} from './learning-record.js';
 import {plazaStart,doors,outsideDoor} from './places.js?v=island-streets-1';
@@ -25,25 +26,9 @@ const symbols={
   panel:'M14 13H30V31H14ZM2 7H12V37H2ZM32 7H42V37H32ZM20 3H24V11H20ZM20 33H24V41H20Z',
   earth:'M3 34Q22 9 41 34L36 38Q22 20 8 38ZM14 3A7 7 0 1 0 14.1 3ZM31 4L33 9L38 11L33 13L31 18L29 13L24 11L29 9Z'
 };
-const ground=[
-  ['weather','雲與風速','氣象台',0,'cloud'],
-  ['missionBoard','慣性與最高點','航線台',0,'rocket'],
-  ['tracking','圓軌道速度','追蹤台',0,'orbit','missionBoard'],
-  ['crewSeal','通訊往返時間','太空衣架',1,'radio'],
-  ['crewWindow','看得多遠','返回艙剖面',2,'window'],
-  ['studyThrust','推力與重量','發射場',3,'flame'],
-  ['recovery','重心與穩定','回收腳',4,'legs']
-];
-const orbit=[
-  ['hatch','艙壓平衡','對接口','gauge'],
-  ['air','二氧化碳過濾','空氣處理機','filter'],
-  ['microgravity','一起自由落下','微重力實驗艙','drop'],
-  ['power','太陽能發電','配電盤','panel'],
-  ['observation','地球的弧度','觀景艙','earth']
-];
 const concepts=[
   ...stops.map(([place,source],i)=>({
-    id:actions[place],source,place,area:0,name:['電子的落點','連續的邊','電能的旅程'][i],icon:['slits','loop','lamp'][i],
+    id:actions[place],source,place,area:0,name:firstGoals.get(actions[place]),icon:['slits','loop','lamp'][i],
     point:place==='power-hall'?gridHall.world(...gridHall.entrances[place]):doors.find(d=>d.id===place).site.world(0,.24)
   })),
   ...ground.map(([id,name,source,stop,icon,needs],desk)=>({
@@ -112,6 +97,19 @@ function choose(row,{visitPlace,engine,afterLanding,expansion,state},station){
   visitPlace('spaceport',true);
   afterLanding(s=>{
     if(s.district==='spaceport'&&!s.roomUnavailable&&!s.arriving)walk();
+  });
+}
+
+// Preserve the normal boarding sequence for orbital goals. The station
+// guide takes over after docking. A URL can never grant a measurement.
+export function followGoal(id,options){
+  const row=concepts.find(g=>g.id===id&&g.area===1);
+  if(!row)return;
+  options.afterLanding(state=>{
+    if(state.district!=='spaceport'||state.guiding||state.arriving)return;
+    if(state.roomUnavailable||!options.engine){
+      options.expansion.openAtFixture(row.stop===0?'missionBoard':row.id,document.getElementById('location'),row.desk);
+    }else choose(row,{...options,state});
   });
 }
 

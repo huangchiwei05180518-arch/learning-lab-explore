@@ -178,7 +178,10 @@ export function mountStationTour({viewport,view,onExit}){
   look.id='station-look-equipment';
   actions.append(interact,look);
   nav.append(actions,movement);foot.append(place,nav);
-  let priority;
+  // A public search link only chooses a waypoint. The normal pending
+  // check below rejects unknown and already measured goals.
+  const query=new URLSearchParams(location.search);
+  let priority=query.get('place')==='spaceport'?query.get('goal'):null;
   listen(root,'island-priority',event=>{
     if(!sequence.includes(event.detail))return;
     priority=event.detail;

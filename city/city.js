@@ -140,6 +140,12 @@ let engine=null,state={mode:'overview',hall:'plaza',near:null}, activeExhibit=''
 let trailRequest;
 const lesson={power:new Set(),stage:-1,hits:0,comparison:null};
 let whenReady,openingTool=false;
+function passportOptions(){
+  return {engine,expansion,visitPlace,state,afterLanding(fn){
+    if(state.arriving)whenReady=fn;
+    else fn(state);
+  }};
+}
 document.addEventListener('click',async event=>{
   const control=event.target.closest('[data-display]');
   if(control&&!openingTool){
@@ -161,10 +167,7 @@ document.addEventListener('click',async event=>{
   button.setAttribute('aria-busy','true');
   try{
     const {openPassport}=await import('./passport.js');
-    openPassport({engine,expansion,visitPlace,button,state,afterLanding(fn){
-      if(state.arriving)whenReady=fn;
-      else fn(state);
-    }});
+    openPassport(passportOptions());
   }catch(error){
     button.textContent='重試護照';console.warn(error);
   }finally{
@@ -986,5 +989,10 @@ function stage(detail){
       engine?.restore(biaApproach);
       openBodyComposition(engine?canvas:$('location'));
     }else if(wantsLab&&state.hall==='physics')openExhibit('physics');
+    else if(initialPlace==='spaceport'&&cityQuery.has('goal')){
+      import('./passport.js').then(({followGoal})=>{
+        if(location.search===cityURL.search&&!dialog.open)followGoal(cityQuery.get('goal'),passportOptions());
+      }).catch(error=>console.warn('學習護照引導未載入，可從太空中心自行前往。',error));
+    }
   }
 })();
