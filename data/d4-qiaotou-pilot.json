@@ -1,5 +1,5 @@
 {
-  "migration": "新建 D4 單一來源遷移清單。沿用原試點 URL，並非恢復舊 build-content-catalog.py。只有已核實四個顯示欄位，homeFallback 表示既有首頁備援，難度與分鐘無已核資料，不填。",
+  "migration": "新建 D4 單一來源遷移清單。沿用原試點 URL，非恢復舊生成器。records 為實驗，articles 為文章；兩者只涵蓋已核實的顯示欄位及既有首頁入口或版型變體，難度與分鐘無已核資料，不填。",
   "records": [
     {
       "id": "qiaotou-sugar-press",
@@ -71,6 +71,28 @@
       "summary": "切換地點或拉動緯度，比較北極星的高度。調整日期與時間，看星座、行星和月相怎麼變。",
       "cover": "assets/city-observatory-sky.webp",
       "href": "knowledge-city.html?exhibit=observatory-sky&view=experiment",
+      "homeFallback": true
+    }
+  ],
+  "articles": [
+    {
+      "id": "ecosystem-alpine-story.html",
+      "name": "高山：為什麼有些山坡只見箭竹？",
+      "summary": "從草坡到岩稜，看看高山的植物、鳥類與生長條件。",
+      "cover": "assets/eco-alpine.webp",
+      "href": "ecosystem-alpine-story.html",
+      "thumb": "assets/search-thumbs/eco-alpine.webp",
+      "reader": null,
+      "homeFallback": true
+    },
+    {
+      "id": "ecosystem-forest-story.html",
+      "name": "森林：為什麼上山時看到的樹一路在變？",
+      "summary": "沿著山路，比較闊葉林、混合林與較高處的冷杉林。",
+      "cover": "assets/forest-quercus-glauca-preview.webp",
+      "href": "ecosystem-forest-story.html",
+      "thumb": "assets/search-thumbs/forest-quercus-glauca-preview.webp",
+      "reader": "ecosystem-forest-story-scroll.html",
       "homeFallback": true
     }
   ]
