@@ -1,0 +1,32 @@
+name: D3 sky narrow independent audit
+on:
+  push:
+    branches: [dot-island-sky-d3-narrow-qa-20261224]
+permissions:
+  contents: read
+jobs:
+  sky-narrow:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: |
+          npm install --no-save playwright
+          npx playwright install --with-deps chromium
+      - name: Fixed checkout audit
+        run: |
+          mkdir -p /tmp/sky-audit-serve
+          ln -s "$GITHUB_WORKSPACE" /tmp/sky-audit-serve/learning-lab-explore
+          python3 -m http.server 8123 --directory /tmp/sky-audit-serve >/tmp/sky-audit-server.log 2>&1 &
+          node checks/island/sky-d3-narrow-audit.mjs | tee sky-d3-results.json
+        shell: bash -eo pipefail {0}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: sky-d3-narrow-320-390
+          path: |
+            sky-d3-results.json
+            sky-*.png
