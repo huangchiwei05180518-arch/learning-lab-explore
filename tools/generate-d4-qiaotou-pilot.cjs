@@ -347,7 +347,7 @@ function testScene(row,source,first){
 function guideRecords(source){
   const rows=source.guides??[];
   if(!Array.isArray(rows)||new Set(rows.map(r=>r.id)).size!==rows.length)throw new Error('Invalid guide records');
-  const existing={ecosystems:['生態','探索臺灣生態剖面'],'human-body':['人體','探索 3D 人體']};
+  const existing={ecosystems:['生態','探索臺灣生態剖面'],'human-body':['人體','探索 3D 人體'],galaxy:[null,'打開銀河系導覽 →'],quantum:['物理','進入量子實驗室'],'knowledge-city':['知識島嶼','進入知識島嶼']};
   for(const row of rows){
     if(!Object.hasOwn(existing,row.id)||Object.keys(row).sort().join()!==['id','homeLabel','action',...fields].sort().join()||
        existing[row.id][0]!==row.homeLabel||existing[row.id][1]!==row.action||
@@ -374,7 +374,8 @@ function guideCards(text,row){
   return cards[0];
 }
 function guideTopic(text,row){
-  const m=one(text,/<!-- guide-catalog:start -->[\s\S]*?<!-- guide-catalog:end -->/g,'homepage topics');
+  const section=row.id==='knowledge-city'?/<section class="home-topics-section" aria-labelledby="scenes-title">[\s\S]*?<\/section>/g:/<!-- guide-catalog:start -->[\s\S]*?<!-- guide-catalog:end -->/g;
+  const m=one(text,section,'homepage topics');
   const links=[...m[0].matchAll(/<a href="[^"]*">[^<]*<\/a>/g)].filter(x=>x[0].endsWith('>'+esc(row.homeLabel)+'</a>'));
   if(links.length!==1)throw new Error('Existing topic shortcut '+row.id);
   return {index:m.index+links[0].index,text:links[0][0]};
@@ -388,12 +389,14 @@ function patchGuideExplore(text,row){
   return text.slice(0,m.index)+card+text.slice(m.index+m[0].length);
 }
 function patchGuideHome(text,row){
+  if(row.homeLabel===null)return text; // universe shortcut leads to the separate universe overview, not galaxy
   const m=guideTopic(text,row),link=m.text.replace(/(<a href=")[^"]*(")/,(_all,a,b)=>a+esc(row.href)+b);
   return text.slice(0,m.index)+link+text.slice(m.index+m.text.length);
 }
 function guideInvariant(before,after,row,index){
   if(index===3||index===4){if(before!==after)throw new Error('Unmanaged guide output');return;}
   if(index===2){
+    if(row.homeLabel===null){if(before!==after)throw new Error('Unrelated universe shortcut changed');return;}
     const a=guideTopic(before,row),b=guideTopic(after,row);
     const strip=(s,m)=>s.slice(0,m.index)+m.text.replace(/(<a href=")[^"]*(")/,'$1__FIELD__$2')+s.slice(m.index+m.text.length);
     if(strip(before,a)!==strip(after,b))throw new Error('Unmanaged home topic modified');
@@ -423,7 +426,8 @@ function testGuide(row,source,first){
     for(const i of [0,1]){const record=recordSpan(trial[i],row.id,i===0?null:'guide').record;for(const [k,v] of Object.entries(guideValues(changed,i)))if(record[k]!==v)throw new Error('Guide missed '+k);}
     const card=guideCards(trial[5],row)[0];
     if(!card.includes('href="'+esc(changed.href)+'"')||!card.includes('src="'+esc(changed.cover)+'"')||!card.includes('<h3>'+esc(changed.name)+'</h3>')||!card.includes('<p>'+esc(changed.summary)+'</p>'))throw new Error('Guide explore missed');
-    if(!guideTopic(trial[2],row).text.includes('href="'+esc(changed.href)+'"'))throw new Error('Guide topic href missed');
+    if(row.homeLabel!==null&&!guideTopic(trial[2],row).text.includes('href="'+esc(changed.href)+'"'))throw new Error('Guide topic href missed');
+    if(row.homeLabel===null&&trial[2]!==first[2])throw new Error('Unrelated universe shortcut changed');
     if(JSON.stringify(generate(source,trial))!==JSON.stringify(first))throw new Error('Guide restore mismatch');
   }
 }
