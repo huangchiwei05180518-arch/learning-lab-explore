@@ -264,6 +264,23 @@ const verifiedSearchPreviewFailures=new Map([
   ['card:habitat',['assets/catalog-covers/habitat-profile.webp','仍可查看知識卡']],
   ['card:lunar-impact-crater',['assets/catalog-covers/lunar-crater-section.webp','仍可查看知識卡']],
   ['card:kentish-plover',['assets/catalog-covers/kentish-plover-outline.webp','仍可查看知識卡']],
+  // For these later entries, require both the original src and exact thumb (including no thumb).
+  ['article:moon-research.html',['assets/earth-moon-article.webp','仍可閱讀文章','assets/search-thumbs/earth-moon-article.webp']],
+  ['article:pesticide.html',['assets/pesticide-garden.jpg','仍可閱讀文章','assets/search-thumbs/pesticide-garden.webp']],
+  ['scene:ecosystem-coast',['assets/shore-v148-rock-460.webp','仍可進入場景',null]],
+  ['scene:mountain-band-fir',['assets/catalog-covers/fir-cones.webp','仍可進入場景',null]],
+  ['card:deep-sea-anglerfish',['assets/eco-anglerfish.webp','仍可查看知識卡',null]],
+  ['concept:bioelectrical-impedance',['assets/card-diagrams/bioelectrical-impedance.svg','仍可查看觀念',null]],
+  ['concept:quantum-interference',['assets/concept-diagrams/quantum-interference.svg','仍可查看觀念',null]],
+  ['concept:quantum-amplitude',['assets/concept-diagrams/quantum-amplitude.svg','仍可查看觀念',null]],
+  ['concept:quantum-phase',['assets/concept-diagrams/quantum-phase.svg','仍可查看觀念',null]],
+  ['experiment:city-observatory-sky',['assets/city-observatory-sky.webp','仍可開啟實驗',null]],
+  ['article:ecosystem-estuary-story.html',['assets/eco-estuary.webp','仍可閱讀文章','assets/search-thumbs/eco-estuary.webp']],
+  ['article:moon.html',['assets/card-lunar-mare.webp','仍可閱讀文章','assets/search-thumbs/card-lunar-mare.webp']],
+  ['article:ecosystem-alpine-story.html',['assets/eco-alpine.webp','仍可閱讀文章','assets/search-thumbs/eco-alpine.webp']],
+  ['scene:ecosystem-broadleaf',['assets/broadleaf-ai-forest-preview.webp','仍可進入場景','assets/search-thumbs/broadleaf-ai-forest-preview.webp']],
+  ['scene:ecosystem-ridge',['assets/ridge-scene-preview.webp','仍可進入場景','assets/search-thumbs/ridge-scene-preview.webp']],
+  ['card:copepods',['assets/ocean-copepod.jpg','仍可查看知識卡',null]],
 ]);
 function appendPreview(item,li,meta,useThumbnail=false){
   const photo=Boolean(item.source),ai=item.credit.startsWith('AI');
@@ -287,7 +304,7 @@ function appendPreview(item,li,meta,useThumbnail=false){
       (item.href==='ecosystem-forest-story.html'&&item.thumb==='assets/search-thumbs/forest-quercus-glauca-preview.webp')||
       (item.href==='human-digestion.html'&&item.src==='assets/human/jejunum-histology.webp'))?'仍可閱讀文章':
     item.type==='concept'&&(item.id==='math-probability-density'||(item.id==='math-expectation-value'&&item.src==='assets/concept-diagrams/math-expectation-value.svg'))?'仍可查看觀念':
-    newFailure&&newFailure[0]===item.src?newFailure[1]:null;
+    newFailure&&newFailure[0]===item.src&&(newFailure.length===2||(item.thumb??null)===newFailure[2])?newFailure[1]:null;
   if(previewFailure){
     img.addEventListener('error',()=>{
       art.classList.add('preview-failed');
