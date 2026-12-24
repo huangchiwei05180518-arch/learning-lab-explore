@@ -11,25 +11,32 @@ import json
 from pathlib import Path
 import shutil
 
-from PIL import Image, ImageStat
+from PIL import Image, ImageChops, ImageStat
 
 from browser import new_page, pose, server, settle, sync_playwright, visible_controls
 from campus import press, save, view
 from crossings import INSTRUMENT
 
 
-def check_scene(p, path):
+def check_scene(p, path, *, doorway=False):
     # Labels can still be visible over a cleared GL buffer. Check the actual
     # composited view and use the median to ignore small, bright HUD buttons.
     box = p.locator('#world').bounding_box()
     x, y, w, h = (box[k] for k in ('x', 'y', 'width', 'height'))
     with Image.open(path) as image:
         scale = image.width / p.viewport_size['width']
+        # The library preview is a solid, dark door. Once the nearby room
+        # loads the same fixed view must show the lit floor and shelves.
+        bounds = (.32, .456, .68, .654) if doorway else (.22, .34, .78, .59)
+        left, top, right, bottom = bounds
         center = image.crop(tuple(round(n * scale) for n in
-                                  (x + .22*w, y + .34*h, x + .78*w, y + .59*h)))
+                                  (x + left*w, y + top*h, x + right*w, y + bottom*h)))
         stats = ImageStat.Stat(center.convert('L'))
     level, contrast = stats.median[0], round(stats.stddev[0], 2)
-    assert level > 12 and contrast > 6, (path.name, level, contrast)
+    if doorway:
+        assert level > 60 and contrast > 15, ('library preview still visible', path.name, level, contrast)
+    else:
+        assert level > 12 and contrast > 6, (path.name, level, contrast)
     return dict(median=level, contrast=contrast)
 
 
@@ -84,6 +91,8 @@ def walk(browser, url, width, out, software):
         data[key] = info
         if key in ('street', 'far', 'held', 'closer', 'back', 'windowed', 'library-door', 'inside', 'overview'):
             info['paint'] = check_scene(p, out / f'{width}-{key}.png')
+        if key == 'library-door':
+            info['entrance'] = check_scene(p, out / f'{width}-{key}.png', doorway=True)
         print(width, key, info['tags'], info['focus'], info['names'], flush=True)
         assert not info['bad'], info
         visible_controls(p)
@@ -219,6 +228,64 @@ def walk(browser, url, width, out, software):
         p.context.close()
 
 
+def direct_library(browser, url, width, out):
+    """Visit the legacy door URL cold. A map arrival might already have a warm canvas."""
+    errors = []
+    out.mkdir(parents=True, exist_ok=True)
+    p = new_page(browser, url.split('?')[0]+'?place=library', width, errors,
+                 2 if width == 390 else 1, height={320:568, 390:844}.get(width, 900))
+    p.set_default_timeout(45000)
+    frames = {}
+    centers = {}
+    data = dict(engine=browser.browser_type.name, browser=browser.version, width=width,
+                url=p.url, version=p.locator('#island-version').get_attribute('href'),
+                physical=False, frames=frames, errors=errors)
+
+    def shot(name):
+        settle(p)
+        tag = 'link-' + name
+        save(p, out, tag)
+        path = out / f'{width}-{tag}.png'
+        frames[name] = check_scene(p, path, doorway=True)
+        # Compare only the building, excluding HUD labels and the compass.
+        with Image.open(path) as image:
+            w, h = image.size
+            centers[name] = image.crop((.3*w, .4*h, .7*w, .64*h)).convert('L')
+        if 'idle' in centers:
+            diff = ImageChops.difference(centers[name], centers['idle'])
+            frames[name]['change'] = round(ImageStat.Stat(diff).mean[0], 2)
+        print(width, tag, frames[name], flush=True)
+
+    try:
+        p.locator('#building-visit').wait_for()
+        view(p)
+        press(p, '#scene-fullscreen')
+        p.locator('#scene-fullscreen[aria-pressed=true]').wait_for()
+        settle(p)
+        shot('door')
+        p.wait_for_timeout(1000)
+        shot('idle')
+        box = p.locator('#world').bounding_box()
+        x, y = box['x'] + box['width']*.5, box['y'] + box['height']*.46
+        for start, end, name in [(x, x+26, 'look'), (x+26, x, 'return')]:
+            p.mouse.move(start, y)
+            p.mouse.down()
+            p.mouse.move(end, y, steps=4)
+            p.mouse.up()
+            shot(name)
+        assert frames['look']['change'] > 5, ('view did not turn', frames)
+        assert frames['return']['change'] < frames['look']['change']*.5, ('view did not return', frames)
+        for expanded in ('true', 'false'):
+            press(p, '#nearby-map')
+            p.locator(f'#nearby-map[aria-expanded={expanded}]').wait_for()
+            shot('open' if expanded=='true' else 'closed')
+        assert not errors, errors
+        data['pass'] = True
+    finally:
+        (out / f'{width}-library-link.json').write_text(json.dumps(data, ensure_ascii=False, indent=2)+'\n')
+        p.context.close()
+
+
 if __name__=='__main__':
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--width',type=int,default=390)
@@ -226,6 +293,7 @@ if __name__=='__main__':
     mode=parser.add_mutually_exclusive_group()
     mode.add_argument('--software',action='store_true')
     mode.add_argument('--webkit',action='store_true')
+    parser.add_argument('--library-link', action='store_true', help='Check a cold direct link instead of the map route')
     parser.add_argument('--url')
     args=parser.parse_args()
     flags=['--enable-unsafe-swiftshader','--use-angle=swiftshader','--disable-dev-shm-usage']
@@ -234,4 +302,7 @@ if __name__=='__main__':
     with (nullcontext(args.url) if args.url else server()) as site,sync_playwright() as pw:
         with (pw.webkit.launch() if args.webkit else
               pw.chromium.launch(executable_path=shutil.which('chromium'),args=flags)) as b:
-            walk(b,site,args.width,args.out,args.software)
+            if args.library_link:
+                direct_library(b,site,args.width,args.out)
+            else:
+                walk(b,site,args.width,args.out,args.software)

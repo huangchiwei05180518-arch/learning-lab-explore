@@ -595,7 +595,8 @@ python checks/island/display.py --width 390 --wait --out /tmp/island-slow
 - 點右上角小地圖可查看附近建築。白箭頭是行走方向，北方朝上，黃色是目前對照的建築。低於 416 px 的短視窗先顯示名稱。進入室內時收起。新手導覽沿用原本的路線圖和距離，圖內附目的地名稱。
 - 在 `city/landmarks.js` 用既有 place ID 登記色碼、24 單位線條圖示和建築局部座標。立面安裝點按 x、高度、z、朝向、招牌寬度、屋頂錨點高度排列。名稱取自場館或地區，市場沿用地圖捷徑。移街區仍只改 `architecture/sites.js`。影城留在商場平面內。公車站只加地圖圖示。
 - `city/architecture/waymarks.js` 的圖集在瀏覽器產生。24 塊門面招牌共用一張 816 × 308 的 R8 字形遮罩，CPU 251,328 B，WebGL 含各層縮圖 335,003 B。只在廣場基礎資源計一次。立面幾何隨街區釋放，室內 RGB5_A1 圖集仍在換區前釋放。保留近景原有招牌，部分門面加同色徽章。
-- 街景從一般畫面切到全螢幕，或從移動回到靜止畫質時，WebGL 畫布尺寸可能改變。改變後在相同尺寸補畫一幀再停。驗收需安裝 Pillow，檢查街景截圖中央亮度中位數與對比，避免只看到浮標就判定成功。WebKit 版另測停留一秒及退出全螢幕，按鈕以觸控操作，方向鍵用滑鼠按住。
+- 街景從一般畫面切到全螢幕，或從移動回到靜止畫質時，WebGL 畫布尺寸可能改變。改變尺寸後補畫一幀再停。地圖抵達圖書館時，另查門口中央的光線與明暗變化，確認視野已從簡化門面換成開放入口。驗收需安裝 Pillow，檢查街景截圖中央亮度中位數與對比，避免只看到浮標就判定成功。WebKit 版另測停留一秒及退出全螢幕，按鈕以觸控操作，方向鍵用滑鼠按住。
+- 高密度觸控 WebKit 保留最後一張繪圖結果，避免停下後仍見舊畫面。靜止時像素比上限從 1.65 調為 1.5，步行仍可降到 0.94。此處保留的是目前畫布，不保留已離開的模型。另從舊連結 `?place=library` 冷啟動，比對中央建築的像素，驗證轉頭時街景跟著轉、轉回時對正入口，並檢查小地圖開關。
 - 比較截圖可使用驗收腳本開頭的街口存檔。以同一畫面尺寸、位置、視角和飛行高度重拍，不在正式頁增加測試控制。腳本以既有存檔進站，再用鍵盤或觸控按鈕走近、退後、開合地圖、進圖書館、回廣場。可加 `--url` 和完整網址。手機尺寸皆為瀏覽器觸控模擬。
 
 ```sh
@@ -605,5 +606,6 @@ for width in 1440 390 320; do
 done
 python checks/island/landmarks.py --width 390 --software --out /tmp/wayfinding-software
 python checks/island/landmarks.py --width 390 --webkit --out /tmp/wayfinding-webkit
+python checks/island/landmarks.py --width 390 --webkit --library-link --out /tmp/wayfinding-link
 python checks/island/crossings.py --width 390 --dpr 2 --cycles 1 --route fire --output /tmp/wayfinding-crossing.json
 ```

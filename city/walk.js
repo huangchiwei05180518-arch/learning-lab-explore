@@ -111,9 +111,13 @@ export async function startWalk(canvas, onChange, onLost, {stage,cards=new Map()
   for(const face of placards)campus.add(face);
   // Dense displays already sample multiple pixels. Skip redundant MSAA.
   const denseTouch=devicePixelRatio>=1.5&&matchMedia('(pointer: coarse)').matches;
-  const context=canvas.getContext('webgl2',{antialias:!denseTouch,alpha:false,powerPreference:'low-power'});
+  // Dense WebKit can present an old buffer after the street goes idle.
+  // Preserve the last view on that path only, with a lower pixel cap.
+  const keepFrame=denseTouch&&navigator.vendor?.startsWith('Apple');
+  const context=canvas.getContext('webgl2',{antialias:!denseTouch,alpha:false,
+    preserveDrawingBuffer:keepFrame,powerPreference:'low-power'});
   const renderer=context?new T.WebGLRenderer({canvas,context}):softwareRenderer(canvas,campus);
-  const restingRatio=Math.min(devicePixelRatio||1,1.65);
+  const restingRatio=Math.min(devicePixelRatio||1,keepFrame?1.5:1.65);
   const motionRatio=denseTouch?.94:Math.max(.79,restingRatio*.65);
   const clock=frameClock('street');
   let slowFrames=0,reduced=light();
@@ -546,10 +550,11 @@ export async function startWalk(canvas, onChange, onLost, {stage,cards=new Map()
       scene.background.copy(air);scene.fog.color.copy(airFog);scene.fog.density=.006;
       sun.intensity=2.65;
     }
-    // Moving the camera does not move the sun. Reuse static shadows during
-    // a reduced-quality walk and refresh them on the final stationary draw.
+    // Refresh the shadow pass for a retained full-quality frame even with
+    // a guide open, or WebKit can clear the street and leave only the sky.
+    // Still reuse shadows in transit and during low-resolution walks.
     if(context)renderer.shadowMap.autoUpdate=!sun.shadow.map||
-      (!inTransit()&&(!guide||guide.hidden)&&!(reduced&&(keys.size||visit.moving)));
+      (!inTransit()&&(keepFrame||!guide||guide.hidden)&&!(reduced&&(keys.size||visit.moving)));
     renderer.render(scene,camera);
     clock.paint(reduced);
     drawSports(performance.now());
