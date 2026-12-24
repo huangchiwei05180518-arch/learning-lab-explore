@@ -11,7 +11,7 @@ jobs:
     steps:
       - uses: actions/checkout@v6
         with:
-          ref: f7fc43c16541179514562eeb15685e74f4371aad
+          ref: 928ed167fa6198254e6cb60d4068d3fa1fa84a0f
           persist-credentials: false
           path: learning-lab-explore
       - name: Install QA dependencies
@@ -50,7 +50,7 @@ jobs:
             }
             await p.waitForTimeout(300);await p.screenshot({path:'/tmp/d5-power/'+width+'-lit.png'});
             await next.click();assert.ok((await step.textContent()).endsWith('燈未亮'));r.reset=true;
-            await f.getByText('詳細說明',{exact:true}).click();assert.equal(await f.getByRole('link',{name:/美國能源資訊署/}).count(),1);assert.equal(await f.getByRole('link',{name:/台灣電力公司/}).count(),1);
+            await f.getByText('詳細說明',{exact:true}).click();assert.equal(await f.getByRole('link',{name:/美國能源資訊署/}).count(),1);assert.equal(await f.getByRole('link',{name:/台電月刊/}).count(),1);assert.equal(await f.getByRole('link',{name:/台電月刊/}).getAttribute('href'),'https://service.taipower.com.tw/tpcjournal/TPMM/2023/729/files/basic-html/page44.html');
             r.frameNoOverflow=await f.locator('html').evaluate(e=>e.scrollWidth<=e.clientWidth+1);assert.ok(r.frameNoOverflow);
             await dlg.getByRole('button',{name:'關閉實驗',exact:true}).click();await dlg.waitFor({state:'hidden'});
             r.closeFocus=await p.evaluate(id=>document.activeElement?.id===id,aid);assert.ok(r.closeFocus);
