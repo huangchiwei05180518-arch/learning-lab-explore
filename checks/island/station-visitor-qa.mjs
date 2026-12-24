@@ -48,9 +48,9 @@ for(const viewport of widths){
   r.modeProof={paused,pausedA,pausedB,moving,movingA};await mode.click();await noOverflow(p,'ascent');r.step='docking';
   // Use existing visitor skip (not internal mutation) to reach station.
   await p.locator('#flight-jump').click();await p.locator('[data-station="57"]').click();
-  await waitState(p,'docked');r.step='station-entry';await p.locator('#flight-station').waitFor({state:'visible'});await p.locator('#flight-station').click();
+  await waitState(p,'docked');r.stationBefore=await p.evaluate(()=>window.__stationQaMemory.at(-1)||null);r.step='station-entry';await p.locator('#flight-station').waitFor({state:'visible'});await p.locator('#flight-station').click();
   await stationRoot(p).waitFor({state:'visible'});assert.notEqual((await snap(p)).view,'flat');
-  await p.waitForFunction(()=>document.querySelector('.station-tour')?.dataset.position);const before=await stationPose(p);assert.ok(before.position);await capture('entrance');
+  await p.waitForFunction(()=>document.querySelector('.station-tour')?.dataset.position);const before=await stationPose(p);assert.ok(before.position);r.stationMemory=await p.evaluate(()=>window.__stationQaMemory.at(-1)||null);assert.ok(r.stationBefore&&r.stationMemory&&Number.isFinite(r.stationMemory.total),'station memory unmeasured');r.stationMemoryDelta=r.stationMemory.total-r.stationBefore.total;const guides=p.locator('.station-guide');if(process.env.QA_REQUIRE_GUIDE==='1'){assert.ok(await guides.isVisible(),'wayfinding missing');assert.match(await guides.innerText(),/直走青綠門.*右側琥珀門/);}await capture('entrance');
   // Walking, rotation and room access; selectors are the route candidate's public UI.
   const mobile=viewport.width<400;
   r.step='corridor-forward';await moveTo(p,'w','前進',1,-1,-1,mobile);
@@ -60,7 +60,7 @@ for(const viewport of widths){
   for(const kind of ['microgravity','observation']){
     r.step='room-'+kind;if(kind==='microgravity'){await moveTo(p,'d','向右走',0,4.35,1,mobile)}
     else{await moveTo(p,'a','向左走',0,.1,-1,mobile);await moveTo(p,'w','前進',1,-9.65,-1,mobile)}
-    const actual=await stationPose(p);assert.equal(actual.room,kind,kind+' room not reached: '+JSON.stringify(actual));await capture(kind+'-room');
+    const actual=await stationPose(p);assert.equal(actual.room,kind,kind+' room not reached: '+JSON.stringify(actual));if(process.env.QA_REQUIRE_GUIDE==='1')assert.match(await guides.innerText(),/已抵達/);r.layout??=[];r.layout.push(await stationRoot(p).evaluate(e=>({room:e.dataset.room,rect:e.getBoundingClientRect().toJSON(),buttons:[...e.querySelectorAll('button')].filter(b=>!b.hidden&&b.getClientRects().length).map(b=>({label:b.getAttribute('aria-label')||b.textContent,rect:b.getBoundingClientRect().toJSON()}))})));const check=r.layout.at(-1);for(const b of check.buttons){assert.ok(b.rect.width>=43.9&&b.rect.height>=43.9,kind+' touch target too small '+b.label);assert.ok(b.rect.x>=check.rect.x-1&&b.rect.x+b.rect.width<=check.rect.x+check.rect.width+1&&b.rect.y>=check.rect.y-1&&b.rect.y+b.rect.height<=check.rect.y+check.rect.height+1,kind+' touch target clipped '+b.label);}await capture(kind+'-room');
     const pattern=kind==='observation'?/操作觀景艙實驗/:/操作微重力實驗艙實驗/;
     const b=p.getByRole('button',{name:pattern});assert.ok(await b.isVisible(),kind+' experiment not accessible');
     await b.click();await p.locator('.ki-station-exp').waitFor({state:'visible'});await noOverflow(p,kind);await capture(kind+'-controls');
