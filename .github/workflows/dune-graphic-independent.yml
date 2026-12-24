@@ -26,7 +26,7 @@ jobs:
           persist-credentials: false
       - uses: actions/checkout@v4
         with:
-          ref: 424af86edc27e7691ac3eb949055a3cfade81e9b
+          ref: 9153b64f239970e56943a9eb92aacc18915856e7
           sparse-checkout: checks/island/dune-graphic-independent.mjs
           sparse-checkout-cone-mode: false
           path: qa-harness
