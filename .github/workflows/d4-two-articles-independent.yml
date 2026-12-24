@@ -15,7 +15,7 @@ jobs:
           persist-credentials: false
       - uses: actions/checkout@v4
         with:
-          ref: c478e62cecf3d849aa095c6511a65ee96539034c
+          ref: 071e5693c66bec6a573e74b16b906fba9300520f
           persist-credentials: false
           sparse-checkout: |
             checks/island/d4-two-articles-independent.cjs
