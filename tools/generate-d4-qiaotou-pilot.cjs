@@ -535,11 +535,14 @@ function testMath(row,source,first){
 // repeats the same name, teaser, detail and diagram. BIA is deliberately
 // a concept entry, not an additional card result. Only BIA repeats alt in
 // the concept diagram map; the wafer card's own alt stays unchanged.
-const cardDisplayTypes={'bioelectrical-impedance':'concept','wafer-loading':'card','wafer-film-resist':'card','wafer-pattern-transfer':'card','wafer-dicing':'card','wafer-packaging':'card','wafer-final-test':'card','wafer-inspection-sorting':'card','wafer-alignment-exposure':'card','taro':'card','fabric-blood-stain':'card','bath-itch':'card','platelets':'card','cold-trap':'card','giant-impact':'card','magnetosphere':'card','magnetotail':'card','isotope':'card','magnetosheath':'card','neutral-hydrogen':'card','wavelength':'card','solar-wind':'card','ionosphere':'card','chemosynthesis':'card','photosynthesis':'card','food-web':'card','forest-type':'card','slope-aspect':'card','vascular-cambium':'card','hydrothermal-vent':'card','synchronous-rotation':'card','symbiotic-algae':'card','rhizome':'card','organic-detritus':'card','moonquake':'card','heart-valves':'card','pulmonary-circuit':'card','gut-peristalsis':'card','intestinal-villi':'card','pesticide-resistance':'card','ipm':'card','bt':'card','pesticide-fate':'card','pesticide-selectivity':'card','preharvest-interval':'card','pesticide-mrl':'card','lunar-mare':'card','intertidal-zone':'card','stolon':'card','bamboo':'card','bird':'card','epiphyte':'card','turbidity':'card','barnacle-cirri':'card','tide-pool':'card','cattail':'card','formosan-landlocked-salmon':'card','red-cypress':'card','ring-cupped-oak':'card','camphor-tree':'card','eastern-spot-billed-duck':'card','wandering-glider':'card','kandelia-obovata':'card','miscanthus':'card','beach-morning-glory':'card','mixed-forest':'card','seed-cone':'card','deep-sea-anglerfish':'card','roots':'card','mudskipper':'card','yushan-rhododendron':'card','alpine-accentor':'card','copepods':'card'};
-const attachedDisplayIds=new Set(['cold-trap','giant-impact','magnetosphere','magnetotail','isotope','magnetosheath','neutral-hydrogen','wavelength','solar-wind','ionosphere','chemosynthesis','photosynthesis','food-web','forest-type','slope-aspect','vascular-cambium','hydrothermal-vent','synchronous-rotation','symbiotic-algae','rhizome','organic-detritus','moonquake','heart-valves','pulmonary-circuit','gut-peristalsis','intestinal-villi','pesticide-resistance','ipm','bt','pesticide-fate','pesticide-selectivity','preharvest-interval','pesticide-mrl','lunar-mare','intertidal-zone','stolon','bamboo','bird','epiphyte','turbidity','barnacle-cirri','tide-pool','cattail','formosan-landlocked-salmon','red-cypress','ring-cupped-oak','camphor-tree','eastern-spot-billed-duck','wandering-glider','kandelia-obovata','miscanthus','beach-morning-glory','mixed-forest','seed-cone','deep-sea-anglerfish','roots','mudskipper','yushan-rhododendron','alpine-accentor','copepods']);
+const cardDisplayTypes={'bioelectrical-impedance':'concept','wafer-loading':'card','wafer-film-resist':'card','wafer-pattern-transfer':'card','wafer-dicing':'card','wafer-packaging':'card','wafer-final-test':'card','wafer-inspection-sorting':'card','wafer-alignment-exposure':'card','taro':'card','fabric-blood-stain':'card','bath-itch':'card','platelets':'card','cold-trap':'card','giant-impact':'card','magnetosphere':'card','magnetotail':'card','isotope':'card','magnetosheath':'card','neutral-hydrogen':'card','wavelength':'card','solar-wind':'card','ionosphere':'card','chemosynthesis':'card','photosynthesis':'card','food-web':'card','forest-type':'card','slope-aspect':'card','vascular-cambium':'card','hydrothermal-vent':'card','synchronous-rotation':'card','symbiotic-algae':'card','rhizome':'card','organic-detritus':'card','moonquake':'card','heart-valves':'card','pulmonary-circuit':'card','gut-peristalsis':'card','intestinal-villi':'card','pesticide-resistance':'card','ipm':'card','bt':'card','pesticide-fate':'card','pesticide-selectivity':'card','preharvest-interval':'card','pesticide-mrl':'card','lunar-mare':'card','intertidal-zone':'card','stolon':'card','bamboo':'card','bird':'card','epiphyte':'card','turbidity':'card','barnacle-cirri':'card','tide-pool':'card','cattail':'card','formosan-landlocked-salmon':'card','red-cypress':'card','ring-cupped-oak':'card','camphor-tree':'card','eastern-spot-billed-duck':'card','wandering-glider':'card','kandelia-obovata':'card','miscanthus':'card','beach-morning-glory':'card','mixed-forest':'card','seed-cone':'card','deep-sea-anglerfish':'card','roots':'card','mudskipper':'card','yushan-rhododendron':'card','alpine-accentor':'card','copepods':'card','vivipary':'card','moon-phase':'card','marine-snow':'card','lunar-regolith':'card','caddisfly-case':'card'};
+const attachedDisplayIds=new Set(['cold-trap','giant-impact','magnetosphere','magnetotail','isotope','magnetosheath','neutral-hydrogen','wavelength','solar-wind','ionosphere','chemosynthesis','photosynthesis','food-web','forest-type','slope-aspect','vascular-cambium','hydrothermal-vent','synchronous-rotation','symbiotic-algae','rhizome','organic-detritus','moonquake','heart-valves','pulmonary-circuit','gut-peristalsis','intestinal-villi','pesticide-resistance','ipm','bt','pesticide-fate','pesticide-selectivity','preharvest-interval','pesticide-mrl','lunar-mare','intertidal-zone','stolon','bamboo','bird','epiphyte','turbidity','barnacle-cirri','tide-pool','cattail','formosan-landlocked-salmon','red-cypress','ring-cupped-oak','camphor-tree','eastern-spot-billed-duck','wandering-glider','kandelia-obovata','miscanthus','beach-morning-glory','mixed-forest','seed-cone','deep-sea-anglerfish','roots','mudskipper','yushan-rhododendron','alpine-accentor','copepods','vivipary','moon-phase','marine-snow','lunar-regolith','caddisfly-case']);
 const attachedPhotoArtworkIds=new Set(['lunar-mare','intertidal-zone','stolon']);
 // Photo-primary records keep the attribution-bound original photo path fixed.
 const attachedPhotoPrimaryIds=new Set(['bamboo','bird','epiphyte','turbidity','barnacle-cirri','tide-pool','cattail','formosan-landlocked-salmon','red-cypress','ring-cupped-oak','camphor-tree','eastern-spot-billed-duck','wandering-glider','kandelia-obovata','miscanthus','beach-morning-glory','mixed-forest','seed-cone','deep-sea-anglerfish','roots','mudskipper','yushan-rhododendron','alpine-accentor','copepods']);
+// These existing cards use a real photo in search and an unrelated original diagram in the reader.
+const attachedPhotoDiagramLockedIds=new Set(['vivipary','moon-phase','marine-snow','lunar-regolith','caddisfly-case']);
+const cardPhotoLocked=id=>attachedPhotoPrimaryIds.has(id)||attachedPhotoDiagramLockedIds.has(id);
 function cardDisplayRecords(source){
   const rows=source.cardDisplays??[];
   if(!Array.isArray(rows)||new Set(rows.map(r=>r.id)).size!==rows.length)throw new Error('Invalid card display records');
@@ -560,19 +563,19 @@ function displayCardSpan(text,row,index){
   return objectAt(text,m.index);
 }
 function patchCardDisplay(text,row,index){
-  const s=displayCardSpan(text,row,index),record=s.record,photoPrimary=attachedPhotoPrimaryIds.has(row.id);
+  const s=displayCardSpan(text,row,index),record=s.record,photoPrimary=attachedPhotoPrimaryIds.has(row.id),photoLocked=cardPhotoLocked(row.id);
   if(index===1){
     if(record.href!==row.href||record.type!==row.type||Object.hasOwn(record,'alt')!==Object.hasOwn(row,'alt'))throw new Error('Original card search route/type/alt changed');
-    for(const [k,v] of Object.entries({name:row.name,summary:row.summary,detail:row.detail,...(photoPrimary?{}:{src:row.cover}),...(Object.hasOwn(row,'alt')?{alt:row.alt}:{})})){
+    for(const [k,v] of Object.entries({name:row.name,summary:row.summary,detail:row.detail,...(photoLocked?{}:{src:row.cover}),...(Object.hasOwn(row,'alt')?{alt:row.alt}:{})})){
       if(!Object.hasOwn(record,k))throw new Error('Missing search field '+k);record[k]=v;
     }
   }else {
     if((photoPrimary?Object.hasOwn(record,'diagram'):!record.diagram)||Object.hasOwn(record,'conceptSearchId')!==(row.type==='concept')||record.conceptSearchId&&record.conceptSearchId!==row.id)throw new Error('Original card type changed');
     if(attachedDisplayIds.has(row.id)){
-      if(Object.hasOwn(record,'standalone')||record.article!==row.article||record.articleTitle!==row.articleTitle||Object.hasOwn(record,'photo')!==(attachedPhotoArtworkIds.has(row.id)||photoPrimary))throw new Error('Original attached article route, title or image changed');
+      if(Object.hasOwn(record,'standalone')||record.article!==row.article||record.articleTitle!==row.articleTitle||Object.hasOwn(record,'photo')!==(attachedPhotoArtworkIds.has(row.id)||photoLocked))throw new Error('Original attached article route, title or image changed');
     }else if(!record.standalone)throw new Error('Original standalone card type changed');
     for(const [k,v] of Object.entries({name:row.name,teaser:row.summary,description:row.detail})){if(!Object.hasOwn(record,k))throw new Error('Missing card field '+k);record[k]=v;}
-    if(!photoPrimary){
+    if(!photoLocked){
       if(!Object.hasOwn(record.diagram,'path'))throw new Error('Missing original diagram path');
       record.diagram.path=row.cover;
       if(Object.hasOwn(row,'alt')){if(!Object.hasOwn(record.diagram,'alt'))throw new Error('Missing original diagram alt');record.diagram.alt=row.alt;}
@@ -584,10 +587,10 @@ function cardDisplayInvariant(before,after,row,index){
   const a=displayCardSpan(before,row,index),b=displayCardSpan(after,row,index);
   if(before.slice(0,a.start)!==after.slice(0,b.start)||before.slice(a.end)!==after.slice(b.end))throw new Error('Unrelated card data changed');
   if(index===1){
-    for(const k of ['name','summary','detail',...(attachedPhotoPrimaryIds.has(row.id)?[]:['src']),...(Object.hasOwn(row,'alt')?['alt']:[])]){delete a.record[k];delete b.record[k];}
+    for(const k of ['name','summary','detail',...(cardPhotoLocked(row.id)?[]:['src']),...(Object.hasOwn(row,'alt')?['alt']:[])]){delete a.record[k];delete b.record[k];}
   }else {
     for(const k of ['name','teaser','description']){delete a.record[k];delete b.record[k];}
-    if(!attachedPhotoPrimaryIds.has(row.id))for(const k of ['path',...(Object.hasOwn(row,'alt')?['alt']:[])]){delete a.record.diagram[k];delete b.record.diagram[k];}
+    if(!cardPhotoLocked(row.id))for(const k of ['path',...(Object.hasOwn(row,'alt')?['alt']:[])]){delete a.record.diagram[k];delete b.record.diagram[k];}
   }
   if(JSON.stringify(a.record)!==JSON.stringify(b.record))throw new Error('Nonmanaged card metadata changed');
 }
@@ -616,9 +619,10 @@ function applyCardDisplay(row,inputs){
     const catalog=JSON.parse(inputs[0].slice(inputs[0].indexOf('=')+1).trim().replace(/;$/,''));
     const approvedPhoto=attachedPhotoArtworkIds.has(row.id);
     if(Object.hasOwn(catalog.cardCoverArtwork,row.id)!==approvedPhoto)throw new Error('Attached card artwork requires separate variant review');
-    if(attachedPhotoPrimaryIds.has(row.id)){
+    if(cardPhotoLocked(row.id)){
       const search=displayCardSpan(inputs[1],row,1).record,card=displayCardSpan(inputs[9],row,9).record,photo=card.photo;
-      if(!photo||Object.hasOwn(card,'diagram')||Object.hasOwn(card,'comparisonPhoto')||Object.hasOwn(card,'standalone')||
+      const hasDiagram=Object.hasOwn(card,'diagram'),needsDiagram=attachedPhotoDiagramLockedIds.has(row.id);
+      if(!photo||hasDiagram!==needsDiagram||needsDiagram&&(!card.diagram?.path||!card.diagram.alt||card.diagram.path===photo.path)||Object.hasOwn(card,'comparisonPhoto')||Object.hasOwn(card,'standalone')||
          !photo.path||!photo.alt||!photo.credit||!photo.source||!photo.license||!photo.licenseLabel||
          search.src!==photo.path||row.cover!==photo.path||search.source!==photo.source||search.license!==photo.license||
          search.credit!=='實拍：'+photo.credit+' · '+photo.licenseLabel)throw new Error('Photo-primary original image, credit or source changed');
@@ -640,7 +644,7 @@ function applyCardDisplay(row,inputs){
   return out;
 }
 function testCardDisplay(row,source,first){
-  const tests={name:'D4 card & <name>',summary:'D4 teaser & <summary>',detail:'D4 detail & <literal>',...(attachedPhotoPrimaryIds.has(row.id)?{}:{cover:'assets/d4-card-proof.svg'}),...(Object.hasOwn(row,'alt')?{alt:'D4 alt & "proof"'}:{})};
+  const tests={name:'D4 card & <name>',summary:'D4 teaser & <summary>',detail:'D4 detail & <literal>',...(cardPhotoLocked(row.id)?{}:{cover:'assets/d4-card-proof.svg'}),...(Object.hasOwn(row,'alt')?{alt:'D4 alt & "proof"'}:{})};
   for(const [key,value] of Object.entries(tests)){
     const changed={...row,[key]:value},trial=generate({...source,cardDisplays:cardDisplayRecords(source).map(r=>r.id===row.id?changed:r)},first);
     for(const i of [2,3,4,5,7,8,...(attachedPhotoArtworkIds.has(row.id)?[]:[0])])if(trial[i]!==first[i])throw new Error('Other output changed by card');
@@ -650,7 +654,7 @@ function testCardDisplay(row,source,first){
     }
     for(const i of [1,9])cardDisplayInvariant(first[i],trial[i],row,i);
     const s=displayCardSpan(trial[1],row,1).record,c=displayCardSpan(trial[9],row,9).record;
-    const vals=[s.name,s.summary,s.detail,s.src,c.name,c.teaser,c.description,attachedPhotoPrimaryIds.has(row.id)?c.photo.path:c.diagram.path];
+    const vals=[s.name,s.summary,s.detail,s.src,c.name,c.teaser,c.description,cardPhotoLocked(row.id)?c.photo.path:c.diagram.path];
     const target=[changed.name,changed.summary,changed.detail,changed.cover,changed.name,changed.summary,changed.detail,changed.cover];
     if(Object.hasOwn(row,'alt')){vals.push(s.alt,c.diagram.alt);target.push(changed.alt,changed.alt);}
     if(JSON.stringify(vals)!==JSON.stringify(target))throw new Error('Card display variant missed');
