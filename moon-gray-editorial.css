@@ -1,0 +1,61 @@
+/* Optional editorial entrance scoped to the existing Moon article. */
+body[data-moon-gray-collapsed]{background:#e8e2d6;color:#193c42;color-scheme:light}
+body[data-moon-gray-collapsed] main.article-flow{width:min(1124px,calc(100% - 40px));max-width:none;padding-inline:0;margin-inline:auto}
+body[data-moon-gray-collapsed] .article-header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;width:100%;max-width:none;box-sizing:border-box;background:#193c42;color:#f9f5eb;border-color:#193c42;padding:12px max(16px,calc((100% - 1124px)/2));margin:0;gap:.35rem .8rem}
+body[data-moon-gray-collapsed] .article-header a{color:#f9f5eb;text-decoration:none}
+body[data-moon-gray-collapsed] .article-header a:focus-visible{outline:2px solid #fff;outline-offset:3px}
+body[data-moon-gray-collapsed] .article-classification a{color:#235b66}
+body[data-moon-gray-collapsed] main.article-flow > :is(.slide,.story-section,[data-article-toc-sidebar],.article-toc-quick){display:none!important}
+body[data-moon-gray-collapsed] .article-footer{color:#193c42;--recommend-accent:#245b48;--recommend-muted:#42605b}
+body[data-moon-gray-collapsed] .article-footer .reading-progress-card{background:#f9f5eb;border-color:#b9b5a5;color:#193c42}
+body[data-moon-gray-collapsed] .article-footer a,body[data-moon-gray-collapsed] .article-footer .reading-progress-card :is(span,strong,p,small){color:#245b48!important}
+body[data-moon-gray-collapsed] :is(.article-continue,.article-reading-done){color:#245b48;background:#f9f5eb;border-color:#b9b5a5}
+#moon-gray-board{box-sizing:border-box;max-width:1124px;width:100%;margin:10px auto 14px;padding:clamp(12px,2.5vw,32px);background:#f9f5eb;color:#193c42;border:1px solid #d8cec0;border-radius:6px;font-family:system-ui,"Microsoft JhengHei","Noto Sans TC",sans-serif}
+#moon-gray-board *{box-sizing:border-box}
+#moon-gray-board .mg-kicker{font-size:.86rem;letter-spacing:.08em;color:#a23f2d;font-weight:750;margin:0}
+#moon-gray-board h1{font:800 clamp(1.8rem,5vw,3.5rem)/1.14 system-ui,"Microsoft JhengHei","Noto Sans TC",sans-serif;color:#193c42;margin:.4rem 0 .55rem;letter-spacing:-.03em}
+#moon-gray-board .mg-lead{color:#415a5b;font-size:1.05rem;line-height:1.45;margin:0 0 1rem}
+#moon-gray-board .mg-spread{display:grid;grid-template-columns:minmax(0,1.38fr) minmax(0,1fr);gap:28px;align-items:start}
+#moon-gray-board .mg-visual,#moon-gray-board .mg-notes{min-width:0}
+#moon-gray-board .mg-controls{display:flex;gap:6px;margin:0 0 8px}
+#moon-gray-board button{font:700 .96rem/1.2 system-ui,"Microsoft JhengHei",sans-serif;flex:1;min-width:0;min-height:44px;border:1px solid #a5ad9b;border-radius:4px;background:#ece9df;color:#193c42;padding:6px;cursor:pointer}
+#moon-gray-board button[aria-pressed=true]{background:#193c42;border-color:#193c42;color:#fff}
+#moon-gray-board :is(a,button):focus-visible,#moon-gray-toggle:focus-visible{outline:3px solid #ba533a;outline-offset:2px}
+#moon-gray-board .mg-photo{margin:0}
+#moon-gray-board .mg-photo-frame{position:relative;width:100%;aspect-ratio:1178/1120;background:#080d10;border-radius:4px;overflow:hidden}
+#moon-gray-board .mg-photo-frame img{display:block;width:100%;height:100%;object-fit:contain}
+#moon-gray-board .mg-photo-frame:not([data-mg-photo-state=ready]) img,#moon-gray-board .mg-photo-frame:not([data-mg-photo-state=ready]) .mg-mark{visibility:hidden}
+#moon-gray-board .mg-photo-status:not([hidden]){position:absolute;inset:0;display:grid;place-items:center;margin:0;padding:1rem;text-align:center;color:#f9f5eb;background:#26363a;font-size:.92rem}
+#moon-gray-board .mg-mark{position:absolute;transform:translate(-50%,-50%);border:2px solid;box-shadow:0 0 0 1px #080d10;border-radius:50%;pointer-events:none}
+#moon-gray-board .mg-mark > span{position:absolute;left:calc(100% + 3px);top:50%;transform:translateY(-50%);padding:3px 5px;background:#182b30;color:inherit;white-space:nowrap;font-size:.85rem;line-height:1.25;font-weight:700}
+#moon-gray-board .mg-mare{left:46%;top:24%;width:19%;aspect-ratio:1.15;color:#a9e4e2}
+#moon-gray-board .mg-crater{left:39.4%;top:75.5%;width:6%;aspect-ratio:1;color:#ffe1a4}
+#moon-gray-board [data-mg-mode=mare] .mg-crater,#moon-gray-board [data-mg-mode=crater] .mg-mare{visibility:hidden}
+#moon-gray-board .mg-caption{font-size:.89rem!important;color:#42595a;line-height:1.45!important;margin:.5rem 0}
+#moon-gray-board .mg-credit{font-size:.78rem;color:#42595a;margin:0}
+#moon-gray-board a{color:#235b66;text-decoration:underline;text-underline-offset:2px}
+#moon-gray-board .mg-current{padding:.8rem 1rem;background:#eee7d7;border-left:4px solid #ba533a;margin:0 0 .7rem}
+#moon-gray-board .mg-current strong{font-size:1.08rem;color:#193c42}
+#moon-gray-board .mg-current p{font-size:.98rem;line-height:1.48;color:#193c42;margin:.35rem 0 0}
+#moon-gray-board .mg-note{padding:.8rem 0;border-top:1px solid #c7c3b5}
+#moon-gray-board .mg-note h2{font:750 1.1rem/1.4 system-ui,"Microsoft JhengHei",sans-serif;color:#193c42;margin:0 0 .3rem}
+#moon-gray-board .mg-note h2 span{color:#a23f2d;font-size:.85rem;margin-right:.2rem}
+#moon-gray-board .mg-note p{font-size:.96rem;color:#42595a;line-height:1.5;margin:.25rem 0}
+#moon-gray-board .mg-source{border-top:1px solid #c7c3b5;font-size:.86rem;padding:.65rem 0 0;margin:0}
+#moon-gray-toggle:not([hidden]){display:block;box-sizing:border-box;width:100%;min-height:44px;text-align:left;background:#f9f5eb;color:#193c42;border:1px solid #b9b5a5;border-radius:5px;padding:12px 16px;margin:0 auto 1rem;font:750 1rem/1.4 system-ui,"Microsoft JhengHei",sans-serif;cursor:pointer}
+@media(max-width:760px){
+ body[data-moon-gray-collapsed] main.article-flow{width:calc(100% - 20px)}
+ body[data-moon-gray-collapsed] .article-header{padding:8px 10px;line-height:1.25;font-size:.8rem}
+ body[data-moon-gray-collapsed] .article-header nav{display:flex;align-items:center;gap:5px;flex-wrap:wrap;padding:0;margin:0;font-size:.77rem}
+ #moon-gray-board{padding:10px;margin:.4rem auto .75rem}
+ #moon-gray-board h1{font-size:clamp(1.62rem,7vw,1.85rem)}
+ #moon-gray-board .mg-lead{font-size:.94rem;line-height:1.4;margin:0 0 .6rem}
+ #moon-gray-board .mg-spread{display:block}
+ #moon-gray-board .mg-notes{margin-top:1rem}
+ #moon-gray-board .mg-mark > span{font-size:.72rem;padding:2px 4px}
+ #moon-gray-board .mg-controls{gap:4px}
+ #moon-gray-board .mg-credit{line-height:1.45}
+}
+@media(prefers-reduced-motion:reduce){#moon-gray-board *{animation:none!important;transition:none!important}}
+
+body[data-moon-gray-collapsed] [data-article-toc-jump]{display:inline-flex!important;align-items:center;min-height:44px}
