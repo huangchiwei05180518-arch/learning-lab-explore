@@ -1,0 +1,45 @@
+name: D4 dual-media independent A B three widths
+on:
+  push:
+    branches: ['dot-d4-dual-photo-independent-threewidth-20261224']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        ref: ['6277c7e5a12a265703c60dedd7d320ae5dffe3da','513dd8b9491e57ed17219f5fbe291909e970dfe5']
+        width: [1363,390,320]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ matrix.ref }}
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: dabcb96f8324ed7cf8be509c8ab100ee92a991d3
+          persist-credentials: false
+          sparse-checkout: checks/island/d4-dual-photo-independent.mjs
+          sparse-checkout-cone-mode: false
+          path: qa-harness
+      - run: |
+          npm install --prefix "$RUNNER_TEMP/route-qa" --no-save playwright@1.55.0
+          python3 -m pip install --break-system-packages playwright==1.55.0
+          ln -s "$RUNNER_TEMP/route-qa/node_modules" "$GITHUB_WORKSPACE/node_modules"
+      - run: |
+          python3 -c "import runpy,http.server; src=runpy.run_path('checks/island/browser.py'); http.server.ThreadingHTTPServer(('127.0.0.1',8766),src['LocalPages']).serve_forever()" >/tmp/route-server.log 2>&1 &
+          trap 'kill $! || true' EXIT
+          for n in $(seq 1 10); do curl -fsS http://127.0.0.1:8766/learning-lab-explore/articles.html >/dev/null && break; sleep 1; done
+          export CHROMIUM_PATH="$(command -v google-chrome || command -v chromium)"
+          export QA_WIDTH=${{ matrix.width }}
+          export QA_OLD=0
+          if [ "${{ matrix.ref }}" = "6277c7e5a12a265703c60dedd7d320ae5dffe3da" ]; then export QA_OLD=1; fi
+          node qa-harness/checks/island/d4-dual-photo-independent.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: dual-photo-${{ matrix.ref }}-${{ matrix.width }}
+          path: dual-photo-*/
