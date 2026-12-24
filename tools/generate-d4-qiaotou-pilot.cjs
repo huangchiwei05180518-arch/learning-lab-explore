@@ -131,7 +131,7 @@ function articleRecords(source) {
   if(new Set(rows.map(x=>x.id)).size!==rows.length)throw new Error('Duplicated article record');
   const relative=/^[A-Za-z0-9][A-Za-z0-9_./-]*$/;
   for(const row of rows){
-    if(!/^[a-z0-9-]+\.html$/.test(row.id)||row.homeFallback!==true||
+    if(!/^[a-z0-9-]+\.html$/.test(row.id)||typeof row.homeFallback!=='boolean'||
        Object.keys(row).sort().join()!==['id','homeFallback','thumb','reader',...fields].sort().join()||
        [...fields,'thumb'].some(k=>typeof row[k]!=='string'||!row[k].trim())||
        !['cover','href','thumb'].every(k=>relative.test(row[k])&&!row[k].includes('..'))||
@@ -204,9 +204,11 @@ function testArticle(row,source,first){
       const values=articleFields(i,changed),r=articleSpan(trial[i],row.id,i).record;
       for(const [f,v] of Object.entries(values))if(r[f]!==v)throw new Error('Article variant missed '+f);
     }
-    const home=one(trial[2],homePattern(row.id),'article trial card')[0];
-    if(!home.includes('<h3>'+esc(changed.name)+'</h3>')||!home.includes('<p class="home-card-summary">'+esc(changed.summary)+'</p>')||
-       !home.includes('href="'+esc(changed.reader??changed.href)+'"')||!home.includes('src="'+esc(changed.thumb)+'"'))throw new Error('Article home variant missed');
+    if(row.homeFallback){
+      const home=one(trial[2],homePattern(row.id),'article trial card')[0];
+      if(!home.includes('<h3>'+esc(changed.name)+'</h3>')||!home.includes('<p class="home-card-summary">'+esc(changed.summary)+'</p>')||
+         !home.includes('href="'+esc(changed.reader??changed.href)+'"')||!home.includes('src="'+esc(changed.thumb)+'"'))throw new Error('Article home variant missed');
+    }else if(trial[2]!==first[2])throw new Error('Trial created absent article card');
     if(JSON.stringify(generate(source,trial))!==JSON.stringify(first))throw new Error('Article trial restore mismatch');
   }
 }
