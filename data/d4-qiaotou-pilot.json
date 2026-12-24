@@ -319,6 +319,42 @@
       "href": "ecosystem-alpine.html",
       "thumb": "assets/search-thumbs/alpine-bamboo-slope-preview.webp",
       "homeFallback": false
+    },
+    {
+      "id": "ecosystem-grass",
+      "name": "高山草坡",
+      "summary": "在箭竹與草坡間尋找高山生物。",
+      "cover": "assets/catalog-covers/highland-grass.webp",
+      "href": "ecosystem-grass.html",
+      "thumb": null,
+      "homeFallback": false
+    },
+    {
+      "id": "ecosystem-ridge",
+      "name": "岩稜與低矮灌叢",
+      "summary": "在森林之上觀察岩石間的生命。",
+      "cover": "assets/ridge-scene-preview.webp",
+      "href": "ecosystem-ridge.html",
+      "thumb": "assets/search-thumbs/ridge-scene-preview.webp",
+      "homeFallback": false
+    },
+    {
+      "id": "ecosystem-freshwater",
+      "name": "溪流探索",
+      "summary": "找出急流、石縫與小動物的生活線索。",
+      "cover": "assets/freshwater-scene-preview.webp",
+      "href": "ecosystem-freshwater.html",
+      "thumb": "assets/search-thumbs/freshwater-scene-preview.webp",
+      "homeFallback": false
+    },
+    {
+      "id": "ecosystem-lake",
+      "name": "湖泊探索",
+      "summary": "從香蒲長出的湖岸、花嘴鴨游過的水面，看到水線下的臺灣水韭和蜻蜓水蠆。",
+      "cover": "assets/lake-ai-shore-preview.webp",
+      "href": "ecosystem-lake.html",
+      "thumb": "assets/search-thumbs/lake-ai-shore-preview.webp",
+      "homeFallback": false
     }
   ]
 }
