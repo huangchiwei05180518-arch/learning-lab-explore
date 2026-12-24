@@ -36,6 +36,7 @@ const lakeLevel = byId('profile-lake-level');
 const lakeWater = byId('profile-lake-water');
 const lakeLine = byId('profile-lake-line');
 const sceneLink = byId('profile-scene-link');
+const grassCityLink = byId('profile-grass-city-link');
 const relatedReading = byId('profile-related-reading');
 const smaller = byId('profile-smaller');
 const larger = byId('profile-larger');
@@ -606,6 +607,7 @@ function drawInspector() {
     sceneLink.href = entry.href;
     sceneLink.textContent = '進入完整場景';
   }
+  grassCityLink.hidden = selected?.id !== 'ecosystem-grass';
   drawRelatedReading(readings);
   resetObservationFilters();
   drawObservationList();
