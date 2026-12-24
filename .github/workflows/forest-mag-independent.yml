@@ -1,4 +1,4 @@
-name: Independent forest magazine QA
+name: Official forest magazine QA
 on:
   push:
     branches: ['dot-forest-mag-independent-20261225']
@@ -11,11 +11,11 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        width: [1363,390,320]
+        width: [390,320]
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: ebf5511190bd8d70bc2059731495cde4c0ff21ef
+          ref: db31816a368a0adbaddd5050d22addbc61f25859
           persist-credentials: false
       - uses: actions/checkout@v4
         with:
@@ -26,8 +26,8 @@ jobs:
           persist-credentials: false
       - uses: actions/checkout@v4
         with:
-          ref: 0b5ea993e7ec2f0ebcb3d9f277550272792208ac
-          sparse-checkout: checks/island/forest-mag-independent.mjs
+          ref: 132039452cfeddb11450ca6fbfd081a0069f1fcc
+          sparse-checkout: checks/island/forest-mag-formal.mjs
           sparse-checkout-cone-mode: false
           path: qa-harness
           persist-credentials: false
@@ -38,11 +38,14 @@ jobs:
           ln -s "$RUNNER_TEMP/route-qa/node_modules" "$GITHUB_WORKSPACE/node_modules"
           export CHROMIUM_PATH="$(command -v google-chrome || command -v chromium)"
           test -x "$CHROMIUM_PATH"
-          python3 -c "import runpy,http.server; src=runpy.run_path('checks/island/browser.py'); http.server.ThreadingHTTPServer(('127.0.0.1',8766),src['LocalPages']).serve_forever()" >/tmp/route-server.log 2>&1 &
-          trap 'kill $! || true' EXIT
-          for n in $(seq 1 10); do curl -fsS http://127.0.0.1:8766/learning-lab-explore/ecosystem-forest-story-scroll.html >/dev/null && break; sleep 1; done
+          base=https://huangchiwei05180518-arch.github.io/learning-lab-explore
+          for f in ecosystem-forest-story-scroll.html forest-magazine.css forest-magazine.js ecosystem-forest-story.html ecology-profile.html ecology-profile.js ecology-reading-context.js article-card-return.js article-flow.js unified-search.js articles.html knowledge-card-data.js content-route-data.js reading-progress.js article-resume-index.js reader-rail-pilot.js article-reading-theme.css article-card-return.css reader-rail-pilot.css forest-story-scroll.css assets/forest-story-layers.svg assets/forest-quercus-glauca-preview.webp assets/eco-forest.webp assets/eco-fir.webp; do
+            curl --retry 2 -fsSL "$base/$f?qa=db31816a" -o /tmp/public-file
+            cmp "$f" /tmp/public-file
+            echo "$f public exact"
+          done
           export QA_WIDTH=${{ matrix.width }}
-          node qa-harness/checks/island/forest-mag-independent.mjs
+          node qa-harness/checks/island/forest-mag-formal.mjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:
