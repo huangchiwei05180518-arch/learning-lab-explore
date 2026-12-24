@@ -1,0 +1,39 @@
+name: Independent final six formal quantum spot
+on:
+  push:
+    branches: [dot-d4-quantum-final-six-formal-spot-20261224]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: cd44d11b21262abac2f54abd6bc279c1568b18f4
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: 790370786ac94cda2dda14d990b185499e2d6b27
+          persist-credentials: false
+          sparse-checkout: checks/island/d4-quantum-final-formal-spot.mjs
+          sparse-checkout-cone-mode: false
+          path: qa-harness
+      - name: Public HTTP exact
+        run: |
+          for f in unified-search-data.js quantum-graph-data.js concept-diagram-data.js unified-search.js articles.html quantum.html; do
+            curl -fsSL "https://huangchiwei05180518-arch.github.io/learning-lab-explore/$f?qa=cd44d11b" -o /tmp/qa-file
+            cmp "$f" /tmp/qa-file
+            echo "EXACT $f $(git hash-object /tmp/qa-file)"
+          done
+      - name: Real mobile public spot
+        run: |
+          npm install --no-save playwright
+          npx playwright install chromium --with-deps
+          QA_WIDTH=390 node qa-harness/checks/island/d4-quantum-final-formal-spot.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: formal-final-quantum-spot
+          path: out/
