@@ -32,6 +32,30 @@
       "cover": "assets/city-power-five-stations.webp",
       "href": "power-experiment.html",
       "homeFallback": false
+    },
+    {
+      "id": "moon-phase",
+      "name": "月亮為什麼時圓時缺？",
+      "summary": "移動 3D 軌道上的月球，對照從地球看見的亮面。",
+      "href": "moon-phase-experiment.html",
+      "cover": "assets/search-thumbs/city-phase-model.webp",
+      "homeFallback": true
+    },
+    {
+      "id": "radio",
+      "name": "月球背面，安靜在哪裡？",
+      "summary": "切換月面天線位置與白天／月夜，觀察 3D 模型中地球與太陽的直接電波。",
+      "href": "radio-experiment.html",
+      "cover": "assets/search-thumbs/city-radio-model.webp",
+      "homeFallback": true
+    },
+    {
+      "id": "city-wafer-line",
+      "name": "晶圓學習館｜八站產線",
+      "summary": "直接操作八座 3D 製程教具，操作對準、量測分選，追蹤同一片晶圓到封裝終測。",
+      "href": "wafer-experiment.html",
+      "cover": "city/wafer-hall.svg",
+      "homeFallback": false
     }
   ]
 }
