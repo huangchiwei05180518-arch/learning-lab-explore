@@ -1,0 +1,32 @@
+name: Alpine editorial independent review
+on:
+  push:
+    branches: [dot-alpine-magazine-independent-20261225]
+jobs:
+  review:
+    strategy:
+      fail-fast: false
+      matrix:
+        width: [1363, 390, 320]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 12
+      - run: npm install --no-save playwright
+      - run: sudo timeout 45 apt-get install -y fonts-noto-cjk || true
+      - run: |
+          mkdir -p /tmp/island-root
+          ln -s "$GITHUB_WORKSPACE" /tmp/island-root/learning-lab-explore
+          cd /tmp/island-root
+          python -m http.server 8000 --bind 127.0.0.1 >/tmp/http.log 2>&1 &
+          sleep 1
+      - run: node checks/island/alpine-magazine-independent.mjs
+        env:
+          WIDTH: ${{ matrix.width }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: alpine-independent-${{ matrix.width }}
+          path: artifacts/
