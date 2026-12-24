@@ -1,0 +1,40 @@
+name: Independent second five dual photo formal spot
+on:
+  push:
+    branches: [dot-d4-second-five-dual-photo-formal-spot-20261224]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 9c1037ec15896378f16bf263799d857fc4b7ba80
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: 5db4ef445aeaaef5156eaede47fd6a91218cd920
+          persist-credentials: false
+          sparse-checkout: checks/island/d4-second-five-dual-photo-formal-spot.mjs
+          sparse-checkout-cone-mode: false
+          path: qa-harness
+      - name: Public HTTP exact
+        run: |
+          for f in unified-search-data.js knowledge-card-data.js unified-search.js articles.html moon-research.html article-card-return.js; do
+            curl -fsSL "https://huangchiwei05180518-arch.github.io/learning-lab-explore/$f?qa=9c1037ec" -o /tmp/qa-file
+            cmp "$f" /tmp/qa-file
+            echo "EXACT $f $(git hash-object /tmp/qa-file)"
+          done
+          node -e "const v=require('node:vm'),f=require('node:fs'),a=v.runInNewContext(f.readFileSync('knowledge-card-data.js','utf8')+';knowledgeCardRecords').find(x=>x.id==='antenna-array'),b=v.runInNewContext(f.readFileSync('unified-search-data.js','utf8')+';unifiedSearchItems').find(x=>x.type==='card'&&x.id==='antenna-array');if(a.photo.previewCredit!=='ESO'||b.previewCredit!=='ESO')process.exit(1); console.log('EXACT antenna ESO previewCredit both source records')"
+      - name: Real mobile public spot
+        run: |
+          npm install --no-save playwright
+          npx playwright install chromium --with-deps
+          QA_WIDTH=390 node qa-harness/checks/island/d4-second-five-dual-photo-formal-spot.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: formal-second-five-dual-photo-spot
+          path: out/
