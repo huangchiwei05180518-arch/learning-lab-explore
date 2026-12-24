@@ -149,3 +149,17 @@ body:has(#circulation-diagram) #circulation-reading>summary{background:#1c2d36;c
  #circulation-diagram .diagram-guide{padding:.75rem .65rem}
  #circulation-diagram .steps button,#circulation-diagram .controls button{font-size:.78rem}
 }
+
+/* Keep the legacy TOC rail anchored to its own original reading column, not the widened overview. */
+body:has(#circulation-diagram) #circulation-reading{position:relative}
+body:has(#circulation-diagram) #circulation-reading:not([open]){max-width:none}
+body:has(#circulation-diagram) .article-footer{margin-inline-start:0;margin-inline-end:auto}
+@media(max-width:760px){
+ #circulation-diagram .diagram-guide{display:contents}
+ #circulation-diagram .guide-heading{grid-row:1;padding:.65rem .7rem .15rem;background:#192a36}
+ #circulation-diagram .steps{grid-row:2;padding:0 .7rem .65rem;background:#192a36}
+ #circulation-diagram .diagram-visual{grid-row:3;border-top:1px solid #354b58;border-bottom:1px solid #354b58}
+ #circulation-diagram .explain{grid-row:4;margin:0 .7rem;padding:.7rem 0;border-top:0}
+ #circulation-diagram .controls{grid-row:5;margin:.65rem .7rem .15rem}
+ #circulation-diagram .check{grid-row:6;margin:.65rem .7rem .55rem}
+}
