@@ -224,6 +224,30 @@ const cardPreviews=new Map([
   ['assets/forest-dorrigo-epiphyte-454.webp',{src:'assets/search-thumbs/forest-dorrigo-epiphyte-454.webp',placeholder:'data:image/webp;base64,UklGRioBAABXRUJQVlA4IB4BAADQBwCdASodADAAPvVurk8qpqSiMBqoAVAeiWQAuweqmwYEgPnKaC9DlLkvRaXN9MVWB0mP0FZKTa6NDM49l5esIdWg84i/AAD2AgfYHNGgo9Pyefku0vp735irfm2oRVsfnvfBJZr5ZTyt85+yNdnjEd2ZsFghH+6b4KLb44fHiu1YGanxmMBw0ksVkTYjdmS9n7P6WrKGcZ3NyXzp6YuJWD9It9M0mxdp5pO6OnSXH1mg7LNaTf9fQGA0ypOAXZ852JI2QoKnvAK4w8k4x2tjqveewiym/jck8rYWq8Pg7O16TmjVSBIIqAn7fNibSG5h+CxXPiS5WgJx0hvL3HYxCh3RPGtxJg97vpwym0Hn3zHuD6nihmRzdGvMQAAA'}],
   ['assets/forest-fir-foliage.jpg',{src:'assets/search-thumbs/forest-fir-foliage.webp',placeholder:'data:image/webp;base64,UklGRvoAAABXRUJQVlA4IO4AAADQBgCdASooABsAPvFsrk4ppqSiMBqqqTAeCWQAxnwWcheCUG26eFr7Xy0swFcMQG/Gd3N1TPcK40Sl0w3fmQAA/uWZzbUs06dgTpOE9DiTXcQlqaJvRQrUad2lEM5puCZ2Zk4Nt6UInXgLpdSeDDqQK83xN8FDMt3HFinjw9FaDp4BRWFFpMprPwpZjdzBFNWyaJLEfWK+t0gOogF06lNIWKwCXPfqWLIemJyw8OvrwQHhMzDvdUGMkuKrCkCll1fsGXMX2P1HCgjVDev5MiLK29Gq4srZ+UTVzaCPsYEDaV6CfJnjmHPBnnO9QAAA'}],
 ]);
+// C4: these exact, independently checked search previews have no existing fallback.
+// Keep card detail images and unrelated or recoverable previews on their original behavior.
+const verifiedSearchPreviewFailures=new Map([
+  ['article:mars.html',['assets/mars-viking-mosaic.jpg','仍可閱讀文章']],
+  ['scene:mountain-band-alpine',['assets/mountain-realistic-ai-20261117-preview.webp','仍可進入場景']],
+  ['article:ecosystem-estuary-shorebirds.html',['assets/eco-kentish-plover.webp','仍可閱讀文章']],
+  ['card:kandelia-obovata',['assets/eco-evidence-kandelia.webp','仍可查看知識卡']],
+  ['card:diatoms',['assets/eco-proof-diatoms.webp','仍可查看知識卡']],
+  ['card:red-cypress',['assets/eco-evidence-cypress.webp','仍可查看知識卡']],
+  ['card:yushan-rhododendron',['assets/eco-evidence-rhodo.webp','仍可查看知識卡']],
+  ['card:swinhoes-pheasant',['assets/eco-forest-bird.webp','仍可查看知識卡']],
+  ['card:antlion',['assets/dune-antlion-larva-880.webp','仍可查看知識卡']],
+  ['card:rhizome',['assets/card-diagrams/rhizome.svg','仍可查看知識卡']],
+  ['card:barnacle-cirri',['assets/coast-barnacle-patagonia.webp','仍可查看知識卡']],
+  ['experiment:electron-slits',['assets/quantum-guide-cover.webp','仍可開啟實驗']],
+  ['card:wafer-alignment-exposure',['assets/card-diagrams/wafer-alignment-exposure.webp','仍可查看知識卡']],
+  ['card:wafer-inspection-sorting',['assets/card-diagrams/wafer-inspection-sorting.webp','仍可查看知識卡']],
+  ['experiment:moon-phase',['assets/search-thumbs/city-phase-model.webp','仍可開啟實驗']],
+  ['scene:ecosystem-nearshore',['assets/search-thumbs/nearshore-realistic-cover.webp','仍可進入場景']],
+  ['scene:ecosystem-ocean',['assets/search-thumbs/ocean-realistic-cover.webp','仍可進入場景']],
+  ['scene:mountain-band-nan-oak',['assets/forest-panorama-ai-v1-small.webp','仍可進入場景']],
+  ['card:fibrous-roots',['assets/dune-switchgrass-detail.webp','仍可查看知識卡']],
+  ['card:heart-valves',['assets/human/card-valves.webp','仍可查看知識卡']],
+]);
 function appendPreview(item,li,meta,useThumbnail=false){
   const photo=Boolean(item.source),ai=item.credit.startsWith('AI');
   const art=el('div',photo?'art photo':ai?'art ai':'art');
@@ -236,6 +260,7 @@ function appendPreview(item,li,meta,useThumbnail=false){
   img.alt='';
   img.loading='lazy';
   // C4: limit messages to verified preview positions. Keep original dimensions and links.
+  const newFailure=useThumbnail&&verifiedSearchPreviewFailures.get(item.type+':'+item.id);
   const previewFailure=
     item.type==='experiment'&&(['city-museum-ribbon','city-museum-shadow','city-wafer-line','qiaotou-sugar-press'].includes(item.id)||
       (item.id==='city-power-five-stations'&&item.src==='assets/city-power-five-stations.webp')||
@@ -244,7 +269,8 @@ function appendPreview(item,li,meta,useThumbnail=false){
     item.type==='article'&&((item.href==='human-circulation.html'&&item.src==='assets/human/red-blood-cells.webp')||
       (item.href==='ecosystem-forest-story.html'&&item.thumb==='assets/search-thumbs/forest-quercus-glauca-preview.webp')||
       (item.href==='human-digestion.html'&&item.src==='assets/human/jejunum-histology.webp'))?'仍可閱讀文章':
-    item.type==='concept'&&(item.id==='math-probability-density'||(item.id==='math-expectation-value'&&item.src==='assets/concept-diagrams/math-expectation-value.svg'))?'仍可查看觀念':null;
+    item.type==='concept'&&(item.id==='math-probability-density'||(item.id==='math-expectation-value'&&item.src==='assets/concept-diagrams/math-expectation-value.svg'))?'仍可查看觀念':
+    newFailure&&newFailure[0]===item.src?newFailure[1]:null;
   if(previewFailure){
     img.addEventListener('error',()=>{
       art.classList.add('preview-failed');
