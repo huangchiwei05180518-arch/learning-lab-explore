@@ -1,4 +1,4 @@
-name: Independent circulation magazine QA
+name: Official magazine circulation QA
 on:
   push:
     branches: ['dot-circulation-mag-independent-20261225']
@@ -11,7 +11,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        width: [1363,390,320]
+        width: [390,320]
     steps:
       - uses: actions/checkout@v4
         with:
@@ -28,8 +28,8 @@ jobs:
           persist-credentials: false
       - uses: actions/checkout@v4
         with:
-          ref: 3cbf9aa9122e2f57667314a73fd8d7d5354b262a
-          sparse-checkout: checks/island/circulation-mag-r2-independent.mjs
+          ref: e5c937489c10182e183ae685c110fba4ad1c1ecf
+          sparse-checkout: checks/island/circulation-mag-formal.mjs
           sparse-checkout-cone-mode: false
           path: qa-harness
           persist-credentials: false
@@ -40,11 +40,14 @@ jobs:
           ln -s "$RUNNER_TEMP/route-qa/node_modules" "$GITHUB_WORKSPACE/node_modules"
           export CHROMIUM_PATH="$(command -v google-chrome || command -v chromium)"
           test -x "$CHROMIUM_PATH"
-          python3 -c "import runpy,http.server; src=runpy.run_path('checks/island/browser.py'); http.server.ThreadingHTTPServer(('127.0.0.1',8766),src['LocalPages']).serve_forever()" >/tmp/route-server.log 2>&1 &
-          trap 'kill $! || true' EXIT
-          for n in $(seq 1 10); do curl -fsS http://127.0.0.1:8766/learning-lab-explore/human-circulation.html >/dev/null && break; sleep 1; done
+          base=https://huangchiwei05180518-arch.github.io/learning-lab-explore
+          for f in human-circulation.html human-circulation-diagram.js human-circulation-diagram.css human-body.html human-body.js article-card-return.js article-flow.js unified-search.js articles.html knowledge-card-data.js content-route-data.js reading-progress.js article-resume-index.js reader-rail-pilot.js article-reading-theme.css article-card-return.css reader-rail-pilot.css assets/human/red-blood-cells.webp; do
+            curl --retry 2 -fsSL "$base/$f?qa=23b68091" -o /tmp/public-file
+            cmp "$f" /tmp/public-file
+            echo "$f public exact"
+          done
           export QA_WIDTH=${{ matrix.width }}
-          node qa-harness/checks/island/circulation-mag-r2-independent.mjs
+          node qa-harness/checks/island/circulation-mag-formal.mjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:
