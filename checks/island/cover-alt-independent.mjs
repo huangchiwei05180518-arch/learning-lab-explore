@@ -33,7 +33,7 @@ const image=async(l)=>{await l.scrollIntoViewIfNeeded();await l.evaluate(e=>e.de
 const overflow=()=>p.evaluate(()=>document.documentElement.scrollWidth-document.documentElement.clientWidth);
 const shot=async n=>p.screenshot({path:'qa-out/'+n+'.png'});
 const query=async i=>{await p.goto(base+'articles.html?content=card&q='+encodeURIComponent(i.name));const card=p.locator('#items li[data-key="card:'+i.id+'"]');await card.waitFor();return card;};
-const credit=async(l,r)=>{const links=await l.locator('a').evaluateAll(es=>es.map(a=>[a.getAttribute('href'),a.innerText]));assert(links.some(([url,t])=>url===r.photo.source&&t.includes(r.photo.credit)));assert(links.some(([url])=>url===r.photo.license));};
+const credit=async(l,r)=>{const links=await l.locator('a').evaluateAll(es=>es.map(a=>[a.getAttribute('href'),a.innerText]));assert(links.some(([url,t])=>decodeURI(url)===decodeURI(r.photo.source)&&t.includes(r.photo.credit)));assert(links.some(([url])=>decodeURI(url)===decodeURI(r.photo.license)));};
 try{
 for(const id of [...ids,...controls]){
  const i=items.get(id),r=records.get(id),card=await query(i),pic=await image(card.locator('img').first());assert.equal(pic.alt,'');
