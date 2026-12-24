@@ -43,6 +43,9 @@ const dialogTitle=$('exhibit-title'),dialogHall=$('exhibit-hall'),closeExhibit=$
 const labDock=$('city-lab'),labModes=[...labDock.querySelectorAll('[data-slit-mode]')];
 const labFire=$('lab-fire'),labCount=$('lab-count'),labLive=$('lab-live');
 const labCompare=$('lab-compare'),labFill=$('lab-fill'),labLegend=$('lab-comparison-legend');
+const labFeedback=document.createElement('p');
+labFeedback.id='lab-feedback';labFeedback.hidden=true;labFeedback.style.cssText='margin:6px 0 0;line-height:1.45';
+labDock.append(labFeedback);
 let labSession=null, cameraMode=null, booting=true, queuedPhysics=false;
 const photonKey='city-single-photon-v1';
 const reduceMotion=matchMedia('(prefers-reduced-motion: reduce)');
@@ -497,11 +500,13 @@ function updateLab() {
   labFire.disabled=hits.length>=limit&&!firing;
   setText(labFire,firing?'停止發射':hits.length>=limit?'已達上限':'開始發射');
   setText(labCount,comparison?'每組 '+fmt(comparison.count)+' 個落點':fmt(hits.length)+' 個落點');
+  labFeedback.hidden=!comparison;
+  setText(labFeedback,!comparison?'':comparison.count<400?'目前每組 '+fmt(comparison.count)+' 點；按「各組補到 400」再比較。':'看中列：雙縫常呈明暗條紋。下列能分辨路徑時，理想模擬的干涉條紋消失。落點是隨機的，不保證每次都同樣清楚。');
   engine?.showExperiment(mode,comparison?[]:hits,null,comparison??false,null);
 }
 function countMessage(){
   const {mode,experiments}=labSession;
-  if(cameraMode==='detector')return '由上至下為單縫、雙縫、雙縫加路徑標記。'+labCount.textContent+'。';
+  if(cameraMode==='detector')return '由上至下為單縫、雙縫、雙縫加路徑標記。'+labCount.textContent+'。'+labFeedback.textContent;
   return experiments[mode].label+'，'+labCount.textContent+'。';
 }
 function enterLab() {
