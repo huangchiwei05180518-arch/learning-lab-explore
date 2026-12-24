@@ -65,3 +65,17 @@ body:has(#alpine-reading:not([open])) .article-header a{color:#245b48;text-decor
 body:has(#alpine-reading:not([open])) .article-classification a{color:#a54b38}
 body:has(#alpine-reading:not([open])) #alpine-reading>summary{background:#f9f5eb;color:#193c42;border-color:#b9b5a5}
 body:has(#alpine-reading:not([open])) .article-footer{max-width:none;color:#193c42;--recommend-accent:#245b48;--recommend-muted:#42605b}
+
+/* Keep the observation decision close to the opening photo; keep the original light-page closing links readable. */
+#alpine-board .alpine-observe{margin:1.1rem 0 .15rem}
+body:has(#alpine-reading:not([open])) .article-footer .article-more a,
+body:has(#alpine-reading:not([open])) .article-footer .article-recommendation-link strong{color:#245b48}
+body:has(#alpine-reading:not([open])) .article-footer .article-recommendation-link span{color:#42605b}
+body:has(#alpine-reading:not([open])) .article-footer .article-recommendation-link{background:#f9f5eb;border-color:#b9b5a5}
+body:has(#alpine-reading:not([open])) .article-footer .article-more{margin-top:.55rem}
+@media(min-width:681px){
+ body:has(#alpine-reading:not([open])) .article-footer .article-more{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:.55rem 1.2rem}
+ body:has(#alpine-reading:not([open])) .article-footer .article-more section:first-child{grid-column:1;grid-row:1;margin:0}
+ body:has(#alpine-reading:not([open])) .article-footer .article-more section:last-child{grid-column:2;grid-row:1;margin:0}
+ body:has(#alpine-reading:not([open])) .article-footer .article-more .article-series-all{grid-column:1;grid-row:2;margin:0}
+}
