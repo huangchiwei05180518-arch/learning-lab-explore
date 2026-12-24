@@ -1,0 +1,23 @@
+name: D4 ecology profile entry coverage
+on:
+  push:
+    branches: [dot-d4-profile-map-coverage-20261224]
+permissions:
+  contents: read
+jobs:
+  coverage:
+    runs-on: ubuntu-latest
+    timeout-minutes: 7
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-save playwright
+      - run: npx playwright install --with-deps chromium
+      - run: node checks/island/d4-profile-map-coverage.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ecology-profile-entry-coverage
+          path: artifacts/
