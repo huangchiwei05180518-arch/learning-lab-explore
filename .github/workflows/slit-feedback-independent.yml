@@ -1,0 +1,73 @@
+name: D3 slit feedback independent QA only
+on:
+  push:
+    branches: ['dot-slit-feedback-independent-20261224']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: b4325d8e3e9567e43b0d4616c419221e316ebe4e
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: 0a7f82de1b9dccdc6d72e503af8ffa56802ab5ad
+          sparse-checkout: |
+            knowledge-city.html
+            city/city.js
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+          path: qa-old
+      - uses: actions/checkout@v4
+        with:
+          ref: b3cb50b9bfd4b77a25bb94f1cbc543ccd73a6524
+          sparse-checkout: checks/island/slit-feedback-independent.mjs
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+          path: qa-harness
+      - name: Browser and CJK fonts
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq fonts-noto-cjk
+          npm install --prefix "$RUNNER_TEMP/route-qa" --no-save playwright@1.55.0
+          python3 -m pip install --break-system-packages playwright==1.55.0
+          ln -s "$RUNNER_TEMP/route-qa/node_modules" "$GITHUB_WORKSPACE/node_modules"
+      - name: Genuine old warm city entry and three-width comparison feedback
+        run: |
+          test "$(git rev-parse HEAD)" = "b4325d8e3e9567e43b0d4616c419221e316ebe4e"
+          python3 - >/tmp/route-server.log 2>&1 <<'PY' &
+          import runpy,http.server
+          from urllib.parse import urlsplit
+          src=runpy.run_path('checks/island/browser.py')
+          class VersionServer(src['LocalPages']):
+              version='new'
+              def do_GET(self):
+                  parsed=urlsplit(self.path)
+                  if parsed.path=='/__qa-version':
+                      type(self).version=parsed.query
+                      self.send_response(200);self.end_headers();self.wfile.write(b'ok')
+                      return
+                  file=parsed.path.removeprefix('/learning-lab-explore/')
+                  fixed=['knowledge-city.html','city/city.js']
+                  self.is_module=file=='city/city.js'
+                  if self.version=='old' and file in fixed:
+                      self.path='/learning-lab-explore/qa-old/'+file+('?' +parsed.query if parsed.query else '')
+                  super().do_GET()
+              def end_headers(self):
+                  self.send_header('Cache-Control','public,max-age=600' if getattr(self,'is_module',False) else 'no-cache')
+                  super().end_headers()
+          http.server.ThreadingHTTPServer(('127.0.0.1',8766),VersionServer).serve_forever()
+          PY
+          trap 'kill $! || true' EXIT
+          for n in $(seq 1 20); do curl -fsS http://127.0.0.1:8766/learning-lab-explore/knowledge-city.html >/dev/null && break; sleep 1; done
+          export CHROMIUM_PATH="$(command -v google-chrome || command -v chromium)"
+          node qa-harness/checks/island/slit-feedback-independent.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: slit-feedback-independent
+          path: slit-artifacts/
