@@ -250,6 +250,28 @@
       "reader": null,
       "homeFallback": false,
       "catalogFields": []
+    },
+    {
+      "id": "quantum-probability-amplitude.html",
+      "name": "機率振幅怎麼算出暗帶？",
+      "summary": "用同一個偵測格算出雙縫暗帶，理解相位如何影響振幅相加，以及路徑標記怎麼改變落點分布。",
+      "cover": "assets/quantum-amplitude-cover.webp",
+      "href": "quantum-probability-amplitude.html",
+      "thumb": null,
+      "reader": null,
+      "homeFallback": false,
+      "catalogFields": []
+    },
+    {
+      "id": "quantum-double-slit.html",
+      "name": "電子一顆顆抵達，為什麼最後有條紋？",
+      "summary": "從單顆電子的落點到雙縫干涉，理解暗紋怎麼形成，以及路徑標記如何改變圖樣。",
+      "cover": "assets/quantum-tonomura.jpg",
+      "href": "quantum-double-slit.html",
+      "thumb": null,
+      "reader": null,
+      "homeFallback": false,
+      "catalogFields": []
     }
   ]
 }
