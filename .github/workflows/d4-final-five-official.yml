@@ -1,0 +1,46 @@
+name: D4 second dual-media formal and cover ALT regression
+on:
+  push:
+    branches: [dot-d4-final-five-official-qa-20261224]
+permissions:
+  contents: read
+jobs:
+  public-fingerprints:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - name: Actual released GET nineteen files
+        run: |
+          node - <<'NODE'
+          const assert=require('node:assert/strict'),crypto=require('node:crypto');
+          const pairs=[["data/d4-qiaotou-pilot.json","21ea673b548b84b80e16607b3815a5a0aab249a9"],["tools/generate-d4-qiaotou-pilot.cjs","376e5536061105a07c21152c5f26cdc0bcb7015c"],["content-catalog.js","ded0d2766033e68564efc97ebcffc64a28577acc"],["unified-search-data.js","8aae730d05a01028ec9d07d4970ddac53dcea249"],["index.html","07f71bba3174de99357f02386ffcc7e37df5e414"],["knowledge-article-index.js","e988c3a3d301cb9e514f840b2f57c2199a01724a"],["mountain-bands-data.js","cdcec8ab04a301833154fe8755fd741cf50d5065"],["explore.html","bff3a450964f3d8a2c13a38904c409c826f10999"],["concept-diagram-data.js","a3c60dfaf2b3d35595f57a482721ee5be5becae3"],["concept-probability-density.html","98e11c21e21000471f0be379675f21c524b2f920"],["concept-expectation-value.html","405afb0a88bcded6c88fcce401a25e7710a50396"],["knowledge-card-data.js","2eb88f2cf4cd310cf3e8766382a5d93e51e95828"],["quantum-graph-data.js","af975ed75493cf86031aae94d165caa2aa50a7b7"],["unified-search.js","15cf9bff331b7ae4fea97b18088f74e06f410043"],["articles.html","09556035aa229c26161667f96e491120a4ad3be9"],["series-moon.html","7fda171fca858f7f2eddf92f5ac6a6abd2805f69"],["series-quantum.html","a3165ffbc21c622429c01ea9bb5826e45fba59ab"],["series-mars.html","37cd947dc6400e24f3e89ef7f427360043072c4f"],["universe.html","2c5bc6d4221684713826bf212545df4ffd171c3b"]];
+          const base='https://huangchiwei05180518-arch.github.io/learning-lab-explore/';
+          (async()=>{for(const [path,expected] of pairs){let ok=false;for(let i=0;i<2&&!ok;i++){const r=await fetch(base+path+'?verify=4c4fdd58-'+i,{headers:{'Cache-Control':'no-cache'},signal:AbortSignal.timeout(30000)});assert.equal(r.status,200);const bytes=Buffer.from(await r.arrayBuffer()),sha=crypto.createHash('sha1').update(Buffer.from('blob '+bytes.length+'\0')).update(bytes).digest('hex');console.log(path,r.status,bytes.length,sha,sha===expected);ok=sha===expected;}assert(ok,path);}})().catch(e=>{console.error(e);process.exit(1)});
+          NODE
+  formal:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      matrix:
+        width: [1363,390,320]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 4763ddca67dde1566410c7eb752f84a7d60b8bd8
+          persist-credentials: false
+          sparse-checkout: checks/island/d4-final-five-official.mjs
+          sparse-checkout-cone-mode: false
+      - name: Browser test driver
+        run: |
+          npm install --no-audit --no-fund playwright
+          npx playwright install chromium
+      - name: Ordinary public top-level site, dual media paths and ALT regressions
+        env:
+          WIDTH: ${{ matrix.width }}
+        run: node checks/island/d4-final-five-official.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: public-second-dual-media-text-${{ matrix.width }}
+          path: out
