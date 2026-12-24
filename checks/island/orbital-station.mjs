@@ -87,6 +87,23 @@ assert.ok(cast(0,3.6,0,1)<1.48,'Missing closed hatch');
 assert.ok(cast(0,-4,1,0)<2.05,'Missing corridor wall');
 assert.ok(cast(0,-4,-1,0)<2.05,'Missing corridor wall');
 assert.ok(cast(0,-10.102,-1,0,1.589)===Infinity,'Side window blocked');
+// Strafe across the entrance without tapping "look at equipment". The
+// diagram and header must fit the portrait lens with a margin even if a
+// held movement button takes one or two extra frames to release.
+for(const x of [4.17,4.64,f-.002])for(const z of [-1,-1.8]){
+  const depth=z+4.565;
+  for(const u of [3.985,5.295])for(const y of [1.009,2.042,2.37]){
+    const dx=u-x,dy=y-deckPlan.eye;
+    const distance=cast(x,z,dx,-depth,deckPlan.eye,dy);
+    assert.ok(Math.abs(distance-Math.hypot(dx,depth,dy))<.002,'Blocked lab diagram at '+[x,z,u,y]);
+    for(const [width,height] of [[320,568],[320,720],[390,844]]){
+      const scale=width/(.89*depth);
+      const column=width/2+dx*scale,row=height/2-dy*scale;
+      assert.ok(column>=12&&column<=width-12&&row>60&&row<height-190,
+        'Lab display cropped at '+[width,height,x,z,u,y]);
+    }
+  }
+}
 const ground=cabin.getObjectByName('Fixed chamber'),fall=cabin.getObjectByName('Falling chamber');
 const first=fall.position.y;
 assert.ok(ground.position.z<fall.position.z&&ground.position.y===first);

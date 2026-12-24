@@ -5,7 +5,7 @@ import {instruments} from './instruments.js';
 import {diagram} from './planar.js';
 
 function styleSheet(signal){
-  const href=new URL('./flight.min.css?v=island-orbital-2',import.meta.url).href;
+  const href=new URL('./flight.min.css?v=island-orbital-3',import.meta.url).href;
   if(document.querySelector('link[data-mission]')?.sheet)return Promise.resolve();
   return new Promise((resolve,reject)=>{
     const tag=document.createElement('link');
@@ -141,8 +141,8 @@ export function flightStudy(options){
     ui.waitStation(true);
     try{
       const mod=await (stationAttempt?
-        import(new URL('./station-tour.min.js?v=island-orbital-2&retry='+stationAttempt,import.meta.url).href):
-        import('./station-tour.min.js?v=island-orbital-2'));
+        import(new URL('./station-tour.min.js?v=island-orbital-3&retry='+stationAttempt,import.meta.url).href):
+        import('./station-tour.min.js?v=island-orbital-3'));
       if(signal.aborted||stationPending!==token)return;
       ui.hud.hidden=true;ui.footer.style.display='none';
       station=mod.mountStationTour({viewport,view,onExit:closeStation});
