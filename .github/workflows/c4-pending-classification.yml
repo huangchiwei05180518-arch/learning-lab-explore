@@ -1,0 +1,32 @@
+name: C4 fixed-main image inventory
+on:
+  push:
+    branches: [dot-c4-pending-20261224]
+permissions:
+  contents: read
+jobs:
+  inventory:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+          path: learning-lab-explore
+      - name: Install QA dependencies
+        working-directory: learning-lab-explore
+        run: |
+          npm install --no-save --ignore-scripts playwright
+          sudo apt-get update -qq
+          sudo apt-get install -qq -y fonts-noto-cjk
+      - name: Audit real search and direct page image positions
+        run: |
+          python3 -m http.server 8000 >/tmp/c4-http.log 2>&1 &
+          cd learning-lab-explore
+          node checks/island/c4-pending.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: c4-pending-classification
+          path: /tmp/c4-pending
+          retention-days: 3
