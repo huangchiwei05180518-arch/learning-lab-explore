@@ -154,6 +154,30 @@
       "thumb": "assets/search-thumbs/eco-deep.webp",
       "reader": null,
       "homeFallback": false
+    },
+    {
+      "id": "ecosystem-freshwater-story.html",
+      "name": "淡水：跟著水走，溪流裡藏著什麼？",
+      "summary": "從七家灣溪到夢幻湖，看看水流和光線如何改變淡水棲地。",
+      "cover": "assets/eco-stream.webp",
+      "href": "ecosystem-freshwater-story.html",
+      "thumb": "assets/search-thumbs/eco-stream.webp",
+      "reader": null,
+      "homeFallback": true,
+      "homeSummary": "水流和光線，怎麼改變生物的家（棲地）？"
+    },
+    {
+      "id": "moon.html",
+      "name": "月面灰斑藏著什麼？",
+      "summary": "從月球的亮暗變化，到月海、水冰與月球的形成。",
+      "cover": "assets/card-lunar-mare.webp",
+      "href": "moon.html",
+      "thumb": "assets/search-thumbs/card-lunar-mare.webp",
+      "reader": null,
+      "homeFallback": false,
+      "catalogFields": [
+        "summary"
+      ]
     }
   ]
 }
