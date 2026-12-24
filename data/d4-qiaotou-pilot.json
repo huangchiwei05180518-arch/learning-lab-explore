@@ -292,6 +292,33 @@
       "href": "ecosystem-broadleaf.html",
       "thumb": "assets/search-thumbs/broadleaf-ai-forest-preview.webp",
       "homeFallback": false
+    },
+    {
+      "id": "ecosystem-mixed",
+      "name": "針闊葉混生林",
+      "summary": "在同一片森林找出不同葉形與林下生物。",
+      "cover": "assets/mixed-scene-preview.webp",
+      "href": "ecosystem-mixed.html",
+      "thumb": "assets/search-thumbs/mixed-scene-preview.webp",
+      "homeFallback": false
+    },
+    {
+      "id": "ecosystem-conifer",
+      "name": "針葉林",
+      "summary": "從冷杉樹冠觀察高處森林的生活。",
+      "cover": "assets/conifer-scene-preview.webp",
+      "href": "ecosystem-conifer.html",
+      "thumb": "assets/search-thumbs/conifer-scene-preview.webp",
+      "homeFallback": false
+    },
+    {
+      "id": "ecosystem-alpine",
+      "name": "沿山路探索",
+      "summary": "沿著山路認識不同的山地植群帶。",
+      "cover": "assets/alpine-bamboo-slope-preview.webp",
+      "href": "ecosystem-alpine.html",
+      "thumb": "assets/search-thumbs/alpine-bamboo-slope-preview.webp",
+      "homeFallback": false
     }
   ]
 }
