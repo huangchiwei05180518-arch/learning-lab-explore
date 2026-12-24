@@ -199,3 +199,19 @@ body:has(#circulation-diagram) .circulation-tail:has(#circulation-reading[open])
  body:has(#circulation-diagram) .circulation-tail:has(#circulation-reading:not([open])) .article-reading-done{grid-column:1;grid-row:1;margin:0;justify-self:start}
  body:has(#circulation-diagram) .circulation-tail:has(#circulation-reading:not([open])) .article-more{grid-column:2;grid-row:1/span 2}
 }
+
+/* When the original reader is collapsed, use the available area beneath the
+   existing desktop guide for the existing closing resources, not an empty card.
+   Opening the original reader restores its original full-width reading flow. */
+@media(min-width:761px){
+ body:has(#circulation-diagram) .circulation-layout:has(#circulation-reading:not([open])){display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);grid-template-rows:auto auto 1fr;gap:.85rem}
+ .circulation-layout:has(#circulation-reading:not([open])) #circulation-diagram,
+ .circulation-layout:has(#circulation-reading:not([open])) .diagram-sheet{display:contents}
+ .circulation-layout:has(#circulation-reading:not([open])) .diagram-header{grid-column:1/-1;grid-row:1;margin:.5rem 0 .1rem}
+ .circulation-layout:has(#circulation-reading:not([open])) .diagram-visual{grid-column:1;grid-row:2/span 2;align-self:start}
+ .circulation-layout:has(#circulation-reading:not([open])) .diagram-guide{grid-column:2;grid-row:2;align-self:start}
+ .circulation-layout:has(#circulation-reading:not([open])) .circulation-tail{grid-column:2;grid-row:3;align-self:start;margin:0}
+ body:has(#circulation-diagram) .circulation-layout:has(#circulation-reading:not([open])) .circulation-tail>.article-footer{display:flex;flex-direction:column;gap:.5rem;align-items:stretch}
+ body:has(#circulation-diagram) .circulation-layout:has(#circulation-reading:not([open])) .article-reading-done{align-self:flex-start}
+ body:has(#circulation-diagram) .circulation-layout:has(#circulation-reading:not([open])) .article-more{width:100%}
+}
