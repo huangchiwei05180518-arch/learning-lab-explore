@@ -11,7 +11,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: 5808ee04855ad4bbf10103aa738991c4a6251b32
+          ref: cb24a44bbd2d612de7dc2295fede8da8104ca9dc
           fetch-depth: 8
           persist-credentials: false
       - run: |
@@ -21,7 +21,7 @@ jobs:
           const current=fs.readFileSync('ecosystem-estuary-shorebirds.html','utf8'),before=cp.execFileSync('git',['show','54a7a1ff8a63736e1596bebfe84839d94161a0cb:ecosystem-estuary-shorebirds.html'],{encoding:'utf8'});
           const extract=z=>z.slice(z.indexOf('<section class="story-section" id="estuary-bird-start">'),z.includes('    </details><script src="shorebirds-diagram.js"')?z.indexOf('    </details><script src="shorebirds-diagram.js"'):z.indexOf('    <footer class="article-footer">'));
           assert.equal(extract(current),extract(before));
-          assert.deepEqual(cp.execFileSync('git',['diff','--name-only','54a7a1ff8a63736e1596bebfe84839d94161a0cb','5808ee04855ad4bbf10103aa738991c4a6251b32'],{encoding:'utf8'}).trim().split('\n').sort(),['ecosystem-estuary-shorebirds.html','shorebirds-diagram.js']);
+          assert.deepEqual(cp.execFileSync('git',['diff','--name-only','54a7a1ff8a63736e1596bebfe84839d94161a0cb','cb24a44bbd2d612de7dc2295fede8da8104ca9dc'],{encoding:'utf8'}).trim().split('\n').sort(),['ecosystem-estuary-shorebirds.html','shorebirds-diagram.js']);
           console.log('original book exact; only HTML and opt-in JS');
           NODE
   browser:
@@ -34,13 +34,13 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: 70ebbe04849e959cc6981879aa0a48aa54e9bcc8
+          ref: 7643eedcb02f8eb6d388be6be83ed2bca139c4f0
           sparse-checkout: checks/island/shorebirds-diagram-author.mjs
           sparse-checkout-cone-mode: false
           persist-credentials: false
       - uses: actions/checkout@v4
         with:
-          ref: 5808ee04855ad4bbf10103aa738991c4a6251b32
+          ref: cb24a44bbd2d612de7dc2295fede8da8104ca9dc
           path: learning-lab-explore
           persist-credentials: false
       - run: |
