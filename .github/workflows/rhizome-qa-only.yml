@@ -15,7 +15,7 @@ jobs:
           persist-credentials: false
       - uses: actions/checkout@v4
         with:
-          ref: 49a24e37d83a8a255e4def24682cd22c4b26e05b
+          ref: 6ee014f6f015fc05e6accb56522c001c80168ca8
           persist-credentials: false
           sparse-checkout: checks/island/c4-rhizome-qa.mjs
           sparse-checkout-cone-mode: false
