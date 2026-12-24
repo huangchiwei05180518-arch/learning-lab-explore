@@ -242,12 +242,34 @@
     if (match) addDestinationSearch(match[1]);
     return;
   }
+  // The original reader's fixed header remains the default for ordinary links.
+  // Accept only the six explicitly published local graph reading edges.
+  function quantumReadingOrigin() {
+    const id = current.searchParams.get('graphConcept');
+    const reader = current.searchParams.get('graphReader');
+    if (!id || (reader !== null && reader !== 'legacy')) return null;
+    const edges = {
+      amplitude: ['quantum-probability-amplitude.html','quantum-double-slit.html#amplitudes'],
+      phase: ['quantum-probability-amplitude.html#phase','quantum-double-slit.html#amplitudes'],
+      measurement: ['quantum-double-slit.html#path-markers'],
+      'born-rule': ['quantum-probability-amplitude.html#add-then-square']
+    };
+    const root = '/learning-lab-explore/';
+    if (!Object.hasOwn(edges,id) || !edges[id].some(raw => root + raw === current.pathname + current.hash)) return null;
+    const target = new URL(root + (reader === 'legacy' ? 'quantum-interference.html' : 'quantum.html'), location.origin);
+    target.hash = 'concept-' + id;
+    const search = searchDestination(current.searchParams.get('searchReturn'),
+      hash => hash === '#found-concept-quantum-' + id);
+    if (search && reader !== 'legacy') target.searchParams.set('searchReturn', internalPath(search));
+    return target;
+  }
   const article = routes.get(slug);
   const resultHash = '#found-article-' + article;
   const search=searchDestination(current.searchParams.get('searchReturn'),
     hash=>[resultHash,resultHash+'-section',resultHash+'-resume'].includes(hash));
   const previous = readingOrigin(current.searchParams.get('readingReturn'), article);
   const collection = seriesOrigin(current.searchParams.get('seriesReturn'), article);
+  const graphOrigin = quantumReadingOrigin();
   if(previous)addReturnTrail(previous,'回到上一篇文章',true);
   else if(search)addReturnTrail(search,
     search.searchParams.get('content') === 'article' && !search.searchParams.get('q') ?
@@ -256,7 +278,8 @@
     addReturnTrail(collection.target, '回' + collection.name + '專題', true);
     const footer = document.querySelector('#article-more .article-series-all');
     if (footer && leaf(new URL(footer.href, current)) === leaf(collection.target)) footer.href = collection.target.href;
-  } else {
+  } else if(graphOrigin) addReturnTrail(graphOrigin,'回到剛才的量子觀念',true);
+  else {
     const origin = solarOrigin(current.searchParams.get('returnTo'));
     if (origin) addReturnTrail(origin, '回到剛才的天體', true);
   }
