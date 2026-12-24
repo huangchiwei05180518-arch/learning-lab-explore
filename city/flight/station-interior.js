@@ -437,36 +437,62 @@ function build(s){
       }
       arrow(0,-2.544,grip);arrow(0,-3.704,grip);
     });
-    // Workstations across the visitor's sight line when strafing in.
-    onWall(4.512,-3.225,0,()=>{
-      box(steel,0,1.55,-.062,5.239,3.113,.103);
-      at(-1.64,0,0,0,()=>bay(1.678,'cargo'));
-      at(1.781,0,0,0,()=>bay(1.41,'air'));
-      box(seam,.127,1.47,.059,1.928,2.42,.183);
-      box(ice,.127,1.49,.158,1.858,2.322,.073);
-      box(black,.127,1.516,.203,1.454,1.161,.061);
-      art('free-fall',.127,1.516,.237,1.389,1.098,0,268,212,(ctx,w,h)=>{
+    // A recessed instrument bay puts both diagrams in the same sight line
+    // on a narrow screen, without turning the visitor or changing the lens.
+    // The two low drawers and handholds still mark the physical wall.
+    onWall(4.64,-3.225,0,()=>{
+      at(-1.78,0,0,0,()=>bay(1.68,'cargo'));
+      at(1.65,0,0,0,()=>bay(1.42,'air'));
+      box(steel,0,.343,-.062,1.9,.721,.103);
+      box(steel,0,2.886,-.062,1.9,.46,.103);
+      box(rail,0,2.802,.098,1.911,.286,.346);
+      box(lit,0,2.651,.147,1.523,.028,.236);
+      at(0,1.674,0,0,()=>{
+        const rim=octagon(.948,1.002,.071),collar=octagon(.858,.913,.149);
+        const throat=octagon(.812,.87,.138),seat=octagon(.767,.818,.117);
+        link(ice,rim,collar,.119,.166);
+        link(seam,collar,throat,.166,.09);
+        link(alloy,throat,throat,.09,-.19);
+        link(rail,throat,seat,-.19,-1.247);
+        link(seam,seat,seat,-1.247,-1.401);
+        // Louvered sun hood, inset latch rails and the two coloured
+        // channels under the display repeat the marks on the glass rack.
+        for(let j=0;j<3;j++)box(seam,0,.842-.011*j,-.409-.224*j,1.107,.062,.048);
+        for(const s of [-1,1]){
+          box(steel,s*.914,0,.023,.094,2.016,.168);
+          box(s<0?grip:mint,s*.809,-.037,-.12,.02,.991,.026);
+          box(seam,s*.787,-.032,-.73,.039,.947,.062);
+          box(alloy,s*.762,-.032,-.73,.022,.72,.029);
+          box(seam,s*.337,-.826,-.78,.615,.069,.121);
+          box(s<0?grip:mint,s*.337,-.79,-.78,.482,.016,.044);
+          for(let j=0;j<4;j++)box(steel,s*.762,.324-.231*j,-1.25,.021,.124,.035);
+        }
+      });
+      for(const s of [-1,1]){
+        drawer(s*.457,.385,.029,.887,.493);
+        handle(grip,s*.905,1.59,.147,.847,true);
+        box(rail,s*.456,.714,.178,.91,.099,.277);
+        box(alloy,s*.456,.759,.197,.876,.033,.18);
+      }
+      box(seam,0,1.667,-1.433,1.68,1.79,.071);
+      box(alloy,0,1.526,-1.384,1.419,1.133,.044);
+      box(black,0,1.526,-1.354,1.381,1.096,.024);
+      placard('微重力實驗艙','01',1.317,.223,0,2.267,-1.351,'#ffc063');
+      art('free-fall',0,1.526,-1.34,1.32,1.044,0,268,212,(ctx,w,h)=>{
         ctx.fillStyle='#0b2238';ctx.fillRect(-3,-3,w+6,h+6);
         ctx.strokeStyle='#15354a';ctx.lineWidth=1;
         for(let i=0;i<22;i++){
           ctx.beginPath();ctx.moveTo(i*14,0);ctx.lineTo(i*14,h);ctx.moveTo(0,i*14);ctx.lineTo(w,i*14);ctx.stroke();
         }
         ctx.font='bold 22px system-ui';ctx.fillStyle='#ffb949';ctx.fillText('01   /   μG',17,30);
-        for(const [x,y,c] of [[67,124,'#ffbe54'],[195,90,'#61fff2']]){
+        for(const [x,y,c] of [[69,124,'#ffbe54'],[199,90,'#61fff2']]){
           ctx.lineWidth=3;ctx.strokeStyle=c;ctx.strokeRect(x-43,59,86,91);
           ctx.fillStyle='#ffb336';ctx.beginPath();ctx.arc(x,y,11,0,2*pi);ctx.fill();
           ctx.textAlign='center';ctx.fillStyle='#eefaff';
-          ctx.font='bold 18px "Noto Sans CJK TC",sans-serif';ctx.fillText(x===67?'地面固定':'自由落體',x,184);
+          ctx.font='bold 23px "Noto Sans CJK TC",sans-serif';ctx.fillText(x===69?'地面固定':'自由落體',x,187);
         }
-        ctx.strokeStyle='#b6d9e5';ctx.setLineDash([3,5]);ctx.beginPath();ctx.moveTo(23,90);ctx.lineTo(238,90);ctx.stroke();
+        ctx.strokeStyle='#b6d9e5';ctx.setLineDash([3,5]);ctx.beginPath();ctx.moveTo(23,90);ctx.lineTo(245,90);ctx.stroke();
       });
-      for(const s of [-1,1]){
-        drawer(.127+s*.433,.664,.191,.853,.464);
-        handle(grip,.127+s*.877,1.59,.24,.725,true);
-      }
-      placard('微重力實驗艙','01',1.421,.241,.127,2.333,.232,'#ffc063');
-      box(rail,.127,2.802,.098,2.13,.286,.346);
-      box(lit,.128,2.638,.147,1.774,.028,.236);
     });
     onWall(4.472,1.249,pi,()=>{
       for(let j=0;j<3;j++)onWall((j-1)*1.746,0,0,()=>bay(1.747,['air','port','cargo'][j]));
