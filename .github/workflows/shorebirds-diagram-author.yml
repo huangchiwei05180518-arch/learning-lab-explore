@@ -11,17 +11,17 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: cb24a44bbd2d612de7dc2295fede8da8104ca9dc
+          ref: 9677d0951a7098286db14985ace68ea808a4a41e
           fetch-depth: 8
           persist-credentials: false
       - run: |
           node --check shorebirds-diagram.js
           node - <<'NODE'
           const assert=require('node:assert/strict'),fs=require('node:fs'),cp=require('node:child_process');
-          const current=fs.readFileSync('ecosystem-estuary-shorebirds.html','utf8'),before=cp.execFileSync('git',['show','54a7a1ff8a63736e1596bebfe84839d94161a0cb:ecosystem-estuary-shorebirds.html'],{encoding:'utf8'});
+          const current=fs.readFileSync('ecosystem-estuary-shorebirds.html','utf8'),before=cp.execFileSync('git',['show','d09143ad7d4d3bd24cdc28be0746530f6c5aa8a8:ecosystem-estuary-shorebirds.html'],{encoding:'utf8'});
           const extract=z=>z.slice(z.indexOf('<section class="story-section" id="estuary-bird-start">'),z.includes('    </details><script src="shorebirds-diagram.js"')?z.indexOf('    </details><script src="shorebirds-diagram.js"'):z.indexOf('    <footer class="article-footer">'));
           assert.equal(extract(current),extract(before));
-          assert.deepEqual(cp.execFileSync('git',['diff','--name-only','54a7a1ff8a63736e1596bebfe84839d94161a0cb','cb24a44bbd2d612de7dc2295fede8da8104ca9dc'],{encoding:'utf8'}).trim().split('\n').sort(),['ecosystem-estuary-shorebirds.html','shorebirds-diagram.js']);
+          assert.deepEqual(cp.execFileSync('git',['diff','--name-only','d09143ad7d4d3bd24cdc28be0746530f6c5aa8a8','9677d0951a7098286db14985ace68ea808a4a41e'],{encoding:'utf8'}).trim().split('\n').sort(),['ecosystem-estuary-shorebirds.html','shorebirds-diagram.js']);
           console.log('original book exact; only HTML and opt-in JS');
           NODE
   browser:
@@ -40,7 +40,7 @@ jobs:
           persist-credentials: false
       - uses: actions/checkout@v4
         with:
-          ref: cb24a44bbd2d612de7dc2295fede8da8104ca9dc
+          ref: 9677d0951a7098286db14985ace68ea808a4a41e
           path: learning-lab-explore
           persist-credentials: false
       - run: |
