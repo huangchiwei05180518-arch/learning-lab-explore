@@ -668,7 +668,7 @@ function testCardDisplay(row,source,first){
 // Existing quantum concept nodes: preserve the graph's authored formatting and
 // all edges/reading/resources. Only three verified display fields in this JS
 // literal are managed, while search and the diagram data remain distinct.
-const quantumConceptIds=new Set(['quantum-amplitude','quantum-phase','quantum-wave-function','quantum-measurement','quantum-de-broglie-wavelength','quantum-electron-diffraction','quantum-superposition','quantum-born-rule','quantum-normalization','quantum-uncertainty','quantum-schrodinger-equation']);
+const quantumConceptIds=new Set(['quantum-amplitude','quantum-phase','quantum-wave-function','quantum-measurement','quantum-de-broglie-wavelength','quantum-electron-diffraction','quantum-superposition','quantum-born-rule','quantum-normalization','quantum-uncertainty','quantum-schrodinger-equation','quantum-hamiltonian','quantum-stationary-state','quantum-energy-levels','quantum-infinite-well','quantum-finite-well','quantum-potential-barrier','quantum-boundary-matching','quantum-probability-current']);
 function quantumConceptRecords(source){
   const rows=source.quantumConcepts??[];
   if(!Array.isArray(rows)||new Set(rows.map(r=>r.id)).size!==rows.length)throw new Error('Invalid quantum concepts');
