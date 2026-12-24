@@ -20,7 +20,7 @@ function records(source) {
   if(typeof source.migration !== 'string' || !source.migration.trim()) throw new Error('Missing migration description');
   let rows;
   if (Array.isArray(source.records)) {
-    if (!['migration,records','articles,migration,records'].includes(Object.keys(source).sort().join())) throw new Error('Unexpected source fields');
+    if (!['migration,records','articles,migration,records','migration,records,scenes','articles,migration,records,scenes'].includes(Object.keys(source).sort().join())) throw new Error('Unexpected source fields');
     rows=source.records;
   } else {
     // Compatible with the original, one-record source.
@@ -38,8 +38,8 @@ function records(source) {
   }
   return rows;
 }
-function recordSpan(text,id) {
-  const match = one(text,new RegExp('\\{"id":"'+id+'",','g'),'experiment '+id);
+function recordSpan(text,id,type='experiment') {
+  const match = one(text,new RegExp('\\{"id":"'+id+'",','g'),type+' '+id);
   const start = match.index;
   let depth=0, quoted=false, escaped=false;
   for(let i=start;i<text.length;i++) {
@@ -54,7 +54,7 @@ function recordSpan(text,id) {
     else if(char==='{') depth++;
     else if(char==='}'&&--depth===0) {
       const end=i+1,record=JSON.parse(text.slice(start,end));
-      if(record.id!==id||record.type!=='experiment') throw new Error('Unexpected record: '+id);
+      if(record.id!==id||record.type!==type) throw new Error('Unexpected record: '+id);
       return {start,end,record};
     }
   }
@@ -232,8 +232,78 @@ function testArticle(row,source,first){
   }
 }
 
+// Scenes use the same display schema as destinations, but keep the scene type,
+// existing thumbnail shape, geographic metadata, reading links and observations.
+// Do not merge the in-world short name or observation narrative into the listing.
+function sceneRecords(source){
+  if(source.scenes===undefined)return [];
+  if(!Array.isArray(source.scenes))throw new Error('Invalid scene records');
+  const rows=source.scenes;
+  if(new Set(rows.map(x=>x.id)).size!==rows.length)throw new Error('Duplicated scene record');
+  for(const row of rows){
+    if(!/^(ecosystem|mountain-band)-[a-z0-9-]+$/.test(row.id)||typeof row.homeFallback!=='boolean'||
+       Object.keys(row).sort().join()!==['id','homeFallback','thumb',...fields].sort().join()||
+       fields.some(k=>typeof row[k]!=='string'||!row[k].trim())||
+       !/^[A-Za-z0-9][A-Za-z0-9_./-]*$/.test(row.cover)||row.cover.includes('..')||
+       !/^[A-Za-z0-9][A-Za-z0-9_./-]*(?:\?[A-Za-z0-9_./%=&-]+)?(?:#[A-Za-z0-9_.%-]+)?$/.test(row.href)||row.href.includes('..')||
+       !(row.thumb===null||typeof row.thumb==='string'&&/^[A-Za-z0-9][A-Za-z0-9_./-]*$/.test(row.thumb)&&!row.thumb.includes('..')))throw new Error('Invalid scene '+row.id);
+  }
+  return rows;
+}
+function sceneFields(row,index){
+  const values=Object.fromEntries(fields.map(k=>[k,row[k]]));
+  if(index===1){
+    values.src=row.cover;
+    if(row.thumb!==null)values.thumb=row.thumb;
+  }
+  return values;
+}
+function patchScene(text,row,index){
+  const {start,end,record}=recordSpan(text,row.id,'scene');
+  if(index===1&&Object.hasOwn(record,'thumb')!==(row.thumb!==null))throw new Error('Existing scene thumbnail shape changed: '+row.id);
+  for(const [k,v] of Object.entries(sceneFields(row,index))){
+    if(!Object.hasOwn(record,k))throw new Error('Missing scene field '+k+' in '+row.id);
+    record[k]=v;
+  }
+  return text.slice(0,start)+JSON.stringify(record)+text.slice(end);
+}
+function sceneInvariant(before,after,index,row){
+  if(index===3){if(before!==after)throw new Error('Scene changed article index');return;}
+  if(index===2){invariant(before,after,index,row);return;}
+  const a=recordSpan(before,row.id,'scene'),b=recordSpan(after,row.id,'scene');
+  if(before.slice(0,a.start)!==after.slice(0,b.start)||before.slice(a.end)!==after.slice(b.end))throw new Error('Other scene records changed');
+  for(const key of Object.keys(sceneFields(row,index))){delete a.record[key];delete b.record[key];}
+  if(JSON.stringify(a.record)!==JSON.stringify(b.record))throw new Error('Nonmanaged scene fields changed: '+row.id);
+}
+function applyScene(row,inputs){
+  if(inputs.length!==4)throw new Error('Scene listing inputs required');
+  const home={...row,cover:row.thumb??row.cover};
+  const out=[patchScene(inputs[0],row,0),patchScene(inputs[1],row,1),patchHome(inputs[2],home),inputs[3]];
+  out.forEach((v,i)=>sceneInvariant(inputs[i],v,i,row));
+  return out;
+}
+function testScene(row,source,first){
+  const tests={name:'D4_SCENE_TEST_'+row.id,summary:'D4_SCENE_TEST & <test>',cover:'assets/d4-scene-test.webp',href:'d4-scene-test.html'};
+  if(row.thumb!==null)tests.thumb='assets/d4-scene-thumb.webp';
+  for(const [key,value] of Object.entries(tests)){
+    const changed={...row,[key]:value};
+    const trial=generate({...source,scenes:sceneRecords(source).map(x=>x.id===row.id?changed:x)},first);
+    trial.forEach((v,i)=>sceneInvariant(first[i],v,i,row));
+    for(const i of [0,1]){
+      const record=recordSpan(trial[i],row.id,'scene').record;
+      for(const [f,v] of Object.entries(sceneFields(changed,i)))if(record[f]!==v)throw new Error('Scene variant missed '+f);
+    }
+    if(row.homeFallback){
+      const home=one(trial[2],homePattern(row.id),'scene trial card')[0];
+      if(!home.includes('<h3>'+esc(changed.name)+'</h3>')||!home.includes('<p class="home-card-summary">'+esc(changed.summary)+'</p>')||
+         !home.includes('href="'+esc(changed.href)+'"')||!home.includes('src="'+esc(changed.thumb??changed.cover)+'"'))throw new Error('Scene home variant missed');
+    } else if(trial[2]!==first[2])throw new Error('Trial created absent scene card');
+    if(JSON.stringify(generate(source,trial))!==JSON.stringify(first))throw new Error('Scene trial restore mismatch');
+  }
+}
 function generate(source,inputs) {
-  return articleRecords(source).reduce((out,row)=>applyArticle(row,out),records(source).reduce((out,row)=>applyRow(row,out),inputs));
+  const existing=articleRecords(source).reduce((out,row)=>applyArticle(row,out),records(source).reduce((out,row)=>applyRow(row,out),inputs));
+  return sceneRecords(source).reduce((out,row)=>applyScene(row,out),existing);
 }
 function selftest(source,inputs) {
   const rows=records(source),first=generate(source,inputs);
@@ -256,9 +326,10 @@ function selftest(source,inputs) {
     if(JSON.stringify(generate(source,trial))!==JSON.stringify(first)) throw new Error('Trial restore mismatch');
   }
   for(const row of articleRecords(source))testArticle(row,source,first);
+  for(const row of sceneRecords(source))testScene(row,source,first);
   return first;
 }
-module.exports={generate,selftest,records,articleRecords};
+module.exports={generate,selftest,records,articleRecords,sceneRecords};
 if(require.main===module) {
   const root=path.resolve(__dirname,'..');
   const read=name=>fs.readFileSync(path.join(root,name),'utf8');
@@ -269,5 +340,5 @@ if(require.main===module) {
   } else {
     outputs.forEach((value,i)=>{if(value!==inputs[i])fs.writeFileSync(path.join(root,paths[i]),value,'utf8');});
   }
-  console.log('D4 migration: '+rows.length+' experiment records + '+articleRecords(source).length+' article records; invariants, idempotence, display/variant propagation, absent-card protection and exact restore PASS');
+  console.log('D4 migration: '+rows.length+' experiment records + '+articleRecords(source).length+' article records + '+sceneRecords(source).length+' scene records; invariants, idempotence, display/variant propagation, absent-card protection and exact restore PASS');
 }
