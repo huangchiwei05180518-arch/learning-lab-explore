@@ -1,0 +1,26 @@
+name: D4 exact-source rebase fast generation only
+on:
+  push:
+    branches: [dot-d4-five-forest-mixed-rebase2-fast-node-20261224]
+permissions:
+  contents: read
+jobs:
+  fast:
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 605dedbbf993370d2adbfbece3483282768cc350
+          persist-credentials: false
+      - name: Twice actual Node generation, exact generated output and git diff
+        run: |
+          test "$(git rev-parse HEAD)" = "605dedbbf993370d2adbfbece3483282768cc350"
+          node - <<'NODE'
+          const assert=require('node:assert/strict'),fs=require('node:fs'),g=require('./tools/generate-d4-qiaotou-pilot.cjs');
+          const paths=['content-catalog.js','unified-search-data.js','index.html','knowledge-article-index.js','mountain-bands-data.js','explore.html','concept-diagram-data.js','concept-probability-density.html','concept-expectation-value.html','knowledge-card-data.js','quantum-graph-data.js'];
+          const source=JSON.parse(fs.readFileSync('data/d4-qiaotou-pilot.json','utf8')),inputs=paths.map(p=>fs.readFileSync(p,'utf8'));
+          const first=g.generate(source,inputs),second=g.generate(source,first);assert.deepEqual(first,inputs);assert.deepEqual(second,inputs);
+          second.forEach((s,i)=>fs.writeFileSync(paths[i],s,'utf8'));console.log('11 generated outputs exact twice from identical validated source');
+          NODE
+          git diff --exit-code
