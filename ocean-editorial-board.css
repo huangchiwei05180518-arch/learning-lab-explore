@@ -21,3 +21,5 @@ body:has(#ocean-reading:not([open])){color-scheme:light;--page:#e8e2d6;--surface
 @media(min-width:681px){#ocean-board .ocean-evidence-photos .ocean-media{aspect-ratio:4/3}}
 body:has(#ocean-reading:not([open])) .article-continue{color:#193c42;background:#f9f5eb;border-color:#b9b5a5}
 body:has(#ocean-reading:not([open])) .article-continue a,body:has(#ocean-reading:not([open])) .article-continue button{color:#245b48}
+body:has(#ocean-reading:not([open])) .article-reading-done{background:#f9f5eb;color:#193c42;border-color:#b9b5a5}
+body:has(#ocean-reading:not([open])) .article-reading-done:is([data-finished],:hover){color:#245b48;border-color:#245b48}
