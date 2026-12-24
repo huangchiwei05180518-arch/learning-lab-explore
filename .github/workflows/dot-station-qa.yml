@@ -10,6 +10,9 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: 18cc599d71b6fe14013ab7a99f7a20d612483940
+          persist-credentials: false
       - name: Browser dependencies
         run: |
           npm install --prefix "$RUNNER_TEMP/station-qa" --no-save playwright@1.55.0
@@ -19,7 +22,7 @@ jobs:
         env:
           QA_URL: http://127.0.0.1:8766/learning-lab-explore/knowledge-city.html
         run: |
-          test "$(git rev-parse HEAD^)" = "18cc599d71b6fe14013ab7a99f7a20d612483940"
+          test "$(git rev-parse HEAD)" = "18cc599d71b6fe14013ab7a99f7a20d612483940"
           mkdir -p "$RUNNER_TEMP/station-site"
           ln -s "$GITHUB_WORKSPACE" "$RUNNER_TEMP/station-site/learning-lab-explore"
           python3 -m http.server 8766 --bind 127.0.0.1 --directory "$RUNNER_TEMP/station-site" > /tmp/station-server.log 2>&1 &
