@@ -15,7 +15,7 @@ jobs:
           persist-credentials: false
       - uses: actions/checkout@v4
         with:
-          ref: 9e248eda411889f7baa77d0f8899275ab833a700
+          ref: 8c0be76db86b0990c3ad53206dd55d410cc1117b
           sparse-checkout: |
             checks/island/d4-seven-source-independent.cjs
             checks/island/d4-seven-source-browser.mjs
