@@ -649,6 +649,28 @@
       "summary": "血管破了，為什麼血小板會變形？",
       "detail": "平時，血小板像扁平的小圓盤。血管受傷時，血小板會黏在破口附近，活化後伸出細小突起，並招來更多血小板。它們聚成一個暫時的塞子，先減少出血；纖維蛋白形成的網再把塞子加固。",
       "cover": "assets/card-diagrams/platelets.svg"
+    },
+    {
+      "id": "cold-trap",
+      "type": "card",
+      "href": "articles.html?content=card&card=cold-trap#found-card-cold-trap",
+      "name": "冷阱",
+      "summary": "月球上的冰，為什麼能留在某些陰暗角落？",
+      "detail": "冷到能把水等容易揮發的物質長時間留住的地方。月球兩極有些坑底長年照不到陽光，水分子到那裡可能結成冰並保存。它不是人造陷阱，也不表示每個陰影坑都有冰。",
+      "cover": "assets/card-diagrams/cold-trap.svg",
+      "article": "moon.html#page=5",
+      "articleTitle": "月球上哪裡能找到冰？"
+    },
+    {
+      "id": "giant-impact",
+      "type": "card",
+      "href": "articles.html?content=card&card=giant-impact#found-card-giant-impact",
+      "name": "大撞擊假說",
+      "summary": "一次遠古撞擊，可能如何造就今天的月球？",
+      "detail": "解釋月球身世的一個主要假說：早期地球遭大型天體撞擊，拋出的物質後來形成月球。月岩與電腦模擬提供線索，但撞擊怎樣發生、月球如何聚集，細節仍在研究，並非已拍到的歷史。",
+      "cover": "assets/card-diagrams/giant-impact.svg",
+      "article": "moon.html#page=7",
+      "articleTitle": "月球是怎麼形成的？"
     }
   ]
 }
