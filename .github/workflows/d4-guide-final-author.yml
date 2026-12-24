@@ -1,0 +1,47 @@
+name: D4 final guides six-output source proof
+on:
+  push:
+    branches: [dot-d4-guide-final-author-qa-20261224]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: d64a3221d56bf0ec7006ca3c85a39125d628f97c
+          persist-credentials: false
+      - name: Actual Node six outputs and guide variants
+        run: |
+          test "$(git rev-parse HEAD)" = "d64a3221d56bf0ec7006ca3c85a39125d628f97c"
+          node tools/generate-d4-qiaotou-pilot.cjs --check
+          node tools/generate-d4-qiaotou-pilot.cjs
+          node tools/generate-d4-qiaotou-pilot.cjs
+          git diff --exit-code
+          for p in content-catalog.js unified-search-data.js index.html knowledge-article-index.js mountain-bands-data.js explore.html; do echo "$p $(git hash-object "$p")"; done
+          node - <<'NODE'
+          const assert=require('node:assert/strict'),fs=require('node:fs'),g=require('./tools/generate-d4-qiaotou-pilot.cjs');
+          const source=JSON.parse(fs.readFileSync('data/d4-qiaotou-pilot.json'));
+          const inputs=['content-catalog.js','unified-search-data.js','index.html','knowledge-article-index.js','mountain-bands-data.js','explore.html'].map(p=>fs.readFileSync(p,'utf8'));
+          const {guides,...old}=source;
+          assert.equal(old.records.length+old.articles.length+old.scenes.length,47);assert.equal(guides.length,5);assert.deepEqual(g.generate({...old,guides:guides.slice(0,2)},inputs),inputs);
+          assert.deepEqual(g.generate(old,inputs.slice(0,5)),inputs.slice(0,5));assert.deepEqual(g.generate(old,inputs),inputs);
+          assert.throws(()=>g.generate(source,inputs.slice(0,5)));
+          const api=t=>JSON.parse(t.slice(t.indexOf('=')+1).trim().replace(/;$/,''));
+          const managed=['name','summary','href','src','cover'];
+          const strip=x=>Object.fromEntries(Object.entries(x).filter(([k])=>!managed.includes(k)));
+          for(const row of guides.slice(2)){
+            for(const [key,value] of Object.entries({name:'D4 & <proof>',summary:'D4 & <summary>',cover:'assets/d4-test.webp',href:'d4-test.html'})){
+              const out=g.generate({...source,guides:guides.map(x=>x.id===row.id?{...x,[key]:value}:x)},inputs);
+              const [ca,sa]=[api(out[0]).guides.find(x=>x.id===row.id),api(out[1]).find(x=>x.id===row.id&&x.type==='guide')];
+              const before=[api(inputs[0]).guides.find(x=>x.id===row.id),api(inputs[1]).find(x=>x.id===row.id&&x.type==='guide')];
+              assert.equal(ca[key],value);assert.equal(sa[key==='cover'?'src':key],value);assert.deepEqual(strip(ca),strip(before[0]));assert.deepEqual(strip(sa),strip(before[1]));
+              assert.deepEqual(out.slice(3,5),inputs.slice(3,5));assert.notEqual(out[5],inputs[5]);
+              assert.equal(out[2]===inputs[2],key!=='href'||row.homeLabel===null);assert(out[2].includes('<a href="universe.html">宇宙</a>'));assert.deepEqual(g.generate(source,out),inputs);
+              console.log(row.id,key,'PASS');
+            }
+            assert.throws(()=>g.generate({...source,guides:guides.map(x=>x.id===row.id?{...x,homeLabel:'New invented topic'}:x)},inputs));
+          }
+          NODE
