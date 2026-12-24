@@ -38,6 +38,7 @@ export function createWaferUI(onToken,openCard,walkTo){
     const needProbe=p.next==='probe'&&active==='inspect';
     const expectedHere=stationIdForAction(p.next)===active;
     dom.panel.dataset.waferStage=active;
+    dom.panel.toggleAttribute('data-wafer-unstarted',!p.workId);
     const compact=active==='expose';
     dom.exposeNotes.hidden=!compact;
     if(regenerate){dom.exposeNotes.open=false;dom.probeNotes.open=false;}
@@ -53,7 +54,7 @@ export function createWaferUI(onToken,openCard,walkTo){
     // Keep the small live verdict visible; the diagram key, setup and explanation are on demand.
     dom.heading.textContent=step?'第 '+step.i+' 站｜'+step.name:'先走到一台機器前';
     dom.asset.textContent=step?step.equipment:'跟著地上的數字 1 到 8。';
-    dom.caption.textContent=step?.tip||'從街道穿過原門。依數字前進，完成後循原門回市政街。';
+    dom.caption.textContent=!p.workId?'先猜：保留對準偏差曝光，會在哪一站被攔下？':step?.tip||'從街道穿過原門。依數字前進，完成後循原門回市政街。';
     dom.kicker.textContent=fallback?'圖文示範 · 不提供 3D 步行':'晶圓學習館 · 教學產線';
     dom.line.textContent=p.workId?p.workId+'｜'+waferWork[p.phase].label:'尚未進料';
     dom.next.textContent=rejected(p.phase)?'前片已停線。下一站：1 進料；接收另一片。'
