@@ -1,0 +1,45 @@
+name: Read-only formal orbital station visual and budget verification
+on:
+  push:
+    branches: [dot-station-new-formal-visual-20261224]
+permissions:
+  contents: read
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        width: [1363, 390, 320]
+    runs-on: ubuntu-latest
+    timeout-minutes: 16
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          path: learning-lab-explore
+          persist-credentials: false
+      - run: python -m pip install playwright
+      - run: timeout 80s sudo apt-get update -qq && timeout 80s sudo apt-get install -y fonts-noto-cjk; fc-list :lang=zh | head -n 2
+      - run: command -v chromium || sudo ln -s "$(command -v google-chrome)" /usr/local/bin/chromium; chromium --version
+      - run: mkdir -p visual-out; python -u learning-lab-explore/checks/island/station_deck.py --width ${{ matrix.width }} --out visual-out --url https://huangchiwei05180518-arch.github.io/learning-lab-explore/knowledge-city.html
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: orbital-visual-${{ matrix.width }}
+          path: visual-out
+  memory:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          path: learning-lab-explore
+          persist-credentials: false
+      - run: python -m pip install playwright
+      - run: timeout 80s sudo apt-get update -qq && timeout 80s sudo apt-get install -y fonts-noto-cjk; fc-list :lang=zh | head -n 2
+      - run: command -v chromium || sudo ln -s "$(command -v google-chrome)" /usr/local/bin/chromium; chromium --version
+      - run: mkdir -p memory-out; python -u learning-lab-explore/checks/island/station_deck.py --width 390 --only memory --cycles 3 --out memory-out --url https://huangchiwei05180518-arch.github.io/learning-lab-explore/knowledge-city.html
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: orbital-memory-390
+          path: memory-out
