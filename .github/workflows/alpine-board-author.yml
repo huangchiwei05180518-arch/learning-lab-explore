@@ -11,7 +11,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: 28390a08c3462d054e40a7498de88dc828e16d18
+          ref: 98649c45edaf162d5827a79b7d299f5f30f2bd07
           fetch-depth: 8
           persist-credentials: false
       - run: |
@@ -22,7 +22,7 @@ jobs:
           const book=s=>s.match(/<article class="lesson lesson-book">[\s\S]*?<\/article>/)[0];
           assert.equal(book(current),book(before));
           const dialog=s=>s.match(/<dialog class="alpine-photo-recall"[\s\S]*?<\/dialog>/)[0];assert.equal(dialog(current),dialog(before));
-          assert.deepEqual(cp.execFileSync('git',['diff','--name-only','34c0d7980dfb9e901a4fecf10ac333edd3ed9b27','28390a08c3462d054e40a7498de88dc828e16d18'],{encoding:'utf8'}).trim().split('\n').sort(),['alpine-board.css','alpine-board.js','ecosystem-alpine-story.html']);
+          assert.deepEqual(cp.execFileSync('git',['diff','--name-only','34c0d7980dfb9e901a4fecf10ac333edd3ed9b27','98649c45edaf162d5827a79b7d299f5f30f2bd07'],{encoding:'utf8'}).trim().split('\n').sort(),['alpine-board.css','alpine-board.js','ecosystem-alpine-story.html']);
           console.log('original book, photo recall and every original figure exact; only page plus two scoped assets');
           NODE
   browser:
@@ -41,7 +41,7 @@ jobs:
           persist-credentials: false
       - uses: actions/checkout@v4
         with:
-          ref: 28390a08c3462d054e40a7498de88dc828e16d18
+          ref: 98649c45edaf162d5827a79b7d299f5f30f2bd07
           path: learning-lab-explore
           persist-credentials: false
       - run: |
