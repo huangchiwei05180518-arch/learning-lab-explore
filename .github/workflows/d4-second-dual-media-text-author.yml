@@ -1,0 +1,93 @@
+name: D4 five dual-media text-only cards original photo and diagram proof
+on:
+  push:
+    branches: [dot-d4-second-dual-media-author-qa-20261224]
+permissions:
+  contents: read
+jobs:
+  verify:
+    timeout-minutes: 18
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 9c1037ec15896378f16bf263799d857fc4b7ba80
+          persist-credentials: false
+      - name: Actual Node strict card display and no shape changes
+        run: |
+          test "$(git rev-parse HEAD)" = "9c1037ec15896378f16bf263799d857fc4b7ba80"
+          node tools/generate-d4-qiaotou-pilot.cjs --check
+          node tools/generate-d4-qiaotou-pilot.cjs
+          node tools/generate-d4-qiaotou-pilot.cjs
+          git diff --exit-code
+          for p in content-catalog.js unified-search-data.js index.html knowledge-article-index.js mountain-bands-data.js explore.html concept-diagram-data.js concept-probability-density.html concept-expectation-value.html knowledge-card-data.js quantum-graph-data.js; do echo "$p $(git hash-object "$p")"; done
+          node - <<'NODE'
+          const assert=require('node:assert/strict'),fs=require('node:fs'),g=require('./tools/generate-d4-qiaotou-pilot.cjs'),src=JSON.parse(fs.readFileSync('data/d4-qiaotou-pilot.json'));
+          const paths=['content-catalog.js','unified-search-data.js','index.html','knowledge-article-index.js','mountain-bands-data.js','explore.html','concept-diagram-data.js','concept-probability-density.html','concept-expectation-value.html','knowledge-card-data.js','quantum-graph-data.js'];
+          const inputs=paths.map(p=>fs.readFileSync(p,'utf8'));const {cardDisplays,...old}=src;
+          assert.equal(old.records.length+old.articles.length+old.scenes.length+old.guides.length+old.mathConcepts.length,54);assert.equal(cardDisplays.length,83);assert.deepEqual(g.generate({...old,cardDisplays:cardDisplays.slice(0,78)},inputs),inputs);
+          const {quantumConcepts,...legacy}=old;assert.equal(quantumConcepts.length,25);assert.deepEqual(g.generate(legacy,inputs.slice(0,9)),inputs.slice(0,9));assert.deepEqual(g.generate(legacy,inputs),inputs);assert.deepEqual(g.generate(old,inputs),inputs);
+          assert.throws(()=>g.generate(src,inputs.slice(0,9)));
+          const api=t=>JSON.parse(t.slice(t.indexOf('=')+1).trim().replace(/;$/,''));
+          const cards=t=>api(t.split(';\nconst ecologyObservationGroups')[0]);
+          const s0=api(inputs[1]),c0=cards(inputs[9]);
+          const mapping={records:'experiment',articles:'article',scenes:'scene',guides:'guide',mathConcepts:'concept'};
+          const joined=Object.keys(mapping).flatMap(k=>src[k].map(x=>({id:x.id,type:mapping[k],href:x.href}))).concat(cardDisplays.map(x=>({id:x.id,type:x.type,href:x.href})),quantumConcepts);
+          assert.equal(joined.length,162);assert.equal(new Set(joined.map(x=>x.type+':'+x.id)).size,162);
+          for(const r of joined)assert.equal(s0.filter(x=>x.id===r.id&&x.type===r.type&&x.href===r.href).length,1);
+          assert.deepEqual(s0.filter(x=>x.id==='moon-phase').map(x=>x.type).sort(),['card','experiment']);assert.deepEqual(s0.filter(x=>x.id==='quantum').map(x=>x.type).sort(),['guide','series']);
+          for(const [id,type] of [['ecosystem-forest','scene'],['forest-vegetation-belt','card'],['ecosystem-forest-story.html','article']])assert.equal(s0.filter(x=>x.id===id&&x.type===type).length,1);
+          for(const row of cardDisplays.slice(78)){
+            const sOriginal=s0.find(x=>x.id===row.id&&x.type===row.type),cOriginal=c0.find(x=>x.id===row.id);
+            assert.equal(sOriginal.src,cOriginal.photo.path);assert.equal(row.cover,cOriginal.photo.path);assert.equal(sOriginal.source,cOriginal.photo.source);assert.equal(sOriginal.license,cOriginal.photo.license);
+            assert.equal(sOriginal.credit,'實拍：'+cOriginal.photo.credit+' · '+cOriginal.photo.licenseLabel);
+            const tests={name:'D4 & <name>',summary:'D4 teaser & <summary>',detail:'D4 detail & <literal>'};
+            for(const [k,v] of Object.entries(tests)){
+              const trial=g.generate({...src,cardDisplays:cardDisplays.map(x=>x.id===row.id?{...x,[k]:v}:x)},inputs),s=api(trial[1]),c=cards(trial[9]);
+              const a=s.find(x=>x.id===row.id&&x.type===row.type),b=c.find(x=>x.id===row.id),ck={summary:'teaser',detail:'description'}[k]??k;
+              assert.deepEqual(a,{...sOriginal,[k]:v});assert.deepEqual(b,{...cOriginal,[ck]:v});
+              assert.deepEqual(b.photo,cOriginal.photo);assert.deepEqual(b.diagram,cOriginal.diagram);assert(!Object.hasOwn(b,'standalone'));
+              assert.deepEqual(s.filter(x=>x.id!==row.id||x.type!==row.type),s0.filter(x=>x.id!==row.id||x.type!==row.type));
+              assert.deepEqual(c.filter(x=>x.id!==row.id),c0.filter(x=>x.id!==row.id));
+              for(const i of [0,2,3,4,5,6,7,8,10])assert.equal(trial[i],inputs[i]);
+              assert.deepEqual(g.generate(src,trial),inputs);console.log(row.id,k,'PASS');
+            }
+            for(const patch of [{cover:'assets/d4-invalid-photo.webp'},{cover:cOriginal.diagram.path},{href:'fake.html'},{type:'concept'},{article:'moon.html#page=1'},{articleTitle:'invented title'}])assert.throws(()=>g.generate({...src,cardDisplays:cardDisplays.map(x=>x.id===row.id?{...x,...patch}:x)},inputs));
+            console.log(row.id,'photo path and fixed roles rejected when changed');
+          }
+          NODE
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      matrix:
+        width: [1363,390,320]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: cd844f4535fb4736187fbc9ae3c840088143a20e
+          persist-credentials: false
+          sparse-checkout: checks/island/d4-second-dual-media-text-author-browser.mjs
+          sparse-checkout-cone-mode: false
+      - uses: actions/checkout@v4
+        with:
+          ref: 9c1037ec15896378f16bf263799d857fc4b7ba80
+          path: learning-lab-explore
+          persist-credentials: false
+      - name: Browser driver
+        run: |
+          npm install --no-audit --no-fund playwright
+          npx playwright install --with-deps chromium
+      - name: Exact candidate original photo and diagram routes
+        env:
+          WIDTH: ${{ matrix.width }}
+        run: |
+          test "$(git -C learning-lab-explore rev-parse HEAD)" = "9c1037ec15896378f16bf263799d857fc4b7ba80"
+          python3 -m http.server 8766 --bind 127.0.0.1 >"$RUNNER_TEMP/d4-http.log" 2>&1 &
+          node checks/island/d4-second-dual-media-text-author-browser.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: candidate-five-dual-media-text-${{ matrix.width }}
+          path: out
