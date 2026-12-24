@@ -1013,8 +1013,11 @@ export function createCityExpansion({go,showDialog,getEngine,observationEntry,in
       if(place.id==='island-station')return {src:place.fallbackPoster,alt:'知識島嶼站平面導覽。由站前廣場進入，左邊售票、右邊候車，經驗票口到大廳月台，站前東側可轉乘接駁車。'};
       if(place.kind==='urban')return place.fallbackPoster?{src:place.fallbackPoster,alt:place.id==='power-hall'?'虛構電力教學站：由原門走到燈具前看展示、沿原門回街':place.id==='wafer-hall'?'虛構晶圓館：原門和 1 至 8 號設備示意，走同一扇門回市政街':place.id==='aviation-terminal'?'航空區：由步道入口經等候點進公共等候室，再循原門返回':place.metro?'虛構捷運的市中心站、校園站與物理實驗樓路線示意':place.id==='cinema'?'電影院・2樓，放映區與座位的示意圖':place.name+'・示意圖'}:null;
       if(place.id==='hospital')return {src:'city/hospital-lobby.svg',alt:'衛教大廳示意：由街道跨入正門，中央是人體展示台；看完走原門回街道。'};
+      // A direct space link shows a poster while the shared 3D engine starts.
+      // Reuse the reader's small copy. Keep the original on the article.
+      const moonPoster='city/orrery/plates/full-moon.webp';
       const sources={ecology:'assets/ecology-profile-art.svg',human:'assets/human/body-cover.webp',
-        flight:'assets/full-moon.jpg',space:'assets/full-moon.jpg',agriculture:'city/pesticide-garden.webp'};
+        flight:moonPoster,space:moonPoster,agriculture:'city/pesticide-garden.webp'};
       return {src:sources[place.kind],alt:place.name+'・3D 無法載入時的圖文入口'};
     },
     openBodyCard(trigger){return reading.card(readingList[2][2],trigger,'體育館 · 1F 健身房');},
