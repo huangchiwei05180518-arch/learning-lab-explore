@@ -1,0 +1,32 @@
+name: Circulation template author check
+on:
+  push:
+    branches: [dot-qa-human-opening-author-20261224]
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        width: [1363, 390, 320]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          ref: 5f90a5f0557950cbe0e920e13fd3772596eb6124
+          path: new-site/learning-lab-explore
+      - uses: actions/checkout@v4
+        with:
+          ref: 4c4fdd589a39c2fbdb1c37c922f353b024039f97
+          path: old-site/learning-lab-explore
+      - run: npm install --no-save --ignore-scripts playwright
+      - run: sudo apt-get update && sudo apt-get install -y fonts-noto-cjk
+      - run: |
+          python3 -m http.server 8765 --directory new-site >new.log 2>&1 &
+          python3 -m http.server 8766 --directory old-site >old.log 2>&1 &
+          WIDTH=${{ matrix.width }} node checks/island/human-opening-author.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: human-opening-author-${{ matrix.width }}
+          path: qa-out/
