@@ -1,0 +1,49 @@
+name: D4 independent summary and missing-field variants
+on:
+  push:
+    branches: [dot-d4-two-variants-author-qa-20261224]
+permissions:
+  contents: read
+jobs:
+  generate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ee121251d0520329681dca89b5b41eda061cdb77
+          persist-credentials: false
+      - name: Verify canonical records and unchanged bytes
+        run: |
+          test "$(git rev-parse HEAD)" = "ee121251d0520329681dca89b5b41eda061cdb77"
+          node tools/generate-d4-qiaotou-pilot.cjs --check
+          node tools/generate-d4-qiaotou-pilot.cjs
+          node tools/generate-d4-qiaotou-pilot.cjs
+          git diff --exit-code
+          for p in content-catalog.js unified-search-data.js index.html knowledge-article-index.js; do echo "$p $(git hash-object "$p")"; done
+          node - <<'NODE'
+          const assert=require('node:assert/strict'),fs=require('node:fs');
+          const g=require('./tools/generate-d4-qiaotou-pilot.cjs'),source=JSON.parse(fs.readFileSync('data/d4-qiaotou-pilot.json'));
+          const inputs=['content-catalog.js','unified-search-data.js','index.html','knowledge-article-index.js'].map(p=>fs.readFileSync(p,'utf8'));
+          const {articles,...legacy}=source;
+          assert.deepEqual(g.generate(legacy,inputs),inputs);
+          assert.deepEqual(g.generate({...source,articles:articles.slice(0,8)},inputs),inputs);
+          const trial=(id,key,value)=>g.generate({...source,articles:articles.map(r=>r.id===id?{...r,[key]:value}:r)},inputs);
+          for(const row of articles.slice(8)){
+            for(const key of ['name','summary','cover','href','thumb',...(row.homeSummary?['homeSummary']:[])]){
+              const value=['name','summary','homeSummary'].includes(key)?'D4 proof & literal':key==='href'?'article-proof.html':'assets/proof.webp';
+              const out=trial(row.id,key,value);assert.deepEqual(g.generate(source,out),inputs);
+              if(row.homeSummary&&key==='homeSummary')assert.deepEqual([out[0],out[1],out[3]],[inputs[0],inputs[1],inputs[3]]);
+              if(row.homeSummary&&key==='summary')assert.equal(out[2],inputs[2]);
+              if(row.catalogFields&&key==='name')assert.equal(out[0],inputs[0]);
+              if(!row.homeFallback)assert.equal(out[2],inputs[2]);
+              console.log(row.id,key,'variants + restore PASS');
+            }
+          }
+          const moon='moon.html',cat=t=>JSON.parse(t.slice(t.indexOf('=')+1).trim().replace(/;$/,'')).articles[moon];
+          assert.equal(Object.hasOwn(cat(inputs[0]),'listingTitle'),false);
+          assert.equal(Object.hasOwn(cat(trial(moon,'summary','D4 temporary summary')[0]),'listingTitle'),false);
+          assert.throws(()=>trial(moon,'catalogFields',['listingTitle','summary']));
+          assert.throws(()=>trial(moon,'homeSummary','injected card'));
+          console.log('Independent variant shape and no invented field/card PASS');
+          NODE
