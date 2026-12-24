@@ -1377,6 +1377,94 @@
       "cover": "assets/concept-diagrams/quantum-schrodinger-equation.svg",
       "alt": "給定初態與哈密頓算符，薛丁格方程決定狀態隨時間如何變化。",
       "credit": "原創圖解・非實拍"
+    },
+    {
+      "id": "quantum-hamiltonian",
+      "type": "concept",
+      "href": "quantum.html#concept-hamiltonian",
+      "name": "哈密頓算符",
+      "summary": "哈密頓算符 Ĥ 同時對應系統的能量並決定封閉系統的時間演化。在一維非相對論粒子模型中，它包含動能算符與位能項。",
+      "goal": "指出一維粒子的哈密頓算符如何表示動能與位能。",
+      "cover": "assets/concept-diagrams/quantum-hamiltonian.svg",
+      "alt": "一維模型的哈密頓算符由動能算符與位能項相加。",
+      "credit": "原創圖解・非實拍"
+    },
+    {
+      "id": "quantum-stationary-state",
+      "type": "concept",
+      "href": "quantum.html#concept-stationary-state",
+      "name": "定態",
+      "summary": "在不隨時間改變的哈密頓算符下，單一能量本徵態的波函數只多了一個隨時間變化的整體相位。因此 |ψ|² 和位置機率分布保持相同。",
+      "goal": "解釋為什麼波函數隨時間改變時，落點分布仍可能固定。",
+      "cover": "assets/concept-diagrams/quantum-stationary-state.svg",
+      "alt": "能量本徵態隨時間增加整體相位，但前後位置密度曲線相同。",
+      "credit": "原創圖解・非實拍"
+    },
+    {
+      "id": "quantum-energy-levels",
+      "type": "concept",
+      "href": "quantum.html#concept-energy-levels",
+      "name": "離散能階",
+      "summary": "有些系統的允許能量是一個個分開的值。例如一維無限深位能井，波函數必須在兩端為零，只有特定波長能滿足條件。",
+      "goal": "用允許的波形解釋能量為何只取某些值。",
+      "cover": "assets/concept-diagrams/quantum-energy-levels.svg",
+      "alt": "以無限深井為例，前三個能階和 1、4、9 成正比，並非任意或等間隔。",
+      "credit": "原創圖解・非實拍"
+    },
+    {
+      "id": "quantum-infinite-well",
+      "type": "concept",
+      "href": "quantum.html#concept-infinite-well",
+      "name": "無限深位能井",
+      "summary": "把粒子限制在長度 L 的區間，兩端波函數為零。井內的定態須剛好容納整數個半波長，能量與 n²/L² 成正比，其中 n 從 1 開始。",
+      "goal": "由井的寬度判斷可容納的波長與能階如何改變。",
+      "cover": "assets/concept-diagrams/quantum-infinite-well.svg",
+      "alt": "無限深井兩端 ψ 為零，第一、第二定態分別容納一段、兩段半波長。",
+      "credit": "原創圖解・非實拍"
+    },
+    {
+      "id": "quantum-finite-well",
+      "type": "concept",
+      "href": "quantum.html#concept-finite-well",
+      "name": "有限深位能井",
+      "summary": "牆有有限高度時，束縛態的波函數會延伸到井外，並在均勻的井外區域呈指數衰減。固定井寬和深度時，離散束縛能階只有有限個。",
+      "goal": "找出有限高的井壁如何改變波函數的形狀。",
+      "cover": "assets/concept-diagrams/quantum-finite-well.svg",
+      "alt": "有限深井的基態在井內延展，井外仍有指數衰減的非零尾巴。",
+      "credit": "原創圖解・非實拍"
+    },
+    {
+      "id": "quantum-potential-barrier",
+      "type": "concept",
+      "href": "quantum.html#concept-potential-barrier",
+      "name": "位能障壁",
+      "summary": "一段區域的位能高過兩側，就形成障壁。在矩形障壁中，能量 E 若低於障壁位能 V₀，古典粒子不能到達障壁內；高度與寬度分開看。",
+      "goal": "在位能圖上指出障壁的高度、厚度和粒子能量。",
+      "cover": "assets/concept-diagrams/quantum-potential-barrier.svg",
+      "alt": "矩形障壁高度為 V₀、寬度為 d；E 小於 V₀ 時，障壁內是古典禁區。",
+      "credit": "原創圖解・非實拍"
+    },
+    {
+      "id": "quantum-boundary-matching",
+      "type": "concept",
+      "href": "quantum.html#concept-boundary-matching",
+      "name": "邊界條件",
+      "summary": "先列出矩形障壁前、內、後三區的解。若粒子質量固定、位能只有有限跳躍，兩個界面上的 ψ 和它的一階導數都必須連續。這條規則不能直接套到無限高井壁。",
+      "goal": "在障壁的兩個界面各寫出兩個連續條件。",
+      "cover": "assets/concept-diagrams/quantum-boundary-matching.svg",
+      "alt": "有限跳躍且質量固定時，障壁界面兩側的 ψ 值和斜率接合。",
+      "credit": "原創圖解・非實拍"
+    },
+    {
+      "id": "quantum-probability-current",
+      "type": "concept",
+      "href": "quantum.html#concept-probability-current",
+      "name": "機率流",
+      "summary": "一維的 |ψ|² 是每單位長度的機率，機率流 j 是每單位時間淨通過一點的機率。穿透率 T＝透射流／入射流；兩側行進波的速度相同時，才可直接用振幅比的絕對值平方。",
+      "goal": "說明為什麼波函數非零，不一定代表有向前的淨機率流。",
+      "cover": "assets/concept-diagrams/quantum-probability-current.svg",
+      "alt": "密度表示每單位長度的機率；流量表示每單位時間淨通過某點的機率。",
+      "credit": "原創圖解・非實拍"
     }
   ]
 }
