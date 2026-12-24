@@ -8,7 +8,15 @@
   const originalTarget=hash=>{
     let key;try{key=decodeURIComponent(hash.slice(1))}catch{return null}
     const node=key&&document.getElementById(key);
-    return node&&reader.contains(node)?node:null;
+    if(node&&reader.contains(node))return node;
+    // article-flow.js has always mapped numeric page aliases to the original section list.
+    // Reveal the same original section before that module restores its scroll.
+    const alias=/^page=(\d+)(?:\.\d+)?$/.exec(key);
+    if(!alias)return null;
+    const sections=[...reader.querySelectorAll('section.story-section')];
+    const index=Number(alias[1])-1;
+    return sections.find(section=>section.dataset.sectionIndex===String(index))||
+      sections[Math.max(0,Math.min(index,sections.length-1))]||null;
   };
   const originalContext=()=>{
     const q=new URLSearchParams(location.search);
