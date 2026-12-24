@@ -9,7 +9,7 @@
 // publication. Unmigrated records, metadata and routes are left untouched.
 const fs = require('node:fs');
 const path = require('node:path');
-const paths = ['content-catalog.js','unified-search-data.js','index.html','knowledge-article-index.js','mountain-bands-data.js','explore.html','concept-diagram-data.js','concept-probability-density.html','concept-expectation-value.html','knowledge-card-data.js','quantum-graph-data.js'];
+const paths = ['content-catalog.js','unified-search-data.js','index.html','knowledge-article-index.js','mountain-bands-data.js','explore.html','concept-diagram-data.js','concept-probability-density.html','concept-expectation-value.html','knowledge-card-data.js','quantum-graph-data.js','series-moon.html','series-quantum.html','series-mars.html','universe.html'];
 const fields = ['name','summary','cover','href'];
 function one(text, regex, label) {
   const matches = Array.from(text.matchAll(regex));
@@ -20,7 +20,7 @@ function records(source) {
   if(typeof source.migration !== 'string' || !source.migration.trim()) throw new Error('Missing migration description');
   let rows;
   if (Array.isArray(source.records)) {
-    if (!['migration,records','articles,migration,records','migration,records,scenes','articles,migration,records,scenes','guides,migration,records','articles,guides,migration,records','guides,migration,records,scenes','articles,guides,migration,records,scenes'].includes(Object.keys(source).filter(k=>!['mathConcepts','cardDisplays','quantumConcepts'].includes(k)).sort().join())) throw new Error('Unexpected source fields');
+    if (!['migration,records','articles,migration,records','migration,records,scenes','articles,migration,records,scenes','guides,migration,records','articles,guides,migration,records','guides,migration,records,scenes','articles,guides,migration,records,scenes'].includes(Object.keys(source).filter(k=>!['mathConcepts','cardDisplays','quantumConcepts','series'].includes(k)).sort().join())) throw new Error('Unexpected source fields');
     rows=source.records;
   } else {
     // Compatible with the original, one-record source.
@@ -535,11 +535,11 @@ function testMath(row,source,first){
 // repeats the same name, teaser, detail and diagram. BIA is deliberately
 // a concept entry, not an additional card result. Only BIA repeats alt in
 // the concept diagram map; the wafer card's own alt stays unchanged.
-const cardDisplayTypes={'bioelectrical-impedance':'concept','wafer-loading':'card','wafer-film-resist':'card','wafer-pattern-transfer':'card','wafer-dicing':'card','wafer-packaging':'card','wafer-final-test':'card','wafer-inspection-sorting':'card','wafer-alignment-exposure':'card','taro':'card','fabric-blood-stain':'card','bath-itch':'card','platelets':'card','cold-trap':'card','giant-impact':'card','magnetosphere':'card','magnetotail':'card','isotope':'card','magnetosheath':'card','neutral-hydrogen':'card','wavelength':'card','solar-wind':'card','ionosphere':'card','chemosynthesis':'card','photosynthesis':'card','food-web':'card','forest-type':'card','slope-aspect':'card','vascular-cambium':'card','hydrothermal-vent':'card','synchronous-rotation':'card','symbiotic-algae':'card','rhizome':'card','organic-detritus':'card','moonquake':'card','heart-valves':'card','pulmonary-circuit':'card','gut-peristalsis':'card','intestinal-villi':'card','pesticide-resistance':'card','ipm':'card','bt':'card','pesticide-fate':'card','pesticide-selectivity':'card','preharvest-interval':'card','pesticide-mrl':'card','lunar-mare':'card','intertidal-zone':'card','stolon':'card','bamboo':'card','bird':'card','epiphyte':'card','turbidity':'card','barnacle-cirri':'card','tide-pool':'card','cattail':'card','formosan-landlocked-salmon':'card','red-cypress':'card','ring-cupped-oak':'card','camphor-tree':'card','eastern-spot-billed-duck':'card','wandering-glider':'card','kandelia-obovata':'card','miscanthus':'card','beach-morning-glory':'card','mixed-forest':'card','seed-cone':'card','deep-sea-anglerfish':'card','roots':'card','mudskipper':'card','yushan-rhododendron':'card','alpine-accentor':'card','copepods':'card','vivipary':'card','moon-phase':'card','marine-snow':'card','lunar-regolith':'card','caddisfly-case':'card','atomic-clock':'card','antenna-array':'card','treeline':'card','coral-bleaching':'card','radio-telescope':'card','fibrous-roots':'card','giant-tubeworm':'card','diadema-sea-urchin':'card','indo-pacific-sergeant':'card','taiwan-quillwort':'card','fiddler-crab':'card','ulva':'card','limpet':'card','taiwan-maple':'card','formosan-macaque':'card','dragonfly-nymph':'card','bird-nest-fern-antiquum':'card','antlion':'card','barnacle':'card','diatoms':'card','mikado-pheasant':'card','pallas-squirrel':'card','oriental-skylark':'card','swinhoes-pheasant':'card','natural-enemies':'card','soft-coral':'card','reef-building-coral':'card','taiwan-juniper':'card','taiwan-fir':'card','caddisfly-larva':'card','common-moorhen':'card','little-egret':'card','taiwan-pond-lily':'card','kentish-plover':'card','black-faced-spoonbill':'card','forest-vegetation-belt':'card','cupule':'card','habitat':'card','lunar-impact-crater':'card','brown-dipper':'card'};
-const attachedDisplayIds=new Set(['cold-trap','giant-impact','magnetosphere','magnetotail','isotope','magnetosheath','neutral-hydrogen','wavelength','solar-wind','ionosphere','chemosynthesis','photosynthesis','food-web','forest-type','slope-aspect','vascular-cambium','hydrothermal-vent','synchronous-rotation','symbiotic-algae','rhizome','organic-detritus','moonquake','heart-valves','pulmonary-circuit','gut-peristalsis','intestinal-villi','pesticide-resistance','ipm','bt','pesticide-fate','pesticide-selectivity','preharvest-interval','pesticide-mrl','lunar-mare','intertidal-zone','stolon','bamboo','bird','epiphyte','turbidity','barnacle-cirri','tide-pool','cattail','formosan-landlocked-salmon','red-cypress','ring-cupped-oak','camphor-tree','eastern-spot-billed-duck','wandering-glider','kandelia-obovata','miscanthus','beach-morning-glory','mixed-forest','seed-cone','deep-sea-anglerfish','roots','mudskipper','yushan-rhododendron','alpine-accentor','copepods','vivipary','moon-phase','marine-snow','lunar-regolith','caddisfly-case','atomic-clock','antenna-array','treeline','coral-bleaching','radio-telescope','fibrous-roots','giant-tubeworm','diadema-sea-urchin','indo-pacific-sergeant','taiwan-quillwort','fiddler-crab','ulva','limpet','taiwan-maple','formosan-macaque','dragonfly-nymph','bird-nest-fern-antiquum','antlion','barnacle','diatoms','mikado-pheasant','pallas-squirrel','oriental-skylark','swinhoes-pheasant','natural-enemies','soft-coral','reef-building-coral','taiwan-juniper','taiwan-fir','caddisfly-larva','black-faced-spoonbill','forest-vegetation-belt','cupule','habitat','lunar-impact-crater','brown-dipper']);
+const cardDisplayTypes={'bioelectrical-impedance':'concept','wafer-loading':'card','wafer-film-resist':'card','wafer-pattern-transfer':'card','wafer-dicing':'card','wafer-packaging':'card','wafer-final-test':'card','wafer-inspection-sorting':'card','wafer-alignment-exposure':'card','taro':'card','fabric-blood-stain':'card','bath-itch':'card','platelets':'card','cold-trap':'card','giant-impact':'card','magnetosphere':'card','magnetotail':'card','isotope':'card','magnetosheath':'card','neutral-hydrogen':'card','wavelength':'card','solar-wind':'card','ionosphere':'card','chemosynthesis':'card','photosynthesis':'card','food-web':'card','forest-type':'card','slope-aspect':'card','vascular-cambium':'card','hydrothermal-vent':'card','synchronous-rotation':'card','symbiotic-algae':'card','rhizome':'card','organic-detritus':'card','moonquake':'card','heart-valves':'card','pulmonary-circuit':'card','gut-peristalsis':'card','intestinal-villi':'card','pesticide-resistance':'card','ipm':'card','bt':'card','pesticide-fate':'card','pesticide-selectivity':'card','preharvest-interval':'card','pesticide-mrl':'card','lunar-mare':'card','intertidal-zone':'card','stolon':'card','bamboo':'card','bird':'card','epiphyte':'card','turbidity':'card','barnacle-cirri':'card','tide-pool':'card','cattail':'card','formosan-landlocked-salmon':'card','red-cypress':'card','ring-cupped-oak':'card','camphor-tree':'card','eastern-spot-billed-duck':'card','wandering-glider':'card','kandelia-obovata':'card','miscanthus':'card','beach-morning-glory':'card','mixed-forest':'card','seed-cone':'card','deep-sea-anglerfish':'card','roots':'card','mudskipper':'card','yushan-rhododendron':'card','alpine-accentor':'card','copepods':'card','vivipary':'card','moon-phase':'card','marine-snow':'card','lunar-regolith':'card','caddisfly-case':'card','atomic-clock':'card','antenna-array':'card','treeline':'card','coral-bleaching':'card','radio-telescope':'card','fibrous-roots':'card','giant-tubeworm':'card','diadema-sea-urchin':'card','indo-pacific-sergeant':'card','taiwan-quillwort':'card','fiddler-crab':'card','ulva':'card','limpet':'card','taiwan-maple':'card','formosan-macaque':'card','dragonfly-nymph':'card','bird-nest-fern-antiquum':'card','antlion':'card','barnacle':'card','diatoms':'card','mikado-pheasant':'card','pallas-squirrel':'card','oriental-skylark':'card','swinhoes-pheasant':'card','natural-enemies':'card','soft-coral':'card','reef-building-coral':'card','taiwan-juniper':'card','taiwan-fir':'card','caddisfly-larva':'card','common-moorhen':'card','little-egret':'card','taiwan-pond-lily':'card','kentish-plover':'card','black-faced-spoonbill':'card','forest-vegetation-belt':'card','cupule':'card','habitat':'card','lunar-impact-crater':'card','brown-dipper':'card','formosan-alder':'card'};
+const attachedDisplayIds=new Set(['cold-trap','giant-impact','magnetosphere','magnetotail','isotope','magnetosheath','neutral-hydrogen','wavelength','solar-wind','ionosphere','chemosynthesis','photosynthesis','food-web','forest-type','slope-aspect','vascular-cambium','hydrothermal-vent','synchronous-rotation','symbiotic-algae','rhizome','organic-detritus','moonquake','heart-valves','pulmonary-circuit','gut-peristalsis','intestinal-villi','pesticide-resistance','ipm','bt','pesticide-fate','pesticide-selectivity','preharvest-interval','pesticide-mrl','lunar-mare','intertidal-zone','stolon','bamboo','bird','epiphyte','turbidity','barnacle-cirri','tide-pool','cattail','formosan-landlocked-salmon','red-cypress','ring-cupped-oak','camphor-tree','eastern-spot-billed-duck','wandering-glider','kandelia-obovata','miscanthus','beach-morning-glory','mixed-forest','seed-cone','deep-sea-anglerfish','roots','mudskipper','yushan-rhododendron','alpine-accentor','copepods','vivipary','moon-phase','marine-snow','lunar-regolith','caddisfly-case','atomic-clock','antenna-array','treeline','coral-bleaching','radio-telescope','fibrous-roots','giant-tubeworm','diadema-sea-urchin','indo-pacific-sergeant','taiwan-quillwort','fiddler-crab','ulva','limpet','taiwan-maple','formosan-macaque','dragonfly-nymph','bird-nest-fern-antiquum','antlion','barnacle','diatoms','mikado-pheasant','pallas-squirrel','oriental-skylark','swinhoes-pheasant','natural-enemies','soft-coral','reef-building-coral','taiwan-juniper','taiwan-fir','caddisfly-larva','black-faced-spoonbill','forest-vegetation-belt','cupule','habitat','lunar-impact-crater','brown-dipper','formosan-alder']);
 const attachedPhotoArtworkIds=new Set(['lunar-mare','intertidal-zone','stolon']);
 // Photo-primary records keep the attribution-bound original photo path fixed.
-const attachedPhotoPrimaryIds=new Set(['bamboo','bird','epiphyte','turbidity','barnacle-cirri','tide-pool','cattail','formosan-landlocked-salmon','red-cypress','ring-cupped-oak','camphor-tree','eastern-spot-billed-duck','wandering-glider','kandelia-obovata','miscanthus','beach-morning-glory','mixed-forest','seed-cone','deep-sea-anglerfish','roots','mudskipper','yushan-rhododendron','alpine-accentor','copepods','fiddler-crab','ulva','limpet','taiwan-maple','formosan-macaque','bird-nest-fern-antiquum','antlion','barnacle','diatoms','mikado-pheasant','pallas-squirrel','oriental-skylark','swinhoes-pheasant','taiwan-juniper','taiwan-fir','caddisfly-larva','common-moorhen','little-egret','taiwan-pond-lily','kentish-plover','black-faced-spoonbill','cupule','habitat','lunar-impact-crater','brown-dipper']);
+const attachedPhotoPrimaryIds=new Set(['bamboo','bird','epiphyte','turbidity','barnacle-cirri','tide-pool','cattail','formosan-landlocked-salmon','red-cypress','ring-cupped-oak','camphor-tree','eastern-spot-billed-duck','wandering-glider','kandelia-obovata','miscanthus','beach-morning-glory','mixed-forest','seed-cone','deep-sea-anglerfish','roots','mudskipper','yushan-rhododendron','alpine-accentor','copepods','fiddler-crab','ulva','limpet','taiwan-maple','formosan-macaque','bird-nest-fern-antiquum','antlion','barnacle','diatoms','mikado-pheasant','pallas-squirrel','oriental-skylark','swinhoes-pheasant','taiwan-juniper','taiwan-fir','caddisfly-larva','common-moorhen','little-egret','taiwan-pond-lily','kentish-plover','black-faced-spoonbill','cupule','habitat','lunar-impact-crater','brown-dipper','formosan-alder']);
 // These existing cards use a real photo in search and an unrelated original diagram in the reader.
 const attachedPhotoDiagramLockedIds=new Set(['vivipary','moon-phase','marine-snow','lunar-regolith','caddisfly-case','atomic-clock','antenna-array','treeline','coral-bleaching','radio-telescope','fibrous-roots','giant-tubeworm','diadema-sea-urchin','indo-pacific-sergeant','taiwan-quillwort','dragonfly-nymph','natural-enemies','soft-coral','reef-building-coral']);
 // Only these existing photo-only comparison pairs have separate credited photographs.
@@ -695,7 +695,7 @@ function testCardDisplay(row,source,first){
 // Existing quantum concept nodes: preserve the graph's authored formatting and
 // all edges/reading/resources. Only three verified display fields in this JS
 // literal are managed, while search and the diagram data remain distinct.
-const quantumConceptIds=new Set(['quantum-amplitude','quantum-phase','quantum-wave-function','quantum-measurement','quantum-de-broglie-wavelength','quantum-electron-diffraction','quantum-superposition','quantum-born-rule','quantum-normalization','quantum-uncertainty','quantum-schrodinger-equation','quantum-hamiltonian','quantum-stationary-state','quantum-energy-levels','quantum-infinite-well','quantum-finite-well','quantum-potential-barrier','quantum-boundary-matching','quantum-probability-current','quantum-tunneling','quantum-harmonic-oscillator','quantum-spin','quantum-stern-gerlach','quantum-qubit','quantum-entanglement']);
+const quantumConceptIds=new Set(['quantum-amplitude','quantum-phase','quantum-wave-function','quantum-measurement','quantum-de-broglie-wavelength','quantum-electron-diffraction','quantum-superposition','quantum-born-rule','quantum-normalization','quantum-uncertainty','quantum-schrodinger-equation','quantum-hamiltonian','quantum-stationary-state','quantum-energy-levels','quantum-infinite-well','quantum-finite-well','quantum-potential-barrier','quantum-boundary-matching','quantum-probability-current','quantum-tunneling','quantum-harmonic-oscillator','quantum-spin','quantum-stern-gerlach','quantum-qubit','quantum-entanglement','quantum-interference']);
 function quantumConceptRecords(source){
   const rows=source.quantumConcepts??[];
   if(!Array.isArray(rows)||new Set(rows.map(r=>r.id)).size!==rows.length)throw new Error('Invalid quantum concepts');
@@ -776,6 +776,23 @@ function quantumDiagramInvariant(before,after,row){
   for(const item of [a,b]){delete item.record.src;delete item.record.alt;}
   if(JSON.stringify(a.record)!==JSON.stringify(b.record))throw new Error('Nonmanaged diagram metadata changed');
 }
+// Only this graph concept has a separately named existing knowledge-card reader.
+// Its original description equals the graph/search summary; every other field is independent.
+function interferenceCardEdit(text,row){
+  const span=displayCardSpan(text,row,9),record=span.record;
+  if(row.id!=='quantum-interference'||record.conceptSearchId!==row.id||record.graphConcept!=='interference'||
+     record.name!=='雙縫干涉'||record.article!=='quantum-double-slit.html#compare'||
+     record.diagram?.path!=='assets/quantum-guide-cover.webp'||typeof record.description!=='string')
+    throw new Error('Existing interference reader context changed');
+  record.description=row.summary;
+  return text.slice(0,span.start)+JSON.stringify(record)+text.slice(span.end);
+}
+function interferenceCardInvariant(before,after,row){
+  const a=displayCardSpan(before,row,9),b=displayCardSpan(after,row,9);
+  if(before.slice(0,a.start)!==after.slice(0,b.start)||before.slice(a.end)!==after.slice(b.end))throw new Error('Other knowledge card records changed');
+  delete a.record.description;delete b.record.description;
+  if(JSON.stringify(a.record)!==JSON.stringify(b.record))throw new Error('Independent interference card context changed');
+}
 function applyQuantumConcept(row,inputs){
   if(inputs.length!==11)throw new Error('Existing quantum graph data required');
   const d=mathSpan(inputs[6],row,6).record;
@@ -784,6 +801,7 @@ function applyQuantumConcept(row,inputs){
   out[1]=quantumSearchEdit(inputs[1],row);
   out[6]=mathPatchRecord(inputs[6],row,6);
   out[10]=quantumGraphEdit(inputs[10],row);
+  if(row.id==='quantum-interference'){out[9]=interferenceCardEdit(inputs[9],row);interferenceCardInvariant(inputs[9],out[9],row);}
   quantumSearchInvariant(inputs[1],out[1],row);
   quantumDiagramInvariant(inputs[6],out[6],row);
   quantumGraphInvariant(inputs[10],out[10],row);
@@ -793,7 +811,8 @@ function testQuantumConcept(row,source,first){
   const variants={name:"D4 name & <test> 'quote'",summary:"D4 summary & <test> 'quote' \\ path",goal:"D4 goal & <test> 'quote'",cover:'assets/d4-quantum-proof.svg',alt:'D4 alt & "proof"'};
   for(const [key,value] of Object.entries(variants)){
     const changed={...row,[key]:value},trial=generate({...source,quantumConcepts:quantumConceptRecords(source).map(r=>r.id===row.id?changed:r)},first);
-    for(const i of [0,2,3,4,5,7,8,9])if(trial[i]!==first[i])throw new Error('Unrelated output changed by quantum concept');
+    for(const i of [0,2,3,4,5,7,8,...(row.id==='quantum-interference'?[]:[9]),...first.slice(11).map((_,i)=>i+11)])if(trial[i]!==first[i])throw new Error('Unrelated output changed by quantum concept');
+    if(row.id==='quantum-interference'){interferenceCardInvariant(first[9],trial[9],row);if(displayCardSpan(trial[9],row,9).record.description!==changed.summary)throw new Error('Interference reader summary missed');}
     quantumSearchInvariant(first[1],trial[1],row);
     quantumDiagramInvariant(first[6],trial[6],row);
     quantumGraphInvariant(first[10],trial[10],row);
@@ -805,15 +824,82 @@ function testQuantumConcept(row,source,first){
   }
 }
 
+// Existing three typed series; the universe cards share only name and cover.
+const seriesPaths=Object.freeze({moon:'series-moon.html',quantum:'series-quantum.html',mars:'series-mars.html'});
+const seriesIdx=Object.freeze({moon:11,quantum:12,mars:13});
+function seriesRecords(source){
+  const rows=source.series??[];
+  if(!Array.isArray(rows)||new Set(rows.map(x=>x.id)).size!==rows.length)throw new Error('Invalid series records');
+  for(const row of rows){
+    if(!Object.hasOwn(seriesPaths,row.id)||row.type!=='series'||row.href!==seriesPaths[row.id]||row.credit!=='原創圖解・非實拍'||
+       Object.keys(row).sort().join()!==['id','type','href','name','summary','cover','credit'].sort().join()||
+       ['name','summary','cover'].some(k=>typeof row[k]!=='string'||!row[k].trim())||
+       !/^[A-Za-z0-9][A-Za-z0-9_./-]*$/.test(row.cover)||row.cover.includes('..'))throw new Error('Invalid existing series '+row.id);
+  }
+  return rows;
+}
+function seriesHtmlMain(text,row){
+  const m=one(text,/<main class="reading-series" data-reading-series>\s*<h1>[\s\S]*?<\/h1>\s*<p>[\s\S]*?<\/p>\s*<figure class="series-cover" data-series-cover>[\s\S]*?<\/figure>/g,'series main heading');
+  if(!/class="series-cover" data-series-cover/.test(m[0])||!/<figcaption>原創圖解・非實拍\s*<\/figcaption>/.test(m[0]))throw new Error('Original series credit changed');
+  return m;
+}
+function seriesUniverseCard(text,row){
+  if(row.id==='quantum'){
+    if([...text.matchAll(/<a href="series-quantum\.html" class="home-card-link">/g)].length)throw new Error('Unexpected universe quantum card');
+    return null;
+  }
+  const m=one(text,new RegExp('<li class="home-card">\\s*<a href="'+row.href.replaceAll('.', '\\.')+'" class="home-card-link">[\\s\\S]*?<\\/li>','g'),'universe '+row.id);
+  if(!/<p class="home-card-credit">原創圖解・非實拍\s*<\/p>/.test(m[0]))throw new Error('Universe credit changed');
+  return m;
+}
+function seriesHtmlPatch(text,row,inUniverse){
+  const m=inUniverse?seriesUniverseCard(text,row):seriesHtmlMain(text,row);if(!m)return text;
+  const edits=inUniverse?[[/(<h3>)[\s\S]*?(<\/h3>)/g,row.name],[/(<img src=")[^"]*(")/g,row.cover]]:[[/((?:<h1>))[\s\S]*?(<\/h1>)/g,row.name],[/(<p>)[\s\S]*?(<\/p>)/g,row.summary],[/(<img src=")[^"]*(")/g,row.cover]];
+  let updated=m[0];for(const [pattern,value] of edits){one(updated,pattern,'series display');updated=updated.replace(pattern,(_,a,b)=>a+esc(value)+b);}
+  return text.slice(0,m.index)+updated+text.slice(m.index+m[0].length);
+}
+function seriesHtmlInvariant(before,after,row,inUniverse){
+  const a=inUniverse?seriesUniverseCard(before,row):seriesHtmlMain(before,row),b=inUniverse?seriesUniverseCard(after,row):seriesHtmlMain(after,row);
+  if(!a||!b){if(a||b||before!==after)throw new Error('Invented series card');return;}
+  if(before.slice(0,a.index)!==after.slice(0,b.index)||before.slice(a.index+a[0].length)!==after.slice(b.index+b[0].length))throw new Error('Unrelated series content changed');
+  const mask=s=>s.replace(/(<img src=")[^"]*(")/g,'$1__COVER__$2').replace(inUniverse?/(<h3>)[\s\S]*?(<\/h3>)/g:/(<h1>)[\s\S]*?(<\/h1>)/g,'$1__NAME__$2').replace(inUniverse?/$^/g:/(<p>)[\s\S]*?(<\/p>)/g,'$1__SUMMARY__$2');
+  if(mask(a[0])!==mask(b[0]))throw new Error('Independent series alt, credit, membership or short text changed');
+}
+function applySeries(row,inputs){
+  if(inputs.length!==15)throw new Error('Existing series and universe outputs required');
+  const a=displayCardSpan(inputs[1],row,1),s=a.record;
+  if(s.type!==row.type||s.href!==row.href||s.credit!==row.credit||Object.hasOwn(s,'alt'))throw new Error('Original series search fields changed');
+  for(const [key,value] of [['name',row.name],['summary',row.summary],['src',row.cover]]){if(!Object.hasOwn(s,key))throw new Error('Missing series search field');s[key]=value;}
+  const out=inputs.slice(),i=seriesIdx[row.id];
+  out[1]=inputs[1].slice(0,a.start)+JSON.stringify(s)+inputs[1].slice(a.end);
+  out[i]=seriesHtmlPatch(inputs[i],row,false);out[14]=seriesHtmlPatch(inputs[14],row,true);
+  const old=displayCardSpan(inputs[1],row,1),now=displayCardSpan(out[1],row,1);
+  if(inputs[1].slice(0,old.start)!==out[1].slice(0,now.start)||inputs[1].slice(old.end)!==out[1].slice(now.end))throw new Error('Other search entries changed by series');
+  for(const z of [old,now])for(const k of ['name','summary','src'])delete z.record[k];
+  if(JSON.stringify(old.record)!==JSON.stringify(now.record))throw new Error('Original series search metadata changed');
+  seriesHtmlInvariant(inputs[i],out[i],row,false);seriesHtmlInvariant(inputs[14],out[14],row,true);return out;
+}
+function testSeries(row,source,first){
+  for(const [k,v] of Object.entries({name:'D4 & <name>',summary:'D4 & <summary>',cover:'assets/d4-series-proof.webp'})){
+    const changed={...row,[k]:v},trial=generate({...source,series:seriesRecords(source).map(x=>x.id===row.id?changed:x)},first);
+    const i=seriesIdx[row.id],s=displayCardSpan(trial[1],row,1).record,m=seriesHtmlMain(trial[i],row)[0],u=seriesUniverseCard(trial[14],row);
+    if(s.name!==changed.name||s.summary!==changed.summary||s.src!==changed.cover||!m.includes('<h1>'+esc(changed.name)+'</h1>')||!m.includes('<p>'+esc(changed.summary)+'</p>')||!m.includes('src="'+esc(changed.cover)+'"')||
+       u&&(!u[0].includes('<h3>'+esc(changed.name)+'</h3>')||!u[0].includes('src="'+esc(changed.cover)+'"')))throw new Error('Series publication field missed');
+    for(let j=0;j<first.length;j++)if(![1,i,14].includes(j)&&first[j]!==trial[j])throw new Error('Unrelated output changed by series');
+    if(JSON.stringify(generate(source,trial))!==JSON.stringify(first))throw new Error('Series restore mismatch');
+  }
+}
+
 function generate(source,inputs) {
-  if(inputs.length>11||inputs.length>6&&inputs.length!==9&&inputs.length!==10&&inputs.length!==11)throw new Error('Unexpected input count');
+  if(inputs.length>15||inputs.length>6&&![9,10,11,15].includes(inputs.length))throw new Error('Unexpected input count');
   const base=inputs.slice(0,5);
   const existing=articleRecords(source).reduce((out,row)=>applyArticle(row,out),records(source).reduce((out,row)=>applyRow(row,out),base));
   const scenes=sceneRecords(source).reduce((out,row)=>applyScene(row,out),existing);
   const guides=guideRecords(source).reduce((out,row)=>applyGuide(row,out),[...scenes,...inputs.slice(5,6)]);
   const math=mathRecords(source).reduce((out,row)=>applyMath(row,out),[...guides,...inputs.slice(6,9)]);
   const cards=cardDisplayRecords(source).reduce((out,row)=>applyCardDisplay(row,out),[...math,...inputs.slice(9,10)]);
-  return quantumConceptRecords(source).reduce((out,row)=>applyQuantumConcept(row,out),[...cards,...inputs.slice(10)]);
+  const quantum=quantumConceptRecords(source).reduce((out,row)=>applyQuantumConcept(row,out),[...cards,...inputs.slice(10,11)]);
+  return seriesRecords(source).reduce((out,row)=>applySeries(row,out),[...quantum,...inputs.slice(11)]);
 }
 function selftest(source,inputs) {
   const rows=records(source),first=generate(source,inputs);
@@ -841,9 +927,10 @@ function selftest(source,inputs) {
   for(const row of mathRecords(source))testMath(row,source,first);
   for(const row of cardDisplayRecords(source))testCardDisplay(row,source,first);
   for(const row of quantumConceptRecords(source))testQuantumConcept(row,source,first);
+  for(const row of seriesRecords(source))testSeries(row,source,first);
   return first;
 }
-module.exports={generate,selftest,records,articleRecords,sceneRecords,guideRecords,mathRecords,cardDisplayRecords,quantumConceptRecords};
+module.exports={generate,selftest,records,articleRecords,sceneRecords,guideRecords,mathRecords,cardDisplayRecords,quantumConceptRecords,seriesRecords};
 if(require.main===module) {
   const root=path.resolve(__dirname,'..');
   const read=name=>fs.readFileSync(path.join(root,name),'utf8');
@@ -854,5 +941,5 @@ if(require.main===module) {
   } else {
     outputs.forEach((value,i)=>{if(value!==inputs[i])fs.writeFileSync(path.join(root,paths[i]),value,'utf8');});
   }
-  console.log('D4 migration: '+rows.length+' experiment records + '+articleRecords(source).length+' article records + '+sceneRecords(source).length+' scene records + '+guideRecords(source).length+' guide records + '+mathRecords(source).length+' math concept records + '+cardDisplayRecords(source).length+' card display records + '+quantumConceptRecords(source).length+' quantum concept records; invariants, idempotence, display/variant propagation, absent-card protection and exact restore PASS');
+  console.log('D4 migration: '+rows.length+' experiment records + '+articleRecords(source).length+' article records + '+sceneRecords(source).length+' scene records + '+guideRecords(source).length+' guide records + '+mathRecords(source).length+' math concept records + '+cardDisplayRecords(source).length+' card display records + '+quantumConceptRecords(source).length+' quantum concept records + '+seriesRecords(source).length+' series records; invariants, idempotence, display/variant propagation, absent-card protection and exact restore PASS');
 }
