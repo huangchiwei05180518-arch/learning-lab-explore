@@ -11,16 +11,16 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: 6573b302bc9dcba0b164e6bb6bb512ea919af45c
+          ref: a46aa5bd4ae3a468514036ce877efd80780ef8c3
           fetch-depth: 12
           persist-credentials: false
       - run: |
           node --check ocean-editorial-board.js
           node - <<'NODE'
           const assert=require('node:assert/strict'),fs=require('node:fs'),cp=require('node:child_process');
-          const current=fs.readFileSync('ecosystem-ocean-story.html','utf8'),before=cp.execFileSync('git',['show','98649c45edaf162d5827a79b7d299f5f30f2bd07:ecosystem-ocean-story.html'],{encoding:'utf8'});
+          const current=fs.readFileSync('ecosystem-ocean-story.html','utf8'),before=cp.execFileSync('git',['show','23b6809129cc296f4819fdaa41a08c337e62870e:ecosystem-ocean-story.html'],{encoding:'utf8'});
           const book=s=>s.match(/<article class="lesson lesson-book">[\s\S]*?<\/article>/)[0];assert.equal(book(current),book(before));
-          assert.deepEqual(cp.execFileSync('git',['diff','--name-only','98649c45edaf162d5827a79b7d299f5f30f2bd07','6573b302bc9dcba0b164e6bb6bb512ea919af45c'],{encoding:'utf8'}).trim().split('\n').sort(),['ecosystem-ocean-story.html','ocean-editorial-board.css','ocean-editorial-board.js']);
+          assert.deepEqual(cp.execFileSync('git',['diff','--name-only','23b6809129cc296f4819fdaa41a08c337e62870e','a46aa5bd4ae3a468514036ce877efd80780ef8c3'],{encoding:'utf8'}).trim().split('\n').sort(),['ecosystem-ocean-story.html','ocean-editorial-board.css','ocean-editorial-board.js']);
           console.log('original source book exact including every image, original flowchart and source path');
           NODE
   browser:
@@ -33,13 +33,13 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: 0c1906c2a37b38addb4156d0175a22fdb9094d19
+          ref: 3564556469596123579293cdf5049511b90f316e
           sparse-checkout: checks/island/ocean-editorial-author.mjs
           sparse-checkout-cone-mode: false
           persist-credentials: false
       - uses: actions/checkout@v4
         with:
-          ref: 6573b302bc9dcba0b164e6bb6bb512ea919af45c
+          ref: a46aa5bd4ae3a468514036ce877efd80780ef8c3
           path: learning-lab-explore
           persist-credentials: false
       - run: |
