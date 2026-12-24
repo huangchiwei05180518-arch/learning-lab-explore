@@ -1694,6 +1694,53 @@
       "cover": "assets/eco-caddis-larva-full.jpg",
       "article": "ecosystem-freshwater-story.html#page=concept-1",
       "articleTitle": "溪流：石蠶蛾幼蟲怎麼認？"
+    },
+    {
+      "id": "common-moorhen",
+      "type": "card",
+      "href": "articles.html?content=card&card=common-moorhen#found-card-common-moorhen",
+      "name": "紅冠水雞",
+      "summary": "暗色水鳥頭上的紅色，一直延伸到哪裡？",
+      "detail": "成鳥的身體大多呈暗色，體側有白紋。從前額往嘴尖看，紅色連到嘴基，最前端則呈黃色。牠會在農田、池塘與沼澤等濕地活動。遠看時，可以等牠轉過頭，再用額頭和嘴尖的色塊核對。",
+      "cover": "assets/eco-moorhen.webp"
+    },
+    {
+      "id": "little-egret",
+      "type": "card",
+      "href": "articles.html?content=card&card=little-egret#found-card-little-egret",
+      "name": "小白鷺",
+      "summary": "順著黑色細腳往下看，小白鷺的趾是什麼顏色？",
+      "detail": "辨認小白鷺時，可以一起看白色羽毛、黑色細嘴和黑腳，再找黃色或黃綠色的腳趾。牠在湖泊、沼澤、河口等水域活動，也會在淺水覓食。水遮住腳趾時，可以等牠走到露出腳趾的位置再確認。",
+      "cover": "assets/eco-little-egret.webp"
+    },
+    {
+      "id": "taiwan-pond-lily",
+      "type": "card",
+      "href": "articles.html?content=card&card=taiwan-pond-lily#found-card-taiwan-pond-lily",
+      "name": "臺灣萍蓬草",
+      "summary": "浮在水上的綠色葉片，葉柄接近哪一側的缺口？",
+      "detail": "臺灣萍蓬草在埤塘、水池等水域生長。深綠的浮水葉有明顯的基部缺口，開花時，花梗把黃花舉出水面。從岸上觀察，可以先找平貼水面的葉片，再看葉基和花。",
+      "cover": "assets/eco-pond-lily-close.webp"
+    },
+    {
+      "id": "kentish-plover",
+      "type": "card",
+      "href": "articles.html?content=card&card=kentish-plover#found-card-kentish-plover",
+      "name": "東方環頸鴴",
+      "summary": "在泥面上跑幾步又停住的小鳥，停下來時在看哪裡？",
+      "detail": "東方環頸鴴會在河口泥灘等濱海濕地活動。覓食時常快走幾步、停下，再低頭啄取泥面上的小型生物。辨認時可同時看短而直的嘴、白色腹部與胸側斑紋。照片中的個體能看清一側的深色胸斑。",
+      "cover": "assets/catalog-covers/kentish-plover-outline.webp"
+    },
+    {
+      "id": "black-faced-spoonbill",
+      "type": "card",
+      "href": "articles.html?content=card&card=black-faced-spoonbill#found-card-black-faced-spoonbill",
+      "name": "黑面琵鷺",
+      "summary": "黑色長喙最前端為什麼像一把扁湯匙？",
+      "detail": "黑面琵鷺會把寬扁的喙伸進淺水，左右掃動尋找小魚等食物。臺灣西南沿海的濕地是牠重要的度冬覓食場所。 蝦也是牠的食物。",
+      "cover": "assets/estuary-spoonbill.jpg",
+      "article": "ecosystem-estuary-story.html#page=habitat-2",
+      "articleTitle": "黑面琵鷺在哪裡覓食？"
     }
   ],
   "quantumConcepts": [
