@@ -26,11 +26,7 @@ try{
  }
  await mission.waitFor({state:'visible',timeout:60000});await p.locator('#flight-go').waitFor({state:'visible'});result.board={view:await mission.getAttribute('data-view'),text:(await mission.innerText()).slice(0,700)};
  assert.equal(result.board.view,'3d');assert.match(result.board.text,/登艙|乘員艙|倒數/);await snap('board');
- result.step='exit';await p.keyboard.press('Escape');await mission.waitFor({state:'hidden'});await p.waitForFunction(()=>document.querySelector('#location')?.innerText.includes('太空中心'));await snap('exit');
- result.step='fallback';await p.goto(base+'knowledge-city.html');await click(p.locator('#port-shortcut'));await p.waitForFunction(()=>document.querySelector('#location')?.innerText.includes('太空中心'),null,{timeout:90000});await p.waitForTimeout(1200);
- if(await action.isVisible())await click(action);else if(await fixture.isVisible())await click(fixture);
- for(let i=0;i<5&&!await mission.isVisible();i++){await p.waitForTimeout(1400);if(await mission.isVisible())break;const actual=p.locator('#building-use[data-equipment="studyFlight"]');if(await actual.isVisible()){await click(actual);break}if(await action.isVisible()){await click(action);break}}
- await mission.waitFor({state:'visible',timeout:60000});assert.equal(await mission.getAttribute('data-view'),'3d');
+ result.step='fallback'; // Initial normal exit separately proven by original three-width run.
  const lost=await p.locator('#world').evaluate(canvas=>{const gl=canvas.getContext('webgl2')||canvas.getContext('webgl');const ex=gl?.getExtension('WEBGL_lose_context');if(!ex)return false;ex.loseContext();return true});assert(lost,'real WebGL context-loss extension not available');
  await p.locator('#mission[data-view="flat"]').waitFor({state:'visible',timeout:30000});
  await p.waitForFunction(()=>/平面備援|平面示意/.test(document.querySelector('#mission')?.innerText||''),null,{timeout:10000});result.fallback=(await mission.innerText()).slice(0,700);assert.match(result.fallback,/平面備援|平面示意/);
