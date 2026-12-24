@@ -1,0 +1,27 @@
+/* This stylesheet styles only the independent static environmental observation board. */
+#field-environment-board{box-sizing:border-box;width:100%;max-width:100%;margin:14px auto 20px;padding:clamp(12px,2vw,25px);background:#f9f5eb;color:#243b3f;border:0;border-radius:5px;font:16px/1.55 system-ui,"Microsoft JhengHei","Noto Sans TC",sans-serif}
+#field-environment-board *{box-sizing:border-box}
+#field-environment-board .fe-kicker{color:#a23f2d;font-size:.86rem;font-weight:750;letter-spacing:.06em;margin:0 0 7px}
+#field-environment-board h2,#field-environment-board h3{font-family:system-ui,"Microsoft JhengHei","Noto Sans TC",sans-serif!important;color:#193c42;line-height:1.22}
+#field-environment-board h2{font-size:clamp(1.75rem,4.3vw,2.6rem);letter-spacing:-.025em;margin:0 0 10px;font-weight:800}
+#field-environment-board h3{font-size:1.08rem;margin:0 0 8px;padding:0 0 6px;border-bottom:2px solid #193c42;font-weight:750}
+#field-environment-board .fe-lead{font-size:1rem;color:#415a5b;margin:0 0 18px}
+#field-environment-board .fe-spread{display:grid;grid-template-columns:minmax(0,.58fr) minmax(0,1fr);gap:16px;align-items:start}
+#field-environment-board .fe-panel{min-width:0;padding:0;margin:0}
+#field-environment-board .fe-photo{position:relative;aspect-ratio:4/3;width:100%;background:#dce4de;border-radius:4px;overflow:hidden}
+#field-environment-board .fe-photo img{display:block;width:100%;height:100%;object-fit:contain;color:#193c42;font-size:.9rem}
+#field-environment-board .fe-caption{font-size:.9rem;color:#384f50;line-height:1.5;margin:7px 0}
+#field-environment-board .fe-credit{font-size:.78rem;color:#405a5a;line-height:1.5;margin:5px 0 8px}
+#field-environment-board .fe-diagram{background:#162527;border-radius:4px;overflow-x:auto;padding:6px;max-width:100%;scrollbar-color:#e9c58e #162527}
+#field-environment-board .fe-diagram svg{display:block;width:100%;min-width:410px;height:auto;max-width:none}
+#field-environment-board .fe-diagram svg text{fill:#f7f0d9;font:600 14px system-ui,"Microsoft JhengHei",sans-serif}
+#field-environment-board .fe-hint{font-size:.82rem;color:#445b5b;margin:4px 0}
+#field-environment-board .fe-legend{display:grid;grid-template-columns:1fr 1fr;gap:6px 10px;margin:11px 0}
+#field-environment-board .fe-legend div{border-top:1px solid #989f92;padding:6px 0;color:#364e4f;font-size:.88rem;line-height:1.45}
+#field-environment-board .fe-legend b{display:block;color:#193c42}
+#field-environment-board .fe-sources{border-top:2px solid #193c42;margin-top:18px;padding-top:9px}
+#field-environment-board .fe-sources h3{border:0;padding:0}
+#field-environment-board .fe-sources p{font-size:.86rem;color:#455e5d;margin:5px 0;line-height:1.45}
+#field-environment-board a{color:#235b66;font-weight:600;text-decoration:underline;text-underline-offset:3px;overflow-wrap:anywhere}
+#field-environment-board :is(a,.fe-diagram):focus-visible{outline:3px solid #ba533a;outline-offset:2px}
+@media(max-width:760px){#field-environment-board{padding:12px}#field-environment-board h2{font-size:clamp(1.55rem,7vw,1.9rem);text-wrap:balance}#field-environment-board .fe-spread{grid-template-columns:1fr;gap:16px}}
