@@ -671,6 +671,94 @@
       "cover": "assets/card-diagrams/giant-impact.svg",
       "article": "moon.html#page=7",
       "articleTitle": "月球是怎麼形成的？"
+    },
+    {
+      "id": "magnetosphere",
+      "type": "card",
+      "href": "articles.html?content=card&card=magnetosphere#found-card-magnetosphere",
+      "name": "磁層",
+      "summary": "地球周圍的磁場，如何影響太空中的帶電粒子？",
+      "detail": "行星周圍由它的磁場主導的區域。地球磁層會影響帶電粒子的運動；太陽風把朝日的一側壓縮，背日的一側則拉成長長的磁尾。它不是一層硬殼，形狀會隨太空環境改變。",
+      "cover": "assets/card-diagrams/magnetosphere.svg",
+      "article": "moon-research.html#page=3",
+      "articleTitle": "地球的磁場，也會改變月面的環境"
+    },
+    {
+      "id": "magnetotail",
+      "type": "card",
+      "href": "articles.html?content=card&card=magnetotail#found-card-magnetotail",
+      "name": "地球磁尾",
+      "summary": "太陽風如何讓地球背向太陽的磁場拉出長尾？",
+      "detail": "地球磁層背向太陽、向遠處拉長的部分，像彗星的長尾巴。它能伸到月球軌道以外，月球運行時會經過這個區域。這是地球磁場的一部分，不是月球自己拖著一條磁尾。",
+      "cover": "assets/card-diagrams/magnetotail.svg",
+      "article": "moon-research.html#page=3",
+      "articleTitle": "地球的磁場，也會改變月面的環境"
+    },
+    {
+      "id": "isotope",
+      "type": "card",
+      "href": "articles.html?content=card&card=isotope#found-card-isotope",
+      "name": "同位素",
+      "summary": "同一種元素的原子，為什麼可能有不同的質量？",
+      "detail": "同一種元素的原子，原子核裡的質子數相同，但中子數可以不同；這些不同版本叫同位素。例如碳-12與碳-14都是碳，卻有不同的中子數。不是每種同位素都有放射性。",
+      "cover": "assets/card-diagrams/isotope.svg",
+      "article": "moon-research.html#page=2",
+      "articleTitle": "月球的土裡，怎麼會有地球的線索？"
+    },
+    {
+      "id": "magnetosheath",
+      "type": "card",
+      "href": "articles.html?content=card&card=magnetosheath#found-card-magnetosheath",
+      "name": "磁鞘",
+      "summary": "太陽風穿過弓形震波後，會進入磁層外哪個區域？",
+      "detail": "太陽風通過地球前方的弓形震波後，繞過磁層外側的那片區域。許多粒子在震波處減速、升溫，再從磁鞘繞行。磁鞘和磁層不是同一區，文章用不同顏色幫你分辨。",
+      "cover": "assets/card-diagrams/magnetosheath.svg",
+      "article": "moon-research.html#page=3",
+      "articleTitle": "地球的磁場，也會改變月面的環境"
+    },
+    {
+      "id": "neutral-hydrogen",
+      "type": "card",
+      "href": "articles.html?content=card&card=neutral-hydrogen#found-card-neutral-hydrogen",
+      "name": "中性氫",
+      "summary": "氫原子帶著一個電子時，為什麼整體不帶電？",
+      "detail": "仍帶著一個電子的氫原子，電子的負電與原子核的正電相抵，因此整體不帶電。它不是兩個氫原子組成的氫分子。中性氫能發出特定的無線電訊號，讓天文學家追查看不見的氣體。",
+      "cover": "assets/card-diagrams/neutral-hydrogen.svg",
+      "article": "moon-research.html#page=6",
+      "articleTitle": "那些微弱訊號，能讓我們看見多早的宇宙？"
+    },
+    {
+      "id": "wavelength",
+      "type": "card",
+      "href": "articles.html?content=card&card=wavelength#found-card-wavelength",
+      "name": "波長",
+      "summary": "相鄰兩個波峰有多遠？這段距離就是波長。",
+      "detail": "相鄰兩個波峰之間的距離。想像把波形拉長，波峰就離得更遠；對在真空中傳播的電磁波，波長越長，頻率就越低。波長不是波峰有多高，也不是訊號有多強。",
+      "cover": "assets/card-diagrams/wavelength.svg",
+      "article": "moon-research.html#page=6",
+      "articleTitle": "那些微弱訊號，能讓我們看見多早的宇宙？"
+    },
+    {
+      "id": "solar-wind",
+      "type": "card",
+      "href": "articles.html?content=card&card=solar-wind#found-card-solar-wind",
+      "name": "太陽風",
+      "summary": "太陽送向太空的「風」，不是空氣，而是帶電粒子。",
+      "detail": "太陽持續向太空送出的帶電粒子流，屬於電漿。它不是地球上吹動樹葉的空氣，也不是陽光本身。遇上地球的磁場環境時，這股粒子流的路徑與狀態會改變。",
+      "cover": "assets/card-diagrams/solar-wind.svg",
+      "article": "moon-research.html#page=3",
+      "articleTitle": "地球的磁場，也會改變月面的環境"
+    },
+    {
+      "id": "ionosphere",
+      "type": "card",
+      "href": "articles.html?content=card&card=ionosphere#found-card-ionosphere",
+      "name": "電離層",
+      "summary": "高層大氣中的帶電粒子，如何改變無線電波的傳播？",
+      "detail": "地球高層大氣中，部分氣體受到太陽輻射而變成帶電粒子的區域。它會影響無線電波的傳播，有些頻率的波會被折返或吸收，有些可以穿過；不是所有訊號都被同樣擋住。",
+      "cover": "assets/card-diagrams/ionosphere.svg",
+      "article": "moon-research.html#page=6",
+      "articleTitle": "那些微弱訊號，能讓我們看見多早的宇宙？"
     }
   ]
 }
