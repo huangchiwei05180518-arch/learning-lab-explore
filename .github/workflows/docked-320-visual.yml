@@ -1,0 +1,21 @@
+name: D3 public stationary dock 320 by 568 visual
+on:
+  push:
+    branches: [dot-qa-codex-station320-docked-20261224]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v6
+      - run: python -m pip install playwright pillow
+      - run: timeout 100s sudo apt-get update -qq && timeout 100s sudo apt-get install -y fonts-noto-cjk; fc-list :lang=zh | head -n 2
+      - run: command -v chromium || sudo ln -s "$(command -v google-chrome)" /usr/local/bin/chromium; chromium --version
+      - run: mkdir -p reader-out; python -u checks/island/docked_320_visual.py --out reader-out --url https://huangchiwei05180518-arch.github.io/learning-lab-explore/knowledge-city.html
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: docked-firstperson-320x568
+          path: reader-out
