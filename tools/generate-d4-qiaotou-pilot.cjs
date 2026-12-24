@@ -9,7 +9,7 @@
 // publication. Unmigrated records, metadata and routes are left untouched.
 const fs = require('node:fs');
 const path = require('node:path');
-const paths = ['content-catalog.js','unified-search-data.js','index.html','knowledge-article-index.js'];
+const paths = ['content-catalog.js','unified-search-data.js','index.html','knowledge-article-index.js','mountain-bands-data.js'];
 const fields = ['name','summary','cover','href'];
 function one(text, regex, label) {
   const matches = Array.from(text.matchAll(regex));
@@ -97,7 +97,7 @@ function patchHome(text,row) {
   return text.slice(0,m.index)+card+text.slice(m.index+m[0].length);
 }
 function invariant(oldText,newText,index,row) {
-  if(index===3){if(oldText!==newText)throw new Error('Article index changed by experiment');return;}
+  if(index>=3){if(oldText!==newText)throw new Error('Unmanaged index changed by experiment');return;}
   if(index===2) {
     if(!row.homeFallback) {
       if(oldText!==newText) throw new Error('Invented homepage content');
@@ -192,6 +192,7 @@ function patchArticle(text,row,index){
   return text.slice(0,a.start)+JSON.stringify(r)+text.slice(a.end);
 }
 function articleInvariant(oldText,newText,index,row){
+  if(index>=4){if(oldText!==newText)throw new Error('Band data changed by article');return;}
   if(index===2){invariant(oldText,newText,index,row);return;}
   const a=articleSpan(oldText,row.id,index),b=articleSpan(newText,row.id,index);
   if(oldText.slice(0,a.start)!==newText.slice(0,b.start)||oldText.slice(a.end)!==newText.slice(b.end))throw new Error('Unmanaged article records/sections changed');
@@ -199,9 +200,9 @@ function articleInvariant(oldText,newText,index,row){
   if(JSON.stringify(a.record)!==JSON.stringify(b.record))throw new Error('Unmanaged article fields changed: '+row.id);
 }
 function applyArticle(row,inputs){
-  if(inputs.length!==4)throw new Error('Article listing index required');
+  if(inputs.length<4||inputs.length>5)throw new Error('Article listing index required');
   const home={...row,summary:row.homeSummary??row.summary,cover:row.thumb??row.cover,href:row.reader??row.href};
-  const out=[patchArticle(inputs[0],row,0),patchArticle(inputs[1],row,1),patchHome(inputs[2],home),patchArticle(inputs[3],row,3)];
+  const out=[patchArticle(inputs[0],row,0),patchArticle(inputs[1],row,1),patchHome(inputs[2],home),patchArticle(inputs[3],row,3),...inputs.slice(4)];
   out.forEach((value,i)=>articleInvariant(inputs[i],value,i,row));
   return out;
 }
@@ -242,7 +243,9 @@ function sceneRecords(source){
   if(new Set(rows.map(x=>x.id)).size!==rows.length)throw new Error('Duplicated scene record');
   for(const row of rows){
     if(!/^(ecosystem|mountain-band)-[a-z0-9-]+$/.test(row.id)||typeof row.homeFallback!=='boolean'||
-       Object.keys(row).sort().join()!==['id','homeFallback','thumb',...fields].sort().join()||
+       ['id','homeFallback','thumb',...fields].some(k=>!Object.hasOwn(row,k))||
+       Object.keys(row).some(k=>!['id','homeFallback','thumb','bandKey',...fields].includes(k))||
+       (Object.hasOwn(row,'bandKey')&&(!/^[a-z-]+$/.test(row.bandKey)||row.id!=='mountain-band-'+row.bandKey))||
        fields.some(k=>typeof row[k]!=='string'||!row[k].trim())||
        !/^[A-Za-z0-9][A-Za-z0-9_./-]*$/.test(row.cover)||row.cover.includes('..')||
        !/^[A-Za-z0-9][A-Za-z0-9_./-]*(?:\?[A-Za-z0-9_./%=&-]+)?(?:#[A-Za-z0-9_.%-]+)?$/.test(row.href)||row.href.includes('..')||
@@ -268,6 +271,7 @@ function patchScene(text,row,index){
   return text.slice(0,start)+JSON.stringify(record)+text.slice(end);
 }
 function sceneInvariant(before,after,index,row){
+  if(index===4){if(row.bandKey)bandInvariant(before,after,row);else if(before!==after)throw new Error('Unmanaged band data changed');return;}
   if(index===3){if(before!==after)throw new Error('Scene changed article index');return;}
   if(index===2){invariant(before,after,index,row);return;}
   const a=recordSpan(before,row.id,'scene'),b=recordSpan(after,row.id,'scene');
@@ -275,10 +279,42 @@ function sceneInvariant(before,after,index,row){
   for(const key of Object.keys(sceneFields(row,index))){delete a.record[key];delete b.record[key];}
   if(JSON.stringify(a.record)!==JSON.stringify(b.record))throw new Error('Nonmanaged scene fields changed: '+row.id);
 }
+// Six mountain-band introductions reuse their existing body text as listing
+// summaries. Only a declared band's body string is managed here; its shorter
+// title, hint, tags, scene links and notices remain independent.
+function bandSpan(text,row){
+  const key=row.bandKey;
+  const startMatch=one(text,new RegExp('"'+key+'":\\s*\\{','g'),'band '+key);
+  const start=startMatch.index+startMatch[0].length-1;
+  let depth=0,quoted=false,escaped=false;
+  for(let i=start;i<text.length;i++){
+    const char=text[i];
+    if(quoted){if(escaped)escaped=false;else if(char==='\\')escaped=true;else if(char==='"')quoted=false;continue;}
+    if(char==='"')quoted=true;
+    else if(char==='{')depth++;
+    else if(char==='}'&&--depth===0){
+      const end=i+1,raw=text.slice(start,end),obj=JSON.parse(raw);
+      if(typeof obj.body!=='string')throw new Error('Existing band body missing');
+      const match=one(raw,/"body"\s*:\s*("(?:[^"\\]|\\.)*")/g,'band body '+key);
+      const fieldStart=start+match.index+match[0].lastIndexOf(match[1]);
+      return {start:fieldStart,end:fieldStart+match[1].length,body:obj.body};
+    }
+  }
+  throw new Error('Unterminated band '+key);
+}
+function patchBand(text,row){
+  const span=bandSpan(text,row);
+  return text.slice(0,span.start)+JSON.stringify(row.summary)+text.slice(span.end);
+}
+function bandInvariant(before,after,row){
+  const a=bandSpan(before,row),b=bandSpan(after,row);
+  if(before.slice(0,a.start)!==after.slice(0,b.start)||before.slice(a.end)!==after.slice(b.end))throw new Error('Other band fields or records changed');
+}
 function applyScene(row,inputs){
-  if(inputs.length!==4)throw new Error('Scene listing inputs required');
+  if(inputs.length<4||inputs.length>5||row.bandKey&&inputs.length!==5)throw new Error('Scene listing or band inputs required');
   const home={...row,cover:row.thumb??row.cover};
   const out=[patchScene(inputs[0],row,0),patchScene(inputs[1],row,1),patchHome(inputs[2],home),inputs[3]];
+  if(inputs.length===5)out.push(row.bandKey?patchBand(inputs[4],row):inputs[4]);
   out.forEach((v,i)=>sceneInvariant(inputs[i],v,i,row));
   return out;
 }
@@ -298,6 +334,8 @@ function testScene(row,source,first){
       if(!home.includes('<h3>'+esc(changed.name)+'</h3>')||!home.includes('<p class="home-card-summary">'+esc(changed.summary)+'</p>')||
          !home.includes('href="'+esc(changed.href)+'"')||!home.includes('src="'+esc(changed.thumb??changed.cover)+'"'))throw new Error('Scene home variant missed');
     } else if(trial[2]!==first[2])throw new Error('Trial created absent scene card');
+    if(row.bandKey&&bandSpan(trial[4],row).body!==changed.summary)throw new Error('Band body variant missed');
+    if(row.bandKey&&key!=='summary'&&trial[4]!==first[4])throw new Error('Non-summary changed band body');
     if(JSON.stringify(generate(source,trial))!==JSON.stringify(first))throw new Error('Scene trial restore mismatch');
   }
 }
