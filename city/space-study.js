@@ -265,8 +265,12 @@ export function spaceStudy({viewport,controls,reading,makeButton,focusStage,topi
     if(!focusedMode)control.append(extras);
   }
   function changeRadio(axis,value){
+    if(value===(axis==='side'?side:day))return;
     if(axis==='side')side=value;else day=value;
     radioAxis=axis;
+    renderRadio();
+  }
+  function renderRadio(){
     for(const item of control.querySelectorAll('[data-radio]')){
       item.setAttribute('aria-pressed',String(item.dataset.value===(item.dataset.radio==='side'?side:day)));
     }
@@ -276,7 +280,7 @@ export function spaceStudy({viewport,controls,reading,makeButton,focusStage,topi
     draw();
   }
   function radioControls(){
-    control.append(element('p',focusedMode==='radio'?'先把天線從月球正面移到背面，再切到月夜，看看地球和太陽的電波何時會被月球擋住。':'切換望遠鏡在月球的位置與時段，看看哪些射電訊號會被月球遮住。'));
+    control.append(element('p','先猜：同是白天，天線從月球正面移到背面，地球和太陽的直接電波哪一個會被擋住？先只換位置，再切換月夜，比較結果。'));
     for(const [axis,name,items] of [
       ['side','月球位置',[['near','正面'],['far','背面']]],
       ['time','當地時段',[['day','白天'],['night','月夜']]]
@@ -289,7 +293,7 @@ export function spaceStudy({viewport,controls,reading,makeButton,focusStage,topi
       control.append(row);
     }
     radioOut=element('p',null,{role:'status'});control.append(radioOut);
-    const previous=radioAxis;changeRadio('side',side);radioAxis=previous;
+    renderRadio();
     if(!focusedMode)control.append(makeButton('回月相',()=>setMode('phase',true)),readCard('radio-telescope','讀知識卡：無線電望遠鏡'),
       read('讀月背觀測','moon-research.html#page=5'));
   }
