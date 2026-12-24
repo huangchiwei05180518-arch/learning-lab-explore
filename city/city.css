@@ -1019,3 +1019,71 @@ body:has(.scene.scene-expanded){overflow:hidden}
   [data-large-hud] #viewer :is(#building-use,#building-visit):not([hidden]){font-size:1rem;max-width:calc(100% - 143px)}
   [data-large-hud] #city-scene.flight-active #city-study-controls .mission-controls button{font-size:.92rem;padding-inline:3px}
 }
+
+/* The identity plates share the same emblem on the map and over the street. */
+#city-map-content [data-place-id]>svg{
+  box-sizing:border-box;display:inline-block;vertical-align:-6px;
+  color:white;background:var(--badge);border-radius:6px;width:23px;height:23px;
+  padding:3px;margin-right:6px
+}
+#markers .pin[style*="--badge"]{background:var(--badge);gap:5px}
+#markers .pin i:has(svg){background:none;width:20px;height:20px;border-radius:0}
+#markers .pin svg{display:block;width:100%;height:100%}
+.sky-tags{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.sky-tag{
+  display:flex;align-items:center;position:absolute;box-sizing:border-box;
+  background:#fffef7;color:#12363e;border:2px solid #fffef7;border-radius:10px;
+  transform:translate(-50%,calc(-100% - 10px));
+  box-shadow:0 1px 2px #19353844,0 4px 12px #19353838;
+  font:700 14px/1.25 system-ui;white-space:nowrap
+}
+.sky-tag svg{background:var(--badge);box-sizing:border-box;width:30px;height:30px;border-radius:7px;
+  color:white;padding:4px}
+.sky-tag span{padding:0 7px}
+.sky-tag::after{content:"";position:absolute;top:100%;left:50%;width:2px;background:#fffef7;
+  height:10px;box-shadow:0 1px 2px #2033395c}
+.sky-tag[hidden],.sky-tag:not([data-name]) span,
+#viewer #nearby-map[hidden],
+#viewer:is(.city-studying,.city-demo,.observing-building,.lab-active) :is(.sky-tags,#nearby-map),
+#viewer:has(.city-hud [aria-expanded="true"]) :is(.sky-tags,#nearby-map),
+#viewer:has(.lesson-trail:not([hidden])) #nearby-map{display:none}
+#nearby-map{
+  position:absolute;z-index:1;top:119px;right:12px;color:white;width:140px;min-height:44px;
+  border:1px solid #fff9;border-radius:10px;overflow:hidden;padding:0;
+  background:#102e38e8;box-shadow:0 3px 12px #071f2833;
+  font:700 13px/1.4 system-ui;cursor:zoom-in
+}
+#nearby-map svg{display:block;width:100%;height:auto}
+#nearby-map span{display:block;border-top:1px solid #ffffff32;background:#12313c;
+  color:#ffe3a4;padding:2px 4px 3px}
+#nearby-map[aria-expanded=true]{width:min(270px,100% - 20px);cursor:zoom-out}
+#nearby-map:focus-visible{outline:3px solid #e88a2a;outline-offset:1px}
+[data-large-hud] .sky-tag,[data-large-hud] #nearby-map{font-size:16px}
+#viewer .lesson-trail .trail-building{
+  position:absolute;top:calc(50% + 14px);left:7px;width:62px;font:700 11px/1.2 system-ui;
+  text-align:center;white-space:nowrap;color:#ffe2a4
+}
+@media(max-width:700px){
+  #nearby-map{right:8px;top:107px;width:108px;font-size:12px}
+  .sky-tag{font-size:13px}
+  .sky-tag svg{width:26px;height:26px;padding:3px}
+  #markers .pin[style*="--badge"]{padding-inline:6px;gap:4px}
+  #markers .pin i:has(svg){width:16px;height:16px}
+}
+@media(max-width:520px){
+  #viewer .lesson-trail .trail-building{left:4px;top:calc(50% + 11px);width:57px}
+  #viewer>.lesson-trail:not([data-action]) .trail-map{left:5px;width:56px}
+}
+@media(max-width:360px){
+  #viewer>.lesson-trail:not([data-action]){padding-left:61px}
+  #viewer .lesson-trail .trail-building{left:2px}
+  #viewer>.lesson-trail:not([data-action]) .trail-map{left:3px;width:55px}
+  #markers .pin[style*="--badge"]{gap:3px;padding-inline:4px}
+}
+#nearby-map[data-short]{top:105px;width:112px}
+#nearby-map[data-short][aria-expanded=false] svg,
+#nearby-map[data-short][aria-expanded=true] span{display:none}
+#nearby-map[data-short] span{border:0;background:none}
+#nearby-map[data-short] span::before{content:'⌖';margin-right:4px}
+#nearby-map[data-short][aria-expanded=true]{width:158px}
+#nearby-map[data-short] text{font-size:16px}

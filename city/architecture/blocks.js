@@ -7,6 +7,8 @@ import {ferryPose} from '../passenger-service.js?v=city-passenger-service-1';
 import {pierPlane} from '../passenger-pier.js?v=city-passenger-service-1';
 import {platforms} from './metro-plan.js';
 import {railFrame} from '../station-line.js';
+import {canopyHeight,canopyEdge,canopyFeet} from '../island-station.js';
+import {addWaymarks} from './waymarks.js';
 import {besideBus,stops,canopies} from './shuttle-plan.js';
 import {buildForecourtRest} from '../forecourt-rest.js?v=city-forecourt-rest-1';
 import {buildMetroStation} from '../metro.js';
@@ -15,8 +17,8 @@ import {builder} from '../district-world.js?v=island-streets-1';
 import {batchMeshes} from '../world.js?v=island-streets-1';
 import {limits,sceneBytes,disposeBlock,duringBuild} from './resources.js';
 
-// Distant volumes use only the small common colour palette. No images,
-// lettering, furniture or vehicle rigs are downloaded or allocated here.
+// Outdoor shells and their low-resolution signs belong to the same block.
+// Detailed furniture, teaching equipment and vehicles remain lazy.
 function fireSilhouette(b){
   b.box(0xdfcfb7,-27.33,1.794,33.099,14.06,3.588,7.801);
   b.box(0xa82c2e,-27.33,3.164,37.411,14.06,1.059,.86);
@@ -142,10 +144,25 @@ function stationSilhouette(b){
   b.box(0x517479,0,1.79,.42,18.53,3.54,6.42);
   b.box(0xd1ba8b,0,.053,.42,18.55,.106,6.47);
   b.box(0x364651,0,1.57,3.655,5.12,3.1,.09);
-  for(const u of [-7.18,-2.63,2.63,7.18]){
-    b.box(0xe8e6d6,u,4.78-.12*u,.75,5.36,.28,8.51,0,0,-.12);
-    b.box(0x155361,u,4.54-.12*u,.75,5.33,.22,8.47,0,0,-.12);
+  // Keep the alternating timber soffit, white rolling edge and branching
+  // columns visible before the ticket hall, coach or platform props stream in.
+  const span=20.68/16;
+  for(let j=0;j<16;j++){
+    const l=j*span-10.34,r=l+span,u=(l+r)*.5,f=canopyEdge(u);
+    const y=(canopyHeight(l)+canopyHeight(r))*.5;
+    const slope=Math.atan2(canopyHeight(r)-canopyHeight(l),span);
+    const width=span/Math.cos(slope)+.08;
+    b.box(0x147678,u,y,(f-3.63)/2,width,.297,f+3.63,0,0,slope);
+    b.box(0xffefcf,u,y-.033,f,width,.368,.154,0,0,slope);
+    b.box(j%2?0xce935f:0xddac71,u,y-.204,(f+2.75)/2,width,.126,f-2.75,0,0,slope);
   }
+  for(const [u,f] of canopyFeet){
+    const h=canopyHeight(u)-1.55;
+    b.box(0xf6efd6,u,h/2,f,.199,h,.257);
+    for(const side of [-1,1])b.box(0xf6efd6,u+.386*side,h+.634,f,.151,1.59,.214,0,0,-side*.54);
+  }
+  for(const side of [-1,1])for(let i=0;i<6;i++)
+    b.box(0xc98e56,side*(5.421+i*.669),1.81,3.72,.149,3.62,.25);
   b.box(0x246270,-13.65,3.979,-4.76,45.39,.251,3.6);
   b.box(0xd3cab1,-13.9,.01,-4.83,45.28,.18,3.65);
   for(let x=-35.68;x<=8.5;x+=6.16)b.box(0xb88658,x,2.05,-3.25,.215,3.94,.215);
@@ -360,7 +377,12 @@ export function createBlocks({scene,software,equipment,refresh,measure=()=>0,con
     return true;
   }
   function install(rec,model,lod){
-    rec.site?.place(model);
+    if(rec.site){
+      const signs=[];
+      addWaymarks(signs,rec.id,lod);
+      for(const sign of signs)model.add(sign);
+      rec.site.place(model);
+    }
     const size=sceneBytes(model,software);
     if(lod==='near'&&(size.total>limits.resident||measure('admit',rec.id)+size.total>limits.active)){
       disposeBlock(model);
@@ -532,6 +554,7 @@ export function createBlocks({scene,software,equipment,refresh,measure=()=>0,con
   }
   const program=()=>active.get(owner)?.program;
   return {update,status,setDisplay,
+    showing:id=>!!active.get(id)?.model?.visible,
     // Live transport reads the existing controller; the block owns only
     // a view. Once released no mesh, event or callback is retained here.
     present(id,state){

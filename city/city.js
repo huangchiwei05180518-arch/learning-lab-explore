@@ -1,4 +1,5 @@
 import {skyEntry} from './sky-frame.js';
+import {decorateMap} from './sky-tags.js';
 import {islandPlatforms} from './station-line.js';
 import {firstRoute,actions,stops as firstStops} from './first-route.js?v=island-streets-1';
 import {complete,learned as measured} from './learning-record.js';
@@ -387,6 +388,7 @@ function showState(next){
 // Build the URL allowlist from the complete map, not unrelated exhibit IDs.
 const placeIds=new Set(Array.from(document.querySelectorAll('#city-map-content [data-place-id]'),button=>button.dataset.placeId));
 let markVisit=focused?null:firstRoute(document.querySelector('.city-title'),visitPlace,$('island-stops'));
+decorateMap();
 function readPlace(){
   const key=new URL(location.href).searchParams.get('place');
   const id=key==='physics-lab'?'physics':key;

@@ -19,9 +19,9 @@ from browser import server, new_page, choose, plaza, visible_controls, settle, p
 # No camera assignment, test-only collision mode or production source rewriting.
 INSTRUMENT = """{
  const records=window.crossings=[];
- const changes=window.assets={buffers:0,maxBuffers:0,maps:0,maxMaps:0,peak:0,heap:0};
+ const changes=window.assets={buffers:0,maxBuffers:0,maps:0,maxMaps:0,signs:0,sheets:0,peak:0,heap:0};
  const gl=WebGL2RenderingContext.prototype;
- const memory=new WeakMap(),bindings=new WeakMap();
+ const memory=new WeakMap(),bindings=new WeakMap(),streets=new WeakSet();
  const study=gl=>gl.canvas.parentElement?.classList.contains('city-body-stage')||
    gl.canvas.classList.contains('city-solar-buffer');
  let studyBytes=0;
@@ -43,7 +43,7 @@ INSTRUMENT = """{
     memory.set(obj,n);
     changes.maxBuffers=Math.max(changes.maxBuffers,changes.buffers);
     changes.maxMaps=Math.max(changes.maxMaps,changes.maps);
-    changes.peak=Math.max(changes.peak,changes.buffers+changes.maps);
+    changes.peak=Math.max(changes.peak,changes.buffers+changes.maps+changes.signs);
  }
  trace('bindBuffer',(ctx,target,obj)=>bound(ctx).set(target,obj));
  trace('bufferData',(ctx,target,src,usage,offset=0,len=0)=>{
@@ -58,15 +58,21 @@ INSTRUMENT = """{
     size(obj,'buffers',0);
     for(const [target,b] of bound(ctx))if(b===obj)bound(ctx).delete(target);
  });
- // Count the actual packed atlas allocations including mip levels. Exclude
- // render targets, which are never RGB5_A1. No retained JS object references.
+ // Keep the one permanent R8 street sheet separate from every disposable
+ // RGB5_A1 room. No retained GL objects. Count all allocated mip levels.
  trace('texStorage2D',(ctx,target,levels,format,w,h)=>{
-    if(format!==ctx.RGB5_A1||target!==ctx.TEXTURE_2D)return;
+    const street=format===ctx.R8&&ctx.canvas.id==='world';
+    if((!street&&format!==ctx.RGB5_A1)||target!==ctx.TEXTURE_2D)return;
+    const obj=ctx.getParameter(ctx.TEXTURE_BINDING_2D);
+    if(street){
+       streets.add(obj);changes.sheets++;
+       changes.streetSize=[w,h];
+    }
     let bytes=0;
-    for(let i=0;i<levels;i++){bytes+=w*h*2;w=Math.max(1,w>>1);h=Math.max(1,h>>1);}
-    size(ctx.getParameter(ctx.TEXTURE_BINDING_2D),'maps',bytes);
+    for(let i=0;i<levels;i++){bytes+=w*h*(street?1:2);w=Math.max(1,w>>1);h=Math.max(1,h>>1);}
+    size(obj,street?'signs':'maps',bytes);
  });
- trace('deleteTexture',(_,obj)=>size(obj,'maps',0));
+ trace('deleteTexture',(_,obj)=>size(obj,streets.has(obj)?'signs':'maps',0));
  const probe=()=>{
     changes.heap=Math.max(changes.heap,performance.memory?.usedJSHeapSize||0);
     requestAnimationFrame(probe);
@@ -79,7 +85,7 @@ INSTRUMENT = """{
    const m=mark(name,options);
    if(name==='island:memory')records.push({ms:+m.startTime.toFixed(3),...m.detail,
      study:performance.getEntriesByName('island:residency').at(-1)?.detail.find(d=>d.id==='human-study'||d.id==='sky-study'||d.id==='flight-study')?.total||0,
-     glStudy:studyBytes,glAtlas:changes.maps,glBuffer:changes.buffers,js:performance.memory?.usedJSHeapSize??null});
+     glStudy:studyBytes,glSigns:changes.signs,glAtlas:changes.maps,glBuffer:changes.buffers,js:performance.memory?.usedJSHeapSize??null});
    if(name==='island:residency'&&m.detail.filter(r=>r.lod==='near').length>1)changes.overlap=true;
    return m;
  };
@@ -378,6 +384,7 @@ def traverse(browser,url,width,dpr,cycles,software,output,proof=None,route='fire
     assert not allocations['maps'],allocations
     if not software:
         assert allocations['maxMaps']>0 and allocations['maxBuffers']>0,allocations
+        assert allocations['sheets']==1 and 0<allocations['signs']<=512*1024,allocations
     transitions(marks)
     for mark in marks:
         if mark['phase'] in ['study-close','release','request']:

@@ -3,7 +3,7 @@ import {stationSite as site} from './sites.js';
 import {studio} from './studio.js';
 import {workPoints} from './transport-studio.js';
 import {attendant} from './people.js';
-import {ticketDesk,ticketMachine,gates,canopyFeet,platformPosts,stationPanels,waitingSeats,outsidePlants,squareLights,sportsPillars} from '../island-station.js';
+import {ticketDesk,ticketMachine,gates,canopyHeight as height,canopyEdge as edge,canopyFeet,platformPosts,stationPanels,waitingSeats,outsidePlants,squareLights,sportsPillars} from '../island-station.js';
 import {islandPlatforms,railFrame,waitZ,islandBoardingAt} from '../station-line.js';
 import {inSight} from './fixtures.js';
 import {islandCoach} from './station-coach.js';
@@ -63,9 +63,7 @@ function crest(s,x,y,z,k=1){
 }
 function shell(s){
   const {box,tube,face,pane,soft,sign}=s;
-  const height=x=>5.37-.994*Math.sin(.325*x-.394)+.024*x;
   // Thin continuous wave, tapered eaves and a contrasting timber soffit.
-  const edge=x=>4.56+.493*Math.cos(.31*x);
   const at=(x,y=0,z=edge(x))=>[x,height(x)+y,z];
   const rear=-3.632;
   for(let i=0;i<44;i++){

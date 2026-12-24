@@ -1,0 +1,234 @@
+import {projectPin} from './path-hud.js';
+import {landmarks,buildingById,emblem} from './landmarks.js';
+
+const sites=landmarks.filter(d=>d.mount);
+const ns='http://www.w3.org/2000/svg';
+const draw=(tag,attrs,parent)=>{
+  const el=document.createElementNS(ns,tag);
+  for(const [key,value] of Object.entries(attrs))el.setAttribute(key,value);
+  parent.append(el);return el;
+};
+const put=(el,text)=>{if(el.textContent!==text)el.textContent=text;};
+const collision=([l,t,r,b],zones)=>zones.some(([a,c,d,e])=>l<d&&r>a&&b>c&&t<e);
+const floorRect=d=>d.rect||[d.x-2,d.x+2,d.z-.7,d.z+.7];
+
+// Line of sight to the roof, not to the door at street level. No ray casts
+// against room interiors or the many thousands of triangles in a facade.
+export function screened(eye,mark,others){
+  const dx=mark.x-eye.x,dz=mark.z-eye.z;
+  for(const d of others){
+    if(!d.rect||d.owner===mark.owner&&d.owner!=='plaza'||d===mark||
+       ['sky','port','metro','farm','market'].includes(d.owner))continue;
+    const [l,r,n,s]=d.rect;
+    if(!dx&&(eye.x<l||eye.x>r)||!dz&&(eye.z<n||eye.z>s))continue;
+    const a=dx?(l-eye.x)/dx:0,b=dx?(r-eye.x)/dx:1;
+    const c=dz?(n-eye.z)/dz:0,e=dz?(s-eye.z)/dz:1;
+    const start=Math.max(.001,Math.min(a,b),Math.min(c,e));
+    const end=Math.min(.98,Math.max(a,b),Math.max(c,e));
+    if(end>start&&eye.y+(mark.top-eye.y)*(eye.y<mark.top?start:end)<d.top*.82)return true;
+  }
+  return false;
+}
+
+// The directory keeps the exact same controls, IDs and visit text, including
+// the cinema inside the mall. Nothing here adds a navigation destination.
+export function decorateMap(){
+  for(const el of document.querySelectorAll('#city-map-content [data-place-id],#markers [data-go]')){
+    const d=buildingById.get(el.dataset.placeId||el.dataset.go);
+    if(!d||el.querySelector('svg'))continue;
+    el.style.setProperty('--badge',d.color);
+    if(el.dataset.go)el.querySelector('i').innerHTML=emblem(d);
+    else el.insertAdjacentHTML('afterbegin',emblem(d));
+  }
+}
+
+function vicinity(viewer,refresh){
+  const map=document.createElement('button');
+  map.type='button';map.id='nearby-map';map.hidden=true;
+  const svg=draw('svg',{'aria-hidden':true,viewBox:'0 0 140 78'},map);
+  const blocks=draw('g',{},svg),captions=draw('g',{},svg);
+  const chevron=draw('g',{},svg);
+  draw('path',{d:'M0 0 -16 -27 A31 31 0 0 1 16 -27Z',fill:'#b8fff7',opacity:'.17'},chevron);
+  draw('path',{d:'M0 -8 6 6 0 3 -6 6Z',fill:'#fff',stroke:'#103544','stroke-width':1.2},chevron);
+  const north=draw('text',{x:8,y:13,fill:'#ffdf91','font-size':11,'font-weight':700},svg);
+  north.textContent='北';
+  const zoom=draw('path',{d:'M119 13V7h6m8 7v6h-6',fill:'none',stroke:'#fffae7','stroke-width':1.6},svg);
+  const name=document.createElement('span');map.append(name);
+  viewer.append(map);
+  let expanded=false,signature='',heading;
+  const toggle=on=>{
+    expanded=on;signature='';
+    map.setAttribute('aria-expanded',String(on));refresh();
+  };
+  map.setAttribute('aria-expanded','false');
+  map.onclick=()=>toggle(!expanded);
+  map.addEventListener('keydown',e=>{
+    if(expanded&&e.key==='Escape'){e.preventDefault();e.stopPropagation();toggle(false);}
+  });
+  viewer.addEventListener('pointerdown',e=>{if(expanded&&!map.contains(e.target))toggle(false);});
+  const layer=new Map();
+  for(const d of landmarks){
+    if(!d.mount&&!d.floor)continue;
+    const rect=draw('rect',{rx:1.7,stroke:'#a8d6d8','stroke-width':.7},blocks);
+    const leader=draw('path',{fill:'none',stroke:'#c8e4df','stroke-width':1.3},blocks);
+    const label=draw('text',{'text-anchor':'middle','paint-order':'stroke',stroke:'#102f38',
+      'stroke-width':3.6,'stroke-linejoin':'round',fill:'white','font-weight':700,'font-size':12},captions);
+    label.textContent=d.name;
+    layer.set(d,{rect,leader,label});
+  }
+  function hide(){
+    if(!map.hidden){map.hidden=true;if(expanded)toggle(false);}
+  }
+  function show(p,focus,w,h,used){
+    if(!focus)return hide();
+    if(map.hidden)map.hidden=false;
+    const short=h<416;
+    const narrow=w<680;
+    const bw=expanded?short?158:270:narrow?108:140;
+    const bh=short?expanded?96:44:expanded?192:narrow?92:116;
+    used.push([w-bw-20,100,w,bh+123]);
+    const angle=Math.round(-p.yaw*180/Math.PI);
+    const key=[expanded,short,focus.id,Math.round(p.x*4),Math.round(p.z*4)].join('/');
+    const width=expanded?252:140,height=expanded?148:78;
+    const cx=width/2,cy=height/2;
+    if(heading!==angle||key!==signature){
+      chevron.setAttribute('transform','translate('+cx+' '+cy+') rotate('+angle+')');
+      heading=angle;
+    }
+    // Turning only rotates the bearing arrow. Repaint the north-up plan
+    // at 25 cm intervals or when focus, size or expansion changes.
+    if(key===signature)return;
+    signature=key;
+    map.toggleAttribute('data-short',short);
+    put(name,focus.name);
+    map.dataset.id=focus.id;
+    map.setAttribute('aria-label',(expanded?'收合':'展開')+'附近地圖，'+focus.name);
+    if(short&&!expanded)return;
+    const scale=Math.min(expanded?3.82:2.05,
+      (cx-(expanded?21:7))/(Math.abs(focus.x-p.x)+2),
+      (cy-(expanded?12:5))/(Math.abs(focus.z-p.z)+2));
+    const u=x=>Math.round(cx+(x-p.x)*scale),v=z=>Math.round(cy+(z-p.z)*scale);
+    svg.setAttribute('viewBox','0 0 '+width+' '+height);
+    north.setAttribute('y',short?21:15);
+    zoom.setAttribute('transform','translate('+(width-140)+' 0)');
+    const taken=[[cx-9,cy-9,cx+9,cy+9],[0,0,short?30:23,short?28:21],[width-26,0,width,23]];
+    const names=[];
+    for(const [d,{rect,leader,label}] of layer){
+      leader.removeAttribute('d');
+      const [l,r,n,s]=d.floor||floorRect(d),a=u(l),b=v(n),right=u(r),bottom=v(s);
+      label.setAttribute('display','none');
+      if(a>width||right<0||b>height||bottom<0){rect.setAttribute('display','none');continue;}
+      rect.removeAttribute('display');
+      rect.setAttribute('x',a);rect.setAttribute('y',b);
+      rect.setAttribute('width',Math.max(3,right-a));rect.setAttribute('height',Math.max(3,bottom-b));
+      rect.setAttribute('fill',d===focus?'#ffd18b':'#447178');
+      if(!expanded)continue;
+      const x=(Math.max(0,a)+Math.min(width,right))/2;
+      const y=(Math.max(0,b)+Math.min(height,bottom))/2;
+      names.push({d,label,leader,x,y,priority:d===focus?-1:Math.hypot(x-cx,y-cy)});
+    }
+    for(const {d,label,leader,x,y} of names.sort((a,b)=>a.priority-b.priority)){
+      const half=d.name.length*(short?8:6.25);
+      const mid=Math.min(width-half-4,Math.max(half+4,x));
+      if(Math.abs(mid-x)>half*.6||y<11||y>height-10)continue;
+      // Stagger adjacent shops instead of dropping the cinema label from
+      // its shared block. A leader keeps an offset caption tied to its room.
+      for(const [dx,dy] of [[0,0],[-5,0],[5,0],[0,-22],[0,22]]){
+        const at=mid+dx,line=y+dy,zone=[at-half-2,line-10,at+half+2,line+10];
+        if(zone[0]<1||zone[1]<1||zone[2]>width-1||zone[3]>height-1||collision(zone,taken))continue;
+        if(dy)leader.setAttribute('d','M'+x+' '+y+'L'+at+' '+line);
+        label.removeAttribute('display');label.setAttribute('x',at);label.setAttribute('y',line+4);
+        taken.push(zone);break;
+      }
+    }
+  }
+  return {hide,show};
+}
+
+export function createSkyTags(viewer,refresh){
+  const host=document.createElement('div');
+  host.className='sky-tags';host.setAttribute('aria-hidden','true');
+  viewer.append(host);
+  const inset=vicinity(viewer,refresh);
+  const tags=new Map();
+  for(const d of sites){
+    const tag=document.createElement('span'),name=document.createElement('span');
+    tag.className='sky-tag';tag.dataset.id=d.id;
+    tag.style.setProperty('--badge',d.color);
+    tag.innerHTML=emblem(d);
+    name.textContent=d.name;tag.append(name);tag.hidden=true;host.append(tag);
+    tags.set(d,tag);
+  }
+  function hide(){
+    if(!host.hidden)host.hidden=true;
+    inset.hide();
+  }
+  function update(place,camera,project,hasModel,w,h){
+    const eye=camera.position,narrow=w<680,big=document.documentElement.hasAttribute('data-large-hud');
+    const aim=viewer.querySelector('.lesson-trail:not([hidden])');
+    const near=[],possible=[];
+    const c=Math.cos(place.yaw),s=Math.sin(place.yaw);
+    let closest,min=31;
+    for(const d of sites){
+      const dx=d.x-eye.x,dz=d.z-eye.z,distance=Math.hypot(dx,dz);
+      if(distance>68)continue;
+      near.push(d);
+      if(distance<min){min=distance;closest=d;}
+      if(distance<1.8||!hasModel(d.owner))continue;
+      const at=projectPin(project,[d.x,d.top+.21,d.z]);
+      if(!at)continue;
+      const tag=tags.get(d),px=Math.round(at.left*w),py=Math.round(at.top*h);
+      const named=distance<(tag.hasAttribute('data-name')?17:15);
+      // Use the angle from the walking direction, not horizontal pixels.
+      // Otherwise the same corner picks another building on a wider phone.
+      const offset=Math.atan2(Math.abs(dx*c-dz*s),-dx*s-dz*c);
+      possible.push({d,tag,px,py,distance,named,priority:distance+offset*31});
+    }
+    if(!near.length)return hide();
+    possible.sort((a,b)=>a.priority-b.priority);
+    const clear=possible.filter(item=>!screened(eye,item.d,near));
+    const limit=narrow?4:7,keep=new Set();
+    const used=[[0,0,w,big?111:narrow?99:109],[0,h-65,w,h]];
+    const lead=viewer.querySelector('.trail-pin:not([hidden])');
+    if(lead){
+      const {offsetLeft:x,offsetTop:y}=lead;
+      used.push([x-67,y-40,x+67,y+14]);
+    }
+    if(host.hidden)host.hidden=false;
+    if(aim){
+      inset.hide();
+      used.push([0,h-173,narrow?w-96:333,h]);
+    }else{
+      const focus=clear[0]?.distance<45?clear[0].d:closest;
+      inset.show(place,focus,w,h,used);
+    }
+    for(const {d,tag,px,py,named} of clear){
+      if(keep.size>=limit)break;
+      if(aim?.dataset.goal===d.id&&lead?.textContent===d.name)continue;
+      const r=narrow?15:17,fs=big?16:narrow?13:14;
+      // Slide a badge along its roofline when the inset or a nearer label
+      // obstructs it. Never shift one onto the next building.
+      const side=projectPin(project,[d.x+c,d.top+.21,d.z-s]);
+      const room=side?Math.min(72,Math.round(Math.abs(side.left*w-px)*d.mount[4]*.4)):0;
+      let chosen;
+      for(const name of named?[true,false]:[false]){
+        const half=r+(name?d.name.length*fs*.5+8:0)+4;
+        const x=Math.min(w-half-3,Math.max(half+3,px));
+        const y=Math.max(py,used[0][3]+2*r+19);
+        if(Math.abs(x-px)>room||y-py>32)continue;
+        for(const a of [x,x-room,x+room]){
+          const zone=[a-half,y-2*r-18,a+half,y+1];
+          if(zone[0]<2||zone[2]>w-2||Math.abs(a-px)>room||collision(zone,used))continue;
+          used.push(zone);chosen={a,y,name};break;
+        }
+        if(chosen)break;
+      }
+      if(!chosen)continue;
+      keep.add(d);
+      tag.style.left=chosen.a+'px';tag.style.top=chosen.y+'px';
+      tag.toggleAttribute('data-name',chosen.name);
+    }
+    for(const [d,tag] of tags)if(tag.hidden===keep.has(d))tag.hidden=!tag.hidden;
+  }
+  return {update,hide};
+}

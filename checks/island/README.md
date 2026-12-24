@@ -588,3 +588,20 @@ python checks/island/display.py --width 390 --wait --out /tmp/island-slow
 `python checks/island/flight_paint.py --plaza --out /tmp/island-hold` 使用 WebKit 觸控模擬，可加 `--url` 指向正式頁。先試字幕和跳站，再從卡門線以兩倍速飛到 400 公里並停靠。每個停點同時檢查剛到站與畫面穩定後的截圖中央像素。用 `--width 390` 改跑 Chromium 觸控模擬。實機須另驗。
 
 月球回程的記憶體測試比對飛行中增加的 WebGL 貼圖位元組與 `weatherBytes`。再按暫停，檢查飛行資產和貼圖已回到登月前靜止時的用量，最後按繼續完成返航。所有暫存都計入既有 24 MiB 上限。
+
+### 街道辨識與兩種地圖
+
+- 從警消街口面向消防局。屋頂上方遠看是火焰，接近到 15 公尺內顯示全名，退到 17 公尺才縮回圖示。浮標會避開較近的屋頂、路線標記與控制鈕。手機最多四個、桌面最多七個。若空間不足，先保留圖示，再讓位給操作。
+- 點右上角小地圖可查看附近建築。白箭頭是行走方向，北方朝上，黃色是目前對照的建築。低於 416 px 的短視窗先顯示名稱。進入室內時收起。新手導覽沿用原本的路線圖和距離，圖內附目的地名稱。
+- 在 `city/landmarks.js` 用既有 place ID 登記色碼、24 單位線條圖示和建築局部座標。立面安裝點按 x、高度、z、朝向、招牌寬度、屋頂錨點高度排列。名稱取自場館或地區，市場沿用地圖捷徑。移街區仍只改 `architecture/sites.js`。影城留在商場平面內。公車站只加地圖圖示。
+- `city/architecture/waymarks.js` 的圖集在瀏覽器產生。24 塊門面招牌共用一張 816 × 308 的 R8 字形遮罩，CPU 251,328 B，WebGL 含各層縮圖 335,003 B。只在廣場基礎資源計一次。立面幾何隨街區釋放，室內 RGB5_A1 圖集仍在換區前釋放。保留近景原有招牌，部分門面加同色徽章。
+- 比較截圖可使用驗收腳本開頭的街口存檔。以同一畫面尺寸、位置、視角和飛行高度重拍，不在正式頁增加測試控制。腳本以既有存檔進站，再用鍵盤或觸控按鈕走近、退後、開合地圖、進圖書館、回廣場。可加 `--url` 和完整網址。手機尺寸皆為瀏覽器觸控模擬。
+
+```sh
+node checks/island/street-assets.mjs --check
+for width in 1440 390 320; do
+  python checks/island/landmarks.py --width "$width" --out /tmp/wayfinding
+done
+python checks/island/landmarks.py --width 390 --software --out /tmp/wayfinding-software
+python checks/island/crossings.py --width 390 --dpr 2 --cycles 1 --route fire --output /tmp/wayfinding-crossing.json
+```

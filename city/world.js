@@ -101,7 +101,7 @@ export function buildCampus() {
   }
   // Shallow reflecting pool and a brass sundial at the plaza crossing.
   cyl(0,.16,5.2,1.95,.25,p.stone,48);cyl(0,.30,5.2,1.74,.07,p.water,48);
-  cyl(0,.45,5.2,.62,.34,p.dark);box(0,1.63,5.2,.14,2.7,.24,p.copper,0,0,-.18);
+  cyl(0,.45,5.2,.62,.34,p.dark);box(0,1.52,5.2,.14,2.42,.24,p.copper,0,0,-.18);
   ring(0,1.67,5.2,.94,.058,p.copper,.25,.45,-.20);
 
   function tree(x,z,h,kind) {
@@ -122,8 +122,54 @@ export function buildCampus() {
   }
   for(const x of [-12,12])for(const z of [3.1,8.2]){cyl(x,.48,z,.075,.8,p.dark,10);cyl(x,.89,z,.11,.12,p.light,12);}
 
-  // Only the visitor entrance is outdoors. The coloured fins, roofline
-  // and symbol identify each destination even before the label is in reach.
+  // Three compact entrance pavilions. Keep every plinth in the original
+  // side walls and all roof ornaments below the flight clearance (5.84).
+  function scienceRoof(){
+    const x=-.49,z=-.997;
+    cyl(x,3.785,z,1.627,.27,0x184854,28);
+    cyl(x,3.949,z,1.584,.127,0xc38a52,28);
+    // Copper ribs separate the curved panels of the lantern.
+    const panel=new T.SphereGeometry(1,3,7,0,Math.PI/6,0,Math.PI/2);
+    const rib=new T.SphereGeometry(1,1,7,0,.022,0,Math.PI/2);
+    for(let i=0;i<12;i++){
+      const a=i*Math.PI/6;
+      add(panel,i%2?0x347c84:0x418e94,x,3.99,z,1.528,1.368,1.528,0,a);
+      add(rib,0xe2b076,x,3.99,z,1.54,1.389,1.54,0,a);
+    }
+    cyl(x,5.361,z,.286,.122,0xf2d0a2,16);
+    cyl(x,5.474,z,.136,.121,p.dark,16);
+    for(const [u,top] of [[2.1,5.628],[2.77,5.11]]){
+      const bottom=3.659;
+      cyl(u,(top+bottom)/2,-1.423,.239,top-bottom,0xacc5bf,12,.82);
+      cyl(u,bottom+.182,-1.423,.324,.37,p.frame,12);
+      for(const y of [top-.34,top-.053])cyl(u,y,-1.423,.238,.11,p.copper,12);
+      cyl(u,top+.01,-1.423,.177,.018,p.dark,12);
+    }
+  }
+  function portico(){
+    const outline=new T.Shape();
+    outline.moveTo(-3.74,0);outline.lineTo(3.74,0);outline.lineTo(0,1.249);outline.closePath();
+    add(new T.ExtrudeGeometry(outline,{depth:3.44,steps:1,bevelEnabled:false}),
+      0xc27a48,0,3.687,-2.74);
+    for(const sign of [-1,1]){
+      box(sign*1.868,4.363,-1.01,4.056,.168,3.628,p.light,0,0,-sign*.321);
+      box(sign*1.868,4.47,-1.01,4.061,.068,3.645,0x8a493c,0,0,-sign*.321);
+      for(const u of [2.069,3.226]){
+        const x=sign*u;
+        box(x,.213,.006,.55,.216,.54,p.stone);
+        cyl(x,.378,.006,.258,.121,p.light,12);
+        cyl(x,1.702,.006,.207,2.552,0xffebc8,12,.834);
+        cyl(x,3.027,.006,.241,.125,p.light,12,1.13);
+        box(x,3.142,.006,.566,.133,.562,p.stone);
+      }
+    }
+    box(0,3.98,.732,6.05,.045,.088,0xf2c88c);
+    ring(0,4.42,.722,.247,.048,0xffdc99);
+    const eye=cyl(0,4.42,.727,.212,.047,0x653b36,18);
+    eye.rotation.x=Math.PI/2;eye.updateMatrix();
+  }
+  // Only the visitor entrance is outdoors. The exhibits stay in their
+  // existing independent rooms just beyond the threshold.
   for(const {id,site,tint,half} of doors){
     const lab=id==='physics',gallery=id==='art-gallery',width=site.footprint[1];
     const start=meshes.length;
@@ -135,13 +181,13 @@ export function buildCampus() {
     // Recessed soffit, deep jambs and a line of light frame the threshold.
     for(const side of [-1,1]){
       box(side*(width-.12),1.704,-1.209,.213,3.246,2.581,lab?p.frame:p.stone);
-      box(side*(half+.936),1.694,-.18,1.886,3.217,.298,lab?0x317078:gallery?0x79445d:0xb66036);
+      box(side*(half+.936),1.694,lab||gallery?-.18:-.46,1.886,3.217,.298,lab?0x317078:gallery?0x79445d:0x995336);
       box(side*(half+.146),1.61,-1.163,.238,3.16,2.48,tint);
       box(side*(half+.041),1.703,-.563,.052,3.097,.068,p.light);
-      for(let j=0;j<6;j++){
+      if(lab||gallery)for(let j=0;j<6;j++){
         const u=side*(half+.31+j*.301);
         box(u,1.713,.085,.089,3.22,.327,
-          lab?(j%2?p.glass:p.window):gallery?(j%2?0xc97569:0xe6a87e):0xf1c589,0,side*.355);
+          lab?(j%2?p.glass:p.window):(j%2?0xc97569:0xe6a87e),0,side*.355);
       }
       for(let j=0;j<3;j++)box(side*(half-.112*j),1.561,-.746-j*.731,.042,2.97,.129,p.window);
     }
@@ -155,16 +201,18 @@ export function buildCampus() {
       box(side*.9,3.094,-1.34,.089,.068,2.217,p.light);
     }
     if(lab){
-      ring(0,4.643,-.734,1.012,.072,p.accent,.84,.251,-.55);
-      ring(0,4.643,-.734,1.012,.061,p.copper,-.946,.215,.31);
-      orb(0,4.635,-.734,.259,p.copper);
+      scienceRoof();
       box(0,1.56,-2.248,2.42,1.34,.08,0x2b575b);
       for(const i of [-1,1])ring(0,1.64,-2.153,.463,.026,p.light,.77,i*.49,i*.94);
       orb(0,1.64,-2.101,.121,p.copper);
       box(0,.759,-1.79,2.04,.112,.49,p.stone);
       for(const i of [-1,1])box(i*.733,.487,-1.79,.11,.488,.37,p.frame);
     }else if(gallery){
-      // A fan of translucent-looking colour swatches over the art entrance.
+      // Sawtooth skylights over the gallery's fan of coloured glass.
+      for(let j=-3;j<=3;j++){
+        box(j*1.02,3.915,-1.102,1.13,.099,2.955,j%2?0xb46d65:0xe2b38b,0,0,.446);
+        box(j*1.02-.49,3.91,-1.102,.071,.479,2.935,0x83a6a6);
+      }
       for(let j=-2;j<=2;j++){
         const a=j*.437;
         box(1.139*Math.sin(a),3.941+.587*Math.cos(a),-.848-j*.119,.534,1.615,.182,
@@ -175,8 +223,7 @@ export function buildCampus() {
         box(-.428+i*.414,1.73,-2.274+i*.023,.416,1.085,.035,[0x723653,0xba4345,0xca7542][i],0,0,-.48+i*.48);
       }
     }else{
-      for(let i=-2;i<=2;i++)box(i*1.396,3.855,-.99,1.428,.147,3.361,p.clay,0,0,.248);
-      for(const side of [-1,1])ring(side*.371,4.714,-.723,.689,.137,tint,.207,side*.51,0);
+      portico();
       cyl(0,.49,-1.926,.557,.534,p.stone);
       for(const side of [-1,1])ring(side*.227,1.419,-1.969,.493,.072,p.copper,.312,side*.632,.312);
     }

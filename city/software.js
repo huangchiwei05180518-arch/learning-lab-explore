@@ -68,7 +68,9 @@ export function softwareRenderer(canvas, campus, {useCameraNear=false,worldMatri
             const sx=Math.floor((a*uv[0]+b*uv[2]+c*uv[4])*size);
             const sy=Math.floor((a*uv[1]+b*uv[3]+c*uv[5])*texture.rows);
             const texel=data[sy*size+sx];
-            pixels[offset]=rgba((texel>>11)*255/31,((texel>>6)&31)*255/31,((texel>>1)&31)*255/31);
+            // R8 enamel masks on the street, RGB5_A1 artwork indoors.
+            pixels[offset]=data.BYTES_PER_ELEMENT===1?mix(color,rgba(255,252,241),texel/255)
+              :rgba((texel>>11)*255/31,((texel>>6)&31)*255/31,((texel>>1)&31)*255/31);
           }else pixels[offset]=opacity===1?color:mix(pixels[offset],color,opacity);
         }
       }

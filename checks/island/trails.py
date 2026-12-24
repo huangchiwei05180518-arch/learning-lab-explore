@@ -125,6 +125,7 @@ def check(b, site, w, path, cabin):
             select(2);snap('museum')
             press(p,'#near-action')
             for i,text in enumerate(['相對側','回到起點']):
+                p.locator('.ribbon-trace-action:visible').wait_for()
                 press(p,'.ribbon-trace-action')
                 p.wait_for_function("s=>document.querySelector('.ribbon-trace-status').innerText.includes(s)",arg=text)
                 count(i+1)

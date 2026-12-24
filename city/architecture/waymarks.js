@@ -1,0 +1,133 @@
+import * as T from '../../vendor/three.module.js';
+import {landmarks} from '../landmarks.js';
+
+// Coordinates are in the original architectural plans. Detailed facades
+// keep their own lettering; mount a small badge alongside it where clear.
+const near={
+  library:[-2.49,2.706,-.974,.49],school:[.971,2.914,-.835,.42],
+  'power-hall':[1.343,2.861,-.42,.437],'wafer-hall':[1.343,2.861,-.42,.437],
+  'police-station':[-36.21,2.969,38.184,.475],
+  'fire-station':[-22.05,3.205,37.768,.57],
+  'shopping-centre':[-13.99,3.21,38.29,.566],
+  'clothing-shop':[6.564,2.826,38.656,.424]
+};
+
+// Only coverage goes into the shared R8 sheet. The enamel colours come
+// from the same records as the map icons, as per-vertex attributes. The
+// cropped badge is reused on side walls and at close range. No font loads.
+let sheet;
+function lettering(){
+  const width=816,tiles=new Map();
+  let x=0,y=0,row=0;
+  for(const d of landmarks){
+    if(!d.mount)continue;
+    const h=d.owner==='plaza'?60:40,w=Math.round(h*(1.52+.69*d.name.length));
+    if(x+w+8>width){x=0;y+=row;row=0;}
+    tiles.set(d,{x:x+4,y:y+4,w,h});
+    x+=w+8;row=Math.max(row,h+8);
+  }
+  const height=y+row;
+  const ink=new Uint8Array(width*height),canvas=document.createElement('canvas');
+  canvas.width=Math.max(...[...tiles.values()].map(t=>t.w));canvas.height=60;
+  const c=canvas.getContext('2d',{willReadFrequently:true});
+  for(const [d,{x,y,w,h}] of tiles){
+    c.clearRect(0,0,w,h);
+    c.font='750 '+Math.round(h*.675)+'px "Noto Sans CJK TC","PingFang TC","Microsoft JhengHei",sans-serif';
+    c.textBaseline='middle';c.textAlign='center';
+    c.fillText(d.name,(w+h)/2,h*.524,w-h*1.31);
+    c.save();c.translate(h/8,h/8);c.scale(h/32,h/32);
+    c.lineCap=c.lineJoin='round';c.lineWidth=2;c.stroke(new Path2D(d.path));c.restore();
+    const pixels=c.getImageData(0,0,w,h).data;
+    for(let j=0,i=3;j<h;j++){
+      let at=(y+h-1-j)*width+x;
+      for(let k=0;k<w;k++,i+=4)ink[at++]=pixels[i];
+    }
+  }
+  canvas.width=canvas.height=0;
+  const map=new T.DataTexture(ink,width,height,T.RedFormat,T.UnsignedByteType);
+  map.generateMipmaps=true;map.magFilter=T.LinearFilter;map.minFilter=T.LinearMipmapLinearFilter;
+  map.needsUpdate=true;map.userData.budgetOwner='plaza';
+  const material=new T.MeshBasicMaterial({map,vertexColors:true});
+  material.userData.shared=true;
+  material.onBeforeCompile=shader=>{
+    shader.fragmentShader=shader.fragmentShader.replace('#include <map_fragment>','')
+      .replace('#include <color_fragment>','#include <color_fragment>\n'+
+        'diffuseColor.rgb=mix(diffuseColor.rgb,vec3(1.,.97,.88),texture2D(map,vMapUv).r);');
+  };
+  return {width,height,tiles,material};
+}
+
+export function addWaymarks(list,owner,lod='far'){
+  if(typeof document==='undefined')return;
+  const plaza=owner==='plaza',detail=lod==='near';
+  const group=landmarks.filter(d=>d.owner===owner&&(!detail||near[d.id]));
+  if(!group.length)return;
+  const {width,height,tiles,material}=sheet??=lettering();
+  const positions=[],colors=[],uv=[],index=[];
+  const tone=new T.Color();
+  function mount(d,x,y,z,yaw,w,h,badge=false){
+    const c=Math.cos(yaw),s=Math.sin(yaw);
+    const l=-w*.5,r=w*.5,b=-h*.5,t=h*.5,back=-h*.17;
+    const {x:u,y:v,w:tw,h:th}=tiles.get(d);
+    function face(color,points,start=0,end=0){
+      const offset=positions.length/3;
+      tone.set(color);
+      for(const [a,k,f] of points){
+        positions.push(x+c*a+s*f,y+k,z-s*a+c*f);
+        colors.push(tone.r,tone.g,tone.b);
+      }
+      const left=start/width,right=end/width,low=end?v/height:0,high=end?(v+th)/height:0;
+      uv.push(left,low,right,low,right,high,left,high);
+      index.push(offset,offset+1,offset+2,offset,offset+2,offset+3);
+    }
+    // Bronze reveal and folded metal returns. The back stays opaque so
+    // lettering is never seen reversed when walking under a canopy.
+    const edge=0x1c333c,base=b-.033;
+    face(edge,[[r,base,back],[l,base,back],[l,t,back],[r,t,back]]);
+    face(edge,[[l,t,0],[r,t,0],[r,t,back],[l,t,back]]);
+    face(edge,[[l,base,back],[r,base,back],[r,base,0],[l,base,0]]);
+    for(const a of [-1,1]){
+      const k=a*r,f=a>0?0:back,g=back-f;
+      face(edge,[[k,base,f],[k,base,g],[k,t,g],[k,t,f]]);
+    }
+    function panel(color,left,right,low,high,...tile){
+      face(color,[[left,low,0],[right,low,0],[right,high,0],[left,high,0]],...tile);
+    }
+    panel(0xedc57c,l,r,base,b);
+    panel(d.color,l,l+h,b,t,u,u+th);
+    if(!badge)panel(0x14343e,l+h,r,b,t,u+th,u+tw);
+  }
+  for(const d of group){
+    const {id,site}=d;
+    const [u,y,v,yaw,w]=d.mount;
+    if(detail){
+      const [x,h,z,size]=near[id];
+      const local=owner==='grid'||owner==='wafer';
+      mount(d,local?u+x:x,h,local?site.front+z:z,yaw,size,size,true);
+      continue;
+    }
+    const h=Math.min(w/(1.54+.69*d.name.length),plaza?.883:owner==='metro'?.551:1.46);
+    if(plaza||owner==='camp-visitor'){
+      mount(d,d.x,y,d.z,yaw+(site?.heading||0),w*(site?.scale||1),h);
+    }else{
+      mount(d,u,y-(site.datum||0),v,yaw,w,h);
+    }
+    // Cross streets see the end walls of the teaching rooms, not their
+    // entrance canopy. Keep signs high, clear of doors and all paths.
+    if(owner==='grid'||owner==='wafer'){
+      const [l,r,n,f]=site.footprint;
+      for(const a of [-1,1])mount(d,a<0?l-.076:r+.076,2.24,(n+f)/2,a*Math.PI/2,1.82,1.82,true);
+    }
+    if(id==='shopping-centre')mount(d,-16.49,3.79,34,-Math.PI/2,2.41,2.41,true);
+    if(id==='fire-station')mount(d,-20.21,2.31,34.77,Math.PI/2,1.94,1.94,true);
+    if(id==='island-station')mount(d,9.34,2.18,.54,Math.PI/2,1.8,1.8,true);
+  }
+  const geo=new T.BufferGeometry();
+  geo.setAttribute('position',new T.Float32BufferAttribute(positions,3));
+  geo.setAttribute('color',new T.Float32BufferAttribute(colors,3));
+  geo.setAttribute('uv',new T.Float32BufferAttribute(uv,2));
+  geo.setIndex(index);
+  const mesh=new T.Mesh(geo,material);
+  mesh.userData.architecture='signs';mesh.userData.budgetOwner=owner;
+  list.push(mesh);
+}

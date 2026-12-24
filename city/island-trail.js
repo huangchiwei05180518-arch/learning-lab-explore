@@ -140,6 +140,7 @@ export function mountTrail(viewer,engine,lesson,state,lab){
     if(heading.textContent!==title)heading.textContent=title;
     if(tip.textContent!==copy)tip.textContent=copy;
     panel.hidden=false;panel.dataset.goal=id;
+    panel.dataset.building=atDesk?'':stops[number-1][1];
     panel.toggleAttribute('data-action',atDesk);
   }
   // Retain the next corner while travelling along a leg. Re-plan locally

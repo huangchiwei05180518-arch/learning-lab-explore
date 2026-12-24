@@ -1,5 +1,5 @@
 import {telescope as skyScope,log as skyLog,orrery,ends as meridianEnds,pier} from './architecture/sky-plan.js';
-import {school,library,gym,skyDeck,spaceCentre,fire,mall,civic,marketSite,sites,waferLab,gridHall,metroLine,busLine,stationSite,farm,airfield,harbour} from './architecture/sites.js';
+import {school,library,gym,clinic,skyDeck,spaceCentre,fire,mall,civic,marketSite,sites,waferLab,gridHall,metroLine,busLine,stationSite,farm,airfield,harbour} from './architecture/sites.js';
 import {fireFloorValid,fireLevelAt} from './architecture/fire-plan.js';
 import {contains,inLift} from './architecture/mall-plan.js';
 import {atCampus,schoolEquipment,libraryEquipment} from './architecture/learning-plan.js';
@@ -47,6 +47,8 @@ import {canFlyAt,eyeHeight,oceanDepth,oceanStage,walkingHeight} from './terrain.
 import {buildWavePulse} from './wave-pulse.js';
 import {buildSlitParts,slitView} from './slit-apparatus.js';
 import {createBlocks,streamedPlaces} from './architecture/blocks.js';
+import {addWaymarks} from './architecture/waymarks.js';
+import {createSkyTags} from './sky-tags.js';
 import {disposeBlock,sceneBytes,reportBudget,limits} from './architecture/resources.js';
 import {frameClock,light} from './display.js';
 import {softwareRenderer} from './software.js?v=island-streets-1';
@@ -104,7 +106,9 @@ function streetLens(place,aspect,base){
 }
 
 export async function startWalk(canvas, onChange, onLost, {stage,cards=new Map(),onProjection=()=>{},onStudy=()=>{},fixedExperiment=false}={}) {
-  const campus=batchedCampus();
+  const campus=batchedCampus(),placards=[];
+  addWaymarks(placards,'plaza');
+  for(const face of placards)campus.add(face);
   // Dense displays already sample multiple pixels. Skip redundant MSAA.
   const denseTouch=devicePixelRatio>=1.5&&matchMedia('(pointer: coarse)').matches;
   const context=canvas.getContext('webgl2',{antialias:!denseTouch,alpha:false,powerPreference:'low-power'});
@@ -359,7 +363,9 @@ export async function startWalk(canvas, onChange, onLost, {stage,cards=new Map()
     }
     for(const district of nearby){
       if(districtGroups.has(key(district)))continue;
-      const models=batchMeshes(districtMeshes(district,cards,waterStates.get(district.id)),32);
+      const parts=districtMeshes(district,cards,waterStates.get(district.id));
+      if(district.id==='camp-visitor')addWaymarks(parts,district.id);
+      const models=batchMeshes(parts,32);
       districtGroups.set(key(district),models);
       scene.add(models);
     }
@@ -491,12 +497,24 @@ export async function startWalk(canvas, onChange, onLost, {stage,cards=new Map()
   }
   // Resizing a WebGL drawing buffer clears it. A paused walk keeps its
   // previous image while another scene loads or owns the same canvas.
-  let resizePending=true;
+  let resizePending=true,viewWidth,viewHeight;
+  const skyTags=createSkyTags(viewer,refresh);
+  const inSight=owner=>owner==='plaza'?campus.visible:owner==='camp-visitor'?
+    districtGroups.get('camp-visitor/low')?.visible:blocks.showing(owner);
+  function streetside({x,z}){
+    if(place.mode!=='walk'||place.room||labView||inspection||inTransit()||fixedExperiment)return false;
+    if(place.flying)return true;
+    if(place.elevation||newInteriorAt(x,z)||mallRoomAt(x,z)||landsideIndoor(x,z)||
+       waferInteriorAt(x,z)||powerInteriorAt(x,z)||metroLevel(x,z)||sportsFoot(x,z)||
+       spaceCentre.within(x,z,spaceCentre.hall)||oceanDepth(x,camera.position.y,z))return false;
+    return ![school,library,fire,civic,clinic].some(s=>s.within(x,z));
+  }
   let routeFrame;
   const projectTarget=(x,y,z)=>projected.set(x,y,z).project(camera);
   function draw(){
     if(resizePending){
       const w=viewer.clientWidth,h=viewer.clientHeight;
+      viewWidth=w;viewHeight=h;
       camera.aspect=w/Math.max(1,h);
       renderer.setSize(w,h,false);
       resizePending=false;
@@ -504,6 +522,8 @@ export async function startWalk(canvas, onChange, onLost, {stage,cards=new Map()
     if(place.room!=='physics')releaseLab();
     viewpoint();equipment.apply();updateDistricts();
     routeFrame?.(place,projectTarget,indoorAdvance);
+    if(streetside(place))skyTags.update(place,camera,projectTarget,inSight,viewWidth,viewHeight);
+    else skyTags.hide();
     if(place.room==='physics'&&!apparatus&&blocks.status(place)==='')buildExperiment();
     if(place.room==='art-gallery')blocks.present('art-gallery',shadowDistance);
     blocks.present('rail',islandLine);
@@ -998,7 +1018,7 @@ export async function startWalk(canvas, onChange, onLost, {stage,cards=new Map()
   }
   const observer=new ResizeObserver(resize);observer.observe(viewer);
   canvas.addEventListener('webglcontextlost',e=>{
-    e.preventDefault();closeInspection();disposed=true;observer.disconnect();cancelAnimationFrame(frame);stop();equipment.reset();visit.sync(false);releaseLab();blocks.close();if(loading)loading.hidden=true;onLost(state());renderer.dispose?.();
+    e.preventDefault();skyTags.hide();closeInspection();disposed=true;observer.disconnect();cancelAnimationFrame(frame);stop();equipment.reset();visit.sync(false);releaseLab();blocks.close();if(loading)loading.hidden=true;onLost(state());renderer.dispose?.();
   },{once:true});
   // Keep the small numeric run, never meshes from an unmounted lab.
   let lastExperiment=['double',[]],shadowDistance=3;

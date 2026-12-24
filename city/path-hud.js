@@ -23,6 +23,13 @@ const skin=`
 `;
 
 function set(el,text){if(el.textContent!==text)el.textContent=text;}
+// Labels and waypoints share the active camera. The renderer reuses its
+// projection vector, so keep only the screen coordinates, never the vector.
+export function projectPin(project,target){
+  const {x,y,z}=project(...target);
+  if(z< -1||z>1||Math.abs(x)>1||Math.abs(y)>1)return null;
+  return {left:(x+1)*.5,top:(1-y)*.5};
+}
 // Use one walking clock for live directions and the paused exhibit footer.
 export function legText({x,z},path,speed,caption){
   let distance=0;
@@ -52,6 +59,11 @@ export function trail(parent,panel){
     panel.dataset.end='';
   };
   hide();
+  // Exterior lessons borrow the inset and its destination name. The space
+  // station keeps its own deck plan without island-specific decoration.
+  const destination=document.createElement('span');
+  destination.className='trail-building';destination.hidden=true;
+  map.append(destination);
   function show({x,z,yaw},path,polygons,target,project,label,speed,arrived=false,caption){
     if(!path.length){hide();return;}
     delete panel.dataset.end;
@@ -60,8 +72,11 @@ export function trail(parent,panel){
     const points=route.concat(...polygons);
     const xs=points.map(p=>p[0]),zs=points.map(p=>p[1]);
     const l=Math.min(...xs),t=Math.min(...zs),w=Math.max(...xs)-l,h=Math.max(...zs)-t;
-    const scale=58/Math.max(w,h,4);
-    const xy=([a,b])=>[40+(a-l-w/2)*scale,40+(b-t-h/2)*scale].map(v=>+v.toFixed(2));
+    const name=panel.dataset.building;
+    destination.hidden=!name;
+    if(name)set(destination,name);
+    const scale=(name?42:58)/Math.max(w,h,4);
+    const xy=([a,b])=>[40+(a-l-w/2)*scale,(name?30:40)+(b-t-h/2)*scale].map(v=>+v.toFixed(2));
     const draw=p=>'M'+p.map(xy).join('L');
     plan.setAttribute('d',polygons.map(p=>draw(p)+'Z').join(''));
     line.setAttribute('d',draw(route));
@@ -74,13 +89,13 @@ export function trail(parent,panel){
     const side=angle>0?'右':'左';
     const aim=Math.abs(angle)>2.53?'往回走':Math.abs(angle)<.33?'往前走':Math.abs(angle)<1.24?side+'前方':'往'+side+'轉';
     set(leg,legText({x,z},path,speed,caption||(arrived?'可操作':aim)));
-    const v=project(...target);
-    const front=v.z>=-1&&v.z<=1&&Math.abs(v.x)<.91&&Math.abs(v.y)<.92;
+    const v=projectPin(project,target);
+    const front=v&&v.left>.045&&v.left<.955&&v.top>.04&&v.top<.96;
     pin.hidden=arrived&&!front;
     pin.toggleAttribute('data-edge',!front);
     set(pin,front?label:(side==='右'?label+' ›':'‹ '+label));
-    pin.style.left='clamp(54px,'+(front?(v.x+1)*50:side==='右'?100:0)+'%,100% - 54px)';
-    pin.style.top='clamp(var(--trail-top,92px),'+(front?(1-v.y)*50:43)+'%,var(--trail-base,63%))';
+    pin.style.left='clamp(54px,'+(front?v.left*100:side==='右'?100:0)+'%,100% - 54px)';
+    pin.style.top='clamp(var(--trail-top,92px),'+(front?v.top*100:43)+'%,var(--trail-base,63%))';
   }
   return {show,hide,conceal(){pin.hidden=true;}};
 }

@@ -35,6 +35,10 @@ export const gates=[-1.08,1.08,2.69].map((u,i)=>fixture('isleGate'+i,[u,.11,-2.1
   ports:{['reader-'+i]:[0,1.09,.418]},views:[[.627,1.956,.348,-.29]]
 }));
 export const waitingSeats=[4.57,7.19].map(u=>[u,-.462]);
+// Match the silhouette from the far side of the square to the wavy timber
+// canopy over the entrance. The close view samples this same curve more often.
+export const canopyHeight=x=>5.37-.994*Math.sin(.325*x-.394)+.024*x;
+export const canopyEdge=x=>4.56+.493*Math.cos(.31*x);
 export const canopyFeet=[[-8.97,3.845],[-4.74,4.03],[4.74,4.03],[8.97,3.845]];
 export const platformPosts=[-35.68,-29,-23.56,-17.83,-12.36,-6.92,-3.337,3.33,8.07];
 export const outsidePlants=[[-8.46,6.87],[-6.79,11.46],[6.79,11.46],[-7.86,17.93],[7.86,17.93]];
