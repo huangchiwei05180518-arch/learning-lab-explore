@@ -1,0 +1,86 @@
+name: Radio metadata same browser cache independent QA
+on:
+  push:
+    branches: ['dot-radio-cache-independent-20261224']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 178597be83be08b989dc3a6fd200bffd617fc952
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: 1c0a79874c5b91f1963f494c70a7607f5260ff2d
+          sparse-checkout: |
+            index.html
+            knowledge-city.html
+            explore.html
+            ecology-profile.html
+            articles.html
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+          path: qa-old
+      - uses: actions/checkout@v4
+        with:
+          ref: 61f14bbb944b262560288f0576261c7558ba955b
+          sparse-checkout: |
+            content-catalog.js
+            unified-search-data.js
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+          path: qa-old-data
+      - uses: actions/checkout@v4
+        with:
+          ref: 6e6ec96cde51e5cc3a65412780376812f9e57ad0
+          sparse-checkout: checks/island/radio-cache-qa.mjs
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+          path: qa-harness
+      - name: Browser and CJK fonts
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq fonts-noto-cjk
+          npm install --prefix "$RUNNER_TEMP/route-qa" --no-save playwright@1.55.0
+          python3 -m pip install --break-system-packages playwright==1.55.0
+          ln -s "$RUNNER_TEMP/route-qa/node_modules" "$GITHUB_WORKSPACE/node_modules"
+      - name: Same browser old warm metadata and ordinary reload
+        run: |
+          test "$(git rev-parse HEAD)" = "178597be83be08b989dc3a6fd200bffd617fc952"
+          python3 - >/tmp/route-server.log 2>&1 <<'PY' &
+          import runpy,http.server
+          from urllib.parse import urlsplit
+          src=runpy.run_path('checks/island/browser.py')
+          class VersionServer(src['LocalPages']):
+              version='new'
+              def do_GET(self):
+                  parsed=urlsplit(self.path)
+                  if parsed.path=='/__qa-version':
+                      type(self).version=parsed.query
+                      self.send_response(200);self.end_headers();self.wfile.write(b'ok')
+                      return
+                  file=parsed.path.removeprefix('/learning-lab-explore/')
+                  data=['content-catalog.js','unified-search-data.js']
+                  pages=['index.html','knowledge-city.html','explore.html','ecology-profile.html','articles.html']
+                  self.is_module=file in data
+                  if self.version=='old' and file in pages+data:
+                      self.path='/learning-lab-explore/'+('qa-old-data/' if file in data else 'qa-old/')+file+('?' +parsed.query if parsed.query else '')
+                  super().do_GET()
+              def end_headers(self):
+                  self.send_header('Cache-Control','public,max-age=600' if getattr(self,'is_module',False) else 'no-cache')
+                  super().end_headers()
+          http.server.ThreadingHTTPServer(('127.0.0.1',8766),VersionServer).serve_forever()
+          PY
+          trap 'kill $! || true' EXIT
+          for n in $(seq 1 20); do curl -fsS http://127.0.0.1:8766/learning-lab-explore/knowledge-city.html >/dev/null && break; sleep 1; done
+          export CHROMIUM_PATH="$(command -v google-chrome || command -v chromium)"
+          node qa-harness/checks/island/radio-cache-qa.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: radio-cache-independent
+          path: radio-cache-artifacts/
