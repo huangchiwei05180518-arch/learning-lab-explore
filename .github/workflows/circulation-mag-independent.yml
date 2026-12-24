@@ -1,0 +1,52 @@
+name: Independent circulation magazine QA
+on:
+  push:
+    branches: ['dot-circulation-mag-independent-20261225']
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    strategy:
+      fail-fast: false
+      matrix:
+        width: [1363,390,320]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: b738c6a07d39e35a2eb4358b956f3c0c64588b4b
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: 34c0d7980dfb9e901a4fecf10ac333edd3ed9b27
+          sparse-checkout: |
+            human-circulation.html
+            human-circulation-diagram.js
+          sparse-checkout-cone-mode: false
+          path: qa-old
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: 40f5dc26320f42952b3cdd4cb290d26e2aecc590
+          sparse-checkout: checks/island/circulation-mag-independent.mjs
+          sparse-checkout-cone-mode: false
+          path: qa-harness
+          persist-credentials: false
+      - run: |
+          sudo apt-get install -y fonts-noto-cjk -o Acquire::Retries=2 -o Acquire::http::Timeout=20
+          npm install --prefix "$RUNNER_TEMP/route-qa" --no-save playwright@1.55.0
+          python3 -m pip install --break-system-packages playwright==1.55.0
+          ln -s "$RUNNER_TEMP/route-qa/node_modules" "$GITHUB_WORKSPACE/node_modules"
+          export CHROMIUM_PATH="$(command -v google-chrome || command -v chromium)"
+          test -x "$CHROMIUM_PATH"
+          python3 -c "import runpy,http.server; src=runpy.run_path('checks/island/browser.py'); http.server.ThreadingHTTPServer(('127.0.0.1',8766),src['LocalPages']).serve_forever()" >/tmp/route-server.log 2>&1 &
+          trap 'kill $! || true' EXIT
+          for n in $(seq 1 10); do curl -fsS http://127.0.0.1:8766/learning-lab-explore/human-circulation.html >/dev/null && break; sleep 1; done
+          export QA_WIDTH=${{ matrix.width }}
+          node qa-harness/checks/island/circulation-mag-independent.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: circulation-mag-independent-${{ matrix.width }}
+          path: out/
