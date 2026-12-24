@@ -1,0 +1,31 @@
+name: Independent cover alt (fixed candidate)
+on:
+  push:
+    branches: [dot-qa-cover-alt-design-20261224]
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        width: [1363, 390, 320]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          ref: 5d711e5b16de7aa3f61587d243f5dd54d3db46ae
+          path: served/learning-lab-explore
+      - uses: actions/checkout@v4
+        with:
+          ref: f0a0365d03f2acc84ddacfe923c1b9bc91167a4b
+          path: baseline
+      - run: npm install --no-save --ignore-scripts playwright
+      - run: sudo apt-get update && sudo apt-get install -y fonts-noto-cjk
+      - run: |
+          python3 -m http.server 8765 --directory served >server.log 2>&1 &
+          WIDTH=${{ matrix.width }} PRODUCT=served/learning-lab-explore BASELINE=baseline node checks/island/cover-alt-independent.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: independent-cover-alt-${{ matrix.width }}
+          path: qa-out/
