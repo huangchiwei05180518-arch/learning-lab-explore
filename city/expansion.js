@@ -242,6 +242,7 @@ export function createCityExpansion({go,showDialog,getEngine,observationEntry,in
     if(!enabled)exhibitRouteDetails.open=false;
   }
   function toggleMenu(id,trigger=null,openExhibit=false){
+    closePort();
     if(menu===id){
       if(!openExhibit||panel.hasAttribute('data-city-open-exhibit')){closeMenu(true);return;}
       // The open route drawer can switch straight to the intentionally selected exhibit.
@@ -537,6 +538,8 @@ export function createCityExpansion({go,showDialog,getEngine,observationEntry,in
       }
       if(place.kind==='flight'){
         localActions.append(makeButton('前往登艙',()=>{closeMenu();activatePlace();}));
+        const standby=makeButton('平面備援 · 地面設備',()=>openPort('missionBoard',placeToggle,1,true));
+        standby.id='port-standby';localActions.append(standby);
         localPlaces.append(visit('回觀月台','observatory'));
       }
       const topic=place.kind==='space'||place.kind==='flight'?'universe':place.kind;
@@ -566,6 +569,8 @@ export function createCityExpansion({go,showDialog,getEngine,observationEntry,in
   }
   function sync(state,inLab){
     const district=state.district||'';
+    if(portPanel&&(district!=='spaceport'||state.guiding||state.arriving||inLab||state.flying||
+      (!portPanel.flat&&(portPanel.opener.hidden||portPanel.opener.dataset.equipment!==portPanel.key))))closePort();
     portWalk.hidden=!state.portWalk||!!state.connection;
     if(state.portWalk&&portWalk.textContent!==state.portWalk)portWalk.textContent=state.portWalk;
     sideTrip.hidden=!state.sideTrip;
@@ -621,6 +626,16 @@ export function createCityExpansion({go,showDialog,getEngine,observationEntry,in
     action.hidden=transitAboard||observingCourt||!place||(!study&&!['agriculture','urban'].includes(place.kind))||!!activeStudy||inLab||state.flying;
     if(study&&!action.hidden)action.textContent=place.id==='observatory'&&state.mode==='walk'?'操作望遠鏡':study;
     if(place?.kind==='flight'&&!action.hidden){
+      // An arrival is not a completed trial. The shortcut never visits
+      // these instruments and must not populate an imaginary control log.
+      const device=byId('building-use'),id=device.dataset.equipment;
+      if(!device.hidden&&Object.hasOwn(portStops,id)&&!visited.has(id)){
+        visited.add(id);
+        import('./flight/mission-log.js').then(m=>m.visit(id,'太空中心 · '+portStops[id]))
+          .catch(()=>visited.delete(id));
+      }
+      const standby=byId('port-standby');
+      if(standby)standby.hidden=!!getEngine()&&!state.roomUnavailable;
       action.hidden=!!state.guiding||!!state.arriving||(!byId('building-use').hidden&&byId('building-use').dataset.equipment==='studyFlight');
       action.textContent=getEngine()&&!state.roomUnavailable?'前往登艙':'平面備援 · 升空';
     }
@@ -859,6 +874,7 @@ export function createCityExpansion({go,showDialog,getEngine,observationEntry,in
       viewer.scrollIntoView({block:'start',behavior:'instant'});
   }
   async function enter(kind,opener=action,view='ground',retry=false){
+    closePort();
     if(activeStudy){
       if(!retry||activeStudy!==kind||!missingSky)return;
       missingSky.remove();missingSky=null;
@@ -925,7 +941,53 @@ export function createCityExpansion({go,showDialog,getEngine,observationEntry,in
       resources('human',action);
     }
   }
+  // Keep the world and its E / F controls live. Discard delayed imports
+  // after a move, a menu change, boarding, or a second press on the device.
+  const portStops={missionBoard:'任務控制室',crewSeal:'太空衣架',crewWindow:'返回艙剖面',studyThrust:'發射場',recovery:'回收腳',studyFlight:'登艙電梯'};
+  const visited=new Set();
+  let portPanel,tries=0;
+  function closePort(){
+    if(!portPanel)return;
+    portPanel.dispose?.();
+    portPanel.el.remove();
+    portPanel=null;
+  }
+  async function openPort(key,opener,desk,flat=false){
+    const toggle=portPanel?.key===key;
+    closePort();
+    if(toggle)return;
+    closeMenu();
+    const el=element('aside','正在接通設備…',{class:'port-bench','aria-label':'太空中心任務台'});
+    const current=portPanel={key,el,opener,flat};
+    viewer.after(el);
+    function stop(){
+      if(portPanel!==current)return;
+      if(!flat&&!opener.hidden&&opener.dataset.equipment===key)opener.click();
+      else{closePort();opener.focus({preventScroll:true});}
+    }
+    el.onkeydown=e=>{
+      if(e.repeat||e.ctrlKey||e.metaKey||e.altKey||e.defaultPrevented)return;
+      if(e.key==='Escape'||(!flat&&e.code==='KeyE'&&e.target.tagName!=='SELECT')){
+        e.preventDefault();e.stopPropagation();stop();
+      }else if(!flat&&e.code==='KeyF'&&e.target.tagName!=='SELECT'){
+        e.preventDefault();byId('building-visit').click();
+      }
+    };
+    try{
+      const mod=await (tries?import(new URL('./flight/ground.min.js?retry='+tries,import.meta.url).href):
+        import('./flight/ground.min.js'));
+      if(portPanel===current)current.dispose=mod.groundLabs(el,key,desk,stop,flat);
+    }catch{
+      tries++;
+      if(portPanel!==current)return;
+      viewer.parentElement.classList.remove('port-open');
+      const retry=makeButton('重試設備',()=>{closePort();openPort(key,opener,desk,flat);});
+      el.replaceChildren('設備暫時無法載入。',retry,makeButton('收起設備',stop));
+      retry.focus();
+    }
+  }
   function activatePlace(opener=action){
+    closePort();
     const place=districtById.get(location);
     if(place?.kind==='flight'&&getEngine()?.toStation(place.id,0,()=>enter('flight',opener)))return;
     if(studyTitles[place?.kind])enter(place.kind,opener);
@@ -956,9 +1018,10 @@ export function createCityExpansion({go,showDialog,getEngine,observationEntry,in
       return {src:sources[place.kind],alt:place.name+'・3D 無法載入時的圖文入口'};
     },
     openBodyCard(trigger){return reading.card(readingList[2][2],trigger,'體育館 · 1F 健身房');},
-    openAtFixture(key,opener){
+    openAtFixture(key,opener,desk){
       if(location==='spaceport'&&key==='studyBoard')return activatePlace(opener);
       if(location==='spaceport'&&key==='studyFlight')return enter('flight',opener);
+      if(location==='spaceport')return openPort(key,opener,desk);
       if(location==='observatory'&&key==='studySolar')return enter('space',opener,'solar');
       if(location==='observatory'&&['studySky','studyNorth','studySouth'].includes(key))
         return enter('space',opener).then(study=>study?.open('ground',key==='studyNorth'?0:key==='studySouth'?180:undefined));

@@ -2,8 +2,14 @@
 // serialisable readings, never an element, texture, image or live callback.
 const missions=new Map();
 
+export function visit(id,name){
+  if(!missions.has(id))missions.set(id,{name,runs:[],choice:null});
+}
 export function session(id,name,defaults){
-  if(!missions.has(id))missions.set(id,{name,values:{...defaults},runs:[],choice:null});
+  visit(id,name);
+  const test=missions.get(id);
+  test.name=name;
+  test.values??={...defaults};
   return missions.get(id);
 }
 
@@ -29,5 +35,5 @@ export function showLog(parent){
       add('p',run.setup+'。'+run.summary+'。'+run.verdict);
     }
   }
-  if(!missions.size)add('p','可在任務控制室操作設備，或停靠後進太空站做實驗。');
+  if(!missions.has('missionBoard'))add('p','還沒到任務控制室。從太空中心門口選「進任務控制室」，可以比較飛行高度。');
 }

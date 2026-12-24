@@ -68,7 +68,7 @@ function keyed(el,key){
 
 // read(values) is pure. It returns the current reading, correct choice,
 // plain-language explanation and a compact pair of log entries.
-export function bench(root,{id,name,defaults,question,picks,run,read,change,compare,play,photo}){
+export function bench(root,{id,name,defaults,question,picks,run,read,change,compare,play,photo,inputsFirst=false}){
   const test=session(id,name,defaults),v=test.values;
   const style=node('style',skin),main=node('div'),log=node('div',null,'log');
   const prompt=node('h3',question);
@@ -78,7 +78,7 @@ export function bench(root,{id,name,defaults,question,picks,run,read,change,comp
   const controls=keyed(node('div',null,'controls'),'controls');
   const toolbar=node('div',null,'toolbar');
   const chart=node('div'),extra=node('div'),history=node('div',null,'history');
-  const scroller=root.closest('.station-card,.port-bench')||root;
+  const scroller=root.closest('.station-card,.port-bench,.mission-drawer')||root;
   const reflow=[];
   let cancel,active=false;
   const choices=picks.map((copy,i)=>{
@@ -110,6 +110,7 @@ export function bench(root,{id,name,defaults,question,picks,run,read,change,comp
   verdict.setAttribute('role','status');
   history.dataset.kse='history';
   main.append(prompt,help,predictions,toolbar,verdict,result,chart,controls,history,extra);
+  if(inputsFirst)main.insertBefore(controls,predictions);
   root.append(style,main,log);
   function paint(){
     const sample=read(v);
@@ -156,6 +157,13 @@ export function bench(root,{id,name,defaults,question,picks,run,read,change,comp
     record(test,{setup,summary,verdict:note,snapshot,values:{...v}});
     photo?.take(test.runs);
     paint();snapshots();
+    // Never scroll the whole page (or the viewer) to reveal feedback.
+    // Keep the prediction and the explanation together on narrow decks.
+    const bounds=scroller.getBoundingClientRect();
+    const area=verdict.getBoundingClientRect();
+    const shift=area.bottom+14-bounds.bottom;
+    if(shift>0)scroller.scrollTop+=shift;
+    else if(area.top<bounds.top+56)scroller.scrollTop+=area.top-bounds.top-64;
   }
   function submitRun(){
     if(active){stop();submit.textContent='繼續';return;}

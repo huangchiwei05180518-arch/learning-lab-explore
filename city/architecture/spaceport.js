@@ -1,7 +1,7 @@
 // A fictional public pavilion, not a reconstruction. The operations gallery,
 // crew displays and pad share a single east-west path and two real doors.
 import {spaceCentre as site} from './sites.js';
-import {consoles,suits,capsule,legs,tower,duty,opening,stationAt} from './port-plan.js';
+import {consoles,suits,capsule,legs,tower,duty,opening,stationAt,stops} from './port-plan.js';
 import {studio} from './studio.js';
 import {attendant} from './people.js';
 import {workPoints} from './transport-studio.js';
@@ -23,6 +23,11 @@ export function fixtureAt(place){
   if(place.elevation)return null;
   const p=site.locate(place);
   if(p.x<west&&p.x>site.lane[0]&&Math.abs(p.z)<1.752)return ['studyBoard','前往登艙'];
+  // The pad is operated from its existing viewing point, outside the
+  // launch vehicle footprint. Do not add another obstruction to the walk.
+  const [,u,v,heading]=stops[3];
+  if(Math.hypot(p.x-u,p.z-v)<1.26&&Math.cos(p.yaw-heading)>.45)
+    return ['studyThrust','測試起飛推力'];
   return stationAt(p);
 }
 const polar=(a,r,y)=>[r*Math.sin(a),y,r*Math.cos(a)];
@@ -242,6 +247,7 @@ function controlRoom(s){
           }
         }
         box(gold,0,.824,.417,1.423,.037,.029);
+        sign(a<0?'氣象台':'追蹤台',0,.664,.427,1.04,.285,0,dark,a<0?aqua:light);
         box(slate,0,.201,.443,1.598,.178,.225);
       });
     }

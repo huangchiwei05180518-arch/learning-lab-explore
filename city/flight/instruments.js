@@ -1,5 +1,6 @@
 import {READY,ORBIT,DOCK,WINDOW,stations,clamp} from './journey.js';
 import {element} from '../reading.js?v=estuary-pilot';
+import {record,session,showLog} from './mission-log.js';
 const sources=[
   ['NASA · 阿波羅 11 號任務','https://www.nasa.gov/mission/apollo-11/'],
   ['NASA 影像庫 · 第一節回收','https://images.nasa.gov/details/KSC-20240130-PH-KLS01_0111'],
@@ -137,7 +138,17 @@ export function instruments({viewport,controls,makeButton},actions,assets){
   });
   const exit=makeButton('離開任務，回到塔下',actions.exit,{id:'flight-exit'});
   section.append(heading,close);panel.append(section,hops,notes);
-  notes.append(glossary());
+  const journal=element('details',null,{class:'mission-words',id:'flight-journal'});
+  const readings=element('div'),last=element('p',null,{role:'status'});
+  const log=session('studyFlight','太空中心 · 登艙電梯與乘員艙',{});
+  journal.append(element('summary','任務紀錄 · 地面、飛行與太空站'),
+    makeButton('記下此刻的儀表',()=>{
+      const summary=state.altitude+' km，爬升 '+state.climb.toFixed(3)+' km/s';
+      record(log,{setup:state.label+' · '+state.elapsed.toFixed(1)+' s',summary,verdict:'以 1 倍速動畫計算。'});
+      showLog(readings);last.textContent='已記下「'+state.label+'」'+summary;
+    },{id:'flight-sample'}),last,readings);
+  journal.ontoggle=()=>{if(journal.open)showLog(readings);};
+  notes.append(journal,glossary());
   for(const [h,...paragraphs] of account(assets.reference))notes.append(element('h3',h),...paragraphs.map(p=>element('p',p)));
   const links=element('ul');
   for(const [label,href] of sources){
@@ -158,6 +169,7 @@ export function instruments({viewport,controls,makeButton},actions,assets){
     hops.hidden=!jumpsOpen;notes.hidden=jumpsOpen;
     heading.textContent=jumpsOpen?'快轉到下一站':'飛行手冊';
     if(drawer){
+      journal.open=false;last.textContent='';readings.replaceChildren();
       for(const [t,button] of stationButtons)button.disabled=state.t>=t;
       panel.scrollTop=0;
       close.focus({preventScroll:true});

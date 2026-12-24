@@ -1,6 +1,7 @@
 import * as T from '../../vendor/three.module.js';
 import {clearDeck,deckPlan as deck,stationInterior} from './station-interior.js';
 import skin from './station-style.js';
+import {visit} from './mission-log.js';
 
 // One visit borrows the suspended flight's renderer. The visitor and
 // flight share no controls; a panel only drives its own instrument.
@@ -170,6 +171,7 @@ export function mountStationTour({viewport,view,onExit}){
     if(station!==task){
       room=next;station=task;armed=null;frameRack=false;
       const {name,aim,action}=rooms[task];
+      visit(task,'太空站 · '+name);
       root.dataset.room=room;root.dataset.station=task;
       title.textContent='太空站｜'+rooms[room].name;
       guide.textContent=rooms[room].guide;

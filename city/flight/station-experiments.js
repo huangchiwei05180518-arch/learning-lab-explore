@@ -21,7 +21,7 @@ function observation(root,onSample,photo){
       result:summary,help:'先猜，調高度看弧度，再改時間看地球明暗。'};
   }
   const ui=bench(root,{
-    id:'observation',name:'太空站 · 觀景艙',defaults:{height:400,minute:0},
+    id:'observation',inputsFirst:true,name:'太空站 · 觀景艙',defaults:{height:400,minute:0},
     question:'和離地 400 公里比，地平線有多遠？',picks:['比較近','一樣遠','比較遠'],
     run:photo?'拍照比較':'記下觀測',read,change:onSample,photo,
     compare(a,b){
@@ -118,7 +118,7 @@ const staff={
 };
 function duty(root,id,onSample){
   const unit=staff[id];
-  const ui=bench(root,{...unit,id,name:'太空站 · '+unit.name,change:onSample,
+  const ui=bench(root,{...unit,id,inputsFirst:true,name:'太空站 · '+unit.name,change:onSample,
     read(v){
       const data=unit.read(v);
       return {...data,help:unit.hint,result:data.summary};

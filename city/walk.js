@@ -284,6 +284,11 @@ export function startWalk(canvas, onChange, onLost, {cards=new Map(),onProjectio
       refresh();
     }else equipment.use();
     notify();
+    const point=portEquipment.find(([unit])=>unit.id===key);
+    if(point){
+      const [x]=point[0].local(...spaceCentre.local(place.x,place.z));
+      onStudy(key,useButton,x<-.94?0:x>.94?2:1);
+    }
   }
   useButton?.addEventListener('click',operate);
   const guide=viewer.querySelector('#building-visit');
