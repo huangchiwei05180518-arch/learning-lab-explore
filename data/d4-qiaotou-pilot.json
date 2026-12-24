@@ -836,6 +836,61 @@
       "cover": "assets/card-diagrams/hydrothermal-vent.svg",
       "article": "ecosystem-ocean-story.html#page=habitat-3",
       "articleTitle": "管蟲聚在熱泉旁的海床上"
+    },
+    {
+      "id": "synchronous-rotation",
+      "type": "card",
+      "href": "articles.html?content=card&card=synchronous-rotation#found-card-synchronous-rotation",
+      "name": "同步自轉",
+      "summary": "月球明明會自轉，為什麼總是大致以同一面朝向地球？",
+      "detail": "月球自轉一圈，和繞地球一圈花的時間相同，因此大致以同一面朝向地球。這不是月球不自轉；它一邊繞地球，一邊轉身，像一直面向舞伴的舞者。",
+      "cover": "assets/card-diagrams/synchronous-rotation.svg",
+      "article": "moon-research.html#page=5",
+      "articleTitle": "在月球背面，地球的訊號變弱了"
+    },
+    {
+      "id": "symbiotic-algae",
+      "type": "card",
+      "href": "articles.html?content=card&card=symbiotic-algae#found-card-symbiotic-algae",
+      "name": "共生藻",
+      "summary": "住在珊瑚體內的小小藻類，如何與珊瑚互相幫助？",
+      "detail": "這裡指住在許多造礁珊瑚組織內的微小藻類。藻類利用陽光製造糖，提供珊瑚養分；珊瑚則提供居所與二氧化碳。它們和珊瑚是不同生物，並不是珊瑚自己變成植物。",
+      "cover": "assets/card-diagrams/symbiotic-algae.svg",
+      "article": "ecosystem-coast-story.html#page=concept-2",
+      "articleTitle": "一直泡在水下的淺海，又有另一種挑戰"
+    },
+    {
+      "id": "rhizome",
+      "type": "card",
+      "href": "articles.html?content=card&card=rhizome#found-card-rhizome",
+      "name": "地下莖",
+      "summary": "箭竹一叢變一片，地下的莖是怎麼長的？",
+      "detail": "地下莖是長在土裡的莖。看玉山箭竹的剖面，橫向延伸的莖可在別處冒出新竹稈，細根則從莖附近伸進土裡。沿著地下莖看，就能理解地面上相隔一段距離的竹稈為何能彼此相連。",
+      "cover": "assets/card-diagrams/rhizome.svg",
+      "article": "ecosystem-alpine-story.html#page=concept-2",
+      "articleTitle": "火燒過的山坡，箭竹怎麼長成一片？"
+    },
+    {
+      "id": "organic-detritus",
+      "type": "card",
+      "href": "articles.html?content=card&card=organic-detritus#found-card-organic-detritus",
+      "name": "有機碎屑",
+      "summary": "一片落葉掉進溪裡，怎麼變成其他生物的食物？",
+      "detail": "落葉碎片、動植物的殘骸和排泄物，都可能成為水中的有機碎屑。溪裡的落葉泡軟後，細菌和真菌會在表面生長。有些水生昆蟲會撕碎葉片或吃下附著的微生物，原來留在落葉裡的養分便能沿著食物網傳下去。",
+      "cover": "assets/card-diagrams/organic-detritus.svg",
+      "article": "ecosystem-freshwater-story.html#habitats",
+      "articleTitle": "溪水不只屬於水裡的居民"
+    },
+    {
+      "id": "moonquake",
+      "type": "card",
+      "href": "articles.html?content=card&card=moonquake#found-card-moonquake",
+      "name": "月震",
+      "summary": "月球也會震動。科學家怎麼從地震儀記下的波看出內部的線索？",
+      "detail": "月球岩石發生的震動稱為月震。阿波羅任務留在月面的地震儀，記下震動產生的波。不同材料會讓震波以不同速度前進，遇到分層也可能改變路徑。科學家比較波抵達的時間和記錄下來的波形，就能推估月球內部的分層。",
+      "cover": "assets/card-diagrams/moonquake.svg",
+      "article": "moon.html#page=6",
+      "articleTitle": "不鑽穿月亮，怎麼知道裡面？"
     }
   ]
 }
