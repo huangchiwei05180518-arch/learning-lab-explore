@@ -1,0 +1,72 @@
+name: D5 ribbon independent candidate verification
+on:
+  push:
+    branches: [dot-d5-ribbon-qa-20261224]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: 8a40bb41ac0344e6757e61e30f35cd0f25ac0833
+          persist-credentials: false
+          path: learning-lab-explore
+      - name: Install QA dependencies
+        working-directory: learning-lab-explore
+        run: |
+          npm install --no-save --ignore-scripts playwright
+          sudo apt-get update -qq
+          sudo apt-get install -qq -y fonts-noto-cjk
+      - name: Verify exact candidate through 3 widths
+        run: |
+          python3 -m http.server 8000 >/tmp/d5-http.log 2>&1 &
+          cd learning-lab-explore
+          cat > checks/island/d5-ribbon-qa.mjs <<'JS'
+          import { chromium } from 'playwright';
+          import fs from 'node:fs';
+          import assert from 'node:assert/strict';
+          const base='http://127.0.0.1:8000/learning-lab-explore/';
+          const browser=await chromium.launch({headless:true,executablePath:'/usr/bin/google-chrome',args:['--enable-webgl','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
+          const results=[];fs.mkdirSync('/tmp/d5-ribbon',{recursive:true});
+          for(const width of [1363,390,320]){
+            const ctx=await browser.newContext({viewport:{width,height:width===1363?936:844},hasTouch:width<400,isMobile:width<400});
+            const p=await ctx.newPage(),r={width};const fault=[];p.on('pageerror',e=>fault.push(e.message));
+            try{
+              await p.goto(base+'articles.html?content=experiment&q='+encodeURIComponent('迴帶'),{waitUntil:'domcontentloaded'});
+              const anchor=p.locator('[data-key="experiment:city-museum-ribbon"] h3 a'),aid=await anchor.getAttribute('id');
+              await anchor.click();const dlg=p.locator('dialog.lab-inline-dialog');await dlg.waitFor({state:'visible'});
+              const f=p.frameLocator('.lab-inline-frame');await f.locator('#ribbon-lab-advance:not([hidden])').waitFor({state:'visible',timeout:15000});
+              const btn=f.locator('#ribbon-lab-advance'),status=f.locator('#ribbon-lab-status');
+              await btn.click();await f.getByText(/已繞環身一圈：/).waitFor({state:'visible',timeout:15000});
+              r.one=await status.textContent();await btn.click();await f.getByText(/已繞環身兩圈：/).waitFor({state:'visible',timeout:15000});r.two=await status.textContent();
+              await f.getByText('看結論與來源',{exact:true}).click();
+              await f.getByRole('link',{name:/來源：Wolfram MathWorld/}).waitFor({state:'visible'});
+              r.frameNoOverflow=await f.locator('html').evaluate(e=>e.scrollWidth<=e.clientWidth+1);
+              assert.ok(r.frameNoOverflow);
+              await p.screenshot({path:'/tmp/d5-ribbon/'+width+'-two-rounds.png'});
+              await dlg.getByRole('button',{name:'關閉實驗',exact:true}).click();await dlg.waitFor({state:'hidden'});
+              r.closeFocus=await p.evaluate(id=>document.activeElement?.id===id,aid);assert.ok(r.closeFocus);
+              await anchor.click();await dlg.waitFor({state:'visible'});await p.keyboard.press('Escape');await dlg.waitFor({state:'hidden'});
+              r.escFocus=await p.evaluate(id=>document.activeElement?.id===id,aid);assert.ok(r.escFocus);
+              await p.goto(base+'ribbon-experiment.html',{waitUntil:'domcontentloaded'});
+              const ret=p.getByRole('link',{name:'回島上博物館的《迴帶》',exact:true});await ret.waitFor({state:'visible'});
+              r.pageNoOverflow=await p.locator('html').evaluate(e=>e.scrollWidth<=e.clientWidth+1);assert.ok(r.pageNoOverflow);
+              await ret.click();await p.waitForURL(u=>u.searchParams.get('exhibit')==='museum-ribbon',{timeout:20000});
+              await p.locator('#exhibit[open]').waitFor({state:'visible',timeout:30000});
+              r.museumTitle=await p.locator('#exhibit-title').textContent();assert.ok(r.museumTitle.includes('迴帶'));
+              await p.screenshot({path:'/tmp/d5-ribbon/'+width+'-museum-return.png'});r.status='PASS';
+            }catch(e){r.status='FAIL';r.error=String(e);try{await p.screenshot({path:'/tmp/d5-ribbon/'+width+'-failure.png'})}catch{}}
+            r.fault=fault;results.push(r);console.log(JSON.stringify(r));await ctx.close();
+          }
+          await browser.close();fs.writeFileSync('/tmp/d5-ribbon/results.json',JSON.stringify(results,null,2));if(results.some(r=>r.status!=='PASS'))process.exitCode=1;
+          JS
+          node checks/island/d5-ribbon-qa.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: d5-ribbon-three-widths
+          path: /tmp/d5-ribbon
+          retention-days: 3
