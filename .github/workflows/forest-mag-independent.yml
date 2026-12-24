@@ -26,7 +26,7 @@ jobs:
           persist-credentials: false
       - uses: actions/checkout@v4
         with:
-          ref: a8fa51afeb939c02033eaed12f40990e618db9cd
+          ref: 3b75b5cd1069d26aa8600f7a9158c7facc7fdcd9
           sparse-checkout: checks/island/forest-mag-independent.mjs
           sparse-checkout-cone-mode: false
           path: qa-harness
