@@ -355,6 +355,42 @@
       "href": "ecosystem-lake.html",
       "thumb": "assets/search-thumbs/lake-ai-shore-preview.webp",
       "homeFallback": false
+    },
+    {
+      "id": "ecosystem-estuary",
+      "name": "河口探索",
+      "summary": "觀察泥灘、紅樹林與潮汐中的生物。",
+      "cover": "assets/estuary-ai-mudflat-preview.webp",
+      "href": "ecosystem-estuary.html",
+      "thumb": "assets/search-thumbs/estuary-ai-mudflat-preview.webp",
+      "homeFallback": true
+    },
+    {
+      "id": "ecosystem-dune",
+      "name": "草坡與沙丘",
+      "summary": "觀察植物如何在風吹的草坡與鬆沙中生長。",
+      "cover": "assets/dune-ai-habitat.webp",
+      "href": "ecosystem-dune.html",
+      "thumb": "assets/search-thumbs/dune-ai-habitat.webp",
+      "homeFallback": false
+    },
+    {
+      "id": "ecosystem-coast",
+      "name": "岩岸潮間帶",
+      "summary": "從潮池岩面找藤壺、石蓴與笠螺。",
+      "cover": "assets/shore-v148-rock-460.webp",
+      "href": "ecosystem-coast.html",
+      "thumb": null,
+      "homeFallback": false
+    },
+    {
+      "id": "ecosystem-nearshore",
+      "name": "近岸淺海",
+      "summary": "沿同一段礁坡比較珊瑚的附著面、海膽的岩縫和礁魚活動的水域。",
+      "cover": "assets/search-thumbs/nearshore-realistic-cover.webp",
+      "href": "ecosystem-nearshore.html",
+      "thumb": null,
+      "homeFallback": false
     }
   ]
 }
