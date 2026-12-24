@@ -1,0 +1,40 @@
+name: Independent mixed five photo formal spot
+on:
+  push:
+    branches: [dot-d4-mixed-five-photo-formal-spot-20261224]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 7a4c0dcb9c39336d1a6e4c81cf48a00caea04ba3
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: 7e64b5a64fabbaa1982b5925bc88421cde65038d
+          persist-credentials: false
+          sparse-checkout: checks/island/d4-mixed-five-photo-formal-spot.mjs
+          sparse-checkout-cone-mode: false
+          path: qa-harness
+      - name: Public HTTP exact
+        run: |
+          for f in unified-search-data.js knowledge-card-data.js unified-search.js articles.html ecosystem-ocean-story.html article-card-return.js; do
+            curl -fsSL "https://huangchiwei05180518-arch.github.io/learning-lab-explore/$f?qa=7a4c0dcb" -o /tmp/qa-file
+            cmp "$f" /tmp/qa-file
+            echo "EXACT $f $(git hash-object /tmp/qa-file)"
+          done
+          node -e "const v=require('node:vm'),f=require('node:fs'),a=v.runInNewContext(f.readFileSync('knowledge-card-data.js','utf8')+';knowledgeCardRecords').find(x=>x.id==='diatoms');if(Object.keys(a.photo).length!==8||Object.keys(a.comparisonPhoto).length!==8||a.photo.source===a.comparisonPhoto.source||a.photo.path===a.comparisonPhoto.path)process.exit(1); console.log('EXACT diatoms original two independent photos 8+8')"
+      - name: Real mobile public spot
+        run: |
+          npm install --no-save playwright
+          npx playwright install chromium --with-deps
+          QA_WIDTH=390 node qa-harness/checks/island/d4-mixed-five-photo-formal-spot.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: formal-mixed-five-photo-spot
+          path: out/
