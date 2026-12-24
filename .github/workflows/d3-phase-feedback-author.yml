@@ -19,7 +19,7 @@ jobs:
           persist-credentials: false
       - uses: actions/checkout@v4
         with:
-          ref: 7c118c9d27fa5d5b8bb399196127b473ae432100
+          ref: 729a86aebee3a5d39b136a7fb56602da1169a080
           sparse-checkout: checks/island/d3-phase-feedback-author.mjs
           sparse-checkout-cone-mode: false
           path: qa-harness
