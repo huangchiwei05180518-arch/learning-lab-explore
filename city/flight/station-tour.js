@@ -108,6 +108,7 @@ export function mountStationTour({viewport,view,onExit}) {
     }catch(e){if(!closed&&serial===req)inner.textContent='實驗暫時無法載入，請關閉後再試；你仍可繼續參觀。';}
   }
   function fallback(){
+    root.setAttribute('aria-label','太空站文字備援');
     root.style.background='#152f42';overlay.style.pointerEvents='none';title.textContent='太空站｜文字備援';
     hint.textContent='3D 暫無法顯示：從對接口沿主走廊前進，到觀景艙；右側是微重力實驗艙。以下是文字備援與可操作的兩個實驗，不是 3D 參觀。';
     moveLayout.disconnect();
