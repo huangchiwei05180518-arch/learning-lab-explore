@@ -1,0 +1,72 @@
+name: D4 second eight photo primary independent QA
+on:
+  push:
+    branches: ['dot-d4-quantum-second-eight-independent-20261224']
+permissions:
+  contents: read
+jobs:
+  node:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: dfaf665ecd3c5f0d981c886eee11415c5459d7be
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: 6a9f9f3a7212bd4d036060d4830f633fca5da4c7
+          persist-credentials: false
+          sparse-checkout: checks/island/d4-quantum-second-independent.cjs
+          sparse-checkout-cone-mode: false
+          path: qa-harness
+      - uses: actions/checkout@v4
+        with:
+          ref: 7b8be6853839ef03142895b5d5afb9f4dacefa5c
+          persist-credentials: false
+          sparse-checkout: data/d4-qiaotou-pilot.json
+          sparse-checkout-cone-mode: false
+          path: qa-old
+      - run: |
+          node tools/generate-d4-qiaotou-pilot.cjs --check
+          node tools/generate-d4-qiaotou-pilot.cjs --selftest
+          node tools/generate-d4-qiaotou-pilot.cjs
+          git diff --exit-code
+          node tools/generate-d4-qiaotou-pilot.cjs
+          git diff --exit-code
+          node qa-harness/checks/island/d4-quantum-second-independent.cjs
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        width: [1363,390,320]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: dfaf665ecd3c5f0d981c886eee11415c5459d7be
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: 6a9f9f3a7212bd4d036060d4830f633fca5da4c7
+          persist-credentials: false
+          sparse-checkout: checks/island/d4-quantum-second-browser.mjs
+          sparse-checkout-cone-mode: false
+          path: qa-harness
+      - run: |
+          npm install --prefix "$RUNNER_TEMP/route-qa" --no-save playwright@1.55.0
+          python3 -m pip install --break-system-packages playwright==1.55.0
+          ln -s "$RUNNER_TEMP/route-qa/node_modules" "$GITHUB_WORKSPACE/node_modules"
+      - run: |
+          python3 -c "import runpy,http.server; src=runpy.run_path('checks/island/browser.py'); http.server.ThreadingHTTPServer(('127.0.0.1',8766),src['LocalPages']).serve_forever()" >/tmp/route-server.log 2>&1 &
+          trap 'kill $! || true' EXIT
+          for n in $(seq 1 10); do curl -fsS http://127.0.0.1:8766/learning-lab-explore/articles.html >/dev/null && break; sleep 1; done
+          export CHROMIUM_PATH="$(command -v google-chrome || command -v chromium)"
+          export QA_WIDTH=${{ matrix.width }}
+          node qa-harness/checks/island/d4-quantum-second-browser.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: quantum-second-${{ matrix.width }}
+          path: out/
