@@ -1,0 +1,50 @@
+name: Independent shorebirds graphic QA
+on:
+  push:
+    branches: ['dot-shorebirds-graphic-independent-20261224']
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    strategy:
+      fail-fast: false
+      matrix:
+        width: [1363,390,320]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 5808ee04855ad4bbf10103aa738991c4a6251b32
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: 54a7a1ff8a63736e1596bebfe84839d94161a0cb
+          sparse-checkout: ecosystem-estuary-shorebirds.html
+          sparse-checkout-cone-mode: false
+          path: qa-old
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: 43f2c7fc47e54861f6d0e5b00d351544d41c7b87
+          sparse-checkout: checks/island/shorebirds-graphic-independent.mjs
+          sparse-checkout-cone-mode: false
+          path: qa-harness
+          persist-credentials: false
+      - run: |
+          sudo apt-get update -qq && sudo apt-get install -y fonts-noto-cjk
+          npm install --prefix "$RUNNER_TEMP/route-qa" --no-save playwright@1.55.0
+          python3 -m pip install --break-system-packages playwright==1.55.0
+          ln -s "$RUNNER_TEMP/route-qa/node_modules" "$GITHUB_WORKSPACE/node_modules"
+          export CHROMIUM_PATH="$(command -v google-chrome || command -v chromium)"
+          test -x "$CHROMIUM_PATH"
+          python3 -c "import runpy,http.server; src=runpy.run_path('checks/island/browser.py'); http.server.ThreadingHTTPServer(('127.0.0.1',8766),src['LocalPages']).serve_forever()" >/tmp/route-server.log 2>&1 &
+          trap 'kill $! || true' EXIT
+          for n in $(seq 1 10); do curl -fsS http://127.0.0.1:8766/learning-lab-explore/ecosystem-estuary-shorebirds.html >/dev/null && break; sleep 1; done
+          export QA_WIDTH=${{ matrix.width }}
+          node qa-harness/checks/island/shorebirds-graphic-independent.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: shorebirds-independent-${{ matrix.width }}
+          path: out/
