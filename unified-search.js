@@ -498,13 +498,16 @@ function legacyArticleReturn(cardId){
 }
 function makeInlineCard(item,resultId){
  const r=cardRecords.get(item.id);
+ // These three existing covers intentionally use the diagram, not the photo.
+ // Keep the original searchable SVG first and offer the actual credited photo in the supplement.
+ const diagramFirst=['lunar-mare','intertidal-zone','stolon'].includes(item.id)&&r.photo&&r.diagram&&item.src===r.diagram.path;
  const panel=el('section','inline-card-panel');panel.id='inline-card-'+item.id;
  panel.setAttribute('aria-labelledby',panel.id+'-title');
  const head=el('div','inline-card-head'),title=el('h3',null,item.name),close=el('button',null,'收起');
  title.id=panel.id+'-title';close.type='button';close.dataset.closeCard=item.id;head.append(title,close);
  const media=el('div','inline-card-media');
  if(item.src){
-  appendPreview(item,media,el('div')).alt=(r.photo??r.diagram)?.alt||item.name;
+  appendPreview(item,media,el('div')).alt=(diagramFirst?r.diagram:r.photo??r.diagram)?.alt||item.name;
  }
  const body=el('div','inline-card-reading');body.tabIndex=0;body.setAttribute('role','region');body.setAttribute('aria-label',item.name+'：內文可上下捲動');
  if(r.latin)body.append(el('i',null,r.latin));
@@ -525,9 +528,9 @@ function makeInlineCard(item,resultId){
  }
  const extra=el('details','inline-card-extra');extra.append(el('summary',null,'補充資料'));
  if(r.photo?.photoNote)extra.append(el('p',null,r.photo.photoNote));
- for(const p of [r.photo&&r.diagram ? r.diagram:null,r.comparisonPhoto].filter(Boolean)){
+ for(const p of [r.photo&&r.diagram ? (diagramFirst?r.photo:r.diagram):null,r.comparisonPhoto].filter(Boolean)){
   const figure=el('figure','inline-card-extra-figure'),pic=el('img');pic.src=p.path;pic.alt=p.alt;pic.loading='lazy';figure.append(pic);
-  if(p.source){const cap=el('figcaption'); cap.append(route(el('a',null,p.credit+'／原圖'),p.source));if(p.license)cap.append(' · ',route(el('a',null,p.licenseLabel||'授權'),p.license));figure.append(cap);}
+  if(p.source){const cap=el('figcaption'); if(diagramFirst&&p===r.photo)cap.append('實拍 ');cap.append(route(el('a',null,p.credit+'／原圖'),p.source));if(p.license)cap.append(' · ',route(el('a',null,p.licenseLabel||'授權'),p.license));figure.append(cap);}
   extra.append(figure);
  }
  if(typeof ecologyCardArticles!=='undefined'){

@@ -935,6 +935,204 @@
       "cover": "assets/human/card-villi.webp",
       "article": "human-digestion.html#small-intestine",
       "articleTitle": "養分怎麼離開小腸？"
+    },
+    {
+      "id": "pesticide-resistance",
+      "type": "card",
+      "href": "articles.html?content=card&card=pesticide-resistance#found-card-pesticide-resistance",
+      "name": "抗藥性",
+      "summary": "害蟲族群的抗藥性，如何讓同樣的藥逐漸失去效果？",
+      "detail": "原本能控制害蟲的藥，後來效果變差，可能是族群對它變得較不敏感。原先較能耐受的個體容易存活並留下後代；這不是每一隻蟲都因為「練習吃藥」而變強。",
+      "cover": "assets/card-diagrams/pesticide-resistance.svg",
+      "article": "pesticide.html#page=4",
+      "articleTitle": "為什麼同樣的藥，後來可能不靈了？"
+    },
+    {
+      "id": "ipm",
+      "type": "card",
+      "href": "articles.html?content=card&card=ipm#found-card-ipm",
+      "name": "整合性有害生物管理",
+      "summary": "除了噴藥，還能怎麼處理田裡的害蟲？",
+      "detail": "先認清問題、持續觀察，再搭配栽培調整、物理阻隔、天敵與必要的藥劑，最後回頭確認效果。IPM 是一套判斷與管理方法，不是某一瓶藥，也不等於保證完全不用農藥。",
+      "cover": "assets/card-diagrams/ipm.svg",
+      "article": "pesticide.html#page=5",
+      "articleTitle": "防治害蟲，不只靠農藥。"
+    },
+    {
+      "id": "bt",
+      "type": "card",
+      "href": "articles.html?content=card&card=bt#found-card-bt",
+      "name": "蘇力菌",
+      "summary": "土壤裡的細菌，如何成為防治特定昆蟲的幫手？",
+      "detail": "一類可在土壤中找到的細菌，某些菌株產生的蛋白被敏感昆蟲幼蟲吃下後，會破壞腸道功能。不同菌株的防治對象不同，不能把所有 Bt 製劑當成同一種藥；天然來源也不等於完全無害。這裡談的是農藥製劑，不是 Bt 基改作物。",
+      "cover": "assets/card-diagrams/bt.svg",
+      "article": "pesticide.html#page=2",
+      "articleTitle": "有些農藥，來自細菌"
+    },
+    {
+      "id": "pesticide-fate",
+      "type": "card",
+      "href": "articles.html?content=card&card=pesticide-fate#found-card-pesticide-fate",
+      "name": "農藥環境流布",
+      "summary": "農藥噴下去之後，會移往哪裡，又如何分解？",
+      "detail": "追問農藥施用後「去了哪裡、變成什麼」：可能進入空氣、土壤或水體，被生物吸收，也可能受日光、水或微生物作用而分解。路徑與快慢取決於成分及環境，不能假設噴下去的藥都留在原處，或很快全部消失。",
+      "cover": "assets/card-diagrams/pesticide-fate.svg",
+      "article": "pesticide.html#page=6",
+      "articleTitle": "噴上去以後，農藥去了哪裡？"
+    },
+    {
+      "id": "pesticide-selectivity",
+      "type": "card",
+      "href": "articles.html?content=card&card=pesticide-selectivity#found-card-pesticide-selectivity",
+      "name": "選擇性",
+      "summary": "同一種農藥，為何對不同生物的影響不一樣？",
+      "detail": "在農藥的討論裡，指對不同生物的作用並不相同，可能對某些防治對象特別有效。以蘇力菌為例，不同菌株針對的昆蟲類群不同。「有選擇性」不等於對所有非目標生物都完全無害。",
+      "cover": "assets/card-diagrams/pesticide-selectivity.svg",
+      "article": "pesticide.html#page=2",
+      "articleTitle": "有些農藥，來自細菌"
+    },
+    {
+      "id": "preharvest-interval",
+      "type": "card",
+      "href": "articles.html?content=card&card=preharvest-interval#found-card-preharvest-interval",
+      "name": "安全採收期",
+      "summary": "最後一次施藥到採收，中間的時間要從哪裡算？",
+      "detail": "安全採收期是最後一次施藥到採收之間，按農藥核准用法須間隔的時間。看標示時先核對作物和產品，再從最後一次施藥往後算；若又施藥，就以新的最後施藥日為準。用量、次數等其他標示規定也要一起遵守。",
+      "cover": "assets/card-diagrams/preharvest-interval.svg",
+      "article": "pesticide.html#page=6",
+      "articleTitle": "噴上去以後，農藥去了哪裡？"
+    },
+    {
+      "id": "pesticide-mrl",
+      "type": "card",
+      "href": "articles.html?content=card&card=pesticide-mrl#found-card-pesticide-mrl",
+      "name": "農藥殘留容許量",
+      "summary": "檢驗單上寫了「檢出」，要看哪兩個數字才知道有沒有超標？",
+      "detail": "殘留容許量是某項農產品上特定農藥殘留的法定上限。讀報告時，先核對作物與農藥名稱，再確認檢驗值和容許量的單位相同，才比較兩個數字。卡上的數字全是虛構的，只用來練習讀法；實際判讀要查對適用的法規。",
+      "cover": "assets/card-diagrams/pesticide-mrl.svg",
+      "article": "pesticide.html#page=7",
+      "articleTitle": "留下多少，和吃進多少，是兩件事"
+    },
+    {
+      "id": "lunar-mare",
+      "type": "card",
+      "href": "articles.html?content=card&card=lunar-mare#found-card-lunar-mare",
+      "name": "月海",
+      "summary": "滿月照片上的灰斑，是陰影還是月面地形？",
+      "detail": "月海是古老熔岩冷卻後留下的大片暗色平原，不是海水。看滿月照時，先找雨海那片仍較暗的平原，再找第谷撞擊坑向外放射的亮紋。月海是月面地形；月相改變的是我們看得見的受光範圍。",
+      "cover": "assets/card-diagrams/lunar-mare.svg",
+      "article": "moon.html#observe",
+      "articleTitle": "月海與撞擊坑，長什麼樣？"
+    },
+    {
+      "id": "intertidal-zone",
+      "type": "card",
+      "href": "articles.html?content=card&card=intertidal-zone#found-card-intertidal-zone",
+      "name": "潮間帶",
+      "summary": "一下被海水淹沒、一下露出水面，生物如何在這裡生活？",
+      "detail": "海岸上介於高潮與低潮水位之間的區域，隨潮水漲退而反覆浸水、露出。它不只在岩石海岸，也可以是沙灘或泥灘；住在這裡的生物得面對乾濕與波浪等條件變化。",
+      "cover": "assets/card-diagrams/intertidal-zone.svg",
+      "article": "ecosystem-coast-story.html#page=start",
+      "articleTitle": "退潮之後，黏在岩石上的生物怎麼撐過去？"
+    },
+    {
+      "id": "stolon",
+      "type": "card",
+      "href": "articles.html?content=card&card=stolon#found-card-stolon",
+      "name": "匍匐莖",
+      "summary": "一條貼地伸展的莖，如何讓植物向外擴展？",
+      "detail": "沿著地面橫向伸展的莖，能在「節」的位置長出根或新芽，讓植物向外擴展。它是莖，不是躺在地上的根。文章中的馬鞍藤，就用貼地伸長、沿途扎根的方式，在多個位置抓住沙地。",
+      "cover": "assets/card-diagrams/stolon.svg",
+      "article": "ecosystem-dune-story.html#page=concept-1",
+      "articleTitle": "馬鞍藤怎麼抓住鬆沙？"
+    },
+    {
+      "id": "bamboo",
+      "type": "card",
+      "href": "articles.html?content=card&card=bamboo#found-card-bamboo",
+      "name": "玉山箭竹",
+      "summary": "高山草坡上成片的竹叢，如何從葉片認出玉山箭竹？",
+      "detail": "在高山草坡可成片生長，也見於森林中；細長葉片是辨識線索之一。 林業研究在太平溪溪源的水鹿排遺中辨認出玉山箭竹，它是該高海拔樣區的主要食草之一。",
+      "cover": "assets/eco-bamboo.webp",
+      "article": "ecosystem-alpine-story.html#habitats",
+      "articleTitle": "高山：為什麼有些山坡只見箭竹？"
+    },
+    {
+      "id": "bird",
+      "type": "card",
+      "href": "articles.html?content=card&card=bird#found-card-bird",
+      "name": "金翼白眉",
+      "summary": "金黃色翅斑與白色眉紋，是認識這隻高山鳥的線索。",
+      "detail": "高山灌叢和林緣可見的鳥。留意翅膀金黃色斑塊與臉側白紋。 牠常在林下找無脊椎動物，也會啄食植物果實。",
+      "cover": "assets/eco-alpine-bird.webp",
+      "article": "ecosystem-alpine-story.html#page=alpine-bird",
+      "articleTitle": "高山：金翼白眉怎麼認？"
+    },
+    {
+      "id": "epiphyte",
+      "type": "card",
+      "href": "articles.html?content=card&card=epiphyte#found-card-epiphyte",
+      "name": "附生",
+      "summary": "鳥巢蕨長在樹上，水分和養分從哪裡來？",
+      "detail": "有些植物會長在其他植物身上，借樹幹或枝條支撐自己，這種方式叫附生。像鳥巢蕨這類附生植物並不直接從支撐它的樹抽取養分。葉叢可接住雨水和落葉，落葉分解後也能提供養分。",
+      "cover": "assets/forest-dorrigo-epiphyte-454.webp",
+      "article": "ecosystem-forest-story-scroll.html#story-forest-lives",
+      "articleTitle": "樹幹與樹梢，還有哪些生活空間？"
+    },
+    {
+      "id": "turbidity",
+      "type": "card",
+      "href": "articles.html?content=card&card=turbidity#found-card-turbidity",
+      "name": "濁度",
+      "summary": "同樣是水，為什麼有一瓶看不清後面的背景？",
+      "detail": "濁度用來描述水的混濁程度。泥沙、微小藻類等物質會讓光散射，背景就比較難看清。儀器可以照一束光進水樣，測量散射光來比較濁度。只靠濁度，無法判斷水裡有哪些物質。",
+      "cover": "assets/freshwater-turbidity-usgs.jpg",
+      "article": "ecosystem-freshwater-story.html#page=concept-2",
+      "articleTitle": "離開急流，光又成了問題"
+    },
+    {
+      "id": "barnacle-cirri",
+      "type": "card",
+      "href": "articles.html?content=card&card=barnacle-cirri#found-card-barnacle-cirri",
+      "name": "蔓足",
+      "summary": "藤壺黏在岩石上，怎麼把水裡的食物送到嘴邊？",
+      "detail": "藤壺用蔓足從水中攔下食物。這些附肢張開時像小羽扇，會反覆伸出、收回，把攔到的食物帶到嘴邊。看照片時，可以從殼口找伸向水中的羽狀構造。",
+      "cover": "assets/coast-barnacle-patagonia.webp",
+      "article": "ecosystem-coast-story.html#page=concept-1",
+      "articleTitle": "能附著，也得能等海水回來"
+    },
+    {
+      "id": "tide-pool",
+      "type": "card",
+      "href": "articles.html?content=card&card=tide-pool#found-card-tide-pool",
+      "name": "潮池",
+      "summary": "退潮後，先找哪一處還蓄著海水。",
+      "detail": "潮池是退潮後留在岩岸凹處的一池海水。看照片，找出積水的邊界，再比旁邊已露出的岩面。這張照片能讓你區分有水和沒水的位置，但看不出水留了多久；要知道何時再接上外海，得比較不同潮位的同一處。",
+      "cover": "assets/eco-shore-pools.webp",
+      "article": "ecosystem-coast-story.html#habitats",
+      "articleTitle": "海水退了，哪裡還留著水？"
+    },
+    {
+      "id": "cattail",
+      "type": "card",
+      "href": "articles.html?content=card&card=cattail#found-card-cattail",
+      "name": "香蒲",
+      "summary": "從哪裡看得出香蒲的葉露出水面？",
+      "detail": "香蒲是多年生水生草本，細長的葉從淺水或濕泥裡挺出水面。照片的棕色圓柱是雌花序。開花時，上方的雄花序和下方的雌花序相接。水燭的兩段花序之間會露出一小截花莖。八德埤塘曾記錄紅冠水雞折彎香蒲屬植物的葉來遮巢，那叢植物仍缺能辨認到種的花序紀錄。",
+      "cover": "assets/lake-cattail.jpg",
+      "article": "ecosystem-freshwater-story.html#page=habitat-2",
+      "articleTitle": "在湖岸，再找一次光"
+    },
+    {
+      "id": "formosan-landlocked-salmon",
+      "type": "card",
+      "href": "articles.html?content=card&card=formosan-landlocked-salmon#found-card-formosan-landlocked-salmon",
+      "name": "櫻花鉤吻鮭",
+      "summary": "先看溪岸的樹蔭，再找水裡的鮭魚。",
+      "detail": "櫻花鉤吻鮭一生留在淡水。看場景時，先找岸邊樹冠遮住哪一段溪水，再看溪石、深潭和魚所在的位置。樹蔭能減少溪水受日照，但只看畫面不能讀出水溫或溶氧。文章比較築巢、魚卵孵化和養殖管理用到的不同證據。",
+      "cover": "assets/eco-stream-salmon.webp",
+      "article": "ecosystem-freshwater-story.html#habitats",
+      "articleTitle": "溪水不只屬於水裡的居民"
     }
   ]
 }
