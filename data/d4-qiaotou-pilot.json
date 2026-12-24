@@ -1,8 +1,37 @@
 {
-  "migration": "新建的 D4 單一來源遷移試點；不是恢復舊 build-content-catalog.py。只管理此實驗的四個顯示欄位。難度與分鐘無已核資料，不填。",
-  "id": "qiaotou-sugar-press",
-  "name": "橋仔頭糖廠｜甘蔗怎麼出汁",
-  "summary": "試壓一束甘蔗，看蔗汁流入下方的槽裡、蔗渣從右邊排出。",
-  "cover": "assets/qiaotou-sugar-press.webp",
-  "href": "qiaotou-experiment.html"
+  "migration": "新建 D4 單一來源遷移清單。沿用原試點 URL，並非恢復舊 build-content-catalog.py。只有已核實四個顯示欄位，homeFallback 表示既有首頁備援，難度與分鐘無已核資料，不填。",
+  "records": [
+    {
+      "id": "qiaotou-sugar-press",
+      "name": "橋仔頭糖廠｜甘蔗怎麼出汁",
+      "summary": "試壓一束甘蔗，看蔗汁流入下方的槽裡、蔗渣從右邊排出。",
+      "cover": "assets/qiaotou-sugar-press.webp",
+      "href": "qiaotou-experiment.html",
+      "homeFallback": true
+    },
+    {
+      "id": "city-museum-ribbon",
+      "name": "《迴帶》｜沿一條扭轉帶的邊走",
+      "summary": "這條帶子扭半圈接起來，只有一條邊（莫比烏斯帶）。讓標記沿著雕塑的邊走兩圈，比較兩次停下的位置。",
+      "cover": "city/ribbon.webp",
+      "href": "ribbon-experiment.html",
+      "homeFallback": true
+    },
+    {
+      "id": "city-museum-shadow",
+      "name": "皮影小試驗｜移動影偶看影子大小",
+      "summary": "固定燈和幕的位置，改變影偶離燈距離，量一量幕上的影子。",
+      "cover": "assets/city-museum-shadow.webp",
+      "href": "shadow-experiment.html",
+      "homeFallback": true
+    },
+    {
+      "id": "city-power-five-stations",
+      "name": "點亮一盞燈｜電力五站",
+      "summary": "操作 3D 電力教具，跟著發電、輸電、變電、配電，一步步點亮燈具。",
+      "cover": "assets/city-power-five-stations.webp",
+      "href": "power-experiment.html",
+      "homeFallback": false
+    }
+  ]
 }
