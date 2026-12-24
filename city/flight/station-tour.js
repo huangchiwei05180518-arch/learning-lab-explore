@@ -34,18 +34,43 @@ export function mountStationTour({viewport,view,onExit}) {
   // Keep every control at a stable position throughout movement, including
   // when a hotspot becomes available. An activated pointer must start on
   // this button, never on a movement key that was released after arrival.
-  let interactionArmed=false;
+  let interactionArmed=false,lookArmed=false;
   const interact=button('查看艙內設備',e=>{
     const allowed=!interact.disabled&&!held.size&&(e.detail===0||interactionArmed);
     interactionArmed=false;
     if(allowed)inspect();
   });
-  interact.style.cssText+=';flex:1 0 100%;max-width:100%;visibility:hidden;pointer-events:none';
+  const rowButton=';flex:1 1 0;min-width:0;height:44px;box-sizing:border-box;white-space:normal;line-height:1.15;padding:5px 6px;font-size:13px;visibility:hidden;pointer-events:none';
+  interact.style.cssText+=rowButton;
   interact.disabled=true;
   interact.addEventListener('pointerdown',e=>{
+    lookArmed=false;
     interactionArmed=!interact.disabled&&!held.size&&e.isPrimary&&e.button===0;
   },{signal});
   interact.addEventListener('pointercancel',()=>interactionArmed=false,{signal});
+  const lookEquipment=button('看向設備',e=>{
+    const allowed=!lookEquipment.disabled&&!held.size&&!experimentOpen&&(e.detail===0||lookArmed);
+    lookArmed=false;
+    if(!allowed||active!=='microgravity')return;
+    // Voluntary camera orientation: target the existing central rack.
+    // The eye's position and collision region remain exactly as before.
+    const dx=6.45-x,dz=-1.35-z,dy=1.35-1.55;
+    yaw=Math.atan2(-dx,-dz);
+    pitch=Math.atan2(dy,Math.hypot(dx,dz));
+    root.focus({preventScroll:true});
+  });
+  lookEquipment.id='station-look-equipment';
+  lookEquipment.style.cssText+=rowButton;
+  lookEquipment.disabled=true;
+  lookEquipment.addEventListener('pointerdown',e=>{
+    interactionArmed=false;
+    lookArmed=!lookEquipment.disabled&&!held.size&&!experimentOpen&&e.isPrimary&&e.button===0;
+  },{signal});
+  lookEquipment.addEventListener('pointercancel',()=>lookArmed=false,{signal});
+  const roomActions=document.createElement('div');
+  roomActions.className='station-room-actions';
+  roomActions.style.cssText='width:min(100%,420px);display:flex;gap:6px;justify-content:center;align-items:center;min-height:44px';
+  roomActions.append(interact,lookEquipment);
   const movement=document.createElement('div');movement.className='station-movement';
   movement.style.cssText='width:min(100%,320px);display:grid;grid-template-columns:repeat(3,minmax(44px,1fr));gap:6px';
   const moveLayout=new ResizeObserver(()=>{
@@ -183,9 +208,9 @@ export function mountStationTour({viewport,view,onExit}) {
       camera.position.set(x,1.55,z);camera.rotation.set(pitch,yaw,0,'YXZ');
       const next=places.find(p=>p.near(x,z));
       active=next?.kind||'';title.textContent='太空站｜'+(next?.title||'主走廊');
-      const copy=next?(next.kind==='microgravity'?'已抵達微重力艙，向右側轉頭查看設備，或操作下方實驗。':'已抵達觀景艙，可操作下方實驗。'):corridorGuide;
+      const copy=next?(next.kind==='microgravity'?'已抵達微重力艙，可選「看向設備」或自由轉頭，再操作實驗。':'已抵達觀景艙，可操作下方實驗。'):corridorGuide;
       if(guide.textContent!==copy)guide.textContent=copy;
-            const ready=!!next;
+      const ready=!!next;
       if(interact.disabled===ready){
         interact.disabled=!ready;
         interact.style.visibility=ready?'visible':'hidden';
@@ -193,17 +218,25 @@ export function mountStationTour({viewport,view,onExit}) {
         interactionArmed=false;
       }
       if(next)interact.textContent='操作'+next.title+'實驗';
+      const canLook=next?.kind==='microgravity'&&!experimentOpen;
+      if(lookEquipment.disabled===canLook){
+        lookEquipment.disabled=!canLook;
+        lookEquipment.style.visibility=canLook?'visible':'hidden';
+        lookEquipment.style.pointerEvents=canLook?'auto':'none';
+        lookArmed=false;
+      }
       root.dataset.position=[x.toFixed(2),z.toFixed(2)].join(',');root.dataset.room=active||'corridor';
+      root.dataset.yaw=yaw.toFixed(4);root.dataset.pitch=pitch.toFixed(4);
       renderer.setRenderTarget(null);renderer.clear(true,true,false);renderer.render(scene,camera);
       raf=requestAnimationFrame(tick);
     }
     for(const [label,key] of [['↑','w'],['↓','s'],['←','a'],['→','d'],['↶','q'],['↷','e']]){
       const b=button(label,e=>{e.preventDefault();e.stopPropagation();});b.setAttribute('aria-label',({w:'前進',s:'後退',a:'向左走',d:'向右走',q:'向左轉',e:'向右轉'})[key]);
-      b.addEventListener('pointerdown',e=>{if(experimentOpen)return;e.preventDefault();interactionArmed=false;b.setPointerCapture(e.pointerId);held.add(key);},{signal});
+      b.addEventListener('pointerdown',e=>{if(experimentOpen)return;e.preventDefault();interactionArmed=lookArmed=false;b.setPointerCapture(e.pointerId);held.add(key);},{signal});
       for(const name of ['pointerup','pointercancel','lostpointercapture'])b.addEventListener(name,()=>held.delete(key),{signal});
       movement.append(b);
     }
-    lower.append(movement,interact);
+    lower.append(movement,roomActions);
     const keys=new Set(['w','a','s','d','q','e','arrowup','arrowdown','arrowleft','arrowright']);
     root.addEventListener('keydown',e=>{
       if(e.key==='Escape'){e.preventDefault();e.stopPropagation();if(experimentOpen){clearCard();root.focus({preventScroll:true});}else onExit();return;}
