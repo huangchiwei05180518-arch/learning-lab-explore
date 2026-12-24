@@ -9,7 +9,7 @@
 // publication. Unmigrated records, metadata and routes are left untouched.
 const fs = require('node:fs');
 const path = require('node:path');
-const paths = ['content-catalog.js','unified-search-data.js','index.html','knowledge-article-index.js','mountain-bands-data.js','explore.html','concept-diagram-data.js','concept-probability-density.html','concept-expectation-value.html'];
+const paths = ['content-catalog.js','unified-search-data.js','index.html','knowledge-article-index.js','mountain-bands-data.js','explore.html','concept-diagram-data.js','concept-probability-density.html','concept-expectation-value.html','knowledge-card-data.js'];
 const fields = ['name','summary','cover','href'];
 function one(text, regex, label) {
   const matches = Array.from(text.matchAll(regex));
@@ -20,7 +20,7 @@ function records(source) {
   if(typeof source.migration !== 'string' || !source.migration.trim()) throw new Error('Missing migration description');
   let rows;
   if (Array.isArray(source.records)) {
-    if (!['migration,records','articles,migration,records','migration,records,scenes','articles,migration,records,scenes','guides,migration,records','articles,guides,migration,records','guides,migration,records,scenes','articles,guides,migration,records,scenes'].includes(Object.keys(source).filter(k=>k!=='mathConcepts').sort().join())) throw new Error('Unexpected source fields');
+    if (!['migration,records','articles,migration,records','migration,records,scenes','articles,migration,records,scenes','guides,migration,records','articles,guides,migration,records','guides,migration,records,scenes','articles,guides,migration,records,scenes'].includes(Object.keys(source).filter(k=>!['mathConcepts','cardDisplays'].includes(k)).sort().join())) throw new Error('Unexpected source fields');
     rows=source.records;
   } else {
     // Compatible with the original, one-record source.
@@ -530,13 +530,95 @@ function testMath(row,source,first){
   }
 }
 
+
+// Existing card records provide the reader/interactive library; search
+// repeats the same name, teaser, detail and diagram. BIA is deliberately
+// a concept entry, not an additional card result. Only BIA repeats alt in
+// the concept diagram map; the wafer card's own alt stays unchanged.
+const cardDisplayTypes={'bioelectrical-impedance':'concept','wafer-loading':'card'};
+function cardDisplayRecords(source){
+  const rows=source.cardDisplays??[];
+  if(!Array.isArray(rows)||new Set(rows.map(r=>r.id)).size!==rows.length)throw new Error('Invalid card display records');
+  for(const row of rows){
+    const alt=row.id==='bioelectrical-impedance';
+    if(!Object.hasOwn(cardDisplayTypes,row.id)||row.type!==cardDisplayTypes[row.id]||
+       Object.keys(row).sort().join()!==['id','type','href','name','summary','detail','cover',...(alt?['alt']:[])].sort().join()||
+       row.href!=='articles.html?content=card&card='+row.id+'#found-card-'+row.id||
+       ['name','summary','detail','cover',...(alt?['alt']:[])].some(k=>typeof row[k]!=='string'||!row[k].trim())||
+       !/^[A-Za-z0-9][A-Za-z0-9_./-]*$/.test(row.cover)||row.cover.includes('..'))throw new Error('Invalid existing card display '+row.id);
+  }
+  return rows;
+}
+function displayCardSpan(text,row,index){
+  const regex=index===1?new RegExp('\\{"type":"'+row.type+'","id":"'+row.id+'",','g'):new RegExp('\\{"id":"'+row.id+'",','g');
+  const m=one(text,regex,'existing card '+row.id+' '+index);
+  return objectAt(text,m.index);
+}
+function patchCardDisplay(text,row,index){
+  const s=displayCardSpan(text,row,index),record=s.record;
+  if(index===1){
+    if(record.href!==row.href||record.type!==row.type||Object.hasOwn(record,'alt')!==Object.hasOwn(row,'alt'))throw new Error('Original card search route/type/alt changed');
+    for(const [k,v] of Object.entries({name:row.name,summary:row.summary,detail:row.detail,src:row.cover,...(Object.hasOwn(row,'alt')?{alt:row.alt}:{})})){
+      if(!Object.hasOwn(record,k))throw new Error('Missing search field '+k);record[k]=v;
+    }
+  }else {
+    if(!record.standalone||!record.diagram||Object.hasOwn(record,'conceptSearchId')!==(row.type==='concept')||record.conceptSearchId&&record.conceptSearchId!==row.id)throw new Error('Original card type changed');
+    for(const [k,v] of Object.entries({name:row.name,teaser:row.summary,description:row.detail})){if(!Object.hasOwn(record,k))throw new Error('Missing card field '+k);record[k]=v;}
+    if(!Object.hasOwn(record.diagram,'path'))throw new Error('Missing original diagram path');
+    record.diagram.path=row.cover;
+    if(Object.hasOwn(row,'alt')){if(!Object.hasOwn(record.diagram,'alt'))throw new Error('Missing original diagram alt');record.diagram.alt=row.alt;}
+  }
+  return text.slice(0,s.start)+JSON.stringify(record)+text.slice(s.end);
+}
+function cardDisplayInvariant(before,after,row,index){
+  const a=displayCardSpan(before,row,index),b=displayCardSpan(after,row,index);
+  if(before.slice(0,a.start)!==after.slice(0,b.start)||before.slice(a.end)!==after.slice(b.end))throw new Error('Unrelated card data changed');
+  if(index===1){
+    for(const k of ['name','summary','detail','src',...(Object.hasOwn(row,'alt')?['alt']:[])]){delete a.record[k];delete b.record[k];}
+  }else {
+    for(const k of ['name','teaser','description']){delete a.record[k];delete b.record[k];}
+    for(const k of ['path',...(Object.hasOwn(row,'alt')?['alt']:[])]){delete a.record.diagram[k];delete b.record.diagram[k];}
+  }
+  if(JSON.stringify(a.record)!==JSON.stringify(b.record))throw new Error('Nonmanaged card metadata changed');
+}
+function applyCardDisplay(row,inputs){
+  if(inputs.length!==10)throw new Error('Existing card reader data required');
+  const out=inputs.slice();
+  out[1]=patchCardDisplay(inputs[1],row,1);
+  out[9]=patchCardDisplay(inputs[9],row,9);
+  if(Object.hasOwn(row,'alt'))out[6]=mathPatchRecord(inputs[6],row,6);
+  for(const i of [1,9])cardDisplayInvariant(inputs[i],out[i],row,i);
+  return out;
+}
+function testCardDisplay(row,source,first){
+  const tests={name:'D4 card & <name>',summary:'D4 teaser & <summary>',detail:'D4 detail & <literal>',cover:'assets/d4-card-proof.svg',...(Object.hasOwn(row,'alt')?{alt:'D4 alt & "proof"'}:{})};
+  for(const [key,value] of Object.entries(tests)){
+    const changed={...row,[key]:value},trial=generate({...source,cardDisplays:cardDisplayRecords(source).map(r=>r.id===row.id?changed:r)},first);
+    for(const i of [0,2,3,4,5,7,8])if(trial[i]!==first[i])throw new Error('Other output changed by card');
+    for(const i of [1,9])cardDisplayInvariant(first[i],trial[i],row,i);
+    const s=displayCardSpan(trial[1],row,1).record,c=displayCardSpan(trial[9],row,9).record;
+    const vals=[s.name,s.summary,s.detail,s.src,c.name,c.teaser,c.description,c.diagram.path];
+    const target=[changed.name,changed.summary,changed.detail,changed.cover,changed.name,changed.summary,changed.detail,changed.cover];
+    if(Object.hasOwn(row,'alt')){vals.push(s.alt,c.diagram.alt);target.push(changed.alt,changed.alt);}
+    if(JSON.stringify(vals)!==JSON.stringify(target))throw new Error('Card display variant missed');
+    if(Object.hasOwn(row,'alt')){
+      const d=mathSpan(trial[6],row,6).record,n=mathSpan(first[6],row,6).record;
+      if(d.src!==changed.cover||d.alt!==changed.alt||d.credit!==n.credit)throw new Error('BIA diagram variant missed');
+      const a=mathSpan(first[6],row,6),b=mathSpan(trial[6],row,6);
+      if(first[6].slice(0,a.start)!==trial[6].slice(0,b.start)||first[6].slice(a.end)!==trial[6].slice(b.end))throw new Error('Other concept diagram modified');
+    }else if(trial[6]!==first[6])throw new Error('Ordinary card modified concept diagram');
+    if(JSON.stringify(generate(source,trial))!==JSON.stringify(first))throw new Error('Card display restore mismatch');
+  }
+}
+
 function generate(source,inputs) {
-  if(inputs.length>9||inputs.length>6&&inputs.length!==9)throw new Error('Unexpected input count');
+  if(inputs.length>10||inputs.length>6&&inputs.length!==9&&inputs.length!==10)throw new Error('Unexpected input count');
   const base=inputs.slice(0,5);
   const existing=articleRecords(source).reduce((out,row)=>applyArticle(row,out),records(source).reduce((out,row)=>applyRow(row,out),base));
   const scenes=sceneRecords(source).reduce((out,row)=>applyScene(row,out),existing);
   const guides=guideRecords(source).reduce((out,row)=>applyGuide(row,out),[...scenes,...inputs.slice(5,6)]);
-  return mathRecords(source).reduce((out,row)=>applyMath(row,out),[...guides,...inputs.slice(6)]);
+  const math=mathRecords(source).reduce((out,row)=>applyMath(row,out),[...guides,...inputs.slice(6,9)]);
+  return cardDisplayRecords(source).reduce((out,row)=>applyCardDisplay(row,out),[...math,...inputs.slice(9)]);
 }
 function selftest(source,inputs) {
   const rows=records(source),first=generate(source,inputs);
@@ -562,9 +644,10 @@ function selftest(source,inputs) {
   for(const row of sceneRecords(source))testScene(row,source,first);
   for(const row of guideRecords(source))testGuide(row,source,first);
   for(const row of mathRecords(source))testMath(row,source,first);
+  for(const row of cardDisplayRecords(source))testCardDisplay(row,source,first);
   return first;
 }
-module.exports={generate,selftest,records,articleRecords,sceneRecords,guideRecords,mathRecords};
+module.exports={generate,selftest,records,articleRecords,sceneRecords,guideRecords,mathRecords,cardDisplayRecords};
 if(require.main===module) {
   const root=path.resolve(__dirname,'..');
   const read=name=>fs.readFileSync(path.join(root,name),'utf8');
@@ -575,5 +658,5 @@ if(require.main===module) {
   } else {
     outputs.forEach((value,i)=>{if(value!==inputs[i])fs.writeFileSync(path.join(root,paths[i]),value,'utf8');});
   }
-  console.log('D4 migration: '+rows.length+' experiment records + '+articleRecords(source).length+' article records + '+sceneRecords(source).length+' scene records + '+guideRecords(source).length+' guide records + '+mathRecords(source).length+' math concept records; invariants, idempotence, display/variant propagation, absent-card protection and exact restore PASS');
+  console.log('D4 migration: '+rows.length+' experiment records + '+articleRecords(source).length+' article records + '+sceneRecords(source).length+' scene records + '+guideRecords(source).length+' guide records + '+mathRecords(source).length+' math concept records + '+cardDisplayRecords(source).length+' card display records; invariants, idempotence, display/variant propagation, absent-card protection and exact restore PASS');
 }
