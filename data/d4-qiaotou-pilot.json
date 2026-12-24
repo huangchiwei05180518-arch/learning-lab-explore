@@ -1465,6 +1465,72 @@
       "cover": "assets/concept-diagrams/quantum-probability-current.svg",
       "alt": "密度表示每單位長度的機率；流量表示每單位時間淨通過某點的機率。",
       "credit": "原創圖解・非實拍"
+    },
+    {
+      "id": "quantum-tunneling",
+      "type": "concept",
+      "href": "quantum.html#concept-tunneling",
+      "name": "量子穿隧",
+      "summary": "即使粒子能量低於障壁高度，只要障壁厚度有限，另一側仍可能出現粒子。固定入射能量與障壁高度時，矩形障壁越厚，穿透機率越低。只看見障壁內有衰減尾巴還不算穿隧：半無限位能階也有尾巴，但右側淨機率流是零。",
+      "goal": "預測障壁變厚時，穿透機率往哪個方向改變。",
+      "cover": "assets/concept-diagrams/quantum-tunneling.svg",
+      "alt": "能量低於有限寬障壁時，左側入射、障壁內有衰減、右側有非零透射流。",
+      "credit": "原創圖解・非實拍"
+    },
+    {
+      "id": "quantum-harmonic-oscillator",
+      "type": "concept",
+      "href": "quantum.html#concept-harmonic-oscillator",
+      "name": "量子簡諧振子",
+      "summary": "用二次位能描述平衡點附近的振動。允許能量由 ℏω/2 開始，相鄰能階相差 ℏω，ω 是振子的角頻率。",
+      "goal": "比較簡諧振子與一維盒子的能階間距。",
+      "cover": "assets/concept-diagrams/quantum-harmonic-oscillator.svg",
+      "alt": "二次位能中的能階等距：基態從 ℏω/2 開始，相鄰間距為 ℏω。",
+      "credit": "原創圖解・非實拍"
+    },
+    {
+      "id": "quantum-spin",
+      "type": "concept",
+      "href": "quantum.html#concept-spin",
+      "name": "自旋",
+      "summary": "自旋是粒子的內禀角動量，不是小球在轉。對電子等自旋 1/2 系統，沿任意指定方向測量，分量只有 +ℏ/2 或 −ℏ/2。",
+      "goal": "說出沿指定方向測電子自旋時的兩種可能結果。",
+      "cover": "assets/concept-diagrams/quantum-spin.svg",
+      "alt": "自旋 1/2 沿指定方向測量，只會得到 +ℏ/2 或 −ℏ/2，不是粒子自轉。",
+      "credit": "原創圖解・非實拍"
+    },
+    {
+      "id": "quantum-stern-gerlach",
+      "type": "concept",
+      "href": "quantum.html#concept-stern-gerlach",
+      "name": "史登－革拉赫實驗",
+      "summary": "讓銀原子束通過不均勻磁場，會觀察到兩束分離的原子。磁場梯度把兩種可測的磁矩分量對應到不同落點。",
+      "goal": "解釋磁場梯度如何把磁矩分量轉成不同落點。",
+      "cover": "assets/concept-diagrams/quantum-stern-gerlach.svg",
+      "alt": "銀原子束通過有梯度的磁場後，在螢幕分成上下兩束。",
+      "credit": "原創圖解・非實拍"
+    },
+    {
+      "id": "quantum-qubit",
+      "type": "concept",
+      "href": "quantum.html#concept-qubit",
+      "name": "量子位元",
+      "summary": "量子位元用兩個正交基底態 |0⟩ 和 |1⟩ 描述。歸一化純態可寫成兩者的疊加；在這組基底測量，係數絕對值的平方才是讀到 0 和 1 的機率。",
+      "goal": "從兩個基底振幅求出測到 0 與 1 的機率。",
+      "cover": "assets/concept-diagrams/quantum-qubit.svg",
+      "alt": "量子位元 α|0⟩＋β|1⟩ 用 0、1 基底測量得到兩個結果，機率是係數大小的平方。",
+      "credit": "原創圖解・非實拍"
+    },
+    {
+      "id": "quantum-entanglement",
+      "type": "concept",
+      "href": "quantum.html#concept-entanglement",
+      "name": "量子糾纏",
+      "summary": "糾纏純態不能拆成各系統純態的乘積。例如 (|00⟩ + |11⟩)/√2 在 0、1 基底測得 00 或 11，各有一半機率。不過只在一組基底看到相關，還不能排除古典混合，也就不能單憑它證明糾纏。",
+      "goal": "區分單邊結果的隨機性與兩邊結果的關聯。",
+      "cover": "assets/concept-diagrams/quantum-entanglement.svg",
+      "alt": "示例的糾纏態用 0、1 基底測得 00 或 11，各半；此分布單獨不能證明糾纏。",
+      "credit": "原創圖解・非實拍"
     }
   ]
 }
