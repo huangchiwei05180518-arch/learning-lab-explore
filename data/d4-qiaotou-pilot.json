@@ -461,5 +461,25 @@
       "homeFallback": false,
       "bandKey": "alpine"
     }
+  ],
+  "guides": [
+    {
+      "id": "ecosystems",
+      "name": "臺灣生態系",
+      "summary": "在同一張圖上探索從高山到深海的棲地，也能跟著入門路線沿途觀察。",
+      "cover": "assets/ecology-profile-art.svg",
+      "href": "ecology-profile.html",
+      "homeLabel": "生態",
+      "action": "探索臺灣生態剖面"
+    },
+    {
+      "id": "human-body",
+      "name": "人體總圖",
+      "summary": "旋轉 3D 人體，點選器官看位置，也能沿著導覽追蹤血液和食物的路線。",
+      "cover": "assets/human/body-cover.webp",
+      "href": "human-body.html",
+      "homeLabel": "人體",
+      "action": "探索 3D 人體"
+    }
   ]
 }
