@@ -1,0 +1,60 @@
+name: Alpine editorial board three-width QA
+on:
+  push:
+    branches: [dot-alpine-editorial-author-qa-20261225]
+permissions:
+  contents: read
+jobs:
+  proof:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 28390a08c3462d054e40a7498de88dc828e16d18
+          fetch-depth: 8
+          persist-credentials: false
+      - run: |
+          node --check alpine-board.js
+          node - <<'NODE'
+          const assert=require('node:assert/strict'),fs=require('node:fs'),cp=require('node:child_process');
+          const current=fs.readFileSync('ecosystem-alpine-story.html','utf8'),before=cp.execFileSync('git',['show','34c0d7980dfb9e901a4fecf10ac333edd3ed9b27:ecosystem-alpine-story.html'],{encoding:'utf8'});
+          const book=s=>s.match(/<article class="lesson lesson-book">[\s\S]*?<\/article>/)[0];
+          assert.equal(book(current),book(before));
+          const dialog=s=>s.match(/<dialog class="alpine-photo-recall"[\s\S]*?<\/dialog>/)[0];assert.equal(dialog(current),dialog(before));
+          assert.deepEqual(cp.execFileSync('git',['diff','--name-only','34c0d7980dfb9e901a4fecf10ac333edd3ed9b27','28390a08c3462d054e40a7498de88dc828e16d18'],{encoding:'utf8'}).trim().split('\n').sort(),['alpine-board.css','alpine-board.js','ecosystem-alpine-story.html']);
+          console.log('original book, photo recall and every original figure exact; only page plus two scoped assets');
+          NODE
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        width: [1363,390,320]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 2ebda9f9ee52a01cc59282601162343408c3662a
+          sparse-checkout: checks/island/alpine-board-author.mjs
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: 28390a08c3462d054e40a7498de88dc828e16d18
+          path: learning-lab-explore
+          persist-credentials: false
+      - run: |
+          sudo apt-get install -y --no-install-recommends fonts-noto-cjk
+          npm install --no-audit --no-fund playwright
+          npx playwright install chromium
+      - env:
+          WIDTH: ${{ matrix.width }}
+        run: |
+          python3 -m http.server 8766 --bind 127.0.0.1 >"$RUNNER_TEMP/alpine-http.log" 2>&1 &
+          node checks/island/alpine-board-author.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: alpine-${{ matrix.width }}
+          path: out
