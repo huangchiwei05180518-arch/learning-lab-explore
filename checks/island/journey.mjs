@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import {createJourney,heightAt,timeAt,dip,EDGE,ORBIT,DOCK,WINDOW,READY,BOARD} from '../../city/flight/journey.js';
+import {createJourney,heightAt,climbRate,timeAt,dip,EDGE,ORBIT,DOCK,WINDOW,READY,BOARD} from '../../city/flight/journey.js';
 import {calculateSky,observerAt,equator} from '../../city/taiwan-sky.js';
 import {rememberSky,skyReference} from '../../city/sky-frame.js';
 import {build} from '../../city/architecture/spaceport.js';
@@ -17,6 +17,17 @@ for(let i=0;i<=5000;i++){
   assert.ok(h>=0&&h<=400);
   if(i)assert.ok(heightAt(t-.01)<h);
   close(timeAt(h),t,.00001);
+  assert.ok(climbRate(t)>=0);
+  close(climbRate(t),(heightAt(t+.00001)-heightAt(t-.00001))/.00002,.0001);
+}
+for(const t of [BOARD,READY,0,ORBIT,DOCK,WINDOW])assert.equal(climbRate(t),0);
+for(const speed of [1,2,5]){
+  const pilot=createJourney();
+  while(pilot.read().speed!==speed)pilot.cycle();
+  pilot.go(EDGE);
+  while(pilot.read().moving)pilot.advance(.137);
+  assert.equal(pilot.read().climb,climbRate(EDGE));
+  assert.equal(pilot.read().altitude,'100.0');
 }
 assert.equal(heightAt(EDGE),100);
 assert.equal(heightAt(ORBIT),400);

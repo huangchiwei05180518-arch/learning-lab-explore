@@ -27,6 +27,15 @@ export function heightAt(seconds){
   const f=(seconds-t)/dt;
   return mix(h,b,f*f*(3-2*f))+dt*f*(1-f)*((1-f)*tangent[i]-f*tangent[i+1]);
 }
+// Derivative of the very same Hermite curve. This is the vertical rate
+// per second of the 1× illustration, not orbital velocity or playback speed.
+export function climbRate(seconds){
+  if(seconds<=0||seconds>=ORBIT)return 0;
+  const i=knots.findIndex(([t])=>t>seconds)-1;
+  const [t,h]=knots[i],[end,b]=knots[i+1];
+  const f=(seconds-t)/(end-t);
+  return 6*f*(1-f)*(b-h)/(end-t)+(1-f)*(1-3*f)*tangent[i]+f*(3*f-2)*tangent[i+1];
+}
 export function timeAt(km){
   let a=0,b=ORBIT;
   for(let i=0;i<26;i++){
@@ -64,7 +73,9 @@ export function createJourney(){
     const [label,note]=done?['回到島上','乘員已回到太空中心。走回發射場，或再搭一次。']:
       back?(returning?['返回島上',h>7?'乘員留在返回艙裡。這段返航縮短了繞行和下降的時間。':'傘面張開後，空氣阻力讓返回艙慢下來。']:
       ['返回塔下','電梯會帶你回到島上的登艙口。']):chapter(t);
-    return {t,goal,start,speed,paused,skip,elapsed,h,progress,done,back:!!back,held,
+    const climb=back?-12*back.height*(1-smooth(0,1,progress))*progress*(1-progress)/back.duration:climbRate(t);
+    const altitude=h.toFixed(h>0&&h<1?3:h>0&&h<10?2:h>0&&h<400?1:0);
+    return {t,goal,start,speed,paused,skip,elapsed,h,altitude,climb,progress,done,back:!!back,held,
       moving:!held&&!paused,label,note,departure:back?.start,from:back?.height,
       remaining:back?back.duration-back.age:goal-t};
   }

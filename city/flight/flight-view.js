@@ -3,6 +3,7 @@ import {spaceCentre as port} from '../architecture/sites.js';
 import {RAD} from '../sky-frame.js';
 import {BOARD,READY,ORBIT,DOCK,WINDOW,smooth,clamp,mix,dip} from './journey.js';
 import {hardware} from './hardware.js';
+import {pilotSeat} from './pilot-seat.js';
 import {makeSky} from './atmosphere.js';
 
 const [x,z]=port.pad,[mx,mz]=port.mast;
@@ -28,7 +29,7 @@ export function flightView(host,assets,studyAssets){
   const target=new T.WebGLRenderTarget(1,1,{depthBuffer:true,stencilBuffer:false});
   const sky=makeSky(assets,target),objects=hardware(pad);
   const {owned,actors}=objects;
-  let yaw=0,tilt=0,ratio=0,ready=false,gone=false,detail=1;
+  let cabin,zoom=0,focus=0,yaw=0,tilt=0,ratio=0,ready=false,gone=false,detail=1;
   // Framebuffer storage is 4 colour + up to 4 depth bytes per pixel.
   // Retain the common street geometry only once. Charge the temporary
   // catalogue decode and the geometry builder's high-water mark at start.
@@ -36,7 +37,7 @@ export function flightView(host,assets,studyAssets){
   let cargo=[],working=0,streetBuffer=true;
   function account(extra=0){
     const cost=target.width*target.height*8+tableBytes+extra;
-    studyAssets([owned,sky.sky,...cargo],false,cost+working,'flight');
+    studyAssets([owned,sky.sky,...(cabin?[cabin.scene]:[]),...cargo],false,cost+working,'flight');
   }
   function resize(){
     const w=canvas.clientWidth,h=canvas.clientHeight;
@@ -77,6 +78,7 @@ export function flightView(host,assets,studyAssets){
     renderer.render(cabin,eye);
     renderer.render(sky.sky,glassCamera);
   }
+  const head=new T.Quaternion(),turn=new T.Euler();
   const pose=(v,dt,look)=>{
     const {t,h,progress:r,back,departure,from}=v;
     const aspect=camera.aspect,portrait=aspect<1;
@@ -92,10 +94,13 @@ export function flightView(host,assets,studyAssets){
     const board=smooth(-8.88,READY,step);
     const fallout=boardReturn?0:leave*smooth(0,.7,r);
     const returning=back&&from>0;
-    const scripted=look.window&&!returning&&(t>=0&&t<=DOCK);
+    const scripted=look.window&&!back&&t<=DOCK;
     windowTarget=scripted?1:0;
     windowMix=mix(windowMix,windowTarget,1-Math.exp(-5.9*dt));
     if(Math.abs(windowMix-windowTarget)<.004)windowMix=windowTarget;
+    zoom=mix(zoom,focus,1-Math.exp(-9*dt));
+    if(Math.abs(zoom-focus)<.001)zoom=focus;
+    const cockpit=windowMix*inside;
     instant=v.elapsed;
     const time=step;
     // Heights shown to users are km. Scale only the immediate neighbourhood:
@@ -128,7 +133,7 @@ export function flightView(host,assets,studyAssets){
     azimuth=mix(azimuth,1.063,fallout);
     currentYaw=mix(currentYaw,yaw,1-Math.exp(-11*dt));
     currentTilt=mix(currentTilt,tilt,1-Math.exp(-11*dt));
-    const control=smooth(-2.16,0,t)*(1-smooth(.69,.98,r));
+    const control=smooth(-2.16,0,t)*(1-smooth(.69,.98,r))*(1-cockpit);
     const a=azimuth+currentYaw*control;
     const p=clamp(pitch+currentTilt*control,-1.39,1.37);
     const baseFov=portrait?71:52;
@@ -141,7 +146,7 @@ export function flightView(host,assets,studyAssets){
     range=mix(range,Math.max(17.08,4.18+9.641/halfWidth),docking);
     range=mix(range,14.527,leave);
     const q=1-windowMix;
-    const c=mix(range,1.491,1-q);
+    const c=range*q;
     const focusY=-mix(5.397,1.726,sep)*Math.cos(angle);
     const focusX=mix(-1.703*Math.sin(angle),8.602,kind);
     goal.copy(seat);
@@ -170,8 +175,8 @@ export function flightView(host,assets,studyAssets){
     if(forward){
       const dockX=2.35+14.181*(1-smooth(36,50,t))+6.672*(1-docking);
       const dockZ=.148+Math.max(0,50-t)**2*1.79;
-      yawNow=mix(a,-Math.atan2(dockX,dockZ)+currentYaw,forward);
-      pitchNow=clamp(mix(p,-Math.atan2(.116,Math.hypot(dockX,dockZ))+currentTilt,forward),-1.39,1.37);
+      yawNow=mix(a,-Math.atan2(dockX,dockZ),forward);
+      pitchNow=clamp(mix(p,-Math.atan2(.116,Math.hypot(dockX,dockZ)),forward),-1.39,1.37);
       fov=mix(fov,mix(portrait?96:81,portrait?78:60,docking),forward);
     }
     fov=mix(fov,portrait?108:79,cupola);
@@ -193,13 +198,20 @@ export function flightView(host,assets,studyAssets){
       pitchNow=mix(mix(startPitch,.011,entryProgress)-.577*board,p,takeoff);
       fov=mix(mix(startFov,74,entryProgress),fov,takeoff);
     }
+    // A rotation about the pilot's eye, independent of the guided
+    // course. Apply it consistently to the open glazing and outside view.
+    // Aim through the centre of the clear glass, above the glare shield.
+    pitchNow-=.148*forward+.275*cockpit*smooth(-4.8,-1.4,t)*(1-smooth(.48,3.92,t));
+    const headYaw=clamp(currentYaw,-1.16,1.16)*cockpit;
+    const headPitch=clamp(currentTilt,-.76,.67)*cockpit;
     camera.fov=fov;
     camera.rotation.set(pitchNow,yawNow+port.heading,0,'YXZ');
+    if(cockpit)camera.quaternion.multiply(head.setFromEuler(turn.set(headPitch,headYaw,0,'YXZ')));
     camera.updateProjectionMatrix();camera.updateMatrixWorld(true);
     objects.prepare(step);
     objects.update(v,seat,angle,(step< -5.512||takeoff>.065)&&cupola<.9,cupola,windowMix);
     return {
-      cockpit:Math.max(inside*(1-smooth(-4.81,-3.488,step)),windowMix),
+      cockpit,headYaw,headPitch,zoom,
       cupola:smooth(.57,.986,cupola),angle:angularDip/RAD,pitch:pitchNow/RAD,azimuth:yawNow/RAD,
       fov,ratio,eye:camera.position.toArray()
     };
@@ -229,6 +241,10 @@ export function flightView(host,assets,studyAssets){
     renderer.render(sky.sky,camera);
     renderer.clearDepth();
     renderer.render(actors,camera);
+    if(frame.cockpit>.09){
+      if(!cabin){cabin=pilotSeat();account(cabin.peak);account();}
+      cabin.draw(renderer,v,frame.cockpit,camera.aspect,frame.headYaw,frame.headPitch,zoom);
+    }
     return {...frame,stars:skyState.skyStars.length,sunlit:skyState.sunlit};
   }
   function dispose(){
@@ -237,7 +253,7 @@ export function flightView(host,assets,studyAssets){
     scene.background=background;scene.fog=fog;
     renderer.shadowMap.autoUpdate=cast;renderer.autoClear=auto;
     renderer.setRenderTarget(previous);renderer.setClearColor(clear,alpha);
-    target.dispose();sky.dispose();objects.dispose();
+    target.dispose();sky.dispose();objects.dispose();cabin?.dispose();
     renderer.setPixelRatio(oldRatio);
     studyAssets(null,false,0,'flight');
   }
@@ -245,9 +261,14 @@ export function flightView(host,assets,studyAssets){
     station:{windowView,wings:objects.lab.getObjectByName('Solar wings')},
     lunar:{camera,renderer,earth:sky.earth,fog:sky.fog,
       record(roots,bytes=0){cargo=roots;working=bytes;if(!gone)account();}},
-    get moving(){return Math.abs(currentYaw-yaw)+Math.abs(currentTilt-tilt)>.001||windowMix!==windowTarget;},
-    pan(dx,dy){yaw+=dx;tilt=clamp(tilt+dy,-1.157,1.673);},
-    home(){yaw=tilt=0;},
+    get moving(){return Math.abs(currentYaw-yaw)+Math.abs(currentTilt-tilt)>.001||windowMix!==windowTarget||zoom!==focus;},
+    pan(dx,dy){
+      focus=0;
+      yaw=windowTarget?clamp(yaw+dx,-1.16,1.16):yaw+dx;
+      tilt=windowTarget?clamp(tilt+dy,-.76,.67):clamp(tilt+dy,-1.157,1.673);
+    },
+    panel(){yaw=0;tilt=-.383;focus=1;},
+    home(){yaw=tilt=focus=0;},
     detail(low){
       const next=low?.609:1;
       if(detail!==next){detail=next;resize();}
