@@ -35,7 +35,7 @@ if(mode==='home'&&g.id==='galaxy'){
 r.destGeom=await landing(g.target,g.title);r.dest=p.url();await screenshot('destination');
 if(mode==='home'&&g.id==='galaxy'){const back=p.getByRole('link',{name:'宇宙總覽',exact:true});await back.click();await landing('universe.html','宇宙');r.universeReturn=true;await p.locator('a.home-logo[href="index.html"]').click();await p.waitForURL(u=>u.pathname.endsWith('/index.html'));}
 else{await p.goBack({waitUntil:'domcontentloaded',timeout:30000});await p.waitForURL(u=>u.pathname===new URL(url).pathname);}
-await p.locator(selector).waitFor();const recovered=p.locator(selector);await recovered.scrollIntoViewIfNeeded();assert.equal(await recovered.innerText().then(x=>x.split('\n')[0]),mode==='explore'?g.name:mode==='home'?g.homeName:g.name);r.returnURL=p.url();r.returnGeom=await geometry();r.pass=true;
+await p.locator(selector).waitFor();const recovered=p.locator(selector);await recovered.scrollIntoViewIfNeeded();assert.equal(await (mode==='explore'?recovered.locator('h3'):recovered).innerText(),mode==='home'?g.homeName:g.name);r.returnURL=p.url();r.returnGeom=await geometry();r.pass=true;
 }catch(e){r.error=String(e);r.failedURL=p.url();await screenshot('failure').catch(()=>{});}
 results.push(r);console.log(JSON.stringify(r));await ctx.close();
 }
