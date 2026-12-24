@@ -150,4 +150,7 @@
 
 /* Docking has both a guided route and a freely explorable interior. */
 .flight-active #city-study-controls .mission-controls:has(#flight-station:not([hidden])){flex-wrap:wrap}
-@media(max-width:640px){.flight-active #city-study-controls .mission-controls #flight-station:not([hidden]){flex:1 0 calc(100% - 24px);order:-1;white-space:normal}}
+@media(max-width:640px){
+  .flight-active #city-study-controls .mission-controls #flight-station:not([hidden]){flex:0 0 100%;box-sizing:border-box;order:-1;white-space:normal}
+  .flight-active #city-study-controls .mission-controls:has(#flight-station:not([hidden])) #flight-go{flex:1 0 auto;min-width:max-content}
+}
