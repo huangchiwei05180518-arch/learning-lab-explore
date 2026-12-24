@@ -1221,6 +1221,39 @@
       "cover": "assets/eco-dune.webp",
       "article": "ecosystem-dune-story.html#page=concept-1",
       "articleTitle": "馬鞍藤怎麼抓住鬆沙？"
+    },
+    {
+      "id": "mixed-forest",
+      "type": "card",
+      "href": "articles.html?content=card&card=mixed-forest#found-card-mixed-forest",
+      "name": "針闊葉混生林",
+      "summary": "當針葉樹和闊葉樹都在同一片林子裡，怎麼辨認？",
+      "detail": "同一片林子裡，針葉樹和闊葉樹都占有相當份量，就可以描述為針闊葉混生林。紅檜的葉像小鱗片貼在枝上，仍屬於針葉樹。辨認混生林時，要看整片林子的組成，不能只看見一棵檜木就下判斷。",
+      "cover": "assets/eco-forest.webp",
+      "article": "ecosystem-forest-story-scroll.html#story-habitat-2",
+      "articleTitle": "森林篇｜霧林裡，兩種葉子的模樣相遇"
+    },
+    {
+      "id": "seed-cone",
+      "type": "card",
+      "href": "articles.html?content=card&card=seed-cone#found-card-seed-cone",
+      "name": "毬果",
+      "summary": "冷杉枝條上直立的紫紅色「小塔」，種子藏在哪裡？",
+      "detail": "照片中直立的是臺灣冷杉的雌毬果。細看表面，可以找到一片片重疊的鱗片。種子在鱗片上發育。臺灣冷杉的毬果成熟後，鱗片會鬆脫，帶翅的種子也隨之散出。下次看冷杉，可以把直立的毬果和沿著小枝伸出的細長葉片一起分辨。",
+      "cover": "assets/forest-fir-foliage.jpg",
+      "article": "ecosystem-forest-story-scroll.html#story-fir-leaves",
+      "articleTitle": "靠近冷杉，葉片和毬果怎麼看？"
+    },
+    {
+      "id": "deep-sea-anglerfish",
+      "type": "card",
+      "href": "articles.html?content=card&card=deep-sea-anglerfish#found-card-deep-sea-anglerfish",
+      "name": "深海鮟鱇魚",
+      "summary": "在暗處，頭頂的小誘餌和嘴的位置有什麼關係？",
+      "detail": "有些深海鮟鱇魚能用頭部延伸的發光誘餌吸引獵物。先看剖面上嘴前方的亮點，再從標本照的頭頂沿細桿找到誘餌。Himantolophus 屬的標本研究曾在雌魚胃裡找到頭足類。2002 年熊海山航次的採集表列了兩件 H. albinares。原照個體尚未對上館號，食物與活體行為也待查證。",
+      "cover": "assets/eco-anglerfish.webp",
+      "article": "ecosystem-ocean-story.html#page=habitat-2",
+      "articleTitle": "鮟鱇魚怎麼等到獵物？"
     }
   ]
 }
