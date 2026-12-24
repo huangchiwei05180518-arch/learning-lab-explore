@@ -535,8 +535,9 @@ function testMath(row,source,first){
 // repeats the same name, teaser, detail and diagram. BIA is deliberately
 // a concept entry, not an additional card result. Only BIA repeats alt in
 // the concept diagram map; the wafer card's own alt stays unchanged.
-const cardDisplayTypes={'bioelectrical-impedance':'concept','wafer-loading':'card','wafer-film-resist':'card','wafer-pattern-transfer':'card','wafer-dicing':'card','wafer-packaging':'card','wafer-final-test':'card','wafer-inspection-sorting':'card','wafer-alignment-exposure':'card','taro':'card','fabric-blood-stain':'card','bath-itch':'card','platelets':'card','cold-trap':'card','giant-impact':'card','magnetosphere':'card','magnetotail':'card','isotope':'card','magnetosheath':'card','neutral-hydrogen':'card','wavelength':'card','solar-wind':'card','ionosphere':'card','chemosynthesis':'card','photosynthesis':'card','food-web':'card','forest-type':'card','slope-aspect':'card','vascular-cambium':'card','hydrothermal-vent':'card','synchronous-rotation':'card','symbiotic-algae':'card','rhizome':'card','organic-detritus':'card','moonquake':'card','heart-valves':'card','pulmonary-circuit':'card','gut-peristalsis':'card','intestinal-villi':'card','pesticide-resistance':'card','ipm':'card','bt':'card','pesticide-fate':'card','pesticide-selectivity':'card','preharvest-interval':'card','pesticide-mrl':'card'};
-const attachedDisplayIds=new Set(['cold-trap','giant-impact','magnetosphere','magnetotail','isotope','magnetosheath','neutral-hydrogen','wavelength','solar-wind','ionosphere','chemosynthesis','photosynthesis','food-web','forest-type','slope-aspect','vascular-cambium','hydrothermal-vent','synchronous-rotation','symbiotic-algae','rhizome','organic-detritus','moonquake','heart-valves','pulmonary-circuit','gut-peristalsis','intestinal-villi','pesticide-resistance','ipm','bt','pesticide-fate','pesticide-selectivity','preharvest-interval','pesticide-mrl']);
+const cardDisplayTypes={'bioelectrical-impedance':'concept','wafer-loading':'card','wafer-film-resist':'card','wafer-pattern-transfer':'card','wafer-dicing':'card','wafer-packaging':'card','wafer-final-test':'card','wafer-inspection-sorting':'card','wafer-alignment-exposure':'card','taro':'card','fabric-blood-stain':'card','bath-itch':'card','platelets':'card','cold-trap':'card','giant-impact':'card','magnetosphere':'card','magnetotail':'card','isotope':'card','magnetosheath':'card','neutral-hydrogen':'card','wavelength':'card','solar-wind':'card','ionosphere':'card','chemosynthesis':'card','photosynthesis':'card','food-web':'card','forest-type':'card','slope-aspect':'card','vascular-cambium':'card','hydrothermal-vent':'card','synchronous-rotation':'card','symbiotic-algae':'card','rhizome':'card','organic-detritus':'card','moonquake':'card','heart-valves':'card','pulmonary-circuit':'card','gut-peristalsis':'card','intestinal-villi':'card','pesticide-resistance':'card','ipm':'card','bt':'card','pesticide-fate':'card','pesticide-selectivity':'card','preharvest-interval':'card','pesticide-mrl':'card','lunar-mare':'card'};
+const attachedDisplayIds=new Set(['cold-trap','giant-impact','magnetosphere','magnetotail','isotope','magnetosheath','neutral-hydrogen','wavelength','solar-wind','ionosphere','chemosynthesis','photosynthesis','food-web','forest-type','slope-aspect','vascular-cambium','hydrothermal-vent','synchronous-rotation','symbiotic-algae','rhizome','organic-detritus','moonquake','heart-valves','pulmonary-circuit','gut-peristalsis','intestinal-villi','pesticide-resistance','ipm','bt','pesticide-fate','pesticide-selectivity','preharvest-interval','pesticide-mrl','lunar-mare']);
+const attachedPhotoArtworkIds=new Set(['lunar-mare']);
 function cardDisplayRecords(source){
   const rows=source.cardDisplays??[];
   if(!Array.isArray(rows)||new Set(rows.map(r=>r.id)).size!==rows.length)throw new Error('Invalid card display records');
@@ -566,7 +567,7 @@ function patchCardDisplay(text,row,index){
   }else {
     if(!record.diagram||Object.hasOwn(record,'conceptSearchId')!==(row.type==='concept')||record.conceptSearchId&&record.conceptSearchId!==row.id)throw new Error('Original card type changed');
     if(attachedDisplayIds.has(row.id)){
-      if(Object.hasOwn(record,'standalone')||record.article!==row.article||record.articleTitle!==row.articleTitle||Object.hasOwn(record,'photo'))throw new Error('Original attached article route, title or image changed');
+      if(Object.hasOwn(record,'standalone')||record.article!==row.article||record.articleTitle!==row.articleTitle||Object.hasOwn(record,'photo')!==attachedPhotoArtworkIds.has(row.id))throw new Error('Original attached article route, title or image changed');
     }else if(!record.standalone)throw new Error('Original standalone card type changed');
     for(const [k,v] of Object.entries({name:row.name,teaser:row.summary,description:row.detail})){if(!Object.hasOwn(record,k))throw new Error('Missing card field '+k);record[k]=v;}
     if(!Object.hasOwn(record.diagram,'path'))throw new Error('Missing original diagram path');
@@ -586,13 +587,41 @@ function cardDisplayInvariant(before,after,row,index){
   }
   if(JSON.stringify(a.record)!==JSON.stringify(b.record))throw new Error('Nonmanaged card metadata changed');
 }
+// Photo-backed attached cards keep the photograph, its attribution and notes
+// separate from the existing diagram/search/catalog artwork.
+function cardArtworkSpan(text,row){
+  const m=one(text,/"cardCoverArtwork":\{/g,'card cover artwork map');
+  const s=objectAt(text,m.index+m[0].length-1);
+  if(!Object.hasOwn(s.record,row.id)||typeof s.record[row.id]!=='string')throw new Error('Missing original card artwork');
+  return s;
+}
+function patchCardArtwork(text,row){
+  const s=cardArtworkSpan(text,row);
+  s.record[row.id]=row.cover;
+  return text.slice(0,s.start)+JSON.stringify(s.record)+text.slice(s.end);
+}
+function cardArtworkInvariant(before,after,row){
+  const a=cardArtworkSpan(before,row),b=cardArtworkSpan(after,row);
+  if(before.slice(0,a.start)!==after.slice(0,b.start)||before.slice(a.end)!==after.slice(b.end))throw new Error('Unrelated catalog data changed');
+  delete a.record[row.id];delete b.record[row.id];
+  if(JSON.stringify(a.record)!==JSON.stringify(b.record))throw new Error('Other card artwork changed');
+}
 function applyCardDisplay(row,inputs){
   if(inputs.length!==10)throw new Error('Existing card reader data required');
   if(attachedDisplayIds.has(row.id)){
     const catalog=JSON.parse(inputs[0].slice(inputs[0].indexOf('=')+1).trim().replace(/;$/,''));
-    if(Object.hasOwn(catalog.cardCoverArtwork,row.id))throw new Error('Attached card artwork requires separate variant review');
+    const approvedPhoto=attachedPhotoArtworkIds.has(row.id);
+    if(Object.hasOwn(catalog.cardCoverArtwork,row.id)!==approvedPhoto)throw new Error('Attached card artwork requires separate variant review');
+    if(approvedPhoto){
+      const search=displayCardSpan(inputs[1],row,1).record,card=displayCardSpan(inputs[9],row,9).record;
+      if(!card.photo||typeof card.photo.path!=='string'||!card.photo.path||card.photo.path===card.diagram?.path||
+         !card.photo.alt||!card.photo.credit||!card.photo.source||!card.photo.license||!card.photo.photoNote||
+         search.src!==card.diagram?.path||search.src!==catalog.cardCoverArtwork[row.id]||row.cover===card.photo.path)
+        throw new Error('Photo/diagram/search/artwork boundaries changed');
+    }
   }
   const out=inputs.slice();
+  if(attachedPhotoArtworkIds.has(row.id)){out[0]=patchCardArtwork(inputs[0],row);cardArtworkInvariant(inputs[0],out[0],row);}
   out[1]=patchCardDisplay(inputs[1],row,1);
   out[9]=patchCardDisplay(inputs[9],row,9);
   if(Object.hasOwn(row,'alt'))out[6]=mathPatchRecord(inputs[6],row,6);
@@ -603,7 +632,11 @@ function testCardDisplay(row,source,first){
   const tests={name:'D4 card & <name>',summary:'D4 teaser & <summary>',detail:'D4 detail & <literal>',cover:'assets/d4-card-proof.svg',...(Object.hasOwn(row,'alt')?{alt:'D4 alt & "proof"'}:{})};
   for(const [key,value] of Object.entries(tests)){
     const changed={...row,[key]:value},trial=generate({...source,cardDisplays:cardDisplayRecords(source).map(r=>r.id===row.id?changed:r)},first);
-    for(const i of [0,2,3,4,5,7,8])if(trial[i]!==first[i])throw new Error('Other output changed by card');
+    for(const i of [2,3,4,5,7,8,...(attachedPhotoArtworkIds.has(row.id)?[]:[0])])if(trial[i]!==first[i])throw new Error('Other output changed by card');
+    if(attachedPhotoArtworkIds.has(row.id)){
+      cardArtworkInvariant(first[0],trial[0],row);
+      if(cardArtworkSpan(trial[0],row).record[row.id]!==changed.cover)throw new Error('Catalog artwork variant missed');
+    }
     for(const i of [1,9])cardDisplayInvariant(first[i],trial[i],row,i);
     const s=displayCardSpan(trial[1],row,1).record,c=displayCardSpan(trial[9],row,9).record;
     const vals=[s.name,s.summary,s.detail,s.src,c.name,c.teaser,c.description,c.diagram.path];
