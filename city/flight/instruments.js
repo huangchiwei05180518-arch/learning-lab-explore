@@ -17,6 +17,7 @@ const text=(node,value)=>{if(node.textContent!==value)node.textContent=value;};
 const opacity=(node,value)=>{
   if(node.opacity!==value){node.opacity=value;node.style.opacity=value.toFixed(3);}
 };
+const playback=v=>v.skip?'快轉中':v.speed+' 倍速';
 const flatNotes={
   '登艙電梯':'這段示意前往乘員艙的步行與登艙時間。',
   '已登艙':'乘員已就位，可以開始倒數。',
@@ -88,7 +89,7 @@ function account(reference){
       '為了方便觀察，時間已縮短，島嶼、飛船、太空站的大小、彼此間距和移動軌跡都採用示意比例。這裡省略了繞行和回收的部分過程。'],
     ['星空和觀月台','起點沿用觀月台最後一次觀測設定。'+name+'（緯度 '+latitude+'°，經度 '+longitude+'°），世界時 '+instant+' UTC。',
       '星星依星表和時間定位，日月方向隨觀測高度更新。用起點的經緯度垂直比較，方便辨認同一片天。星點加亮、白晝光照、雲況和地表示意都為了看清變化。'],
-    ['座艙儀表','選「艙內第一人稱」，往下拖看舷窗上方、往上拖看儀表，也可以按方向鍵或「看儀表」。T 是相對升空的動畫秒數。爬升速度以 1 倍速動畫每秒增加的高度計算，只表示往上的分量。2 倍和 5 倍只改播放速度。停靠時高度不再增加，飛船仍和太空站一起繞地球飛行。'],
+    ['座艙儀表','選「艙內第一人稱」，往下拖看舷窗上方、往上拖看儀表，也可以按方向鍵或「看儀表」。T 是相對升空的動畫秒數。爬升速度表示每一秒模擬時間增加的高度，只表示向上的分量。2 倍速時，一秒播完兩秒的過程，同一高度的讀值不變。停靠時高度不再增加，飛船仍和太空站一起繞地球飛行。'],
     ['站內參觀','停靠後可選「進入太空站參觀」，先看艙壓，沿主走廊檢查空氣與配電，右轉進微重力艙，直走到觀景艙。步行是教學示意。'],
     ['下一段到月球','抵達太空站後，進入觀景窗，選「飛向月球」換乘登月艇。也可以留在觀景窗比較地平線，再直接返航。'],
     ['操作','高度下方的細條顯示目前這段走了多少，剩餘秒數按目前的播放速度估算。空白鍵可暫停或繼續。用「跳站」前往下一個里程碑，用「返航」回島。按 Esc 可立即離開任務。']
@@ -144,7 +145,7 @@ export function instruments({viewport,controls,makeButton},actions,assets){
   journal.append(element('summary','任務紀錄 · 地面、飛行與太空站'),
     makeButton('記下此刻的儀表',()=>{
       const summary=state.altitude+' km，爬升 '+state.climb.toFixed(3)+' km/s';
-      record(log,{setup:state.label+' · '+state.elapsed.toFixed(1)+' s',summary,verdict:'以 1 倍速動畫計算。'});
+      record(log,{setup:state.label+' · '+state.elapsed.toFixed(1)+' s',summary,verdict:playback(state)+'，爬升以每模擬秒計算。'});
       showLog(readings);last.textContent='已記下「'+state.label+'」'+summary;
     },{id:'flight-sample'}),last,readings);
   journal.ontoggle=()=>{if(journal.open)showLog(readings);};
@@ -204,7 +205,7 @@ export function instruments({viewport,controls,makeButton},actions,assets){
     text(title,v.label);text(sentence,flat?(flatNotes[v.label]||v.note):pilotHint||v.note);
     text(hint,flat?'3D 暫時無法顯示，以下為平面示意。':
       atWindow?(looked?'按「對準地平線」回正':'可換乘登月艇飛向月球，或直接返航'):
-      done?'任務結束':pilot?'拖曳或用方向鍵轉頭 · 爬升按 1 倍速動畫計算':
+      done?'任務結束':pilot?playback(v)+' · 拖曳或用方向鍵轉頭 · 爬升依模擬時間計算':
       t===READY?'試試「艙內第一人稱」，再開始倒數':t>=0&&!home?'拖曳轉動視角 · 尺寸為示意':'');
     hint.hidden=!hint.textContent;
     text(number,v.altitude);
@@ -217,8 +218,8 @@ export function instruments({viewport,controls,makeButton},actions,assets){
       t===READY?'開始倒數':t===ORBIT?'停靠太空站':t===DOCK?'到觀景窗':atWindow?(looked?'對準地平線':angle?'顯示直線':'收起直線'):'繼續飛行':
       paused?'繼續':'暫停';
     text(launch,labelGo);
-    text(speed,'加速 '+v.speed+'×');
-    speed.setAttribute('aria-label','調整速度，目前 '+v.speed+' 倍');
+    text(speed,v.skip?'快轉中':'倍速 '+v.speed+'×');
+    speed.setAttribute('aria-label','調整速度，目前 '+playback(v));
     text(back,done?'再飛一次':home?'回島':'返航');
     back.setAttribute('aria-label',done?'再飛一次':home?'立即回島':'返回島上');
     jumps.hidden=home||t===WINDOW;

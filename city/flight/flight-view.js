@@ -34,7 +34,7 @@ export function flightView(host,assets,studyAssets){
   // Retain the common street geometry only once. Charge the temporary
   // catalogue decode and the geometry builder's high-water mark at start.
   const tableBytes=assets.rows?assets.rows.length*16*8:0;
-  let cargo=[],working=0,streetBuffer=true;
+  let cargo=[],working=0,streetBuffer=true,resized=false;
   function account(extra=0){
     const cost=target.width*target.height*8+tableBytes+extra;
     studyAssets([owned,sky.sky,...(cabin?[cabin.scene]:[]),...cargo],false,cost+working,'flight');
@@ -43,9 +43,11 @@ export function flightView(host,assets,studyAssets){
     const w=canvas.clientWidth,h=canvas.clientHeight;
     if(!w||!h)return;
     const next=Math.min(1.4,window.devicePixelRatio||1,Math.sqrt(855000/(w*h)))*detail;
-    if(Math.abs(ratio-next)>.002){renderer.setPixelRatio(next);ratio=next;}
-    if(canvas.width!==Math.floor(w*ratio)||canvas.height!==Math.floor(h*ratio))
-      renderer.setSize(w,h,false);
+    // Updating pixel ratio and size separately can clear the same buffer twice.
+    if(Math.abs(ratio-next)>.002||canvas.width!==Math.floor(w*next)||canvas.height!==Math.floor(h*next)){
+      renderer.setDrawingBufferSize(w,h,next);
+      ratio=next;resized=true;
+    }
     const sample=Math.min(next,Math.sqrt(396000/(w*h)));
     const W=streetBuffer?Math.ceil(w*sample):1,H=streetBuffer?Math.ceil(h*sample):1;
     if(target.width!==W||target.height!==H){
@@ -262,6 +264,10 @@ export function flightView(host,assets,studyAssets){
     studyAssets(null,false,0,'flight');
   }
   return {render,dispose,resize,
+    // On WebKit the first frame after a buffer resize can have valid GL
+    // pixels while the composited canvas is still black. Give the active
+    // owner one paint at the final size before its animation loop sleeps.
+    needsRepaint(){const again=resized;resized=false;return again;},
     station:{windowView,wings:objects.lab.getObjectByName('Solar wings')},
     lunar:{camera,renderer,earth:sky.earth,fog:sky.fog,
       record(roots,bytes=0){cargo=roots;working=bytes;if(!gone)account();}},

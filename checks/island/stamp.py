@@ -26,7 +26,7 @@ if __name__ == '__main__':
         assert not git('status', '--porcelain', '--untracked-files=all'), 'Commit the tested version first'
         rev = git('rev-parse', 'HEAD')
         new = (f'<a id="island-version" href="{REPO}/commit/{rev}" target="_blank" rel="noopener noreferrer">'
-               f'知識島嶼 · 程式版本 {rev[:9]}</a>')
+               f'知識島嶼 · 原始碼 {rev[:9]}</a>')
         ENTRY.write_text(html.replace(tag, new), encoding='utf-8')
     else:
         rev = re.search(r'/commit/([a-f0-9]{40})"', tag)[1]

@@ -52,7 +52,7 @@ export function flightStudy(options){
         else throw error;
       }
       if(!next.done){
-        if(next.moving)animate();else stamp=null;
+        if(view.needsRepaint?.()||next.moving)animate();else stamp=null;
         return;
       }
       leg.dispose();leg=null;stamp=null;
@@ -73,7 +73,7 @@ export function flightStudy(options){
       performance.clearMarks('island:flight');
       performance.mark('island:flight',{detail:{...state,...frame,epoch:assets.reference.epoch}});
     }
-    if(!ui.menu&&(state.moving||view.moving))animate();else stamp=null;
+    if(view.needsRepaint?.()||(!ui.menu&&(state.moving||view.moving)))animate();else stamp=null;
   }
   function reset(){
     view.home();ui.pan(false);animate();
@@ -142,8 +142,8 @@ export function flightStudy(options){
     ui.waitStation(true);
     try{
       const mod=await (stationAttempt?
-        import(new URL('./station-tour.min.js?v=island-flightdeck-2&retry='+stationAttempt,import.meta.url).href):
-        import('./station-tour.min.js?v=island-flightdeck-2'));
+        import(new URL('./station-tour.min.js?v=island-flightdeck-3&retry='+stationAttempt,import.meta.url).href):
+        import('./station-tour.min.js?v=island-flightdeck-3'));
       if(signal.aborted||stationPending!==token)return;
       ui.hud.hidden=true;ui.footer.style.display='none';
       station=mod.mountStationTour({viewport,view,onExit:closeStation});

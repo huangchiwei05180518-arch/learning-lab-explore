@@ -284,7 +284,7 @@ export function mountStationTour({viewport,view,onExit}){
     const next=!!((walking||drag)&&slow>=3);
     if(low!==next){low=next;view.detail(low);}
     draw();
-    if(walking)queue(); // No frame loop while looking, reading or idle.
+    if(view.needsRepaint()||walking)queue(); // No idle frame loop.
   }
   function press(id,key){
     if(!cabin||!card.hidden||pressed.has(id))return;
