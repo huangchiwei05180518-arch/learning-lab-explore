@@ -12,6 +12,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           ref: c7afba68289735997199d87498d62997ac450a7a
+          fetch-depth: 5
           persist-credentials: false
       - name: Original article bytes and exclusive page source
         run: |
