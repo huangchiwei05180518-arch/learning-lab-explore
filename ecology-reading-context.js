@@ -9,7 +9,7 @@
   const own = (object, key) => Object.hasOwn(object, key);
   const articleFor = Object.fromEntries(Object.entries(articles).map(([id, reader]) => [reader, id]));
   const canonical = file => own(articleFor, file) ? articleFor[file] : file;
-  const articlePath = id => '/' + articles[id];
+  const articlePath = id => articles[id];
   const groupOf = value => ['land','fresh','shore','sea'].includes(value) ? value : '';
   const regionOf = value => ['nearshore','intertidal'].includes(value) ? value : '';
   function sceneRegion(scene, value) {
@@ -116,14 +116,19 @@
     const record = sceneFor(scene);
     if (!raw || !record) return null;
     try {
-      const article = new URL(raw,current.origin + '/learning-lab-explore/');
-      const story = canonical(leaf(article));
+      const projectBase = new URL('.', current);
+      const article = new URL(raw, projectBase);
+      const articleFile = leaf(article);
+      const story = canonical(articleFile);
       if (article.origin !== current.origin || article.username || article.password ||
         !own(articles, story) || !/^#[a-z][a-z0-9=-]{0,49}$/.test(article.hash)) return null;
+      // Accept known legacy root links, but never a similarly named page outside these paths.
+      if (article.pathname !== new URL(articleFile, projectBase).pathname &&
+        article.pathname !== '/' + articleFile) return null;
       const file = articles[story];
       if (story !== record.article && !(own(record.sources, file) &&
         record.sources[file].includes(article.hash.slice(1)))) return null;
-      article.pathname = articlePath(story);
+      article.pathname = new URL(articlePath(story), projectBase).pathname;
       const observationContext = new URLSearchParams(article.search);
       for (const key of [...article.searchParams.keys()]) {
         if (!['from','group','ecoScene','ecoRegion','ecoPoint','ecoFocus','ecoParent','band','mapText','expand','searchReturn','fromCard','ecoTrail','ecoTrailStop'].includes(key)) article.searchParams.delete(key);
