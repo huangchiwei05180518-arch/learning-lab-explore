@@ -1,0 +1,27 @@
+name: Merged quantum guide return author
+on:
+  push:
+    branches: [dot-quantum-guide-return-merged-author-20261224]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        width: [1363,390,320]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 6
+      - run: npm install --no-save playwright
+      - run: |
+          mkdir -p /tmp/island-root
+          ln -s "$GITHUB_WORKSPACE" /tmp/island-root/learning-lab-explore
+          cd /tmp/island-root
+          python -m http.server 8000 --bind 127.0.0.1 > /tmp/http.log 2>&1 &
+          sleep 1
+      - run: node checks/island/quantum-guide-return-merged-author.mjs
+        env:
+          WIDTH: ${{ matrix.width }}
