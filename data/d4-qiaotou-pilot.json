@@ -759,6 +759,83 @@
       "cover": "assets/card-diagrams/ionosphere.svg",
       "article": "moon-research.html#page=6",
       "articleTitle": "那些微弱訊號，能讓我們看見多早的宇宙？"
+    },
+    {
+      "id": "chemosynthesis",
+      "type": "card",
+      "href": "articles.html?content=card&card=chemosynthesis#found-card-chemosynthesis",
+      "name": "化學合成",
+      "summary": "沒有陽光，有些微生物仍能靠化學反應製造有機物。",
+      "detail": "有些微生物不用陽光當能源，而利用化學反應釋放的能量，把無機碳做成有機物。在部分海底熱泉與冷泉，這些微生物支撐食物網；不是所有深海生物都直接靠化學合成生活。",
+      "cover": "assets/card-diagrams/chemosynthesis.svg",
+      "article": "ecosystem-ocean-story.html#page=concept-2",
+      "articleTitle": "有些海底熱泉附近，微生物能在當地造食物"
+    },
+    {
+      "id": "photosynthesis",
+      "type": "card",
+      "href": "articles.html?content=card&card=photosynthesis#found-card-photosynthesis",
+      "name": "光合作用",
+      "summary": "植物與藻類如何利用光能，把二氧化碳變成糖類？",
+      "detail": "植物、藻類等生物利用光能，把二氧化碳等原料做成糖類有機物的過程。海面附近的浮游藻類也能這樣製造食物，支撐海洋食物網；不是只有陸地植物才會光合作用。",
+      "cover": "assets/card-diagrams/photosynthesis.svg",
+      "article": "ecosystem-ocean-story.html#habitats",
+      "articleTitle": "陽光照得到的上層水域"
+    },
+    {
+      "id": "food-web",
+      "type": "card",
+      "href": "articles.html?content=card&card=food-web#found-card-food-web",
+      "name": "食物網",
+      "summary": "把「誰吃誰」連起來，為什麼會形成一張網？",
+      "detail": "把一個生態系裡「誰吃誰」的關係連起來，往往不只是一條鏈，而是交錯的網。同一種生物可能有多種食物，也可能被不同生物吃掉。圖中的箭頭通常由食物指向取食者，表示能量流動的方向。",
+      "cover": "assets/card-diagrams/food-web.svg",
+      "article": "ecosystem-ocean-story.html#page=habitat-3",
+      "articleTitle": "海底熱泉周圍"
+    },
+    {
+      "id": "forest-type",
+      "type": "card",
+      "href": "articles.html?content=card&card=forest-type#found-card-forest-type",
+      "name": "林型",
+      "summary": "只看一片林子，怎麼用主要樹種描述它？",
+      "detail": "林型回答「這片森林主要長著哪些樹？」以闊葉樹為主，可稱闊葉林。以針葉樹為主，可稱針葉林。兩類樹都占有相當份量時，可稱針闊葉混生林。同一個森林植群帶，可以包含不同林型。",
+      "cover": "assets/forest-story-layers.svg",
+      "article": "ecosystem-forest-story-scroll.html#story-comparison",
+      "articleTitle": "森林篇｜林型與植群帶"
+    },
+    {
+      "id": "slope-aspect",
+      "type": "card",
+      "href": "articles.html?content=card&card=slope-aspect#found-card-slope-aspect",
+      "name": "坡向",
+      "summary": "海拔差不多，為什麼山脊兩側的森林還是不一樣？",
+      "detail": "坡向指山坡朝向哪個方位。同樣高度的兩面山坡，朝向不同，曬到的陽光和乾燥的速度也可能不同。「迎風坡」則是面向當時風來的那面坡。山坡的朝向固定，但風向會變。",
+      "cover": "assets/forest-story-monsoon.svg",
+      "article": "ecosystem-forest-story-scroll.html#story-concept-2",
+      "articleTitle": "那麼，同樣高度一定長著相同的樹嗎？"
+    },
+    {
+      "id": "vascular-cambium",
+      "type": "card",
+      "href": "articles.html?content=card&card=vascular-cambium#found-card-vascular-cambium",
+      "name": "形成層",
+      "summary": "樹幹怎麼慢慢長粗？到樹皮內側找這圈薄薄的形成層。",
+      "detail": "木本植物樹幹裡的維管形成層，位在木質部與韌皮部之間。它的細胞會分裂，往內產生新的木質部，往外產生新的韌皮部。木質部逐年累積，樹幹便愈來愈粗。看圖時，先找到綠色的薄環，再分辨內側的木質部和外側的韌皮部。",
+      "cover": "assets/card-diagrams/vascular-cambium.svg",
+      "article": "ecosystem-forest-story-scroll.html#story-concept-1",
+      "articleTitle": "氣溫變低，樹木的生長會怎麼變？"
+    },
+    {
+      "id": "hydrothermal-vent",
+      "type": "card",
+      "href": "articles.html?content=card&card=hydrothermal-vent#found-card-hydrothermal-vent",
+      "name": "海底熱泉",
+      "summary": "海床下的海水怎麼變熱，又從哪裡湧回海裡？",
+      "detail": "海水沿裂縫滲進海床下方，受深處的熱岩加熱，也和岩石交換物質。加熱後的水沿著裂縫往上，從海底熱泉湧回海中。有些熱泉帶出的含硫物質，能供周圍的微生物取能。看圖時，先找冷海水往哪裡流，再找含有溶解物質的熱水從哪裡出來。",
+      "cover": "assets/card-diagrams/hydrothermal-vent.svg",
+      "article": "ecosystem-ocean-story.html#page=habitat-3",
+      "articleTitle": "管蟲聚在熱泉旁的海床上"
     }
   ]
 }
