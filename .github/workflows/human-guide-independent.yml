@@ -30,7 +30,7 @@ jobs:
           path: qa-old
       - uses: actions/checkout@v4
         with:
-          ref: 6591146db79097ea778b8aae2f3e18eb0d102810
+          ref: b53402f11a368a01b90d13dde925597c057eaca4
           sparse-checkout: checks/island/human-guide-independent.mjs
           sparse-checkout-cone-mode: false
           persist-credentials: false
