@@ -34,9 +34,22 @@ for(const width of [1363,390,320]){
     r.expected=kind==='load'?r.after.natural>0:r.after.natural===0;
     r.noOverflow=r.after.scroll<=r.after.css+1;
     if(kind==='load'){
-     await card.locator('h3 a').click();await p.waitForURL(u=>u.pathname.endsWith('/'+href),{timeout:15000});
-     await p.goBack({waitUntil:'domcontentloaded'});await card.waitFor({state:'visible',timeout:15000});
-     r.back=new URL(p.url()).searchParams.get('q')===q;
+     const anchor=card.locator('h3 a'), aid=await anchor.getAttribute('id');
+     const dialog=p.locator('dialog.lab-inline-dialog'), clickOpen=async()=>{
+       await anchor.click();
+       await dialog.waitFor({state:'visible',timeout:10000});
+       const url=new URL(await dialog.locator('iframe').getAttribute('src'));
+       if(!url.pathname.endsWith('/'+href)||url.searchParams.get('embed')!=='lab')throw Error('unexpected iframe '+url.href);
+       await dialog.locator('.lab-inline-load').waitFor({state:'hidden',timeout:12000});
+     };
+     const checkReturn=async()=>{
+       await dialog.waitFor({state:'hidden',timeout:5000});
+       return new URL(p.url()).searchParams.get('q')===q&&await p.evaluate(id=>document.activeElement?.id===id,aid)&&await card.isVisible();
+     };
+     await clickOpen();await dialog.getByRole('button',{name:'關閉實驗',exact:true}).click();
+     r.closeReturn=await checkReturn();
+     await clickOpen();await p.keyboard.press('Escape');r.escReturn=await checkReturn();
+     r.back=r.closeReturn&&r.escReturn;
     }
     await p.screenshot({path:'/tmp/c4-experiments/'+width+'-'+id+'-'+kind+'.png'});
     r.status=r.delta<=1&&r.expected&&r.noOverflow&&(kind!=='load'||r.back)?'PASS':'FAIL';
