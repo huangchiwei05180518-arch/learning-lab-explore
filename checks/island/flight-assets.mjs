@@ -5,6 +5,7 @@ import {execFileSync} from 'node:child_process';
 import {fileURLToPath} from 'node:url';
 import assert from 'node:assert/strict';
 import {gzipSync} from 'node:zlib';
+import {buildNavigation} from './flight-sky.mjs';
 
 process.chdir(fileURLToPath(new URL('../../city/flight/',import.meta.url)));
 const build=process.env.ESBUILD||'esbuild';
@@ -14,6 +15,7 @@ function emit(file,data){
   else writeFileSync(file,data);
   console.log(file,data.length,'bytes',gzipSync(data).length,'gzip (local)');
 }
+buildNavigation(build,emit);
 const option=['--target=es2022','--charset=utf8','--minify','--legal-comments=inline'];
 const js=execFileSync(build,[...option,'--format=esm','--bundle','--external:../../vendor/*','--external:../architecture/*',
   '--external:./lunar.min.js*','--external:./station-tour.min.js*','--external:../reading.js*','--external:../sky-frame.js','--external:../taiwan-sky.js',
