@@ -1,4 +1,4 @@
-import {drawPhaseDisk,illumination,phaseName} from '../phase-math.js';
+import {drawPhaseDisk,illumination,normalizedAngle,phaseName} from '../phase-math.js';
 import {state as radioState,contrast} from '../radio-model.js';
 import {element} from './reading.js?v=estuary-pilot';
 import {skyEntry} from './sky-frame.js';
@@ -28,7 +28,7 @@ export function spaceStudy({viewport,controls,reading,makeButton,focusStage,topi
   let active=false,ratio=1,width=1,height=1,flight=0,drag=null;
   let table,visit=0;
   let side='near',day='day',radioAxis='';
-  let phaseInput,radioOut;
+  let phaseInput,phaseFeedback,radioOut;
   const entry=skyEntry();
   const telescope=focusedMode?null:createIslandSky({stage,redraw:draw,makeButton,studyAssets,
     description:entry.summary,openPhase:()=>setMode('phase',true)});
@@ -101,7 +101,15 @@ export function spaceStudy({viewport,controls,reading,makeButton,focusStage,topi
     }
   }
   function selectAngle(value){
+    const before=angle;
     angle=value;drawPhase();draw();onPhaseChange?.(angle);
+    if(phaseFeedback&&normalizedAngle(before)!==normalizedAngle(angle)){
+      const oldPercent=Math.round(illumination(before)*100),newPercent=Math.round(illumination(angle)*100);
+      const oldPhase=phaseName(before),newPhase=phaseName(angle);
+      const transition=oldPhase===newPhase?'仍是'+newPhase:'從'+oldPhase+'到'+newPhase;
+      const result=newPercent>oldPercent?'亮面比例增加。':newPercent<oldPercent?'亮面比例減少。':'顯示的亮面比例相同。';
+      phaseFeedback.textContent=transition+'（'+oldPercent+'% → '+newPercent+'%）。'+result+'月球相對太陽的位置不同，我們看見的受光面也可能不同。';
+    }
   }
   function fit(){
     return Math.min(width*.43,height*.55);
@@ -261,7 +269,8 @@ export function spaceStudy({viewport,controls,reading,makeButton,focusStage,topi
     const extras=element('div',null,{class:'city-study-row'});
     extras.append(readCard('moon-phase','讀知識卡：月相'),readCard('lunar-mare','讀知識卡：月海'),
       read('讀月相解說','moon.html#phases'),exhibitButton('radio','月背電波實驗',()=>setMode('radio',true)));
-    control.append(element('p','比較上弦和滿月。月球相對於太陽的位置變了，從地球看到的亮面也會變。'),row,slider);
+    phaseFeedback=element('p','先猜：從上弦月移到滿月，從地球看見的亮面會變多、變少，還是不變？',{role:'status'});
+    control.append(phaseFeedback,row,slider);
     if(!focusedMode)control.append(extras);
   }
   function changeRadio(axis,value){
@@ -331,7 +340,7 @@ export function spaceStudy({viewport,controls,reading,makeButton,focusStage,topi
   function setMode(next,focus=false){
     if(mode==='ground'&&next==='phase'&&Number.isFinite(telescope.phaseAngle))angle=telescope.phaseAngle;
     telescope?.deactivate();
-    stopOrbit();closeTable();mode=next;phaseInput=null;drag=null;
+    stopOrbit();closeTable();mode=next;phaseInput=null;phaseFeedback=null;drag=null;
     loadLesson();
     for(const [id,button] of Object.entries(nav))button.setAttribute('aria-pressed',String(next===id));
     phase.hidden=mode!=='phase';
