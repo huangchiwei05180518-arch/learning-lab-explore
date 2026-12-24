@@ -19,7 +19,7 @@ jobs:
           persist-credentials: false
       - uses: actions/checkout@v4
         with:
-          ref: 4a72f74200258eb17656adb06994f4bad3919ce2
+          ref: bc43604e402d89870afd1b6d3b56331e7882dd05
           sparse-checkout: checks/island/spaceport-copy-independent.mjs
           sparse-checkout-cone-mode: false
           path: qa-harness
