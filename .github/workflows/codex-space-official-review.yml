@@ -1,0 +1,30 @@
+name: Independent official station review
+on:
+  push:
+    branches: [dot-space-codex-formal-review-20261224]
+permissions:
+  contents: read
+jobs:
+  formal:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      matrix:
+        width: [1363, 390, 320]
+    env:
+      WIDTH: ${{ matrix.width }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-save playwright
+      - run: node checks/island/codex-space-official-review.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: codex-space-review-${{ matrix.width }}
+          path: artifacts/
