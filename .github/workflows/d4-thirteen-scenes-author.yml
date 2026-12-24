@@ -1,0 +1,60 @@
+name: D4 thirteen ecology scene source-only proof
+on:
+  push:
+    branches: [dot-d4-four-shore-scenes-author-qa-20261224]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 55c281372a941b0878c2583a4588e03a074700da
+          persist-credentials: false
+      - name: True Node idempotence and scene metadata isolation
+        run: |
+          test "$(git rev-parse HEAD)" = "55c281372a941b0878c2583a4588e03a074700da"
+          node tools/generate-d4-qiaotou-pilot.cjs --check
+          node tools/generate-d4-qiaotou-pilot.cjs
+          node tools/generate-d4-qiaotou-pilot.cjs
+          git diff --exit-code
+          for p in content-catalog.js unified-search-data.js index.html knowledge-article-index.js; do echo "$p $(git hash-object "$p")"; done
+          node - <<'NODE'
+          const assert=require('node:assert/strict'),fs=require('node:fs');
+          const g=require('./tools/generate-d4-qiaotou-pilot.cjs'),source=JSON.parse(fs.readFileSync('data/d4-qiaotou-pilot.json'));
+          const inputs=['content-catalog.js','unified-search-data.js','index.html','knowledge-article-index.js'].map(p=>fs.readFileSync(p,'utf8'));
+          const {articles,scenes,...legacy}=source;
+          assert.equal(source.records.length,9);assert.equal(articles.length,18);assert.equal(scenes.length,13);
+          assert.deepEqual(g.generate(legacy,inputs),inputs);
+          assert.deepEqual(g.generate({...source,scenes:[]},inputs),inputs);
+          assert.deepEqual(g.generate({...source,scenes:scenes.slice(0,9)},inputs),inputs);
+          const api=t=>JSON.parse(t.slice(t.indexOf('=')+1).trim().replace(/;$/,''));
+          const trial=(id,key,value)=>g.generate({...source,scenes:scenes.map(r=>r.id===id?{...r,[key]:value}:r)},inputs);
+          const managed=['name','summary','cover','href','src','thumb'];
+          const strip=r=>Object.fromEntries(Object.entries(r).filter(([k])=>!managed.includes(k)));
+          for(const row of scenes.slice(9)){
+            for(const key of ['name','summary','cover','href',...(row.thumb===null?[]:['thumb'])]){
+              const value=['name','summary'].includes(key)?'D4 proof & literal':key==='href'?'scene-proof.html':'assets/proof.webp';
+              const out=trial(row.id,key,value);assert.deepEqual(g.generate(source,out),inputs);
+              assert.equal(out[3],inputs[3]);
+              if(!row.homeFallback||key==='cover')assert.equal(out[2],inputs[2]);
+              else {
+                const card=out[2].match(/<li class="home-card" data-home-item="ecosystem-estuary">[\s\S]*?<\/li>/)[0];
+                const changed={...row,[key]:value}, escaped=v=>v.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+                assert(card.includes('<h3>'+escaped(changed.name)+'</h3>'));assert(card.includes('<p class="home-card-summary">'+escaped(changed.summary)+'</p>'));
+                assert(card.includes('href="'+changed.href+'"'));assert(card.includes('src="'+changed.thumb+'"'));
+              }
+              const c=api(out[0]).destinations.find(x=>x.id===row.id&&x.type==='scene'),s=api(out[1]).find(x=>x.id===row.id&&x.type==='scene');
+              const oldC=api(inputs[0]).destinations.find(x=>x.id===row.id&&x.type==='scene'),oldS=api(inputs[1]).find(x=>x.id===row.id&&x.type==='scene');
+              assert.deepEqual(strip(c),strip(oldC));assert.deepEqual(strip(s),strip(oldS));
+              assert.equal(Object.hasOwn(s,'thumb'),row.thumb!==null);assert.equal(s.credit,'AI 情境示意・非實拍');
+              assert.equal(s.src,s.cover);assert.equal(c.cover,s.cover);
+              console.log(row.id,key,'variants + restore PASS');
+            }
+            assert.throws(()=>trial(row.id,'thumb',row.thumb===null?'assets/proof.webp':null));
+            assert.throws(()=>trial(row.id,'homeFallback',!row.homeFallback));
+          }
+          console.log('Scene geometry/profile/reading/return metadata, captions, credit, thumb shape, absent home and old 36 source rows intact PASS');
+          NODE
