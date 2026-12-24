@@ -1,15 +1,15 @@
 #!/usr/bin/env node
 'use strict';
-// New D4 experiment-catalog migration, extending the official one-record pilot.
+// New D4 display-catalog migration: experiments plus selected articles.
 // Same source path is retained to avoid two authoritative sources. The old single
 // record shape is accepted when running against an older snapshot. No private data.
 // Usage: node tools/generate-d4-qiaotou-pilot.cjs [--check]
 // Edit data/d4-qiaotou-pilot.json only, then regenerate/check. If rendered display
-// values change, bump catalog/search dependency URL versions in the five HTML pages
-// before publication. Unmigrated records, metadata and routes are left untouched.
+// values change, bump affected catalog/search/article-index dependency URLs before
+// publication. Unmigrated records, metadata and routes are left untouched.
 const fs = require('node:fs');
 const path = require('node:path');
-const paths = ['content-catalog.js','unified-search-data.js','index.html'];
+const paths = ['content-catalog.js','unified-search-data.js','index.html','knowledge-article-index.js'];
 const fields = ['name','summary','cover','href'];
 function one(text, regex, label) {
   const matches = Array.from(text.matchAll(regex));
@@ -20,7 +20,7 @@ function records(source) {
   if(typeof source.migration !== 'string' || !source.migration.trim()) throw new Error('Missing migration description');
   let rows;
   if (Array.isArray(source.records)) {
-    if (Object.keys(source).sort().join() !== 'migration,records') throw new Error('Unexpected source fields');
+    if (!['migration,records','articles,migration,records'].includes(Object.keys(source).sort().join())) throw new Error('Unexpected source fields');
     rows=source.records;
   } else {
     // Compatible with the original, one-record source.
@@ -75,7 +75,7 @@ function patchRecord(text,row,search) {
   return text.slice(0,start)+JSON.stringify(record)+text.slice(end);
 }
 const esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
-const homePattern=id=>new RegExp('<li class="home-card" data-home-item="'+id+'">[\\s\\S]*?<\\/li>','g');
+const homePattern=id=>new RegExp('<li class="home-card" data-home-item="'+id.replaceAll('.', '\\.')+'">[\\s\\S]*?<\\/li>','g');
 function patchHome(text,row) {
   const re=homePattern(row.id);
   if(!row.homeFallback) {
@@ -97,6 +97,7 @@ function patchHome(text,row) {
   return text.slice(0,m.index)+card+text.slice(m.index+m[0].length);
 }
 function invariant(oldText,newText,index,row) {
+  if(index===3){if(oldText!==newText)throw new Error('Article index changed by experiment');return;}
   if(index===2) {
     if(!row.homeFallback) {
       if(oldText!==newText) throw new Error('Invented homepage content');
@@ -114,12 +115,104 @@ function invariant(oldText,newText,index,row) {
   if(JSON.stringify(a.record)!==JSON.stringify(b.record)) throw new Error('Nonmanaged fields changed in '+row.id);
 }
 function applyRow(row,inputs) {
-  const output=[patchRecord(inputs[0],row,false),patchRecord(inputs[1],row,true),patchHome(inputs[2],row)];
+  const output=[patchRecord(inputs[0],row,false),patchRecord(inputs[1],row,true),patchHome(inputs[2],row),...inputs.slice(3)];
   output.forEach((value,i)=>invariant(inputs[i],value,i,row));
   return output;
 }
+
+// Articles use a different schema in each pre-existing output. Keep the
+// listing's stable href/full cover and the home reader/resized thumbnail as
+// explicit variants in ONE source record. Do not modify section text or other
+// view/hero metadata, article aliases, attribution, or route maps.
+function articleRecords(source) {
+  if(source.articles===undefined)return [];
+  if(!Array.isArray(source.articles))throw new Error('Invalid article records');
+  const rows=source.articles;
+  if(new Set(rows.map(x=>x.id)).size!==rows.length)throw new Error('Duplicated article record');
+  const relative=/^[A-Za-z0-9][A-Za-z0-9_./-]*$/;
+  for(const row of rows){
+    if(!/^[a-z0-9-]+\.html$/.test(row.id)||row.homeFallback!==true||
+       Object.keys(row).sort().join()!==['id','homeFallback','thumb','reader',...fields].sort().join()||
+       [...fields,'thumb'].some(k=>typeof row[k]!=='string'||!row[k].trim())||
+       !['cover','href','thumb'].every(k=>relative.test(row[k])&&!row[k].includes('..'))||
+       !(row.reader===null||typeof row.reader==='string'&&relative.test(row.reader)&&!row.reader.includes('..')))throw new Error('Invalid article '+row.id);
+  }
+  return rows;
+}
+function articleSpan(text,id,index){
+  const safe=id.replaceAll('.', '\\.');
+  const re=index===0?new RegExp('"'+safe+'":\\{','g'):new RegExp('\\{"type":"article","id":"'+safe+'",','g');
+  const m=one(text,re,'article '+id);
+  const start=index===0?m.index+m[0].length-1:m.index;
+  let depth=0,quoted=false,escaped=false;
+  for(let i=start;i<text.length;i++){
+    const char=text[i];
+    if(quoted){
+      if(escaped)escaped=false;
+      else if(char==='\\')escaped=true;
+      else if(char==='"')quoted=false;
+      continue;
+    }
+    if(char==='"')quoted=true;
+    else if(char==='{')depth++;
+    else if(char==='}'&&--depth===0){
+      const end=i+1,record=JSON.parse(text.slice(start,end));
+      if(record.type!=='article'||index!==0&&record.id!==id)throw new Error('Unexpected article record');
+      return {start,end,record};
+    }
+  }
+  throw new Error('Unterminated article '+id);
+}
+function articleFields(index,row){
+  if(index===0)return {listingTitle:row.name,summary:row.summary};
+  const values={name:row.name,summary:row.summary,src:row.cover,href:row.href};
+  if(index===1)values.thumb=row.thumb;
+  return values;
+}
+function patchArticle(text,row,index){
+  const a=articleSpan(text,row.id,index),r=a.record;
+  if(index===0&&(r.reader??null)!==row.reader)throw new Error('Reader route must match the existing catalog; review route separately: '+row.id);
+  for(const [key,value] of Object.entries(articleFields(index,row))){
+    if(!Object.hasOwn(r,key))throw new Error('Missing '+key+' for '+row.id);
+    r[key]=value;
+  }
+  return text.slice(0,a.start)+JSON.stringify(r)+text.slice(a.end);
+}
+function articleInvariant(oldText,newText,index,row){
+  if(index===2){invariant(oldText,newText,index,row);return;}
+  const a=articleSpan(oldText,row.id,index),b=articleSpan(newText,row.id,index);
+  if(oldText.slice(0,a.start)!==newText.slice(0,b.start)||oldText.slice(a.end)!==newText.slice(b.end))throw new Error('Unmanaged article records/sections changed');
+  for(const field of Object.keys(articleFields(index,row))){delete a.record[field];delete b.record[field];}
+  if(JSON.stringify(a.record)!==JSON.stringify(b.record))throw new Error('Unmanaged article fields changed: '+row.id);
+}
+function applyArticle(row,inputs){
+  if(inputs.length!==4)throw new Error('Article listing index required');
+  const home={...row,cover:row.thumb,href:row.reader??row.href};
+  const out=[patchArticle(inputs[0],row,0),patchArticle(inputs[1],row,1),patchHome(inputs[2],home),patchArticle(inputs[3],row,3)];
+  out.forEach((value,i)=>articleInvariant(inputs[i],value,i,row));
+  return out;
+}
+function testArticle(row,source,first){
+  // Mutate each public display field in memory, keeping explicit reader and
+  // thumbnail variants as distinct concepts, then verify exact restoration.
+  const tests={name:'D4_ARTICLE_TEST_'+row.id,summary:'D4_ARTICLE_TEST & <test>',cover:'assets/d4-article-full.webp',href:'d4-article-test.html',thumb:'assets/d4-article-thumb.webp'};
+  for(const [key,value] of Object.entries(tests)){
+    const changed={...row,[key]:value};
+    const trial=generate({...source,articles:articleRecords(source).map(x=>x.id===row.id?changed:x)},first);
+    trial.forEach((v,i)=>articleInvariant(first[i],v,i,row));
+    for(const i of [0,1,3]){
+      const values=articleFields(i,changed),r=articleSpan(trial[i],row.id,i).record;
+      for(const [f,v] of Object.entries(values))if(r[f]!==v)throw new Error('Article variant missed '+f);
+    }
+    const home=one(trial[2],homePattern(row.id),'article trial card')[0];
+    if(!home.includes('<h3>'+esc(changed.name)+'</h3>')||!home.includes('<p class="home-card-summary">'+esc(changed.summary)+'</p>')||
+       !home.includes('href="'+esc(changed.reader??changed.href)+'"')||!home.includes('src="'+esc(changed.thumb)+'"'))throw new Error('Article home variant missed');
+    if(JSON.stringify(generate(source,trial))!==JSON.stringify(first))throw new Error('Article trial restore mismatch');
+  }
+}
+
 function generate(source,inputs) {
-  return records(source).reduce((out,row)=>applyRow(row,out),inputs);
+  return articleRecords(source).reduce((out,row)=>applyArticle(row,out),records(source).reduce((out,row)=>applyRow(row,out),inputs));
 }
 function selftest(source,inputs) {
   const rows=records(source),first=generate(source,inputs);
@@ -141,9 +234,10 @@ function selftest(source,inputs) {
     }else if(trial[2]!==first[2]) throw new Error('Trial created absent card');
     if(JSON.stringify(generate(source,trial))!==JSON.stringify(first)) throw new Error('Trial restore mismatch');
   }
+  for(const row of articleRecords(source))testArticle(row,source,first);
   return first;
 }
-module.exports={generate,selftest,records};
+module.exports={generate,selftest,records,articleRecords};
 if(require.main===module) {
   const root=path.resolve(__dirname,'..');
   const read=name=>fs.readFileSync(path.join(root,name),'utf8');
@@ -154,5 +248,5 @@ if(require.main===module) {
   } else {
     outputs.forEach((value,i)=>{if(value!==inputs[i])fs.writeFileSync(path.join(root,paths[i]),value,'utf8');});
   }
-  console.log('D4 migration pilot: '+rows.length+' records / '+rows.filter(x=>x.homeFallback).length+' existing home fallbacks; invariants, idempotence, four-field propagation, absent-card protection and exact restore PASS');
+  console.log('D4 migration: '+rows.length+' experiment records + '+articleRecords(source).length+' article records; invariants, idempotence, display/variant propagation, absent-card protection and exact restore PASS');
 }
