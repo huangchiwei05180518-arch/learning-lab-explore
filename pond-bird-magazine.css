@@ -1,0 +1,42 @@
+body.pond-mag-page:has(#pond-original:not([open])){background:#e8e2d6;color:#243b3f;color-scheme:light}
+body.pond-mag-page .article-header{background:#193c42;color:#f9f5eb;width:100%;max-width:none;padding:12px max(16px,calc((100% - 1124px)/2));margin:0;box-sizing:border-box;border-color:#102e35;height:auto;min-height:60px}
+body.pond-mag-page .article-header a{color:#f8f1e4;text-decoration:none}
+body.pond-mag-page main.article-flow{width:min(1124px,calc(100% - 40px));max-width:none;padding-inline:0;margin-inline:auto}
+body.pond-mag-page:has(#pond-original[open]) main.article-flow{width:min(850px,calc(100% - 36px))}
+body.pond-mag-page:has(#pond-original:not([open])) .article-classification{color:#193c42;border-color:#b9b5a5}
+body.pond-mag-page:has(#pond-original:not([open])) .article-classification a{color:#235b66}
+body.pond-mag-page:has(#pond-original:not([open])) :is(.article-toc,[data-article-toc-sidebar],.article-toc-quick){display:none!important}
+body.pond-mag-page:has(#pond-original:not([open])) [data-article-toc-jump]{display:inline-flex!important;align-items:center;min-height:44px}
+body.pond-mag-page #pond-original{width:100%;max-width:none;margin-top:0;color:inherit}
+body.pond-mag-page #pond-original>summary{background:#f9f5eb;color:#193c42;border:1px solid #b9b5a5;border-radius:5px}
+body.pond-mag-page:has(#pond-original:not([open])) .article-footer .reading-progress-card{background:#f9f5eb;color:#193c42;border-color:#b9b5a5}
+body.pond-mag-page:has(#pond-original:not([open])) .article-footer .reading-progress-card :is(a,span,strong,p,small){color:#235b66!important}
+body.pond-mag-page:has(#pond-original:not([open])) :is(.article-continue,.article-reading-done){color:#193c42;background:#f9f5eb;border-color:#b9b5a5}
+body.pond-mag-page:has(#pond-original:not([open])) .article-continue :is(a,button){color:#245b48}
+body.pond-mag-page:has(#pond-original:not([open])) .article-reading-done:is([data-finished],:hover){color:#245b48;border-color:#245b48}
+body.pond-mag-page:has(#pond-original:not([open])) .article-footer a{color:#235b66}
+body.pond-mag-page #lake-line-diagram h1,body.pond-mag-page #lake-line-diagram h2{font-family:system-ui,"Microsoft JhengHei","Noto Sans TC",sans-serif!important}
+@media(max-width:760px){body.pond-mag-page:has(#pond-original[open]) main.article-flow{width:calc(100% - 28px)}}
+body.pond-mag-page .pond-bird-diagram{width:100%;max-width:none;margin:10px auto 14px;padding:clamp(12px,3vw,34px);background:#f9f5eb;color:#243b3f;border:0;border-radius:5px}
+.pond-bird-diagram .pb-kicker{color:#a23f2d;font-size:.86rem;letter-spacing:.06em}
+body.pond-mag-page #pond-bird-diagram h1,body.pond-mag-page #pond-bird-diagram h2{font-family:system-ui,"Microsoft JhengHei","Noto Sans TC",sans-serif!important}
+.pond-bird-diagram h1{font-size:clamp(2rem,5vw,3.55rem);line-height:1.12;letter-spacing:-.035em;color:#193c42;margin:8px 0 12px;font-weight:800}
+.pond-bird-diagram .pb-lead{font-size:1.06rem;line-height:1.5;color:#415a5b;max-width:850px;margin:0 0 17px}
+.pond-bird-diagram .pb-controls{display:flex;gap:7px;margin-bottom:8px}
+.pond-bird-diagram .pb-controls button{min-height:44px;border-radius:3px;border-color:#a5ad9b;background:#eae8dd;color:#193c42;font-size:1rem}
+.pond-bird-diagram .pb-controls button[aria-pressed=true]{background:#245661;color:#fff;border-color:#245661}
+.pond-bird-diagram .pb-current{background:#eee7d7;border-left:4px solid #ba533a;border-radius:0;color:#193c42;font-size:1rem;line-height:1.45;padding:10px 12px;margin:8px 0 16px}
+.pond-bird-diagram .pb-pair{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1.875fr);gap:18px;align-items:start}
+.pond-bird-diagram .pb-card{background:none;border:0;border-top:2px solid #193c42;border-radius:0;padding:9px 0 0;min-width:0}
+.pond-bird-diagram .pb-card h2{font-size:1.15rem;line-height:1.35;color:#193c42;margin:0 0 7px;font-weight:800}
+.pond-bird-diagram .pb-card h2 span{font-size:.85rem;color:#536966;font-weight:500;padding-left:.35rem}
+.pond-bird-diagram .pb-photo{border-radius:4px;background:#dce4de;aspect-ratio:var(--pb-ratio);height:auto}
+.pond-bird-diagram .pb-caption{font-size:1rem;font-weight:650;color:#193c42;margin:9px 0 5px}
+.pond-bird-diagram .pb-credit{font-size:.8rem;line-height:1.5;color:#445c5b}
+.pond-bird-diagram .pb-note{font-size:.94rem;line-height:1.55;color:#425d5d;border-top:1px solid #b8b6a7;margin:18px 0 5px;padding-top:12px}
+.pond-bird-diagram .pb-links{font-size:.9rem;margin:7px 0 0}
+.pond-bird-diagram a{color:#235b66;text-decoration:underline;text-underline-offset:3px}
+.pond-bird-diagram .pb-photo-status:not([hidden]){background:#e5ebe4;color:#193c42}
+.pond-bird-diagram :is(a,button):focus-visible{outline:3px solid #ba533a;outline-offset:2px}
+@media(max-width:760px){body.pond-mag-page .article-header{display:flex;flex-wrap:nowrap;justify-content:space-between;align-items:center;min-height:52px;padding:4px 10px;gap:5px}body.pond-mag-page .article-header .article-brand{font-size:.78rem;white-space:nowrap;min-height:44px;display:flex;align-items:center}body.pond-mag-page .article-header nav{display:flex;align-items:center;flex-wrap:wrap;justify-content:flex-end;gap:0 6px;min-width:0}body.pond-mag-page .article-header nav a{font-size:.72rem;white-space:nowrap;min-height:44px;display:flex;align-items:center;padding:0}body.pond-mag-page main.article-flow{width:calc(100% - 20px)}body.pond-mag-page:has(#pond-original[open]) main.article-flow{width:calc(100% - 28px)}body.pond-mag-page .pond-bird-diagram{padding:12px}.pond-bird-diagram h1{font-size:clamp(1.7rem,7.2vw,1.95rem)}.pond-bird-diagram .pb-lead{font-size:.97rem;margin-bottom:12px}.pond-bird-diagram .pb-pair{grid-template-columns:1fr;gap:15px}.pond-bird-diagram .pb-current{margin:8px 0 11px;padding:8px 10px;font-size:.94rem}.pond-bird-diagram .pb-card h2{font-size:1.05rem}.pond-bird-diagram .pb-caption{font-size:.94rem}.pond-bird-diagram .pb-controls button{font-size:.91rem}.pond-bird-diagram .pb-note{margin-top:14px}}
+@media(prefers-reduced-motion:reduce){.pond-bird-diagram *{animation:none!important;transition:none!important}}
