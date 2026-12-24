@@ -217,6 +217,39 @@
       "catalogFields": [
         "listingTitle"
       ]
+    },
+    {
+      "id": "mars.html",
+      "name": "火星為什麼是紅色的？",
+      "summary": "從火星全貌和塵旋風的痕跡，理解含鐵礦物如何使火星偏紅，以及塵土如何留下古水的線索。",
+      "cover": "assets/mars-viking-mosaic.jpg",
+      "href": "mars.html",
+      "thumb": null,
+      "reader": null,
+      "homeFallback": false,
+      "catalogFields": []
+    },
+    {
+      "id": "human-circulation.html",
+      "name": "血液為什麼要先經過肺？",
+      "summary": "從心臟到肺，再循著血液走向全身，弄懂左右心、肺循環與動靜脈。",
+      "cover": "assets/human/red-blood-cells.webp",
+      "href": "human-circulation.html",
+      "thumb": null,
+      "reader": null,
+      "homeFallback": true,
+      "catalogFields": []
+    },
+    {
+      "id": "human-digestion.html",
+      "name": "一口食物吞下去後，會經過哪裡？",
+      "summary": "追蹤一口吐司從食道到胃、小腸和大腸，分清食物移動、消化與吸收。",
+      "cover": "assets/human/jejunum-histology.webp",
+      "href": "human-digestion.html",
+      "thumb": null,
+      "reader": null,
+      "homeFallback": false,
+      "catalogFields": []
     }
   ]
 }
