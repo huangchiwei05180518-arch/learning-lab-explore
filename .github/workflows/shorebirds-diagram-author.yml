@@ -1,0 +1,60 @@
+name: Shorebirds graphic candidate three-width QA
+on:
+  push:
+    branches: [dot-shorebirds-diagram-author-qa-20261225]
+permissions:
+  contents: read
+jobs:
+  proof:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 82ab27bdb181b83114a762803ea49d67b8a53726
+          fetch-depth: 8
+          persist-credentials: false
+      - run: |
+          node --check shorebirds-diagram.js
+          node - <<'NODE'
+          const assert=require('node:assert/strict'),fs=require('node:fs'),cp=require('node:child_process');
+          const current=fs.readFileSync('ecosystem-estuary-shorebirds.html','utf8'),before=cp.execFileSync('git',['show','87ae447fa4f1ada847bc3ec273a1acdb8bdd064c:ecosystem-estuary-shorebirds.html'],{encoding:'utf8'});
+          const extract=z=>z.slice(z.indexOf('<section class="story-section" id="estuary-bird-start">'),z.includes('    </details><script src="shorebirds-diagram.js"')?z.indexOf('    </details><script src="shorebirds-diagram.js"'):z.indexOf('    <footer class="article-footer">'));
+          assert.equal(extract(current),extract(before));
+          assert.deepEqual(cp.execFileSync('git',['diff','--name-only','87ae447fa4f1ada847bc3ec273a1acdb8bdd064c','82ab27bdb181b83114a762803ea49d67b8a53726'],{encoding:'utf8'}).trim().split('\n').sort(),['ecosystem-estuary-shorebirds.html','shorebirds-diagram.js']);
+          console.log('original book exact; only HTML and opt-in JS');
+          NODE
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        width: [1363,390,320]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 7bb598d58ad24d90c50c4b5a7b539328e0394b9a
+          sparse-checkout: checks/island/shorebirds-diagram-author.mjs
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: 82ab27bdb181b83114a762803ea49d67b8a53726
+          path: learning-lab-explore
+          persist-credentials: false
+      - run: |
+          sudo apt-get install -y --no-install-recommends fonts-noto-cjk
+          fc-match 'Noto Sans CJK TC'
+          npm install --no-audit --no-fund playwright
+          npx playwright install chromium
+      - env:
+          WIDTH: ${{ matrix.width }}
+        run: |
+          python3 -m http.server 8766 --bind 127.0.0.1 >"$RUNNER_TEMP/dune-http.log" 2>&1 &
+          node checks/island/shorebirds-diagram-author.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: shorebirds-${{ matrix.width }}
+          path: out
