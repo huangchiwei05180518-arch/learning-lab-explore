@@ -9,6 +9,7 @@
   <link rel="stylesheet" href="article-reading-theme.css?v=11">
   <link rel="stylesheet" href="article-card-return.css">
   <link rel="stylesheet" href="reader-rail-pilot.css">
+  <link rel="stylesheet" href="human-circulation-diagram.css?v=1">
   <script src="search-hit-reveal.js?v=2" defer></script>
   <script src="article-resume-index.js" defer></script><script src="reading-progress.js?v=4" defer></script>
   <script src="article-flow.js?v=9" defer></script>
@@ -74,6 +75,81 @@
     <!-- article-classification:start --><nav class="article-classification" aria-label="文章分類" data-reading-article="human-circulation.html">
       <a href="articles.html?topic=human">人體</a>
     </nav><!-- article-classification:end -->
+    <div class="circulation-diagram" id="circulation-diagram" aria-label="血液循環互動圖解">
+<div class="diagram-header"><div class="diagram-title" role="heading" aria-level="1">血液如何把氧送到全身？</div><p class="subtitle">先看肺泡怎麼換氣，再沿箭頭走完一圈。</p></div>
+<div class="sheet diagram-sheet" role="region" aria-label="血液循環互動圖">
+<div class="legend" aria-label="圖例"><span><i class="low"></i>含氧較低</span><span><i class="high"></i>含氧較高</span><span><b class="arrow">→</b>流動方向</span></div>
+<svg class="map" viewBox="0 0 360 460" role="img" aria-labelledby="map-title map-desc">
+<title id="map-title">血液連續流經組織、右心、肺與左心，再回到組織。</title>
+<desc id="map-desc">組織利用氧氣並產生二氧化碳，含氧較低的血經體靜脈回右心，經肺動脈送往肺。肺泡的氧進入血，二氧化碳由血進入肺泡。含氧較高的血經肺靜脈回左心，再經體動脈送到組織。示意循環沒有唯一起點，藍色僅代表相對低氧。</desc>
+<defs>
+ <marker id="arrLow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="1.9" markerHeight="1.9" orient="auto-start-reverse"><path fill="#64c5ef" d="M0 0L10 5 0 10z"/></marker>
+ <marker id="arrHigh" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="1.9" markerHeight="1.9" orient="auto-start-reverse"><path fill="#ff9a83" d="M0 0L10 5 0 10z"/></marker>
+ <filter id="glow"><feGaussianBlur stdDeviation="2.5" result="blur"/><feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+</defs>
+<!-- The vessel paths remain visible in every state. -->
+<path class="channel low" data-edge="right" d="M89 186 V83 Q89 73 101 73 H112" marker-end="url(#arrLow)"/>
+<path class="channel high" data-edge="lungs" d="M248 73 H259 Q271 73 271 85 V186" marker-end="url(#arrHigh)"/>
+<path class="channel high" data-edge="left" d="M271 270 V358 Q271 369 259 369 H248" marker-end="url(#arrHigh)"/>
+<path class="channel low" data-edge="tissue" d="M112 369 H101 Q89 369 89 357 V270" marker-end="url(#arrLow)"/>
+<!-- Labels describe the vessel, not the colour of blood. -->
+<text x="77" y="121" text-anchor="end" class="channel-label low-label">肺動脈</text><text x="77" y="140" text-anchor="end" class="node-sub">去肺</text>
+<text x="281" y="121" class="channel-label high-label">肺靜脈</text><text x="281" y="140" class="node-sub">回左心</text>
+<text x="76" y="306" text-anchor="end" class="channel-label low-label">體靜脈</text><text x="76" y="325" text-anchor="end" class="node-sub">回右心</text>
+<text x="281" y="306" class="channel-label high-label">體動脈</text><text x="281" y="325" class="node-sub">去組織</text>
+<g class="step-node" data-node="lungs">
+ <rect class="node-shape" x="112" y="17" width="136" height="112" rx="13"/>
+ <!-- original schematic alveoli, not an anatomical photo -->
+ <g transform="translate(126 31)" fill="none" stroke="#ecc3b3" stroke-width="1.5" opacity=".95"><path d="M15 0v8m0-1-9 8m9-8 9 8"/><circle cx="5" cy="17" r="5"/><circle cx="12" cy="21" r="5"/><circle cx="23" cy="21" r="5"/><circle cx="30" cy="17" r="5"/></g>
+ <text x="184" y="43" text-anchor="middle" class="node-title">肺</text><text x="184" y="61" text-anchor="middle" class="node-sub">肺泡交換</text>
+ <rect x="123" y="71" width="38" height="42" rx="8" fill="#4a3540" stroke="#e0aeaa" stroke-width="1"/>
+ <rect x="199" y="71" width="38" height="42" rx="8" fill="#28455f" stroke="#87c9ea" stroke-width="1"/>
+ <path d="M180 69V115" stroke="#aabdcf" stroke-dasharray="3 3"/>
+ <g fill="#dba29a"><circle cx="133" cy="80" r="3"/><circle cx="145" cy="92" r="3"/><circle cx="132" cy="104" r="3"/></g>
+ <g fill="#cf776e"><ellipse cx="222" cy="80" rx="7" ry="3.8"/><ellipse cx="222" cy="91" rx="7" ry="3.8"/><ellipse cx="222" cy="104" rx="7" ry="3.8"/></g>
+ <path d="M155 84H205" stroke="#ffb095" stroke-width="2.6" marker-end="url(#arrHigh)"/>
+ <text x="180" y="79" text-anchor="middle" font-size="12" font-weight="750" fill="#ffb095">O₂</text>
+ <path d="M205 101H155" stroke="#64c5ef" stroke-width="2.6" marker-end="url(#arrLow)"/>
+ <text x="180" y="114" text-anchor="middle" font-size="12" font-weight="750" fill="#ade4fc">CO₂</text>
+ <text x="142" y="124" text-anchor="middle" font-size="11.5" fill="#f7e0de">肺泡</text><text x="218" y="124" text-anchor="middle" font-size="11.5" fill="#e5f4ff">血液</text>
+ <circle cx="242" cy="23" r="11" class="badge"/><text x="242" y="27" text-anchor="middle" class="node-num">3</text>
+</g>
+<g class="step-node" data-node="right">
+ <rect class="node-shape" x="20" y="186" width="138" height="84" rx="13"/>
+ <text x="89" y="216" text-anchor="middle" class="node-title">右心</text>
+ <text x="89" y="239" text-anchor="middle" class="node-sub">右房 → 右室</text><text x="89" y="256" text-anchor="middle" class="micro low-label">把低氧血送去肺</text>
+ <circle cx="26" cy="193" r="11" class="badge"/><text x="26" y="197" text-anchor="middle" class="node-num">2</text>
+</g>
+<g class="step-node" data-node="left">
+ <rect class="node-shape" x="202" y="186" width="138" height="84" rx="13"/>
+ <text x="271" y="216" text-anchor="middle" class="node-title">左心</text>
+ <text x="271" y="239" text-anchor="middle" class="node-sub">左房 → 左室</text><text x="271" y="256" text-anchor="middle" class="micro high-label">把高氧血送全身</text>
+ <circle cx="334" cy="193" r="11" class="badge"/><text x="334" y="197" text-anchor="middle" class="node-num">4</text>
+</g>
+<g aria-hidden="true">
+ <path d="M166 205v44m28-44v44" stroke="#617b8e" stroke-dasharray="3 5" opacity=".6"/>
+ <text x="180" y="219" text-anchor="middle" class="node-sub">心</text><text x="180" y="236" text-anchor="middle" class="node-sub">臟</text>
+</g>
+<g class="step-node" data-node="tissue">
+ <rect class="node-shape" x="112" y="320" width="136" height="114" rx="13"/>
+ <g transform="translate(125 333)" fill="#cdb394" stroke="#f6d68a" stroke-width=".8"><circle cx="7" cy="7" r="6"/><circle cx="20" cy="7" r="6"/><circle cx="14" cy="19" r="6"/><g fill="#896d59" stroke="none"><circle cx="7" cy="7" r="2"/><circle cx="20" cy="7" r="2"/><circle cx="14" cy="19" r="2"/></g></g>
+ <text x="189" y="346" text-anchor="middle" class="node-title">組織</text><text x="184" y="365" text-anchor="middle" class="node-sub">細胞用氧</text><path d="M125 374H235" stroke="#48647c"/>
+ <text x="180" y="392" text-anchor="middle" class="micro"><tspan fill="#ffb095">O₂</tspan>　血液 → 組織</text>
+ <text x="180" y="412" text-anchor="middle" class="micro"><tspan fill="#ade4fc">CO₂</tspan> 組織 → 血液</text>
+ <circle cx="118" cy="327" r="11" class="badge"/><text x="118" y="331" text-anchor="middle" class="node-num">1</text>
+</g>
+<text x="180" y="450" text-anchor="middle" class="node-sub">示意圖・非人體比例</text>
+</svg>
+<div class="steps" role="group" aria-label="選擇循環步驟">
+<button data-step="0">1 組織</button><button data-step="1">2 右心</button><button data-step="2">3 肺</button><button data-step="3">4 左心</button>
+</div>
+<div class="explain" id="reading" aria-live="polite" aria-atomic="true"><div class="eyebrow" id="step-label">03 / 04 · 肺</div><p id="step-text">肺泡周圍的微血管發生氣體交換：氧氣進入血液，二氧化碳進入肺泡並呼出。血液沿肺靜脈回左心。</p></div>
+<div class="controls" role="group" aria-label="循環導覽控制"><button id="prev">← 上一步</button><button id="play" class="play" aria-pressed="false">▶ 自動導覽</button><button id="next">下一步 →</button></div>
+</div>
+<p class="note">血液一直在循環，沒有固定的第一站。藍色／紅色是相對含氧量示意，不是血液實際顏色。</p>
+<details class="check"><summary>想一想：肺動脈的血含氧量較高還是較低？</summary><div class="choice"><button type="button" data-answer="high">較高</button><button type="button" data-answer="low">較低</button></div><p id="feedback" role="status">選一個答案。</p></details><div class="foot"><a data-body-return href="human-body.html?system=circulation">← 人體總圖</a><a href="#sources" data-circulation-open>資料來源</a><a href="#start" data-circulation-open>閱讀原教材 →</a></div>
+</div>
+    <details class="circulation-reading" id="circulation-reading" open><summary>原教材・完整閱讀</summary>
     <article class="scroll-story">
       <section class="story-section" id="start">
         <h1>血液為什麼要先經過肺？</h1>
@@ -134,6 +210,7 @@
         </details>
       </section>
     </article>
+    </details>
     <footer class="article-footer">
       <!-- article-more:start --><aside class="article-more" id="article-more" aria-label="延伸閱讀">
         <section><h2>相關閱讀</h2><ul><li><div class="reading-progress-card" data-recommendation-article="human-digestion.html"><a class="article-recommendation-link" href="human-digestion.html" id="recommend-human-digestion" data-reading-recommendation>
@@ -146,5 +223,6 @@
       <p class="article-toc-return"><a href="#article-toc">回到文章目錄</a></p>
     </footer>
   </main>
+  <script src="human-circulation-diagram.js?v=1"></script>
 </body>
 </html>
