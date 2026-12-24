@@ -24,7 +24,7 @@ jobs:
           path: qa-old
       - uses: actions/checkout@v4
         with:
-          ref: b3cb50b9bfd4b77a25bb94f1cbc543ccd73a6524
+          ref: 26b65f5c2871388e0085620b522c83426771e865
           sparse-checkout: checks/island/slit-feedback-independent.mjs
           sparse-checkout-cone-mode: false
           persist-credentials: false
