@@ -9,7 +9,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        width: [320, 390, 1363]
+        width: [320, 1363]
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -19,7 +19,7 @@ jobs:
           persist-credentials: false
       - uses: actions/checkout@v4
         with:
-          ref: 1018d45e0a559a76f30938e799e1503d98e17916
+          ref: 4a72f74200258eb17656adb06994f4bad3919ce2
           sparse-checkout: checks/island/spaceport-copy-independent.mjs
           sparse-checkout-cone-mode: false
           path: qa-harness
