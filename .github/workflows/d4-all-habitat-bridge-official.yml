@@ -1,0 +1,30 @@
+name: D4 all habitat entries official Pages
+on:
+  push:
+    branches: [dot-d4-all-habitat-bridge-official-20261224]
+permissions:
+  contents: read
+jobs:
+  formal-browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      matrix:
+        width: [1363, 390, 320]
+    env:
+      WIDTH: ${{ matrix.width }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-save playwright
+      - run: node checks/island/d4-all-habitat-bridge-official.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: all-habitat-bridge-official-${{ matrix.width }}
+          path: artifacts/
