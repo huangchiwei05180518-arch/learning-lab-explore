@@ -1,4 +1,5 @@
 import {measure} from './model.mjs';
+import {shadowFeedback} from './feedback.mjs?v=d3-shadow-1';
 // Scoped bridge around the same renderer used by the verified trial. On
 // failure restore the intact original SVG and three examples, not a stale UI.
 export function mountShadowPuppet(host){
@@ -36,5 +37,9 @@ export function mountShadowPuppet(host){
   slider.addEventListener('input',refresh);
   byId('interactive').hidden=false;
   byId('static').hidden=true;
-  return ()=>slider?.removeEventListener('input',refresh);
+  const feedback=document.createElement('p');
+  feedback.id='city-shadow-feedback';feedback.className='kc-shadow-explain';feedback.hidden=true;feedback.setAttribute('role','status');
+  byId('live-result').after(feedback);
+  const clearFeedback=shadowFeedback(slider,feedback);
+  return ()=>{slider?.removeEventListener('input',refresh);clearFeedback();};
 }
