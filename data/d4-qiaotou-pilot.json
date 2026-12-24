@@ -124,6 +124,36 @@
       "thumb": "assets/search-thumbs/eco-grassland.webp",
       "reader": null,
       "homeFallback": false
+    },
+    {
+      "id": "ecosystem-estuary-story.html",
+      "name": "河口：紅樹林的根為什麼伸出泥地？",
+      "summary": "看看潮水怎麼改變河口，紅樹林的根與幼苗怎麼適應泥地。",
+      "cover": "assets/eco-estuary.webp",
+      "href": "ecosystem-estuary-story.html",
+      "thumb": "assets/search-thumbs/eco-estuary.webp",
+      "reader": null,
+      "homeFallback": false
+    },
+    {
+      "id": "ecosystem-coast-story.html",
+      "name": "海岸：退潮後岩岸生物怎麼撐過去？",
+      "summary": "從潮間帶到近岸淺海，觀察乾濕交替、浪與光如何影響生物。",
+      "cover": "assets/eco-coast.webp",
+      "href": "ecosystem-coast-story.html",
+      "thumb": "assets/search-thumbs/eco-coast.webp",
+      "reader": null,
+      "homeFallback": false
+    },
+    {
+      "id": "ecosystem-ocean-story.html",
+      "name": "大洋：深海熱泉旁的管蟲靠什麼活？",
+      "summary": "從海面的食物怎麼到深海，讀到深海熱泉的微生物和管蟲。",
+      "cover": "assets/eco-deep.webp",
+      "href": "ecosystem-ocean-story.html",
+      "thumb": "assets/search-thumbs/eco-deep.webp",
+      "reader": null,
+      "homeFallback": false
     }
   ]
 }
