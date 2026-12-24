@@ -16,7 +16,7 @@ function emit(file,data){
 }
 const option=['--target=es2022','--charset=utf8','--minify','--legal-comments=inline'];
 const js=execFileSync(build,[...option,'--format=esm','--bundle','--external:../../vendor/*','--external:../architecture/*',
-  '--external:./lunar.min.js*','--external:../reading.js*','--external:../sky-frame.js','--external:../taiwan-sky.js',
+  '--external:./lunar.min.js*','--external:./station-tour.js*','--external:../reading.js*','--external:../sky-frame.js','--external:../taiwan-sky.js',
   '--banner:js=/* Generated from city/flight/mission.js by checks/island/flight-assets.mjs */','mission.js']);
 for(const name of ['../taiwan-sky.js','../../vendor/three.module.js','../architecture/sites.js','../sky-frame.js'])
   assert.ok(js.includes(name),'Missing external import '+name);

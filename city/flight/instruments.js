@@ -64,6 +64,7 @@ function account(reference){
       '為了方便觀察，時間已縮短，島嶼、飛船、太空站的大小、彼此間距和移動軌跡都採用示意比例。這裡省略了繞行和回收的部分過程。'],
     ['星空和觀月台','起點沿用觀月台最後一次觀測設定。'+name+'（緯度 '+latitude+'°，經度 '+longitude+'°），世界時 '+instant+' UTC。',
       '星星依星表和時間定位，日月方向隨觀測高度更新。用起點的經緯度垂直比較，方便辨認同一片天。星點加亮、白晝光照、雲況和地表示意都為了看清變化。'],
+    ['站內參觀','停靠後可選「進入太空站參觀」，自由走到觀景艙或微重力實驗艙。此為簡化教學模型，不是實際站內走路。'],
     ['下一段到月球','抵達太空站後，進入觀景窗，選「飛向月球」換乘登月艇。也可以留在觀景窗比較地平線，再直接返航。'],
     ['操作','高度下方的細條顯示目前這段走了多少，剩餘秒數按目前的播放速度估算。空白鍵可暫停或繼續。用「跳站」前往下一個里程碑，用「返航」回島。按 Esc 可立即離開任務。']
   ];
@@ -77,6 +78,7 @@ export function instruments({viewport,controls,makeButton},actions,assets){
   const jumps=makeButton('跳站',()=>toggle('stops'),{id:'flight-jump','aria-expanded':'false','aria-controls':'flight-panel'});
   const moon=makeButton('飛向月球',actions.moon,{id:'flight-moon'});
   moon.hidden=true;
+  const station=makeButton('進入太空站參觀',actions.station,{id:'flight-station'});station.hidden=true;
   const back=makeButton('返航',actions.back,{id:'flight-back'});
   const mode=makeButton('舷窗',actions.view,{id:'flight-mode'});
   const info=makeButton('說明',()=>toggle('info'),{id:'flight-info','aria-expanded':'false','aria-controls':'flight-panel'});
@@ -118,7 +120,7 @@ export function instruments({viewport,controls,makeButton},actions,assets){
   }
   notes.append(element('h3','參考資料'),links,exit);
   hud.append(mask,port,horizon,corners,rail,readout,group,feedback,reset,panel);
-  footer.append(launch,speed,jumps,moon,back);
+  footer.append(launch,speed,jumps,station,moon,back);
   viewport.append(hud);controls.append(footer);
   let drawer='',state,flat=false,angle=false,looked=false;
   function toggle(key,focus=true){
@@ -175,8 +177,11 @@ export function instruments({viewport,controls,makeButton},actions,assets){
     jumps.hidden=home||t===WINDOW;
     speed.hidden=done||atWindow;
     moon.hidden=!atWindow;
-    mode.hidden=flat||home||t<0||t>=ORBIT;
-    text(mode,look.window?'外觀':'舷窗');
+    station.hidden=home||t!==DOCK;
+    mode.hidden=home||t<0||t>=ORBIT;
+    mode.disabled=flat;
+    text(mode,flat?'第一人稱暫不可用':look.window?'切換外觀':'艙內第一人稱');
+    mode.setAttribute('aria-pressed',String(!flat&&look.window));
     reset.hidden=!looked||flat||home;
     rail.hidden=t>=ORBIT&&(!home||v.progress<.17)||done;
     horizon.hidden=!atWindow||angle||looked;
@@ -187,8 +192,13 @@ export function instruments({viewport,controls,makeButton},actions,assets){
     hud.dataset.altitude=h.toFixed(4);
     hud.dataset.time=t.toFixed(4);
     hud.dataset.paused=String(paused);
+    hud.dataset.camera=flat?'flat':look.window?'first-person':'external';
   }
-  return {hud,footer,update,glass(value){opacity(port,value);},
+  return {hud,footer,update,
+    waitStation(busy,error=false){
+      station.disabled=busy; text(station,busy?'載入太空站…':error?'重試太空站參觀':'進入太空站參觀');
+      if(error)text(sentence,'太空站參觀暫時無法載入，可重試或繼續到觀景窗。');
+    },glass(value){opacity(port,value);},
     waitMoon(busy,error=false){
       moon.disabled=busy;
       text(moon,busy?'載入月面…':error?'重試月球':'飛向月球');

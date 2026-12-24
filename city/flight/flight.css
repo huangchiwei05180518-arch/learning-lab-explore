@@ -147,3 +147,7 @@
 @media(max-width:355px){
   .flight-active #city-study-controls .mission-controls #flight-moon{font-size:.78rem;white-space:nowrap}
 }
+
+/* Docking has both a guided route and a freely explorable interior. */
+.flight-active #city-study-controls .mission-controls:has(#flight-station:not([hidden])){flex-wrap:wrap}
+@media(max-width:640px){.flight-active #city-study-controls .mission-controls #flight-station:not([hidden]){flex:1 0 calc(100% - 24px);order:-1;white-space:normal}}
