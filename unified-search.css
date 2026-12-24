@@ -203,6 +203,9 @@
 #items[data-content="card"]:not(.list) > li[data-inline-open] {container-type:normal;}
 #items:not(.list) > li[data-inline-open],
 #items[data-content="card"]:not(.list) > li[data-inline-open]:only-child { grid-row:span 2; display:block; overflow:hidden; }
+@media(max-width:600px) {
+  #items[data-content="card"]:not(.list) > li[data-inline-open] { grid-column:1 / -1; }
+}
 #items > li[data-inline-open] > :not(.inline-card-panel) { display:none; }
 .inline-card-panel {
  display:grid;
