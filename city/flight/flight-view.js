@@ -10,6 +10,7 @@ import {makeSky} from './atmosphere.js';
 const [x,z]=port.pad,[mx,mz]=port.mast;
 const seatY=port.padFloor+11.862;
 const HALF=Math.PI/2;
+const reducedScale=.609;
 const bearing=(a,b,k)=>a+Math.atan2(Math.sin(b-a),Math.cos(b-a))*k;
 function point(p,u,h,v){
   const [wx,wz]=port.world(u,v);
@@ -17,8 +18,8 @@ function point(p,u,h,v){
 }
 
 // Flight is another camera on the island's existing renderer, never a new
-// WebGL context. The only auxiliary buffer holds the live street pass.
-export function flightView(host,assets,studyAssets){
+// WebGL context. Only the street and adaptive sky use temporary targets.
+export function flightView(host,assets,studyAssets,shell){
   const {canvas,scene,renderer,pad,camera}=host;
   const background=scene.background,fog=scene.fog,auto=renderer.autoClear;
   const clear=renderer.getClearColor(new T.Color()),alpha=renderer.getClearAlpha();
@@ -35,24 +36,37 @@ export function flightView(host,assets,studyAssets){
   // Retain the common street geometry only once. Charge the temporary
   // catalogue decode and the geometry builder's high-water mark at start.
   const tableBytes=assets.rows?assets.rows.length*16*8:0;
-  let cargo=[],working=0,streetBuffer=true,resized=false;
+  let cargo=[],working=0,streetBuffer=true,resized=false,adaptive=false,skyRatio=1;
+  const {weatherPass}=sky;
+  const weatherBytes=()=>adaptive?weatherPass.width*weatherPass.height*4:0;
   function account(extra=0){
-    const cost=target.width*target.height*8+tableBytes+extra;
+    const cost=target.width*target.height*8+weatherBytes()+tableBytes+extra;
     studyAssets([owned,sky.sky,...(cabin?[cabin.scene]:[]),...cargo],false,cost+working,'flight');
   }
+  let bufferWidth,bufferHeight,shellHeight;
   function resize(){
     const w=canvas.clientWidth,h=canvas.clientHeight;
     if(!w||!h)return;
-    const next=Math.min(1.4,window.devicePixelRatio||1,Math.sqrt(855000/(w*h)))*detail;
+    // A narrow screen adds a second row of boarding buttons at docking.
+    // Adapt the lens to its CSS box below, but keep the same backing store
+    // until the outer scene changes size (e.g. rotation or fullscreen).
+    if(w!==bufferWidth||shellHeight!==shell.clientHeight){
+      bufferWidth=w;bufferHeight=h;shellHeight=shell.clientHeight;
+    }
+    const next=Math.min(1.4,window.devicePixelRatio||1,Math.sqrt(855000/(w*bufferHeight)))*detail;
     // Updating pixel ratio and size separately can clear the same buffer twice.
-    if(Math.abs(ratio-next)>.002||canvas.width!==Math.floor(w*next)||canvas.height!==Math.floor(h*next)){
-      renderer.setDrawingBufferSize(w,h,next);
+    if(Math.abs(ratio-next)>.002||canvas.width!==Math.floor(w*next)||canvas.height!==Math.floor(bufferHeight*next)){
+      renderer.setDrawingBufferSize(w,bufferHeight,next);
       ratio=next;resized=true;
     }
-    const sample=Math.min(next,Math.sqrt(396000/(w*h)));
+    skyRatio=next*(adaptive?reducedScale:1);
+    const sample=Math.min(skyRatio,Math.sqrt(396000/(w*h)));
     const W=streetBuffer?Math.ceil(w*sample):1,H=streetBuffer?Math.ceil(h*sample):1;
-    if(target.width!==W||target.height!==H){
-      target.setSize(W,H);account();
+    const sw=adaptive?Math.ceil(w*sample):1,sh=adaptive?Math.ceil(h*sample):1;
+    if(target.width!==W||target.height!==H||weatherPass.width!==sw||weatherPass.height!==sh){
+      target.setSize(W,H);
+      weatherPass.setSize(sw,sh); // Also frees the old attachments when held.
+      account();
     }
     camera.aspect=w/h;
     camera.near=.044;camera.far=720;
@@ -77,13 +91,14 @@ export function flightView(host,assets,studyAssets){
     glassCamera.copy(eye,false);
     glassCamera.quaternion.premultiply(tangent);
     glassCamera.updateMatrixWorld(true);
-    sky.update(glassCamera,height,instant,0,ratio,orbitMinute);
+    sky.update(glassCamera,height,instant,0,skyRatio,orbitMinute);
+    const layer=sky.layer(renderer,glassCamera);
     renderer.setRenderTarget(null);
     renderer.clear(true,true,false);
-    // Opaque bulkheads write depth first. Skip the weather shader
-    // wherever neither a porthole nor the cupola exposes the sky.
+    // Opaque bulkheads write depth first. The sky or its reduced
+    // projection appears only through the portholes and cupola.
     renderer.render(cabin,eye);
-    renderer.render(sky.sky,glassCamera);
+    renderer.render(layer,glassCamera);
   }
   const head=new T.Quaternion(),turn=new T.Euler();
   const pose=(v,dt,look)=>{
@@ -242,17 +257,18 @@ export function flightView(host,assets,studyAssets){
       renderer.clear(true,true,false);
       renderer.render(scene,camera);
     }
-    const skyState=sky.update(camera,v.h,v.elapsed,street,ratio);
+    const skyState=sky.update(camera,v.h,v.elapsed,street,skyRatio);
+    const layer=sky.layer(renderer,camera);
     renderer.setRenderTarget(null);
     renderer.clear(true,true,false);
-    renderer.render(sky.sky,camera);
+    renderer.render(layer,camera);
     renderer.clearDepth();
     renderer.render(actors,camera);
     if(frame.cockpit>.09){
       if(!cabin){cabin=pilotSeat();account(cabin.peak);account();}
       cabin.draw(renderer,v,frame.cockpit,camera.aspect,frame.headYaw,frame.headPitch,zoom);
     }
-    return {...frame,stars:skyState.skyStars.length,sunlit:skyState.sunlit};
+    return {...frame,weatherBytes:weatherBytes(),stars:skyState.skyStars.length,sunlit:skyState.sunlit};
   }
   function dispose(){
     if(gone)return;
@@ -280,10 +296,14 @@ export function flightView(host,assets,studyAssets){
     },
     panel(){yaw=0;tilt=-.383;focus=1;},
     home(){yaw=tilt=focus=0;},
-    get low(){return detail<1;},
+    get low(){return detail<1||adaptive;},
     detail(low){
-      const next=(low||light())?.609:1;
-      if(detail!==next){detail=next;resize();}
+      const next=light()?reducedScale:1,scaleSky=low&&next===1;
+      if(detail!==next||adaptive!==scaleSky){
+        detail=next;adaptive=scaleSky;
+        resize();
+        resized=true;
+      }
     }
   };
 }

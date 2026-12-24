@@ -34,9 +34,11 @@ def tour(p, url, output, touch, via_plaza):
             g(selector).focus()
             p.keyboard.press('Enter')
 
-    def shot(name):
-        # Sample only the 3D scene. No corner HUD, caption, or control text.
-        settle(p)
+    def shot(name, immediate=False):
+        # At a stop, the first composited frame can fail even if the next is
+        # sharp. Don't let a wait for layout obscure that transition.
+        if not immediate:
+            settle(p)
         box = g('#world').bounding_box()
         raw = p.screenshot(path=output / (name + '.png'), scale='css')
         canvas = Image.open(io.BytesIO(raw)).convert('RGB')
@@ -46,6 +48,7 @@ def tour(p, url, output, touch, via_plaza):
         stat = ImageStat.Stat(region)
         d = frame(p) or {}
         result = report['stages'][name] = {
+            'buffer': g('#world').evaluate('c=>[c.width,c.height]'),
             'mean': [round(n, 2) for n in stat.mean],
             'std': [round(n, 2) for n in stat.stddev],
             'scene': {k: d[k] for k in ('t', 'climb', 'speed', 'label', 'cockpit', 'ratio') if k in d}
@@ -68,11 +71,21 @@ def tour(p, url, output, touch, via_plaza):
         act('#flight-mode')
         p.wait_for_function("performance.getEntriesByName('island:flight').at(-1).detail.cockpit===1")
         shot('cockpit')
-        for t, label in [(12, 'cloud'), (28, 'edge'), (57, 'dock')]:
-            act('#flight-jump')
-            act(f'[data-station="{t}"]')
+        stable = report['stages']['cockpit']['buffer']
+        for t, label in [(12, 'cloud'), (28, 'edge'), (50, 'orbit'), (57, 'dock')]:
+            if t < 50:
+                act('#flight-jump')
+                act(f'[data-station="{t}"]')
+            else:
+                act('#flight-go')
+                if t == 50:
+                    p.wait_for_function("+document.querySelector('#mission').dataset.time>=46")
+                    shot('approach', immediate=True)
             p.wait_for_function("t=>+document.querySelector('#mission').dataset.time===t", arg=t)
+            shot(label + '-now', immediate=True)
             shot(label)
+            assert report['stages'][label]['scene']['t'] == t
+            assert all(s['buffer'] == stable for s in report['stages'].values())
             if t == 12:
                 # Playback speed can change while the actual climb reading is held.
                 climb = frame(p)['climb']
@@ -89,6 +102,7 @@ def tour(p, url, output, touch, via_plaza):
                         act('#flight-sample')
                         assert '2 倍速' in g('#flight-journal').inner_text()
                         act('#flight-close')
+                act('#flight-speed')  # reproduce the continuous 2× arrival
         act('#flight-station')
         g(DECK).wait_for()
         shot('hatch')

@@ -26,7 +26,7 @@ export function flightStudy(options){
   const shell=viewport.closest('.scene');
   const controller=new AbortController(),{signal}=controller;
   let ui,view,observer,request,stamp,down,assets,host,resizePending=false,sluggish=0;
-  let flight=createJourney(),leg,pending,station,stationPending;
+  let flight=createJourney(),leg,pending,station,stationPending,wasMoving=false;
   const look={window:false},clock=frameClock('flight');
   const event=(el,type,handler)=>el.addEventListener(type,handler,{signal});
   function animate(){
@@ -77,7 +77,12 @@ export function flightStudy(options){
       performance.clearMarks('island:flight');
       performance.mark('island:flight',{detail:{...state,...frame,epoch:assets.reference.epoch}});
     }
-    if(view.needsRepaint?.()||(!ui.menu&&(state.moving||view.moving)))animate();else stamp=null;
+    // WebKit may composite the last canvas one paint behind the DOM.
+    // Present the held reading once more, then let the loop sleep.
+    const moving=!ui.menu&&(state.moving||view.moving);
+    const finalPaint=wasMoving&&!moving;
+    wasMoving=moving;
+    if(view.needsRepaint?.()||moving||finalPaint)animate();else stamp=null;
   }
   function reset(){
     view.home();ui.pan(false);animate();
@@ -252,7 +257,7 @@ export function flightStudy(options){
     if(host){
       world.hidden=false;
       ui.hud.dataset.view='3d';
-      try{view=flightView(host,assets,studyAssets);}catch(e){fallback(e);}
+      try{view=flightView(host,assets,studyAssets,shell);}catch(e){fallback(e);}
     }else fallback();
     input();
     ui.hud.focus({preventScroll:true});

@@ -580,3 +580,11 @@ python checks/island/display.py --width 1280 --trip --out /tmp/island-desktop
 # 單獨延遲街景模組，檢查暖身選項與視野位置。結果不計入正常載入數字。
 python checks/island/display.py --width 390 --wait --out /tmp/island-slow
 ```
+
+### 飛行暫停時的 WebKit 畫面
+
+自動畫質遇到慢幀時，只縮小街景和天空的離屏緩衝，讓座艙、太空站、儀表沿用主畫布。抵達時釋放天空的暫存貼圖並再繪一次停下的讀值。輕量、省電模式進入航程時就使用較小畫布。手動切模式和改變視窗大小仍可改變主畫布尺寸。
+
+`python checks/island/flight_paint.py --plaza --out /tmp/island-hold` 使用 WebKit 觸控模擬，可加 `--url` 指向正式頁。先試字幕和跳站，再從卡門線以兩倍速飛到 400 公里並停靠。每個停點同時檢查剛到站與畫面穩定後的截圖中央像素。用 `--width 390` 改跑 Chromium 觸控模擬。實機須另驗。
+
+月球回程的記憶體測試比對飛行中增加的 WebGL 貼圖位元組與 `weatherBytes`。再按暫停，檢查飛行資產和貼圖已回到登月前靜止時的用量，最後按繼續完成返航。所有暫存都計入既有 24 MiB 上限。

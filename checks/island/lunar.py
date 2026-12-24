@@ -90,6 +90,7 @@ def memory_leg(p,iteration,dest):
         return p.evaluate("""tag=>{
           const row=performance.getEntriesByName("island:residency").at(-1)?.detail.find(x=>x.id==='flight-study');
           const data={iteration:%d,step:tag,ms:performance.now(),bytes:row?.total,
+                      weather:performance.getEntriesByName('island:flight').at(-1)?.detail.weatherBytes||0,
                       glBuffers:assets.buffers,glTextures:flightStorage.bytes,live:!!document.querySelector('#lunar')};
           (window.legs||=[]).push(data);
           return data;
@@ -106,9 +107,19 @@ def memory_leg(p,iteration,dest):
     button(p,'go')
     button(p,'back')
     flight.at(p,'return')
+    # The sky colour target belongs to the moving return flight. Confirm
+    # the GL storage delta, then compare stationary views at both ends.
+    moving=sample('return-moving')
+    assert not moving['live'] and not frame(p)
+    assert moving['glTextures']-start['glTextures']==moving['weather'],[start,moving]
+    assert moving['bytes']-start['bytes']==moving['weather'],[start,moving]
+    press(p,'#flight-go')
+    p.locator('#mission[data-state=return][data-paused=true]').wait_for()
     end=sample('released')
     assert not end['live'] and end['bytes']<=start['bytes'] and end['glTextures']<=start['glTextures'],[start,end]
-    assert not frame(p)
+    assert not end['weather'] and not frame(p)
+    press(p,'#flight-go')
+    p.locator('#mission[data-state=return][data-paused=false]').wait_for()
     print('Released lunar leg',iteration,bottom,end,flush=True)
 
 def sizes(b,url,width,dest):

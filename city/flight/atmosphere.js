@@ -140,7 +140,8 @@ const fragmentShader=/* glsl */`
       coast+=.227*(density(where*.0064)-.5)+.043*sin(where.x*.201+where.y*.114);
       float distant=smoothstep(.046,.377,h);
       float mask=1.-distant*smoothstep(.998,1.048,coast);
-      vec3 city=linearToOutputTexel(vec4(town.rgb,1.)).rgb;
+      // The sky uses display colours, also when the weather pass is offscreen.
+      vec3 city=sRGBTransferOETF(vec4(town.rgb,1.)).rgb;
       city=mix(city,vec3(.941,.849,.641),distant*.781*smoothstep(.951,.992,coast));
       city=mix(city,vec3(.363,.861,.829),distant*smoothstep(.993,1.019,coast));
       visibleCity=streetMix*mask*town.a;
@@ -238,6 +239,22 @@ export function makeSky({image,rows,reference},target){
   dome.material.map=earth;dome.material.normalMap=fog;
   const sky=new T.Scene();sky.add(dome);
   const stars=starField(rows||[],uniforms);sky.add(stars);
+  // WebKit can present a cleared canvas for one frame whenever a change
+  // of quality resizes it. Only the expensive weather pass needs to scale.
+  // Draw it in a colour-only target and reuse the dome's full-screen quad.
+  const weatherPass=new T.WebGLRenderTarget(1,1,{depthBuffer:false});
+  const preview=new T.Mesh(dome.geometry,new T.ShaderMaterial({
+    uniforms:{frame:{value:weatherPass.texture}},depthWrite:false,
+    vertexShader:'varying vec2 st; void main(){st=uv;gl_Position=vec4(position.xy,1.,1.);}',
+    fragmentShader:'varying vec2 st; uniform sampler2D frame; void main(){gl_FragColor=texture2D(frame,st);}'
+  }));
+  preview.frustumCulled=false;
+  function layer(renderer,camera){
+    if(weatherPass.width===1)return sky;
+    renderer.setRenderTarget(weatherPass);
+    renderer.render(sky,camera);
+    return preview;
+  }
   let last='',bodies;
   const copy=({value},[n,e,u])=>value.set(e,u,-n);
   function update(camera,km,seconds,weight,ratio,orbitMinute=null){
@@ -274,9 +291,10 @@ export function makeSky({image,rows,reference},target){
   }
   function dispose(){
     for(const obj of [dome,stars]){obj.geometry.dispose();obj.material.dispose();}
+    weatherPass.dispose();preview.material.dispose();
     fog.dispose();
     if(image){earth.dispose();image.close();}
     sky.clear();
   }
-  return {sky,update,dispose,reference,earth,fog};
+  return {sky,update,dispose,reference,earth,fog,weatherPass,layer};
 }
