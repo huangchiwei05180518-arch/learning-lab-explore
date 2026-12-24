@@ -1,0 +1,42 @@
+name: D4 final canonical independent R2
+on:
+  push:
+    branches: ['dot-d4-final-all-canonical-r2-independent-20261224']
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        width: [1363,390,320]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 4c4fdd589a39c2fbdb1c37c922f353b024039f97
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: 52d990e48a181e21c560e83fa123646306ade420
+          persist-credentials: false
+          sparse-checkout: checks/island/d4-final-all-canonical-browser-r2-ready.mjs
+          sparse-checkout-cone-mode: false
+          path: qa-harness
+      - run: |
+          npm install --prefix "$RUNNER_TEMP/route-qa" --no-save playwright@1.55.0
+          python3 -m pip install --break-system-packages playwright==1.55.0
+          ln -s "$RUNNER_TEMP/route-qa/node_modules" "$GITHUB_WORKSPACE/node_modules"
+      - run: |
+          python3 -c "import runpy,http.server; src=runpy.run_path('checks/island/browser.py'); http.server.ThreadingHTTPServer(('127.0.0.1',8766),src['LocalPages']).serve_forever()" >/tmp/route-server.log 2>&1 &
+          trap 'kill $! || true' EXIT
+          for n in $(seq 1 10); do curl -fsS http://127.0.0.1:8766/learning-lab-explore/articles.html >/dev/null && break; sleep 1; done
+          export CHROMIUM_PATH="$(command -v google-chrome || command -v chromium)"
+          export QA_WIDTH=${{ matrix.width }}
+          node qa-harness/checks/island/d4-final-all-canonical-browser-r2-ready.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: final-canonical-r2-${{ matrix.width }}
+          path: out/
