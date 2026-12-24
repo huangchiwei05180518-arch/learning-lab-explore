@@ -34,7 +34,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: d63c5052a5b9f85d064ec0608fa47730191ba56d
+          ref: 70ebbe04849e959cc6981879aa0a48aa54e9bcc8
           sparse-checkout: checks/island/shorebirds-diagram-author.mjs
           sparse-checkout-cone-mode: false
           persist-credentials: false
