@@ -9,7 +9,7 @@
 // publication. Unmigrated records, metadata and routes are left untouched.
 const fs = require('node:fs');
 const path = require('node:path');
-const paths = ['content-catalog.js','unified-search-data.js','index.html','knowledge-article-index.js','mountain-bands-data.js'];
+const paths = ['content-catalog.js','unified-search-data.js','index.html','knowledge-article-index.js','mountain-bands-data.js','explore.html'];
 const fields = ['name','summary','cover','href'];
 function one(text, regex, label) {
   const matches = Array.from(text.matchAll(regex));
@@ -20,7 +20,7 @@ function records(source) {
   if(typeof source.migration !== 'string' || !source.migration.trim()) throw new Error('Missing migration description');
   let rows;
   if (Array.isArray(source.records)) {
-    if (!['migration,records','articles,migration,records','migration,records,scenes','articles,migration,records,scenes'].includes(Object.keys(source).sort().join())) throw new Error('Unexpected source fields');
+    if (!['migration,records','articles,migration,records','migration,records,scenes','articles,migration,records,scenes','guides,migration,records','articles,guides,migration,records','guides,migration,records,scenes','articles,guides,migration,records,scenes'].includes(Object.keys(source).sort().join())) throw new Error('Unexpected source fields');
     rows=source.records;
   } else {
     // Compatible with the original, one-record source.
@@ -54,7 +54,7 @@ function recordSpan(text,id,type='experiment') {
     else if(char==='{') depth++;
     else if(char==='}'&&--depth===0) {
       const end=i+1,record=JSON.parse(text.slice(start,end));
-      if(record.id!==id||record.type!==type) throw new Error('Unexpected record: '+id);
+      if(record.id!==id||(type!==null&&record.type!==type)) throw new Error('Unexpected record: '+id);
       return {start,end,record};
     }
   }
@@ -271,6 +271,7 @@ function patchScene(text,row,index){
   return text.slice(0,start)+JSON.stringify(record)+text.slice(end);
 }
 function sceneInvariant(before,after,index,row){
+  if(index>=5){if(before!==after)throw new Error('Scene changed guide HTML');return;}
   if(index===4){if(row.bandKey)bandInvariant(before,after,row);else if(before!==after)throw new Error('Unmanaged band data changed');return;}
   if(index===3){if(before!==after)throw new Error('Scene changed article index');return;}
   if(index===2){invariant(before,after,index,row);return;}
@@ -339,9 +340,100 @@ function testScene(row,source,first){
     if(JSON.stringify(generate(source,trial))!==JSON.stringify(first))throw new Error('Scene trial restore mismatch');
   }
 }
+
+// Existing guide catalog and search share display fields. Explore has a
+// static full card and home has only the existing topic shortcut href.
+// Keep their original labels, alt/caption, action and search attribution.
+function guideRecords(source){
+  const rows=source.guides??[];
+  if(!Array.isArray(rows)||new Set(rows.map(r=>r.id)).size!==rows.length)throw new Error('Invalid guide records');
+  const existing={ecosystems:['生態','探索臺灣生態剖面'],'human-body':['人體','探索 3D 人體']};
+  for(const row of rows){
+    if(!Object.hasOwn(existing,row.id)||Object.keys(row).sort().join()!==['id','homeLabel','action',...fields].sort().join()||
+       existing[row.id][0]!==row.homeLabel||existing[row.id][1]!==row.action||
+       fields.some(k=>typeof row[k]!=='string'||!row[k].trim())||
+       !['cover','href'].every(k=>/^[A-Za-z0-9][A-Za-z0-9_./-]*$/.test(row[k])&&!row[k].includes('..')))throw new Error('Invalid existing guide '+row.id);
+  }
+  return rows;
+}
+function guideValues(row,index){
+  return index===0?Object.fromEntries(fields.map(k=>[k,row[k]])):{name:row.name,summary:row.summary,href:row.href,src:row.cover};
+}
+function patchGuideRecord(text,row,index){
+  const {start,end,record}=recordSpan(text,row.id,index===0?null:'guide');
+  if(index===0&&record.action!==row.action)throw new Error('Guide action drift '+row.id);
+  for(const [k,v] of Object.entries(guideValues(row,index))){
+    if(!Object.hasOwn(record,k))throw new Error('Missing guide '+k);
+    record[k]=v;
+  }
+  return text.slice(0,start)+JSON.stringify(record)+text.slice(end);
+}
+function guideCards(text,row){
+  const cards=[...text.matchAll(/<a class="topic-card" href="[^"]*">[\s\S]*?<\/a>/g)].filter(m=>m[0].includes('<strong>'+esc(row.action)+'</strong>'));
+  if(cards.length!==1)throw new Error('Existing explore guide slot '+row.id);
+  return cards[0];
+}
+function guideTopic(text,row){
+  const m=one(text,/<!-- guide-catalog:start -->[\s\S]*?<!-- guide-catalog:end -->/g,'homepage topics');
+  const links=[...m[0].matchAll(/<a href="[^"]*">[^<]*<\/a>/g)].filter(x=>x[0].endsWith('>'+esc(row.homeLabel)+'</a>'));
+  if(links.length!==1)throw new Error('Existing topic shortcut '+row.id);
+  return {index:m.index+links[0].index,text:links[0][0]};
+}
+function patchGuideExplore(text,row){
+  const m=guideCards(text,row);let card=m[0];
+  for(const [re,value] of [[/(<a class="topic-card" href=")[^"]*(")/g,row.href],[/(<img src=")[^"]*(")/g,row.cover],[/(<h3>)[\s\S]*?(<\/h3>)/g,row.name],[/(<p>)[\s\S]*?(<\/p>)/g,row.summary]]){
+    one(card,re,'guide display '+row.id);
+    card=card.replace(re,(_all,a,b)=>a+esc(value)+b);
+  }
+  return text.slice(0,m.index)+card+text.slice(m.index+m[0].length);
+}
+function patchGuideHome(text,row){
+  const m=guideTopic(text,row),link=m.text.replace(/(<a href=")[^"]*(")/,(_all,a,b)=>a+esc(row.href)+b);
+  return text.slice(0,m.index)+link+text.slice(m.index+m.text.length);
+}
+function guideInvariant(before,after,row,index){
+  if(index===3||index===4){if(before!==after)throw new Error('Unmanaged guide output');return;}
+  if(index===2){
+    const a=guideTopic(before,row),b=guideTopic(after,row);
+    const strip=(s,m)=>s.slice(0,m.index)+m.text.replace(/(<a href=")[^"]*(")/,'$1__FIELD__$2')+s.slice(m.index+m.text.length);
+    if(strip(before,a)!==strip(after,b))throw new Error('Unmanaged home topic modified');
+    return;
+  }
+  if(index===5){
+    const a=guideCards(before,row),b=guideCards(after,row);
+    const mask=s=>s.replace(/(<a class="topic-card" href=")[^"]*(")/g,'$1__FIELD__$2').replace(/(<img src=")[^"]*(")/g,'$1__FIELD__$2').replace(/(<h3>)[\s\S]*?(<\/h3>)/g,'$1__FIELD__$2').replace(/(<p>)[\s\S]*?(<\/p>)/g,'$1__FIELD__$2');
+    if(before.slice(0,a.index)!==after.slice(0,b.index)||before.slice(a.index+a[0].length)!==after.slice(b.index+b[0].length)||mask(a[0])!==mask(b[0]))throw new Error('Unmanaged explore guide changed');
+    return;
+  }
+  const a=recordSpan(before,row.id,index===0?null:'guide'),b=recordSpan(after,row.id,index===0?null:'guide');
+  if(before.slice(0,a.start)!==after.slice(0,b.start)||before.slice(a.end)!==after.slice(b.end))throw new Error('Other guide record changed');
+  for(const k of Object.keys(guideValues(row,index))){delete a.record[k];delete b.record[k];}
+  if(JSON.stringify(a.record)!==JSON.stringify(b.record))throw new Error('Nonmanaged guide metadata changed');
+}
+function applyGuide(row,inputs){
+  if(inputs.length!==6)throw new Error('Existing guide explore HTML required');
+  const out=[patchGuideRecord(inputs[0],row,0),patchGuideRecord(inputs[1],row,1),patchGuideHome(inputs[2],row),inputs[3],inputs[4],patchGuideExplore(inputs[5],row)];
+  out.forEach((v,i)=>guideInvariant(inputs[i],v,row,i));
+  return out;
+}
+function testGuide(row,source,first){
+  for(const [key,value] of Object.entries({name:'D4 guide & <literal>',summary:'D4 summary & <literal>',cover:'assets/d4-guide-proof.webp',href:'d4-guide-proof.html'})){
+    const changed={...row,[key]:value},trial=generate({...source,guides:guideRecords(source).map(x=>x.id===row.id?changed:x)},first);
+    trial.forEach((v,i)=>guideInvariant(first[i],v,row,i));
+    for(const i of [0,1]){const record=recordSpan(trial[i],row.id,i===0?null:'guide').record;for(const [k,v] of Object.entries(guideValues(changed,i)))if(record[k]!==v)throw new Error('Guide missed '+k);}
+    const card=guideCards(trial[5],row)[0];
+    if(!card.includes('href="'+esc(changed.href)+'"')||!card.includes('src="'+esc(changed.cover)+'"')||!card.includes('<h3>'+esc(changed.name)+'</h3>')||!card.includes('<p>'+esc(changed.summary)+'</p>'))throw new Error('Guide explore missed');
+    if(!guideTopic(trial[2],row).text.includes('href="'+esc(changed.href)+'"'))throw new Error('Guide topic href missed');
+    if(JSON.stringify(generate(source,trial))!==JSON.stringify(first))throw new Error('Guide restore mismatch');
+  }
+}
+
 function generate(source,inputs) {
-  const existing=articleRecords(source).reduce((out,row)=>applyArticle(row,out),records(source).reduce((out,row)=>applyRow(row,out),inputs));
-  return sceneRecords(source).reduce((out,row)=>applyScene(row,out),existing);
+  if(inputs.length>6)throw new Error('Unexpected input count');
+  const base=inputs.slice(0,5);
+  const existing=articleRecords(source).reduce((out,row)=>applyArticle(row,out),records(source).reduce((out,row)=>applyRow(row,out),base));
+  const scenes=sceneRecords(source).reduce((out,row)=>applyScene(row,out),existing);
+  return guideRecords(source).reduce((out,row)=>applyGuide(row,out),[...scenes,...inputs.slice(5)]);
 }
 function selftest(source,inputs) {
   const rows=records(source),first=generate(source,inputs);
@@ -365,9 +457,10 @@ function selftest(source,inputs) {
   }
   for(const row of articleRecords(source))testArticle(row,source,first);
   for(const row of sceneRecords(source))testScene(row,source,first);
+  for(const row of guideRecords(source))testGuide(row,source,first);
   return first;
 }
-module.exports={generate,selftest,records,articleRecords,sceneRecords};
+module.exports={generate,selftest,records,articleRecords,sceneRecords,guideRecords};
 if(require.main===module) {
   const root=path.resolve(__dirname,'..');
   const read=name=>fs.readFileSync(path.join(root,name),'utf8');
@@ -378,5 +471,5 @@ if(require.main===module) {
   } else {
     outputs.forEach((value,i)=>{if(value!==inputs[i])fs.writeFileSync(path.join(root,paths[i]),value,'utf8');});
   }
-  console.log('D4 migration: '+rows.length+' experiment records + '+articleRecords(source).length+' article records + '+sceneRecords(source).length+' scene records; invariants, idempotence, display/variant propagation, absent-card protection and exact restore PASS');
+  console.log('D4 migration: '+rows.length+' experiment records + '+articleRecords(source).length+' article records + '+sceneRecords(source).length+' scene records + '+guideRecords(source).length+' guide records; invariants, idempotence, display/variant propagation, absent-card protection and exact restore PASS');
 }
