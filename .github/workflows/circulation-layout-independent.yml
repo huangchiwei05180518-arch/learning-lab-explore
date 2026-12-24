@@ -28,7 +28,7 @@ jobs:
           persist-credentials: false
       - uses: actions/checkout@v4
         with:
-          ref: b5534ce1ebbc8d404abca95d1a3929f752fe7c20
+          ref: e94c2e54917d151297cac985d68e0c2b82c0331b
           sparse-checkout: checks/island/circulation-layout-independent.mjs
           sparse-checkout-cone-mode: false
           path: qa-harness
