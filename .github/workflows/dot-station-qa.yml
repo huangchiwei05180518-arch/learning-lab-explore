@@ -6,17 +6,27 @@ permissions:
   contents: read
 jobs:
   validate:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - variant: core
+            sha: 18cc599d71b6fe14013ab7a99f7a20d612483940
+            guide: '0'
+          - variant: guide
+            sha: d08d8f35a15e4ba47c96bb06887b282eb30cded3
+            guide: '1'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: 18cc599d71b6fe14013ab7a99f7a20d612483940
+          ref: ${{ matrix.sha }}
           persist-credentials: false
       - name: Fetch independent revised test harness
         uses: actions/checkout@v4
         with:
-          ref: db2b3e4433ee0a88b6824a1c82a233593813e8a8
+          ref: b8e0389a9ee4cbe4e19d4ffcc74ce56baabbc9f5
           persist-credentials: false
           sparse-checkout: checks/island/station-visitor-qa.mjs
           sparse-checkout-cone-mode: false
@@ -34,8 +44,9 @@ jobs:
         env:
           QA_URL: http://127.0.0.1:8766/learning-lab-explore/knowledge-city.html
           QA_ASSERT_COMPRESSED_BUDGET: '1'
+          QA_REQUIRE_GUIDE: ${{ matrix.guide }}
         run: |
-          test "$(git rev-parse HEAD)" = "18cc599d71b6fe14013ab7a99f7a20d612483940"
+          test "$(git rev-parse HEAD)" = "${{ matrix.sha }}"
           mkdir -p "$RUNNER_TEMP/station-site"
           ln -s "$GITHUB_WORKSPACE" "$RUNNER_TEMP/station-site/learning-lab-explore"
           python3 -c "import runpy,http.server; src=runpy.run_path('checks/island/browser.py'); http.server.ThreadingHTTPServer(('127.0.0.1',8766),src['LocalPages']).serve_forever()" > /tmp/station-server.log 2>&1 &
@@ -47,7 +58,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: station-qa-three-widths
+          name: station-qa-${{ matrix.variant }}-three-widths
           path: |
             station-qa-results.json
             station-qa-*.png
