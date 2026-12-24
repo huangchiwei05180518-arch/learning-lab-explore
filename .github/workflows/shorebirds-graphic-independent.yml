@@ -15,7 +15,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: 5808ee04855ad4bbf10103aa738991c4a6251b32
+          ref: 9677d0951a7098286db14985ace68ea808a4a41e
           persist-credentials: false
       - uses: actions/checkout@v4
         with:
@@ -26,8 +26,8 @@ jobs:
           persist-credentials: false
       - uses: actions/checkout@v4
         with:
-          ref: 43f2c7fc47e54861f6d0e5b00d351544d41c7b87
-          sparse-checkout: checks/island/shorebirds-graphic-independent.mjs
+          ref: a8900386d9b0576bffdffb330d9f89378a60c7ae
+          sparse-checkout: checks/island/shorebirds-graphic-r2-independent.mjs
           sparse-checkout-cone-mode: false
           path: qa-harness
           persist-credentials: false
@@ -42,7 +42,7 @@ jobs:
           trap 'kill $! || true' EXIT
           for n in $(seq 1 10); do curl -fsS http://127.0.0.1:8766/learning-lab-explore/ecosystem-estuary-shorebirds.html >/dev/null && break; sleep 1; done
           export QA_WIDTH=${{ matrix.width }}
-          node qa-harness/checks/island/shorebirds-graphic-independent.mjs
+          node qa-harness/checks/island/shorebirds-graphic-r2-independent.mjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:
