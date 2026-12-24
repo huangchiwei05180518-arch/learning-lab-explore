@@ -1,0 +1,22 @@
+import assert from 'node:assert/strict';
+import {createHash} from 'node:crypto';
+import {chromium} from 'playwright';
+const base='https://huangchiwei05180518-arch.github.io/learning-lab-explore/';
+const hashes={"knowledge-city.html":"ce0a82f3fcf2e2c26f2a7f5e5e2f7bac3ea48b30","city/city.css":"821f7313f442f87fc17dc9748aa480739beddd94","city/city.js":"2c544700b66b50307c9a534973484fa01d28bfd2","city/expansion.js":"961a1f2e18492bf4b4f40c61c31f00b62ee8f2a9"};
+const refs={'city/city.css':'?v=island-planets-2','city/city.js':'?v=island-double-slit-feedback-1','city/expansion.js':'?v=island-planets-4'};
+async function fingerprint(){let out={};for(const [path,sha] of Object.entries(hashes)){const r=await fetch(base+path+(refs[path]||''),{headers:{'Cache-Control':'no-cache'}});const b=Buffer.from(await r.arrayBuffer());const got=createHash('sha1').update('blob '+b.length+'\0').update(b).digest('hex');out[path]={got,match:r.ok&&got===sha};}assert(Object.values(out).every(x=>x.match),JSON.stringify(out));return out;}
+const width=Number(process.env.WIDTH),mobile=width<500;
+const r={width,pre:await fingerprint()},browser=await chromium.launch({headless:true,args:['--enable-webgl','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
+const ctx=await browser.newContext({viewport:{width,height:width===1363?936:844},isMobile:mobile,hasTouch:mobile,deviceScaleFactor:mobile?2:1});const p=await ctx.newPage(),errors=[];p.on('pageerror',e=>errors.push(e.message));
+const click=async l=>{await l.waitFor({state:'visible',timeout:30000});if(mobile)await l.tap();else await l.click();};
+try{
+ await p.goto(base+'knowledge-city.html',{waitUntil:'domcontentloaded',timeout:90000});const shortcut=p.locator('#port-shortcut'),copy=shortcut.locator('small');await shortcut.waitFor({state:'visible',timeout:90000});assert(await copy.isVisible());assert.equal((await copy.innerText()).trim(),'第一人稱升空・太空站參觀・可選登月');
+ r.layout=await p.evaluate(()=>{const a=document.querySelector('#port-shortcut'),label=a.querySelector('small'),aBox=a.getBoundingClientRect(),r=document.createRange();r.selectNodeContents(label);return {inner:innerWidth,client:document.documentElement.clientWidth,scroll:document.documentElement.scrollWidth,link:{left:aBox.left,right:aBox.right,top:aBox.top,bottom:aBox.bottom,w:aBox.width,h:aBox.height},text:Array.from(r.getClientRects()).map(x=>({left:x.left,right:x.right,top:x.top,bottom:x.bottom})),label:label.innerText,href:a.href}});
+ assert.equal(r.layout.inner,width);assert(r.layout.scroll<=r.layout.client+1);for(const b of r.layout.text){assert(b.left>=r.layout.link.left-1&&b.right<=r.layout.link.right+1&&b.top>=r.layout.link.top-1&&b.bottom<=r.layout.link.bottom+1,JSON.stringify(r.layout));}
+ assert(r.layout.href.endsWith('knowledge-city.html?place=spaceport'));await p.screenshot({path:width+'-entry.png'});
+ await click(shortcut);await p.waitForFunction(()=>document.querySelector('#location')?.innerText.includes('太空中心'),null,{timeout:90000});await p.waitForFunction(()=>{const l=document.querySelector('#location');const a=document.querySelector('#building-use');const b=document.querySelector('#city-place-action');return l?.innerText.includes('太空中心')&&((a&&!a.hidden&&a.innerText.includes('登艙'))||(b&&!b.hidden&&b.innerText));},null,{timeout:90000});
+ r.arrival=await p.evaluate(()=>({url:location.href,location:document.querySelector('#location')?.innerText,world:!!document.querySelector('#world')?.getClientRects().length,poster:!!document.querySelector('#view-poster')?.getClientRects().length,use:document.querySelector('#building-use')?.innerText,action:document.querySelector('#city-place-action')?.innerText,help:document.querySelector('#view-help')?.innerText,inner:innerWidth,client:document.documentElement.clientWidth,scroll:document.documentElement.scrollWidth}));
+ assert.equal(r.arrival.inner,width);assert(r.arrival.scroll<=r.arrival.client+1);assert(r.arrival.location.includes('太空中心'));await p.screenshot({path:width+'-arrival.png'});
+ assert.deepEqual(errors,[]);r.status='PASS';
+}catch(e){r.status='FAIL';r.error=String(e);await p.screenshot({path:width+'-failure.png'}).catch(()=>{})}
+r.errors=errors;await ctx.close();await browser.close();r.post=await fingerprint();console.log(JSON.stringify(r,null,2));process.exitCode=r.status==='PASS'?0:1;
