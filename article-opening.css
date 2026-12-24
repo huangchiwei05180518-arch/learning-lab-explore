@@ -1,0 +1,20 @@
+/* Opt-in opening summary: loaded only by selected article pages. */
+main .article-opening { min-inline-size: 0; overflow-wrap: anywhere; }
+main .article-opening .article-opening-meta {
+  display: grid; gap: .2rem; margin: .7rem 0 .85rem;
+  font-size: .9375rem; line-height: 1.6; color: inherit;
+}
+body[data-reading-mode=scroll] main .article-opening .article-opening-meta p {
+  margin: 0; font-size: inherit; line-height: inherit;
+}
+main .article-opening .article-opening-answer {
+  box-sizing: border-box; min-inline-size: 0; margin: 0 0 1.1rem;
+  border-inline-start: 3px solid var(--reader-line, var(--line, currentColor));
+  padding: .55rem .8rem; color: inherit;
+}
+body[data-reading-mode=scroll] main .article-opening .article-opening-answer p {
+  margin: 0; font-size: 1rem; line-height: 1.65;
+}
+body[data-reading-mode=scroll] main .article-opening .article-opening-answer .article-opening-answer-label {
+  margin-bottom: .25rem; font-weight: 650;
+}
