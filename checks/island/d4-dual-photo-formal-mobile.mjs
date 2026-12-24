@@ -1,0 +1,37 @@
+import {chromium} from 'playwright';import fs from 'node:fs/promises';import assert from 'node:assert/strict';
+const w=+process.env.WIDTH,base='https://huangchiwei05180518-arch.github.io/learning-lab-explore/',rows=[{"id":"intertidal-zone","topic":"ecology","kind":"concept","name":"潮間帶","label":"生態概念","aliases":"intertidal zone 高潮 低潮 岩岸 沙岸 泥灘","teaser":"一下被海水淹沒、一下露出水面，生物如何在這裡生活？","description":"海岸上介於高潮與低潮水位之間的區域，隨潮水漲退而反覆浸水、露出。它不只在岩石海岸，也可以是沙灘或泥灘；住在這裡的生物得面對乾濕與波浪等條件變化。","article":"ecosystem-coast-story.html#page=start","articleTitle":"退潮之後，黏在岩石上的生物怎麼撐過去？","reference":"https://oceanservice.noaa.gov/facts/intertidal-zone.html","photo":{"path":"assets/eco-shore-pools.webp","alt":"基隆和平島的岩岸一部分露出水面，低窪處還留著海水。","credit":"氏子","source":"https://commons.wikimedia.org/wiki/File:和平島公園潮間帶.jpg","license":"https://creativecommons.org/licenses/by-sa/4.0/","licenseLabel":"CC BY-SA 4.0","photoNote":"看看基隆和平島這片岩岸：有些岩面露出水面，旁邊的低窪處還蓄著水。潮水漲落時，同一塊岩石會經歷不同長短的浸水與露出時間。"},"diagram":{"path":"assets/card-diagrams/intertidal-zone.svg","alt":"高潮線與低潮線之間的岸坡，隨潮汐浸沒露出"}},{"id":"stolon","topic":"ecology","kind":"structure","name":"匍匐莖","label":"生態概念","aliases":"stolon 貼地莖 走莖 節 馬鞍藤","teaser":"一條貼地伸展的莖，如何讓植物向外擴展？","description":"沿著地面橫向伸展的莖，能在「節」的位置長出根或新芽，讓植物向外擴展。它是莖，不是躺在地上的根。文章中的馬鞍藤，就用貼地伸長、沿途扎根的方式，在多個位置抓住沙地。","article":"ecosystem-dune-story.html#page=concept-1","articleTitle":"馬鞍藤怎麼抓住鬆沙？","reference":"https://forages.oregonstate.edu/regrowth/how-does-grass-grow/developmental-phases/vegetative-phase/rhizomes-and-stolons","photo":{"path":"assets/eco-dune.webp","alt":"宜蘭海邊馬鞍藤的莖沿沙地橫向伸展","credit":"蒹瑜","source":"https://commons.wikimedia.org/wiki/File:海邊_馬鞍藤_(Ipomoea_pes-caprae).jpg","license":"https://creativecommons.org/publicdomain/zero/1.0/","licenseLabel":"CC0 1.0","photoNote":"臺灣宜蘭海邊的馬鞍藤，可見莖貼近地面橫向伸展。照片未清楚顯示每個節的根；下方示意圖另解釋節與生根的關係。"},"diagram":{"path":"assets/card-diagrams/stolon.svg","alt":"貼地莖的多個節長出葉與向下的根"}}];
+await fs.mkdir('stress-out',{recursive:true});const browser=await chromium.launch({channel:'chrome',headless:true,args:['--no-sandbox']});
+const results=[];
+for(const row of rows){const {id,name,description,article,photo,diagram,reference}=row,anchor=id+'-1',ctx=await browser.newContext({viewport:{width:w,height:844},deviceScaleFactor:1,isMobile:true,hasTouch:true,locale:'zh-TW'}),p=await ctx.newPage(),r={id,w};
+const ss=(n)=>p.screenshot({path:'stress-out/'+id+'-'+n+'.png'});
+const imgs=async(loc)=>loc.locator('img').evaluateAll(es=>es.map(e=>({src:e.getAttribute('src'),alt:e.alt,naturalWidth:e.naturalWidth,naturalHeight:e.naturalHeight,visible:!!e.getClientRects().length})));
+const waitImage=async(loc)=>{await loc.scrollIntoViewIfNeeded();await loc.evaluate(e=>e.decode());assert(await loc.evaluate(e=>e.naturalWidth>0));};
+const geom=async()=>p.evaluate(()=>({client:document.documentElement.clientWidth,scroll:document.documentElement.scrollWidth,inner:innerWidth}));
+try{
+ let response=await p.goto(base+article,{waitUntil:'domcontentloaded'});assert(response.ok());let term=p.locator('a[data-term-anchor="'+anchor+'"]:visible');await term.waitFor();await term.scrollIntoViewIfNeeded();r.originY=await term.evaluate(e=>e.getBoundingClientRect().top);
+ await term.click();let dlg=p.locator('dialog.article-term-dialog[open]');await dlg.waitFor();assert.equal(await dlg.locator('h2').innerText(),name);assert((await dlg.innerText()).includes(description));
+ for(let i=0;i<await dlg.locator('img').count();i++)await waitImage(dlg.locator('img').nth(i));
+ r.modalImages=await imgs(dlg);r.modalFigures=await dlg.locator('figure').evaluateAll(es=>es.map(e=>({caption:e.querySelector('figcaption')?.innerText,links:[...e.querySelectorAll('figcaption a')].map(a=>[a.innerText,a.href])})));
+ assert.deepEqual(r.modalImages.map(e=>[e.src,e.alt]),[[photo.path,photo.alt],[diagram.path,diagram.alt]]);
+ assert(r.modalFigures[0].links.some(x=>x[0]===photo.credit&&decodeURI(x[1])===decodeURI(photo.source)));assert(r.modalFigures[0].links.some(x=>x[0]===photo.licenseLabel&&x[1]===photo.license));
+ assert(r.modalFigures[1].caption.includes('原創圖解・非實拍'));assert.equal(await dlg.getByRole('link',{name:'閱讀資料來源'}).getAttribute('href'),reference);
+ await dlg.locator('figure').first().scrollIntoViewIfNeeded();await ss('modal-photo');await dlg.locator('figure').last().scrollIntoViewIfNeeded();await ss('modal-diagram');
+ await dlg.getByRole('button',{name:'關閉知識卡'}).click();await dlg.waitFor({state:'hidden'});await p.waitForFunction(a=>document.activeElement?.dataset.termAnchor===a,anchor);r.modalCloseFocus=await p.evaluate(()=>document.activeElement.dataset.termAnchor);
+ await term.click();await dlg.waitFor();await dlg.getByRole('link',{name:'開啟完整知識卡'}).click();await p.waitForURL(/articles\.html/);
+ let panel=p.locator('#inline-card-'+id);await panel.waitFor();assert.equal(new URL(p.url()).searchParams.get('card'),id);assert((await panel.innerText()).includes(description));
+ let primary=panel.locator('.inline-card-media img');await waitImage(primary);r.primary=await imgs(panel.locator('.inline-card-media'));r.primaryCaption=await panel.locator('.inline-card-media').innerText();
+ await panel.scrollIntoViewIfNeeded();await ss('full-primary');
+ let more=panel.locator('.inline-card-extra');await more.locator('summary').click();for(let i=0;i<await more.locator('img').count();i++)await waitImage(more.locator('img').nth(i));
+ r.extraImages=await imgs(more);r.extraFigures=await more.locator('figure').evaluateAll(es=>es.map(e=>({caption:e.querySelector('figcaption')?.innerText??'',links:[...e.querySelectorAll('a')].map(a=>[a.innerText,a.href])})));
+ r.fullPhotoVisible=Boolean((await imgs(panel)).find(e=>e.src===photo.path&&e.visible));r.primaryAltMatches=r.primary[0]?.src===diagram.path&&r.primary[0]?.alt===diagram.alt;
+ r.fullDiagramCount=(await imgs(panel)).filter(e=>e.src===diagram.path&&e.visible).length;
+ r.fullPhotoCreditPresent=await panel.locator('a').evaluateAll((es,expected)=>es.some(a=>decodeURI(a.href)===decodeURI(expected)),photo.source);
+ r.fullReference=await more.getByRole('link',{name:'參考資料 ↗',exact:true}).getAttribute('href');assert.equal(r.fullReference,reference);
+ await more.locator('figure').first().scrollIntoViewIfNeeded();await ss('full-extra');r.fullGeom=await geom();assert(r.fullGeom.scroll<=r.fullGeom.client+1);
+ let back=panel.getByRole('link',{name:'← 回到剛才的文章位置',exact:true});await back.click();await p.waitForURL(u=>u.pathname.endsWith('/'+article.split('#')[0]));await p.waitForFunction(a=>document.activeElement?.dataset.termAnchor===a,anchor);r.returnFocus=await p.evaluate(()=>document.activeElement.dataset.termAnchor);r.returnY=await p.locator('a[data-term-anchor="'+anchor+'"]:visible').evaluate(e=>e.getBoundingClientRect().top);await ss('returned');
+ // Search card chooses the existing SVG preview; record what the UI exposes, without altering it.
+ await p.goto(base+'articles.html?content=card&q='+encodeURIComponent(name),{waitUntil:'domcontentloaded'});let card=p.locator('#items li[data-key="card:'+id+'"]');await card.waitFor();await waitImage(card.locator('img').first());r.searchPreview=await imgs(card);r.searchCredit=await card.innerText();assert.equal(r.searchPreview[0].src,diagram.path);await card.scrollIntoViewIfNeeded();await ss('search');
+ r.routePass=true;
+}catch(e){r.error=String(e);r.failedURL=p.url();await ss('failure').catch(()=>{});}
+results.push(r);console.log(JSON.stringify(r));await ctx.close();}
+await browser.close();await fs.writeFile('stress-out/results.json',JSON.stringify(results,null,2));if(results.some(x=>!x.routePass))process.exitCode=1;
