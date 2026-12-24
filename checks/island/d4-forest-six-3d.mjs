@@ -4,7 +4,7 @@ const scenes=[
 ['forest','森林','森林','森林探索','ecosystem-forest-story-scroll.html','#story-forest-choices'],
 ['broadleaf','闊葉林','闊葉林','闊葉林','ecosystem-forest-story-scroll.html','#story-habitats'],
 ['mixed','混生林','針闊混合林','針闊葉混生林','ecosystem-forest-story-scroll.html','#story-habitat-2'],
-['conifer','冷杉林','冷杉林','針葉林','ecosystem-forest-story-scroll.html','#story-habitat-3'],
+['conifer','針葉林','冷杉林','針葉林','ecosystem-forest-story-scroll.html','#story-habitat-3'],
 ['ridge','岩稜','岩稜','岩稜與低矮灌叢','ecosystem-alpine-story.html','#page=habitat-2'],
 ['alpine','高山','高山','沿山路探索','ecosystem-alpine-story.html','#page=start'],
 ['grass','高山草坡','箭竹草坡','高山草坡','ecosystem-alpine-story.html','#habitats']];
