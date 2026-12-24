@@ -1,6 +1,7 @@
 import * as T from '../../vendor/three.module.js';
 import {softwareRenderer} from '../software.js';
 import {measure} from './model.mjs';
+import {shadowFeedback} from './feedback.mjs?v=d3-shadow-1';
 const $=id=>document.getElementById(id);
 const slider=$('shadow-distance'),canvas=$('shadow-world'),stage=$('shadow-stage');
 const H=2, screenX=6, source=new T.Vector3(0,H,0);
@@ -78,3 +79,5 @@ try{
  $('shadow-note').textContent='3D 裝置未載入。仍可移動滑桿比較 2、3、4 格的讀數。';
  slider.oninput=()=>{const n=Number(slider.value);slider.setAttribute('aria-valuetext',n+' 格');$('shadow-d').textContent=n+' 格';$('shadow-h').textContent=measure(n).shadowHeight+' 格';};
 }
+
+shadowFeedback(slider,$('shadow-feedback'));
