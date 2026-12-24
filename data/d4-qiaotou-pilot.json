@@ -1364,6 +1364,61 @@
       "cover": "assets/freshwater-caddis-usgs.jpg",
       "article": "ecosystem-freshwater-story.html#page=concept-1",
       "articleTitle": "石頭後面，有一個小小的家"
+    },
+    {
+      "id": "atomic-clock",
+      "type": "card",
+      "href": "articles.html?content=card&card=atomic-clock#found-card-atomic-clock",
+      "name": "原子鐘",
+      "summary": "原子如何幫我們把時間量得更準？",
+      "detail": "用原子吸收特定頻率電磁波的特性，校準一個非常穩定的計時節拍，再數這些節拍來量時間。不是看原子像鐘擺一樣搖晃，也不是靠放射性衰變計時。",
+      "cover": "assets/card-nist-f2.webp",
+      "article": "moon-research.html#page=8",
+      "articleTitle": "到了月球，鐘也得重新對準"
+    },
+    {
+      "id": "antenna-array",
+      "type": "card",
+      "href": "articles.html?content=card&card=antenna-array#found-card-antenna-array",
+      "name": "天線陣列",
+      "summary": "多支天線一起工作，能怎麼觀測遠方的訊號？",
+      "detail": "把多支天線安排成一組，共同接收訊號，而不是只靠一支巨大的天線。月球研究文章的 FarView 設想讓大量小天線在月背一起觀測；這是研究中的方案，不能把示意排列當成已建成的設備。",
+      "cover": "assets/card-alma-array.webp",
+      "article": "moon-research.html#page=7",
+      "articleTitle": "一片天線，一起接收遠方的訊號"
+    },
+    {
+      "id": "treeline",
+      "type": "card",
+      "href": "articles.html?content=card&card=treeline#found-card-treeline",
+      "name": "林線",
+      "summary": "往高山走，成片森林為什麼會在某個高度附近消失？",
+      "detail": "高山上，成片森林大致能延伸到的上界。越往高處，寒冷、強風與較短的生長季會限制樹木生長。它常是一段由森林漸變成矮樹、灌叢的過渡帶，不一定是一條整齊的線。",
+      "cover": "assets/card-xueshan-treeline.webp",
+      "article": "ecosystem-alpine-story.html#page=concept-1",
+      "articleTitle": "森林在哪裡停下來？"
+    },
+    {
+      "id": "coral-bleaching",
+      "type": "card",
+      "href": "articles.html?content=card&card=coral-bleaching#found-card-coral-bleaching",
+      "name": "珊瑚白化",
+      "summary": "珊瑚變白，就代表牠死了嗎？",
+      "detail": "白化是珊瑚在壓力下失去共生藻後變淡，不等於死亡。比較照片左側泛白分枝和右下棕褐色珊瑚，你能描述顏色差異；只憑這張照片，不能判定成因或之後能不能恢復。",
+      "cover": "assets/card-coral-bleaching.webp",
+      "article": "ecosystem-coast-story.html#page=concept-2",
+      "articleTitle": "淺海裡，珊瑚的顏色從哪裡來？"
+    },
+    {
+      "id": "radio-telescope",
+      "type": "card",
+      "href": "articles.html?content=card&card=radio-telescope#found-card-radio-telescope",
+      "name": "無線電望遠鏡",
+      "summary": "不用可見光，而用天體的無線電波來觀測天空。",
+      "detail": "用天線收集天體發出的無線電波，再由接收器與電腦處理訊號的觀測設備。它不是只能收聽人類廣播的收音機，也不一定是一個大碟盤；多支小天線也能組成共同觀測的陣列。",
+      "cover": "assets/card-radio-telescope.jpg",
+      "article": "moon-research.html#page=7",
+      "articleTitle": "一片天線，一起接收遠方的訊號"
     }
   ],
   "quantumConcepts": [
