@@ -1,0 +1,98 @@
+name: D4 sugar pilot independent QA
+on:
+  push:
+    branches: ['dot-d4-sugar-independent-20261224']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: f54fc44083f4874eab5a379371f7fc56628f3f46
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: ce99563e95232693f15d88e16e2cf1466162aef7
+          sparse-checkout: |
+            index.html
+            knowledge-city.html
+            explore.html
+            ecology-profile.html
+            articles.html
+            content-catalog.js
+            unified-search-data.js
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+          path: qa-old
+      - uses: actions/checkout@v4
+        with:
+          ref: 94b0d42e4100972339775b322f32f6fd9c005849
+          sparse-checkout: checks/island/d4-sugar-pilot-independent.mjs
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+          path: qa-harness
+      - name: Exact idempotence and generated output invariants
+        run: |
+          test "$(git rev-parse HEAD)" = "f54fc44083f4874eab5a379371f7fc56628f3f46"
+          node --check tools/generate-d4-qiaotou-pilot.cjs
+          node tools/generate-d4-qiaotou-pilot.cjs --check
+          node tools/generate-d4-qiaotou-pilot.cjs
+          git diff --exit-code
+          node tools/generate-d4-qiaotou-pilot.cjs
+          git diff --exit-code
+          node - <<'JS'
+          const fs=require('fs'),vm=require('vm'),assert=require('node:assert/strict');
+          for(const [file,key] of [['content-catalog.js','labContentCatalog'],['unified-search-data.js','unifiedSearchItems']]){
+            const read=(f)=>JSON.parse(JSON.stringify(vm.runInNewContext(fs.readFileSync(f,'utf8')+';'+key)));
+            const clean=o=>JSON.parse(JSON.stringify(o,(k,v)=>v?.id==='qiaotou-sugar-press'?Object.fromEntries(Object.entries(v).filter(([x])=>!['name','summary','cover','href','src'].includes(x))):v));
+            assert.deepEqual(clean(read(file)),clean(read('qa-old/'+file)));
+            console.log(file+' all other metadata incl aliases/source exact');
+          }
+          JS
+      - name: Browser and CJK fonts
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq fonts-noto-cjk
+          npm install --prefix "$RUNNER_TEMP/route-qa" --no-save playwright@1.55.0
+          python3 -m pip install --break-system-packages playwright==1.55.0
+          ln -s "$RUNNER_TEMP/route-qa/node_modules" "$GITHUB_WORKSPACE/node_modules"
+      - name: True cached old metadata and three display sides
+        run: |
+          python3 - >/tmp/route-server.log 2>&1 <<'PY' &
+          import runpy,http.server
+          from urllib.parse import urlsplit
+          src=runpy.run_path('checks/island/browser.py')
+          class VersionServer(src['LocalPages']):
+              version='new'
+              def do_GET(self):
+                  parsed=urlsplit(self.path)
+                  if parsed.path=='/__qa-version':
+                      type(self).version=parsed.query
+                      self.send_response(200);self.end_headers();self.wfile.write(b'ok')
+                      return
+                  file=parsed.path.removeprefix('/learning-lab-explore/')
+                  data=['content-catalog.js','unified-search-data.js']
+                  pages=['index.html','knowledge-city.html','explore.html','ecology-profile.html','articles.html']
+                  self.is_module=file in data
+                  if self.version=='old' and file in pages+data:
+                      self.path='/learning-lab-explore/qa-old/'+file+('?' +parsed.query if parsed.query else '')
+                  elif parsed.path.endswith('/'):
+                      self.path=parsed.path+'index.html'+('?' +parsed.query if parsed.query else '')
+                  super().do_GET()
+              def end_headers(self):
+                  self.send_header('Cache-Control','public,max-age=600' if getattr(self,'is_module',False) else 'no-cache')
+                  super().end_headers()
+          http.server.ThreadingHTTPServer(('127.0.0.1',8766),VersionServer).serve_forever()
+          PY
+          trap 'kill $! || true' EXIT
+          for n in $(seq 1 20); do curl -fsS http://127.0.0.1:8766/learning-lab-explore/knowledge-city.html >/dev/null && break; sleep 1; done
+          export CHROMIUM_PATH="$(command -v google-chrome || command -v chromium)"
+          node qa-harness/checks/island/d4-sugar-pilot-independent.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: d4-sugar-pilot-independent
+          path: qiaotou-artifacts/
