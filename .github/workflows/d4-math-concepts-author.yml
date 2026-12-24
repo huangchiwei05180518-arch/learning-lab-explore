@@ -1,0 +1,51 @@
+name: D4 general mathematics concept nine-surface proof
+on:
+  push:
+    branches: [dot-d4-math-concepts-author-qa-20261224]
+permissions:
+  contents: read
+jobs:
+  verify:
+    timeout-minutes: 8
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 79c5a65b5bc2fe0977b2f5a9ecc4cc8aa8ee9e5f
+          persist-credentials: false
+      - name: Actual Node and precise general concept variants
+        run: |
+          test "$(git rev-parse HEAD)" = "79c5a65b5bc2fe0977b2f5a9ecc4cc8aa8ee9e5f"
+          node tools/generate-d4-qiaotou-pilot.cjs --check
+          node tools/generate-d4-qiaotou-pilot.cjs
+          node tools/generate-d4-qiaotou-pilot.cjs
+          git diff --exit-code
+          for p in content-catalog.js unified-search-data.js index.html knowledge-article-index.js mountain-bands-data.js explore.html concept-diagram-data.js concept-probability-density.html concept-expectation-value.html; do echo "$p $(git hash-object "$p")"; done
+          node - <<'NODE'
+          const assert=require('node:assert/strict'),fs=require('node:fs'),g=require('./tools/generate-d4-qiaotou-pilot.cjs'),src=JSON.parse(fs.readFileSync('data/d4-qiaotou-pilot.json'));
+          const paths=['content-catalog.js','unified-search-data.js','index.html','knowledge-article-index.js','mountain-bands-data.js','explore.html','concept-diagram-data.js','concept-probability-density.html','concept-expectation-value.html'];
+          const inputs=paths.map(p=>fs.readFileSync(p,'utf8'));const {mathConcepts,...old}=src;
+          assert.equal(old.records.length+old.articles.length+old.scenes.length+old.guides.length,52);assert.equal(mathConcepts.length,2);
+          assert.deepEqual(g.generate(old,inputs.slice(0,6)),inputs.slice(0,6));assert.deepEqual(g.generate(old,inputs),inputs);
+          assert.throws(()=>g.generate(src,inputs.slice(0,6)));
+          const api=t=>JSON.parse(t.slice(t.indexOf('=')+1).trim().replace(/;$/,''));
+          const diagram=t=>api(t.split(';\nconst conceptGraphDiagramIds')[0]);
+          const c0=api(inputs[0]),s0=api(inputs[1]),d0=diagram(inputs[6]),ctx=fs.readFileSync('quantum-graph-data.js','utf8');
+          for(const [i,row] of mathConcepts.entries()){
+            for(const [k,v] of Object.entries({name:'D4 & <name>',summary:'D4 & <summary>',cover:'assets/d4-proof.svg',alt:'D4 "alt" & proof',example:'D4 example & <literal>',applicationSummary:'D4 application & <literal>'})){
+              const trial=g.generate({...src,mathConcepts:mathConcepts.map(x=>x.id===row.id?{...x,[k]:v}:x)},inputs),c=api(trial[0]),s=api(trial[1]),d=diagram(trial[6]);
+              const target=row.id.slice(5),before=s0.find(x=>x.id===row.id),after=s.find(x=>x.id===row.id);
+              assert.equal(c.generalConceptCards[target][k],['cover','alt'].includes(k)?undefined:v);
+              if(['example','applicationSummary'].includes(k))assert.equal(after.inlineConcept[k],v);
+              else assert.equal(after[k==='cover'?'src':k],v);
+              if(['cover','alt'].includes(k))assert.equal(d[row.id][k==='cover'?'src':k],v);
+              else assert.deepEqual(d,d0);
+              assert.equal(after.href,row.href);assert.equal(after.credit,before.credit);assert.deepEqual(after.aliases,before.aliases);
+              assert.deepEqual(trial.slice(2,6),inputs.slice(2,6));assert.notEqual(trial[7+i],inputs[7+i]);
+              assert.equal(trial[8-i]===inputs[8-i],k!=='name');
+              assert.deepEqual(g.generate(src,trial),inputs);assert.equal(fs.readFileSync('quantum-graph-data.js','utf8'),ctx);
+              console.log(row.id,k,'PASS');
+            }
+            assert.throws(()=>g.generate({...src,mathConcepts:mathConcepts.map(x=>x.id===row.id?{...x,href:'fake.html'}:x)},inputs));
+          }
+          NODE
