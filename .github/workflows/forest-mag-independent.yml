@@ -1,0 +1,50 @@
+name: Independent forest magazine QA
+on:
+  push:
+    branches: ['dot-forest-mag-independent-20261225']
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    strategy:
+      fail-fast: false
+      matrix:
+        width: [1363,390,320]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ebf5511190bd8d70bc2059731495cde4c0ff21ef
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: 98649c45edaf162d5827a79b7d299f5f30f2bd07
+          sparse-checkout: ecosystem-forest-story-scroll.html
+          sparse-checkout-cone-mode: false
+          path: qa-old
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: a8fa51afeb939c02033eaed12f40990e618db9cd
+          sparse-checkout: checks/island/forest-mag-independent.mjs
+          sparse-checkout-cone-mode: false
+          path: qa-harness
+          persist-credentials: false
+      - run: |
+          sudo apt-get install -y fonts-noto-cjk -o Acquire::Retries=2 -o Acquire::http::Timeout=20
+          npm install --prefix "$RUNNER_TEMP/route-qa" --no-save playwright@1.55.0
+          python3 -m pip install --break-system-packages playwright==1.55.0
+          ln -s "$RUNNER_TEMP/route-qa/node_modules" "$GITHUB_WORKSPACE/node_modules"
+          export CHROMIUM_PATH="$(command -v google-chrome || command -v chromium)"
+          test -x "$CHROMIUM_PATH"
+          python3 -c "import runpy,http.server; src=runpy.run_path('checks/island/browser.py'); http.server.ThreadingHTTPServer(('127.0.0.1',8766),src['LocalPages']).serve_forever()" >/tmp/route-server.log 2>&1 &
+          trap 'kill $! || true' EXIT
+          for n in $(seq 1 10); do curl -fsS http://127.0.0.1:8766/learning-lab-explore/ecosystem-forest-story-scroll.html >/dev/null && break; sleep 1; done
+          export QA_WIDTH=${{ matrix.width }}
+          node qa-harness/checks/island/forest-mag-independent.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: forest-mag-independent-${{ matrix.width }}
+          path: out/
