@@ -19,7 +19,7 @@ jobs:
           persist-credentials: false
       - uses: actions/checkout@v4
         with:
-          ref: 012da121
+          ref: 012da1213d08012195174963fd23ff3c2913d038
           sparse-checkout: ecosystem-dune-story.html
           sparse-checkout-cone-mode: false
           path: qa-old
