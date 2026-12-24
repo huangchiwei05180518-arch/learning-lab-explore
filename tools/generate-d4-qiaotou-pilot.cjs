@@ -9,7 +9,7 @@
 // publication. Unmigrated records, metadata and routes are left untouched.
 const fs = require('node:fs');
 const path = require('node:path');
-const paths = ['content-catalog.js','unified-search-data.js','index.html','knowledge-article-index.js','mountain-bands-data.js','explore.html','concept-diagram-data.js','concept-probability-density.html','concept-expectation-value.html','knowledge-card-data.js'];
+const paths = ['content-catalog.js','unified-search-data.js','index.html','knowledge-article-index.js','mountain-bands-data.js','explore.html','concept-diagram-data.js','concept-probability-density.html','concept-expectation-value.html','knowledge-card-data.js','quantum-graph-data.js'];
 const fields = ['name','summary','cover','href'];
 function one(text, regex, label) {
   const matches = Array.from(text.matchAll(regex));
@@ -20,7 +20,7 @@ function records(source) {
   if(typeof source.migration !== 'string' || !source.migration.trim()) throw new Error('Missing migration description');
   let rows;
   if (Array.isArray(source.records)) {
-    if (!['migration,records','articles,migration,records','migration,records,scenes','articles,migration,records,scenes','guides,migration,records','articles,guides,migration,records','guides,migration,records,scenes','articles,guides,migration,records,scenes'].includes(Object.keys(source).filter(k=>!['mathConcepts','cardDisplays'].includes(k)).sort().join())) throw new Error('Unexpected source fields');
+    if (!['migration,records','articles,migration,records','migration,records,scenes','articles,migration,records,scenes','guides,migration,records','articles,guides,migration,records','guides,migration,records,scenes','articles,guides,migration,records,scenes'].includes(Object.keys(source).filter(k=>!['mathConcepts','cardDisplays','quantumConcepts'].includes(k)).sort().join())) throw new Error('Unexpected source fields');
     rows=source.records;
   } else {
     // Compatible with the original, one-record source.
@@ -664,14 +664,129 @@ function testCardDisplay(row,source,first){
   }
 }
 
+
+// Existing quantum concept nodes: preserve the graph's authored formatting and
+// all edges/reading/resources. Only three verified display fields in this JS
+// literal are managed, while search and the diagram data remain distinct.
+const quantumConceptIds=new Set(['quantum-amplitude','quantum-phase','quantum-wave-function']);
+function quantumConceptRecords(source){
+  const rows=source.quantumConcepts??[];
+  if(!Array.isArray(rows)||new Set(rows.map(r=>r.id)).size!==rows.length)throw new Error('Invalid quantum concepts');
+  for(const row of rows){
+    if(!quantumConceptIds.has(row.id)||row.type!=='concept'||
+       Object.keys(row).sort().join()!==['id','type','href','name','summary','goal','cover','alt','credit'].sort().join()||
+       row.href!=='quantum.html#concept-'+row.id.slice(8)||
+       ['name','summary','goal','cover','alt','credit'].some(k=>typeof row[k]!=='string'||!row[k].trim())||
+       !/^[A-Za-z0-9][A-Za-z0-9_./-]*$/.test(row.cover)||row.cover.includes('..'))throw new Error('Invalid existing quantum concept '+row.id);
+  }
+  return rows;
+}
+function quantumGraphSpan(text,row){
+  const begin=one(text,/^  concepts: \{\n/gm,'quantum concepts section');
+  const end=one(text,/^  \},\n  resources: \{/gm,'quantum concepts boundary');
+  const start=begin.index+begin[0].length;
+  if(end.index<=start)throw new Error('Invalid graph section');
+  const section=text.slice(start,end.index);
+  const key=row.id.slice(8);
+  const m=one(section,new RegExp("^    (?:'"+key+"'|"+key+"): \\{\\n[\\s\\S]*?^    \\},?$",'gm'),'quantum graph node '+key);
+  return {start:start+m.index,end:start+m.index+m[0].length,raw:m[0]};
+}
+function quantumLiteral(raw){
+  let result='';
+  for(let i=1;i<raw.length-1;i++){
+    let c=raw[i];
+    if(c!=='\\'){result+=c;continue;}
+    c=raw[++i];
+    const simple={"'":"'","\\":"\\",'"':'"','/':'/',n:'\n',r:'\r',t:'\t',b:'\b',f:'\f'};
+    if(Object.hasOwn(simple,c))result+=simple[c];
+    else if(c==='u'&&/^[0-9a-fA-F]{4}$/.test(raw.slice(i+1,i+5))){result+=String.fromCharCode(parseInt(raw.slice(i+1,i+5),16));i+=4;}
+    else throw new Error('Unsupported graph string escape');
+  }
+  return result;
+}
+function quantumQuote(value){
+  return "'"+value.replace(/[\\'\u0000-\u001f\u2028\u2029]/g,c=>c==="'"?"\\'":c==='\\'?'\\\\':'\\u'+c.charCodeAt(0).toString(16).padStart(4,'0'))+"'";
+}
+function quantumGraphField(raw,key){
+  return one(raw,new RegExp("^(      "+key+": )('(?:[^'\\\\\\r\\n]|\\\\.)*')(,?)$",'gm'),'quantum graph field '+key);
+}
+function quantumGraphEdit(text,row){
+  const span=quantumGraphSpan(text,row);let raw=span.raw;
+  for(const [key,value] of [['title',row.name],['summary',row.summary],['goal',row.goal]]){
+    const field=quantumGraphField(raw,key);
+    if(quantumLiteral(field[2])!==value)raw=raw.slice(0,field.index)+field[1]+quantumQuote(value)+field[3]+raw.slice(field.index+field[0].length);
+  }
+  return text.slice(0,span.start)+raw+text.slice(span.end);
+}
+function quantumGraphInvariant(before,after,row){
+  const a=quantumGraphSpan(before,row),b=quantumGraphSpan(after,row);
+  if(before.slice(0,a.start)!==after.slice(0,b.start)||before.slice(a.end)!==after.slice(b.end))throw new Error('Other quantum graph nodes/resources changed');
+  function mask(raw){
+    for(const key of ['title','summary','goal']){
+      const field=quantumGraphField(raw,key);
+      raw=raw.slice(0,field.index)+field[1]+'__DISPLAY__'+field[3]+raw.slice(field.index+field[0].length);
+    }
+    return raw;
+  }
+  if(mask(a.raw)!==mask(b.raw))throw new Error('Nonmanaged graph node fields changed');
+}
+function quantumSearchEdit(text,row){
+  const span=displayCardSpan(text,row,1),s=span.record;
+  if(s.type!==row.type||s.href!==row.href||s.inlineConcept?.graphHref!==row.href||typeof s.inlineConcept.goal!=='string'||s.credit!==row.credit||!Object.hasOwn(s,'alt')||!Object.hasOwn(s,'src'))throw new Error('Original quantum search route/credit/goal missing');
+  for(const [key,value] of [['name',row.name],['summary',row.summary],['src',row.cover],['alt',row.alt]]){if(!Object.hasOwn(s,key))throw new Error('Missing quantum search field '+key);s[key]=value;}
+  s.inlineConcept.goal=row.goal;
+  return text.slice(0,span.start)+JSON.stringify(s)+text.slice(span.end);
+}
+function quantumSearchInvariant(before,after,row){
+  const a=displayCardSpan(before,row,1),b=displayCardSpan(after,row,1);
+  if(before.slice(0,a.start)!==after.slice(0,b.start)||before.slice(a.end)!==after.slice(b.end))throw new Error('Other search records changed');
+  for(const item of [a,b]){for(const key of ['name','summary','src','alt'])delete item.record[key];delete item.record.inlineConcept.goal;}
+  if(JSON.stringify(a.record)!==JSON.stringify(b.record))throw new Error('Nonmanaged quantum search metadata changed');
+}
+function quantumDiagramInvariant(before,after,row){
+  const a=mathSpan(before,row,6),b=mathSpan(after,row,6);
+  if(before.slice(0,a.start)!==after.slice(0,b.start)||before.slice(a.end)!==after.slice(b.end))throw new Error('Other diagrams changed');
+  for(const item of [a,b]){delete item.record.src;delete item.record.alt;}
+  if(JSON.stringify(a.record)!==JSON.stringify(b.record))throw new Error('Nonmanaged diagram metadata changed');
+}
+function applyQuantumConcept(row,inputs){
+  if(inputs.length!==11)throw new Error('Existing quantum graph data required');
+  const d=mathSpan(inputs[6],row,6).record;
+  if(d.credit!==row.credit||!Object.hasOwn(d,'src')||!Object.hasOwn(d,'alt'))throw new Error('Original quantum diagram/credit missing');
+  const out=inputs.slice();
+  out[1]=quantumSearchEdit(inputs[1],row);
+  out[6]=mathPatchRecord(inputs[6],row,6);
+  out[10]=quantumGraphEdit(inputs[10],row);
+  quantumSearchInvariant(inputs[1],out[1],row);
+  quantumDiagramInvariant(inputs[6],out[6],row);
+  quantumGraphInvariant(inputs[10],out[10],row);
+  return out;
+}
+function testQuantumConcept(row,source,first){
+  const variants={name:"D4 name & <test> 'quote'",summary:"D4 summary & <test> 'quote' \\ path",goal:"D4 goal & <test> 'quote'",cover:'assets/d4-quantum-proof.svg',alt:'D4 alt & "proof"'};
+  for(const [key,value] of Object.entries(variants)){
+    const changed={...row,[key]:value},trial=generate({...source,quantumConcepts:quantumConceptRecords(source).map(r=>r.id===row.id?changed:r)},first);
+    for(const i of [0,2,3,4,5,7,8,9])if(trial[i]!==first[i])throw new Error('Unrelated output changed by quantum concept');
+    quantumSearchInvariant(first[1],trial[1],row);
+    quantumDiagramInvariant(first[6],trial[6],row);
+    quantumGraphInvariant(first[10],trial[10],row);
+    const s=displayCardSpan(trial[1],row,1).record,d=mathSpan(trial[6],row,6).record,g=quantumGraphSpan(trial[10],row).raw;
+    const vals=[s.name,s.summary,s.inlineConcept.goal,s.src,s.alt,d.src,d.alt,...['title','summary','goal'].map(k=>quantumLiteral(quantumGraphField(g,k)[2]))];
+    const expected=[changed.name,changed.summary,changed.goal,changed.cover,changed.alt,changed.cover,changed.alt,changed.name,changed.summary,changed.goal];
+    if(JSON.stringify(vals)!==JSON.stringify(expected))throw new Error('Quantum concept variant missed');
+    if(JSON.stringify(generate(source,trial))!==JSON.stringify(first))throw new Error('Quantum concept restore mismatch');
+  }
+}
+
 function generate(source,inputs) {
-  if(inputs.length>10||inputs.length>6&&inputs.length!==9&&inputs.length!==10)throw new Error('Unexpected input count');
+  if(inputs.length>11||inputs.length>6&&inputs.length!==9&&inputs.length!==10&&inputs.length!==11)throw new Error('Unexpected input count');
   const base=inputs.slice(0,5);
   const existing=articleRecords(source).reduce((out,row)=>applyArticle(row,out),records(source).reduce((out,row)=>applyRow(row,out),base));
   const scenes=sceneRecords(source).reduce((out,row)=>applyScene(row,out),existing);
   const guides=guideRecords(source).reduce((out,row)=>applyGuide(row,out),[...scenes,...inputs.slice(5,6)]);
   const math=mathRecords(source).reduce((out,row)=>applyMath(row,out),[...guides,...inputs.slice(6,9)]);
-  return cardDisplayRecords(source).reduce((out,row)=>applyCardDisplay(row,out),[...math,...inputs.slice(9)]);
+  const cards=cardDisplayRecords(source).reduce((out,row)=>applyCardDisplay(row,out),[...math,...inputs.slice(9,10)]);
+  return quantumConceptRecords(source).reduce((out,row)=>applyQuantumConcept(row,out),[...cards,...inputs.slice(10)]);
 }
 function selftest(source,inputs) {
   const rows=records(source),first=generate(source,inputs);
@@ -698,9 +813,10 @@ function selftest(source,inputs) {
   for(const row of guideRecords(source))testGuide(row,source,first);
   for(const row of mathRecords(source))testMath(row,source,first);
   for(const row of cardDisplayRecords(source))testCardDisplay(row,source,first);
+  for(const row of quantumConceptRecords(source))testQuantumConcept(row,source,first);
   return first;
 }
-module.exports={generate,selftest,records,articleRecords,sceneRecords,guideRecords,mathRecords,cardDisplayRecords};
+module.exports={generate,selftest,records,articleRecords,sceneRecords,guideRecords,mathRecords,cardDisplayRecords,quantumConceptRecords};
 if(require.main===module) {
   const root=path.resolve(__dirname,'..');
   const read=name=>fs.readFileSync(path.join(root,name),'utf8');
@@ -711,5 +827,5 @@ if(require.main===module) {
   } else {
     outputs.forEach((value,i)=>{if(value!==inputs[i])fs.writeFileSync(path.join(root,paths[i]),value,'utf8');});
   }
-  console.log('D4 migration: '+rows.length+' experiment records + '+articleRecords(source).length+' article records + '+sceneRecords(source).length+' scene records + '+guideRecords(source).length+' guide records + '+mathRecords(source).length+' math concept records + '+cardDisplayRecords(source).length+' card display records; invariants, idempotence, display/variant propagation, absent-card protection and exact restore PASS');
+  console.log('D4 migration: '+rows.length+' experiment records + '+articleRecords(source).length+' article records + '+sceneRecords(source).length+' scene records + '+guideRecords(source).length+' guide records + '+mathRecords(source).length+' math concept records + '+cardDisplayRecords(source).length+' card display records + '+quantumConceptRecords(source).length+' quantum concept records; invariants, idempotence, display/variant propagation, absent-card protection and exact restore PASS');
 }
