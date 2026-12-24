@@ -15,7 +15,7 @@ jobs:
           persist-credentials: false
       - uses: actions/checkout@v4
         with:
-          ref: bfb29cb6fd72ec7ebb8749471350dd0660ea19fa
+          ref: b2b93c618371223cb2fafc2c3e179f43878a0375
           persist-credentials: false
           sparse-checkout: checks/island/d5-wafer-qa.mjs
           sparse-checkout-cone-mode: false
