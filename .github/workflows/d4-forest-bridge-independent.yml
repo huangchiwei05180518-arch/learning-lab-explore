@@ -1,0 +1,33 @@
+name: D4 forest entry independent
+on:
+  push:
+    branches: [dot-d4-forest-bridge-independent-20261224]
+permissions:
+  contents: read
+jobs:
+  fixed-browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        width: [1363, 390, 320]
+    env:
+      WIDTH: ${{ matrix.width }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-save playwright
+      - run: |
+          mkdir -p /tmp/island-root
+          ln -s "$GITHUB_WORKSPACE" /tmp/island-root/learning-lab-explore
+          cd /tmp/island-root
+          python3 -m http.server 8000 &
+      - run: node checks/island/d4-forest-bridge-independent.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: forest-bridge-${{ matrix.width }}
+          path: artifacts/
