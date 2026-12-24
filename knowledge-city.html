@@ -209,15 +209,15 @@
       <div class="scene-tools" id="campus-reading-dock" hidden><button type="button" class="action-button" id="campus-reading-open" aria-haspopup="dialog" aria-controls="exhibit">讀 B02</button></div>
       <section class="city-lab" id="city-lab" aria-labelledby="lab-name" hidden>
         <h2 id="lab-name" class="lab-sr-only">電子雙縫實驗</h2>
-        <p id="lab-caption"><strong>切換縫板與路徑標記</strong>。觀察電子落點；發射動畫的波前是示意，不是電子軌跡。</p>
+        <p id="lab-caption"><strong>先猜哪組會有條紋，再逐顆發射</strong>。路徑標記：模擬能分辨電子經過哪一道縫。同量比較：三組呈現相同數目的落點（不足可各組補到 400）。波前是示意，不是電子軌跡。</p>
         <div class="lab-simple-controls">
           <div role="group" aria-label="選擇狹縫" class="lab-group">
             <button type="button" data-slit-mode="single" aria-pressed="false">單縫</button>
             <button type="button" data-slit-mode="double" aria-pressed="true">雙縫</button>
-            <button type="button" data-slit-mode="marked" aria-pressed="false">雙縫＋標記</button>
+            <button type="button" data-slit-mode="marked" aria-pressed="false" title="模擬能分辨電子經過哪一道縫">雙縫＋標記</button>
           </div>
           <button type="button" class="lab-primary-fire" id="lab-fire">開始發射</button>
-          <button type="button" id="lab-compare" aria-pressed="false">同量比較</button>
+          <button type="button" id="lab-compare" aria-pressed="false" title="比較三組相同數目的落點">同量比較</button>
           <button type="button" id="lab-fill" hidden>各組補到 400</button>
           <button type="button" id="lab-exit">離開實驗</button>
           <output id="lab-count" aria-live="off">0 個落點</output>
