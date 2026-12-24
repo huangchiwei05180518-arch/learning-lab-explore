@@ -1529,6 +1529,61 @@
       "cover": "assets/eco-evidence-macaque.webp",
       "article": "ecosystem-forest-story-scroll.html#story-forest-lives",
       "articleTitle": "樹幹與樹梢，還有哪些生活空間？"
+    },
+    {
+      "id": "dragonfly-nymph",
+      "type": "card",
+      "href": "articles.html?content=card&card=dragonfly-nymph#found-card-dragonfly-nymph",
+      "name": "蜻蜓水蠆",
+      "summary": "蜻蜓能飛以前，若蟲用三對足在水裡活動。",
+      "detail": "蜻蜓還在水中成長時，這個階段叫若蟲，也叫水蠆。留意頭後方的三對足和一節一節的腹部。捕食時，頭下方平時折起的下唇可往前伸，抓住水裡的獵物。像薄翅蜻蜓的若蟲，就能在池塘等靜水環境成長。圖解畫的是蜻蜓水蠆的一般外形。",
+      "cover": "assets/eco-evidence-nymph.webp",
+      "article": "ecosystem-freshwater-story.html#lake-underwater",
+      "articleTitle": "水面下有哪些生物？"
+    },
+    {
+      "id": "bird-nest-fern-antiquum",
+      "type": "card",
+      "href": "articles.html?content=card&card=bird-nest-fern-antiquum#found-card-bird-nest-fern-antiquum",
+      "name": "山蘇花",
+      "summary": "沿樹幹找到放射展開的一叢長帶狀葉。",
+      "detail": "山蘇花是蕨類，長葉在中央聚攏，再向四面展開。它可以利用樹幹和岩面作為附著的位置。看圖時，先找葉叢的中心，再看它貼在哪個表面。 福山的野外試驗顯示，山蘇花累積的腐植質可保水，減輕鄰近一種附生蕨的缺水壓力。",
+      "cover": "assets/eco-evidence-fern.webp",
+      "article": "ecosystem-forest-story-scroll.html#story-forest-lives",
+      "articleTitle": "樹幹與樹梢，還有哪些生活空間？"
+    },
+    {
+      "id": "antlion",
+      "type": "card",
+      "href": "articles.html?content=card&card=antlion#found-card-antlion",
+      "name": "蟻獅",
+      "summary": "沙地上出現小漏斗，埋伏在坑底的是誰？",
+      "detail": "蟻獅是蟻蛉的幼蟲。牠頭前有一對彎曲的大顎，可以夾住獵物。有些種類會在乾燥的鬆沙裡挖漏斗坑，再埋伏在坑底。小昆蟲踏上斜坡時，鬆沙可能連同牠一起滑下去。沙坑能提供行為線索，要辨認是哪一種蟻蛉，還要看幼蟲本身。",
+      "cover": "assets/dune-antlion-larva-880.webp",
+      "article": "ecosystem-dune-story.html#page=habitat-2",
+      "articleTitle": "鬆沙裡，誰把地面變成陷阱？"
+    },
+    {
+      "id": "barnacle",
+      "type": "card",
+      "href": "articles.html?content=card&card=barnacle#found-card-barnacle",
+      "name": "藤壺",
+      "summary": "岩面上的白殼，頂端有什麼構造能在退潮時關起來？",
+      "detail": "岩岸常見的藤壺是甲殼類動物。成年後固定在岩面等硬質表面，外殼由幾片殼板組成。退潮時牠能合攏殼口，減少水分散失。浸在海水中時，牠會伸出羽毛狀的蔓足來濾食。",
+      "cover": "assets/coast-barnacles.jpg",
+      "article": "ecosystem-coast-story.html#page=concept-1",
+      "articleTitle": "藤壺怎麼附著並撐過退潮？"
+    },
+    {
+      "id": "diatoms",
+      "type": "card",
+      "href": "articles.html?content=card&card=diatoms#found-card-diatoms",
+      "name": "矽藻",
+      "summary": "顯微鏡下，看看矽藻的單個細胞和相連的細胞鏈。",
+      "detail": "海洋裡的浮游矽藻能在光線足夠的水層行光合作用，形成有機物。許多小型動物會攝食浮游藻類，把這些養分傳進食物網。 顯微照片中，圓盤狀的 Thalassiosira 屬細胞排列成鏈。這份樣本來自南極半島近海。 可和另一張黃海分離培養的 Thalassiosira rotula 對照。黃海的樣本已鑑定到種。",
+      "cover": "assets/eco-proof-diatoms.webp",
+      "article": "ecosystem-ocean-story.html#habitats",
+      "articleTitle": "從藻類開始的食物網"
     }
   ],
   "quantumConcepts": [
