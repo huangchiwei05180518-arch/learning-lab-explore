@@ -21,7 +21,7 @@ jobs:
           const current=fs.readFileSync('ecosystem-freshwater-story.html','utf8'),before=cp.execFileSync('git',['show','7d37ddd8d5f7666c59be68fb6797dee5630bdac9:ecosystem-freshwater-story.html'],{encoding:'utf8'});
           const extract=z=>z.match(/<article class="lesson lesson-book">[\s\S]*?<\/article>/)[0];
           assert.equal(extract(current),extract(before));
-          assert.deepEqual(cp.execFileSync('git',['diff','--name-only','7d37ddd8d5f7666c59be68fb6797dee5630bdac9','7d37ddd8d5f7666c59be68fb6797dee5630bdac9'],{encoding:'utf8'}).trim().split('\n').sort(),['freshwater-diagram.js','ecosystem-freshwater-story.html']);
+          assert.deepEqual(cp.execFileSync('git',['diff','--name-only','7d37ddd8d5f7666c59be68fb6797dee5630bdac9','7d37ddd8d5f7666c59be68fb6797dee5630bdac9'],{encoding:'utf8'}).trim().split('\n').sort(),['ecosystem-freshwater-story.html','freshwater-diagram.js']);
           console.log('original book exact; only HTML and opt-in JS');
           NODE
   browser:
@@ -34,7 +34,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: c94a852f3bfe1e7b657a3b94e9a665fe09f2b2eb
+          ref: fd5c8f2bc8c8379bb08d57818a1180b2435e5e33
           sparse-checkout: checks/island/freshwater-diagram-author.mjs
           sparse-checkout-cone-mode: false
           persist-credentials: false
