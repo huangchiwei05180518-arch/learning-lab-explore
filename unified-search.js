@@ -237,9 +237,14 @@ function appendPreview(item,li,meta,useThumbnail=false){
   img.loading='lazy';
   // C4: limit messages to verified preview positions. Keep original dimensions and links.
   const previewFailure=
-    item.type==='experiment'&&['city-museum-ribbon','city-museum-shadow','city-wafer-line','qiaotou-sugar-press'].includes(item.id)?'仍可開啟實驗':
-    item.type==='article'&&item.href==='human-circulation.html'&&item.src==='assets/human/red-blood-cells.webp'?'仍可閱讀文章':
-    item.type==='concept'&&item.id==='math-probability-density'?'仍可查看觀念':null;
+    item.type==='experiment'&&(['city-museum-ribbon','city-museum-shadow','city-wafer-line','qiaotou-sugar-press'].includes(item.id)||
+      (item.id==='city-power-five-stations'&&item.src==='assets/city-power-five-stations.webp')||
+      (item.id==='radio'&&item.src==='assets/search-thumbs/city-radio-model.webp')||
+      (item.id==='studySolar'&&item.src==='city/orrery/saturn.jpg'))?'仍可開啟實驗':
+    item.type==='article'&&((item.href==='human-circulation.html'&&item.src==='assets/human/red-blood-cells.webp')||
+      (item.href==='ecosystem-forest-story.html'&&item.thumb==='assets/search-thumbs/forest-quercus-glauca-preview.webp')||
+      (item.href==='human-digestion.html'&&item.src==='assets/human/jejunum-histology.webp'))?'仍可閱讀文章':
+    item.type==='concept'&&(item.id==='math-probability-density'||(item.id==='math-expectation-value'&&item.src==='assets/concept-diagrams/math-expectation-value.svg'))?'仍可查看觀念':null;
   if(previewFailure){
     img.addEventListener('error',()=>{
       art.classList.add('preview-failed');
