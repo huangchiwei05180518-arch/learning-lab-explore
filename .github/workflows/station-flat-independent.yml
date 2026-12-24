@@ -20,7 +20,7 @@ jobs:
           persist-credentials: false
       - uses: actions/checkout@v4
         with:
-          ref: 2506efea4826816f9ee655ac387275623fc1dabe
+          ref: bf97dda00a372c949eae3c08ff6bfb13ca3b8069
           persist-credentials: false
           sparse-checkout: checks/island/station-flat-independent.mjs
           sparse-checkout-cone-mode: false
