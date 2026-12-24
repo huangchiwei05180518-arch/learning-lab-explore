@@ -1,4 +1,4 @@
-name: Independent shorebirds graphic QA
+name: Official shorebirds graphic QA
 on:
   push:
     branches: ['dot-shorebirds-graphic-independent-20261224']
@@ -11,11 +11,11 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        width: [1363]
+        width: [390,320]
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: 9677d0951a7098286db14985ace68ea808a4a41e
+          ref: 17fe2d264788df2812e45fc03e658491f958d1d4
           persist-credentials: false
       - uses: actions/checkout@v4
         with:
@@ -26,23 +26,26 @@ jobs:
           persist-credentials: false
       - uses: actions/checkout@v4
         with:
-          ref: a8900386d9b0576bffdffb330d9f89378a60c7ae
-          sparse-checkout: checks/island/shorebirds-graphic-r2-independent.mjs
+          ref: 0b608c309e40d278c4b5e8baa3043b54ac69c71d
+          sparse-checkout: checks/island/shorebirds-graphic-r2-formal.mjs
           sparse-checkout-cone-mode: false
           path: qa-harness
           persist-credentials: false
       - run: |
-          sudo apt-get install -y fonts-noto-cjk -o Acquire::Retries=1 -o Acquire::http::Timeout=15
+          sudo apt-get install -y fonts-noto-cjk -o Acquire::Retries=2 -o Acquire::http::Timeout=20
           npm install --prefix "$RUNNER_TEMP/route-qa" --no-save playwright@1.55.0
           python3 -m pip install --break-system-packages playwright==1.55.0
           ln -s "$RUNNER_TEMP/route-qa/node_modules" "$GITHUB_WORKSPACE/node_modules"
           export CHROMIUM_PATH="$(command -v google-chrome || command -v chromium)"
           test -x "$CHROMIUM_PATH"
-          python3 -c "import runpy,http.server; src=runpy.run_path('checks/island/browser.py'); http.server.ThreadingHTTPServer(('127.0.0.1',8766),src['LocalPages']).serve_forever()" >/tmp/route-server.log 2>&1 &
-          trap 'kill $! || true' EXIT
-          for n in $(seq 1 10); do curl -fsS http://127.0.0.1:8766/learning-lab-explore/ecosystem-estuary-shorebirds.html >/dev/null && break; sleep 1; done
+          base=https://huangchiwei05180518-arch.github.io/learning-lab-explore
+          for f in ecosystem-estuary-shorebirds.html shorebirds-diagram.js article-card-return.js ecology-reading-context.js ecology-profile.html ecology-profile.js article-flow.js unified-search.js articles.html knowledge-card-data.js content-route-data.js reading-progress.js article-resume-index.js reader-rail-pilot.js article-reading-theme.css article-card-return.css reader-rail-pilot.css ecosystems.css; do
+            curl --retry 2 -fsSL "$base/$f?qa=17fe2d26" -o /tmp/public-file
+            cmp "$f" /tmp/public-file
+            echo "$f public exact"
+          done
           export QA_WIDTH=${{ matrix.width }}
-          node qa-harness/checks/island/shorebirds-graphic-r2-independent.mjs
+          node qa-harness/checks/island/shorebirds-graphic-r2-formal.mjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:
