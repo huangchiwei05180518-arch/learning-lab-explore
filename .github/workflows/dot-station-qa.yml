@@ -16,13 +16,16 @@ jobs:
       - name: Fetch independent revised test harness
         uses: actions/checkout@v4
         with:
-          ref: 250daffeea6025c98cdccabe24e9f1c077e2463c
+          ref: db2b3e4433ee0a88b6824a1c82a233593813e8a8
           persist-credentials: false
           sparse-checkout: checks/island/station-visitor-qa.mjs
           sparse-checkout-cone-mode: false
           path: qa-harness
       - name: Browser dependencies
         run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq fonts-noto-cjk
+          fc-match 'Noto Sans CJK TC'
           npm install --prefix "$RUNNER_TEMP/station-qa" --no-save playwright@1.55.0
           ln -s "$RUNNER_TEMP/station-qa/node_modules" "$GITHUB_WORKSPACE/node_modules"
           command -v google-chrome || command -v chromium
@@ -47,4 +50,4 @@ jobs:
           name: station-qa-three-widths
           path: |
             station-qa-results.json
-            station-qa-*-failure.png
+            station-qa-*.png
