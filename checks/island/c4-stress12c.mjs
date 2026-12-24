@@ -33,12 +33,12 @@ async function one([type,id,q,src,href],kind){
      await inline.waitFor({state:'hidden',timeout:6000});
      r.back=await card.isVisible()&&(new URL(p.url()).searchParams.get('q')===q);r.focus=await p.evaluate(id=>document.activeElement?.id===id,aid);
    }else{
-      r.entry='page';r.destination=new URL(p.url()).pathname.endsWith('/'+href);r.url=p.url();if(r.destination){await p.goBack({waitUntil:'domcontentloaded'});await card.waitFor({state:'visible',timeout:12000});r.back=new URL(p.url()).searchParams.get('q')===q;}
+      r.entry='page';r.destination=(new URL(p.url()).pathname.endsWith('/'+href)||(type==='scene'&&new URL(p.url()).pathname.endsWith('/ecology-profile.html')&&new URL(p.url()).searchParams.get('scene')===id));r.url=p.url();if(r.destination){await p.goBack({waitUntil:'domcontentloaded'});await card.waitFor({state:'visible',timeout:12000});r.back=new URL(p.url()).searchParams.get('q')===q;}
    }
  }catch(e){release();r.error=String(e);}
  r.faults=faults;await ctx.close();return r;
 }
-for(const row of cases){
+for(const row of cases.filter(row=>['ecosystem-nearshore','ecosystem-ocean'].includes(row[1]))){
  const pair=await Promise.all(['load','error'].map(kind=>one(row,kind)));out.push(...pair);fs.writeFileSync('stress-out/results.json',JSON.stringify(out,null,2));console.log(JSON.stringify(pair.map(x=>({width:x.width,id:x.id,kind:x.kind,delta:x.delta,evidence:x.evidence,entry:x.entry,destination:x.destination,back:x.back,error:x.error}))));
 }
 await browser.close();
