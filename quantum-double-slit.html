@@ -11,12 +11,14 @@
   <link rel="stylesheet" href="reader-rail-pilot.css">
   <script src="search-hit-reveal.js?v=2" defer></script>
   <script src="article-resume-index.js" defer></script><script src="reading-progress.js?v=4" defer></script>
+  <script src="slits-editorial-board.js" defer></script>
   <script src="article-flow.js?v=9" defer></script>
   <script src="reader-rail-pilot.js" defer></script>
   <script src="knowledge-card-data.js" defer></script>
   <script src="content-route-data.js" defer></script><script src="article-card-return.js?v=quantum-reader-return-1" defer></script>
+  <link rel="stylesheet" href="slits-editorial-board.css">
 </head>
-<body class="continuous-article reader-rail-pilot" data-reading-mode="scroll" data-article-layout>
+<body class="continuous-article reader-rail-pilot slits-editorial" data-reading-mode="scroll" data-article-layout>
   <header class="article-header"><a class="article-brand" href="index.html">互動知識實驗室</a><nav aria-label="文章導覽"><span data-article-context><a href="quantum-interference.html#concept-interference">回量子干涉知識圖</a></span><a href="#article-toc" data-article-toc-jump>跳至文章目錄</a></nav></header>
   <main class="ql-main ql-reader article-flow">
     <!-- article-classification:start --><nav class="article-classification" aria-label="文章分類" data-reading-article="quantum-double-slit.html">
@@ -31,10 +33,44 @@
         </a>
         <figcaption>電子雙稜鏡實驗影像。<a href="https://commons.wikimedia.org/wiki/File:Double-slit_experiment_results_Tonomura_four.jpg" data-cover-credit="外村彰與 Belsazar">外村彰與 Belsazar</a> · <a href="https://creativecommons.org/licenses/by-sa/3.0/" data-cover-license>CC BY-SA 3.0</a></figcaption>
       </figure>
+      <a class="slits-jump" href="#slits-board-title">先猜暗紋怎麼出現 ↓</a>
       <p>在電子雙縫實驗裡，每次偵測會在螢幕上留下一個局部落點。把電子一顆顆送出，第一個點看不出圖樣。你猜，累積很多個點之後，哪些位置會特別密集？</p>
       <p>圖中是外村彰團隊用電子雙稜鏡取得的實驗影像。看前後幾格，零散的落點逐漸聚成明暗條紋。本站模擬用理想雙縫模型，讓你切換狹縫和路徑標記，練習比較落點分布。</p>
       <div class="ql-reading-actions"><a href="quantum.html#experiment" data-article-experiment>回模擬看單顆落點</a><a class="ql-primary" href="#compare" rel="next">下一段 · 比較落點</a></div>
     </section>
+    <div class="slits-board" aria-labelledby="slits-board-title">
+      <p class="slits-eyebrow">看懂暗紋 · 理想模型的定性示意</p>
+      <h2 id="slits-board-title">不是先把兩條路的機率相加</h2>
+      <p>在同一個偵測區域，兩條不可區分的路徑要先合成振幅，再由合成振幅的大小平方算機率。</p>
+      <div class="slits-grid">
+        <div class="slits-figure">
+          <p class="slits-caption">先猜：等長振幅的方向相反時，合成後還剩多少？</p>
+          <fieldset class="slits-controls"><legend>比較兩種方向</legend>
+            <button type="button" disabled data-slits-choice="opposite" aria-pressed="false">反向</button>
+            <button type="button" disabled data-slits-choice="same" aria-pressed="false">同向</button>
+          </fieldset>
+          <div class="slits-amplitude" data-slits-state="opposite" aria-hidden="true" hidden>
+            <div class="slits-arrowline"><span>路徑一</span><span class="slits-arrow">→</span></div>
+            <div class="slits-arrowline"><span>路徑二</span><span class="slits-arrow" data-slits-arrow>←</span></div>
+            <div class="slits-arrowline slits-sum"><span>合成</span><span data-slits-sum>0</span></div>
+          </div>
+          <p class="slits-result" role="status" aria-live="polite" data-slits-result>選上方一種方向，再看合成結果。</p>
+          <p class="slits-note">箭頭只是振幅大小與相位的示意，不是電子飛行方向，也不是測得的條紋。</p>
+        </div>
+        <div class="slits-guide">
+          <p class="slits-eyebrow">把示意連回實驗</p>
+          <ol>
+            <li><strong>只開一條縫</strong><br>某個位置原本仍有可能偵測到電子。</li>
+            <li><strong>兩條路不可區分</strong><br>振幅可能相消，讓暗帶的落點特別少。</li>
+            <li><strong>兩條路可完整區分</strong><br>若裝置留下完整路徑資訊，合看所有落點時原干涉條紋消失。</li>
+          </ol>
+          <a class="slits-primary" href="quantum.html#experiment" data-article-experiment>到原模擬比較落點</a>
+          <p><a href="#path-markers">看原路徑標記解說</a> · <a href="#measured-photon-buildup">比較光子實測資料</a></p>
+          <p class="slits-note">原理來源：<a href="https://www.feynmanlectures.caltech.edu/I_37.html">The Feynman Lectures on Physics · Quantum Behavior</a>。</p>
+        </div>
+      </div>
+    </div>
+    <details id="slits-reading" open><summary>展開原教材・完整推理、術語與來源</summary>
     <div data-article-toc-sidebar><details class="article-toc" id="article-toc">
       <summary>文章目錄 <span class="toc-position">5 節</span></summary>
       <nav aria-label="文章目錄"><p class="article-toc-heading" aria-hidden="true">文章目錄</p><ol>
@@ -114,6 +150,7 @@
 
 
 
+    </details>
     <footer class="article-footer">
       <!-- article-more:start --><aside class="article-more" id="article-more" aria-label="延伸閱讀">
         <section><h2>接著讀</h2><div class="reading-progress-card" data-recommendation-article="quantum-probability-amplitude.html"><a class="article-recommendation-link article-recommendation-next" href="quantum-probability-amplitude.html" id="recommend-quantum-probability-amplitude" data-reading-recommendation>
