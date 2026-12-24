@@ -8,13 +8,14 @@
 .wafer-stage{height:clamp(170px,30vw,340px);background:#d6e3da;border-radius:.65rem;overflow:hidden}.wafer-stage canvas{width:100%;height:100%;display:block}.wafer-caption{color:#244b3e;font-weight:650}.wafer-work h2{font-size:1.04rem;margin:0 0 .3rem}.wafer-controls .wafer-tip{font-size:.9rem;line-height:1.35}.wafer-controls button{font:inherit;min-height:40px;padding:.4rem .67rem;background:#245447;color:white;border:1px solid #27594f;border-radius:.35rem}.wafer-read{background:#eaf0e6;border-radius:.35rem;padding:.45rem .55rem;margin:.43rem 0 0}.wafer-read p{margin:.15rem 0;font-size:.91rem}.wafer-offset{margin:0 0 .45rem}.wafer-offset label{font-weight:bold;font-size:.88rem}.wafer-offset input{display:block;width:100%;margin:.18rem 0}.wafer-offset output{font-size:.84rem}.wafer-map{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.19rem;list-style:none;padding:0;margin:.45rem 0 0}.wafer-map li{background:#e8ebe3;padding:.13rem .22rem;font-size:.76rem;text-align:center;border-radius:.2rem}.wafer-map li[data-pass]{background:#dcebd8}.wafer-map li[data-selected]{outline:2px solid #87521e;outline-offset:-2px;font-weight:700}.wafer-read .fallback{margin:.3rem 0 0}
 </style></head>
 <body><main class="experiment-shell">
-<header class="experiment-shell-head"><div><p>互動知識實驗室</p><h1>晶圓學習館｜八站產線</h1></div><a href="/learning-lab-explore/articles.html?content=experiment#search" data-experiment-search-return>回實驗列表</a></header>
+<header class="experiment-shell-head"><div><p>互動知識實驗室</p><h1>晶圓學習館｜八站產線</h1></div><nav aria-label="展品導覽" style="display:flex;flex-wrap:wrap;gap:.7rem"><a href="/learning-lab-explore/knowledge-city.html?exhibit=wafer-hall">回島上晶圓學習館</a><a href="/learning-lab-explore/articles.html?content=experiment#search" data-experiment-search-return>回實驗列表</a></nav></header>
 <div class="experiment-work">
 <figure class="experiment-visual"><div id="wafer-stage" class="wafer-stage"><canvas id="wafer-world" role="img" aria-label="進料站 3D 教具"></canvas></div>
 <figcaption class="wafer-caption" id="wafer-machine">載具與機械手</figcaption></figure>
 <section class="experiment-controls wafer-controls" aria-label="晶圓製程操作">
+<p class="wafer-tip">學習目標：追蹤同一片晶圓，找出對準偏差在哪一站被查出，並區分圖樣量測、裸晶電性分選與封裝後終測。</p>
 <div class="wafer-work"><h2 id="wafer-station">第 1／8 站 · 進料</h2><p class="wafer-tip" id="wafer-tip">載具運送尚未加工的晶圓。</p></div>
-<div class="wafer-offset" id="wafer-offset" hidden><label for="align">光罩對準偏移</label><input type="range" id="align" min="-9" max="9" step="1" value="-7"><output for="align" id="align-result"></output></div>
+<div class="wafer-offset" id="wafer-offset" hidden><label for="align">光罩對準偏移</label><input type="range" id="align" min="-9" max="9" step="1" value="-7" aria-describedby="wafer-offset-note"><output for="align" id="align-result"></output><p class="wafer-tip" id="wafer-offset-note">先移動滑桿比較重疊率，再按曝光。「格」與重疊率是教具的幾何讀值，不是真實尺寸或良率。</p></div>
 <button type="button" id="wafer-action" disabled>接收一片晶圓</button>
 <div class="wafer-read" role="status"><p id="wafer-id"><strong>工件：</strong>尚未進料</p><p id="wafer-result">先取一片晶圓，追蹤它會在哪一站被淘汰或走到終測。</p></div>
 <p id="wafer-fallback" hidden>3D 裝置未載入，仍可操作並讀取結果。</p>
@@ -22,5 +23,6 @@
 </section>
 <details class="experiment-more"><summary>詳細說明</summary>
 <p>圖樣量測、晶圓電性分選、封裝後終測是三個不同檢查。本教具只示範一輪圖案轉移與簡化測試，不代表量產的站數、參數或良率。</p>
-<p><a href="/learning-lab-explore/knowledge-city.html?exhibit=wafer-hall">另訪原 3D 晶圓學習館</a>。</p></details>
+<p>光罩對準示意只比較水平單軸上的兩個矩形，重疊百分比不代表實際製程容差、電性合格率或封裝終測結果。</p>
+<p>資料來源：<a href="https://www.asml.com/en/company/stories/2021/semiconductor-manufacturing-process-steps" target="_blank" rel="noopener noreferrer">ASML：半導體製程步驟</a>、<a href="https://www.asml.com/en/technology/lithography-principles/measuring-accuracy" target="_blank" rel="noopener noreferrer">ASML：圖樣對準與量測</a>、<a href="https://ase.aseglobal.com/ch/test-services/" target="_blank" rel="noopener noreferrer">日月光：晶圓與成品測試</a>。</p></details>
 </div></main></body></html>
