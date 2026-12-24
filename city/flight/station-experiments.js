@@ -1,3 +1,6 @@
+import {dropTest,gravityFields} from './station-physics.js';
+import {bench} from './lab-kit.js';
+
 // Lazy, self-contained education panels for station arrival. No top-level DOM mutations.
 const CSS = `
 .ki-station-exp{box-sizing:border-box;max-width:100%;padding:12px;border-radius:12px;background:#142235;color:#f2f6ff;font:inherit;line-height:1.55;overflow-wrap:anywhere}
@@ -69,39 +72,108 @@ function observation(root){
   h.addEventListener('input',paint); t.addEventListener('input',paint);
   get(root,'reset').addEventListener('click',()=>{h.value=400;t.value=0;paint();});paint();
 }
-function microgravity(root){
-  root.insertAdjacentHTML('beforeend',`
-<h3>微重力台｜為什麼物品會浮起來？</h3>
-<p>比較固定在地面上的盒子和一起自由落下的盒子；移動時間滑桿，看小球相對於盒子的位移。</p>
-<div data-kse="controls"></div>
-<svg viewBox="0 0 320 186" role="img" aria-label="左側固定盒子內小球落下；右側自由落下的盒子裡小球與盒子一起下落">
-  <g fill="#1c3448" stroke="#9edbf9" stroke-width="1.5"><rect x="20" y="22" width="124" height="124" rx="8"/><rect x="176" y="22" width="124" height="124" rx="8"/></g>
-  <g stroke="#748da5" stroke-dasharray="3 4"><path d="M30 51 h104 M186 51 h104"/></g>
-  <line x1="12" y1="147" x2="150" y2="147" stroke="#f2f6ff" stroke-width="4"/>
-  <circle data-kse="ground-dot" cx="82" cy="51" r="8" fill="#ffe083"/>
-  <circle cx="238" cy="51" r="8" fill="#ffe083"/>
-  <path d="M303 57 v25 m-5 -6 5 6 5 -6" fill="none" stroke="#80e5ff" stroke-width="2"/>
-  <g font-family="sans-serif" font-size="13" fill="#dbefff" text-anchor="middle"><text x="82" y="169">地面固定盒</text><text x="238" y="169">自由落體盒</text></g>
-</svg>
-<p class="kse-result" data-kse="result" aria-live="polite"></p><button type="button" data-kse="reset">重新釋放小球</button>
-<p>地面固定盒受到支撐，小球不再被支撐，所以相對盒子下落。理想自由落體盒與球有相同的重力加速度，相對位移為零。軌道中的太空站和物體也共同自由落體，並不是重力消失了。</p>
-<p class="kse-source">模型假設：均勻重力、初始相對速度為零，不計空氣阻力、潮汐力、盒子的轉動及殘餘加速度；只模擬相對於盒子的短時間位移，圖中的右盒以自身座標顯示，不是靜止在地球上。真實軌道微重力非精確零。</p>
-<p class="kse-source">來源：<a href="https://www.nasa.gov/learning-resources/for-kids-and-students/what-is-microgravity-2/" target="_blank" rel="noopener noreferrer">NASA：What Is Microgravity?</a>。</p>`);
-  const t=ctl(root,'elapsed','釋放後經過時間',0,.3,.01,0,'s');
-  function paint(){const time=+t.value, displacement=.5*9.8*time*time;
-    attr(root,'ground-dot',{cy:51+displacement*184});
-    write(root,'elapsed-value',time.toFixed(2)+' s');
-    write(root,'result','固定盒：相對盒子向下 '+displacement.toFixed(3)+' m（g = 9.8 m/s²）。自由落體盒：理想相對位移 0.000 m。');
+const massNames={.25:'250 g',1:'1 kg',2:'2 kg'};
+function release(v,paint,done){
+  // One short, deliberately slowed animation. The slider and both 3D
+  // instruments always use the same time sample, including on a slow GPU.
+  let frame,first;
+  const start=v.elapsed>=1.2?0:v.elapsed;
+  function step(now){
+    first??=now;
+    v.elapsed=Math.min(120,Math.round(start*100+(now-first)/16))/100;
+    if(v.elapsed===1.2)return done();
+    paint();
+    frame=requestAnimationFrame(step);
   }
-  t.addEventListener('input',paint);get(root,'reset').addEventListener('click',()=>{t.value=0;paint();});paint();
+  frame=requestAnimationFrame(step);
+  return ()=>cancelAnimationFrame(frame);
 }
-export function mountStationExperiment(container,kind){
+function impact(t){
+  return Number.isFinite(t)?t.toFixed(3)+' s':'不碰底';
+}
+function freeFall(v){
+  const sample=dropTest(v),{a,b,body,g,first}=sample;
+  const {push,gap,elapsed,free,mass}=v;
+  const relative=free?'一起落下':'固定';
+  const times='A '+impact(a.hit)+'，B '+impact(b.hit);
+  const setup=body+' · '+gap.toFixed(2)+' m · B '+relative+'、'+massNames[mass]+'、'+push.toFixed(1)+' m/s';
+  const summary=times+'。B 球受到的重力約 '+b.weight.toFixed(2)+' N';
+  const result='相對盒子下移　A '+a.down.toFixed(3)+' m　B '+b.down.toFixed(3)+' m';
+  const why=free?
+    push?'B 球跟盒子一起加速，推一下就會以原來的相對速度漂向盒底。':
+      'B 的盒子也在落下，球追不上盒底。太空人和太空站也一起繞地球落下，所以會飄。':
+    push?'兩盒固定時，兩球加速一樣快。B 一開始就往下移，所以先到。':
+      '兩盒都固定，從同一高度放手，重球和輕球一起到。重球受的引力大，也比較難加速。';
+  const help='A 盒固定，B 盒'+relative+'。'+(push?'向下推 B 球。':'兩球同時放手。');
+  return {...sample,result,help,answer:first,setup,summary,why:times+'。'+why};
+}
+function compareDrops(one,two){
+  const v=one.values,w=two.values;
+  const changed=['field','gap','mass','free','push'].filter(k=>v[k]!==w[k]);
+  if(changed.length>1)return '這次改了幾項設定。試著只改一項，看它對碰底時間有多大影響。';
+  switch(changed[0]){
+    case 'mass':return 'B 球受到的重力變了，碰底時間卻沒變。相同條件下，質量不改變自由落體的加速度。';
+    case 'free':return '比較 B。固定盒只讓球落下，自由落體盒連盒底都跟著球一起加速。';
+    case 'push':return '推得越快，B 球越早碰底。即使和盒子一起落下，最初的相對速度也會保留。';
+    case 'gap':return '比較 A。離盒底越遠，從靜止落下要花的時間越長。';
+    default:return '比較 A。當地的重力加速度越小，落下相同距離花的時間越長。';
+  }
+}
+
+function microgravity(root,onSample){
+  const ui=bench(root,{
+    id:'microgravity',name:'太空站 · 微重力實驗艙',
+    defaults:{field:0,free:1,gap:.6,mass:1,push:0,elapsed:0},
+    question:'哪一顆球會先碰到自己的盒底？',
+    picks:['A 先','同時','B 先'],run:'釋放雙球',play:release,
+    read:freeFall,compare:compareDrops,change:onSample
+  });
+  ui.select('field','重力環境',gravityFields.map(([name],i)=>[i,name]));
+  ui.select('free','B 盒狀態',[[1,'自由落體'],[0,'固定不動']]);
+  ui.range('gap','釋放高度',.1,.7,.05,'m',2);
+  ui.range('push','推 B 球向下的初速',0,1.2,.6,'m/s',1);
+  ui.select('mass','B 球質量',[[.25,'250 g'],[1,'1 kg'],[2,'2 kg']]);
+  const field=document.createElement('p');
+  field.className='kse-fine';field.style.gridColumn='auto';ui.controls.append(field);
+  ui.range('elapsed','慢動作回放',0,1.2,.01,'s',2);
+  const diagram=ui.notes('看兩球位置與計算方法',`
+<svg viewBox="0 0 320 182" role="img" aria-label="各從盒內觀察，虛線為放手高度，黃球為目前位置">
+  <g fill="#19344c" stroke="#98bed9" stroke-width="2">
+    <rect x="22" y="17" width="120" height="126" rx="9"/><rect x="178" y="17" width="120" height="126" rx="9"/>
+  </g>
+  <path data-kse="level" stroke="#9fc5db" stroke-dasharray="4 4"/>
+  <circle data-kse="ground-dot" cx="82" r="9" fill="#ffbe54"/>
+  <circle data-kse="free-dot" cx="238" r="9" fill="#ffbe54"/>
+  <g font-size="15" fill="#e4f9ff" text-anchor="middle">
+    <text x="82" y="168">A 固定盒</text><text data-kse="box-b" x="238" y="168"></text>
+  </g>
+</svg>
+<p>從盒內看，黃球從虛線處放手。兩盒固定時，換一顆比較重的 B 球，看看誰先碰底。再讓 B 盒跟球一起落下，推球一下，看看它會不會自己停下來。</p>
+<p>高度從球的底部量到盒底。固定盒內的下移距離等於「初速 × 時間」再加「重力加速度 × 時間平方 ÷ 2」。球與盒一起落下時，後一項抵消，只剩初速造成的位移。球碰底就停，回放只顯示前 1.20 秒。</p>
+<p class="kse-source">教學模型把每一盒當成觀察的基準，忽略空氣阻力、旋轉和兩側的引力差。離地 400 km 的固定盒是假設有外力托住它。這裡仍有很強的引力，繞地球自由落下的太空站裡才會出現近乎失重的感覺。</p>
+<p class="kse-source">參考 <a href="https://www.nasa.gov/learning-resources/for-kids-and-students/what-is-microgravity-2/" target="_blank" rel="noopener noreferrer">NASA 微重力說明</a>、<a href="https://science.nasa.gov/moon/facts/" target="_blank" rel="noopener noreferrer">NASA 月球資料</a>。用地球平均半徑 6,371 km 和距離平方反比估算高空重力。</p>`,!onSample);
+  ui.onPaint(({a,b,g,gap})=>{
+    const y=134-gap*145;
+    attr(diagram,'level',{d:'M31 '+y+'h102 M187 '+y+'h102'});
+    attr(diagram,'ground-dot',{cy:y+a.down*145});
+    attr(diagram,'free-dot',{cy:y+b.down*145});
+    write(diagram,'box-b',ui.values.free?'B 自由落體':'B 固定盒');
+    field.textContent='A 球 1 kg。當地重力加速度 '+g.toFixed(2)+' m/s²。';
+  });
+  return ui.start();
+}
+
+export function mountStationExperiment(container,kind,onSample){
   if(!container||typeof container.append!=='function') throw new TypeError('Station experiment requires a DOM container');
   if(kind!=='observation'&&kind!=='microgravity') throw new RangeError('Unknown station experiment: '+kind);
   const root=document.createElement('section');root.className='ki-station-exp';
   root.setAttribute('aria-label',kind==='observation'?'地球觀測實驗':'微重力實驗');
-  const style=document.createElement('style');style.textContent=CSS;root.append(style);
-  (kind==='observation'?observation:microgravity)(root);
   container.append(root);
-  let disposed=false;return function cleanup(){if(!disposed){disposed=true;root.remove();root.replaceChildren()}};
+  let cancel;
+  if(kind==='microgravity')cancel=microgravity(root,onSample);
+  else{
+    const style=document.createElement('style');style.textContent=CSS;root.append(style);
+    observation(root);
+  }
+  return ()=>{cancel?.();root.remove();root.replaceChildren();};
 }

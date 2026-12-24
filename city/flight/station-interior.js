@@ -537,7 +537,7 @@ function build(s){
       }
       box(rail,0,2.56,.185,1.439,.383,.451);
       placard('微重力台','01',1.342,.282,0,2.553,.445,'#ffc063');
-      for(const [x,label] of [[-.331,'地面固定'],[.331,'自由落體']]){
+      for(const [x,label] of [[-.331,'A 固定盒'],[.331,'B 對照盒']]){
         box(seam,x,2.258,.355,.608,.191,.151);
         box(steel,x,2.258,.437,.6,.183,.015);
         s.sign(label,x,2.258,.449,.571,.153,0,'#132638','#f0faff');
@@ -767,8 +767,12 @@ export function stationInterior(wings){
     panel.position.set(-10.856,-4.341,-3.769);panel.scale.setScalar(1.129);
     scene.add(panel);
   }
-  function release(time){
-    beads[0].position.y=1.766-4.9*time*time;
+  function release(time,sample){
+    // At rest both balls start 60 cm above the stop. The bench already
+    // accounts for contact and returns relative displacement in metres.
+    const start=1.166+(sample?.gap??.6);
+    beads[0].position.y=start-(sample?.a.down??Math.min(.6,4.9*time*time));
+    beads[1].position.y=start-(sample?.b.down??0);
   }
   function dispose(){
     panel?.removeFromParent();

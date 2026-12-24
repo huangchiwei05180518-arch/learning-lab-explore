@@ -1,0 +1,31 @@
+import assert from 'node:assert/strict';
+import {dropTest,gravityFields} from '../../city/flight/station-physics.js';
+
+const near=(a,b)=>assert.ok(Math.abs(a-b)<1e-8,[a,b].join(' vs '));
+const old=dropTest({elapsed:.30});
+near(old.a.down,.441);
+near(old.b.down,0);
+assert.equal(old.b.hit,Infinity);
+assert.equal(old.first,0);
+near(dropTest({field:1,elapsed:.30}).a.down,.0729);
+assert.ok(dropTest({field:2}).g>8.66&&dropTest({field:2}).g<8.69);
+let samples=0;
+for(const field of gravityFields.keys())for(const gap of [.1,.15,.3,.6,.7])
+for(const push of [0,.6,1.2])for(const free of [0,1])for(const mass of [.25,1,2]){
+  const v={field,gap,push,free,mass},r=dropTest(v),{a,b,g}=r;
+  near(a.hit,Math.sqrt(2*gap/g));
+  near(b.weight,a.weight*mass);
+  if(free&&!push)assert.equal(b.hit,Infinity);
+  else near(b.hit*push+.5*(free?0:g)*b.hit**2,gap);
+  if(!free&&!push)assert.equal(r.first,1);
+  for(let n=0;n<=120;n++){
+    const elapsed=n/100,next=dropTest({...v,elapsed});
+    near(next.a.down,Math.min(gap,.5*g*elapsed**2));
+    near(next.b.down,Math.min(gap,push*elapsed+(free?0:.5*g*elapsed**2)));
+    for(const q of [next.a,next.b])assert.ok(q.down>=0&&q.down<=gap);
+    samples++;
+  }
+}
+assert.equal(dropTest({gap:.6,push:1.2}).first,0);
+assert.equal(dropTest({gap:.1,push:1.2,field:1}).first,2);
+console.log('PASS',samples,'positions, units, mass, three fields, both boundary conditions and inertial drift');
