@@ -1,7 +1,7 @@
 name: C4 twenty messages independent QA only
 on:
   push:
-    branches: ['dot-c4-twenty-independent-qa-20261224']
+    branches: ['dot-c4-twenty-independent-20261224']
 permissions:
   contents: read
 jobs:
