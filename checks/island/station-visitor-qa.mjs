@@ -21,7 +21,7 @@ const heldMove=async (p,label,ms,touch)=>{const b=p.getByRole('button',{name:lab
 const moveTo=async(p,key,label,axis,target,sign,mobile)=>{const stop=async()=>p.waitForFunction(({axis,target,sign})=>{let v=document.querySelector('.station-tour')?.dataset.position?.split(',').map(Number);return v&&sign*(v[axis]-target)>=0},{axis,target,sign},{timeout:30000});if(mobile){const b=p.getByRole('button',{name:label,exact:true});const box=await b.boundingBox();assert.ok(box,'missing touch target');const c=await p.context().newCDPSession(p);await c.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:box.x+box.width/2,y:box.y+box.height/2}]});try{await stop()}finally{await c.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});await c.detach()}}else{await stationRoot(p).focus();await p.keyboard.down(key);try{await stop()}finally{await p.keyboard.up(key)}}};
 for(const viewport of widths){
  const ctx=await browser.newContext({viewport,deviceScaleFactor:viewport.width<400?2:1,isMobile:viewport.width<400,hasTouch:viewport.width<400,ignoreHTTPSErrors:false});
- const p=await ctx.newPage();const faults=[],requests=[],r={viewport};p.on('pageerror',e=>faults.push(e.message));p.on('request',q=>requests.push(q.url()));
+ const p=await ctx.newPage();await p.addInitScript(()=>{const mark=performance.mark.bind(performance);window.__stationQaMemory=[];performance.mark=(name,options)=>{const m=mark(name,options);if(name==='island:memory'&&m.detail&&typeof m.detail.total==='number')window.__stationQaMemory.push({phase:m.detail.phase,id:m.detail.id,total:m.detail.total,local:m.detail.local,near:m.detail.near,build:m.detail.build});return m;}});const capture=async name=>p.screenshot({path:'station-qa-'+viewport.width+'-'+name+'.png'});const faults=[],requests=[],r={viewport};p.on('pageerror',e=>faults.push(e.message));p.on('request',q=>requests.push(q.url()));
  try{
   await p.goto(base,{waitUntil:'networkidle'});
   await noOverflow(p,'initial');assert.equal(await p.evaluate(()=>window.innerWidth),viewport.width,'actual top-level viewport mismatch');
@@ -37,10 +37,10 @@ for(const viewport of widths){
   await p.locator('#flight-go').click();await waitState(p,'ascent');
   r.step='pause'; await p.locator('#flight-mode').waitFor({state:'visible'});r.prePause=await snap(p);await p.locator('#flight-go').click();
   await p.waitForFunction(()=>document.querySelector('#mission')?.dataset.paused==='true',null,{timeout:5000});
-  const paused=await snap(p);r.paused=paused;assert.equal(paused.paused,'true');await p.waitForTimeout(500);assert.equal((await snap(p)).time,paused.time,'pause time advances');
+  const paused=await snap(p);r.paused=paused;await capture('ascent-external');assert.equal(paused.paused,'true');await p.waitForTimeout(500);assert.equal((await snap(p)).time,paused.time,'pause time advances');
   const mode=p.locator('#flight-mode');r.modeBefore=await mode.getAttribute('aria-pressed');
   r.step='paused-mode-first';await mode.click();await p.waitForFunction(before=>document.querySelector('#mission')?.dataset.camera!==before,paused.camera,{timeout:5000});await p.waitForTimeout(500);
-  const pausedA=await snap(p);assert.deepEqual([pausedA.time,pausedA.paused],[paused.time,'true']);assert.notEqual(await mode.getAttribute('aria-pressed'),r.modeBefore);assert.notEqual(pausedA.camera,paused.camera);assert.ok(['first-person','external'].includes(pausedA.camera));
+  const pausedA=await snap(p);await capture('ascent-first-person');assert.deepEqual([pausedA.time,pausedA.paused],[paused.time,'true']);assert.notEqual(await mode.getAttribute('aria-pressed'),r.modeBefore);assert.notEqual(pausedA.camera,paused.camera);assert.ok(['first-person','external'].includes(pausedA.camera));
   r.step='paused-mode-second';await mode.click();await p.waitForFunction(before=>document.querySelector('#mission')?.dataset.camera===before,paused.camera,{timeout:5000});const pausedB=await snap(p);assert.deepEqual([pausedB.time,pausedB.paused],[paused.time,'true']);
   assert.equal(await mode.getAttribute('aria-pressed'),r.modeBefore);assert.equal(pausedB.camera,paused.camera);
   r.step='resume';await p.locator('#flight-go').click();await p.waitForFunction(()=>document.querySelector('#mission')?.dataset.paused==='false',null,{timeout:5000});await p.waitForTimeout(400);const moving=await snap(p);
@@ -50,7 +50,7 @@ for(const viewport of widths){
   await p.locator('#flight-jump').click();await p.locator('[data-station="57"]').click();
   await waitState(p,'docked');r.step='station-entry';await p.locator('#flight-station').waitFor({state:'visible'});await p.locator('#flight-station').click();
   await stationRoot(p).waitFor({state:'visible'});assert.notEqual((await snap(p)).view,'flat');
-  await p.waitForFunction(()=>document.querySelector('.station-tour')?.dataset.position);const before=await stationPose(p);assert.ok(before.position);
+  await p.waitForFunction(()=>document.querySelector('.station-tour')?.dataset.position);const before=await stationPose(p);assert.ok(before.position);await capture('entrance');
   // Walking, rotation and room access; selectors are the route candidate's public UI.
   const mobile=viewport.width<400;
   r.step='corridor-forward';await moveTo(p,'w','前進',1,-1,-1,mobile);
@@ -60,10 +60,10 @@ for(const viewport of widths){
   for(const kind of ['microgravity','observation']){
     r.step='room-'+kind;if(kind==='microgravity'){await moveTo(p,'d','向右走',0,4.35,1,mobile)}
     else{await moveTo(p,'a','向左走',0,.1,-1,mobile);await moveTo(p,'w','前進',1,-9.65,-1,mobile)}
-    const actual=await stationPose(p);assert.equal(actual.room,kind,kind+' room not reached: '+JSON.stringify(actual));
+    const actual=await stationPose(p);assert.equal(actual.room,kind,kind+' room not reached: '+JSON.stringify(actual));await capture(kind+'-room');
     const pattern=kind==='observation'?/操作觀景艙實驗/:/操作微重力實驗艙實驗/;
     const b=p.getByRole('button',{name:pattern});assert.ok(await b.isVisible(),kind+' experiment not accessible');
-    await b.click();await p.locator('.ki-station-exp').waitFor({state:'visible'});await noOverflow(p,kind);
+    await b.click();await p.locator('.ki-station-exp').waitFor({state:'visible'});await noOverflow(p,kind);await capture(kind+'-controls');
     if(kind==='observation'){await setSlider(p,'height',100);assert.match(await p.locator('[data-kse=result]').innerText(),/10\.1°/);await setSlider(p,'height',600);assert.match(await p.locator('[data-kse=result]').innerText(),/23\.9°/);await setSlider(p,'minute',45);assert.match(await p.locator('[data-kse=result]').innerText(),/夜/)}
     else{await setSlider(p,'elapsed',0.3);assert.match(await p.locator('[data-kse=result]').innerText(),/0\.441 m.*0\.000 m/)}
     await p.locator('[data-kse=reset]').click();r.roomChecks.push({kind,reset:await p.locator('[data-kse=result]').innerText()});
@@ -73,7 +73,7 @@ for(const viewport of widths){
   if(viewport.width===1363)await p.keyboard.press('Escape');else await p.getByRole('button',{name:'回到停靠畫面',exact:true}).click();await stationRoot(p).waitFor({state:'hidden'});await waitState(p,'docked');
   await p.locator('#flight-go').click();await waitState(p,'window');await p.locator('#flight-moon').waitFor({state:'visible'});await noOverflow(p,'window');
   r.step='moon-return';// Confirm the lunar module starts, then choose the existing safe return controls.
-  await p.locator('#flight-moon').click();await p.locator('#lunar-controls').waitFor({state:'visible',timeout:90000});
+  await p.locator('#flight-moon').click();await p.locator('#lunar-controls').waitFor({state:'visible',timeout:90000});await capture('moon-leg');
   await p.locator('#lunar-back').click();await p.getByRole('button',{name:'快轉回程',exact:true}).click();
   await p.locator('#lunar-controls').waitFor({state:'hidden',timeout:90000});
   // Depending on baseline route, returns to station or directly initiates ground return.
@@ -84,9 +84,9 @@ for(const viewport of widths){
   }
   await getHud(p).waitFor({state:'hidden',timeout:90000});await p.locator('#world').waitFor({state:'visible',timeout:90000});assert.match(await p.locator('#location').innerText(),/太空中心|太空|塔/);
   await noOverflow(p,'ground');assert.deepEqual(faults,[],'browser page errors');
-  r.status='PASS';
+  const mem=await p.evaluate(()=>window.__stationQaMemory||[]);r.memory={events:mem.length,peak:mem.length?mem.reduce((a,b)=>a.total>b.total?a:b):null};assert.ok(r.memory.peak&&r.memory.peak.total<=25165824,'scene memory budget exceeded or unmeasured');await capture('ground');r.status='PASS';
  } catch(e){r.error=String(e);r.stack=e.stack;r.status='FAIL';try{r.finalHud=await snap(p)}catch{};try{await p.screenshot({path:'station-qa-'+viewport.width+'-failure.png'})}catch{}}
- finally{r.faults=faults;r.requestCount=requests.length;reports.push(r);await ctx.close()}
+ finally{try{const mem=await p.evaluate(()=>window.__stationQaMemory||[]);r.memory={events:mem.length,peak:mem.length?mem.reduce((a,b)=>a.total>b.total?a:b):null}}catch{}r.faults=faults;r.requestCount=requests.length;reports.push(r);await ctx.close()}
 }
 await browser.close();
 console.log(JSON.stringify(reports,null,2));
