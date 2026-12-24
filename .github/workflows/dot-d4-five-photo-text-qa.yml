@@ -1,0 +1,72 @@
+name: D4 five photo text independent QA
+on:
+  push:
+    branches: ['dot-d4-five-photo-text-independent-20261224']
+permissions:
+  contents: read
+jobs:
+  node:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: acb8e40bdc1256a392e97d1103bbf02898a30bb8
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: 1ba8d3c99511d7ac918e716cf80f26f496a1e47e
+          persist-credentials: false
+          sparse-checkout: checks/island/d4-five-photo-text-node.cjs
+          sparse-checkout-cone-mode: false
+          path: qa-harness
+      - uses: actions/checkout@v4
+        with:
+          ref: cd44d11b21262abac2f54abd6bc279c1568b18f4
+          persist-credentials: false
+          sparse-checkout: data/d4-qiaotou-pilot.json
+          sparse-checkout-cone-mode: false
+          path: qa-old
+      - run: |
+          node tools/generate-d4-qiaotou-pilot.cjs --check
+          node tools/generate-d4-qiaotou-pilot.cjs --selftest
+          node tools/generate-d4-qiaotou-pilot.cjs
+          git diff --exit-code
+          node tools/generate-d4-qiaotou-pilot.cjs
+          git diff --exit-code
+          node qa-harness/checks/island/d4-five-photo-text-node.cjs
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        width: [1363,390,320]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: acb8e40bdc1256a392e97d1103bbf02898a30bb8
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: 1ba8d3c99511d7ac918e716cf80f26f496a1e47e
+          persist-credentials: false
+          sparse-checkout: checks/island/d4-five-photo-text-browser.mjs
+          sparse-checkout-cone-mode: false
+          path: qa-harness
+      - run: |
+          npm install --prefix "$RUNNER_TEMP/route-qa" --no-save playwright@1.55.0
+          python3 -m pip install --break-system-packages playwright==1.55.0
+          ln -s "$RUNNER_TEMP/route-qa/node_modules" "$GITHUB_WORKSPACE/node_modules"
+      - run: |
+          python3 -c "import runpy,http.server; src=runpy.run_path('checks/island/browser.py'); http.server.ThreadingHTTPServer(('127.0.0.1',8766),src['LocalPages']).serve_forever()" >/tmp/route-server.log 2>&1 &
+          trap 'kill $! || true' EXIT
+          for n in $(seq 1 10); do curl -fsS http://127.0.0.1:8766/learning-lab-explore/articles.html >/dev/null && break; sleep 1; done
+          export CHROMIUM_PATH="$(command -v google-chrome || command -v chromium)"
+          export QA_WIDTH=${{ matrix.width }}
+          node qa-harness/checks/island/d4-five-photo-text-browser.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: five-photo-text-${{ matrix.width }}
+          path: out/
