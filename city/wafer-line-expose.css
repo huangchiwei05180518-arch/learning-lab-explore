@@ -73,3 +73,6 @@
   .wf-line[data-wafer-stage=inspect][data-wafer-probe-result=true] .wf-line-ready {grid-column:1;grid-row:2;align-self:start;margin:.65rem .25rem 0 0}
   .wf-line[data-wafer-stage=inspect][data-wafer-probe-result=true] .wf-probe-map {grid-column:2;grid-row:2;margin-top:.65rem}
 }
+
+/* Before a wafer is received, show only its prediction (no station answer). */
+.wf-line[data-wafer-unstarted] .wf-line-caption {display:block}
