@@ -1255,5 +1255,40 @@
       "article": "ecosystem-ocean-story.html#page=habitat-2",
       "articleTitle": "鮟鱇魚怎麼等到獵物？"
     }
+  ],
+  "quantumConcepts": [
+    {
+      "id": "quantum-amplitude",
+      "type": "concept",
+      "href": "quantum.html#concept-amplitude",
+      "name": "機率振幅",
+      "summary": "機率振幅是帶相位的複數，不是機率。若不同路徑相干且通往同一不可區分的結果，先相加振幅，再取絕對值平方得到該結果的機率。",
+      "goal": "用兩支箭頭說明同一個位置為什麼可能形成暗帶。",
+      "cover": "assets/concept-diagrams/quantum-amplitude.svg",
+      "alt": "在複平面上，振幅箭頭的長度表示大小，方向表示相位。",
+      "credit": "原創圖解・非實拍"
+    },
+    {
+      "id": "quantum-phase",
+      "type": "concept",
+      "href": "quantum.html#concept-phase",
+      "name": "相位",
+      "summary": "可以把振幅想成一支轉動的箭頭。兩支箭頭的方向差就是相位差。若長度相等而方向相反，相加就會抵消。",
+      "goal": "判斷兩支等長的振幅箭頭何時會完全抵消。",
+      "cover": "assets/concept-diagrams/quantum-phase.svg",
+      "alt": "等長振幅同相時相加增強，反相時相加抵消。",
+      "credit": "原創圖解・非實拍"
+    },
+    {
+      "id": "quantum-wave-function",
+      "type": "concept",
+      "href": "quantum.html#concept-wave-function",
+      "name": "波函數",
+      "summary": "位置波函數用振幅描述每個位置。取振幅大小的平方，得到位置的機率密度。要算一段區間的機率，就把密度在該區間積起來。",
+      "goal": "分辨波函數、機率密度與一段範圍內的機率。",
+      "cover": "assets/concept-diagrams/quantum-wave-function.svg",
+      "alt": "示意實數波函數 ψ(x) 有正有負；取大小平方後，位置機率密度 |ψ(x)|² 不為負。",
+      "credit": "原創圖解・非實拍"
+    }
   ]
 }
