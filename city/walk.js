@@ -846,6 +846,7 @@ export async function startWalk(canvas, onChange, onLost, {stage,cards=new Map()
     if(sportsFlight||shotStart!==null)dirty=true;
     // Adapt only the drawing buffer on a sustained slow walk. The DOM,
     // controls, collision and camera aspect never resize. Stop at full detail.
+    let resized=resizePending;
     if(context){
       const motion=!labView&&(visit.moving||keys.size>0||equipment.riding||metro.moving()||islandLine.moving()||shuttle.riding());
       if(!motion)slowFrames=0;
@@ -855,10 +856,16 @@ export async function startWalk(canvas, onChange, onLost, {stage,cards=new Map()
       if(next!==reduced){
         reduced=next;
         renderer.setPixelRatio(reduced?motionRatio:restingRatio);
+        resized=true;
         dirty=true;
       }
     }
-    if(dirty){draw();dirty=false;}
+    if(dirty){
+      draw();dirty=false;
+      // WebKit can composite a cleared canvas even after a successful draw
+      // at a new size. Present once more at that size before going idle.
+      if(context&&resized)refresh();
+    }
     if(!frame&&(equipment.moving||visit.moving||keys.size||visualLift!==place.lift||metro.moving()||
         islandLine.moving()||shuttle.riding()||sportsFlight||shotStart!==null))frame=requestAnimationFrame(tick);
   }

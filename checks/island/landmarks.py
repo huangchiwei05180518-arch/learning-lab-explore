@@ -3,6 +3,7 @@
 Example: python checks/island/landmarks.py --width 390 --out /tmp/wayfinding
 Pass --url to repeat against Pages. Restores a saved street position once;
 all subsequent movement uses the keyboard or the on-screen arrow buttons.
+Use --webkit to verify idle frames with Playwright WebKit. Requires Pillow.
 """
 import argparse
 from contextlib import nullcontext
@@ -10,13 +11,31 @@ import json
 from pathlib import Path
 import shutil
 
+from PIL import Image, ImageStat
+
 from browser import new_page, pose, server, settle, sync_playwright, visible_controls
 from campus import press, save, view
 from crossings import INSTRUMENT
 
 
+def check_scene(p, path):
+    # Labels can still be visible over a cleared GL buffer. Check the actual
+    # composited view and use the median to ignore small, bright HUD buttons.
+    box = p.locator('#world').bounding_box()
+    x, y, w, h = (box[k] for k in ('x', 'y', 'width', 'height'))
+    with Image.open(path) as image:
+        scale = image.width / p.viewport_size['width']
+        center = image.crop(tuple(round(n * scale) for n in
+                                  (x + .22*w, y + .34*h, x + .78*w, y + .59*h)))
+        stats = ImageStat.Stat(center.convert('L'))
+    level, contrast = stats.median[0], round(stats.stddev[0], 2)
+    assert level > 12 and contrast > 6, (path.name, level, contrast)
+    return dict(median=level, contrast=contrast)
+
+
 def walk(browser, url, width, out, software):
     mobile = width < 600
+    webkit = browser.browser_type.name == 'webkit'
     errors = []
     start = dict(mode='walk', room='', x=-44.48, z=44.75, yaw=-1.194, pitch=.115, elevation=0)
     init = "sessionStorage.setItem('knowledge-city-place-v1',JSON.stringify("+json.dumps(start)+"));"
@@ -25,7 +44,9 @@ def walk(browser, url, width, out, software):
     p.set_default_timeout(35000)
     view(p)
     data = dict(url=p.url, version=p.locator('#island-version').get_attribute('href'),
-                width=width, browser=browser.version, touch=mobile, physical=False, software=software, errors=errors)
+                width=width, engine=browser.browser_type.name, browser=browser.version, touch=mobile,
+                movement='keyboard' if not mobile else 'mouse' if webkit else 'touch',
+                physical=False, software=software, errors=errors)
     fire = '.sky-tag[data-id="fire-station"]'
     mini = '#nearby-map'
     out.mkdir(parents=True, exist_ok=True)
@@ -61,6 +82,8 @@ def walk(browser, url, width, out, software):
         }""")
         info['position'] = pose(p)
         data[key] = info
+        if key in ('street', 'far', 'held', 'closer', 'back', 'windowed', 'library-door', 'inside', 'overview'):
+            info['paint'] = check_scene(p, out / f'{width}-{key}.png')
         print(width, key, info['tags'], info['focus'], info['names'], flush=True)
         assert not info['bad'], info
         visible_controls(p)
@@ -69,16 +92,22 @@ def walk(browser, url, width, out, software):
     def move(key, target):
         if mobile:
             rect = p.locator('.pad [data-key="'+key+'"]').bounding_box()
-            cdp = p.context.new_cdp_session(p)
-            cdp.send('Input.dispatchTouchEvent', dict(type='touchStart',touchPoints=[
-                dict(x=rect['x']+rect['width']/2, y=rect['y']+rect['height']/2)]))
+            x, y = rect['x'] + rect['width']/2, rect['y'] + rect['height']/2
+            if webkit:  # No CDP in WebKit. Hold the same arrow with a pointer.
+                p.mouse.move(x, y)
+                p.mouse.down()
+            else:
+                cdp = p.context.new_cdp_session(p)
+                cdp.send('Input.dispatchTouchEvent', dict(type='touchStart', touchPoints=[dict(x=x, y=y)]))
         else:
             p.locator('#world').focus()
             p.keyboard.down('w' if key=='up' else 's')
         try:
             p.locator(fire + target).wait_for(timeout=24000)
         finally:
-            if mobile:
+            if webkit and mobile:
+                p.mouse.up()
+            elif mobile:
                 cdp.send('Input.dispatchTouchEvent', dict(type='touchEnd',touchPoints=[]))
                 cdp.detach()
             else:
@@ -100,6 +129,9 @@ def walk(browser, url, width, out, software):
         p.locator(fire+':not([data-name]):visible').wait_for()
         far = capture('far')
         assert ['fire-station',''] in far['tags'] and far['focus']=='fire-station', far
+        if webkit:
+            p.wait_for_timeout(1000)  # Stay idle with no control to trigger a redraw.
+            capture('held')
         press(p, mini)
         p.locator(mini+'[aria-expanded=true]').wait_for()
         opened = capture('nearby')
@@ -116,6 +148,13 @@ def walk(browser, url, width, out, software):
         move('down',':not([data-name]):visible')
         back=capture('back')
         assert ['fire-station',''] in back['tags'] and back['position']['x']<close['position']['x']-1.5, back
+        if webkit:
+            press(p, '#scene-fullscreen')
+            p.locator('#scene-fullscreen[aria-pressed=false]').wait_for()
+            view(p)
+            capture('windowed')
+            press(p, '#scene-fullscreen')
+            p.locator('#scene-fullscreen[aria-pressed=true]').wait_for()
         press(p, '#city-map-toggle')
         p.locator('#city-map').wait_for()
         assert p.locator(mini).is_hidden()
@@ -184,12 +223,15 @@ if __name__=='__main__':
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--width',type=int,default=390)
     parser.add_argument('--out',type=Path,required=True)
-    parser.add_argument('--software',action='store_true')
+    mode=parser.add_mutually_exclusive_group()
+    mode.add_argument('--software',action='store_true')
+    mode.add_argument('--webkit',action='store_true')
     parser.add_argument('--url')
     args=parser.parse_args()
     flags=['--enable-unsafe-swiftshader','--use-angle=swiftshader','--disable-dev-shm-usage']
     if args.software:
         flags.append('--disable-webgl')
     with (nullcontext(args.url) if args.url else server()) as site,sync_playwright() as pw:
-        with pw.chromium.launch(executable_path=shutil.which('chromium'),args=flags) as b:
+        with (pw.webkit.launch() if args.webkit else
+              pw.chromium.launch(executable_path=shutil.which('chromium'),args=flags)) as b:
             walk(b,site,args.width,args.out,args.software)
