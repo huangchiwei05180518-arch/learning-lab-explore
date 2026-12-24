@@ -1,0 +1,114 @@
+name: D4 five dual-media text-only cards original photo and diagram proof
+on:
+  push:
+    branches: [dot-d4-final-five-author-qa-20261224]
+permissions:
+  contents: read
+jobs:
+  verify:
+    timeout-minutes: 18
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 4c4fdd589a39c2fbdb1c37c922f353b024039f97
+          persist-credentials: false
+      - name: Actual Node strict card display and no shape changes
+        run: |
+          test "$(git rev-parse HEAD)" = "4c4fdd589a39c2fbdb1c37c922f353b024039f97"
+          for p in content-catalog.js unified-search-data.js index.html knowledge-article-index.js mountain-bands-data.js explore.html concept-diagram-data.js concept-probability-density.html concept-expectation-value.html knowledge-card-data.js quantum-graph-data.js series-moon.html series-quantum.html series-mars.html universe.html; do echo "$p $(git hash-object "$p")"; done
+          node - <<'NODE'
+          const assert=require('node:assert/strict'),fs=require('node:fs'),g=require('./tools/generate-d4-qiaotou-pilot.cjs'),src=JSON.parse(fs.readFileSync('data/d4-qiaotou-pilot.json'));
+          const paths=['content-catalog.js','unified-search-data.js','index.html','knowledge-article-index.js','mountain-bands-data.js','explore.html','concept-diagram-data.js','concept-probability-density.html','concept-expectation-value.html','knowledge-card-data.js','quantum-graph-data.js','series-moon.html','series-quantum.html','series-mars.html','universe.html'];
+          const inputs=paths.map(p=>fs.readFileSync(p,'utf8'));const {cardDisplays,...old}=src;const first=g.generate(src,inputs),second=g.generate(src,first);assert.deepEqual(first,inputs);assert.deepEqual(second,inputs);second.forEach((s,i)=>fs.writeFileSync(paths[i],s));
+          assert.equal(old.records.length+old.articles.length+old.scenes.length+old.guides.length+old.mathConcepts.length,54);assert.equal(cardDisplays.length,119);assert.deepEqual(g.generate({...old,cardDisplays:cardDisplays.slice(0,118)},inputs),inputs);
+          const {quantumConcepts,series,...legacy}=old;assert.equal(quantumConcepts.length,26);assert.equal(series.length,3);assert.deepEqual(g.generate(legacy,inputs.slice(0,9)),inputs.slice(0,9));assert.deepEqual(g.generate(legacy,inputs),inputs);assert.deepEqual(g.generate(old,inputs),inputs);
+          assert.throws(()=>g.generate(src,inputs.slice(0,9)));
+          const api=t=>JSON.parse(t.slice(t.indexOf('=')+1).trim().replace(/;$/,''));
+          const cards=t=>api(t.split(';\nconst ecologyObservationGroups')[0]);
+          const s0=api(inputs[1]),c0=cards(inputs[9]);
+          const mapping={records:'experiment',articles:'article',scenes:'scene',guides:'guide',mathConcepts:'concept'};
+          const joined=Object.keys(mapping).flatMap(k=>src[k].map(x=>({id:x.id,type:mapping[k],href:x.href}))).concat(cardDisplays.map(x=>({id:x.id,type:x.type,href:x.href})),quantumConcepts,series);
+          assert.equal(joined.length,202);assert.equal(new Set(joined.map(x=>x.type+':'+x.id)).size,202);
+          for(const r of joined)assert.equal(s0.filter(x=>x.id===r.id&&x.type===r.type&&x.href===r.href).length,1);
+          assert.deepEqual(s0.filter(x=>x.id==='moon-phase').map(x=>x.type).sort(),['card','experiment']);assert.deepEqual(s0.filter(x=>x.id==='quantum').map(x=>x.type).sort(),['guide','series']);
+          for(const [id,type] of [['ecosystem-forest','scene'],['forest-vegetation-belt','card'],['ecosystem-forest-story.html','article']])assert.equal(s0.filter(x=>x.id===id&&x.type===type).length,1);
+          for(const row of cardDisplays.slice(118)){
+            const sOriginal=s0.find(x=>x.id===row.id&&x.type===row.type),cOriginal=c0.find(x=>x.id===row.id);
+            if(row.id!=='formosan-alder'){assert.equal(sOriginal.src,row.cover);assert.notEqual(sOriginal.src,(cOriginal.photo??cOriginal.diagram).path);assert.equal(sOriginal.credit,'原創圖解・非實拍');assert(!Object.hasOwn(sOriginal,'source'));assert(!Object.hasOwn(sOriginal,'license'));}else{assert.equal(sOriginal.src,cOriginal.photo.path);assert.equal(row.cover,cOriginal.photo.path);assert.equal(sOriginal.source,cOriginal.photo.source);assert.equal(sOriginal.license,cOriginal.photo.license);assert.equal(sOriginal.credit,'實拍：'+cOriginal.photo.credit+' · '+cOriginal.photo.licenseLabel);}
+            if(!Object.hasOwn(row,'article')){for(const key of ['article','articleTitle','standalone'])assert(!Object.hasOwn(cOriginal,key));}
+            const tests={name:'D4 & <name>',summary:'D4 teaser & <summary>',detail:'D4 detail & <literal>'};
+            for(const [k,v] of Object.entries(tests)){
+              const trial=g.generate({...src,cardDisplays:cardDisplays.map(x=>x.id===row.id?{...x,[k]:v}:x)},inputs),s=api(trial[1]),c=cards(trial[9]);
+              const a=s.find(x=>x.id===row.id&&x.type===row.type),b=c.find(x=>x.id===row.id),ck={summary:'teaser',detail:'description'}[k]??k;
+              assert.deepEqual(a,{...sOriginal,[k]:v});assert.deepEqual(b,{...cOriginal,[ck]:v});
+              assert.deepEqual(b.photo,cOriginal.photo);assert.deepEqual(b.diagram,cOriginal.diagram);assert.deepEqual(b.comparisonPhoto,cOriginal.comparisonPhoto);assert(!Object.hasOwn(b,'standalone'));
+              assert.deepEqual(s.filter(x=>x.id!==row.id||x.type!==row.type),s0.filter(x=>x.id!==row.id||x.type!==row.type));
+              assert.deepEqual(c.filter(x=>x.id!==row.id),c0.filter(x=>x.id!==row.id));
+              for(const i of [0,2,3,4,5,6,7,8,10])assert.equal(trial[i],inputs[i]);
+              assert.deepEqual(g.generate(src,trial),inputs);console.log(row.id,k,'PASS');
+            }
+            for(const patch of [{cover:'assets/d4-invalid-photo.webp'},{cover:row.id!=='formosan-alder'?(cOriginal.photo??cOriginal.diagram).path:'assets/card-diagrams/virality.svg'},{href:'fake.html'},{type:'concept'},{article:'moon.html#page=1'},{articleTitle:'invented title'}])assert.throws(()=>g.generate({...src,cardDisplays:cardDisplays.map(x=>x.id===row.id?{...x,...patch}:x)},inputs));
+            if(row.article?.includes('?expand='))assert.throws(()=>g.generate({...src,cardDisplays:cardDisplays.map(x=>x.id===row.id?{...x,article:row.article.replace('expand=','expand=changed-')}:x)},inputs));
+            if(cOriginal.comparisonPhoto){
+              assert.equal(Object.keys(cOriginal.photo).length,8);assert.equal(Object.keys(cOriginal.comparisonPhoto).length,8);
+              const comparisonRemoved=inputs.map((x,i)=>i===9?x.replace(JSON.stringify(cOriginal),JSON.stringify(Object.fromEntries(Object.entries(cOriginal).filter(([k])=>k!=='comparisonPhoto')))):x);
+              assert.notEqual(comparisonRemoved[9],inputs[9]);assert.throws(()=>g.generate(src,comparisonRemoved));
+            }
+            console.log(row.id,'photo path and fixed roles rejected when changed');
+          }
+          const grouped={};for(const r of joined)grouped[r.type]=(grouped[r.type]??0)+1;assert.deepEqual(grouped,{experiment:9,article:18,scene:20,guide:5,concept:29,card:118,series:3});
+          assert.equal(s0.length,202);assert.deepEqual(g.generate({...src,cardDisplays:cardDisplays.slice(0,-1),quantumConcepts:quantumConcepts.slice(0,-1),series:[]},inputs),inputs);
+          const iq=quantumConcepts.at(-1),iq0=c0.find(x=>x.id==='quantum-interference');assert.equal(iq.id,'quantum-interference');assert.equal(iq0.description,iq.summary);assert.notEqual(iq0.name,iq.name);
+          for(const [k,v] of Object.entries({name:'D4 & <name>',summary:'D4 & <summary>',goal:'D4 & <goal>',cover:'assets/d4-interference.svg',alt:'D4 & <alt>'})){
+            const trial=g.generate({...src,quantumConcepts:quantumConcepts.map(r=>r.id===iq.id?{...r,[k]:v}:r)},inputs),q=api(trial[1]).find(x=>x.id===iq.id&&x.type==='concept'),c=cards(trial[9]).find(x=>x.id===iq.id);
+            assert.deepEqual(c,k==='summary'?{...iq0,description:v}:iq0);assert.equal(k==='goal'?q.inlineConcept.goal:q[k==='cover'?'src':k],v);
+            for(const j of [0,2,3,4,5,7,8,11,12,13,14])assert.equal(trial[j],inputs[j]);assert.deepEqual(g.generate(src,trial),inputs);
+            console.log('interference',k,'PASS');
+          }
+          const seriesIndices={moon:11,quantum:12,mars:13};
+          for(const row of series){for(const [k,v] of Object.entries({name:'D4 & <name>',summary:'D4 & <summary>',cover:'assets/d4-series-proof.webp'})){
+            const trial=g.generate({...src,series:series.map(x=>x.id===row.id?{...x,[k]:v}:x)},inputs),idx=seriesIndices[row.id],q=api(trial[1]).find(x=>x.type==='series'&&x.id===row.id);
+            assert.equal(q[k==='cover'?'src':k],v);const esc=x=>x.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+            assert(trial[idx].includes(k==='name'?'<h1>'+esc(v)+'</h1>':k==='summary'?'<p>'+esc(v)+'</p>':'src="'+v+'"'));
+            for(let i=0;i<inputs.length;i++)if(![1,idx,...(row.id!=='quantum'&&k!=='summary'?[14]:[])].includes(i))assert.equal(trial[i],inputs[i]);
+            assert.deepEqual(g.generate(src,trial),inputs);console.log(row.id,k,'PASS');
+          }}
+          for(const row of series){for(const patch of [{type:'guide'},{href:'fake.html'},{credit:'fake'},{alt:'invented'}])assert.throws(()=>g.generate({...src,series:series.map(x=>x.id===row.id?{...x,...patch}:x)},inputs));}
+          NODE
+          git diff --exit-code
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      matrix:
+        width: [1363,390,320]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 82a128bc901dd9816a39d1749e84c655f65cd907
+          persist-credentials: false
+          sparse-checkout: checks/island/d4-final-five-author-browser.mjs
+          sparse-checkout-cone-mode: false
+      - uses: actions/checkout@v4
+        with:
+          ref: 4c4fdd589a39c2fbdb1c37c922f353b024039f97
+          path: learning-lab-explore
+          persist-credentials: false
+      - name: Browser driver
+        run: |
+          npm install --no-audit --no-fund playwright
+          npx playwright install --with-deps chromium
+      - name: Exact candidate original photo and diagram routes
+        env:
+          WIDTH: ${{ matrix.width }}
+        run: |
+          test "$(git -C learning-lab-explore rev-parse HEAD)" = "4c4fdd589a39c2fbdb1c37c922f353b024039f97"
+          python3 -m http.server 8766 --bind 127.0.0.1 >"$RUNNER_TEMP/d4-http.log" 2>&1 &
+          node checks/island/d4-final-five-author-browser.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: candidate-five-dual-media-text-${{ matrix.width }}
+          path: out
