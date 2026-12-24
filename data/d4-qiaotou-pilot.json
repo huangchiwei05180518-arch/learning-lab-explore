@@ -480,6 +480,33 @@
       "href": "human-body.html",
       "homeLabel": "人體",
       "action": "探索 3D 人體"
+    },
+    {
+      "id": "galaxy",
+      "name": "宇宙探索",
+      "summary": "從銀河系找到太陽系，再走近地球與月亮。",
+      "cover": "assets/galaxy-guide-cover.svg",
+      "href": "galaxy.html",
+      "homeLabel": null,
+      "action": "打開銀河系導覽 →"
+    },
+    {
+      "id": "quantum",
+      "name": "量子實驗室",
+      "summary": "發射電子、比較雙縫落點，再沿路線圖進入量子力學。",
+      "cover": "assets/catalog-covers/quantum-guide.webp",
+      "href": "quantum.html",
+      "homeLabel": "物理",
+      "action": "進入量子實驗室"
+    },
+    {
+      "id": "knowledge-city",
+      "name": "知識島嶼",
+      "summary": "漫步廣場、河口和山海步道，原地看生物、做實驗，或從觀月台飛往太陽系。",
+      "cover": "city/park.webp",
+      "href": "knowledge-city.html",
+      "homeLabel": "知識島嶼",
+      "action": "進入知識島嶼"
     }
   ]
 }
