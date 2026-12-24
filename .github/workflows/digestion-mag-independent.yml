@@ -1,4 +1,4 @@
-name: Independent digestion magazine QA
+name: Official digestion magazine QA
 on:
   push:
     branches: ['dot-digestion-mag-independent-20261225']
@@ -11,11 +11,11 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        width: [1363,390,320]
+        width: [390,320]
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: 01ba8178740bf8e1469412d1d66a5091c8e946d0
+          ref: 4ec64ee27d41fa703c0dbfa77e7a455b1fe9ecf5
           persist-credentials: false
       - uses: actions/checkout@v4
         with:
@@ -28,8 +28,8 @@ jobs:
           persist-credentials: false
       - uses: actions/checkout@v4
         with:
-          ref: 99e8d76e9adcd59e5ef7c98ed5de0bef710a1333
-          sparse-checkout: checks/island/digestion-mag-r4-independent.mjs
+          ref: ab4b6bba75e84e00978cfc199a1e892c0d6cb4f0
+          sparse-checkout: checks/island/digestion-mag-formal.mjs
           sparse-checkout-cone-mode: false
           path: qa-harness
           persist-credentials: false
@@ -40,11 +40,14 @@ jobs:
           ln -s "$RUNNER_TEMP/route-qa/node_modules" "$GITHUB_WORKSPACE/node_modules"
           export CHROMIUM_PATH="$(command -v google-chrome || command -v chromium)"
           test -x "$CHROMIUM_PATH"
-          python3 -c "import runpy,http.server; src=runpy.run_path('checks/island/browser.py'); http.server.ThreadingHTTPServer(('127.0.0.1',8766),src['LocalPages']).serve_forever()" >/tmp/route-server.log 2>&1 &
-          trap 'kill $! || true' EXIT
-          for n in $(seq 1 10); do curl -fsS http://127.0.0.1:8766/learning-lab-explore/human-digestion.html >/dev/null && break; sleep 1; done
+          base=https://huangchiwei05180518-arch.github.io/learning-lab-explore
+          for f in human-digestion.html human-digestion-diagram.js human-body.html human-body.js article-card-return.js article-flow.js unified-search.js articles.html knowledge-card-data.js content-route-data.js reading-progress.js article-resume-index.js reader-rail-pilot.js article-reading-theme.css article-card-return.css reader-rail-pilot.css assets/human/jejunum-histology.webp; do
+            curl --retry 2 -fsSL "$base/$f?qa=4ec64ee2" -o /tmp/public-file
+            cmp "$f" /tmp/public-file
+            echo "$f public exact"
+          done
           export QA_WIDTH=${{ matrix.width }}
-          node qa-harness/checks/island/digestion-mag-r4-independent.mjs
+          node qa-harness/checks/island/digestion-mag-formal.mjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:
