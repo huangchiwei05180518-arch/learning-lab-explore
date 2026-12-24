@@ -39,7 +39,9 @@ const sceneLink = byId('profile-scene-link');
 const grassCityLink = byId('profile-grass-city-link');
 const cityHabitatLabels = new Map([
   ['ecosystem-grass','箭竹草坡'], ['ecosystem-forest','森林'], ['ecosystem-broadleaf','闊葉林'],
-  ['ecosystem-mixed','針闊葉混生林'], ['ecosystem-conifer','冷杉林'], ['ecosystem-ridge','岩稜'], ['ecosystem-alpine','高山']
+  ['ecosystem-mixed','針闊葉混生林'], ['ecosystem-conifer','冷杉林'], ['ecosystem-ridge','岩稜'], ['ecosystem-alpine','高山'],
+  ['ecosystem-freshwater','溪流'], ['ecosystem-dune','草坡與沙丘'], ['ecosystem-coast','岩岸潮間帶'],
+  ['ecosystem-nearshore','近岸淺海'], ['ecosystem-ocean','海面到深海']
 ]);
 const relatedReading = byId('profile-related-reading');
 const smaller = byId('profile-smaller');
