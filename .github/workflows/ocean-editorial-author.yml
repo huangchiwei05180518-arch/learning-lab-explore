@@ -33,7 +33,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: bab2da522a3c2d42b84736a6d921c238805c2721
+          ref: 0c1906c2a37b38addb4156d0175a22fdb9094d19
           sparse-checkout: checks/island/ocean-editorial-author.mjs
           sparse-checkout-cone-mode: false
           persist-credentials: false
