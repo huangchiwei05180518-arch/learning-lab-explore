@@ -1,0 +1,23 @@
+name: D4 water and sea real reader routes
+on:
+  push:
+    branches: [dot-d4-water-sea-3d-formal-20261224]
+permissions:
+  contents: read
+jobs:
+  formal:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-save playwright
+      - run: npx playwright install --with-deps chromium
+      - run: node checks/island/d4-water-sea-3d-formal.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: water-sea-3d-formal
+          path: artifacts/
