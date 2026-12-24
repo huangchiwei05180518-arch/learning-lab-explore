@@ -94,6 +94,36 @@
       "thumb": "assets/search-thumbs/forest-quercus-glauca-preview.webp",
       "reader": "ecosystem-forest-story-scroll.html",
       "homeFallback": true
+    },
+    {
+      "id": "moon-research.html",
+      "name": "到了月球，再回頭看地球",
+      "summary": "從月壤、月背電波到月球時間，看看月球環境如何影響觀測。",
+      "cover": "assets/earth-moon-article.webp",
+      "href": "moon-research.html",
+      "thumb": "assets/search-thumbs/earth-moon-article.webp",
+      "reader": null,
+      "homeFallback": true
+    },
+    {
+      "id": "pesticide.html",
+      "name": "農藥，不是一種藥",
+      "summary": "從農藥怎麼起作用，到田裡的害蟲防治與餐桌上的殘留。",
+      "cover": "assets/pesticide-garden.jpg",
+      "href": "pesticide.html",
+      "thumb": "assets/search-thumbs/pesticide-garden.webp",
+      "reader": null,
+      "homeFallback": true
+    },
+    {
+      "id": "ecosystem-dune-story.html",
+      "name": "草坡與沙丘：植物怎麼站穩？",
+      "summary": "在草坡與海岸沙丘比較植物抓住斜坡或鬆沙的方式。",
+      "cover": "assets/eco-grassland.webp",
+      "href": "ecosystem-dune-story.html",
+      "thumb": "assets/search-thumbs/eco-grassland.webp",
+      "reader": null,
+      "homeFallback": false
     }
   ]
 }
