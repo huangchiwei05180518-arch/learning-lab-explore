@@ -1,0 +1,39 @@
+name: Independent comparison coral fir formal spot
+on:
+  push:
+    branches: [dot-d4-comparison-coral-fir-formal-spot-20261224]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ccc169bfbc5a2db9d826fe4b36fd0bd9944d80cb
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: 166a76d9487ab1f4e6f53e8bf931be6db1e8f649
+          persist-credentials: false
+          sparse-checkout: checks/island/d4-comparison-coral-fir-formal-spot.mjs
+          sparse-checkout-cone-mode: false
+          path: qa-harness
+      - name: Public HTTP exact
+        run: |
+          for f in unified-search-data.js knowledge-card-data.js unified-search.js articles.html ecosystem-forest-story-scroll.html ecosystem-alpine-story.html article-card-return.js content-route-data.js; do
+            curl -fsSL "https://huangchiwei05180518-arch.github.io/learning-lab-explore/$f?qa=ccc169bf" -o /tmp/qa-file
+            cmp "$f" /tmp/qa-file
+            echo "EXACT $f $(git hash-object /tmp/qa-file)"
+          done
+      - name: Real mobile public spot
+        run: |
+          npm install --no-save playwright
+          npx playwright install chromium --with-deps
+          QA_WIDTH=390 node qa-harness/checks/island/d4-comparison-coral-fir-formal-spot.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: formal-comparison-coral-fir-spot
+          path: out/
