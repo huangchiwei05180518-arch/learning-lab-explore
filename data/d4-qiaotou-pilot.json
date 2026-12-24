@@ -1254,6 +1254,61 @@
       "cover": "assets/eco-anglerfish.webp",
       "article": "ecosystem-ocean-story.html#page=habitat-2",
       "articleTitle": "鮟鱇魚怎麼等到獵物？"
+    },
+    {
+      "id": "roots",
+      "type": "card",
+      "href": "articles.html?content=card&card=roots#found-card-roots",
+      "name": "呼吸根",
+      "summary": "泥地裡氧氣少，有些紅樹林植物如何用露出地面的根交換氣體？",
+      "detail": "有些紅樹林植物的根伸出泥面，露出水面時可與空氣交換氣體。照片僅示範根突出泥面的形態，不用來辨識海茄苳。",
+      "cover": "assets/eco-breathing-roots.webp",
+      "article": "ecosystem-estuary-story.html#page=concept-1",
+      "articleTitle": "河口：紅樹林的根為什麼伸出泥地？"
+    },
+    {
+      "id": "mudskipper",
+      "type": "card",
+      "href": "articles.html?content=card&card=mudskipper#found-card-mudskipper",
+      "name": "彈塗魚",
+      "summary": "退潮後，這尾魚用哪裡撐住身體，沿著濕泥往前走？",
+      "detail": "彈塗魚會在河口泥灘活動。退潮後，牠能離開水面到濕泥上覓食。胸鰭在頭部後方兩側，牠可以把胸鰭撐在泥上，推動身體往前。看照片時，找魚頭後方伸出的鰭，再想想照片裡牠的身體靠哪裡支撐。 照片中的彈塗魚（Periophthalmus modestus）也見於臺灣河口與紅樹林。 台江國家公園的野外調查在彈塗魚胃內容物中記錄到昆蟲及生物碎屑，照片裡的昆蟲部位暫判為螞蟻。",
+      "cover": "assets/eco-evidence-mudskipper.webp",
+      "article": "ecosystem-estuary-story.html#habitats",
+      "articleTitle": "彈塗魚用胸鰭在泥上移動"
+    },
+    {
+      "id": "yushan-rhododendron",
+      "type": "card",
+      "href": "articles.html?content=card&card=yushan-rhododendron#found-card-yushan-rhododendron",
+      "name": "玉山杜鵑",
+      "summary": "從花朵內側找出顏色較深的斑點。",
+      "detail": "玉山杜鵑可在高山草坡和岩稜附近的灌叢見到。花形像小鐘，淺色花冠內可見紅斑。雪山調查曾發現海拔較高的樣區較晚開花，另有秋季結實的紀錄。大雪山曾記錄升天鳳蝶訪花。若要確認牠是否傳粉，須追蹤花粉能不能被帶到同種花的柱頭。",
+      "cover": "assets/eco-evidence-rhodo.webp",
+      "article": "ecosystem-alpine-story.html#page=habitat-2",
+      "articleTitle": "岩稜和石縫的植物"
+    },
+    {
+      "id": "alpine-accentor",
+      "type": "card",
+      "href": "articles.html?content=card&card=alpine-accentor#found-card-alpine-accentor",
+      "name": "岩鷚",
+      "summary": "從裸岩上的身影找灰頭和栗紅色的身側。",
+      "detail": "岩鷚在高山岩地活動，會在岩石邊找昆蟲等食物。圖中畫出灰色頭頸和栗紅色身側。實拍可直接對照灰色頭頸和身側的栗紅色羽毛。 南橫埡口的鳥類調查也記錄到岩鷚成群在地面撿食種子與果實。",
+      "cover": "assets/eco-evidence-accentor.webp",
+      "article": "ecosystem-alpine-story.html#page=habitat-2",
+      "articleTitle": "看看岩稜和石縫的環境"
+    },
+    {
+      "id": "copepods",
+      "type": "card",
+      "href": "articles.html?content=card&card=copepods#found-card-copepods",
+      "name": "橈腳類",
+      "summary": "頭上伸出很長的觸角，身體後端又分成幾節？",
+      "detail": "橈腳類是小型甲殼動物。許多浮游種類會攝食藻類，也會被魚等較大的動物吃掉。看顯微照片時，可以先找頭部的兩根長觸角，再沿著身體看到尾端。",
+      "cover": "assets/ocean-copepod.jpg",
+      "article": "ecosystem-ocean-story.html#habitats",
+      "articleTitle": "浮游生物如何連起食物網？"
     }
   ],
   "quantumConcepts": [
