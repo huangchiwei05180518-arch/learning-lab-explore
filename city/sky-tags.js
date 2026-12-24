@@ -25,7 +25,9 @@ export function screened(eye,mark,others){
     const c=dz?(n-eye.z)/dz:0,e=dz?(s-eye.z)/dz:1;
     const start=Math.max(.001,Math.min(a,b),Math.min(c,e));
     const end=Math.min(.98,Math.max(a,b),Math.max(c,e));
-    if(end>start&&eye.y+(mark.top-eye.y)*(eye.y<mark.top?start:end)<d.top*.82)return true;
+    // A lower cutoff lets the next street's badge touch the near roof.
+    // Only show it if the entire sight line clears the roofline.
+    if(end>start&&eye.y+(mark.top-eye.y)*(eye.y<mark.top?start:end)<=d.top)return true;
   }
   return false;
 }
