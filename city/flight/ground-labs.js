@@ -1,5 +1,6 @@
 import {bench} from './lab-kit.js';
 import {operations} from './ground-tasks.js';
+import {coast,cloud,tracking} from './ground-physics.js';
 
 const style=`
 #city-scene.port-open{
@@ -33,6 +34,7 @@ const style=`
 @media(max-height:720px){.port-bench .ki-station-exp{font-size:13px;padding:5px 7px}
   #city-scene.port-open>.port-bench{padding-bottom:4px}
   #city-scene.port-open>#viewer{height:26dvh}}
+.port-bench .kse-result{white-space:pre-line}
 .port-bench svg text{fill:#d1e8f5;font:600 13px system-ui}
 @media(min-width:960px),(min-width:550px) and (orientation:landscape) and (max-height:540px){
   #city-scene.port-open{padding-right:var(--rail);height:min(91dvh,850px)}
@@ -48,6 +50,25 @@ const style=`
 `;
 
 const desks=['weather','missionBoard','tracking'];
+// References to this visit's settings. Reading a neighbour's defaults
+// neither creates a visit nor records an experiment on their behalf.
+const plan=Object.fromEntries(desks.map(id=>[id,operations[id].defaults]));
+let linked=true,peak=coast(plan.missionBoard).peak;
+function compareDesks(id,v){
+  plan[id]=v;
+  const next=coast(plan.missionBoard).peak;
+  if(next!==peak)linked=true;
+  peak=next;
+  const {speed,height}=plan.tracking;
+  const track={speed,height:linked?peak:height};
+  const {circular,answer}=tracking(track);
+  const sky=['雲在西','雲遮場','雲在東'][cloud(plan.weather).answer];
+  const values=id==='tracking'?track:v;
+  const s=operations[id].read(values);
+  const at=(linked?'航線':'自訂')+Number(track.height.toFixed(1))+' km';
+  const line=sky+' · '+at+' · '+speed.toFixed(2)+['＜','＝','＞'][answer]+circular.toFixed(2)+' km/s';
+  return {...s,values,result:s.summary+'\n'+line};
+}
 function sketch(v,sample){
   // Graphics contain no user-supplied text. The adjacent live reading is
   // also available without vision; the drawing is its visual equivalent.
@@ -116,6 +137,7 @@ export function groundLabs(panel,key,desk,close,flat=false){
     const ui=bench(content,{
       ...op,id,inputsFirst:true,name:'太空中心 · '+name,
       read(v){
+        if(desks.includes(id))return {...compareDesks(id,v),help:op.help};
         const s=op.read(v);
         return {...s,result:s.summary,help:op.help};
       },
@@ -125,6 +147,17 @@ export function groundLabs(panel,key,desk,close,flat=false){
           '兩個條件都改了。試著固定其中一個，找出另一個的影響。';
       }
     });
+    if(id==='tracking'){
+      const source=button(ui.controls,'',()=>{
+        linked=!linked;
+        ui.set('height',ui.values.height);
+      });
+      source.dataset.kse='height-source';
+      ui.onPaint(()=>{
+        source.textContent=linked?'航線 '+peak.toFixed(1)+' km · 改用自訂高度':'套用航線最高點 '+peak.toFixed(1)+' km';
+        ui.controls.querySelector('[data-kse="height"]').parentElement.hidden=linked;
+      });
+    }
     for(const [key,name,...params] of op.inputs){
       if(Array.isArray(params[0]))ui.select(key,name,params[0]);
       else ui.range(key,name,...params);

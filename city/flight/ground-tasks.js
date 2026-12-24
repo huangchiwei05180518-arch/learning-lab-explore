@@ -37,12 +37,12 @@ export const operations={
   },
   tracking:{
     name:'追蹤台',defaults:{height:400,speed:7.5},
-    question:'和同高度的圓軌道相比，水平速度如何？',help:'向上爬升和沿地球表面向前飛，是兩個方向。',
+    question:'和同高度的圓軌道相比，水平速度如何？',help:'向上爬升和沿地球表面向前飛，是兩個方向。先忽略空氣阻力，這並非實際入軌。',
     picks:['偏慢','表上相同','偏快'],run:'比對速度',
-    inputs:[['height','飛行高度',200,1000,50,'km'],['speed','水平速度',6,9,.01,'km/s',2]],
+    inputs:[['height','飛行高度',200,1000,50,'km'],['speed','水平速度',6,9,.01,'km/s',2,10]],
     read(v){
       const {circular,answer}=tracking(v);
-      return {answer,setup:v.height+' km · → '+v.speed.toFixed(2)+' km/s',summary:'圓軌道需 '+circular.toFixed(2)+' km/s',
+      return {answer,setup:Number(v.height.toFixed(1))+' km · → '+v.speed.toFixed(2)+' km/s',summary:'圓軌道需 '+circular.toFixed(2)+' km/s',
         why:'重力讓飛船轉彎。在同一高度，水平速度偏慢會往圓內落，偏快則會向圓外偏。',
         meter:[v.speed-6,circular-6,3,'水平','圓軌道']};
     },

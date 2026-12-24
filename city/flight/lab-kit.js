@@ -136,6 +136,10 @@ export function bench(root,{id,name,defaults,question,picks,run,read,change,comp
   root.append(style,main,log);
   function paint(){
     const sample=read(v);
+    // Another desk may have changed an input while this one was closed.
+    if(sample.values&&test.verdict&&test.runs.at(-1)?.setup!==sample.setup){
+      test.verdict=null;test.choice=null;
+    }
     for(const [i,b] of choices.entries())b.setAttribute('aria-pressed',String(test.choice===i));
     result.textContent=sample.result;
     help.textContent=sample.help||'';help.hidden=!sample.help;
@@ -171,12 +175,12 @@ export function bench(root,{id,name,defaults,question,picks,run,read,change,comp
   }
   function finish(){
     stop();
-    const {answer,summary,setup,why,snapshot}=read(v);
+    const {answer,summary,setup,why,snapshot,values=v}=read(v);
     const correct=test.choice===answer;
     const note=test.choice==null?'這次的結果是「'+picks[answer]+'」。':
       correct?'猜中了！':'原先猜「'+picks[test.choice]+'」，結果是「'+picks[answer]+'」。';
     test.verdict={copy:note+why,correct};
-    record(test,{setup,summary,verdict:note,snapshot,values:{...v}});
+    record(test,{setup,summary,verdict:note,snapshot,values:{...values}});
     photo?.take(test.runs);
     paint();snapshots();
     if(docked)return;
@@ -212,15 +216,16 @@ export function bench(root,{id,name,defaults,question,picks,run,read,change,comp
     reflow.push(()=>{el.value=String(v[key]);});
     return el;
   }
-  function range(key,title,min,max,step,unit,decimals=0){
+  function range(key,title,min,max,step,unit,decimals=0,stride=1){
     const box=node('div',null,'control');
     const label=node('label',title),output=keyed(node('output'),key+'-value');
     const slider=keyed(node('input'),key);
     Object.assign(slider,{id:'range-'+(++uid),type:'range',min,max,step});
     label.htmlFor=slider.id;output.htmlFor.add(slider.id);
     const move=d=>{
-      const b=button(d>0?'＋':'−',()=>{slider.stepUp(d);set(key,+slider.value);});
-      b.setAttribute('aria-label',(d>0?'增加':'減少')+title);
+      const mark=d>0?'＋':'−';
+      const b=button(mark+(stride===1?'':stride*step),()=>{slider.stepUp(d*stride);set(key,+slider.value);});
+      b.setAttribute('aria-label',(d>0?'增加':'減少')+title+(stride===1?'':' '+stride*step+' '+unit));
       return b;
     };
     slider.addEventListener('input',()=>set(key,+slider.value));

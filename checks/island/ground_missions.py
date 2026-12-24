@@ -53,6 +53,7 @@ def trial(p,task,dest):
     out=[]
     for i,choice in enumerate([wrong,right]):
         if i:
+            if task=='tracking':press(p,key('height-source'))
             for k,v in settings.items():set_value(p,k,v)
         result=p.locator(key('result')).inner_text()
         if i:assert value in result,(task,result)
