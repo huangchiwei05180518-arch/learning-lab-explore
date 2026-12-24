@@ -1,4 +1,4 @@
-import {spaceStudy} from './city/space-study.js?v=island-radio-feedback-1';
+import {spaceStudy} from './city/space-study.js?v=island-phase-feedback-1';
 import {phaseFrom,withPhase} from './phase-observation.js';
 const shell=document.querySelector('[data-space-experiment]');
 const mode=shell?.dataset.spaceExperiment;
