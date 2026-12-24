@@ -16,6 +16,7 @@
   <script src="knowledge-card-data.js" defer></script>
   <script src="content-route-data.js" defer></script><script src="article-card-return.js?v=4" defer></script>
   <script src="ecology-reading-context.js?v=return-base-1" defer></script>
+<link rel="stylesheet" href="pond-bird-diagram.css?v=2">
 </head>
 <body class="continuous-article reader-rail-pilot" data-reading-mode="scroll" data-article-layout>
   <header class="article-header">
@@ -29,6 +30,27 @@
     <!-- article-classification:start --><nav class="article-classification" aria-label="文章分類" data-reading-article="ecosystem-pond-birds.html">
       <a href="articles.html?topic=ecology">生態</a>
     </nav><!-- article-classification:end -->
+<div class="pond-bird-diagram" id="pond-bird-diagram" aria-labelledby="pb-title">
+  <p class="pb-kicker">池塘觀察 · 原照對比</p><h1 id="pb-title">兩種鳥都有黃嘴尖，還能看哪裡？</h1>
+  <p class="pb-lead">用同一個觀察順序，比較原照中的成鳥。圈線是辨認提示，不是物種鑑定。</p>
+  <div class="pb-controls" role="group" aria-label="選擇觀察特徵"><button type="button" data-pb-mode="tip" aria-pressed="true">嘴尖</button><button type="button" data-pb-mode="head" aria-pressed="false">額頭與嘴</button><button type="button" data-pb-mode="flank" aria-pressed="false">體側羽色</button></div>
+  <div class="pb-pair" data-mode="tip">
+    <div class="pb-card"><h2>紅冠水雞 <span>成鳥側面</span></h2>
+      <div class="pb-photo" style="--pb-ratio:1280/853"><img src="assets/eco-moorhen.webp" width="1280" height="853" alt="紅冠水雞的側面，能看到額頭紅色、嘴尖黃色及體側白紋"><span aria-hidden="true" class="pb-ring pb-tip" style="--x:69%;--y:45.7%;--w:8%;--h:7%"></span><span aria-hidden="true" class="pb-ring pb-head" style="--x:66.7%;--y:41%;--w:8.5%;--h:12%"></span><span aria-hidden="true" class="pb-ring pb-flank" style="--x:36.6%;--y:48.7%;--w:19%;--h:13%"></span><p class="pb-photo-status" hidden role="status"><span>照片載入中</span> <a href="https://commons.wikimedia.org/wiki/File:Gallinula_chloropus_-Taiwan-8.jpg">查看原照</a></p></div>
+      <p class="pb-caption" id="pb-moorhen">原照可見黃色嘴尖。再沿嘴尖往後看。</p>
+      <p class="pb-credit"><a href="https://commons.wikimedia.org/wiki/File:Gallinula_chloropus_-Taiwan-8.jpg">Jimmy Yao・原照</a> · <a href="https://creativecommons.org/licenses/by-sa/2.0/">CC BY-SA 2.0</a> · 站內等比縮圖，未裁切。</p>
+    </div>
+    <div class="pb-card"><h2>花嘴鴨 <span>左側成鳥</span></h2>
+      <div class="pb-photo" style="--pb-ratio:3000/1600"><img src="assets/lake-duck.jpg" width="3000" height="1600" alt="一隻成鳥帶著三隻雛鳥游過池塘"><span aria-hidden="true" class="pb-ring pb-tip" style="--x:9%;--y:35.1%;--w:6%;--h:9%"></span><span aria-hidden="true" class="pb-ring pb-head" style="--x:15%;--y:29.2%;--w:18%;--h:17%"></span><span aria-hidden="true" class="pb-ring pb-flank" style="--x:36%;--y:52.5%;--w:23%;--h:22%"></span><p class="pb-photo-status" hidden role="status"><span>照片載入中</span> <a href="https://commons.wikimedia.org/wiki/File:Anas_zonorhyncha_family.jpg">查看原照</a></p></div>
+      <p class="pb-caption" id="pb-duck">左側成鳥也有黃色嘴尖，不能只靠這一點區分。</p>
+      <p class="pb-credit"><a href="https://commons.wikimedia.org/wiki/File:Anas_zonorhyncha_family.jpg">Alpsdake・原照</a> · <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a> · 日本愛知縣一宮市 138 塔公園。</p>
+    </div>
+  </div>
+  <p class="pb-current" aria-live="polite" aria-atomic="true" id="pb-current"><strong>共同線索：</strong>兩張成鳥原照都看得到黃色嘴尖。</p>
+  <p class="pb-note">側面與足夠光線較容易比較；幼鳥或被遮住的部位不一定呈現成鳥特徵。只看到黃嘴尖時，先記觀察線索與位置，不急著補物種名。</p>
+  <p class="pb-links"><a href="#pond-two-birds">原觀察比較</a> · <a href="#pond-floating-leaves">浮葉位置紀錄</a> · <a href="#sources">資料來源</a></p>
+</div>
+<details class="pond-original" id="pond-original" open><summary>展開原教材、實照、目錄與來源</summary>
     <section class="story-section" id="pond-start">
       <h1>池塘岸邊，怎麼分辨游過的鳥？</h1>
       <p>在池塘看見一隻游過的鳥，先等牠轉出側面。黃色嘴尖可能出現在兩種水鳥身上，接著看額頭和體側，才有較完整的辨認線索。</p>
@@ -76,6 +98,7 @@
         </ul>
       </details>
     </section>
+</details><script src="pond-bird-diagram.js?v=2"></script>
     <footer class="article-footer">
       <!-- article-more:start --><aside class="article-more" id="article-more" aria-label="閱讀與探索">
         <section><h2>相關生態閱讀</h2><ul><li><div class="reading-progress-card" data-recommendation-article="ecosystem-lake-waterline.html"><a class="article-recommendation-link" href="ecosystem-lake-waterline.html" id="recommend-ecosystem-lake-waterline" data-reading-recommendation>
