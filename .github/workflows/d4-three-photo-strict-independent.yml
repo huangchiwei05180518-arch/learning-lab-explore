@@ -1,0 +1,72 @@
+name: D4 second eight photo primary independent QA
+on:
+  push:
+    branches: ['dot-d4-three-photo-strict-independent-20261224']
+permissions:
+  contents: read
+jobs:
+  node:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 7f5ebde3920f1b1c6e3615670c3d80a20819181e
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: 14f5c6ef08d28d3512b3f16b56b33932b930b101
+          persist-credentials: false
+          sparse-checkout: checks/island/d4-three-photo-strict-independent.cjs
+          sparse-checkout-cone-mode: false
+          path: qa-harness
+      - uses: actions/checkout@v4
+        with:
+          ref: 394ae87d13d9fc7848071f2426c606051ee19e3c
+          persist-credentials: false
+          sparse-checkout: data/d4-qiaotou-pilot.json
+          sparse-checkout-cone-mode: false
+          path: qa-old
+      - run: |
+          node tools/generate-d4-qiaotou-pilot.cjs --check
+          node tools/generate-d4-qiaotou-pilot.cjs --selftest
+          node tools/generate-d4-qiaotou-pilot.cjs
+          git diff --exit-code
+          node tools/generate-d4-qiaotou-pilot.cjs
+          git diff --exit-code
+          node qa-harness/checks/island/d4-three-photo-strict-independent.cjs
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        width: [1363,390,320]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 7f5ebde3920f1b1c6e3615670c3d80a20819181e
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: 14f5c6ef08d28d3512b3f16b56b33932b930b101
+          persist-credentials: false
+          sparse-checkout: checks/island/d4-three-photo-strict-browser.mjs
+          sparse-checkout-cone-mode: false
+          path: qa-harness
+      - run: |
+          npm install --prefix "$RUNNER_TEMP/route-qa" --no-save playwright@1.55.0
+          python3 -m pip install --break-system-packages playwright==1.55.0
+          ln -s "$RUNNER_TEMP/route-qa/node_modules" "$GITHUB_WORKSPACE/node_modules"
+      - run: |
+          python3 -c "import runpy,http.server; src=runpy.run_path('checks/island/browser.py'); http.server.ThreadingHTTPServer(('127.0.0.1',8766),src['LocalPages']).serve_forever()" >/tmp/route-server.log 2>&1 &
+          trap 'kill $! || true' EXIT
+          for n in $(seq 1 10); do curl -fsS http://127.0.0.1:8766/learning-lab-explore/articles.html >/dev/null && break; sleep 1; done
+          export CHROMIUM_PATH="$(command -v google-chrome || command -v chromium)"
+          export QA_WIDTH=${{ matrix.width }}
+          node qa-harness/checks/island/d4-three-photo-strict-browser.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: three-photo-${{ matrix.width }}
+          path: eight-photo-*/
