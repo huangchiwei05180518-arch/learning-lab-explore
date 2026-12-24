@@ -891,6 +891,50 @@
       "cover": "assets/card-diagrams/moonquake.svg",
       "article": "moon.html#page=6",
       "articleTitle": "不鑽穿月亮，怎麼知道裡面？"
+    },
+    {
+      "id": "heart-valves",
+      "type": "card",
+      "href": "articles.html?content=card&card=heart-valves#found-card-heart-valves",
+      "name": "心臟瓣膜",
+      "summary": "靠著前後壓力差，瓣膜怎麼讓血往前走？",
+      "detail": "瓣膜位於心房與心室之間，以及兩側心室的出口。兩側的壓力改變時，瓣膜開合。以上游壓力較大為例，瓣膜打開讓血向前流。下游壓力反過來較大時，瓣膜關閉，減少回流。",
+      "cover": "assets/human/card-valves.webp",
+      "article": "human-circulation.html#two-pumps",
+      "articleTitle": "右心和左心各把血送去哪裡？"
+    },
+    {
+      "id": "pulmonary-circuit",
+      "type": "card",
+      "href": "articles.html?content=card&card=pulmonary-circuit#found-card-pulmonary-circuit",
+      "name": "肺循環",
+      "summary": "血從右心去肺，取得氧氣後回到左心。",
+      "detail": "右心室經肺動脈把血送入肺。血在肺泡周圍的微血管交出二氧化碳並取得氧氣，沿肺靜脈回到左心房。判斷動脈或靜脈時，先找心臟並看血流的方向。",
+      "cover": "assets/human/card-pulmonary.webp",
+      "article": "human-circulation.html#lung-exchange",
+      "articleTitle": "血路過肺時，換了什麼？"
+    },
+    {
+      "id": "gut-peristalsis",
+      "type": "card",
+      "href": "articles.html?content=card&card=gut-peristalsis#found-card-gut-peristalsis",
+      "name": "蠕動",
+      "summary": "食團後面的管壁縮起來，前面放鬆，食物被推向胃。",
+      "detail": "消化道管壁的肌肉有次序地收縮與放鬆，讓內容物向前移動。吞嚥後，食道在食團後方收縮、前方放鬆，依序把食團向胃推進。這些動作也會在其他消化道段落幫忙運送內容物。",
+      "cover": "assets/human/card-peristalsis.webp",
+      "article": "human-digestion.html#swallow",
+      "articleTitle": "食道怎麼把吐司送下去？"
+    },
+    {
+      "id": "intestinal-villi",
+      "type": "card",
+      "href": "articles.html?content=card&card=intestinal-villi#found-card-intestinal-villi",
+      "name": "小腸絨毛",
+      "summary": "小腸表面有許多突起，讓養分有更大的接觸面。",
+      "detail": "絨毛是小腸黏膜伸向腸腔的小突起。養分先穿過表層的細胞。像葡萄糖這樣的養分主要進到絨毛中的微血管，多數長鏈脂肪的消化產物經處理後則進入其中的淋巴管。",
+      "cover": "assets/human/card-villi.webp",
+      "article": "human-digestion.html#small-intestine",
+      "articleTitle": "養分怎麼離開小腸？"
     }
   ]
 }
