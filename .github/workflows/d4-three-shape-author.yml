@@ -1,0 +1,48 @@
+name: D4 existing absent catalog fields
+on:
+  push:
+    branches: [dot-d4-three-shape-author-qa-20261224]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 968cb20a6aa594019380dd9c0ea30e5b7f84141a
+          persist-credentials: false
+      - name: True Node idempotence and absent field guard
+        run: |
+          test "$(git rev-parse HEAD)" = "968cb20a6aa594019380dd9c0ea30e5b7f84141a"
+          node tools/generate-d4-qiaotou-pilot.cjs --check
+          node tools/generate-d4-qiaotou-pilot.cjs
+          node tools/generate-d4-qiaotou-pilot.cjs
+          git diff --exit-code
+          for p in content-catalog.js unified-search-data.js index.html knowledge-article-index.js; do echo "$p $(git hash-object "$p")"; done
+          node - <<'NODE'
+          const assert=require('node:assert/strict'),fs=require('node:fs');
+          const g=require('./tools/generate-d4-qiaotou-pilot.cjs'),source=JSON.parse(fs.readFileSync('data/d4-qiaotou-pilot.json'));
+          const inputs=['content-catalog.js','unified-search-data.js','index.html','knowledge-article-index.js'].map(p=>fs.readFileSync(p,'utf8'));
+          const {articles,...legacy}=source;
+          assert.deepEqual(g.generate(legacy,inputs),inputs);
+          assert.deepEqual(g.generate({...source,articles:articles.slice(0,13)},inputs),inputs);
+          const api=t=>JSON.parse(t.slice(t.indexOf('=')+1).trim().replace(/;$/,''));
+          const trial=(id,key,value)=>g.generate({...source,articles:articles.map(r=>r.id===id?{...r,[key]:value}:r)},inputs);
+          for(const row of articles.slice(13)){
+            for(const key of ['name','summary','cover','href']){
+              const value=['name','summary'].includes(key)?'D4 proof & literal':key==='href'?'article-proof.html':'assets/proof.webp';
+              const out=trial(row.id,key,value);assert.deepEqual(g.generate(source,out),inputs);
+              const c=api(out[0]).articles[row.id],s=api(out[1]).find(x=>x.id===row.id&&x.type==='article');
+              assert(!Object.hasOwn(c,'listingTitle'));assert(!Object.hasOwn(c,'summary'));assert(!Object.hasOwn(s,'thumb'));assert.equal(out[0],inputs[0]);
+              if(!row.homeFallback)assert.equal(out[2],inputs[2]);
+              else if(key==='cover')assert.match(out[2],/data-home-item="human-circulation.html">[\s\S]*?<img src="assets\/proof.webp"/);
+              console.log(row.id,key,'variants + restore PASS');
+            }
+            assert.throws(()=>trial(row.id,'thumb','assets/proof.webp'));
+            assert.throws(()=>trial(row.id,'catalogFields',['listingTitle']));
+            assert.throws(()=>trial(row.id,'catalogFields',['summary']));
+          }
+          console.log('Both catalog fields remain absent, missing search thumb remains absent, full-cover homepage variant and legacy intact PASS');
+          NODE
