@@ -1419,6 +1419,61 @@
       "cover": "assets/card-radio-telescope.jpg",
       "article": "moon-research.html#page=7",
       "articleTitle": "一片天線，一起接收遠方的訊號"
+    },
+    {
+      "id": "fibrous-roots",
+      "type": "card",
+      "href": "articles.html?content=card&card=fibrous-roots#found-card-fibrous-roots",
+      "name": "鬚根",
+      "summary": "草叢的細根從哪裡長出來？對照柳枝稷實拍。",
+      "detail": "許多粗細相近的根從草株基部長出，向周圍土壤分散，形成鬚根系。對照一下馬鞍藤：它的貼地莖沿途也會生根，但根分別從相隔一段距離的莖節長出。比較這兩種植物，先找出根是在什麼位置開始長的。",
+      "cover": "assets/dune-switchgrass-detail.webp",
+      "article": "ecosystem-dune-story.html#dune-root-origins",
+      "articleTitle": "根從哪裡長出？"
+    },
+    {
+      "id": "giant-tubeworm",
+      "type": "card",
+      "href": "articles.html?content=card&card=giant-tubeworm#found-card-giant-tubeworm",
+      "name": "巨型管蟲",
+      "summary": "深海的巨型管蟲沒有嘴，從哪裡得到養分？",
+      "detail": "巨型管蟲住在海底熱泉附近。成體的羽狀鰓露出管口，從水中吸收原料，再透過血液送進體內的營養體。那裡住著共生細菌，能利用化學反應的能量製造養分。成體沒有嘴和消化道，靠這些細菌取得養分。",
+      "cover": "assets/eco-riftia-gills.webp",
+      "article": "ecosystem-ocean-story.html#page=concept-2",
+      "articleTitle": "住在管蟲體內的細菌製造養分"
+    },
+    {
+      "id": "diadema-sea-urchin",
+      "type": "card",
+      "href": "articles.html?content=card&card=diadema-sea-urchin#found-card-diadema-sea-urchin",
+      "name": "刺冠海膽",
+      "summary": "岩縫外伸出幾根像針的長棘。海膽的身體藏在哪裡？",
+      "detail": "刺冠海膽常躲在低潮線下的岩縫裡，身體即使藏進陰影，外頭仍可能看見細長的棘。夜間牠會離開岩縫，到岩面取食藻類。從與嘴相反的一面看，中央可見橙色的環，可以和向外伸展的長棘一起辨認。",
+      "cover": "assets/eco-diadema-ring.jpg",
+      "article": "ecosystem-coast-story.html#page=reef-neighbors",
+      "articleTitle": "礁縫和上方水域，誰在哪裡活動？"
+    },
+    {
+      "id": "indo-pacific-sergeant",
+      "type": "card",
+      "href": "articles.html?content=card&card=indo-pacific-sergeant#found-card-indo-pacific-sergeant",
+      "name": "條紋豆娘魚",
+      "summary": "抬頭看礁面上方。哪種礁魚身上有五條深色縱帶？",
+      "detail": "條紋豆娘魚生活在淺水岩礁和珊瑚礁等環境，常成群活動。可先找五條深色縱帶，再看帶紋間偏黃的背部。北臺灣潮池也有本種紀錄。 新北龜吼的淺礁調查記錄到護卵的雄魚游到礁面上方，捕食水流帶來的箭蟲與水螅水母。",
+      "cover": "assets/eco-indo-pacific-sergeant.jpg",
+      "article": "ecosystem-coast-story.html#page=reef-neighbors",
+      "articleTitle": "礁縫和上方水域，誰在哪裡活動？"
+    },
+    {
+      "id": "taiwan-quillwort",
+      "type": "card",
+      "href": "articles.html?content=card&card=taiwan-quillwort#found-card-taiwan-quillwort",
+      "name": "臺灣水韭",
+      "summary": "沿葉尖往下看，細葉從湖底長出，豐水期整叢葉都在水下。",
+      "detail": "臺灣水韭是臺灣特有植物，夢幻湖是它的野生棲地。細長的葉從泥上的基部成叢伸出。豐水期時，整叢葉可以沉在水裡。水位下降、底泥仍濕時，葉片也可能露出水面。 夢幻湖的長期觀測顯示，水深也會影響它和其他水生植物的競爭。",
+      "cover": "assets/eco-evidence-quillwort.webp",
+      "article": "ecosystem-freshwater-story.html#lake-underwater",
+      "articleTitle": "水面下有哪些生物？"
     }
   ],
   "quantumConcepts": [
