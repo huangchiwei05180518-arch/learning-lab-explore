@@ -13,7 +13,7 @@
 <figure class="experiment-visual"><div id="wafer-stage" class="wafer-stage"><canvas id="wafer-world" role="img" aria-label="進料站 3D 教具"></canvas></div>
 <figcaption class="wafer-caption" id="wafer-machine">載具與機械手</figcaption></figure>
 <section class="experiment-controls wafer-controls" aria-label="晶圓製程操作">
-<p class="wafer-tip">學習目標：追蹤同一片晶圓，找出對準偏差在哪一站被查出，並區分圖樣量測、裸晶電性分選與封裝後終測。</p>
+<p class="wafer-tip"><strong>先猜：保留對準偏差曝光，會在哪一站被攔下？</strong> 學習目標：追蹤同一片晶圓，找出對準偏差在哪一站被查出，並區分圖樣量測、裸晶電性分選與封裝後終測。</p>
 <div class="wafer-work"><h2 id="wafer-station">第 1／8 站 · 進料</h2><p class="wafer-tip" id="wafer-tip">載具運送尚未加工的晶圓。</p></div>
 <div class="wafer-offset" id="wafer-offset" hidden><label for="align">光罩對準偏移</label><input type="range" id="align" min="-9" max="9" step="1" value="-7" aria-describedby="wafer-offset-note"><output for="align" id="align-result"></output><p class="wafer-tip" id="wafer-offset-note">先移動滑桿比較重疊率，再按曝光。「格」與重疊率是教具的幾何讀值，不是真實尺寸或良率。</p></div>
 <button type="button" id="wafer-action" disabled>接收一片晶圓</button>
