@@ -1,0 +1,62 @@
+name: D4 exact-source rebase fast generation only
+on:
+  push:
+    branches: [dot-d4-five-forest-mixed-rebase3-fast-author-20261224]
+permissions:
+  contents: read
+jobs:
+  fast:
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: b13a1efc43d6c50d75a403adace8e9a5ef8c7128
+          persist-credentials: false
+      - name: Twice actual Node generation, exact generated output and git diff
+        run: |
+          test "$(git rev-parse HEAD)" = "b13a1efc43d6c50d75a403adace8e9a5ef8c7128"
+          node - <<'NODE'
+          const assert=require('node:assert/strict'),fs=require('node:fs'),g=require('./tools/generate-d4-qiaotou-pilot.cjs');
+          const paths=['content-catalog.js','unified-search-data.js','index.html','knowledge-article-index.js','mountain-bands-data.js','explore.html','concept-diagram-data.js','concept-probability-density.html','concept-expectation-value.html','knowledge-card-data.js','quantum-graph-data.js'];
+          const source=JSON.parse(fs.readFileSync('data/d4-qiaotou-pilot.json','utf8')),inputs=paths.map(p=>fs.readFileSync(p,'utf8'));
+          const first=g.generate(source,inputs),second=g.generate(source,first);assert.deepEqual(first,inputs);assert.deepEqual(second,inputs);
+          second.forEach((s,i)=>fs.writeFileSync(paths[i],s,'utf8'));console.log('11 generated outputs exact twice from identical validated source');
+          NODE
+          git diff --exit-code
+
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      matrix:
+        width: [390]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 6b50a42c82cb645ed01739e95b795d27b0a73d30
+          persist-credentials: false
+          sparse-checkout: checks/island/d4-five-forest-mixed-media-author-browser.mjs
+          sparse-checkout-cone-mode: false
+      - uses: actions/checkout@v4
+        with:
+          ref: b13a1efc43d6c50d75a403adace8e9a5ef8c7128
+          path: learning-lab-explore
+          persist-credentials: false
+      - name: Browser driver
+        run: |
+          npm install --no-audit --no-fund playwright
+          npx playwright install --with-deps chromium
+      - name: Exact candidate original photo and diagram routes
+        env:
+          WIDTH: ${{ matrix.width }}
+        run: |
+          test "$(git -C learning-lab-explore rev-parse HEAD)" = "b13a1efc43d6c50d75a403adace8e9a5ef8c7128"
+          python3 -m http.server 8766 --bind 127.0.0.1 >"$RUNNER_TEMP/d4-http.log" 2>&1 &
+          node checks/island/d4-five-forest-mixed-media-author-browser.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: candidate-five-dual-media-text-${{ matrix.width }}
+          path: out
