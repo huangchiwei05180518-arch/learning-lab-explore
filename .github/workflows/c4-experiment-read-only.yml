@@ -1,0 +1,33 @@
+name: C4 experiment preview baseline
+on:
+  push:
+    branches: [dot-c4-experiments-20261224]
+permissions:
+  contents: read
+jobs:
+  baseline:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+          path: learning-lab-explore
+      - name: Install browser QA dependencies and CJK glyphs
+        working-directory: learning-lab-explore
+        run: |
+          npm install --no-save --ignore-scripts playwright
+          command -v google-chrome
+          sudo apt-get update -qq
+          sudo apt-get install -qq -y fonts-noto-cjk
+      - name: Measure baseline three widths
+        run: |
+          python3 -m http.server 8000 >/tmp/c4-http.log 2>&1 &
+          cd learning-lab-explore
+          CHROMIUM_PATH="$(command -v google-chrome)" node checks/island/c4-search-experiments.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: c4-experiments
+          path: /tmp/c4-experiments
+          retention-days: 3
