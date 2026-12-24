@@ -148,7 +148,13 @@ function syncView() {
 }
 
 function guideSystem() {
-  return state.system === 'all' ? 'circulation' : state.system;
+  return state.system === 'all' ? (SYSTEMS.digestion.parts.includes(state.organ) ? 'digestion' : 'circulation') : state.system;
+}
+
+function drawGuideStart() {
+  const guide = BODY_GUIDES[guideSystem()];
+  start.hidden = Boolean(tour) || !guide;
+  start.textContent = guide?.title ?? '';
 }
 
 function drawChoices() {
@@ -185,9 +191,7 @@ function switchSystem(system, organ = null, updateHistory = true) {
     button.setAttribute('aria-pressed', String(button.dataset.system === system));
   }
   byId('blood-legend').hidden = system !== 'circulation';
-  const guide = BODY_GUIDES[guideSystem()];
-  start.hidden = Boolean(tour) || !guide;
-  start.textContent = guide?.title ?? '';
+  drawGuideStart();
   drawChoices();
   drawOrgan();
   setIllustration();
@@ -204,6 +208,7 @@ function chooseOrgan(id) {
   syncView();
   focusPendingOrgan();
   drawOrgan();
+  drawGuideStart();
   byId('organ-status').textContent = id ? '已選取' + ORGANS[id].name + '，可查看位置和介紹。' : '已清除器官選取。';
   storeState();
 }
