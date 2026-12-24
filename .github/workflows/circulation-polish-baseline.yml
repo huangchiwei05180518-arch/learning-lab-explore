@@ -1,0 +1,27 @@
+name: Public circulation visual baseline
+on:
+  push:
+    branches: [dot-circulation-polish-baseline-20261225]
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 9200ee19fd91ff08d97d77a7b9a4861f8cf77947
+          sparse-checkout: checks/island/circulation-polish-baseline.mjs
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+      - run: |
+          sudo apt-get install -y --no-install-recommends fonts-noto-cjk
+          npm install --no-audit --no-fund playwright
+          npx playwright install chromium
+          node checks/island/circulation-polish-baseline.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: before
+          path: out
