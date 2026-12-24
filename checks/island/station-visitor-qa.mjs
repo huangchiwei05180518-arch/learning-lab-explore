@@ -5,7 +5,7 @@ import { chromium } from 'playwright';
 import assert from 'node:assert/strict';
 const base=process.env.QA_URL;
 assert.ok(base,'QA_URL must identify the fixed candidate');
-const browser=await chromium.launch({headless:true,args:['--enable-webgl','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
+const browser=await chromium.launch({headless:true,executablePath:process.env.CHROMIUM_PATH||undefined,args:['--enable-webgl','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
 const reports=[];
 const widths=[{width:1363,height:936},{width:390,height:844},{width:320,height:720}];
 const getHud=page=>page.locator('#mission');
@@ -17,14 +17,15 @@ const exact=async(p,role,name)=>(p.getByRole(role,{name,exact:true}));
 const setSlider=async (p,k,val)=>p.locator('[data-kse="'+k+'"]').fill(String(val));
 const stationRoot=p=>p.locator('.station-tour');
 const stationPose=p=>stationRoot(p).evaluate(e=>({position:e.dataset.position,room:e.dataset.room}));
-const heldMove=async (p,label,ms)=>{const b=p.getByRole('button',{name:label,exact:true});const box=await b.boundingBox();assert.ok(box,'move control not visible: '+label);await p.mouse.move(box.x+box.width/2,box.y+box.height/2);await p.mouse.down();await p.waitForTimeout(ms);await p.mouse.up()};
+const heldMove=async (p,label,ms,touch)=>{const b=p.getByRole('button',{name:label,exact:true});const box=await b.boundingBox();assert.ok(box,'move control not visible: '+label);const x=box.x+box.width/2,y=box.y+box.height/2;if(touch){const cdp=await p.context().newCDPSession(p);await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x,y}]});await p.waitForTimeout(ms);await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});await cdp.detach()}else{await p.mouse.move(x,y);await p.mouse.down();await p.waitForTimeout(ms);await p.mouse.up()}};
+const move=async(p,key,label,ms,mobile)=>{if(mobile)await heldMove(p,label,ms,true);else{await stationRoot(p).focus();await p.keyboard.down(key);await p.waitForTimeout(ms);await p.keyboard.up(key)}};
 for(const viewport of widths){
  const ctx=await browser.newContext({viewport,deviceScaleFactor:viewport.width<400?2:1,isMobile:viewport.width<400,hasTouch:viewport.width<400,ignoreHTTPSErrors:false});
  const p=await ctx.newPage();const faults=[],requests=[],r={viewport};p.on('pageerror',e=>faults.push(e.message));p.on('request',q=>requests.push(q.url()));
  try{
   await p.goto(base,{waitUntil:'networkidle'});
-  await noOverflow(p,'initial');
-  const cold=await p.evaluate(()=>performance.getEntriesByType('resource').filter(e=>new URL(e.name).origin===location.origin).map(e=>({name:e.name,size:e.encodedBodySize})));
+  await noOverflow(p,'initial');assert.equal(await p.evaluate(()=>document.documentElement.clientWidth),viewport.width,'actual top-level viewport mismatch');
+  const cold=await p.evaluate(()=>[...performance.getEntriesByType('navigation'),...performance.getEntriesByType('resource')].filter(e=>new URL(e.name).origin===location.origin).map(e=>({name:e.name,size:e.encodedBodySize})));
   r.cold={resourceCount:cold.length,bodyBytes:cold.reduce((n,e)=>n+e.size,0),stationRequests:requests.filter(x=>/station-experiments|station-tour/.test(x))};
   assert.equal(r.cold.stationRequests.length,0,'station module loaded before entry');
   if(process.env.QA_ASSERT_COMPRESSED_BUDGET==='1')assert.ok(r.cold.bodyBytes<=917504,'initial encoded bytes too large');
@@ -45,34 +46,44 @@ for(const viewport of widths){
   await mode.click();await p.waitForTimeout(400);const movingA=await snap(p);assert.ok(movingA.time>=moving.time&&movingA.time>paused.time,'time reset during mode switch');assert.equal(movingA.paused,'false');
   await mode.click();await noOverflow(p,'ascent');
   // Use existing visitor skip (not internal mutation) to reach station.
-  await p.locator('#flight-jump').click();await p.getByRole('button',{name:'停靠',exact:true}).click();
+  await p.locator('#flight-jump').click();await p.locator('[data-station="57"]').click();
   await waitState(p,'docked');await p.locator('#flight-station').waitFor({state:'visible'});await p.locator('#flight-station').click();
   await stationRoot(p).waitFor({state:'visible'});assert.notEqual((await snap(p)).view,'flat');
   const before=await stationPose(p);assert.ok(before.position);
   // Walking, rotation and room access; selectors are the route candidate's public UI.
-  if(viewport.width<400){const up=p.getByRole('button',{name:'前進',exact:true});await up.tap();await heldMove(p,'前進',450)}else{await p.keyboard.press('w');await heldMove(p,'前進',450)}
+  const mobile=viewport.width<400;
+  await move(p,'w','前進',2100,mobile);
   let after=await stationPose(p);assert.notEqual(after.position,before.position,'walking did not move');
   r.tour={before,after};
-  // Room navigation requires actual move, no teleport to arbitrary coordinate and no DOM mutation.
-  // Independent route map supplied after candidate integration enables deterministic move commands.
-  // Use operator taps here only if those buttons are visible after walking.
   r.roomChecks=[];
-  for(const kind of ['observation','microgravity']){
+  for(const kind of ['microgravity','observation']){
+    if(kind==='microgravity'){await move(p,'d','向右走',2000,mobile)}
+    else{await move(p,'a','向左走',2000,mobile);await move(p,'w','前進',4000,mobile)}
+    const actual=await stationPose(p);assert.equal(actual.room,kind,kind+' room not reached: '+JSON.stringify(actual));
     const pattern=kind==='observation'?/操作觀景艙實驗/:/操作微重力實驗艙實驗/;
-    const b=p.getByRole('button',{name:pattern});assert.ok(await b.isVisible(),kind+' room not reached: use actual candidate route moves before this assertion');
+    const b=p.getByRole('button',{name:pattern});assert.ok(await b.isVisible(),kind+' experiment not accessible');
     await b.click();await p.locator('.ki-station-exp').waitFor({state:'visible'});await noOverflow(p,kind);
     if(kind==='observation'){await setSlider(p,'height',100);assert.match(await p.locator('[data-kse=result]').innerText(),/10\.1°/);await setSlider(p,'height',600);assert.match(await p.locator('[data-kse=result]').innerText(),/23\.9°/);await setSlider(p,'minute',45);assert.match(await p.locator('[data-kse=result]').innerText(),/夜/)}
     else{await setSlider(p,'elapsed',0.3);assert.match(await p.locator('[data-kse=result]').innerText(),/0\.441 m.*0\.000 m/)}
     await p.locator('[data-kse=reset]').click();r.roomChecks.push({kind,reset:await p.locator('[data-kse=result]').innerText()});
     // Close via candidate public UI; assert focus and scene persist.
-    const exitExperiment=p.getByRole('button',{name:/關閉實驗|返回艙內/});assert.ok(await exitExperiment.isVisible(),'experiment return control missing');await exitExperiment.click();await p.locator('.ki-station-exp').waitFor({state:'hidden'});
+    const exitExperiment=p.getByRole('button',{name:'關閉實驗',exact:true});assert.ok(await exitExperiment.isVisible(),'experiment return control missing');await exitExperiment.click();await p.locator('.ki-station-exp').waitFor({state:'hidden'});
   }
   await p.getByRole('button',{name:'回到停靠畫面',exact:true}).click();await stationRoot(p).waitFor({state:'hidden'});await waitState(p,'docked');
   await p.locator('#flight-go').click();await waitState(p,'window');await p.locator('#flight-moon').waitFor({state:'visible'});await noOverflow(p,'window');
-  // Moon selectors verified only after exact integrated candidate; don't mark pass from load.
-  await p.locator('#flight-moon').click();await p.getByText(/月球|登月/).first().waitFor({state:'visible',timeout:90000});
-  r.integratedPending='moon return controls and full route moves still require fixed candidate selectors';
-  r.status='PARTIAL';
+  // Confirm the lunar module starts, then choose the existing safe return controls.
+  await p.locator('#flight-moon').click();await p.locator('#lunar-controls').waitFor({state:'visible',timeout:90000});
+  await p.locator('#lunar-back').click();await p.getByRole('button',{name:'快轉回程',exact:true}).click();
+  await p.locator('#lunar-controls').waitFor({state:'hidden',timeout:90000});
+  // Depending on baseline route, returns to station or directly initiates ground return.
+  if(await getHud(p).isVisible()){
+    const old=await snap(p);r.moonReturn=old;
+    if(old.state==='window'||old.state==='docked'){await p.locator('#flight-back').click()}
+    if(await getHud(p).isVisible() && await p.locator('#flight-back').isVisible()){await p.locator('#flight-back').click()}
+  }
+  await getHud(p).waitFor({state:'hidden',timeout:90000});await p.locator('#world').waitFor({state:'visible',timeout:90000});assert.match(await p.locator('#location').innerText(),/太空中心|太空|塔/);
+  await noOverflow(p,'ground');assert.deepEqual(faults,[],'browser page errors');
+  r.status='PASS';
  } catch(e){r.error=String(e);r.status='FAIL';try{await p.screenshot({path:'station-qa-'+viewport.width+'-failure.png'})}catch{}}
  finally{r.faults=faults;r.requestCount=requests.length;reports.push(r);await ctx.close()}
 }
