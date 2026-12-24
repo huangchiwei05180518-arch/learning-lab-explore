@@ -62,7 +62,7 @@ export function mountStationTour({viewport,view,onExit}) {
       lower.append(button(place.kind==='observation'?'地球觀測實驗':'微重力實驗',()=>{active=place.kind;inspect();}));
     }
     root.addEventListener('keydown',e=>{
-      if(e.key==='Escape'){e.preventDefault();e.stopPropagation();if(experimentOpen)clearCard();else onExit();}
+      if(e.key==='Escape'){e.preventDefault();e.stopPropagation();if(experimentOpen){clearCard();root.focus({preventScroll:true});}else onExit();}
     },{signal});
     root.focus({preventScroll:true});
     return destroy;
@@ -149,7 +149,7 @@ export function mountStationTour({viewport,view,onExit}) {
     lower.append(interact);
     const keys=new Set(['w','a','s','d','q','e','arrowup','arrowdown','arrowleft','arrowright']);
     root.addEventListener('keydown',e=>{
-      if(e.key==='Escape'){e.preventDefault();e.stopPropagation();if(experimentOpen)clearCard();else onExit();return;}
+      if(e.key==='Escape'){e.preventDefault();e.stopPropagation();if(experimentOpen){clearCard();root.focus({preventScroll:true});}else onExit();return;}
       if(e.target.closest('button,a,input,select')||experimentOpen)return;
       const key=e.key.toLowerCase();if(keys.has(key)){held.add(key);e.preventDefault();e.stopPropagation();}
     },{signal});
