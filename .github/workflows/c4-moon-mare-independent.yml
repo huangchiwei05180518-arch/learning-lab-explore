@@ -1,0 +1,52 @@
+name: C4 Moon mare original geometry independent QA
+on:
+  push:
+    branches: ['dot-c4-moon-mare-independent-20261224']
+permissions:
+  contents: read
+jobs:
+  verify:
+    strategy:
+      fail-fast: false
+      matrix:
+        width: [1363,390,320]
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 4656c29d9573b5557a9dc648938cb8e3ae7f6063
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: 5be6bdc80991c7d8ca118bd56bb53b47ae78fb3c
+          persist-credentials: false
+          path: qa-base
+      - uses: actions/checkout@v4
+        with:
+          ref: c4bf8295f06c4d2952b229242da22097c9fa0a43
+          persist-credentials: false
+          sparse-checkout: checks/island/c4-moon-mare-independent.mjs
+          sparse-checkout-cone-mode: false
+          path: qa-harness
+      - name: Browser and CJK fonts
+        run: |
+          sudo apt-get -o Acquire::Retries=1 -o Acquire::http::Timeout=20 update -qq
+          sudo apt-get -o Acquire::Retries=1 -o Acquire::http::Timeout=20 install -y -qq fonts-noto-cjk
+          npm install --prefix "$RUNNER_TEMP/route-qa" --no-save playwright@1.55.0
+          python3 -m pip install --break-system-packages playwright==1.55.0
+          ln -s "$RUNNER_TEMP/route-qa/node_modules" "$GITHUB_WORKSPACE/node_modules"
+      - name: Actual old geometry vs candidate load/error, zoom and practice
+        env:
+          WIDTH: ${{ matrix.width }}
+        run: |
+          test "$(git rev-parse HEAD)" = 4656c29d9573b5557a9dc648938cb8e3ae7f6063
+          test "$(git -C qa-base rev-parse HEAD)" = 5be6bdc80991c7d8ca118bd56bb53b47ae78fb3c
+          python3 -c "import runpy,http.server; src=runpy.run_path('checks/island/browser.py'); http.server.ThreadingHTTPServer(('127.0.0.1',8000),src['LocalPages']).serve_forever()" >/tmp/route-server.log 2>&1 &
+          (cd qa-base; python3 -c "import runpy,http.server; src=runpy.run_path('checks/island/browser.py'); http.server.ThreadingHTTPServer(('127.0.0.1',8001),src['LocalPages']).serve_forever()") >/tmp/route-old.log 2>&1 &
+          node qa-harness/checks/island/c4-moon-mare-independent.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: c4-moon-mare-${{ matrix.width }}
+          path: stress-out/
