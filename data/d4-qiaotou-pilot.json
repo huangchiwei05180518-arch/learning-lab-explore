@@ -1012,6 +1012,17 @@
       "cover": "assets/card-diagrams/pesticide-mrl.svg",
       "article": "pesticide.html#page=7",
       "articleTitle": "留下多少，和吃進多少，是兩件事"
+    },
+    {
+      "id": "lunar-mare",
+      "type": "card",
+      "href": "articles.html?content=card&card=lunar-mare#found-card-lunar-mare",
+      "name": "月海",
+      "summary": "滿月照片上的灰斑，是陰影還是月面地形？",
+      "detail": "月海是古老熔岩冷卻後留下的大片暗色平原，不是海水。看滿月照時，先找雨海那片仍較暗的平原，再找第谷撞擊坑向外放射的亮紋。月海是月面地形；月相改變的是我們看得見的受光範圍。",
+      "cover": "assets/card-diagrams/lunar-mare.svg",
+      "article": "moon.html#observe",
+      "articleTitle": "月海與撞擊坑，長什麼樣？"
     }
   ]
 }
