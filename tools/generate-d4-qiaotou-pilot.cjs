@@ -9,7 +9,7 @@
 // publication. Unmigrated records, metadata and routes are left untouched.
 const fs = require('node:fs');
 const path = require('node:path');
-const paths = ['content-catalog.js','unified-search-data.js','index.html','knowledge-article-index.js','mountain-bands-data.js','explore.html'];
+const paths = ['content-catalog.js','unified-search-data.js','index.html','knowledge-article-index.js','mountain-bands-data.js','explore.html','concept-diagram-data.js','concept-probability-density.html','concept-expectation-value.html'];
 const fields = ['name','summary','cover','href'];
 function one(text, regex, label) {
   const matches = Array.from(text.matchAll(regex));
@@ -20,7 +20,7 @@ function records(source) {
   if(typeof source.migration !== 'string' || !source.migration.trim()) throw new Error('Missing migration description');
   let rows;
   if (Array.isArray(source.records)) {
-    if (!['migration,records','articles,migration,records','migration,records,scenes','articles,migration,records,scenes','guides,migration,records','articles,guides,migration,records','guides,migration,records,scenes','articles,guides,migration,records,scenes'].includes(Object.keys(source).sort().join())) throw new Error('Unexpected source fields');
+    if (!['migration,records','articles,migration,records','migration,records,scenes','articles,migration,records,scenes','guides,migration,records','articles,guides,migration,records','guides,migration,records,scenes','articles,guides,migration,records,scenes'].includes(Object.keys(source).filter(k=>k!=='mathConcepts').sort().join())) throw new Error('Unexpected source fields');
     rows=source.records;
   } else {
     // Compatible with the original, one-record source.
@@ -394,6 +394,7 @@ function patchGuideHome(text,row){
   return text.slice(0,m.index)+link+text.slice(m.index+m.text.length);
 }
 function guideInvariant(before,after,row,index){
+  if(index>=6){if(before!==after)throw new Error('Guide changed math data');return;}
   if(index===3||index===4){if(before!==after)throw new Error('Unmanaged guide output');return;}
   if(index===2){
     if(row.homeLabel===null){if(before!==after)throw new Error('Unrelated universe shortcut changed');return;}
@@ -432,12 +433,110 @@ function testGuide(row,source,first){
   }
 }
 
+
+// Existing general mathematics concepts share catalogue, search, diagram
+// and static concept-page text. The quantum-context graph prose is separate.
+// Fixed page/fragment identities remain unchanged; related link labels follow
+// the other general concept name. Image credit and source stay intact.
+const mathFields=['name','summary','cover','alt','example','applicationSummary'];
+const mathIds=['math-probability-density','math-expectation-value'];
+function mathRecords(source){
+  const rows=source.mathConcepts??[];
+  if(!Array.isArray(rows)||new Set(rows.map(r=>r.id)).size!==rows.length)throw new Error('Invalid math concepts');
+  for(const row of rows){
+    if(!mathIds.includes(row.id)||Object.keys(row).sort().join()!==['id','href',...mathFields].sort().join()||
+       row.href!=='concept-'+row.id.slice(5)+'.html#'+row.id.slice(5)||
+       mathFields.some(k=>typeof row[k]!=='string'||!row[k].trim())||
+       !/^[A-Za-z0-9][A-Za-z0-9_./-]*$/.test(row.cover)||row.cover.includes('..'))throw new Error('Invalid existing math concept '+row.id);
+  }
+  return rows;
+}
+function objectAt(text,start){
+  let depth=0,quoted=false,escaped=false;
+  for(let i=start;i<text.length;i++){
+    const char=text[i];
+    if(quoted){if(escaped)escaped=false;else if(char==='\\')escaped=true;else if(char==='"')quoted=false;}
+    else if(char==='"')quoted=true;
+    else if(char==='{')depth++;
+    else if(char==='}'&&--depth===0)return {start,end:i+1,record:JSON.parse(text.slice(start,i+1))};
+  }
+  throw new Error('Unterminated math object');
+}
+function mathSpan(text,row,index){
+  const id=row.id.slice(5);
+  const re=index===0?new RegExp('"'+id+'":\\{"name":','g'):index===1?new RegExp('\\{"type":"concept","id":"'+row.id+'",','g'):new RegExp('"'+row.id+'":\\s*\\{','g');
+  const m=one(text,re,'math '+row.id+' '+index),start=index===1?m.index:m.index+m[0].indexOf('{');
+  return objectAt(text,start);
+}
+function mathPatchRecord(text,row,index){
+  const {start,end,record}=mathSpan(text,row,index);
+  if(index===6){
+    let raw=text.slice(start,end);
+    for(const [k,v] of [['src',row.cover],['alt',row.alt]]){
+      const re=new RegExp('("'+k+'"\\s*:\\s*)("(?:[^"\\\\]|\\\\.)*")','g');
+      one(raw,re,'math diagram '+k);
+      raw=raw.replace(re,(_all,a)=>a+JSON.stringify(v));
+    }
+    return text.slice(0,start)+raw+text.slice(end);
+  }
+  if(record.href!==row.href)throw new Error('Fixed math route mismatch');
+  for(const k of ['name','summary']){if(!Object.hasOwn(record,k))throw new Error('Missing math '+k);record[k]=row[k];}
+  const nested=index===0?record:record.inlineConcept;
+  for(const k of ['example','applicationSummary']){if(!Object.hasOwn(nested,k))throw new Error('Missing math '+k);nested[k]=row[k];}
+  if(index===1){record.src=row.cover;record.alt=row.alt;}
+  return text.slice(0,start)+JSON.stringify(record)+text.slice(end);
+}
+function mathPage(text,row,own){
+  const id=row.id.slice(5);
+  const edits=own?[
+    [/(<title>)[^<]*(｜互動知識實驗室<\/title>)/g,row.name],
+    [/(<h1>)[\s\S]*?(<\/h1>)/g,row.name],
+    [/(<h1>[\s\S]*?<\/h1><p>)[\s\S]*?(<\/p>)/g,row.summary],
+    [/(<figure[^>]*><img src=")[^"]*(")/g,row.cover],
+    [/(<figure[^>]*><img[^>]* alt=")[^"]*(")/g,row.alt],
+    [/(<p><strong>例：<\/strong>)[\s\S]*?(<\/p>)/g,row.example],
+    [/(<h2>應用：量子力學<\/h2><p>)[\s\S]*?(<\/p>)/g,row.applicationSummary]
+  ]:[[new RegExp('(<a href="'+row.href.replaceAll('.','\\.')+'">)[\\s\\S]*?(<\\/a>)','g'),row.name]];
+  if(own&&!text.includes('id="'+id+'"'))throw new Error('Missing fixed page anchor '+id);
+  for(const [re,v] of edits){one(text,re,'math page '+row.id);text=text.replace(re,(_all,a,b)=>a+esc(v)+b);}
+  return text;
+}
+function applyMath(row,inputs){
+  if(inputs.length!==9)throw new Error('Existing math pages and diagram required');
+  const own=mathIds.indexOf(row.id)+7,other=own===7?8:7;
+  const out=inputs.slice();for(const i of [0,1,6])out[i]=mathPatchRecord(inputs[i],row,i);
+  out[own]=mathPage(inputs[own],row,true);out[other]=mathPage(inputs[other],row,false);
+  return out;
+}
+function testMath(row,source,first){
+  const variant={name:'D4 name & <test>',summary:'D4 summary & <test>',cover:'assets/d4-math-test.svg',alt:'D4 alt & "test"',example:'D4 example & <test>',applicationSummary:'D4 application & <test>'};
+  for(const [key,value] of Object.entries(variant)){
+    const changed={...row,[key]:value},trial=generate({...source,mathConcepts:mathRecords(source).map(x=>x.id===row.id?changed:x)},first);
+    if(trial.slice(2,6).some((v,i)=>v!==first[i+2]))throw new Error('Unrelated prior files changed');
+    const c=mathSpan(trial[0],row,0).record,s=mathSpan(trial[1],row,1).record,d=mathSpan(trial[6],row,6).record;
+    const origC=mathSpan(first[0],row,0).record,origS=mathSpan(first[1],row,1).record,origD=mathSpan(first[6],row,6).record;
+    const vals=[c.name,c.summary,c.example,c.applicationSummary,s.name,s.summary,s.src,s.alt,s.inlineConcept.example,s.inlineConcept.applicationSummary,d.src,d.alt];
+    const target=[changed.name,changed.summary,changed.example,changed.applicationSummary,changed.name,changed.summary,changed.cover,changed.alt,changed.example,changed.applicationSummary,changed.cover,changed.alt];
+    if(JSON.stringify(vals)!==JSON.stringify(target))throw new Error('Math variant missed');
+    for(const k of ['name','summary','example','applicationSummary']){delete c[k];delete origC[k];}
+    for(const k of ['name','summary','src','alt']){delete s[k];delete origS[k];}
+    for(const k of ['example','applicationSummary']){delete s.inlineConcept[k];delete origS.inlineConcept[k];}
+    for(const k of ['src','alt']){delete d[k];delete origD[k];}
+    if(JSON.stringify([c,s,d])!==JSON.stringify([origC,origS,origD]))throw new Error('Math nonmanaged metadata changed');
+    const own=mathIds.indexOf(row.id)+7,other=own===7?8:7;
+    if(trial[own]===first[own]||((trial[other]!==first[other])!==(key==='name')))throw new Error('Math page change mismatch');
+    if(!trial[own].includes(esc(value)))throw new Error('Math display missed without escaping');
+    if(JSON.stringify(generate(source,trial))!==JSON.stringify(first))throw new Error('Math restore mismatch');
+  }
+}
+
 function generate(source,inputs) {
-  if(inputs.length>6)throw new Error('Unexpected input count');
+  if(inputs.length>9||inputs.length>6&&inputs.length!==9)throw new Error('Unexpected input count');
   const base=inputs.slice(0,5);
   const existing=articleRecords(source).reduce((out,row)=>applyArticle(row,out),records(source).reduce((out,row)=>applyRow(row,out),base));
   const scenes=sceneRecords(source).reduce((out,row)=>applyScene(row,out),existing);
-  return guideRecords(source).reduce((out,row)=>applyGuide(row,out),[...scenes,...inputs.slice(5)]);
+  const guides=guideRecords(source).reduce((out,row)=>applyGuide(row,out),[...scenes,...inputs.slice(5,6)]);
+  return mathRecords(source).reduce((out,row)=>applyMath(row,out),[...guides,...inputs.slice(6)]);
 }
 function selftest(source,inputs) {
   const rows=records(source),first=generate(source,inputs);
@@ -462,9 +561,10 @@ function selftest(source,inputs) {
   for(const row of articleRecords(source))testArticle(row,source,first);
   for(const row of sceneRecords(source))testScene(row,source,first);
   for(const row of guideRecords(source))testGuide(row,source,first);
+  for(const row of mathRecords(source))testMath(row,source,first);
   return first;
 }
-module.exports={generate,selftest,records,articleRecords,sceneRecords,guideRecords};
+module.exports={generate,selftest,records,articleRecords,sceneRecords,guideRecords,mathRecords};
 if(require.main===module) {
   const root=path.resolve(__dirname,'..');
   const read=name=>fs.readFileSync(path.join(root,name),'utf8');
@@ -475,5 +575,5 @@ if(require.main===module) {
   } else {
     outputs.forEach((value,i)=>{if(value!==inputs[i])fs.writeFileSync(path.join(root,paths[i]),value,'utf8');});
   }
-  console.log('D4 migration: '+rows.length+' experiment records + '+articleRecords(source).length+' article records + '+sceneRecords(source).length+' scene records + '+guideRecords(source).length+' guide records; invariants, idempotence, display/variant propagation, absent-card protection and exact restore PASS');
+  console.log('D4 migration: '+rows.length+' experiment records + '+articleRecords(source).length+' article records + '+sceneRecords(source).length+' scene records + '+guideRecords(source).length+' guide records + '+mathRecords(source).length+' math concept records; invariants, idempotence, display/variant propagation, absent-card protection and exact restore PASS');
 }
