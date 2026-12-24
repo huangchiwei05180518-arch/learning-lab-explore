@@ -1,0 +1,39 @@
+name: Independent detached shorebirds formal spot
+on:
+  push:
+    branches: [dot-d4-detached-shorebirds-formal-spot-20261224]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 7b8ebb30dba24344ef32c7fa8efbbd23b0f43773
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: dc24a6280fa1dec52fcfeada47d14428d510d09c
+          persist-credentials: false
+          sparse-checkout: checks/island/d4-detached-shorebirds-formal-spot.mjs
+          sparse-checkout-cone-mode: false
+          path: qa-harness
+      - name: Public HTTP exact
+        run: |
+          for f in unified-search-data.js knowledge-card-data.js unified-search.js articles.html ecosystem-estuary-shorebirds.html ecosystem-estuary-story.html article-card-return.js content-route-data.js; do
+            curl -fsSL "https://huangchiwei05180518-arch.github.io/learning-lab-explore/$f?qa=7b8ebb30" -o /tmp/qa-file
+            cmp "$f" /tmp/qa-file
+            echo "EXACT $f $(git hash-object /tmp/qa-file)"
+          done
+      - name: Real mobile public spot
+        run: |
+          npm install --no-save playwright
+          npx playwright install chromium --with-deps
+          QA_WIDTH=390 node qa-harness/checks/island/d4-detached-shorebirds-formal-spot.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: formal-detached-shorebirds-spot
+          path: out/
