@@ -1,0 +1,68 @@
+name: Digestion diagram candidate real reader QA
+on:
+  push:
+    branches: [dot-human-digestion-diagram-author-qa-20261224]
+permissions:
+  contents: read
+jobs:
+  proof:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: c7afba68289735997199d87498d62997ac450a7a
+          persist-credentials: false
+      - name: Original article bytes and exclusive page source
+        run: |
+          node --check human-digestion-diagram.js
+          node - <<'NODE'
+          const assert=require('node:assert/strict'),fs=require('node:fs'),cp=require('node:child_process');
+          const current=fs.readFileSync('human-digestion.html','utf8'),before=cp.execFileSync('git',['show','0aa541ac619e884793ac98a076056507913a5db8:human-digestion.html'],{encoding:'utf8'});
+          const extract=z=>z.match(/<article class="scroll-story">[\s\S]*?<\/article>/)[0];
+          assert.equal(extract(current),extract(before));assert(current.includes('id="digestion-diagram"'));
+          const files=cp.execFileSync('git',['diff','--name-only','0aa541ac619e884793ac98a076056507913a5db8','c7afba68289735997199d87498d62997ac450a7a'],{encoding:'utf8'}).trim().split('\n').sort();
+          assert.deepEqual(files,['human-digestion-diagram.js','human-digestion.html']);console.log('original complete article exact; only HTML + opt-in script');
+          NODE
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        width: [1363,390,320]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 35fbe492193a05cd21459dca5768bdad310548ab
+          persist-credentials: false
+          sparse-checkout: checks/island/digestion-diagram-author.mjs
+          sparse-checkout-cone-mode: false
+      - uses: actions/checkout@v4
+        with:
+          ref: c7afba68289735997199d87498d62997ac450a7a
+          path: learning-lab-explore
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: 707d71d710cae7b447814a7df027832250337311
+          path: old/learning-lab-explore
+          persist-credentials: false
+      - name: Browser driver
+        run: |
+          npm install --no-audit --no-fund playwright
+          npx playwright install chromium
+      - name: Exact reader and original paths
+        env:
+          WIDTH: ${{ matrix.width }}
+        run: |
+          test "$(git -C learning-lab-explore rev-parse HEAD)" = "c7afba68289735997199d87498d62997ac450a7a"
+          test "$(git -C old/learning-lab-explore rev-parse HEAD)" = "707d71d710cae7b447814a7df027832250337311"
+          python3 -m http.server 8766 --bind 127.0.0.1 >"$RUNNER_TEMP/digestion-http.log" 2>&1 &
+          python3 -m http.server 8767 --bind 127.0.0.1 --directory old >"$RUNNER_TEMP/digestion-old-http.log" 2>&1 &
+          node checks/island/digestion-diagram-author.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: digestion-${{ matrix.width }}
+          path: out
