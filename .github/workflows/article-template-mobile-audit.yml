@@ -1,0 +1,17 @@
+name: Public article template 390px read-only audit
+on:
+  push:
+    branches: [dot-qa-article-template-spot-20261224]
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: npm install --no-save --ignore-scripts playwright
+      - run: sudo apt-get update && sudo apt-get install -y fonts-noto-cjk
+      - run: node checks/island/article-template-mobile-audit.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: article-template-390
+          path: qa-out/
