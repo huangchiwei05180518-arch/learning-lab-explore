@@ -1133,6 +1133,94 @@
       "cover": "assets/eco-stream-salmon.webp",
       "article": "ecosystem-freshwater-story.html#habitats",
       "articleTitle": "溪水不只屬於水裡的居民"
+    },
+    {
+      "id": "red-cypress",
+      "type": "card",
+      "href": "articles.html?content=card&card=red-cypress#found-card-red-cypress",
+      "name": "紅檜",
+      "summary": "沿著扁平的小枝找細小的鱗片狀葉。",
+      "detail": "紅檜是針葉樹。成熟葉貼在扁平的小枝上，一片片像鱗片。遠看是一簇相連的枝條，拉近才看得出小葉如何排列。山地森林裡可見它和闊葉樹一起生長。 林業試驗所從臺灣紅檜的根部檢出與根共生的叢枝菌根菌。",
+      "cover": "assets/eco-evidence-cypress.webp",
+      "article": "ecosystem-forest-story-scroll.html#story-habitat-2",
+      "articleTitle": "霧林裡，兩種葉子的模樣相遇"
+    },
+    {
+      "id": "ring-cupped-oak",
+      "type": "card",
+      "href": "articles.html?content=card&card=ring-cupped-oak#found-card-ring-cupped-oak",
+      "name": "青剛櫟",
+      "summary": "從葉子上半部的鋸齒和橡實找辨識線索。",
+      "detail": "青剛櫟是常綠闊葉樹。葉片上半部常見鋸齒。找到果實後，順著果實往下可看到托住它的殼斗。把上方較光滑的果實和殼斗外面的環紋一起比較。 玉山大分的野外相機記錄到水鹿和鼠類取食擺在地面的青剛櫟橡實。",
+      "cover": "assets/eco-oak.jpg",
+      "article": "ecosystem-forest-story-scroll.html#story-habitats",
+      "articleTitle": "較低處，先看展開的葉片"
+    },
+    {
+      "id": "camphor-tree",
+      "type": "card",
+      "href": "articles.html?content=card&card=camphor-tree#found-card-camphor-tree",
+      "name": "樟樹",
+      "summary": "從葉片靠近基部的地方找三條明顯的脈。",
+      "detail": "樟樹是常綠喬木。細看葉片的基部，通常有三條較明顯的脈伸開。看剖面上的放大葉片時，先找到連接葉柄的那一端，再把示意和照片中的葉脈對照。 樟樹的葉也是青帶鳳蝶幼蟲的食物之一。 北港近照的左下方深綠葉，可以一起看到中脈和兩條側脈。",
+      "cover": "assets/eco-proof-camphor-leaf.webp",
+      "article": "ecosystem-forest-story-scroll.html#story-habitats",
+      "articleTitle": "較低處，先看展開的葉片"
+    },
+    {
+      "id": "eastern-spot-billed-duck",
+      "type": "card",
+      "href": "articles.html?content=card&card=eastern-spot-billed-duck#found-card-eastern-spot-billed-duck",
+      "name": "花嘴鴨",
+      "summary": "哪一小塊顏色能幫你在水面辨認花嘴鴨？",
+      "detail": "花嘴鴨會利用池塘、沼澤等水域。牠游過開闊水面時，先找成鳥略深的喙，再留意嘴尖一小塊黃色。從旁觀察時，還可看到水紋從牠身體兩側向後展開。 牠以水生植物的種子和嫩芽等為食，也吃螺和水生昆蟲。",
+      "cover": "assets/lake-duck.jpg",
+      "article": "ecosystem-freshwater-story.html#lake-observers",
+      "articleTitle": "湖面和淺岸有哪些動物？"
+    },
+    {
+      "id": "wandering-glider",
+      "type": "card",
+      "href": "articles.html?content=card&card=wandering-glider#found-card-wandering-glider",
+      "name": "薄翅蜻蜓",
+      "summary": "水邊的細枝和淺水，各能讓蜻蜓做什麼？",
+      "detail": "薄翅蜻蜓的幼蟲可在池塘及暫時積水中成長。照片裡成蟲的後翅基部比前翅寬。竹石園曾記錄成蟲在雨前成群低飛捕食。臺灣另有捕食蚊、蚋的紀錄，印度研究也觀察到牠捕食其他蜻蜓。竹石園那批獵物的身分仍待辨認。",
+      "cover": "assets/lake-dragonfly.jpg",
+      "article": "ecosystem-freshwater-story.html#lake-observers",
+      "articleTitle": "湖面和淺岸有哪些動物？"
+    },
+    {
+      "id": "kandelia-obovata",
+      "type": "card",
+      "href": "articles.html?content=card&card=kandelia-obovata#found-card-kandelia-obovata",
+      "name": "水筆仔",
+      "summary": "從枝條上成對生長的厚葉，認識河口紅樹林的水筆仔。",
+      "detail": "水筆仔是常綠小喬木或灌木，可在河口潮間帶的泥地生長。葉片成對、厚而呈長橢圓形，葉緣平滑。叢生的根有助植株在鬆軟泥灘生長。沿枝節可以看見一對向兩側伸出的葉柄。長條形的胎生苗則可在文章中的另一張照片辨認。 臺灣河口的研究也記錄了水筆仔的落葉進入紅樹林的碎屑物質循環。",
+      "cover": "assets/eco-evidence-kandelia.webp",
+      "article": "ecosystem-estuary-story.html#page=concept-2",
+      "articleTitle": "河口：辨認水筆仔的枝葉"
+    },
+    {
+      "id": "miscanthus",
+      "type": "card",
+      "href": "articles.html?content=card&card=miscanthus#found-card-miscanthus",
+      "name": "芒草",
+      "summary": "怎麼從葉片和基部辨認一叢芒草？",
+      "detail": "芒草成叢生長，細長的葉從基部向外彎，開花時枝狀花序像羽毛。照片可用來看五節芒的花序。金門較避風的後線沙丘，可見五節芒與舖地黍、蘆竹混生。活體五節芒在天然沙丘上能攔住多少沙，仍待量測。",
+      "cover": "assets/eco-evidence-miscanthus.webp",
+      "article": "ecosystem-dune-story.html#habitats",
+      "articleTitle": "擎天崗的草根，怎麼留住坡上的土？"
+    },
+    {
+      "id": "beach-morning-glory",
+      "type": "card",
+      "href": "articles.html?content=card&card=beach-morning-glory#found-card-beach-morning-glory",
+      "name": "馬鞍藤",
+      "summary": "順著哪條構造，能找到好幾個扎根的位置？",
+      "detail": "馬鞍藤的莖貼在沙地上向外伸展，有些節會長根。沿著照片中的葉柄找到莖，再往前找下一片葉，就能看出莖如何一路向外延伸。葉片頂端常有凹缺，兩側向外圓展。 馬鞍藤在臺灣海岸沙地很常見，是能在濱海沙地伸展的優勢植物之一。",
+      "cover": "assets/eco-dune.webp",
+      "article": "ecosystem-dune-story.html#page=concept-1",
+      "articleTitle": "馬鞍藤怎麼抓住鬆沙？"
     }
   ]
 }
