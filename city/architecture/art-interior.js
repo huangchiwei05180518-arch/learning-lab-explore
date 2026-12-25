@@ -115,32 +115,17 @@ function theatre(s){
       b(brass,x,2.552,-.206,.044,3.5,.024);
     }
     for(const z of [-2.041,-5.812,-8.916])pendant(s,d*4.221,z,3.414,5.642);
-    // No transparent sky behind the threshold during room release.
-    b(0xb3c6b6,d*1.172,1.69,1.163,2.343,3.45,.121);
-    b(0x789a84,d*1.172,.973,1.089,2.342,.474,.052);
-    b(0xf3d69d,d*1.174,.392,1.036,2.354,.753,.084);
-    b(brass,d*.936,1.736,1.011,.039,3.427,.035);
   }
   b(plum,0,4.936,0,3.506,3.429,.38);
   b(wood,0,3.204,.317,3.817,.551,1.756);
   b(brass,0,3.186,-.263,3.593,.526,.09);
-  // A deep foyer frame with frosted doors and a street-facing return
-  // band below the lintel, visible at normal eye height on short screens.
+  // Leave the street visible behind the lintel. Park both leaves against
+  // the returns so a walker never crosses a pane or decorative backing.
   b(brass,0,2.617,.351,3.201,.522,.189);
   s.sign('出口  ·  中央廣場',0,2.617,.246,3.093,.452,Math.PI,'#633249');
   for(const d of sides){
-    b(ink,d*1.516,1.266,.392,.126,2.275,.092);
-    b(brass,d*.067,1.227,.389,.043,2.251,.042);
-    b(ink,d*.757,.38,.37,1.362,.447,.14);
-    b(brass,d*.76,.623,.35,1.363,.029,.155);
-    b(brass,d*.761,1.12,.314,1.384,.06,.134);
-    s.pane(d*.763,1.458,.448,1.41,1.811,Math.PI,0xe8f7e7);
-    for(let i=0;i<3;i++){
-      const x=d*(.734+i*.304);
-      const z=.956-i*.122;
-      s.tube(0x5b6156,[x,.615,z],[x-.082,1.245,z],.025);
-      s.oval(i%2?0x659880:0x79a681,x-.062,1.462-i*.133,z,.353,.429,.174);
-    }
+    b(ink,d*1.641,1.266,.012,.116,2.371,.092);
+    b(brass,d*1.602,1.227,-.092,.041,2.251,.042);
   }
   // Ribs rise behind one another towards the proscenium, like stage flats.
   for(let k=0;k<12;k++){

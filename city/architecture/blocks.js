@@ -374,20 +374,17 @@ export function createBlocks({scene,software,equipment,refresh,measure=()=>0,con
     child.visible=rec.visible;
     if(child.model)child.model.visible=child.visible;
   }
-  const labDoor=doors.find(d=>d.id==='physics');
-  const lab=blocks.find(b=>b.id==='physics');
+  const rooms=new Map(doors.map(door=>[door.id,{door,block:blocks.find(b=>b.id===door.id)}]));
   function nearest(place){
     if(place.mode!=='walk')return null;
-    if(place.room)return blocks.find(b=>b.room&&b.id===place.room);
-    // Load only from the approach, never from behind, the map or a flyover.
-    // Ownership still evicts the previous district before building the lab.
-    if(!place.flying&&!place.elevation){
-      const {x,z,yaw}=labDoor.site.locate(place);
-      const pad=owner===lab.id?.86:0;
-      // Someone walking away cannot see back inside. Release at the edge of
-      // the forecourt, and keep a short margin for turning on the threshold.
-      const reach=labDoor.landing+(Math.cos(yaw)<-.55?-.79:2.29);
-      if(z>=0&&z<reach+pad&&Math.abs(x)<labDoor.half+1.42+pad)return lab;
+    if(place.room)return rooms.get(place.room)?.block;
+    // Only one interior can own the renderer. Start on foot facing the
+    // approach, never from behind a pavilion, the map or a flyover.
+    if(!place.flying&&!place.elevation)for(const {door,block} of rooms.values()){
+      const {x,z,yaw}=door.site.locate(place);
+      const pad=owner===door.id?.86:0;
+      const reach=door.landing+(Math.cos(yaw)<-.55?-.79:2.29);
+      if(z>=0&&z<reach+pad&&Math.abs(x)<door.half+1.42+pad)return block;
     }
     if(besideBus(place))return shuttleBlock;
     const changing=connecting();
@@ -490,9 +487,10 @@ export function createBlocks({scene,software,equipment,refresh,measure=()=>0,con
   function status(place){
     if(place.mode!=='walk'||place.flying)return '';
     const target=nearest(place);
-    if(target===lab&&!place.room){
-      const [x,z]=labDoor.site.local(place.x,place.z);
-      return Math.abs(x)<=labDoor.half&&z<.82&&active.get(lab.id)?.loading?'loading':'';
+    if(target?.room&&!place.room){
+      const door=rooms.get(target.id).door;
+      const [x,z]=door.site.local(place.x,place.z);
+      return Math.abs(x)<=door.half&&z<.82&&active.get(target.id)?.loading?'loading':'';
     }
     if(target===shuttleBlock){
       if(!besideBus(place))return '';
@@ -523,7 +521,8 @@ export function createBlocks({scene,software,equipment,refresh,measure=()=>0,con
       load(room,rec.child);
       return true;
     },
-    doorwayModel:()=>active.get('physics')?.model,
+    doorway:()=>rooms.get(owner)?.door,
+    doorwayModel:()=>rooms.has(owner)?active.get(owner)?.model:null,
     showing:id=>!!active.get(id)?.model?.visible,
     // Live transport reads the existing controller; the block owns only
     // a view. Once released no mesh, event or callback is retained here.

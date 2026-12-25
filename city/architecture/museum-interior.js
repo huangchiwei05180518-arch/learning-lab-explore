@@ -113,7 +113,7 @@ function facade(s,door){
   }
   b(0x694129,0,3.063,-.063,width*2+.46,.551,.282);
   s.sign('出口  ·  中央廣場',0,3.07,-.218,3.597,.459,Math.PI,'#693c27');
-  frosted(s,0,1.438,.574,2*width+.124,3.04,Math.PI,0xcedbd4);
+  // The centre stays open to the plaza. Side windows remain diffused.
 }
 function frosted(s,x,y,z,w,h,yaw,tint){
   // A diffusing backing, mullions and a separate reflected band. It is

@@ -493,7 +493,9 @@ function showState(next){
   campusWay.classList.toggle('market-note',!!(next.market||next.court));
   // A walk in progress owns the strip even when it passes another route.
   const entryPrompt=display.simple&&guided&&!waiting&&!next.roomUnavailable&&!next.guiding&&!learned&&
-    !next.inspection&&!next.near&&(entryPrompts[next.entrance]||
+    !next.inspection&&!next.near&&(
+      (museum&&next.insideFront&&!measured(actions.museum)&&'往前走近《迴帶》，就能觀察它的邊。')||
+      entryPrompts[next.entrance]||
     (next.sports==='入口外'&&!wayNote?'從正門進去，到服務臺取號。':''));
   viewer.classList.toggle('entry-prompt',!!entryPrompt);
   const cue=path?path.label:entryPrompt||(next.door?'你在'+rooms[next.door].name+'門外，身後是中央廣場。':'')||wayNote||entrance||(guided?(next.roomUnavailable?'可以先按「觀察」閱讀，或重試載入室內。':
@@ -527,7 +529,7 @@ function showState(next){
   const placard=museum&&next.pressing&&!next.guiding;
   pressMore.hidden=!placard;
   setText(walkNext,placard?'':suggestion);
-  walkNext.hidden=!!placard||!suggestion||!!intro||!!localWork;
+  walkNext.hidden=!!placard||!suggestion||!!intro||!!localWork||!!entryPrompt;
   walkMeter.hidden=!path||display.simple;
   if(path){
     if(walkProgress.value!==path.percent)walkProgress.value=path.percent;

@@ -178,12 +178,15 @@ def tour(browser,url,out,w,version,public,room='museum'):
         assert finish['guide']==entry['guide']
         network('loop')
         push(p,'#return-to-entry')
-        p.wait_for_function("""room=>!performance.getEntriesByName('island:residency').at(-1)
-          .detail.some(r=>r.id===room)""",arg=room)
+        # A visible room stays resident across its own threshold.
+        p.wait_for_function("""room=>performance.getEntriesByName('island:residency').at(-1)
+          .detail.some(r=>r.id===room&&r.lod==='near')""",arg=room)
         view(p)
         door=shot('door')
         assert '門口外' in door['loc'] and not door['pose']['room']
         push(p,'#plaza')
+        p.wait_for_function("""room=>!performance.getEntriesByName('island:residency').at(-1)
+          .detail.some(r=>r.id===room)""",arg=room)
         view(p)
         network('back')
         assert shot('back')['loc']=='中央廣場'

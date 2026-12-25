@@ -90,10 +90,11 @@ function frameExhibit(camera,place,height){
   // marked viewing point, without altering the stored orientation.
   if(place.room==='physics'&&camera.aspect<.94)camera.fov=T.MathUtils.lerp(camera.fov,
     Math.max(camera.fov,labLens(place,camera.aspect)),T.MathUtils.smoothstep(-place.z,0,.91));
-  if(place.room==='art-gallery'&&camera.aspect<.94)camera.fov=Math.max(camera.fov,artLens(place,camera.aspect));
+  if(place.room==='art-gallery'&&camera.aspect<.94)camera.fov=T.MathUtils.lerp(camera.fov,
+    Math.max(camera.fov,artLens(place,camera.aspect)),T.MathUtils.smoothstep(-place.z,0,.91));
   if(place.room==='museum'&&camera.aspect<.94){
     const frame=galleryLens(place,camera.aspect);
-    if(frame)camera.fov=Math.max(frame,camera.fov);
+    if(frame)camera.fov=T.MathUtils.lerp(camera.fov,Math.max(frame,camera.fov),T.MathUtils.smoothstep(-place.z,0,.91));
   }
   if(height>=432||place.flying||place.elevation||place.room||
      !spaceCentre.within(place.x,place.z,spaceCentre.approach))return 0;
@@ -487,13 +488,13 @@ export async function startWalk(canvas, onChange, onLost, {stage,cards=new Map()
   const volume=(x,y,z,X,Y,Z)=>new T.Box3(new T.Vector3(x,y,z),new T.Vector3(X,Y,Z));
   const openings={fire:fire.portals(volume),mall:mall.portals(volume),civic:civic.portals(volume)};
   const projection=new T.Matrix4(),frustum=new T.Frustum();
-  function seesOpening(){
+  function seesOpening(frame){
     return frustum.setFromProjectionMatrix(
       projection.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse)
-    ).intersectsBox(portalBox);
+    ).intersectsBox(frame.bounds);
   }
   function enclosure(){
-    if(place.room==='physics'&&!labView&&seesOpening())return '';
+    if(place.room&&!labView&&seesOpening(frames.get(place.room).room))return '';
     if(place.room)return place.room;
     if(metro.busy())return 'metro';
     if(place.mode!=='walk'||place.flying||labView||inTransit())return '';
@@ -627,6 +628,7 @@ export async function startWalk(canvas, onChange, onLost, {stage,cards=new Map()
         :work==='artRulers'&&equipment.active(work)?'同一隻鳥偶，哪個影子高 '+readShadow(shadowModel.positions[0]).shadowHeight+' 格？':'';
       const shadow=work==='city-museum-shadow'?'theatre':museumShadowStage(place.x,place.z);
       return {hall,mode:place.mode,inRoom:place.room,near:reader?hall:null,
+        insideFront:!!gallery&&place.z> -1.4&&Math.cos(place.yaw)>.7,
         artFeedback,labFeedback,roomArea:physics?labZone(place).name:art?artZone(place).name:gallery?.name,museumShadow:gallery&&!near?shadow:'',
         guiding:visit.moving,path:visit.progress,arrival:visit.feedback(),
         pressing:work==='qiaotou-sugar-press'&&!status?(equipment.active(work)?'pressed':'ready'):'',
@@ -761,22 +763,29 @@ export async function startWalk(canvas, onChange, onLost, {stage,cards=new Map()
   // The room and the street deliberately occupy some of the same ground.
   // Keep the walk camera fixed and admit the opposite view only through the
   // four edges of the opening. No second canvas, screenshot or render target.
-  const sill=doors.find(d=>d.id==='physics');
-  const opening=[[-1,.098],[1,.098],[1,2.442],[-1,2.442]].map(([side,y])=>{
-    const [x,z]=sill.site.world(side*sill.half,0);
-    return new T.Vector3(x,y,z);
-  });
-  const middle=new T.Vector3().lerpVectors(opening[0],opening[2],.5);
-  // The mathematical sill can briefly lie behind the camera's near plane
-  // while the visitor stands within a few centimetres of the opening.
-  const portalBox=new T.Box3().setFromPoints(opening).expandByScalar(.126);
+  function frameAt(door,street){
+    const top=door.id==='museum'?2.77:door.id==='art-gallery'?2.347:2.442;
+    const opening=[[-1,.098],[1,.098],[1,top],[-1,top]].map(([side,y])=>{
+      const dx=side*door.half;
+      const [x,z]=street?door.site.world(dx,0):[door.hall.x+dx,0];
+      return new T.Vector3(x,y,z);
+    });
+    const angle=street?door.site.heading:0;
+    return {opening,middle:new T.Vector3().lerpVectors(opening[0],opening[2],.5),
+      bounds:new T.Box3().setFromPoints(opening).expandByScalar(.126),
+      outside:new T.Vector3(Math.sin(angle),0,Math.cos(angle))};
+  }
+  const frames=new Map(doors.map(d=>[d.id,{street:frameAt(d,true),room:frameAt(d,false)}]));
   const clip=Array.from({length:5},()=>new T.Plane());
-  const outside=new T.Vector3(Math.sin(sill.site.heading),0,Math.cos(sill.site.heading));
   function paintView(){
     const room=blocks.doorwayModel();
     if(!room||labView){renderer.render(scene,camera);return;}
-    const indoors=place.room==='physics',eye=camera.position;
-    const visible=seesOpening();
+    const door=blocks.doorway(),indoors=place.room===door.id;
+    const {street,room:inner}=frames.get(door.id);
+    const visible=seesOpening(indoors?inner:street);
+    const {opening,middle,outside}=indoors?street:inner;
+    const eye=camera.position;
+    const {x,z}=eye,yaw=camera.rotation.y;
     const previous=scene.children.map(c=>c.visible);
     const background=scene.background;
     const local=c=>c===room||c===apparatus||c===pulse;
@@ -789,6 +798,15 @@ export async function startWalk(canvas, onChange, onLost, {stage,cards=new Map()
       select(indoors);
       renderer.render(scene,camera);
       if(!visible)return;
+      // Only the second pass changes coordinate systems. In particular
+      // the gallery is recessed from the street by its own forecourt.
+      if(indoors){
+        [eye.x,eye.z,camera.rotation.y]=door.site.pose([x-door.hall.x,z,yaw]);
+      }else{
+        const at=door.site.locate({x,z,yaw});
+        eye.x=at.x+door.hall.x;eye.z=at.z;camera.rotation.y=at.yaw;
+      }
+      camera.updateMatrixWorld();
       clip[4].setFromNormalAndCoplanarPoint(outside,middle);
       if(!indoors)clip[4].negate();
       for(let i=0;i<4;i++){
@@ -815,6 +833,8 @@ export async function startWalk(canvas, onChange, onLost, {stage,cards=new Map()
         renderer.shadowMap.autoUpdate=shadows;
       }
     }finally{
+      eye.x=x;eye.z=z;camera.rotation.y=yaw;
+      camera.updateMatrixWorld();
       scene.background=background;
       scene.children.forEach((c,i)=>{c.visible=previous[i];});
     }
@@ -833,7 +853,7 @@ export async function startWalk(canvas, onChange, onLost, {stage,cards=new Map()
     else camera.layers.enable(signLayer);
     if(streetside(place))skyTags.update(place,camera,projectTarget,inSight,viewWidth,viewHeight,hideStreetSigns);
     else skyTags.hide();
-    if(!blocks.doorwayModel())releaseLab();
+    if(blocks.doorway()?.id!=='physics'||!blocks.doorwayModel())releaseLab();
     else{
       if(!apparatus)buildExperiment();
       if(!labView)blocks.present('physics',{session:getLab(),visitor:place,note:labNote,equal:equipment.active('labGraph')});
@@ -1127,7 +1147,7 @@ export async function startWalk(canvas, onChange, onLost, {stage,cards=new Map()
       if(!place.flying){
         const step=roomStep(place,x,z);
         if(step!==undefined){
-          if(step?.room==='physics'&&blocks.status(place)==='loading')return;
+          if(step?.room&&blocks.status(place)==='loading')return;
           if(step)Object.assign(place,step);
           return;
         }
