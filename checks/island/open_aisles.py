@@ -17,7 +17,7 @@ def travel(v,name,axis,target,heading,back=False,blocked=False):
     face(p,heading)
     origin=pose(p)[axis]
     sign=1 if target>=origin else -1
-    limit=target-sign*.49
+    limit=target-sign*(.84 if v.touch and not v.data['software'] else .49)
     def hold():
         key='s' if back else 'w'
         if v.touch:
@@ -52,8 +52,17 @@ def travel(v,name,axis,target,heading,back=False,blocked=False):
     end=trace['end']
     print('landmark',name,round(end['x'],3),round(end['z'],3),flush=True)
     if blocked:assert abs(end[axis]-target)>2
-    # The return is checked against the actual room below, not an exact footstep.
-    elif name!='wet-back':assert abs(end[axis]-target)<1.08,(name,end,target)
+    else:
+        # Browser dispatch can add a frame or two after release. Step back
+        # on the same visible pad, retaining the full trace and room checks.
+        if v.touch and .65<abs(end[axis]-target)<1.8:
+            reverse=(end[axis]-target)*sign>0
+            arrow='down' if back!=reverse else 'up'
+            def correct():
+                press(p,'.pad [data-key="'+arrow+'"]')
+                settle(p)
+            end=motion(v,name+'-step',correct)['end']
+        assert abs(end[axis]-target)<1.08,(name,end,target)
     return end
 
 def use(v,key,label):
