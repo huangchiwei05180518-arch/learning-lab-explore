@@ -143,3 +143,10 @@ body.mag-circulation #circulation-reading .practice{background:#eee7d7;border-co
   body.mag-circulation #diagram #sources h2{margin:0 0 10px;}
   body.mag-circulation #diagram #sources h3{margin:14px 0 8px;}
 }
+
+/* Narrow phones only: seven existing fine labels. Keep the crowded O2 label at its original size. */
+@media(max-width:360px){
+  body.mag-circulation #diagram #circulation-diagram svg.map .node-num{font-size:13px;}
+  body.mag-circulation #diagram #circulation-diagram svg.map text[font-size="12"][y="114"],
+  body.mag-circulation #diagram #circulation-diagram svg.map text[font-size="11.5"]{font-size:14px;}
+}
