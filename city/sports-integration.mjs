@@ -56,7 +56,19 @@ const obstructions=[
  [-29.62,-27.474,9.223,10.131]
 ];
 export const gymBlocked=(x,z)=>hitsBia(x,z)||obstructions.some(([l,r,n,f])=>x>=l&&x<=r&&z>=n&&z<=f);
+// At eye level the branching doorway piers project farther than the
+// ground plan. Keep a small walking margin on all four exterior faces.
+// The central opening uses the native court's exact playable clearance.
+function outsideFrame(x,z){
+ if(!gym.within(x,z,gym.footprint,1.31)||sportsFoot(x,z))return false;
+ const [u,v]=gym.local(x,z),[l,r,n,f]=gym.footprint;
+ const d=Math.abs(u);
+ if(v>=f&&d*gym.scale<=sportsSite.doorHalfWidth+1e-6)return false;
+ const margin=d<4.83?1.31:.891;
+ return u>=l-.725&&u<=r+.725&&v>=n-.752&&v<=f+margin;
+}
 export function sportsAdvance(x0,z0,elevation,x1,z1){
+ if(outsideFrame(x1,z1))return null;
  const [a,b]=cityToNative(x0,z0),[c,d]=cityToNative(x1,z1);
  // At the exact lintel seam treat the crossing as the first indoor step.
  const inside=z=>Math.abs(z)<1e-6?1e-6:z;
@@ -87,8 +99,8 @@ export const sportsYard=Object.freeze([
  [-41,-17,centerZ-6.5,centerZ+6.5]
 ].map(Object.freeze));
 const inside=(x,z,[l,r,n,s])=>x>=l&&x<=r&&z>=n&&z<=s;
-export const sportsGroundAt=(x,z)=>sportsPaved(x,z)||
- (!inside(x,z,sportsBounds)&&sportsYard.some(rect=>inside(x,z,rect)));
+export const sportsGroundAt=(x,z)=>!outsideFrame(x,z)&&(sportsPaved(x,z)||
+ (!inside(x,z,sportsBounds)&&sportsYard.some(rect=>inside(x,z,rect))));
 export const sportsFlightArea=(x,z)=>sportsPaved(x,z)||
  inside(x,z,[west-10,-43,north-10,south+2.45]);
 

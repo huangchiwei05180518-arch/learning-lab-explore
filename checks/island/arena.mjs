@@ -7,6 +7,7 @@ import {gym,gymSign} from '../../city/architecture/sites.js';
 import {sceneBytes,disposeBlock} from '../../city/architecture/resources.js';
 import {builder} from '../../city/district-world.js';
 import {batchMeshes} from '../../city/world.js';
+import {canWalk} from '../../city/places.js';
 import {buildingById} from '../../city/landmarks.js';
 import {sportsAdvance,sportsUnderRoof,sportsSign,sportsSkyFloor,worldSports} from '../../city/sports-integration.mjs';
 
@@ -23,6 +24,15 @@ for(const [x,z] of [[0,32.54],[-29,29.8],[34,-24],[12,-24.8],[0,-7]]){
 for(const x of [-2.6,0,2.6,-3.5,3.5,12]){
   const out=gym.world(x,29.5),inside=gym.world(x,29.3);
   assert.equal(sportsAdvance(...out,0,...inside),Math.abs(x)<3?0:null,'door at '+x);
+}
+for(const side of [-1,1]){
+  for(const [u,z] of [[3.55,30.29],[6,30.02],[18,30.02],[37.29,10]]){
+    const dest=gym.world(u*side,z);
+    assert.equal(canWalk(...dest),false,'exterior clearance at '+[u*side,z]);
+    assert.equal(sportsAdvance(...gym.world(u*side,z+.18),0,...dest),null);
+  }
+  assert.ok(canWalk(...gym.world(2.6*side,30.32)),'free edge of portal');
+  assert.ok(canWalk(...gym.world(6*side,31.04)),'lateral approach');
 }
 assert.ok(gym.ceiling(6,29)>gym.ceiling(6,-23)+3.8);
 assert.ok(gym.ceiling(30,4)<gym.ceiling(0,4)-5);

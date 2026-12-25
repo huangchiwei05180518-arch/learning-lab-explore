@@ -81,7 +81,7 @@ export function portico(s,close){
   box(deep,0,5.2,30.84,15.48,.43,3.13);
   box(copper,0,5.25,32.426,15.5,.314,.151);
   box(pale,0,5.023,32.429,15.5,.108,.167);
-  box(deep,gymSign[0],gymSign[1],gymSign[2]-.171,6.483,1.526,.261);
+  box(deep,gymSign[0],gymSign[1],gymSign[2]-.171,5.851,1.526,.261);
   for(const sign of [-1,1]){
     const start=[3.47*sign,1.15,29.64];
     box(deep,3.567*sign,2.47,29.51,.518,4.954,.773);

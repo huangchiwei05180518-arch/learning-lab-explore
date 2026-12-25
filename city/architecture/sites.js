@@ -338,7 +338,7 @@ export const library=defineSite({
 // The workshop's existing local +Z points out the front door. Its vertical
 // scale, court, pool and shooting geometry must stay in the same proportion.
 const rimScale=3.05/2.90;
-export const gymSign=Object.freeze([0,4.19,32.54]);
+export const gymSign=Object.freeze([0,4.19,30.38]);
 export const gym=defineSite({
   id:'gym',origin:[0,29.4],position:[-52,-8.35],heading:Math.PI/2,scale:rimScale,heightScale:rimScale,
   footprint:[-37,37,-23.6,29.4],entrances:{sports:[0,38.4,0,.094]},

@@ -86,7 +86,8 @@ function vicinity(viewer,refresh){
   const chevron=draw('g',{},svg);
   draw('path',{d:'M0 0 -16 -27 A31 31 0 0 1 16 -27Z',fill:'#b8fff7',opacity:'.17'},chevron);
   draw('path',{d:'M0 -8 6 6 0 3 -6 6Z',fill:'#fff',stroke:'#103544','stroke-width':1.2},chevron);
-  const north=draw('text',{x:8,y:13,fill:'#ffdf91','font-size':11,'font-weight':700},svg);
+  const north=draw('text',{x:6,y:15,fill:'#fff3c0',stroke:'#0c303c','stroke-width':3.7,
+    'paint-order':'stroke','stroke-linejoin':'round','font-size':14,'font-weight':700},svg);
   north.textContent='北';
   const zoom=draw('path',{d:'M119 13V7h6m8 7v6h-6',fill:'none',stroke:'#fffae7','stroke-width':1.6},svg);
   const name=document.createElement('span');map.append(name);

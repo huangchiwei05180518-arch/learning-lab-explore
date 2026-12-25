@@ -1126,11 +1126,11 @@ body:has(.scene.scene-expanded){overflow:hidden}
 /* Keep the centred campus doorplates clear on a narrow approach.
    Tapping the inset still gives the full-size neighbourhood plan. */
 @media(max-width:440px){
-  #nearby-map[aria-expanded=false]:is([data-id=library],[data-id=school]){
+  #nearby-map[aria-expanded=false]:is([data-id=library],[data-id=school],[data-id=sports]){
     width:clamp(68px,50% - 97px,108px)
   }
-  #nearby-map[data-short]:is([data-id=library],[data-id=school]) span{padding-inline:2px}
-  #nearby-map[data-short]:is([data-id=library],[data-id=school]) span::before{margin:0;font-size:12px}
+  #nearby-map[data-short]:is([data-id=library],[data-id=school],[data-id=sports]) span{padding-inline:2px}
+  #nearby-map[data-short]:is([data-id=library],[data-id=school],[data-id=sports]) span::before{margin:0;font-size:12px}
   /* On the narrow HUD the flight button wraps beside the north arrow. */
   #nearby-map[aria-expanded=true]{max-width:calc(100% - 70px)}
 }
