@@ -133,3 +133,13 @@ body.mag-circulation #circulation-diagram .hero .eyeline{margin:0 0 5px}
 @media(max-width:760px){body.mag-circulation #circulation-diagram .guide-label{font-size:.98rem;padding-bottom:4px}body.mag-circulation #circulation-diagram .hero{padding-bottom:13px}}
 @media(max-width:760px){body.mag-circulation .article-header{display:flex;flex-wrap:nowrap;justify-content:space-between;align-items:center;padding:4px 10px;gap:5px}body.mag-circulation .article-header .article-brand{font-size:.78rem;white-space:nowrap;min-height:44px;display:flex;align-items:center}body.mag-circulation .article-header nav{display:flex;align-items:center;flex-wrap:nowrap;gap:6px;min-width:0}body.mag-circulation .article-header nav a{font-size:.72rem;white-space:nowrap;min-height:44px;display:flex;align-items:center;padding:0}body.mag-circulation main.mag-page{padding-top:8px}body.mag-circulation .article-classification{margin:0 0 4px;padding-bottom:6px}body.mag-circulation #circulation-diagram .hero{padding-top:4px;padding-bottom:10px}body.mag-circulation #circulation-diagram .feature-label{line-height:1.2;margin-bottom:0}body.mag-circulation #circulation-diagram .legend{padding-top:5px}}
 body.mag-circulation #circulation-reading .practice{background:#eee7d7;border-color:#b7b4a6;color:#243b3f}body.mag-circulation #circulation-reading .practice summary,body.mag-circulation #circulation-reading .practice p{color:#243b3f}body.mag-circulation #circulation-reading .practice summary:focus-visible{outline:3px solid #ba533a;outline-offset:2px}
+
+/* Desktop-only lower-page spacing; preserve all original text, links and mobile order. */
+@media(min-width:1000px){
+  body.mag-circulation #diagram #terms{display:flex;align-items:center;flex-wrap:wrap;gap:12px 24px;padding:18px 24px;}
+  body.mag-circulation #diagram #terms h2{margin:0;flex:0 0 auto;}
+  body.mag-circulation #diagram #terms>div{flex:1 1 auto;align-items:center;}
+  body.mag-circulation #diagram #sources{padding:22px 24px;}
+  body.mag-circulation #diagram #sources h2{margin:0 0 10px;}
+  body.mag-circulation #diagram #sources h3{margin:14px 0 8px;}
+}
