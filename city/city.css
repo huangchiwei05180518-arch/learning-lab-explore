@@ -624,6 +624,17 @@ body:has(.scene.scene-expanded){overflow:hidden}
 #walk-progress::-webkit-progress-value{background:#23685b}
 #walk-progress::-moz-progress-bar{background:#23685b}
 #walk-percent{min-width:4ch;text-align:end;line-height:1.4}
+/* The desktop directory gap doubles as the one-line guide. Keep the same
+   baseline while a slow first 3D frame replaces the plaza and arrows. */
+@media(min-width:901px){
+  #city-scene{--cue-space:32px}
+  #city-scene:not(:fullscreen,.scene-expanded):has(>#campus-wayfinding[hidden]){margin-bottom:var(--cue-space)}
+  #campus-wayfinding:not(.guided){min-height:var(--cue-space)}
+  #walk-lines:has(#walk-next:not([hidden])) #walking-cue{min-width:9.5em}
+  .hall-directory{padding-top:12px}
+  #city-map-featured{min-width:11.5em}
+  .viewer-bottom{min-height:87px}
+}
 @media(max-width:900px){
   #walk-lines{flex-direction:column;align-items:start;gap:0}
   #walk-next{padding:0;border:0}
