@@ -116,10 +116,23 @@ def tour(browser,url,width,dest,software=False):
         near(page,'進入'+name)
         outside=pose(page)
         assert not outside['room'] and outside['z']>0
+        assert not page.locator('#viewer .trail-pin:visible').count()
         snap('door-'+id)
         # Cross with unmodified movement events in both directions.
-        stride(page,'w',-1.24)
+        page.locator('#world').focus()
+        page.keyboard.down('w')
+        try:
+            # Indoor coordinates are independent of the plaza. Stop on
+            # the actual scene boundary, even after relocating a door.
+            page.wait_for_function("""id=>{
+              window.dispatchEvent(new PageTransitionEvent('pagehide'));
+              return JSON.parse(sessionStorage.getItem('knowledge-city-place-v1')).room===id;
+            }""",arg=id,timeout=35000)
+        finally:
+            page.keyboard.up('w')
         wait_area(page,id)
+        if pose(page)['z']> -1.24:
+            stride(page,'w',-1.24)
         near(page,action)
         assert pose(page)['room']==id
         assert page.evaluate("performance.getEntriesByType('navigation').length===1")
@@ -164,6 +177,9 @@ def street(browser,url,width,dest):
     wait_area(page,'physics')
     near(page,'操作雙縫實驗')
     push(page,'#return-to-entry')
+    # The pool separates the plaza's main axis. Use the promenade
+    # across the front of the doors, clear of the sundial.
+    stride(page,'w',2.56)
     for x,id,name in [(0,'art-gallery','美術館'),(8,'museum','博物館')]:
         # This is one walk across the foreground of the three doors.
         stride(page,'d',x-.37)

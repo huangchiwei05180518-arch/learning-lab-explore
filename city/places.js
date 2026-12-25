@@ -43,19 +43,21 @@ export function plazaSigns(aspect) {
 // frame never moves with a campus relocation (lab/collection coordinates,
 // camera poses and equipment mounts remain valid). Only the jambs and the
 // short vestibule occupy the lot above ground.
-function doorway(id,position,heading,tint,ink){
+function doorway(id,position,heading,tint,ink,forecourt=0){
   const hall=halls[id],footprint=[-3.622,3.622,-2.72,.25];
-  const site=defineSite({id,position,heading,origin:[0,0],footprint});
+  const site=defineSite({id,position,heading,origin:[0,0],footprint,forecourt});
   const [x,z]=site.world(0,.44);
   hall.sign=[x,4.61,z];
   hall.pickBounds=[...site.bounds(footprint),4.222];
   // The outside landing is far enough back to see the nameplate, lintel
   // and pavement together. Keep a clear path straight back to the jamb.
-  return {id,site,tint,ink,hall,half:1.56,landing:id==='art-gallery'?2.67:5.78};
+  return {id,site,tint,ink,hall,half:1.56,landing:5.78};
 }
 export const doors=[
   doorway('physics',[-8,0],0,0x137470,'#0a5755'),
-  doorway('art-gallery',[0,0],0,0x8d4e62,'#70334d'),
+  // Recess this entrance to keep the sundial and both parallax marks
+  // in place. The landing ends before the reflecting pool.
+  doorway('art-gallery',[0,-2.67],0,0x8d4e62,'#70334d',2.67),
   doorway('museum',[8,0],0,0xb45b35,'#813918')
 ];
 const doorById=new Map(doors.map(d=>[d.id,d]));
@@ -75,7 +77,7 @@ export function enterRoom(id){
 export function outsideDoor(id,dx=0,heading=0){
   const door=doorById.get(id);
   const [x,z,yaw]=door.site.pose([dx,door.landing,heading]);
-  return {room:'',x,z,yaw,pitch:.081};
+  return {room:'',x,z,yaw,pitch:Math.cos(heading)>.49?.153:.081};
 }
 export function roomWalkable(id,x,z){
   const d=doorById.get(id);

@@ -2,6 +2,7 @@
 import assert from 'node:assert/strict';
 import {Box3,Group,Raycaster,Vector3} from '../../vendor/three.module.js';
 import {doors,canWalk,roomStep} from '../../city/places.js';
+import {buildingById} from '../../city/landmarks.js';
 import {defineSite} from '../../city/architecture/sites.js';
 import {buildPavilion} from '../../city/architecture/plaza-forms.js';
 import {lightLayer} from '../../city/architecture/shell.js';
@@ -18,6 +19,24 @@ for(const door of doors){
     model.add(...list);
     model.updateMatrixWorld(true);
     const bounds=new Box3().setFromObject(model);
+    // Front edges of the canopy and dormers must remain behind the
+    // physical nameplate in both the real and the rotated placement.
+    const [cx,cy,cz,,width]=buildingById.get(id).mount;
+    const local=new Vector3();
+    for(const mesh of list){
+      const position=mesh.geometry.attributes.position;
+      for(let i=0;i<position.count;i++){
+        local.fromBufferAttribute(position,i).applyMatrix4(mesh.matrixWorld);
+        const [u,v]=layout.local(local.x,local.z);
+        if(Math.abs(u-cx)<=width/2+.13&&Math.abs(local.y-cy)<.49){
+          assert.ok(v<cz-.012,id+' geometry projects through sign at '+v);
+        }
+      }
+    }
+    if(layout===site){
+      for(let z=.32;z<=door.landing;z+=.14)
+        for(const x of [-1,0,1])assert.ok(canWalk(...site.world(x,z)),id+' path to landing at '+z);
+    }
     const stats=sceneBytes(model);
     assert.ok(list.length===3&&stats.textures===0,id+' facade should share finishes');
     assert.ok(list.some(m=>m.layers.isEnabled(lightLayer)));

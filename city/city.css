@@ -631,7 +631,7 @@ body:has(.scene.scene-expanded){overflow:hidden}
   #campus-wayfinding.guided #walk-lines{min-height:2.9em}
   #campus-wayfinding:has(#walk-next:not([hidden])){padding:6px 10px;font-size:.86rem}
   #campus-wayfinding:has(#walk-meter:not([hidden])) #walk-lines{justify-content:center}
-  #island-stops a[data-visited] small{color:#126153}
+  #island-stops a[data-visited]:not(.is-next,:hover) small{color:#126153}
 }
 @media(pointer:coarse){
   #building-use:not([hidden]),#building-visit:not([hidden]){
@@ -962,6 +962,9 @@ body:has(.scene.scene-expanded){overflow:hidden}
 @media(max-width:470px){#island-stops{min-height:calc(4.1em + 25px)}}
 @media(max-width:366px){#island-stops{min-height:106px}}
 @media(max-width:365px) and (max-height:615px){
+  .scene:not(:fullscreen,.scene-expanded)>.viewer.walking:not(.city-studying,.lab-active,.city-demo){
+    height:clamp(305px,74svh,440px)
+  }
   .city-title{padding-block:5px;gap:1px}
   .island-start{margin-bottom:6px;gap:4px}
   #island-stops{min-height:102px}

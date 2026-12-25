@@ -14,7 +14,8 @@
 
 ## 修改與驗收
 
-- `city/places.js` 的 `doors` 保存 ID、占地、位置、朝向、門寬和出館落點。碰撞與室內切換沿用這筆資料。`buildPavilion` 使用同一筆位置和朝向，牆面細部、造型高度和色票是局部設計值。招牌沿用 `city/landmarks.js` 裡的相對掛點。
+- `city/places.js` 的 `doors` 保存 ID、占地、位置、朝向、門寬和出館落點。碰撞與室內切換沿用這筆資料。`buildPavilion` 使用同一筆位置和朝向，牆面細部、造型高度和色票是局部設計值。招牌沿用 `city/landmarks.js` 裡的相對掛點。美術館往北退 2.67 個島內距離單位，`site.forecourt` 記錄前庭深度。廣場水池、銅桿與視差 A、B 標記未移動。三個落點正前方均可直走回門內。
+- `city/walk.js` 的窄屏門口視角會隨朝向和距離平滑調整。正對門牌時保留下方任務、行進方向、距離時間及小地圖，轉過頭繼續顯示浮動引導。320 × 568 進門後會將加高的操作區移進可視範圍，讀完回到相同的場景。
 - 每館的外殼、玻璃與試燈各為一個網格。材質與街區共用，無外掛圖片、GLB 或光源貼圖。前廳只保留可從街上看到的展示意象。走進去才載入原有的室內和教具。屋頂保留飛越間隙，沒有新增屋頂降落區。
 - 執行 `node checks/island/street-assets.mjs` 產生發布模組。若需要更新總覽圖，先改好 importmap，再執行 `python checks/island/plaza_poster.py city/campus.webp`。圖檔由島上實際的 WebGL 畫布直接產生。這個命令只用於重製靜態圖。
-- `node checks/island/pavilions.mjs` 檢查兩種擺位、透視、門口與限高。`node checks/island/rooms.mjs` 檢查室內外隔離。`python checks/island/rooms.py --width 390 --captures /tmp/plaza` 用網站入口操作實驗、回到原狀、走出再進門。可改 320 或 1280，另加 `--street` 沿街步行，或 `--flat` 模擬 3D 模組下載失敗。正式站需另傳 `--url https://huangchiwei05180518-arch.github.io/learning-lab-explore/knowledge-city.html`。
+- `node checks/island/pavilions.mjs` 檢查兩種擺位、透視、門口、進路、招牌前緣與限高。`node checks/island/rooms.mjs` 檢查室內外隔離。`python checks/island/rooms.py --width 390 --captures /tmp/plaza` 用網站入口操作實驗、回到原狀、走出再進門。可改 320 或 1280，另加 `--street` 沿街步行，或 `--flat` 模擬 3D 模組下載失敗。正式站需另傳 `--url https://huangchiwei05180518-arch.github.io/learning-lab-explore/knowledge-city.html`。

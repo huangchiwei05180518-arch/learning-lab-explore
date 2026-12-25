@@ -236,7 +236,10 @@ returnToEntry.addEventListener('click',()=>{
   }else visitPlace(entry);
 });
 function showState(next){
-  const departing=next.path&&!state.path;
+  // In compact layouts a portal replaces the short overview with a
+  // taller walking frame. Bring the controls into view on entry only.
+  const departing=(next.path&&!state.path)||
+    (state.mode==='overview'&&next.mode==='walk'&&interacted);
   state=next;
   if(whenReady&&!next.arriving){const fn=whenReady;whenReady=null;queueMicrotask(()=>fn(state));}
   if(next.mode==='walk'&&(next.power||next.inRoom==='physics'||next.inRoom==='museum'||next.door))startTrail();

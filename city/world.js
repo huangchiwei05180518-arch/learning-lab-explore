@@ -125,7 +125,24 @@ export function buildCampus() {
 
   // Keep the three doorways in the plaza. The collections and physics
   // equipment still stream independently, only after crossing the jamb.
-  for(const door of doors)buildPavilion(meshes,door);
+  for(const door of doors){
+    const {site,half}=door;
+    const depth=site.forecourt;
+    if(depth>0){
+      // The gallery forecourt meets the existing plaza paving at z=0.
+      // Leave a continuous, level lane from the sundial to the threshold.
+      const width=site.footprint[1]-site.footprint[0];
+      apron(site,0,depth/2,width,depth+.022,.075);
+      for(const side of [-1,1]){
+        apron(site,side*half,depth/2,.074,depth,.085);
+        for(let j=0;j<5;j++){
+          const [u,v]=site.world(side*(half+.283),depth*(j+.5)/5);
+          box(u,.079,v,.303,.025,depth*.144,[0x6d5576,0xbe6461,0xe09158,0xeab563,0x388486][j],0,site.heading);
+        }
+      }
+    }
+    buildPavilion(meshes,door);
+  }
   // The west gym keeps the workshop's proportions and complete interior.
   const [gymL,gymR,gymN,gymS]=sportsBounds;
   box((gymL+gymR)/2,-.735,(gymN+gymS)/2,gymR-gymL,1.23,gymS-gymN,p.seam);

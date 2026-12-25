@@ -13,7 +13,7 @@ const camp=districtById.get('camp-visitor');
 const badges=[
  // id, ink, 24-unit path, [local x, sign centre y, local z, yaw, fascia width, roofline].
  ['physics','#006b70','M8.5 3h7M10 3v6L3.8 19q-.7 2 1.8 2h12.8q2.5 0 1.8-2L14 9V3M8 13.5q2-1 4 0t4 0M12 17h.1',[0,3.48,.84,0,4.68,5.75]],
- ['art-gallery','#993e63','M4 21V5h10v8H4m0 0 10-8M14 13l6-8v16H4l10-8 6 8',[0,3.876,.84,0,4.1,5.55]],
+ ['art-gallery','#993e63','M4 21V5h10v8H4m0 0 10-8M14 13l6-8v16H4l10-8 6 8',[0,3.407,1.072,0,4.1,5.55]],
  ['museum','#994321','M2 8 12 3l10 5Zm3 3v6m5-6v6m4-6v6m5-6v6M3 20h18M12 6h.1',[0,3.56,.91,0,3.94,5.46]],
  ['school','#a34121','M2 9 12 4l10 5-10 5ZM6 11v6q6 5 12 0v-6m3-1v6',[0,2.94,-.92,pi,3.76,4.6]],
  ['library','#196848','M12 6Q7 3 2.4 5v13Q7 16 12 20q5-4 9.6-2V5Q17 3 12 6v14M5.5 8.6l3 .5M15.5 9.1l3-.5',[-3.68,3,-1.42,pi,4.2,4.1]],

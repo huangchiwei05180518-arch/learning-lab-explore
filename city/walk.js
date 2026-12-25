@@ -95,6 +95,24 @@ function frameExhibit(camera,place,height){
   return 0;
 }
 
+// Keep the full lintel legible on the short landings. Ease out of the
+// wider lens when turning away or crossing the door. Never affect the
+// inside camera, free flight, or other places at these same coordinates.
+function doorwayLens(place,aspect,base){
+  if(place.flying||place.elevation||aspect>=1.6)return base;
+  for(const {site,landing} of doors){
+    const {x,z,yaw}=site.locate(place);
+    if(z<=0||z>=landing+2.4||Math.abs(x)>=3.2)continue;
+    const weight=(1-T.MathUtils.smoothstep(Math.abs(x),1.04,3.2))*
+      T.MathUtils.smoothstep(z,.24,landing-.58)*
+      (1-T.MathUtils.smoothstep(z,landing+.19,landing+2.4))*
+      T.MathUtils.smoothstep(Math.cos(yaw),.61,.98);
+    const wide=Math.min(117,2*Math.atan(.592/aspect)*180/Math.PI);
+    return T.MathUtils.lerp(base,Math.max(base,wide),weight);
+  }
+  return base;
+}
+
 function streetLens(place,aspect,base){
   const f=fire.locate(place);
   let wide=contains(f.x,f.z,fire.approach)?T.MathUtils.smoothstep(f.z,40.88,fire.entrances['fire-station'][1]):0;
@@ -420,6 +438,7 @@ export async function startWalk(canvas, onChange, onLost, {stage,cards=new Map()
       if(!place.room&&guide&&(!guide.hidden||blocks.status(place))){
         camera.fov=streetLens(place,camera.aspect,camera.fov);
       }
+      if(!place.room)camera.fov=doorwayLens(place,camera.aspect,camera.fov);
       if(viewer.classList.contains('city-demo'))camera.fov=Math.max(camera.fov,81);
       camera.rotation.order='YXZ';
       const below=metroLevel(place.x,place.z,place.elevation);

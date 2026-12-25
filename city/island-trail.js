@@ -226,7 +226,7 @@ export function mountTrail(viewer,engine,lesson,state,lab){
       hud.show(p,path,hall,[target[0],.8,target[1]],project,name,speed,ready);
       return;
     }
-    if(z<0||z>44||Math.abs(x)>20)return hide();
+    if((z<0&&!s.door)||z>44||Math.abs(x)>20)return hide();
     const grid=id==='power-hall';
     let path;
     if(grid&&street)path=street;
@@ -240,6 +240,9 @@ export function mountTrail(viewer,engine,lesson,state,lab){
     const [u,v]=path[0],name=stops.find(([k])=>k===id)[1];
     card(id,(s.door===id?'進':'到')+name+(grid?'點燈':id==='physics'?'發射電子':'看《迴帶》'));
     hud.show(p,path,grid?plaza.concat(hall):plaza,[u,corner?1.25:2.25,v],project,corner?'轉彎處':name,speed,s.door===id);
+    // Give the nearby nameplate priority while looking straight at a
+    // door. The action card, direction, distance and inset stay visible.
+    if(s.door)hud.conceal();
   }
   engine.showRoute(frame);
   window.addEventListener('island-learned',()=>{syncFooter();engine.showRoute(frame);});
