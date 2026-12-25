@@ -305,7 +305,8 @@ function showState(next){
   const gateHint=next.connection&&next.gate===1&&!next.guiding?
     '選「步行到學校」走地面步道。':'';
   const museum=next.inRoom==='museum'&&!focused&&!cameraMode&&!expansion.active&&!next.roomUnavailable;
-  const entrance=museum&&!next.arriving?(next.near?'眼前是《迴帶》。':'往展廳深處走，找《迴帶》。'):'';
+  // Mount both lines with the doorway so an uncached room doesn't shift the directory.
+  const entrance=!museum?'':next.arriving?'正在準備雕塑展廳。':next.near?'眼前是《迴帶》。':'往展廳深處走，找《迴帶》。';
   const wayNote=next.inspection||learned||gateHint||((!cameraMode&&!expansion.active&&(readingNote(next.readingNook)||fireLookoutNote(next.fireLookout)||museumShadowNote(next.museumShadow)))||previousWay);
   readingDock.hidden=!engine||!!cameraMode||expansion.active||next.readingNook!=='read';
   campusWay.classList.toggle('market-note',!!(next.market||next.court));
@@ -323,7 +324,7 @@ function showState(next){
   const suggestion=!cue||path||cameraMode||expansion.active||next.inspection||next.flying?''
     :leaving?remaining?(next.inRoom?'按「出館」，':'')+'跟著小地圖去'+remaining[1]+'。':'新手三站已完成，可以回廣場。'
     :next.door?'往前走，或按「進入'+rooms[next.door].name+'」。'
-    :museum?(next.near?'按「近看《迴帶》」觀察細節。':'按「出館」回到門口。')
+    :museum?(!next.near?'按「出館」回到門口。':next.arriving?'可以先按「近看《迴帶》」。':'按「近看《迴帶》」觀察細節。')
     :rail&&!aboard?railNote
     :next.gate===2?'沿樓梯下到 B1 月台。'
     :gateHint?'搭捷運先過藍色校門，再下樓。'
