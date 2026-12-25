@@ -466,8 +466,11 @@ export async function startWalk(canvas, onChange, onLost, {stage,cards=new Map()
       e.preventDefault();
       if(hit&&button.contains(document.elementFromPoint(t.clientX,t.clientY)))button.click();
     },{passive:false});
-    button.addEventListener('click',activate);
+    if(activate)button.addEventListener('click',activate);
   }
+  // Keep the island's existing map and plaza handlers. A quick tap just
+  // after looking out of a window needs the same touch handling as F / E.
+  for(const id of ['city-map-toggle','plaza'])bindAction(viewer.querySelector('#'+id));
   bindAction(useButton,operate);
   const guide=viewer.querySelector('#building-visit');
   const visit=createVisit(place,guide,indoorAdvance,blocks.walkAt);

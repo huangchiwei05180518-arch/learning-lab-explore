@@ -4,7 +4,7 @@ import {airfield} from './sites.js';
 import {landsidePlan as plan,airSeats,rainBasin,airPoles,vehicles,section} from '../airport-landside.js?v=city-airport-landside-1';
 import {drawAviationWalk} from '../aviation-walk.js?v=city-aviation-walk-2';
 import {paving,lawn} from '../ground-finish.js';
-import {airCanopy,rearRoof,apronEdge} from './air-rim.js';
+import {airCanopy,rearRoof,apronEdge,airportGardens} from './air-rim.js';
 import {partitions} from './air-zones.js';
 
 const half=Math.PI/2,pi=Math.PI;
@@ -43,7 +43,7 @@ export function concourse(s){
   box(lawn,(l+r)/2,-.095,(n+f)/2,r-l,.218,f-n);
   box(paving,-31,.031,61.936,2.622,.041,13.144);
   box(paving,-35.867,.042,61.91,12.461,.042,1.948);
-  apronEdge(s,true);
+  apronEdge(s,true);airportGardens(s);
   box(0x697175,-39.807,.028,58.675,4.714,.039,4.513);
   box(paving,-35.424,.035,58.675,4.052,.043,4.513);
   for(let i=0;i<7;i++)box(cream,-37.982,.062,57.066+.531*i,.895,.022,.222);

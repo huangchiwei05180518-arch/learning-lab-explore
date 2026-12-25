@@ -107,5 +107,5 @@ export function studio(list,x=0,y=0,z=0,signHeight=66){
       c.fillStyle=fg;c.fillText(text,W/2,H*.51,W*.91);
     },new T.Color(back).getHex());
   }
-  return {...base,soft,oval,ring,art,sign,finish:()=>finish(atlas)};
+  return {...base,piece,soft,oval,ring,art,sign,finish:()=>finish(atlas)};
 }

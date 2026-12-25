@@ -42,6 +42,8 @@ function waitingRoom(s,{cloudGarden,floor,hangingLight}){
       }
     });
     const a=x<cx?-1:1;
+    box(ink,cx+a*4.205,2.533,z,.072,.408,1.942);
+    for(const v of [z-.697,z+.697])tube(steel,[cx+a*4.195,2.672,v],[cx+a*4.195,3.788,v],.019);
     sign('公共等候區',cx+a*4.165,2.533,z,1.89,.327,-a*half,dark);
   }
   for(const side of [-1,1]){
@@ -60,6 +62,8 @@ function waitingRoom(s,{cloudGarden,floor,hangingLight}){
     });
     sign('IS 32     5C      報到',0,1.596,.074,2.096,.233,0,dark,'#a0cad5');
     box(amber,0,1.329,.078,2.175,.031,.016);
+    box(steel,0,1.101,-.009,.983,.245,.068);
+    tube(steel,[0,1.201,-.018],[0,1.302,-.018],.055);
     sign('示範班次',0,1.101,.036,.924,.201,0,green);
   });
 }
@@ -72,6 +76,7 @@ function serviceDesk(s,{attendant}){
     box(ink,0,.103,.101,2.271,.154,.624);
     for(let i=0;i<14;i++)box(timber,-1.029+i*.061,.621,.377,.029,.793,.03);
     // Keep equipment captions above hands, luggage and the touch controls.
+    box(ink,0,2.584,-.366,2.466,.516,.097);
     sign('01   報到服務台',0,2.584,-.309,2.398,.462,0,green);
     for(const y of [.755,.433])box(0xe3c78c,.456,y,.381,1.055,.034,.015);
     for(const x of [-.726,.726])tube(steel,[x,2.676,-.349],[x,3.986,-.349],.013);
@@ -107,6 +112,8 @@ function serviceDesk(s,{attendant}){
       tube(grey,[x,2.09,-.344],[x,2.42,-.344],.017);
       sign(x<0?'行李秤':'輸送帶',x,2.079,-.309,.975,.216,0,dark);
     }
+    box(ink,0,2.584,-.366,1.846,.537,.097);
+    box(ink,0,2.079,-.364,2.209,.273,.091);
     sign('02   託運',0,2.584,-.309,1.785,.484,0,green);
     for(const x of [-.726,.726])tube(steel,[x,2.676,-.349],[x,3.986,-.349],.013);
     tube(grey,[-.584,.702,-.364],[-.584,1.548,-.364],.036);

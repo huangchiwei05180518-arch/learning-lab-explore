@@ -43,15 +43,18 @@ function water(s){
           sheet(u+d/r1,end,r1),sheet(u,end,r1));
       }
     }
-    const a=.572+(i*17%23)*.084;
-    const streak=(y)=>sheet(u,y,.16+.066*(y-.4));
-    tube(i%4?0x83dcf5:0xffffff,streak(a),streak(a+.09+(i%6)*.037),.008,.014,4);
+    // Continuous highlights follow the water rather than floating strips.
+    if(i%4===0){
+      for(const [a,b] of [[[.402,.143],[2.746,.29]],[[2.746,.29],[3.395,.482]],[[3.395,.482],[3.719,.639]]])
+        tube(i%8?0x83dcf5:0xcffffe,sheet(u,...a),sheet(u,...b),.008,.011,4);
+    }
     if(i%2===0){
       shrub(s,...point(u,.387,.843),.115,i);
       tube(0xd4ffff,sheet(u,.404,.11),sheet(v,.463+.067*(i%5),.214),.031,.009,5);
     }
     if(i%6===0)shrub(s,...sheet(u,3.654,.79),.338,i+3);
   }
+  s.ring(0x508061,x,3.685,z,.804,.092,pi/2);
   s.ring(0xc9ffff,x,.411,z,.224,.011,pi/2);
   s.ring(0x92e9e0,x,.407,z,.266,.007,pi/2);
   s.lit(()=>{

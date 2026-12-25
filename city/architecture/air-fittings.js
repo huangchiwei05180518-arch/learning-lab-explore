@@ -47,6 +47,7 @@ export function trayBelt(s,frame){
     tube(ink,[d*.719,1.356,-.437],[d*.719,3.32,-.437],.017);
   }
   sign('隨身物品',0,1.201,.454,.613,.173,0,dark);
+  soft(ink,0,2.218,-.461,1.761,1.112,.107,.062);
   sign('03   安檢',0,2.539,-.384,1.667,.372,0,sea);
   display(s,frame,['待送出','請取回'],0,1.862,-.393,1.321,.327);
   sign('放入托盤',-.971,1.338,-.362,.731,.205,0,dark);
@@ -78,6 +79,7 @@ export function gateReader(s,frame){
       box(0xb6e9c4,side*.238,.835,.037,.318,.031,.02);
     });
   }
+  soft(ink,0,2.499,-.065,1.99,1.238,.107,.063);
   sign('登機口   01',0,2.82,0,1.891,.485,0,sea);
   for(const x of [-.679,.679])tube(ink,[x,2.966,0],[x,3.721,0],.016);
   sign('IS 17    座位 3A',0,2.419,0,1.883,.293,0,dark);
@@ -109,6 +111,11 @@ export function claimBelt(s,frame){
   for(let i=-6;i<=6;i++)box(i%2?0x68818c:slate,i*.095,.628,0,.079,.022,1.162);
   box(0xd7bc7d,0,.313,.572,1.036,.054,.031);
   soft(trim,0,.689,0,1.386,.128,.338,.059);
+  // Visible through the arrivals door from check-in. The lamps and the
+  // suspension rods share a solid cabinet even from the back of the board.
+  soft(ink,0,2.164,-.074,2.312,1.262,.127,.073);
+  box(trim,0,2.171,-.142,2.204,.742,.024);
+  for(let i=0;i<5;i++)box(ink,0,1.988+i*.079,-.159,1.482,.031,.022);
   sign('行李提領   01',0,2.543,0,2.218,.423,0,warm);
   for(const a of [-1,1])tube(ink,[a*.714,2.506,-.016],[a*.714,3.742,-.016],.022);
   sign('抵達      IS 17',0,2.137,0,1.776,.311,0,dark);

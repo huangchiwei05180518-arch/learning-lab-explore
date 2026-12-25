@@ -1,6 +1,7 @@
 // An asymmetric cover over the two seating bays, not a model of an
 // existing airport. Both distances use the same roof, well and thresholds.
-import {shell} from './shell.js';
+import * as T from '../../vendor/three.module.js';
+import {shell,shape} from './shell.js';
 import {airfield} from './sites.js';
 import {landsidePlan,airSeats,rainBasin,section,vehicles,apron} from '../airport-landside.js?v=city-airport-landside-1';
 
@@ -135,6 +136,101 @@ function apronProfile(s){
   s.face(ink,...fin);
   s.face(ink,...fin.reverse());
 }
+// The bends in the airport approach leave planted strips outside both
+// walking networks. Two offset openings preserve the path to the terminal.
+// All lengths are in the airport plan. Draw the same section in both LODs.
+export const plantedEdges=[
+  // start x,z • end x,z • half-depth • hedge top • crown count
+  [-44.08,48.338,-20.55,48.338,1.533,2.564,11],
+  [-29.62,54.817,-15.92,54.817,.493,4.02,7],
+  [-17.57,54.889,-17.57,77.36,.87,2.58,9],
+  [-44.618,56.76,-44.618,77.55,1.09,2.28,9],
+  [-44.63,77.5,-17.64,77.5,.82,1.21,8]
+];
+// One indexed, twelve-vertex crown. The renderer bakes the instances
+// into the existing colour batch with no per-plant texture or draw call.
+function foliage(small=false){
+  const v=[0,-1.18,0,.074,1,0],edge=[];
+  for(let i=0;i<5;i++){
+    const a=i*2*pi/5,c=Math.cos(a),d=Math.sin(a);
+    v.push(c,.093*d,d);
+    if(!small)v.push(.53*c,.653+.081*c,.53*d);
+    const step=small?1:2,p=2+i*step,q=2+(i+1)%5*step;
+    if(small)edge.push(p,1,q);
+    else edge.push(p+1,1,q+1,p,p+1,q+1,p,q+1,q);
+    edge.push(p,q,0);
+  }
+  const g=new T.BufferGeometry();
+  g.setAttribute('position',new T.Float32BufferAttribute(v,3));
+  g.setIndex(edge);
+  g.computeVertexNormals();
+  return g;
+}
+export function airportGardens(s){
+  const {face,box,piece}=s;
+  // Bury the open ends in stone, branches or foliage. Four shared sides
+  // suffice for the stems. No cap triangles or per-tree materials.
+  const stem=shape('airport-stem',()=>new T.CylinderGeometry(.74,1,1,4,1,true));
+  function branch(color,[a,b,z],[x,y],r){
+    piece(stem,color,(a+x)/2,(b+y)/2,z,r,Math.hypot(x-a,y-b),r,0,0,Math.atan2(a-x,y-b));
+  }
+  const greens=[0x427961,0x387260,0x437762,0x38695d,0x427655];
+  const leaves=[0x699551,0x4c895e,0x7fa352,0x6d9764,0x539166];
+  const tree=shape('airport-crown',foliage),leaf=shape('airport-leaf',()=>foliage(true));
+  const crown=(x,y,z,r,depth,rise,i)=>piece(rise<.6?leaf:tree,leaves[i%5],x,y,z,r,rise,depth,0,.159*Math.cos(i));
+  for(const [x,z,X,Z,w,h,n] of plantedEdges){
+    const length=Math.hypot(X-x,Z-z),step=length/n;
+    s.group(x,0,z,Math.atan2(z-Z,X-x),()=>{
+      // Sloped stone plinth and a continuous, folded evergreen screen.
+      box(0x998b75,length*.5,.297,0,length,.651,2*w);
+      box(0xe3d3b0,length*.5,.61,0,length,.109,2*w+.033);
+      const knot=i=>[step*i,h+(w<.5?.124:.445)*Math.sin(i*4.001)**2,.13*w*Math.sin(i*2)];
+      for(let i=0;i<n;i++){
+        const u=step*i,v=u+step;
+        for(const d of [-1,1]){
+          const a=[u,.607,d*w*.904],b=[v,.607,d*w*.904];
+          const shoulder=k=>[step*k,h*(.542+.238*Math.sin(k+1)**2),d*w*.704];
+          const p=shoulder(i),q=shoulder(i+1);
+          const wall=(color,...corners)=>face(color,...(d>0?corners:corners.reverse()));
+          wall(greens[i%5],a,b,q,p);
+          wall(greens[(i+3)%5],p,q,knot(i+1),knot(i));
+          crown(u+step*(.49+.065*d),.809+(i*3%7)*.041,d*w*.881,step*.62,w*.336,.333+.194*Math.cos(i),i+1);
+          if(!i||i===n-1){
+            const k=i?length:0;
+            const rim=[[k,.58,d*w*.904],shoulder(i?n:0),knot(i?n:0),[k,.58,0]];
+            wall(greens[3],...(i?rim.reverse():rim));
+          }
+        }
+        // Asymmetric low-poly crowns rooted into the bank. The highest
+        // point stays below the minimum eye height of the flight camera.
+        const r=(i*7+3)%11/11,a=u+step*.5;
+        crown(a,h-.049+.156*Math.cos(i),w*.1,step*.671,w*.701,w<.5?.236:.553+.231*r,i);
+        if(w>1&&i%3!==2){
+          const lean=.296*Math.sin(i+1),x=a+lean;
+          for(const d of (w>1.3?[1,-1]:[-1])){
+            const z=d*(w-.093),fork=[a+lean*.44,2.061,z];
+            const height=3.011+.585*r;
+            branch(0x715342,[a,.488,z],fork,.116);
+            branch(0x896647,fork,[x,height],.079);
+            branch(0x785d47,fork,[x+.769,height-.36],.052);
+            crown(x,height,z,1.127,.954,.811,i+3);
+            crown(x+.669,height-.457,z,.774,.832,.561,i+1);
+            crown(x-.736,height-.361,z,.699,.796,.521,i+4);
+          }
+        }
+        if(w>1&&i%3===1){
+          // Slim bronze fins and recessed markers set a pedestrian rhythm.
+          for(const d of [-1,1]){
+            const t=w*d;
+            branch(0x596452,[a,0,t],[a,1.322],.074);
+            branch(milk,[a,1.304,t],[a,1.452],.075);
+          }
+        }
+      }
+    });
+  }
+}
+
 export function airSilhouette(b){
   b.batch((list,x,y,z)=>{
     const s=shell(list,x,y,z);
@@ -153,7 +249,7 @@ export function airSilhouette(b){
     }
     s.tube(0x79ddee,[bx,.504,bz],[bx,3.76,bz],.169,.36,8);
     for(const [u,v] of airSeats)box(0x327467,u,.737,v,1.868,1.381,.533);
-    apronProfile(s);
+    apronProfile(s);airportGardens(s);
     s.finish();
   });
 }
