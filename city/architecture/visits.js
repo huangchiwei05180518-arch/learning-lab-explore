@@ -236,6 +236,25 @@ export function pathTo(place,walk,stop,advance){
   return [];
 }
 
+// Follow the walking path with the eyes, keeping the body on the tested
+// straight segments. At a bend look around it before reaching the corner.
+// In a narrow doorway let the view catch up before stepping into the room.
+const interiorTurns=new Set(['shopping-centre','mall-balcony','cinema','clothing-shop','sports']);
+function corridorView(place,route,goal,d,dx,dz){
+  const [x,z,y=0]=route[0],next=route[1];
+  const ahead=Math.atan2(-dx,-dz);
+  const after=next?Math.atan2(x-next[0],z-next[1]):goal[3];
+  const reach=next?1.85:1.24;
+  const t=Math.max(0,1-d/reach),ease=t*t*(3-2*t);
+  const facing=d<.001?after:ahead+angle(after-ahead)*ease*(next ? .72 : 1);
+  const lag=Math.abs(angle(facing-place.yaw));
+  const pace=Math.min(1,Math.max(0,(1.12-lag)/.73));
+  // Use the run to the next landing rather than a single stair riser.
+  const climb=y-place.elevation;
+  const slope=Math.atan2(climb,Math.max(1,d))*(climb<0 ? .82 : .62);
+  return {facing,pace,pitch:next?slope:slope+(goal[4]-slope)*ease};
+}
+
 export function createVisit(place,button,advance,local){
   let walk,step=0,route=null,blocked=false,lesson=null,arrival=null;
   let progress,total,travelled;
@@ -315,15 +334,16 @@ export function createVisit(place,button,advance,local){
     const last=route.length===1;
     // Slow down on steps. Never skip an individual stair tread on a slow device.
     const speed=walk.id!=='passenger-pier'&&place.elevation>0&&place.elevation!==(walk.id==='fire-station'?3.78:2.55)?1.82:2.72;
-    const f=d<.0001?1:Math.min(1,speed*dt/d);
+    const view=interiorTurns.has(walk.id)?corridorView(place,route,goal,d,dx,dz):null;
+    const f=d<.0001?1:Math.min(1,speed*(view?.pace??1)*dt/d);
     const tx=place.x+dx*f,tz=place.z+dz*f;
     const h=advance(place.x,place.z,place.elevation,tx,tz);
     if(h===null){route=null;lesson=null;blocked=true;sync();return;}
-    const facing=last&&d<1.33?goal[3]:Math.atan2(-dx,-dz);
-    const pitch=last&&d<1.33?goal[4]:Math.atan2(h-place.elevation,Math.max(h<0?.018:.24,d*f))*(h<0?.75:.53);
-    const turn=angle(facing-place.yaw);
-    place.yaw+=Math.max(-dt*2.96,Math.min(dt*2.96,turn*Math.min(1,dt*9)));
-    place.pitch+=(pitch-place.pitch)*Math.min(1,dt*7);
+    const facing=view?view.facing:last&&d<1.33?goal[3]:Math.atan2(-dx,-dz);
+    const pitch=view?view.pitch:last&&d<1.33?goal[4]:Math.atan2(h-place.elevation,Math.max(h<0?.018:.24,d*f))*(h<0?.75:.53);
+    const turn=angle(facing-place.yaw),limit=dt*(view?1.93:2.96);
+    place.yaw+=Math.max(-limit,Math.min(limit,turn*Math.min(1,dt*9)));
+    place.pitch+=(pitch-place.pitch)*Math.min(1,dt*(view?4.8:7));
     Object.assign(place,{x:tx,z:tz,elevation:h});
     // Measure accepted movement around corners, including slower stairs.
     // While turning at the last waypoint keep the stop button available.
@@ -341,5 +361,5 @@ export function createVisit(place,button,advance,local){
   }
   return {sync,cancel,start,toStation,update,feedback,get progress(){return route?progress:null;},
     get gate(){return gateStep();},get links(){return route&&walk?.links;},clearFeedback(){arrival=null;},get connection(){return route&&walk?.transfer?walk.stops[0][0]:'';},
-    get travelling(){return lesson?.id;},get moving(){return !!route;}};
+    get travelling(){return lesson?.id;},get moving(){return !!route;},get corridor(){return !!route&&interiorTurns.has(walk.id);}};
 }

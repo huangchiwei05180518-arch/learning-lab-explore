@@ -1,7 +1,7 @@
 import {canopy,ribs,portico,reach as end,pieces as panels,pitch as step,bays as spans} from './arena-forms.js';
 import {shell} from './shell.js';
 import {overviewOf} from './building-view.js';
-import {height} from '../../packages/sports-hall/v2/layout.mjs';
+import {height,stair} from '../../packages/sports-hall/v2/layout.mjs';
 import {sportsPlan} from './arena-zones.js';
 import {sportsZone,sportsFrom,sportsFoot} from '../sports-integration.mjs?v=city-bia-visible-4';
 import {biaStation} from '../body-composition-data.mjs';
@@ -215,7 +215,30 @@ function facade(s){
 // upper deck and the pool at their final heights until the full court
 // replaces them in a single frame. No sheet in front of the windows.
 function concourse(s){
-  const {box}=s;
+  const {box,tube}=s,orange='#b44522',cream='#fff4d9';
+  // Mount the directory on the roof structure, visible from the street
+  // before the courts stream in. Keep it above the descending sight line.
+  // Keep the court arrows together over the stair. From the doorway
+  // the handrails cut across signs fixed directly under the running deck.
+  const boardZ=22.58,y=7.963,tilt=.435,dz=Math.sin(tilt),dy=Math.cos(tilt);
+  for(const d of [-1,1]){
+    tube(ink,[d*2.596,y+1.27*dy,boardZ+1.27*dz],[d*2.596,gym.ceiling(2.596,spans.at(-2))-1.275,spans.at(-2)],.031);
+    box(oak,d*3.351,y,boardZ,.094,2.544,.218,tilt);
+  }
+  box(ink,0,y,boardZ,6.644,2.544,.165,tilt);
+  s.art('gym-directory',0,y-.091*dz,boardZ+.091*dy,6.506,2.418,0,468,174,(ctx,w,h)=>{
+    ctx.fillStyle=navy;ctx.fillRect(-3,-3,w+6,h+6);
+    ctx.fillStyle=orange;ctx.fillRect(0,0,w,56);
+    ctx.fillStyle='#14534f';ctx.fillRect(0,118,w,56);
+    ctx.fillStyle=cream;ctx.textAlign='center';ctx.textBaseline='middle';
+    ctx.font='bold 42px "Noto Sans CJK TC","PingFang TC","Microsoft JhengHei",sans-serif';
+    ctx.fillText('↑   2F   環形跑道',w/2,28,425);
+    ctx.fillText('↖  羽球場',w/4,87,214);
+    ctx.fillText('籃球場  ↗',w*3/4,87,214);
+    ctx.fillText('←  健身房',w/4,145,214);
+    ctx.fillText('更衣區  →',w*3/4,145,214);
+    ctx.fillRect(w/2-1,64,2,103);
+  },ink,tilt);
   s.part({fromStreet:true},()=>{
     box(0xd5ddc8,0,-.287,3,74,.544,54);
     box(0xc2caa9,0,-.011,24.9,34,.02,9);
@@ -229,10 +252,16 @@ function concourse(s){
       for(const z of [-20.04,20.04])box(ink,15.38*side,height/2,z,.86,height,.86);
       for(const z of [4.5,26])box(side<0?0x809988:0x719e95,18*side,1.83,z,.71,3.66,z>23?6:13);
     }
-    for(let i=0;i<12;i++){
-      const rise=height*(i+1)/12;
-      box(0xa5ac89,0,rise/2,26.8-(i+.5)*5.8/12,4,rise,.49);
+    // Match the original tread count and rails on both sides of the
+    // loading boundary. The observer sees the same flight through the door.
+    const count=23,run=stair.z2-stair.z1;
+    for(let i=0;i<count;i++){
+      const rise=height*(i+1)/count;
+      box(0xa5ac89,0,rise/2,stair.z2-(i+.5)*run/count,4,rise,run/count+.02);
+      box(0xe3debc,0,rise+.008,stair.z2-(i+.87)*run/count,3.86,.012,.028);
     }
+    for(const x of [-1.96,1.96])box(0x436c5b,x,height/2+.95,(stair.z1+stair.z2)/2,
+      .085,.085,Math.hypot(height,run),Math.atan2(height,run));
     box(blue,-7.787,.51,25.366,4.118,1.06,.759);
     box(oak,-7.787,1.065,25.366,4.239,.126,.89);
   });

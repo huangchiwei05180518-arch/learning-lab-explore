@@ -1,9 +1,7 @@
-import {height,stair} from '../../packages/sports-hall/v2/layout.mjs';
+import {height,stair,barriers} from '../../packages/sports-hall/v2/layout.mjs';
 import {biaStation} from '../body-composition-data.mjs';
 import {trainers,nets} from '../sports-integration.mjs?v=city-bia-visible-4';
 import {studio} from './studio.js';
-import {gym} from './sites.js';
-import {bays} from './arena-forms.js';
 import {ink,oak,paper,wood,pi} from './campus-fit.js';
 
 const flame=0xc85430,blue=0x19485a,water=0x258f9c,cream='#fff4d9',navy='#163e50',orange='#b44522';
@@ -31,27 +29,6 @@ function lobby(s,{attendant}){
     sign('07',-6.622,1.581,25.575,.407,.33,0,'#ffecca',navy);
   });
   attendant(s,-8.027,.022,24.824,.175,{coat:blue,trim:flame,headset:true});
-  // Keep the court arrows together over the stair. From the doorway
-  // the handrails cut across signs fixed directly under the running deck.
-  const boardZ=22.75,y=7.236,tilt=.435,dz=Math.sin(tilt),dy=Math.cos(tilt);
-  for(const d of [-1,1]){
-    tube(ink,[d*2.596,y+1.27*dy,boardZ+1.27*dz],[d*2.596,gym.ceiling(2.596,bays.at(-2))-1.275,bays.at(-2)],.031);
-    box(oak,d*3.351,y,boardZ,.094,2.544,.218,tilt);
-  }
-  box(ink,0,y,boardZ,6.644,2.544,.165,tilt);
-  s.art('gym-directory',0,y-.091*dz,boardZ+.091*dy,6.506,2.418,0,468,174,(ctx,w,h)=>{
-    ctx.fillStyle=navy;ctx.fillRect(-3,-3,w+6,h+6);
-    ctx.fillStyle=orange;ctx.fillRect(0,0,w,56);
-    ctx.fillStyle='#14534f';ctx.fillRect(0,118,w,56);
-    ctx.fillStyle=cream;ctx.textAlign='center';ctx.textBaseline='middle';
-    ctx.font='bold 42px "Noto Sans CJK TC","PingFang TC","Microsoft JhengHei",sans-serif';
-    ctx.fillText('↑   2F   環形跑道',w/2,28,425);
-    ctx.fillText('↖  羽球場',w/4,87,214);
-    ctx.fillText('籃球場  ↗',w*3/4,87,214);
-    ctx.fillText('←  健身房',w/4,145,214);
-    ctx.fillText('更衣區  →',w*3/4,145,214);
-    ctx.fillRect(w/2-1,64,2,103);
-  },ink,tilt);
   for(const d of [-1,1]){
     // Exit blades face visitors coming back from the court.
     const x=d*3.986;
@@ -101,13 +78,41 @@ function fitness(s,{attendant,bodyAnalyzer}){
   }
   attendant(s,-28.53,.051,9.671,pi/2,{coat:flame,headset:true,hands:[[-.108,1.236,.392],[.121,1.263,.378]]});
   box(0x325854,-28.142,1.253,9.675,.043,.212,.32,0,0,.22);
-  for(const [name,z] of [['健身房',11.47],['羽球場',-9.362]]){
-    box(ink,-17.749,3.891,z,.27,.732,5.78);
-    for(const side of [-1,1]){
-      // The aisle and the court read the same entry in the atlas.
-      sign(name,-17.749+side*.148,3.894,z,3.048,.633,side*pi/2,navy);
-      for(const edge of [-1,1])box(orangeTint,-17.749+side*.144,3.894,z+edge*2.126,.032,.046,.872);
+  portal(s,-18,11.5,true,orangeTint,'健身房');
+  portal(s,-18,-9.5,true,orangeTint,'羽球場');
+}
+
+// Place both jambs on solid walls, outside the free span of the actual
+// collision plan. Return the opening centre for the continuous floor line.
+function portal(s,x,z,alongZ,tint,name,back=name){
+  const cross=alongZ?'x':'z',axis=alongZ?'z':'x';
+  const cut=alongZ?x:z,aim=alongZ?z:x;
+  const walls=barriers.filter(b=>b[cross+'1']<cut&&cut<b[cross+'2']);
+  const from=Math.max(...walls.map(b=>b[axis+'2']).filter(v=>v<aim));
+  const to=Math.min(...walls.map(b=>b[axis+'1']).filter(v=>v>aim));
+  const width=to-from,mid=(from+to)/2;
+  if(!Number.isFinite(width)||width<2)throw new RangeError('Missing sports opening '+name);
+  const center=alongZ?[x,mid]:[mid,z];
+  const {box,sign}=s;
+  s.group(center[0],0,center[1],alongZ?pi/2:0,()=>{
+    box(ink,0,3.891,0,width+.57,.732,.764);
+    box(tint,0,.036,0,width,.018,.69);
+    for(const d of [-1,1]){
+      const edge=d*(width/2+.112);
+      box(ink,edge,1.802,0,.222,3.604,.76);
+      box(tint,edge,1.738,0,.086,3.476,.788);
+      box(wood,edge,.171,0,.184,.342,.812);
+      box(paper,0,3.55,d*.383,width-.08,.025,.02);
+      sign(d===1?name:back,0,3.91,d*.395,2.805,.581,d===1?0:pi,navy);
+      for(const end of [-1,1])box(tint,end*(width/2-.21),3.91,d*.394,.518,.043,.031);
     }
+  });
+  return center;
+}
+function floorLine(s,color,route){
+  for(let i=1;i<route.length;i++){
+    const [x,z]=route[i-1],[u,v]=route[i];
+    s.box(color,(x+u)/2,.029,(z+v)/2,Math.hypot(x-u,z-v)+.055,.009,.118,0,Math.atan2(z-v,u-x));
   }
 }
 function courts(s){
@@ -182,12 +187,10 @@ function aquatics(s,{attendant}){
     tube(blue,[x,2.054,28.557],[x,2.053,28.119],.033);
     tube(0x8bb7c3,[x,2.011,28.119],[x,2.06,28.119],.149,.101,12);
   }
-  for(const side of [-1,1]){
-    sign('泳池',24.455,3.851,14+side*.157,2.367,.531,side===1?0:pi,navy);
-    sign('回大廳',18+side*.169,3.949,20.94,3.131,.592,side===1?pi/2:-pi/2,navy);
-  }
-  box(ink,24.455,3.85,14,5.869,.634,.249);
-  box(ink,18,3.946,20.94,.256,.676,5.224);
+  const entry=portal(s,18,21,true,water,'回大廳','更衣區');
+  const wet=portal(s,24.5,14,false,water,'泳池','更衣區');
+  floorLine(s,water,[[4.54,27.81],[14.664,27.81],[16.44,26.034],[16.44,22.14],
+    entry,[wet[0],entry[1]],wet,[wet[0],8.35]]);
   for(const side of [-1,1]){
     for(const x of [23.1,25.3,27.5,29.7,31.9]){
       const z=side===1?6.358:-15.358;

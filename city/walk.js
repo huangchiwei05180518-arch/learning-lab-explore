@@ -38,7 +38,7 @@ import {pierHeight,pierIn,pierStage} from './passenger-pier.js?v=city-passenger-
 import {aviationCheckpoint} from './aviation-walk.js?v=city-aviation-walk-2';
 import {platforms,subwayY,metroLevel,stairAt} from './architecture/metro-plan.js';
 import {createMetro,metroFloor,metroStations} from './metro.js';
-import {cinemaVerticalZone,validMallElevation} from './mall-stairs.js';
+import {cinemaVerticalZone,validMallElevation,stairEyeLevel} from './mall-stairs.js';
 import {mallRoomAt} from './mall-layout.js';
 import * as T from '../vendor/three.module.js';
 import {sportsPlan} from './architecture/arena-zones.js';
@@ -576,8 +576,10 @@ export async function startWalk(canvas, onChange, onLost, {stage,cards=new Map()
       if(!place.room)camera.fov=activityLens(place,camera.aspect,camera.fov);
       camera.rotation.order='YXZ';
       const below=metroLevel(place.x,place.z,place.elevation);
+      const floor=place.elevation>0&&mall.within(place.x,place.z)?
+        stairEyeLevel(...mall.local(place.x,place.z),place.elevation):place.elevation;
       const ground=place.room?.094:metro.busy()?subwayY+metroFloor:islandLine.busy()?.132:
-        below?place.elevation:walkingHeight(place.x,place.z)+place.elevation;
+        below?place.elevation:walkingHeight(place.x,place.z)+floor;
       const liftBase=T.MathUtils.lerp(ground,Math.max(0,ground),Math.min(1,visualLift/5));
       camera.position.set(place.x,liftBase+eyeHeight+visualLift,place.z);
       let pitch=place.pitch+frameExhibit(camera,place,viewer.clientHeight);
@@ -1092,7 +1094,8 @@ export async function startWalk(canvas, onChange, onLost, {stage,cards=new Map()
       equipment.update(elapsed);notify();dirty=true;
     }
     if(visit.moving){
-      let dt=elapsed;
+      // Keep sharp indoor turns legible on a slow frame. No catch-up jump.
+      let dt=visit.corridor?Math.min(elapsed,.16):elapsed;
       while(dt>.0001&&visit.moving){const step=Math.min(dt,.024);visit.update(step);dt-=step;}
       notify();dirty=true;
     }

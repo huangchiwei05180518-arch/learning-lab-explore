@@ -79,11 +79,18 @@ def run(browser, url, dest, case, version, width):
             assert (back['rows'],back['place'])==(outside['rows'],outside['place'])
             follow(p)
         else:
+            # The request must start on the approach. The door and the
+            # same three-dimensional stair stay visible while it is held.
+            walk(p,'w','x',-48.01,-1)
+            p.wait_for_function("crossings.some(m=>m.phase==='interior-request')")
+            assert len(held)==1
+            early=snap('approach')
+            assert early['place']['x']> -52 and not early['notice']
             follow(p)
             if case=='late':
                 loading.wait_for()
                 assert '正在載入體育館場地' in snap('waiting')['notice'] and len(held)==1
-                walk(p,'s','x',-51.494,1)
+                walk(p,'s','x',-44.32,1)
                 released()
                 assert len(snap('cancelled')['rows'])==1
                 held[0].continue_()
@@ -104,6 +111,9 @@ def run(browser, url, dest, case, version, width):
             assert p.evaluate("crossings.some(m=>m.phase==='interior-failed')")
             errors[:]=[e for e in errors if 'net::ERR_FAILED' not in e]
         walk(p,'s','x',-51.465,1)
+        at_door=snap('threshold')
+        assert len(at_door['rows'])==2 and p.evaluate(ready)
+        walk(p,'s','x',-44.32,1)
         released()
         assert snap('street')['rows']==outside['rows']
         walk(p,'w','x',-52.593,-1)

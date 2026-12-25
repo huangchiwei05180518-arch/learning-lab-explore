@@ -157,7 +157,16 @@ function booth(s){
     tube(0xfff3cf,[.652,4.386,35.604],[.652,4.386,35.583],.109);
   });
   part({channel:'projector',active:false},()=>sign('待機',.177,3.922,37.028,.253,.112,-half,'#572a3f','#ffcfa8'));
+  // On the turn back from the projector, trace the wall to the open
+  // passage. No surface crosses the projection port or the aisle.
   box(light,-.175,5.382,36.851,.626,.071,1.218);
+  box(0x443246,-.339,4.013,37.731,1.31,2.74,.033);
+  for(const edge of [3.351,4.881])box(brass,-.35,edge,37.706,1.303,.032,.023);
+  for(let i=0;i<7;i++)box(0x705464,-.91+.183*i,3.009,37.701,.045,.552,.035);
+  box(ink,-.402,4.209,37.686,.843,.365,.039);
+  sign('出口',-.365,4.211,37.65,.562,.203,Math.PI,'#145548');
+  for(const d of [-1,1])box(light,-.732,4.21+d*.041,37.641,.121,.022,.019,0,0,d*.713);
+  box(light,-.996,3.56,37.723,.026,1.91,.032);
 }
 function auditorium(s){
   const {box,tube,soft,part,sign,group}=s;
@@ -207,6 +216,21 @@ function auditorium(s){
     }
     box(0xeba464,-1.448,2.64+j*.151,z,.036,.036,.486);
   }
+  // The return turn faces this acoustic panel before the exit comes
+  // into view. A low, continuous brass rail leads around the jamb.
+  box(0x472c40,-1.02,4.051,36.082,.022,2.422,.886);
+  for(const z of [35.76,35.922,36.084,36.246,36.408])
+    box(0x704053,-1.041,4.085,z,.021,2.123,.062);
+  box(brass,-1.061,3.534,36.096,.022,.033,.98);
+  box(brass,-1.353,3.534,36.543,.598,.033,.027);
+  for(const d of [-1,1])box(light,-1.061,4.149+d*.071,36.177,.022,.035,.213,d*.738);
+  // An amber reveal stays in sight as visitors turn out of the booth.
+  for(const x of [-2.719,-1.666]){
+    box(brass,x,3.636,36.651,.039,2.112,.128);
+    box(light,x,3.635,36.724,.021,2.031,.018);
+    box(light,x,3.635,36.574,.021,2.031,.018);
+  }
+  box(0x96573d,-2.192,2.564,36.612,1.041,.017,.428);
   rampSign(s,'影 廳',-2.184,4.772,36.714,1.045);
   sign('出口',-2.142,4.796,36.544,.709,.242,Math.PI,'#145548');
   box(ink,-2.207,5.253,36.621,1.153,1.048,.122);

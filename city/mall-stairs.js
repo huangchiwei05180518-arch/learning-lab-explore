@@ -13,6 +13,12 @@ export function stairFloorAt(x,z){
  if(!inLane(x)||z<bottom||z>=top)return null;
  return Math.min(steps,Math.floor((z-bottom)/tread)+1)*riser;
 }
+// Feet retain the exact tread for collision and resume. The eye follows
+// its continuous pitch line so a 17 cm riser does not jerk the window.
+export function stairEyeLevel(x,z,y){
+ const h=stairFloorAt(x,z);
+ return h!==null&&Math.abs(h-y)<eps?level*(z-bottom)/(top-bottom):y;
+}
 export const stairTreads=Object.freeze(Array.from({length:steps},(_,i)=>
  Object.freeze({near:bottom+i*tread,far:bottom+(i+1)*tread,y:riser*(i+1)})));
 export const upperProps=Object.freeze([...deckRails,...liftWalls,...theatreWalls,

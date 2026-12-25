@@ -351,7 +351,15 @@ export function createBlocks({scene,software,equipment,refresh,measure=()=>0,con
     if(room&&place.mode==='walk'&&!place.room&&!place.flying&&(room.contains(place)||rec.previewRoom))return room;
   }
   function syncInterior(rec,place){
-    const room=entered(rec,place);
+    // The sports entrance is an open sight line. Prepare the court before
+    // crossing its sill, but don't enable inside controls or a loading
+    // overlay in the street. Keep a metre of hysteresis for a turn back.
+    let room=entered(rec,place);
+    if(!room&&rec.site===gym&&place.mode==='walk'&&!place.flying&&!place.room&&
+        gym.within(place.x,place.z,gym.lane)){
+      const [,z]=gym.local(place.x,place.z);
+      if(z<gym.footprint[3]+(rec.child?7:6))room=rec.program.interior;
+    }
     if(!room){
       if(rec.child)discard(rec.child);
       return;
