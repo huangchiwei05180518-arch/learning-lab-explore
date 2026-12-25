@@ -1274,3 +1274,32 @@ body:has(.scene.scene-expanded){overflow:hidden}
   .city-title .island-intro{font-size:13px}
   .island-intro [data-itinerary]::before{display:none}
 }
+
+/* A folded key on the existing map; no extra control over the street. */
+#learning-lights{background:#18363d;color:#f8fbec;border-radius:10px;margin:0 0 12px;padding:0 10px}
+#learning-lights summary{min-height:44px;cursor:pointer;font-size:14px;color:#ffe3a5}
+#learning-lights p{font-size:13px;line-height:1.53;margin:0 0 8px}
+#learning-lights>div{display:grid;gap:5px;padding-bottom:9px}
+#learning-lights button{
+  display:grid;grid-template-columns:auto 1fr auto;text-align:left;align-items:center;
+  padding:7px 10px;column-gap:8px;row-gap:1px;border:1px solid #86a2a2;
+  border-radius:8px;background:#274b52;color:#fff;line-height:1.45;font-size:14px
+}
+#learning-lights button:is(:hover,:focus-visible){background:#35636b;border-color:#fff8be}
+#learning-lights button small{grid-column:2/-1;color:#dcefea;font-size:13px}
+#learning-lights button span{font-variant-numeric:tabular-nums;color:#fff9d3}
+#learning-lights button::before{grid-row:1/3}
+#learning-lights button::before,#city-map-content [data-lamp]::after,#nearby-map[data-lamp] span::before{
+  content:'';box-sizing:border-box;display:inline-block;width:12px;height:12px;vertical-align:middle;
+  background:#203942;border:2px solid #92b3b8;border-radius:50%;margin-block:-2px 1px
+}
+#city-map-content [data-lamp]::after{margin-left:5px}
+#nearby-map[data-lamp] span::before{margin-right:4px}
+#learning-lights [data-lamp="1"]::before,#city-map-content [data-lamp="1"]::after,#nearby-map[data-lamp="1"] span::before{
+  background:linear-gradient(90deg,#ffce6d 50%,#17323e 50%);border-color:#cf9135
+}
+#learning-lights [data-lamp="2"]::before,#city-map-content [data-lamp="2"]::after,#nearby-map[data-lamp="2"] span::before{
+  background:#ffe799;border-color:#b77318;box-shadow:0 0 6px #ffcd5ba8
+}
+#learning-lights [data-lamp="2"]{border-color:#ffcd69}
+#learning-lights [data-lamp="2"] small{color:#ffe79e}

@@ -1072,6 +1072,7 @@ export async function startWalk(canvas, onChange, onLost, {stage,cards=new Map()
         islandLine.moving()||shuttle.riding()||sportsFlight||shotStart!==null))frame=requestAnimationFrame(tick);
   }
   window.addEventListener('island-display',refresh);
+  window.addEventListener('island-learned',refresh);
   function refresh(){dirty=true;if(!frame && !paused && !disposed)frame=requestAnimationFrame(tick);}
   function resize(){
     if(disposed)return;
@@ -1233,6 +1234,8 @@ export async function startWalk(canvas, onChange, onLost, {stage,cards=new Map()
   }
   const observer=new ResizeObserver(resize);observer.observe(viewer);
   canvas.addEventListener('webglcontextlost',e=>{
+    window.removeEventListener('island-learned',refresh);
+    for(const sign of placards)if(sign.userData.architecture==='learning-rail')sign.geometry.dispose();
     e.preventDefault();skyTags.hide();closeInspection();disposed=true;observer.disconnect();cancelAnimationFrame(frame);stop();equipment.reset();visit.sync(false);releaseLab();blocks.close();if(loading)loading.hidden=true;onLost(state());renderer.dispose?.();
   },{once:true});
   // Keep the small numeric run, never meshes from an unmounted lab.

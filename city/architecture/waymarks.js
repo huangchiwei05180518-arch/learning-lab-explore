@@ -1,5 +1,6 @@
 import * as T from '../../vendor/three.module.js';
 import {landmarks} from '../landmarks.js';
+import {entranceRail} from './learning-rail.js?v=1';
 
 // Only the walking camera filters this layer. Floor plans, equipment
 // labels and route cues always remain on layer zero.
@@ -64,7 +65,12 @@ function lettering(){
 export function addWaymarks(list,owner,lod='far'){
   if(typeof document==='undefined')return;
   const plaza=owner==='plaza',detail=lod==='near';
-  const group=landmarks.filter(d=>d.owner===owner&&(!detail||near[d.id]));
+  const facades=landmarks.filter(d=>d.owner===owner&&d.mount);
+  for(const d of facades){
+    const lamp=entranceRail(d,lod);
+    if(lamp){lamp.layers.set(signLayer);list.push(lamp);}
+  }
+  const group=facades.filter(d=>!detail||near[d.id]);
   if(!group.length)return;
   const {width,height,tiles,material}=sheet??=lettering();
   const positions=[],colors=[],uv=[],index=[];

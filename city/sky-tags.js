@@ -1,3 +1,4 @@
+import {edition,lights,lightDirectory} from './learning-lights.js?v=1';
 import {projectPin} from './path-hud.js';
 import {landmarks,buildingById,emblem} from './landmarks.js';
 
@@ -69,6 +70,7 @@ export function screened(eye,mark,others){
 // The directory keeps the exact same controls, IDs and visit text, including
 // the cinema inside the mall. Nothing here adds a navigation destination.
 export function decorateMap(){
+  lightDirectory(document.getElementById('city-map-content'));
   for(const el of document.querySelectorAll('#city-map-content [data-place-id],#markers [data-go]')){
     const d=buildingById.get(el.dataset.placeId||el.dataset.go);
     if(!d||el.querySelector('svg'))continue;
@@ -139,7 +141,7 @@ function vicinity(viewer,refresh){
     used.push([w-bw-20,top,w,top+bh+23]);
     if(platform)used.push([w/2-132,h*.20,w/2+132,h*.44]);
     const angle=Math.round(-p.yaw*180/Math.PI);
-    const key=[expanded,short,counter,focus.id,Math.round(p.x*4),Math.round(p.z*4)].join('/');
+    const key=[edition,expanded,short,counter,focus.id,Math.round(p.x*4),Math.round(p.z*4)].join('/');
     const width=expanded?252:140,height=expanded?148:78;
     const cx=width/2,cy=height/2;
     if(heading!==angle||key!==signature){
@@ -154,7 +156,11 @@ function vicinity(viewer,refresh){
     map.toggleAttribute('data-counter',counter);
     put(name,focus.name);
     map.dataset.id=focus.id;
-    map.setAttribute('aria-label',(expanded?'收合':'展開')+'附近地圖，'+focus.name);
+    const local=lights.buildings.get(focus.id);
+    if(local)map.dataset.lamp=local.level;
+    else delete map.dataset.lamp;
+    map.setAttribute('aria-label',(expanded?'收合':'展開')+'附近地圖，'+focus.name+
+      (local?'，入口燈'+local.label+'，'+local.progress:''));
     if(short&&!expanded&&!counter)return;
     const scale=Math.min(expanded?3.82:2.05,
       (cx-(expanded?21:7))/(Math.abs(focus.x-p.x)+2),
@@ -173,7 +179,17 @@ function vicinity(viewer,refresh){
       rect.removeAttribute('display');
       rect.setAttribute('x',a);rect.setAttribute('y',b);
       rect.setAttribute('width',Math.max(3,right-a));rect.setAttribute('height',Math.max(3,bottom-b));
-      rect.setAttribute('fill',d===focus?'#ffd18b':'#447178');
+      const signal=lights.buildings.get(d.id);
+      const fill=signal?['#223e4c','#b17c34','#ffd679'][signal.level]:'#447178';
+      rect.setAttribute('fill',signal?fill:d===focus?'#ffd18b':fill);
+      rect.setAttribute('stroke',d===focus?'#fff':signal?.level?'#ffe887':'#a8d6d8');
+      rect.setAttribute('stroke-width',d===focus?2:.7);
+      if(signal){
+        rect.dataset.lamp=signal.level;
+        rect.dataset.building=d.id;
+        if(signal.level===1)rect.setAttribute('stroke-dasharray','3 1.5');
+        else rect.removeAttribute('stroke-dasharray');
+      }
       if(!expanded)continue;
       const x=(Math.max(0,a)+Math.min(width,right))/2;
       const y=(Math.max(0,b)+Math.min(height,bottom))/2;

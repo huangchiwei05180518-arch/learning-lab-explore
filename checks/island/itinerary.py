@@ -150,8 +150,18 @@ def visit(browser,url,args,width):
         assert '行程 0 / 2' in snap('museum')['entry']
         measure('museum')
         press(p,'#near-action')
+        # The dialog focuses Close while its 3D viewer is loading.
+        # Sending Enter before the trace control is visible would close it.
+        trace='#exhibit[open] .ribbon-trace-action'
+        p.locator(trace+':visible').wait_for()
         for i,match in enumerate(['相對側','回到起點']):
-            press(p,'.ribbon-trace-action')
+            p.locator(trace+':not([aria-disabled=true])').wait_for()
+            if touch:
+                press(p,trace)
+            else:
+                p.locator(trace).focus()
+                assert p.locator(trace+':focus').count()==1
+                p.keyboard.press('Enter')
             p.wait_for_function("s=>document.querySelector('.ribbon-trace-status').innerText.includes(s)",arg=match)
             if not i:assert '行程 0 / 2' in snap('half')['entry']
         p.locator('.lesson-transfer[data-goal=power-hall]:visible').wait_for()
