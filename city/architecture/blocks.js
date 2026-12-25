@@ -398,7 +398,7 @@ export function createBlocks({scene,software,equipment,refresh,measure=()=>0,con
     }
     return best;
   }
-  function update(place,inside,camera,vehicle='',inspection=null){
+  function update(place,inside,camera,vehicle='',inspection=null,overhead=false){
     const eye=place.mode==='overview'?{x:0,z:0}:place;
     const desired=blocks.map(block=>({block,d:distance(eye,block)}));
     // In transit retain the loaded vehicle rather than streaming all
@@ -413,7 +413,7 @@ export function createBlocks({scene,software,equipment,refresh,measure=()=>0,con
     for(const {block,d} of desired){
       let rec=active.get(block.id);
       const near=owner===block.id;
-      const far=!place.room&&block.preview&&d<(place.flying?67:45);
+      const far=!place.room&&block.preview&&d<(place.flying?67:overhead?46:45);
       let visible=!inside||inside===block.id||(inside==='cinema'&&block.id==='mall');
       if(rec&&!near&&(rec.requested||!far)){discard(rec);rec=null;}
       if(!near&&!far)continue;

@@ -8,7 +8,7 @@
   <meta name="description" content="從中央廣場走進實驗樓、美術館、博物館、教學醫院和臺灣生態步道，也能從觀月台飛往太陽系。">
   <link rel="stylesheet" href="quantum.css">
   <link rel="stylesheet" href="article-card-return.css">
-  <link rel="stylesheet" href="city/city.min.css?v=island-photo-1">
+  <link rel="stylesheet" href="city/city.min.css?v=island-overlook-1">
   <link rel="stylesheet" href="city/overlay.css?v=city-wafer-overlay-1">
   <link rel="stylesheet" href="city/wafer-line.css?v=city-wafer-line-1-probe-compact-1">
   <link rel="stylesheet" href="city/wafer-line-expose.css?v=wafer-prediction-2">
@@ -77,7 +77,7 @@
       "./city/architecture/shell.js":"./city/architecture/shell.min.js?v=island-arcade-1",
       "./city/architecture/plaza-forms.js":"./city/architecture/plaza-forms.min.js?v=island-foyer-2",
       "./city/architecture/street-forms.js":"./city/architecture/street-forms.min.js?v=island-arcade-2",
-      "./city/architecture/blocks.js":"./city/architecture/blocks.min.js?v=island-games-1",
+      "./city/architecture/blocks.js":"./city/architecture/blocks.min.js?v=island-overlook-1",
       "./city/architecture/museum-layout.js":"./city/architecture/museum-layout.js?v=island-museum-2",
       "./city/architecture/museum-interior.js":"./city/architecture/museum-interior.js?v=island-museum-1",
       "./city/architecture/museum-objects.js":"./city/architecture/museum-objects.js?v=island-museum-2",
@@ -136,7 +136,7 @@
       "./city/rail-note.js":"./city/rail-note.js?v=island-rail-note-1",
       "./city/architecture/rail-hall.js":"./city/architecture/rail-hall.js?v=island-rail-note-1",
       "./city/station-line.js":"./city/station-line.js?v=island-rail-note-1",
-      "./city/walk.js?v=island-streets-1":"./city/walk.min.js?v=island-photo-1",
+      "./city/walk.js?v=island-streets-1":"./city/walk.min.js?v=island-overlook-1",
       "./city/world.js?v=island-streets-1":"./city/world.min.js?v=island-foyer-2",
       "./city/world.js?v=ribbon-edge-1":"./city/world.min.js?v=island-foyer-2"
     },"scopes":{"./city/flight/":{
@@ -153,7 +153,7 @@
   <script src="content-route-data.js" defer></script><script src="article-card-return.js" defer></script>
   <script src="experiment-search-return.js?v=island-station-1" defer></script>
   <link rel="stylesheet" href="city/first-route.css">
-  <script type="module" src="city/city.js?v=island-photo-1"></script>
+  <script type="module" src="city/city.js?v=island-overlook-1"></script>
   <link rel="stylesheet" href="city/power/embed/city-station.css?v=city-power-compact-1">
   <link rel="stylesheet" href="city/shadow/embed.css?v=city-museum-shadow-1-short-1">
   <link rel="stylesheet" href="city/island-handoff.css">
@@ -378,6 +378,7 @@
         <header class="city-drawer-head"><h2 id="city-map-title">島嶼地圖</h2><button type="button" data-passport aria-haspopup="dialog">學習護照</button><button type="button" data-display aria-label="顯示設定" aria-haspopup="dialog">顯示</button><button id="city-map-close" type="button" aria-label="關閉地圖">關閉</button></header>
         <div class="island-map-tools">
           <button type="button" data-itinerary aria-haspopup="dialog">排行程 · 依主題算時間</button>
+          <button type="button" id="open-overlook" aria-haspopup="dialog" hidden>鳥瞰</button>
           <button type="button" data-field-camera aria-haspopup="dialog" aria-keyshortcuts="P" title="拍下眼前的島嶼（P）">拍照</button>
         </div>
         <div id="city-map-content"></div>

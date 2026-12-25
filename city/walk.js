@@ -504,7 +504,7 @@ export async function startWalk(canvas, onChange, onLost, {stage,cards=new Map()
       (fire.within(place.x,place.z,fire.footprint,-.166)||mall.within(place.x,place.z,mall.enclosure)||civic.within(place.x,place.z,civic.enclosure));
     campus.visible=car.visible=!inside&&!streetRoom;
     trails.visible=inside==='metro'||campus.visible;
-    const revision=blocks.update(place,inside,camera,metro.busy()?metroLine.id:shuttle.aboard()?busLine.id:islandLine.busy()?stationSite.id:'',inspection);
+    const revision=blocks.update(place,inside,camera,metro.busy()?metroLine.id:shuttle.aboard()?busLine.id:islandLine.busy()?stationSite.id:'',inspection,!!streetMap);
     const nearby=inside?[]:districts.filter(district=>!streamedPlaces.has(district.id)&&(overviewMode
       ?Math.hypot(district.x,district.z)<37
       :Math.hypot(district.x-place.x,district.z-place.z)<(place.flying?52:30)));
@@ -588,7 +588,12 @@ export async function startWalk(canvas, onChange, onLost, {stage,cards=new Map()
       }
       camera.rotation.set(pitch,place.yaw,0,'YXZ');
     }
+    if(streetMap){
+      streetMap.draw(camera,performance.now());
+      camera.far=Math.max(300,camera.position.y*1.6);
+    }else camera.far=300;
     camera.updateProjectionMatrix();camera.updateMatrixWorld();
+    streetMap?.locate(camera);
   }
   function state(status){
     const hall=place.flying?'plaza':hallAt(place.x,place.z,place.room);
@@ -704,7 +709,7 @@ export async function startWalk(canvas, onChange, onLost, {stage,cards=new Map()
        spaceCentre.within(x,z,spaceCentre.hall)||oceanDepth(x,camera.position.y,z))return false;
     return ![school,library,fire,civic,clinic].some(s=>s.within(x,z));
   }
-  let routeFrame;
+  let routeFrame,streetMap;
   const projectTarget=(x,y,z)=>projected.set(x,y,z).project(camera);
   // Time spent studying a street or room counts before opening a photo.
   // No extra animation loop. Looking around in place is fine. Relocating,
@@ -792,11 +797,12 @@ export async function startWalk(canvas, onChange, onLost, {stage,cards=new Map()
       scene.background.copy(air);scene.fog.color.copy(airFog);scene.fog.density=.006;
       sun.intensity=2.65;
     }
+    if(streetMap)scene.fog.density*=Math.min(1,43/Math.max(1,camera.position.y));
     // Refresh the shadow pass for a retained full-quality frame even with
     // a guide open, or WebKit can clear the street and leave only the sky.
     // Still reuse shadows in transit and during low-resolution walks.
     if(context)renderer.shadowMap.autoUpdate=!sun.shadow.map||
-      (!inTransit()&&(keepFrame||!guide||guide.hidden)&&!(reduced&&(keys.size||visit.moving)));
+      (!streetMap?.moving()&&!inTransit()&&(keepFrame||!guide||guide.hidden)&&!(reduced&&(keys.size||visit.moving)));
     if(night){
       // Other views can use the same materials. Never leave a telescope
       // or an experiment tinted after the visitor switches cameras.
@@ -1058,6 +1064,7 @@ export async function startWalk(canvas, onChange, onLost, {stage,cards=new Map()
     frame=0;if(paused||disposed||document.hidden)return;
     if(clock.skip(time)){frame=requestAnimationFrame(tick);return;}
     const elapsed=Math.min((time-(lastTime||time-16))/1000,.25);
+    if(streetMap?.moving())dirty=true;
     const previousAngle=islandLine.angle;
     for(const line of [metro,islandLine])if(line.step(elapsed)){
       if(line.busy()){
@@ -1100,7 +1107,7 @@ export async function startWalk(canvas, onChange, onLost, {stage,cards=new Map()
     // controls, collision and camera aspect never resize. Stop at full detail.
     let resized=resizePending;
     if(context){
-      const motion=!labView&&(visit.moving||keys.size>0||equipment.riding||metro.moving()||islandLine.moving()||shuttle.riding());
+      const motion=!labView&&(streetMap?.moving()||visit.moving||keys.size>0||equipment.riding||metro.moving()||islandLine.moving()||shuttle.riding());
       if(!motion)slowFrames=0;
       else if(elapsed>.038)slowFrames=Math.min(4,slowFrames+1);
       else if(!reduced)slowFrames=Math.max(0,slowFrames-1);
@@ -1118,7 +1125,7 @@ export async function startWalk(canvas, onChange, onLost, {stage,cards=new Map()
       // at a new size. Present once more at that size before going idle.
       if(context&&resized)refresh();
     }
-    if(!frame&&(equipment.moving||visit.moving||keys.size||visualLift!==place.lift||metro.moving()||
+    if(!frame&&(streetMap?.moving()||equipment.moving||visit.moving||keys.size||visualLift!==place.lift||metro.moving()||
         islandLine.moving()||shuttle.riding()||sportsFlight||shotStart!==null))frame=requestAnimationFrame(tick);
   }
   window.addEventListener('island-display',refresh);
@@ -1373,7 +1380,13 @@ export async function startWalk(canvas, onChange, onLost, {stage,cards=new Map()
   function cancelSportsShot(input){
     if(shotStart!==null&&input===shotInput){clearSports();notify();refresh();}
   }
-  return {go,state,showRoute(fn){routeFrame=fn;refresh();},inspectBuilding,beginSportsShot,releaseSportsShot,cancelSportsShot,operateSports(){
+  return {go,state,
+    streetMap(controller){
+      if(controller&&(disposed||paused||place.mode!=='overview'))return false;
+      streetMap=controller;
+      stop();refresh();return true;
+    },
+    showRoute(fn){routeFrame=fn;refresh();},inspectBuilding,beginSportsShot,releaseSportsShot,cancelSportsShot,operateSports(){
       if(!sportsUsable())return false;
       const action=sportsAction(place.x,place.z,place.elevation);
       if(action==='basket')return false;

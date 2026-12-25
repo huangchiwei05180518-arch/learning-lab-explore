@@ -1264,7 +1264,7 @@ body:has(.scene.scene-expanded){overflow:hidden}
 .city-page [data-itinerary]::before{content:'＋';margin-right:3px}
 .city-page [data-itinerary][aria-busy]::before{content:'…'}
 .island-intro:has(#island-startup:not([hidden])) [data-itinerary]{visibility:hidden}
-.island-map-tools{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px;margin-bottom:10px}
+.island-map-tools{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:6px;margin-bottom:10px}
 #city-map [data-itinerary]{width:100%;white-space:normal;line-height:1.42;padding-inline:5px}
 .city-drawer [data-field-camera]{display:inline-flex;align-items:center;justify-content:center;gap:4px;font-size:14px;padding:6px 8px;min-height:44px;color:#13493f;background:#e3f0e7;border:1px solid #7ea496;border-radius:10px;white-space:nowrap}
 .city-drawer [data-field-camera]::before{content:'';border:2px solid currentColor;border-radius:3px;width:16px;height:11px;background:radial-gradient(circle,transparent 2px,currentColor 2.5px 3.5px,transparent 4px);box-shadow:-3px -5px 0 -3px currentColor}
@@ -1310,3 +1310,6 @@ body:has(.scene.scene-expanded){overflow:hidden}
 }
 #learning-lights [data-lamp="2"]{border-color:#ffcd69}
 #learning-lights [data-lamp="2"] small{color:#ffe79e}
+#city-map #open-overlook{min-width:48px;min-height:44px;line-height:1.2;max-width:5.1em;padding:5px 7px;font-size:14px;background:#164d4b;color:#fffdf4}
+#city-map #open-overlook:hover{background:#0e3836}
+#viewer[data-overlook]>:not(#world,.street-map){visibility:hidden!important}

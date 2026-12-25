@@ -58,7 +58,7 @@ export function openItinerary(options,refresh,loadPassport){
         <button type="button" data-pick="none">清空</button>
       </div>
       <section class="plan-list" aria-label="勾選主題"></section>
-      <p class="plan-explain">新手三站沿用入口估時。太空線每項抓 2 分，進太空站另留 3 分登艙和停靠。估時不含自由走動。行程保留至重整，護照照常記錄。</p>
+      <p class="plan-explain">新手三站沿用入口估時。太空線每項抓 2 分，進太空站另留 3 分登艙和停靠。估時不含自由走動。套用後可從廣場的「地圖」開啟「鳥瞰」，飛到下一項。行程保留至重整，護照照常記錄。</p>
     </div>
     <footer>
       <div class="plan-status" role="status" aria-live="polite" aria-atomic="true">

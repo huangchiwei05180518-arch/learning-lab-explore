@@ -154,7 +154,7 @@ function optional(load,file){
   return ()=>promise??=(failed?import(new URL(file+'?retry='+Date.now(),import.meta.url).href):load())
     .catch(error=>{promise=null;failed=true;throw error;});
 }
-const plannerModule=optional(()=>import('./itinerary.js?v=island-itinerary-1'),'./itinerary.js');
+const plannerModule=optional(()=>import('./itinerary.js?v=island-overlook-1'),'./itinerary.js');
 const passportModule=optional(()=>import('./passport.js'),'./passport.js');
 function passportOptions(){
   return {engine,expansion,visitPlace,state,afterLanding(fn){
@@ -244,6 +244,32 @@ expansion.syncOnStudyChange(()=>showState(state));
 
 // Keep the street free of additional floating controls. All pixels come
 // from the island renderer, never from the device camera or screen.
+const overheadModule=optional(()=>import('./overlook.js?v=1'),'./overlook.js');
+const aerial=$('open-overlook');
+let exitOverlook;
+aerial.onclick=async()=>{
+  if(openingTool||exitOverlook)return;
+  const at=location.href;
+  openingTool=true;
+  aerial.setAttribute('aria-busy','true');
+  const label=aerial.textContent;
+  aerial.textContent='準備中';
+  try{
+    const {openOverlook}=await overheadModule();
+    if(!engine||!canPhotograph()||location.href!==at||aerial.hidden||$('city-map').hidden)return;
+    expansion.closeMenu(true);
+    if(state.mode!=='overview')visitPlace('plaza',true);
+    fitWalk();
+    exitOverlook=openOverlook(viewer,passportOptions,passportModule,()=>{exitOverlook=null;});
+  }catch(error){
+    aerial.textContent='重試鳥瞰';
+    console.warn(error);
+  }finally{
+    if(aerial.textContent==='準備中')aerial.textContent=state.mode==='overview'?'鳥瞰':label;
+    aerial.removeAttribute('aria-busy');
+    openingTool=false;
+  }
+};
 const fieldModule=optional(()=>import('./field-camera.js?v=1'),'./field-camera.js');
 const fieldButton=document.querySelector('#city-map [data-field-camera]');
 $('city-place-controls').append(fieldButton.cloneNode(true));
@@ -408,6 +434,8 @@ function showState(next){
   railLive.hidden=!transitNote;
   railControls.hidden=railButton.hidden&&railLive.hidden&&directionButton.hidden;
   const room=rooms[state.hall],overview=state.mode==='overview';
+  aerial.hidden=focused||!engine||!!aboard||!!cameraMode||!!next.arriving||!!expansion.active;
+  if(!aerial.hasAttribute('aria-busy'))aerial.textContent=overview?'鳥瞰':'回廣場鳥瞰';
   // The market shares an observation source with the clothing shop, but
   // owns its map entry. Use the arrival, never the URL or a passing vehicle.
   const atMarket=next.marketSite||next.court||next.market==='hub'||next.market==='entry';
@@ -593,6 +621,7 @@ window.addEventListener('popstate',()=>{
 });
 function go(id,fromDirectory=false){
   if(state.rail?.aboard||state.shuttle?.aboard)return;
+  exitOverlook?.();
   whenReady=null;interacted=true;queuedPhysics=false;
   expansion.closeMenu?.();
   expansion.leave();
@@ -1071,6 +1100,7 @@ dialog.addEventListener('click',e=>{
   const r=dialog.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dialog.close();
 });
 function lose3D(previous){
+  exitOverlook?.();
   $('street-load').hidden=true;canvas.removeAttribute('aria-busy');
   engine=null;if(cameraMode)exitLab(false);canvas.hidden=true;poster.hidden=false;
   if(previous.shuttle?.aboard){
