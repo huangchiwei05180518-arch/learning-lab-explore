@@ -40,3 +40,27 @@ body.pond-mag-page #pond-bird-diagram h1,body.pond-mag-page #pond-bird-diagram h
 .pond-bird-diagram :is(a,button):focus-visible{outline:3px solid #ba533a;outline-offset:2px}
 @media(max-width:760px){body.pond-mag-page .article-header{display:flex;flex-wrap:nowrap;justify-content:space-between;align-items:center;min-height:52px;padding:4px 10px;gap:5px}body.pond-mag-page .article-header .article-brand{font-size:.78rem;white-space:nowrap;min-height:44px;display:flex;align-items:center}body.pond-mag-page .article-header nav{display:flex;align-items:center;flex-wrap:wrap;justify-content:flex-end;gap:0 6px;min-width:0}body.pond-mag-page .article-header nav a{font-size:.72rem;white-space:nowrap;min-height:44px;display:flex;align-items:center;padding:0}body.pond-mag-page main.article-flow{width:calc(100% - 20px)}body.pond-mag-page:has(#pond-original[open]) main.article-flow{width:calc(100% - 28px)}body.pond-mag-page .pond-bird-diagram{padding:12px}.pond-bird-diagram h1{font-size:clamp(1.7rem,7.2vw,1.95rem)}.pond-bird-diagram .pb-lead{font-size:.97rem;margin-bottom:12px}.pond-bird-diagram .pb-pair{grid-template-columns:1fr;gap:15px}.pond-bird-diagram .pb-current{margin:8px 0 11px;padding:8px 10px;font-size:.94rem}.pond-bird-diagram .pb-card h2{font-size:1.05rem}.pond-bird-diagram .pb-caption{font-size:.94rem}.pond-bird-diagram .pb-controls button{font-size:.91rem}.pond-bird-diagram .pb-note{margin-top:14px}}
 @media(prefers-reduced-motion:reduce){.pond-bird-diagram *{animation:none!important;transition:none!important}}
+/* Keep legacy ID as a plain container, no duplicate textbook. */
+body.pond-mag-page #pond-original{display:block;width:100%;max-width:none;margin:0}
+body.pond-mag-page #pond-bird-diagram .story-section{max-width:none;width:100%;box-sizing:border-box;min-width:0;margin:0;padding:0;background:transparent;color:inherit;border:0;border-radius:0;box-shadow:none;scroll-margin-top:76px}
+body.pond-mag-page #pond-bird-diagram .pb-extra{margin:16px 0 0;padding:12px 0 0;border-top:1px solid #b9b5a5}
+body.pond-mag-page #pond-bird-diagram #sources{margin:18px 0 0;padding:15px 0 0;border-top:1px solid #b9b5a5;overflow-wrap:anywhere}
+body.pond-mag-page #pond-bird-diagram #sources ul{padding-inline-start:1.4em}
+body.pond-mag-page #pond-bird-diagram .pb-location-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:start}
+body.pond-mag-page #pond-bird-diagram .pb-location-grid figure{min-width:0;margin:0;overflow-wrap:anywhere}
+body.pond-mag-page #pond-bird-diagram .pb-location-grid img{display:block;width:100%;height:auto;min-height:54px;object-fit:contain;margin:0;background:#dce4de;border-radius:4px}
+body.pond-mag-page #pond-bird-diagram .pb-location-grid figcaption{color:#405a5a;line-height:1.55;font-size:.9rem;margin:6px 0 0}
+body.pond-mag-page #pond-bird-diagram .pb-term{margin:4px 0;font-size:.9rem}
+body.pond-mag-page #pond-bird-diagram .pb-observations{margin-top:16px}
+body.pond-mag-page #pond-bird-diagram .pb-observations :is(details,summary),body.pond-mag-page #pond-bird-diagram .pb-location :is(details,summary){color:#193c42;background:#f3f0e5;border-color:#b9b5a5}
+body.pond-mag-page:has(#pond-original:not([open])) #pond-bird-diagram [data-article-toc-sidebar],body.pond-mag-page:has(#pond-original:not([open])) #pond-bird-diagram .article-toc{display:block!important;position:static;width:auto;max-width:100%;margin:0 0 12px;color:#193c42;background:#f3f0e5;border-color:#b9b5a5}
+body.pond-mag-page #pond-bird-diagram .article-toc nav{padding:0 10px}
+body.pond-mag-page #pond-bird-diagram .article-toc summary{color:#193c42;cursor:pointer}
+body.pond-mag-page #pond-bird-diagram .article-toc a{color:#235b66}
+@media(min-width:761px){body.pond-mag-page #pond-bird-diagram .article-toc nav ol{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px 12px;padding:4px 0}body.pond-mag-page #pond-bird-diagram .article-toc nav li{margin:0;min-width:0;overflow-wrap:anywhere}body.pond-mag-page #pond-bird-diagram .article-toc nav ol a{min-height:36px;display:flex;align-items:center}}
+@media(max-width:760px){body.pond-mag-page #pond-bird-diagram .pb-location-grid{grid-template-columns:minmax(0,1fr)}}
+
+/* Original context and vertical detail photographed at distinct ratios: no cropping, no dead column. */
+@media(min-width:761px){body.pond-mag-page #pond-bird-diagram .pb-location-grid{width:min(100%,850px);margin-inline:auto;grid-template-columns:minmax(0,1.5fr) minmax(0,.667fr)}}
+@media(max-width:760px){body.pond-mag-page #pond-bird-diagram .pb-location-grid figure:nth-child(2) img{max-height:360px;width:100%;object-fit:contain}}
+body.pond-mag-page #pond-bird-diagram .pb-location-grid .pilot-photo-error{min-height:100px;padding:.7rem;border-color:#b9b5a5;color:#234555;background:#eae8dd;}
