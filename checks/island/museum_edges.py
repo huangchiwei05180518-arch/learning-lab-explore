@@ -45,6 +45,7 @@ def run(browser,url,width,out,version,case,room='museum'):
         p.wait_for_load_state('networkidle')
         asset='press-rig.mjs' if case=='rig' else 'museum-objects.js'
         if room=='art-gallery':asset='art-interior.js' if case=='rig' else 'art-objects.js'
+        if room=='physics':asset='quantum-interior.js' if case=='rig' else 'quantum-objects.js'
         p.route('**/'+asset+'*',intercept)
         view(p)
         push(p,f'#markers [data-go="{room}"]')
@@ -75,7 +76,12 @@ def run(browser,url,width,out,version,case,room='museum'):
             assert len(errors)==1 and 'net::ERR_FAILED' in errors[0],errors
             result['expectedAbort']=errors.pop()
             push(p,'#near-action')
-            p.locator('#city-shadow-distance' if room=='art-gallery' else '.ribbon-trace-action').wait_for()
+            if room=='physics':
+                p.locator('#exhibit[open]').wait_for()
+                assert '3D 未載入' in p.locator('#exhibit-title').inner_text()
+                assert p.locator('#exhibit-body [data-city-article]').count()>=1
+            else:
+                p.locator('#city-shadow-distance' if room=='art-gallery' else '.ribbon-trace-action').wait_for()
             snap('reader')
             push(p,'#close-exhibit')
             push(p,'#street-load button')
@@ -107,7 +113,7 @@ if __name__=='__main__':
     ap.add_argument('--version')
     ap.add_argument('--width',type=int,default=390)
     ap.add_argument('--url')
-    ap.add_argument('--room',choices=['museum','art-gallery'],default='museum')
+    ap.add_argument('--room',choices=['museum','art-gallery','physics'],default='museum')
     ap.add_argument('--cases',nargs='+',choices=['late','retry','rig'],default=['late','retry','rig'])
     args=ap.parse_args()
     flags=['--enable-unsafe-swiftshader','--use-angle=swiftshader','--disable-dev-shm-usage']

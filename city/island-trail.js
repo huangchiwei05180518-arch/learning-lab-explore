@@ -18,6 +18,25 @@ const style=`
 #viewer>.lesson-trail[data-action] strong{display:inline;margin-right:5px}
 #viewer>.lesson-trail[data-action] .trail-map{display:none}
 #viewer>.lesson-trail[data-action] .trail-leg{display:inline;margin-left:5px}
+#viewer.museum-tour:has(#building-visit:not([hidden]))>.lesson-trail[data-action]{
+  max-width:calc(100% - 119px);padding:4px 6px
+}
+@media(max-width:435px),(min-width:500px) and (max-height:460px){
+  #viewer.museum-tour>.lesson-trail[data-action] strong{
+    position:absolute;clip-path:inset(50%);white-space:nowrap;width:1px;height:1px;overflow:hidden
+  }
+}
+@media(min-width:500px) and (max-height:460px){
+  #viewer.museum-tour:has(#building-visit:not([hidden]))>.lesson-trail[data-action]{
+    left:6px;bottom:72px;width:clamp(114px,50% - 171px,236px);line-height:1.21
+  }
+  #viewer.museum-tour:has(#building-visit:not([hidden]))>.lesson-trail[data-action] .trail-leg{
+    display:block;margin:1px 0 0;line-height:1.28
+  }
+}
+@media(max-width:520px){
+  [data-large-hud] #viewer.museum-tour:has(#building-visit:not([hidden]))>.lesson-trail[data-action]{bottom:120px;max-width:calc(100% - 43px)}
+}
 #exhibit[open]:has(.ribbon-trace-action){
   display:grid;grid-template-rows:auto minmax(0,1fr) auto;overflow:hidden
 }
@@ -170,12 +189,17 @@ export function mountTrail(viewer,engine,lesson,state,lab){
     const onGrid=s.power||s.district==='power-hall';
     const here=s.inRoom||(onGrid?'power-hall':actions[s.door]?s.door:null);
     const id=here&&!learned(actions[here])?here:pending[0];
+    // The side rooms have their own reachable devices. The old single-room
+    // arrow could point through a solid partition. Keep the onward distance
+    // after completion, and let the local walk guide the visitor to the desk.
+    const workroom=s.inRoom==='physics';
+    if(workroom&&!lab()&&!s.near&&id===here)return hide();
     const back=learned(actions['power-hall']);
     const street=(back||id==='power-hall')&&remainingStreet(x,z,back);
     if(s.district&&!onGrid&&!street)return hide();
     if(s.inRoom&&here!==id){
       const {start,path}=exteriorLeg(here,id);
-      const compact=!!lab();
+      const compact=!!lab()||workroom;
       card(id,(compact?'':'出館去')+pending[1],compact);
       hud.show(start,path,id==='power-hall'?plaza.concat(hall):plaza,
         [halls[here].x,1.72,.08],project,'出館',speed,false,'出館後');
@@ -209,11 +233,12 @@ export function mountTrail(viewer,engine,lesson,state,lab){
       const [u,v]=halls[id].station;
       const physics=id==='physics';
       const canUse=!!s.near;
-      card(id,(canUse?'':'靠近後，')+(physics?'操作雙縫，發射電子':'近看《迴帶》，沿邊走兩圈'));
+      card(id,(canUse?'':'靠近後，')+(physics?'發射電子':'近看《迴帶》，沿邊走兩圈'),physics&&canUse);
       const end=[u,v+1.7],path=[end];
       if(z<v+1.3)path.unshift([u+(x<u?-2.36:2.36),v+1.7]);
       if(z<v-1.25&&Math.abs(x-u)<2.36)path.unshift([path[0][0],z]);
       hud.show(p,path,[rect([u-5,u+5,-10,0])],[u,1.84,v],project,physics?'雙縫實驗':'迴帶',speed,canUse);
+      if(physics&&canUse)hud.conceal();
       return;
     }
     if(onGrid){

@@ -1,0 +1,247 @@
+// Equipment occupies local fixture bounds, not independent scenes.
+import {openingOffsets} from '../slit-apparatus.js';
+import {labKeys,tallies} from './quantum-layout.js';
+// A paper log and a histogram from the live shot buffers. No re-sampling,
+// extra persistence, inferred particle tracks or second experiment session.
+
+export const columns=36;
+export function countColumns(session,equal){
+  const counts=tallies(session),common=Math.min(...counts);
+  let peak=0;
+  const data=labKeys.map((key,r)=>{
+    const bins=Array(columns).fill(0);
+    const count=equal?common:counts[r];
+    const samples=session?.experiments[key].hits;
+    for(let j=0;j<count;j++){
+      // The detector camera looks along +X. Screen right is +Z, and
+      // the existing detector maps the first sample coordinate to 0.5-x.
+      const index=columns-1-Math.min(columns-1,Math.floor(samples[j][0]*columns));
+      peak=Math.max(peak,++bins[index]);
+    }
+    return bins;
+  });
+  return {counts,common,peak,data};
+}
+
+// One front-facing quad per segment. Change just the upper vertices,
+// so a count of zero occupies no area and release owns the same buffers.
+function digitsLayer(s,purpose,draw,wall=false){
+  s.part({readout:purpose,wall},()=>{
+    const quad=(c,x,y,z,w,h)=>s.face(c,[x,y,z],[x+w,y,z],[x+w,y+h,z],[x,y+h,z]);
+    draw(quad);
+  });
+}
+export const rowY=r=>2.875-r*.901;
+export function bars(s){
+  digitsLayer(s,'plot',quad=>{
+    for(let row=0;row<3;row++){
+      const w=3.55/columns;
+      for(let k=0;k<columns;k++)quad([0xe9cb8a,0x66dace,0xf29874][row],
+        -1.282+k*w,rowY(row)-.284,.229,w*.823,.562);
+    }
+  });
+}
+const segments=[63,6,91,79,102,109,125,7,127,111];
+export const digitY=r=>2.516-r*.594;
+export function display(s,purpose,x,color,wall=false){
+  digitsLayer(s,purpose,quad=>{
+    for(let row=0;row<3;row++)for(let digit=0;digit<4;digit++){
+      const a=x+digit*.242,y=digitY(row);
+      for(const [u,v,w,h] of [
+        [0,.147,.156,.025],[.144,.012,.026,.124],[.144,-.137,.026,.126],[0,-.173,.156,.025],
+        [-.013,-.137,.026,.126],[-.013,.012,.026,.124],[0,-.012,.156,.024]
+      ])quad(color,a+u,y+v,.134,w,h);
+    }
+  },wall);
+}
+export function updateReadout(mesh,values,peak){
+  const {position:p}=mesh.geometry.attributes;
+  const plot=mesh.userData.readout==='plot';
+  const size=4*7;
+  for(let i=0;i<p.count/4;i++){
+    const k=i*4;
+    let height=0;
+    if(plot){
+      height=peak ? .562*values[Math.floor(i/columns)][i%columns]/peak:0;
+    }else{
+      const count=values?.[Math.floor(i/size)];
+      const place=10**(3-Math.floor(i%size/7));
+      // Dashes mean no reading. Leave leading zeroes blank.
+      const mask=count==null?64:count<place&&place>1?0:segments[Math.floor(count/place)%10];
+      const segment=i%7;
+      if(mask&(1<<segment))height=[.025,.124,.126,.025,.126,.124,.024][segment];
+    }
+    const y=p.getY(k)+height;
+    p.setY(k+2,y);p.setY(k+3,y);
+  }
+  p.needsUpdate=true;
+}
+
+
+const dark=0x112638,steel=0x455866,chrome=0x9ebcc1,ink=0x0b323f,teal=0x116f70,
+  ice=0x9ee2d0,gold=0xffc36a,pale=0xf3eee0,oak=0xb26a37,blue=0x237a93;
+const names=['單縫','雙縫','雙縫＋路徑標記'];
+const codes=[gold,ice,0xf38e68];
+const sides=[-1,1];
+function consoleBase(s,w,z,d,col){
+  const b=s.box;
+  b(dark,0,.221,z,w-.435,.25,d-.347);
+  s.soft(steel,0,.535,z,w-.284,.544,d-.142,.096);
+  for(const t of sides){
+    const x=t*(w/2-.444);
+    b(dark,x,.531,z,.408,.449,d-.081);
+    for(let j=0;j<5;j++)b(chrome,x,.358+j*.08,z+d/2-.023,.313,.018,.043);
+    b(col,x-t*.314,.545,z+d/2-.062,.056,.489,.03);
+  }
+  s.soft(dark,0,.762,z,w,.193,d,.076);
+  b(col,0,.796,z+d/2,.942*w,.041,.024);
+  b(0x718391,0,.869,z,w-.128,.042,d-.09);
+}
+function panel(s,width,y,z,h,c){
+  s.soft(ink,0,y,z,width,h,.158,.159);
+  s.soft(c,0,y,z+.083,width-.087,h-.092,.061,.115);
+  s.soft(dark,0,y,z+.137,width-.159,h-.158,.077,.117);
+  for(const d of sides)for(const t of sides){
+    s.oval(chrome,d*(width/2-.143),y+t*(h/2-.158),z+.184,.026,.026,.019);
+  }
+}
+function pushButton(s,x,y,z,color){
+  s.tube(ink,[x,y,z],[x,y+.055,z],.117,.122);
+  s.tube(color,[x,y+.059,z],[x,y+.102,z],.089,.079,14);
+}
+export function apparatus(s){
+  const b=s.box,q=Math.PI/2;
+  // This is the live table. The slit, marked sensors, arrivals and wave
+  // pulse still come exclusively from the island's slit apparatus.
+  consoleBase(s,3.98,0,1.85,ice);
+  for(const d of sides){
+    b(chrome,0,.906,d*.792,3.755,.041,.038);
+    for(let j=-9;j<=9;j++)b(dark,j*.195,.928,d*.791,.012,.008,j%3?.068:.119);
+  }
+  for(const x of [-1.255,0,1.302])b(oak,x,.907,0,.206,.036,1.448);
+  // Source head stops at the nozzle. There is no track from it to a hit.
+  s.soft(teal,-1.306,1.15,0,.56,.423,.617,.09,0,q);
+  s.tube(steel,[-1.771,1.159,0],[-1.562,1.159,0],.128,.173,14);
+  s.tube(ink,[-1.009,1.161,0],[-.858,1.161,0],.166,.119,14);
+  s.tube(gold,[-.857,1.161,0],[-.833,1.161,0],.084,.084,14);
+  for(let j=0;j<4;j++)b(dark,-1.495+j*.063,1.162,.283,.033,.191,.016);
+  b(ice,-1.125,1.176,.285,.085,.089,.02);
+  s.soft(ink,1.307,1.52,0,1.712,1.395,.137,.067,0,-q);
+  b(0x0d2330,1.232,1.52,0,.019,1.237,1.547);
+  for(const d of sides){
+    b(chrome,1.415,1.331,d*.628,.062,.928,.064);
+    b(steel,1.318,.914,d*.667,.312,.107,.195);
+    b(teal,1.303,1.52,d*.865,.108,1.021,.025);
+  }
+  for(const [x,tag] of [[-1.25,'電子源'],[0,'狹縫'],[1.3,'偵測屏']]){
+    b(dark,x,.701,.921,.926,.231,.066);
+    s.sign(tag,x,.704,.965,.847,.195,0,'#143648');
+  }
+}
+
+// Apertures are holes, never strokes on a plate. Their centres have
+// exactly the same separation as the plate mounted on the experiment.
+function cut(s,key,x,y,z,k){
+  const b=s.box,open=openingOffsets(key),edge=.087;
+  let a=-.66;
+  for(const o of open){
+    const h=o-edge;
+    b(ink,x+k*(a+h)/2,y,z,(h-a)*k,1.183*k,.108);
+    for(const d of sides)b(gold,x+(o+d*(edge+.014))*k,y,z+.063,.028*k,1.151*k,.023);
+    if(key==='marked'){
+      b(0xf28b46,x+o*k,y+.605*k,z+.069,.197*k,.154*k,.149);
+      b(0xf28b46,x+o*k,y-.469*k,z+.082,.038*k,.25*k,.097);
+    }
+    a=o+edge;
+  }
+  b(ink,x+k*(a+.66)/2,y,z,(.66-a)*k,1.183*k,.108);
+  for(const t of sides)b(steel,x,y+t*.61*k,z,1.388*k,.068*k,.164);
+}
+export function plates(s){
+  const b=s.box;
+  consoleBase(s,4.596,.054,1.222,gold);
+  panel(s,4.589,2.225,-.397,2.843,oak);
+  for(const [i,key] of labKeys.entries()){
+    const x=(i-1)*1.439;
+    b(0xedf3e9,x,2.438,-.189,1.316,1.424,.047);
+    b(dark,x,1.205,-.176,1.346,.53,.063);
+    for(const t of sides)s.tube(chrome,[x+t*.574,.914,.001],[x+t*.574,1.985,.001],.036);
+    cut(s,key,x,2.441,.023,.936);
+    s.sign(names[i],x,1.371,.134,1.336,.274,0,'#203647');
+    b(steel,x,1.024,.041,1.285,.217,.449);
+    pushButton(s,x,.892,.448,codes[i]);
+    s.part({plate:key},()=>{
+      s.sign('已裝上',x,1.013,.283,1.179,.246,0,'#fcbd61','#112835');
+      for(const t of sides)b(gold,x+t*.658,2.422,.129,.047,1.437,.05);
+      b(gold,x,3.137,.131,1.365,.048,.049);
+      b(gold,x,1.714,.131,1.365,.048,.049);
+    });
+  }
+  s.sign('狹縫準備室',0,3.412,-.183,2.143,.365,0,'#183448');
+}
+export function consoleDesk(s){
+  const b=s.box;
+  consoleBase(s,3.858,.053,1.269,ice);
+  panel(s,3.819,2.145,-.326,2.597,teal);
+  s.sign('同量比較台',0,3.081,-.129,2.212,.406,0,'#0c3041');
+  // The three numbers show actual sample counts, including the initial zeroes.
+  for(let r=0;r<3;r++){
+    const h=digitY(r);
+    b(steel,0,h,-.129,3.329,.49,.045);
+    b(dark,.89,h,-.089,1.439,.454,.071);
+    b(codes[r],-1.589,h,-.039,.048,.347,.049);
+    s.sign(names[r],-.708,h,.019,1.579,.328,0,'#203647');
+  }
+  display(s,'totals',.464,ice);
+  for(const t of sides){
+    const x=t*1.324;
+    b(steel,x,.976,.226,.594,.179,.412);
+    b(dark,x,.976,.443,.545,.135,.028);
+    for(let j=0;j<3;j++)b(j===1?gold:ice,x-.149+j*.149,.978,.471,.062,.076,.028);
+  }
+  pushButton(s,0,.899,.404,gold);
+  s.sign('落點數',0,.722,.703,1.228,.225,0,'#143342');
+}
+export function charts(s){
+  const b=s.box;
+  panel(s,5.161,2.05,-.123,3.682,teal);
+  s.sign('落點分布',-1.279,3.598,.077,1.798,.354,0,'#153748');
+  for(let i=0;i<3;i++){
+    const y=rowY(i);
+    b(ink,.49,y,.075,3.626,.702,.026);
+    b(chrome,.49,y-.311,.105,3.621,.029,.047);
+    s.sign(names[i],-1.922,y,.166,1.1,.261,0,'#203647');
+    for(let k=0;k<=4;k++)b(steel,-1.278+.887*k,y,.12,.018,.663,.025);
+  }
+  bars(s);
+  for(const active of [false,true])s.part({channel:'labGraph',active},()=>{
+    s.sign(active?'相同點數':'全部落點',1.32,3.597,.117,1.853,.353,0,active?'#a45c28':'#1d695f');
+  });
+  s.sign('偵測屏位置',.507,.505,.087,1.871,.293,0,'#153748');
+  for(const t of sides)b(chrome,.51+t*1.448,.505,.075,.649,.027,.067);
+}
+export function record(s){
+  const b=s.box;
+  panel(s,5.627,2.152,-.155,3.318,oak);
+  s.part({livePanel:true},()=>{
+    s.sign('實驗紀錄',-.003,3.481,.061,2.162,.41,0,'#13384a');
+    for(const [x,text] of [[-1.608,'狹縫板'],[.21,'抄錄'],[1.773,'現在']])
+      s.sign(text,x,3.016,.047,1.223,.317,0,'#1b4856');
+    for(let i=0;i<3;i++){
+      const y=digitY(i);
+      b(codes[i],-2.391,y,.072,.061,.42,.022);
+      s.sign(names[i],-1.37,y,.108,1.827,.398,0,'#153345');
+      for(const x of [.21,1.773])b(0x081e28,x,y,.046,1.348,.505,.029);
+    }
+  });
+  s.part({livePanel:false},()=>{
+    // A quiet standby screen behind the emitting apparatus. The headings
+    // are readable on approach to the record wall, out of the beam view.
+    s.sign('量子實驗室',0,3.093,.066,3.887,.689,0,'#143846');
+    for(let i=-7;i<=7;i++)b(i%2?teal:blue,i*.318,1.837,.064,.099,1.481,.068);
+    for(const t of sides)b(gold,2.504*t,2.016,.069,.043,2.437,.046);
+  });
+  display(s,'memory',-.239,gold,true);
+  display(s,'totals',1.327,ice,true);
+  s.sign('落點數',0,.796,.072,1.156,.28,0,'#173647');
+}

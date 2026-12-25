@@ -18,7 +18,7 @@ def near(page, text):
        const b=document.querySelector('#near-action');
        return !b.hidden&&b.innerText===label;
     }""",arg=text)
-    guided=pose(page)['room'] in ('museum','art-gallery') and page.locator('#view-poster').is_hidden()
+    guided=pose(page)['room'] in ROOMS and page.locator('#view-poster').is_hidden()
     assert page.locator('#building-visit').is_visible()==guided
     assert page.locator('#building-use').is_hidden()
     visible_controls(page)

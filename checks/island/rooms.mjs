@@ -53,7 +53,7 @@ for(const door of doors){
   for(const _ of build.build(pieces)){/* complete the room */}
   const group=batchMeshes(pieces);
   assert.ok(sceneBytes(group).total<=limits.resident);
-  if(build.present){
+  if(id==='museum'||id==='art-gallery'){
     const parts=Object.fromEntries(group.children.map(m=>[m.userData.silhouette,m]));
     const {image,puppet}=parts;
     const centre=image.position.clone();

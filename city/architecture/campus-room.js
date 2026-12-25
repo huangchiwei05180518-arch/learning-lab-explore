@@ -1,54 +1,9 @@
 import {roomAsset} from './interior-plan.js';
 // Interior dimensions are in their own frame. Only the entry vestibule
 // belongs to a site on the plaza. The streaming layer owns the entire room.
-import {doors} from '../places.js?v=island-streets-1';
 import {measure,model} from '../shadow/model.mjs';
-import {studio} from './studio.js';
 
 const ink=0x22363d,brass=0xe2b775;
-function enclosure(s,{hall,tint,ink:label,half}){
-  const b=s.box,wall=0xb0c8c7,floor=0x80989a;
-  b(floor,0,.036,-4.65,10.6,.116,11.7);
-  b(0xe8e4d5,0,4.68,-4.65,10.6,.16,11.7);
-  b(wall,0,2.33,-10.45,10.6,4.66,.18);
-  for(const side of [-1,1]){
-    b(wall,5.24*side,2.33,-5.03,.22,4.66,10.84);
-    b(ink,5.08*side,.2,-5.05,.12,.22,10.7);
-    b(ink,side*2.78,4.53,-5.14,.26,.12,10.47);
-    b(0xfff5d2,side*2.78,4.44,-5.14,.18,.065,10.47);
-    for(let i=0;i<5;i++){
-      const z=-1.19-2*i;
-      b(0x607b82,side*5.02,2.3,z,.18,4.51,.14);
-      b(0xffedca,side*4.91,2.36,z,.057,2.4,.065);
-    }
-    const edge=half+.22;
-    b(wall,side*(5.28+edge)/2,2.33,.18,5.28-edge,4.66,.25);
-    b(tint,side*edge,1.64,.044,.19,3.28,.48);
-    b(ink,side*edge,1.64,.724,.16,3.28,1.18);
-    b(brass,side*(edge-.148),.102,-1.54,.052,.015,4.1);
-  }
-  b(wall,0,3.92,.18,4.21,1.44,.24);
-  b(tint,0,3.24,.018,3.75,.47,.49);
-  s.sign('出口  ·  中央廣場',0,3.246,-.235,3.48,.41,Math.PI,label);
-  b(0xc3e7dc,0,1.6,1.15,3.92,3.25,.13);
-  b(0xf8e5b9,0,.33,1.061,3.82,.54,.1);
-  s.sign(hall.room,0,3.98,-10.31,3.8,.59,0,label);
-}
-function bench(s){
-  const b=s.box;
-  s.soft(0xd7d8ca,0,.75,-5.2,3.98,.2,1.85,.068);
-  for(const dx of [-1.5,1.5])b(ink,dx,.4,-5.2,.24,.73,1.2);
-  b(0x187775,-1.25,1.15,-5.2,.75,.42,.52);
-  b(0x274c52,1.3,1.52,-5.2,.11,1.38,1.7);
-  b(0x0e2330,1.235,1.52,-5.2,.022,1.24,1.56);
-  b(ink,1.3,.86,-5.2,.25,.17,.44);
-  b(ink,0,2.05,-10.26,5.65,2.45,.12);
-  b(0x436361,0,2.05,-10.185,5.43,2.22,.02);
-  for(let j=-3;j<=3;j++)b(j%2?0x328b83:0x92c0bd,j*.71,2.05,-10.165,.028,2.11,.026);
-  for(const y of [1.14,2.97])b(brass,0,y,-10.14,5.3,.075,.05);
-  // Labels on the vertical fascia never obscure the slits or imply paths.
-  for(const [x,name] of [[-1.25,'電子源'],[0,'狹縫'],[1.3,'偵測屏']])s.sign(name,x,.754,-4.268,.76,.166);
-}
 // The puppet and the projected silhouette use the same outline. The light,
 // puppet and screen centres lie on one line; convert existing grid units to
 // scene units once. The teaching model remains the source of magnification.
@@ -117,20 +72,11 @@ export function project(group,distance=3,dx=0,dz=0){
 }
 
 const museum=roomAsset('./museum-interior.js');
+const physics=roomAsset('./quantum-interior.js');
 const art=roomAsset('./art-interior.js');
 export function room(id){
   if(id==='museum')return museum().then(m=>m.create({stage,puppets,project}));
   if(id==='art-gallery')return art().then(m=>m.create({stage,puppets,project,heron}));
-  const door=doors.find(d=>d.id===id),x=door.hall.x;
-  return {
-    *build(list){
-      const s=studio(list);
-      s.group(x,0,0,0,()=>{
-        enclosure(s,door);
-        bench(s);
-      });
-      s.finish();
-      yield;
-    }
-  };
+  if(id==='physics')return physics().then(m=>m.create());
+  throw new Error('Unknown plaza interior '+id);
 }

@@ -1,0 +1,146 @@
+// The actual gate widths, fixtures, detector samples and merged displays
+// must agree when walking in either direction, including an empty session.
+import assert from 'node:assert/strict';
+import {fitInterior} from '../../city/architecture/interior-plan.js';
+import {labPlan,labFloor,labKeys,labWalk,labDevice,labZone,labEdge,labBack,labGates,jamb,labWall} from '../../city/architecture/quantum-layout.js';
+import {countColumns,columns} from '../../city/architecture/quantum-objects.js';
+import {roomWalkable,enterRoom,roomStep} from '../../city/places.js';
+import {pathTo} from '../../city/architecture/visits.js';
+import {room} from '../../city/architecture/campus-room.js';
+import {batchMeshes} from '../../city/world.js';
+import {createEquipment} from '../../city/architecture/equipment.js';
+import {disposeBlock,sceneBytes,limits} from '../../city/architecture/resources.js';
+import {buildSlitParts} from '../../city/slit-apparatus.js';
+
+const id='physics',walk=labWalk(),p={...enterRoom(id),elevation:0};
+const free=(x,z)=>roomWalkable(id,x,z);
+const inside=(u,v)=>free(...labFloor.world(u,v));
+const advance=(_x,_z,_h,x,z)=>free(x,z)?0:null;
+const controlsAt=['labPlate','labBench','labCompare','labGraph','labCopy',undefined];
+const wings=['prepare','bench','detector','detector','log','bench'];
+assert.equal(labDevice(p)[0],'labBench');
+assert.equal(walk.stops.length,6);
+for(const d of [-1,1]){
+  const u=labWall*d;
+  for(const gate of labGates){
+    assert.ok(inside(u,gate));
+    assert.ok(!inside(u,gate+d*(jamb-.08)));
+  }
+  assert.ok(!inside(u,-5.99));
+  for(const z of [-1.93,-8.615]){
+    assert.ok(!inside(labEdge*d,z));
+    assert.ok(inside((labEdge-.67)*d,z));
+    assert.ok(inside((labEdge-2.44)*d,z));
+  }
+  assert.ok(!inside(d*1.28,-5.23));
+  assert.ok(!inside(d*8.331,labBack));
+}
+function move(target){
+  const nodes=pathTo(p,walk,target,advance);
+  assert.ok(nodes.length,target[0]);
+  for(const [x,z] of nodes){
+    const n=Math.ceil(Math.hypot(x-p.x,z-p.z)/.037);
+    for(let k=1;k<=n;k++)assert.ok(free(p.x+(x-p.x)*k/n,p.z+(z-p.z)*k/n),target[0]);
+    Object.assign(p,{x,z});
+  }
+  p.yaw=target[3];
+}
+for(const [i,stop] of walk.stops.entries()){
+  move(stop);
+  assert.ok(walk.observations.get(stop[0]));
+  assert.equal(labZone(p).id,wings[i]);
+  assert.equal(labDevice(p)?.[0],controlsAt[i]);
+  if(controlsAt[i])assert.notEqual(labDevice({...p,yaw:p.yaw+Math.PI})?.[0],controlsAt[i]);
+}
+assert.equal(roomStep(p,p.x,.14).room,'');
+for(const stop of [...walk.stops].reverse())move(stop);
+for(const {frame} of labPlan.mounted)assert.ok(!inside(...frame.position));
+
+const spare=[...labPlan.byId].filter(([,v])=>!v.spec);
+assert.deepEqual(spare.map(([name])=>name),['tray','meter','receiver','sensor']);
+const extension=fitInterior(labPlan.zones,{tray:{
+  body:[-.471,.471,-.15,.15],reach:[-.481,.481,.16,1.83],view:[0,1.61,0,0],
+  caption:'test',note:'test',action:['sample','on','off'],load:async()=>()=>{}
+}},{lookAt:true});
+const [,x,z,yaw]=extension.stops[0];
+assert.equal(extension.at({x,z,yaw})[0],'sample');
+assert.ok(!labPlan.at({x,z,yaw}));
+assert.equal(labPlan.stops.length,5);
+
+const interior=await room(id),parts=[];
+for(const _ of interior.build(parts)){}
+const group=batchMeshes(parts),usage=sceneBytes(group);
+assert.ok(usage.total<=limits.resident);
+const controls=createEquipment(p,null,()=>{},interior.fixtureAt);
+group.traverse(mesh=>controls.register(mesh));
+move(walk.stops[3]);
+const channel='labGraph',variants=group.children.filter(m=>m.userData.channel===channel);
+assert.ok(variants.length>0);
+controls.sync(true,false);
+for(const on of [false,true,false]){
+  if(controls.active(channel)!==on)controls.use();
+  controls.apply();
+  assert.equal(controls.active(channel),on);
+  assert.ok(variants.every(m=>m.visible===(m.userData.active===on)));
+}
+
+// Read the actual segment heights, not the text equivalent.
+const row=(layer,wall)=>group.children.find(m=>m.userData.readout===layer&&m.userData.wall===wall);
+const bit=(mesh,i)=>{
+  const a=mesh.geometry.attributes.position;
+  return a.getY(4*i+2)-a.getY(4*i);
+};
+const digit=(mesh,d)=>Array.from({length:7},(_,i)=>+(bit(mesh,d*7+i)>.02))
+  .reduce((out,b,i)=>out|(b<<i),0);
+const plots=row('plot',false),note=row('memory',true),current=row('totals',true),consoleRow=row('totals',false);
+function show(session,extra={}){
+  interior.present(group,{session,...extra});
+  const visible=group.children.filter(m=>m.visible&&m.userData.plate);
+  assert.deepEqual([...new Set(visible.map(m=>m.userData.plate))],[session?.mode||'double']);
+}
+show(null);
+assert.equal(digit(note,0),64);
+assert.equal(digit(current,3),63);
+assert.equal(bit(plots,0),0);
+const experiments=Object.fromEntries(labKeys.map(key=>[key,{hits:[]}]));
+const session={experiments,mode:'marked'};
+experiments.single.hits=[[0,.5],[1,0],[1,1]];
+experiments.marked.hits=[[.27,.5]];
+show(session);
+assert.equal(countColumns(session,true).peak,0);
+assert.equal(digit(current,3),79);
+assert.equal(digit(consoleRow,11),6);
+assert.equal(digit(current,0),0);
+assert.equal(digit(consoleRow,7),63);
+assert.ok(Math.abs(bit(plots,0)-.562)<1e-6);
+assert.ok(Math.abs(bit(plots,columns-1)-.281)<1e-6);
+experiments.double.hits=[[.5,.7]];
+const prefix=countColumns(session,true);
+assert.ok(prefix.data.every(row=>row.reduce((a,b)=>a+b)===1));
+assert.equal(prefix.data[0][columns-1],1);
+show(session,{equal:true,note:[3,0,1]});
+assert.equal(bit(plots,0),0);
+assert.equal(digit(current,7),6);
+assert.equal(digit(note,7),63);
+assert.equal(digit(note,11),6);
+assert.equal(sceneBytes(group).total,usage.total);
+const version=plots.geometry.attributes.position.version;
+const opts={equal:true,note:[3,0,1]};
+show(session,opts);show(session,opts);
+assert.equal(plots.geometry.attributes.position.version,version+1);
+show(session,{visitor:enterRoom(id)});
+assert.ok(!current.visible&&!note.visible&&consoleRow.visible);
+session.mode='single';
+for(const key of labKeys)experiments[key].hits=Array(5000).fill([.5,.5]);
+show(session);
+assert.ok(current.visible&&note.visible);
+assert.equal(digit(current,0),109);
+assert.equal(digit(current,1),63);
+assert.equal(sceneBytes(group).total,usage.total);
+const detector=buildSlitParts('marked',[],null,{rows:labKeys.map(k=>experiments[k].hits)});
+const largest=sceneBytes([group,detector]);
+assert.ok(largest.total<limits.resident);
+disposeBlock(detector);
+disposeBlock(group,controls);
+assert.equal(group.children.length,0);
+console.log('OK lab, 4 zones, 6 stops both ways, 4 bays, 0/1/prefix/5000, local geometry bytes',usage.total,largest.total);

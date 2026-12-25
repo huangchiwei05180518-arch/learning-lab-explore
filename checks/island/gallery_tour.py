@@ -18,7 +18,9 @@ ROOM_FILES=('museum-objects.js','museum-interior.js','press-rig.mjs')
 
 def tour(browser,url,out,w,version,public,room='museum'):
     art=room=='art-gallery'
-    modules=('art-objects.js','art-interior.js') if art else ROOM_FILES
+    physics=room=='physics'
+    modules=(('quantum-interior.js','quantum-objects.js') if physics
+             else ('art-objects.js','art-interior.js') if art else ROOM_FILES)
     out.mkdir(exist_ok=True,parents=True)
     errors,steps,traffic=[],[],[]
     dpr=2 if w==390 else 1
@@ -65,6 +67,7 @@ def tour(browser,url,out,w,version,public,room='museum'):
             action:read('#near-action'),hint:read('#walking-cue'),next:read('#walk-next'),
             trail:read('.lesson-trail'),modal:read('#exhibit-title'),conflicts,
             measure:read('#city-shadow-measurement'),edge:read('.ribbon-trace-status'),
+            count:read('#lab-count'),mode:document.querySelector('[data-slit-mode][aria-pressed=true]')?.dataset.slitMode,
             overflow:document.documentElement.scrollWidth-innerWidth,t:performance.now()};
         }""")
         info.update(pose=pose(p),tag=tag)
@@ -111,7 +114,10 @@ def tour(browser,url,out,w,version,public,room='museum'):
         fresh=network('entry')
         assert all(any(k in r['url'] for r in fresh) for k in modules)
         entry=shot('entry')
-        if art:
+        if physics:
+            from quantum_tour import tour_benches
+            finish=tour_benches(p,w,entry,device,shot,next_stop,network)
+        elif art:
             from art_tour import tour_rooms
             finish=tour_rooms(p,w,entry,device,shot,next_stop,network)
         else:
@@ -211,7 +217,7 @@ def tour(browser,url,out,w,version,public,room='museum'):
 if __name__=='__main__':
     args=ArgumentParser(description=__doc__)
     args.add_argument('out',type=Path)
-    args.add_argument('--room',choices=['museum','art-gallery'],default='museum')
+    args.add_argument('--room',choices=['museum','art-gallery','physics'],default='museum')
     args.add_argument('--version')
     args.add_argument('--url')
     args.add_argument('--width',type=int,nargs='+',default=[390,320,1280])

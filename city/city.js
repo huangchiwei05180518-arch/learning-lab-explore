@@ -270,7 +270,8 @@ function showState(next){
   const departing=(next.path&&!state.path)||
     (state.mode==='overview'&&next.mode==='walk'&&interacted);
   state=next;
-  const touring=next.inRoom==='museum'||next.inRoom==='art-gallery';
+  const inLab=next.inRoom==='physics';
+  const touring=next.inRoom==='museum'||next.inRoom==='art-gallery'||inLab;
   if(viewer.classList.toggle('museum-tour',touring)){
     if(!nearButton.hasAttribute('aria-keyshortcuts'))nearButton.setAttribute('aria-keyshortcuts','E Enter');
   }else nearButton.removeAttribute('aria-keyshortcuts');
@@ -333,7 +334,7 @@ function showState(next){
   const path=guided&&next.path;
   const gateHint=next.connection&&next.gate===1&&!next.guiding?
     '選「步行到學校」走地面步道。':'';
-  const inGallery=touring&&!focused&&!cameraMode&&!expansion.active&&!next.roomUnavailable;
+  const inGallery=touring&&!inLab&&!focused&&!cameraMode&&!expansion.active&&!next.roomUnavailable;
   const museum=inGallery&&next.inRoom==='museum',art=inGallery&&!museum;
   // Mount both lines with the doorway so an uncached room doesn't shift the directory.
   const entrance=!inGallery?'':next.arriving?'正在準備'+(next.roomArea||'雕塑展廳')+'。'
@@ -342,7 +343,7 @@ function showState(next){
     :next.roomArea==='製糖工藝廳'?'走到壓榨機前，看看甘蔗的兩個出口。'
     :next.near?'眼前是《迴帶》。':'左邊是製糖工藝廳，右邊是光影廳。';
   const pressResult=museum&&next.pressing==='pressed'?pressReading(1).status:'';
-  const wayNote=next.inspection||(art&&next.artFeedback)||pressResult||learned||gateHint||((!cameraMode&&!expansion.active&&(readingNote(next.readingNook)||fireLookoutNote(next.fireLookout)||museumShadowNote(next.museumShadow)))||previousWay);
+  const wayNote=next.inspection||(!cameraMode&&!next.guiding&&next.labFeedback)||(art&&next.artFeedback)||pressResult||learned||gateHint||((!cameraMode&&!expansion.active&&(readingNote(next.readingNook)||fireLookoutNote(next.fireLookout)||museumShadowNote(next.museumShadow)))||previousWay);
   readingDock.hidden=!engine||!!cameraMode||expansion.active||next.readingNook!=='read';
   campusWay.classList.toggle('market-note',!!(next.market||next.court));
   // A walk in progress owns the strip even when it passes another route.
@@ -357,6 +358,8 @@ function showState(next){
   const leaving=actions[completedRoom]&&measured(actions[completedRoom]);
   const remaining=leaving&&firstStops.find(([id])=>!measured(actions[id]));
   const suggestion=!cue||path||cameraMode||expansion.active||next.inspection||next.flying?''
+    :inLab&&next.roomUnavailable?'可以重新載入，或用圖文備援。'
+    :inLab&&!next.arriving?(next.near?'操作雙縫，或到左邊換狹縫板。':!$('building-use').hidden?'按「'+$('building-use').textContent+'」。':'按「出館」回到門口。')
     :art?(next.near?'按「試皮影」調整影偶距離。':next.arriving?'':!$('building-use').hidden?'按「'+$('building-use').textContent+'」。':'按「出館」回到門口。')
     :museum&&next.museumShadow==='theatre'?'選「試皮影」移動影偶。'
     :leaving?remaining?(next.inRoom?'按「出館」，':'')+'跟著小地圖去'+remaining[1]+'。':'新手三站已完成，可以回廣場。'
@@ -648,19 +651,33 @@ function countMessage(){
   if(cameraMode==='detector')return '由上至下為單縫、雙縫、雙縫加路徑標記。'+labCount.textContent+'。'+labFeedback.textContent;
   return experiments[mode].label+'，'+labCount.textContent+'。';
 }
+function operateLab(key){
+  if(cameraMode||dialog.open)return;
+  if(!labSession){openExhibit('physics');return;}
+  if(key==='compare'){
+    enterLab();
+    if(cameraMode==='apparatus'){
+      labCompare.click();
+      labCompare.focus({preventScroll:true});
+    }
+  }else selectMode(key);
+}
 function enterLab() {
   if(cameraMode)return;
   const make=window.quantumDoubleSlitLab?.createSession;
   if(!make){openDialog('physics');return;}
-  labSession=make(photonKey);
+  labSession??=make(photonKey);
   cameraMode='apparatus';engine.labCamera(cameraMode);
   labDock.hidden=false;showState(state);updateLab();
   setText(labLive,'');
   labModes.find(b=>b.dataset.slitMode===labSession.mode)?.focus({preventScroll:true});
 }
 function exitLab(focus=true){
-  stopShots(false);cameraMode=null;engine?.labCamera(null);labDock.hidden=true;showState(state);
-  if(focus)nearButton.focus();
+  const compared=cameraMode==='detector';
+  stopShots(false);cameraMode=null;
+  if(compared&&labSession&&engine)updateLab();
+  engine?.labCamera(null);labDock.hidden=true;showState(state);
+  if(focus)(nearButton.hidden?$('building-use'):nearButton).focus();
 }
 $('lab-exit').onclick=()=>islandEmbed?exitIslandExperiment():focused?location.assign($('focused-back').href):exitLab();
 function selectMode(mode){
@@ -851,7 +868,7 @@ canvas.addEventListener('keydown',e=>{
   if(e.key.toLowerCase()==='e'&&!e.repeat&&!e.altKey&&!e.ctrlKey&&!e.metaKey&&state.sportsAction){
     e.preventDefault();if(state.sportsAction==='bia')openBodyComposition(canvas);else if(state.sportsAction==='basket')engine?.beginSportsShot('e');else engine?.operateSports();return;
   }
-  if((state.inRoom==='museum'||state.inRoom==='art-gallery')&&!nearButton.hidden&&e.key.toLowerCase()==='e'&&!e.repeat&&!e.altKey&&!e.ctrlKey&&!e.metaKey){
+  if((state.inRoom==='museum'||state.inRoom==='art-gallery'||state.inRoom==='physics')&&!nearButton.hidden&&e.key.toLowerCase()==='e'&&!e.repeat&&!e.altKey&&!e.ctrlKey&&!e.metaKey){
     e.preventDefault();nearButton.click();return;
   }
   if(e.key!=='Enter')return;
@@ -983,7 +1000,7 @@ function stage(detail){
   try{
     stage('準備建築與街道…');
     const {startWalk}=await import('./walk.js?v=island-streets-1');
-    engine=await startWalk(canvas,showState,lose3D,{stage,cards:expansion.cards,onProjection:expansion.project,onStudy:expansion.openAtFixture,fixedExperiment:focused});
+    engine=await startWalk(canvas,showState,lose3D,{stage,cards:expansion.cards,onProjection:expansion.project,onStudy:expansion.openAtFixture,getLab:()=>labSession,onLab:operateLab,fixedExperiment:focused});
     if(observationEntry&&state.district===observationEntry.id)engine.setWater(observationEntry.id,initialWater);
     if(state.mode==='still' && (rooms[state.hall]||state.district))engine.go(state.market==='entry'?'market':state.district||state.hall);
     else if(focused||interacted||!engine.restore(saved))engine.go('plaza');
