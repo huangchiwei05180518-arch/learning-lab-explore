@@ -53,7 +53,9 @@ function roof(s){
     for(let j=0;j<3;j++)tube(bamboo,[mid,2.777+j*.051,z],[mid,2.791+j*.051,z],.265-.037*j);
     s.lit(()=>{
       tube(0xffbd5e,[mid,2.766,z],[mid,2.796,z],.194);
-      s.pool(0xffd783,mid,.046,z,1.424,1.714);
+      // The floor tile is at .013. Keep the light above it and below the
+      // hexagon (.022) and orange arrows (.024) so their pigment stays legible.
+      s.pool(0x5b4122,mid,.018,z,1.153,.794);
     });
   }
   // The lettering itself uses the same switchable layer as distant signs.
