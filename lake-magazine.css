@@ -51,3 +51,15 @@ body.lake-mag-page:has(#lake-original:not([open])) .article-footer a{color:#235b
 @media(max-width:480px){.lake-line-diagram .ll-scene text{font-size:16px}}
 body.lake-mag-page #lake-line-diagram h1,body.lake-mag-page #lake-line-diagram h2{font-family:system-ui,"Microsoft JhengHei","Noto Sans TC",sans-serif!important}
 @media(max-width:760px){body.lake-mag-page:has(#lake-original[open]) main.article-flow{width:calc(100% - 28px)}}
+#lake-line-diagram .lake-source-notes{margin-top:14px;border-top:2px solid #193c42;padding-top:12px;color:#32494a}
+#lake-line-diagram .lake-source-notes h2{margin:0 0 8px;color:#193c42;font-size:1.15rem}
+#lake-line-diagram .lake-source-notes ul{margin:0;padding-inline-start:1.3em}
+#lake-line-diagram .lake-source-notes li{margin:4px 0;overflow-wrap:anywhere}
+#lake-line-diagram .lm-photo:focus-visible,.lake-anchor-alias:focus-visible{outline:3px solid #ad5138;outline-offset:3px}
+
+/* Preserve the historical TOC deep link even though the old textbook display is gone. */
+body.lake-mag-page:has(#article-toc:target) [data-article-toc-sidebar],
+body.lake-mag-page:has(#article-toc:target) #article-toc{
+display:block!important;position:static!important;width:100%;max-width:none;min-width:0}
+body.lake-mag-page:has(#article-toc:target) #article-toc{color:#193c42;background:#f9f5eb}
+body.lake-mag-page:has(#article-toc:target) #article-toc a{color:#235b66}
