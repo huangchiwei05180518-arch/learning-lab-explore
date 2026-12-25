@@ -1,3 +1,4 @@
+import {readingRoof,readingArch,readingCeiling} from './campus-forms.js';
 import {overviewOf} from './building-view.js';
 import {library as site} from './sites.js';
 import {readingNook} from '../campus-reading.js?v=city-campus-reading-1-sign-1';
@@ -5,7 +6,7 @@ import {readingList,reception,terminal,selfLoan,sunDesk,shelves,libraryEquipment
 import {attendant} from './people.js';
 import {workshop,interact,deck,lights,chair,table,book,pot,spots,tile,paintText,pi,ink,paper,wood,oak} from './campus-fit.js';
 
-const teal=0x1d615c,leaf=0x678d56,cedar=0x935239,gold=0xe39536;
+const teal=0x1d615c,cedar=0x935239,gold=0xe39536;
 const dark='#133f44',warm='#ffdfaa';
 const codes=['#205e71','#42653d','#964531'];
 const palette=[0xbd6344,0x2b6b63,0xe3b25d,0xb1be96,0x8a553e,0xf6d49b,0x38566c];
@@ -88,23 +89,9 @@ function envelope(s){
   }
   // Deep overhang and sloped planted roof, with an open reading bay
   // instead of flat window artwork. All slats leave the entrance clear.
-  s.part({roofPanel:true},()=>{
-    box(ink,0,3.503,2.363,13.103,.274,7.719,-.062);
-    box(wood,0,3.367,2.37,13.138,.14,7.789,-.062);
-    box(leaf,0,3.681,2.374,12.938,.169,7.555,-.062);
-    for(let i=0;i<22;i++){
-      const x=-6.185+i*.589;
-      box(i%3?0x618047:0x7b9e60,x,3.77,2.372,.53,.06,7.263,-.062);
-      box(oak,x,3.279,2.389,.093,.138,7.613,-.062);
-    }
-    for(const z of [-1.489,6.231])box(teal,0,3.495+(z-2.37)*.062,z,13.204,.496,.124);
-    for(const side of [-1,1])box(teal,side*6.553,3.504,2.366,.169,.475,7.771,-.062);
-    for(let i=0;i<5;i++)box(oak,0,3.164+i*.062,-1.56,13.208,.027,.049);
-  });
+  s.part({roofPanel:true},()=>readingRoof(s));
+  readingArch(s);
   for(const x of [-4.86,-2.498,1.654,6.017])box(cedar,x,1.69,-.16,.094,3.391,.191);
-  box(ink,-3.68,2.705,-.879,3.082,.696,.136);
-  sign('圖書館',-3.68,2.706,-.956,3.066,.682,pi,dark,warm);
-  for(const x of [-4.814,-2.55])box(ink,x,3.029,-.878,.062,.413,.072);
   sign('出口',-3.68,2.916,.188,1.448,.371,0,dark,warm);
   // Each bank pivots around its own centre. The upper and lower rails
   // hold the slats outside the glazing in both positions.
@@ -121,7 +108,7 @@ function envelope(s){
     for(let i=0;i<6;i++)box(0xd39864,3.168+i*.425,.922,.781,active?.297:.061,.004,.829,0,active?.142:.316);
   });
   for(const x of [-4.038,-.884,2.79,5.161]){
-    for(const z of [1.263,4.057])spots(s,x,z,2.692,3.392);
+    for(const z of [1.263,4.057])spots(s,x,z,2.692,readingCeiling(x,z));
   }
 }
 function queryScreen(s,on){

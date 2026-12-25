@@ -1,3 +1,4 @@
+import {clockPorch,raisedRoof} from './campus-forms.js';
 import {overviewOf} from './building-view.js';
 import {school as site} from './sites.js';
 import {desks,benches,board,balance,airModel,schoolEquipment} from './learning-plan.js';
@@ -40,7 +41,7 @@ export const walks=[site.route({
 })];
 
 function building(s){
-  const {box,sign,tube,face,group,pane}=s;
+  const {box,sign,tube,group,pane}=s;
   deck(s,site,0xdab281);
   // A clerestory above the blackboard and measurement bench matches the
   // south face of the truss. Recess each vent between brick piers.
@@ -73,18 +74,13 @@ function building(s){
     box(brick,1.136*side,1.627,-.107,.231,3.225,.523);
     for(let i=0;i<3;i++)box(oak,2.722*side,2.564+i*.138,-.207,3.034,.054,.379,.22);
     // Real bracing under a raised metal canopy. No ceiling over the air slots.
-    const slope=-side*.137;
-    s.part({roofPanel:true},()=>{
-      box(slate,3.242*side,3.925,3.112,6.636,.164,8.323,0,0,slope);
-      box(0xf3cd89,3.242*side,3.929,-1.079,6.632,.115,.071,0,0,slope);
-      for(let j=0;j<=12;j++)box(0x417782,3.24*side,4.017,-.944+.677*j,6.546,.068,.044,0,0,slope);
-    });
+    const slope=-side*Math.atan(.171);
     for(const z of [.171,3.34,6.61]){
-      box(ink,3.038*side,3.785,z,6.18,.116,.105,0,0,slope);
+      box(ink,3.038*side,3.936,z,6.18,.116,.105,0,0,slope);
       for(let i=0;i<6;i++){
         const a=i*side,b=a+side;
-        tube(ink,[a,3.142,z],[b,4.165-.138*(i+1),z],.033,.033,6);
-        tube(ink,[a,3.146,z],[a,4.151-.138*i,z],.034,.034,6);
+        tube(ink,[a,3.142,z],[b,4.471-.171*(i+1),z],.033,.033,6);
+        tube(ink,[a,3.146,z],[a,4.456-.171*i,z],.034,.034,6);
       }
     }
   }
@@ -109,23 +105,9 @@ function building(s){
       tube(0xe45c25,[x,3.209,3.58],[x,3.516,3.58],.13,.002);
     }
   });
-  // Independent triangular entrance and a real clear opening underneath.
-  box(brick,0,2.91,.086,2.24,.562,.476);
-  const a=[-1.64,3.071,-.337],b=[1.64,3.071,-.337],t=[0,4.102,-.337];
-  face(brick,a,t,b);face(brick,[a[0],a[1],.431],[b[0],b[1],.431],[0,t[1],.431]);
-  for(const sign of [-1,1]){
-    box(stone,.792*sign,3.573,.042,1.98,.142,.826,0,0,-.555*sign);
-    box(red,.807*sign,3.654,.041,2.05,.06,.868,0,0,-.555*sign);
-  }
-  box(ink,0,2.913,-.704,2.51,.574,.216);
-  sign('學　校',0,2.914,-.818,2.482,.555,pi,navy,cream);
-  tube(oak,[0,3.466,-.35],[0,3.466,-.41],.259,.259,24);
-  tube(paper,[0,3.466,-.415],[0,3.466,-.433],.208,.208,24);
-  box(ink,0,3.534,-.452,.02,.159,.036);
-  box(ink,-.067,3.495,-.451,.164,.025,.027,0,0,-.43);
-  box(wood,0,2.643,-.551,3.434,.131,1.049);
+  s.part({roofPanel:true},()=>raisedRoof(s));
+  clockPorch(s);
   for(const x of [-1,1]){
-    box(oak,1.346*x,2.289,-.562,.087,.092,1.024,.709);
     for(const z of [2,5.38])spots(s,x*2.369,z,2.64,3.003);
   }
 }

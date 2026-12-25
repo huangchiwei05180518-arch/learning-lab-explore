@@ -8,7 +8,7 @@ export const signLayer=1;
 // Coordinates are in the original architectural plans. Detailed facades
 // keep their own lettering; mount a small badge alongside it where clear.
 const near={
-  library:[-2.49,2.706,-.974,.49],school:[.971,2.914,-.835,.42],
+  library:true,school:true,
   'power-hall':[1.343,2.861,-.42,.437],'wafer-hall':[1.343,2.861,-.42,.437],
   'police-station':[-36.21,2.969,38.184,.475],
   'fire-station':[-22.05,3.205,37.768,.57],
@@ -104,7 +104,7 @@ export function addWaymarks(list,owner,lod='far'){
   for(const d of group){
     const {id,site}=d;
     const [u,y,v,yaw,w]=d.mount;
-    if(detail){
+    if(detail&&near[id]!==true){
       const [x,h,z,size]=near[id];
       const local=owner==='grid'||owner==='wafer';
       mount(d,local?u+x:x,h,local?site.front+z:z,yaw,size,size,true);

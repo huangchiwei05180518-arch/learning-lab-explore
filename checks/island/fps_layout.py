@@ -26,7 +26,13 @@ def run(browser, site, dest, w, baseline=False):
                Math.min(b.right,r.right)-Math.max(b.left,r.left)>.5)
               hits.push(el.id||el.getAttribute('data-go')||el.innerText.slice(0,20));
           }
-          return {fps:badge.textContent,quality:badge.dataset.quality,box:rect(badge),hits,
+          const map=document.querySelector('#nearby-map'),m=map.getBoundingClientRect();
+          const covered=[...document.querySelectorAll('.city-hud button,.viewer-bottom button')].filter(el=>{
+            const r=el.getBoundingClientRect();
+            return Math.min(r.right,m.right)>Math.max(r.left,m.left)+.5 &&
+              Math.min(r.bottom,m.bottom)>Math.max(r.top,m.top)+.5;
+          }).map(el=>el.id||el.getAttribute('aria-label'));
+          return {fps:badge.textContent,quality:badge.dataset.quality,box:rect(badge),hits,covered,
             map:rect(document.querySelector('#nearby-map')),
             art:rect(document.querySelector('.gallery-pin')),
             width:document.documentElement.scrollWidth-innerWidth,
@@ -37,7 +43,10 @@ def run(browser, site, dest, w, baseline=False):
         p.screenshot(path=dest/f'{w}-{name}.png',scale='css')
         print(w,name,state['hits'],state['box'],flush=True)
         assert state['box'][2]>0 and state['width']<=1
-        if not baseline:assert not state['hits'],state
+        if not baseline:
+            assert not state['hits'],state
+            if name in ('walk','expand','collapse'):
+                assert state['map'][3]>=44 and not state['covered'],state
     try:
         p.locator('#walk').wait_for()
         assert p.locator('#island-fps').is_hidden()

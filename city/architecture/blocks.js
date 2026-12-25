@@ -1,3 +1,4 @@
+import {schoolProfile,libraryProfile} from './campus-forms.js';
 import {skyDeck,spaceCentre} from './sites.js';
 import {doors} from '../places.js?v=island-streets-1';
 import {fireSilhouette,civicSilhouette,mallSilhouette} from './street-forms.js';
@@ -147,24 +148,6 @@ function shuttleSilhouette(b){
 }
 // The public paths still see the roof profile after private rooms and
 // lettering are freed. No high-resolution shell is part of the plaza.
-function schoolProfile({box}){
-  box(0xb65b3f,0,1.48,3.44,11.99,2.96,6.79);
-  box(0x345863,0,1.48,-.018,10.76,1.87,.117);
-  for(const sign of [-1,1]){
-    box(0xce8252,4.94*sign,1.754,-.162,1.16,3.508,.661);
-    box(0x873e30,4.94*sign,3.507,-.162,1.27,.177,.855);
-    box(0xb86b47,.803*sign,3.856,-.329,1.93,.228,.761,0,0,-sign*.48);
-    box(0x1e5860,3.265*sign,3.86,3.1,6.64,.206,8.143,0,0,-sign*.132);
-  }
-  box(0x18414b,0,1.318,-.183,2.2,2.64,.192);
-}
-function libraryProfile({box}){
-  box(0x355966,0,1.565,2.88,12.328,3.13,5.761);
-  box(0x246554,0,3.519,2.49,13.21,.299,7.08,-.06);
-  box(0xd29453,0,3.233,-.671,13,.41,1.214);
-  box(0x173d46,-3.68,1.2,-.067,2.14,2.401,.145);
-  for(let i=0;i<13;i++)box(0xd49e62,-1.865+i*.627,1.535,-.143,.152,3.069,.277,0,.452);
-}
 function gymProfile({box}){
   box(0x29576a,0,3.19,2.8,73.96,6.38,53.29);
   for(let i=0;i<12;i++){

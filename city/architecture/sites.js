@@ -333,7 +333,7 @@ export const library=defineSite({
   approach:[-6.19,6.19,-.852,5.76],lane:[-5.52,-2.16,-3.85,.01],
   trees:[[3.693,-3.206,4.381],[7.985,2.376,4.548]],
   entrances:{library:[-3.68,-3.49,Math.PI,.173]},
-  roofs:[],roof:4.66
+  roofs:[],roof:5.82
 });
 // The workshop's existing local +Z points out the front door. Its vertical
 // scale, court, pool and shooting geometry must stay in the same proportion.
