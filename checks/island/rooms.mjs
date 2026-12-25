@@ -49,11 +49,11 @@ for(const door of doors){
   // Legacy saves have no room field. New street positions always do.
   if(id!=='art-gallery')assert.equal(hallAt(original.x,original.z),id);
   assert.equal(hallAt(original.x,original.z,''),'plaza');
-  const build=room(id),pieces=[];
+  const build=await room(id),pieces=[];
   for(const _ of build.build(pieces)){/* complete the room */}
   const group=batchMeshes(pieces);
   assert.ok(sceneBytes(group).total<=limits.resident);
-  if(id==='art-gallery'){
+  if(build.present){
     const parts=Object.fromEntries(group.children.map(m=>[m.userData.silhouette,m]));
     const {image,puppet}=parts;
     const centre=image.position.clone();

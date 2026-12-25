@@ -1,3 +1,4 @@
+import {roomAsset} from './interior-plan.js';
 import {marketSilhouette,clinicSilhouette} from './garden-forms.js';
 import {gymProfile} from './arena-forms.js';
 import {schoolProfile,libraryProfile} from './campus-forms.js';
@@ -134,6 +135,7 @@ function launchProfile({box,rod,ball}){
   ball(porcelain,x,12.11,z,.943,1.98,.943);
   rod(dark,x,12.34,z,.931,.37,.931);
 }
+const campusRoom=roomAsset('./campus-room.js');
 export const blocks=[
   {id:spaceCentre.id,site:spaceCentre,places:['spaceport'],range:5.81,frontDoor:true,
     preview:launchProfile,load:()=>import('./spaceport.js')},
@@ -148,7 +150,7 @@ export const blocks=[
   // A campus interior is chosen by its door. It has no street radius
   // and shares the same exclusive owner and release accounting as a block.
   ...doors.map(({id})=>({id,room:true,places:[id],
-    load:()=>import('./campus-room.js').then(m=>m.room(id))})),
+    load:()=>campusRoom().then(m=>m.room(id))})),
   {id:fire.id,site:fire,places:Object.keys(fire.entrances),preview:fireSilhouette,
     load:()=>import('./firehouse.js').then(m=>m.firehouse)},
   {id:mall.id,site:mall,places:Object.keys(mall.entrances),lane:mall.approach,preview:mallSilhouette,
@@ -480,6 +482,13 @@ export function createBlocks({scene,software,equipment,refresh,measure=()=>0,con
     interiorAt:place=>entered(active.get(owner),place),
     retryInterior(place){
       const rec=active.get(owner),room=entered(rec,place);
+      if(place.room&&rec?.id===place.room&&rec.failed){
+        const block=blocks.find(b=>b.room&&b.id===rec.id);
+        if(!block)return false;
+        rec.failed=false;
+        load(block,rec);
+        return true;
+      }
       if(!room||!rec.child?.failed)return false;
       rec.child.failed=false;
       load(room,rec.child);

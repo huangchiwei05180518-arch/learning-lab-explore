@@ -165,7 +165,8 @@ export function mountTrail(viewer,engine,lesson,state,lab){
     const s=state(),{x,z}=p;
     const pending=firstPending();
     if(!pending||s.mode!=='walk'||s.roomUnavailable||s.arriving||s.flying||s.inspection||s.shuttle?.aboard||s.rail?.aboard||
-       s.museumShadow==='porch'||s.inRoom&&!actions[s.inRoom])return hide();
+       s.museumShadow==='porch'||s.inRoom&&!actions[s.inRoom]||
+       s.guiding||(s.inRoom==='museum'&&s.roomArea!=='雕塑展廳'))return hide();
     const onGrid=s.power||s.district==='power-hall';
     const here=s.inRoom||(onGrid?'power-hall':actions[s.door]?s.door:null);
     const id=here&&!learned(actions[here])?here:pending[0];

@@ -66,7 +66,7 @@ export function createEquipment(place,button,refresh,local){
     values.set('music',true);
   }
   function sync(enabled,moving=false){
-    fixture=enabled&&!ride&&!moving&&!shutter?(local?.(place,values,slides)||fixtureAt(place)):null;
+    fixture=enabled&&!ride&&!moving&&!shutter?(local?.(place,values,slides)||(!place.room&&fixtureAt(place))):null;
     if(!enabled||!inTheatre(...mall.local(place.x,place.z),place.elevation)||!values.get('projector'))quiet();
     if(fixture?.[0]==='music'&&(!values.get('projector')||!(globalThis.AudioContext||globalThis.webkitAudioContext)))fixture=null;
     if(!button)return;
@@ -153,6 +153,7 @@ export function createEquipment(place,button,refresh,local){
     if(shutter){rollDoors.set(shutter.id,shutter.to);shutter=null;}
   }
   return {sync,reset,use,apply,update,quiet,
+    active(key){return !!values.get(key);},
     register(mesh){if(mesh.userData.channel||mesh.userData.motion)parts.add(mesh);},
     unregister(mesh){parts.delete(mesh);},
     get moving(){return !!ride||!!shutter||slides.size>0;},get riding(){return !!ride;},get departure(){return ride?.from;}

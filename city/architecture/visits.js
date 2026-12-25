@@ -266,7 +266,7 @@ export function createVisit(place,button,advance,local){
     return note;
   }
   function sync(enabled=true){
-    const next=enabled&&place.mode==='walk'&&!place.flying?route?walk:(local?.(place)||walks.find(w=>w.near(place))):null;
+    const next=enabled&&place.mode==='walk'&&!place.flying?route?walk:(local?.(place)||(!place.room&&walks.find(w=>w.near(place)))):null;
     if(walk!==next){
       walk=next;route=null;lesson=null;step=0;blocked=false;
       if(walk?.id==='cinema'&&place.elevation>0)step=place.elevation<2.55?3:4;

@@ -1180,3 +1180,40 @@ body:has(.scene.scene-expanded){overflow:hidden}
  #exhibit:has(.city-diagram) .dialog-actions{gap:4px}
  #exhibit:has(.city-diagram) .dialog-actions button{font-size:.875rem;padding:4px 7px}
 }
+
+/* The new gallery has both an exhibit and a walk. Keep the two controls
+   in a single row below the live distance, with the pad anchored at right. */
+#viewer.museum-tour .viewer-bottom:has(#building-visit:not([hidden])) :is(#near-action,#building-use):not([hidden]){
+  position:static;min-height:46px;margin:0;line-height:1.3
+}
+#viewer.museum-tour .viewer-bottom:has(#building-visit:not([hidden])) #near-action:not([hidden]){
+  padding:5px 12px
+}
+@media(pointer:fine){
+  #viewer.museum-tour .viewer-bottom:has(#building-visit:not([hidden])) #near-action::after{
+    content:'E';display:inline-block;padding:0 .31em;border:1px solid #86b3a8;margin-inline-start:.58em;border-radius:5px
+  }
+}
+@media(max-width:650px){
+  #viewer.museum-tour .viewer-bottom:has(#building-visit:not([hidden])){gap:5px}
+  #viewer.museum-tour .viewer-bottom:has(#building-visit:not([hidden])) .pad{flex:none}
+  #viewer.museum-tour .viewer-bottom:has(#building-visit:not([hidden])) :is(#near-action,#building-use,#building-visit):not([hidden]){
+    display:flex;flex-direction:column;justify-content:center;align-items:flex-start;min-width:0;
+    flex:0 1 auto;padding:4px 7px;text-align:left;line-height:1.24;text-wrap:balance
+  }
+  #viewer.museum-tour #near-action::after,#viewer.museum-tour #building-visit::after{content:none}
+}
+@media(max-width:650px) and (pointer:coarse){
+  #viewer.museum-tour .viewer-bottom:has(#building-visit:not([hidden])) #near-action:not([hidden]){font-size:.9rem}
+  #viewer.museum-tour #near-action::before{content:'互動';color:#9ce1cc;font-size:.75rem;letter-spacing:.08em}
+}
+@media(max-width:365px){
+  #viewer.museum-tour .viewer-bottom:has(#building-visit:not([hidden])) :is(#near-action,#building-use,#building-visit):not([hidden]){
+    font-size:.82rem;padding-inline:4px
+  }
+}
+#viewer.museum-tour:has(#building-visit:not([hidden]))>.lesson-trail:not([hidden]){bottom:77px}
+
+#press-more,.press-note button{flex:none;min-height:44px;padding:.3rem .6rem;color:#fff;background:#205449;border:1px solid #245346;border-radius:8px;font:inherit;font-weight:650}
+.press-note p{line-height:1.75}
+.press-note a{color:#12574d;text-decoration:underline;overflow-wrap:anywhere}

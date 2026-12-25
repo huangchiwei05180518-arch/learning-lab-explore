@@ -18,7 +18,8 @@ def near(page, text):
        const b=document.querySelector('#near-action');
        return !b.hidden&&b.innerText===label;
     }""",arg=text)
-    assert page.locator('#building-visit').is_hidden()
+    guided=pose(page)['room']=='museum' and page.locator('#view-poster').is_hidden()
+    assert page.locator('#building-visit').is_visible()==guided
     assert page.locator('#building-use').is_hidden()
     visible_controls(page)
 
@@ -222,9 +223,12 @@ def failures(browser,url,width):
     assert len(errors)==1 and 'net::ERR_FAILED' in errors[0],errors
     errors.clear()
     page.unroute(pattern)
-    with page.expect_navigation():
-        page.locator(retry).click()
+    restored=pose(page)
+    assert page.locator(retry).inner_text()=='原地重試'
+    push(page,retry)
     wait_area(page,'art-gallery')
+    assert restored==pose(page)
+    assert page.evaluate("performance.getEntriesByType('navigation').length===1")
     assert page.locator('#world').is_visible()
     page.locator('#world').evaluate("c=>c.getContext('webgl2').getExtension('WEBGL_lose_context').loseContext()")
     page.locator('#world').wait_for(state='hidden')

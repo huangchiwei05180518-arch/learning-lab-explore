@@ -1,8 +1,7 @@
+import {roomAsset} from './interior-plan.js';
 // Interior dimensions are in their own frame. Only the entry vestibule
 // belongs to a site on the plaza. The streaming layer owns the entire room.
-import * as T from '../../vendor/three.module.js';
 import {doors} from '../places.js?v=island-streets-1';
-import {mobiusGeometry,ribbonEdge,ribbonFinish,ribbonPose} from '../world.js?v=island-streets-1';
 import {measure,model} from '../shadow/model.mjs';
 import {studio} from './studio.js';
 
@@ -52,20 +51,6 @@ function bench(s){
   // Labels on the vertical fascia never obscure the slits or imply paths.
   for(const [x,name] of [[-1.25,'電子源'],[0,'狹縫'],[1.3,'偵測屏']])s.sign(name,x,.754,-4.268,.76,.166);
 }
-function gallery(s,list,x){
-  s.soft(0xe3d9c7,0,.27,-6,3.6,.44,2,.048);
-  s.box(ink,0,.73,-6,2.4,.52,1.25);
-  s.sign('《迴帶》',0,.72,-5.364,1.2,.31);
-  s.box(0xffefd4,0,2.11,-10.28,6.35,3.41,.12);
-  for(const side of [-1,1])for(let i=0;i<5;i++)s.box(oak,side*(3.43+i*.31),2.31,-10.094,.11,4.52,.38);
-  for(const [shape,color] of [[mobiusGeometry(),ribbonFinish.band],[ribbonEdge(),ribbonFinish.edge]]){
-    const mesh=new T.Mesh(shape,new T.MeshStandardMaterial({color,side:T.DoubleSide,roughness:.5,metalness:.19}));
-    mesh.position.set(x,ribbonPose.y,ribbonPose.z);
-    mesh.rotation.set(...ribbonPose.rotation);
-    mesh.updateMatrix();list.push(mesh);
-  }
-}
-
 // The puppet and the projected silhouette use the same outline. The light,
 // puppet and screen centres lie on one line; convert existing grid units to
 // scene units once. The teaching model remains the source of magnification.
@@ -84,7 +69,7 @@ function heron(s,shadow){
     s.box(dark,x+.013,-.485,0,.105,.03,.027);
   }
 }
-function stage(s){
+export function stage(s,figures=true){
   s.box(0x482439,0,1.99,-8.69,5.03,3.54,.28);
   s.box(0xffe2aa,0,1.99,-8.534,4.76,3.22,.064);
   for(const side of [-1,1]){
@@ -101,6 +86,10 @@ function stage(s){
   s.tube(ink,[x,.614,z],lamp,.074);
   s.tube(0xb76438,[x-.09,y,z+.155],lamp,.134,.233);
   s.oval(0xffefb4,x,y,z,.179,.179,.179);
+  if(figures)puppets(s);
+}
+export function puppets(s){
+  const y=lamp[1];
   for(const shadow of [true,false]){
     s.part({silhouette:shadow?'image':'puppet',localGeometry:true},()=>{
       heron(s,shadow);
@@ -108,20 +97,23 @@ function stage(s){
     });
   }
 }
-function project(group,distance=3){
+export function project(group,distance=3,dx=0,dz=0){
   const {shadowHeight}=measure(distance);
   for(const mesh of group.children){
     const kind=mesh.userData.silhouette;
     if(!kind)continue;
     const image=kind==='image',t=image?1:distance/model.screenDistance;
     const scale=image?unit*shadowHeight:unit;
-    mesh.position.set(lamp[0]+t*(screen[0]-lamp[0]),lamp[1],lamp[2]+t*(screen[2]-lamp[2]));
+    mesh.position.set(dx+lamp[0]+t*(screen[0]-lamp[0]),lamp[1],dz+lamp[2]+t*(screen[2]-lamp[2]));
+    if(dx&&!image)mesh.rotation.y=Math.atan2(lamp[0]-screen[0],lamp[2]-screen[2]);
     mesh.scale.set(scale,scale,image?.025:unit);
     mesh.updateMatrixWorld(true);
   }
 }
 
+const museum=roomAsset('./museum-interior.js');
 export function room(id){
+  if(id==='museum')return museum().then(m=>m.create({stage,puppets,project}));
   const door=doors.find(d=>d.id===id),x=door.hall.x;
   return {
     *build(list){
@@ -129,7 +121,6 @@ export function room(id){
       s.group(x,0,0,0,()=>{
         enclosure(s,door);
         if(id==='physics')bench(s);
-        else if(id==='museum')gallery(s,list,x);
         else stage(s);
       });
       s.finish();

@@ -149,7 +149,7 @@ Chromium 390 × 844 CSS px、DPR 2、軟體 WebGL。首次進站無捲動，地�
 | [車站前](../../knowledge-city.html?place=shuttle-old) ↔ [中央廣場](../../knowledge-city.html?place=shuttle-plaza) ↔ [商圈](../../knowledge-city.html?place=shuttle-shops) | 路邊橘色站牌雙向接駁。按候車時只有公車移動，停靠後再上車。中途站能選方向。車站前可按「步行轉火車」，商圈可按「步行轉捷運」。兩端也可按 E 步行轉乘，途中可按 F 停下。回車站的六個站務停點仍可用 F 依序造訪。 |
 | [物理實驗樓](../../knowledge-city.html?place=physics-lab) | 開始漫步後直走。穿門到量子實驗室，試單縫或雙縫、發射、查看落點、原地閱讀和截圖。出館只保留實驗狀態，釋放器材模型。 |
 | [美術館](../../knowledge-city.html?place=art-gallery) | 廣場中央的彩扇門通往光影展廳。改變皮影距離後關閉操作窗，展廳內影偶和影子同步改變。與博物館門廊共用同一個皮影實驗、讀值和搜尋入口。 |
-| [博物館](../../knowledge-city.html?place=museum) | 看《迴帶》、走近追蹤同一條邊兩圈、看作品解說、關閉回到同一視角。右側門廊入口和 `?exhibit=museum-shadow` 仍可使用。 |
+| [博物館](../../knowledge-city.html?place=museum) | [三廳環線](museum-loop.md)從《迴帶》到光影廳，繞回雕塑背面，進製糖工藝廳試壓甘蔗。右側門廊入口和 `?exhibit=museum-shadow` 仍可使用。 |
 
 三館都可以從外面走過門檻、在門前按進入，或直接點地圖。室內轉身穿過出口可回街上，也可按「出館」回到該門前。「回廣場總覽」維持隨時可用。沒有新增知識庫條目或改動文章、卡片、實驗的資料結構。
 

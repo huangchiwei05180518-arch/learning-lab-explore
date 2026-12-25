@@ -6,6 +6,7 @@ import {atCampus,schoolEquipment,libraryEquipment} from './architecture/learning
 import {createEquipment} from './architecture/equipment.js';
 import {createIslandLine,railLanding} from './station-line.js';
 import {devices as portEquipment} from './architecture/port-plan.js';
+import {galleryAt,galleryDevice,galleryLens} from './architecture/museum-layout.js';
 import {createVisit,indoorFloor,toShuttle,interchange} from './architecture/visits.js';
 import {lawn} from './ground-finish.js';
 import {biaStation} from './body-composition-data.mjs';
@@ -81,6 +82,12 @@ const shortViews=portEquipment.map(([d])=>{
   return {x,z,yaw,pitch,offset:tilt[d.id]||0};
 });
 function frameExhibit(camera,place,height){
+  // In portrait fit the feed, both rollers and the two outputs at the
+  // marked viewing point, without altering the stored orientation.
+  if(place.room==='museum'&&camera.aspect<.94){
+    const frame=galleryLens(place,camera.aspect);
+    if(frame)camera.fov=Math.max(frame,camera.fov);
+  }
   if(height>=432||place.flying||place.elevation||place.room||
      !spaceCentre.within(place.x,place.z,spaceCentre.approach))return 0;
   for(const shot of shortViews){
@@ -277,6 +284,7 @@ export async function startWalk(canvas, onChange, onLost, {stage,cards=new Map()
   const isWalkable=canWalk;
 
   function indoorAdvance(x,z,elevation,tx,tz){
+    if(place.room)return roomWalkable(place.room,tx,tz)?0:null;
     if(shuttle.blocks(tx,tz)||courtCrosses(x,z,tx,tz))return null;
     const sports=sportsAdvance(x,z,elevation,tx,tz);
     if(sports!==undefined)return sports;
@@ -346,6 +354,7 @@ export async function startWalk(canvas, onChange, onLost, {stage,cards=new Map()
   const retry=loading?.querySelector('button');
   retry?.addEventListener('click',()=>{
     if(!blocks.retryInterior(place)){location.reload();return;}
+    if(place.room)canvas.hidden=false;
     canvas.focus({preventScroll:true});
     notify();refresh();
   });
@@ -494,8 +503,14 @@ export async function startWalk(canvas, onChange, onLost, {stage,cards=new Map()
     const hall=place.flying?'plaza':hallAt(place.x,place.z,place.room);
     const near=place.mode==='walk' && hall!=='plaza' && hall!=='sports' && Math.hypot(place.x-halls[hall].station[0],place.z-halls[hall].station[1])<4.85;
     if(place.room){
-      return {hall,mode:place.mode,inRoom:place.room,near:near?hall:null,
-        museumShadow:hall==='museum'&&!near?museumShadowStage(place.x,place.z):'',
+      const gallery=hall==='museum'&&galleryAt(place.x,place.z);
+      const work=gallery&&galleryDevice(place)?.[0];
+      const ribbon=!gallery||work==='city-museum-ribbon';
+      const shadow=work==='city-museum-shadow'?'theatre':museumShadowStage(place.x,place.z);
+      return {hall,mode:place.mode,inRoom:place.room,near:near&&ribbon?hall:null,
+        roomArea:gallery?.name,museumShadow:gallery&&!near?shadow:'',
+        guiding:visit.moving,path:visit.progress,arrival:visit.feedback(),
+        pressing:work==='qiaotou-sugar-press'&&!status?(equipment.active(work)?'pressed':'ready'):'',
         arriving:status==='loading',roomUnavailable:status==='failed',elevation:0,
         canTakeOff:false,busStop:-1,gridBench:-1};
     }
@@ -544,7 +559,7 @@ export async function startWalk(canvas, onChange, onLost, {stage,cards=new Map()
       // Mask a direct arrival, never a continuous crossing.
       loading.classList.toggle('landing',pending&&!room&&!!(landing||place.room)&&!visit.moving);
       if(canvas.getAttribute('aria-busy')!==String(pending))canvas.setAttribute('aria-busy',String(pending));
-      const target=pending?(room?room.name:place.room?halls[place.room].room:landing==='sports'?'體育館':
+      const target=pending?(room?room.name:place.room==='museum'?galleryAt(place.x,place.z)?.name:place.room?halls[place.room].room:landing==='sports'?'體育館':
         districtById.get(landing)?.name||districtAt(place.x,place.z,place.elevation)?.name):'';
       const copy=status==='failed'
         ?(room?'室內設備未載入，可回到門口、閱讀或重試。':place.room?'3D 未載入，可先看圖文或重試。':'設施載入失敗，可重試或繼續探索')
@@ -552,12 +567,12 @@ export async function startWalk(canvas, onChange, onLost, {stage,cards=new Map()
       const label=loading.querySelector('span');
       if(status&&label.textContent!==copy)label.textContent=copy;
       retry.hidden=status!=='failed';
-      if(!retry.hidden)retry.textContent=room?'原地重試':'重新載入';
+      if(!retry.hidden)retry.textContent=room||place.room?'原地重試':'重新載入';
     }
   }
   function notify(){
     const status=blocks.status(place);
-    const ready=!place.room&&!fixedExperiment&&!labView&&!inTransit()&&!disposed&&!paused&&!status;
+    const ready=(!place.room||!!blocks.walkAt(place))&&!fixedExperiment&&!labView&&!inTransit()&&!disposed&&!paused&&!status;
     const interior=status&&blocks.interiorAt(place);
     showLoading(status,interior);
     // Retain the active itinerary at a doorway even on a slow connection.
@@ -600,7 +615,7 @@ export async function startWalk(canvas, onChange, onLost, {stage,cards=new Map()
     if(streetside(place))skyTags.update(place,camera,projectTarget,inSight,viewWidth,viewHeight,hideStreetSigns);
     else skyTags.hide();
     if(place.room==='physics'&&!apparatus&&blocks.status(place)==='')buildExperiment();
-    if(place.room==='art-gallery')blocks.present('art-gallery',shadowDistance);
+    if(place.room==='art-gallery'||place.room==='museum')blocks.present(place.room,shadowDistance);
     blocks.present('rail',islandLine);
     if(blocks.present('metro',metro))car.visible=false;
     if(metroLine.shifted){
