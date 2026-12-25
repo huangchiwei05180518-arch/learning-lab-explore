@@ -23,3 +23,36 @@ body:has(#ocean-reading:not([open])) .article-continue{color:#193c42;background:
 body:has(#ocean-reading:not([open])) .article-continue a,body:has(#ocean-reading:not([open])) .article-continue button{color:#245b48}
 body:has(#ocean-reading:not([open])) .article-reading-done{background:#f9f5eb;color:#193c42;border-color:#b9b5a5}
 body:has(#ocean-reading:not([open])) .article-reading-done:is([data-finished],:hover){color:#245b48;border-color:#245b48}
+
+/* Graphic reader is the only reading interface; preserve old IDs and actual evidence. */
+body:has(#ocean-board) #ocean-reading{max-width:none;width:100%;margin:0}
+body:has(#ocean-board) #ocean-board .book-spread{display:block;max-width:none;width:100%;min-width:0;box-sizing:border-box;margin:0;padding:0;background:transparent;color:inherit;border:0;border-radius:0;box-shadow:none;scroll-margin-top:76px}
+body:has(#ocean-board) #ocean-board .ocean-proof{margin:1rem 0 0;padding:1rem 0 0;border-top:1px solid #b9b5a5}
+body:has(#ocean-board) #ocean-board .ocean-proof h2{font-size:clamp(1.2rem,2vw,1.65rem)}
+#ocean-board .ocean-proof p{margin:.35rem 0 .65rem}
+#ocean-board .ocean-proof-grid,#ocean-board .ocean-proof-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 18px;align-items:start;margin:.7rem 0}
+#ocean-board :is(.ocean-proof-grid,.ocean-proof-pair) figure{width:100%;min-width:0;margin:0;overflow-wrap:anywhere}
+#ocean-board :is(.ocean-proof-grid,.ocean-proof-pair) img{width:100%;height:auto;max-height:270px;object-fit:contain;background:#dce4de}
+#ocean-board .ocean-proof-grid img{height:230px}
+#ocean-board .ocean-proof figcaption{font-size:.88rem;line-height:1.55;color:#405d5c;margin:.35rem 0 0;overflow-wrap:anywhere}
+#ocean-board .ocean-proof :is(details,summary){background:#f3f0e5;color:#193c42;border-color:#b9b5a5}
+#ocean-board .ocean-proof .article-observation-preview svg{max-width:280px}
+#ocean-board .ocean-proof .pilot-photo-error{min-height:100px;padding:.7rem;border-color:#b9b5a5;color:#234555;background:#eae8dd}
+#ocean-board .ocean-fates{max-width:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:.5rem 0}
+#ocean-board .ocean-fates>div{padding:.6rem;background:#e5ebe4;color:#193c42;min-width:0}
+#ocean-board .ocean-fates :is(dt,dd){color:#193c42;overflow-wrap:anywhere}
+#ocean-board .ocean-exchange-steps{padding-inline-start:1.5em;color:#193c42}
+#ocean-board .ocean-exchange-steps li{margin:.3rem 0}
+#ocean-board .article-toc{position:static;width:auto;max-width:100%;margin:0 0 12px;color:#193c42;background:#f3f0e5;border-color:#b9b5a5}
+#ocean-board .article-toc nav{padding:0 10px}
+#ocean-board .article-toc summary{color:#193c42;cursor:pointer}
+#ocean-board .article-toc a{color:#235b66}
+#ocean-board .ocean-proof-sources{overflow-wrap:anywhere}
+#ocean-board .ocean-proof-sources p{margin:.35rem 0}
+@media(min-width:681px){#ocean-board .article-toc nav ol{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2px 10px;padding:4px 0}#ocean-board .article-toc nav li{margin:0;min-width:0;overflow-wrap:anywhere}#ocean-board .article-toc nav ol a{min-height:36px;display:flex;align-items:center}}
+@media(max-width:680px){#ocean-board :is(.ocean-proof-grid,.ocean-proof-pair,.ocean-fates){grid-template-columns:minmax(0,1fr)}#ocean-board :is(.ocean-proof-grid,.ocean-proof-pair) img{height:auto;max-height:220px}#ocean-board .ocean-proof .article-observation-preview{max-width:100%;min-width:0}}
+
+/* Header jump must remain visible when the old fold no longer supplies a sidebar. */
+body:has(#ocean-reading:not([open])) [data-article-toc-jump]{display:inline-flex!important;align-items:center;min-height:44px}
+body:has(#ocean-reading:not([open])) #ocean-board [data-article-toc-sidebar],body:has(#ocean-reading:not([open])) #ocean-board .article-toc{display:block!important;position:static;width:auto;max-width:100%;margin:0 0 12px}
+@media(max-width:680px){body:has(#ocean-board) .article-header{display:flex;flex-wrap:nowrap;justify-content:space-between;align-items:center;min-height:52px;gap:5px}body:has(#ocean-board) .article-header .article-brand{font-size:.78rem;white-space:nowrap;min-height:44px;display:flex;align-items:center}body:has(#ocean-board) .article-header nav{display:flex;align-items:center;flex-wrap:wrap;justify-content:flex-end;gap:0 6px;min-width:0}body:has(#ocean-board) .article-header nav a{font-size:.72rem;white-space:nowrap;min-height:44px;display:flex;align-items:center;padding:0}}
