@@ -23,6 +23,29 @@ def retired(page):
                    for s in ('往彰化','臺中車站','舊站前','臺中到彰化','扇形車庫','轉車臺','轉車台'))
 
 
+def blocked_takeoff(page):
+    """Inside the station, rejected flight keys must leave the controls in view."""
+    assert page.locator('#city-flight-toggle').is_hidden()
+    page.locator('#world').focus()
+    settle(page)
+    before=pose(page),page.evaluate('scrollY')
+    page.evaluate("""()=>{
+        window.rejectedFlight=[];
+        const check=e=>{
+            if(e.code!=='Space')return;
+            rejectedFlight.push(e.defaultPrevented);
+            if(rejectedFlight.length===2)window.removeEventListener('keydown',check);
+        };
+        window.addEventListener('keydown',check);
+    }""")
+    page.keyboard.press('Space')
+    page.keyboard.press('Space')
+    settle(page)
+    assert page.evaluate('rejectedFlight')==[True,True]
+    assert (pose(page),page.evaluate('scrollY'))==before
+    visible_controls(page)
+
+
 def tour(browser,url,width,dest=None,software=False):
     errors=[]
     page=new_page(browser,url,width,errors,2 if width==390 else 1,INSTRUMENT)
@@ -44,6 +67,8 @@ def tour(browser,url,width,dest=None,software=False):
     shot('entry')
     for i,key in enumerate(('isleOffice','isleTicket',None,'isleGate0',None,None),1):
         arrive(i)
+        if i==1 and width>=600:
+            blocked_takeoff(page)
         if not key:
             continue
         assert page.locator(USE).get_attribute('data-equipment')==key

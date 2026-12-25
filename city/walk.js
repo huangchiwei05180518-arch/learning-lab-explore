@@ -1018,7 +1018,13 @@ export async function startWalk(canvas, onChange, onLost, {stage,cards=new Map()
   document.addEventListener('keydown',e=>{
     if(inspection||e.code!=='Space'||e.defaultPrevented||paused||disposed||labView||e.ctrlKey||e.metaKey||e.altKey)return;
     if(e.target!==canvas&&e.target!==document.body)return;
-    if(!place.flying&&!canTakeOff())return;
+    if(!place.flying&&!canTakeOff()){
+      // A blocked takeoff is still a movement key while the visitor owns
+      // the canvas. Do not page past the controls in the hall or on a train.
+      if(e.target===canvas&&walkFocused())e.preventDefault();
+      lastSpace=-Infinity;
+      return;
+    }
     e.preventDefault();
     if(e.repeat)return;
     if(e.timeStamp-lastSpace<350){
