@@ -169,3 +169,16 @@ button.main,button[aria-pressed=true]{background:var(--red);color:white;--tyre:v
   .history span{padding:2px 1px}
   .papers~.quiet{font-size:12px;line-height:1.32}
 }
+
+.brief .work{align-self:start}
+.brief details{border-top:1px solid var(--line)}
+.brief summary,.rounds summary{min-height:44px;cursor:pointer;color:var(--muted);padding:11px 4px;font-weight:bold}
+.brief details>*+*{margin-block-start:9px}
+.brief summary:focus-visible,.rounds summary:focus-visible{outline:3px solid var(--red)}
+@media(max-width:720px){
+  .brief .report{padding:10px 13px;gap:4px}
+  .brief .wave{display:none}
+  .brief .report small{padding-top:4px;font-size:12px}
+  .brief .report p{margin:0;font-size:15px}
+  .brief .work,.brief .slips,.assignment.brief{gap:7px}
+}

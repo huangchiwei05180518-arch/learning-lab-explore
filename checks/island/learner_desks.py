@@ -54,7 +54,7 @@ def check(v):
     v.weight('plaza')
     press(p,'#port-shortcut');ready(p,'spaceport');view(p)
     follow(p);act(p,'e')
-    p.locator('.port-bench').wait_for()
+    p.locator(key('run')).wait_for()
     snap('guess',False)
     change('up',1600);change('cutoff',120)
     assert '250.6 km' in try_one('route')['reading']

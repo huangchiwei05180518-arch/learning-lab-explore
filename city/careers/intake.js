@@ -70,6 +70,7 @@ function tokens(type,n){
 
 export function open(origin,{room,button},labelsList,onExit){
   const [reportSeal,orderSeal]=labelsList.fireSeals;
+  const simple=document.documentElement.hasAttribute('data-island-simple');
   let s=intake(),orders=desk(),previous=null,former=null,page='call',note='',panel;
   const request=new URL(location.href).searchParams.get('goal');
   if(request===orderSeal.id&&learned(reportSeal.id))page='orders';
@@ -93,6 +94,29 @@ export function open(origin,{room,button},labelsList,onExit){
     let text=s.version&&!s.done.includes('W')?'天候通知已換版，請同步最新消息。':'每回合處理一張。四格都交接才通過。';
     if(!s.turn)text='先看地點。每回合一張，5 點交接四格。';
     const reminder=previous?`<p class="last">上輪缺${missing(previous).map(k=>names[k]).join('、')} · 可試著換一張牌</p>`:'';
+    if(simple){
+      // Keep the original game and every move. In the short view, lead with
+      // the caller's own words and show only information still needed.
+      const available=missing(s).filter(id=>id!=='W'||s.version);
+      const other=['L','O','U','W'].filter(id=>!available.includes(id));
+      const pending=s.version&&!s.done.includes('W');
+      const cue=note||(pending?'天候通知已更新，請交接新版。':
+        s.turn?'選一項還沒交接的資訊。':'先說清楚地點，再轉述你知道的事。');
+      return {step:'接報桌',body:`<section class="assignment brief">
+        <div class="context">${caller()}${reminder}</div>
+        <div class="work">
+          <div class="line"><h3>${reportSeal.name}</h3><b class="tag">已交接 ${4-missing(s).length} / 4</b></div>
+          ${change(cue)}
+          <div class="slips">${available.map(slip).join('')}</div>
+          <details><summary>回合紀錄與其他選擇</summary>
+            <p>每回合一張，四回合內用 5 點交接四項，第三回合有新消息。</p>
+            ${ledger()}${timeline(s)}
+            <div class="slips">${other.map(slip).join('')}</div>
+            <div class="choice extras">${button('pick','舊備忘副本 · 1 點','data-value="X"')}${button('pick','略過回合 · 0 點','data-value="P"')}</div>
+          </details>
+        </div>
+      </section>`,actions:safety(rules)+help()+(learned(reportSeal.id)?button('orders','工單'):'')};
+    }
     const picks=`<div class="slips">${['L','O','U','W'].map(slip).join('')}</div>`;
     return {step:'接報桌',body:`<div class="assignment">
       <div class="work">
@@ -115,7 +139,7 @@ export function open(origin,{room,button},labelsList,onExit){
       <div class="result">
         <b class="tag">${s.passed?'✓ 護照 · '+reportSeal.name:'四回合結束'}</b>
         <h3>${title}</h3><p>${feedback}</p>
-        ${ledger()}${timeline(s)}
+        ${simple?'<details class="rounds"><summary>查看回合與點數</summary>'+ledger()+timeline(s)+'</details>':ledger()+timeline(s)}
         <div class="checklist">${['L','O','U','W'].map(id=>`<div>
           ${icon(id)}<span>${names[id]}</span><b>${absent.includes(id)?'未交接':id==='W'?'天候新版 1':copy[id]}</b>
         </div>`).join('')}</div>
@@ -206,7 +230,7 @@ export function open(origin,{room,button},labelsList,onExit){
       if(res.error){note=res.error;draw(page,true);return;}
       s=res.state;
       if(s.passed)complete(reportSeal.id);
-      draw(s.finished?'handed':'call',!s.finished);
+      draw(s.finished?'handed':'call',!s.finished&&!simple);
     }else if(action==='reset'&&page==='handed'){
       previous=s;s=intake();draw('call');
     }else if(action==='orders'&&learned(reportSeal.id)){

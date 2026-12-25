@@ -82,6 +82,8 @@ def play(p,dest,trace,role,short):
         sel=f'#{desk} [data-do="{action}"]'
         if value is not None:
             sel+=f'[data-value="{value}"]'
+        if role=='intake' and action=='pick' and not p.locator(sel).is_visible():
+            press(p,'#fire-challenge .brief summary')
         press(p,sel)
 
     def snap(tag,screen,words=(),count=0):
@@ -94,7 +96,7 @@ def play(p,dest,trace,role,short):
         save(p,dest,tag)
         assert row['page']==screen and row['overflow']<2 and row['bottom']<=p.viewport_size['height']+1,row
         assert all(v['live'] and v['h']>=43.99 for v in row['buttons']),row
-        assert root.locator('button').evaluate_all("""buttons=>buttons.every(b=>{
+        assert root.locator('button').evaluate_all("""buttons=>buttons.filter(b=>!b.closest('details:not([open])')&&b.getBoundingClientRect().height>0).every(b=>{
           const r=b.getBoundingClientRect();return r.height>=43.99&&r.width>=43.99&&b.scrollWidth<=b.clientWidth+1;
         })""")
         assert all(word in row['text'] for word in words),row
@@ -102,7 +104,9 @@ def play(p,dest,trace,role,short):
         return row
 
     if role=='intake':
-        assert snap('start','call',['島上甲展館','0 / 4','剩 5 點','尚未確認'])['visible']
+        first=snap('start','call',['島上甲展館','0 / 4','尚未確認'])
+        assert first['visible'] and '剩 5 點' not in first['text']
+        assert root.locator('[data-do=pick]:visible').count()==3
         if not short:
             pick('help')
             trace['sources']=root.locator('main a').evaluate_all("rows=>rows.map(a=>a.href)")
@@ -110,20 +114,22 @@ def play(p,dest,trace,role,short):
             snap('sources','help',['遊戲假設','119'])
             pick('back')
             pick('pick','W')
-            snap('early','call',['第 3 回合才會','0 / 4','剩 5 點'])
+            snap('early','call',['第 3 回合才會','0 / 4'])
             pick('pick','L')
             pick('pick','L')
-            snap('repeat','call',['已登記','1 / 4','剩 4 點'])
+            snap('repeat','call',['已登記','1 / 4'])
             pick('pick','O')
-            snap('bulletin','call',['同步新消息','新版 1','2 / 4','剩 3 點'])
+            snap('bulletin','call',['同步新消息','新版 1','2 / 4'])
             pick('pick','X')
             pick('pick','W')
             snap('miss','handed',['還缺人員狀況','用掉 5 點','副本'])
             pick('reset')
-            snap('reset','call',['0 / 4','剩 5 點','上輪缺人員狀況'])
+            snap('reset','call',['0 / 4','上輪缺人員狀況'])
         for k in 'LOWU':
             pick('pick',k)
-        snap('handoff','handed',['資訊交接完成','剩 0 點','依 119'],1)
+        snap('handoff','handed',['資訊交接完成','依 119'],1)
+        press(p,'#fire-challenge .rounds summary')
+        assert '剩 0 點' in root.locator('main').inner_text()
         pick('orders')
         assert snap('orders','orders',['舊版','不能互換'],1)['visible']
         submit=root.locator('[data-do=submit]')
