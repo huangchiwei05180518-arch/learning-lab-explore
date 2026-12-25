@@ -42,7 +42,8 @@ export function showDisplay(){
       <label><input type="radio" name="mode" value="light"><span>輕量<small>持續用較低解析度，保留文字與操作。</small></span></label>
       <label><input type="radio" name="mode" value="eco"><span>省電 · 最高 30 FPS<small>使用輕量畫質，減少重畫次數。飛行與實驗仍照原速度進行。</small></span></label>
     </fieldset>
-    <label><input type="checkbox" name="fps"><span>顯示 FPS<small>每秒畫面更新次數。靜止時會降到 0。</small></span></label>
+    <label><input type="checkbox" name="simple"><span>初學者模式<small>一次跟一個步驟，收起步行百分比和幀率。</small></span></label>
+    <label><input type="checkbox" name="fps"><span>顯示 FPS<small>每秒更新幾次畫面。勾選會切到進階模式。</small></span></label>
     <label><input type="checkbox" name="large">放大操作介面（HUD）</label>
     <label><input type="checkbox" name="shape"><span>收起建築標示<small>漫步時隱藏浮標與街道招牌。地圖照常顯示，重新整理會復原。</small></span></label>
     <label><input type="checkbox" name="night"><span>街景試燈（示意）<small>走到消防局、警察局和商場看燈光。觀星時間不變，重新整理會復原。</small></span></label>
@@ -53,6 +54,7 @@ export function showDisplay(){
     if(input.type==='radio')input.checked=input.value===display.mode;
     if(input.type==='checkbox')input.checked=input.name==='shape'?hideStreetSigns:input.name==='night'?nightPreview:display[input.name];
   }
+  form.elements.fps.checked=display.fps&&!display.simple;
   form.onchange=e=>{
     const input=e.target;
     if(input.name==='night'){
@@ -66,7 +68,11 @@ export function showDisplay(){
       dialog.querySelector('p').scrollIntoView({block:'nearest',behavior:'instant'});
       return;
     }
-    const saved=configure({[input.name]:input.type==='radio'?input.value:input.checked});
+    const change={[input.name]:input.type==='radio'?input.value:input.checked};
+    if(input.name==='fps'&&input.checked)change.simple=false;
+    const saved=configure(change);
+    form.elements.simple.checked=display.simple;
+    form.elements.fps.checked=display.fps&&!display.simple;
     dialog.querySelector('p').textContent=saved?'已套用並儲存在此瀏覽器。':'已套用。本次離開後無法保留設定。';
   };
   dialog.querySelector('button').onclick=()=>dialog.close();

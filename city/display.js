@@ -2,7 +2,9 @@
 // elapsed time, including the RAF callbacks omitted in power-saving mode.
 const key='knowledge-island:display:1';
 function options(v){
-  return {mode:['eco','light'].includes(v?.mode)?v.mode:'auto',fps:v?.fps===true,large:v?.large===true};
+  // Returning visitors who explicitly enabled the meter keep that preference.
+  const simple=typeof v?.simple==='boolean'?v.simple:v?.fps!==true;
+  return {simple,mode:['eco','light'].includes(v?.mode)?v.mode:'auto',fps:v?.fps===true,large:v?.large===true};
 }
 function read(){
   try{return options(JSON.parse(localStorage.getItem(key)));}catch{return options();}
@@ -25,11 +27,12 @@ function idle(){
   if(badge)badge.textContent='0 FPS';
 }
 function apply(){
+  document.documentElement.toggleAttribute('data-island-simple',display.simple);
   document.documentElement.toggleAttribute('data-large-hud',display.large);
   badge=document.getElementById('island-fps');
   if(badge){
     clearTimeout(timer);idle();
-    badge.hidden=!display.fps;
+    badge.hidden=display.simple||!display.fps;
     delete badge.dataset.quality;
   }
 }
@@ -50,7 +53,7 @@ export function frameClock(scene){
       return false;
     },
     paint(reduced=light()){
-      if(!badge||!display.fps)return;
+      if(!badge||display.simple||!display.fps)return;
       const now=performance.now();
       const quality=reduced?'light':'full';
       if(badge.dataset.quality!==quality)badge.dataset.quality=quality;

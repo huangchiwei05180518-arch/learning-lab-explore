@@ -1,3 +1,4 @@
+import {display} from './display.js';
 import {skyEntry} from './sky-frame.js';
 import {decorateMap} from './sky-tags.js';
 import {islandPlatforms} from './station-line.js';
@@ -395,6 +396,8 @@ function showState(next){
     (state.mode==='overview'&&next.mode==='walk'&&interacted);
   state=next;
   const inLab=next.inRoom==='physics';
+  const intro=display.simple&&inLab&&next.near&&!next.guiding&&!next.arriving&&!next.roomUnavailable&&!cameraMode;
+  viewer.classList.toggle('slit-intro',!!intro);
   const touring=next.inRoom==='museum'||next.inRoom==='art-gallery'||inLab;
   if(viewer.classList.toggle('museum-tour',touring)){
     if(!nearButton.hasAttribute('aria-keyshortcuts'))nearButton.setAttribute('aria-keyshortcuts','E Enter');
@@ -507,12 +510,12 @@ function showState(next){
     :gateHint?'搭捷運先過藍色校門，再下樓。'
     :next.subway==='B1'?'沿青綠色標記走到候車區。'
     :next.subway==='樓梯'?'往下到 B1，往上回街道。':'';
-  setText($('walking-cue'),cue);
+  setText($('walking-cue'),intro&&labSession?.mode==='double'&&!labSession.experiments.double.hits.length?'讓電子一顆顆通過雙縫，最後會排成什麼圖案？':cue);
   const placard=museum&&next.pressing&&!next.guiding;
   pressMore.hidden=!placard;
   setText(walkNext,placard?'':suggestion);
-  walkNext.hidden=!!placard||!suggestion;
-  walkMeter.hidden=!path;
+  walkNext.hidden=!!placard||!suggestion||!!intro;
+  walkMeter.hidden=!path||display.simple;
   if(path){
     if(walkProgress.value!==path.percent)walkProgress.value=path.percent;
     setText(walkPercent,path.percent+'%');
@@ -767,6 +770,9 @@ function physicsDisplay(){
   addCityArticle(body,'看電子雙縫圖解','quantum-double-slit','diagram');
   addCityArticle(body,'看機率振幅圖解','quantum-probability-amplitude','diagram');
 }
+const caption=$('lab-caption');
+const fullCaption=[...caption.childNodes];
+const slitOptions=labDock.querySelector('.lab-group');
 function updateLab() {
   const {mode,limit,experiments}=labSession,{hits}=experiments[mode];
   for(const b of labModes)b.setAttribute('aria-pressed',String(b.dataset.slitMode===mode));
@@ -777,13 +783,25 @@ function updateLab() {
   const fmt=n=>n.toLocaleString('zh-TW');
   labFire.hidden=Boolean(comparison);labFill.hidden=!comparison||comparison.count>=400;
   labLegend.hidden=!comparison;
+  // Keep the physical controls available. Only one step gets emphasis.
+  const simple=display.simple;
+  slitOptions.hidden=caption.hidden=simple&&!!comparison;
+  if(simple){
+    const cue=firing?'看亮點怎麼累積，按停止後可以比較。':
+      hits.length?'用相同點數，比較三組落點。':
+      mode==='double'?'一顆顆發射電子，最後會有條紋嗎？':
+      mode==='single'?'只開一道縫，亮點會聚在哪裡？':'留下電子經過哪道縫的標記，條紋還在嗎？';
+    setText(caption,cue);
+  }else if(caption.firstChild!==fullCaption[0])caption.replaceChildren(...fullCaption);
+  const primary=comparison?(labFill.hidden?$('lab-exit'):labFill):!firing&&hits.length?labCompare:labFire;
+  for(const b of [labFire,labCompare,labFill,$('lab-exit')])b.toggleAttribute('data-primary',simple&&b===primary);
   labCompare.setAttribute('aria-pressed',String(Boolean(comparison)));
   setText(labCompare,comparison?'回器材桌':'同量比較');
   labFire.disabled=hits.length>=limit&&!firing;
   setText(labFire,firing?'停止發射':hits.length>=limit?'已達上限':'開始發射');
   setText(labCount,comparison?'每組 '+fmt(comparison.count)+' 個落點':fmt(hits.length)+' 個落點');
   labFeedback.hidden=!comparison;
-  setText(labFeedback,!comparison?'':comparison.count<400?'目前每組 '+fmt(comparison.count)+' 點；按「各組補到 400」再比較。':'看中列：雙縫常呈明暗條紋。下列能分辨路徑時，理想模擬的干涉條紋消失。落點是隨機的，不保證每次都同樣清楚。');
+  setText(labFeedback,!comparison?'':simple?(comparison.count<400?'各組補到 400 點，再看哪一排有條紋。':'中排雙縫通常有明暗條紋。下排留下路徑標記後，干涉條紋消失。'):comparison.count<400?'目前每組 '+fmt(comparison.count)+' 點；按「各組補到 400」再比較。':'看中列：雙縫常呈明暗條紋。下列能分辨路徑時，理想模擬的干涉條紋消失。落點是隨機的，不保證每次都同樣清楚。');
   engine?.showExperiment(mode,comparison?[]:hits,null,comparison??false,null);
 }
 function countMessage(){
@@ -810,7 +828,7 @@ function enterLab() {
   cameraMode='apparatus';engine.labCamera(cameraMode);
   labDock.hidden=false;showState(state);updateLab();
   setText(labLive,'');
-  labModes.find(b=>b.dataset.slitMode===labSession.mode)?.focus({preventScroll:true});
+  (display.simple?labDock.querySelector('[data-primary]'):labModes.find(b=>b.dataset.slitMode===labSession.mode))?.focus({preventScroll:true});
 }
 function exitLab(focus=true){
   const compared=cameraMode==='detector';
@@ -831,11 +849,12 @@ labCompare.onclick=()=>{
   if(!cameraMode)return;
   stopShots(false);
   cameraMode=cameraMode==='detector'?'apparatus':'detector';engine.labCamera(cameraMode);updateLab();
+  if(display.simple)labDock.querySelector('[data-primary]')?.focus({preventScroll:true});
   setText(labLive,countMessage());
 };
 labFill.onclick=()=>{
   if(cameraMode!=='detector')return;
-  labSession.fillAllTo(400);labSession.save();updateLab();labCompare.focus({preventScroll:true});
+  labSession.fillAllTo(400);labSession.save();updateLab();(display.simple?$('lab-exit'):labCompare).focus({preventScroll:true});
   setText(labLive,countMessage());
 };
 function stopShots(redraw=true){
@@ -1111,6 +1130,10 @@ function lose3D(previous){
   showState(previous.district?{mode:'still',hall:'plaza',district:previous.district,near:null}
     :rooms[previous.hall]?{mode:'still',hall:previous.hall,near:previous.hall}:{mode:'overview',hall:'plaza',near:null});
 }
+window.addEventListener('island-display',()=>{
+  showState(state);
+  if(cameraMode)updateLab();
+});
 function alignPlaza(){
   const {clientWidth:w,clientHeight:h}=viewer;
   if(!w||!h)return;
