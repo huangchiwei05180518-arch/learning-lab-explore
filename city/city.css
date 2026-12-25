@@ -1116,6 +1116,7 @@ body:has(.scene.scene-expanded){overflow:hidden}
   #viewer>.lesson-trail:not([data-action]) .trail-map{left:3px;width:55px}
   #markers .pin[style*="--badge"]{gap:3px;padding-inline:4px}
 }
+#nearby-map[data-platform]{top:calc(50% - 19px);width:clamp(74px,50% - 100px,90px)}
 #nearby-map[data-short]{top:105px;width:112px}
 #nearby-map[data-short][aria-expanded=false] svg,
 #nearby-map[data-short][aria-expanded=true] span{display:none}

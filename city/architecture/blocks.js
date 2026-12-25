@@ -9,7 +9,7 @@ import {ferryPose} from '../passenger-service.js?v=city-passenger-service-1';
 import {pierPlane} from '../passenger-pier.js?v=city-passenger-service-1';
 import {platforms} from './metro-plan.js';
 import {railFrame} from '../station-line.js';
-import {canopyHeight,canopyEdge,canopyFeet} from '../island-station.js';
+import {terminalProfile} from './terminal-forms.js';
 import {addWaymarks,signLayer} from './waymarks.js';
 import {besideBus,stops,canopies} from './shuttle-plan.js';
 import {buildForecourtRest} from '../forecourt-rest.js?v=city-forecourt-rest-1';
@@ -107,31 +107,8 @@ function stationSilhouette(b){
   b.box(0x09686a,x+3.29,3.43,z,4.27,.224,hi-lo+.74);
   b.box(0xe8ddbb,x+3.29,.036,z,3.93,.152,hi-lo);
   for(const d of [-4.52,4.52])b.box(0x21454a,x+4.78,1.721,z+d,.21,3.429,.21);
-  b.box(0x517479,0,1.79,.42,18.53,3.54,6.42);
-  b.box(0xd1ba8b,0,.053,.42,18.55,.106,6.47);
-  b.box(0x364651,0,1.57,3.655,5.12,3.1,.09);
-  // Keep the alternating timber soffit, white rolling edge and branching
-  // columns visible before the ticket hall, coach or platform props stream in.
-  const span=20.68/16;
-  for(let j=0;j<16;j++){
-    const l=j*span-10.34,r=l+span,u=(l+r)*.5,f=canopyEdge(u);
-    const y=(canopyHeight(l)+canopyHeight(r))*.5;
-    const slope=Math.atan2(canopyHeight(r)-canopyHeight(l),span);
-    const width=span/Math.cos(slope)+.08;
-    b.box(0x147678,u,y,(f-3.63)/2,width,.297,f+3.63,0,0,slope);
-    b.box(0xffefcf,u,y-.033,f,width,.368,.154,0,0,slope);
-    b.box(j%2?0xce935f:0xddac71,u,y-.204,(f+2.75)/2,width,.126,f-2.75,0,0,slope);
-  }
-  for(const [u,f] of canopyFeet){
-    const h=canopyHeight(u)-1.55;
-    b.box(0xf6efd6,u,h/2,f,.199,h,.257);
-    for(const side of [-1,1])b.box(0xf6efd6,u+.386*side,h+.634,f,.151,1.59,.214,0,0,-side*.54);
-  }
-  for(const side of [-1,1])for(let i=0;i<6;i++)
-    b.box(0xc98e56,side*(5.421+i*.669),1.81,3.72,.149,3.62,.25);
-  b.box(0x246270,-13.65,3.979,-4.76,45.39,.251,3.6);
+  terminalProfile(b);
   b.box(0xd3cab1,-13.9,.01,-4.83,45.28,.18,3.65);
-  for(let x=-35.68;x<=8.5;x+=6.16)b.box(0xb88658,x,2.05,-3.25,.215,3.94,.215);
 }
 function shuttleSilhouette(b){
   buildForecourtRest(b);

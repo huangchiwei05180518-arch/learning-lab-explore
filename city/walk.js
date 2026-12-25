@@ -11,7 +11,7 @@ import {lawn} from './ground-finish.js';
 import {biaStation} from './body-composition-data.mjs';
 import {shotFor,positionInFlight} from '../packages/sports-hall/v2/activity.mjs';
 import {chargePower,shootingWindow} from '../packages/sports-hall/v2/shot-controls.mjs';
-import {stationIndoorAt,stationZoneAt} from './island-station.js';
+import {stationIndoorAt,stationZoneAt,stationFlightArea} from './island-station.js';
 import {hospitalInteriorAt} from './hospital-lobby.js?v=city-hospital-lobby-1';
 import {campIndoorAt} from './camp-exhibition.js?v=city-camp-indoors-1';
 import {civicRoomAt,civicInteriorLabel} from './civic-rooms.js?v=island-streets-1';
@@ -836,7 +836,7 @@ export async function startWalk(canvas, onChange, onLost, {stage,cards=new Map()
   }
   function flyHere(x,z){
     const roof=roofAt(x,z);
-    return roof?Math.min(place.lift,visualLift)+eyeHeight>=roof-.0001:canFlyAt(x,z)||sportsFlightArea(x,z);
+    return roof?Math.min(place.lift,visualLift)+eyeHeight>=roof-.0001:canFlyAt(x,z)||sportsFlightArea(x,z)||stationFlightArea(x,z);
   }
   function translate(dx,dz){
     const allowed=place.flying?flyHere:(x,z)=>{
@@ -955,7 +955,7 @@ export async function startWalk(canvas, onChange, onLost, {stage,cards=new Map()
     if(roofAt(place.x,place.z)||metroLevel(place.x,place.z,place.elevation))return false;
     if(fixedExperiment)return false;
     const {x,z}=place;
-    return !inTransit()&&(place.mode==='overview'||((canFlyAt(x,z)||sportsGroundAt(x,z))&&(hallAt(x,z,place.room)==='plaza'||sportsZone(x,z)==='入口外')
+    return !inTransit()&&(place.mode==='overview'||((canFlyAt(x,z)||sportsGroundAt(x,z)||stationFlightArea(x,z))&&(hallAt(x,z,place.room)==='plaza'||sportsZone(x,z)==='入口外')
       &&!newInteriorAt(x,z)&&!forecourtRestCovered(x,z)&&pierStage(x,z)!=='service'
       &&!landsideIndoor(x,z)&&!waferInteriorAt(x,z)&&!powerInteriorAt(x,z)&&!mallRoomAt(x,z)));
   }

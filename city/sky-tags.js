@@ -79,6 +79,7 @@ export function decorateMap(){
 }
 
 function vicinity(viewer,refresh){
+  const boarding=viewer.querySelector('#rail-action');
   const map=document.createElement('button');
   map.type='button';map.id='nearby-map';map.hidden=true;
   const svg=draw('svg',{'aria-hidden':true,viewBox:'0 0 140 78'},map);
@@ -123,7 +124,13 @@ function vicinity(viewer,refresh){
     const narrow=w<680;
     const bw=expanded?short?158:270:narrow?108:140;
     const bh=short?expanded?96:44:expanded?192:narrow?92:116;
-    used.push([w-bw-20,100,w,bh+123]);
+    // At the platform, leave the carriage's destination board unobstructed.
+    // Reserve the same strip for floating labels as for the collapsed inset.
+    const platform=narrow&&!short&&!expanded&&focus.owner==='rail'&&boarding&&!boarding.hidden;
+    map.toggleAttribute('data-platform',!!platform);
+    const top=platform?h*.5-25:100;
+    used.push([w-bw-20,top,w,top+bh+23]);
+    if(platform)used.push([w/2-132,h*.20,w/2+132,h*.44]);
     const angle=Math.round(-p.yaw*180/Math.PI);
     const key=[expanded,short,focus.id,Math.round(p.x*4),Math.round(p.z*4)].join('/');
     const width=expanded?252:140,height=expanded?148:78;

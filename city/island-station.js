@@ -37,8 +37,14 @@ export const gates=[-1.08,1.08,2.69].map((u,i)=>fixture('isleGate'+i,[u,.11,-2.1
 export const waitingSeats=[4.57,7.19].map(u=>[u,-.462]);
 // Match the silhouette from the far side of the square to the wavy timber
 // canopy over the entrance. The close view samples this same curve more often.
-export const canopyHeight=x=>5.37-.994*Math.sin(.325*x-.394)+.024*x;
-export const canopyEdge=x=>4.56+.493*Math.cos(.31*x);
+// The longer eastern fold points back across the square to the bus link.
+const east=x=>Math.max(0,1-Math.abs(x-4.7)/6.58);
+const end=x=>1-(x/10.34)**2;
+export const canopyEdge=x=>4.58+.85*end(x)+2.01*east(x);
+export function canopyHeight(x,z=canopyEdge(x)){
+  const t=(z+3.632)/(canopyEdge(x)+3.632);
+  return 5.23+.72*Math.cos((x+2.3)*.34)+.009*x+(.91+1.08*end(x)+2.43*east(x))*t*t;
+}
 export const canopyFeet=[[-8.97,3.845],[-4.74,4.03],[4.74,4.03],[8.97,3.845]];
 export const platformPosts=[-35.68,-29,-23.56,-17.83,-12.36,-6.92,-3.337,3.33,8.07];
 export const outsidePlants=[[-8.46,6.87],[-6.79,11.46],[6.79,11.46],[-7.86,17.93],[7.86,17.93]];
@@ -75,6 +81,12 @@ function paved(x,z,[a,b],[c,d]){
   const dx=c-a,dz=d-b,t=Math.max(0,Math.min(1,((x-a)*dx+(z-b)*dz)/(dx*dx+dz*dz)));
   return Math.hypot(x-a-t*dx,z-b-t*dz)<=1.62;
 }
+const onLink=(x,z)=>stationPath.some((end,i)=>i>0&&paved(x,z,stationPath[i-1],end));
+// Follow the actual station and shuttle path past the old edge of town.
+// The walk camera still checks roof clearance and rejects rail landings.
+export function stationFlightArea(x,z){
+  return site.distance({x,z})<=2.5||onLink(x,z)||busLine.within(x,z,busLine.zones[0],1.05);
+}
 export function stationWalkDecision(x,z){
   const [u,v]=site.local(x,z);
   if(atSportsStation(x,z)){
@@ -89,7 +101,7 @@ export function stationWalkDecision(x,z){
   }
   // Neither the track bed nor the rear of the waiting shelter is a shortcut.
   if(inside(u,v,site.terminal)&&u<9.46&&v<3.59)return false;
-  if(stationPath.some((end,i)=>i>0&&paved(x,z,stationPath[i-1],end)))return true;
+  if(onLink(x,z))return true;
   if(busLine.within(x,z,busLine.zones[0]))return true;
   return null;
 }

@@ -306,9 +306,9 @@ const northWalk=[railX+1.813,railX+4.203,stopZ-12.414,stopZ];
 const gymDistance=bend+Math.PI*radius/2+trackZ-radius-stopZ;
 export const stationSite=defineSite({
   id:'rail',origin:[0,0],position:[-72.4,46.8],heading:0,scale:1,
-  footprint:[-37.5,sportsPlatform[1],northWalk[2],5.1],roof:0,
-  terminal:[-37.5,10.36,-10.3,5.1],bend,radius,railX,stopZ,spur,arc,sportsPlatform,northWalk,
-  roofs:[[-10.38,10.36,-3.98,5.12,7.12],[-37.5,8.94,-9.98,-3.98,4.37],
+  footprint:[-37.5,sportsPlatform[1],northWalk[2],7.56],roof:0,
+  terminal:[-37.5,10.36,-10.3,7.56],bend,radius,railX,stopZ,spur,arc,sportsPlatform,northWalk,
+  roofs:[[-10.56,10.56,-3.98,7.58,9.36],[-37.5,8.94,-9.98,-3.98,4.37],
     [...sportsPlatform,3.93],[...spur,3.46],...arc.map(rect=>[...rect,3.46])],
   zones:[[-37.5,bend,-9.94,-6.53],[-37.5,9.85,-9.94,-3],[-9.88,9.85,-3,4.7],stationSquare,[9.43,11.36,-3.68,5.6],sportsPlatform,spur,...arc,northWalk],
   lane:[-6.86,4.98,4,21.6],hall:[-9.28,9.28,-2.6,3.62],platform:[-36.47,8.58,-6.31,-2.46],

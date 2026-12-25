@@ -1,9 +1,10 @@
+import {stationVault,platformCover,dial,clockPoint} from './terminal-forms.js';
 // The island terminal. All lengths are in stationSite's plan frame.
 import {stationSite as site} from './sites.js';
 import {studio} from './studio.js';
 import {workPoints} from './transport-studio.js';
 import {attendant} from './people.js';
-import {ticketDesk,ticketMachine,gates,canopyHeight as height,canopyEdge as edge,canopyFeet,platformPosts,stationPanels,waitingSeats,outsidePlants,squareLights,sportsPillars} from '../island-station.js';
+import {ticketDesk,ticketMachine,gates,canopyHeight as height,stationPanels,waitingSeats,outsidePlants,squareLights,sportsPillars} from '../island-station.js';
 import {islandPlatforms,railFrame,waitZ,islandBoardingAt} from '../station-line.js';
 import {inSight} from './fixtures.js';
 import {islandCoach} from './station-coach.js';
@@ -61,28 +62,35 @@ function crest(s,x,y,z,k=1){
     }
   },k);
 }
+// Both clocks show device time to the minute. Timetables and the simulated
+// train remain independent. Only repaint a hand when its minute changes.
+function stationClock(s,x,y,z,r){
+  dial(s,x,y,z,r,true);
+  s.pool(0xefbb6f,x,y,z+.124*r,1.09*r,1.09*r,true);
+  for(const period of [720,60]){
+    const hour=period===720,len=r*(hour?.478:.691);
+    const depth=z+(hour?.17:.216)*r;
+    s.part({localDial:[x,y,depth,period]},()=>{
+      s.box(hour?ink:0xa63f21,0,len*.394,0,(hour?.091:.053)*r,len*1.211,r*.037);
+    });
+  }
+}
+function placeHands(mesh,time){
+  const [x,y,z,period]=mesh.userData.localDial;
+  mesh.position.set(x,y,z);
+  mesh.rotation.z=-Math.PI*2*(time%period)/period;
+}
+const clockCache=new WeakMap();
+function syncHands(group){
+  const now=Date.now(),minute=Math.floor(now/60000);
+  if(clockCache.get(group)===minute)return;
+  clockCache.set(group,minute);
+  const date=new Date(now),time=date.getHours()*60+date.getMinutes();
+  for(const m of group.children)if(m.userData.localDial)placeHands(m,time);
+}
 function shell(s){
   const {box,tube,face,pane,soft,sign}=s;
-  // Thin continuous wave, tapered eaves and a contrasting timber soffit.
-  const at=(x,y=0,z=edge(x))=>[x,height(x)+y,z];
-  const rear=-3.632;
-  for(let i=0;i<44;i++){
-    const a=-10.34+.47*i,b=a+.47;
-    face(i%4?sea:0x31948d,at(a,.16),at(b,.16),at(b,.16,rear),at(a,.16,rear));
-    face(i%2?0xefbc7c:0xe8ab68,at(a,-.12,rear),at(b,-.12,rear),at(b,-.12),at(a,-.12));
-    face(white,at(a,-.208),at(b,-.208),at(b,.163),at(a,.163));
-    face(ink,at(a,-.275),at(b,-.275),at(b,-.204),at(a,-.204));
-    face(stone,at(b,-.16,rear),at(a,-.16,rear),at(a,.16,rear),at(b,.16,rear));
-    const mid=(a+b)/2,depth=edge(mid)-rear;
-    box(wood,mid,height(mid)-.165,rear+depth/2,.071,.123,depth);
-    box(0xb6dfd6,mid,height(mid)+.177,rear+depth/2,.033,.039,depth);
-    if(i%4===2)box(glow,mid,height(mid)-.24,.58,.093,.024,5.59);
-    if(i%2===0)for(const z of [3.486,-2.534])box(metal,a,(3.21+height(a))*.5,z,.064,height(a)-3.26,.093);
-    for(const z of [3.493,-2.56]){
-      const h=height(mid)-3.36;
-      pane(mid,3.23+h/2,z,.476,h);
-    }
-  }
+  stationVault(s,true);
   for(const [a,b,n,d] of stationPanels){
     const front=b-a>d-n,len=front?b-a:d-n;
     const x=(a+b)*.5,z=(n+d)*.5;
@@ -96,8 +104,6 @@ function shell(s){
     });
   }
   for(const dir of [-1,1]){
-    const u=9.17*dir,h=height(u)-.24;
-    box(0x4c807f,u,(h+3.36)/2,.474,.129,h-3.36,6.21);
     for(let i=0;i<10;i++){
       const x=dir*(5.584+i*.385);
       box(i%2?wood:oak,x,1.843,3.655,.138,3.492,.371,0,-dir*.431);
@@ -110,22 +116,21 @@ function shell(s){
     sign(dir>0?'候車':'售票',dir*3.62,2.316,3.712,1.454,.672,0,'#096468',warm);
     box(metal,dir*2.501,1.66,3.66,.114,3.171,.44);
     box(glow,dir*2.501,1.664,3.886,.054,3.06,.026);
+    s.lit(()=>box(0xffd477,dir*2.501,1.664,3.904,.055,3.06,.028));
   }
-  for(const [x,z] of canopyFeet){
-    const h=height(x)-1.704;
-    tube(white,[x,.103,z],[x,h,z],.167,.121);
-    tube(ink,[x,.108,z],[x,.498,z],.184,.154);
-    for(const d of [-1,1]){
-      const X=x+1.16*d;
-      tube(white,[x,h-.322,z],[X,height(X)-.156,z+.026],.128,.091);
-    }
+  // Follow the track-coloured ribs through the entrance to the high clock.
+  for(const side of [-1,1]){
+    const x=side*.538,z=4.185;
+    tube(metal,[x,4.226,z],[x,height(x,z)-.138,z],.068,.068,6);
+    tube(oak,[x,6.771,z],[side*2.21,height(side*2.21,3.514)-.207,3.514],.104,.069,6);
+    tube(metal,[side*2.679,4.124,z],[side*2.679,height(side*2.679,z)-.15,z],.046,.046,5);
   }
-  box(ink,0,3.336,3.555,5.43,.35,.456);
-  box(glow,0,3.152,3.598,4.977,.021,.305);
-  for(const x of [-2.89,2.68])tube(metal,[x,4.126,4.093],[x,height(x)-.19,4.093],.048);
-  soft(ink,0,3.973,4.061,7.039,1.218,.283,.22);
-  sign('知識島嶼站',.516,3.97,4.214,5.5,1.093,0,blue,warm);
-  crest(s,-2.83,3.951,4.211,1.021);
+  stationClock(s,...clockPoint,.94);
+  box(ink,0,3.329,3.555,5.43,.35,.456);
+  box(glow,0,3.15,3.598,4.977,.021,.305);
+  s.lit(()=>box(0xffdf8c,0,3.134,3.598,4.977,.026,.306));
+  s.pool(0x9d6429,0,.114,3.34,3.12,2.81);
+  soft(ink,0,3.985,4.147,6.452,1.524,.23,.105);
   // A continuous threshold and one line of tactile paving through the gate.
   box(0xd9d8c9,0,.058,.541,18.562,.101,6.328);
   for(let i=-6;i<=6;i++)box(0xb5bdad,i*1.45,.109,.54,.011,.004,6.326);
@@ -141,6 +146,9 @@ function concourse(s){
     box(0x2d6465,0,1.461,-1.621,3.731,2.902,.11);
     sign('服務臺',0,2.442,-1.553,2.443,.67,0,blue);
     for(const x of [-1.82,1.82])box(oak,x,1.451,-.629,.117,2.875,2.079);
+    box(ink,0,2.875,-.593,3.745,.093,2.114);
+    s.lit(()=>box(0xffda8e,0,2.818,-.452,2.731,.04,.112));
+    s.pool(0xbb854c,0,1.005,.047,1.96,.469);
     box(wood,0,.437,.119,3.627,.857,.581);
     for(let i=-14;i<=14;i++)box(oak,i*.122,.452,.417,.068,.818,.034);
     soft(white,0,.938,.13,3.79,.128,.692,.037);
@@ -150,7 +158,8 @@ function concourse(s){
     box(ink,.816,1.171,.309,.317,.053,.016);
     box(glow,.816,1.166,.374,.248,.011,.136);
     for(const [active,text] of [[false,'島內線'],[true,'大廳月台 ↑']])part({channel:ticketDesk.id,active},()=>{
-      sign(text,.88,.538,.449,1.617,.403,0,active?'#116456':blue,yellow);
+      // On a narrow screen keep both states in the line of sight to the clerk.
+      sign(text,.142,.59,.449,1.357,.392,0,active?'#116456':blue,yellow);
       if(active)box(gold,.947,1.298,.111,.099,.042,.094);
     });
     attendant(s,-.076,.006,-.536,-.165,{coat:teal,headset:true,hands:[[-.217,1.04,.539],[.35,1.065,.505]]});
@@ -196,14 +205,8 @@ function concourse(s){
   sign('出口 ↑',.791,2.684,-2.334,3.49,.583,Math.PI,blue);
   for(const x of [-.736,2.278])box(metal,x,3.126,-2.24,.044,.412,.051);
   // Suspension clock and the departure board above the seats.
-  tube(metal,[2.677,2.712,.142],[2.677,4.904,.142],.035);
-  tube(ink,[2.677,2.692,.04],[2.677,2.692,.276],.44,.44,32);
-  tube(white,[2.677,2.692,.025],[2.677,2.692,.294],.382,.382,32);
-  for(let i=0;i<12;i++){
-    const a=i*Math.PI/6;
-    box(ink,2.677+.325*Math.sin(a),2.692+.325*Math.cos(a),.306,.022,.062,.016,0,0,-a);
-  }
-  for(const [dx,dy] of [[.219,.191],[-.189,.064]])tube(ink,[2.677,2.692,.314],[2.677+dx,2.692+dy,.314],.018);
+  tube(metal,[2.677,2.712,.142],[2.677,height(2.677,.142)-.142,.142],.036);
+  stationClock(s,2.677,2.692,.237,.44);
   const x=5.966;
   soft(ink,x,2.239,-2.232,4.891,1.352,.153,.12);
   sign('島內線   乘車方向',x,2.539,-2.142,3.475,.443,0,blue);
@@ -256,16 +259,7 @@ function platforms(s){
     box(ink,u,.175,track,.33,.451,1.996);
     for(const k of [-1,1])box(0xe66a38,u-.155*side,.255,track+k*.632,.126,.219,.484);
   }
-  box(0x165659,x,4.064,-4.66,w+.64,.17,4.328,.026);
-  box(0xf6d492,x,3.981,-4.66,w+.63,.062,4.32,.026);
-  box(white,x,4.065,-6.752,w+.713,.212,.192);
-  box(glow,x,3.908,-5.131,w,.036,.099);
-  for(const u of platformPosts){
-    box(white,u,2,-3.223,.201,3.943,.201);
-    box(teal,u,.64,-3.223,.226,1.157,.224);
-    box(oak,u,3.794,-4.651,.142,.222,4.24);
-    tube(metal,[u,2.721,-3.218],[u,3.69,-5.391],.065);
-  }
+  platformCover(s,true);
   for(const p of islandPlatforms.slice(0,2)){
     const u=p.z;
     for(const dir of [-1,1]){
@@ -383,6 +377,8 @@ function square(s){
     tube(ink,[x,2.945,z],[x-.447*d,3.432,z],.052);
     tube(ink,[x-.447*d,3.432,z],[x-1.081*d,3.432,z],.061);
     box(glow,x-.759*d,3.39,z,.627,.055,.14);
+    s.lit(()=>box(0xffda8c,x-.759*d,3.367,z,.677,.054,.164));
+    s.pool(0xa36c38,x-.788*d,.078,z,2.79,2.533);
     box(teal,x-.344*d,2.296,z,.568,.997,.056);
     crest(s,x-.344*d,2.311,z+.047,.423);
     box(gold,x-.344*d,1.83,z,.568,.063,.079);
@@ -424,7 +420,10 @@ function planting(s){
 export function* build(list){
   const main=studio(list,0,0,0,54);
   shell(main);yield;
-  concourse(main);main.finish();yield;
+  concourse(main);main.finish();
+  const now=new Date();
+  for(const mesh of list)if(mesh.userData.localDial)placeHands(mesh,now.getHours()*60+now.getMinutes());
+  yield;
   const line=studio(list,0,0,0,46);
   platforms(line);line.finish();yield;
   const branch=studio(list);sportsBranch(branch);branch.finish();yield;
@@ -434,5 +433,6 @@ export function* build(list){
   workPoints(list,'rail-duty',duty);
 }
 export function present(group,ride){
+  syncHands(group);
   group.getObjectByName('island-coach').rig.sync(ride);
 }
