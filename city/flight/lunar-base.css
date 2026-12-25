@@ -71,3 +71,5 @@ th{color:var(--gold)}
   .equipment .gears>.line{display:none}
   .equipment .prediction .line{margin-top:5px}
 }
+#sample{margin-block:7px}
+#sample:focus-visible{outline-offset:-2px;border-radius:7px}
