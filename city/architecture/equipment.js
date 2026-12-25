@@ -40,6 +40,9 @@ export function createEquipment(place,button,refresh,local){
       const info=part.userData;
       if(info.motion!=='slide'||info.input!==key)continue;
       const to=Number(!!values.get(key)),from=slides.get(key)?.at??1-to;
+      // A hidden, one-way demonstration resets immediately. Keep
+      // reversible doors and belts interpolating in either direction.
+      if(!to&&info.oneWay){slides.delete(key);continue;}
       slides.set(key,{from,to,at:from,duration:info.duration,elapsed:0});
       break;
     }

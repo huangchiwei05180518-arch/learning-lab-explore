@@ -5,6 +5,7 @@ import {registerHooks} from 'node:module';
 import * as T from '../../vendor/three.module.js';
 
 const edits={
+  'sports-program.js':[["'east-centre'","'east-outer'"]],
   'sites.js':[
     ['position:[-7.62,21.88],heading:0,scale:1','position:[-7.53,21.94],heading:.008,scale:1.002'],
     ['position:[8,16.68],heading:0,scale:1','position:[8.015,16.662],heading:-.008,scale:.999'],
@@ -196,7 +197,7 @@ for(const key of ['shutter','water','lift','ticket','corn','stitch','book','brew
   'centreTicket','centreOffice','centreReader','centreBoard','campusTicket','campusOffice','campusReader','campusBoard',
   'studyGrid',...Array.from({length:5},(_,i)=>'studyGrid/'+i),'studyWafer','waferCall','gridCall',
   'question','classWeigh','airFlow','bookQuery','studyC03','scanLoan','libraryShade','sortBooks',
-  'gymPass','netLine','locker','span',
+  'gymPass','netLine','locker','span','serve',
   'checkIn','tracing','film','soap','wheelchair','studyBody',
   'seedling','drip','studyLeaf','studyInsects','harvest','rinse','studyWash','pack','cartLight']){
   assert.ok(devices.has(key),key);

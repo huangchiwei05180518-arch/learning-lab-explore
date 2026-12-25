@@ -38,6 +38,7 @@ import {createMetro,metroFloor,metroStations} from './metro.js';
 import {cinemaVerticalZone,validMallElevation} from './mall-stairs.js';
 import {mallRoomAt} from './mall-layout.js';
 import * as T from '../vendor/three.module.js';
+import {sportsPlan} from './architecture/arena-zones.js';
 import {sportsAdvance,sportsFoot,sportsZone,sportsAction,sportsWater,sportsFrom,worldSports,sportsFlightArea,sportsGroundAt,sportsSkyFloor,CITY_SPORTS_SCALE} from './sports-integration.mjs?v=city-bia-visible-4';
 import {batchMeshes, batchedCampus, overview} from './world.js?v=island-streets-1';
 import {canWalk,halls,hallAt,plazaStart,sportsDoor,doors,enterRoom,outsideDoor,roomWalkable,roomStep,facingDoor} from './places.js?v=island-streets-1';
@@ -141,6 +142,25 @@ function doorwayLens(place,aspect,base){
       T.MathUtils.smoothstep(Math.cos(yaw),.61,.98);
     const wide=Math.min(117,2*Math.atan(.592/aspect)*180/Math.PI);
     return T.MathUtils.lerp(base,Math.max(base,wide),weight);
+  }
+  return base;
+}
+
+// Frame the whole activity on both a wide canvas and a tall fullscreen
+// one. The mount describes its visible size. Turning or stepping away
+// eases back to the ordinary lens without moving the visitor.
+const courtFrames=sportsPlan.mounted.filter(b=>b.spec.viewSize).map(({frame,spec})=>{
+  const [x,z,yaw]=gym.pose(frame.views[0]),[w,h]=spec.viewSize;
+  return {x,z,yaw,w,h,d:Math.hypot(...spec.view.slice(0,2))};
+});
+function activityLens(place,aspect,base){
+  if(place.elevation||place.flying)return base;
+  for(const {x,z,yaw,w,h,d} of courtFrames){
+    if(Math.abs(place.x-x)>1.3||Math.abs(place.z-z)>1.3)continue;
+    const weight=(1-T.MathUtils.smoothstep(Math.hypot(place.x-x,place.z-z),.12,1.26))*
+      T.MathUtils.smoothstep(Math.cos(place.yaw-yaw),.78,.986);
+    const angle=2*Math.atan(Math.max(h,w/aspect)/(2*d))*180/Math.PI;
+    return T.MathUtils.lerp(base,T.MathUtils.clamp(angle,34,128),weight);
   }
   return base;
 }
@@ -480,6 +500,7 @@ export async function startWalk(canvas, onChange, onLost, {stage,cards=new Map()
       }
       if(!place.room)camera.fov=doorwayLens(place,camera.aspect,camera.fov);
       if(viewer.classList.contains('city-demo'))camera.fov=Math.max(camera.fov,81);
+      if(!place.room)camera.fov=activityLens(place,camera.aspect,camera.fov);
       camera.rotation.order='YXZ';
       const below=metroLevel(place.x,place.z,place.elevation);
       const ground=place.room?.094:metro.busy()?subwayY+metroFloor:islandLine.busy()?.132:

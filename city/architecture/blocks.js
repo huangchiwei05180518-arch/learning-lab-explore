@@ -348,7 +348,7 @@ export function createBlocks({scene,software,equipment,refresh,measure=()=>0,con
   }
   function entered(rec,place){
     const room=rec?.program?.interior;
-    if(room&&place.mode==='walk'&&!place.room&&!place.flying&&room.contains(place))return room;
+    if(room&&place.mode==='walk'&&!place.room&&!place.flying&&(room.contains(place)||rec.previewRoom))return room;
   }
   function syncInterior(rec,place){
     const room=entered(rec,place);
@@ -434,7 +434,12 @@ export function createBlocks({scene,software,equipment,refresh,measure=()=>0,con
       if(inspection&&!near&&rec.model&&inspection.obstructed(rec.model,camera.position))visible=false;
       if(rec.visible!==visible){rec.visible=visible;revision++;}
       if(near&&!rec.requested){rec.requested=true;load(block,rec);}
-      if(near&&rec.program?.interior)syncInterior(rec,place);
+      if(near&&rec.program?.interior){
+        // An explicit cutaway borrows the same fittings as a walk inside.
+        // Closing the view outside must release them, even at the door.
+        rec.previewRoom=!!(inspection?.cutaway&&rec.program.interior.cutaway);
+        syncInterior(rec,place);
+      }
       if(!rec.model)continue;
       rec.model.visible=visible;
       if(visible&&rec.lod==='near'){

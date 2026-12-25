@@ -99,7 +99,7 @@ def walk(p, i, reverse=False):
 DEVICES = {
     1: (None, 'question', 'classWeigh', 'airFlow', None, None),
     2: ('bookQuery', 'studyC03', 'scanLoan', 'libraryShade', 'bookReturn', None),
-    3: (None, 'gymPass', None, 'netLine', None, None, None, 'locker', 'span', None, None),
+    3: (None, 'gymPass', None, 'netLine', None, None, None, 'locker', 'span', None, 'serve', None),
 }
 
 
@@ -259,6 +259,13 @@ def visit(p, i, dest):
         }""",arg=label,timeout=110000)
         assert p.locator(GUIDE).inner_text() != '靠近走道再試', label
         settle(p)
+        # Reaching the doorway and finishing the court download are
+        # independent. The visitor can also back out during this wait.
+        if i == 3 and step == 1:
+            p.wait_for_function("""()=>performance.getEntriesByName('island:residency').at(-1)
+                .detail.some(r=>r.id==='gym/inside'&&r.lod==='local')""")
+            p.locator('#street-load').wait_for(state='hidden')
+            settle(p)
         check_arrival(p, PLACES[i], step)
         visible_controls(p)
         save(p, dest, tag)
@@ -271,6 +278,14 @@ def visit(p, i, dest):
                 instrument(p, dest, tag)
             if step == 5:
                 throw_ball(p, dest, tag)
+            if key == 'serve':
+                p.wait_for_timeout(2550)
+                assert p.locator(USE).inner_text() == '重設發球'
+                save(p, dest, tag+'-second')
+                act(p, 'e')
+                settle(p)
+                assert p.locator(USE).inner_text() == '試發一球'
+                save(p, dest, tag+'-reset')
             if step >= 6:
                 assert p.locator('#city-sports-result').is_hidden(), (tag, 'stale sports notice')
             if step in (6, 7):
@@ -285,7 +300,7 @@ def visit(p, i, dest):
                 assert pose(p)['elevation'] == 0
                 assert '已上岸' in p.locator('#city-sports-result:visible').inner_text()
                 save(p, dest, tag+'-exit')
-                assert p.locator(GUIDE).inner_text() == '循大廳回正門'
+                assert p.locator(GUIDE).inner_text() == '看桌球發球'
         settle(p)
         visible_controls(p)
     at(p, i)

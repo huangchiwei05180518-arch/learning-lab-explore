@@ -1,4 +1,5 @@
 import {gym,gymSign} from './architecture/sites.js';
+import {sportsPlan} from './architecture/arena-zones.js';
 import {paving} from './ground-finish.js';
 import {biaStation,hitsBia,nearBia} from './body-composition-data.mjs';
 import {createSportsPhysics} from '../packages/sports-hall/v2/physics.mjs';
@@ -28,7 +29,17 @@ export const sportsDoor=Object.freeze({x:doorX,z:doorZ,yaw:doorYaw,pitch:doorPit
 export const sportsSign=Object.freeze(worldSports(...gymSign));
 export const sportsFoot=(x,z)=>nativeCitySports.sportsFoot(...cityToNative(x,z));
 export const sportsFrom=(x,z,elevation)=>nativeCitySports.sportsFrom(...cityToNative(x,z),elevation);
-export const sportsZone=(x,z,elevation)=>nativeCitySports.sportsZone(...cityToNative(x,z),elevation);
+export function sportsZone(x,z,elevation){
+ const native=cityToNative(x,z);
+ const zone=nativeCitySports.sportsZone(...native,elevation);
+ if(zone&&!elevation&&zone!=='入口外'){
+  const a=nativeCitySports.sportsFrom(...native,0);
+  for(const {frame,spec} of sportsPlan.mounted){
+   if(spec.area&&frame.reach(frame.id,a.x,a.z))return '1F · '+spec.area;
+  }
+ }
+ return zone;
+}
 export const sportsAction=(x,z,elevation)=>{
  const native=cityToNative(x,z);
  if(nativeCitySports.sportsFoot(...native)&&nearBia(nativeCitySports.sportsFrom(...native,elevation)))return 'bia';
@@ -55,7 +66,7 @@ const obstructions=[
  [-10.13,-5.342,24.22,26.036],[32.697,34.517,-6.96,-4.77],
  [-29.62,-27.474,9.223,10.131]
 ];
-export const gymBlocked=(x,z)=>hitsBia(x,z)||obstructions.some(([l,r,n,f])=>x>=l&&x<=r&&z>=n&&z<=f);
+export const gymBlocked=(x,z)=>hitsBia(x,z)||sportsPlan.blocked(x,z)||obstructions.some(([l,r,n,f])=>x>=l&&x<=r&&z>=n&&z<=f);
 // At eye level the branching doorway piers project farther than the
 // ground plan. Keep a small walking margin on all four exterior faces.
 // The central opening uses the native court's exact playable clearance.

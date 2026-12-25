@@ -111,9 +111,14 @@ disposeBlock(neighbour);
 for(const i of [1,2,3]){
   const site=campus[i],b=blocks.find(b=>b.site===site),m=await b.load();
   const list=[];for(const _ of m.build(list)){}
+  if(m.interior){
+    for(const mesh of list)if(mesh.userData.fromStreet)mesh.visible=false;
+    const inside=await m.interior.load();
+    for(const _ of inside.build(list)){}
+  }
   const model=site.place(batchMeshes(list,b.tile));
   model.updateMatrixWorld(true);
-  const solids=model.children.filter(o=>o.isMesh&&!o.material.transparent&&!o.userData.active);
+  const solids=model.children.filter(o=>o.visible&&o.isMesh&&!o.material.transparent&&!o.userData.active);
   assert.ok(m.inspect&&solids.some(o=>o.userData.roofPanel),site.id);
   const occupy=sceneBytes(model);
   assert.ok(occupy.total<limits.resident);

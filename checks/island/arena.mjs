@@ -43,12 +43,17 @@ for(const near of [false,true]){
   if(near){
     const room=await block.load();
     for(const _ of room.build(list)){}
+    assert.ok(list.some(m=>m.userData.fromStreet));
+    assert.ok(!list.some(m=>m.userData.channel==='gymPass'||m.userData.channel==='serve'));
+    for(const m of list)if(m.userData.fromStreet)m.visible=false;
+    const indoor=await room.interior.load();
+    for(const _ of indoor.build(list)){}
   }else block.preview(builder(list));
   const model=gym.place(batchMeshes(list,block.tile));
   const height=new T.Box3().setFromObject(model).max.y;
   heights.push(height);
   assert.ok(height<=gym.roof&&height<=mount[5]*gym.heightScale,'flight clearance');
-  const solids=model.children.filter(m=>m.isMesh&&!m.material.transparent&&!m.userData.active);
+  const solids=model.children.filter(m=>m.visible&&m.isMesh&&!m.material.transparent&&!m.userData.active);
   const hits=(x,y,z,dx,dy,dz,meshes=solids)=>{
     const start=new T.Vector3(...worldSports(x,y,z));
     const vector=new T.Vector3(...worldSports(x+dx,y+dy,z+dz)).sub(start);

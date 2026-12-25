@@ -1,4 +1,4 @@
-import {fixture,facingControl} from './fixtures.js';
+import {fixture,facingControl,inSight} from './fixtures.js';
 
 // An import rejected while offline can stay rejected for the lifetime
 // of the page. Keep the versioned URL on success, and give only the failed
@@ -15,7 +15,7 @@ export function roomAsset(file){
 // Only spatial and device bindings live here. A bay without a module has
 // no mesh, collision, visit button or progress entry. Keep layout and
 // lesson records separate, and reuse the same frame for every consumer.
-export function fitInterior(zones,modules){
+export function fitInterior(zones,modules,{lookAt=false}={}){
   const byId=new Map(),mounted=[],passages=[],via=[],stops=[],controls=[],observations=new Map();
   for(const zone of zones){
     via.push(...(zone.via||[]));
@@ -51,7 +51,7 @@ export function fitInterior(zones,modules){
         const key=bay.frame.id;
         bay.open=values.get(key)&&!slides?.has(key);
       }
-      return facingControl(controls,p);
+      return facingControl(lookAt?controls.filter(([f])=>inSight(p,f.position)):controls,p);
     },
     // Geometry is never imported while cataloguing bays or planning a walk.
     async renderer(){
