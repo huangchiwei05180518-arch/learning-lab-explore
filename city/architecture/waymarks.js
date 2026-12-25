@@ -1,6 +1,10 @@
 import * as T from '../../vendor/three.module.js';
 import {landmarks} from '../landmarks.js';
 
+// Only the walking camera filters this layer. Floor plans, equipment
+// labels and route cues always remain on layer zero.
+export const signLayer=1;
+
 // Coordinates are in the original architectural plans. Detailed facades
 // keep their own lettering; mount a small badge alongside it where clear.
 const near={
@@ -128,6 +132,7 @@ export function addWaymarks(list,owner,lod='far'){
   geo.setAttribute('uv',new T.Float32BufferAttribute(uv,2));
   geo.setIndex(index);
   const mesh=new T.Mesh(geo,material);
+  mesh.layers.set(signLayer);
   mesh.userData.architecture='signs';mesh.userData.budgetOwner=owner;
   list.push(mesh);
 }

@@ -8,7 +8,7 @@ import {pierPlane} from '../passenger-pier.js?v=city-passenger-service-1';
 import {platforms} from './metro-plan.js';
 import {railFrame} from '../station-line.js';
 import {canopyHeight,canopyEdge,canopyFeet} from '../island-station.js';
-import {addWaymarks} from './waymarks.js';
+import {addWaymarks,signLayer} from './waymarks.js';
 import {besideBus,stops,canopies} from './shuttle-plan.js';
 import {buildForecourtRest} from '../forecourt-rest.js?v=city-forecourt-rest-1';
 import {buildMetroStation} from '../metro.js';
@@ -394,7 +394,10 @@ export function createBlocks({scene,software,equipment,refresh,measure=()=>0,con
     if(lod==='near'&&rec.site)model.renderOrder=-1;
     rec.model=model;rec.size=size;rec.lod=lod;
     model.visible=rec.visible;
-    model.traverse(mesh=>{if(mesh.isMesh||mesh.userData.channel)equipment.register(mesh);});
+    model.traverse(mesh=>{
+      if(mesh.userData.streetSign)mesh.layers.set(signLayer);
+      if(mesh.isMesh||mesh.userData.channel)equipment.register(mesh);
+    });
     scene.add(model);
     revision++;
     if(lod==='near')measure('ready',rec.id);

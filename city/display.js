@@ -8,6 +8,12 @@ function read(){
   try{return options(JSON.parse(localStorage.getItem(key)));}catch{return options();}
 }
 export const display=read();
+// A temporary comparison view, never saved as the visitor's next starting view.
+export let hideStreetSigns=false;
+export function compareBuildings(enabled){
+  hideStreetSigns=enabled;
+  window.dispatchEvent(new Event('island-display'));
+}
 export const light=()=>display.mode!=='auto';
 let badge,lastScene,start,count,timer;
 function idle(){

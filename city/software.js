@@ -93,6 +93,7 @@ export function softwareRenderer(canvas, campus, {useCameraNear=false,worldMatri
     }
     const meshes=[...batches,...districts,...additional,...pulse,...vehicle,...shuttle].sort((a,b)=>b.opacity-a.opacity);
     for(const {mesh,texture,positions,indices,colors,opacity,transformed:q,onVehicle,onShuttle} of meshes){
+      if(!mesh.layers.test(camera.layers))continue;
       let ancestor=mesh;
       while(ancestor?.visible)ancestor=ancestor.parent;
       if(ancestor)continue;

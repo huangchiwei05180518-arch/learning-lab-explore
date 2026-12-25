@@ -60,15 +60,17 @@ function envelope(s){
   soft(marine,0,2.753,2.877,6.634,.274,1.464,.137);
   for(let k=0;k<8;k++)box(k%2?wood:bronze,0,2.586,2.845+k*.091,6.452,.057,.079);
   for(const x of [-2.23,0,2.23])tube(0xfff9e3,[x,2.565,3.251],[x,2.539,3.251],.097);
-  soft(blue,0,2.935,3.569,4.732,.735,.162,.132);
-  sign('警 察 局',.189,2.972,3.659,2.764,.521,0,'#266396');
-  art('info',-1.715,2.969,3.661,.498,.498,0,88,88,(c,w,h)=>{
-    c.fillStyle='#266396';c.fillRect(-3,-3,w+6,h+6);
-    c.lineWidth=5;c.strokeStyle=c.fillStyle='#fff1ce';
-    c.beginPath();c.arc(44,44,38,0,Math.PI*2);c.stroke();
-    c.beginPath();c.arc(44,26,6,0,Math.PI*2);c.fill();c.fillRect(39,38,10,27);
+  s.part({streetSign:true},()=>{
+    soft(blue,0,2.935,3.569,4.732,.735,.162,.132);
+    sign('警 察 局',.189,2.972,3.659,2.764,.521,0,'#266396');
+    art('info',-1.715,2.969,3.661,.498,.498,0,88,88,(c,w,h)=>{
+      c.fillStyle='#266396';c.fillRect(-3,-3,w+6,h+6);
+      c.lineWidth=5;c.strokeStyle=c.fillStyle='#fff1ce';
+      c.beginPath();c.arc(44,44,38,0,Math.PI*2);c.stroke();
+      c.beginPath();c.arc(44,26,6,0,Math.PI*2);c.fill();c.fillRect(39,38,10,27);
+    });
+    sign('市民資訊廳',0,2.372,2.919,1.724,.301,0,blueInk);
   });
-  sign('市民資訊廳',0,2.372,2.919,1.724,.301,0,blueInk);
   sign('出口  ↓',0,2.38,2.477,1.321,.281,Math.PI,'#245d57');
   box(0x47656a,0,.102,2.128,1.534,.023,1.047);
   for(let i=-3;i<4;i++)box(0xaebbb0,0,.117,2.118+i*.12,1.484,.014,.02);
@@ -100,7 +102,9 @@ function forecourt(s){
   }
   soft(marine,-42.969,2.66,34.536,3.541,.182,4.93,.091);
   for(let i=0;i<5;i++)box(0x405668,-44.258+i*.642,2.821,34.552,.629,.072,4.427);
-  sign('社區服務',-42.98,2.583,37.014,1.788,.335,0,blueInk);
+  s.part({streetSign:true},()=>{
+    sign('社區服務',-42.98,2.583,37.014,1.788,.335,0,blueInk);
+  });
   // The forecourt joins the lookout pavement, outside both buildings.
   box(0xd1d6c6,-41.44,.058,37.29,6.768,.06,.37);
 }

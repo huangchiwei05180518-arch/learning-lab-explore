@@ -47,10 +47,10 @@ import {canFlyAt,eyeHeight,oceanDepth,oceanStage,walkingHeight} from './terrain.
 import {buildWavePulse} from './wave-pulse.js';
 import {buildSlitParts,slitView} from './slit-apparatus.js';
 import {createBlocks,streamedPlaces} from './architecture/blocks.js';
-import {addWaymarks} from './architecture/waymarks.js';
+import {addWaymarks,signLayer} from './architecture/waymarks.js';
 import {createSkyTags} from './sky-tags.js';
 import {disposeBlock,sceneBytes,reportBudget,limits} from './architecture/resources.js';
-import {frameClock,light} from './display.js';
+import {frameClock,light,hideStreetSigns} from './display.js';
 import {softwareRenderer} from './software.js?v=island-streets-1';
 
 // Derive the wide-angle stops from each site's pose, including rotation.
@@ -526,7 +526,9 @@ export async function startWalk(canvas, onChange, onLost, {stage,cards=new Map()
     if(place.room!=='physics')releaseLab();
     viewpoint();equipment.apply();updateDistricts();
     routeFrame?.(place,projectTarget,indoorAdvance);
-    if(streetside(place))skyTags.update(place,camera,projectTarget,inSight,viewWidth,viewHeight);
+    if(hideStreetSigns)camera.layers.disable(signLayer);
+    else camera.layers.enable(signLayer);
+    if(!hideStreetSigns&&streetside(place))skyTags.update(place,camera,projectTarget,inSight,viewWidth,viewHeight);
     else skyTags.hide();
     if(place.room==='physics'&&!apparatus&&blocks.status(place)==='')buildExperiment();
     if(place.room==='art-gallery')blocks.present('art-gallery',shadowDistance);

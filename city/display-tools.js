@@ -1,4 +1,4 @@
-import {configure,display} from './display.js';
+import {configure,display,compareBuildings,hideStreetSigns} from './display.js';
 
 // Loaded only by an explicit request. Native controls retain arrow-key
 // selection and focus returns to the invoking button, even in fullscreen.
@@ -25,6 +25,14 @@ export function showDisplay(){
     .island-display input{flex:none;width:21px;height:21px;accent-color:#156258;margin:0}
     .island-display small,.island-display p{display:block;font-size:.855rem;color:#49635a;font-weight:500;line-height:1.45;margin-top:2px}
     .island-display p{margin:8px 8px 0}
+    @media (max-height:620px){
+      .island-display header{padding:6px 12px}
+      .island-display fieldset{margin-bottom:4px}
+      .island-display fieldset label{padding:5px 8px;margin-top:4px}
+      .island-display label{padding:3px 8px;min-height:44px}
+      .island-display p{margin:4px 8px}
+      .island-display small,.island-display p{font-size:13px;line-height:1.3}
+    }
     @media (max-width:360px){.island-display form{padding:10px}.island-display label{gap:9px}}
   </style>
   <header><h2 id="display-title">顯示設定</h2><button type="button" autofocus>完成</button></header>
@@ -36,15 +44,22 @@ export function showDisplay(){
     </fieldset>
     <label><input type="checkbox" name="fps"><span>顯示 FPS<small>每秒畫面更新次數。靜止時會降到 0。</small></span></label>
     <label><input type="checkbox" name="large">放大操作介面（HUD）</label>
+    <label><input type="checkbox" name="shape"><span>收起建築標示<small>漫步時隱藏浮標與街道招牌。地圖照常顯示，重新整理會復原。</small></span></label>
     <p role="status">立即套用，設定只留在這個瀏覽器。</p>
   </form>`;
   const form=dialog.querySelector('form');
   for(const input of form.elements){
     if(input.type==='radio')input.checked=input.value===display.mode;
-    if(input.type==='checkbox')input.checked=display[input.name];
+    if(input.type==='checkbox')input.checked=input.name==='shape'?hideStreetSigns:display[input.name];
   }
   form.onchange=e=>{
     const input=e.target;
+    if(input.name==='shape'){
+      compareBuildings(input.checked);
+      dialog.querySelector('p').textContent=input.checked?'已收起街道標示，室內教學仍可使用。':'建築標示已恢復。';
+      dialog.querySelector('p').scrollIntoView({block:'nearest',behavior:'instant'});
+      return;
+    }
     const saved=configure({[input.name]:input.type==='radio'?input.value:input.checked});
     dialog.querySelector('p').textContent=saved?'已套用並儲存在此瀏覽器。':'已套用。本次離開後無法保留設定。';
   };
