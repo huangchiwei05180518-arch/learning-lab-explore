@@ -986,7 +986,7 @@ export function createCityExpansion({go,showDialog,getEngine,observationEntry,in
       if(!loading.open){mount.append(loading);loading.showModal();}
       const get=url=>import(new URL(url+(failures?'&retry='+failures:''),import.meta.url).href);
       try{
-        const [task,ui,labels]=await Promise.all([get('./careers/'+kind+'.min.js?v=1'),
+        const [task,ui,labels]=await Promise.all([get('./careers/'+kind+'.min.js?v='+(kind==='traffic'?2:1)),
           get('./challenge-room.min.js?v=1'),get('./challenge-labels.js?v=3')]);
         if(job!==ticket)return;
         ticket.view=task.open(origin,ui,labels,close);

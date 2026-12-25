@@ -1,6 +1,7 @@
 import {board,lanes,total,rounds} from './traffic-model.js';
 import {complete,learned} from '../learning-record.js';
 import style from './traffic.css';
+import {classroom} from './classroom.js';
 
 const references=[
   [
@@ -42,6 +43,8 @@ export function open(origin,{room,button},{civicSeals:[seal]},onExit){
   const help=()=>button('help','依據');
   const record=()=>button('record','紀錄');
   const back=()=>button('back','回棋盤','class="main"');
+  const compare=()=>button('classroom','課堂','aria-label="課堂對照"');
+  let lesson=classroom({button,icon,explain,back});
   const steps=s=>`<div class="steps" aria-label="已走 ${s.log.length} 回合">${rounds.map((r,i)=>{
     const prev=s.log[i];
     return `<span class="${prev?'past':r===s.round?'now':''}">${prev?(prev.key==='H'?'等':prev.key):r.number}</span>`;
@@ -81,7 +84,7 @@ export function open(origin,{room,button},{civicSeals:[seal]},onExit){
       </div>
       <div class="side">${ledger(s)}</div></div>`,
       actions:explain+(moving?button('skip','略過動畫','class="main"'):
-        help()+record()+button('choose','全等一回合','data-value="H"'))};
+        help()+record()+compare()+button('choose','全等一回合','data-value="H"'))};
   }
 
   function ledger(s){
@@ -119,7 +122,7 @@ export function open(origin,{room,button},{civicSeals:[seal]},onExit){
         <p class="stamp">${s.won?'✓ '+seal.zone+' · '+seal.name:learned(seal.id)?'這次尚有棋子，之前的章會保留。':'三列清空就能蓋章。'}</p>
       </div>
       <div class="side">${ledger(s)}</div></div>`,
-      actions:explain+help()+record()+button('retry',s.won?'換個做法':'再試一次','class="main"')};
+      actions:explain+help()+record()+compare()+button('retry',s.won?'換個做法':'再試一次','class="main"')};
   }
 
   function detail(s){
@@ -136,7 +139,8 @@ export function open(origin,{room,button},{civicSeals:[seal]},onExit){
   function draw(key=page,keep=false){
     page=key;
     const s=model.view(),render=key==='queue'?queue:key==='result'?result:detail;
-    panel.draw({...render(s),page,keep});
+    panel.draw({...(key==='classroom'?lesson.render(s):render(s)),page,keep});
+    if(key==='classroom')lesson.mount(panel);
   }
   function settle(turn){
     if(shut||!model.finish(turn))return;
@@ -192,10 +196,14 @@ export function open(origin,{room,button},{civicSeals:[seal]},onExit){
       return;
     }
     if(action==='back'){draw(from);return;}
-    if(action==='record'||action==='help'){from=page;draw(action);return;}
+    if(page==='classroom'){
+      if(lesson.act(action,key,panel))draw(page,true);
+      return;
+    }
+    if(action==='classroom'||action==='record'||action==='help'){from=page;draw(action);return;}
     if(action==='retry'&&page==='result'){
       last=s.won?'上次全部走完。換個順序試試看。':'上次還有 '+total(s.waiting)+' 枚。這回看看新增的時間。';
-      model.cancel();model=board();feedback='';draw('queue');
+      model.cancel();model=board();lesson=classroom({button,icon,explain,back});feedback='';draw('queue');
       return;
     }
     if(action!=='choose'||page!=='queue')return;
