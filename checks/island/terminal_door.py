@@ -103,7 +103,8 @@ def check(browser, url, dest, width, case, version):
             advance(5)
             assert page.locator(USE).get_attribute('data-equipment') == 'airGate'
             start = capture('closed')
-            walk(page, 'w', 'x', -35.4, 1)
+            # Leave room for the last collision substep before the posts.
+            walk(page, 'w', 'x', -35.56, 1)
             assert pose(page)['x'] < -35.21
             # Pushing against a closed gate must leave the reader posts intact.
             page.locator('#world').focus()
@@ -111,14 +112,19 @@ def check(browser, url, dest, width, case, version):
             page.evaluate("new Promise(done=>{let n=8;function tick(){if(--n)requestAnimationFrame(tick);else done()} tick()})")
             page.keyboard.up('w')
             assert pose(page)['x'] < -35.21
-            walk(page, 's', 'x', start['place']['x']+.21, -1)
+            # A slow frame can travel 3.9 * .25 m before keyup. Aim near
+            # the front of the reach zone so that the last frame is inside.
+            read_at = start['place']['x'] + .85
+            walk(page, 's', 'x', read_at, -1)
+            assert page.locator(USE).is_visible()
             act(page, 'e')
             page.locator(USE + '[aria-busy=true]').wait_for(state='detached')
             capture('open')
             walk(page, 'w', 'x', -33.91, 1)
             assert not page.locator(USE).is_visible()
             capture('through')
-            walk(page, 's', 'x', -36.57, -1)
+            walk(page, 's', 'x', read_at, -1)
+            assert page.locator(USE).is_visible()
             assert page.locator(USE).get_attribute('data-equipment') == 'airGate'
             act(page, 'e')
             page.locator(USE + '[aria-busy=true]').wait_for(state='detached')
