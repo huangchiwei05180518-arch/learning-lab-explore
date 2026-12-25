@@ -39,7 +39,7 @@ def turn_in_aisle(p,delta):
 
 
 def check_taps(p,key):
-    # A gesture that leaves the button, a cancelled gesture and one
+    # A short drag inside the button, a drag outside, a cancellation and one
     # intentional tap. CDP sends real touch input without dispatching clicks.
     b=p.locator(key)
     box=b.bounding_box()
@@ -54,6 +54,9 @@ def check_taps(p,key):
         session.send('Input.dispatchTouchEvent',dict(type='touch'+name,
             touchPoints=[] if dx is None else [dict(x=x+dx,y=y,id=1)]))
     contact('Start',0)
+    contact('Move',12)
+    contact('End')
+    contact('Start',0)
     contact('Move',box['width']*.68)
     contact('End')
     contact('Start',0)
@@ -61,11 +64,11 @@ def check_taps(p,key):
     session.detach()
     settle(p)
     events=p.evaluate('buttonEvents')
-    assert events==dict(ends=1,cancel=1,taps=0),events
+    assert events==dict(ends=2,cancel=1,taps=0),events
     press(p,key)
     settle(p)
     events=p.evaluate('buttonEvents')
-    assert events==dict(ends=2,cancel=1,taps=1),events
+    assert events==dict(ends=3,cancel=1,taps=1),events
     return events
 
 

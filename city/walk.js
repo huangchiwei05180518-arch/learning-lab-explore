@@ -418,10 +418,11 @@ export async function startWalk(canvas, onChange, onLost, {stage,cards=new Map()
       const t=e.changedTouches[0];
       const hit=tap&&!e.touches.length&&t&&!moved(t)&&tap.label===button.textContent;
       tap=null;
-      if(!hit||!e.cancelable||e.defaultPrevented||
-          !button.contains(document.elementFromPoint(t.clientX,t.clientY)))return;
+      // Even a rejected gesture can produce a native mouse click, e.g.
+      // if the stop changes while the finger is still down.
+      if(!e.cancelable||e.defaultPrevented)return;
       e.preventDefault();
-      button.click();
+      if(hit&&button.contains(document.elementFromPoint(t.clientX,t.clientY)))button.click();
     },{passive:false});
     button.addEventListener('click',activate);
   }
