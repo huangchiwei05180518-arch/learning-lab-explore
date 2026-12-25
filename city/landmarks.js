@@ -3,7 +3,7 @@
 // Naming, entrances, transforms and teaching records belong to those plans.
 import {doors,halls} from './places.js?v=island-streets-1';
 import {districtById} from './districts.js?v=island-streets-1';
-import {siteFor,metroLine,stationSite,gridHall,waferLab,spaceCentre} from './architecture/sites.js';
+import {siteFor,gymSign,metroLine,stationSite,gridHall,waferLab,spaceCentre} from './architecture/sites.js';
 
 const pi=Math.PI,west=-pi/2;
 const rail='M6 3h12q2 0 2 3v10q0 2-2 2H6q-2 0-2-2V6q0-3 2-3ZM4 12h16M12 4v7M8 15h.1M16 15h.1M8 18l-3 3M16 18l3 3';
@@ -17,7 +17,7 @@ const badges=[
  ['museum','#994321','M2 8 12 3l10 5Zm3 3v6m5-6v6m4-6v6m5-6v6M3 20h18M12 6h.1',[0,3.56,.91,0,3.94,5.46]],
  ['school','#a34121','M2 9 12 4l10 5-10 5ZM6 11v6q6 5 12 0v-6m3-1v6',[0,2.908,-1.193,pi,2.738,5.04]],
  ['library','#196848','M12 6Q7 3 2.4 5v13Q7 16 12 20q5-4 9.6-2V5Q17 3 12 6v14M5.5 8.6l3 .5M15.5 9.1l3-.5',[-3.68,2.967,-1.184,pi,1.95,5.77]],
- ['sports','#126395','M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0ZM3 12h18M12 3v18M6 6q7 6 0 12M18 6q-7 6 0 12',[0,6,30.08,0,10.2,11]],
+ ['sports','#126395','M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0ZM3 12h18M12 3v18M6 6q7 6 0 12M18 6q-7 6 0 12',[...gymSign,0,6.34,18.07]],
  ['power-hall','#9f5300','M14 2 4 14h7l-1 8 10-13h-7Z',[gridHall.origin[0],3.16,gridHall.front-.604,pi,4.7,3.94]],
  ['wafer-hall','#30559c','M5 5h14v14H5ZM9 9h6v6H9ZM9 2v3m6-3v3M9 19v3m6-3v3M2 9h3m-3 6h3M19 9h3m-3 6h3',[waferLab.origin[0],3.16,waferLab.front-.604,pi,4.7,3.94]],
  ['spaceport','#414ca0','M7 12Q11 3 21 3q0 10-9 14Zm1-2H5l-3 5 6-1m6 2v3l-5 3 1-6m-4 1-3 4M17 9a2 2 0 1 1-4 0 2 2 0 1 1 4 0Z',[spaceCentre.hall[0]-.966,3.31,0,west,4.44,5.6]],

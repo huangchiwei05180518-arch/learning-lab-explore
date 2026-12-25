@@ -1,3 +1,4 @@
+import {gymProfile} from './arena-forms.js';
 import {schoolProfile,libraryProfile} from './campus-forms.js';
 import {skyDeck,spaceCentre} from './sites.js';
 import {doors} from '../places.js?v=island-streets-1';
@@ -145,20 +146,6 @@ function shuttleSilhouette(b){
     b.box(0x193443,u,1.372,v,.141,2.744,.137);
     b.box(0xe59822,u,2.082,v,.434,.731,.135);
   }
-}
-// The public paths still see the roof profile after private rooms and
-// lettering are freed. No high-resolution shell is part of the plaza.
-function gymProfile({box}){
-  box(0x29576a,0,3.19,2.8,73.96,6.38,53.29);
-  for(let i=0;i<12;i++){
-    const x=(i-5.5)*6.19,h=gym.ceiling(x);
-    const slope=Math.atan2(gym.ceiling(x+3.095)-gym.ceiling(x-3.095),6.19);
-    box(0x3d737d,x,(h+6.08)/2,2.8,6.214,h-6.08,53.25);
-    box(0xe6e5da,x,h,2.81,6.31/Math.cos(slope),.61,54.139,0,0,slope);
-  }
-  box(0xa34128,0,5.24,29.616,73.935,1.077,.371);
-  box(0x153e58,0,2.254,29.701,6.67,4.51,.304);
-  box(0xdf7535,0,4.978,30.53,10.76,.356,2.513);
 }
 function skyProfile(b){
   // Keep the meridian recognizable from the library and in flight.

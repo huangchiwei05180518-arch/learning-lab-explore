@@ -338,6 +338,7 @@ export const library=defineSite({
 // The workshop's existing local +Z points out the front door. Its vertical
 // scale, court, pool and shooting geometry must stay in the same proportion.
 const rimScale=3.05/2.90;
+export const gymSign=Object.freeze([0,4.19,32.54]);
 export const gym=defineSite({
   id:'gym',origin:[0,29.4],position:[-52,-8.35],heading:Math.PI/2,scale:rimScale,heightScale:rimScale,
   footprint:[-37,37,-23.6,29.4],entrances:{sports:[0,38.4,0,.094]},
@@ -346,9 +347,15 @@ export const gym=defineSite({
   trees:[[-9.81,33.64,5.661],[-18.68,33.783,6.838],[-29.245,34.2,6.384],
     [-40.828,20.8,6.61],[-40.1,3.311,6.036],[-40.2,-14.56,6.192],
     [-23.51,-27.473,5.992],[0,-27.582,6.316],[24.363,-27.627,6.873]],
-  ceiling:x=>9.47+2.89*Math.cos(x*.109)+.48*Math.sin(x*.202),
-  eaves:[-37.26,37.26,-24.3,30.14],canopy:[-6.52,6.52,29.4,31.662],
-  roofs:[],roof:13.12*rimScale
+  // The crest shifts across the playing floor and falls away over the pool.
+  // Both exterior profiles and the teaching trusses sample this surface.
+  ceiling(x,z=2.8){
+    const u=x/37.2,v=(z-2.8)/28.6;
+    return 10.18+3.26*Math.cos(x*.11)+.62*Math.sin(x*.201)
+      +(1.42*v*v+.93*v)*(1-.48*u*u)+2.23*Math.sin(3.91*u+.33)*v;
+  },
+  eaves:[-37.65,37.65,-25.3,31.58],canopy:[-7.88,7.88,29.4,32.64],
+  roofs:[],roof:18.12*rimScale
 });
 // The meridian is a survey reference. The open instrument terrace sits
 // clear of the library eaves, shop backs and the two underground platforms.

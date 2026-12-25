@@ -1,3 +1,5 @@
+import {canopy,ribs,portico,reach as end,pieces as panels,pitch as step,bays as spans} from './arena-forms.js';
+import {shell} from './shell.js';
 import {overviewOf} from './building-view.js';
 import {height,stair} from '../../packages/sports-hall/v2/layout.mjs';
 import {sportsFloor,bodyAnalyzer} from '../sports-world.mjs';
@@ -24,6 +26,12 @@ export const duty=[['attendant',-7.35,1.291,24.824],['booking',-6.648,1.18,25.6]
   ['swim-south',24.5,.164,7.06],['swim-north',24.5,.164,-16.13],['locker',30.169,1.036,17.48]];
 export function* build(list){
   sportsFloor(list);yield;
+  // Opaque seams and transparent roof lights are both removed in cutaway.
+  // The truss model and wall glazing remain visible underneath.
+  const panels=[],skin=shell(panels);
+  canopy(skin,true);skin.finish();
+  for(const mesh of panels){mesh.userData.roofPanel=true;list.push(mesh);}
+  yield;
   yield* workshop(list,gym,duty,roof,facade,lobby,fitness,courts,aquatics);
 }
 const visit=gym.route({
@@ -71,92 +79,103 @@ export function fixtureAt(p){
   return null;
 }
 
-const end=37.2,panels=28,step=end*2/panels;
 const aRoof=Array.from({length:panels+1},(_,i)=>-end+i*step);
-const ridge=x=>gym.ceiling(x);
-const spans=[-23.159,-16.5,-10.5,-3.5,3.5,10.5,17.5,23.534,29.12];
+const ridge=gym.ceiling;
 function roof(s){
-  const {box,tube,face,part}=s;
-  // A curved top chord, lattice web and lower chord land on the outside
-  // walls and the two partitions. There is no column in a swimming lane.
-  s.part({roofPanel:true},()=>{
-    for(let i=0;i<panels;i++){
-      const l=aRoof[i],r=aRoof[i+1],y=ridge(l),v=ridge(r);
-      const rad=Math.atan2(v-y,step),m=(l+r)/2,k=(v+y)/2,w=Math.hypot(step,v-y);
-      box(i%4?0xdbe0d9:0xcfdedc,m,k,2.865,w+.067,.37,54.299,0,0,rad);
-      box(0xb6cec8,l,y+.223,2.865,.082,.097,54.174);
-      box(0xc08a52,m,k-.197,2.865,w+.019,.065,54.153,0,0,rad);
-      if(i%2===0)box(oak,l,y-.302,2.865,.153,.223,54.156);
-    }
-  });
-  for(let i=0;i<panels;i++){
-    const l=aRoof[i],r=aRoof[i+1],y=ridge(l),v=ridge(r);
+  const {box,tube,part}=s;
+  // Keep the triangulated trusses visible in cutaway. Every pair of
+  // chords samples its own section, including the two highlighted spans.
+  function chord(i,z,highlight=false){
+    const l=aRoof[i],r=aRoof[i+1],y=ridge(l,z),v=ridge(r,z);
     const rad=Math.atan2(v-y,step),m=(l+r)/2,k=(v+y)/2,w=Math.hypot(step,v-y);
-    for(const z of spans){
-      box(blue,m,k-.372,z,w+.032,.149,.239,0,0,rad);
-      box(0x31575b,m,k-.998,z,w+.061,.101,.159,0,0,rad);
-      const a=[l,y-.994,z],b=[l,y-.376,z],c=[r,v-.994,z],d=[r,v-.376,z];
-      tube(0x4c7777,a,b,.053,.053,5);
-      tube(0x3a6467,i%2?a:b,i%2?d:c,.045,.045,5);
+    if(highlight){
+      box(0xffce3c,m,k-1.281,z,w+.075,.235,.352,0,0,rad);
+      return;
     }
-    for(const dir of [-1,1]){
-      const z=dir>0?29.395:-23.464;
-      const a=[l,4.52,z],b=[r,4.52,z],c=[r,v-.252,z],d=[l,y-.252,z];
-      // Clerestories are glazed on both long elevations. Above them
-      // a solid spandrel follows the same sampled curve as the roof.
-      const p=[l,5.953,z],q=[r,5.953,z];
-      face(0x357579,p,q,c,d);face(0x6b8d91,q,p,d,c);
-      s.pane(m,5.237,z,w,1.433);
-      box(ink,l,(y+4.198)/2,z,.093,y-4.591,.206);
-      box(ink,m,5.93,z,step+.013,.112,.164);
-      box(0xeee1bf,m,k-.069,z+dir*.597,w+.057,.446,.166,0,0,rad);
-      box(0x2d6266,m,k-.312,z+dir*.597,w+.057,.132,.201,0,0,rad);
-    }
+    box(blue,m,k-.613,z,w+.032,.155,.239,0,0,rad);
+    box(0x31575b,m,k-1.293,z,w+.061,.101,.159,0,0,rad);
+    const a=[l,y-1.29,z],b=[l,y-.62,z],c=[r,v-1.29,z],d=[r,v-.62,z];
+    tube(0x4c7777,a,b,.053,.053,5);
+    tube(0x3a6467,i%2?a:b,i%2?d:c,.045,.045,5);
   }
-  for(const z of spans)for(const x of [-36.91,-18,18,36.91]){
-    const y=ridge(x)-.447;
-    // The locker-room entrance is between two transoms on the east side.
-    const open=x===18&&z>19&&z<23||x===-18&&((z>9&&z<14)||(z> -12&&z< -7));
-    const base=open?3.738:0;
-    box(ink,x,(base+y)/2,z,.298,y-base,.311);
+  for(const z of spans){
+    for(let i=0;i<panels;i++)chord(i,z);
+    for(const x of [-36.91,-18,18,36.91]){
+      const y=ridge(x,z)-.485;
+      // Lift the uprights clear of the existing gym and locker-room doors.
+      const open=x===18&&z>19&&z<23||x===-18&&((z>9&&z<14)||(z> -12&&z< -7));
+      const base=open?3.738:0;
+      box(ink,x,(base+y)/2,z,.298,y-base,.311);
+    }
   }
   for(const x of [-29,-13.32,0,13.32,28.69]){
     for(const z of [-19,-12,-5,2,9,16,22.24,27.34]){
-      const y=ridge(x)-1.22;
+      const y=ridge(x,z)-1.612;
       box(ink,x,y,z,.483,.152,3.03);
       box(light,x,y-.104,z,.412,.087,2.998);
     }
   }
   part({channel:'span',active:true},()=>{
-    for(let i=20;i<panels;i++){
-      const a=aRoof[i],b=aRoof[i+1],y=ridge(a),v=ridge(b);
-      for(const z of [-10.5,3.5]){
-        box(0xffce3c,(a+b)/2,(y+v)/2-.984,z,Math.hypot(step,v-y)+.075,.235,.352,0,0,Math.atan2(v-y,step));
+    for(const z of [-10.5,3.5]){
+      for(let i=20;i<panels;i++)chord(i,z,true);
+      for(const x of [18,36.854]){
+        const y=ridge(x,z)-1.21;
+        box(0xffce3c,x,y/2,z,.352,y,.366);
       }
-    }
-    for(const x of [18,36.854])for(const z of [-10.5,3.5]){
-      const y=ridge(x)-1.097;
-      box(0xffce3c,x,y/2,z,.352,y,.366);
     }
     s.sign('跨過泳道',26.336,4.235,3.68,3.591,.734,0,navy,'#ffdc73');
   });
 }
 
-function facade(s){
-  const {box,pane,group,sign}=s;
-  for(const side of [-1,1]){
-    const top=ridge(side*37.2);
-    group(side*36.892,0,2.995,side*pi/2,()=>{
-      box(0x547f80,0,.474,0,53.0,.96,.29);
-      box(blue,0,top-1.178,0,53.03,2.02,.31);
-      pane(0,top/2-.629,0,52.871,top-3.014);
-      for(let i=-7;i<=7;i++){
-        const x=i*3.721;
-        box(ink,x,(top-1.1)/2,0,.143,top-1.106,.375);
-        box(0xe7ddc6,x,top*.438,.174,.167,top*.76,.43,0,-.236);
+// Deep timber reveals follow the sweep of the roof. The upper window
+// looks through to actual trusses, daylight and the opposite stand.
+function clerestory(s){
+  const {box,tube,glassFace}=s;
+  for(const dir of [-1,1]){
+    const z=dir>0?29.395:-23.464;
+    for(let i=0;i<panels;i++){
+      const l=aRoof[i],r=aRoof[i+1],y=ridge(l,z),v=ridge(r,z);
+      const m=(l+r)/2,k=(y+v)/2,rad=Math.atan2(v-y,step),w=Math.hypot(step,v-y);
+      glassFace(0x439baf,[l,4.52,z],[r,4.52,z],[r,v-.448,z],[l,y-.448,z]);
+      box(ink,l,(y+4.075)/2,z,.109,y-4.935,.233);
+      box(blue,m,k-.809,z,w+.053,.767,.186,0,0,rad);
+      // Only high sections need solar baffles. Leave the low band clear.
+      const height=y-6.042;
+      if(height>.5){
+        for(const offset of [0,.38]){
+          const x=l+offset;
+          const top=ridge(x,z)-1.045;
+          box(offset?0xc67d43:oak,x,(top+5.2)/2,z+dir*.156,.097,top-5.2,.315,0,dir*.33);
+        }
       }
-      for(const y of [.938,3.277,top-2.227])box(ink,0,y,0,52.935,.114,.276);
-    });
+      tube(0xe9a559,[l,y-1.189,z+dir*.136],[r,v-1.189,z+dir*.136],.068,.068,6);
+    }
+  }
+}
+
+function facade(s){
+  const {box,pane,sign,glassFace,tube}=s;
+  ribs(s,true);clerestory(s);portico(s,true);
+  for(const side of [-1,1]){
+    const end=side*36.944;
+    box(0x61818b,end,.467,2.971,.303,.946,53.013);
+    const cuts=[-23.489,...spans.slice(1,-1),29.417];
+    for(let i=1;i<cuts.length;i++){
+      const l=cuts[i-1],r=cuts[i],y=ridge(end,l),v=ridge(end,r);
+      const upper=(z,h)=>[end,h-.438,z];
+      glassFace(0x579dab,[end,.94,l],[end,.94,r],upper(r,v),upper(l,y));
+      const rad=-Math.atan2(v-y,r-l),width=Math.hypot(v-y,r-l);
+      box(blue,end,(y+v)/2-.94,(l+r)/2,.31,1.073,width+.036,rad);
+      box(oak,end+side*.153,(y+v)/2-1.478,(l+r)/2,.24,.151,width+.034,rad);
+      for(const a of [l,(l+r)/2]){
+        const h=ridge(end,a)-.446;
+        box(ink,end,h/2,a,.345,h,.164);
+        box(wood,end+.211*side,h/2+.323,a,.316,h-.73,.131,0,.261*side);
+      }
+      const start=[end+.136*side,.976,(l+r)/2];
+      for(const z of [l,r])tube(paper,start,[end+.163*side,ridge(end,z)-1.418,z],.166,.093,6);
+    }
+    for(const h of [.955,3.393])box(ink,end,h,2.971,.318,.123,52.931);
     for(const dir of [-1,1]){
       const z=dir>0?29.397:-23.487,u=dir>0?3.307:0;
       const w=36.969-u,m=side*(w/2+u);
@@ -174,21 +193,11 @@ function facade(s){
         box(0xeb9b55,m,4.827,z+.415,w,.071,.047);
       }
     }
-    box(blue,3.367*side,2.362,29.731,.285,4.757,.784);
-    box(0xd57733,3.364*side,2.336,30.129,.23,4.643,.074);
-    for(let i=0;i<6;i++)box(wood,(3.76+i*.434)*side,4.458,30.386,.115,.198,2.113);
-    box(blue,3.455*side,3.875,30.172,.119,.134,2.181,.656);
   }
-  box(ink,0,4.854,30.272,12.93,.504,2.557);
-  box(flame,0,4.93,31.587,13.026,.328,.131);
-  box(paper,0,4.699,31.59,13.029,.103,.128);
-  // Set the sign inside the reveal rather than atop the roof.
-  box(blue,0,4.08,30.387,6.363,.999,.343);
-  sign('體　育　館',0,4.071,30.577,6.154,.965,0,navy);
   sign('出口　↑',0,3.812,29.175,3.147,.687,pi,navy);
   for(const x of [-14.72,15.44]){
-    box(ink,x,4.618,29.805,4.74,.782,.082);
-    sign(x<0?'01   健身房':'02   游泳池',x,4.617,29.861,4.609,.757,0,navy);
+    box(ink,x,4.618,29.933,4.74,.782,.082);
+    sign(x<0?'01   健身房':'02   游泳池',x,4.617,29.982,4.609,.757,0,navy);
   }
 }
 

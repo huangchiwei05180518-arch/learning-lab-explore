@@ -1,4 +1,4 @@
-import {gym} from './architecture/sites.js';
+import {gym,gymSign} from './architecture/sites.js';
 import {paving} from './ground-finish.js';
 import {biaStation,hitsBia,nearBia} from './body-composition-data.mjs';
 import {createSportsPhysics} from '../packages/sports-hall/v2/physics.mjs';
@@ -25,7 +25,7 @@ export const sportsBounds=Object.freeze(gym.bounds([-37.1,37.1,rear-margin,nativ
 export const sportsRoofTop=gym.roof;
 const [doorX,doorZ,doorYaw,doorPitch]=gym.pose(gym.entrances.sports);
 export const sportsDoor=Object.freeze({x:doorX,z:doorZ,yaw:doorYaw,pitch:doorPitch});
-export const sportsSign=Object.freeze(worldSports(0,4.56,29.45));
+export const sportsSign=Object.freeze(worldSports(...gymSign));
 export const sportsFoot=(x,z)=>nativeCitySports.sportsFoot(...cityToNative(x,z));
 export const sportsFrom=(x,z,elevation)=>nativeCitySports.sportsFrom(...cityToNative(x,z),elevation);
 export const sportsZone=(x,z,elevation)=>nativeCitySports.sportsZone(...cityToNative(x,z),elevation);

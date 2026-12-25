@@ -8,7 +8,7 @@ export const signLayer=1;
 // Coordinates are in the original architectural plans. Detailed facades
 // keep their own lettering; mount a small badge alongside it where clear.
 const near={
-  library:true,school:true,
+  library:true,school:true,sports:true,
   'power-hall':[1.343,2.861,-.42,.437],'wafer-hall':[1.343,2.861,-.42,.437],
   'police-station':[-36.21,2.969,38.184,.475],
   'fire-station':[-22.05,3.205,37.768,.57],

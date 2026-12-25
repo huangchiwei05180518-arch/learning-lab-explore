@@ -1,0 +1,148 @@
+// One continuous roof over the gym, court and pool. The street mesh uses
+// every other station on both axes of the same surface as the indoor frame.
+import {gym,gymSign} from './sites.js';
+import {shell} from './shell.js';
+
+const pale=0xfff5dc,foam=0xebf1ee,deep=0x103c54,lagoon=0x157889,copper=0xd06831,
+  sun=0xffbc56,cedar=0xbf7844;
+export const bays=[-23.159,-16.5,-10.5,-3.5,3.5,10.5,17.5,23.534,29.12];
+export const reach=37.2,pieces=28,pitch=2*reach/pieces;
+const level=gym.ceiling;
+const along=x=>1-(x/reach)**2;
+const rim=(x,side)=>side>0?30.09+1.29*along(x):-24.13-.96*along(x);
+const point=(x,z,h=0)=>[x,level(x,z)+h,z];
+
+// Separate the ivory edge and the shaded timber soffit with a recessed
+// blue line. Carry the returns around the ends so flight sees no paper edge.
+function lip(s,x,z,r,w,close){
+  const p=h=>point(x,z,h),q=h=>point(r,w,h);
+  s.face(foam,p(-.23),q(-.23),q(.28),p(.28));
+  s.face(deep,p(-.46),q(-.46),q(-.23),p(-.23));
+  if(close)s.face(sun,p(-.52),q(-.52),q(-.46),p(-.46));
+}
+export function canopy(s,close){
+  const skip=close?1:2;
+  const rows=close?bays:bays.filter((_,i)=>!(i%2));
+  const profile=x=>[rim(x,-1),...rows,rim(x,1)];
+  for(let i=0;i<pieces;i+=skip){
+    const l=i*pitch-reach,r=(i+skip)*pitch-reach,a=profile(l),b=profile(r);
+    for(let k=1;k<a.length;k++){
+      const p=h=>point(l,a[k-1],h),q=h=>point(l,a[k],h),
+        u=h=>point(r,b[k-1],h),v=h=>point(r,b[k],h);
+      const colour=i%7===0?0xcadfdf:i%2?0xe8efec:0xdfeae6;
+      const wood=i%4===3?0xbe7847:0xdba163;
+      // Two lens-shaped roof lights thread between successive trusses.
+      // The far profile samples the same ends, centre and curvature.
+      const centre=a[k-1]===-10.5?-7:a[k]===17.5?14:null;
+      const slit=centre!==null&&i>=4&&i+skip<=pieces-4;
+      if(slit){
+        const opening=(x,dir,h)=>point(x,centre+dir*1.97*Math.max(0,1-(x/(pitch*10))**2),h);
+        const A=h=>opening(l,-1,h),B=h=>opening(l,1,h),
+          C=h=>opening(r,-1,h),D=h=>opening(r,1,h);
+        s.face(colour,p(.28),A(.28),C(.28),u(.28));
+        s.face(colour,B(.28),q(.28),v(.28),D(.28));
+        s.face(deep,A(-.46),C(-.46),C(.28),A(.28));
+        s.face(deep,D(-.46),B(-.46),B(.28),D(.28));
+        if(close){
+          s.face(wood,p(-.46),u(-.46),C(-.46),A(-.46));
+          s.face(wood,B(-.46),D(-.46),v(-.46),q(-.46));
+          s.tube(lagoon,A(.29),C(.29),.109,.109,5);
+          s.tube(lagoon,B(.29),D(.29),.109,.109,5);
+          s.tube(0xabc7c6,p(.306),A(.306),.054,.054,4);
+          s.tube(0xabc7c6,B(.306),q(.306),.054,.054,4);
+          if(i>4)s.tube(0x57808a,A(.166),B(.166),.073,.073,5);
+        }
+        const pane=close?s.glassFace:s.face;
+        const color=close?0x6dbece:lagoon;
+        if(i===4)pane(color,A(.17),D(.17),C(.17));
+        else if(i+skip===pieces-4)pane(color,A(.17),B(.17),D(.17));
+        else pane(color,A(.17),B(.17),D(.17),C(.17));
+      }else{
+        s.face(colour,p(.28),q(.28),v(.28),u(.28));
+        if(close||k===1||k===a.length-1)s.face(wood,p(-.46),u(-.46),v(-.46),q(-.46));
+      }
+      if(close){
+        // Raised standing seam and the joinery visible above the entrance.
+        if(!slit)s.tube(0xabc7c6,p(.306),q(.306),.054,.054,4);
+        if(k===1||k===a.length-1)s.tube(0x96502e,p(-.505),q(-.505),.083,.083,5);
+      }
+      if(i===0)lip(s,l,a[k-1],l,a[k],close);
+      if(i+skip===pieces)lip(s,r,b[k],r,b[k-1],close);
+    }
+    lip(s,l,a.at(-1),r,b.at(-1),close);
+    lip(s,r,b[0],l,a[0],close);
+  }
+}
+
+// Two branching piers frame the real portal. Their feet stay in the
+// existing jambs, leaving the centre aisle and rail approach untouched.
+export function portico(s,close){
+  const {box,tube}=s;
+  box(deep,0,5.2,30.84,15.48,.43,3.13);
+  box(copper,0,5.25,32.426,15.5,.314,.151);
+  box(pale,0,5.023,32.429,15.5,.108,.167);
+  box(deep,gymSign[0],gymSign[1],gymSign[2]-.171,6.483,1.526,.261);
+  for(const sign of [-1,1]){
+    const start=[3.47*sign,1.15,29.64];
+    box(deep,3.567*sign,2.47,29.51,.518,4.954,.773);
+    tube(copper,start,[6.96*sign,5.04,32.175],.227,.16,6);
+    tube(copper,start,[3.618*sign,5.04,32.179],.227,.16,6);
+    if(close){
+      for(let i=0;i<10;i++)box(cedar,(3.85+i*.388)*sign,4.883,30.845,.105,.193,3.052);
+      box(foam,3.586*sign,2.416,29.92,.211,4.773,.08);
+      s.lit(()=>box(0xffc874,sign*5.474,4.786,31.99,4.27,.096,.121));
+    }
+  }
+}
+
+// The spans are readable from across the district without lettering.
+// The two folded ribbons meet at supports behind the exterior sill.
+export function ribs(s,close){
+  for(const dir of [-1,1]){
+    const z=dir>0?29.605:-23.69;
+    for(const x of [-30,-18,-6,6,18,30]){
+      const foot=[x,.958,z];
+      for(const side of [-1,1]){
+        const r=x+side*5.87;
+        const high=[r,level(r,z)-.43,z+dir*.207];
+        s.tube(pale,foot,high,.294,.144,close?7:4);
+        if(close){
+          s.tube(lagoon,[x,1.02,z-dir*.193],[r,high[1],z],.236,.113,6);
+          s.tube(0xf6ab53,[x,.966,z+dir*.013],[x,1.843,z+dir*.013],.337,.31,7);
+        }
+      }
+    }
+  }
+}
+
+export function gymProfile(builder){
+  builder.batch((list,x,y,z)=>{
+    const s=shell(list,x,y,z);
+    canopy(s,false);
+    for(const dir of [-1,1]){
+      const edge=dir>0?29.4:-23.497;
+      for(let i=0;i<pieces;i+=2){
+        const l=dir*(i*pitch-reach),r=dir*((i+2)*pitch-reach);
+        const base=dir>0&&l<3.3&&r>-3.3?4.92:0;
+        s.face(i%4===0?0x276279:0x367987,[l,base,edge],[r,base,edge],point(r,edge,-.346),point(l,edge,-.346));
+      }
+      for(const side of [-1,1]){
+        const gap=dir>0?3.3:0,h=(reach-gap)/2,m=side*(h+gap);
+        s.box(copper,m,4.614,edge+dir*.104,h*2,.493,.171);
+        s.box(cedar,m,.48,edge+dir*.066,h*2,.96,.158);
+      }
+      const end=dir*reach;
+      for(const [l,r] of [[-23.497,2.8],[2.8,29.4]]){
+        const a=dir>0?r:l,b=dir>0?l:r;
+        s.face(0x215263,[end,0,a],[end,0,b],point(end,b,-.301),point(end,a,-.301));
+      }
+    }
+    // Keep the threshold open during the swap. Only a first landing and
+    // the dark return behind it are needed under the distant canopy.
+    for(const side of [-1,1])s.box(deep,side*4.35,2.45,29.25,2.093,4.9,.32);
+    s.box(0x1c5157,0,2.54,16.75,20.1,5.06,.25);
+    s.box(0xe2c59a,0,.011,23.1,10.5,.044,12.74);
+    ribs(s,false);portico(s,false);
+    s.finish();
+  });
+}
