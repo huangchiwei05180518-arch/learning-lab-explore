@@ -56,3 +56,13 @@ body:has(#ocean-board) #ocean-board .ocean-proof h2{font-size:clamp(1.2rem,2vw,1
 body:has(#ocean-reading:not([open])) [data-article-toc-jump]{display:inline-flex!important;align-items:center;min-height:44px}
 body:has(#ocean-reading:not([open])) #ocean-board [data-article-toc-sidebar],body:has(#ocean-reading:not([open])) #ocean-board .article-toc{display:block!important;position:static;width:auto;max-width:100%;margin:0 0 12px}
 @media(max-width:680px){body:has(#ocean-board) .article-header{display:flex;flex-wrap:nowrap;justify-content:space-between;align-items:center;min-height:52px;gap:5px}body:has(#ocean-board) .article-header .article-brand{font-size:.78rem;white-space:nowrap;min-height:44px;display:flex;align-items:center}body:has(#ocean-board) .article-header nav{display:flex;align-items:center;flex-wrap:wrap;justify-content:flex-end;gap:0 6px;min-width:0}body:has(#ocean-board) .article-header nav a{font-size:.72rem;white-space:nowrap;min-height:44px;display:flex;align-items:center;padding:0}}
+
+/* Desktop source reading: two columns, preserve original source group and link order. */
+@media(min-width:1000px){
+  body:has(#ocean-board) #ocean-board .book-spread.ocean-proof-sources{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:24px;row-gap:6px;align-items:start;}
+  #ocean-board .ocean-proof-sources>h2,
+  #ocean-board .ocean-proof-sources>h3,
+  #ocean-board .ocean-proof-sources>h3+.source-item{grid-column:1/-1;}
+  #ocean-board .ocean-proof-sources>.ocean-source-group{grid-column:1/-1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:24px;row-gap:6px;align-items:start;}
+  #ocean-board .ocean-proof-sources .source-item{margin:0;min-width:0;overflow-wrap:anywhere;}
+}
