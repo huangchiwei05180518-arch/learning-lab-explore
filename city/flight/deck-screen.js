@@ -35,6 +35,12 @@ export function drawDeckMap(ctx,{x,z,goal,done},scale=1){
     for(const [a,b] of deckPath(deck,x,z,goal))ctx.lineTo(X(a),Y(b));
     ctx.stroke();
   }
+  // Draw the position under the stops, even half a step from a rack.
+  const here=Y(z);
+  ctx.beginPath();ctx.moveTo(4,here-5);ctx.lineTo(15,here);ctx.lineTo(4,here+5);
+  ctx.closePath();ctx.fillStyle=white;ctx.fill();
+  ctx.lineWidth=1.3;ctx.strokeStyle=white;
+  ctx.beginPath();ctx.arc(X(x),here,13,0,Math.PI*2);ctx.stroke();
   stops.forEach(([u,v],i)=>{
     const a=X(u),b=Y(v),key=sequence[i];
     const color=done.includes(key)?mint:goal===key?gold:dim;
@@ -42,12 +48,6 @@ export function drawDeckMap(ctx,{x,z,goal,done},scale=1){
     dot(ctx,a,b,9.5,color);
     write(ctx,String(i+1),a,b,ink,13,'center');
   });
-  // Place the position indicator outside the deck so it never covers a number.
-  const here=Y(z);
-  ctx.beginPath();ctx.moveTo(4,here-5);ctx.lineTo(15,here);ctx.lineTo(4,here+5);
-  ctx.closePath();ctx.fillStyle=white;ctx.fill();
-  ctx.lineWidth=1.3;ctx.strokeStyle=white;
-  ctx.beginPath();ctx.arc(X(x),here,13,0,Math.PI*2);ctx.stroke();
   write(ctx,'觀景窗',42,7,dim,12,'center');
   write(ctx,'對接口',42,232,dim,12,'center');
   ctx.restore();
