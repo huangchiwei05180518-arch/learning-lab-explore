@@ -21,6 +21,40 @@
 <link rel="stylesheet" href="pond-bird-diagram.css?v=2">
 <link rel="stylesheet" href="pond-bird-magazine.css">
 <noscript><style>#pond-bird-diagram .pb-controls{display:none}</style></noscript>
+<style id="pond-editorial-r2">
+body.pond-mag-page .pond-bird-diagram{border-top:5px solid #315c4f}
+.pond-bird-diagram .pb-kicker span{color:#42605b;letter-spacing:0;font-weight:600}
+body.pond-mag-page #pond-bird-diagram .pb-title-section{padding:5px 0 0;border-bottom:2px solid #315c4f;margin-bottom:14px}
+.pond-bird-diagram .pb-editor-head{display:flex;justify-content:space-between;align-items:end;padding:0 0 8px;gap:10px}
+.pond-bird-diagram .pb-editor-head>p{font-size:.89rem;font-weight:800;color:#a23f2d;letter-spacing:.05em;margin:0}
+.pond-bird-diagram .pb-editor-head>span{font-size:.82rem;color:#52675e}
+.pond-bird-diagram .pb-controls button{font-weight:750}
+.pond-bird-diagram .pb-pair{gap:18px;align-items:start}
+.pond-bird-diagram .pb-card{border-top:3px solid #315c4f}
+.pond-bird-diagram .pb-card:nth-child(2){border-color:#966a37}
+.pond-bird-diagram .pb-card h2{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.pond-bird-diagram .pb-card h2 .pb-species-badge{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:#315c4f;color:white;font-size:.93rem;font-weight:800}
+.pond-bird-diagram .pb-card h2 .pb-badge-b{background:#966a37}
+.pond-bird-diagram .pb-photo{background:#e4e5d9}
+.pond-bird-diagram .pb-reading-rail{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;list-style:none;margin:18px 0 0;padding:12px 0 0;border-top:1px solid #b8b6a7}
+.pond-bird-diagram .pb-reading-rail li{display:grid;grid-template-columns:30px minmax(0,1fr);gap:8px;padding:0 0 9px;min-width:0}
+.pond-bird-diagram .pb-reading-rail li>span{display:grid;place-items:center;width:29px;height:29px;background:#315c4f;color:#fff;font-weight:800;font-size:.79rem;border-radius:50%}
+.pond-bird-diagram .pb-reading-rail h3{font-size:1.02rem;line-height:1.3;color:#193c42;padding:0;margin:0 0 4px;border:0}
+.pond-bird-diagram .pb-reading-rail p{font-size:.87rem;line-height:1.45;color:#42595a;margin:0}
+.pond-bird-diagram .pb-evidence-boundary{font-size:.84rem;line-height:1.45;border-left:3px solid #ba533a;padding:6px 9px;margin:7px 0;background:#eee7d7;color:#425d5d}
+.pond-bird-diagram .pb-subkicker{font-size:.83rem;font-weight:800;letter-spacing:.06em;margin:0 0 5px;color:#a23f2d}
+body.pond-mag-page #pond-bird-diagram .pb-location{border-top:3px solid #315c4f;margin-top:25px;padding-top:16px}
+body.pond-mag-page #pond-bird-diagram .pb-location h2{font-size:clamp(1.28rem,2.5vw,1.9rem);margin:0 0 9px}
+body.pond-mag-page #pond-bird-diagram .pb-location-grid{margin-top:12px}
+@media(max-width:760px){
+.pond-bird-diagram .pb-editor-head{display:block;padding:0 0 5px}.pond-bird-diagram .pb-editor-head>span{font-size:.78rem}
+.pond-bird-diagram .pb-card h2 .pb-species-badge{width:25px;height:25px;font-size:.84rem}
+.pond-bird-diagram .pb-reading-rail{display:grid;grid-template-columns:1fr;gap:2px;margin-top:14px;padding-top:8px}
+.pond-bird-diagram .pb-reading-rail li{padding:8px 0;border-bottom:1px solid #d1cec1;grid-template-columns:28px minmax(0,1fr)}
+.pond-bird-diagram .pb-reading-rail li>span{width:25px;height:25px}
+.pond-bird-diagram .pb-reading-rail h3{font-size:1rem}
+}
+</style>
 </head>
 <body class="diagram-edition continuous-article reader-rail-pilot pond-mag-page" data-reading-mode="scroll" data-article-layout>
   <header class="article-header">
@@ -35,7 +69,7 @@
       <a href="articles.html?topic=ecology">生態</a>
     </nav><!-- article-classification:end -->
 <div id="pond-original"><div class="pond-bird-diagram" id="pond-bird-diagram" aria-labelledby="pb-title">
-  <section class="story-section pb-title-section" id="pond-start" data-section-index="0"><p class="pb-kicker">池塘觀察 · 原照對比</p><h1 id="pb-title">兩種鳥都有黃嘴尖，還能看哪裡？</h1>
+  <section class="story-section pb-title-section" id="pond-start" data-section-index="0"><p class="pb-kicker">生態大圖解 <span>｜池塘水鳥</span></p><h1 id="pb-title">兩種鳥都有黃嘴尖，還能看哪裡？</h1>
   <p class="pb-lead">用同一個觀察順序，比較原照中的成鳥。圈線是辨認提示，不是物種鑑定。</p></section><div data-article-toc-sidebar><details class="article-toc" id="article-toc">
       <summary>圖解目錄</summary>
       <nav aria-label="圖解目錄"><p class="article-toc-heading" aria-hidden="true">圖解目錄</p><ol>
@@ -44,30 +78,30 @@
         <li><a href="#sources">資料來源</a></li>
       </ol></nav>
     </details></div><section class="story-section pb-extra" id="pond-two-birds" data-section-index="1">
-  <div class="pb-controls" role="group" aria-label="選擇觀察特徵"><button type="button" data-pb-mode="tip" aria-pressed="true">嘴尖</button><button type="button" data-pb-mode="head" aria-pressed="false">額頭與嘴</button><button type="button" data-pb-mode="flank" aria-pressed="false">體側羽色</button></div>
+  <header class="pb-editor-head"><p>原照辨認 | 成鳥三個線索</p><span>選一項，圈線會移到對照部位</span></header><div class="pb-controls" role="group" aria-label="選擇觀察特徵"><button type="button" data-pb-mode="tip" aria-pressed="true">嘴尖</button><button type="button" data-pb-mode="head" aria-pressed="false">額頭與嘴</button><button type="button" data-pb-mode="flank" aria-pressed="false">體側羽色</button></div>
   <p class="pb-current" aria-live="polite" aria-atomic="true" id="pb-current"><strong>共同線索：</strong>兩張成鳥原照都看得到黃色嘴尖。</p>
   <div class="pb-pair" data-mode="tip">
-    <div class="pb-card"><h2>紅冠水雞 <span>成鳥側面</span></h2>
+    <div class="pb-card"><h2><b class="pb-species-badge">A</b> 紅冠水雞 <span>成鳥側面</span></h2>
       <div class="pb-photo" style="--pb-ratio:1280/853"><img srcset="assets/diagram-thumbs/eco-moorhen.webp 1x" src="assets/eco-moorhen.webp" width="1280" height="853" alt="紅冠水雞的側面，能看到額頭紅色、嘴尖黃色及體側白紋"><span aria-hidden="true" class="pb-ring pb-tip" style="--x:69%;--y:45.7%;--w:8%;--h:7%"></span><span aria-hidden="true" class="pb-ring pb-head" style="--x:66.7%;--y:41%;--w:8.5%;--h:12%"></span><span aria-hidden="true" class="pb-ring pb-flank" style="--x:36.6%;--y:48.7%;--w:19%;--h:13%"></span><p class="pb-photo-status" hidden role="status"><span>照片載入中</span> <a href="https://commons.wikimedia.org/wiki/File:Gallinula_chloropus_-Taiwan-8.jpg">查看原照</a></p></div>
       <p class="pb-caption" id="pb-moorhen">原照可見黃色嘴尖。再沿嘴尖往後看。</p>
       <p class="pb-term"><a href="eco-cards.html#common-moorhen" data-term-anchor="moorhen-features">紅冠水雞詞卡</a></p><p class="pb-credit"><a href="https://commons.wikimedia.org/wiki/File:Gallinula_chloropus_-Taiwan-8.jpg">Jimmy Yao・原照</a> · <a href="https://creativecommons.org/licenses/by-sa/2.0/">CC BY-SA 2.0</a> · 站內等比縮圖，未裁切。</p>
     </div>
-    <div class="pb-card"><h2>花嘴鴨 <span>左側成鳥</span></h2>
+    <div class="pb-card"><h2><b class="pb-species-badge pb-badge-b">B</b> 花嘴鴨 <span>左側成鳥</span></h2>
       <div class="pb-photo" style="--pb-ratio:3000/1600"><img srcset="assets/diagram-thumbs/lake-duck.webp 1x" src="assets/lake-duck.jpg" width="3000" height="1600" alt="一隻成鳥帶著三隻雛鳥游過池塘"><span aria-hidden="true" class="pb-ring pb-tip" style="--x:9%;--y:35.1%;--w:6%;--h:9%"></span><span aria-hidden="true" class="pb-ring pb-head" style="--x:15%;--y:29.2%;--w:18%;--h:17%"></span><span aria-hidden="true" class="pb-ring pb-flank" style="--x:36%;--y:52.5%;--w:23%;--h:22%"></span><p class="pb-photo-status" hidden role="status"><span>照片載入中</span> <a href="https://commons.wikimedia.org/wiki/File:Anas_zonorhyncha_family.jpg">查看原照</a></p></div>
       <p class="pb-caption" id="pb-duck">左側成鳥也有黃色嘴尖，不能只靠這一點區分。</p>
       <p class="pb-term"><a href="eco-cards.html#eastern-spot-billed-duck" data-term-anchor="spot-billed-duck-features">花嘴鴨詞卡</a></p><p class="pb-credit"><a href="https://commons.wikimedia.org/wiki/File:Anas_zonorhyncha_family.jpg">Alpsdake・原照</a> · <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a> · 日本愛知縣一宮市 138 塔公園。</p>
     </div>
   </div>
-  <p class="pb-note">側面與足夠光線較容易比較；幼鳥或被遮住的部位不一定呈現成鳥特徵。只看到黃嘴尖時，先記觀察線索與位置，不急著補物種名。</p>
+  <ol class="pb-reading-rail" aria-label="三個辨認線索"><li><span>01</span><div><h3>先找嘴尖</h3><p>兩張成鳥照片都有黃色嘴尖，不能只用這一點分辨。</p></div></li><li><span>02</span><div><h3>往後看額頭與嘴</h3><p>紅冠水雞紅色接到前額；花嘴鴨的喙較寬、最前端黃色。</p></div></li><li><span>03</span><div><h3>再比較身側羽色</h3><p>紅冠水雞暗色帶白紋；花嘴鴨成鳥帶棕褐斑紋。</p></div></li></ol><p class="pb-evidence-boundary">兩張原照拍攝條件不同，各自作外觀觀察；右側雛鳥不是成鳥辨認依據。</p><p class="pb-note">側面與足夠光線較容易比較；幼鳥或被遮住的部位不一定呈現成鳥特徵。只看到黃嘴尖時，先記觀察線索與位置，不急著補物種名。</p>
   <p class="pb-links"><a href="#pond-floating-leaves">浮葉位置紀錄</a> · <a href="#sources">資料來源</a></p>
-<noscript><p class="pb-note">額頭與嘴：紅冠水雞的紅色接到嘴基；花嘴鴨喙較寬、最前端黃色。體側：紅冠水雞暗色帶白紋，花嘴鴨成鳥帶棕褐斑紋。照片不清楚時不要只靠一項線索認鳥。</p></noscript><div class="pb-observations"><h2>延伸觀察</h2><ul class="article-observation-menu"><li><details class="article-inline-observation" data-scene="ecosystem-lake" data-scene-observation="moorhen" data-observation-view="note" data-observation-note="沿著上方照片的嘴尖往後看。黃色只在最前端，後方的紅色一路接到前額。比對下一張花嘴鴨照片時，也先找黃色後面接著什麼顏色。"><summary>看紅冠水雞的前額和嘴尖</summary><!-- observation-preview:start --><p class="article-observation-note">沿著上方照片的嘴尖往後看。黃色只在最前端，後方的紅色一路接到前額。比對下一張花嘴鴨照片時，也先找黃色後面接著什麼顏色。</p><!-- observation-preview:end --></details></li><li><details class="article-inline-observation" data-scene="ecosystem-lake" data-scene-observation="duck"><summary>看花嘴鴨的嘴尖</summary><!-- observation-preview:start --><div><p><strong>剖面位置</strong>　湖中央的水面</p><p>花嘴鴨會利用池塘、沼澤等水域。牠游過開闊水面時，先找成鳥略深的喙，再留意嘴尖一小塊黃色。從旁觀察時，還可看到水紋從牠身體兩側向後展開。 牠以水生植物的種子和嫩芽等為食，也吃螺和水生昆蟲。</p></div><!-- observation-preview:end --></details></li></ul></div></section><section class="story-section pb-extra pb-location" id="pond-floating-leaves" data-section-index="2"><h2>用浮葉記下鳥的位置</h2><p><a href="eco-cards.html#taiwan-pond-lily" data-term-anchor="pond-lily-leaves">臺灣萍蓬草</a>的深綠葉片可平貼水面，葉片基部有缺口。若鳥游過葉叢，可記下靠浮葉邊或開闊水面；累積多次觀察才比較牠常在哪裡活動。</p><div class="pb-location-grid"><figure class="photo">
+<noscript><p class="pb-note">額頭與嘴：紅冠水雞的紅色接到嘴基；花嘴鴨喙較寬、最前端黃色。體側：紅冠水雞暗色帶白紋，花嘴鴨成鳥帶棕褐斑紋。照片不清楚時不要只靠一項線索認鳥。</p></noscript><div class="pb-observations"><h2>延伸觀察</h2><ul class="article-observation-menu"><li><details class="article-inline-observation" data-scene="ecosystem-lake" data-scene-observation="moorhen" data-observation-view="note" data-observation-note="沿著上方照片的嘴尖往後看。黃色只在最前端，後方的紅色一路接到前額。比對下一張花嘴鴨照片時，也先找黃色後面接著什麼顏色。"><summary>看紅冠水雞的前額和嘴尖</summary><!-- observation-preview:start --><p class="article-observation-note">沿著上方照片的嘴尖往後看。黃色只在最前端，後方的紅色一路接到前額。比對下一張花嘴鴨照片時，也先找黃色後面接著什麼顏色。</p><!-- observation-preview:end --></details></li><li><details class="article-inline-observation" data-scene="ecosystem-lake" data-scene-observation="duck" data-observation-view="note" data-observation-note="花嘴鴨會利用池塘、沼澤等水域。牠游過開闊水面時，先找成鳥略深的喙，再留意嘴尖一小塊黃色。從旁觀察時，還可看到水紋從牠身體兩側向後展開。 牠以水生植物的種子和嫩芽等為食，也吃螺和水生昆蟲。"><summary>看花嘴鴨的嘴尖</summary><!-- observation-preview:start --><div><p>花嘴鴨會利用池塘、沼澤等水域。牠游過開闊水面時，先找成鳥略深的喙，再留意嘴尖一小塊黃色。從旁觀察時，還可看到水紋從牠身體兩側向後展開。 牠以水生植物的種子和嫩芽等為食，也吃螺和水生昆蟲。</p></div><!-- observation-preview:end --></details></li></ul></div></section><section class="story-section pb-extra pb-location" id="pond-floating-leaves" data-section-index="2"><p class="pb-subkicker">棲地細節｜把觀察記下來</p><h2>用浮葉記下鳥的位置</h2><p><a href="eco-cards.html#taiwan-pond-lily" data-term-anchor="pond-lily-leaves">臺灣萍蓬草</a>的深綠葉片可平貼水面，葉片基部有缺口。若鳥游過葉叢，可記下靠浮葉邊或開闊水面；累積多次觀察才比較牠常在哪裡活動。</p><div class="pb-location-grid"><figure class="photo">
         <img data-article-cover="photo" srcset="assets/diagram-thumbs/eco-pond-lily.webp 1x" src="assets/eco-pond-lily.webp" width="1280" height="853" alt="步道旁的池塘，臺灣萍蓬草的浮葉大片聚在靠岸水面">
         <figcaption>實拍｜有浮葉的池塘。可用葉叢的邊緣記下水鳥經過的位置。攝影 <a href="https://commons.wikimedia.org/wiki/File:Yellow_Water_Lily_(Nuphar_shimadai_Hayata)_%E5%8F%B0%E7%81%A3%E8%90%8D%E8%93%AC%E8%8D%89_-_panoramio.jpg" data-cover-credit="lienyuan lee">lienyuan lee</a> · <a href="https://creativecommons.org/licenses/by/3.0/" data-cover-license>CC BY 3.0</a> · 本站等比縮圖。</figcaption>
-      </figure><figure><img srcset="assets/diagram-thumbs/eco-pond-lily-close.webp 1x" src="assets/eco-pond-lily-close.webp" alt="臺灣萍蓬草近照，黃色花朵在綠色浮葉上方" loading="lazy"><figcaption>實拍 · <a href="https://commons.wikimedia.org/wiki/File:Nuphar_shimadai.JPG">Mumisan</a> · <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a>。可比較露出水面的黃花和平貼水面的綠葉。本站等比縮圖並轉為 WebP。</figcaption></figure></div><div class="pb-observations"><div class="article-observation-group"><details class="article-inline-observation" data-scene="ecosystem-lake" data-scene-observation="pond-lily"><summary>看臺灣萍蓬草的浮葉</summary><!-- observation-preview:start --><div><p><strong>剖面位置</strong>　中央近岸平貼水面的葉</p><p>臺灣萍蓬草在埤塘、水池等水域生長。深綠的浮水葉有明顯的基部缺口，開花時，花梗把黃花舉出水面。從岸上觀察，可以先找平貼水面的葉片，再看葉基和花。</p></div><!-- observation-preview:end --></details></div></div><details>
+      </figure><figure><img srcset="assets/diagram-thumbs/eco-pond-lily-close.webp 1x" src="assets/eco-pond-lily-close.webp" alt="臺灣萍蓬草近照，黃色花朵在綠色浮葉上方" loading="lazy"><figcaption>實拍 · <a href="https://commons.wikimedia.org/wiki/File:Nuphar_shimadai.JPG">Mumisan</a> · <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a>。可比較露出水面的黃花和平貼水面的綠葉。本站等比縮圖並轉為 WebP。</figcaption></figure></div><p class="pb-evidence-boundary">兩張原照由不同攝影者記錄，只對照浮葉、花及水面線索，不視為同一池塘或同一次觀察。</p><div class="pb-observations"><div class="article-observation-group"><details class="article-inline-observation" data-scene="ecosystem-lake" data-scene-observation="pond-lily" data-observation-view="note" data-observation-note="臺灣萍蓬草在埤塘、水池等水域生長。深綠的浮水葉有明顯的基部缺口，開花時，花梗把黃花舉出水面。從岸上觀察，可以先找平貼水面的葉片，再看葉基和花。"><summary>看臺灣萍蓬草的浮葉</summary><!-- observation-preview:start --><div><p>臺灣萍蓬草在埤塘、水池等水域生長。深綠的浮水葉有明顯的基部缺口，開花時，花梗把黃花舉出水面。從岸上觀察，可以先找平貼水面的葉片，再看葉基和花。</p></div><!-- observation-preview:end --></details></div></div><details>
         <summary>只看到黃嘴尖時，可以怎麼記？</summary>
         <p>先記下「嘴尖黃色」和當時的位置。等看到額頭與身側後，再把物種名稱補進去。</p>
       </details></section><section class="story-section" id="sources" data-section-index="3">
-      <h2>資料來源</h2>
+      <h2>資料依據</h2>
         <ul>
           <li><a href="https://biodiv.gov.taipei/page/additional/show.aspx?num=112&amp;page=30">臺北市生物多樣性資料庫｜紅冠水雞</a></li>
           <li><a href="https://kmweb.moa.gov.tw/theme_data.php?id=1&amp;theme=bird_illustration">農業知識入口網｜花嘴鴨</a></li>
