@@ -48,7 +48,10 @@ export function softwareRenderer(canvas, campus, {useCameraNear=false,worldMatri
   // Screen space barycentric coordinates interpolate reciprocal depth linearly.
   function triangle(ax,ay,az,bx,by,bz,cx,cy,cz,color,opacity,texture,uv) {
     const area=(bx-ax)*(cy-ay)-(by-ay)*(cx-ax);
-    if(Math.abs(area)<.001)return;
+    // The two sign atlases use FrontSide in WebGL. Projected Y points
+    // down, so a positive winding is the unreadable back of a label.
+    // Discard it before the depth write, also for near-clipped triangles.
+    if(Math.abs(area)<.001||(texture&&area>0))return;
     const x0=Math.max(0,Math.ceil(Math.min(ax,bx,cx)-.5)),x1=Math.min(width-1,Math.floor(Math.max(ax,bx,cx)-.5));
     const y0=Math.max(0,Math.ceil(Math.min(ay,by,cy)-.5)),y1=Math.min(height-1,Math.floor(Math.max(ay,by,cy)-.5));
     if(x1<x0 || y1<y0)return;

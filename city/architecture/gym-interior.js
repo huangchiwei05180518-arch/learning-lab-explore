@@ -102,8 +102,12 @@ function fitness(s,{attendant,bodyAnalyzer}){
   attendant(s,-28.53,.051,9.671,pi/2,{coat:flame,headset:true,hands:[[-.108,1.236,.392],[.121,1.263,.378]]});
   box(0x325854,-28.142,1.253,9.675,.043,.212,.32,0,0,.22);
   for(const [name,z] of [['健身房',11.47],['羽球場',-9.362]]){
-    sign(name,-17.56,3.894,z,3.048,.633,pi/2,navy);
     box(ink,-17.749,3.891,z,.27,.732,5.78);
+    for(const side of [-1,1]){
+      // The aisle and the court read the same entry in the atlas.
+      sign(name,-17.749+side*.148,3.894,z,3.048,.633,side*pi/2,navy);
+      for(const edge of [-1,1])box(orangeTint,-17.749+side*.144,3.894,z+edge*2.126,.032,.046,.872);
+    }
   }
 }
 function courts(s){
@@ -120,7 +124,7 @@ function courts(s){
       const t=j/16;
       box(flame,-23+t*5.6,1.54-.075*Math.cos(pi*t),-11.953,.329,.043,.038,0,0,t*.134);
     }
-    sign('比較中央與兩端',-23,2.041,-12,2.212,.341,0,navy);
+    for(const side of [-1,1])sign('比較中央與兩端',-23,2.041,-12+side*.012,2.212,.341,side===1?0:pi,navy);
   });
   for(const d of [-1,1]){
     const z=d*14.1;

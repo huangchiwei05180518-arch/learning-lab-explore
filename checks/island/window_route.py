@@ -25,8 +25,8 @@ def face(p,heading):
     assert before['x']==after['x'] and before['z']==after['z']
     assert abs(remainder(after['yaw']-heading,2*pi))<.045,(heading,after)
 
-def enter(p,id):
-    block=TOURS[id][0]
+def enter(p,id,block=None):
+    if block is None:block=TOURS[id][0]
     press(p,'#city-map-toggle')
     p.locator('#city-map').wait_for(timeout=4500)
     press(p,'#city-map-content [data-place-id="'+id+'"]')

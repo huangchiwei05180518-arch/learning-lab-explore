@@ -48,9 +48,15 @@ function facade(s){
       s.part({streetSign:true},()=>{
         soft(pine,x,3.209,38.159,3.535,.766,.24,.104);
         sign('島 嶼 商 場',x,3.204,38.283,2.842,.448,0,'#185c54');
-        sign('購物中心',x,2.402,38.33,1.562,.283,0,'#185c54');
+        // Use the street face for the building name and the interior
+        // edge for the exit. Both plates share the existing doorway.
+        box(ink,x,2.392,38.271,1.675,.342,.095);
+        sign('購物中心',x,2.392,38.33,1.562,.283,0,'#185c54');
         for(const a of [-1,1])tube(gold,[x+a*1.523,3.008,38.302],[x+a*1.523,3.407,38.302],.037);
       });
+      box(ink,x,2.396,front-.183,1.72,.337,.071);
+      sign('出口 ↑',x,2.396,front-.228,1.063,.286,Math.PI,'#185c54');
+      for(const a of [-1,1])box(gold,x+a*.677,2.396,front-.225,.163,.026,.024);
     }else if(id==='cinema'){
       box(0xf5bd67,x,2.469,front+.795,w-.489,.16,1.663);
       s.part({streetSign:true},()=>{
@@ -243,7 +249,9 @@ function elevator(s){
   });
 }
 export function buildMall(list){
-  const s=studio(list);
+  // Keep the extra exit on the resident façade sheet. 58 texels
+  // per label fit this set without a new atlas row on the phone.
+  const s=studio(list,0,0,0,58);
   facade(s);arcade(s);balcony(s);stairs(s);elevator(s);
   s.finish();
 }

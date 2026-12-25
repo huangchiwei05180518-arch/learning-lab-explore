@@ -176,10 +176,13 @@ function envelope(s){
   });
   box(steel,0,2.575,3.456,2.367,.096,.908);
   box(gold,0,2.531,3.913,2.355,.043,.035);
+  // One lintel, two directions. Keep the lower edge above the visitor.
+  box(steel,0,2.346,3.726,1.893,.347,.111);
   s.part({streetSign:true},()=>{
     sign('防災教育室',0,2.346,3.793,1.815,.297,0,'#283744');
   });
-  sign('街道 ↑',0,2.386,2.903,1.068,.256,Math.PI,'#244e4c');
+  sign('街道 ↑',0,2.346,3.659,1.068,.281,Math.PI,'#244e4c');
+  for(const side of [-1,1])box(gold,side*.729,2.346,3.66,.237,.031,.032);
   box(0xd6c6ac,0,.095,3.496,1.773,.033,1.106);
   // Overhead beam only. The truck aisle opens directly onto the teaching room.
   box(steel,-.992,2.995,0,.158,1.159,6.054);
