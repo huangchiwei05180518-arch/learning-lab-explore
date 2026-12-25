@@ -10,6 +10,47 @@
 <link href="ecosystems.css" rel="stylesheet"/>
 <link href="forest-story-scroll.css?v=20261117-sidebar" rel="stylesheet"/><link rel="stylesheet" href="article-reading-theme.css?v=11"><link rel="stylesheet" href="reader-rail-pilot.css"><link rel="stylesheet" href="article-card-return.css"><link rel="stylesheet" href="forest-magazine.css?v=diagram-1">  <link rel="stylesheet" href="diagram-reader.css?v=1">
   <script src="diagram-reader.js?v=1" data-ecology defer></script>
+<style id="forest-editorial-r2">
+.forest-mag .fm-hero{padding:10px 0 22px;border-bottom:3px solid #315c4f;margin-bottom:18px}
+.forest-mag .fm-kicker span{color:#526c61;font-weight:600;letter-spacing:0}
+.forest-mag .fm-hero h1{max-width:970px}
+.forest-mag .fm-editorial{grid-template-columns:minmax(0,1.48fr) minmax(0,1fr);gap:0;background:#e5ebdf;border-radius:6px;overflow:hidden;border:1px solid #c1c8b8}
+.forest-mag .fm-editorial .fm-feature{border:0;border-radius:0;background:transparent;padding:14px 16px;justify-content:flex-start}
+.forest-mag .fm-editorial .fm-layer-frame{width:min(100%,600px);border-radius:8px}
+.forest-mag .fm-feature-label{font-size:.92rem}
+.forest-mag .fm-marker{position:absolute;display:grid;place-items:center;left:89%;transform:translate(-50%,-50%);width:32px;height:32px;border:2px solid #fff;border-radius:50%;color:#fff;font-size:17px;font-weight:850;box-shadow:0 1px 4px #1235;pointer-events:none}
+.forest-mag .fm-marker-1{top:27%;background:#225963}.forest-mag .fm-marker-2{top:48.9%;background:#55794d}.forest-mag .fm-marker-3{top:73.1%;background:#956629}
+.forest-mag .fm-reading-rail{min-width:0;padding:28px 24px 22px;border-left:1px solid #b5c7b5;display:flex;flex-direction:column;justify-content:center}
+.forest-mag .fm-eyebrow{color:#9e4734;font-size:.78rem;letter-spacing:.07em;font-weight:800;margin:0 0 8px}
+.forest-mag .fm-reading-rail ol{list-style:none;margin:0;padding:0}
+.forest-mag .fm-reading-rail li{display:grid;grid-template-columns:35px minmax(0,1fr);gap:11px;border-top:1px solid #b7c6b3;padding:15px 0}
+.forest-mag .fm-number{color:#fff;width:30px;height:30px;display:grid;place-items:center;font-weight:850;border-radius:50%;font-size:16px}
+.forest-mag .n1{background:#225963}.forest-mag .n2{background:#55794d}.forest-mag .n3{background:#956629}
+.forest-mag .fm-reading-rail h2{font:800 1.3rem/1.25 inherit;font-family:inherit;font-size:1.31rem;line-height:1.25;margin:1px 0 4px;padding:0;border:0;color:#193c42}
+.forest-mag .fm-reading-rail p{margin:0;line-height:1.45}.forest-mag .fm-reading-rail li p{font-size:.94rem}
+.forest-mag .fm-reading-bottom{margin-top:7px!important;padding:12px 0 0;border-top:2px solid #315c4f;font-size:.9rem;color:#38584d}
+.forest-mag .fm-observe-spread{display:grid;grid-template-columns:1.3fr 1fr;gap:30px;background:#faf7ed;border-bottom:2px solid #315c4f;padding:24px 0 21px}
+.forest-mag .fm-observe-spread .fm-guide{display:flex}
+.forest-mag .fm-observe-spread .fm-photo-frame{height:240px;background:#dae4d7}
+.forest-mag .fm-guide .fm-photo-frame:not([data-state]) > img{opacity:1}
+.forest-mag .fm-factor{border-top:0;border-left:1px solid #c5c3b6;padding:0 0 0 22px;align-self:start}
+.forest-mag .fm-factor h2{font-size:1.45rem;margin:0 0 12px}
+.forest-mag .fm-factor p{font-size:1rem;line-height:1.6}
+.forest-mag .fm-conditions{display:flex;flex-wrap:wrap;gap:7px;margin:14px 0}
+.forest-mag .fm-conditions span{background:#e5ebdf;border-left:3px solid #55794d;padding:6px 8px;color:#345a4b;font-size:.82rem;font-weight:700}
+.forest-mag .fm-links{grid-template-columns:repeat(3,1fr);margin:16px 0 18px;padding:5px 0 0;border-top:0;gap:9px}
+.forest-mag .fm-links strong{grid-column:1/-1}
+.forest-mag .fm-links a{border-bottom:1px solid #c5c3b6!important;min-height:44px}
+body.forest-mag-page #sources .fm-references{display:block}
+body.forest-mag-page #sources .fm-primary-refs{display:grid;gap:4px}
+body.forest-mag-page #sources .fm-source-more,body.forest-mag-page #sources .forest-aside{border:1px solid #c1c8b8;border-radius:4px;background:#f2eee3;padding:0 12px;margin:10px 0}
+body.forest-mag-page #sources .fm-source-more summary,body.forest-mag-page #sources .forest-aside summary{cursor:pointer;min-height:44px;padding:10px 0;font-weight:700;color:#235b66}
+body.forest-mag-page #sources .fm-source-list{display:grid;gap:4px;padding:4px 0 12px}
+body.forest-mag-page #sources .fm-source-list p,body.forest-mag-page #sources .fm-source-list ul{margin:4px 0}
+@media(min-width:1000px){body.forest-mag-page #sources .diagram-plates{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:18px;align-items:start}body.forest-mag-page #sources .fm-source-list{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}body.forest-mag-page #sources .fm-source-list :is(details,ul){grid-column:1/-1}}
+@media(max-width:760px){.forest-mag .fm-hero{margin-bottom:12px;padding:6px 0 12px}.forest-mag .fm-editorial{display:block}.forest-mag .fm-editorial .fm-feature{padding:8px}.forest-mag .fm-marker{width:25px;height:25px;font-size:14px}.forest-mag .fm-reading-rail{padding:13px 11px;border-left:0;border-top:1px solid #b5c7b5}.forest-mag .fm-reading-rail li{padding:10px 0;grid-template-columns:29px minmax(0,1fr);gap:9px}.forest-mag .fm-number{width:25px;height:25px;font-size:14px}.forest-mag .fm-reading-rail h2{font-size:1.13rem}.forest-mag .fm-reading-rail li p{font-size:.9rem}.forest-mag .fm-observe-spread{display:block;padding:18px 0 10px}.forest-mag .fm-observe-spread .fm-guide{display:flex;gap:9px}.forest-mag .fm-observe-spread .fm-photo-frame{height:215px}.forest-mag .fm-factor{border-left:0;border-top:1px solid #c5c3b6;margin:15px 0 0;padding:14px 0 0}.forest-mag .fm-factor h2{font-size:1.25rem}.forest-mag .fm-links{grid-template-columns:1fr;margin:13px 0}.forest-mag .fm-links a{grid-column:1/-1}.forest-mag .fm-figure-note{font-size:.82rem}}
+@media(min-width:761px){.forest-mag .fm-factor .fm-links{display:grid;grid-template-columns:1fr;margin:22px 0 0;padding-top:11px;border-top:1px solid #c5c3b6;gap:3px}.forest-mag .fm-factor .fm-links a{min-height:44px}}
+</style>
 </head>
 <body class="continuous-article reader-rail-pilot forest-mag-page diagram-edition" data-reading-mode="scroll" data-article-layout>
 <header class="article-header"><a class="article-brand" href="index.html">互動知識實驗室</a><nav aria-label="圖解導覽"><span data-article-context><a class="back" href="ecosystems.html"><span aria-hidden="true">←</span>返回生態系總圖</a></span><a href="#sources" data-diagram-sources>圖片與來源</a></nav></header>
@@ -18,20 +59,20 @@
       <a href="articles.html?topic=ecology">生態</a>
     </nav><!-- article-classification:end --><span id="article-toc" aria-hidden="true" style="display:block!important;box-sizing:border-box;width:1px;height:1px!important;min-height:0!important;margin:0!important;padding:0!important;border:0!important;background:transparent!important;scroll-margin-top:16px;pointer-events:none"></span><span id="forest-mag-original" aria-hidden="true" style="display:block!important;box-sizing:border-box;width:1px;height:1px!important;min-height:0!important;margin:0!important;padding:0!important;border:0!important;background:transparent!important;scroll-margin-top:16px;pointer-events:none"></span>
 <div class="forest-mag" id="forest-mag" aria-labelledby="fm-title">
-<header class="fm-hero"><p class="fm-kicker">森林生態｜觀察山坡</p><h1 id="fm-title">為什麼上山時，看到的樹一路在變？</h1><p>先認葉形，再看一片森林裡哪類樹占多數。高度影響生長條件，卻不是林型的唯一答案。</p></header>
-<div class="fm-spread"><section class="fm-feature" id="story-concept-1" aria-label="主圖：森林植群帶">
+<header class="fm-hero"><p class="fm-kicker">生態大圖解 <span>｜森林・沿高度觀察</span></p><h1 id="fm-title">為什麼上山時，看到的樹一路在變？</h1><p>先認葉形，再看一片森林裡哪類樹占多數。高度影響生長條件，卻不是林型的唯一答案。</p></header>
+<div class="fm-spread fm-editorial"><section class="fm-feature" id="story-concept-1" aria-label="主圖：森林植群帶">
 <p class="fm-feature-label">主圖｜沿山坡讀森林植群帶 <span>概略趨勢</span></p>
-<div class="fm-layer-frame"><img id="fm-layer" src="assets/forest-story-layers.svg" width="600" height="650" alt="林型隨高度變化的概略示意"><p class="fm-layer-status" hidden role="status">圖解暫時無法載入，請查看原圖。</p></div>
+<div class="fm-layer-frame"><img id="fm-layer" src="assets/forest-story-layers.svg" width="600" height="650" alt="林型隨高度變化的概略示意"><p class="fm-layer-status" hidden role="status">圖解暫時無法載入，請查看原圖。</p><span class="fm-marker fm-marker-1" aria-hidden="true">1</span><span class="fm-marker fm-marker-2" aria-hidden="true">2</span><span class="fm-marker fm-marker-3" aria-hidden="true">3</span></div>
 <p class="fm-figure-note">原創圖解｜概略示意，非實測或固定界線。<a href="assets/forest-story-layers.svg" target="_blank" rel="noopener">查看原圖</a> · <a href="https://www.ysnp.gov.tw/StaticPage/Plant">玉山國家公園｜植物與植群</a></p></section>
-<aside class="fm-guide" aria-label="原照觀察與解說"><h2 class="fm-heading">01｜選一種林型，看線索</h2>
+<aside class="fm-reading-rail" aria-label="沿山坡讀三種林型"><p class="fm-eyebrow">沿著山坡由高往低讀</p><ol><li><span class="fm-number n1">1</span><div><h2>針葉林</h2><p>遠看成片尖塔狀樹冠，再近看枝葉；不能單憑樹冠就判定每一棵樹。</p></div></li><li><span class="fm-number n2">2</span><div><h2>混生林</h2><p>闊葉樹與針葉樹共同生長，林型之間沒有整齊分界。</p></div></li><li><span class="fm-number n3">3</span><div><h2>闊葉林</h2><p>先辨認展開的葉片，再觀察整片森林，而不是從一片葉子判定林型。</p></div></li></ol><p class="fm-reading-bottom"><strong>重點：</strong>海拔升高影響生長條件；林型會交錯，不能畫成固定海拔線。</p></aside></div><div class="fm-observe-spread"><aside class="fm-guide" aria-label="原照觀察與解說"><h2 class="fm-heading">實拍對照｜選一種林型，看線索</h2>
 <div class="fm-controls" role="group" aria-label="切換林型"><button data-fm-mode="broad" aria-pressed="true">闊葉林</button><button data-fm-mode="mixed" aria-pressed="false">混生林</button><button data-fm-mode="conifer" aria-pressed="false">針葉林</button></div>
 <div class="fm-photo-group"><div class="fm-photo-frame"><img id="fm-photo" srcset="assets/diagram-thumbs/forest-quercus-glauca-preview.webp 1x" src="assets/forest-quercus-glauca-preview.webp" width="720" height="540" alt="青剛櫟展開的綠色闊葉"><p class="fm-photo-status" role="status" hidden>照片載入中。</p></div>
 <p id="fm-observation" class="fm-observation" aria-live="polite">青剛櫟枝葉：看看展開的葉面、中脈；這是近看葉片的證據。</p>
 <p class="fm-credit" id="fm-credit"><a id="fm-origin" href="https://commons.wikimedia.org/wiki/File:Quercus_Glauca.jpg">chiuluan・原照</a> · <a id="fm-license" href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> · <span id="fm-credit-note">青剛櫟枝葉；本站縮圖，未在本圖再裁切。</span></p><a class="fm-deep" id="fm-deep" href="#plate-6">看闊葉林的影像依據 →</a></div>
 <p class="fm-caution">三張實照的拍攝地點和觀察尺度不同，不是同一山坡的連續測量，也不是同一樣本。</p>
-<section class="fm-factor" id="story-soil"><h2>02｜同一高度，林相也可能不同</h2><p>氣溫通常隨高度降低，但坡向、日照、霧水、土壤與擾動亦會影響樹木。先記錄線索，再比較林型。</p><a href="#plate-18">看迎風與背風坡示意 →</a></section>
-<nav class="fm-links" aria-label="延伸閱讀"><strong>03｜繼續探索</strong><a href="#plate-12">樹幹與樹梢的生活空間</a><a href="#plate-19">森林植群帶圖例</a><a href="#sources">資料來源</a></nav>
-</aside></div></div>
+</aside><section class="fm-factor" id="story-soil"><p class="fm-eyebrow">為什麼不是直線分界？</p><h2>同一高度，林相也可能不同</h2><p>氣溫通常隨高度降低，但坡向、日照、霧水、土壤與擾動亦會影響樹木。先記錄線索，再比較林型。</p><a href="#plate-18">看迎風與背風坡示意 →</a><div class="fm-conditions" aria-label="觀察其他環境線索"><span>坡向／日照</span><span>霧水／土壤</span><span>擾動</span></div>
+<nav class="fm-links" aria-label="延伸閱讀"><strong>繼續探索</strong><a href="#plate-12">樹幹與樹梢的生活空間</a><a href="#plate-19">森林植群帶圖例</a><a href="#sources">資料來源</a></nav>
+</section></div></div>
 
     <nav class="diagram-cards" id="terms" aria-label="相關知識卡">
       <h2>相關知識卡</h2>
@@ -56,7 +97,7 @@
     </nav>
     <section class="diagram-sources" id="sources" aria-labelledby="diagram-sources-title">
       <h2 id="diagram-sources-title"><span id="story-sources">圖片與資料來源</span></h2>
-      <h3>圖像出處與使用說明</h3>
+      <h3>照片與圖解出處</h3>
       <ol class="diagram-plates">
         <li id="plate-1"><div id="story-start"><a href="assets/forest-quercus-glauca.jpg" data-diagram-asset aria-label="放大圖片 · 青剛櫟展開的葉片與明顯中脈">看圖 1</a><span>實拍｜Quercus glauca · <a data-cover-credit="chiuluan · CC BY 4.0" href="https://commons.wikimedia.org/wiki/File:Quercus_Glauca.jpg">chiuluan</a> · <a data-cover-license href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> · 本站縮圖；點圖查看原圖</span></div></li>
         <li id="plate-2"><div><a href="assets/forest-red-cypress-leaves.jpg" data-diagram-asset aria-label="放大圖片 · 紅檜細小綠色鱗片葉相互重疊貼著小枝，枝端另有黃褐色雄毬花">看圖 2</a><span>實拍｜Chamaecyparis formosensis · <a href="https://commons.wikimedia.org/wiki/File:紅檜_(比扁柏分枝多)_1_Chamaecyparis_formosensis.jpg">天問 小窩</a> · <a href="https://creativecommons.org/licenses/by/2.0/">CC BY 2.0</a> · 本站縮圖；點圖查看原圖</span></div></li>
@@ -82,10 +123,10 @@
         <li id="plate-20"><div id="story-habitat-4"><a href="assets/forest-story-hengchun.svg" data-diagram-asset aria-label="放大圖片 · 南仁山上圖的迎風林較矮、樹冠有空隙，下圖的背風林較高、樹冠相連">看圖 20</a><span>林相示意｜看上、下兩幅的樹梢，哪一側的樹冠連成一片？依科博館的南仁山林相描述繪製，圖中樹高未按比例。</span></div></li>
         <li id="plate-21"><div id="story-practice"><a href="assets/forest-story-observe.svg" data-diagram-asset aria-label="放大圖片 · 觀察森林樹冠、樹幹與地面">看圖 21</a><span>示意圖｜可從樹冠、樹幹和地面觀察森林。 原創圖解。</span></div></li>
       </ol>
-      <h3>原文依據</h3>
-      <div class="diagram-references">
-        <p class="source-item"><a href="https://www.ysnp.gov.tw/UploadPlugin?Caption=%E7%8E%89%E5%B1%B1%E4%B8%BB%E5%B3%B0%E7%B7%9A%E6%AD%A5%E9%81%93%E8%AA%BF%E6%9F%A5&amp;file=f3IQy1pLHzLZpYHVOiJELXwqRtBE%2FVzQO2w4DU%2BvhVy4P0%2BZ66JOIFXC36itxniEPM%2FB36PqRptDFMdplMnYXA%3D%3D">玉山主峰線步道調查</a></p><p class="source-item"><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC3669308/">福山｜附生蕨保水試驗</a></p><p class="source-item"><a href="https://kmweb.moa.gov.tw/knowledge_view.php?id=13696">農業知識入口網｜青帶鳳蝶食草</a></p><p class="source-item"><a href="https://ejournal.sinica.edu.tw/bbas/content/2011/3/Bot523-11/Bot523-11.html">亞熱帶森林的種子取食研究</a></p><p class="source-item"><a href="https://maec.nsysu.edu.tw/static/file/270/1270/img/350912325.pdf#page=45">玉山大分｜青剛櫟橡實野外實驗</a></p><p class="source-item"><a href="https://subjectweb.forest.gov.tw/species/twtrees/book5/33.htm">林業保育署｜臺灣紅榨槭</a></p><p class="source-item"><a href="https://kmweb.moa.gov.tw/redirect_files.php?id=574487&amp;theme=knowledgebase">林業試驗所｜臺灣山地霧林的分布與型態（雲霧形成）</a> · <a href="https://www.moa.gov.tw/ws.php?id=2446493">農業部｜森林對酸沉降之緩衝效能－以臺灣北部文山林場為例（穿落水與土壤水）</a> · <a href="https://www.forest.gov.tw/file/62800">林業及自然保育署｜植群調查的環境因子與坡向</a></p><p class="source-item"><a href="https://recreation.forest.gov.tw/Trail/RT?tr_id=094">林業及自然保育署｜阿里山巨木與附生植物</a></p><p class="source-item"><a href="https://www.taiwan.nps.gov.tw/home/zh-tw/topic/18794">臺灣國家公園｜玉山植群帶</a></p><p class="source-item"><a href="https://www.forest.gov.tw/file/80785">林業及自然保育署｜臺灣森林樣貌與植群帶</a></p><p class="source-item"><a href="https://www.taiwan.nps.gov.tw/home/zh-tw/eco-gallery/21315.html">臺灣國家公園｜藍腹鷴的食性與棲所</a></p><p class="source-item"><a href="https://www.taroko.gov.tw/ch/sglarticle/biodiversity">太魯閣國家公園｜森林及其代表生物</a></p><p class="source-item"><a href="https://www.taiwan.nps.gov.tw/home/zh-tw/trails/21220">臺灣國家公園｜南仁山步道與生態</a></p><p class="source-item"><a href="https://pweb.cwa.gov.tw/PopularScience/wt/wt_3.html">中央氣象署｜季風介紹</a></p><p class="source-item"> ·  · <a href="https://www.taiwan.nps.gov.tw/home/zh-tw/eco-gallery/21525.html">臺灣國家公園｜檜木鱗葉</a></p>
-<details class="forest-aside"><p><a href="https://scitechvista.nat.gov.tw/Article/C000003/detail?ID=a0921a79-deac-4130-a5f6-b166f8520553">科技大觀園｜高山森林的向上遷移</a></p><p><a href="https://research.sinica.edu.tw/sinica-ecology-forest-pond/">研之有物｜漫遊中研院自然生態樂園，拜訪野生好朋友</a></p><p><a href="https://pansci.asia/archives/135521">泛科學｜頭下腳上種植的「倒頭榕」為何還能生長呢？</a></p><p>參考其從具體觀察帶入解釋的敘事方式；本文未引用其照片或照錄文字。</p></details>
+      <h3>資料依據</h3>
+      <div class="diagram-references fm-references"><div class="fm-primary-refs"><p class="source-item"><a href="https://www.taiwan.nps.gov.tw/home/zh-tw/topic/18794">臺灣國家公園｜玉山植群帶</a></p><p class="source-item"><a href="https://www.forest.gov.tw/file/80785">林業及自然保育署｜臺灣森林樣貌與植群帶</a></p><p class="source-item"><a href="https://www.taroko.gov.tw/ch/sglarticle/biodiversity">太魯閣國家公園｜森林及其代表生物</a></p></div><details class="fm-source-more"><summary>查看完整資料來源</summary><div class="fm-source-list">
+        <p class="source-item"><a href="https://www.ysnp.gov.tw/UploadPlugin?Caption=%E7%8E%89%E5%B1%B1%E4%B8%BB%E5%B3%B0%E7%B7%9A%E6%AD%A5%E9%81%93%E8%AA%BF%E6%9F%A5&amp;file=f3IQy1pLHzLZpYHVOiJELXwqRtBE%2FVzQO2w4DU%2BvhVy4P0%2BZ66JOIFXC36itxniEPM%2FB36PqRptDFMdplMnYXA%3D%3D">玉山主峰線步道調查</a></p><p class="source-item"><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC3669308/">福山｜附生蕨保水試驗</a></p><p class="source-item"><a href="https://kmweb.moa.gov.tw/knowledge_view.php?id=13696">農業知識入口網｜青帶鳳蝶食草</a></p><p class="source-item"><a href="https://ejournal.sinica.edu.tw/bbas/content/2011/3/Bot523-11/Bot523-11.html">亞熱帶森林的種子取食研究</a></p><p class="source-item"><a href="https://maec.nsysu.edu.tw/static/file/270/1270/img/350912325.pdf#page=45">玉山大分｜青剛櫟橡實野外實驗</a></p><p class="source-item"><a href="https://subjectweb.forest.gov.tw/species/twtrees/book5/33.htm">林業保育署｜臺灣紅榨槭</a></p><p class="source-item"><a href="https://kmweb.moa.gov.tw/redirect_files.php?id=574487&amp;theme=knowledgebase">林業試驗所｜臺灣山地霧林的分布與型態（雲霧形成）</a> · <a href="https://www.moa.gov.tw/ws.php?id=2446493">農業部｜森林對酸沉降之緩衝效能－以臺灣北部文山林場為例（穿落水與土壤水）</a> · <a href="https://www.forest.gov.tw/file/62800">林業及自然保育署｜植群調查的環境因子與坡向</a></p><p class="source-item"><a href="https://recreation.forest.gov.tw/Trail/RT?tr_id=094">林業及自然保育署｜阿里山巨木與附生植物</a></p><p class="source-item"><a href="https://www.taiwan.nps.gov.tw/home/zh-tw/eco-gallery/21315.html">臺灣國家公園｜藍腹鷴的食性與棲所</a></p><p class="source-item"><a href="https://www.taiwan.nps.gov.tw/home/zh-tw/trails/21220">臺灣國家公園｜南仁山步道與生態</a></p><p class="source-item"><a href="https://pweb.cwa.gov.tw/PopularScience/wt/wt_3.html">中央氣象署｜季風介紹</a></p><p class="source-item"> ·  · <a href="https://www.taiwan.nps.gov.tw/home/zh-tw/eco-gallery/21525.html">臺灣國家公園｜檜木鱗葉</a></p>
+<details class="forest-aside"><summary>敘事方式延伸參考</summary><p><a href="https://scitechvista.nat.gov.tw/Article/C000003/detail?ID=a0921a79-deac-4130-a5f6-b166f8520553">科技大觀園｜高山森林的向上遷移</a></p><p><a href="https://research.sinica.edu.tw/sinica-ecology-forest-pond/">研之有物｜漫遊中研院自然生態樂園，拜訪野生好朋友</a></p><p><a href="https://pansci.asia/archives/135521">泛科學｜頭下腳上種植的「倒頭榕」為何還能生長呢？</a></p><p>參考其從具體觀察帶入解釋的敘事方式；本文未引用其照片或照錄文字。</p></details>
       <p class="source-item"><a href="https://ws.tfri.gov.tw/001/Upload/OldFile/files/05_%E6%A3%AE%E6%9E%97%E8%A3%A1%E7%9A%84%E5%8F%A2%E6%9E%9D%E8%8F%8C%E6%A0%B9%E8%8F%8C.pdf">林業試驗所｜紅檜林的叢枝菌根菌</a></p><p class="source-item"><a href="https://catalog.digitalarchives.tw/item/00/5b/8f/07.html">數位典藏｜靛色琉灰蝶的幼蟲寄主</a></p><p class="source-item"><a href="https://dearlep.tw/hosts?page=15">臺灣產蝶蛾食草資料｜臺灣紅榨槭</a></p>
 <p class="source-item"><a href="https://www.tfri.gov.tw/en/News_Content2.aspx?n=7589&amp;s=14288">林業試驗所｜臺北植物園赤腹松鼠食物研究</a></p>
         <ul><li><a href="https://sci.thu.edu.tw/upload/sci/upload_files/vol_14_04.pdf" target="_blank" rel="noopener noreferrer">臺灣獼猴種子傳播研究</a></li>
@@ -97,7 +138,7 @@
         <li><a href="https://cloudatlas.wmo.int/en/orographic-influences-on-the-windward-side.html" target="_blank" rel="noopener noreferrer">世界氣象組織｜地形抬升</a></li>
         <li><a href="https://www.ysnp.gov.tw/StaticPage/Plant" target="_blank" rel="noopener noreferrer">玉山國家公園｜植物與植群帶</a></li>
         <li><a href="https://www.nmns.edu.tw/ch/exhibitions/galleries/botanical-garden/monsoon-rain-forest/index.html" target="_blank" rel="noopener noreferrer">國立自然科學博物館｜季風雨林區</a></li></ul>
-      </div>
+      </div></details></div>
     </section>
 <script src="forest-magazine.js?v=diagram-1"></script>
   <footer class="article-footer">
