@@ -38,6 +38,37 @@ def turn_in_aisle(p,delta):
     settle(p)
 
 
+def check_taps(p,key):
+    # A gesture that leaves the button, a cancelled gesture and one
+    # intentional tap. CDP sends real touch input without dispatching clicks.
+    b=p.locator(key)
+    box=b.bounding_box()
+    x=box['x']+box['width']/2
+    y=box['y']+box['height']/2
+    b.evaluate("""b=>{window.buttonEvents={ends:0,cancel:0,taps:0};
+      b.addEventListener('click',()=>buttonEvents.taps++);
+      b.addEventListener('touchend',()=>buttonEvents.ends++);
+      b.addEventListener('touchcancel',()=>buttonEvents.cancel++)}""")
+    session=p.context.new_cdp_session(p)
+    def contact(name,dx=None):
+        session.send('Input.dispatchTouchEvent',dict(type='touch'+name,
+            touchPoints=[] if dx is None else [dict(x=x+dx,y=y,id=1)]))
+    contact('Start',0)
+    contact('Move',box['width']*.68)
+    contact('End')
+    contact('Start',0)
+    contact('Cancel')
+    session.detach()
+    settle(p)
+    events=p.evaluate('buttonEvents')
+    assert events==dict(ends=1,cancel=1,taps=0),events
+    press(p,key)
+    settle(p)
+    events=p.evaluate('buttonEvents')
+    assert events==dict(ends=2,cancel=1,taps=1),events
+    return events
+
+
 def play(p,dest,trace,role,short):
     width=trace['width']
     place,block,equipment,index,marks,titles=ROLES[role]
@@ -175,9 +206,18 @@ def tour(browser,url,width,dest,source,mode,role):
         save(p,dest,'approach')
         measure('approach')
         _,count,devices=TOURS[place]
-        end=count if mode=='full' else (index+2 if role=='intake' else index+1)
+        end=count if mode=='full' else (index+3 if role=='intake' else index+1)
         for i in range(1,end+1):
-            follow(p)
+            if i==1 and mode=='full' and touch(p):
+                before=g(GUIDE).inner_text()
+                trace['gestures']=check_taps(p,GUIDE)
+                p.wait_for_function("""label=>{
+                    const b=document.querySelector('#building-visit')
+                    return !b.hidden&&![label,'停下來'].includes(b.innerText)
+                }""",arg=before)
+                settle(p)
+            else:
+                follow(p)
             check_arrival(p,place,i)
             visible_controls(p)
             record=dict(no=i,next=g(GUIDE).inner_text(),use=g(USE).get_attribute('data-equipment') if g(USE).is_visible() else '',
@@ -212,7 +252,10 @@ def tour(browser,url,width,dest,source,mode,role):
                     expected.append(route.request.url)
                     route.abort()
                 p.route('**/city/careers/'+role+'.min.js*',block_once,times=1)
-            act(p,'e')
+            if mode=='full' and touch(p):
+                trace['equipmentGestures']=check_taps(p,USE)
+            else:
+                act(p,'e')
             if mode=='fault':
                 retry='#career-loading button:has-text("重試")'
                 g(retry).wait_for(timeout=18000)

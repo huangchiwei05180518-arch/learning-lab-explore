@@ -398,7 +398,34 @@ export async function startWalk(canvas, onChange, onLost, {stage,cards=new Map()
       onStudy(key,useButton,x<-.94?0:x>.94?2:1);
     }
   }
-  useButton?.addEventListener('click',operate);
+  // A tap immediately after a touch pan can end on the button without
+  // producing a compatibility click. Handle that same single contact
+  // here, suppress its synthetic mouse click and keep native activation
+  // for keyboard, assistive technology and mouse.
+  function bindAction(button,activate){
+    if(!button)return;
+    let tap;
+    const moved=t=>t.identifier!==tap.id||Math.hypot(t.clientX-tap.x,t.clientY-tap.y)>10;
+    button.addEventListener('touchstart',e=>{
+      const t=e.touches[0];
+      tap=e.touches.length===1?{id:t.identifier,x:t.clientX,y:t.clientY,label:button.textContent}:null;
+    },{passive:true});
+    button.addEventListener('touchmove',e=>{
+      if(tap&&(e.touches.length!==1||moved(e.touches[0])))tap=null;
+    },{passive:true});
+    button.addEventListener('touchcancel',()=>{tap=null;});
+    button.addEventListener('touchend',e=>{
+      const t=e.changedTouches[0];
+      const hit=tap&&!e.touches.length&&t&&!moved(t)&&tap.label===button.textContent;
+      tap=null;
+      if(!hit||!e.cancelable||e.defaultPrevented||
+          !button.contains(document.elementFromPoint(t.clientX,t.clientY)))return;
+      e.preventDefault();
+      button.click();
+    },{passive:false});
+    button.addEventListener('click',activate);
+  }
+  bindAction(useButton,operate);
   const guide=viewer.querySelector('#building-visit');
   const visit=createVisit(place,guide,indoorAdvance,blocks.walkAt);
   function follow(){
@@ -407,7 +434,7 @@ export async function startWalk(canvas, onChange, onLost, {stage,cards=new Map()
     keys.clear();tapKey='';lastTime=0;
     visit.start();notify();refresh();
   }
-  guide?.addEventListener('click',follow);
+  bindAction(guide,follow);
   // An enclosed view cannot see the rest of the island through solid walls.
   // Keep neighbouring streets alive whenever a real opening is in the frustum.
   const volume=(x,y,z,X,Y,Z)=>new T.Box3(new T.Vector3(x,y,z),new T.Vector3(X,Y,Z));
