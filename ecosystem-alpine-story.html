@@ -13,6 +13,29 @@
   .alpine-ridge-photo .alpine-juniper-media>[data-image-fallback]:not([hidden]){position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:.3rem;box-sizing:border-box;margin:0;padding:1rem;text-align:center;background:#edf2e7;color:#245343}
 </style><link rel="stylesheet" href="alpine-board.css?v=reference-grid-r1">  <link rel="stylesheet" href="diagram-reader.css?v=1">
   <script src="diagram-reader.js?v=1" data-ecology defer></script>
+<style id="alpine-source-editorial-r1">
+#diagram #sources{padding:clamp(14px,2.25vw,24px);border-radius:14px;background:#fbfaf6}
+#diagram #sources h2{margin:0 0 1rem}
+#diagram #sources h3{font-size:1.06rem;margin:1.2rem 0 .7rem;padding-bottom:.4rem;border-bottom:2px solid #c6d4c9}
+#diagram #sources .diagram-plates{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.55rem .8rem;margin:0}
+#diagram #sources .diagram-plates>li{padding:.72rem .75rem;margin:0;border:1px solid #dde5da;border-radius:.65rem;background:#fff;min-width:0}
+#diagram #sources .diagram-plates>li>div{display:grid;grid-template-columns:auto minmax(0,1fr);gap:.65rem;align-items:start;min-width:0}
+#diagram #sources .diagram-plates a[data-diagram-asset]{min-height:44px;min-width:54px;justify-content:center;padding:.32rem .55rem}
+#diagram #sources .alpine-source-caption{display:block;min-width:0;text-align:left}
+#diagram #sources .alpine-source-caption>strong{display:block;font-size:1rem;line-height:1.4;color:#193f38;margin:0 0 .22rem}
+#diagram #sources .alpine-source-caption>p{font-size:.86rem;line-height:1.55;margin:.15rem 0;color:#435b56}
+#diagram #sources .alpine-source-credit{font-size:.82rem;line-height:1.65}
+#diagram #sources .diagram-references{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 .9rem;margin:0}
+#diagram #sources .diagram-references>.source-item{margin:0;padding:.38rem 0;border-bottom:1px solid #e0e5dc;min-width:0;line-height:1.45;font-size:.91rem}
+#diagram #sources .diagram-references>.source-item>a{padding:0;max-width:100%;overflow-wrap:anywhere}
+#diagram #sources :is(li,div):target{scroll-margin-top:5rem}
+@media(max-width:700px){#diagram #sources .diagram-plates,#diagram #sources .diagram-references{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:360px){#diagram #sources .diagram-plates>li{padding:.65rem .5rem}#diagram #sources .diagram-plates>li>div{gap:.5rem}}
+#diagram #sources .alpine-source-more{grid-column:1/-1;margin:.45rem 0 0;border:1px solid #d2ded4;background:#fff;border-radius:.6rem;min-width:0}
+#diagram #sources .alpine-source-more>summary{font-weight:650;color:#20594a;cursor:pointer;padding:.7rem .8rem;min-height:44px;box-sizing:border-box}
+#diagram #sources .alpine-source-more>summary:focus-visible{outline:2px solid #125849;outline-offset:3px}
+#diagram #sources .alpine-source-rest{padding:0 .8rem .7rem}
+</style>
 </head>
 <body class="continuous-article reader-rail-pilot diagram-edition" data-reading-mode="scroll" data-article-layout>
 <header class="article-header"><a class="article-brand" href="index.html">互動知識實驗室</a><nav aria-label="圖解導覽"><span data-article-context><a class="back" href="ecosystems.html"><span aria-hidden="true">←</span>返回生態系總圖</a></span><a href="#sources" data-diagram-sources>圖片與來源</a></nav></header>
@@ -38,28 +61,38 @@
     </nav>
     <section class="diagram-sources" id="sources" aria-labelledby="diagram-sources-title">
       <h2 id="diagram-sources-title"><span id="page=sources">圖片與資料來源</span></h2>
-      <h3>圖像出處與使用說明</h3>
+      <h3>照片出處</h3>
       <ol class="diagram-plates">
-        <li id="plate-1"><div id="page=start"><a href="assets/eco-alpine.webp" data-diagram-asset aria-label="放大圖片 · 合歡山稜線上，步道沿右側深綠植叢延伸，左側坡面有較平整的綠色植被">看圖 1</a><span>實拍｜合歡山稜線上的步道與低矮植被。<br>
-    <a href="https://commons.wikimedia.org/wiki/File:Grandiose_Landscape_of_Mountain_He-Huan%28WDPA_9287%29_by_WEI-FU-KUO_04.jpg" data-cover-credit="Weifukuo · CC BY-SA 4.0">Weifukuo</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0/" data-cover-license>CC BY-SA 4.0</a> · 本站縮圖</span></div></li>
-        <li id="plate-2"><div id="page=concept-1"><a href="assets/eco-fir.webp" data-diagram-asset aria-label="放大圖片 · 玉山臺灣冷杉林實拍">看圖 2</a><span>實拍 · <a href="https://commons.wikimedia.org/wiki/File:Abies_kawakamii_forest.jpg">HK James Ho</a> · <a href="https://creativecommons.org/licenses/by-sa/2.0/">CC BY-SA 2.0</a>。玉山冷杉林實拍。遠景適合看樹冠的輪廓與分布。本站縮圖。</span></div></li>
-        <li id="plate-3"><div id="habitats"><a href="assets/eco-bamboo.webp" data-diagram-asset aria-label="放大圖片 · 合歡山小風口的玉山箭竹近照，綠葉沿著細枝展開，葉片狹長，尖端收窄">看圖 3</a><span><span data-alpine-original-sketch="3" style="display:block;max-width:100%;margin-bottom:.45rem"><svg style="display:block;width:100%;height:auto;max-width:165px" viewBox="304 184 165 154" width="165" height="154" role="img" aria-label="高山草坡剖面，玉山箭竹在左側成片的竹葉"><image href="assets/ecology-profile-art.svg" width="1920" height="820"></image><ellipse cx="352.01" cy="237.90" rx="28.0" ry="25.0" fill="none" stroke="#ffe2a4" stroke-width="3" vector-effect="non-scaling-stroke"></ellipse><use href="assets/ecology-profile-life.svg#mountain-bamboo" x="328.01" y="215.90" width="48" height="44"></use></svg><span style="display:block">本站剖面示意。圈出玉山箭竹的位置。</span></span>實拍｜合歡山小風口的玉山箭竹。<span class="book-attribution"><a href="https://commons.wikimedia.org/wiki/File:Yushania_niitakayamensis_leaves.jpg">Cheng-Tao Lin</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> · 本站縮圖</span></span></div></li>
-        <li id="plate-4"><div id="page=alpine-bird"><a href="assets/eco-alpine-bird.webp" data-diagram-asset aria-label="放大圖片 · 側身停在枝上的金翼白眉，眼上有一道白紋，灰藍色翅膀上有金黃色斑塊">看圖 4</a><span><span data-alpine-original-sketch="4" style="display:block;max-width:100%;margin-bottom:.45rem"><svg style="display:block;width:100%;height:auto;max-width:165px" viewBox="304 184 165 154" width="165" height="154" role="img" aria-label="高山草坡剖面，金翼白眉在開闊坡面邊緣"><image href="assets/ecology-profile-art.svg" width="1920" height="820"></image><ellipse cx="351.85" cy="285.95" rx="23.5" ry="17.5" fill="none" stroke="#ffe2a4" stroke-width="3" vector-effect="non-scaling-stroke"></ellipse><use href="assets/ecology-profile-life.svg#gold-wing" x="332.35" y="271.45" width="39" height="29"></use></svg><span style="display:block">本站剖面示意。圈出金翼白眉的位置。</span></span>實拍｜在臺灣拍攝的金翼白眉。<br>
-        <a href="https://commons.wikimedia.org/wiki/File:Trochalopteron_morrisonianum_-Taiwan-8.jpg">Charles Lam</a> · <a href="https://creativecommons.org/licenses/by-sa/2.0/">CC BY-SA 2.0</a> · 本站縮圖</span></div></li>
-        <li id="plate-5"><div id="page=habitat-2"><a href="assets/eco-juniper.jpg" data-diagram-asset aria-label="放大圖片 · 玉山山頂附近，左下方一叢低矮的玉山圓柏沿著碎石坡展開，後方是雲海。">看圖 5</a><span><span data-alpine-original-sketch="5" style="display:block;max-width:100%;margin-bottom:.45rem"><svg style="display:block;width:100%;height:auto;max-width:189px" viewBox="190 88 189 190" width="189" height="190" role="img" aria-label="岩稜與低矮灌叢剖面，玉山圓柏在左側石面上低伏的枝葉"><image href="assets/ecology-profile-art.svg" width="1920" height="820"></image><ellipse cx="228.93" cy="210.93" rx="30.0" ry="20.5" fill="none" stroke="#ffe2a4" stroke-width="3" vector-effect="non-scaling-stroke"></ellipse><use href="assets/ecology-profile-life.svg#juniper" x="202.93" y="193.43" width="52" height="35"></use></svg><span style="display:block">本站剖面示意。圈出玉山圓柏的位置。</span></span>實拍｜玉山近頂的玉山圓柏。<a href="https://commons.wikimedia.org/wiki/File:Juniperus_morrisonicola.jpg">HK James Ho</a> · <a href="https://creativecommons.org/licenses/by-sa/2.0/">CC BY-SA 2.0</a></span></div></li>
-        <li id="plate-6"><div><a href="assets/eco-proof-juniper-needles.webp" data-diagram-asset aria-label="放大圖片 · 玉山圓柏的枝梢近照，短而尖的藍綠色針葉向四周伸出">看圖 6</a><span>實拍｜花蓮秀林的玉山圓柏，原紀錄用學名 Juniperus squamata。看中央枝梢上一根根短而尖的針葉。本站等比縮圖並轉為 WebP。<span class="book-attribution"><a href="https://www.inaturalist.org/photos/698916708">Ben Costamagna・原圖</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></span></span></div></li>
+        <li id="plate-1"><div id="page=start"><a href="assets/eco-alpine.webp" data-diagram-asset aria-label="放大圖片 · 合歡山稜線上，步道沿右側深綠植叢延伸，左側坡面有較平整的綠色植被">看圖 1</a><div class="alpine-source-caption"><strong>合歡山稜線</strong><p>步道與低矮植被。本站縮圖。</p><p class="alpine-source-credit"><a href="https://commons.wikimedia.org/wiki/File:Grandiose_Landscape_of_Mountain_He-Huan%28WDPA_9287%29_by_WEI-FU-KUO_04.jpg" data-cover-credit="Weifukuo · CC BY-SA 4.0">Weifukuo</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0/" data-cover-license>CC BY-SA 4.0</a></p></div></div></li>
+        <li id="plate-2"><div id="page=concept-1"><a href="assets/eco-fir.webp" data-diagram-asset aria-label="放大圖片 · 玉山臺灣冷杉林實拍">看圖 2</a><div class="alpine-source-caption"><strong>玉山臺灣冷杉林</strong><p>遠景適合看樹冠的輪廓與分布。本站縮圖。</p><p class="alpine-source-credit"><a href="https://commons.wikimedia.org/wiki/File:Abies_kawakamii_forest.jpg">HK James Ho</a> · <a href="https://creativecommons.org/licenses/by-sa/2.0/">CC BY-SA 2.0</a></p></div></div></li>
+        <li id="plate-3"><div id="habitats"><a href="assets/eco-bamboo.webp" data-diagram-asset aria-label="放大圖片 · 合歡山小風口的玉山箭竹近照，綠葉沿著細枝展開，葉片狹長，尖端收窄">看圖 3</a><div class="alpine-source-caption"><strong>合歡山小風口｜玉山箭竹</strong><p>本站縮圖。</p><p class="alpine-source-credit"><a href="https://commons.wikimedia.org/wiki/File:Yushania_niitakayamensis_leaves.jpg">Cheng-Tao Lin</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></p></div></div></li>
+        <li id="plate-4"><div id="page=alpine-bird"><a href="assets/eco-alpine-bird.webp" data-diagram-asset aria-label="放大圖片 · 側身停在枝上的金翼白眉，眼上有一道白紋，灰藍色翅膀上有金黃色斑塊">看圖 4</a><div class="alpine-source-caption"><strong>臺灣｜金翼白眉</strong><p>本站縮圖。</p><p class="alpine-source-credit"><a href="https://commons.wikimedia.org/wiki/File:Trochalopteron_morrisonianum_-Taiwan-8.jpg">Charles Lam</a> · <a href="https://creativecommons.org/licenses/by-sa/2.0/">CC BY-SA 2.0</a></p></div></div></li>
+        <li id="plate-5"><div id="page=habitat-2"><a href="assets/eco-juniper.jpg" data-diagram-asset aria-label="放大圖片 · 玉山山頂附近，左下方一叢低矮的玉山圓柏沿著碎石坡展開，後方是雲海。">看圖 5</a><div class="alpine-source-caption"><strong>玉山近頂｜玉山圓柏</strong><p class="alpine-source-credit"><a href="https://commons.wikimedia.org/wiki/File:Juniperus_morrisonicola.jpg">HK James Ho</a> · <a href="https://creativecommons.org/licenses/by-sa/2.0/">CC BY-SA 2.0</a></p></div></div></li>
+        <li id="plate-6"><div><a href="assets/eco-proof-juniper-needles.webp" data-diagram-asset aria-label="放大圖片 · 玉山圓柏的枝梢近照，短而尖的藍綠色針葉向四周伸出">看圖 6</a><div class="alpine-source-caption"><strong>花蓮秀林｜玉山圓柏枝梢</strong><p>原紀錄用學名 Juniperus squamata。看中央枝梢上一根根短而尖的針葉。本站等比縮圖並轉為 WebP。</p><p class="alpine-source-credit"><a href="https://www.inaturalist.org/photos/698916708">Ben Costamagna・原圖</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></p></div></div></li>
       </ol>
-      <h3>原文依據</h3>
-      <div class="diagram-references">
-        <p class="source-item"><a href="https://www.forest.gov.tw/faqs/report/0000146">林業保育署｜臺灣水鹿食性研究</a></p><p class="source-item"><a href="https://www.ysnp.gov.tw/UploadPlugin?Caption=%E7%8E%89%E5%B1%B1%E4%B8%BB%E5%B3%B0%E7%B7%9A%E6%AD%A5%E9%81%93%E8%AA%BF%E6%9F%A5&amp;file=f3IQy1pLHzLZpYHVOiJELXwqRtBE%2FVzQO2w4DU%2BvhVy4P0%2BZ66JOIFXC36itxniEPM%2FB36PqRptDFMdplMnYXA%3D%3D">玉山主峰線步道調查</a></p><p class="source-item"><a href="https://www.taroko.gov.tw/ch/trailsAttractions/trail-list/69">太魯閣國家公園｜合歡東峰步道（森林界線）</a></p><p class="source-item"><a href="https://www.taroko.gov.tw/ch/planlist/research-reports/452">太魯閣國家公園｜合歡山箭竹草原與冷杉林研究</a></p><p class="source-item"><a href="https://www.taroko.gov.tw/ch/sglarticle/recommended-sights">太魯閣國家公園｜推薦景點與高山鳥類</a></p><p class="source-item"><a href="https://www.taiwan.nps.gov.tw/home/zh-tw/quarterly/7944/7172">臺灣國家公園｜越過森林往更高處：林線與火災歷史</a></p><p class="source-item"><a href="https://www.ysnp.gov.tw/Trail/1783c684-3f87-4862-bf4e-e876e639d405">玉山國家公園｜南二段的高山草原與植物</a></p><p class="source-item"><a href="https://www.forest.gov.tw/File.aspx?fno=18716">林務局｜玉山圓柏枝葉、毬果形態與向陽物候調查</a></p><p class="source-item"><a href="https://www.forest.gov.tw/File.aspx?fno=62296">林務局｜南橫埡口鳥類生態調查</a></p><p class="source-item"><a href="https://www.forest.gov.tw/calendar/news/0069263">林務局｜大雪山玉山杜鵑與升天鳳蝶訪花記錄</a></p><p class="source-item"><a href="https://tai2.ntu.edu.tw/species/210%20006%2005%200/162005">臺灣植物資訊整合查詢系統｜香青、玉山圓柏的異名</a></p><p class="source-item"><a href="https://subjectweb.forest.gov.tw/species/twtrees/book1/40.htm">林業保育署｜玉山圓柏形態與棲地</a></p>
-      <p class="source-item"><a href="https://tai2.ntu.edu.tw/species/503%20005%2021%200/086052">臺灣植物誌｜玉山杜鵑的形態與引證標本</a></p>
-        <ul><li><a href="https://subjectweb.forest.gov.tw/species/twtrees/book5/206.htm" target="_blank" rel="noopener noreferrer">林業及自然保育署｜臺灣樹木解說：玉山箭竹</a></li>
-        <li><a href="https://kmweb.moa.gov.tw/subject/subject.php?id=21637&amp;print=Y" target="_blank" rel="noopener noreferrer">農業知識入口網｜竹類地下莖的生長型</a></li>
-        <li><a href="https://exp-forest.nchu.edu.tw/Download.aspx?dir=Archive&amp;file=CF-D8-F8-7B-43-2A-6B-1D-FA-D8-B3-40-A7-3A-A6-85.pdf&amp;filename=Phenology+of+Rhododendron+pseudochrysanthum+in+Mt+XueChen-Chang+Pan%2C+Yen-Hsueh+Tseng%2C+Chin-An+Chiu%2C+Hsy-Yu+Tzeng+71-86&amp;sn=694" target="_blank" rel="noopener noreferrer">2010 年的雪山調查</a></li>
-        <li><a href="https://plant.tbn.org.tw/occurrence/3a5b7218-ee19-4a0c-a7bb-8b9e5569f9c4" target="_blank" rel="noopener noreferrer">2024 年 9 月的雪山一號圈谷至主峰物候紀錄</a></li>
-        <li><a href="https://www.forest.gov.tw/0000062/news/0069263" target="_blank" rel="noopener noreferrer">大雪山訪花觀察</a></li>
-        <li><a href="https://entsocjournal.yabee.com.tw/AlldataPos/JournalPos/Vol41/No2/TESFE.202105_41%282%29.004.pdf" target="_blank" rel="noopener noreferrer">合歡山食蚜蠅調查</a></li></ul>
-      </div>
+      <h3>資料依據</h3>
+      <div class="diagram-references"><p class="source-item"><a href="https://www.taroko.gov.tw/ch/trailsAttractions/trail-list/69">太魯閣國家公園｜合歡東峰步道（森林界線）</a></p>
+<p class="source-item"><a href="https://www.taroko.gov.tw/ch/planlist/research-reports/452">太魯閣國家公園｜合歡山箭竹草原與冷杉林研究</a></p>
+<p class="source-item"><a href="https://www.taiwan.nps.gov.tw/home/zh-tw/quarterly/7944/7172">臺灣國家公園｜越過森林往更高處：林線與火災歷史</a></p>
+<details class="alpine-source-more"><summary>查看完整來源（另16項）</summary><div class="diagram-references alpine-source-rest">
+<p class="source-item"><a href="https://www.forest.gov.tw/faqs/report/0000146">林業保育署｜臺灣水鹿食性研究</a></p>
+<p class="source-item"><a href="https://www.ysnp.gov.tw/UploadPlugin?Caption=%E7%8E%89%E5%B1%B1%E4%B8%BB%E5%B3%B0%E7%B7%9A%E6%AD%A5%E9%81%93%E8%AA%BF%E6%9F%A5&amp;file=f3IQy1pLHzLZpYHVOiJELXwqRtBE%2FVzQO2w4DU%2BvhVy4P0%2BZ66JOIFXC36itxniEPM%2FB36PqRptDFMdplMnYXA%3D%3D">玉山主峰線步道調查</a></p>
+<p class="source-item"><a href="https://www.taroko.gov.tw/ch/sglarticle/recommended-sights">太魯閣國家公園｜推薦景點與高山鳥類</a></p>
+<p class="source-item"><a href="https://www.ysnp.gov.tw/Trail/1783c684-3f87-4862-bf4e-e876e639d405">玉山國家公園｜南二段的高山草原與植物</a></p>
+<p class="source-item"><a href="https://www.forest.gov.tw/File.aspx?fno=18716">林務局｜玉山圓柏枝葉、毬果形態與向陽物候調查</a></p>
+<p class="source-item"><a href="https://www.forest.gov.tw/File.aspx?fno=62296">林務局｜南橫埡口鳥類生態調查</a></p>
+<p class="source-item"><a href="https://www.forest.gov.tw/calendar/news/0069263">林務局｜大雪山玉山杜鵑與升天鳳蝶訪花記錄</a></p>
+<p class="source-item"><a href="https://tai2.ntu.edu.tw/species/210%20006%2005%200/162005">臺灣植物資訊整合查詢系統｜香青、玉山圓柏的異名</a></p>
+<p class="source-item"><a href="https://subjectweb.forest.gov.tw/species/twtrees/book1/40.htm">林業保育署｜玉山圓柏形態與棲地</a></p>
+<p class="source-item"><a href="https://tai2.ntu.edu.tw/species/503%20005%2021%200/086052">臺灣植物誌｜玉山杜鵑的形態與引證標本</a></p>
+<p class="source-item"><a href="https://subjectweb.forest.gov.tw/species/twtrees/book5/206.htm" target="_blank" rel="noopener noreferrer">林業及自然保育署｜臺灣樹木解說：玉山箭竹</a></p>
+<p class="source-item"><a href="https://kmweb.moa.gov.tw/subject/subject.php?id=21637&amp;print=Y" target="_blank" rel="noopener noreferrer">農業知識入口網｜竹類地下莖的生長型</a></p>
+<p class="source-item"><a href="https://exp-forest.nchu.edu.tw/Download.aspx?dir=Archive&amp;file=CF-D8-F8-7B-43-2A-6B-1D-FA-D8-B3-40-A7-3A-A6-85.pdf&amp;filename=Phenology+of+Rhododendron+pseudochrysanthum+in+Mt+XueChen-Chang+Pan%2C+Yen-Hsueh+Tseng%2C+Chin-An+Chiu%2C+Hsy-Yu+Tzeng+71-86&amp;sn=694" target="_blank" rel="noopener noreferrer">2010 年的雪山調查</a></p>
+<p class="source-item"><a href="https://plant.tbn.org.tw/occurrence/3a5b7218-ee19-4a0c-a7bb-8b9e5569f9c4" target="_blank" rel="noopener noreferrer">2024 年 9 月的雪山一號圈谷至主峰物候紀錄</a></p>
+<p class="source-item"><a href="https://www.forest.gov.tw/0000062/news/0069263" target="_blank" rel="noopener noreferrer">大雪山訪花觀察</a></p>
+<p class="source-item"><a href="https://entsocjournal.yabee.com.tw/AlldataPos/JournalPos/Vol41/No2/TESFE.202105_41%282%29.004.pdf" target="_blank" rel="noopener noreferrer">合歡山食蚜蠅調查</a></p>
+</div></details>
+</div>
     </section>
 <script src="alpine-board.js?v=diagram-1"></script>
   <footer class="article-footer">
