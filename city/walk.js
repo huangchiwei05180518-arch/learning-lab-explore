@@ -192,7 +192,7 @@ function streetLens(place,aspect,base){
   return T.MathUtils.lerp(entrance,Math.max(entrance,manifold),pump);
 }
 
-export async function startWalk(canvas, onChange, onLost, {stage,cards=new Map(),onProjection=()=>{},onStudy=()=>{},getLab=()=>null,onLab=()=>{},fixedExperiment=false}={}) {
+export async function startWalk(canvas, onChange, onLost, {stage,cards=new Map(),onProjection=()=>{},onStudy=()=>{},getLab=()=>null,onLab=()=>{},onTimetable=()=>{},fixedExperiment=false}={}) {
   const campus=batchedCampus(),placards=[];
   addWaymarks(placards,'plaza');
   for(const face of placards)campus.add(face);
@@ -402,13 +402,22 @@ export async function startWalk(canvas, onChange, onLost, {stage,cards=new Map()
       shadowDistance=marks[(marks.indexOf(shadowDistance)+1)%marks.length];
       notify();refresh();return;
     }
+    if(key==='isleBoard')return onTimetable(useButton);
     if(key==='toShuttle'){
       visit.start(toShuttle);refresh();
     }else if(key==='marketWalk'){
       visit.start({via:[mall.world(8,38.355),marketSite.world(11.881,38.382)],
         stops:[['沿街去市場',...marketSite.pose(marketSite.entrances.market)]]});
       refresh();
-    }else equipment.use();
+    }else{
+      equipment.use();
+      if(key.startsWith('isle')){
+        const active=equipment.active(key);
+        if(key==='isleTicket'&&active)equipment.clearSwitches('isleGate0');
+        islandLine.ticket.operate(key,active);
+        if(key==='isleOffice'&&!active)onTimetable(useButton);
+      }
+    }
     notify();
     const point=portEquipment.find(([unit])=>unit.id===key);
     if(point){
@@ -608,6 +617,8 @@ export async function startWalk(canvas, onChange, onLost, {stage,cards=new Map()
     const connection=connecting&&interchange(place),backPath=connecting&&interchange(place,true);
     return {inspection:inspection?.caption,canInspect:onFoot&&!status&&!visit.moving&&!!blocks.inspect,
       portWalk:portWalk?portWalk.stops[0][0]:'',
+      trainTicket:onFoot&&(localRide||stationIndoorAt(place.x,place.z))?islandLine.ticket:null,
+      railwayDevice:useButton&&!useButton.hidden?useButton.dataset.equipment:'',
       changing:visit.connection,sideTrip:sideTrip?sideTrip.stops[0][0]:'',backPath:backPath?backPath.stops[0][0]:'',connection:connection?connection.stops[0][0]:'',door:onFoot&&!inTransit()?facingDoor(place):'',sportsCharging:shotStart!==null,sports:onFoot?sportsZone(place.x,place.z,place.elevation):'',sportsAction:onFoot&&!visit.moving&&!status?sportsAction(place.x,place.z,place.elevation):'',rail,shuttle:ride,museumShadow,waferStation:district?.id==='wafer-hall'&&!place.flying?waferStationAt(place.x,place.z):'',stationIndoor:onFoot&&stationIndoorAt(place.x,place.z),hospital:onFoot&&hospitalInteriorAt(place.x,place.z),campIndoor:onFoot?campIndoorAt(place.x,place.z):'',fireLookout:place.mode==='walk'&&!place.flying&&!rail?.aboard&&!ride?.aboard?fireLookoutAt(place.x,place.z):'',readingNook:place.mode==='walk'&&!place.flying&&!rail?.aboard&&!ride?.aboard?readingAt(place.x,place.z):'',parallax:place.mode==='walk'&&!place.flying&&!rail?.aboard&&!ride?.aboard?plazaParallaxAt(place.x,place.z):'',court:place.mode==='walk'&&!place.flying&&!rail?.aboard&&!ride?.aboard?courtAt(place.x,place.z):'',market:place.mode==='walk'&&!place.flying&&!rail?.aboard&&!ride?.aboard?marketAt(place.x,place.z):'',publicRest:place.mode==='walk'&&!place.flying&&!rail?.aboard&&!ride?.aboard?forecourtRestAt(place.x,place.z):'',centerWay:place.mode==='walk'&&!place.flying&&!rail?.aboard&&!ride?.aboard?centerWayAt(place.x,place.z):'',campusWay:place.mode==='walk'&&!place.flying&&!rail?.aboard&&!ride?.aboard?campusWayAt(place.x,place.z):'',shoreRoute:place.mode==='walk'&&!place.flying?shoreRouteStage(place.x,place.z):'',power:place.mode==='walk'&&!place.flying?powerStage(place.x,place.z):'',wafer:place.mode==='walk'&&!place.flying?waferStage(place.x,place.z):'',pier:place.mode==='walk'&&!place.flying?pierStage(place.x,place.z):'',aviation:district?.id==='aviation-terminal'&&!place.flying?(landsideIndoor(place.x,place.z)?'landside':aviationCheckpoint(place.x,place.z)):'',hall:place.mode==='overview'?'plaza':hall,near:near?hall:null,mode:place.mode,district:localRide?(localRide.at==='island-sports'?'island-sports':'island-station'):rail?.aboard?(rail.phase==='arrived'?rail.to:rail.at):district?.id,
       subway:onFoot?metroLevel(place.x,place.z,place.elevation):'',
       busStop:onFoot&&!inTransit()?busLine.zones.findIndex(r=>busLine.within(place.x,place.z,r)):-1,
@@ -701,6 +712,7 @@ export async function startWalk(canvas, onChange, onLost, {stage,cards=new Map()
     }
     if(place.room==='art-gallery'||place.room==='museum')blocks.present(place.room,shadowDistance);
     blocks.present('rail',islandLine);
+    if(blocks.showing('rail/inside'))blocks.present('rail/inside',{ticket:islandLine.ticket,printing:equipment.active('isleTicket')});
     if(blocks.present('metro',metro))car.visible=false;
     if(metroLine.shifted){
       const [x,z]=metroLine.world(0,metro.z);
@@ -1318,6 +1330,12 @@ export async function startWalk(canvas, onChange, onLost, {stage,cards=new Map()
       noticeAt=next.elevation<-.015?'':sportsAction(place.x,place.z,place.elevation);
       if(resultUI){resultUI.hidden=false;resultUI.textContent=next.elevation<-.015?'已下水。可游到另一端，靠梯上岸。':'已上岸';}
       stop();notify();refresh();return true;
+    },chooseTrain(id){
+      if(disposed||inTransit()||!stationIndoorAt(place.x,place.z))return false;
+      if(!islandLine.ticket.select(id))return false;
+      equipment.clearSwitches('isleTicket','isleGate0');
+      if(!paused){notify();refresh();}
+      return true;
     },changeTrain(){
       if(paused||disposed||!islandLine.busy())return false;
       const pose=islandLine.changeDirection();

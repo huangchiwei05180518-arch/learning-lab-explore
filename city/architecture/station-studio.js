@@ -3,16 +3,14 @@ import {stationVault,platformCover,dial,clockPoint} from './terminal-forms.js';
 import {stationSite as site} from './sites.js';
 import {studio} from './studio.js';
 import {workPoints} from './transport-studio.js';
-import {attendant} from './people.js';
-import {ticketDesk,ticketMachine,gates,canopyHeight as height,stationPanels,waitingSeats,outsidePlants,squareLights,sportsPillars} from '../island-station.js';
+import {ticketDesk,ticketMachine,gates,canopyHeight as height,stationPanels,departures,stationRooms,stationPlan,stationFurniture,stationIndoorAt,waitingSeats,outsidePlants,squareLights,sportsPillars} from '../island-station.js';
 import {islandPlatforms,railFrame,waitZ,islandBoardingAt} from '../station-line.js';
-import {inSight} from './fixtures.js';
 import {islandCoach} from './station-coach.js';
 
 const white=0xf9f6e6,sand=0xe8ddbb,stone=0xb5c2b3,teal=0x09686a,sea=0x359d96,
   ink=0x163741,metal=0x465a62,wood=0xa9613a,oak=0xd69559,gold=0xffbf38,glow=0xffecab;
 const blue='#113846',warm='#fff5d4',yellow='#ffcb47',half=Math.PI/2;
-const slots=[ticketDesk,ticketMachine,...gates];
+const slots=[...stationPlan.mounted.map(m=>m.frame),...gates.slice(1)];
 export const duty=[...slots.flatMap(item=>item.ports),...islandPlatforms.flatMap(({z,id})=>{
   const port=(name,h,d)=>{
     const [u,v]=railFrame(z,d);
@@ -20,16 +18,21 @@ export const duty=[...slots.flatMap(item=>item.ports),...islandPlatforms.flatMap
   };
   return [port('-platform',.11,waitZ-site.track),port('-dispatch',2.7,-3.32-site.track),port('-door',.13,1.16)];
 })];
-const controls=[
-  [ticketDesk,'查月台','看路線圖'],[ticketMachine,'列印車票','收好車票'],[gates[0],'刷票看箭頭','重設驗票口']
-];
 export function fixtureAt(place){
   const p=site.locate(place);
   if(p.z>5.26&&p.z<=21.64&&p.x>=-7&&p.x<11.16)return ['toShuttle','往接駁站'];
-  for(const [item,...copy] of controls){
-    if(item.within(p.x,p.z,[-1.32,1.36,.52,2.653])&&inSight(p,item.position,.51))return [item.id,...copy];
-  }
+  return stationPlan.at(p);
 }
+export const interior={
+  name:'站內設備',
+  contains:p=>p.elevation===0&&stationIndoorAt(p.x,p.z),
+  area:p=>stationRooms.find(r=>site.within(p.x,p.z,r.bounds))?.name,
+  async load(){
+    const {build,present}=await stationFurniture();
+    const draw=await stationPlan.renderer();
+    return {fixtureAt,build:list=>build(list,draw),present};
+  }
+};
 const stopX=site.railX+waitZ-site.track;
 const sportsWalk=site.route({
   id:'island-sports',clearance:.048,
@@ -41,11 +44,9 @@ const sportsWalk=site.route({
 export const walks=[site.route({
   id:'island-station',clearance:.055,
   near:({x,z})=>site.zones.some(([l,r,n,s])=>x>=l&&x<=r&&z>=n&&z<=s)&&z>=-6.35,
-  via:[[0,5.73],[0,3.53],[0,2.05],[-2.26,2.13],[-5.7,1.824],[2.15,1.68],[4.5,1.61],
-    [0,-.83],[0,-2.22],[0,-3.77],[0,waitZ],[-8.64,waitZ],[-29,waitZ]],
+  via:[[0,5.73],[0,3.53],[0,2.05],...stationPlan.via,[0,waitZ],[-8.64,waitZ],[-29,waitZ]],
   stops:[
-    ['進站找服務臺',...ticketDesk.views[0]],['在售票機取票',...ticketMachine.views[0]],
-    ['找候車座位',3.428,2.14,-.791,.065],['到驗票口',...gates[0].views[0]],
+    ...stationPlan.stops,
     ['確認行車方向',4.837,-3.937,1.039,-.058],['走到大廳月台',0,waitZ,.043,.025],['沿通廊回大廳',0,1.22,Math.PI,.126],
     ['回站前看轉乘',3.691,7.115,-1.48,-.095]
   ],
@@ -142,63 +143,29 @@ function shell(s){
 
 function concourse(s){
   const {box,soft,tube,sign,part}=s;
-  s.group(...ticketDesk.mount(),()=>{
-    box(0x2d6465,0,1.461,-1.621,3.731,2.902,.11);
-    sign('服務臺',0,2.442,-1.553,2.443,.67,0,blue);
-    for(const x of [-1.82,1.82])box(oak,x,1.451,-.629,.117,2.875,2.079);
-    box(ink,0,2.875,-.593,3.745,.093,2.114);
-    s.lit(()=>box(0xffda8e,0,2.818,-.452,2.731,.04,.112));
-    s.pool(0xbb854c,0,1.005,.047,1.96,.469);
-    box(wood,0,.437,.119,3.627,.857,.581);
-    for(let i=-14;i<=14;i++)box(oak,i*.122,.452,.417,.068,.818,.034);
-    soft(white,0,.938,.13,3.79,.128,.692,.037);
-    box(metal,-.654,1.206,.104,.085,.434,.094);
-    soft(ink,-.654,1.371,.101,.671,.461,.086,.024);
-    soft(metal,.811,1.144,.105,.439,.279,.387,.064);
-    box(ink,.816,1.171,.309,.317,.053,.016);
-    box(glow,.816,1.166,.374,.248,.011,.136);
-    for(const [active,text] of [[false,'島內線'],[true,'大廳月台 ↑']])part({channel:ticketDesk.id,active},()=>{
-      // On a narrow screen keep both states in the line of sight to the clerk.
-      sign(text,.142,.59,.449,1.357,.392,0,active?'#116456':blue,yellow);
-      if(active)box(gold,.947,1.298,.111,.099,.042,.094);
+  // The entrance stays furnished through the glass while the visitor is
+  // outside. Swap these distant fittings only after installing the room.
+  part({fromStreet:true},()=>{
+    s.group(...ticketDesk.mount(),()=>{
+      box(teal,0,1.46,-1.62,3.73,2.902,.116);
+      box(oak,0,.437,.119,3.627,.857,.581);
+      box(white,0,.938,.13,3.79,.126,.692);
+      sign('服務臺',0,2.44,-1.551,2.442,.67,0,blue);
     });
-    attendant(s,-.076,.006,-.536,-.165,{coat:teal,headset:true,hands:[[-.217,1.04,.539],[.35,1.065,.505]]});
-  });
-  s.group(...ticketMachine.mount(),()=>{
-    soft(ink,0,1.01,0,1.21,2.018,.75,.127);
-    soft(white,0,1.053,.375,1.109,1.705,.055,.081);
-    sign('售票',0,1.796,.416,.921,.257,0,blue);
-    box(ink,0,1.367,.417,.923,.528,.046);
-    soft(teal,0,.981,.418,.926,.146,.049,.037);
-    box(gold,.239,.975,.448,.341,.087,.025);
-    soft(ink,0,.674,.406,.825,.231,.077,.04);
-    box(metal,0,.567,.477,.905,.045,.184);
-    for(const active of [false,true])part({channel:ticketMachine.id,active},()=>{
-      sign(active?'請取票 ↓':'體育館站',0,1.36,.447,.832,.381,0,active?'#056854':blue,active?yellow:warm);
-      if(active){
-        box(white,0,.665,.587,.426,.023,.321,.15);
-        box(0x148982,0,.682,.613,.445,.012,.042,.15);
-        box(glow,0,.802,.448,.644,.023,.026);
-      }
+    s.group(...ticketMachine.mount(),()=>{
+      soft(ink,0,1.01,0,1.21,2.018,.75,.127);
+      box(white,0,1.05,.375,1.1,1.7,.051);
+      box(teal,0,1.37,.417,.92,.53,.046);
     });
-  });
-  for(const [i,gate] of gates.entries())s.group(...gate.mount(),()=>{
-    soft(0x859ca0,0,.493,0,1.216,.961,.338,.083,0,half);
-    soft(ink,0,1.026,0,1.252,.163,.355,.06,0,half);
-    soft(white,0,1.121,.362,.258,.029,.297,.012);
-    box(teal,0,1.141,.363,.191,.021,.208);
-    for(let j=0;j<3;j++)box(glow,0,1.153,.31+j*.048,.04+j*.029,.012,.013);
-    box(teal,0,.547,.621,.226,.653,.04);
-    if(i===0){
-      for(const active of [false,true])part({channel:gate.id,active},()=>{
-        box(active?0x40fb8c:gold,0,1.009,.637,.314,.09,.031);
-        sign(active?'↑':'票',0,.726,.655,.192,.209,0,active?'#0b965a':blue);
-        if(active){
-          sign('通過 ↑',.529,1.41,.079,1.18,.38,0,'#076241');
-          box(0x37b097,.757,.145,.041,.44,.018,1.853);
-        }
-      });
-    }else box(0x40efab,0,1.009,.637,.314,.09,.031);
+    for(const gate of gates)s.group(...gate.mount(),()=>{
+      box(stone,0,.496,0,.337,.966,1.21);
+      box(ink,0,1.02,0,.351,.164,1.25);
+    });
+    s.group(...departures.mount(),()=>{
+      box(ink,0,2.3,0,5.26,1.813,.153);
+      sign('島內線   乘車方向',0,2.565,.1,3.475,.446,0,blue);
+      sign('西側  ←  大廳  →  體育館',0,1.913,.1,3.837,.543,0,blue,yellow);
+    });
   });
   soft(ink,.791,2.683,-2.239,3.702,.695,.158,.106);
   sign('↑ 島內線月台',.791,2.684,-2.15,3.49,.583,0,blue,yellow);
@@ -207,11 +174,6 @@ function concourse(s){
   // Suspension clock and the departure board above the seats.
   tube(metal,[2.677,2.712,.142],[2.677,height(2.677,.142)-.142,.142],.036);
   stationClock(s,2.677,2.692,.237,.44);
-  const x=5.966;
-  soft(ink,x,2.239,-2.232,4.891,1.352,.153,.12);
-  sign('島內線   乘車方向',x,2.539,-2.142,3.475,.443,0,blue);
-  sign('西側  ←  大廳  →  體育館',x,2.019,-2.142,3.837,.548,0,blue,yellow);
-  for(const u of [-1.823,1.823])box(metal,x+u,3.058,-2.264,.066,.452,.076);
   for(const [u,v] of waitingSeats)bench(s,u,v,0);
   sign('← 接駁車   出口',0,2.945,3.473,3.831,.496,Math.PI,blue,yellow);
 }

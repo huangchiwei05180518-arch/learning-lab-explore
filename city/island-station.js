@@ -1,5 +1,6 @@
 import {paving,lawn} from './ground-finish.js';
 import {stationSite as site,busLine} from './architecture/sites.js';
+import {fitInterior,roomAsset} from './architecture/interior-plan.js';
 import {fixture} from './architecture/fixtures.js';
 
 const [x,z]=site.position;
@@ -24,17 +25,43 @@ export function atSportsStation(x,z){
   return site.within(x,z,site.sportsPlatform)||site.within(x,z,site.northWalk);
 }
 
-// Every fixture supplies both the body and the space to stand at it.
-export const ticketDesk=fixture('isleOffice',[-6.47,.11,-.26,0],[-1.91,1.91,-1.73,.48],{
-  ports:{office:[0,1.17,.39],printer:[.86,1.08,.17]},views:[[.39,2.14,.148,-.14]]
-});
-export const ticketMachine=fixture('isleTicket',[-3.49,.11,.065,0],[-.62,.62,-.44,.445],{
-  ports:{ticket:[0,1.31,.424]},views:[[.018,1.981,.013,-.142]]
-});
-export const gates=[-1.08,1.08,2.69].map((u,i)=>fixture('isleGate'+i,[u,.11,-2.19,0],[-.193,.193,-.624,.624],{
-  ports:{['reader-'+i]:[0,1.09,.418]},views:[[.627,1.956,.348,-.29]]
-}));
+// A shared plan positions the room's equipment, guide, reach, collision and
+// tethers. Reserve bays are empty until they receive a module.
+export const stationRooms=[
+  {id:'counter',name:'售票服務區',bounds:[-9.28,-2.59,-2.6,3.62],
+    via:[[-2.26,2.13],[-5.7,1.824]],
+    bays:[['desk',-6.47,.11,-.26,0],['printer',-3.49,.11,.065,0],['west-panel',-8.27,.11,3.19,Math.PI]]},
+  {id:'wait',name:'候車區',bounds:[2.93,9.28,-2.6,3.62],
+    via:[[2.15,1.68],[4.5,1.61]],
+    bays:[['departures',5.966,0,-2.232,0],['east-panel',8.18,.11,3.192,Math.PI]]},
+  {id:'check',name:'驗票通道',bounds:[-2.59,2.93,-2.6,3.62],
+    via:[[0,-.83],[0,-2.22],[0,-3.77]],
+    bays:[['gate',-1.08,.11,-2.19,0],['guide-post',-2.172,.11,-2.09,0]]}
+];
+export const stationFurniture=roomAsset('./rail-hall.js');
+const load=key=>()=>stationFurniture().then(m=>m[key]);
+const reach=[-1.32,1.36,.52,2.653],gateBody=[-.193,.193,-.624,.624];
+export const stationModules={
+  desk:{action:['isleOffice','查月台','看路線圖'],caption:'進站找服務臺',reach,
+    body:[-1.91,1.91,-1.73,.48],view:[.39,2.14,.148,-.14],
+    ports:{office:[0,1.17,.39],printer:[.86,1.08,.17]},load:load('counter')},
+  printer:{action:['isleTicket','列印車票','收好車票'],caption:'在售票機取票',reach,
+    body:[-.62,.62,-.44,.445],view:[.018,1.981,.013,-.142],
+    ports:{ticket:[0,1.31,.424]},load:load('printer')},
+  departures:{action:['isleBoard','查乘車資訊'],caption:'找候車座位',reach:[-3.16,3.16,.676,5.806],
+    body:[-2.706,2.706,-.193,.181],view:[0,4.974,0,.147],
+    ports:{notice:[0,2.434,.165]},load:load('routeBoard')},
+  gate:{action:['isleGate0','刷票看箭頭','重設驗票口'],caption:'到驗票口',reach,
+    body:gateBody,view:[.627,1.956,.348,-.29],ports:{'reader-0':[0,1.09,.418]},load:load('reader')}
+};
+export const stationPlan=fitInterior(stationRooms,stationModules,{lookAt:true});
+const frame=id=>stationPlan.mounted.find(m=>m.id===id).frame;
+export const ticketDesk=frame('desk'),ticketMachine=frame('printer'),departures=frame('departures');
+export const gates=[frame('gate'),...[1.08,2.69].map((u,i)=>fixture('isleGate'+(i+1),[u,.11,-2.19,0],gateBody,{
+  ports:{['reader-'+(i+1)]:[0,1.09,.418]}
+}))];
 export const waitingSeats=[4.57,7.19].map(u=>[u,-.462]);
+export const waitingPlants=[3.082,8.758].map(u=>[u,-.589]);
 // Match the silhouette from the far side of the square to the wavy timber
 // canopy over the entrance. The close view samples this same curve more often.
 // The longer eastern fold points back across the square to the bus link.
@@ -55,11 +82,11 @@ export const stationPanels=[
   [-9.22,-1.16,-2.62,-2.48],[2.73,9.22,-2.62,-2.48]
 ];
 const inside=(u,v,[l,r,n,s],p=0)=>u>=l-p&&u<=r+p&&v>=n-p&&v<=s+p;
-const fixtures=[ticketDesk,ticketMachine,...gates];
 const [postX,postZ]=site.link[1];
 const solid=[
   [postX-.214,postX+.214,postZ+1.764,postZ+2.188],
   ...stationPanels,...waitingSeats.map(([u,v])=>[u-1.147,u+1.147,v-.394,v+.394]),
+  ...waitingPlants.map(([u,v])=>[u-.271,u+.271,v-.271,v+.271]),
   ...canopyFeet.map(([u,v])=>[u-.186,u+.186,v-.182,v+.182]),
   ...platformPosts.map(u=>[u-.122,u+.122,-3.36,-3.09]),
   ...squareLights.map(([u,v])=>[u-.126,u+.126,v-.126,v+.126]),
@@ -97,7 +124,8 @@ export function stationWalkDecision(x,z){
   // the concourse cannot cut through the carriage, even when it is away.
   if(inside(u,v,site.zones[0])||inside(u,v,site.spur,.043)||site.arc.some(r=>inside(u,v,r,.034)))return false;
   if(inside(u,v,site.square)||inside(u,v,site.hall)||inside(u,v,site.platform)){
-    return !solid.some(rect=>inside(u,v,rect,.147))&&!fixtures.some(f=>f.within(u,v,f.footprint,.148));
+    return !solid.some(rect=>inside(u,v,rect,.147))&&
+      !stationPlan.blocked(u,v,.148)&&!gates.some((f,i)=>i&&f.within(u,v,f.footprint,.148));
   }
   // Neither the track bed nor the rear of the waiting shelter is a shortcut.
   if(inside(u,v,site.terminal)&&u<9.46&&v<3.59)return false;

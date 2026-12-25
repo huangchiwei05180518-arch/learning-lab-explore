@@ -1241,3 +1241,15 @@ body:has(.scene.scene-expanded){overflow:hidden}
 #press-more,.press-note button{flex:none;min-height:44px;padding:.3rem .6rem;color:#fff;background:#205449;border:1px solid #245346;border-radius:8px;font:inherit;font-weight:650}
 .press-note p{line-height:1.75}
 .press-note a{color:#12574d;text-decoration:underline;overflow-wrap:anywhere}
+
+/* A ticket stays in the observation strip, clear of the steering pad. */
+#rail-ticket{
+  flex:none;align-self:center;margin-inline-start:auto;border:1px solid #8d692c;color:#44341c;
+  border-radius:5px;min-height:44px;min-width:55px;padding:4px 11px;background:#ffdf91;
+  font:700 .9rem/1.22 system-ui
+}
+#campus-wayfinding:has(#rail-ticket:not([hidden])){gap:9px}
+@media(max-width:555px){
+  #campus-wayfinding:has(#rail-ticket:not([hidden])){padding:5px 7px;gap:5px}
+  #rail-ticket{padding-inline:8px}
+}

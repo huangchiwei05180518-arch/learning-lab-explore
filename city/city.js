@@ -252,6 +252,36 @@ pressMore.addEventListener('click',()=>{
   appendExperimentSearch('qiaotou-sugar-press','甘蔗怎麼出汁');
 });
 walkNext.after(pressMore);
+const trainSlip=document.createElement('button');
+trainSlip.id='rail-ticket';
+trainSlip.type='button';
+trainSlip.hidden=true;
+trainSlip.setAttribute('aria-haspopup','dialog');
+campusWay.append(trainSlip);
+trainSlip.onclick=()=>openTimetable(trainSlip);
+let failedNotes=0;
+function openTimetable(trigger){
+  const ticket=state.trainTicket;
+  if(!ticket||state.rail?.aboard||dialog.open||!engine)return;
+  showDialog('resource','島內線乘車資訊',trigger,'知識島嶼站');
+  const holder=append('section','正在打開乘車資訊…');
+  holder.className='rail-note';
+  async function load(){
+    try{
+      const note=await (failedNotes?import('./rail-note.js?retry='+failedNotes):import('./rail-note.js'));
+      if(!holder.isConnected||!dialog.open)return;
+      note.mount(holder,ticket,{inside:state.stationIndoor,at:state.rail?.at,select:id=>engine.chooseTrain(id)});
+    }catch{
+      failedNotes++;
+      if(!holder.isConnected||!dialog.open)return;
+      holder.replaceChildren();
+      append('p','車票暫時無法開啟。仍可直接搭車。',holder);
+      append('p',ticket.stops.map(s=>s.name).join('  —  '),holder);
+      append('button','重試',holder).onclick=load;
+    }
+  }
+  load();
+}
 // The map and return controls keep their position when flight becomes
 // unavailable under a roof. Keep the keyboard order identical.
 $('city-map-toggle').after(returnToEntry);
@@ -283,7 +313,10 @@ function showState(next){
     exitLab(false);openDialog('physics');return;
   }
   const rail=next.rail, roadRide=next.shuttle, aboard=rail?.aboard||roadRide?.aboard;
-  const railNote=rail?.phase==='platform'?'已到月台。按「候車」，等列車進站。'
+  const ticket=next.trainTicket;
+  const alert=ticket?.issued&&!ticket.complete&&rail?.phase==='boarded'&&rail.at===ticket.origin.id&&rail.to!==ticket.choice.id;
+  const railNote=alert?'列車往'+stationName(rail.to)+'，票面往'+ticket.choice.name+'。可先改方向。'
+    :rail?.phase==='platform'?'已到月台。按「候車」，等列車進站。'
     :rail?.phase==='riding'?'列車行駛中，下一站：'+stationName(rail.to)
     :rail?.phase==='waiting'?'列車正在進站，請在月台等候。'
     :rail?.phase==='elsewhere'?'列車正在前往另一站。'
@@ -343,7 +376,11 @@ function showState(next){
     :next.roomArea==='製糖工藝廳'?'走到壓榨機前，看看甘蔗的兩個出口。'
     :next.near?'眼前是《迴帶》。':'左邊是製糖工藝廳，右邊是光影廳。';
   const pressResult=museum&&next.pressing==='pressed'?pressReading(1).status:'';
-  const wayNote=next.inspection||(!cameraMode&&!next.guiding&&next.labFeedback)||(art&&next.artFeedback)||pressResult||learned||gateHint||((!cameraMode&&!expansion.active&&(readingNote(next.readingNook)||fireLookoutNote(next.fireLookout)||museumShadowNote(next.museumShadow)))||previousWay);
+  const slip=ticket&&!next.guiding&&!aboard&&!next.roomUnavailable&&!cameraMode&&!expansion.active;
+  const device=next.railwayDevice;
+  const check=slip&&ticket.arrived&&rail?.at===ticket.arrived.id?
+    ticket.complete?'票面和下車站相同。':'下車站與票面不同，可搭回大廳月台。':'';
+  const wayNote=next.inspection||check||(!cameraMode&&!next.guiding&&next.labFeedback)||(art&&next.artFeedback)||pressResult||learned||gateHint||((!cameraMode&&!expansion.active&&(readingNote(next.readingNook)||fireLookoutNote(next.fireLookout)||museumShadowNote(next.museumShadow)))||previousWay);
   readingDock.hidden=!engine||!!cameraMode||expansion.active||next.readingNook!=='read';
   campusWay.classList.toggle('market-note',!!(next.market||next.court));
   // A walk in progress owns the strip even when it passes another route.
@@ -365,6 +402,10 @@ function showState(next){
     :leaving?remaining?(next.inRoom?'按「出館」，':'')+'跟著小地圖去'+remaining[1]+'。':'新手三站已完成，可以回廣場。'
     :next.door?'往前走，或按「進入'+rooms[next.door].name+'」。'
     :museum?(!next.near?'按「出館」回到門口。':next.arriving?'可以先按「近看《迴帶》」。':'按「近看《迴帶》」觀察細節。')
+    :slip&&device==='isleTicket'?(ticket.issued?'已取票，往':'預選')+ticket.choice.name+'。'
+    :slip&&device==='isleOffice'&&ticket.queried?'搭車前可查路線、選目的地。'
+    :slip&&device==='isleGate0'&&ticket.issued?(ticket.checked?'已驗票，往'+ticket.choice.name+'。':'對準讀票區刷票。')
+    :slip&&device==='isleBoard'?'可查方向和本次搭車進度。'
     :rail&&!aboard?railNote
     :next.gate===2?'沿樓梯下到 B1 月台。'
     :gateHint?'搭捷運先過藍色校門，再下樓。'
@@ -380,6 +421,8 @@ function showState(next){
     if(walkProgress.value!==path.percent)walkProgress.value=path.percent;
     setText(walkPercent,path.percent+'%');
   }
+  trainSlip.hidden=!slip||!cue;
+  if(!trainSlip.hidden)setText(trainSlip,ticket.issued?'車票':'查路線');
   campusWay.hidden=!cue;
   if(departing)requestAnimationFrame(fitWalk);
   viewer.classList.toggle('walking',!overview);
@@ -404,7 +447,7 @@ function showState(next){
   const bay=next.fireZone==='車庫';
   const locationName=overview?'中央廣場':next.changing?next.changing:next.door?rooms[next.door].name+'・門口外':next.sports?'體育館・'+next.sports:room?room.name+'・'+(next.roomArea||room.room):next.stationIndoor?'知識島嶼站・候車大廳':next.hospital?'教學醫院・衛教大廳':campRoomCopy[next.campIndoor]?campRoomCopy[next.campIndoor].label:civicInside?(expansion.place?.name||'市政街')+'・'+(next.fireZone||next.civicZone||civicInside.name):next.liftStop?'商場・電梯':next.indoors==='mall-passage'?'商場共用走廊':next.indoors==='cinema-booth'?'電影院・放映室':next.indoors==='mall-balcony'?'商場・二樓迴廊':next.indoors==='cinema-upper'?'二樓電影院':next.indoors==='cinema-stairs'?'商場樓梯':next.mode==='still'&&next.district==='cinema'?'電影院・2樓':next.power==='observation'?'電力教學站・觀察區':next.power==='hall'?'電力教學站・室內':next.wafer==='observation'?'晶圓學習館・對準與曝光':next.wafer==='hall'?'晶圓學習館・教學流水線':next.pier==='service'?'客運棧橋・公共等候棚':next.pier==='lookout'?'客運棧橋・觀海點':next.pier==='ramp'?'客運棧橋・岸側坡道':next.indoorArea?(expansion.place?.name||'航空交通區')+'・'+next.indoorArea:next.aviation==='landside'?'航空交通區・公共等候室':next.aviation==='waiting'?'航空交通區・等候點':next.aviation==='door'?'航空交通區・航廈外門':next.court==='observe'?'市場後小院':next.court||next.market==='hub'||next.market==='entry'?'鄰里市場':next.publicRest==='inside'?'站前休息區':expansion.place?.name||(next.shoreRoute?'港灣步道':'城市步道');
   const locationDetail=next.flying?'飛行中':next.subway==='B1'?'地下月台 B1':next.subway||next.ocean;
-  const stationLocation=next.district==='island-station'&&!next.flying?'知識島嶼站・'+(next.stationZone||'站前廣場'):'';
+  const stationLocation=next.district==='island-station'&&!next.flying?'知識島嶼站・'+(next.indoorArea||next.stationZone||'站前廣場'):'';
   setText(locationLabel,roadRide?.aboard?'教學接駁・'+(shuttleStops.find(s=>s.id===roadRide.to)?.name||''):aboard?(rail.island?'島內線・':'捷運・')+stationName(rail.at):next.busStop>=0?(next.publicRest==='inside'?'站前休息區':'教學接駁・'+shuttleStops[next.busStop].name):(!next.sports&&stationLocation)||(locationDetail?locationName+'・'+locationDetail:locationName));
   const touch=matchMedia('(pointer:coarse)').matches;
   canvas.setAttribute('aria-label',next.inspection?'建築觀察。用方向鍵或拖曳轉動視角，按 E 切換屋頂，Esc 回原處。':roadRide?.aboard?'教學接駁，可用 V 切換視角，拖曳或方向鍵環視':rail?.aboard?(rail.island?'島內線':'捷運')+'車廂，可拖曳或用方向鍵環視':cameraMode?'雙縫實驗 3D 裝置':'園區 3D 視野，可用方向鍵移動、拖曳轉向');
@@ -1000,7 +1043,7 @@ function stage(detail){
   try{
     stage('準備建築與街道…');
     const {startWalk}=await import('./walk.js?v=island-streets-1');
-    engine=await startWalk(canvas,showState,lose3D,{stage,cards:expansion.cards,onProjection:expansion.project,onStudy:expansion.openAtFixture,getLab:()=>labSession,onLab:operateLab,fixedExperiment:focused});
+    engine=await startWalk(canvas,showState,lose3D,{stage,cards:expansion.cards,onProjection:expansion.project,onStudy:expansion.openAtFixture,getLab:()=>labSession,onLab:operateLab,onTimetable:openTimetable,fixedExperiment:focused});
     if(observationEntry&&state.district===observationEntry.id)engine.setWater(observationEntry.id,initialWater);
     if(state.mode==='still' && (rooms[state.hall]||state.district))engine.go(state.market==='entry'?'market':state.district||state.hall);
     else if(focused||interacted||!engine.restore(saved))engine.go('plaza');

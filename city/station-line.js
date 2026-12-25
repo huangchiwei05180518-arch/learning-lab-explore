@@ -1,3 +1,4 @@
+import {createTicket} from './rail-ticket.js';
 import {railService} from './metro.js';
 import {stationSite as site} from './architecture/sites.js';
 
@@ -30,7 +31,21 @@ export function islandBoardingAt(x,z){
   return [hall,west].find(p=>Math.abs(u-p.z)<=1.64)??null;
 }
 export function createIslandLine(){
-  return railService({platforms:islandPlatforms,boardingAt:islandBoardingAt,
+  const line=railService({platforms:islandPlatforms,boardingAt:islandBoardingAt,
     trackX:-track,platformX:-waitZ,exitTurn:-turn,
     line:{heading:site.heading+turn,world,angle:d=>railFrame(d)[2]}});
+  const act=line.act,ticket=createTicket(islandPlatforms);
+  line.ticket=ticket;
+  // Only successful boarding and alighting actions change this receipt.
+  // Calling a train, looking at the platform and a map jump do not count.
+  line.act=(x,z,y)=>{
+    const stop=line.read(x,z,y);
+    const pose=act(x,z,y);
+    if(pose!==false){
+      if(stop?.phase==='ready')ticket.board(stop.at);
+      if(stop?.phase==='arrived')ticket.exit(stop.at);
+    }
+    return pose;
+  };
+  return line;
 }

@@ -159,6 +159,8 @@ export function createEquipment(place,button,refresh,local){
     if(shutter){rollDoors.set(shutter.id,shutter.to);shutter=null;}
   }
   return {sync,reset,use,apply,update,quiet,
+    // A new paper ticket starts with an empty slot and an unlit gate.
+    clearSwitches(...keys){for(const k of keys)values.delete(k);},
     active(key){return !!values.get(key);},
     register(mesh){if(mesh.userData.channel||mesh.userData.motion)parts.add(mesh);},
     unregister(mesh){parts.delete(mesh);},
