@@ -5,6 +5,8 @@ import {visit,measured} from './mission-log.js';
 import {deckPath} from './deck-route.js';
 import {frameClock,light} from '../display.js';
 import {trail} from '../path-hud.js';
+import {labels,sequence,shortName} from './deck-screen.js';
+import {brief} from './deck-brief.js';
 
 // One visit borrows the suspended flight's renderer. The visitor and
 // flight share no controls; a panel only drives its own instrument.
@@ -16,8 +18,6 @@ const rooms={
   microgravity:{action:'微重力實驗',name:'微重力實驗艙',guide:'對照兩座實驗柱，觀察小球相對盒子的位移。',aim:'看向設備',target:deck.rack},
   observation:{action:'地球觀測實驗',name:'觀景艙',guide:'走近圓窗，沿著地球邊緣看弧度。',aim:'看向地球',target:deck.port}
 };
-const sequence=['hatch','air','microgravity','power','observation'];
-const shortName={hatch:'比較艙壓',air:'測二氧化碳',microgravity:'釋放雙球',power:'比較發電量',observation:'觀測地球'};
 const moves=[
   ['↑','w','前進'],['↓','s','後退'],['←','a','向左走'],['→','d','向右走'],
   ['↶','q','向左轉'],['↷','e','向右轉']
@@ -76,14 +76,14 @@ export function mountStationTour({viewport,view,onExit}){
   const pathHUD=trail(root,place);
   const floor=[deck.passage,deck.laboratory].map(([l,r,a,b])=>[[l,a],[r,a],[r,b],[l,b]]);
   const project=(u,v,w)=>projection.set(u,v,w).project(eye);
-  const labels={hatch:'艙壓表',air:'空氣處理機',microgravity:'雙球實驗',power:'配電盤',observation:'觀景窗'};
+  let board=null,revisit=null;
   const buttons=new Map(),pressed=new Map(),album=new Map();
   // Only two small previews live in a deck visit. The textual log may
   // outlive it, but no data URL, canvas or GL resource crosses the exit.
   const track=(extra=0)=>{
     let previews=0;
     for(const url of album.values())previews+=url.length*2+240*135*4;
-    view.lunar.record([cabin.scene,cabin.windows],previews+extra);
+    view.lunar.record([cabin.scene,cabin.windows],previews+extra+(board?256*484*4:0));
   };
   const camera={
     get:key=>album.get(key),
@@ -167,6 +167,37 @@ export function mountStationTour({viewport,view,onExit}){
     listen(el,'pointercancel',()=>armed=null);
     return el;
   }
+  function openBoard(){
+    if(board||!card.hidden||signal.aborted||pressed.size)return;
+    stop();
+    const active=station||sequence[0];
+    const goal=cabin?updatePosition():sequence.find(key=>!measured(key));
+    board=brief(root,{x,z,active,goal,walking:!!cabin,
+      close(){
+        board=null;
+        if(cabin)track();
+        focus();queue();
+      },
+      choose(key){
+        if(!cabin||station===key){
+          if(noHUD)setQuiet(false);
+          inspect(key);
+          return;
+        }
+        revisit=measured(key)?key:null;
+        priority=revisit?null:key;
+        if(noHUD)setQuiet(false);
+        queue();
+      }
+    });
+    if(cabin)track();
+  }
+  const openPlan=deliberate('deck-open',openBoard);
+  openPlan.textContent='任務板';
+  openPlan.setAttribute('aria-label','開啟艙內任務板');
+  openPlan.setAttribute('aria-haspopup','dialog');
+  openPlan.setAttribute('aria-keyshortcuts','B');
+  place.append(openPlan);
   const interact=deliberate('station-action',()=>inspect(station));
   const look=deliberate('station-aim',()=>{
     const [u,v,w]=rooms[station].target;
@@ -184,6 +215,7 @@ export function mountStationTour({viewport,view,onExit}){
   let priority=query.get('place')==='spaceport'?query.get('goal'):null;
   listen(root,'island-priority',event=>{
     if(!sequence.includes(event.detail))return;
+    revisit=null;
     priority=event.detail;
     if(!card.hidden)closeCard();
     if(noHUD)setQuiet(false);
@@ -204,7 +236,9 @@ export function mountStationTour({viewport,view,onExit}){
     // A run, rather than crossing a room boundary, earns a check mark.
     const pending=sequence.filter(id=>!measured(id));
     if(!pending.includes(priority))priority=null;
-    const goal=priority||pending[0];
+    if(revisit===task)revisit=null;
+    const goal=revisit||priority||pending[0];
+    cabin.screen?.update(task,goal,sequence.filter(measured));
     let hint=rooms[room].guide;
     if(goal){
       if(goal===task)hint='在這裡'+shortName[goal]+'，留下讀值。';
@@ -387,11 +421,12 @@ export function mountStationTour({viewport,view,onExit}){
   // Capture these keys before the suspended street walker consumes WASD.
   listen(viewport.closest('#viewer')||root,'keydown',e=>{
     if(!root.contains(e.target)&&!e.target.matches('#world,#scene-fullscreen'))return;
-    if(e.defaultPrevented||e.altKey||e.ctrlKey||e.metaKey)return;
+    if(board||e.defaultPrevented||e.altKey||e.ctrlKey||e.metaKey)return;
     const k=e.key.toLowerCase(),key=aliases[k]||k;
     if(k==='escape'){
       if(!e.repeat){if(!card.hidden)closeCard();else onExit();}
     }else if(!cabin||!card.hidden||e.target.closest('input,select,a'))return;
+    else if(k==='b'){if(!e.repeat)openBoard();}
     else if(k==='h'){if(!e.repeat)setQuiet(!noHUD);}
     else if(buttons.has(key)){if(!e.repeat)press(k,key);}
     else return;
@@ -401,19 +436,38 @@ export function mountStationTour({viewport,view,onExit}){
   listen(window,'island-display',queue);
   listen(window,'blur',stop);
   listen(document,'visibilitychange',()=>{stop();queue();});
+  // Mount the dialog on the completed click. Opening it on pointerup lets
+  // touch compatibility clicks land on the equipment under the fingertip.
+  let panelHit=false;
   listen(pan,'pointerdown',e=>{
+    panelHit=false;
     if(!cabin||!card.hidden||e.button!==0||drag)return;
-    drag={id:e.pointerId,x:e.clientX,y:e.clientY};
+    drag={id:e.pointerId,x:e.clientX,y:e.clientY,travel:0};
     armed=null;pan.setPointerCapture(e.pointerId);focus();
   });
   listen(pan,'pointermove',e=>{
     if(drag?.id!==e.pointerId)return;
+    drag.travel+=Math.hypot(e.clientX-drag.x,e.clientY-drag.y);
     yaw-=(e.clientX-drag.x)*.006;
     pitch=T.MathUtils.clamp(pitch-(e.clientY-drag.y)*.005,-1.24,1.24);
     drag.x=e.clientX;drag.y=e.clientY;queue();
   });
   for(const type of ['pointerup','pointercancel','lostpointercapture'])
-    listen(pan,type,e=>{if(e.pointerId===drag?.id){drag=null;queue();}});
+    listen(pan,type,e=>{
+      if(e.pointerId!==drag?.id)return;
+      const click=type==='pointerup'&&drag.travel<5&&!pressed.size&&cabin?.screen;
+      drag=null;queue();
+      if(click){
+        const r=pan.getBoundingClientRect();
+        panelHit=cabin.screen.hit(eye,2*(e.clientX-r.left)/r.width-1,1-2*(e.clientY-r.top)/r.height);
+      }
+    });
+
+  listen(pan,'click',()=>{
+    if(!panelHit)return;
+    panelHit=false;
+    openBoard();
+  });
 
   function releaseDeck(){
     observer?.disconnect();cancelAnimationFrame(raf);
@@ -425,7 +479,7 @@ export function mountStationTour({viewport,view,onExit}){
   }
   function destroy(){
     if(signal.aborted)return;
-    life.abort();cleanup?.();album.clear();releaseDeck();
+    life.abort();board?.();board=null;cleanup?.();album.clear();releaseDeck();
     root.remove();
   }
   function fallback(){
@@ -437,6 +491,7 @@ export function mountStationTour({viewport,view,onExit}){
     alternative.append(node('strong','','太空站｜文字備援'),
       node('p','','3D 暫無法顯示。從對接口沿主走廊前進就是觀景艙，右側是微重力實驗艙。你仍可在這裡操作五項設備。'),
       button('','地球觀測實驗',()=>inspect('observation')),
+      button('open-fallback-board','艙內任務板',openBoard),
       ...['hatch','air','power'].map(key=>button('',rooms[key].action,()=>inspect(key))),
       button('','微重力實驗',()=>inspect('microgravity')));
     root.append(alternative);focus();return destroy;

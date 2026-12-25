@@ -3,6 +3,7 @@
 // All three bays share shell and trim batches, a sign atlas, and the
 // flight's original sky, renderer and solar wing buffers.
 import {deckPlan} from './deck-route.js';
+import {installScreen} from './deck-screen.js';
 import * as T from '../../vendor/three.module.js';
 import {studio} from '../architecture/studio.js';
 import {duringBuild,disposeBlock} from '../architecture/resources.js';
@@ -349,7 +350,15 @@ function build(s){
       box(steel,0,1.55,-.056,w+.014,3.12,.107);
       box(rail,0,1.568,.006,w-.087,1.755,.052);
       if(kind==='power'||kind==='scrubber')systems(kind);
-      else if(kind==='cargo'){
+      else if(kind==='board'){
+        const {w,h,position:[,y]}=deckPlan.console;
+        box(alloy,0,y,.068,w+.139,h+.134,.084);
+        box(black,0,y,.129,w+.098,h+.093,.089);
+        for(const k of [-1,1])for(const j of [-1,1])
+          box(steel,(w/2+.025)*k,y+(h/2+.02)*j,.175,.019,.019,.004);
+        box(route,-.64,.995,.121,.235,.024,.016);
+        for(let i=0;i<5;i++)box(i===0?mint:steel,.442+.062*i,.995,.121,.038,.024,.018);
+      }else if(kind==='cargo'){
         for(const k of [-1,1]){
           baggage(k*w*.221,1.873,.055,w*.431,.762);
           drawer(k*w*.221,1.152,.046,w*.431,.515);
@@ -400,7 +409,7 @@ function build(s){
         const join=k===1||k===2;
         onWall(1.977*side,center,-side*pi/2,()=>{
           if(k===0){
-            for(const i of [-1,1])onWall(i*length/4,0,0,()=>bay(length/2,i===side?'port':'air'));
+            for(const i of [-1,1])onWall(i*length/4,0,0,()=>bay(length/2,i===side?'port':side===-1?'board':'air'));
           }else if(k===1)bay(length,'scrubber');
           else if(k===4&&side===1)bay(length,'power');
           else bay(length,side>0?(k===3?'cargo':'air'):(join?(k===1?'air':'port'):k===3?'locker':'port'));
@@ -765,6 +774,7 @@ export function stationInterior(wings){
     }else m.name='Navigation and experiment labels';
     cabin.add(m);
   }
+  const screen=installScreen(cabin);
   const beads=[];
   const cylinder=new T.CylinderGeometry(.181,.181,1.031,28,1,true);
   const ball=new T.SphereGeometry(.091,24,16);
@@ -840,5 +850,5 @@ export function stationInterior(wings){
     panel?.removeFromParent();
     disposeBlock(windows);disposeBlock(cabin);
   }
-  return {scene,windows,cabin,meter,release,reading,dispose};
+  return {scene,windows,cabin,screen,meter,release,reading,dispose};
 }

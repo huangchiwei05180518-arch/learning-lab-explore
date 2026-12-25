@@ -163,4 +163,91 @@ export default `/* Included with the visitor deck, never with the island or laun
 @media(max-width:740px),(max-height:480px){
   .station-tour{--gap:8px}
 }
+/* The existing map is the way into the board. No additional HUD row. */
+.station-tour .station-place.trail-panel .trail-map{
+  width:48px;height:44px;top:calc(50% - 11px);left:10px;border:0
+}
+.station-tour .station-place.trail-panel{min-height:76px;padding-left:71px}
+.station-tour .deck-open{
+  position:absolute;left:6px;top:50%;transform:translateY(-50%);width:56px;height:68px;
+  display:flex;align-items:end;justify-content:center;padding:0 0 3px;
+  background:transparent;font-size:12px;letter-spacing:.03em;border-color:#7deedc85
+}
+.station-tour .deck-open:hover{background:#52a4b620}
+.station-tour .deck-open:active{background:#52a4b64d}
+.station-tour [data-end] .deck-open{height:46px;align-items:center;padding:0}
+.station-tour .deck-brief{
+  --edge:#40637b;--gold:#ffda86;--sea:#8df3de;
+  position:fixed;inset:0;margin:auto;box-sizing:border-box;padding:0;
+  pointer-events:auto;color:#ecf8ff;background:#091c2d;
+  width:min(660px,100dvw - 22px);max-width:none;max-height:calc(100dvh - 18px);
+  border:1px solid var(--edge);border-radius:16px;overflow:auto;
+  font:550 14px/1.42 system-ui,sans-serif;box-shadow:0 15px 65px #020b17b3
+}
+.deck-brief::backdrop{background:#04172592}
+.deck-brief header{display:flex;align-items:center;gap:12px;background:#17384d;padding:6px 10px 6px 15px}
+.deck-brief header strong{font-size:17px;letter-spacing:.06em}
+.deck-brief header span{color:var(--sea);font-variant-numeric:tabular-nums}
+.deck-brief button{
+  min-height:44px;min-width:44px;background:#102e44;color:#ecf8ff;font:inherit;
+  border:1px solid var(--edge);border-radius:9px;cursor:pointer;touch-action:manipulation
+}
+.deck-brief header button{margin-left:auto;padding:0 12px}
+.deck-brief :is(button,input):focus-visible{outline:2px solid #fff0a5;outline-offset:-3px}
+.deck-brief .db-body{display:grid;grid-template-columns:minmax(0,1.02fr) minmax(0,1fr);gap:14px;padding:12px}
+.deck-brief .db-stops{align-self:center;display:grid;grid-template-columns:34% minmax(0,1fr);align-items:center;gap:4px}
+#viewer .deck-brief .db-stops canvas{
+  display:block;position:static;inset:auto;transform:none;margin:0;pointer-events:none;
+  border:0;width:100%;height:auto;max-height:240px;object-fit:contain
+}
+.deck-brief .db-list{display:grid;gap:5px}
+.deck-brief .db-list button{display:flex;align-items:center;gap:6px;padding:4px 8px;font-size:14px}
+.deck-brief .db-list button span{display:grid;place-items:center;width:21px;height:21px;background:#a3c5db;color:#071e2a;border-radius:50%;font-size:13px}
+.deck-brief .db-list button strong{white-space:nowrap}
+.deck-brief .db-list small{margin-left:auto;font-weight:500;color:#b6cede;font-size:12px;white-space:nowrap}
+.deck-brief .db-list button[data-done] span{background:var(--sea)}
+.deck-brief .db-list button[data-done] small{color:var(--sea)}
+.deck-brief .db-list button[aria-pressed=true]{border-color:var(--gold);background:#42372a;color:var(--gold)}
+.deck-brief .db-list button[aria-pressed=true] span{background:var(--gold)}
+.deck-brief .db-info{display:flex;flex-direction:column;gap:7px;justify-content:center;min-width:0}
+.deck-brief .db-where{color:var(--gold);font-size:15px}
+.deck-brief p{margin:0}
+.deck-brief .db-rule{color:#e8f7fd}
+.deck-brief .db-log{
+  flex:auto;display:flex;flex-direction:column;justify-content:safe center;
+  max-height:152px;overflow:auto;background:#122c40;border:1px solid #26455c;
+  border-radius:8px;color:#cfe6f3;padding:7px 10px;font-size:13px;overscroll-behavior:contain
+}
+.deck-brief .db-log b{color:var(--sea);margin-right:3px}
+.deck-brief .db-log p+p{margin-top:6px;padding-top:6px;border-top:1px dashed var(--edge)}
+.deck-brief input{
+  box-sizing:border-box;min-height:44px;width:100%;padding:3px 9px;background:#0a2336;
+  color:white;font:500 16px system-ui;border:1px solid var(--edge);border-radius:8px
+}
+.deck-brief input::placeholder{font-size:13px;color:#afc9da}
+.deck-brief .db-go{background:var(--sea);border-color:transparent;color:#0a2633;font-weight:760}
+@media(max-width:559px) and (min-height:451px){
+  .deck-brief .db-body{grid-template-columns:1fr;gap:9px;padding:9px}
+  .deck-brief .db-stops{grid-template-columns:minmax(75px,35%) minmax(0,1fr)}
+  .deck-brief .db-info{gap:5px}
+  .deck-brief .db-log{max-height:clamp(59px,100dvh - 496px,142px)}
+}
+@media(max-width:365px),(max-height:450px){
+  .station-tour .deck-brief{width:min(660px,100dvw - 12px);max-height:calc(100dvh - 10px);font-size:13px}
+  .deck-brief header{padding:2px 6px 2px 10px;gap:7px}
+  .deck-brief header strong{font-size:15px}
+  .deck-brief .db-body{gap:7px;padding:6px}
+  .deck-brief .db-list{gap:3px}
+  .deck-brief .db-list button{font-size:13px;padding:3px 5px;gap:5px}
+  .deck-brief .db-info{gap:4px}
+  .deck-brief .db-where{font-size:14px}
+  .deck-brief .db-log{max-height:clamp(65px,100dvh - 222px,142px);padding:4px 7px;line-height:1.35}
+  .deck-brief .db-log p+p{margin-top:3px;padding-top:3px}
+  .deck-brief[data-point=air] .db-log,.deck-brief[data-point=observation] .db-log{
+    max-height:clamp(62px,100dvh - 244px,142px)
+  }
+}
+@media(max-width:519px) and (max-height:450px){
+  .deck-brief .db-body{grid-template-columns:1fr}
+}
 `;

@@ -1,4 +1,6 @@
 export const deckPlan={
+  // The first left-hand service bay between the entrance arches.
+  console:{position:[-1.798,1.66,2.0825],w:1.588,h:1.191},
   eye:1.55,entry:[0,3.6],rack:[6.607,1.665,-1.35],port:[0,1.55,-13.76],
   passage:[-1.58,1.58,-11.9,4.65],laboratory:[1.35,5.1,-2.72,.72],
   observationAt:-8.1,experimentAt:3.15,

@@ -9,6 +9,12 @@ export function visit(id,name){
 // A visit alone is not evidence that the instrument has been used.
 export function measured(id){return !!missions.get(id)?.runs.length;}
 
+// The status board receives display strings only. Looking at the board
+// must never create a visit or mutate the retained equipment settings.
+export function readings(id){
+  return missions.get(id)?.runs.map(({setup,summary})=>({setup,summary}))??[];
+}
+
 export function session(id,name,defaults){
   visit(id,name);
   const test=missions.get(id);
