@@ -28,7 +28,14 @@ export function plinth(s,frame){
 }
 export function theatre(s,frame){
   const {puppets,project,stage}=s.shadow;
-  s.actor(frame,puppets,project);
+  // Readable from the normal front and side positions. The middle
+  // caption belongs to the moving actor, never a fixed spot on the rail.
+  s.actor(frame,scene=>{
+    puppets(scene);
+    scene.part({silhouette:'puppet',localGeometry:true},()=>{
+      scene.sign('影偶',-.166,-1.008,.031,1.194,.491,-.395,'#502337','#ffe8a6');
+    });
+  },project);
   stage(s,false);
   for(const dir of [-1,1]){
     s.box(0x421827,dir*2.595,2.091,-8.282,.104,4.037,.103);
@@ -36,9 +43,11 @@ export function theatre(s,frame){
     s.box(bronze,dir*2.39,.591,-6.39,.033,.02,3.88);
   }
   s.sign('皮影小試驗',0,4.321,-8.202,2.111,.388,0,'#462233');
-  for(const [z,text] of [[-4.894,'燈'],[-6.436,'影偶'],[-8.008,'幕']])
-    s.sign(text,-2.503,.363,z,text==='影偶'?.84:.446,.365,-Math.PI/2,'#502337','#ffe8a6');
-  s.sign('燈',-1.251,.36,-4.427,.333,.336,0,'#ffd19c','#4c2234');
+  for(const yaw of [.313,-1.875]){
+    s.sign('燈',-1.253+.136*Math.sin(yaw),1.478,-4.72+.136*Math.cos(yaw),.362,.312,yaw,'#ffd19c','#4c2234');
+  }
+  s.tube(bronze,[.226,3.124,-8.181],[.226,3.763,-8.181],.039);
+  s.sign('幕',.208,3.143,-8.104,.669,.502,-.518,'#502337','#ffe8a6');
 }
 export function sugarPress(s,frame,{pressFrame,pressOutputs}){
   const base=.593;

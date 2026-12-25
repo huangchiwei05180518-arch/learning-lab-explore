@@ -96,6 +96,7 @@ export function galleryDevice(p){
 
 const views=[
   [[0,-1.62,0],.621],
+  [frames.get('puppet').views[0],.424],
   [puppetSide,.683],
   [frames.get('rollers').views[0],.721]
 ];
