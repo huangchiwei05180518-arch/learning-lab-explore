@@ -13,7 +13,7 @@
 
 ## 複驗
 
-用 Node 22 以上執行 `node checks/island/sign-faces.mjs`。兩種圖集各驗完整面與近切面，驗證背面無顏色、無遮蔽，前後幾何繪製順序不影響正面。
+用 Node 22 以上執行 `node checks/island/sign-faces.mjs`。兩種圖集各驗完整面與近切面，驗證背面無顏色、無遮蔽，前後幾何繪製順序不影響正面。再執行 `node checks/island/sign-clearance.mjs`，從書店與街道各抽查商場門牌的中心和邊緣，核對雨棚沒有切掉出入口的箭頭與文字。
 
 在有 Python Playwright 及 Chromium 的環境，從專案根目錄執行以下指令。可另加 `--url` 指到正式站及 `--source` 指定頁尾原始碼版本。加 `--software` 驗證關閉 WebGL 的情況。
 

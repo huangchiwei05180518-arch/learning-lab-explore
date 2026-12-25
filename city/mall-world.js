@@ -50,13 +50,17 @@ function facade(s){
         sign('島 嶼 商 場',x,3.204,38.283,2.842,.448,0,'#185c54');
         // Use the street face for the building name and the interior
         // edge for the exit. Both plates share the existing doorway.
-        box(ink,x,2.392,38.271,1.675,.342,.095);
-        sign('購物中心',x,2.392,38.33,1.562,.283,0,'#185c54');
+        // Fit the outer name below the canopy instead of through it.
+        box(ink,x,2.301,38.271,1.675,.31,.095);
+        sign('購物中心',x,2.297,38.33,1.503,.272,0,'#185c54');
         for(const a of [-1,1])tube(gold,[x+a*1.523,3.008,38.302],[x+a*1.523,3.407,38.302],.037);
       });
-      box(ink,x,2.396,front-.183,1.72,.337,.071);
-      sign('出口 ↑',x,2.396,front-.228,1.063,.286,Math.PI,'#185c54');
-      for(const a of [-1,1])box(gold,x+a*.677,2.396,front-.225,.163,.026,.024);
+      // Front edge of the canopy is at front − .232. The indoor face
+      // and both gold inlays must project past it, including the arrow.
+      const board=front-.286;
+      box(ink,x,2.396,board+.053,1.72,.337,.087);
+      sign('出口 ↑',x,2.396,board,1.063,.286,Math.PI,'#185c54');
+      for(const a of [-1,1])box(gold,x+a*.677,2.396,board+.004,.163,.026,.024);
     }else if(id==='cinema'){
       box(0xf5bd67,x,2.469,front+.795,w-.489,.16,1.663);
       s.part({streetSign:true},()=>{
