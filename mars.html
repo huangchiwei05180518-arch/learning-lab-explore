@@ -10,12 +10,12 @@
   <link rel="stylesheet" href="article-reading-theme.css?v=11">
   <link rel="stylesheet" href="reader-rail-pilot.css">
   <script src="search-hit-reveal.js?v=2" defer></script>
-  <script src="article-resume-index.js" defer></script>
+  <script src="article-resume-index.js?v=diagram-1" defer></script>
   <script src="reading-progress.js?v=4" defer></script>
-  <script src="article-flow.js?v=9" defer></script>
-  <script src="reader-rail-pilot.js" defer></script>
-  <script src="knowledge-card-data.js" defer></script>
-  <script src="content-route-data.js" defer></script><script src="article-card-return.js?v=4" defer></script>
+  <script src="article-flow.js?v=diagram-1" defer></script>
+  <script src="reader-rail-pilot.js?v=diagram-1" defer></script>
+
+
 <style>
   /* Keep original NASA images and their fallback messages in the same reserved frame. */
   .mars-story .mars-photo-slot{position:relative;width:100%;min-width:0}
@@ -24,16 +24,18 @@
   .mars-cover .mars-photo-slot{aspect-ratio:1}
   .mars-detail .mars-photo-slot{aspect-ratio:502/426}
   .mars-photo-slot>[data-image-fallback]:not([hidden]){position:absolute;inset:0;display:grid;place-items:center;box-sizing:border-box;margin:0;padding:1rem;text-align:center;color:#f2eee6;background:#1b2332;border-radius:.7rem}
-</style><link rel="stylesheet" href="mars-editorial-board.css"></head>
-<body class="continuous-article mars-editorial" data-reading-mode="scroll" data-article-layout>
+</style><link rel="stylesheet" href="mars-editorial-board.css">  <link rel="stylesheet" href="diagram-reader.css?v=1">
+  <script src="diagram-reader.js?v=1" defer></script>
+</head>
+<body class="continuous-article mars-editorial diagram-edition" data-reading-mode="scroll" data-article-layout>
   <header class="article-header">
     <a class="article-brand" href="index.html">互動知識實驗室</a>
-    <nav aria-label="文章導覽">
+    <nav aria-label="圖解導覽">
       <span data-article-context><a href="galaxy.html#solar-mars">回太陽系看火星</a></span>
-      <a href="#article-toc" data-article-toc-jump>跳至文章目錄</a>
+      <a href="#sources" data-diagram-sources>圖片與來源</a>
     </nav>
   </header>
-  <main class="article-flow mars-story">
+  <main class="article-flow mars-story" id="diagram">
     <!-- article-classification:start --><nav class="article-classification" aria-label="文章分類" data-reading-article="mars.html">
       <a href="universe.html">宇宙</a> <span aria-hidden="true">›</span> <a href="series-mars.html">火星專題</a>
     </nav><!-- article-classification:end -->
@@ -42,7 +44,7 @@
       <p>從遠處看，火星偏紅。把維京號拍到的火星放大，中央偏下卻有一帶暗灰色，和四周偏淺的黃褐色形成對照。紅色從哪裡來，又是怎麼散布到那麼廣的地方？</p>
       <a class="mars-geology-jump" href="#wind">看深色痕跡怎麼出現 ↓</a></div>
       <figure class="mars-cover">
-        <div class="mars-photo-slot"><a href="assets/mars-viking-mosaic.jpg"><img src="assets/mars-viking-mosaic.jpg" alt="黑色背景前的火星圓盤，大部分表面呈黃褐色，中央偏下橫過一帶較暗的灰色地形。" width="1100" height="1100" data-article-cover="photo"></a>
+        <div class="mars-photo-slot"><a href="assets/mars-viking-mosaic.jpg"><img srcset="city/orrery/plates/mars-viking-mosaic.webp 1x" src="assets/mars-viking-mosaic.jpg" alt="黑色背景前的火星圓盤，大部分表面呈黃褐色，中央偏下橫過一帶較暗的灰色地形。" width="1100" height="1100" data-article-cover="photo"></a>
         <p data-image-fallback hidden>火星拼接圖可在下方的 NASA 來源查看。</p></div>
         <figcaption>約 100 張維京號火星軌道器影像的拼接圖，原始影像拍攝於 1980 年。<a href="https://science.nasa.gov/resource/mosaic-of-mars/" data-cover-credit="NASA／JPL-Caltech／USGS">NASA／JPL-Caltech／USGS</a> · <a href="https://www.nasa.gov/nasa-brand-center/images-and-media/" data-cover-license>影像使用說明</a></figcaption>
       </figure>
@@ -73,7 +75,7 @@
       <h2>風把細塵帶到哪裡？</h2>
       <p>風可以把細塵揚起，讓它隨氣流移動，再落到別處。火星的塵旋風是捲起細塵的旋轉氣流。有時它移走原來覆蓋地表的薄塵，露出較暗的下層，沿著移動方向留下一道深色痕跡。</p>
       <figure class="mars-detail">
-        <div class="mars-photo-slot"><a href="assets/mars-dust-devil.jpg"><img src="assets/mars-dust-devil.jpg" alt="從軌道俯視火星地表，中央有淺色塵柱，右下方拖出一條深色痕跡。" width="502" height="426" loading="lazy"></a>
+        <div class="mars-photo-slot"><a href="assets/mars-dust-devil.jpg"><img srcset="city/orrery/plates/mars-dust-devil.webp 1x" src="assets/mars-dust-devil.jpg" alt="從軌道俯視火星地表，中央有淺色塵柱，右下方拖出一條深色痕跡。" width="502" height="426" loading="lazy"></a>
         <p data-image-fallback hidden>塵旋風影像可在下方的 NASA 來源查看。</p></div>
         <figcaption>看中央的淺色塵柱，以及它經過後留下、向右下方延伸的深色痕跡。2009 年火星勘測軌道器 HiRISE 影像。<a href="https://science.nasa.gov/resource/martian-dust-devil-with-track-and-shadow/">NASA／JPL-Caltech／亞利桑那大學</a> · <a href="https://www.jpl.nasa.gov/jpl-image-use-policy/">影像使用說明</a></figcaption>
       </figure>
@@ -122,7 +124,7 @@
       <!-- article-more:start --><aside class="article-more" id="article-more" aria-label="延伸閱讀">
         <a class="article-series-all" href="series-mars.html">看全部火星文章</a>
       </aside><!-- article-more:end -->
-      <div class="article-toc-return"><a href="#article-toc">回到文章目錄</a></div>
+      <div class="article-toc-return"><a href="#diagram">回到圖解開頭</a></div>
     </footer>
   </main>
 </body>

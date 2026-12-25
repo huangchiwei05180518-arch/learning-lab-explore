@@ -1,4 +1,4 @@
-"""Exercise the actual article controls. Only fault cases intercept an image."""
+"""Exercise the actual diagram and search controls. Only fault cases intercept an image."""
 from contextlib import nullcontext
 from pathlib import Path
 from urllib.parse import urljoin, urlencode
@@ -7,7 +7,7 @@ from browser import server, sync_playwright, settle
 
 DIALOG='dialog.pilot-image-dialog[open]'
 PANE=DIALOG+' .pilot-image-viewport'
-FRAME='figure .pilot-media-frame'
+FRAME='#diagram [data-board-zoom]'
 METRICS="""d=>{
  const v=d.querySelector('.pilot-image-viewport'),g=v.firstElementChild;
  const r=v.getBoundingClientRect(), a=d.getBoundingClientRect(),b=g.getBoundingClientRect();
@@ -41,11 +41,9 @@ def verify(browser,url,w,out,extra):
     def go(file):
         p.goto(urljoin(url,file),wait_until='domcontentloaded')
         p.locator('dialog.pilot-image-dialog').wait_for(state='attached')
-        if file in {'human-circulation.html','ecosystem-estuary-story.html'}:
-            p.wait_for_load_state('load')
-            folded=p.locator('details:is(#circulation-reading,#estuary-original):not([open])>summary')
-            if folded.count():press(folded)
+        p.wait_for_load_state('load')
     def press(el):
+        el.wait_for()
         if small:el.tap()
         else:el.press('Enter')
     def click(text):
@@ -66,9 +64,9 @@ def verify(browser,url,w,out,extra):
             assert info['imageInside'] and info['fit']=='符合視窗' and info['bottomGap']<18
             assert max(info['overflow'])<=1 and info['scroll']==[0,0]
         return info
-    def test(file,label,selector=':has(img)'):
+    def test(file,label,selector=''):
         go(file)
-        button=p.locator(FRAME+selector+'>button.pilot-zoom:visible').first
+        button=p.locator(FRAME+selector+':visible').first
         button.wait_for()
         button.evaluate("e=>e.scrollIntoView({block:'center',behavior:'instant'})")
         settle(p)
@@ -94,7 +92,7 @@ def verify(browser,url,w,out,extra):
         if small:click('關閉放大')
         else:p.keyboard.press('Escape')
         d.wait_for(state='hidden');settle(p)
-        p.wait_for_function("document.activeElement?.matches('.pilot-zoom')",timeout=4500)
+        p.wait_for_function("document.activeElement?.matches('[data-board-zoom]')",timeout=4500)
         if label=='moon':
             report['articleScroll']=[scroll,p.evaluate('scrollY')]
             assert abs(scroll-p.evaluate('scrollY'))<3
@@ -117,39 +115,38 @@ def verify(browser,url,w,out,extra):
         test('moon-research.html','moon')
         test('quantum-double-slit.html','slit')
         test('ecosystem-forest-story-scroll.html','leaf')
-        test('ecosystem-estuary-story.html','portrait',':has(img[src$="eco-mudflat-crab.webp"])')
+        test('ecosystem-estuary-story.html','portrait','[href$="eco-mudflat-crab.webp"]')
         if extra:
-            test('ecosystem-alpine-story.html','svg',':has(>svg)')
+            test('ecosystem-estuary-story.html','svg',':is(svg)')
             test('human-circulation.html','human')
         t=fail('earth-moon.jpg')
         go('moon-research.html')
-        button=p.locator(FRAME+':has(img[src$="earth-moon-article.webp"]) .pilot-zoom').first
+        button=p.locator(FRAME+'[href$="earth-moon.jpg"]').first
         press(button)
         message('error-large',d.locator('.pilot-photo-error'),'大圖暫時無法載入',t)
         click('重新載入');snap('recovered');click('關閉放大')
         if extra:
-            t=fail('research-soil.jpg')
+            t=fail('diagram-thumbs/research-soil.webp')
             go('moon-research.html')
             figure=p.locator('figure:has(img[src$="research-soil.jpg"])').first
             figure.scroll_into_view_if_needed()
             message('soil',figure.locator('[data-image-fallback]'),'無法載入',t)
-            t=fail('human/red-blood-cells.webp')
-            go('human-circulation.html')
-            figure=p.locator('figure:has(img[src$="red-blood-cells.webp"])').first
-            figure.scroll_into_view_if_needed()
-            message('article',figure.locator('.micrograph-retry'),'載入失敗',t)
-            press(figure.locator('button.pilot-zoom'))
-            snap('human-retry')
-            click('關閉放大')
-            t=fail('forest-quercus-glauca-preview.webp')
-            go('ecosystem-forest-story-scroll.html')
-            figure=p.locator('figure:has(img[src$="forest-quercus-glauca-preview.webp"])').first
-            figure.scroll_into_view_if_needed()
-            message('leaf-error',figure.locator('.pilot-photo-error'),'圖片暫時無法載入',t)
-            press(figure.get_by_role('button',name='重新載入'))
-            figure.locator('.pilot-photo-error').wait_for(state='hidden')
-            figure.locator('.pilot-media-frame img').wait_for()
-            save('article-retry')
+            for label,file,asset,selector,status in [
+                ('blood','human-circulation.html','diagram-thumbs/red-blood-cells.webp','#sem-photo','.mag-photo-status'),
+                ('leaf','ecosystem-forest-story-scroll.html','diagram-thumbs/forest-quercus-glauca-preview.webp','#fm-photo','.fm-photo-status'),
+                ('board','quantum-double-slit.html','diagram-thumbs/quantum-tonomura.webp','.ql-article-cover img','#diagram .pilot-photo-error')
+            ]:
+                t=fail(asset)
+                go(file)
+                image=p.locator(selector)
+                image.scroll_into_view_if_needed()
+                message(label+'-error',p.locator(status).first,'無法載入',t)
+                retry=p.locator('#diagram .pilot-photo-error:visible').get_by_role('button',name='重新載入')
+                press(retry)
+                retry.wait_for(state='hidden')
+                assert image.evaluate('e=>e.complete&&e.naturalWidth>0')
+                image.scroll_into_view_if_needed()
+                save(label+'-retry')
             t=urljoin(url,'city/ribbon.webp')
             p.route(t,lambda route:route.abort('failed'))
             p.goto(urljoin(url,'articles.html?'+urlencode({'q':'連續的邊'})),wait_until='domcontentloaded')

@@ -10,24 +10,26 @@
   <link rel="stylesheet" href="article-reading-theme.css?v=11">
   <link rel="stylesheet" href="reader-rail-pilot.css">
   <script src="search-hit-reveal.js?v=2" defer></script>
-  <script src="article-resume-index.js" defer></script>
+  <script src="article-resume-index.js?v=diagram-1" defer></script>
   <script src="reading-progress.js?v=4" defer></script>
-  <script src="amplitude-editorial-board.js" defer></script>
-  <script src="article-flow.js?v=9" defer></script>
-  <script src="reader-rail-pilot.js" defer></script>
-  <script src="knowledge-card-data.js" defer></script>
-  <script src="content-route-data.js" defer></script><script src="article-card-return.js?v=quantum-reader-return-1" defer></script>
+  <script src="amplitude-editorial-board.js?v=diagram-1" defer></script>
+  <script src="article-flow.js?v=diagram-1" defer></script>
+  <script src="reader-rail-pilot.js?v=diagram-1" defer></script>
+
+
   <link rel="stylesheet" href="amplitude-editorial-board.css">
+  <link rel="stylesheet" href="diagram-reader.css?v=1">
+  <script src="diagram-reader.js?v=1" defer></script>
 </head>
-<body class="continuous-article reader-rail-pilot amp-editorial" data-reading-mode="scroll" data-article-layout>
+<body class="continuous-article reader-rail-pilot amp-editorial diagram-edition" data-reading-mode="scroll" data-article-layout>
   <header class="article-header">
     <a class="article-brand" href="index.html">互動知識實驗室</a>
-    <nav aria-label="文章導覽">
+    <nav aria-label="圖解導覽">
       <span data-article-context><a href="quantum-interference.html#concept-amplitude">回機率振幅知識圖</a></span>
-      <a href="#article-toc" data-article-toc-jump>跳至文章目錄</a>
+      <a href="#sources" data-diagram-sources>圖片與來源</a>
     </nav>
   </header>
-  <main class="ql-main ql-reader article-flow">
+  <main class="ql-main ql-reader article-flow" id="diagram">
     <!-- article-classification:start --><nav class="article-classification" aria-label="文章分類" data-reading-article="quantum-probability-amplitude.html">
       <a href="articles.html?topic=physics">物理</a> <span aria-hidden="true">›</span> <a href="series-quantum.html">量子力學專題</a>
     </nav><!-- article-classification:end -->
@@ -39,16 +41,16 @@
         <figcaption>原創圖解・非實拍。兩個等長反向的振幅相加，可用來解釋理想暗帶。</figcaption>
       </figure>
       <a class="amp-jump" href="#amp-board-title">先猜計算順序 ↓</a>
-      <p>在<a href="quantum-double-slit.html#compare">上一篇的實驗影像</a>，亮帶旁的暗帶落點較少。在理想<a href="eco-cards.html#quantum-interference" data-term-anchor="double-slit-interference">雙縫干涉</a>模型裡，固定看暗帶的一個偵測格，單開左縫或右縫都可能測到電子。兩條縫一起開，那格為什麼反而更少落點？接下來只看這一格，算出兩條路徑怎麼改變偵測機率。</p>
-      <div class="ql-reading-actions"><a href="quantum-double-slit.html#compare" rel="prev">回上篇比較單縫與雙縫</a></div>
+      <p>在<a href="quantum-double-slit.html#diagram">上一篇的實驗影像</a>，亮帶旁的暗帶落點較少。在理想<a href="eco-cards.html#quantum-interference" data-term-anchor="double-slit-interference">雙縫干涉</a>模型裡，固定看暗帶的一個偵測格，單開左縫或右縫都可能測到電子。兩條縫一起開，那格為什麼反而更少落點？接下來只看這一格，算出兩條路徑怎麼改變偵測機率。</p>
+      <div class="ql-reading-actions"><a href="quantum-double-slit.html#diagram" rel="prev">回上篇比較單縫與雙縫</a></div>
     </section>
-    <div class="amp-board" aria-labelledby="amp-board-title">
+    <div class="amp-board" aria-labelledby="amp-board-title" id="add-then-square">
       <p class="amp-eyebrow">同一偵測格 · 比較兩個條件</p>
       <h2 id="amp-board-title">振幅與機率，不能混著加</h2>
       <p>看的是同一格、兩支等長反向振幅。先猜：如果裝置留下完整的路徑標記，這個位置還會完全相消嗎？</p>
       <div class="amp-grid">
         <div class="amp-figure">
-          <fieldset class="amp-controls"><legend>比較路徑資訊</legend>
+          <fieldset class="amp-controls" id="compare-path-markers"><legend>比較路徑資訊</legend>
             <button type="button" disabled data-amp-choice="indistinguishable" aria-pressed="false">無法區分路徑</button>
             <button type="button" disabled data-amp-choice="marked" aria-pressed="false">完整路徑標記</button>
           </fieldset>
@@ -59,7 +61,7 @@
             <div class="amp-outcome" data-amp-outcome>理想相消</div>
           </div>
           <p class="amp-result" role="status" aria-live="polite" data-amp-result>選一個條件，再比對計算的順序。</p>
-          <p class="amp-note">箭頭表示振幅的相位，不是電子飛行方向。步驟示意，不是裝置量測結果。</p>
+          <p id="phase" class="amp-note">箭頭表示振幅的相位，不是電子飛行方向。步驟示意，不是裝置量測結果。</p>
         </div>
         <div class="amp-guide">
           <p class="amp-eyebrow">看清楚兩個量</p>
@@ -67,64 +69,22 @@
             <dt>機率振幅</dt><dd>箭頭有長度和方向。同一個不可區分結果的貢獻，先合成箭頭。</dd>
             <dt>偵測機率</dt><dd>由振幅長度的平方取得。不同且可區分的結果，機率才各自計算後相加。</dd>
           </dl>
-          <p class="amp-note">完整標記與部分標記不同；這裡只比較原教材的兩個理想條件，不把它當成所有裝置的結果。</p>
-          <a class="amp-primary" href="#add-then-square">展開原箭頭圖與完整推理</a>
-          <p><a href="quantum.html#experiment" data-article-experiment>去原模擬比較落點</a> · <a href="#compare-path-markers">看原路徑標記解說</a></p>
+          <p class="amp-note">完整標記與部分標記不同；這裡只比較兩個理想條件，不把它當成所有裝置的結果。</p>
+          <a class="amp-primary" href="#add-then-square">查看振幅圖</a>
+          <p><a href="quantum.html#experiment" data-article-experiment>去模擬比較落點</a> · <a href="#sources">查看路徑標記依據</a></p>
           <p class="amp-note">原理來源：<a href="https://www.feynmanlectures.caltech.edu/III_01.html">Feynman Lectures III 第 1 章</a>、<a href="https://www.feynmanlectures.caltech.edu/III_03.html">第 3 章</a>；<a href="#sources">完整來源</a>。</p>
         </div>
       </div>
     </div>
-    <details id="amp-reading" open><summary>展開原教材・完整計算、原圖與來源</summary>
-    <div data-article-toc-sidebar>
-      <details class="article-toc" id="article-toc">
-        <summary>文章目錄 <span class="toc-position">4 節</span></summary>
-        <nav aria-label="文章目錄">
-          <p class="article-toc-heading" aria-hidden="true">文章目錄</p>
-          <ol>
-            <li><a href="#phase">箭頭的長度與相位</a></li>
-            <li><a href="#add-then-square">先合成，再算機率</a></li>
-            <li><a href="#compare-path-markers">用路徑標記檢查</a></li>
-            <li><a href="#sources">資料來源</a></li>
-          </ol>
-        </nav>
-      </details>
-    </div>
-    <section class="story-section" id="phase">
-      <h2 tabindex="-1">箭頭的長度是大小，方向是相位</h2>
-      <p><strong>機率振幅</strong>是用來計算偵測結果的複數。可以用平面上的箭頭表示它，箭頭的長度是振幅的大小，方向角是相位。若只有一支振幅 <var>A</var>，那個結果的機率是 |<var>A</var>|²，也就是長度的平方。這是波恩規則在單一偵測結果上的用法。</p>
-      <p>單一路徑的箭頭怎麼轉，長度都一樣，對應的機率也相同。同一結果有兩個能干涉的貢獻時，兩支箭頭的<strong>相對方向</strong>就會決定合成後有多長。兩箭頭的方向角之差稱為<strong>相位差</strong>。</p>
-    </section>
-    <section class="story-section" id="add-then-square">
-      <h2 tabindex="-1">兩條路徑在同一格先合成振幅</h2>
-      <p>回到暗帶裡的那一格。在雙縫都開、裝置沒有留下可區分的路徑資訊，而且相位差穩定的理想情況下，左縫和右縫通往同一偵測結果的振幅可以相加。假設左縫貢獻一支向右的箭頭 <var>A</var> = ¼，右縫貢獻一支等長向左的箭頭 <var>B</var> = −¼。這兩個數是用來計算的示意值。</p>
-      <figure class="ql-article-cover">
-        <img src="assets/quantum-amplitude-cancellation.png" alt="振幅 A 從起點向右，振幅 B 從 A 的箭頭端點向左回到起點。兩箭頭等長，合成振幅為零。" width="1240" height="440" loading="lazy">
-        <figcaption>本站自繪。兩支箭頭稍上下錯開以便辨認，虛線連出它們的起點與端點。沿 A 向右後，沿 B 回到原位。</figcaption>
-      </figure>
-      <p>先首尾相接，再取總振幅的長度平方。這格的 <var>A</var> + <var>B</var> = 0，所以偵測機率 <var>P</var> = |<var>A</var> + <var>B</var>|² = 0。若把兩支箭頭各自平方後才相加，正負方向已從結果消失，就算不出相消。</p>
-      <p>兩箭頭的相位差若是 Δφ，用合成箭頭的長度公式可以把機率寫成下面兩行。最後一項稱為干涉項，兩箭頭越接近同向，它越大，越接近反向，它越小。</p>
-      <div class="ql-equation">
-        <span><var>P</var> = |<var>A</var> + <var>B</var>|²</span>
-        <span>= |<var>A</var>|² + |<var>B</var>|² + 2|<var>A</var>||<var>B</var>| cos Δφ</span>
-      </div>
-      <p>在螢幕上換一格，兩條路徑的長度差會改變，相位差也會改變。兩路貢獻大小相近時，相消的位置累積較少落點，相長的位置累積較多，條紋因此出現。若用連續座標寫波函數，大小平方給出位置的機率密度，偵測格的機率要把格內的密度積分起來。</p>
-      <details class="ql-sources ql-answer">
-        <summary>兩支同樣長的箭頭都向右時，機率是多少？</summary>
-        <p>總振幅會變成 ¼ + ¼ = ½，機率是 (½)² = ¼。改了相對方向，合成長度就從零變成 ½，結果比暗帶容易測到電子。</p>
-      </details>
-    </section>
-    <section class="story-section" id="compare-path-markers">
-      <h2 tabindex="-1">完整的路徑標記會消除細條紋</h2>
-      <p>完成模擬的預測題，再依序選「雙縫」和「雙縫＋路徑標記」。必要時按「清除這組」，讓兩組從零開始。各按五次「發射 100 顆」，都累積 500 個落點，再比較中央亮帶旁原本稀疏的位置。開啟標記後，模擬裡那一組明暗交替的細條紋會消失。</p>
-      <p>模型的標記會留下完整的路徑資訊。對同一格來說，「測到電子且帶左縫標記」和「測到電子且帶右縫標記」已是兩個可區分的結果，即使沒有人讀取標記也一樣。只統計螢幕位置時，要把兩種結果的機率相加。同一組示意值給出 |¼|² + |−¼|² = ⅛，有了落點機會。實際裝置如果只留下部分路徑資訊，條紋可能仍在，亮暗差距會變小。</p>
-      <div class="ql-reading-actions">
-        <a class="ql-primary" href="quantum.html#experiment" data-article-experiment>去模擬比較兩組落點</a>
-        <a href="quantum-interference.html#concept-wave-function">看波函數與位置機率密度</a>
-      </div>
-    </section>
-    <section class="story-section" id="sources">
-      <details class="ql-sources article-sources" data-article-sources>
-        <summary>資料來源</summary>
+
+    <section class="diagram-sources" id="sources" aria-labelledby="diagram-sources-title">
+      <h2 id="diagram-sources-title">圖片與資料來源</h2>
+      <h3>圖像出處與使用說明</h3>
+      <ol class="diagram-plates">
+        <li id="plate-1"><div><a href="assets/quantum-amplitude-cancellation.png" data-diagram-asset aria-label="放大圖片 · 振幅 A 從起點向右，振幅 B 從 A 的箭頭端點向左回到起點。兩箭頭等長，合成振幅為零。">看圖 1</a><span>本站自繪。兩支箭頭稍上下錯開以便辨認，虛線連出它們的起點與端點。沿 A 向右後，沿 B 回到原位。</span></div></li>
+      </ol>
+      <h3>原文依據</h3>
+      <div class="diagram-references">
         <ul>
           <li><a href="https://www.feynmanlectures.caltech.edu/III_01.html">The Feynman Lectures on Physics III 第 1 章 · 電子雙縫、路徑資訊與偵測機率</a></li>
           <li><a href="https://www.feynmanlectures.caltech.edu/III_03.html">The Feynman Lectures on Physics III 第 3 章 · 振幅合成與雙縫圖樣</a></li>
@@ -132,9 +92,9 @@
           <li><a href="https://doi.org/10.1119/1.16104">Tonomura 等人 · Demonstration of single-electron buildup of an interference pattern</a></li>
           <li><a href="https://www.hitachi.com/rd/research/materials/quantum/doubleslit/">Hitachi · 電子雙稜鏡裝置與落點影像</a></li>
         </ul>
-      </details>
+      </div>
     </section>
-    </details>
+
     <footer class="article-footer">
       <!-- article-more:start --><aside class="article-more" id="article-more" aria-label="延伸閱讀">
         <section><h2>同專題延伸</h2><ul><li><div class="reading-progress-card" data-recommendation-article="quantum-double-slit.html"><a class="article-recommendation-link" href="quantum-double-slit.html" id="recommend-quantum-double-slit" data-reading-recommendation>
@@ -144,7 +104,7 @@
     </div></li></ul></section>
         <a class="article-series-all" href="series-quantum.html">看全部量子力學文章</a>
       </aside><!-- article-more:end -->
-      <p class="article-toc-return"><a href="#article-toc">回到文章目錄</a></p>
+      <p class="article-toc-return"><a href="#diagram">回到圖解開頭</a></p>
     </footer>
   </main>
 </body>

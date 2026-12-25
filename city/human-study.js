@@ -102,7 +102,7 @@ export function humanStudy({viewport,controls,reading,makeButton,focusStage,stud
         details.append(element('p',record.position+' '+record.summary));
         const row=element('div',null,{class:'city-study-row'});
         const card=buttonFor('讀知識卡',()=>reading.card(record.card,card,place));
-        const article=buttonFor('讀文章',()=>reading.article(record.article,article,place));
+        const article=buttonFor('看圖解',()=>reading.article(record.article,article,place));
         row.append(card,article);details.append(row);
       }
       return;
@@ -116,7 +116,7 @@ export function humanStudy({viewport,controls,reading,makeButton,focusStage,stud
       if(step+1<guide.steps.length)setStep(step+1);
       else {stop();step=null;organ=null;setView(true);render();systems.firstElementChild.focus();}
     });
-    const read=buttonFor('讀這一站的文章',()=>{
+    const read=buttonFor('看這一站的圖解',()=>{
       stop();
       const playback=details.querySelector('[data-blood-play]');
       if(playback)playback.textContent='看血流方向';

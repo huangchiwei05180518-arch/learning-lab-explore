@@ -3,6 +3,7 @@
 Use Chromium's mobile viewport and touch simulation. Never assign a pose,
 inject a simulation time, replace the ephemeris, or count this as a phone.
 """
+from urllib.parse import urlsplit
 import argparse
 from contextlib import nullcontext
 import json
@@ -222,7 +223,7 @@ def tour(b,url,w,dest,h=0):
         q('.or-drawer').wait_for(timeout=3000)
         press(p,'.or-read button:first-child')
         q('#exhibit[open]').wait_for()
-        q('#exhibit-body').get_by_text('火星',exact=False).first.wait_for(timeout=12000)
+        board(p).locator('main#diagram h1').wait_for(timeout=12000)
         save(p,dest,'reader')
         assert '火星' in q('#exhibit-title').inner_text()
         if touch(p):press(p,'#close-exhibit')
@@ -306,6 +307,21 @@ def check_header(p):
     assert header['#scene-fullscreen']['hit'],header
     return header
 
+def board(p):
+    return p.frame_locator('#exhibit[open] .city-diagram-frame:not([aria-busy])')
+
+
+def activate(p,target):
+    if touch(p):target.tap()
+    else:target.press('Enter')
+
+
+def picture(p,topic):
+    if topic=='mars':
+        return board(p).locator('[data-board-zoom][href$="/mars-dust-devil.jpg"]').first
+    return board(p).locator('a[data-diagram-asset][href$="/moon-interior.png"]').first
+
+
 def delayed_reader(p,dest):
     """Hold both article requests beyond the input window. Do not move the close target."""
     q=p.locator
@@ -321,8 +337,8 @@ def delayed_reader(p,dest):
     op(p,'more')
     rows=[]
     for i,topic in enumerate(('mars','moon')):
-        p.route('**/'+topic+'.html',lambda r:pending.append(r),times=1)
-        with p.expect_request(lambda r:r.url.endswith('/'+topic+'.html')):
+        p.route('**/'+topic+'.html?view=island-diagram*',lambda r:pending.append(r),times=1)
+        with p.expect_request(lambda r:urlsplit(r.url).path.endswith('/'+topic+'.html')):
             press(p,f'.or-read button:nth-child({i+1})')
         q('#exhibit-body [role=status]').wait_for()
         before=boxes()
@@ -337,9 +353,9 @@ def delayed_reader(p,dest):
             retry=boxes()
             save(p,dest,topic+'-retry')
             assert retry==before,(retry,before)
-            press(p,'#exhibit-body button:text-is("再試一次")')
+            press(p,'#exhibit-body button:text-is("重新載入圖解")')
         else:pending.pop().continue_()
-        q('#exhibit[open] .city-article').wait_for()
+        board(p).locator('main#diagram h1').wait_for()
         after=boxes()
         save(p,dest,topic+'-loaded')
         delta=max(abs(x-y) for k in before for x,y in zip(before[k],after[k]))
@@ -347,30 +363,26 @@ def delayed_reader(p,dest):
         assert delta<1,rows[-1]
         # One original is narrower than the desktop dialog. The other is
         # shorter than the usual loading message on a 320 px screen.
-        base='mars-dust-devil' if topic=='mars' else 'moon-interior'
-        photo=q(f'#exhibit-body .city-article img[src$="/{base}.webp"]')
-        photo.evaluate("e=>e.scrollIntoView({block:'center',behavior:'instant'})")
-        photo.evaluate("e=>e.decode()")
-        link=photo.locator('..')
-        href=link.get_attribute('href')
+        image=picture(p,topic)
+        image.evaluate("e=>e.scrollIntoView({block:'center',behavior:'instant'})")
+        href=image.evaluate("e=>e.href")
         p.route(href,lambda r:pending.append(r),times=1)
         with p.expect_request(lambda r:r.url==href):
-            if touch(p):photo.tap()
-            else:link.press('Enter')
-        q('#city-reader-back').wait_for()
+            activate(p,image)
+        board(p).locator('dialog.pilot-image-dialog[open] .pilot-image-viewport[aria-busy]').wait_for()
         loading=boxes()
         save(p,dest,topic+'-image-waiting')
         p.wait_for_timeout(700)
         assert len(pending)==1
         pending.pop().continue_()
-        q('#exhibit-body img').evaluate("e=>e.decode()")
+        board(p).locator('dialog[open] .pilot-image-viewport img').evaluate('e=>e.decode()')
         shown=boxes()
         save(p,dest,topic+'-image-ready')
         delta=max(abs(x-y) for k in loading for x,y in zip(loading[k],shown[k]))
         rows[-1]['image']=dict(src=href,pending=loading,ready=shown,maxChange=delta)
         assert delta<1,rows[-1]
-        press(p,'#city-reader-back')
-        q('#exhibit[open] .city-article').wait_for()
+        activate(p,board(p).get_by_role('button',name='關閉放大'))
+        board(p).locator('main#diagram h1').wait_for()
         press(p,'#close-exhibit')
         q('#exhibit').wait_for(state='hidden')
     op(p,'dismiss')
@@ -459,15 +471,20 @@ def reader(b,url,w,dest):
     p=new_page(b,url,w,errors,2 if w==390 else 1,height=h)
     q=p.locator
     result=dict(width=w,height=h,url=url,steps=[],lessons=[],realPhone=None,passed=False)
-    def requests():
-        return p.evaluate("""()=>performance.getEntriesByType('resource')
-          .filter(r=>r.name.startsWith('http')).map(r=>({url:r.name.split('/learning-lab-explore/').at(-1),
-            encoded:r.encodedBodySize,decoded:r.decodedBodySize,transfer:r.transferSize}))""")
+    def resources():
+        return board(p).locator('main#diagram').evaluate("""e=>{
+          const perf=e.ownerDocument.defaultView.performance;
+          return [...perf.getEntriesByType('navigation'),...perf.getEntriesByType('resource')]
+            .filter(r=>r.name.startsWith('http')).map(r=>({url:r.name.split('/learning-lab-explore/').at(-1),
+              encoded:r.encodedBodySize,decoded:r.decodedBodySize,transfer:r.transferSize}))
+        }""")
     n=0
     def delta(name):
         nonlocal n
-        p.wait_for_load_state('networkidle');settle(p)
-        r=requests();items=r[n:];n=len(r)
+        # Frame load and explicit image decode precede this sample. The
+        # 3D scene may still be streaming unrelated tiles underneath it.
+        settle(p)
+        r=resources();items=r[n:];n=len(r)
         count=sum(x['encoded'] for x in items if x['transfer'])
         out=dict(step=name,files=items,encoded=count)
         result['steps'].append(out)
@@ -478,61 +495,46 @@ def reader(b,url,w,dest):
         original=pose(p);menu(p)
         op(p,'bodies');op(p,'mars');stable(p)
         slide(p,'.or-field',30,32)
-        n=len(requests())
-        assert not any('/orrery/plates/' in x['url'] for x in requests())
+        assert not p.evaluate("performance.getEntriesByType('resource').some(e=>e.name.includes('/orrery/plates/'))")
         for i,(topic,number) in enumerate([('mars',2),('moon',6)]):
             models_ready(p);save(p,dest,topic+'-start')
             frame=canvas_hash(p)
             op(p,'more')
             press(p,'.or-read button:nth-child('+str(i+1)+')')
-            q('#exhibit[open] .city-article').wait_for()
+            board(p).locator('main#diagram h1').wait_for()
             head=q('#exhibit-title').inner_text()
             assert ('月' if i else '火星') in head
-            assert q('#exhibit-body img').count()>=number
+            n=0
             save(p,dest,topic+'-opened')
-            # Read across any collapsed sections and scroll the lazy images in.
-            for summary in q('#exhibit-body details:not([open]):has(img) > summary').all():
-                if summary.is_visible():
-                    if touch(p):summary.tap()
-                    else:summary.press('Enter')
-            photos=q('#exhibit-body .city-article img')
-            sources={}
-            for index,photo in enumerate(photos.all()):
-                path=photo.get_attribute('src')
-                assert '/orrery/plates/' in path and photo.locator('..').evaluate('a=>a.tagName==="A"')
+            doc=board(p)
+            for photo in doc.locator('main#diagram img:visible').all():
                 photo.evaluate("e=>e.scrollIntoView({block:'center',behavior:'instant'})")
                 photo.evaluate('e=>e.decode()')
-                assert photo.is_visible()
-                sources[path]=index
-            before=delta(topic+'-article')
+                assert '/orrery/plates/' in photo.evaluate('e=>e.currentSrc')
+            links=doc.locator('.mars-photo-slot [data-board-zoom]' if topic=='mars' else 'a[data-diagram-asset]')
+            sources={link.evaluate('e=>e.href'):link for link in links.all()}
             assert len(sources)==number,sources
+            before=delta(topic+'-diagram')
             assert 0<before['encoded']<=96*1024,before
-            assert not any('assets/' in f['url'] and f['transfer'] for f in before['files']),before
-            assert len({x['url'] for x in before['files'] if '/plates/' in x['url']})==number,before
+            assert not any(x['url'].startswith('assets/') and x['transfer'] for x in before['files']),before
             assert q('#exhibit').evaluate("d=>d.scrollWidth<=d.clientWidth+1")
             values=dict(id=topic,title=head,encoded=before['encoded'],photos=number,originals=[],before=frame)
             result['lessons'].append(values)
             save(p,dest,topic+'-read')
-            for img,index in sources.items():
-                photo=photos.nth(index)
-                photo.evaluate("e=>e.scrollIntoView({block:'center',behavior:'instant'})")
-                link=photo.locator('..')
-                full=link.get_attribute('href')
+            for full,link in sources.items():
+                link.evaluate("e=>e.scrollIntoView({block:'center',behavior:'instant'})")
                 assert '/assets/' in full
-                if touch(p):photo.tap()
-                else:link.press('Enter')
-                q('#city-reader-back').wait_for()
-                q('#exhibit-body img').wait_for()
-                q('#exhibit-body img').evaluate("e=>e.decode()")
-                assert q('#exhibit-body img').get_attribute('src').split('/')[-1]==full.split('/')[-1]
+                activate(p,link)
+                photo=doc.locator('dialog[open] .pilot-image-viewport:not([aria-busy]) img')
+                assert photo.evaluate("e=>e.decode().then(()=>e.src)") == full
                 if not values['originals']:save(p,dest,topic+'-full')
                 originalSize=delta(topic+'-'+full.split('/')[-1])
                 if not originalSize['encoded']:
-                    assert any(f['url'].endswith(full.split('/')[-1]) and f['transfer']>0 for f in requests()),full
+                    assert any(f['url'].endswith(full.split('/')[-1]) and f['transfer']>0 for f in resources()),full
                     originalSize['alreadyCached']=True
                 values['originals'].append(originalSize['encoded'])
-                press(p,'#city-reader-back')
-                q('#exhibit[open] .city-article').wait_for()
+                activate(p,doc.get_by_role('button',name='關閉放大'))
+                photo.wait_for(state='hidden')
                 assert q('#exhibit-title').inner_text()==head
             press(p,'#close-exhibit')
             op(p,'dismiss')
@@ -719,7 +721,10 @@ def rapid(b,url,w,dest):
     q=p.locator
     report=dict(width=w,height=p.viewport_size['height'],passed=False,errors=errors)
     def hold(r):
-        pending[r.request.url.split('/')[-1]]=r
+        if 'afterLateMars' in report:
+            r.continue_()
+        else:
+            pending[urlsplit(r.request.url).path.split('/')[-1]]=r
     def reopen(n):
         # Two DOM control activations in one task deterministically put the
         # second dialog ahead of the first close event. No state is assigned.
@@ -735,8 +740,12 @@ def rapid(b,url,w,dest):
         assert q('#city-reader-back').is_hidden()
         assert q('#close-exhibit').evaluate('el=>document.activeElement===el')
     def release(topic):
-        with p.expect_request_finished(lambda r:r.url.endswith('/'+topic)):
-            pending.pop(topic).continue_()
+        # Removing an iframe cancels the old navigation in Chromium.
+        route=pending.pop(topic)
+        if topic=='mars.html':route.continue_()
+        else:
+            with p.expect_request_finished(lambda r:urlsplit(r.url).path.endswith('/'+topic)):
+                route.continue_()
         settle(p)
     try:
         ready(p,'sky');view(p)
@@ -745,32 +754,29 @@ def rapid(b,url,w,dest):
         report['before']=canvas_hash(p)
         op(p,'more')
         # Keep routing active until both overlapping responses finish.
-        p.route('**/{mars,moon}.html',hold)
+        p.route('**/{mars,moon}.html?view=island-diagram*',hold)
         press(p,'.or-read button:first-child')
         q('#exhibit[open] #exhibit-body [role=status]').wait_for()
-        with p.expect_request(lambda r:r.url.endswith('/moon.html')):reopen(1)
+        with p.expect_request(lambda r:urlsplit(r.url).path.endswith('/moon.html')):reopen(1)
         q('#exhibit[open] #exhibit-body [role=status]').wait_for()
         assert set(pending)=={'mars.html','moon.html'}
         save(p,dest,'waiting')
         release('moon.html')
-        q('#exhibit[open] .city-article').wait_for()
+        board(p).locator('main#diagram h1').wait_for()
         release('mars.html')
         title=q('#exhibit-title').inner_text()
-        assert '月面' in title and '月面' in q('.city-article').inner_text()
+        assert '月面' in title and '月面' in board(p).locator('main#diagram').inner_text()
         report['afterLateMars']=title
-        image=q('#exhibit-body .city-article img[src$="/moon-interior.webp"]')
+        image=picture(p,'moon')
         image.evaluate("el=>el.scrollIntoView({block:'center',behavior:'instant'})")
-        image.evaluate('el=>el.decode()')
         save(p,dest,'moon')
-        if touch(p):image.tap()
-        else:image.locator('..').press('Enter')
-        q('#city-reader-back').wait_for()
-        q('#exhibit-body img').evaluate('el=>el.decode()')
+        activate(p,image)
+        board(p).locator('dialog[open] .pilot-image-viewport img').evaluate('el=>el.decode()')
         save(p,dest,'enlarged')
         reopen(0)
-        q('#exhibit[open] .city-article').wait_for()
+        board(p).locator('main#diagram h1').wait_for()
         report['afterImage']=q('#exhibit-title').inner_text()
-        assert '火星' in report['afterImage'] and '火星' in q('.city-article').inner_text()
+        assert '火星' in report['afterImage'] and '火星' in board(p).locator('main#diagram').inner_text()
         save(p,dest,'mars')
         # Focus the next control before the asynchronous close event. Enter
         # must activate that control, not reopen the article just dismissed.
@@ -903,14 +909,14 @@ def fallback(b,url,w,dest):
                 save(p,dest,case)
                 # The dialog opens before the article request completes.
                 # Exercise both states even when all resources are local.
-                p.route('**/mars.html',lambda r:delayed.append(r),times=1)
-                with p.expect_request(lambda r:r.url.endswith('/mars.html')):
+                p.route('**/mars.html?view=island-diagram*',lambda r:delayed.append(r),times=1)
+                with p.expect_request(lambda r:urlsplit(r.url).path.endswith('/mars.html')):
                     press(p,'.city-study-detail button:text-is("讀火星為什麼是紅色的")')
                 q('#exhibit[open] #exhibit-body [role=status]').wait_for()
                 assert len(delayed)==1
                 save(p,dest,case+'-reading-pending')
                 delayed.pop().continue_()
-                article=q('#exhibit[open] .city-article')
+                article=board(p).locator('main#diagram')
                 article.wait_for()
                 assert '火星' in q('#exhibit-title').inner_text() and '火星' in article.inner_text()
                 save(p,dest,case+'-reading')

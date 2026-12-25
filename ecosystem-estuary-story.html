@@ -1,13 +1,13 @@
 <!doctype html>
 <html lang="zh-Hant">
 <head>
-<script src="search-hit-reveal.js?v=2" defer></script><script src="article-resume-index.js" defer></script><script src="reading-progress.js?v=4" defer></script><script src="article-flow.js?v=9" defer></script>
+<script src="search-hit-reveal.js?v=2" defer></script><script src="article-resume-index.js?v=diagram-1" defer></script><script src="reading-progress.js?v=4" defer></script><script src="article-flow.js?v=diagram-1" defer></script>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="臺灣生態系教學。紅樹林的根，為什麼有些會伸出泥地？">
   <title>紅樹林的根，為什麼有些會伸出泥地？｜互動知識實驗室</title>
   <link rel="stylesheet" href="ecosystems.css">
-<link rel="stylesheet" href="ecosystem-reader.css"><link rel="stylesheet" href="article-card-return.css?v=2"><link rel="stylesheet" href="article-reading-theme.css?v=11"><link rel="stylesheet" href="reader-rail-pilot.css"><link rel="stylesheet" href="estuary-observations.css">
+<link rel="stylesheet" href="ecosystem-reader.css"><link rel="stylesheet" href="article-card-return.css"><link rel="stylesheet" href="article-reading-theme.css?v=11"><link rel="stylesheet" href="reader-rail-pilot.css"><link rel="stylesheet" href="estuary-observations.css">
 <style>
 /* Inline miniature from the same photo: visible before the lazy image decodes. */
 .estuary-crab-photo img[src="assets/eco-mudflat-crab.webp"] { color:#fff; background-image:linear-gradient(rgb(0 0 0 / 60%),rgb(0 0 0 / 60%)),url("data:image/webp;base64,UklGRpAAAABXRUJQVlA4IIQAAABQBQCdASoUACwAPtVWpEyoJKOltVQIAQAaiWcAw3A5YE27jVX5lJa4SDCk1IgDKfSy+QAA/viy+oByVNgJYz6F2215E20WKLOzBD/wK478sLQShb/LF9EfZQ+/XHanw0ousUZlVWif6u6PbAipSZcBmqalh4BkSOAND048pbKJib4AAAA="); background-position:center; background-repeat:no-repeat; background-size:100% 100%,contain; }
@@ -18,11 +18,13 @@
   .estuary-crab-photo > .pilot-media-frame { width:100%; }
 }
 </style>
-<link rel="stylesheet" href="estuary-diagram.css?v=estuary-editorial-1">
+<link rel="stylesheet" href="estuary-diagram.css?v=diagram-1">
+  <link rel="stylesheet" href="diagram-reader.css?v=1">
+  <script src="diagram-reader.js?v=1" data-ecology defer></script>
 </head>
-<body class="continuous-article reader-rail-pilot" data-reading-mode="scroll" data-article-layout>
-<header class="article-header"><a class="article-brand" href="index.html">互動知識實驗室</a><nav aria-label="文章導覽"><span data-article-context><a class="back" href="ecosystems.html"><span aria-hidden="true">←</span>返回生態系總圖</a></span><a href="#article-toc" data-article-toc-jump>跳至文章目錄</a></nav></header>
-<main class="article-flow wrap book-main">
+<body class="continuous-article reader-rail-pilot diagram-edition" data-reading-mode="scroll" data-article-layout>
+<header class="article-header"><a class="article-brand" href="index.html">互動知識實驗室</a><nav aria-label="圖解導覽"><span data-article-context><a class="back" href="ecosystems.html"><span aria-hidden="true">←</span>返回生態系總圖</a></span><a href="#sources" data-diagram-sources>圖片與來源</a></nav></header>
+<main class="article-flow wrap book-main" id="diagram">
     <!-- article-classification:start --><nav class="article-classification" aria-label="文章分類" data-reading-article="ecosystem-estuary-story.html">
       <a href="articles.html?topic=ecology">生態</a>
     </nav><!-- article-classification:end -->
@@ -51,7 +53,7 @@
         <text x="11" y="76" font-size="13" fill="#275f68" font-weight="700">泥面</text><text x="11" y="153" font-size="12" fill="#fff8e5" font-weight="700">濕泥</text>
       </svg>
       <ol><li>濕泥裡氧氣難進入。</li><li>根露在空氣中，氧氣沿根內空隙到地下。</li></ol>
-      <a class="ed-evidence" href="#page=concept-1">看呼吸根實照 ↗</a>
+      <a class="ed-evidence" href="#plate-2">看呼吸根實照 ↗</a>
     </div>
     <div class="ed-panel ed-seeds">
       <h2>水筆仔 <span>胎生苗</span></h2>
@@ -70,110 +72,54 @@
         <text x="8" y="153" font-size="12" fill="#fff8e5" font-weight="700">泥灘</text>
       </svg>
       <ol><li>果實仍連著母株，胚先開始伸長。</li><li>成熟掉落，可能留在泥灘或被潮水帶走。</li></ol>
-      <a class="ed-evidence" href="#page=concept-2">看胎生苗實照 ↗</a>
+      <a class="ed-evidence" href="#plate-4">看胎生苗實照 ↗</a>
     </div>
   </div>
   <div class="ed-observe" aria-live="polite" aria-atomic="true">
     <strong id="ed-observe-title">辨認時，先看細棒接在哪裡</strong>
     <p id="ed-observe-text">泥下的根向上，枝頭的幼苗向下。如果基部被泥遮住，只看外形還不能判斷。</p>
-    <a href="#page=roots-comparison">實拍比較</a> · <a href="#page=sources">原文資料來源</a>
+    <a href="#plate-6">實拍比較</a> · <a href="#sources">資料來源</a>
   </div>
   <p class="ed-note">機制示意，非實拍、非比例尺；氧氣路徑與幼苗去向不代表實測數值或必然定殖。</p>
 </div>
-  <details class="estuary-original" id="estuary-original" open><summary>展開原教材、實照、目錄與來源</summary>
-  <article class="lesson lesson-book"><div data-book-source=""><section data-spread="start" class="book-spread" id="page=start"><h1>紅樹林的根，為什麼有些會伸出泥地？</h1>
-      <p class="kicker">河口濕地</p>
-      <p class="lead">在淡水河口的水筆仔林，細長如筆的幼苗掛在枝頭。到了台江，海茄苳旁的泥面也伸出一排細棒。兩者乍看相像，一個是新植株生命的開始，另一個卻關係著一棵樹怎麼在濕泥裡呼吸。</p>
-      <figure class="photo">
-  <img data-article-cover="photo" src="assets/eco-estuary.webp" width="1333" height="1000" alt="淡水河河口紅樹林與水域">
-  <figcaption>實拍｜淡水河紅樹林景觀。這裡以水筆仔為代表。<br>
-    <a data-cover-credit="Pieceofr · CC BY-SA 4.0" href="https://commons.wikimedia.org/wiki/File:%E6%B7%A1%E6%B0%B4%E7%B4%85%E6%A8%B9%E6%9E%97.jpg">Pieceofr</a> · <a data-cover-license href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a> · 本站縮圖
-  </figcaption>
-</figure>
-    <p class="reading-route">先比對紅樹林的根和幼苗。讀完兩種細棒的差別，可以接著看落葉如何餵養其他生物，再觀察退潮後泥上的動物。</p></section>
-<div data-article-toc-sidebar><details class="article-toc" id="article-toc"><summary>文章目錄</summary><nav aria-label="文章目錄"><p class="article-toc-heading" aria-hidden="true">文章目錄</p><ol><li><a href="#page=concept-1">海茄苳的根怎麼接觸空氣？</a></li><li><a href="#page=concept-2">水筆仔的幼苗在枝上就開始長</a></li><li><a href="#page=roots-comparison">泥裡的細棒一定是根嗎？</a></li><li><a href="#page=concept-3">落葉也會進入河口的食物網</a></li><li><a href="#habitats">彈塗魚用胸鰭在泥上移動</a></li><li><a href="#page=habitat-2">開闊泥灘與淺水區</a></li><li><a href="#page=practice">退潮後的河口</a></li><li><a href="#page=sources">資料來源</a></li></ol></nav></details></div>
-<section data-spread="concept-1" class="book-spread" id="page=concept-1">
-      <h2>海茄苳的根怎麼接觸空氣？</h2>
-      <div class="estuary-observation">
-        <figure class="photo"><img src="assets/eco-avicennia-roots.webp" alt="一根根灰褐色細棒從濕泥中直立伸出，底端沒入泥裡" width="1200" height="800" loading="lazy">
-          <figcaption>海茄苳（<i lang="la">Avicennia marina</i>）｜印度實拍，非台江現場。<span class="book-attribution"><a href="https://commons.wikimedia.org/wiki/File:Avicennia_marina_(Forssk.)_Vierh._(52075225149).jpg">Dinesh Valke，2022</a> · <a href="https://creativecommons.org/licenses/by-sa/2.0/">CC BY-SA 2.0</a> · 等比例縮圖、轉 WebP，未裁切；衍生圖同授權。</span></figcaption>
-        </figure>
-        <div class="estuary-explanation">
-          <p>海茄苳的根大多藏在泥裡，有些分枝卻會向上長，伸出泥面的樣子像一排小棒。台江的紅樹林也有這種<strong><a href="eco-cards.html#roots" data-term-anchor="roots-1">呼吸根</a></strong>。</p>
-          <p>潮水退了，地底的泥還是浸滿水，空氣很難進去。呼吸根露出泥面的那一段接觸到空氣，氧氣便能沿著根裡的空隙傳到地下，供埋在泥裡的部分呼吸。</p>
-        </div>
+
+    <nav class="diagram-cards" id="terms" aria-label="相關知識卡">
+      <h2>相關知識卡</h2>
+      <div><a href="eco-cards.html#roots">呼吸根</a>
+        <a href="eco-cards.html#kandelia-obovata">水筆仔</a>
+        <a href="eco-cards.html#vivipary">胎生苗</a>
+        <a id="page=concept-3" href="eco-cards.html#organic-detritus">有機碎屑</a>
+        <a href="eco-cards.html#food-web">食物網</a>
+        <a href="eco-cards.html#mudskipper">彈塗魚</a>
+        <a href="eco-cards.html#fiddler-crab">乳白南方招潮</a></div>
+    </nav>
+    <section class="diagram-sources" id="sources" aria-labelledby="diagram-sources-title">
+      <h2 id="diagram-sources-title"><span id="page=sources">圖片與資料來源</span></h2>
+      <h3>圖像出處與使用說明</h3>
+      <ol class="diagram-plates">
+        <li id="plate-1"><div id="page=start"><a href="assets/eco-estuary.webp" data-diagram-asset aria-label="放大圖片 · 淡水河河口紅樹林與水域">看圖 1</a><span>實拍｜淡水河紅樹林景觀。這裡以水筆仔為代表。<br>
+    <a data-cover-credit="Pieceofr · CC BY-SA 4.0" href="https://commons.wikimedia.org/wiki/File:%E6%B7%A1%E6%B0%B4%E7%B4%85%E6%A8%B9%E6%9E%97.jpg">Pieceofr</a> · <a data-cover-license href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a> · 本站縮圖</span></div></li>
+        <li id="plate-2"><div id="page=concept-1"><a href="assets/eco-avicennia-roots.webp" data-diagram-asset aria-label="放大圖片 · 一根根灰褐色細棒從濕泥中直立伸出，底端沒入泥裡">看圖 2</a><span>海茄苳（<i lang="la">Avicennia marina</i>）｜印度實拍，非台江現場。<span class="book-attribution"><a href="https://commons.wikimedia.org/wiki/File:Avicennia_marina_(Forssk.)_Vierh._(52075225149).jpg">Dinesh Valke，2022</a> · <a href="https://creativecommons.org/licenses/by-sa/2.0/">CC BY-SA 2.0</a> · 等比例縮圖、轉 WebP，未裁切；衍生圖同授權。</span></span></div></li>
+        <li id="plate-3"><div id="page=concept-2"><a href="assets/eco-kandelia-habit.webp" data-diagram-asset aria-label="放大圖片 · 香港水邊的整株水筆仔與枝冠">看圖 3</a><span>實拍｜水筆仔整株，香港水邊實拍。可看樹形和生長位置。本站等比縮圖並轉為 WebP。 <a href="https://commons.wikimedia.org/wiki/File:Kandelia_obovata_1.jpg">Minghong・原照</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>。</span></div></li>
+        <li id="plate-4"><div><a href="assets/eco-kandelia-propagules.webp" data-diagram-asset aria-label="放大圖片 · 水筆仔葉片下方有細長的綠色尖端，沿它向回看，可見它連著枝上的果實">看圖 4</a><span>水筆仔（<i lang="la">Kandelia obovata</i>）｜日本南伊豆實拍，非淡水河現場。<span class="book-attribution"><a href="https://commons.wikimedia.org/wiki/File:Kandelia_obovata_Propagules.jpg">Anonymous Powered，2008</a> · <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a> · 等比例縮圖、轉 WebP，未裁切。</span></span></div></li>
+        <li id="plate-5"><div><a href="assets/eco-evidence-kandelia.webp" data-diagram-asset aria-label="放大圖片 · 水筆仔枝條，葉柄在同一節向兩側伸出，綠葉間另有帶宿存萼的幼果">看圖 5</a><span>實拍｜臺灣觀察照。從照片中央偏右的枝節向兩側找葉柄，再看厚而平滑的葉片。黃綠色星狀構造是果實基部留下的花萼。 站內等比縮圖並轉為 WebP。 <a href="https://www.inaturalist.org/photos/457209371">葉子（leaf0605）・原照</a> · <a href="https://creativecommons.org/publicdomain/zero/1.0/">CC0 1.0</a>。</span></div></li>
+        <li id="plate-6"><div id="page=roots-comparison"><a href="assets/eco-avicennia-roots.webp" data-diagram-asset aria-label="放大圖片 · 一根根灰褐色細棒從濕泥中直立伸出，底端沒入泥裡">看圖 6</a><span><strong>看泥面</strong>　印度實拍。海茄苳的呼吸根從泥面向上伸出。<span class="book-attribution"><a href="https://commons.wikimedia.org/wiki/File:Avicennia_marina_(Forssk.)_Vierh._(52075225149).jpg">Dinesh Valke，2022</a> · <a href="https://creativecommons.org/licenses/by-sa/2.0/">CC BY-SA 2.0</a> · 等比例縮圖、轉 WebP，未裁切；衍生圖同授權。</span></span></div></li>
+        <li id="plate-7"><div><a href="assets/eco-kandelia-propagules.webp" data-diagram-asset aria-label="放大圖片 · 水筆仔葉片下方有細長的綠色尖端，沿它向回看，可見它連著枝上的果實">看圖 7</a><span><strong>看樹枝</strong>　日本南伊豆實拍。水筆仔的胎生苗仍連在枝上的果實。<span class="book-attribution"><a href="https://commons.wikimedia.org/wiki/File:Kandelia_obovata_Propagules.jpg">Anonymous Powered，2008</a> · <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a> · 等比例縮圖、轉 WebP，未裁切。</span></span></div></li>
+        <li id="plate-8"><div id="habitats"><a href="assets/estuary-mudskipper.webp" data-diagram-asset aria-label="放大圖片 · 一尾彈塗魚斜停在濕泥上，頭朝右上，靠近鏡頭的一側胸鰭貼著泥面">看圖 8</a><span>實拍｜日本藤前干潟的彈塗魚（<i>Periophthalmus modestus</i>）。<span class="book-attribution"><a href="https://commons.wikimedia.org/wiki/File:Periophthalmus_modestus_in_Fujimae-higata.JPG">Alpsdake</a> · <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a> · 等比縮圖，衍生圖同授權。</span></span></div></li>
+        <li id="plate-9"><div id="page=habitat-2"><a id="page=practice" href="assets/estuary-spoonbill.jpg" data-diagram-asset aria-label="放大圖片 · 兩隻白色黑面琵鷺站在水邊，左鳥橫伸的黑喙在末端變寬，與右鳥頸部相接">看圖 9</a><span>鰲鼓濕地實拍｜左鳥的喙末端像湯匙。兩鳥正在理羽，不是掃水覓食。<span class="estuary-photo-credit"><a href="https://commons.wikimedia.org/wiki/File:黑面琵鷺.jpg">HSIAO,MING-CHANG</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a> · 等比縮圖，未裁切</span></span></div></li>
+        <li id="plate-10"><div><a href="assets/eco-mudflat-crab.webp" data-diagram-asset aria-label="放大圖片 · 泥面上的招潮蟹面向鏡頭，右側可見一隻紅色大螯">看圖 10</a><span>高美濕地實拍｜許多雄招潮蟹都有一隻大螯，這隻的大螯是紅色的。<br>
+        <a href="https://commons.wikimedia.org/wiki/File:%E9%AB%98%E7%BE%8E%E6%BF%95%E5%9C%B0%E8%9F%B9%E8%9F%B9%E6%B3%A5.jpg">Nicknss321</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a> · 本站縮圖</span></div></li>
+      </ol>
+      <h3>原文依據</h3>
+      <div class="diagram-references">
+        <p class="source-item"><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC9745573/">大肚溪口｜乳白南方招潮的野外研究</a></p><p class="source-item"><a href="https://ws.moi.gov.tw/Download.ashx?icon=..pdf&amp;n=MjAxMzExMjYxNTU4NTM5OTA5NjcucGRm&amp;u=LzAwMS9VcGxvYWQvT2xkRmlsZV9USk5QL1Jlc3VsdC8yMDEzMTEyNjE1NTg1Mzk5MDk2Ny5wZGY%3D">台江國家公園調查｜海寮紅樹林與海茄苳呼吸根（頁 2-28，PDF）</a></p><p class="source-item"><a href="https://www.taiwan.nps.gov.tw/home/zh-tw/eco-gallery/21654.html">臺灣國家公園｜水筆仔</a></p><p class="source-item"><a href="https://www.forest.gov.tw/0007950">林業及自然保育署｜淡水河紅樹林自然保留區</a></p><p class="source-item"><a href="https://www.taiwan.nps.gov.tw/home/zh-tw/topic/18678">臺灣國家公園｜台江鹽水溪的生態觀察</a></p><p class="source-item"><a href="https://www.nmmba.gov.tw/cp.aspx?n=1B9564664158991B&amp;s=29F23D208704F27A">國立海洋生物博物館｜彈塗魚的棲地與活動</a></p><p class="source-item"><a href="https://www.tjnp.gov.tw/ch/titlelist/black-faced-spoonbill-news/2447">台江國家公園｜黑面琵鷺野外辨識</a></p><p class="source-item"><a href="https://ws.moi.gov.tw/Download.ashx?icon=..pdf&amp;n=MjAxNTAyMTIxMTU3MzczODU2MjMucGRm&amp;u=LzAwMS9VcGxvYWQvT2xkRmlsZV9USk5QL1Jlc3VsdC8yMDE1MDIxMTIxMTU3MzczODU2MjMucGRm%3D">台江國家公園｜沿海與潟湖生態資源調查</a></p><p class="source-item"><a href="https://floridadep.gov/sites/default/files/06.15.07%20Approved%20Plan.pdf">美國佛羅里達州環境保護局｜夏洛特港紅樹林的落葉與碎屑食物網（第 40 頁）</a></p><p class="source-item"><a href="https://ws.moi.gov.tw/Download.ashx?icon=..pdf&amp;n=MjAxMzExMjYxNTU2MDgwOTYzMDkucGRm&amp;u=LzAwMS9VcGxvYWQvT2xkRmlsZV9USk5QL0ZpbGVVcGxvYWRMaXN0LzIwMTMxMTI2MTU1NjA4MDk2MzA5LnBkZg%3D%3D">台江國家公園｜彈塗魚野外覓食與胃內容物（圖 3-4-11）</a></p><p class="source-item"><a href="https://www.oca.gov.tw/ch/home.jsp?dataserno=202202220025&amp;id=522&amp;mcustomize=ocamaritime_view.jsp&amp;parentpath=0%2C298">海洋保育署｜挖子尾觀察到乳白南方招潮覓食</a></p><p class="source-item"><a href="https://www.jstage.jst.go.jp/article/suisan/78/2/78_2_220/_article">日本水產學會｜宮崎一葉潟底泥與覓食泥丸的碳氮分析</a></p>
+      <p class="source-item"><a href="https://taieol.tw/pages/126170/articles">臺灣生命大百科｜陳育賢記述乳白南方招潮的覓食方式</a></p>
+        <ul><li><a href="https://doi.org/10.1111/gcb.14322" target="_blank" rel="noopener noreferrer">紅樹林碳收支研究</a></li>
+        <li><a href="https://doi.org/10.6620/ZS.2022.61-43" target="_blank" rel="noopener noreferrer">大肚溪口的研究</a></li>
+        <li><a href="https://www.marine.gov.tw/filesys/dlarea/815/file2.pdf" target="_blank" rel="noopener noreferrer">東沙島調查</a></li></ul>
       </div>
     </section>
-    <section data-spread="concept-2" class="book-spread" id="page=concept-2">
-      <h2>水筆仔的幼苗在枝上就開始長</h2>
-<p><a href="eco-cards.html#kandelia-obovata" data-term-anchor="kandelia-obovata-1">水筆仔</a>是生長在河口潮間帶的紅樹林植物。先找枝條上成對的厚葉，再看枝下仍掛在母株上的胎生苗。<a href="https://www.taiwan.nps.gov.tw/home/zh-tw/eco-gallery/21654.html">資料：臺灣國家公園</a>。</p><p>看近照中央偏右的枝節，順著葉柄找兩側的葉片。臺灣河口的研究也量測了水筆仔的落葉和分解。<a href="https://doi.org/10.1111/gcb.14322">紅樹林碳收支研究</a>。</p><figure class="photo field-photo"><img src="assets/eco-kandelia-habit.webp" width="1150" height="862" alt="香港水邊的整株水筆仔與枝冠" loading="lazy"><figcaption>實拍｜水筆仔整株，香港水邊實拍。可看樹形和生長位置。本站等比縮圖並轉為 WebP。 <a href="https://commons.wikimedia.org/wiki/File:Kandelia_obovata_1.jpg">Minghong・原照</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>。</figcaption></figure><div class="article-observation-group"><details class="article-inline-observation" data-scene="ecosystem-estuary" data-scene-observation="mangrove" data-observation-view="profile" data-observation-note="圈起來的是紅樹林枝頭的成對葉片。接著看本段的近照，從枝節順著葉柄找出兩側的葉。"><summary>辨認水筆仔的枝葉</summary><!-- observation-preview:start --><div class="article-observation-preview"><figure><svg viewBox="905 449 287 202" width="287" height="202" role="img" aria-label="河口剖面，水筆仔在紅樹林枝頭成對的葉片"><image href="assets/ecology-profile-art.svg" width="1920" height="820"></image><ellipse cx="965.27" cy="515.05" rx="28.0" ry="29.5" fill="none" stroke="#ffe2a4" stroke-width="3" vector-effect="non-scaling-stroke"></ellipse><use href="assets/ecology-profile-life.svg#kandelia" x="941.27" y="488.55" width="48" height="53"></use></svg><figcaption>本站剖面示意。圈出水筆仔的位置。</figcaption></figure><div><p><strong>剖面位置</strong>　紅樹林枝頭成對的葉片</p><p>圈起來的是紅樹林枝頭的成對葉片。接著看本段的近照，從枝節順著葉柄找出兩側的葉。</p></div></div><!-- observation-preview:end --></details></div>
-      <div class="estuary-observation">
-        <figure class="photo"><img src="assets/eco-kandelia-propagules.webp" alt="水筆仔葉片下方有細長的綠色尖端，沿它向回看，可見它連著枝上的果實" width="1200" height="900" loading="lazy">
-          <figcaption>水筆仔（<i lang="la">Kandelia obovata</i>）｜日本南伊豆實拍，非淡水河現場。<span class="book-attribution"><a href="https://commons.wikimedia.org/wiki/File:Kandelia_obovata_Propagules.jpg">Anonymous Powered，2008</a> · <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a> · 等比例縮圖、轉 WebP，未裁切。</span></figcaption>
-        </figure>
-        <div class="estuary-explanation">
-          <p>抬頭看水筆仔，有些枝頭垂著一支支綠色的細筆。枝頭的果實仍連在原先那棵樹上，也就是母株。果實裡原本會長成新植株的部分叫胚，這時已經開始往外伸長。</p>
-          <p>這支像筆的幼苗叫<strong><a href="eco-cards.html#vivipary" data-term-anchor="vivipary-1">胎生苗</a></strong>。它成熟掉落後，有的留在附近的泥灘，有的會隨潮水漂到別處。</p>
-        </div>
-      </div>
-
-<figure class="photo field-photo"><img src="assets/eco-evidence-kandelia.webp" alt="水筆仔枝條，葉柄在同一節向兩側伸出，綠葉間另有帶宿存萼的幼果" width="1200" height="900" loading="lazy"><figcaption>實拍｜臺灣觀察照。從照片中央偏右的枝節向兩側找葉柄，再看厚而平滑的葉片。黃綠色星狀構造是果實基部留下的花萼。 站內等比縮圖並轉為 WebP。 <a href="https://www.inaturalist.org/photos/457209371">葉子（leaf0605）・原照</a> · <a href="https://creativecommons.org/publicdomain/zero/1.0/">CC0 1.0</a>。</figcaption></figure>
-</section>
-    <section data-spread="roots-comparison" class="book-spread" id="page=roots-comparison">
-      <h2>泥裡的細棒一定是根嗎？</h2>
-      <div class="estuary-transfer">
-        <p>一支水筆仔的胎生苗掉在泥地上，乍看也像一根伸出地面的呼吸根。只拍下露在外面的那一截，很難知道它是從地下長出來的，還是從樹上掉下來的。</p>
-        <details class="practice"><summary>對照你的觀察方法</summary><p>海茄苳周圍常有一排排從泥面伸出的呼吸根。還留在水筆仔樹上的胎生苗，則連著枝頭的果實。照片保留細棒的基部和周圍環境，就比較容易分辨。</p><p>如果連接處被泥遮住，光憑這一張照片就很難確定。</p>
-          <div class="estuary-photo-pair"><figure class="photo"><img src="assets/eco-avicennia-roots.webp" alt="一根根灰褐色細棒從濕泥中直立伸出，底端沒入泥裡" width="1200" height="800" loading="lazy">
-          <figcaption><strong>看泥面</strong>　印度實拍。海茄苳的呼吸根從泥面向上伸出。<span class="book-attribution"><a href="https://commons.wikimedia.org/wiki/File:Avicennia_marina_(Forssk.)_Vierh._(52075225149).jpg">Dinesh Valke，2022</a> · <a href="https://creativecommons.org/licenses/by-sa/2.0/">CC BY-SA 2.0</a> · 等比例縮圖、轉 WebP，未裁切；衍生圖同授權。</span></figcaption>
-        </figure><figure class="photo"><img src="assets/eco-kandelia-propagules.webp" alt="水筆仔葉片下方有細長的綠色尖端，沿它向回看，可見它連著枝上的果實" width="1200" height="900" loading="lazy">
-          <figcaption><strong>看樹枝</strong>　日本南伊豆實拍。水筆仔的胎生苗仍連在枝上的果實。<span class="book-attribution"><a href="https://commons.wikimedia.org/wiki/File:Kandelia_obovata_Propagules.jpg">Anonymous Powered，2008</a> · <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a> · 等比例縮圖、轉 WebP，未裁切。</span></figcaption>
-        </figure></div>
-        </details>
-      </div>
-    </section><section data-spread="concept-3" class="book-spread" id="page=concept-3"><h2>落葉也會進入河口的食物網</h2>
-      <p>剛才看紅樹林怎麼在泥地生活。接著看看這些樹怎麼供應其他生物食物。落葉被水泡軟後會慢慢碎開，形成<a href="eco-cards.html#organic-detritus" data-term-anchor="organic-detritus-1">有機碎屑</a>。細菌和真菌就在碎屑上生長。</p>
-      <p>泥灘上的一些小動物吃下碎屑，也吃進附著的微生物。當魚或水鳥捕食這些小動物，原來在一片葉子裡的養分，有一部分就到了魚和鳥身上。</p>
-      <p>一片落葉可以餵養好幾種動物，每種動物也可能有其他食物來源。這些相互交錯的取食關係，構成了河口的<a href="eco-cards.html#food-web" data-term-anchor="food-web-estuary">食物網</a>。</p></section><section data-spread="habitats" class="book-spread" id="habitats"><h2>彈塗魚用胸鰭在泥上移動</h2>
-      <p>潮水退了，<a href="eco-cards.html#mudskipper" data-term-anchor="mudskipper-1">彈塗魚</a>會到水道旁的濕泥上覓食。牠停在泥面時，頭後方兩側的胸鰭能像前腳一樣撐住身體。</p>
-      <div class="estuary-observation">
-        <figure class="photo"><img src="assets/estuary-mudskipper.webp" width="1100" height="978" loading="lazy" alt="一尾彈塗魚斜停在濕泥上，頭朝右上，靠近鏡頭的一側胸鰭貼著泥面"><figcaption>實拍｜日本藤前干潟的彈塗魚（<i>Periophthalmus modestus</i>）。<span class="book-attribution"><a href="https://commons.wikimedia.org/wiki/File:Periophthalmus_modestus_in_Fujimae-higata.JPG">Alpsdake</a> · <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a> · 等比縮圖，衍生圖同授權。</span></figcaption></figure>
-        <div class="estuary-explanation"><p>照片裡，靠近鏡頭的胸鰭伸開，貼在泥面上。牠可以用胸鰭頂著泥面，把身體往前推。</p><p>泥灘很少是平的。彈塗魚撐起身體的地方已經露出水面，旁邊低窪處卻還積著水。這一點高低差，也決定了退潮時能在哪裡看見不同動物。</p></div>
-      </div>
-
-      <p>台江國家公園的野外調查在彈塗魚胃內容物中記錄到昆蟲及生物碎屑，照片裡的昆蟲部位暫判為螞蟻。</p>
-</section><section data-spread="habitat-2" class="book-spread" id="page=habitat-2"><h2>開闊泥灘與淺水區</h2>
-      <p>退潮使泥灘露出大片地面，也留下不少淺水區。招潮蟹和黑面琵鷺各有一處合適的覓食場所。</p>
-      <p class="estuary-field-line"><strong>泥面</strong>　高美濕地照片裡的招潮蟹伏在泥上，蟹身的顏色和泥地相近，紅色的大螯特別醒目。</p>
-      <p class="estuary-field-line"><strong>淺水</strong>　黑面琵鷺會把寬扁的喙伸進淺水，左右掃動來找食物。鰲鼓的照片拍到了這種像湯匙的喙。</p>
-      <div class="estuary-shore-evidence">
-        <details class="estuary-bill"><summary>對照鰲鼓的黑面琵鷺實拍</summary>
-          <figure class="photo estuary-bill-photo"><img src="assets/estuary-spoonbill.jpg" width="960" height="640" loading="lazy" alt="兩隻白色黑面琵鷺站在水邊，左鳥橫伸的黑喙在末端變寬，與右鳥頸部相接">
-            <figcaption>鰲鼓濕地實拍｜左鳥的喙末端像湯匙。兩鳥正在理羽，不是掃水覓食。<span class="estuary-photo-credit"><a href="https://commons.wikimedia.org/wiki/File:黑面琵鷺.jpg">HSIAO,MING-CHANG</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a> · 等比縮圖，未裁切</span></figcaption>
-          </figure>
-        </details>
-        <figure class="photo estuary-crab-photo">
-      <img src="assets/eco-mudflat-crab.webp" width="353" height="780" alt="泥面上的招潮蟹面向鏡頭，右側可見一隻紅色大螯" loading="lazy" onerror="this.setAttribute('data-crab-load-error','')">
-      <figcaption>高美濕地實拍｜許多雄招潮蟹都有一隻大螯，這隻的大螯是紅色的。<br>
-        <a href="https://commons.wikimedia.org/wiki/File:%E9%AB%98%E7%BE%8E%E6%BF%95%E5%9C%B0%E8%9F%B9%E8%9F%B9%E6%B3%A5.jpg">Nicknss321</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a> · 本站縮圖
-      </figcaption>
-    </figure>
-      </div>
-
-      <p>海洋保育署曾在八里挖子尾記錄<a href="eco-cards.html#fiddler-crab" data-term-anchor="estuary-fiddler-crab">乳白南方招潮</a>於退潮後在泥灘覓食。</p>
-      <p>乳白南方招潮用小螯把泥沙夾到嘴邊，吃的是什麼？牠會從泥沙裡濾出藻類和微生物來吃（濾食）。挑剩的泥沙留在泥面上，成了一顆顆小泥球（覓食泥丸）。</p>
-      <p>在日本宮崎一葉潟，研究人員比較原來的泥沙和乳白南方招潮留下的泥丸，估計牠從泥沙中吃進多少有機碳和氮。至於挖子尾的乳白南方招潮吃了哪些食物、各占多少，還要在當地量測。</p>
-      <p data-estuary-profile-link><a href="ecosystem-estuary.html" data-scene="ecosystem-estuary" data-scene-observation="crab">在河口剖面找招潮蟹</a></p>
-      <details class="practice">
-        <summary>研究怎麼查招潮蟹吃了什麼？</summary>
-        <p><a href="https://doi.org/10.6620/ZS.2022.61-43">大肚溪口的研究</a>取樣比較三個潮位帶的泥灘表層。靠水線的低潮帶，有機物含量比中潮帶和高潮帶高。這讓我們知道哪裡的泥比較富含有機物，要確認蟹吃進哪些成分，還要直接查牠的食物。</p>
-        <p><a href="https://www.marine.gov.tw/filesys/dlarea/815/file2.pdf">東沙島調查</a>用顯微鏡檢查粗腿招潮、四角招潮和賈瑟琳招潮胃裡的成分，辨出沙土、植物碎屑和幾類藻。要知道挖子尾的乳白南方招潮各吃了多少，還要有該地、同種的量測。</p>
-      </details>
-    </section><section data-spread="practice" class="book-spread" id="page=practice"><h2>退潮後的河口</h2><p class="field-note">潮水退下去，海茄苳可以透過露出的根取得氧氣，彈塗魚有了可以活動的濕泥，黑面琵鷺則會利用剩下的淺水。同一片泥灘會隨潮水改變，樹和動物各有自己的生活方式。</p>
-    <details class="practice" data-previous-summary="退潮時，觀察海茄苳，泥面上會看得到什麼？"><summary>退潮後，要去哪裡找招潮蟹和黑面琵鷺的覓食線索？</summary><p>新露出的濕泥和洞口附近，常能找到招潮蟹。黑面琵鷺則會在仍有淺水的地方，把喙伸進水裡左右掃。</p></details>
-    <div id="estuary-related-cards" data-related-cards-summary><h3>相關知識卡</h3><p><a href="eco-cards.html#roots" data-term-anchor="roots-2">呼吸根知識卡</a> · <a href="eco-cards.html#vivipary" data-term-anchor="vivipary-2">胎生苗知識卡</a></p></div></section><section data-spread="sources" class="book-spread" id="page=sources"><details class="article-sources" data-article-sources><summary>資料來源</summary><p class="source-item"><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC9745573/">大肚溪口｜乳白南方招潮的野外研究</a></p><p class="source-item"><a href="https://ws.moi.gov.tw/Download.ashx?icon=..pdf&amp;n=MjAxMzExMjYxNTU4NTM5OTA5NjcucGRm&amp;u=LzAwMS9VcGxvYWQvT2xkRmlsZV9USk5QL1Jlc3VsdC8yMDEzMTEyNjE1NTg1Mzk5MDk2Ny5wZGY%3D">台江國家公園調查｜海寮紅樹林與海茄苳呼吸根（頁 2-28，PDF）</a></p><p class="source-item"><a href="https://www.taiwan.nps.gov.tw/home/zh-tw/eco-gallery/21654.html">臺灣國家公園｜水筆仔</a></p><p class="source-item"><a href="https://www.forest.gov.tw/0007950">林業及自然保育署｜淡水河紅樹林自然保留區</a></p><p class="source-item"><a href="https://www.taiwan.nps.gov.tw/home/zh-tw/topic/18678">臺灣國家公園｜台江鹽水溪的生態觀察</a></p><p class="source-item"><a href="https://www.nmmba.gov.tw/cp.aspx?n=1B9564664158991B&amp;s=29F23D208704F27A">國立海洋生物博物館｜彈塗魚的棲地與活動</a></p><p class="source-item"><a href="https://www.tjnp.gov.tw/ch/titlelist/black-faced-spoonbill-news/2447">台江國家公園｜黑面琵鷺野外辨識</a></p><p class="source-item"><a href="https://ws.moi.gov.tw/Download.ashx?icon=..pdf&amp;n=MjAxNTAyMTIxMTU3MzczODU2MjMucGRm&amp;u=LzAwMS9VcGxvYWQvT2xkRmlsZV9USk5QL1Jlc3VsdC8yMDE1MDIxMTIxMTU3MzczODU2MjMucGRm%3D">台江國家公園｜沿海與潟湖生態資源調查</a></p><p class="source-item"><a href="https://floridadep.gov/sites/default/files/06.15.07%20Approved%20Plan.pdf">美國佛羅里達州環境保護局｜夏洛特港紅樹林的落葉與碎屑食物網（第 40 頁）</a></p><p class="source-item"><a href="https://ws.moi.gov.tw/Download.ashx?icon=..pdf&amp;n=MjAxMzExMjYxNTU2MDgwOTYzMDkucGRm&amp;u=LzAwMS9VcGxvYWQvT2xkRmlsZV9USk5QL0ZpbGVVcGxvYWRMaXN0LzIwMTMxMTI2MTU1NjA4MDk2MzA5LnBkZg%3D%3D">台江國家公園｜彈塗魚野外覓食與胃內容物（圖 3-4-11）</a></p><p class="source-item"><a href="https://www.oca.gov.tw/ch/home.jsp?dataserno=202202220025&amp;id=522&amp;mcustomize=ocamaritime_view.jsp&amp;parentpath=0%2C298">海洋保育署｜挖子尾觀察到乳白南方招潮覓食</a></p><p class="source-item"><a href="https://www.jstage.jst.go.jp/article/suisan/78/2/78_2_220/_article">日本水產學會｜宮崎一葉潟底泥與覓食泥丸的碳氮分析</a></p>
-      <p class="source-item"><a href="https://taieol.tw/pages/126170/articles">臺灣生命大百科｜陳育賢記述乳白南方招潮的覓食方式</a></p></details></section></div></article>
-  </details><script src="estuary-diagram.js?v=1"></script>
+<script src="estuary-diagram.js?v=diagram-1"></script>
   <footer class="article-footer">
       <!-- article-more:start --><aside class="article-more" id="article-more" aria-label="閱讀與探索">
         <section><h2>相關生態閱讀</h2><ul><li><div class="reading-progress-card" data-recommendation-article="ecosystem-estuary-shorebirds.html"><a class="article-recommendation-link" href="ecosystem-estuary-shorebirds.html" id="recommend-ecosystem-estuary-shorebirds" data-reading-recommendation>
@@ -188,10 +134,10 @@
         <a class="article-series-all" href="articles.html?topic=ecology&amp;content=article">看更多生態文章</a>
         <section><h2>去棲地探索</h2><ul><li><a class="article-recommendation-link" href="ecosystem-estuary.html">河口濕地</a></li><li><a class="article-recommendation-link" href="ecosystem-coast.html">潮間帶</a></li></ul></section>
       </aside><!-- article-more:end -->
-      <p class="article-toc-return"><a href="#article-toc">回到文章目錄</a></p>
+      <p class="article-toc-return"><a href="#diagram">回到圖解開頭</a></p>
     </footer>
   </main>
-<script src="knowledge-card-data.js?v=crab-terms-1" defer></script><script src="content-route-data.js" defer></script><script src="article-card-return.js?v=card-return-1" defer></script><script src="ecology-reading-context.js?v=return-base-1" defer></script><script src="reader-rail-pilot.js" defer></script><script>
+<script src="reader-rail-pilot.js?v=diagram-1" defer></script><script>
 (() => {
   const figure = document.querySelector('.estuary-crab-photo');
   const image = figure?.querySelector('img[src="assets/eco-mudflat-crab.webp"]');

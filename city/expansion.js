@@ -326,7 +326,7 @@ export function createCityExpansion({go,showDialog,getEngine,observationEntry,in
     const parent=scenes.get(place.parent);
     const article=scene?.article||parent?.article;
     const section=scene?.section||parent?.section;
-    if(article)localPlaces.append(readButton('原地讀棲地文章',article+(section?'#'+section:''),place.name));
+    if(article)localPlaces.append(readButton('原地看棲地圖解',article+(section?'#'+section:''),place.name));
     if(scene?.observationRoute){
       const route=scene.observationRoute;
       const lake=place.id==='ecosystem-lake';
@@ -354,7 +354,7 @@ export function createCityExpansion({go,showDialog,getEngine,observationEntry,in
     if(place.id==='ecosystem-forest')next.push(['ecosystem-broadleaf','走向闊葉林'],['ecosystem-mixed','走向混合林'],['ecosystem-conifer','走向冷杉林']);
     if(place.id==='ecosystem-alpine')next.push(['ecosystem-ridge','走向岩稜'],['ecosystem-grass','走向箭竹草坡']);
     for(const [id,label] of next)if(districtById.has(id))localPlaces.append(visit(label,id));
-    const materials=makeButton('生態知識卡與文章',()=>resources('ecology',materials));
+    const materials=makeButton('生態圖解與知識卡',()=>resources('ecology',materials));
     localPlaces.append(materials);
   }
   const farmReadings={
@@ -543,7 +543,7 @@ export function createCityExpansion({go,showDialog,getEngine,observationEntry,in
         localPlaces.append(visit('回觀月台','observatory'));
       }
       const topic=place.kind==='space'||place.kind==='flight'?'universe':place.kind;
-      const materials=makeButton(labels[topic]+'知識卡與文章',()=>resources(topic,materials));
+      const materials=makeButton(labels[topic]+(topic==='agriculture'?'知識卡與文章':'圖解與知識卡'),()=>resources(topic,materials));
       localPlaces.append(materials);
     }
   }
@@ -928,7 +928,7 @@ export function createCityExpansion({go,showDialog,getEngine,observationEntry,in
         status.textContent='觀月台 · 圖文備援';
         stopButton.textContent='回觀月台';
         missingSky=element('div',null,{class:'city-study-controls',id:'sky-missing'});
-        const shelf=makeButton('宇宙知識卡與文章',()=>resources('universe',shelf));
+        const shelf=makeButton('宇宙圖解與知識卡',()=>resources('universe',shelf));
         const actions=row();
         actions.append(cardButton('moon-phase','讀月相知識卡','觀月台'),shelf,
           makeButton('原地重試',()=>enter(kind,opener,view,true)));
@@ -998,7 +998,7 @@ export function createCityExpansion({go,showDialog,getEngine,observationEntry,in
   return {cards,sync,project,openObservation,leave,syncOnStudyChange,closeMenu,
     resetReading:reading.reset,
     openObservatory(){return enter('space').then(stage=>stage?.open('ground'));},
-    openLabArticle(trigger){return reading.article('quantum-probability-amplitude.html#add-then-square',trigger,'物理實驗樓・雙縫實驗');},
+    openDiagram(href,trigger,place){return reading.article(href,trigger,place);},
     openLabCard(trigger){return reading.card('quantum-interference',trigger,'物理實驗樓・雙縫實驗');},
     openCampusReading(trigger){return reading.article(readingArticle,trigger,'開架閱覽角・B02');},
     get active(){return !!activeStudy;},get place(){return districtById.get(location);},

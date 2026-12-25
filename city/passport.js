@@ -1,3 +1,4 @@
+import {diagrams} from '../diagram-entry.js?v=1';
 import {firstGoals,ground,orbit} from './passport-targets.js';
 import {actions,stops} from './first-route.js?v=island-streets-1';
 import {learned} from './learning-record.js';
@@ -129,7 +130,7 @@ export function openPassport(options){
     <header><div><small>知識島嶼　／　${station?'站內':'探索'}</small><h2 id="passport-title">學習護照</h2></div>
     <button type="button" class="pp-close" autofocus>關閉</button></header>
     <div class="pp-tabs" role="group" aria-label="篩選學習目標">
-      <button type="button">現在去得到</button><button type="button">分區</button><button type="button">想學清單</button>
+      <button type="button">現在去得到</button><button type="button">分區</button><button type="button">想學清單</button><button type="button" data-pp-diagrams>圖解</button>
     </div>
     <div class="pp-regions" role="group" aria-label="選擇區域" hidden></div>
     <p class="pp-note" role="status"></p><div class="pp-list"></div>
@@ -155,6 +156,21 @@ export function openPassport(options){
       transit?'旅程途中可以先收藏，進站或下車後再選目標。':
       station?'依艙內步行距離排列，已排除完成項目。':'依先備操作與直線距離，最多推薦五項。';
     box.replaceChildren();box.scrollTop=0;
+    if(tab===3){
+      const entries=diagrams();
+      q('.pp-note').textContent=entries.length?'在原地開啟圖解，關閉後回到這份清單。':'圖解目錄暫時未載入。';
+      q('footer').hidden=true;
+      for(const topic of new Set(entries.map(e=>e.topic))){
+        const heading=document.createElement('h3');
+        heading.textContent=topic;box.append(heading);
+        for(const entry of entries.filter(e=>e.topic===topic)){
+          const read=make(box,entry.name,()=>options.expansion.openDiagram(entry.id,read,'學習護照・'+topic));
+          read.dataset.diagram=entry.id;
+        }
+      }
+      return;
+    }
+    q('footer').hidden=false;
     if(!rows.length){
       const empty=document.createElement('p');
       empty.textContent=tab===2?'還沒有收藏。按下目標旁的星號，就能在這裡找到它。':
@@ -175,6 +191,11 @@ export function openPassport(options){
       else if(here)meta.textContent=distanceHere<.6?'就在這裡':(deck?'步行約 ':'直距約 ')+Math.ceil(distanceHere)+' m';
       else meta.textContent=goal.area===2?'從太空中心登艙，停靠後進站':'返回島上後可前往';
       item.querySelector('div').append(meta);
+      if(id==='electron-slits'){
+        const read=make(item.querySelector('div'),'雙縫圖解',()=>
+          options.expansion.openDiagram('quantum-double-slit.html',read,'學習護照・'+name));
+        read.className='pp-read';
+      }
       const star=make(item,'',()=>{
         if(wishes.has(id))wishes.delete(id);else wishes.add(id);
         try{localStorage.setItem(key,JSON.stringify([...wishes]));}catch{persistent=false;}
@@ -242,6 +263,14 @@ const css=`
 .island-passport .pp-regions button[aria-pressed=true]{color:#0a483e;background:#d2efe2;border-color:#166454}
 .island-passport .pp-note{margin:0;padding:9px 16px;color:#3b5b53;font-size:13px}
 .island-passport .pp-list{padding:0 13px 10px;flex:1;overflow:auto;overscroll-behavior:contain}
+.island-passport .pp-tabs button{flex:1 1 auto}
+.island-passport .pp-list h3{margin:8px 0;color:#37615c;font:700 .92rem system-ui}
+.island-passport .pp-list [data-diagram]{
+  display:flex;align-items:center;justify-content:space-between;gap:.5rem;width:100%;
+  margin-bottom:7px;background:white;text-align:left;line-height:1.45;padding:10px 12px
+}
+.island-passport .pp-list [data-diagram]::after{content:'›';color:#245f52;font-size:1.2rem}
+.island-passport .pp-list .pp-read{padding:2px 6px;margin-top:3px;font-size:13px}
 .island-passport .pp-list article{
   display:flex;align-items:center;gap:8px;background:#fffef9;margin:0 0 8px;
   border:1px solid #d7e0d8;border-radius:13px;padding:10px;min-height:85px

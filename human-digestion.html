@@ -10,11 +10,11 @@
   <link rel="stylesheet" href="article-card-return.css">
   <link rel="stylesheet" href="reader-rail-pilot.css">
   <script src="search-hit-reveal.js?v=2" defer></script>
-  <script src="article-resume-index.js" defer></script><script src="reading-progress.js?v=4" defer></script>
-  <script src="article-flow.js?v=9" defer></script>
-  <script src="reader-rail-pilot.js" defer></script>
-  <script src="knowledge-card-data.js" defer></script>
-  <script src="content-route-data.js" defer></script><script src="article-card-return.js?v=4" defer></script>
+  <script src="article-resume-index.js?v=diagram-1" defer></script><script src="reading-progress.js?v=4" defer></script>
+  <script src="article-flow.js?v=diagram-1" defer></script>
+  <script src="reader-rail-pilot.js?v=diagram-1" defer></script>
+
+
   <script type="module" src="human-reading-return.js"></script>
   <style>
     /* Reserve the content box at the photo's own ratio, inside the existing 480px frame. */
@@ -155,18 +155,18 @@ body[data-article-layout] .digest-map{--paper:#f9f5eb;--editor-ink:#193c42;--edi
 </style>
 <style>
 /* Keep the editorial header compact and the primary diagram near the first screen. */
-body:has(#digestion-reading:not([open])){color-scheme:light;--page:#e8e2d6;--surface:#f9f5eb;--ink:#193c42;--quiet:#42605b;--line:#b9b5a5;--accent:#ba533a;--green:#2c6451;background:#e8e2d6;color:#193c42}
-body:has(#digestion-reading:not([open])) .article-header{color:#193c42;border-color:#b9b5a5}
-body:has(#digestion-reading:not([open])) .article-header a{color:#245b48;text-decoration:none}
-body:has(#digestion-reading:not([open])) .article-classification a{color:#a54b38}
-body:has(#digestion-reading:not([open])) .article-continue,body:has(#digestion-reading:not([open])) .article-reading-done{color:#245b48;background:#f9f5eb;border-color:#b9b5a5}
-body:has(#digestion-reading:not([open])) .article-continue:focus-visible,body:has(#digestion-reading:not([open])) .article-reading-done:focus-visible{outline:3px solid #ba533a;outline-offset:2px}
+body.diagram-edition{color-scheme:light;--page:#e8e2d6;--surface:#f9f5eb;--ink:#193c42;--quiet:#42605b;--line:#b9b5a5;--accent:#ba533a;--green:#2c6451;background:#e8e2d6;color:#193c42}
+body.diagram-edition .article-header{color:#193c42;border-color:#b9b5a5}
+body.diagram-edition .article-header a{color:#245b48;text-decoration:none}
+body.diagram-edition .article-classification a{color:#a54b38}
+body.diagram-edition .article-continue,body.diagram-edition .article-reading-done{color:#245b48;background:#f9f5eb;border-color:#b9b5a5}
+body.diagram-edition .article-continue:focus-visible,body.diagram-edition .article-reading-done:focus-visible{outline:3px solid #ba533a;outline-offset:2px}
 
-body:has(#digestion-reading:not([open])) .article-footer{color:#193c42;--recommend-accent:#245b48;--recommend-muted:#42605b}
-body:has(#digestion-reading:not([open])) .article-footer .article-more a,body:has(#digestion-reading:not([open])) .article-footer .article-recommendation-link strong{color:#245b48}
-body:has(#digestion-reading:not([open])) .article-footer .article-recommendation-link span{color:#42605b}
-body:has(#digestion-reading:not([open])) .article-footer .article-recommendation-link{background:#f9f5eb;border-color:#b9b5a5}
-body:has(#digestion-reading:not([open])) #digestion-reading>summary{background:#f9f5eb;color:#193c42;border-color:#b9b5a5}
+body.diagram-edition .article-footer{color:#193c42;--recommend-accent:#245b48;--recommend-muted:#42605b}
+body.diagram-edition .article-footer .article-more a,body.diagram-edition .article-footer .article-recommendation-link strong{color:#245b48}
+body.diagram-edition .article-footer .article-recommendation-link span{color:#42605b}
+body.diagram-edition .article-footer .article-recommendation-link{background:#f9f5eb;border-color:#b9b5a5}
+body.diagram-edition #digestion-reading>summary{background:#f9f5eb;color:#193c42;border-color:#b9b5a5}
 .digest-map .digest-evidence-media{position:relative;max-width:360px;width:100%;aspect-ratio:4/3;overflow:hidden;background:#e3e9df;border-radius:4px}
 .digest-map .digest-evidence-media img{width:100%;height:100%;max-width:none;aspect-ratio:auto;object-fit:contain}
 .digest-map .digest-evidence-media:not([data-photo-state=ready]) img{opacity:0}
@@ -176,9 +176,9 @@ body:has(#digestion-reading:not([open])) #digestion-reading>summary{background:#
 .digest-map .digest-editor-side .digest-foot{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 .6rem;border-top:1px solid var(--editor-rule);padding-top:.35rem}
 .digest-map .digest-editor-side .digest-foot a{min-height:44px;line-height:1.35}
 @media(max-width:680px){
- body:has(#digestion-reading:not([open])) .article-header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.25rem .5rem;width:calc(100% - 1.25rem);padding:.35rem 0;margin:0 auto;line-height:1.25;font-size:.83rem}
- body:has(#digestion-reading:not([open])) .article-header nav{display:flex;align-items:center;flex-wrap:wrap;gap:.25rem .6rem;padding:0;margin:0;font-size:.8rem}
- body:has(#digestion-reading:not([open])) .article-classification{padding:0;margin:.32rem 0 .16rem;line-height:1.2;font-size:.8rem}
+ body.diagram-edition .article-header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.25rem .5rem;width:calc(100% - 1.25rem);padding:.35rem 0;margin:0 auto;line-height:1.25;font-size:.83rem}
+ body.diagram-edition .article-header nav{display:flex;align-items:center;flex-wrap:wrap;gap:.25rem .6rem;padding:0;margin:0;font-size:.8rem}
+ body.diagram-edition .article-classification{padding:0;margin:.32rem 0 .16rem;line-height:1.2;font-size:.8rem}
  body[data-article-layout] .digest-map{margin:.3rem auto .8rem;padding:clamp(8px,2.5vw,12px)}
  .digest-map .digest-head{padding-bottom:.4rem;margin:0 0 .4rem}
  .digest-map .digest-kicker{font-size:.78rem;margin:0 0 .2rem}
@@ -200,15 +200,17 @@ body:has(#digestion-reading:not([open])) #digestion-reading>summary{background:#
 }
 @media(scripting:none){.digest-map .digest-evidence-media img{opacity:1!important}.digest-map .digest-evidence-status{display:none!important}}
 </style>
+  <link rel="stylesheet" href="diagram-reader.css?v=1">
+  <script src="diagram-reader.js?v=1" defer></script>
 </head>
-<body class="continuous-article" data-reading-mode="scroll" data-article-layout>
-  <header class="article-header"><a class="article-brand" href="index.html">互動知識實驗室</a><nav aria-label="文章導覽"><span data-article-context><a class="back" data-body-return href="human-body.html?system=digestion">回到人體總圖</a></span><a href="#article-toc" data-article-toc-jump>跳至文章目錄</a></nav></header>
-  <main class="article-flow human-story">
+<body class="continuous-article diagram-edition" data-reading-mode="scroll" data-article-layout>
+  <header class="article-header"><a class="article-brand" href="index.html">互動知識實驗室</a><nav aria-label="圖解導覽"><span data-article-context><a class="back" data-body-return href="human-body.html?system=digestion">回到人體總圖</a></span><a href="#sources" data-diagram-sources>圖片與來源</a></nav></header>
+  <main class="article-flow human-story" id="diagram">
     <!-- article-classification:start --><nav class="article-classification" aria-label="文章分類" data-reading-article="human-digestion.html">
       <a href="articles.html?topic=human">人體</a>
     </nav><!-- article-classification:end -->
 <section class="digest-map" id="digestion-diagram" aria-label="食物消化與吸收互動圖解">
-  <div class="digest-head"><p class="digest-kicker">人體圖解・消化與吸收</p><div class="digest-title" role="heading" aria-level="1">一口食物怎麼變成身體可用的養分？</div><p class="digest-lead">沿食物路線，看消化液從哪裡加入、養分從哪裡離開腸道。</p></div>
+  <div class="digest-head"><p class="digest-kicker">人體圖解・消化與吸收</p><h1 class="digest-title">一口食物怎麼變成身體可用的養分？</h1><p class="digest-lead">沿食物路線，看消化液從哪裡加入、養分從哪裡離開腸道。</p></div>
   <div class="digest-sheet">
     <div class="digest-legend" aria-label="三種箭頭圖例"><span><i aria-hidden="true"></i>食物路線</span><span><i class="juice-key" aria-hidden="true"></i>消化液加入</span><span><i class="abs-key" aria-hidden="true"></i>養分吸收</span></div>
     <svg class="digest-svg" viewBox="0 0 360 594" role="img" aria-labelledby="digest-title digest-desc">
@@ -292,87 +294,42 @@ body:has(#digestion-reading:not([open])) #digestion-reading>summary{background:#
       </g>
       <text x="180" y="572" text-anchor="middle" class="caption">原創機制示意・非人體比例</text>
     </svg>
-    <aside class="digest-editor-side" aria-label="觀察方式與原實拍"><p class="digest-editor-label">選擇器官｜01—04</p><div class="digest-controls" data-digest-controls hidden role="group" aria-label="選擇要觀察的器官">
-      <button type="button" data-digest-step="push" aria-pressed="false">食道</button><button type="button" data-digest-step="mix" aria-pressed="false">胃</button><button type="button" data-digest-step="absorb" aria-pressed="false">小腸</button><button type="button" data-digest-step="water" aria-pressed="false">大腸</button>
+    <aside class="digest-editor-side" aria-label="觀察方式與原實拍"><p class="digest-editor-label">選擇器官｜01—04</p><div class="digest-controls" id="check" data-digest-controls hidden role="group" aria-label="選擇要觀察的器官">
+      <button type="button" data-digest-step="push" aria-pressed="false">食道</button><button id="stomach" type="button" data-digest-step="mix" aria-pressed="false">胃</button><button id="small-intestine" type="button" data-digest-step="absorb" aria-pressed="false">小腸</button><button id="large-intestine" type="button" data-digest-step="water" aria-pressed="false">大腸</button>
     </div>
     <div class="digest-explain" aria-live="polite" aria-atomic="true"><strong id="digest-step-label">三條路・先看整體</strong><p id="digest-step-text">移動是沿管腔前進；消化是把大分子分解；吸收則是養分跨過腸壁進入身體。</p></div>
-    <figure class="digest-evidence"><div class="digest-evidence-media" data-photo-state="loading"><a href="#start" data-digest-open><img src="assets/human/jejunum-histology.webp" width="1024" height="768" loading="lazy" decoding="async" alt="人體空腸的低倍顯微切片，黏膜表面有許多伸向腸腔的突起。"></a><p class="digest-evidence-status" role="status"><span>照片載入中</span> <a href="https://commons.wikimedia.org/wiki/File:Jejunum_histology.jpg">查看原照</a></p></div><figcaption><span class="digest-evidence-caption">空腸切片原圖來源。</span><br><a href="https://commons.wikimedia.org/wiki/File:Jejunum_histology.jpg">Netha Hussain／原圖</a> · <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a> · <a href="#start" data-digest-open>查看完整原圖說</a></figcaption></figure>
+    <figure class="digest-evidence"><div class="digest-evidence-media" data-photo-state="loading"><a href="assets/human/jejunum-histology.webp" data-digest-open><img srcset="assets/diagram-thumbs/jejunum-histology.webp 1x" src="assets/human/jejunum-histology.webp" width="1024" height="768" loading="lazy" decoding="async" alt="人體空腸的低倍顯微切片，黏膜表面有許多伸向腸腔的突起。"></a><p class="digest-evidence-status" role="status"><span>照片載入中</span> <a href="https://commons.wikimedia.org/wiki/File:Jejunum_histology.jpg">查看原照</a></p></div><figcaption><span class="digest-evidence-caption">空腸切片原圖來源。</span><br><a href="https://commons.wikimedia.org/wiki/File:Jejunum_histology.jpg">Netha Hussain／原圖</a> · <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a> · <a href="#plate-1" data-digest-open>查看影像出處</a></figcaption></figure>
     <p class="digest-note">小腸也吸收水；大腸回收剩餘的一部分水和鹽。主圖以一口含澱粉的食物追蹤葡萄糖，不是所有營養都直接進入微血管。</p>
-    <div class="digest-foot"><a data-body-return href="human-body.html?system=digestion">← 人體總圖</a><a href="#sources" data-digest-open>原資料來源</a><a href="#start" data-digest-open>實拍與原完整教材 →</a><a href="https://openstax.org/books/anatomy-and-physiology-2e/pages/23-6-accessory-organs-in-digestion-the-liver-pancreas-and-gallbladder">膽胰補充來源 ↗</a></div>
+    <div class="digest-foot"><a data-body-return href="human-body.html?system=digestion">← 人體總圖</a><a href="#sources" data-digest-open>資料來源</a><a href="#terms" data-digest-open>看相關知識卡 →</a><a href="https://openstax.org/books/anatomy-and-physiology-2e/pages/23-6-accessory-organs-in-digestion-the-liver-pancreas-and-gallbladder">膽胰補充來源 ↗</a></div>
     </aside>
   </div>
-  
+
 </section>
 <script>
 (()=>{'use strict';const root=document.getElementById('digestion-diagram');const media=root?.querySelector('.digest-evidence-media');if(!media)return;const img=media.querySelector('img'),status=media.querySelector('.digest-evidence-status'),caption=root.querySelector('.digest-evidence-caption'),message=status.querySelector('span');function update(){const state=!img.complete?'loading':img.naturalWidth>0?'ready':'failed';media.dataset.photoState=state;status.hidden=state==='ready';message.textContent=state==='failed'?'照片暫時無法載入':'照片載入中';caption.textContent=state==='ready'?'原實拍｜人體空腸切片。對照主圖的絨毛放大示意。':state==='failed'?'照片暫時無法載入，請查看原照連結。':'照片載入中，尚未呈現切片。';}img.addEventListener('load',update);img.addEventListener('error',update);update();})();
 </script>
-    <details class="digest-original" id="digestion-reading" open><summary>原教材・完整閱讀</summary>
-    <article class="scroll-story">
-      <section class="story-section" id="start">
-        <h1>一口食物吞下去後，會經過哪裡？</h1>
-        <p class="article-hook">咬一口吐司。你感覺得到吞下去那一下，但接下來，誰把食物一路推進腸道？</p>
-        <figure class="cover-photo">
-          <img src="assets/human/jejunum-histology.webp" alt="人體空腸的低倍顯微切片，黏膜表面有許多伸向腸腔的突起。" width="1024" height="768" data-article-cover="photo">
-          <figcaption>人體小腸的空腸切片。看表面伸出的絨毛，這裡是食物被分解後，養分離開腸道的地方之一。<br><a href="https://commons.wikimedia.org/wiki/File:Jejunum_histology.jpg" data-cover-credit="Netha Hussain · CC BY-SA 3.0">Netha Hussain／原圖</a> · <a href="https://creativecommons.org/licenses/by-sa/3.0/" data-cover-license>CC BY-SA 3.0</a> · 本站轉檔</figcaption>
-        </figure>
-        <p class="intro-copy">沿著吐司的路徑，你會看到食道、胃、小腸和大腸如何接力。食物往前移動、被分解、養分進入身體，是三件在路上接續發生的事。</p>
-      </section>
 
-      <div data-article-toc-sidebar><details class="article-toc" id="article-toc">
-        <summary>文章目錄 <span class="toc-position">5 個主題</span></summary>
-        <nav aria-label="文章目錄"><p class="article-toc-heading" aria-hidden="true">文章目錄</p><ol>
-          <li><a href="#swallow">食道怎麼把吐司送下去？</a></li>
-          <li><a href="#stomach">胃把食物變成什麼？</a></li>
-          <li><a href="#small-intestine">養分怎麼離開小腸？</a></li>
-          <li><a href="#large-intestine">大腸回收了什麼？</a></li>
-          <li><a href="#check">把一口吐司的路徑拼起來</a></li>
-          <li><a href="#sources">資料來源</a></li>
-        </ol></nav>
-      </details></div>
-
-      <section class="story-section" id="swallow">
-        <h2>食道怎麼把吐司送下去？</h2>
-        <p>咀嚼把吐司切碎，唾液把碎塊潤濕，也開始分解部分澱粉。吞嚥後，食團進入食道。管壁會在食團後方收縮，前方放鬆，像一段接一段地往胃推。這種有方向的肌肉活動稱為<a href="eco-cards.html#gut-peristalsis" data-term-anchor="gut-peristalsis-1">蠕動</a>。</p>
-        <figure class="figure-text">
-          <img src="assets/human/card-peristalsis.webp" alt="食團後方的管壁收縮，食團前方較放鬆，推進方向指向胃。" width="840" height="480" loading="lazy">
-          <figcaption>食團後方的管壁變窄，前方有空間，食團就能向前移動。</figcaption>
-        </figure>
-      </section>
-
-      <section class="story-section" id="stomach">
-        <h2>胃把食物變成什麼？</h2>
-        <p>胃的肌肉反覆攪拌食物，讓碎塊混入胃液。胃酸和酵素也開始處理其中的蛋白質。食物逐漸變成半流質的食糜，再經胃的出口，分批進入小腸的第一段，也就是十二指腸。</p>
-      </section>
-
-      <section class="story-section" id="small-intestine">
-        <h2>養分怎麼離開小腸？</h2>
-        <p>到了十二指腸，膽汁和胰液加入食糜，協助後續消化。小腸裡有酵素把澱粉分解成身體能吸收的小分子。以吐司為例，澱粉分解後的葡萄糖會穿過小腸上皮，進入血液。</p>
-        <p>回頭看開頭那張切片。伸向腸腔的小突起是<a href="eco-cards.html#intestinal-villi" data-term-anchor="intestinal-villi-1">小腸絨毛</a>。這些突起增加接觸食糜的表面，內部的微血管和淋巴管則接走不同的養分。吐司裡的葡萄糖進血後，會隨循環到達身體其他部位。</p>
-      </section>
-
-      <section class="story-section" id="large-intestine">
-        <h2>大腸回收了什麼？</h2>
-        <p>小腸吸收了大部分養分，也吸收水。剩下的內容物進入大腸，大腸再吸收部分水和鹽分。內容物慢慢變得較固體，最後排出。人體總圖上，大腸的結腸圍在小腸外側，可以循著這個形狀辨認。</p>
-      </section>
-
-      <section class="story-section" id="check">
-        <h2>把一口吐司的路徑拼起來</h2>
-        <p>離開口腔後，食團經食道到胃，再到小腸和大腸。食道把食物推進去，胃攪拌，小腸接手消化與吸收，大腸再回收部分水分。</p>
-        <details class="practice"><summary>想找葡萄糖進入血液的位置，該先點哪個器官？</summary><p>先點小腸。吐司中的澱粉經消化變成葡萄糖，葡萄糖穿過小腸上皮進到微血管。</p></details>
-        <a class="read-next" data-body-return href="human-body.html?system=digestion">到人體總圖看消化器官</a>
-      </section>
-
-      <section class="story-section sources" id="sources">
-        <details class="article-sources" data-article-sources>
-          <summary>資料來源</summary>
-          <ul class="source-list">
+    <nav class="diagram-cards" id="terms" aria-label="相關知識卡">
+      <h2>相關知識卡</h2>
+      <div><a href="eco-cards.html#gut-peristalsis">蠕動</a>
+        <a href="eco-cards.html#intestinal-villi">小腸絨毛</a></div>
+    </nav>
+    <section class="diagram-sources" id="sources" aria-labelledby="diagram-sources-title">
+      <h2 id="diagram-sources-title">圖片與資料來源</h2>
+      <h3>圖像出處與使用說明</h3>
+      <ol class="diagram-plates">
+        <li id="plate-1"><div id="start"><a href="assets/human/jejunum-histology.webp" data-diagram-asset aria-label="放大圖片 · 人體空腸的低倍顯微切片，黏膜表面有許多伸向腸腔的突起。">看圖 1</a><span>人體小腸的空腸切片。看表面伸出的絨毛，這裡是食物被分解後，養分離開腸道的地方之一。<br><a href="https://commons.wikimedia.org/wiki/File:Jejunum_histology.jpg" data-cover-credit="Netha Hussain · CC BY-SA 3.0">Netha Hussain／原圖</a> · <a href="https://creativecommons.org/licenses/by-sa/3.0/" data-cover-license>CC BY-SA 3.0</a> · 本站轉檔</span></div></li>
+        <li id="plate-2"><div id="swallow"><a href="assets/human/card-peristalsis.webp" data-diagram-asset aria-label="放大圖片 · 食團後方的管壁收縮，食團前方較放鬆，推進方向指向胃。">看圖 2</a><span>食團後方的管壁變窄，前方有空間，食團就能向前移動。</span></div></li>
+      </ol>
+      <h3>原文依據</h3>
+      <div class="diagram-references">
+        <ul class="source-list">
             <li><a href="https://www.niddk.nih.gov/health-information/digestive-diseases/digestive-system-how-it-works">NIDDK｜Your Digestive System &amp; How it Works</a></li>
             <li><a href="https://openstax.org/books/anatomy-and-physiology-2e/pages/23-5-the-small-and-large-intestines">OpenStax《Anatomy and Physiology 2e》｜The Small and Large Intestines</a></li>
           </ul>
-        </details>
-      </section>
-    </article>
-    </details>
+      </div>
+    </section>
+
     <footer class="article-footer">
       <!-- article-more:start --><aside class="article-more" id="article-more" aria-label="延伸閱讀">
         <section><h2>相關閱讀</h2><ul><li><div class="reading-progress-card" data-recommendation-article="human-circulation.html"><a class="article-recommendation-link" href="human-circulation.html" id="recommend-human-circulation" data-reading-recommendation>
@@ -382,9 +339,9 @@ body:has(#digestion-reading:not([open])) #digestion-reading>summary{background:#
     </div></li></ul></section>
         <a class="article-series-all" href="articles.html?topic=human&amp;content=article">看更多人體文章</a>
       </aside><!-- article-more:end -->
-      <p class="article-toc-return"><a href="#article-toc">回到文章目錄</a></p>
+      <p class="article-toc-return"><a href="#diagram">回到圖解開頭</a></p>
     </footer>
   </main>
-  <script src="human-digestion-diagram.js?v=1"></script>
+  <script src="human-digestion-diagram.js?v=diagram-1"></script>
 </body>
 </html>

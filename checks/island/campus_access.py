@@ -32,8 +32,9 @@ def check_panel(p, i, mode, dest):
     if i == 2:
         for item in ('A01','B02'):
             press(p, PANEL+f' button:has-text("{item}")')
-            p.locator('#exhibit[open] .city-article').wait_for()
-            assert len(p.locator('.city-article').inner_text()) > 80
+            board=p.frame_locator('.city-diagram-frame').locator('main#diagram')
+            board.locator('h1').wait_for()
+            assert len(board.inner_text()) > 80
             save(p, dest, mode+'-'+item)
             close(p)
         press(p, '.campus-shelves summary')

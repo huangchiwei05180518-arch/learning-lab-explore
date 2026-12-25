@@ -43,7 +43,7 @@ body:has(#alpine-board) .article-header{width:min(70rem,calc(100% - 1.5rem))}
 #alpine-reading:not([open]){max-width:none}
 #alpine-reading>summary{min-height:44px;padding:.65rem .85rem;background:#1a2f2b;color:#dceace;border:1px solid #577563;border-radius:8px;font-weight:700;cursor:pointer}
 body:has(#alpine-board) .article-footer{max-width:46rem;margin-inline:auto}
-body:has(#alpine-reading:not([open])) .article-toc-quick{display:none!important}
+body.diagram-edition .article-toc-quick{display:none!important}
 @media(max-width:680px){
  #alpine-board{padding:.7rem}
  #alpine-board .alpine-mast,#alpine-board .alpine-field,#alpine-board .alpine-observe,#alpine-board .alpine-mechanisms{grid-template-columns:minmax(0,1fr);gap:.8rem}
@@ -59,23 +59,23 @@ body:has(#alpine-reading:not([open])) .article-toc-quick{display:none!important}
  #alpine-board .alpine-caption,#alpine-board .alpine-board-end{font-size:.82rem}
 }
 
-body:has(#alpine-reading:not([open])){color-scheme:light;--page:#e8e2d6;--surface:#f9f5eb;--ink:#193c42;--quiet:#42605b;--line:#b9b5a5;--accent:#a54b38;--green:#2c6451;background:#e8e2d6;color:#193c42}
-body:has(#alpine-reading:not([open])) .article-header{color:#193c42;border-color:#b9b5a5}
-body:has(#alpine-reading:not([open])) .article-header a{color:#245b48;text-decoration:none}
-body:has(#alpine-reading:not([open])) .article-classification a{color:#a54b38}
-body:has(#alpine-reading:not([open])) #alpine-reading>summary{background:#f9f5eb;color:#193c42;border-color:#b9b5a5}
-body:has(#alpine-reading:not([open])) .article-footer{max-width:none;color:#193c42;--recommend-accent:#245b48;--recommend-muted:#42605b}
+body.diagram-edition{color-scheme:light;--page:#e8e2d6;--surface:#f9f5eb;--ink:#193c42;--quiet:#42605b;--line:#b9b5a5;--accent:#a54b38;--green:#2c6451;background:#e8e2d6;color:#193c42}
+body.diagram-edition .article-header{color:#193c42;border-color:#b9b5a5}
+body.diagram-edition .article-header a{color:#245b48;text-decoration:none}
+body.diagram-edition .article-classification a{color:#a54b38}
+body.diagram-edition #alpine-reading>summary{background:#f9f5eb;color:#193c42;border-color:#b9b5a5}
+body.diagram-edition .article-footer{max-width:none;color:#193c42;--recommend-accent:#245b48;--recommend-muted:#42605b}
 
 /* Keep the observation decision close to the opening photo; keep the original light-page closing links readable. */
 #alpine-board .alpine-observe{margin:1.1rem 0 .15rem}
-body:has(#alpine-reading:not([open])) .article-footer .article-more a,
-body:has(#alpine-reading:not([open])) .article-footer .article-recommendation-link strong{color:#245b48}
-body:has(#alpine-reading:not([open])) .article-footer .article-recommendation-link span{color:#42605b}
-body:has(#alpine-reading:not([open])) .article-footer .article-recommendation-link{background:#f9f5eb;border-color:#b9b5a5}
-body:has(#alpine-reading:not([open])) .article-footer .article-more{margin-top:.55rem}
+body.diagram-edition .article-footer .article-more a,
+body.diagram-edition .article-footer .article-recommendation-link strong{color:#245b48}
+body.diagram-edition .article-footer .article-recommendation-link span{color:#42605b}
+body.diagram-edition .article-footer .article-recommendation-link{background:#f9f5eb;border-color:#b9b5a5}
+body.diagram-edition .article-footer .article-more{margin-top:.55rem}
 @media(min-width:681px){
- body:has(#alpine-reading:not([open])) .article-footer .article-more{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:.55rem 1.2rem}
- body:has(#alpine-reading:not([open])) .article-footer .article-more section:first-child{grid-column:1;grid-row:1;margin:0}
- body:has(#alpine-reading:not([open])) .article-footer .article-more section:last-child{grid-column:2;grid-row:1;margin:0}
- body:has(#alpine-reading:not([open])) .article-footer .article-more .article-series-all{grid-column:1;grid-row:2;margin:0}
+ body.diagram-edition .article-footer .article-more{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:.55rem 1.2rem}
+ body.diagram-edition .article-footer .article-more section:first-child{grid-column:1;grid-row:1;margin:0}
+ body.diagram-edition .article-footer .article-more section:last-child{grid-column:2;grid-row:1;margin:0}
+ body.diagram-edition .article-footer .article-more .article-series-all{grid-column:1;grid-row:2;margin:0}
 }

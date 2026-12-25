@@ -112,9 +112,14 @@ function addCityArticle(parent,title,slug,section){
   const link=append('a',title,parent);
   link.href=slug+'.html?from=city-double-slit#'+section;
   link.dataset.cityArticle='';
+  link.addEventListener('click',event=>{
+    if(event.button||event.metaKey||event.ctrlKey||event.altKey||event.shiftKey)return;
+    event.preventDefault();
+    expansion.openDiagram(link.href,link,'物理實驗樓・雙縫實驗');
+  });
 }
 document.addEventListener('click',event=>{
-  if(!event.target.closest?.('a[data-city-article]'))return;
+  if(event.defaultPrevented||!event.target.closest?.('a[data-city-article]'))return;
   stopShots(false);if(activeExhibit!=='physics')labSession?.save();remember();
   try{sessionStorage.setItem(cityArticleKey,JSON.stringify({
     fallback:activeExhibit==='physics'
@@ -544,8 +549,8 @@ function museumDisplay(){
 }
 function physicsDisplay(){
   append('p','這部裝置目前無法顯示 3D 操作台。可以先閱讀同一實驗的原理與實際累積圖。');
-  addCityArticle(body,'讀電子雙縫文章','quantum-double-slit','compare');
-  addCityArticle(body,'讀機率振幅','quantum-probability-amplitude','add-then-square');
+  addCityArticle(body,'看電子雙縫圖解','quantum-double-slit','diagram');
+  addCityArticle(body,'看機率振幅圖解','quantum-probability-amplitude','diagram');
 }
 function updateLab() {
   const {mode,limit,experiments}=labSession,{hits}=experiments[mode];
@@ -636,62 +641,11 @@ labFire.onclick=()=>{
 };
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&animation)stopShots();});
 const readerTrigger=labDock.querySelector('[data-city-reader]');
-const readerSections=['first-hit','compare','measured-photon-buildup','amplitudes','path-markers','sources'];
-let readerSource=null;
-function getLabArticle(){
-  if(!readerSource)readerSource=(async()=>{
-    const url=new URL(readerTrigger.href,location.href);
-    url.search='';url.hash='';
-    const response=await fetch(url);
-    if(!response.ok)throw Error('Article unavailable');
-    const page=new DOMParser().parseFromString(await response.text(),'text/html');
-    const blocks=readerSections.map(id=>page.querySelector('main.article-flow > section#'+id));
-    if(blocks.some(block=>!block))throw Error('Article sections missing');
-    for(const block of blocks){
-      block.querySelectorAll('script,iframe,object,embed,form,.ql-reading-actions').forEach(el=>el.remove());
-      for(const el of [block,...block.querySelectorAll('*')]){
-        for(const attr of Array.from(el.attributes))if(/^on/i.test(attr.name))el.removeAttribute(attr.name);
-        if(el.id)el.removeAttribute('id');
-        if(el.tagName==='A'){
-          const address=new URL(el.getAttribute('href'),url);
-          if(!['http:','https:'].includes(address.protocol))el.removeAttribute('href');
-          else{el.href=address.href;el.target='_blank';el.rel='noopener noreferrer';}
-        }
-      }
-    }
-    return blocks;
-  })().catch(error=>{readerSource=null;throw error;});
-  return readerSource;
-}
 function showIntro(event){
-  if(!cameraMode||dialog.open)return;
+  if(!cameraMode||dialog.open||event.ctrlKey||event.metaKey||event.shiftKey||event.altKey)return;
   event.preventDefault();
-  // Stop firing, but allow the background canvas to redraw if the dialog changes its size.
   stopShots();
-  showDialog('reader','雙縫實驗｜詳細介紹',readerTrigger);
-  const reading=append('article',null,body);
-  reading.className='lab-reader';reading.setAttribute('aria-label','雙縫實驗文章');
-  const pending=append('p','正在載入文章…',reading);pending.setAttribute('role','status');
-  async function load(){
-    reading.replaceChildren(pending);pending.textContent='正在載入文章…';
-    try{
-      const blocks=await getLabArticle();
-      if(activeExhibit!=='reader'||!reading.isConnected)return;
-      const links=append('div',null,reading);
-      links.className='city-resources';
-      const amplitude=append('button','讀文章：機率振幅',links);
-      const interference=append('button','知識卡：雙縫干涉',links);
-      for(const control of [amplitude,interference])control.type='button';
-      amplitude.onclick=()=>expansion.openLabArticle(amplitude);
-      interference.onclick=()=>expansion.openLabCard(interference);
-      reading.replaceChildren(links,...blocks.map(block=>document.importNode(block,true)));
-    }catch{
-      if(activeExhibit!=='reader'||!reading.isConnected)return;
-      pending.textContent='文章暫時未載入。';
-      const retry=append('button','再試一次',reading);retry.type='button';retry.className='retry';retry.onclick=load;
-    }
-  }
-  load();
+  expansion.openDiagram(readerTrigger.href,readerTrigger,'物理實驗樓・雙縫實驗');
 }
 readerTrigger?.addEventListener('click',showIntro);
 $('lab-screenshot').onclick=()=>{

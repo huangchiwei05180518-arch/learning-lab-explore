@@ -1,22 +1,24 @@
 <!doctype html>
 <html lang="zh-Hant">
 <head>
-<script src="search-hit-reveal.js?v=2" defer></script><script src="article-resume-index.js" defer></script><script src="reading-progress.js?v=4" defer></script><script src="article-flow.js?v=9" defer></script>
+<script src="search-hit-reveal.js?v=2" defer></script><script src="article-resume-index.js?v=diagram-1" defer></script><script src="reading-progress.js?v=4" defer></script><script src="article-flow.js?v=diagram-1" defer></script>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="臺灣生態系教學。退潮之後，黏在岩石上的生物怎麼撐過去？">
   <title>退潮之後，黏在岩石上的生物怎麼撐過去？｜互動知識實驗室</title>
   <link rel="stylesheet" href="ecosystems.css">
-<link rel="stylesheet" href="ecosystem-reader.css"><link rel="stylesheet" href="article-card-return.css?v=4"><link rel="stylesheet" href="article-reading-theme.css?v=11"><link rel="stylesheet" href="reader-rail-pilot.css"><link rel="stylesheet" href="coast-barnacle-observation.css"><style>
+<link rel="stylesheet" href="ecosystem-reader.css"><link rel="stylesheet" href="article-card-return.css"><link rel="stylesheet" href="article-reading-theme.css?v=11"><link rel="stylesheet" href="reader-rail-pilot.css"><link rel="stylesheet" href="coast-barnacle-observation.css"><style>
   /* Keep the two comparison photos reserved independently, including on failed loads. */
   .barnacle-pair .barnacle-photo-slot{position:relative;width:100%;aspect-ratio:3/2;min-width:0}
   .barnacle-pair .barnacle-photo-slot>[data-image-fallback]:not([hidden]){position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:.15rem;box-sizing:border-box;margin:0;padding:.35rem;text-align:center;font-size:.85rem;line-height:1.35;color:#245343;background:#edf2e7}
   .barnacle-pair .barnacle-alt-for-reader{position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
   @media(min-width:701px){.barnacle-pair .barnacle-photo-slot{max-height:min(28vh,14rem)}}
-</style><link rel="stylesheet" href="coast-tide-diagram.css?v=coast-editorial-1"></head>
-<body class="continuous-article reader-rail-pilot" data-reading-mode="scroll" data-article-layout>
-<header class="article-header"><a class="article-brand" href="index.html">互動知識實驗室</a><nav aria-label="文章導覽"><span data-article-context><a class="back" href="ecosystems.html"><span aria-hidden="true">←</span>返回生態系總圖</a></span><a href="#article-toc" data-article-toc-jump>跳至文章目錄</a></nav></header>
-<main class="article-flow wrap book-main">
+</style><link rel="stylesheet" href="coast-tide-diagram.css?v=diagram-1">  <link rel="stylesheet" href="diagram-reader.css?v=1">
+  <script src="diagram-reader.js?v=1" data-ecology defer></script>
+</head>
+<body class="continuous-article reader-rail-pilot diagram-edition" data-reading-mode="scroll" data-article-layout>
+<header class="article-header"><a class="article-brand" href="index.html">互動知識實驗室</a><nav aria-label="圖解導覽"><span data-article-context><a class="back" href="ecosystems.html"><span aria-hidden="true">←</span>返回生態系總圖</a></span><a href="#sources" data-diagram-sources>圖片與來源</a></nav></header>
+<main class="article-flow wrap book-main" id="diagram">
     <!-- article-classification:start --><nav class="article-classification" aria-label="文章分類" data-reading-article="ecosystem-coast-story.html">
       <a href="articles.html?topic=ecology">生態</a>
     </nav><!-- article-classification:end -->
@@ -24,7 +26,7 @@
   <p class="ct-kicker">潮間帶與淺海 · 互動剖面</p>
   <h1 id="coast-tide-title">海水退了，岩岸生物怎麼撐過去？</h1>
   <p class="ct-lead">切換漲潮、退潮，看同一段岩岸哪些地方露出、哪些仍有水。</p>
-  <div class="ct-controls" role="group" aria-label="切換剖面潮水"><button type="button" data-ct-state="low" aria-pressed="true">退潮</button><button type="button" data-ct-state="high" aria-pressed="false">漲潮</button></div>
+  <div class="ct-controls" id="page=practice" role="group" aria-label="切換剖面潮水"><button type="button" data-ct-state="low" aria-pressed="true">退潮</button><button type="button" data-ct-state="high" aria-pressed="false">漲潮</button></div>
   <svg class="ct-scene" data-tide="low" viewBox="0 0 360 225" role="img" aria-labelledby="ct-svg-title ct-svg-desc">
     <title id="ct-svg-title">岩岸、潮池與近岸海水的兩種潮位示意</title>
     <desc id="ct-svg-desc">退潮時，凸岩露出，凹處潮池保水，近岸仍淹水；漲潮時海水淹沒該岩面與潮池。岩岸和生物位置不改變。</desc>
@@ -53,107 +55,62 @@
   </svg>
   <p class="ct-current" id="ct-current" aria-live="polite" aria-atomic="true"><strong id="ct-current-label">退潮：</strong><span id="ct-current-text">凸起岩面露出，凹處仍積水；近岸仍在海水中。</span></p>
   <div class="ct-facts">
-    <div><h2>岩面 · 藤壺</h2><p id="ct-barnacle">合緊殼板，減少水分散失。</p><a href="#page=concept-1">殼口實拍 ↗</a></div>
-    <div><h2>潮池 · 蓄水</h2><p id="ct-pool">短暫與外海分隔，水況可能改變。</p><a href="#habitats">潮池實拍 ↗</a></div>
-    <div><h2>近岸 · 珊瑚</h2><p>通常浸在海中；長時間水溫過高仍可能白化。</p><a href="#page=concept-2">珊瑚證據 ↗</a></div>
+    <div><h2>岩面 · 藤壺</h2><p id="ct-barnacle">合緊殼板，減少水分散失。</p><a href="#plate-2">殼口實拍 ↗</a></div>
+    <div><h2>潮池 · 蓄水</h2><p id="ct-pool">短暫與外海分隔，水況可能改變。</p><a href="#plate-5">潮池實拍 ↗</a></div>
+    <div><h2>近岸 · 珊瑚</h2><p>通常浸在海中；長時間水溫過高仍可能白化。</p><a href="#plate-6">珊瑚證據 ↗</a></div>
   </div>
-  <p class="ct-note">同一剖面、兩個示意狀態，不代表實測潮位、時間或存活率。原珊瑚白化照片不能單獨判定死亡或成因。<a href="#page=sources">資料來源</a></p>
+  <p class="ct-note">同一剖面、兩個示意狀態，不代表實測潮位、時間或存活率。原珊瑚白化照片不能單獨判定死亡或成因。<a href="#sources">資料來源</a></p>
 </div>
-  <details class="coast-original" id="coast-original" open><summary>展開原教材、實照、目錄與來源</summary>
-  <article class="lesson lesson-book"><div data-book-source=""><section data-spread="start" class="book-spread" id="page=start"><h1>退潮之後，黏在岩石上的生物怎麼撐過去？</h1>
-      <p class="kicker">潮間帶與淺海</p>
-      <p class="lead">同一塊岩石，漲潮時沉在海裡，退潮時卻曬在空氣中。長在這段海岸上的藤壺黏在原地，海水走了，牠怎麼留住身體裡的水？答案就藏在殼口。這片隨潮汐反覆露出、淹沒的地方叫作<strong><a href="eco-cards.html#intertidal-zone" data-term-anchor="intertidal-zone-1">潮間帶</a></strong>。</p>
-      <figure class="photo">
-  <img data-article-cover="photo" src="assets/eco-coast.webp" width="1440" height="835" alt="墾丁小巴里島的岩灘與近岸海水">
-  <figcaption>實拍｜墾丁小巴里島的礁岩海岸。留意露出水面的岩石，還有靠海那側已經被水覆蓋的部分。<br>
-    <a data-cover-credit="魏琬臻 · CC BY-SA 4.0" href="https://commons.wikimedia.org/wiki/File:Little_Bali_Island_Coral_Reef_Beach%EF%BC%88WEI%2C_WAN-CHEN%EF%BC%89%EF%BC%8D%E5%B0%8F%E5%B7%B4%E9%87%8C%E5%B3%B6%E7%8F%8A%E7%91%9A%E7%A4%81%E5%B2%A9%E7%81%981.jpg">魏琬臻（WEI, WAN-CHEN）</a> · <a data-cover-license href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a> · 本站縮圖
-  </figcaption>
-</figure>
-    </section>
-<div data-article-toc-sidebar><details class="article-toc" id="article-toc"><summary>文章目錄</summary><nav aria-label="文章目錄"><p class="article-toc-heading" aria-hidden="true">文章目錄</p><ol><li><a href="#page=concept-1">能附著，也得能等海水回來</a></li><li><a href="#habitats">海水退了，哪裡還留著水？</a></li><li><a href="#page=concept-2">淺海裡，珊瑚的顏色從哪裡來？</a></li><li><a href="#page=habitat-2">珊瑚長成的礁，魚能躲在哪裡？</a></li><li><a href="#page=reef-photo">水下看見的海雞冠</a></li><li><a href="#page=reef-neighbors">礁縫和上方水域，誰在哪裡活動？</a></li><li><a href="#page=practice">從岩面到淺海</a></li><li><a href="#page=sources">資料來源</a></li></ol></nav></details></div>
-<section data-spread="concept-1" class="book-spread" id="page=concept-1"><h2>能附著，也得能等海水回來</h2><p>退潮後，<a href="eco-cards.html#barnacle" data-term-anchor="rock-barnacle">藤壺</a>把殼口的幾片殼板合緊，裡頭便能留住水分。海水回來，殼口又會打開。從裡面伸出的<a href="eco-cards.html#barnacle-cirri" data-term-anchor="barnacle-cirri-1">蔓足</a>像一把小羽扇，能從水中攔下食物。</p>
-<div class="article-observation-group"><details class="article-inline-observation" data-scene="ecosystem-coast" data-scene-observation="barnacle"><summary>看露出岩面的藤壺</summary><!-- observation-preview:start --><div class="article-observation-preview"><figure><img src="assets/coast-barnacles.jpg" alt="一簇淺色藤壺附著在岸邊物體表面，可辨認幾個殼頂的開口" loading="lazy"><figcaption>實拍 · <a href="https://commons.wikimedia.org/wiki/File:Barnacles_(6453279523).jpg">Maarten Heerlien</a> · <a href="https://creativecommons.org/licenses/by/2.0/">CC BY 2.0</a>。日本小豆島實拍。挑一個淺色殼，沿殼壁往上找殼口。</figcaption></figure><div><p><strong>剖面位置</strong>　露出岩面的殼口</p><p>岩岸常見的藤壺是甲殼類動物。成年後固定在岩面等硬質表面，外殼由幾片殼板組成。退潮時牠能合攏殼口，減少水分散失。浸在海水中時，牠會伸出羽毛狀的蔓足來濾食。</p></div></div><!-- observation-preview:end --></details></div><div class="barnacle-observation">
-  <div class="barnacle-pair">
-    <figure class="photo"><div class="barnacle-photo-slot"><img src="assets/coast-barnacles-lundy.webp" width="960" height="640" alt="英國岩面上的一群藤壺；中央較大的殼口中，淺色殼板沿一道深色斜縫相接" loading="lazy"><p data-image-fallback hidden role="status">照片暫時無法載入。<span class="barnacle-alt-for-reader">英國岩面上的一群藤壺；中央較大的殼口中，淺色殼板沿一道深色斜縫相接。</span><a href="https://commons.wikimedia.org/wiki/File:Chthamalus_stellatus.jpg">查看原照</a></p></div><figcaption><strong>殼口閉合。</strong>中央較大的殼口有一道深色斜縫，兩片殼板在那裡相接。<span class="book-attribution">英國蘭迪島 · <a href="https://commons.wikimedia.org/wiki/File:Chthamalus_stellatus.jpg">MichaelMaggs</a> · <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a></span></figcaption></figure>
-    <figure class="photo"><div class="barnacle-photo-slot"><img src="assets/coast-barnacle-patagonia.webp" width="960" height="640" alt="阿根廷水下藤壺；從中央粉白色殼口往左下看，細長的蔓足像羽毛般展開" loading="lazy"><p data-image-fallback hidden role="status">照片暫時無法載入。<span class="barnacle-alt-for-reader">阿根廷水下藤壺；從中央粉白色殼口往左下看，細長的蔓足像羽毛般展開。</span><a href="https://commons.wikimedia.org/wiki/File:Cirripedio_en_arrecife_rocoso.jpg">查看原照</a></p></div><figcaption><strong>蔓足伸出。</strong>中央殼口張開，羽毛般的蔓足向左下伸展。<span class="book-attribution">阿根廷巴塔哥尼亞 · <a href="https://commons.wikimedia.org/wiki/File:Cirripedio_en_arrecife_rocoso.jpg">BravoGonzalo</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a></span></figcaption></figure>
-  </div>
-  <p class="barnacle-note">兩地實拍，均裁切放大。不是同一隻的前後照，也不能據圖判斷潮位。</p>
-  <details class="barnacle-tide"><summary>用水位示意圖試試退潮與漲潮</summary><figure class="tide">
-  <fieldset>
-    <legend>切換水位，看同一塊岩石</legend>
-    <input type="radio" name="tide" id="tide-low" checked>
-    <label for="tide-low">退潮</label>
-    <input type="radio" name="tide" id="tide-high">
-    <label for="tide-high">漲潮</label>
-    <div class="tide-scene" aria-hidden="true"><i class="ground"></i><i class="animal"></i><i class="water"></i></div>
-    <p class="low-description">水面下降，岩面上的藤壺露出水面。牠關上殼口，減少失水。</p>
-    <p class="high-description">海水淹過岩面，藤壺可伸出羽毛狀的構造，從水裡攔取小食物。</p>
-  </fieldset>
-  <figcaption>水位示意，淺色是藤壺。<a href="https://www.nps.gov/articles/images/barn3_1.jpg?autorotate=false&amp;format=webp&amp;maxheight=1300&amp;maxwidth=1300">看美國國家公園署圖版</a>：右側兩張分別是緊閉的殼口、伸出的羽狀蔓足。</figcaption>
-</figure><p>藤壺要關多久，和牠黏在岩石的哪裡也有關。即使潮水已經退去，同一片岩岸也有地方還留著海水。</p></details></div>
-    </section><section data-spread="habitats" class="book-spread" id="habitats">
-      <h2>海水退了，哪裡還留著水？</h2>
-      <p>基隆和平島的岩岸凹凸不平。退潮時，凸起的石面先露出來，凹處還蓄著一池水，這就是<a href="eco-cards.html#tide-pool" data-term-anchor="tide-pool-1">潮池</a>。相隔幾步，石頭一側已經乾露，另一側的小動物仍泡在水裡。</p>
-      <p>凹處的水能讓生物在低潮時繼續浸在水裡，水況卻不一定和外海一樣。潮池暫時不和外海相通時，曝曬可能讓淺水升溫，溶氧也可能下降；海水再次淹進來才會換水。先用下一張照片辨認積水的位置，水溫和溶氧則要實際量測。</p>
-      <figure class="photo"><img src="assets/eco-shore-pools.webp" alt="基隆和平島潮間帶的岩面和積水" width="900" height="900" loading="lazy"><figcaption>實拍｜基隆和平島潮間帶。留意仍有海水的低窪處，以及已露出水面的岩面。<span class="book-attribution"><a href="https://commons.wikimedia.org/wiki/File:%E5%92%8C%E5%B9%B3%E5%B3%B6%E5%85%AC%E5%9C%92%E6%BD%AE%E9%96%93%E5%B8%B6.jpg">氏子</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a> · 本站縮圖</span></figcaption></figure><p>岩面上有薄片狀的綠藻<a href="eco-cards.html#ulva" data-term-anchor="rock-ulva">石蓴</a>，也有貼著石頭移動的<a href="eco-cards.html#limpet" data-term-anchor="rock-limpet">笠螺</a>。笠螺用寬大的足抓穩岩面，沿途刮食藻類。再往海裡走，陽光照得到的淺水處，還有一群藻類住在珊瑚體內。</p>
-      <p>基隆的海域調查在和平島和大坪的名錄列有大野石蓴（Ulva ohnoi）。<a href="https://ejournal.undip.ac.id/index.php/ijms/article/view/16971">臺灣潮池魚類研究</a>則在草食魚胃裡找到石蓴，辨識到屬。</p>
-      <details class="practice">
-        <summary>採到的藻和魚吃下的藻，怎麼分？</summary>
-        <p><a href="https://scholars.lib.ntu.edu.tw/server/api/core/bitstreams/be853d88-1f8a-4d24-a568-61bb3cf2f664/content">龍洞灣的淺礁研究</a>在魚生活的岩礁採到鑑定為 <i lang="la">Ulva lactuca</i> 的藻體，另採魚來分析胃含物。要確認那種藻進了哪條魚的胃，還需要對胃裡的藻做相同層級的鑑定。</p>
-        <p><a href="https://www.namr.gov.tw/filedownload?file=research%2F202211091638450.pdf&amp;filedisplay=110%E5%B9%B4%E5%85%89%E6%89%8B%E6%BB%91%E9%9D%A2%E8%9F%B9%E8%B3%87%E6%BA%90%E5%BE%A9%E8%82%B2%E5%8F%8A%E9%87%8E%E5%A4%96%E8%AA%BF%E6%9F%A5%E7%A0%94%E7%A9%B6%28%E6%88%90%E6%9E%9C%E5%A0%B1%E5%91%8A%29.pdf&amp;flag=doc">澎湖的光手滑面蟹研究</a>有另一種做法。研究人員在實驗室餵石蓴，直接看到蟹攝食。報告只寫餵食材料的俗名。野外也看到牠刮取岩面上的物質，當時吃到哪一種藻，還需要辨認。</p>
-      </details>
-    </section><section data-spread="concept-2" class="book-spread" id="page=concept-2">
-<h2>淺海裡，珊瑚的顏色從哪裡來？</h2>
-      <p>離開潮池，陽光還能照進清澈的淺海。許多造礁珊瑚的組織裡住著微小的<strong><a href="eco-cards.html#symbiotic-algae" data-term-anchor="symbiotic-algae-1">共生藻</a></strong>。這些藻類利用陽光製造養分，供珊瑚使用，也讓許多珊瑚帶有棕褐色。</p>
-      <figure class="photo"><img src="assets/card-coral-bleaching.webp" width="1120" height="840" loading="lazy" alt="同一片礁上有發白的珊瑚，右下方仍可看到成叢的棕褐色珊瑚。">
-        <figcaption>實拍｜2014 年，美國佛羅里達群島 Molasses Reef 的部分珊瑚白化。從右下的棕褐色往上看，同一畫面裡也有大片泛白的珊瑚。<span class="book-attribution"><a href="https://commons.wikimedia.org/wiki/File:Partially_bleached_hard_and_soft_corals_on_Molasses_Reef_(15274978947).jpg">Matt Kieffer</a> · <a href="https://creativecommons.org/licenses/by-sa/2.0/">CC BY-SA 2.0</a> · 本站縮圖</span></figcaption>
-      </figure>
-      <p>海水長時間過熱時，珊瑚可能失去共生藻。透過組織，底下的白色骨骼變得明顯，珊瑚也少了一個重要的養分來源。這就是<a href="eco-cards.html#coral-bleaching" data-term-anchor="coral-bleaching-1">珊瑚白化</a>。壓力減輕後，仍存活的珊瑚有機會慢慢恢復。</p>
-      <p>這裡遇到的壓力和前面的藤壺不同。藤壺退潮時要防止失水；珊瑚即使一直在水裡，也可能因海水持續偏暖而白化。照片讓我們看見白與褐的差異；要確認這次是否由熱壓力造成，還要比對同一地點的水溫紀錄和白化發生的時間。</p>
-      <details class="practice"><summary>照片上看起來變白，能直接判定死亡嗎？</summary><p>不能。白化的珊瑚可能還活著。要判斷是否存活或後來有無恢復，需要近看是否仍有活組織，或在同一地點追蹤同一珊瑚群體；單張遠照只能支持顏色的比較。</p></details>
-    </section><section data-spread="habitat-2" class="book-spread" id="page=habitat-2"><h2>珊瑚長成的礁，魚能躲在哪裡？</h2><p>前一段從白化的珊瑚看到了骨骼，現在看骨骼怎麼形塑一座礁。<a href="eco-cards.html#reef-building-coral" data-term-anchor="reef-building-coral-1">造礁石珊瑚</a>是會留下硬骨骼、逐漸築成礁體的一類珊瑚。照片裡的珊瑚從粗壯的基部往外伸出許多扁平枝條。沿著枝條看，可以在哪裡找到小魚能鑽入的空隙？</p>
-          <figure class="photo field-photo">
-      <img src="assets/card-elkhorn-coral.webp" width="768" height="576" alt="棕黃色的鹿角珊瑚向外伸出寬扁的枝條，枝條之間有深色空隙" loading="lazy">
-      <figcaption>實拍｜加勒比海的造礁珊瑚 <i lang="la">Acropora palmata</i>。先找枝條相接的基部，再看枝條間的空隙。<br>
-        <a href="https://commons.wikimedia.org/wiki/File:Acropora_palmata_(Elkhorn_coral).jpg">Nick Hobgood</a> · <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a> · 等比縮圖、轉 WebP
-      </figcaption>
-    </figure><p>許多小小的珊瑚蟲住在這一叢珊瑚的表面。牠們一代代留下硬骨骼，慢慢累成礁體。不同種類的石珊瑚會長成片層、團塊或分枝，礁上就有了大小不一的藏身處。</p>
-      <div class="article-observation-group"><details class="article-inline-observation" data-scene="ecosystem-nearshore" data-scene-observation="stony-coral" data-observation-view="profile" data-observation-note="圈起來的是礁坡上的團塊。這個尺度能看牠附著在哪裡，再往下用礁坡照片和顯微照分別看團塊與珊瑚蟲。"><summary>看團塊狀的造礁石珊瑚</summary><!-- observation-preview:start --><div class="article-observation-preview"><figure><svg viewBox="1245 479 277 200" width="277" height="200" role="img" aria-label="近岸淺海剖面，石珊瑚在左側礁面的圓形團塊"><image href="assets/ecology-profile-art.svg" width="1920" height="820"></image><ellipse cx="1287.10" cy="574.00" rx="26.0" ry="17.5" fill="none" stroke="#ffe2a4" stroke-width="3" vector-effect="non-scaling-stroke"></ellipse><use href="assets/ecology-profile-life.svg#massive-coral" x="1265.10" y="559.50" width="44" height="29"></use></svg><figcaption>本站剖面示意。圈出石珊瑚的位置。</figcaption></figure><div><p><strong>剖面位置</strong>　左側礁面的圓形團塊</p><p>圈起來的是礁坡上的團塊。這個尺度能看牠附著在哪裡，再往下用礁坡照片和顯微照分別看團塊與珊瑚蟲。</p></div></div><!-- observation-preview:end --></details></div>
 
-      <figure class="photo field-photo"><img src="assets/eco-proof-stony-coral-colony.webp" alt="帕邁拉環礁的礁坡，畫面右上有隆起的團塊狀珊瑚，前方有片層珊瑚" width="1200" height="802" loading="lazy"><figcaption>實拍｜帕邁拉環礁外礁坡。看右上隆起的團塊和前方較平的片層，對照石珊瑚的生長形態。摘取研究圖 3D，等比縮放並轉為 WebP。<span class="book-attribution"><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC3669270/#fig-3">Zafer Kizilkaya（Williams 等，PeerJ）・原圖</a> · <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a></span></figcaption></figure>
-      <figure class="photo field-photo"><img src="assets/eco-proof-stony-coral-polyps.webp" alt="活體石珊瑚顯微近照，可在珊瑚表面分辨緊密相鄰的多個珊瑚蟲" width="1000" height="1000" loading="lazy"><figcaption>顯微實拍｜夏威夷研究中的活體 Porites lobata。把相鄰的深色單元一個個分開看，每個單元中有一個珊瑚蟲。摘取補圖 S3A 並轉為 WebP。<span class="book-attribution"><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC7034377/#supp-3">Kaho H. Tisthammer、Zac H. Forsman、Robert J. Toonen、Robert H. Richmond（PeerJ）・原圖</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></span></figcaption></figure>
-</section><section data-spread="reef-photo" class="book-spread" id="page=reef-photo"><h2>水下看見的海雞冠</h2>
-<div class="article-observation-group"><details class="article-inline-observation" data-scene="ecosystem-nearshore" data-scene-observation="coral" data-observation-view="profile" data-observation-note="先找礁面中央圈起來的紅色分枝。接著用下方墾丁實拍看整叢分枝的外形。"><summary>看近岸淺海的海雞冠</summary><!-- observation-preview:start --><div class="article-observation-preview"><figure><svg viewBox="1245 479 277 200" width="277" height="200" role="img" aria-label="近岸淺海剖面，海雞冠在中央礁面上的紅色分枝"><image href="assets/ecology-profile-art.svg" width="1920" height="820"></image><ellipse cx="1359.12" cy="605.00" rx="35.0" ry="31.0" fill="none" stroke="#ffe2a4" stroke-width="3" vector-effect="non-scaling-stroke"></ellipse><use href="assets/ecology-profile-life.svg#soft-coral" x="1328.12" y="577.00" width="62" height="56"></use></svg><figcaption>本站剖面示意。圈出海雞冠的位置。</figcaption></figure><div><p><strong>剖面位置</strong>　中央礁面上的紅色分枝</p><p>先找礁面中央圈起來的紅色分枝。接著用下方墾丁實拍看整叢分枝的外形。</p></div></div><!-- observation-preview:end --></details></div><figure class="photo"><img src="assets/eco-soft-coral.webp" alt="墾丁獨立礁水下的紅色海雞冠" width="1200" height="900" loading="lazy"><figcaption>實拍｜墾丁獨立礁的軟珊瑚，攝影者以「海雞冠」標示這叢紅色分枝，物種仍待鑑定。<span class="book-attribution"><a href="https://commons.wikimedia.org/wiki/File:%E5%A2%BE%E4%B8%81%E7%8D%A8%E7%AB%8B%E7%A4%81%E7%9A%84%E6%B5%B7%E9%9B%9E%E5%86%A0.jpg">高國維</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a> · 本站縮圖</span></figcaption></figure><p>墾丁礁區的海雞冠屬於<a href="eco-cards.html#soft-coral" data-term-anchor="soft-coral-1">軟珊瑚</a>。牠向水中伸展的身體很柔軟，同一片礁上，也住著這樣和造礁石珊瑚外形迥異的鄰居。</p>
-<p>有些海雞冠附著在水流經過的礁面。伸出的觸手能捕捉隨水送來的微小食物。紅海針對其中一種海雞冠的野外研究曾量到牠攝取浮游植物。 <a href="https://doi.org/10.4319/lo.1995.40.7.1290">海雞冠野外攝食實驗</a>。</p>
-
-      <figure class="photo field-photo"><img src="assets/eco-proof-soft-coral-polyp.webp" alt="棘穗軟珊瑚屬的單個珊瑚蟲近照，蟲體旁可見紅色紡錘狀骨針" width="997" height="1000" loading="lazy"><figcaption>顯微實拍｜以色列 Sdot-Yam 礁區取樣的棘穗軟珊瑚屬。紅色細絲狀物是珊瑚蟲周圍的骨針，觸手在圖中未完整伸展。摘取研究圖 2D 並轉為 WebP。<span class="book-attribution"><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC10525964/#biology-12-01220-f002">Hagai Nativ 等（Biology）・原圖</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></span></figcaption></figure>
-      <figure class="photo field-photo"><img src="assets/eco-proof-soft-coral-tentacles.webp" alt="紅海棘穗軟珊瑚的枝梢近照，粉橘色珊瑚蟲邊緣的觸手向外展開" width="1200" height="982" loading="lazy"><figcaption>實拍｜埃及紅海 El Fanadir North，原觀察辨為 Dendronephthya hemprichi。看枝梢邊緣粉橘色珊瑚蟲展開的觸手。本站擷取局部並轉為 WebP。<span class="book-attribution"><a href="https://www.inaturalist.org/photos/245355094">Juraj Ahel・原圖</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></span></figcaption></figure>
-      <p>墾丁照片看得見整叢分枝。要辨認到屬或種，研究人員還會比較珊瑚蟲的構造和組織裡的骨針。</p>
-      <details class="practice">
-        <summary>墾丁有棘穗軟珊瑚，照片裡的是哪一種？</summary>
-        <p><a href="https://doi.org/10.1007/978-3-319-92735-0_14">臺灣中光層珊瑚礁研究</a>記錄棘穗軟珊瑚屬出現在墾丁約 35 至 45 公尺深處的散岩上。<a href="https://helloocean.nmmba.gov.tw/nmmba_front/SpecimenDetail.aspx?id=44222">海生館的館藏 NMMB-CR000104</a>也鑑定到這一屬，採集地是高雄蚵仔寮。要判斷獨立礁原照中的珊瑚是哪一種，仍需要能對應到照片那一叢的骨針或鑑定紀錄。</p>
-      </details>
-    </section>
-    <section data-spread="reef-neighbors" class="book-spread" id="page=reef-neighbors">
-      <h2>礁縫和上方水域，誰在哪裡活動？</h2>
-      <p>把剖面的目光從珊瑚移到凹下去的礁縫。白天，<a href="eco-cards.html#diadema-sea-urchin" data-term-anchor="reef-diadema">刺冠海膽</a>常藏在這類縫隙裡。圓形的身體藏在陰影中，細長的棘還可能伸在外面。到了夜間，牠會爬出來吃岩面上的藻。</p><figure class="photo field-photo"><img src="assets/eco-diadema-ring.jpg" alt="左下長黑棘中央帶橙環的是刺冠海膽，畫面另有中央偏藍的其他海膽" width="1024" height="683" loading="lazy"><figcaption>實拍｜先找左下方個體的橙色小環，再沿牠的長棘往外看。照片同時有另一種海膽 Diadema savignyi，中央的藍色紋路屬於牠。採 Flickr 縮圖。 <a href="https://www.flickr.com/photos/60477809@N03/13570579603">q.phia・原照</a> · <a href="https://creativecommons.org/licenses/by/2.0/">CC BY 2.0</a>。</figcaption></figure>
-      <div class="article-observation-group"><details class="article-inline-observation" data-scene="ecosystem-nearshore" data-scene-observation="diadema" data-observation-view="profile" data-observation-note="順著礁坡找凹下去的縫隙。圖上圈在陰影邊緣伸出的長棘，和下一段魚群所在的礁面上方水域可以對照。"><summary>看礁縫旁的刺冠海膽</summary><!-- observation-preview:start --><div class="article-observation-preview"><figure><svg viewBox="1245 479 277 200" width="277" height="200" role="img" aria-label="近岸淺海剖面，刺冠海膽在礁坡凹處露出的黑棘"><image href="assets/ecology-profile-art.svg" width="1920" height="820"></image><ellipse cx="1397.35" cy="644.00" rx="25.0" ry="20.0" fill="none" stroke="#ffe2a4" stroke-width="3" vector-effect="non-scaling-stroke"></ellipse><use href="assets/ecology-profile-life.svg#diadema-urchin" x="1376.35" y="627.00" width="42" height="34"></use></svg><figcaption>本站剖面示意。圈出刺冠海膽的位置。</figcaption></figure><div><p><strong>剖面位置</strong>　礁坡凹處露出的黑棘</p><p>順著礁坡找凹下去的縫隙。圖上圈在陰影邊緣伸出的長棘，和下一段魚群所在的礁面上方水域可以對照。</p></div></div><!-- observation-preview:end --></details></div>
-      <p>再把目光抬到礁面上方。<a href="eco-cards.html#indo-pacific-sergeant" data-term-anchor="reef-sergeant">條紋豆娘魚</a>常成群活動，能從水中找浮游動物吃。先找魚背的淡黃色，再沿魚身數深色縱帶。珊瑚、海膽和魚出現在同一段礁坡時，分別占用了礁面、縫隙和上方水域。</p><figure class="photo field-photo"><img src="assets/eco-indo-pacific-sergeant.jpg" alt="條紋豆娘魚側身，銀白魚體有五條深色縱帶，背部偏黃" width="1024" height="768" loading="lazy"><figcaption>實拍｜從頭後往尾部數五條深色帶，再找背部的黃色。採 Flickr 縮圖。 <a href="https://www.flickr.com/photos/125265709@N08/31571158618">Rickard Zerpe・原照</a> · <a href="https://creativecommons.org/licenses/by/2.0/">CC BY 2.0</a>。</figcaption></figure>
-      <div class="article-observation-group"><details class="article-inline-observation" data-scene="ecosystem-nearshore" data-scene-observation="sergeant" data-observation-view="note" data-observation-note="對照前一格的礁縫位置。這次把目光移到礁面上方的開放水域，再從上方照片找魚背的淡黃色與身側的深色縱帶。"><summary>看礁面上方的條紋豆娘魚</summary><!-- observation-preview:start --><p class="article-observation-note">對照前一格的礁縫位置。這次把目光移到礁面上方的開放水域，再從上方照片找魚背的淡黃色與身側的深色縱帶。</p><!-- observation-preview:end --></details></div>
-      <details class="practice">
-        <summary>從礁面移到岩縫，再抬頭看，會找到哪些生物？</summary>
-        <p>礁面上可以找到團塊狀的造礁石珊瑚和分枝的海雞冠。岩縫外露出的細長棘指向刺冠海膽，抬頭則可在礁上方的水域找帶有深色縱帶的豆娘魚。</p>
-      </details>
-
-<p>臺灣潮池調查也曾在北部樣區記錄到這種魚。不同海域的魚群可利用的食物會隨環境改變。 <a href="https://ejournal.undip.ac.id/index.php/ijms/article/view/16971">臺灣北部與南部潮池魚類調查</a>。</p>
-      <p>新北龜吼的淺礁調查記錄到護卵的雄魚游到礁面上方，捕食水流帶來的箭蟲與水螅水母。</p>
-    </section>
-    <section data-spread="practice" class="book-spread" id="page=practice"><h2>從岩面到淺海</h2><p class="field-note">再看開頭的岩岸。高潮和低潮之間只隔幾個小時，藤壺便從閉殼保水轉為張開蔓足進食。旁邊潮池裡的動物可以多泡一會兒水，再往外的珊瑚則長時間浸在海裡。沿著岸邊走一小段，就走過了幾種很不一樣的生活環境。</p>
-    <details class="practice" data-previous-summary="退潮時，藤壺為什麼沒有離開那塊石頭？"><summary>浪打過來與岩面露出水時，藤壺各靠什麼撐過去？</summary><p>浪打來時，固定在硬岩上有助於藤壺留在原地。退潮後，殼板閉合能減少失水。漲潮重新淹到岩面，牠又能張開殼口，伸出蔓足濾食。</p></details>
-    </section><section data-spread="sources" class="book-spread" id="page=sources"><details class="article-sources" data-article-sources><summary>資料來源</summary><p class="source-item"><a href="https://oceanservice.noaa.gov/facts/tide-pool.html">NOAA｜潮池在低潮與高潮的環境變化</a></p><p class="source-item"><a href="https://oceanservice.noaa.gov/facts/coral_bleach.html">NOAA｜珊瑚白化與存活</a></p><p class="source-item"><a href="https://ejournal.undip.ac.id/index.php/ijms/article/view/16971">臺灣北部與南部潮池魚類調查</a></p><p class="source-item"><a href="https://doi.org/10.4319/lo.1995.40.7.1290">海雞冠野外攝食實驗</a></p><p class="source-item"><a href="https://shell.sinica.edu.tw/english/shellpic_T.php?science_no=58">中研院｜花笠螺棲地與食物</a></p><p class="source-item"><a href="https://www.oca.gov.tw/ch/home.jsp?dataserno=202212150005&amp;id=535&amp;mcustomize=ocamaritime_view.jsp&amp;parentpath=0%2C298">海洋保育署｜大野石蓴與石蓴的辨認</a></p><p class="source-item"><a href="https://www.ktnp.gov.tw/News_Video_Content.aspx?n=7D6B9BB2B62B80A5&amp;s=7DBA4B50C62C794A&amp;sms=AAB1485BCDFBB925">墾丁國家公園｜潮間帶的生物與環境</a></p><p class="source-item"><a href="https://oceanservice.noaa.gov/facts/coral_bleach.html">美國 NOAA｜珊瑚白化是什麼？</a></p><p class="source-item"><a href="https://www.taiwan.nps.gov.tw/home/zh-tw/topic/33869">臺灣國家公園｜墾丁萬里桐的潮池與珊瑚</a></p><p class="source-item"><a href="https://www.ktnp.gov.tw/cp.aspx?n=C60222ACEB170E83">墾丁國家公園｜海洋生態與珊瑚礁魚類</a></p><p class="source-item"><a href="https://liuchiu-intertidal.pthg.gov.tw/index.php?eId=103&amp;inter=ecosystem&amp;tab=2">屏東縣政府潮琉生態保育網｜刺冠海膽</a></p><p class="source-item"><a href="https://fishdb.sinica.edu.tw/taxon/382312-fishdb">臺灣魚類資料庫｜條紋豆娘魚</a></p><p class="source-item"><a href="https://mpa.oca.gov.tw/Files/Knowledge/cdc47203a5ab401184a7764e06266d15.pdf">海洋保護區知識網｜墾丁海域魚類報告附錄六</a></p><p class="source-item">教材｜《高中基礎生物（下）》6-3，頁 152–156</p><p class="source-item"><a href="https://zoolstud.sinica.edu.tw/Journals/23.2/159.pdf">中研院｜龜吼條紋豆娘魚在礁上方覓食的水下研究（原文 PDF）</a> · <a href="https://cache.eurekamag.com/research/021/193/021193191.php">同篇研究摘要</a></p>
+    <nav class="diagram-cards" id="terms" aria-label="相關知識卡">
+      <h2>相關知識卡</h2>
+      <div><a href="eco-cards.html#intertidal-zone">潮間帶</a>
+        <a href="eco-cards.html#barnacle">藤壺</a>
+        <a href="eco-cards.html#barnacle-cirri">蔓足</a>
+        <a href="eco-cards.html#tide-pool">潮池</a>
+        <a href="eco-cards.html#ulva">石蓴</a>
+        <a href="eco-cards.html#limpet">笠螺</a>
+        <a href="eco-cards.html#symbiotic-algae">共生藻</a>
+        <a href="eco-cards.html#coral-bleaching">珊瑚白化</a>
+        <a href="eco-cards.html#reef-building-coral">造礁石珊瑚</a>
+        <a href="eco-cards.html#soft-coral">軟珊瑚</a>
+        <a href="eco-cards.html#diadema-sea-urchin">刺冠海膽</a>
+        <a href="eco-cards.html#indo-pacific-sergeant">條紋豆娘魚</a></div>
+    </nav>
+    <section class="diagram-sources" id="sources" aria-labelledby="diagram-sources-title">
+      <h2 id="diagram-sources-title"><span id="page=sources">圖片與資料來源</span></h2>
+      <h3>圖像出處與使用說明</h3>
+      <ol class="diagram-plates">
+        <li id="plate-1"><div id="page=start"><a href="assets/eco-coast.webp" data-diagram-asset aria-label="放大圖片 · 墾丁小巴里島的岩灘與近岸海水">看圖 1</a><span>實拍｜墾丁小巴里島的礁岩海岸。留意露出水面的岩石，還有靠海那側已經被水覆蓋的部分。<br>
+    <a data-cover-credit="魏琬臻 · CC BY-SA 4.0" href="https://commons.wikimedia.org/wiki/File:Little_Bali_Island_Coral_Reef_Beach%EF%BC%88WEI%2C_WAN-CHEN%EF%BC%89%EF%BC%8D%E5%B0%8F%E5%B7%B4%E9%87%8C%E5%B3%B6%E7%8F%8A%E7%91%9A%E7%A4%81%E5%B2%A9%E7%81%981.jpg">魏琬臻（WEI, WAN-CHEN）</a> · <a data-cover-license href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a> · 本站縮圖</span></div></li>
+        <li id="plate-2"><div id="page=concept-1"><a href="assets/coast-barnacles.jpg" data-diagram-asset aria-label="放大圖片 · 一簇淺色藤壺附著在岸邊物體表面，可辨認幾個殼頂的開口">看圖 2</a><span>實拍 · <a href="https://commons.wikimedia.org/wiki/File:Barnacles_(6453279523).jpg">Maarten Heerlien</a> · <a href="https://creativecommons.org/licenses/by/2.0/">CC BY 2.0</a>。日本小豆島實拍。挑一個淺色殼，沿殼壁往上找殼口。</span></div></li>
+        <li id="plate-3"><div><a href="assets/coast-barnacles-lundy.webp" data-diagram-asset aria-label="放大圖片 · 英國岩面上的一群藤壺；中央較大的殼口中，淺色殼板沿一道深色斜縫相接">看圖 3</a><span><strong>殼口閉合。</strong>中央較大的殼口有一道深色斜縫，兩片殼板在那裡相接。<span class="book-attribution">英國蘭迪島 · <a href="https://commons.wikimedia.org/wiki/File:Chthamalus_stellatus.jpg">MichaelMaggs</a> · <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a></span></span></div></li>
+        <li id="plate-4"><div><a href="assets/coast-barnacle-patagonia.webp" data-diagram-asset aria-label="放大圖片 · 阿根廷水下藤壺；從中央粉白色殼口往左下看，細長的蔓足像羽毛般展開">看圖 4</a><span><strong>蔓足伸出。</strong>中央殼口張開，羽毛般的蔓足向左下伸展。<span class="book-attribution">阿根廷巴塔哥尼亞 · <a href="https://commons.wikimedia.org/wiki/File:Cirripedio_en_arrecife_rocoso.jpg">BravoGonzalo</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a></span></span></div></li>
+        <li id="plate-5"><div id="habitats"><a href="assets/eco-shore-pools.webp" data-diagram-asset aria-label="放大圖片 · 基隆和平島潮間帶的岩面和積水">看圖 5</a><span>實拍｜基隆和平島潮間帶。留意仍有海水的低窪處，以及已露出水面的岩面。<span class="book-attribution"><a href="https://commons.wikimedia.org/wiki/File:%E5%92%8C%E5%B9%B3%E5%B3%B6%E5%85%AC%E5%9C%92%E6%BD%AE%E9%96%93%E5%B8%B6.jpg">氏子</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a> · 本站縮圖</span></span></div></li>
+        <li id="plate-6"><div id="page=concept-2"><a href="assets/card-coral-bleaching.webp" data-diagram-asset aria-label="放大圖片 · 同一片礁上有發白的珊瑚，右下方仍可看到成叢的棕褐色珊瑚。">看圖 6</a><span>實拍｜2014 年，美國佛羅里達群島 Molasses Reef 的部分珊瑚白化。從右下的棕褐色往上看，同一畫面裡也有大片泛白的珊瑚。<span class="book-attribution"><a href="https://commons.wikimedia.org/wiki/File:Partially_bleached_hard_and_soft_corals_on_Molasses_Reef_(15274978947).jpg">Matt Kieffer</a> · <a href="https://creativecommons.org/licenses/by-sa/2.0/">CC BY-SA 2.0</a> · 本站縮圖</span></span></div></li>
+        <li id="plate-7"><div id="page=habitat-2"><a href="assets/card-elkhorn-coral.webp" data-diagram-asset aria-label="放大圖片 · 棕黃色的鹿角珊瑚向外伸出寬扁的枝條，枝條之間有深色空隙">看圖 7</a><span>實拍｜加勒比海的造礁珊瑚 <i lang="la">Acropora palmata</i>。先找枝條相接的基部，再看枝條間的空隙。<br>
+        <a href="https://commons.wikimedia.org/wiki/File:Acropora_palmata_(Elkhorn_coral).jpg">Nick Hobgood</a> · <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a> · 等比縮圖、轉 WebP</span></div></li>
+        <li id="plate-8"><div><a href="assets/eco-proof-stony-coral-colony.webp" data-diagram-asset aria-label="放大圖片 · 帕邁拉環礁的礁坡，畫面右上有隆起的團塊狀珊瑚，前方有片層珊瑚">看圖 8</a><span>實拍｜帕邁拉環礁外礁坡。看右上隆起的團塊和前方較平的片層，對照石珊瑚的生長形態。摘取研究圖 3D，等比縮放並轉為 WebP。<span class="book-attribution"><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC3669270/#fig-3">Zafer Kizilkaya（Williams 等，PeerJ）・原圖</a> · <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a></span></span></div></li>
+        <li id="plate-9"><div><a href="assets/eco-proof-stony-coral-polyps.webp" data-diagram-asset aria-label="放大圖片 · 活體石珊瑚顯微近照，可在珊瑚表面分辨緊密相鄰的多個珊瑚蟲">看圖 9</a><span>顯微實拍｜夏威夷研究中的活體 Porites lobata。把相鄰的深色單元一個個分開看，每個單元中有一個珊瑚蟲。摘取補圖 S3A 並轉為 WebP。<span class="book-attribution"><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC7034377/#supp-3">Kaho H. Tisthammer、Zac H. Forsman、Robert J. Toonen、Robert H. Richmond（PeerJ）・原圖</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></span></span></div></li>
+        <li id="plate-10"><div id="page=reef-photo"><a href="assets/eco-soft-coral.webp" data-diagram-asset aria-label="放大圖片 · 墾丁獨立礁水下的紅色海雞冠">看圖 10</a><span>實拍｜墾丁獨立礁的軟珊瑚，攝影者以「海雞冠」標示這叢紅色分枝，物種仍待鑑定。<span class="book-attribution"><a href="https://commons.wikimedia.org/wiki/File:%E5%A2%BE%E4%B8%81%E7%8D%A8%E7%AB%8B%E7%A4%81%E7%9A%84%E6%B5%B7%E9%9B%9E%E5%86%A0.jpg">高國維</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a> · 本站縮圖</span></span></div></li>
+        <li id="plate-11"><div><a href="assets/eco-proof-soft-coral-polyp.webp" data-diagram-asset aria-label="放大圖片 · 棘穗軟珊瑚屬的單個珊瑚蟲近照，蟲體旁可見紅色紡錘狀骨針">看圖 11</a><span>顯微實拍｜以色列 Sdot-Yam 礁區取樣的棘穗軟珊瑚屬。紅色細絲狀物是珊瑚蟲周圍的骨針，觸手在圖中未完整伸展。摘取研究圖 2D 並轉為 WebP。<span class="book-attribution"><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC10525964/#biology-12-01220-f002">Hagai Nativ 等（Biology）・原圖</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></span></span></div></li>
+        <li id="plate-12"><div><a href="assets/eco-proof-soft-coral-tentacles.webp" data-diagram-asset aria-label="放大圖片 · 紅海棘穗軟珊瑚的枝梢近照，粉橘色珊瑚蟲邊緣的觸手向外展開">看圖 12</a><span>實拍｜埃及紅海 El Fanadir North，原觀察辨為 Dendronephthya hemprichi。看枝梢邊緣粉橘色珊瑚蟲展開的觸手。本站擷取局部並轉為 WebP。<span class="book-attribution"><a href="https://www.inaturalist.org/photos/245355094">Juraj Ahel・原圖</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></span></span></div></li>
+        <li id="plate-13"><div id="page=reef-neighbors"><a href="assets/eco-diadema-ring.jpg" data-diagram-asset aria-label="放大圖片 · 左下長黑棘中央帶橙環的是刺冠海膽，畫面另有中央偏藍的其他海膽">看圖 13</a><span>實拍｜先找左下方個體的橙色小環，再沿牠的長棘往外看。照片同時有另一種海膽 Diadema savignyi，中央的藍色紋路屬於牠。採 Flickr 縮圖。 <a href="https://www.flickr.com/photos/60477809@N03/13570579603">q.phia・原照</a> · <a href="https://creativecommons.org/licenses/by/2.0/">CC BY 2.0</a>。</span></div></li>
+        <li id="plate-14"><div><a href="assets/eco-indo-pacific-sergeant.jpg" data-diagram-asset aria-label="放大圖片 · 條紋豆娘魚側身，銀白魚體有五條深色縱帶，背部偏黃">看圖 14</a><span>實拍｜從頭後往尾部數五條深色帶，再找背部的黃色。採 Flickr 縮圖。 <a href="https://www.flickr.com/photos/125265709@N08/31571158618">Rickard Zerpe・原照</a> · <a href="https://creativecommons.org/licenses/by/2.0/">CC BY 2.0</a>。</span></div></li>
+      </ol>
+      <h3>原文依據</h3>
+      <div class="diagram-references">
+        <p class="source-item"><a href="https://oceanservice.noaa.gov/facts/tide-pool.html">NOAA｜潮池在低潮與高潮的環境變化</a></p><p class="source-item"><a href="https://oceanservice.noaa.gov/facts/coral_bleach.html">NOAA｜珊瑚白化與存活</a></p><p class="source-item"><a href="https://ejournal.undip.ac.id/index.php/ijms/article/view/16971">臺灣北部與南部潮池魚類調查</a></p><p class="source-item"><a href="https://doi.org/10.4319/lo.1995.40.7.1290">海雞冠野外攝食實驗</a></p><p class="source-item"><a href="https://shell.sinica.edu.tw/english/shellpic_T.php?science_no=58">中研院｜花笠螺棲地與食物</a></p><p class="source-item"><a href="https://www.oca.gov.tw/ch/home.jsp?dataserno=202212150005&amp;id=535&amp;mcustomize=ocamaritime_view.jsp&amp;parentpath=0%2C298">海洋保育署｜大野石蓴與石蓴的辨認</a></p><p class="source-item"><a href="https://www.ktnp.gov.tw/News_Video_Content.aspx?n=7D6B9BB2B62B80A5&amp;s=7DBA4B50C62C794A&amp;sms=AAB1485BCDFBB925">墾丁國家公園｜潮間帶的生物與環境</a></p><p class="source-item"><a href="https://oceanservice.noaa.gov/facts/coral_bleach.html">美國 NOAA｜珊瑚白化是什麼？</a></p><p class="source-item"><a href="https://www.taiwan.nps.gov.tw/home/zh-tw/topic/33869">臺灣國家公園｜墾丁萬里桐的潮池與珊瑚</a></p><p class="source-item"><a href="https://www.ktnp.gov.tw/cp.aspx?n=C60222ACEB170E83">墾丁國家公園｜海洋生態與珊瑚礁魚類</a></p><p class="source-item"><a href="https://liuchiu-intertidal.pthg.gov.tw/index.php?eId=103&amp;inter=ecosystem&amp;tab=2">屏東縣政府潮琉生態保育網｜刺冠海膽</a></p><p class="source-item"><a href="https://fishdb.sinica.edu.tw/taxon/382312-fishdb">臺灣魚類資料庫｜條紋豆娘魚</a></p><p class="source-item"><a href="https://mpa.oca.gov.tw/Files/Knowledge/cdc47203a5ab401184a7764e06266d15.pdf">海洋保護區知識網｜墾丁海域魚類報告附錄六</a></p><p class="source-item">教材｜《高中基礎生物（下）》6-3，頁 152–156</p><p class="source-item"><a href="https://zoolstud.sinica.edu.tw/Journals/23.2/159.pdf">中研院｜龜吼條紋豆娘魚在礁上方覓食的水下研究（原文 PDF）</a> · <a href="https://cache.eurekamag.com/research/021/193/021193191.php">同篇研究摘要</a></p>
       <p class="source-item"><a href="https://mpa.oca.gov.tw/Files/Knowledge/e7aea0f3673c467a89a0e0cee11a396a.pdf">基隆市海洋保護區｜2024 年海藻調查，表 22</a></p>
-      <p class="source-item"><a href="https://www.oca.gov.tw/ch/home.jsp?dataserno=202401150019&amp;id=571&amp;mcustomize=ocamaritime_view.jsp&amp;parentpath=0,298">海洋保育署｜大棘穗軟珊瑚與近似種辨識</a></p></details></section></div></article>
-  </details><script src="coast-tide-diagram.js?v=1"></script>
+      <p class="source-item"><a href="https://www.oca.gov.tw/ch/home.jsp?dataserno=202401150019&amp;id=571&amp;mcustomize=ocamaritime_view.jsp&amp;parentpath=0,298">海洋保育署｜大棘穗軟珊瑚與近似種辨識</a></p>
+        <ul><li><a href="https://www.nps.gov/articles/images/barn3_1.jpg?autorotate=false&amp;format=webp&amp;maxheight=1300&amp;maxwidth=1300" target="_blank" rel="noopener noreferrer">看美國國家公園署圖版</a></li>
+        <li><a href="https://scholars.lib.ntu.edu.tw/server/api/core/bitstreams/be853d88-1f8a-4d24-a568-61bb3cf2f664/content" target="_blank" rel="noopener noreferrer">龍洞灣的淺礁研究</a></li>
+        <li><a href="https://www.namr.gov.tw/filedownload?file=research%2F202211091638450.pdf&amp;filedisplay=110%E5%B9%B4%E5%85%89%E6%89%8B%E6%BB%91%E9%9D%A2%E8%9F%B9%E8%B3%87%E6%BA%90%E5%BE%A9%E8%82%B2%E5%8F%8A%E9%87%8E%E5%A4%96%E8%AA%BF%E6%9F%A5%E7%A0%94%E7%A9%B6%28%E6%88%90%E6%9E%9C%E5%A0%B1%E5%91%8A%29.pdf&amp;flag=doc" target="_blank" rel="noopener noreferrer">澎湖的光手滑面蟹研究</a></li>
+        <li><a href="https://doi.org/10.1007/978-3-319-92735-0_14" target="_blank" rel="noopener noreferrer">臺灣中光層珊瑚礁研究</a></li>
+        <li><a href="https://helloocean.nmmba.gov.tw/nmmba_front/SpecimenDetail.aspx?id=44222" target="_blank" rel="noopener noreferrer">海生館的館藏 NMMB-CR000104</a></li></ul>
+      </div>
+    </section>
+<script src="coast-tide-diagram.js?v=diagram-1"></script>
   <footer class="article-footer">
       <!-- article-more:start --><aside class="article-more" id="article-more" aria-label="閱讀與探索">
         <section><h2>相關生態閱讀</h2><ul><li><div class="reading-progress-card" data-recommendation-article="ecosystem-estuary-shorebirds.html"><a class="article-recommendation-link" href="ecosystem-estuary-shorebirds.html" id="recommend-ecosystem-estuary-shorebirds" data-reading-recommendation>
@@ -168,8 +125,8 @@
         <a class="article-series-all" href="articles.html?topic=ecology&amp;content=article">看更多生態文章</a>
         <section><h2>去棲地探索</h2><ul><li><a class="article-recommendation-link" href="ecosystem-coast.html">潮間帶</a></li><li><a class="article-recommendation-link" href="ecosystem-ocean.html">海面到深海</a></li></ul></section>
       </aside><!-- article-more:end -->
-      <p class="article-toc-return"><a href="#article-toc">回到文章目錄</a></p>
+      <p class="article-toc-return"><a href="#diagram">回到圖解開頭</a></p>
     </footer>
   </main>
-<script src="knowledge-card-data.js" defer></script><script src="content-route-data.js" defer></script><script src="article-card-return.js?v=4" defer></script><script src="ecology-reading-context.js?v=return-base-1" defer></script><script src="reader-rail-pilot.js" defer></script></body>
+<script src="reader-rail-pilot.js?v=diagram-1" defer></script></body>
 </html>

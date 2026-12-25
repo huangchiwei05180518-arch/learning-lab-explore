@@ -1,3 +1,5 @@
+import {findDiagram,diagramEntry} from '../diagram-entry.js?v=1';
+
 const ordinary = event => !event.altKey && !event.ctrlKey && !event.metaKey && !event.shiftKey && event.button===0;
 const leaf = url => url.pathname.split('/').pop()?.replace(/\.html$/,'') || '';
 
@@ -21,10 +23,15 @@ export function cityReading({body,title,hall,dialog,back,close,showDialog,cards,
   };
   function open(view,trigger) {
     if(dialog.open){
-      stack.push({nodes:[...body.childNodes],title:title.textContent,hall:hall.textContent,
-        scroll:dialog.scrollTop,focus:document.activeElement});
+      // Removing a live iframe resets its instruments. Keep only the
+      // active diagram's ancestors mounted while following a related link.
+      const retained=body.querySelector(':scope > .city-diagram:not([hidden])');
+      stack.push({nodes:retained?[]:[...body.childNodes],title:title.textContent,hall:hall.textContent,
+        scroll:dialog.scrollTop,retained,focus:retained?trigger:document.activeElement});
+      if(retained)retained.hidden=true;
+      else body.replaceChildren();
       title.textContent=view.title;hall.textContent=view.context;
-      body.replaceChildren();dialog.scrollTop=0;close.focus({preventScroll:true});
+      dialog.scrollTop=0;close.focus({preventScroll:true});
     }else showDialog('resource',view.title,trigger,view.context);
     back.hidden=!stack.length;
     return ++request;
@@ -33,7 +40,11 @@ export function cityReading({body,title,hall,dialog,back,close,showDialog,cards,
     const previous=stack.pop();
     if(!previous)return;
     ++request;
-    body.replaceChildren(...previous.nodes);title.textContent=previous.title;hall.textContent=previous.hall;
+    if(previous.retained){
+      body.querySelector(':scope > .city-diagram:not([hidden])')?.remove();
+      previous.retained.hidden=false;
+    }else body.replaceChildren(...previous.nodes);
+    title.textContent=previous.title;hall.textContent=previous.hall;
     back.hidden=!stack.length;dialog.scrollTop=previous.scroll;
     (previous.focus?.isConnected?previous.focus:close).focus({preventScroll:true});
   };
@@ -141,7 +152,10 @@ export function cityReading({body,title,hall,dialog,back,close,showDialog,cards,
     body.append(element('p',data.description));
     const actions=element('div',null,{class:'city-resources'});
     if(pointLink)actions.append(button(pointLink.label,()=>article(pointLink.href,null,place,pointLink.expand)));
-    if(data.article&&!pointLink)actions.append(button(data.articleTitle||'同頁讀文章',()=>article(data.article,null,place)));
+    if(data.article&&!pointLink){
+      const board=findDiagram(articlePath(data.article)?.file);
+      actions.append(button(board?'原地看圖解':data.articleTitle||'同頁讀文章',()=>article(data.article,null,place)));
+    }
     if(data.reference)actions.append(link('資料來源 ↗',data.reference));
     if(data.comparisonPhoto)body.append(figure(data.comparisonPhoto));
     if(data.photo&&data.diagram)body.append(figure(data.diagram));
@@ -209,9 +223,74 @@ export function cityReading({body,title,hall,dialog,back,close,showDialog,cards,
       });
     }
   }
+  // The diagram owns its CSS, controls and image viewer. Never clone a
+  // partial article into the city or run the board scripts in the 3D scene.
+  function showDiagram(file,name,trigger,place,section){
+    const token=open({title:name,context:place||'原地看圖解'},trigger);
+    const panel=element('div',null,{class:'city-diagram'});
+    panel.dataset.reader=file;
+    body.append(panel);
+    function draw(retry=false){
+      const status=element('p','正在開啟圖解…',{class:'city-article-note',role:'status'});
+      const frame=element('iframe',null,{title:name+' · 圖解',class:'city-diagram-frame'});
+      // Same-origin boards reuse the live catalogue, including in a
+      // cache-disabled browser. The child keeps its own term dialog.
+      frame.islandCatalog={cards:[...cards.values()],routes};
+      const address=new URL(file,location.href);
+      address.searchParams.set('view','island-diagram');
+      address.hash=['#phases','#formation','#observe','#estuary-water-level','#read-waterline','#page=5','#stomach','#small-intestine','#large-intestine','#check'].includes(section)?section:'#diagram';
+      if(retry)address.searchParams.set('retry',String(Date.now()));
+      const again=button('重新載入圖解',()=>draw(true));
+      const active=()=>token===request&&dialog.open&&panel.contains(frame);
+      const slow=setTimeout(()=>{if(active())status.append(again);},8000);
+      function failed(){
+        clearTimeout(slow);
+        if(!active())return;
+        frame.remove();
+        status.removeAttribute('aria-busy');
+        status.setAttribute('role','alert');
+        status.replaceChildren('圖解暫時無法載入。',again,link('在新分頁開啟圖解',address.href));
+      }
+      frame.onerror=failed;
+      frame.onload=()=>{
+        clearTimeout(slow);
+        if(!active())return;
+        const doc=frame.contentDocument;
+        if(!doc?.querySelector('main#diagram'))return failed();
+        const wasRetry=status.contains(document.activeElement);
+        status.remove();
+        frame.removeAttribute('aria-busy');
+        if(wasRetry)frame.focus({preventScroll:true});
+        doc.addEventListener('click',event=>{
+          if(event.defaultPrevented||!ordinary(event))return;
+          const anchor=event.target.closest('a[href]');
+          if(!anchor||anchor.hasAttribute('download'))return;
+          const target=articlePath(anchor.href);
+          if(!target||target.file===file||!findDiagram(target.file))return;
+          event.preventDefault();
+          // A reciprocal link returns to the live instrument, not a copy.
+          const earlier=stack.findIndex(view=>view.retained?.dataset.reader===target.file);
+          if(earlier>=0){
+            while(stack.length>earlier)back.onclick();
+          }else article(anchor.href,anchor,place);
+        },true);
+        doc.addEventListener('keydown',event=>{
+          if(event.key==='Escape'&&!event.defaultPrevented&&!doc.querySelector('dialog[open]')){
+            event.preventDefault();dialog.close();
+          }
+        });
+      };
+      frame.setAttribute('aria-busy','true');
+      frame.src=address.href;
+      panel.replaceChildren(status,frame);
+    }
+    draw();
+  }
   async function article(href,trigger,place,summary){
     const target=articlePath(href);
     if(!target)return;
+    const board=findDiagram(target.file);
+    if(board)return showDiagram(target.file,board.name,trigger,place,target.address.hash);
     const anchor=decodeURIComponent(target.address.hash.slice(1));
     const id=open({title:'讀文章',context:place||'原地閱讀'},trigger);
     async function render(){
@@ -219,6 +298,7 @@ export function cityReading({body,title,hall,dialog,back,close,showDialog,cards,
       try{
         const {main,heading}=await load(target.file);
         if(id!==request||!dialog.open)return;
+        if(main.id==='diagram')return showDiagram(target.file,heading,trigger,place);
         title.textContent=heading;
         const reading=element('article',null,{class:'city-article'});
         for(const node of main.children)reading.append(document.importNode(node,true));
@@ -250,7 +330,8 @@ export function cityReading({body,title,hall,dialog,back,close,showDialog,cards,
       const action=item.card
         ? ()=>card(item.card,null,place)
         : ()=>article(item.article,null,place);
-      list.append(button(item.name,action));
+      const label=item.article&&diagramEntry(item.article)?'圖解 · '+item.name:item.name;
+      list.append(button(label,action));
     }
     body.append(list);
   }

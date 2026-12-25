@@ -8,13 +8,13 @@
   <meta name="description" content="從中央廣場走進實驗樓、美術館、博物館、教學醫院和臺灣生態步道，也能從觀月台飛往太陽系。">
   <link rel="stylesheet" href="quantum.css">
   <link rel="stylesheet" href="article-card-return.css">
-  <link rel="stylesheet" href="city/city.min.css?v=island-revisit-6">
+  <link rel="stylesheet" href="city/city.min.css?v=diagram-1">
   <link rel="stylesheet" href="city/overlay.css?v=city-wafer-overlay-1">
   <link rel="stylesheet" href="city/wafer-line.css?v=city-wafer-line-1-probe-compact-1">
   <link rel="stylesheet" href="city/wafer-line-expose.css?v=wafer-prediction-2">
   <script type="importmap">
     {"imports":{
-      "./city/reading.js?v=estuary-pilot":"./city/reading.js?v=island-planets-2",
+      "./city/reading.js?v=estuary-pilot":"./city/reading.js?v=diagram-1",
       "./city/architecture/sky-plan.js":"./city/architecture/sky-plan.js?v=island-planets-1",
       "./city/architecture/sky-studio.js":"./city/architecture/sky-studio.min.js?v=island-planets-1",
       "./vendor/astronomy-sky-2.1.19.js":"./city/flight/astronomy-sky-extra.min.js?v=island-flightdeck-2",
@@ -62,9 +62,9 @@
       "./city/center-wayfinding.js?v=city-ground-1":"./city/center-wayfinding.js?v=island-transit-1",
       "./city/district-world.js?v=island-streets-1":"./city/district-world.min.js?v=island-revisit-3",
       "./city/districts.js?v=island-streets-1":"./city/districts.js?v=island-lift-1",
-      "./city/expansion.js?v=island-streets-1":"./city/expansion.min.js?v=island-revisit-3",
+      "./city/expansion.js?v=island-streets-1":"./city/expansion.min.js?v=diagram-1",
       "./city/shadow/mount.mjs?v=city-museum-shadow-1":"./city/shadow/mount.mjs?v=d3-shadow-1",
-      "./city/passport.js":"./city/passport.js?v=island-revisit-4",
+      "./city/passport.js":"./city/passport.js?v=diagram-1",
       "./city/flight/deck-route.js":"./city/flight/deck-route.js?v=island-revisit-2",
       "./city/learning-record.js":"./city/learning-record.js?v=island-revisit-1",
       "./city/island-trail.js":"./city/island-trail.js?v=island-revisit-6",
@@ -75,7 +75,7 @@
       "./city/display.js":"./city/display.min.js?v=island-revisit-3",
       "./city/display-tools.js":"./city/display-tools.js?v=island-revisit-3",
       "./human-body-view.js":"./human-body-view.js?v=island-revisit-3",
-      "./city/human-study.js":"./city/human-study.js?v=island-revisit-3",
+      "./city/human-study.js":"./city/human-study.js?v=diagram-1",
       "./city/wafer-line-ui.js?v=city-shared-batch-1":"./city/wafer-line-ui.js?v=city-wafer-prediction-2",
       "./city/island-station.js":"./city/island-station.js?v=island-revisit-6",
       "./city/metro.js":"./city/metro.js?v=island-transit-1",
@@ -97,13 +97,13 @@
   <script src="quantum.js?v=electron-3d-1" defer></script>
   <script src="quantum-graph-data.js?v=2" defer></script>
   <script src="knowledge-card-data.js" defer></script>
-  <script src="knowledge-article-index.js" defer></script>
+  <script src="knowledge-article-index.js?v=diagram-1" defer></script>
   <script src="content-catalog.js?v=d4-qiaotou-1" defer></script>
   <script src="mountain-bands-data.js" defer></script>
   <script src="content-route-data.js" defer></script><script src="article-card-return.js" defer></script>
   <script src="experiment-search-return.js?v=island-station-1" defer></script>
   <link rel="stylesheet" href="city/first-route.css">
-  <script type="module" src="city/city.js?v=island-revisit-6"></script>
+  <script type="module" src="city/city.js?v=diagram-1"></script>
   <link rel="stylesheet" href="city/power/embed/city-station.css?v=city-power-compact-1">
   <link rel="stylesheet" href="city/shadow/embed.css?v=city-museum-shadow-1-short-1">
   <link rel="stylesheet" href="city/island-handoff.css">
@@ -279,9 +279,9 @@
           <output id="lab-count" aria-live="off">0 個落點</output>
           <p id="lab-live" role="status" class="lab-sr-only"></p>
           <ol id="lab-comparison-legend" class="lab-comparison-legend" hidden aria-label="螢幕由上至下"><li>上｜單縫</li><li>中｜雙縫</li><li>下｜雙縫＋路徑標記</li></ol>
-          <a id="lab-article-return" hidden>回原來的文章段落</a>
+          <a id="lab-article-return" hidden>回原來的圖解</a>
           <div class="lab-secondary" aria-label="實驗補充">
-            <a href="quantum-double-slit.html?from=city-double-slit#compare" data-city-reader aria-haspopup="dialog">詳細介紹</a>
+            <a href="quantum-double-slit.html?from=city-double-slit#diagram" data-city-reader title="原地看雙縫圖解" aria-haspopup="dialog">詳細介紹</a>
             <button type="button" id="lab-screenshot">截圖</button>
           </div>
         </div>

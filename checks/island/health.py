@@ -96,13 +96,13 @@ def test(b,url,width,software,dest,early_frame=False):
 
     def article():
         label=detail.locator('h3').inner_text()
-        click('讀這一站的文章')
-        page.locator('#exhibit[open] .city-article').wait_for()
+        click('看這一站的圖解')
+        page.frame_locator('.city-diagram-frame').locator('main#diagram h1').wait_for()
         assert page.url==home and stage.is_visible()
         assert label==detail.locator('h3').inner_text()
         press(page.locator('#close-exhibit'))
         assert label==detail.locator('h3').inner_text()
-        assert page.evaluate("document.activeElement.innerText==='讀這一站的文章'")
+        assert page.evaluate("document.activeElement.innerText==='看這一站的圖解'")
         assert pose(page)==original[0]
 
     def start():

@@ -1,4 +1,5 @@
 import {firstGoals,ground,orbit} from './city/passport-targets.js?v=passport-2';
+import {diagramEntry} from './diagram-entry.js?v=1';
 (()=>{'use strict';
 const {normalize,compact,match,sectionHit,snippet,highlightRanges,broaderMatch,suggestTerms}=window.LabSearchCore;
 // Match the existing experiment or island guide. Neither the underlying
@@ -59,7 +60,7 @@ if(observatory&&!all.some(r=>r.id==='studySolar')){
     src:'city/orrery/saturn.jpg',credit:'本站模型畫面・非實拍'
   });
 }
-const $=s=>document.querySelector(s),labels={all:'全部',article:'文章',card:'知識卡',interactive:'場景與實驗',scene:'場景',experiment:'實驗',guide:'探索導覽',concept:'觀念',series:'專題'};
+const $=s=>document.querySelector(s),labels={all:'全部',article:'圖解與文章',card:'知識卡',interactive:'場景與實驗',scene:'場景',experiment:'實驗',guide:'探索導覽',concept:'觀念',series:'專題'};
 const typeHelp=$('.result-help'),typeSummary=typeHelp.querySelector('summary');
 const typeNotes=typeHelp.querySelector('p').textContent.split(/[；。]/).filter(Boolean);
 const typeHint=key=>typeNotes.find(note=>note.startsWith(labels[key]));
@@ -419,6 +420,13 @@ const verifiedSearchPreviewFailures=new Map([
   ["card:hydrothermal-vent",["assets/card-diagrams/hydrothermal-vent.svg","仍可查看知識卡",null]],
   ["card:platelets",["assets/card-diagrams/platelets.svg","仍可查看知識卡",null]],
 ]);
+// Reuse the board's WebP when this catalogue cover lacks a search thumbnail.
+const diagramCovers=new Map([
+  ...['eco-lake','eco-kentish-plover','eco-pond-lily','human/red-blood-cells','human/jejunum-histology']
+    .map(path=>['assets/'+path+'.webp','assets/diagram-thumbs/'+path.split('/').at(-1)+'.webp']),
+  ['assets/quantum-tonomura.jpg','assets/diagram-thumbs/quantum-tonomura.webp'],
+  ['assets/mars-viking-mosaic.jpg','city/orrery/plates/mars-viking-mosaic.webp']
+]);
 function appendPreview(item,li,meta,useThumbnail=false){
   const photo=Boolean(item.source),ai=item.credit.startsWith('AI');
   const art=el('div',photo?'art photo':ai?'art ai':'art');
@@ -433,6 +441,7 @@ function appendPreview(item,li,meta,useThumbnail=false){
   // C4: limit messages to verified preview positions. Keep original dimensions and links.
   const newFailure=useThumbnail&&verifiedSearchPreviewFailures.get(item.type+':'+item.id);
   const previewFailure=
+    item.type==='article'&&diagramEntry(item.id)?'仍可開啟圖解':
     item.type==='experiment'&&(['city-museum-ribbon','city-museum-shadow','city-wafer-line','qiaotou-sugar-press'].includes(item.id)||
       (item.id==='city-power-five-stations'&&item.src==='assets/city-power-five-stations.webp')||
       (item.id==='radio'&&item.src==='assets/search-thumbs/city-radio-model.webp')||
@@ -486,7 +495,8 @@ function appendPreview(item,li,meta,useThumbnail=false){
       },{once:true});
     }else img.addEventListener('error',showAlt,{once:true});
   }
-  img.src=preview&&useThumbnail?preview.src:item.thumb||item.src;
+  const diagramCover=!item.thumb&&item.type==='article'&&diagramEntry(item.id)&&diagramCovers.get(item.src);
+  img.src=preview&&useThumbnail?preview.src:item.thumb||diagramCover||item.src;
   art.append(img);
   if(photo||item.type==='card'){
     const figure=el('figure','result-preview');
@@ -765,13 +775,13 @@ function render(legacyConcept=null){
   $('#habitat-filter').hidden=!organisms;
   $('#organism-map')?.toggleAttribute('hidden',!organisms);
   $('#organism-map').href='ecology-profile.html'+(habitat?'?'+new URLSearchParams({scene:habitat}):'');
-  $('#search-title').textContent=organisms?'找生物':cardBrowse?'瀏覽知識卡':articleBrowse?'瀏覽文章':'搜尋資料庫';
+  $('#search-title').textContent=organisms?'找生物':cardBrowse?'瀏覽知識卡':articleBrowse?'圖解與文章':'搜尋資料庫';
   $('#search-intro').textContent=organisms
     ?'可搜尋名稱、別名、學名或類群，也可以先選一處棲地。'
     :cardBrowse
     ?'從生物、構造或科學概念開始。可輸入名詞或選主題，再開啟卡片看圖解與說明。'
     :articleBrowse
-    ?'挑一個主題開始閱讀，或搜尋文章內的段落。'
+    ?'從主題找圖解與文章，也可以搜尋內文。'
     :generalSearchIntro;
   const q=$('#q').value.trim(),label=topicNames.get(topic),unscopedPool=all.filter(item=>
     (topic==='all'||item.topic===label)&&(!organisms||item.kind==='organism'));
@@ -804,7 +814,7 @@ function render(legacyConcept=null){
     const pinned=all.find(row=>row.type==='card'&&row.id===pinnedId);
     if(pinned)found=[pinned,...found.filter(row=>row!==pinned)];
   }
-  $('#heading').textContent=q?'搜尋結果':series?seriesById.get(series).name+' · 文章'
+  $('#heading').textContent=q?'搜尋結果':series?seriesById.get(series).name+' · '+labels.article
     :organisms?'生態生物卡':topic!=='all'?label+' · '+(type==='all'?'所有內容':labels[type])
     :type==='all'?'可以從這裡開始':'瀏覽'+labels[type];
   const shown=Math.min(take,found.length),remaining=found.length-shown;
@@ -821,7 +831,8 @@ for(const item of found.slice(0,take)){
   const li=el('li'),copy=el('div','copy'),meta=el('div','result-meta');
   li.dataset.key=item.type+':'+item.id;
   const resultId='found-'+item.type+'-'+item.id;
-  const kind=el('span','kind',labels[item.type]);
+  const diagram=item.type==='article'&&diagramEntry(item.id);
+  const kind=el('span','kind',diagram?'圖解':labels[item.type]);
   kind.id='type-'+resultId;
   meta.append(kind,el('span','topic',item.topic));
   if(articleBrowse&&!series&&item.series)meta.append(el('span','topic',seriesById.get(item.series).name));
@@ -840,7 +851,7 @@ for(const item of found.slice(0,take)){
     route(a,item.inlineConcept.graphHref?resultDestination(item,resultId):item.href);a.dataset.inlineConcept=item.id;a.setAttribute('aria-haspopup','dialog');
   }else if(goal?.id){
     route(a,resultDestination(item,resultId,goal.href,'returnTo'));
-  }else route(a,resultDestination(item,resultId));
+  }else route(a,resultDestination(item,resultId,diagram?.href||item.href));
   a.append(setHighlightedText(el('span'),goal?.title||item.name,q));
   h.append(a);
   const detailMatches=highlightRanges(item.detail,q).length;

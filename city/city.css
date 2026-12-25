@@ -337,7 +337,11 @@ body:has(.scene.scene-expanded){overflow:hidden}
 .experiment-focus .city-shell{padding-top:clamp(.75rem,2vw,1.4rem)}
 .experiment-focus .city-title,.experiment-focus .hall-directory,.experiment-focus #ribbon-guide,.experiment-focus .city-map,.experiment-focus #plaza,.experiment-focus #walk,.experiment-focus #markers,.experiment-focus .pad,.experiment-focus #campus-wayfinding,.experiment-focus #campus-reading-dock,.experiment-focus .city-hud,.experiment-focus #view-location,.experiment-focus #city-place-controls:not([data-city-landmark="metro-station"]),.experiment-focus .city-space-tabs,.experiment-focus .city-page-end{display:none!important}
 
-.experiment-focus #lab-article-return,.experiment-focus .lab-secondary a{display:none!important}
+.experiment-focus #lab-article-return{display:none!important}
+@media(max-width:360px){
+ .experiment-focus .lab-secondary{flex:1 0 auto;justify-content:flex-end}
+ .experiment-focus .lab-simple-controls{gap:.3rem}
+}
 
 /* A world marker if visible; otherwise an explicitly labelled west shortcut. */
 .sports-pin{background:#713c35f5}.sports-pin i{background:#ffd1a5}
@@ -1087,3 +1091,26 @@ body:has(.scene.scene-expanded){overflow:hidden}
 #nearby-map[data-short] span::before{content:'⌖';margin-right:4px}
 #nearby-map[data-short][aria-expanded=true]{width:158px}
 #nearby-map[data-short] text{font-size:16px}
+
+/* The experiment remains behind this modal. Reserve its size before loading. */
+#exhibit[open]:has(.city-diagram){
+ display:flex;flex-direction:column;width:min(940px,95vw);height:88dvh;
+ max-width:95vw;max-height:88dvh;overflow:hidden;scrollbar-gutter:auto
+}
+#exhibit:has(.city-diagram) .dialog-head{flex:none;padding:9px 12px;gap:6px}
+#exhibit:has(.city-diagram) .dialog-head h2{font-size:1rem;line-height:1.32}
+#exhibit:has(.city-diagram) .dialog-head button{min-height:44px}
+#exhibit:has(.city-diagram) .dialog-body{padding:0;min-height:0;flex:1;display:flex}
+.city-diagram[hidden]{display:none}
+.city-diagram{flex:1;position:relative;min-width:0;min-height:0;display:grid;place-items:center;background:#f6f5eb}
+.city-diagram .city-article-note{padding:1rem;display:grid;gap:1rem;justify-items:center}
+.city-diagram .city-article-note[role=status]::after{display:none}
+.city-diagram .city-article-note button{min-height:44px}
+.city-diagram-frame{border:0;position:absolute;inset:0;width:100%;height:100%;background:#f6f5eb}
+.city-diagram-frame[aria-busy]{visibility:hidden}
+@media(max-width:460px){
+ #exhibit[open]:has(.city-diagram){width:96vw;max-width:96vw;height:91dvh;max-height:91dvh}
+ #exhibit:has(.city-diagram) .dialog-head h2{font-size:.94rem}
+ #exhibit:has(.city-diagram) .dialog-actions{gap:4px}
+ #exhibit:has(.city-diagram) .dialog-actions button{font-size:.875rem;padding:4px 7px}
+}

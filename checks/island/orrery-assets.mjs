@@ -34,8 +34,8 @@ for(const id of ['sun','earth','mercury','mars','jupiter']){
 const illustrations='city/orrery/plates';
 if(!verify)mkdirSync(illustrations,{recursive:true});
 for(const [lesson,items] of Object.entries({
-  mars:[['mars-viking-mosaic.jpg',640,73],['mars-dust-devil.jpg',390,73]],
-  moon:[['apollo-flag.jpg',408,68],['card-lunar-mare.webp',544,68],['earth-moon.jpg',524,68],
+  mars:[['mars-viking-mosaic.jpg',588,70],['mars-dust-devil.jpg',336,65]],
+  moon:[['apollo-flag.jpg',358,60],['card-lunar-mare.webp',508,66],['earth-moon.jpg',524,68],
         ['full-moon.jpg',464,68],['moon-interior.png',524,68],['moon-water.jpg',512,68]]
 })){
   const html=readFileSync(lesson+'.html');
@@ -44,7 +44,7 @@ for(const [lesson,items] of Object.entries({
   for(const [file,width,q] of items){
     const stem=file.split('.')[0];
     const dest=illustrations+'/'+stem+'.webp';
-    assert.ok(html.includes('src="assets/'+file+'"')&&reader.includes(dest),file);
+    assert.ok((html.includes('src="assets/'+file+'"')||html.includes('href="assets/'+file+'"'))&&reader.includes(dest),file);
     // The ISS photograph has malformed metadata. Strip it, retaining
     // the pixels and the attribution in the article. Encoding errors and
     // differences from the checked-in preview still fail this build.

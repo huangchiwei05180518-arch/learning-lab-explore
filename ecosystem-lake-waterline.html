@@ -6,21 +6,23 @@
   <meta name="description" content="從夢幻湖照片找水面線，再用生態剖面比較香蒲和臺灣水韭的葉長在哪裡。">
   <title>湖泊與池塘：沿著水面線找生物｜互動知識實驗室</title>
   <link rel="stylesheet" href="ecosystems.css">
-  <link rel="stylesheet" href="article-card-return.css?v=2">
+  <link rel="stylesheet" href="article-card-return.css">
   <link rel="stylesheet" href="article-reading-theme.css?v=11">
   <link rel="stylesheet" href="reader-rail-pilot.css">
   <script src="search-hit-reveal.js?v=2" defer></script>
-  <script src="article-resume-index.js" defer></script><script src="reading-progress.js?v=4" defer></script>
-  <script src="article-flow.js?v=9" defer></script>
-  <script src="reader-rail-pilot.js" defer></script>
-  <script src="knowledge-card-data.js" defer></script>
-  <script src="content-route-data.js" defer></script><script src="article-card-return.js?v=4" defer></script>
-  <script src="ecology-reading-context.js?v=return-base-1" defer></script>
+  <script src="article-resume-index.js?v=diagram-1" defer></script><script src="reading-progress.js?v=4" defer></script>
+  <script src="article-flow.js?v=diagram-1" defer></script>
+  <link rel="stylesheet" href="diagram-reader.css?v=1">
+  <script src="diagram-reader.js?v=1" data-ecology defer></script>
+  <script src="reader-rail-pilot.js?v=diagram-1" defer></script>
+
+
+
 <link rel="stylesheet" href="lake-waterline-diagram.css?v=1">
 <link rel="stylesheet" href="lake-magazine.css">
 <noscript><style>#lake-line-diagram .ll-controls{display:none}</style></noscript>
 </head>
-<body class="continuous-article reader-rail-pilot lake-mag-page" data-reading-mode="scroll" data-article-layout>
+<body class="diagram-edition continuous-article reader-rail-pilot lake-mag-page" data-reading-mode="scroll" data-article-layout>
   <header class="article-header">
     <a class="article-brand" href="index.html">互動知識實驗室</a>
     <nav aria-label="文章導覽">
@@ -28,7 +30,7 @@
       <a href="#article-toc" data-article-toc-jump>跳至文章目錄</a>
     </nav>
   </header>
-  <main class="article-flow">
+  <main class="article-flow" id="diagram">
     <!-- article-classification:start --><nav class="article-classification" aria-label="文章分類" data-reading-article="ecosystem-lake-waterline.html">
       <a href="articles.html?topic=ecology">生態</a>
     </nav><!-- article-classification:end -->
@@ -79,10 +81,10 @@
   <p class="ll-note">比較示意，非同一地點實測或鑑種。若照片看不清水底，只能記「看不清水下的葉」，不能直接判定物種。<a href="#sources">資料來源</a></p></div>
 <aside class="lm-evidence" aria-label="三張原實拍">
   <h2>把示意圖對回實景</h2>
-  <div class="lm-photo lake-scene" id="lake-opening" tabindex="-1"><p class="lm-photo-label">01｜看水面線</p><div class="lm-photo-frame" style="--lm-ratio:3/2" data-lm-state="ready"><img data-article-cover="photo" src="assets/eco-lake.webp" width="1440" height="960" alt="陽明山夢幻湖的水面、湖岸成叢的植被及後方樹林"><p class="lm-photo-status" role="status" hidden>照片載入中。</p></div><p class="lm-caption">陽明山夢幻湖。全景能看水面與岸的交會；若看不清水下，不判定植物種類。</p><p class="lm-credit"><a href="https://commons.wikimedia.org/wiki/File:9025_-_Menghuan_Pond_Important_Wetland_1.jpg">Tslai</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a> · 站內縮圖</p></div>
+  <div class="lm-photo lake-scene" id="lake-opening" tabindex="-1"><p class="lm-photo-label">01｜看水面線</p><div class="lm-photo-frame" style="--lm-ratio:3/2" data-lm-state="ready"><img data-article-cover="photo" srcset="assets/diagram-thumbs/eco-lake.webp 1x" src="assets/eco-lake.webp" width="1440" height="960" alt="陽明山夢幻湖的水面、湖岸成叢的植被及後方樹林"><p class="lm-photo-status" role="status" hidden>照片載入中。</p></div><p class="lm-caption">陽明山夢幻湖。全景能看水面與岸的交會；若看不清水下，不判定植物種類。</p><p class="lm-credit"><a href="https://commons.wikimedia.org/wiki/File:9025_-_Menghuan_Pond_Important_Wetland_1.jpg">Tslai</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a> · 站內縮圖</p></div>
   <div class="lm-specimens">
-    <div class="lm-photo" id="read-waterline" tabindex="-1"><p class="lm-photo-label">02｜臺灣水韭</p><div class="lm-photo-frame" style="--lm-ratio:1/1" data-lm-state="ready"><img src="assets/eco-evidence-quillwort.webp" width="1200" height="900" alt="臺灣水韭的細葉從基部成叢伸出，沿淺水底泥展開" loading="lazy"><p class="lm-photo-status" role="status" hidden>照片載入中。</p></div><p class="lm-caption">細葉由底泥基部成叢長出。先找葉叢起點，再與示意水線比。</p><p class="lm-term"><a href="eco-cards.html#taiwan-quillwort" data-term-anchor="lake-quillwort">臺灣水韭詞卡</a></p><p class="lm-credit"><a href="https://www.inaturalist.org/photos/349260324">chiuluan</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> · 原變種野外照</p></div>
-    <div class="lm-photo" id="check-evidence" tabindex="-1"><p class="lm-photo-label">03｜香蒲</p><div class="lm-photo-frame" style="--lm-ratio:1/1" data-lm-state="ready"><img src="assets/lake-cattail.jpg" width="1064" height="1416" alt="香蒲細長葉片間伸出棕色圓柱狀花序" loading="lazy"><p class="lm-photo-status" role="status" hidden>照片載入中。</p></div><p class="lm-caption">長葉向上伸展。紐西蘭皇后鎮濕地實拍，不是夢幻湖同一處。</p><p class="lm-term"><a href="eco-cards.html#cattail" data-term-anchor="lake-cattail">香蒲詞卡</a></p><p class="lm-credit"><a href="https://commons.wikimedia.org/wiki/File:Typha-Orientalis.jpg">Grapeman4</a> · <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a></p></div>
+    <div class="lm-photo" id="read-waterline" tabindex="-1"><p class="lm-photo-label">02｜臺灣水韭</p><div class="lm-photo-frame" style="--lm-ratio:1/1" data-lm-state="ready"><img srcset="assets/diagram-thumbs/eco-evidence-quillwort.webp 1x" src="assets/eco-evidence-quillwort.webp" width="1200" height="900" alt="臺灣水韭的細葉從基部成叢伸出，沿淺水底泥展開" loading="lazy"><p class="lm-photo-status" role="status" hidden>照片載入中。</p></div><p class="lm-caption">細葉由底泥基部成叢長出。先找葉叢起點，再與示意水線比。</p><p class="lm-term"><a href="eco-cards.html#taiwan-quillwort" data-term-anchor="lake-quillwort">臺灣水韭詞卡</a></p><p class="lm-credit"><a href="https://www.inaturalist.org/photos/349260324">chiuluan</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> · 原變種野外照</p></div>
+    <div class="lm-photo" id="check-evidence" tabindex="-1"><p class="lm-photo-label">03｜香蒲</p><div class="lm-photo-frame" style="--lm-ratio:1/1" data-lm-state="ready"><img srcset="assets/diagram-thumbs/lake-cattail.webp 1x" src="assets/lake-cattail.jpg" width="1064" height="1416" alt="香蒲細長葉片間伸出棕色圓柱狀花序" loading="lazy"><p class="lm-photo-status" role="status" hidden>照片載入中。</p></div><p class="lm-caption">長葉向上伸展。紐西蘭皇后鎮濕地實拍，不是夢幻湖同一處。</p><p class="lm-term"><a href="eco-cards.html#cattail" data-term-anchor="lake-cattail">香蒲詞卡</a></p><p class="lm-credit"><a href="https://commons.wikimedia.org/wiki/File:Typha-Orientalis.jpg">Grapeman4</a> · <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a></p></div>
   </div><p class="lm-evidence-note">三張原照的場景與取景不同，不拼成同一處測量；主圖比較也不是實測水深。</p>
 </aside></div>
 <section class="lake-source-notes" id="sources" aria-labelledby="lake-source-title"><h2 id="lake-source-title">資料來源</h2><ul>

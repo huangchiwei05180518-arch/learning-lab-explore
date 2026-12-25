@@ -13,7 +13,11 @@
  const media=document.createElement('div');
  media.className='pilot-image-viewport';media.setAttribute('role','region');
  dialog.append(close,fit,detail,media);document.body.append(dialog);
- let opener;
+ let opener,returnPosition;
+ function remember(trigger){
+  opener=trigger;
+  returnPosition={top:scrollY,width:innerWidth};
+ }
  function resize(zoom){
   fit.setAttribute('aria-pressed',String(!zoom));
   detail.setAttribute('aria-pressed',String(zoom));
@@ -57,6 +61,24 @@
  }
  function showDiagram(original){
   const copy=original.cloneNode(true);
+  // A board can use CSS scoped to its own container. Keep the currently
+  // selected state (e.g. tidal level) and labels when moving it to a dialog.
+  if(original.closest('#diagram')){
+   for(let host=original;host;host=host.parentElement){
+    const bg=getComputedStyle(host).backgroundColor;
+    if(bg!=='rgba(0, 0, 0, 0)'&&bg!=='transparent'){copy.style.backgroundColor=bg;break;}
+   }
+   const source=[original,...original.querySelectorAll('*')];
+   const nodes=[copy,...copy.querySelectorAll('*')];
+   const properties=['display','visibility','opacity','color','fill','fill-opacity','stroke','stroke-width','stroke-dasharray','stroke-linecap','stroke-linejoin','font','font-size','font-weight','text-anchor','dominant-baseline','paint-order'];
+   source.forEach((node,i)=>{
+    const computed=getComputedStyle(node);
+    for(const key of properties){
+     const value=computed.getPropertyValue(key);
+     if(value)nodes[i].style.setProperty(key,value.replace(/url\(["']?[^#)]*#([^"')]+)["']?\)/g,'url(#$1)'));
+    }
+   });
+  }
   for(const attr of ['id','tabindex','aria-labelledby','width','height'])copy.removeAttribute(attr);
   copy.style.removeProperty('width');copy.style.removeProperty('height');
   copy.setAttribute('preserveAspectRatio','xMidYMid meet');
@@ -67,7 +89,12 @@
    node.id='pilot-copy-'+before;
    for(const ref of copy.querySelectorAll('*')){
     for(const a of ref.attributes){
-     if(a.value.includes('url(#'+before+')'))a.value=a.value.replaceAll('url(#'+before+')','url(#'+node.id+')');
+     if(a.value.includes('#'+before)){
+      for(const quote of ['','"',"'"]){
+       const start='url('+quote+'#',end=quote+')';
+       a.value=a.value.replaceAll(start+before+end,start+node.id+end);
+      }
+     }
      if(a.localName==='href'&&a.value==='#'+before)a.value='#'+node.id;
     }
    }
@@ -79,8 +106,13 @@
  dialog.addEventListener('close',()=>{
   if(dialog.open)return;
   media.replaceChildren();media.removeAttribute('aria-busy');
-  if(opener?.isConnected)opener.focus({preventScroll:true});
-  opener=null;
+  if(opener?.isConnected){
+   opener.focus({preventScroll:true});
+   // A rotation can reset the document scroll even inside a modal.
+   if(innerWidth===returnPosition.width)scrollTo({top:returnPosition.top,behavior:'instant'});
+   else opener.scrollIntoView({block:'center',behavior:'instant'});
+  }
+  opener=null;returnPosition=null;
  });
  dialog.addEventListener('click',e=>{
   if(e.target!==dialog)return;
@@ -89,7 +121,109 @@
  });
  const icon='<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false"><circle cx="10" cy="10" r="6.5"/><path d="m15 15 6 6M7 10h6M10 7v6"/></svg>';
  const decorate=button=>{button.classList.add('pilot-zoom');const name=button.getAttribute('aria-label')||button.textContent.trim()||'放大圖片';button.setAttribute('aria-label',name);button.title=name;button.innerHTML=icon;};
+ // Editorial panels often put captions and photo controls next to the
+ // image. Bind the image itself without reparenting it or its controls.
+ const board=document.getElementById('diagram');
+ // Keep the full habitat SVG in the no-script page. With JS, reserve its
+ // exact box, deferring the two offscreen illustration sheets until needed.
+ for(const holder of board?.querySelectorAll('noscript[data-defer-vector]')||[]){
+  const template=document.createElement('template');
+  template.innerHTML=holder.textContent;
+  const svg=template.content.querySelector('svg');
+  if(!svg)continue;
+  const layers=[...svg.querySelectorAll('image[href],use[href]')].map(node=>{
+   const href=node.getAttribute('href');
+   node.removeAttribute('href');
+   return [node,href];
+  });
+  holder.replaceWith(svg);
+  let observer;
+  function reveal(){
+   observer?.disconnect();
+   for(const [node,href] of layers)node.setAttribute('href',href);
+   removeEventListener('beforeprint',reveal);
+  }
+  if(typeof IntersectionObserver==='undefined')reveal();
+  else{
+   observer=new IntersectionObserver(entries=>{
+    if(entries.some(e=>e.isIntersecting))reveal();
+   },{rootMargin:'320px'});
+   observer.observe(svg);
+   addEventListener('beforeprint',reveal);
+  }
+ }
+ function recoverBoardImage(graphic,trigger){
+  // A number of boards already provide a source and a status in a
+  // fixed-aspect photo frame. Keep both, and place retry outside the frame.
+  const box=trigger.parentElement;
+  const status=box?.querySelector('[role="status"],[data-image-fallback],[data-ocean-image-status]');
+  let recovery;
+  function failed(){
+   if(!graphic.getAttribute('src'))return;
+   if(!recovery){
+    recovery=document.createElement('div');recovery.className='pilot-photo-error';
+    if(!status){
+     recovery.setAttribute('role','status');
+     recovery.append('圖片暫時無法載入');
+    }
+    const retry=control('重新載入',()=>{
+     graphic.loading='eager';
+     if(graphic.srcset)graphic.srcset=graphic.srcset;
+     else graphic.src=graphic.src;
+    });
+    recovery.append(retry);
+    (status?box:trigger).after(recovery);
+   }
+   recovery.hidden=false;
+  }
+  graphic.addEventListener('error',failed);
+  graphic.addEventListener('load',()=>{
+   if(trigger===graphic&&graphic.alt)trigger.setAttribute('aria-label','放大圖片 · '+graphic.alt);
+   if(!recovery)return;
+   const restore=recovery.contains(document.activeElement);
+   recovery.hidden=true;
+   if(restore)trigger.focus({preventScroll:true});
+  });
+  if(graphic.complete&&!graphic.naturalWidth)failed();
+ }
+ function boardZoom(trigger,graphic,asset){
+  trigger.setAttribute('data-board-zoom','');
+  trigger.setAttribute('aria-haspopup','dialog');
+  const label=()=>graphic?.getAttribute('alt')||graphic?.querySelector('title')?.textContent||
+    graphic?.getAttribute('aria-label')||trigger.getAttribute('aria-label')||'圖解';
+  if(!trigger.matches('a')){
+   trigger.setAttribute('role','button');trigger.setAttribute('tabindex','0');
+   trigger.setAttribute('aria-label','放大圖片 · '+label());
+  }
+  const activate=event=>{
+   if(event.defaultPrevented||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey||dialog.open)return;
+   event.preventDefault();
+   remember(trigger);
+   const bounds=graphic?.viewBox?.baseVal;
+   const w=bounds?.width||graphic?.naturalWidth, h=bounds?.height||graphic?.naturalHeight;
+   dialog.style.setProperty('--ratio',w&&h?w/h:1);
+   resize(false);
+   if(bounds)showDiagram(graphic);
+   else showPhoto(asset?.href||graphic.dataset.fullSrc||graphic.src||graphic.currentSrc,label());
+   dialog.showModal();media.scrollTo(0,0);
+  };
+  trigger.addEventListener('click',activate);
+  trigger.addEventListener('keydown',e=>{
+   if(e.key===' '||e.key==='Enter'&&!trigger.matches('a'))activate(e);
+  });
+ }
+ board?.querySelectorAll('a[data-diagram-asset]').forEach(a=>boardZoom(a,null,a));
+ board?.querySelectorAll('img,svg[viewBox]').forEach(g=>{
+   if(g.closest('.diagram-device,.article-footer,.diagram-sources,button,svg svg,[role="application"],[data-interactive]')||
+      g.querySelector('button,a,[tabindex],input,[role="button"]'))return;
+   const link=g.closest('a');
+   if(link&&!/\.(?:png|jpe?g|webp|gif|svg)(?:[?#]|$)/i.test(link.href))return;
+   if(g.matches('svg')&&(g.getAttribute('aria-hidden')==='true'||g.querySelectorAll('*').length<4))return;
+   boardZoom(link||g,g,link);
+   if(g.matches('img'))recoverBoardImage(g,link||g);
+ });
  document.querySelectorAll('figure').forEach(figure=>{
+  if(figure.querySelector('[data-board-zoom]'))return;
   const graphic=figure.querySelector('img,svg');if(!graphic||(document.body.classList.contains('section-rail-adapted')&&graphic.tagName.toLowerCase()==='svg')||figure.querySelector('.diagram-zoom,.pilot-zoom'))return;
   const isImage=graphic.tagName.toLowerCase()==='img';
   const link=graphic.closest('a');
@@ -101,12 +235,12 @@
   imageLink?.querySelectorAll('.photo-zoom').forEach(n=>n.remove());
   const button=document.createElement('button');button.type='button';button.className='pilot-zoom';button.textContent='放大圖片';
   const open=from=>{
-   opener=from;
+   remember(from);
    const w=isImage?graphic.naturalWidth:graphic.viewBox.baseVal.width;
    const h=isImage?graphic.naturalHeight:graphic.viewBox.baseVal.height;
    dialog.style.setProperty('--ratio',w&&h?w/h:1);
    resize(false);
-   if(isImage)showPhoto(imageLink?.href||graphic.currentSrc||graphic.src,graphic.alt);
+   if(isImage)showPhoto(imageLink?.href||graphic.src||graphic.currentSrc,graphic.alt);
    else showDiagram(graphic);
    dialog.showModal();media.scrollTo(0,0);
   };

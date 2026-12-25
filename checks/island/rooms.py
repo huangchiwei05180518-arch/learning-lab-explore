@@ -32,7 +32,7 @@ def test_lab(page,snap):
     count=page.locator('#lab-count').inner_text()
     snap('hits')
     push(page,'[data-city-reader]')
-    page.locator('.lab-reader section').first.wait_for()
+    page.frame_locator('.city-diagram-frame').locator('main#diagram .slits-board').wait_for()
     push(page,'#close-exhibit')
     push(page,'#lab-screenshot')
     assert page.locator('.lab-capture img').evaluate('i=>i.decode().then(()=>i.naturalWidth>0)')

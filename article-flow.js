@@ -2,7 +2,9 @@
 (() => {
   const main = document.querySelector('main.article-flow');
   if (!main) return;
-  const sections = [...main.querySelectorAll('section.book-spread, section.story-section, section.page, section.slide')];
+  const sections = main.id==='diagram'&&!main.querySelector('.article-toc')
+    ? [...main.querySelectorAll(':scope > :is(div,section)[id]:not(#sources)')]
+    : [...main.querySelectorAll('section.book-spread, section.story-section, section.page, section.slide')];
   const toc = main.querySelector('.article-toc');
   const hasSidebar = toc && main.querySelector('[data-article-toc-sidebar]');
   const wideToc = hasSidebar && matchMedia('screen and (min-width: 80rem)');
