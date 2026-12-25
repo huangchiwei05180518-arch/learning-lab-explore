@@ -116,18 +116,18 @@ export function bench(s){
     }
   }
 }
-const mark=.646,base=1.298;
+const mark=.572,base=1.396;
 export function triptych(s){
   const b=s.box;
   for(const [j,d] of model.positions.entries()){
     const x=(j-1)*2.458,h=measure(d).shadowHeight;
     frame(s,x,2.221,-.15,2.286,3.482,oak);
     b(cream,x,2.253,.004,2.031,2.983,.035);
-    s.group(x-.062,base+mark*h/2,.084,0,()=>s.shadow.heron(s,true),mark*h);
+    s.group(x-.052,base+mark*h/2,.069,0,()=>s.shadow.heron(s,true),mark*h);
     b(ink,x,.93,.037,2.096,.383,.052);
     s.sign('離燈 '+d+' 格',x,.94,.067,1.586,.32,0,'#30213b');
     s.part({channel:'artRulers',active:true},()=>{
-      const u=x+.899;
+      const u=x+.904;
       b(blue,u,base+mark*1.5,.079,.036,mark*3,.019);
       for(let i=0;i<=6;i++){
         const w=i%2?.069:.142;

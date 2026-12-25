@@ -59,7 +59,7 @@ export function artWork(p){
   const row=artPlan.at(p);
   return row?.[0]==='city-museum-shadow'&&!inSight(p,[0,-6.3],.338)?null:row;
 }
-const stageSide=[3.828,-4.471,1.114,.042],last=[-.543,-3.778,-3.009,.056];
+const stageSide=[3.828,-4.471,1.114,.192],last=[-.543,-3.778,-3.009,.056];
 export function artWalk(plan=artPlan){
   const observations=new Map(plan.observations);
   observations.set('側看影偶','沿著銅色軌道看，試映室移過的影偶也在這裡。');
