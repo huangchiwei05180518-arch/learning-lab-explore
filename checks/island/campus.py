@@ -155,6 +155,7 @@ def throw_ball(p, dest, tag):
     else:
         p.keyboard.up('e')
     p.wait_for_function("/投進了|沒進/.test(document.querySelector('#city-sports-result').textContent)")
+    assert p.locator('#city-sports-result').is_visible()
     feedback(p)
     save(p, dest, tag+'-result')
 
@@ -270,15 +271,20 @@ def visit(p, i, dest):
                 instrument(p, dest, tag)
             if step == 5:
                 throw_ball(p, dest, tag)
+            if step >= 6:
+                assert p.locator('#city-sports-result').is_hidden(), (tag, 'stale sports notice')
             if step in (6, 7):
                 assert pose(p)['elevation'] > 4
             if step == 10:
                 press(p, NEAR)
                 assert pose(p)['elevation'] < 0 and '上岸' in p.locator(NEAR).inner_text()
+                assert '已下水' in p.locator('#city-sports-result:visible').inner_text()
                 feedback(p)
                 save(p, dest, tag+'-swim')
                 press(p, NEAR)
                 assert pose(p)['elevation'] == 0
+                assert '已上岸' in p.locator('#city-sports-result:visible').inner_text()
+                save(p, dest, tag+'-exit')
                 assert p.locator(GUIDE).inner_text() == '循大廳回正門'
         settle(p)
         visible_controls(p)

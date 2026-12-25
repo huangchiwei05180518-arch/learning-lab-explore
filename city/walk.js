@@ -217,16 +217,18 @@ export async function startWalk(canvas, onChange, onLost, {stage,cards=new Map()
   const biaPin=viewer.querySelector('#bia-machine-pin');
   const ballUI=viewer.querySelector('#city-sports-ball'), meterUI=viewer.querySelector('#city-sports-meter'), resultUI=viewer.querySelector('#city-sports-result');
   const meterShell=viewer.querySelector('#city-sports-meter-shell'),meterNeedle=viewer.querySelector('#city-sports-needle');
-  let shotStart=null,shotInput=null,sportsFlight=null;
+  // A finished attempt can stay visible for another try at this station.
+  // Do not take a court result upstairs, or a ladder notice into the lobby.
+  let shotStart=null,shotInput=null,sportsFlight=null,noticeAt='';
   function clearSports(){
-    shotStart=null;shotInput=null;sportsFlight=null;
+    shotStart=null;shotInput=null;sportsFlight=null;noticeAt='';
     if(ballUI)ballUI.hidden=true;
     if(meterShell)meterShell.hidden=true;
     if(resultUI)resultUI.hidden=true;
   }
   function drawSports(time){
     if(!ballUI||!meterUI||!resultUI)return;
-    if(shotStart!==null&&sportsAction(place.x,place.z,place.elevation)!=='basket'){
+    if(noticeAt&&sportsAction(place.x,place.z,place.elevation)!==noticeAt){
       clearSports();notify();return;
     }
     if(!sportsFoot(place.x,place.z)||place.flying){clearSports();return;}
@@ -1146,7 +1148,7 @@ export async function startWalk(canvas, onChange, onLost, {stage,cards=new Map()
     const current=sportsFrom(place.x,place.z,place.elevation);
     const aimed=shotFor(current,.64),[tx,,tz]=worldSports(0,2.9,aimed.targetZ);
     place.yaw=Math.atan2(place.x-tx,place.z-tz);place.pitch=.16;
-    shotStart=performance.now();shotInput=input;
+    shotStart=performance.now();shotInput=input;noticeAt='basket';
     if(resultUI){resultUI.hidden=false;resultUI.textContent='進綠色區就放開';}
     stop();notify();refresh();return true;
   }
@@ -1173,6 +1175,7 @@ export async function startWalk(canvas, onChange, onLost, {stage,cards=new Map()
        const [tx,,tz]=worldSports(24.5,0,action==='southEntry'?-15.4:6.4);
        place.yaw=Math.atan2(place.x-tx,place.z-tz);place.pitch=-.12;
       }
+      noticeAt=next.elevation<-.015?'':sportsAction(place.x,place.z,place.elevation);
       if(resultUI){resultUI.hidden=false;resultUI.textContent=next.elevation<-.015?'已下水。可游到另一端，靠梯上岸。':'已上岸';}
       stop();notify();refresh();return true;
     },changeTrain(){
