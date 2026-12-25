@@ -29,6 +29,12 @@ const $=id=>document.getElementById(id);
 const viewer=$('viewer'),canvas=$('world'),poster=$('view-poster'),markers=$('markers');
 const walkButton=$('walk'),plaza=$('plaza'),nearButton=$('near-action'),pad=viewer.querySelector('.pad');
 const biaLook=$('bia-look'),biaPin=$('bia-machine-pin');
+const entryPrompts={
+  school:'看正門上的山牆，再到裡面對照立面圖。',
+  library:'在查詢機找「身體組成」放在哪一架。',
+  'police-station':'先領號碼牌，再到等候區對號。',
+  'shopping-centre':'先進中庭，找找通往二樓影城的電梯。'
+};
 const directionButton=$('rail-direction');
 const railButton=$('rail-action'),railLive=$('rail-live'),railControls=$('rail-controls'),campusWay=$('campus-wayfinding');
 const busView=document.createElement('button');
@@ -486,7 +492,11 @@ function showState(next){
   readingDock.hidden=!engine||!!cameraMode||expansion.active||next.readingNook!=='read';
   campusWay.classList.toggle('market-note',!!(next.market||next.court));
   // A walk in progress owns the strip even when it passes another route.
-  const cue=path?path.label:display.simple&&next.sports==='入口外'&&guided&&!waiting&&!next.roomUnavailable&&!next.guiding&&!wayNote?'從正門進去，到服務臺取號。':(next.door?'你在'+rooms[next.door].name+'門外，身後是中央廣場。':'')||wayNote||entrance||(guided?(next.roomUnavailable?'可以先按「觀察」閱讀，或重試載入室內。':
+  const entryPrompt=display.simple&&guided&&!waiting&&!next.roomUnavailable&&!next.guiding&&!learned&&
+    !next.inspection&&!next.near&&(entryPrompts[next.entrance]||
+    (next.sports==='入口外'&&!wayNote?'從正門進去，到服務臺取號。':''));
+  viewer.classList.toggle('entry-prompt',!!entryPrompt);
+  const cue=path?path.label:entryPrompt||(next.door?'你在'+rooms[next.door].name+'門外，身後是中央廣場。':'')||wayNote||entrance||(guided?(next.roomUnavailable?'可以先按「觀察」閱讀，或重試載入室內。':
     waiting?'正在準備導覽，載入後可以跟著走。':next.guiding?'沿著走道前進，隨時可以停下來。':
     touchGuide?'按「下一步」跟著走，也能用箭頭自由探索。':'按 F 跟著走，也能用方向鍵自由探索。'):'');
   campusWay.classList.toggle('guided',!!(guided||learned));

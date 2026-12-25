@@ -1326,6 +1326,10 @@ body:has(.scene.scene-expanded){overflow:hidden}
 [data-island-simple] #viewer .viewer-bottom #building-visit::after{background:#e5f4e6;color:#174b41}
 /* A local experiment has its own prompt. Keep the onward distance once
    the comparison is complete, including when the visitor leaves the table. */
+/* Keep the optional walk to the next venue visible and secondary. */
+[data-island-simple] #viewer.entry-prompt #rail-direction{
+  background:#f7fbf1;color:#153e39;border:1px solid #50756d
+}
 [data-island-simple] #viewer.gallery-focus>.lesson-trail[data-goal=museum],
 [data-island-simple] #viewer:is(.slit-intro,.lab-active)>.lesson-trail[data-goal=physics]{display:none}
 [data-island-simple] #viewer:is(.slit-intro,.gallery-focus) .viewer-bottom:has(#building-visit) #near-action:not([hidden]),

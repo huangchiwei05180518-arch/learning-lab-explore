@@ -53,7 +53,7 @@ import {buildWavePulse} from './wave-pulse.js';
 import {buildSlitParts,slitView} from './slit-apparatus.js';
 import {createBlocks,streamedPlaces} from './architecture/blocks.js';
 import {addWaymarks,signLayer} from './architecture/waymarks.js';
-import {createSkyTags} from './sky-tags.js';
+import {createSkyTags,arrivalFocus} from './sky-tags.js';
 import {disposeBlock,sceneBytes,reportBudget,limits} from './architecture/resources.js';
 import {dusk,lightLayer} from './architecture/shell.js';
 import {frameClock,light,hideStreetSigns,nightPreview} from './display.js';
@@ -647,7 +647,7 @@ export async function startWalk(canvas, onChange, onLost, {stage,cards=new Map()
     const portWalk=connecting&&interchange(place,'port',blocks.walkAt(place));
     const sideTrip=connecting&&interchange(place,'sky');
     const connection=connecting&&interchange(place),backPath=connecting&&interchange(place,true);
-    return {inspection:inspection?.caption,canInspect:onFoot&&!status&&!visit.moving&&!!blocks.inspect,
+    return {entrance:onFoot&&!inTransit()?arrivalFocus(place)?.id:'',inspection:inspection?.caption,canInspect:onFoot&&!status&&!visit.moving&&!!blocks.inspect,
       portWalk:portWalk?portWalk.stops[0][0]:'',
       trainTicket:onFoot&&(localRide||stationIndoorAt(place.x,place.z))?islandLine.ticket:null,
       railwayDevice:useButton&&!useButton.hidden?useButton.dataset.equipment:'',

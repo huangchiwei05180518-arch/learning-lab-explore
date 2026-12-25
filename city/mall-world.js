@@ -47,12 +47,12 @@ function facade(s){
     if(id==='shopping-centre'){
       s.part({streetSign:true},()=>{
         soft(pine,x,3.209,38.159,3.535,.766,.24,.104);
-        sign('島 嶼 商 場',x,3.204,38.283,2.842,.448,0,'#185c54');
+        sign('購 物 中 心',x,3.204,38.283,2.842,.448,0,'#185c54');
         // Use the street face for the building name and the interior
         // edge for the exit. Both plates share the existing doorway.
-        // Fit the outer name below the canopy instead of through it.
+        // Give the smaller plate below the canopy a distinct wayfinding job.
         box(ink,x,2.301,38.271,1.675,.31,.095);
-        sign('購物中心',x,2.297,38.33,1.503,.272,0,'#185c54');
+        sign('1F  中庭',x,2.297,38.33,1.503,.272,0,'#185c54');
         for(const a of [-1,1])tube(gold,[x+a*1.523,3.008,38.302],[x+a*1.523,3.407,38.302],.037);
       });
       // Front edge of the canopy is at front − .232. The indoor face
@@ -110,7 +110,7 @@ function facade(s){
     for(let i=0;i<7;i++)box(0xb8ab94,x+i*.279,1.523,29.626,.155,1.5,.091);
   }
   s.part({streetSign:true},()=>{
-    group(-12,0,29.53,Math.PI,()=>sign('島嶼商場',0,2.498,.05,2.584,.422,0,'#21514b'));
+    group(-12,0,29.53,Math.PI,()=>sign('購物中心',0,2.498,.05,2.584,.422,0,'#21514b'));
   });
 }
 

@@ -264,17 +264,21 @@ export function createSkyTags(viewer,refresh){
       used.push([x-67,y-40,x+67,y+14]);
     }
     if(host.hidden!==hideLabels)host.hidden=hideLabels;
+    const entrance=arrivalFocus(place);
     if(aim){
       inset.hide();
       used.push([0,h-173,narrow?w-96:333,h]);
     }else{
-      const focus=arrivalFocus(place)||(clear[0]?.distance<45?clear[0].d:closest);
+      const focus=entrance||(clear[0]?.distance<45?clear[0].d:closest);
       inset.show(place,focus,w,h,used);
     }
     // Hiding the floating labels must not disable the navigation inset.
     if(hideLabels)return;
     for(const {d,tag,px,py,roof,named} of clear){
       if(keep.size>=limit)break;
+      // The faceplate is readable here. Leave the inset and guide intact.
+      if(d===entrance&&['school','library','shopping-centre','police-station'].includes(d.id)&&
+        document.documentElement.hasAttribute('data-island-simple'))continue;
       if(aim?.dataset.goal===d.id&&lead?.textContent===d.name)continue;
       const r=narrow?15:17,fs=big?16:narrow?13:14;
       // Slide a badge along its roofline when the inset or a nearer label
