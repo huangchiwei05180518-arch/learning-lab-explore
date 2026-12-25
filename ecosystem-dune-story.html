@@ -26,6 +26,25 @@
 @media(max-width:600px){#dune-diagram .dune-compare{grid-template-columns:minmax(0,1fr);gap:.65rem}#dune-diagram figure{padding:.45rem}#dune-diagram{padding:.65rem;margin:.65rem 0}}
 </style><link rel="stylesheet" href="dune-editorial-board.css?v=reference-grid-r1">  <link rel="stylesheet" href="diagram-reader.css?v=1">
   <script src="diagram-reader.js?v=1" data-ecology defer></script>
+<style id="dune-source-editorial-r1">
+#diagram #sources{padding:clamp(14px,2.25vw,24px);border-radius:14px;background:#fbfaf6}
+#diagram #sources h3{font-size:1.06rem;margin:1.2rem 0 .7rem;padding-bottom:.4rem;border-bottom:2px solid #d8d5ba}
+#diagram #sources .diagram-plates{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.55rem .8rem;margin:0}
+#diagram #sources .diagram-plates>li{padding:.72rem .75rem;margin:0;border:1px solid #e0dfce;border-radius:.65rem;background:#fff;min-width:0}
+#diagram #sources .diagram-plates>li>div{display:grid;grid-template-columns:auto minmax(0,1fr);gap:.65rem;align-items:start;min-width:0}
+#diagram #sources .diagram-plates a[data-diagram-asset]{min-height:44px;min-width:54px;justify-content:center;padding:.32rem .55rem}
+#diagram #sources .diagram-plates [data-dune-original-preview]{max-width:100%;min-width:0}
+#diagram #sources .diagram-plates .book-attribution{display:block;margin-top:.35rem}
+#diagram #sources .diagram-references{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 .9rem;margin:0}
+#diagram #sources .diagram-references>.source-item{margin:0;padding:.38rem 0;border-bottom:1px solid #e4e0d2;min-width:0;font-size:.91rem}
+#diagram #sources .diagram-references>.source-item>a{padding:0;max-width:100%;overflow-wrap:anywhere}
+#diagram #sources .dune-source-more{grid-column:1/-1;margin:.45rem 0 0;border:1px solid #dedbc6;background:#fff;border-radius:.6rem;min-width:0}
+#diagram #sources .dune-source-more>summary{font-weight:650;color:#285747;cursor:pointer;padding:.7rem .8rem;min-height:44px;box-sizing:border-box}
+#diagram #sources .dune-source-more>summary:focus-visible{outline:2px solid #125849;outline-offset:3px}
+#diagram #sources .dune-source-rest{padding:0 .8rem .7rem}
+@media(max-width:700px){#diagram #sources .diagram-plates,#diagram #sources .diagram-references{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:360px){#diagram #sources .diagram-plates>li{padding:.65rem .5rem}#diagram #sources .diagram-plates>li>div{gap:.5rem}}
+</style>
 </head>
 <body class="continuous-article reader-rail-pilot diagram-edition" data-reading-mode="scroll" data-article-layout>
 <header class="article-header"><a class="article-brand" href="index.html">互動知識實驗室</a><nav aria-label="圖解導覽"><span data-article-context><a class="back" href="ecosystems.html"><span aria-hidden="true">←</span>返回生態系總圖</a></span><a href="#sources" data-diagram-sources>圖片與來源</a></nav></header>
@@ -45,30 +64,36 @@
     </nav>
     <section class="diagram-sources" id="sources" aria-labelledby="diagram-sources-title">
       <h2 id="diagram-sources-title"><span id="page=sources">圖片與資料來源</span></h2>
-      <h3>圖像出處與使用說明</h3>
+      <h3>圖片出處</h3>
       <ol class="diagram-plates">
         <li id="plate-1"><div id="page=start"><a href="assets/eco-grassland.webp" data-diagram-asset aria-label="放大圖片 · 擎天崗的草坡與圍欄步道，上方罩著晨霧">看圖 1</a><span>實拍｜晨霧中的擎天崗。請看前景的草坡，再沿著步道看向後方。<span class="book-attribution"><a data-cover-credit="Junyu-K · CC BY 4.0" href="https://commons.wikimedia.org/wiki/File:202506_%E6%97%A9%E6%99%A8%E8%B5%B7%E9%9C%A7%E7%9A%84%E6%93%8E%E5%A4%A9%E5%B4%97%E8%8D%89%E5%8E%9F_02.jpg">Junyu-K｜原始照片</a> · <a data-cover-license href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> · 本站縮圖，頁面預覽略裁</span></span></div></li>
-        <li id="plate-2"><div id="page=concept-1"><a href="assets/eco-dune.webp" data-diagram-asset aria-label="放大圖片 · 宜蘭海邊的馬鞍藤，枝葉沿著地表生長">看圖 2</a><span><span data-dune-original-preview="profile" style="display:block;max-width:100%;margin-bottom:.45rem"><svg style="display:block;width:100%;height:auto;max-width:274px" viewBox="733 375 274 154" width="274" height="154" role="img" aria-label="草坡與沙丘剖面，馬鞍藤在貼著沙面伸展的莖"><image href="assets/ecology-profile-art.svg" width="1920" height="820"></image><ellipse cx="906.99" cy="474.95" rx="36.0" ry="21.0" fill="none" stroke="#ffe2a4" stroke-width="3" vector-effect="non-scaling-stroke"></ellipse><use href="assets/ecology-profile-life.svg#beach-vine" x="874.99" y="456.95" width="64" height="36"></use></svg><span style="display:block">本站剖面示意。圈出馬鞍藤的位置。</span></span>實拍｜宜蘭海邊的馬鞍藤。沿葉柄找貼地的莖；照片看不見沙下的根。<br>
+        <li id="plate-2"><div id="page=concept-1"><a href="assets/eco-dune.webp" data-diagram-asset aria-label="放大圖片 · 宜蘭海邊的馬鞍藤，枝葉沿著地表生長">看圖 2</a><span>實拍｜宜蘭海邊的馬鞍藤。沿葉柄找貼地的莖；照片看不見沙下的根。<br>
     <a href="https://commons.wikimedia.org/wiki/File:%E6%B5%B7%E9%82%8A_%E9%A6%AC%E9%9E%8D%E8%97%A4_%28Ipomoea_pes-caprae%29.jpg">蒹瑜</a> · <a href="https://creativecommons.org/publicdomain/zero/1.0/">CC0 1.0</a> · 本站縮圖</span></div></li>
         <li id="plate-3"><div id="dune-root-origins"><a href="assets/dune-root-origins.svg" data-diagram-asset aria-label="放大圖片 · 兩幅地下剖面。在左圖，細根從 A 所在的草叢基部向土裡伸展，B 標在一條根的末端。右圖的橫莖在數個位置連著葉柄和下方的根，C 指其中一處；D 指兩處之間的莖段。">看圖 3</a><span><span data-dune-original-preview="roots" style="display:block"><a href="assets/dune-root-origins.svg" aria-label="查看完整地下剖面" style="display:block"><img src="assets/dune-root-origins.svg" width="760" height="280" loading="lazy" alt="兩幅地下剖面。在左圖，細根從 A 所在的草叢基部向土裡伸展，B 標在一條根的末端。右圖的橫莖在數個位置連著葉柄和下方的根，C 指其中一處；D 指兩處之間的莖段。" style="display:block;max-width:100%;width:100%;height:auto;max-inline-size:20rem;margin:0 0 .45rem;object-fit:contain"></a></span>淺色是根，綠色是莖葉。構造示意，不依比例。</span></div></li>
         <li id="plate-4"><div id="habitats"><a href="assets/dune-switchgrass-full.webp" data-diagram-asset aria-label="放大圖片 · 平放的柳枝稷，右側草莖基部連著向左散開的許多細根。">看圖 4</a><span><span data-dune-original-preview="switchgrass" style="display:block"><a href="assets/dune-switchgrass-full.webp" aria-label="查看柳枝稷全株原圖" style="display:block"><img src="assets/dune-switchgrass-detail.webp" width="960" height="450" loading="lazy" alt="平放的柳枝稷，右側草莖基部連著向左散開的許多細根。" style="display:block;max-width:100%;width:100%;height:auto;max-inline-size:20rem;margin:0 0 .45rem;object-fit:contain"></a></span>實拍｜柳枝稷（<i lang="la">Panicum virgatum</i>）的鬚根。圖中植株平放，右側是莖葉。取自美國 The Land Institute 的植株影像。<span class="book-attribution"><a href="https://commons.wikimedia.org/wiki/File:Switchgrass_roots.jpg">Dehaan／原圖來源 Steve Renich</a> · <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a> · 局部裁切，點圖可看全株。</span></span></div></li>
-        <li id="plate-5"><div><a href="assets/eco-evidence-miscanthus.webp" data-diagram-asset aria-label="放大圖片 · 五節芒長葉向外彎，莖頂展開多枝羽毛狀花序">看圖 5</a><span>實拍 · <a href="https://www.inaturalist.org/photos/324131894">潘立傑 LICHIEH_PAN</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>。臺中觀察照，作為五節芒花序的對照。剖面草坡只表示芒屬外觀，沒有指定到種。 站內等比縮圖並轉為 WebP。</span></div></li>
+        <li id="plate-5"><div><a href="assets/eco-evidence-miscanthus.webp" data-diagram-asset aria-label="放大圖片 · 五節芒長葉向外彎，莖頂展開多枝羽毛狀花序">看圖 5</a><span>實拍 · <a href="https://www.inaturalist.org/photos/324131894">潘立傑 LICHIEH_PAN</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>。臺中觀察照，作為五節芒花序的對照。成叢禾草示意不指定到種，也不能據此認定擎天崗草種。 站內等比縮圖並轉為 WebP。</span></div></li>
         <li id="plate-6"><div id="page=habitat-2"><a href="assets/dune-antlion-pit-880.webp" data-diagram-asset aria-label="放大圖片 · 鬆沙上有幾個圓坑，坑壁從邊緣斜向中央低處；看不見幼蟲。">看圖 6</a><span><span data-dune-original-preview="antlion" style="display:block"><a href="assets/dune-antlion-pit-880.webp" aria-label="查看蟻蛉坑大圖" style="display:block"><img src="assets/dune-antlion-pit-440.webp" srcset="assets/dune-antlion-pit-440.webp 440w, assets/dune-antlion-pit-880.webp 880w" sizes="(max-width: 600px) 80vw, 440px" width="440" height="354" alt="鬆沙上有幾個圓坑，坑壁從邊緣斜向中央低處；看不見幼蟲。" loading="lazy" style="display:block;max-width:100%;width:100%;height:auto;max-inline-size:20rem;margin:0 0 .45rem;object-fit:contain"></a></span>實拍｜匈牙利基什孔國家公園，非臺灣現地。<span class="book-attribution"><a href="https://commons.wikimedia.org/wiki/File:Funnel_trap_antilon_larva_Fangtrichter_Ameisenl%C3%B6we.jpg">Mike Duchstein</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a> · 等比縮圖，未裁切。</span></span></div></li>
         <li id="plate-7"><div><a href="assets/dune-antlion-larva-880.webp" data-diagram-asset aria-label="放大圖片 · 手掌上的一隻蟻蛉幼蟲，頭部前方伸出一對向內彎的大顎。">看圖 7</a><span>實拍 · <a href="https://commons.wikimedia.org/wiki/File:Myrmeleon_bore_larva_on_hand.jpg">Anders Endrestøl／Norsk institutt for naturforskning</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>。頭前方可見一對彎曲的大顎。照片中是 Myrmeleon bore 的幼蟲，拍攝地未註明。本站等比縮圖。</span></div></li>
         <li id="plate-8"><div id="page=practice"><a href="assets/dune-root-origins.svg" data-diagram-asset aria-label="放大圖片 · 兩幅地下剖面。在左圖，細根從 A 所在的草叢基部向土裡伸展，B 標在一條根的末端。右圖的橫莖在數個位置連著葉柄和下方的根，C 指其中一處；D 指兩處之間的莖段。">看圖 8</a><span>回到前面的根系示意。這次比較 C 附近的沙移走後，其他根的位置。</span></div></li>
       </ol>
-      <h3>原文依據</h3>
-      <div class="diagram-references">
-        <p class="source-item"><a href="https://plant.tbn.org.tw/data/query?ft=taxonbioidplus%3A8091">臺灣維管束植物觀察｜芒屬</a></p><p class="source-item"><a href="https://www.links.taichung.gov.tw/837108/2758517/2758582/2758864/2758894">臺中市海岸資源漁業發展所｜馬鞍藤的形態與固沙作用</a></p><p class="source-item">教材｜《高中基礎生物（下）》6-3，頁 144–146</p><p class="source-item"><a href="https://www.ymsnp.gov.tw/ch/specialreport/recreation/1096">陽明山國家公園｜擎天崗的草原環境與鳥類</a></p><p class="source-item"><a href="https://www.nlma.gov.tw/ch/titlelist/embedded/15109">國土管理署｜沙岸植物與分布</a></p>
-      <p class="source-item"><a href="https://www.taiwan.nps.gov.tw/home/zh-tw/live/30184.html">臺灣國家公園｜擎天崗的放牧歷史與草原變化</a></p>
-      <p class="source-item"><a href="https://forages.oregonstate.edu/regrowth/developmental-phases/vegetative-phase/crown">奧勒岡州立大學｜禾草的基部構造</a></p>
-      <p class="source-item"><a href="https://extension.okstate.edu/fact-sheets/turfgrass-a-middle-school-curriculum">奧克拉荷馬州立大學推廣部｜草根如何減少土壤流失</a></p>
-      <p class="source-item"><a href="https://www.taiwan.nps.gov.tw/home/zh-tw/eco-gallery/21644.html">臺灣國家公園｜馬鞍藤的莖節與根</a></p>
-      <p class="source-item"><a href="https://www.forest.gov.tw/file/62196">林務局｜濱海植群樣區調查</a></p><p class="source-item"><a href="https://agris.fao.org/search/en/providers/122535/records/65dfc0b54c5aef494fe50b56">北門海岸｜沙丘復育試驗（FAO AGRIS 摘要）</a></p>
-      <p class="source-item"><a href="https://jmstt.ntou.edu.tw/journal/vol24/iss5/15/">國立臺灣海洋大學期刊｜四草海岸沙丘復育試驗</a></p>
-        <ul><li><a href="https://forestry.kinmen.gov.tw/cp.aspx?n=C51C5EC7256B52B6" target="_blank" rel="noopener noreferrer">金門的海岸植群資料</a></li>
-        <li><a href="https://nhuir.nhu.edu.tw/ir/handle/987654321/30111" target="_blank" rel="noopener noreferrer">南投九份二山的崩塌地研究</a></li></ul>
-      </div>
+      <h3>資料依據</h3>
+      <div class="diagram-references"><p class="source-item"><a href="https://forages.oregonstate.edu/regrowth/developmental-phases/vegetative-phase/crown">奧勒岡州立大學｜禾草的基部構造</a></p>
+<p class="source-item"><a href="https://www.taiwan.nps.gov.tw/home/zh-tw/eco-gallery/21644.html">臺灣國家公園｜馬鞍藤的莖節與根</a></p>
+<p class="source-item"><a href="https://www.nlma.gov.tw/ch/titlelist/embedded/15109">國土管理署｜沙岸植物與分布</a></p>
+<details class="dune-source-more"><summary>查看完整來源（另11項）</summary><div class="diagram-references dune-source-rest">
+<p class="source-item"><a href="https://plant.tbn.org.tw/data/query?ft=taxonbioidplus%3A8091">臺灣維管束植物觀察｜芒屬</a></p>
+<p class="source-item"><a href="https://www.links.taichung.gov.tw/837108/2758517/2758582/2758864/2758894">臺中市海岸資源漁業發展所｜馬鞍藤的形態與固沙作用</a></p>
+<p class="source-item">教材｜《高中基礎生物（下）》6-3，頁 144–146</p>
+<p class="source-item"><a href="https://www.ymsnp.gov.tw/ch/specialreport/recreation/1096">陽明山國家公園｜擎天崗的草原環境與鳥類</a></p>
+<p class="source-item"><a href="https://www.taiwan.nps.gov.tw/home/zh-tw/live/30184.html">臺灣國家公園｜擎天崗的放牧歷史與草原變化</a></p>
+<p class="source-item"><a href="https://extension.okstate.edu/fact-sheets/turfgrass-a-middle-school-curriculum">奧克拉荷馬州立大學推廣部｜草根如何減少土壤流失</a></p>
+<p class="source-item"><a href="https://www.forest.gov.tw/file/62196">林務局｜濱海植群樣區調查</a></p>
+<p class="source-item"><a href="https://agris.fao.org/search/en/providers/122535/records/65dfc0b54c5aef494fe50b56">北門海岸｜沙丘復育試驗（FAO AGRIS 摘要）</a></p>
+<p class="source-item"><a href="https://jmstt.ntou.edu.tw/journal/vol24/iss5/15/">國立臺灣海洋大學期刊｜四草海岸沙丘復育試驗</a></p>
+<p class="source-item"><a href="https://forestry.kinmen.gov.tw/cp.aspx?n=C51C5EC7256B52B6" target="_blank" rel="noopener noreferrer">金門的海岸植群資料</a></p>
+<p class="source-item"><a href="https://nhuir.nhu.edu.tw/ir/handle/987654321/30111" target="_blank" rel="noopener noreferrer">南投九份二山的崩塌地研究</a></p>
+</div></details>
+</div>
     </section>
 <script src="dune-diagram.js?v=diagram-1"></script>
   <footer class="article-footer">
