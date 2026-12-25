@@ -79,3 +79,10 @@ body.diagram-edition .article-footer .article-more{margin-top:.55rem}
  body.diagram-edition .article-footer .article-more section:last-child{grid-column:2;grid-row:1;margin:0}
  body.diagram-edition .article-footer .article-more .article-series-all{grid-column:1;grid-row:2;margin:0}
 }
+
+/* Desktop reference text only: preserve original reading order and image plates. */
+@media(min-width:1000px){
+  body.diagram-edition #diagram #sources .diagram-references{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:24px;row-gap:8px;align-items:start;}
+  body.diagram-edition #diagram #sources .diagram-references>.source-item{min-width:0;margin:0;overflow-wrap:anywhere;}
+  body.diagram-edition #diagram #sources .diagram-references>ul{grid-column:1/-1;}
+}
