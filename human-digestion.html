@@ -199,6 +199,16 @@ body.diagram-edition #digestion-reading>summary{background:#f9f5eb;color:#193c42
  .digest-map .digest-foot{order:8;width:100%;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 .5rem}
 }
 @media(scripting:none){.digest-map .digest-evidence-media img{opacity:1!important}.digest-map .digest-evidence-status{display:none!important}}
+
+/* Page-local desktop lower panels only; no original diagram/medical or mobile change. */
+@media(min-width:1000px){
+  body.diagram-edition #diagram #terms{display:flex;align-items:center;flex-wrap:wrap;gap:12px 24px;padding:18px 22px;}
+  body.diagram-edition #diagram #terms h2{margin:0;flex:0 0 auto;}
+  body.diagram-edition #diagram #terms>div{flex:1 1 auto;align-items:center;}
+  body.diagram-edition #diagram #sources{padding:22px;}
+  body.diagram-edition #diagram #sources h2{margin:0 0 10px;}
+  body.diagram-edition #diagram #sources h3{margin:14px 0 8px;}
+}
 </style>
   <link rel="stylesheet" href="diagram-reader.css?v=1">
   <script src="diagram-reader.js?v=1" defer></script>
