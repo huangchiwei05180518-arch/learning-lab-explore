@@ -83,3 +83,10 @@ body.freshwater-mag-page #fresh-diagram .article-toc summary{color:#193c42;curso
 body.freshwater-mag-page #fresh-diagram .article-toc a{color:#235b66}
 @media(min-width:761px){body.freshwater-mag-page #fresh-diagram .article-toc nav ol{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2px 10px;padding:4px 0}body.freshwater-mag-page #fresh-diagram .article-toc nav li{margin:0;min-width:0;overflow-wrap:anywhere}body.freshwater-mag-page #fresh-diagram .article-toc nav ol a{min-height:36px;display:flex;align-items:center}}
 @media(max-width:760px){body.freshwater-mag-page #fresh-diagram :is(.fw-proof-grid,.fw-pair-text){grid-template-columns:minmax(0,1fr)}body.freshwater-mag-page #fresh-diagram :is(.fw-proof-grid,.fw-pair-text,.fw-proof-single) img{height:auto;max-height:220px}body.freshwater-mag-page #fresh-diagram .fw-proof .article-observation-preview{max-width:100%;min-width:0}body.freshwater-mag-page #fresh-diagram .fw-waterline-labels{font-size:.85rem}}
+
+/* Desktop-only source list: keep original order, text, and links. */
+@media (min-width:1000px){
+  body.freshwater-mag-page #fresh-diagram .book-spread.fw-sources{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:24px;row-gap:6px;align-items:start;}
+  body.freshwater-mag-page #fresh-diagram .fw-sources>h2{grid-column:1/-1;margin-bottom:10px;}
+  body.freshwater-mag-page #fresh-diagram .fw-sources>.source-item{min-width:0;margin:0;overflow-wrap:anywhere;}
+}
