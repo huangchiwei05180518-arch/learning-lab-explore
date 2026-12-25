@@ -20,6 +20,43 @@
   <link rel="stylesheet" href="amplitude-editorial-board.css?v=desktop-lower-r1">
   <link rel="stylesheet" href="diagram-reader.css?v=1">
   <script src="diagram-reader.js?v=1" defer></script>
+<style id="amplitude-magazine-r2">
+body.amp-editorial:not(.amp-reading-open) main.article-flow>#dark-band{display:block;border-top:5px solid #315c4f;padding:clamp(16px,3vw,32px)}
+.amp-editorial:not(.amp-reading-open) #dark-band .ql-kicker span{color:#42605b;font-weight:600;letter-spacing:0}
+.amp-editorial:not(.amp-reading-open) #dark-band h1{margin:.35rem 0 1rem;padding:0 0 .8rem;border-bottom:1px solid #b9b5a5}
+.amp-hero-spread{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);background:#eff0e8;border:1px solid #c7c6b8;gap:0;align-items:stretch}
+body.amp-editorial:not(.amp-reading-open) #dark-band .amp-hero-spread .ql-article-cover{grid-area:1/1/2/2!important;align-self:center;min-width:0;width:auto!important;max-width:100%;margin:0;padding:12px;display:block}
+.amp-hero-spread .ql-article-cover img{width:100%;height:auto;display:block;aspect-ratio:2/1;object-fit:contain;background:#142b3a}
+.amp-image-label{display:flex;justify-content:space-between;gap:5px;font-size:.83rem;font-weight:800;color:#315c4f;margin:0 0 8px}
+.amp-image-label span{font-weight:550;color:#52675e}
+.amp-hero-spread figcaption{font-size:.83rem;line-height:1.4;margin:7px 0 0}
+.amp-read-rail{grid-area:1/2/2/3!important;min-width:0;padding:14px 16px;border-left:1px solid #c7c6b8;display:flex;flex-direction:column;justify-content:center}
+.amp-read-rail ol{padding:0;margin:0;list-style:none}
+.amp-read-rail li{display:grid;grid-template-columns:31px minmax(0,1fr);gap:8px;padding:9px 0;border-bottom:1px solid #c7c6b8}
+.amp-read-rail li>span{display:grid;place-items:center;width:28px;height:28px;background:#315c4f;color:white;border-radius:50%;font-size:.8rem;font-weight:800}
+body.amp-editorial:not(.amp-reading-open) #dark-band .amp-read-rail h2{font:800 1.04rem/1.3 inherit;font-family:inherit;font-size:1.04rem;line-height:1.3;color:#193c42;margin:0 0 3px;padding:0;border:0}
+.amp-read-rail li p{color:#40595c;font-size:.88rem;line-height:1.4;margin:0}
+.amp-hero-limit{font-size:.84rem;border-left:3px solid #a7442e;padding:6px 8px;margin:9px 0 0;background:#f5e9d5;color:#40595c}
+.amp-hero-text{margin:12px 0 0}
+#dark-band .amp-hero-text>p{font-size:.95rem;line-height:1.55;margin:9px 0 0}
+body.amp-editorial:not(.amp-reading-open) #dark-band .amp-hero-text .amp-jump{display:inline-flex;align-items:center;min-height:44px;background:#193c42;color:#fff;padding:8px 11px;text-decoration:none;border-radius:4px;font-weight:650}
+#dark-band .ql-reading-actions{margin:10px 0 0}
+.amp-board{border-top:5px solid #a7442e}
+.amp-calculation{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:16px;background:#eeefe6;padding:13px;border:1px solid #d2c9ba;margin:0 0 18px}
+.amp-number-figure{margin:0;min-width:0}
+.amp-number-figure img{display:block;width:100%;height:auto;aspect-ratio:1240/440;object-fit:contain;background:#142b3a}
+.amp-number-figure figcaption{font-size:.83rem;color:#42595a;line-height:1.5;margin:.5rem 0 0}
+.amp-equation-pair{min-width:0;display:grid;gap:8px}
+.amp-equation{border-left:4px solid #315c4f;padding:8px 9px;background:#f9f5eb}
+.amp-equation-marked{border-left-color:#865333}
+.amp-condition{font-size:.85rem;color:#40595c;margin:0;font-weight:800}
+.amp-formula{font-size:clamp(1.08rem,2.5vw,1.5rem);line-height:1.3;font-weight:800;color:#193c42;white-space:normal;overflow-wrap:anywhere;margin:4px 0}
+.amp-equation>p:last-child{font-size:.85rem;color:#40595c;line-height:1.4;margin:0}
+.amp-example-limit{font-size:.81rem;line-height:1.4;color:#40595c;margin:0}
+.amp-source-more{border:1px solid #c7c6b8;background:#f9f5eb;border-radius:4px;padding:0 10px;margin-top:10px}
+.amp-source-more>summary{cursor:pointer;min-height:44px;padding:10px 0;font-size:.9rem;font-weight:700;color:#315c4f}
+@media(max-width:740px){body.amp-editorial:not(.amp-reading-open) main.article-flow>#dark-band{padding:13px}.amp-hero-spread{display:block}.amp-read-rail{border-left:0;border-top:1px solid #c7c6b8;padding:11px;display:block}.amp-image-label{font-size:.76rem}.amp-calculation{display:block;padding:9px}.amp-equation-pair{margin-top:12px}.amp-equation{padding:7px 8px}.amp-formula{font-size:1.1rem}.amp-hero-spread figcaption{font-size:.8rem}}
+</style>
 </head>
 <body class="continuous-article reader-rail-pilot amp-editorial diagram-edition" data-reading-mode="scroll" data-article-layout>
   <header class="article-header">
@@ -34,20 +71,21 @@
       <a href="articles.html?topic=physics">物理</a> <span aria-hidden="true">›</span> <a href="series-quantum.html">量子力學專題</a>
     </nav><!-- article-classification:end --><span id="article-toc" aria-hidden="true" style="display:block!important;box-sizing:border-box;width:1px;height:1px!important;min-height:0!important;margin:0!important;padding:0!important;border:0!important;background:transparent!important;scroll-margin-top:16px;pointer-events:none"></span>
     <span id="amp-reading" aria-hidden="true" style="display:block!important;box-sizing:border-box;width:1px;height:1px!important;min-height:0!important;margin:0!important;padding:0!important;border:0!important;background:transparent!important;scroll-margin-top:16px;pointer-events:none"></span><section class="story-section" id="dark-band">
-      <p class="ql-kicker">量子實驗室 · 機率振幅</p>
+      <p class="ql-kicker">量子大圖解 <span>｜機率振幅</span></p>
       <h1 tabindex="-1">機率振幅怎麼算出暗帶？</h1>
-      <figure class="ql-article-cover">
+      <div class="amp-hero-spread"><figure class="ql-article-cover"><p class="amp-image-label">主圖｜兩支等長反向振幅 <span>原創概略示意</span></p>
         <img src="assets/quantum-amplitude-cover.webp" alt="等長反向的兩個振幅 A 與 B，合成為零。" width="1008" height="504" data-article-cover="diagram">
         <figcaption>原創圖解・非實拍。兩個等長反向的振幅相加，可用來解釋理想暗帶。</figcaption>
-      </figure>
-      <a class="amp-jump" href="#amp-board-title">先猜計算順序 ↓</a>
+      </figure><aside class="amp-read-rail" aria-label="讀懂原振幅圖"><p class="amp-image-label">沿箭頭讀三個步驟</p><ol><li><span>01</span><div><h2>先看 A</h2><p>箭頭代表振幅，長度與相位都要考慮。</p></div></li><li><span>02</span><div><h2>再加 B</h2><p>同一個不可區分的偵測結果，兩支振幅先合成。</p></div></li><li><span>03</span><div><h2>最後算機率</h2><p>反向等長時合成為零，理想的偵測機率因此為零。</p></div></li></ol><p class="amp-hero-limit">箭頭不是電子飛行方向，也不是測得的條紋。</p></aside></div>
+      <div class="amp-hero-text"><a class="amp-jump" href="#amp-board-title">先猜計算順序 ↓</a>
       <p>在<a href="quantum-double-slit.html#diagram">上一篇的實驗影像</a>，亮帶旁的暗帶落點較少。在理想<a href="eco-cards.html#quantum-interference" data-term-anchor="double-slit-interference">雙縫干涉</a>模型裡，固定看暗帶的一個偵測格，單開左縫或右縫都可能測到電子。兩條縫一起開，那格為什麼反而更少落點？接下來只看這一格，算出兩條路徑怎麼改變偵測機率。</p>
-      <div class="ql-reading-actions"><a href="quantum-double-slit.html#diagram" rel="prev">回上篇比較單縫與雙縫</a></div>
+      </div><div class="ql-reading-actions"><a href="quantum-double-slit.html#diagram" rel="prev">回上篇比較單縫與雙縫</a></div>
     </section>
     <div class="amp-board" aria-labelledby="amp-board-title" id="add-then-square">
-      <p class="amp-eyebrow">同一偵測格 · 比較兩個條件</p>
+      <p class="amp-eyebrow">固定一個偵測格｜比較兩種理想條件</p>
       <h2 id="amp-board-title">振幅與機率，不能混著加</h2>
       <p>看的是同一格、兩支等長反向振幅。先猜：如果裝置留下完整的路徑標記，這個位置還會完全相消嗎？</p>
+      <section class="amp-calculation" aria-label="原圖數值計算對照"><figure class="amp-number-figure"><p class="amp-image-label">放大機制｜原自繪數值例</p><img src="assets/quantum-amplitude-cancellation.png" width="1240" height="440" alt="原創振幅數值例：A 為四分之一向右，B 為負四分之一向左，A 加 B 等於零。"><figcaption>同一個偵測格的理想算例。A、B 兩箭頭稍上下錯開，虛線連出起點與端點，方便辨認。</figcaption></figure><div class="amp-equation-pair"><div class="amp-equation"><p class="amp-condition">01｜無法區分路徑</p><div class="amp-formula">|¼ + (−¼)|² = 0</div><p>先加振幅，再平方：理想相消。</p></div><div class="amp-equation amp-equation-marked"><p class="amp-condition">02｜完整路徑標記</p><div class="amp-formula">|¼|² + |−¼|² = ⅛</div><p>兩個可區分結果，各自算機率後相加。</p></div><p class="amp-example-limit">僅用原圖的 ±¼ 做算術示例；不是實測落點比例，也不代表部分標記或所有裝置。</p></div></section>
       <div class="amp-grid">
         <div class="amp-figure">
           <fieldset class="amp-controls" id="compare-path-markers"><legend>比較路徑資訊</legend>
@@ -64,7 +102,7 @@
           <p id="phase" class="amp-note">箭頭表示振幅的相位，不是電子飛行方向。步驟示意，不是裝置量測結果。</p>
         </div>
         <div class="amp-guide">
-          <p class="amp-eyebrow">看清楚兩個量</p>
+          <p class="amp-eyebrow">理解計算｜兩個量不可混淆</p>
           <dl>
             <dt>機率振幅</dt><dd>箭頭有長度和方向。同一個不可區分結果的貢獻，先合成箭頭。</dd>
             <dt>偵測機率</dt><dd>由振幅長度的平方取得。不同且可區分的結果，機率才各自計算後相加。</dd>
@@ -79,19 +117,19 @@
 
     <section class="diagram-sources" id="sources" aria-labelledby="diagram-sources-title">
       <h2 id="diagram-sources-title">圖片與資料來源</h2>
-      <h3>圖像出處與使用說明</h3>
+      <h3>原創圖解出處</h3>
       <ol class="diagram-plates">
         <li id="plate-1"><div><a href="assets/quantum-amplitude-cancellation.png" data-diagram-asset aria-label="放大圖片 · 振幅 A 從起點向右，振幅 B 從 A 的箭頭端點向左回到起點。兩箭頭等長，合成振幅為零。">看圖 1</a><span>本站自繪。兩支箭頭稍上下錯開以便辨認，虛線連出它們的起點與端點。沿 A 向右後，沿 B 回到原位。</span></div></li>
       </ol>
-      <h3>原文依據</h3>
+      <h3>主要資料依據</h3>
       <div class="diagram-references">
         <ul>
           <li><a href="https://www.feynmanlectures.caltech.edu/III_01.html">The Feynman Lectures on Physics III 第 1 章 · 電子雙縫、路徑資訊與偵測機率</a></li>
           <li><a href="https://www.feynmanlectures.caltech.edu/III_03.html">The Feynman Lectures on Physics III 第 3 章 · 振幅合成與雙縫圖樣</a></li>
           <li><a href="https://openstax.org/books/university-physics-volume-3/pages/7-1-wave-functions">OpenStax University Physics Vol. 3 §7.1 · 波函數與位置機率密度</a></li>
-          <li><a href="https://doi.org/10.1119/1.16104">Tonomura 等人 · Demonstration of single-electron buildup of an interference pattern</a></li>
+</ul><details class="amp-source-more"><summary>查看完整資料來源（電子雙稜鏡實驗）</summary><ul>          <li><a href="https://doi.org/10.1119/1.16104">Tonomura 等人 · Demonstration of single-electron buildup of an interference pattern</a></li>
           <li><a href="https://www.hitachi.com/rd/research/materials/quantum/doubleslit/">Hitachi · 電子雙稜鏡裝置與落點影像</a></li>
-        </ul>
+        </ul></details>
       </div>
     </section>
 
