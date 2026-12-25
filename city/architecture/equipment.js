@@ -1,5 +1,5 @@
 import {controlLabel} from './guide-notes.js';
-import {reception,bookDesk,till,cafe,sewingBench} from './fixtures.js';
+import {inSight,reception,bookDesk,till,cafe,sewingBench} from './fixtures.js';
 import {fire,mall} from './sites.js';
 import {doorAt,rollDoors,units,doorwayOccupied} from './fire-plan.js';
 // Equipment state lives only in this visit. Nothing here writes to the shared
@@ -14,8 +14,10 @@ export function fixtureAt(place){
   if(inBooth(x,z,y))return ['projector','打開放映機','關閉放映機'];
   if(inTheatre(x,z,y))return ['music','試聽配樂','停止配樂'];
   if(y!==0)return null;
-  const [u,v]=fire.local(place.x,place.z);
-  if(reception.reach('studyIntake',u,v))return ['studyIntake','體驗消防接報'];
+  const visitor=fire.locate(place),{x:u,z:v}=visitor;
+  // The driver's seat and reception share this aisle, facing opposite ways.
+  if(reception.reach('studyIntake',u,v)&&inSight(visitor,reception.position))
+    return ['studyIntake','體驗消防接報'];
   if(contains(u,v,[-25.328,-24.33,32.575,34.74]))return ['water','看供水路線','收起供水路線'];
   const gate=units.find(truck=>Math.abs(truck.x-u)<1.596&&Math.abs(v-37.58)<2.681);
   if(gate&&!doorAt(u,v,.33)){

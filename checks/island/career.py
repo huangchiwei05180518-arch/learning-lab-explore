@@ -17,6 +17,27 @@ ROLES={
 }
 
 
+def turn_in_aisle(p,delta):
+    # Drag the same horizontal arc on screen. Two short swipes also
+    # fit the 320px canvas and avoid the corners occupied by the HUD.
+    box=p.locator('#world').bounding_box()
+    cx=box['x']+box['width']/2
+    y=box['y']+box['height']*.48
+    if touch(p):
+        session=p.context.new_cdp_session(p)
+        for _ in range(2):
+            for kind,x in [('touchStart',cx-delta/4),('touchMove',cx),('touchMove',cx+delta/4),('touchEnd',0)]:
+                session.send('Input.dispatchTouchEvent',dict(type=kind,
+                    touchPoints=[] if not x else [dict(x=x,y=y,id=1)]))
+        session.detach()
+    else:
+        p.mouse.move(cx-delta/2,y)
+        p.mouse.down()
+        p.mouse.move(cx+delta/2,y,steps=3)
+        p.mouse.up()
+    settle(p)
+
+
 def play(p,dest,trace,role,short):
     width=trace['width']
     place,block,equipment,index,marks,titles=ROLES[role]
@@ -154,7 +175,8 @@ def tour(browser,url,width,dest,source,mode,role):
         save(p,dest,'approach')
         measure('approach')
         _,count,devices=TOURS[place]
-        for i in range(1,1+(count if mode=='full' else index+1)):
+        end=count if mode=='full' else (index+2 if role=='intake' else index+1)
+        for i in range(1,end+1):
             follow(p)
             check_arrival(p,place,i)
             visible_controls(p)
@@ -163,6 +185,19 @@ def tour(browser,url,width,dest,source,mode,role):
             trace['stops'].append(record)
             print('arrived',i,record['use'],record['next'],flush=True)
             if i!=index:
+                if role=='intake':
+                    assert record['use']!='studyIntake',record
+                    if i==3:
+                        save(p,dest,'driver')
+                        turn_in_aisle(p,414)
+                        g(USE+'[data-equipment=studyIntake]').wait_for(timeout=9000)
+                        trace['deskView']=pose(p)
+                        save(p,dest,'turned')
+                        turn_in_aisle(p,-414)
+                        g(USE).wait_for(state='hidden',timeout=9000)
+                        restored=pose(p)
+                        assert abs(record['pose']['yaw']-restored['yaw'])<.025
+                        assert all(record['pose'][k]==trace['deskView'][k]==restored[k] for k in ('x','z'))
                 if i in devices:
                     exercise(p,devices[i])
                 if i in devices or i in (index+1,count):
