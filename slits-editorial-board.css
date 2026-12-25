@@ -73,3 +73,13 @@ body.slits-editorial:not(.slits-reading-open) .article-header a{color:#f9f5eb;}
 body.slits-editorial:not(.slits-reading-open) #first-hit .slits-jump{display:inline-flex;align-items:center;min-height:44px;padding:8px 11px;margin:8px 0 0;border:1px solid #193c42;border-radius:4px;background:#193c42;color:#fff;text-decoration:none;}
 body.slits-editorial:not(.slits-reading-open) .article-header{padding:.55rem 12px;}
 }
+
+/* Desktop-only lower panels. Main board, science, links and mobile unchanged. */
+@media(min-width:1000px){
+  body.slits-editorial #diagram #terms{display:flex;align-items:center;flex-wrap:wrap;gap:12px 24px;padding:18px 22px;}
+  body.slits-editorial #diagram #terms h2{margin:0;flex:0 0 auto;}
+  body.slits-editorial #diagram #terms>div{flex:1 1 auto;align-items:center;}
+  body.slits-editorial #diagram #sources{padding:22px;}
+  body.slits-editorial #diagram #sources h2{margin:0 0 10px;}
+  body.slits-editorial #diagram #sources h3{margin:14px 0 8px;}
+}

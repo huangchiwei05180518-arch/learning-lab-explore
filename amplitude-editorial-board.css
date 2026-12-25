@@ -86,3 +86,10 @@ body.amp-editorial:not(.amp-reading-open) .article-header{padding:.55rem 12px;}
 .amp-guide dl{margin:10px 0 14px;}
 .amp-guide dt{font-weight:750;color:#193c42;margin:.55rem 0 .12rem;}
 .amp-guide dd{margin:0 0 .8rem;line-height:1.6;}
+
+/* Desktop-only lower panels. Main board, science, links and mobile unchanged. */
+@media(min-width:1000px){
+  body.amp-editorial #diagram #sources{padding:22px;}
+  body.amp-editorial #diagram #sources h2{margin:0 0 10px;}
+  body.amp-editorial #diagram #sources h3{margin:14px 0 8px;}
+}
