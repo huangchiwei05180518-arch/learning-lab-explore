@@ -8,7 +8,7 @@
   <meta name="description" content="從中央廣場走進實驗樓、美術館、博物館、教學醫院和臺灣生態步道，也能從觀月台飛往太陽系。">
   <link rel="stylesheet" href="quantum.css">
   <link rel="stylesheet" href="article-card-return.css">
-  <link rel="stylesheet" href="city/city.min.css?v=diagram-1">
+  <link rel="stylesheet" href="city/city.min.css?v=island-position-1">
   <link rel="stylesheet" href="city/overlay.css?v=city-wafer-overlay-1">
   <link rel="stylesheet" href="city/wafer-line.css?v=city-wafer-line-1-probe-compact-1">
   <link rel="stylesheet" href="city/wafer-line-expose.css?v=wafer-prediction-2">
@@ -97,7 +97,7 @@
   <script src="quantum.js?v=electron-3d-1" defer></script>
   <script src="quantum-graph-data.js?v=2" defer></script>
   <script src="knowledge-card-data.js" defer></script>
-  <script src="knowledge-article-index.js?v=diagram-1" defer></script>
+  <script src="knowledge-article-index.js?v=diagram-2" defer></script>
   <script src="content-catalog.js?v=d4-qiaotou-1" defer></script>
   <script src="mountain-bands-data.js" defer></script>
   <script src="content-route-data.js" defer></script><script src="article-card-return.js" defer></script>
@@ -163,7 +163,6 @@
     <header class="focused-title"><div><p class="eyebrow">互動知識實驗室</p><h1 id="focused-title"></h1></div><a id="focused-back" href="articles.html?content=experiment#search">回實驗列表</a></header>
     <section class="scene" id="city-scene" aria-label="沉浸園區">
       <div class="viewer" id="viewer">
-        <span id="island-fps" hidden aria-hidden="true"></span>
         <img class="poster" id="view-poster" hidden width="1400" height="720" alt="從廣場望向三館，由左至右是物理實驗樓、美術館和博物館。">
         <noscript><img width="1400" height="720" src="city/campus.webp" alt="從廣場望向三館，由左至右是物理實驗樓、美術館和博物館。"></noscript>
         <canvas id="world" tabindex="0" aria-describedby="view-help" aria-label="園區 3D 視野，開始漫步後上、下鍵前進後退，左、右鍵轉向" hidden></canvas>
@@ -171,7 +170,10 @@
         <button type="button" class="bia-machine-pin" id="bia-machine-pin" hidden>身體組成分析儀</button>
         <div class="city-sports-ball" id="city-sports-ball" aria-hidden="true" hidden></div>
         <div class="city-sports-feedback"><div id="city-sports-meter-shell" hidden><div class="city-sports-good"></div><div id="city-sports-needle"></div><progress id="city-sports-meter" max="1" value="0" aria-label="投籃力度"></progress></div><p id="city-sports-result" role="status" hidden></p></div>
-        <div class="location"><i></i><span id="location" role="status">中央廣場</span></div>
+        <div class="island-position">
+          <div class="location"><i></i><span id="location" role="status">中央廣場</span></div>
+          <span id="island-fps" hidden aria-hidden="true"></span>
+        </div>
         <script>
           // A model link can reuse the search thumbnail before the street module arrives.
           (() => {

@@ -124,31 +124,47 @@
  // Editorial panels often put captions and photo controls next to the
  // image. Bind the image itself without reparenting it or its controls.
  const board=document.getElementById('diagram');
- // Keep the full habitat SVG in the no-script page. With JS, reserve its
- // exact box, deferring the two offscreen illustration sheets until needed.
- for(const holder of board?.querySelectorAll('noscript[data-defer-vector]')||[]){
+ // Field sheets come after the main activity. Avoid the much wider
+ // browser lazy-load margin, especially in a tall, embedded desktop view.
+ // With JS disabled the original pictures and captions remain in place.
+ for(const holder of board?.querySelectorAll('noscript[data-defer-vector],noscript[data-defer-photo]')||[]){
   const template=document.createElement('template');
   template.innerHTML=holder.textContent;
-  const svg=template.content.querySelector('svg');
-  if(!svg)continue;
-  const layers=[...svg.querySelectorAll('image[href],use[href]')].map(node=>{
-   const href=node.getAttribute('href');
-   node.removeAttribute('href');
-   return [node,href];
-  });
-  holder.replaceWith(svg);
+  const graphic=template.content.querySelector('svg,img');
+  if(!graphic)continue;
+  const photo=graphic.matches('img');
+  const layers=[];
+  function defer(node,attribute){
+   if(!node.hasAttribute(attribute))return;
+   layers.push([node,attribute,node.getAttribute(attribute)]);
+   node.removeAttribute(attribute);
+  }
+  if(photo){
+   // Width and height reserve the aspect ratio throughout. Restore the
+   // preview before src to avoid requesting an original as well.
+   defer(graphic,'srcset');defer(graphic,'src');
+   graphic.style.opacity='0';
+  }else{
+   graphic.querySelectorAll('image[href],use[href]').forEach(node=>defer(node,'href'));
+  }
+  holder.replaceWith(graphic);
   let observer;
   function reveal(){
    observer?.disconnect();
-   for(const [node,href] of layers)node.setAttribute('href',href);
+   graphic.removeEventListener('focus',reveal);
+   graphic.removeEventListener('click',reveal,true);
    removeEventListener('beforeprint',reveal);
+   if(photo){graphic.loading='eager';graphic.style.removeProperty('opacity')}
+   for(const [node,attr,value] of layers)node.setAttribute(attr,value);
   }
   if(typeof IntersectionObserver==='undefined')reveal();
   else{
    observer=new IntersectionObserver(entries=>{
     if(entries.some(e=>e.isIntersecting))reveal();
-   },{rootMargin:'320px'});
-   observer.observe(svg);
+   },{rootMargin:photo?'160px':'320px'});
+   observer.observe(graphic);
+   graphic.addEventListener('focus',reveal);
+   graphic.addEventListener('click',reveal,true);
    addEventListener('beforeprint',reveal);
   }
  }

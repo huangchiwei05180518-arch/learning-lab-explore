@@ -14,7 +14,7 @@
     const item = document.createElement('li');
     const link = document.createElement('a');
     link.href = '#' + encodeURIComponent(sections[0].id);
-    link.textContent = '文章開頭';
+    link.textContent = main.id === 'diagram' ? '圖解開頭' : '文章開頭';
     item.append(link);
     tocList.prepend(item);
   }
@@ -38,6 +38,7 @@
     dialog.className = 'article-toc-dialog';
     dialog.setAttribute('aria-labelledby', 'article-toc-dialog-title');
     dialog.innerHTML = '<div><strong id="article-toc-dialog-title">文章目錄</strong><button type="button" autofocus>關閉</button></div>';
+    if (main.id === 'diagram') dialog.querySelector('strong').textContent = '圖解目錄';
     const menu = list.cloneNode(true);
     dialog.append(menu);
     dialog.querySelector('button').addEventListener('click', () => dialog.close());

@@ -47,7 +47,7 @@ def index():
         assert main.xpath('./nav/@data-reading-article') == [key]
         assert resume[key]['href'] == href
         sources, = main.xpath('.//section[@id="sources" or @id="page=sources"]')
-        for node in main.xpath('.//script|.//style|.//noscript|./footer|./nav|./div[@data-article-toc-sidebar]'):
+        for node in main.xpath('.//script|.//style|.//noscript|./footer|./nav|.//details[@id="article-toc"]|./div[@data-article-toc-sidebar]'):
             node.drop_tree()
         sources.getparent().remove(sources)
         title, = main.xpath('.//h1')

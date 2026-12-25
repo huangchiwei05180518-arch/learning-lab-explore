@@ -126,6 +126,29 @@ def run(b, site, args):
                     settle(p)
                     assert vector.locator('use').evaluate('e=>e.getBBox().width>0')
                     shoot('field',i)
+                if key in ('ecosystem-freshwater-story.html','ecosystem-ocean-story.html'):
+                    assert loaded['network']<=96*1024,loaded
+                    photo=frame.locator('.fw-proof img,.ocean-proof img').first
+                    for detail in photo.locator('xpath=ancestor::details').all():
+                        if not detail.evaluate('e=>e.open'):act(detail.locator('summary').first)
+                    photo.scroll_into_view_if_needed()
+                    photo.locator('xpath=self::img[@srcset]').wait_for(state='attached')
+                    loaded['fieldPhoto']=photo.evaluate("""async e=>{
+                      await e.decode();
+                      return {file:e.currentSrc.split('/').pop(),width:e.naturalWidth,
+                              height:e.naturalHeight,preview:e.currentSrc.includes('diagram-thumbs/')};
+                    }""")
+                    meta=loaded['fieldPhoto']
+                    assert meta['width']>0 and meta['height']>0 and meta['preview'],meta
+                    assert not any(meta['file'] in r['file'] for r in loaded['rows']),loaded
+                    shoot('extension',i)
+                    act(photo)
+                    modal=frame.locator('dialog.pilot-image-dialog[open]')
+                    modal.wait_for()
+                    modal.locator('img').first.evaluate('e=>e.decode()')
+                    shoot('enlarge',i)
+                    act(modal.locator('button').first)
+                    modal.wait_for(state='hidden')
                 if key in ['quantum-double-slit.html','human-circulation.html','ecosystem-estuary-story.html']:
                     card=frame.locator('#terms a[data-term-card]').first
                     act(card)
@@ -159,6 +182,8 @@ def run(b, site, args):
                 link=first.locator('h3 a').first
                 src=link.get_attribute('href')
                 assert urlsplit(src).fragment=='diagram',(label,src)
+                first.scroll_into_view_if_needed()
+                shoot('query',i)
                 act(link)
                 title=board(p)
                 shoot('search',i)
