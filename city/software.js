@@ -64,6 +64,11 @@ export function softwareRenderer(canvas, campus, {useCameraNear=false,worldMatri
         if(u<-.00002||v<-.00002||u+v>1.00002)continue;
         const z=az+u*dz1+v*dz2;
         if(z>depth[offset]){
+          if(clip){
+            let hidden=false;
+            for(const p of clip)if(p.dx*x+p.dy*y+p.b+p.c*z<0){hidden=true;break;}
+            if(hidden)continue;
+          }
           depth[offset]=z;
           if(texture){
             const {size,data}=texture;
@@ -79,17 +84,26 @@ export function softwareRenderer(canvas, campus, {useCameraNear=false,worldMatri
       }
     }
   }
-  function render(scene,camera){
+  let clip=null;
+  function render(scene,camera,planes){
     const near=useCameraNear?camera.near:.085;
     const transform=camera.matrixWorldInverse.clone();
     const fx=camera.projectionMatrix.elements[0]*width/2,fy=camera.projectionMatrix.elements[5]*height/2;
     depth.fill(0);
+    // A pixel's world ray is affine in x/y. Multiplying the plane
+    // distance by reciprocal depth gives the same test as WebGL.
+    clip=planes?.map(p=>{
+      const m=camera.matrixWorld.elements,n=p.normal;
+      const dot=i=>n.x*m[i]+n.y*m[i+1]+n.z*m[i+2];
+      const dx=dot(0)/fx,dy=-dot(4)/fy;
+      return {dx,dy,b:(.5-width*.5)*dx+(.5-height*.5)*dy-dot(8),c:p.distanceToPoint(camera.position)};
+    });
     const night=scene?.userData?.night;
     const seawater=scene?.userData?.oceanDepth||0;
     const waterColor=mix(rgba(77,144,155),rgba(25,61,82),Math.min(1,seawater/10));
     // The ground and sky meet on the horizon even while the visitor looks up or down.
     const horizon=height*.5+Math.tan(camera.rotation.x)*fy;
-    for(let y=0;y<height;y++){
+    if(!clip)for(let y=0;y<height;y++){
       const t=Math.max(0,Math.min(1,(horizon-y)/height));
       const background=seawater?mix(waterColor,rgba(127,191,192),t*.38)
         :night?rgba(32-14*t,56-18*t,91-24*t)

@@ -100,15 +100,21 @@ export function roomStep(place,x,z){
   if(place.room){
     const door=doorById.get(place.room);
     const dx=x-door.hall.x;
-    if(z>.1&&Math.abs(dx)<=door.half)return outsideDoor(place.room,dx,place.yaw);
+    // A physical step is distinct from the explicit return-to-entry action.
+    // Cross at the same x, eye angle and depth, not at the map landing.
+    if(z>0&&Math.abs(dx)<=door.half){
+      const [wx,wz,yaw]=door.site.pose([dx,z,place.yaw]);
+      return {room:'',x:wx,z:wz,yaw};
+    }
     return roomWalkable(place.room,x,z)?{x,z}:null;
   }
   for(const {id,site,hall,half} of doors){
     if(!site.within(x,z,site.footprint,.28))continue;
     const [dx,dz]=site.local(x,z);
-    if(dz>0||dz<-.29||Math.abs(dx)>half)continue;
+    if(dz>0||Math.abs(dx)>half)continue;
     const [from,prev]=site.local(place.x,place.z);
-    if(prev>=0&&Math.abs(from)<=half)return {room:id,x:hall.x+dx,z:-.48+dz,yaw:place.yaw-site.heading};
+    if(prev>=0&&Math.abs(from)<=half&&dz>=-.52&&
+       roomWalkable(id,hall.x+dx,dz))return {room:id,x:hall.x+dx,z:dz,yaw:place.yaw-site.heading};
   }
 }
 

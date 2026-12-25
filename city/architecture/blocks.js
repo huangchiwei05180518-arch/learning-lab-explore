@@ -374,9 +374,21 @@ export function createBlocks({scene,software,equipment,refresh,measure=()=>0,con
     child.visible=rec.visible;
     if(child.model)child.model.visible=child.visible;
   }
+  const labDoor=doors.find(d=>d.id==='physics');
+  const lab=blocks.find(b=>b.id==='physics');
   function nearest(place){
     if(place.mode!=='walk')return null;
     if(place.room)return blocks.find(b=>b.room&&b.id===place.room);
+    // Load only from the approach, never from behind, the map or a flyover.
+    // Ownership still evicts the previous district before building the lab.
+    if(!place.flying&&!place.elevation){
+      const {x,z,yaw}=labDoor.site.locate(place);
+      const pad=owner===lab.id?.86:0;
+      // Someone walking away cannot see back inside. Release at the edge of
+      // the forecourt, and keep a short margin for turning on the threshold.
+      const reach=labDoor.landing+(Math.cos(yaw)<-.55?-.79:2.29);
+      if(z>=0&&z<reach+pad&&Math.abs(x)<labDoor.half+1.42+pad)return lab;
+    }
     if(besideBus(place))return shuttleBlock;
     const changing=connecting();
     let best=null,cost=Infinity;
@@ -421,7 +433,7 @@ export function createBlocks({scene,software,equipment,refresh,measure=()=>0,con
     for(const {block,d} of desired){
       let rec=active.get(block.id);
       const near=owner===block.id;
-      const far=!place.room&&block.preview&&d<(place.flying?67:overhead?46:45);
+      const far=(!place.room||!inside)&&block.preview&&d<(place.flying?67:overhead?46:45);
       let visible=!inside||inside===block.id||(inside==='cinema'&&block.id==='mall');
       if(rec&&!near&&(rec.requested||!far)){discard(rec);rec=null;}
       if(!near&&!far)continue;
@@ -478,6 +490,10 @@ export function createBlocks({scene,software,equipment,refresh,measure=()=>0,con
   function status(place){
     if(place.mode!=='walk'||place.flying)return '';
     const target=nearest(place);
+    if(target===lab&&!place.room){
+      const [x,z]=labDoor.site.local(place.x,place.z);
+      return Math.abs(x)<=labDoor.half&&z<.82&&active.get(lab.id)?.loading?'loading':'';
+    }
     if(target===shuttleBlock){
       if(!besideBus(place))return '';
     }else if(!target?.places.length)return '';
@@ -507,6 +523,7 @@ export function createBlocks({scene,software,equipment,refresh,measure=()=>0,con
       load(room,rec.child);
       return true;
     },
+    doorwayModel:()=>active.get('physics')?.model,
     showing:id=>!!active.get(id)?.model?.visible,
     // Live transport reads the existing controller; the block owns only
     // a view. Once released no mesh, event or callback is retained here.

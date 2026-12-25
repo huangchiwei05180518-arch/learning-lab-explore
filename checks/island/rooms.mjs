@@ -17,10 +17,16 @@ function cross(door,offset){
   assert.equal(here.room,id);
   assert.equal(hallAt(here.x,here.z,here.room),id);
   assert.equal(here.yaw,0);
+  assert.ok(Math.abs(here.z+.08)<1e-7);
   assert.ok(roomWalkable(id,here.x,here.z));
   const outside=roomStep(here,here.x,.13);
   assert.equal(facingDoor(outside),id);
   assert.equal(outside.room,'');
+  const start=site.world(offset,.01);
+  const step=roomStep({x:start[0],z:start[1],yaw:site.heading,room:''},...site.world(offset,-.482));
+  assert.equal(step?.room,id);
+  assert.ok(Math.abs(step.z+.482)<1e-6);
+  assert.ok(Math.abs(site.local(outside.x,outside.z)[1]-.13)<1e-7);
   assert.ok(Math.abs(site.local(outside.x,outside.z)[0]-offset)<1e-8);
   // Neither backing through a jamb nor walking through the outer shell
   // from the rear may enter a different scene.
@@ -42,7 +48,11 @@ for(const door of doors){
   assert.ok(roomWalkable(id,original.x,original.z));
   assert.equal(roomStep(original,...hall.station),null);
   assert.equal(roomStep(original,hall.x,-10.22),null);
-  assert.equal(roomStep(original,hall.x+5.15,-2),null);
+  // The mill and theatre now share a real front passage at z=-2.
+  if(id==='museum'){
+    assert.ok(roomStep(original,hall.x+5.15,-2));
+    assert.equal(roomStep(original,hall.x+5.15,-5.446),null);
+  }else assert.equal(roomStep(original,hall.x+5.15,-2),null);
   for(const dir of [-1,1]){
     for(let z=-1;z>=-10;z-=.1)assert.ok(roomWalkable(id,hall.x+dir*3.53,z));
   }

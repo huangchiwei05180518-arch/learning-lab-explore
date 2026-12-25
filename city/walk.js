@@ -88,7 +88,8 @@ const shortViews=portEquipment.map(([d])=>{
 function frameExhibit(camera,place,height){
   // In portrait fit the feed, both rollers and the two outputs at the
   // marked viewing point, without altering the stored orientation.
-  if(place.room==='physics'&&camera.aspect<.94)camera.fov=Math.max(camera.fov,labLens(place,camera.aspect));
+  if(place.room==='physics'&&camera.aspect<.94)camera.fov=T.MathUtils.lerp(camera.fov,
+    Math.max(camera.fov,labLens(place,camera.aspect)),T.MathUtils.smoothstep(-place.z,0,.91));
   if(place.room==='art-gallery'&&camera.aspect<.94)camera.fov=Math.max(camera.fov,artLens(place,camera.aspect));
   if(place.room==='museum'&&camera.aspect<.94){
     const frame=galleryLens(place,camera.aspect);
@@ -486,7 +487,13 @@ export async function startWalk(canvas, onChange, onLost, {stage,cards=new Map()
   const volume=(x,y,z,X,Y,Z)=>new T.Box3(new T.Vector3(x,y,z),new T.Vector3(X,Y,Z));
   const openings={fire:fire.portals(volume),mall:mall.portals(volume),civic:civic.portals(volume)};
   const projection=new T.Matrix4(),frustum=new T.Frustum();
+  function seesOpening(){
+    return frustum.setFromProjectionMatrix(
+      projection.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse)
+    ).intersectsBox(portalBox);
+  }
   function enclosure(){
+    if(place.room==='physics'&&!labView&&seesOpening())return '';
     if(place.room)return place.room;
     if(metro.busy())return 'metro';
     if(place.mode!=='walk'||place.flying||labView||inTransit())return '';
@@ -751,6 +758,67 @@ export async function startWalk(canvas, onChange, onLost, {stage,cards=new Map()
       still=here.clone();watched=0;from=null;countLook();
     }
   }
+  // The room and the street deliberately occupy some of the same ground.
+  // Keep the walk camera fixed and admit the opposite view only through the
+  // four edges of the opening. No second canvas, screenshot or render target.
+  const sill=doors.find(d=>d.id==='physics');
+  const opening=[[-1,.098],[1,.098],[1,2.442],[-1,2.442]].map(([side,y])=>{
+    const [x,z]=sill.site.world(side*sill.half,0);
+    return new T.Vector3(x,y,z);
+  });
+  const middle=new T.Vector3().lerpVectors(opening[0],opening[2],.5);
+  // The mathematical sill can briefly lie behind the camera's near plane
+  // while the visitor stands within a few centimetres of the opening.
+  const portalBox=new T.Box3().setFromPoints(opening).expandByScalar(.126);
+  const clip=Array.from({length:5},()=>new T.Plane());
+  const outside=new T.Vector3(Math.sin(sill.site.heading),0,Math.cos(sill.site.heading));
+  function paintView(){
+    const room=blocks.doorwayModel();
+    if(!room||labView){renderer.render(scene,camera);return;}
+    const indoors=place.room==='physics',eye=camera.position;
+    const visible=seesOpening();
+    const previous=scene.children.map(c=>c.visible);
+    const background=scene.background;
+    const local=c=>c===room||c===apparatus||c===pulse;
+    function select(lab){
+      scene.children.forEach((c,i)=>{
+        if(!c.isLight)c.visible=previous[i]&&local(c)===lab;
+      });
+    }
+    try{
+      select(indoors);
+      renderer.render(scene,camera);
+      if(!visible)return;
+      clip[4].setFromNormalAndCoplanarPoint(outside,middle);
+      if(!indoors)clip[4].negate();
+      for(let i=0;i<4;i++){
+        const plane=clip[i];
+        if(Math.abs(clip[4].distanceToPoint(eye))<.001)plane.copy(clip[4]);
+        else{
+          plane.setFromCoplanarPoints(eye,opening[i],opening[(i+1)%4]);
+          if(plane.distanceToPoint(middle)<0)plane.negate();
+        }
+      }
+      select(!indoors);
+      if(!context){renderer.render(scene,camera,clip);return;}
+      const shadows=renderer.shadowMap.autoUpdate;
+      try{
+        renderer.shadowMap.autoUpdate=false;
+        renderer.autoClear=false;
+        renderer.clearDepth();
+        scene.background=null;
+        renderer.clippingPlanes=clip;
+        renderer.render(scene,camera);
+      }finally{
+        renderer.autoClear=true;
+        renderer.clippingPlanes=[];
+        renderer.shadowMap.autoUpdate=shadows;
+      }
+    }finally{
+      scene.background=background;
+      scene.children.forEach((c,i)=>{c.visible=previous[i];});
+    }
+  }
   function draw(){
     if(resizePending){
       const w=viewer.clientWidth,h=viewer.clientHeight;
@@ -759,14 +827,14 @@ export async function startWalk(canvas, onChange, onLost, {stage,cards=new Map()
       renderer.setSize(w,h,false);
       resizePending=false;
     }
-    if(place.room!=='physics')releaseLab();
     viewpoint();equipment.apply();updateDistricts();photoStop();
     routeFrame?.(place,projectTarget,indoorAdvance);
     if(hideStreetSigns)camera.layers.disable(signLayer);
     else camera.layers.enable(signLayer);
     if(streetside(place))skyTags.update(place,camera,projectTarget,inSight,viewWidth,viewHeight,hideStreetSigns);
     else skyTags.hide();
-    if(place.room==='physics'&&blocks.status(place)===''){
+    if(!blocks.doorwayModel())releaseLab();
+    else{
       if(!apparatus)buildExperiment();
       if(!labView)blocks.present('physics',{session:getLab(),visitor:place,note:labNote,equal:equipment.active('labGraph')});
     }
@@ -812,8 +880,8 @@ export async function startWalk(canvas, onChange, onLost, {stage,cards=new Map()
       // Other views can use the same materials. Never leave a telescope
       // or an experiment tinted after the visitor switches cameras.
       dusk(true);
-      try{renderer.render(scene,camera);}finally{dusk(false);}
-    }else renderer.render(scene,camera);
+      try{paintView();}finally{dusk(false);}
+    }else paintView();
     clock.paint(reduced);
     drawSports(performance.now());
     if(biaPin){
@@ -1059,6 +1127,7 @@ export async function startWalk(canvas, onChange, onLost, {stage,cards=new Map()
       if(!place.flying){
         const step=roomStep(place,x,z);
         if(step!==undefined){
+          if(step?.room==='physics'&&blocks.status(place)==='loading')return;
           if(step)Object.assign(place,step);
           return;
         }

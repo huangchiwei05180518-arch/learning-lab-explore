@@ -152,7 +152,10 @@ def tour(browser,url,width,dest,software=False):
     visits=page.evaluate('crossings')
     transitions(visits)
     assert page.evaluate('!assets.overlap&&!assets.maps')
-    assert [m['id'] for m in visits if m['phase']=='ready']==[i for i in ROOMS for _ in range(2)]
+    # The lab remains visible through its own doorway while we re-enter.
+    # Other rooms still unload at their map landings.
+    assert [m['id'] for m in visits if m['phase']=='ready']==[
+        i for i in ROOMS for _ in range(1 if i=='physics' else 2)]
     peak=max(r['total'] for r in visits)
     assert peak<=24*1024**2
     assert not errors,errors

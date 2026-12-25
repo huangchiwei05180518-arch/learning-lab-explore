@@ -1,5 +1,5 @@
 // Three street entrances. The experiments, collections and room coordinates
-// stay behind the existing thresholds, loaded only when a visitor enters.
+// stay separate. Approaching the lab prepares the view through its opening.
 import * as T from '../../vendor/three.module.js';
 import {shell,shape} from './shell.js';
 
@@ -138,15 +138,24 @@ function science(s){
     tube(copper,[x-.394,h+.299,-2.853],[x-.394,3.201,-2.853],.072);
     for(const y of [.802,1.295])box(slate,x,y,-2.842,.194,.109,.2);
   }
-  // Keep the atom at eye height, with the original two intersecting loops.
-  box(iron,0,1.707,-2.197,2.613,1.969,.141);
+  // The orbital relief belongs beside the opening. Keep the whole
+  // sightline between the two metal door stops clear, including at eye level.
+  const emblem=-2.58;
+  box(iron,emblem,1.811,.231,1.51,1.64,.13);
   for(const a of [-1,1]){
-    rim(s,0xb8ffef,0,1.731,-1.345,.71,.039,.935,a*.725);
-    pillar(s,bronze,.72*a,-1.379,.123,.649,.072);
+    rim(s,0xb8ffef,emblem,1.813,.409,.527,.033,.935,a*.725);
+    box(bronze,emblem+a*.706,1.807,.322,.024,1.622,.068);
+    // Recessed sliding leaves park behind the jambs, never across the opening.
+    box(teal,a*1.844,1.261,.219,.478,2.368,.174);
+    box(iron,a*1.83,1.266,.31,.323,2.238,.066);
+    box(light,a*1.645,1.274,.37,.045,2.221,.038);
+    box(gold,a*1.872,1.193,.385,.053,.79,.059);
+    box(gold,a*1.311,.111,.791,.057,.019,1.669);
+    for(const z of [.588,1.005])box(light,a*.141,.124,z,.349,.016,.057,0,-a*.575);
   }
-  box(tan,0,.663,-1.379,2.068,.139,.536);
-  pillar(s,gold,0,-1.366,.73,1.607,.021);
-  s.piece(shape('plaza-core',()=>new T.IcosahedronGeometry(1,1)),0xf99954,0,1.74,-1.345,.198,.198,.198);
+  s.piece(shape('plaza-core',()=>new T.IcosahedronGeometry(1,1)),0xf99954,emblem,1.815,.45,.136,.136,.136);
+  box(iron,0,2.774,.093,3.435,.651,.477);
+  box(light,0,2.459,.308,3.064,.043,.053);
   box(slate,0,3.213,.418,5.138,.214,.682);
   box(light,0,3.109,.693,5.103,.046,.073);
   s.lit(()=>{
