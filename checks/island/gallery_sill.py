@@ -30,7 +30,7 @@ def steps(v,room,heading,outward):
         current=pose(p)
         step=(street_z(current)-street_z(before))*(1 if outward else -1)
         path.append(dict(raw=current,street=street_z(current),step=step))
-        assert abs(current['x']-before['x'])<.03 and -.001<=step<=.56,path[-2:]
+        assert abs(current['x']-before['x'])<.03 and 0<step<=.56,path[-2:]
         if before['room']!=current['room']:
             assert (before['room'],current['room'])==((room,'') if outward else ('',room))
             if room=='museum' and not outward:
@@ -56,6 +56,16 @@ def check(v):
         enter(p,room,room)
         capture(v,room)
         v.weight(room)
+        if not v.touch and room=='museum':
+            p.locator('#world').focus()
+            before=pose(p)
+            p.keyboard.press('s')
+            settle(p)
+            back=pose(p)
+            p.keyboard.press('ArrowUp')
+            settle(p)
+            assert 0<back['z']-before['z']<=.56
+            assert abs(pose(p)['z']-before['z'])<.04
         face(p,pi)
         capture(v,room+'-facing-out')
         steps(v,room,pi,True)

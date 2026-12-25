@@ -1286,7 +1286,7 @@ export async function startWalk(canvas, onChange, onLost, {stage,cards=new Map()
     if(k==='up'&&!keys.has(k)&&Number.isFinite(time)){sprinting=time-lastForward<300;lastForward=time;}
     keys.add(k);lastTime=0;refresh();}
   const namesTouch=k=>'pad-'+k;
-  function release(k){if(tapKey&&(names[tapKey]===k||tapKey===namesTouch(k)))tapKey='';keys.delete(k);if(k==='up')sprinting=false;if(reduced)refresh();}
+  function release(k){if(tapKey&&(tapKey===k||tapKey===namesTouch(k)))tapKey='';keys.delete(k);if(k==='up')sprinting=false;if(reduced)refresh();}
   function walkFocused(){
     return document.activeElement===canvas&&!canvas.inert&&!canvas.hidden&&!document.hidden
       &&!document.querySelector('#city-map:not([hidden]),#city-place-controls:not([hidden]),dialog[open]');
@@ -1313,9 +1313,9 @@ export async function startWalk(canvas, onChange, onLost, {stage,cards=new Map()
     if(!k||k==='rise'||k==='sink'&&!place.flying||e.altKey||e.ctrlKey||e.metaKey)return;
     e.preventDefault();
     if(e.repeat)return;
-    const single=!keys.size&&!place.flying&&(e.key==='ArrowUp'||e.key==='ArrowDown');
+    const single=!keys.size&&!place.flying&&(k==='up'||k==='down');
     press(k,e.timeStamp);
-    if(single&&keys.has(k)){tapKey=e.key;stepLeft=footFrame;}
+    if(single&&keys.has(k)){tapKey=k;stepLeft=sprinting?footFrame/1.6:footFrame;}
   }
   canvas.addEventListener('keydown',walkingKey);
   document.addEventListener('keydown',e=>{
@@ -1340,7 +1340,7 @@ export async function startWalk(canvas, onChange, onLost, {stage,cards=new Map()
   });
   window.addEventListener('keyup',e=>{
     const k=keyName(e);
-    if(tapKey===e.key&&keys.size===1&&keys.has(k)&&walkFocused()&&place.mode==='walk'
+    if(tapKey===k&&keys.size===1&&keys.has(k)&&walkFocused()&&place.mode==='walk'
         &&!place.flying&&!labView&&!paused&&!disposed&&!inTransit()){
       if(stepLeft>.0001)move(stepLeft);
       refresh();
