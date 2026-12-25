@@ -1264,7 +1264,14 @@ body:has(.scene.scene-expanded){overflow:hidden}
 .city-page [data-itinerary]::before{content:'＋';margin-right:3px}
 .city-page [data-itinerary][aria-busy]::before{content:'…'}
 .island-intro:has(#island-startup:not([hidden])) [data-itinerary]{visibility:hidden}
-#city-map [data-itinerary]{width:100%;margin:0 0 10px;white-space:normal;line-height:1.42}
+.island-map-tools{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px;margin-bottom:10px}
+#city-map [data-itinerary]{width:100%;white-space:normal;line-height:1.42;padding-inline:5px}
+.city-drawer [data-field-camera]{display:inline-flex;align-items:center;justify-content:center;gap:4px;font-size:14px;padding:6px 8px;min-height:44px;color:#13493f;background:#e3f0e7;border:1px solid #7ea496;border-radius:10px;white-space:nowrap}
+.city-drawer [data-field-camera]::before{content:'';border:2px solid currentColor;border-radius:3px;width:16px;height:11px;background:radial-gradient(circle,transparent 2px,currentColor 2.5px 3.5px,transparent 4px);box-shadow:-3px -5px 0 -3px currentColor}
+.city-drawer [data-field-camera]:is(:hover,:focus-visible){background:#145549;color:#fff}
+.city-drawer [data-field-camera][aria-busy=true]{cursor:progress}
+#city-place-controls [data-field-camera]{margin-top:7px}
+#city-place-controls[data-city-open-exhibit] [data-field-camera]{display:none}
 .city-page [data-itinerary]:is(:hover,:focus-visible){background:#21594d;color:#fff}
 @media(max-width:460px){
   .city-title .island-intro{font-size:14px;line-height:1.45}

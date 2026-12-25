@@ -241,6 +241,46 @@ const expansion=createCityExpansion({go:visitPlace,showDialog,getEngine:()=>engi
     $('city-scene').setAttribute('aria-label','沉浸園區');
   }});
 expansion.syncOnStudyChange(()=>showState(state));
+
+// Keep the street free of additional floating controls. All pixels come
+// from the island renderer, never from the device camera or screen.
+const fieldModule=optional(()=>import('./field-camera.js?v=1'),'./field-camera.js');
+const fieldButton=document.querySelector('#city-map [data-field-camera]');
+$('city-place-controls').append(fieldButton.cloneNode(true));
+function canPhotograph(){
+  return !cameraMode&&!expansion.active&&!focused&&!state.rail?.aboard&&!state.shuttle?.aboard&&
+    !document.querySelector('dialog[open]');
+}
+async function takePhoto(trigger){
+  if(openingTool||!canPhotograph())return;
+  const keyboard=trigger===canvas;
+  const at=location.href;
+  const drawer=trigger.closest('.city-drawer');
+  if(!keyboard)trigger.textContent='取景中';
+  openingTool=true;
+  trigger.setAttribute('aria-busy','true');
+  try{
+    const {openCamera}=await fieldModule();
+    if(!canPhotograph()||location.href!==at||!trigger.getClientRects().length||
+      (keyboard&&document.activeElement!==canvas)||(drawer&&drawer.hidden))return;
+    for(const b of document.querySelectorAll('[data-field-camera]'))b.textContent='拍照';
+    openCamera({engine,place:locationLabel.textContent,canvas,closeMenu:expansion.closeMenu});
+  }catch(error){
+    for(const b of document.querySelectorAll('[data-field-camera]'))b.textContent='重試拍照';
+    if(keyboard)$('city-map-toggle').click();
+    console.warn(error);
+  }finally{
+    if(!keyboard&&trigger.textContent==='取景中')trigger.textContent='拍照';
+    trigger.removeAttribute('aria-busy');
+    openingTool=false;
+  }
+}
+for(const b of document.querySelectorAll('[data-field-camera]'))b.onclick=()=>takePhoto(b);
+canvas.addEventListener('keydown',e=>{
+  if(e.code!=='KeyP'||e.altKey||e.ctrlKey||e.metaKey||e.isComposing||!canPhotograph())return;
+  e.preventDefault();
+  if(!e.repeat)takePhoto(canvas);
+});
 const flightToggle=$('city-flight-toggle'), flightControls=$('city-flight-controls');
 flightToggle.addEventListener('click',()=>{
   expansion.closeMenu?.();

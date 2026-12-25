@@ -319,7 +319,21 @@ export async function startWalk(canvas, onChange, onLost, {stage,cards=new Map()
   const useButton=viewer.querySelector('#building-use');
   const equipment=createEquipment(place,useButton,refresh,(p,v,s)=>blocks.fixtureAt(p,v,s));
   const common=sceneBytes([campus,car,van,trails,street,ground],!context);
-  let studyBudget=null;
+  let studyBudget=null,photoBytes=0;
+  // Only numbers cross into the residency report, never the JPEG or canvas.
+  function photoMemory(bytes,minimum=bytes){
+    if(disposed)return 0;
+    if(bytes===photoBytes)return bytes;
+    if(bytes>photoBytes){
+      const space=limits.active-measure('photo-check','camera')+photoBytes;
+      // Leave at least a third of the remaining space for other work.
+      bytes=Math.min(bytes,Math.floor(2*space/3));
+      if(bytes<minimum)return 0;
+    }
+    photoBytes=bytes;
+    measure(bytes?'photo':'photo-close','camera');
+    return bytes;
+  }
   function measure(phase,id){
     const detail=[{id:'island',lod:'base',...common},...blocks.sizes()];
     for(const [key,g] of districtGroups){
@@ -332,6 +346,7 @@ export async function startWalk(canvas, onChange, onLost, {stage,cards=new Map()
       detail.push({id:extra.uuid,lod:'local',...extra.userData.budget});
     }
     if(studyBudget)detail.push(studyBudget);
+    if(photoBytes)detail.push({id:'field-camera',lod:'local',cpu:0,gpu:0,scratch:photoBytes,total:photoBytes});
     return reportBudget(place,detail,phase,id);
   }
   // The study replaces the view, but the paused room is still resident.
@@ -691,6 +706,41 @@ export async function startWalk(canvas, onChange, onLost, {stage,cards=new Map()
   }
   let routeFrame;
   const projectTarget=(x,y,z)=>projected.set(x,y,z).project(camera);
+  // Time spent studying a street or room counts before opening a photo.
+  // No extra animation loop. Looking around in place is fine. Relocating,
+  // loading, changing floors or travelling starts a fresh observation.
+  let still=null,watched=0,from=null,visible=false,free=false;
+  function countLook(){
+    const now=performance.now();
+    if(from!==null)watched=Math.min(60,watched+(now-from)/1000);
+    from=still&&visible&&free&&!document.hidden&&document.hasFocus()&&!paused?now:null;
+  }
+  function overlays(){
+    free=!document.querySelector('dialog[open],#city-map:not([hidden]),#city-place-controls:not([hidden])');
+    countLook();
+  }
+  const exposure=new IntersectionObserver(list=>{
+    visible=list.at(-1).intersectionRatio>=.4;
+    countLook();
+  },{threshold:[0,.4]});
+  exposure.observe(canvas);
+  const drawers=new MutationObserver(overlays);
+  for(const menu of document.querySelectorAll('#city-map,#city-place-controls,#exhibit')){
+    drawers.observe(menu,{attributes:true,attributeFilter:['hidden','open']});
+  }
+  drawers.observe(viewer.parentElement,{childList:true});
+  window.addEventListener('focus',countLook);
+  window.addEventListener('blur',countLook);
+  document.addEventListener('visibilitychange',countLook);
+  overlays();
+  function photoStop(){
+    const here=camera.position;
+    if(place.mode!=='walk'||visit.moving||inTransit()||equipment.riding||labView||blocks.status(place)){
+      still=null;watched=0;from=null;
+    }else if(!still||still.distanceToSquared(here)>.16){
+      still=here.clone();watched=0;from=null;countLook();
+    }
+  }
   function draw(){
     if(resizePending){
       const w=viewer.clientWidth,h=viewer.clientHeight;
@@ -700,7 +750,7 @@ export async function startWalk(canvas, onChange, onLost, {stage,cards=new Map()
       resizePending=false;
     }
     if(place.room!=='physics')releaseLab();
-    viewpoint();equipment.apply();updateDistricts();
+    viewpoint();equipment.apply();updateDistricts();photoStop();
     routeFrame?.(place,projectTarget,indoorAdvance);
     if(hideStreetSigns)camera.layers.disable(signLayer);
     else camera.layers.enable(signLayer);
@@ -1236,7 +1286,11 @@ export async function startWalk(canvas, onChange, onLost, {stage,cards=new Map()
   canvas.addEventListener('webglcontextlost',e=>{
     window.removeEventListener('island-learned',refresh);
     for(const sign of placards)if(sign.userData.architecture==='learning-rail')sign.geometry.dispose();
-    e.preventDefault();skyTags.hide();closeInspection();disposed=true;observer.disconnect();cancelAnimationFrame(frame);stop();equipment.reset();visit.sync(false);releaseLab();blocks.close();if(loading)loading.hidden=true;onLost(state());renderer.dispose?.();
+    e.preventDefault();skyTags.hide();closeInspection();disposed=true;observer.disconnect();
+    drawers.disconnect();exposure.disconnect();
+    window.removeEventListener('focus',countLook);window.removeEventListener('blur',countLook);
+    document.removeEventListener('visibilitychange',countLook);
+    cancelAnimationFrame(frame);stop();equipment.reset();visit.sync(false);releaseLab();blocks.close();if(loading)loading.hidden=true;onLost(state());renderer.dispose?.();
   },{once:true});
   // Keep the small numeric run, never meshes from an unmounted lab.
   let lastExperiment=['double',[]],shadowDistance=3,labNote=null;
@@ -1382,7 +1436,7 @@ export async function startWalk(canvas, onChange, onLost, {stage,cards=new Map()
     labCamera(value){labView=value;stop();notify();refresh();},
     pause(value,repaint=false){
       if(value&&!paused&&place.room&&blocks.status(place)==='loading')draw();
-      paused=value;stop();
+      paused=value;countLook();stop();
       if(value){
         equipment.quiet();
         // A bookmarked instrument can pause before the first street frame.
@@ -1394,6 +1448,18 @@ export async function startWalk(canvas, onChange, onLost, {stage,cards=new Map()
         if(repaint&&!disposed){resizePending=true;draw();}
         refresh();
       }
+    },
+    // Read inside this render call before presentation can clear the GPU
+    // buffer. The camera needs no change to the existing WebKit policy.
+    photoMemory,
+    fieldFrame(copy){
+      if(disposed||paused||labView||inTransit()||visit.moving||equipment.riding||
+        blocks.status(place)||canvas.hidden||!canvas.width||!canvas.height)return;
+      draw();
+      if(canvas.hidden||context?.isContextLost()||blocks.status(place))return;
+      const {x,z}=camera.getWorldDirection(new T.Vector3());
+      countLook();
+      return copy(canvas,{watched,yaw:Math.atan2(-x,-z),room:place.room,night:scene.userData.night,depth:scene.userData.oceanDepth});
     },
     captureLabFrame(){
       if(!labView||disposed||!canvas.width||!canvas.height)return null;
