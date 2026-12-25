@@ -39,7 +39,9 @@ export const walks=[site.route({
     [2.212,3.646],[4.12,3.39],[4.08,2.535]],
   stops:[
     ['進館查架號',...terminal.views[0]],
-    ['找到 C03',...shelves[2].views[0]],
+    // Use the same stack and reading position. Frame the classification strip
+    // and book together between the top controls and the movement pad.
+    ['找到 C03',...shelves[2].views[0].slice(0,3),.037],
     ['試自助借書',...selfLoan.views[0]],
     ['到窗邊看格柵',...sunDesk.views[0]],
     ['到櫃台還書',...reception.views[0]],
@@ -161,7 +163,9 @@ function collection(s){
       box(cedar,0,1.167,-.223,2.294,2.299,.128);
       for(const a of [-1,1])box(wood,a*1.096,1.199,.042,.086,2.395,.541);
       for(let j=0;j<=5;j++)box(oak,0,.211+.431*j,.081,2.286,.048,.537);
-      sign(code[0]+'   '+['溪流','森林','人體'][i]+'架',0,2.562,.226,2.211,.386,0,color);
+      // A shelf-edge holder immediately above the highlighted volume.
+      box(ink,0,2.018,.357,1.593,.28,.079);
+      sign(code[0]+'   '+['溪流','森林','人體'][i]+'架',0,2.018,.403,1.51,.235,0,color);
       for(let j=0;j<5;j++){
         for(let k=-6;k<=6;k++){
           if((j===2||j===3)&&Math.abs(k)<=3)continue;

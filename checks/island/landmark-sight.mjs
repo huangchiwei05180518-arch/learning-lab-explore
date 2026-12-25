@@ -2,8 +2,19 @@
 // Use real mounts and terrain heights, including the corresponding flight view.
 import assert from 'node:assert/strict';
 import {landmarks,buildingById} from '../../city/landmarks.js';
-import {screened} from '../../city/sky-tags.js';
+import {screened,arrivalFocus} from '../../city/sky-tags.js';
 import {walkingHeight,eyeHeight} from '../../city/terrain.js';
+
+for(const d of landmarks){
+  const stop=d.site?.entrances?.[d.id];
+  if(!d.mount||!stop)continue;
+  const [x,z,yaw]=d.site.pose(stop);
+  assert.equal(arrivalFocus({x,z,yaw}),d,d.id+' upon arrival');
+  assert.notEqual(arrivalFocus({x,z,yaw:yaw+Math.PI}),d,d.id+' when turning away');
+  assert.equal(arrivalFocus({x,z,yaw,flying:true}),undefined,d.id+' when flying');
+}
+assert.equal(arrivalFocus({x:4.32,z:13.19,yaw:Math.PI})?.id,'library');
+assert.equal(arrivalFocus({x:4.32,z:11.19,yaw:Math.PI}),undefined);
 
 function blocked(x,z,subject,lift=0){
   const eye={x,z,y:walkingHeight(x,z)+eyeHeight+lift};

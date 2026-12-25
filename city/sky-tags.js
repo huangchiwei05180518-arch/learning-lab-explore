@@ -1,7 +1,27 @@
 import {projectPin} from './path-hud.js';
 import {landmarks,buildingById,emblem} from './landmarks.js';
 
+import {doors} from './places.js?v=island-streets-1';
 const sites=landmarks.filter(d=>d.mount);
+
+// A nearby roof may already be above the top of a wide screen. While the
+// visitor is facing an arrival point, keep the inset on that entrance.
+// Turn away, take a few steps or fly up to resume line-of-sight selection.
+const arrivals=sites.flatMap(d=>{
+  const stop=d.site?.entrances?.[d.id];
+  const door=doors.find(e=>e.id===d.id);
+  return stop||door?[[d,...d.site.pose(stop||[0,door.landing,0])]]:[];
+});
+export function arrivalFocus(place){
+  if(place.flying)return;
+  let match,shortest=1.65**2;
+  for(const [d,x,z,yaw] of arrivals){
+    const distance=(place.x-x)**2+(place.z-z)**2;
+    if(distance>=shortest||Math.cos(place.yaw-yaw)<.58)continue;
+    shortest=distance;match=d;
+  }
+  return match;
+}
 
 // The doorway must clear the nearer roof before displaying a label.
 // Only then raise it above the dome or tower set back from that door.
@@ -216,7 +236,7 @@ export function createSkyTags(viewer,refresh){
       inset.hide();
       used.push([0,h-173,narrow?w-96:333,h]);
     }else{
-      const focus=clear[0]?.distance<45?clear[0].d:closest;
+      const focus=arrivalFocus(place)||(clear[0]?.distance<45?clear[0].d:closest);
       inset.show(place,focus,w,h,used);
     }
     // Hiding the floating labels must not disable the navigation inset.
