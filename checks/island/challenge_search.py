@@ -17,7 +17,14 @@ SETS={
         ('moon-night','撐過月夜'),
         ('moon-base','✓ 月球生存 · 選登陸點'),
         ('moon-night','✓ 月球生存 · 撐過月夜'),
-    ])
+    ]),
+    'fire':('fire-station',[
+        ('fire-intake','消防職業體驗'),
+        ('fire-intake','接報資訊交接'),
+        ('fire-orders','車水資源拼圖'),
+        ('fire-intake','✓ 消防職業體驗 · 接報資訊交接'),
+        ('fire-orders','✓ 消防職業體驗 · 車水資源拼圖'),
+    ]),
 }
 
 
@@ -69,6 +76,12 @@ def run(browser,site,width,out,kind,links):
                     go.wait_for(timeout=163000)
                     row['action']=go.inner_text()
                     assert '登艙' in row['action'],row
+                if kind=='fire':
+                    go=p.locator('#building-use[data-equipment="studyIntake"]')
+                    go.wait_for(timeout=78000)
+                    row['action']=go.inner_text()
+                    assert '體驗消防接報' in row['action'],row
+                    assert not p.locator('#city-place-controls button:has-text("平面備援")').count()
                 assert not p.evaluate("localStorage.getItem('knowledge-island:learned:1')")
                 save(p,out,kind+'-linked')
                 press(p,'[data-experiment-search-return]')

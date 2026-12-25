@@ -4,4 +4,8 @@ export const moonSeals=['選登陸點','撐過月夜'].map((name,index)=>({
   name,id:index?'moon-night':'moon-base',place:'spaceport',zone:'月球生存',source:'月面觀察站',
   instruction:'從太空中心搭電梯登艙，在太空站觀景窗選「飛向月球」。登上月面後開啟「月球生存」'+(index?'，先完成選址再試供電。':'。')
 }));
-export const challenges=[...moonSeals];
+export const fireSeals=['接報資訊交接','車水資源拼圖'].map((name,index)=>({
+  name,id:index?'fire-orders':'fire-intake',place:'fire-station',zone:'消防職業體驗',source:'消防局接報桌',
+  instruction:'在消防局第一站選「體驗消防接報」。把通報中的地點、觀察與未知分開，再核對新版工單的遊戲點數。'
+}));
+export const challenges=[...moonSeals,...fireSeals];

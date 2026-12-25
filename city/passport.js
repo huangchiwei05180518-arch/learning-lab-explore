@@ -105,14 +105,16 @@ function choose(row,{visitPlace,engine,afterLanding,expansion,state},station){
 // Preserve the normal boarding sequence for orbital goals. The station
 // guide takes over after docking. A URL can never grant a measurement.
 export function followGoal(id,options){
-  if(challenges.some(g=>g.id===id&&g.place==='spaceport')){
+  const task=challenges.find(g=>g.id===id);
+  if(task){
+    const [stop,equipment]=task.place==='fire-station'?[0,'studyIntake']:[portStops.length-2,'studyFlight'];
     options.afterLanding(s=>{
-      if(s.district!=='spaceport'||s.guiding||s.arriving||s.roomUnavailable||!options.engine)return;
+      if(s.district!==task.place||s.guiding||s.arriving||s.roomUnavailable||!options.engine)return;
       options.expansion.closeMenu();
-      options.engine.toStation('spaceport',portStops.length-2,()=>{
+      options.engine.toStation(task.place,stop,()=>queueMicrotask(()=>{
         const go=document.getElementById('building-use');
-        if(go?.dataset.equipment==='studyFlight'&&!go.hidden)go.focus({preventScroll:true});
-      },true);
+        if(go?.dataset.equipment===equipment&&!go.hidden)go.focus({preventScroll:true});
+      }),true);
     });
     return;
   }

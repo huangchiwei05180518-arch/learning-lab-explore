@@ -480,6 +480,10 @@ export function createCityExpansion({go,showDialog,getEngine,observationEntry,in
         localActions.append(element('p','長桌素材：KayKit Furniture Bits 1.0／Kay Lousberg（CC0 1.0）',{class:'city-local-note'}));
       }
       if(place.id==='fire-station'){
+        if(!getEngine()){
+          const play=makeButton('體驗消防接報 · 平面備援',()=>openDuty('intake',placeToggle));
+          localPlaces.append(play);
+        }
         const lookout=element('figure',null,{class:'city-local-note',style:'margin:.5rem 0'});
         lookout.append(element('img',null,{[panel.hidden?'data-panel-src':'src']:'city/fire-lookout.svg',width:'320',height:'193',
           loading:'lazy',alt:fireLookoutAlt,style:'display:block;max-width:100%;height:auto'}),
@@ -585,7 +589,11 @@ export function createCityExpansion({go,showDialog,getEngine,observationEntry,in
       gymGuide.classList.toggle('flat',!!state.flatGym);
       byId('sports-reading').hidden=!state.flatGym;
     }
-    const key=state.gymGuide?'gym:guide':marketView?'market':cinemaFallback?'cinema:still-upper':district;
+    // Entering by URL can render the observation menu before the walk is ready.
+    // Rebuild it on either edge, including a lost context at the same desk.
+    const relief=(district==='fire-station'||district==='police-station')&&!getEngine();
+    const key=state.gymGuide?'gym:guide':marketView?'market':cinemaFallback?'cinema:still-upper':
+      relief?district+':still':district;
     if(key!==initialized){
       initialized=key;location=district;
       if(menu==='place')closeMenu();
@@ -827,6 +835,7 @@ export function createCityExpansion({go,showDialog,getEngine,observationEntry,in
   }
   let scopeScroll,missingSky;
   function leave(returnFocus=false){
+    job?.close();
     if(!activeStudy)return;
     ++launchId;
     missingSky?.remove();missingSky=null;
@@ -945,6 +954,50 @@ export function createCityExpansion({go,showDialog,getEngine,observationEntry,in
   // after a move, a menu change, boarding, or a second press on the device.
   const portStops={missionBoard:'任務控制室',crewSeal:'太空衣架',crewWindow:'返回艙剖面',studyThrust:'發射場',recovery:'回收腳',studyFlight:'登艙電梯'};
   const visited=new Set();
+  // Keep the walking camera and the original equipment in place. A late
+  // district import must never reopen a cancelled visit.
+  let job,failures=0;
+  function openDuty(kind,origin){
+    if(job)return;
+    closeMenu();
+    const walk=getEngine();
+    const loading=element('dialog',null,{id:'career-loading','aria-label':'準備職業體驗',
+      style:'margin:auto;padding:20px;max-width:90vw;border:0;border-radius:16px;background:#122235;color:white'});
+    const text=element('p',null,{role:'status'}),again=makeButton('重試',load);
+    const cancel=makeButton('回原處',close);
+    for(const b of [cancel,again])b.style.cssText='min-height:44px;margin:4px;padding:8px 14px';
+    loading.append(text,again,cancel);
+    loading.onkeydown=e=>e.stopPropagation();
+    loading.oncancel=e=>{e.preventDefault();close();};
+    const mount=byId('city-scene');
+    const ticket=job={close};
+    function close(){
+      if(job!==ticket)return;
+      job=null;
+      loading.remove();ticket.view?.dispose();
+      if(walk===getEngine())walk?.pause(false);
+      origin?.focus({preventScroll:true});
+    }
+    async function load(){
+      again.hidden=true;
+      text.textContent='正在準備任務桌…';
+      if(!loading.open){mount.append(loading);loading.showModal();}
+      const get=url=>import(new URL(url+(failures?'&retry='+failures:''),import.meta.url).href);
+      try{
+        const [task,ui,labels]=await Promise.all([get('./careers/'+kind+'.min.js?v=1'),
+          get('./challenge-room.min.js?v=1'),get('./challenge-labels.js?v=2')]);
+        if(job!==ticket)return;
+        ticket.view=task.open(origin,ui,labels,close);
+        loading.close();loading.remove();
+      }catch(error){
+        failures++;
+        if(job!==ticket)return;
+        text.textContent='任務暫時無法載入。可以重試或回原處。';
+        again.hidden=false;again.focus();
+      }
+    }
+    walk?.pause(true);load();
+  }
   let portPanel,tries=0;
   function closePort(){
     if(!portPanel)return;
@@ -1022,6 +1075,7 @@ export function createCityExpansion({go,showDialog,getEngine,observationEntry,in
     },
     openBodyCard(trigger){return reading.card(readingList[2][2],trigger,'體育館 · 1F 健身房');},
     openAtFixture(key,opener,desk){
+      if(location==='fire-station'&&key==='studyIntake')return openDuty('intake',opener);
       if(location==='spaceport'&&key==='studyBoard')return activatePlace(opener);
       if(location==='spaceport'&&key==='studyFlight')return enter('flight',opener);
       if(location==='spaceport')return openPort(key,opener,desk);

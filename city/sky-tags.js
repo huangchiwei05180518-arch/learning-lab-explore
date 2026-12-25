@@ -79,7 +79,7 @@ export function decorateMap(){
 }
 
 function vicinity(viewer,refresh){
-  const boarding=viewer.querySelector('#rail-action');
+  const boarding=viewer.querySelector('#rail-action'),use=viewer.querySelector('#building-use');
   const map=document.createElement('button');
   map.type='button';map.id='nearby-map';map.hidden=true;
   const svg=draw('svg',{'aria-hidden':true,viewBox:'0 0 140 78'},map);
@@ -125,9 +125,10 @@ function vicinity(viewer,refresh){
     // In front of a stall or the covered check-in porch, the regular
     // inset would obscure the sign and scales. Keep an oriented, tappable
     // piece of the same map. Expanding it restores names and the full plan.
-    const counter=narrow&&!expanded&&!p.flying&&
-      (focus.owner==='market'||focus.owner==='clinic'||focus.owner==='air')&&
-      focus.site.within(p.x,p.z,focus.site.approach,.67);
+    const atDesk=use&&!use.hidden&&['studyFlight','studyIntake'].includes(use.dataset.equipment);
+    const counter=narrow&&!expanded&&!p.flying&&(atDesk||
+      ((focus.owner==='market'||focus.owner==='clinic'||focus.owner==='air')&&
+       focus.site.within(p.x,p.z,focus.site.approach,.67)));
     const bw=counter?46:expanded?short?158:270:narrow?108:140;
     const bh=counter?46:short?expanded?96:44:expanded?192:narrow?92:116;
     // At the platform, leave the carriage's destination board unobstructed.
