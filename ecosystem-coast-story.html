@@ -15,6 +15,35 @@
   @media(min-width:701px){.barnacle-pair .barnacle-photo-slot{max-height:min(28vh,14rem)}}
 </style><link rel="stylesheet" href="coast-tide-diagram.css?v=diagram-1">  <link rel="stylesheet" href="diagram-reader.css?v=1">
   <script src="diagram-reader.js?v=1" data-ecology defer></script>
+<style id="coast-editorial-r2">
+#coast-tide-diagram{border-top:5px solid #315c4f}
+#coast-tide-diagram .ct-kicker span{color:#42605b;letter-spacing:0;font-weight:600}
+#coast-tide-diagram .ct-facts h2{display:flex;align-items:center;gap:6px}
+#coast-tide-diagram .ct-no{display:inline-grid;place-items:center;width:25px;height:25px;border-radius:50%;background:#93663b;color:#fff;font-weight:800;font-size:.82rem;flex:none}
+#coast-tide-diagram .ct-n2{background:#28788b}
+#coast-tide-diagram .ct-n3{background:#315c4f}
+#coast-tide-diagram .ct-proof{border-top:3px solid #315c4f;margin:22px 0 0;padding:15px 0 0;min-width:0}
+#coast-tide-diagram .ct-proof-kicker{font-size:.83rem;letter-spacing:.07em;color:#a23f2d;font-weight:800;margin:0}
+#coast-tide-diagram .ct-proof header h2{font-size:clamp(1.2rem,2.5vw,1.8rem);line-height:1.3;font-weight:800;color:#193c42;margin:5px 0}
+#coast-tide-diagram .ct-proof header>p:last-child{font-size:.9rem;line-height:1.45;color:#425d5d;margin:5px 0 10px}
+#coast-tide-diagram .ct-proof-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
+#coast-tide-diagram .ct-proof-group{min-width:0;border-top:2px solid #b9b5a5;padding:8px 0 0}
+#coast-tide-diagram .ct-proof-barnacle{grid-column:1/-1}
+#coast-tide-diagram .ct-proof-group h3{display:flex;align-items:center;gap:8px;font-size:1.07rem;line-height:1.3;margin:0 0 8px;padding:0;border:0;color:#193c42}
+#coast-tide-diagram .ct-photo-pair{display:grid;grid-template-columns:1fr 1fr;gap:13px}
+#coast-tide-diagram .ct-proof figure{margin:0;min-width:0}
+#coast-tide-diagram .ct-proof img{display:block;width:100%;height:auto;aspect-ratio:4/3;object-fit:contain;background:#e5ebe4;border-radius:4px}
+#coast-tide-diagram .ct-proof figcaption{margin:7px 0 0;font-size:.89rem;line-height:1.45;color:#42595a}
+#coast-tide-diagram .ct-proof figcaption strong{font-size:1rem;color:#193c42}
+#coast-tide-diagram .ct-proof figcaption p{margin:3px 0;font-size:.9rem}
+#coast-tide-diagram .ct-proof figcaption small{font-size:.79rem;color:#425d5d}
+#coast-tide-diagram .ct-proof-caveat{font-size:.84rem;border-left:3px solid #ba533a;background:#eee7d7;padding:6px 9px;margin:8px 0 0;color:#425d5d}
+#sources .ct-reference-list{display:block}
+#sources .ct-source-more{background:#f3f0e5;border:1px solid #b9b5a5;border-radius:4px;padding:0 10px;margin-top:8px}
+#sources .ct-source-more summary{cursor:pointer;min-height:44px;padding:10px 0;color:#235b66;font-weight:700}
+@media(min-width:1000px){#coast-tide-diagram .ct-proof{grid-column:1/-1;grid-row:8}#coast-tide-diagram .ct-proof img{max-height:310px}#sources .diagram-plates{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:5px 19px}#sources .ct-source-list{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:5px 10px}#sources .ct-source-list ul{grid-column:1/-1}}
+@media(max-width:680px){#coast-tide-diagram .ct-facts>div{grid-template-columns:minmax(104px,auto) minmax(0,1fr);gap:4px 7px}#coast-tide-diagram .ct-facts h2{font-size:.86rem}#coast-tide-diagram .ct-no{width:23px;height:23px;font-size:.76rem}#coast-tide-diagram .ct-proof-grid,#coast-tide-diagram .ct-photo-pair{display:grid;grid-template-columns:1fr;gap:12px}#coast-tide-diagram .ct-proof{margin:13px 0 0;padding:11px 0 0}}
+</style>
 </head>
 <body class="continuous-article reader-rail-pilot diagram-edition" data-reading-mode="scroll" data-article-layout>
 <header class="article-header"><a class="article-brand" href="index.html">互動知識實驗室</a><nav aria-label="圖解導覽"><span data-article-context><a class="back" href="ecosystems.html"><span aria-hidden="true">←</span>返回生態系總圖</a></span><a href="#sources" data-diagram-sources>圖片與來源</a></nav></header>
@@ -23,7 +52,7 @@
       <a href="articles.html?topic=ecology">生態</a>
     </nav><!-- article-classification:end --><span id="article-toc" aria-hidden="true" style="display:block!important;box-sizing:border-box;width:1px;height:1px!important;min-height:0!important;margin:0!important;padding:0!important;border:0!important;background:transparent!important;scroll-margin-top:16px;pointer-events:none"></span>
 <span id="coast-original" aria-hidden="true" style="display:block!important;box-sizing:border-box;width:1px;height:1px!important;min-height:0!important;margin:0!important;padding:0!important;border:0!important;background:transparent!important;scroll-margin-top:16px;pointer-events:none"></span><div class="coast-tide-diagram" id="coast-tide-diagram" aria-labelledby="coast-tide-title">
-  <p class="ct-kicker">潮間帶與淺海 · 互動剖面</p>
+  <p class="ct-kicker">生態大圖解 <span>｜岩岸・潮間帶與淺海</span></p>
   <h1 id="coast-tide-title">海水退了，岩岸生物怎麼撐過去？</h1>
   <p class="ct-lead">切換漲潮、退潮，看同一段岩岸哪些地方露出、哪些仍有水。</p>
   <div class="ct-controls" id="page=practice" role="group" aria-label="切換剖面潮水"><button type="button" data-ct-state="low" aria-pressed="true">退潮</button><button type="button" data-ct-state="high" aria-pressed="false">漲潮</button></div>
@@ -55,11 +84,18 @@
   </svg>
   <p class="ct-current" id="ct-current" aria-live="polite" aria-atomic="true"><strong id="ct-current-label">退潮：</strong><span id="ct-current-text">凸起岩面露出，凹處仍積水；近岸仍在海水中。</span></p>
   <div class="ct-facts">
-    <div><h2>岩面 · 藤壺</h2><p id="ct-barnacle">合緊殼板，減少水分散失。</p><a href="#plate-2">殼口實拍 ↗</a></div>
-    <div><h2>潮池 · 蓄水</h2><p id="ct-pool">短暫與外海分隔，水況可能改變。</p><a href="#plate-5">潮池實拍 ↗</a></div>
-    <div><h2>近岸 · 珊瑚</h2><p>通常浸在海中；長時間水溫過高仍可能白化。</p><a href="#plate-6">珊瑚證據 ↗</a></div>
+    <div><h2><span class="ct-no ct-n1">1</span> 岩面 · 藤壺</h2><p id="ct-barnacle">合緊殼板，減少水分散失。</p><a href="#plate-2">殼口實拍 ↗</a></div>
+    <div><h2><span class="ct-no ct-n2">2</span> 潮池 · 蓄水</h2><p id="ct-pool">短暫與外海分隔，水況可能改變。</p><a href="#plate-5">潮池實拍 ↗</a></div>
+    <div><h2><span class="ct-no ct-n3">3</span> 近岸 · 珊瑚</h2><p>通常浸在海中；長時間水溫過高仍可能白化。</p><a href="#plate-6">珊瑚證據 ↗</a></div>
   </div>
   <p class="ct-note">同一剖面、兩個示意狀態，不代表實測潮位、時間或存活率。原珊瑚白化照片不能單獨判定死亡或成因。<a href="#sources">資料來源</a></p>
+<section class="ct-proof" aria-label="原實拍的三種觀察線索">
+<header><p class="ct-proof-kicker">原實拍對照｜三個位置</p><h2>岩面露出、潮池保水、近岸仍有海水</h2><p>下方是不同地點、不同樣本的既有原照，不是這張示意圖的同一次採樣，也不是連續實測。</p></header>
+<div class="ct-proof-grid">
+<section class="ct-proof-group ct-proof-barnacle"><h3><span class="ct-no ct-n1">1</span> 藤壺殼口的兩種外觀</h3><div class="ct-photo-pair"><figure><img src="assets/coast-barnacles-lundy.webp" alt="蘭迪島岩面一群藤壺，中央較大的殼口兩片淺色殼板沿深色斜縫相接" loading="lazy"><figcaption><strong>殼口閉合</strong><p>沿中央殼口找兩片相接的殼板。</p><small>英國蘭迪島｜MichaelMaggs · CC BY-SA 3.0（看圖 3）</small></figcaption></figure><figure><img src="assets/coast-barnacle-patagonia.webp" alt="阿根廷水下藤壺，中央粉白色殼口的細長蔓足像羽毛般向左下展開" loading="lazy"><figcaption><strong>蔓足伸出</strong><p>從粉白色殼口往左下，認出羽毛般的蔓足。</p><small>阿根廷巴塔哥尼亞｜BravoGonzalo · CC BY-SA 4.0（看圖 4）</small></figcaption></figure></div><p class="ct-proof-caveat">兩張照片是不同地點與個體，不是同一藤壺在漲退潮間的前後紀錄。</p></section>
+<section class="ct-proof-group"><h3><span class="ct-no ct-n2">2</span> 潮池藏在低窪處</h3><figure><img src="assets/eco-shore-pools.webp" alt="基隆和平島潮間帶，岩面露出且低窪處仍有積水" loading="lazy"><figcaption><p>找仍有海水的低窪處，以及露出水面的岩面。</p><small>基隆和平島｜氏子 · CC BY-SA 4.0（看圖 5）</small></figcaption></figure></section>
+<section class="ct-proof-group"><h3><span class="ct-no ct-n3">3</span> 珊瑚白化的影像線索</h3><figure><img src="assets/card-coral-bleaching.webp" alt="Molasses Reef 部分珊瑚泛白，右下仍可見棕褐色珊瑚" loading="lazy"><figcaption><p>同一畫面對照泛白與棕褐區；單張照片不能判定死亡或成因。</p><small>2014 年美國佛羅里達群島 Molasses Reef｜Matt Kieffer · CC BY-SA 2.0（看圖 6）</small></figcaption></figure></section>
+</div></section>
 </div>
 
     <nav class="diagram-cards" id="terms" aria-label="相關知識卡">
@@ -79,7 +115,7 @@
     </nav>
     <section class="diagram-sources" id="sources" aria-labelledby="diagram-sources-title">
       <h2 id="diagram-sources-title"><span id="page=sources">圖片與資料來源</span></h2>
-      <h3>圖像出處與使用說明</h3>
+      <h3>照片與圖解出處</h3>
       <ol class="diagram-plates">
         <li id="plate-1"><div id="page=start"><a href="assets/eco-coast.webp" data-diagram-asset aria-label="放大圖片 · 墾丁小巴里島的岩灘與近岸海水">看圖 1</a><span>實拍｜墾丁小巴里島的礁岩海岸。留意露出水面的岩石，還有靠海那側已經被水覆蓋的部分。<br>
     <a data-cover-credit="魏琬臻 · CC BY-SA 4.0" href="https://commons.wikimedia.org/wiki/File:Little_Bali_Island_Coral_Reef_Beach%EF%BC%88WEI%2C_WAN-CHEN%EF%BC%89%EF%BC%8D%E5%B0%8F%E5%B7%B4%E9%87%8C%E5%B3%B6%E7%8F%8A%E7%91%9A%E7%A4%81%E5%B2%A9%E7%81%981.jpg">魏琬臻（WEI, WAN-CHEN）</a> · <a data-cover-license href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a> · 本站縮圖</span></div></li>
@@ -98,9 +134,9 @@
         <li id="plate-13"><div id="page=reef-neighbors"><a href="assets/eco-diadema-ring.jpg" data-diagram-asset aria-label="放大圖片 · 左下長黑棘中央帶橙環的是刺冠海膽，畫面另有中央偏藍的其他海膽">看圖 13</a><span>實拍｜先找左下方個體的橙色小環，再沿牠的長棘往外看。照片同時有另一種海膽 Diadema savignyi，中央的藍色紋路屬於牠。採 Flickr 縮圖。 <a href="https://www.flickr.com/photos/60477809@N03/13570579603">q.phia・原照</a> · <a href="https://creativecommons.org/licenses/by/2.0/">CC BY 2.0</a>。</span></div></li>
         <li id="plate-14"><div><a href="assets/eco-indo-pacific-sergeant.jpg" data-diagram-asset aria-label="放大圖片 · 條紋豆娘魚側身，銀白魚體有五條深色縱帶，背部偏黃">看圖 14</a><span>實拍｜從頭後往尾部數五條深色帶，再找背部的黃色。採 Flickr 縮圖。 <a href="https://www.flickr.com/photos/125265709@N08/31571158618">Rickard Zerpe・原照</a> · <a href="https://creativecommons.org/licenses/by/2.0/">CC BY 2.0</a>。</span></div></li>
       </ol>
-      <h3>原文依據</h3>
-      <div class="diagram-references">
-        <p class="source-item"><a href="https://oceanservice.noaa.gov/facts/tide-pool.html">NOAA｜潮池在低潮與高潮的環境變化</a></p><p class="source-item"><a href="https://oceanservice.noaa.gov/facts/coral_bleach.html">NOAA｜珊瑚白化與存活</a></p><p class="source-item"><a href="https://ejournal.undip.ac.id/index.php/ijms/article/view/16971">臺灣北部與南部潮池魚類調查</a></p><p class="source-item"><a href="https://doi.org/10.4319/lo.1995.40.7.1290">海雞冠野外攝食實驗</a></p><p class="source-item"><a href="https://shell.sinica.edu.tw/english/shellpic_T.php?science_no=58">中研院｜花笠螺棲地與食物</a></p><p class="source-item"><a href="https://www.oca.gov.tw/ch/home.jsp?dataserno=202212150005&amp;id=535&amp;mcustomize=ocamaritime_view.jsp&amp;parentpath=0%2C298">海洋保育署｜大野石蓴與石蓴的辨認</a></p><p class="source-item"><a href="https://www.ktnp.gov.tw/News_Video_Content.aspx?n=7D6B9BB2B62B80A5&amp;s=7DBA4B50C62C794A&amp;sms=AAB1485BCDFBB925">墾丁國家公園｜潮間帶的生物與環境</a></p><p class="source-item"><a href="https://oceanservice.noaa.gov/facts/coral_bleach.html">美國 NOAA｜珊瑚白化是什麼？</a></p><p class="source-item"><a href="https://www.taiwan.nps.gov.tw/home/zh-tw/topic/33869">臺灣國家公園｜墾丁萬里桐的潮池與珊瑚</a></p><p class="source-item"><a href="https://www.ktnp.gov.tw/cp.aspx?n=C60222ACEB170E83">墾丁國家公園｜海洋生態與珊瑚礁魚類</a></p><p class="source-item"><a href="https://liuchiu-intertidal.pthg.gov.tw/index.php?eId=103&amp;inter=ecosystem&amp;tab=2">屏東縣政府潮琉生態保育網｜刺冠海膽</a></p><p class="source-item"><a href="https://fishdb.sinica.edu.tw/taxon/382312-fishdb">臺灣魚類資料庫｜條紋豆娘魚</a></p><p class="source-item"><a href="https://mpa.oca.gov.tw/Files/Knowledge/cdc47203a5ab401184a7764e06266d15.pdf">海洋保護區知識網｜墾丁海域魚類報告附錄六</a></p><p class="source-item">教材｜《高中基礎生物（下）》6-3，頁 152–156</p><p class="source-item"><a href="https://zoolstud.sinica.edu.tw/Journals/23.2/159.pdf">中研院｜龜吼條紋豆娘魚在礁上方覓食的水下研究（原文 PDF）</a> · <a href="https://cache.eurekamag.com/research/021/193/021193191.php">同篇研究摘要</a></p>
+      <h3>主要資料依據</h3>
+      <div class="diagram-references ct-reference-list"><div class="ct-main-refs"><p class="source-item"><a href="https://oceanservice.noaa.gov/facts/tide-pool.html">NOAA｜潮池在低潮與高潮的環境變化</a></p><p class="source-item"><a href="https://oceanservice.noaa.gov/facts/coral_bleach.html">NOAA｜珊瑚白化與存活</a></p><p class="source-item"><a href="https://www.ktnp.gov.tw/News_Video_Content.aspx?n=7D6B9BB2B62B80A5&amp;s=7DBA4B50C62C794A&amp;sms=AAB1485BCDFBB925">墾丁國家公園｜潮間帶的生物與環境</a></p></div><details class="ct-source-more"><summary>查看完整資料來源</summary><div class="ct-source-list">
+        <p class="source-item"><a href="https://ejournal.undip.ac.id/index.php/ijms/article/view/16971">臺灣北部與南部潮池魚類調查</a></p><p class="source-item"><a href="https://doi.org/10.4319/lo.1995.40.7.1290">海雞冠野外攝食實驗</a></p><p class="source-item"><a href="https://shell.sinica.edu.tw/english/shellpic_T.php?science_no=58">中研院｜花笠螺棲地與食物</a></p><p class="source-item"><a href="https://www.oca.gov.tw/ch/home.jsp?dataserno=202212150005&amp;id=535&amp;mcustomize=ocamaritime_view.jsp&amp;parentpath=0%2C298">海洋保育署｜大野石蓴與石蓴的辨認</a></p><p class="source-item"><a href="https://oceanservice.noaa.gov/facts/coral_bleach.html">美國 NOAA｜珊瑚白化是什麼？</a></p><p class="source-item"><a href="https://www.taiwan.nps.gov.tw/home/zh-tw/topic/33869">臺灣國家公園｜墾丁萬里桐的潮池與珊瑚</a></p><p class="source-item"><a href="https://www.ktnp.gov.tw/cp.aspx?n=C60222ACEB170E83">墾丁國家公園｜海洋生態與珊瑚礁魚類</a></p><p class="source-item"><a href="https://liuchiu-intertidal.pthg.gov.tw/index.php?eId=103&amp;inter=ecosystem&amp;tab=2">屏東縣政府潮琉生態保育網｜刺冠海膽</a></p><p class="source-item"><a href="https://fishdb.sinica.edu.tw/taxon/382312-fishdb">臺灣魚類資料庫｜條紋豆娘魚</a></p><p class="source-item"><a href="https://mpa.oca.gov.tw/Files/Knowledge/cdc47203a5ab401184a7764e06266d15.pdf">海洋保護區知識網｜墾丁海域魚類報告附錄六</a></p><p class="source-item">教材｜《高中基礎生物（下）》6-3，頁 152–156</p><p class="source-item"><a href="https://zoolstud.sinica.edu.tw/Journals/23.2/159.pdf">中研院｜龜吼條紋豆娘魚在礁上方覓食的水下研究（原文 PDF）</a> · <a href="https://cache.eurekamag.com/research/021/193/021193191.php">同篇研究摘要</a></p>
       <p class="source-item"><a href="https://mpa.oca.gov.tw/Files/Knowledge/e7aea0f3673c467a89a0e0cee11a396a.pdf">基隆市海洋保護區｜2024 年海藻調查，表 22</a></p>
       <p class="source-item"><a href="https://www.oca.gov.tw/ch/home.jsp?dataserno=202401150019&amp;id=571&amp;mcustomize=ocamaritime_view.jsp&amp;parentpath=0,298">海洋保育署｜大棘穗軟珊瑚與近似種辨識</a></p>
         <ul><li><a href="https://www.nps.gov/articles/images/barn3_1.jpg?autorotate=false&amp;format=webp&amp;maxheight=1300&amp;maxwidth=1300" target="_blank" rel="noopener noreferrer">看美國國家公園署圖版</a></li>
@@ -108,7 +144,7 @@
         <li><a href="https://www.namr.gov.tw/filedownload?file=research%2F202211091638450.pdf&amp;filedisplay=110%E5%B9%B4%E5%85%89%E6%89%8B%E6%BB%91%E9%9D%A2%E8%9F%B9%E8%B3%87%E6%BA%90%E5%BE%A9%E8%82%B2%E5%8F%8A%E9%87%8E%E5%A4%96%E8%AA%BF%E6%9F%A5%E7%A0%94%E7%A9%B6%28%E6%88%90%E6%9E%9C%E5%A0%B1%E5%91%8A%29.pdf&amp;flag=doc" target="_blank" rel="noopener noreferrer">澎湖的光手滑面蟹研究</a></li>
         <li><a href="https://doi.org/10.1007/978-3-319-92735-0_14" target="_blank" rel="noopener noreferrer">臺灣中光層珊瑚礁研究</a></li>
         <li><a href="https://helloocean.nmmba.gov.tw/nmmba_front/SpecimenDetail.aspx?id=44222" target="_blank" rel="noopener noreferrer">海生館的館藏 NMMB-CR000104</a></li></ul>
-      </div>
+      </div></details></div>
     </section>
 <script src="coast-tide-diagram.js?v=diagram-1"></script>
   <footer class="article-footer">
