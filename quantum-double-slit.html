@@ -19,6 +19,59 @@
   <link rel="stylesheet" href="slits-editorial-board.css?v=desktop-lower-r1">
   <link rel="stylesheet" href="diagram-reader.css?v=1">
   <script src="diagram-reader.js?v=1" defer></script>
+<style id="slits-magazine-r2">
+body.slits-editorial:not(.slits-reading-open) main.article-flow>#first-hit{display:block;padding:clamp(16px,3vw,32px);border-top:5px solid #315c4f}
+.slits-editorial:not(.slits-reading-open) #first-hit .ql-kicker span{color:#42605b;font-weight:600;letter-spacing:0}
+.slits-editorial:not(.slits-reading-open) #first-hit h1{margin:.35rem 0 1.1rem;padding:0 0 .8rem;border-bottom:1px solid #b9b5a5}
+.slits-real-spread{display:grid;grid-template-columns:minmax(0,1.74fr) minmax(0,1fr);gap:0;border:1px solid #c7c6b8;background:#eff0e8;align-items:stretch}
+.slits-real-spread .ql-article-cover{padding:12px;max-width:100%;min-width:0;width:auto!important;display:block}
+.slits-real-spread .ql-article-cover a{display:block}
+.slits-real-spread .ql-article-cover img{display:block;width:100%;height:auto;aspect-ratio:2323/1358;object-fit:contain;background:#111;border:0!important}
+.slits-real-spread .ql-article-cover figcaption{font-size:.83rem;line-height:1.4;margin:7px 0 0;color:#42595a}
+.slits-real-spread .ql-article-cover figcaption a{display:inline;text-decoration:underline}
+.slits-evidence-label{display:flex;justify-content:space-between;gap:5px;color:#315c4f;font-size:.82rem;font-weight:800;margin:0 0 8px}
+.slits-evidence-label span{color:#556962;font-weight:550}
+.slits-observe-rail{border-left:1px solid #c7c6b8;padding:12px 17px 10px;min-width:0;display:flex;flex-direction:column;justify-content:center}
+.slits-observe-rail ol{list-style:none;margin:0;padding:0}
+.slits-observe-rail li{display:grid;grid-template-columns:30px minmax(0,1fr);gap:8px;padding:9px 0;border-bottom:1px solid #c7c6b8}
+.slits-observe-rail li:first-child{padding-top:0}
+.slits-observe-rail li>span{display:grid;place-items:center;width:27px;height:27px;background:#315c4f;color:#fff;border-radius:50%;font-weight:800;font-size:1rem}
+.slits-observe-rail h2{margin:0 0 2px;padding:0;border:0;font-size:1.03rem;color:#193c42;line-height:1.3}
+.slits-observe-rail li p{font-size:.86rem;line-height:1.4;margin:0;color:#40595c}
+.slits-evidence-note{font-size:.84rem;border-left:3px solid #a7442e;padding:6px 8px;margin:9px 0 0;line-height:1.4;background:#f5e9d5;color:#40595c}
+#first-hit .slits-real-text{display:grid;grid-template-columns:1fr 1fr;gap:10px 18px;margin-top:12px}
+#first-hit .slits-real-text>p{margin:0;font-size:.95rem;line-height:1.55;color:#3e5357}
+#first-hit .slits-real-text .slits-jump{display:inline-flex;grid-column:1/-1;align-items:center;justify-self:start;min-height:44px;padding:8px 11px;background:#193c42;color:#fff;border-radius:4px;text-decoration:none;font-weight:650}
+#first-hit .ql-reading-actions{margin:12px 0 0}
+.slits-board{border-top:5px solid #a7442e}
+.slits-board .slits-figure{border-top-color:#315c4f}
+.slits-board .slits-guide ol{list-style:none;counter-reset:step;margin:10px 0 12px;padding:0}
+.slits-board .slits-guide li{counter-increment:step;display:block;position:relative;padding:9px 0 9px 38px;border-bottom:1px solid #d5cdc0;margin:0}
+.slits-board .slits-guide li::before{content:counter(step,decimal-leading-zero);position:absolute;top:9px;left:0;display:grid;place-items:center;width:29px;height:29px;background:#315c4f;color:white;border-radius:50%;font-size:.78rem;font-weight:750}
+.slits-board .slits-guide li:nth-child(2)::before{background:#a7442e}.slits-board .slits-guide li:nth-child(3)::before{background:#6a6558}
+.slits-source-subheading{font-size:.93rem;color:#42605b;margin:14px 0 5px}
+@media(max-width:740px){
+ body.slits-editorial:not(.slits-reading-open) main.article-flow>#first-hit{padding:13px}
+ .slits-real-spread{display:block}
+ .slits-real-spread .ql-article-cover{padding:8px}
+ .slits-evidence-label{font-size:.77rem}
+ .slits-observe-rail{border-left:0;border-top:1px solid #c7c6b8;padding:11px;display:block}
+ .slits-observe-rail ol{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}
+ .slits-observe-rail li{display:grid;grid-template-columns:25px minmax(0,1fr);gap:6px;padding:8px 0}
+ .slits-observe-rail li:first-child{padding-top:8px}
+ .slits-observe-rail li>span{width:23px;height:23px;font-size:.87rem}
+ .slits-observe-rail h2{font-size:.92rem}
+ .slits-observe-rail li p{font-size:.82rem}
+ #first-hit .slits-real-text{display:flex;flex-direction:column;gap:10px}
+ #first-hit .slits-real-text .slits-jump{align-self:flex-start;margin:0}
+}
+@media(max-width:350px){.slits-observe-rail ol{grid-template-columns:1fr}}
+body.slits-editorial:not(.slits-reading-open) #first-hit .slits-real-spread .ql-article-cover{grid-area:1/1/2/2!important;align-self:center}
+body.slits-editorial:not(.slits-reading-open) #first-hit .slits-observe-rail{grid-area:1/2/2/3!important}
+body.slits-editorial:not(.slits-reading-open) #first-hit .slits-observe-rail h2{font-family:inherit;font-size:1.05rem;line-height:1.3;margin:0 0 3px;padding:0;border:0}
+body.slits-editorial:not(.slits-reading-open) #first-hit .slits-real-text .slits-jump{color:#fff}
+@media(max-width:740px){body.slits-editorial:not(.slits-reading-open) #first-hit .slits-observe-rail h2{font-size:.95rem}}
+</style>
 </head>
 <body class="continuous-article reader-rail-pilot slits-editorial diagram-edition" data-reading-mode="scroll" data-article-layout>
   <header class="article-header"><a class="article-brand" href="index.html">互動知識實驗室</a><nav aria-label="圖解導覽"><span data-article-context><a href="quantum-interference.html#concept-interference">回量子干涉知識圖</a></span><a href="#sources" data-diagram-sources>圖片與來源</a></nav></header>
@@ -27,21 +80,21 @@
       <a href="articles.html?topic=physics">物理</a> <span aria-hidden="true">›</span> <a href="series-quantum.html">量子力學專題</a>
     </nav><!-- article-classification:end --><span id="article-toc" aria-hidden="true" style="display:block!important;box-sizing:border-box;width:1px;height:1px!important;min-height:0!important;margin:0!important;padding:0!important;border:0!important;background:transparent!important;scroll-margin-top:16px;pointer-events:none"></span>
     <span id="slits-reading" aria-hidden="true" style="display:block!important;box-sizing:border-box;width:1px;height:1px!important;min-height:0!important;margin:0!important;padding:0!important;border:0!important;background:transparent!important;scroll-margin-top:16px;pointer-events:none"></span><section class="story-section" id="first-hit">
-      <p class="ql-kicker">量子實驗室 · 雙縫實驗</p>
+      <p class="ql-kicker">量子大圖解 <span>｜單顆落點與干涉</span></p>
       <h1 tabindex="-1">電子一顆顆抵達，為什麼最後有條紋？</h1>
-      <figure class="ql-article-cover">
+      <div class="slits-real-spread"><figure class="ql-article-cover"><p class="slits-evidence-label">原始實驗影像 <span>依 b → c → d → e 閱讀</span></p>
         <a href="assets/quantum-tonomura.jpg">
           <img srcset="assets/diagram-thumbs/quantum-tonomura.webp 1x" src="assets/quantum-tonomura.jpg" alt="外村彰團隊記錄電子落點逐步累積的四幅影像，後兩幅出現平行的干涉條紋。" width="2323" height="1358" data-article-cover="photo">
         </a>
         <figcaption>電子雙稜鏡實驗影像。<a href="https://commons.wikimedia.org/wiki/File:Double-slit_experiment_results_Tonomura_four.jpg" data-cover-credit="外村彰與 Belsazar">外村彰與 Belsazar</a> · <a href="https://creativecommons.org/licenses/by-sa/3.0/" data-cover-license>CC BY-SA 3.0</a></figcaption>
-      </figure>
-      <a class="slits-jump" href="#slits-board-title">先猜暗紋怎麼出現 ↓</a>
+      </figure><aside class="slits-observe-rail" aria-label="原影像四階段導讀"><ol><li><span>b</span><div><h2>起初的落點</h2><p>可看到零散、分立的點，還看不出條紋。</p></div></li><li><span>c</span><div><h2>更多電子抵達</h2><p>落點逐漸累積，分布慢慢浮現。</p></div></li><li><span>d</span><div><h2>密集區開始成帶</h2><p>相鄰區域疏密不同，明暗帶逐漸可辨。</p></div></li><li><span>e</span><div><h2>干涉條紋形成</h2><p>累積更多落點後，平行條紋清楚浮現。</p></div></li></ol><p class="slits-evidence-note">這四幅是電子雙稜鏡實拍，不是本站理想雙縫模型的模擬輸出。</p></aside></div>
+      <div class="slits-real-text"><a class="slits-jump" href="#slits-board-title">先猜暗紋怎麼出現 ↓</a>
       <p>在電子雙縫實驗裡，每次偵測會在螢幕上留下一個局部落點。把電子一顆顆送出，第一個點看不出圖樣。你猜，累積很多個點之後，哪些位置會特別密集？</p>
       <p>圖中是外村彰團隊用電子雙稜鏡取得的實驗影像。看前後幾格，零散的落點逐漸聚成明暗條紋。本站模擬用理想雙縫模型，讓你切換狹縫和路徑標記，練習比較落點分布。</p>
-      <div class="ql-reading-actions"><a href="quantum.html#experiment" data-article-experiment>回模擬看單顆落點</a><a class="ql-primary" href="#compare" rel="next">比較振幅方向</a></div>
+      </div><div class="ql-reading-actions"><a href="quantum.html#experiment" data-article-experiment>回模擬看單顆落點</a><a class="ql-primary" href="#compare" rel="next">比較振幅方向</a></div>
     </section>
     <div class="slits-board" aria-labelledby="slits-board-title" id="compare">
-      <p class="slits-eyebrow">看懂暗紋 · 理想模型的定性示意</p>
+      <p class="slits-eyebrow">理想模型｜從影像追問暗紋成因</p>
       <h2 id="slits-board-title">不是先把兩條路的機率相加</h2>
       <p>在同一個偵測區域，兩條不可區分的路徑要先合成振幅，再由合成振幅的大小平方算機率。</p>
       <div class="slits-grid">
@@ -60,7 +113,7 @@
           <p class="slits-note">箭頭只是振幅大小與相位的示意，不是電子飛行方向，也不是測得的條紋。</p>
         </div>
         <div class="slits-guide">
-          <p class="slits-eyebrow">把示意連回實驗</p>
+          <p class="slits-eyebrow">三種條件｜比較同一偵測區域</p>
           <ol>
             <li><strong>只開一條縫</strong><br>某個位置原本仍有可能偵測到電子。</li>
             <li><strong>兩條路不可區分</strong><br>振幅可能相消，讓暗帶的落點特別少。</li>
@@ -80,14 +133,14 @@
     </nav>
     <section class="diagram-sources" id="sources" aria-labelledby="diagram-sources-title">
       <h2 id="diagram-sources-title">圖片與資料來源</h2>
-      <h3>原文依據</h3>
+      <h3>主要資料依據</h3>
       <div class="diagram-references">
         <ul>
           <li><a href="https://doi.org/10.1119/1.16104">Tonomura 等人 · Demonstration of single-electron buildup of an interference pattern</a></li>
           <li><a href="https://www.hitachi.com/rd/research/materials/quantum/doubleslit/">Hitachi · 電子雙稜鏡裝置與落點影像</a></li>
           <li><a href="https://www.feynmanlectures.caltech.edu/I_37.html">The Feynman Lectures on Physics · Quantum Behavior</a></li>
         </ul>
-        <ul id="measured-photon-buildup"><li><a href="https://re.public.polimi.it/bitstream/11311/965027/1/2014%20-%20Kolenderski%20-%20Time-resolved%20double-slit%20interference%20pattern%20measurement%20with%20entangled%20photons.pdf#page=3" target="_blank" rel="noopener noreferrer">原論文 PDF 第 3 頁，圖 2</a></li>
+        <h4 class="slits-source-subheading">延伸實測｜光子累積（另一項實驗）</h4><ul id="measured-photon-buildup"><li><a href="https://re.public.polimi.it/bitstream/11311/965027/1/2014%20-%20Kolenderski%20-%20Time-resolved%20double-slit%20interference%20pattern%20measurement%20with%20entangled%20photons.pdf#page=3" target="_blank" rel="noopener noreferrer">原論文 PDF 第 3 頁，圖 2</a></li>
         <li><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC4001097/#F2" target="_blank" rel="noopener noreferrer">Kolenderski 等，Scientific Reports 4, 4685 (2014)，圖 2</a></li>
         <li><a href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noopener noreferrer">CC BY 3.0</a></li></ul>
       </div>
