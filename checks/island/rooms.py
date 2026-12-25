@@ -1,5 +1,7 @@
 """Walk through each plaza door and return, including retained exhibit state."""
 import argparse
+import json
+from contextlib import nullcontext
 import os
 import shutil
 from pathlib import Path
@@ -39,17 +41,20 @@ def test_lab(page,snap):
     push(page,'#close-exhibit')
     assert count==page.locator('#lab-count').inner_text()
     assert page.locator('[data-slit-mode="double"]').get_attribute('aria-pressed')=='true'
+    snap('hits-restored')
     push(page,'#lab-exit')
     return count
 
 
-def test_museum(page):
+def test_museum(page,snap=None):
     push(page,'#near-action')
     page.locator('.ribbon-trace-action').wait_for()
     assert '迴帶' in page.locator('#exhibit-title').inner_text()
     for text in ('相對側','回到起點'):
         push(page,'.ribbon-trace-action')
         page.wait_for_function("t=>document.querySelector('.ribbon-trace-status').innerText.includes(t)",arg=text)
+    if snap:
+        snap('return-edge')
     page.locator('#exhibit-body details summary').first.click()
     assert page.locator('#exhibit-body details[open] p').first.is_visible()
     push(page,'#close-exhibit')
@@ -66,6 +71,7 @@ def test_art(page,snap):
     page.keyboard.press('ArrowLeft')
     assert slider.input_value()=='2'
     assert page.locator('#city-shadow-measurement').inner_text()=='3 格'
+    snap('shadow-reading')
     push(page,'#close-exhibit')
     snap('large')
     assert before!=page.locator('#world').screenshot()
@@ -73,9 +79,15 @@ def test_art(page,snap):
 
 def tour(browser,url,width,dest,software=False):
     errors=[]
-    page=new_page(browser,url,width,errors,2 if width==390 and not software else 1,INSTRUMENT)
+    height={320:568,390:844}.get(width,900)
+    page=new_page(browser,url,width,errors,2 if width==390 and not software else 1,INSTRUMENT,height=height)
+    page.set_default_timeout(65000)
     page.locator('#viewer').scroll_into_view_if_needed()
-    snap=lambda name:capture(page,dest,f'{width}-{name}')
+    record=dict(url=page.url,source=page.locator('#island-version').get_attribute('href'),width=width,height=height,
+                software=software,touch=width<600,physical=False,browser=browser.version,steps=[],errors=errors)
+    def snap(name):
+        capture(page,dest,f'{width}-{name}')
+        record['steps'].append(dict(view=name,at=pose(page),location=page.locator('#location').inner_text()))
     visible_controls(page)
     snap('plaza')
     assert not any('campus-room.js' in r['url'] for r in resources(page))
@@ -93,8 +105,9 @@ def tour(browser,url,width,dest,software=False):
         snap(id)
         if id=='physics':
             count=test_lab(page,snap)
+            record['hits']=count
         elif id=='museum':
-            test_museum(page)
+            test_museum(page,snap)
         else:
             test_art(page,snap)
         assert here==pose(page)
@@ -130,6 +143,9 @@ def tour(browser,url,width,dest,software=False):
     assert peak<=24*1024**2
     assert not errors,errors
     print('OK',width,'three rooms share one lazy import, peak bytes',peak,'software',software,flush=True)
+    if dest:
+        record.update(passed=True,peak=peak,marks=visits)
+        (dest/f'{width}-rooms.json').write_text(json.dumps(record,ensure_ascii=False,indent=2))
     page.close()
 
 
@@ -255,7 +271,7 @@ def flat(browser,url,width,dest=None):
     errors=[]
     page.on('pageerror',lambda e:errors.append(str(e)))
     page.on('response',lambda r:errors.append(r.url) if r.status>=400 else None)
-    page.route('**/city/walk.js*',lambda request:request.abort())
+    page.route('**/city/{walk,walk.min}.js*',lambda request:request.abort())
     page.goto(url)
     page.wait_for_function("document.querySelector('.city-title > p').textContent.includes('開啟地圖直達')")
     home=page.locator('#view-poster')
@@ -296,6 +312,7 @@ if __name__=='__main__':
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--width',type=int,default=390)
     parser.add_argument('--captures',type=Path)
+    parser.add_argument('--url')
     parser.add_argument('--software',action='store_true')
     parser.add_argument('--recovery',action='store_true')
     parser.add_argument('--links',action='store_true')
@@ -305,7 +322,7 @@ if __name__=='__main__':
     flags=['--use-angle=swiftshader','--enable-unsafe-swiftshader','--disable-dev-shm-usage']
     if args.software:
         flags.append('--disable-webgl')
-    with server() as base,sync_playwright() as driver:
+    with (nullcontext(args.url) if args.url else server()) as base,sync_playwright() as driver:
         with driver.chromium.launch(executable_path=os.getenv('CHROMIUM') or shutil.which('chromium'),args=flags) as b:
             if args.flat:
                 flat(b,base,args.width,args.captures)

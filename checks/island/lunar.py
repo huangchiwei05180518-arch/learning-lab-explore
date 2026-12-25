@@ -346,7 +346,7 @@ def fallback(b,url,w,dest,*cases):
                 p.route('**/flight/lunar.min.'+ext+'*',block,times=1)
             if case=='late':p.route('**/flight/lunar.min.js*',lambda r:pending.append(r),times=1)
             if case=='texture':p.route('**/orbit/moon.webp',block)
-            if case=='flat':p.route('**/city/walk.js*',block)
+            if case=='flat':p.route('**/city/{walk,walk.min}.js*',block)
             p.goto(url+'?place=spaceport',wait_until='domcontentloaded')
             if case=='flat':
                 q('#city-place-action').wait_for()

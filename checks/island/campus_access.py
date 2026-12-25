@@ -67,7 +67,7 @@ def flat(browser, url, width, dest):
     errors=[]
     p.on('pageerror',lambda e:errors.append(str(e)))
     p.on('response',lambda r:errors.append(r.url) if r.status>=400 else None)
-    p.route('**/city/walk.js*', lambda route:route.abort())
+    p.route('**/city/{walk,walk.min}.js*', lambda route:route.abort())
     p.goto(url)
     p.wait_for_function("document.querySelector('.city-title > p').textContent.includes('開啟地圖直達')")
     try:

@@ -15,7 +15,7 @@ def simulate(b,url,w,dest):
     p=b.new_page(viewport=dict(width=w,height=844 if w==390 else 568 if w==320 else 900),
          is_mobile=w<600,has_touch=w<600,locale='zh-TW')
     p.on('pageerror',lambda e:failures.append(str(e)))
-    p.route('**/city/walk.js*',lambda r:r.abort())
+    p.route('**/city/{walk,walk.min}.js*',lambda r:r.abort())
     try:
         p.goto(url+'?place=spaceport',wait_until='domcontentloaded')
         p.locator('#city-place-action').wait_for()

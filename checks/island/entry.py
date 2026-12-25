@@ -32,7 +32,7 @@ def delayed_walk(browser,url,width,dpr):
                           is_mobile=width<600,has_touch=width<600,locale='zh-TW')
     pending=[]
     page.add_init_script(PROBE)
-    page.route('**/city/walk.js*',lambda r:pending.append(r))
+    page.route('**/city/{walk,walk.min}.js*',lambda r:pending.append(r))
     page.goto(url,wait_until='domcontentloaded')
     pins=page.locator('#markers .pin, #city-map-toggle')
     pins.first.wait_for()

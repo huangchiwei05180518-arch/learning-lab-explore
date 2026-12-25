@@ -848,7 +848,7 @@ def fallback(b,url,w,dest):
             elif case in ('module','style'):
                 p.route('**/orrery/table.min.'+('js' if case=='module' else 'css')+'*',block,times=1)
             elif case=='ground':p.route('**/sky-ground.min.js*',block,times=1)
-            elif case=='flat':p.route('**/city/walk.js*',block)
+            elif case=='flat':p.route('**/city/{walk,walk.min}.js*',block)
             elif case=='motion':p.emulate_media(reduced_motion='reduce')
             elif case=='texture':p.route('**/orbit/rings.webp',block)
             elif case in ['cpu','lost']:
@@ -1082,7 +1082,7 @@ def preview(b,url,w,dest):
         else:
             p=make_page(b,w,errors)
             p.set_viewport_size(dict(width=w,height=h))
-            p.route('**/city/walk.js*',lambda r:waiting.append(r))
+            p.route('**/city/{walk,walk.min}.js*',lambda r:waiting.append(r))
         q=p.locator
         try:
             p.goto(path,wait_until='domcontentloaded')

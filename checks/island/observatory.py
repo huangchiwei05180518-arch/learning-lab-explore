@@ -573,7 +573,7 @@ def fallback(browser,url,width,dest):
                     HTMLCanvasElement.prototype.getContext=function(type,...args){
                       return type.includes('webgl')?null:get.call(this,type,...args)}""")
             elif case=='flat':
-                p.route('**/city/walk.js*',lambda r:r.abort())
+                p.route('**/city/{walk,walk.min}.js*',lambda r:r.abort())
                 p.route('**/hyg-v41-bright.bin',lambda r:r.abort())
             elif case=='catalogue':
                 p.route('**/hyg-v41-*',lambda r:r.abort())

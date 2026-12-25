@@ -1,0 +1,20 @@
+# 三座廣場入口
+
+在[知識島嶼](../../knowledge-city.html)選擇「開始漫步」，從前方的物理實驗樓進門。出館後沿廣場往東，依序可到美術館與博物館。「地圖 → 顯示設定 → 收起建築標示」可看沒有招牌的街景。室外只有入口和簡短前廳，展項在原本各自的室內。行走穿過門檻與直接點選沿用同一套進出館機制。
+
+## 參照與改作
+
+| 地點 | 設計參照 | 島上的取捨 |
+| --- | --- | --- |
+| 物理實驗樓 | [CERN 科學與創新球館](https://visit.cern/globe)使用五種木材。 | 取木構包覆曲面的做法，以半球形青綠罩和淺色肋條標出入口。金屬排氣筒、管線和前廳原子圖案依島上用途設計。 |
+| 美術館 | [巴黎路易威登基金會建築](https://www.fondationlouisvuitton.fr/en/fondation/the-building)以曲面玻璃分成十二片帆。 | 以五道彩色曲面及三角玻璃門屏呈現光線與色彩。街景試燈只加強入口辨識，館內投影實驗仍使用原來的光學模型。 |
+| 博物館 | [大英博物館建築說明](https://www.britishmuseum.org/about-us/british-museum-story/architecture)提及古希臘風格柱列、三角山牆與階梯。 | 兩對柱子勾勒門洞，階座留在兩側，中央保持平坦。山牆扇形浮雕、背面石花窗紋樣與內部《迴帶》展示屬島上設計。 |
+
+以上三處為原創、縮尺的教學入口。參照資料查閱於 2026 年 12 月 25 日。側牆、屋頂、背面與室內均為設計示意，沒有沿用參照網站的照片或模型。
+
+## 修改與驗收
+
+- `city/places.js` 的 `doors` 保存 ID、占地、位置、朝向、門寬和出館落點。碰撞與室內切換沿用這筆資料。`buildPavilion` 使用同一筆位置和朝向，牆面細部、造型高度和色票是局部設計值。招牌沿用 `city/landmarks.js` 裡的相對掛點。
+- 每館的外殼、玻璃與試燈各為一個網格。材質與街區共用，無外掛圖片、GLB 或光源貼圖。前廳只保留可從街上看到的展示意象。走進去才載入原有的室內和教具。屋頂保留飛越間隙，沒有新增屋頂降落區。
+- 執行 `node checks/island/street-assets.mjs` 產生發布模組。若需要更新總覽圖，先改好 importmap，再執行 `python checks/island/plaza_poster.py city/campus.webp`。圖檔由島上實際的 WebGL 畫布直接產生。這個命令只用於重製靜態圖。
+- `node checks/island/pavilions.mjs` 檢查兩種擺位、透視、門口與限高。`node checks/island/rooms.mjs` 檢查室內外隔離。`python checks/island/rooms.py --width 390 --captures /tmp/plaza` 用網站入口操作實驗、回到原狀、走出再進門。可改 320 或 1280，另加 `--street` 沿街步行，或 `--flat` 模擬 3D 模組下載失敗。正式站需另傳 `--url https://huangchiwei05180518-arch.github.io/learning-lab-explore/knowledge-city.html`。

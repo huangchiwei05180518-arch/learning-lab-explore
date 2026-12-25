@@ -57,7 +57,7 @@ def sample(b,site,w,dest,place,do_more=False):
 def fallback(b,site,dest):
     assert site.startswith('http://127.0.0.1:')
     p=b.new_page(viewport={'width':390,'height':844},locale='zh-TW',is_mobile=True,has_touch=True)
-    p.route('**/city/walk.js*',lambda r:r.abort())
+    p.route('**/city/{walk,walk.min}.js*',lambda r:r.abort())
     for place in ['spaceport','observatory']:
         p.goto(site+'?place='+place,wait_until='networkidle')
         poster=p.locator('#view-poster')

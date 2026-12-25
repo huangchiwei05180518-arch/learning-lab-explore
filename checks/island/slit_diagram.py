@@ -27,7 +27,7 @@ def verify(browser,site,out,width,entry,fault):
     root=p
     try:
         if entry=='flat':
-            p.route('**/city/walk.js*',lambda r:r.abort())
+            p.route('**/city/{walk,walk.min}.js*',lambda r:r.abort())
             p.goto(site+'?exhibit=double-slit',wait_until='domcontentloaded')
             p.locator('#exhibit[open]').wait_for()
             assert '3D 未載入' in p.locator('#exhibit-title').inner_text()

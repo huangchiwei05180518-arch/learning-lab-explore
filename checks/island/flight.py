@@ -722,7 +722,7 @@ def fallback(b,url,w,dest,cases=None):
         q=p.locator
         try:
             if case=='flat':
-                p.route('**/city/walk.js*',lambda r:r.abort())
+                p.route('**/city/{walk,walk.min}.js*',lambda r:r.abort())
             elif case=='software':
                 p.add_init_script("""const get=HTMLCanvasElement.prototype.getContext;
                     HTMLCanvasElement.prototype.getContext=function(type,...args){

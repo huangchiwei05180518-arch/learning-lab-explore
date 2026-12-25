@@ -84,7 +84,7 @@ def run(browser,url,w,out,trip,delay,studies):
         assert not first['menu'] and not first['large'] and p.locator(FPS).is_hidden()
         if delay:
             pending=[]
-            p.route('**/city/walk.js*',lambda route:pending.append(route))
+            p.route('**/city/{walk,walk.min}.js*',lambda route:pending.append(route))
             p.reload(wait_until='domcontentloaded')
             p.locator('#island-startup b:has-text("準備建築與街道")').wait_for()
             p.wait_for_function('document.querySelector("#island-stops a")')
