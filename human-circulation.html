@@ -70,7 +70,76 @@
   </script>
   <link rel="stylesheet" href="diagram-reader.css?v=1">
   <script src="diagram-reader.js?v=1" defer></script>
-</head>
+
+<style id="circulation-magazine-r2">
+body.mag-circulation #circulation-diagram{--circ-r2-paper:#f5efe2;--circ-r2-ink:#193c42;--circ-r2-blue:#3c7c99;--circ-r2-red:#ab563e}
+body.mag-circulation #circulation-diagram .hero{border-top:8px solid #193c42;border-bottom:1px solid #9eb0a5;padding-top:12px;padding-bottom:12px;margin:0 0 12px}
+body.mag-circulation #circulation-diagram .hero h1{font-size:clamp(2rem,5vw,3.65rem);font-weight:900;line-height:1.1}
+body.mag-circulation #circulation-diagram .hero .eyeline{font-weight:900;letter-spacing:.1em;color:#a33e2c}
+body.mag-circulation #circulation-diagram .hero>p:last-child{font-weight:650;line-height:1.45}
+body.mag-circulation #circulation-diagram .mag-spread{align-items:start}
+body.mag-circulation #circulation-diagram .feature{border-radius:0;align-self:start}
+body.mag-circulation #circulation-diagram .guide{gap:8px}
+body.mag-circulation #circulation-diagram .guide-label{border-top:5px solid #285b65;padding-top:7px;font-weight:850}
+body.mag-circulation #circulation-diagram .circ-r2-route{list-style:none;padding:0;margin:0;display:grid;gap:2px;min-width:0}
+body.mag-circulation #circulation-diagram .circ-r2-route li{display:flex;gap:8px;align-items:flex-start;padding:5px 0 5px 6px;margin:0;border-bottom:1px solid #c6cec0;border-left:4px solid #3c7c99;line-height:1.35}
+body.mag-circulation #circulation-diagram .circ-r2-route li:nth-child(3){border-left-color:#567e78}
+body.mag-circulation #circulation-diagram .circ-r2-route li:nth-child(4){border-left-color:#ab563e}
+body.mag-circulation #circulation-diagram .circ-r2-route b{display:grid;place-items:center;width:27px;min-width:27px;height:27px;border:2px solid #607d85;border-radius:50%;background:#183b4a;color:#f6d68a;font-size:16px;line-height:1;font-weight:900}
+body.mag-circulation #circulation-diagram .circ-r2-route strong{display:block;font-size:1rem;font-weight:850;color:#193c42}
+body.mag-circulation #circulation-diagram .circ-r2-route span{display:block;font-size:.87rem;color:#3e5350;line-height:1.4}
+body.mag-circulation #circulation-diagram .guide .steps button{min-height:44px;border-radius:0}
+body.mag-circulation #circulation-diagram .guide .controls button{min-height:44px;border-radius:0}
+body.mag-circulation #circulation-diagram .guide .explain{border-radius:0}
+body.mag-circulation #circulation-diagram .mini-lesson{border-top:3px solid #ab563e;margin:4px 0 0;padding-top:8px}
+body.mag-circulation #circulation-diagram .circ-r2-pulmonary{margin:6px 0 0;padding:0;min-width:0}
+body.mag-circulation #circulation-diagram .circ-r2-pulmonary img{display:block;width:100%;height:auto;max-height:185px;object-fit:contain;background:#e7ede7;border:0}
+body.mag-circulation #circulation-diagram .circ-r2-pulmonary figcaption{font-size:.81rem;line-height:1.4;color:#4b6661;margin:4px 0 0}
+body.mag-circulation #circulation-diagram .circ-r2-bottom{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(0,1fr);gap:18px;align-items:start;border-top:2px solid #193c42;padding:10px 0 0;margin:14px 0 0}
+body.mag-circulation #circulation-diagram .circ-r2-bottom>.evidence{margin:0;padding:0;background:none;border:0;grid-template-columns:minmax(108px,29%) minmax(0,1fr);align-items:center;gap:12px}
+body.mag-circulation #circulation-diagram .circ-r2-bottom .mag-photo{border-radius:0}
+body.mag-circulation #circulation-diagram .circ-r2-bottom .mag-photo img{border-radius:0}
+body.mag-circulation #circulation-diagram .circ-r2-bottom .evidence strong{font-size:1.12rem;color:#193c42}
+body.mag-circulation #circulation-diagram .circ-r2-bottom>.mag-links{padding:0;margin:0;display:grid;grid-template-columns:minmax(0,1fr);gap:0;border:0}
+body.mag-circulation #circulation-diagram .circ-r2-bottom>.mag-links strong{font-size:1.06rem;color:#193c42;padding:0 0 6px}
+body.mag-circulation #circulation-diagram .circ-r2-bottom>.mag-links a{display:flex;align-items:center;min-height:44px;border-top:1px solid #c4cbbf;color:#235b66}
+@media(max-width:760px){
+body.mag-circulation #circulation-diagram .hero{border-top:6px solid #193c42;padding-top:7px;padding-bottom:10px}
+body.mag-circulation #circulation-diagram .hero h1{font-size:clamp(1.85rem,7vw,2.45rem)}
+body.mag-circulation #circulation-diagram .feature{order:0!important}
+body.mag-circulation #circulation-diagram .guide-label{order:1!important}
+body.mag-circulation #circulation-diagram .circ-r2-route{order:2!important}
+body.mag-circulation #circulation-diagram .guide>.steps{order:3!important}
+body.mag-circulation #circulation-diagram .guide>.explain{order:4!important}
+body.mag-circulation #circulation-diagram .guide>.controls{order:5!important}
+body.mag-circulation #circulation-diagram .guide>.check{order:6!important}
+body.mag-circulation #circulation-diagram .guide>.mini-lesson{order:7!important}
+body.mag-circulation #circulation-diagram .circ-r2-route b{width:25px;min-width:25px;height:25px;font-size:15px}
+body.mag-circulation #circulation-diagram .circ-r2-route strong{font-size:.98rem}
+body.mag-circulation #circulation-diagram .circ-r2-route span{font-size:.88rem}
+body.mag-circulation #circulation-diagram .circ-r2-pulmonary img{max-height:none}
+body.mag-circulation #circulation-diagram .circ-r2-bottom{grid-template-columns:minmax(0,1fr);gap:10px}
+body.mag-circulation #circulation-diagram .circ-r2-bottom>.evidence{grid-template-columns:minmax(100px,36%) minmax(0,1fr)}
+body.mag-circulation #circulation-diagram .circ-r2-bottom>.mag-links{grid-template-columns:1fr 1fr;gap:0 8px}
+body.mag-circulation #circulation-diagram .circ-r2-bottom>.mag-links strong{grid-column:1/-1}
+body.mag-circulation #circulation-diagram .circ-r2-bottom>.mag-links a:last-child{grid-column:1/-1}
+}
+</style><style id="circulation-magazine-r2-mobile-order">
+body.mag-circulation #circulation-diagram .circ-r2-bottom>.evidence{order:0!important}
+body.mag-circulation #circulation-diagram .circ-r2-bottom>.mag-links{order:1!important}
+@media(max-width:760px){
+body.mag-circulation #circulation-diagram .mag-spread{align-items:stretch!important}
+body.mag-circulation #circulation-diagram .feature{align-self:stretch!important}
+body.mag-circulation #circulation-diagram .guide>.steps,body.mag-circulation #circulation-diagram .guide>.controls,body.mag-circulation #circulation-diagram .guide>.check{width:100%!important}
+}
+</style><style id="circulation-magazine-r2-control-proximity">
+@media(max-width:760px){
+body.mag-circulation #circulation-diagram .guide>.steps{order:2!important}
+body.mag-circulation #circulation-diagram .guide>.explain{order:3!important}
+body.mag-circulation #circulation-diagram .guide>.controls{order:4!important}
+body.mag-circulation #circulation-diagram .circ-r2-route{order:5!important}
+}
+</style></head>
 <body class="continuous-article mag-circulation diagram-edition" data-reading-mode="scroll" data-article-layout>
   <header class="article-header"><a class="article-brand" href="index.html">互動知識實驗室</a><nav aria-label="圖解導覽"><span data-article-context><a class="back" data-body-return href="human-body.html?system=circulation">回到人體總圖</a></span><a href="#sources" data-diagram-sources>圖片與來源</a></nav></header>
   <main class="article-flow human-story mag-page" id="diagram">
@@ -137,7 +206,7 @@
  <circle cx="118" cy="327" r="11" class="badge"/><text x="118" y="331" text-anchor="middle" class="node-num">1</text>
 </g>
 <text x="180" y="450" text-anchor="middle" class="node-sub">示意圖・非人體比例</text>
-</svg><p class="note">血液持續循環，沒有固定第一站。顏色只代表相對含氧量，並非血液真實顏色。</p></div><aside class="guide" aria-label="圖解導覽與觀察"><h2 class="guide-label">選一站，追蹤血流</h2><div class="steps" id="two-pumps" role="group" aria-label="選擇循環步驟"><button data-step="0">1 組織</button><button data-step="1">2 右心</button><button data-step="2">3 肺</button><button data-step="3">4 左心</button></div><div class="explain" id="reading" aria-live="polite" aria-atomic="true"><div class="eyebrow" id="step-label">03 / 04 · 肺</div><p id="step-text">肺泡周圍的微血管發生氣體交換：氧氣進入血液，二氧化碳進入肺泡並呼出。血液沿肺靜脈回左心。</p></div><div class="controls" role="group" aria-label="循環導覽控制"><button id="prev">← 上一步</button><button id="play" class="play" aria-pressed="false">▶ 自動導覽</button><button id="next">下一步 →</button></div><details class="check" id="check"><summary>想一想：肺動脈的血含氧量較高還是較低？</summary><div class="choice"><button type="button" data-answer="high">較高</button><button type="button" data-answer="low">較低</button></div><p id="feedback" role="status">選一個答案。</p></details><section class="mini-lesson" id="arteries-veins"><h2>02｜兩條迴路，命名看方向</h2><p><span class="callout">動脈</span> 送血離開心臟；<span class="callout">靜脈</span> 帶血返回心臟。肺動脈送含氧較低的血往肺，肺靜脈把含氧較高的血帶回左心。</p></section><section class="evidence" aria-label="原顯微照片"><div class="mag-photo"><img id="sem-photo" srcset="assets/diagram-thumbs/red-blood-cells.webp 1x" src="assets/human/red-blood-cells.webp" width="1020" height="850" alt="掃描電子顯微鏡下的紅血球，每個血球呈扁圓盤，中央較凹。"><p class="mag-photo-status" hidden role="status">照片暫無法載入，可查看原照。</p></div><div class="evidence-caption"><strong>03｜真實影像：紅血球</strong>紅血球裡的血紅素會攜帶氧氣。<span id="mag-sem-caption">這張顯微照片展示其形態，不是含氧量測量。</span><span class="credit"><a href="https://commons.wikimedia.org/wiki/File:Red_blood_cells_(2).jpg">Scootdive・原圖</a> · <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a> · 原站縮圖，未另裁切。</span></div></section><nav class="mag-links" aria-label="延伸閱讀"><strong>04｜繼續探索</strong><a data-body-return href="human-body.html?system=circulation">人體總圖 →</a><a href="#sources" data-circulation-open>資料來源</a><a href="#terms" data-circulation-open>看相關知識卡 →</a></nav></aside></div></div>
+</svg><p class="note">血液持續循環，沒有固定第一站。顏色只代表相對含氧量，並非血液真實顏色。</p></div><aside class="guide" aria-label="圖解導覽與觀察"><h2 class="guide-label">選一站，追蹤血流</h2><ol class="circ-r2-route" aria-label="四站血流方向"><li><b>1</b><div><strong>組織 → 右心</strong><span>組織利用氧，含氧較低的血經體靜脈回右心。</span></div></li><li><b>2</b><div><strong>右心 → 肺</strong><span>含氧較低的血由肺動脈送往肺。</span></div></li><li><b>3</b><div><strong>肺 → 左心</strong><span>氧進血液，二氧化碳進肺泡；血經肺靜脈回左心。</span></div></li><li><b>4</b><div><strong>左心 → 組織</strong><span>含氧較高的血經體動脈送往全身組織。</span></div></li></ol><div class="steps" id="two-pumps" role="group" aria-label="選擇循環步驟"><button data-step="0">1 組織</button><button data-step="1">2 右心</button><button data-step="2">3 肺</button><button data-step="3">4 左心</button></div><div class="explain" id="reading" aria-live="polite" aria-atomic="true"><div class="eyebrow" id="step-label">03 / 04 · 肺</div><p id="step-text">肺泡周圍的微血管發生氣體交換：氧氣進入血液，二氧化碳進入肺泡並呼出。血液沿肺靜脈回左心。</p></div><div class="controls" role="group" aria-label="循環導覽控制"><button id="prev">← 上一步</button><button id="play" class="play" aria-pressed="false">▶ 自動導覽</button><button id="next">下一步 →</button></div><details class="check" id="check"><summary>想一想：肺動脈的血含氧量較高還是較低？</summary><div class="choice"><button type="button" data-answer="high">較高</button><button type="button" data-answer="low">較低</button></div><p id="feedback" role="status">選一個答案。</p></details><section class="mini-lesson" id="arteries-veins"><h2>02｜兩條迴路，命名看方向</h2><p><span class="callout">動脈</span> 送血離開心臟；<span class="callout">靜脈</span> 帶血返回心臟。肺動脈送含氧較低的血往肺，肺靜脈把含氧較高的血帶回左心。</p><figure class="circ-r2-pulmonary"><img src="assets/human/card-pulmonary.webp" width="840" height="480" loading="lazy" alt="肺循環方向從右心經肺動脈到肺，再沿肺靜脈回到左心。"><figcaption>原圖｜肺循環方向（下方「看圖 2」是同一份圖像）。</figcaption></figure></section></aside></div><div class="circ-r2-bottom"><section class="evidence" aria-label="原顯微照片"><div class="mag-photo"><img id="sem-photo" srcset="assets/diagram-thumbs/red-blood-cells.webp 1x" src="assets/human/red-blood-cells.webp" width="1020" height="850" alt="掃描電子顯微鏡下的紅血球，每個血球呈扁圓盤，中央較凹。"><p class="mag-photo-status" hidden role="status">照片暫無法載入，可查看原照。</p></div><div class="evidence-caption"><strong>03｜真實影像：紅血球</strong>紅血球裡的血紅素會攜帶氧氣。<span id="mag-sem-caption">這張顯微照片展示其形態，不是含氧量測量。</span><span class="credit"><a href="https://commons.wikimedia.org/wiki/File:Red_blood_cells_(2).jpg">Scootdive・原圖</a> · <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a> · 原站縮圖，未另裁切。</span></div></section><nav class="mag-links" aria-label="延伸閱讀"><strong>04｜繼續探索</strong><a data-body-return href="human-body.html?system=circulation">人體總圖 →</a><a href="#sources" data-circulation-open>資料來源</a><a href="#terms" data-circulation-open>看相關知識卡 →</a></nav></div></div>
 
     <nav class="diagram-cards" id="terms" aria-label="相關知識卡">
       <h2>相關知識卡</h2>
@@ -151,7 +220,7 @@
         <li id="plate-1"><div id="start"><a href="assets/human/red-blood-cells.webp" data-diagram-asset aria-label="放大圖片 · 掃描電子顯微鏡下的紅血球，每個血球呈扁圓盤，中央較凹。">看圖 1</a><span>掃描電子顯微照片。紅血球裡的血紅素會攜帶氧氣。<br><a href="https://commons.wikimedia.org/wiki/File:Red_blood_cells_(2).jpg" data-cover-credit="Scootdive · CC BY-SA 3.0">Scootdive／原圖</a> · <a href="https://creativecommons.org/licenses/by-sa/3.0/" data-cover-license>CC BY-SA 3.0</a> · 本站縮圖</span></div></li>
         <li id="plate-2"><div id="lung-exchange"><a href="assets/human/card-pulmonary.webp" data-diagram-asset aria-label="放大圖片 · 肺循環方向從右心經肺動脈到肺，再沿肺靜脈回到左心。">看圖 2</a><span>沿著箭頭看，血離開右心，經過肺，再由左心接收。這段稱為<a href="eco-cards.html#pulmonary-circuit" data-term-anchor="pulmonary-circuit-1">肺循環</a>。</span></div></li>
       </ol>
-      <h3>原文依據</h3>
+      <h3>資料依據</h3>
       <div class="diagram-references">
         <ul class="source-list">
             <li><a href="https://www.nhlbi.nih.gov/health/heart/blood-flow">NHLBI｜How Blood Flows through the Heart</a></li>
