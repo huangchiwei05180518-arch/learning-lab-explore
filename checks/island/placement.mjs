@@ -53,7 +53,7 @@ const edits={
     ['[1.481,-4.898,2.457,.662]','[1.409,-4.843,2.457,.662]']
   ],
   'airport-landside.js':[
-    ['[-39.986,.097,68.258,Math.PI]','[-39.932,.097,68.243,Math.PI+.059]']
+    ['[-40.647,.097,68.258,half]','[-40.591,.097,68.243,half+.059]']
   ],
   'passenger-service.js':[
     ['[95.103,.194,56.74,-Math.PI/2]','[95.053,.194,56.664,-Math.PI/2-.041]']
@@ -191,7 +191,7 @@ for(const walk of [...walks,...programs.flatMap(m=>m.walks)]){
 }
 for(const key of ['shutter','water','lift','ticket','corn','stitch','book','brew','projector','music',
   'queue','parcel','crossing','dispatch','kit','communityLight','basket','bag','weigh','stock','inlet',
-  'airDesk','airBelt','airBoard','cabinBin','tug','ferryTicket','ferryMap','rudder','deckLight',
+  'airDesk','airBelt','airBoard','airTray','airGate','airClaim','cabinBin','tug','ferryTicket','ferryMap','rudder','deckLight',
   'shuttleOffice','oldBusPlan','oldBusCall','plazaBusPlan','plazaBusCall','shopsBusPlan','shopsBusCall',
   'centreTicket','centreOffice','centreReader','centreBoard','campusTicket','campusOffice','campusReader','campusBoard',
   'studyGrid',...Array.from({length:5},(_,i)=>'studyGrid/'+i),'studyWafer','waferCall','gridCall',

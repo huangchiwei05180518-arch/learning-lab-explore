@@ -5,7 +5,7 @@ import {skyDeck,spaceCentre} from './sites.js';
 import {doors} from '../places.js?v=island-streets-1';
 import {fireSilhouette,civicSilhouette,mallSilhouette} from './street-forms.js';
 import {school,library,gym,fire,mall,civic,marketSite,airfield,harbour,clinic,farm,gridHall,waferLab,metroLine,busLine,stationSite} from './sites.js';
-import {vehicles,section} from '../airport-landside.js?v=city-airport-landside-1';
+import {airSilhouette} from './air-rim.js';
 import {ferryPose} from '../passenger-service.js?v=city-passenger-service-1';
 import {pierPlane} from '../passenger-pier.js?v=city-passenger-service-1';
 import {platforms} from './metro-plan.js';
@@ -22,17 +22,6 @@ import {limits,sceneBytes,disposeBlock,duringBuild} from './resources.js';
 
 // Outdoor shells and their low-resolution signs belong to the same block.
 // Detailed furniture, teaching equipment and vehicles remain lazy.
-function airSilhouette(b){
-  const [l,r,n,f]=airfield.terminal;
-  b.box(0x618f94,(l+r)/2,1.951,(n+f)/2,r-l,3.9,f-n);
-  b.box(0xf7edd3,(l+r)/2,4.147,(n+f)/2-.42,r-l+1.3,.362,f-n+1.8);
-  b.box(0x4c867e,(l+r)/2,3.103,n-.396,r-l-.2,.542,.895);
-  b.box(0xefedda,section.position[0],1.494,section.position[1],4.68,2.991,5.29);
-  const {x,z}=vehicles.plane;
-  b.box(0xf7edcf,x,1.379,z,1.419,1.342,9.948);
-  b.box(0x356068,x,1.192,z,9.86,.218,1.44);
-  b.box(0x306958,x,2.307,z+4.31,.271,2.34,1.246);
-}
 function portSilhouette(b){
   const {z,deckY,deck,end,half}=pierPlane;
   b.box(0xc09a71,(deck+end)/2,deckY-.089,z,end-deck,.176,half*2);
@@ -216,13 +205,26 @@ export function createBlocks({scene,software,equipment,refresh,measure=()=>0,con
     }
     rec.pieces=rec.iterator=rec.partial=null;
   }
+  // A streamed room is a child of a single street address. Its memory is
+  // metered separately, but the outer building keeps the route and windows.
+  const mark=(rec,phase)=>measure(rec.parent?'interior-'+phase:phase,rec.id);
+  function setBackdrop(parent,visible){
+    for(const mesh of parent.model?.children||[]){
+      if(mesh.userData.fromStreet)mesh.visible=visible;
+    }
+  }
   function discard(rec){
+    if(rec.child)discard(rec.child);
+    if(rec.parent){
+      rec.parent.child=null;
+      setBackdrop(rec.parent,true);
+    }
     rec.cancelled=true;
     abandon(rec);rec.program=null;rec.insert=null;
     if(rec.model)disposeBlock(rec.model,equipment);
     active.delete(rec.id);
     revision++;
-    if(rec.requested)measure(rec.loading?'cancel':'release',rec.id);
+    if(rec.requested)mark(rec,rec.loading?'cancel':'release');
   }
   // Only the small state from the existing experiment survives a street
   // change. The movable workpiece is owned and metered with the near room.
@@ -272,19 +274,20 @@ export function createBlocks({scene,software,equipment,refresh,measure=()=>0,con
   function install(rec,model,lod){
     if(rec.site){
       const signs=[];
-      addWaymarks(signs,rec.id,lod);
+      if(!rec.parent)addWaymarks(signs,rec.id,lod);
       for(const sign of signs)model.add(sign);
       rec.site.place(model);
     }
     const size=sceneBytes(model,software);
-    if(lod==='near'&&(size.total>limits.resident||measure('admit',rec.id)+size.total>limits.active)){
+    const resident=size.total+(rec.parent?.size.total||0);
+    if(lod!=='far'&&(resident>limits.resident||mark(rec,'admit')+size.total>limits.active)){
       disposeBlock(model);
       throw new RangeError(rec.id+' exceeds the remaining scene budget');
     }
     if(rec.model)disposeBlock(rec.model,equipment);
     // Fill the depth buffer with the front walls before the distant campus.
     // Glass remains in the transparent pass and the view beyond stays live.
-    if(lod==='near'&&rec.site)model.renderOrder=-1;
+    if(lod!=='far'&&rec.site)model.renderOrder=-1;
     rec.model=model;rec.size=size;rec.lod=lod;
     model.visible=rec.visible;
     model.traverse(mesh=>{
@@ -293,7 +296,8 @@ export function createBlocks({scene,software,equipment,refresh,measure=()=>0,con
     });
     scene.add(model);
     revision++;
-    if(lod==='near')measure('ready',rec.id);
+    if(rec.parent)setBackdrop(rec.parent,false);
+    if(lod!=='far')mark(rec,'ready');
   }
   function checkpoint(rec,parts){
     // Until installation only CPU arrays exist. Add the largest simultaneous
@@ -301,13 +305,13 @@ export function createBlocks({scene,software,equipment,refresh,measure=()=>0,con
     const {cpu}=sceneBytes(parts);
     const scratch=rec.meter.peak;
     rec.partial={cpu,gpu:0,scratch,total:cpu+scratch};
-    if(measure('build',rec.id)>limits.active)throw new RangeError(rec.id+' construction budget');
+    if(mark(rec,'build')>limits.active)throw new RangeError(rec.id+' construction budget');
   }
   async function load(block,rec){
     rec.loading=true;
     rec.pieces=[];
     rec.meter={bytes:0,peak:0};
-    measure('request',rec.id);
+    mark(rec,'request');
     try{
       const module=await block.load(),build=module.build||module;
       if(rec.cancelled)return;
@@ -326,18 +330,39 @@ export function createBlocks({scene,software,equipment,refresh,measure=()=>0,con
       const model=result?.isGroup?result:batchMeshes(rec.pieces,block.tile);
       checkpoint(rec,model);
       rec.pieces=rec.iterator=rec.partial=null;
-      install(rec,model,'near');
+      install(rec,model,rec.parent?'local':'near');
       rec.program=module;
       replaceDisplay(rec);
     }catch(error){
       if(!rec.cancelled){
         abandon(rec);rec.failed=true;
+        if(rec.parent)mark(rec,'failed');
         console.warn('District unavailable',block.id,error);
       }
     }finally{
       rec.loading=false;
       if(!rec.cancelled)refresh();
     }
+  }
+  function entered(rec,place){
+    const room=rec?.program?.interior;
+    if(room&&place.mode==='walk'&&!place.room&&!place.flying&&room.contains(place))return room;
+  }
+  function syncInterior(rec,place){
+    const room=entered(rec,place);
+    if(!room){
+      if(rec.child)discard(rec.child);
+      return;
+    }
+    if(!rec.child){
+      const child={parent:rec,id:rec.id+'/inside',site:rec.site,visible:rec.visible,requested:true};
+      rec.child=child;
+      active.set(child.id,child);
+      load(room,child);
+    }
+    const child=rec.child;
+    child.visible=rec.visible;
+    if(child.model)child.model.visible=child.visible;
   }
   function nearest(place){
     if(place.mode!=='walk')return null;
@@ -407,6 +432,7 @@ export function createBlocks({scene,software,equipment,refresh,measure=()=>0,con
       if(inspection&&!near&&rec.model&&inspection.obstructed(rec.model,camera.position))visible=false;
       if(rec.visible!==visible){rec.visible=visible;revision++;}
       if(near&&!rec.requested){rec.requested=true;load(block,rec);}
+      if(near&&rec.program?.interior)syncInterior(rec,place);
       if(!rec.model)continue;
       rec.model.visible=visible;
       if(visible&&rec.lod==='near'){
@@ -446,10 +472,19 @@ export function createBlocks({scene,software,equipment,refresh,measure=()=>0,con
     else if(distance(place,target)>=(target.range??8.4)-1.42&&
       !(target.frontDoor&&inApproach(place,target)))return '';
     const rec=active.get(target.id);
+    if(entered(rec,place))return rec.child?.failed?'failed':rec.child?.model?'':'loading';
     return rec?.failed?'failed':rec?.lod==='near'?'':'loading';
   }
   const program=()=>active.get(owner)?.program;
   return {update,status,setDisplay,
+    interiorAt:place=>entered(active.get(owner),place),
+    retryInterior(place){
+      const rec=active.get(owner),room=entered(rec,place);
+      if(!room||!rec.child?.failed)return false;
+      rec.child.failed=false;
+      load(room,rec.child);
+      return true;
+    },
     showing:id=>!!active.get(id)?.model?.visible,
     // Live transport reads the existing controller; the block owns only
     // a view. Once released no mesh, event or callback is retained here.
@@ -464,7 +499,11 @@ export function createBlocks({scene,software,equipment,refresh,measure=()=>0,con
     // is paused. Scene ownership and disposal remain here.
     get launchPad(){return active.get('spaceport')?.lod==='near'?active.get('spaceport').model:null;},
     walkAt:place=>program()?.walks?.find(w=>w.near(place)),
-    fixtureAt:(place,values)=>program()?.fixtureAt?.(place,values),
+    fixtureAt:(place,values,slides)=>{
+      const rec=active.get(owner);
+      if(entered(rec,place))return rec.child?.program?.fixtureAt?.(place,values,slides);
+      return rec?.program?.fixtureAt?.(place,values);
+    },
     visible(){return [...active.values()].flatMap(r=>r.model?.visible?r.model.children:[]);},
     sizes(){
       const items=[];

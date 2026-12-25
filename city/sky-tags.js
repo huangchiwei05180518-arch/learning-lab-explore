@@ -126,7 +126,7 @@ function vicinity(viewer,refresh){
     // inset would obscure the sign and scales. Keep an oriented, tappable
     // piece of the same map. Expanding it restores names and the full plan.
     const counter=narrow&&!expanded&&!p.flying&&
-      (focus.owner==='market'||focus.owner==='clinic')&&
+      (focus.owner==='market'||focus.owner==='clinic'||focus.owner==='air')&&
       focus.site.within(p.x,p.z,focus.site.approach,.67);
     const bw=counter?46:expanded?short?158:270:narrow?108:140;
     const bh=counter?46:short?expanded?96:44:expanded?192:narrow?92:116;

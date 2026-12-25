@@ -1,0 +1,189 @@
+// An asymmetric cover over the two seating bays, not a model of an
+// existing airport. Both distances use the same roof, well and thresholds.
+import {shell} from './shell.js';
+import {airfield} from './sites.js';
+import {landsidePlan,airSeats,rainBasin,section,vehicles,apron} from '../airport-landside.js?v=city-airport-landside-1';
+
+const {cx,doorZ}=landsidePlan;
+const {x:bx,z:bz}=rainBasin;
+const pi=Math.PI, half=pi*.5;
+const milk=0xffefd0,ink=0x164363,lagoon=0x087783,metal=0xb9dee1,amber=0xffad35;
+const side=v=>Math.sign(v)*Math.sqrt(Math.abs(v));
+
+// The perimeter is a rounded rectangle. The inner ring becomes a circle
+// over the basin. The radial ribs rise toward the apron, away from the curb.
+export function canopyPoint(angle,t,dy=0){
+  const c=Math.cos(angle),s=Math.sin(angle);
+  const x=bx+.776*c,z=bz+.776*s;
+  const rise=.892+.238*c;
+  const height=3.822+rise*Math.sin(pi*t)+(.363-.132*s)*t;
+  return [x+t*(cx+5.31*side(c)-x),height+dy,z+t*(66.127+4.29*side(s)-z)];
+}
+export function airCanopy(s,close){
+  const {tube,face,glassFace}=s;
+  const count=close?32:16;
+  const bands=close?[0,.177,.364,.568,.764,.917,1]:[0,.364,.764,1];
+  for(let i=0;i<count;i++){
+    const a=(t,dy)=>canopyPoint(i*2*pi/count,t,dy);
+    const b=(t,dy)=>canopyPoint((i+1)*2*pi/count,t,dy);
+    for(let j=1;j<bands.length;j++){
+      const u=bands[j-1],v=bands[j];
+      if(v<=.364 || (u>=.568&&v<=.764&&i%4!==0)){
+        glassFace(i%2?0x78dbe4:0x73bcd3,a(u),b(u),b(v),a(v));
+      }else{
+        const paint=v>.917?lagoon:i%4?milk:0xecdfbe;
+        face(paint,a(u),b(u),b(v),a(v));
+        if(close)face(i%4?0xd3a36f:0xb88155,a(u,-.064),a(v,-.064),b(v,-.064),b(u,-.064));
+      }
+      if(close){
+        tube(milk,a(u,.012),a(v,.012),.037,.032,5);
+        tube(ink,a(u,-.087),a(v,-.087),.027,.027,5);
+        if(i%4!==0 && v<=.764){
+          const end=(i+j)%2;
+          tube(metal,end?a(u):b(u),end?b(v):a(v),.014,.014,4);
+        }
+      }
+    }
+    face(ink,a(1),b(1),b(1,-.22),a(1,-.22));
+    face(amber,a(1,-.22),b(1,-.22),b(1,-.265),a(1,-.265));
+    face(lagoon,a(0),a(0,-.144),b(0,-.144),b(0));
+    if(close){
+      tube(amber,a(0),b(0),.055,.055,6);
+      tube(milk,a(.364),b(.364),.048,.048,6);
+      tube(milk,a(.764),b(.764),.051,.051,6);
+      tube(milk,a(1),b(1),.038,.038,6);
+      // A shallow lantern spans the opening above the descending water.
+      glassFace(0x6ed1de,a(0),b(0),[bx,4.236,bz]);
+      if(i%4===0)tube(ink,a(0),[bx,4.236,bz],.023,.023,5);
+      s.lit(()=>{
+        face(0x50bfd2,a(1,-.214),b(1,-.214),b(1,-.255),a(1,-.255));
+        tube(0x9cefff,a(0,-.133),b(0,-.133),.043,.043,5);
+      });
+    }
+  }
+  // Doorway and soffit stay in place when the high detail layer arrives.
+  s.part({streetSign:true},()=>{
+    s.box(ink,cx,3.198,62.107,5.072,.862,.253);
+    for(const sign of [-1,1]){
+      const x=cx+sign*2.481;
+      s.box(amber,x,3.217,61.977,.075,.798,.059);
+      s.box(milk,x,3.882,62.885,.068,1.061,.078);
+      if(close){
+        tube(ink,[x,3.62,62.112],[x,4.209,62.811],.046);
+        s.box(ink,x,3.636,62.54,.072,.095,.875);
+      }
+    }
+  });
+}
+// Keep a clear edge to the apron in the real view through the gate.
+export function apronEdge(s,close){
+  const {x,z,width,length,sock:[u,v]}=apron;
+  const orange=0xe65a25;
+  s.box(0x686f74,x,.027,z,width,.042,length);
+  s.tube(ink,[u,.042,v],[u,2.837,v],.063,.026,6);
+  const point=t=>[u+1.356*t,2.674-.474*t*t,v-.243-.418*t];
+  const widthAt=t=>.242-.117*t;
+  s.tube(orange,[u,2.672,v],point(0),.026,.032,5);
+  for(let i=0;i<5;i++){
+    const a=i/5,b=a+.2;
+    s.tube(i%2?milk:orange,point(a),point(b),widthAt(a),widthAt(b),close?10:5);
+  }
+  if(!close)return;
+  s.tube(0xf8ae4a,[u,.046,v],[u,.186,v],.221,.147,8);
+  for(const d of [-1,1]){
+    s.tube(ink,[u,2.672,v],[u,2.672+d*.21,v-.243],.014,.014,5);
+  }
+  // Expansion joints, a parking centreline and flush edge reflectors.
+  for(let i=1;i<5;i++){
+    s.box(0x565f65,x+width*(i/5-.5),.05,z,.017,.003,length);
+    s.box(0x565f65,x,.05,z+length*(i/5-.5),width,.003,.017);
+  }
+  for(let j=0;j<9;j++){
+    const a=x+(j-4)*1.55,b=z+length*.5-.27;
+    s.box(0xe5dbbd,a,.063,b,1.286,.019,.061);
+    s.box(ink,a,.074,b,.191,.029,.206);
+    s.box(0x63deed,a,.096,b,.136,.018,.064);
+  }
+}
+function apronProfile(s){
+  apronEdge(s,false);
+  // A hollow fuselage for the training aisle. Do not close either end.
+  const [x,z]=section.position;
+  const near=z-2.639,far=z+2.639;
+  const point=(i,k)=>[x+2.31*Math.cos(i*pi/10),1.702+2.092*Math.sin(i*pi/10),k];
+  for(let i=-2;i<12;i++){
+    const paint=i===0||i===9?ink:milk;
+    s.face(paint,point(i,near),point(i+1,near),point(i+1,far),point(i,far));
+  }
+  s.box(lagoon,x,.281,z,3.884,.385,5.326);
+  const v=vehicles.plane;
+  s.tube(0xf7edcf,[v.x,1.379,v.z-4.196],[v.x,1.379,v.z+2.866],.771,.678,10);
+  s.tube(0xefedda,[v.x,1.361,v.z-5.12],[v.x,1.379,v.z-4.196],.177,.771,10);
+  s.tube(lagoon,[v.x,1.379,v.z+2.866],[v.x,1.682,v.z+4.942],.678,.237,8);
+  s.box(ink,v.x,1.814,v.z-4.434,.945,.254,.23);
+  for(const d of [-1,1]){
+    const wing=[[v.x,1.191,v.z-1.024],[v.x+d*4.923,1.526,v.z+1.235],
+      [v.x+d*4.923,1.526,v.z+1.961],[v.x,1.191,v.z+1.161]];
+    if(d>0)wing.reverse();
+    s.face(milk,...wing);
+    s.face(metal,...wing.reverse());
+    const u=v.x+d*2.241;
+    s.tube(ink,[u,.884,v.z-.804],[u,.884,v.z+.494],.37,.283,7);
+  }
+  const fin=[[v.x,1.89,v.z+2.661],[v.x,3.702,v.z+4.411],
+    [v.x,3.702,v.z+4.832],[v.x,1.618,v.z+4.847]];
+  s.face(ink,...fin);
+  s.face(ink,...fin.reverse());
+}
+export function airSilhouette(b){
+  b.batch((list,x,y,z)=>{
+    const s=shell(list,x,y,z);
+    airCanopy(s,false);
+    rearRoof(s,false);
+    const {box,pane}=s;
+    box(milk,cx,.037,66.369,9.17,.131,6.804);
+    box(milk,cx,1.944,69.51,8.521,3.87,.166);
+    for(const d of [-1,1]){
+      const u=cx+2.593*d;
+      pane(u,1.99,doorZ,3.502,3.626,0,metal);
+      pane(cx+4.241*d,1.984,66.35,6.31,3.65,half,metal);
+      box(ink,u,.234,doorZ,3.502,.312,.146);
+      for(const shift of [.914,2.583,4.231])box(ink,cx+d*shift,2.03,doorZ,.099,4.036,.147);
+      box(lagoon,cx+d*2.55,.691,68.185,2.358,1.293,.863);
+    }
+    s.tube(0x79ddee,[bx,.504,bz],[bx,3.76,bz],.169,.36,8);
+    for(const [u,v] of airSeats)box(0x327467,u,.737,v,1.868,1.381,.533);
+    apronProfile(s);
+    s.finish();
+  });
+}
+
+// A lower roof follows the two separate flows at the rear. Its raised
+// clerestory follows the partition between the gate and baggage return.
+export function rearRoof(s,close){
+  for(const d of [-1,1]){
+    const outer=cx+d*5.022,inner=cx+d*.353;
+    const outerAt=z=>[outer,3.67,z],innerAt=z=>[inner,4.117,z];
+    const first=69.438,last=76.113;
+    const panel=[innerAt(first),innerAt(last),outerAt(last),outerAt(first)];
+    if(d<0)panel.reverse();
+    s.face(milk,...panel);
+    s.face(0xcba578,...panel.reverse());
+    s.box(lagoon,outer,3.531,72.769,.162,.309,6.688);
+    s.box(ink,cx+d*.327,4.171,72.794,.071,.245,6.676);
+    s.box(ink,cx+d*2.674,3.781,76.073,4.75,.223,.087,0,0,-d*.093);
+    if(close){
+      for(let i=1;i<10;i++){
+        const z=first+(last-first)*i/10;
+        s.tube(i%2?metal:milk,innerAt(z),outerAt(z),.043,.043,5);
+        s.tube(woodTone,[inner,3.998,z],[outer,3.567,z],.045,.045,5);
+      }
+    }else{
+      s.pane(cx+d*4.234,1.776,72.675,6.676,3.647,half,metal);
+      s.box(ink,cx+d*4.234,.399,72.675,.13,.795,6.676);
+    }
+  }
+  s.pane(cx,4.219,72.781,.581,6.648,0,0xacdfef,-half);
+  s.box(ink,cx,1.819,75.841,8.616,3.64,.193);
+}
+const woodTone=0x825039;

@@ -32,7 +32,18 @@ export function fixtureAt(place){
 
 export function createEquipment(place,button,refresh,local){
   const values=new Map([['projector',true]]);
-  const parts=new Set();
+  const parts=new Set(),slides=new Map();
+  function beginSlide(key){
+    // One short, reversible movement per piece of equipment. Hold just
+    // numbers, never a reference to a released interior mesh.
+    for(const part of parts){
+      const info=part.userData;
+      if(info.motion!=='slide'||info.input!==key)continue;
+      const to=Number(!!values.get(key)),from=slides.get(key)?.at??1-to;
+      slides.set(key,{from,to,at:from,duration:info.duration,elapsed:0});
+      break;
+    }
+  }
   let ride=null,sound=null,fixture=null,shutter=null;
 
   function quiet(){
@@ -55,11 +66,16 @@ export function createEquipment(place,button,refresh,local){
     values.set('music',true);
   }
   function sync(enabled,moving=false){
-    fixture=enabled&&!ride&&!moving&&!shutter?(local?.(place,values)||fixtureAt(place)):null;
+    fixture=enabled&&!ride&&!moving&&!shutter?(local?.(place,values,slides)||fixtureAt(place)):null;
     if(!enabled||!inTheatre(...mall.local(place.x,place.z),place.elevation)||!values.get('projector'))quiet();
     if(fixture?.[0]==='music'&&(!values.get('projector')||!(globalThis.AudioContext||globalThis.webkitAudioContext)))fixture=null;
     if(!button)return;
     button.hidden=!fixture;
+    const busy=!!fixture&&slides.has(fixture[0]);
+    if(button.hasAttribute('aria-busy')!==busy){
+      if(busy)button.setAttribute('aria-busy','true');
+      else button.removeAttribute('aria-busy');
+    }
     if(!fixture)return;
     const [key,off,on]=fixture;
     const text=values.get(key)&&on?on:off;
@@ -84,10 +100,18 @@ export function createEquipment(place,button,refresh,local){
     }else if(key==='scanLoan'){
       values.set('scanLoan',true);
       values.set('bookReturn',false);
-    }else values.set(key,!values.get(key));
+    }else{
+      values.set(key,!values.get(key));
+      beginSlide(key);
+    }
     sync(true);refresh();
   }
   function update(dt){
+    for(const [key,item] of slides){
+      const t=Math.min(1,(item.elapsed+=dt)/item.duration);
+      item.at=item.from+(item.to-item.from)*t*t*(3-2*t);
+      if(t===1)slides.delete(key);
+    }
     if(shutter){
       const {id,from,to}=shutter;
       const t=Math.min(1,(shutter.elapsed+=dt)/1.166);
@@ -108,6 +132,12 @@ export function createEquipment(place,button,refresh,local){
     for(const part of parts){
       const {channel,active,motion}=part.userData;
       if(channel)part.visible=!!values.get(channel)===active;
+      if(motion==='slide'){
+        const {input,path}=part.userData;
+        const t=(slides.get(input)?.at??Number(!!values.get(input)))*(path.length-1);
+        const i=Math.min(path.length-2,Math.floor(t)),a=path[i],b=path[i+1],p=t-i;
+        part.position.set(a[0]+p*(b[0]-a[0]),a[1]+p*(b[1]-a[1]),a[2]+p*(b[2]-a[2]));
+      }
       if(motion==='cab')part.position.y=Math.max(0,Math.min(level,place.elevation));
       if(motion==='shutter'){
         // Roll the lower edge into the header instead of sending a slab through the roof.
@@ -119,12 +149,12 @@ export function createEquipment(place,button,refresh,local){
     }
   }
   function reset(){
-    ride=null;quiet();sync(false);
+    ride=null;slides.clear();quiet();sync(false);
     if(shutter){rollDoors.set(shutter.id,shutter.to);shutter=null;}
   }
   return {sync,reset,use,apply,update,quiet,
     register(mesh){if(mesh.userData.channel||mesh.userData.motion)parts.add(mesh);},
     unregister(mesh){parts.delete(mesh);},
-    get moving(){return !!ride||!!shutter;},get riding(){return !!ride;},get departure(){return ride?.from;}
+    get moving(){return !!ride||!!shutter||slides.size>0;},get riding(){return !!ride;},get departure(){return ride?.from;}
   };
 }

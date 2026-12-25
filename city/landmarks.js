@@ -32,7 +32,7 @@ const badges=[
  ['market','#805622','M3 9l2-5h14l2 5q0 4-4.5 2-2 2-4.5 0-2.5 2-4.5 0Q3 13 3 9ZM5 13v7h14v-7M10 20v-5h4v5',[12.85,2.595,37.458,0,2.329,4.46]],
  ['island-station','#006477',rail,[0,3.992,4.303,0,6.34,9.36]],
  ['island-sports','#006477',rail,[stationSite.railX+3.29,3.19,stationSite.sportsPlatform[2]-.46,pi,3.59,3.95]],
- ['aviation-terminal','#0b5988','M12 2q2 0 2 6l8 6v2l-8-3v5l2 2v1l-4-1-4 1v-1l2-2v-5l-8 3v-2l8-6q0-6 2-6Z',[-37.48,3.17,61.91,pi,5,4.74]],
+ ['aviation-terminal','#0b5988','M12 2q2 0 2 6l8 6v2l-8-3v5l2 2v1l-4-1-4 1v-1l2-2v-5l-8 3v-2l8-6q0-6 2-6Z',[-37.45,3.256,61.865,pi,4.612,5.32]],
  ['passenger-pier','#075679','M3 13l9-4 9 4-3 5M6 18l-3-5m3-2V6h12v5M12 3v3m0 4v6m-9 5q2 0 3-2 3 3 6 0 3 3 6 0 1 2 3 2',[88.27,2.94,58,west,4.23,3.96]],
  ['camp-visitor','#59683f','M5 21V3m0 1h13l-3 4 3 4H5m-3 9h7',[0,2.28,-6.44,pi,3.64,3.17]],
  ...metroLine.stairs.map(s=>{const [x,z]=s.point(s.top-.49);return [s.id,'#116b64',metro,[x,2.612,z,s.axis?pi:west,s.axis?2.17:2.59,3.36]];}),

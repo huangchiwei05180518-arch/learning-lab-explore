@@ -274,7 +274,7 @@ export async function startWalk(canvas, onChange, onLost, {stage,cards=new Map()
     return h===0&&!isWalkable(tx,tz)?null:h;
   }
   const useButton=viewer.querySelector('#building-use');
-  const equipment=createEquipment(place,useButton,refresh,(p,v)=>blocks.fixtureAt(p,v));
+  const equipment=createEquipment(place,useButton,refresh,(p,v,s)=>blocks.fixtureAt(p,v,s));
   const common=sceneBytes([campus,car,van,trails,street,ground],!context);
   let studyBudget=null;
   function measure(phase,id){
@@ -334,7 +334,11 @@ export async function startWalk(canvas, onChange, onLost, {stage,cards=new Map()
   // A failed ESM import can remain rejected for the lifetime of the page.
   // Reload only on request. The current place URL and pagehide restore still work.
   const retry=loading?.querySelector('button');
-  retry?.addEventListener('click',()=>location.reload());
+  retry?.addEventListener('click',()=>{
+    if(!blocks.retryInterior(place)){location.reload();return;}
+    canvas.focus({preventScroll:true});
+    notify();refresh();
+  });
   function operate(){
     if(disposed||paused||labView||inTransit()||useButton?.hidden)return;
     canvas.focus({preventScroll:true});visit.cancel();
@@ -359,7 +363,7 @@ export async function startWalk(canvas, onChange, onLost, {stage,cards=new Map()
   const guide=viewer.querySelector('#building-visit');
   const visit=createVisit(place,guide,indoorAdvance,blocks.walkAt);
   function follow(){
-    if(disposed||paused||labView||inTransit()||guide?.hidden||equipment.riding)return;
+    if(disposed||paused||labView||inTransit()||guide?.hidden||guide?.disabled||equipment.riding)return;
     canvas.focus({preventScroll:true});
     keys.clear();tapKey='';lastTime=0;
     visit.start();notify();refresh();
@@ -517,34 +521,40 @@ export async function startWalk(canvas, onChange, onLost, {stage,cards=new Map()
       liftStop:onFoot&&inLift(mx,mz),
       indoors:place.mode==='walk'&&!place.flying?(cinemaVerticalZone(mx,mz,place.elevation)||mallRoomAt(place.x,place.z)):null,
       elevation:place.elevation,
+      indoorArea:onFoot?blocks.interiorAt(place)?.area?.(place):'',
       stationZone:onFoot&&!inTransit()?stationZoneAt(place.x,place.z):'',
       flying:place.flying,canTakeOff:canTakeOff(),ocean:onFoot&&!pierIn(place.x,place.z)?oceanStage(place.x,place.z):''};
   }
-  function showLoading(status){
+  function showLoading(status,room){
     if(loading){
       loading.hidden=!status||!!labView||paused||disposed||inTransit();
       if(status!=='loading')landing='';
       const pending=!loading.hidden&&status==='loading';
       loading.classList.toggle('pending',pending);
       // Mask a direct arrival, never a continuous crossing.
-      loading.classList.toggle('landing',pending&&!!(landing||place.room)&&!visit.moving);
+      loading.classList.toggle('landing',pending&&!room&&!!(landing||place.room)&&!visit.moving);
       if(canvas.getAttribute('aria-busy')!==String(pending))canvas.setAttribute('aria-busy',String(pending));
-      const target=pending?(place.room?halls[place.room].room:landing==='sports'?'體育館':
+      const target=pending?(room?room.name:place.room?halls[place.room].room:landing==='sports'?'體育館':
         districtById.get(landing)?.name||districtAt(place.x,place.z,place.elevation)?.name):'';
       const copy=status==='failed'
-        ?(place.room?'3D 未載入，可先看圖文或重試。':'設施載入失敗，可重試或繼續探索')
+        ?(room?'室內設備未載入，可回到門口、閱讀或重試。':place.room?'3D 未載入，可先看圖文或重試。':'設施載入失敗，可重試或繼續探索')
         :'正在載入'+(target||'街區')+'…';
       const label=loading.querySelector('span');
       if(status&&label.textContent!==copy)label.textContent=copy;
       retry.hidden=status!=='failed';
+      if(!retry.hidden)retry.textContent=room?'原地重試':'重新載入';
     }
   }
   function notify(){
     const status=blocks.status(place);
     const ready=!place.room&&!fixedExperiment&&!labView&&!inTransit()&&!disposed&&!paused&&!status;
-    showLoading(status);
+    const interior=status&&blocks.interiorAt(place);
+    showLoading(status,interior);
+    // Retain the active itinerary at a doorway even on a slow connection.
+    // Free walking and stopping a guided move must remain possible.
+    if(guide)guide.disabled=!!interior&&!visit.moving;
     const crossing=status==='loading'&&visit.moving&&!paused&&!disposed&&!inTransit()&&!labView;
-    if(!paused||disposed)visit.sync((ready||crossing)&&!equipment.riding);
+    if(!paused||disposed)visit.sync((ready||crossing||!!interior)&&!equipment.riding);
     equipment.sync(ready&&place.mode==='walk'&&!place.flying,visit.moving);
     onChange(state(status));
   }

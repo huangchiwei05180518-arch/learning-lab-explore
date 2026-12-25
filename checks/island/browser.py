@@ -341,7 +341,7 @@ TOURS = {
                          10:'studyWash',11:'pack',12:'cartLight'}),
     'fire-station': ('fire', 20, {4:'water', 5:'shutter'}),
     'police-station': ('civic', 15, {1:'queue',4:'parcel',5:'crossing',7:'dispatch',9:'kit',11:'communityLight'}),
-    'aviation-terminal': ('air',15,{4:'airDesk',5:'airBelt',6:'airBoard',11:'cabinBin',13:'tug'}),
+    'aviation-terminal': ('air',18,{4:'airDesk',5:'airBelt',6:'airBoard',7:'airTray',8:'airGate',9:'airClaim',14:'cabinBin',16:'tug'}),
     'passenger-pier': ('port',12,{3:'ferryTicket',4:'ferryMap',5:'rudder',9:'deckLight'}),
     'market': ('market',8,{1:'basket',3:'bag',4:'weigh',5:'stock',6:'inlet'}),
     'shopping-centre': ('mall', 8, {2:'book', 4:'lift', 7:'projector', 8:'music'}),

@@ -21,7 +21,8 @@ const equipment={
 let artificialLoad=0;
 const loader=createBlocks({scene,software:false,equipment,refresh(){},measure(phase,id){
   const sizes=loader.sizes();
-  const live=sizes.filter(r=>['near','build'].includes(r.lod));
+  const live=sizes.filter(r=>['near','build'].includes(r.lod)&&!r.id.endsWith('/inside'));
+  assert.ok(sizes.filter(r=>r.id.endsWith('/inside')).every(child=>live.some(owner=>child.id===owner.id+'/inside')));
   assert.ok(new Set(live.map(s=>s.id)).size<=1,JSON.stringify(live));
   if(live.length>1)assert.equal(phase,'display-build');
   if(['request','cancel','release'].includes(phase)){
@@ -197,7 +198,7 @@ for(const site of [civic,marketSite,civic,marketSite]){
   assert.ok(live.every(m=>!bindings.has(m)),site.id+' retained controls');
   await ready(atMall,'mall');
 }
-for(const [site,stop,key] of [[airfield,3,'airDesk'],[harbour,8,'deckLight'],[airfield,12,'tug'],[harbour,4,'rudder'],
+for(const [site,stop,key] of [[airfield,3,'airDesk'],[harbour,8,'deckLight'],[airfield,6,'airTray'],[airfield,7,'airGate'],[airfield,8,'airClaim'],[airfield,15,'tug'],[harbour,4,'rudder'],
     [clinic,2,'checkIn'],[farm,5,'studyInsects'],[clinic,10,'studyBody'],[farm,11,'cartLight'],
     [gridHall,2,'studyGrid/0'],[waferLab,1,'studyWafer'],[gridHall,4,'gridCall'],[waferLab,9,'waferCall']]){
   const here=enter(site);
@@ -205,7 +206,18 @@ for(const [site,stop,key] of [[airfield,3,'airDesk'],[harbour,8,'deckLight'],[ai
   await ready(here,site.id);
   const route=loader.walkAt(here);
   const [,x,z,yaw,,elevation=0]=route.stops[stop];
-  assert.equal(loader.fixtureAt({...here,x,z,yaw,elevation})[0],key);
+  const target={...here,x,z,yaw,elevation};
+  if(site===airfield&&key!=='tug'){
+    assert.equal(loader.fixtureAt(target),undefined);
+    walk(target);
+    await until(()=>loader.status(target)==='');
+    assert.equal(loader.sizes().filter(r=>r.id==='air/inside'&&r.lod==='local').length,1);
+  }
+  assert.equal(loader.fixtureAt(target)[0],key);
+  if(site===airfield){
+    walk(here);
+    assert.ok(!loader.sizes().some(r=>r.id==='air/inside'));
+  }
 }
 for(const [site,input] of [[gridHall,{index:1}],[waferLab,{station:'load',phase:'blank'}]]){
   const here=enter(site);

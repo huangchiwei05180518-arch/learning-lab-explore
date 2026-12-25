@@ -248,4 +248,4 @@ export function controlLabel(button,text,verb,key){
   if(button.getAttribute?.('aria-label')!==label)button.setAttribute('aria-label',label);
 }
 
-export const arrivalNote=label=>Object.hasOwn(notes,label)?notes[label]:'';
+export const arrivalNote=(label,walk)=>walk?.observations?.get(label)??(Object.hasOwn(notes,label)?notes[label]:'');

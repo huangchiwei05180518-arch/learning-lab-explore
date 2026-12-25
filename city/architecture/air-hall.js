@@ -1,56 +1,19 @@
 // Fictional island air terminal. A curved, timber-lined roof and transparent
 // public waiting hall share one street entry and the original two-colour route.
 import {airfield} from './sites.js';
-import {landsidePlan as plan,airSeats,airPoles,airCounter,airBoard,airBelt,vehicles,section} from '../airport-landside.js?v=city-airport-landside-1';
+import {landsidePlan as plan,airSeats,rainBasin,airPoles,vehicles,section} from '../airport-landside.js?v=city-airport-landside-1';
 import {drawAviationWalk} from '../aviation-walk.js?v=city-aviation-walk-2';
 import {paving,lawn} from '../ground-finish.js';
-import {attendant} from './people.js';
-import {floor,hangingLight} from './finishes.js';
-import {luggage} from './transport-studio.js';
+import {airCanopy,rearRoof,apronEdge} from './air-rim.js';
+import {partitions} from './air-zones.js';
 
 const half=Math.PI/2,pi=Math.PI;
-const timber=0xc3915f,cream=0xfaf2dd,teal=0x16796f,jade=0x42aa99,
-  ink=0x213952,steel=0x426074,glass=0x6093a2,grey=0x788c92,copper=0xbc7851,
-  amber=0xe79d33,brass=0xffcb70,white=0xfff9df;
-const dark='#173852',green='#115e5b',gold='#ffdc7a';
+const cream=0xfaf2dd,teal=0x16796f,ink=0x213952,steel=0x426074,grey=0x788c92,
+  amber=0xe79d33,white=0xfff9df;
+const dark='#173852',green='#115e5b';
 const cx=plan.cx;
 const zDoor=plan.doorZ;
 
-function foldedRoof(s){
-  const {box,tube,face}=s;
-  // The curved soffit is visible from inside as well as from the kerb.
-  const arc=(x,z,y=0)=>[cx+x,4.767-.0292*x*x+(z-65)*.018+y,z];
-  for(let i=0;i<16;i++){
-    const a=(i-8)*.66,b=a+.66;
-    const n=61.783+.038*a*a,m=61.783+.038*b*b,f=70.386;
-    face(i%2?cream:0xe9ecdf,arc(a,n),arc(a,f),arc(b,f),arc(b,m));
-    face(i%2?0xb4855b:0xc39165,arc(a,n,-.192),arc(b,m,-.192),arc(b,f,-.192),arc(a,f,-.192));
-    box(teal,cx+a+.33,arc(a+.33,f)[1]-.092,f,.688,.231,.134,0,0,-.0584*(a+.33));
-    face(teal,arc(a,n),arc(b,m),arc(b,m,-.227),arc(a,n,-.227));
-    tube(teal,arc(a,n,-.192),arc(b,m,-.192),.055,.055,7);
-    tube(0xc5d5cf,arc(a,n,.023),arc(a,f,.023),.026,.026,6);
-    tube(timber,arc(a,n,-.204),arc(a,f,-.204),.047,.047,6);
-    for(const z of [63.277,66.457,69.466]){
-      tube(cream,arc(a,z,-.241),arc(b,z,-.241),.083,.083,8);
-    }
-  }
-  for(const a of [-1,1]){
-    box(teal,cx+a*5.265,3.857,66.593,.095,.241,7.621);
-    for(const z of [63.449,a>0?65.283:66.5,69.23]){
-      const x=cx+a*4.203;
-      tube(cream,[x,0,z],[x,3.021,z],.121,.086);
-      tube(cream,[x,2.491,z],[x-a*1.326,4.228,z],.072);
-      tube(cream,[x,2.225,z],[x+a*.719,3.713,z],.078);
-    }
-    for(let j=-1;j<=1;j++){
-      const x=cx+a*(2.704+j*.282);
-      box(steel,x,4.661-(x-cx)**2*.029,67.175,.253,.127,4.02,0,0,-.058*(x-cx));
-    }
-  }
-  for(const x of [cx-1.72,cx+1.72])for(const z of [64.258,67.353]){
-    hangingLight(s,x,4.471,z,.518);
-  }
-}
 function approach({tube,box,soft,sign}){
   for(const [index,[x,z]] of airPoles.entries()){
     tube(steel,[x,.03,z],[x,3.431,z],.079,.043,8);
@@ -75,12 +38,12 @@ function approach({tube,box,soft,sign}){
   }
 }
 export function concourse(s){
-  const {box,sign,soft,pane,tube}=s;
+  const {box,sign,pane,tube}=s;
   const [l,r,n,f]=airfield.footprint;
   box(lawn,(l+r)/2,-.095,(n+f)/2,r-l,.218,f-n);
   box(paving,-31,.031,61.936,2.622,.041,13.144);
   box(paving,-35.867,.042,61.91,12.461,.042,1.948);
-  box(0x686f74,-26.227,.027,69.263,14.332,.042,13.879);
+  apronEdge(s,true);
   box(0x697175,-39.807,.028,58.675,4.714,.039,4.513);
   box(paving,-35.424,.035,58.675,4.052,.043,4.513);
   for(let i=0;i<7;i++)box(cream,-37.982,.062,57.066+.531*i,.895,.022,.222);
@@ -93,7 +56,7 @@ export function concourse(s){
   box(amber,vehicles.plane.x,.058,70.225,.06,.014,11.481);
   box(amber,vehicles.plane.x,.059,65.062,3.482,.014,.042);
   approach(s);
-  box(cream,cx,.033,66.302,9.176,.122,6.829);
+  box(cream,cx,.033,69.461,9.176,.122,13.019);
   box(ink,cx,3.088,zDoor,8.723,.334,.147);
   for(const a of [-1,1]){
     const u=cx+a*2.594;
@@ -120,125 +83,75 @@ export function concourse(s){
     box(cream,cx+a*.956,2.772,zDoor-.161,.244,.061,.274);
     box(teal,cx+a*1.234,.222,zDoor-.128,.415,.243,.264);
   }
-  box(cream,cx,2.056,69.526,8.524,3.967,.186);
-  for(let i=0;i<24;i++)box(timber,cx+(i-11.5)*.332,3.341,69.409,.23,1.22,.082);
+  connector(s);
   for(let i=-4;i<=4;i++){
-    const y=3.836-.026*i*i;
+    const y=3.586;
     pane(cx+i*.927,y,63.216,.912,(y-3.143)*2,pi);
     box(steel,cx+i*.927,y,63.186,.052,(y-3.141)*2,.083);
   }
-  soft(teal,cx,3.136,62.637,6.871,.863,.297,.16);
-  sign('航空交通區',cx,3.157,62.479,3.986,.674,pi,green);
   sign('公共等候室',cx,2.517,63.024,1.819,.322,pi,dark);
   sign('出口   ↑',cx,2.626,63.313,1.488,.318,0,green);
-  for(const d of [-1,1]){
-    box(brass,cx+d*2.619,3.108,62.484,.612,.046,.032);
-    box(white,cx+d*2.653,3.214,62.484,.471,.036,.03);
-  }
-  foldedRoof(s);
+  airCanopy(s,true);
+  rearRoof(s,true);
+  fromStreet(s);
 }
 
-export function waitingRoom(s){
-  const {group,tube,soft,box,sign,part}=s;
-  const [l,r,n,f]=airfield.envelope;
-  floor(s,'slate hall',[l-.192,r+.202,n-.145,f],.096,'#cbcfc7','#a4b0ae',
-    [...airSeats.map(([x,z])=>[x,z,1.46,.827]),[airCounter.position[0],68,1.815,.867],
-      [airBelt.position[0],68,1.762,.941]],.817);
-  // The original two bays and opposing guide strips keep a clear aisle.
-  for(const [x,z] of airSeats){
-    group(x,.095,z,0,()=>{
+
+function connector(s){
+  const {box,pane,sign}=s;
+  for(const [l,r,n,f] of partitions){
+    const x=(l+r)/2,z=(n+f)/2;
+    box(cream,x,1.963,z,r-l,3.861,f-n);
+    if(f-n<.3){
+      box(teal,x,.253,n-.012,r-l,.357,.04);
+      box(steel,x,.239,f+.012,r-l,.313,.04);
+    }else{
       for(const side of [-1,1]){
-        tube(steel,[side*.716,0,.294],[side*.716,.488,.115],.033);
-        tube(steel,[side*.716,0,-.248],[side*.716,.488,-.007],.033);
-        tube(ink,[side*.716,.063,.279],[side*.716,.063,-.249],.036);
+        box(steel,x+side*.087,.357,z,.056,.543,f-n);
+        for(let i=0;i<12;i++)box(0xc3915f,x+side*.079,2.174,n+.165+i*.324,.069,3.161,.081);
       }
-      tube(steel,[-.946,.391,0],[.946,.391,0],.041);
-      for(const a of [-1,0,1]){
-        const u=a*.635;
-        soft(teal,u,.476,0,.596,.137,.553,.056);
-        soft(a?teal:0x40857f,u,.773,-.261,.59,.528,.12,.053,-.157);
-        box(0x61a69d,u,.971,-.168,.529,.033,.028,-.166);
-      }
-      for(let j=0;j<4;j++){
-        const u=(j-1.5)*.635;
-        tube(grey,[u,.474,-.122],[u,.694,-.096],.023);
-        soft(ink,u,.712,-.043,.064,.07,.406,.023);
-      }
-    });
-    const a=x<cx?-1:1;
-    sign('公共等候區',cx+a*4.165,2.533,z,1.89,.327,-a*half,dark);
+    }
   }
+  // Visitors pass under these two distinct openings in opposite directions.
+  for(const [a,b,col,out,back] of [[0,1,0xa75828,'抵達出口','提領後出場'],[1,2,teal,'出發　安檢','回報到區']]){
+    const l=partitions[a][1],r=partitions[b][0],x=(l+r)/2;
+    box(col,x,3.194,69.46,r-l,1.494,.244);
+    for(const side of [-1,1])box(col,side<0?l:r,1.257,69.46,.082,2.506,.315);
+    sign(out,x,2.756,69.327,1.601,.426,pi,b===2?green:'#813e22');
+    sign(back,x,2.732,69.593,1.602,.419,0,dark);
+  }
+  // Actual sight line into the same apron. Keep a single, wide lens
+  // between the columns at security and the end of the boarding lounge.
   for(const side of [-1,1]){
-    const x=cx+side*.24;
-    const color=side<0?teal:0xc57a29;
-    box(color,x,.106,64.83,.078,.017,3.18);
-    for(const a of [-1,1])box(color,x+.061*a,.112,64.293,.058,.018,.213,0,side*a*.623);
+    const u=cx+side*4.252;
+    pane(u,2.019,72.614,6.341,3.286,half,0x8cbcce);
+    for(const h of [.567,3.31,3.582])box(steel,u,h,72.615,.174,.103,6.414);
+    box(ink,u,.331,72.615,.189,.633,6.413);
+    for(const z of [69.432,71.13,72.193,75.774])box(ink,u,1.917,z,.145,3.549,.087);
+    box(cream,cx+side*2.12,3.694,75.795,4.284,.457,.188,0,0,-side*.09);
+    s.lit(()=>box(0x778b81,u-side*.089,3.339,72.591,.049,.033,6.189));
   }
-  group(...airBoard.mount(),()=>{
-    soft(ink,0,2.069,0,2.352,1.647,.134,.084);
-    sign('航班看板',0,2.614,.071,1.79,.372,0,dark,gold);
-    sign('班次        座位        狀態',0,2.266,.071,2.02,.168,0,'#305470');
-    for(const active of [false,true])part({channel:'airBoard',active},()=>{
-      sign(active?'IS 17     3A     ✓ 等候':'IS 17     3A      等候',0,1.961,.074,2.097,.241,0,active?'#187268':dark);
-      if(active)box(0xffce74,-1.104,1.958,.075,.05,.251,.013);
-    });
-    sign('IS 32     5C      報到',0,1.596,.074,2.096,.233,0,dark,'#a0cad5');
-    box(amber,0,1.329,.078,2.175,.031,.016);
-    sign('示範班次',0,1.101,.036,.924,.201,0,green);
-  });
+  box(cream,cx,3.947,75.773,.654,.489,.193);
 }
-
-export function serviceDesk(s){
-  const {group,box,soft,sign,tube,part}=s;
-  s.detail(()=>group(...airCounter.mount(),()=>{
-    soft(teal,0,.529,.088,2.406,1.016,.566,.111);
-    box(cream,0,1.049,.099,2.442,.083,.651);
-    box(ink,0,.103,.101,2.271,.154,.624);
-    for(let i=0;i<14;i++)box(timber,-1.029+i*.061,.621,.377,.029,.793,.03);
-    sign('報到服務台',.414,.677,.389,1.167,.278,0,green);
-    sign('01   報到',0,2.584,-.309,1.785,.484,0,green);
-    for(const x of [-.726,.726])tube(steel,[x,2.676,-.349],[x,3.986,-.349],.013);
-    attendant(s,-.492,.009,-.434,.241,{coat:0x264777,hair:0x2f2320,bun:true,
-      headset:true,hands:[[-.186,1.176,.375],[.244,1.112,.418]]});
-    soft(ink,-.953,1.402,.089,.511,.307,.048,.026,-.174);
-    tube(ink,[-.958,1.096,.119],[-.952,1.432,.084],.04);
-    box(steel,-.94,1.114,.149,.384,.034,.269);
-    soft(cream,.423,1.208,.154,.516,.234,.329,.054);
-    box(ink,.42,1.231,.329,.418,.057,.019);
-    for(const active of [false,true])part({channel:'airDesk',active},()=>{
-      sign(active?'IS 17   3A':'示範票',.418,1.487,.29,.894,.248,0,active?'#fcf0cf':dark,active?'#163953':gold);
-      if(active){
-        box(white,.421,1.14,.382,.387,.21,.027);
-        sign('3A',.397,1.159,.401,.23,.147,0,'#faf3dc','#124654');
-      }
-    });
-    tube(grey,[.428,1.151,.113],[.428,1.574,.113],.022);
-    luggage(s,1.012,0,.036,0x456684,.339);
-  }));
-  group(...airBelt.mount(),()=>{
-    soft(steel,0,.341,0,2.418,.601,.732,.075);
-    box(ink,0,.667,0,2.443,.078,.817);
-    for(let j=-8;j<=8;j++){
-      const x=j*.139;
-      tube(j<1?0xbfc8c5:0x748f95,[x,.69,-.366],[x,.69,.363],.059,.059,7);
+function fromStreet(s){
+  // A cheap view through the front glass while the room is unloaded. It
+  // remains until the detailed desks and their labels can be drawn together.
+  s.part({fromStreet:true},()=>{
+    const {x,z}=rainBasin;
+    s.tube(0x56c9c3,[x,.33,z],[x,3.82,z],.149,.38,9);
+    s.tube(teal,[x,.085,z],[x,.417,z],.29,.373,9);
+    s.box(ink,cx,2.067,69.258,2.23,1.643,.131);
+    for(let i=0;i<4;i++){
+      s.box(i?steel:amber,cx,2.62-i*.302,69.182,1.858,.154,.031);
+      s.box(i?cream:teal,cx-.723,2.62-i*.302,69.153,.338,.069,.028);
     }
-    for(const a of [-1,1])box(teal,0,.677,a*.392,2.44,.081,.049);
-    for(const dx of [-.449,.598])for(const a of [-1,1]){
-      box(amber,dx,.235+a*.052,.37,.228,.042,.019,0,0,-a*.471);
+    for(const [u,v] of airSeats){
+      s.box(teal,u,.547,v,1.912,.207,.626);
+      s.box(teal,u,.767,v-.22,1.912,.492,.167);
+      s.box(steel,u,.314,v,1.463,.519,.394);
+      s.box(ink,u+Math.sign(u-cx)*.602,.578,68.277,.717,1.126,2.415);
     }
-    sign('行李秤',-.639,.443,.376,.751,.193,0,dark);
-    sign('輸送帶',.642,.443,.376,.799,.193,0,dark);
-    sign('02   託運',0,2.584,-.309,1.785,.484,0,green);
-    for(const x of [-.726,.726])tube(steel,[x,2.676,-.349],[x,3.986,-.349],.013);
-    tube(grey,[-.584,.702,-.364],[-.584,1.548,-.364],.036);
-    soft(ink,-.583,1.619,-.315,1.069,.456,.159,.058);
-    for(const active of [false,true])part({channel:'airBelt',active},()=>{
-      const x=active?.867:-.62;
-      luggage(s,x,.748,.056,0xc35037);
-      sign(active?'0 kg':'8 kg',-.586,1.613,-.226,.901,.277,0,'#142d36','#b2f3c9');
-      sign(active?'IS 17  已送出':'行李標籤',.567,1.755,-.339,1.097,.242,0,active?green:dark);
-      if(active)sign('IS 17',x,1.058,.216,.351,.109,0,'#f6eeb9','#224336');
-    });
-    tube(grey,[.57,.693,-.371],[.57,1.791,-.371],.023);
+    s.box(teal,-34.165,.608,70.996,.717,1.158,2.143);
+    s.box(steel,-39.767,.441,71.511,2.319,.751,1.141);
   });
 }

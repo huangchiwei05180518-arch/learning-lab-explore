@@ -67,7 +67,7 @@ for(const walk of [...walks,...local]){
   assert.ok(walk.near(current),walk.id+' entry does not reach the visit control');
   for(const stop of walk.stops){
     const message=walk.id+' '+stop[0];
-    const note=arrivalNote(stop[0]);
+    const note=arrivalNote(stop[0],walk);
     assert.ok(note.length<=32 && /^[^。！？]+[。！？]$/.test(note),message+' needs one observation');
     const route=pathTo(current,walk,stop,advance);
     assert.ok(route.length,message+' cannot be reached');

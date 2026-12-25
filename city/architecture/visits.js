@@ -333,7 +333,7 @@ export function createVisit(place,button,advance,local){
       route.shift();
       if(!route.length){
         route=null;place.yaw=goal[3];place.pitch=goal[4];
-        arrival={x,z,y:h,note:arrivalNote(goal[0])};
+        arrival={x,z,y:h,note:arrivalNote(goal[0],walk)};
         step=(step+1)%walk.stops.length;
         const done=lesson;lesson=null;sync();done?.arrive?.();
       }
