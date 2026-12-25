@@ -8,4 +8,8 @@ export const fireSeals=['接報資訊交接','車水資源拼圖'].map((name,ind
   name,id:index?'fire-orders':'fire-intake',place:'fire-station',zone:'消防職業體驗',source:'消防局接報桌',
   instruction:'在消防局第一站選「體驗消防接報」。把通報中的地點、觀察與未知分開，再核對新版工單的遊戲點數。'
 }));
-export const challenges=[...moonSeals,...fireSeals];
+export const civicSeals=[{
+  name:'路口棋盤',id:'civic-crossing',place:'police-station',zone:'警察職業體驗',source:'警察局路口模型',
+  instruction:'到警察局路口模型前，選「體驗路口棋盤」。看本回合哪一列有新棋子，讓三列在五回合內走完。'
+}];
+export const challenges=[...moonSeals,...fireSeals,...civicSeals];

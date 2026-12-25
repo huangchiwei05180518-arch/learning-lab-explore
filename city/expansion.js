@@ -491,6 +491,8 @@ export function createCityExpansion({go,showDialog,getEngine,observationEntry,in
         localActions.append(lookout);
         appendExperimentSearch?.('city-fire-lookout','消防局望火樓',localPlaces,'scene');
       }
+      if(place.id==='police-station'&&!getEngine())
+        localPlaces.append(makeButton('體驗路口棋盤 · 平面備援',()=>openDuty('traffic',placeToggle)));
       if((place.id==='fire-station'||place.id==='police-station')&&!getEngine())
         localActions.append(element('p','這裡是虛構公共空間的圖文說明，不提供室內步行或現實服務。',{class:'city-local-note'}));
       if(place.id.startsWith('shuttle-')){
@@ -985,7 +987,7 @@ export function createCityExpansion({go,showDialog,getEngine,observationEntry,in
       const get=url=>import(new URL(url+(failures?'&retry='+failures:''),import.meta.url).href);
       try{
         const [task,ui,labels]=await Promise.all([get('./careers/'+kind+'.min.js?v=1'),
-          get('./challenge-room.min.js?v=1'),get('./challenge-labels.js?v=2')]);
+          get('./challenge-room.min.js?v=1'),get('./challenge-labels.js?v=3')]);
         if(job!==ticket)return;
         ticket.view=task.open(origin,ui,labels,close);
         loading.close();loading.remove();
@@ -1075,6 +1077,7 @@ export function createCityExpansion({go,showDialog,getEngine,observationEntry,in
     },
     openBodyCard(trigger){return reading.card(readingList[2][2],trigger,'體育館 · 1F 健身房');},
     openAtFixture(key,opener,desk){
+      if(location==='police-station'&&key==='studyTraffic')return openDuty('traffic',opener);
       if(location==='fire-station'&&key==='studyIntake')return openDuty('intake',opener);
       if(location==='spaceport'&&key==='studyBoard')return activatePlace(opener);
       if(location==='spaceport'&&key==='studyFlight')return enter('flight',opener);

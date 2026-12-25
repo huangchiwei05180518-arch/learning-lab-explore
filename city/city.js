@@ -1021,7 +1021,7 @@ function stage(detail){
       engine?.restore(biaApproach);
       openBodyComposition(engine?canvas:$('location'));
     }else if(wantsLab&&state.hall==='physics')openExhibit('physics');
-    else if(['spaceport','fire-station'].includes(initialPlace)&&cityQuery.has('goal')){
+    else if(['spaceport','fire-station','police-station'].includes(initialPlace)&&cityQuery.has('goal')){
       import('./passport.js').then(({followGoal})=>{
         if(location.search===cityURL.search&&!dialog.open)followGoal(cityQuery.get('goal'),passportOptions());
       }).catch(error=>console.warn('學習護照引導未載入，可沿館內指示自行前往。',error));

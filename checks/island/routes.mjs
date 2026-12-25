@@ -28,6 +28,7 @@ import {market} from '../../city/neighborhood-market.js';
 import {rainCourt} from '../../city/rain-court.js';
 import {fireEngine} from '../../city/architecture/fire-engine.js';
 import {createEquipment,fixtureAt} from '../../city/architecture/equipment.js';
+import {fixtureAt as civicControl} from '../../city/architecture/civic.js';
 import {arrivalNote} from '../../city/architecture/guide-notes.js';
 import {walks,pathTo,createVisit,indoorFloor} from '../../city/architecture/visits.js';
 import {blocks} from '../../city/architecture/blocks.js';
@@ -94,6 +95,15 @@ for(const walk of [...walks,...local]){
       const p=sportsFrom(current.x,current.z,current.elevation);
       assert.equal(p.level,current.elevation===0?0:2,message);
     }else assert.ok(validMallElevation(current.x,current.z,current.elevation),message);
+    if(walk.id==='police-station'){
+      const here={...current,yaw:stop[3]},atBoard=stop[0]==='玩路口棋盤';
+      const key=civicControl(here)?.[0];
+      assert.equal(key==='studyTraffic',atBoard,message);
+      if(stop[0]==='看路口模型')assert.equal(key,'crossing',message);
+      if(stop[0]==='轉身確認用品')assert.equal(key,'kit',message);
+      if(stop[0]==='看反光背心')assert.notEqual(key,'kit',message);
+      if(atBoard)assert.equal(civicControl({...here,yaw:here.yaw+Math.PI}),null,message+' reversed');
+    }
     if(walk.id==='fire-station'){
       const here={...current,yaw:stop[3]};
       const atDesk=stop[0]==='進門看接報';

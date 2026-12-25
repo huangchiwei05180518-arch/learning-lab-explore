@@ -18,6 +18,11 @@ SETS={
         ('moon-base','✓ 月球生存 · 選登陸點'),
         ('moon-night','✓ 月球生存 · 撐過月夜'),
     ]),
+    'civic':('police-station',[
+        ('civic-crossing','警察職業體驗'),
+        ('civic-crossing','路口棋盤'),
+        ('civic-crossing','✓ 警察職業體驗 · 路口棋盤'),
+    ]),
     'fire':('fire-station',[
         ('fire-intake','消防職業體驗'),
         ('fire-intake','接報資訊交接'),
@@ -76,6 +81,12 @@ def run(browser,site,width,out,kind,links):
                     go.wait_for(timeout=163000)
                     row['action']=go.inner_text()
                     assert '登艙' in row['action'],row
+                if kind=='civic':
+                    go=p.locator('#building-use[data-equipment="studyTraffic"]')
+                    go.wait_for(timeout=78000)
+                    row['action']=go.inner_text()
+                    assert '體驗路口棋盤' in row['action'],row
+                    assert not p.locator('#city-place-controls button:has-text("平面備援")').count()
                 if kind=='fire':
                     go=p.locator('#building-use[data-equipment="studyIntake"]')
                     go.wait_for(timeout=78000)

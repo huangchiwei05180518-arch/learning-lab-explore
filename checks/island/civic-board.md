@@ -1,0 +1,30 @@
+# 警察局的路口棋盤
+
+從[警察局](../../knowledge-city.html?place=police-station)取號開始，經失物登記到路口模型。第 5 站的行人燈仍可切換。第 6 站在同桌靠近三色棋子的地方，選「體驗路口棋盤」。[搜尋直達](../../knowledge-city.html?place=police-station&goal=civic-crossing)也可到桌前，抵達不蓋章。離開棋盤回到同一位置與角度，下一站是社區服務室。
+
+五個回合練習兩件事，一次只用一個共用格，棋子只能從等待列移到已離開區。先看當回合新增的棋子，再選一列或全等。第 2、3 回合的事故卡封住 B 格，仍會新增棋子。第 4 回合開放。棋盤資料不對應真實道路、秒數、流量或現場安全。真實道路依標誌、標線、號誌與現場交通人員指示，駕車應停讓穿越中的行人。
+
+## 維護
+
+- 位置、碰撞與桌邊兩站使用 civic-plan.js 的 crossingTable。警方服務空間維持原 15 站，增加 1 站。桌邊鏡頭、控制區和棋子在 civic.js。建築跟著地塊旋轉，互動視線以相同局部座標判斷。
+- city/challenge-labels.js 同時供島上、資料庫搜尋和護照使用。完成才更新既有瀏覽器紀錄，換解法不重複蓋章。不增加原推薦清單的分母。
+- city/careers/traffic-model.js 管理棋子、每回合預覽和單次提交。動畫結束或略過才提交。關閉丟棄未完成局。該區與消防局共用任務視窗，選互動才載入任務模組與樣式。離開時取消動畫，並移除視窗。
+- JavaScript 關閉時可讀靜態例子。3D 故障時可在「觀察」選平面備援。失敗下載可重試或取消。
+
+## 驗收
+
+安裝專案既有 Playwright 測試環境與 esbuild 0.25.12 後，從專案根目錄執行。要測正式站，在 Python 測試加入 --url 和 knowledge-city.html 完整網址。寬度是瀏覽器模擬，實機另記。
+
+```sh
+node checks/island/career-assets.mjs --check
+node checks/island/street-assets.mjs --check
+node checks/island/traffic-model.mjs
+node checks/island/routes.mjs
+python checks/island/career.py /tmp/civic-phone --role traffic --width 390 --mode full
+python checks/island/career.py /tmp/civic-small --role traffic --width 320 --mode fault
+python checks/island/career.py /tmp/civic-keyboard --role traffic --width 1280 --mode short
+python checks/island/career_access.py /tmp/civic-fallback --role traffic
+python checks/island/challenge_search.py /tmp/civic-search --kind civic --width 390 --links
+```
+
+完整路線檢查拒絕閉格不進位、失敗後重試、兩種解法、第 4 回合已清空仍未過關、護照重整、WebGL 中斷、派勤桌與服務車。模型測試選用固定例子與邊界，不做全組合掃描。

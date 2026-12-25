@@ -13,6 +13,7 @@ from crossings import INSTRUMENT, process_peak
 from moon_observation import SNAP
 
 ROLES={
+    'traffic': ('police-station','civic','studyTraffic',6,['civic-crossing'],['路口棋盤']),
     'intake': ('fire-station','fire','studyIntake',1,['fire-intake','fire-orders'],['接報資訊交接','車水資源拼圖'])
 }
 
@@ -151,6 +152,80 @@ def play(p,dest,trace,role,short):
                 pick('order',k)
             pick('submit')
             snap('again','result',['拼圖完成','還剩 0 車圖／1 水滴'],2)
+    elif role=='traffic':
+        skip=root.locator('[data-do=skip]')
+        def move(key):
+            pick('choose',key)
+            skip.wait_for(state='hidden',timeout=7000)
+        def preview():
+            return root.locator('.tally').all_text_contents()
+        def screen(tag,view,*words,earned=0):
+            row=snap(tag,view,words,earned)
+            assert row['visible'],row
+            if view=='queue':
+                row['preview']=preview()
+            return row
+
+        screen('start','queue','五回合內清空三列','B 格開放','沒有新增')
+        assert preview()==['1','1','1']
+        if not short:
+            pick('help')
+            trace['sources']=root.locator('main a').evaluate_all('rows=>rows.map(a=>a.href)')
+            assert len(set(trace['sources']))==4 and all(s.startswith('https://168.motc.gov.tw/') for s in trace['sources'])
+            snap('sources','help',['遊戲假設','交通部 168'])
+            pick('back')
+            move('A')
+            assert preview()==['0 + 1','1 + 1','1']
+            screen('incident','queue','事故卡','A +1、B +1','第 1 回合')
+            for _ in range(2):
+                move('B')
+                assert preview()==['0 + 1','1 + 1','1']
+            screen('closed','queue','B 閉格','沒有用掉回合','新增 2')
+            move('H')
+            screen('waiting','queue','B 仍閉格','P +1','第 2 回合')
+            move('P')
+            screen('open','queue','B 格重開','等待 3','第 3 回合')
+            move('B')
+            move('B')
+            screen('miss','result','尚待 1 枚','已離開 6','第 2 回合全等')
+            pick('record')
+            snap('balance','record',['棋子去哪了','1 / 0 / 0','全等'])
+            pick('back')
+            pick('retry')
+            screen('reset','queue','上次還有 1 枚')
+            assert preview()==['1','1','1']
+        move('H')
+        if not short:
+            pick('choose','A')
+            skip.wait_for()
+            assert root.locator('button.lane:disabled').count()==3
+            assert root.locator('.travel').count()>=1
+            save(p,dest,'moving')
+            if skip.is_visible():
+                pick('skip')
+            skip.wait_for(state='hidden')
+        else:
+            move('A')
+        assert preview()==['0','2','1 + 1']
+        screen('moved','queue','第 2 回合','A 列移出 2 枚')
+        move('P')
+        move('B')
+        assert preview()==['0','0 + 1','0']
+        screen('not-yet','queue','等待 0','B +1','最後一回合')
+        if not touch(p):
+            assert root.locator('[data-value=B]').evaluate('b=>b.getRootNode().activeElement===b')
+        move('B')
+        screen('win','result','拼圖完成','已離開 7','警察職業體驗',earned=1)
+        if not short:
+            pick('record')
+            snap('total','record',['0 / 0 / 0','3 ＋ 4','0 ＋ 7'],1)
+            pick('back')
+            pick('retry')
+            p.emulate_media(reduced_motion='reduce')
+            for key in 'BAPHB':
+                move(key)
+            screen('again','result','拼圖完成','已離開 7',earned=1)
+            p.emulate_media(reduced_motion='no-preference')
     else:
         raise ValueError(role)
     if touch(p):
@@ -209,7 +284,7 @@ def tour(browser,url,width,dest,source,mode,role):
         save(p,dest,'approach')
         measure('approach')
         _,count,devices=TOURS[place]
-        end=count if mode=='full' else (index+3 if role=='intake' else index+1)
+        end=count if mode=='full' else (index+3 if role=='intake' else index+2)
         for i in range(1,end+1):
             if i==1 and mode=='full' and touch(p):
                 before=g(GUIDE).inner_text()

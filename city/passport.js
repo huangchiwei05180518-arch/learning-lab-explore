@@ -107,7 +107,8 @@ function choose(row,{visitPlace,engine,afterLanding,expansion,state},station){
 export function followGoal(id,options){
   const task=challenges.find(g=>g.id===id);
   if(task){
-    const [stop,equipment]=task.place==='fire-station'?[0,'studyIntake']:[portStops.length-2,'studyFlight'];
+    const [stop,equipment]=task.place==='fire-station'?[0,'studyIntake']:
+      task.place==='police-station'?[5,'studyTraffic']:[portStops.length-2,'studyFlight'];
     options.afterLanding(s=>{
       if(s.district!==task.place||s.guiding||s.arriving||s.roomUnavailable||!options.engine)return;
       options.expansion.closeMenu();

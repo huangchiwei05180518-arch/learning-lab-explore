@@ -10,6 +10,7 @@ import {civicRoomById,roomWalls} from '../civic-rooms.js?v=island-streets-1';
 import {attendantFoot,queueMachine,crossingTable,reception,waiting,servicePost,postX,shelf,
   comms,locker,equipmentBench,civicRoutePoint,dutyAnchors,carHome} from './civic-plan.js';
 import {contains} from './mall-plan.js';
+import {inSight} from './fixtures.js';
 
 const station=civicRoomById.get('police-station');
 const marine=0x234975,blue=0x316da3,ink=0x213549,bronze=0xb87943,wood=0xcb9262;
@@ -205,7 +206,22 @@ function roadModel(s){
       sign(active?'行人  通行':'行人  等候',0,1.768,-.714,1.213,.293,0,active?'#12584a':'#8f3e28');
     });
     sign('路口模型',0,2.242,-.703,1.752,.384,0,blueInk);
-    sign('行人穿越道',0,.829,.448,1.131,.216,0,blueInk);
+    sign('行人穿越道',.265,.829,.451,1.12,.203,0,blueInk);
+    // A second station at the same table. Keep its pieces just inside
+    // the table edge so the original working signal remains visible.
+    soft(marine,-.649,1.094,.318,.476,.036,.191,.015);
+    for(const [i,tint] of [0x63ddd5,0xffb959,0xc6adfa].entries()){
+      const u=-.798+i*.147;
+      tube(tint,[u,1.112,.316],[u,1.132,.316],.062);
+      if(i===2){
+        tube(white,[u,1.132,.316],[u,1.204,.316],.028,.018);
+        s.oval(white,u,1.224,.316,.025,.025,.025);
+      }else{
+        soft(ink,u,1.148,.316,.099,.036,.051,.011);
+        soft(white,u,1.171,.316,.052,.023,.041,.008);
+      }
+    }
+    sign('路口棋盤',-.603,.829,.451,.569,.202,0,blueInk);
   });
   for(const [cx,cz,,d] of waiting){
     const count=d>1?2:1;
@@ -262,12 +278,13 @@ export function* build(list){
 // rectangles as the scenery and wall solver. The entrance owns the origin.
 function counter([x,z],[l,r,n,f],...action){
   const [u,v]=civicRoutePoint([x,z]);
-  return {action,area:[u+l,u+r,v+n,v+f]};
+  return {action,area:[u+l,u+r,v+n,v+f],center:[u,v]};
 }
 const controls=[
   counter(queueMachine,[.353,2.275,-.567,.61],'queue','領號碼牌','收起號碼牌'),
   counter(reception,[.144,1.627,.495,1.665],'parcel','登記雨傘','領回雨傘'),
   counter(crossingTable,[-1.016,.834,1.076,2.305],'crossing','切換行人燈','切回等候'),
+  counter(crossingTable,[-.96,.32,.51,1.076],'studyTraffic','體驗路口棋盤'),
   counter(comms,[-1.039,1.424,.496,1.867],'dispatch','預覽派勤路線','收起路線'),
   counter(equipmentBench,[-1.083,1.297,-1.909,-.367],'kit','確認出勤用品','重新確認')
 ];
@@ -275,10 +292,14 @@ const beside=([x,z],dx,dz,yaw,pitch)=>civicRoutePoint([x+dx,z+dz,yaw,pitch]);
 const byCar=[carHome.x-1.28,carHome.x+1.62,carHome.z-1.848,carHome.z+3.714];
 const light=['communityLight','開啟車頂燈','關閉車頂燈'];
 export function fixtureAt(place){
-  const {x,z,elevation}=civic.locate(place);
+  const visitor=civic.locate(place),{x,z,elevation}=visitor;
   if(elevation!==0)return null;
   if(contains(x,z,byCar))return light;
-  for(const {action,area} of controls)if(contains(x,z,area))return action;
+  for(const {action,area,center} of controls)if(contains(x,z,area)){
+    // A visitor looking at the vest should not operate the kit behind them.
+    if(['crossing','studyTraffic','kit'].includes(action[0])&&!inSight(visitor,center))return null;
+    return action;
+  }
   return null;
 }
 
@@ -296,6 +317,7 @@ export const walks=[civic.route({
     ['到詢問台',...beside(reception,-.254,1.817,-.023,-.061)],
     ['登記失物',...beside(reception,.912,1.43,-.029,-.194)],
     ['看路口模型',...beside(crossingTable,-.018,1.805,-.014,-.138)],
+    ['玩路口棋盤',...beside(crossingTable,-.483,.963,-.072,-.838)],
     ['走進社區服務室',...civicRoutePoint([.459,-3.454,-.751,.144])],
     ['看派勤桌',...beside(comms,-.317,1.538,-.196,.033)],
     ['看反光背心',...beside(locker,.241,1.937,.112,-.086)],

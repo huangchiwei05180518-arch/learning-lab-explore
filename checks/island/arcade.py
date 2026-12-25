@@ -77,7 +77,7 @@ def visit(b, url, width, out, brief, software, signs=False):
         view(p)
         press(p, '#scene-fullscreen')
         p.locator('#scene-fullscreen[aria-pressed=true]').wait_for()
-        plans = [('fire-station', 5), ('police-station', 1 if brief else 7),
+        plans = [('fire-station', 5), ('police-station', 1 if brief else 8),
                  ('shopping-centre', 2 if brief else 7)]
         if signs:
             plans = [('fire-station', 1), ('police-station', 1), ('shopping-centre', 4)]

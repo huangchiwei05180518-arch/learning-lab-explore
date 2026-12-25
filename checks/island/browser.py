@@ -340,7 +340,7 @@ TOURS = {
     'garden': ('farm',13,{3:'seedling',4:'drip',5:'studyLeaf',6:'studyInsects',7:'harvest',8:'drip',9:'rinse',
                          10:'studyWash',11:'pack',12:'cartLight'}),
     'fire-station': ('fire', 20, {1:'studyIntake', 4:'water', 5:'shutter'}),
-    'police-station': ('civic', 15, {1:'queue',4:'parcel',5:'crossing',7:'dispatch',9:'kit',11:'communityLight'}),
+    'police-station': ('civic', 16, {1:'queue',4:'parcel',5:'crossing',6:'studyTraffic',8:'dispatch',10:'kit',12:'communityLight'}),
     'aviation-terminal': ('air',18,{4:'airDesk',5:'airBelt',6:'airBoard',7:'airTray',8:'airGate',9:'airClaim',14:'cabinBin',16:'tug'}),
     'passenger-pier': ('port',12,{3:'ferryTicket',4:'ferryMap',5:'rudder',9:'deckLight'}),
     'market': ('market',8,{1:'basket',3:'bag',4:'weigh',5:'stock',6:'inlet'}),
@@ -383,9 +383,10 @@ def exercise(page, key):
     if key.startswith('study'):
         state=pose(page),page.locator(GUIDE).inner_text(),page.url
         act(page,'e')
-        if key=='studyIntake':
-            page.locator('#fire-challenge[open] [data-do=close]').click()
-            page.locator('#fire-challenge').wait_for(state='detached')
+        if key in ('studyIntake','studyTraffic'):
+            dialog='#fire-challenge' if key=='studyIntake' else '#civic-challenge'
+            page.locator(dialog+'[open] [data-do=close]').click()
+            page.locator(dialog).wait_for(state='detached')
         elif key.startswith('studyGrid') or key=='studyWafer':
             drawer = page.locator('#city-place-controls[data-city-open-exhibit]')
             drawer.wait_for()
