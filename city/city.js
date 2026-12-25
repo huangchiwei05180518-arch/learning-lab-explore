@@ -235,6 +235,10 @@ returnToEntry.addEventListener('click',()=>{
     if(engine?.leaveRoom())canvas.focus({preventScroll:true});
   }else visitPlace(entry);
 });
+// Only a missing room or an unavailable close-up needs a still. The
+// catalogue and standalone exhibition retain their original cover.
+const ribbonPoster='city/ribbon-preview.webp';
+const roomPoster=room=>room?.image==='ribbon'?ribbonPoster:'city/'+(room?.image||'campus')+'.webp';
 function showState(next){
   // In compact layouts a portal replaces the short overview with a
   // taller walking frame. Bring the controls into view on entry only.
@@ -378,7 +382,7 @@ function showState(next){
       :touch?'拖曳轉向，長按箭頭移動。連按兩下前進並按住可衝刺。':'方向鍵走動與轉向，A、D 可側移。連按兩下 W 或 ↑ 並按住可衝刺。')
     :'圖像導覽・點展項可在原處操作與閱讀。');
   if(engine&&next.inRoom&&next.roomUnavailable){
-    poster.src='city/'+room.image+'.webp';poster.alt=room.alt;
+    poster.src=roomPoster(room);poster.alt=room.alt;
     poster.hidden=false;canvas.hidden=true;
   }
   if(!engine){
@@ -389,7 +393,7 @@ function showState(next){
     }
     const visual=expansion.fallback;
     poster.classList.toggle('station-poster',flatGym||next.district==='school'||next.district==='library'||next.district==='hospital'||next.district?.startsWith('island-')||next.district?.startsWith('shuttle-')||next.district?.startsWith('metro-')||next.district==='aviation-terminal'||next.district==='passenger-pier'||next.district==='wafer-hall'||next.district==='power-hall');
-    poster.src=flatGym?'city/gym.svg':visual?.src||'city/'+(room?room.image:'campus')+'.webp';
+    poster.src=flatGym?'city/gym.svg':visual?.src||roomPoster(room);
     poster.alt=visual?.alt||(room?room.alt:'中央廣場由左至右是物理實驗樓、美術館和博物館。');
   }
 }
@@ -514,29 +518,53 @@ let clearRibbonTrace=null;
 function museumDisplay(){
   append('p','沿著《迴帶》的亮邊走，看看第幾圈才回到起點。');
   const figure=append('figure');figure.className='museum-view';
-  const image=append('img',null,figure);image.width=760;image.height=570;
-  image.src='city/ribbon.webp';image.alt='正面所見的銅色莫比烏斯帶雕塑《迴帶》。';
-  const stage=append('div',null,figure);stage.className='ribbon-stage';stage.hidden=true;
+  const stage=append('div',null,figure);stage.className='ribbon-stage';
+  stage.setAttribute('aria-busy','true');
+  const note=append('span','正在準備沿邊追蹤…',stage);note.className='ribbon-pending';
   const ribbonCanvas=append('canvas',null,stage);
   ribbonCanvas.setAttribute('role','img');
   ribbonCanvas.setAttribute('aria-label','《迴帶》原展品模型的近看視角');
   const start=append('span',null,stage),marker=append('span',null,stage);
   start.className='ribbon-trace-start';marker.className='ribbon-trace-dot';
   start.setAttribute('aria-hidden','true');marker.setAttribute('aria-hidden','true');
+  start.hidden=marker.hidden=ribbonCanvas.hidden=true;
   const caption=append('figcaption','《迴帶》，本站為園區設計的數位雕塑習作。',figure);
-  const button=append('button','沿邊走一圈');button.type='button';button.className='ribbon-trace-action';button.hidden=true;
-  const status=append('p','正在準備追蹤。');status.setAttribute('role','status');
+  const button=append('button','沿邊走一圈');button.type='button';button.className='ribbon-trace-action';button.style.visibility='hidden';
+  const status=append('p','');status.setAttribute('role','status');
   status.className='ribbon-trace-status';
   function unavailable(){
-    stage.hidden=true;setText(status,'無法載入沿邊追蹤，可閱讀下方作品解說。');
+    const image=document.createElement('img');
+    image.width=640;image.height=480;
+    image.alt='正面所見的銅色莫比烏斯帶雕塑《迴帶》。';
+    stage.replaceChildren(note,image);
+    button.hidden=false;
+    button.textContent='重試作品圖';
+    function load(){
+      setText(note,'準備作品圖…');
+      button.style.visibility='hidden';
+      note.hidden=false;image.hidden=true;
+      stage.setAttribute('aria-busy','true');
+      image.src=ribbonPoster;
+    }
+    image.onload=()=>{
+      stage.removeAttribute('aria-busy');note.hidden=true;image.hidden=false;
+    };
+    image.onerror=()=>{
+      stage.removeAttribute('aria-busy');setText(note,'作品圖未載入');
+      button.style.visibility='visible';
+    };
+    setText(status,'無法載入沿邊追蹤，可閱讀下方作品解說。');
+    button.onclick=load;
+    load();
   }
   import('./ribbon-view.js?v=ribbon-edge-1').then(({mountRibbonTrace})=>{
     if(!dialog.open||activeExhibit!=='museum'||!figure.isConnected)return;
-    stage.hidden=false;
+    ribbonCanvas.hidden=false;
     clearRibbonTrace=mountRibbonTrace({stage,canvas:ribbonCanvas,start,marker,button,status,
       onComplete:()=>complete(actions.museum)});
     if(!clearRibbonTrace){unavailable();return;}
-    image.hidden=true;button.hidden=false;
+    note.remove();stage.removeAttribute('aria-busy');
+    start.hidden=marker.hidden=false;button.style.visibility='visible';
     setText(caption,'圓環是起點，青色圓點沿著作品的亮邊移動；繞到背面時，位置標記仍可見。');
   }).catch(()=>{
     if(dialog.open&&activeExhibit==='museum'&&figure.isConnected)unavailable();

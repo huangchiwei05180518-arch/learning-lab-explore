@@ -19,3 +19,10 @@
 - 每館的外殼、玻璃與試燈各為一個網格。材質與街區共用，無外掛圖片、GLB 或光源貼圖。前廳只保留可從街上看到的展示意象。走進去才載入原有的室內和教具。屋頂保留飛越間隙，沒有新增屋頂降落區。
 - 執行 `node checks/island/street-assets.mjs` 產生發布模組。若需要更新總覽圖，先改好 importmap，再執行 `python checks/island/plaza_poster.py city/campus.webp`。圖檔由島上實際的 WebGL 畫布直接產生。這個命令只用於重製靜態圖。
 - `node checks/island/pavilions.mjs` 檢查兩種擺位、透視、門口、進路、招牌前緣與限高。`node checks/island/rooms.mjs` 檢查室內外隔離。`python checks/island/rooms.py --width 390 --captures /tmp/plaza` 用網站入口操作實驗、回到原狀、走出再進門。可改 320 或 1280，另加 `--street` 沿街步行，或 `--flat` 模擬 3D 模組下載失敗。正式站需另傳 `--url https://huangchiwei05180518-arch.github.io/learning-lab-explore/knowledge-city.html`。
+
+### 《迴帶》的近看與備援
+
+已進入展廳時，按「近看《迴帶》」直接啟用沿邊追蹤模型，保留 4 比 3 的顯示空間。模型沒有成功啟動時才請求靜態備援圖。未能載入圖片時可在原視窗重試，仍可展開解說。作品原圖、獨立實驗與資料庫路徑不變。
+
+- 在專案根目錄以 ImageMagick 重製備援版本，執行 `convert city/ribbon.webp -strip -resize 640x480 -define webp:method=6 -quality 76 city/ribbon-preview.webp`。
+- `python checks/island/museum_load.py --out /tmp/island-museum --width 390 --cases trace still retry` 用新瀏覽環境分別測兩圈回起點、攔截追蹤模組、再讓圖片首次載入失敗後重試。每條路徑皆驗讀解說、回到展品、出館與回廣場，並合計從廣場出發後的全部新增請求。正式站需加上前述網址。
