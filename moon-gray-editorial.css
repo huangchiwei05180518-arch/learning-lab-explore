@@ -59,3 +59,14 @@ body[data-moon-gray-collapsed] :is(.article-continue,.article-reading-done){colo
 @media(prefers-reduced-motion:reduce){#moon-gray-board *{animation:none!important;transition:none!important}}
 
 body[data-moon-gray-collapsed] [data-article-toc-jump]{display:inline-flex!important;align-items:center;min-height:44px}
+
+/* Small-screen natural lunar diagrams: stack phase figures and keep existing labels readable. */
+@media(max-width:600px){
+  body.diagram-edition #diagram #phases .phase-grid{grid-template-columns:minmax(0,1fr);}
+  body.diagram-edition #diagram #phases .phase-grid figure{width:100%;min-width:0;}
+  body.diagram-edition #diagram #phaseOrbit{width:100%;height:auto;min-height:0;}
+  body.diagram-edition #diagram #phaseOrbit text[fill="white"]{font-size:17px;}
+  body.diagram-edition #diagram #phaseOrbit text[fill="#e8c389"]{font-size:18px;transform:translateX(-34px);}
+  body.diagram-edition #diagram #formation #earthLabel,
+  body.diagram-edition #diagram #formation #otherLabel{font-size:36px;}
+}
