@@ -2,6 +2,8 @@ import {height,stair} from '../../packages/sports-hall/v2/layout.mjs';
 import {biaStation} from '../body-composition-data.mjs';
 import {trainers,nets} from '../sports-integration.mjs?v=city-bia-visible-4';
 import {studio} from './studio.js';
+import {gym} from './sites.js';
+import {bays} from './arena-forms.js';
 import {ink,oak,paper,wood,pi} from './campus-fit.js';
 
 const flame=0xc85430,blue=0x19485a,water=0x258f9c,cream='#fff4d9',navy='#163e50',orange='#b44522';
@@ -29,11 +31,33 @@ function lobby(s,{attendant}){
     sign('07',-6.622,1.581,25.575,.407,.33,0,'#ffecca',navy);
   });
   attendant(s,-8.027,.022,24.824,.175,{coat:blue,trim:flame,headset:true});
-  for(const x of [-3.546,3.546]){
-    for(const d of [-1,1])tube(ink,[x+d*1.24,5.12,22.049],[x+d*1.24,11.118,22.049],.019);
-    box(ink,x,4.797,22.049,3.291,.701,.148);
-    sign(x<0?'←  健身房':'更衣區  →',x,4.796,22.136,3.238,.667,0,navy,cream);
-    sign('出口',x,4.796,21.954,2.858,.667,pi,navy);
+  // Keep the court arrows together over the stair. From the doorway
+  // the handrails cut across signs fixed directly under the running deck.
+  const boardZ=22.75,y=7.236,tilt=.435,dz=Math.sin(tilt),dy=Math.cos(tilt);
+  for(const d of [-1,1]){
+    tube(ink,[d*2.596,y+1.27*dy,boardZ+1.27*dz],[d*2.596,gym.ceiling(2.596,bays.at(-2))-1.275,bays.at(-2)],.031);
+    box(oak,d*3.351,y,boardZ,.094,2.544,.218,tilt);
+  }
+  box(ink,0,y,boardZ,6.644,2.544,.165,tilt);
+  s.art('gym-directory',0,y-.091*dz,boardZ+.091*dy,6.506,2.418,0,468,174,(ctx,w,h)=>{
+    ctx.fillStyle=navy;ctx.fillRect(-3,-3,w+6,h+6);
+    ctx.fillStyle=orange;ctx.fillRect(0,0,w,56);
+    ctx.fillStyle='#14534f';ctx.fillRect(0,118,w,56);
+    ctx.fillStyle=cream;ctx.textAlign='center';ctx.textBaseline='middle';
+    ctx.font='bold 42px "Noto Sans CJK TC","PingFang TC","Microsoft JhengHei",sans-serif';
+    ctx.fillText('↑   2F   環形跑道',w/2,28,425);
+    ctx.fillText('↖  羽球場',w/4,87,214);
+    ctx.fillText('籃球場  ↗',w*3/4,87,214);
+    ctx.fillText('←  健身房',w/4,145,214);
+    ctx.fillText('更衣區  →',w*3/4,145,214);
+    ctx.fillRect(w/2-1,64,2,103);
+  },ink,tilt);
+  for(const d of [-1,1]){
+    // Exit blades face visitors coming back from the court.
+    const x=d*3.986;
+    for(const k of [-1,1])tube(ink,[x+k*1.147,3.907,20.794],[x+k*1.147,4.485,20.794],.024);
+    box(ink,x,3.629,20.785,2.73,.624,.105);
+    sign('出口',x,3.629,20.725,2.66,.591,pi,navy);
   }
   // The two lanes at the foot of the stairs stay open to the playing
   // floor. The orange stripe follows the edge of the actual rising treads.
@@ -43,12 +67,6 @@ function lobby(s,{attendant}){
     box(0x7e9584,d*10.636,.037,27.506,16.933,.018,.178);
     box(orangeTint,d*3.166,.04,24.28,.194,.024,6.273);
   }
-  for(const x of [-1.511,1.511])tube(ink,[x,7.383,21.127],[x,11.81,21.127],.029);
-  box(ink,0,7.054,21.078,4.224,.86,.105);
-  sign('2F   環形跑道',0,7.054,21.136,4.153,.79,0,orange);
-  sign('↑   籃球場',4.041,3.573,20.812,3.109,.639,0,navy);
-  sign('↑   羽球場',-3.998,3.573,20.811,3.101,.639,0,navy);
-  for(const x of [-4,4])for(const d of [-1,1])box(ink,x+d*1.14,4.024,20.79,.055,.532,.083);
 }
 const orangeTint=0xe1803c;
 

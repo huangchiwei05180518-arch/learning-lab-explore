@@ -14,7 +14,7 @@ const h=height*gym.scale;
 const outside=gym.pose(gym.entrances.sports);
 const flame=0xc85430,blue=0x19485a,navy='#163e50';
 const court=[-5,9.56,Math.atan2(-5,9.56-12.3),.226];
-const home=[0,28.726,0,.318];
+const home=[0,28.726,0,.441];
 export const inspect=overviewOf(gym,{
   side:1,focus:[0,5.5,3.147],range:92.1,span:55.1,azimuth:.318,tilt:.345,
   whole:'轉動視角，看看起伏的屋頂怎麼跨過三個場地。',
