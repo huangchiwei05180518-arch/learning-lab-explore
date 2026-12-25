@@ -129,6 +129,24 @@ export function followGoal(id,options){
   });
 }
 
+// Itineraries use exactly the same destinations and instrument controls
+// as passport actions. Boarding and docking are still deliberate choices.
+export function goToConcept(id,options){
+  const row=concepts.find(g=>g.id===id);
+  if(!row)return;
+  const station=document.querySelector('.station-tour[data-position]');
+  if(row.area===2&&!station){
+    options.visitPlace(row.place,true);
+    return;
+  }
+  if(row.area===1&&!options.engine){
+    options.visitPlace(row.place,true);
+    followGoal(id,options);
+    return;
+  }
+  choose(row,options,station);
+}
+
 export function openPassport(options){
   const {engine,state}=options;
   const station=document.querySelector('.station-tour[data-position]');

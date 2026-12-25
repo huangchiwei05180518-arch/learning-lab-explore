@@ -1,7 +1,7 @@
 import {skyEntry} from './sky-frame.js';
 import {decorateMap} from './sky-tags.js';
 import {islandPlatforms} from './station-line.js';
-import {firstRoute,actions,stops as firstStops} from './first-route.js?v=island-streets-1';
+import {firstRoute,actions,routeStops,routeChoice} from './first-route.js?v=island-streets-1';
 import {complete,learned as measured} from './learning-record.js';
 import {biaApproach,worldSports} from './sports-integration.mjs?v=city-bia-visible-4';
 import {renderBodyComposition} from './body-composition-ui.mjs';
@@ -147,6 +147,15 @@ let engine=null,state={mode:'overview',hall:'plaza',near:null}, activeExhibit=''
 let trailRequest;
 const lesson={power:new Set(),stage:-1,hits:0,comparison:null};
 let whenReady,openingTool=false;
+// A failed import is cached by URL, including across the two planner buttons.
+// Keep one successful module per tool; only retry the file that failed.
+function optional(load,file){
+  let promise,failed=false;
+  return ()=>promise??=(failed?import(new URL(file+'?retry='+Date.now(),import.meta.url).href):load())
+    .catch(error=>{promise=null;failed=true;throw error;});
+}
+const plannerModule=optional(()=>import('./itinerary.js?v=island-itinerary-1'),'./itinerary.js');
+const passportModule=optional(()=>import('./passport.js'),'./passport.js');
 function passportOptions(){
   return {engine,expansion,visitPlace,state,afterLanding(fn){
     if(state.arriving)whenReady=fn;
@@ -154,6 +163,25 @@ function passportOptions(){
   }};
 }
 document.addEventListener('click',async event=>{
+  const planner=event.target.closest('[data-itinerary]');
+  if(planner&&!openingTool){
+    openingTool=true;
+    planner.setAttribute('aria-busy','true');
+    try{
+      const {openItinerary}=await plannerModule();
+      if(document.querySelector('[data-itinerary][data-retry]')){
+        for(const b of document.querySelectorAll('[data-itinerary]'))b.removeAttribute('data-retry');
+        window.dispatchEvent(new Event('island-itinerary'));
+      }
+      if(!planner.getClientRects().length||document.querySelector('dialog[open]'))return;
+      openItinerary(passportOptions,()=>showState(state),passportModule);
+    }catch(error){
+      planner.setAttribute('data-retry','');planner.textContent='重試行程';console.warn(error);
+    }finally{
+      openingTool=false;planner.removeAttribute('aria-busy');
+    }
+    return;
+  }
   const control=event.target.closest('[data-display]');
   if(control&&!openingTool){
     openingTool=true;
@@ -173,7 +201,7 @@ document.addEventListener('click',async event=>{
   openingTool=true;
   button.setAttribute('aria-busy','true');
   try{
-    const {openPassport}=await import('./passport.js');
+    const {openPassport}=await passportModule();
     openPassport(passportOptions());
   }catch(error){
     button.textContent='重試護照';console.warn(error);
@@ -393,13 +421,13 @@ function showState(next){
   // the observation. The live region stays quiet as the percentage changes.
   const completedRoom=next.door||next.inRoom;
   const leaving=actions[completedRoom]&&measured(actions[completedRoom]);
-  const remaining=leaving&&firstStops.find(([id])=>!measured(actions[id]));
+  const remaining=leaving&&routeStops().find(([id])=>!measured(actions[id]));
   const suggestion=!cue||path||cameraMode||expansion.active||next.inspection||next.flying?''
     :inLab&&next.roomUnavailable?'可以重新載入，或用圖文備援。'
     :inLab&&!next.arriving?(next.near?'操作雙縫，或到左邊換狹縫板。':!$('building-use').hidden?'按「'+$('building-use').textContent+'」。':'按「出館」回到門口。')
     :art?(next.near?'按「試皮影」調整影偶距離。':next.arriving?'':!$('building-use').hidden?'按「'+$('building-use').textContent+'」。':'按「出館」回到門口。')
     :museum&&next.museumShadow==='theatre'?'選「試皮影」移動影偶。'
-    :leaving?remaining?(next.inRoom?'按「出館」，':'')+'跟著小地圖去'+remaining[1]+'。':'新手三站已完成，可以回廣場。'
+    :leaving?remaining?(next.inRoom?'按「出館」，':'')+'跟著小地圖去'+remaining[1]+'。':routeChoice()?.status().next?'從地圖打開行程，前往下一項。':routeChoice()?'自選行程已完成，可以回廣場。':'新手三站已完成，可以回廣場。'
     :next.door?'往前走，或按「進入'+rooms[next.door].name+'」。'
     :museum?(!next.near?'按「出館」回到門口。':next.arriving?'可以先按「近看《迴帶》」。':'按「近看《迴帶》」觀察細節。')
     :slip&&device==='isleTicket'?(ticket.issued?'已取票，往':'預選')+ticket.choice.name+'。'
@@ -1086,7 +1114,7 @@ function stage(detail){
       openBodyComposition(engine?canvas:$('location'));
     }else if(wantsLab&&state.hall==='physics')openExhibit('physics');
     else if(['spaceport','fire-station','police-station'].includes(initialPlace)&&cityQuery.has('goal')){
-      import('./passport.js').then(({followGoal})=>{
+      passportModule().then(({followGoal})=>{
         if(location.search===cityURL.search&&!dialog.open)followGoal(cityQuery.get('goal'),passportOptions());
       }).catch(error=>console.warn('學習護照引導未載入，可沿館內指示自行前往。',error));
     }

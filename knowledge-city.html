@@ -8,7 +8,7 @@
   <meta name="description" content="從中央廣場走進實驗樓、美術館、博物館、教學醫院和臺灣生態步道，也能從觀月台飛往太陽系。">
   <link rel="stylesheet" href="quantum.css">
   <link rel="stylesheet" href="article-card-return.css">
-  <link rel="stylesheet" href="city/city.min.css?v=island-rail-note-1">
+  <link rel="stylesheet" href="city/city.min.css?v=island-itinerary-1">
   <link rel="stylesheet" href="city/overlay.css?v=city-wafer-overlay-1">
   <link rel="stylesheet" href="city/wafer-line.css?v=city-wafer-line-1-probe-compact-1">
   <link rel="stylesheet" href="city/wafer-line-expose.css?v=wafer-prediction-2">
@@ -111,13 +111,13 @@
       "./city/districts.js?v=island-streets-1":"./city/districts.js?v=island-lift-1",
       "./city/expansion.js?v=island-streets-1":"./city/expansion.min.js?v=island-crossing-1",
       "./city/shadow/mount.mjs?v=city-museum-shadow-1":"./city/shadow/mount.mjs?v=d3-shadow-1",
-      "./city/passport.js":"./city/passport.js?v=island-crossing-1",
+      "./city/passport.js":"./city/passport.js?v=island-itinerary-1",
       "./city/flight/deck-route.js":"./city/flight/deck-route.js?v=island-deck-brief-1",
       "./city/learning-record.js":"./city/learning-record.js?v=island-revisit-1",
-      "./city/island-trail.js":"./city/island-trail.js?v=island-quantum-1",
+      "./city/island-trail.js":"./city/island-trail.js?v=island-itinerary-1",
       "./city/ribbon-view.js?v=ribbon-edge-1":"./city/ribbon-view.js?v=island-revisit-1",
       "./city/path-hud.js":"./city/path-hud.js?v=island-revisit-6",
-      "./city/first-route.js?v=island-streets-1":"./city/first-route.js?v=island-revisit-3",
+      "./city/first-route.js?v=island-streets-1":"./city/first-route.js?v=island-itinerary-1",
       "./city/forecourt-rest.js?v=city-forecourt-rest-1":"./city/forecourt-rest.js?v=island-station-1",
       "./city/display.js":"./city/display.min.js?v=island-arcade-1",
       "./city/display-tools.js":"./city/display-tools.js?v=island-arcade-1",
@@ -153,7 +153,7 @@
   <script src="content-route-data.js" defer></script><script src="article-card-return.js" defer></script>
   <script src="experiment-search-return.js?v=island-station-1" defer></script>
   <link rel="stylesheet" href="city/first-route.css">
-  <script type="module" src="city/city.js?v=island-rail-note-1"></script>
+  <script type="module" src="city/city.js?v=island-itinerary-1"></script>
   <link rel="stylesheet" href="city/power/embed/city-station.css?v=city-power-compact-1">
   <link rel="stylesheet" href="city/shadow/embed.css?v=city-museum-shadow-1-short-1">
   <link rel="stylesheet" href="city/island-handoff.css">
@@ -166,6 +166,7 @@
   <main class="city-shell">
     <header class="city-title"><div><p class="eyebrow" lang="en">Knowledge Island</p><div class="island-heading"><h1>知識島嶼</h1><div class="island-tools"><button type="button" data-display aria-label="顯示設定" title="顯示設定" aria-haspopup="dialog"><svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M3 7h4m5 0h9M3 17h9m5 0h4"/><circle cx="9.5" cy="7" r="2.5"/><circle cx="14.5" cy="17" r="2.5"/></svg><span>顯示</span></button><button type="button" data-passport aria-haspopup="dialog">學習護照</button></div></div><a data-experiment-search-return hidden>回搜尋結果</a></div>
       <p class="island-intro"><span>點「開始漫步」，長按箭頭移動、拖曳轉向。也可開地圖直達。</span>
+        <button type="button" data-itinerary aria-haspopup="dialog">排行程</button>
         <span id="island-startup" hidden>
           <span><b role="status">準備島嶼資料…</b><span id="warmup">暖身 · 卡門線高幾公里？</span></span>
           <span role="group" aria-labelledby="warmup"><button type="button">100</button><button type="button">400</button></span>
@@ -375,6 +376,7 @@
       <section id="city-place-controls" class="city-place-controls city-drawer" aria-labelledby="city-place-title" hidden></section>
       <section id="city-map" class="city-map city-drawer" aria-labelledby="city-map-title" hidden>
         <header class="city-drawer-head"><h2 id="city-map-title">島嶼地圖</h2><button type="button" data-passport aria-haspopup="dialog">學習護照</button><button type="button" data-display aria-label="顯示設定" aria-haspopup="dialog">顯示</button><button id="city-map-close" type="button" aria-label="關閉地圖">關閉</button></header>
+        <button type="button" data-itinerary aria-haspopup="dialog">排行程 · 依主題算時間</button>
         <div id="city-map-content"></div>
       </section>
       <dialog id="exhibit" aria-labelledby="exhibit-title">

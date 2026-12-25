@@ -5,6 +5,14 @@ export const stops=[
   ['museum','博物館',2,'沿扭轉帶的一條邊走'],
   ['power-hall','電力教學站',3,'跟著五站點亮燈具']
 ];
+// Current-page UI choice only. All progress still comes from learning-record.
+let trip=null;
+export const routeChoice=()=>trip;
+export const routeStops=()=>trip?.front||stops;
+export function setTrip(plan){
+  trip=plan;
+  window.dispatchEvent(new Event('island-itinerary'));
+}
 const key='knowledge-island:first-route:visited';
 
 export function firstRoute(after,visit,slot){
@@ -43,9 +51,22 @@ export function firstRoute(after,visit,slot){
   if(slot)slot.replaceChildren(nav);else after.after(nav);
   const seen=new Set();
   function update(){
-    const next=stops.findIndex(([id])=>slot?!learned(actions[id]):!seen.has(id));
+    const order=slot?routeStops():stops;
+    const pending=order.find(([id])=>slot?!learned(actions[id]):!seen.has(id));
+    const next=stops.indexOf(pending);
     status.textContent=next<0?(slot?'三項都完成了':'三站都抵達過了'):
       (slot?'下一項 · ':next===0?'先到':'下一站 · ')+stops[next][1];
+    if(slot){
+      const info=trip?.status();
+      const start=document.querySelector('.island-intro [data-itinerary]');
+      const entry=document.querySelector('#city-map [data-itinerary]');
+      if(start)start.textContent=info?'看行程':'排行程';
+      if(entry)entry.textContent=info?info.entry:'排行程 · 依主題算時間';
+      if(info){
+        title.textContent='行程 '+info.done+' / '+info.total;
+        status.textContent=info.next?'下一項 · '+info.next:'已完成自選行程';
+      }else title.textContent='新手三站 · 不用先備';
+    }
     links.forEach((link,i)=>{
       link.classList.toggle('is-next',i===next);
       const [id,,minutes,goal]=stops[i];
@@ -78,7 +99,10 @@ export function firstRoute(after,visit,slot){
   }
   restore();
   window.addEventListener('pageshow',restore);
-  if(slot)window.addEventListener('island-learned',update);
+  if(slot){
+    window.addEventListener('island-learned',update);
+    window.addEventListener('island-itinerary',update);
+  }
   return id=>{
     if(!map.has(id)||seen.has(id))return;
     seen.add(id);

@@ -1,6 +1,6 @@
 import {trail,legText} from './path-hud.js';
 import {learned} from './learning-record.js';
-import {stops,actions} from './first-route.js?v=island-streets-1';
+import {stops,actions,routeStops} from './first-route.js?v=island-streets-1';
 import {doors,halls,outsideDoor,canWalk} from './places.js?v=island-streets-1';
 import {pathTo} from './architecture/visits.js';
 import {gridHall} from './architecture/sites.js';
@@ -103,7 +103,7 @@ const gridDoor=gridHall.world(powerPlan.x,powerPlan.front+.48);
 
 const entries=Object.fromEntries(doors.map(d=>[d.id,d.site.world(0,.24)]));
 const plazaWalk={via:plazaCorners,clearance:.045};
-const firstPending=()=>stops.find(([key])=>!learned(actions[key]));
+const firstPending=()=>routeStops().find(([key])=>!learned(actions[key]));
 const speed=3.9;
 
 // Room poses are in a separate coordinate system. Start at the same
@@ -154,12 +154,13 @@ export function mountTrail(viewer,engine,lesson,state,lab){
   let cache;
   function hide(){panel.hidden=true;hud.hide();cache=null;}
   function card(id,copy,atDesk=false){
-    const number=stops.findIndex(row=>row[0]===id)+1;
-    const title='下一步 '+number+' / '+stops.length;
+    const group=routeStops();
+    const number=group.findIndex(row=>row[0]===id)+1;
+    const title=number?'下一步 '+number+' / '+group.length:'目前展項';
     if(heading.textContent!==title)heading.textContent=title;
     if(tip.textContent!==copy)tip.textContent=copy;
     panel.hidden=false;panel.dataset.goal=id;
-    panel.dataset.building=atDesk?'':stops[number-1][1];
+    panel.dataset.building=atDesk?'':stops.find(row=>row[0]===id)[1];
     panel.toggleAttribute('data-action',atDesk);
   }
   // Retain the next corner while travelling along a leg. Re-plan locally
@@ -271,5 +272,7 @@ export function mountTrail(viewer,engine,lesson,state,lab){
     if(s.door)hud.conceal();
   }
   engine.showRoute(frame);
-  window.addEventListener('island-learned',()=>{syncFooter();engine.showRoute(frame);});
+  const refresh=()=>{syncFooter();engine.showRoute(frame);};
+  window.addEventListener('island-learned',refresh);
+  window.addEventListener('island-itinerary',refresh);
 }
