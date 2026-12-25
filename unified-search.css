@@ -279,3 +279,16 @@
 @media(max-width:600px){
   #items:not(.list)>li[data-key^="concept:"]{grid-template-columns:minmax(0,1fr);align-items:start}
 }
+
+#passport-hit:not([hidden]) {
+  display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1rem;
+  margin-bottom: 1rem; padding: .75rem 1rem;
+  border-left: 4px solid #296657; border-radius: .5rem; background: #e4eee6;
+}
+#passport-hit div { flex: 1 1 18rem; min-width: 0; }
+#passport-hit small { color: #34594b; }
+#passport-hit a {
+  display: flex; align-items: center; min-height: 44px; color: #124b3e;
+  font-weight: 700; text-underline-offset: .2em; overflow-wrap: anywhere;
+}
+#passport-hit button { min-height: 44px; }

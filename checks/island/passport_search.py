@@ -29,7 +29,12 @@ def run(browser, site, width, out, terms, board):
 
     def lookup(label, capture=None):
         field=p.locator('#q')
-        field.fill(label)
+        field.tap() if small else field.click()
+        field.press('Control+a')
+        field.press('Backspace')
+        p.keyboard.insert_text(label)
+        field.press('Enter')
+        assert field.input_value()==label
         p.wait_for_function('q=>document.querySelector("#count").textContent.includes(q)',arg=label)
         settle(p)
         rows=p.locator('#items li[data-key]').evaluate_all("""list=>list.map(el=>{
@@ -42,7 +47,7 @@ def run(browser, site, width, out, terms, board):
             p.locator('#count').evaluate("el=>el.scrollIntoView({block:'start',behavior:'instant'})")
             save(p,out,capture)
         assert p.evaluate('document.documentElement.scrollWidth<=innerWidth+1')
-        return dict(count=count,rows=rows)
+        return dict(typed=field.input_value(),count=count,rows=rows)
 
     try:
         p.goto(site,wait_until='domcontentloaded')
@@ -64,7 +69,9 @@ def run(browser, site, width, out, terms, board):
             result['goals'].update(goals)
         assert len(result['goals'])==15
         press(p,'.pp-close')
-        p.goto(search,wait_until='domcontentloaded')
+        search_link=p.get_by_role('link',name='搜尋',exact=True).first
+        search_link.tap() if small else search_link.click()
+        p.wait_for_url(search)
         result['search']=search
         p.locator('#items h3 a').first.wait_for()
         for n,term in enumerate(terms):
@@ -73,7 +80,8 @@ def run(browser, site, width, out, terms, board):
             entry=lookup(name,'match-'+item) if name not in result['terms'] else result['terms'][name]
             result['terms'][name]=entry
             first=entry['rows'][0]
-            assert name in first['title'],first
+            assert name in first['title'] and name in entry['count'],first
+            assert p.locator('#items h3 a').first.is_visible()
             u=urlsplit(first['href'])
             args=parse_qs(u.query)
             if item in EXPERIMENTS:
@@ -87,9 +95,19 @@ def run(browser, site, width, out, terms, board):
         lookup('連續的邊')
         press(p,'[data-t="scene"]')
         assert not p.locator('#items li[data-key^="experiment:"]').count()
+        hit=p.locator('#passport-hit a')
+        assert hit.is_visible() and '連續的邊' in hit.inner_text()
+        assert 'ribbon-experiment.html' in hit.get_attribute('href')
         press(p,'[data-t="experiment"]')
+        assert not hit.is_visible()
         assert p.locator('#items li[data-key="experiment:city-museum-ribbon"]').count()==1
-        press(p,'[data-t="all"]')
+        lookup('雲與風速','outside')
+        assert hit.is_visible() and 'goal=weather' in hit.get_attribute('href')
+        assert not p.locator('#items li[data-key^="guide:"]').count()
+        press(p,'#passport-hit button')
+        assert not hit.is_visible() and p.locator('[data-t="all"]').get_attribute('aria-pressed')=='true'
+        assert 'goal=weather' in p.locator('#items h3 a').first.get_attribute('href')
+        assert '連續的邊' in lookup('✓ 連\u200b續的邊')['rows'][0]['title']
         def enter(item):
             name=result['goals'][item]
             first=lookup(name)['rows'][0]

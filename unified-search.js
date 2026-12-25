@@ -1,4 +1,4 @@
-import {firstGoals,ground,orbit} from './city/passport-targets.js';
+import {firstGoals,ground,orbit} from './city/passport-targets.js?v=passport-2';
 (()=>{'use strict';
 const {normalize,compact,match,sectionHit,snippet,highlightRanges,broaderMatch,suggestTerms}=window.LabSearchCore;
 // Match the existing experiment or island guide. Neither the underlying
@@ -11,18 +11,37 @@ const all=unifiedSearchItems.map(r=>{
   if(r.type==='article')return {...r,sections:knowledgeArticleSections[r.href]||[]};
   const goals=r.type==='experiment'&&firstGoals.has(r.id)?[{name:firstGoals.get(r.id)}]:
     r.type==='guide'&&r.id==='knowledge-city'?islandGoals:null;
-  return goals?{...r,goals,aliases:[...new Set([...r.aliases,...goals.map(g=>g.name)])]}:r;
+  return goals?{...r,goals}:r;
 });
-function goalMatch(item,query){
-  const term=compact(query);
-  if(!term||!item.goals)return;
-  const goal=item.goals.find(g=>compact(g.name)===term);
-  if(!goal)return;
-  if(!goal.id)return {title:goal.name+' · '+item.name};
-  const url=new URL(item.href,location.href);
-  url.searchParams.set('place','spaceport');
-  url.searchParams.set('goal',goal.id);
-  return {...goal,title:goal.name+' · '+goal.zone+' · '+goal.source,href:url.href};
+// Resolve a full display label independently of a retained type, theme or
+// progress filter. Ordinary searches and partial matches still use the index.
+const passport=new Map();
+for(const item of all){
+  for(const goal of item.goals||[]){
+    const url=new URL(item.href,location.href);
+    if(goal.id){
+      url.searchParams.set('place','spaceport');
+      url.searchParams.set('goal',goal.id);
+    }
+    const title=goal.name+' · '+(goal.id?goal.zone+' · '+goal.source:item.name);
+    passport.set(compact(goal.name),{...goal,item,title,href:url.href});
+  }
+}
+function passportResult(hit,outside){
+  const panel=$('#passport-hit');
+  panel.hidden=!outside;
+  panel.replaceChildren();
+  if(!outside)return;
+  const {item,title,href}=hit;
+  const link=el('a',null,title);
+  link.id='found-'+item.type+'-'+item.id;
+  route(link,resultDestination(item,link.id,href,'returnTo'));
+  const expand=el('button',null,'查看全部類型與主題');
+  expand.type='button';
+  expand.onclick=()=>applyShortcut(hit.name,'all','all');
+  const text=el('div');
+  text.append(el('small',null,'學習護照 · 目前篩選範圍外'),link);
+  panel.append(text,expand);
 }
 // A walk-up instrument in the existing observatory. Project its equipment
 // link here without changing the lab experiment or duplicating its lesson.
@@ -763,7 +782,14 @@ function render(legacyConcept=null){
     const status=readingStates.get(item.id);
     return reading==='finished'?status?.finished:status?.continuation;
   }):items;
-  const matches=filterReading((!q||normalize(q))?match(pool,q,type):[]);
+  // Clipboard selection can carry zero-width separators and completion marks.
+  const term=q.replace(/[\u200B-\u200D\u2060\uFEFF]/g,'');
+  const exact=passport.get(compact(term));
+  const matches=filterReading((!q||normalize(term))?match(pool,exact?.name||term,type):[]);
+  const index=exact?matches.indexOf(exact.item):-1;
+  const outside=Boolean(exact&&index<0);
+  if(index>0)matches.unshift(...matches.splice(index,1));
+  passportResult(exact,outside);
   if(reading&&!q){
     const rank=new Map([...readingStates.keys()].map((id,index)=>[id,index]));
     matches.sort((a,b)=>rank.get(a.id)-rank.get(b.id));
@@ -780,7 +806,11 @@ function render(legacyConcept=null){
   }
   $('#heading').textContent=q?'搜尋結果':series?seriesById.get(series).name+' · 文章'
     :organisms?'生態生物卡':topic!=='all'?label+' · '+(type==='all'?'所有內容':labels[type])
-    :type==='all'?'可以從這裡開始':'瀏覽'+labels[type];const shown=Math.min(take,found.length),remaining=found.length-shown;$('#count').textContent=(q?'「'+q+'」':'')+'共 '+found.length+' 筆'+(remaining?'，已顯示 '+shown+' 筆，還有 '+remaining+' 筆':'');$('#clear').hidden=!q;
+    :type==='all'?'可以從這裡開始':'瀏覽'+labels[type];
+  const shown=Math.min(take,found.length),remaining=found.length-shown;
+  const count=outside?'護照 1 項'+(found.length?'，篩選內另有 '+found.length+' 筆':''):'共 '+found.length+' 筆';
+  $('#count').textContent=(q?'「'+q+'」':'')+count+(remaining?'，已顯示 '+shown+' 筆，還有 '+remaining+' 筆':'');
+  $('#clear').hidden=!q;
 typeSummary.textContent=typeHint(type)||[typeHint('card'),typeHint('concept')].filter(Boolean).join('；')||'各種搜尋結果怎麼用？';
 for(const b of document.querySelectorAll('[data-t]'))b.setAttribute('aria-pressed',String(b.dataset.t===type));for(const b of document.querySelectorAll('[data-v]'))b.setAttribute('aria-pressed',String(b.dataset.v===view));
 const root=$('#items');
@@ -799,7 +829,7 @@ for(const item of found.slice(0,take)){
   if(readingState?.finished)meta.append(el('span','topic reading-finished','已讀完'));
   if(organisms&&item.organismGroup)meta.append(el('span','topic',item.organismGroup));
   if(view==='cards' && item.src)appendPreview(item,li,meta,true);
-  const goal=goalMatch(item,q);
+  const goal=exact?.item===item?exact:null;
   const h=el('h3'),a=el('a');
   a.id=resultId;
   a.setAttribute('aria-describedby',kind.id);
@@ -852,8 +882,8 @@ for(const item of found.slice(0,take)){
 }
 root.replaceChildren(frag);
 $('#quick-search').hidden=Boolean(q||type!=='all'||topic!=='all');
-$('#empty').hidden=Boolean(found.length);
-if(!found.length)renderRecovery(q,label,pool,unscopedPool,habitat,filterReading);
+$('#empty').hidden=Boolean(found.length||outside);
+if(!found.length&&!outside)renderRecovery(q,label,pool,unscopedPool,habitat,filterReading);
 $('#more').hidden=remaining===0;$('#more').textContent='再顯示 '+Math.min(12,remaining)+' 筆'}
 function change(){openedCard='';retainedCard='';if(!onlyOrganisms())habitatSelect.value='';if(type!=='article')readingSelect.value='';updateSeriesOptions();sync();render()}
 topicSelect.addEventListener('change',()=>{topic=topicSelect.value;take=12;change()});
@@ -901,6 +931,10 @@ function focusResult(key,section,preventScroll){
   if(typeof key!=='string'||!key.startsWith('found-'))return;
   const anchor=document.getElementById(key)||
     (key.endsWith('-resume')?document.getElementById(key.slice(0,-7)):null);
+  if(anchor?.closest('#passport-hit')){
+    anchor.focus({preventScroll});
+    return true;
+  }
   const item=anchor?.closest('li[data-key]');
   if(!item||item.parentElement!==$('#items'))return;
   const visibleCard=item.hasAttribute('data-inline-open')?item.querySelector('[data-close-card]'):null;
