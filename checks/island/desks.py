@@ -31,6 +31,8 @@ def check(b, site, w, path):
         assert float(p.locator(key('speed')).input_value())==expected
 
     try:
+        from learner_desks import full_panel
+        full_panel(p)
         ready(p,'spaceport')
         view(p);follow(p);act(p,'e')
         p.locator('.port-bench').wait_for()

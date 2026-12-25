@@ -282,6 +282,8 @@ def tour(browser,url,width,dest):
         report['source']=p.locator('#island-version').get_attribute('href')
         assert 0<measure('cold-plaza')['encoded']<=896*1024
         press(p,'#port-shortcut')
+        from learner_desks import full_panel
+        full_panel(p)
         flight.ready(p,'spaceport')
         port=measure('spaceport')
         press(p,'#building-use')

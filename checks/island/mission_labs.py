@@ -20,6 +20,8 @@ def key(name):
 
 def set_value(p, name, value):
     c = p.locator(key(name))
+    field=p.locator(key('variable'))
+    if not c.is_visible() and field.is_visible():field.select_option(name)
     if c.evaluate("el=>el.tagName") == 'SELECT':
         c.select_option(str(value))
     else:
@@ -194,6 +196,8 @@ def visit(browser,url,width,dest):
     report={'url':p.url,'viewport':p.viewport_size,'emulatedTouch':touch,'errors':errors}
     try:
         report['version']=p.locator('#island-version').get_attribute('href')
+        from learner_desks import full_panel
+        full_panel(p)
         ready(p,'spaceport')
         flight.launch(p)
         flight.jump(p,57)

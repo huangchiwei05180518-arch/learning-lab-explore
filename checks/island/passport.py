@@ -56,7 +56,7 @@ def run(b,site,w,dest,station):
             press(p,'#port-shortcut');ready(p,'spaceport');view(p)
             flight.launch(p);flight.jump(p,57)
             press(p,'#flight-station');p.locator(deck.DECK).wait_for()
-            press(p,deck.ACTION);press(p,key('run'));p.locator(key('verdict')).wait_for()
+            press(p,deck.ACTION);press(p,'[data-pick="1"]');press(p,key('run'));p.locator(key('verdict')).wait_for()
             press(p,key('log'));open_at('.station-card [data-passport]')
             now=snap('aboard')
             assert set(now)=={'air','power','microgravity','observation'},now
@@ -84,7 +84,7 @@ def run(b,site,w,dest,station):
             p.locator('.port-bench[data-operation="missionBoard"]').wait_for(timeout=55000)
             assert p.locator('#building-use').get_attribute('data-equipment')=='missionBoard'
             save(p,dest,'route-arrival')
-            press(p,key('run'));p.locator(key('verdict')).wait_for()
+            press(p,'[data-pick="1"]');press(p,key('run'));p.locator(key('verdict')).wait_for()
             press(p,key('log'));open_at('.port-bench [data-passport]')
             after=snap('unlocked')
             assert 'tracking' in after and 'missionBoard' not in after

@@ -76,7 +76,7 @@ def check(b, site, w, path, cabin):
         return data[tag]['distance'].split(' m')[0].split()[-1]
     def exercise(n):
         press(p,deck.ACTION);p.locator(key('run')).wait_for()
-        press(p,key('run'));p.locator(key('verdict')).wait_for()
+        press(p,'[data-pick="1"]');press(p,key('run'));p.locator(key('verdict')).wait_for()
         press(p,deck.CLOSE)
         p.wait_for_function("n=>document.querySelector('.station-place-title').innerText.includes(n+' / 5')",arg=n)
         deck.check_controls(p)
@@ -101,6 +101,8 @@ def check(b, site, w, path, cabin):
             press(p,deck.EXIT);flight.at(p,'docked');press(p,'#plaza')
             p.locator('#mission').wait_for(state='detached')
         else:
+            from learner_desks import full_panel
+            full_panel(p)
             press(p,'#walk');view(p)
             p.locator('.lesson-trail:visible').wait_for()
             start=snap('start')

@@ -166,7 +166,7 @@ def check(v):
     press(p,'.pp-regions button:nth-child(2)')
     press(p,'[data-concept="weather"] .pp-go')
     p.locator('.port-bench[data-operation="weather"]').wait_for()
-    press(p,key('run'))
+    press(p,'[data-pick="1"]');press(p,key('run'))
     p.locator(key('verdict')).wait_for()
     assert 'weather' in snap('weather')['marks']
     press(p,key('log'))

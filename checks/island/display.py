@@ -159,7 +159,7 @@ def run(browser,url,w,out,trip,delay,studies):
             press(p,'#flight-station');p.locator(deck.DECK).wait_for()
             snap('deck');deck.check_controls(p)
             press(p,deck.ACTION);p.locator('[data-kse=run]').wait_for()
-            press(p,'[data-kse=run]');snap('pressure')
+            press(p,'[data-pick="1"]');press(p,'[data-kse=run]');snap('pressure')
             press(p,deck.CLOSE);press(p,deck.EXIT)
             flight.at(p,'docked');press(p,'#plaza')
             p.locator('#mission').wait_for(state='detached')

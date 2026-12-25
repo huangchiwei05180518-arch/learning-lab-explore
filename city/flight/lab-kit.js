@@ -5,7 +5,15 @@ import {record,session,showLog} from './mission-log.js';
 const skin=`
 .ki-station-exp{box-sizing:border-box;color:#f2f8ff;font:500 14px/1.47 system-ui,sans-serif;overflow-wrap:anywhere;padding:8px;--lamp:#80ead9}
 .ki-station-exp *,.ki-station-exp *::before,.ki-station-exp *::after{box-sizing:border-box}
-.ki-station-exp [hidden]{display:none!important}
+.ki-station-exp [hidden],.ki-station-exp [data-rest],
+.station-tour:has(.kse-guided) .station-sensor{display:none!important}
+.ki-station-exp .kse-guided .kse-run:disabled{background:#254354;color:#daebf7;cursor:default}
+.ki-station-exp .kse-guided .kse-control label{max-width:100%}
+.kse-guided .kse-switch{display:flex;gap:.5rem;align-items:center}
+.kse-guided .kse-switch select{flex:1;min-width:0;width:100%}
+.kse-guided .kse-switch span{flex:none}
+.kse-guided .kse-row button[aria-pressed=true]{background:#275360;border-color:#84d8d4;color:white}
+.kse-guided .kse-row button[aria-pressed=true]::before{content:'✓ '}
 .ki-station-exp h3{font-size:1.07em;color:white;margin:0}
 .ki-station-exp p{margin:.4em 0}
 .ki-station-exp .kse-bar,.ki-station-exp .kse-row{display:flex;align-items:center;gap:6px}
@@ -88,6 +96,10 @@ export function bench(root,{id,name,defaults,question,picks,run,read,change,comp
   // Keep the action, reading and explanation outside the independently
   // scrollable settings. Articles and the Moon manual keep their own flow.
   const docked=!!root.closest('.station-card,.port-bench');
+  const simple=docked&&document.documentElement.hasAttribute('data-island-simple');
+  const fields=[],which=keyed(node('select'),'variable');
+  const selector=node('label',null,'switch');
+  const details=node('details'),linked=keyed(node('p',null,'fine'),'linked');
   const scroller=docked?node('div',null,'scroll'):root.closest('.mission-drawer')||root;
   function reveal(el){
     if(root.closest('details[data-compare]'))el.scrollIntoView({block:'nearest',behavior:'instant'});
@@ -127,13 +139,33 @@ export function bench(root,{id,name,defaults,question,picks,run,read,change,comp
   history.dataset.kse='history';
   if(docked){
     main.className='kse-work';
-    scroller.append(prompt,help,predictions,controls,chart,history,extra);
+    if(simple){
+      main.classList.add('kse-guided');
+      selector.append(node('span','調整'),which);
+      which.addEventListener('change',showField);
+      controls.prepend(selector);
+      details.append(node('summary','看儀表與比較紀錄'),linked,chart,history);
+      scroller.append(prompt,controls,predictions,details,help,extra);
+    }else scroller.append(prompt,help,predictions,controls,chart,history,extra);
     main.append(scroller,result,verdict,toolbar);
   }else{
     main.append(prompt,help,predictions,toolbar,verdict,result,chart,controls,history,extra);
     if(inputsFirst)main.insertBefore(controls,predictions);
   }
   root.append(style,main,log);
+  // Linked height is set by the launch desk. Do not accidentally offer a
+  // hidden slider, or discard a value when the active variable changes.
+  function showField(){
+    const options=fields.filter(({box})=>!box.hidden);
+    if(!options.some(f=>f.key===which.value))which.value=options[0]?.key||'';
+    selector.hidden=options.length<2;
+    for(const {key,box,option,output,title} of fields){
+      option.disabled=box.hidden;
+      const text=key===which.value?title:title+' · '+output.textContent;
+      if(option.text!==text)option.text=text;
+      box.toggleAttribute('data-rest',key!==which.value);
+    }
+  }
   function paint(){
     const sample=read(v);
     // Another desk may have changed an input while this one was closed.
@@ -141,7 +173,14 @@ export function bench(root,{id,name,defaults,question,picks,run,read,change,comp
       test.verdict=null;test.choice=null;
     }
     for(const [i,b] of choices.entries())b.setAttribute('aria-pressed',String(test.choice===i));
-    result.textContent=sample.result;
+    // Main reading first. Control desks retain their common check line
+    // alongside comparison history, not twice in the primary readout.
+    if(simple){
+      const [reading,...lines]=sample.result.split('\n');
+      result.textContent=test.verdict?reading:'';
+      linked.textContent=test.verdict?lines.join('\n'):'';
+      linked.hidden=!linked.textContent;
+    }else result.textContent=sample.result;
     help.textContent=sample.help||'';help.hidden=!sample.help;
     for(const fn of reflow)fn(sample);
     verdict.hidden=!test.verdict;
@@ -149,7 +188,16 @@ export function bench(root,{id,name,defaults,question,picks,run,read,change,comp
       verdict.dataset.correct=String(test.verdict.correct);
       verdict.textContent=test.verdict.copy;
     }
-    change?.(sample,v);
+    if(simple){
+      showField();
+      submit.disabled=test.choice==null;
+      if(!active)submit.textContent=submit.disabled?'先選預測':run;
+      result.hidden=details.hidden=!test.verdict;
+      help.hidden=!sample.help||!!test.verdict;
+      extra.hidden=!test.verdict;
+      if(!test.verdict)details.open=false;
+    }
+    if(!simple||test.verdict||active)change?.(sample,v);
   }
   function snapshots(){
     history.replaceChildren();
@@ -196,13 +244,15 @@ export function bench(root,{id,name,defaults,question,picks,run,read,change,comp
     if(active){stop();submit.textContent='繼續';return;}
     test.verdict=null;
     if(!play)return finish();
-    active=true;submit.textContent='暫停';
+    active=true;
+    if(simple)paint();
+    submit.textContent='暫停';
     cancel=play(v,paint,finish);
   }
   function set(key,value){
     stop();
     if(test.verdict&&key!=='elapsed')test.choice=null;
-    test.verdict=null;
+    if(!simple||key!=='elapsed')test.verdict=null;
     v[key]=value;
     if(key!=='elapsed'&&'elapsed' in v)v.elapsed=0;
     paint();
@@ -231,6 +281,11 @@ export function bench(root,{id,name,defaults,question,picks,run,read,change,comp
     slider.addEventListener('input',()=>set(key,+slider.value));
     box.append(label,output,move(-1),slider,move(1));
     controls.append(box);
+    if(simple){
+      const option=new Option(title,key);
+      which.add(option);
+      fields.push({key,title,box,option,output});
+    }
     reflow.push(()=>{
       if(+slider.value!==v[key])slider.value=v[key];
       const text=Number(v[key]).toFixed(decimals)+' '+unit;

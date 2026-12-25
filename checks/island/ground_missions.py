@@ -112,6 +112,8 @@ def visit(browser,url,width,dest):
     errors=[]
     p=new_page(browser,url,width,errors,2 if width==390 else 1,flight.MONITOR,
                height=844 if width==390 else 720 if width<600 else 900)
+    from learner_desks import full_panel
+    full_panel(p)
     steps=[]
     report=dict(url=p.url,browser=browser.version,viewport=p.viewport_size,
       touch=width<600,physicalDevice=None,errors=errors,steps=steps)
