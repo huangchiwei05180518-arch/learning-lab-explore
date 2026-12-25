@@ -528,7 +528,7 @@ export async function startWalk(canvas, onChange, onLost, {stage,cards=new Map()
     routeFrame?.(place,projectTarget,indoorAdvance);
     if(hideStreetSigns)camera.layers.disable(signLayer);
     else camera.layers.enable(signLayer);
-    if(!hideStreetSigns&&streetside(place))skyTags.update(place,camera,projectTarget,inSight,viewWidth,viewHeight);
+    if(streetside(place))skyTags.update(place,camera,projectTarget,inSight,viewWidth,viewHeight,hideStreetSigns);
     else skyTags.hide();
     if(place.room==='physics'&&!apparatus&&blocks.status(place)==='')buildExperiment();
     if(place.room==='art-gallery')blocks.present('art-gallery',shadowDistance);

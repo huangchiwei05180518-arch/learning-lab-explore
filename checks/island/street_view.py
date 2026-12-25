@@ -47,7 +47,11 @@ def compare(browser, url, width, name, out, *, restore=False):
         dest = Path(f'{prefix}-{stage}.png')
         p.screenshot(path=dest, scale='css')
         stats = check_scene(p, dest)
-        report['scenes'][stage] = dict(pose=here, tags=tags, stats=stats, screen=dest.name)
+        mini=p.locator('#nearby-map')
+        if name=='row':
+            assert mini.is_visible()
+        report['scenes'][stage] = dict(pose=here, tags=tags, stats=stats, screen=dest.name,
+                                       map=mini.is_visible(), focus=mini.get_attribute('aria-label'))
         print(width, name, stage, tags, stats)
         return tags
 
@@ -82,6 +86,12 @@ def compare(browser, url, width, name, out, *, restore=False):
             assert 'fire-station' in labelled
         toggle(True)
         assert not capture('shape')
+        if name=='row':
+            assert report['scenes']['street']['focus']==report['scenes']['shape']['focus']
+            press(p,'#nearby-map')
+            assert p.locator('#nearby-map').get_attribute('aria-expanded')=='true'
+            press(p,'#nearby-map')
+            assert p.locator('#nearby-map').get_attribute('aria-expanded')=='false'
         if restore:
             toggle(False)
             assert capture('restored') == labelled

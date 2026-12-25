@@ -165,7 +165,7 @@ export function createSkyTags(viewer,refresh){
     if(!host.hidden)host.hidden=true;
     inset.hide();
   }
-  function update(place,camera,project,hasModel,w,h){
+  function update(place,camera,project,hasModel,w,h,hideLabels=false){
     const eye=camera.position,narrow=w<680,big=document.documentElement.hasAttribute('data-large-hud');
     const aim=viewer.querySelector('.lesson-trail:not([hidden])');
     const near=[],possible=[];
@@ -196,7 +196,7 @@ export function createSkyTags(viewer,refresh){
       const {offsetLeft:x,offsetTop:y}=lead;
       used.push([x-67,y-40,x+67,y+14]);
     }
-    if(host.hidden)host.hidden=false;
+    if(host.hidden!==hideLabels)host.hidden=hideLabels;
     if(aim){
       inset.hide();
       used.push([0,h-173,narrow?w-96:333,h]);
@@ -204,6 +204,8 @@ export function createSkyTags(viewer,refresh){
       const focus=clear[0]?.distance<45?clear[0].d:closest;
       inset.show(place,focus,w,h,used);
     }
+    // Hiding the floating labels must not disable the navigation inset.
+    if(hideLabels)return;
     for(const {d,tag,px,py,named} of clear){
       if(keep.size>=limit)break;
       if(aim?.dataset.goal===d.id&&lead?.textContent===d.name)continue;
