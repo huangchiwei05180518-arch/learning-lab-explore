@@ -26,6 +26,7 @@ function envelope(s){
       [queueMachine[0],queueMachine[1],.766,.668],[crossingTable[0]-.299,crossingTable[1],1.345,.693]],.754);
   // Wall and glazing both use the same openings as the pedestrian collision shell.
   for(const [i,[x,z,width,depth]] of roomWalls(station).entries()){
+    if(i===6)continue; // civicCrown builds the rear wall around the high window
     if(i>=4){
       box(pale,x,1.805,z,width,3.59,depth);
       box(0xb4c4c0,x,.207,z+.136,width,.207,.051);

@@ -16,7 +16,7 @@ function garage(s){
   box(0x8a8680,-23.988,.047,30.219,7.415,.116,2.13);
   box(pale,-23.986,3.595,30.212,7.592,.245,2.306);
   wall(s,pale,[-34.359,-34.16,29.368,37.46],0,3.716);
-  wall(s,pale,fireWalls[2],0,3.716);
+  // engineRoof supplies the back wall, clerestory and tower braces at both LODs.
   wall(s,pale,[-20.54,-20.3,29.16,31.33],0,3.712);
   for(const i of [4,5,6])wall(s,red,fireWalls[i],0,3.744);
   for(const x of [-33.945,-31.177,-30.703,-27.975]){

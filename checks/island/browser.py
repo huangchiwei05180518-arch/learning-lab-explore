@@ -547,7 +547,7 @@ def check_recovery(browser, url, width, dpr, dest):
     act(page, 'f')
     page.keyboard.press('ArrowUp')
     settle(page)
-    assert page.locator(GUIDE).inner_text() == '進門看接報'
+    assert page.locator(GUIDE).inner_text() == '進消防局看接報'
     print(width, 'legacy lookout, double space, cancel OK', flush=True)
     page.set_viewport_size({'width':844,'height':390})
     page.locator('#viewer').scroll_into_view_if_needed()

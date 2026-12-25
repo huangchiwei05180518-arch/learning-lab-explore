@@ -8,6 +8,7 @@ import {batchMeshes} from '../../city/world.js';
 import {disposeBlock,sceneBytes} from '../../city/architecture/resources.js';
 
 import {canWalk} from '../../city/places.js';
+import {fireLight,civicLight} from '../../city/architecture/sites.js';
 import {eyeHeight} from '../../city/terrain.js';
 import {createEquipment} from '../../city/architecture/equipment.js';
 
@@ -37,6 +38,17 @@ function windows(model,site){
   }
   console.log(site.id,'window',clear.map(x=>+x.toFixed(3)));
   assert.ok(clear.length>=2,site.id+' needs a visible, blocked window at eye level');
+  if(site.id!=='mall'){
+    // A ray through each light from the service area must hit glazing
+    // only. The map and the equipment behind the sill stay in place.
+    const [l,b,z,r,t]=site.id==='fire'?fireLight:civicLight;
+    const north=outward.clone().negate();
+    for(const f of [.22,.73]){
+      const x=l+(r-l)*f;
+      assert.ok(glass(x,z+.442,(b+t)/2,north,.651),site.id+' service light blocked');
+      assert.ok(!canWalk(...site.world(x,z+.1)),site.id+' service wall no longer blocks');
+    }
+  }
   if(site.well){
     const {x,z}=site.well;
     let count=0;

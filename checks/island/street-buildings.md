@@ -4,7 +4,7 @@
 
 | 島上入口 | 設計參照與轉化 | 從哪裡觀察 |
 | --- | --- | --- |
-| [消防局](../../knowledge-city.html?place=fire-station) | [Zaha Hadid Architects 的 Vitra Fire Station](https://www.zha.com/projects/architecture/vitra-fire-station) 和 [Vitra 園區說明](https://www.vitra.com/en-us/campus/architecture/architecture-fire-station) 描述線性、分層的牆與準備出動的姿態。這裡把折面轉成朝車道挑出的紅色斜簷，後方水帶晾曬塔保持通風。 | 從對街同時辨認三車庫與行人入口。跟著「進門看接報」到裝備、水箱車、供水接頭、捲門。門柱內側有控制盒，可關門再開，繼續走上街。 |
+| [消防局](../../knowledge-city.html?place=fire-station) | [Zaha Hadid Architects 的 Vitra Fire Station](https://www.zha.com/projects/architecture/vitra-fire-station) 和 [Vitra 園區說明](https://www.vitra.com/en-us/campus/architecture/architecture-fire-station) 描述線性、分層的牆與準備出動的姿態。這裡把折面轉成朝車道挑出的紅色斜簷，後方水帶晾曬塔保持通風。 | 從對街同時辨認三車庫與行人入口。跟著「進消防局看接報」到裝備、水箱車、供水接頭、捲門。門柱內側有控制盒，可關門再開，繼續走上街。 |
 | [警察局](../../knowledge-city.html?place=police-station) | [Nordic Office of Architecture 的挪威國家警察應變中心](https://nordicarch.com/projects/national-police-emergency-response-unit) 在安全與開放之間安排人員、車輛和勤務動線。島上採用街道可看進去的洽公廳、側邊派車區與木構雨簷。八角通訊塔是島上的辨識設計。 | 從街口觀察門廳和車道如何分流。走進去取號、登記失物、操作路口模型、預覽派勤。塔頂是無人天線設備。 |
 | [購物中心](../../knowledge-city.html?place=shopping-centre) | [義大利國家旅遊網介紹的米蘭艾曼紐二世迴廊](https://www.italia.it/en/lombardy/milan/vittorio-emanuele-ii-gallery) 用拱廊連通街道，在交會處設穹頂。島上以放射肋玻璃穹頂標出中庭，兩側的拱頂沿通道延伸，書店櫥窗轉向十字路口。 | 從中庭看吊環上方的天窗，掃書、搭電梯上二樓，再沿共用迴廊到放映室。另可從[影城](../../knowledge-city.html?place=cinema)走到售票及爆米花機，或從[服飾店](../../knowledge-city.html?place=clothing-shop)到裁縫與咖啡設備。影廳保留封閉屋頂。 |
 
@@ -34,3 +34,10 @@ python checks/island/crossings.py --route civic --cycles 1 --width 390 --dpr 2 -
 ```
 
 `arcade.py` 從廣場用地圖進站並操作設備。`street_view.py` 從原站支援的離頁快照復原指定街角，使用實際飛行與顯示控制重拍，方便比對。後兩種視角用於構圖檢查，與從廣場實走的證據分開。兩項腳本都可加 `--url` 指定正式站網址。跨區計量包含底圖、遠近景、暫存與施工峰值，與瀏覽器程序或手機實體記憶體分列。
+
+## 街口導向與電梯
+
+- 第一個「下一步」帶有所在建築的名稱。站在消防局門外轉頭看警察局時，下一步仍指向消防局接報台。實際站點與到達後的解說不變。
+- 從中庭找電梯，朝外站在轎廂內。樓層牌固定在各層門楣內側，抵達才看得到該樓層。商場的外牆圖示和招牌向外避開拱肋，內側的影城路牌下降至二樓迴廊下方。可用 `python checks/island/arcade.py --width 390 --signs --out /tmp/labels` 驗三個門口、上樓、轉橫屏、再回一樓。
+- 消防局清消台和警察局反光背心櫃上方開了高窗。窗框、外牆與視野裁切都讀取 `sites.js` 的 `fireLight`、`civicLight`。原本防穿越的整道牆保留。晾曬架下的支撐、通訊塔下的遮陽格柵及清消區排風口是島上設計。
+- 編輯未壓縮的來源。使用 `node checks/island/street-assets.mjs` 一次更新對應的發布檔，連同 `knowledge-city.html` 內有改動的 importmap 版本一起提交。

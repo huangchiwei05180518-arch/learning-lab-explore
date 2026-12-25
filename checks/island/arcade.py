@@ -13,7 +13,7 @@ from campus import press, view
 from landmarks import check_scene
 
 
-def visit(b, url, width, out, brief, software):
+def visit(b, url, width, out, brief, software, signs=False):
     out.mkdir(parents=True, exist_ok=True)
     mobile = width < 600
     errors = []
@@ -79,13 +79,18 @@ def visit(b, url, width, out, brief, software):
         p.locator('#scene-fullscreen[aria-pressed=true]').wait_for()
         plans = [('fire-station', 5), ('police-station', 1 if brief else 7),
                  ('shopping-centre', 2 if brief else 7)]
-        if not brief:
+        if signs:
+            plans = [('fire-station', 1), ('police-station', 1), ('shopping-centre', 4)]
+        elif not brief:
             plans += [('cinema', 2), ('clothing-shop', 3)]
         for place, count in plans:
             block, _, devices = TOURS[place]
             repeated = place in ('cinema', 'clothing-shop')
             name = place if repeated else block
             enter(place, block)
+            if block in ('fire','civic','mall') and not repeated:
+                target = dict(fire='消防局',civic='警察局',mall='購物中心')[block]
+                assert target in p.locator(GUIDE).inner_text(), target
             day = capture(name+'-day')
             if not repeated:
                 lighting(True)
@@ -126,6 +131,20 @@ def visit(b, url, width, out, brief, software):
                     else:
                         exercise(p, key)
                     capture(f'{name}-{i}-{key}')
+                    if signs and key == 'lift':
+                        assert p.locator(USE).inner_text() == '搭電梯下樓'
+                        if width == 390:
+                            # Check the same cab with a short landscape HUD.
+                            p.set_viewport_size({'width':844,'height':390})
+                            settle(p); visible_controls(p)
+                            capture('landscape-lift')
+                            p.set_viewport_size({'width':390,'height':844})
+                            settle(p)
+                        act(p,'e')
+                        p.wait_for_function("""()=>document.getElementById('building-use').innerText==='搭電梯上樓'""")
+                        settle(p)
+                        assert pose(p)['elevation'] == 0
+                        capture('mall-lift-down')
                 if not repeated and i == 1:
                     lighting(False)
                     capture(name+'-inside')
@@ -153,10 +172,11 @@ if __name__=='__main__':
     ap.add_argument('--url')
     ap.add_argument('--software', action='store_true')
     ap.add_argument('--brief', action='store_true')
+    ap.add_argument('--signs', action='store_true', help='Three door captions and a return lift ride')
     a=ap.parse_args()
     flags=['--enable-unsafe-swiftshader','--use-angle=swiftshader','--disable-dev-shm-usage']
     if a.software:
         flags.append('--disable-webgl')
     with (nullcontext(a.url) if a.url else server()) as site,sync_playwright() as pw:
         with pw.chromium.launch(executable_path=shutil.which('chromium'),args=flags) as browser:
-            visit(browser, site, a.width, a.out, a.brief, a.software)
+            visit(browser, site, a.width, a.out, a.brief, a.software, a.signs)

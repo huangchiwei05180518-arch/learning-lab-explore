@@ -207,6 +207,11 @@ function elevator(s){
   }
   for(const h of [0,level]){
     rampSign(s,(h?'2F':'1F')+'   電梯',-10.242,2.215+h,33.641,1.416,-half);
+    // Face the car, not the hallway. A separate landing plate for each
+    // floor comes into view only as the corresponding doorway aligns.
+    box(ink,-10.056,h+2.134,33.635,.073,.234,.872);
+    sign(h?'2F  影城':'1F  中庭',-10.014,h+2.134,33.635,.722,.181,half,'#142f3b','#ffe5a3');
+    for(const dz of [-.395,.395])box(gold,-10.016,h+2.134,33.635+dz,.031,.169,.024);
     box(ink,-10.206,.964+h,34.391,.083,.463,.216);
     tube(light,[-10.246,1.064+h,34.39],[-10.279,1.064+h,34.39],.043);
     // The inactive landing remains closed even when the other floor is occupied.
@@ -218,7 +223,16 @@ function elevator(s){
     slab(s,ink,lift,0,.088);
     slab(s,0xcbb28b,[-10.063,-8.396,32.82,34.43],.084,.016);
     box(0xc1bdac,-8.489,1.159,33.635,.111,2.294,1.63);
-    box(light,-9.337,2.283,33.63,1.52,.066,1.388);
+    // Ceiling, ribs and lighting move with the car. From the first
+    // person view the central lamp recedes towards the landing plate.
+    box(ink,-9.337,2.302,33.63,1.52,.044,1.388);
+    box(light,-9.337,2.268,33.63,1.31,.025,.699);
+    for(const a of [-1,1]){
+      box(brass,-9.338,2.264,33.63+a*.389,1.34,.036,.043);
+      box(slate,-9.337,2.266,33.63+a*.564,1.492,.024,.284);
+    }
+    for(const x of [-9.993,-9.739,-9.144,-8.676])
+      box(ink,x,2.24,33.63,.049,.036,1.388);
     box(ink,-8.573,1.346,33.668,.08,.644,.321);
     for(const h of [1.178,1.503]){
       tube(gold,[-8.608,h,33.651],[-8.638,h,33.651],.091,.091,12);

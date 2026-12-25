@@ -90,7 +90,7 @@ export const walks=[
     near:({x,z})=>x>=-16.4&&x< -5.64&&z>29.968&&z<42.18,
     via:mall,
     stops:[['走進中庭',...arcade.views.atrium],['看書店結帳',...bookDesk.views[0]],
-      ['找電梯',-12.479,33.91,-1.443,.073],['走進電梯',-9.254,33.601,half,.067],
+      ['找電梯',-12.479,33.91,-1.443,.073],['走進電梯',-8.958,33.635,half,-.082],
       ['回到中庭',...arcade.views.atriumReturn]]
   },
   {
@@ -245,6 +245,13 @@ export function createVisit(place,button,advance,local){
     return walk?.id==='metro-campus'&&step<2?step+1:0;
   }
   function nextLabel(){
+    // A visitor can turn toward a different building without leaving
+    // the approach. Name the actual target, keeping stop / feedback keys.
+    if(!step){
+      if(walk.id==='fire-station')return '進消防局看接報';
+      if(walk.id==='police-station')return '進警察局取號';
+      if(walk.id==='shopping-centre')return '進購物中心中庭';
+    }
     const gate=gateStep();
     return gate?'下樓進月台 '+gate+'/2':walk.stops[step][0];
   }

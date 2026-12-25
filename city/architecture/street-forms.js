@@ -1,7 +1,7 @@
 // Visible from the opposite pavement. The low and full models use the
 // same roof profiles in plot coordinates. No furniture or sign textures are
 // needed here. Exterior colours and daylight are baked by the shared studio.
-import {civic,mall} from './sites.js';
+import {civic,fire,mall,civicLight,fireLight} from './sites.js';
 import {shell} from './shell.js';
 import {units} from './fire-plan.js';
 import {mallRooms} from '../mall-layout.js';
@@ -41,8 +41,57 @@ function profile(draw){
 // The west tip of the folded roof projects towards the turnout apron.
 // The fold stops at the open drying shaft. The tower and the three doors
 // are separate so the real shutters and independent vehicles remain free.
+// Open a real strip of high glass above the workbenches. The sill stays
+// solid below it and the walking boundary is the original wall rectangle.
+function serviceLight(s,[l,y,n,r,h,f],top,color,frame,count){
+  const x=(l+r)*.5,z=(n+f)*.5,w=r-l,d=f-n;
+  s.box(color,x,y*.5,z,w,y,d);
+  s.box(color,x,(h+top)*.5,z,w,top-h,d);
+  s.pane(x,(y+h)*.5,z,w,h-y,Math.PI);
+  for(const k of [y,h])s.box(frame,x,k,z-.044,w+.074,.087,d+.132);
+  for(let i=0;i<=count;i++)s.box(frame,l+i*w/count,(y+h)*.5,z,.069,h-y,d+.024);
+}
+
+function engineBack(s,detail){
+  const {box}=s;
+  const [l,r,n]=fire.footprint,[a,,,b,,f]=fireLight;
+  serviceLight(s,fireLight,3.716,0xddd3bf,iron,6);
+  for(const [u,v] of [[l,a],[b,r]])
+    box(0xddd3bf,(u+v)*.5,1.858,(n+f)*.5,v-u,3.716,f-n);
+  // Exposed bracing descends from the drying tower. Carry the same folds
+  // and red enamel belt back around the stairs to the cleaning bay.
+  box(slate,-27.33,.34,n-.026,r-l,.68,.076);
+  box(oxide,-27.33,3.596,n-.069,r-l,.197,.193);
+  for(const x of [-34.204,-30.037,-27.674]){
+    box(red,x,2.373,n-.071,.199,4.714,.152);
+    if(detail)box(oxide,x,2.357,n-.16,.083,4.629,.048);
+  }
+  for(let k=0;k<2;k++){
+    const x=-34.18+2.06*k;
+    beam(s,red,[x,.643,n-.09],[x+1.032,3.476,n-.09],.157,.166);
+    beam(s,oxide,[x+1.032,3.476,n-.09],[x+2.059,.643,n-.09],.157,.166);
+  }
+  beam(s,iron,[-30.047,3.486,n-.084],[-27.662,.526,n-.084],.133,.148);
+  if(detail){
+    for(let k=0;k<7;k++){
+      const x=a+k*(r-a-.315)/6;
+      box(iron,x,1.426,n-.026,.036,1.607,.07);
+    }
+    for(const x of [-26.068,-22.461]){
+      box(iron,x,1.431,n-.055,1.805,.782,.106);
+      for(let j=0;j<5;j++)box(0x889599,x,1.116+.148*j,n-.136,1.713,.069,.116,.286);
+    }
+    for(const z of [30.04,31.468,32.896,34.324,35.752,37.18])
+      box(oxide,l-.047,1.798,z,.102,3.598,.068);
+    box(slate,l-.041,.339,33.384,.136,.679,8.458);
+    box(red,l-.083,3.628,33.407,.176,.166,8.558);
+    box(oxide,l-.168,1.801,29.498,.151,3.585,.136);
+    s.lit(()=>box(amber,-24.062,3.449,n-.074,6.482,.049,.066));
+  }
+}
 export function engineRoof(s,detail){
   const {box}=s;
+  engineBack(s,detail);
   const west=[-34.78,8.23,38.87],east=[-27.2,7.04,38.02],back=[-27.38,7.05,31.88];
   plate(s,[west,east,back,[-34.52,8.19,31.88]],.256,0x93453b,red,oxide);
   // A rising folded side screen. The bottom edge runs along the existing sill.
@@ -158,7 +207,6 @@ function cab(s,unit){
 
 export const fireSilhouette=profile(s=>{
   const {box}=s;
-  box(iron,-27.33,1.774,29.309,14.06,3.548,.231);
   box(0x6e7474,-27.33,.039,33.5,14.06,.143,8.51);
   box(sand,-34.23,1.831,33.391,.233,3.662,8.446);
   box(sand,-20.43,1.832,33.391,.233,3.664,8.446);
@@ -213,6 +261,32 @@ export function civicCrown(s,detail){
   const {box,tube,group}=s;
   const {x,z}=civic.lantern;
   const pine=0xb87947,linen=0xe1dcd0;
+  // The annex holds the dispatch map on the right and uniform lockers
+  // on the left. Daylight falls over the lockers only, clear of the map.
+  const [l,,n,r,,f]=civicLight;
+  serviceLight(s,civicLight,3.6,linen,blue,3);
+  for(const [a,b] of [[-41.37,l],[r,-34.97]])box(linen,(a+b)/2,1.8,(n+f)/2,b-a,3.6,f-n);
+  box(blue,-38.17,.265,n-.014,6.4,.53,.052);
+  box(blue,-36.732,2.02,n-.022,3.384,2.961,.074);
+  box(linen,-38.17,3.488,n-.041,6.63,.163,.17);
+  for(let k=0;k<12;k++){
+    const h=1.748+.591*Math.cos(k*.57);
+    box(pine,-38.228+k*.275,3.383-h/2,n-.091,.117,h,.086,0,.269);
+  }
+  if(detail){
+    for(const u of [-41.177,-40.273,-39.37,-38.465]){
+      box(0x926139,u,1.541,n-.033,.062,2.017,.086);
+      box(pine,u,2.937,n-.063,.085,.736,.151);
+    }
+    for(const u of [-37.678,-36.562,-35.448]){
+      box(iron,u,.839,n-.066,.807,.402,.062);
+      for(let i=0;i<4;i++)box(0x84aac0,u,.695+i*.093,n-.097,.773,.046,.09,.234);
+    }
+    s.lit(()=>box(amber,-39.783,3.325,n-.084,2.735,.041,.064));
+    // A narrow timber reveal around the existing side exit to the car.
+    for(const v of [29.192,30.772])box(pine,-41.394,1.327,v,.1,2.654,.101);
+    box(blue,-41.501,2.74,29.981,.495,.161,1.906);
+  }
   box(blue,x,5.181,z,1.974,3.033,1.813);
   box(0x123548,x-.56,5.314,z,.698,3.157,2.037);
   for(let i=0;i<5;i++)box(i===0?pine:linen,x-.24+i*.271,5.321,z+.896,.134,3.23,.301,0,-.189);
@@ -300,7 +374,11 @@ export function civicCrown(s,detail){
 
 export const civicSilhouette=profile(s=>{
   const {box}=s;
-  box(0xd5e0da,-38.17,1.781,30.019,6.4,3.562,3.346);
+  // Keep the west passage visible even on the distant shell.
+  for(const [x,u,v] of [[-35.09,28.587,31.678],[-41.25,28.587,29.197],[-41.25,30.747,31.678]])
+    box(0xd5e0da,x,1.781,(u+v)/2,.24,3.562,v-u);
+  box(blue,-41.25,3.047,29.973,.24,.968,1.58);
+  box(slate,-38.17,.044,30.026,6.401,.083,3.319);
   box(blue,-38.17,3.59,30.019,6.62,.222,3.546);
   box(iron,-38.17,1.856,31.72,6.404,3.71,.235);
   box(0x97a29e,-38.17,.046,34.5,6.4,.117,5.705);

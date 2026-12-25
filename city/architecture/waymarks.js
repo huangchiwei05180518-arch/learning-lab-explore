@@ -122,7 +122,7 @@ export function addWaymarks(list,owner,lod='far'){
       const [l,r,n,f]=site.footprint;
       for(const a of [-1,1])mount(d,a<0?l-.076:r+.076,2.24,(n+f)/2,a*Math.PI/2,1.82,1.82,true);
     }
-    if(id==='shopping-centre')mount(d,-16.49,3.79,34,-Math.PI/2,2.41,2.41,true);
+    if(id==='shopping-centre')mount(d,-16.808,3.916,33.929,-Math.PI/2,2.41,2.41,true);
     if(id==='fire-station')mount(d,-20.21,2.31,34.77,Math.PI/2,1.94,1.94,true);
     if(id==='island-station')mount(d,9.34,2.18,.54,Math.PI/2,1.8,1.8,true);
   }
