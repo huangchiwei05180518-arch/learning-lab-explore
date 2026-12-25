@@ -1,6 +1,7 @@
 // The two existing stalls share a ventilated arcade. Beams span over the
 // original pavement diagram so none of its arrows need to be moved.
 import {marketSite} from './sites.js';
+import {bazaarRoof} from './garden-forms.js';
 import {fixture} from './fixtures.js';
 import {floor,hangingLight,planter} from './finishes.js';
 
@@ -19,7 +20,7 @@ export const rack=kiosk('baskets',marketSite.baskets,1,.015,{
   ports:{order:[0,1.339,-.026]}
 });
 export const greensLot=kiosk('greens',marketSite.stalls[0],1,0,{
-  actions:{bag:[-1.07,.73,.265,1.784]},views:[[-.328,1.508,-.077,-.068]],
+  actions:{bag:[-1.07,.73,.265,1.784]},views:[[-.138,1.527,-.096,-.068]],
   ports:{greens:[.096,.951,.125]}
 });
 export const fruitLot=kiosk('fruit',marketSite.stalls[1],-1,0,{
@@ -33,67 +34,46 @@ export const trolley=kiosk('trolley',marketSite.stores[1],-1,.021,{
 const boxCentre=([l,r,n,f])=>[(l+r)/2,(n+f)/2];
 
 function roof(s){
-  const {box,tube,sign,art,soft,oval}=s;
+  const {box,tube,sign,oval}=s;
   const mid=marketSite.origin[0];
+  bazaarRoof(s,true);
   for(const [x,z] of marketSite.posts){
-    box(forest,x,1.336,z,.119,2.68,.119);
+    box(forest,x,1.046,z,.119,2.092,.119);
     box(fern,x,.336,z,.164,.672,.166);
     box(brass,x,.698,z,.174,.059,.174);
-    for(const y of [2.119,2.272,2.464])box(oak,x,y,z,.165,.084,.163);
-    tube(fir,[x,2.064,z],[x+(x<mid?.476:-.476),2.691,z],.043);
-    for(const a of [-1,1])if(z+a*.61>32.584&&z+a*.61<37.61){
-      tube(forest,[x,2.122,z],[x,2.59,z+a*.519],.033);
-    }
+    for(const y of [1.786,1.899,1.988])box(oak,x,y,z,.165,.06,.163);
+    tube(fir,[x,1.846,z],[x+(x<mid?.217:-.217),2.813,z],.043);
+    for(const a of [-1,1])if(z+a*.61>32.652&&z+a*.61<37.487)
+      tube(forest,[x,1.59,z],[x,2.046,z+a*.521],.033);
   }
-  // Six folded metal panels, timber purlins and an open clerestory.
-  // The central aisle remains open at both ends.
-  for(const a of [-1,1]){
-    const x=mid+a*1.302;
-    box(fir,x,2.556,35.01,.144,.277,4.955);
-    box(0xa97746,x,2.515,35.011,.17,.044,4.971);
-    for(let i=0;i<3;i++){
-      const dx=(i+.5)*.511;
-      box(i<2?0x3d7365:0x235145,mid+a*dx,3.227-dx*.354,35.03,.566,.081,5.087,0,0,-a*.341);
-      box(oak,mid+a*dx,3.13-dx*.354,35.01,.057,.112,5.002,0,0,-a*.341);
-    }
-    for(const z of [32.755,33.935,35.224,36.329,37.283]){
-      tube(vine,[x,2.611,z],[mid,3.142,z],.057);
-      tube(oak,[x,2.619,z],[mid,2.62,z],.046);
-      tube(oak,[x-a*.287,2.632,z],[mid+a*.68,2.849,z],.025);
-      tube(iron,[x,2.666,z],[x,2.883,z],.025);
-    }
-    for(let j=0;j<6;j++){
-      const dx=j*.242;
-      box(fern,mid+a*dx,3.312-dx*.354,35.014,.028,.084,5.162,0,0,-a*.341);
-    }
-  }
-  box(forest,mid,3.285,35.045,.14,.13,5.206);
+  // Floating baskets of light over the aisle, hung from the glazed ridge.
   for(const z of [33.062,34.631,35.836,36.863]){
-    hangingLight(s,mid,3.129,z,.322);
-    for(let j=0;j<3;j++)tube(bamboo,[mid,2.638+j*.04,z],[mid,2.651+j*.04,z],.224-.041*j);
+    box(fir,mid,3.956,z,.979,.06,.062);
+    hangingLight(s,mid,3.946,z,.916);
+    for(let j=0;j<3;j++)tube(bamboo,[mid,2.777+j*.051,z],[mid,2.791+j*.051,z],.265-.037*j);
+    s.lit(()=>{
+      tube(0xffbd5e,[mid,2.766,z],[mid,2.796,z],.194);
+      s.pool(0xffd783,mid,.046,z,1.424,1.714);
+    });
   }
-  soft(vine,mid,2.664,37.351,3.015,.621,.124,.076);
-  soft(brass,mid,2.669,37.422,2.941,.553,.042,.059);
-  sign('鄰 里 市 場',mid,2.667,37.457,2.054,.506,0,'#164b3f','#fff0c8');
+  // The lettering itself uses the same switchable layer as distant signs.
+  // Two flanking lanterns point to the original hexagonal trail marker.
+  const front=marketSite.plot[3];
+  for(const d of [-1,1])box(vine,mid+d*.957,2.599,front-.03,.052,.643,.086);
+  box(vine,mid,2.29,front-.038,2.38,.074,.083);
+  box(brass,mid,2.908,front-.011,2.525,.071,.161);
   for(const a of [-1,1]){
-    const x=mid+a*1.215;
-    art('market-hex',x,2.669,37.456,.384,.501,0,82,100,(c,w,h)=>{
-      c.fillStyle='#164b3f';c.fillRect(-3,-3,w+6,h+6);c.strokeStyle='#f4cd7e';c.lineWidth=5;
-      c.beginPath();
-      for(let i=0;i<7;i++){
-        const t=(i+.5)*Math.PI/3;
-        c.lineTo(w/2+Math.cos(t)*32,h/2+Math.sin(t)*32);
-      }
-      c.stroke();
-    },fir);
+    const x=mid+a*1.182;
+    tube(iron,[x,2.857,front-.037],[x,3.157,front-.037],.032);
     for(let i=0;i<2;i++){
-      const h=2.122+.092*i;
-      tube(iron,[x,2.546,36.597-i*.725],[x,h,36.597-i*.725],.018);
-      oval(i?0xeb9c47:0xb24d30,x,h,36.597-i*.725,.146,.174,.146);
-      for(const d of [-1,1])tube(brass,[x,h+d*.151,36.597-i*.725],[x,h+d*.176,36.597-i*.725],.072);
+      const h=2.115+.084*i,z=36.597-i*.725;
+      tube(iron,[x,2.618,z],[x,h,z],.018);
+      oval(i?0xf09d26:0xcb4724,x,h,z,.139,.174,.139);
+      for(const d of [-1,1])tube(brass,[x,h+d*.151,z],[x,h+d*.176,z],.072);
+      s.lit(()=>tube(0xff9a35,[x,h-.016,z],[x,h+.016,z],.138,.138,8));
     }
   }
-  sign('服飾店   →',mid,2.365,37.25,1.695,.351,Math.PI,'#22614c');
+  sign('服飾店   →',mid,2.545,front-.104,1.695,.351,Math.PI,'#22614c');
 }
 
 export function marketHall(s){

@@ -45,7 +45,7 @@ function belt(out,a,b,half,y){
   const q=([x,z],s)=>[x+u*s,y,z+v*s];
   quad(out,q(a,-1),q(a,1),q(b,-1),q(b,1));
 }
-export function buildNeighborhoodMarket(b,surface){
+export function buildNeighborhoodMarket(b,surface,lettering=surface){
   const [xmin,xmax,zmin,zmax]=market.plot;
   b.box(paving,(xmin+xmax)/2,-.007,(zmin+zmax)/2,xmax-xmin,.018,zmax-zmin);
   // Produce, timber canopies, vendors and working scales stream as one market.
@@ -63,8 +63,10 @@ export function buildNeighborhoodMarket(b,surface){
   b.box(steel,sx,sy,sz,1.38,.57,.083,0,-Math.PI/4,0);
   b.box(steel,sx+.04,1.22,sz-.017,.09,.46,.09);
   const face=(x,y)=>[sx+a*x-a*.049,sy+y,sz+a*x+a*.049];
-  const marks=[];
-  hex(marks,-.46,0,.158,face,.124);
+  // Keep the hexagonal trail cue on the post when place names are off.
+  const marks=[],cue=[];
+  hex(cue,-.46,0,.158,face,.124);
+  surface(cue,cream);
   glyphs.forEach((rows,i)=>rows.forEach((bits,j)=>{
     for(let k=0;k<18;k++){
       if(!(bits&(1<<(17-k))))continue;
@@ -74,5 +76,5 @@ export function buildNeighborhoodMarket(b,surface){
       quad(marks,face(x,y),face(x+(k-start+1)*.019,y),face(x,y-.019),face(x+(k-start+1)*.019,y-.019));
     }
   }));
-  surface(marks,cream);
+  lettering(marks,cream);
 }

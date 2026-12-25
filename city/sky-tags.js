@@ -52,7 +52,7 @@ export function screened(eye,mark,others){
   const dx=mark.x-eye.x,dz=mark.z-eye.z;
   for(const d of others){
     if(!d.rect||d.owner===mark.owner&&d.owner!=='plaza'||d===mark||
-       ['sky','port','metro','farm','market'].includes(d.owner))continue;
+       ['sky','port','metro','farm'].includes(d.owner))continue;
     const [l,r,n,s]=d.rect;
     if(!dx&&(eye.x<l||eye.x>r)||!dz&&(eye.z<n||eye.z>s))continue;
     const a=dx?(l-eye.x)/dx:0,b=dx?(r-eye.x)/dx:1;
@@ -122,8 +122,14 @@ function vicinity(viewer,refresh){
     if(map.hidden)map.hidden=false;
     const short=h<416;
     const narrow=w<680;
-    const bw=expanded?short?158:270:narrow?108:140;
-    const bh=short?expanded?96:44:expanded?192:narrow?92:116;
+    // In front of a stall or the covered check-in porch, the regular
+    // inset would obscure the sign and scales. Keep an oriented, tappable
+    // piece of the same map. Expanding it restores names and the full plan.
+    const counter=narrow&&!expanded&&!p.flying&&
+      (focus.owner==='market'||focus.owner==='clinic')&&
+      focus.site.within(p.x,p.z,focus.site.approach,.67);
+    const bw=counter?46:expanded?short?158:270:narrow?108:140;
+    const bh=counter?46:short?expanded?96:44:expanded?192:narrow?92:116;
     // At the platform, leave the carriage's destination board unobstructed.
     // Reserve the same strip for floating labels as for the collapsed inset.
     const platform=narrow&&!short&&!expanded&&focus.owner==='rail'&&boarding&&!boarding.hidden;
@@ -132,7 +138,7 @@ function vicinity(viewer,refresh){
     used.push([w-bw-20,top,w,top+bh+23]);
     if(platform)used.push([w/2-132,h*.20,w/2+132,h*.44]);
     const angle=Math.round(-p.yaw*180/Math.PI);
-    const key=[expanded,short,focus.id,Math.round(p.x*4),Math.round(p.z*4)].join('/');
+    const key=[expanded,short,counter,focus.id,Math.round(p.x*4),Math.round(p.z*4)].join('/');
     const width=expanded?252:140,height=expanded?148:78;
     const cx=width/2,cy=height/2;
     if(heading!==angle||key!==signature){
@@ -143,16 +149,17 @@ function vicinity(viewer,refresh){
     // at 25 cm intervals or when focus, size or expansion changes.
     if(key===signature)return;
     signature=key;
-    map.toggleAttribute('data-short',short);
+    map.toggleAttribute('data-short',short&&!counter);
+    map.toggleAttribute('data-counter',counter);
     put(name,focus.name);
     map.dataset.id=focus.id;
     map.setAttribute('aria-label',(expanded?'收合':'展開')+'附近地圖，'+focus.name);
-    if(short&&!expanded)return;
+    if(short&&!expanded&&!counter)return;
     const scale=Math.min(expanded?3.82:2.05,
       (cx-(expanded?21:7))/(Math.abs(focus.x-p.x)+2),
       (cy-(expanded?12:5))/(Math.abs(focus.z-p.z)+2));
     const u=x=>Math.round(cx+(x-p.x)*scale),v=z=>Math.round(cy+(z-p.z)*scale);
-    svg.setAttribute('viewBox','0 0 '+width+' '+height);
+    svg.setAttribute('viewBox',counter?'47 16 46 46':'0 0 '+width+' '+height);
     north.setAttribute('y',short?21:15);
     zoom.setAttribute('transform','translate('+(width-140)+' 0)');
     const taken=[[cx-9,cy-9,cx+9,cy+9],[0,0,short?30:23,short?28:21],[width-26,0,width,23]];

@@ -524,6 +524,19 @@ body:has(.scene.scene-expanded){overflow:hidden}
   #city-study-controls[data-study="human"]{--body-panel:26.125em}
 }
 .scene:is(:fullscreen,.scene-expanded) #city-study-controls[data-study="human"]{min-height:min(44dvh,var(--body-panel))}
+/* On a short portrait phone the organ choices can push the whole body
+   above the page. Let the page scroll as usual but pin the anatomy until
+   its own section ends. Focused controls must clear this pinned strip. */
+@media(max-width:440px) and (min-height:460px){
+  #city-scene:not(:fullscreen,.scene-expanded):has(#city-study-controls[data-study="human"]:not([hidden])){
+    --specimen-height:clamp(162px,36svh,235px);
+    overflow:clip;
+    & #viewer.city-studying{position:sticky;top:0;z-index:3;height:var(--specimen-height)}
+    & .city-study-controls :is(button,[tabindex]),& .city-study-header button{
+      scroll-margin-top:calc(var(--specimen-height) + 6px);
+    }
+  }
+}
 #city-study-controls[data-study="human"]:not(:has(.city-study-controls))::after{
   content:"";display:block;margin:1.25em 1em;height:9em;border-radius:6px;
   background:repeating-linear-gradient(to bottom,#dbe5dc 0 2.6em,transparent 2.6em 3.2em);
@@ -1124,6 +1137,15 @@ body:has(.scene.scene-expanded){overflow:hidden}
 #nearby-map[data-short] span::before{content:'⌖';margin-right:4px}
 #nearby-map[data-short][aria-expanded=true]{width:158px}
 #nearby-map[data-short] text{font-size:16px}
+#nearby-map[data-counter]{
+  height:46px;width:46px;border-radius:50%;overflow:hidden;
+  background:#133746e8;border:1px solid #fffc;
+}
+#nearby-map[data-counter] :is(text,span){display:none}
+#nearby-map[data-counter]::after{
+  content:'';position:absolute;left:calc(50% - 3px);top:2px;width:6px;height:4px;
+  border-radius:2px;background:#ffce77;pointer-events:none
+}
 /* Keep the centred campus doorplates clear on a narrow approach.
    Tapping the inset still gives the full-size neighbourhood plan. */
 @media(max-width:440px){

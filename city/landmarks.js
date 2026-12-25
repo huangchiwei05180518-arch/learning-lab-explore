@@ -22,14 +22,14 @@ const badges=[
  ['wafer-hall','#30559c','M5 5h14v14H5ZM9 9h6v6H9ZM9 2v3m6-3v3M9 19v3m6-3v3M2 9h3m-3 6h3M19 9h3m-3 6h3',[waferLab.origin[0],3.16,waferLab.front-.604,pi,4.7,3.94]],
  ['spaceport','#414ca0','M7 12Q11 3 21 3q0 10-9 14Zm1-2H5l-3 5 6-1m6 2v3l-5 3 1-6m-4 1-3 4M17 9a2 2 0 1 1-4 0 2 2 0 1 1 4 0Z',[spaceCentre.hall[0]-.966,3.31,0,west,4.44,5.6]],
  ['observatory','#554389','M15 3A9 9 0 1 0 21 15 8.4 8.4 0 0 1 15 3ZM7 9v5m-2.5-2.5h5',[-2.41,3.01,-2.67,.69+pi,2.92,4.88]],
- ['hospital','#126865','M9 3h6v6h6v6h-6v6H9v-6H3V9h6Z',[0,3.42,2.52,0,4.63,4.92]],
+ ['hospital','#126865','M9 3h6v6h6v6h-6v6H9v-6H3V9h6Z',[0,3.39,2.388,0,3.357,5.61]],
  ['garden','#527429','M12 8C2 3-1 18 9 21q3 1 6 0C25 18 22 3 12 8ZM10 10l2-2 2 2m-2-2 2-5M8 5l4 3 5-2',[.14,2.54,-3.1,0,3.76,3.65]],
  ['fire-station','#b53827','M13 2Q18 7 15 12l4-3C25 23 4 26 4 14q0-4 5-8l.3 5Q13 7 13 2ZM12 13q-6 7 0 8 6-1 0-8Z',[-27.35,3.25,38.05,0,5.62,7.34]],
  ['police-station','#195589','M12 2q4 3 8 3v6q0 7-8 11-8-4-8-11V5q4 0 8-3ZM8 11l3 3 5-6',[-38.17,2.94,38.42,0,4.68,4.68]],
  ['shopping-centre','#016961','M5 8h14l2 13H3ZM9 10V6a3 3 0 1 1 6 0v4m-6 4q3 4 6 0',[-12,5.43,38.612,0,6,6.8]],
  ['cinema','#824778','M3 5h18v14H3ZM3 9h5m8 0h5M3 15h5m8 0h5M8 5v14m8-14v14'],
  ['clothing-shop','#a44d2e','M8 4q4 5 8 0l6 4-3 4-2-1v10H7V11l-2 1-3-4Z',[8,3.56,38.55,0,3.66,6.42]],
- ['market','#805622','M3 9l2-5h14l2 5q0 4-4.5 2-2 2-4.5 0-2.5 2-4.5 0Q3 13 3 9ZM5 13v7h14v-7M10 20v-5h4v5',[12.85,2.72,37.6,0,2.81,3.44]],
+ ['market','#805622','M3 9l2-5h14l2 5q0 4-4.5 2-2 2-4.5 0-2.5 2-4.5 0Q3 13 3 9ZM5 13v7h14v-7M10 20v-5h4v5',[12.85,2.595,37.458,0,2.329,4.46]],
  ['island-station','#006477',rail,[0,3.992,4.303,0,6.34,9.36]],
  ['island-sports','#006477',rail,[stationSite.railX+3.29,3.19,stationSite.sportsPlatform[2]-.46,pi,3.59,3.95]],
  ['aviation-terminal','#0b5988','M12 2q2 0 2 6l8 6v2l-8-3v5l2 2v1l-4-1-4 1v-1l2-2v-5l-8 3v-2l8-6q0-6 2-6Z',[-37.48,3.17,61.91,pi,5,4.74]],
@@ -55,7 +55,8 @@ function entry([id,color,path,mount]){
   const owner=door?'plaza':site?.id||camp.id;
   const rect=site===metroLine?site.stairs.find(s=>s.id===id).shell:
     site===stationSite?id==='island-station'?site.hall:site.sportsPlatform:
-    site===spaceCentre?site.hall:site?.id==='air'?site.terminal:site?.footprint;
+    site===spaceCentre?site.hall:site?.id==='air'?site.terminal:
+    site?.id==='market'?site.plot:site?.footprint;
   return {...base,site,owner,x,z,top:top*(site?.heightScale||1),rect:rect&&site.bounds(rect)};
 }
 export const landmarks=badges.map(entry);

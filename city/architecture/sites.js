@@ -175,7 +175,7 @@ export const civic=defineSite({
 export const marketSite=defineSite({
   id:'market',parent:frontage,origin:[12.85,34.3],position:[12.85,34.3],heading:0,scale:1,
   footprint:[11.51,14.35,30.25,37.38],approach:[11.349,14.35,30.25,40.179],lane:[11.3,13.639,37.21,41.094],
-  entrances:{market:[12.865,39.985,0,.068]},roof:3.851,roofs:[[11.23,14.67,29.98,32.625,1.995]],
+  entrances:{market:[12.865,40.103,0,.186]},roof:4.553,roofs:[[11.23,14.67,29.98,32.397,1.995]],
   plot:[11.57,14.17,32.75,37.38],sign:[14.132,1.688,37.158],
   posts:[11.537,14.214].flatMap(x=>[32.785,35.228,37.233].map(z=>[x,z])),
   baskets:[11.475,11.949,35.519,36.924],planter:[13.826,14.301,35.557,36.897],
@@ -210,7 +210,7 @@ export const clinic=defineSite({
   id:'clinic',parent:healthLane,origin:[0,0],position:[0,0],heading:0,scale:1,
   footprint:[-5.383,5.383,-6.774,2.462],approach:[-5.719,5.721,-6.911,6.141],
   enclosure:[-5.014,5.014,-6.388,.826],front:.82,door:[-1.4,1.4],
-  roof:5.032,roofs:[],entrances:{hospital:[0,3,0,.161]},
+  roof:5.748,roofs:[],entrances:{hospital:[0,4.739,0,.34]},
   openings:[[-5.18,.36,.66,5.18,3.782,1.958],[-5.33,.86,-5.9,-4.944,3.383,-.364],
     [4.944,.86,-5.9,5.33,3.383,-.364],[-3.188,.848,-6.638,3.188,3.787,-6.311]]
 });

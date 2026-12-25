@@ -17,6 +17,7 @@ import {buildTransport,transportLinks} from './transport-districts.js?v=city-air
 import {civicGround} from './civic-district.js?v=island-streets-1';
 import * as T from '../vendor/three.module.js';
 import {template} from './architecture/resources.js';
+import {signLayer} from './architecture/waymarks.js';
 import {marketSite,healthLane,busLine} from './architecture/sites.js';
 import {spaceCentre} from './architecture/sites.js';
 import {moonDeck,observationPosition} from './districts.js?v=island-streets-1';
@@ -265,7 +266,16 @@ export function streetMeshes(){
     for(let i=roadStart;i<list.length;i++)list[i].matrix.premultiply(frame.matrixWorld);
   }
   const start=list.length,draw=(vertices,color)=>surface(list,vertices,color);
-  buildNeighborhoodMarket(b,draw);
+  buildNeighborhoodMarket(b,draw,(vertices,color)=>{
+    // The two original glyphs share the building sign switch, while
+    // the post, hexagon and trail arrows remain part of the pavement.
+    draw(vertices,color);
+    const words=list.at(-1);
+    words.layers.set(signLayer);
+    words.userData.architecture='street-letters';
+    words.userData.localGeometry=true;
+    words.matrixAutoUpdate=false;
+  });
   buildRainCourt(b,draw);
   if(marketSite.shifted){
     // Bake permanent paving, section and signs into the same local frame

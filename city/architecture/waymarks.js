@@ -8,7 +8,7 @@ export const signLayer=1;
 // Coordinates are in the original architectural plans. Detailed facades
 // keep their own lettering; mount a small badge alongside it where clear.
 const near={
-  library:true,school:true,sports:true,'island-station':true,
+  market:true,hospital:true,library:true,school:true,sports:true,'island-station':true,
   'power-hall':[1.343,2.861,-.42,.437],'wafer-hall':[1.343,2.861,-.42,.437],
   'police-station':[-36.21,2.969,38.184,.475],
   'fire-station':[-22.05,3.205,37.768,.57],
@@ -25,7 +25,7 @@ function lettering(){
   let x=0,y=0,row=0;
   for(const d of landmarks){
     if(!d.mount)continue;
-    const h=d.owner==='plaza'?60:40,w=Math.round(h*(1.52+.69*d.name.length));
+    const h=['plaza','market','clinic'].includes(d.owner)?60:40,w=Math.round(h*(1.52+.69*d.name.length));
     if(x+w+8>width){x=0;y+=row;row=0;}
     tiles.set(d,{x:x+4,y:y+4,w,h});
     x+=w+8;row=Math.max(row,h+8);

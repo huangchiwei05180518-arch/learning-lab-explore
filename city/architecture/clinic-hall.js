@@ -2,6 +2,7 @@
 // use the same plan as walking, a continuous portico opens onto the lane.
 import {clinic as site} from './sites.js';
 import {clinicDesk,clinicSeats,chair,clinicWalls,clinicPoints,porticoPiers} from '../hospital-lobby.js?v=city-hospital-lobby-1';
+import {clinicCanopy,hangingGarden} from './garden-forms.js';
 import {paving} from '../ground-finish.js';
 import {attendant} from './people.js';
 import {floor} from './finishes.js';
@@ -35,25 +36,19 @@ function windowWall(s,[a,b,c,d],side=false){
   });
 }
 
-function lantern(s){
-  const {box,tube,pane,soft}=s;
-  // High clerestory, open to the hall below. The seams follow the glazing.
-  for(const d of [-1,1]){
-    box(ivory,d*3.627,4.006,-2.76,3.433,.169,7.917);
-    box(steel,d*5.308,4.066,-2.76,.074,.301,7.928);
-    box(green,0,4.046,-2.78+3.933*d,10.678,.305,.099);
-    box(ivory,0,4.006,-2.763+d*3.384,3.82,.169,1.154);
-    pane(d*1.911,4.382,-2.76,5.621,.787,half,sky);
-    for(let i=-2;i<=2;i++)box(steel,d*1.914,4.395,-2.76+i*1.365,.065,.77,.064);
-    pane(0,4.382,-2.76+d*2.783,3.82,.787,0,sky);
-    for(const a of [-1,1])box(steel,a*.638,4.381,-2.76+d*2.783,.07,.77,.077);
+function garden(s){
+  const {box,tube,soft}=s;
+  clinicCanopy(s,true);
+  hangingGarden(s,true);
+  box(steel,0,3.464,1.19,.095,1.163,.11);
+  for(const x of [-1.365,0,1.365]){
+    tube(steel,[x,4.068,1.188],[x,3.512,2.235],.047);
+    tube(steel,[x,3.408,1.072],[x,3.408,2.157],.034);
   }
-  soft(jade,0,4.858,-2.761,4.287,.307,6.123,.143);
-  for(let i=-4;i<=4;i++){
-    const z=-2.76+i*.647;
-    box(oak,0,4.651,z,4.066,.159,.104);
-    if(i%3===0)box(milk,0,4.562,z,3.391,.071,.082);
-  }
+  // The switchable directory mounts directly on two brackets. Disabling
+  // street signs exposes the open clerestory, not the back of a billboard.
+  for(const d of [-1,1])box(steel,d*1.365,3.41,2.132,.059,.718,.361);
+  box(milk,0,2.958,2.158,3.614,.068,.114);
   for(const a of [-1,1]){
     for(let i=0;i<=9;i++)box(i%3?oak:honey,a*(2.088+i*.346),3.858,-2.794,.076,.151,7.456);
     for(const z of [-5.277,-2.412,-.641]){
@@ -65,7 +60,7 @@ function lantern(s){
 }
 
 export function pavilion(s){
-  const {box,soft,tube,sign,ring}=s;
+  const {box,tube,sign}=s;
   const [left,right,back,front]=site.footprint;
   box(paving,0,.041,(back+front)/2,right-left,.119,front-back);
   box(paving,0,.078,1.466,10.724,.145,1.966);
@@ -82,19 +77,12 @@ export function pavilion(s){
       box(oak,(a+b)/2,1.959,d,b-a+.052,3.74,.089);
     }
   }
-  lantern(s);
+  garden(s);
   for(const [x,z] of porticoPiers){
-    tube(steel,[x,.153,z],[x,3.099,z],.108,.094,14);
+    tube(steel,[x,.153,z],[x,3.55,z],.108,.094,14);
     tube(0xe1e1cb,[x,.153,z],[x,.531,z],.172,.126,14);
-    for(const a of [-1,1])tube(steel,[x,2.331,z],[x+a*.473,3.099,z],.069);
+    for(const a of [-1,1])tube(steel,[x,2.331,z],[x+a*.473,3.502,z],.069);
   }
-  soft(green,0,3.225,1.616,10.674,.348,1.596,.167);
-  for(let i=-19;i<=19;i++)box(honey,i*.264,3.018,1.683,.109,.069,1.357);
-  soft(milk,0,3.478,2.283,4.348,.926,.186,.279);
-  soft(jade,0,3.478,2.383,4.194,.798,.063,.232);
-  sign('教 學 醫 院',.429,3.476,2.423,2.761,.556,0,teal);
-  ring(milk,-1.347,3.465,2.427,.317,.023);
-  for(const [w,h] of [[.443,.136],[.136,.443]])soft(milk,-1.347,3.467,2.431,w,h,.041,.032);
   box(mint,0,3.311,.936,2.797,1.259,.201);
   for(const x of site.door)box(jade,x,1.525,.923,.129,2.747,.264);
   sign('衛教大廳',0,2.76,1.056,1.727,.388,0,teal);
@@ -130,7 +118,7 @@ export function reception(s){
     soft(milk,0,.954,.007,2.322,.104,.754,.046);
     soft(mint,.652,1.069,.04,.992,.18,.609,.061);
     soft(milk,.652,1.185,.024,1.039,.071,.717,.028);
-    sign('報 到',.511,.556,.378,.808,.319,0,teal);
+    sign('報 到',.024,.766,.378,.675,.224,0,teal);
     // Computer and scanner face the staff member. The number is readable
     // from the front here and from the seats on the far side of the lobby.
     attendant(s,-.122,.006,-.537,.219,{coat:0x278580,trim:0xeaf2e1,bun:true,

@@ -1,3 +1,4 @@
+import {marketSilhouette,clinicSilhouette} from './garden-forms.js';
 import {gymProfile} from './arena-forms.js';
 import {schoolProfile,libraryProfile} from './campus-forms.js';
 import {skyDeck,spaceCentre} from './sites.js';
@@ -21,17 +22,6 @@ import {limits,sceneBytes,disposeBlock,duringBuild} from './resources.js';
 
 // Outdoor shells and their low-resolution signs belong to the same block.
 // Detailed furniture, teaching equipment and vehicles remain lazy.
-function marketSilhouette(b){
-  b.box(0x347268,12.852,2.929,34.921,3.003,.263,5.179);
-  b.box(0xf4cf90,12.852,2.621,37.188,2.191,.359,.139);
-  for(const [x,z] of marketSite.posts)b.box(0x654637,x,1.381,z,.09,2.739,.102);
-  for(const [l,r,n,f] of marketSite.stalls){
-    const x=(l+r)/2,z=(n+f)/2;
-    b.box(0x79583c,x,.458,z,r-l,.922,f-n);
-    b.box(x<marketSite.origin[0]?0x27765d:0xdc7d2d,x,2.26,z,.993,.16,f-n+.104);
-  }
-}
-
 function airSilhouette(b){
   const [l,r,n,f]=airfield.terminal;
   b.box(0x618f94,(l+r)/2,1.951,(n+f)/2,r-l,3.9,f-n);
@@ -54,14 +44,6 @@ function portSilhouette(b){
   b.box(0x427e8f,ferryPose.x+.38,2.127,ferryPose.z,5.963,.767,3.464);
 }
 
-function clinicSilhouette(b){
-  b.box(0xdddccf,0,1.944,-2.827,10.34,3.935,7.608);
-  b.box(0x417373,0,2.183,.997,9.442,2.847,.097);
-  b.box(0x286661,0,3.338,1.603,10.547,.587,1.533);
-  b.box(0x163f4d,0,4.111,-2.795,10.633,.283,7.79);
-  b.box(0xe6eee3,0,4.413,-2.476,3.902,.547,5.649);
-  for(const [w,h] of [[.798,.232],[.232,.798]])b.box(0xa43d38,0,3.727,2.404,w,h,.06);
-}
 function farmSilhouette(b){
   const [l,r,n,f]=farm.footprint;
   b.box(0xe6dabc,(l+r)/2,.021,(n+f)/2,r-l,.211,f-n);

@@ -100,6 +100,21 @@ function frameExhibit(camera,place,height){
 // inside camera, free flight, or other places at these same coordinates.
 function doorwayLens(place,aspect,base){
   if(place.flying||place.elevation||aspect>=1.6)return base;
+  // At the open market and clinic the first view is directly below a
+  // high lintel. Make room for the whole sign before the guide appears
+  // as well as after selecting the entrance on the map.
+  for(const site of [marketSite,clinic]){
+    const {x,z,yaw}=site.locate(place);
+    const [u,v]=site===marketSite?site.entrances.market:site.entrances.hospital;
+    if(Math.abs(x-u)>2.41||z<v-2.4||z>v+3.05)continue;
+    const span=site===clinic?.876:.683;
+    const weight=(1-T.MathUtils.smoothstep(Math.abs(x-u),.55,2.41))*
+      T.MathUtils.smoothstep(z,v-2.4,v-.753)*
+      (1-T.MathUtils.smoothstep(z,v+.626,v+3.05))*
+      T.MathUtils.smoothstep(Math.cos(yaw),.57,.971);
+    const wide=Math.min(124,2*Math.atan(span/aspect)*180/Math.PI);
+    return T.MathUtils.lerp(base,Math.max(base,wide),weight);
+  }
   for(const {site,landing} of doors){
     const {x,z,yaw}=site.locate(place);
     if(z<=0||z>=landing+2.4||Math.abs(x)>=3.2)continue;
