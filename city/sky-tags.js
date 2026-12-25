@@ -2,6 +2,20 @@ import {projectPin} from './path-hud.js';
 import {landmarks,buildingById,emblem} from './landmarks.js';
 
 const sites=landmarks.filter(d=>d.mount);
+
+// The doorway must clear the nearer roof before displaying a label.
+// Only then raise it above the dome or tower set back from that door.
+function pinHeight(d,eye){
+  const eave=d.top+.21;
+  const plan=d.site;
+  const feature=plan?.lantern||(d.id==='shopping-centre'&&plan?.well);
+  if(!feature)return eave;
+  const [x,z]=plan.world(feature.x,feature.z);
+  const top=plan.roofAt(x,z);
+  if(eye.y>=top)return eave;
+  const ratio=Math.min(1,Math.hypot(eye.x-d.x,eye.z-d.z)/Math.max(.01,Math.hypot(eye.x-x,eye.z-z)));
+  return Math.max(eave,eye.y+(top-eye.y)*ratio);
+}
 const ns='http://www.w3.org/2000/svg';
 const draw=(tag,attrs,parent)=>{
   const el=document.createElementNS(ns,tag);
@@ -177,14 +191,15 @@ export function createSkyTags(viewer,refresh){
       near.push(d);
       if(distance<min){min=distance;closest=d;}
       if(distance<1.8||!hasModel(d.owner))continue;
-      const at=projectPin(project,[d.x,d.top+.21,d.z]);
+      const y=pinHeight(d,eye);
+      const at=projectPin(project,[d.x,y,d.z]);
       if(!at)continue;
       const tag=tags.get(d),px=Math.round(at.left*w),py=Math.round(at.top*h);
       const named=distance<(tag.hasAttribute('data-name')?17:15);
       // Use the angle from the walking direction, not horizontal pixels.
       // Otherwise the same corner picks another building on a wider phone.
       const offset=Math.atan2(Math.abs(dx*c-dz*s),-dx*s-dz*c);
-      possible.push({d,tag,px,py,distance,named,priority:distance+offset*31});
+      possible.push({d,tag,px,py,distance,roof:y,named,priority:distance+offset*31});
     }
     if(!near.length)return hide();
     possible.sort((a,b)=>a.priority-b.priority);
@@ -206,13 +221,13 @@ export function createSkyTags(viewer,refresh){
     }
     // Hiding the floating labels must not disable the navigation inset.
     if(hideLabels)return;
-    for(const {d,tag,px,py,named} of clear){
+    for(const {d,tag,px,py,roof,named} of clear){
       if(keep.size>=limit)break;
       if(aim?.dataset.goal===d.id&&lead?.textContent===d.name)continue;
       const r=narrow?15:17,fs=big?16:narrow?13:14;
       // Slide a badge along its roofline when the inset or a nearer label
       // obstructs it. Never shift one onto the next building.
-      const side=projectPin(project,[d.x+c,d.top+.21,d.z-s]);
+      const side=projectPin(project,[d.x+c,roof,d.z-s]);
       const room=side?Math.min(72,Math.round(Math.abs(side.left*w-px)*d.mount[4]*.4)):0;
       let chosen;
       for(const name of named?[true,false]:[false]){

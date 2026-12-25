@@ -50,7 +50,8 @@ import {createBlocks,streamedPlaces} from './architecture/blocks.js';
 import {addWaymarks,signLayer} from './architecture/waymarks.js';
 import {createSkyTags} from './sky-tags.js';
 import {disposeBlock,sceneBytes,reportBudget,limits} from './architecture/resources.js';
-import {frameClock,light,hideStreetSigns} from './display.js';
+import {dusk,lightLayer} from './architecture/shell.js';
+import {frameClock,light,hideStreetSigns,nightPreview} from './display.js';
 import {softwareRenderer} from './software.js?v=island-streets-1';
 
 // Derive the wide-angle stops from each site's pose, including rotation.
@@ -62,6 +63,7 @@ const wideViews=[
   [gym,gym.entrances.sports,1.84,6.3],
   [metroLine,metroLine.entrances['metro-campus'],.42,2.4],
   [farm,farm.entrances.garden,1.12,2.09],[farm,farm.views.rows,.659,1.47],
+  [civic,civic.entrances['police-station'],.64,2.55],
   [mall,mall.entrances['shopping-centre'],1,3.15],[mall,mall.views.atrium,.591,2.416],
   [mall,mall.views.atriumReturn,.48,1.575],
   [airfield,airfield.entrances['aviation-terminal'],1.101,2.892],[airfield,airfield.views.window,.348,1.487],
@@ -96,13 +98,23 @@ function frameExhibit(camera,place,height){
 function streetLens(place,aspect,base){
   const f=fire.locate(place);
   let wide=contains(f.x,f.z,fire.approach)?T.MathUtils.smoothstep(f.z,40.88,fire.entrances['fire-station'][1]):0;
+  // Frame all three appliance doors from the opposite pavement in
+  // portrait. Ease back into the normal lens before entering the garage.
+  const apron=wide*T.MathUtils.smoothstep(Math.cos(f.yaw),.74,.98);
   for(const [x,z,reach,fade] of wideViews){
     const dx=place.x-x,dz=place.z-z;
     if(Math.abs(dx)>=fade||Math.abs(dz)>=fade)continue;
     wide=Math.max(wide,1-T.MathUtils.smoothstep(Math.hypot(dx,dz),reach,fade));
   }
   const vertical=2*Math.atan((.902+wide*.29)/aspect)*180/Math.PI;
-  return Math.min(98+wide*10,Math.max(base+wide*16,vertical));
+  const standard=Math.min(98+wide*10,Math.max(base+wide*16,vertical));
+  const turnout=Math.min(132,2*Math.atan(1.026/aspect)*180/Math.PI);
+  const entrance=T.MathUtils.lerp(standard,Math.max(standard,turnout),apron);
+  const [x,z,yaw]=fire.views.pump;
+  const pump=(1-T.MathUtils.smoothstep(Math.hypot(f.x-x,f.z-z),.226,1.107))*
+    T.MathUtils.smoothstep(Math.cos(f.yaw-yaw),.51,.974);
+  const manifold=Math.min(124,2*Math.atan(.827/aspect)*180/Math.PI);
+  return T.MathUtils.lerp(entrance,Math.max(entrance,manifold),pump);
 }
 
 export async function startWalk(canvas, onChange, onLost, {stage,cards=new Map(),onProjection=()=>{},onStudy=()=>{},fixedExperiment=false}={}) {
@@ -128,6 +140,7 @@ export async function startWalk(canvas, onChange, onLost, {stage,cards=new Map()
   }
   const scene=new T.Scene(), camera=new T.PerspectiveCamera(48,1,.08,300);
   const air=new T.Color(0xcadbd2), airFog=new T.Color(0xd3ded4);
+  const twilight=new T.Color(0x152742), nightFog=new T.Color(0x294265);
   const shallows=new T.Color(0x4d909b), deepWater=new T.Color(0x193d52);
   scene.background=air.clone();scene.fog=new T.FogExp2(airFog,.006);
   const sky=new T.HemisphereLight(0xfff4df,0xc7d4c3,2.05);
@@ -542,12 +555,22 @@ export async function startWalk(canvas, onChange, onLost, {stage,cards=new Map()
     const pose=shuttle.pose;van.position.set(pose.x,pose.y,pose.z);van.rotation.y=pose.yaw;renderer.setShuttlePose?.(pose);
     const {x,y,z}=camera.position, depth=oceanDepth(x,y,z);
     scene.userData.oceanDepth=depth;
+    const night=nightPreview&&!depth&&!place.room;
+    scene.userData.night=night;
+    if(night)camera.layers.enable(lightLayer);
+    else camera.layers.disable(lightLayer);
+    sky.color.setHex(night?0x92b2ed:0xfff4df);
+    sky.intensity=night?.69:2.05;
+    sun.color.setHex(night?0xc5d3ff:0xffebd0);
     if(depth){
       const t=Math.min(1,depth/10);
       scene.background.copy(shallows).lerp(deepWater,t);
       scene.fog.color.copy(scene.background);
       scene.fog.density=.045+t*.022;
       sun.intensity=1.95-t*.8;
+    }else if(night){
+      scene.background.copy(twilight);scene.fog.color.copy(nightFog);scene.fog.density=.012;
+      sun.intensity=.394;
     }else{
       scene.background.copy(air);scene.fog.color.copy(airFog);scene.fog.density=.006;
       sun.intensity=2.65;
@@ -557,7 +580,12 @@ export async function startWalk(canvas, onChange, onLost, {stage,cards=new Map()
     // Still reuse shadows in transit and during low-resolution walks.
     if(context)renderer.shadowMap.autoUpdate=!sun.shadow.map||
       (!inTransit()&&(keepFrame||!guide||guide.hidden)&&!(reduced&&(keys.size||visit.moving)));
-    renderer.render(scene,camera);
+    if(night){
+      // Other views can use the same materials. Never leave a telescope
+      // or an experiment tinted after the visitor switches cameras.
+      dusk(true);
+      try{renderer.render(scene,camera);}finally{dusk(false);}
+    }else renderer.render(scene,camera);
     clock.paint(reduced);
     drawSports(performance.now());
     if(biaPin){

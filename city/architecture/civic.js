@@ -1,6 +1,7 @@
 import * as T from '../../vendor/three.module.js';
 import {civic} from './sites.js';
 import {passages,serviceRoom} from './service-room.js';
+import {civicCrown} from './street-forms.js';
 import {studio} from './studio.js';
 import {civicCar} from './civic-car.js';
 import {attendant} from './people.js';
@@ -53,7 +54,6 @@ function envelope(s){
   for(const signX of [-1,1]){
     box(ink,signX*.919,1.367,2.733,.082,2.629,.262);
     tube(brass,[signX*1.061,1.21,2.908],[signX*1.061,1.589,2.908],.03);
-    box(wood,signX*3.03,1.509,2.851,.181,2.945,.207);
     for(let k=0;k<3;k++)box(marine,signX*(2.737-.093*k),1.466,2.895,.044,2.181,.132);
   }
   box(marine,0,3.048,2.693,1.84,1.151,.262);
@@ -81,7 +81,7 @@ function envelope(s){
   }
   soft(marine,0,3.779,0,6.739,.242,6.01,.102);
   box(0x87999d,0,3.937,-.048,6.304,.089,5.658);
-  for(let i=0;i<7;i++){
+  for(let i=2;i<7;i++){
     box(0x253d53,(i-3)*.753,4.155,-.751,.713,.064,2.99,.102);
     for(let j=0;j<4;j++)box(0x7f98a0,(i-3)*.753,4.193+(1.5-j)*.076,-.751+(j-1.5)*.748,.712,.011,.034,.102);
   }
@@ -233,7 +233,7 @@ function roadModel(s){
 
 export function* build(list){
   const outside=studio(list);
-  forecourt(outside);outside.finish();
+  forecourt(outside);civicCrown(outside,true);outside.finish();
   const s=studio(list,station.x,0,station.z);
   envelope(s);s.finish();
   yield;
@@ -293,7 +293,7 @@ export const walks=[civic.route({
     ['進門取號',...beside(queueMachine,1.96,-.067,right+.014,-.203)],
     ['看等候區',-38.723,35.124,-right-.068,-.068],
     ['到詢問台',...beside(reception,-.254,1.817,-.023,-.061)],
-    ['登記失物',...beside(reception,.912,1.43,.142,-.194)],
+    ['登記失物',...beside(reception,.912,1.43,-.029,-.194)],
     ['看路口模型',...beside(crossingTable,-.018,1.805,-.014,-.138)],
     ['走進社區服務室',...civicRoutePoint([.459,-3.454,-.751,.144])],
     ['看派勤桌',...beside(comms,-.317,1.538,-.196,.033)],

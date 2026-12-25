@@ -114,14 +114,21 @@ export const frontage=defineSite({
   centreline:41,verge:[-41,16,31.8,41.8],crossing:[-19.3,-16.7,30.805,39.245]
 });
 
+// Shared centres for the skyline and flight clearance. Moving either
+// feature within its plot moves the cap for the camera as well.
+const lantern={x:-40.638,z:33.38},well={x:-12.512,z:34.941,r:3.036};
+const cap=({x,z},r,y)=>[x-r,x+r,z-r,z+r,y];
 export const fire=defineSite({
   id:'fire',parent:frontage,origin:[-24,34.5],position:[-24,34.5],heading:0,scale:1,
-  footprint:[-34.36,-20.3,29.16,37.7],approach:[-34.36,-20.3,29.16,44.2],
+  footprint:[-34.36,-20.3,29.16,37.7],approach:[-34.36,-20.3,29.16,44.84],
   enclosure:[-34.115,-20.545,29.405,37.455],front:37.47,
   openings:[[-34.4,0,37.37,-20.25,3.5,37.91],[-20.63,2.43,31.32,-20.22,3.19,37.7]],
-  roof:4.467,roofs:[[-34.7,-29.87,28.89,31.976,10.83],[-34.7,-27.58,28.89,38,7.313],
-    [-27.58,-25.274,28.89,33.814,8.461]],
-  entrances:{'fire-station':[-27.448,43.984,0,.227]},
+  eaves:[-34.82,-19.91,28.87,39.02],roof:4.54,
+  roofs:[[-34.78,-29.66,28.86,32.09,10.83],[-35.009,-26.792,28.86,39.07,8.49],
+    [-27.61,-25.274,28.89,33.814,8.513],[-25.274,-19.91,34.9,38.856,5.581]],
+  entrances:{'fire-station':[-27.448,44.551,0,.193]},
+  // Keep the diagram and both hose couplings within the portrait lens.
+  views:{pump:[-24.352,33.699,1.601,-.082],roll:[-26.374,36.986,2.121,-.117]},
   // All front doors open onto the same street apron.
   hall:[-24,7.4,6.4,0xad3a3b],apron:[-34.33,-24.961,37.784,39.345],
   lookout:{x:-35.105,y:1.46,z:37.51,width:1.16,height:.70},
@@ -132,8 +139,10 @@ export const mall=defineSite({
   footprint:[-16.4,11.3,29.7,38.12],approach:[-16.4,11.3,29.7,42.18],
   enclosure:[-16.29,11.17,29.856,37.166],front:37.1,
   openings:[[-16.4,0,36.97,11.4,2.49,38.069],[-16.4,2.6,37.875,-7.71,5.6,38.141]],
-  roof:7.312,roofs:[],passage:[-16.4,11.3,29.7,32.45],
-  entrances:{'shopping-centre':[-12,42.034,0,.145],cinema:[-1.369,30.166,2.697,.088],
+  eaves:[-16.679,11.49,29.387,39.194],roof:7.312,
+  vaults:[[-7.52,-5.824,.787],[1.919,4.484,.984]],
+  well,roofs:[cap(well,well.r+.411,10.961)],passage:[-16.4,11.3,29.7,32.45],
+  entrances:{'shopping-centre':[-12,42.034,0,.273],cinema:[-1.369,30.166,2.697,.088],
     'clothing-shop':[8,42.034,0,.145]},
   views:{atrium:[-12.033,37.441,.088,.249],atriumReturn:[-11.671,32.989,2.94,.258]},
   // Original place ID, centre X, plan width, depth, height, finish.
@@ -148,10 +157,11 @@ export const civic=defineSite({
   id:'civic',parent:frontage,origin:[-38.17,34.5],position:[-38.17,34.5],heading:0,scale:1,
   footprint:[-44.67,-34.97,28.36,37.35],approach:[-44.676,-34.468,28.36,43.275],
   hall:[-38.17,6.4,5.7,0x32649b],enclosure:[-41.13,-35.21,28.60,37.11],
-  entrances:{'police-station':[-38.17,42.886,0,.115]},
+  entrances:{'police-station':[-38.17,42.886,0,.243]},
   openings:[[-41.38,0,36.95,-34.94,3.43,37.792],[-41.61,0,29.15,-40.97,3,30.85],
     [-41.61,.86,31.62,-40.97,3.1,37.44],[-35.29,.86,31.62,-34.77,3.1,37.44]],
-  roof:5.148,roofs:[[-45,-41.414,31,38,3.29]]
+  eaves:[-44.904,-34.781,28.211,38.304],roof:5.148,
+  lantern,roofs:[cap(lantern,2.238,11.116),[-45,-41.72,31.128,38,3.29]]
 });
 // A viewpoint on the existing clothing-shop route, with its own terrain
 // and two stalls. No second learning record or standalone scene.

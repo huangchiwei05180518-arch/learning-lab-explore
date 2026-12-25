@@ -1,7 +1,9 @@
 // One continuous mall. All fixtures and floor plates are in island coordinates.
+import {mall} from './architecture/sites.js';
 import {mallRoomWalls,mallPassageWalls,mallRooms,rearDoorLimits,rearDoorZ,passage} from './mall-layout.js';
 import {cinemaStair,stairTreads} from './mall-stairs.js';
 import {mezzanine,deckRails,lift,liftWalls} from './architecture/mall-plan.js';
+import {marketDome,colonnade} from './architecture/street-forms.js';
 import {studio} from './architecture/studio.js';
 import {floor,hangingLight,rampSign} from './architecture/finishes.js';
 
@@ -17,8 +19,8 @@ function facade(s){
   const {box,sign,soft,tube,group}=s;
   // Shared cornice, stone bands and public street canopy. The openings
   // below line up with the original three shop fronts and both side arcades.
-  box(ink,-2.55,5.986,33.85,28.025,.239,8.632);
-  box(0x9a9b92,-2.55,6.117,33.816,27.413,.046,8.091);
+  marketDome(s,true);
+  colonnade(s,true);
   box(0xa08f75,-2.55,5.745,38.008,27.85,.31,.201);
   box(ivory,-2.55,5.622,38.172,27.914,.19,.168);
   box(0x293c48,-2.55,2.681,38.011,27.79,.171,.634);
@@ -76,31 +78,14 @@ function facade(s){
   // High clerestory across the arcade. The opaque cinema is set back from it.
   for(let i=0;i<28;i++){
     const x=-15.92+i*.991;
-    if(x< -7.779){
+    if(x< -7.779||mall.vaults.some(([l,r])=>x>=l&&x<=r)){
       s.pane(x,4.126,37.916,.991,2.849);
     }else box(i%3===1?0x41717b:slate,x,4.126,37.916,.985,2.849,.113);
     box(brass,x-.478,4.126,38.102,.058,2.858,.261);
     box(0x739494,x,4.794,37.995,.912,.049,.031);
   }
-  for(const x of [-16.288,-7.748,-5.563,1.557,4.832,11.167]){
-    box(ivory,x,4.169,38.055,.329,2.905,.314);
-    for(const a of [-1,1])box(0xc0b296,x+a*.091,4.151,38.221,.025,2.709,.028);
-  }
-  // Roof lights over the atrium, screened mechanical plant above the film hall.
-  for(let i=0;i<4;i++){
-    box(ink,-12.63,6.231,31.669+i*1.538,4.98,.182,1.514);
-    box(0x7ba5a0,-12.63,6.338,31.669+i*1.538,4.817,.076,1.382);
-  }
-  for(const x of [-3.97,-1.66,.651]){
-    box(stone,x,6.474,34.417,1.98,.671,2.445);
-    tube(ink,[x,6.789,34.417],[x,6.83,34.417],.707,.707,16);
-    for(let i=-3;i<=3;i++)box(0x71777c,x,6.863,34.417+i*.167,1.153,.052,.059);
-  }
-  for(const a of [-1,1]){
-    const x=a<0?-16.358:11.249;
-    box(ivory,x,4.178,33.773,.155,3.533,8.13);
-    for(let j=0;j<6;j++)box(stone,x+a*.098,4.112,30.236+j*1.373,.058,3.38,.044);
-  }
+  box(ivory,11.249,4.178,33.773,.155,3.533,8.13);
+  for(let j=0;j<6;j++)box(stone,11.347,4.112,30.236+j*1.373,.058,3.38,.044);
   box(stone,-2.55,4.143,29.792,27.72,3.51,.19);
   for(let i=0;i<18;i++){
     box(ink,-15.586+i*1.534,4.337,29.648,1.378,1.168,.092);
@@ -127,7 +112,12 @@ function arcade(s){
   for(const r of mallRooms){
     const [l,rgt]=rearDoorLimits(r),cx=(l+rgt)/2;
     const walls=mallRoomWalls(r);
-    for(const i of [0,1,4,5])slab(s,ivory,walls[i],0,i<2?2.54:2.424);
+    // The west bookshop display has a stone sill and a real opening
+    // in colonnade(). Its pedestrian wall rectangle stays unchanged.
+    for(const i of [0,1,4,5]){
+      if(i===0&&r.id==='shopping-centre')continue;
+      slab(s,ivory,walls[i],0,i<2?2.54:2.424);
+    }
     for(const edge of [l-.065,rgt+.065]){
       box(r.color,edge,1.26,rearDoorZ,.125,2.364,.342);
       box(gold,edge,1.26,rearDoorZ-.184,.033,2.217,.023);

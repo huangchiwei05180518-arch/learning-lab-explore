@@ -1,4 +1,5 @@
 import {cleanup,refill,alarms,rescue} from './fixtures.js';
+import {engineRoof} from './street-forms.js';
 import {studio} from './studio.js';
 import {floor,rampSign} from './finishes.js';
 import {fireWalls,units,bayLabel,localHydrant,upperWalls,trainingStair,hoseTower} from './fire-plan.js';
@@ -38,6 +39,16 @@ function garage(s){
   box(0x686e71,-31.007,.09,38.472,6.676,.035,1.845);
   for(const u of units){
     const [l,r]=u.door,w=r-l,h=u.id==='water'?2.345:2.785,x=(l+r)/2;
+    // Interior control pod on the solid jamb. The surface faces the
+    // crew inside, not the road, and stays out of the vehicle envelope.
+    const post=l-.093;
+    box(ink,post,1.39,37.422,.176,.483,.089);
+    box(metal,post,1.39,37.373,.144,.431,.024);
+    for(const [y,col] of [[1.473,0x499878],[1.317,red]]){
+      tube(iron,[post,y,37.359],[post,y,37.332],.058);
+      tube(col,[post,y,37.33],[post,y,37.315],.043);
+    }
+    for(const y of [1.577,1.213])box(amber,post,y,37.355,.131,.026,.016);
     // The curtain rolls into the header. It never descends through a visitor.
     part({motion:'shutter',bay:u.id},()=>{
       for(let j=0;j<13;j++)box(j%2?red:0xb23534,x,.115+h*(j+.5)/13,37.55,w,h/13-.004,.071);
@@ -237,5 +248,5 @@ function crew(s){
 
 export function fireWing(list){
   const s=studio(list);
-  garage(s);training(s);crew(s);s.detail(()=>serviceRoom(s));s.finish();
+  garage(s);training(s);crew(s);engineRoof(s,true);s.detail(()=>serviceRoom(s));s.finish();
 }

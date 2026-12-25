@@ -70,9 +70,10 @@ export function atrium(list){
     box(0xe8d7bc,-12+a*4.14,4.09,35.057,.152,3.439,5.634);
     for(let i=0;i<11;i++)box(0xc2ae90,-12+a*4.05,4.061,32.826+i*.467,.069,3.425,.056);
   }
-  for(let i=0;i<6;i++){
-    box(i%2?0xe3f1ee:0xd8e7e8,-12.54,5.83,32.786+i*.832,5.596,.055,.748);
-    box(ink,-12.54,5.73,32.41+i*.834,5.617,.102,.078);
+  // The light rings hang in the open well, aligned with the glass crown.
+  for(let i=0;i<3;i++){
+    const x=Math.cos(i*2.094),z=Math.sin(i*2.094);
+    tube(ink,[-12.512,5.764,35.014],[-12.512+1.67*x,5.764,35.014+1.67*z],.036,.036,6);
   }
   for(const [h,r] of [[4.966,1.046],[4.44,.738],[3.917,.482]]){
     ring(brass,-12.512,h,35.014,r,.038,half);

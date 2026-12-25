@@ -1,4 +1,4 @@
-import {configure,display,compareBuildings,hideStreetSigns} from './display.js';
+import {configure,display,compareBuildings,hideStreetSigns,nightPreview,setNightPreview} from './display.js';
 
 // Loaded only by an explicit request. Native controls retain arrow-key
 // selection and focus returns to the invoking button, even in fullscreen.
@@ -45,15 +45,21 @@ export function showDisplay(){
     <label><input type="checkbox" name="fps"><span>顯示 FPS<small>每秒畫面更新次數。靜止時會降到 0。</small></span></label>
     <label><input type="checkbox" name="large">放大操作介面（HUD）</label>
     <label><input type="checkbox" name="shape"><span>收起建築標示<small>漫步時隱藏浮標與街道招牌。地圖照常顯示，重新整理會復原。</small></span></label>
+    <label><input type="checkbox" name="night"><span>街景試燈（示意）<small>走到消防局、警察局和商場看燈光。觀星時間不變，重新整理會復原。</small></span></label>
     <p role="status">立即套用，設定只留在這個瀏覽器。</p>
   </form>`;
   const form=dialog.querySelector('form');
   for(const input of form.elements){
     if(input.type==='radio')input.checked=input.value===display.mode;
-    if(input.type==='checkbox')input.checked=input.name==='shape'?hideStreetSigns:display[input.name];
+    if(input.type==='checkbox')input.checked=input.name==='shape'?hideStreetSigns:input.name==='night'?nightPreview:display[input.name];
   }
   form.onchange=e=>{
     const input=e.target;
+    if(input.name==='night'){
+      setNightPreview(input.checked);
+      dialog.querySelector('p').textContent=input.checked?'已開啟街景試燈，觀星和飛行實驗照常。':'街景已恢復日光。';
+      return;
+    }
     if(input.name==='shape'){
       compareBuildings(input.checked);
       dialog.querySelector('p').textContent=input.checked?'已收起街道標示，室內教學仍可使用。':'建築標示已恢復。';

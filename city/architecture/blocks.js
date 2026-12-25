@@ -1,6 +1,6 @@
 import {skyDeck,spaceCentre} from './sites.js';
 import {doors} from '../places.js?v=island-streets-1';
-import {units} from './fire-plan.js';
+import {fireSilhouette,civicSilhouette,mallSilhouette} from './street-forms.js';
 import {school,library,gym,fire,mall,civic,marketSite,airfield,harbour,clinic,farm,gridHall,waferLab,metroLine,busLine,stationSite} from './sites.js';
 import {vehicles,section} from '../airport-landside.js?v=city-airport-landside-1';
 import {ferryPose} from '../passenger-service.js?v=city-passenger-service-1';
@@ -19,42 +19,6 @@ import {limits,sceneBytes,disposeBlock,duringBuild} from './resources.js';
 
 // Outdoor shells and their low-resolution signs belong to the same block.
 // Detailed furniture, teaching equipment and vehicles remain lazy.
-function fireSilhouette(b){
-  b.box(0xdfcfb7,-27.33,1.794,33.099,14.06,3.588,7.801);
-  b.box(0xa82c2e,-27.33,3.164,37.411,14.06,1.059,.86);
-  b.box(0x3e4955,-27.33,3.715,33.446,14.23,.216,8.756);
-  b.box(0xdfcfb7,-30.975,5.294,33.295,6.741,3.203,8.472);
-  b.box(0x34485b,-30.975,5.676,37.57,6.556,1.902,.202);
-  b.box(0x9b3232,-30.975,6.931,33.476,6.857,.441,8.665);
-  for(const unit of units){
-    b.box(0x34485b,unit.x,1.348,37.062,2.56,2.685,.132);
-    b.box(unit.id==='medical'?0xe8dec6:0xb03330,unit.x,.931,37.145,1.854,1.812,.127);
-    b.box(0x34485b,unit.x,1.422,37.222,1.699,.712,.055);
-  }
-}
-function mallSilhouette(b){
-  b.box(0xdad1ba,-2.55,2.886,33.74,27.7,5.772,8.08);
-  b.box(0x385b64,-2.55,4.14,37.916,27.702,2.86,.312);
-  b.box(0x253445,-2.55,5.92,33.85,28.02,.273,8.62);
-  b.box(0x3f7c79,-12.43,6.147,33.815,4.877,.294,6.05);
-  for(const {x,w,color} of mallRooms){
-    b.box(0x385b64,x,1.275,37.794,w-.544,2.441,.216);
-    b.box(color,x,2.57,38.253,w-.281,.286,1.449);
-    for(let i=-2;i<=2;i++)b.box(0xe2c294,x+i*(w-.35)*.2,4.14,38.12,.131,2.865,.206);
-  }
-}
-
-function civicSilhouette(b){
-  b.box(0xe5e5da,-38.17,1.86,34.5,6.4,3.72,5.7);
-  b.box(0xd5e0da,-38.17,1.781,30.019,6.4,3.562,3.346);
-  b.box(0x285b78,-38.17,3.59,30.019,6.62,.222,3.546);
-  b.box(0x1d4c72,-38.17,1.5,37.36,5.867,2.19,.088);
-  b.box(0x265486,-38.17,2.907,37.59,6.617,.551,1.35);
-  b.box(0x224668,-38.17,3.959,34.5,6.63,.311,5.72);
-  b.box(0xe1dfca,-42.98,2.66,34.535,3.332,.188,4.876);
-  b.box(0x27578a,-42.96,.515,34.56,1.619,.79,3.579);
-  b.box(0x315769,-42.96,1.128,34.5,1.496,.628,1.87);
-}
 function marketSilhouette(b){
   b.box(0x347268,12.852,2.929,34.921,3.003,.263,5.179);
   b.box(0xf4cf90,12.852,2.621,37.188,2.191,.359,.139);

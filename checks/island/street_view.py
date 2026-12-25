@@ -18,6 +18,13 @@ VIEWS = {
     'shopfront': (-21.41, 44.64, -1.016, .16),
     'mall': (-12, 42.034, 0, .145),
     'east': (-19, 44.28, 1.015, .041),
+    'watch': (-31.73, 44.48, .709, .22),
+    'crews': (-38.107, 44.526, -.942, .191),
+    'skyline': (-43.32, 44.43, -.931, -.21),
+    'lantern': (-21.41, 44.64, -.882, -.21),
+    'back-police': (-41, 24.75, -2.906, -.697),
+    'back-fire': (-31, 24.83, -2.799, -.672),
+    'back-mall': (3, 24.87, 2.48, -.673),
 }
 
 
@@ -81,6 +88,22 @@ def compare(browser, url, width, name, out, *, restore=False):
         view(p)
         press(p, '#scene-fullscreen')
         p.locator("#scene-fullscreen[aria-pressed=true]").wait_for()
+        if name in ('skyline','lantern') or name.startswith('back-'):
+            press(p, '#city-flight-toggle')
+            p.locator('#city-flight-toggle[aria-pressed=true]').wait_for()
+            p.wait_for_function("document.getElementById('street-load').hidden")
+            if name.startswith('back-'):
+                p.locator('#world').focus()
+                p.keyboard.down('Space')
+                try:
+                    p.wait_for_function("""()=>{
+                        window.dispatchEvent(new PageTransitionEvent('pagehide'));
+                        return JSON.parse(sessionStorage.getItem('knowledge-city-place-v1')).lift>=11.7
+                    }""")
+                finally:
+                    p.keyboard.up('Space')
+            for _ in range(15):
+                settle(p)
         labelled = capture('street')
         if name=='row':
             assert 'fire-station' in labelled

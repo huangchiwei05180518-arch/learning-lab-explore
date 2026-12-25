@@ -9,7 +9,11 @@ function read(){
 }
 export const display=read();
 // A temporary comparison view, never saved as the visitor's next starting view.
-export let hideStreetSigns=false;
+export let hideStreetSigns=false,nightPreview=false;
+export function setNightPreview(enabled){
+  nightPreview=enabled;
+  window.dispatchEvent(new Event('island-display'));
+}
 export function compareBuildings(enabled){
   hideStreetSigns=enabled;
   window.dispatchEvent(new Event('island-display'));

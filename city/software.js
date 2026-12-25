@@ -81,6 +81,7 @@ export function softwareRenderer(canvas, campus, {useCameraNear=false,worldMatri
     const transform=camera.matrixWorldInverse.clone();
     const fx=camera.projectionMatrix.elements[0]*width/2,fy=camera.projectionMatrix.elements[5]*height/2;
     depth.fill(0);
+    const night=scene?.userData?.night;
     const seawater=scene?.userData?.oceanDepth||0;
     const waterColor=mix(rgba(77,144,155),rgba(25,61,82),Math.min(1,seawater/10));
     // The ground and sky meet on the horizon even while the visitor looks up or down.
@@ -88,12 +89,17 @@ export function softwareRenderer(canvas, campus, {useCameraNear=false,worldMatri
     for(let y=0;y<height;y++){
       const t=Math.max(0,Math.min(1,(horizon-y)/height));
       const background=seawater?mix(waterColor,rgba(127,191,192),t*.38)
+        :night?rgba(32-14*t,56-18*t,91-24*t)
         :y<horizon?rgba(215-34*t,227-15*t,222+8*t):rgba(171,191,165);
       pixels.fill(background,y*width,(y+1)*width);
     }
     const meshes=[...batches,...districts,...additional,...pulse,...vehicle,...shuttle].sort((a,b)=>b.opacity-a.opacity);
     for(const {mesh,texture,positions,indices,colors,opacity,transformed:q,onVehicle,onShuttle} of meshes){
       if(!mesh.layers.test(camera.layers))continue;
+      // This renderer shades a whole triangle at once. Omit additive
+      // pools on the pavement so their rims cannot obscure markings.
+      if(mesh.userData.architecture==='light')continue;
+      const shade=night&&!texture&&!mesh.userData.streetSign;
       let ancestor=mesh;
       while(ancestor?.visible)ancestor=ancestor.parent;
       if(ancestor)continue;
@@ -116,7 +122,8 @@ export function softwareRenderer(canvas, campus, {useCameraNear=false,worldMatri
         const a=(indices?indices[n]:n)*3,b=(indices?indices[n+1]:n+1)*3,c=(indices?indices[n+2]:n+2)*3;
         const za=q[a+2],zb=q[b+2],zc=q[c+2];
         if(za<near && zb<near && zc<near)continue;
-        const color=seawater?mix(colors[i],waterColor,Math.min(.9,Math.max(za,zb,zc)/43)):colors[i];
+        const color=seawater?mix(colors[i],waterColor,Math.min(.9,Math.max(za,zb,zc)/43)):
+          shade?mix(colors[i],rgba(19,33,68),mesh.userData.architecture?.32:.55):colors[i];
         const hw=width/2,hh=height/2;
         if(texture)for(let k=0;k<3;k++){
           const j=(indices?indices[n+k]:n+k)*2;

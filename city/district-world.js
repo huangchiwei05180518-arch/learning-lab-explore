@@ -44,7 +44,8 @@ function mesh(list,geometry,color,x,y,z,sx,sy,sz,rx=0,ry=0,rz=0) {
 }
 export function builder(list,x=0,y=0,z=0) {
   const shape=(geometry)=>(c,dx,dy,dz,w,h,d,rx,ry,rz)=>mesh(list,geometry,c,x+dx,y+dy,z+dz,w,h,d,rx,ry,rz);
-  return {box:shape(cube),ball:shape(ball),cone:shape(cone),rod:shape(cylinder)};
+  return {box:shape(cube),ball:shape(ball),cone:shape(cone),rod:shape(cylinder),
+    batch:draw=>draw(list,x,y,z)};
 }
 
 function tree(b,x,z,height,needle=false,y=0){
