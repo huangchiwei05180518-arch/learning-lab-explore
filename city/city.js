@@ -474,6 +474,9 @@ function showState(next){
     :next.roomArea==='光影廳'?'觀察燈、影偶和幕的位置。'
     :next.roomArea==='製糖工藝廳'?'走到壓榨機前，看看甘蔗的兩個出口。'
     :next.near?'眼前是《迴帶》。':'左邊是製糖工藝廳，右邊是光影廳。';
+  const localWork=display.simple&&museum&&!next.guiding&&!next.arriving&&
+    (next.near||!$('building-use').hidden);
+  viewer.classList.toggle('gallery-focus',!!localWork);
   const pressResult=museum&&next.pressing==='pressed'?pressReading(1).status:'';
   const slip=ticket&&!next.guiding&&!aboard&&!next.roomUnavailable&&!cameraMode&&!expansion.active;
   const device=next.railwayDevice;
@@ -483,7 +486,7 @@ function showState(next){
   readingDock.hidden=!engine||!!cameraMode||expansion.active||next.readingNook!=='read';
   campusWay.classList.toggle('market-note',!!(next.market||next.court));
   // A walk in progress owns the strip even when it passes another route.
-  const cue=path?path.label:(next.door?'你在'+rooms[next.door].name+'門外，身後是中央廣場。':'')||wayNote||entrance||(guided?(next.roomUnavailable?'可以先按「觀察」閱讀，或重試載入室內。':
+  const cue=path?path.label:display.simple&&next.sports==='入口外'&&guided&&!waiting&&!next.roomUnavailable&&!next.guiding&&!wayNote?'從正門進去，到服務臺取號。':(next.door?'你在'+rooms[next.door].name+'門外，身後是中央廣場。':'')||wayNote||entrance||(guided?(next.roomUnavailable?'可以先按「觀察」閱讀，或重試載入室內。':
     waiting?'正在準備導覽，載入後可以跟著走。':next.guiding?'沿著走道前進，隨時可以停下來。':
     touchGuide?'按「下一步」跟著走，也能用箭頭自由探索。':'按 F 跟著走，也能用方向鍵自由探索。'):'');
   campusWay.classList.toggle('guided',!!(guided||learned));
@@ -514,7 +517,7 @@ function showState(next){
   const placard=museum&&next.pressing&&!next.guiding;
   pressMore.hidden=!placard;
   setText(walkNext,placard?'':suggestion);
-  walkNext.hidden=!!placard||!suggestion||!!intro;
+  walkNext.hidden=!!placard||!suggestion||!!intro||!!localWork;
   walkMeter.hidden=!path||display.simple;
   if(path){
     if(walkProgress.value!==path.percent)walkProgress.value=path.percent;
@@ -553,7 +556,7 @@ function showState(next){
   if(focused&&!cameraMode)canvas.setAttribute('aria-label',focusedTitles[initialExhibit]+' 3D 場景');
   if(cameraMode)canvas.setAttribute('aria-describedby','lab-caption');else canvas.setAttribute('aria-describedby',cue?'view-help campus-wayfinding':'view-help');
   setText(help,next.flying?'空白鍵升高，Shift 降低，連按兩下空白鍵降落。連按兩下前進並按住可加速。':overview?(engine?'從地圖選地點，或連按兩下空白鍵起飛。':'從島嶼地圖選地方。'):engine
-    ? (next.sports==='入口外'?'由正前方進館。進門面向中央樓梯時：左繞到健身房與身體組成分析儀，沿樓梯兩側到籃球場，右繞經更衣區到泳池。要回街道，走原門。':next.sports?.includes('健身房')?'進門正前方的淺色「身體組成分析儀」。找不到時點「看向分析儀」。':next.sports?'一樓路線（以進門面向中央樓梯為準）：左側健身房與分析儀、樓梯兩側往籃球場、右側經更衣區往泳池；直上樓梯是二樓跑道。球場可按住 E 投籃，泳池梯按 E 下水或上岸。':next.stationIndoor?'候車大廳為教學示意，非歷史室內復原。看候車座椅與服務櫃檯如何讓中央通道保持暢通；從原拱門回站前。':campRoomCopy[next.campIndoor]?campRoomCopy[next.campIndoor].help:bay?'沿車側看器材艙。車頭前方通往街道，也能往旁邊走回防災教育室。':next.fireZone&&next.fireZone!=='防災教育室'?'沿樓梯與地面標線回到車庫或防災教育室。':civicInside?roomCopy[next.civicRoom]:next.indoors==='cinema-booth'?'從放映機旁的小門回到二樓，旁邊是影廳入口。':next.indoors==='mall-balcony'?'沿迴廊的銅色線可到電梯或影廳。':next.indoors==='cinema-upper'?'這是二樓電影院。從原樓梯走回一樓。'
+    ? (next.sports==='入口外'&&display.simple?'從正門進去，到服務臺取號。':next.sports==='入口外'?'由正前方進館。進門面向中央樓梯時：左繞到健身房與身體組成分析儀，沿樓梯兩側到籃球場，右繞經更衣區到泳池。要回街道，走原門。':next.sports?.includes('健身房')?'進門正前方的淺色「身體組成分析儀」。找不到時點「看向分析儀」。':next.sports?'一樓路線（以進門面向中央樓梯為準）：左側健身房與分析儀、樓梯兩側往籃球場、右側經更衣區往泳池；直上樓梯是二樓跑道。球場可按住 E 投籃，泳池梯按 E 下水或上岸。':next.stationIndoor?'候車大廳為教學示意，非歷史室內復原。看候車座椅與服務櫃檯如何讓中央通道保持暢通；從原拱門回站前。':campRoomCopy[next.campIndoor]?campRoomCopy[next.campIndoor].help:bay?'沿車側看器材艙。車頭前方通往街道，也能往旁邊走回防災教育室。':next.fireZone&&next.fireZone!=='防災教育室'?'沿樓梯與地面標線回到車庫或防災教育室。':civicInside?roomCopy[next.civicRoom]:next.indoors==='cinema-booth'?'從放映機旁的小門回到二樓，旁邊是影廳入口。':next.indoors==='mall-balcony'?'沿迴廊的銅色線可到電梯或影廳。':next.indoors==='cinema-upper'?'這是二樓電影院。從原樓梯走回一樓。'
       :next.indoors==='cinema-stairs'?'沿階梯走；樓梯上方可進二樓放映區。'
       :next.indoors==='cinema'?'從共用走廊來，進門後向西找樓梯，再沿梯向街側上二樓；原門可回街。'
       :next.indoors==='mall-passage'?'青綠門回中庭、橘門進服飾店、紫門進電影院。'

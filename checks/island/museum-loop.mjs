@@ -1,8 +1,9 @@
 // Mount, remove and replace an item without changing the classroom,
 // catalogue or existing collection. No fixture below is shipped to the island.
 import assert from 'node:assert/strict';
+import {Raycaster,Vector3} from '../../vendor/three.module.js';
 import {fitInterior} from '../../city/architecture/interior-plan.js';
-import {exhibits,museumFloor,museumWalk,passages,galleryWidth,galleryAt,galleryDevice} from '../../city/architecture/museum-layout.js';
+import {exhibits,museumFloor,museumWalk,doorways,galleryWidth,galleryAt,galleryDevice} from '../../city/architecture/museum-layout.js';
 import {roomWalkable,enterRoom,roomStep,doors} from '../../city/places.js';
 import {pathTo} from '../../city/architecture/visits.js';
 import {room} from '../../city/architecture/campus-room.js';
@@ -28,7 +29,7 @@ for(const [i,stop] of walk.stops.entries()){
       if((u-x)*(v-x)>=0)continue;
       const z=p.z+(x-u)*(tz-p.z)/(v-u);
       assert.ok(free(museumFloor.world(x,z)[0],z));
-      opened.push([d,passages.findIndex(a=>Math.abs(z-a.z)<a.half)]);
+      opened.push([d,doorways(d).findIndex(a=>Math.abs(z-a.z)<a.half)]);
     }
     p.x=tx;p.z=tz;
   }
@@ -41,7 +42,7 @@ assert.deepEqual(opened,[[1,0],[1,1],[-1,1],[-1,0]]);
 for(const d of [-1,1]){
   const x=museumFloor.world(half*d,0)[0];
   assert.equal(free(x,-5.08),false);
-  for(const {z,half:w} of passages){
+  for(const {z,half:w} of doorways(d)){
     assert.ok(free(x,z));
     assert.ok(!free(x,z+d*(w-.03)));
   }
@@ -67,6 +68,28 @@ const program=await room(id),parts=[];
 for(const _ of program.build(parts)){}
 const group=batchMeshes(parts),usage=sceneBytes(group);
 assert.ok(usage.total<=limits.resident);
+// Reproduce the two direct lines a visitor sees by the sculpture. Sample
+// feet and actual triangles independently, with the original wall as a
+// negative control. A sign above a filled portal must not pass this check.
+group.updateMatrixWorld(true);
+for(const [label,at] of [['entrance',enterRoom(id).z],['rear',walk.stops[3][2]]]){
+  for(const dz of [-.14,0,.14]){
+    const z=at+dz;
+    for(let i=0;i<=270;i++){
+      const pos=museumFloor.world(-galleryWidth*i/270,z);
+      assert.ok(free(...pos),label+' feet '+pos);
+    }
+    for(const y of [.79,1.76,2.05]){
+      const [x]=museumFloor.world(0,z);
+      const ray=new Raycaster(new Vector3(x,y,z),new Vector3(-1,0,0),0,galleryWidth);
+      const hit=ray.intersectObject(group)[0];
+      assert.ok(!hit,label+' geometry '+[y,z,hit?.distance]);
+    }
+  }
+  console.log('PASS walk straight to the mill from',label,at);
+}
+assert.ok(new Raycaster(new Vector3(museumFloor.position[0]-4,1.76,-5.46),
+  new Vector3(-1,0,0),0,2.7).intersectObject(group).length);
 const target=walk.stops[4],visitor={...p,x:target[1],z:target[2],yaw:target[3]};
 const controls=createEquipment(visitor,null,()=>{},program.fixtureAt);
 group.traverse(mesh=>controls.register(mesh));

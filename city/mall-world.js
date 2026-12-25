@@ -138,6 +138,11 @@ function arcade(s){
       const title=r.id==='clothing-shop'?'服飾店':'購物中心';
       rampSign(s,title,cx,2.243,32.147,2.045,Math.PI,r.id==='clothing-shop'?'#99492e':'#205c55');
     }
+    if(r.id==='shopping-centre'){
+      // The atrium sees the other face of the same lintel. Follow the
+      // brass floor inlay east to the counter without taking the lift.
+      sign('1F   咖啡吧   ↗',cx,2.32,rearDoorZ+.166,2.191,.241,0,'#51402e');
+    }
     box(brass,cx,.113,31.736,.087,.022,.775);
   }
   // One continuous brass line with short branches at every entrance.
@@ -150,9 +155,9 @@ function arcade(s){
   for(const [x,w] of [[-6.659,1.905],[3.197,3.013]]){
     box(stone,x,.052,34.937,w,.083,5.015);
     box(0xbda175,x,.098,34.623,.067,.027,4.35);
-    rampSign(s,x<0?'中庭 ←':'咖啡吧',x,2.197,32.455,1.562,Math.PI,'#614432');
+    rampSign(s,x<0?'中庭 ←':'1F  咖啡吧',x,2.197,32.455,1.562,Math.PI,'#614432');
   }
-  for(const [x,label] of [[-12,'← 書店   中庭   電梯 →'],[-6.571,'← 中庭      電影院 →'],[3.556,'← 電影院      服飾店 →'],[8,'← 影城    咖啡吧']]){
+  for(const [x,label] of [[-12,'← 書店   中庭   電梯 →'],[-6.571,'← 中庭    1F 咖啡吧 →'],[3.556,'← 影城   ↓ 咖啡吧   服飾 →'],[8,'← 影城    咖啡吧']]){
     rampSign(s,label,x,1.667,30.025,2.923);
   }
   for(const z of [32.918,34.868,36.816]){

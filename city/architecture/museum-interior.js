@@ -2,7 +2,7 @@
 // graph. Frosted, backlit vaults are opaque from above, even at grazing angles.
 import {doors} from '../places.js?v=island-streets-1';
 import {studio} from './studio.js';
-import {exhibits,galleryWidth,passages,columnStations,museumFloor,museumWalk,galleryDevice} from './museum-layout.js';
+import {exhibits,galleryWidth,doorways,columnStations,museumFloor,museumWalk,galleryDevice} from './museum-layout.js';
 
 const half=galleryWidth/2,turn=Math.PI/2,gold=0xd2aa68,dark=0x423834,
   bone=0xf2e6cd,iron=0x224747,light=0xffefc6;
@@ -24,7 +24,7 @@ function floor(s,zone){
     const u=side*3.131;
     b(zone.accent,u,.098,-5.105,.054,.005,9.566);
     b(gold,u+side*.067,.098,-5.105,.024,.005,9.566);
-    for(const {z,half:w} of passages){
+    for(const {z,half:w} of doorways(zone.centre||side)){
       if(!art&&side===Math.sign(zone.centre))continue;
       for(const t of [-1,1]){
         b(zone.accent,4.184*side,.099,z+t*(w-.21),2.092,.006,.072);
@@ -78,7 +78,7 @@ function vault(s,zone){
 function passage(s,zone,other,d){
   const b=s.box,x=half*d,frame=other.accent;
   let last=-10.469;
-  for(const {z,half:w} of [...passages].reverse()){
+  for(const {z,half:w} of [...doorways(d)].reverse()){
     const a=z-w,h=z+w;
     b(zone.wall,x,2.331,(last+a)/2,.207,4.702,a-last);
     b(dark,x, .204,(last+a)/2,.246,.232,a-last);
@@ -88,7 +88,11 @@ function passage(s,zone,other,d){
       b(frame,x,1.871,u,.398,3.578,.174);
       b(gold,x,1.875,u-t*.083,.415,3.58,.036);
     }
+    // Continue the brass threshold through both reveals. A lit soffit
+    // separates the aperture from the adjacent solid wall at eye height.
     b(frame,x,3.38,z,.399,.487,w*2+.472);
+    b(light,x,3.122,z,.305,.024,2*w-.147);
+    b(gold,x,.105,z,.098,.008,2*w-.057);
     for(const n of [-1,1]){
       const target=n===-d?other:zone;
       s.sign(target.name,x+.211*n,3.365,z,2.057,.397,turn*n,target.ink);
@@ -192,7 +196,7 @@ function shell(s,zone,door){
       const t=Math.sign(d);
       baffle(s,other,3.507*t,-8.984,-.357*t);
     }
-    for(const z of columnStations)
+    for(const z of columnStations(zone.centre||d))
       column(s,d*4.966,z,zone.centre?zone.accent:bone);
   }
 }

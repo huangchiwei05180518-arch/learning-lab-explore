@@ -1326,12 +1326,13 @@ body:has(.scene.scene-expanded){overflow:hidden}
 [data-island-simple] #viewer .viewer-bottom #building-visit::after{background:#e5f4e6;color:#174b41}
 /* A local experiment has its own prompt. Keep the onward distance once
    the comparison is complete, including when the visitor leaves the table. */
+[data-island-simple] #viewer.gallery-focus>.lesson-trail[data-goal=museum],
 [data-island-simple] #viewer:is(.slit-intro,.lab-active)>.lesson-trail[data-goal=physics]{display:none}
-[data-island-simple] #viewer.slit-intro .viewer-bottom:has(#building-visit) #near-action:not([hidden]),
+[data-island-simple] #viewer:is(.slit-intro,.gallery-focus) .viewer-bottom:has(#building-visit) #near-action:not([hidden]),
 [data-island-simple] #city-lab button[data-primary]{background:#105b51;color:#fff;border-color:#0c5147}
-[data-island-simple] #viewer.slit-intro .viewer-bottom #building-visit:not([hidden]),
+[data-island-simple] #viewer:is(.slit-intro,.gallery-focus) .viewer-bottom #building-visit:not([hidden]),
 [data-island-simple] #city-lab .lab-primary-fire:not([data-primary]),
 [data-island-simple] #city-lab button[aria-pressed=true]{background:#e6f3e7;color:#153e39;border-color:#699487}
 [data-island-simple] #city-lab .lab-group [aria-pressed=true]{box-shadow:inset 0 -3px #177065}
-[data-island-simple] #viewer.slit-intro .viewer-bottom :is(#building-visit,#near-action)::before{color:inherit}
-[data-island-simple] #viewer.slit-intro #building-visit::before{content:none}
+[data-island-simple] #viewer:is(.slit-intro,.gallery-focus) .viewer-bottom :is(#building-visit,#near-action)::before{color:inherit}
+[data-island-simple] #viewer:is(.slit-intro,.gallery-focus) #building-visit::before{content:none}

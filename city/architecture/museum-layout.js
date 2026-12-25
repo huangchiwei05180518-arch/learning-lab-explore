@@ -6,8 +6,14 @@ import {fitInterior,roomAsset} from './interior-plan.js';
 
 export const galleryWidth=10.46;
 const half=galleryWidth/2,wing=galleryWidth;
-export const columnStations=[-1.769,-5.487,-9.462];
-export const passages=[{z:-3.36,half:1.19},{z:-7.926,half:1.14}];
+// A visitor can turn left immediately on entry or from the back of
+// the sculpture. Keep the theatre's rear screen outside its opening.
+// The same plan sizes the jambs, columns, floor inlays and walk test.
+export const passages=[{z:-2.68,half:1.681},{z:-7.798,half:1.119}];
+const millDoors=[passages[0],{z:-8.176,half:1.702}];
+const theatreColumns=[-.57,-5.446,-9.462],millColumns=[-.57,-5.446,-10.154];
+export const doorways=side=>side<0?millDoors:passages;
+export const columnStations=side=>side<0?millColumns:theatreColumns;
 export const museumFloor=defineSite({id:'museum',origin:[0,0],position:[8,0],
   footprint:[-3*half,3*half,-10.45,.18]});
 const zones=[
@@ -45,7 +51,8 @@ for(const zone of zones){
   const x=zone.centre;
   zone.via=[[x,-1.7],[x,-3.31]];
   for(const side of [-1,1]){
-    for(const z of [-1.45,passages[0].z,-5.42,passages[1].z,...(x>0?[]:[-9.36])])
+    const [front,back]=doorways(x||side);
+    for(const z of [-1.45,front.z,-5.42,back.z,...(x>0?[]:[-9.36])])
       zone.via.push([x+side*3.623,z]);
   }
 }
@@ -63,8 +70,8 @@ export function galleryWalkable(x,z,jamb){
   if(d>half&&v>-.753)return false;
   // Bases project slightly farther than the jambs. Keep each side of the
   // shared opening clear, including a diagonal approach at the corners.
-  if(Math.abs(d-half)<.534&&columnStations.some(z=>Math.abs(z-v)<.324))return false;
-  if(Math.abs(d-half)<.392&&!passages.some(p=>Math.abs(v-p.z)<p.half-.226))return false;
+  if(Math.abs(d-half)<.534&&columnStations(u).some(z=>Math.abs(z-v)<.324))return false;
+  if(Math.abs(d-half)<.392&&!doorways(u).some(p=>Math.abs(v-p.z)<p.half-.226))return false;
   if(u>half&&v< -8.99)return false; // drapes and projection screen
   return !exhibits.blocked(u,v,.13);
 }

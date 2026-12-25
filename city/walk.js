@@ -999,6 +999,9 @@ export async function startWalk(canvas, onChange, onLost, {stage,cards=new Map()
     return action;
   }
   // Credit only the part of one walking step not already drawn by the frame loop.
+  // One short tap keeps its own credit. A delayed frame may spend at
+  // most half a metre on foot, including a manual retreat through a door.
+  const footFrame=.128;
   let tapKey='',stepLeft=0;
   function moveStep(dt){
     if(inTransit())return;
@@ -1100,7 +1103,7 @@ export async function startWalk(canvas, onChange, onLost, {stage,cards=new Map()
       notify();dirty=true;
     }
     if(keys.size && place.mode==='walk'&&!inTransit()){
-      move(elapsed);dirty=true;
+      move(place.flying?elapsed:Math.min(elapsed,sprinting?footFrame/1.6:footFrame));dirty=true;
     }
     if(visualLift!==place.lift){
       visualLift=Math.abs(visualLift-place.lift)<.05?place.lift:
@@ -1193,7 +1196,8 @@ export async function startWalk(canvas, onChange, onLost, {stage,cards=new Map()
     visit.cancel();tapKey='';
     if(k==='up'&&!keys.has(k)&&Number.isFinite(time)){sprinting=time-lastForward<300;lastForward=time;}
     keys.add(k);lastTime=0;refresh();}
-  function release(k){if(tapKey&&names[tapKey]===k)tapKey='';keys.delete(k);if(k==='up')sprinting=false;if(reduced)refresh();}
+  const namesTouch=k=>'pad-'+k;
+  function release(k){if(tapKey&&(names[tapKey]===k||tapKey===namesTouch(k)))tapKey='';keys.delete(k);if(k==='up')sprinting=false;if(reduced)refresh();}
   function walkFocused(){
     return document.activeElement===canvas&&!canvas.inert&&!canvas.hidden&&!document.hidden
       &&!document.querySelector('#city-map:not([hidden]),#city-place-controls:not([hidden]),dialog[open]');
@@ -1222,7 +1226,7 @@ export async function startWalk(canvas, onChange, onLost, {stage,cards=new Map()
     if(e.repeat)return;
     const single=!keys.size&&!place.flying&&(e.key==='ArrowUp'||e.key==='ArrowDown');
     press(k,e.timeStamp);
-    if(single&&keys.has(k)){tapKey=e.key;stepLeft=.18;}
+    if(single&&keys.has(k)){tapKey=e.key;stepLeft=footFrame;}
   }
   canvas.addEventListener('keydown',walkingKey);
   document.addEventListener('keydown',e=>{
@@ -1287,13 +1291,18 @@ export async function startWalk(canvas, onChange, onLost, {stage,cards=new Map()
     button.addEventListener('pointerdown',e=>{
       if(e.button!==0||!e.isPrimary)return;e.preventDefault();button.setPointerCapture(e.pointerId);
       started=performance.now();press(k,e.timeStamp);
+      if(keys.size===1&&keys.has(k)){
+        tapKey=namesTouch(k);stepLeft=sprinting?.08:.1;
+      }
     });
     button.addEventListener('pointerup',()=>{
-      if(started && performance.now()-started<110 && !labView && !paused && !disposed){move(.10);refresh();}
+      if(started&&tapKey===namesTouch(k)&&stepLeft>.0001&&!labView&&!paused&&!disposed){
+        move(stepLeft);refresh();
+      }
       release(k);started=0;
     });
     button.addEventListener('lostpointercapture',()=>{release(k);started=0;});
-    button.addEventListener('click',e=>{if(e.detail===0&&!labView){press(k);move(.16);release(k);refresh();}});
+    button.addEventListener('click',e=>{if(e.detail===0&&!labView){press(k);move(place.flying?.16:footFrame);release(k);refresh();}});
   }
   const observer=new ResizeObserver(resize);observer.observe(viewer);
   canvas.addEventListener('webglcontextlost',e=>{
