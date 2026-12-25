@@ -147,6 +147,14 @@ export function goToConcept(id,options){
   choose(row,options,station);
 }
 
+// Retrying a rejected ES module needs a new URL. Reuse the successful promise.
+let discovery,failed=false;
+function readClues(){
+  const file='./discovery.js?v=1';
+  return discovery??=import(failed?file+'&retry='+Date.now():file)
+    .catch(error=>{discovery=null;failed=true;throw error;});
+}
+
 export function openPassport(options){
   const {engine,state}=options;
   const station=document.querySelector('.station-tour[data-position]');
@@ -163,7 +171,7 @@ export function openPassport(options){
     <header><div><small>知識島嶼　／　${station?'站內':'探索'}</small><h2 id="passport-title">學習護照</h2></div>
     <button type="button" class="pp-close" autofocus>關閉</button></header>
     <div class="pp-tabs" role="group" aria-label="篩選學習目標">
-      <button type="button">現在去得到</button><button type="button">分區</button><button type="button">想學清單</button><button type="button" data-pp-diagrams>圖解</button>
+      <button type="button">現在去得到</button><button type="button">分區</button><button type="button">想學清單</button><button type="button" data-pp-diagrams>圖解</button><button type="button" data-pp-discover>發現</button>
     </div>
     <div class="pp-regions" role="group" aria-label="選擇區域" hidden></div>
     <p class="pp-note" role="status"></p><div class="pp-list"></div>
@@ -176,19 +184,41 @@ export function openPassport(options){
     button.type='button';button.textContent=text;button.onclick=fn;
     parent.append(button);return button;
   }
-  const zones=regions.map((label,i)=>{
-    const all=concepts.filter(g=>g.area===i);
-    return make(q('.pp-regions'),label+' '+all.filter(g=>learned(g.id)).length+'/'+all.length,()=>{area=i;render();});
-  });
+  const zones=regions.map((label,i)=>make(q('.pp-regions'),label,()=>{area=i;render();}));
+  let stopReading,turn=0;
+  function leavePage(){
+    turn++;
+    stopReading?.();stopReading=null;
+  }
+  function discover(){
+    const at=turn,note=q('.pp-note');
+    q('footer').hidden=true;
+    note.textContent='正在準備線索…';
+    box.replaceChildren();
+    readClues().then(({showDiscovery})=>{
+      if(!dialog.open||at!==turn)return;
+      stopReading=showDiscovery({box,note,goals:[...concepts,...challenges],learned,station,district:state.district});
+    },()=>{
+      if(!dialog.open||at!==turn)return;
+      note.textContent='線索尚未載入，其他護照功能可以照常用。';
+      make(box,'重試載入線索',discover);
+    });
+  }
   function render(){
+    leavePage();
     tabs.forEach((el,i)=>el.setAttribute('aria-pressed',String(tab===i)));
-    zones.forEach((el,i)=>el.setAttribute('aria-pressed',String(area===i)));
+    if(tab===1)zones.forEach((el,i)=>{
+      const all=concepts.filter(g=>g.area===i);
+      el.textContent=regions[i]+' '+all.filter(g=>learned(g.id)).length+'/'+all.length;
+      el.setAttribute('aria-pressed',String(area===i));
+    });
     q('.pp-regions').hidden=tab!==1;
     const rows=tab?concepts.filter(g=>tab===2?wishes.has(g.id):g.area===area):transit?[]:nearby(pose,deck);
     q('.pp-note').textContent=tab===2?'可隨時按星號取消收藏。':tab===1?'完成操作才會留下記號。':
       transit?'旅程途中可以先收藏，進站或下車後再選目標。':
       station?'依艙內步行距離排列，已排除完成項目。':'依先備操作與直線距離，最多推薦五項。';
     box.replaceChildren();box.scrollTop=0;
+    if(tab===4)return discover();
     if(tab===3){
       const entries=diagrams();
       q('.pp-note').textContent=entries.length?'在原地開啟圖解，關閉後回到這份清單。':'圖解目錄暫時未載入。';
@@ -278,7 +308,7 @@ export function openPassport(options){
   q('.pp-close').onclick=()=>dialog.close();
   tabs.forEach((b,i)=>b.onclick=()=>{tab=i;render();});
   dialog.addEventListener('keydown',e=>e.stopPropagation());
-  dialog.addEventListener('close',()=>dialog.remove(),{once:true});
+  dialog.addEventListener('close',()=>{leavePage();dialog.remove();},{once:true});
   document.getElementById('city-scene').append(dialog);
   render();storageNote();dialog.showModal();
 }
@@ -348,6 +378,10 @@ const css=`
  .island-passport .pp-go{padding:5px 7px}
  .island-passport article small{font-size:12px}
  .island-passport article strong{font-size:15px}
+}
+@media(max-width:356px){
+ .island-passport .pp-tabs{gap:3px;padding-inline:6px}
+ .island-passport .pp-tabs button{padding-inline:1px}
 }
 @media(max-height:560px){
  .island-passport header{padding:4px 9px}
