@@ -11,7 +11,7 @@ from shuttle import wait_area
 from crossings import INSTRUMENT
 from landmarks import check_scene
 
-def run(browser,url,width,out,version,case):
+def run(browser,url,width,out,version,case,room='museum'):
     out.mkdir(parents=True,exist_ok=True)
     errors,requests,held,shots=[],[],[],[]
     p=new_page(browser,url,width,errors,2 if width==390 else 1,INSTRUMENT,
@@ -44,9 +44,10 @@ def run(browser,url,width,out,version,case):
     try:
         p.wait_for_load_state('networkidle')
         asset='press-rig.mjs' if case=='rig' else 'museum-objects.js'
+        if room=='art-gallery':asset='art-interior.js' if case=='rig' else 'art-objects.js'
         p.route('**/'+asset+'*',intercept)
         view(p)
-        push(p,'#markers [data-go="museum"]')
+        push(p,f'#markers [data-go="{room}"]')
         load=p.locator('#street-load')
         if case=='late':
             load.wait_for()
@@ -63,7 +64,7 @@ def run(browser,url,width,out,version,case):
             p.wait_for_load_state('networkidle')
             after=snap('after-late')
             assert street['pose']==after['pose'] and not after['pose']['room']
-            assert not p.evaluate("crossings.some(r=>r.phase==='ready'&&r.id==='museum')")
+            assert not p.evaluate("room=>crossings.some(r=>r.phase==='ready'&&r.id===room)",room)
             push(p,'#near-action')
         else:
             load.locator('button').wait_for()
@@ -74,11 +75,11 @@ def run(browser,url,width,out,version,case):
             assert len(errors)==1 and 'net::ERR_FAILED' in errors[0],errors
             result['expectedAbort']=errors.pop()
             push(p,'#near-action')
-            p.locator('.ribbon-trace-action').wait_for()
+            p.locator('#city-shadow-distance' if room=='art-gallery' else '.ribbon-trace-action').wait_for()
             snap('reader')
             push(p,'#close-exhibit')
             push(p,'#street-load button')
-        wait_area(p,'museum')
+        wait_area(p,room)
         load.wait_for(state='hidden')
         p.locator(GUIDE).wait_for()
         assert before['pose']==snap('restored')['pose']
@@ -90,7 +91,7 @@ def run(browser,url,width,out,version,case):
         p.wait_for_function("document.querySelector('#location').innerText==='中央廣場'")
         p.wait_for_function("!assets.maps&&!performance.getEntriesByName('island:residency').at(-1).detail.some(r=>r.lod==='near')")
         snap('back')
-        result['marks']=p.evaluate("crossings.filter(r=>r.id==='museum')")
+        result['marks']=p.evaluate("room=>crossings.filter(r=>r.id===room)",room)
         assert [r['phase'] for r in result['marks']].count('ready')==1 and not errors
         assert any(r['phase']=='release' for r in result['marks'])
         result['passed']=True
@@ -106,9 +107,10 @@ if __name__=='__main__':
     ap.add_argument('--version')
     ap.add_argument('--width',type=int,default=390)
     ap.add_argument('--url')
+    ap.add_argument('--room',choices=['museum','art-gallery'],default='museum')
     ap.add_argument('--cases',nargs='+',choices=['late','retry','rig'],default=['late','retry','rig'])
     args=ap.parse_args()
     flags=['--enable-unsafe-swiftshader','--use-angle=swiftshader','--disable-dev-shm-usage']
     with (nullcontext(args.url) if args.url else server()) as base,sync_playwright() as pw:
         with pw.chromium.launch(executable_path=shutil.which('chromium'),args=flags) as browser:
-            for case in args.cases:run(browser,base,args.width,args.out/case,args.version,case)
+            for case in args.cases:run(browser,base,args.width,args.out/case,args.version,case,args.room)

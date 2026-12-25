@@ -6,6 +6,8 @@ import {atCampus,schoolEquipment,libraryEquipment} from './architecture/learning
 import {createEquipment} from './architecture/equipment.js';
 import {createIslandLine,railLanding} from './station-line.js';
 import {devices as portEquipment} from './architecture/port-plan.js';
+import {artZone,artWork,artLens} from './architecture/art-layout.js';
+import {model as shadowModel,measure as readShadow} from './shadow/model.mjs';
 import {galleryAt,galleryDevice,galleryLens} from './architecture/museum-layout.js';
 import {createVisit,indoorFloor,toShuttle,interchange} from './architecture/visits.js';
 import {lawn} from './ground-finish.js';
@@ -85,6 +87,7 @@ const shortViews=portEquipment.map(([d])=>{
 function frameExhibit(camera,place,height){
   // In portrait fit the feed, both rollers and the two outputs at the
   // marked viewing point, without altering the stored orientation.
+  if(place.room==='art-gallery'&&camera.aspect<.94)camera.fov=Math.max(camera.fov,artLens(place,camera.aspect));
   if(place.room==='museum'&&camera.aspect<.94){
     const frame=galleryLens(place,camera.aspect);
     if(frame)camera.fov=Math.max(frame,camera.fov);
@@ -384,6 +387,11 @@ export async function startWalk(canvas, onChange, onLost, {stage,cards=new Map()
     keys.clear();tapKey='';lastTime=0;
     const key=useButton.dataset.equipment;
     if(key.startsWith('study'))return onStudy(key,useButton);
+    if(key==='artRail'){
+      const marks=shadowModel.positions;
+      shadowDistance=marks[(marks.indexOf(shadowDistance)+1)%marks.length];
+      notify();refresh();return;
+    }
     if(key==='toShuttle'){
       visit.start(toShuttle);refresh();
     }else if(key==='marketWalk'){
@@ -553,11 +561,15 @@ export async function startWalk(canvas, onChange, onLost, {stage,cards=new Map()
     const near=place.mode==='walk' && hall!=='plaza' && hall!=='sports' && Math.hypot(place.x-halls[hall].station[0],place.z-halls[hall].station[1])<4.85;
     if(place.room){
       const gallery=hall==='museum'&&galleryAt(place.x,place.z);
-      const work=gallery&&galleryDevice(place)?.[0];
-      const ribbon=!gallery||work==='city-museum-ribbon';
+      const art=hall==='art-gallery';
+      const work=art?artWork(place)?.[0]:gallery&&galleryDevice(place)?.[0];
+      const reader=art?(work==='city-museum-shadow'||status==='failed'):near&&(!gallery||work==='city-museum-ribbon');
+      const artFeedback=!art||status?'':work==='artRail'?'離燈 '+shadowDistance+' 格，影高 '+readShadow(shadowDistance).shadowHeight+' 格。'
+        :work==='artCutout'&&equipment.active(work)?'背光亮起。找找剛才的橘色翅膀。'
+        :work==='artRulers'&&equipment.active(work)?'同一隻鳥偶，哪個影子高 '+readShadow(shadowModel.positions[0]).shadowHeight+' 格？':'';
       const shadow=work==='city-museum-shadow'?'theatre':museumShadowStage(place.x,place.z);
-      return {hall,mode:place.mode,inRoom:place.room,near:near&&ribbon?hall:null,
-        roomArea:gallery?.name,museumShadow:gallery&&!near?shadow:'',
+      return {hall,mode:place.mode,inRoom:place.room,near:reader?hall:null,
+        artFeedback,roomArea:art?artZone(place).name:gallery?.name,museumShadow:gallery&&!near?shadow:'',
         guiding:visit.moving,path:visit.progress,arrival:visit.feedback(),
         pressing:work==='qiaotou-sugar-press'&&!status?(equipment.active(work)?'pressed':'ready'):'',
         arriving:status==='loading',roomUnavailable:status==='failed',elevation:0,
@@ -608,7 +620,7 @@ export async function startWalk(canvas, onChange, onLost, {stage,cards=new Map()
       // Mask a direct arrival, never a continuous crossing.
       loading.classList.toggle('landing',pending&&!room&&!!(landing||place.room)&&!visit.moving);
       if(canvas.getAttribute('aria-busy')!==String(pending))canvas.setAttribute('aria-busy',String(pending));
-      const target=pending?(room?room.name:place.room==='museum'?galleryAt(place.x,place.z)?.name:place.room?halls[place.room].room:landing==='sports'?'體育館':
+      const target=pending?(room?room.name:place.room==='art-gallery'?artZone(place).name:place.room==='museum'?galleryAt(place.x,place.z)?.name:place.room?halls[place.room].room:landing==='sports'?'體育館':
         districtById.get(landing)?.name||districtAt(place.x,place.z,place.elevation)?.name):'';
       const copy=status==='failed'
         ?(room?'室內設備未載入，可回到門口、閱讀或重試。':place.room?'3D 未載入，可先看圖文或重試。':'設施載入失敗，可重試或繼續探索')
@@ -1299,6 +1311,7 @@ export async function startWalk(canvas, onChange, onLost, {stage,cards=new Map()
       if(!place.room||labView||paused||disposed)return false;
       stop();Object.assign(place,outsideDoor(place.room));canvas.hidden=false;notify();refresh();return true;
     },
+    getShadowDistance(){return shadowDistance;},
     setShadowDistance(value){shadowDistance=value;refresh();},
     setWaferWorkpiece(token){if(blocks.setDisplay('wafer',token))refresh();},
     toStation(id,index,arrive,waypoint=false){

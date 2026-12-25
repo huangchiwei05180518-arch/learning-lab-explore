@@ -201,14 +201,22 @@ def play(p,dest,trace,role,short):
             assert root.locator('button.lane:disabled').count()==3
             assert root.locator('.travel').count()>=1
             save(p,dest,'moving')
-            if skip.is_visible():
-                pick('skip')
+            # Record one entire motion, then skip a different pair without
+            # a full-screen capture delaying the touch past the animation.
             skip.wait_for(state='hidden')
         else:
             move('A')
         assert preview()==['0','2','1 + 1']
         screen('moved','queue','第 2 回合','A 列移出 2 枚')
-        move('P')
+        if not short:
+            pick('choose','P')
+            skip.wait_for()
+            pick('skip')
+            skip.wait_for(state='hidden')
+            screen('skipped','queue','第 3 回合','P 列移出 2 枚')
+            assert preview()==['0','2','0']
+        else:
+            move('P')
         move('B')
         assert preview()==['0','0 + 1','0']
         screen('not-yet','queue','等待 0','B +1','最後一回合')

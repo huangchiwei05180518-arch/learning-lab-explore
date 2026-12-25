@@ -1,3 +1,4 @@
+import {artWalkable} from './architecture/art-layout.js';
 import {galleryWalkable} from './architecture/museum-layout.js';
 import {campusBlocked} from './architecture/learning-plan.js';
 import {onApron,shuttleObstacle} from './architecture/shuttle-plan.js';
@@ -84,9 +85,9 @@ export function roomWalkable(id,x,z){
   const d=doorById.get(id);
   if(!d)return false;
   if(id==='museum')return galleryWalkable(x,z,d.half);
+  if(id==='art-gallery')return artWalkable(x,z,d.half);
   const dx=Math.abs(x-d.hall.x);
   if(dx>4.99||z< -10.05||z>.12||(z>-.44&&dx>d.half))return false;
-  if(id==='art-gallery')return !(Math.abs(x)<2.783&&z< -4.076&&z> -8.98);
   const [a,b]=d.hall.station;
   return Math.abs(x-a)>=2.05||Math.abs(z-b)>=1.25;
 }

@@ -270,7 +270,7 @@ function showState(next){
   const departing=(next.path&&!state.path)||
     (state.mode==='overview'&&next.mode==='walk'&&interacted);
   state=next;
-  const touring=next.inRoom==='museum';
+  const touring=next.inRoom==='museum'||next.inRoom==='art-gallery';
   if(viewer.classList.toggle('museum-tour',touring)){
     if(!nearButton.hasAttribute('aria-keyshortcuts'))nearButton.setAttribute('aria-keyshortcuts','E Enter');
   }else nearButton.removeAttribute('aria-keyshortcuts');
@@ -325,7 +325,7 @@ function showState(next){
   // Reserve the final two-line note and header as soon as a destination
   // is chosen. A slow room import must not move the camera under a finger.
   const waiting=(booting&&next.mode==='still'&&siteFor.has(here))||(next.arriving&&!next.guiding);
-  const guided=(!next.inRoom||next.inRoom==='museum')&&!overview&&!next.flying&&!aboard&&!cameraMode&&!expansion.active&&
+  const guided=(!next.inRoom||touring)&&!overview&&!next.flying&&!aboard&&!cameraMode&&!expansion.active&&
     (waiting||next.roomUnavailable||!$('building-visit').hidden);
   if(lead)setText(lead,!engine&&!booting?'圖文備援｜3D 未載入。點選場館或開啟地圖直達，再點展項操作。'
     :guided?walkLead:originalLead);
@@ -333,14 +333,16 @@ function showState(next){
   const path=guided&&next.path;
   const gateHint=next.connection&&next.gate===1&&!next.guiding?
     '選「步行到學校」走地面步道。':'';
-  const museum=next.inRoom==='museum'&&!focused&&!cameraMode&&!expansion.active&&!next.roomUnavailable;
+  const inGallery=touring&&!focused&&!cameraMode&&!expansion.active&&!next.roomUnavailable;
+  const museum=inGallery&&next.inRoom==='museum',art=inGallery&&!museum;
   // Mount both lines with the doorway so an uncached room doesn't shift the directory.
-  const entrance=!museum?'':next.arriving?'正在準備'+(next.roomArea||'雕塑展廳')+'。'
+  const entrance=!inGallery?'':next.arriving?'正在準備'+(next.roomArea||'雕塑展廳')+'。'
+    :art?(next.near?'順著銅線找舞台兩側的拱門。':'跟著地面銅線繞回舞台。')
     :next.roomArea==='光影廳'?'觀察燈、影偶和幕的位置。'
     :next.roomArea==='製糖工藝廳'?'走到壓榨機前，看看甘蔗的兩個出口。'
     :next.near?'眼前是《迴帶》。':'左邊是製糖工藝廳，右邊是光影廳。';
   const pressResult=museum&&next.pressing==='pressed'?pressReading(1).status:'';
-  const wayNote=next.inspection||pressResult||learned||gateHint||((!cameraMode&&!expansion.active&&(readingNote(next.readingNook)||fireLookoutNote(next.fireLookout)||museumShadowNote(next.museumShadow)))||previousWay);
+  const wayNote=next.inspection||(art&&next.artFeedback)||pressResult||learned||gateHint||((!cameraMode&&!expansion.active&&(readingNote(next.readingNook)||fireLookoutNote(next.fireLookout)||museumShadowNote(next.museumShadow)))||previousWay);
   readingDock.hidden=!engine||!!cameraMode||expansion.active||next.readingNook!=='read';
   campusWay.classList.toggle('market-note',!!(next.market||next.court));
   // A walk in progress owns the strip even when it passes another route.
@@ -355,6 +357,7 @@ function showState(next){
   const leaving=actions[completedRoom]&&measured(actions[completedRoom]);
   const remaining=leaving&&firstStops.find(([id])=>!measured(actions[id]));
   const suggestion=!cue||path||cameraMode||expansion.active||next.inspection||next.flying?''
+    :art?(next.near?'按「試皮影」調整影偶距離。':next.arriving?'':!$('building-use').hidden?'按「'+$('building-use').textContent+'」。':'按「出館」回到門口。')
     :museum&&next.museumShadow==='theatre'?'選「試皮影」移動影偶。'
     :leaving?remaining?(next.inRoom?'按「出館」，':'')+'跟著小地圖去'+remaining[1]+'。':'新手三站已完成，可以回廣場。'
     :next.door?'往前走，或按「進入'+rooms[next.door].name+'」。'
@@ -386,7 +389,7 @@ function showState(next){
   setText(flightToggle,next.flying?'降落':'飛行');
   const porch=shadowReady();
   const gymAction=flatGym||next.sportsAction&&!cameraMode;
-  nearButton.hidden=(!state.near&&!next.door&&!porch&&!gymAction)||!!cameraMode||!!(museum&&next.guiding);
+  nearButton.hidden=(!state.near&&!next.door&&!porch&&!gymAction)||!!cameraMode||!!(touring&&next.guiding);
   nearButton.disabled=queuedPhysics;
   if(flatGym||next.sportsAction==='bia')nearButton.setAttribute('aria-haspopup','dialog');else nearButton.removeAttribute('aria-haspopup');
   if(next.door)setText(nearButton,'進入'+rooms[next.door].name);
@@ -799,6 +802,7 @@ function showShadow(trigger){
   import('./shadow/mount.mjs?v=city-museum-shadow-1').then(({mountShadowPuppet})=>{
     if(!dialog.open||activeExhibit!=='resource'||body.firstElementChild!==host||!host.isConnected)return;
     const slider=host.querySelector('#city-shadow-distance');
+    shadowDistance=engine?.getShadowDistance?.()??shadowDistance;
     slider.value=String(shadowDistance);
     const update=()=>{
       shadowDistance=Number(slider.value);
@@ -847,7 +851,7 @@ canvas.addEventListener('keydown',e=>{
   if(e.key.toLowerCase()==='e'&&!e.repeat&&!e.altKey&&!e.ctrlKey&&!e.metaKey&&state.sportsAction){
     e.preventDefault();if(state.sportsAction==='bia')openBodyComposition(canvas);else if(state.sportsAction==='basket')engine?.beginSportsShot('e');else engine?.operateSports();return;
   }
-  if(state.inRoom==='museum'&&!nearButton.hidden&&e.key.toLowerCase()==='e'&&!e.repeat&&!e.altKey&&!e.ctrlKey&&!e.metaKey){
+  if((state.inRoom==='museum'||state.inRoom==='art-gallery')&&!nearButton.hidden&&e.key.toLowerCase()==='e'&&!e.repeat&&!e.altKey&&!e.ctrlKey&&!e.metaKey){
     e.preventDefault();nearButton.click();return;
   }
   if(e.key!=='Enter')return;

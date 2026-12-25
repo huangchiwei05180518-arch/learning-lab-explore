@@ -5,23 +5,21 @@ import {doors} from '../places.js?v=island-streets-1';
 import {measure,model} from '../shadow/model.mjs';
 import {studio} from './studio.js';
 
-const ink=0x22363d,brass=0xe2b775,oak=0xaa714a;
-function enclosure(s,{id,hall,tint,ink:label,half}){
-  const blackBox=id==='art-gallery',lab=id==='physics',b=s.box;
-  const wall=blackBox?0x383040:lab?0xb0c8c7:0xf0debb;
-  const floor=blackBox?0x6b4d46:lab?0x80989a:0xcdb895;
+const ink=0x22363d,brass=0xe2b775;
+function enclosure(s,{hall,tint,ink:label,half}){
+  const b=s.box,wall=0xb0c8c7,floor=0x80989a;
   b(floor,0,.036,-4.65,10.6,.116,11.7);
-  b(blackBox?0x261c2a:0xe8e4d5,0,4.68,-4.65,10.6,.16,11.7);
+  b(0xe8e4d5,0,4.68,-4.65,10.6,.16,11.7);
   b(wall,0,2.33,-10.45,10.6,4.66,.18);
   for(const side of [-1,1]){
     b(wall,5.24*side,2.33,-5.03,.22,4.66,10.84);
     b(ink,5.08*side,.2,-5.05,.12,.22,10.7);
     b(ink,side*2.78,4.53,-5.14,.26,.12,10.47);
-    b(blackBox?brass:0xfff5d2,side*2.78,4.44,-5.14,.18,.065,10.47);
+    b(0xfff5d2,side*2.78,4.44,-5.14,.18,.065,10.47);
     for(let i=0;i<5;i++){
       const z=-1.19-2*i;
-      b(blackBox?0x64334b:lab?0x607b82:oak,side*5.02,2.3,z,.18,4.51,.14);
-      b(blackBox?brass:0xffedca,side*4.91,2.36,z,.057,2.4,.065);
+      b(0x607b82,side*5.02,2.3,z,.18,4.51,.14);
+      b(0xffedca,side*4.91,2.36,z,.057,2.4,.065);
     }
     const edge=half+.22;
     b(wall,side*(5.28+edge)/2,2.33,.18,5.28-edge,4.66,.25);
@@ -34,7 +32,7 @@ function enclosure(s,{id,hall,tint,ink:label,half}){
   s.sign('出口  ·  中央廣場',0,3.246,-.235,3.48,.41,Math.PI,label);
   b(0xc3e7dc,0,1.6,1.15,3.92,3.25,.13);
   b(0xf8e5b9,0,.33,1.061,3.82,.54,.1);
-  if(lab)s.sign(hall.room,0,3.98,-10.31,3.8,.59,0,label);
+  s.sign(hall.room,0,3.98,-10.31,3.8,.59,0,label);
 }
 function bench(s){
   const b=s.box;
@@ -59,21 +57,28 @@ const unit=Math.hypot(screen[0]-lamp[0],screen[2]-lamp[2])/model.screenDistance;
 function heron(s,shadow){
   const dark=shadow?0x342135:0x6d2333,wing=shadow?dark:0xd67a37;
   s.oval(dark,-.08,.018,0,.265,.119,.038,0,0,-.2);
-  s.face(wing,[-.38,.318,.042],[.086,.044,.042],[-.229,-.03,.042]);
-  s.face(dark,[-.455,.053,.008],[-.165,-.064,.008],[-.13,.101,.008]);
+  // Paper is visible from both aisles. Preserve the cut outline even
+  // with the shared, front-face-only architectural material.
+  function paper(c,a,b,d){
+    s.face(c,a,b,d);
+    const reverse=([x,y,z])=>[x,y,-z];
+    s.face(c,reverse(a),reverse(d),reverse(b));
+  }
+  paper(wing,[-.38,.318,.042],[-.229,-.03,.042],[.086,.044,.042]);
+  paper(dark,[-.455,.053,.008],[-.165,-.064,.008],[-.13,.101,.008]);
   s.tube(dark,[.089,.043,0],[.211,.414,0],.074,.038);
   s.oval(dark,.238,.433,0,.083,.067,.048);
-  s.face(wing,[.29,.456,.007],[.29,.398,.007],[.522,.42,.007]);
+  paper(wing,[.29,.456,.007],[.29,.398,.007],[.522,.42,.007]);
   for(const x of [-.13,.004]){
     s.tube(dark,[x,-.042,0],[x-.024,-.49,0],.017);
     s.box(dark,x+.013,-.485,0,.105,.03,.027);
   }
 }
-export function stage(s,figures=true){
+export function stage(s,figures=true,folds=6){
   s.box(0x482439,0,1.99,-8.69,5.03,3.54,.28);
   s.box(0xffe2aa,0,1.99,-8.534,4.76,3.22,.064);
   for(const side of [-1,1]){
-    for(let i=0;i<6;i++)s.tube(i%2?0x994159:0x732944,[side*(2.59+i*.39),.11,-8.59],[side*(2.59+i*.39),4.55,-8.59],.251);
+    for(let i=0;i<folds;i++)s.tube(i%2?0x994159:0x732944,[side*(2.59+i*.39),.11,-8.59],[side*(2.59+i*.39),4.55,-8.59],.251);
     s.box(brass,0,1.99+1.66*side,-8.51,4.99,.08,.11);
   }
   s.soft(0x62404a,0,.339,-6.54,4.99,.49,4.21,.093);
@@ -112,20 +117,20 @@ export function project(group,distance=3,dx=0,dz=0){
 }
 
 const museum=roomAsset('./museum-interior.js');
+const art=roomAsset('./art-interior.js');
 export function room(id){
   if(id==='museum')return museum().then(m=>m.create({stage,puppets,project}));
+  if(id==='art-gallery')return art().then(m=>m.create({stage,puppets,project,heron}));
   const door=doors.find(d=>d.id===id),x=door.hall.x;
   return {
     *build(list){
       const s=studio(list);
       s.group(x,0,0,0,()=>{
         enclosure(s,door);
-        if(id==='physics')bench(s);
-        else stage(s);
+        bench(s);
       });
       s.finish();
       yield;
-    },
-    present:id==='art-gallery'?project:null
+    }
   };
 }
