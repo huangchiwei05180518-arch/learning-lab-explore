@@ -1,6 +1,7 @@
 import {diagrams} from '../diagram-entry.js?v=1';
 import {firstGoals,ground,orbit} from './passport-targets.js';
 import {actions,stops} from './first-route.js?v=island-streets-1';
+import {challenges} from './challenge-labels.js?v=1';
 import {learned} from './learning-record.js';
 import {plazaStart,doors,outsideDoor} from './places.js?v=island-streets-1';
 import {spaceCentre,gridHall} from './architecture/sites.js';
@@ -104,6 +105,17 @@ function choose(row,{visitPlace,engine,afterLanding,expansion,state},station){
 // Preserve the normal boarding sequence for orbital goals. The station
 // guide takes over after docking. A URL can never grant a measurement.
 export function followGoal(id,options){
+  if(challenges.some(g=>g.id===id&&g.place==='spaceport')){
+    options.afterLanding(s=>{
+      if(s.district!=='spaceport'||s.guiding||s.arriving||s.roomUnavailable||!options.engine)return;
+      options.expansion.closeMenu();
+      options.engine.toStation('spaceport',portStops.length-2,()=>{
+        const go=document.getElementById('building-use');
+        if(go?.dataset.equipment==='studyFlight'&&!go.hidden)go.focus({preventScroll:true});
+      },true);
+    });
+    return;
+  }
   const row=concepts.find(g=>g.id===id&&g.area===1);
   if(!row)return;
   options.afterLanding(state=>{
@@ -171,6 +183,21 @@ export function openPassport(options){
       return;
     }
     q('footer').hidden=false;
+    if(tab===0){
+      const earned=challenges.filter(g=>learned(g.id));
+      if(earned.length){
+        const seals=document.createElement('details');
+        seals.className='pp-seals';seals.open=true;
+        seals.innerHTML='<summary>任務印章 · '+earned.length+'</summary>';
+        for(const goal of earned){
+          const mark=document.createElement('span');
+          mark.dataset.seal=goal.id;
+          mark.textContent='✓ '+goal.zone+' · '+goal.name;
+          seals.append(mark);
+        }
+        box.append(seals);
+      }
+    }
     if(!rows.length){
       const empty=document.createElement('p');
       empty.textContent=tab===2?'還沒有收藏。按下目標旁的星號，就能在這裡找到它。':
@@ -264,6 +291,9 @@ const css=`
 .island-passport .pp-note{margin:0;padding:9px 16px;color:#3b5b53;font-size:13px}
 .island-passport .pp-list{padding:0 13px 10px;flex:1;overflow:auto;overscroll-behavior:contain}
 .island-passport .pp-tabs button{flex:1 1 auto}
+.island-passport .pp-seals{background:#f4edd7;padding:9px 12px;border-radius:12px;margin-bottom:8px}
+.island-passport .pp-seals summary{font-weight:700;color:#675024;cursor:pointer}
+.island-passport [data-seal]{display:inline-block;border:1px solid #956a33;border-radius:7px;color:#744b17;padding:4px 7px;margin:6px 6px 0 0;font:700 13px/1.4 system-ui}
 .island-passport .pp-list h3{margin:8px 0;color:#37615c;font:700 .92rem system-ui}
 .island-passport .pp-list [data-diagram]{
   display:flex;align-items:center;justify-content:space-between;gap:.5rem;width:100%;

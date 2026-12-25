@@ -60,3 +60,12 @@
   color:#dafaff;font-size:clamp(.69rem,1.65vh,.88rem);font-weight:600;
   letter-spacing:.06em;text-shadow:0 1px 3px #011822;white-space:nowrap}
 .lunar-marker::before{content:"";height:1px;width:clamp(10px,2.45vw,24px);background:#aae0eeab}
+/* On the surface, the laboratory and return trip are peers. Keep the
+   continue control prominent only while there are flight stages ahead. */
+.flight-active #city-study-controls #lunar-base{
+  background:var(--sun);color:var(--mid);border-color:#f8bd64;min-width:10rem}
+.flight-active #city-study-controls #lunar-base:not([hidden])~#lunar-go{
+  background:#17394e;border-color:#78b8c6;color:white}
+@media(max-width:640px){
+  .flight-active #city-study-controls #lunar-base{flex:1.25;min-width:0}
+}

@@ -9,7 +9,7 @@ function sheet(signal){
   return new Promise((resolve,reject)=>{
     const link=document.createElement('link');
     link.rel='stylesheet';link.dataset.lunar='';
-    link.href=new URL('./lunar.min.css?v=island-luna-1',import.meta.url).href;
+    link.href=new URL('./lunar.min.css?v=island-luna-2',import.meta.url).href;
     const fail=()=>{link.remove();reject(new Error('Lunar stylesheet unavailable'));};
     link.onload=()=>{signal.removeEventListener('abort',fail);resolve();};
     link.onerror=fail;signal.addEventListener('abort',fail,{once:true});

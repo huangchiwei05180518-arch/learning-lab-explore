@@ -1,0 +1,102 @@
+"""Type mission labels in the public catalogue and follow the actual result."""
+import argparse
+from contextlib import nullcontext
+import json
+from pathlib import Path
+import shutil
+from urllib.parse import urljoin, urlsplit, parse_qs
+
+from browser import server, sync_playwright, settle
+from campus import press, save
+
+# These literals are the expected public labels, independent of the index.
+SETS={
+    'moon':('spaceport',[
+        ('moon-base','月球生存'),
+        ('moon-base','選登陸點'),
+        ('moon-night','撐過月夜'),
+        ('moon-base','✓ 月球生存 · 選登陸點'),
+        ('moon-night','✓ 月球生存 · 撐過月夜'),
+    ])
+}
+
+
+def run(browser,site,width,out,kind,links):
+    out.mkdir(parents=True,exist_ok=True)
+    mobile=width<600
+    p=browser.new_page(viewport={'width':width,'height':{320:568,390:844}.get(width,900)},
+        is_mobile=mobile,has_touch=mobile,device_scale_factor=2 if width==390 else 1,locale='zh-TW')
+    p.set_default_timeout(45000)
+    url=urljoin(site,'articles.html')
+    place,terms=SETS[kind]
+    errors=[]
+    result=dict(site=site,width=width,touch=mobile,physical=False,browser=browser.version,errors=errors,rows=[])
+    p.on('pageerror',lambda e:errors.append(str(e)))
+    p.on('response',lambda r:errors.append([r.status,r.url]) if r.status>=400 else None)
+    try:
+        p.goto(url,wait_until='domcontentloaded')
+        p.locator('#items h3 a').first.wait_for()
+        for i,(goal,name) in enumerate(terms):
+            field=p.locator('#q')
+            field.tap() if mobile else field.click()
+            field.press('Control+a')
+            field.press('Backspace')
+            p.keyboard.insert_text(name)
+            field.press('Enter')
+            assert field.input_value()==name
+            p.wait_for_function('q=>document.querySelector("#count").innerText.includes(q)',arg=name)
+            settle(p)
+            first=p.locator('#items li[data-key]').first
+            link=first.locator('h3 a')
+            href=link.evaluate('a=>a.href')
+            params=parse_qs(urlsplit(href).query)
+            row=dict(name=name,title=link.inner_text(),url=href,query=p.url,id=goal,
+                     count=p.locator('#count').inner_text(),text=first.inner_text(),key=first.get_attribute('data-key'))
+            result['rows'].append(row)
+            print(width,goal,name,row['count'],row['title'],flush=True)
+            p.locator('#count').evaluate("el=>el.scrollIntoView({block:'start',behavior:'instant'})")
+            save(p,out,kind+'-'+str(i))
+            assert row['key']=='guide:knowledge-city' and params.get('place')==[place]
+            assert params.get('goal')==[goal] and 'articles.html?' in params['returnTo'][0]
+            assert name.split(' · ')[-1] in row['title'] and link.is_visible(),row
+            assert p.evaluate('document.documentElement.scrollWidth<=innerWidth+1')
+            if links and i==len(terms)-1:
+                press(p,'#'+link.get_attribute('id'))
+                p.wait_for_url('**/knowledge-city.html?**')
+                row['source']=p.locator('#island-version').get_attribute('href')
+                if kind=='moon':
+                    go=p.locator('#building-use[data-equipment="studyFlight"]')
+                    go.wait_for(timeout=163000)
+                    row['action']=go.inner_text()
+                    assert '登艙' in row['action'],row
+                assert not p.evaluate("localStorage.getItem('knowledge-island:learned:1')")
+                save(p,out,kind+'-linked')
+                press(p,'[data-experiment-search-return]')
+                p.wait_for_url('**/articles.html?**')
+                p.locator('#items h3 a').first.wait_for()
+                assert p.locator('#q').input_value()==name
+                row['back']=p.url
+                save(p,out,kind+'-returned')
+        assert not errors,errors
+        result['passed']=True
+    except Exception:
+        print(p.url,errors,p.locator('body').inner_text()[:160])
+        save(p,out,kind+'-failure')
+        raise
+    finally:
+        (out/f'{width}-{kind}.json').write_text(json.dumps(result,ensure_ascii=False,indent=2))
+        p.context.close()
+
+
+if __name__=='__main__':
+    cli=argparse.ArgumentParser()
+    cli.add_argument('dest',type=Path)
+    cli.add_argument('--url')
+    cli.add_argument('--kind',default='moon',choices=SETS)
+    cli.add_argument('--width',type=int,default=390)
+    cli.add_argument('--links',action='store_true')
+    args=cli.parse_args()
+    with (nullcontext(args.url) if args.url else server()) as site, sync_playwright() as pw:
+        with pw.chromium.launch(executable_path=shutil.which('chromium'),args=[
+            '--use-angle=swiftshader','--enable-unsafe-swiftshader','--disable-dev-shm-usage']) as browser:
+            run(browser,site,args.width,args.dest,args.kind,args.links)

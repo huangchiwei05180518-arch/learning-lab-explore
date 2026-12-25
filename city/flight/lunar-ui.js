@@ -110,7 +110,26 @@ export function cockpit({ui,options,assets,supplies,align,restart},act){
   const primary=button('暫停',on(act.primary),{id:'lunar-go'});
   const speed=button('加速',on(act.speed),{id:'lunar-speed'});
   const back=button('返航',on(act.back),{id:'lunar-back'});
-  footer.append(primary,speed,jump,back);
+  let experiment,failures=0;
+  const base=button('月球生存',async()=>{
+    if(base.disabled||base.hidden)return;
+    close();base.disabled=true;say(base,'準備月面…');
+    try{
+      if(!experiment){
+        const load=url=>import(new URL(url+(failures?'&retry='+failures:''),import.meta.url).href);
+        const [task,ui,labels]=await Promise.all([
+          load('./lunar-base.min.js?v=1'),load('../challenge-room.min.js?v=1'),load('../challenge-labels.js?v=1')
+        ]);
+        if(!base.isConnected||base.hidden)return;
+        experiment=task.createBase(base,ui,labels.moonSeals);
+      }
+      experiment.open();say(base,'月球生存');
+    }catch{
+      failures++;say(base,'重試月球生存');
+    }finally{base.disabled=false;}
+  },{id:'lunar-base','aria-haspopup':'dialog'});
+  base.hidden=true;
+  footer.append(base,primary,speed,jump,back);
   main.append(marker,reading,bar,right,frame,drawer);
   hud.append(main);hud.classList.add('lunar-active');
   controls.append(footer);ui.footer.hidden=true;
@@ -133,12 +152,12 @@ export function cockpit({ui,options,assets,supplies,align,restart},act){
     say(title,heading);say(msg,note);
     const info=flat?'3D 暫時無法顯示，以下為平面示意。':!assets.rows?'星表未載入':
       !supplies.image||!assets.image?'部分表面圖資未載入，改用顏色示意。':
-      closeup?'亮面約占 '+(100-Math.round(v.light*100))+'% · 放大觀察':moved?'按「跟隨」回正':'拖曳轉向 · 飛船尺寸為示意';
+      closeup?'亮面約占 '+(100-Math.round(v.light*100))+'% · 放大觀察':moved?'按「跟隨」回正':landed?'月球生存 · 選基地，試著讓觀察儀撐過月夜':'拖曳轉向 · 飛船尺寸為示意';
     say(hint,info);
     zoom.hidden=(!landed&&!(t===RISE&&held&&!state.back))||flat;
     say(zoom,closeup?'回全景':'望向地球');
     zoom.setAttribute('aria-pressed',String(closeup));
-    compare.hidden=!landed;
+    compare.hidden=base.hidden=!landed;
     reset.hidden=flat||!moved||closeup;
     jump.hidden=state.back||landed;
     speed.hidden=landed;
@@ -151,7 +170,7 @@ export function cockpit({ui,options,assets,supplies,align,restart},act){
     if(main.dataset.stage!==stage)main.dataset.stage=stage;
   }
   function dispose(){
-    radioBox.cancel();
+    radioBox.cancel();experiment?.dispose();
     main.remove();footer.remove();
     hud.classList.remove('lunar-active');ui.footer.hidden=false;
     ui.glass(1);

@@ -55,5 +55,9 @@ const leg=execFileSync(build,[...option,'--format=esm','--bundle','--external:./
 assert.ok(js.includes('import("./lunar.min.js?'));
 for(const path of ['astronomy-sky-2.1.19.js','../taiwan-sky.js','../../vendor/three.module.js'])
   assert.ok(leg.includes(path),'Moon module was missing '+path);
+assert.ok(leg.includes('lunar-base.min.js?')&&!leg.includes('Unknown observation site'));
 emit('lunar.min.js',leg);
+const taskOptions=[...option,'--format=esm','--bundle','--loader:.css=text','--external:../learning-record.js'];
+emit('../challenge-room.min.js',execFileSync(build,[...taskOptions,'../challenge-room.js']));
+emit('lunar-base.min.js',execFileSync(build,[...taskOptions,'lunar-base.js']));
 emit('lunar.min.css',execFileSync(build,[...option,'lunar.css']));

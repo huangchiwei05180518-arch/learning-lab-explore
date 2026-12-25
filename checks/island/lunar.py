@@ -219,7 +219,7 @@ def tour(b,url,w,dest,height=0):
         g=p.locator
         before=p.evaluate('performance.timeOrigin')
         entry(p,dest,trace)
-        assert '月球' in trace['shortcuts'][1]['label']
+        assert '登月' in trace['shortcuts'][1]['label']
         assert p.evaluate('performance.timeOrigin')==before
         from_port=pose(p)
         flight.launch(p)

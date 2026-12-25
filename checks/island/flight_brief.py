@@ -15,7 +15,7 @@ def entry(p,dest,trace):
     g=p.locator
     assert not p.evaluate('scrollY') and g('#city-map').is_hidden()
     assert 'M2' in g('#campus-shortcut').inner_text()
-    assert '搭火箭' in g('#port-shortcut').inner_text()
+    assert '太空中心' in g('#port-shortcut').inner_text()
     assert p.evaluate("!performance.getEntriesByType('resource').some(e=>e.name.includes('/flight/'))")
     trace['cls']=p.evaluate('live.cls')
     assert trace['cls']<.01,trace

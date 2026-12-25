@@ -118,8 +118,8 @@ export function flightStudy(options){
       let mod;
       try{
         mod=await (failedImports?
-          import(new URL('./lunar.min.js?v=island-flightdeck-8&retry='+failedImports,import.meta.url).href):
-          import('./lunar.min.js?v=island-flightdeck-8'));
+          import(new URL('./lunar.min.js?v=island-lunar-task-1&retry='+failedImports,import.meta.url).href):
+          import('./lunar.min.js?v=island-lunar-task-1'));
       }catch(error){failedImports++;throw error;}
       if(next.signal.aborted)return;
       const supplies=await mod.load(next.signal,!!view.lunar);

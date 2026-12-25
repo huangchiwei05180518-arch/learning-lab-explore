@@ -1,3 +1,4 @@
+import {challenges} from './city/challenge-labels.js?v=1';
 import {firstGoals,ground,orbit} from './city/passport-targets.js?v=passport-2';
 import {diagramEntry} from './diagram-entry.js?v=1';
 (()=>{'use strict';
@@ -5,6 +6,7 @@ const {normalize,compact,match,sectionHit,snippet,highlightRanges,broaderMatch,s
 // Match the existing experiment or island guide. Neither the underlying
 // records nor the number of catalogue entries change when a badge is added.
 const islandGoals=[
+  ...challenges,
   ...ground.map(([id,name,source])=>({id,name,source,zone:'太空中心'})),
   ...orbit.map(([id,name,source])=>({id,name,source,zone:'太空站',boarding:true}))
 ];
@@ -12,7 +14,7 @@ const all=unifiedSearchItems.map(r=>{
   if(r.type==='article')return {...r,sections:knowledgeArticleSections[r.href]||[]};
   const goals=r.type==='experiment'&&firstGoals.has(r.id)?[{name:firstGoals.get(r.id)}]:
     r.type==='guide'&&r.id==='knowledge-city'?islandGoals:null;
-  return goals?{...r,goals}:r;
+  return goals?{...r,goals,aliases:[...new Set([...(r.aliases||[]),...goals.flatMap(g=>[g.name,g.zone].filter(Boolean))])]}:r;
 });
 // Resolve a full display label independently of a retained type, theme or
 // progress filter. Ordinary searches and partial matches still use the index.
@@ -21,11 +23,16 @@ for(const item of all){
   for(const goal of item.goals||[]){
     const url=new URL(item.href,location.href);
     if(goal.id){
-      url.searchParams.set('place','spaceport');
+      url.searchParams.set('place',goal.place||'spaceport');
       url.searchParams.set('goal',goal.id);
     }
     const title=goal.name+' · '+(goal.id?goal.zone+' · '+goal.source:item.name);
-    passport.set(compact(goal.name),{...goal,item,title,href:url.href});
+    const hit={...goal,item,title,href:url.href};
+    passport.set(compact(goal.name),hit);
+    if(goal.instruction){
+      passport.set(compact(goal.zone+' · '+goal.name),hit);
+      if(!passport.has(compact(goal.zone)))passport.set(compact(goal.zone),hit);
+    }
   }
 }
 function passportResult(hit,outside){
@@ -857,8 +864,8 @@ for(const item of found.slice(0,take)){
   const detailMatches=highlightRanges(item.detail,q).length;
   const preview=detailMatches&&!highlightRanges(item.summary,q).length
     ?snippet(item.detail,q,100):item.summary;
-  const instruction=goal?.id?(goal.boarding?'從知識島嶼的太空中心登艙，停靠後跟著引導前往'+goal.source+'。':
-    '在知識島嶼的太空中心跟著引導，抵達後操作設備，取得「'+goal.name+'」的讀值。'):preview;
+  const instruction=goal?.instruction||(goal?.id?(goal.boarding?'從知識島嶼的太空中心登艙，停靠後跟著引導前往'+goal.source+'。':
+    '在知識島嶼的太空中心跟著引導，抵達後操作設備，取得「'+goal.name+'」的讀值。'):preview);
   copy.append(meta,h,setHighlightedText(el('p'),instruction,q));
   li.append(copy);
   if(readingState?.continuation){
