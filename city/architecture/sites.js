@@ -186,7 +186,7 @@ export const marketSite=defineSite({
 export const airfield=defineSite({
   id:'air',origin:[-31,65],position:[-31,65],heading:0,scale:1,
   footprint:[-43.18,-18.62,55.5,76.28],approach:[-43.18,-18.62,54.27,76.28],
-  entrances:{'aviation-terminal':[-31,56.8,Math.PI,.015]},
+  entrances:{'aviation-terminal':[-31,55.524,2.901,.207]},
   views:{waiting:[-31.031,57.87,Math.PI+.138,.029],window:[-34.201,66.221,-1.913,.032]},
   terminal:[-42.10,-32.85,62.90,76.008],front:63.2,door:[-38.29,-36.61],
   envelope:[-41.47,-33.42,63.37,75.589],

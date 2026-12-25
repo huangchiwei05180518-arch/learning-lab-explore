@@ -71,8 +71,9 @@ function serviceDesk(s,{attendant}){
     box(cream,0,1.049,.099,2.442,.083,.651);
     box(ink,0,.103,.101,2.271,.154,.624);
     for(let i=0;i<14;i++)box(timber,-1.029+i*.061,.621,.377,.029,.793,.03);
-    sign('報到服務台',.414,.677,.389,1.167,.278,0,green);
-    sign('01   報到',0,2.584,-.309,1.785,.484,0,green);
+    // Keep equipment captions above hands, luggage and the touch controls.
+    sign('01   報到服務台',0,2.584,-.309,2.398,.462,0,green);
+    for(const y of [.755,.433])box(0xe3c78c,.456,y,.381,1.055,.034,.015);
     for(const x of [-.726,.726])tube(steel,[x,2.676,-.349],[x,3.986,-.349],.013);
     attendant(s,-.492,.009,-.434,.241,{coat:0x264777,hair:0x2f2320,bun:true,
       headset:true,hands:[[-.186,1.176,.375],[.244,1.112,.418]]});
@@ -102,8 +103,10 @@ function serviceDesk(s,{attendant}){
     for(const dx of [-.449,.598])for(const a of [-1,1]){
       box(amber,dx,.235+a*.052,.37,.228,.042,.019,0,0,-a*.471);
     }
-    sign('行李秤',-.639,.443,.376,.751,.193,0,dark);
-    sign('輸送帶',.642,.443,.376,.799,.193,0,dark);
+    for(const x of [-.581,.581]){
+      tube(grey,[x,2.09,-.344],[x,2.42,-.344],.017);
+      sign(x<0?'行李秤':'輸送帶',x,2.079,-.309,.975,.216,0,dark);
+    }
     sign('02   託運',0,2.584,-.309,1.785,.484,0,green);
     for(const x of [-.726,.726])tube(steel,[x,2.676,-.349],[x,3.986,-.349],.013);
     tube(grey,[-.584,.702,-.364],[-.584,1.548,-.364],.036);

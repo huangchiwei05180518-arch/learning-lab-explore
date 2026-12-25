@@ -75,6 +75,12 @@ for(const near of [false,true]){
     const objects=hits(p,q);
     assert.ok(!objects.length,label+' '+JSON.stringify(objects[0]?.point));
   };
+  const [ex,ez]=site.entrances['aviation-terminal'];
+  const [sx,sy,sz,,width]=buildingById.get('aviation-terminal').mount;
+  // A pole that reads as a thin line on a plan can hide a whole glyph.
+  for(const t of [-.48,-.25,0,.25,.48]){
+    clear([ex,1.656,ez],[sx+width*t,sy,sz-.018],'apron to entrance lettering');
+  }
   for(const dx of [-.61,0,.61]){
     clear([cx+dx,1.611,61.914],[cx+dx,1.611,66.704],'aisle through door');
   }

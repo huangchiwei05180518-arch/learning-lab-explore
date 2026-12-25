@@ -100,6 +100,16 @@ function frameExhibit(camera,place,height){
 // inside camera, free flight, or other places at these same coordinates.
 function doorwayLens(place,aspect,base){
   if(place.flying||place.elevation||aspect>=1.6)return base;
+  // At the terminal, frame the aircraft nose and the entrance together
+  // even in portrait fullscreen. Fade before the first turn or a free look.
+  if(airfield.within(place.x,place.z,airfield.approach)){
+    const {x,z,yaw}=airfield.locate(place);
+    const [u,v,heading]=airfield.entrances['aviation-terminal'];
+    const weight=(1-T.MathUtils.smoothstep(Math.hypot(x-u,z-v),.38,2.564))*
+      T.MathUtils.smoothstep(Math.cos(yaw-heading),.67,.964);
+    const wide=Math.min(132,2*Math.atan(1.036/aspect)*180/Math.PI);
+    return T.MathUtils.lerp(base,Math.max(base,wide),weight);
+  }
   // At the open market and clinic the first view is directly below a
   // high lintel. Make room for the whole sign before the guide appears
   // as well as after selecting the entrance on the map.
