@@ -536,8 +536,9 @@ function museumDisplay(){
     const image=document.createElement('img');
     image.width=640;image.height=480;
     image.alt='正面所見的銅色莫比烏斯帶雕塑《迴帶》。';
-    stage.replaceChildren(note,image);
-    button.hidden=false;
+    // Retry in the reserved image area. Never leave a button-sized gap
+    // between the caption and explanation after a successful retry.
+    stage.replaceChildren(note,image,button);
     button.textContent='重試作品圖';
     function load(){
       setText(note,'準備作品圖…');
@@ -547,7 +548,7 @@ function museumDisplay(){
       image.src=ribbonPoster;
     }
     image.onload=()=>{
-      stage.removeAttribute('aria-busy');note.hidden=true;image.hidden=false;
+      stage.removeAttribute('aria-busy');note.hidden=button.hidden=true;image.hidden=false;
     };
     image.onerror=()=>{
       stage.removeAttribute('aria-busy');setText(note,'作品圖未載入');

@@ -68,6 +68,9 @@ body:has(#exhibit[open]){overflow:hidden}
 .ribbon-stage canvas{display:block;width:100%;height:100%}
 .ribbon-stage .ribbon-pending{position:absolute;inset:0;display:grid;place-items:center;font-weight:650}
 .museum-view figcaption{min-height:3.1em}
+.ribbon-stage>.ribbon-trace-action{position:absolute;bottom:8%;left:50%;transform:translateX(-50%);white-space:nowrap}
+.ribbon-stage:has(.ribbon-trace-action) .ribbon-pending{padding-bottom:44px}
+.museum-view:has(.ribbon-stage img) figcaption{min-height:0}
 .ribbon-trace-start,.ribbon-trace-dot{position:absolute;pointer-events:none;transform:translate(-50%,-50%);border-radius:50%}
 .ribbon-trace-start{width:20px;height:20px;border:2px solid white;box-shadow:0 0 0 1px #163e35}
 .ribbon-trace-dot{width:11px;height:11px;background:#63f4c9;border:2px solid #163e35}

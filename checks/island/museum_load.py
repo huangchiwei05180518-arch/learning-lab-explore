@@ -77,10 +77,16 @@ def visit(browser, url, width, case, out):
             if case == 'retry':
                 p.get_by_text('作品圖未載入', exact=True).wait_for()
                 assert p.locator(button).inner_text() == '重試作品圖'
+                assert p.locator(button).evaluate("""b=>{
+                  const box=b.getBoundingClientRect(), stage=b.closest('.ribbon-stage').getBoundingClientRect();
+                  return box.top>stage.top&&box.bottom<=stage.bottom&&box.height>=44&&
+                    b.contains(document.elementFromPoint(box.x+box.width/2,box.y+box.height/2));
+                }""")
                 snap('failed')
                 push(p, button)
             img = p.locator('.museum-view img')
             img.wait_for()
+            assert p.locator(button).is_hidden()
             assert img.evaluate("async e=>{await e.decode();return e.naturalWidth===640&&e.naturalHeight===480}")
             assert len(intercepted) == (2 if case == 'retry' else 1)
             assert len(errors) == len(intercepted) and all('ERR_FAILED' in e for e in errors), errors
