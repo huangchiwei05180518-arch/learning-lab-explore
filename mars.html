@@ -26,6 +26,46 @@
   .mars-photo-slot>[data-image-fallback]:not([hidden]){position:absolute;inset:0;display:grid;place-items:center;box-sizing:border-box;margin:0;padding:1rem;text-align:center;color:#f2eee6;background:#1b2332;border-radius:.7rem}
 </style><link rel="stylesheet" href="mars-editorial-board.css">  <link rel="stylesheet" href="diagram-reader.css?v=1">
   <script src="diagram-reader.js?v=1" defer></script>
+<style id="mars-editorial-r2">
+body.mars-editorial main.article-flow>#start{display:block;border-top:5px solid #a54b38}
+body.mars-editorial .mars-story .mars-kicker{color:#a54b38;font-size:.83rem;font-weight:800;letter-spacing:.06em;margin:0 0 5px}
+body.mars-editorial .mars-story .mars-kicker span{color:#42605b;letter-spacing:0;font-weight:600}
+body.mars-editorial #start .mars-hero-head{border-bottom:1px solid #b9b5a5;padding:0 0 12px;margin:0 0 12px}
+body.mars-editorial #start .mars-hero-spread{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);grid-template-areas:"photo text";gap:0;background:#eeebe1;border:1px solid #d5c9b7}
+body.mars-editorial #start .mars-hero-spread .mars-cover{grid-area:photo!important;width:auto;max-width:none;min-width:0;margin:0;padding:14px;align-self:center}
+body.mars-editorial #start .mars-hero-spread .mars-lead-block{grid-area:text!important;align-self:stretch;padding:14px 17px;border-left:1px solid #d5c9b7;display:flex;flex-direction:column;justify-content:center}
+body.mars-editorial #start .mars-cover .mars-photo-slot{aspect-ratio:1}
+body.mars-editorial #start .mars-cover .mars-photo-slot img{width:100%;height:auto;aspect-ratio:1;object-fit:contain}
+body.mars-editorial .mars-image-label,body.mars-editorial .mars-panel-label{font-size:.82rem;color:#a54b38;font-weight:800;letter-spacing:.04em;margin:0 0 8px}
+body.mars-editorial .mars-image-label{display:flex;justify-content:space-between;align-items:baseline;gap:5px}
+body.mars-editorial .mars-image-label span{color:#42605b;font-weight:550;letter-spacing:0}
+body.mars-editorial #start .mars-lead-block>p:not(.mars-panel-label){font-size:.92rem;line-height:1.5;margin:0 0 10px}
+body.mars-editorial .mars-observe-list{list-style:none;margin:0 0 9px;padding:0}
+body.mars-editorial .mars-observe-list li{display:grid;grid-template-columns:29px minmax(0,1fr);gap:8px;padding:9px 0;border-top:1px solid #d5c9b7}
+body.mars-editorial .mars-no{display:grid;place-items:center;width:27px;height:27px;background:#a54b38;color:white;border-radius:50%;font-weight:800;font-size:.83rem}
+body.mars-editorial .mars-observe-list h2{font-size:1.04rem;line-height:1.3;margin:0 0 3px}
+body.mars-editorial #start .mars-observe-list p{margin:0;font-size:.86rem;line-height:1.45;color:#42595a}
+body.mars-editorial #start .mars-geology-jump{align-self:flex-start}
+body.mars-editorial #iron .mars-process{list-style:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:10px 0 0;padding:0}
+body.mars-editorial #iron .mars-process li{min-width:0;border-top:3px solid #a54b38;padding:9px 0 0}
+body.mars-editorial #iron .mars-process li:nth-child(2){border-color:#956b3e}
+body.mars-editorial #iron .mars-process li:nth-child(3){border-color:#315c4f}
+body.mars-editorial #iron .mars-process li>span{display:grid;place-items:center;width:29px;height:29px;background:#a54b38;color:white;border-radius:50%;font-size:.81rem;font-weight:800;margin:0 0 6px}
+body.mars-editorial #iron .mars-process h3{font-family:inherit;font-size:1.1rem;color:#193c42;margin:0 0 5px}
+body.mars-editorial #iron .mars-process p{font-size:.9rem;line-height:1.55;color:#42595a;margin:0}
+body.mars-editorial #wind{border-top:4px solid #a54b38}
+body.mars-editorial #wind>.mars-kicker{grid-column:1/-1;margin:0}
+body.mars-editorial #wind>.mars-diagram{align-self:start}
+body.mars-editorial #water .mars-evidence-flow{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:9px;background:#eeebe1;padding:12px;margin:10px 0 15px}
+body.mars-editorial .mars-evidence-flow>div{border-left:3px solid #a54b38;padding:6px 8px;background:#f9f5eb;min-width:0}
+body.mars-editorial .mars-evidence-flow>div:last-child{border-color:#315c4f}
+body.mars-editorial .mars-evidence-flow b{color:#193c42;font-size:.92rem}
+body.mars-editorial .mars-evidence-flow p{margin:0;font-size:.86rem;color:#42595a;line-height:1.45}
+body.mars-editorial .mars-evidence-flow>span{color:#a54b38;font-size:1.2rem}
+body.mars-editorial .mars-primary-sources{padding-left:1.4rem}
+@media(scripting:none){body.mars-editorial .mars-story :is(.mars-cover,.mars-detail)>figcaption{margin-block-start:7px}}
+@media(max-width:740px){body.mars-editorial #start .mars-hero-spread{display:flex;flex-direction:column}.mars-hero-spread .mars-cover{order:0}.mars-hero-spread .mars-lead-block{order:1}body.mars-editorial #start .mars-hero-spread .mars-cover{padding:9px;width:100%}body.mars-editorial #start .mars-hero-spread .mars-lead-block{border-left:0;border-top:1px solid #d5c9b7;padding:11px}body.mars-editorial #iron .mars-process{grid-template-columns:1fr;gap:10px}body.mars-editorial #iron .mars-process li{display:grid;grid-template-columns:30px minmax(0,1fr);gap:3px 7px}body.mars-editorial #iron .mars-process p{grid-column:2}body.mars-editorial #iron .mars-process h3{margin:4px 0}body.mars-editorial #water .mars-evidence-flow{grid-template-columns:1fr;gap:5px;padding:9px}body.mars-editorial .mars-evidence-flow>span{text-align:center;line-height:1;transform:rotate(90deg)}}
+</style>
 </head>
 <body class="continuous-article mars-editorial diagram-edition" data-reading-mode="scroll" data-article-layout>
   <header class="article-header">
@@ -40,14 +80,13 @@
       <a href="universe.html">宇宙</a> <span aria-hidden="true">›</span> <a href="series-mars.html">火星專題</a>
     </nav><!-- article-classification:end -->
     <section class="story-section" id="start">
-      <div class="mars-lead-block"><h1>火星為什麼是紅色的？</h1>
-      <p>從遠處看，火星偏紅。把維京號拍到的火星放大，中央偏下卻有一帶暗灰色，和四周偏淺的黃褐色形成對照。紅色從哪裡來，又是怎麼散布到那麼廣的地方？</p>
-      <a class="mars-geology-jump" href="#wind">看深色痕跡怎麼出現 ↓</a></div>
-      <figure class="mars-cover">
+      <header class="mars-hero-head"><p class="mars-kicker">天文大圖解 <span>｜火星地質</span></p><h1>火星為什麼是紅色的？</h1></header><div class="mars-hero-spread"><div class="mars-lead-block"><p class="mars-panel-label">從原始全貌找線索</p><p>從遠處看，火星偏紅。把維京號拍到的火星放大，中央偏下卻有一帶暗灰色，和四周偏淺的黃褐色形成對照。紅色從哪裡來，又是怎麼散布到那麼廣的地方？</p>
+      <ol class="mars-observe-list"><li><span class="mars-no">1</span><div><h2>黃褐的區域</h2><p>廣泛分布的含鐵細塵，是整體紅褐色的重要來源。</p></div></li><li><span class="mars-no">2</span><div><h2>較暗的地形</h2><p>原照中可見明暗對比，顏色本身不能單獨判定礦物。</p></div></li><li><span class="mars-no">3</span><div><h2>看另一張原照</h2><p>風揚起細塵；塵旋風有時移走覆蓋層，留下深色痕跡。</p></div></li></ol><a class="mars-geology-jump" href="#wind">看深色痕跡怎麼出現 ↓</a></div>
+      <figure class="mars-cover"><p class="mars-image-label">原始影像｜維京號拼接全貌 <span>1980 年</span></p>
         <div class="mars-photo-slot"><a href="assets/mars-viking-mosaic.jpg"><img srcset="city/orrery/plates/mars-viking-mosaic.webp 1x" src="assets/mars-viking-mosaic.jpg" alt="黑色背景前的火星圓盤，大部分表面呈黃褐色，中央偏下橫過一帶較暗的灰色地形。" width="1100" height="1100" data-article-cover="photo"></a>
         <p data-image-fallback hidden>火星拼接圖可在下方的 NASA 來源查看。</p></div>
         <figcaption>約 100 張維京號火星軌道器影像的拼接圖，原始影像拍攝於 1980 年。<a href="https://science.nasa.gov/resource/mosaic-of-mars/" data-cover-credit="NASA／JPL-Caltech／USGS">NASA／JPL-Caltech／USGS</a> · <a href="https://www.nasa.gov/nasa-brand-center/images-and-media/" data-cover-license>影像使用說明</a></figcaption>
-      </figure>
+      </figure></div>
     </section>
 
     <div data-article-toc-sidebar>
@@ -66,20 +105,18 @@
     </div>
 
     <section class="story-section" id="iron">
-      <h2>紅褐色從哪裡來？</h2>
-      <p>火星岩石含有帶鐵的礦物。礦物裡的鐵失去電子時就發生了氧化，這類反應可以形成氧化鐵類礦物。有些氧化鐵細粒吸收短<a href="eco-cards.html#wavelength" data-term-anchor="visible-light-wavelength">波長</a>的可見光較多，使反射回來的光偏紅褐色。地球上許多鐵鏽也因這個原因呈紅褐色。</p>
-      <p>岩石風化產生細粒，含有這類礦物的細塵就能覆蓋地面。火星表面的岩石和塵土有多種顏色。從遠處看到的整體紅褐色，很大一部分來自廣泛分布的細塵。</p>
+      <p class="mars-kicker">01｜從礦物到紅褐細塵</p><h2>紅褐色從哪裡來？</h2><ol class="mars-process"><li><span>01</span><h3>岩石含鐵</h3><p>火星岩石含有帶鐵的礦物。</p></li><li><span>02</span><h3>氧化形成礦物</h3><p>礦物裡的鐵失去電子時就發生了氧化，這類反應可以形成氧化鐵類礦物。有些氧化鐵細粒吸收短<a href="eco-cards.html#wavelength" data-term-anchor="visible-light-wavelength">波長</a>的可見光較多，使反射回來的光偏紅褐色。地球上許多鐵鏽也因這個原因呈紅褐色。</p></li><li><span>03</span><h3>細塵覆蓋地面</h3><p>岩石風化產生細粒，含有這類礦物的細塵就能覆蓋地面。火星表面的岩石和塵土有多種顏色。從遠處看到的整體紅褐色，很大一部分來自廣泛分布的細塵。</p></li></ol>
     </section>
 
     <section class="story-section" id="wind">
-      <h2>風把細塵帶到哪裡？</h2>
+      <p class="mars-kicker">02｜從原照追問形成機制</p><h2>風把細塵帶到哪裡？</h2>
       <p>風可以把細塵揚起，讓它隨氣流移動，再落到別處。火星的塵旋風是捲起細塵的旋轉氣流。有時它移走原來覆蓋地表的薄塵，露出較暗的下層，沿著移動方向留下一道深色痕跡。</p>
-      <figure class="mars-detail">
+      <figure class="mars-detail"><p class="mars-image-label">實拍｜塵柱與深色痕跡 <span>2009 年</span></p>
         <div class="mars-photo-slot"><a href="assets/mars-dust-devil.jpg"><img srcset="city/orrery/plates/mars-dust-devil.webp 1x" src="assets/mars-dust-devil.jpg" alt="從軌道俯視火星地表，中央有淺色塵柱，右下方拖出一條深色痕跡。" width="502" height="426" loading="lazy"></a>
         <p data-image-fallback hidden>塵旋風影像可在下方的 NASA 來源查看。</p></div>
         <figcaption>看中央的淺色塵柱，以及它經過後留下、向右下方延伸的深色痕跡。2009 年火星勘測軌道器 HiRISE 影像。<a href="https://science.nasa.gov/resource/martian-dust-devil-with-track-and-shadow/">NASA／JPL-Caltech／亞利桑那大學</a> · <a href="https://www.jpl.nasa.gov/jpl-image-use-policy/">影像使用說明</a></figcaption>
       </figure>
-      <figure class="mars-diagram">
+      <figure class="mars-diagram"><p class="mars-image-label">原創圖解｜細塵覆蓋與露出 <span>非比例</span></p>
         <svg viewBox="0 0 640 304" role="img" aria-labelledby="dust-diagram-title dust-diagram-description">
           <title id="dust-diagram-title">細塵覆蓋與露出較暗地表的剖面對照</title>
           <desc id="dust-diagram-description">上圖紅褐色薄塵連續覆蓋深灰色下層。下圖有一段細塵被移走，較暗的下層直接露出。</desc>
@@ -102,20 +139,18 @@
     </section>
 
     <section class="story-section" id="water">
-      <h2>塵土能透露古水的線索嗎？</h2>
+      <p class="mars-kicker">03｜研究證據與推論界線</p><h2>塵土能透露古水的線索嗎？</h2><div class="mars-evidence-flow" aria-label="證據到推論"><div><b>觀測</b><p>火星反射光譜</p></div><span aria-hidden="true">→</span><div><b>比較</b><p>實驗室模擬塵土</p></div><span aria-hidden="true">→</span><div><b>線索</b><p>含水鐵礦與早期冷濕環境</p></div></div>
       <p>量出反射光在各個波長的強弱，就得到反射光譜。不同礦物的光譜可用來辨認肉眼分不出的成分。2025 年一項研究把火星探測器測到的光譜與實驗室的模擬塵土比較，發現含<strong>水鐵礦</strong>的混合物更符合觀測。水鐵礦是一種含水的氧化鐵礦物，可以在低溫、有液態水的環境形成。</p>
       <p>研究人員據此提出，部分使火星呈紅色的礦物可能在早期較冷濕的環境形成。經過風化、揚塵和沉積，含有這些礦物的細塵逐漸散布。光譜提供形成環境的線索，要推定液態水在何處、持續多久，還得連同岩層和其他探測證據來判斷。</p>
       <a class="mars-next" href="galaxy.html#solar-mars">到太陽系導覽近看火星</a>
     </section>
 
     <section class="story-section" id="sources">
-      <details class="article-sources" data-article-sources>
-        <summary>資料來源</summary>
-        <ul>
+      <h2>主要資料依據</h2><ul class="mars-primary-sources">
           <li>火星表面顏色、氧化鐵與揚塵。<a href="https://science.nasa.gov/mars/facts/">NASA Science · Mars Facts</a></li>
           <li>塵旋風移走薄塵後形成深色痕跡的觀察與解釋。<a href="https://science.nasa.gov/resource/following-the-tracks/">NASA Science · Following the Tracks</a></li>
           <li>對照火星與實驗室光譜，提出水鐵礦和早期冷濕環境的解釋。<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC11861699/">Valantinas 等人，Nature Communications（2025，公開全文）</a></li>
-          <li>研究的方法、證據與形成環境。<a href="https://www.esa.int/articles/about-us/directorates/science/mars-express/have-we-been-wrong-about-why-mars-is-red">ESA · Have we been wrong about why Mars is red?</a></li>
+        </ul><details class="article-sources" data-article-sources><summary>查看完整資料來源</summary><ul><li>研究的方法、證據與形成環境。<a href="https://www.esa.int/articles/about-us/directorates/science/mars-express/have-we-been-wrong-about-why-mars-is-red">ESA · Have we been wrong about why Mars is red?</a></li>
         </ul>
       </details>
     </section>
