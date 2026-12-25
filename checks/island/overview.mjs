@@ -1,9 +1,13 @@
 import assert from 'node:assert/strict';
-import {blend,high,routeIndex} from '../../city/overlook.js';
+import {advance,blend,high,routeIndex} from '../../city/overlook.js';
 import {planFor} from '../../city/itinerary.js';
 import {actions,stops} from '../../city/first-route.js';
 import {orbit} from '../../city/passport-targets.js';
 
+const delayed={duration:1650};
+assert.equal(advance(delayed,100),0);
+assert.ok(advance(delayed,4000)<.12);
+assert.ok(advance(delayed,4180)>.20);
 const centre={x:17,z:23};
 for(const [w,h] of [[320,568],[390,844],[568,320],[1280,900]]){
   const point={x:-8,z:0};

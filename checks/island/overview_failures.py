@@ -32,6 +32,14 @@ with (nullcontext(args.url) if args.url else server()) as url,sync_playwright() 
         p.screenshot(path=args.out/(tag+'.png'),scale='css')
         views.append(dict(tag=tag,at=p.locator('#location').text_content(),url=p.url,
                           observed=p.locator(panel).count(),learned=p.evaluate("localStorage.getItem('knowledge-island:learned:1')")))
+    def interrupt(selector):
+        # A touch in a short, live transition should not wait for the
+        # unrelated 3D canvas to become still. Verify actual hit testing.
+        b=p.locator(panel+' '+selector)
+        pos=b.evaluate("""b=>{const r=b.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2;
+          return [x,y,b.contains(document.elementFromPoint(x,y))&&!b.disabled]}""")
+        assert pos[2],pos
+        p.touchscreen.tap(*pos[:2])
     def show():
         press(p,'#city-map-toggle')
         p.locator(button).wait_for()
@@ -58,7 +66,7 @@ with (nullcontext(args.url) if args.url else server()) as url,sync_playwright() 
         shot('retry')
         press(p,panel+' [data-goal]')
         p.locator(panel+'[data-flight]').wait_for()
-        press(p,panel+' [data-close]')
+        interrupt('[data-close]')
         p.locator(panel).wait_for(state='detached')
         p.wait_for_timeout(1800)
         shot('cancel')
@@ -77,7 +85,8 @@ with (nullcontext(args.url) if args.url else server()) as url,sync_playwright() 
         p.locator(panel+':not([data-moving])').wait_for()
         shot('night')
         press(p,panel+' [data-goal]')
-        press(p,panel+' [data-goal]')
+        p.locator(panel+'[data-flight]').wait_for()
+        interrupt('[data-goal]')
         p.locator(panel).wait_for(state='detached')
         p.wait_for_function("document.querySelector('#location').textContent.includes('物理實驗樓')&&document.querySelector('#street-load').hidden")
         shot('lab')

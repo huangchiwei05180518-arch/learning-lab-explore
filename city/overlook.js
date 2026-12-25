@@ -8,6 +8,14 @@ import {firstGoals} from './passport-targets.js';
 // until the explicit landing. Preview the same low-detail streets.
 const smooth=t=>t*t*(3-2*t);
 const mix=(a,b,t)=>a+(b-a)*t;
+// Do not let one stalled render or a background tab consume a whole
+// descent. The two exit buttons remain live while frames are arriving.
+export function advance(job,now){
+  const step=now-(job.time??now);
+  job.elapsed=(job.elapsed||0)+Math.max(0,Math.min(180,step));
+  job.time=now;
+  return Math.min(1,job.elapsed/job.duration);
+}
 export function blend(a,b,t,landing=false){
   if(t<=0)return a;
   if(t>=1)return b;
@@ -123,8 +131,7 @@ export function openOverlook(viewer,options,loadPassport,onClose){
     const to=job?.landing?current.landing(a):plane(a);
     let t=1;
     if(job){
-      job.time??=now;
-      t=Math.min(1,(now-job.time)/job.duration);
+      t=advance(job,now);
       if(t>=1){
         animation=null;
         panel.removeAttribute('data-moving');
