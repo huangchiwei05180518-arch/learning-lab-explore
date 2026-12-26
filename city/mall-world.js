@@ -67,9 +67,12 @@ function facade(s){
     // Give each doorway a separate inward face backed by an opaque
     // plate. Reuse the same atlas tile. Clear the canopy on the inside.
     // The cinema's mezzanine soffit is lower than the atrium.
-    const board=front-.286,y=id==='cinema'?2.18:2.396;
+    const lobby=id==='shopping-centre';
+    // The lobby exit is approached head-on. Pull its lettering back
+    // beneath the beam, clear of the top controls on a short phone.
+    const board=front-(lobby?.188:.286),y=lobby?2.231:id==='cinema'?2.18:2.396;
     box(ink,x,y,board+.053,1.72,.337,.087);
-    sign('出口 ↑',x,y,board,1.063,.286,Math.PI,'#185c54');
+    sign('出口 ↑',x,y,board,lobby?.916:1.063,lobby?.238:.286,Math.PI,'#185c54');
     for(const a of [-1,1])box(gold,x+a*.677,y,board+.004,.163,.026,.024);
     if(id==='shopping-centre'){
       s.part({streetSign:true},()=>{

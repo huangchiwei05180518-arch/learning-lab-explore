@@ -991,8 +991,9 @@ function campusWalk(s){
   for(const [a,b] of northPassages){
     const x=(a+b)/2;
     s.box(0x37726a,x,.091,z,1.394,.012,.722);
-    for(const dx of [-.308,.15])for(const d of [-1,1])
-      beam(s,white,[x+dx-.18,.101,z],[x+dx+.121,.101,z+d*.212],.082,.008);
+    // The library and observatory are now both reachable from the doors.
+    for(const side of [-1,1])for(const d of [-1,1])
+      beam(s,white,[x+side*.451,.101,z],[x+side*.15,.101,z+d*.212],.082,.008);
   }
 }
 export function colonnade(s,detail){
