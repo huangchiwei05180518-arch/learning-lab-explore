@@ -37,7 +37,7 @@ import {powerInteriorAt,powerStage,powerIndex,powerBenches} from './power-hall.j
 import {waferInteriorAt,waferStage} from './wafer-hall.js?v=v322-three-way-1';
 import {pierHeight,pierIn,pierStage} from './passenger-pier.js?v=city-passenger-service-1';
 import {aviationCheckpoint} from './aviation-walk.js?v=city-aviation-walk-2';
-import {platforms,subwayY,metroLevel,stairAt} from './architecture/metro-plan.js';
+import {platforms,subwayY,metroLevel,stairAt,gateBoard} from './architecture/metro-plan.js';
 import {createMetro,metroFloor,metroStations} from './metro.js';
 import {cinemaVerticalZone,validMallElevation,stairEyeLevel} from './mall-stairs.js';
 import {mallRoomAt} from './mall-layout.js';
@@ -114,8 +114,22 @@ function frameExhibit(camera,place,height){
 // Keep the full lintel legible on the short landings. Ease out of the
 // wider lens when turning away or crossing the door. Never affect the
 // inside camera, free flight, or other places at these same coordinates.
+const metroGates=metroLine.stairs.map(s=>{
+  const {width,face}=gateBoard(s);
+  const [x,z,yaw]=metroLine.pose(s.entry);
+  // Fit the board in five sixths of the horizontal frame at the landing.
+  return {x,z,yaw,span:.6*width/(s.run-face)};
+});
 function doorwayLens(place,aspect,base){
   if(place.flying||place.elevation||aspect>=1.6)return base;
+  if(aspect<1)for(const gate of metroGates){
+    const dx=place.x-gate.x,dz=place.z-gate.z;
+    if(Math.abs(dx)>2||Math.abs(dz)>2)continue;
+    const weight=(1-T.MathUtils.smoothstep(Math.hypot(dx,dz),.28,1.68))*
+      T.MathUtils.smoothstep(Math.cos(place.yaw-gate.yaw),.58,.98);
+    const wide=Math.min(124,2*Math.atan(gate.span/aspect)*180/Math.PI);
+    return T.MathUtils.lerp(base,Math.max(base,wide),weight);
+  }
   // At the terminal, frame the aircraft nose and the entrance together
   // even in portrait fullscreen. Fade before the first turn or a free look.
   if(airfield.within(place.x,place.z,airfield.approach)){

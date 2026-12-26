@@ -7,6 +7,20 @@ import {fixture} from './fixtures.js';
 // of a stairwell may change the floor. Flying over the roof never boards.
 export const subwayY=line.datum;
 const {stairs}=line;
+// The gate and the on-screen inset share one face in stair coordinates.
+// The sign is at street level, even though the platform origin is B1.
+export function gateBoard(stair){
+  return {width:2*stair.half+.48,height:.623,y:2.505,face:.228};
+}
+export const gateFaces=new Map(stairs.map(stair=>{
+  const {width,height,y,face}=gateBoard(stair);
+  const corners=[];
+  for(const side of [-1,1]){
+    const [x,z]=line.world(...stair.point(stair.top-face,side*width/2));
+    corners.push([x,y-height/2,z],[x,y+height/2,z]);
+  }
+  return [stair.id,corners];
+}));
 export function stairAt(x,z){
   return stairs.find(s=>line.within(x,z,s.opening));
 }

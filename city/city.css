@@ -1109,6 +1109,10 @@ body:has(.scene.scene-expanded){overflow:hidden}
   [data-large-hud] #city-scene.flight-active #city-study-controls .mission-controls button{padding-inline:5px}
 }
 @media(max-width:360px){
+  /* Keep the four street buttons on one line above the station sign
+     even in large type. Retain at least a 44 × 46 px touch target. */
+  [data-large-hud] #viewer.walking .city-hud{gap:2px}
+  [data-large-hud] #viewer.walking .city-hud button{padding-inline:1px;min-width:44px}
   [data-large-hud] #viewer .pin{font-size:.89rem}
   [data-large-hud] #viewer .pad{grid-template-columns:repeat(3,44px)}
   [data-large-hud] #viewer .station-room-actions button{padding-inline:8px}

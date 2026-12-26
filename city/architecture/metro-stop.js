@@ -1,5 +1,6 @@
 import {paving} from '../ground-finish.js';
 import {metroLine as line} from './sites.js';
+import {gateBoard} from './metro-plan.js';
 import {attendant} from './people.js';
 
 const chalk=0xf3eee2,brass=0xf2ac42,bronze=0xa36738,ink=0x193341,
@@ -53,7 +54,7 @@ export function gate(s,p,station){
   const {top,end,half:w}=st,L=end-top,h=-line.datum;
   const [x,z]=st.point(top);
   s.group(x,h,z,st.entry[2],()=>{
-    const W=2*w+.48;
+    const {width:W,height,y,face}=gateBoard(st);
     // A lit, open street portal. The two handrails follow the step pitch.
     for(const side of [-1,1]){
       const ax=side*(w+.082);
@@ -74,8 +75,8 @@ export function gate(s,p,station){
     }
     for(let j=0;j<7;j++)box(wood,0,2.944,-j*L/6,W,.125,.113);
     box(accent,0,3.054,-L/2,W+.13,.157,L+.71);
-    soft(accent,0,2.505,.092,W,.623,.243,.081);
-    sign(p.code+'  '+station.name,0,2.525,.228,W-.155,.487,0,bg);
+    soft(accent,0,y,.092,W,height,.243,.081);
+    sign(p.code+'  '+station.name,0,y+.02,face,W-.155,.487,0,bg);
     box(brass,0,2.179,.092,W,.047,.255);
     box(steel,0,1.644,-L+.079,1.508,.415,.098);
     sign('B1   ↓   月台',0,1.644,-L+.14,1.455,.359,0,bg,'#fff0a3');

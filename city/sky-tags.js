@@ -1,6 +1,7 @@
 import {edition,lights,lightDirectory} from './learning-lights.js?v=1';
 import {projectPin} from './path-hud.js';
 import {landmarks,buildingById,emblem} from './landmarks.js';
+import {gateFaces} from './architecture/metro-plan.js';
 
 import {doors} from './places.js?v=island-streets-1';
 const sites=landmarks.filter(d=>d.mount);
@@ -45,6 +46,21 @@ const draw=(tag,attrs,parent)=>{
 };
 const put=(el,text)=>{if(el.textContent!==text)el.textContent=text;};
 const collision=([l,t,r,b],zones)=>zones.some(([a,c,d,e])=>l<d&&r>a&&b>c&&t<e);
+
+// A close station sign can extend past the edge of the viewport. Project
+// its full outline before clipping, not just the centre of the label.
+function gateRect(entrance,project,w,h){
+  const corners=entrance&&gateFaces.get(entrance.id);
+  if(!corners)return;
+  let l=w,t=h,r=0,b=0;
+  for(const point of corners){
+    const {x,y,z}=project(...point);
+    if(z< -1||z>1)return;
+    const u=(1+x)*w/2,v=(1-y)*h/2;
+    l=Math.min(u,l);r=Math.max(u,r);t=Math.min(v,t);b=Math.max(v,b);
+  }
+  if(l<w&&t<h&&r>0&&b>0)return [l-7,t-7,r+7,b+7];
+}
 const floorRect=d=>d.rect||[d.x-2,d.x+2,d.z-.7,d.z+.7];
 
 // Line of sight to the roof, not to the door at street level. No ray casts
@@ -119,7 +135,7 @@ function vicinity(viewer,refresh){
   function hide(){
     if(!map.hidden){map.hidden=true;if(expanded)toggle(false);}
   }
-  function show(p,focus,w,h,used){
+  function show(p,focus,w,h,used,gate){
     if(!focus)return hide();
     if(map.hidden)map.hidden=false;
     const short=h<416;
@@ -137,7 +153,12 @@ function vicinity(viewer,refresh){
     // Reserve the same strip for floating labels as for the collapsed inset.
     const platform=narrow&&!short&&!expanded&&focus.owner==='rail'&&boarding&&!boarding.hidden;
     map.toggleAttribute('data-platform',!!platform);
-    const top=platform?h*.5-25:100;
+    // Keep the full route and station name available. Move the closed
+    // inset below the sign only while they overlap. Leave room for the pad.
+    const move=gate&&!expanded&&collision(gate,[[w-bw-20,100,w,100+bh+23]]);
+    const top=move?Math.round(Math.max(100,Math.min(gate[3]+3,h-bh-116))):platform?h*.5-25:100;
+    const offset=move?top+'px':'';
+    if(map.style.top!==offset)map.style.top=offset;
     used.push([w-bw-20,top,w,top+bh+23]);
     if(platform)used.push([w/2-132,h*.20,w/2+132,h*.44]);
     const angle=Math.round(-p.yaw*180/Math.PI);
@@ -265,12 +286,14 @@ export function createSkyTags(viewer,refresh){
     }
     if(host.hidden!==hideLabels)host.hidden=hideLabels;
     const entrance=arrivalFocus(place);
+    const gate=gateRect(entrance,project,w,h);
+    if(gate)used.push(gate);
     if(aim){
       inset.hide();
       used.push([0,h-173,narrow?w-96:333,h]);
     }else{
       const focus=entrance||(clear[0]?.distance<45?clear[0].d:closest);
-      inset.show(place,focus,w,h,used);
+      inset.show(place,focus,w,h,used,gate);
     }
     // Hiding the floating labels must not disable the navigation inset.
     if(hideLabels)return;
