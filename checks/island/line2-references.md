@@ -115,3 +115,27 @@
 |[洛杉磯電影學院博物館設計團隊 RPBW](https://www.rpbw.com/project/academy-museum-of-motion-pictures)|保留銀色曲頂、跨廊與售票廳的連接。修高拱飾，使上方指示牌不受遮擋。|
 
 器皿與織品為島上原創商品造型。實心櫃檯落在不透光支座，行走區另有可透視樓板。二樓通道沿用原樓梯及電梯，沒有額外新增遊戲或商品交易。
+
+## 24　島嶼車站 · island-station
+
+[鹿特丹中央車站設計團隊 Benthem Crouwel Architects](https://www.benthemcrouwel.com/projects/rotterdam-central-station) 說明兩側街區的反差、金屬屋頂指向市中心、木材和玻璃入口，以及與站前廣場銜接的三角輪廓。
+
+島上重畫偏向接駁站的非對稱折頂。銀灰金屬分縫、木質簷底、銅色燈帶與前庭的玻璃山牆在同一屋面下。月台一面較低，天窗橫跨站廳。保留原站名、站鐘、黃線、售票和驗票設備。本島車站與列車尺寸、可走範圍及轉乘路線是教學場景自訂值。
+
+## 25　體育館站 · island-sports
+
+[鹿特丹中央車站設計團隊 Benthem Crouwel Architects](https://www.benthemcrouwel.com/projects/rotterdam-central-station) 說明以不同尺度回應市中心及住宅區的乘客流量。島嶼站採大折頂，體育館站採開放的窄月台與連續採光帶，兩站以金屬折邊和暖木簷底呼應。
+
+本島自行設計的四組分叉柱、玻璃跨幅和金色雨棚飾邊避開月台黃線。保留北端體育館步道、到站指引、側邊護欄與候車區。分叉柱和出入口尺寸按本島所有車門開合位置配置。
+
+## 26　市中心捷運站 · metro-centre
+
+[斯德哥爾摩市旅遊局的 Solna Centrum 站介紹](https://www.visitstockholm.com/o/solna-centrum-subway-station/) 提到晚霞紅色與森林綠色的組合。[沿線車站總覽](https://www.visitstockholm.com/see-do/attractions/art-in-the-subway/) 展示如何讓乘客藉由牆面與月台辨識不同站點。
+
+島上以夕照色折面和細金色紋理構成連續拱頂。三角樹冠由原創幾何組成，沿樓梯延續至街口，和市中心站原有的深綠站牌一起辨認方向。此為固定的建築牆頂飾面，沒有複製原作圖樣、外站名稱或創設展品空格。
+
+## 27　校園捷運站 · metro-campus
+
+[斯德哥爾摩市旅遊局的 T-Centralen 地下車站介紹](https://www.visitstockholm.com/o/t-centralen/) 說明以藍色和簡單花葉紋舒緩換乘時的匆忙感。[車站藝術總覽](https://www.visitstockholm.com/see-do/attractions/art-in-the-subway/) 是兩站採用不同辨識線索的參照。
+
+島上把原創藍色枝葉沿白色拱頂兩側向中央生長，入口金屬肋與側面斜撐也使用分枝形狀。街面以玻璃弧頂引導進站，回程在入口吊牌背面另設往校園方向的正讀文字。色帶為建築飾面，沒有使用原作畫面或原站名稱。
