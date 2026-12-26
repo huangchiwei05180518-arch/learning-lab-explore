@@ -126,6 +126,7 @@ def tour(browser,url,out,w,version,public,room='museum'):
             assert '1F · 雕塑區' in pedestal['loc']
             device('#near-action')
             p.locator('.ribbon-trace-action').wait_for()
+            assert p.locator('#exhibit-hall').inner_text()==pedestal['loc']
             for text in ('相對側','回到起點'):
                 push(p,'.ribbon-trace-action')
                 p.wait_for_function("t=>document.querySelector('.ribbon-trace-status').innerText.includes(t)",arg=text)
@@ -141,7 +142,7 @@ def tour(browser,url,out,w,version,public,room='museum'):
             device('#near-action')
             slider=p.locator('#city-shadow-distance')
             slider.wait_for()
-            assert slider.input_value()=='3' and '光影廳' in p.locator('#exhibit-hall').inner_text()
+            assert slider.input_value()=='3' and p.locator('#exhibit-hall').inner_text()==stage['loc']
             slider.focus()
             if w<600:
                 area=slider.bounding_box()
@@ -165,6 +166,7 @@ def tour(browser,url,out,w,version,public,room='museum'):
             push(p,'#press-more')
             citations=p.locator('#exhibit-body .press-note a')
             citations.first.wait_for()
+            assert p.locator('#exhibit-hall').inner_text()==mill['loc']
             record['links']=citations.evaluate_all('els=>els.map(e=>e.href)')
             assert len(record['links'])>=2
             assert '蔗汁' in p.locator('#exhibit-body').inner_text()

@@ -257,9 +257,13 @@ function corridorView(place,route,goal,d,dx,dz){
   return {facing,pace,pitch:next?slope:slope+(goal[4]-slope)*ease};
 }
 
+export const guideSpeed=2.72;
 export function createVisit(place,button,advance,local){
   let walk,step=0,route=null,blocked=false,lesson=null,arrival=null;
   let progress,total,travelled;
+  // A new gallery bay should inherit the turn and frame limits of its
+  // building without registering every collection route a second time.
+  const corridor=()=>!!place.room||interiorTurns.has(walk.id);
   // Keep the two observations and their original lookup keys. Name the
   // destination on both buttons, including the first one at street level.
   function gateStep(){
@@ -335,8 +339,8 @@ export function createVisit(place,button,advance,local){
     const goal=walk.stops[step],d=Math.hypot(dx,dz);
     const last=route.length===1;
     // Slow down on steps. Never skip an individual stair tread on a slow device.
-    const speed=walk.id!=='passenger-pier'&&place.elevation>0&&place.elevation!==(walk.id==='fire-station'?3.78:2.55)?1.82:2.72;
-    const view=interiorTurns.has(walk.id)?corridorView(place,route,goal,d,dx,dz):null;
+    const speed=walk.id!=='passenger-pier'&&place.elevation>0&&place.elevation!==(walk.id==='fire-station'?3.78:2.55)?1.82:guideSpeed;
+    const view=corridor()?corridorView(place,route,goal,d,dx,dz):null;
     const f=d<.0001?1:Math.min(1,speed*(view?.pace??1)*dt/d);
     const tx=place.x+dx*f,tz=place.z+dz*f;
     const h=advance(place.x,place.z,place.elevation,tx,tz);
@@ -363,5 +367,5 @@ export function createVisit(place,button,advance,local){
   }
   return {sync,cancel,start,toStation,update,feedback,get progress(){return route?progress:null;},
     get gate(){return gateStep();},get links(){return route&&walk?.links;},clearFeedback(){arrival=null;},get connection(){return route&&walk?.transfer?walk.stops[0][0]:'';},
-    get travelling(){return lesson?.id;},get moving(){return !!route;},get corridor(){return !!route&&interiorTurns.has(walk.id);}};
+    get travelling(){return lesson?.id;},get moving(){return !!route;},get corridor(){return !!route&&corridor();}};
 }

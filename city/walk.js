@@ -9,11 +9,11 @@ import {atCampus,schoolEquipment,libraryEquipment} from './architecture/learning
 import {createEquipment} from './architecture/equipment.js';
 import {createIslandLine,railLanding} from './station-line.js';
 import {devices as portEquipment} from './architecture/port-plan.js';
-import {labKeys,labZone,labDevice,labLens,tallies} from './architecture/quantum-layout.js';
+import {labKeys,labZone,labDevice,labLens,tallies,labEyeHeight,nearLabSteps,labTread} from './architecture/quantum-layout.js';
 import {artZone,artWork,artLens} from './architecture/art-layout.js';
 import {model as shadowModel,measure as readShadow} from './shadow/model.mjs';
 import {galleryAt,galleryDevice,galleryLens} from './architecture/museum-layout.js';
-import {createVisit,indoorFloor,toShuttle,interchange} from './architecture/visits.js';
+import {createVisit,indoorFloor,toShuttle,interchange,guideSpeed} from './architecture/visits.js';
 import {lawn} from './ground-finish.js';
 import {biaStation} from './body-composition-data.mjs';
 import {shotFor,positionInFlight} from '../packages/sports-hall/v2/activity.mjs';
@@ -663,7 +663,8 @@ export async function startWalk(canvas, onChange, onLost, {stage,cards=new Map()
       const below=metroLevel(place.x,place.z,place.elevation);
       const floor=place.elevation>0&&mall.within(place.x,place.z)?
         stairEyeLevel(...mall.local(place.x,place.z),place.elevation):place.elevation;
-      const ground=place.room?.094+place.elevation:metro.busy()?subwayY+metroFloor:islandLine.busy()?.132:
+      const indoorHeight=place.room==='physics'?labEyeHeight(place):place.elevation;
+      const ground=place.room?.094+indoorHeight:metro.busy()?subwayY+metroFloor:islandLine.busy()?.132:
         below?place.elevation:walkingHeight(place.x,place.z)+floor;
       const liftBase=T.MathUtils.lerp(ground,Math.max(0,ground),Math.min(1,visualLift/5));
       camera.position.set(place.x,liftBase+eyeHeight+visualLift,place.z);
@@ -1238,8 +1239,9 @@ export async function startWalk(canvas, onChange, onLost, {stage,cards=new Map()
     const forward=axis('up','down'), strafe=axis('d','a'), length=Math.max(1,Math.hypot(forward,strafe));
     const interior=!place.flying&&sportsFoot(place.x,place.z);
     const steps=interior&&onStandSteps(place.x,place.z,place.elevation);
-    const walking=steps?Math.min(2.1,stand.tread*CITY_SPORTS_SCALE/footFrame):3.9;
-    const speed=(place.flying?12.5:interior&&place.elevation<-.08?2.35:walking)*(!interior&&sprinting&&forward>0?1.6:1);
+    const labSteps=nearLabSteps(place);
+    const walking=labSteps?labTread/footFrame:steps?Math.min(2.1,stand.tread*CITY_SPORTS_SCALE/footFrame):3.9;
+    const speed=(place.flying?12.5:interior&&place.elevation<-.08?2.35:walking)*(!interior&&!labSteps&&sprinting&&forward>0?1.6:1);
     const dx=(-Math.sin(place.yaw)*forward+Math.cos(place.yaw)*strafe)*dt*speed/length;
     const dz=(-Math.cos(place.yaw)*forward-Math.sin(place.yaw)*strafe)*dt*speed/length;
     if(interior||sportsFoot(place.x+dx,place.z+dz)){
@@ -1328,7 +1330,8 @@ export async function startWalk(canvas, onChange, onLost, {stage,cards=new Map()
     }
     if(visit.moving){
       // Keep sharp indoor turns legible on a slow frame. No catch-up jump.
-      let dt=visit.corridor?Math.min(elapsed,.16):elapsed;
+      const limit=nearLabSteps(place)?labTread/guideSpeed:.16;
+      let dt=visit.corridor?Math.min(elapsed,limit):elapsed;
       while(dt>.0001&&visit.moving){const step=Math.min(dt,.024);visit.update(step);dt-=step;}
       notify();dirty=true;
     }

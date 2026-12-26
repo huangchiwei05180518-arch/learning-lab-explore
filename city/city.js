@@ -398,7 +398,7 @@ pressMore.setAttribute('aria-haspopup','dialog');
 pressMore.addEventListener('click',()=>{
   if(!state.pressing||dialog.open)return;
   const status=pressReading(state.pressing==='pressed'?1:0);
-  showDialog('resource','橋仔頭糖廠｜甘蔗怎麼出汁',pressMore,'博物館・製糖工藝廳');
+  showDialog('resource','橋仔頭糖廠｜甘蔗怎麼出汁',pressMore,roomCaption('museum','博物館・製糖工藝廳'));
   append('p',status.status);
   for(const [name,reading] of [['蔗汁',status.juice],['蔗渣',status.fiber]])append('p',name+'　'+reading);
   askExhibit('qiaotou-sugar-press',()=>{
@@ -420,7 +420,7 @@ walkNext.after(pressMore);
 const loadLine=optional(()=>import('./power/line-bench.js'),'./power/line-bench.js');
 function openLineBench(trigger){
   if(dialog.open||cameraMode)return;
-  showDialog('resource','輸電實驗台',trigger,state.inRoom==='physics'?'物理實驗樓':'電力教學站 · 輸電');
+  showDialog('resource','輸電實驗台',trigger,roomCaption('physics',state.inRoom==='physics'?'物理實驗樓':'電力教學站 · 輸電'));
   const root=append('section','正在準備輸電曲線…');
   root.className='line-bench';
   async function load(){
@@ -442,7 +442,7 @@ let noteRetries=0;
 async function showLabNote(trigger){
   if(!engine||!labSession||dialog.open)return;
   if(firing)stopShots();
-  showDialog('resource','實驗白板',trigger,'物理實驗樓・量子實驗室');
+  showDialog('resource','實驗白板',trigger,roomCaption('physics','物理實驗樓・量子實驗室'));
   const holder=append('section','正在讀取紀錄牆…');
   holder.className='slit-note';
   async function load(){
@@ -1188,11 +1188,14 @@ function openExhibit(id){
   if(id==='physics' && engine&&!state.roomUnavailable){enterLab();return;}
   openDialog(id);
 }
+function roomCaption(id,fallback){
+  return state.inRoom===id&&state.roomArea?rooms[id].name+'・'+state.roomArea:fallback;
+}
 function openDialog(id){
   if(!rooms[id]||dialog.open)return;
   const room=rooms[id];
   engine?.pause(true);
-  showDialog(id,id==='physics'?'電子雙縫｜3D 未載入':room.title,document.activeElement,room.name+' / '+room.room);
+  showDialog(id,id==='physics'?'電子雙縫｜3D 未載入':room.title,document.activeElement,roomCaption(id,room.name+' / '+room.room));
   if(id==='physics')physicsDisplay();else museumDisplay();
 }
 let nativeReturnFocus=null;
@@ -1220,7 +1223,9 @@ function openShadow(){
 function showShadow(trigger){
   const tmpl=$('city-shadow-template');
   if(!tmpl?.content)return;
-  showDialog('resource','皮影小試驗',trigger,state.hall==='art-gallery'?'美術館・光影展廳':state.museumShadow==='theatre'?'博物館・光影廳':'博物館・右側門廊');
+  const hallLabel=state.hall==='art-gallery'?roomCaption('art-gallery','美術館・光影展廳')
+    :state.museumShadow==='theatre'?roomCaption('museum','博物館・光影廳'):'博物館・右側門廊';
+  showDialog('resource','皮影小試驗',trigger,hallLabel);
   dialog.classList.add('city-shadow-dialog');
   const host=tmpl.content.firstElementChild.cloneNode(true);
   body.append(host);

@@ -107,6 +107,20 @@ export function labZone(p){
   if(h===R)return x< -labWall?areas[2]:z< -6.412?areas[3]:decks[1][0];
   return areas[x< -labWall?0:1];
 }
+// The saved position and collision stay on the actual treads. Only the
+// eye follows the line through the stair nosings, in both directions.
+export const labTread=(H.front-H.back)/H.steps;
+export function nearLabSteps(p){
+  if(p.room!=='physics')return false;
+  const [u,v]=labFloor.local(p.x,p.z);
+  return u>labWall+.29&&v>=H.back-.55&&v<=H.front+.55;
+}
+export function labEyeHeight(p){
+  const [u,v]=labFloor.local(p.x,p.z);
+  if(u<=labWall+.29||v<=H.back||v>=H.front)return p.elevation;
+  const t=(H.front-v)/(H.front-H.back);
+  return R*(Math.abs(u-first)<H.width/2?t:2-t);
+}
 // Every horizontal tread uses the same rise and run as the rendered stair.
 // No floor is inferred from x/z alone where two landings overlap.
 function stairY(x,z,y){
