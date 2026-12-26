@@ -104,3 +104,14 @@
 |[米蘭拱廊](https://www.italia.it/en/lombardy/milan/vittorio-emanuele-ii-gallery)|從商場主街轉入南口旁兩座營業櫃台，與拱廊同用黃銅、深綠色和石材邊飾。|
 
 島上櫃台和商品全部以幾何原創。第一期提供辨識、導覽和近看商品的動線，保留原來三張等候座椅，沒有新增交易或任務。
+
+## 23　商場 M7　百貨二期 · shopping-centre
+
+|參照來源|島上的處理|
+|---|---|
+|[巴黎奧斯曼大道百貨的餐桌用品部門](https://haussmann.galerieslafayette.com/en/category/universes/home-leisure/dining/)|按用途分出茶具、琺瑯鍋與家用織品，檯面展示使用時的組合，上層擺放或吊掛同系列商品。|
+|[巴黎奧斯曼大道百貨](https://haussmann.galerieslafayette.com/en/)|將選物沿垂直交通分層。一樓香氛和飾品，二樓家居和書店童書區共用電梯。|
+|[米蘭拱廊](https://www.italia.it/en/lombardy/milan/vittorio-emanuele-ii-gallery)|二樓採局部透光地板和細金屬肋，保留一樓看向玻璃拱廊的視線與地坪拼花。|
+|[洛杉磯電影學院博物館設計團隊 RPBW](https://www.rpbw.com/project/academy-museum-of-motion-pictures)|保留銀色曲頂、跨廊與售票廳的連接。修高拱飾，使上方指示牌不受遮擋。|
+
+器皿與織品為島上原創商品造型。實心櫃檯落在不透光支座，行走區另有可透視樓板。二樓通道沿用原樓梯及電梯，沒有額外新增遊戲或商品交易。

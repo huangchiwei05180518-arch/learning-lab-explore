@@ -1,4 +1,4 @@
-import {beauty} from './department-plan.js';
+import {beauty,homeDeck,homeShelves} from './department-plan.js';
 import {fashionWing,boutiques,diningWing,kitchens,foodGate} from './annex-plan.js';
 import {turnout,reception,cleanup,refill,alarms,rescue,bookDesk,till,cafe,sewingBench} from './fixtures.js';
 import {fire,mall as arcade,busLine,stationSite,shopTransfer,metroLine,school,library,gym,skyDeck,spaceCentre} from './sites.js';
@@ -66,6 +66,19 @@ export const walks=[
       ['下樓看防災模型',-22.996,34.91,.097,-.223],
       ['從行人門回街',-24,42.034,0,.145]
     ]
+  },
+  {
+    id:'homeware',start:[...arcade.world(-11.211,31.329),2.55],
+    near:({x,z,elevation})=>elevation===2.55&&contains(x,z,homeDeck),
+    via:[[-6.441,31.358,2.55],...homeShelves.map(h=>[h.x,31.357,2.55])],
+    observations:new Map([
+      ['瓷器茶具','壺嘴、壺把和上蓋各有什麼用途？'],
+      ['琺瑯廚具','深鍋能煮湯，淺鍋方便翻動食物。'],
+      ['家用織品','捲放的毛巾和疊起的桌布摸起來會一樣嗎？'],
+      ['回電梯迴廊','轉身就能搭電梯，沿原路可以走到二樓影城。']
+    ]),
+    stops:[...homeShelves.map(h=>[h.name,h.x,31.548,0,-.113,2.55]),
+      ['回電梯迴廊',-10.953,32.902,half,-.063,2.55]]
   },
   {
     id:'beauty',clearance:.087,start:[...arcade.world(-.594,34.455),0],

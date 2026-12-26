@@ -1,3 +1,4 @@
+import {homeDeck} from './architecture/department-plan.js';
 import {northWalls,rearWallRuns,northPassages,rear,foodGate} from './architecture/annex-plan.js';
 // One continuous mall. All fixtures and floor plates are in island coordinates.
 import {arcadeOrders,mosaic} from './architecture/arcade.js';
@@ -20,9 +21,9 @@ export function slab(s,c,[l,r,n,f],y,h){
 // Floor art has a different aspect ratio from the narrow labels. Keep
 // each large plate tightly cropped, at its native resolution and on the
 // ground even when the visitor hides writing. One quad per zone.
-export function mallFloor(list,...args){
+export function mallFloor(list,key,bounds,y,base,grout,shadows,grid){
   const s=studio(list);
-  s.part({surface:true},()=>floor(s,...args));
+  s.part({surface:true},()=>floor(s,key,bounds,y,base,grout,shadows,grid,32));
   s.finish();
 }
 
@@ -164,7 +165,8 @@ function arcade(s){
   for(let i=0;i<5;i++){
     const x=-15.387+i*1.985;
     box(0xb5a585,x,1.22,29.94,.095,2.271,.069);
-    box(light,x,2.338,31.096,1.475,.054,.133);
+    // Mount strip lights on the solid edge of the glazed balcony.
+    box(light,x,2.338,x>homeDeck[0]?31.884:31.096,1.475,.054,.133);
   }
   for(const [x,w] of [[-6.659,1.905],[3.197,3.013]]){
     box(stone,x,.052,34.937,w,.083,5.015);
@@ -186,7 +188,7 @@ function arcade(s){
 }
 function balcony(s){
   const {box,tube}=s;
-  for(const rect of mezzanine)slab(s,0xbfae95,rect,level-.16,.16);
+  for(const rect of mezzanine)if(rect!==homeDeck)slab(s,0xbfae95,rect,level-.16,.16);
   for(const [l,r,n,f] of deckRails){
     const w=r-l,d=f-n;
     slab(s,0x3c5354,[l,r,n,f],level,.148);
@@ -202,10 +204,10 @@ function balcony(s){
   box(0x8e573f,-10.972,2.56,32.517,.112,.018,2.394);
   box(0x8e573f,-6.554,2.558,34.236,.124,.018,5.799);
   box(0x8e573f,-4.384,2.558,37.103,4.443,.018,.128);
-  rampSign(s,'←  童書・閱讀咖啡席',-11.042,4.913,30.068,2.258,0,'#254852');
-  rampSign(s,'二樓影城  →',-10.78,4.178,30.088,1.961,0,'#513458');
+  rampSign(s,'←  童書・閱讀咖啡席',-10.849,5.213,30.526,2.258,0,'#254852');
+  rampSign(s,'影廳  ↑',-6.529,4.811,32.866,1.406,Math.PI,'#513458');
   rampSign(s,'←  影廳',-6.157,4.823,37.653,1.306,Math.PI,'#513458');
-  rampSign(s,'←  電梯',-6.759,4.24,30.065,1.784);
+  rampSign(s,'← 電梯  影城 →',-6.617,5.215,30.543,1.628);
   rampSign(s,'← 影廳    售票 →',-4.112,4.812,37.664,2.629,Math.PI,'#52355c');
 }
 function stairs(s){

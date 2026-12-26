@@ -1,3 +1,4 @@
+import {homeDeck} from './department-plan.js';
 // Building plan limits [west,east,north,south]. Both the scene
 // builder and the walking checks use these rectangles. The public arcade and
 // all three street entrances stay at their original coordinates.
@@ -22,7 +23,7 @@ export const foyer=[-11.068,-7.65,34.74,37.897];
 export const mezzanine=[
   foyer,
   bookDeck,
-  [-16.4,-5.63,29.7,32.45],
+  [-16.4,homeDeck[0],29.7,32.45],homeDeck,
   [-11.69,-10.19,32.45,34.74],
   [-7.65,-5.63,32.45,36.68],
   [-7.65,-.98,36.68,37.897],

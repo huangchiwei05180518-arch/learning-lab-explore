@@ -114,7 +114,7 @@ function southHall(s){
   s.group(1.431,1.712,35.715,-half,()=>{
     soft(ink,0,0,0,1.601,1.476,.064,.054);
     sign('樓 層 指 南',0,.495,.044,1.286,.276,0,'#155f59');
-    sign('2F   童書・電影院',0,.033,.044,1.419,.264,0,'#55314b');
+    sign('2F  童書・家居・影城',0,.033,.044,1.419,.264,0,'#55314b');
     sign('1F   百貨・書店・餐飲',0,-.391,.044,1.434,.249,0,'#185c54');
   });
 }
@@ -150,7 +150,7 @@ function skyLobby(s,posters){
   // columns sit on top of an existing rail, outside the walking area.
   const archX=-7.333,centre=35.612;
   for(let i=0;i<12;i++){
-    const point=j=>[archX,4.776+.536*Math.sin(j*Math.PI/12),centre-.768*Math.cos(j*Math.PI/12)];
+    const point=j=>[archX,4.776+.784*Math.sin(j*Math.PI/12),centre-.768*Math.cos(j*Math.PI/12)];
     tube(i%2?brass:paper,point(i),point(i+1),.063,.063,6);
   }
   for(const z of [34.849,36.38])tube(brass,[archX,4.776,z],[archX,5.835,z],.027,.027,6);
