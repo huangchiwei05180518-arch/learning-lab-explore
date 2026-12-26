@@ -30,8 +30,9 @@ function garage(s){
       box(metal,u.x+1.308*a,1.428,37.433,.035,2.701,.03);
     }
     for(let j=0;j<6;j++)box(0x8c999a,u.x,2.948,37.314-j*.156,2.613,.077,.142);
-    box(ink,u.x,2.776,37.599,1.466,.073,.122);
-    box(0xffecb1,u.x,2.735,37.632,1.343,.019,.049);
+    // Recess the light into the lintel, above the stowed rescue basket.
+    box(ink,u.x,2.836,37.599,1.466,.073,.122);
+    box(0xffecb1,u.x,2.795,37.632,1.343,.019,.049);
   }
   box(red,-31.024,3.244,37.603,6.693,.781,.319);
   box(pale,-31.018,3.693,37.619,6.791,.136,.389);
@@ -53,6 +54,10 @@ function garage(s){
     part({motion:'shutter',bay:u.id},()=>{
       for(let j=0;j<13;j++)box(j%2?red:0xb23534,x,.115+h*(j+.5)/13,37.55,w,h/13-.004,.071);
       box(iron,x,.154,37.55,w,.08,.123);
+      for(const a of [-1,1])for(const y of [.548,.793]){
+        // Both faces of the same reflective slat travel with the shutter.
+        box(paper,x+a*w*.231,y,37.55,w*.433,.077,.081,0,0,-a*.207);
+      }
     });
     if(u.id!=='water'){
       box(iron,x,2.849,37.593,w,.112,.209);

@@ -205,3 +205,14 @@
 | [新加坡醫療集團 · 醫院介紹](https://www.nhghealth.com.sg/ktph) | 參照對象是新加坡義順的綜合醫院。保留島內原有教學醫院和報到、診間、候診動線。 |
 
 島內只開放地面層，屋頂和上層病房為外觀模型。池畔展廊展示原創的簡化人體構造模型，沒有病歷、真實影像、診斷或治療建議。
+
+## 35　消防局與救援車輛 · fire-station
+
+| 案例與資料 | 島上對照 |
+|---|---|
+| [德國萊茵河畔魏爾消防站 · ZHA 設計說明](https://www.zha.com/projects/architecture/vitra-fire-station) | 參照層疊牆板、門扇與柏油上的出動線。從行人門往西看斜向牆板接懸挑雨棚，三個車庫前的箭頭按後軸轉彎軌跡畫出。保留島上可收起的捲門與防夾判定。 |
+| [美國 Pierce · Pumper](https://www.piercemfg.com/fire-trucks/pumpers) | 平頭水箱車採開放器材櫃、捲管與低位水帶床，正面有直格進氣口。走到右側可切換供水路線。 |
+| [美國 Pierce · Aerial Platforms](https://www.piercemfg.com/fire-trucks/aerials/platforms) | 雲梯車可見桁架梯身、作業籃護欄及收起的支腿。 |
+| [美國 Horton · Type 1 Ambulances](https://hortonambulance.com/ambulances/type-1-ambulances/) | 貨車底盤上的高車廂搭配較低的短車鼻，旁邊有醫療器材櫃。青綠脈搏圖形為島上識別。 |
+
+三輛皆以虛構車型配合原街寬與門洞。車身尺寸、行駛空間屬島內模型，並非真實消防工程規格。車輛出庫在獨立測試場景中重現，站內開放步行和既有控制。
