@@ -11,51 +11,75 @@ const pi=Math.PI, half=pi*.5;
 const milk=0xffefd0,ink=0x164363,lagoon=0x087783,metal=0xb9dee1,amber=0xffad35;
 const side=v=>Math.sign(v)*Math.sqrt(Math.abs(v));
 
-// The perimeter is a rounded rectangle. The inner ring becomes a circle
-// over the basin. The radial ribs rise toward the apron, away from the curb.
+// The offset rain well fixes the centre of the inner ring. Broaden the
+// girders towards the four garden corners, keeping the perimeter bearing
+// at the original clerestory. Visitors can see into the sky through both
+// the outer glass shell and the inner funnel.
 export function canopyPoint(angle,t,dy=0){
   const c=Math.cos(angle),s=Math.sin(angle);
   const x=bx+.776*c,z=bz+.776*s;
-  const rise=.892+.238*c;
-  const height=3.822+rise*Math.sin(pi*t)+(.363-.132*s)*t;
-  return [x+t*(cx+5.31*side(c)-x),height+dy,z+t*(66.127+4.29*side(s)-z)];
+  const radius=t*.58+.21*(1-Math.cos(pi*t));
+  const rise=(3.314+.314*c)*Math.sin(pi*t);
+  const height=3.822+rise+(.363-.132*s)*t;
+  return [x+radius*(cx+5.31*side(c)-x),height+dy,z+radius*(66.127+4.29*side(s)-z)];
 }
 export function airCanopy(s,close){
   const {tube,face,glassFace}=s;
   const count=close?32:16;
-  const bands=close?[0,.177,.364,.568,.764,.917,1]:[0,.364,.764,1];
+  const bands=close?[0,.106,.215,.341,.497,.638,.774,.898,.962,1]:[0,.215,.497,.774,.898,1];
   for(let i=0;i<count;i++){
-    const a=(t,dy)=>canopyPoint(i*2*pi/count,t,dy);
-    const b=(t,dy)=>canopyPoint((i+1)*2*pi/count,t,dy);
+    const angle=2*pi/count;
+    const a=(t,dy)=>canopyPoint(i*angle,t,dy);
+    const b=(t,dy)=>canopyPoint((i+1)*angle,t,dy);
     for(let j=1;j<bands.length;j++){
-      const u=bands[j-1],v=bands[j];
-      if(v<=.364 || (u>=.568&&v<=.764&&i%4!==0)){
-        glassFace(i%2?0x78dbe4:0x73bcd3,a(u),b(u),b(v),a(v));
+      const u=bands[j-1],v=bands[j],cross=(i+j)%2;
+      const l=a(u),p=b(u),r=b(v),q=a(v);
+      if(v>.898){
+        // The eave is a continuous folded gutter at both distances.
+        face(v<1?metal:ink,l,p,r,q);
+        if(close)face(0xd29959,a(u,-.072),a(v,-.072),b(v,-.072),b(u,-.072));
       }else{
-        const paint=v>.917?lagoon:i%4?milk:0xecdfbe;
-        face(paint,a(u),b(u),b(v),a(v));
-        if(close)face(i%4?0xd3a36f:0xb88155,a(u,-.064),a(v,-.064),b(v,-.064),b(u,-.064));
+        // Each triangular pane has a straight shared edge. Small opaque
+        // solar shades face the apron and leave the view above the well.
+        const first=cross?[p,r,q]:[l,p,r],second=cross?[q,l,p]:[r,q,l];
+        if(u>=.341&&v<=.898&&(i+j*2)%5===0){
+          face(milk,...first);face(0xd9ad76,...first.slice().reverse());
+        }else glassFace(cross?0x63c8dc:0x91d6d9,...first);
+        glassFace(cross?0x4697ae:0x4bb5c1,...second);
       }
       if(close){
-        tube(milk,a(u,.012),a(v,.012),.037,.032,5);
-        tube(ink,a(u,-.087),a(v,-.087),.027,.027,5);
-        if(i%4!==0 && v<=.764){
-          const end=(i+j)%2;
-          tube(metal,end?a(u):b(u),end?b(v):a(v),.014,.014,4);
-        }
+        tube(i%4?milk:ink,l,q,.037,.033,5);
+        tube(i%4?0x427687:woodTone,a(u,-.074),a(v,-.074),.026,.026,4);
+        if(v<=.898)tube(metal,cross?p:l,cross?q:r,.023,.023,4);
+        if(j!==1)tube(j===5?ink:milk,l,p,.026,.026,4);
+      }else{
+        const strip=(a,b)=>[a[0],a[1]-b,a[2]];
+        face(ink,l,q,strip(q,.075),strip(l,.075));
+        face(milk,strip(l,.075),strip(q,.075),q,l);
+        if(j%2===0)face(metal,l,p,strip(p,.082),strip(l,.082));
       }
+    }
+    // Return the curved edge to a rectilinear glass head. At corners
+    // the broad eave folds in above the columns instead of floating.
+    const header=([x,,z])=>{
+      const u=x-cx,v=z-66.127;
+      const t=Math.max(Math.abs(u)/4.252,Math.abs(v)/(v>0?3.311:2.921));
+      return [cx+u/t,v<0&&Math.abs(u/t)<4.25?4.002:3.794,66.127+v/t];
+    };
+    const left=header(a(1)),right=header(b(1));
+    face(0xba8958,left,a(1,-.261),b(1,-.261),right);
+    if(close){
+      tube(ink,left,right,.07,.07,5);
+      tube(0xebdfbd,left,a(1,-.261),.036,.036,5);
     }
     face(ink,a(1),b(1),b(1,-.22),a(1,-.22));
     face(amber,a(1,-.22),b(1,-.22),b(1,-.265),a(1,-.265));
     face(lagoon,a(0),a(0,-.144),b(0,-.144),b(0));
     if(close){
       tube(amber,a(0),b(0),.055,.055,6);
-      tube(milk,a(.364),b(.364),.048,.048,6);
-      tube(milk,a(.764),b(.764),.051,.051,6);
+      tube(milk,a(.497,-.105),b(.497,-.105),.048,.048,6);
+      tube(milk,a(.898,-.096),b(.898,-.096),.051,.051,6);
       tube(milk,a(1),b(1),.038,.038,6);
-      // A shallow lantern spans the opening above the descending water.
-      glassFace(0x6ed1de,a(0),b(0),[bx,4.236,bz]);
-      if(i%4===0)tube(ink,a(0),[bx,4.236,bz],.023,.023,5);
       s.lit(()=>{
         face(0x50bfd2,a(1,-.214),b(1,-.214),b(1,-.255),a(1,-.255));
         tube(0x9cefff,a(0,-.133),b(0,-.133),.043,.043,5);

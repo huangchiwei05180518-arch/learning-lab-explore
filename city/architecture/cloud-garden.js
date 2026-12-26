@@ -26,7 +26,10 @@ function shrub(s,u,y,v,r,seed){
 function water(s){
   const {face,tube,glassFace}=s;
   const point=(a,y,r)=>[x+rx*r*Math.cos(a),y,z+rz*r*Math.sin(a)];
-  const sheet=(a,y,r)=>[x+r*Math.cos(a),y,z+r*Math.sin(a)];
+  const sheet=(a,y,r)=>{
+    const t=a+.274*(3.719-y),radius=r*(1+.043*Math.sin(5*t+1.14*y));
+    return [x+radius*Math.cos(t),y,z+radius*Math.sin(t)];
+  };
   for(let i=0;i<24;i++){
     const u=tau*i/24,v=tau*(i+1)/24;
     face(i%2?blue:jade,point(u,.422,1),point(v,.422,1),point(v,.1,.73),point(u,.1,.73));
@@ -34,18 +37,18 @@ function water(s){
     face(0x48b3b3,point(u,.397,.863),[x,.397,z],point(v,.397,.863));
     // Water narrows toward the low pool. Each filament stays inside the
     // collision outline below head height. Glass shares the window pass.
-    for(const [top,r0,end,r1] of [[3.719,.637,3.395,.48],[3.395,.48,2.746,.288],[2.746,.288,.402,.141]]){
-      const tint=i%3?0x3ee0e0:0x3d9fd7;
+    for(const [top,r0,end,r1] of [[3.719,.637,3.395,.48],[3.395,.48,2.746,.288],[2.746,.288,1.764,.191],[1.764,.191,.641,.153],[.641,.153,.402,.141]]){
+      const tint=i%3?0x1de6d7:0x268bca;
       glassFace(tint,sheet(u,top,r0),sheet(v,top,r0),sheet(v,end,r1),sheet(u,end,r1));
-      if(i%3===0){
-        const d=i%2?.021:.014;
-        face(i%2?0xa0f1ec:0x51b7cb,sheet(u,top,r0),sheet(u+d/r0,top,r0),
+      if(i%2===0){
+        const d=i%4?.022:.037;
+        face(i%4?0xaff4f0:0x3299bb,sheet(u,top,r0),sheet(u+d/r0,top,r0),
           sheet(u+d/r1,end,r1),sheet(u,end,r1));
       }
     }
     // Continuous highlights follow the water rather than floating strips.
     if(i%4===0){
-      for(const [a,b] of [[[.402,.143],[2.746,.29]],[[2.746,.29],[3.395,.482]],[[3.395,.482],[3.719,.639]]])
+      for(const [a,b] of [[[.402,.143],[.641,.155]],[[.641,.155],[1.764,.193]],[[1.764,.193],[2.746,.29]],[[2.746,.29],[3.395,.482]],[[3.395,.482],[3.719,.639]]])
         tube(i%8?0x83dcf5:0xcffffe,sheet(u,...a),sheet(u,...b),.008,.011,4);
     }
     if(i%2===0){
@@ -73,8 +76,11 @@ export function cloudGarden(s,hangingLight){
     const a=cx+d*4.202;
     for(const v of [63.417,65.281,69.269]){
       tube(milk,[a,.107,v],[a,3.343,v],.095,.072,8);
-      tube(blue,[a,2.786,v],[a,4.182,v],.074,.054,8);
-      for(const w of [-1,1])tube(milk,[a,2.678,v],[a-d*.68,4.617,v+w*.582],.062,.05,6);
+      tube(blue,[a,2.786,v],[a,3.859,v],.074,.054,8);
+      for(const w of [-1,1]){
+        const theta=(d<0?pi:0)+d*((v-66.24)*.241+w*.147);
+        tube(milk,[a,2.678,v],canopyPoint(theta,.898,-.039),.066,.046,6);
+      }
     }
     box(blue,a,3.841,66.35,.128,.197,6.429);
     box(wood,a,3.748,66.35,.173,.092,6.417);
@@ -91,6 +97,21 @@ export function cloudGarden(s,hangingLight){
     tube(wood,pivot,B,.027,.044,6);
     hangingLight(s,pivot[0],pivot[1],pivot[2],.493);
   }
+  // Two suspended ledges give each garden a distinct height. Use the
+  // portal posts and the departure beam as the load points so that
+  // the pedestrian aisle and the boarding window remain clear below.
+  for(const d of [-1,1]){
+    const xx=cx+3.473*d;
+    for(const [y,z0,reach] of [[3.458,67.848,2.211],[4.129,67.248,1.614]]){
+      box(blue,xx,y,z0,.599,.133,reach);
+      box(wood,xx,y+.072,z0,.611,.067,reach+.069);
+      for(const a of [-1,1]){
+        const v=z0+a*(reach/2-.071);
+        tube(blue,[xx,y,v],[cx+4.184*d,3.86,v],.033,.039,5);
+      }
+      for(let i=0;i<5;i++)shrub(s,xx,y+.092,z0+reach*(i-2)/5,.41+.081*(i%2),i+3);
+    }
+  }
   // Green gallery at the back of the departure board and a sunshade over
   // each seat row. No new solids in the passenger route.
   for(const [u,v] of airSeats){
@@ -99,7 +120,8 @@ export function cloudGarden(s,hangingLight){
       box(wood,X,3.224,v,.104,.113,1.219);
     }
     for(const d of [-1,1]){
-      tube(blue,[u+.534*d,3.232,v],[u+.534*d,4.403,v],.019,.019,5);
+      const edge=u<cx?pi:0;
+      tube(blue,[u+.534*d,3.232,v],canopyPoint(edge,.497,-.092),.019,.019,5);
       box(flame,u+.584*d,3.151,v,.056,.034,1.196);
     }
   }
