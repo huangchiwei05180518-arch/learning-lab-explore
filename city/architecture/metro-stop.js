@@ -1,3 +1,4 @@
+import {redVault,redEntrance} from './metro-vault.js';
 import {metroFloor} from '../metro.js';
 import {paving} from '../ground-finish.js';
 import {metroLine as line} from './sites.js';
@@ -74,6 +75,8 @@ export function gate(s,p,station){
       box(light,side*w*.78,2.873,-L/2,.076,.05,L-.25);
     }
     for(let j=0;j<7;j++)box(wood,0,2.944,-j*L/6,W,.125,.113);
+    if(!p.campus)redEntrance(s,W,L,h);
+    if(p.campus)
     box(accent,0,3.054,-L/2,W+.13,.157,L+.71);
     soft(accent,0,2.505,.092,W,.623,.243,.081);
     sign(p.code+'  '+station.name,0,2.525,.228,W-.155,.487,0,bg);
@@ -111,7 +114,7 @@ function stationWalls(s,p){
   }
   wall(false,a,b,f+.068);
   box(0xc7d7d0,(a+b)/2,3.953,p.z,b-a+.56,.09,5.54);
-  for(const side of [-1,1])box(light,(a+b)/2,3.654,p.z+side*.33,b-a,.044,.107);
+  if(p.campus)for(const side of [-1,1])box(light,(a+b)/2,3.654,p.z+side*.33,b-a,.044,.107);
 }
 
 export function concourse(s,p){
@@ -139,7 +142,8 @@ export function concourse(s,p){
   });
   box(steel,20.525,.088,z,.765,.153,4.767);
   box(mist,20.575,.131,z,.693,.147,2.741,0,0,.24);
-  stationWalls(s,p);canopy(s,p);
+  stationWalls(s,p);
+  if(p.campus)canopy(s,p);else redVault(s,p);
 }
 
 function ticketMachine(s,p,destination){

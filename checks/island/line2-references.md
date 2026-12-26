@@ -127,3 +127,9 @@
 [鹿特丹中央車站設計團隊 Benthem Crouwel Architects](https://www.benthemcrouwel.com/projects/rotterdam-central-station) 說明以不同尺度回應市中心及住宅區的乘客流量。島嶼站採大折頂，體育館站採開放的窄月台與連續採光帶，兩站以金屬折邊和暖木簷底呼應。
 
 本島自行設計的四組分叉柱、玻璃跨幅和金色雨棚飾邊避開月台黃線。保留北端體育館步道、到站指引、側邊護欄與候車區。分叉柱和出入口尺寸按本島所有車門開合位置配置。
+
+## 26　市中心捷運站 · metro-centre
+
+[斯德哥爾摩市旅遊局的 Solna Centrum 站介紹](https://www.visitstockholm.com/o/solna-centrum-subway-station/) 提到晚霞紅色與森林綠色的組合。[沿線車站總覽](https://www.visitstockholm.com/see-do/attractions/art-in-the-subway/) 展示如何讓乘客藉由牆面與月台辨識不同站點。
+
+島上以夕照色折面和細金色紋理構成連續拱頂。三角樹冠由原創幾何組成，沿樓梯延續至街口，和市中心站原有的深綠站牌一起辨認方向。此為固定的建築牆頂飾面，沒有複製原作圖樣、外站名稱或創設展品空格。
