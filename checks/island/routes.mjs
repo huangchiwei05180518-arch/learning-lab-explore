@@ -49,6 +49,15 @@ const origin={
   market:[...market.entry,0],
   cafe:[2.23,34.884,0]
 };
+// A walk planned around a counter can still strand a visitor who walks
+// straight at the exit after sewing. Check the full route, including both
+// edges of a small aiming tolerance, without the pathfinder.
+const fitting=walks.find(w=>w.id==='clothing-shop').stops.find(s=>s[0]==='看縫紉機');
+const [shopX,shopZ]=districtById.get('clothing-shop').entry;
+assert.ok(Math.abs(fitting[1]-shopX)<.01);
+for(const dx of [-.15,0,.15])for(let z=fitting[2];z<shopZ;z+=.15)
+  assert.ok(canWalk(shopX+dx,z),'blocked exit past the sewing bench at '+z);
+
 const required={'island-station':'知識島嶼站','power-hall':'電力教學站','wafer-hall':'晶圓學習館',hospital:'教學醫院',garden:'番茄田','aviation-terminal':'航空交通區','passenger-pier':'客運棧橋','police-station':'警察局','fire-station':'消防局','shopping-centre':'購物中心',cinema:'電影院','clothing-shop':'服飾店'};
 for(const [id,name] of Object.entries(required)){
   const record=districtById.get(id);

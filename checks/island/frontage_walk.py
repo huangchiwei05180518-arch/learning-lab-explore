@@ -61,7 +61,10 @@ def check(v):
                     .detail.some(r=>r.id==='gym/inside'&&r.lod==='local')""")
             r=sample(v,zone+'-'+str(i))
             assert r['near']==[zone]
+        if zone=='fire':
+            assert '防災教育室' in r['where'] and r['control']=='studyIntake'
         if zone=='mall':
+            assert abs(before['x']-pose(p)['x'])<.02
             assert r['control']=='stitch'
             exercise(p,'stitch')
             assert sample(v,'stitch')['text']!=r['text']

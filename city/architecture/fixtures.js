@@ -38,7 +38,7 @@ export function facingControl(controls,{x,z,yaw=0}){
 
 const half=Math.PI/2;
 export const reception=fixture('reception',[-22.52,.105,36.425,-half],[-.941,.942,-1.979,.332],{
-  actions:{studyIntake:[-1.03,1.03,.536,2.231]},views:[[-.085,2.042,-.046,-.11]],
+  actions:{studyIntake:[-1.03,1.03,.536,2.231]},views:[[-.085,1.765,-.046,-.076]],
   ports:{bell:[.685,2.044,-1.703],dispatch:[0,1.736,-1.87]}
 });
 export const turnout=fixture('turnout',[-20.63,.105,34.46,-half],[-.987,.983,-.091,.637],{
@@ -74,6 +74,7 @@ export const cafe=fixture('coffee',[3.463,.111,35.037,-half],[-1.774,1.848,-1.25
 // Keep the tailoring display behind the left window. The straight
 // aisle at x=8 connects the street door and the indoor arcade.
 export const sewingBench=fixture('sewing',[6.36,.1,36.46,Math.PI],[-1.221,1.296,-.31,.266],{
-  actions:{stitch:[-1.304,1.396,.18,1.986]},
-  views:[[-1.26,1.98,-.565,-.213]]
+  // Look diagonally across the display from the centre of the clear aisle.
+  actions:{stitch:[-1.776,1.396,.18,1.986]},
+  views:[[-1.64,1.92,-.707,-.213]]
 });
