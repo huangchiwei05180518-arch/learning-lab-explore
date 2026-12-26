@@ -280,6 +280,39 @@ aerial.onclick=async()=>{
 };
 const fieldModule=optional(()=>import('./field-camera.js?v=1'),'./field-camera.js');
 const fieldButton=document.querySelector('#city-map [data-field-camera]');
+const loadTransit=optional(()=>import('./transit-board.js'),'./transit-board.js');
+const mapCast=$('city-map').querySelector('[data-broadcast]'),stopCast=mapCast.cloneNode(true);
+const strip=$('ride-strip');
+let cast=null;
+stopCast.hidden=true;
+$('city-place-controls').append(stopCast);
+const stopName=(key,id)=>key==='bus'?shuttleStops.find(s=>s.id===id)?.name:stationName(id);
+function openCast(event){
+  const trigger=event.currentTarget;
+  if(dialog.open||state.rail?.aboard||state.shuttle?.aboard)return;
+  showDialog('resource','交通播報',trigger,'知識島嶼 · 跟車觀察');
+  const root=append('section','正在讀取車站與路線…');
+  root.className='traffic-news';
+  async function load(){
+    try{
+      const news=await loadTransit();
+      if(!dialog.open||!root.isConnected)return;
+      cast=news;
+      cast.mount(root,state,stopName,id=>{
+        dialog.close();
+        expansion.closeMenu(true);
+        if(id)visitPlace(id,true,trigger===mapCast?'city-map-toggle':null);
+        else canvas.focus({preventScroll:true});
+      },!!engine);
+    }catch{
+      if(!dialog.open||!root.isConnected)return;
+      root.textContent='播報暫時打不開。仍能從地圖選站搭車。';
+      append('button','重試播報',root).onclick=load;
+    }
+  }
+  load();
+}
+mapCast.onclick=stopCast.onclick=openCast;
 $('city-place-controls').append(fieldButton.cloneNode(true));
 function canPhotograph(){
   return !cameraMode&&!expansion.active&&!focused&&!state.rail?.aboard&&!state.shuttle?.aboard&&
@@ -520,7 +553,10 @@ function showState(next){
   else delete railButton.dataset.to;
   setText(directionButton,next.connection?next.connection:roadRide?.alternate?'搭往'+busName(roadRide.alternate):rail?.alternate?'改往'+stationName(rail.alternate):'');
   setText(railButton,rideAction||'');
-  setText(railLive,transitNote);
+  setText($('rail-copy'),transitNote);
+  stopCast.hidden=!!(aboard||cameraMode||!engine||next.flying||
+    !(rail||roadRide||ticket||next.stationIndoor||next.subway||next.busStop>=0));
+  cast?.syncRide(next,strip,stopName);
   railLive.hidden=!transitNote;
   railControls.hidden=railButton.hidden&&railLive.hidden&&directionButton.hidden;
   const room=rooms[state.hall],overview=state.mode==='overview';

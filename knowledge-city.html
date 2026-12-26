@@ -8,7 +8,7 @@
   <meta name="description" content="從中央廣場走進實驗樓、美術館、博物館、教學醫院和臺灣生態步道，也能從觀月台飛往太陽系。">
   <link rel="stylesheet" href="quantum.css">
   <link rel="stylesheet" href="article-card-return.css">
-  <link rel="stylesheet" href="city/city.min.css?v=ask-1">
+  <link rel="stylesheet" href="city/city.min.css?v=cast-1">
   <link rel="stylesheet" href="city/overlay.css?v=city-wafer-overlay-1">
   <link rel="stylesheet" href="city/wafer-line.css?v=city-wafer-line-1-probe-compact-1">
   <link rel="stylesheet" href="city/wafer-line-expose.css?v=wafer-prediction-2">
@@ -97,6 +97,7 @@
       "./city/power/line-model.js":"./city/power/line-model.js?v=power-1",
       "./city/power/line-bench.js":"./city/power/line-bench.js?v=power-1",
       "./city/lab-note.js":"./city/lab-note.js?v=slit-board-1",
+      "./city/transit-board.js":"./city/transit-board.js?v=cast-1",
       "./city/exhibit-questions.js":"./city/exhibit-questions.js?v=ask-1",
       "./city/architecture/campus-room.js":"./city/architecture/campus-room.js?v=island-quantum-1",
       "./city/architecture/guide-notes.js":"./city/architecture/guide-notes.js?v=island-crossing-1",
@@ -163,7 +164,7 @@
   <script src="content-route-data.js" defer></script><script src="article-card-return.js" defer></script>
   <script src="experiment-search-return.js?v=island-station-1" defer></script>
   <link rel="stylesheet" href="city/first-route.css">
-  <script type="module" src="city/city.js?v=ask-1"></script>
+  <script type="module" src="city/city.js?v=cast-1"></script>
   <link rel="stylesheet" href="city/power/embed/city-station.css?v=city-power-compact-1">
   <link rel="stylesheet" href="city/shadow/embed.css?v=city-museum-shadow-1-short-1">
   <link rel="stylesheet" href="city/island-handoff.css">
@@ -295,7 +296,7 @@
         <div class="viewer-bottom">
           <button class="walk-button" id="walk" hidden>開始漫步 <b aria-hidden="true">↗</b></button>
           <div class="rail-controls" id="rail-controls" hidden>
-            <p id="rail-live" role="status" hidden></p>
+            <p id="rail-live" role="status" hidden><span id="ride-strip" hidden></span><span id="rail-copy"></span></p>
             <button class="walk-button" type="button" id="rail-direction" hidden></button>
             <button class="action-button" id="rail-action" type="button" hidden></button>
           </div>
@@ -392,6 +393,7 @@
           <button type="button" data-itinerary aria-haspopup="dialog">排行程 · 依主題算時間</button>
           <button type="button" id="open-overlook" aria-haspopup="dialog" hidden>鳥瞰</button>
           <button type="button" data-field-camera aria-haspopup="dialog" aria-keyshortcuts="P" title="拍下眼前的島嶼（P）">拍照</button>
+          <button type="button" data-broadcast aria-haspopup="dialog">交通播報 · 跟車看日夜</button>
         </div>
         <div id="city-map-content"></div>
       </section>

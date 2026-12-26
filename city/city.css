@@ -324,6 +324,16 @@ body:has(.scene.scene-expanded){overflow:hidden}
 /* Keep the rail status by its action without occupying the walking pad's lane. */
 .rail-controls{min-width:0;max-width:min(300px,calc(100% - 143px));display:grid;gap:5px;justify-items:start;align-items:end}
 .rail-controls[hidden]{display:none}
+#ride-strip:not([hidden]){display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:1px 6px;padding:2px 0 5px;margin-bottom:5px;border-bottom:1px solid #65918b;overflow:clip}
+#ride-strip strong{font-size:.83rem;color:#aadacc}
+#ride-strip time{font:700 .86rem/1.5 ui-monospace,monospace;color:#ffe298}
+#ride-strip>span{grid-column:1/-1;color:#fff5d7}
+.rail-controls:has(#ride-strip:not([hidden])){max-width:min(285px,88%)}
+.rail-controls:has(#ride-strip:not([hidden])) #rail-live{max-width:100%}
+@media(prefers-reduced-motion:no-preference){
+  #ride-strip>span{animation:ride-news .45s ease-out both}
+  @keyframes ride-news{from{opacity:.4;transform:translateX(14px)}}
+}
 #rail-action[data-to]::after{content:attr(data-to);display:block;font-size:.78rem;line-height:1.4}
 #rail-direction{font-size:.87rem;padding:6px 10px}
 .rail-controls:has(#rail-action[data-to]){gap:4px}
@@ -1270,6 +1280,11 @@ body:has(.scene.scene-expanded){overflow:hidden}
 .island-intro:has(#island-startup:not([hidden])) [data-itinerary]{visibility:hidden}
 .island-map-tools{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:6px;margin-bottom:10px}
 #city-map [data-itinerary]{width:100%;white-space:normal;line-height:1.42;padding-inline:5px}
+.city-drawer [data-broadcast]{grid-column:1/-1;min-height:44px;background:#154645;color:#fffdee;border:0;font-size:.95rem}
+.city-drawer [data-broadcast]::before{content:'◉';color:#ffc578;margin-right:8px}
+.city-drawer [data-broadcast]:is(:hover,:focus-visible){background:#27695d;color:white}
+#city-place-controls [data-broadcast]{margin:7px 6px 0 0}
+#city-place-controls[data-city-open-exhibit] [data-broadcast]{display:none}
 .city-drawer [data-field-camera]{display:inline-flex;align-items:center;justify-content:center;gap:4px;font-size:14px;padding:6px 8px;min-height:44px;color:#13493f;background:#e3f0e7;border:1px solid #7ea496;border-radius:10px;white-space:nowrap}
 .city-drawer [data-field-camera]::before{content:'';border:2px solid currentColor;border-radius:3px;width:16px;height:11px;background:radial-gradient(circle,transparent 2px,currentColor 2.5px 3.5px,transparent 4px);box-shadow:-3px -5px 0 -3px currentColor}
 .city-drawer [data-field-camera]:is(:hover,:focus-visible){background:#145549;color:#fff}
