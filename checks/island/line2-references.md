@@ -244,3 +244,13 @@
 | [樟宜機場 · 綠籬步道](https://www.jewelchangiairport.com/en/attractions/hedge-maze.html) · [室內綠谷](https://www.jewelchangiairport.com/en/attractions/forest-valley.html) | 以連續植栽分隔人行轉角和其他視線。島上採用有收邊的綠籬和開口，從晶圓館休息廊往西，能看見分隔樹帶，轉入潔淨展廊則保留採光。 |
 
 這一批只調整航站外緣樹帶尺寸。保留現有機場入口、停機坪視線、晶圓館展品和後廊動線。
+
+## 37　鄰里市場 · market
+
+| 來源 | 島內借用的特徵 |
+|---|---|
+| 鹿特丹 [MVRDV · Markthal](https://www.mvrdv.com/projects/115/markthal) · [開發團隊 Provast](https://www.provast.nl/project/markthal-rotterdam/) | 借用厚實的馬蹄形拱殼與兩端通透的視線。在原攤位寬度內以錯色石材、拱肩和兩層側窗框出主通道，開放地面前後通行。 |
+| [Octatube · 玻璃索網端牆](https://www.octatube.nl/en_GB/project-item/projectitem/6-cablenet-facades-market-hall-rotterdam.html) | 從服飾店方向仰看細索交點和透明玻璃，從小院回望能看見另一端。模型簡化固定節點，不作結構模擬。 |
+| [ArchDaily · 室內外照片](https://www.archdaily.com/553933/markthal-rotterdam-mvrdv) · [壁面藝術背景](https://en.wikipedia.org/wiki/Markthal#Artwork) | 借用把食材放大到拱頂的構想，重新用幾何切面設計柑橘、奇異果、葉脈和果籽。無貼圖、原作圖像或新增展位。 |
+
+島上是兩攤連接後院的鄰里市場。住宅、公寓和停車場沒有引入。保留原場地、教學操作、六角地標、人行道及回程箭頭。

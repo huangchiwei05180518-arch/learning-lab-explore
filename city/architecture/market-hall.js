@@ -3,6 +3,7 @@
 import {marketSite} from './sites.js';
 import {marketScreens} from '../neighborhood-market.js?v=city-neighborhood-market-1';
 import {bazaarRoof} from './garden-forms.js';
+import {harvest} from './market-inlay.js';
 import {fixture} from './fixtures.js';
 import {floor,hangingLight,planter} from './finishes.js';
 
@@ -37,7 +38,7 @@ const boxCentre=([l,r,n,f])=>[(l+r)/2,(n+f)/2];
 function roof(s){
   const {box,tube,sign,oval}=s;
   const mid=marketSite.origin[0];
-  bazaarRoof(s,true);
+  bazaarRoof(s,true);harvest(s);
   for(const [x,z] of marketSite.posts){
     box(forest,x,1.046,z,.119,2.092,.119);
     box(fern,x,.336,z,.164,.672,.166);
@@ -73,6 +74,7 @@ function roof(s){
       tube(iron,[x,2.618,z],[x,h,z],.018);
       oval(i?0xf09d26:0xcb4724,x,h,z,.139,.174,.139);
       for(const d of [-1,1])tube(brass,[x,h+d*.151,z],[x,h+d*.176,z],.072);
+      oval(i?0x9ac84d:0x52b870,x-a*.073,h+.186,z,.105,.042,.069,0,0,a*.627);
       s.lit(()=>tube(0xff9a35,[x,h-.016,z],[x,h+.016,z],.138,.138,8));
     }
   }
