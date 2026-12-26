@@ -15,14 +15,20 @@ export function slab(s,c,[l,r,n,f],y,h){
   s.box(c,(l+r)/2,y+h/2,(n+f)/2,r-l,h,f-n);
 }
 
+// Keep paving in the atlas without hiding it when the visitor turns off
+// lettering. Its only extra geometry is one quad per floor in the batch.
+export function mallFloor(s,...args){
+  s.part({surface:true},()=>floor(s,...args));
+}
+
 function facade(s){
   const {box,sign,soft,tube,group}=s;
   // Shared cornice, stone bands and public street canopy. The openings
   // below line up with the original three shop fronts and both side arcades.
   marketDome(s,true);
   colonnade(s,true);
-  box(0xa08f75,-2.55,5.745,38.008,27.85,.31,.201);
-  box(ivory,-2.55,5.622,38.172,27.914,.19,.168);
+  box(0xa08f75,1.85,5.745,38.008,19.05,.31,.201);
+  box(ivory,1.85,5.622,38.172,19.114,.19,.168);
   box(0x293c48,-2.55,2.681,38.011,27.79,.171,.634);
   box(gold,-2.55,2.613,38.348,27.792,.076,.059);
   for(const room of mallRooms){
@@ -42,8 +48,9 @@ function facade(s){
       box(gold,x+a*.998,1.32,front+.195,.035,2.365,.038);
     }
     box(ink,x,2.429,front,w,.267,.311);
-    box(color,x,2.518,front+.579,w-.412,.145,1.622);
-    box(0xfce1a1,x,2.455,front+1.389,w-.399,.058,.034);
+    const canopy=id==='cinema'?w-.412:2.029;
+    box(color,x,2.518,front+.579,canopy,.145,1.622);
+    box(0xfce1a1,x,2.455,front+1.389,canopy+.013,.058,.034);
     if(id==='shopping-centre'){
       s.part({streetSign:true},()=>{
         soft(pine,x,3.209,38.159,3.535,.766,.24,.104);
@@ -69,26 +76,21 @@ function facade(s){
         for(let i=-11;i<=11;i++)box(light,x+i*.219,2.399,39.108,.059,.053,.027);
       });
     }else{
-      for(let i=-6;i<=6;i++){
-        const c=i%2===0?0xd57542:0xffefcc;
-        box(c,x+i*.453,2.51,front+.638,.453,.1,1.635,.153);
-        soft(c,x+i*.453,2.294,front+1.444,.453,.272,.071,.07);
-      }
       s.part({streetSign:true},()=>{
         rampSign(s,'服 飾 店',x,2.792,38.638,2.234,0,'#8f402c');
       });
     }
   }
   // The centre and the cinema share the same deep cornice.
-  for(let i=0;i<12;i++){
+  for(let i=4;i<12;i++){
     const x=-15.117+i*2.281;
     box(0x665d4d,x,5.581,38.31,1.944,.091,.271);
     for(const a of [-1,1])box(light,x+a*.578,5.529,38.331,.106,.017,.131);
   }
   // High clerestory across the arcade. The opaque cinema is set back from it.
-  for(let i=0;i<28;i++){
+  for(let i=9;i<28;i++){
     const x=-15.92+i*.991;
-    if(x< -7.779||mall.vaults.some(([l,r])=>x>=l&&x<=r)){
+    if(mall.vaults.some(([l,r])=>x>=l&&x<=r)){
       s.pane(x,4.126,37.916,.991,2.849);
     }else box(i%3===1?0x41717b:slate,x,4.126,37.916,.985,2.849,.113);
     box(brass,x-.478,4.126,38.102,.058,2.858,.261);
@@ -117,7 +119,7 @@ function facade(s){
 function arcade(s){
   const {box,tube,sign}=s;
   slab(s,stone,passage,-.026,.114);
-  floor(s,'promenade',passage,.097,'#ede1c8','#cfc3a7',[],1.337);
+  mallFloor(s,'promenade',passage,.097,'#ede1c8','#cfc3a7',[],1.337);
   for(const wall of mallPassageWalls)slab(s,ivory,wall,0,2.447);
   for(const r of mallRooms){
     const [l,rgt]=rearDoorLimits(r),cx=(l+rgt)/2;

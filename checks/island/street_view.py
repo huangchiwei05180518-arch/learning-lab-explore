@@ -24,6 +24,11 @@ VIEWS = {
     'left': (-44.48,44.75,-.941,.323),
     'tip': (-19.291,44.21,.854,.422),
     'shopfront': (-21.41, 44.64, -1.016, .16),
+    'avenue': (-25.635,44.59,-1.083,.293),
+    'dome': (-18.534,44.41,-.679,.416),
+    'arcade': (1.991,43.38,1.03,.286),
+    'oculus': (-12.033,37.441,.088,.889),
+    'boutique': (8,42.034,0,.145),
     'mall': (-12, 42.034, 0, .145),
     'east': (-19, 44.28, 1.015, .041),
     'watch': (-31.73, 44.48, .709, .22),
@@ -71,13 +76,13 @@ def compare(browser, url, width, name, out, *, restore=False):
         print(width, name, stage, tags, stats)
         return tags
 
-    def toggle(hidden):
+    def toggle(hidden, option='shape'):
         press(p, '#city-map-toggle')
         p.locator('#city-map').wait_for()
         assert p.locator('#city-map-content [data-place-id=fire-station]').count()
         press(p, '#city-map [data-display]')
         dialog = p.locator('.island-display[open]')
-        choice = dialog.locator('input[name=shape]')
+        choice = dialog.locator(f'input[name={option}]')
         assert choice.is_checked() != hidden
         if mobile:
             choice.tap()
@@ -85,7 +90,7 @@ def compare(browser, url, width, name, out, *, restore=False):
             choice.press('Space')
         assert choice.is_checked() == hidden
         assert dialog.evaluate("e=>e.scrollWidth<=e.clientWidth+1")
-        if hidden:
+        if hidden and option=='shape':
             p.screenshot(path=f'{prefix}-settings.png', scale='css')
         press(p, '.island-display[open] button')
         dialog.wait_for(state='detached')
@@ -130,6 +135,11 @@ def compare(browser, url, width, name, out, *, restore=False):
         with Image.open(clean) as frame:
             assert ImageStat.Stat(frame.convert('L')).stddev[0]>9
         report['scenes']['shape']['canvas']=clean.name
+        if name=='dome' and mobile:
+            toggle(True,'night')
+            assert not capture('night')
+            assert report['scenes']['night']['pose']==report['scenes']['shape']['pose']
+            toggle(False,'night')
         if name=='row':
             assert report['scenes']['street']['focus']==report['scenes']['shape']['focus']
             press(p,'#nearby-map')

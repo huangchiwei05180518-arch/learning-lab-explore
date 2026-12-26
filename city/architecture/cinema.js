@@ -2,9 +2,9 @@ import {till} from './fixtures.js';
 import * as T from '../../vendor/three.module.js';
 import {studio} from './studio.js';
 import {attendant} from './people.js';
-import {floor,rampSign} from './finishes.js';
+import {rampSign} from './finishes.js';
 import {theatreWalls,auditoriumSeats,projectorBase} from './mall-plan.js';
-import {slab} from '../mall-world.js';
+import {mallFloor,slab} from '../mall-world.js';
 
 const ink=0x191929,plum=0x412840,brass=0xda944c,paper=0xffebc7,velvet=0x9e2836,
   steel=0x515463,light=0xffca72,half=Math.PI/2;
@@ -89,7 +89,13 @@ function concessions(s){
 }
 export function lobby(list){
   const s=studio(list),{box,soft,sign}=s;
-  floor(s,'lobby',[-5.566,1.566,32.442,37.404],.102,'#ad8175','#94665c',[[.38,34.918,1.4,2.449],[-3.917,34.824,1.67,2.784]],.767);
+  mallFloor(s,'lobby',[-5.566,1.566,32.442,37.404],.102,'#ad8175','#94665c',[[.38,34.918,1.4,2.449],[-3.917,34.824,1.67,2.784]],.767);
+  // Pack both tall posters next to the floor before the short labels.
+  // The first atlas row uses 349 + 174 + 174 + 325 = 1022 of 1024 px.
+  for(let i=0;i<2;i++){
+    poster(s,.303+i*.971,1.319,32.23,Math.PI,!!i);
+    poster(s,-2.771,1.276,34.442+i*1.287,half,!!i);
+  }
   slab(s,plum,[-5.595,1.507,32.44,37.454],0,.084);
   box(0x50273c,-1.646,.113,34.941,1.154,.017,4.733);
   for(const a of [-1,1])box(brass,-1.646+a*.558,.127,34.941,.036,.018,4.733);
@@ -99,10 +105,6 @@ export function lobby(list){
     box(light,-1.96+a*(.851+i*.114),2.309,31.959,.049,.069,.028);
   }
   rampSign(s,'←  售票   ・   影廳  ↑',-1.847,2.168,32.694,2.307,0,'#58304b');
-  for(let i=0;i<2;i++){
-    poster(s,.303+i*.971,1.319,32.23,Math.PI,!!i);
-    poster(s,-2.771,1.276,34.442+i*1.287,half,!!i);
-  }
   for(const z of [33.416,35.056,36.597]){
     box(light,-1.605,2.357,z,1.679,.039,.166);
   }
@@ -191,7 +193,7 @@ function auditorium(s){
   }
   soft(0x110e1b,-.571,4.135,32.772,3.829,2.294,.107,.083);
   soft(0x242539,-.571,4.135,32.835,3.641,2.025,.056,.022);
-  part({channel:'projector',active:true},()=>{
+  part({channel:'projector',active:true,surface:true},()=>{
     s.art('screen',-.571,4.135,32.872,3.609,2.021,0,512,288,(ctx,w,h)=>seascape(ctx,w,h,false),0x9bdac9);
     box(0xedbd8e,-.571,3.056,32.839,3.577,.026,.039);
   });

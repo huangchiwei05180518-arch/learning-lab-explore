@@ -461,14 +461,14 @@ export function createBlocks({scene,software,equipment,refresh,measure=()=>0,con
       rec.model.visible=visible;
       if(visible&&rec.lod==='near'){
         const {x,z}=block.site?.locate(place)??place;
-        const openHall=block.site===fire||block.site===civic;
+        const openHall=block.site===fire||block.site===civic||block.site===mall;
         const outsideHall=openHall&&(place.flying||!block.site.within(place.x,place.z,block.site.enclosure));
         const room=block.id==='mall'&&!place.flying&&place.elevation===0&&z>32.73&&z<36.99
           ?mallRooms.find(r=>x>=r.left&&x<=r.right):null;
         for(const mesh of rec.model.children){
           // Open bays and the glazed public hall expose lettering from the street.
           // In silhouette mode restore those instructions once inside.
-          if(openHall&&mesh.userData.architecture==='signs'&&!mesh.userData.streetSign)
+          if(openHall&&mesh.userData.architecture==='signs'&&!mesh.userData.streetSign&&!mesh.userData.surface)
             mesh.layers.set(outsideHall?signLayer:0);
           if(mesh.userData.roofPanel)mesh.visible=!inspection?.cutaway;
           // Two shops along the same side of a corridor cannot see

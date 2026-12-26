@@ -50,13 +50,13 @@ function windows(model,site){
     }
   }
   if(site.well){
-    const {x,z}=site.well;
+    const {x,z,tip}=site.well;
     let count=0;
     for(const [a,b] of [[.86,.43],[.7,-.35],[-1.15,-.41],[1.22,-.96]]){
-      if(glass(x+a,z+b,eyeHeight,new Vector3(0,1,0),10))count++;
+      if(glass(x+a,z+b,eyeHeight,new Vector3(0,1,0),tip))count++;
     }
     console.log('open well',count);
-    assert.ok(count>=2,'atrium ceiling blocks the glazed well');
+    assert.ok(count>=3,'atrium ceiling blocks the glazed well');
   }
 }
 const pt=new Vector3();
@@ -93,6 +93,18 @@ for(const id of ['fire','civic','mall']){
     for(const [limit,r] of problems)console.log('exceeds',limit,r.map(n=>+n.toFixed(3)));
     if(problems.size)process.exitCode=1;
     assert.ok(count>0);
+    if(id==='mall'){
+      assert.ok(Math.abs(site.well.tip-top)<.085,'mall lantern missing');
+      if(!high)distantTop=top;
+      else{
+        assert.ok(Math.abs(top-distantTop)<.02,'dome height changed');
+        // The atlas also stores paving and the live picture. They must
+        // stay out of the group switched off by "收起建築標示".
+        const surfaces=list.filter(m=>m.userData.surface);
+        assert.equal(surfaces.filter(m=>!m.userData.channel).length,4,'floor lost with labels');
+        assert.ok(surfaces.some(m=>m.userData.channel==='projector'&&m.userData.active));
+      }
+    }
     if(id==='civic'){
       assert.equal(site.approach[1],blocks.find(b=>b.id==='fire').site.approach[0]);
       assert.ok(top>site.lantern.antenna,'aerial visible above the room');

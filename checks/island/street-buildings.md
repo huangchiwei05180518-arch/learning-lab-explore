@@ -28,6 +28,13 @@
 - 用 `forecourt`、`patrol`、`watch` 在兩端和正面同角度比對。收起建築標示時也隱藏車身文字和從戶外透過玻璃看得到的操作牌。走進市民資訊廳可讀到設備資訊。固定視角只用於對照，不算步行。
 - `civic_walk.py` 從地圖到警察局前，一路走過市民資訊廳與防災教育室再折返，測窗邊視差與阻擋。沿原本 16 站通過派勤桌與後勤側門，操作服務車燈，從正門回街再回廣場。只記錄前三段出入和跨街區的畫布抽幀，後續設備另留照片與讀值。資產峰值包含建置暫存，手機硬體及整個瀏覽器記憶體仍需分開實測。
 
+## 商場的拱廊、穹頂與櫥窗
+
+- 取米蘭迴廊的高拱入口、金屬與玻璃的採光結構、八角中庭這三個手法。島上平面跟著約 27.7 × 8.4 公尺的街廓，沿街商店共用後方走廊。主拱偏在書店一側，沒有按原型重建十字平面。從街角能對照扇窗、室內地面的八角拼花與屋頂。天窗尖頂約 15.37 公尺，兩個較低的採光拱分別在支路上方，影廳與放映室上方不開天窗。
+- 書籍展示留在櫃台背側，服裝人臺留在兩排衣架末端。遮棚和吊燈不用人行道立柱。收起標示時保留玻璃後方的地磚與商品，進門後依然能讀設備。影城圖集將兩幅較高的海報和地板排在一起，保留圖像與文字的原始解析度，減少未使用的貼圖空間。
+- 從廣場選購物中心後，用鍵盤或觸控步行進門，往返消防局防災教育室。記錄每段位移與畫布影格，向側窗前進直到受阻。走書店、電梯、二樓迴廊、放映室、影廳和樓梯，回共用走廊查聲音。東側另從服飾店實走，經咖啡吧至售票與爆米花機。商品不新增任務，仍以原有設備學習。
+- 每一次交接分開檢查兩個數字。時間序列的峰值含基礎、共用、遠近景和建置暫存。另從近景安裝前的總量，加上即將啟用的近景，驗算保守上界。兩項皆須在 24 MiB 以內，沒有將瀏覽器的程序或手機整機記憶體計入。
+
 ## 接手與測試
 
 - 在 `city/architecture/sites.js` 調整街區或單棟的水平擺位、朝向和比例。入口、學習停靠點、模型、玻璃開口與碰撞共用原圖座標。塔樓中心、天窗和飛行限高共用定位。室內家具細部、折面、拱肋、路緣和外部交通銜接仍有局部定值。移動整區後需要重新驗證與鄰街的接點。
@@ -45,6 +52,9 @@ python checks/island/arcade.py --width 390 --out /tmp/fronts
 python checks/island/arcade.py --width 320 --brief --out /tmp/fronts
 python checks/island/arcade.py --width 1440 --brief --out /tmp/fronts
 python checks/island/civic_walk.py --width 390 1280 --out /tmp/civic-walk
+python checks/island/mall_walk.py --width 390 1280 --out /tmp/mall-walk
+python checks/island/mall_east.py --width 390 --out /tmp/mall-east
+python checks/island/street_view.py --width 390 --out /tmp/mall-views dome avenue arcade boutique oculus
 python checks/island/street_view.py --width 390 --out /tmp/civic-views forecourt patrol watch
 python checks/island/fire_walk.py --width 390 1280 --out /tmp/fire
 python checks/island/street_view.py --width 390 --out /tmp/facades left arrival tip

@@ -1,7 +1,8 @@
 import {bookcase,bookDesk,cafe,sewingBench} from './fixtures.js';
 import {studio} from './studio.js';
 import {attendant} from './people.js';
-import {floor,planter,hangingLight,rampSign} from './finishes.js';
+import {mallFloor} from '../mall-world.js';
+import {planter,hangingLight,rampSign} from './finishes.js';
 
 const oak=0xb3764e,dark=0x5c3931,pine=0x195955,cream=0xf5e7ca,brass=0xeeb863,
   ink=0x1e303d,steel=0x60737b,clay=0xbe5937,half=Math.PI/2;
@@ -49,12 +50,27 @@ function bookshop(s){
     attendant(s,.166,0,-.626,-.164,{coat:0x516a5b,bun:true});
   });
 }
+// Eight points below the eight lantern bays. The stone pieces share
+// edges in a single opaque batch, without another texture or collider.
+function compass(s){
+  const point=(n,r)=>[-12.512+Math.sin(n*Math.PI/8)*r,.119,35.014+Math.cos(n*Math.PI/8)*r];
+  for(let n=0;n<16;n++){
+    const j=n+1,a=point(n,n%2?.402:.943),b=point(j,j%2?.402:.943);
+    s.face(n%2?pine:0x428981,point(n,0),a,b);
+    s.face(cream,a,point(n,1.011),point(j,1.011),b);
+    for(const [lo,hi,c] of [[1.011,1.062,brass],[1.062,1.209,n%2?0xa75739:0xce814d],
+      [1.209,1.261,cream],[1.261,1.318,pine]]){
+      s.face(c,point(n,lo),point(n,hi),point(j,hi),point(j,lo));
+    }
+  }
+}
 export function atrium(list){
   const s=studio(list),{box,soft,ring,tube,sign,oval}=s;
   box(0xb0a78d,-12,.04,35.173,8.694,.104,5.439);
-  floor(s,'atrium',[-16.179,-7.797,32.431,37.907],.106,'#e3d8c0','#cdc0ac',[
+  mallFloor(s,'atrium',[-16.179,-7.797,32.431,37.907],.106,'#e3d8c0','#cdc0ac',[
     [-14.51,33.98,1.33,.915],[-9.608,35.221,1.249,.835],[-14.59,36.928,1.336,.764],[-16.02,36.047,.626,1.926]
   ]);
+  compass(s);
   // The previous soft bench, directory and the original KayKit table stay in place.
   soft(pine,-14.5,.314,33.92,1.516,.428,.773,.093);
   soft(0xdab67f,-14.5,.572,33.92,1.555,.177,.821,.09);
@@ -67,7 +83,9 @@ export function atrium(list){
     sign('1F　商店・咖啡吧',0,-.107,.076,1.093,.178,0,'#eee3ca','#283d41');
   });
   for(const a of [-1,1]){
-    box(0xe8d7bc,-12+a*4.14,4.09,35.057,.152,3.439,5.634);
+    // Leave the upper western arcade open to the street glazing.
+    if(a>0)box(0xe8d7bc,-12+a*4.14,4.09,35.057,.152,3.439,5.634);
+    else box(pine,-16.169,2.516,35.057,.19,.237,5.634);
     for(let i=0;i<11;i++)box(0xc2ae90,-12+a*4.05,4.061,32.826+i*.467,.069,3.425,.056);
   }
   // The light rings hang in the open well, aligned with the glass crown.
@@ -111,7 +129,9 @@ function sewing(s){
     box(oak,0,.863,0,2.489,.143,.525);
     for(const x of [-1.049,1.049])box(dark,x,.406,0,.121,.823,.494);
     box(0x90644d,0,.648,0,2.243,.238,.063);
-    sign('裁縫工作台',0,.656,.044,1.59,.215);
+    // A forward-set plate stays clear of both the hem and the table lip.
+    box(dark,.472,.646,.143,.949,.237,.234);
+    sign('裁縫工作台',.472,.646,.268,.897,.211);
     soft(cream,.361,1.219,-.028,.232,.511,.264,.067);
     soft(cream,.089,1.453,-.019,.778,.21,.259,.069);
     soft(cream,.063,.972,.007,.954,.074,.333,.029);
@@ -142,7 +162,7 @@ function sewing(s){
 export function clothing(list){
   const s=studio(list),{box,soft,tube,group,ring}=s;
   box(0xc4976e,8,.051,34.788,6.535,.087,4.701);
-  floor(s,'cloth',[4.812,11.181,32.432,37.033],.102,'#d3ab83','#bf9771',[[5.88,34.665,1.18,1.89],[10.039,34.648,1.24,1.74]],.717);
+  mallFloor(s,'cloth',[4.812,11.181,32.432,37.033],.102,'#d3ab83','#bf9771',[[5.88,34.665,1.18,1.89],[10.039,34.648,1.24,1.74]],.717);
   box(0xffedcf,8,3.458,34.774,6.72,.129,4.733);
   for(const a of [-1,1]){
     const x=8+a*2.077;
@@ -175,7 +195,8 @@ export function coffeeStand(list){
     for(let i=-13;i<=13;i++)box(0x527669,i*.127,.44,.298,.043,.721,.023);
     sign('咖 啡 吧',0,.613,.318,1.224,.329,0,'#2d5147');
     box(oak,0,1.284,-1.168,3.476,2.498,.118);
-    sign('研磨   →   萃取   →   取餐',0,2.022,-1.096,3.279,.449,0,'#4e3428');
+    // Centre the complete sequence between the two tasting sightlines.
+    sign('研磨   →   萃取   →   取餐',-.058,2.022,-1.096,1.758,.287,0,'#4e3428');
     for(const x of [-1.286,-.906,-.535]){
       tube(cream,[x,.967,-.077],[x,1.362,-.077],.127,.144);
       tube(dark,[x,1.362,-.077],[x,1.446,-.077],.152);
