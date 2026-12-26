@@ -83,11 +83,12 @@ if(empty){
   const enter=tour.stops.find(([name])=>name==='從訓練塔進防災展廊');
   // Resume on the bridge or at a case, on the rear wall, and beneath
   // the wing. The ground-floor tour and a guided visit keep their step.
-  for(const item of [enter,...tour.stops.filter(s=>items.some(t=>s[0]==='看'+t.work.name))]){
+  for(const item of [enter,...tour.stops.filter(s=>s[0]===e.finalLabel||items.some(t=>s[0]==='看'+t.work.name))]){
     const [,px,pz,yaw,,elevation]=item;
     const standing={x:px,z:pz,yaw,elevation};
     assert.equal(tour.freeStep(standing,0),tour.stops.indexOf(item)+1);
     assert.equal(tour.freeStep(standing,5),5);
+    assert.equal(tour.freeStep(standing,5,false),tour.stops.indexOf(item)+1);
     assert.equal(tour.freeStep({...standing,elevation:0},0),0);
     assert.equal(tour.stops[tour.freeStep({...standing,yaw:Math.PI},0)][0],'走過小橋回訓練塔');
   }

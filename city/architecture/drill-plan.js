@@ -47,18 +47,19 @@ export function drillRoute(site,guide){
   const index=guide.stops.findIndex(s=>s[0]==='走上訓練塔')+1;
   // Keep an active visit intact. A free walk or page restore on the upper
   // deck should continue to the next case instead of restarting at dispatch.
-  function freeStep(place,current){
-    if(current||place.elevation!==h)return current;
+  function freeStep(place,current,guided=current!==0){
+    if(guided)return current;
+    if(place.elevation!==h)return 0;
     const p=site.locate(place);
-    if(!drillWalk(e,p.x,p.z))return current;
+    if(!drillWalk(e,p.x,p.z))return 0;
     const exit=stops.length-1;
     if(Math.cos(p.yaw)<-.6)return index+exit;
-    for(let i=0;i<exit;i++){
-      const [,u,v]=stops[i];
-      if(Math.hypot(p.x-u,p.z-v)<.24)return index+i+1;
-      if(p.z>=v-.09)return index+i;
-    }
-    return index+exit;
+    // The rear window and last case share a depth. An exact position
+    // takes priority over the order of the cases down the aisle.
+    const at=stops.findIndex(([,u,v])=>Math.hypot(p.x-u,p.z-v)<.24);
+    if(at!==-1)return index+at+1;
+    const ahead=stops.findIndex(([,u,v])=>p.z>=v-.09);
+    return index+(ahead<0?exit:ahead);
   }
   return site.route({...guide,observations,freeStep,near:p=>guide.near(p)||p.elevation===h&&underHall(e,p.x,p.z),
     via:[...guide.via,...via],stops:[...guide.stops.slice(0,index),...stops,...guide.stops.slice(index)]});
