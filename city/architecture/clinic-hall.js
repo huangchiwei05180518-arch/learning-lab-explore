@@ -14,6 +14,41 @@ const teal='#125d5a',navy='#18384f',warm='#ffdb87';
 export const queueNumber='B11';
 const [l,r,n,f]=site.enclosure;
 
+// Keep a clear sight line at eye height. The two faces of the glass share
+// the same marks, including from a step away when the sill is out of view.
+function glazingMarks(s,x,w){
+  const {box}=s;
+  box(milk,x,1.215,0,w,.042,.015);
+  box(jade,x,1.628,0,w,.037,.012);
+  box(milk,x,1.651,0,w,.012,.013);
+  for(const d of [-1,1]){
+    const u=x+d*w*.25;
+    box(green,u,1.609,0,.132,.128,.018);
+    box(milk,u,1.609,0,.088,.029,.024);
+    box(milk,u,1.609,0,.029,.088,.023);
+  }
+}
+
+// Narrow planters sit on the street half of the sill, within the wall's
+// collision margin. Fold each leaf along its midrib; no extra texture.
+function sillGarden(s,x,w){
+  const {box,face}=s;
+  box(green,x,.891,1.05,w,.139,.145);
+  box(honey,x,.951,1.05,w+.027,.037,.166);
+  for(let i=-3;i<=3;i++){
+    const u=x+i*w/7.8;
+    for(const d of [-1,1]){
+      const h=1.077+.042*((i+4+d)%3);
+      const base=[u,.959,1.053],tip=[u+d*.138,h,1.076+d*.037];
+      const edge=[u+d*.012,h-.038,1.025],outer=[u+d*.113,.982,1.118];
+      face(0x318063,base,outer,tip);
+      face(0x649c55,tip,outer,base);
+      face(0x8fc95e,base,tip,edge);
+      face(0x58a466,edge,tip,base);
+    }
+  }
+}
+
 function windowWall(s,[a,b,c,d],side=false){
   const {group,box,pane}=s;
   const w=side?d-c:b-a,thickness=side?b-a:d-c;
@@ -30,10 +65,11 @@ function windowWall(s,[a,b,c,d],side=false){
       if(i===spans)continue;
       const mid=x+.5*w/spans;
       pane(mid,2.014,0,w/spans-.06,2.432,0,sky);
-      for(const dy of [0,.123])box(milk,mid,1.192+dy,0,w/spans-.06,.041,.02);
+      glazingMarks(s,mid,w/spans-.06);
     }
     box(green,0,2.801,0,w,.066,.131);
   });
+  if(c===f)sillGarden(s,(a+b)/2-Math.sign(a)*.347,w-1.002);
 }
 
 function garden(s){
@@ -84,14 +120,28 @@ export function pavilion(s){
     for(const a of [-1,1])tube(steel,[x,2.331,z],[x+a*.473,3.502,z],.069);
   }
   box(mint,0,3.311,.936,2.797,1.259,.201);
-  for(const x of site.door)box(jade,x,1.525,.923,.129,2.747,.264);
-  sign('衛教大廳',0,2.76,1.056,1.727,.388,0,teal);
-  sign('出口  ↑',0,2.755,.813,1.411,.382,pi,teal);
+  // The outer fascia and return sign share a solid header. Keep both
+  // jambs outside the route used by the wheelchair and the floor arrows.
+  box(green,0,2.758,.929,3.018,.515,.329);
+  box(honey,0,3.022,.929,3.154,.059,.386);
+  box(steel,0,2.503,.929,3.056,.055,.369);
+  sign('衛教大廳',0,2.758,1.1,1.786,.408,0,teal);
+  sign('出口  ↑',0,2.758,.758,1.411,.388,pi,teal);
+  for(const x of site.door){
+    const jamb=x+Math.sign(x)*.067;
+    box(jade,jamb,1.329,.929,.156,2.351,.224);
+    box(green,jamb,.337,.929,.184,.368,.26);
+    box(honey,jamb,1.397,.929,.073,2.154,.256);
+    box(milk,x*.805,2.758,.929,.249,.078,.347);
+    box(milk,x*.805,2.758,.929,.078,.249,.345);
+  }
   for(const a of [-1,1]){
     box(jade,a*.871,.166,1.41,.092,.011,3.723);
     box(jade,a*.871,.12,-1.019,.092,.015,1.146);
     for(const z of [-1.344,-.362,1.601,2.674])box(0xda8c24,a*.184,z>.5?.172:.121,z,.096,.018,.522,0,a>0?-1:1);
-    for(let i=0;i<6;i++)box(i%2?oak:honey,a*(4.997-i*.137),1.854,1.113,.063,2.388,.244,0,a*.331);
+    // Recess the fins between the pane and the outer frame. The near
+    // plane must stay clear even when sliding sideways along the glass.
+    for(let i=0;i<6;i++)box(i%2?oak:honey,a*(4.997-i*.137),1.854,1,.063,2.388,.096,0,a*.331);
   }
 }
 
