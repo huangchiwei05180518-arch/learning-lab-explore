@@ -347,7 +347,7 @@ export const stationSite=defineSite({
 // public telescope and shopping street remain outside both footprints.
 export const school=defineSite({
   id:'school',origin:[0,0],position:[-7.62,21.88],heading:0,scale:1,
-  footprint:[-6,6,0,6.84],door:[-1.09,1.09],front:0,eaves:[-6.56,6.56,-1.114,7.301],
+  footprint:[-6,6,0,6.84],door:[-1.09,1.09],front:0,eaves:[-6.84,6.84,-1.775,7.535],
   approach:[-6,6,-5.32,6.84],lane:[-2,2,-5.32,0],
   trees:[[-4.612,-4.866,4.45],[4.92,-4.845,4.207],[-7.903,3.667,4.892]],
   entrances:{school:[0,-5.06,Math.PI,.158]},

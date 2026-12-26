@@ -77,14 +77,21 @@ function building(s){
     box(red,5.158*side,3.528,.245,1.826,.162,1.405);
     box(brick,1.136*side,1.627,-.107,.231,3.225,.523);
     for(let i=0;i<3;i++)box(oak,2.722*side,2.564+i*.138,-.207,3.034,.054,.379,.22);
+    // Sun-fins angle light across the front row. Leave the view open.
+    for(const j of [-1,0,1]){
+      const x=side*(2.752+j*1.126);
+      box(0x95412b,x,1.737,-.174,.087,2.073,.409,0,side*.394);
+      box(stone,x,2.743,-.271,.158,.067,.372);
+    }
+    box(0x963e24,2.734*side,.736,-.14,3.108,.123,.711);
     // Real bracing under a raised metal canopy. No ceiling over the air slots.
-    const slope=-side*Math.atan(.171);
+    const slope=-side*Math.atan(.137);
     for(const z of [.171,3.34,6.61]){
-      box(ink,3.038*side,3.936,z,6.18,.116,.105,0,0,slope);
+      box(ink,3.038*side,4.263,z,6.18,.116,.105,0,0,slope);
       for(let i=0;i<6;i++){
         const a=i*side,b=a+side;
-        tube(ink,[a,3.142,z],[b,4.471-.171*(i+1),z],.033,.033,6);
-        tube(ink,[a,3.146,z],[a,4.456-.171*i,z],.034,.034,6);
+        tube(ink,[a,3.142,z],[b,4.659-.137*(i+1),z],.033,.033,6);
+        tube(ink,[a,3.146,z],[a,4.642-.137*i,z],.034,.034,6);
       }
     }
   }
