@@ -1,5 +1,6 @@
 // The visible garden is a pedestrian crossing, not a strip of spare cases.
 // The covered terrace is shared by the operating room and the public aisle.
+import {galleryTitle} from './teaching-wing.js';
 import {studio} from './studio.js';
 
 const pi=Math.PI,steel=0x264252,paper=0xffefc6,slate=0x2d5660,light=0xffdc89,wood=0xc88742;
@@ -103,7 +104,7 @@ function endWall(s,e,t,entrance){
   if(entrance){
     box(t.dark,x,2.958,z,2*gate,.891,lip);
     box(t.trim,x,e.title[1],e.title[2]+.087,1.742,.478,.157);
-    sign(e.flags,...e.title,1.674,.422,pi,t.ink);
+    sign(e.flags,...galleryTitle(e),pi,t.ink);
     sign('回休息廊',x,2.763,z+.092,1.95,.384,0,t.ink);
     box(steel,x,2.552,z-.277,2.473,.092,.735);
     box(light,x,2.493,z-.389,1.95,.03,.215);

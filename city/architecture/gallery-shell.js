@@ -1,5 +1,6 @@
 // A continuous arcade across from the mall. The shopfronts share a sill,
 // street finish and eave height. The halls have different structures inside.
+import {teachingSigns} from './teaching-wing.js';
 import {floor,hangingLight} from './finishes.js';
 import {attendant} from './people.js';
 import {paving} from '../ground-finish.js';
@@ -45,6 +46,7 @@ export function galleryShell(s,site,title,benches){
   }
   // Split the rear wall only when a collection is installed.
   const e=site.extension;
+  const [street,,exit]=teachingSigns(site);
   const faces=e?[[l,e.door-e.gap],[e.door+e.gap,r]]:[[l,r]];
   for(const [u,v] of faces){
     box(pale,(u+v)/2,1.822,f-.082,v-u,3.48,.164);
@@ -59,7 +61,7 @@ export function galleryShell(s,site,title,benches){
     box(pale,x,3.029,f-.082,e.gap*2,1.111,.164);
     box(dark,x,2.617,f-.085,2*e.gap+.168,.396,.308);
     sign(e.flags,x,2.623,f-.249,2*e.gap+.071,.342,pi,letter);
-    sign('回正門',x,2.623,f+.087,2*e.gap+.071,.328,0,letter);
+    sign('回正門',...exit,0,letter);
     box(metal,x,.103,f-.057,2*e.gap,.024,.225);
     box(accent,x,.112,f-.642,.13,.019,1.052);
   }
@@ -73,7 +75,7 @@ export function galleryShell(s,site,title,benches){
   box(accent,c,3.144,n,b-a+.09,.982,.23);
   box(metal,c,3.541,n-.28,w+.157,.082,.584);
   soft(dark,c,2.848,n-.239,3.287,.621,.31,.106);
-  sign(title,c,2.861,n-.401,2.134,.413,pi,letter);
+  sign(title,...street,pi,letter);
   sign('市 政 街',c,2.928,n+.168,1.744,.37,0,letter);
   for(const x of [c-1.32,c+1.32]){
     tube(steel,[x,3.438,n-.162],[x,3.337,n-.978],.028);

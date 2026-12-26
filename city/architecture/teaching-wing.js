@@ -51,6 +51,13 @@ export function teachingWing(id,works,rear){
   return {grid,side,x,door,gap,gate,half,lip,inside,rear,aisle,flags,front,end,back,hall,terrace,
     title:[x,2.81,front+lip/2-.668],items,walls,props,posts,beds,furniture,finalLabel,roof,orchard};
 }
+// The lettered faces are shared by the mesh and the map overlay.
+export const galleryTitle=e=>[...e.title,1.674,.422];
+export function teachingSigns({footprint:[l,r,n],extension:e}){
+  const signs=[[(l+r)/2,2.861,n-.401,2.134,.413]];
+  if(e)signs.push(galleryTitle(e),[e.door,2.623,e.rear+.087,2*e.gap+.071,.328]);
+  return signs;
+}
 export function teachingPlan(footprint,extension,wafer){
   const [l,r,n]=footprint,mid=(l+r)/2;
   // The broad metal lip, narrow entrance shade and wafer disc project

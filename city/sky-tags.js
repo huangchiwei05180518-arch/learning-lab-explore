@@ -2,6 +2,8 @@ import {edition,lights,lightDirectory} from './learning-lights.js?v=1';
 import {projectPin} from './path-hud.js';
 import {landmarks,buildingById,emblem} from './landmarks.js';
 import {gateFaces} from './architecture/metro-plan.js';
+import {teachingSigns} from './architecture/teaching-wing.js';
+import {gridHall,waferLab} from './architecture/sites.js';
 
 import {doors} from './places.js?v=island-streets-1';
 const sites=landmarks.filter(d=>d.mount);
@@ -47,10 +49,26 @@ const draw=(tag,attrs,parent)=>{
 const put=(el,text)=>{if(el.textContent!==text)el.textContent=text;};
 const collision=([l,t,r,b],zones)=>zones.some(([a,c,d,e])=>l<d&&r>a&&b>c&&t<e);
 
-// A close station sign can extend past the edge of the viewport. Project
-// its full outline before clipping, not just the centre of the label.
-function gateRect(entrance,project,w,h){
-  const corners=entrance&&gateFaces.get(entrance.id);
+// A close sign can extend past the viewport. Reserve its projected
+// outline even while the nearest landmark is on the other side of a wall.
+const workshopBoards=[gridHall,waferLab].flatMap(site=>
+  teachingSigns(site).map(([x,y,z,width,height])=>{
+    const corners=[];
+    for(const dx of [-width/2,width/2]){
+      const [a,b]=site.world(x+dx,z);
+      corners.push([a,y-height/2,b],[a,y+height/2,b]);
+    }
+    return {centre:site.world(x,z),corners};
+  }));
+function workshopFace(eye){
+  let closest,limit=3.6**2;
+  for(const {centre:[x,z],corners} of workshopBoards){
+    const r=(x-eye.x)**2+(z-eye.z)**2;
+    if(r<limit){limit=r;closest=corners;}
+  }
+  return closest;
+}
+function gateRect(corners,project,w,h){
   if(!corners)return;
   let l=w,t=h,r=0,b=0;
   for(const point of corners){
@@ -153,10 +171,13 @@ function vicinity(viewer,refresh){
     // Reserve the same strip for floating labels as for the collapsed inset.
     const platform=narrow&&!short&&!expanded&&focus.owner==='rail'&&boarding&&!boarding.hidden;
     map.toggleAttribute('data-platform',!!platform);
-    // Keep the full route and station name available. Move the closed
-    // inset below the sign only while they overlap. Leave room for the pad.
-    const move=gate&&!expanded&&collision(gate,[[w-bw-20,100,w,100+bh+23]]);
-    const top=move?Math.round(Math.max(100,Math.min(gate[3]+3,h-bh-116))):platform?h*.5-25:100;
+    // Preserve the station layout. At a workshop also keep the open
+    // map below the title if it fits above the directional pad.
+    const openWorkshop=expanded&&gate&&!gateFaces.has(focus.id);
+    const room=h-bh-(openWorkshop?100:116);
+    const move=gate&&(!expanded||(openWorkshop&&gate[3]+3<=room))&&
+      collision(gate,[[w-bw-20,100,w,100+bh+23]]);
+    const top=move?Math.round(Math.max(100,Math.min(gate[3]+3,room))):platform?h*.5-25:100;
     const offset=move?top+'px':'';
     if(map.style.top!==offset)map.style.top=offset;
     used.push([w-bw-20,top,w,top+bh+23]);
@@ -286,7 +307,8 @@ export function createSkyTags(viewer,refresh){
     }
     if(host.hidden!==hideLabels)host.hidden=hideLabels;
     const entrance=arrivalFocus(place);
-    const gate=gateRect(entrance,project,w,h);
+    const face=(entrance&&gateFaces.get(entrance.id))||(narrow&&!place.flying&&workshopFace(eye));
+    const gate=gateRect(face,project,w,h);
     if(gate)used.push(gate);
     if(aim){
       inset.hide();
