@@ -51,10 +51,16 @@ def check(v):
         assert origin==pose(p)
     def set_voltage(n):
         inp=p.locator('.line-bench input')
-        if not v.touch and n==200:
+        if v.touch:inp.fill(str(n))
+        elif n==int(inp.get_attribute('max')):inp.press('End')
+        else:
+            step=int(inp.get_attribute('step'))
+            delta=n-int(inp.input_value())
+            assert delta%step==0
             inp.focus()
-            for _ in range(10):p.keyboard.press('ArrowRight')
-        else:inp.fill(str(n))
+            for _ in range(abs(delta)//step):
+                p.keyboard.press('ArrowRight' if delta>0 else 'ArrowLeft')
+        assert int(inp.input_value())==n
     def measure():
         a=snap('start')
         assert a['read']==['相同']*2 and not a['raw']
