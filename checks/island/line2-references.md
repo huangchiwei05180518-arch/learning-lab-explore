@@ -236,3 +236,11 @@
 | [美國 GM Envolve · 警用運動休旅車](https://www.gmenvolve.com/fleet/police) | 社區巡邏車可從側邊看到兩排乘座和後部載物區，配高車頂、後艙門和踏板。車體為島上自製，配色沿用警局的藍白色。 |
 
 尺寸、警徽、動線與車型皆屬島內教學設計。戒護區僅作分隔並標示專用後門，訪客不可進入。路口棋盤沿用原有操作入口。出庫轉彎使用車輛模型和既有軌跡另行檢查。
+
+## 36b　航站綠籬與晶圓館側廊 · aviation-terminal、wafer-hall
+
+| 來源 | 可對照位置及採用特徵 |
+|---|---|
+| [樟宜機場 · 綠籬步道](https://www.jewelchangiairport.com/en/attractions/hedge-maze.html) · [室內綠谷](https://www.jewelchangiairport.com/en/attractions/forest-valley.html) | 以連續植栽分隔人行轉角和其他視線。島上採用有收邊的綠籬和開口，從晶圓館休息廊往西，能看見分隔樹帶，轉入潔淨展廊則保留採光。 |
+
+這一批只調整航站外緣樹帶尺寸。保留現有機場入口、停機坪視線、晶圓館展品和後廊動線。

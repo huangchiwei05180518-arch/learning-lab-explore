@@ -142,10 +142,12 @@ function apronProfile(s){
 export const plantedEdges=[
   // start x,z • end x,z • half-depth • hedge top • crown count
   [-44.08,48.338,-20.55,48.338,1.533,2.564,11],
-  [-29.62,54.817,-15.92,54.817,.493,4.02,7],
-  [-17.57,54.889,-17.57,77.36,.87,2.58,9],
+  // End behind the east return, clear of the neighbouring clean-gallery
+  // terrace and wall. Leave the apron-side kerb at x = -18.44.
+  [-29.62,54.817,-17.276,54.817,.493,4.02,7],
+  [-17.881,54.889,-17.881,77.36,.559,2.58,9],
   [-44.618,56.76,-44.618,77.55,1.09,2.28,9],
-  [-44.63,77.5,-17.64,77.5,.82,1.21,8]
+  [-44.63,77.5,-17.836,77.5,.82,1.21,8]
 ];
 // One indexed, twelve-vertex crown. The renderer bakes the instances
 // into the existing colour batch with no per-plant texture or draw call.
