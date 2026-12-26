@@ -428,7 +428,7 @@ export async function startWalk(canvas, onChange, onLost, {stage,cards=new Map()
     const key=useButton.dataset.equipment;
     if(key.startsWith('study'))return onStudy(key,useButton);
     if(key==='labPlate'||key==='labCompare'||key==='labCopy'){
-      if(key==='labCopy')labNote=tallies(getLab());
+      if(key==='labCopy')recordSlits();
       else if(key==='labPlate'){
         const i=labKeys.indexOf(getLab()?.mode??'double');
         onLab(labKeys[(i+1)%labKeys.length]);
@@ -643,14 +643,15 @@ export async function startWalk(canvas, onChange, onLost, {stage,cards=new Map()
         :work==='labBench'?lab.experiments[lab.mode].label+'，已有 '+lab.experiments[lab.mode].hits.length+' 個落點。'
         :work==='labGraph'?equipment.active(work)?'同量，每組 '+Math.min(...totals)+' 點。':'全部落點，由上到下 '+totals.join('、')+' 點。'
         :work==='labCompare'?'三組可各取 '+Math.min(...totals)+' 點比較。'
-        :work==='labCopy'&&labNote?'抄錄 '+labNote.join('、')+' 點，右欄為現在的讀值。':'';
+        :work==='labCopy'&&labNote?'已抄錄 '+labNote.join('、')+' 點。右欄是現在的點數。':'';
       const artFeedback=!art||status?'':work==='artRail'?'離燈 '+shadowDistance+' 格，影高 '+readShadow(shadowDistance).shadowHeight+' 格。'
         :work==='artCutout'&&equipment.active(work)?'背光亮起。找找剛才的橘色翅膀。'
         :work==='artRulers'&&equipment.active(work)?'同一隻鳥偶，哪個影子高 '+readShadow(shadowModel.positions[0]).shadowHeight+' 格？':'';
       const shadow=work==='city-museum-shadow'?'theatre':museumShadowStage(place.x,place.z);
       return {hall,mode:place.mode,inRoom:place.room,near:reader?hall:null,
         insideFront:!!gallery&&place.z> -1.4&&Math.cos(place.yaw)>.7,
-        artFeedback,labFeedback,roomArea:physics?labZone(place).name:art?artZone(place).name:gallery?.name,museumShadow:gallery&&!near?shadow:'',
+        artFeedback,labFeedback,labWall:!!lab&&work==='labCopy',
+        roomArea:physics?labZone(place).name:art?artZone(place).name:gallery?.name,museumShadow:gallery&&!near?shadow:'',
         guiding:visit.moving,path:visit.progress,arrival:visit.feedback(),
         pressing:work==='qiaotou-sugar-press'&&!status?(equipment.active(work)?'pressed':'ready'):'',
         arriving:status==='loading',roomUnavailable:status==='failed',elevation:0,
@@ -1465,6 +1466,10 @@ export async function startWalk(canvas, onChange, onLost, {stage,cards=new Map()
   },{once:true});
   // Keep the small numeric run, never meshes from an unmounted lab.
   let lastExperiment=['double',[]],shadowDistance=3,labNote=null;
+  function recordSlits(copy=true){
+    if(copy)labNote=tallies(getLab());
+    return labNote?.slice()??null;
+  }
   function releaseLab(){
     if(apparatus){disposeBlock(apparatus);apparatus=null;renderer.setDynamic?.([]);}
     if(pulse){disposeBlock(pulse);pulse=null;renderer.setPulse?.([]);}
@@ -1610,6 +1615,7 @@ export async function startWalk(canvas, onChange, onLost, {stage,cards=new Map()
       return {renderer,scene,canvas,pad:blocks.launchPad,camera:camera.clone()};
     },
     resumeStreet(){fixedExperiment=false;},
+    recordSlits,
     labCamera(value){labView=value;stop();notify();refresh();},
     pause(value,repaint=false){
       if(value&&!paused&&place.room&&blocks.status(place)==='loading')draw();

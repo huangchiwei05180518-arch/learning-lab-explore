@@ -353,6 +353,36 @@ pressMore.addEventListener('click',()=>{
   appendExperimentSearch('qiaotou-sugar-press','甘蔗怎麼出汁');
 });
 walkNext.after(pressMore);
+const wallNote=$('lab-wall-note');
+const benchNote=$('lab-note');
+const notebook={memo:''};
+let noteRetries=0;
+async function showLabNote(trigger){
+  if(!engine||!labSession||dialog.open)return;
+  if(firing)stopShots();
+  showDialog('resource','實驗白板',trigger,'物理實驗樓・量子實驗室');
+  const holder=append('section','正在讀取紀錄牆…');
+  holder.className='slit-note';
+  async function load(){
+    try{
+      const sheet=await (noteRetries?import('./lab-note.js?retry='+noteRetries):import('./lab-note.js'));
+      if(!holder.isConnected||!dialog.open)return;
+      if(!engine){holder.textContent='3D 畫面中斷。可關閉白板，改看平面備援。';return;}
+      sheet.mount(holder,labSession,notebook,{
+        record:engine.recordSlits,wall:trigger===wallNote,detector:cameraMode==='detector',
+        apply:key=>{dialog.close();if(engine)selectMode(key);}
+      });
+    }catch{
+      noteRetries++;
+      if(!holder.isConnected||!dialog.open)return;
+      holder.textContent='白板暫時打不開。關閉後仍可操作原來的實驗。';
+      append('button','重試',holder).onclick=load;
+    }
+  }
+  await load();
+}
+wallNote.onclick=()=>showLabNote(wallNote);
+benchNote.onclick=()=>showLabNote(benchNote);
 const trainSlip=document.createElement('button');
 trainSlip.id='rail-ticket';
 trainSlip.type='button';
@@ -510,7 +540,7 @@ function showState(next){
   const completedRoom=next.door||next.inRoom;
   const leaving=actions[completedRoom]&&measured(actions[completedRoom]);
   const remaining=leaving&&routeStops().find(([id])=>!measured(actions[id]));
-  const suggestion=!cue||path||cameraMode||expansion.active||next.inspection||next.flying?''
+  const suggestion=!cue||path||cameraMode||expansion.active||next.inspection||next.flying||next.labWall&&next.labFeedback?''
     :inLab&&next.roomUnavailable?'可以重新載入，或用圖文備援。'
     :inLab&&!next.arriving?(next.near?'操作雙縫，或到左邊換狹縫板。':!$('building-use').hidden?'按「'+$('building-use').textContent+'」。':'按「出館」回到門口。')
     :art?(next.near?'按「試皮影」調整影偶距離。':next.arriving?'':!$('building-use').hidden?'按「'+$('building-use').textContent+'」。':'按「出館」回到門口。')
@@ -530,6 +560,7 @@ function showState(next){
   setText($('walking-cue'),intro&&labSession?.mode==='double'&&!labSession.experiments.double.hits.length?'讓電子一顆顆通過雙縫，最後會排成什麼圖案？':cue);
   const placard=museum&&next.pressing&&!next.guiding;
   pressMore.hidden=!placard;
+  wallNote.hidden=!next.labWall||next.guiding||!!cameraMode||expansion.active;
   setText(walkNext,placard?'':suggestion);
   walkNext.hidden=!!placard||!suggestion||!!intro||!!localWork||!!entryPrompt;
   walkMeter.hidden=!path||display.simple;
