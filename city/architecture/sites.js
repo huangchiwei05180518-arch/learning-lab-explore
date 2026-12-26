@@ -1,3 +1,4 @@
+import {drillPlan} from './drill-plan.js';
 import {clinicPlan,gardenPaths} from './health-plan.js';
 import {cleanCaps} from './wafer-forms.js';
 import {waferEquipment,waferWorks} from './wafer-collection.js';
@@ -48,6 +49,9 @@ export function defineSite({id,origin,position,heading=0,scale=1,parent,...plan}
   function within(x,z,rect=plan.footprint,pad=0){
     const [l,r,n,f]=rect;
     if(shifted)[x,z]=local(x,z);
+    // A saved upper-floor position can lie outside the ground footprint.
+    // Explicit rectangles still mean that rectangle alone.
+    if(arguments.length===2&&plan.upperZones?.some(([a,b,c,d])=>x>=a&&x<=b&&z>=c&&z<=d))return true;
     return x>=l-pad&&x<=r+pad&&z>=n-pad&&z<=f+pad;
   }
   function distance({x,z,lift}){
@@ -147,6 +151,7 @@ const ladderRoofs=Array.from({length:5},(_,i)=>[
   Math.min(ladderTop[2],ladderFoot[2])-.7,Math.max(ladderTop[2],ladderFoot[2])+.7,
   ladderTop[1]+(ladderFoot[1]-ladderTop[1])*i/5+1.34]);
 export const fire=defineSite({
+  ...drillPlan(),
   id:'fire',parent:frontage,origin:[-24,34.5],position:[-24,34.5],heading:0,scale:1,
   footprint:[-34.36,-20.3,29.16,37.7],approach:[-34.36,-20.3,29.16,44.84],
   enclosure:[-34.115,-20.545,29.405,37.455],front:37.47,

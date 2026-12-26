@@ -31,7 +31,7 @@ def look(p,heading,pitch=.02):
     assert abs(remainder(here['yaw']-heading,2*pi))<.032 and abs(here['pitch']-pitch)<.041,(heading,here)
     assert (here['x'],here['z'])==(base['x'],base['z'])
 
-def walk(v,axis,target,direction=1,wall=False,margin=.33):
+def walk(v,axis,target,direction=1,wall=False,margin=.33,height=0):
     p=v.page
     begin=pose(p)
     sign=1 if target>begin[axis] else -1
@@ -79,7 +79,7 @@ def walk(v,axis,target,direction=1,wall=False,margin=.33):
     watch.dispose();settle(p)
     now=pose(p)
     points.append([now[k] for k in ('x','z','elevation','room','mode','flying')])
-    assert all(h==0 and not r and mode=='walk' and not flight for x,z,h,r,mode,flight in points)
+    assert all(abs(h-height)<.001 and not r and mode=='walk' and not flight for x,z,h,r,mode,flight in points)
     gap=max(hypot(i[0]-j[0],i[1]-j[1]) for i,j in zip(points,points[1:]))
     assert gap<1.62,gap
     v.data.setdefault('legs',[]).append(dict(axis=axis,goal=target,key=key,wall=wall,gap=gap,samples=points))

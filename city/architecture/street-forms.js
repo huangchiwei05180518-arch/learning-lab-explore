@@ -4,6 +4,7 @@ import {northPassages,streetWings,rearWallRuns,rear,joint} from './annex-plan.js
 // without sign textures. Exterior daylight is baked by the shared studio.
 import {civic,fire,mall,civicLight,fireLight} from './sites.js';
 import {shell} from './shell.js';
+import {drillOutline} from './drill-forms.js';
 import {units,pullOut} from './fire-plan.js';
 import {servicePost,postX} from './civic-plan.js';
 import {mallRooms} from '../mall-layout.js';
@@ -494,6 +495,7 @@ export const fireSilhouette=profile(s=>{
   box(pane,watchX,6.65,watchZ,1.619,.902,1.619);
   box(cream,watchX,7.19,watchZ,2.066,.21,2.066);
   engineRoof(s,false);
+  drillOutline(s,fire.gallery);
 });
 
 // The mast stands over the west bearing next to the service court. Its lantern

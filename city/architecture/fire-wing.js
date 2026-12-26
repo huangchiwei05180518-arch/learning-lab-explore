@@ -1,4 +1,5 @@
 import {cleanup,refill,alarms,rescue} from './fixtures.js';
+import {fire} from './sites.js';
 import {engineRoof} from './street-forms.js';
 import {studio} from './studio.js';
 import {floor,rampSign} from './finishes.js';
@@ -193,13 +194,26 @@ function training(s){
   });
   rampSign(s,'訓練塔 ↑',-30.589,2.794,29.466,2.026,0,'#94332d');
   rampSign(s,'水帶晾曬',-31.003,2.169,31.429,1.627);
-  rampSign(s,'備勤室  →',-33.347,5.91,29.48,1.621);
+  if(fire.gallery){
+    rampSign(s,'防災展廊',-fire.gallery.x,6.388,29.48,1.392);
+    rampSign(s,'備勤室  →',-31.785,5.91,29.48,1.621);
+  }else rampSign(s,'備勤室  →',-33.347,5.91,29.48,1.621);
 }
 function crew(s){
   const {box,sign,soft,tube}=s;
   const h=trainingStair.level;
+  const e=fire.gallery;
   for(const [i,b] of upperWalls.entries()){
-    if(i<4){
+    if(i===2&&e){
+      const [l,r,n,f]=b;
+      for(const [a,c] of [[l,-e.x-e.gap],[-e.x+e.gap,r]]){
+        wall(s,pale,[a,c,n,f],h,.99);
+        wall(s,iron,[a,c,n,f],h+.99,.091);
+        s.pane((a+c)*.5,h+1.705,(n+f)/2,c-a,1.335);
+      }
+      wall(s,brick,b,h+2.331,.761);
+      for(const a of [-1,1])box(iron,-e.x+a*(e.gap+.036),h+1.17,29.26,.075,2.34,.27);
+    }else if(i<4){
       wall(s,pale,b,h,.99);
       wall(s,brick,b,h+2.331,.761);
       wall(s,iron,b,h+.99,.091);
@@ -207,7 +221,7 @@ function crew(s){
   }
   for(let i=0;i<6;i++)for(const z of [29.266,37.592])box(iron,-34.139+i*1.269,h+1.704,z,.078,1.342,.185);
   for(const x of [-34.266,-27.694])for(let i=0;i<7;i++)box(iron,x,h+1.704,29.268+i*1.365,.149,1.342,.072);
-  for(const z of [29.256,37.618])s.pane(-30.975,h+1.705,z,6.397,1.335);
+  for(const z of e?[37.618]:[29.256,37.618])s.pane(-30.975,h+1.705,z,6.397,1.335);
   for(const x of [-34.275,-27.688])s.pane(x,h+1.705,33.434,8.139,1.342,half);
   for(let i=0;i<17;i++){
     const x=-34.118+i*.393;
