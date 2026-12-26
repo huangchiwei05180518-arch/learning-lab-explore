@@ -254,3 +254,12 @@
 | [ArchDaily · 室內外照片](https://www.archdaily.com/553933/markthal-rotterdam-mvrdv) · [壁面藝術背景](https://en.wikipedia.org/wiki/Markthal#Artwork) | 借用把食材放大到拱頂的構想，重新用幾何切面設計柑橘、奇異果、葉脈和果籽。無貼圖、原作圖像或新增展位。 |
 
 島上是兩攤連接後院的鄰里市場。住宅、公寓和停車場沒有引入。保留原場地、教學操作、六角地標、人行道及回程箭頭。
+
+## 37b　市場後小院及觀月台步道 · market、sky
+
+| 來源 | 島內借用的特徵 |
+|---|---|
+| 鹿特丹 [De Urbanisten · Benthemplein 水廣場](https://www.urbanisten.nl/work/benthemplein) | 行人可沿日常步道觀察鋪面上的雨水去向。讓出市場後院走到植栽槽的空間，保留進水缺口和觀察點。只表達高差與方向。 |
+| 英國 [格林威治皇家天文台](https://www.rmg.co.uk/royal-observatory) · [子午線參觀說明](https://www.rmg.co.uk/royal-observatory/attractions/stand-on-prime-meridian-line) | 借用沿觀測基準線步行、停下來看設備的方式。觀月台模型移至小院以東，仍能沿原步道接近、繞行、返回入口。 |
+
+本次只調整模型底座的定位和院內地名。日心模型、天體計算、花槽剖面、觀察按鈕原操作點皆沿用。

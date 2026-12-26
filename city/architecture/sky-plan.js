@@ -28,8 +28,9 @@ export const log=fixture('skyLight',[a,site.floor,b,c],[-1.242,1.242,-.949,.414]
   actions:{skyLight:[-1.48,1.48,.44,2.621]},views:[[.019,1.89,.003,-.165]]
 });
 // The instrument occupies its own plinth on the south side of the west
-// approach. A visitor can stand in front of it without blocking the lane.
-export const orrery=fixture('studySolar',[-6.103,site.floor,2.179,Math.PI],[-.898,.898,-.898,.898],{
+// approach. Its westernmost edge stays east of the rain court. The
+// mounting pins, label, reach and collision all follow the same plinth.
+export const orrery=fixture('studySolar',[-4.558,site.floor,2.991,Math.PI],[-.898,.898,-.898,.898],{
   ports:{'orrery-sun':[0,1.352,0],'orrery-dial':[0,.887,.862]},
   actions:{studySolar:[-1.678,1.678,.944,3.298]},views:[[0,2.19,0,-.23]]
 });
