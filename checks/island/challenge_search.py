@@ -43,6 +43,10 @@ SETS={
         ('civic-crossing','路口棋盤'),
         ('civic-crossing','✓ 警察職業體驗 · 路口棋盤'),
     ]),
+    'patrol':('police-station',[
+        ('civic-patrol','巡邏路線'),
+        ('civic-patrol','✓ 警察職業體驗 · 巡邏路線'),
+    ]),
     'diversion':('police-station',[
         ('civic-diversion','事故分流'),
         ('civic-diversion','✓ 警察職業體驗 · 事故分流'),
@@ -120,7 +124,7 @@ def run(browser,site,width,out,kind,links):
                     go.wait_for(timeout=163000)
                     row['action']=go.inner_text()
                     assert '登艙' in row['action'],row
-                if kind in ('civic','diversion'):
+                if kind in ('civic','diversion','patrol'):
                     go=p.locator('#building-use[data-equipment="studyTraffic"]')
                     go.wait_for(timeout=78000)
                     row['action']=go.inner_text()

@@ -22,6 +22,9 @@ export const civicSeals=[{
 },{
   name:'事故分流',id:'civic-diversion',place:'police-station',zone:'警察職業體驗',source:'警察局路口模型',
   instruction:'在警察局的路口模型完成路口棋盤。四批車棋要走兩條支線，第三批有一邊暫封。替成對的車棋預留空格。'
+},{
+  name:'巡邏路線',id:'civic-patrol',place:'police-station',zone:'警察職業體驗',source:'警察局路口模型',
+  instruction:'在警察局路口模型過了路口棋盤、事故分流，接著選「巡邏路線」。點選小島棋盤的地標，用七步走遍四站再回局。'
 }];
 export const sportSeals=[{
   name:'桌球對打',id:'sport-rally',place:'sports',zone:'運動體驗',source:'體育館東廳',

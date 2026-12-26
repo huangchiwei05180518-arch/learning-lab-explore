@@ -2,6 +2,9 @@ import {board,lanes,total,rounds} from './traffic-model.js';
 import {complete,learned} from '../learning-record.js';
 import style from './traffic.css';
 import diversionStyle from './diversion.css';
+import patrolStyle from './patrol.css';
+import {patrol,travel} from './patrol-model.js';
+import {patrolView,trailView} from './patrol-view.js';
 import {start,move} from './diversion-model.js';
 import {diversion,rules} from './diversion-view.js';
 import {classroom} from './classroom.js';
@@ -41,15 +44,18 @@ const summary=move=>{
   return total(move.moved)?k+' 列移出 '+total(move.moved)+' 枚':k+' 列沒有可移棋子';
 };
 
-export function open(origin,{room,button},{civicSeals:[seal,diversionSeal]},onExit){
+export function open(origin,{room,button},{civicSeals:[seal,diversionSeal,patrolSeal]},onExit){
   let model=board(),page='queue',panel,from,feedback='',last='',animation,shut=false,keyboard=false;
   const help=()=>button('help','依據');
   const record=()=>button('record','紀錄');
   const back=()=>button('back','回棋盤','class="main"');
   const compare=()=>button('classroom','課堂','aria-label="課堂對照"');
-  let route=start(),pending=null,timer;
-  const wanted=new URL(location.href).searchParams.get('goal')===diversionSeal.id;
+  let route=start(),tour=patrol(),pending=null,timer;
+  const goal=new URL(location.href).searchParams.get('goal');
+  const wanted=goal===diversionSeal.id||goal===patrolSeal.id;
+  const canPatrol=()=>learned(seal.id)&&learned(diversionSeal.id);
   if(wanted&&learned(seal.id))page='diversion';
+  if(goal===patrolSeal.id&&canPatrol())page='patrol';
   const advance=()=>button('diversion',diversionSeal.name,'class="main"');
   let lesson=classroom({button,icon,explain,back});
   const steps=s=>`<div class="steps" aria-label="已走 ${s.log.length} 回合">${rounds.map((r,i)=>{
@@ -74,7 +80,7 @@ export function open(origin,{room,button},{civicSeals:[seal,diversionSeal]},onEx
       feedback||last||'先看看哪一列能等到兩枚一起走。';
     const active=moving?moving.key:'';
     const unlocked=learned(seal.id)&&!moving&&!s.log.length;
-    const hint=wanted&&!learned(seal.id)&&!s.log.length?'先過第一關再玩事故分流。點一列，最多移出 2 枚。':'點一列，每回合最多移出 2 枚。虛線是新來的。';
+    const hint=wanted&&!learned(seal.id)&&!s.log.length?(goal===patrolSeal.id?'巡邏先過前兩關。點一列，最多移出 2 枚。':'先過第一關再玩事故分流。點一列，最多移出 2 枚。'):'點一列，每回合最多移出 2 枚。虛線是新來的。';
     return {step:r.number+' / 5 回合',body:`
       <div class="brief"><h3>五回合內清空三列</h3>${steps(s)}</div>
       <div class="workspace"><div class="map">
@@ -147,8 +153,13 @@ export function open(origin,{room,button},{civicSeals:[seal,diversionSeal]},onEx
 
   function draw(key=page,keep=false){
     page=key;
+    if(page==='patrol'||page==='patrol-help'){
+      const view=page==='patrol'?patrolView(tour,pending,{button,seal:patrolSeal}):trailView(tour,button);
+      panel.draw({...view,page,keep});return;
+    }
     if(page==='diversion'||page==='route-help'){
-      const view=page==='diversion'?diversion(route,pending,{button,seal:diversionSeal,explain}):rules(button,explain);
+      const next=canPatrol()?button('patrol',patrolSeal.name,'class="main"'):'';
+      const view=page==='diversion'?diversion(route,pending,{button,seal:diversionSeal,explain,advance:next}):rules(button,explain);
       panel.draw({...view,page,keep});return;
     }
     const s=model.view(),render=key==='queue'?queue:key==='result'?result:detail;
@@ -217,12 +228,36 @@ export function open(origin,{room,button},{civicSeals:[seal,diversionSeal]},onEx
     draw('diversion',true);
     timer=setTimeout(apply,930);
   }
+  function walk(i,keyboardInput){
+    const next=travel(tour,i);
+    if(next===tour)return;
+    function arrive(){
+      if(shut)return;
+      pending=null;tour=next;
+      if(next.phase==='won')complete(patrolSeal.id);
+      draw('patrol');
+      if(keyboardInput)panel.q('main button:enabled')?.focus({preventScroll:true});
+    }
+    if(matchMedia('(prefers-reduced-motion: reduce)').matches)return arrive();
+    pending=i;draw('patrol',true);
+    timer=setTimeout(arrive,625);
+  }
   function act(action,key,source){
     if(pending!=null)return;
+    if(page==='patrol'){
+      if(action==='patrol-help'){from=page;draw(action);return;}
+      if(action==='walk-link')walk(Number(key),source.matches(':focus-visible'));
+      if(action==='patrol-again'&&tour.phase!=='play'){
+        tour=patrol(tour.phase==='won'?!tour.detour:tour.detour);draw('patrol');
+      }
+      if(action==='second-game')draw('diversion');
+      return;
+    }
     if(action==='diversion'&&learned(seal.id)&&!model.view().pending){
       route=start();draw('diversion');return;
     }
     if(page==='diversion'){
+      if(action==='patrol'&&canPatrol()){draw('patrol');return;}
       if(action==='route-help'){from=page;draw(action);return;}
       if(action==='send-batch')dispatch(Number(key),source.matches(':focus-visible'));
       if(action==='try-route'&&route.phase!=='play'){
@@ -265,7 +300,7 @@ export function open(origin,{room,button},{civicSeals:[seal,diversionSeal]},onEx
   function stop(){
     shut=true;clearTimeout(timer);model.cancel();animation?.cancel();onExit();
   }
-  panel=room({id:'civic-challenge',mark:icon('board'),theme:style+diversionStyle,title:seal.name,origin,closeLabel:'回局內',act,stop});
+  panel=room({id:'civic-challenge',mark:icon('board'),theme:style+diversionStyle+patrolStyle,title:seal.name,origin,closeLabel:'回局內',act,stop});
   try{draw();}catch(error){panel.dispose();throw error;}
   return panel;
 }

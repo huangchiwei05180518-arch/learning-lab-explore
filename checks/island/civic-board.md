@@ -42,3 +42,19 @@ node checks/island/diversion.mjs
 python checks/island/diversion_walk.py --width 320 390 1280 --out /tmp/diversion
 python checks/island/challenge_search.py /tmp/diversion-search --kind diversion --width 390 --links
 ```
+
+## 第三關「巡邏路線」
+
+[從搜尋回到路口模型](../../knowledge-city.html?place=police-station&goal=civic-patrol)。前兩關走完才開放。由警察局出發，點地圖上的白框移動，經過圖書館、學校、市場與公園，再回警察局。以七步為限，重訪同一地點仍要花步數。若已無可走的路就結算，按重試時保留同一張圖。過關後可換一張有封路的圖。
+
+這是島上的圖論拼圖，地點、路段花費和封路都屬遊戲設定。關鍵是把每段的步數加起來，並替回程留下足夠步數。模型和視圖共用 patrol-model.js 的節點與路段。印章 civic-patrol 與前兩關分開，重玩不多發。棋盤上的位置不影響島上的實際道路。
+
+- 普通盤的一條解是警察局 → 圖書館 → 學校 → 公園 → 市場 → 警察局，一共 1 + 2 + 1 + 1 + 2 步。
+- 普通盤反例是市場 → 學校 → 圖書館 → 公園。用了 2 + 2 + 2 + 1 步，還沒回局。
+- 改道盤經圖書館 → 公園 → 市場 → 學校，剩一步卻沒有可用的出口。重試時應保留封路。
+
+```sh
+node checks/island/patrol.mjs
+python checks/island/patrol_walk.py --width 320 390 1280 --out /tmp/island-patrol
+python checks/island/challenge_search.py /tmp/patrol-search --kind patrol --width 390 --links
+```

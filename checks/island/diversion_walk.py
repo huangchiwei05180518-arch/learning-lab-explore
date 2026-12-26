@@ -55,7 +55,7 @@ def check(v):
     assert d.stamps()==ids[:1]
     choose('A')
     assert '七枚全到齊' in d.snap('award',True)
-    assert d.stamps()==ids and lamp.get_attribute('data-lamp')=='2'
+    assert d.stamps()==ids and lamp.get_attribute('data-lamp')=='1'
     d.pick('try-route')
     assert 'B 暫封' in d.snap('swapped',True)
     if v.w==1280:
