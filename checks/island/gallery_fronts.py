@@ -49,9 +49,19 @@ def portal(v, room):
         p.wait_for_function("document.querySelector('.ribbon-trace-status').innerText.includes('相對側')")
     else:
         distance=p.locator('#city-shadow-distance')
-        distance.focus()
-        p.keyboard.press('ArrowLeft')
+        # The static illustration appears while the optional slider loads.
+        # Move focus only after the interactive control is actually on screen.
+        distance.wait_for(state='visible')
+        assert distance.input_value()=='3'
+        if v.touch:
+            box=distance.bounding_box()
+            p.touchscreen.tap(box['x']+8,box['y']+box['height']/2)
+        else:
+            distance.focus()
+            assert distance.evaluate("s=>s===document.activeElement")
+            p.keyboard.press('ArrowLeft')
         assert distance.input_value()=='2'
+        assert p.locator('#city-shadow-measurement').inner_text()=='3 格'
     v.shot(room+'-used')
     press(p,'#lab-exit' if room=='physics' else '#close-exhibit')
     settle(p)

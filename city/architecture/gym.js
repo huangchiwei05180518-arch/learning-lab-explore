@@ -4,7 +4,7 @@ import {shell} from './shell.js';
 import {overviewOf} from './building-view.js';
 import {height,stair} from '../../packages/sports-hall/v2/layout.mjs';
 import {sportsPlan} from './arena-zones.js';
-import {sportsZone,sportsFrom,sportsFoot} from '../sports-integration.mjs?v=city-bia-visible-4';
+import {sportsZone,sportsFrom,sportsFoot,stand} from '../sports-integration.mjs?v=city-bia-visible-4';
 import {biaStation} from '../body-composition-data.mjs';
 import {gym} from './sites.js';
 import {inSight} from './fixtures.js';
@@ -37,8 +37,15 @@ export function* build(list){
 }
 const visit=gym.route({
   id:'sports',clearance:.052,
-  observations:sportsPlan.observations,
-  via:sportsPlan.via,
+  observations:new Map([...sportsPlan.observations,
+    ['進館看分區','觀賽請沿服務臺旁的綠線入席，中央樓梯通往二樓跑道。'],
+    ['上樓進跑道','沿內圈開始跑，看看跑道怎麼繞過挑高球場。']
+  ]),
+  // A visitor who steps out of the tour can rejoin it from either bank
+  // of seats. Each row leads straight back to the central flight.
+  via:[...sportsPlan.via,[-stand.lane,stand.turn],[-stand.lane,0],
+    ...Array.from({length:stand.rows},(_,i)=>
+      [-stand.front-i*stand.depth-.48,0,(i+1)*stand.rise*gym.scale])],
   near:()=>true,
   stops:[
     ['進館看分區',...home],
@@ -46,7 +53,7 @@ const visit=gym.route({
     ['到分析儀前',biaStation.spawnX,biaStation.spawnZ,pi/2,-.135],
     ['看羽球網',-23.455,-8.885,.021,.024],
     [basketStop,...court],
-    ['上樓俯看球場',0,18.66,-.098,-.198,h],
+    ['上樓進跑道',0,18.66,-1.483,-.138,h],
     ['沿跑道過彎',13.428,18.828,.176,.036,h],
     ['下樓到更衣區',26.858,17.566,-pi/2,-.041],
     ['到泳池看屋頂',25.389,12.632,.034,.337],
@@ -237,11 +244,13 @@ function concourse(s){
   box(ink,0,y,boardZ,6.644,2.544,.165,tilt);
   s.art('gym-directory',0,y-.091*dz,boardZ+.091*dy,6.506,2.418,0,468,174,(ctx,w,h)=>{
     ctx.fillStyle=navy;ctx.fillRect(-3,-3,w+6,h+6);
-    ctx.fillStyle=orange;ctx.fillRect(0,0,w,56);
+    ctx.fillStyle=orange;ctx.fillRect(w/2,0,w/2,56);
+    ctx.fillStyle='#006468';ctx.fillRect(0,0,w/2,56);
     ctx.fillStyle='#14534f';ctx.fillRect(0,118,w,56);
     ctx.fillStyle=cream;ctx.textAlign='center';ctx.textBaseline='middle';
     ctx.font='bold 42px "Noto Sans CJK TC","PingFang TC","Microsoft JhengHei",sans-serif';
-    ctx.fillText('↑   2F   環形跑道',w/2,28,425);
+    ctx.fillText('↖ 觀眾席',w/4,28,214);
+    ctx.fillText('↑ 2F 跑道',w*3/4,28,214);
     ctx.fillText('↖  羽球場',w/4,87,214);
     ctx.fillText('籃球場  ↗',w*3/4,87,214);
     ctx.fillText('←  健身房',w/4,145,214);

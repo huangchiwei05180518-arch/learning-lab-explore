@@ -1,6 +1,6 @@
 import {height,stair,barriers} from '../../packages/sports-hall/v2/layout.mjs';
 import {biaStation} from '../body-composition-data.mjs';
-import {trainers,nets} from '../sports-integration.mjs?v=city-bia-visible-4';
+import {trainers,nets,stand} from '../sports-integration.mjs?v=city-bia-visible-4';
 import {studio} from './studio.js';
 import {ink,oak,paper,wood,pi} from './campus-fit.js';
 
@@ -8,7 +8,7 @@ const flame=0xc85430,blue=0x19485a,water=0x258f9c,cream='#fff4d9',navy='#163e50'
 
 export function* arrange(list,devices,resources){
   resources.sportsFloor(list);yield;
-  for(const draw of [lobby,fitness,courts,aquatics]){
+  for(const draw of [lobby,fitness,courts,spectators,aquatics]){
     const s=studio(list,0,0,0,49);
     draw(s,resources);
     if(draw===lobby)devices(s);
@@ -50,7 +50,7 @@ function lobby(s,{attendant}){
     }
     box(blue,edge+d*.036,.131,stair.z1+run*.478,.063,.228,run*.954);
     box(0x7e9584,d*10.636,.037,27.506,16.933,.018,.178);
-    box(orangeTint,d*3.166,.04,24.28,.194,.024,6.273);
+    if(d>0)box(orangeTint,3.166,.04,24.28,.194,.024,6.273);
   }
   // Seen from the court, the closed end points to the two side aisles.
   const span=stair.x2-stair.x1;
@@ -129,6 +129,107 @@ function floorLine(s,color,route){
     s.box(color,(x+u)/2,.029,(z+v)/2,Math.hypot(x-u,z-v)+.055,.009,.118,0,Math.atan2(z-v,u-x));
   }
 }
+// The teal route stays on the service-desk side of the central stair.
+// Continue along the outside of the painted court to the seating aisle.
+function spectators(s){
+  const {box,tube,sign,group}=s;
+  const {front,depth,rise,tread,rows,aisle,end,seatDepth}=stand;
+  const teal=0x007379,gold=0xffbd4d,dark=0x123949,green='#00565b';
+  const {lane,turn,rail}=stand;
+  floorLine(s,teal,[[-3.99,27.3],[-3.99,turn+.72],[-4.71,turn],
+    [-lane+.74,turn],[-lane,turn-.74],[-lane,0],[-front+.48,0]]);
+  // The sign over the desk lane has an exit face in the other direction.
+  sign('←  觀眾席',-3.986,3.629,20.845,2.66,.591,0,green);
+  for(const x of [-5.32,-2.41])tube(ink,[x,3.23,24.11],[x,3.91,20.83],.038);
+  box(dark,-3.865,2.94,24.11,3.31,.71,.104);
+  sign('↖  1F 觀眾席',-3.865,2.94,24.172,3.25,.665,0,green);
+  sign('大廳  ↑',-3.865,2.94,24.048,3.25,.665,pi,green);
+  box(gold,-3.865,2.555,24.11,3.31,.06,.112);
+  for(const [x,z,a] of [[-3.99,23,0],[-6.97,turn,pi/2],[-lane,13,0],[-lane,6,0]]){
+    group(x,0,z,a,()=>{
+      for(const d of [-1,1])box(teal,d*.142,.04,0,.093,.012,.433,0,d*.716);
+    });
+  }
+  // Both banks face the court. In this frame negative Z is uphill.
+  group(-front,0,0,pi/2,()=>{
+    const width=end-aisle,centre=(aisle+end)/2,back=rows*depth;
+    const top=rows*rise;
+    // Each of the nine risers has a contrasting nose. The three full
+    // landings are level with the cross aisles, not a ramp through seats.
+    for(let i=0;i<rows;i++){
+      const y=(i+1)*rise,z=-i*depth;
+      for(let j=2;j>=0;j--){
+        const h=y-j*rise/3,run=j?tread:depth-(i===rows-1?0:2*tread);
+        const edge=z+j*tread;
+        box(blue,0,h/2-.021,edge-run/2,aisle*2,h-.042,run);
+        box(0xd9b48a,0,h-.022,edge-run/2,aisle*2,.044,run);
+        box(gold,0,h-.025,edge+.006,aisle*2,.043,.017);
+      }
+      for(const side of [-1,1]){
+        const bank=side*centre;
+        box(dark,bank,y/2-.039,z-depth/2,width,y-.078,depth);
+        box(oak,bank,y-.039,z-depth/2,width,.078,depth);
+        box(0x326076,bank,y-.216,z+.009,width,.228,.025);
+        const seat=z-depth+seatDepth/2;
+        box(ink,bank,y+.255,seat,width-.18,.105,.15);
+        for(let n=0;n<10;n++){
+          const x=side*(aisle+width*(n+.5)/10);
+          const color=n===0||n===9?gold:[0x19888c,0x147188,0x28607a][i];
+          box(blue,x,y+.174,seat,.097,.348,.184);
+          box(color,x,y+.388,seat,.566,.101,.46);
+          s.soft(color,x,y+.63,seat-.183,.562,.466,.087,.071,-.128);
+          // The number plate is upright on the reclined shell so the
+          // entire printed face clears the lower edge of its backing.
+          box(paper,x,y+.758,seat-.151,.162,.099,.028);
+          sign(String(n+1).padStart(2,'0'),x,y+.758,seat-.135,.151,.089,0,cream,navy);
+        }
+        // The side rail rises with the steps, leaving the row ends at
+        // the central stair open and closing the outer drop.
+        const edge=side*(end-.044);
+        for(const u of [.074,depth-.074])
+          box(ink,edge,y+.5,z-u,.065,1,.065);
+        for(const h of [.46,.98])
+          box(h>.5?gold:ink,edge,y+h,z-depth/2,.073,.074,depth);
+        box(blue,side*(aisle+.082),y+.351,seat,.15,.704,.408);
+        sign((i+1)+' 排',side*(aisle-.001),y+.451,seat,.361,.224,-side*pi/2,navy);
+      }
+    }
+    // Back rail and a visible end to the stair. The overhead running
+    // deck keeps its original floor, lane markings and full clearance.
+    box(dark,0,top+.482,-back+.045,end*2,.971,.098);
+    box(oak,0,top+.987,-back+.045,end*2,.073,.118);
+    sign('觀眾席',0,top+.537,-back+.102,2.213,.533,0,green);
+    const fascia=front-10.8;
+    box(dark,0,4.042,fascia-.082,end*2,.607,.164);
+    box(gold,0,3.724,fascia-.082,end*2,.052,.17);
+    for(const d of [-1,1]){
+      const bank=d*centre;
+      sign(d<0?'A  區':'B  區',bank,4.043,fascia+.009,2.06,.542,0,navy);
+      for(const j of [-1,1])box(teal,bank+j*1.411,4.04,fascia+.008,.113,.52,.02,0,0,-.28);
+    }
+    sign('觀眾席',0,4.043,fascia+.01,3.04,.559,0,green);
+  });
+  // Separate spectators from the playing surface. The low rail ends
+  // with the seating so the two cross aisles stay open in both directions.
+  box(dark,-rail,.133,0,.106,.234,2*end);
+  box(teal,-rail,.27,0,.117,.054,2*end);
+  for(let i=-5;i<=5;i++){
+    const z=(end-.078)*i/5;
+    box(ink,-rail,.449,z,.069,.548,.073);
+    if(Math.abs(i)===5)box(gold,-rail,.435,z,.109,.413,.106);
+  }
+  box(ink,-rail,.696,0,.071,.052,2*end);
+  box(oak,-rail,.758,0,.109,.081,2*end);
+  // Keep the bottom of the blade above the line of sight to the near
+  // hoop, including the standing eye at the outer end of the last row.
+  const x=-front-.762,z=end+.51,y=3.56;
+  for(const d of [-1,1])tube(ink,[x+d*1.21,y+.345,z],[x+d*1.21,4.31,z],.029);
+  box(dark,x,y,z,3.063,.711,.124);
+  sign('↑  觀眾席',x,y,z+.068,3.011,.647,0,green);
+  sign('↑  回大廳',x,y,z-.068,3.011,.647,pi,green);
+  box(gold,x,y-.381,z,3.063,.05,.126);
+}
+
 function courts(s){
   const {box,sign,part,tube}=s;
   for(const x of nets){

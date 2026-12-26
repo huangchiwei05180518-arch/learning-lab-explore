@@ -103,7 +103,7 @@ def check(v):
     press(p,ENTRY)
     g(ENTRY+'[data-at-hoop]').wait_for(timeout=109000)
     settle(p)
-    assert g(GUIDE).inner_text()=='上樓俯看球場'
+    assert g(GUIDE).inner_text()=='上樓進跑道'
     note('court')
     throw_ball(p,v.dest,'existing')
     p.wait_for_function("!document.querySelector('#play-hoop').disabled")
@@ -160,7 +160,7 @@ def check(v):
     assert pixels==resolution()
     assert p.evaluate("document.activeElement.id==='play-hoop'")
     assert before==pose(p) and result==g('#city-sports-result').inner_text()
-    assert '投籃' in g(NEAR).inner_text() and g(GUIDE).inner_text()=='上樓俯看球場'
+    assert '投籃' in g(NEAR).inner_text() and g(GUIDE).inner_text()=='上樓進跑道'
     next_stop(p,'sports',6)
     note('upstairs')
     assert pixels==resolution()

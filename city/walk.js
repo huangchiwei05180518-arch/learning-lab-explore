@@ -45,7 +45,7 @@ import {cinemaVerticalZone,validMallElevation,stairEyeLevel} from './mall-stairs
 import {mallRoomAt} from './mall-layout.js';
 import * as T from '../vendor/three.module.js';
 import {sportsPlan} from './architecture/arena-zones.js';
-import {sportsAdvance,sportsFoot,sportsZone,sportsAction,sportsWater,sportsFrom,worldSports,sportsFlightArea,sportsGroundAt,sportsSkyFloor,CITY_SPORTS_SCALE} from './sports-integration.mjs?v=city-bia-visible-4';
+import {stand,onStandSteps,sportsAdvance,sportsFoot,sportsZone,sportsAction,sportsWater,sportsFrom,worldSports,sportsFlightArea,sportsGroundAt,sportsSkyFloor,CITY_SPORTS_SCALE} from './sports-integration.mjs?v=city-bia-visible-4';
 import {batchMeshes, batchedCampus, overview} from './world.js?v=island-streets-1';
 import {canWalk,halls,hallAt,plazaStart,sportsDoor,doors,enterRoom,outsideDoor,roomWalkable,roomStep,facingDoor} from './places.js?v=island-streets-1';
 import {districts, districtAt, districtById, observationPosition} from './districts.js?v=island-streets-1';
@@ -495,7 +495,7 @@ export async function startWalk(canvas, onChange, onLost, {stage,cards=new Map()
     if(key==='toShuttle'){
       visit.start(toShuttle);refresh();
     }else if(key==='marketWalk'){
-      visit.start({via:[mall.world(8,38.355),marketSite.world(11.881,38.382)],
+      visit.start({id:'marketWalk',via:[mall.world(8,38.355),marketSite.world(11.881,38.382)],
         stops:[['沿街去市場',...marketSite.pose(marketSite.entrances.market)]]});
       refresh();
     }else{
@@ -1226,7 +1226,9 @@ export async function startWalk(canvas, onChange, onLost, {stage,cards=new Map()
     place.yaw+=axis('left','right')*1.65*dt;
     const forward=axis('up','down'), strafe=axis('d','a'), length=Math.max(1,Math.hypot(forward,strafe));
     const interior=!place.flying&&sportsFoot(place.x,place.z);
-    const speed=(place.flying?12.5:interior&&place.elevation<-.08?2.35:3.9)*(!interior&&sprinting&&forward>0?1.6:1);
+    const steps=interior&&onStandSteps(place.x,place.z,place.elevation);
+    const walking=steps?Math.min(2.1,stand.tread*CITY_SPORTS_SCALE/footFrame):3.9;
+    const speed=(place.flying?12.5:interior&&place.elevation<-.08?2.35:walking)*(!interior&&sprinting&&forward>0?1.6:1);
     const dx=(-Math.sin(place.yaw)*forward+Math.cos(place.yaw)*strafe)*dt*speed/length;
     const dz=(-Math.cos(place.yaw)*forward-Math.sin(place.yaw)*strafe)*dt*speed/length;
     if(interior||sportsFoot(place.x+dx,place.z+dz)){
