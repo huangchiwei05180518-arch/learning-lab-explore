@@ -1,6 +1,6 @@
 import {paving,lawn} from './ground-finish.js';
 import {buildCampRoom,buildCourt} from './architecture/camp-hall.js';
-import {campRooms,campEntry,campDistance} from './camp-exhibition.js?v=city-camp-indoors-1';
+import {campRooms,campEntry,campDistance,covers,courtTrees} from './camp-exhibition.js?v=city-camp-indoors-1';
 import {airfield,bodyRect} from './architecture/sites.js';
 import {airportWalls,vehicles} from './airport-landside.js?v=city-airport-landside-1';
 // Original, static demonstration geometry. Coordinates use the city's ground
@@ -71,7 +71,7 @@ function distantCourt(b){
   box(P.warmPath,0,.038,-.6,17.5,.04,2);
   for(const a of [-1,1]){
     box(brick,2.027*a,1.12,-6.22,.38,2.24,.393);
-    box(steel,a*1.296,2.794,-6.24,2.646,.134,.6,0,0,-a*.208);
+    box(steel,a*covers.gate.offset,2.794,covers.gate.z,2.646,.134,.6,0,0,-a*.208);
   }
   box(steel,0,2.306,-6.17,4.309,.463,.265);
   for(const room of campRooms){
@@ -89,7 +89,7 @@ function distantCourt(b){
     }
     for(const [u,v,h] of room.garden)b.ball(P.grass,x+u,h*.674,v,.742,h*.406,.713);
   }
-  box(P.clay,0,2.34,12,4.971,.22,3.23);
+  box(P.clay,0,2.34,covers.shelter.z,covers.shelter.width,.22,covers.shelter.depth);
 }
 
 function campus(b){
@@ -100,13 +100,13 @@ function campus(b){
   for(const room of campRooms)buildCampRoom(b,room);
   // The shared rest shelter fits between the extended halls.
   for(const x of [-2.278,2.278])for(const z of [10.65,13.3])b.box(P.stem,x,1.14,z,.14,2.28,.14);
-  b.box(P.clay,0,2.34,12.0,4.971,.22,3.23);
+  b.box(P.clay,0,2.34,covers.shelter.z,covers.shelter.width,.22,covers.shelter.depth);
   b.box(P.beige,0,.045,11.95,5.04,.08,3.31);
   for(const x of [-1.435,1.435]) {
     b.box(P.stem,x,.45,12.26,1.61,.15,.43);
     b.box(P.shade,x,.21,12.26,1.35,.42,.31);
   }
-  for(const [x,z,h] of [[-8.6,-5.1,1.7],[-6.4,-6.4,2.1],[8.6,-5.2,2],[6,-6.5,1.5]])tree(b,x,z,h);
+  for(const [x,z,h] of courtTrees)tree(b,x,z,h);
   light(b,-1.74,-2.65);light(b,1.74,4.8);
 }
 

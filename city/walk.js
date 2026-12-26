@@ -618,11 +618,15 @@ export async function startWalk(canvas, onChange, onLost, {stage,cards=new Map()
       (districtGroups.has('camp-visitor/low')?13.5:11.5);
     const key=district=>district.id+'/'+(distant(district)?'far':waterStates.get(district.id)||'low');
     const signature=inside+'|'+revision+'|'+nearby.map(key).join(',');
-    if(signature===districtSignature)return;
+    const unchanged=signature===districtSignature;
+    if(unchanged&&districtGroups.size===nearby.length)return;
     districtSignature=signature;
-    const visible=new Set(nearby.map(key));
+    // Crossing the outer edge of the buffer need not change the visible
+    // list. Evict hidden groups there too, without rebuilding the renderer.
+    const visible=unchanged?null:new Set(nearby.map(key));
+    const owned=districtGroups.size;
     for(const [id,models] of districtGroups){
-      models.visible=visible.has(id);
+      if(visible)models.visible=visible.has(id);
       if(models.visible)continue;
       const district=districtById.get(id.split('/')[0]);
       // Turning towards an interior wall is not leaving the street. Keep a
@@ -633,6 +637,10 @@ export async function startWalk(canvas, onChange, onLost, {stage,cards=new Map()
         disposeBlock(models,equipment);
         districtGroups.delete(id);
       }
+    }
+    if(unchanged){
+      if(districtGroups.size!==owned)measure('scene','');
+      return;
     }
     for(const district of nearby){
       if(districtGroups.has(key(district)))continue;

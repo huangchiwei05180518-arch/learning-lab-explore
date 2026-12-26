@@ -1,6 +1,7 @@
 // A pair of daylight hangars. All work-dependent components live in the
 // same longitudinal section so an extension needs no spare bay at the rear.
 import {studio} from './studio.js';
+import {covers} from '../camp-exhibition.js?v=city-camp-indoors-1';
 
 const pi=Math.PI,steel=0x244854,brick=0xbc6946,stone=0xf5dcc0,cream=0xffefca;
 const oak=0xd0894c,zinc=0x9ab7b6,leaf=0x569573,light=0xffdf8b;
@@ -8,14 +9,15 @@ const spring=3.17,rise=1.375;
 const crown=x=>spring+rise*(1-(x/3.775)**2);
 
 export function buildCourt(b,rooms){
+  const {gate,pointer}=covers;
   b.batch((list,x,y,z)=>{
     const s=studio(list,x,y,z,41),{box,sign}=s;
     for(const a of [-1,1]){
       box(brick,2.027*a,1.053,-6.22,.366,2.106,.381);
       box(steel,2.027*a,2.28,-6.22,.465,.357,.444);
       for(let k=0;k<5;k++)box(stone,2.027*a,.294+.347*k,-6.22,.381,.025,.392);
-      box(steel,a*1.296,2.794,-6.24,2.646,.116,.6,0,0,-a*.208);
-      box(zinc,a*1.296,2.867,-6.24,2.67,.074,.642,0,0,-a*.208);
+      box(steel,a*gate.offset,2.794,gate.z,2.646,.116,.6,0,0,-a*.208);
+      box(zinc,a*gate.offset,2.867,gate.z,gate.width,.074,gate.depth,0,0,-a*.208);
     }
     box(steel,0,2.306,-6.17,4.309,.463,.265);
     box(light,0,2.054,-6.212,3.463,.045,.148);
@@ -25,9 +27,9 @@ export function buildCourt(b,rooms){
       box(r.accent,a*.314,.063,-3.373,.157,.018,5.539);
       box(r.accent,(u+a*.314)*.5,.063,-.603,Math.abs(u)-.142,.018,.157);
       box(r.accent,u,.064,.004,.157,.017,1.353);
-      box(steel,a*1.102,1.307,4.151,.095,2.515,.103);
-      box(r.accent,a*1.102,2.282,4.151,2.184,.465,.136);
-      sign((a<0?'':'←  ')+r.name+(a<0?'  →':''),a*1.102,2.282,4.072,2.057,.393,pi,r.ink);
+      box(steel,a*pointer.offset,1.307,pointer.z,.095,2.515,.103);
+      box(r.accent,a*pointer.offset,2.282,pointer.z,pointer.width,.465,pointer.depth);
+      sign((a<0?'':'←  ')+r.name+(a<0?'  →':''),a*pointer.offset,2.282,pointer.z-.079,2.057,.393,pi,r.ink);
     }
     s.finish();
   });
@@ -87,10 +89,12 @@ function facade(s,room,entry){
   if(entry){
     box(accent,0,2.617,z,2*gate,.627,lip);
     for(const a of [-1,1])box(accent,a*(gate+.043),1.172,z,.095,2.314,.292);
-    box(steel,0,2.477,z-.359,2.563,.107,.841);
+    box(steel,0,2.477,covers.porch.z,covers.porch.width,.107,covers.porch.depth);
     box(light,0,2.415,z-.648,2.224,.034,.064);
-    box(accent,0,2.795,z-.194,3.106,.543,.181);
-    sign(room.name+'展室',0,2.795,z-.294,2.911,.49,pi,room.ink);
+    // Put the lettering on the leading edge so the canopy cannot clip it.
+    const face=covers.porch.z-covers.porch.depth/2;
+    box(accent,0,2.795,face+.091,covers.porch.width,.543,.181);
+    sign(room.name+'展室',0,2.795,face-.01,2.911,.49,pi,room.ink);
     sign('出口　中庭',0,2.653,z+.127,1.839,.376,0,'#16544b');
     box(stone,0,.059,z-.275,1.93,.065,.603);
   }else{

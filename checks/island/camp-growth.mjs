@@ -16,7 +16,7 @@ if(deep)registerHooks({load(url,context,next){
     }`};
 }});
 const {campCollection}=await import('../../city/architecture/camp-collection.js');
-const {campRooms:rooms,planCamp,campGuide,campIndoorAt,campWalkDecision,campDistance,campRoof,campEntry,campOrigin:oz}=
+const {covers,campRooms:rooms,planCamp,campGuide,campIndoorAt,campWalkDecision,campDistance,campRoof,campEntry,campOrigin:oz}=
   await import('../../city/camp-exhibition.js?v=city-camp-indoors-1');
 const {districtAt,districtById}=await import('../../city/districts.js');
 const {canWalk}=await import('../../city/places.js');
@@ -43,6 +43,32 @@ function ray(set,x,y,z,u,v,w,d){
   ray.layers.enableAll();
   return ray.intersectObjects(set,false)[0]?.distance;
 }
+// Walk through the sheltered thresholds, but never lift through their roofs.
+// Ray distances come from the generated model, independently of campRoof.
+for(const [x,z] of [[1,60.78],[1,79],[-.72,71.15],[2.72,71.15],...rooms.map(r=>[r.x,oz+r.front-.55])]){
+  assert.ok(canWalk(x,z),[x,z]);
+  const gap=ray(parts,x,5,z,0,-1,0,3);
+  assert.ok(gap>0&&campRoof(x,z)>5-gap,[x,z,gap]);
+}
+for(const [x,z] of [[1,58.5],[1,66.24],...rooms.map(r=>r.entrance)]){
+  assert.ok(canWalk(x,z));assert.equal(campRoof(x,z),0);
+}
+for(const [x,z] of [[-7.6,61.9],[-5.4,60.6],[9.6,61.8],[7,60.5]]){
+  assert.ok(!canWalk(x,z));assert.ok(canWalk(x+1,z));
+}
+for(const r of rooms){
+  const [x,z]=r.entrance;
+  const dz=oz+covers.porch.z-covers.porch.depth/2-.01-z;
+  for(const dx of [-1.28,0,1.28])for(const dy of [-.19,0,.19]){
+    const v=new Vector3(dx,2.795+dy-1.76,dz),end=v.length()-.012;
+    assert.equal(ray(parts,x,1.76,z,...v.normalize().toArray(),end),undefined);
+  }
+}
+const duplicate={...campCollection[0],id:'repeat-title',note:'第二件的展牌'};
+const another=campGuide(planCamp([...campCollection,duplicate]));
+assert.equal(another.observations.size,another.stops.length);
+assert.equal(arrivalNote('看'+duplicate.title,another),campCollection[0].note);
+assert.equal(arrivalNote('看'+duplicate.title+'（2）',another),duplicate.note);
 const guide=campGuide(rooms);
 for(const [label,x,z] of guide.stops){
   assert.ok(canWalk(x,z),label);

@@ -12,6 +12,18 @@ const halls=[
 ];
 const half=3.775,front=.84,lip=.2,gate=.7,inside=half-lip;
 export const courtPosts=[[-2.027,-6.22,.202],[2.027,-6.22,.202],[-1.74,-2.65,.115],[1.74,4.8,.115]];
+// The meshes and the takeoff checks share the footprints of the overhead
+// surfaces. In between, leave the open courtyard clear for flight.
+export const courtTrees=[[-8.6,-5.1,1.7],[-6.4,-6.4,2.1],[8.6,-5.2,2],[6,-6.5,1.5]];
+export const covers={
+  gate:{z:-6.24,offset:1.296,width:2.67,depth:.642},
+  shelter:{z:12,width:4.971,depth:3.23},
+  pointer:{z:4.151,offset:1.102,width:2.184,depth:.136},
+  porch:{z:front+lip/2-.359,width:3.106,depth:.841}
+};
+function overhead(x,z,c){
+  return Math.abs(x)<c.width/2+.16&&Math.abs(z-c.z)<c.depth/2+.16;
+}
 const blocked=(x,z,[l,r,n,f],p=.13)=>x>=l-p&&x<=r+p&&z>=n-p&&z<=f+p;
 const roomZone=(room,x,z)=>Math.abs(x)<inside&&z>=front+lip&&z<room.end;
 
@@ -50,7 +62,7 @@ export function planCamp(data){
     const walls=[[-half,-inside,front,back],[inside,half,front,back],[-half,half,at,back],
       [-half,-gate,front,front+lip],[gate,half,front,front+lip]];
     rooms.push({...hall,garden,front,back,end:at,gate,half,lip,inside,items,walls,props,
-      entrance:[hall.x,campOrigin-1.662,Math.PI,.451],
+      entrance:[hall.x,campOrigin-1.91,Math.PI,.411],
       bounds:[hall.x-half,hall.x+half,campOrigin+front,campOrigin+back]});
   }
   return rooms;
@@ -60,13 +72,14 @@ export function campIndoorAt(x,z){
   return campRooms.find(room=>roomZone(room,x-room.x,z-campOrigin))?.id||'';
 }
 function roomsSign(x,z){
-  return campRooms.some(r=>Math.abs(x-1-r.side*1.102)<.244&&Math.abs(z-4.151)<.244);
+  return campRooms.some(r=>Math.abs(x-1-r.side*covers.pointer.offset)<.244&&Math.abs(z-covers.pointer.z)<.244);
 }
 export function campWalkDecision(x,z){
   const q=z-campOrigin;
   if(q< -10||Math.abs(x-1)>12)return null;
   for(const [u,v,r] of courtPosts)if(Math.abs(x-1-u)<r+.148&&Math.abs(q-v)<r+.148)return false;
   if(roomsSign(x,q))return false;
+  if(q< -4&&courtTrees.some(([u,v,h])=>(x-1-u)**2+(q-v)**2<(.32*h+.14)**2))return false;
   for(const room of campRooms){
     const u=x-room.x;
     if(Math.abs(u)>half+.15||q<front-.61||q>room.back+3.38)continue;
@@ -86,13 +99,25 @@ export function campDistance(x,z){
   return d;
 }
 export function campRoof(x,z){
-  if(z<campOrigin-.89||Math.abs(x-1)>11)return 0;
-  if(campRooms.some(room=>blocked(x,z,room.bounds,.39)))return 4.94;
+  const q=z-campOrigin,u=Math.abs(x-1);
+  if(q< -7||u>11)return 0;
+  if(overhead(u-covers.gate.offset,q,covers.gate))return 3.44;
+  if(overhead(u,q,covers.shelter))return 2.7;
+  for(const room of campRooms){
+    if(blocked(x,z,room.bounds,.39)||overhead(x-room.x,q,covers.porch))return 4.94;
+    if(overhead(x-1-room.side*covers.pointer.offset,q,covers.pointer))return 2.76;
+  }
   return 0;
 }
 export function campGuide(rooms){
   const via=[[1,60.79],[1,66.24]],stops=[],observations=new Map();
-  function add(label,note,...point){stops.push([label,...point]);observations.set(label,note);}
+  function add(label,note,...point){
+    // A new work can share a title with an existing one. The route uses
+    // its displayed action to look up the note, so keep those keys unique.
+    let action=label;
+    for(let i=2;observations.has(action);i++)action=label+'（'+i+'）';
+    stops.push([action,...point]);observations.set(action,note);
+  }
   add('走到展示中庭','沿著兩色地磚找展室入口。',1,66.24,Math.PI,.093);
   for(const room of rooms){
     const {x,items,name,end,entrance}=room;
