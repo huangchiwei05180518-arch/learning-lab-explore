@@ -21,6 +21,24 @@ export function compareBuildings(enabled){
   window.dispatchEvent(new Event('island-display'));
 }
 export const light=()=>display.mode!=='auto';
+// A very slow pan should cost fewer pixels, not skip waypoints. An
+// isolated decode, pause or change of focus must not lower the next view.
+export function motionDetail(remember=false){
+  let previous,count=0,limited=false;
+  return (moving,ratio,w,h,now)=>{
+    if(!moving){
+      previous=undefined;count=0;
+      if(!remember)limited=false;
+      return ratio;
+    }
+    if(!limited&&previous!==undefined){
+      count=now-previous>64?count+1:0;
+      limited=count>=2;
+    }
+    previous=now;
+    return limited&&w&&h?Math.min(ratio,.72,Math.max(.46,Math.sqrt(132000/(w*h)))):ratio;
+  };
+}
 let badge,lastScene,start,count,timer;
 function idle(){
   lastScene=null;

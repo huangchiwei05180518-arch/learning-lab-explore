@@ -514,7 +514,7 @@ const onCourt=(s,key)=>key==='basket'?s.sportsAction==='basket':s.railwayDevice=
 const busyShooting=s=>s.sportsCharging||s.sportsInAir;
 const sports={
   basket:{entry:$('play-hoop'),name:'投籃',go:'去投籃',start:'三站投籃',gear:'籃球',tag:'data-at-hoop',
-    load:optional(()=>import('./play/hoop.min.js?v=1'),'./play/hoop.min.js')},
+    load:optional(()=>import('./play/hoop.min.js?v=2'),'./play/hoop.min.js')},
   serve:{entry:$('play-court'),name:'桌球',go:'去打桌球',start:'拿拍對打',gear:'球拍',tag:'data-at-table',
     load:optional(()=>import('./play/rally.min.js?v=2'),'./play/rally.min.js')},
   fence:{entry:$('play-fence'),name:'擊劍',go:'去練擊劍',start:'上劍道',gear:'護具',tag:'data-at-piste',

@@ -87,3 +87,9 @@
 - 移動和換尺寸時重畫整個場館。機位固定後只重畫球、受遮擋的前網和瞄準圈。額外的透明畫布按實際像素數乘四計入場景估算，離場釋放，恢復原位置、角度、試投回饋和導覽進度。
 
 `node checks/island/hoop.mjs` 抽驗兩端、有效範圍邊界、錯過、重試與重玩。用 `python checks/island/hoop_walk.py --out /tmp/hoop --width 390 320 1280` 操作瀏覽器，可加 `--software` 測無 WebGL 或指定 `--url` 和 `--source`。用 `python checks/island/challenge_search.py /tmp/hoop-search --kind hoop --width 390 --links` 實搜名稱與含章文字，跟到球場再返回。
+
+### 換位與行走畫質
+
+轉場中若連續兩次繪製間隔大於 64 毫秒，體育館內移動的 3D 背景會進一步減少像素。離開移動狀態立即恢復原本的顯示設定。步行會在下次出發重新判斷，三站投籃會記得同一場練習轉場時是否需要減少像素。瞄準、球的軌跡、字和按鈕獨立於背景，距離與視野不因畫質而變。軟體備援不修改渲染比例。
+
+用 `node checks/island/frame-clock.mjs` 查分級邊界與恢復。實走檔案 `walk.json` 的 `buffers` 記錄畫布尺寸或階段切換，`resting` 是投籃前的繪製像素寬高與版面寬高。測試會比對進場、每一站結算、回原位與上樓時的四個尺寸。電腦環境的回呼間隔不能推論實機表現。

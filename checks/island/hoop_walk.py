@@ -76,6 +76,24 @@ def check(v):
         phase('miss' if early else 'award' if i==2 else 'scored')
     initial=v.weight('plaza')
     assert not any('/play/' in r['url'] for r in initial)
+    # Sample drawing-buffer changes without touching the camera or clock.
+    # Resting views on the same device must return to the original density.
+    p.evaluate("""()=>{
+      const c=document.querySelector('#world');
+      const log=window.courtFrames=[];
+      const sample=t=>{
+        const phase=document.querySelector('.island-game')?.dataset.phase||
+            document.querySelector('#building-visit').textContent;
+        const old=log.at(-1);
+        if(!old||phase!==old.phase||c.width!==old.width||c.height!==old.height)
+          log.push({phase,width:c.width,height:c.height,t,frames:1});
+        else old.frames++;
+        requestAnimationFrame(sample);
+      };
+      requestAnimationFrame(sample);
+    }""")
+    def resolution():
+        return g('#world').evaluate('c=>[c.width,c.height,c.clientWidth,c.clientHeight]')
     choose(p,'sports','gym');at(p,3);view(p);note('door')
     assert not g(ENTRY).is_visible()
     v.weight('gym')
@@ -91,11 +109,13 @@ def check(v):
     p.wait_for_function("!document.querySelector('#play-hoop').disabled")
     note('free')
     before=pose(p)
+    pixels=resolution()
     result=g('#city-sports-result').inner_text()
     assert not stamp()
     inside=v.weight('inside')
     assert not any('/play/' in r['url'] for r in inside)
     press(p,ENTRY);phase('ready');note('ready')
+    assert pixels==resolution()
     files=v.weight('hoop')
     assert len([r for r in files if 'hoop.min.js' in r['url']])==1
     district=v.data['traffic'][1:]
@@ -118,6 +138,7 @@ def check(v):
         assert ['3.5 m','6.4 m','10.1 m'][i] in g(GAME+' strong').inner_text()
         shoot(i)
         note(label)
+        assert pixels==resolution()
         if i<2:
             assert ['0.77','0.88'][i] in g(GAME).inner_text()
             assert not stamp()
@@ -136,11 +157,14 @@ def check(v):
     else:p.keyboard.press('Escape')
     g(GAME).wait_for(state='detached')
     settle(p);note('restored')
+    assert pixels==resolution()
     assert p.evaluate("document.activeElement.id==='play-hoop'")
     assert before==pose(p) and result==g('#city-sports-result').inner_text()
     assert '投籃' in g(NEAR).inner_text() and g(GUIDE).inner_text()=='上樓俯看球場'
     next_stop(p,'sports',6)
     note('upstairs')
+    assert pixels==resolution()
+    v.data.update(resting=pixels,buffers=p.evaluate('courtFrames'))
     assert not g(ENTRY).is_visible() and not g('#city-sports-result').is_visible()
     assert g(GUIDE).inner_text()=='沿跑道過彎'
     v.weight('upstairs')

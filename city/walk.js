@@ -57,7 +57,7 @@ import {addWaymarks,signLayer} from './architecture/waymarks.js';
 import {createSkyTags,arrivalFocus} from './sky-tags.js';
 import {disposeBlock,sceneBytes,reportBudget,limits} from './architecture/resources.js';
 import {dusk,lightLayer} from './architecture/shell.js';
-import {frameClock,light,hideStreetSigns,nightPreview} from './display.js';
+import {frameClock,light,hideStreetSigns,nightPreview,motionDetail} from './display.js';
 import {softwareRenderer} from './software.js?v=island-streets-1';
 
 // Derive the wide-angle stops from each site's pose, including rotation.
@@ -246,10 +246,11 @@ export async function startWalk(canvas, onChange, onLost, {stage,cards=new Map()
   const renderer=context?new T.WebGLRenderer({canvas,context}):softwareRenderer(canvas,campus);
   const restingRatio=Math.min(devicePixelRatio||1,keepFrame?1.5:1.65);
   const motionRatio=denseTouch?.94:Math.max(.79,restingRatio*.65);
-  const clock=frameClock('street');
+  const clock=frameClock('street'),hallDetail=motionDetail();
   let slowFrames=0,reduced=light();
+  let streetRatio=reduced?motionRatio:restingRatio;
   if(context){
-    renderer.setPixelRatio(reduced?motionRatio:restingRatio);
+    renderer.setPixelRatio(streetRatio);
     renderer.shadowMap.enabled=true;
     renderer.shadowMap.type=denseTouch?T.BasicShadowMap:T.PCFSoftShadowMap;
   }
@@ -1285,9 +1286,12 @@ export async function startWalk(canvas, onChange, onLost, {stage,cards=new Map()
       else if(elapsed>.038)slowFrames=Math.min(4,slowFrames+1);
       else if(!reduced)slowFrames=Math.max(0,slowFrames-1);
       const next=light()||motion&&(reduced||slowFrames>=3||denseTouch&&inTransit());
-      if(next!==reduced){
+      const movingInHall=motion&&!place.room&&!place.flying&&place.mode==='walk'&&sportsFoot(place.x,place.z);
+      const ratio=hallDetail(movingInHall,next?motionRatio:restingRatio,viewWidth,viewHeight,time);
+      if(next!==reduced||ratio!==streetRatio){
         reduced=next;
-        renderer.setPixelRatio(reduced?motionRatio:restingRatio);
+        streetRatio=ratio;
+        renderer.setPixelRatio(streetRatio);
         resized=true;
         dirty=true;
       }

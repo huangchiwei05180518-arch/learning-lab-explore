@@ -1,6 +1,6 @@
 import {Vector3} from '../../vendor/three.module.js';
 import {gym} from '../architecture/sites.js';
-import {light} from '../display.js';
+import {light,motionDetail} from '../display.js';
 import {ballAt,flying,station} from './shots.js';
 import {shotFor} from '../../packages/sports-hall/v2/activity.mjs';
 
@@ -41,6 +41,10 @@ function leather(c,[x,y,f],roll){
 export function basketView(host,s,sign,surface,meter,reduce){
   const {camera,renderer,scene}=host,source=camera.clone();
   const ctx=surface.getContext('2d',{willReadFrequently:true});
+  // Only the camera moves. Retain the hall's shadows and restore the
+  // visitor's full drawing ratio at each landing, including mid-walk exit.
+  const gpu=renderer.isWebGLRenderer,detail=motionDetail(true);
+  const ratio=gpu?renderer.getPixelRatio():1,shadows=gpu&&renderer.shadowMap.autoUpdate;
   const eye=new Vector3(),aim=new Vector3(),v=new Vector3();
   let w=0,h=0,lens=1,previous,restoreFrom,ready=false;
   const world=(vec,x,y,z)=>{
@@ -95,6 +99,13 @@ export function basketView(host,s,sign,surface,meter,reduce){
       camera.fov=mix(source.fov,360/Math.PI*Math.atan(.5*h/lens),k);
     }
     camera.aspect=w/h;camera.updateProjectionMatrix();camera.updateMatrixWorld();
+    if(gpu){
+      renderer.shadowMap.autoUpdate=false;
+      const moving=leaving||f<1||s.phase==='walk';
+      const base=moving?Math.min(ratio,1.2,Math.sqrt(384000/(w*h))):ratio;
+      const quality=detail(moving,base,w,h,performance.now());
+      if(quality!==renderer.getPixelRatio())renderer.setPixelRatio(quality);
+    }
     renderer.render(scene,camera);
     ready=!leaving&&s.phase!=='walk'&&f===1;
   }
@@ -155,11 +166,17 @@ export function basketView(host,s,sign,surface,meter,reduce){
     previous=[l,t,Math.max(x+r,a+size+4)-l,Math.max(y+r,b+size+4)-t];
   }
   function restore(){
+    if(gpu){
+      renderer.shadowMap.autoUpdate=shadows;
+      if(renderer.getPixelRatio()!==ratio)renderer.setPixelRatio(ratio);
+    }
     surface.width=surface.height=1;
     meter(null,true,0,'hoop');
   }
   return {
     transition(t,leaving){if(leaving)clear();frame(t,leaving);},
-    paint,restore,resize(){frame();}
+    paint,restore,resize(){
+      if(!ready||surface.clientWidth!==w||surface.clientHeight!==h)frame();
+    }
   };
 }
