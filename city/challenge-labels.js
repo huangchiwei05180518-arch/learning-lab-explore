@@ -3,7 +3,8 @@
 export const moonSeals=[
   ['moon-base','選登陸點','。'],
   ['moon-night','撐過月夜','，先完成選址再試供電。'],
-  ['moon-oxygen','分水製氧','，先完成選址和供電，再分配淨水。']
+  ['moon-oxygen','分水製氧','，先完成選址和供電，再分配淨水。'],
+  ['moon-storm','輻射風暴','，通過分水製氧後，排定覆土與回傳紀錄的班次。']
 ].map(([id,name,unlock])=>({
   name,id,place:'spaceport',zone:'月球生存',source:'月面觀察站',
   instruction:'從太空中心搭電梯登艙，在太空站觀景窗選「飛向月球」。登上月面後開啟「月球生存」'+unlock

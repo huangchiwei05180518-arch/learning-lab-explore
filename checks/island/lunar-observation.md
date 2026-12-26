@@ -11,6 +11,8 @@
 
 5. 完成供電後開啟「分水製氧」。先連續三班選飲水和菜床，第三班會缺氧。重試可從第三班前的存量調整。第三班補飲水與製氧，第四班改補菜床與製氧，四班都能滿足需求，才取得 `moon-oxygen`。有電但缺庫存和無電製氧兩種情況分開提示。
 
+6. 取得分水章後，在「輻射風暴」安排無人觀察站的五班工作。先試「回傳、覆土、回傳、回傳、回傳」，艙內五次讀值 0、2、3、0、0 合計 5 格。按「改一班」把第一班改為覆土，其他四班保持原樣。讀值降到 0、1、2、0、0，合計 3 格，仍有三份紀錄。完成最後一班且同時符合兩項條件才記下 `moon-storm`。關窗會暫停快轉。
+
 ## 實際依據與建模界線
 
 - [100 Lunar Days](https://science.nasa.gov/svs/100-lunar-days-parts-i-and-ii-3/)　平均太陽日約 29.5306 地球日。
@@ -23,6 +25,8 @@
 - [Measuring electricity](https://www.eia.gov/energyexplained/electricity/measuring-electricity.php)　kW 是功率，kWh 是電量。
 
 [NASA 環境控制與生命維持系統](https://www.nasa.gov/reference/environmental-control-and-life-support-systems-eclss/) 說明回收水與電解製氧的關係。水、電與耗用全用虛構格數，獨立於 28 日供電遊戲。每班先補再扣，末值為零仍代表該班足夠。
+
+[NASA 月面太空輻射與防護構想](https://science.nasa.gov/science-research/heliophysics/how-nasa-will-protect-astronauts-from-space-radiation-at-the-moon/) 提到高能粒子和月壤覆蓋的構想。風暴班表的預報、格數和削減效果都為教學設定。每班讀值為艙外格數減去前面已完成的層數，最低為零。累計最多 4 格，回傳至少 3 份。格數不代表安全判斷、劑量或覆蓋厚度。
 
 28 地球日的三條光照序列、電池容量、負載和每片板 0.5 kW 都是遊戲參數。未使用真實基地坐標。只計觀察儀，無真人安全判定。
 
@@ -39,6 +43,9 @@
 node checks/island/flight-assets.mjs --check
 node checks/island/lunar-energy.mjs
 node checks/island/moon-reserves.mjs
+node checks/island/moon-storm.mjs
+python checks/island/moon_storm.py --out /tmp/moon-storm --width 390
+python checks/island/challenge_search.py /tmp/storm-search --kind storm --width 390 --links
 python checks/island/moon_water.py --out /tmp/moon-water --width 390
 python checks/island/challenge_search.py /tmp/water-search --kind water --width 390 --links
 python checks/island/moon_observation.py /tmp/moon-390 --width 390

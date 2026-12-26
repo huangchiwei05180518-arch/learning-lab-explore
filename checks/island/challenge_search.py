@@ -11,6 +11,10 @@ from campus import press, save
 
 # These literals are the expected public labels, independent of the index.
 SETS={
+    'storm':('spaceport',[
+        ('moon-storm','輻射風暴'),
+        ('moon-storm','✓ 月球生存 · 輻射風暴'),
+    ]),
     'water':('spaceport',[
         ('moon-oxygen','分水製氧'),
         ('moon-oxygen','✓ 月球生存 · 分水製氧'),
@@ -80,7 +84,7 @@ def run(browser,site,width,out,kind,links):
                 press(p,'#'+link.get_attribute('id'))
                 p.wait_for_url('**/knowledge-city.html?**')
                 row['source']=p.locator('#island-version').get_attribute('href')
-                if kind=='moon':
+                if place=='spaceport':
                     go=p.locator('#building-use[data-equipment="studyFlight"]')
                     go.wait_for(timeout=163000)
                     row['action']=go.inner_text()

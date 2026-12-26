@@ -33,7 +33,7 @@ function note(r){
   if(r.passed)return '四班都足夠。電解水製氧要用水也要用電。氧氣還有庫存時，可以先把水留給其他用途。';
   return '第 '+r.next.turn+' 班供應足夠。下一班，哪一處還有庫存？';
 }
-export function waterDesk({button,group},seal,done,redraw){
+export function waterDesk({button,group},seal,done,redraw,next){
   let store=waterStart(),choices=[],chosen='',broken=null,repair=null,info=false,timer=0;
   const stop=()=>{clearTimeout(timer);timer=0;};
   function finish(){
@@ -92,11 +92,12 @@ export function waterDesk({button,group},seal,done,redraw){
           ${choices.length?`<details class="r-register"${win?' open':''}><summary>看已完成的 ${choices.length} 班</summary>
           ${choices.map(r=>'<p>第 '+r.next.turn+' 班 · '+labels[r.choice]+'<br><small>班末 '+reserveText(r.next)+'，剩電 '+r.next.energy+'</small></p>').join('')}</details>`:''}
           <small>教學遊戲 · 格數只代表分配，不表示生存安全。</small>
+          ${!win&&!timer?next():''}
         </div>
       </div>`,
       actions:timer?'<div class="note">正在結算…</div>':
         button('w-back','回供電')+button('w-note','原理')+
-        (win?button('w-new','再玩一次','class="main"'):broken?button('w-fix','重試這班','class="main"'):
+        (win?button('w-new','再玩')+next():broken?button('w-fix','重試這班','class="main"'):
         button('w-run','快轉一班','class="main" '+(!chosen?'disabled':'')))};
   }
   return {screen,act,stop};

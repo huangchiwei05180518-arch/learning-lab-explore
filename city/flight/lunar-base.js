@@ -1,6 +1,7 @@
 import {complete,learned} from '../learning-record.js';
 import {daylight,initial,run,settings,startPlan,reason} from './lunar-energy.js';
 import {paintSite} from './lunar-relief.js';
+import {stormDesk} from './moon-storm-panel.js';
 import {waterDesk} from './moon-water.js';
 import theme from './lunar-base.css';
 const sources=[
@@ -91,19 +92,29 @@ export function createBase(origin,{room,button,group},seals){
   const [survey,night,oxygen]=seals;
   let panel,plan=startPlan(),motive='',shade='',water='',checked=false;
   let predicted=null,outcome=null,previous=null,hour=0,replay=0,timer=0,back='';
-  const canWater=()=>learned(survey.id)&&learned(night.id);
-  const deep=new URL(location.href).searchParams.get('goal');
+  // Campaign order is the passport order. A search link is a requested
+  // destination, never a prerequisite or evidence of completion.
+  const pages=['map','setup','water','storm'];
+  const unlocked=()=>{
+    const missing=seals.findIndex(s=>!learned(s.id));
+    return missing<0?seals.length-1:missing;
+  };
+  const goal=new URL(location.href).searchParams.get('goal');
   const step=n=>[n,seals.length].map(x=>String(x).padStart(2,'0')).join(' / ');
-  let page=deep===oxygen.id&&canWater()?'water':
-    [night.id,oxygen.id].includes(deep)&&learned(survey.id)?'setup':'map';
-  const waterStage=waterDesk({button,group},oxygen,complete,keep=>draw('water',keep));
-  const resume=()=>canWater()?button('w-open','續玩'+oxygen.name+' →'):'';
+  let page=pages[Math.min(unlocked(),seals.findIndex(s=>s.id===goal))]||'map';
+  const stages={};
+  for(const [name,create] of Object.entries({water:waterDesk,storm:stormDesk})){
+    const i=pages.indexOf(name);
+    const next=()=>seals[i+1]&&unlocked()>i?action('stage-next',seals[i+1].name+' →'):'';
+    stages[name]=create({button,group},seals[i],complete,keep=>draw(name,keep),next);
+  }
+  const resume=()=>unlocked()>=2?button('resume-trial','續玩'+seals[unlocked()].name+' →'):'';
   const action=(id,text)=>button(id,text,'class="main"');
   const guide=()=>button('info','依據');
   const note=text=>`<div class="note" role="status">${text}</div>`;
   const choice=(key,label)=>group(key,label,settings.site,plan.site,(s,i)=>String.fromCharCode(65+i)+' '+siteName(s));
   const stop=()=>{clearInterval(timer);timer=0;};
-  const leave=()=>{stop();waterStage.stop();panel=null;};
+  const leave=()=>{stop();for(const stage of Object.values(stages))stage.stop();panel=null;};
   const siteFigure=()=>{
     const [name,real,model,ice]=terrains[plan.site];
     return `<div class="stack">
@@ -293,7 +304,7 @@ export function createBase(origin,{room,button,group},seals){
 
   function draw(next=page,keep=false){
     page=next;
-    const screen=page==='water'?{...waterStage.screen(),step:step(3)}:{map,quiz,setup,progress,record,info}[page]();
+    const screen=stages[page]?{...stages[page].screen(),step:step(pages.indexOf(page)+1)}:{map,quiz,setup,progress,record,info}[page]();
     panel.draw({...screen,page,keep,playing:!!timer});
     if(page==='map')paintSite(panel.q('canvas'),plan.site);
     if(page==='setup'){
@@ -322,12 +333,16 @@ export function createBase(origin,{room,button,group},seals){
   }
 
   function act(name,value){
-    if(page==='water'){
+    if(stages[page]){
+      const i=pages.indexOf(page);
       if(name==='w-back')draw(outcome?'progress':'setup');
-      else waterStage.act(name,value);
+      else if(name==='stage-back')draw(pages[i-1]);
+      else if(name==='stage-next'&&unlocked()>i)draw(pages[i+1]);
+      else stages[page].act(name,value);
       return;
     }
-    if(name==='w-open'&&canWater()){stop();draw('water');return;}
+    if(name==='resume-trial'&&unlocked()>=2){stop();draw(pages[unlocked()]);return;}
+    if(name==='w-open'&&unlocked()>=2){stop();draw('water');return;}
     if(name==='info'||name==='record'){
       stop();back=page;
       if(name==='record')replay=hour;
