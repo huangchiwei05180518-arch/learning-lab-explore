@@ -125,7 +125,7 @@ def check(v):
     times=p.evaluate('window.rallyFrames')
     v.data['callbacks']=dict(samples=len(times),spanMs=round(times[-1]-times[0]),
         averageHz=round((len(times)-1)*1000/(times[-1]-times[0]),1))
-    assert g('#city-map-content [data-place-id=sports]').first.get_attribute('data-lamp')=='2'
+    assert g('#city-map-content [data-place-id=sports]').first.get_attribute('data-lamp')=='1'
     press(p,PLAY);phase('feed')
     note('fast')
     if v.touch:press(p,GAME+' [data-leave]')

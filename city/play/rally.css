@@ -1,31 +1,3 @@
-#viewer.playing>:not(#world,.island-game),.scene:has(#viewer.playing) #campus-wayfinding>*{visibility:hidden!important}
-#viewer.playing #world{pointer-events:none}
-.scene:has(#viewer.playing) #campus-wayfinding{display:none}
-.island-game{
-  position:absolute;inset:0;z-index:25;overflow:hidden;isolation:isolate;user-select:none;
-  -webkit-user-select:none;color:#fffaf0;outline:none;touch-action:none;
-  font:650 16px/1.3 system-ui,sans-serif;container-type:size;
-}
-.island-game:not([data-ready])>:not(canvas){visibility:hidden}
-#viewer .island-game::before{
-  content:"";pointer-events:none;position:absolute;inset:0;
-  background:linear-gradient(#031e32a6,#0a213536,#00142e04,#05202c22,#021d32bd)
-}
-#viewer.playing .island-position{
-  display:block;top:65px;left:10px;z-index:30;background:none;box-shadow:none;
-}
-#viewer.playing #island-fps:not([hidden]){visibility:visible}
-#viewer.playing .island-position .location{display:none}
-#viewer .island-game canvas{touch-action:none;cursor:crosshair;object-fit:fill}
-.island-game button{
-  font:inherit;color:inherit;cursor:pointer;line-height:1.3;border:1px solid #fefcf03d;
-  background:#062e3de8;min-height:44px;min-width:46px;border-radius:12px;
-  padding:7px 13px;box-shadow:0 1px 6px #011a2d25;touch-action:manipulation;
-}
-.island-game button:hover{background:#1b515d}
-.island-game button:focus-visible{outline:3px solid #fff;outline-offset:2px}
-.island-game :is([hidden],button[hidden]){display:none!important}
-.island-game button:active{transform:translateY(2px)}
 .rally-top,.rally-points,.rally-end{
   position:absolute;display:flex;align-items:center;gap:6px;z-index:1;
 }

@@ -1,4 +1,5 @@
 import {canopy,ribs,portico,reach as end,pieces as panels,pitch as step,bays as spans} from './arena-forms.js';
+import {skateLane} from './skate-lane.js';
 import {shell} from './shell.js';
 import {overviewOf} from './building-view.js';
 import {height,stair} from '../../packages/sports-hall/v2/layout.mjs';
@@ -31,7 +32,7 @@ export function* build(list){
   canopy(skin,true);skin.finish();
   for(const mesh of panels){mesh.userData.roofPanel=true;list.push(mesh);}
   yield;
-  yield* workshop(list,gym,duty,roof,facade,concourse);
+  yield* workshop(list,gym,duty,roof,facade,concourse,skateLane);
 }
 const visit=gym.route({
   id:'sports',clearance:.052,

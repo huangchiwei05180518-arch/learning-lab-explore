@@ -1397,3 +1397,18 @@ body:has(.scene.scene-expanded){overflow:hidden}
   #viewer #play-court[data-at-table]::before{display:none}
   #viewer .viewer-bottom:has(#play-court[data-at-table]:not([hidden])) #building-use{max-width:90px}
 }
+
+#viewer #ride-board:not([hidden]){
+  position:absolute;right:0;bottom:154px;display:flex;align-items:center;justify-content:center;gap:7px;
+  padding:7px 10px;font-size:.94rem;border:1px solid #d4feee;min-height:44px;
+  line-height:1.28;background:#b8f5df;color:#123538;max-width:130px
+}
+#viewer #ride-board[data-at-track]{bottom:104px}
+#viewer #ride-board:not([hidden])::before{
+  content:"";display:block;flex:none;width:18px;height:4px;background:#093a43;border-radius:1px 1px 6px 6px;
+  box-shadow:-4px 4px 0 -1px #286458,4px 4px 0 -1px #286458;transform:rotate(-20deg)
+}
+#viewer #ride-board:hover{background:#87efc2}
+@media(max-height:475px){
+  #viewer #ride-board:not([hidden]):not([data-at-track]){bottom:104px;right:120px}
+}

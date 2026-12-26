@@ -116,7 +116,8 @@ export function followGoal(id,options){
       options.afterLanding(s=>{
         if(!s.sports||s.guiding||s.arriving||s.roomUnavailable)return;
         options.expansion.closeMenu();
-        options.approachCourt?.();
+        if(task.id==='sport-carve')options.approachSkate?.();
+        else options.approachCourt?.();
       });
       return;
     }

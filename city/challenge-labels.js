@@ -21,5 +21,8 @@ export const civicSeals=[{
 export const sportSeals=[{
   name:'桌球對打',id:'sport-rally',place:'sports',zone:'運動體驗',source:'體育館東廳',
   instruction:'從體育館正門選「去打桌球」，走到東廳拿拍。等球在自己這邊彈起，把球回到對面桌上三次。'
+},{
+  name:'滑板過門',id:'sport-carve',place:'sports',zone:'運動體驗',source:'體育館外滑板練習道',
+  instruction:'從體育館正門選「去滑板場」。蹬地前進，左右壓板穿過三道門，試著把滑板停進綠色區域。'
 }];
 export const challenges=[...moonSeals,...fireSeals,...civicSeals,...sportSeals];

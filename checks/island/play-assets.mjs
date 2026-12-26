@@ -8,7 +8,7 @@ import {gzipSync} from 'node:zlib';
 process.chdir(fileURLToPath(new URL('../../city/play/',import.meta.url)));
 const build=process.env.ESBUILD||'esbuild';
 assert.equal(execFileSync(build,['--version'],{encoding:'utf8'}).trim(),'0.25.12');
-for(const game of ['rally']){
+for(const game of ['rally','carve']){
   const target=game+'.min.js';
   const data=execFileSync(build,['--bundle','--format=esm','--target=es2022','--minify','--charset=utf8',
     '--legal-comments=inline','--loader:.css=text','--external:../../vendor/*','--external:../architecture/*',

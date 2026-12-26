@@ -45,3 +45,19 @@
 - `node checks/island/play-assets.mjs` 產生按需載入模組，加 `--check` 可對照產物。
 - `python checks/island/rally_walk.py --out /tmp/rally --width 320 390 1280` 由地圖入館，測觸控拖曳、滑鼠、鍵盤、失誤與重試、原位返回、章與燈。可帶 `--software` 驗證無 WebGL 或 `--url`、`--source` 核對正式版本。瀏覽器的畫面更新回呼含截圖耗時，不能推定實機 FPS。
 - `python checks/island/challenge_search.py /tmp/rally-search --kind rally --width 390 --links` 於搜尋頁以展項名、印章名搜尋，從結果抵達同一張桌，並返回原查詢。
+
+## 戶外滑板練習道
+
+體育館入口選「去滑板場」，或從[搜尋結果](../../knowledge-city.html?place=sports&goal=sport-carve)走到起點。沿著外牆就是三道門和綠色煞停區。在起點按「上板出發」才載入滑板動作。下板回到原站位，仍可進館走原路線。
+
+- 按「蹬地」加速，輕點畫面左右或拖曳選擇要滑向的位置。下方軌跡條中空框是想去的位置，實心點是目前位置。鍵盤使用空白、← 和 →。速度會慢慢降低，中途停下還能再蹬地。
+- 依次穿過三道門，再讓黃線移進綠區，按住「煞車」或 ↓ 停穩。直接滑過、漏門或在綠區自然滑停都不會蓋章。P 暫停，Esc 下板。遇到失誤可沿軌跡退回起點，重新挑戰。
+- 先蹬兩次，下一趟試三次。過第三道門後維持方向，觀察開始煞車時的速率和停穩前還會滑多遠。比較兩趟讀值。降速能力相同時，速度加倍，煞停需要的距離約為四倍。實際還受轉彎和阻力影響。
+
+這是虛構的平地練習遊戲。運動模型以每秒 120 個時間步計算，踩地煞車額外減速度為 2.85 m/s²，另有隨速率、轉向變化的阻力。黃線假設目前減速度與行進方向不變，用速率平方除以兩倍減速度來估算。結果記錄從最後一次按住煞車到停止的實際滑行弧長。這些參數僅用於遊戲，不能用來預測現實的安全距離。可參閱 OpenStax [恆加速度運動](https://openstax.org/books/university-physics-volume-1/pages/3-4-motion-with-constant-acceleration)。
+
+`city/architecture/skate-plan.js` 集中起點、門、綠區與場邊設施的位置，沿用體育館座標轉換。相機、移動、碰撞和畫線都讀同一份設定。追拍時剛穿過的門會淡出，返回則還原。遊玩中的人物、板和預測標記都使用原本的島上渲染器，離開會移除模型和釋放局部緩衝。只把完成的「滑板過門」章存進本機護照。
+
+- `node checks/island/carve.mjs` 驗證幾何、煞停位置、速度、漏門、重試與過界。
+- `python checks/island/carve_walk.py --out /tmp/skate --width 320 390 1280` 實際走到起點，測觸控、滑鼠、鍵盤、煞車、護照、回位與之後進館。可帶 `--software`、`--url` 和 `--source`。
+- `python checks/island/challenge_search.py /tmp/skate-search --kind carve --width 390 --links` 檢查兩個實搜名稱、從結果到起點和返回搜尋頁。

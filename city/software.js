@@ -114,7 +114,7 @@ export function softwareRenderer(canvas, campus, {useCameraNear=false,worldMatri
     const meshes=[...batches,...districts,...additional,...pulse,...vehicle,...shuttle].sort((a,b)=>b.opacity-a.opacity);
     for(const {mesh,texture,positions,indices,colors,opacity:initialOpacity,transformed:q,onVehicle,onShuttle} of meshes){
       if(!mesh.layers.test(camera.layers))continue;
-      const opacity=mesh.userData.lintel?mesh.material.opacity:initialOpacity;
+      const opacity=mesh.material.transparent?mesh.material.opacity:initialOpacity;
       // This renderer shades a whole triangle at once. Omit additive
       // pools on the pavement so their rims cannot obscure markings.
       if(mesh.userData.architecture==='light')continue;

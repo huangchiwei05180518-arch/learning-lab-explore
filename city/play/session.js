@@ -1,3 +1,4 @@
+import shared from './session.css';
 import {frameClock} from '../display.js';
 
 // One foreground activity, one paused room. Restore the exact visitor
@@ -8,7 +9,7 @@ export function playSession({engine,viewer,style,markup,name,open,done}){
   root.className='island-game';
   root.setAttribute('aria-label',name);
   root.tabIndex=-1;
-  root.innerHTML='<style>'+style+'</style>'+markup;
+  root.innerHTML='<style>'+shared+style+'</style>'+markup;
   const q=selector=>root.querySelector(selector);
   const on=(el,type,fn,options={})=>el.addEventListener(type,fn,{signal:abort.signal,...options});
   const focus=()=>root.focus({preventScroll:true});
@@ -45,11 +46,12 @@ export function playSession({engine,viewer,style,markup,name,open,done}){
     if(ended)return;
     try{
       start??=now;
-      const f=duration?Math.min(1,(now-start)/duration):1;
+      const span=leaving&&stage.returnTime?stage.returnTime():duration;
+      const f=span?Math.min(1,(now-start)/span):1;
       if(leaving&&f>=1){finish();return;}
       if(t<1||leaving){
         t=leaving?position*(1-f):f;
-        stage.transition(t);
+        stage.transition(t,leaving);
         if(t===1&&!leaving){
           root.dataset.ready='';
           stage.resize();

@@ -1,5 +1,6 @@
 import {telescope as skyScope,log as skyLog,orrery,ends as meridianEnds,pier} from './architecture/sky-plan.js';
 import {school,library,gym,clinic,skyDeck,spaceCentre,fire,mall,civic,marketSite,sites,waferLab,gridHall,metroLine,busLine,stationSite,farm,airfield,harbour} from './architecture/sites.js';
+import {skateWalk,skateBlocked,boardInReach} from './architecture/skate-plan.js';
 import {fireFloorValid,fireLevelAt} from './architecture/fire-plan.js';
 import {contains,inLift} from './architecture/mall-plan.js';
 import {atCampus,schoolEquipment,libraryEquipment} from './architecture/learning-plan.js';
@@ -333,7 +334,7 @@ export async function startWalk(canvas, onChange, onLost, {stage,cards=new Map()
 
   function indoorAdvance(x,z,elevation,tx,tz){
     if(place.room)return roomWalkable(place.room,tx,tz)?0:null;
-    if(shuttle.blocks(tx,tz)||courtCrosses(x,z,tx,tz))return null;
+    if(shuttle.blocks(tx,tz)||courtCrosses(x,z,tx,tz)||skateBlocked(tx,tz))return null;
     const sports=sportsAdvance(x,z,elevation,tx,tz);
     if(sports!==undefined)return sports;
     const h=indoorFloor(x,z,elevation,tx,tz);
@@ -671,7 +672,7 @@ export async function startWalk(canvas, onChange, onLost, {stage,cards=new Map()
     const portWalk=connecting&&interchange(place,'port',blocks.walkAt(place));
     const sideTrip=connecting&&interchange(place,'sky');
     const connection=connecting&&interchange(place),backPath=connecting&&interchange(place,true);
-    return {entrance:onFoot&&!inTransit()?arrivalFocus(place)?.id:'',inspection:inspection?.caption,canInspect:onFoot&&!status&&!visit.moving&&!!blocks.inspect,
+    return {skate:onFoot&&!status&&boardInReach(place),entrance:onFoot&&!inTransit()?arrivalFocus(place)?.id:'',inspection:inspection?.caption,canInspect:onFoot&&!status&&!visit.moving&&!!blocks.inspect,
       portWalk:portWalk?portWalk.stops[0][0]:'',
       trainTicket:onFoot&&(localRide||stationIndoorAt(place.x,place.z))?islandLine.ticket:null,
       railwayDevice:useButton&&!useButton.hidden?useButton.dataset.equipment:'',
@@ -1610,8 +1611,14 @@ export async function startWalk(canvas, onChange, onLost, {stage,cards=new Map()
       waterStates.set(id,value);refresh();
     },
     studyAssets,
-    courtHost(){
-      if(!paused||disposed||!sportsFoot(place.x,place.z))return null;
+    walkToSkate(){
+      if(disposed||paused||labView||place.flying||place.room||visit.moving||blocks.status(place)||
+         sportsZone(place.x,place.z,place.elevation)!=='入口外')return;
+      stop();canvas.focus({preventScroll:true});
+      visit.start(skateWalk);notify();refresh();
+    },
+    courtHost(outside=false){
+      if(!paused||disposed||!(outside?boardInReach(place):sportsFoot(place.x,place.z)))return null;
       return {renderer,scene,canvas,camera:camera.clone()};
     },
     flightHost(){
