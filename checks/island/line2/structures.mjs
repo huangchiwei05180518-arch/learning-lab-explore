@@ -70,6 +70,35 @@ export async function parts(mode){
       garden:[[7.128,1.76,72.959],[9.593,1.666,74.66],78]
     };
   }
+  if(mode==='grid'||mode==='wafer'){
+    const grid=mode==='grid';
+    site=(await import('./city/architecture/sites.js'))[grid?'gridHall':'waferLab'];
+    const wing=await import('./city/architecture/'+(grid?'power':'wafer')+'-studio.js');
+    for(const _ of wing.build(list)){}
+    owner=mode;route=wing.walks;duty=wing.duty;
+    const [x,n]=site.origin;
+    const a=grid?1:-1,c=grid?14.29:-14.45,door=grid?3.56:-8;
+    options.exhibits=site.extension?.items||[];
+    options.collision='city/architecture/gallery-plan.js';
+    cams={
+      front:[[x,4.664,33.914],[x,3.761,46.553],41],
+      west:[[x-12.87,6.792,38.846],[x,3.781,47.96],46],
+      east:[[x+12.011,7.128,37.561],[x,3.671,47.334],46],
+      rear:[[x+a*1.853,9.647,67.957],[x+a*2.291,2.553,51.457],43],
+      roof:[[x+a*9.262,24.295,40.475],[x+a*1.688,1.581,52.992],52],
+      porch:[[x+.61,1.763,41.818],[x,3.159,45.836],58],
+      door:[[x+.414,1.757,44.513],[x,1.953,47.661],83],
+      course:[[x,1.762,46.314],[x+a*2.476,1.736,48.669],79],
+      hall:[[x+1.69,1.712,48.232],[x-.652,1.571,46.284],84],
+      indoor:[[x-.267,1.758,47.622],[door,1.87,50.834],79],
+      exit:[[door,1.72,49.772],[door,1.86,52.484],82],
+      turn:[[door,1.763,52.158],[c,1.657,52.431],72],
+      entrance:[[c-a*.837,1.761,50.388],[c,2.319,54.662],63],
+      side:[[c-a*1.046,1.776,54.926],[c+a*.28,1.74,57.855],86],
+      end:[[c-a*.438,1.762,59.211],[c,1.666,62.507],79],
+      back:[[c,1.762,58.537],[c,1.847,54.612],74]
+    };
+  }
   if(!cams)throw Error('Unknown comparison '+mode);
   const model=batchMeshes(list);
   if(owner){

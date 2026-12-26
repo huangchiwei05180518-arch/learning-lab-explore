@@ -43,10 +43,26 @@ export function galleryShell(s,site,title,benches){
     box(accent,x,2.883,m,.263,.239,d);
     box(ivory,x,2.721,m,.254,.036,d);
   }
-  // Interior architectural reveal and a solid rear wall. Both wings
-  // stay open on the floor. No display case stands between the two.
-  box(pale,c,1.822,f-.082,w,3.48,.164);
-  box(dark,c,.24,f-.088,w,.287,.237);
+  // Split the rear wall only when a collection is installed.
+  const e=site.extension;
+  const faces=e?[[l,e.door-e.gap],[e.door+e.gap,r]]:[[l,r]];
+  for(const [u,v] of faces){
+    box(pale,(u+v)/2,1.822,f-.082,v-u,3.48,.164);
+    box(dark,(u+v)/2,.24,f-.088,v-u,.287,.237);
+  }
+  if(e){
+    const x=e.door;
+    for(const side of [-1,1]){
+      box(accent,x+side*(e.gap+.059),1.385,f-.078,.122,2.679,.32);
+      box(metal,x+side*(e.gap+.092),1.46,f-.256,.035,2.075,.036);
+    }
+    box(pale,x,3.029,f-.082,e.gap*2,1.111,.164);
+    box(dark,x,2.617,f-.085,2*e.gap+.168,.396,.308);
+    sign(e.flags,x,2.623,f-.249,2*e.gap+.071,.342,pi,letter);
+    sign('回正門',x,2.623,f+.087,2*e.gap+.071,.328,0,letter);
+    box(metal,x,.103,f-.057,2*e.gap,.024,.225);
+    box(accent,x,.112,f-.642,.13,.019,1.052);
+  }
   box(accent,c,2.92,f-.107,w,.242,.254);
   box(steel,c,3.7,n-.038,w+.274,.263,.298);
   for(const x of [a-.066,b+.066]){

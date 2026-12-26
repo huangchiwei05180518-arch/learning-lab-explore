@@ -1,3 +1,4 @@
+import {greenSlope,teachingSilhouette} from './slope-forms.js';
 import {roomAsset} from './interior-plan.js';
 import {marketSilhouette,clinicSilhouette} from './garden-forms.js';
 import {gymProfile} from './arena-forms.js';
@@ -62,7 +63,11 @@ function gallerySilhouette(b,site,accent){
   b.box(0x22434b,m,1.365,f-.102,2.26,2.581,.165);
   for(const x of [l+.165,r-.165])b.box(0xdfc693,x,1.61,f-.072,.249,3.2,.221);
   b.box(accent,m,2.78,f-.388,3.61,.151,1.036);
-  if(site===gridHall)b.ball(0xffde74,m,3.335,f-.319,.269,.269,.181);
+  teachingSilhouette(b,site);
+  if(site===gridHall){
+    b.ball(0xffde74,m,3.335,f-.319,.269,.269,.181);
+    greenSlope(b,site);
+  }
   else b.rod(0x99cbcf,m,3.344,f-.32,.61,.08,.61,Math.PI/2);
 }
 function stationSilhouette(b){

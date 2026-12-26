@@ -1,0 +1,100 @@
+// A public cross-street and garden sit between two active workshops and
+// the island's southern courtyard. Only circulation crosses the street.
+// The two display aisles grow behind the workshops, outside that courtyard.
+const half=2.35,lip=.155,gate=.846;
+const within=([l,r,n,f],x,z,p=0)=>x>=l-p&&x<=r+p&&z>=n-p&&z<=f+p;
+export function workshopBack(mounts,rim){
+  if(!mounts.length)throw Error('A workshop needs equipment');
+  return Math.round((Math.max(...mounts.map(m=>m[1]))+rim)*1e6)/1e6;
+}
+export function teachingWing(id,works,rear){
+  if(!works.length)return null;
+  const grid=id==='grid',side=grid?1:-1;
+  const x=grid?14.29:-14.45,door=grid?3.56:-8,gap=grid?.608:.773;
+  const front=rear+3.81,inside=half-lip,l=x-half,r=x+half;
+  const terrace=[Math.min(door-1.208,l),Math.max(door+1.208,r),rear,front];
+  const aisle=rear+1.594,flags=grid?'綠坡展廊':'潔淨展廊';
+  const items=[],props=[],ids=new Set();
+  let pos=front+lip;
+  for(const work of works){
+    const {id,size:[w,d,h],name,note}=work;
+    if(!id||ids.has(id)||!name||!note||![w,d,h].every(t=>Number.isFinite(t)&&t>0)
+      ||d>1.39||h>1.68)throw Error('Invalid workshop exhibit '+id);
+    ids.add(id);
+    const width=Math.max(w,1.567),span=width+.645;
+    const z=pos+span/2,cx=x+side*(inside-.131-d/2);
+    const base=[cx-d/2-.086,cx+d/2+.086,z-width/2-.091,z+width/2+.091];
+    const beams=Math.ceil(span/1.72);
+    const lights=Array.from({length:beams},(_,i)=>pos+span*(i+.5)/beams);
+    items.push({work,width,at:pos,end:pos+span,z,x:cx,lights,base,
+      plate:[cx+side*(d/2-.087),2.649,z],
+      view:[x-side*1.248,z,-side*Math.PI/2,-.091]});
+    props.push(base);pos+=span;
+  }
+  const end=pos,back=end+lip;
+  const orchard=[x-2.25,x+2.25,back+.923,back+2.33];
+  props.push(orchard);
+  // Keep the pedestrian crossing clear, also at the two lateral ends.
+  const posts=[terrace[0]+.197,terrace[1]-.197,...(grid?[6.28,10.68]:[-10.912])];
+  const supports=posts.map(u=>[u-.086,u+.086,front-.362,front-.194]);
+  const beds=(grid?[[5.747,7.392],[9.438,11.264],[2.582,3.961]]:[[-11.401,-9.682],[-8.748,-7.491]])
+    .map(([a,b])=>[a,b,front-.811,front-.037]);
+  const furniture=[...supports,...beds];
+  const walls=[[l,l+lip,front,back],[r-lip,r,front,back],
+    [l,x-gate,front,front+lip],[x+gate,r,front,front+lip],[l,r,end,back]];
+  const hall=[l,r,front,back];
+  const finalLabel=grid?'走到綠坡展廊後窗':'走到潔淨展廊後窗';
+  const roof=grid?4.285:4.081;
+  return {grid,side,x,door,gap,gate,half,lip,inside,rear,aisle,flags,front,end,back,hall,terrace,
+    items,walls,props,posts,beds,furniture,finalLabel,roof,orchard};
+}
+export function teachingPlan(footprint,extension){
+  if(!extension)return {};
+  const {hall,terrace,roof,door,gap,rear}=extension;
+  return {extension,zones:[footprint,terrace,hall],eaves:footprint,
+    wingRoof:[[...terrace,3.846],[...hall,roof]],
+    rearOpening:[door-gap,0,rear-.24,door+gap,2.514,rear+.113]};
+}
+export function teachingNear(e,x,z){
+  return !!e&&(within(e.hall,x,z)||within(e.terrace,x,z));
+}
+export function teachingInterior(e,x,z){
+  return !!e&&Math.abs(x-e.x)<e.inside&&z>e.front+.062&&z<e.end;
+}
+export function teachingAccess(e,x,z){
+  const {hall,terrace,front,gate,door,gap,rear}=e;
+  if(z<rear-.34)return null;
+  if(within(e.orchard,x,z,.124))return false;
+  if(z<rear+.162&&Math.abs(x-door)<gap+.121)
+    return Math.abs(x-door)<gap-.105;
+  if(within(hall,x,z,.143)){
+    if(e.walls.some(b=>within(b,x,z,.115))||e.props.some(b=>within(b,x,z,.11)))return false;
+    if(z<front+e.lip&&Math.abs(x-e.x)<gate-.114)return true;
+    if(teachingInterior(e,x,z))return true;
+  }
+  if(within(terrace,x,z)){
+    if(e.furniture.some(b=>within(b,x,z,.124)))return false;
+    if(z<=rear+.114)return null;
+    return true;
+  }
+  return null;
+}
+export function withWing(site,guide){
+  const e=site.extension;
+  if(!e)return site.route(guide);
+  const {door,x,rear,aisle,end,side,flags,grid,items,finalLabel}=e;
+  const stops=[],observations=new Map();
+  function stop(label,note,...point){stops.push([label,...point]);observations.set(label,note);}
+  const via=[[door,rear-1.281],[door,rear-.45],[door,rear+.531],[door,aisle],
+    [x,aisle],[x,e.front-.67],[x,e.front+.467],...items.map(o=>[x,o.z])];
+  // A machine in the centre of the clean workshop splits the approach.
+  if(!grid)via.push([door+1.318,rear-1.161],[door-1.318,rear-1.161]);
+  stop('穿過後門到廊下','穿過有頂步道，留意展廊入口的顏色。',door,aisle,-side*Math.PI/2,.024);
+  stop('前往'+flags,grid?'屋頂模型和眼前的步道，都把斜坡變成休息地。':'透過琥珀色玻璃找出工作區和通道的分界。',x,aisle,Math.PI,.246);
+  for(const {work,view} of items)stop('看'+work.name,work.note,...view);
+  stop(finalLabel,'走道止於後窗，轉身沿地面色帶回到正門。',x,end-2.127,Math.PI,.166);
+  stop('循色帶回到廊下','穿過休息廊就可從原門返回操作區。',x,aisle,side*Math.PI/2,.016);
+  stop('走回教學區後門','由原來的後門進入，循地面箭頭回街上。',door,aisle,0,.117);
+  return site.route({...guide,observations,near:p=>guide.near(p)||teachingNear(e,p.x,p.z),
+    via:[...guide.via,...via],stops:[...guide.stops.slice(0,-2),...stops,...guide.stops.slice(-2)]});
+}

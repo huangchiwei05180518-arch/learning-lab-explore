@@ -1,0 +1,150 @@
+// Real simulator seats plus catalogue-driven rear galleries. Node 22.15+.
+// Module hooks modify the exhibit table only. Geometry, route and collision
+// are the production modules, including the simulation's normal anchors.
+import assert from 'node:assert/strict';
+import {registerHooks} from 'node:module';
+import {Vector3,Raycaster} from '../../vendor/three.module.js';
+const wafer=process.argv.includes('--wafer');
+const id=wafer?'wafer':'power',works=wafer?'waferWorks':'gridWorks';
+const deep=process.argv.includes('--deep'),empty=process.argv.includes('--empty');
+let changes=0;
+if(deep||empty)registerHooks({load(url,context,next){
+  const result=next(url,context);
+  if(!url.endsWith('/'+id+'-collection.js'))return result;
+  changes++;
+  const modify=empty?'items.length=0;':`
+    const sample=items[0];
+    for(let k=0;k<14;k++)items.push({...sample,id:'work-'+k,name:'臨展'+k,size:[1.73+(k%5)*.348,1.151,1.121]});`;
+  return {...result,source:String(result.source)+'\n{const items='+works+';'+modify+'}'};
+}});
+const {gridHall,waferLab}=await import('../../city/architecture/sites.js');
+const site=wafer?waferLab:gridHall;
+const {teachingWing}=await import('../../city/architecture/teaching-wing.js');
+const collection=(await import('../../city/architecture/'+id+'-collection.js'))[works];
+const {build,walks:[tour]}=await import('../../city/architecture/'+id+'-studio.js');
+const {blocks}=await import('../../city/architecture/blocks.js');
+const {builder}=await import('../../city/district-world.js');
+const {batchMeshes}=await import('../../city/world.js');
+const {canWalk}=await import('../../city/places.js');
+const {walkingHeight}=await import('../../city/terrain.js');
+const {districtAt}=await import('../../city/districts.js');
+const {arrivalNote}=await import('../../city/architecture/guide-notes.js');
+const {pathTo,indoorFloor}=await import('../../city/architecture/visits.js');
+assert.equal(changes,deep||empty?1:0);
+const e=site.extension;
+const physical=wafer?(await import('../../city/wafer-line-model.mjs')).waferSteps:(await import('../../city/power/embed/power-model.mjs')).stages;
+assert.equal(tour.lessonStops.length,physical.length);
+assert.equal(teachingWing(site.id,[],site.back),null);
+let rays=0,steps=0;
+const meshes=[];
+for(const _ of build(meshes)){}
+function material(list){
+  const m=batchMeshes(list);
+  m.updateMatrixWorld(true);
+  return m.children.filter(t=>t.isMesh&&!t.userData.active);
+}
+const all=material(meshes);
+const solid=all.filter(t=>!t.material.transparent),glass=all.filter(m=>m.userData.architecture==='glass');
+const lamps=all.filter(m=>m.userData.architecture==='light');
+const farParts=[];
+blocks.find(b=>b.site===site).preview(builder(farParts));
+const preview=material(farParts);
+function hit(list,x,y,z,a,b,c,range){
+  const ray=new Raycaster(new Vector3(x,y,z),new Vector3(a,b,c),.002,range);
+  ray.layers.enableAll();rays++;
+  return ray.intersectObjects(list,false)[0]?.distance;
+}
+function step(x,z){
+  steps++;
+  assert.ok(canWalk(x,z),'blocked at '+[x,z]);
+  assert.ok(Math.abs(walkingHeight(x,z))<.001);
+}
+// The walk from the airport and the path to the south courtyard stay open.
+for(let x=-30.95;x<1;x+=.047)for(const z of [51.281,52,52.688])step(x,z);
+for(let z=52;z<58.6;z+=.047)for(const x of [.447,1,1.43])step(x,z);
+if(empty){
+  assert.ok(!e);
+  assert.equal(canWalk(wafer?-8:3.56,site.back-.07),false);
+  assert.ok(hit(solid,wafer?-8:3.56,1.74,site.back-.6,0,0,1,1)<.68);
+  console.log('PASS no extension or opening, lesson and public walkway intact');
+}else{
+  const {x,items,front,end,gate,back,side,door,rear,lip,half}=e;
+  assert.equal(collection.length,items.length);
+  assert.deepEqual(teachingWing(site.id,collection,site.back),e);
+  const first=teachingWing(site.id,[collection[0]],site.back);
+  assert.deepEqual(first.items[0],items[0]);
+  assert.equal(first.back,items[0].end+lip);
+  for(const w of [1.648,2.34,4.512]){
+    const next=teachingWing(site.id,[...collection,{...collection[0],id:'added',name:'加展',size:[w,1.32,1.181]}],site.back);
+    assert.deepEqual(next.items.slice(0,-1),items);
+    assert.deepEqual(next.terrace,e.terrace);
+    assert.equal(next.door,door);
+    assert.equal(next.items.at(-1).at,end);
+    assert.ok(Math.abs(next.end-end-w-.645)<1e-8);
+  }
+  for(let z=rear-.746;z<rear+.745;z+=.033)for(const dx of [-.423,0,.423])step(door+dx,z);
+  for(const u of [-.36,0,.36])for(const h of [.74,1.72,2.235]){
+    assert.equal(hit(solid,door+u,h,rear-.392,0,0,1,.797),undefined);
+    assert.equal(hit(solid,x+u,h,front-.363,0,0,1,.931),undefined);
+  }
+  assert.equal(canWalk(x+gate+.09,front+.048),false);
+  // The painted aisle shifts away from the cases. Sweep the full 1.614 m
+  // between the two rails, including the geometric axis. The entrance
+  // narrows to the two jambs for the threshold only.
+  for(let z=front-.612;z<end-.153;z+=.064){
+    const offsets=z<front+lip+.12?[-.715,0,.715]:[-1.175,-.807,-.368,0,.439];
+    for(const u of offsets)step(x+side*u,z);
+  }
+  let at=front+lip;
+  for(const piece of items){
+    const {work,z,view,lights,plate}=piece;
+    assert.equal(piece.at,at);
+    assert.ok(piece.end>piece.at);
+    assert.equal(districtAt(x,z).id,id+'-hall');
+    assert.equal(site.distance({x,z}),0);
+    assert.ok(site.roofAt(x,z)>3.945);
+    assert.ok(tour.stops.some(([name,...v])=>name==='看'+work.name&&v.every((n,j)=>n===view[j])));
+    step(...view);step(x,at+.1);
+    assert.equal(canWalk(piece.x,z),false);
+    for(const s of [-1,1]){
+      assert.equal(canWalk(x+s*half,z),false);
+      assert.ok(hit(solid,x+s*(half-.231),.417,z,s,0,0,.4)<.218);
+    }
+    assert.ok(hit(solid,x,1.763,z,0,-1,0,1.73)>1.53);
+    assert.ok(hit(solid,x-side*1.357,1.943,z,0,1,0,2.411)>1.314);
+    assert.ok(hit(glass,x+.061,1.74,z,0,1,0,2.45)>2.133);
+    assert.ok(hit(glass,x,1.66,z,-side,0,0,2.395)>2.149);
+    const board=hit(solid,x,plate[1],z,side,0,0,2.137);
+    assert.ok(board>1.75&&board<=Math.abs(plate[0]-x)+.086);
+    for(const light of lights){
+      assert.ok(light>piece.at&&light<piece.end);
+      assert.ok(hit(lamps,x+side*.565,1.732,light,0,1,0,1.51)>1.227);
+    }
+    at=piece.end;
+  }
+  assert.equal(at,end);
+  assert.equal(end+lip,back);
+  assert.equal(canWalk(x,end+.024),false);
+  assert.ok(hit(glass,x+.216,1.783,end-.555,0,0,1,.74)>.53);
+  assert.ok(hit(preview,x,6,back-.052,0,-1,0,3.577)>2);
+  assert.equal(hit(preview,x,6,back+.338,0,-1,0,3.577),undefined);
+  if(deep)assert.ok(back>100);
+  console.log(e.flags,items.length,'works',+(back-front).toFixed(3),'metres, back',+back.toFixed(4));
+}
+const [x,z]=site.entrances[tour.id],pos={x,z,elevation:0};
+const advance=(x,z,h,u,v)=>canWalk(u,v)?indoorFloor(x,z,h,u,v):null;
+for(const stop of tour.stops){
+  assert.ok(tour.near(pos));
+  assert.ok(arrivalNote(stop[0],tour));
+  const route=pathTo(pos,tour,stop,advance);
+  assert.ok(route.length,'inaccessible '+stop[0]);
+  for(const [u,v] of route){
+    const x=pos.x,z=pos.z,n=Math.ceil(Math.hypot(x-u,z-v)/.027);
+    for(let k=1;k<=n;k++){
+      const px=x+(u-x)*k/n,pz=z+(v-z)*k/n;
+      step(px,pz);assert.ok(tour.near({x:px,z:pz,elevation:0}));
+    }
+    Object.assign(pos,{x:u,z:v});
+  }
+}
+console.log('PASS',id,rays,'rays',steps,'walk positions',tour.stops.length,'stops');
