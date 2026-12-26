@@ -2,6 +2,7 @@ import {roomAsset} from './interior-plan.js';
 import {marketSilhouette} from './garden-forms.js';
 import {hospitalStreet} from './civic-landmarks/hospital-exterior.js';
 import {waitAtDoor} from './civic-landmarks/hospital-threshold.js';
+import {libraryCrossing} from './civic-landmarks/library-crossing.js';
 import {gymProfile} from './arena-forms.js';
 import {schoolProfile,libraryProfile} from './campus-forms.js';
 import {skyDeck,spaceCentre} from './sites.js';
@@ -147,7 +148,7 @@ export const blocks=[
   {id:school.id,site:school,places:['school'],range:6.82,frontDoor:true,
     preview:schoolProfile,load:()=>import('./civic-landmarks/school-entry.js')},
   {id:library.id,site:library,places:['library'],range:5.25,frontDoor:true,
-    preview:libraryProfile,load:()=>import('./library.js')},
+    preview:libraryProfile,load:()=>import('./civic-landmarks/library-entry.js')},
   {id:gym.id,site:gym,places:['sports'],range:5.7,frontDoor:true,tile:22,
     preview:gymProfile,load:()=>import('./gym.js')},
   // A campus interior is chosen by its door. It has no street radius
@@ -546,7 +547,8 @@ export function createBlocks({scene,software,equipment,refresh,measure=()=>0,con
     return rec?.threshold?.(rec.site,place,rec.lod==='near',!!rec.child?.model,x,z);
   }
   return {update,status,setDisplay,holdStep,
-    frameLimit:(place,guided)=>guided&&holdStep(place)?0:program()?.frameLimit?.(place,guided),
+    frameLimit:(place,guided)=>guided&&holdStep(place)?0:
+      libraryCrossing(connecting())??program()?.frameLimit?.(place,guided),
     interiorAt:place=>entered(active.get(owner),place),
     retryInterior(place){
       const rec=active.get(owner),room=entered(rec,place);

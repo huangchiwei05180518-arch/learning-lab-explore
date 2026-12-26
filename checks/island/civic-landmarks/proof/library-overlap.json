@@ -1,0 +1,355 @@
+{
+ "main": "b0fc013b45c2b566e52e22bbebb708819763f26c",
+ "line2": {
+  "poseDifferences": {
+   "library-03": {
+    "here": {
+     "room": "",
+     "mode": "walk",
+     "x": 7.184,
+     "z": 18.974,
+     "yaw": 0,
+     "pitch": -0.207,
+     "flying": false,
+     "lift": 0,
+     "elevation": 0
+    },
+    "requested": {
+     "room": "",
+     "mode": "walk",
+     "x": 7.184,
+     "z": 19.399,
+     "yaw": 0,
+     "pitch": -0.235,
+     "flying": false,
+     "lift": 0,
+     "elevation": 0
+    }
+   },
+   "library-03-loan-used": {
+    "here": {
+     "room": "",
+     "mode": "walk",
+     "x": 7.184,
+     "z": 18.974,
+     "yaw": 0,
+     "pitch": -0.207,
+     "flying": false,
+     "lift": 0,
+     "elevation": 0
+    },
+    "requested": {
+     "room": "",
+     "mode": "walk",
+     "x": 7.184,
+     "z": 19.399,
+     "yaw": 0,
+     "pitch": -0.235,
+     "flying": false,
+     "lift": 0,
+     "elevation": 0
+    }
+   },
+   "library-03-used": {
+    "here": {
+     "room": "",
+     "mode": "walk",
+     "x": 7.184,
+     "z": 18.974,
+     "yaw": 0,
+     "pitch": -0.207,
+     "flying": false,
+     "lift": 0,
+     "elevation": 0
+    },
+    "requested": {
+     "room": "",
+     "mode": "walk",
+     "x": 7.184,
+     "z": 19.399,
+     "yaw": 0,
+     "pitch": -0.235,
+     "flying": false,
+     "lift": 0,
+     "elevation": 0
+    }
+   },
+   "library-05": {
+    "here": {
+     "room": "",
+     "mode": "walk",
+     "x": 4.4079999999999995,
+     "z": 20.227,
+     "yaw": 1.5707963267948966,
+     "pitch": -0.201,
+     "flying": false,
+     "lift": 0,
+     "elevation": 0
+    },
+    "requested": {
+     "room": "",
+     "mode": "walk",
+     "x": 4.784,
+     "z": 20.227,
+     "yaw": 1.5707963267948966,
+     "pitch": -0.252,
+     "flying": false,
+     "lift": 0,
+     "elevation": 0
+    }
+   },
+   "library-05-used": {
+    "here": {
+     "room": "",
+     "mode": "walk",
+     "x": 4.4079999999999995,
+     "z": 20.227,
+     "yaw": 1.5707963267948966,
+     "pitch": -0.201,
+     "flying": false,
+     "lift": 0,
+     "elevation": 0
+    },
+    "requested": {
+     "room": "",
+     "mode": "walk",
+     "x": 4.784,
+     "z": 20.227,
+     "yaw": 1.5707963267948966,
+     "pitch": -0.252,
+     "flying": false,
+     "lift": 0,
+     "elevation": 0
+    }
+   }
+  },
+  "width": 320,
+  "physical": false,
+  "peak": 14641942,
+  "steps": [
+   "",
+   "進館查架號",
+   "bookQuery",
+   "找到 C03",
+   "studyC03",
+   "試自助借書",
+   "studyC03",
+   "scanLoan",
+   "到窗邊看格柵",
+   "libraryShade",
+   "到櫃台還書",
+   "bookReturn",
+   "從書架走回門外",
+   "",
+   ""
+  ],
+  "motion": [
+   {
+    "tag": "library-01",
+    "images": 6,
+    "frames": 17,
+    "smallestRange": 208,
+    "lowestMean": 124.9242286476329,
+    "gap": 0.6800000000000114,
+    "spin": 0.4430520545197672
+   },
+   {
+    "tag": "library-02",
+    "images": 6,
+    "frames": 19,
+    "smallestRange": 196,
+    "lowestMean": 140.37085530702552,
+    "gap": 0.6800000000000009,
+    "spin": 0.7457125197046828
+   },
+   {
+    "tag": "library-03",
+    "images": 7,
+    "frames": 14,
+    "smallestRange": 194.33333333333334,
+    "lowestMean": 115.09456264775413,
+    "gap": 0.6800000000000099,
+    "spin": 0.7515142689330901
+   },
+   {
+    "tag": "library-04",
+    "images": 7,
+    "frames": 16,
+    "smallestRange": 198,
+    "lowestMean": 116.47887494696005,
+    "gap": 0.6800000000000058,
+    "spin": 0.7563978950148894
+   },
+   {
+    "tag": "library-05",
+    "images": 8,
+    "frames": 20,
+    "smallestRange": 198,
+    "lowestMean": 125.42274352912652,
+    "gap": 0.680000000000002,
+    "spin": 0.7401253548123902
+   },
+   {
+    "tag": "library-06",
+    "images": 10,
+    "frames": 19,
+    "smallestRange": 198,
+    "lowestMean": 126.46832757471056,
+    "gap": 0.6800000000000099,
+    "spin": 0.7554706556097853
+   }
+  ],
+  "warnings": [
+   [
+    "library-01",
+    "camera discontinuity",
+    0.6800000000000114,
+    0.4430520545197672
+   ],
+   [
+    "library-02",
+    "camera discontinuity",
+    0.6800000000000009,
+    0.7457125197046828
+   ],
+   [
+    "library-03",
+    "camera discontinuity",
+    0.6800000000000099,
+    0.7515142689330901
+   ],
+   [
+    "library-04",
+    "camera discontinuity",
+    0.6800000000000058,
+    0.7563978950148894
+   ],
+   [
+    "library-05",
+    "camera discontinuity",
+    0.680000000000002,
+    0.7401253548123902
+   ],
+   [
+    "library-06",
+    "camera discontinuity",
+    0.6800000000000099,
+    0.7554706556097853
+   ]
+  ],
+  "gzip": {
+   "plaza": 772117,
+   "library-street": 16061,
+   "library-inside": 0,
+   "library-activities": 816,
+   "return": 0,
+   "revisit-and-back": 0
+  }
+ },
+ "geometry": [
+  "campus-forms.js",
+  "school.js window fins and truss",
+  "sites.js school eaves"
+ ],
+ "context": "Main campus programs and walking retained. Only the two facades selected. Local export without Git.",
+ "checks": {
+  "regenerate": 0,
+  "street-assets": 0,
+  "school-air": 0,
+  "library-arch": 0,
+  "campus": 0,
+  "routes": 0,
+  "spatial": 0,
+  "navigation": 0,
+  "journey": 0
+ },
+ "line2Source": "a90884e863ebe8715e8dfc3c0ab143f12d3fd303",
+ "together": {
+  "poseDifferences": {},
+  "width": 320,
+  "physical": false,
+  "peak": 14519006,
+  "steps": [
+   "",
+   "進館查架號",
+   "bookQuery",
+   "找到 C03",
+   "studyC03",
+   "試自助借書",
+   "studyC03",
+   "scanLoan",
+   "到窗邊看格柵",
+   "libraryShade",
+   "到櫃台還書",
+   "bookReturn",
+   "從書架走回門外",
+   "",
+   ""
+  ],
+  "motion": [
+   {
+    "tag": "library-01",
+    "images": 8,
+    "frames": 25,
+    "smallestRange": 199,
+    "lowestMean": 131.9520518882221,
+    "gap": 0.43520000000000775,
+    "spin": 0.3108611936597143
+   },
+   {
+    "tag": "library-02",
+    "images": 9,
+    "frames": 33,
+    "smallestRange": 196.33333333333334,
+    "lowestMean": 138.31726980663151,
+    "gap": 0.4352000000000008,
+    "spin": 0.3190507119539778
+   },
+   {
+    "tag": "library-03",
+    "images": 8,
+    "frames": 32,
+    "smallestRange": 197.66666666666666,
+    "lowestMean": 133.99921197793537,
+    "gap": 0.4351999999999986,
+    "spin": 0.3175376438743955
+   },
+   {
+    "tag": "library-04",
+    "images": 8,
+    "frames": 28,
+    "smallestRange": 195.66666666666666,
+    "lowestMean": 125.89646602412559,
+    "gap": 0.4352000000000047,
+    "spin": 0.3316056164900565
+   },
+   {
+    "tag": "library-05",
+    "images": 10,
+    "frames": 35,
+    "smallestRange": 198,
+    "lowestMean": 121.59768442747166,
+    "gap": 0.435200000000005,
+    "spin": 0.3089387079710442
+   },
+   {
+    "tag": "library-06",
+    "images": 12,
+    "frames": 40,
+    "smallestRange": 195.66666666666666,
+    "lowestMean": 139.05316118082075,
+    "gap": 0.4352000000000048,
+    "spin": 0.3348906619067675
+   }
+  ],
+  "warnings": [],
+  "gzip": {
+   "plaza": 773007,
+   "library-street": 16444,
+   "library-inside": 3833,
+   "library-activities": 1632,
+   "return": 0,
+   "revisit-and-back": 0
+  }
+ }
+}

@@ -30,7 +30,12 @@ for width in (1280,320,390):
                 for num,part in zip([0,*selected[a]],['','interior-','detail-']):
                     if int(n)==num:
                         dest=out/(a+'-'+part+label+'.png')
-                        if label=='before' and num==0:
+                        if a=='library':
+                            assert v['nookBoardsMasked']
+                        if a=='library' and label=='before' and num==0:
+                            # Preserve the earlier baseline without rewriting its evidence.
+                            shutil.copyfile(folder/v['path'],out/'library-before-masked.png')
+                        elif label=='before' and num==0:
                             assert dest.read_bytes()==(folder/v['path']).read_bytes()
                         else:
                             shutil.copyfile(folder/v['path'],dest)

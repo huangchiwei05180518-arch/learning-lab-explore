@@ -69,9 +69,8 @@ def stride(v, session, x, z):
     assert not any(r['flying'] or r['elevation']!=0 for r in rows)
     return rows
 
-def connect(v, source, target):
+def follow(v, source, target, route, margin=.298):
     p = v.page
-    route = ROADS.get((source,target)) or list(reversed(ROADS[target,source]))
     session=p.context.new_cdp_session(p) if v.touch else None
     path = dict(start=source,end=target,kind='touch' if v.touch else 'keyboard',points=[])
     v.data.setdefault('streets',[]).append(path)
@@ -82,7 +81,7 @@ def connect(v, source, target):
             for _ in range(10):
                 old=pose(p)
                 distance = hypot(x-old['x'],z-old['z'])
-                if distance<.298:
+                if distance<margin:
                     break
                 rotate(p,atan2(old['x']-x,old['z']-z))
                 # A held key can take two rendered frames to let go.
@@ -109,6 +108,12 @@ def connect(v, source, target):
     finally:
         if session:
             session.detach()
+    return path
+
+def connect(v, source, target):
+    p = v.page
+    route = ROADS.get((source,target)) or list(reversed(ROADS[target,source]))
+    path=follow(v,source,target,route)
     rotate(p,FACING[target])
     p.wait_for_function("""area=>performance.getEntriesByName('island:residency').at(-1).detail
         .some(r=>r.id===area&&r.lod==='near')""",arg=target)

@@ -36,7 +36,7 @@ for(const mesh of pieces){
 }
 console.log(area,triangles.length,'nondegenerate triangles',sceneBytes(model).total,'B including GPU');
 assert.ok(triangles.length);
-if(['clinic','school'].includes(area)){
+if(['clinic','school','library'].includes(area)){
   // Cross-section edges of all new solids must meet existing collision.
   let samples=0;
   for(const {tri:{a,b,c}} of triangles){
@@ -99,6 +99,32 @@ for(const w of widths.length?widths:[1280,320,390]){
   }
   assert.ok(best>.1 && Number.isFinite(best),where+' clearance '+best);
   console.log(w,names.length,'stops',count,'sweep samples, nearest added solid',best.toFixed(4),where);
+  if(area==='library')for(const tag of ['read','deck']){
+    const folder=dir+'/'+tag+'/'+w;
+    if(!existsSync(folder+'/walk.json'))continue;
+    const extra=read(folder+'/walk.json');
+    assert.ok(extra.passed&&!extra.smoothnessWarnings?.length);
+    let checked=0;
+    for(const leg of extra.motion){
+      const {begin,samples}=read(folder+'/'+leg.tag+'/path.json');
+      let from=begin;
+      for(const to of samples){
+        const n=Math.max(1,Math.ceil(Math.hypot(to.x-from.x,to.z-from.z)/.025));
+        for(let j=1;j<=n;j++){
+          probe.set(from.x+(to.x-from.x)*j/n,to.y,from.z+(to.z-from.z)*j/n);
+          ground(probe);
+          for(const {tri,box}of triangles){
+            if(box.distanceToPoint(probe)>.1)continue;
+            tri.closestPointToPoint(probe,nearest);
+            assert.ok(nearest.distanceTo(probe)>.1,leg.tag+' '+probe.toArray());
+          }
+          checked++;
+        }
+        from=to;
+      }
+    }
+    console.log(w,tag,checked,'additional positions clear');
+  }
   const road=dir+'/road/'+w;
   if(existsSync(road+'/walk.json')){
     const trip=read(road+'/walk.json');
