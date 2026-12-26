@@ -261,7 +261,86 @@ function science(s){
 
 // A stone portico frames the actual opening. The pediment has a deep
 // return, a recessed bronze fan and a standing seam roof on both slopes.
+// A low stone portico opens onto a taller round hall. Its continuous
+// inclined cornice describes the route between three floors inside.
+function lantern(s){
+  const {box,face,pane,tube}=s;
+  const west=-3.567,east=5.331,back=-7.659,front=-2.79;
+  const depth=front-back,width=east-west,mid=(west+east)/2,cz=(front+back)/2;
+  const warm=0xffe4b8,clay=0xb45736,blue=0x27545d,wash=0x75b7b3;
+  for(const y of [.166,3.787,6.37]){
+    box(ivory,mid,y,cz,width+.162,.268,depth+.118);
+    box(clay,mid,y+.147,cz,width+.128,.064,depth+.11);
+  }
+  // Two-storey colonnade around a glazed collection wing. Set back the
+  // front edge to keep the eye-level windows in the entrance unobstructed.
+  for(const [x,z,a,w] of [[mid,back,Math.PI,width],[west,cz,-half,depth],[east,cz,half,depth],[4.4,front,0,1.832]]){
+    s.group(x,0,z,a,()=>{
+      box(blue,0,3.202,-.385,w-.08,6.03,.12);
+      const bays=Math.round(w/1.241);
+      for(let i=0;i<=bays;i++){
+        const u=(i/bays-.5)*(w-.259);
+        box(tan,u,2.866,-.212,.136,5.58,.332);
+        if(i===bays)continue;
+        const span=(w-.259)/bays;
+        for(const [y,h] of [[2.03,2.455],[5.135,1.993]]){
+          pane(u+span/2,y,-.211,span-.059,h,0,wash);
+          box(gold,u+span/2,y-.333,-.278,span-.162,.044,.067);
+        }
+      }
+      for(let i=0;i<=Math.ceil(bays/2);i++){
+        const u=(i/Math.ceil(bays/2)-.5)*(w-.382);
+        pillar(s,warm,u,-.003,.498,5.938,.174,.142);
+        for(const y of [.51,3.397,5.941])box(ivory,u,y,-.005,.468,.179,.412);
+      }
+      box(tan,0,.546,0,w,.379,.112);
+    });
+  }
+  // A deep second row of tall shafts with offset capitals is visible
+  // above the original accessible entrance and its central pediment.
+  box(blue,.012,5.316,-1.976,7.187,2.736,1.593);
+  for(const d of [-1,1]){
+    box(tan,d*3.508,5.161,-1.63,.196,2.766,2.413);
+    for(const z of [-.747,-1.897,-2.681])box(warm,d*3.588,5.043,z,.258,2.486,.302);
+  }
+  for(let j=-3;j<=3;j++){
+    const u=j*1.105;
+    pillar(s,warm,u,-.369,4.002,6.317,.166,.133);
+    box(ivory,u,6.168,-.361,.494,.242,.489);
+    if(j<3)pane(u+.551,5.094,-.892,1.098,2.26,0,wash);
+  }
+  box(ivory,0,6.384,-1.626,7.482,.233,3.48);
+  box(clay,0,6.488,-1.631,7.348,.103,3.451);
+  // Concentric, faceted drum and a copper-framed daylight lantern. The
+  // ribbons use four surfaces so side and roof views have real thickness.
+  const cx=.464,c=-3.738,N=32;
+  const p=(a,r,y)=>[cx+r*Math.sin(a),y,c+r*Math.cos(a)];
+  pillar(s,blue,cx,c,6.48,11.323,2.792,3.022,N);
+  for(let i=0;i<N;i++){
+    const a=tau*i/N,b=tau*(i+1)/N;
+    tube(i%4?bronze:gold,p(a,2.884,6.501),p(a,3.126,11.248),.047,.041,6);
+    s.glassFace(wash,p(a,2.848,6.512),p(b,2.848,6.512),p(b,3.089,11.297),p(a,3.089,11.297));
+    face(i%2?0x9acdc2:0xbddbd3,p(a,3.018,11.46),p(b,3.018,11.46),p(b,.678,12.263),p(a,.678,12.263));
+    if(i%2===0)tube(copper,p(a,3.047,11.472),p(a,.653,12.318),.064,.06,6);
+  }
+  for(const [y,r,h,col] of [[6.641,3.318,.29,warm],[11.319,3.569,.297,warm],[11.479,3.448,.057,gold],[12.314,.72,.174,bronze],[12.435,.579,.104,warm]])
+    pillar(s,col,cx,c,y-h/2,y+h/2,r,r,N);
+  for(let i=0;i<N*2;i++){
+    const edge=(j,h,offset=0)=>{
+      const t=j/(2*N);
+      return p(.28+j*tau/N,3.218+t*.395+offset,6.434+4.361*t+h);
+    };
+    for(const [y,h,tint] of [[0,.118,clay],[.118,.931,warm],[.931,1.003,gold]]){
+      face(tint,edge(i,y),edge(i+1,y),edge(i+1,h),edge(i,h));
+    }
+    face(tan,edge(i,0,-.491),edge(i+1,0,-.491),edge(i+1,0),edge(i,0));
+    face(ivory,edge(i,1.003),edge(i+1,1.003),edge(i+1,1.003,-.491),edge(i,1.003,-.491));
+  }
+  s.lit(()=>{for(const d of [-1,1])box(0xffd074,d*2.52,6.184,-.246,1.615,.051,.108);});
+}
+
 function museum(s){
+  lantern(s);
   const {box,face,tube,pane}=s;
   const clay=0xa94c31,pale=0xffebcb;
   for(const a of [-1,1]){

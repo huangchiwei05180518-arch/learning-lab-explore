@@ -9,3 +9,14 @@
 | 美國劍橋 [MIT · Media Lab Complex, Building E14](https://capitalprojects.mit.edu/projects/media-lab-complex-e14/) | 對照校方的外觀照片與 Overview。淺色金屬構架、玻璃界面和跨層視線，轉化為一側密集遮陽片、一側透明梯廳的三層立面。後方兩個入口連到並排的實驗台。 |
 | 瑞士與法國交界 [CERN · Large Hadron Collider](https://home.cern/science/accelerators/large-hadron-collider) | 對照環形加速器、分離的雙束管與導引磁鐵。外牆用分段圓環辨識，二樓做成傾斜展台，能看見兩條管路穿過磁鐵。角度、磁鐵數與顏色為展示設計。 |
 | 瑞士梅蘭 [ATLAS · Detector & Technology](https://atlas.cern/Discover/Detector/) | 對照偵測器的同心層次和中心束線。二樓右台採疊層剖面，四種色帶呈現由內向外的結構。為簡化模型，色帶不對應實機子系統數。 |
+
+## 14　博物館 · museum
+
+| 地點與來源 | 對照位置與採用特徵 |
+|---|---|
+| 倫敦 [大英博物館建築史](https://www.britishmuseum.org/about-us/british-museum-story/architecture) | 南入口的柱廊、山牆與中央採光庭。街面保留原門的對位，柱列延伸到側面和上層，室內用連續欄杆圍出天井。 |
+| 紐約 [古根漢博物館建築介紹](https://www.guggenheim.org/about-us/architecture/frank-lloyd-wright-and-the-guggenheim) | 環繞中庭上升的坡道、可對望的各層平臺與上方天窗。島上採兩圈與三層，圓筒放在主展廳後方。坡度配合場景步幅，未作現實無障礙規範認證。 |
+| 倫敦 [V&A 陶瓷館藏](https://www.vam.ac.uk/collections/ceramics) | 一樓以三件器物比較頸部、腹部和釉色，輪廓及幾何紋樣自行設計。 |
+| 倫敦 [科學博物館動力廳](https://www.sciencemuseum.org.uk/see-and-do/energy-hall) 與約克 [國家鐵路博物館早期蒸汽機車](https://www.railwaymuseum.org.uk/whats-on/rocket) | 二樓分開展示飛輪與活塞、鍋爐與連桿。製糖仍使用專案原有壓榨教具與資料，位於同層西側。 |
+| 倫敦自然史博物館 [Hintze Hall](https://www.nhm.ac.uk/visit/galleries-and-museum-map/hintze-hall.html) 與 [礦物廳](https://www.nhm.ac.uk/visit/galleries-and-museum-map/minerals.html) | 三樓取高拱頂下懸吊鯨骨的視線安排，左右兩區呈現晶形與海洋生態。骨架為輪廓教具，簡化椎骨、肋骨與鰭骨數量。 |
+| 華盛頓 [史密森尼海洋館珊瑚與珊瑚礁專題](https://ocean.si.edu/ocean-life/invertebrates/corals-and-coral-reefs) | 分枝與桌面形珊瑚並置，使用原創幾何，不以色彩指認物種。 |

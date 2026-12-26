@@ -1,6 +1,6 @@
 import {labAdvance,labFloor,labRoof} from './architecture/quantum-layout.js';
 import {artWalkable} from './architecture/art-layout.js';
-import {galleryWalkable} from './architecture/museum-layout.js';
+import {galleryAdvance,museumRoof} from './architecture/museum-layout.js';
 import {campusBlocked} from './architecture/learning-plan.js';
 import {onApron,shuttleObstacle} from './architecture/shuttle-plan.js';
 import {gateBlocked} from './architecture/metro-plan.js';
@@ -51,8 +51,8 @@ function doorway(id,position,heading,tint,ink,forecourt=0){
   const site=defineSite({id,position,heading,origin:[0,0],footprint,forecourt});
   const [x,z]=site.world(0,.44);
   hall.sign=[x,4.61,z];
-  const roof=id==='physics'?labRoof:5.84;
-  const annex=id==='physics'?[-5.392,3.622,-6.82,-2.67]:null;
+  const roof=id==='physics'?labRoof:id==='museum'?museumRoof:5.84;
+  const annex=id==='physics'?[-5.392,3.622,-6.82,-2.67]:id==='museum'?[-3.622,5.392,-7.72,-2.67]:null;
   const lot=annex?[annex[0],annex[1],annex[2],footprint[3]]:footprint;
   hall.pickBounds=[...site.bounds(lot),annex?roof-.29:4.222];
   // The outside landing is far enough back to see the nameplate, lintel
@@ -91,8 +91,8 @@ export function roomAdvance(id,x,z,y,tx,tz){
   const d=doorById.get(id);
   if(!d||!Number.isFinite(y))return null;
   if(id==='physics')return labAdvance(x,z,y,tx,tz,d.half);
-  const open=id==='museum'?galleryWalkable:artWalkable;
-  return y===0&&open(tx,tz,d.half)?0:null;
+  if(id==='museum')return galleryAdvance(x,z,y,tx,tz,d.half);
+  return y===0&&artWalkable(tx,tz,d.half)?0:null;
 }
 export function roomWalkable(id,x,z,y=0){
   const h=roomAdvance(id,x,z,y,x,z);

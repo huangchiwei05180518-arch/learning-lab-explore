@@ -47,7 +47,10 @@ for(const door of doors){
   }finally{door.site=site;}
   assert.ok(roomWalkable(id,original.x,original.z));
   assert.equal(roomStep(original,...hall.station),null);
-  assert.equal(roomStep(original,hall.x,-10.22),null);
+  if(id==='museum'){
+    assert.ok(roomStep(original,hall.x,-10.22));
+    for(const dir of [-1,1])assert.equal(roomStep(original,hall.x+dir*2.35,-10.22),null);
+  }else assert.equal(roomStep(original,hall.x,-10.22),null);
   // Both the theatre and the glazed stair hall have a front opening.
   if(id==='museum'||id==='physics'){
     assert.ok(roomStep(original,hall.x+5.15,-2));
