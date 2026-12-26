@@ -65,7 +65,11 @@ export function hospitalAreaAt(x,z){
   if(!e)return '';
   const [u,v]=site.local(x,z);
   if(teachingInterior(e,-u,-v))return e.flags;
-  return site.within(x,z,site.zones[1])?'花園':'';
+  // Include the thickness of both doorways in the garden label. The
+  // open-air crossing stays outdoors for movement and lighting.
+  const rearDoor=Math.abs(u)<e.gap&&v<=n&&v>=-e.rear;
+  const frontDoor=Math.abs(u)<e.gate&&v<=-e.front&&v>=-e.front-e.lip;
+  return rearDoor||frontDoor||contains(-u,-v,e.terrace)?'花園':'';
 }
 export function hospitalInteriorAt(x,z){
   if(site.within(x,z,site.enclosure))return true;

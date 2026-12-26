@@ -18,7 +18,7 @@ const {clinic:site,gym}=await import('../../city/architecture/sites.js');
 const {healthWorks}=await import('../../city/architecture/health-collection.js');
 const {exhibitHall}=await import('../../city/architecture/teaching-wing.js');
 const {build,walks:[tour]}=await import('../../city/architecture/clinic.js');
-const {hospitalInteriorAt,clinicPoints}=await import('../../city/hospital-lobby.js');
+const {hospitalInteriorAt,hospitalAreaAt,clinicPoints}=await import('../../city/hospital-lobby.js');
 const {blocks}=await import('../../city/architecture/blocks.js');
 const {builder}=await import('../../city/district-world.js');
 const {batchMeshes}=await import('../../city/world.js');
@@ -30,6 +30,19 @@ const {pathTo,indoorFloor}=await import('../../city/architecture/visits.js');
 assert.equal(changes,deep||empty?1:0);
 const e=site.gallery;
 if(e){
+  // Stop halfway through each door, including near both jambs. The
+  // welcome hint for the entrance on the street must not flash here.
+  for(const [gap,z] of [[e.gap,(site.enclosure[2]-e.rear)/2],[e.gate,-e.front-.03]]){
+    for(const x of [-gap+.16,0,gap-.16]){
+      const p=site.world(x,z);
+      assert.equal(hospitalAreaAt(...p),'花園');
+      assert.ok(!hospitalInteriorAt(...p));
+    }
+    assert.equal(hospitalAreaAt(...site.world(gap+.2,z)),'');
+  }
+  assert.equal(hospitalAreaAt(...site.world(0,e.front)),'');
+  assert.equal(hospitalAreaAt(...site.world(0,-e.front-.5)),e.flags);
+  assert.equal(hospitalAreaAt(...site.world(0,site.enclosure[2]+.1)),'衛教大廳');
   // A duplicate name must never take another exhibit's note or the
   // original action. Use the public stop lookup on an extended gallery.
   const {clinicRoute}=await import('../../city/architecture/health-plan.js');
