@@ -474,6 +474,8 @@ export function createCityExpansion({go,showDialog,getEngine,observationEntry,in
           element('p',school?'抬頭找天花和金屬屋頂間的空隙，觀察教室怎麼通風。':'從閱讀桌望向步道，看看深屋簷和直立木格柵怎麼遮陽。'),
           element('p','此處為島上原創的教學建築，空間和設備均為示意。'),
           element('a',source[0],{href:source[1],target:'_blank',rel:'noopener noreferrer'}));
+        if(!school)ref.append(element('p','抬頭看入口的木拱，再找窗外一格格的六角框。'),
+          element('a','卡加利中央圖書館 · Snøhetta',{href:'https://www.snohetta.com/projects/calgary-central-library',target:'_blank',rel:'noopener noreferrer'}));
         localActions.append(ref);
         localPlaces.append(visit('西側體育館','sports'),visit('捷運校園站','metro-campus'));
       }

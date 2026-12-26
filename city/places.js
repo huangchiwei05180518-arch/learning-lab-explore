@@ -48,7 +48,10 @@ export function plazaSigns(aspect) {
 // short vestibule occupy the lot above ground.
 function doorway(id,position,heading,tint,ink,forecourt=0){
   const hall=halls[id],footprint=[-3.622,3.622,-2.72,.25];
-  const site=defineSite({id,position,heading,origin:[0,0],footprint,forecourt});
+  // The gallery light tube, struts and soffit project over the pedestrian
+  // threshold. Reserve air above the walk without extending the wall.
+  const eaves=id==='art-gallery'?[...footprint.slice(0,3),1.015]:null;
+  const site=defineSite({id,position,heading,origin:[0,0],footprint,forecourt,eaves});
   const [x,z]=site.world(0,.44);
   hall.sign=[x,4.61,z];
   const roof=id==='physics'?labRoof:id==='museum'?museumRoof:5.84;
@@ -130,7 +133,8 @@ export function roomStep(place,x,z){
 
 export function pavilionRoof(x,z){
   for(const {site,annex,roof} of doors){
-    if(site.within(x,z,site.footprint,.48)||annex&&site.within(x,z,annex,.48))return roof;
+    if(site.within(x,z,site.footprint,.48)||annex&&site.within(x,z,annex,.48)
+      ||site.eaves&&site.within(x,z,site.eaves,.21))return roof;
   }
   return 0;
 }

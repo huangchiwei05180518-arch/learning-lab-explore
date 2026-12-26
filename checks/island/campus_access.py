@@ -30,6 +30,8 @@ def check_panel(p, i, mode, dest):
     assert visible.evaluate("el=>el.scrollWidth<=el.clientWidth+1")
     save(p, dest, mode+'-'+PLACES[i]+'-guide')
     if i == 2:
+        arch=visible.locator('.campus-design a[href="https://www.snohetta.com/projects/calgary-central-library"]')
+        assert arch.count()==1 and '木拱' in visible.inner_text() and '卡加利' in arch.inner_text()
         for item in ('A01','B02'):
             press(p, PANEL+f' button:has-text("{item}")')
             board=p.frame_locator('.city-diagram-frame').locator('main#diagram')

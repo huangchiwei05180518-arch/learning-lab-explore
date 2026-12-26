@@ -1,7 +1,7 @@
 import {clockPorch,raisedRoof} from './campus-forms.js';
 import {overviewOf} from './building-view.js';
 import {school as site} from './sites.js';
-import {desks,benches,board,balance,airModel,schoolPlan,schoolEquipment} from './learning-plan.js';
+import {desks,benches,board,balance,airModel,schoolPlan,schoolEquipment,schoolSill} from './learning-plan.js';
 import {campusWing} from './campus-wing.js';
 import {workshop,interact,deck,lights,table,spots,tile,paintText,pi,ink,wood,oak} from './campus-fit.js';
 
@@ -83,7 +83,7 @@ function building(s){
       box(0x95412b,x,1.737,-.174,.087,2.073,.409,0,side*.394);
       box(stone,x,2.743,-.271,.158,.067,.372);
     }
-    box(0x963e24,2.734*side,.736,-.14,3.108,.123,.711);
+    box(0x963e24,schoolSill.x*side,.736,schoolSill.z,schoolSill.width,.123,schoolSill.depth);
     // Real bracing under a raised metal canopy. No ceiling over the air slots.
     const slope=-side*Math.atan(.137);
     for(const z of [.171,3.34,6.61]){

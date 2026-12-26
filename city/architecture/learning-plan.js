@@ -43,6 +43,8 @@ export const sunDesk=counter('libraryShade',4.234,.783,0,2.997,.893,1.66,-.018,
 export const shelves=readingList.map(([code],i)=>
   counter('study'+code,-.627+2.46*i,5.248,north,2.328,.636,1.684,-.108,
     {['shelf-'+code]:[0,1.356,.348]}));
+// The continuous projecting sill protects the three tilted fins on each side.
+export const schoolSill={x:2.734,z:-.14,width:3.108,depth:.711};
 export const desks=[-4.632,-2.704].flatMap(x=>[1.236,2.867].map(z=>[x,z]));
 export const benches=[[-1.597,.748],[1.597,.748]];
 // Equipment uses the existing anchors above. These spare wall positions
@@ -94,6 +96,8 @@ export function campusBlocked(x,z){
     const [u,v]=s.local(x,z),[l,r,,d]=s.footprint;
     // Projecting piers and pivoting timber fins are outside the glass.
     if(s===school){
+      const {x:offset,z:front,width,depth}=schoolSill;
+      if(Math.abs(Math.abs(u)-offset)<width/2+.197&&Math.abs(v-front)<depth/2+.197)return true;
       if(Math.abs(u)>4.067&&Math.abs(u)<6.221&&v>-.728&&v<1.096)return true;
       if(Math.abs(u)>.827&&Math.abs(u)<1.469&&v>-.557&&v<.375)return true;
     }else{
