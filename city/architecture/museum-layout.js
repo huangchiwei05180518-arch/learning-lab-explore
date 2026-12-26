@@ -1,3 +1,4 @@
+import {exhibitionRun} from './exhibition-plan.js';
 // The internal address stays independent of the placement of the entrance
 // on the plaza. These data are mounts, not a second learning catalogue.
 import {inSight} from './fixtures.js';
@@ -18,19 +19,17 @@ export const galleryRise=5.2,museumRoof=12.74;
 const R=galleryRise,tau=2*Math.PI;
 export const rotunda={centre:-16.78,radius:4.85,inner:3.412,outer:6.288,flat:.43,port:1.705};
 const {centre,radius,inner,outer,flat,port}=rotunda;
-export const museumFloor=defineSite({id:'museum',origin:[0,0],position:[8,0],
-  footprint:[-3*half,3*half,centre-outer,.18]});
 // The wing and its contents share the same datum. The shadow stage and
 // ribbon keep their original poses. Industry moves up one complete turn.
 function hall(id,name,centre,wall,accent,ink,hint,bays=[],casework){
   return {id,name,centre,wall,accent,ink,hint,bays,casework};
 }
 const sculpture=hall('sculpture','雕塑區',0,0xe7d7ba,0x965025,'#863a1c','左側是陶藝，右側是光影。從雕塑後方上樓。',
-  [['plinth',0,0,-6,0],['north-wall',-3.812,0,-10.12,0]]);
+  [['plinth',0,0,-6,0]]);
 const shadow=hall('shadow','光影區',wing,0x714656,0x832849,'#63203d','觀察燈、影偶和幕的位置。',
-  [['puppet',wing,0,-.752,0],['wing-panel',wing+4.85,0,-2.713,-Math.PI/2]]);
+  [['puppet',wing,0,-.752,0]]);
 const industry=hall('industry','製糖工藝區',-wing,0xc6d1bf,0x1a665c,'#165850','走到壓榨機前，看看甘蔗的兩個出口。',
-  [['rollers',-wing,R,-6.268,0],['mill-wall',-wing-4.85,R,-3.195,Math.PI/2]]);
+  [['rollers',-wing,R,-6.268,0]]);
 // The plinth bounds are shared by artwork, route stops and foot clearance.
 const pottery=hall('pottery','陶藝區',-wing,0xf0d4ad,0xa3562f,'#8b442b','看看三件陶器的頸部和腹部有什麼不同。',
   [],[-5.907,2.805,1.268,-1.822,.082]);
@@ -55,6 +54,14 @@ for(const [n,deck] of collections.entries()){
     zone.title=(n+1)+'F · '+zone.name;
   }
 }
+// Permanent access datum behind the west arcade. Only the exhibition
+// records determine whether this wall opens or any floor exists past it.
+export const westRear=millColumns.at(-1)-.298;
+export const museumRuns=collections.map((deck,n)=>exhibitionRun({
+  host:'museum',floor:n+1,x:deck.halls[0].centre,front:westRear,y:n*R,half:3.56,gate:1.31,height:4.627
+}));
+export const museumFloor=defineSite({id:'museum',origin:[0,0],position:[8,0],
+  footprint:[-3*half,3*half,Math.min(centre-outer,...museumRuns.map(r=>r.back)),.18]});
 const zones=[sculpture,shadow,industry];
 const gallery=roomAsset('./museum-objects.js');
 const rig=roomAsset('../qiaotou/press-rig.mjs');
@@ -89,7 +96,9 @@ const ramps=turnNames.map((title,i)=>({id:'ramp',title,name:'螺旋迴廊',hint:
 ][i]}));
 export function galleryAt(x,z,h=0){
   const [u,v]=museumFloor.local(x,z);
-  if(v< -10.459)return ramps[h<.001?0:h<R-.001?1:h<R+.001?2:h<2*R-.001?3:4];
+  const run=museumRuns[Math.round(h/R)]?.zone(u,v,h);
+  if(run)return run;
+  if(v<westRear-.007)return ramps[h<.001?0:h<R-.001?1:h<R+.001?2:h<2*R-.001?3:4];
   return collections[Math.round(h/R)]?.halls[u< -half?0:u>half?2:1];
 }
 // Two turns of a single continuous ramp, with a horizontal landing at
@@ -101,7 +110,8 @@ export function rampHeight(a){
 export function galleryAdvance(x,z,y,tx,tz,jamb){
   const [u,v]=museumFloor.local(tx,tz),d=Math.abs(u),n=Math.round(y/R),base=n*R;
   if(!Number.isFinite(u+v+y)||n<0||n>2||d>3*half-.512||v>.12)return null;
-  if(v< -10.045){
+  if(u< -outer&&v<westRear+.407&&museumRuns[n].active)return museumRuns[n].walkable(u,v,y)?base:null;
+  if(v<westRear+.407){
     if(d<port-.232&&v>=centre+radius-.19)return Math.abs(y-base)<.0001?base:null;
     if(v> -10.734)return null;
     const r=Math.hypot(u,v-centre);
@@ -125,7 +135,7 @@ export function galleryAdvance(x,z,y,tx,tz,jamb){
 export const galleryWalkable=(x,z,jamb,h=0)=>galleryAdvance(x,z,h,x,z,jamb)!==null;
 
 const via=[];
-for(let i=0;i<3;i++){
+for(const i of collections.keys()){
   const y=i*R;
   via.push([0,-1.75,y],[0,-9.54,y],[0,centre+radius,y]);
   for(const d of [-1,1]){
@@ -180,7 +190,7 @@ const views=[
 ];
 export function galleryLens(place,aspect){
   const visitor=museumFloor.locate(place);
-  let lens=72;
+  let lens=Math.max(72,...museumRuns.map(run=>run.lens(visitor,aspect)));
   for(const [[u,v,angle],span,h] of views){
     if(Math.abs((visitor.elevation||0)-h)>.001)continue;
     const d=Math.hypot(visitor.x-u,visitor.z-v);

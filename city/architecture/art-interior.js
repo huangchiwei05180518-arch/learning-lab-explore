@@ -1,7 +1,8 @@
+import {galleryEntrance,exhibitionMeshes} from './exhibition-hall.js';
 // A folded canopy filters daylight around a dark central theatre.
 // No skyline cutouts. Each glazed opening looks into a deep, enclosed
 // planting court. Film, ribs and planting are separate physical surfaces.
-import {artWork,artWalk,artPlan,opening,stageWall,stageRear,wingEdge,wingAisle,back} from './art-layout.js';
+import {artFloor,artRun,artWork,artWalk,artPlan,opening,stageWall,stageRear,wingEdge,wingAisle,back} from './art-layout.js';
 import {studio} from './studio.js';
 
 const turn=Math.PI/2,wood=0x603849,bone=0xf2dfbf,ink=0x273947,brass=0xd7a758,
@@ -263,20 +264,30 @@ function wing(s,side){
 }
 function rear(s){
   const b=s.box,mid=(back+stageRear)/2,w=stageRear-back;
-  b(0x24505b,0,3.104,back,25.736,6.235,.22);
+  if(artRun.active)galleryEntrance(s,artRun,-12.868,12.868,6.21,0x24505b);
+  else b(0x24505b,0,3.104,back,25.736,6.235,.22);
   b(bone,0,4.61,mid,stageWall*2+.097,.186,w+.137);
-  b(wood,0,.314,back+.123,25.423,.405,.198);
+  if(!artRun.active)b(wood,0,.314,back+.123,25.423,.405,.198);
   for(const side of sides){
     b(ink,side*stageWall,5.331,mid,.286,2.412,w+.112);
     b(ink,side*stageWall,3.921,mid,.382,.473,w);
     b(glow,side*stageWall,3.656,mid,.255,.062,w-.19);
     for(let k=0;k<4;k++){
       const x=side*(4.84+2.031*k);
+      if(artRun.active&&Math.abs(x-artRun.x)<artRun.gate+1.46)continue;
       b(brass,x,2.232,back+.143,.049,3.249,.061);
       b(0x3b6c71,x+.391*side,2.232,back+.131,.58,2.918,.036);
       s.ring(0xe4bc79,x+.85*side,2.27,back+.197,.54,.033);
     }
     s.sign(side<0?'剪影工坊  →':'←  試映室',side*3.288,2.292,stageRear-.159,2.792,.47,Math.PI,colours[+(side>0)]);
+  }
+  if(artRun.active){
+    const {x}=artRun;
+    b(ink,x,3.618,stageRear,3.124,.601,.138);
+    for(const d of sides){
+      b(brass,x+1.367*d,4.898,stageRear,.05,2.585,.056);
+      s.sign(d>0?'↑ '+artRun.items[0].record.title:'回試映室 ↑',x,3.616,stageRear+.075*d,3.016,.511,d>0?0:Math.PI,'#5f2640');
+    }
   }
   for(let i=-6;i<=6;i++){
     b(ink,i*.79,4.385,mid,.105,.302,w);
@@ -287,12 +298,13 @@ function rear(s){
 export async function create(shadow){
   const draw=await artPlan.renderer();
   return {
-    walks:[artWalk()],
+    walks:[...artRun.tours(artFloor),artWalk()],
     fixtureAt(p){
       const item=artWork(p);
       return item?.[0]==='city-museum-shadow'?null:item;
     },
     *build(list){
+      yield* exhibitionMeshes(list,artFloor,[artRun]);
       const house=studio(list,0,0,0,48);
       floor(house);theatre(house);rear(house);
       house.finish();

@@ -1,3 +1,4 @@
+import {exhibitionRun} from './exhibition-plan.js';
 // Local coordinates are shared by the door, fixture reach, room geometry
 // and the walking graph. Do not load display meshes while crossing the plaza.
 import {defineSite} from './sites.js';
@@ -5,26 +6,24 @@ import {fitInterior,roomAsset} from './interior-plan.js';
 
 const halfTurn=Math.PI/2;
 export const labWall=5.24,labEdge=11.924,labBack=-10.45;
-export const labNorth=-18.86,labPort=4.075;
+export const labPort=4.075;
 export const labGates=[-2.953,-7.582],jamb=1.119;
-export const labFloor=defineSite({id:'physics',origin:[0,0],position:[-8,0],
-  footprint:[-labEdge,labEdge,labNorth,.15]});
+export const labRise=4.56,labRoof=11.92;
 // Two flights occupy the glass stair hall on the right. The rear
 // landing belongs to the second floor, the front to the first and third.
-export const labRise=4.56,labRoof=11.92;
 export const stairHall=Object.freeze({
   front:-2.35,back:-8.11,flights:[6.99,10.06],width:2.56,steps:24,
   frontGate:-1.43,backGate:-9.17,opening:.963
 });
 const R=labRise,top=2*R,H=stairHall;
 const bays=[
-  {id:'prepare',name:'狹縫準備室',bays:[['slits',-11.141,0,-5.266,halfTurn],['tray',-8.06,0,-9.956,0]]},
+  {id:'prepare',name:'狹縫準備室',bays:[['slits',-11.141,0,-5.266,halfTurn]]},
   {id:'bench',name:'量子實驗室',bays:[['apparatus',0,0,-5.2,0]],
     via:[[-2.63,-2.825],[2.754,-2.825],[0,-2.74],[-3.691,-5.193],[3.691,-5.193],
       [-3.114,-7.674],[0,-7.676],[3.114,-7.674]]},
   {id:'detector',name:'落點觀測室',bays:[['compare',-10.987,R,-4.724,halfTurn],
-    ['distribution',-8.314,R,-9.984,0],['receiver',-8.239,R,-.5,Math.PI]]},
-  {id:'log',name:'實驗紀錄牆',bays:[['logbook',0,R,-10.082,0],['sensor',4.127,R,-10.175,0]]},
+    ['distribution',-8.314,R,-9.984,0]]},
+  {id:'log',name:'實驗紀錄牆',bays:[['logbook',0,R,-10.082,0]]},
   {id:'electric',name:'輸電實驗台',bays:[['meter',0,top,-8.71,0]]}
 ];
 for(const [i,y] of [[0,0],[2,R]])bays[i].via=labGates.flatMap(z=>
@@ -34,15 +33,23 @@ const [first,second]=H.flights;
 // Each plinth is shared by its mesh, walking clearance and viewing stop.
 export const labs=[
   {theme:'波與光',side:'狹縫準備室',room:'量子實驗室',
-    cases:[['波動台',-7.64,-14.68,2.8,1.24,'沿著一排球找出相鄰的兩個波峰。'],
-           ['稜鏡光學台',.17,-15.66,2.86,1.23,'從白光入射處看過去，哪種顏色偏折得較多？']]},
+    cases:[['波動台',-7.64,-14.68,2.8,1.24,'沿著一排球找出相鄰的兩個波峰。','wave'],
+           ['稜鏡光學台',.17,-15.66,2.86,1.23,'從白光入射處看過去，哪種顏色偏折得較多？','prism']]},
   {theme:'粒子與探測',side:'落點觀測室',room:'實驗紀錄牆',
-    cases:[['加速器環',-7.65,-14.79,2.718,2.714,'沿著一圈磁鐵，找出束管接回起點的位置。'],
-           ['粒子探測器',.22,-16.17,2.584,1.24,'從中心往外看，探測器分成了幾層？']]},
+    cases:[['加速器環',-7.65,-14.79,2.718,2.714,'沿著一圈磁鐵，找出束管接回起點的位置。','ringLab'],
+           ['粒子探測器',.22,-16.17,2.584,1.24,'從中心往外看，探測器分成了幾層？','detector']]},
   {theme:'電磁與能源',side:'變壓器室',room:'輸電實驗台',
-    cases:[['發電機組',-7.61,-14.76,2.786,1.515,'沿著共用的轉軸，找出葉輪帶動的發電機。'],
-           ['太陽能陣列',.284,-15.86,2.678,1.542,'找出相鄰兩片面板之間的接線。']]}
+    cases:[['發電機組',-7.61,-14.76,2.786,1.515,'沿著共用的轉軸，找出葉輪帶動的發電機。','generator'],
+           ['太陽能陣列',.284,-15.86,2.678,1.542,'找出相鄰兩片面板之間的接線。','solar']]}
 ];
+// The shared slab ends one service aisle beyond the deepest permanent
+// apparatus. Only occupied extensions continue beyond the rear doorway.
+export const labNorth=Math.min(...labs.flatMap(d=>d.cases.map(([,,z,,depth])=>z-depth)))-1.356;
+export const labRuns=labs.map((_,n)=>exhibitionRun({
+  host:'physics',x:-3.74,front:labNorth,gate:1.025,height:4.365,floor:n+1,y:n*labRise
+}));
+export const labFloor=defineSite({id:'physics',origin:[0,0],position:[-8,0],
+  footprint:[-labEdge,labEdge,Math.min(...labRuns.map(r=>r.back)),.15]});
 for(const i of labs.keys()){
   for(const d of [-1,1])for(const v of [-9.145,-11.866,-16.23])
     bays[1].via.push([d*labPort,v,i*R]);
@@ -89,7 +96,13 @@ export function labZone(p){
   const [x,z]=labFloor.local(p.x,p.z),h=p.elevation??0;
   if(x>labWall)return stairs[h===0?0:h<R?1:h===R?2:h<top?3:4];
   const n=Math.round(h/R);
-  if(z<labBack)return decks[n][x< -3.8?3:4];
+  const extra=labRuns[n]?.zone(x,z,h);
+  if(extra)return extra;
+  if(z<labBack){
+    const cases=labs[n].cases;
+    const closest=cases.reduce((a,b)=>Math.hypot(a[1]-x,a[2]-z)<Math.hypot(b[1]-x,b[2]-z)?a:b);
+    return decks[n][3+cases.indexOf(closest)];
+  }
   if(h===top)return x< -labWall?decks[2][1]:areas[4];
   if(h===R)return x< -labWall?areas[2]:z< -6.412?areas[3]:decks[1][0];
   return areas[x< -labWall?0:1];
@@ -108,7 +121,11 @@ function stairY(x,z,y){
 }
 export function labAdvance(x,z,y,tx,tz,door){
   const [u,v]=labFloor.local(tx,tz);
-  if(!Number.isFinite(u+v+y)||v<labNorth+.43||v>.12||u< -labEdge+.42)return null;
+  if(!Number.isFinite(u+v+y)||v>.12||u< -labEdge+.42)return null;
+  if(v<labNorth+.43){
+    const run=labRuns[Math.round(y/R)];
+    return run?.walkable(u,v,y)?run.y:null;
+  }
   if(v<labBack+.385){
     const n=Math.round(y/R);
     if(n<0||n>=labs.length||Math.abs(y-n*R)>.0001||u>labWall-.428)return null;
@@ -145,15 +162,16 @@ export function labWalk(plan=labPlan){
   return labFloor.route({id:'physics',near:p=>p.room==='physics',via:[...plan.via,...stairVia],
     stops:[...plan.stops,['回實驗樓出口',...out]],observations,clearance:.092});
 }
-const studyStops=labs.map((deck,i)=>deck.cases.map(([name,u,v,,d],j)=>
-  ['看'+name,u,!i&&!j?-11.004:i===1&&!j?-11.27:v+d+2.168,0,i===1?(j?.1:.012):-.118,i*R]));
+const studyStops=labs.map((deck,i)=>deck.cases.map(([name,u,v,,d,,kind])=>
+  ['看'+name,u,kind==='wave'?-11.004:kind==='ringLab'?-11.27:v+d+2.168,0,
+   kind==='detector'?.1:kind==='ringLab'?.012:-.118,i*R]));
 const views=[[[0,-1.05,0],.637,0],[out,.684,0],
   ...[-1,1].flatMap(d=>labGates.map(z=>[[3.061*d,z,-d*halfTurn],1.216,null])),
   ...studyStops.flat().map(([,x,z,yaw,,h],i)=>[[x,z,yaw],[.925,.932,.995,.828,.87,.936][i],h,127]),
   ...labPlan.stops.map(([,x,z,yaw,,h=0],i)=>[[x,z,yaw],[.72,.918,.729,.924,.973,.654][i],h])];
 export function labLens(p,aspect){
   const at=labFloor.locate(p);
-  let fov=72;
+  let fov=Math.max(72,...labRuns.map(run=>run.lens(at,aspect)));
   for(const [[x,z,yaw],span,h,limit=118] of views){
     if(h!=null&&h!==(p.elevation??0))continue;
     const d=Math.hypot(x-at.x,z-at.z);

@@ -2,7 +2,7 @@
 // must agree when walking in either direction, including an empty session.
 import assert from 'node:assert/strict';
 import {fitInterior} from '../../city/architecture/interior-plan.js';
-import {labPlan,labFloor,labKeys,labWalk,labDevice,labZone,labEdge,labBack,labGates,jamb,labWall,labRise as R,stairHall as H,labs,labPort,labNorth,galleryTours} from '../../city/architecture/quantum-layout.js';
+import {labRuns,labPlan,labFloor,labKeys,labWalk,labDevice,labZone,labEdge,labBack,labGates,jamb,labWall,labRise as R,stairHall as H,labs,labPort,labNorth,galleryTours} from '../../city/architecture/quantum-layout.js';
 import {countColumns,columns,lineBench} from '../../city/architecture/quantum-objects.js';
 import {roomAdvance,roomWalkable,enterRoom,roomStep} from '../../city/places.js';
 import {pathTo} from '../../city/architecture/visits.js';
@@ -30,7 +30,8 @@ for(const [i,{cases}] of labs.entries()){
     assert.ok(!inside(d*labWall,-5.99,y));
     assert.ok(!inside(d*8.331,labBack,y));
     assert.ok(inside(d*labPort,labBack,y));
-    assert.ok(!inside(d*labPort,labNorth,y));
+    assert.equal(inside(d*labPort,labNorth,y),d<0&&labRuns[i].active);
+    assert.ok(!inside(d*labPort,labRuns[i].back,y));
     for(const z of [-1.93,-8.615]){
       assert.ok(!inside(d*labEdge,z,y));
       if(d<0||(i===1)===(z<-5)){
@@ -91,8 +92,10 @@ for(const [i,x] of H.flights.entries()){
 }
 
 const spare=[...labPlan.byId].filter(([,v])=>!v.spec);
-assert.deepEqual(spare.map(([name])=>name),['tray','receiver','sensor']);
-const extension=fitInterior(labPlan.zones,{tray:{
+assert.equal(spare.length,0);
+// Check legacy mounts with a test-only installation. No unoccupied mount ships.
+const trial=labPlan.zones.map((zone,i)=>i===0?{...zone,bays:[...zone.bays,['tray',-8.06,0,-9.956,0]]}:zone);
+const extension=fitInterior(trial,{tray:{
   body:[-.471,.471,-.15,.15],reach:[-.481,.481,.16,1.83],view:[0,1.61,0,0],
   caption:'test',note:'test',action:['sample','on','off'],load:async()=>()=>{}
 }},{lookAt:true});
@@ -191,4 +194,4 @@ assert.ok(largest.total<limits.resident);
 disposeBlock(detector);
 disposeBlock(group,controls);
 assert.equal(group.children.length,0);
-console.log('OK lab, 3 floors, 48 treads, 6 additional exhibits, 7 instrument stops both ways, 3 spare bays, 0/1/prefix/5000, local geometry bytes',usage.total,largest.total);
+console.log('OK lab, 3 floors, 48 treads, 6 additional exhibits, 7 instrument stops both ways, no spare mounts, 0/1/prefix/5000, local geometry bytes',usage.total,largest.total);

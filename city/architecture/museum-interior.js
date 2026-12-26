@@ -1,9 +1,10 @@
+import {galleryEntrance,exhibitionMeshes} from './exhibition-hall.js';
 // Island museum. The wing openings are the same apertures as the walk
 // graph. Frosted, backlit vaults are opaque from above, even at grazing angles.
 import {doors} from '../places.js?v=island-streets-1';
 import {studio} from './studio.js';
 import {displayCase} from './museum-collections.js';
-import {collections,rotunda,rampHeight,galleryRise as R,exhibits,galleryWidth,doorways,columnStations,museumFloor,museumWalk,galleryDevice} from './museum-layout.js';
+import {westRear,museumRuns,collections,rotunda,rampHeight,galleryRise as R,exhibits,galleryWidth,doorways,columnStations,museumFloor,museumWalk,galleryDevice} from './museum-layout.js';
 
 const half=galleryWidth/2,turn=Math.PI/2,gold=0xd2aa68,dark=0x423834,
   bone=0xf2e6cd,iron=0x224747,light=0xffefc6;
@@ -179,7 +180,10 @@ function frosted(s,x,y,z,w,h,yaw,tint){
 
 function backdrop(s,zone){
   const {box:b,sign}=s,theatre=zone.id==='shadow',height=zone.level===2?7.081:R;
-  b(zone.wall,0,height/2,-10.452,galleryWidth,height+.019,.172);
+  const run=zone.centre<0&&museumRuns[zone.level];
+  if(run?.active)s.group(-zone.centre,0,0,0,()=>
+    galleryEntrance(s,run,zone.centre-half,zone.centre+half,height,zone.wall));
+  else b(zone.wall,0,height/2,westRear,galleryWidth,height+.019,.172);
   const outer=Math.sign(zone.centre);
   b(zone.wall,0,height/2,.121,galleryWidth,height+.019,.17);
   b(zone.wall,outer*half,2.609,-5.166,.18,5.235,10.789);
@@ -198,12 +202,16 @@ function backdrop(s,zone){
       s.oval(i%2?0x762442:0x8b314c,i*.858,4.07,-9.056,.542,.314,.15);
   }else if(zone.id==='industry'){
     // Exposed lintels, masonry end wall and sawtooth side lights.
-    b(0x97553b,0,2.228,-10.317,10.248,4.444,.073);
-    for(let i=0;i<10;i++){
-      const y=.426+i*.364;
-      b(0xc08461,0,y,-10.269,10.211,.033,.033);
-      for(let k=-4;k<=4;k++)
-        b(0xc08461,1.024*k+(i%2?.512:0),y+.178,-10.262,.024,.331,.027);
+    const gap=run.active?run.gate+.125:0;
+    for(const d of [-1,1]){
+      const span=5.124-gap,x=d*(gap+span/2);
+      b(0x97553b,x,2.228,-10.317,span,4.444,.073);
+      for(let i=0;i<10;i++){
+        const y=.426+i*.364;
+        b(0xc08461,x,y,-10.269,span,.033,.033);
+        for(let k=.38;k<span;k+=1.024)
+          b(0xc08461,d*(gap+k+(i%2?.512:0)),y+.178,-10.262,.024,.331,.027);
+      }
     }
     for(const x of [-4.669,-2.494,2.494,4.669]){
       b(iron,x,2.217,-10.107,.137,4.448,.232);
@@ -211,8 +219,9 @@ function backdrop(s,zone){
     }
     b(iron,0,4.421,-10.084,10.36,.184,.208);
     frosted(s,outer*5.042,2.666,-6.382,2.494,2.797,-outer*turn,0xc9d7c9);
-    sign('製糖工藝',0,3.449,-10.003,4.151,.895,0,'#194640');
-    sign('壓榨教具 · 非原機重建',0,2.723,-10.003,4.132,.512,0,'#eedbb5','#304137');
+    const board=run.active?-3.407:0;
+    sign('製糖工藝',board,3.449,-10.003,4.151,.895,0,'#194640');
+    sign('壓榨教具 · 非原機重建',board,2.723,-10.003,4.132,.512,0,'#eedbb5','#304137');
     for(const d of [-1,1]){
       b(iron,d*2.918,.156,-5.071,.089,.103,9.966);
       b(0xc78746,d*2.918,.222,-5.15,.056,.035,9.92);
@@ -223,7 +232,7 @@ function backdrop(s,zone){
         b(zone.accent,d*(3.426+.445*i),2.241,-10.24,.178,4.533,.213);
       }
     }
-    b(zone.accent,0,2.738,-10.251,6.312,3.997,.203);
+    if(!run?.active)b(zone.accent,0,2.738,-10.251,6.312,3.997,.203);
     // A visitor should not have to peer over a boiler or a mineral
     // sample to read the label on the far wall. Suspend it over the case.
     const z=zone.casework[0]+.802,y=zone.id==='rail'?4.046:3.808;
@@ -232,8 +241,16 @@ function backdrop(s,zone){
       const top=zone.level===2?6.521:4.817;
       b(iron,d*1.47,(top+y)/2,z,.032,top-y,.032);
       sign(zone.name,0,y,z+d*.051,3.491,.547,d>0?0:Math.PI,zone.ink);
+      if(run?.active){
+        // The central case hides the rear opening from the main route.
+        const u=3.925*d;
+        b(dark,u,2.994,z,2.349,.477,.079);
+        b(iron,u,(top+3)/2,z,.047,top-3,.038);
+        sign('↑ '+run.items[0].record.title,u,2.994,z+.046,2.27,.423,0,zone.ink);
+        sign('回主廳 ↑',u,2.994,z-.046,2.27,.423,Math.PI,zone.ink);
+      }
     }
-    b(gold,0,3.232,-10.124,5.473,.051,.052);
+    if(!run?.active)b(gold,0,3.232,-10.124,5.473,.051,.052);
   }
 }
 function shell(s,zone){
@@ -410,12 +427,13 @@ export async function create(shadow){
   const presenters=[];
   const [x,z]=museumFloor.position;
   return {
-    walks:[museumWalk()],
+    walks:[...museumRuns.flatMap(run=>run.tours(museumFloor)),museumWalk()],
     fixtureAt(p){
       const action=galleryDevice(p);
       return action?.[2]?action:null; // Two-state devices. Readers own their buttons.
     },
     *build(list){
+      yield* exhibitionMeshes(list,museumFloor,museumRuns);
       for(const deck of collections){
         const s=studio(list,0,0,0,48);
         for(const zone of deck.halls){

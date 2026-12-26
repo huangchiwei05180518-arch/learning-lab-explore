@@ -20,3 +20,14 @@
 | 倫敦 [科學博物館動力廳](https://www.sciencemuseum.org.uk/see-and-do/energy-hall) 與約克 [國家鐵路博物館早期蒸汽機車](https://www.railwaymuseum.org.uk/whats-on/rocket) | 二樓分開展示飛輪與活塞、鍋爐與連桿。製糖仍使用專案原有壓榨教具與資料，位於同層西側。 |
 | 倫敦自然史博物館 [Hintze Hall](https://www.nhm.ac.uk/visit/galleries-and-museum-map/hintze-hall.html) 與 [礦物廳](https://www.nhm.ac.uk/visit/galleries-and-museum-map/minerals.html) | 三樓取高拱頂下懸吊鯨骨的視線安排，左右兩區呈現晶形與海洋生態。骨架為輪廓教具，簡化椎骨、肋骨與鰭骨數量。 |
 | 華盛頓 [史密森尼海洋館珊瑚與珊瑚礁專題](https://ocean.si.edu/ocean-life/invertebrates/corals-and-coral-reefs) | 分枝與桌面形珊瑚並置，使用原創幾何，不以色彩指認物種。 |
+
+## 14b　展廊與展件
+
+|參照來源|對照特徵|
+|---|---|
+|倫敦 [Victoria and Albert Museum · Ceramics](https://www.vam.ac.uk/collections/ceramics)|以器身、口沿、雙耳和釉色辨識陶器。一樓陶藝區後方展出雙耳彩陶，測試時另加入深色細頸壺，輪廓與裝飾均以參數繪製。|
+|倫敦 [Victoria and Albert Museum · Glass](https://www.vam.ac.uk/collections/glass) 及舊金山 [Exploratorium · Colored Shadows](https://www.exploratorium.edu/exhibits/colored-shadows)|美術館採半透明色片、金屬支架和可從兩側觀看的輪廓。以疊色與遮擋引導觀看，沒有模擬玻璃折射或三色投影儀。|
+|倫敦 [自然史博物館礦物廳](https://www.nhm.ac.uk/visit/galleries-and-museum-map/minerals.html)|美術館加展樣本以晶體的不同切面製作一組有色多面柱。屬原創雕塑，無特定礦種判定。|
+|美國 [MIT OpenCourseWare · Vibrations and Waves](https://ocw.mit.edu/courses/8-03sc-physics-iii-vibrations-and-waves-fall-2016/) 與 [科羅拉多大學 PhET · Wave Interference](https://phet.colorado.edu/en/simulations/wave-interference)|物理實驗樓陳列兩道同振幅的正弦波及其逐點和。測試展件將相位差設為 π，合成波成一直線。原有發射和紀錄操作維持不變。|
+
+延伸方式為本專案設計。每件展品包含觀看距離、展台和背面可走通道。上架、撤下只改資料，無固定長度、空白隔間或預先指定的展件總數。

@@ -75,11 +75,13 @@ for(const n of [0,1,2]){
   if(n>0)assert.equal(roomStep({...p,elevation:h},door.hall.x,.13),null);
 }
 const reserve=[...exhibits.byId.entries()].filter(([,e])=>!e.spec);
-assert.deepEqual(reserve.map(([key])=>key),['north-wall','wing-panel','mill-wall']);
+assert.equal(reserve.length,0);
+// Check legacy mounts with a test-only installation. No unoccupied mount ships.
+const trial=exhibits.zones.map((zone,i)=>i===2?{...zone,bays:[...zone.bays,['mill-wall',-10.46-4.85,R,-3.195,Math.PI/2]]}:zone);
 const dummy={'mill-wall':{body:[-.4,.4,-.26,.26],reach:[-.38,.38,0,.86],view:[0,.73,0,0],
   action:['test','on','off'],caption:'test',note:'test',ports:{inlet:[0,1,.24]},
   load:async()=>()=>{}}};
-const one=fitInterior(exhibits.zones,dummy);
+const one=fitInterior(trial,dummy);
 assert.equal(one.stops.length,1);
 assert.equal(one.ports.length,1);
 const [,cx,cz,yaw]=one.stops[0];
@@ -128,4 +130,4 @@ for(const on of [false,true,false]){
   assert.ok(variations.every(m=>m.visible===(m.userData.active===on)));
 }
 disposeBlock(group,controls);
-console.log('OK three storeys, two turns, 12 stops both ways through four different openings, three reserved bays, insertion and removal, press and release',usage.total);
+console.log('OK three storeys, two turns, 12 stops both ways through four different openings, no spare mounts, test-only fit, press and release',usage.total);

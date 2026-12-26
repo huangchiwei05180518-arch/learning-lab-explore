@@ -1,6 +1,7 @@
+import {galleryEntrance,exhibitionMeshes} from './exhibition-hall.js';
 // Three working floors connected by a glazed stair hall. All exhibits
 // share the original experiment session and one entrance on the plaza.
-import {labDevices,labKeys,labPlan,labDevice,labWalk,labFloor,labEdge,labBack,labGates,labWall,jamb,labRise as R,stairHall as H,labs,labPort,labNorth,galleryTours} from './quantum-layout.js';
+import {labRuns,labDevices,labKeys,labPlan,labDevice,labWalk,labFloor,labEdge,labBack,labGates,labWall,jamb,labRise as R,stairHall as H,labs,labPort,labNorth,galleryTours} from './quantum-layout.js';
 import {studio} from './studio.js';
 import {labDoors,bindLabDoors} from './plaza-forms.js';
 import {doors} from '../places.js?v=island-streets-1';
@@ -363,18 +364,20 @@ function workrooms(s,n){
   const {theme,cases}=labs[n],tint=[teal,0x386182,0xb96e2f][n];
   b([0xa0afa2,0x66818a,0xcead82][n],mid,.006,cz,w,.176,length);
   b(chalk,mid,4.393,cz,w,.223,length);
-  b(0xceded5,mid,2.232,labNorth,w,.22+4.237,.214);
+  const run=labRuns[n];
+  if(run.active)galleryEntrance(s,run,-labEdge,labWall,4.46,0xceded5);
+  else b(0xceded5,mid,2.232,labNorth,w,.22+4.237,.214);
   for(const x of [-labEdge,labWall])b(teal,x,2.244,cz,.225,4.493,length);
   for(let k=0;k<12;k++){
     const u=labWall-.617-k*1.444;
     b(rail,u,.096,cz,.014,.004,length);
     b(ink,u,4.213,cz,.088,.142,length);
-    b(k%2?rail:oak,u,2.137,labNorth+.156,.098,4.272,.166);
+    if(!run.active||Math.abs(u-run.x)>run.gate+.22)b(k%2?rail:oak,u,2.137,labNorth+.156,.098,4.272,.166);
     if(k%2===0)b(glow,u,4.102,cz,.176,.065,length-.673);
   }
   for(const d of sides){
     const x=d*labPort;
-    const film=d>0?cases[1][0]:cases[0][0];
+    const film=d>0?cases.at(-1)[0]:cases[0][0];
     b(ink,x,3.752,labBack,2.084,1.628,.273);
     b(gold,x,2.94,labBack,.956*2,.068,.382);
     for(const t of sides)b(ink,x+t*.936,1.525,labBack,.133,3.025,.347);
@@ -384,22 +387,28 @@ function workrooms(s,n){
   }
   b(tint,0,2.147,labBack-.141,6.257,4.294,.106);
   s.sign((n+1)+'F    '+theme,0,2.28,labBack-.205,4.367,.814,Math.PI,'#173947');
-  for(let j=0;j<2;j++){
-    const [name,x,z,a,d]=cases[j];
+  if(run.active){
+    b(ink,run.x,3.611,labBack-2.404,2.635,.651,.143);
+    for(const d of sides){
+      b(rail,run.x+d*1.105,4.064,labBack-2.404,.057,.611,.061);
+      s.sign(d>0?'↑ '+run.items[0].record.title:'回主廳 ↑',run.x,3.611,labBack-2.404+d*.076,2.573,.504,d>0?0:Math.PI,'#134554');
+    }
+  }
+  for(const [name,x,z,a,d,,kind] of cases){
     b(dark,x,.204,z,2*a,.212,2*d);
     b(tint,x,.361,z,2*a-.07,.103,2*d-.063);
     b(birch,x,.442,z,2*a-.136,.079,2*d-.118);
-    b(dark,x,2.191,labNorth+.249,6.823,3.728,.142);
-    for(const t of sides)b(tint,x+t*3.116,2.196,labNorth+.338,.119,3.163,.072);
+    b(dark,x,2.191,labNorth+.249,run.active?5.53:6.823,3.728,.142);
+    for(const t of sides)b(tint,x+t*(run.active?2.438:3.116),2.196,labNorth+.338,.119,3.163,.072);
     // Keep labels above the silhouette, including the taller cutaway.
-    const labelZ=n===1&&j?z+1.151:labNorth+.336;
-    if(n===1&&j){
+    const labelZ=kind==='detector'?z+1.151:labNorth+.336;
+    if(kind==='detector'){
       b(dark,x,3.759,labelZ-.062,3.38,.625,.112);
       for(const k of sides)b(rail,x+k*1.534,4.127,labelZ-.052,.068,.399,.072);
     }
     s.sign(name,x,3.757,labelZ,3.298,.565,0,'#143644');
-    b(tint,x,1.289,labNorth+.336,5.455,.079,.061);
-    s.group(x,.49,z,0,()=>[wave,prism,ringLab,detector,generator,solar][n*2+j](s));
+    b(tint,x,1.289,labNorth+.336,run.active?4.92:5.455,.079,.061);
+    s.group(x,.49,z,0,()=>({wave,prism,ringLab,detector,generator,solar})[kind](s));
   }
 }
 function wave(s){
@@ -533,12 +542,13 @@ export async function create(){
   let leaves;
   let lastSession,lastNote,lastEqual,lastCounts,lastMode,lastDisplay,lastLine;
   return {
-    walks:[...galleryTours(),labWalk()],
+    walks:[...labRuns.flatMap(run=>run.tours(labFloor)),...galleryTours(),labWalk()],
     fixtureAt(p){
       const action=labDevice(p);
       return action?.[0]==='labBench'?null:action;
     },
     *build(list){
+      yield* exhibitionMeshes(list,labFloor,labRuns);
       const main=studio(list,0,0,0,46);
       main.group(x,0,z,0,()=>{
         floor(main,0);instrumentHall(main,0);wing(main,-1,0);
@@ -556,7 +566,7 @@ export async function create(){
       hall.group(x,0,z,0,()=>stairs(hall));
       hall.finish();
       yield;
-      for(let n=0;n<3;n++){
+      for(const n of labs.keys()){
         const deck=studio(list,0,0,0,46);
         deck.group(x,n*R,z,0,()=>{
           if(n){
