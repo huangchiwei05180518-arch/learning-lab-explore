@@ -18,7 +18,8 @@ const {fire:site}=await import('../../city/architecture/sites.js');
 const {fireWorks}=await import('../../city/architecture/fire-collection.js');
 const {exhibitHall}=await import('../../city/architecture/teaching-wing.js');
 const {firehouse}=await import('../../city/architecture/firehouse.js');
-const {fireFloorValid,fireLevelAt}=await import('../../city/architecture/fire-plan.js');
+const {civicRoomAt}=await import('../../city/civic-rooms.js');
+const {fireFloorValid,fireLevelAt,onDrillDeck}=await import('../../city/architecture/fire-plan.js');
 const {blocks}=await import('../../city/architecture/blocks.js');
 const {builder}=await import('../../city/district-world.js');
 const {batchMeshes}=await import('../../city/world.js');
@@ -49,7 +50,7 @@ function hit(list,x,y,z,a,b,c,range){
 function step(x,z){
   assert.ok(fireFloorValid(-x,-z,h),'cannot stand on upper deck '+[x,z]);
   assert.equal(indoorFloor(-x,-z,h,-x,-z),h);
-  assert.ok(site.within(-x,-z),'re-enter upper floor');
+  assert.ok(site.within(-x,-z)||onDrillDeck(-x,-z,h),'re-enter upper floor');
   steps++;
 }
 if(empty){
@@ -77,6 +78,45 @@ if(empty){
     assert.equal(hit(solid,x+u,y,-landing-.391,0,0,1,2.686),undefined,'bridge blocked');
   }
   for(let z=-landing-.52;z<end-.143;z+=.054)for(const u of [-.326,0,.331])step(x+u,z);
+  // The sign faces must be visible through the narrow bridge opening,
+  // including both end letters. Sample just short of the ink layer.
+  const enter=tour.stops.find(([name])=>name==='從訓練塔進防災展廊');
+  const [bw,bh]=e.bridgeBoard;
+  for(const [from,cy,cz] of [[-enter[2],e.title[1],e.title[2]], [front-.381,2.676,-landing+.005]]){
+    const eye=1.76+h-base;
+    for(const u of [-.43,0,.43])for(const v of [-.39,0,.39]){
+      const ray=new Vector3(u*bw,cy+v*bh-eye,cz-from);
+      const distance=ray.length();
+      assert.equal(hit(solid,x,eye,from,...ray.normalize().toArray(),distance-.012),undefined,'blocked bridge board '+[from,u,v]);
+    }
+  }
+  // Neither representation can seal the bridge with a pane of glass.
+  for(const group of [all,preview]){
+    const eye=1.76+h-base;
+    assert.equal(hit(group,x,eye,-landing-.39,0,0,1,landing+front+.922),undefined,'blocked deck');
+  }
+  // The old eave overlaps the bridge between its end vertices.
+  for(const z of [27.5,28.5,28.58,28.68,landing]){
+    const [u,v]=site.world(-x,z);
+    assert.ok(site.roofAt(u,v)>h+3,'cannot clear bridge at '+[u,v]);
+    assert.ok(onDrillDeck(u,v,h)&&!onDrillDeck(u,v,0));
+    assert.equal(civicRoomAt(u,v,h),tour.id);
+  }
+  // Two uses of the same x,z. The farm approach and the upper deck
+  // cannot compete for a ground-floor save or a detailed model.
+  for(const z of [20,25,27.36]){
+    const [u,v]=site.world(-31.326,z);
+    assert.ok(!site.within(u,v)&&canWalk(u,v));
+    assert.equal(civicRoomAt(u,v),'');
+    assert.notEqual(districtAt(u,v,0)?.id,tour.id);
+    assert.ok(site.distance({x:u,z:v,elevation:0})>1);
+    if(z>=-end+.2){
+      const [cx,cz]=site.world(-x,z);
+      assert.ok(onDrillDeck(cx,cz,h)&&fireFloorValid(-x,z,h));
+      assert.equal(civicRoomAt(cx,cz,h),tour.id);
+      assert.equal(site.distance({x:cx,z:cz,elevation:h}),0);
+    }
+  }
   // Sample the existing walk under the east side and the hospital crossing.
   for(let z=1;z<28.727;z+=.073)for(const u of [31.326,32.454]){
     assert.ok(canWalk(-u,z),'farm footpath blocked '+[u,z]);steps++;

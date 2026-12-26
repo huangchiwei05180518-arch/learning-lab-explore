@@ -49,17 +49,16 @@ export function defineSite({id,origin,position,heading=0,scale=1,parent,...plan}
   function within(x,z,rect=plan.footprint,pad=0){
     const [l,r,n,f]=rect;
     if(shifted)[x,z]=local(x,z);
-    // A saved upper-floor position can lie outside the ground footprint.
-    // Explicit rectangles still mean that rectangle alone.
-    if(arguments.length===2&&plan.upperZones?.some(([a,b,c,d])=>x>=a&&x<=b&&z>=c&&z<=d))return true;
     return x>=l-pad&&x<=r+pad&&z>=n-pad&&z<=f+pad;
   }
-  function distance({x,z,lift}){
+  function distance({x,z,lift,elevation}){
     if(shifted)[x,z]=local(x,z);
     // A long, narrow link between two buildings must not claim neighbouring
     // blocks inside its rectangular map bounds.
     const over=Math.max(0,(lift||0)-8);
-    if(plan.zones){
+    // Under an elevated link, load the street at ground level. The
+    // gallery still owns its floor, steps and the flight silhouette.
+    if(plan.zones&&!(plan.upperZones&&elevation===0)){
       let best=Infinity;
       for(const [l,r,n,f] of plan.zones){
         const a=Math.max(l-x,0,x-r),b=Math.max(n-z,0,z-f);
@@ -108,10 +107,11 @@ export function defineSite({id,origin,position,heading=0,scale=1,parent,...plan}
   }
   function roof(x,z){
     if(plan.trees){const top=treeAt(x,z,true);if(top)return Math.max(top,within(x,z,plan.eaves,.26)?plan.roof:0);}
-    if(!within(x,z,plan.eaves||plan.footprint,.26))
-      return plan.wingRoof?.find(bounds=>within(x,z,bounds))?.[4]??0;
+    // Where the bridge overlaps the old eave, clear the higher roof.
+    const wing=plan.wingRoof?.find(bounds=>within(x,z,bounds))?.[4]??0;
+    if(!within(x,z,plan.eaves||plan.footprint,.26))return wing;
     if(shifted)[x,z]=local(x,z);
-    return plan.roofs.find(([l,r,n,f])=>x>=l&&x<r&&z>=n&&z<f)?.[4]??plan.roof;
+    return Math.max(wing,plan.roofs.find(([l,r,n,f])=>x>=l&&x<r&&z>=n&&z<f)?.[4]??plan.roof);
   }
   return {id,parent,origin,position,heading,scale,shifted,...plan,world,local,locate,pose,bounds,
     within,distance,place,route,portals,treeAt,roofAt:roof};

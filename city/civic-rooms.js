@@ -44,9 +44,9 @@ export function civicRoomWalkDecision(x,z){
   }
   return null;
 }
-export function civicRoomAt(x,z){
+export function civicRoomAt(x,z,elevation=0){
   const [fx,fz]=fire.local(x,z);
-  if(fz<fire.front&&fireLevelAt(fx,fz,0))return 'fire-station';
+  if(fz<fire.front&&fireLevelAt(fx,fz,elevation))return 'fire-station';
   if(civic.shifted)[x,z]=civic.local(x,z);
   for(const r of civicRooms){
     if(r.id==='fire-station')continue;

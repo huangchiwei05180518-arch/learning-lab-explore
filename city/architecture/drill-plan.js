@@ -11,6 +11,8 @@ export function drillPlan(){
   const {half,back}=row;
   const floor=[-pivot-half,-pivot+half,-back,front],link=[-pivot-.664,-pivot+.664,front,rear+.408];
   const gallery={...row,orchard:null,props:row.items.map(t=>t.base),flags:'防災展廊',exit:'回訓練塔',finalLabel:'走到展廊後窗',
+    // Both bridge signs fit between the guard rails, below the top beam.
+    title:[pivot,2.685,row.front-.113],bridgeBoard:[.87,.238],
     raised:true,planted:true,turnBack:'回訓練塔 ↶',floor,link,gap,landing:rear,height:drillHeight};
   return {gallery,upperZones:[floor,link],zones:[[-34.36,-20.3,rear,37.7],floor,link],
     wingRoof:[[floor[0]-.311,floor[1]+.311,floor[2]-.27,front+.71,drillHeight+4.03],
@@ -38,7 +40,7 @@ export function drillRoute(site,guide){
   function stop(label,text,...point){append(label,text,...point,h);}
   const via=[[-x,30.172,h],[-x,29.526,h],[-x,28.78,h],[-x,-front+.459,h],
     [-x,-front-.444,h],...items.map(t=>[-x,-t.z,h])];
-  stop('從訓練塔進防災展廊','小橋跨過地面步道，通到防災展廊。',-x,28.731,0,.075);
+  stop('從訓練塔進防災展廊','小橋跨過地面步道，通到防災展廊。',-x,e.landing-.186,0,.373);
   for(const {work,view:[u,v,yaw,p]} of items)stop('看'+work.name,work.note,-u,-v,yaw+Math.PI,p);
   stop(finalLabel,'從窗邊沿著淺色走道回到訓練塔。',-x,-end+1.537,0,.059);
   stop('走過小橋回訓練塔','轉過樓梯口，沿牆往備勤室走。',-x,29.734,Math.PI,.019);

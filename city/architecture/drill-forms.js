@@ -40,8 +40,11 @@ export function drillOutline(s,e){
     s.box(steel,x,3.535,z,2*half+.293,.211,len);
     s.box(cream,x,3.817,z,1.093,.271,len);
     for(const v of [front,back]){
-      s.box(cream,x,.536,v,2*half,.897,.174);
-      s.pane(x,1.774,v,2*half,1.597,0,blue);
+      const opening=v===front?e.gap:0;
+      for(const [l,r] of opening?[[x-half,x-opening],[x+opening,x+half]]:[[x-half,x+half]]){
+        s.box(cream,(l+r)/2,.536,v,r-l,.897,.174);
+        s.pane((l+r)/2,1.774,v,r-l,1.597,0,blue);
+      }
       s.box(red,x,3.047,v,2*half,.938,.174);
     }
     for(const a of [-1,1]){

@@ -81,7 +81,7 @@ export function districtAt(x,z,elevation=0) {
   if(marketSite.within(x,z,marketSite.approach))return districtById.get('clothing-shop');
   if(atSportsStation(x,z))return sportsStation;
   if(stationZoneAt(x,z))return islandStation;
-  if(fireStreet(x,z))return districtById.get('fire-station');
+  if(fireStreet(x,z,elevation))return districtById.get('fire-station');
   if(clinic.within(x,z,clinic.approach))return districtById.get('hospital');
   if(farm.within(x,z,farm.approach))return districtById.get('garden');
   if(pierNearby(x,z))return passengerPier;

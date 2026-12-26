@@ -8,7 +8,10 @@ import {trainingDesk} from './fire-collection.js';
 import {contains} from './mall-plan.js';
 
 export const fireSite=fire.footprint;
-export const fireStreet=(x,z)=>fire.within(x,z,fire.approach)||underHall(fire.gallery,...fire.local(x,z));
+// A pedestrian below the bridge still belongs to the public footpath.
+// Only the upper floor participates in the firehouse tour and sign layer.
+export const onDrillDeck=(x,z,y)=>y===drillHeight&&!!fire.upperZones?.some(area=>fire.within(x,z,area));
+export const fireStreet=(x,z,y)=>fire.within(x,z,fire.approach)||onDrillDeck(x,z,y);
 export const units=[
   {id:'water',name:'水箱車',role:'供水滅火',x:-26.359,z:34.155,scale:.915,door:[-27.59,-25.055]},
   {id:'medical',name:'救護車',role:'緊急救護',x:-29.327,z:34.225,scale:.863,door:[-30.74,-27.92]},

@@ -32,6 +32,13 @@ def check(v):
         s=guide(v,'stop-%02d'%i)
         check_arrival(p,site,i)
         q=s['pose']
+        if layout['display']:
+            area=layout['display']['flags']
+            if stop[0]=='從訓練塔進防災展廊':
+                assert s['where']=='消防局・訓練塔連橋',s
+            if stop[0]==layout['display']['finalLabel'] or any(
+                    stop[0]=='看'+item['work']['name'] for item in layout['display']['items']):
+                assert s['where']=='消防局・'+area,s
         assert block in s['near'] and not q['flying'],s
         assert hypot(q['x']-stop[1],q['z']-stop[2])<.001
         assert abs(q['elevation']-(stop[5] if len(stop)>5 else 0))<.001

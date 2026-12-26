@@ -3,7 +3,7 @@ import {school,library,gym,clinic,skyDeck,spaceCentre,fire,mall,civic,marketSite
 import {vergeBlocked} from './architecture/port-verge.js';
 import {cycleAccess,rackWalk,rackBlocked} from './architecture/cycle-plan.js';
 import {skateWalk,skateBlocked,boardInReach} from './architecture/skate-plan.js';
-import {fireFloorValid,fireLevelAt} from './architecture/fire-plan.js';
+import {fireFloorValid,fireLevelAt,onDrillDeck} from './architecture/fire-plan.js';
 import {contains,inLift} from './architecture/mall-plan.js';
 import {atCampus,schoolEquipment,libraryEquipment} from './architecture/learning-plan.js';
 import {createEquipment} from './architecture/equipment.js';
@@ -779,7 +779,7 @@ export async function startWalk(canvas, onChange, onLost, {stage,cards=new Map()
       marketSite:onFoot&&marketSite.within(place.x,place.z,marketSite.approach),
       roomUnavailable:status==='failed',
       gridBench:district?.id==='power-hall'&&onFoot?powerIndex(place.x,place.z):-1,
-      civicRoom:onFoot?civicRoomAt(place.x,place.z):'',
+      civicRoom:onFoot?civicRoomAt(place.x,place.z,place.elevation):'',
       civicZone:onFoot?civicInteriorLabel(place.x,place.z):'',
       fireZone:onFoot?fireLevelAt(...fire.local(place.x,place.z),place.elevation):'',
       liftStop:onFoot&&inLift(mx,mz),
@@ -1829,7 +1829,7 @@ export async function startWalk(canvas, onChange, onLost, {stage,cards=new Map()
         if(sportsAdvance(saved.x,saved.z,elevation,saved.x,saved.z)===null)return false;
       }else if(pierIn(saved.x,saved.z)){
         if(!Number.isFinite(elevation)||Math.abs(elevation-pierHeight(saved.x,saved.z))>.001)return false;
-      }else if(fire.within(saved.x,saved.z)){
+      }else if(fire.within(saved.x,saved.z)||onDrillDeck(saved.x,saved.z,elevation)){
         if(!fireFloorValid(...fire.local(saved.x,saved.z),elevation)||(elevation===0&&!isWalkable(saved.x,saved.z)))return false;
       }else if(elevation<0&&metroLine.within(saved.x,saved.z)){
         if(!metroLevel(saved.x,saved.z,elevation))return false;

@@ -67,8 +67,9 @@ function approach(s,e){
   bridge(s,e);
   const mid=(e.front-e.landing)/2;
   s.box(light,e.x,2.891,mid,1.013,.049,.186);
-  s.box(steel,e.x,2.676,-e.landing-.029,1.414,.472,.053);
-  s.sign('訓練塔',e.x,2.676,-e.landing+.005,1.313,.326,0,'#81312b');
+  const [w,h]=e.bridgeBoard;
+  s.box(steel,e.x,2.676,-e.landing-.029,w+.058,h+.064,.053);
+  s.sign('訓練塔',e.x,2.676,-e.landing+.005,w,h,0,'#81312b');
 }
 export function* drillGallery(list,e){
   yield* buildExhibitHall(list,e,palette,model,approach,Math.PI);

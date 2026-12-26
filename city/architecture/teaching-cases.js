@@ -103,11 +103,17 @@ function endWall(s,e,t,entrance){
   }
   if(entrance){
     box(t.dark,x,2.958,z,2*gate,.891,lip);
-    box(t.trim,x,e.title[1],e.title[2]+.087,1.742,.478,.157);
-    sign(e.flags,...galleryTitle(e),pi,t.ink);
+    if(e.bridgeBoard){
+      const [w,h]=e.bridgeBoard;
+      box(t.trim,x,e.title[1],e.title[2]+.053,w+.058,h+.064,.093);
+      sign(e.flags,...e.title,w,h,pi,t.ink);
+    }else{
+      box(t.trim,x,e.title[1],e.title[2]+.087,1.742,.478,.157);
+      sign(e.flags,...galleryTitle(e),pi,t.ink);
+      box(steel,x,2.552,z-.277,2.473,.092,.735);
+      box(light,x,2.493,z-.389,1.95,.03,.215);
+    }
     sign(e.exit||'回休息廊',x,2.763,z+.092,1.95,.384,0,t.ink);
-    box(steel,x,2.552,z-.277,2.473,.092,.735);
-    box(light,x,2.493,z-.389,1.95,.03,.215);
   }else{
     box(t.dark,x,2.819,z-.084,2.111,.459,.14);
     sign(e.turnBack||'回正門  ↶',x,2.812,z-.171,1.983,.393,pi,t.ink);
