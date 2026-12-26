@@ -75,6 +75,7 @@ const wideViews=[
   [civic,civic.entrances['police-station'],.64,2.55],
   [mall,mall.entrances['shopping-centre'],1,3.15],[mall,mall.views.atrium,.591,2.416],
   [mall,mall.views.atriumReturn,.48,1.575],[mall,[-4.104,31.35],.685,1.997],
+  [mall,[(belt.left+belt.right)/2,36.78],.36,1.18],
   [airfield,airfield.entrances['aviation-terminal'],1.101,2.892],[airfield,airfield.views.window,.348,1.487],
   [harbour,harbour.entrances['passenger-pier'],2.684,4.46],
   [harbour,[harbour.views.shelter,dockZ],.693,2.595],

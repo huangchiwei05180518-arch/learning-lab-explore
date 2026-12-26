@@ -218,7 +218,12 @@ function balcony(s){
   rampSign(s,'影廳  ↑',-6.529,4.811,32.866,1.406,Math.PI,'#513458');
   rampSign(s,'←  影廳',-6.442,4.823,37.653,1.326,Math.PI,'#513458');
   rampSign(s,'← 電梯  影城 →',-6.617,5.215,31.997,1.628);
-  rampSign(s,'← 影廳   售票 →',-3.991,4.812,37.664,2.016,Math.PI,'#52355c');
+  // One compact direction above each flight, readable both a few steps
+  // below and at the comb plate on the top landing.
+  for(const [x,label] of [[-4.018,'← 影廳'],[(belt.left+belt.right)/2,'售票 →']]){
+    box(brass,x,4.586,37.668,.792,.307,.053);
+    s.sign(label,x,4.586,37.637,.733,.257,Math.PI,'#52355c');
+  }
 }
 // A single moving mesh for the whole flight. At each pitch the lower
 // step emerges flush with the comb while the last disappears under the sill.
