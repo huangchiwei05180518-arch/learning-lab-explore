@@ -42,6 +42,9 @@ def portal(v, room):
         press(p,'#lab-fire')
         v.data['counts']=p.locator('#lab-count').inner_text()
     elif room=='museum':
+        # The trace control is mounted hidden until its view module loads.
+        # Wait before keyboard focus so Enter cannot activate Close instead.
+        p.locator('.ribbon-trace-action').wait_for(state='visible')
         press(p,'.ribbon-trace-action')
         p.wait_for_function("document.querySelector('.ribbon-trace-status').innerText.includes('相對側')")
     else:
