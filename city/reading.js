@@ -225,8 +225,26 @@ export function cityReading({body,title,hall,dialog,back,close,showDialog,cards,
   }
   // The diagram owns its CSS, controls and image viewer. Never clone a
   // partial article into the city or run the board scripts in the 3D scene.
+  // Some old habitat chapters now mark photo credits. Enter the live
+  // comparison instead. Keep the original links *inside* the diagram.
+  function diagramStart(file,section){
+    if(!section||section==='#page=start'||section==='#story-start')return {hash:'#diagram'};
+    const scene=Object.values(routes.scenes).find(row=>
+      '#'+row.section===section&&row.article&&articlePath(row.article)?.file===file);
+    switch(scene?.id){
+      case 'ecosystem-broadleaf':return {hash:'#diagram',forest:'broad'};
+      case 'ecosystem-mixed':return {hash:'#diagram',forest:'mixed'};
+      case 'ecosystem-conifer':return {hash:'#diagram',forest:'conifer'};
+      case 'ecosystem-forest':
+      case 'ecosystem-ridge':return {hash:'#diagram'};
+      case 'ecosystem-grass':return {hash:'#alpine-board-roots'};
+      case 'ecosystem-nearshore':return {hash:'#page=practice'};
+      default:return {hash:section};
+    }
+  }
   function showDiagram(file,name,trigger,place,section){
     const token=open({title:name,context:place||'原地看圖解'},trigger);
+    const start=diagramStart(file,section);
     const panel=element('div',null,{class:'city-diagram'});
     panel.dataset.reader=file;
     body.append(panel);
@@ -238,7 +256,7 @@ export function cityReading({body,title,hall,dialog,back,close,showDialog,cards,
       frame.islandCatalog={cards:[...cards.values()],routes};
       const address=new URL(file,location.href);
       address.searchParams.set('view','island-diagram');
-      address.hash=['#phases','#formation','#observe','#estuary-water-level','#read-waterline','#page=5','#stomach','#small-intestine','#large-intestine','#check'].includes(section)?section:'#diagram';
+      address.hash=start.hash;
       if(retry)address.searchParams.set('retry',String(Date.now()));
       const again=button('重新載入圖解',()=>draw(true));
       const active=()=>token===request&&dialog.open&&panel.contains(frame);
@@ -260,6 +278,14 @@ export function cityReading({body,title,hall,dialog,back,close,showDialog,cards,
         const wasRetry=status.contains(document.activeElement);
         status.remove();
         frame.removeAttribute('aria-busy');
+        const focus=start.forest?doc.querySelector('[data-fm-mode="'+start.forest+'"]'):
+          start.hash!=='#diagram'&&doc.getElementById(start.hash.slice(1));
+        if(focus){
+          if(start.forest)focus.click();
+          // The island reader has no full-page sticky navigation.
+          focus.style.scrollMarginTop='16px';
+          doc.defaultView.scrollBy({top:focus.getBoundingClientRect().top-16,behavior:'instant'});
+        }
         if(wasRetry)frame.focus({preventScroll:true});
         doc.addEventListener('click',event=>{
           if(event.defaultPrevented||!ordinary(event))return;
@@ -298,7 +324,7 @@ export function cityReading({body,title,hall,dialog,back,close,showDialog,cards,
       try{
         const {main,heading}=await load(target.file);
         if(id!==request||!dialog.open)return;
-        if(main.id==='diagram')return showDiagram(target.file,heading,trigger,place);
+        if(main.id==='diagram')return showDiagram(target.file,heading,trigger,place,target.address.hash);
         title.textContent=heading;
         const reading=element('article',null,{class:'city-article'});
         for(const node of main.children)reading.append(document.importNode(node,true));

@@ -96,6 +96,9 @@ def run(b, site, args):
               return {network:rows.filter(r=>r.transfer).reduce((s,r)=>s+r.encoded,0),rows};
             }""")
             shoot('passport',i)
+            if key in ('ecosystem-freshwater-story.html','ecosystem-ocean-story.html',
+                       'ecosystem-alpine-story.html','ecosystem-forest-story.html','ecosystem-coast-story.html'):
+                assert loaded['network']<=96*1024,loaded
             if args.exercise:
                 action=frame.locator(ACTIONS[key.removesuffix('.html')])
                 state=action.get_attribute('aria-pressed')
@@ -116,18 +119,20 @@ def run(b, site, args):
                 shoot('operation',i)
                 if key=='ecosystem-freshwater-story.html':
                     assert not any('ecology-profile-life.svg' in r['file'] for r in loaded['rows'])
-                    vector=frame.locator('svg[aria-label^="溪流剖面，石蠶"]').first
-                    fold=vector.locator('xpath=ancestor::details[1]')
-                    if not fold.evaluate('e=>e.open'):act(fold.locator('summary').first)
-                    vector.scroll_into_view_if_needed()
-                    vector.locator('use[href$="#caddis"]').wait_for(state='attached')
-                    p.wait_for_function("""()=>document.querySelector('.city-diagram-frame').contentWindow
-                      .performance.getEntriesByType('resource').some(r=>r.name.includes('ecology-profile-life.svg'))""")
+                    # The current comparison uses an inline SVG, followed by
+                    # linked field photographs instead of a second SVG.
+                    vector=frame.locator('svg [data-fresh-zone="deep"].active')
+                    assert vector.evaluate('e=>e.getBBox().width>0')
+                    assert '水下' in frame.locator('#fresh-result-label').inner_text()
+                    act(frame.locator('button[data-fresh-choice=stream]'))
+                    assert frame.locator('svg [data-fresh-zone="stream"].active').is_visible()
+                    evidence=frame.locator('#fresh-evidence')
+                    assert evidence.get_attribute('href')=='#page=concept-1'
+                    act(evidence)
                     settle(p)
-                    assert vector.locator('use').evaluate('e=>e.getBBox().width>0')
+                    assert '石蠶' in frame.locator('[id="page=concept-1"]').inner_text()
                     shoot('field',i)
                 if key in ('ecosystem-freshwater-story.html','ecosystem-ocean-story.html'):
-                    assert loaded['network']<=96*1024,loaded
                     photo=frame.locator('.fw-proof img,.ocean-proof img').first
                     for detail in photo.locator('xpath=ancestor::details').all():
                         if not detail.evaluate('e=>e.open'):act(detail.locator('summary').first)
