@@ -2,9 +2,9 @@
 // must agree when walking in either direction, including an empty session.
 import assert from 'node:assert/strict';
 import {fitInterior} from '../../city/architecture/interior-plan.js';
-import {labPlan,labFloor,labKeys,labWalk,labDevice,labZone,labEdge,labBack,labGates,jamb,labWall} from '../../city/architecture/quantum-layout.js';
+import {labRuns,labPlan,labFloor,labKeys,labWalk,labDevice,labZone,labEdge,labBack,labGates,jamb,labWall,labRise as R,stairHall as H,labs,labPort,labNorth,galleryTours} from '../../city/architecture/quantum-layout.js';
 import {countColumns,columns,lineBench} from '../../city/architecture/quantum-objects.js';
-import {roomWalkable,enterRoom,roomStep} from '../../city/places.js';
+import {roomAdvance,roomWalkable,enterRoom,roomStep} from '../../city/places.js';
 import {pathTo} from '../../city/architecture/visits.js';
 import {room} from '../../city/architecture/campus-room.js';
 import {batchMeshes} from '../../city/world.js';
@@ -13,35 +13,54 @@ import {disposeBlock,sceneBytes,limits} from '../../city/architecture/resources.
 import {buildSlitParts} from '../../city/slit-apparatus.js';
 
 const id='physics',walk=labWalk(),p={...enterRoom(id),elevation:0};
-const free=(x,z)=>roomWalkable(id,x,z);
-const inside=(u,v)=>free(...labFloor.world(u,v));
-const advance=(_x,_z,_h,x,z)=>free(x,z)?0:null;
+const free=(x,z,y=0)=>roomWalkable(id,x,z,y);
+const inside=(u,v,y=0)=>free(...labFloor.world(u,v),y);
+const advance=(...args)=>roomAdvance(id,...args);
 const controlsAt=['labPlate','labBench','labCompare','labGraph','labCopy','studyLine',undefined];
 const wings=['prepare','bench','detector','detector','log','electric','bench'];
 assert.equal(labDevice(p)[0],'labBench');
 assert.equal(walk.stops.length,7);
-for(const d of [-1,1]){
-  const u=labWall*d;
+for(const [i,{cases}] of labs.entries()){
+  const y=i*R;
   for(const gate of labGates){
-    assert.ok(inside(u,gate));
-    assert.ok(!inside(u,gate+d*(jamb-.08)));
+    assert.ok(inside(-labWall,gate,y));
+    for(const d of [-1,1])assert.ok(!inside(-labWall,gate+d*(jamb-.08),y));
   }
-  assert.ok(!inside(u,-5.99));
-  for(const z of [-1.93,-8.615]){
-    assert.ok(!inside(labEdge*d,z));
-    assert.ok(inside((labEdge-.67)*d,z));
-    assert.ok(inside((labEdge-2.44)*d,z));
+  for(const d of [-1,1]){
+    assert.ok(!inside(d*labWall,-5.99,y));
+    assert.ok(!inside(d*8.331,labBack,y));
+    assert.ok(inside(d*labPort,labBack,y));
+    assert.equal(inside(d*labPort,labNorth,y),d<0&&labRuns[i].active);
+    assert.ok(!inside(d*labPort,labRuns[i].back,y));
+    for(const z of [-1.93,-8.615]){
+      assert.ok(!inside(d*labEdge,z,y));
+      if(d<0||(i===1)===(z<-5)){
+        assert.ok(inside((labEdge-.67)*d,z,y));
+        assert.ok(inside((labEdge-2.44)*d,z,y));
+      }
+    }
   }
-  assert.ok(!inside(d*1.28,-5.23));
-  assert.ok(!inside(d*8.331,labBack));
+  for(const [,u,v] of cases)assert.ok(!inside(u,v,y));
+  for(const rear of [true,false]){
+    const z=rear?H.backGate:H.frontGate;
+    assert.equal(inside(labWall,z,y),rear===(i===1));
+    for(const d of [-1,1])assert.ok(!inside(labWall,z+d*(H.opening-.07),y));
+  }
+  assert.equal(inside(0,-.05,y),i===0);
 }
-function move(target){
-  const nodes=pathTo(p,walk,target,advance);
-  assert.ok(nodes.length,target[0]);
-  for(const [x,z] of nodes){
-    const n=Math.ceil(Math.hypot(x-p.x,z-p.z)/.037);
-    for(let k=1;k<=n;k++)assert.ok(free(p.x+(x-p.x)*k/n,p.z+(z-p.z)*k/n),target[0]);
-    Object.assign(p,{x,z});
+for(const d of [-1,1])assert.ok(!inside(d*1.28,-5.23));
+function move(target,route=walk){
+  const nodes=pathTo(p,route,target,advance);
+  assert.ok(nodes?.length,target[0]);
+  for(const [x,z,y=0] of nodes){
+    const from={...p},n=Math.ceil(Math.hypot(x-p.x,z-p.z)/.037);
+    for(let k=1;k<=n;k++){
+      const tx=from.x+(x-from.x)*k/n,tz=from.z+(z-from.z)*k/n;
+      const step=roomStep(p,tx,tz);
+      assert.ok(step&&free(tx,tz,step.elevation),target[0]);
+      Object.assign(p,step);
+    }
+    assert.ok(Math.abs(p.elevation-y)<.001);
   }
   p.yaw=target[3];
 }
@@ -54,11 +73,29 @@ for(const [i,stop] of walk.stops.entries()){
 }
 assert.equal(roomStep(p,p.x,.14).room,'');
 for(const stop of [...walk.stops].reverse())move(stop);
-for(const {frame} of labPlan.mounted)assert.ok(!inside(...frame.position));
+for(const {frame,level} of labPlan.mounted)assert.ok(!inside(...frame.position,level));
+for(const [i,tour] of galleryTours().entries()){
+  const [x,z]=labFloor.world(labPort,labBack-1.01);
+  Object.assign(p,{x,z,elevation:i*R});
+  assert.ok(tour.near(p));
+  for(const stop of tour.stops)move(stop,tour);
+  assert.ok(!tour.near(p));
+}
+for(const [i,x] of H.flights.entries()){
+  for(let j=0;j<H.steps;j++){
+    const z=(i?H.back:H.front)+(i?1:-1)*(j+.5)*(H.front-H.back)/H.steps;
+    const h=R*(i+(j+1)/H.steps);
+    assert.ok(inside(x,z,h));
+    assert.ok(!inside(x,z,h+.01));
+    for(const d of [-1,1])assert.ok(!inside(x+d*H.width/2,z,h));
+  }
+}
 
 const spare=[...labPlan.byId].filter(([,v])=>!v.spec);
-assert.deepEqual(spare.map(([name])=>name),['tray','receiver','sensor']);
-const extension=fitInterior(labPlan.zones,{tray:{
+assert.equal(spare.length,0);
+// Check legacy mounts with a test-only installation. No unoccupied mount ships.
+const trial=labPlan.zones.map((zone,i)=>i===0?{...zone,bays:[...zone.bays,['tray',-8.06,0,-9.956,0]]}:zone);
+const extension=fitInterior(trial,{tray:{
   body:[-.471,.471,-.15,.15],reach:[-.481,.481,.16,1.83],view:[0,1.61,0,0],
   caption:'test',note:'test',action:['sample','on','off'],load:async()=>()=>{}
 }},{lookAt:true});
@@ -157,4 +194,4 @@ assert.ok(largest.total<limits.resident);
 disposeBlock(detector);
 disposeBlock(group,controls);
 assert.equal(group.children.length,0);
-console.log('OK lab, 5 zones, 7 stops both ways, 3 spare bays, 0/1/prefix/5000, local geometry bytes',usage.total,largest.total);
+console.log('OK lab, 3 floors, 48 treads, 6 additional exhibits, 7 instrument stops both ways, no spare mounts, 0/1/prefix/5000, local geometry bytes',usage.total,largest.total);

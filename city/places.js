@@ -1,6 +1,6 @@
-import {labWalkable,labFloor} from './architecture/quantum-layout.js';
+import {labAdvance,labFloor,labRoof} from './architecture/quantum-layout.js';
 import {artWalkable} from './architecture/art-layout.js';
-import {galleryWalkable} from './architecture/museum-layout.js';
+import {galleryAdvance,museumRoof} from './architecture/museum-layout.js';
 import {campusBlocked} from './architecture/learning-plan.js';
 import {onApron,shuttleObstacle} from './architecture/shuttle-plan.js';
 import {gateBlocked} from './architecture/metro-plan.js';
@@ -51,10 +51,13 @@ function doorway(id,position,heading,tint,ink,forecourt=0){
   const site=defineSite({id,position,heading,origin:[0,0],footprint,forecourt});
   const [x,z]=site.world(0,.44);
   hall.sign=[x,4.61,z];
-  hall.pickBounds=[...site.bounds(footprint),4.222];
+  const roof=id==='physics'?labRoof:id==='museum'?museumRoof:5.84;
+  const annex=id==='physics'?[-5.392,3.622,-6.82,-2.67]:id==='museum'?[-3.622,5.392,-7.72,-2.67]:null;
+  const lot=annex?[annex[0],annex[1],annex[2],footprint[3]]:footprint;
+  hall.pickBounds=[...site.bounds(lot),annex?roof-.29:4.222];
   // The outside landing is far enough back to see the nameplate, lintel
   // and pavement together. Keep a clear path straight back to the jamb.
-  return {id,site,tint,ink,hall,half:1.56,landing:5.78};
+  return {id,site,tint,ink,hall,half:1.56,landing:5.78,roof,annex};
 }
 export const doors=[
   doorway('physics',[-8,0],0,0x137470,'#0a5755'),
@@ -75,19 +78,25 @@ export function hallAt(x,z,room){
 }
 export function enterRoom(id){
   const hall=halls[id];
-  return {room:id,x:hall.x,z:id==='physics'?-1.05:id==='museum'?-1.62:-1.4,yaw:0,pitch:id==='physics'?-.09:id==='museum'?.105:.022};
+  return {room:id,elevation:0,x:hall.x,z:id==='physics'?-1.05:id==='museum'?-1.62:-1.4,yaw:0,pitch:id==='physics'?-.09:id==='museum'?.105:.022};
 }
 export function outsideDoor(id,dx=0,heading=0){
   const door=doorById.get(id);
   const [x,z,yaw]=door.site.pose([dx,door.landing,heading]);
-  return {room:'',x,z,yaw,pitch:Math.cos(heading)>.49?.153:.081};
+  return {room:'',elevation:0,x,z,yaw,pitch:Math.cos(heading)>.49?.153:.081};
 }
-export function roomWalkable(id,x,z){
+// The same surfaces handle manual steps, the guide and session restore.
+// A stationary probe checks the exact saved floor, never a nearby storey.
+export function roomAdvance(id,x,z,y,tx,tz){
   const d=doorById.get(id);
-  if(!d)return false;
-  if(id==='museum')return galleryWalkable(x,z,d.half);
-  if(id==='art-gallery')return artWalkable(x,z,d.half);
-  return labWalkable(x,z,d.half);
+  if(!d||!Number.isFinite(y))return null;
+  if(id==='physics')return labAdvance(x,z,y,tx,tz,d.half);
+  if(id==='museum')return galleryAdvance(x,z,y,tx,tz,d.half);
+  return y===0&&artWalkable(tx,tz,d.half)?0:null;
+}
+export function roomWalkable(id,x,z,y=0){
+  const h=roomAdvance(id,x,z,y,x,z);
+  return h!==null&&Math.abs(h-y)<.0001;
 }
 export function facingDoor(place){
   for(const {id,site,landing} of doors){
@@ -102,11 +111,12 @@ export function roomStep(place,x,z){
     const dx=x-door.hall.x;
     // A physical step is distinct from the explicit return-to-entry action.
     // Cross at the same x, eye angle and depth, not at the map landing.
-    if(z>0&&Math.abs(dx)<=door.half){
+    if(!place.elevation&&z>0&&Math.abs(dx)<=door.half){
       const [wx,wz,yaw]=door.site.pose([dx,z,place.yaw]);
-      return {room:'',x:wx,z:wz,yaw};
+      return {room:'',x:wx,z:wz,yaw,elevation:0};
     }
-    return roomWalkable(place.room,x,z)?{x,z}:null;
+    const h=roomAdvance(place.room,place.x,place.z,place.elevation??0,x,z);
+    return h===null?null:{x,z,elevation:h};
   }
   for(const {id,site,hall,half} of doors){
     if(!site.within(x,z,site.footprint,.28))continue;
@@ -114,15 +124,22 @@ export function roomStep(place,x,z){
     if(dz>0||Math.abs(dx)>half)continue;
     const [from,prev]=site.local(place.x,place.z);
     if(prev>=0&&Math.abs(from)<=half&&dz>=-.52&&
-       roomWalkable(id,hall.x+dx,dz))return {room:id,x:hall.x+dx,z:dz,yaw:place.yaw-site.heading};
+       roomWalkable(id,hall.x+dx,dz))return {room:id,x:hall.x+dx,z:dz,yaw:place.yaw-site.heading,elevation:0};
   }
 }
 
+export function pavilionRoof(x,z){
+  for(const {site,annex,roof} of doors){
+    if(site.within(x,z,site.footprint,.48)||annex&&site.within(x,z,annex,.48))return roof;
+  }
+  return 0;
+}
 export function canWalk(x,z) {
   // Campus metro gate: one post is inside the plaza, the other outside.
   // Add .24 clearance to each post's .08 × .10 half-extents.
   if(campusBlocked(x,z)||gateBlocked(x,z)||shuttleObstacle(x,z))return false;
-  for(const {site,half} of doors){
+  for(const {site,half,annex} of doors){
+    if(annex&&site.within(x,z,annex,.211))return false;
     if(!site.within(x,z,site.footprint,.171))continue;
     const [u,v]=site.local(x,z);
     if(v<=0||Math.abs(u)>half)return false;

@@ -57,6 +57,9 @@ function entry([id,color,path,mount]){
     site===stationSite?id==='island-station'?site.hall:site.sportsPlatform:
     site===spaceCentre?site.hall:site?.id==='air'?site.terminal:
     site?.id==='market'?site.plot:site?.footprint;
+  // Floating names clear the actual roof. Keep physical lettering on
+  // the street lintel, where it remains readable beside the doorway.
+  if(door?.annex)return {...base,site,owner,x,z,top:door.roof-.246,rect:door.hall.pickBounds.slice(0,4)};
   return {...base,site,owner,x,z,top:top*(site?.heightScale||1),rect:rect&&site.bounds(rect)};
 }
 export const landmarks=badges.map(entry);

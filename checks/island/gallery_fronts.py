@@ -10,7 +10,7 @@ from browser import exercise, pose, settle
 from campus import press
 from crossings import transitions
 from frame_samples import PROBE, collect
-from gallery_sill import steps, check_lettering
+from gallery_sill import steps, check_lettering, check_lab_sign
 from moving_camera import motion
 from visit_receipt import test_visit
 from window_route import capture, enter, face, next_stop, start
@@ -28,6 +28,7 @@ def portal(v, room):
     steps(v,room,pi,True)
     face(p,0)
     assert capture(v,room+'-street')['near']==[room]
+    if room=='physics':check_lab_sign(v)
     steps(v,room,0,False)
     assert capture(v,room+'-back')['near']==[room]
     frames=collect(p)

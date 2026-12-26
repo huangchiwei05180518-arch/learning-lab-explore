@@ -18,6 +18,14 @@ def sample(v,name):
 def check_lettering(v,room):
     # At the first outward view, both exit names should be legible in
     # full. A whole-frame contrast check alone misses faded lettering.
+    if v.w==320 and room in ('museum','art-gallery'):
+        # The short view fits the lettering between the second row of
+        # controls. The former empty nameplate had zero bright pixels.
+        cy=129 if room=='museum' else 108
+        with Image.open(v.dest/(room+'-facing-out.png')) as im:
+            area=im.convert('L').crop((95,cy-18,225,cy+18))
+            check_ink(v,room,area,290,98,11)
+        return
     if v.w not in (390,1280):return
     with Image.open(v.dest/(room+'-facing-out.png')) as image:
         mono=image.convert('L')
@@ -27,6 +35,25 @@ def check_lettering(v,room):
         bright=sum(lines.histogram()[191:])
         v.data.setdefault('lettering',{})[room]=bright
         assert bright>v.w*1.5,(room,v.w,bright)
+
+def check_ink(v,room,area,minimum,width,height):
+    mask=area.point(lambda x:255 if x>190 else 0)
+    count=mask.histogram()[255]
+    box=mask.getbbox()
+    v.data.setdefault('lettering',{})[room]=count
+    assert box and count>minimum,(room,count,box)
+    x,y,r,b=box
+    assert r-x>=width and b-y>=height,(room,box)
+    return box
+
+def check_lab_sign(v):
+    if v.w!=320:return
+    # Just below the plaza button, the last glyph of 物理實驗樓
+    # should fit in full with a visible margin, even on the short viewport.
+    with Image.open(v.dest/'physics-street.png') as im:
+        area=im.convert('L').crop((255,106,291,156))
+        x,y,r,b=check_ink(v,'physics',area,380,25,29)
+        assert y>=5 and b<49 and r<35,(x,y,r,b)
 
 def step(v,back=False):
     p=v.page

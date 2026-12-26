@@ -706,9 +706,7 @@ function showState(next){
   // Mount both lines with the doorway so an uncached room doesn't shift the directory.
   const entrance=!inGallery?'':next.arriving?'正在準備'+(next.roomArea||'雕塑展廳')+'。'
     :art?(next.near?'順著銅線找舞台兩側的拱門。':'跟著地面銅線繞回舞台。')
-    :next.roomArea==='光影廳'?'觀察燈、影偶和幕的位置。'
-    :next.roomArea==='製糖工藝廳'?'走到壓榨機前，看看甘蔗的兩個出口。'
-    :next.near?'眼前是《迴帶》。':'左邊是製糖工藝廳，右邊是光影廳。';
+    :next.near?'眼前是《迴帶》。':next.galleryHint||'沿銅線前往後方的螺旋坡道。';
   const localWork=display.simple&&museum&&!next.guiding&&!next.arriving&&
     (next.near||!$('building-use').hidden);
   viewer.classList.toggle('gallery-focus',!!localWork);

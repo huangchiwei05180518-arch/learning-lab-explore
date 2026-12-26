@@ -94,7 +94,7 @@ def tour(browser,url,out,w,version,public,room='museum'):
         p.wait_for_function("""label=>{
           const b=document.querySelector('#building-visit');
           return !b.hidden&&![label,'停下來'].includes(b.innerText);
-        }""",arg=old,timeout=120000)
+        }""",arg=old,timeout=420000 if room=='museum' and i in (6,9,12) else 120000)
         assert '靠近走道再試' not in p.locator(GUIDE).inner_text()
         p.locator('#street-load').wait_for(state='hidden')
         view(p)
@@ -123,7 +123,7 @@ def tour(browser,url,out,w,version,public,room='museum'):
         else:
             assert '近看《迴帶》' in entry['action']
             pedestal=next_stop(1)
-            assert '雕塑展廳' in pedestal['loc']
+            assert '1F · 雕塑區' in pedestal['loc']
             device('#near-action')
             p.locator('.ribbon-trace-action').wait_for()
             for text in ('相對側','回到起點'):
@@ -137,7 +137,7 @@ def tour(browser,url,out,w,version,public,room='museum'):
             assert '秒' in resumed['trail'] and 'm' in resumed['trail']
             network('ribbon')
             stage=next_stop(2)
-            assert '光影廳' in stage['loc'] and '試皮影' in stage['action']
+            assert '1F · 光影區' in stage['loc'] and '試皮影' in stage['action']
             device('#near-action')
             slider=p.locator('#city-shadow-distance')
             slider.wait_for()
@@ -155,9 +155,10 @@ def tour(browser,url,out,w,version,public,room='museum'):
             network('shadow')
             side=next_stop(3)
             rear=next_stop(4)
-            assert '光影廳' in side['loc'] and '雕塑展廳' in rear['loc']
-            mill=next_stop(5)
-            assert '製糖工藝廳' in mill['loc'] and '試壓一束甘蔗' in mill['use']
+            assert '1F · 光影區' in side['loc'] and '1F · 雕塑區' in rear['loc']
+            assert '1F · 陶藝區' in next_stop(5)['loc']
+            mill=next_stop(6)
+            assert '2F · 製糖工藝區' in mill['loc'] and '試壓一束甘蔗' in mill['use']
             device(USE)
             pulp=shot('pressed')
             assert '復原' in pulp['use'] and '砂糖' in pulp['hint']
@@ -174,7 +175,10 @@ def tour(browser,url,out,w,version,public,room='museum'):
             device(USE)
             reset=shot('reset')
             assert reset['pose']==pulp['pose']==mill['pose'] and reset['use']==mill['use']
-            finish=next_stop(6)
+            for k,label in enumerate(('2F · 蒸汽動力區','2F · 鐵道交通區','3F · 鯨類骨骼區','3F · 岩石礦物區','3F · 珊瑚生態區'),7):
+                assert label in next_stop(k)['loc']
+            finish=next_stop(12)
+            assert '1F · 雕塑區' in finish['loc']
         assert finish['guide']==entry['guide']
         network('loop')
         push(p,'#return-to-entry')

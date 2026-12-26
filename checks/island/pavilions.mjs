@@ -40,7 +40,7 @@ for(const door of doors){
     const stats=sceneBytes(model);
     assert.ok(list.length===3&&stats.textures===0,id+' facade should share finishes');
     assert.ok(list.some(m=>m.layers.isEnabled(lightLayer)));
-    assert.ok(bounds.max.y<=5.84-.05&&bounds.max.y>5,id+' height '+bounds.max.y);
+    assert.ok(bounds.max.y<=door.roof-.05&&bounds.max.y>(door.annex?10:5),id+' height '+bounds.max.y);
     assert.ok(list.every(m=>m.material.userData.shared));
     const ray=(x,z,dx,dz,range)=>{
       const [u,v]=layout.world(x,z),[a,b]=layout.world(x+dx,z+dz);
