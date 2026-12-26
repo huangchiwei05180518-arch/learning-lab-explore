@@ -35,5 +35,8 @@ export const sportSeals=[{
 },{
   name:'擊劍步法',id:'sport-fence',place:'sports',zone:'運動體驗',source:'體育館東廳',
   instruction:'從體育館正門選「去練擊劍」，到東廳上劍道。先找到弓步能碰到的距離，再練後退和格擋後還擊。'
+},{
+  name:'三站投籃',id:'sport-shot',place:'sports',zone:'運動體驗',source:'體育館籃球場',
+  instruction:'在體育館大廳選「去投籃」。近框、側翼、遠投各進一球，比一比球飛到籃框要多久。'
 }];
 export const challenges=[...moonSeals,...fireSeals,...civicSeals,...sportSeals];

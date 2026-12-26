@@ -14,6 +14,7 @@ import {workshop,ink,oak,light,paper,wood,pi} from './campus-fit.js';
 const h=height*gym.scale;
 const outside=gym.pose(gym.entrances.sports);
 const flame=0xc85430,blue=0x19485a,navy='#163e50';
+const basketStop='到籃球場試投';
 const court=[-5,9.56,Math.atan2(-5,9.56-12.3),.226];
 const home=[0,28.726,0,.441];
 export const inspect=overviewOf(gym,{
@@ -44,7 +45,7 @@ const visit=gym.route({
     ['到服務臺取號',-7.251,27.866,.021,-.153],
     ['到分析儀前',biaStation.spawnX,biaStation.spawnZ,pi/2,-.135],
     ['看羽球網',-23.455,-8.885,.021,.024],
-    ['到籃球場試投',...court],
+    [basketStop,...court],
     ['上樓俯看球場',0,18.66,-.098,-.198,h],
     ['沿跑道過彎',13.428,18.828,.176,.036,h],
     ['下樓到更衣區',26.858,17.566,-pi/2,-.041],
@@ -58,6 +59,7 @@ visit.start=outside.slice(0,2);
 // Reuse the demonstration's own approach. Moving the bay or inserting
 // a new stop ahead of it must move the playing entrance as well.
 export function courtStop(key){
+  if(key==='basket')return visit.stops.findIndex(([label])=>label===basketStop);
   const bay=sportsPlan.mounted.find(b=>b.frame.id===key);
   return bay?visit.stops.findIndex(([label])=>label===bay.spec.caption):-1;
 }

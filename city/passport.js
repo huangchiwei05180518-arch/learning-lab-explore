@@ -117,7 +117,7 @@ export function followGoal(id,options){
         if(!s.sports||s.guiding||s.arriving||s.roomUnavailable)return;
         options.expansion.closeMenu();
         if(task.id==='sport-carve')options.approachSkate?.();
-        else options.approachCourt?.(task.id==='sport-fence'?'fence':'serve');
+        else options.approachCourt?.(task.id==='sport-fence'?'fence':task.id==='sport-shot'?'basket':'serve');
       });
       return;
     }

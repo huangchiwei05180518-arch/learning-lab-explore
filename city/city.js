@@ -510,7 +510,11 @@ const ribbonPoster='city/ribbon-preview.webp';
 const roomPoster=room=>room?.image==='ribbon'?ribbonPoster:'city/'+(room?.image||'campus')+'.webp';
 const boardButton=$('ride-board');
 const skateGame=optional(()=>import('./play/carve.min.js?v=2'),'./play/carve.min.js');
+const onCourt=(s,key)=>key==='basket'?s.sportsAction==='basket':s.railwayDevice===key;
+const busyShooting=s=>s.sportsCharging||s.sportsInAir;
 const sports={
+  basket:{entry:$('play-hoop'),name:'投籃',go:'去投籃',start:'三站投籃',gear:'籃球',tag:'data-at-hoop',
+    load:optional(()=>import('./play/hoop.min.js?v=1'),'./play/hoop.min.js')},
   serve:{entry:$('play-court'),name:'桌球',go:'去打桌球',start:'拿拍對打',gear:'球拍',tag:'data-at-table',
     load:optional(()=>import('./play/rally.min.js?v=2'),'./play/rally.min.js')},
   fence:{entry:$('play-fence'),name:'擊劍',go:'去練擊劍',start:'上劍道',gear:'護具',tag:'data-at-piste',
@@ -523,9 +527,10 @@ function syncCourt(s){
   boardButton.toggleAttribute('data-at-track',!!s.skate);
   if(!boardButton.disabled&&!boardButton.hidden)setText(boardButton,s.skate?'上板出發':'去滑板場');
   for(const [key,{entry,go,start,tag}] of Object.entries(sports)){
-    const here=s.railwayDevice===key;
+    const here=onCourt(s,key);
     entry.hidden=!engine||s.skate||!s.sports||s.flying||s.arriving||s.inspection||s.roomUnavailable||
-      !here&&s.sports!=='入口外'&&s.sports!=='1F · 大廳';
+      !here&&s.sports!=='1F · 大廳'&&(key==='basket'||s.sports!=='入口外');
+    if(key==='basket'&&!entry.hasAttribute('aria-busy'))entry.disabled=!!busyShooting(s);
     entry.toggleAttribute(tag,here);
     if(!entry.hidden&&!entry.disabled)setText(entry,here?start:go);
   }
@@ -533,9 +538,10 @@ function syncCourt(s){
 async function approachCourt(key='serve'){
   const {entry,name,gear,load}=sports[key];
   if(closeCourt||entry.disabled||!state.sports||state.arriving||state.inspection)return;
-  const here=state.railwayDevice===key;
+  const here=onCourt(state,key);
+  entry.setAttribute('aria-busy','true');
   entry.disabled=true;
-  setText(entry,here?'準備'+gear+'…':'找東廳…');
+  setText(entry,here?'準備'+gear+'…':key==='basket'?'找球場…':'找東廳…');
   try{
     if(!here){
       const {courtStop}=await import('./architecture/gym.js');
@@ -552,14 +558,15 @@ async function approachCourt(key='serve'){
     setText(entry,'重試'+name);
     return;
   }finally{
-    entry.disabled=false;
+    entry.removeAttribute('aria-busy');
+    entry.disabled=key==='basket'&&!!busyShooting(state);
   }
   syncCourt(state);
 }
 async function startGame(load,entry,key){
   const {play}=await load();
   if(closeCourt||entry.hidden||state.arriving||state.inspection||dialog.open)return;
-  if(entry===boardButton?!state.skate:state.railwayDevice!==key)return;
+  if(entry===boardButton?!state.skate:!onCourt(state,key)||busyShooting(state))return;
   closeCourt=play(viewer,engine,()=>{
     closeCourt=null;syncCourt(state);
     if(!entry.hidden)entry.focus({preventScroll:true});

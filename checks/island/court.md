@@ -77,3 +77,13 @@
 - `node checks/island/fence.mjs` 以 24 和 60 Hz 的步長抽驗接觸位置、過早、過遲、重試與自由練習勝負。
 - `python checks/island/fence_walk.py --out /tmp/piste --width 320 390 1280` 測整條動線、畫面、實際輸入、蓋章與返回。可加 `--software` 測無 WebGL，也可用 `--url` 和 `--source` 驗證正式站版本。
 - `python checks/island/challenge_search.py /tmp/piste-search --kind fence --width 390 --links` 測原名、護照名、到場與返回。
+
+## 籃球場的三站投籃
+
+從大廳點「去投籃」，或隨原導覽到籃球場。按住 E 還是可以直接試投。選「三站投籃」才載入練習，沿用體育館兩端的球架、出手判定與球的飛行模型。按住球、投籃鍵或空白鍵，指針進綠色區時放開。也可輕點一次瞄準，再點一次出手。P 暫停，Esc 離場回原站。三處都進球才蓋章，蓋章後可選原速挑戰。
+
+- 近框、側翼、遠投的水平距離按球館的比例顯示，球圈高度對到島上的 3.05 公尺。三站指針以原本速度的 40%、48%、56% 練習，指針的快慢只改變瞄準時間。
+- 與單球相同，左右誤差由放手位置決定。飛行時間取自 `packages/sports-hall/v2/activity.mjs` 的 `shotFor`，由出手位置到籃圈中心的水平距離決定。時間從出手算到球到框，不含瞄準與穿網。這是簡化的比較模型，沒有用來估算真實運動員的出手力量。
+- 移動和換尺寸時重畫整個場館。機位固定後只重畫球、受遮擋的前網和瞄準圈。額外的透明畫布按實際像素數乘四計入場景估算，離場釋放，恢復原位置、角度、試投回饋和導覽進度。
+
+`node checks/island/hoop.mjs` 抽驗兩端、有效範圍邊界、錯過、重試與重玩。用 `python checks/island/hoop_walk.py --out /tmp/hoop --width 390 320 1280` 操作瀏覽器，可加 `--software` 測無 WebGL 或指定 `--url` 和 `--source`。用 `python checks/island/challenge_search.py /tmp/hoop-search --kind hoop --width 390 --links` 實搜名稱與含章文字，跟到球場再返回。

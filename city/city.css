@@ -1389,6 +1389,13 @@ body:has(.scene.scene-expanded){overflow:hidden}
 #viewer #play-fence:not([hidden]){border-color:#e5faff;background:#b6e8ff;color:#113751}
 #viewer .sport-choices button:hover{filter:brightness(.91)}
 #viewer .sport-choices button:disabled{opacity:.86}
+#viewer #play-hoop:not([hidden]){border-color:#ffe7dd;background:#ffc197;color:#471f11}
+#play-hoop::before{
+  content:"";flex:none;width:17px;height:17px;transform:rotate(-30deg);border:1px solid;border-radius:50%;
+  background:radial-gradient(ellipse 80% 70% at 50% -44%,transparent 93%,#512811 97% 103%,transparent 107%),
+    linear-gradient(transparent 45%,#542516 47% 53%,transparent 55%),
+    linear-gradient(90deg,#fc8e3b 45%,#542516 47% 53%,#eb6922 55%)
+}
 #play-court::before{
   content:"";width:16px;height:18px;flex:none;border-radius:55% 55% 42% 42%;
   background:linear-gradient(#af3428 72%,#502b1a 72%);transform:rotate(42deg) translateY(-2px);
@@ -1403,15 +1410,15 @@ body:has(.scene.scene-expanded){overflow:hidden}
   content:"";flex:none;width:18px;height:4px;background:#093a43;border-radius:1px 1px 6px 6px;
   box-shadow:-4px 4px 0 -1px #286458,4px 4px 0 -1px #286458;transform:rotate(-20deg)
 }
-#viewer .sport-choices:has(:is([data-at-table],[data-at-piste]):not([hidden])){bottom:54px;left:146px;right:auto}
+#viewer .sport-choices:has(:is([data-at-table],[data-at-piste],[data-at-hoop]):not([hidden])){bottom:54px;left:146px;right:auto}
 @media(max-width:600px){
-  #viewer .sport-choices:has(:is([data-at-table],[data-at-piste]):not([hidden])){left:108px}
+  #viewer .sport-choices:has(:is([data-at-table],[data-at-piste],[data-at-hoop]):not([hidden])){left:108px}
   #viewer .sport-choices button:not([hidden]){font-size:.88rem;min-height:46px;padding-inline:8px}
-  #viewer .viewer-bottom:has(:is([data-at-table],[data-at-piste]):not([hidden])) #building-use{max-width:102px}
+  #viewer .viewer-bottom:has(:is([data-at-table],[data-at-piste],[data-at-hoop]):not([hidden])) :is(#building-use,#near-action){max-width:102px}
 }
 @media(max-width:364px){
-  #viewer .sport-choices:has(:is([data-at-table],[data-at-piste]):not([hidden])){left:96px}
+  #viewer .sport-choices:has(:is([data-at-table],[data-at-piste],[data-at-hoop]):not([hidden])){left:96px}
   #viewer .sport-choices button:not([hidden]){font-size:.83rem;padding-inline:7px;max-width:79px}
   #viewer .sport-choices button::before{display:none}
-  #viewer .viewer-bottom:has(:is([data-at-table],[data-at-piste]):not([hidden])) #building-use{max-width:90px}
+  #viewer .viewer-bottom:has(:is([data-at-table],[data-at-piste],[data-at-hoop]):not([hidden])) :is(#building-use,#near-action){max-width:90px}
 }
