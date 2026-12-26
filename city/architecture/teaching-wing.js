@@ -7,13 +7,11 @@ export function workshopBack(mounts,rim){
   if(!mounts.length)throw Error('A workshop needs equipment');
   return Math.round((Math.max(...mounts.map(m=>m[1]))+rim)*1e6)/1e6;
 }
-export function teachingWing(id,works,rear){
+// Shared by the workshops and the hospital, in an aisle's own frame.
+// Local +Z is the direction in which the collection extends.
+export function exhibitHall(works,x,front,side){
   if(!works.length)return null;
-  const grid=id==='grid',side=grid?1:-1;
-  const x=grid?14.29:-14.45,door=grid?3.56:-8,gap=grid?.608:.773;
-  const front=rear+3.81,inside=half-lip,l=x-half,r=x+half;
-  const terrace=[Math.min(door-1.208,l),Math.max(door+1.208,r),rear,front];
-  const aisle=rear+1.594,flags=grid?'綠坡展廊':'潔淨展廊';
+  const inside=half-lip,l=x-half,r=x+half;
   const items=[],props=[],ids=new Set();
   let pos=front+lip;
   for(const work of works){
@@ -34,19 +32,28 @@ export function teachingWing(id,works,rear){
   const end=pos,back=end+lip;
   const orchard=[x-2.25,x+2.25,back+.923,back+2.33];
   props.push(orchard);
+  const walls=[[l,l+lip,front,back],[r-lip,r,front,back],
+    [l,x-gate,front,front+lip],[x+gate,r,front,front+lip],[l,r,end,back]];
+  const hall=[l,r,front,back];
+  return {x,side,front,gate,half,inside,lip,items,walls,props,orchard,hall,end,back};
+}
+export function teachingWing(id,works,rear){
+  if(!works.length)return null;
+  const grid=id==='grid',side=grid?1:-1;
+  const x=grid?14.29:-14.45,door=grid?3.56:-8,gap=grid?.608:.773;
+  const room=exhibitHall(works,x,rear+3.81,side);
+  const {front,hall:[l,r]}=room;
+  const terrace=[Math.min(door-1.208,l),Math.max(door+1.208,r),rear,front];
+  const aisle=rear+1.594,flags=grid?'綠坡展廊':'潔淨展廊';
   // Keep the pedestrian crossing clear, also at the two lateral ends.
   const posts=[terrace[0]+.197,terrace[1]-.197,...(grid?[6.28,10.68]:[-10.912])];
   const supports=posts.map(u=>[u-.086,u+.086,front-.362,front-.194]);
   const beds=(grid?[[5.747,7.392],[9.438,11.264],[2.582,3.961]]:[[-11.401,-9.682],[-8.748,-7.491]])
     .map(([a,b])=>[a,b,front-.811,front-.037]);
   const furniture=[...supports,...beds];
-  const walls=[[l,l+lip,front,back],[r-lip,r,front,back],
-    [l,x-gate,front,front+lip],[x+gate,r,front,front+lip],[l,r,end,back]];
-  const hall=[l,r,front,back];
   const finalLabel=grid?'走到綠坡展廊後窗':'走到潔淨展廊後窗';
   const roof=grid?4.285:4.081;
-  return {grid,side,x,door,gap,gate,half,lip,inside,rear,aisle,flags,front,end,back,hall,terrace,
-    items,walls,props,posts,beds,furniture,finalLabel,roof,orchard};
+  return {...room,grid,door,gap,rear,aisle,flags,terrace,posts,beds,furniture,finalLabel,roof};
 }
 export function teachingPlan(footprint,extension){
   if(!extension)return {};

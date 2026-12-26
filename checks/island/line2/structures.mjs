@@ -100,6 +100,38 @@ export async function parts(mode){
     };
     if(!site.extension)for(const key of ['exit','turn','entrance','side','end','back'])delete cams[key];
   }
+  if(mode==='clinic'){
+    owner=mode;
+    site=(await import('./city/architecture/sites.js')).clinic;
+    const wing=await import('./city/architecture/clinic.js');
+    for(const _ of wing.build(list)){}
+    const clinic=await import('./city/hospital-lobby.js');
+    route=wing.walks;duty=wing.duty;equipment=clinic.clinicPoints;
+    options.exhibits=site.gallery?.items||[];
+    options.collision='city/hospital-lobby.js';
+    cams={
+      front:[[.09,4.01,15.187],[0,4.661,-2.57],44],
+      west:[[-12.67,5.114,9.87],[0,4.479,-3.575],46],
+      east:[[11.057,6.672,10.997],[0,4.183,-3.053],48],
+      rear:[[3.166,6.879,-21.68],[.035,4.25,-2.218],42],
+      roof:[[1.989,29.93,6.476],[.406,.927,-11.691],61],
+      porch:[[.17,1.765,6.129],[.014,3.284,-1.079],67],
+      door:[[0,1.755,1.568],[0,1.708,-2.961],81],
+      ward:[[-1.866,1.756,-3.106],[-3.283,1.335,-5.586],73],
+      lobby:[[-1.29,1.731,-1.067],[-3.651,1.441,-2.395],82],
+      window:[[3.556,1.744,-.731],[3.628,1.864,1.733],81],
+      opening:[[.107,1.75,-3.858],[0,1.837,-7.038],76],
+      cross:[[-6.196,1.764,-16.35],[.82,2.212,-15.887],69]
+    };
+    if(site.gallery)Object.assign(cams,{
+      terrace:[[0,1.775,-7.293],[.423,1.481,-14.286],84],
+      pond:[[-.345,1.781,-8.282],[-3.117,1.126,-11.736],78],
+      gate:[[.4,1.762,-15.458],[0,1.905,-19.237],72],
+      hall:[[.707,1.765,-19.129],[-.577,1.69,-22.726],84],
+      part:[[.934,1.762,-22.124],[-1.25,1.725,-23.147],84],
+      exit:[[0,1.762,-19.328],[0,1.863,-14.662],79]
+    });
+  }
   if(mode==='book-void'){
     const {mall}=await import('./city/architecture/mall.js');
     site=(await import('./city/architecture/sites.js')).mall;
