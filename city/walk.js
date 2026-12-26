@@ -18,7 +18,7 @@ import {shotFor,positionInFlight} from '../packages/sports-hall/v2/activity.mjs'
 import {chargePower,shootingWindow} from '../packages/sports-hall/v2/shot-controls.mjs';
 import {stationIndoorAt,stationZoneAt,stationFlightArea} from './island-station.js';
 import {hospitalInteriorAt} from './hospital-lobby.js?v=city-hospital-lobby-1';
-import {campIndoorAt} from './camp-exhibition.js?v=city-camp-indoors-1';
+import {campIndoorAt,campRoof,campRooms,campEntry} from './camp-exhibition.js?v=city-camp-indoors-1';
 import {civicRoomAt,civicInteriorLabel} from './civic-rooms.js?v=island-streets-1';
 import {waferStationAt,waferStationById} from './architecture/wafer-plan.js';
 import {museumShadowEntry,museumShadowStage} from './museum-shadow.js?v=city-museum-shadow-1';
@@ -116,6 +116,17 @@ function frameExhibit(camera,place,height){
 // inside camera, free flight, or other places at these same coordinates.
 function doorwayLens(place,aspect,base){
   if(place.flying||place.elevation||aspect>=1.6)return base;
+  // Keep the whole courtyard sign and both hangar names inside portrait
+  // widths. Ease back to the standard lens before crossing either threshold.
+  if(place.z>56&&place.z<68.6&&Math.abs(place.x-1)<9.3){
+    const entrance=place.z<62?campEntry:campRooms.find(r=>Math.abs(r.x-place.x)<2)?.entrance;
+    if(entrance){
+      const d=Math.hypot(place.x-entrance[0],place.z-entrance[1]);
+      const weight=(1-T.MathUtils.smoothstep(d,.16,1.482))*T.MathUtils.smoothstep(-Math.cos(place.yaw),.75,.98);
+      const wide=Math.min(118,2*Math.atan(.736/aspect)*180/Math.PI);
+      return T.MathUtils.lerp(base,Math.max(base,wide),weight);
+    }
+  }
   // At the terminal, frame the aircraft nose and the entrance together
   // even in portrait fullscreen. Fade before the first turn or a free look.
   if(airfield.within(place.x,place.z,airfield.approach)){
@@ -527,6 +538,9 @@ export async function startWalk(canvas, onChange, onLost, {stage,cards=new Map()
     frustum.setFromProjectionMatrix(projection.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse));
     return openings[wing].some(o=>frustum.intersectsBox(o))?'':wing;
   }
+  function districtDistance(d){
+    return d.distanceFrom?.(place.x,place.z)??Math.hypot(d.x-place.x,d.z-place.z);
+  }
   function updateDistricts(){
     const overviewMode=place.mode==='overview';
     const inside=enclosure();
@@ -540,7 +554,7 @@ export async function startWalk(canvas, onChange, onLost, {stage,cards=new Map()
     const revision=blocks.update(place,inside,camera,metro.busy()?metroLine.id:shuttle.aboard()?busLine.id:islandLine.busy()?stationSite.id:'',inspection,!!streetMap);
     const nearby=inside?[]:districts.filter(district=>!streamedPlaces.has(district.id)&&(overviewMode
       ?Math.hypot(district.x,district.z)<37
-      :Math.hypot(district.x-place.x,district.z-place.z)<(place.flying?52:30)));
+      :districtDistance(district)<(place.flying?52:30)));
     const key=district=>district.id+'/'+(waterStates.get(district.id)||'low');
     const signature=inside+'|'+revision+'|'+nearby.map(key).join(',');
     if(signature===districtSignature)return;
@@ -553,7 +567,7 @@ export async function startWalk(canvas, onChange, onLost, {stage,cards=new Map()
       // Turning towards an interior wall is not leaving the street. Keep a
       // short margin around the visibility cut to avoid allocation thrashing.
       const keep=!place.room&&place.mode==='walk'&&key(district)===id&&
-        Math.hypot(district.x-place.x,district.z-place.z)<(place.flying?56:34);
+        districtDistance(district)<(place.flying?56:34);
       if(!keep){
         disposeBlock(models,equipment);
         districtGroups.delete(id);
@@ -1181,6 +1195,7 @@ export async function startWalk(canvas, onChange, onLost, {stage,cards=new Map()
     notify();
   }
   function roofAt(x,z){
+    const rear=campRoof(x,z);if(rear)return rear;
     const pavilion=pavilionRoof(x,z);
     if(pavilion)return pavilion;
     const canopy=busLine.roofAt(x,z);

@@ -1,5 +1,6 @@
 import {paving,lawn} from './ground-finish.js';
-import {campRooms,buildCampRoom} from './camp-exhibition.js?v=city-camp-indoors-1';
+import {buildCampRoom,buildCourt} from './architecture/camp-hall.js';
+import {campRooms,campEntry,campDistance} from './camp-exhibition.js?v=city-camp-indoors-1';
 import {airfield,bodyRect} from './architecture/sites.js';
 import {airportWalls,vehicles} from './airport-landside.js?v=city-airport-landside-1';
 // Original, static demonstration geometry. Coordinates use the city's ground
@@ -16,9 +17,9 @@ export const transportPlaces = [
   {
     id: 'camp-visitor', name: '軍營展示區', kind: 'urban',
     districtGroup: '營區展示', x: 1, z: 67,
-    entry: [1, 58.5, Math.PI, -.08], radius: 12,
+    entry:campEntry, radius:12, distanceFrom:campDistance,
     summary: '由開放入口沿中庭步道，從現有兩扇門走進場地轉型與公共空間展室。兩個展室是虛構的民用展示，由原門出來回中庭。',
-    footprint: [-10, -1.7, 67.5, 74.3],
+    footprint: campRooms[0]?.bounds,
     fallbackPoster: 'city/camp-visitor.svg',
   }
 ];
@@ -34,7 +35,12 @@ export const transportSolids = [
     type:'terminal-'+['front-west','front-east','side-west','side-east','rear'][i],bounds:airfield.bounds(wall)})),
   ...Object.entries(vehicles).map(([id,vehicle])=>({district:'aviation-terminal',
     type:id==='scooter'?'motorcycle':id,bounds:airfield.bounds(bodyRect(vehicle))})),
-  {district:'camp-visitor', type:'shelter', bounds:[-2.2,4.2,77.1,80.7]}
+  ...[-2.278,2.278].flatMap(x=>[10.65,13.3].map(z=>({
+    district:'camp-visitor',type:'shelter-post',bounds:[x+.914,x+1.086,z+66.914,z+67.086]
+  }))),
+  ...[-1.435,1.435].map(x=>({
+    district:'camp-visitor',type:'shelter-seat',bounds:[x+.192,x+1.808,79.03,79.49]
+  }))
 ];
 
 const P={
@@ -59,17 +65,13 @@ function campus(b){
   b.box(P.turf,0,-.055,3.9,23.8,.14,20.6);
   b.box(P.warmPath,0,.033,-1.1,2.65,.045,14.9);
   b.box(P.warmPath,0,.038,-.60,17.5,.04,2.0);
-  for(const x of [-2.04,2.04]){
-    b.box(P.beige,x,.97,-6.22,.34,1.94,.38);
-    b.box(P.clay,x,2.00,-6.22,.49,.18,.52);
-  }
-  b.box(P.teal,0,2.19,-6.22,4.51,.26,.26);
+  buildCourt(b,campRooms);
   for(const room of campRooms)buildCampRoom(b,room);
-  // Open shade structure for a public exhibit, with no enclosure or control gate.
-  for(const x of [-2.65,2.65])for(const z of [10.65,13.3])b.box(P.stem,x,1.14,z,.14,2.28,.14);
-  b.box(P.clay,0,2.34,12.0,6.08,.22,3.23);
-  b.box(P.beige,0,.045,11.95,6.27,.08,3.31);
-  for(const x of [-1.78,1.78]) {
+  // The shared rest shelter fits between the extended halls.
+  for(const x of [-2.278,2.278])for(const z of [10.65,13.3])b.box(P.stem,x,1.14,z,.14,2.28,.14);
+  b.box(P.clay,0,2.34,12.0,4.971,.22,3.23);
+  b.box(P.beige,0,.045,11.95,5.04,.08,3.31);
+  for(const x of [-1.435,1.435]) {
     b.box(P.stem,x,.45,12.26,1.61,.15,.43);
     b.box(P.shade,x,.21,12.26,1.35,.42,.31);
   }

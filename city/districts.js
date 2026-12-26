@@ -4,7 +4,7 @@ import {mall,civic,marketSite,airfield,clinic,farm,healthLane} from './architect
 import {civicOutsideBlocked} from './architecture/civic-plan.js';
 import {fireStreet} from './architecture/fire-plan.js';
 import {hospitalLobby,hospitalBlocked} from './hospital-lobby.js?v=city-hospital-lobby-1';
-import {campWalkDecision} from './camp-exhibition.js?v=city-camp-indoors-1';
+import {campWalkDecision,campIndoorAt} from './camp-exhibition.js?v=city-camp-indoors-1';
 import {courtBlocked} from './rain-court.js?v=city-rain-court-1';
 import {marketBlocked} from './neighborhood-market.js?v=city-neighborhood-market-1';
 import {forecourtRestBlocked} from './forecourt-rest.js?v=city-forecourt-rest-1';
@@ -74,6 +74,7 @@ export const featuredDistricts = ['ecosystem-estuary','hospital','observatory','
 export function districtAt(x,z,elevation=0) {
   if(elevation===0&&skyDeck.within(x,z,skyDeck.lane))return districtById.get('observatory');
   if(elevation===0&&spaceCentre.within(x,z,spaceCentre.approach))return districtById.get('spaceport');
+  if(campIndoorAt(x,z))return districtById.get('camp-visitor');
   const campus=atCampus(x,z);if(campus)return districtById.get(campus.id);
   const curb=shuttleStopAt(x,z);if(curb>=0)return curbs[curb];
   if(civic.within(x,z,civic.approach))return districtById.get('police-station');

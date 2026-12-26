@@ -1,71 +1,112 @@
-// Fictional public heritage display only. World x/z coordinates are game units.
-const west={id:'camp-history',x:-5.77,side:-1,accent:0x547b79};
-const east={id:'camp-public',x:7.77,side:1,accent:0x8f6c51};
-export const campRooms=[west,east];
-const width=7.55,left=-width/2,right=width/2,front=.84,back=6.96,lip=.20,half=.70;
-const props=[
- [-3.42,-2.03,3.32,5.38], // viewing bench with its back along the west wall
- [1.74,3.36,4.09,5.64] // low exhibit table east of the central aisle
+import {campCollection} from './architecture/camp-collection.js';
+
+// Civilian reuse of a fictional site. Local z increases away from the courtyard.
+export const campOrigin=67, campEntry=[1,58.5,Math.PI,.269];
+export const campRoomCopy={
+  'camp-history':{label:'展示園區・場地轉型展室',help:'從舊庫房、修復桁架走到開放廣場，觀察建築如何轉作公共空間。這是虛構的教學示意。'},
+  'camp-public':{label:'展示園區・公共空間展室',help:'看看座椅和桌子怎麼讓出走道，再從同一道門回中庭。這是虛構的教學示意。'}
+};
+const halls=[
+  {id:'camp-history',name:'場地轉型',x:-5.77,side:-1,accent:0x176565,ink:'#174e50'},
+  {id:'camp-public',name:'公共空間',x:7.77,side:1,accent:0xad5035,ink:'#832f20'}
 ];
-function wallRects(){return [[left,left+lip,front,back],[right-lip,right,front,back],[left,right,back-lip,back],[left,-half,front,front+lip],[half,right,front,front+lip]];}
-function solid(x,z,[l,r,n,s],p=.13){return x>=l-p&&x<=r+p&&z>=n-p&&z<=s+p;}
-const roomZone=(x,z)=>x>left&&x<right&&z>=front+lip&&z<back-lip;
+const half=3.775,front=.84,lip=.2,gate=.7,inside=half-lip;
+export const courtPosts=[[-2.027,-6.22,.202],[2.027,-6.22,.202],[-1.74,-2.65,.115],[1.74,4.8,.115]];
+const blocked=(x,z,[l,r,n,f],p=.13)=>x>=l-p&&x<=r+p&&z>=n-p&&z<=f+p;
+const roomZone=(room,x,z)=>Math.abs(x)<inside&&z>=front+lip&&z<room.end;
+
+export function planCamp(data){
+  const names=new Set(),rooms=[];
+  if(data.some(d=>!halls.some(h=>h.id===d.room)))throw Error('Unknown exhibition room');
+  for(const hall of halls){
+    const items=[],props=[];
+    let at=front+lip;
+    for(const work of data){
+      if(work.room!==hall.id)continue;
+      const {id,title,note,size}=work;
+      const [width,depth,height]=size;
+      if(!id||names.has(id)||!title||!note||![width,depth,height].every(n=>n>0&&Number.isFinite(n))
+        ||depth>1.89||height>1.81)throw Error('Invalid model '+id);
+      names.add(id);
+      // The model, plinth rim and a clear reveal determine the entire run.
+      const span=Math.max(width,1.49)+.72,z=at+span/2,end=at+span;
+      const x=hall.side*(inside-.196-depth/2);
+      const slab=[x-depth/2-.106,x+depth/2+.106,z-width/2-.11,z+width/2+.11];
+      const seat=work.seat?[-hall.side*2.995-.369,-hall.side*2.995+.369,at+.457,end-.457]:null;
+      const lamps=Math.ceil(span/1.83);
+      const lights=Array.from({length:lamps},(_,k)=>at+span*(k+.5)/lamps);
+      const item={work,x,z,at,end,slab,seat,lights,label:[x+hall.side*(depth/2-.067),2.556,z],
+        view:[hall.x-hall.side*.695,campOrigin+z,-hall.side*Math.PI/2,-.089]};
+      items.push(item);
+      props.push(slab);
+      if(seat)props.push(seat);
+      at=end;
+    }
+    if(!items.length)continue;
+    const back=at+lip;
+    const garden=[[-1.813,back+1.622,2.56],[.364,back+2.375,3.48],[2.537,back+1.712,2.163]];
+    props.push([-3.346,3.346,back+.871,back+3.224]);
+
+    const walls=[[-half,-inside,front,back],[inside,half,front,back],[-half,half,at,back],
+      [-half,-gate,front,front+lip],[gate,half,front,front+lip]];
+    rooms.push({...hall,garden,front,back,end:at,gate,half,lip,inside,items,walls,props,
+      entrance:[hall.x,campOrigin-1.662,Math.PI,.451],
+      bounds:[hall.x-half,hall.x+half,campOrigin+front,campOrigin+back]});
+  }
+  return rooms;
+}
+export const campRooms=planCamp(campCollection);
 export function campIndoorAt(x,z){
- for(const room of campRooms)if(roomZone(x-room.x,z-67))return room.id;
- return '';
+  return campRooms.find(room=>roomZone(room,x-room.x,z-campOrigin))?.id||'';
+}
+function roomsSign(x,z){
+  return campRooms.some(r=>Math.abs(x-1-r.side*1.102)<.244&&Math.abs(z-4.151)<.244);
 }
 export function campWalkDecision(x,z){
- const q=z-67;
- for(const room of campRooms){
-  const u=x-room.x;
-  if(!solid(u,q,[left,right,front-.46,back],.15))continue;
-  if([...wallRects(),...props].some(r=>solid(u,q,r)))return false;
-  if(roomZone(u,q))return true;
-  if(Math.abs(u)<half-.13&&q<front+lip&&q>=front-.60)return true;
- }
- return null;
-}
-export const campRoomCopy={
- 'camp-history':{label:'展示園區・場地轉型展室',help:'留意牆上三段圖示：原用途、整修、開放公眾。這座展室是虛構的教學示意，從同一道門回中庭。'},
- 'camp-public':{label:'展示園區・公共空間展室',help:'比一比座椅、模型桌和中央走道的位置：停留區與通行區怎麼分開？這是虛構的教學示意，從原門回中庭。'}
-};
-export function buildCampRoom(b,room){
- const C={beige:0xd8c4a4,clay:0xa56c53,shade:0x69734e,ink:0x34454c,glass:0x83b6be,pale:0xf2ebe0,wood:0x856349};
- const u=room.x-1;
- const box=(c,x,y,z,w,h,d)=>b.box(c,x+u,y,z,w,h,d);
- const rect=(c,[l,r,n,s],y,h)=>box(c,(l+r)/2,y,(n+s)/2,r-l,h,s-n);
- for(const row of wallRects())rect(C.beige,row,1.48,2.96);
- box(C.beige,0,2.63,front+.1,half*2, .66,lip);
- box(C.shade,0,3.02,(front+back)/2,8.0,.22,6.45);
- box(C.clay,0,2.72,front-.02,7.65,.23,.13);
- for(const x of [-2.68,-1.48,1.48,2.68]){
-  box(C.ink,x,1.57,front-.014,.79,.77,.10);
-  box(C.glass,x,1.57,front-.073,.67,.66,.055);
- }
- for(const x of [-.74,.74])box(room.accent,x,1.09,front-.048,.11,2.17,.14);
- box(room.accent,0,2.18,front-.07,1.57,.14,.16);
- box(C.wood,0,.085,front-.26,1.95,.09,.71);
- box(0xc8b68f,0,.041,(front+back)/2,width,.075,back-front);
- box(0xe6d9b9,0,.025,front-.36,1.95,.042,.80);
- rect(C.wood,props[0],.31,.45);rect(0xb5976b,props[0],.57,.09);
- const [l,r,n,s]=props[1];
- rect(C.ink,[l+.10,r-.10,n+.10,s-.10],.39,.69);rect(C.pale,props[1],.78,.12);
- box(room.accent,2.52,.877,4.8,.86,.07,1.05);
- box(0xa4a573,2.65,.994,4.75,.54,.18,.47);
- // Three symbolic public-use panels, drawn in original geometry on the rear wall.
- box(C.ink,0,1.56,back-lip-.05,4.45,1.40,.10);
- for(const [i,x] of [-1.42,0,1.42].entries()){
-  box(room.accent,x,1.56,back-lip-.11,1.15,1.03,.032);
-  if(room.side<0){
-   box(C.pale,x,1.46,back-lip-.14,.58,.40,.036);
-   if(i===0)box(C.clay,x,1.74,back-lip-.16,.65,.12,.035);
-   if(i===1)for(const k of [-1,0,1])box(C.wood,x+k*.17,1.65,back-lip-.16,.043,.52,.036);
-   if(i===2)for(const k of [-1,1])box(0xb4bd87,x+k*.30,1.63,back-lip-.16,.10,.63,.034);
-  }else{
-   box(C.pale,x,1.45,back-lip-.14,i===1?.42:.77,.11,.033);
-   for(const sign of [-1,1])box(C.wood,x+sign*(i===1?.13:.27),1.34,back-lip-.16,.065,.20,.035);
-   if(i===2)box(0xbbcb96,x,1.78,back-lip-.16,.75,.10,.035);
+  const q=z-campOrigin;
+  if(q< -10||Math.abs(x-1)>12)return null;
+  for(const [u,v,r] of courtPosts)if(Math.abs(x-1-u)<r+.148&&Math.abs(q-v)<r+.148)return false;
+  if(roomsSign(x,q))return false;
+  for(const room of campRooms){
+    const u=x-room.x;
+    if(Math.abs(u)>half+.15||q<front-.61||q>room.back+3.38)continue;
+    if(room.walls.some(r=>blocked(u,q,r))||room.props.some(r=>blocked(u,q,r)))return false;
+    if(roomZone(room,u,q))return true;
+    if(Math.abs(u)<gate-.13&&q<front+lip&&q>=front-.60)return true;
   }
- }
- for(const z of [2.36,5.05])box(0xf1d69c,0,2.85,z,1.85,.09,.22);
+  return null;
+}
+// Distance to a public building, independent of where its final wall ends.
+// Keep deep galleries resident without claiming neighbouring map districts.
+export function campDistance(x,z){
+  let d=Math.hypot(x-1,z-campOrigin);
+  for(const {bounds:[l,r,n,f]} of campRooms){
+    d=Math.min(d,Math.hypot(Math.max(0,l-x,x-r),Math.max(0,n-z,z-f)));
+  }
+  return d;
+}
+export function campRoof(x,z){
+  if(z<campOrigin-.89||Math.abs(x-1)>11)return 0;
+  if(campRooms.some(room=>blocked(x,z,room.bounds,.39)))return 4.94;
+  return 0;
+}
+export function campGuide(rooms){
+  const via=[[1,60.79],[1,66.24]],stops=[],observations=new Map();
+  function add(label,note,...point){stops.push([label,...point]);observations.set(label,note);}
+  add('走到展示中庭','沿著兩色地磚找展室入口。',1,66.24,Math.PI,.093);
+  for(const room of rooms){
+    const {x,items,name,end,entrance}=room;
+    via.push([x,66.24],[x,67.513],[x,68.56]);
+    add('到'+name+'展室','大跨屋架下，入口與中間的走道對齊。',...entrance);
+    for(const {work,view} of items){
+      via.push([x,view[1]]);
+      add('看'+work.title,work.note,...view);
+    }
+    add('到'+name+'後窗','玻璃後是戶外，沿原路回到中庭。',x,campOrigin+end-1.423,Math.PI,.031);
+    add('走出'+name+'展室','走出原門，彩色地磚接回園區入口。',x,66.24,room.side*Math.PI/2,-.07);
+  }
+  add('回展示區入口','回望入口，兩條步道從中庭分向兩側。',...campEntry);
+  return {id:'camp-tour',start:campEntry.slice(0,2),via,stops,observations,clearance:.081,
+    near:({x,z,elevation})=>!elevation&&((Math.abs(x-1)<8.35&&z>57.97&&z<67.851)
+      ||rooms.some(room=>blocked(x,z,room.bounds,.018)))};
 }

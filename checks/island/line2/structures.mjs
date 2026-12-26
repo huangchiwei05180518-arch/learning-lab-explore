@@ -39,6 +39,37 @@ export async function parts(mode){
       books:[[3.962,1.611,2.464],[1.763,1.725,5.21],75]
     });
   }
+  if(mode==='camp'){
+    const {districtMeshes}=await import('./city/district-world.js');
+    const {districtById}=await import('./city/districts.js');
+    const camp=await import('./city/camp-exhibition.js');
+    site=districtById.get('camp-visitor');
+    list.push(...districtMeshes(site));
+    options.halls=camp.campRooms;
+    options.zOrigin=camp.campOrigin??67;
+    if(camp.campGuide)route=[camp.campGuide(camp.campRooms)];
+    options.collision='city/camp-exhibition.js';
+    decorate=group=>{
+      const plates=[];addWaymarks(plates,site.id,'far');
+      for(const m of plates)group.add(m);
+    };
+    cams={
+      front:[[1,4.918,47.657],[1,1.675,67.991],42],
+      west:[[-18.56,6.736,61.11],[-4.45,2.589,71.55],48],
+      east:[[22.73,7.663,59.48],[7.117,2.413,72.489],44],
+      rear:[[-4.13,7.379,94.195],[1,2.131,73.486],48],
+      roof:[[-4.41,25.41,58.61],[1.0,1.68,70.43],47],
+      porch:[[-5.77,1.76,62.385],[-5.77,2.085,68.557],61],
+      door:[[-5.77,1.76,67.463],[-5.77,1.895,71.128],77],
+      eastgate:[[7.77,1.76,61.52],[7.77,2.194,68.54],56],
+      westhall:[[-4.79,1.76,69.137],[-7.49,1.625,72.702],81],
+      easthall:[[7.045,1.76,69.401],[9.081,1.795,72.612],82],
+      structure:[[-5.72,1.76,69.493],[-5.723,3.231,71.486],88],
+      window:[[7.77,1.76,71.068],[7.842,1.83,74.171],79],
+      exit:[[-5.77,1.76,71.366],[-5.77,1.976,67.381],79],
+      garden:[[7.128,1.76,72.959],[9.593,1.666,74.66],78]
+    };
+  }
   if(!cams)throw Error('Unknown comparison '+mode);
   const model=batchMeshes(list);
   if(owner){
