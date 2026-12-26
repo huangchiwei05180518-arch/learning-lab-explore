@@ -26,6 +26,13 @@ export async function section(mode){
     plans.gallery=[ [cx-dir*29,2.125,61.355],[cx,2.125,61.355],[0,1,0],18.086,5.237,[dir,0,0,-dir*cx] ];
     plans.close=[ ...top(cx,61.458),7.557,17.614,[0,-1,0,2.27] ];
   }
+  if(mode==='clinic'){
+    const overall=[...top(0,-13.083),15.49,38.704];
+    plans.floor=[...overall,[0,-1,0,2.041]];
+    plans.roof=overall;
+    plans.gallery=[ [24,2.119,-23.982],[0,2.119,-23.982],[0,1,0],15.357,5.153,[-1,0,0,0] ];
+    plans.close=[ ...top(0,-24.198),7.491,14.353,[0,-1,0,2.193] ];
+  }
   if(!plans.floor)throw Error('No section for '+mode);
   const r=new T.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});
   window.drawSection=key=>{

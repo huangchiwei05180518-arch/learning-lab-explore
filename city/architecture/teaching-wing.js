@@ -7,13 +7,11 @@ export function workshopBack(mounts,rim){
   if(!mounts.length)throw Error('A workshop needs equipment');
   return Math.round((Math.max(...mounts.map(m=>m[1]))+rim)*1e6)/1e6;
 }
-export function teachingWing(id,works,rear){
+// Shared by the workshops and the hospital, in an aisle's own frame.
+// Local +Z is the direction in which the collection extends.
+export function exhibitHall(works,x,front,side){
   if(!works.length)return null;
-  const grid=id==='grid',side=grid?1:-1;
-  const x=grid?14.29:-14.45,door=grid?3.56:-8,gap=grid?.608:.773;
-  const front=rear+3.81,inside=half-lip,l=x-half,r=x+half;
-  const terrace=[Math.min(door-1.208,l),Math.max(door+1.208,r),rear,front];
-  const aisle=rear+1.594,flags=grid?'綠坡展廊':'潔淨展廊';
+  const inside=half-lip,l=x-half,r=x+half;
   const items=[],props=[],ids=new Set();
   let pos=front+lip;
   for(const work of works){
@@ -37,19 +35,29 @@ export function teachingWing(id,works,rear){
   const end=pos,back=end+lip;
   const orchard=[x-2.25,x+2.25,back+.923,back+2.33];
   props.push(orchard);
+  const walls=[[l,l+lip,front,back],[r-lip,r,front,back],
+    [l,x-gate,front,front+lip],[x+gate,r,front,front+lip],[l,r,end,back]];
+  const hall=[l,r,front,back];
+  return {x,side,front,gate,half,inside,lip,items,walls,props,orchard,hall,end,back,
+    title:[x,2.81,front+lip/2-.668]};
+}
+export function teachingWing(id,works,rear){
+  if(!works.length)return null;
+  const grid=id==='grid',side=grid?1:-1;
+  const x=grid?14.29:-14.45,door=grid?3.56:-8,gap=grid?.608:.773;
+  const room=exhibitHall(works,x,rear+3.81,side);
+  const {front,hall:[l,r]}=room;
+  const terrace=[Math.min(door-1.208,l),Math.max(door+1.208,r),rear,front];
+  const aisle=rear+1.594,flags=grid?'綠坡展廊':'潔淨展廊';
   // Keep the pedestrian crossing clear, also at the two lateral ends.
   const posts=[terrace[0]+.197,terrace[1]-.197,...(grid?[6.28,10.68]:[-10.912])];
   const supports=posts.map(u=>[u-.086,u+.086,front-.362,front-.194]);
   const beds=(grid?[[5.747,7.392],[9.438,11.264],[2.582,3.961]]:[[-11.401,-9.682],[-8.748,-7.491]])
     .map(([a,b])=>[a,b,front-.811,front-.037]);
   const furniture=[...supports,...beds];
-  const walls=[[l,l+lip,front,back],[r-lip,r,front,back],
-    [l,x-gate,front,front+lip],[x+gate,r,front,front+lip],[l,r,end,back]];
-  const hall=[l,r,front,back];
   const finalLabel=grid?'走到綠坡展廊後窗':'走到潔淨展廊後窗';
   const roof=grid?4.285:4.081;
-  return {grid,side,x,door,gap,gate,half,lip,inside,rear,aisle,flags,front,end,back,hall,terrace,
-    title:[x,2.81,front+lip/2-.668],items,walls,props,posts,beds,furniture,finalLabel,roof,orchard};
+  return {...room,grid,door,gap,rear,aisle,flags,terrace,posts,beds,furniture,finalLabel,roof};
 }
 // The lettered faces are shared by the mesh and the map overlay.
 export const galleryTitle=e=>[...e.title,1.674,.422];
@@ -98,10 +106,7 @@ export function teachingAccess(e,x,z){
   }
   return null;
 }
-export function withWing(site,guide){
-  const e=site.extension;
-  if(!e)return site.route(guide);
-  const {door,x,rear,aisle,end,side,flags,grid,items,finalLabel}=e;
+export function galleryStops(guide){
   // Arrival notes are keyed by the visible action. Reserve the simulator
   // actions first, even when a later exhibit reuses the same title.
   const stops=[],observations=new Map(guide.observations);
@@ -113,6 +118,13 @@ export function withWing(site,guide){
     stops.push([action,...point]);
     observations.set(action,note);
   }
+  return {stops,observations,stop};
+}
+export function withWing(site,guide){
+  const e=site.extension;
+  if(!e)return site.route(guide);
+  const {door,x,rear,aisle,end,side,flags,grid,items,finalLabel}=e;
+  const {stops,observations,stop}=galleryStops(guide);
   const via=[[door,rear-1.281],[door,rear-.45],[door,rear+.531],[door,aisle],
     [x,aisle],[x,e.front-.67],[x,e.front+.467],...items.map(o=>[x,o.z])];
   // A machine in the centre of the clean workshop splits the approach.

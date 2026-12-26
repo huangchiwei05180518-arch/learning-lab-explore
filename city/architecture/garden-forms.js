@@ -116,7 +116,60 @@ export function marketSilhouette(b){
   });
 }
 
-// The clinic is a single high hall. Daylight comes through a ridge
+// Ward terraces step towards the pond, with the reception skylight
+// unobstructed between the wings. Folded shade fins face the low sun.
+function wardTerraces(s,near){
+  const {box}=s;
+  for(const d of [-1,1]){
+    const x=d*3.953,levels=d===1?3:2;
+    for(let j=0;j<levels;j++){
+      const n=-6.417,f=.925-.804*j-(d>0?.063:.5),m=(n+f)/2,l=f-n,y=4.172+j*1.965;
+      box(white,x,y,m,2.806,.184,l+.672);
+      box(green,x,y+.129,m,2.737,.077,l+.587);
+      box(0x336575,x,y+.979,m-.205,2.192,1.663,l-.713);
+      box(white,x,y+1.796,m-.134,2.319,.208,l-.368);
+      const court=x-d*1.153,edge=x+d*1.147;
+      const count=near?9:4;
+      for(const a of [edge,court]){
+        for(let k=0;k<count;k++){
+          const v=n+.282+k*(l-.742)/count;
+          box((j+k)%3?0x6db4be:0x92c9c6,a,y+1.028,v,.085,1.181,(l-.897)/count);
+          if(near){
+            box(white,a+d*.033,y+1.053,v-.251,.249,1.354,.071,0,d*.507);
+            box(slate,a,y+.947,v,.122,.058,(l-.742)/count);
+          }
+        }
+        box(white,a,y+.416,m,.171,.322,l-.217);
+      }
+      for(const a of [-1,1]){
+        const z=a===1?f-.534:n+.154;
+        box(0x84bfbd,x,y+1.024,z,2.092,1.411,.084);
+        for(let k=-2;k<=2;k++)box(white,x+k*.533,y+1.016,z+a*.045,.078,1.44,.152);
+        box(sea,x,y+.472,z+a*.481,2.622,.214,.398);
+        box(white,x,y+.422,z+a*.707,2.726,.257,.121);
+        box(slate,x,y+.771,z+a*.749,2.712,.039,.052);
+        for(let k=0;k<(near?7:3);k++)
+          leaves(s,x-1.047+k*(near?.349:1.047),y+.536,z+a*.567,k+j*4,.404+.134*((k+j)%2),near);
+        for(const v of [-1.269,1.269])box(white,x+v,y+1.01,z+a*.608,.139,1.99,.133);
+      }
+      for(const z of [n+.872,m,f-.96]){
+        box(white,edge+d*.155,y+1.008,z,.13,1.992,.149);
+        box(0x2b8867,edge+d*.165,y+.448,z+.264,.242,.535,.526);
+        if(near){
+          leaves(s,edge+d*.188,y+.718,z+.351,2+j,.344,true);
+          for(let k=0;k<3;k++)
+            box(0x8dbd56,edge+d*.259,y+.166-k*.082,z+.106+k*.116,.069,.462,.096);
+        }
+      }
+      if(j===levels-1){
+        box(white,x,y+1.982,m,2.769,.182,l+.669);
+        box(sea,x,y+2.112,m,2.646,.113,l+.524);
+        for(let k=0;k<4;k++)box(0x436379,x,y+2.183,n+.51+k*(l-.233)/4,1.846,.036,(l-.251)/4-.081);
+      }
+    }
+  }
+}
+// Daylight enters the ground-floor hall through a ridge
 // following the line of the queue, and the double eaves shade real windows.
 const centre=-2.78,wing=5.322;
 const rimA=-6.685,rimB=1.194;
@@ -125,6 +178,7 @@ function leafHeight(t){return 4.674+.945*t-.186*t*t;}
 export function clinicCanopy(s,near){
   const {face,box,tube,glassFace}=s;
   const step=near?1:2;
+  wardTerraces(s,near);
   for(const dir of [-1,1]){
     // Two planted roofs above waiting and reception. The light monitor
     // between them opens into the same unpartitioned reception hall.
@@ -301,9 +355,28 @@ export function clinicSilhouette(b){
       for(let i=0;i<5;i++)s.box(slate,a+span*i*d/4,1.898,f+.098,.054,3.23,.075);
       for(let i=0;i<6;i++)s.box(white,t,1.892,n+.504+i*1.242,.228,3.832,.084);
     }
-    for(const h of [.358,3.579])s.box(white,0,h,n,10.409,.739,.196);
-    s.pane(0,1.992,n,10.376,2.563,0,0x53a8a2);
-    for(let i=-3;i<=3;i++)s.box(slate,i*1.655,1.992,n,.063,2.562,.091);
+    const g=clinic.gallery;
+    const gap=g?g.gap:0;
+    for(const d of [-1,1]){
+      const x=d*(5.178+gap)/2,w=5.178-gap;
+      for(const h of [.358,3.579])s.box(white,x,h,n,w,.739,.196);
+      s.pane(x,1.992,n,w,2.563,0,0x53a8a2);
+      for(let i=-1;i<=1;i++)s.box(slate,x+i*w*.49,1.992,n,.063,2.562,.091);
+    }
+    if(g){
+      const {front,back,posts,beds,rear}=g;
+      s.box(white,0,3.135,n,2*gap,1.475,.185);
+      s.box(white,0,3.436,-(rear+front)/2,3.076,.168,front-rear);
+      for(const [x,z] of posts)s.box(sea,-x,1.663,-z,.18,3.271,.182);
+      for(const [a,b,c,d] of beds){
+        s.box(sea,-(a+b)/2,.317,-(c+d)/2,b-a,.619,d-c);
+        for(let k=0;k<6;k++)s.box(green,-(a+b)/2,.922,-c-.721-k*1.082,1.324,1.789,.797);
+      }
+      s.box(white,0,1.663,-(front+back)/2,g.half*2,3.297,back-front);
+      s.box(sea,0,3.626,-(front+back)/2,g.half*2+.239,.667,back-front+.08);
+      s.box(green,0,1.276,-front+.054,g.gate*2,2.552,.128);
+      s.pane(0,1.77,-back-.051,g.half*2-.184,1.775,pi,0x6dc4ae);
+    }
     for(const a of [-1,1])s.box(0x23635b,a*1.141,1.918,-5.529,.223,3.747,1.734);
     s.box(white,0,.051,1.189,10.694,.137,2.477);
     for(const d of [-1,1])s.box(slate,d*1.365,3.411,2.138,.06,.71,.369);

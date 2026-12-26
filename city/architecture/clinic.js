@@ -1,3 +1,5 @@
+import {gardenWalk} from './health-gallery.js';
+import {clinicRoute} from './health-plan.js';
 import {clinic as site} from './sites.js';
 import {contains} from './mall-plan.js';
 import {facingControl,inSight} from './fixtures.js';
@@ -17,6 +19,7 @@ export function* build(list){
     draw(s);s.finish();
     yield;
   }
+  yield* gardenWalk(list,site);
   workPoints(list,'clinic-duty',duty);
 }
 const study=['studyBody','操作人體模型'];
@@ -30,14 +33,14 @@ const controls=[
 ];
 export function fixtureAt(place){
   const local=site.locate(place);
-  if(!contains(local.x,local.z,site.approach))return null;
+  if(local.z<site.enclosure[2]||!contains(local.x,local.z,site.approach))return null;
   const nearby=controls.filter(([d])=>inSight(local,d.position));
   const direct=facingControl(nearby,local);
   if(direct)return direct;
   // Direct access from the open entry. Don't offer a display behind a wall.
   return Math.abs(local.x)<site.door[1]&&local.z>-.992&&inSight(local,torso.position,.81)?study:null;
 }
-export const walks=[site.route({
+export const walks=[clinicRoute(site,{
   id:'hospital',near:({x,z})=>contains(x,z,site.approach),
   via:[[0,1.913],[0,.546],[0,-.901],[-1.636,-.728],[-1.579,-2.281],[-1.607,-3.687],
     [-3.021,-3.893],[-4.714,-3.723],[-4.721,-1.608],[0,-3.873],[1.588,-3.841],

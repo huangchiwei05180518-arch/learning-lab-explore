@@ -1,0 +1,49 @@
+"""Walk all occupied clinic stops. The garden crosses the stadium approach."""
+from foot import *
+from browser import TOURS,check_arrival
+from visit_receipt import test_visit
+import json,subprocess
+
+def layout():
+    js="""
+    import {walks} from './city/architecture/clinic.js';
+    import {clinic} from './city/architecture/sites.js';
+    const e=clinic.gallery;
+    console.log(JSON.stringify({stops:walks[0].stops,via:walks[0].via,
+        end:e&&clinic.world(0,-e.end)[1],last:e?.finalLabel,items:e?.items}));
+    """
+    return json.loads(subprocess.check_output(['node','--input-type=module','-e',js]))
+def check(v):
+    p=v.page
+    start=gate(v,'hospital')
+    plan=layout()
+    v.data['layout']=plan
+    block,count,controls=TOURS['hospital']
+    final=len(plan['stops'])
+    assert final>=count
+    for i,stop in enumerate(plan['stops'],1):
+        tag='stop-%02d'%i if i<=count-2 else 'return-%d'%(i-final+2) if i>final-2 else 'rear-%02d'%(i-count+2)
+        assert p.locator(GUIDE).inner_text()==stop[0],(stop,p.locator(GUIDE).inner_text())
+        rec=guide(v,tag);q=rec['pose']
+        check_arrival(p,'hospital',i)
+        assert block in rec['near'],rec
+        assert hypot(q['x']-stop[1],q['z']-stop[2])<.001 and abs(remainder(q['yaw']-stop[3],2*pi))<.001
+        if i==1:
+            look(p,0,.673);capture(v,'02-crown')
+            look(p,stop[3],stop[4])
+        if i in controls:
+            key=controls[i]
+            assert rec['control']==key,(rec,key)
+            if key!='studyBody':
+                act(p,'e');on=capture(v,key+'-on');assert on['text']!=rec['text']
+                act(p,'e');off=capture(v,key+'-off');assert off['text']==rec['text']
+        if stop[0]==plan.get('last'):
+            end=plan['end']
+            q=walk(v,'z',end-1.17,wall=True)
+            assert end+.115<q['z']<end+.34,(end,q)
+            capture(v,'wall')
+            look(p,pi,.121);capture(v,'back')
+    end=pose(p)
+    assert hypot(end['x']-start['x'],end['z']-start['z'])<.001
+    done(v)
+if __name__=='__main__':test_visit(check)

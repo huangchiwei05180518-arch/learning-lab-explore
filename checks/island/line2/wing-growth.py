@@ -3,7 +3,7 @@ from pathlib import Path as P
 import hashlib,json,shutil,subprocess,sys
 src=P.cwd()
 mode=sys.argv[1]
-assert mode in ('power','wafer')
+assert mode in ('power','wafer','health')
 f,grown,restored=map(lambda s:P(s).resolve(),sys.argv[2:5])
 if any(p==src or src in p.parents for p in (f,grown,restored)):
     raise ValueError('Use three fresh directories outside the source tree')
@@ -13,11 +13,14 @@ def digest(root):
         for p in sorted(root.rglob('*')) if p.is_file() and not set(('.git','__pycache__')).intersection(p.parts)}
 def layout(root):
     js="""
-    import {gridHall,waferLab} from './city/architecture/sites.js';
-    const mode=process.argv[1],site=mode==='power'?gridHall:waferLab;
-    const {walks:[{stops,lessonStops,via}]}=await import('./city/architecture/'+mode+'-studio.js');
-    const {entrances,footprint,extension,door,openings}=site;
-    console.log(JSON.stringify({entrances,footprint,extension,door,openings,stops,lessonStops,via}));"""
+    import {gridHall,waferLab,clinic} from './city/architecture/sites.js';
+    const mode=process.argv[1],health=mode==='health',site=health?clinic:mode==='power'?gridHall:waferLab;
+    const {walks:[{stops,lessonStops,via}]}=await import('./city/architecture/'+(health?'clinic':mode+'-studio')+'.js');
+    const {entrances,door,openings}=site;
+    const footprint=health?site.base:site.footprint,extension=health?site.gallery:site.extension;
+    const layout={entrances,footprint,extension,door,openings,stops,lessonStops,via};
+    if(health)layout.teaching=(await import('./city/hospital-lobby.js')).clinicPoints.map(t=>[t.id,t.position,t.views]);
+    console.log(JSON.stringify(layout));"""
     return json.loads(subprocess.check_output(['node','--input-type=module','-e',js,mode],cwd=root))
 def copy(source,dest):
     shutil.copytree(source,dest,ignore=shutil.ignore_patterns('.git','__pycache__'))
@@ -32,6 +35,19 @@ def install():
             *[[0x1e4153,u*.176+a*.083,.184,.156,.06,.19,.144] for u in [-1,1] for a in [-1,1]],
             [0xe16631,-.176,.283,.128,.28,.145,.434],[0x55afd3,.176,.283,.128,.28,.145,.434],
             *[[0xe2d7bc,u*.176,.391,.051,.175,.115,.262] for u in [-1,1]]])
+    if mode=='health':
+        # All parts for the new exhibit live here. No new JS renderer.
+        return dict(id='hand',name='手指關節',note='指節一段接著一段，彎起來就能握住東西。',
+          size=[1.909,1.097,1.535],parts=[
+            [0x24586a,0,.043,0,.965,.086,.944],
+            [0x237e78,0,.489,-.217,.766,.887,.105],
+            [0x499999,0,.502,-.154,.698,.821,.045],
+            *[[0xf7e5bb,t*.093,.196,.005,.073,.226,.106] for t in [-.5,.5]],
+            *[[0xffedc4,t*.093,.422,.005,.063,.213,.087,t*.019] for t in [-1.5,-.5,.5,1.5]],
+            *[[0xe7784e,t*.093,.553+j*delta,.01,.062,.037,.103] for t,delta in [(-1.5,.079),(-.5,.107),(.5,.106),(1.5,.09)] for j in range(3)],
+            *[[0xffedc4,t*.093,.553+(j+.5)*delta,.01,.055,delta-.025,.09] for t,delta in [(-1.5,.079),(-.5,.107),(.5,.106),(1.5,.09)] for j in range(3)],
+            [0xffeabe,-.216,.441,0,.057,.207,.135,.624],[0xe7784e,-.261,.529,.011,.067,.033,.123],
+            [0xffeabe,-.279,.592,0,.053,.116,.106,.32]])
     return dict(id='cart',name='密封運送車',note='工件放入封閉載具再移動，可以減少表面落塵。',
       size=[1.859,1.05,1.262],parts=[
         [0x274656,0,.222,0,.988,.14,.954],
@@ -56,7 +72,7 @@ delta=sorted(k for k in set(a)|set(b) if a.get(k)!=b.get(k))
 assert delta==[str(config)] and a==c
 q,r,s=map(layout,[src,grown,restored])
 assert q==s
-for key in ('footprint','entrances','door','openings','lessonStops'):assert q[key]==r[key],key
+for key in ('footprint','entrances','door','openings','lessonStops','teaching'):assert q.get(key)==r.get(key),key
 x,y=q['extension'],r['extension']
 for key in ('front','door','gap','x','gate','aisle','terrace','furniture'):assert x[key]==y[key]
 assert y['items'][:-1]==x['items'] and x['end']==y['items'][-1]['at'] and y['items'][-1]['end']==y['end']

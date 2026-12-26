@@ -97,7 +97,7 @@ function garden(s){
 
 export function pavilion(s){
   const {box,tube,sign}=s;
-  const [left,right,back,front]=site.footprint;
+  const [left,right,back,front]=site.base;
   box(paving,0,.041,(back+front)/2,right-left,.119,front-back);
   box(paving,0,.078,1.466,10.724,.145,1.966);
   floor(s,'clinic-floor',[l,r,n,.518],.108,'#e7ecdf','#c6d3cb',
@@ -105,13 +105,26 @@ export function pavilion(s){
   // Also cover the lane overlap at the door so the paving never flickers.
   box(mint,0,.127,.656,r-l,.061,.287);
   for(const [i,bounds] of clinicWalls.entries()){
-    if(i<5)windowWall(s,bounds,i<2);
+    if(i<5||bounds[3]===n)windowWall(s,bounds,i<2);
     else {
       const [a,b,c,d]=bounds;
       box(ivory,(a+b)/2,1.997,(c+d)/2,b-a,3.807,d-c);
       box(jade,(a+b)/2,1.009,(c+d)/2,b-a+.046,.156,d-c+.047);
       box(oak,(a+b)/2,1.959,d,b-a+.052,3.74,.089);
     }
+  }
+  if(site.gallery){
+    const {gap,flags}=site.gallery;
+    for(const a of [-1,1]){
+      box(green,(gap+.063)*a,1.373,n-.093,.137,2.549,.294);
+      box(oak,(gap+.07)*a,1.352,n+.067,.062,1.939,.03);
+      box(jade,a*.299,.122,n+1.17,.071,.016,2.342);
+    }
+    box(ivory,0,3.346,n-.109,2*gap,1.235,.2);
+    box(green,0,2.635,n-.099,2*gap+.125,.466,.309);
+    sign('花園 · '+flags,0,2.637,n+.069,1.659,.35,0,teal);
+    sign('回衛教大廳',0,2.642,n-.267,1.553,.369,pi,teal);
+    box(jade,0,.11,n-.124,2*gap,.031,.283);
   }
   garden(s);
   for(const [x,z] of porticoPiers){

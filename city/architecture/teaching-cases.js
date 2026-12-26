@@ -105,7 +105,7 @@ function endWall(s,e,t,entrance){
     box(t.dark,x,2.958,z,2*gate,.891,lip);
     box(t.trim,x,e.title[1],e.title[2]+.087,1.742,.478,.157);
     sign(e.flags,...galleryTitle(e),pi,t.ink);
-    sign('回休息廊',x,2.763,z+.092,1.95,.384,0,t.ink);
+    sign(e.exit||'回休息廊',x,2.763,z+.092,1.95,.384,0,t.ink);
     box(steel,x,2.552,z-.277,2.473,.092,.735);
     box(light,x,2.493,z-.389,1.95,.03,.215);
   }else{
@@ -145,7 +145,7 @@ function section(s,e,t,item){
     // Two opposed slopes share an uninterrupted central skylight.
     const dx=half-.39,dY=.417,len=Math.hypot(dx,dY);
     const angle=-a*Math.atan2(dY,dx),u=x+a*(.481+dx/2);
-    box(e.grid?moss:zinc,u,3.735,z,len+.043,.151,d,0,0,angle);
+    box(e.grid||e.planted?moss:zinc,u,3.735,z,len+.043,.151,d,0,0,angle);
     box(t.wall,u,3.627,z,len+.045,.072,d,0,0,angle);
     box(t.dark,x+.455*a,3.952,z,.087,.192,d);
     box(t.trim,x+(half+.118)*a,3.503,z,.223,.236,d);
@@ -154,7 +154,7 @@ function section(s,e,t,item){
   pane(x,3.949,z,.907,d,0,0xb6e6ec,pi/2);
   box(t.metal,x,3.919,item.at+.036,.894,.084,.073);
   for(const v of lights){
-    if(!e.grid){
+    if(!e.grid&&!e.planted){
       const u=x-side*1.381;
       box(steel,u,3.437,v,.871,.087,.698);
       for(let i=-3;i<=3;i++)box(zinc,u,3.374,v+.091*i,.809,.043,.054);
@@ -246,8 +246,9 @@ function cabinet(s,e,t,item,render){
 export function* buildTeachingWing(list,site,render=specimen){
   const e=site.extension;
   if(!e)return;
-  const t=e.grid?grass:clean;
-  const s=studio(list,0,0,0,51);
+  yield* buildExhibitHall(list,e,e.grid?grass:clean,render,garden);
+}
+function orchard(s,e,t){
   const [left,right,n,f]=e.orchard;
   const mid=(n+f)/2;
   s.box(0x8eaf80,e.x,-.078,e.back+1.485,4.696,.146,3.156);
@@ -261,11 +262,19 @@ export function* buildTeachingWing(list,site,render=specimen){
     s.oval(leaf,x+.186,.789+h*.83,z-.132,.321,h*.261,.373);
     s.oval(leaf,x-.184,1.036,z-.213,.38,.321,.258);
   }
-  garden(s,e,t);endWall(s,e,t,true);endWall(s,e,t,false);
+}
+export function* buildExhibitHall(list,e,t,render,approach,turn=0){
+  const s=studio(list,0,0,0,51);
+  s.group(0,0,0,turn,()=>{
+    orchard(s,e,t);approach(s,e,t);
+    endWall(s,e,t,true);endWall(s,e,t,false);
+  });
   s.finish();yield;
   for(const item of e.items){
     const bay=studio(list,0,0,0,47);
-    section(bay,e,t,item);cabinet(bay,e,t,item,render);
+    bay.group(0,0,0,turn,()=>{
+      section(bay,e,t,item);cabinet(bay,e,t,item,render);
+    });
     bay.finish();yield;
   }
 }
