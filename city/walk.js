@@ -121,15 +121,17 @@ const metroGates=metroLine.stairs.map(s=>{
   return {x,z,yaw,span:.6*width/(s.run-face)};
 });
 function doorwayLens(place,aspect,base){
-  if(place.flying||place.elevation||aspect>=1.6)return base;
-  if(aspect<1)for(const gate of metroGates){
+  if(place.flying||place.elevation)return base;
+  for(const gate of metroGates){
     const dx=place.x-gate.x,dz=place.z-gate.z;
     if(Math.abs(dx)>2||Math.abs(dz)>2)continue;
     const weight=(1-T.MathUtils.smoothstep(Math.hypot(dx,dz),.28,1.68))*
       T.MathUtils.smoothstep(Math.cos(place.yaw-gate.yaw),.58,.98);
-    const wide=Math.min(124,2*Math.atan(gate.span/aspect)*180/Math.PI);
+    // The top strip of controls also needs vertical space in fullscreen.
+    const wide=T.MathUtils.clamp(2*Math.atan(gate.span/aspect)*180/Math.PI,80,124);
     return T.MathUtils.lerp(base,Math.max(base,wide),weight);
   }
+  if(aspect>=1.6)return base;
   // At the terminal, frame the aircraft nose and the entrance together
   // even in portrait fullscreen. Fade before the first turn or a free look.
   if(airfield.within(place.x,place.z,airfield.approach)){
