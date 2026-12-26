@@ -711,7 +711,7 @@ export async function startWalk(canvas, onChange, onLost, {stage,cards=new Map()
         :work==='artRulers'&&equipment.active(work)?'同一隻鳥偶，哪個影子高 '+readShadow(shadowModel.positions[0]).shadowHeight+' 格？':'';
       const shadow=work==='city-museum-shadow'?'theatre':museumShadowStage(place.x,place.z);
       return {hall,mode:place.mode,inRoom:place.room,near:reader?hall:null,
-        galleryHint:gallery?.hint,insideFront:!!gallery&&!place.elevation&&place.z> -1.4&&Math.cos(place.yaw)>.7,
+        galleryId:gallery?.id,galleryHint:gallery?.hint,insideFront:!!gallery&&!place.elevation&&place.z> -1.4&&Math.cos(place.yaw)>.7,
         artFeedback,labFeedback,labWall:!!lab&&work==='labCopy',
         roomArea:physics?labZone(place).name:art?artZone(place).name:gallery?.title,museumShadow:gallery&&!place.elevation&&!near?shadow:'',
         guiding:visit.moving,path:visit.progress,arrival:visit.feedback(),

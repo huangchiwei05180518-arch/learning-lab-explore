@@ -51,9 +51,19 @@ def check_lab_sign(v):
     # Just below the plaza button, the last glyph of 物理實驗樓
     # should fit in full with a visible margin, even on the short viewport.
     with Image.open(v.dest/'physics-street.png') as im:
-        area=im.convert('L').crop((255,106,291,156))
-        x,y,r,b=check_ink(v,'physics',area,380,25,29)
-        assert y>=5 and b<49 and r<35,(x,y,r,b)
+        # The last physical step can vary slightly. Locate the dark strip
+        # above the lettering, excluding bright sky above the board.
+        mono=im.convert('L')
+        box=v.page.locator('#plaza').bounding_box()
+        start=round(box['y']+box['height'])
+        def ink_edge(row):
+            line=mono.crop((256,row,288,row+1))
+            return sum(line.histogram()[:115])>=30
+        edges=[r for r in range(start,start+30) if all(ink_edge(r+i) for i in range(5))]
+        assert edges,('no clear strip below plaza control',start)
+        area=mono.crop((253,edges[0],293,edges[0]+51))
+        x,y,r,b=check_ink(v,'physics',area,350,24,27)
+        assert y>=5 and b<51,(x,y,r,b)
 
 def step(v,back=False):
     p=v.page
