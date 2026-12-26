@@ -31,13 +31,16 @@ export const sportSeals=[{
   instruction:'從體育館正門選「去打桌球」，走到東廳拿拍。等球在自己這邊彈起，把球回到對面桌上三次。'
 },{
   name:'滑板過門',id:'sport-carve',place:'sports',zone:'運動體驗',source:'體育館外滑板練習道',
-  instruction:'從體育館正門選「去滑板場」。蹬地前進，左右壓板穿過三道門，試著把滑板停進綠色區域。'
+  instruction:'從體育館正門選「滑板與跑酷」。蹬地前進，左右壓板穿過三道門，試著把滑板停進綠色區域。'
 },{
   name:'擊劍步法',id:'sport-fence',place:'sports',zone:'運動體驗',source:'體育館東廳',
   instruction:'從體育館正門選「去練擊劍」，到東廳上劍道。先找到弓步能碰到的距離，再練後退和格擋後還擊。'
 },{
   name:'三站投籃',id:'sport-shot',place:'sports',zone:'運動體驗',source:'體育館籃球場',
   instruction:'在體育館大廳選「去投籃」。近框、側翼、遠投各進一球，比一比球飛到籃框要多久。'
+},{
+  name:'跑酷落點',id:'sport-vault',place:'sports',zone:'運動體驗',source:'體育館外滑板練習道',
+  instruction:'從體育館正門選「滑板與跑酷」，到練習道選「跑酷落點」。從黃區起跳、撐越軟台，再換助跑速度試遠跳。'
 }];
 export const coastSeals=[{
   name:'海岸換檔',id:'sport-cycle',place:'passenger-pier',zone:'運動體驗',source:'客運棧橋自行車架',

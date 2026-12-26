@@ -509,7 +509,9 @@ returnToEntry.addEventListener('click',()=>{
 const ribbonPoster='city/ribbon-preview.webp';
 const roomPoster=room=>room?.image==='ribbon'?ribbonPoster:'city/'+(room?.image||'campus')+'.webp';
 const cycleButton=$('ride-cycle'),cycleGame=optional(()=>import('./play/cycle.min.js?v=1'),'./play/cycle.min.js');
-const boardButton=$('ride-board');
+const boardButton=$('ride-board'),vaultButton=$('play-vault');
+const vaultGame=optional(()=>import('./play/vault.min.js?v=1'),'./play/vault.min.js');
+let trackGoal;
 const skateGame=optional(()=>import('./play/carve.min.js?v=2'),'./play/carve.min.js');
 const onCourt=(s,key)=>key==='basket'?s.sportsAction==='basket':s.railwayDevice===key;
 const busyShooting=s=>s.sportsCharging||s.sportsInAir;
@@ -529,7 +531,13 @@ function syncCourt(s){
   boardButton.hidden=!engine||s.arriving||s.inspection||s.roomUnavailable||s.flying||
     s.sports!=='入口外'&&!s.skate;
   boardButton.toggleAttribute('data-at-track',!!s.skate);
-  if(!boardButton.disabled&&!boardButton.hidden)setText(boardButton,s.skate?'上板出發':'去滑板場');
+  if(!boardButton.disabled&&!boardButton.hidden)setText(boardButton,s.skate?'上板出發':'滑板與跑酷');
+  vaultButton.hidden=boardButton.hidden||!s.skate;
+  if(!vaultButton.hidden&&!vaultButton.disabled)setText(vaultButton,'跑酷落點');
+  if(trackGoal&&s.skate&&!s.guiding&&!boardButton.hidden){
+    const target=trackGoal;trackGoal=null;
+    requestAnimationFrame(()=>{if(!target.hidden&&!dialog.open)target.focus({preventScroll:true});});
+  }else if(!s.sports&&!s.skate&&!s.guiding)trackGoal=null;
   for(const [key,{entry,go,start,tag}] of Object.entries(sports)){
     const here=onCourt(s,key);
     entry.hidden=!engine||s.skate||!s.sports||s.flying||s.arriving||s.inspection||s.roomUnavailable||
@@ -570,7 +578,7 @@ async function approachCourt(key='serve'){
 async function startGame(load,entry,key){
   const {play}=await load();
   if(closeCourt||entry.hidden||state.arriving||state.inspection||dialog.open)return;
-  const ready=entry===boardButton?state.skate:entry===cycleButton?state.cycle==='rack':onCourt(state,key)&&!busyShooting(state);
+  const ready=entry===boardButton||entry===vaultButton?state.skate:entry===cycleButton?state.cycle==='rack':onCourt(state,key)&&!busyShooting(state);
   if(!ready)return;
   closeCourt=play(viewer,engine,()=>{
     closeCourt=null;syncCourt(state);
@@ -589,18 +597,24 @@ async function approachCycle(){
   syncCourt(state);
 }
 cycleButton.addEventListener('click',approachCycle);
-async function approachSkate(){
-  if(closeCourt||boardButton.hidden||boardButton.disabled||!engine)return;
-  if(!state.skate){engine.walkToSkate();return;}
-  boardButton.disabled=true;setText(boardButton,'準備滑板…');
-  try{await startGame(skateGame,boardButton);}
+async function approachSkate(goal){
+  if(closeCourt||boardButton.hidden||boardButton.disabled||vaultButton.disabled||!engine)return;
+  const vault=goal==='sport-vault';
+  const button=vault?vaultButton:boardButton;
+  if(!state.skate){
+    trackGoal=goal?button:null;engine.walkToSkate();return;
+  }
+  const gear=vault?'跑酷軟墊':'滑板';
+  button.disabled=true;setText(button,'準備'+gear+'…');
+  try{await startGame(vault?vaultGame:skateGame,button);}
   catch(error){
-    console.warn('滑板暫時無法開始',error);
-    setText(boardButton,'滑板載入失敗，重試');return;
-  }finally{boardButton.disabled=false;}
+    console.warn(gear+'暫時無法開始',error);
+    setText(button,vault?'重試跑酷':'重試滑板');return;
+  }finally{button.disabled=false;}
   syncCourt(state);
 }
-boardButton.addEventListener('click',approachSkate);
+boardButton.addEventListener('click',()=>approachSkate());
+vaultButton.addEventListener('click',()=>approachSkate('sport-vault'));
 for(const [key,{entry}] of Object.entries(sports))entry.addEventListener('click',()=>approachCourt(key));
 function showState(next){
   syncCourt(next);
@@ -707,7 +721,7 @@ function showState(next){
   const entryPrompt=display.simple&&guided&&!waiting&&!next.roomUnavailable&&!next.guiding&&!learned&&
     !next.inspection&&!next.near&&(
       (museum&&next.insideFront&&!measured(actions.museum)&&'往前走近《迴帶》，就能觀察它的邊。')||
-      (next.skate&&'上板過三道門，試著在綠區停穩。')||entryPrompts[next.entrance]||
+      (next.skate&&'選滑板過門或跑酷落點。')||entryPrompts[next.entrance]||
     (next.sports==='入口外'&&!wayNote?'從正門進去，到服務臺取號。':''));
   viewer.classList.toggle('entry-prompt',!!entryPrompt);
   const crossing=next.fireCrossing&&!guided&&!cameraMode&&!expansion.active;
@@ -783,7 +797,7 @@ function showState(next){
   if(focused&&!cameraMode)canvas.setAttribute('aria-label',focusedTitles[initialExhibit]+' 3D 場景');
   if(cameraMode)canvas.setAttribute('aria-describedby','lab-caption');else canvas.setAttribute('aria-describedby',cue?'view-help campus-wayfinding':'view-help');
   setText(help,next.flying?'空白鍵升高，Shift 降低，連按兩下空白鍵降落。連按兩下前進並按住可加速。':overview?(engine?'從地圖選地點，或連按兩下空白鍵起飛。':'從島嶼地圖選地方。'):engine
-    ? (next.cycle==='rack'?'上車比較兩個檔位，或照原路線參觀棧橋。':next.skate?'上板過三道門，試著在綠區停穩。':next.sports==='入口外'&&display.simple?'從正門進去，到服務臺取號。':next.sports==='入口外'?'由正前方進館。進門面向中央樓梯時：左繞到健身房與身體組成分析儀，沿樓梯兩側到籃球場，右繞經更衣區到泳池。要回街道，走原門。':next.sports?.includes('健身房')?'進門正前方的淺色「身體組成分析儀」。找不到時點「看向分析儀」。':next.sports?'一樓路線（以進門面向中央樓梯為準）：左側健身房與分析儀、樓梯兩側往籃球場、右側經更衣區往泳池；直上樓梯是二樓跑道。球場可按住 E 投籃，泳池梯按 E 下水或上岸。':next.stationIndoor?'候車大廳為教學示意，非歷史室內復原。看候車座椅與服務櫃檯如何讓中央通道保持暢通；從原拱門回站前。':campRoomCopy[next.campIndoor]?campRoomCopy[next.campIndoor].help:bay?'沿車側看器材艙。車頭前方通往街道，也能往旁邊走回防災教育室。':next.fireZone&&next.fireZone!=='防災教育室'?'沿樓梯與地面標線回到車庫或防災教育室。':civicInside?roomCopy[next.civicRoom]:next.indoors==='cinema-booth'?'從放映機旁的小門回到二樓，旁邊是影廳入口。':next.indoors==='mall-balcony'?'沿迴廊的銅色線可到電梯或影廳。':next.indoors==='cinema-upper'?'這是二樓電影院。從原樓梯走回一樓。'
+    ? (next.cycle==='rack'?'上車比較兩個檔位，或照原路線參觀棧橋。':next.skate?'選滑板過門或跑酷落點。':next.sports==='入口外'&&display.simple?'從正門進去，到服務臺取號。':next.sports==='入口外'?'由正前方進館。進門面向中央樓梯時：左繞到健身房與身體組成分析儀，沿樓梯兩側到籃球場，右繞經更衣區到泳池。要回街道，走原門。':next.sports?.includes('健身房')?'進門正前方的淺色「身體組成分析儀」。找不到時點「看向分析儀」。':next.sports?'一樓路線（以進門面向中央樓梯為準）：左側健身房與分析儀、樓梯兩側往籃球場、右側經更衣區往泳池；直上樓梯是二樓跑道。球場可按住 E 投籃，泳池梯按 E 下水或上岸。':next.stationIndoor?'候車大廳為教學示意，非歷史室內復原。看候車座椅與服務櫃檯如何讓中央通道保持暢通；從原拱門回站前。':campRoomCopy[next.campIndoor]?campRoomCopy[next.campIndoor].help:bay?'沿車側看器材艙。車頭前方通往街道，也能往旁邊走回防災教育室。':next.fireZone&&next.fireZone!=='防災教育室'?'沿樓梯與地面標線回到車庫或防災教育室。':civicInside?roomCopy[next.civicRoom]:next.indoors==='cinema-booth'?'從放映機旁的小門回到二樓，旁邊是影廳入口。':next.indoors==='mall-balcony'?'沿迴廊的銅色線可到電梯或影廳。':next.indoors==='cinema-upper'?'這是二樓電影院。從原樓梯走回一樓。'
       :next.indoors==='cinema-stairs'?'沿階梯走；樓梯上方可進二樓放映區。'
       :next.indoors==='cinema'?'從共用走廊來，進門後向西找樓梯，再沿梯向街側上二樓；原門可回街。'
       :next.indoors==='mall-passage'?'青綠門回中庭、橘門進服飾店、紫門進電影院。'

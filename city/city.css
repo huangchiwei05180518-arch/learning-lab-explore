@@ -1393,6 +1393,12 @@ body:has(.scene.scene-expanded){overflow:hidden}
   border:1px solid #ffebb4;background:#ffe19a;color:#392603
 }
 #viewer #ride-cycle:not([hidden]){border-color:#fff5ce;background:#ffd383;color:#40271a}
+#viewer #play-vault:not([hidden]){background:#ffe096;border-color:#fff3ce;color:#3a2409}
+#play-vault::before{
+  content:"";width:20px;height:15px;background:#723d0c;
+  clip-path:polygon(0 70%,28% 70%,28% 35%,57% 35%,57% 0,100% 0,100% 100%,0 100%)
+}
+@media(max-width:364px){#viewer #ride-board:not([hidden]){max-width:none}}
 #viewer #ride-board:not([hidden]){border-color:#d4feee;background:#b8f5df;color:#123538}
 #viewer #play-fence:not([hidden]){border-color:#e5faff;background:#b6e8ff;color:#113751}
 #viewer .sport-choices button:hover{filter:brightness(.91)}

@@ -11,6 +11,10 @@ from campus import press, save
 
 # These literals are the expected public labels, independent of the index.
 SETS={
+    'vault':('sports',[
+        ('sport-vault','跑酷落點'),
+        ('sport-vault','✓ 運動體驗 · 跑酷落點'),
+    ]),
     'cycle':('passenger-pier',[
         ('sport-cycle','海岸換檔'),
         ('sport-cycle','✓ 運動體驗 · 海岸換檔'),
@@ -138,6 +142,12 @@ def run(browser,site,width,out,kind,links):
                     row['action']=go.inner_text()
                     assert '上劍道' in row['action'],row
                     assert p.locator('#building-use[data-equipment="fence"]').is_visible()
+                if kind=='vault':
+                    go=p.locator('#play-vault')
+                    go.wait_for(timeout=87000)
+                    row['action']=go.inner_text()
+                    assert row['action']=='跑酷落點'
+                    assert p.locator('#ride-board[data-at-track]').is_visible()
                 if kind=='carve':
                     go=p.locator('#ride-board[data-at-track]')
                     go.wait_for(timeout=78000)

@@ -1,0 +1,35 @@
+.jump-track{--ink:#0b263c;--lemon:#ffdb67;--mint:#aaf6e3;position:absolute;inset:0;touch-action:none}
+.jump-top,.jump-panel{position:absolute;display:flex;gap:7px;left:10px;right:10px}
+.jump-top{top:9px;align-items:center}
+.jump-bib,.jump-call{background:#09253af5;border:1px solid #d4eff459;border-radius:14px;box-shadow:0 6px 23px #12253a49}
+.jump-bib{margin-right:auto;padding:5px 11px;min-height:44px;display:flex;align-items:center;gap:10px;font-size:15px}
+.jump-bib span{font-size:14px;color:var(--mint);font-variant-numeric:tabular-nums}
+.jump-panel{bottom:10px;flex-direction:column;max-width:484px;margin:auto}
+.jump-call{padding:9px 13px;line-height:1.4}
+.jump-call strong{font-weight:850;font-size:17px;color:var(--lemon)}
+.jump-call small{display:block;font-size:14px;color:#e8f8ff;font-weight:550}
+.jump-keys{display:flex;gap:7px}
+.jump-keys button{min-height:49px;background:var(--lemon);color:#28200b;flex:1}
+.jump-keys button[data-pace]{background:var(--mint);color:#123b36;flex:.62}
+.jump-keys button:hover{background:#ffe794}
+.jump-bar{position:relative;height:13px;margin:8px 2px 3px;background:#46647c;border-radius:11px}
+.jump-bar i{position:absolute;inset-block:-2px;left:var(--begin);width:var(--zone);background:#ffcf46;border-radius:3px}
+.jump-bar b{position:absolute;top:50%;left:var(--point);width:22px;height:22px;transform:translate(-50%,-50%);background:#fff;border-radius:50%;border:3px solid #0c2541;box-shadow:0 0 0 1px #f0ffff}
+[data-window] .jump-call{border-color:var(--lemon);padding-block:13px 12px}
+[data-window] .jump-keys button{outline:3px solid white}
+[data-phase=run]:not([data-window]) .jump-keys button{background:#143a54;color:#fff}
+@container (width < 352px){
+  .jump-panel,.jump-top{left:6px;right:6px;gap:5px}
+  .jump-top button,.jump-keys button{padding-inline:8px;font-size:15px}
+  .jump-bib{font-size:14px;gap:7px;padding-inline:8px}
+  .jump-bib span,.jump-call small{font-size:13px}
+  .jump-call{padding:7px 9px}
+  .jump-call strong{font-size:15px}
+}
+@container (height < 360px) and (width > 488px){
+  .jump-top{top:5px}
+  .jump-panel{flex-direction:row;max-width:none;bottom:6px;align-items:end;justify-content:center}
+  .jump-call{flex:1;max-width:403px}
+  .jump-keys button{flex:auto;white-space:nowrap;padding-inline:10px}
+  .jump-call small{font-size:13px}
+}
