@@ -417,81 +417,112 @@ function museum(s){
   });
 }
 
-// Five bowed sheets fan out over a low ridge. A coloured return separates
-// the transparent roofs when seen against the sky or from the street.
+// The services turn up from the footings, around the parapet and back
+// into the roof. The diagonal sleeve above the door lights the foyer.
 function gallery(s){
-  const {box,face,pane,glassFace,tube}=s;
-  const palette=[0x64446d,0xbc455c,0xe3734f,0xf5af45,0x167d83];
-  box(wine,0,3.326,-1.071,7.343,.287,3.449);
-  box(0xd09472,0,3.472,-1.112,7.459,.057,3.448);
-  const frame=0xede5cf;
-  for(const a of [-1,1]){
-    box(wine,a*2.623,.634,-.151,1.936,.723,.243);
-    pane(2.603*a,1.955,-.163,1.872,2.221);
-    // Triangular panes on each side of the entrance. The low facets
-    // fold back into a bench-height ledge within the solid jamb.
-    const p=[a*1.704,.713,.108],q=[a*3.502,.713,.164],
-      r=[a*3.502,3.176,.084],v=[a*1.704,3.176,.081],
-      knot=[a*2.327,1.716,.256];
-    for(const [i,[start,end]] of [[p,q],[q,r],[r,v],[v,p]].entries()){
-      glassFace(palette[a===1?i:4-i],start,end,knot);
-      tube(i===2?gold:frame,start,knot,.055,.055,6);
-      tube(wine,start,end,.062,.062,6);
+  const {box,glassFace,tube,pane}=s;
+  const steel=0xfff8e9,ink=0x1c3747,red=0xdc3932,azure=0x0484cc,
+    leaf=0x19986e,lemon=0xffbc19,blue=0x8fdaee;
+  const elbow=(c,r,x,z,h,dir)=>{
+    const turn=.356,y=h-turn;
+    let p=[x,y,z];
+    tube(c,[x,.248,z],p,r,r,10);
+    for(let i=1;i<=5;i++){
+      const a=half*i/5,q=[x,y+turn*Math.sin(a),z+dir*turn*(1-Math.cos(a))];
+      tube(c,p,q,r,r,10);p=q;
     }
-    const mid=[a*3.462,1.862,.194];
-    face(palette[a>0?2:0],knot,mid,r);
-    face(palette[a>0?2:0],r,mid,knot);
-    tube(gold,knot,mid,.059,.059,6);
-    tube(frame,mid,q,.056,.056,6);
-    tube(frame,mid,r,.056,.056,6);
-    for(let i=0;i<5;i++)box(palette[a>0?4-i:i],3.637*a,.984,-2.348+i*.528,.124,.282+i*.216,.493);
-    box(wine,a*2.585,3.111,-.067,2.098,.296,.571);
-    box(0xf5ca89,a*2.598,.775,.164,1.974,.055,.126);
-    // Deliberately asymmetrical bronze blades at the two outer corners.
-    for(let i=0;i<3;i++)box(wood,3.614*a,1.815,-2.402+i*.245,.141,2.759,.073,0,.711);
-  }
-  for(let j=0;j<5;j++){
-    const k=j-2,tone=palette[j];
-    const H=[1.304,1.911,2.161,1.8,1.117][j];
-    function sample(i,t){
-      const u=i/7,curve=Math.sin(u*Math.PI*.966);
-      const x=k*(1.267+.122*curve)+t*(.544+.203*curve);
-      const y=3.467+H*(.14+curve*.814)+.213*t*(k===0?.6:k/2);
-      return [x,Math.max(3.478,y),-2.733+u*(3.27+.103*k)-t*.188];
+    tube(c,p,[x,h,-1.16],r,r,10);
+    for(const v of [.51,2.996,4.768])
+      pillar(s,steel,x,z,v-.043,v+.043,r+.021,r+.021,10);
+  };
+  box(ink,0,3.314,-1.116,7.249,.247,3.312);
+  box(steel,0,3.213,-1.117,7.324,.071,3.348);
+  // A glazed clerestory with transverse triangular frames. No extra
+  // usable storey or speculative rooms above the threshold.
+  for(const d of [-1,1]){
+    pane(3.019*d,4.395,-1.231,2.403,1.979,d*half,blue);
+    const x=d*2.592;
+    pane(x,1.826,-.175,1.919,2.698,0,blue);
+    box(ink,x,.449,-.062,1.931,.201,.445);
+    box(steel,x,.575,.031,1.956,.068,.293);
+    for(const h of [1.105,2.607,3.067])
+      box(ink,x,h,-.155,1.918,.041,.081);
+    for(const z of [.044,-2.483]){
+      const front=z>0;
+      for(const u of [1.816,3.521]){
+        pillar(s,steel,d*u,z,.161,5.475,.08,.08,8);
+        for(const h of [.382,3.23,5.343])
+          box(steel,d*u,h,z,.238,.137,.272);
+      }
+      for(const a of [-1,1])
+        tube(steel,[d*1.816,1.842+a*1.288,z],[d*3.521,1.842-a*1.288,z],.029,.029,6);
+      // Two pairs at different heights turn through the roof fascia.
+      for(let j=0;j<2;j++){
+        const u=d*(3.289-j*.348);
+        const c=((d<0)===front)?[azure,leaf]:[lemon,red];
+        elbow(c[j],j?.097:.158,u,front?.083:-2.528,5.594-.311*j,front?-1:1);
+        box(ink,u,.27,z,.382,.322,.402);
+      }
     }
-    for(let i=0;i<7;i++){
-      const a=sample(i,-1),b=sample(i+1,-1),c=sample(i+1,1),d=sample(i,1);
-      glassFace(tone,a,b,c,d);
-      const u=sample(i,.332),v=sample(i+1,.332);
-      face(tone,u,v,c,d);face(tone,d,c,v,u);
-      tube(frame,a,b,.048,.048,6);
-      tube(wine,d,c,.071,.071,6);
-      tube(gold,u,v,.031,.031,5);
-      if(i%2===0)tube(frame,a,d,.041,.041,6);
-      if(i===6)tube(gold,b,c,.063,.063,7);
+    // Ribbed fan along each side at high level. Keep the return
+    // windows clear at the eye line, including from the street.
+    for(const y of [3.551,5.278])
+      tube(steel,[d*3.53,y,-2.612],[d*3.53,y,.36],.074,.074,8);
+    for(const a of [-1,1])
+      tube(steel,[d*3.53,4.415+a*.857,-2.482],[d*3.53,4.415-a*.857,.048],.053,.053,6);
+    for(let j=0;j<5;j++)box(ink,d*3.128,3.883+j*.264,-1.241,.178,.104,2.136,0,0,-d*.347);
+    box(ink,d*3.181,5.431,-1.158,.628,.157,1.178);
+    tube(steel,[d*1.846,3.083,.132],[d*1.846,3.387,.977],.067);
+  }
+  for(const z of [-2.362,-.116]){
+    pane(0,4.37,z,6.101,1.842,0,blue);
+    for(let i=-3;i<=3;i++)box(ink,i*.932,4.421,z+.04,.062,2.066,.138);
+    for(const y of [3.502,4.483,5.272])box(steel,0,y,z,6.983,.056,.195);
+  }
+  for(let i=-3;i<=3;i++){
+    const x=i*.902;
+    pane(x,5.301,-1.221,.889,2.337,0,blue,half);
+    for(const z of [-2.296,-.128])
+      tube(steel,[x,5.353,z],[x,4.591,-1.236],.042,.042,6);
+    box(steel,x,5.387,-1.226,.083,.128,2.644);
+    box(ink,x,4.551,-1.222,.058,.058,2.451);
+  }
+  // A red spine rising inside a ribbed translucent daylight tube.
+  const point=(i,j)=>{
+    const a=j*tau/10;
+    return [-3.45+i*.43125,3.794+1.454*Math.min(1,Math.max(0,(i-2)/12))+.406*Math.sin(a),.548+.413*Math.cos(a)];
+  };
+  for(let i=0;i<=16;i++){
+    for(let j=0;j<10;j++){
+      const p=point(i,j),q=point(i,j+1);
+      if(i%2===0)tube(steel,p,q,.029,.029,5);
+      if(i===16)continue;
+      const r=point(i+1,j+1),u=point(i+1,j);
+      if(j>=6&&j<=9){
+        s.face(red,p,q,r,u);s.face(red,p,u,r,q);
+      }else glassFace(blue,p,q,r,u);
+      if(j===0||j===5||j===8)tube(j===0?red:steel,p,u,.039,.039,6);
     }
-    // Uprights meet the surrounding roof at the two spring lines.
-    for(const side of [-1,1])for(const edge of [0,7]){
-      const point=sample(edge,side);
-      tube(wine,[point[0],3.423,point[2]],point,.062);
+  }
+  for(const i of [0,16]){
+    const [x,y,z]=point(i,0);
+    tube(ink,[x-.055,y,z-.413],[x+.055,y,z-.413],.397,.397,10);
+    tube(steel,[x-.069,y,z-.413],[x+.069,y,z-.413],.277,.277,10);
+    tube(red,[x-.073,y,z-.413],[x+.073,y,z-.413],.212,.212,10);
+  }
+  // The west / east stripes are visible beyond the recessed doorway.
+  for(let i=0;i<4;i++){
+    const c=[azure,leaf,lemon,red][i];
+    for(const z of [-2.756,-2.197]){
+      const x=(i-1.5)*.487;
+      box(steel,x,1.709,z,.367,1.724,.063,0,0,-.326);
+      box(c,x,1.709,z+(z<-2.6?-.048:.048),.304,1.666,.065,0,0,-.326);
     }
   }
-  for(let j=0;j<5;j++){
-    const x=-.72+j*.351;
-    box(palette[j],x,1.602+.346*Math.cos(j*half),-2.779-j*.024,.374,1.592,.046,0,0,.309);
-  }
-  for(const i of [-1,0,1]){
-    box(palette[2+i],i*.527,1.747,-2.149+i*.081,.552,1.447,.111,0,0,i*.528);
-    box(gold,i*.527,1.731,-2.194+i*.081,.621,1.538,.065,0,0,i*.528);
-  }
-  for(const x of [-1.864,1.864]){
-    tube(wine,[x,3.137,.084],[x,3.711,.945],.076);
-    tube(copper,[x,3.227,.17],[x,3.401,.956],.057);
-  }
-  box(gold,0,3.421,.455,4.389,.114,1.069);
+  box(ink,0,3.414,.516,4.364,.118,.993);
   s.lit(()=>{
-    box(0xffc18f,0,3.417,.997,4.307,.045,.022);
-    for(let i=0;i<5;i++)box(palette[i],(i-2)*1.341,3.511,-2.148,1.209,.073,.081);
+    box(0xffd191,0,3.352,.994,4.337,.037,.041);
+    for(let i=0;i<16;i++)tube(0xff973f,point(i,0),point(i+1,0),.042,.042,5);
   });
 }
 

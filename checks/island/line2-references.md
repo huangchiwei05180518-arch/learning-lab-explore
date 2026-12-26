@@ -139,3 +139,9 @@
 [斯德哥爾摩市旅遊局的 T-Centralen 地下車站介紹](https://www.visitstockholm.com/o/t-centralen/) 說明以藍色和簡單花葉紋舒緩換乘時的匆忙感。[車站藝術總覽](https://www.visitstockholm.com/see-do/attractions/art-in-the-subway/) 是兩站採用不同辨識線索的參照。
 
 島上把原創藍色枝葉沿白色拱頂兩側向中央生長，入口金屬肋與側面斜撐也使用分枝形狀。街面以玻璃弧頂引導進站，回程在入口吊牌背面另設往校園方向的正讀文字。色帶為建築飾面，沒有使用原作畫面或原站名稱。
+
+## 28　美術館 · art-gallery
+
+[RSHP 設計團隊資料](https://rshp.com/projects/culture-and-leisure/centre-pompidou/) 與 [RPBW 建築師事務所專案頁](https://www.rpbw.com/project/centre-georges-pompidou) 介紹巴黎龐畢度中心的外露結構、外置設備管線及斜向透明通道。
+
+美術館沿廣場用白色斜撐和兩對彩管表現外置結構。紅色斜管接向採光頂，取斜向通道在立面上升的輪廓，是門廳採光構件。遊客由地面的單一通道進出，在剪影工坊、光影展廳、倍率長廊和試映室之間行走。收藏展廊從試映室後方延長，後緣、燈與路徑取自展品資料。沒有安排空白樓層或預留展示格。
