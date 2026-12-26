@@ -68,7 +68,7 @@ export const nets=[-31,-23];
 // West sideline, underneath the running deck. Each landing has an open
 // cross aisle in front of the chairs, with two intermediate treads up to it.
 export const stand=Object.freeze({front:11.56,depth:1.48,rise:.405,tread:.28,
- rows:3,aisle:1.27,end:7.77,seatDepth:.51,lane:10.46,turn:17.66});
+ rows:3,aisle:1.27,end:7.77,seatDepth:.51,lane:10.46,turn:17.66,rail:9.88});
 // undefined delegates to the hall, null blocks a rail, chair or drop.
 // Keep one player clearance on each side of the stair and row entrances.
 function standFloor(x,z){
@@ -88,6 +88,9 @@ function standFloor(x,z){
  return rise*(row+1);
 }
 const obstructions=[
+ // The padded sideline rail keeps both free walkers and the route planner
+ // in the spectator aisle. The court is open beyond either end.
+ [-stand.rail-.265,-stand.rail+.265,-stand.end-.23,stand.end+.23],
  ...trainers.map(([x,z])=>[x-1.39,x+1.39,z-.818,z+.818]),
  ...nets.map(x=>[x-3.046,x+3.046,-12.196,-11.804]),
  ...[-14.1,14.1].map(z=>[-.264,.264,z-.268,z+.268]),

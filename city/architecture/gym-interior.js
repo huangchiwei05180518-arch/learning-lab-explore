@@ -135,7 +135,7 @@ function spectators(s){
   const {box,tube,sign,group}=s;
   const {front,depth,rise,tread,rows,aisle,end,seatDepth}=stand;
   const teal=0x007379,gold=0xffbd4d,dark=0x123949,green='#00565b';
-  const {lane,turn}=stand;
+  const {lane,turn,rail}=stand;
   floorLine(s,teal,[[-3.99,27.3],[-3.99,turn+.72],[-4.71,turn],
     [-lane+.74,turn],[-lane,turn-.74],[-lane,0],[-front+.48,0]]);
   // The sign over the desk lane has an exit face in the other direction.
@@ -178,8 +178,10 @@ function spectators(s){
           box(blue,x,y+.174,seat,.097,.348,.184);
           box(color,x,y+.388,seat,.566,.101,.46);
           s.soft(color,x,y+.63,seat-.183,.562,.466,.087,.071,-.128);
-          box(paper,x,y+.758,seat-.149,.139,.083,.02,-.128);
-          sign(String(n+1).padStart(2,'0'),x,y+.758,seat-.14,.129,.076,0,cream,navy);
+          // The number plate is upright on the reclined shell so the
+          // entire printed face clears the lower edge of its backing.
+          box(paper,x,y+.758,seat-.151,.162,.099,.028);
+          sign(String(n+1).padStart(2,'0'),x,y+.758,seat-.135,.151,.089,0,cream,navy);
         }
         // The side rail rises with the steps, leaving the row ends at
         // the central stair open and closing the outer drop.
@@ -207,14 +209,25 @@ function spectators(s){
     }
     sign('觀眾席',0,4.043,fascia+.01,3.04,.559,0,green);
   });
-  // Approaching the west sideline, the end blade is legible edge-on
-  // to the seats. On return it points towards the same ground-floor exit.
-  const x=-front-.762,z=end+.51;
-  for(const d of [-1,1])tube(ink,[x+d*1.21,3.477,z],[x+d*1.21,4.31,z],.029);
-  box(dark,x,3.172,z,3.063,.711,.124);
-  sign('↑  觀眾席',x,3.172,z+.068,3.011,.647,0,green);
-  sign('↑  回大廳',x,3.172,z-.068,3.011,.647,pi,green);
-  box(gold,x,2.791,z,3.063,.05,.126);
+  // Separate spectators from the playing surface. The low rail ends
+  // with the seating so the two cross aisles stay open in both directions.
+  box(dark,-rail,.133,0,.106,.234,2*end);
+  box(teal,-rail,.27,0,.117,.054,2*end);
+  for(let i=-5;i<=5;i++){
+    const z=(end-.078)*i/5;
+    box(ink,-rail,.449,z,.069,.548,.073);
+    if(Math.abs(i)===5)box(gold,-rail,.435,z,.109,.413,.106);
+  }
+  box(ink,-rail,.696,0,.071,.052,2*end);
+  box(oak,-rail,.758,0,.109,.081,2*end);
+  // Keep the bottom of the blade above the line of sight to the near
+  // hoop, including the standing eye at the outer end of the last row.
+  const x=-front-.762,z=end+.51,y=3.56;
+  for(const d of [-1,1])tube(ink,[x+d*1.21,y+.345,z],[x+d*1.21,4.31,z],.029);
+  box(dark,x,y,z,3.063,.711,.124);
+  sign('↑  觀眾席',x,y,z+.068,3.011,.647,0,green);
+  sign('↑  回大廳',x,y,z-.068,3.011,.647,pi,green);
+  box(gold,x,y-.381,z,3.063,.05,.126);
 }
 
 function courts(s){
