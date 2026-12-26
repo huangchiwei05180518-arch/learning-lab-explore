@@ -5,6 +5,7 @@ import {Vector3,Box3,Raycaster} from '../../vendor/three.module.js';
 import {build,present} from '../../city/architecture/metro-studio.js';
 import {batchMeshes} from '../../city/world.js';
 import {metroStations,trackX,platformX,metroFloor} from '../../city/metro.js';
+import {lineStrip} from '../../city/architecture/metro-train.js';
 const parts=[];
 for(const _ of build(parts)){}
 const group=batchMeshes(parts);
@@ -44,6 +45,17 @@ for(const stop of metroStations)for(let k=0;k<=10;k++){
       const pass=hits(meshes,[platformX,h,z+d*.611],[1,0,0],trackX-platformX-.151);
       if(k===0)assert.ok(pass.length);
       if(k===10)assert.equal(pass.length,0,'clear path from waiting square through both pairs of doors');
+    }
+    if(k===0||k===10){
+      const eye=new Vector3(trackX,metroFloor+1.76,z);
+      for(const u of [-.49,0,.49])for(const v of [-.49,.49]){
+        const edge=new Vector3(trackX+u*lineStrip.width,lineStrip.y+v*lineStrip.height,
+          z+d*(3.299-lineStrip.inset));
+        const ray=edge.sub(eye),distance=ray.length();
+        const strip=hits(stock,eye.toArray(),ray.normalize().toArray(),distance+.002);
+        assert.ok(strip.length&&Math.abs(strip[0].distance-distance)<.002,
+          'seat, handrail or bezel in front of the M1/M2 line strip');
+      }
     }
     const head=hits(stock,[trackX,2.12,z],[0,0,d],3.77);
     assert.ok(head.length&&head.every(hit=>hit.object.material.transparent),'windshield');

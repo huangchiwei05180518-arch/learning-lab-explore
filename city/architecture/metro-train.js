@@ -23,6 +23,9 @@ function outline(halfWidth,bottom,top,r,z){
   }
   return result;
 }
+// The line strip sits in front of the sill. Both station codes must clear
+// the last pair of seats when looking down the car in either direction.
+export const lineStrip=Object.freeze({width:1.824,height:.206,y:.977,inset:.357});
 function front(s){
   const {box:b,soft,tube:t}=s;
   const pane=outline(1.209,1.139,2.208,.226,.172);
@@ -43,9 +46,10 @@ function front(s){
   for(const [i,p] of pane.entries())s.glassFace(glass,[0,1.672,.172],p,pane[(i+1)%pane.length]);
   b(steel,0,.694,-.146,2.592,.639,.203);
   b(ink,0,1.041,-.133,2.521,.068,.336);
-  soft(blue,0,.866,-.26,2.469,.299,.081,.066);
+  soft(blue,0,.929,-.294,2.192,.321,.109,.055);
   soft(blue,0,2.414,-.237,2.514,.408,.083,.09);
-  s.sign('M1    市中心站      ● ─── ●      校園站    M2',0,.866,-.309,2.363,.225,pi,'#132d47','#ddfff4');
+  const {y,inset,width,height}=lineStrip;
+  s.sign('M1 市中心站   ●──●   校園站 M2',0,y,-inset,width,height,pi,'#132d47','#ddfff4');
   for(const d of sides){
     // Round markers and an outboard wiper at each corner leave the
     // central line of sight open from both passenger and crew cameras.
