@@ -203,13 +203,13 @@ document.addEventListener('click',async event=>{
     }
     return;
   }
-  const button=event.target.closest('[data-passport]');
+  const button=event.target.closest('[data-passport],[data-errand-open]');
   if(!button||openingTool)return;
   openingTool=true;
   button.setAttribute('aria-busy','true');
   try{
     const {openPassport}=await passportModule();
-    openPassport(passportOptions());
+    openPassport(passportOptions(),button.hasAttribute('data-errand-open'));
   }catch(error){
     button.textContent='重試護照';console.warn(error);
   }finally{
@@ -426,6 +426,7 @@ returnToEntry.addEventListener('click',()=>{
 const ribbonPoster='city/ribbon-preview.webp';
 const roomPoster=room=>room?.image==='ribbon'?ribbonPoster:'city/'+(room?.image||'campus')+'.webp';
 function showState(next){
+  if(next.publicRest==='inside'&&state.publicRest!=='inside')window.dispatchEvent(new Event('island-rest'));
   // In compact layouts a portal replaces the short overview with a
   // taller walking frame. Bring the controls into view on entry only.
   const departing=(next.path&&!state.path)||

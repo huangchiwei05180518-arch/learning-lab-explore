@@ -1,4 +1,5 @@
 import {record,session,showLog} from './mission-log.js';
+import {errands} from '../errands.js';
 
 // A bench runs in a panel beside its real instrument. Neither navigation
 // nor time in the world depends on getting an answer right.
@@ -15,6 +16,8 @@ const skin=`
 .kse-guided .kse-row button[aria-pressed=true]{background:#275360;border-color:#84d8d4;color:white}
 .kse-guided .kse-row button[aria-pressed=true]::before{content:'✓ '}
 .ki-station-exp h3{font-size:1.07em;color:white;margin:0}
+.ki-station-exp button.kse-errand{width:100%;padding:5px 8px;line-height:1.3;font-size:13px;text-align:left;min-height:44px;margin-bottom:4px;border:1px dashed #e9c681;background:#24394a;color:#ffe7ac;white-space:normal}
+.ki-station-exp button.kse-errand[data-ready]{background:#adedcd;color:#0a3733;border-style:solid}
 .ki-station-exp p{margin:.4em 0}
 .ki-station-exp .kse-bar,.ki-station-exp .kse-row{display:flex;align-items:center;gap:6px}
 .ki-station-exp .kse-bar{justify-content:space-between;min-height:44px}
@@ -153,6 +156,22 @@ export function bench(root,{id,name,defaults,question,picks,run,read,change,comp
     if(inputsFirst)main.insertBefore(controls,predictions);
   }
   root.append(style,main,log);
+  function showTicket(){
+    if(!docked)return;
+    const ticket=node('button',null,'errand');
+    ticket.type='button';ticket.dataset.errandOpen='';
+    ticket.setAttribute('aria-haspopup','dialog');
+    ticket.setAttribute('aria-live','polite');
+    scroller.prepend(ticket);
+    return errands.listen(order=>{
+      ticket.hidden=order?.job.id!==id;
+      if(ticket.hidden)return;
+      ticket.toggleAttribute('data-ready',order.rest);
+      ticket.textContent=order.rest?'✓ 委託達成　去歇腳 ›':
+        (order.note||'委託')+' · '+order.job.aim+' ›';
+      if(order.rest)scroller.scrollTop=0;
+    });
+  }
   // Linked height is set by the launch desk. Do not accidentally offer a
   // hidden slider, or discard a value when the active variable changes.
   function showField(){
@@ -229,6 +248,7 @@ export function bench(root,{id,name,defaults,question,picks,run,read,change,comp
       correct?'猜中了！':'原先猜「'+picks[test.choice]+'」，結果是「'+picks[answer]+'」。';
     test.verdict={copy:note+why,correct};
     record(test,{setup,summary,verdict:note,snapshot,values:{...values}});
+    if(docked)errands.submit(id,test.choice,correct,{summary,setup});
     photo?.take(test.runs);
     paint();snapshots();
     if(docked)return;
@@ -301,5 +321,9 @@ export function bench(root,{id,name,defaults,question,picks,run,read,change,comp
   }
   return {range,select,notes,chart,controls,extra,history,main,paint,set,values:v,
     onPaint(fn){reflow.push(fn);},
-    start(){paint();snapshots();return stop;}};
+    start(){
+      const release=showTicket();
+      paint();snapshots();
+      return ()=>{release?.();stop();};
+    }};
 }

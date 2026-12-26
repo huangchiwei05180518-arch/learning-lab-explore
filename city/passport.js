@@ -4,6 +4,7 @@ import {actions,stops} from './first-route.js?v=island-streets-1';
 import {challenges} from './challenge-labels.js?v=1';
 import {learned} from './learning-record.js';
 import {recommend} from './review-clock.js';
+import {errands} from './errands.js';
 import {plazaStart,doors,outsideDoor} from './places.js?v=island-streets-1';
 import {spaceCentre,gridHall} from './architecture/sites.js';
 import {stops as portStops} from './architecture/port-plan.js';
@@ -159,7 +160,7 @@ function readClues(){
     .catch(error=>{discovery=null;failed=true;throw error;});
 }
 
-export function openPassport(options){
+export function openPassport(options,fromTicket=false){
   const {engine,state}=options;
   const station=document.querySelector('.station-tour[data-position]');
   const deck=station?.dataset.position.split(',').map(Number);
@@ -178,11 +179,12 @@ export function openPassport(options){
       <button type="button">現在去得到</button><button type="button">分區</button><button type="button">想學清單</button><button type="button" data-pp-diagrams>圖解</button><button type="button" data-pp-discover>發現</button>
     </div>
     <div class="pp-regions" role="group" aria-label="選擇區域" hidden></div>
-    <p class="pp-note" role="status"></p><div class="pp-list"></div>
+    <div class="pp-lead"><p class="pp-note" role="status"></p><button class="pp-invite" type="button" hidden></button></div>
+    <div class="pp-list"></div>
     <footer>剪影代表還沒完成。記號、收藏和複習進度只存於此瀏覽器。</footer>`;
   const q=s=>dialog.querySelector(s);
   const tabs=[...dialog.querySelectorAll('.pp-tabs button')],box=q('.pp-list');
-  let tab=0,area=station?2:state.district==='spaceport'?1:0;
+  let tab=fromTicket?5:0,area=station?2:state.district==='spaceport'?1:0;
   function make(parent,text,fn){
     const button=document.createElement('button');
     button.type='button';button.textContent=text;button.onclick=fn;
@@ -208,6 +210,53 @@ export function openPassport(options){
       make(box,'重試載入線索',discover);
     });
   }
+  const invite=q('.pp-invite');
+  invite.onclick=()=>{tab=5;render();box.querySelector('h3').focus();};
+  function showErrand(){
+    const zone=station?1:0,job=errands.offer(zone),active=errands.active;
+    const goal=concepts.find(g=>g.id===job.id);
+    const here=zone===job.zone&&!transit;
+    const rest=active?.rest;
+    q('footer').hidden=false;
+    q('.pp-note').textContent='自由逛　／　接一件　／　歇腳';
+    const card=document.createElement('section');
+    card.className='pp-ticket';
+    card.dataset.phase=rest?'rest':active?'work':'free';
+    card.dataset.job=job.id;
+    box.append(card);
+    function line(tag,copy){
+      const el=document.createElement(tag);
+      el.textContent=copy;card.append(el);return el;
+    }
+    line('small',rest?'已完成　·　休息站':(job.zone?'站內委託':'島上委託')+'　·　'+goal.source);
+    line('h3',job.title).tabIndex=-1;
+    if(!rest){
+      if(!active)line('p',job.story);
+      line('strong',job.aim+'，並猜對一次。');
+    }
+    if(active?.reading){
+      line('p',active.note);
+      line('blockquote',active.reading.setup+'。'+active.reading.summary+'。');
+    }
+    const done=()=>{
+      errands.finish();
+      dialog.close();
+    };
+    if(rest){
+      line('p','這份紀錄已交回。可以在這裡歇腳，也能到車站前的休息棚收工。下一件等你自己開啟。');
+      make(card,'原地歇腳，繼續逛',done).className='pp-go';
+    }else{
+      if(here){
+        make(card,active?'回到設備':'接下委託',()=>{
+          errands.begin(zone);dialog.close();
+          if(!fromTicket)goToConcept(job.id,options);
+        }).className='pp-go';
+      }else line('p',job.zone?'進入太空站後再回來。':'回島下車後再回來。');
+      if(active)make(card,'先放下，不扣進度',done);
+      else line('p','不計時，隨時可以先放下。關閉網頁就會結束這輪委託。');
+    }
+    make(card,'回護照清單',()=>{tab=0;render();invite.focus();}).className='pp-back';
+  }
   function render(){
     leavePage();
     tabs.forEach((el,i)=>el.setAttribute('aria-pressed',String(tab===i)));
@@ -217,14 +266,20 @@ export function openPassport(options){
       el.setAttribute('aria-pressed',String(area===i));
     });
     q('.pp-regions').hidden=tab!==1;
+    invite.hidden=tab!==0||(transit&&!errands.active);
+    invite.textContent=errands.active?(errands.active.rest?'歇腳收工 ›':'查看委託 ›'):station?'站內委託 ›':'島上委託 ›';
+    invite.toggleAttribute('data-ready',!!errands.active);
     const available=tab||transit?[]:accessible(pose,deck,learned);
     const first=recommend(available,learned);
     const rows=tab?concepts.filter(g=>tab===2?wishes.has(g.id):g.area===area):
       first?[first.goal,...available.filter(g=>g!==first.goal&&!learned(g.id))].slice(0,5):[];
     q('.pp-note').textContent=tab===2?'可隨時按星號取消收藏。':tab===1?'完成操作才會留下記號。':
       transit?'旅程途中可以先收藏，進站或下車後再選目標。':
-      first?'先挑一件。等得越久，越有機會排到前面。':'都已完成，今天沒有待複習的項目。';
+      errands.active?.rest?'委託達成，歇一下吧。':errands.active?'進行中 · '+errands.active.job.title:
+      errands.last?.shelter?'已在站前棚下歇腳。':
+      first?'先挑一件，等得久的會往前排。':'都已完成，今天沒有待複習的項目。';
     box.replaceChildren();box.scrollTop=0;
+    if(tab===5)return showErrand();
     if(tab===4)return discover();
     if(tab===3){
       const entries=diagrams();
@@ -356,6 +411,25 @@ const css=`
 .island-passport .pp-tabs button[aria-pressed=true],.island-passport .pp-go{background:#16594e;color:white;border-color:transparent}
 .island-passport .pp-regions button[aria-pressed=true]{color:#0a483e;background:#d2efe2;border-color:#166454}
 .island-passport .pp-note{margin:0;padding:9px 16px;color:#3b5b53;font-size:13px}
+.island-passport .pp-lead{display:flex;align-items:center;justify-content:space-between}
+.island-passport .pp-lead:has(.pp-invite:not([hidden])){padding-right:10px;margin-bottom:5px}
+.island-passport .pp-lead button{flex:none;min-height:44px;border:0;padding:4px 8px;color:#16594e;background:#e3f0e7}
+.island-passport .pp-lead button[data-ready]{background:#ffe49a;color:#5c3810}
+.island-passport .pp-ticket{background:#e1eee8;border:1px solid #b0c8bf;border-radius:15px;padding:16px;overflow-wrap:anywhere;touch-action:manipulation}
+.island-passport .pp-ticket small{font-size:13px;font-weight:720;letter-spacing:.04em;color:#365e54}
+.island-passport .pp-ticket h3{color:#123c39;font-size:1.4rem;margin:6px 0}
+.island-passport .pp-ticket p{font-size:14px;margin:8px 0;color:#30554f}
+.island-passport .pp-ticket strong{display:block;padding:12px 0;border-top:1px dashed #79a59a}
+.island-passport .pp-ticket blockquote{margin:6px 0 8px;border-left:3px solid #ce913d;padding:7px 12px;background:#fffdf3;font-size:14px}
+.island-passport .pp-ticket button{display:block;width:100%;margin-top:6px}
+.island-passport .pp-ticket .pp-back{background:none;border:0}
+.island-passport .pp-ticket[data-phase=rest]{background:#ffefc8;border-color:#d6bd8d}
+@media(max-width:356px),(max-height:650px){
+ .island-passport .pp-ticket{padding:10px}
+ .island-passport .pp-ticket h3{font-size:1.2rem}
+ .island-passport .pp-ticket strong{padding:6px 0}
+ .island-passport .pp-ticket p{font-size:13px}
+}
 .island-passport .pp-list{padding:0 13px 10px;flex:1;overflow:auto;overscroll-behavior:contain}
 .island-passport .pp-tabs button{flex:1 1 auto}
 .island-passport .pp-seals{background:#f4edd7;padding:9px 12px;border-radius:12px;margin-bottom:8px}
