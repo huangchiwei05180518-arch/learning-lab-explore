@@ -1,0 +1,33 @@
+import assert from 'node:assert/strict';
+import {greenhouse as run,solarDay,spans,start} from '../../city/flight/moon-garden.js';
+
+assert.equal(solarDay,29.5306);
+assert.equal(spans,6);
+assert.deepEqual(run([]).state,start);
+const wet=['reclaim','reclaim','reclaim'];
+const balanced=['store','reclaim','reclaim'];
+const night=['lamp','lamp','heat'];
+const stop=run([...wet,...night]);
+assert.equal(stop.failed,'power');
+assert.equal(stop.state.elapsed,4);
+assert.equal(stop.trace.at(-1).short,1);
+assert.equal(stop.state.leaves,4);
+assert.equal(stop.trace.at(-1).after,stop.trace.at(-1).before);
+const plan=[...balanced,...night];
+assert.ok(!run(plan.slice(0,5)).passed);
+const ok=run(plan);
+assert.ok(ok.passed&&!ok.failed);
+assert.deepEqual(ok.state,{water:0,power:0,leaves:5,elapsed:6});
+assert.ok(run(['reclaim','store','reclaim','heat','lamp','lamp']).passed);
+const dry=run(['store','store','reclaim',...night]);
+assert.equal(dry.failed,'water');
+assert.equal(dry.state.elapsed,5);
+assert.equal(dry.trace.at(-1).short,1);
+const sparse=run([...balanced,'heat','heat','lamp']);
+assert.equal(sparse.failed,'leaves');
+assert.equal(sparse.state.elapsed,6);
+assert.equal(sparse.state.leaves,4);
+assert.ok(!sparse.passed);
+for(const v of [null,Array(3),['lamp'],[...balanced,'store'],[...plan,'heat']])
+  assert.throws(()=>run(v),RangeError);
+console.log('PASS six intervals, one change after unmet demand, no leaf on failed shift, no early credit, exact zero, two solutions and three failure causes.');

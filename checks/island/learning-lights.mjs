@@ -70,6 +70,13 @@ for(const d of landmarks){
     g.computeBoundingBox();
     assert.ok(g.boundingBox.min.y>2.4&&g.boundingBox.max.y<4);
     assert.ok([...positions.array].every(Number.isFinite));
+    const tint=g.attributes.color;
+    assert.ok(tint.normalized&&tint.array instanceof Uint8Array);
+    assert.equal(tint.count,positions.count);
+    // The light yellow centre of the last lens is present at both LODs.
+    assert.ok(tint.getX(tint.count-1)===1&&tint.getY(tint.count-1)>.9);
+    assert.ok(tint.getZ(tint.count-1)>.4&&tint.getZ(tint.count-1)<.5);
+    assert.ok(sceneBytes(rail,true).total<=16*1024);
     const size=sceneBytes(rail);
     peak=Math.max(peak,size.total);
     assert.equal(size.textures,0);

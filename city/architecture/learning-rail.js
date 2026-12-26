@@ -35,9 +35,12 @@ export function entranceRail(d,lod='far',initial=lights.buildings.get(d.id)){
   function quad(color,...points){
     const offset=vertices.length/3;
     tint.set(color);
+    // These are fixed enamels. Both renderers read normalized channels,
+    // so pack linear RGB once per quad and keep positions at full precision.
+    const red=Math.round(tint.r*255),green=Math.round(tint.g*255),blue=Math.round(tint.b*255);
     for(const [r,t,f] of points){
       vertices.push(x+c*r+s*f,y+t,z-s*r+c*f);
-      colors.push(tint.r,tint.g,tint.b);
+      colors.push(red,green,blue);
     }
     index.push(offset,offset+1,offset+2,offset,offset+2,offset+3);
   }
@@ -76,7 +79,7 @@ export function entranceRail(d,lod='far',initial=lights.buildings.get(d.id)){
   const g=new T.BufferGeometry();
   const positions=new T.Float32BufferAttribute(vertices,3);
   g.setAttribute('position',positions);
-  g.setAttribute('color',new T.Float32BufferAttribute(colors,3));
+  g.setAttribute('color',new T.Uint8BufferAttribute(colors,3,true));
   g.setIndex(index);
   const mesh=new T.Mesh(g,enamel);
   mesh.name='passport-'+d.id;

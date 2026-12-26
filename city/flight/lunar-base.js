@@ -1,6 +1,7 @@
 import {complete,learned} from '../learning-record.js';
 import {daylight,initial,run,settings,startPlan,reason} from './lunar-energy.js';
 import {paintSite} from './lunar-relief.js';
+import {gardenDesk} from './moon-greenhouse.js';
 import {stormDesk} from './moon-storm-panel.js';
 import {waterDesk} from './moon-water.js';
 import theme from './lunar-base.css';
@@ -94,7 +95,7 @@ export function createBase(origin,{room,button,group},seals){
   let predicted=null,outcome=null,previous=null,hour=0,replay=0,timer=0,back='';
   // Campaign order is the passport order. A search link is a requested
   // destination, never a prerequisite or evidence of completion.
-  const pages=['map','setup','water','storm'];
+  const pages=['map','setup','water','storm','garden'];
   const unlocked=()=>{
     const missing=seals.findIndex(s=>!learned(s.id));
     return missing<0?seals.length-1:missing;
@@ -103,7 +104,7 @@ export function createBase(origin,{room,button,group},seals){
   const step=n=>[n,seals.length].map(x=>String(x).padStart(2,'0')).join(' / ');
   let page=pages[Math.min(unlocked(),seals.findIndex(s=>s.id===goal))]||'map';
   const stages={};
-  for(const [name,create] of Object.entries({water:waterDesk,storm:stormDesk})){
+  for(const [name,create] of Object.entries({water:waterDesk,storm:stormDesk,garden:gardenDesk})){
     const i=pages.indexOf(name);
     const next=()=>seals[i+1]&&unlocked()>i?action('stage-next',seals[i+1].name+' →'):'';
     stages[name]=create({button,group},seals[i],complete,keep=>draw(name,keep),next);

@@ -135,11 +135,12 @@ export function stormDesk({button,group},seal,done,redraw,next){
           ${editing?group('s-job','第 '+(i+1)+' 班的工作',['soil','send'],plan[at],k=>k==='soil'?'覆一層月壤':'回傳一份紀錄'):''}
           ${previous?`<p class="previous">前次 · 累計 ${previous.total} 格，回傳 ${previous.files} 份。${end?'':'一次只改一班。'}</p>`:
             '<p class="quiet">每班選一件事。月壤是月面上的鬆散碎屑，覆在艙體上能減少部分輻射。</p>'}
+          ${end&&result.passed&&next()?button('s-reset','重排班表'):!current?next():''}
         </div>
       </div>`,
       actions:playing?btn('s-pause','暫停'):
         button('stage-back','回分水')+button('s-info','原理')+
-        (end?button('s-reset','重排')+(result.passed&&next()?button('s-edit','改一班')+next():btn('s-edit','改一班')):
+        (end?(result.passed&&next()?button('s-edit','改一班')+next():button('s-reset','重排')+btn('s-edit','改一班')):
         (previous&&editing?button('s-cancel','取消'):'')+btn('s-play',current?'繼續':'快轉風暴',!ready))};
   }
   return {act,screen,stop};

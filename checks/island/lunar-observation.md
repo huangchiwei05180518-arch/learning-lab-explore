@@ -13,6 +13,8 @@
 
 6. 取得分水章後，在「輻射風暴」安排無人觀察站的五班工作。先試「回傳、覆土、回傳、回傳、回傳」，艙內五次讀值 0、2、3、0、0 合計 5 格。按「改一班」把第一班改為覆土，其他四班保持原樣。讀值降到 0、1、2、0、0，合計 3 格，仍有三份紀錄。完成最後一班且同時符合兩項條件才記下 `moon-storm`。關窗會暫停快轉。
 
+7. 完成輻射風暴後從「月面溫室」照顧菜苗。白天三次全選回收，月夜前兩次都補光，第二個月夜時段就會缺一格電。點第一段改成儲電。後面四個選擇依原順序重算，還剩一格水和一格電。月夜最後一段只保溫即可，五片新葉撐到下次日出才記下 `moon-garden`。缺資源的時段不結算，也不會提前拿到章。可點任一已經走過的時段，只換那次選擇。
+
 ## 實際依據與建模界線
 
 - [100 Lunar Days](https://science.nasa.gov/svs/100-lunar-days-parts-i-and-ii-3/)　平均太陽日約 29.5306 地球日。
@@ -27,6 +29,8 @@
 [NASA 環境控制與生命維持系統](https://www.nasa.gov/reference/environmental-control-and-life-support-systems-eclss/) 說明回收水與電解製氧的關係。水、電與耗用全用虛構格數，獨立於 28 日供電遊戲。每班先補再扣，末值為零仍代表該班足夠。
 
 [NASA 月面太空輻射與防護構想](https://science.nasa.gov/science-research/heliophysics/how-nasa-will-protect-astronauts-from-space-radiation-at-the-moon/) 提到高能粒子和月壤覆蓋的構想。風暴班表的預報、格數和削減效果都為教學設定。每班讀值為艙外格數減去前面已完成的層數，最低為零。累計最多 4 格，回傳至少 3 份。格數不代表安全判斷、劑量或覆蓋厚度。
+
+[NASA 太空站植物生長艙](https://www.nasa.gov/exploration-research-and-technology/growing-plants-in-space/) 說明光照、養分、溫度和回收水等控制。[月壤樣本研究](https://www.nasa.gov/humans-in-space/scientists-grow-plants-in-lunar-soil/) 是在地球上進行。遊戲用密閉溫室示意，日出到下次日出平均 29.5306 地球日，晝夜各三段，每段顯示累計時間。水、電、保溫與新葉全是抽象遊戲格數。重點是資源分配，沒有推估真實栽培效果。全五關同一個延遲載入模組，完成才留下各自的印章。
 
 28 地球日的三條光照序列、電池容量、負載和每片板 0.5 kW 都是遊戲參數。未使用真實基地坐標。只計觀察儀，無真人安全判定。
 
@@ -44,6 +48,9 @@ node checks/island/flight-assets.mjs --check
 node checks/island/lunar-energy.mjs
 node checks/island/moon-reserves.mjs
 node checks/island/moon-storm.mjs
+node checks/island/moon-garden.mjs
+python checks/island/moon_garden.py --out /tmp/greenhouse --width 390
+python checks/island/challenge_search.py /tmp/garden-search --kind garden --width 390 --links
 python checks/island/moon_storm.py --out /tmp/moon-storm --width 390
 python checks/island/challenge_search.py /tmp/storm-search --kind storm --width 390 --links
 python checks/island/moon_water.py --out /tmp/moon-water --width 390

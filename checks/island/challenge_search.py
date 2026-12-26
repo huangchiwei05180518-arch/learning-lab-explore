@@ -11,6 +11,10 @@ from campus import press, save
 
 # These literals are the expected public labels, independent of the index.
 SETS={
+    'garden':('spaceport',[
+        ('moon-garden','月面溫室'),
+        ('moon-garden','✓ 月球生存 · 月面溫室'),
+    ]),
     'storm':('spaceport',[
         ('moon-storm','輻射風暴'),
         ('moon-storm','✓ 月球生存 · 輻射風暴'),

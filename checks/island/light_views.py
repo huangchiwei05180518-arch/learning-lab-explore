@@ -98,7 +98,8 @@ def comparison(b,url,a,w,site):
             # A second same-origin tab exercises the native storage event.
             ids=p.evaluate("""async()=>{const {lights}=await import('./city/learning-lights.js?v=1');
               return lights.circuits.flatMap(c=>c.tasks.map(t=>t[0]));}""")
-            assert len(set(ids))==20
+            badges=p.evaluate("""async()=>(await import('./city/challenge-labels.js?v=1')).challenges.map(g=>g.id)""")
+            assert len(set(ids))==len(ids)==15+len(badges) and set(badges)<=set(ids)
             tab=p.context.new_page()
             tab.goto(urljoin(url,'city/lab-card.webp'))
             p.bring_to_front()
