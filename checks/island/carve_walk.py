@@ -20,9 +20,25 @@ def check(v):
             const el=document.querySelector('.island-game');
             return el&&el.getAttribute('data-'+attr)===v;
           }""",arg=[attr,str(value)],timeout=18000)
+    def contrast(name):
+        values=g(GAME).evaluate("""el=>{
+           function luminance(css){
+             const [r,g,b]=css.match(/[0-9.]+/g).slice(0,3).map(s=>Number(s)/255)
+                .map(c=>c<=.04045?c/12.92:((c+.055)/1.055)**2.4);
+             return .2126*r+.7152*g+.0722*b;
+           }
+           return Array.from(el.querySelectorAll('button')).filter(b=>b.clientWidth>0).map(b=>{
+             const c=getComputedStyle(b),x=luminance(c.color),y=luminance(c.backgroundColor);
+             return {key:b.innerText,color:c.color,fill:c.backgroundColor,
+                     ratio:(Math.max(x,y)+.05)/(Math.min(x,y)+.05)};
+           });
+        }""")
+        v.data.setdefault('contrast',{})[name]=values
+        assert values and min(x['ratio'] for x in values)>=4.5,(name,values)
     def note(name):
         visible_controls(p)
         if g(GAME).count():
+            contrast(name)
             assert g(GAME).evaluate("""el=>Array.from(el.querySelectorAll('button')).every(b=>{
                 const r=b.getBoundingClientRect();
                 if(!r.width)return true;
@@ -99,7 +115,7 @@ def check(v):
     if v.touch:press(p,KICK)
     else:g(KICK).click()
     wait('kicking')
-    wait('gate',1);aim(1);v.shot('gate')
+    wait('gate',1);aim(1);contrast('gate');v.shot('gate')
     wait('gate',2);aim(-1);v.shot('turn')
     wait('gate',3);note('coast')
     assert not stamp()
@@ -107,7 +123,7 @@ def check(v):
     if v.touch:touch('Start',bx,by)
     else:p.keyboard.down('ArrowDown')
     wait('braking')
-    v.shot('brake')
+    contrast('brake');v.shot('brake')
     wait('phase','done')
     if v.touch:touch('End',bx,by)
     else:p.keyboard.up('ArrowDown')

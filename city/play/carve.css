@@ -22,12 +22,17 @@
 .sk-hint strong{display:block;line-height:1.35;color:var(--ice)}
 .sk-hint small{display:block;margin-top:3px;font-size:14px;line-height:1.45}
 .sk-controls{width:100%;max-width:560px;gap:20px}
-.sk-track :is([data-brake],[data-push],[data-again]){
+.sk-track button:is([data-brake],[data-push],[data-again]){
   border-radius:16px;min-height:54px;min-width:78px;box-shadow:inset 0 -4px #082b4130,0 2px 6px #03263c5c;
   background:var(--sun);color:var(--navy);font-size:18px;font-weight:800;
 }
-.sk-track [data-again]{min-height:46px;padding-inline:28px}
-.sk-track [data-brake]{background:#ffb598}
+.sk-track button[data-again]{min-height:46px;padding-inline:28px}
+.sk-track button[data-brake]{background:#ffb598}
+/* Match the shared hover specificity even on touch browsers that
+   keep a hover target after turning the device. */
+@media(hover:hover){
+  .sk-track button:is([data-brake],[data-push],[data-again]):hover{filter:brightness(1.07)}
+}
 .island-game[data-brake-zone] .sk-hint strong{color:var(--sun)}
 .island-game[data-brake-zone] [data-brake]{background:var(--ice);outline:3px solid #fff}
 .island-game[data-braking] [data-brake],.island-game[data-kicking] [data-push]{
@@ -52,7 +57,7 @@
   .sk-readout{gap:4px;padding-inline:8px}
   .sk-readout span{padding-left:5px}
   .sk-controls{gap:16px}
-  .sk-controls button{min-width:72px}
+  .sk-controls button:is([data-push],[data-brake]){min-width:72px}
 }
 @container (width >= 546px) and (height < 400px){
   .sk-top{top:5px}
