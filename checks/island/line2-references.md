@@ -115,3 +115,9 @@
 |[洛杉磯電影學院博物館設計團隊 RPBW](https://www.rpbw.com/project/academy-museum-of-motion-pictures)|保留銀色曲頂、跨廊與售票廳的連接。修高拱飾，使上方指示牌不受遮擋。|
 
 器皿與織品為島上原創商品造型。實心櫃檯落在不透光支座，行走區另有可透視樓板。二樓通道沿用原樓梯及電梯，沒有額外新增遊戲或商品交易。
+
+## 24　島嶼車站 · island-station
+
+[鹿特丹中央車站設計團隊 Benthem Crouwel Architects](https://www.benthemcrouwel.com/projects/rotterdam-central-station) 說明兩側街區的反差、金屬屋頂指向市中心、木材和玻璃入口，以及與站前廣場銜接的三角輪廓。
+
+島上重畫偏向接駁站的非對稱折頂。銀灰金屬分縫、木質簷底、銅色燈帶與前庭的玻璃山牆在同一屋面下。月台一面較低，天窗橫跨站廳。保留原站名、站鐘、黃線、售票和驗票設備。本島車站與列車尺寸、可走範圍及轉乘路線是教學場景自訂值。

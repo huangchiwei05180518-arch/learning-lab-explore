@@ -1,17 +1,18 @@
 // The broad side faces the station square, the low side meets the train.
-// A longer eastern peak points to the junction with the shuttle footpath.
+// A tall glazed gable and a timber soffit open onto the square.
 import {shell} from './shell.js';
-import {canopyHeight as high,canopyEdge as edge,canopyFeet,platformPosts} from '../island-station.js';
+import {canopyHeight as high,canopyEdge as edge,canopyFeet,platformPosts,ridgeX} from '../island-station.js';
 
 const pale=0xf9f3de,oak=0xe7a65c,cedar=0xae5a31,steel=0x254352,teal=0x11696c,
-  top=0x32818a,copper=0xcb6f3a,gold=0xffbc44,light=0xffecb9;
+  copper=0xcb6f3a,gold=0xffbc44,light=0xffecb9;
 const rear=-3.632,wall=9.17;
 const point=(x,z,h=0)=>[x,high(x,z)+h,z];
 const grid=i=>(i-22)*.47;
 const rim=(s,a,b,close)=>{
   const p=h=>point(a,edge(a),h),q=h=>point(b,edge(b),h);
-  s.face(pale,p(-.148),q(-.148),q(.204),p(.204));
-  s.face(steel,p(-.302),q(-.302),q(-.148),p(-.148));
+  s.face(0xaabfcd,p(-.102),q(-.102),q(.232),p(.232));
+  s.face(0xe7f3f5,p(-.196),q(-.196),q(-.102),p(-.102));
+  s.face(steel,p(-.302),q(-.302),q(-.196),p(-.196));
   s.face(gold,p(-.381),q(-.381),q(-.302),p(-.302));
   if(close)s.lit(()=>s.tube(light,p(-.361),q(-.361),.065,.065,5));
 };
@@ -33,12 +34,12 @@ export function stationVault(s,close){
           s.face(steel,e(-.197),f(-.197),f(.207),e(.207));
         }
       }else{
-        s.face(i%(close?4:8)===0?teal:top,p(.202),q(.202),v(.202),u(.202));
+        s.face(i%(close?4:8)===0?0x94a9b7:0xc2cfd4,p(.202),q(.202),v(.202),u(.202));
         if(close||j===l.length-1)
-          s.face(i%(close?4:8)===0?0xd98a49:0xf6bd7e,p(-.175),u(-.175),v(-.175),q(-.175));
+          s.face(i%(close?4:8)===0?0xc37338:0xf4b271,p(-.175),u(-.175),v(-.175),q(-.175));
       }
       if(close){
-        if(i%2===0)s.tube(0x9dc2bf,p(.231),q(.231),.047,.047,4);
+        if(i%2===0)s.tube(0x798f9f,p(.224),q(.224),.037,.037,4);
         if(i%2===0||j===l.length-1)s.tube(glass?steel:cedar,p(-.216),q(-.216),.068,.068,5);
         if(i%6===1&&j!==3)s.tube(light,p(-.188),q(-.188),.024,.024,4);
       }
@@ -58,8 +59,33 @@ export function stationVault(s,close){
       pane(close?0x6ba8b7:0x296574,[l,3.238,z],[r,3.238,z],point(r,z,-.15),point(l,z,-.15));
       if(close){
         if(!(i%2))s.tube(steel,[start,3.221,z],point(start,z,-.173),.066,.066,5);
-        s.tube(teal,point(start,z,-.3),point(end,z,-.3),.152,.152,5);
+        s.tube(steel,point(start,z,-.291),point(end,z,-.291),.109,.109,5);
       }
+    }
+  }
+  // A thin folded metal cap protects the ridge. The only interruption
+  // is the daylight strip. Flat vertical ribs carry the glazed gable.
+  for(const [a,b] of close?[[rear,-.715],[1.636,edge(ridgeX)]]:[[rear,edge(ridgeX)]]){
+    s.tube(0x6b7c90,point(ridgeX,a,.225),point(ridgeX,b,.225),.094,.094,4);
+  }
+  const gable=3.593;
+  for(const [a,b] of [[-9.13,-4.7],[-4.7,0],[0,ridgeX],[ridgeX,5.64],[5.64,9.13]]){
+    const u=(a+b)/2;
+    s.tube(steel,[a,3.349,gable],point(u,gable,-.359),.074,.047,5);
+    s.tube(steel,[b,3.349,gable],point(u,gable,-.359),.074,.047,5);
+    if(close){
+      const h=high(u,gable);
+      s.tube(0xffcf88,[u,h-.541,gable+.068],[u,h-.541,gable+.165],.143,.105,8);
+      s.tube(0xd79c63,[a,3.443,gable+.046],[b,3.443,gable+.046],.064,.064,5);
+    }
+  }
+  if(close){
+    // Subdivide the two soffits at the crease. Timber outriggers converge
+    // on the cantilever, with inlaid light strips between adjacent rafters.
+    for(const u of [-8.46,-5.64,-2.82,0,ridgeX,5.64,8.46]){
+      const x=u+(ridgeX-u)*.31;
+      s.tube(0x824324,point(u,3.54,-.312),point(x,edge(x)-.101,-.321),.125,.054,6);
+      s.lit(()=>s.tube(0xffe9ac,point(u,3.54,-.413),point(x,edge(x)-.101,-.36),.049,.038,5));
     }
   }
   // The high windows end at the hall corners, under the overhang.
