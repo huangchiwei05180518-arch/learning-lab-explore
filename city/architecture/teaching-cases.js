@@ -153,6 +153,12 @@ function section(s,e,t,item){
   pane(x,3.949,z,.907,d,0,0xb6e6ec,pi/2);
   box(t.metal,x,3.919,item.at+.036,.894,.084,.073);
   for(const v of lights){
+    if(!e.grid){
+      const u=x-side*1.381;
+      box(steel,u,3.437,v,.871,.087,.698);
+      for(let i=-3;i<=3;i++)box(zinc,u,3.374,v+.091*i,.809,.043,.054);
+      box(t.trim,u,.124,v,.071,.013,.286);
+    }
     const u=x+side*.565;
     box(steel,u,3.494,v,.065,.591,.083);
     box(t.dark,u,3.172,v,1.375,.102,.261);
@@ -216,7 +222,7 @@ function specimen(s,{model,size:[w,d,h],parts}){
     for(let k=-1;k<=1;k++)stem(.323+k*.051,-.031+k*.216,.189,.054);
   }else throw Error('Exhibit needs model or parts');
 }
-function cabinet(s,e,t,item){
+function cabinet(s,e,t,item,render){
   const {box,sign,group}=s,{work,width,x,z}=item;
   const d=work.size[1],yaw=-e.side*pi/2;
   group(x,0,z,yaw,()=>{
@@ -225,14 +231,14 @@ function cabinet(s,e,t,item){
     box(t.wall,0,.721,0,width+.182,.116,d+.172);
     box(wood,0,.804,0,width+.077,.052,d+.103);
     sign(work.name,0,.431,d/2+.031,1.407,.33,0,t.ink);
-    group(0,.83,0,0,()=>specimen(s,work));
+    group(0,.83,0,0,()=>work.parts?specimen(s,work):render(s,work));
     const label=Math.min(width,2.245);
     for(const a of [-1,1])box(steel,a*label*.387,1.838,-d/2-.026,.047,2.116,.074);
     box(t.dark,0,item.plate[1],-d/2,label,.389,.127);
     sign(work.name,0,item.plate[1],(x-item.plate[0])*e.side,label-.028,.353,0,t.ink);
   });
 }
-export function* buildTeachingWing(list,site){
+export function* buildTeachingWing(list,site,render=specimen){
   const e=site.extension;
   if(!e)return;
   const t=e.grid?grass:clean;
@@ -254,7 +260,7 @@ export function* buildTeachingWing(list,site){
   s.finish();yield;
   for(const item of e.items){
     const bay=studio(list,0,0,0,47);
-    section(bay,e,t,item);cabinet(bay,e,t,item);
+    section(bay,e,t,item);cabinet(bay,e,t,item,render);
     bay.finish();yield;
   }
 }

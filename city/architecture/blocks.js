@@ -1,3 +1,4 @@
+import {cleanProfile} from './wafer-forms.js';
 import {greenSlope,teachingSilhouette} from './slope-forms.js';
 import {roomAsset} from './interior-plan.js';
 import {marketSilhouette,clinicSilhouette} from './garden-forms.js';
@@ -68,7 +69,7 @@ function gallerySilhouette(b,site,accent){
     b.ball(0xffde74,m,3.335,f-.319,.269,.269,.181);
     greenSlope(b,site);
   }
-  else b.rod(0x99cbcf,m,3.344,f-.32,.61,.08,.61,Math.PI/2);
+  else cleanProfile(b,site);
 }
 function stationSilhouette(b){
   const {railX:x,stopZ:z,sportsPlatform:[,,lo,hi],bend,radius,track}=stationSite;

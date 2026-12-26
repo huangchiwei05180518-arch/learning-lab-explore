@@ -1,3 +1,5 @@
+import {cleanCaps} from './wafer-forms.js';
+import {waferEquipment,waferWorks} from './wafer-collection.js';
 import {slopeCaps} from './slope-forms.js';
 import {gridWorks,gridEquipment,facultyDesk} from './power-collection.js';
 import {teachingWing,teachingPlan,workshopBack} from './teaching-wing.js';
@@ -257,14 +259,15 @@ export const farm=defineSite({
 function gallery(id,place,x,radius,door,position){
   const grid=id==='grid',front=45.4,l=x-radius,r=x+radius;
   // Fit the end to the last apparatus including body and masonry.
-  const back=grid?workshopBack([...Object.values(gridEquipment),facultyDesk],.713):50.73;
-  const extension=teachingWing(id,grid?gridWorks:[],back);
+  const back=grid?workshopBack([...Object.values(gridEquipment),facultyDesk],.713):
+    workshopBack(Object.values(waferEquipment),.71);
+  const extension=teachingWing(id,grid?gridWorks:waferWorks,back);
   const extra=teachingPlan([l,r,front,back],extension);
   return defineSite({id,parent:frontage,origin:[x,front],position,heading:0,scale:1,
     ...extra,footprint:[l,r,front,back],approach:[l,r,42.83,back],
     enclosure:[l+.18,r-.18,front+.106,back-.18],
-    front,back,door:[x-door,x+door],roof:grid?6.916:3.956,
-    roofs:grid?slopeCaps(l,r,front,back):[],
+    front,back,door:[x-door,x+door],roof:grid?6.916:5.721,
+    roofs:grid?slopeCaps(l,r,front,back):cleanCaps(l,r,front,back),
     openings:[[l+.15,.88,front-.086,r-.15,2.655,front+.102],
       [x-door,0,front-.281,x+door,2.611,front+.102],...(extension?[extra.rearOpening]:[])],
     entrances:{[place]:[x,43.173,Math.PI,.147]}
