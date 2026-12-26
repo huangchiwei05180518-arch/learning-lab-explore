@@ -1,13 +1,41 @@
 """Sample both sides of each doorway using the live controls and resume pose."""
-from io import BytesIO
 from math import pi
 import os
 from PIL import Image
+from landmarks import check_scene
+from frame_samples import PROBE, collect
 from browser import pose,settle
 from campus import press
 from crossings import transitions
 from visit_receipt import test_visit
 from window_route import capture,enter,face
+
+def sample(v,name):
+    v.shot(name)
+    stats=check_scene(v.page,v.dest/(name+'.png'))
+    v.data.setdefault('samples',[]).append(dict(name=name,**stats))
+
+def check_lettering(v,room):
+    # At the first outward view, both exit names should be legible in
+    # full. A whole-frame contrast check alone misses faded lettering.
+    if v.w not in (390,1280):return
+    with Image.open(v.dest/(room+'-facing-out.png')) as image:
+        mono=image.convert('L')
+        l,r=round(.256*v.w),round(.744*v.w)
+        y=174 if v.touch else 142
+        lines=mono.crop((l,y-50,r,y+50))
+        bright=sum(lines.histogram()[191:])
+        v.data.setdefault('lettering',{})[room]=bright
+        assert bright>v.w*1.5,(room,v.w,bright)
+
+def step(v,back=False):
+    p=v.page
+    if v.touch:press(p,'.pad [data-key="'+('down' if back else 'up')+'"]')
+    else:
+        p.locator('#world').focus()
+        p.keyboard.press('s' if back else 'w')
+    settle(p)
+    return pose(p)
 
 def steps(v,room,heading,outward):
     p=v.page
@@ -19,29 +47,25 @@ def steps(v,room,heading,outward):
         return s['z']+(z0 if s['room'] else 0)
     name=room+('-out' if outward else '-in')
     path=v.data.setdefault('paths',{})[name]=[]
+    p.evaluate('leg=>window.sampleLeg=leg',name)
     before=pose(p)
     path.append(dict(raw=before,street=street_z(before)))
-    for i in range(12):
-        if v.touch:press(p,'.pad [data-key="up"]')
-        else:
-            p.locator('#world').focus()
-            p.keyboard.press('w')
-        settle(p)
-        current=pose(p)
-        step=(street_z(current)-street_z(before))*(1 if outward else -1)
-        path.append(dict(raw=current,street=street_z(current),step=step))
-        assert abs(current['x']-before['x'])<.03 and 0<step<=.56,path[-2:]
+    for i in range(23):
+        current=step(v)
+        dz=(street_z(current)-street_z(before))*(1 if outward else -1)
+        path.append(dict(raw=current,street=street_z(current),step=dz))
+        assert abs(current['x']-before['x'])<.03 and 0<dz<=.56,path[-2:]
+        assert abs(current['yaw']-before['yaw'])<.01 and current['pitch']==before['pitch']
+        distance=(street_z(current)-z0)*(1 if outward else -1)
+        if -1.12<=distance<=1.12 or not outward and -3.9<distance<-2.2:
+            sample(v,name+'-'+str(i+1))
         if before['room']!=current['room']:
             assert (before['room'],current['room'])==((room,'') if outward else ('',room))
             if room=='museum' and not outward:
                 assert '往前走近' in p.locator('#walking-cue').inner_text()
                 assert p.locator('#walk-next').is_hidden()
-            image=p.screenshot(path=v.dest/(name+'-sill.png'),scale='css')
-            w,h=p.viewport_size['width'],p.viewport_size['height']
-            center=Image.open(BytesIO(image)).crop((w//8,h//3,7*w//8,2*h//3)).convert('L')
-            lo,hi=center.getextrema()
-            assert hi>55 and hi-lo>30,(name,lo,hi)
-        if (street_z(current)-z0)*(1 if outward else -1)>(1.2 if outward else 1.5):break
+            sample(v,name+'-sill')
+        if distance>(4.6 if outward else 1.5):break
         before=current
     assert current['room']==('' if outward else room)
     print(v.w,name,len(path)-1,round(max(e.get('step',0) for e in path),3),flush=True)
@@ -66,13 +90,22 @@ def check(v):
             settle(p)
             assert 0<back['z']-before['z']<=.56
             assert abs(pose(p)['z']-before['z'])<.04
+        p.evaluate(PROBE)
         face(p,pi)
         capture(v,room+'-facing-out')
+        check_lettering(v,room)
+        # A full reading distance and two closer samples of the same inlay.
+        for i in range(4):
+            step(v,back=True)
+            if i in (1,3):capture(v,room+'-read-'+str(i+1))
         steps(v,room,pi,True)
         face(p,0)
         assert capture(v,room+'-street')['near']==[room]
         steps(v,room,0,False)
         capture(v,room+'-back')
+        frames=v.data.setdefault('frames',{})[room]=collect(p)
+        for leg in (room+'-out',room+'-in'):
+            assert sum(row[0]==leg for row in frames)>=3
         p.locator('#near-action').wait_for(timeout=3500)
         press(p,'#near-action')
         museum=room=='museum'

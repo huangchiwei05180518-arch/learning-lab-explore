@@ -461,9 +461,14 @@ export function createBlocks({scene,software,equipment,refresh,measure=()=>0,con
       rec.model.visible=visible;
       if(visible&&rec.lod==='near'){
         const {x,z}=block.site?.locate(place)??place;
+        const outsideFire=block.site===fire&&(place.flying||!fire.within(place.x,place.z,fire.enclosure));
         const room=block.id==='mall'&&!place.flying&&place.elevation===0&&z>32.73&&z<36.99
           ?mallRooms.find(r=>x>=r.left&&x<=r.right):null;
         for(const mesh of rec.model.children){
+          // The open bays expose desk and locker lettering from the street.
+          // In silhouette mode restore those instructions once inside.
+          if(block.site===fire&&mesh.userData.architecture==='signs'&&!mesh.userData.streetSign)
+            mesh.layers.set(outsideFire?signLayer:0);
           if(mesh.userData.roofPanel)mesh.visible=!inspection?.cutaway;
           // Two shops along the same side of a corridor cannot see
           // each other's fittings through their common rear wall.

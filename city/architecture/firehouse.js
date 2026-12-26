@@ -107,7 +107,7 @@ function education(s){
 
 function lookout(s){
   const {box,tube,group}=s;
-  group(-2.56,3.71,-2.034,0,()=>{
+  group(fire.tower.watchX-fire.origin[0],3.71,fire.tower.watchZ-fire.origin[1],0,()=>{
     box(0xb34234,0,1.21,0,1.491,2.42,1.511);
     for(const a of [-1,1]){
       box(brick,a*.744,1.1,0,.056,2.184,1.563);
@@ -121,8 +121,8 @@ function lookout(s){
     }
     box(steel,0,3.469,0,2.066,.181,2.066);
     box(cream,0,3.591,0,1.841,.096,1.841);
-    tube(steel,[0,3.596,0],[0,4.421,0],.036,.021);
-    tube(0xff4f40,[0,4.41,0],[0,4.527,0],.052);
+    tube(steel,[.731,3.596,.813],[.731,4.421,.813],.036,.021);
+    tube(0xff4f40,[.731,4.41,.813],[.731,4.527,.813],.052);
   });
 }
 
@@ -164,8 +164,8 @@ function envelope(s){
   box(steel,0,3.789,0,7.811,.154,6.768);
   box(0x677277,.461,3.876,-.084,5.531,.033,5.501);
   for(const z of [-1.8,-.94,-.08,.78,1.64]){
-    box(0x364d60,1.488,4.001,z,2.519,.064,.809,.19);
-    box(alloy,1.488,4.088,z-.385,2.53,.037,.039);
+    box(0x364d60,-1.738,4.001,z,2.519,.064,.809,.19);
+    box(alloy,-1.738,4.088,z-.385,2.53,.037,.039);
   }
   // Entrance and flame crest.
   s.part({streetSign:true},()=>{

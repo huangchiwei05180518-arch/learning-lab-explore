@@ -118,7 +118,7 @@ assert.equal(mallRoomAt(...mall.world(-2,34)),'cinema');
 assert.equal(canWalk(...mall.world(...bookDesk.position)),false);
 assert.equal(canWalk(...fire.world(-24,37.58)),true);
 assert.equal(canWalk(...fire.world(-22.17,37.6)),false);
-assert.equal(fire.roofAt(...fire.world(-32,30)),10.83);
+assert.equal(fire.roofAt(...fire.world(-32,30)),fire.tower.head+1.91);
 
 function advance(x,z,y,tx,tz){
   const court=sportsAdvance(x,z,y,tx,tz);

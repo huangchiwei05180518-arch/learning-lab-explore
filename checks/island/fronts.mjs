@@ -62,6 +62,7 @@ function windows(model,site){
 const pt=new Vector3();
 for(const id of ['fire','civic','mall']){
   const b=blocks.find(b=>b.id===id),site=b.site;
+  let distantTop;
   for(const high of [false,true]){
     const list=[];
     if(high){
@@ -92,6 +93,16 @@ for(const id of ['fire','civic','mall']){
     for(const [limit,r] of problems)console.log('exceeds',limit,r.map(n=>+n.toFixed(3)));
     if(problems.size)process.exitCode=1;
     assert.ok(count>0);
+    if(id==='fire'){
+      assert.ok(top>site.tower.head+1,'the drying tower must be visible from both sides of the seam');
+      if(!high)distantTop=top;
+      else assert.ok(Math.abs(top-distantTop)<.02,'the skyline moved at handover');
+      const {foot,top:end}=site.ladder;
+      for(const t of [0,.5,1]){
+        const [x,y,z]=foot.map((n,i)=>n+(end[i]-n)*t);
+        assert.ok(site.roofAt(...site.world(x,z))>y+.91,'flight clearance below the practice ladder rail');
+      }
+    }
     if(high)windows(model,site);
     disposeBlock(model);
   }

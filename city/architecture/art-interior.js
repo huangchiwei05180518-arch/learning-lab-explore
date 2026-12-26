@@ -122,7 +122,7 @@ function theatre(s){
   // Leave the street visible behind the lintel. Park both leaves against
   // the returns so a walker never crosses a pane or decorative backing.
   b(brass,0,2.617,.351,3.201,.522,.189);
-  s.sign('出口  ·  中央廣場',0,2.617,.246,3.093,.452,Math.PI,'#633249');
+  s.exitInlay(2.584,.246,3.093,brass,0x693751,'#562a42');
   for(const d of sides){
     b(ink,d*1.641,1.266,.012,.116,2.371,.092);
     b(brass,d*1.602,1.227,-.092,.041,2.251,.042);

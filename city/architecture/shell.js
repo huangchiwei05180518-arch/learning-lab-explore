@@ -223,6 +223,15 @@ export function shell(list,x=0,y=0,z=0){
       }
       geometry.computeBoundingSphere();
       const mesh=new T.Mesh(geometry,name==='signs'?image.material:name==='glass'?glazing:name==='light'?spill:solid);
+      if(behavior?.lintel&&name==='signs'){
+        // Own just the opacity uniform. The texture, sampler and sRGB
+        // decoding still belong to the same small atlas as the other signs.
+        const ink=mesh.material.clone();
+        ink.onBeforeCompile=mesh.material.onBeforeCompile;
+        ink.transparent=true;
+        ink.depthWrite=false;
+        mesh.material=ink;
+      }
       mesh.userData.architecture=name;
       if(name==='light')mesh.layers.set(lightLayer);
       if(behavior)Object.assign(mesh.userData,behavior);

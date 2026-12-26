@@ -66,7 +66,6 @@ function garage(s){
         box(paper,x,3.453,z,1.547,.027,.321);
       }
     }
-    for(const a of [-1,1])for(let i=0;i<3;i++)box(amber,x+a*.776,.124,37.828+i*.321,.331,.017,.096,0,-a*.44);
     sign(bayLabel(u),x,2.965,37.414,w-.284,.354,Math.PI,'#5a3535');
     box(0xe9e2cf,l-.061,1.393,37.802,.117,.31,.057);
     tube(aqua,[l-.061,1.467,37.818],[l-.061,1.467,37.844],.039);
@@ -77,7 +76,7 @@ function garage(s){
   box(amber,-28.192,.118,30.938,.058,.014,1.588);
   const [x,z]=localHydrant;
   tube(0x357985,[x,.276,z+.09],[x,.276,z+.196],.066);
-  sign('消防栓',x,.678,z+.157,.485,.152,0,'#8c292c');
+  part({streetSign:true},()=>sign('消防栓',x,.678,z+.157,.485,.152,0,'#8c292c'));
 }
 
 // One open preparation room, divided by workbenches, not by invisible gates.
@@ -183,8 +182,7 @@ function training(s){
     box(amber,-32.066,h,31.698,4.343,.136,.17);
     for(const x of [-34.179,-29.999])box(red,x,h,30.468,.163,.149,2.681);
   }
-  box(iron,-32.068,10.221,30.471,4.633,.261,2.941);
-  box(pale,-32.061,10.406,30.471,4.431,.119,2.797);
+  // The upper hoist and balconies are shared with the distant profile.
   s.part({streetSign:true},()=>{
     sign('訓練塔',-32.132,9.779,31.806,2.534,.639,0,'#9a3429');
   });

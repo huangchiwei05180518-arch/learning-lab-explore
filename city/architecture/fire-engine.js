@@ -177,6 +177,11 @@ export function fireEngine(unit){
     wheels.push({x:.822*a,y:.326,z,radius:.326,steers:z>0,draw:wheel(a)});
   }
   const rig=vehicleRig(unit.id,unit.scale,poseOf(unit),s=>chassis(s,unit),wheels);
+  // The silhouette study hides vehicle text as well as the bay plates.
+  // Keep the labels attached to the moving cab in normal visits.
+  rig.root.traverse(m=>{
+    if(m.userData.architecture==='signs')m.userData.streetSign=true;
+  });
   if(unit.id==='water'){
     rig.ports=Object.fromEntries(Object.entries(pumpPorts).map(([name,point])=>[name,rig.mount(name,...point)]));
   }

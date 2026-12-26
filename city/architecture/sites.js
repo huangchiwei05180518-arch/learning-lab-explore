@@ -121,16 +121,29 @@ const cap=({x,z},r,y)=>[x-r,x+r,z-r,z+r,y];
 // Geometry and view-culling use the very same rear openings.
 export const fireLight=[-27.44,2.35,29.16,-20.615,3.15,29.36];
 export const civicLight=[-41.074,2.58,28.36,-38.435,3.227,28.6];
+const drillTower={x:-32.068,z:30.471,platform:15.336,head:18.162,watchX:-22.064,watchZ:32.466};
+// Use the same bearings for the truss and the flight envelope. Each
+// slice covers its higher end, both handrails and the player's clearance.
+const ladderTop=[drillTower.x+.189,drillTower.platform+.05,drillTower.z+2.056];
+const ladderFoot=[drillTower.watchX-.394,7.451,drillTower.watchZ];
+const ladderSpan=ladderFoot[0]-ladderTop[0];
+const ladderRoofs=Array.from({length:5},(_,i)=>[
+  ladderTop[0]+ladderSpan*i/5-.22,ladderTop[0]+ladderSpan*(i+1)/5+.22,
+  Math.min(ladderTop[2],ladderFoot[2])-.7,Math.max(ladderTop[2],ladderFoot[2])+.7,
+  ladderTop[1]+(ladderFoot[1]-ladderTop[1])*i/5+1.34]);
 export const fire=defineSite({
   id:'fire',parent:frontage,origin:[-24,34.5],position:[-24,34.5],heading:0,scale:1,
   footprint:[-34.36,-20.3,29.16,37.7],approach:[-34.36,-20.3,29.16,44.84],
   enclosure:[-34.115,-20.545,29.405,37.455],front:37.47,
   openings:[[-34.4,0,37.37,-20.25,3.5,37.91],[-20.63,2.43,31.32,-20.22,3.19,37.7],
     fireLight],
-  eaves:[-34.82,-19.91,28.87,39.02],roof:4.54,
-  roofs:[[-34.78,-29.66,28.86,32.09,10.83],[-35.009,-26.792,28.86,39.07,8.49],
-    [-27.61,-25.274,28.89,33.814,8.513],[-25.274,-19.91,34.9,38.856,5.581]],
-  entrances:{'fire-station':[-27.448,44.551,0,.193]},
+  tower:drillTower,ladder:{top:ladderTop,foot:ladderFoot},
+  eaves:[-34.716,-19.74,28.746,39.57],roof:4.54,
+  roofs:[[drillTower.x-2.61,drillTower.x+2.59,drillTower.z-1.79,drillTower.z+2.697,drillTower.head+1.91],
+    ...ladderRoofs,
+    [-34.79,-26.866,28.86,39.633,8.64],
+    [drillTower.watchX-1.3,drillTower.watchX+1.3,30.987,33.84,8.568],[-25.274,-19.71,34.26,39.28,7.134]],
+  entrances:{'fire-station':[-27.448,44.551,0,.357]},
   // Keep the diagram and both hose couplings within the portrait lens.
   views:{pump:[-24.352,33.699,1.601,-.082],roll:[-26.374,36.986,2.121,-.117]},
   // All front doors open onto the same street apron.

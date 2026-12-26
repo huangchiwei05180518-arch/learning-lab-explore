@@ -111,8 +111,11 @@ function facade(s,door){
     b(0x8c573d,d*width,1.669,.123,.231,3.339,.452);
     b(gold,d*(width-.099),1.669,-.113,.032,3.338,.047);
   }
-  b(0x694129,0,3.063,-.063,width*2+.46,.551,.282);
-  s.sign('出口  ·  中央廣場',0,3.07,-.218,3.597,.459,Math.PI,'#693c27');
+  // The lettering sits on the lower bronze return, clear of the ceiling
+  // and in the line of sight when turning around at the entrance.
+  b(0x8c573d,0,2.936,.157,width*2+.46,.637,.299);
+  b(0x694129,0,2.617,.131,width*2+.27,.522,.306);
+  s.exitInlay(2.617,-.035,3.597,gold,0x70432b,'#5c3522');
   // The centre stays open to the plaza. Side windows remain diffused.
 }
 function frosted(s,x,y,z,w,h,yaw,tint){

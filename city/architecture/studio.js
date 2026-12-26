@@ -107,5 +107,18 @@ export function studio(list,x=0,y=0,z=0,signHeight=66){
       c.fillStyle=fg;c.fillText(text,W/2,H*.51,W*.91);
     },new T.Color(back).getHex());
   }
-  return {...base,piece,soft,oval,ring,art,sign,finish:()=>finish(atlas)};
+  // A continuous bronze rail stays in the doorway. Only its lettering
+  // fades when the viewer can no longer see the complete destination.
+  function exitInlay(y,z,w,trim,wood,ink){
+    base.box(wood,0,y,z,w,.429,.027);
+    for(const d of [-1,1]){
+      base.box(trim,0,y+d*.205,z-.016,w,.022,.018);
+      base.box(trim,d*(w/4+.464),y,z-.015,w/2-1.095,.022,.014);
+      base.box(trim,d*1.011,y,z-.019,.079,.079,.021,0,0,Math.PI/4);
+    }
+    base.part({lintel:true,localGeometry:true},()=>{
+      sign('出口 · 中央廣場',0,y,z-.019,1.746,.34,Math.PI,ink);
+    });
+  }
+  return {...base,piece,soft,oval,ring,art,sign,exitInlay,finish:()=>finish(atlas)};
 }

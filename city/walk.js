@@ -172,9 +172,21 @@ function activityLens(place,aspect,base){
   return base;
 }
 
+// The street still exists when neither entrance owns the guide. Keep the
+// camera and the touch pad stable in the gap between the two approaches.
+function fireCrossing(place){
+  if(place.flying||place.room||place.elevation)return false;
+  const street=fire.parent;
+  if(!street.road.some(r=>street.within(place.x,place.z,r,.85)))return false;
+  return fire.local(place.x,place.z)[0]>fire.approach[1]-1&&
+    mall.local(place.x,place.z)[0]<mall.approach[0]+1;
+}
 function streetLens(place,aspect,base){
   const f=fire.locate(place);
-  let wide=contains(f.x,f.z,fire.approach)?T.MathUtils.smoothstep(f.z,40.88,fire.entrances['fire-station'][1]):0;
+  const [l,r,,edge]=fire.approach;
+  const smooth=T.MathUtils.smoothstep;
+  let wide=smooth(f.x,l,l+2)*(1-smooth(f.x,r-2,r))*
+    smooth(f.z,40.88,fire.entrances['fire-station'][1])*(1-smooth(f.z,edge,edge+1.7));
   // Frame all three appliance doors from the opposite pavement in
   // portrait. Ease back into the normal lens before entering the garage.
   const apron=wide*T.MathUtils.smoothstep(Math.cos(f.yaw),.74,.98);
@@ -185,7 +197,7 @@ function streetLens(place,aspect,base){
   }
   const vertical=2*Math.atan((.902+wide*.29)/aspect)*180/Math.PI;
   const standard=Math.min(98+wide*10,Math.max(base+wide*16,vertical));
-  const turnout=Math.min(132,2*Math.atan(1.026/aspect)*180/Math.PI);
+  const turnout=Math.min(137,Math.max(84,2*Math.atan(1.195/aspect)*180/Math.PI));
   const entrance=T.MathUtils.lerp(standard,Math.max(standard,turnout),apron);
   const [x,z,yaw]=fire.views.pump;
   const pump=(1-T.MathUtils.smoothstep(Math.hypot(f.x-x,f.z-z),.226,1.107))*
@@ -198,6 +210,7 @@ export async function startWalk(canvas, onChange, onLost, {stage,cards=new Map()
   const campus=batchedCampus(),placards=[];
   addWaymarks(placards,'plaza');
   for(const face of placards)campus.add(face);
+  const lintels=placards.filter(m=>m.userData.lintel);
   // Dense displays already sample multiple pixels. Skip redundant MSAA.
   const denseTouch=devicePixelRatio>=1.5&&matchMedia('(pointer: coarse)').matches;
   // Dense WebKit can present an old buffer after the street goes idle.
@@ -576,7 +589,7 @@ export async function startWalk(canvas, onChange, onLost, {stage,cards=new Map()
       camera.fov=view.fov;camera.position.fromArray(view.eye);camera.lookAt(...view.at);
     }else{
       camera.fov=camera.aspect<1.1?72:64;
-      if(!place.room&&guide&&(!guide.hidden||blocks.status(place))){
+      if(!place.room&&guide&&(!guide.hidden||fireCrossing(place)||blocks.status(place))){
         camera.fov=streetLens(place,camera.aspect,camera.fov);
       }
       if(!place.room)camera.fov=doorwayLens(place,camera.aspect,camera.fov);
@@ -657,6 +670,7 @@ export async function startWalk(canvas, onChange, onLost, {stage,cards=new Map()
       subway:onFoot?metroLevel(place.x,place.z,place.elevation):'',
       busStop:onFoot&&!inTransit()?busLine.zones.findIndex(r=>busLine.within(place.x,place.z,r)):-1,
       travelling:visit.travelling,
+      fireCrossing:onFoot&&!inTransit()&&fireCrossing(place),
       arriving:status==='loading'||visit.moving,
       guiding:visit.moving,path:visit.progress,gate:visit.gate,
       arrival:onFoot&&!inTransit()?visit.feedback():'',
@@ -764,7 +778,7 @@ export async function startWalk(canvas, onChange, onLost, {stage,cards=new Map()
   // Keep the walk camera fixed and admit the opposite view only through the
   // four edges of the opening. No second canvas, screenshot or render target.
   function frameAt(door,street){
-    const top=door.id==='museum'?2.77:door.id==='art-gallery'?2.347:2.442;
+    const top=door.id==='physics'?2.442:2.347;
     const opening=[[-1,.098],[1,.098],[1,top],[-1,top]].map(([side,y])=>{
       const dx=side*door.half;
       const [x,z]=street?door.site.world(dx,0):[door.hall.x+dx,0];
@@ -777,10 +791,39 @@ export async function startWalk(canvas, onChange, onLost, {stage,cards=new Map()
   }
   const frames=new Map(doors.map(d=>[d.id,{street:frameAt(d,true),room:frameAt(d,false)}]));
   const clip=Array.from({length:5},()=>new T.Plane());
+  const inlayCorner=new T.Vector3();
+  function frameInlay(ink){
+    if(!ink)return;
+    // Test the four actual corners, including off-centre and upward looks.
+    // Leave the top controls clear without ever moving the visitor's eye.
+    const corners=ink.geometry.attributes.position;
+    // Only the enamel insert changes size, around its own centre. The frame,
+    // rail, street and lens remain stationary. The fallback uses this same
+    // matrix. Cap magnification even in a very narrow portrait view.
+    const {center:centre,radius}=ink.geometry.boundingSphere;
+    const depth=-inlayCorner.copy(centre).applyMatrix4(camera.matrixWorldInverse).z;
+    const k=T.MathUtils.clamp(depth/(camera.projectionMatrix.elements[0]*radius*1.27),.24,1);
+    ink.scale.setScalar(k);
+    ink.position.copy(centre).multiplyScalar(1-k);
+    // The header occupies only the corners on desktop. In portrait those
+    // two banks meet, so keep the whole upper strip clear on narrow screens.
+    const header=2*Math.min(.28,108/viewHeight);
+    let space=1;
+    for(let i=0;i<corners.count;i++){
+      const p=inlayCorner.fromBufferAttribute(corners,i).lerp(centre,1-k).project(camera);
+      if(p.z>=1||p.z<=-1){space=0;break;}
+      const side=1-Math.abs(p.x);
+      const top=1-header*(1-T.MathUtils.smoothstep(side*viewWidth*.5,185,226));
+      space=Math.min(space,side,top-p.y,p.y+.57);
+    }
+    ink.material.opacity=T.MathUtils.smoothstep(space,.016,.092);
+    ink.visible=ink.material.opacity>0;
+  }
   function paintView(){
     const room=blocks.doorwayModel();
     if(!room||labView){renderer.render(scene,camera);return;}
     const door=blocks.doorway(),indoors=place.room===door.id;
+    if(indoors&&door.id!=='physics')frameInlay(room.children.find(m=>m.userData.lintel));
     const {street,room:inner}=frames.get(door.id);
     const visible=seesOpening(indoors?inner:street);
     const {opening,middle,outside}=indoors?street:inner;
@@ -849,6 +892,12 @@ export async function startWalk(canvas, onChange, onLost, {stage,cards=new Map()
     }
     viewpoint();equipment.apply();updateDistricts();photoStop();
     routeFrame?.(place,projectTarget,indoorAdvance);
+    for(const ink of lintels){
+      if(place.room||place.mode!=='walk'||place.flying){
+        ink.scale.setScalar(1);ink.position.setScalar(0);
+        ink.visible=true;ink.material.opacity=1;
+      }else frameInlay(ink);
+    }
     if(hideStreetSigns)camera.layers.disable(signLayer);
     else camera.layers.enable(signLayer);
     if(streetside(place))skyTags.update(place,camera,projectTarget,inSight,viewWidth,viewHeight,hideStreetSigns);
@@ -1396,7 +1445,10 @@ export async function startWalk(canvas, onChange, onLost, {stage,cards=new Map()
   const observer=new ResizeObserver(resize);observer.observe(viewer);
   canvas.addEventListener('webglcontextlost',e=>{
     window.removeEventListener('island-learned',refresh);
-    for(const sign of placards)if(sign.userData.architecture==='learning-rail')sign.geometry.dispose();
+    for(const sign of placards){
+      if(sign.userData.architecture==='learning-rail'||sign.userData.lintel)sign.geometry.dispose();
+      if(sign.userData.lintel)sign.material.dispose();
+    }
     e.preventDefault();skyTags.hide();closeInspection();disposed=true;observer.disconnect();
     drawers.disconnect();exposure.disconnect();
     window.removeEventListener('focus',countLook);window.removeEventListener('blur',countLook);

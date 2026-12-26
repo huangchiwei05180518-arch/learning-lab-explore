@@ -77,8 +77,9 @@ export function softwareRenderer(canvas, campus, {useCameraNear=false,worldMatri
             const sy=Math.floor((a*uv[1]+b*uv[3]+c*uv[5])*texture.rows);
             const texel=data[sy*size+sx];
             // R8 enamel masks on the street, RGB5_A1 artwork indoors.
-            pixels[offset]=data.BYTES_PER_ELEMENT===1?mix(color,rgba(255,252,241),texel/255)
+            const painted=data.BYTES_PER_ELEMENT===1?mix(color,rgba(255,252,241),texel/255)
               :rgba((texel>>11)*255/31,((texel>>6)&31)*255/31,((texel>>1)&31)*255/31);
+            pixels[offset]=opacity===1?painted:mix(pixels[offset],painted,opacity);
           }else pixels[offset]=opacity===1?color:mix(pixels[offset],color,opacity);
         }
       }
@@ -111,8 +112,9 @@ export function softwareRenderer(canvas, campus, {useCameraNear=false,worldMatri
       pixels.fill(background,y*width,(y+1)*width);
     }
     const meshes=[...batches,...districts,...additional,...pulse,...vehicle,...shuttle].sort((a,b)=>b.opacity-a.opacity);
-    for(const {mesh,texture,positions,indices,colors,opacity,transformed:q,onVehicle,onShuttle} of meshes){
+    for(const {mesh,texture,positions,indices,colors,opacity:initialOpacity,transformed:q,onVehicle,onShuttle} of meshes){
       if(!mesh.layers.test(camera.layers))continue;
+      const opacity=mesh.userData.lintel?mesh.material.opacity:initialOpacity;
       // This renderer shades a whole triangle at once. Omit additive
       // pools on the pavement so their rims cannot obscure markings.
       if(mesh.userData.architecture==='light')continue;

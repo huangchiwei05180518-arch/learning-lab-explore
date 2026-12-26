@@ -26,6 +26,14 @@ function threshold(s,{id,site,tint,half:opening}){
   const clear=lab?.926:museum?1.334:.66;
   const mid=(top+clear)/2;
   box(foot,0,.049,-1.221,r*2,.124,3.058);
+  if(!lab){
+    // Return the inner lintel around the opening on the plaza side, too.
+    // Match the mask so no rear wall appears over a visitor's head.
+    box(edge,0,2.766,.138,opening*2+.17,.82,.212);
+    for(const y of [2.398,3.091])box(gold,0,y,.251,opening*2+.14,.033,.031);
+    for(const d of [-1,1])for(let k=0;k<3;k++)
+      box(gold,d*(.18+.23*k),2.741,.244,.127,.127,.048,0,0,Math.PI/4);
+  }
   // A level passage between the paired steps. The copper inlay crosses
   // the stone joints, all the way from the plaza to the interior trigger.
   box(0xe2cdaf,0,.098,-1.053,opening*2,.048,2.803);

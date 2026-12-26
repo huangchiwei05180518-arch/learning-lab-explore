@@ -2,8 +2,8 @@ import * as T from '../../vendor/three.module.js';
 import {landmarks} from '../landmarks.js';
 import {entranceRail} from './learning-rail.js?v=1';
 
-// Only the walking camera filters this layer. Floor plans, equipment
-// labels and route cues always remain on layer zero.
+// Only the walking camera filters this layer. Interior equipment labels
+// stay readable inside even when the street silhouettes are being studied.
 export const signLayer=1;
 
 // Coordinates are in the original architectural plans. Detailed facades
@@ -104,8 +104,17 @@ export function addWaymarks(list,owner,lod='far'){
       face(color,[[left,low,0],[right,low,0],[right,high,0],[left,high,0]],...tile);
     }
     panel(0xedc57c,l,r,base,b);
+    // Leave the solid bronze frame on the facade. Only the two gallery
+    // names and their icons are separate inserts in the shared atlas.
+    const inlay=plaza&&(d.id==='museum'||d.id==='art-gallery');
+    if(inlay){
+      const f=-.012;
+      face(0x14343e,[[l,b,f],[r,b,f],[r,t,f],[l,t,f]]);
+      finish();
+    }
     panel(d.color,l,l+h,b,t,u,u+th);
     if(!badge)panel(0x14343e,l+h,r,b,t,u+th,u+tw);
+    if(inlay)finish(true);
   }
   for(const d of group){
     const {id,site}=d;
@@ -132,13 +141,27 @@ export function addWaymarks(list,owner,lod='far'){
     if(id==='fire-station')mount(d,-20.21,2.31,34.77,Math.PI/2,1.94,1.94,true);
     if(id==='island-station')mount(d,9.34,2.18,.54,Math.PI/2,1.8,1.8,true);
   }
-  const geo=new T.BufferGeometry();
-  geo.setAttribute('position',new T.Float32BufferAttribute(positions,3));
-  geo.setAttribute('color',new T.Float32BufferAttribute(colors,3));
-  geo.setAttribute('uv',new T.Float32BufferAttribute(uv,2));
-  geo.setIndex(index);
-  const mesh=new T.Mesh(geo,material);
-  mesh.layers.set(signLayer);
-  mesh.userData.architecture='signs';mesh.userData.budgetOwner=owner;
-  list.push(mesh);
+  finish();
+  function finish(inlay=false){
+    if(!index.length)return;
+    const geo=new T.BufferGeometry();
+    geo.setAttribute('position',new T.Float32BufferAttribute(positions,3));
+    geo.setAttribute('color',new T.Float32BufferAttribute(colors,3));
+    geo.setAttribute('uv',new T.Float32BufferAttribute(uv,2));
+    geo.setIndex(index);
+    const mesh=new T.Mesh(geo,material);
+    mesh.layers.set(signLayer);
+    mesh.userData.architecture='signs';mesh.userData.budgetOwner=owner;
+    if(inlay){
+      geo.computeBoundingSphere();
+      mesh.material=material.clone();
+      mesh.material.onBeforeCompile=material.onBeforeCompile;
+      mesh.material.transparent=true;
+      mesh.material.depthWrite=false;
+      mesh.userData.lintel=true;
+      mesh.userData.localGeometry=true;
+    }
+    list.push(mesh);
+    positions.length=colors.length=uv.length=index.length=0;
+  }
 }

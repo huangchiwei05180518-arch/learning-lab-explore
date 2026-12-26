@@ -38,9 +38,6 @@ function profile(draw){
   });
 }
 
-// The west tip of the folded roof projects towards the turnout apron.
-// The fold stops at the open drying shaft. The tower and the three doors
-// are separate so the real shutters and independent vehicles remain free.
 // Open a real strip of high glass above the workbenches. The sill stays
 // solid below it and the walking boundary is the original wall rectangle.
 function serviceLight(s,[l,y,n,r,h,f],top,color,frame,count){
@@ -86,89 +83,267 @@ function engineBack(s,detail){
     box(slate,l-.041,.339,33.384,.136,.679,8.458);
     box(red,l-.083,3.628,33.407,.176,.166,8.558);
     box(oxide,l-.168,1.801,29.498,.151,3.585,.136);
+    // Low intake grilles on the blind service wall, below the crew windows.
+    for(const z of [30.754,32.182,36.466]){
+      box(iron,l-.04,1.34,z,.108,.817,1.121);
+      for(let i=0;i<4;i++)box(slate,l-.121,1.065+i*.179,z,.117,.087,1.019,0,0,.294);
+    }
+    box(oxide,r+.033,3.596,30.178,.189,.197,2.287);
+    box(slate,r+.04,.34,30.228,.106,.68,2.169);
+    box(iron,r+.035,1.794,30.248,.096,1.345,1.488);
+    for(let j=0;j<6;j++)box(slate,r+.108,1.246+.214*j,30.248,.1,.134,1.394,0,0,-.277);
     s.lit(()=>box(amber,-24.062,3.449,n-.074,6.482,.049,.066));
   }
 }
-export function engineRoof(s,detail){
+// A thick skew wall, with a different finish on the return. Outline goes
+// counter-clockwise from the street. Glass and open air need no backing.
+function fin(s,points,dx,dz,front,edge,back=edge){
+  const rear=points.map(([x,y,z])=>[x+dx,y,z+dz]);
+  s.face(front,...points);
+  for(let i=0;i<points.length;i++){
+    const j=(i+1)%points.length;
+    s.face(edge,points[i],rear[i],rear[j],points[j]);
+  }
+  s.face(back,...rear.reverse());
+}
+
+const signal=0xe63427,clay=0x9d2726,concrete=0xe4d8c3,carbon=0x1b303c,
+  aluminium=0xd9ddda,brake=0xff4a29,lemon=0xffcc54;
+
+// Extend the open drying shaft, not the occupied floor. The same rack,
+// hanging hoses, rescue frames and ladder are visible at street distance.
+function drillTower(s,detail){
   const {box}=s;
-  engineBack(s,detail);
-  const west=[-34.78,8.23,38.87],east=[-27.2,7.04,38.02],back=[-27.38,7.05,31.88];
-  plate(s,[west,east,back,[-34.52,8.19,31.88]],.256,0x93453b,red,oxide);
-  // A rising folded side screen. The bottom edge runs along the existing sill.
-  const a=[-34.42,4.02,37.79],b=[-34.42,6.927,31.882],c=[-34.42,4.02,31.882];
-  s.face(0xc94730,a,c,b);
-  s.face(oxide,b,c,a);
-  const rear=[-34.52,8.19,31.88];
-  s.face(0x983328,[-34.35,6.83,37.61],west,rear,[-34.35,6.83,31.88]);
-  s.face(iron,[-34.35,6.83,31.88],rear,west,[-34.35,6.83,37.61]);
-  // Shade the diagonal return over the continuous crew-room window.
-  s.face(0x6e2526,[-34.39,6.79,37.68],[-27.58,6.79,37.68],east,west);
-  const blades=[[-34.29,6.77,37.72],[-27.66,6.77,37.72]];
-  for(const i of [0,1])beam(s,iron,blades[i],i?east:west,.112);
-  beam(s,orange,west,east,.08,.066);
-  const edge=[[-34.61,4.176,38.87],[-24.73,3.788,38.038]];
-  plate(s,[...edge,[-24.73,3.788,37.275],[-34.61,4.176,37.275]],.198,0x9e4134,red,0x6e2a26);
-  beam(s,orange,...edge,.043,.084);
-  for(const x of [-34.19,-30.958,-27.744,-24.975]){
-    const t=(x+34.61)/9.88;
-    beam(s,oxide,[x,2.78,37.656],[x-.115,3.98-.388*t,38.747-.832*t],.133,.142);
+  const {x,z,head,platform}=fire.tower;
+  s.group(x,0,z,0,()=>{
+    const west=-2.09,east=2.08,front=1.23,rear=-1.21;
+    // The two bearing walls splay away from the hose rack. The west one
+    // folds forward between the upper drill balconies and the street.
+    for(const u of [west,east])for(const v of [rear,front])
+      box(carbon,u,(head+10.12)/2,v,.17,head-10.12,.17);
+    fin(s,[[west-.06,6.78,1.34],[west+.96,6.78,1.34],
+      [west+.4,head+.36,1.72],[west-.16,head+.54,1.72]],0,-3.09,signal,clay,red);
+    fin(s,[[1.89,7,1.29],[2.207,7,1.29],[2.207,head,1.32],[1.488,head,1.32]],
+      0,-2.71,concrete,0xab9b88);
+    // A shadow line behind the fabric. No solid face across the well.
+    for(const y of [10.08,12.71,platform,head-.38]){
+      box(iron,0,y,rear,4.368,.168,.204);
+      for(const u of [west,east])box(iron,u,y,0,.169,.168,2.59);
+    }
+    beam(s,slate,[1.919,10,rear],[-1.995,platform,rear],.14);
+    for(const side of [-1,1]){
+      beam(s,slate,[side*1.953,platform,rear],[0,head-.38,rear],.143);
+    }
+    // The real hose ends and couplings continue on the ground floor.
+    box(iron,1.086,head-.64,.744,1.838,.148,.187);
+    for(let i=0;i<5;i++){
+      const u=.409+.327*i;
+      box(i%2?0xe59932:white,u,(head+8.598)*.5,.744,.153,head-9.906,.081);
+      if(detail){
+        box(clay,u,head-.955,.799,.158,.071,.027);
+        box(iron,u,head-1.114,.799,.158,.045,.027);
+      }
+    }
+    // Three deep, open training frames. The lower one overlooks the landing.
+    for(const y of [10.08,12.71,platform]){
+      box(carbon,-.74,y+.89,-.065,1.516,1.798,.148);
+      box(iron,-.701,y,1.53,2.179,.179,1.183);
+      box(signal,-.707,y,2.123,2.201,.248,.11);
+      for(const u of [-1.714,.259])box(iron,u,y+.443,2.122,.078,.898,.077);
+      for(const h of [.475,.894])box(h>.6?lemon:iron,-.73,y+h,2.124,2.104,.062,.071);
+      box(red,-.672,y+1.931,1.197,1.868,.207,.302);
+      // Air slots on both returns follow the open drying rack. Keep
+      // the long red face legible looking along the street from the west.
+      const outer=west-.06-.1*(y-5.78)/(head+.54-6.78);
+      box(carbon,outer,y+1.045,.316,.09,1.24,1.661);
+      box(iron,2.219,y+1.047,-.276,.089,1.217,1.261);
+      box(signal,outer-.056,y+.412,.316,.164,.105,1.89);
+      if(detail){
+        for(let i=0;i<5;i++){
+          box(oxide,outer-.075,y+.552+i*.226,.316,.131,.094,1.614,0,0,.376);
+          box(0xbbac97,2.291,y+.558+i*.228,-.276,.137,.089,1.239,0,0,-.376);
+        }
+        for(const u of [-1.344,-.963,-.571,-.198])box(iron,u,y+.446,2.12,.034,.876,.034);
+        for(const u of [-1.49,.151])box(iron,u,y+1.006,1.197,.109,2.052,.239);
+        box(amber,-.663,y-.137,2.073,1.736,.046,.053);
+      }
+    }
+    // Sloped coping with a contrasting underside and low aircraft beacon.
+    const A=[-2.535,head+1.104,1.988],B=[2.493,head+.149,1.582];
+    plate(s,[A,B,[2.32,head+.181,-1.528],[-2.37,head+1.07,-1.667]],
+      .288,concrete,cream,iron);
+    fin(s,[[-2.16,head-.34,1.377],[2.2,head-.34,1.377],
+      [2.229,head+.061,1.514],[-2.313,head+.939,1.78]],0,-2.734,signal,clay,red);
+    box(iron,-1.55,head+.972,.634,.49,.113,.489);
+    s.tube(brake,[-1.55,head+.99,.634],[-1.55,head+1.364,.634],.137,.119,8);
+    s.lit(()=>s.pool(0xff4625,-1.55,head+1.182,.797,.508,.451,true));
+    if(detail){
+      for(let i=0;i<4;i++)box(iron,-.75,10.335+i*.268,-1.292,2.717,.093,.17,.16);
+      box(iron,2.276,13.846,1.055,.143,8.359,.136);
+      for(const y of [10.08,12.71,platform,head-.38])box(cream,2.299,y,1.055,.16,.126,.185);
+      beam(s,brake,A,B,.048);
+    }
+  });
+}
+
+// A fixed rescue drill ladder runs from the small roof lookout to the
+// high platform. It is not the folding ladder on the movable appliance.
+function drillLadder(s,detail){
+  const {box}=s;
+  const {watchX:u,watchZ:v}=fire.tower;
+  const {top,foot}=fire.ladder;
+  const at=(t,h=0,o=0)=>[foot[0]+t*(top[0]-foot[0]),foot[1]+t*(top[1]-foot[1])+h,
+    foot[2]+o+t*(top[2]-foot[2])];
+  const count=18;
+  box(carbon,u,7.389,v,2.266,.154,2.194);
+  for(const o of [-.44,.44]){
+    beam(s,aluminium,at(0,0,o),at(1,0,o),.13,.165);
+    beam(s,lemon,at(0,.823,o),at(1,.823,o),.091,.132);
+    for(let j=0;j<=count;j++){
+      const t=j/count;
+      if(j%3===0)beam(s,iron,at(t,0,o),at(t,.829,o),.097);
+      if(j<count&&(o>0||detail))beam(s,aluminium,at(t,j%2?.786:.045,o),
+        at((j+1)/count,j%2?.045:.786,o),.109,.085);
+    }
+    // Paired triangulated bearings join the lookout to the lower stringer.
+    beam(s,signal,[u-.738,5.469,v+o],at(.273,-.08,o),.176,.203);
+    beam(s,iron,[u-.735,6.949,v+o],at(.272,-.052,o),.078,.092);
   }
-  // Long tapered concrete wing over the public entrance. Keep the side
-  // clerestory open and the roof array visible from above.
-  const corner=[-19.963,5.249,38.706];
-  plate(s,[[-25.042,4.018,37.984],corner,[-20.101,5.215,35.133],[-25.042,4.018,35.412]],
-    .227,0xccbba9,cream,0xc8b69f);
-  s.face(red,[-24.874,3.687,37.59],[-20.353,3.687,37.59],corner,[-25.042,4.018,37.984]);
-  beam(s,orange,[-25.015,4.007,38.017],corner,.059,.096);
-  beam(s,oxide,[-20.398,.16,37.54],[-20.235,5.035,37.036],.196,.204);
-  // The crimson return starts at each jamb. Sightlines and the vehicle
-  // clearance stay within the dimensioned openings below it.
-  for(let i=0;i<3;i++){
-    const x=-34.214+i*3.224;
-    box(iron,x,1.504,37.74,.123,2.683,.097);
-    for(let k=0;k<4;k++)box(amber,x,.431+k*.208,37.806,.109,.098,.033,0,0,-.278);
+  for(let j=0;j<=count;j++){
+    const [a,y,b]=at(j/count);
+    box(carbon,a,y,b,.201,.072,1.003);
   }
-  // Downlights sit over the working doors, never across the drive.
-  for(const unit of units){
-    const [l,r]=unit.door;
-    s.pool(0x96673d,unit.x,.138,38.197,1.61,1.29);
-    s.lit(()=>box(0xffe2a2,(l+r)/2,2.782,37.819,r-l-.189,.054,.038));
+  for(const a of [u-.962,u+.972]){
+    for(const b of [v-.929,v+.961])box(iron,a,7.787,b,.082,.834,.077);
+    for(const h of [7.75,8.175])box(lemon,a,h,v,.067,.059,1.938);
   }
+}
+
+// The low roof folds one way over the garage, the high roof the other
+// over the watch room. Both ends have depth even from directly overhead.
+function watchRoof(s,detail){
+  const {box}=s;
+  const a=[-34.617,8.095,38.991],b=[-27.051,7.148,38.046],
+    c=[-27.472,7.202,31.864],d=[-34.519,8.085,31.864];
+  plate(s,[a,b,c,d],.232,concrete,cream,0x9a8979);
+  // The angled returns close the volume above the old horizontal ceiling.
+  fin(s,[[-34.38,6.614,37.708],[-27.47,6.614,37.708],
+    [-27.47,6.993,37.708],[-34.38,7.855,37.708]],0,-5.897,carbon,clay,iron);
+  const A=[-34.573,7.669,38.917],B=[-27.207,6.778,37.999];
+  beam(s,concrete,A,B,.254,.34);
+  beam(s,clay,[-27.267,6.765,37.975],[-27.415,6.767,31.958],.148,.339);
+  beam(s,iron,[-34.367,6.571,37.867],[-27.478,6.571,37.867],.251,.178);
+  for(let i=0;i<=7;i++){
+    const t=i/7,u=-34.224+6.588*t,h=7.556-t*.799;
+    beam(s,iron,[u,6.556,37.781],[u,h,38.796-t*.825],.066);
+    if(detail&&i>0){
+      const mix=(p,q)=>p.map((x,j)=>x+(q[j]-x)*t);
+      beam(s,0xb1a697,mix(a,b),mix(d,c),.037,.044);
+    }
+  }
+  // A concrete bearing tilts out at the end of the ribbon window.
+  fin(s,[[-34.431,3.955,37.859],[-34.041,4.01,37.859],
+    [-33.473,7.568,38.831],[-34.47,7.726,38.831]],0,-.426,concrete,0xa39382);
+  fin(s,[[-27.977,4.017,37.811],[-27.515,4.017,37.811],
+    [-27.214,6.875,38.039],[-28.221,6.984,38.109]],0,-.373,signal,clay);
+  for(const i of [0,1,2,3]){
+    const x=-33.682+i*1.445;
+    beam(s,carbon,[x,4.807,37.869],[x+.55,6.596,37.954],.098,.176);
+  }
+  // Deep horizontal reveals separate crew glazing from vehicle clearance.
+  box(carbon,-30.978,4.413,37.763,6.337,.686,.129);
+  for(const y of [4.281,4.483,4.685])
+    box(0x875349,-30.973,y,37.878,6.28,.103,.177,-.346);
+  s.lit(()=>{
+    beam(s,brake,A,B,.263,.069);
+    box(0xffb86c,-30.986,4.918,37.816,6.373,.045,.041);
+  });
+}
+
+// The cranked red wall turns into an ivory blade over the public counter.
+// Open slots between the fins borrow light from the existing clerestory.
+function publicBlade(s,detail){
+  const {box}=s;
+  const a=[-25.095,4.183,38.108],b=[-19.864,6.927,39.102];
+  plate(s,[a,b,[-20.183,6.758,34.386],[-25.02,4.141,36.261]],
+    .224,0xe4ddcc,cream,0xa59580);
+  fin(s,[[-25.056,3.733,37.837],[-20.24,3.733,37.837],
+    [-20.24,6.455,38.444],[-25.056,3.955,38.042]],0,-.396,carbon,iron);
+  for(let i=0;i<=5;i++){
+    const t=i/8,u=-24.655+t*4.06;
+    beam(s,i%3?red:brake,[u+.273,3.827,37.99],[u,4.047+t*2.083,38.414+t*.453],.108,.227);
+  }
+  // A free concrete return on the blind end. No columns in the entrance.
+  fin(s,[[-20.699,.113,37.316],[-20.374,.113,37.316],
+    [-19.978,6.517,38.87],[-21.854,5.727,38.75]],0,-.398,concrete,0x978777);
+  beam(s,brake,[-25.01,3.848,38.114],[-20.091,6.402,39.001],.133,.235);
+  beam(s,iron,[-20.132,6.361,38.972],[-20.294,6.321,34.454],.164,.216);
+  if(detail){
+    for(const v of [34.681,35.894,37.107,38.32])
+      beam(s,iron,[-20.43,3.905,Math.min(37.493,v)],[-20.209,6.35,v],.107);
+    for(const t of [.43,.69,.9])
+      beam(s,0xb5ac97,[-25.095+t*5.231,4.188+t*2.744,38.108+t*.994],
+        [-25.02+t*4.837,4.147+t*2.617,36.26-t*1.875],.045,.046);
+  }
+  box(iron,-24.006,2.686,37.993,2.166,.119,.616);
   s.pool(0x98643d,-24,.149,38.164,1.321,1.323);
   s.lit(()=>{
     box(0xffe699,-24,2.511,38.32,2.174,.042,.052);
-    beam(s,0xff702a,west,east,.091,.074);
-    box(0xffb86c,-30.986,4.918,37.816,6.373,.045,.041);
+    beam(s,0xff4e21,a,b,.062,.076);
   });
-  // Raking seams continue the folds at flight altitude. A raised curb
-  // and steel slats frame the drying tower's north edge.
-  for(let i=1;i<7;i++){
-    const t=i/7;
-    beam(s,0xaf4739,[-34.52+7.14*t,8.214-1.14*t,31.925],
-      [-34.78+7.58*t,8.255-1.19*t,38.843-.847*t],.052,.044);
-  }
-  for(let i=0;i<4;i++)box(0x7c8890,-32.078,10.491,29.502+i*.619,4.377,.052,.09);
-  for(const x of [-34.248,-29.91])box(red,x,10.392,30.492,.123,.253,2.858);
-  if(!detail){
-    box(cream,-32.068,10.397,30.471,4.38,.105,2.784);
-    for(const y of [7.194,8.33,9.677])box(red,-32.066,y,29.26,4.343,.2,.223);
-    box(slate,-23.895,3.814,34.311,7.422,.181,6.671);
-    for(let i=0;i<5;i++)box(iron,-22.512,4.001,32.7+i*.86,2.519,.064,.809,.19);
-    return;
-  }
-  for(let i=0;i<7;i++){
-    const u=-34.264+i*1.061;
-    const h=7.862-i*.173;
-    beam(s,iron,[u,6.834,37.713],[u-.183,h,38.287-i*.076],.072,.085);
-    box(0x325768,u+.463,6.601,37.864,.967,.409,.035);
-  }
-  for(let k=0;k<8;k++){
-    const x=-34.237+k*.947,z=38.786-k*.106,h=7.863-k*.149;
-    beam(s,0x67282b,[x,6.86,37.517],[x,h,z],.063,.064);
+}
+
+// Three operating bays read as one long opening. Short black returns mark
+// only original solid jambs. Even the projecting ribs start above the doors.
+function turnoutApron(s,detail){
+  const {box}=s;
+  const a=[-34.612,4.772,39.45],b=[-24.728,3.985,38.092];
+  plate(s,[a,b,[-24.728,3.985,37.372],[-34.612,4.772,37.372]],.177,
+    0xc94636,signal,0x812526);
+  beam(s,concrete,[-34.581,4.792,39.465],[-24.753,4.012,38.105],.088,.067);
+  const ends=fire.stripes;
+  for(let i=0;i<ends.length;i++){
+    const x=ends[i],t=(x-a[0])/(b[0]-a[0]),h=4.55-t*.787,z=39.366-1.36*t;
+    const k=i===3?.105:.165;
+    box(carbon,x,1.509,37.724,k,2.807,.088);
+    // Recessed safety bands belong to the piers, never the opening.
+    for(let j=0;j<4;j++)box(j%2?amber:lemon,x,.427+j*.213,37.78,k+.014,.108,.021,0,0,-.349);
+    beam(s,signal,[x,2.877,37.691],[x-.125,h,z],.173,.173);
+    beam(s,iron,[x-.142,3.173,37.668],[x-.202,h-.031,z-.146],.055,.067);
+    // The bay-ready lamps are lenses, not lettering or HUD markers.
+    box(iron,x,2.582,37.756,k+.036,.501,.085);
+    for(const d of [-1,1])box(d===1?brake:lemon,x,2.59+d*.113,37.807,k*.823,.146,.038);
   }
   for(const unit of units){
-    const t=(unit.x+34.61)/9.88;
-    box(white,unit.x,3.93-.388*t,38.57-.805*t,1.966,.04,.041,0,.083,-.039);
+    const {x,door:[l,r]}=unit;
+    const t=(x-a[0])/(b[0]-a[0]);
+    box(carbon,(l+r)/2,2.853,37.772,r-l-.073,.121,.166);
+    box(white,x,4.537-.787*t,39.237-1.358*t,1.947,.048,.087,0,.136,-.078);
+    // One set of tyre traces and chevrons runs to the road, clear of
+    // the earlier floor guides inside the bay.
+    for(const d of [-1,1]){
+      box(0xd9b162,x+d*1.004,.132,38.502,.044,.008,1.673);
+      if(detail){
+        box(0x414a4b,x+d*.814,.123,38.525,.166,.006,1.652);
+        for(let j=0;j<3;j++)
+          box(0xf5cf79,x+d*.361,.136,38.591+j*.266,.753,.009,.093,0,d*.363);
+      }
+    }
+    s.pool(0x96673d,x,.148,38.197,1.61,1.29);
+    s.lit(()=>box(0xffe2a2,(l+r)/2,2.782,37.819,r-l-.189,.054,.038));
+  }
+}
+
+export function engineRoof(s,detail){
+  engineBack(s,detail);
+  drillTower(s,detail);
+  drillLadder(s,detail);
+  watchRoof(s,detail);
+  publicBlade(s,detail);
+  turnoutApron(s,detail);
+  if(!detail){
+    s.box(slate,-23.895,3.814,34.311,7.422,.181,6.671);
+    for(let i=0;i<5;i++)s.box(iron,-25.738,4.001,32.7+i*.86,2.519,.064,.809,.19);
   }
 }
 
@@ -182,7 +357,13 @@ function cab(s,unit){
   box(body,x,1.18,z,1.87,1.58,4.53);
   box(medical?0x27877d:0xe4c8aa,x,.948,z+2.277,1.896,.165,.124);
   box(iron,x,1.465,z+2.269,1.698,.662,.063,-.087);
-  box(0x506c79,x-.38,1.47,z+2.31,.8,.539,.017,-.087);
+  for(const d of [-1,1]){
+    box(0x395b69,x+d*.399,1.45,z+2.323,.755,.539,.027,-.087);
+    box(aluminium,x+d*.587,2.042,z+1.952,.59,.142,.25);
+    box(medical?0xd84b26:brake,x+d*.587,2.054,z+2.087,.501,.136,.056);
+    box(carbon,x+d*.921,1.537,z+2.012,.148,.312,.142);
+    box(amber,x+d*.727,.607,z+2.349,.312,.069,.037);
+  }
   box(iron,x,.684,z+2.319,.874,.34,.074);
   for(const a of [-1,1]){
     box(0x202d35,x+a*.893,.537,z+1.446,.247,.97,.687);
@@ -201,7 +382,10 @@ function cab(s,unit){
   }
   if(ladder){
     for(const a of [-1,1])box(sand,x+a*.343,2.322,z,.097,.196,4.832);
-    for(let i=-2;i<=2;i++)box(0xf9bc68,x,2.363,z+i*1.117,.734,.078,.095);
+    for(let i=-3;i<=3;i++)box(0xf9bc68,x,2.363,z+i*.67,.734,.078,.095);
+    box(amber,x,2.218,z+2.161,1.105,.094,.465);
+    for(const u of [-.518,.518])box(amber,x+u,2.361,z+2.209,.066,.411,.386);
+    box(amber,x,2.483,z+2.386,1.064,.071,.06);
   }
 }
 
@@ -247,10 +431,11 @@ export const fireSilhouette=profile(s=>{
   for(const x of [-34.156,-29.996])for(const z of [29.287,31.69])box(iron,x,8.519,z,.172,3.399,.171);
   for(const y of [7.194,8.33,9.677])box(red,-32.066,y,31.698,4.343,.166,.17);
   for(let i=0;i<5;i++)box(i%2?amber:cream,-31.659+.327*i,8.026,31.215,.147,2.493,.079);
-  box(iron,-32.068,10.221,30.471,4.633,.261,2.941);
-  box(oxide,-26.56,4.92,32.466,1.491,2.42,1.511);
-  box(pane,-26.56,6.65,32.466,1.619,.902,1.619);
-  box(cream,-26.56,7.19,32.466,2.066,.21,2.066);
+
+  const {watchX,watchZ}=fire.tower;
+  box(oxide,watchX,4.92,watchZ,1.491,2.42,1.511);
+  box(pane,watchX,6.65,watchZ,1.619,.902,1.619);
+  box(cream,watchX,7.19,watchZ,2.066,.21,2.066);
   engineRoof(s,false);
 });
 

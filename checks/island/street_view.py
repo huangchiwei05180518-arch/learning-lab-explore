@@ -2,10 +2,12 @@
 No model, rendering state or labels are patched for the comparison.
 """
 import argparse
+import base64
 import json
 import shutil
 from contextlib import nullcontext
 from pathlib import Path
+from PIL import Image, ImageStat
 from browser import new_page, pose, server, settle, sync_playwright
 from campus import press, view
 from landmarks import check_scene
@@ -15,6 +17,9 @@ VIEWS = {
     'west': (-50.45, 44.16, -1.212, .07),
     'civic': (-38.17, 42.886, 0, .115),
     'fire': (-27.448, 43.984, 0, .227),
+    'arrival': (-27.448,44.551,0,.357),
+    'left': (-44.48,44.75,-.941,.323),
+    'tip': (-19.291,44.21,.854,.422),
     'shopfront': (-21.41, 44.64, -1.016, .16),
     'mall': (-12, 42.034, 0, .145),
     'east': (-19, 44.28, 1.015, .041),
@@ -24,6 +29,7 @@ VIEWS = {
     'lantern': (-21.41, 44.64, -.882, -.21),
     'back-police': (-41, 24.75, -2.906, -.697),
     'back-fire': (-31, 24.83, -2.799, -.672),
+    'tower': (-31, 24.83, -2.799, -1.016),
     'back-mall': (3, 24.87, 2.48, -.673),
 }
 
@@ -88,18 +94,18 @@ def compare(browser, url, width, name, out, *, restore=False):
         view(p)
         press(p, '#scene-fullscreen')
         p.locator("#scene-fullscreen[aria-pressed=true]").wait_for()
-        if name in ('skyline','lantern') or name.startswith('back-'):
+        if name in ('skyline','lantern','tower') or name.startswith('back-'):
             press(p, '#city-flight-toggle')
             p.locator('#city-flight-toggle[aria-pressed=true]').wait_for()
             p.wait_for_function("document.getElementById('street-load').hidden")
-            if name.startswith('back-'):
+            if name.startswith('back-') or name=='tower':
                 p.locator('#world').focus()
                 p.keyboard.down('Space')
                 try:
-                    p.wait_for_function("""()=>{
+                    p.wait_for_function("""target=>{
                         window.dispatchEvent(new PageTransitionEvent('pagehide'));
-                        return JSON.parse(sessionStorage.getItem('knowledge-city-place-v1')).lift>=11.7
-                    }""")
+                        return JSON.parse(sessionStorage.getItem('knowledge-city-place-v1')).lift>=target
+                    }""",arg=22 if name=='tower' else 11.7)
                 finally:
                     p.keyboard.up('Space')
             for _ in range(15):
@@ -109,6 +115,18 @@ def compare(browser, url, width, name, out, *, restore=False):
             assert 'fire-station' in labelled
         toggle(True)
         assert not capture('shape')
+        # Capture the actual rendered world without the HUD, including the
+        # location pill which otherwise gives away the kind of building.
+        data=p.evaluate("""async()=>{
+            window.dispatchEvent(new Event('island-display'));
+            return new Promise(done=>requestAnimationFrame(()=>
+              done(document.getElementById('world').toDataURL('image/png'))));
+        }""")
+        clean=Path(f'{prefix}-raw.png')
+        clean.write_bytes(base64.b64decode(data.split(',')[1]))
+        with Image.open(clean) as frame:
+            assert ImageStat.Stat(frame.convert('L')).stddev[0]>9
+        report['scenes']['shape']['canvas']=clean.name
         if name=='row':
             assert report['scenes']['street']['focus']==report['scenes']['shape']['focus']
             press(p,'#nearby-map')
@@ -118,6 +136,14 @@ def compare(browser, url, width, name, out, *, restore=False):
         if restore:
             toggle(False)
             assert capture('restored') == labelled
+        if name=='tower':
+            assert pose(p)['lift']>=22
+            press(p,'#city-flight-toggle')
+            p.locator('#city-flight-toggle[aria-pressed=false]').wait_for()
+            back=report['returned']=pose(p)
+            assert not back['flying'] and not back['lift']
+            for field in ('x','z','yaw','pitch','elevation'):
+                assert abs(back[field]-start[field])<.001,(name,field,back)
         assert not errors,errors
         report['passed']=True
     finally:
