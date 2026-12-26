@@ -27,6 +27,8 @@ export function mallFloor(list,key,bounds,y,base,grout,shadows,grid){
   s.finish();
 }
 
+export const lobbyExit={inset:.188,y:2.231,width:.916,height:.238};
+
 function facade(s){
   const {box,sign,soft,tube,group}=s;
   // Shared cornice, stone bands and public street canopy. The openings
@@ -70,9 +72,9 @@ function facade(s){
     const lobby=id==='shopping-centre';
     // The lobby exit is approached head-on. Pull its lettering back
     // beneath the beam, clear of the top controls on a short phone.
-    const board=front-(lobby?.188:.286),y=lobby?2.231:id==='cinema'?2.18:2.396;
+    const board=front-(lobby?lobbyExit.inset:.286),y=lobby?lobbyExit.y:id==='cinema'?2.18:2.396;
     box(ink,x,y,board+.053,1.72,.337,.087);
-    sign('出口 ↑',x,y,board,lobby?.916:1.063,lobby?.238:.286,Math.PI,'#185c54');
+    sign('出口 ↑',x,y,board,lobby?lobbyExit.width:1.063,lobby?lobbyExit.height:.286,Math.PI,'#185c54');
     for(const a of [-1,1])box(gold,x+a*.677,y,board+.004,.163,.026,.024);
     if(id==='shopping-centre'){
       s.part({streetSign:true},()=>{
