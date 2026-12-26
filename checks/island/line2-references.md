@@ -168,3 +168,7 @@
 | [American Air Museum](https://www.iwm.org.uk/visits/iwm-duxford/american-air-museum) | 觀察大跨屋蓋下的連續陳列空間。島上用分段弧桁架、中央採光帶和靠側牆的模型展臺維持暢通的中軸。 |
 
 兩間展室只展示虛構的民用空間轉型，模型從舊庫房到共享長桌。室內長度逐件累加，後牆、花園、燈具、展牌、碰撞與導覽共用同一份展品資料。
+
+## 31b　軍營遠景與商場交界 · camp-visitor
+
+沿用 [IWM Duxford](https://www.iwm.org.uk/visits/iwm-duxford) 的並列機庫和中庭分流。遠看保留兩座不同長度的弧頂、採光牆、院門和地色，走近才建立真實的展品和燈具。遠、近兩版共用同一份展品尺寸和後牆位置。

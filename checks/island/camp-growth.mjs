@@ -30,6 +30,7 @@ assert.throws(()=>planCamp([campCollection[0],campCollection[0]]));
 assert.equal(rooms.length,new Set(campCollection.map(w=>w.room)).size);
 const site=districtById.get('camp-visitor');
 assert.deepEqual(site.entry,campEntry);
+const {sceneBytes}=await import('../../city/architecture/resources.js');
 const scene=batchMeshes(districtMeshes(site));
 scene.updateMatrixWorld(true);
 const parts=scene.children.filter(m=>m.isMesh);
@@ -105,3 +106,17 @@ for(const r of rooms){
   console.log(r.name,r.items.length,'works, rear',+(oz+r.back).toFixed(3));
 }
 console.log('PASS',rays,'mesh rays',steps,'walkable coordinates',guide.stops.length,'stops');
+
+// Distant pass is independent of the number of plinths and lamps. The same
+// rear wall and roof extents must still be visible across the public street.
+const tiny=batchMeshes(districtMeshes({...site,distant:true}),32);
+tiny.updateMatrixWorld(true);
+const budget=sceneBytes(tiny);
+assert.ok(budget.total<96*1024,budget.total);
+assert.equal(budget.textures,0);
+for(const {x,front,back} of rooms){
+  for(const z of [front+.07,back-.021])
+    assert.ok(ray(tiny.children,x+.851,7,oz+z,0,-1,0,3.9)>2);
+  assert.equal(ray(tiny.children,x+.851,7,oz+back+.141,0,-1,0,3.9),undefined);
+}
+console.log('PASS',budget.total,'B distant shell, geometry only',budget.triangles,'triangles');

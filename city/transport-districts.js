@@ -61,6 +61,37 @@ function light(b,x,z){
   b.ball(P.amber,x,1.35,z,.10,.10,.10);
 }
 
+// Keep the courtyard on the skyline while the shopping block owns the
+// close view. No miniatures, text atlases or light layers from this range.
+function distantCourt(b){
+  const {box}=b;
+  const steel=0x244854,brick=0xbc6946;
+  box(P.turf,0,-.055,3.9,23.8,.14,20.6);
+  box(P.warmPath,0,.033,-1.1,2.65,.045,14.9);
+  box(P.warmPath,0,.038,-.6,17.5,.04,2);
+  for(const a of [-1,1]){
+    box(brick,2.027*a,1.12,-6.22,.38,2.24,.393);
+    box(steel,a*1.296,2.794,-6.24,2.646,.134,.6,0,0,-a*.208);
+  }
+  box(steel,0,2.306,-6.17,4.309,.463,.265);
+  for(const room of campRooms){
+    const {front,back,half,accent}=room,x=room.x-1,m=(front+back)/2,d=back-front;
+    box(brick,x,1.566,m,half*2,3.132,d);
+    box(P.glass,x,1.665,m,half*2+.03,1.535,d+.031);
+    box(accent,x,2.969,m,half*2+.086,.176,d+.101);
+    box(steel,x,1.15,front-.025,1.414,2.3,.097);
+    box(accent,x,2.6,front-.124,2.653,.52,.25);
+    for(let i=-3;i<3;i++){
+      const a=i*half/3,q=(i+1)*half/3;
+      const h=t=>3.223+1.375*(1-(t/half)**2),dy=h(q)-h(a);
+      box(0x9ab7b6,x+(a+q)/2,(h(a)+h(q))/2,m,Math.hypot(q-a,dy)+.029,.184,d+.04,0,0,Math.atan2(dy,q-a));
+      box(P.glassLight,x+(a+q)/2,(3.122+h((a+q)/2))/2,m,q-a,h((a+q)/2)-3.122,d);
+    }
+    for(const [u,v,h] of room.garden)b.ball(P.grass,x+u,h*.674,v,.742,h*.406,.713);
+  }
+  box(P.clay,0,2.34,12,4.971,.22,3.23);
+}
+
 function campus(b){
   b.box(P.turf,0,-.055,3.9,23.8,.14,20.6);
   b.box(P.warmPath,0,.033,-1.1,2.65,.045,14.9);
@@ -80,6 +111,9 @@ function campus(b){
 }
 
 export function buildTransport(place,b){
-  if(place.id==='camp-visitor'){campus(b);return true;}
+  if(place.id==='camp-visitor'){
+    if(place.distant)distantCourt(b);else campus(b);
+    return true;
+  }
   return false;
 }

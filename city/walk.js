@@ -555,7 +555,11 @@ export async function startWalk(canvas, onChange, onLost, {stage,cards=new Map()
     const nearby=inside?[]:districts.filter(district=>!streamedPlaces.has(district.id)&&(overviewMode
       ?Math.hypot(district.x,district.z)<37
       :districtDistance(district)<(place.flying?52:30)));
-    const key=district=>district.id+'/'+(waterStates.get(district.id)||'low');
+    // Full displays are needed at either gate and throughout both rooms.
+    // A two-metre margin prevents rebuilding on each step at the boundary.
+    const distant=d=>d.id==='camp-visitor'&&districtDistance(d)>
+      (districtGroups.has('camp-visitor/low')?13.5:11.5);
+    const key=district=>district.id+'/'+(distant(district)?'far':waterStates.get(district.id)||'low');
     const signature=inside+'|'+revision+'|'+nearby.map(key).join(',');
     if(signature===districtSignature)return;
     districtSignature=signature;
@@ -575,7 +579,8 @@ export async function startWalk(canvas, onChange, onLost, {stage,cards=new Map()
     }
     for(const district of nearby){
       if(districtGroups.has(key(district)))continue;
-      const parts=districtMeshes(district,cards,waterStates.get(district.id));
+      const source=distant(district)?{...district,distant:true}:district;
+      const parts=districtMeshes(source,cards,waterStates.get(district.id));
       if(district.id==='camp-visitor')addWaymarks(parts,district.id);
       const models=batchMeshes(parts,32);
       districtGroups.set(key(district),models);
@@ -752,7 +757,7 @@ export async function startWalk(canvas, onChange, onLost, {stage,cards=new Map()
   let resizePending=true,viewWidth,viewHeight;
   const skyTags=createSkyTags(viewer,refresh);
   const inSight=owner=>owner==='plaza'?campus.visible:owner==='camp-visitor'?
-    districtGroups.get('camp-visitor/low')?.visible:blocks.showing(owner);
+    (districtGroups.get('camp-visitor/low')?.visible||districtGroups.get('camp-visitor/far')?.visible):blocks.showing(owner);
   function streetside({x,z}){
     if(place.mode!=='walk'||place.room||labView||inspection||inTransit()||fixedExperiment)return false;
     if(place.flying)return true;
