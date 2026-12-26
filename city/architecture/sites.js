@@ -63,6 +63,9 @@ export function defineSite({id,origin,position,heading=0,scale=1,parent,...plan}
   // The same parent transform moves the detailed object, low LOD,
   // staff, wheeled vehicle rigs, driver cameras and equipment mounts.
   function place(group){
+    // A joined building may have a deep wing behind one end only.
+    // Its unbuilt corner must remain free for adjacent inspection cameras.
+    if(plan.wingRoof)group.userData.sightZones=[plan.eaves,...plan.wingRoof].map(bounds);
     if(shifted){
       const [x,z]=world(0,0);
       group.position.set(x,plan.datum||0,z);
@@ -387,7 +390,10 @@ export const skyDeck=defineSite({
   id:'sky',origin:[0,0],position:[20.1,27.96],heading:0,scale:1,
   radius:deckRadius,floor:.095,altitude:deckElevation,
   footprint:[-deckRadius,deckRadius,-deckRadius,deckRadius],
-  walkway:{axis:0,half:1.125,turn:20},
+  // Derive the bend from the open strip between the rear wall of the
+  // library and the two north-facing shops. Guide and ground share it.
+  walkway:{axis:0,half:1.125,turn:20,edgeHalf:.627,apron:mall.bounds(campusPaving),
+    bend:(library.bounds(library.footprint)[3]+Math.min(...streetWings.map(w=>mall.bounds(w)[2])))/2},
   lane:[-9.12,-3.75,-1.135,1.135],approach:[-9.12,4.56,-4.56,4.56],
   entrances:{observatory:[-8.26,0,-Math.PI/2,.031]},
   instrument:[1.906,-.279],arc:3.716,desk:[-2.268,-2.339,.704],

@@ -984,12 +984,10 @@ function cinemaCrown(s,detail){
   s.lit(()=>s.tube(0xffbb73,[x,7.846,z],[x,7.897,z],.38,.323,n));
 }
 
-// The two exits open onto the narrow east-west library walk. Keep the
-// paving at both LODs and clear of the library plinth and north doors.
+// The pavement belongs to the permanent city walk. Only the two
+// door arrows belong to the mall, at both levels of detail.
 function campusWalk(s){
-  const [l,r,n,f]=campusPaving,z=(n+f)/2;
-  s.box(0xd6c4a6,(l+r)/2,.052,z,r-l,.072,f-n-.003);
-  for(const v of [-.703,.703])s.box(0x28675c,(l+r)/2,.09,z+v,r-l,.011,.054);
+  const [,,n,f]=campusPaving,z=(n+f)/2;
   for(const [a,b] of northPassages){
     const x=(a+b)/2;
     s.box(0x37726a,x,.091,z,1.394,.012,.722);

@@ -13,14 +13,17 @@ export function sightlines(site,x,z){
   return (model,eye)=>{
     let bounds=volumes.get(model);
     if(!bounds){
-      bounds=new Box3().setFromObject(model).expandByScalar(.19);
+      const box=new Box3().setFromObject(model);
+      bounds=model.userData.sightZones?.map(([l,r,n,f])=>
+        new Box3(new Vector3(l,box.min.y,n),new Vector3(r,box.max.y,f)).expandByScalar(.19)
+      )??[box.expandByScalar(.19)];
       volumes.set(model,bounds);
     }
-    if(bounds.containsPoint(eye))return true;
+    if(bounds.some(b=>b.containsPoint(eye)))return true;
     ray.origin.copy(eye);
     return targets.some(target=>{
       ray.direction.subVectors(target,eye).normalize();
-      return ray.intersectBox(bounds,hit)&&eye.distanceToSquared(hit)<eye.distanceToSquared(target);
+      return bounds.some(b=>ray.intersectBox(b,hit)&&eye.distanceToSquared(hit)<eye.distanceToSquared(target));
     });
   };
 }
