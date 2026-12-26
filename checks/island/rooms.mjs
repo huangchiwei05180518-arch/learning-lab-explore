@@ -2,6 +2,7 @@
 // No visual, learning, or collision state should leak through the door.
 import assert from 'node:assert/strict';
 import {doors,canWalk,enterRoom,outsideDoor,facingDoor,hallAt,roomStep,roomWalkable} from '../../city/places.js';
+import {labPlan} from '../../city/architecture/quantum-layout.js';
 import {room} from '../../city/architecture/campus-room.js';
 import {defineSite} from '../../city/architecture/sites.js';
 import {batchMeshes} from '../../city/world.js';
@@ -54,7 +55,18 @@ for(const door of doors){
     assert.equal(roomStep(original,hall.x+5.15,-5.446),null);
   }else assert.equal(roomStep(original,hall.x+5.15,-2),null);
   for(const dir of [-1,1]){
-    for(let z=-1;z>=-10;z-=.1)assert.ok(roomWalkable(id,hall.x+dir*3.53,z));
+    const meter=id==='physics'&&dir===1&&labPlan.mounted.find(m=>m.id==='meter').frame;
+    if(meter){
+      // The return aisle bends around the installed transmission bench.
+      // Check its body as well as the unobstructed walking line.
+      assert.ok(!roomWalkable(id,hall.x+meter.position[0],meter.position[1]));
+      for(let z=-1;z>=-1.6;z-=.05)assert.ok(roomWalkable(id,hall.x+1.8,z));
+      for(let x=1.8;x<=3.53;x+=.05)assert.ok(roomWalkable(id,hall.x+x,-1.55));
+    }
+    for(let z=-1;z>=-10;z-=.1){
+      const x=dir*3.53;
+      assert.equal(roomWalkable(id,hall.x+x,z),!meter||!meter.within(x,z,meter.footprint,.158));
+    }
   }
   // Legacy saves have no room field. New street positions always do.
   if(id!=='art-gallery')assert.equal(hallAt(original.x,original.z),id);

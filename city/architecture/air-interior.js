@@ -3,7 +3,7 @@
 import {airfield} from './sites.js';
 import {landsidePlan as plan,airSeats,airCounter,airBoard,airBelt} from '../airport-landside.js?v=city-airport-landside-1';
 import {studio} from './studio.js';
-import {laneEdges,checkPlane} from './air-zones.js';
+import {laneEdges,checkPlane,concourseZones,partitions} from './air-zones.js';
 import {luggage} from './transport-studio.js';
 
 const half=Math.PI/2,pi=Math.PI;
@@ -16,10 +16,15 @@ const cx=plan.cx;
 function waitingRoom(s,{cloudGarden,floor,hangingLight}){
   const {group,tube,soft,box,sign,part}=s;
   cloudGarden(s,hangingLight);
-  const [l,r,n,f]=airfield.envelope;
-  floor(s,'slate hall',[l-.192,r+.202,n-.145,f],.096,'#cbcfc7','#a4b0ae',
+  const [l,r,n]=airfield.envelope;
+  const [hall,security,gate,claim]=concourseZones;
+  // Match each finish to the walking plan, with no overlays at the seams.
+  floor(s,'slate hall',[l-.192,r+.202,n-.145,hall.bounds[3]],.096,'#e4ddcb','#bcb7a9',
     [...airSeats.map(([x,z])=>[x,z,1.46,.827]),[airCounter.position[0],68,.867,1.815],
       [airBelt.position[0],68,.941,1.762]],.817);
+  floor(s,'security',security.bounds,.096,'#bdded5','#8eb2ad',[[-34.19,71,.68,1.31]],.61);
+  floor(s,'gate',gate.bounds,.096,'#6c8a9f','#5c788e',[[-34.78,74.42,.54,1.04]],.43);
+  floor(s,'claim',claim.bounds,.096,'#e0bc91','#c9a37f',[[-39.81,71.5,1.46,1.29]],1.13);
   // The original two bays and opposing guide strips keep a clear aisle.
   for(const [x,z] of airSeats){
     group(x,.095,z,0,()=>{
@@ -47,7 +52,7 @@ function waitingRoom(s,{cloudGarden,floor,hangingLight}){
     sign('公共等候區',cx+a*4.165,2.533,z,1.89,.327,-a*half,dark);
   }
   for(const side of [-1,1]){
-    const x=cx+side*.24;
+    const x=cx-side*.24;
     const color=side<0?teal:0xc57a29;
     box(color,x,.106,64.83,.078,.017,3.18);
     for(const a of [-1,1])box(color,x+.061*a,.112,64.293,.058,.018,.213,0,side*a*.623);
@@ -129,6 +134,82 @@ function serviceDesk(s,{attendant}){
   });
 }
 
+// Raised pictograms on the front of the planted beam sit above the
+// timetable. The outbound and inbound openings retain their clear width.
+function zoneMarkers(s){
+  const {box,soft}=s;
+  for(const i of [0,1]){
+    const [,,front]=partitions[i],l=partitions[i][1],r=partitions[i+1][0];
+    const paint=i?teal:0xb65929;
+    for(const x of [l-.071,r+.071])box(paint,x,1.268,front-.056,.059,2.241,.035);
+    s.group((l+r)/2,3.462,68.878,pi,()=>{
+      soft(paint,0,0,-.066,1.654,.769,.145,.069);
+      for(const d of [-1,1])box(cream,d*.609,0,.012,.305,.038,.031);
+      if(i){
+        // Swept wings and a split tail.
+        soft(white,0,0,.021,.094,.619,.046,.043);
+        for(const d of [-1,1]){
+          box(white,d*.169,.028,.019,.323,.085,.041,0,0,-d*.39);
+          box(white,d*.072,-.204,.019,.163,.053,.041,0,0,-d*.36);
+        }
+      }else{
+        soft(white,0,-.018,.02,.562,.379,.048,.063);
+        for(const d of [-1,1]){
+          box(paint,d*.161,-.019,.051,.031,.381,.021);
+          box(white,d*.105,.197,.018,.047,.117,.041);
+          box(white,d*.171,-.226,.018,.053,.066,.041);
+        }
+        box(white,0,.249,.018,.257,.041,.041);
+      }
+    });
+  }
+  // Hold a continuous colour at eye level beneath the open apron view.
+  for(const d of [-1,1]){
+    const x=cx+d*4.147,paint=d<0?0xc36524:teal;
+    for(const y of [.488,3.147])box(paint,x,y,72.615,.042,.092,6.217);
+    for(const z of [69.491,72.196,75.657])box(paint,x,1.802,z,.059,2.655,.066);
+  }
+}
+
+// Continuous paths through both openings, meeting at the boarding
+// lounge. The two colours never cross at the public flight board.
+function wayfinding(s,gate){
+  const {box}=s,exit=-39.544;
+  function stripe(color,pts){
+    for(let i=1;i<pts.length;i++){
+      const [a,b]=pts[i-1],[x,z]=pts[i],dx=x-a,dz=z-b;
+      const length=Math.hypot(dx,dz),angle=Math.atan2(dx,dz);
+      s.group((a+x)/2,0,(b+z)/2,angle,()=>{
+        box(color,0,.106,0,.081,.014,length+.034);
+        if(length>1.18)for(const k of [-1,1])
+          box(color,k*.086,.115,0,.064,.014,.289,0,-k*.708);
+      });
+    }
+  }
+  stripe(0x16796f,[[cx+.24,66.392],[cx+.24,66.977],[gate,66.977],[gate,checkPlane-.348]]);
+  stripe(0x87e8ce,[[gate,checkPlane+.348],[gate,74.419],[-35.354,74.419]]);
+  stripe(0xc36524,[[gate-.206,74.419],[-38.115,74.419],[-38.115,70.115],
+    [exit,70.115],[exit,66.977],[cx-.24,66.977],[cx-.24,66.392]]);
+  // A two-sided header and edge trim over the passage from the gate
+  // to baggage claim. Its piers stay on existing solid wall ends.
+  const [l,r,,end]=partitions[3],wall=(l+r)/2,back=75.655;
+  for(const d of [-1,1]){
+    const paint=d<0?0xb65929:teal;
+    box(paint,wall+d*.082,1.298,end-.093,.041,2.396,.179);
+    box(paint,wall+d*.082,1.298,back,.041,2.396,.098);
+    box(paint,wall+d*.082,2.955,(end+back)/2,.071,.123,back-end+.129);
+    box(cream,wall+d*.082,2.855,(end+back)/2,.067,.052,back-end);
+    box(paint,wall+d*.091,1.126,71.499,.039,.089,3.775);
+    for(let i=0;i<6;i++)
+      box(paint,wall+d*.49,3.109,73.67+i*.349,.936,.102,.098);
+  }
+  box(ink,-37.431,2.628,74.512,.014,.436,1.837);
+  for(const d of [-1,1]){
+    const x=wall+d*.111;
+    for(let i=0;i<3;i++)for(const k of [-1,1])
+      box(d<0?amber:teal,x,1.441+k*.072,72.015+i*.363,.024,.047,.191,k*.85*d);
+  }
+}
 function departures(s){
   const {box,sign,soft,tube}=s;
   const gate=(laneEdges[0]+laneEdges[1])/2;
@@ -151,15 +232,8 @@ function departures(s){
     [-37.421,2.628,74.512,'登機口   ↑',green,-half]
   ])sign(label,x,y,z,1.797,.414,yaw,bg);
   for(const z of [73.779,75.229])tube(ink,[-37.439,2.788,z],[-37.439,4.177,z],.018);
-  for(const x of [-39.544,-35.973]){
-    const paint=x<cx?0xdf8126:0x238c7d;
-    const start=x<cx?68.923:68.471;
-    const end=x<cx?70.563:74.966;
-    box(paint,x,.106,(start+end)/2,.075,.016,end-start);
-    for(const z of x<cx?[69.633]:[70.299,71.634,73.475]){
-      for(const d of [-1,1])box(paint,x+d*.081,.115,z,.056,.014,.268,0,d*(x<cx?.721:-.721));
-    }
-  }
+  zoneMarkers(s);
+  wayfinding(s,gate);
   for(const d of [-1,1]){
     const a=cx+d*1.314,b=cx+d*3.227;
     for(const x of [a,b]){

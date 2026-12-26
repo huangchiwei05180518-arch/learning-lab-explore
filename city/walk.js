@@ -930,12 +930,16 @@ export async function startWalk(canvas, onChange, onLost, {stage,cards=new Map()
         }
       }
       select(!indoors);
-      if(!context){renderer.render(scene,camera,clip);return;}
+      // The gallery's wings share the entrance frustum. Its two cameras
+      // differ by a rigid transform, so the interior depth is still valid
+      // and blocks the plaza behind the theatre screen and solid walls.
+      const keepDepth=indoors&&door.id==='art-gallery';
+      if(!context){renderer.render(scene,camera,clip,null,keepDepth);return;}
       const shadows=renderer.shadowMap.autoUpdate;
       try{
         renderer.shadowMap.autoUpdate=false;
         renderer.autoClear=false;
-        renderer.clearDepth();
+        if(!keepDepth)renderer.clearDepth();
         scene.background=null;
         renderer.clippingPlanes=clip;
         renderer.render(scene,camera);

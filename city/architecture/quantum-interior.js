@@ -2,6 +2,8 @@
 // Its two side galleries open at both ends of the bench.
 import {labDevices,labKeys,labPlan,labDevice,labWalk,labFloor,labEdge,labBack,labGates,labWall,jamb} from './quantum-layout.js';
 import {studio} from './studio.js';
+import {labDoors,bindLabDoors} from './plaza-forms.js';
+import {doors} from '../places.js?v=island-streets-1';
 
 const dark=0x152d3c,ink=0x204452,teal=0x23726f,ice=0x8bded4,oak=0xac693b,gold=0xffcf7c,
   birch=0xe5ba80,brass=0xc89855,chalk=0xe1eee6,glow=0xf9f1ca,rail=0x517481;
@@ -131,6 +133,19 @@ function theatreWalls(s){
     });
   }
 }
+// Only the far face of the portal is drawn inside the opening. Park
+// the near face behind the jamb so handles cannot appear twice.
+function slide(leaves,door,p){
+  if(!Number.isFinite(p?.x)||!Number.isFinite(p.z))return;
+  const inside=p.room===door.id;
+  const [u,v]=inside?[p.x-door.hall.x,p.z]:door.site.local(p.x,p.z);
+  const distance=Math.hypot(Math.max(0,Math.abs(u)-door.half),v);
+  // Fully open by 1.28, before a visitor can reach the threshold.
+  const t=Math.min(1,Math.max(0,(3.74-distance)/2.46));
+  const travel=leaves.park*t*t*(3-2*t);
+  for(const move of leaves.room)move(inside?leaves.park:travel);
+  for(const move of leaves.street)move(inside?travel:leaves.park);
+}
 function entrance(s){
   const b=s.box;
   for(const d of sides){
@@ -145,11 +160,11 @@ function entrance(s){
       const u=d*(2.192+i*.464);
       b(i%2?oak:birch,u,2.176,-.19,.145,3.337,.183);
     }
-    // A step through this opening must never pass through glass. The
-    // view beyond it is the same plaza that the visitor just crossed.
     b(ink,d*1.618,1.266,-.014,.112,2.401,.145);
-    b(brass,d*1.624,1.219,-.1,.052,.77,.063);
   }
+  b(rail,0,2.508,-.219,6.642,.129,.171);
+  b(ice,0,2.486,-.309,6.491,.021,.015);
+  b(rail,0,.113,-.199,6.633,.027,.123);
   b(ink,0,5.012,0,3.527,4.009,.448);
   b(dark,0,2.832,.446,3.625,.694,1.398);
   b(oak,0,2.861,-.292,3.361,.586,.142);
@@ -237,6 +252,8 @@ function wing(s,d){
 export async function create(){
   const [draw,{countColumns,updateReadout,showNeedle,lineBench}]=await Promise.all([labPlan.renderer(),labDevices()]);
   const [x,z]=labFloor.position;
+  const door=doors.find(d=>d.id===labFloor.id);
+  let leaves;
   let lastSession,lastNote,lastEqual,lastCounts,lastMode,lastDisplay,lastLine;
   return {
     walks:[labWalk()],
@@ -249,7 +266,14 @@ export async function create(){
       main.group(x,0,z,0,()=>{
         floor(main);dome(main);theatreWalls(main);entrance(main);
       });
+      const spec=labDoors(main,door,x,-.05);
+      const first=list.length;
       main.finish();
+      leaves={room:[],street:[],park:spec.park};
+      for(const mesh of list.slice(first)){
+        bindLabDoors(mesh,spec);
+        if(mesh.userData.slideLabDoor)leaves.room.push(mesh.userData.slideLabDoor);
+      }
       yield;
       const side=studio(list,0,0,0,44);
       side.group(x,0,z,0,()=>{for(const t of sides)wing(side,t);});
@@ -262,6 +286,14 @@ export async function create(){
       yield;
     },
     present(group,{session,note,equal=false,visitor}={}){
+      // Bind only the matching plaza in this scene, once per visit.
+      if(!leaves.street.length&&group.parent){
+        group.parent.traverse(m=>{
+          if(m.userData.slideLabDoor&&!leaves.room.includes(m.userData.slideLabDoor))
+            leaves.street.push(m.userData.slideLabDoor);
+        });
+      }
+      slide(leaves,door,visitor);
       const display=!visitor||visitor.z< -5.94;
       const mode=session?.mode??'double';
       if(lastLine!==lineBench.now){

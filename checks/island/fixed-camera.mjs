@@ -35,4 +35,18 @@ assert.notDeepEqual(draw(bg),first);
 painter.setSize(90,60);
 assert.deepEqual(draw(bg),draw(),'invalid dimensions fall back to a full frame');
 assert.deepEqual(draw(empty()),draw());
-console.log('PASS fixed court, occlusion in both directions, dynamic movement, resize and ordinary street render');
+// Gallery door pass. The same screen-space transform is used on both
+// sides of the opening. The back layer must not cover a solid interior.
+player.position.x=0;
+const combined=draw();
+player.visible=false;
+draw();
+street.visible=false;
+player.visible=true;
+painter.render(scene,camera,[],null,true);
+assert.deepEqual(ctx.current,combined,'inside and outside share the depth buffer');
+painter.render(scene,camera,[]);
+assert.notDeepEqual(ctx.current,combined,'other doors still reset depth');
+street.visible=true;
+assert.deepEqual(draw(),combined,'return to the street resets both buffers');
+console.log('PASS fixed court, occlusion, movement, resize, gallery compositing and exit');

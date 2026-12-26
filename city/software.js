@@ -92,13 +92,15 @@ export function softwareRenderer(canvas, campus, {useCameraNear=false,worldMatri
   function background(){
     return {pixels:pixels.slice(),depth:depth.slice(),width,height};
   }
-  function render(scene,camera,planes,still){
+  // A cached court owns both buffers. A second portal pass can keep
+  // the current frame's depth without using that cache.
+  function render(scene,camera,planes,still,keepDepth=false){
     if(still&&(still.width!==width||still.height!==height||planes))still=null;
     const near=useCameraNear?camera.near:.085;
     const transform=camera.matrixWorldInverse.clone();
     const fx=camera.projectionMatrix.elements[0]*width/2,fy=camera.projectionMatrix.elements[5]*height/2;
     if(still){depth.set(still.depth);pixels.set(still.pixels);}
-    else depth.fill(0);
+    else if(!keepDepth)depth.fill(0);
     // A pixel's world ray is affine in x/y. Multiplying the plane
     // distance by reciprocal depth gives the same test as WebGL.
     clip=planes?.map(p=>{

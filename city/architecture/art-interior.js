@@ -1,7 +1,7 @@
 // A folded canopy filters daylight around a dark central theatre.
 // No skyline cutouts. Each glazed opening looks into a deep, enclosed
 // planting court. Film, ribs and planting are separate physical surfaces.
-import {artWork,artWalk,artPlan,opening,stageWall,stageRear,wingEdge,back} from './art-layout.js';
+import {artWork,artWalk,artPlan,opening,stageWall,stageRear,wingEdge,wingAisle,back} from './art-layout.js';
 import {studio} from './studio.js';
 
 const turn=Math.PI/2,wood=0x603849,bone=0xf2dfbf,ink=0x273947,brass=0xd7a758,
@@ -9,15 +9,22 @@ const turn=Math.PI/2,wood=0x603849,bone=0xf2dfbf,ink=0x273947,brass=0xd7a758,
 const stains=[0xd5754d,0xf2c169,0xfcdb98,0x69bca9,0x438b98];
 const colours=['#73334c','#336666'];
 const sides=[-1,1];
+const finish=side=>side<0?rose:0x206468;
+const passage=0x244357;
 function floor(s){
   const b=s.box;
   b(0xbc9273,0,.009,back/2+.542,25.72,.164,-back+1.42);
   b(0x77514a,0,.095,stageRear/2,stageWall*2,.011,-stageRear);
+  // Warm cut-paper studio, cool projection room and slate rear gallery.
+  // Joint lines and the brass loop sit proud of these three finishes.
+  for(const side of sides)
+    b(side<0?0xc8876f:0x7eaba2,side*(stageWall+wingEdge)/2,.088,stageRear/2,wingEdge-stageWall,.01,-stageRear);
+  b(0x536f7b,0,.088,(stageRear+back)/2,wingEdge*2,.01,stageRear-back);
   // Short slats in the centre, large stonework tiles in the bright wings.
   for(let i=-12;i<=12;i++){
     const x=i*1.024,inside=Math.abs(x)<stageWall;
-    const end=inside?stageRear:0;
-    b(0xa67d61,x,.093,(end+back)/2,.019,.007,end-back);
+    b(0x415861,x,.093,(stageRear+back)/2,.019,.007,stageRear-back);
+    if(!inside)b(x<0?0xa96058:0x568781,x,.093,stageRear/2,.019,.007,-stageRear);
     if(inside){
       for(const t of [0,.47])b(0x624142,x+t,.102,stageRear/2,.013,.005,-stageRear);
     }
@@ -26,18 +33,18 @@ function floor(s){
     const z=back+j*1.064;
     for(const side of sides){
       const a=z>stageRear?stageWall:0;
-      b(0xa87c63,side*(wingEdge+a)/2,.093,z,wingEdge-a,.006,.014);
+      b(!a?0x415861:side<0?0xa96058:0x568781,side*(wingEdge+a)/2,.093,z,wingEdge-a,.006,.014);
     }
   }
   // An uninterrupted pair of brass inlays through both openings.
   for(const side of sides){
-    const x=side*8.02;
+    const x=side*wingAisle;
     for(const t of sides){
       const d=.82*t;
       const line=t===1?0xf8d687:0xe0ae5e;
       b(line,x+side*d,.105,-8.01,.047,.009,8.936+2*d);
-      b(line,(x+side*d)/2,.106,opening.z+d,8.02+d,.009,.047);
-      b(line,(x+side*d)/2,.104,-12.48-d,8.02+d,.01,.047);
+      b(line,(x+side*d)/2,.106,opening.z+d,wingAisle+d,.009,.047);
+      b(line,(x+side*d)/2,.104,-12.48-d,wingAisle+d,.01,.047);
       b(line,side*(1.231+t*.128),.11,-1.354,.038,.008,2.71);
     }
     b(brass,side*3.379,.107,-6.549,.045,.007,5.938);
@@ -48,7 +55,7 @@ function floor(s){
   }
 }
 function portal(s,side){
-  const b=s.box,w=opening.half;
+  const b=s.box,w=opening.half,accent=finish(side);
   for(const [l,r] of [[stageRear,-w+opening.z],[w+opening.z,.159]]){
     const u=side>0?l-opening.z:opening.z-r,v=side>0?r-opening.z:opening.z-l;
     b(0x523144,(u+v)/2,3.342,0,v-u,6.684,.284);
@@ -59,7 +66,9 @@ function portal(s,side){
   }
   b(wood,0,5.38,0,2*w,3.056,.33);
   for(const t of sides){
-    b(plum,t*w,1.59,0,.213,3.18,.52);
+    b(accent,t*w,1.59,0,.213,3.18,.52);
+    b(accent,t*(w+.135),1.68,.207,.138,3.36,.107);
+    b(brass,t*(w+.224),1.66,.213,.034,3.32,.106);
     b(brass,t*(w-.113),1.54,0,.043,3.08,.562);
     b(brass,t*w,.298,0,.289,.396,.557);
   }
@@ -70,11 +79,22 @@ function portal(s,side){
     const d=pt(i+1,-.193),e=pt(i,-.193);
     s.face(wood,a,[a[0],4.148,.193],[c[0],4.148,.193],c);
     s.face(wood,d,[d[0],4.148,-.193],[e[0],4.148,-.193],e);
-    s.face(bone,a,c,d,e);
+    s.face(accent,a,c,d,e);
     s.tube(brass,a,c,.073,.073,6);
     s.tube(brass,d,e,.05,.05,6);
   }
-  for(const d of sides)s.tube(brass,[d*.779,3.216,0],[d*.779,3.821,0],.023);
+  // The fanlight carries the colour of the room beyond. Keep all panes
+  // above the hanging sign and leave the arched passage open below it.
+  for(let i=0;i<10;i++){
+    const edge=n=>[1.045*Math.cos(n*Math.PI/10),3.134+.696*Math.sin(n*Math.PI/10),0];
+    const a=edge(i),c=edge(i+1);
+    const tint=i%2?accent:side<0?0xde7851:0x63bba7;
+    s.face(tint,[0,3.134,0],a,c);
+    s.face(tint,[0,3.134,0],c,a);
+    s.tube(brass,[0,3.134,0],a,.016,.016,5);
+    s.tube(brass,a,c,.021,.021,5);
+  }
+  for(const d of sides)s.tube(brass,[d*.779,3.124,0],[d*.779,3.69,0],.023);
   b(brass,0,2.888,0,2.14,.486,.158);
   for(const t of sides){
     const label=t===1?(side<0?'剪影工坊':'試映室'):'光影展廳';
@@ -167,6 +187,33 @@ function court(s){
   s.pane(0,2.438,.045,3.087,3.313,0,0xbadae6);
   for(const i of [-1,0,1])s.pane(i*.941,3.698,.025,.92,.584,0,stains[i+1]);
 }
+// The side rooms open onto the rear gallery. Keep the full sightline
+// through the rear windows and seat both jambs on existing wall ends.
+function galleryGate(s,side,axis,w){
+  const b=s.box,accent=finish(side),z=stageRear,y=2.591,lane=side*wingAisle;
+  b(ink,axis,3.002,z,w,.789,.365);
+  for(const d of sides){
+    const x=axis+d*(w/2-.079);
+    b(accent,x,1.646,z,.191,3.13,.342);
+    b(brass,x-d*.087,1.381,z,.037,2.546,.388);
+    b(brass,x,.297,z,.228,.381,.401);
+    b(brass,axis,2.637,z+d*.202,w,.049,.072);
+    b(d>0?passage:accent,axis,3.003,z+d*.195,w-.177,.655,.063);
+    for(const t of sides){
+      const u=axis+t*(w/2-.17);
+      s.tube(brass,[u,2.207,z+d*.145],[u-t*.641,2.626,z+d*.145],.057,.057,6);
+      for(let i=0;i<4;i++){
+        const q=axis+t*(1.623+i*.47);
+        b(i%2?brass:glow,q,2.984,z+d*.247,.166,.166,.035,0,0,Math.PI/4);
+      }
+    }
+    b(brass,lane,y,z+d*.241,2.081,.514,.066);
+  }
+  b(glow,axis,2.593,z,w-.488,.037,.094);
+  b(ink,lane,y,z,2.062,.493,.441);
+  s.sign('倍率長廊',lane,y,z+.284,1.992,.461,0,'#244357');
+  s.sign(side<0?'剪影工坊':'試映室',lane,y,z-.284,1.992,.461,Math.PI,colours[+(side>0)]);
+}
 function wing(s,side){
   const b=s.box,axis=side*(wingEdge+stageWall)/2,w=wingEdge-stageWall;
   b(bone,axis,2.941,.015,w,6.026,.259);
@@ -179,7 +226,7 @@ function wing(s,side){
     s.group(side*wingEdge,0,z,-side*turn,()=>court(s));
     s.pool(0x34463b,side*(wingEdge-1.38),.112,z,1.652,1.413);
   }
-  const accent=side>0?0x295462:rose;
+  const accent=finish(side);
   b(accent,axis,4.438,-.159,w,.361,.168);
   for(let i=-4;i<=4;i++){
     const x=axis+i*.721;
@@ -212,11 +259,7 @@ function wing(s,side){
     b(accent,side*(wingEdge-.188),2.185,z,.134,4.232,.28);
     s.tube(ink,[side*(wingEdge-.186),3.67,z],[side*(wingEdge-1.29),4.761,z],.061);
   }
-  const sign=side<0?'剪影工坊':'試映室',color=colours[+(side>0)];
-  b(accent,axis,3.695,-10.506,2.68,.559,.149);
-  for(const d of sides)s.tube(brass,[axis+d*1.161,3.895,-10.506],[axis+d*1.161,5.68,-10.506],.021);
-  s.sign('倍率長廊',axis,3.695,-10.418,2.339,.494,0,color);
-  s.sign(sign,axis,3.695,-10.597,2.339,.494,Math.PI,color);
+  galleryGate(s,side,axis,w);
 }
 function rear(s){
   const b=s.box,mid=(back+stageRear)/2,w=stageRear-back;
@@ -233,7 +276,7 @@ function rear(s){
       b(0x3b6c71,x+.391*side,2.232,back+.131,.58,2.918,.036);
       s.ring(0xe4bc79,x+.85*side,2.27,back+.197,.54,.033);
     }
-    s.sign(side<0?'剪影工坊  →':'←  試映室',side*3.288,2.292,stageRear-.159,2.792,.47,Math.PI,'#70334d');
+    s.sign(side<0?'剪影工坊  →':'←  試映室',side*3.288,2.292,stageRear-.159,2.792,.47,Math.PI,colours[+(side>0)]);
   }
   for(let i=-6;i<=6;i++){
     b(ink,i*.79,4.385,mid,.105,.302,w);

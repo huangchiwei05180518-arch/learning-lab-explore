@@ -47,7 +47,9 @@ function vault(s,zone){
     b(side,d*4.67,4.604,-5.17,1.332,.25,10.794);
     b(frame,d*4.147,4.364,-5.176,.257,.301,10.8);
     b(light,d*4.16,4.194,-5.163,.107,.052,10.356);
-    for(const z of [-2.012,-5.376,-8.99]){
+    // Brace the mill wall at its columns, clear of both roller housings.
+    const mill=(art&&d<0)||(zone.id==='industry'&&d>0);
+    for(const z of mill?columnStations(-1):[-2.012,-5.376,-8.99]){
       s.tube(frame,[d*4.93,3.505,z],[d*4.104,4.301,z],.068);
       s.tube(gold,[d*4.936,3.79,z],[d*4.455,4.404,z],.028);
     }
@@ -75,6 +77,32 @@ function vault(s,zone){
     s.pool(0x372f1d,u,.104,z,1.012,1.236);
   }
 }
+// Both mill shutters park above the real openings. Only the guides
+// reach the floor, inside the jambs already used by galleryWalkable.
+function millDoor(s,x,z,w){
+  const {box:b,tube}=s,bronze=0xaa673e,steel=0x335d57;
+  const span=2*w,y=3.927;
+  tube(steel,[x,y,z-w-.12],[x,y,z+w+.12],.277,.277,16);
+  for(let i=0;i<3;i++)b(i===2?bronze:steel,x,3.078-i*.076,z,.244,.067,span-.056);
+  for(const d of [-1,1]){
+    const edge=z+d*(w+.086);
+    b(iron,x,1.519,edge,.42,2.824,.165);
+    b(bronze,x,.338,edge,.438,.476,.196);
+    b(gold,x,.589,edge,.441,.038,.195);
+    for(const f of [-1,1]){
+      const face=x+f*.218;
+      b(bronze,face,1.927,edge,.032,2.632,.073);
+      for(const h of [.768,1.883,2.974])
+        tube(gold,[face,h,edge],[face+f*.03,h,edge],.034,.034,8);
+      b(gold,face,3.372,z+d*(w-.315),.024,.044,.346);
+    }
+    for(const [u,metal] of [[w-.323,gold],[w-.075,bronze]])
+      tube(metal,[x,y,z+d*u],[x,y,z+d*(u+.069)],.303,.303,12);
+    b(iron,x,3.812,edge,.49,.706,.126);
+    b(steel,x+d*.187,.104,z,.116,.009,span-.081);
+    b(gold,x+d*.187,.111,z,.024,.007,span-.081);
+  }
+}
 function passage(s,zone,other,d){
   const b=s.box,x=half*d,frame=other.accent;
   let last=-10.469;
@@ -97,6 +125,7 @@ function passage(s,zone,other,d){
       const target=n===-d?other:zone;
       s.sign(target.name,x+.211*n,3.365,z,2.057,.397,turn*n,target.ink);
     }
+    if(other.id==='industry')millDoor(s,x,z,w);
     last=h;
   }
   b(zone.wall,x,2.331,(.179+last)/2,.206,4.702,.179-last);

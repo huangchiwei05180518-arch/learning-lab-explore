@@ -6,6 +6,7 @@ import {defineSite} from './sites.js';
 
 const quarter=Math.PI/2;
 export const stageWall=5.24,stageRear=-10.45,wingEdge=12.72,back=-14.92;
+export const wingAisle=8.02;
 export const opening={z:-3.542,half:1.212};
 export const artFloor=defineSite({id:'art-gallery',origin:[0,0],position:[0,0],
   footprint:[-wingEdge,wingEdge,back,.18]});
@@ -69,6 +70,9 @@ export function artWalk(plan=artPlan){
 }
 const frames=[[[0,-1.4,0],.606],...artPlan.stops.map(([,x,z,yaw],i)=>[[x,z,yaw],[.69,.644,1.137,.761][i]]),
   [stageSide,.825],[last,.594],
+  // Fit the two-sided portal from the brass loop, including the near
+  // approach from the rear aisle in tall, narrow displays.
+  ...[-1,1].flatMap(d=>[[[d*wingAisle,-12.14,Math.PI],.998],[[d*wingAisle,-6.64,0],.56]]),
   ...[-1,1].map(d=>[[d*3.287,opening.z+.51,-d*quarter],1.069])];
 export function artLens(p,aspect){
   let lens=72;
