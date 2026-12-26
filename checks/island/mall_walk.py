@@ -41,7 +41,11 @@ def check(v):
     sample(v,'window-1')
     face(p,pi)
     start=pose(p)
-    for _ in range(6):
+    # The last stride can approach in centimetre increments in the
+    # software renderer. Check every position against the actual collision
+    # line (37.90 - 0.11 wall half-depth - 0.13 pedestrian clearance).
+    taps=v.data['windowTaps']=[start['z']]
+    for _ in range(12):
         before=pose(p)
         if v.touch:press(p,'.pad [data-key="up"]')
         else:
@@ -49,9 +53,10 @@ def check(v):
             p.keyboard.press('w')
         settle(p)
         end=pose(p)
-        assert end['z']<37.791 and abs(end['x']-start['x'])<.016,end
+        taps.append(end['z'])
+        assert before['z']<=end['z']<=37.66001 and abs(end['x']-start['x'])<.016,end
         if abs(end['z']-before['z'])<.001:break
-    else:raise AssertionError(('walked through the glass',before,end))
+    else:raise AssertionError(('no full stop at window',taps))
     assert end['z']>start['z']
     face(p,-2.818)
     sample(v,'window-2')
