@@ -670,12 +670,12 @@ export function createCityExpansion({go,showDialog,getEngine,observationEntry,in
           :courtNote(state.court)||marketNote(state.market);
       }
       if(place.id==='cinema')localNote.textContent=state.indoors==='cinema-upper'
-        ?'沿原樓梯回到一樓售票大廳，也可以走二樓迴廊到中庭電梯。'
+        ?'過連橋回二樓售票大廳，從商場樓梯或中庭電梯下樓。'
         :cinemaFallback?'這張圖是二樓放映區。可用下方的「回購物中心一樓」回到大廳圖文。'
         :place.summary;
       if(place.id==='shopping-centre')localNote.textContent=state.indoors==='mall-passage'
-        ?'青綠門回中庭，橘門進服飾店，紫門通往電影院。'
-        :state.indoors?'沿後方走廊前往服飾店、電影院。從原門可回街道。':place.summary;
+        ?'青綠門回中庭，橘門進服飾店，沿商場樓梯上二樓看電影。'
+        :state.indoors?'沿後方走廊前往服飾店或美食街，搭電梯上二樓看電影。':place.summary;
     }else if(action.hasAttribute?.('aria-controls')){
       action.removeAttribute('aria-controls');action.removeAttribute('aria-expanded');
     }

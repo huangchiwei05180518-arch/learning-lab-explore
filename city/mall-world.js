@@ -1,7 +1,10 @@
+import {homeDeck} from './architecture/department-plan.js';
+import {northWalls,rearWallRuns,northPassages,rear,foodGate} from './architecture/annex-plan.js';
 // One continuous mall. All fixtures and floor plates are in island coordinates.
+import {arcadeOrders,mosaic} from './architecture/arcade.js';
 import {mall} from './architecture/sites.js';
 import {mallRoomWalls,mallPassageWalls,mallRooms,rearDoorLimits,rearDoorZ,passage} from './mall-layout.js';
-import {cinemaStair,stairTreads} from './mall-stairs.js';
+import {cinemaStair,stairTreads,belt} from './mall-stairs.js';
 import {mezzanine,deckRails,lift,liftWalls} from './architecture/mall-plan.js';
 import {marketDome,colonnade} from './architecture/street-forms.js';
 import {studio} from './architecture/studio.js';
@@ -15,10 +18,13 @@ export function slab(s,c,[l,r,n,f],y,h){
   s.box(c,(l+r)/2,y+h/2,(n+f)/2,r-l,h,f-n);
 }
 
-// Keep paving in the atlas without hiding it when the visitor turns off
-// lettering. Its only extra geometry is one quad per floor in the batch.
-export function mallFloor(s,...args){
-  s.part({surface:true},()=>floor(s,...args));
+// Floor art has a different aspect ratio from the narrow labels. Keep
+// each large plate tightly cropped, at its native resolution and on the
+// ground even when the visitor hides writing. One quad per zone.
+export function mallFloor(list,key,bounds,y,base,grout,shadows,grid){
+  const s=studio(list);
+  s.part({surface:true},()=>floor(s,key,bounds,y,base,grout,shadows,grid,32));
+  s.finish();
 }
 
 function facade(s){
@@ -55,8 +61,8 @@ function facade(s){
       box(gold,x+a*.998,1.32,front+.195,.035,2.365,.038);
     }
     box(ink,x,2.429,front,w,.267,.311);
-    const canopy=id==='cinema'?w-.412:2.029;
-    box(color,x,2.518,front+.579,canopy,.145,1.622);
+    const canopy=2.029;
+    box(id==='cinema'?pine:color,x,2.518,front+.579,canopy,.145,1.622);
     box(0xfce1a1,x,2.455,front+1.389,canopy+.013,.058,.034);
     // Give each doorway a separate inward face backed by an opaque
     // plate. Reuse the same atlas tile. Clear the canopy on the inside.
@@ -77,11 +83,9 @@ function facade(s){
         for(const a of [-1,1])tube(gold,[x+a*1.523,3.008,38.302],[x+a*1.523,3.407,38.302],.037);
       });
     }else if(id==='cinema'){
-      box(0xf5bd67,x,2.469,front+.795,w-.489,.16,1.663);
       s.part({streetSign:true},()=>{
-        soft(ink,x,2.62,39.023,5.277,.55,.167,.163);
-        sign('商場南口    ・    電影院  2F',x,2.626,39.112,4.517,.369);
-        for(let i=-11;i<=11;i++)box(light,x+i*.219,2.399,39.108,.059,.053,.027);
+        soft(pine,x,2.636,39.079,2.438,.456,.119,.063);
+        sign('商 場   南 口',x,2.636,39.144,1.977,.334,0,'#185c54');
       });
     }else{
       s.part({streetSign:true},()=>{
@@ -106,16 +110,18 @@ function facade(s){
   }
   box(ivory,11.249,4.178,33.773,.155,3.533,8.13);
   for(let j=0;j<6;j++)box(stone,11.347,4.112,30.236+j*1.373,.058,3.38,.044);
-  box(stone,-2.55,4.143,29.792,27.72,3.51,.19);
+  for(const [l,r] of rearWallRuns)box(stone,(l+r)/2,4.143,29.792,r-l,3.51,.19);
   for(let i=0;i<18;i++){
+    if(northPassages.some(([l,r])=>-15.586+i*1.534>=l-.694&&-15.586+i*1.534<=r+.694))continue;
     box(ink,-15.586+i*1.534,4.337,29.648,1.378,1.168,.092);
     box(0x518089,-15.586+i*1.534,4.337,29.584,1.251,1.065,.036);
   }
   for(const x of [-16.288,-7.752,-5.55,1.484,4.894,11.167]){
+    if(northPassages.some(([l,r])=>x>l-.17&&x<r+.17))continue;
     box(0xa89b84,x,2.847,29.656,.226,5.613,.202);
     tube(ink,[x,.245,29.501],[x,5.797,29.501],.061);
   }
-  for(const h of [.307,2.576,2.725])box(h<1?slate:pine,-2.553,h,29.686,27.781,.137,.181);
+  for(const [l,r] of rearWallRuns)for(const h of [.307,2.576,2.725])box(h<1?slate:pine,(l+r)/2,h,29.686,r-l,.137,.181);
   for(const x of [-10.576,-2.762,5.092]){
     for(let i=0;i<7;i++)box(0xb8ab94,x+i*.279,1.523,29.626,.155,1.5,.091);
   }
@@ -127,7 +133,8 @@ function facade(s){
 function arcade(s){
   const {box,tube,sign}=s;
   slab(s,stone,passage,-.026,.114);
-  mallFloor(s,'promenade',passage,.097,'#ede1c8','#cfc3a7',[],1.337);
+  s.part({},()=>arcadeOrders(s));
+  for(const wall of northWalls)slab(s,ivory,wall,0,2.457);
   for(const wall of mallPassageWalls)slab(s,ivory,wall,0,2.447);
   for(const r of mallRooms){
     const [l,rgt]=rearDoorLimits(r),cx=(l+rgt)/2;
@@ -138,11 +145,12 @@ function arcade(s){
       if(i===0&&r.id==='shopping-centre')continue;
       slab(s,ivory,walls[i],0,i<2?2.54:2.424);
     }
+    const header=r.id==='cinema'?3.246:2.32;
     for(const edge of [l-.065,rgt+.065]){
-      box(r.color,edge,1.26,rearDoorZ,.125,2.364,.342);
-      box(gold,edge,1.26,rearDoorZ-.184,.033,2.217,.023);
+      box(r.color,edge,header/2+.1,rearDoorZ,.125,header+.044,.342);
+      box(gold,edge,header/2+.1,rearDoorZ-.184,.033,header-.103,.023);
     }
-    box(r.color,cx,2.32,rearDoorZ,rgt-l+.25,.246,.318);
+    box(r.color,cx,header,rearDoorZ,rgt-l+.25,.246,.318);
     box(r.color,cx,.112,32.13,rgt-l+.1,.032,.139);
     if(r.id!=='cinema'){
       const title=r.id==='clothing-shop'?'服飾店':'購物中心';
@@ -153,36 +161,40 @@ function arcade(s){
       // brass floor inlay east to the counter without taking the lift.
       sign('1F   咖啡吧   ↗',cx,2.32,rearDoorZ+.166,2.191,.241,0,'#51402e');
     }
-    box(brass,cx,.113,31.736,.087,.022,.775);
+
   }
-  // One continuous brass line with short branches at every entrance.
-  box(0xb58a47,-2.555,.11,31.35,26.783,.018,.106);
-  for(let i=0;i<14;i++){
+  for(let i=0;i<5;i++){
     const x=-15.387+i*1.985;
     box(0xb5a585,x,1.22,29.94,.095,2.271,.069);
-    box(light,x,2.338,31.096,1.475,.054,.133);
+    // Mount strip lights on the solid edge of the glazed balcony.
+    box(light,x,2.338,x>homeDeck[0]?31.884:31.096,1.475,.054,.133);
   }
   for(const [x,w] of [[-6.659,1.905],[3.197,3.013]]){
     box(stone,x,.052,34.937,w,.083,5.015);
-    box(0xbda175,x,.098,34.623,.067,.027,4.35);
+    if(x<0)box(0xbda175,x,.098,34.623,.067,.027,4.35);
     rampSign(s,x<0?'中庭 ←':'1F  咖啡吧',x,2.197,32.455,1.562,Math.PI,'#614432');
   }
-  for(const [x,label] of [[-12,'← 書店   中庭   電梯 →'],[-6.571,'← 中庭    1F 咖啡吧 →'],[3.556,'← 影城   ↓ 咖啡吧   服飾 →'],[8,'← 影城    咖啡吧']]){
-    rampSign(s,label,x,1.667,30.025,2.923);
+  for(const [x,label] of [[-12,'← 書店   中庭   電梯 →'],[-6.571,'← 中庭    1F 咖啡吧 →']]){
+    rampSign(s,label,x,1.667,29.986,2.923);
   }
-  for(const z of [32.918,34.868,36.816]){
-    box(ink,3.19,2.634,z,3.061,.22,.132);
-    box(0xe4cea4,3.19,2.662,z-.975,3.055,.164,1.871);
+  for(const [a,b] of northPassages){
+    const x=(a+b)/2;
+    const dining=a===foodGate[0];
+    rampSign(s,dining?'↑  國際美食街':'↑  服飾街  ・  北口',x,2.828,29.224,Math.min(b-a-.195,1.902),0,'#793443');
+    rampSign(s,'中庭  ↑  咖啡吧',x,2.828,29.077,Math.min(b-a-.195,1.902),Math.PI,'#275453');
+    s.part({streetSign:true},()=>rampSign(s,dining?'商場  ・  美食街':'商場北口  ・  服飾街',x,4.105,rear-.069,b-a-.109,Math.PI,'#384b51'));
+    rampSign(s,'←  校園步道',x,2.648,rear+.26,1.458,0,'#28544e');
+    for(const d of [-1,1]){
+      const q=x+d*Math.min((b-a)*.395,.871);
+      tube(brass,[q,2.98,29.151],[q,6.117,29.151],.028);
+      tube(brass,[x+d*.56,2.82,rear+.26],[x+d*.56,5.724,rear+.26],.021);
+    }
   }
-  box(0xe2c497,6.016,2.587,31.054,10.615,.136,2.621);
-  box(0xbbab99,-2.019,2.47,31.054,7.553,.149,2.642);
-  for(const x of [-6.67,3.237])for(const z of [33.4,35.527]){
-    tube(light,[x,2.318,z],[x,2.357,z],.235);
-  }
+  for(const z of [33.4,35.527])tube(light,[-6.67,2.318,z],[-6.67,2.357,z],.235);
 }
 function balcony(s){
   const {box,tube}=s;
-  for(const rect of mezzanine)slab(s,0xbfae95,rect,level-.16,.16);
+  for(const rect of mezzanine)if(rect!==homeDeck)slab(s,0xbfae95,rect,level-.16,.16);
   for(const [l,r,n,f] of deckRails){
     const w=r-l,d=f-n;
     slab(s,0x3c5354,[l,r,n,f],level,.148);
@@ -198,21 +210,56 @@ function balcony(s){
   box(0x8e573f,-10.972,2.56,32.517,.112,.018,2.394);
   box(0x8e573f,-6.554,2.558,34.236,.124,.018,5.799);
   box(0x8e573f,-4.384,2.558,37.103,4.443,.018,.128);
-  rampSign(s,'影廳  →',-10.78,4.178,30.088,1.961,0,'#513458');
-  rampSign(s,'←  影廳',-6.633,4.846,37.614,1.597,0+Math.PI,'#513458');
-  rampSign(s,'電梯  →',-6.759,4.24,30.065,1.784);
-  rampSign(s,'← 電梯    影廳 →',-4.112,4.812,37.664,2.629,Math.PI,'#52355c');
+  rampSign(s,'←  童書・閱讀咖啡席',-10.849,5.213,31.997,2.258,0,'#254852');
+  rampSign(s,'影廳  ↑',-6.529,4.811,32.866,1.406,Math.PI,'#513458');
+  rampSign(s,'←  影廳',-6.442,4.823,37.653,1.326,Math.PI,'#513458');
+  rampSign(s,'← 電梯  影城 →',-6.617,5.215,31.997,1.628);
+  rampSign(s,'← 影廳   售票 →',-3.991,4.812,37.664,2.016,Math.PI,'#52355c');
+}
+// A single moving mesh for the whole flight. At each pitch the lower
+// step emerges flush with the comb while the last disappears under the sill.
+function escalator(s){
+  const {box,tube,part}=s;
+  const {tread,riser,left:l,right:r}=belt,w=r-l,c=(r+l)/2;
+  const run=top-bottom,span=Math.hypot(run,level),tilt=-Math.atan2(level,run);
+  const plate=(near,far,y)=>{
+    box(ink,c,y-.092,(near+far)/2,w-.094,.18,far-near);
+    box(0x8ba3aa,c,y-.017,(near+far)/2,w-.095,.031,far-near);
+    box(0xf8c655,c,y-.009,near+.017,w-.094,.028,.031);
+  };
+  plate(top-tread,top,level);
+  part({motion:'escalator'},()=>{
+    for(const q of stairTreads)plate(q.near,q.far,q.y);
+  });
+  for(const x of [l,r]){
+    // A dark rubber handrail above a warm brass edge and a lit skirt.
+    box(slate,x,level/2+.356,(bottom+top)/2,.079,1.046,span,tilt);
+    box(brass,x,level/2+.713,(bottom+top)/2,.084,.066,span,tilt);
+    tube(ink,[x,.936,bottom],[x,level+.936,top],.058,.058,10);
+    for(const [z,h,d] of [[bottom,0,-1],[top,level,1]]){
+      tube(ink,[x,h+.936,z],[x,h+.838,z+d*.102],.057);
+      tube(ink,[x,h+.838,z+d*.102],[x,h+.38,z+d*.102],.057);
+      box(slate,x,h+.438,z,.088,.876,.153);
+      box(light,x,h+.63,z+d*.081,.065,.071,.03);
+    }
+    tube(0x8ae2d1,[x,.232,bottom],[x,level+.232,top],.051);
+  }
+  for(const [z,h,d] of [[bottom,0,-1],[top,level,1]]){
+    box(0x456176,c,h+.058,z+d*.157,w-.05,.029,.314);
+    for(const k of [-1,1])box(0xc3fff2,c+k*.076,h+.078,z+d*.145,.214,.012,.039,0,d*k*.624);
+  }
 }
 function stairs(s){
   const {box,tube}=s;
   const {left,right}=cinemaStair;
+  escalator(s);
   for(const {near,far,y} of stairTreads){
     slab(s,0x4c344a,[left,right,near,far],0,y-.026);
     slab(s,0x966252,[left,right,near,far],y-.027,.027);
-    box(gold,(left+right)/2,y-.018,near,2.043,.026,.038);
+    box(gold,(left+right)/2,y-.018,near,right-left-.006,.026,.038);
     for(const x of [left+.176,right-.176])box(light,x,y-.071,near-.004,.121,.026,.041);
   }
-  for(const x of [left,right]){
+  for(const x of [right]){
     for(let i=0;i<15;i+=2){
       const {near,y}=stairTreads[i];
       tube(ink,[x,y,near+.036],[x,y+.926,near+.036],.033);
@@ -221,8 +268,14 @@ function stairs(s){
     tube(ink,[x,.537,bottom],[x,3.104,top],.022);
   }
   box(aubergine,-2.89,1.37,34.81,.11,2.663,3.737);
-  rampSign(s,'↑   2F  影廳',-4.029,2.238,32.617,1.922,Math.PI,'#533559');
-  rampSign(s,'↓   1F  商場',-4.037,3.641,32.786,1.86,0,'#533559');
+  // Face the arrival in the arcade, then read the two signs across the
+  // slope. A lintel at the old wall plane was inside the portrait camera.
+  rampSign(s,'2F 影城  →',-5.717,2.23,31.164,1.62,-half,'#533559');
+  rampSign(s,'2F 影城',-3.701,2.633,33.692,1.09,Math.PI,'#533559');
+  for(const x of [-5.137,-4.282,-3.188])tube(brass,[x,2.794,33.692],[x,5.43,33.692],.022);
+  box(brass,-4.159,2.839,33.692,2.045,.038,.046);
+  rampSign(s,'電扶梯',-4.733,2.633,33.692,.857,Math.PI,'#195853');
+  rampSign(s,'↓   1F  商場',-3.811,3.641,32.786,1.667,0,'#533559');
 }
 function elevator(s){
   const {box,tube,part,sign}=s;
@@ -268,9 +321,10 @@ function elevator(s){
   });
 }
 export function buildMall(list){
-  // Keep the extra exit on the resident façade sheet. 58 texels
-  // per label fit this set without a new atlas row on the phone.
-  const s=studio(list,0,0,0,58);
+  // Square compass artwork stays out of the narrow strips used for lettering.
+  const paving=studio(list);
+  mosaic(paving);paving.finish();
+  const s=studio(list,0,0,0,36);
   facade(s);arcade(s);balcony(s);stairs(s);elevator(s);
   s.finish();
 }

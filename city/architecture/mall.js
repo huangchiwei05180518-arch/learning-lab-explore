@@ -1,3 +1,6 @@
+import {homeFloor} from './home-floor.js';
+import {foodStreet} from './food-street.js';
+import {fashion} from './boutiques.js';
 import * as T from '../../vendor/three.module.js';
 import {buildMall} from '../mall-world.js';
 import {makeKaykitFurnitureMeshes} from '../kaykit-table-local.js';
@@ -13,6 +16,8 @@ export function* mall(list){
     for(const mesh of list.slice(start))mesh.userData.shop=id;
   }
   buildMall(list);
+  yield;
+  fashion(list);foodStreet(list);homeFloor(list);
   yield;
   shop('shopping-centre',atrium);
   list.push(...makeKaykitFurnitureMeshes(T,'table_medium_long',{x:-9.60,y:.04,z:35.22,scale:.45}));

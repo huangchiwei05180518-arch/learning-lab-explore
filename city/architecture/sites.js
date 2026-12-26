@@ -1,3 +1,4 @@
+import {streetWings,northOpenings,wingRoof,campusPaving} from './annex-plan.js';
 import {deckElevation} from '../sky-frame.js';
 // Spatial parameters for the island renderer, independent of the learning
 // catalogue. Each plan retains its original drawing coordinates. To move the
@@ -94,7 +95,8 @@ export function defineSite({id,origin,position,heading=0,scale=1,parent,...plan}
   }
   function roof(x,z){
     if(plan.trees){const top=treeAt(x,z,true);if(top)return Math.max(top,within(x,z,plan.eaves,.26)?plan.roof:0);}
-    if(!within(x,z,plan.eaves||plan.footprint,.26))return 0;
+    if(!within(x,z,plan.eaves||plan.footprint,.26))
+      return plan.wingRoof?.find(bounds=>within(x,z,bounds))?.[4]??0;
     if(shifted)[x,z]=local(x,z);
     return plan.roofs.find(([l,r,n,f])=>x>=l&&x<r&&z>=n&&z<f)?.[4]??plan.roof;
   }
@@ -120,6 +122,7 @@ const lantern={x:-42.334,z:32.813,deck:10.17,cap:13.16,antenna:15.58};
 // The square opening still meets the original walkable balcony. The
 // broader clerestory rests on eight ribs above that opening.
 const well={x:-12.512,z:34.941,r:3.036,rim:3.714,spring:8.596,crown:12.903,tip:15.369};
+const crossing={x:3.2015,z:31.1535,r:1.2825,foot:6.073,spring:7.76,tip:9.788};
 const cap=({x,z},r,y)=>[x-r,x+r,z-r,z+r,y];
 // Geometry and view-culling use the very same rear openings.
 export const fireLight=[-27.44,2.35,29.16,-20.615,3.15,29.36];
@@ -156,12 +159,13 @@ export const fire=defineSite({
 });
 export const mall=defineSite({
   id:'mall',parent:frontage,origin:[-2,34.5],position:[-2,34.5],heading:0,scale:1,
+  zones:[[-16.4,11.3,29.7,38.12],...streetWings,campusPaving],wingRoof,
   footprint:[-16.4,11.3,29.7,38.12],approach:[-16.4,11.3,29.7,42.18],
   enclosure:[-16.29,11.17,29.856,37.166],front:37.1,
-  openings:[[-16.4,0,36.97,11.4,2.49,38.069],[-16.4,2.6,37.875,-7.71,5.6,38.141]],
+  openings:[...northOpenings,[-16.4,0,36.97,11.4,2.49,38.069],[-16.4,2.6,37.875,-7.71,5.6,38.141]],
   eaves:[-17.062,11.583,29.283,39.661],roof:8.13,
   vaults:[[-7.52,-5.824,1.248],[1.919,4.484,1.596]],
-  well,roofs:[cap(well,1.115,well.tip+.189),cap(well,well.rim+.44,well.crown+.288),
+  well,crossing,roofs:[cap(crossing,2.23,crossing.tip+.27),cap(well,1.115,well.tip+.189),cap(well,well.rim+.44,well.crown+.288),
     [-17.076,-7.019,35.871,39.737,10.217]],passage:[-16.4,11.3,29.7,32.45],
   entrances:{'shopping-centre':[-12,42.034,0,.381],cinema:[-1.369,30.166,2.697,.088],
     'clothing-shop':[8,42.034,0,.145]},

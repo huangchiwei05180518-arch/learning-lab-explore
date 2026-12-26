@@ -1,9 +1,10 @@
+import {beautyCounters} from './department.js';
 import {till} from './fixtures.js';
 import * as T from '../../vendor/three.module.js';
 import {studio} from './studio.js';
 import {attendant} from './people.js';
 import {rampSign} from './finishes.js';
-import {theatreWalls,auditoriumSeats,projectorBase} from './mall-plan.js';
+import {waitingBench,foyer,theatreWalls,auditoriumSeats,projectorBase} from './mall-plan.js';
 import {mallFloor,slab} from '../mall-world.js';
 
 const ink=0x191929,plum=0x412840,brass=0xda944c,paper=0xffebc7,velvet=0x9e2836,
@@ -87,28 +88,96 @@ function concessions(s){
     });
   });
 }
-export function lobby(list){
-  const s=studio(list),{box,soft,sign}=s;
-  mallFloor(s,'lobby',[-5.566,1.566,32.442,37.404],.102,'#ad8175','#94665c',[[.38,34.918,1.4,2.449],[-3.917,34.824,1.67,2.784]],.767);
-  // Pack both tall posters next to the floor before the short labels.
-  // The first atlas row uses 349 + 174 + 174 + 325 = 1022 of 1024 px.
-  for(let i=0;i<2;i++){
-    poster(s,.303+i*.971,1.319,32.23,Math.PI,!!i);
-    poster(s,-2.771,1.276,34.442+i*1.287,half,!!i);
+function southHall(s){
+  const {box,soft,sign}=s;
+  slab(s,0xdac8aa,[-5.595,1.507,32.44,37.454],0,.093);
+  // Continue the concourse paving and the floor guide to the stairs.
+  for(const x of [-2.644,-1.367])box(brass,x,.121,34.92,.034,.017,4.77);
+  for(let i=0;i<4;i++){
+    const x=-2.006,z=33.012+i*1.219;
+    box(0x24605c,x,.119,z,.392,.013,.392,0,Math.PI/4);
+    box(0xffe4a2,x,.128,z,.216,.009,.216,0,Math.PI/4);
   }
-  slab(s,plum,[-5.595,1.507,32.44,37.454],0,.084);
-  box(0x50273c,-1.646,.113,34.941,1.154,.017,4.733);
-  for(const a of [-1,1])box(brass,-1.646+a*.558,.127,34.941,.036,.018,4.733);
-  soft(plum,-1.96,2.294,32.097,2.391,.413,.254,.104);
-  sign('電 影 院',-1.96,2.302,31.962,1.567,.324,Math.PI,'#4a263e');
-  for(const a of [-1,1])for(let i=0;i<3;i++){
-    box(light,-1.96+a*(.851+i*.114),2.309,31.959,.049,.069,.028);
+  // A waiting bench faces the mall entrance. It has no ticket equipment.
+  const [l,r,n,f]=waitingBench,x=(l+r)/2,z=(n+f)/2;
+  box(0x2b5453,x,.436,z,r-l,.139,f-n);
+  for(let i=0;i<3;i++){
+    const v=n+.362+i*.69;
+    soft(0x357670,x-.037,.574,v,.596,.126,.658,.046);
+    soft(0x285057,r-.085,.817,v,.151,.63,.656,.052,0,0,-.117);
+    for(const u of [l+.089,r-.115])box(0x79533b,u,.244,v,.057,.308,.433);
   }
-  rampSign(s,'←  售票   ・   影廳  ↑',-1.847,2.168,32.694,2.307,0,'#58304b');
-  for(const z of [33.416,35.056,36.597]){
-    box(light,-1.605,2.357,z,1.679,.039,.166);
+  for(const v of [n+.026,f-.026])box(brass,x,.707,v,.581,.064,.047);
+  for(const v of [33.416,35.056,36.597])box(0xfff0ca,-1.587,2.348,v,1.747,.043,.169);
+  rampSign(s,'商場   南口',-1.991,2.151,33.58,1.514,Math.PI,'#185c54');
+  rampSign(s,'←  2F 影城    美食街  →',-1.947,2.151,33.748,2.341,0,'#185c54');
+  s.group(1.431,1.712,35.715,-half,()=>{
+    soft(ink,0,0,0,1.601,1.476,.064,.054);
+    sign('樓 層 指 南',0,.495,.044,1.286,.276,0,'#155f59');
+    sign('2F  童書・家居・影城',0,.033,.044,1.419,.264,0,'#55314b');
+    sign('1F   百貨・書店・餐飲',0,-.391,.044,1.434,.249,0,'#185c54');
+  });
+}
+
+function skyLobby(s,posters){
+  const {box,tube,ring,sign}=s;
+  const [l,r,n,f]=foyer;
+  slab(s,plum,[l+.131,r,n+.114,f-.151],2.551,.021);
+  slab(s,plum,[r,-6.913,n+.114,f-.151],2.551,.021);
+  // The runner turns twice. Its continuous edge meets the stair landing and
+  // never crosses the opening of the stairs or the lift shaft.
+  box(velvet,-8.537,2.578,35.643,4.141,.01,1.24);
+  box(velvet,-6.382,2.575,36.229,1.032,.012,2.383);
+  box(velvet,-4.212,2.57,37.171,4.419,.014,.634);
+  for(const d of [-1,1]){
+    box(brass,-8.764,2.586,35.64+d*.537,3.654,.008,.035);
+    box(brass,-4.252,2.582,37.171+d*.278,4.328,.008,.024);
   }
   concessions(s);
+  poster(posters,-9.695,4.369,34.613,0,false);
+  poster(posters,-8.713,4.369,34.613,0,true);
+  // Concentric shades set the box office apart from the bookshop next door.
+  const [cx,,cz]=till.mount();
+  for(const [y,radius] of [[5.362,.993],[5.442,1.157],[5.524,1.324]]){
+    ring(brass,cx,y,cz-.456,radius,.034,half);
+    ring(0xffedb5,cx,y-.043,cz-.456,radius-.018,.018,half);
+  }
+  for(let i=0;i<8;i++){
+    const a=i*Math.PI/4,x=cx+1.236*Math.cos(a),z=cz-.456+1.236*Math.sin(a);
+    tube(ink,[x,5.486,z],[x,5.853,z],.015,.015,5);
+  }
+  // A high suspended arch frames the walk in both directions. All low
+  // columns sit on top of an existing rail, outside the walking area.
+  const archX=-7.333,centre=35.612;
+  for(let i=0;i<12;i++){
+    const point=j=>[archX,4.776+.784*Math.sin(j*Math.PI/12),centre-.768*Math.cos(j*Math.PI/12)];
+    tube(i%2?brass:paper,point(i),point(i+1),.063,.063,6);
+  }
+  for(const z of [34.849,36.38])tube(brass,[archX,4.776,z],[archX,5.835,z],.027,.027,6);
+  rampSign(s,'二樓影城',archX,4.982,35.618,1.373,half,'#67283b');
+  rampSign(s,'影廳  →',archX-.022,4.982,35.618,1.373,-half,'#67283b');
+  // Filmstrip in the upper bridge soffit and portraits on the landing wall.
+  box(ink,-4.017,5.573,37.194,4.097,.066,.787);
+  for(let i=0;i<11;i++){
+    for(const z of [36.872,37.496])box(light,-5.841+i*.366,5.532,z,.149,.019,.079);
+    if(i%2===0)box(0xffe3a2,-5.841+i*.366,5.532,37.19,.41,.019,.361);
+  }
+  for(const side of [-1,1]){
+    const u=-4.112+side*1.518;
+    box(plum,u,4.155,37.725,.298,2.91,.081);
+    for(const d of [-1,1])box(brass,u+d*.087,4.097,37.675,.027,2.864,.028);
+  }
+  sign('2F',-4.031,4.066,37.705,.511,.318,Math.PI,'#412840');
+}
+
+export function lobby(list){
+  const s=studio(list,0,0,0,43),posters=studio(list);
+  mallFloor(list,'south',[-5.566,1.566,32.442,37.404],.102,'#e6d2b6','#b8a690',[
+    [1.026,35.62,.987,2.302],[-3.917,34.824,1.67,2.784]],.992);
+  southHall(s);
+  beautyCounters(s);
+  skyLobby(s,posters);
+  posters.finish();
   s.finish();
 }
 
@@ -193,10 +262,6 @@ function auditorium(s){
   }
   soft(0x110e1b,-.571,4.135,32.772,3.829,2.294,.107,.083);
   soft(0x242539,-.571,4.135,32.835,3.641,2.025,.056,.022);
-  part({channel:'projector',active:true,surface:true},()=>{
-    s.art('screen',-.571,4.135,32.872,3.609,2.021,0,512,288,(ctx,w,h)=>seascape(ctx,w,h,false),0x9bdac9);
-    box(0xedbd8e,-.571,3.056,32.839,3.577,.026,.039);
-  });
   part({channel:'projector',active:false},()=>sign('放映待機',-.571,4.123,32.872,1.681,.417,0,'#232438','#a9b8c4'));
   slab(s,0x5a2838,auditoriumSeats,2.589,.097);
   for(let j=0;j<2;j++){
@@ -239,7 +304,13 @@ function auditorium(s){
   box(ink,-.94,5.305,37.172,.136,1.058,1.204);
 }
 export function filmHall(list){
-  const s=studio(list);
+  const s=studio(list,0,0,0,48);
+  const screen=studio(list);
+  screen.part({channel:'projector',active:true,surface:true},()=>{
+    screen.art('screen',-.571,4.135,32.872,3.609,2.021,0,512,288,(ctx,w,h)=>seascape(ctx,w,h,false),0x9bdac9);
+    screen.box(0xedbd8e,-.571,3.056,32.839,3.577,.026,.039);
+  });
+  screen.finish();
   auditorium(s);booth(s);
   s.finish();
   const geometry=new T.BufferGeometry();

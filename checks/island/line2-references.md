@@ -48,3 +48,70 @@
 |[東京地鐵丸之內線 2000 系](https://www.tokyometro.jp/corporate/enterprise/passenger_rail/cars/working/marunouchi_2000/index.html)|將圓潤的前臉與連續色帶轉成圓角車頭、包住風擋的雙層青色燈帶，車門以圓窗呼應。|
 
 島上保留雙端行駛的短車身、單側月台和原來的車門淨空。車身改採銀藍與海綠，使用島內標記，未沿用原型的紅色塗裝、字樣或標誌。車廂內以縱向座椅、三角吊環、對比色座位及開闊的中間走道，配合短程通勤。兩站的月台指示牌和停靠燈一起抬高，讓乘客從圓窗看得到月台。
+
+## 17　商場 M1　有頂步行街 · shopping-centre
+
+|參照來源|島上的處理|
+|---|---|
+|[義大利國家旅遊網站 · 米蘭 Galleria Vittorio Emanuele II](https://www.italia.it/en/lombardy/milan/vittorio-emanuele-ii-gallery)|沿用有頂步行街、鐵構拱頂、八角交會處、拱形店門和拼花地坪的構成。把島上通往書店、樓梯和服飾店的走廊接到咖啡吧上方，從腳下的八角星可以仰望同中心的八片玻璃。|
+
+原先西側大中庭和老入口繼續使用。新東側採光頂依商場現有尺度設計，保留西端二樓迴廊。地板取八方位和島嶼羅盤作圖案，長廊末端以一座鐘提示轉折。中庭、商店和鐘均為島內原創，未使用現實商號、徽章或名稱。本期為三向交會，北側接續商店在後續分期處理。
+
+## 18　商場 M2　兩層書店 · shopping-centre
+
+|參照來源|島上的處理|
+|---|---|
+|[米蘭拱廊](https://www.italia.it/en/lombardy/milan/vittorio-emanuele-ii-gallery)|閣樓和窗邊閱讀區環繞原有玻璃中庭，保留挑空視線。|
+|[倫敦皮卡迪利 Waterstones 樓層表](https://www.waterstones.com/bookshops/piccadilly)|主題書區、專屬兒童區與夾層咖啡。島上規劃為一樓文藝、自然和結帳台，二樓配置彩色矮書架和兒童繪本。|
+|[東京代官山 T-SITE 英文樓層介紹](https://store.tsite.jp/daikanyama/english/)|不同主題與閱讀休息區相連。讀者可從樓下帶書上樓，側廊有閱讀桌、座椅和手沖器材。|
+
+書衣、書脊、三間小屋和指標採島內原創。沿用原有書籍掃描互動，閱讀席作為可到達的實體家具展示，沒有新增點餐或坐下指令。
+
+## 19　商場 M3　服飾街與北口 · clothing-shop
+
+|參照來源|島上的處理|
+|---|---|
+|[米蘭拱廊](https://www.italia.it/en/lombardy/milan/vittorio-emanuele-ii-gallery)|將玻璃街道從八角穹頂繼續向北延伸至校園側，以實際可進出的拱門收尾。|
+|[Herzog & de Meuron 東京青山旗艦店](https://www.herzogdemeuron.com/projects/178-prada-aoyama/)|採用有凹凸深度的菱形輪廓與可透視的格構，轉成晚裝店上半部的折面和下半部的透明櫥窗。|
+
+運動店以斜向色帶、拉鍊外套與球鞋呈現速度感，棉麻店以木格、布篷、短袖翻領和直筒長褲呈現日常穿搭。舊縫紉店仍可由南側街道出入，三間新店都有開口與各自的衣架碰撞。所有名稱、陳列、服裝輪廓為島內設計。
+
+## 20　商場 M4　國際美食街 · shopping-centre
+
+|參照來源|島上的處理|
+|---|---|
+|[米蘭拱廊](https://www.italia.it/en/lombardy/milan/vittorio-emanuele-ii-gallery)|從十字中庭東側延伸一條有玻璃頂的窄街，另開朝校園的北門。|
+|[新加坡老巴剎](https://www.laupasat.sg/)|沿同一條通道以料理區分店家。門簾和握壽司、磚拱披薩爐、彩旗與玉米餅、香料和銅鍋各成一組。|
+|[馬德里聖米格爾市場](https://mercadodesanmiguel.es/en/)|從走道看得到食物的敞開式高櫃、架上食材，以及街口可停留的用餐桌。|
+
+日、義、墨、印四家料理招牌和餐點均為島內原創，採用繁體中文。此批處理可行走空間和實體攤位，沒有新增點餐或用餐關卡。
+
+## 21　商場 M5　二樓影城 · cinema
+
+|參照來源|島上的處理|
+|---|---|
+|[義大利米蘭拱廊](https://www.italia.it/en/lombardy/milan/vittorio-emanuele-ii-gallery)|商場入口用玻璃、青銅拱篷和共用走廊連接二樓，南口街面保留對外窗與通行門。|
+|[洛杉磯電影學院博物館設計團隊 RPBW](https://www.rpbw.com/project/academy-museum-of-motion-pictures)|借用原百貨建築與球形影廳相連的構想。島上影廳在銀色曲頂下，售票、爆米花和雙海報位於商場二樓迴廊，跨過室內連橋抵達放映室和影廳。|
+
+曲頂為島上尺度的原創外殼。島上設施沿用原有電影票、爆米花、放映機與影廳控制。功能、距離和可走範圍都按本島場景設計。
+
+## 22　商場 M6　百貨一期 · shopping-centre
+
+|參照來源|島上的處理|
+|---|---|
+|[巴黎奧斯曼大道百貨的香氛部門](https://haussmann.galerieslafayette.com/en/category/universes/beauty/fragrance/)|將不同瓶身和香調陳列在同一座分層櫃，面向南口。|
+|[巴黎奧斯曼大道百貨](https://haussmann.galerieslafayette.com/en/)|以金屬扇形裝飾、多部門及樓層索引區分商品，珠寶櫃採深色襯底與透明玻璃。|
+|[米蘭拱廊](https://www.italia.it/en/lombardy/milan/vittorio-emanuele-ii-gallery)|從商場主街轉入南口旁兩座營業櫃台，與拱廊同用黃銅、深綠色和石材邊飾。|
+
+島上櫃台和商品全部以幾何原創。第一期提供辨識、導覽和近看商品的動線，保留原來三張等候座椅，沒有新增交易或任務。
+
+## 23　商場 M7　百貨二期 · shopping-centre
+
+|參照來源|島上的處理|
+|---|---|
+|[巴黎奧斯曼大道百貨的餐桌用品部門](https://haussmann.galerieslafayette.com/en/category/universes/home-leisure/dining/)|按用途分出茶具、琺瑯鍋與家用織品，檯面展示使用時的組合，上層擺放或吊掛同系列商品。|
+|[巴黎奧斯曼大道百貨](https://haussmann.galerieslafayette.com/en/)|將選物沿垂直交通分層。一樓香氛和飾品，二樓家居和書店童書區共用電梯。|
+|[米蘭拱廊](https://www.italia.it/en/lombardy/milan/vittorio-emanuele-ii-gallery)|二樓採局部透光地板和細金屬肋，保留一樓看向玻璃拱廊的視線與地坪拼花。|
+|[洛杉磯電影學院博物館設計團隊 RPBW](https://www.rpbw.com/project/academy-museum-of-motion-pictures)|保留銀色曲頂、跨廊與售票廳的連接。修高拱飾，使上方指示牌不受遮擋。|
+
+器皿與織品為島上原創商品造型。實心櫃檯落在不透光支座，行走區另有可透視樓板。二樓通道沿用原樓梯及電梯，沒有額外新增遊戲或商品交易。

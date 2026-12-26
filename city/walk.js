@@ -41,7 +41,7 @@ import {pierHeight,pierIn,pierStage} from './passenger-pier.js?v=city-passenger-
 import {aviationCheckpoint} from './aviation-walk.js?v=city-aviation-walk-2';
 import {platforms,subwayY,metroLevel,stairAt,gateBoard} from './architecture/metro-plan.js';
 import {createMetro,metroFloor,metroStations} from './metro.js';
-import {cinemaVerticalZone,validMallElevation,stairEyeLevel} from './mall-stairs.js';
+import {cinemaVerticalZone,validMallElevation,stairEyeLevel,atStair,belt} from './mall-stairs.js';
 import {mallRoomAt} from './mall-layout.js';
 import * as T from '../vendor/three.module.js';
 import {sportsPlan} from './architecture/arena-zones.js';
@@ -74,7 +74,7 @@ const wideViews=[
   [farm,farm.entrances.garden,1.12,2.09],[farm,farm.views.rows,.659,1.47],
   [civic,civic.entrances['police-station'],.64,2.55],
   [mall,mall.entrances['shopping-centre'],1,3.15],[mall,mall.views.atrium,.591,2.416],
-  [mall,mall.views.atriumReturn,.48,1.575],
+  [mall,mall.views.atriumReturn,.48,1.575],[mall,[-4.104,31.35],.685,1.997],
   [airfield,airfield.entrances['aviation-terminal'],1.101,2.892],[airfield,airfield.views.window,.348,1.487],
   [harbour,harbour.entrances['passenger-pier'],2.684,4.46],
   [harbour,[harbour.views.shelter,dockZ],.693,2.595],
@@ -1240,8 +1240,9 @@ export async function startWalk(canvas, onChange, onLost, {stage,cards=new Map()
     const interior=!place.flying&&sportsFoot(place.x,place.z);
     const steps=interior&&onStandSteps(place.x,place.z,place.elevation);
     const labSteps=nearLabSteps(place);
-    const walking=labSteps?labTread/footFrame:steps?Math.min(2.1,stand.tread*CITY_SPORTS_SCALE/footFrame):3.9;
-    const speed=(place.flying?12.5:interior&&place.elevation<-.08?2.35:walking)*(!interior&&!labSteps&&sprinting&&forward>0?1.6:1);
+    const escalator=!place.flying&&!place.room&&mall.within(place.x,place.z)&&atStair(...mall.local(place.x,place.z));
+    const walking=escalator?belt.tread/footFrame:labSteps?labTread/footFrame:steps?Math.min(2.1,stand.tread*CITY_SPORTS_SCALE/footFrame):3.9;
+    const speed=(place.flying?12.5:interior&&place.elevation<-.08?2.35:walking)*(!interior&&!labSteps&&!escalator&&sprinting&&forward>0?1.6:1);
     const dx=(-Math.sin(place.yaw)*forward+Math.cos(place.yaw)*strafe)*dt*speed/length;
     const dz=(-Math.cos(place.yaw)*forward-Math.sin(place.yaw)*strafe)*dt*speed/length;
     if(interior||sportsFoot(place.x+dx,place.z+dz)){

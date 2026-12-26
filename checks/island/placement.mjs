@@ -114,7 +114,7 @@ assert.equal(fireLookoutAt(...fireLookout.view),'observe');
 assert.equal(canWalk(fireLookout.x,fireLookout.z),false);
 for(const point of waterPoints)assert.equal(canWalk(...point),false);
 for(const unit of units)assert.equal(canWalk(...fire.world(unit.x,unit.z)),false);
-assert.equal(mallRoomAt(...mall.world(-2,34)),'cinema');
+assert.equal(mallRoomAt(...mall.world(-2,34)),'mall-passage');
 assert.equal(canWalk(...mall.world(...bookDesk.position)),false);
 assert.equal(canWalk(...fire.world(-24,37.58)),true);
 assert.equal(canWalk(...fire.world(-22.17,37.6)),false);

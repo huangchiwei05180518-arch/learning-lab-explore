@@ -1,11 +1,11 @@
 // Small procedural finishes, baked into the same sign atlas. Contact shadows
 // do not need a per-light shadow map and remain visible in software mode.
-export function floor(s,key,bounds,y,base,grout,shadows=[],grid=1.06){
+export function floor(s,key,bounds,y,base,grout,shadows=[],grid=1.06,density=48){
   const [l,r,n,f]=bounds,dx=r-l,dz=f-n;
-  s.art(key,(l+r)/2,y,(n+f)/2,dx,dz,0,Math.min(480,Math.ceil(dx*48)),Math.min(352,Math.ceil(dz*48)),(c,w,h)=>{
+  s.art(key,(l+r)/2,y,(n+f)/2,dx,dz,0,Math.min(480,Math.ceil(dx*density)),Math.min(352,Math.ceil(dz*density)),(c,w,h)=>{
     const sx=w/dx,sz=h/dz;
     c.fillStyle=base;c.fillRect(-3,-3,w+6,h+6);
-    c.strokeStyle=grout;c.lineWidth=.85;c.beginPath();
+    c.strokeStyle=grout;c.lineWidth=.85*density/48;c.beginPath();
     for(let x=grid*sx;x<w;x+=grid*sx){c.moveTo(x,0);c.lineTo(x,h);}
     for(let z=grid*sz;z<h;z+=grid*sz){c.moveTo(0,z);c.lineTo(w,z);}
     c.stroke();
