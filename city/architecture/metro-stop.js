@@ -1,3 +1,4 @@
+import {metroFloor} from '../metro.js';
 import {paving} from '../ground-finish.js';
 import {metroLine as line} from './sites.js';
 import {attendant} from './people.js';
@@ -326,14 +327,15 @@ export function platformSigns(s,p,station,destination){
   };
   crest(15.931,z,-half);
   if(p.campus)crest(16.315,z-1.856,pi);
-  const h=2.236;
+  // Clear the raised car floor as well as a passenger still on the platform.
+  const h=metroFloor+2.208;
   soft(ink,20.146,h,z,3.142,.383,.116,.074,0,half);
-  for(const side of [-1,1])box(steel,20.13,2.766,z+side*.908,.047,.836,.051);
+  for(const side of [-1,1])box(steel,20.13,(3.314+h)/2,z+side*.908,.047,3.054-h,.051);
   sign('往 '+destination.name,20.081,h,z-.337,1.147,.234,-half,bg);
   for(const [signal,label,color] of [['here','停靠','#9effc9'],['moving','行駛中','#ffdf83'],['away','候車','#f8f8de']]){
     part({dock:z,signal},()=>{
       sign(label,20.081,h,z+.608,.647,.234,-half,'#102c34',color);
-      box(signal==='here'?high:brass,20.132,2.039,z,.1,.026,2.277);
+      box(signal==='here'?high:brass,20.132,h-.197,z,.1,.026,2.277);
     });
   }
   for(const end of [-1,1]){
