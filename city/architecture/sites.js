@@ -225,13 +225,10 @@ export const healthLane=defineSite({
   id:'health-lane',origin:[0,0],position:[-25,8],heading:0,scale:1,
   footprint:[-6.09,10.5,-6.96,21],paths:[[-1.325,10.5,.6,4],[-1.325,1.325,4,10.875]]
 });
+import {hospitalPlan} from './civic-landmarks/hospital-plan.js';
 export const clinic=defineSite({
   id:'clinic',parent:healthLane,origin:[0,0],position:[0,0],heading:0,scale:1,
-  footprint:[-5.383,5.383,-6.774,2.462],approach:[-5.719,5.721,-6.911,6.141],
-  enclosure:[-5.014,5.014,-6.388,.826],front:.82,door:[-1.4,1.4],
-  roof:5.748,roofs:[],entrances:{hospital:[0,4.739,0,.34]},
-  openings:[[-5.18,.36,.66,5.18,3.782,1.958],[-5.33,.86,-5.9,-4.944,3.383,-.364],
-    [4.944,.86,-5.9,5.33,3.383,-.364],[-3.188,.848,-6.638,3.188,3.787,-6.311]]
+  ...hospitalPlan.site
 });
 export const farm=defineSite({
   id:'farm',parent:healthLane,origin:[0,0],position:[0,16],heading:0,scale:1,

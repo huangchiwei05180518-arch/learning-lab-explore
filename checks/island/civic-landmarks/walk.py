@@ -12,6 +12,8 @@ parser.add_argument('--width', nargs='+', type=int, default=[1280, 320, 390])
 parser.add_argument('--areas', nargs='+', default=['clinic', 'school', 'library', 'air', 'port'])
 parser.add_argument('--chain', action='store_true')
 parser.add_argument('--software', action='store_true')
+parser.add_argument('--extra-clinic-stops', type=int, choices=(0,1,2), default=0,
+                    help='Extra observation stops in a separate, expanded hospital build')
 args = parser.parse_args()
 sys.path.insert(0, str(args.tree.resolve() / 'checks/island'))
 
@@ -118,6 +120,8 @@ def use(v, tag, key):
 def tour(v, area):
     p = v.page
     count, keys = TOUR[area]
+    if area=='clinic':
+        count+=args.extra_clinic_stops
     initial = snapshot(v, area+'-00')
     assert initial['near'] == [area]
     v.weight(area+'-street')

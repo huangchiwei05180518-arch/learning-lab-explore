@@ -1,10 +1,8 @@
-// A shade screen for the teaching hospital and its open patient bay.
-// The existing glazed walls, two side crosses, desk, bed and controls stay put.
 import {transferBay} from './clinic-bay.js';
-import {bed} from '../../hospital-lobby.js?v=city-hospital-lobby-1';
+import {hospitalExterior} from './hospital-exterior.js';
 
-const porcelain=0xfffcf2,ice=0xd8f3ec,marine=0x0e5260,sea=0x088984,steel=0x547883,
-  amber=0xf5b65e,azure=0x54c8be,ink=0x203d50;
+const porcelain=0xfffcf2,ice=0xd8f3ec,marine=0x0e5260,steel=0x547883,
+  amber=0xf5b65e,ink=0x203d50;
 
 // Each folded fin meets the next at a crease. The two leaves shade different
 // angles of the light monitor and frame the white load-bearing mullions.
@@ -29,9 +27,9 @@ function shades({box,face,tube,lit}){
     tube(marine,[d*1.934,4.726,1.568],[d*1.934,4.731,1.11],.045,.045,6);
     box(marine,d*1.936,4.1,1.59,.079,1.406,.098);
     // Fold the soffit down towards the two waiting areas. Neither edge
-    // enters the door or covers the check-in counter through the windows.
+    // enters the door or the transfer lane.
     for(let i=0;i<8;i++){
-      const x=d*(1.707+i*.388), bottom=2.389+.441*Math.sin(i*.368);
+      const x=d*(1.707+i*.388), bottom=2.567+.284*Math.sin(i*.368);
       const y=3.091+i*.039;
       box(tints[1+Math.floor(i/3)],x,(bottom+y)*.5,1.29,.109,y-bottom,.443,0,d*.514);
       box(porcelain,x,bottom,1.29,.12,.055,.457,0,d*.514);
@@ -51,70 +49,9 @@ function shades({box,face,tube,lit}){
   });
 }
 
-function mainStreet({box,tube,lit}){
-  // Suspended twin light tracks carry the colour of the lane indoors.
-  for(const d of [-1,1]){
-    const x=d*1.497;
-    box(marine,x,3.168,-2.834,.108,.172,7.148);
-    box(ice,x,3.086,-2.834,.179,.063,7.131);
-    for(const z of [-.121,-1.869,-3.63,-5.471]){
-      tube(steel,[x,3.244,z],[x,4.784,z],.022,.022,6);
-      box(d<0?azure:amber,x,3.046,z,.124,.032,1.443);
-      lit(()=>box(0xffefc8,x,3.021,z,.091,.019,1.381));
-    }
-    box(sea,d*2.979,3.166,-3.01,2.93,.122,.112);
-    tube(steel,[d*4.435,3.154,-3.01],[d*4.435,3.935,-3.01],.019,.019,6);
-  }
-}
-
-function bedside({box,soft,tube,ring,group}){
-  group(...bed.mount(),()=>{
-    // The IV hanger and line are completely inside the bed footprint.
-    const x=1.021,z=-.563;
-    box(steel,x,.704,-.536,.107,.086,.121);
-    tube(steel,[x,.713,z],[x,2.312,z],.022,.016,7);
-    tube(marine,[x-.177,2.312,z],[x+.197,2.312,z],.019,.019,7);
-    for(const a of [-1,1]){
-      const u=x+(a<0?-.128:.165);
-      ring(steel,u,2.278,z,.043,.011);
-      soft(porcelain,u,2.052,z,.179,.365,.095,.045);
-      soft(a<0?azure:0x94c9ee,u,2.004,z+.051,.156,.192,.03,.025);
-      box(marine,u,1.871,z,.058,.069,.069);
-      tube(ice,[u,1.851,z],[u,1.74,z],.022,.015,6);
-      tube(steel,[u,1.74,z],[x,1.355,z],.009,.009,5);
-    }
-    soft(ice,x,1.41,z+.005,.283,.273,.153,.033);
-    box(ink,x,1.429,z+.089,.218,.145,.019);
-    for(let j=-1;j<2;j++)box(j?sea:amber,x+j*.062,1.326,z+.089,.036,.035,.022);
-
-    // Track and pleated curtain gathered to the foot end of the bay.
-    box(steel,0,2.721,.517,2.83,.056,.051);
-    for(const a of [-1,1])tube(steel,[a*1.342,2.737,.517],[a*1.342,3.795,.517],.013,.013,5);
-    for(let i=0;i<5;i++){
-      const u=1.302+.026*i;
-      tube(steel,[u,2.714,.517],[u,2.607,.517],.009,.009,5);
-      box(i%2?0x8fd4d5:0x56a7b1,u,1.43,.517,.035,2.38,.071,0,i%2?.44:-.44);
-      for(const y of [2.423,2.317])box(ice,u,y,.517,.037,.046,.078,0,i%2?.44:-.44);
-    }
-    // Jointed exam light, above head height and clear of the monitor.
-    tube(steel,[-1.249,3.778,.043],[-1.249,2.913,.043],.041);
-    tube(porcelain,[-1.249,2.936,.043],[-.672,2.667,.317],.054);
-    tube(steel,[-.672,2.667,.317],[-.36,2.643,.207],.048);
-    const lamp=(x,y,z)=>[x-.36,2.639+.824*y+.566*z,.207-.566*y+.824*z];
-    tube(sea,lamp(0,.034,0),lamp(0,-.1,0),.192,.353,16);
-    tube(ice,lamp(0,-.099,0),lamp(0,-.143,0),.329,.301,16);
-    for(let i=0;i<6;i++){
-      const a=i*Math.PI/3, x=.198*Math.cos(a), z=.198*Math.sin(a);
-      tube(0xffdc8b,lamp(x,-.142,z),lamp(x,-.173,z),.086,.067,8);
-    }
-    tube(marine,lamp(0,-.142,0),lamp(0,-.276,0),.035,.034,8);
-  });
-}
-
 export function carePavilion(s){
+  hospitalExterior(s,true);
   shades(s);
-  mainStreet(s);
-  bedside(s);
   transferBay(s,vanDetails);
 }
 

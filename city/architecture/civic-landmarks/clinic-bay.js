@@ -27,3 +27,43 @@ export function transferBay(s,fittings){
     fittings?.(s);
   });
 }
+
+// A folded side rail and wheeled patient trolley mark the other half of the
+// transfer bay. Leave the original through route and curb line unobstructed.
+const trolley=[-2.841,1.874];
+export function trolleyBlocked(u,v){
+  return Math.abs(u-trolley[0])<1.21+.117&&Math.abs(v-trolley[1])<.444+.117;
+}
+export function transferTrolley(s,near){
+  const {group,tube,box}=s;
+  const frame=0x547681,teal=0x089590,amber=0xf7ac32;
+  group(trolley[0],0,trolley[1],0,()=>{
+    box(navy,0,.825,0,2.295,.116,.774);
+    box(enamel,-.363,.961,0,1.545,.185,.763);
+    box(enamel,.757,1.167,0,.902,.174,.762,0,0,.463);
+    box(teal,-.436,1.035,0,1.314,.157,.797);
+    for(const z of [-.321,.321]){
+      for(const a of [-1,1]){
+        tube(navy,[.855*a,.327,z-.066],[.855*a,.327,z+.066],.171,.171,10);
+        tube(amber,[a*.856,.419,z],[-a*.557,.822,z],.041,.041,6);
+        if(near)tube(frame,[.855*a,.327,z-.082],[.855*a,.327,z+.082],.096,.096,10);
+      }
+      box(frame,0,.423,z,1.789,.089,.079);
+      box(amber,-.158,1.287,z*1.24,1.338,.064,.056);
+      for(const x of [-.763,.463])box(frame,x,1.05,z*1.24,.061,.455,.061);
+    }
+    if(!near)return;
+    s.soft(0xe7f3ef,.838,1.337,0,.442,.162,.634,.073,0,0,.462);
+    // Tall infusion yoke at the head of the stretcher, visible as one
+    // physical object even when all written directions are switched off.
+    tube(frame,[1.127,.787,-.378],[1.127,2.372,-.378],.024,.019,8);
+    tube(frame,[.68,2.368,-.378],[1.194,2.368,-.378],.021,.021,8);
+    s.ring(frame,.819,2.331,-.38,.049,.012);
+    s.soft(enamel,.819,2.073,-.375,.248,.448,.119,.058);
+    s.soft(0x5dd7d8,.819,2.014,-.311,.223,.202,.029,.034);
+    box(amber,.819,1.816,-.376,.073,.082,.072);
+    tube(frame,[.819,1.787,-.376],[.691,1.566,-.376],.009,.009,5);
+    tube(frame,[.691,1.566,-.376],[.77,1.354,-.334],.009,.009,5);
+    for(const a of [-1,1])box(amber,a*1.147,.822,0,.104,.145,.823);
+  });
+}

@@ -1238,6 +1238,7 @@ export async function startWalk(canvas, onChange, onLost, {stage,cards=new Map()
   // Resolve short collision steps even on a tap, then update the DOM once.
   function move(seconds){
     if(!keys.size||inTransit())return;
+    seconds=Math.min(seconds,blocks.frameLimit(place,false)??seconds);
     while(seconds>.0001){
       const step=Math.min(seconds,sprinting?.025:.045);
       moveStep(step);seconds-=step;
@@ -1272,6 +1273,7 @@ export async function startWalk(canvas, onChange, onLost, {stage,cards=new Map()
     };
     const attempt=(x,z)=>{
       if(!place.flying){
+        if(blocks.holdStep(place,x,z))return;
         const step=roomStep(place,x,z);
         if(step!==undefined){
           if(step?.room&&blocks.status(place)==='loading')return;
@@ -1315,6 +1317,7 @@ export async function startWalk(canvas, onChange, onLost, {stage,cards=new Map()
     if(visit.moving){
       // Keep sharp indoor turns legible on a slow frame. No catch-up jump.
       let dt=visit.corridor?Math.min(elapsed,.16):elapsed;
+      dt=Math.min(dt,blocks.frameLimit(place,true)??dt);
       while(dt>.0001&&visit.moving){const step=Math.min(dt,.024);visit.update(step);dt-=step;}
       notify();dirty=true;
     }

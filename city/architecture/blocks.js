@@ -1,5 +1,7 @@
 import {roomAsset} from './interior-plan.js';
-import {marketSilhouette,clinicSilhouette} from './garden-forms.js';
+import {marketSilhouette} from './garden-forms.js';
+import {hospitalStreet} from './civic-landmarks/hospital-exterior.js';
+import {waitAtDoor} from './civic-landmarks/hospital-threshold.js';
 import {gymProfile} from './arena-forms.js';
 import {schoolProfile,libraryProfile} from './campus-forms.js';
 import {skyDeck,spaceCentre} from './sites.js';
@@ -164,7 +166,7 @@ export const blocks=[
     load:()=>import('./terminal.js')},
   {id:harbour.id,site:harbour,places:Object.keys(harbour.entrances),preview:portSilhouette,previewReach:24,
     load:()=>import('./harbour.js')},
-  {id:clinic.id,site:clinic,places:Object.keys(clinic.entrances),preview:clinicSilhouette,
+  {id:clinic.id,site:clinic,places:Object.keys(clinic.entrances),preview:hospitalStreet,threshold:waitAtDoor,
     load:()=>import('./clinic.js')},
   {id:farm.id,site:farm,places:Object.keys(farm.entrances),preview:farmSilhouette,
     load:()=>import('./farm.js')},
@@ -461,7 +463,7 @@ export function createBlocks({scene,software,equipment,refresh,measure=()=>0,con
       if(rec&&!near&&(rec.requested||!far)){discard(rec);rec=null;}
       if(!near&&!far)continue;
       if(!rec){
-        rec={id:block.id,site:block.site,visible};
+        rec={id:block.id,site:block.site,visible,threshold:block.threshold};
         active.set(block.id,rec);
         if(block.preview){
           const list=[];
@@ -483,6 +485,7 @@ export function createBlocks({scene,software,equipment,refresh,measure=()=>0,con
         // Closing the view outside must release them, even at the door.
         rec.previewRoom=!!(inspection?.cutaway&&rec.program.interior.cutaway);
         syncInterior(rec,place,!vehicle&&!inspection);
+        rec.program.interior.positionDoors?.(rec.model,rec.site,place,!!rec.child?.model);
       }
       if(!rec.model)continue;
       rec.model.visible=visible;
@@ -538,7 +541,12 @@ export function createBlocks({scene,software,equipment,refresh,measure=()=>0,con
     return rec?.failed?'failed':rec?.lod==='near'?'':'loading';
   }
   const program=()=>active.get(owner)?.program;
-  return {update,status,setDisplay,
+  function holdStep(place,x,z){
+    const rec=active.get(owner);
+    return rec?.threshold?.(rec.site,place,rec.lod==='near',!!rec.child?.model,x,z);
+  }
+  return {update,status,setDisplay,holdStep,
+    frameLimit:(place,guided)=>guided&&holdStep(place)?0:program()?.frameLimit?.(place,guided),
     interiorAt:place=>entered(active.get(owner),place),
     retryInterior(place){
       const rec=active.get(owner),room=entered(rec,place);

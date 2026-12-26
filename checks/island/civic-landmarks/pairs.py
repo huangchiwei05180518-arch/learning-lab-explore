@@ -47,10 +47,21 @@ for width in (1280,320,390):
     assert len(r['steps'])==4 and r['steps'][0]['near']==r['steps'][2]['near']==[a]
     assert r['steps'][1]['near'] and r['steps'][1]['near']!=[a] and not r['steps'][-1]['near']
     assert not r['traffic'][-1]['encoded']
+    assert len(r['motion'])==2
+    for leg in r['motion']:
+        trace=road/leg['tag']
+        steps=read(trace/'path.json')['samples']
+        frames=[u for u in steps if 'photo' in u]
+        assert len(steps)==leg['frames'] and len(frames)==leg['images']>0
+        assert max(u['delta'] for u in steps)==leg['gap']<=.56
+        assert max(u['turn'] for u in steps)==leg['spin']<.53
+        assert min(u['light'] for u in frames)==leg['lowestMean']>4
+        assert all((trace/(str(u['photo'])+'.jpg')).stat().st_size for u in frames)
     legs=[dict(leg=row['phase'],gzipBytes=row['encoded']) for row in r['traffic']]
     positions=[dict(near=s['near'],place=s['where'],x=round(s['pose']['x'],4),z=round(s['pose']['z'],4)) for s in r['steps'][:3]]
     report.append(dict(width=width,matchedAngles=[v['path'] for v in visible[0]],crossing=positions,
-        traffic=legs,crossingPeak=r['peak']['total'],releases=[m['id'] for m in marks if m['phase']=='release']))
+        traffic=legs,crossingPeak=r['peak']['total'],motion=r['motion'],
+        releases=[m['id'] for m in marks if m['phase']=='release']))
 for label in ('before','after'):
     path=args.evidence/'after'/a/('model-'+label)
     assert read(path/'angles.json')==read(path.with_name('model-before')/'angles.json')

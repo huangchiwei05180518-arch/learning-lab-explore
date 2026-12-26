@@ -4,8 +4,11 @@ import {facingControl,inSight} from './fixtures.js';
 import {clinicDesk,torso,bed,imaging,wash,clinicSeats,chair,clinicPoints} from '../hospital-lobby.js?v=city-hospital-lobby-1';
 import {workPoints} from './transport-studio.js';
 import {studio} from './studio.js';
-import {queueNumber,pavilion,reception,waiting} from './clinic-hall.js';
-import {anatomy,examRoom,teachingRoom} from './clinic-equipment.js';
+import {queueNumber} from './clinic-hall.js';
+import {roomAsset} from './interior-plan.js';
+import {hospitalPlan as plan} from './civic-landmarks/hospital-plan.js';
+import {units} from './civic-landmarks/hospital-units.js';
+import {passageFrame,positionDoors} from './civic-landmarks/hospital-threshold.js';
 import {carePavilion} from './civic-landmarks/clinic.js';
 
 export const duty=[
@@ -13,13 +16,23 @@ export const duty=[
   ['drop-off',.87,.171,3.467],['dispatch-lane',-1.536,.146,1.943]
 ];
 export function* build(list){
-  for(const draw of [pavilion,reception,waiting,anatomy,examRoom,teachingRoom,carePavilion]){
-    const s=studio(list);
-    draw(s);s.finish();
-    yield;
-  }
+  const s=studio(list);
+  carePavilion(s);
+  s.finish();
+  yield;
   workPoints(list,'clinic-duty',duty);
 }
+// Sample both doors and the tight turn from the chair to the bed.
+export const frameLimit=(place,guided)=>passageFrame(site,place,guided);
+export const interior={
+  name:'教學醫院衛教大廳',positionDoors,
+  load:roomAsset('./civic-landmarks/hospital-inside.js'),
+  entries:[{left:-plan.entry,right:plan.entry,sill:plan.outer,inward:-1,reach:3.947}],
+  contains(p){
+    const {x,z}=site.locate(p);
+    return !p.elevation&&(contains(x,z,plan.lock)||!!plan.space(x,z));
+  }
+};
 const study=['studyBody','操作人體模型'];
 const controls=[
   [clinicDesk,'checkIn','報到取 '+queueNumber,'收回 '+queueNumber+' 號碼單'],
@@ -35,12 +48,16 @@ export function fixtureAt(place){
   const nearby=controls.filter(([d])=>inSight(local,d.position));
   const direct=facingControl(nearby,local);
   if(direct)return direct;
-  // Direct access from the open entry. Don't offer a display behind a wall.
+  // Preserve the original street shortcut to the separate anatomy study.
   return Math.abs(local.x)<site.door[1]&&local.z>-.992&&inSight(local,torso.position,.81)?study:null;
 }
 export const walks=[site.route({
   id:'hospital',near:({x,z})=>contains(x,z,site.approach),
-  via:[[0,1.913],[0,.546],[0,-.901],[-1.636,-.728],[-1.579,-2.281],[-1.607,-3.687],
+  observations:new Map([
+    ['從街上回望大廳','兩道自動門依序關閉，從街道看不見室內的病床和衛教站。'],
+    ...units.map(({room})=>[room.caption,room.note])
+  ]),
+  via:[...units.flatMap(({room})=>room.via),[0,1.913],[0,.546],[0,-.901],[-1.636,-.728],[-1.579,-2.281],[-1.607,-3.687],
     [-3.021,-3.893],[-4.714,-3.723],[-4.721,-1.608],[0,-3.873],[1.588,-3.841],
     [3.036,-4.038],[1.535,-1.288],[1.532,-.742],[3.457,-.632]],
   stops:[
@@ -55,6 +72,7 @@ export const walks=[site.route({
     ['觀察洗手台',...wash.views[0]],
     ['從側面看人體',...torso.views[1]],
     ['正面看人體模型',...torso.views[0]],
+    ...units.map(unit=>unit.stop),
     ['循金黃箭頭出門',0,-1.277,Math.PI,-.208],
     ['從街上回望大廳',...site.entrances.hospital]
   ]

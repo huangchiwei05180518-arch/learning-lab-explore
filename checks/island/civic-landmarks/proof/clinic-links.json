@@ -21,30 +21,30 @@
      "school"
     ],
     "place": "學校",
-    "x": -7.6196,
-    "z": 16.847
+    "x": -7.62,
+    "z": 16.9141
    },
    {
     "near": [
      "clinic"
     ],
     "place": "教學醫院",
-    "x": -24.9974,
-    "z": 12.7879
+    "x": -25.0055,
+    "z": 12.5972
    }
   ],
   "traffic": [
    {
     "leg": "plaza",
-    "gzipBytes": 744547
+    "gzipBytes": 752639
    },
    {
     "leg": "start",
-    "gzipBytes": 17630
+    "gzipBytes": 12830
    },
    {
     "leg": "clinic-to-school",
-    "gzipBytes": 18561
+    "gzipBytes": 26594
    },
    {
     "leg": "school-to-clinic",
@@ -55,7 +55,27 @@
     "gzipBytes": 0
    }
   ],
-  "crossingPeak": 15400898,
+  "crossingPeak": 14902066,
+  "motion": [
+   {
+    "tag": "clinic-to-school",
+    "images": 30,
+    "frames": 83,
+    "smallestRange": 191,
+    "lowestMean": 130.9615650969529,
+    "gap": 0.499200000000002,
+    "spin": 0.13129809570312514
+   },
+   {
+    "tag": "school-to-clinic",
+    "images": 42,
+    "frames": 129,
+    "smallestRange": 192.33333333333334,
+    "lowestMean": 123.6035729154839,
+    "gap": 0.4992000000000041,
+    "spin": 0.14958886718750009
+   }
+  ],
   "releases": [
    "clinic",
    "shuttle",
@@ -85,30 +105,30 @@
      "school"
     ],
     "place": "學校",
-    "x": -7.6229,
-    "z": 17.0198
+    "x": -7.6186,
+    "z": 16.9136
    },
    {
     "near": [
      "clinic"
     ],
     "place": "教學醫院",
-    "x": -25.0068,
-    "z": 12.5315
+    "x": -25.0045,
+    "z": 12.7811
    }
   ],
   "traffic": [
    {
     "leg": "plaza",
-    "gzipBytes": 744547
+    "gzipBytes": 752639
    },
    {
     "leg": "start",
-    "gzipBytes": 17630
+    "gzipBytes": 12830
    },
    {
     "leg": "clinic-to-school",
-    "gzipBytes": 18561
+    "gzipBytes": 26594
    },
    {
     "leg": "school-to-clinic",
@@ -119,7 +139,27 @@
     "gzipBytes": 0
    }
   ],
-  "crossingPeak": 15450334,
+  "crossingPeak": 14902066,
+  "motion": [
+   {
+    "tag": "clinic-to-school",
+    "images": 35,
+    "frames": 121,
+    "smallestRange": 187.33333333333334,
+    "lowestMean": 139.4720995584103,
+    "gap": 0.4992000000000006,
+    "spin": 0.11219968414306647
+   },
+   {
+    "tag": "school-to-clinic",
+    "images": 42,
+    "frames": 153,
+    "smallestRange": 188.33333333333334,
+    "lowestMean": 164.8018119337707,
+    "gap": 0.49920000000000336,
+    "spin": 0.11165894317626979
+   }
+  ],
   "releases": [
    "clinic",
    "shuttle",
@@ -149,30 +189,30 @@
      "school"
     ],
     "place": "學校",
-    "x": -7.6297,
-    "z": 17.0375
+    "x": -7.6168,
+    "z": 16.6085
    },
    {
     "near": [
      "clinic"
     ],
     "place": "教學醫院",
-    "x": -24.9648,
-    "z": 13.0175
+    "x": -25.0115,
+    "z": 12.846
    }
   ],
   "traffic": [
    {
     "leg": "plaza",
-    "gzipBytes": 744547
+    "gzipBytes": 752639
    },
    {
     "leg": "start",
-    "gzipBytes": 17630
+    "gzipBytes": 12830
    },
    {
     "leg": "clinic-to-school",
-    "gzipBytes": 18561
+    "gzipBytes": 26594
    },
    {
     "leg": "school-to-clinic",
@@ -183,7 +223,27 @@
     "gzipBytes": 0
    }
   ],
-  "crossingPeak": 15412290,
+  "crossingPeak": 14902066,
+  "motion": [
+   {
+    "tag": "clinic-to-school",
+    "images": 29,
+    "frames": 94,
+    "smallestRange": 181,
+    "lowestMean": 142.60367574163044,
+    "gap": 0.49920000000000103,
+    "spin": 0.09940667724609353
+   },
+   {
+    "tag": "school-to-clinic",
+    "images": 40,
+    "frames": 155,
+    "smallestRange": 189.33333333333334,
+    "lowestMean": 170.5490734385724,
+    "gap": 0.4992000000000014,
+    "spin": 0.11163742065429716
+   }
+  ],
   "releases": [
    "clinic",
    "shuttle",

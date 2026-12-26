@@ -51,7 +51,8 @@ async function ready(here,id){
   await until(()=>loader.sizes().some(r=>r.id===id&&r.lod==='near'));
   walk(here);
   assert.equal(loader.status(here),'');
-  assert.ok(bindings.size>0);
+  if(id===clinic.id)assert.equal(bindings.size,0,'no indoor controls on the lane');
+  else assert.ok(bindings.size>0);
 }
 const original=blocks.find(b=>b.site===fire);
 const load=original.load;
@@ -202,21 +203,23 @@ for(const [site,stop,key] of [[airfield,3,'airDesk'],[harbour,8,'deckLight'],[ai
     [clinic,2,'checkIn'],[farm,5,'studyInsects'],[clinic,10,'studyBody'],[farm,11,'cartLight'],
     [gridHall,2,'studyGrid/0'],[waferLab,1,'studyWafer'],[gridHall,4,'gridCall'],[waferLab,9,'waferCall']]){
   const here=enter(site);
+  if(site===clinic)[here.x,here.z,here.yaw]=site.pose(site.entrances.hospital);
   walk(here);
   await ready(here,site.id);
   const route=loader.walkAt(here);
   const [,x,z,yaw,,elevation=0]=route.stops[stop];
   const target={...here,x,z,yaw,elevation};
-  if(site===airfield&&key!=='tug'){
+  if(site===clinic||site===airfield&&key!=='tug'){
     assert.equal(loader.fixtureAt(target),undefined);
     walk(target);
     await until(()=>loader.status(target)==='');
-    assert.equal(loader.sizes().filter(r=>r.id==='air/inside'&&r.lod==='local').length,1);
+    assert.equal(loader.sizes().filter(r=>r.id===site.id+'/inside'&&r.lod==='local').length,1);
+    if(site===clinic)assert.ok(bindings.size>0,'hospital controls installed');
   }
   assert.equal(loader.fixtureAt(target)[0],key);
-  if(site===airfield){
+  if(site===airfield||site===clinic){
     walk(here);
-    assert.ok(!loader.sizes().some(r=>r.id==='air/inside'));
+    assert.ok(!loader.sizes().some(r=>r.id===site.id+'/inside'));
   }
 }
 for(const [site,input] of [[gridHall,{index:1}],[waferLab,{station:'load',phase:'blank'}]]){

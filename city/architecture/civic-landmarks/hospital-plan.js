@@ -1,0 +1,89 @@
+// Pure local geometry. No renderer, live visitor, window or Three dependency.
+// A bay replaces part of the outer wall with a partition and a walk-through
+// opening. Both render resolutions, the nav mesh and the roof use that cut.
+import {hospitalAreas} from './hospital-areas.js';
+
+export function planHospital([main,...extra]){
+  const wall=.2, r=main.width/2,l=-r,f=main.front,n=f-main.depth;
+  const entry=main.entrance/2,inner=f-main.recess,outer=inner+main.vestibule;
+  const hall={...main,bounds:[l,r,n,f],bands:3};
+  const panels=[],openings=[],partitions=[],upperWalls=[],used=new Set([main.id]);
+  const join=f-3.36,depth=2.10;
+  const bays={
+    front:{bounds:[l-wall-depth,l-wall,join,f-.144],axis:f-1.58},
+    rear:{bounds:[l-wall-depth,l-wall,n,join-wall],axis:n+2.501}
+  };
+  const traits={
+    ward:{cap:6.415,bands:4,accent:0x0a9080,caption:'走進病房單元',note:'床邊留有移位空間，家屬和護理人員可以從側面靠近。'},
+    theatre:{cap:5.148,bands:2,accent:0x277496,caption:'走進手術室',note:'多盞燈從不同方向照向同一位置，減少手部遮擋產生的陰影。'}
+  };
+  const rooms=extra.map(unit=>{
+    const {id,kind,bay}=unit,slot=bays[bay];
+    if(!id||used.has(id)||!Object.hasOwn(traits,kind)||!slot||slot.used)
+      throw new Error('Invalid or occupied hospital bay '+id+' / '+bay);
+    slot.used=true;
+    used.add(id);
+    const [a,b,c,d]=slot.bounds,axis=slot.axis;
+    // The bed/table runs along the outside wall. Its visitor looks across
+    // the open aisle, clear of both the equipment and the doorway.
+    const center=(c+d)/2;
+    const frame=[a+.566,.108,center,Math.PI/2];
+    const door={x:l-wall/2,z:axis,half:.559};
+    const via=[[l+.426,axis],[b-.35,axis],[b-.35,center]];
+    const spec=traits[kind];
+    return {...unit,...spec,bounds:slot.bounds,frame,door,via,
+      caption:spec.caption+'（'+(bay==='front'?'前翼':'後翼')+'）'};
+  });
+  const zones=[hall,...rooms];
+  const panel=(zone,bounds,side)=>panels.push({zone,bounds,side});
+  const portico=[-1,1].map(d=>[d*(r-.374),main.canopy-.524]);
+  const lock=[-entry,entry,Math.min(f,inner),outer+.001];
+  // Front with one main entrance, return walls, rear wall and privacy screens.
+  for(const [a,b] of [[l,-entry],[entry,r]])panel(hall,[a,b,f,f+wall],'south');
+  panel(hall,[r,r+wall,n-wall,f+wall],'east');
+  panel(hall,[l,r,n-wall,n],'north');
+  for(const x of [-1.106,1.106])partitions.push([x-.075,x+.075,n,n+main.screen]);
+  for(const d of [-1,1]){
+    const x=d*(entry+.066);
+    partitions.push([x-.066,x+.066,inner-.104,outer+.106]);
+  }
+  let cursor=n-wall;
+  for(const room of rooms.slice().sort((a,b)=>a.door.z-b.door.z)){
+    const [a,b,c,d]=room.bounds,{z,half}=room.door;
+    if(cursor<c)panel(hall,[l-wall,l,cursor,c],'west');
+    partitions.push([l-wall,l,c,z-half],[l-wall,l,z+half,d]);
+    openings.push(room.door);
+    cursor=d;
+    // Close the exposed step above the lower roof as well as the floor
+    // below. A shared parapet belongs to the taller of the two wings.
+    upperWalls.push([l-wall,l,c-wall,d+wall,Math.max(room.cap,hall.cap)]);
+    const paired=room.bay==='front'&&bays.rear.used;
+    panel(room,[a-wall,a,paired?c:c-wall,d+wall],'west');
+    // Adjacent modules share a single fire wall, with no exterior windows.
+    if(paired){
+      partitions.push([a,b,c-wall,c]);
+      upperWalls.push([a,b,c-wall,c,Math.max(...rooms.map(r=>r.cap))]);
+    }else panel(room,[a,b,c-wall,c],'north');
+    if(room.bay!=='rear'||!bays.front.used)panel(room,[a,b,d,d+wall],'south');
+  }
+  if(cursor<f+wall)panel(hall,[l-wall,l,cursor,f+wall],'west');
+  const west=rooms.length?l-wall-depth:l;
+  const envelope=[west,r,n,f];
+  const roof=Math.max(...zones.map(z=>z.cap))+.178;
+  const roofs=zones.map(({bounds:[a,b,c,d],cap})=>[a-.36,b+.36,c-.36,d+.36,cap+.178])
+    .sort((a,b)=>b[4]-a[4]);
+  const site={
+    footprint:[west-.369,r+.369,n-.386,main.canopy],
+    approach:[west-.705,r+.707,n-.523,6.141],
+    enclosure:envelope,front:f,door:[-entry,entry],roof,roofs,
+    openings:[[-entry,.15,inner,entry,2.636,outer+.07]],
+    entrances:{hospital:[0,4.739,0,.34]}
+  };
+  const walls=[...panels.map(p=>p.bounds),...partitions];
+  const within=(x,z,[a,b,c,d])=>x>=a&&x<=b&&z>=c&&z<=d;
+  const space=(x,z)=>zones.find(room=>within(x,z,room.bounds))||
+    rooms.find(({door})=>x>=l-wall&&x<=l&&Math.abs(z-door.z)<door.half);
+  return {site,wall,hall,zones,rooms,panels,walls,partitions,upperWalls,portico,openings,space,
+    lock,inner,outer,mid:(inner+outer)/2,entry};
+}
+export const hospitalPlan=planHospital(hospitalAreas);

@@ -23,56 +23,48 @@
     "software": false,
     "physical": false,
     "gzipBytes": {
-     "plaza": 744547,
-     "clinic-street": 17630,
-     "clinic-inside": 0,
+     "plaza": 752639,
+     "clinic-street": 12830,
+     "clinic-inside": 8033,
      "clinic-activities": 2019208,
      "return": 0,
      "revisit-and-back": 0
     },
-    "peak": 19582070,
+    "peak": 19059382,
     "peakPhase": "study",
     "limit": 25165824,
-    "maxAdmission": 15497790,
+    "maxAdmission": 14784750,
     "admissions": [
      [
       "clinic",
-      8753904,
-      6743886,
-      15497790
+      8480444,
+      683108,
+      9163552
+     ],
+     [
+      "clinic/inside",
+      9250732,
+      5534018,
+      14784750
      ],
      [
       "clinic",
-      8750664,
-      6743886,
-      15494550
+      8693872,
+      683108,
+      9376980
      ]
     ],
-    "events": 57,
+    "events": 59,
     "releases": [
      "clinic",
      "clinic"
     ],
-    "frames": 133,
-    "canvasSamples": 63,
-    "minMean": 116.96,
-    "largestStep": 0.68,
-    "largestTurn": 0.7956,
-    "smoothnessWarnings": [
-     "clinic-01",
-     "clinic-02",
-     "clinic-03",
-     "clinic-04",
-     "clinic-05",
-     "clinic-06",
-     "clinic-07",
-     "clinic-08",
-     "clinic-09",
-     "clinic-10",
-     "clinic-11",
-     "clinic-12",
-     "clinic-13"
-    ],
+    "frames": 270,
+    "canvasSamples": 79,
+    "minMean": 117.41,
+    "largestStep": 0.34,
+    "largestTurn": 0.4259,
+    "smoothnessWarnings": [],
     "controls": [
      "checkIn",
      "wheelchair",
@@ -206,55 +198,48 @@
     "software": false,
     "physical": false,
     "gzipBytes": {
-     "plaza": 744547,
-     "clinic-street": 17630,
-     "clinic-inside": 0,
+     "plaza": 752639,
+     "clinic-street": 12830,
+     "clinic-inside": 8033,
      "clinic-activities": 2019208,
      "return": 0,
      "revisit-and-back": 0
     },
-    "peak": 19910926,
+    "peak": 19388238,
     "peakPhase": "study",
     "limit": 25165824,
-    "maxAdmission": 15497790,
+    "maxAdmission": 14784750,
     "admissions": [
      [
       "clinic",
-      8753904,
-      6743886,
-      15497790
+      8480444,
+      683108,
+      9163552
+     ],
+     [
+      "clinic/inside",
+      9250732,
+      5534018,
+      14784750
      ],
      [
       "clinic",
-      8750664,
-      6743886,
-      15494550
+      8693872,
+      683108,
+      9376980
      ]
     ],
-    "events": 57,
+    "events": 59,
     "releases": [
      "clinic",
      "clinic"
     ],
-    "frames": 200,
-    "canvasSamples": 71,
-    "minMean": 119.34,
-    "largestStep": 0.68,
-    "largestTurn": 0.7631,
-    "smoothnessWarnings": [
-     "clinic-01",
-     "clinic-02",
-     "clinic-03",
-     "clinic-04",
-     "clinic-05",
-     "clinic-06",
-     "clinic-08",
-     "clinic-09",
-     "clinic-10",
-     "clinic-11",
-     "clinic-12",
-     "clinic-13"
-    ],
+    "frames": 289,
+    "canvasSamples": 84,
+    "minMean": 113.29,
+    "largestStep": 0.34,
+    "largestTurn": 0.4259,
+    "smoothnessWarnings": [],
     "controls": [
      "checkIn",
      "wheelchair",
@@ -388,56 +373,48 @@
     "software": false,
     "physical": false,
     "gzipBytes": {
-     "plaza": 744547,
-     "clinic-street": 17630,
-     "clinic-inside": 0,
+     "plaza": 752639,
+     "clinic-street": 12830,
+     "clinic-inside": 8033,
      "clinic-activities": 2019208,
      "return": 0,
      "revisit-and-back": 0
     },
-    "peak": 19582070,
+    "peak": 19388238,
     "peakPhase": "study",
     "limit": 25165824,
-    "maxAdmission": 15497790,
+    "maxAdmission": 14784750,
     "admissions": [
      [
       "clinic",
-      8753904,
-      6743886,
-      15497790
+      8480444,
+      683108,
+      9163552
+     ],
+     [
+      "clinic/inside",
+      9250732,
+      5534018,
+      14784750
      ],
      [
       "clinic",
-      8750664,
-      6743886,
-      15494550
+      8693872,
+      683108,
+      9376980
      ]
     ],
-    "events": 58,
+    "events": 59,
     "releases": [
      "clinic",
      "clinic"
     ],
-    "frames": 186,
-    "canvasSamples": 71,
-    "minMean": 108.38,
-    "largestStep": 0.68,
-    "largestTurn": 0.7956,
-    "smoothnessWarnings": [
-     "clinic-01",
-     "clinic-02",
-     "clinic-03",
-     "clinic-04",
-     "clinic-05",
-     "clinic-06",
-     "clinic-07",
-     "clinic-08",
-     "clinic-09",
-     "clinic-10",
-     "clinic-11",
-     "clinic-12",
-     "clinic-13"
-    ],
+    "frames": 285,
+    "canvasSamples": 85,
+    "minMean": 108.07,
+    "largestStep": 0.34,
+    "largestTurn": 0.4259,
+    "smoothnessWarnings": [],
     "controls": [
      "checkIn",
      "wheelchair",

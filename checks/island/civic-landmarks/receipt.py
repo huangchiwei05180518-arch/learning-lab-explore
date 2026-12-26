@@ -9,7 +9,7 @@ COUNTS = {'clinic':13, 'school':6, 'library':6, 'air':18, 'port':12}
 def read(path):
     return json.loads(path.read_text())
 
-def audit(folder, area, width):
+def audit(folder, area, width, extra_clinic_stops=0):
     data = read(folder/'walk.json')
     marks = read(folder/'events.json')
     assert data['passed'] and not data['errors'] and data['width'] == width
@@ -45,7 +45,8 @@ def audit(folder, area, width):
         for metric,limit in (('encoded',96),('decoded',320)):
             assert sum(t[metric] for t in district) <= limit*1024
         path = []
-        for n in range(COUNTS[stage]+1):
+        count=COUNTS[stage]+(extra_clinic_stops if stage=='clinic' else 0)
+        for n in range(count+1):
             tag = f'{stage}-{n:02}'
             s = next(row for row in steps if row['tag']==tag)
             assert s['near']==[stage] and s['overflow']<2 and not s['pose']['flying']

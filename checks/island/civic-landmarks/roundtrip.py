@@ -47,7 +47,7 @@ def trip(v):
         if {a,b}=={'school','library'}:
             motion(v,tag,lambda: walk(p,1) if a=='school' else walk(p,2,True))
         else:
-            connect(v,a,b)
+            motion(v,tag,lambda: connect(v,a,b))
         observe(v,b,tag+'-gate')
         v.weight(tag)
     assert v.data['steps'][0]['button']==v.data['steps'][-1]['button']

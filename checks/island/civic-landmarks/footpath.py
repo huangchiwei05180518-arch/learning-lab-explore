@@ -16,12 +16,17 @@ ROADS = {
 FACING = {'clinic':0, 'school':pi, 'library':pi, 'air':2.901, 'port':-1.491}
 
 def rotate(p, yaw):
-    for _ in range(4):
+    for _ in range(12):
         angle = remainder(pose(p)['yaw']-yaw,2*pi)
         if abs(angle)<=.016:
             break
-        # A 320-wide screen can fit two swipes of 120 px over the canvas.
-        turn_in_aisle(p,angle/.0065/ceil(abs(angle)/1.48))
+        # Each half of a short swipe can fall below the 3px tap threshold.
+        # Turn away by 20px, then correct in one longer, measured swipe.
+        if abs(angle)<.05:
+            turn_in_aisle(p,-20 if angle>0 else 20)
+            continue
+        # Keep even a coalesced gesture within the camera's turn check.
+        turn_in_aisle(p,angle/.0065/ceil(abs(angle)/.46))
     err = remainder(pose(p)['yaw']-yaw,2*pi)
     assert abs(err)<.022, ('turn',yaw,err)
 
@@ -36,7 +41,7 @@ READ = """([tx,tz])=>new Promise(done=>{
         if(px!==x||pz!==z)rows.push({x,z,elevation,flying,ms:now});
         px=x;pz=z;
         if(d<best-.01){best=d;last=now}
-        if(d<.44||d>best+.045||now-last>4200||rows.length>1800)return done(rows);
+        if(d<1.42||d>best+.045||now-last>4200||rows.length>1800)return done(rows);
         requestAnimationFrame(sample);
     }
     sample();
@@ -74,13 +79,15 @@ def connect(v, source, target):
         for i,(x,z) in enumerate(route[1:],1):
             data=dict(goal=[x,z],attempts=[])
             path['points'].append(data)
-            for _ in range(6):
+            for _ in range(10):
                 old=pose(p)
                 distance = hypot(x-old['x'],z-old['z'])
                 if distance<.298:
                     break
                 rotate(p,atan2(old['x']-x,old['z']-z))
-                if distance<.72:
+                # A held key can take two rendered frames to let go.
+                # Finish on taps instead of repeatedly overshooting.
+                if distance<1.58:
                     # A single tap has a minimum impulse on both control sets.
                     if v.touch:
                         p.locator('[data-key=up]').tap()

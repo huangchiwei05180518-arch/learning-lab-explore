@@ -2,17 +2,19 @@
 
 [原站入口](https://huangchiwei05180518-arch.github.io/learning-lab-explore/knowledge-city.html) · [基準 d42bac4](https://github.com/huangchiwei05180518-arch/learning-lab-explore/commit/d42bac49a70fd8a9def0b94c8dd5f2e19091b6d5) · [第二線 #62](https://github.com/huangchiwei05180518-arch/learning-lab-explore/pull/62) · [正式站逐檔比對](proof/public.json)
 
+> 12 月 27 日修訂。以下是開線時的盤點，醫院採用後來指定的實體外牆與獨立室內。[第 1 批新版紀錄](clinic.md)列出區域表、門禁與擴建測試。原有設備、學習內容和 13 站不變。
+
 ## 第 0 批 · 2026-12-26 UTC
 
 在 GitHub 及 HTTPS 遠端查過名稱後，從當時的 main 建立 `codex/line3-civic-landmarks-20261226`。正式站頁尾標記的是遊戲內容版本 `8195542`，已包含第二線的航廈四區。入口與 17 個相關檔案都回應 200，內容逐位元相符。這是一次快照。下面的走訪與測量使用本機隔離副本，未替換線上檔案。
 
-第二線當時指向 `line2/facade-01` 的 `ac7eadd`，包含醫院窗框修正。第三線保留原有的窗、設備、碰撞、按鍵和路徑。避免把第二線舊版的 `clinic-hall.js`、`air-interior.js`、`sites.js`、`visits.js`、`walk.js`、`software.js` 或壓縮產物覆蓋回去。各棟只在原有的建造函式掛接各自的幾何，沒有新增角色、控制器、教材副本或跨棟狀態。
+第二線當時指向 `line2/facade-01` 的 `ac7eadd`，包含醫院窗框修正。開線時的設計保留原窗、設備、碰撞、按鍵和路徑。避免把第二線舊版的 `clinic-hall.js`、`air-interior.js`、`sites.js`、`visits.js`、`walk.js`、`software.js` 或壓縮產物覆蓋回去。各棟使用自己的幾何、設備與區域資料，沒有跨棟可變狀態。
 
 ### 借用的設計手法
 
 | 島上場所 | 對應實例與查核來源 | 從功能出發的轉譯 |
 |---|---|---|
-| 教學醫院 | [澳洲墨爾本皇家兒童醫院，BLP 設計說明與圖輯](https://www.blp.com.au/portfolio/rchmelbourne/) · [公共建築獎評語](https://www.blp.com.au/royal-childrens-hospital-winner-2012-national-architecture-awards/) | 病患和家屬需要辨認入口及分流方向。取院內主街、花園視線和遮陽翼的節奏，沿島上的報到、候診與診間次序安排簷下構件。讓照護設備透過原有玻璃可見。 |
+| 教學醫院 | [澳洲墨爾本皇家兒童醫院，BLP 設計說明與圖輯](https://www.blp.com.au/portfolio/rchmelbourne/) · [公共建築獎評語](https://www.blp.com.au/royal-childrens-hospital-winner-2012-national-architecture-awards/) | 病患和家屬需要辨認入口及分流方向。取院內主街、花園視線和遮陽翼的節奏，沿島上的報到、候診與診間次序安排簷下構件。初版採玻璃，12 月 27 日修訂改為實體窗帶、救護車接送雨棚、雙門前室與分開載入的病區。 |
 | 學校 | [丹麥建築中心，Arne Jacobsen 的 Munkegård School](https://dac.dk/en/magazine/places/munkegard-school-a-strict-system-with-room-for-well-being-146) · [Dorte Mandrup 校舍更新](https://dortemandrup.dk/work/munkegaard-school-denmark) | 低層教室與小庭院、高窗把日光帶到課桌。以兩側不同的庭院鋪面、課室節奏及教具表現上課和下課。保留島上立面課要找的雙塔、山牆和通風模型。 |
 | 圖書館 | [斯圖加特市立圖書館 Galeriesaal](https://presse.stadtbibliothek-stuttgart.de/#downloads) · [市府旅遊局的室內視角](https://www.stuttgart-tourist.de/en/a-stuttgarts-public-library) | 開架館讓人一眼看清館藏和閱覽空間。取向內退縮的淺色層架和明暗對照，轉譯成單層可走空間上方的書廊。保留格柵、借閱設備、實際可讀的三架書及戶外閱讀角。 |
 | 機場 | [Renzo Piano Building Workshop，關西國際機場航廈](https://www.rpbw.com/project/kansai-international-airport-terminal) | 旅客要從報到區看到候機廊及機坪。用跨越旅客動線的曲肋、導光片和無遮擋的飛機視線表現方向。保留島上採光庭與出發、抵達四區。 |

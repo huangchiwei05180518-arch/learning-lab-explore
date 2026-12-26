@@ -1,23 +1,19 @@
-// Original public health exhibit. The east and west wings open directly
-// into the teaching lobby. All measurements here are fictitious game units.
-import {transferBlocked} from './architecture/civic-landmarks/clinic-bay.js';
+import {hospitalPlan as plan} from './architecture/civic-landmarks/hospital-plan.js';
+import {units} from './architecture/civic-landmarks/hospital-units.js';
+import {transferBlocked,trolleyBlocked} from './architecture/civic-landmarks/clinic-bay.js';
 import {clinic as site} from './architecture/sites.js';
 import {fixture} from './architecture/fixtures.js';
 import {contains} from './architecture/mall-plan.js';
 
-const [l,r,n,f]=site.enclosure,[a,b]=site.door,half=Math.PI/2;
+const [l,r,n,f]=site.enclosure,[,b]=site.door,half=Math.PI/2;
 export const hospitalLobby=Object.freeze({
   x:site.position[0],z:site.position[1],entry:site.pose(site.entrances.hospital),
-  left:l,right:r,back:n,front:f,opening:b,wall:.2,height:3.746,
-  route:'從街道沿青綠線穿過正門，進衛教大廳看人體展示。看完轉身，循地板上的金黃箭頭走原門回街道。',
+  left:l,right:r,back:n,front:f,opening:b,wall:plan.wall,height:3.746,
+  route:'從街道沿青綠線穿過正門的兩道自動門，進衛教大廳看人體展示。看完轉身，循地板上的金黃箭頭走原門回街道。',
   fallback:'這裡是衛教大廳的圖文備援，不提供 3D 步行。可直接操作原有人體模型。'
 });
 
-export const clinicWalls=[
-  [l-.2,l,n-.2,f+.206],[r,r+.2,n-.2,f+.206],[l,r,n-.2,n],
-  [l,a,f,f+.206],[b,r,f,f+.206],
-  [-1.181,-1.031,n,-4.44],[1.031,1.181,n,-4.44]
-];
+export const clinicWalls=plan.walls;
 export const clinicDesk=fixture('admission',[-3.256,.108,-2.197,0],[-1.21,1.168,-.847,.396],{
   views:[[-.051,1.823,0,-.04]],actions:{checkIn:[-1.493,1.233,.161,1.981]},
   ports:{reception:[.45,1.198,.314],dispatch:[-.664,1.134,.122],call:[.037,2.267,-.42]}
@@ -47,13 +43,17 @@ export const chair=fixture('chair',[2.626,.108,.139,Math.PI],[-.529,.528,-.461,.
   views:[[-.059,1.781,-.077,-.386]],actions:{wheelchair:[-.883,.888,.675,2.144]},
   ports:{chair:[0,.482,.113]}
 });
-export const clinicPoints=[clinicDesk,torso,bed,imaging,wash,clinicSeats,chair];
-export const porticoPiers=[-4.64,4.64].map(x=>[x,1.938]);
+const equipment=[clinicDesk,torso,bed,imaging,wash,clinicSeats,chair];
+export const clinicPoints=[
+  ...plan.hall.fixtures.map(key=>equipment.find(f=>f.id===key)),
+  ...units.map(unit=>unit.device)
+];
+export const porticoPiers=plan.portico;
 export function hospitalBlocked(x,z){
   if(!site.within(x,z,site.footprint,.15))return false;
   const [u,v]=site.local(x,z);
-  return transferBlocked(u,v)||clinicWalls.some(w=>contains(u,v,w,.116))
+  return transferBlocked(u,v)||trolleyBlocked(u,v)||clinicWalls.some(w=>contains(u,v,w,.116))
     ||clinicPoints.some(d=>d.within(u,v,d.footprint,.117))
     ||porticoPiers.some(([x,z])=>Math.hypot(u-x,v-z)<.234);
 }
-export const hospitalInteriorAt=(x,z)=>site.within(x,z,site.enclosure);
+export const hospitalInteriorAt=(x,z)=>!!plan.space(...site.local(x,z));
