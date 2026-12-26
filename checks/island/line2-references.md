@@ -133,3 +133,9 @@
 [斯德哥爾摩市旅遊局的 Solna Centrum 站介紹](https://www.visitstockholm.com/o/solna-centrum-subway-station/) 提到晚霞紅色與森林綠色的組合。[沿線車站總覽](https://www.visitstockholm.com/see-do/attractions/art-in-the-subway/) 展示如何讓乘客藉由牆面與月台辨識不同站點。
 
 島上以夕照色折面和細金色紋理構成連續拱頂。三角樹冠由原創幾何組成，沿樓梯延續至街口，和市中心站原有的深綠站牌一起辨認方向。此為固定的建築牆頂飾面，沒有複製原作圖樣、外站名稱或創設展品空格。
+
+## 27　校園捷運站 · metro-campus
+
+[斯德哥爾摩市旅遊局的 T-Centralen 地下車站介紹](https://www.visitstockholm.com/o/t-centralen/) 說明以藍色和簡單花葉紋舒緩換乘時的匆忙感。[車站藝術總覽](https://www.visitstockholm.com/see-do/attractions/art-in-the-subway/) 是兩站採用不同辨識線索的參照。
+
+島上把原創藍色枝葉沿白色拱頂兩側向中央生長，入口金屬肋與側面斜撐也使用分枝形狀。街面以玻璃弧頂引導進站，回程在入口吊牌背面另設往校園方向的正讀文字。色帶為建築飾面，沒有使用原作畫面或原站名稱。

@@ -129,3 +129,123 @@ export function redEntrance(s,w,L,rise){
     }
   }
 }
+
+// Blue leaves radiate from the stair-side arch. Each branch and each
+// half-leaf follows the curve of the lining in station coordinates.
+const navy=0x144d85,azure=0x1d72aa,berry=0x143e6f,sky=0x69aad1;
+const porcelain=[0xfffcf1,0xe9f2ee,0xe0e9eb,0xf8f7ef,0xd1e1ec];
+export function blueVault(s,p){
+  const {edge:[l,r],z}=p;
+  const surface=(x,t,drop=0)=>[x,3.798-.122*t*t-.009*t**4+.046*Math.sin(2.106*x-.757*t)-drop,z+t];
+  for(let j=0;j<12;j++){
+    const u=l+(r-l)*j/12,v=l+(r-l)*(j+1)/12;
+    for(let k=-8;k<8;k++){
+      const a=surface(u,k*.318),b=surface(v,k*.318),c=surface(v,(k+1)*.318),d=surface(u,(k+1)*.318);
+      s.face(at(porcelain,3*j+k+10),a,b,c);
+      s.face(at(porcelain,2*j-k+10),a,c,d);
+      if(j===0||j===11){
+        const [e,f]=j?[b,c]:[d,a];
+        s.face(0xa4c5d3,e,f,[f[0],3.934,f[2]],[e[0],3.934,e[2]]);
+      }
+    }
+  }
+  function leaf(x,y,u,v,width){
+    const scale=width/Math.hypot(u,v);
+    const point=(t,a)=>surface(x+t*u-a*v*scale,y+t*v+a*u*scale,.041);
+    const start=point(0,0),end=point(1,0),centre=point(.51,0);
+    s.face(azure,start,centre,point(.486,1));
+    s.face(navy,point(.486,-1),centre,start);
+    s.face(azure,centre,end,point(.486,1));
+    s.face(navy,point(.486,-1),end,centre);
+    s.tube(0x91c7de,surface(x+.17*u,y+.17*v,.058),surface(x+.791*u,y+.791*v,.058),.012,.005,4);
+  }
+  for(const sign of [-1,1]){
+    for(let j=0;j<3;j++){
+      const bx=l+.736+j*1.701,dir=j===1?-1:1;
+      const pos=t=>[bx+dir*(.357*t+.245*Math.sin(t*4.77)),sign*(2.467-t*2.082)];
+      for(let i=0;i<12;i++){
+        const a=i/12,b=(i+1)/12;
+        s.tube(navy,surface(...pos(a),.059),surface(...pos(b),.059),.069-.044*a,.069-.044*b,6);
+      }
+      for(let i=0;i<6;i++){
+        const t=.113+.14*i,side=i%2?1:-1;
+        const [a,b]=pos(t);
+        leaf(a,b,side*(.445+.089*Math.sin(t*4.7)),-sign*(.244+.118*t),.126);
+      }
+      const [a,b]=pos(1);
+      leaf(a,b,-dir*.11,-sign*.294,.097);
+    }
+    const c=(l+r)/2,t=z+sign*2.374;
+    s.box(0x163f63,c,2.498,t,r-l,.126,.093);
+    s.box(0xcee9ee,c,2.428,t,r-l,.033,.087);
+    const step=(r-l)/18;
+    for(let i=0;i<18;i++){
+      const x=l+step*(i+.5),v=z+sign*2.483;
+      // The campus stair cuts through the north wall. No trim may
+      // extend across its opening at head height.
+      if(sign===-1&&Math.abs(x-p.stair.at)<p.stair.half+step/2)continue;
+      s.box(at([navy,azure,sky],i),x,1.351,v,step-.017,1.266,.042);
+      s.box(0x9fbecd,x,1.735,v-sign*.027,step-.02,.056,.019);
+    }
+    for(const x of [15.931,16.304,20.13]){
+      const d=sign*(x===15.931?1:x===16.304?.941:.908);
+      s.tube(frame,[x,x===16.304?2.715:3.115,z+d],surface(x,d),.02,.02,5);
+    }
+  }
+  for(const [x,v] of p.columns){
+    s.tube(navy,[x,.115,v],surface(x,v-z),.097,.079,9);
+    s.tube(0x9ac4d9,[x,.145,v],[x,.603,v],.128,.111,9);
+    s.tube(brass,[x,.606,v],[x,.671,v],.112,.112,8);
+    const dir=Math.sign(z-v);
+    s.tube(azure,[x,2.321,v],surface(x,v-z+dir*.582,.037),.071,.042,7);
+  }
+  // A longitudinal fixture leaves both climbing branches and the
+  // central platform sign visible to a passenger leaving the train.
+  s.box(berry,(l+r)/2,3.674,z,r-l,.098,.118);
+  s.box(0xe3ffff,(l+r)/2,3.619,z,r-l,.024,.097);
+  s.lit(()=>s.box(0xb3e3fd,(l+r)/2,3.592,z,r-l,.039,.135));
+}
+
+export function blueEntrance(s,w,L,rise){
+  const radius=w/2,lip=.207;
+  const point=(i,d,h=0)=>[radius*i/5,3.374-.266*(i/5)**2-h,d];
+  for(let i=-5;i<5;i++){
+    const a=(d,h)=>point(i,d,h),b=(d,h)=>point(i+1,d,h);
+    if(i>=-3&&i<3)s.glassFace(0xb6ebf3,a(-L),a(lip),b(lip),b(-L));
+    else{
+      s.face(i%2?navy:azure,a(-L),a(lip),b(lip),b(-L));
+      s.face(0xeef2e1,a(-L,.116),b(-L,.116),b(lip,.116),a(lip,.116));
+    }
+    for(let j=0;j<=6;j++){
+      const d=lip-(L+lip)*j/6;
+      s.tube(j?navy:0x6bc0e4,a(d),b(d),.047,.047,5);
+      if(j%6===0){
+        const [left,right]=j?[b,a]:[a,b];
+        s.face(j?azure:navy,left(d,.186),right(d,.186),right(d),left(d));
+        s.tube(cream,left(d,.188),right(d,.188),.025,.025,5);
+      }
+    }
+    if(i%2===0)s.tube(sky,a(-L),a(lip),.021,.021,5);
+  }
+  for(const sign of [-1,1]){
+    s.box(navy,sign*(radius-.005),3.037,-L/2,.066,.185,L+.388);
+    // Branches wrap the glass sides and descend beside the handrail.
+    const x=sign*(radius-.005);
+    for(let i=1;i<=7;i++){
+      const d=-L*i/8;
+      s.tube(navy,[x,1.632,d],[x,3.031,d-.053],.039,.025,5);
+      for(const side of [-1,1])s.tube(side===1?sky:azure,[x,2.121,d],[x,2.688,d+side*.331],.079,.018,6);
+    }
+    for(let j=0;j<12;j++){
+      const d=.115+j*.069;
+      const a=t=>[sign*(radius-.258),.559-rise*t,-L*t];
+      s.tube(navy,a(d),a(d+.069),.041,.041,5);
+      const blade=(y,t)=>[sign*(radius-.26),y-rise*d,-L*(d+t)];
+      const base=blade(.527,0),tip=blade(1.084,.058),m=blade(.855,.024);
+      const left=blade(.943,-.017),right=blade(.688,.084);
+      s.face(azure,base,sign>0?left:right,tip);
+      s.face(navy,base,tip,sign>0?right:left);
+      s.tube(0x8acbe0,a(d),m,.016,.009,4);
+    }
+  }
+}
