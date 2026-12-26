@@ -6,6 +6,7 @@ import {build,present} from '../../city/architecture/metro-studio.js';
 import {batchMeshes} from '../../city/world.js';
 import {metroStations,trackX,platformX,metroFloor} from '../../city/metro.js';
 import {lineStrip} from '../../city/architecture/metro-train.js';
+import {platformHeader} from '../../city/architecture/metro-stop.js';
 const parts=[];
 for(const _ of build(parts)){}
 const group=batchMeshes(parts);
@@ -19,6 +20,11 @@ for(const stop of metroStations)for(let k=0;k<=10;k++){
   present(group,{open,z,destination,moving:()=>false});
   group.updateMatrixWorld(true);
   const box=new Box3().setFromObject(train,true);
+  const {x,y,face,depth}=platformHeader;
+  assert.ok(box.min.x-(x+depth/2)>.15,'train clear of platform indicator');
+  const distance=face-(platformX+.51);
+  assert.ok((y+.114-1.76)/distance<Math.tan(Math.PI*32/180),
+    'the top of the lettering must fit the desktop camera at a close stop');
   assert.ok(box.min.x>trackX-1.566&&box.max.x<trackX+1.566);
   assert.ok(box.min.z>z-3.72&&box.max.z<z+3.72);
   assert.ok(box.min.y>=0&&box.max.y<3.15);

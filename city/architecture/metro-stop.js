@@ -316,6 +316,9 @@ function doors(s,p){
   }
 }
 
+// A recessed header clears the door motors and fits a landscape view
+// from one step in front of the boarding mark. Keep it clear of the car.
+export const platformHeader=Object.freeze({x:20.704,depth:.116,face:20.639,y:metroFloor+2.208});
 export function platformSigns(s,p,station,destination){
   const {box,sign,soft,part}=s,{z,edge:[l],ink:bg,accent}=p;
   doors(s,p);
@@ -329,16 +332,16 @@ export function platformSigns(s,p,station,destination){
   crest(15.931,z,-half);
   if(p.campus)crest(16.315,z-1.856,pi);
   // Clear the raised car floor as well as a passenger still on the platform.
-  const h=metroFloor+2.208;
-  soft(ink,20.146,h,z,3.142,.383,.116,.074,0,half);
-  for(const side of [-1,1])box(steel,20.13,(3.314+h)/2,z+side*.908,.047,3.054-h,.051);
+  const {x:rail,y:h,depth,face}=platformHeader;
+  soft(ink,rail,h,z,3.142,.383,depth,.074,0,half);
+  for(const side of [-1,1])box(steel,rail,(3.314+h)/2,z+side*.908,.047,3.054-h,.051);
   // Group direction and status over the centre of the open doors. The
   // narrow portrait view can get one walking stride closer than the mark.
-  sign('往 '+destination.name,20.081,h,z-.206,.732,.193,-half,bg);
+  sign('往 '+destination.name,face,h,z-.264,.926,.227,-half,bg);
   for(const [signal,label,color] of [['here','停靠','#9effc9'],['moving','行駛中','#ffdf83'],['away','候車','#f8f8de']]){
     part({dock:z,signal},()=>{
-      sign(label,20.081,h,z+.379,.381,.193,-half,'#102c34',color);
-      box(signal==='here'?high:brass,20.132,h-.197,z,.1,.026,2.277);
+      sign(label,face,h,z+.478,.485,.227,-half,'#102c34',color);
+      box(signal==='here'?high:brass,rail,h-.197,z,.1,.026,2.277);
     });
   }
   for(const end of [-1,1]){
