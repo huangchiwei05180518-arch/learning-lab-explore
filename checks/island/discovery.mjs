@@ -4,7 +4,11 @@ import {firstGoals,ground,orbit} from '../../city/passport-targets.js';
 import {civicSeals,fireSeals} from '../../city/challenge-labels.js';
 
 assert.deepEqual(packs.map(([name])=>name),['廣場','街區','控制室','太空站']);
-const targets=[[...firstGoals.keys()],[...fireSeals,...civicSeals].map(s=>s.id),
+// Three discovery prompts per area, even as new optional challenges are added.
+const neighborhood=['fire-intake','fire-orders','civic-crossing'];
+const available=[...fireSeals,...civicSeals];
+for(const key of neighborhood)assert.equal(available.filter(s=>s.id===key).length,1,key);
+const targets=[[...firstGoals.keys()],neighborhood,
   ground.filter(row=>row[3]===0).map(row=>row[0]),orbit.slice(0,3).map(row=>row[0])];
 const ids=new Set();
 packs.forEach(([name,list],i)=>{
