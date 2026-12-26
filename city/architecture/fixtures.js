@@ -38,7 +38,7 @@ export function facingControl(controls,{x,z,yaw=0}){
 
 const half=Math.PI/2;
 export const reception=fixture('reception',[-22.52,.105,36.425,-half],[-.941,.942,-1.979,.332],{
-  actions:{studyIntake:[-1.03,1.03,.536,2.231]},views:[[-.085,1.765,-.046,-.18]],
+  actions:{studyIntake:[-1.03,1.03,.536,2.231]},views:[[-.085,2.042,-.046,-.11]],
   ports:{bell:[.685,2.044,-1.703],dispatch:[0,1.736,-1.87]}
 });
 export const turnout=fixture('turnout',[-20.63,.105,34.46,-half],[-.987,.983,-.091,.637],{

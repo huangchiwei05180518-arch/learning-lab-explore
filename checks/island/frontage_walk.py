@@ -3,10 +3,12 @@
 Test the guide, entry, sightline back to the street and in-mall shop.
 The stair and lift loops are exercised separately by moving_camera.
 """
-from math import pi
+from math import pi, remainder
 from browser import exercise, pose, settle
 from campus import press
-from fire_walk import sample
+from fire_walk import sample, level
+from moving_camera import motion
+from open_aisles import travel
 from window_route import start, enter, face, next_stop
 from visit_receipt import test_visit
 
@@ -47,34 +49,42 @@ def check(v):
     p=v.page
     v.weight('plaza')
     start(p)
-    for place,zone,steps,turn in [('fire-station','fire',1,pi),('police-station','civic',1,-2.88),
-            ('clothing-shop','mall',2,pi),('sports','gym',1,pi/2)]:
+    p.evaluate('islandMotion.watch()')
+    for place,zone,turn in [('fire-station','fire',pi),('police-station','civic',-2.88),
+                              ('clothing-shop','mall',pi),('sports','gym',-pi/2)]:
         approach(v,place,zone,zone,v.w==390)
-        for i in range(1,steps+1):
-            next_stop(p,place,i,timeout=140000)
+        before=pose(p)
+        for i in range(1,3 if zone=='mall' else 2):
+            motion(v,zone+'-in'+str(i),lambda:next_stop(p,place,i,timeout=135000))
             if zone=='gym':
                 p.wait_for_function("""()=>performance.getEntriesByName('island:residency').at(-1)
-                   .detail.some(r=>r.id==='gym/inside'&&r.lod==='local')""")
+                    .detail.some(r=>r.id==='gym/inside'&&r.lod==='local')""")
             r=sample(v,zone+'-'+str(i))
             assert r['near']==[zone]
         if zone=='mall':
             assert r['control']=='stitch'
             exercise(p,'stitch')
             assert sample(v,'stitch')['text']!=r['text']
-        yaw=pose(p)['yaw']
+        if zone=='gym':level(v)
         face(p,turn)
-        sample(v,zone+'-return')
-        face(p,yaw)
+        assert abs(remainder(before['yaw']-pose(p)['yaw'],2*pi))>2.5
+        sample(v,zone+'-outlook')
         v.weight(zone+'-inside')
         pair=v.data['traffic'][-2:]
         assert sum(t['encoded'] for t in pair)<=96*1024
         assert sum(t['decoded'] for t in pair)<=320*1024
+        if zone in ['gym','mall']:
+            axis='x' if zone=='gym' else 'z'
+            back=travel(v,zone+'-out',axis,before[axis],turn)
+            assert back['elevation']==0 and abs(back[axis]-before[axis])<1.08
+            face(p,before['yaw'])
+            outside=sample(v,zone+'-street')
+            if zone=='gym':assert '入口外' in outside['where']
     press(p,'#plaza')
     p.wait_for_function("document.querySelector('#location').innerText==='中央廣場'")
     assert not sample(v,'home')['near']
     assert p.evaluate("performance.getEntriesByType('navigation').length===1")
     v.weight('home')
     v.peak()
-
 
 if __name__=='__main__':test_visit(check)
