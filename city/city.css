@@ -1198,6 +1198,13 @@ body:has(.scene.scene-expanded){overflow:hidden}
   content:'';position:absolute;left:calc(50% - 3px);top:2px;width:6px;height:4px;
   border-radius:2px;background:#ffce77;pointer-events:none
 }
+/* Leave the destination sign above the pier ramp in view. */
+@media(max-width:480px){
+  #nearby-map[data-id=passenger-pier][aria-expanded=false]:not([data-short]){
+    top:clamp(144px,37%,168px);width:clamp(84px,50% - 91px,103px)
+  }
+  #nearby-map[data-id=passenger-pier][aria-expanded=true]:not([data-short]){width:min(205px,100% - 91px)}
+}
 /* Keep the centred campus doorplates clear on a narrow approach.
    Tapping the inset still gives the full-size neighbourhood plan. */
 @media(max-width:440px){
@@ -1385,6 +1392,7 @@ body:has(.scene.scene-expanded){overflow:hidden}
   padding:7px 10px;font-size:.94rem;line-height:1.28;pointer-events:auto;
   border:1px solid #ffebb4;background:#ffe19a;color:#392603
 }
+#viewer #ride-cycle:not([hidden]){border-color:#fff5ce;background:#ffd383;color:#40271a}
 #viewer #ride-board:not([hidden]){border-color:#d4feee;background:#b8f5df;color:#123538}
 #viewer #play-fence:not([hidden]){border-color:#e5faff;background:#b6e8ff;color:#113751}
 #viewer .sport-choices button:hover{filter:brightness(.91)}

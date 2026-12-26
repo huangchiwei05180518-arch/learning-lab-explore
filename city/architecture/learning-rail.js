@@ -6,6 +6,9 @@ import {lights} from '../learning-lights.js?v=1';
 // existing lintels and never project down into a doorway.
 function railMount(d,lod){
   const s=d.site,[u,y,v,yaw,width]=d.mount;
+  // At the pier a low lintel crosses the sloping portico. Fit the
+  // single lamp above its signboard at both distances.
+  if(d.id==='passenger-pier')return [u,y+.601,v,yaw,width*.62];
   if(lod==='near'){
     const [x,z]=s.origin;
     switch(d.id){

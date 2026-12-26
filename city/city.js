@@ -164,7 +164,7 @@ function optional(load,file){
 const plannerModule=optional(()=>import('./itinerary.js?v=island-overlook-1'),'./itinerary.js');
 const passportModule=optional(()=>import('./passport.js'),'./passport.js');
 function passportOptions(){
-  return {engine,expansion,visitPlace,state,approachCourt,approachSkate,afterLanding(fn){
+  return {engine,expansion,visitPlace,state,approachCourt,approachSkate,approachCycle,afterLanding(fn){
     if(state.arriving)whenReady=fn;
     else fn(state);
   }};
@@ -508,6 +508,7 @@ returnToEntry.addEventListener('click',()=>{
 // catalogue and standalone exhibition retain their original cover.
 const ribbonPoster='city/ribbon-preview.webp';
 const roomPoster=room=>room?.image==='ribbon'?ribbonPoster:'city/'+(room?.image||'campus')+'.webp';
+const cycleButton=$('ride-cycle'),cycleGame=optional(()=>import('./play/cycle.min.js?v=1'),'./play/cycle.min.js');
 const boardButton=$('ride-board');
 const skateGame=optional(()=>import('./play/carve.min.js?v=2'),'./play/carve.min.js');
 const onCourt=(s,key)=>key==='basket'?s.sportsAction==='basket':s.railwayDevice===key;
@@ -522,6 +523,9 @@ const sports={
 };
 let closeCourt;
 function syncCourt(s){
+  cycleButton.hidden=!engine||!s.cycle||s.inspection||s.roomUnavailable;
+  cycleButton.toggleAttribute('data-at-rack',s.cycle==='rack');
+  if(!cycleButton.disabled&&!cycleButton.hidden)setText(cycleButton,s.cycle==='rack'?'上車換檔':'去騎腳踏車');
   boardButton.hidden=!engine||s.arriving||s.inspection||s.roomUnavailable||s.flying||
     s.sports!=='入口外'&&!s.skate;
   boardButton.toggleAttribute('data-at-track',!!s.skate);
@@ -566,12 +570,25 @@ async function approachCourt(key='serve'){
 async function startGame(load,entry,key){
   const {play}=await load();
   if(closeCourt||entry.hidden||state.arriving||state.inspection||dialog.open)return;
-  if(entry===boardButton?!state.skate:!onCourt(state,key)||busyShooting(state))return;
+  const ready=entry===boardButton?state.skate:entry===cycleButton?state.cycle==='rack':onCourt(state,key)&&!busyShooting(state);
+  if(!ready)return;
   closeCourt=play(viewer,engine,()=>{
     closeCourt=null;syncCourt(state);
     if(!entry.hidden)entry.focus({preventScroll:true});
   });
 }
+async function approachCycle(){
+  if(closeCourt||cycleButton.hidden||cycleButton.disabled||!engine)return;
+  if(state.cycle==='pier'){engine.walkToCycle();return;}
+  cycleButton.disabled=true;setText(cycleButton,'準備腳踏車…');
+  try{await startGame(cycleGame,cycleButton);}
+  catch(error){
+    console.warn('腳踏車暫時無法開始',error);
+    setText(cycleButton,'重試腳踏車');return;
+  }finally{cycleButton.disabled=false;}
+  syncCourt(state);
+}
+cycleButton.addEventListener('click',approachCycle);
 async function approachSkate(){
   if(closeCourt||boardButton.hidden||boardButton.disabled||!engine)return;
   if(!state.skate){engine.walkToSkate();return;}
@@ -757,7 +774,7 @@ function showState(next){
   else if(state.near)setText(nearButton,queuedPhysics?'正在載入 3D 實驗室…':rooms[state.near].action);
   const civicInside=civicRoomById.get(next.civicRoom);
   const bay=next.fireZone==='車庫';
-  const locationName=overview?'中央廣場':next.changing?next.changing:next.door?rooms[next.door].name+'・門口外':next.skate?'體育館・滑板練習道':next.sports?'體育館・'+next.sports:room?room.name+'・'+(next.roomArea||room.room):next.stationIndoor?'知識島嶼站・候車大廳':next.hospital?'教學醫院・衛教大廳':campRoomCopy[next.campIndoor]?campRoomCopy[next.campIndoor].label:civicInside?(expansion.place?.name||'市政街')+'・'+(next.fireZone||next.civicZone||civicInside.name):next.liftStop?'商場・電梯':next.indoors==='mall-passage'?'商場共用走廊':next.indoors==='cinema-booth'?'電影院・放映室':next.indoors==='mall-balcony'?'商場・二樓迴廊':next.indoors==='cinema-upper'?'二樓電影院':next.indoors==='cinema-stairs'?'商場樓梯':next.mode==='still'&&next.district==='cinema'?'電影院・2樓':next.power==='observation'?'電力教學站・觀察區':next.power==='hall'?'電力教學站・室內':next.wafer==='observation'?'晶圓學習館・對準與曝光':next.wafer==='hall'?'晶圓學習館・教學流水線':next.pier==='service'?'客運棧橋・公共等候棚':next.pier==='lookout'?'客運棧橋・觀海點':next.pier==='ramp'?'客運棧橋・岸側坡道':next.indoorArea?(expansion.place?.name||'航空交通區')+'・'+next.indoorArea:next.aviation==='landside'?'航空交通區・公共等候室':next.aviation==='waiting'?'航空交通區・等候點':next.aviation==='door'?'航空交通區・航廈外門':next.court==='observe'?'市場後小院':next.court||next.market==='hub'||next.market==='entry'?'鄰里市場':next.publicRest==='inside'?'站前休息區':expansion.place?.name||(next.shoreRoute?'港灣步道':'城市步道');
+  const locationName=overview?'中央廣場':next.changing?next.changing:next.door?rooms[next.door].name+'・門口外':next.cycle==='rack'?'客運棧橋・自行車架':next.skate?'體育館・滑板練習道':next.sports?'體育館・'+next.sports:room?room.name+'・'+(next.roomArea||room.room):next.stationIndoor?'知識島嶼站・候車大廳':next.hospital?'教學醫院・衛教大廳':campRoomCopy[next.campIndoor]?campRoomCopy[next.campIndoor].label:civicInside?(expansion.place?.name||'市政街')+'・'+(next.fireZone||next.civicZone||civicInside.name):next.liftStop?'商場・電梯':next.indoors==='mall-passage'?'商場共用走廊':next.indoors==='cinema-booth'?'電影院・放映室':next.indoors==='mall-balcony'?'商場・二樓迴廊':next.indoors==='cinema-upper'?'二樓電影院':next.indoors==='cinema-stairs'?'商場樓梯':next.mode==='still'&&next.district==='cinema'?'電影院・2樓':next.power==='observation'?'電力教學站・觀察區':next.power==='hall'?'電力教學站・室內':next.wafer==='observation'?'晶圓學習館・對準與曝光':next.wafer==='hall'?'晶圓學習館・教學流水線':next.pier==='service'?'客運棧橋・公共等候棚':next.pier==='lookout'?'客運棧橋・觀海點':next.pier==='ramp'?'客運棧橋・岸側坡道':next.indoorArea?(expansion.place?.name||'航空交通區')+'・'+next.indoorArea:next.aviation==='landside'?'航空交通區・公共等候室':next.aviation==='waiting'?'航空交通區・等候點':next.aviation==='door'?'航空交通區・航廈外門':next.court==='observe'?'市場後小院':next.court||next.market==='hub'||next.market==='entry'?'鄰里市場':next.publicRest==='inside'?'站前休息區':expansion.place?.name||(next.shoreRoute?'港灣步道':'城市步道');
   const locationDetail=next.flying?'飛行中':next.subway==='B1'?'地下月台 B1':next.subway||next.ocean;
   const stationLocation=next.district==='island-station'&&!next.flying?'知識島嶼站・'+(next.indoorArea||next.stationZone||'站前廣場'):'';
   setText(locationLabel,roadRide?.aboard?'教學接駁・'+(shuttleStops.find(s=>s.id===roadRide.to)?.name||''):aboard?(rail.island?'島內線・':'捷運・')+stationName(rail.at):next.busStop>=0?(next.publicRest==='inside'?'站前休息區':'教學接駁・'+shuttleStops[next.busStop].name):(!next.sports&&stationLocation)||(locationDetail?locationName+'・'+locationDetail:locationName));
@@ -766,7 +783,7 @@ function showState(next){
   if(focused&&!cameraMode)canvas.setAttribute('aria-label',focusedTitles[initialExhibit]+' 3D 場景');
   if(cameraMode)canvas.setAttribute('aria-describedby','lab-caption');else canvas.setAttribute('aria-describedby',cue?'view-help campus-wayfinding':'view-help');
   setText(help,next.flying?'空白鍵升高，Shift 降低，連按兩下空白鍵降落。連按兩下前進並按住可加速。':overview?(engine?'從地圖選地點，或連按兩下空白鍵起飛。':'從島嶼地圖選地方。'):engine
-    ? (next.skate?'上板過三道門，試著在綠區停穩。':next.sports==='入口外'&&display.simple?'從正門進去，到服務臺取號。':next.sports==='入口外'?'由正前方進館。進門面向中央樓梯時：左繞到健身房與身體組成分析儀，沿樓梯兩側到籃球場，右繞經更衣區到泳池。要回街道，走原門。':next.sports?.includes('健身房')?'進門正前方的淺色「身體組成分析儀」。找不到時點「看向分析儀」。':next.sports?'一樓路線（以進門面向中央樓梯為準）：左側健身房與分析儀、樓梯兩側往籃球場、右側經更衣區往泳池；直上樓梯是二樓跑道。球場可按住 E 投籃，泳池梯按 E 下水或上岸。':next.stationIndoor?'候車大廳為教學示意，非歷史室內復原。看候車座椅與服務櫃檯如何讓中央通道保持暢通；從原拱門回站前。':campRoomCopy[next.campIndoor]?campRoomCopy[next.campIndoor].help:bay?'沿車側看器材艙。車頭前方通往街道，也能往旁邊走回防災教育室。':next.fireZone&&next.fireZone!=='防災教育室'?'沿樓梯與地面標線回到車庫或防災教育室。':civicInside?roomCopy[next.civicRoom]:next.indoors==='cinema-booth'?'從放映機旁的小門回到二樓，旁邊是影廳入口。':next.indoors==='mall-balcony'?'沿迴廊的銅色線可到電梯或影廳。':next.indoors==='cinema-upper'?'這是二樓電影院。從原樓梯走回一樓。'
+    ? (next.cycle==='rack'?'上車比較兩個檔位，或照原路線參觀棧橋。':next.skate?'上板過三道門，試著在綠區停穩。':next.sports==='入口外'&&display.simple?'從正門進去，到服務臺取號。':next.sports==='入口外'?'由正前方進館。進門面向中央樓梯時：左繞到健身房與身體組成分析儀，沿樓梯兩側到籃球場，右繞經更衣區到泳池。要回街道，走原門。':next.sports?.includes('健身房')?'進門正前方的淺色「身體組成分析儀」。找不到時點「看向分析儀」。':next.sports?'一樓路線（以進門面向中央樓梯為準）：左側健身房與分析儀、樓梯兩側往籃球場、右側經更衣區往泳池；直上樓梯是二樓跑道。球場可按住 E 投籃，泳池梯按 E 下水或上岸。':next.stationIndoor?'候車大廳為教學示意，非歷史室內復原。看候車座椅與服務櫃檯如何讓中央通道保持暢通；從原拱門回站前。':campRoomCopy[next.campIndoor]?campRoomCopy[next.campIndoor].help:bay?'沿車側看器材艙。車頭前方通往街道，也能往旁邊走回防災教育室。':next.fireZone&&next.fireZone!=='防災教育室'?'沿樓梯與地面標線回到車庫或防災教育室。':civicInside?roomCopy[next.civicRoom]:next.indoors==='cinema-booth'?'從放映機旁的小門回到二樓，旁邊是影廳入口。':next.indoors==='mall-balcony'?'沿迴廊的銅色線可到電梯或影廳。':next.indoors==='cinema-upper'?'這是二樓電影院。從原樓梯走回一樓。'
       :next.indoors==='cinema-stairs'?'沿階梯走；樓梯上方可進二樓放映區。'
       :next.indoors==='cinema'?'從共用走廊來，進門後向西找樓梯，再沿梯向街側上二樓；原門可回街。'
       :next.indoors==='mall-passage'?'青綠門回中庭、橘門進服飾店、紫門進電影院。'
@@ -1433,7 +1450,7 @@ function stage(detail){
       engine?.restore(biaApproach);
       openBodyComposition(engine?canvas:$('location'));
     }else if(wantsLab&&state.hall==='physics')openExhibit('physics');
-    else if(['spaceport','fire-station','police-station','sports'].includes(initialPlace)&&cityQuery.has('goal')){
+    else if(['spaceport','fire-station','police-station','sports','passenger-pier'].includes(initialPlace)&&cityQuery.has('goal')){
       passportModule().then(({followGoal})=>{
         if(location.search===cityURL.search&&!dialog.open)followGoal(cityQuery.get('goal'),passportOptions());
       }).catch(error=>console.warn('學習護照引導未載入，可沿館內指示自行前往。',error));

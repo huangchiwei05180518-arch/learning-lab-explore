@@ -112,6 +112,14 @@ function choose(row,{visitPlace,engine,afterLanding,expansion,state},station){
 export function followGoal(id,options){
   const task=challenges.find(g=>g.id===id);
   if(task){
+    if(task.id==='sport-cycle'){
+      options.afterLanding(s=>{
+        if(!s.cycle||s.guiding||s.arriving||s.roomUnavailable)return;
+        options.expansion.closeMenu();
+        options.approachCycle?.();
+      });
+      return;
+    }
     if(task.place==='sports'){
       options.afterLanding(s=>{
         if(!s.sports||s.guiding||s.arriving||s.roomUnavailable)return;

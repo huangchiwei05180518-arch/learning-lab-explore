@@ -3,14 +3,15 @@
 import {learned} from './learning-record.js';
 import {actions,stops} from './first-route.js?v=island-streets-1';
 import {firstGoals,ground,orbit} from './passport-targets.js';
-import {moonSeals,fireSeals,civicSeals,sportSeals} from './challenge-labels.js?v=1';
+import {moonSeals,fireSeals,civicSeals,sportSeals,coastSeals} from './challenge-labels.js?v=1';
 
 const seals=rows=>rows.map(s=>[s.id,s.name]);
 const sets=[
   ...stops.map(([id,name])=>[id,name,[[actions[id],firstGoals.get(actions[id])]]]),
   ['spaceport','太空中心',ground],
   ['spaceport','太空站',orbit],
-  ...[moonSeals,fireSeals,civicSeals,sportSeals].map(rows=>[rows[0].place,rows[0].zone,seals(rows)])
+  ...[moonSeals,fireSeals,civicSeals,sportSeals].map(rows=>[rows[0].place,rows[0].zone,seals(rows)]),
+  [coastSeals[0].place,'棧橋運動',seals(coastSeals)]
 ];
 const levels=['暗','進行中','亮'];
 const state=(n,total)=>n===total?2:n?1:0;

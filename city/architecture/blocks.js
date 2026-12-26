@@ -8,6 +8,7 @@ import {fireSilhouette,civicSilhouette,mallSilhouette} from './street-forms.js';
 import {school,library,gym,fire,mall,civic,marketSite,airfield,harbour,clinic,farm,gridHall,waferLab,metroLine,busLine,stationSite} from './sites.js';
 import {airSilhouette} from './air-rim.js';
 import {ferryPose} from '../passenger-service.js?v=city-passenger-service-1';
+import {portVerge} from './port-verge.js';
 import {pierPlane} from '../passenger-pier.js?v=city-passenger-service-1';
 import {platforms} from './metro-plan.js';
 import {railFrame} from '../station-line.js';
@@ -161,7 +162,7 @@ export const blocks=[
     load:()=>import('./market.js')},
   {id:airfield.id,site:airfield,places:Object.keys(airfield.entrances),preview:airSilhouette,
     load:()=>import('./terminal.js')},
-  {id:harbour.id,site:harbour,places:Object.keys(harbour.entrances),preview:portSilhouette,
+  {id:harbour.id,site:harbour,places:Object.keys(harbour.entrances),preview:portSilhouette,previewReach:24,
     load:()=>import('./harbour.js')},
   {id:clinic.id,site:clinic,places:Object.keys(clinic.entrances),preview:clinicSilhouette,
     load:()=>import('./clinic.js')},
@@ -453,7 +454,7 @@ export function createBlocks({scene,software,equipment,refresh,measure=()=>0,con
     for(const {block,d} of desired){
       let rec=active.get(block.id);
       const near=owner===block.id;
-      const far=(!place.room||!inside)&&block.preview&&d<(place.flying?67:overhead?46:45);
+      const far=(!place.room||!inside)&&block.preview&&d<(place.flying?67:overhead?46:45)+(block.previewReach||0);
       let visible=!inside||inside===block.id||(inside==='cinema'&&block.id==='mall');
       if(rec&&!near&&(rec.requested||!far)){discard(rec);rec=null;}
       if(!near&&!far)continue;
@@ -464,6 +465,7 @@ export function createBlocks({scene,software,equipment,refresh,measure=()=>0,con
           const list=[];
           const facade=builder(list);
           block.preview(facade);
+          if(block.id===harbour.id)portVerge(list);
           for(const [x,z,h] of block.site?.trees||[]){
             facade.rod(0x71492f,x,h*.32,z,h*.027,h*.64,h*.027);
             facade.ball(0x477455,x,h*.754,z,h*.281,h*.251,h*.281);

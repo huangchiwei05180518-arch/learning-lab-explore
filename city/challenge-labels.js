@@ -39,4 +39,8 @@ export const sportSeals=[{
   name:'三站投籃',id:'sport-shot',place:'sports',zone:'運動體驗',source:'體育館籃球場',
   instruction:'在體育館大廳選「去投籃」。近框、側翼、遠投各進一球，比一比球飛到籃框要多久。'
 }];
-export const challenges=[...moonSeals,...fireSeals,...civicSeals,...sportSeals];
+export const coastSeals=[{
+  name:'海岸換檔',id:'sport-cycle',place:'passenger-pier',zone:'運動體驗',source:'客運棧橋自行車架',
+  instruction:'到客運棧橋選「去騎腳踏車」。上車後用輕檔和快檔各踩一圈，彎前減速，再騎回棧橋。'
+}];
+export const challenges=[...moonSeals,...fireSeals,...civicSeals,...sportSeals,...coastSeals];

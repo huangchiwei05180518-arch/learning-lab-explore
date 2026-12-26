@@ -11,6 +11,10 @@ from campus import press, save
 
 # These literals are the expected public labels, independent of the index.
 SETS={
+    'cycle':('passenger-pier',[
+        ('sport-cycle','海岸換檔'),
+        ('sport-cycle','✓ 運動體驗 · 海岸換檔'),
+    ]),
     'hoop':('sports',[
         ('sport-shot','三站投籃'),
         ('sport-shot','✓ 運動體驗 · 三站投籃'),
@@ -116,6 +120,12 @@ def run(browser,site,width,out,kind,links):
                 press(p,'#'+link.get_attribute('id'))
                 p.wait_for_url('**/knowledge-city.html?**')
                 row['source']=p.locator('#island-version').get_attribute('href')
+                if kind=='cycle':
+                    go=p.locator('#ride-cycle[data-at-rack]')
+                    go.wait_for(timeout=87000)
+                    row['action']=go.inner_text()
+                    assert '上車換檔' in row['action'],row
+                    assert p.locator('#building-visit').is_visible()
                 if kind=='hoop':
                     go=p.locator('#play-hoop[data-at-hoop]')
                     go.wait_for(timeout=89000)

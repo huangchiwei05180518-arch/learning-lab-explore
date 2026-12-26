@@ -7,6 +7,8 @@ import {ferryCounter,passageChart,helm} from '../passenger-service.js?v=city-pas
 import {pierPlane as p,pierHeight} from '../passenger-pier.js?v=city-passenger-service-1';
 import {pierDeck,portico,passageDesk,bridge} from './pier-deck.js';
 import {passengerFerry} from './ferry.js';
+import {portVerge} from './port-verge.js';
+import {cycleRack} from './cycle-rack.js';
 
 const half=Math.PI/2;
 const level=(x,z=p.z)=>pierHeight(...site.world(x,z));
@@ -22,6 +24,10 @@ export function* build(list){
     draw(s);s.finish();
     yield;
   }
+  portVerge(list,true);
+  yield;
+  cycleRack(list);
+  yield;
   list.push(passengerFerry().root);
   workPoints(list,'port-duty',duty);
 }
