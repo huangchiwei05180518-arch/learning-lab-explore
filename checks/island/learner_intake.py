@@ -33,7 +33,7 @@ def check(v):
     text=snap('first','LOU')
     assert '島上甲展館' in text and '尚未確認' in text and '剩 5 點' not in text
     files=v.weight('intake')
-    assert any('/intake.min.js?v=2' in x['url'] for x in files)
+    assert any('/intake.min.js?v=3' in x['url'] for x in files)
     press(p,'#fire-challenge summary')
     assert root.locator('[data-value=X]').is_visible() and root.locator('[data-value=P]').is_visible()
     if v.w==390:

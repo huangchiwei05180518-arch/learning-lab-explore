@@ -43,6 +43,10 @@ SETS={
         ('civic-crossing','路口棋盤'),
         ('civic-crossing','✓ 警察職業體驗 · 路口棋盤'),
     ]),
+    'flag':('fire-station',[
+        ('fire-flag','風旗補給'),
+        ('fire-flag','✓ 消防職業體驗 · 風旗補給'),
+    ]),
     'fire':('fire-station',[
         ('fire-intake','消防職業體驗'),
         ('fire-intake','接報資訊交接'),
@@ -118,7 +122,7 @@ def run(browser,site,width,out,kind,links):
                     row['action']=go.inner_text()
                     assert '體驗路口棋盤' in row['action'],row
                     assert not p.locator('#city-place-controls button:has-text("平面備援")').count()
-                if kind=='fire':
+                if kind in ('fire','flag'):
                     go=p.locator('#building-use[data-equipment="studyIntake"]')
                     go.wait_for(timeout=78000)
                     row['action']=go.inner_text()

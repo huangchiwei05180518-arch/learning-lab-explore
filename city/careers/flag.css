@@ -1,0 +1,77 @@
+/* Three numbered pails and the five actual starting places remain aligned. */
+.flag-task,.flag-finish{
+  --frame:#163448;--deep:#0b625b;--amber:#fee3a7;display:grid;gap:12px 25px;
+  height:100%;grid-template-columns:minmax(0,1.7fr) minmax(253px,1fr);
+  grid-template-rows:auto auto auto auto 1fr;
+  grid-template-areas:"heading heading" "field order" "field load" "field steps" "field trips";
+  align-items:start;
+}
+.flag-heading{grid-area:heading;display:flex;align-items:center;justify-content:space-between;gap:6px}
+.flag-heading strong{background:var(--frame);color:#fffbec;border-radius:9px;padding:7px 12px;white-space:nowrap}
+.flag-field{grid-area:field;align-self:center}
+.flag-board{width:100%;height:auto;display:block;border-radius:12px;box-shadow:0 3px 6px #042b3a21}
+.flag-board text{font-family:system-ui,sans-serif}
+.flag-ports{display:grid;grid-template-columns:repeat(5,1fr);gap:5px;margin:7px 2px 0}
+.flag-ports button{padding:5px 1px}
+.flag-task button[aria-pressed=true]{background:var(--deep);font-weight:800}
+.flag-task button[aria-pressed=true]:focus-visible{outline-color:#962c1f}
+.flag-task button:disabled{opacity:.7}
+.flag-order{grid-area:order}
+.flag-order strong{display:block;font-size:21px;line-height:1.45;color:var(--frame)}
+.flag-order p,.flag-past>p{line-height:1.5;margin-top:8px;color:#3f555f}
+.flag-cargo{grid-area:load;display:flex;align-items:center;gap:8px}
+.flag-cargo button{display:flex;align-items:center;flex:1;gap:3px;justify-content:center;padding-inline:3px}
+.flag-cargo svg{height:25px;width:36px}
+.flag-steps{grid-area:steps;display:flex;gap:7px}
+.flag-steps>div{display:grid;flex:1;gap:2px;padding:8px 2px;text-align:center;background:#fffdf7;border-radius:10px;color:#385265}
+.flag-steps .now{background:var(--amber);color:#58370e;box-shadow:inset 0 0 0 2px #c77618}
+.flag-steps .ok{color:#044f45;background:#c9eee2}
+.flag-past{grid-area:trips;font-size:14px}
+.flag-history{list-style:none;padding:0;margin:0;display:grid;gap:1px}
+.flag-history li{display:flex;align-items:center;justify-content:space-between;gap:3px;padding:8px;border-bottom:1px solid #c5c6bd}
+.flag-history li:last-child{border:0}
+.flag-finish{height:auto;max-width:585px;margin:auto;grid-template-columns:1fr;grid-template-rows:none;grid-template-areas:"heading" "reason" "steps" "trips"}
+.flag-receipt{grid-area:reason;color:#fdfbf4;border-radius:15px;background:var(--frame);padding:16px 19px}
+.flag-receipt b{color:#a8eddd}
+.flag-receipt h3{color:#ffda8b;margin-block:5px}
+.flag-finish ol{grid-area:trips}
+.pour{animation:pour .83s ease-in-out forwards;filter:drop-shadow(0 3px 3px #0d3b5d)}
+@keyframes pour{
+  0%{transform:translate(0,18px);opacity:0}
+  18%{opacity:1}
+  40%{transform:translate(calc(var(--drift)*.2),-49px)}
+  90%{opacity:1}
+  100%{transform:translate(var(--drift),-155px);opacity:.18}
+}
+@media(prefers-reduced-motion:reduce){.pour{animation:none}}
+@media(max-width:720px){
+  .flag-task{
+    height:auto;grid-template-rows:none;grid-template-columns:minmax(0,1fr);gap:12px;
+    grid-template-areas:"heading" "order" "field" "load" "steps" "trips";
+  }
+  .flag-heading strong{font-size:13px;padding:6px 8px}
+  .flag-order strong{font-size:17px}
+  .flag-order p,.flag-past>p{font-size:13px;margin-top:3px}
+  .flag-steps>div{font-size:13px;padding-block:5px}
+  .flag-task .flag-history{display:none}
+  .flag-cargo{gap:6px}
+  .flag-cargo button{padding-block:5px}
+  .flag-receipt{padding:14px}
+}
+@media(max-width:370px),(max-height:700px){
+  .flag-task,.flag-finish{gap:6px}
+  .result:has(.checklist){margin-block:0;gap:6px}
+  .result .checklist>div{padding-block:5px}
+  .flag-steps{gap:5px}
+  .flag-heading h3,.flag-receipt h3{font-size:17px}
+  .flag-steps>div{font-size:12px;display:flex;justify-content:center;align-items:center;gap:4px;padding:7px 2px}
+  .flag-order strong{font-size:15px}
+  .flag-order p{font-size:12px;margin-top:2px;line-height:1.3}
+  .flag-task .flag-past{display:none}
+  .flag-ports{margin:5px 0 0}
+  .flag-history li,.flag-receipt{padding:7px}
+  .flag-receipt h3{margin-block:2px}
+}
+@media(max-width:720px){
+  footer:has([data-do="start-wind"]) aside{flex-basis:100%}
+}

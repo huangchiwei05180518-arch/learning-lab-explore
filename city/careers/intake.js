@@ -1,6 +1,9 @@
 import {intake,price,missing,record,message,desk,demand,budget,fill,pair,submit,sheets} from './desk-model.js';
 import {complete,learned} from '../learning-record.js';
 import style from './intake.css';
+import flags from './flag.css';
+import {start,select,send} from './flag-model.js';
+import {windView} from './flag-view.js';
 
 const sources=[
   [
@@ -69,11 +72,21 @@ function tokens(type,n){
 }
 
 export function open(origin,{room,button},labelsList,onExit){
-  const [reportSeal,orderSeal]=labelsList.fireSeals;
+  const [reportSeal,orderSeal,windSeal]=labelsList.fireSeals;
   const simple=document.documentElement.hasAttribute('data-island-simple');
   let s=intake(),orders=desk(),previous=null,former=null,page='call',note='',panel;
   const request=new URL(location.href).searchParams.get('goal');
   if(request===orderSeal.id&&learned(reportSeal.id))page='orders';
+  const allowed=()=>learned(reportSeal.id)&&learned(orderSeal.id);
+  const wanted=request===windSeal.id;
+  if(wanted&&learned(reportSeal.id))page=allowed()?'wind':'orders';
+  let w=start(),timer=null,pending=false;
+  function wind(){
+    return windView({s:w,busy:pending,button,seal:windSeal});
+  }
+  function windControl(){
+    return allowed()?primary('start-wind',windSeal.name):'';
+  }
   const primary=(name,text)=>button(name,text,'class="main"');
   const help=()=>button('help','依據');
   const change=text=>`<span class="feedback" role="status">${text}</span>`;
@@ -100,7 +113,7 @@ export function open(origin,{room,button},labelsList,onExit){
       const available=missing(s).filter(id=>id!=='W'||s.version);
       const other=['L','O','U','W'].filter(id=>!available.includes(id));
       const pending=s.version&&!s.done.includes('W');
-      const cue=note||(pending?'天候通知已更新，請交接新版。':
+      const cue=note||(wanted&&!s.turn?'要玩風旗補給，先完成接報與工單。先選地點。':pending?'天候通知已更新，請交接新版。':
         s.turn?'選一項還沒交接的資訊。':'先說清楚地點，再轉述你知道的事。');
       return {step:'接報桌',body:`<section class="assignment brief">
         <div class="context">${caller()}${reminder}</div>
@@ -115,7 +128,7 @@ export function open(origin,{room,button},labelsList,onExit){
             <div class="choice extras">${button('pick','舊備忘副本 · 1 點','data-value="X"')}${button('pick','略過回合 · 0 點','data-value="P"')}</div>
           </details>
         </div>
-      </section>`,actions:safety(rules)+help()+(learned(reportSeal.id)?button('orders','工單'):'')};
+      </section>`,actions:safety(rules)+help()+(learned(reportSeal.id)?button('orders','工單'):'')+windControl()};
     }
     const picks=`<div class="slips">${['L','O','U','W'].map(slip).join('')}</div>`;
     return {step:'接報桌',body:`<div class="assignment">
@@ -127,7 +140,7 @@ export function open(origin,{room,button},labelsList,onExit){
       </div>
       <div class="context">${caller()}${timeline(s)}${reminder}</div>
     </div>`,
-    actions:safety(rules)+help()+(learned(reportSeal.id)?button('orders','工單'):'')};
+    actions:safety(rules)+help()+(learned(reportSeal.id)?button('orders','工單'):'')+windControl()};
   }
 
   function handed(){
@@ -197,11 +210,18 @@ export function open(origin,{room,button},labelsList,onExit){
         <div class="checklist">${choices}<div><b>需求</b><b>${value(used)}</b></div></div>
         <p class="quiet">C 選項 1 原要 1 個水滴，新版要 2 個。條件一換，要重新檢查每種資源。遊戲結果不能表示實際救援成敗。</p>
       </div>`,
-      actions:sums()+safety(game)+help()+primary('retry',passed?'再玩':'重試')};
+      actions:sums()+safety(game)+help()+(passed?button('retry','再玩')+windControl():primary('retry','重試'))};
   }
 
   let from;
   function info(){
+    if(from==='wind')return {step:'練習規則',body:`
+      <h3>${windSeal.name}怎麼玩？</h3>
+      <p>這是島上自創的五格棋盤。每次出車，水滴往旗尾方向偏一格。例如要到 3 號桶，旗往右，選 2 號出發。</p>
+      <p>四趟內依序補滿三桶。每趟付一個車次和你選的滴數。未投中或多出來的水滴不會退回。只補一部分時，下一趟仍是同一個桶，風旗會換向。</p>
+      <p>所有位置、風向與點數都是遊戲規則，不能推估真實火場的風、車輛、用水或行動安全。</p>
+      <a href="${sources[0][1]}" target="_blank" rel="noopener noreferrer">消防署 · ${sources[0][0]} ↗</a>`,
+      actions:safety(game)+primary('back','回棋盤')};
     return {step:'資料',body:`
       <h3>報案觀念與遊戲規則</h3>
       <div class="split">
@@ -219,12 +239,33 @@ export function open(origin,{room,button},labelsList,onExit){
 
   function draw(key=page,keep=false){
     page=key;
-    panel.draw({...({call,handed,orders:puzzle,result,help:info}[page])(),page,keep});
+    panel.draw({...({call,handed,orders:puzzle,result,wind,help:info}[page])(),page,keep});
   }
   function act(action,value,source){
+    if(pending)return;
     note='';
     if(action==='help'){from=page;draw('help');return;}
     if(action==='back'){draw(from);return;}
+    if((action==='start-wind'&&allowed())||(action==='restart-flag'&&page==='wind'&&w.phase!=='ready')){
+      w=start();draw('wind');return;
+    }
+    if(page==='wind'){
+      if(action==='port'||action==='dose'){
+        w=select(w,action,Number(value));draw(page,true);
+      }else if(action==='send-flag'){
+        const next=send(w);
+        if(next===w)return;
+        pending=true;
+        const finish=()=>{
+          pending=false;timer=null;w=next;
+          if(w.phase==='done')complete(windSeal.id,true);
+          draw('wind');
+        };
+        if(matchMedia('(prefers-reduced-motion: reduce)').matches)finish();
+        else{draw('wind');timer=setTimeout(finish,875);}
+      }
+      return;
+    }
     if(action==='pick'&&page==='call'){
       const res=record(s,value);
       if(res.error){note=res.error;draw(page,true);return;}
@@ -251,8 +292,8 @@ export function open(origin,{room,button},labelsList,onExit){
       former=orders;orders=desk();draw('orders');
     }
   }
-  panel=room({id:'fire-challenge',mark:icon('radio'),theme:style,title:area,origin,
-    closeLabel:'回局內',act,stop:onExit});
+  panel=room({id:'fire-challenge',mark:icon('radio'),theme:style+flags,title:area,origin,
+    closeLabel:'回局內',act,stop(){clearTimeout(timer);onExit();}});
   try{draw();}catch(error){panel.dispose();throw error;}
   return panel;
 }

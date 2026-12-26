@@ -10,9 +10,11 @@ export const moonSeals=[
   name,id,place:'spaceport',zone:'月球生存',source:'月面觀察站',
   instruction:'從太空中心搭電梯登艙，在太空站觀景窗選「飛向月球」。登上月面後開啟「月球生存」'+unlock
 }));
-export const fireSeals=['接報資訊交接','車水資源拼圖'].map((name,index)=>({
-  name,id:index?'fire-orders':'fire-intake',place:'fire-station',zone:'消防職業體驗',source:'消防局接報桌',
-  instruction:'在消防局第一站選「體驗消防接報」。把通報中的地點、觀察與未知分開，再核對新版工單的遊戲點數。'
+export const fireSeals=[
+  ['fire-intake','接報資訊交接'],['fire-orders','車水資源拼圖'],['fire-flag','風旗補給']
+].map(([id,name])=>({
+  name,id,place:'fire-station',zone:'消防職業體驗',source:'消防局接報桌',
+  instruction:id==='fire-flag'?'在消防局接報桌完成交接與工單。看風旗向哪邊偏，選出發格和滴數，四趟內依序補滿三個桶。':'在消防局第一站選「體驗消防接報」。把通報中的地點、觀察與未知分開，再核對新版工單的遊戲點數。'
 }));
 export const civicSeals=[{
   name:'路口棋盤',id:'civic-crossing',place:'police-station',zone:'警察職業體驗',source:'警察局路口模型',

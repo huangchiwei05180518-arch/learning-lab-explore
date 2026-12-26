@@ -30,3 +30,18 @@ python checks/island/career.py /tmp/intake-1280 --width 1280 --mode short
 python checks/island/career_access.py /tmp/intake-access
 python checks/island/challenge_search.py /tmp/intake-find --kind fire --width 390 --links
 ```
+
+### 消防指揮室第三關「風旗補給」
+
+在原位完成接報與車水資源拼圖，可從結算頁或回訪時進入第三關。
+`knowledge-city.html?place=fire-station&goal=fire-flag` 定位原桌，不能代做前兩關。
+每趟選起點和一或兩滴，風旗指向使落點平移一格，下一趟反向。
+在四趟、五滴內依序補滿亮燈標記的桶。失手後可補救，剩餘車次或水滴已不足時可重試。
+只有第三關實際過關才加章，途中關閉取消動畫。這是練習位移與資源限制的自創棋盤，
+與現實火場、水量、風向判斷或派遣方式無關。
+
+```sh
+node checks/island/flag.mjs
+python checks/island/flag_walk.py --width 320 390 1280 --out /tmp/flag-walk
+python checks/island/challenge_search.py /tmp/flag-search --kind flag --width 390 --links
+```
