@@ -1,4 +1,4 @@
-"""From the shopfront to the screens via the café, all on the same floor."""
+"""From the shopfront to the screens via the café and the mall's own staircase."""
 from browser import TOURS, exercise, pose, settle
 from campus import press
 from fire_walk import sample
@@ -19,7 +19,7 @@ def check(v):
             next_stop(p,place,i)
             step=sample(v,tag)
             assert step['near']==['mall'] and not p.evaluate('live.sounds')
-            assert pose(p)['elevation']==0
+            assert pose(p)['elevation']==(2.55 if place=='cinema' else 0)
             if v.w==390 and place=='cinema' and i==1:
                 before=pose(p)
                 p.set_viewport_size({'width':844,'height':390})

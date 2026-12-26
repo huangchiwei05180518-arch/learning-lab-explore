@@ -65,9 +65,9 @@ export function atrium(list){
   });
   for(const a of [-1,1]){
     // Leave the upper western arcade open to the street glazing.
-    if(a>0)box(0xe8d7bc,-12+a*4.14,4.09,35.057,.152,3.439,5.634);
+    if(a>0)box(0xe8d7bc,-12+a*4.14,4.09,33.476,.152,3.439,2.472);
     else box(pine,-16.169,2.516,35.057,.19,.237,5.634);
-    for(let i=0;i<11;i++)box(0xc2ae90,-12+a*4.05,4.061,32.826+i*.467,.069,3.425,.056);
+    for(let i=0;i<(a>0?5:11);i++)box(0xc2ae90,-12+a*4.05,4.061,32.826+i*.467,.069,3.425,.056);
   }
   // The light rings hang in the open well, aligned with the glass crown.
   for(let i=0;i<3;i++){
@@ -83,7 +83,7 @@ export function atrium(list){
     }
   }
   bookshop(s);
-  rampSign(s,'共用走廊    影城  →',-12,2.18,32.68,2.092);
+  rampSign(s,'共用走廊   2F 影城 ↗',-12,2.18,32.68,2.092);
   s.detail(()=>{
 
     for(const z of [33.783,36.29])box(0xfff4cc,-14.623,2.36,z,1.445,.048,.241);

@@ -90,6 +90,13 @@ export function districtAt(x,z,elevation=0) {
   if(airfield.within(x,z,airfield.approach))return districtById.get('aviation-terminal');
   if(waferNearby(x,z))return waferHall;
   if(powerNearby(x,z))return powerHall;
+  // The centre street entrance belongs to the mall. The public cinema
+  // marker still starts on the cross street, at the foot of the stairs.
+  if(mall.within(x,z,mall.approach)){
+    const [u,v]=mall.local(x,z);
+    if(elevation===0&&u>=-5.7&&u<=1.7&&v>=37.4)return districtById.get('shopping-centre');
+    if(elevation===2.55&&u>=-11.068&&u<=1.7&&v>=34.74)return districtById.get('cinema');
+  }
   const indoors=mallRoomAt(x,z);
   // The shared corridor is part of the mall. At each shop door keep
   // observation and Return to entry linked to that shop's own map ID.

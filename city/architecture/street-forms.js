@@ -942,20 +942,46 @@ function windows(s,detail){
   }
 }
 
-function marquee(s,{x,w,front},detail){
-  const z=front+1.624;
-  for(const h of [2.358,2.557])s.box(brass,x,h,z,w-.473,.053,.104);
-  s.box(0x713446,x,2.455,z,w-.485,.147,.087);
-  s.lit(()=>{
-    if(detail){
-      for(let i=-15;i<=15;i++)s.box(0xffdf7d,x+i*.218,2.45,z+.062,.098,.089,.085);
-    }else s.box(0xffdc78,x,2.45,z+.062,w-.607,.068,.042);
-  });
-  for(const d of [-1,1]){
-    const u=x+d*(w/2-.31);
-    beam(s,brass,[u,2.476,z],[u,3.536,38.272],.058);
-    s.box(green,u,2.444,z,.188,.301,.189);
+// A daylight canopy marks the south public entrance. Its glass and
+// bronze ribs belong to the arcade, on both detail levels.
+function southCanopy(s,{x,front},detail){
+  const n=detail?12:6;
+  const point=(i,z)=>[x-2.82*Math.cos(i*Math.PI/n),2.47+.736*Math.sin(i*Math.PI/n),z];
+  const back=front+.223,end=front+1.682;
+  for(let i=0;i<n;i++){
+    const a=point(i,back),b=point(i+1,back),c=point(i+1,end),d=point(i,end);
+    s.glassFace(0x4eaea2,a,b,c,d);
+    beam(s,green,d,c,.081);
+    if(i%2===0)beam(s,brass,a,d,.055);
   }
+  for(const side of [-1,1]){
+    const u=x+side*2.826;
+    beam(s,green,[u,2.468,front+.067],[u,2.468,end],.103);
+    beam(s,brass,[u,2.476,end],[u,3.531,38.271],.046);
+  }
+}
+
+// Raised silver shell over the auditorium. The internal ceiling remains
+// acoustically closed, and the top stays below the mall's flight envelope.
+function cinemaCrown(s,detail){
+  const x=-.589,z=35.152,n=detail?22:12,rows=detail?6:4;
+  const point=(i,k)=>{
+    const a=i*tau/n,b=k*half/rows;
+    return [x+2.059*Math.cos(a)*Math.cos(b),6.19+1.685*Math.sin(b),z+2.346*Math.sin(a)*Math.cos(b)];
+  };
+  const tints=[0xa7b6ba,0x9eafb4,0xc9d0cd,0xc2d1cf];
+  for(let i=0;i<n;i++){
+    for(let j=0;j<rows;j++){
+      const a=point(i,j),b=point(i,j+1),c=point(i+1,j+1),d=point(i+1,j);
+      const tint=tints[(j*2+(i+j)%2)%4];
+      if(j===rows-1)s.face(tint,a,b,d);
+      else s.face(tint,a,b,c,d);
+      if(j===0||j===rows-1)beam(s,j===0?green:brass,a,d,.073);
+    }
+    if(detail)beam(s,0x405460,point(i,0),point(i,1),.043);
+  }
+  s.tube(slate,[x,6.109,z],[x,6.219,z],2.011,2.011,n);
+  s.lit(()=>s.tube(0xffbb73,[x,7.846,z],[x,7.897,z],.38,.323,n));
 }
 
 export function colonnade(s,detail){
@@ -988,7 +1014,7 @@ export function colonnade(s,detail){
   }
   for(const room of mallRooms){
     const {x,w,front}=room;
-    if(room.id==='cinema')marquee(s,room,detail);
+    if(room.id==='cinema')southCanopy(s,room,detail);
     else shopShade(s,room,detail);
     s.lit(()=>box(0xffd899,x,2.397,front+1.36,w-.466,.041,.068));
     s.pool(0x977450,x,.152,front+.302,2.334,1.139);
@@ -1163,11 +1189,7 @@ export function marketDome(s,detail){
   deck(edge,11.17,mall.crossing.z+mall.crossing.r,38.166);
   deck(11.17,11.47,29.546,38.166);
   glassStreet(s,detail);
-  for(const u of [-3.97,-1.66,.651]){
-    box(0xbcb5a4,u,6.474,34.417,1.98,.671,2.445);
-    tube(iron,[u,6.789,34.417],[u,6.83,34.417],.707,.707,detail?16:8);
-    if(detail)for(let i=-3;i<=3;i++)box(0x71777c,u,6.863,34.417+i*.167,1.153,.052,.059);
-  }
+  cinemaCrown(s,detail);
   for(const [l,r] of rearWallRuns)box(green,(l+r)/2,6.144,29.694,r-l,.142,.123);
   for(let i=0;i<streetWings.length;i++)northFront(s,detail,i);
   box(green,1.907,6.144,38.108,19.062,.142,.123);
@@ -1290,7 +1312,7 @@ export const mallSilhouette=profile(s=>{
     const width=w/2-.94;
     box(0x88674e,x,1.214,32.403,w-.211,2.359,.184);
     if(id!=='shopping-centre')box(0xc9a677,x,2.485,35.24,w,.279,5.502);
-    if(id==='cinema')box(color,x,2.505,front+.577,w-.322,.19,1.596);
+    if(id==='cinema')box(green,x,2.465,front+.669,w-.89,.09,1.431);
     else box(green,x,2.503,front+.287,1.982,.156,1.364);
     for(const a of [-1,1]){
       const u=x+a*(.94+width/2);
@@ -1313,13 +1335,9 @@ export const mallSilhouette=profile(s=>{
       box(0x87614c,x+2.22,.861,35.865,.539,1.578,.403);
       box(teal,x+2.22,1.337,35.79,.963,.45,.064);
     }else if(id==='cinema'){
-      box(0x6b3149,x,1.364,34.787,6.11,2.723,.351);
-      for(let i=-1;i<=1;i++){
-        box(cream,x+1.59*i,1.453,34.994,1.079,1.639,.083);
-        box([0xcd5223,teal,brass][i+1],x+1.59*i,1.473,35.054,.974,1.404,.066);
-      }
-      box(0x945443,x-1.97,.491,36.194,2.07,.972,.816);
-      box(white,x-1.97,1.016,36.194,2.195,.114,.884);
+      for(let i=0;i<5;i++)box(0x90624f,x-2,.256+i*.509,33.416+i*.724,1.972,.528,.736);
+      box(green,1.074,.42,35.625,.579,.681,2.051);
+      box(brass,1.281,.855,35.625,.116,.231,2.051);
     }
   }
   colonnade(s,false);

@@ -1,8 +1,8 @@
 import {northSolids,rearWallRuns,fashionWing,diningWing} from './architecture/annex-plan.js';
 import {natureShelf,natureTable} from './architecture/book-plan.js';
 import {mall} from './architecture/sites.js';
-import {liftWalls,contains as inRect} from './architecture/mall-plan.js';
-import {bookcase,bookDesk,till,cafe,sewingBench} from './architecture/fixtures.js';
+import {liftWalls,waitingBench,contains as inRect} from './architecture/mall-plan.js';
+import {bookcase,bookDesk,cafe,sewingBench} from './architecture/fixtures.js';
 // One continuous indoor floor on the same world coordinates as the existing street.
 // Front thresholds are not teleporters. The dimensions match the original facades.
 const dimensions=mall.rooms,centerZ=mall.origin[1];
@@ -37,7 +37,7 @@ export const mallPassageWalls=[
 ];
 export const mallProps={
  'shopping-centre':[natureShelf,natureTable,[-10.4,-8.8,34.8,35.65],bookcase,bookDesk,...liftWalls,cafe],
- 'cinema':[till],
+ 'cinema':[waitingBench],
  'clothing-shop':[[5.10,6.62,33.43,36.03],[9.35,10.88,33.43,36.03],sewingBench]
 };
 const solids=[...northSolids,...mallPassageWalls,...mallRooms.flatMap(mallRoomWalls),...Object.values(mallProps).flat()];
@@ -47,7 +47,7 @@ function roomInPlan(x,z){
  if(inRect(x,z,fashionWing))return 'clothing-shop';
  if(inRect(x,z,passage) && z<rearDoorZ)return 'mall-passage';
  for(const room of mallRooms){
-  if(inRect(x,z,[room.left,room.right,rearDoorZ,room.front]))return room.id;
+  if(inRect(x,z,[room.left,room.right,rearDoorZ,room.front]))return room.id==='cinema'?'mall-passage':room.id;
  }
  if(x>=passage[0]&&x<=passage[1]&&z>=rearDoorZ&&z<37.16)return 'mall-passage';
  return null;

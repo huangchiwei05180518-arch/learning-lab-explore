@@ -60,8 +60,8 @@ function facade(s){
       box(gold,x+a*.998,1.32,front+.195,.035,2.365,.038);
     }
     box(ink,x,2.429,front,w,.267,.311);
-    const canopy=id==='cinema'?w-.412:2.029;
-    box(color,x,2.518,front+.579,canopy,.145,1.622);
+    const canopy=2.029;
+    box(id==='cinema'?pine:color,x,2.518,front+.579,canopy,.145,1.622);
     box(0xfce1a1,x,2.455,front+1.389,canopy+.013,.058,.034);
     // Give each doorway a separate inward face backed by an opaque
     // plate. Reuse the same atlas tile. Clear the canopy on the inside.
@@ -82,11 +82,9 @@ function facade(s){
         for(const a of [-1,1])tube(gold,[x+a*1.523,3.008,38.302],[x+a*1.523,3.407,38.302],.037);
       });
     }else if(id==='cinema'){
-      box(0xf5bd67,x,2.469,front+.795,w-.489,.16,1.663);
       s.part({streetSign:true},()=>{
-        soft(ink,x,2.62,39.023,5.277,.55,.167,.163);
-        sign('商場南口    ・    電影院  2F',x,2.626,39.112,4.517,.369);
-        for(let i=-11;i<=11;i++)box(light,x+i*.219,2.399,39.108,.059,.053,.027);
+        soft(pine,x,2.636,39.079,2.438,.456,.119,.063);
+        sign('商 場   南 口',x,2.636,39.144,1.977,.334,0,'#185c54');
       });
     }else{
       s.part({streetSign:true},()=>{
@@ -205,10 +203,10 @@ function balcony(s){
   box(0x8e573f,-6.554,2.558,34.236,.124,.018,5.799);
   box(0x8e573f,-4.384,2.558,37.103,4.443,.018,.128);
   rampSign(s,'←  童書・閱讀咖啡席',-11.042,4.913,30.068,2.258,0,'#254852');
-  rampSign(s,'影廳  →',-10.78,4.178,30.088,1.961,0,'#513458');
-  rampSign(s,'←  影廳',-6.633,4.846,37.614,1.597,0+Math.PI,'#513458');
-  rampSign(s,'電梯  →',-6.759,4.24,30.065,1.784);
-  rampSign(s,'← 電梯    影廳 →',-4.112,4.812,37.664,2.629,Math.PI,'#52355c');
+  rampSign(s,'二樓影城  →',-10.78,4.178,30.088,1.961,0,'#513458');
+  rampSign(s,'←  影廳',-6.157,4.823,37.653,1.306,Math.PI,'#513458');
+  rampSign(s,'←  電梯',-6.759,4.24,30.065,1.784);
+  rampSign(s,'← 影廳    售票 →',-4.112,4.812,37.664,2.629,Math.PI,'#52355c');
 }
 function stairs(s){
   const {box,tube}=s;
@@ -228,7 +226,7 @@ function stairs(s){
     tube(ink,[x,.537,bottom],[x,3.104,top],.022);
   }
   box(aubergine,-2.89,1.37,34.81,.11,2.663,3.737);
-  rampSign(s,'↑   2F  影廳',-4.029,2.238,32.617,1.922,Math.PI,'#533559');
+  rampSign(s,'↑   2F  影城',-4.029,2.223,32.126,1.922,Math.PI,'#533559');
   rampSign(s,'↓   1F  商場',-4.037,3.641,32.786,1.86,0,'#533559');
 }
 function elevator(s){

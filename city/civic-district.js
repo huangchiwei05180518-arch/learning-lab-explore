@@ -11,8 +11,8 @@ const dimensions=id=>{
 const places = [
  ['police-station','警察局','市政街',...civic.hall,'藍白門廊的原正門通往虛構的市民資訊廳。看完從同一扇門回街。'],
  ['fire-station','消防局','市政街',...fire.hall,'中央行人門通往防災教育室，左側車庫也能進入。沿消防車側邊走到裝備櫃，兩個入口都能回街。'],
- ['shopping-centre','購物中心','商業街',...dimensions('shopping-centre'),'從青綠色大門走進中庭，書店旁有電梯。後方共用走廊通往電影院、咖啡吧和服飾店。'],
- ['cinema','電影院','商業街',...dimensions('cinema'),'從商場共用走廊的紫色入口進售票大廳。沿左側樓梯上二樓，到放映室和影廳。循原路下樓回商場。'],
+ ['shopping-centre','購物中心','商業街',...dimensions('shopping-centre'),'從青綠色大門走進中庭，書店旁有電梯。一樓逛服飾街、美食街，二樓有童書和影城。'],
+ ['cinema','電影院','商業街',...dimensions('cinema'),'從商場樓梯或中庭電梯上二樓。售票大廳有爆米花，過連橋可到放映室和影廳。'],
  ['clothing-shop','服飾店','商業街',...dimensions('clothing-shop'),'從橘白條紋雨棚進店，可看兩側衣架；後門接商場共用走廊，前門回街道。']
 ];
 export const civicPlaces=places.map(([id,name,districtGroup,cx,width,depth,color,summary])=>{

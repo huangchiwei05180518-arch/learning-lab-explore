@@ -24,7 +24,7 @@ export function indoorFloor(x,z,y,tx,tz){
 const half=Math.PI/2;
 const steps=[[-2,38.07],[-2,36.62],[-2,33.6],[-2,31.528],[-4,31.528],[-4,32.87],
   [-4,37.13,2.55],[-2.245,37.13,2.55],[-2.245,35.52,2.55],[-2.245,33.41,2.55],[1.17,33.41,2.55],
-  [-.514,37.13,2.55],[-1.371,36.021,2.55],[-6.612,37.13,2.55]];
+  [-.514,37.13,2.55],[-1.371,36.021,2.55],[-6.497,37.13,2.55],[-6.497,35.339,2.55],[-8.206,35.339,2.55]];
 const gallery=[[-10.924,33.667,2.55],[-10.924,31.398,2.55],[-6.612,31.398,2.55],...steps];
 const mall=[[-12,38.363],[-12,37.348],[-12,35.458],[-14.434,35.36],[-12,33.52],[-11.01,33.612],
   [-12,31.35],[-6.65,31.35],[-6.65,37.834],[-8.35,36.21],[-11,36.29],[-10.767,35.01]];
@@ -68,13 +68,14 @@ export const walks=[
   },
   {
     id:'cinema',
-    near:({x,z})=>x>=-5.64&&x<1.7&&z>29.968&&z<42.18,
+    near:({x,z,elevation})=>(x>=-5.64&&x<1.7&&z>29.968&&z<42.18)||
+      (elevation===2.55&&x> -11.068&&x< -5.64&&z>=34.74&&z<37.897),
     via:gallery,
     stops:[
-      ['去售票櫃台',...till.views[0]],
-      ['看爆米花機',...till.views[1]],
-      ['找二樓入口',-3.91,30.395,Math.PI,.161],
-      ['沿樓梯上樓',-2.257,37.136,-.265,-.094,2.55],
+      ['去售票櫃台',...till.views[0],2.55],
+      ['看爆米花機',...till.views[1],2.55],
+      ['穿過影城大廳',-6.461,35.393,-2.941,.077,2.55],
+      ['走到影廳門口',-2.257,37.136,-.265,-.094,2.55],
       ['走進放映室',-.616,36.673,-1.365,-.19,2.55],
       ['進影廳觀影',-2.218,35.949,-.509,-.124,2.55],
       ['下樓回商場',-1.369,30.166,2.697,.088]
@@ -299,6 +300,7 @@ export function createVisit(place,button,advance,local){
     if(!step){
       if(walk.id==='fire-station')return '進消防局看接報';
       if(walk.id==='police-station')return '進警察局取號';
+      if(walk.id==='cinema'&&place.elevation<2.55)return '上二樓去售票台';
       if(walk.id==='shopping-centre')return '進購物中心中庭';
     }
     const gate=gateStep();
@@ -318,7 +320,10 @@ export function createVisit(place,button,advance,local){
     const next=enabled&&place.mode==='walk'&&!place.flying?route?walk:(local?.(place)||(!place.room&&walks.find(w=>w.near(place)))):null;
     if(walk!==next){
       walk=next;route=null;lesson=null;step=0;blocked=false;
-      if(walk?.id==='cinema'&&place.elevation>0)step=place.elevation<2.55?3:4;
+      if(walk?.id==='cinema'&&place.elevation===2.55){
+        const [x]=arcade.local(place.x,place.z);
+        if(x> -2.94)step=4;
+      }
     }
     if(walk?.freeStep&&!route&&!blocked)step=walk.freeStep(place,step);
     if(!button)return;

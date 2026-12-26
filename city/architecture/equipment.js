@@ -13,6 +13,10 @@ export function fixtureAt(place){
   if(inLift(x,z))return ['lift',y>0?'搭電梯下樓':'搭電梯上樓'];
   if(inBooth(x,z,y))return ['projector','打開放映機','關閉放映機'];
   if(inTheatre(x,z,y))return ['music','試聽配樂','停止配樂'];
+  if(y===level){
+    if(till.reach('ticket',x,z))return ['ticket','印電影票','取走票券'];
+    if(till.reach('corn',x,z))return ['corn','裝爆米花','取走爆米花'];
+  }
   if(y!==0)return null;
   const visitor=fire.locate(place),{x:u,z:v}=visitor;
   // The driver's seat and reception share this aisle, facing opposite ways.
@@ -25,8 +29,6 @@ export function fixtureAt(place){
     return ['shutter',open?'關車庫門':'開車庫門',gate.id];
   }
   if(bookDesk.reach('book',x,z))return ['book','掃描書籍','換下一本'];
-  if(till.reach('ticket',x,z))return ['ticket','印電影票','取走票券'];
-  if(till.reach('corn',x,z))return ['corn','裝爆米花','取走爆米花'];
   if(cafe.reach('brew',x,z))return ['brew','沖咖啡','取走咖啡'];
   if(sewingBench.reach('stitch',x,z))return ['stitch','車縫布料','換一塊布'];
   if(contains(x,z,[6.487,9.721,37.381,42.168]))return ['marketWalk','沿街去市場'];

@@ -1,3 +1,4 @@
+import {till} from './architecture/fixtures.js';
 import {storyFurniture} from './architecture/book-plan.js';
 import {mezzanine,deckRails,lift,liftWalls,contains,theatreWalls,auditoriumSeats,screenBase,
   projectorBase,inBooth,inTheatre} from './architecture/mall-plan.js';
@@ -22,7 +23,7 @@ export function stairEyeLevel(x,z,y){
 }
 export const stairTreads=Object.freeze(Array.from({length:steps},(_,i)=>
  Object.freeze({near:bottom+i*tread,far:bottom+(i+1)*tread,y:riser*(i+1)})));
-export const upperProps=Object.freeze([...storyFurniture,...deckRails,...liftWalls,...theatreWalls,
+export const upperProps=Object.freeze([till,...storyFurniture,...deckRails,...liftWalls,...theatreWalls,
   auditoriumSeats,screenBase,projectorBase]);
 export function canWalkCinemaUpper(x,z){
  if(!mezzanine.some(bounds=>contains(x,z,bounds))&&!contains(x,z,lift))return false;
