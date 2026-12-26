@@ -3,6 +3,7 @@ import {fashionWing,boutiques,diningWing,kitchens,foodGate} from './annex-plan.j
 import {turnout,reception,cleanup,refill,alarms,rescue,bookDesk,till,cafe,sewingBench} from './fixtures.js';
 import {fire,mall as arcade,busLine,stationSite,shopTransfer,metroLine,school,library,gym,skyDeck,spaceCentre} from './sites.js';
 import {contains} from './mall-plan.js';
+import {campGuide,campRooms} from '../camp-exhibition.js?v=city-camp-indoors-1';
 import {arrivalNote,controlLabel} from './guide-notes.js';
 import {fireAdvance} from './fire-plan.js';
 import {metroAdvance} from './metro-plan.js';
@@ -165,6 +166,7 @@ export const walks=[
     stops:[['靠近咖啡機',...cafe.views[1]],['沿走廊看電影',-1.369,30.166,2.697,.088]]
   }
 ].map(w=>(w.id==='fire-station'?fire:arcade).route(w));
+if(campRooms.length)walks.push(campGuide(campRooms));
 // The station entrance offers a direct transfer, independent of the hall tour.
 const stationCurb=busLine.pose(busLine.entrances['shuttle-old']);
 export const toShuttle={
@@ -299,7 +301,7 @@ export function pathTo(place,walk,stop,advance){
 // In a narrow doorway let the view catch up before stepping into the room.
 const interiorTurns=new Set(['fire-station','police-station','shopping-centre','mall-balcony','cinema','clothing-shop','cafe',
   'food-street','fashion-street','beauty','homeware','sports','museum','aviation-terminal','island-station',
-  'hospital','market','marketWalk',
+  'hospital','market','marketWalk','camp-tour',
   'school','library','school-footpath','library-footpath','metro-campus-footpath','sports-footpath','island-sports-footpath']);
 function corridorView(place,route,goal,d,dx,dz){
   const [x,z,y=0]=route[0],next=route[1];
