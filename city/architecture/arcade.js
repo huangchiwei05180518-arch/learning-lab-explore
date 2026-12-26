@@ -2,6 +2,7 @@ import {rearWallRuns} from './annex-plan.js';
 // A single repeat at the joint between shops, plus the eight-way inlay
 // at the crossing. Reuse the floor atlas regardless of the street length.
 import {mall} from './sites.js';
+import {mallRoomById,rearDoorLimits} from '../mall-layout.js';
 const bronze=0xac7142,cream=0xfae5ba,clay=0xbe7851,green=0x18494a,
   shadow=0x4f4142,honey=0xe4ae66,glow=0xffefbc;
 const pi=Math.PI;
@@ -108,16 +109,20 @@ export function arcadeOrders(s){
   // The upper floor turns around the coffee court.
   for(const [a,b,count] of [[-5.635,1.687,3],[4.704,11.208,3]]){
     const w=(b-a)/count,mid=(a+b)/2;
-    box(0xd4b085,mid,4.103,32.462,b-a,3.608,.119);
+    // Expose the full lintel on the west approach. Keep the soffit at
+    // the original height above the clothing shop on the other side.
+    const sill=a<0?2.608:2.299;
+    box(0xd4b085,mid,(5.907+sill)/2,32.462,b-a,5.907-sill,.119);
     for(let i=0;i<count;i++)display(s,a+w*(i+.5),32.313,w);
-    for(const y of [2.578,5.661]){
+    for(const y of [a<0?2.776:2.578,5.661]){
       box(cream,mid,y,32.261,b-a,.209,.364);
       box(clay,mid,y-.136,32.23,b-a,.089,.309);
       box(honey,mid,y+.127,32.171,b-a,.048,.217);
     }
   }
   shopArch(s,8,32.145,1.253,2.127,1.121);
-  shopArch(s,-2.90,32.147,2.126,2.076,1.337);
+  const [l,r]=rearDoorLimits(mallRoomById.get('cinema'));
+  shopArch(s,(l+r)/2,32.147,(r-l)/2+.078,2.203,1.21);
   shopArch(s,3.193,32.28,1.57,2.293,1.58);
   shopArch(s,-12,32.204,1.23,1.962,.373);
   // A wall-mounted arcade on the north side. The cornice follows both

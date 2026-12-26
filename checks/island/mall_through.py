@@ -40,6 +40,12 @@ def promenade(v):
         s=capture(v,tag)
         assert s['near']==['mall'] and abs(pose(p)['elevation']-floor)<.001,(tag,s,pose(p))
         assert p.url==url,(tag,p.url,url)
+        help_text=p.locator('#view-help').text_content()
+        assert '紫門' not in help_text
+        if tag in ('junction','arcade-down','screen'):
+            assert 'view-help' in p.locator('#world').get_attribute('aria-describedby').split()
+            assert '電扶梯' in help_text and '電梯' in help_text,(tag,help_text)
+            v.data['steps'][-1]['directions']=help_text
         return s
     def guide(place,n,tag,y):
         motion(v,'go-'+tag,lambda:next_stop(p,place,n,timeout=210000))
@@ -90,6 +96,7 @@ def promenade(v):
     look('outside')
     v.weight('return')
     press(p,'#plaza')
+    p.wait_for_function("document.querySelector('#location').innerText==='中央廣場' && !document.querySelector('#viewer[data-glide]')",timeout=80000)
     assert not capture(v,'home')['near']
     v.weight('home')
     v.peak()

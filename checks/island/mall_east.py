@@ -35,6 +35,7 @@ def check(v):
                 assert sample(v,tag+'-used')['text']!=step['text']
     v.weight('corridor')
     press(p,'#plaza')
+    p.wait_for_function("document.querySelector('#location').innerText==='中央廣場' && !document.querySelector('#viewer[data-glide]')",timeout=80000)
     assert not sample(v,'home')['near']
     assert [e['id'] for e in p.evaluate('crossings') if e['phase']=='ready']==['mall']
     v.peak()

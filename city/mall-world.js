@@ -154,12 +154,16 @@ function arcade(s){
     box(r.color,cx,.112,32.13,rgt-l+.1,.032,.139);
     if(r.id!=='cinema'){
       const title=r.id==='clothing-shop'?'服飾店':'購物中心';
-      rampSign(s,title,cx,2.243,32.147,2.045,Math.PI,r.id==='clothing-shop'?'#99492e':'#205c55');
+      // The arcade arch starts in front of the lintel. Suspend the name
+      // behind it to clear the sight line back into the atrium.
+      const books=r.id==='shopping-centre';
+      rampSign(s,title,cx,2.105,33.402,1.525,Math.PI,books?'#205c55':'#99492e');
+      for(const dx of [-.681,.681])tube(brass,[cx+dx,2.289,33.402],[cx+dx,books?5.56:2.433,33.402],.022);
     }
     if(r.id==='shopping-centre'){
-      // The atrium sees the other face of the same lintel. Follow the
-      // brass floor inlay east to the counter without taking the lift.
-      sign('1F   咖啡吧   ↗',cx,2.32,rearDoorZ+.166,2.191,.241,0,'#51402e');
+      // On the other side the two onward routes share a support.
+      box(brass,cx,2.411,33.481,2.012,.303,.061);
+      sign('1F   咖啡吧   ↗',cx,2.41,33.517,1.949,.247,0,'#51402e');
     }
 
   }

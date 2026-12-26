@@ -4,6 +4,12 @@ import {natureShelf,natureTable} from './architecture/book-plan.js';
 import {mall} from './architecture/sites.js';
 import {liftWalls,waitingBench,contains as inRect} from './architecture/mall-plan.js';
 import {bookcase,bookDesk,cafe,sewingBench} from './architecture/fixtures.js';
+// Visible directions and the canvas description share the same entrances.
+export const mallDirections=Object.freeze({
+ passage:'青綠門回中庭，橘門進服飾店。看電影可走樓梯、搭電扶梯或中庭電梯上二樓。',
+ upper:'過連橋回二樓售票大廳，從樓梯、電扶梯或中庭電梯回一樓。',
+ steps:'階梯通往二樓售票大廳。旁邊的電扶梯踏上後會自動前進。'
+});
 // One continuous indoor floor on the same world coordinates as the existing street.
 // Front thresholds are not teleporters. The dimensions match the original facades.
 const dimensions=mall.rooms,centerZ=mall.origin[1];

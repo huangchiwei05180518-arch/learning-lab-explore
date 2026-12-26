@@ -129,6 +129,7 @@ def walk(v):
         steps('homeware',[('瓷器','porcelain'),('琺瑯','enamel'),('織品','textiles'),('電梯','lift-back')],2.55)
     v.weight('shops')
     press(p,'#plaza')
+    p.wait_for_function("document.querySelector('#location').innerText==='中央廣場' && !document.querySelector('#viewer[data-glide]')",timeout=80000)
     assert not capture(v,'home')['near']
     v.weight('home')
     v.peak()

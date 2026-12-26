@@ -48,6 +48,7 @@ def check(v):
         assert abs(m['end']['x']-m['begin']['x'])<.025
     v.weight('down')
     press(p,'#plaza')
+    p.wait_for_function("document.querySelector('#location').innerText==='中央廣場' && !document.querySelector('#viewer[data-glide]')",timeout=80000)
     assert not capture(v,'home')['near']
     v.weight('home')
     v.peak()

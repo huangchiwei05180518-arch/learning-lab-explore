@@ -83,7 +83,7 @@ export function atrium(list){
     }
   }
   bookshop(s);
-  rampSign(s,'共用走廊   2F 影城 ↗',-12,2.18,32.68,2.092);
+  rampSign(s,'共用走廊   2F 影城 ↗',-12,2.105,33.511,2.092);
   s.detail(()=>{
 
     for(const z of [33.783,36.29])box(0xfff4cc,-14.623,2.36,z,1.445,.048,.241);
