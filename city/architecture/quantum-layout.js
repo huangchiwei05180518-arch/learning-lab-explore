@@ -5,22 +5,54 @@ import {fitInterior,roomAsset} from './interior-plan.js';
 
 const halfTurn=Math.PI/2;
 export const labWall=5.24,labEdge=11.924,labBack=-10.45;
+export const labNorth=-18.86,labPort=4.075;
 export const labGates=[-2.953,-7.582],jamb=1.119;
 export const labFloor=defineSite({id:'physics',origin:[0,0],position:[-8,0],
-  footprint:[-labEdge,labEdge,labBack,.15]});
+  footprint:[-labEdge,labEdge,labNorth,.15]});
+// Two flights occupy the glass stair hall on the right. The rear
+// landing belongs to the second floor, the front to the first and third.
+export const labRise=4.56,labRoof=11.92;
+export const stairHall=Object.freeze({
+  front:-2.35,back:-8.11,flights:[6.99,10.06],width:2.56,steps:24,
+  frontGate:-1.43,backGate:-9.17,opening:.963
+});
+const R=labRise,top=2*R,H=stairHall;
 const bays=[
   {id:'prepare',name:'狹縫準備室',bays:[['slits',-11.141,0,-5.266,halfTurn],['tray',-8.06,0,-9.956,0]]},
   {id:'bench',name:'量子實驗室',bays:[['apparatus',0,0,-5.2,0]],
     via:[[-2.63,-2.825],[2.754,-2.825],[0,-2.74],[-3.691,-5.193],[3.691,-5.193],
       [-3.114,-7.674],[0,-7.676],[3.114,-7.674]]},
-  {id:'detector',name:'落點觀測室',bays:[['compare',10.987,0,-4.724,-halfTurn],
-    ['distribution',8.314,0,-9.984,0],['receiver',8.239,0,-.5,Math.PI]]},
-  {id:'log',name:'實驗紀錄牆',bays:[['logbook',0,0,-10.082,0],['sensor',4.127,0,-10.175,0]]},
-  // Put the existing meter bay on the way out, after all five slit stops.
-  {id:'electric',name:'輸電實驗台',bays:[['meter',3.503,0,-.776,Math.PI]]}
+  {id:'detector',name:'落點觀測室',bays:[['compare',-10.987,R,-4.724,halfTurn],
+    ['distribution',-8.314,R,-9.984,0],['receiver',-8.239,R,-.5,Math.PI]]},
+  {id:'log',name:'實驗紀錄牆',bays:[['logbook',0,R,-10.082,0],['sensor',4.127,R,-10.175,0]]},
+  {id:'electric',name:'輸電實驗台',bays:[['meter',0,top,-8.71,0]]}
 ];
-for(const [i,d] of [[0,-1],[2,1]])bays[i].via=labGates.flatMap(z=>
-  [labWall-1.287,labWall,labWall+.80,8.22].map(u=>[d*u,z]));
+for(const [i,y] of [[0,0],[2,R]])bays[i].via=labGates.flatMap(z=>
+  [labWall-1.287,labWall+.8,8.22].map(u=>[-u,z,y]));
+const [first,second]=H.flights;
+// A second pair of doors opens onto the long gallery on every floor.
+// Each plinth is shared by its mesh, walking clearance and viewing stop.
+export const labs=[
+  {theme:'波與光',side:'狹縫準備室',room:'量子實驗室',
+    cases:[['波動台',-7.64,-14.68,2.8,1.24,'沿著一排球找出相鄰的兩個波峰。'],
+           ['稜鏡光學台',.17,-15.66,2.86,1.23,'從白光入射處看過去，哪種顏色偏折得較多？']]},
+  {theme:'粒子與探測',side:'落點觀測室',room:'實驗紀錄牆',
+    cases:[['加速器環',-7.65,-14.79,2.718,2.714,'沿著一圈磁鐵，找出束管接回起點的位置。'],
+           ['粒子探測器',.22,-16.17,2.584,1.24,'從中心往外看，探測器分成了幾層？']]},
+  {theme:'電磁與能源',side:'變壓器室',room:'輸電實驗台',
+    cases:[['發電機組',-7.61,-14.76,2.786,1.515,'沿著共用的轉軸，找出葉輪帶動的發電機。'],
+           ['太陽能陣列',.284,-15.86,2.678,1.542,'找出相鄰兩片面板之間的接線。']]}
+];
+for(const i of labs.keys()){
+  for(const d of [-1,1])for(const v of [-9.145,-11.866,-16.23])
+    bays[1].via.push([d*labPort,v,i*R]);
+  bays[1].via.push([.15,-12.16,i*R],[-7.6,-11.294,i*R],[-3.823,-17.881,i*R]);
+}
+
+const stairVia=[[3.72,H.frontGate,0],[first,H.frontGate,0],
+  [first,H.backGate,R],[second,H.backGate,R],[3.74,H.backGate,R],
+  [3.76,-6.61,R],[-3.73,-6.61,R],[0,-3.12,R],
+  [second,H.frontGate,top],[3.72,H.frontGate,top],[2.22,-5.48,top]];
 export const labDevices=roomAsset('./quantum-objects.js');
 const load=key=>()=>labDevices().then(m=>m[key]);
 const modules={
@@ -43,40 +75,104 @@ const modules={
     view:[.035,2.475,0,-.047],reach:[-1.97,1.97,.459,3.28],
     caption:'到輸電實驗台',note:'送出相同功率，改變電壓看看電線會不會更熱。',load:load('powerTable')}
 };
-export const labPlan=fitInterior(bays,modules,{lookAt:true});
-const meterFrame=labPlan.mounted.find(b=>b.id==='meter')?.frame;
+export const labPlan=fitInterior(bays,modules,{lookAt:true,levels:true});
 export const labKeys=['single','double','marked'];
 export const tallies=session=>labKeys.map(k=>session?.experiments[k].hits.length??0);
+const areas=bays.map((b,i)=>({...b,name:(i<2?'1F':i<4?'2F':'3F')+' · '+b.name}));
+const decks=labs.map((zone,i)=>[zone.theme,zone.side,zone.room,...zone.cases.map(c=>c[0])]
+  .map(name=>({name:(i+1)+'F · '+name})));
+const stairs=[
+  {name:'1F · 上樓往觀測室'},{name:'1F ↔ 2F · 樓梯'},{name:'2F · 觀測層'},
+  {name:'2F ↔ 3F · 樓梯'},{name:'3F · 輸電層'}
+];
 export function labZone(p){
-  const [x,z]=labFloor.local(p.x,p.z);
-  if(meterFrame?.reach('studyLine',x,z))return bays[4];
-  return x< -labWall?bays[0]:x>labWall?bays[2]:z< -6.412?bays[3]:bays[1];
+  const [x,z]=labFloor.local(p.x,p.z),h=p.elevation??0;
+  if(x>labWall)return stairs[h===0?0:h<R?1:h===R?2:h<top?3:4];
+  const n=Math.round(h/R);
+  if(z<labBack)return decks[n][x< -3.8?3:4];
+  if(h===top)return x< -labWall?decks[2][1]:areas[4];
+  if(h===R)return x< -labWall?areas[2]:z< -6.412?areas[3]:decks[1][0];
+  return areas[x< -labWall?0:1];
 }
-export function labWalkable(x,z,door){
-  const d=Math.abs(x-labFloor.position[0]);
-  if(d>labEdge-.419||z<labBack+.383||z>.12||d>door&&z>-.452)return false;
-  if(d>labWall&&z>-.717)return false;
-  if(Math.abs(d-labWall)<.367&&!labGates.some(u=>Math.abs(z-u)<jamb-.201))return false;
-  return !labPlan.blocked(x-labFloor.position[0],z,.158);
+// Every horizontal tread uses the same rise and run as the rendered stair.
+// No floor is inferred from x/z alone where two landings overlap.
+function stairY(x,z,y){
+  if(x>labEdge-.44||z>-.454||z<labBack+.43)return null;
+  const {front,back,width,steps}=H;
+  if(z>=front)return y<R?0:top;
+  if(z<=back)return R;
+  const up=Math.abs(x-first)<width/2-.23;
+  if(!up&&Math.abs(x-second)>=width/2-.23)return null;
+  const t=(up?front-z:z-back)/(front-back);
+  return (up?0:R)+R*Math.ceil(t*steps)/steps;
 }
+export function labAdvance(x,z,y,tx,tz,door){
+  const [u,v]=labFloor.local(tx,tz);
+  if(!Number.isFinite(u+v+y)||v<labNorth+.43||v>.12||u< -labEdge+.42)return null;
+  if(v<labBack+.385){
+    const n=Math.round(y/R);
+    if(n<0||n>=labs.length||Math.abs(y-n*R)>.0001||u>labWall-.428)return null;
+    if(v>labBack-.402&&Math.abs(Math.abs(u)-labPort)>.675)return null;
+    if(labs[n].cases.some(([,a,b,w,d])=>Math.abs(u-a)<w+.24&&Math.abs(v-b)<d+.24))return null;
+    return n*R;
+  }
+  let h;
+  if(u>labWall+.29){
+    h=stairY(u,v,y);
+    if(h===null)return null;
+  }else{
+    h=Math.round(y/R)*R;
+    if(h<0||h>top||v>-.452&&(h>0||Math.abs(u)>door))return null;
+    if(u>labWall-.36){
+      if(Math.abs(v-(h===R?H.backGate:H.frontGate))>H.opening-.213)return null;
+    }
+    if(h===top&&u< -8.91&&v< -2.634&&v> -7.772)return null;
+    if(u< -labWall&&v>-.717)return null;
+    if(Math.abs(u+labWall)<.367&&!labGates.some(a=>Math.abs(v-a)<jamb-.201))return null;
+    if(labPlan.blocked(u,v,.17,h))return null;
+  }
+  // An actual substep is shorter than one tread. A stationary check
+  // must agree exactly with the saved height, even next to a landing.
+  if(Math.abs(h-y)>(tx===x&&tz===z?.0001:R/H.steps+.0001))return null;
+  return h;
+}
+export const labWalkable=(x,z,door,y=0)=>labAdvance(x,z,y,x,z,door)!==null;
 export const labDevice=p=>labPlan.at(labFloor.locate(p));
 const out=[-.342,-3.49,-3.012,.048];
 export function labWalk(plan=labPlan){
   const observations=new Map(plan.observations);
   observations.set('回實驗樓出口','穿過正門，或按「出館」回到廣場邊。');
-  return labFloor.route({id:'physics',near:p=>p.room==='physics',via:plan.via,
+  return labFloor.route({id:'physics',near:p=>p.room==='physics',via:[...plan.via,...stairVia],
     stops:[...plan.stops,['回實驗樓出口',...out]],observations,clearance:.092});
 }
-const views=[[[0,-1.05,0],.637],[out,.684],
-  ...[-1,1].flatMap(d=>labGates.map(z=>[[3.061*d,z,-d*halfTurn],1.216])),...labPlan.stops.map(([,x,z,yaw],i)=>[[x,z,yaw],[.72,.918,.729,.924,.973,.654][i]])];
+const studyStops=labs.map((deck,i)=>deck.cases.map(([name,u,v,,d],j)=>
+  ['看'+name,u,!i&&!j?-11.004:i===1&&!j?-11.27:v+d+2.168,0,i===1?(j?.1:.012):-.118,i*R]));
+const views=[[[0,-1.05,0],.637,0],[out,.684,0],
+  ...[-1,1].flatMap(d=>labGates.map(z=>[[3.061*d,z,-d*halfTurn],1.216,null])),
+  ...studyStops.flat().map(([,x,z,yaw,,h],i)=>[[x,z,yaw],[.925,.932,.995,.828,.87,.936][i],h,127]),
+  ...labPlan.stops.map(([,x,z,yaw,,h=0],i)=>[[x,z,yaw],[.72,.918,.729,.924,.973,.654][i],h])];
 export function labLens(p,aspect){
   const at=labFloor.locate(p);
   let fov=72;
-  for(const [[x,z,yaw],span] of views){
+  for(const [[x,z,yaw],span,h,limit=118] of views){
+    if(h!=null&&h!==(p.elevation??0))continue;
     const d=Math.hypot(x-at.x,z-at.z);
     if(d>1.454)continue;
     const w=Math.min(1,(1.454-d)/.876)*Math.max(0,(Math.cos(yaw-at.yaw)-.309)/.691);
-    fov=Math.max(fov,72+(Math.min(118,360*Math.atan(span/aspect)/Math.PI)-72)*w);
+    fov=Math.max(fov,72+(Math.min(limit,360*Math.atan(span/aspect)/Math.PI)-72)*w);
   }
   return fov;
+}
+
+// Separate room tours leave the seven instrument controls in their
+// original order. Walk through either signed opening to tour that floor.
+export function galleryTours(){
+  return labs.map((deck,i)=>{
+    const h=i*R,points=studyStops[i];
+    const back=['回'+deck.theme+'主廳',labPort,-9.225,Math.PI,-.07,h];
+    return labFloor.route({id:'physics-study-'+i,
+      near:p=>p.room==='physics'&&p.z<labBack-.16&&Math.abs((p.elevation||0)-h)<.001,
+      via:labPlan.via.filter(p=>p[2]===h),stops:[...points,back],clearance:.065,
+      observations:new Map([...points.map(([name],k)=>[name,deck.cases[k][5]]),[back[0],'沿地面色帶回到中央，右側的樓梯連接三層。']])});
+  });
 }

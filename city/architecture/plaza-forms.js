@@ -84,39 +84,128 @@ function threshold(s,{id,site,tint,half:opening}){
   for(const a of [-1,1])s.pool(0x7c502c,a*1.498,1.915,.161,.531,1.317,true);
 }
 
-// A timber-ribbed half shell. The instruments and twins at the service
-// end are local silhouettes, not an attempt to reproduce the CERN globe.
-function science(s){
-  const {box,tube,face,pane}=s;
-  box(iron,0,3.488,-.993,7.486,.308,3.539);
-  box(copper,0,3.682,-1.025,7.559,.092,3.564);
-  const cx=-.476,cz=-1.073;
-  pillar(s,slate,cx,cz,3.661,3.858,1.799,1.728,24);
-  pillar(s,gold,cx,cz,3.779,3.842,1.769,1.763,24);
-  const n=20,steps=6;
-  function skin(i,j,dr=0){
-    const angle=i*tau/n,phi=j*1.466/steps,r=(1.656+dr)*Math.cos(phi);
-    return [cx+r*Math.cos(angle),3.837+(1.592+dr)*Math.sin(phi),cz+r*Math.sin(angle)];
+// A shaded research wing and a taller glazed beam hall share the entry.
+// The ring is a section through a machine, not a second entrance or sign.
+function labTower(s){
+  const {box,tube,pane}=s;
+  const enamel=0xf1f0dc,deep=0x103949,sea=0x70c3bc,amber=0xffad50;
+  box(iron,0,3.49,-1.043,7.45,.32,3.36);
+  box(copper,0,3.69,-1.042,7.472,.092,3.373);
+  // A setback observation wing doubles the depth of the entry building.
+  // The original side and rear windows still look into actual open bays.
+  const west=-5.362,east=3.584,north=-6.78,front=-2.74;
+  const m=(west+east)/2,midZ=(north+front)/2;
+  const w=east-west,depth=front-north;
+  for(let k=0;k<=3;k++){
+    const y=[.14,3.673,6.902,10.132][k];
+    box(k===3?enamel:teal,m,y,midZ,w+.124,.212,depth+.115);
+    if(!k)continue;
+    const h=y-1.603;
+    box(iron,m,h,north+.333,w-.316,3.226,.131);
+    pane(m,h,north+.064,w-.174,3.114,Math.PI,sea);
+    for(let j=0;j<7;j++){
+      const x=west+.29+j*1.391;
+      box(enamel,x,h,north,.123,3.248,.279,0,-.161);
+      box(j===1?amber:sea,x+.473,h+.438,north+.239,.522,.115,.081);
+    }
+    for(const d of [-1,1]){
+      const u=d<0?west:east;
+      pane(u,h,midZ,depth-.061,3.097,d*half,sea);
+      box(deep,u-d*.356,h,midZ,.164,3.219,depth-.103);
+      for(let j=0;j<=4;j++)box(j===1?amber:enamel,u,h,north+.172+j*.924,.25,3.247,.123);
+      tube(0x7eb9ae,[u-d*.107,y-3.12,north+.224],[u-d*.107,y-.104,front-.218],.062,.062,5);
+    }
+    box(iron,west+.849,h,front-.206,1.709,3.203,.181);
+    pane(west+.851,h,front-.038,1.673,3.171,0,sea);
+    for(let j=0;j<5;j++)box(j===1?amber:enamel,west+.136+.349*j,h,front,.074,3.14,.133);
   }
-  for(let i=0;i<n;i++){
-    for(let j=0;j<steps;j++){
-      const corners=[skin(i,j),skin(i,j+1),skin(i+1,j+1),skin(i+1,j)];
-      face(i%2?0x237078:0x32616a,...corners);
-      face(j%2?0xd7a46c:0xe2bb7b,skin(i,j,.048),skin(i,j+1,.048),
-        skin(i+.191,j+1,.048),skin(i+.191,j,.048));
-      if(j===2||j===4)face(0x619495,skin(i,j,.012),skin(i,j+.104,.012),skin(i+1,j+.104,.012),skin(i+1,j,.012));
+  // An inset roof plant with copper couplings continues the laboratory
+  // service spine. It stays below the safety plane used in flight.
+  for(const x of [-3.439,-1.773,.063,1.725]){
+    box(iron,x,10.576,-4.919,1.287,.731,1.784);
+    for(let j=-2;j<=2;j++)box(sea,x,10.969,-4.919+.293*j,1.161,.098,.105);
+  }
+  for(const z of [-3.391,-6.064])tube(copper,[west+.433,10.337,z],[east-.427,10.337,z],.091,.091,8);
+  // The projecting white bays screen the west sun. The fins have depth
+  // and cast a different silhouette from either side of the plaza.
+  const levels=[3.77,7.005,10.24];
+  for(const y of levels){
+    box(slate,0,y,-1.213,7.229,.219,3.08);
+    box(chalk,-1.786,y,.232,3.74,.213,.813);
+    box(iron,1.818,y,.079,3.56,.115,.43);
+    box(enamel,0,y,-2.732,7.29,.13,.183);
+  }
+  for(const d of [-1,1]){
+    const x=d*3.526;
+    box(enamel,x,7.021,-1.305,.202,6.693,2.959);
+    for(const z of [-2.512,-1.882,-1.252,-.622,.001]){
+      box(iron,x,7.01,z,.283,6.46,.369);
+      box(enamel,d*3.684,7.01,z-.193,.165,6.52,.077,0,d*.29);
+    }
+    for(const y of [5.37,8.604])pane(x+d*.162,y,-1.28,2.664,2.937,d*half,sea);
+    box(enamel,d*3.492,7.03,.241,.227,6.563,.586);
+    box(teal,d*3.425,7.009,-2.57,.255,6.477,.151);
+  }
+  box(deep,0,7.017,-2.52,6.953,6.39,.184);
+  for(const y of [5.382,8.622]){
+    box(0x306774,-1.733,y,-.162,3.573,3.101,.121);
+    pane(-1.733,y,.062,3.535,2.881,0,0x8ad4e2);
+    for(let i=0;i<10;i++){
+      const u=-3.286+i*.341;
+      box(i===6?gold:enamel,u,y,.317,.082,3.073,.57,0,y<6?-.41:.42);
+    }
+    for(let n=-4;n<=4;n++){
+      const u=n*.739;
+      box(enamel,u,y,-2.707,.111,2.993,.282,0,.17);
+      box(n%2?sea:light,u+.237,y-.862,-2.638,.298,.048,.08);
+    }
+    for(const h of [-.843,.72]){
+      box(deep,-1.73,y+h,-.047,3.39,.152,.043);
+      box(h>0?light:sea,1.74,y+h,-1.335,3.124,.059,.132);
     }
   }
-  pillar(s,iron,cx,cz,5.405,5.589,.277,.245,16);
-  pillar(s,ivory,cx,cz,5.578,5.621,.307,.299,16);
-  for(const [u,z,top] of [[2.075,-1.747,5.668],[2.826,-1.154,5.126]]){
-    pillar(s,slate,u,z,3.632,3.96,.42);
-    pillar(s,0xcbddcf,u,z,3.885,top-.042,.342,.23);
-    for(const y of [top-.436,top-.268,top-.083])
-      pillar(s,y<top-.1?copper:iron,u,z,y-.051,y+.053,.302);
-    pillar(s,slate,u,z,top-.081,top,.212);
-    tube(bronze,[u+.318,3.739,z],[u+.318,top-.366,z],.048);
+  // A full-height glazed atrium exposes the magnet sectors, tie bars
+  // and the continuous beam tube. The rear braces read through it obliquely.
+  box(enamel,-.014,7.021,.239,.202,6.583,.728);
+  box(deep,1.78,7.009,-1.539,3.428,6.527,.193);
+  for(let i=0;i<3;i++){
+    const x=.576+i*1.163;
+    box(iron,x,6.997,-.969,.112,6.355,.16);
+    pane(x,7.006,.102,1.171,6.314,0,0x8bd4df);
   }
+  for(const d of [-1,1]){
+    const u=1.74+d*1.428;
+    tube(copper,[u,4.134,-1.1],[1.74-d*1.423,9.875,-1.1],.057,.057,6);
+    box(enamel,u,6.98,-.823,.166,6.395,.19);
+  }
+  const cx=1.728,cy=7.012,z=.396;
+  rim(s,deep,cx,cy,z-.071,1.623,.113);
+  rim(s,amber,cx,cy,z+.07,1.382,.073);
+  rim(s,sea,cx,cy,z,1.197,.04);
+  for(let j=0;j<16;j++){
+    const a=tau*j/16;
+    const x=cx+1.531*Math.cos(a),y=cy+1.531*Math.sin(a);
+    box(j%4?teal:amber,x,y,z,.379,.441,.338,0,0,a);
+    box(j%4?sea:light,x,y,z+.176,.247,.082,.049,0,0,a);
+  }
+  // Recessed service roof and a line of glazed sawtooth monitors.
+  box(enamel,0,10.379,-1.095,7.453,.219,3.515);
+  box(slate,0,10.537,-1.119,7.216,.115,3.16);
+  for(let j=0;j<5;j++){
+    const u=-2.686+j*1.349;
+    box(teal,u,10.903,-1.26,1.267,.709,2.167);
+    box(enamel,u,11.205,-1.26,1.358,.083,2.26,0,0,.278);
+    box(sea,u-.615,11.023,-1.279,.045,.391,1.978);
+  }
+  s.lit(()=>{
+    rim(s,0xffbc56,cx,cy,z+.087,1.386,.088);
+    for(const y of [5.381,8.615])box(0x9ce7e8,-1.68,y+.776,.056,3.232,.167,.079);
+  });
+}
+
+function science(s){
+  const {box,tube,pane}=s;
+  labTower(s);
   // The paired fins wrap from the service deck around the corner.
   for(const a of [-1,1]){
     box(iron,2.587*a,.576,-.011,2.005,1.047,.218);
@@ -133,9 +222,6 @@ function science(s){
     box(0x318c8d,2.581*a,.507,.126,2.014,.404,.047);
     for(const v of [-2.321,-1.554,-.763,.013])
       box(teal,a*3.643,1.84,v,.105,2.736,.121);
-    // The air handling grilles and short duct sit below the stacks.
-    box(iron,a*2.719,3.842,.063,1.472,.216,.536);
-    for(let i=0;i<5;i++)box(0x8cabb1,a*2.719,3.965,-.124+i*.089,1.361,.047,.064,-.29);
     tube(slate,[a*3.016,.71,-2.784],[a*3.016,3.755,-2.784],.055);
     tube(slate,[a*3.016,3.755,-2.784],[a*3.016,3.755,-2.325],.055);
     for(const y of [.823,1.851,2.967])box(bronze,a*3.016,y,-2.772,.188,.068,.157);
@@ -169,8 +255,6 @@ function science(s){
   box(slate,0,3.213,.418,5.138,.214,.682);
   box(light,0,3.109,.693,5.103,.046,.073);
   s.lit(()=>{
-    for(let i=0;i<n;i+=2)for(let j=0;j<steps;j++)
-      face(0x4ddfe4,skin(i+.283,j,.032),skin(i+.283,j+1,.032),skin(i+.375,j+1,.032),skin(i+.375,j,.032));
     box(0x7dece9,0,3.123,.739,5.096,.058,.044);
   });
 }

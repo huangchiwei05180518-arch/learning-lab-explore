@@ -45,7 +45,7 @@ import * as T from '../vendor/three.module.js';
 import {sportsPlan} from './architecture/arena-zones.js';
 import {sportsAdvance,sportsFoot,sportsZone,sportsAction,sportsWater,sportsFrom,worldSports,sportsFlightArea,sportsGroundAt,sportsSkyFloor,CITY_SPORTS_SCALE} from './sports-integration.mjs?v=city-bia-visible-4';
 import {batchMeshes, batchedCampus, overview} from './world.js?v=island-streets-1';
-import {canWalk,halls,hallAt,plazaStart,sportsDoor,doors,enterRoom,outsideDoor,roomWalkable,roomStep,facingDoor} from './places.js?v=island-streets-1';
+import {canWalk,halls,hallAt,plazaStart,sportsDoor,doors,enterRoom,outsideDoor,roomWalkable,roomAdvance,roomStep,pavilionRoof,facingDoor} from './places.js?v=island-streets-1';
 import {districts, districtAt, districtById, observationPosition} from './districts.js?v=island-streets-1';
 import {districtMeshes, trailMeshes, streetMeshes, metroMeshes, shuttleMeshes} from './district-world.js?v=island-streets-1';
 import {canFlyAt,eyeHeight,oceanDepth,oceanStage,walkingHeight} from './terrain.js?v=city-seabed-2';
@@ -333,7 +333,7 @@ export async function startWalk(canvas, onChange, onLost, {stage,cards=new Map()
   const isWalkable=canWalk;
 
   function indoorAdvance(x,z,elevation,tx,tz){
-    if(place.room)return roomWalkable(place.room,tx,tz)?0:null;
+    if(place.room)return roomAdvance(place.room,x,z,elevation,tx,tz);
     if(shuttle.blocks(tx,tz)||courtCrosses(x,z,tx,tz)||skateBlocked(tx,tz))return null;
     const sports=sportsAdvance(x,z,elevation,tx,tz);
     if(sports!==undefined)return sports;
@@ -516,7 +516,7 @@ export async function startWalk(canvas, onChange, onLost, {stage,cards=new Map()
     ).intersectsBox(frame.bounds);
   }
   function enclosure(){
-    if(place.room&&!labView&&seesOpening(frames.get(place.room).room))return '';
+    if(place.room&&!place.elevation&&!labView&&seesOpening(frames.get(place.room).room))return '';
     if(place.room)return place.room;
     if(metro.busy())return 'metro';
     if(place.mode!=='walk'||place.flying||labView||inTransit())return '';
@@ -608,7 +608,7 @@ export async function startWalk(canvas, onChange, onLost, {stage,cards=new Map()
       const below=metroLevel(place.x,place.z,place.elevation);
       const floor=place.elevation>0&&mall.within(place.x,place.z)?
         stairEyeLevel(...mall.local(place.x,place.z),place.elevation):place.elevation;
-      const ground=place.room?.094:metro.busy()?subwayY+metroFloor:islandLine.busy()?.132:
+      const ground=place.room?.094+place.elevation:metro.busy()?subwayY+metroFloor:islandLine.busy()?.132:
         below?place.elevation:walkingHeight(place.x,place.z)+floor;
       const liftBase=T.MathUtils.lerp(ground,Math.max(0,ground),Math.min(1,visualLift/5));
       camera.position.set(place.x,liftBase+eyeHeight+visualLift,place.z);
@@ -655,7 +655,7 @@ export async function startWalk(canvas, onChange, onLost, {stage,cards=new Map()
         roomArea:physics?labZone(place).name:art?artZone(place).name:gallery?.name,museumShadow:gallery&&!near?shadow:'',
         guiding:visit.moving,path:visit.progress,arrival:visit.feedback(),
         pressing:work==='qiaotou-sugar-press'&&!status?(equipment.active(work)?'pressed':'ready'):'',
-        arriving:status==='loading',roomUnavailable:status==='failed',elevation:0,
+        arriving:status==='loading',roomUnavailable:status==='failed',elevation:place.elevation,
         canTakeOff:false,busStop:-1,gridBench:-1};
     }
     const district=place.mode==='walk'&&!visit.connection&&!shuttle.aboard()&&districtAt(place.x,place.z,place.elevation);
@@ -835,7 +835,7 @@ export async function startWalk(canvas, onChange, onLost, {stage,cards=new Map()
     const door=blocks.doorway(),indoors=place.room===door.id;
     if(indoors&&door.id!=='physics')frameInlay(room.children.find(m=>m.userData.lintel));
     const {street,room:inner}=frames.get(door.id);
-    const visible=seesOpening(indoors?inner:street);
+    const visible=(!indoors||!place.elevation)&&seesOpening(indoors?inner:street);
     const {opening,middle,outside}=indoors?street:inner;
     const eye=camera.position;
     const {x,z}=eye,yaw=camera.rotation.y;
@@ -1181,7 +1181,8 @@ export async function startWalk(canvas, onChange, onLost, {stage,cards=new Map()
     notify();
   }
   function roofAt(x,z){
-    if(doors.some(({site})=>site.within(x,z,site.footprint,.42)))return 5.84;
+    const pavilion=pavilionRoof(x,z);
+    if(pavilion)return pavilion;
     const canopy=busLine.roofAt(x,z);
     if(canopy)return canopy;
     for(const site of sites){
@@ -1682,7 +1683,7 @@ export async function startWalk(canvas, onChange, onLost, {stage,cards=new Map()
       const previous=saved.room??hallAt(saved.x,saved.z);
       const room=doors.some(d=>d.id===previous)?previous:'';
       if(room){
-        if(elevation!==0||!roomWalkable(room,saved.x,saved.z))return false;
+        if(!roomWalkable(room,saved.x,saved.z,elevation))return false;
       }else if(sportsFoot(saved.x,saved.z)){
         if(sportsAdvance(saved.x,saved.z,elevation,saved.x,saved.z)===null)return false;
       }else if(pierIn(saved.x,saved.z)){

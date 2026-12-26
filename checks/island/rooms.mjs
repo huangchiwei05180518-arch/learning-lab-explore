@@ -48,8 +48,8 @@ for(const door of doors){
   assert.ok(roomWalkable(id,original.x,original.z));
   assert.equal(roomStep(original,...hall.station),null);
   assert.equal(roomStep(original,hall.x,-10.22),null);
-  // The mill and theatre now share a real front passage at z=-2.
-  if(id==='museum'){
+  // Both the theatre and the glazed stair hall have a front opening.
+  if(id==='museum'||id==='physics'){
     assert.ok(roomStep(original,hall.x+5.15,-2));
     assert.equal(roomStep(original,hall.x+5.15,-5.446),null);
   }else assert.equal(roomStep(original,hall.x+5.15,-2),null);
