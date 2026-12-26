@@ -15,7 +15,7 @@ def check(v):
         settle(p)
         r=p.locator(selector).evaluate("""el=>{
           const view=el.closest('dialog,.port-bench,.station-card');
-          const details=view.querySelector('.pp-ticket');
+          const details=view.querySelector('.pp-assignment');
           const open=[...view.querySelectorAll('.pp-go,.kse-run,.kse-verdict,.kse-errand')].filter(e=>e.getClientRects().length);
           const visible=details?[details.querySelector('.pp-go')]:open;
           const bad=open.filter(e=>{const r=e.getBoundingClientRect();return r.left<0||r.right>innerWidth+1||e.scrollWidth>e.clientWidth+1||
@@ -31,7 +31,7 @@ def check(v):
         assert not r['bad'] and not r['crop'] and r['overflow']<=1,r
         return r
     def ticket(tag,phase,job):
-        r=snapshot(tag,'.pp-ticket')
+        r=snapshot(tag,'.pp-assignment')
         assert r['id']==job and r['phase']==phase
         return r['words']
     def trial(tag,choice,complete):
@@ -61,13 +61,13 @@ def check(v):
         tap('.pp-invite')
         ticket('hatch','free','hatch')
         v.weight('hatch')
-        tap('.pp-ticket .pp-go')
+        tap('.pp-assignment .pp-go')
         p.locator('.kse-errand').wait_for()
         p.locator(key('pressure')).fill('101')
         assert '去歇腳' in trial('balanced',1,True)
         tap('.kse-errand')
         assert '101 kPa' in ticket('rest','rest','hatch')
-        tap('.pp-ticket .pp-go')
+        tap('.pp-assignment .pp-go')
         p.locator(BOX).wait_for(state='detached')
         assert p.locator('.kse-errand').is_hidden()
         tap(deck.CLOSE);tap(deck.EXIT)
@@ -78,25 +78,25 @@ def check(v):
         return
     tap(OPEN)
     p.locator('.pp-invite').wait_for()
-    assert p.locator('[data-priority]').count()==1 and not p.locator('.pp-ticket').count()
+    assert p.locator('[data-priority]').count()==1 and not p.locator('.pp-assignment').count()
     v.shot('quiet')
     tap('.pp-invite')
     ticket('offer','free','weather')
     v.weight('passport')
-    tap('.pp-ticket .pp-go')
+    tap('.pp-assignment .pp-go')
     p.locator('.port-bench[data-operation=weather] .kse-errand').wait_for()
     v.weight('spaceport')
     assert '預測準了' in trial('not-yet',0,False)
     tap('.kse-errand')
     assert '550 m' in ticket('pause','work','weather')
-    tap('.pp-ticket button:nth-of-type(2)')
+    tap('.pp-assignment button:nth-of-type(2)')
     p.locator(BOX).wait_for(state='detached')
     assert p.locator('.kse-errand').is_hidden()
     tap(key('log'))
     tap('.port-bench [data-passport]')
     tap('.pp-invite')
     ticket('resume','free','weather')
-    tap('.pp-ticket .pp-go')
+    tap('.pp-assignment .pp-go')
     p.locator('.port-bench[data-operation=weather] .kse-errand').wait_for()
     p.locator(key('wind')).fill('20')
     assert '沒猜中' in trial('guess',0,False)
@@ -121,7 +121,7 @@ def check(v):
         assert '棚下歇腳' in p.locator('.pp-note').inner_text()
         v.shot('receipt')
     else:
-        tap('.pp-ticket .pp-go')
+        tap('.pp-assignment .pp-go')
         p.locator(BOX).wait_for(state='detached')
         assert p.locator('.kse-errand').is_hidden()
         tap(key('log'))

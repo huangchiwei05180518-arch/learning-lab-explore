@@ -220,7 +220,7 @@ export function openPassport(options,fromTicket=false){
     q('footer').hidden=false;
     q('.pp-note').textContent='自由逛　／　接一件　／　歇腳';
     const card=document.createElement('section');
-    card.className='pp-ticket';
+    card.className='pp-assignment';
     card.dataset.phase=rest?'rest':active?'work':'free';
     card.dataset.job=job.id;
     box.append(card);
@@ -415,20 +415,20 @@ const css=`
 .island-passport .pp-lead:has(.pp-invite:not([hidden])){padding-right:10px;margin-bottom:5px}
 .island-passport .pp-lead button{flex:none;min-height:44px;border:0;padding:4px 8px;color:#16594e;background:#e3f0e7}
 .island-passport .pp-lead button[data-ready]{background:#ffe49a;color:#5c3810}
-.island-passport .pp-ticket{background:#e1eee8;border:1px solid #b0c8bf;border-radius:15px;padding:16px;overflow-wrap:anywhere;touch-action:manipulation}
-.island-passport .pp-ticket small{font-size:13px;font-weight:720;letter-spacing:.04em;color:#365e54}
-.island-passport .pp-ticket h3{color:#123c39;font-size:1.4rem;margin:6px 0}
-.island-passport .pp-ticket p{font-size:14px;margin:8px 0;color:#30554f}
-.island-passport .pp-ticket strong{display:block;padding:12px 0;border-top:1px dashed #79a59a}
-.island-passport .pp-ticket blockquote{margin:6px 0 8px;border-left:3px solid #ce913d;padding:7px 12px;background:#fffdf3;font-size:14px}
-.island-passport .pp-ticket button{display:block;width:100%;margin-top:6px}
-.island-passport .pp-ticket .pp-back{background:none;border:0}
-.island-passport .pp-ticket[data-phase=rest]{background:#ffefc8;border-color:#d6bd8d}
+.island-passport .pp-assignment{background:#e1eee8;border:1px solid #b0c8bf;border-radius:15px;padding:16px;overflow-wrap:anywhere;touch-action:manipulation}
+.island-passport .pp-assignment small{font-size:13px;font-weight:720;letter-spacing:.04em;color:#365e54}
+.island-passport .pp-assignment h3{color:#123c39;font-size:1.4rem;margin:6px 0}
+.island-passport .pp-assignment p{font-size:14px;margin:8px 0;color:#30554f}
+.island-passport .pp-assignment strong{display:block;padding:12px 0;border-top:1px dashed #79a59a}
+.island-passport .pp-assignment blockquote{margin:6px 0 8px;border-left:3px solid #ce913d;padding:7px 12px;background:#fffdf3;font-size:14px}
+.island-passport .pp-assignment button{display:block;width:100%;margin-top:6px}
+.island-passport .pp-assignment .pp-back{background:none;border:0}
+.island-passport .pp-assignment[data-phase=rest]{background:#ffefc8;border-color:#d6bd8d}
 @media(max-width:356px),(max-height:650px){
- .island-passport .pp-ticket{padding:10px}
- .island-passport .pp-ticket h3{font-size:1.2rem}
- .island-passport .pp-ticket strong{padding:6px 0}
- .island-passport .pp-ticket p{font-size:13px}
+ .island-passport .pp-assignment{padding:10px}
+ .island-passport .pp-assignment h3{font-size:1.2rem}
+ .island-passport .pp-assignment strong{padding:6px 0}
+ .island-passport .pp-assignment p{font-size:13px}
 }
 .island-passport .pp-list{padding:0 13px 10px;flex:1;overflow:auto;overscroll-behavior:contain}
 .island-passport .pp-tabs button{flex:1 1 auto}
