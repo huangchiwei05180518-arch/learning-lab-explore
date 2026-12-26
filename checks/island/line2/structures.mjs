@@ -235,6 +235,40 @@ export async function parts(mode){
       };
     }
   }
+  if(mode==='gym'){
+    const room=await import('./city/architecture/gym.js');
+    const {gym}=await import('./city/architecture/sites.js');
+    const {stand}=await import('./city/sports-integration.mjs');
+    owner=mode;site=gym;route=room.walks;duty=room.duty;
+    options.stand=stand;
+    options.collision='city/sports-integration.mjs';
+    const shell=[];
+    for(const _ of room.build(shell)){}
+    list.push(...shell.filter(m=>!m.userData.fromStreet));
+    const inside=await room.interior.load();
+    for(const _ of inside.build(list)){}
+    cams={
+      front:[[2.34,8.163,100.51],[0,7.33,12.7],44],
+      west:[[-75.889,17.995,63.427],[-.82,7.002,3.563],42],
+      east:[[76.028,19.283,53.964],[0,7.111,2.773],43],
+      rear:[[2.57,13.317,-98.21],[0,7.33,-6.843],42],
+      roof:[[39.587,88.661,41.484],[0,7.135,2.178],53],
+      porch:[[-17.465,3.246,53.442],[-2.67,7.558,27.883],53],
+      door:[[.095,1.687,38.398],[0,4.739,29.106],73],
+      skyview:[[4.347,2.244,39.437],[3.909,10.814,29.612],69],
+      appointment:[[-6.807,1.61,27.713],[-7.663,1.253,24.85],68],
+      aisle:[[-10.46,1.66,16.501],[-10.483,1.782,1.18],77],
+      seating:[[-6.05,2.523,-5.681],[-13.791,.913,0],71],
+      stairs:[[-10.46,1.632,0],[-14.23,1.527,0],79],
+      view:[[-15.015,2.834,3.924],[0,2.82,-.919],78],
+      track:[[0,6.21,18.66],[6.132,7.011,1.085],83],
+      span:[[24.395,1.75,10.766],[25.8,7.38,-7.905],79],
+      glass:[[26.395,1.75,10.798],[37.22,3.65,10.546],73],
+      pool:[[24.5,1.638,8.514],[24.5,2.428,-16.828],84],
+      court:[[-4.822,1.69,9.73],[0,5.694,-9.417],81],
+      exit:[[0,1.7,26.789],[0,2.897,31.667],74]
+    };
+  }
   if(mode==='market'){
     const shop=await import('./city/architecture/market.js');
     const {marketSite}=await import('./city/architecture/sites.js');

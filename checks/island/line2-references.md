@@ -263,3 +263,11 @@
 | 英國 [格林威治皇家天文台](https://www.rmg.co.uk/royal-observatory) · [子午線參觀說明](https://www.rmg.co.uk/royal-observatory/attractions/stand-on-prime-meridian-line) | 借用沿觀測基準線步行、停下來看設備的方式。觀月台模型移至小院以東，仍能沿原步道接近、繞行、返回入口。 |
 
 本次只調整模型底座的定位和院內地名。日心模型、天體計算、花槽剖面、觀察按鈕原操作點皆沿用。
+
+## 38　體育館 · sports
+
+| 來源 | 島內借用的特徵 |
+|---|---|
+| 英國 [Zaha Hadid Architects · London Aquatics Centre](https://www.zha.com/projects/architecture/london-aquatics-centre) | 以水波形狀跨過泳池和球場。從場外可沿厚簷讀出屋頂曲線，入口在高處下方另設低門廊，觀眾從側面走道入席。 |
+
+採用連續起伏的屋頂與開放視線。島上既有三個跨間、泳池、場地、階梯觀眾席和樓上跑道沿用。正門小波形雨棚、木色底面及深青折邊配合島上柱距設計，尺寸、座位與路線均屬教學模型。
