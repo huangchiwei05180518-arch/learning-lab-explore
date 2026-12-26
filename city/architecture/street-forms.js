@@ -4,6 +4,7 @@
 import {civic,fire,mall,civicLight,fireLight} from './sites.js';
 import {shell} from './shell.js';
 import {units} from './fire-plan.js';
+import {servicePost,postX} from './civic-plan.js';
 import {mallRooms} from '../mall-layout.js';
 
 const red=0xc83027,oxide=0x8f2725,orange=0xf54a2b,iron=0x243540,
@@ -442,9 +443,182 @@ export const fireSilhouette=profile(s=>{
 // The mast stands over the west bearing next to the service court. Its lantern
 // is equipment, not an extra locked storey. A timber canopy unites the
 // lobby with the covered car bay, without a post in either route.
+// Two courses of enamel share vertices along each fold. Use the same
+// masonry on the roof, the public entrance and the patrol bay.
+function checks(s,a,b,n,height){
+  const at=(i,j)=>[a[0]+(b[0]-a[0])*i/n,a[1]+height*j/2,a[2]+(b[2]-a[2])*i/n];
+  for(let i=0;i<n;i++)for(let j=0;j<2;j++)
+    s.face((i+j)%2?0x1051a5:0xe9ece3,at(i,j),at(i+1,j),at(i+1,j+1),at(i,j+1));
+}
+
+// Turning the white piers inwards gives the watch room a shield-shaped
+// section. The opening below stays clear for the vehicle and the side door.
+// All horizontal profiles wind from left to right across the street face.
+function watchRoom(s,detail){
+  const {box,tube,face}=s,{x,z,deck,cap,antenna}=civic.lantern;
+  const alloy=0xe9ebe5,cobalt=0x15489a,ink=0x142c46,rim=0x94b9c8;
+  const plan=[[-.98,.54],[-.75,.86],[0,1],[.75,.86],[.98,.54],[.98,-.65],[.68,-.98],[-.68,-.98],[-.98,-.65]];
+  const point=(i,r,y)=>[x+r*plan[i][0],y,z+r*plan[i][1]];
+  // The split pier meets the shared roof beam rather than the windshield.
+  box(ink,x,3.447,z,3.883,1.211,3.52);
+  box(cobalt,x,4.006,z,4.103,.338,3.611);
+  box(ink,x,6.755,z,2.582,5.37,2.28);
+  for(const k of [-1,1]){
+    beam(s,alloy,[x+k*1.751,3.983,z+1.283],[x+k*.676,8.769,z+1.291],.415,.47);
+    beam(s,alloy,[x+k*1.751,3.983,z-1.263],[x+k*.676,8.769,z-1.263],.415,.47);
+    box(cobalt,x+k*1.342,6.852,z,.174,5.424,1.96);
+    for(let j=-2;j<=2;j++){
+      box(j===0?alloy:rim,x+k*1.472,6.554,z+j*.321,.185,4.841,.076);
+      box(j===0?0xbb8a56:0x41718a,x+j*.323,6.213,z+k*1.195,.101,4.18,.187);
+    }
+    if(detail)for(let j=0;j<7;j++)box(ink,x+k*1.585,4.638+j*.594,z,.111,.053,1.97);
+  }
+  const belt=(a,h,b,v,color)=>{
+    for(let i=0;i<plan.length;i++){
+      const j=(i+1)%plan.length;
+      face(typeof color==='function'?color(i):color,
+        point(i,a,h),point(j,a,h),point(j,b,v),point(i,b,v));
+    }
+  };
+  // The broadest band shelters the recessed observation windows. Light
+  // leaks through narrow reveals at dusk without adding another light.
+  belt(.921,7.055,2.158,deck-.433,cobalt);
+  belt(2.158,deck-.433,2.18,deck-.213,alloy);
+  belt(2.18,deck-.213,2.169,deck-.131,ink);
+  belt(2.169,deck-.131,2.048,deck,alloy);
+  belt(2.048,deck,1.903,deck,ink);
+  belt(1.903,deck+.564,2.16,cap-.532,i=>[0x356789,0x185078,0x296487,0x183f59][i%4]);
+  belt(1.903,deck,1.938,deck+.58,ink);
+  belt(1.938,deck+.58,1.903,deck+.58,alloy);
+  belt(2.16,cap-.532,2.352,cap-.532,ink);
+  belt(2.352,cap-.532,2.386,cap-.416,cobalt);
+  belt(2.386,cap-.416,2.307,cap-.124,alloy);
+  belt(2.307,cap-.124,2.156,cap,ink);
+  for(let i=0;i<plan.length;i++){
+    const j=(i+1)%plan.length;
+    face(0x527585,point(i,2.156,cap),point(j,2.156,cap),[x,cap,z]);
+    // Lower ribs fold back on themselves at the point of the bow.
+    const slope=i===2?7.106:i===1||i===3?8.417:7.587;
+    beam(s,i===2?rim:alloy,point(i,.947+(slope-7.055)*.463,slope),point(i,2.22,deck-.21),.18,.222);
+    beam(s,alloy,point(i,1.956,deck+.047),point(i,2.216,cap-.53),.081,.097);
+    checks(s,point(i,1.954,deck+.034),point(j,1.954,deck+.034),[4,6,6,4,8,4,10,4,8][i],.52);
+    const span=(r,y,color,a,b,size)=>{
+      const A=point(i,r,y),B=point(j,r,y);
+      const at=t=>A.map((q,k)=>q+t*(B[k]-q));
+      beam(s,color,at(a),at(b),.063,size);
+    };
+    span(2.12,cap-1.311,ink,0,1,.074);
+    if(detail){
+      span(2.004,deck+.762,rim,.081,.423,.046);
+      span(2.189,cap-.762,0x749fb9,.03,.96,.054);
+      span(2.089,deck+1.153,ink,.463,.522,1.061);
+    }
+    s.lit(()=>span(2.156,cap-1.176,0x65caff,.039,.965,.138));
+  }
+  // The two lamp compartments are separated by a dark service channel.
+  for(const k of [-1,1]){
+    const a=k<0?0x2587e8:0xc83248;
+    box(ink,x+k*.597,cap+.048,z+.624,1.149,.164,.542);
+    box(a,x+k*.59,cap+.146,z+.676,1.108,.132,.372);
+    s.lit(()=>box(k<0?0x3cbaff:0xff573c,x+k*.59,cap+.164,z+.871,1.066,.087,.041));
+  }
+  for(const [dx,top] of [[-.316,antenna],[.647,antenna-.928]]){
+    tube(ink,[x+dx,cap,z-.409],[x+dx,cap+.591,z-.409],.104,.083,8);
+    tube(iron,[x+dx,cap+.531,z-.409],[x+dx,top,z-.409],.054,.023,6);
+    box(amber,x+dx,top,z-.409,.084,.106,.083);
+  }
+  if(detail)for(let j=0;j<3;j++)box(alloy,x-.316,cap+.929+j*.364,z-.409,.613,.049,.052);
+}
+
+// A single folded bow window runs across the entrance, turning into
+// the sun screens on the two flanks. Each facet has a deep metal sill
+// and a reveal. No emblem, image map or new texture is needed.
+function publicBow(s,detail){
+  const {box,face}=s,cx=civic.origin[0],silver=0xe9ece3,lapis=0x123d88;
+  const tint=[0x24577f,0x226593,0x144684,0x123965,0x133e75,0x133b63,0x255478,0x214862];
+  const frame=i=>{
+    const t=i/4,w=t*t,h=Math.abs(t);
+    return {u:cx+3.286*t,z:38.686-1.239*w,top:6.881-1.197*w,low:3.644+1.195*Math.min(1,1.75*h)};
+  };
+  for(let i=-4;i<4;i++){
+    const a=frame(i),b=frame(i+1);
+    const p=(f,t,d=0)=>[f.u,f.low*(1-t)+f.top*t,f.z+d];
+    const strip=(color,t,v,d)=>face(color,p(a,t,d),p(b,t,d),p(b,v,d),p(a,v,d));
+    const span=(t,color,d,w,h)=>beam(s,color,p(a,t,d),p(b,t,d),w,h);
+    // Overhang, inset blue louvres and the shallow white crown.
+    face(lapis,[a.u,3.376,37.192],[b.u,3.376,37.192],p(b,0),p(a,0));
+    strip(tint[i+4],0,1,0);
+    strip(i>=-2&&i<2?0x1b5792:0x3880a6,.647,.923,.007);
+    strip(0x153658,.102,.238,.013);
+    beam(s,0x98bbc9,p(a,.04,.047),p(a,.942,.047),.061,.102);
+    span(0,lapis,.031,.254,.321);
+    span(.036,silver,.144,.118,.121);
+    span(.614,0x16324b,.047,.103,.047);
+    s.lit(()=>{
+      span(.137,0x6eceff,.181,.059,.068);
+      span(.818,0x3d97da,.162,.047,.051);
+    });
+    if(i>=-2&&i<2){
+      // A deep V girder carries the middle four glazing bays from the
+      // two jambs. Its bottom chord remains over the public doorway.
+      span(.044,0xdda458,.199,.123,.129);
+      span(.891,0xdda458,.111,.111,.12);
+      const f=i===-2?a:i===1?b:null;
+      if(f)beam(s,0xe9b763,p(f,.044,.189),p(f,.891,.111),.135,.138);
+    }else{
+      const edge=p(a,0,.04),next=p(b,0,.04);
+      edge[1]=next[1]=4.097;
+      checks(s,edge,next,4,.49);
+      // Turn the soffit back below the frieze, not through its tiles.
+      const lip=f=>[f.u,4.074,f.z-.025],foot=f=>[f.u,3.35,37.466];
+      face(0x162d51,lip(a),lip(b),[b.u,4.799,b.z],[a.u,4.799,a.z]);
+      face(0x163962,foot(a),foot(b),lip(b),lip(a));
+      if(i===-3||i===2){
+        const f=i===-3?b:a;
+        const flange=[foot(f),lip(f),[f.u,4.799,f.z],[f.u,4.71,37.402]];
+        face(0x10427b,...(i===-3?flange.reverse():flange));
+      }
+      beam(s,silver,edge,next,.113,.056);
+    }
+    if(detail){
+      span(.897,0x9ec1d2,.023,.049,.036);
+      const middle=t=>p(a,t,.024).map((v,k)=>(v+p(b,t,.024)[k])/2);
+      beam(s,0x113c56,middle(.184),middle(.966),.029,.037);
+    }
+    plate(s,[p(a,1,.173),p(b,1,.173),[b.u,b.top,35.23],[a.u,a.top,35.23]],
+          .241,0x5d839a,silver,0x935834);
+    face(0x285171,[a.u,a.top,35.231],[b.u,b.top,35.231],[b.u,3.923,35.231],[a.u,3.923,35.231]);
+    span(.933,lapis,.099,.123,.102);
+    // Conceal the roof plant from below, leave the existing service
+    // corridor clear behind the screen.
+    if(detail)beam(s,0xaac0c2,[a.u,a.top+.036,35.267],p(a,1,.137),.036,.074);
+  }
+  for(const side of [-1,1]){
+    const {u,z,top,low}=frame(4*side);
+    box(lapis,u,4.756,36.342,.119,1.855,2.298);
+    box(silver,u,5.321,36.331,.138,.131,2.374);
+    // The lower tip of each wing lands on the outside jamb, not in
+    // the public hall or in the strip used to turn the car.
+    const shoe=[cx+side*3.015,.397,37.392],elbow=[u,low-.184,z+.105];
+    beam(s,silver,shoe,elbow,.221,.253);
+    beam(s,lapis,[cx+side*2.867,.447,37.412],[u-side*.147,low-.225,z+.143],.09,.265);
+    beam(s,silver,elbow,[u,top-.076,z+.093],.144,.182);
+    for(let j=0;j<6;j++)box(j%2?0xd6a26c:0xaf7248,u+side*.074,4.488,35.434+j*.344,.093,1.128,.113,0,.242);
+  }
+  // Permanent chequered ceramic rainscreen separates patrol bay and
+  // public room. A small course also marks the unlettered entry soffit.
+  box(iron,cx,3.246,37.405,6.36,.688,.22);
+  checks(s,[cx-3.066,2.963,37.611],[cx+3.066,2.963,37.611],28,.443);
+  checks(s,[-44.74,2.802,37.203],[-41.424,2.802,37.203],12,.551);
+  checks(s,[-44.894,2.802,32.109],[-44.894,2.802,37.203],18,.551);
+  for(const side of [-1,1]){
+    const x=cx+side*3.37,end=[x,4.097,37.472],start=[x,4.097,35.244];
+    checks(s,...(side>0?[end,start]:[start,end]),8,.49);
+  }
+  for(let i=-3;i<=3;i++)box(i%2?0xd1c191:0x837e66,cx,.092,37.732+i*.114,1.593,.025,.087);
+}
 export function civicCrown(s,detail){
-  const {box,tube,group}=s;
-  const {x,z}=civic.lantern;
+  const {box}=s;
   const pine=0xb87947,linen=0xe1dcd0;
   // The annex holds the dispatch map on the right and uniform lockers
   // on the left. Daylight falls over the lockers only, clear of the map.
@@ -472,57 +646,8 @@ export function civicCrown(s,detail){
     for(const v of [29.192,30.772])box(pine,-41.394,1.327,v,.1,2.654,.101);
     box(blue,-41.501,2.74,29.981,.495,.161,1.906);
   }
-  box(blue,x,5.181,z,1.974,3.033,1.813);
-  box(0x123548,x-.56,5.314,z,.698,3.157,2.037);
-  for(let i=0;i<5;i++)box(i===0?pine:linen,x-.24+i*.271,5.321,z+.896,.134,3.23,.301,0,-.189);
-  tube(iron,[x,6.642,z],[x,6.947,z],1.803,1.821,8);
-  tube(sand,[x,6.924,z],[x,7.054,z],1.779,1.728,8);
-  tube(0x154766,[x,7.03,z],[x,8.376,z],1.245,1.564,8);
-  tube(iron,[x,8.33,z],[x,8.457,z],1.845,1.872,8);
-  tube(cream,[x,8.453,z],[x,8.646,z],1.874,1.869,8);
-  tube(0x295b78,[x,8.645,z],[x,8.923,z],1.799,.732,8);
-  tube(iron,[x,8.902,z],[x,10.806,z],.068,.034,6);
-  box(amber,x,10.816,z,.083,.119,.083);
-  for(let i=0;i<8;i++)group(x,0,z,(i+.5)*tau/8,()=>{
-    box(0x82b7cb,0,7.713,1.328,1.039,1.216,.052,.213);
-    box(i%2?0x246181:0x28516a,0,7.679,1.379,.984,1.096,.045,.213);
-    box(white,0,7.209,1.266,.965,.086,.119);
-    s.lit(()=>{
-      box(0x7ce0ff,0,7.31,1.432,.963,.071,.082,.213);
-      box(0xffdd86,0,8.267,1.545,1.116,.092,.066,.213);
-    });
-    s.pool(0x4776a8,0,7.856,1.563,.647,.611,true);
-    beam(s,linen,[-.469,7,1.153],[-.611,8.366,1.504],.069,.107);
-    if(detail){
-      box(blue,0,7.739,1.427,.041,1.173,.043,.213);
-      box(iron,0,7.486,1.613,1.396,.046,.048);
-      box(iron,-.63,7.27,1.614,.046,.462,.052);
-      box(0x8aa1aa,0,7.348,1.456,.054,.166,.346);
-    }
-  });
-  if(detail){
-    for(const a of [-1,1]){
-      box(iron,x+a*.219,9.468,z,.457,.043,.056);
-      box(cream,x+a*.421,9.452,z,.098,.694,.112);
-    }
-    box(blue,x+.767,5.418,z+.994,.147,3.096,.082);
-    for(const side of [-1,1]){
-      box(cream,x,5.217,z+side*.912,2.024,.105,.089);
-      if(side===1)for(let k=-2;k<=2;k++)box(pine,x+.98,5.268,z+k*.334,.139,2.94,.093,0,.314);
-    }
-    for(const h of [4.058,4.809,5.56,6.311])box(0x8cabad,x-1.014,h,z,.047,.045,1.796);
-  }
-  // A north-lit ridge above the information counter rises towards the
-  // street. Recessed reveals and paired ribs keep the glazing visible.
-  const left=-41.481,right=-34.874;
-  plate(s,[[left,3.895,38.299],[right,3.895,38.058],[right,3.895,37.14],[left,3.895,37.14]],.172,
-    0xd6d7cf,0xf4f2e6,0x895c3b);
-  box(0x284d5e,-38.173,3.396,37.462,6.33,.716,.121);
-  for(let i=0;i<13;i++){
-    const u=left+.291+.497*i;
-    beam(s,pine,[u,3.12,37.713],[u+.149,3.761,37.914],.082,.142);
-  }
-  beam(s,white,[left,3.725,38.222],[right,3.725,38.003],.044,.051);
+  watchRoom(s,detail);
+  publicBow(s,detail);
   // A timber return folds down the outside of the glazed end walls.
   for(const side of [-1,1]){
     const u=-38.17+3.266*side;
@@ -542,8 +667,6 @@ export function civicCrown(s,detail){
   s.lit(()=>{
     box(0xffd395,-38.174,2.558,38.009,6.451,.043,.071);
     box(0x9adfff,-43.126,2.651,37.197,3.144,.046,.035);
-    box(0xffcd68,x,10.816,z,.103,.137,.103);
-    for(let i=0;i<5;i++)box(0x58c4f9,x-.195+i*.269,5.435,z+1.065,.043,2.498,.061);
   });
   for(const a of [-1,1]){
     s.pool(0x846237,-38.17+a*1.671,.133,37.816,1.963,1.451);
@@ -551,7 +674,14 @@ export function civicCrown(s,detail){
   }
   s.pool(0x435975,-38.17,.137,37.515,1.434,1.702);
   // The light edge over the patrol car turns up into a narrow blue pier.
-  box(blue,-43.066,2.778,34.587,3.581,.16,5.067);
+  box(blue,-43.066,2.989,34.587,3.581,.498,5.067);
+  for(const v of servicePost.slice(2)){
+    box(blue,postX,1.372,v,.257,2.739,.288);
+    box(0xabbfc7,postX,.389,v,.304,.746,.319);
+  }
+  box(linen,-43.066,3.401,34.587,3.589,.158,5.223);
+  for(const k of [-1,1])beam(s,blue,[-43.066+k*1.528,3.358,37.113],
+    [-42.665+k*1.397,4.07,34.522],.225,.168);
   box(cream,-43.041,2.688,37.141,3.404,.094,.087);
   box(blue,-41.495,3.289,34.377,.169,1.201,5.293);
   box(linen,-41.578,3.811,34.423,.214,.188,5.398);
@@ -578,7 +708,7 @@ export const civicSilhouette=profile(s=>{
     s.pane(-38.17+a*2.026,1.548,37.22,2.094,2.236);
     box(iron,-38.17+a*2.016,1.521,37.267,.078,2.221,.093);
   }
-  box(blue,-38.17,2.902,37.596,6.62,.562,1.353);
+  box(blue,-38.17,2.767,37.394,6.62,.292,1.464);
   box(white,-38.17,2.634,37.666,6.52,.041,1.293);
   box(cream,-38.836,.629,34.701,2.982,1.239,.922);
   box(blue,-38.836,.427,35.212,2.928,.603,.164);
@@ -595,7 +725,7 @@ export const civicSilhouette=profile(s=>{
   box(cream,-42.96,.811,34.566,1.62,.406,3.58);
   box(0x315769,-42.96,1.128,34.5,1.496,.628,1.87);
   box(white,-42.96,1.452,34.337,1.526,.086,1.744);
-  box(blue,-42.96,1.562,34.477,1.017,.116,.349);
+  for(const k of [-1,1])box(k<0?0x2474e6:0xd71e36,-43.11+k*.267,1.626,34.477,.492,.162,.349);
   civicCrown(s,false);
 });
 

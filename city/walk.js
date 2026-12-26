@@ -178,8 +178,16 @@ function fireCrossing(place){
   if(place.flying||place.room||place.elevation)return false;
   const street=fire.parent;
   if(!street.road.some(r=>street.within(place.x,place.z,r,.85)))return false;
-  return fire.local(place.x,place.z)[0]>fire.approach[1]-1&&
-    mall.local(place.x,place.z)[0]<mall.approach[0]+1;
+  const [x]=fire.local(place.x,place.z);
+  // At either end the previous block can still be resident while the
+  // new one is building. Do not snap back to the plaza lens for a frame.
+  // Keep the handover between the two entrances. A fixed one-metre
+  // margin is shorter than the loader's retention distance on a diagonal.
+  if(x<fire.entrances['fire-station'][0]){
+    const [u,v]=civic.local(place.x,place.z);
+    if(u>civic.entrances['police-station'][0]&&v<=civic.approach[3])return 'civic';
+  }
+  return x>fire.approach[1]-1&&mall.local(place.x,place.z)[0]<mall.approach[0]+1&&'mall';
 }
 function streetLens(place,aspect,base){
   const f=fire.locate(place);

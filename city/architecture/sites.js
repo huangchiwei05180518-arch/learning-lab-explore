@@ -116,7 +116,7 @@ export const frontage=defineSite({
 
 // Shared centres for the skyline and flight clearance. Moving either
 // feature within its plot moves the cap for the camera as well.
-const lantern={x:-40.638,z:33.38},well={x:-12.512,z:34.941,r:3.036};
+const lantern={x:-42.334,z:32.813,deck:10.17,cap:13.16,antenna:15.58},well={x:-12.512,z:34.941,r:3.036};
 const cap=({x,z},r,y)=>[x-r,x+r,z-r,z+r,y];
 // Geometry and view-culling use the very same rear openings.
 export const fireLight=[-27.44,2.35,29.16,-20.615,3.15,29.36];
@@ -172,14 +172,16 @@ export const mall=defineSite({
 
 export const civic=defineSite({
   id:'civic',parent:frontage,origin:[-38.17,34.5],position:[-38.17,34.5],heading:0,scale:1,
-  footprint:[-44.67,-34.97,28.36,37.35],approach:[-44.676,-34.468,28.36,43.275],
+  // A single seam keeps the guide and thumb pad in place between doors.
+  footprint:[-44.67,-34.97,28.36,37.35],approach:[-44.676,fire.approach[0],28.36,43.275],
   hall:[-38.17,6.4,5.7,0x32649b],enclosure:[-41.13,-35.21,28.60,37.11],
   entrances:{'police-station':[-38.17,42.886,0,.243]},
   openings:[[-41.38,0,36.95,-34.94,3.43,37.792],[-41.61,0,29.15,-40.97,3,30.85],
     [-41.61,.86,31.62,-40.97,3.1,37.44],[-35.29,.86,31.62,-34.77,3.1,37.44],
     civicLight],
-  eaves:[-44.904,-34.781,28.211,38.304],roof:5.148,
-  lantern,roofs:[cap(lantern,2.238,11.116),[-45,-41.72,31.128,38,3.29]]
+  eaves:[-44.904,-34.781,28.211,38.988],roof:5.148,
+  lantern,roofs:[cap(lantern,.98,lantern.antenna+.21),cap(lantern,2.499,lantern.cap+.27),
+    [-41.69,-34.635,34.99,39.116,7.57],[-45,-41.56,31.112,37.95,4.97]]
 });
 // A viewpoint on the existing clothing-shop route, with its own terrain
 // and two stalls. No second learning record or standalone scene.

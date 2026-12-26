@@ -39,7 +39,7 @@ def level(v):
     assert abs(pose(p)['pitch']-.067)<.05
 
 
-def segment(v,name,axis,goal,yaw,reverse=False):
+def segment(v,name,axis,goal,yaw,reverse=False,crossing=-18):
     p=v.page
     p.evaluate('leg=>window.sampleLeg=leg',name)
     face(p,yaw)
@@ -72,7 +72,7 @@ def segment(v,name,axis,goal,yaw,reverse=False):
         assert not current['room'] and abs(remainder(current['yaw']-before['yaw'],2*pi))<.015
         assert current['pitch']==before['pitch'] and current['elevation']==0
         points.append(current)
-        if axis=='x' and (current['x']+18)*(before['x']+18)<=0:
+        if axis=='x' and (current['x']-crossing)*(before['x']-crossing)<=0:
             sample(v,name+'-crossing')
         if axis=='z' and (current['z']-37.54)*(before['z']-37.54)<=0:
             sample(v,name+'-sill')

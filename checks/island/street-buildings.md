@@ -5,7 +5,7 @@
 | 島上入口 | 設計參照與轉化 | 從哪裡觀察 |
 | --- | --- | --- |
 | [消防局](../../knowledge-city.html?place=fire-station) | [Zaha Hadid Architects 的 Vitra Fire Station](https://www.zha.com/projects/architecture/vitra-fire-station) 和 [Vitra 園區說明](https://www.vitra.com/en-us/campus/architecture/architecture-fire-station) 描述線性、分層的牆與準備出動的姿態。島上把傾斜的牆、長車庫開口與地面引線轉成兩片反向挑簷、三道可開的捲門和輪跡。三層訓練露台、晾帶塔和斜向救援梯取自島上的消防訓練需求。 | 從對街同時辨認三車庫與行人入口。跟著「進消防局看接報」到裝備、水箱車、供水接頭、捲門。門柱內側有控制盒，可關門再開，繼續走上街。 |
-| [警察局](../../knowledge-city.html?place=police-station) | [Nordic Office of Architecture 的挪威國家警察應變中心](https://nordicarch.com/projects/national-police-emergency-response-unit) 在安全與開放之間安排人員、車輛和勤務動線。島上採用街道可看進去的洽公廳、側邊派車區與木構雨簷。八角通訊塔是島上的辨識設計。 | 從街口觀察門廳和車道如何分流。走進去取號、登記失物、操作路口模型、預覽派勤。塔頂是無人天線設備。 |
+| [警察局](../../knowledge-city.html?place=police-station) | [Nordic 的挪威國家警察應變中心](https://nordicarch.com/projects/national-police-emergency-response-unit)兼顧開放與快速出勤。[AHMM 的新蘇格蘭場](https://www.ahmm.co.uk/projects/office/refurbishment/new-scotland-yard/)用接街的玻璃接待空間、條紋入口及夜間透藍光的頂樓亭閣傳達全天服務。島上將這些做法放進分開的洽公入口和派車側門。 | 由西看服務車道與收分塔柱，從消防局回看接待廳的盾形玻璃和藍白轉角。 |
 | [購物中心](../../knowledge-city.html?place=shopping-centre) | [義大利國家旅遊網介紹的米蘭艾曼紐二世迴廊](https://www.italia.it/en/lombardy/milan/vittorio-emanuele-ii-gallery) 用拱廊連通街道，在交會處設穹頂。島上以放射肋玻璃穹頂標出中庭，兩側的拱頂沿通道延伸，書店櫥窗轉向十字路口。 | 從中庭看吊環上方的天窗，掃書、搭電梯上二樓，再沿共用迴廊到放映室。另可從[影城](../../knowledge-city.html?place=cinema)走到售票及爆米花機，或從[服飾店](../../knowledge-city.html?place=clothing-shop)到裁縫與咖啡設備。影廳保留封閉屋頂。 |
 
 ## 看輪廓與光線
@@ -20,6 +20,13 @@
 - 以「收起建築標示」檢查街景時，車頭字樣和從街上看得到的室內文字也會一起收起。走進室內，櫃台與設備標示恢復。平常參觀不受影響。跨出消防局到購物中心的導覽交界仍保留原高度的提示列，避免前進鍵跟著移位。
 - `street_view.py` 的 `left`、`tip` 是兩側定點。使用同寬度、同一組位置、朝向和俯仰角重拍。`arrival` 用來看入口，包含本批為涵蓋三車道而放寬的視角。附設定畫面、街景、收起標示後的畫面及直接由場景畫布取得的 PNG。畫布不含地名或小地圖。靜態圖與模型不能證明可走，移動另外以 `fire_walk.py` 從廣場進站，徒步穿門往返，再操作設備。
 - `frame_samples.py` 在 Chromium 以最多每秒 8 幀抽取實際畫布，縮到 32 × 18，記錄路段、毫秒、最高與平均亮度。若某幀最高亮度不超過 26／255 就中止，另外檢查定位、每步位移、方向、畫面截圖和模組釋放順序。只涵蓋走過的路段與採到的影格。
+
+## 警察局的接待廳、側門與通訊塔
+
+- 沿用 `police-station` 及 9.70 × 8.99 公尺地塊。將塔心移到派車棚和後勤室上方，地面保留車身、乘坐點和人行通道。塔頂含天線約 15.63 公尺。翼柱、折角窗、琺瑯格紋和塔形為島上原創。守望層與頂棚是外觀，沒有提供登塔或屋頂降落。
+- 遠近模型沿用相同塔頂、弧面玻璃、格紋、出勤棚柱與前門。升空碰撞由 `sites.js` 同一塔心與高度計算。門、玻璃和取號機不挪位，車棚柱心取自 `civic-plan.js` 的碰撞資料。警消交界用同一座標，讓方向鍵不會在約 11 公分的窄縫忽然移位。
+- 用 `forecourt`、`patrol`、`watch` 在兩端和正面同角度比對。收起建築標示時也隱藏車身文字和從戶外透過玻璃看得到的操作牌。走進市民資訊廳可讀到設備資訊。固定視角只用於對照，不算步行。
+- `civic_walk.py` 從地圖到警察局前，一路走過市民資訊廳與防災教育室再折返，測窗邊視差與阻擋。沿原本 16 站通過派勤桌與後勤側門，操作服務車燈，從正門回街再回廣場。只記錄前三段出入和跨街區的畫布抽幀，後續設備另留照片與讀值。資產峰值包含建置暫存，手機硬體及整個瀏覽器記憶體仍需分開實測。
 
 ## 接手與測試
 
@@ -37,6 +44,8 @@ node checks/island/ownership.mjs
 python checks/island/arcade.py --width 390 --out /tmp/fronts
 python checks/island/arcade.py --width 320 --brief --out /tmp/fronts
 python checks/island/arcade.py --width 1440 --brief --out /tmp/fronts
+python checks/island/civic_walk.py --width 390 1280 --out /tmp/civic-walk
+python checks/island/street_view.py --width 390 --out /tmp/civic-views forecourt patrol watch
 python checks/island/fire_walk.py --width 390 1280 --out /tmp/fire
 python checks/island/street_view.py --width 390 --out /tmp/facades left arrival tip
 python checks/island/street_view.py --width 1280 --out /tmp/facades --restore left arrival tip tower

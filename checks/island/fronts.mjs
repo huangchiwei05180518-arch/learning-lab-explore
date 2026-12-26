@@ -93,6 +93,12 @@ for(const id of ['fire','civic','mall']){
     for(const [limit,r] of problems)console.log('exceeds',limit,r.map(n=>+n.toFixed(3)));
     if(problems.size)process.exitCode=1;
     assert.ok(count>0);
+    if(id==='civic'){
+      assert.equal(site.approach[1],blocks.find(b=>b.id==='fire').site.approach[0]);
+      assert.ok(top>site.lantern.antenna,'aerial visible above the room');
+      if(!high)distantTop=top;
+      else assert.ok(Math.abs(top-distantTop)<.02,'watch room moved at handover');
+    }
     if(id==='fire'){
       assert.ok(top>site.tower.head+1,'the drying tower must be visible from both sides of the seam');
       if(!high)distantTop=top;

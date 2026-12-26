@@ -501,7 +501,8 @@ function showState(next){
   const crossing=next.fireCrossing&&!guided&&!cameraMode&&!expansion.active;
   const cue=path?path.label:entryPrompt||(next.door?'你在'+rooms[next.door].name+'門外，身後是中央廣場。':'')||wayNote||entrance||(guided?(next.roomUnavailable?'可以先按「觀察」閱讀，或重試載入室內。':
     waiting?'正在準備導覽，載入後可以跟著走。':next.guiding?'沿著走道前進，隨時可以停下來。':
-    touchGuide?'按「下一步」跟著走，也能用箭頭自由探索。':'按 F 跟著走，也能用方向鍵自由探索。'):crossing?'沿街可走到消防局或購物中心。':'');
+    touchGuide?'按「下一步」跟著走，也能用箭頭自由探索。':'按 F 跟著走，也能用方向鍵自由探索。'):
+    crossing?(next.fireCrossing==='civic'?'沿街可走到警察局或消防局。':'沿街可走到消防局或購物中心。'):'');
   campusWay.classList.toggle('guided',!!(guided||learned||crossing));
   campusWay.classList.toggle('arrived',!!learned);
   // Give the station, gate and museum a visible next action alongside

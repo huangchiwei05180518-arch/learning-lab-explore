@@ -99,7 +99,6 @@ function forecourt(s){
   box(0x9ea59e,-42.977,.038,34.717,3.429,.113,5.731);
   for(const x of [-44.227,-41.74])box(0xffe6af,x,.101,35.026,.046,.011,4.914);
   for(const z of servicePost.slice(2)){
-    tube(marine,[postX,.051,z],[postX,2.578,z],.07);
     tube(marine,[postX,1.796,z],[postX+1.159,2.559,z],.048);
   }
   soft(marine,-42.969,2.66,34.536,3.541,.182,4.93,.091);
@@ -269,6 +268,9 @@ export function* build(list){
   list.push(anchors);
   yield;
   const rig=civicCar();
+  rig.root.traverse(m=>{
+    if(m.userData.architecture==='signs')m.userData.streetSign=true;
+  });
   Object.assign(rig.beacon.userData,{channel:'communityLight',active:true});
   list.push(rig.root);
 }
