@@ -7,6 +7,9 @@ function read(){
 }
 const marks=read(),observed=new Set();
 export const learned=id=>marks.has(id);
+// The existing Set retains the order of first completion, including in
+// private browsing. Return a copy so the passport cannot write stamps.
+export const newestMarks=()=>[...marks].reverse();
 export function complete(id,correct){
   // A live counter may repaint after the same measurement many times.
   if(correct!=null||!observed.has(id)){

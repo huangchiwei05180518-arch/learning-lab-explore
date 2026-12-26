@@ -2,7 +2,7 @@ import {diagrams} from '../diagram-entry.js?v=1';
 import {firstGoals,ground,orbit} from './passport-targets.js';
 import {actions,stops} from './first-route.js?v=island-streets-1';
 import {challenges} from './challenge-labels.js?v=1';
-import {learned} from './learning-record.js';
+import {learned,newestMarks} from './learning-record.js';
 import {recommend} from './review-clock.js';
 import {errands} from './errands.js';
 import {plazaStart,doors,outsideDoor} from './places.js?v=island-streets-1';
@@ -14,6 +14,8 @@ import {deckPath,deckPlan} from './flight/deck-route.js';
 // Never import an exhibit, flight geometry or the search index to show stamps.
 const regions=['新手路線','太空中心','太空站'];
 const symbols={
+  badge:'M22 2L39 9V22Q39 34 22 42Q5 34 5 22V9ZM22 10L19 17L11 18L17 24L16 32L22 28L29 32L27 24L33 18L25 17Z',
+  shoe:'M8 13L17 4L21 12L27 17L24 20L26 22L29 19L33 22L30 25L32 27L35 24Q43 26 41 32H21L11 24ZM3 17L7 15L10 26L21 34H41Q41 38 37 38H20L4 27ZM2 32H11V35H2Z',
   slits:'M7 4H11V13H7ZM7 18H11V26H7ZM7 31H11V40H7ZM16 4H21V13H16ZM16 18H21V26H16ZM16 31H21V40H16ZM27 16a3 3 0 1 0 .1 0M36 10a3 3 0 1 0 .1 0M33 25a4 4 0 1 0 .1 0',
   loop:'M3 23C4 8 15 8 22 17C33 5 42 13 41 24Q39 42 22 29Q8 41 3 23ZM10 22Q13 29 18 22Q12 15 10 22ZM26 22Q33 29 34 22Q31 15 26 22Z',
   lamp:'M15 30C14 25 8 23 8 16A14 14 0 1 1 36 16C36 23 30 25 29 30ZM15 33H29V37H15ZM18 39H26V42H18Z',
@@ -107,6 +109,37 @@ function choose(row,{visitPlace,engine,afterLanding,expansion,state},station){
   });
 }
 
+// Returning from a stamp only goes as far as the equipment. If we are
+// already there, keep the view, focus the control and wait for a new action.
+const gear={
+  'sport-carve':'#ride-board[data-at-track]', 'sport-vault':'#play-vault',
+  'sport-cycle':'#ride-cycle[data-at-rack]', 'sport-rally':'#play-court[data-at-table]',
+  'sport-shot':'#play-hoop[data-at-hoop]', 'sport-fence':'#play-fence[data-at-piste]'
+};
+function challengeDesk(place){
+  if(place==='fire-station')return [0,'studyIntake'];
+  if(place==='police-station')return [5,'studyTraffic'];
+  if(place==='spaceport')return [portStops.length-2,'studyFlight'];
+}
+function revisit(goal,options){
+  const {state:s,expansion}=options;
+  expansion.closeMenu();
+  options.fitWalk?.();
+  const equipment=challengeDesk(goal.place)?.[1];
+  const selector=gear[goal.id]||(equipment&&'#building-use[data-equipment="'+equipment+'"]');
+  const control=selector&&document.querySelector(selector);
+  if(control&&!control.hidden&&control.getClientRects().length){
+    control.focus({preventScroll:true});
+    return;
+  }
+  // Use the normal walking route when standing at the relevant entrance.
+  const indoor=goal.place==='sports'&&!['sport-carve','sport-vault'].includes(goal.id);
+  const walk=goal.place==='sports'?s.sports==='入口外'||(indoor&&s.sports==='1F · 大廳'):
+    goal.place==='passenger-pier'?s.cycle==='pier':s.district===goal.place;
+  if(!walk||s.inspection||s.flying||s.roomUnavailable)options.visitPlace(goal.place,true);
+  followGoal(goal.id,options);
+}
+
 // Preserve the normal boarding sequence for orbital goals. The station
 // guide takes over after docking. A URL can never grant a measurement.
 export function followGoal(id,options){
@@ -129,8 +162,9 @@ export function followGoal(id,options){
       });
       return;
     }
-    const [stop,equipment]=task.place==='fire-station'?[0,'studyIntake']:
-      task.place==='police-station'?[5,'studyTraffic']:[portStops.length-2,'studyFlight'];
+    const desk=challengeDesk(task.place);
+    if(!desk)return;
+    const [stop,equipment]=desk;
     options.afterLanding(s=>{
       if(s.district!==task.place||s.guiding||s.arriving||s.roomUnavailable||!options.engine)return;
       options.expansion.closeMenu();
@@ -191,16 +225,27 @@ export function openPassport(options,fromTicket=false){
   dialog.setAttribute('aria-labelledby','passport-title');
   dialog.innerHTML=`<style>${css}</style>
     <header><div><small>知識島嶼　／　${station?'站內':'探索'}</small><h2 id="passport-title">學習護照</h2></div>
+    <button type="button" class="pp-book" aria-controls="passport-list" hidden>印章</button>
     <button type="button" class="pp-close" autofocus>關閉</button></header>
     <div class="pp-tabs" role="group" aria-label="篩選學習目標">
       <button type="button">現在去得到</button><button type="button">分區</button><button type="button">想學清單</button><button type="button" data-pp-diagrams>圖解</button><button type="button" data-pp-discover>發現</button>
     </div>
     <div class="pp-regions" role="group" aria-label="選擇區域" hidden></div>
     <div class="pp-lead"><p class="pp-note" role="status"></p><button class="pp-invite" type="button" hidden></button></div>
-    <div class="pp-list"></div>
+    <div class="pp-list" id="passport-list"></div>
     <footer>剪影代表還沒完成。記號、收藏和複習進度只存於此瀏覽器。</footer>`;
   const q=s=>dialog.querySelector(s);
   const tabs=[...dialog.querySelectorAll('.pp-tabs button')],box=q('.pp-list');
+  const book=q('.pp-book');
+  const earned=challenges.filter(g=>learned(g.id));
+  book.hidden=!earned.length;
+  book.textContent='印章 '+earned.length;
+  let previousTab;
+  book.onclick=()=>{
+    if(tab===6)tab=previousTab;
+    else{previousTab=tab;tab=6;}
+    render();
+  };
   let tab=fromTicket?5:0,area=station?2:state.district==='spaceport'?1:0;
   function make(parent,text,fn){
     const button=document.createElement('button');
@@ -274,8 +319,52 @@ export function openPassport(options,fromTicket=false){
     }
     make(card,'回護照清單',()=>{tab=0;render();invite.focus();}).className='pp-back';
   }
+  function showStamps(){
+    const away=station||transit||state.arriving||state.guiding||!engine;
+    q('footer').hidden=false;
+    q('.pp-note').textContent=station?'回島後就能再去各個場地。':
+      transit||state.arriving||state.guiding?'抵達後再選回場地。':
+      !engine?'進入立體場景後就能回場地。':'最新取得的印章排在前面。';
+    const stamps=new Map(earned.map(goal=>[goal.id,goal]));
+    for(const id of newestMarks()){
+      const goal=stamps.get(id);
+      if(!goal)continue;
+      const row=document.createElement('div');
+      row.className='pp-receipt';
+      const ink=goal.place==='spaceport'?symbols.rocket:goal.place==='fire-station'?symbols.flame:
+        goal.place==='police-station'?symbols.badge:symbols.shoe;
+      row.innerHTML='<svg viewBox="0 0 44 44" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="'+ink+'"/></svg>';
+      const details=document.createElement('div');
+      const title=document.createElement('strong'),source=document.createElement('small');
+      title.dataset.seal=id;
+      const kind=document.createElement('span');
+      kind.textContent='✓ '+goal.zone+' · ';
+      const name=document.createElement('b');
+      name.textContent=goal.name;
+      title.append(kind,name);
+      source.textContent=goal.source;
+      details.append(title,source);
+      row.append(details);
+      if(!away){
+        const go=make(row,goal.place==='spaceport'?'去登艙':'回場地',()=>{
+          dialog.close();
+          revisit(goal,options);
+        });
+        go.className='pp-go';
+        go.dataset.return=id;
+        go.setAttribute('aria-label',go.textContent+'，'+goal.source+'，'+goal.name);
+      }
+      if(goal.place==='spaceport'){
+        const route=document.createElement('p');
+        route.textContent=goal.instruction;
+        row.append(route);
+      }
+      box.append(row);
+    }
+  }
   function render(){
     leavePage();
+    book.setAttribute('aria-pressed',String(tab===6));
     tabs.forEach((el,i)=>el.setAttribute('aria-pressed',String(tab===i)));
     if(tab===1)zones.forEach((el,i)=>{
       const all=concepts.filter(g=>g.area===i);
@@ -298,6 +387,7 @@ export function openPassport(options,fromTicket=false){
     box.replaceChildren();box.scrollTop=0;
     if(tab===5)return showErrand();
     if(tab===4)return discover();
+    if(tab===6)return showStamps();
     if(tab===3){
       const entries=diagrams();
       q('.pp-note').textContent=entries.length?'在原地開啟圖解，關閉後回到這份清單。':'圖解目錄暫時未載入。';
@@ -314,7 +404,6 @@ export function openPassport(options,fromTicket=false){
     }
     q('footer').hidden=false;
     function addSeals(){
-      const earned=challenges.filter(g=>learned(g.id));
       if(earned.length){
         const seals=document.createElement('details');
         seals.className='pp-seals';seals.open=true;
@@ -451,7 +540,23 @@ const css=`
 .island-passport .pp-tabs button{flex:1 1 auto}
 .island-passport .pp-seals{background:#f4edd7;padding:9px 12px;border-radius:12px;margin-bottom:8px}
 .island-passport .pp-seals summary{font-weight:700;color:#675024;cursor:pointer}
-.island-passport [data-seal]{display:inline-block;border:1px solid #956a33;border-radius:7px;color:#744b17;padding:4px 7px;margin:6px 6px 0 0;font:700 13px/1.4 system-ui}
+.island-passport .pp-seals [data-seal]{display:inline-block;border:1px solid #956a33;border-radius:7px;color:#744b17;padding:4px 7px;margin:6px 6px 0 0;font:700 13px/1.4 system-ui}
+.island-passport .pp-book{margin-left:auto;color:#ffe4a1;border-color:#ddc384;background:transparent}
+.island-passport .pp-book[aria-pressed=true]{color:#473212;background:#ffe4a1}
+.island-passport .pp-receipt{
+  display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:9px;padding:14px 10px;
+  margin-bottom:9px;background:#fffae9;border:1px solid #d9c69d;border-radius:12px
+}
+.island-passport .pp-receipt svg{
+  color:#914819;width:clamp(34px,12vw,50px);padding:5px;border:3px double;border-radius:50%;
+  outline:1px dashed;outline-offset:2px;transform:rotate(-12deg);margin-inline:3px
+}
+.island-passport .pp-receipt strong{font-size:16px;color:#6b350e;text-wrap:balance}
+.island-passport .pp-receipt strong span{font-size:13px;color:#804619}
+.island-passport .pp-receipt b{white-space:nowrap}
+.island-passport .pp-receipt p{grid-column:1/-1;padding-top:8px;margin:0;border-top:1px dashed #cabc90;font-size:13px}
+.island-passport .pp-receipt small{display:block;color:#495e56;margin-top:3px;font-size:13px}
+.island-passport .pp-receipt button{flex:none}
 .island-passport .pp-list h3{margin:8px 0;color:#37615c;font:700 .92rem system-ui}
 .island-passport .pp-list [data-diagram]{
   display:flex;align-items:center;justify-content:space-between;gap:.5rem;width:100%;

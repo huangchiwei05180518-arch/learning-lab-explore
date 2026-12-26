@@ -164,7 +164,7 @@ function optional(load,file){
 const plannerModule=optional(()=>import('./itinerary.js?v=island-overlook-1'),'./itinerary.js');
 const passportModule=optional(()=>import('./passport.js'),'./passport.js');
 function passportOptions(){
-  return {engine,expansion,visitPlace,state,approachCourt,approachSkate,approachCycle,afterLanding(fn){
+  return {engine,expansion,visitPlace,fitWalk,state,approachCourt,approachSkate,approachCycle,afterLanding(fn){
     if(state.arriving)whenReady=fn;
     else fn(state);
   }};
