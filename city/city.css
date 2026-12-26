@@ -62,6 +62,10 @@ body:has(#exhibit[open]){overflow:hidden}
 .dialog-head p{font-size:.76rem;color:var(--mute)}.dialog-head h2{font-size:1.35rem}.dialog-head button{min-height:40px;white-space:nowrap}
 .dialog-body{padding:clamp(14px,3vw,25px)}.dialog-body>p,.dialog-body details p{margin:8px 0 14px}
 .dialog-body details summary{cursor:pointer;font-weight:700;padding:8px 0}
+.dialog-body .ask-exhibit{margin:8px 0;border-top:1px solid #b3c9be;border-bottom:1px solid #b3c9be;padding:2px 0}
+.dialog-body .ask-exhibit>summary{min-height:44px;color:#145951;padding:10px 4px;line-height:1.45}
+.ask-exhibit [role=status] button{min-height:44px}
+.slit-note+.ask-exhibit{margin:0 12px 12px}
 .dialog-body .ql-panel{color-scheme:dark;color:var(--ql-ink);font:16px/1.6 system-ui;background:#142532}
 .dialog-body .ql-panel-head,.dialog-body .ql-lab-next{display:none}
 .ribbon-stage{position:relative;width:min(100%,550px);aspect-ratio:4/3;margin:auto;border-radius:9px;overflow:hidden;background:#d1dfd4}

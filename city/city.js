@@ -330,6 +330,29 @@ $('city-scene').addEventListener('keydown',event=>{
 function setText(node,text){if(node.textContent!==text)node.textContent=text;}
 let entry='walk';
 const returnToEntry=$('return-to-entry');
+const loadQuestions=optional(()=>import('./exhibit-questions.js'),'./exhibit-questions.js');
+function askExhibit(key,verify){
+  const root=append('details');
+  root.className='ask-exhibit';
+  append('summary','問問展品 · 3 個問題',root);
+  const status=append('div','讀取問題中…',root);
+  status.setAttribute('role','status');
+  async function load(){
+    try{
+      const {mount}=await loadQuestions();
+      if(root.isConnected&&dialog.open)mount(root,key,verify);
+    }catch{
+      if(!root.isConnected||!dialog.open)return;
+      status.textContent='問題暫時載不到，仍可操作展品。';
+      append('button','重試問題',status).onclick=load;
+    }
+  }
+  root.ontoggle=()=>{
+    if(!root.open)return;
+    root.ontoggle=null;
+    load();
+  };
+}
 const pressMore=document.createElement('button');
 pressMore.id='press-more';
 pressMore.type='button';
@@ -342,6 +365,10 @@ pressMore.addEventListener('click',()=>{
   showDialog('resource','橋仔頭糖廠｜甘蔗怎麼出汁',pressMore,'博物館・製糖工藝廳');
   append('p',status.status);
   for(const [name,reading] of [['蔗汁',status.juice],['蔗渣',status.fiber]])append('p',name+'　'+reading);
+  askExhibit('qiaotou-sugar-press',()=>{
+    opener=$('building-use');
+    dialog.close();
+  });
   const info=append('section','製程說明載入中…');
   info.className='press-note';
   info.setAttribute('aria-live','polite');
@@ -390,6 +417,10 @@ async function showLabNote(trigger){
       sheet.mount(holder,labSession,notebook,{
         record:engine.recordSlits,wall:trigger===wallNote,detector:cameraMode==='detector',
         apply:key=>{dialog.close();if(engine)selectMode(key);}
+      });
+      askExhibit('city-double-slit',plate=>{
+        holder.querySelector('[data-plate="'+plate+'"]').click();
+        return holder.querySelector('[data-apply]');
       });
     }catch{
       noteRetries++;
@@ -824,6 +855,11 @@ function museumDisplay(){
   }).catch(()=>{
     if(dialog.open&&activeExhibit==='museum'&&figure.isConnected)unavailable();
   });
+  askExhibit('city-museum-ribbon',()=>{
+    if(clearRibbonTrace)return button;
+    details.open=true;
+    return details.firstElementChild;
+  });
   const details=append('details');append('summary','看作品解說',details);
   details.append(document.querySelector('#ribbon-guide>p').cloneNode(true));
   append('p','《迴帶》是本站為這座展廳設計的數位雕塑習作。',details);
@@ -1040,6 +1076,13 @@ function showShadow(trigger){
   dialog.classList.add('city-shadow-dialog');
   const host=tmpl.content.firstElementChild.cloneNode(true);
   body.append(host);
+  askExhibit('city-museum-shadow',()=>{
+    const slider=host.querySelector('#city-shadow-distance');
+    if(slider?.getClientRects().length)return slider;
+    const example=host.querySelector('#city-shadow-static');
+    example.tabIndex=-1;
+    return example;
+  });
   appendExperimentSearch('city-museum-shadow','皮影');
   showState(state);
   // A finished import must never render into a later-opened exhibit.
