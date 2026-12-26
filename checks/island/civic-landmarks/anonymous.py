@@ -1,0 +1,88 @@
+"""Capture the actual island canvas without names. A separate page from all acceptance walks."""
+import argparse
+import json
+from pathlib import Path
+import shutil
+import sys
+
+ap = argparse.ArgumentParser(description=__doc__)
+ap.add_argument('--tree',type=Path,default=Path(__file__).resolve().parents[3])
+ap.add_argument('--out',type=Path,required=True)
+ap.add_argument('--areas',nargs='+',default=['clinic','school','library','air','port'])
+ap.add_argument('--width',nargs='+',type=int,default=[1280])
+ap.add_argument('--entry-only',action='store_true')
+opt = ap.parse_args()
+sys.path.insert(0,str(opt.tree.resolve()/'checks/island'))
+from browser import STREETS, new_page, settle, pose, server, sync_playwright
+from campus import press
+from window_route import enter,next_stop
+
+# Suppress text painted on the remaining non-sign canvases (e.g. outdoor shelves).
+NO_TYPE = """{
+  window.maskedText=0;
+  for(const key of ['fillText','strokeText']){
+    CanvasRenderingContext2D.prototype[key]=function(){window.maskedText++};
+  }
+}"""
+# Change only sign mesh visibility in this temporary comparison tab. No geometry
+# substitution, sign artwork, camera assignment, asset interception or retouching.
+MASK = """async()=>{
+  const {Mesh}=await import('three'), original=Mesh.prototype.updateMatrixWorld;
+  const masked=new WeakSet();
+  window.maskedCount=0;
+  Mesh.prototype.updateMatrixWorld=function(...args){
+    if(this.userData.architecture==='signs'){
+      this.layers.set(30);
+      if(!masked.has(this)){masked.add(this);maskedCount++}
+    }
+    return original.apply(this,args);
+  }
+}"""
+VIEWS={'clinic':[0,1,2,6],'school':[0,1,2,3],'library':[0,1,2,4],
+       'air':[0,2,3,4,7,10],'port':[0,1,2,5,8]}
+
+def pictures(b,url,w,area):
+    dest = opt.out/area/str(w)
+    dest.mkdir(exist_ok=True,parents=True)
+    errors=[]
+    p=new_page(b,url,w,errors,2 if w<600 else 1,NO_TYPE,height={1280:900,320:568,390:844}[w])
+    p.set_default_timeout(125000)
+    press(p,'.island-tools [data-display]')
+    p.locator('input[name=shape]').check()
+    press(p,'.island-display button')
+    press(p,'#scene-fullscreen')
+    p.locator('#scene-fullscreen[aria-pressed=true]').wait_for()
+    p.evaluate(MASK)
+    enter(p,STREETS[area],area)
+    p.wait_for_function("!document.querySelector('#viewer[data-glide]')")
+    rows=[]
+    for n in range(1 if opt.entry_only else max(VIEWS[area])+1):
+        if n:
+            next_stop(p,STREETS[area],n,timeout=135000)
+        if n not in VIEWS[area]:
+            continue
+        p.locator('#street-load').wait_for(state='hidden')
+        settle(p)
+        info = p.evaluate("""async()=>({
+          hidden:(await import('./city/display.js')).hideStreetSigns,
+          signMeshes:maskedCount,textCalls:maskedText
+        })""")
+        assert info['hidden'] and info['signMeshes'] and info['textCalls'], info
+        # visibility keeps the public fullscreen dimensions unchanged.
+        style=p.add_style_tag(content='body *{visibility:hidden!important} #world{visibility:visible!important;outline:none!important}')
+        settle(p)
+        box=p.locator('#world').bounding_box()
+        name=f'view-{n:02}.png'
+        p.screenshot(path=dest/name,clip=box,scale='css')
+        style.evaluate('s=>s.remove()')
+        rows.append(dict(path=name,pose=pose(p),width=w,**info))
+        print(w,area,n,info,flush=True)
+    assert not errors,errors
+    (dest/('entry.json' if opt.entry_only else 'views.json')).write_text(json.dumps(rows,indent=2))
+    p.context.close()
+
+with server() as url,sync_playwright() as pw,pw.chromium.launch(executable_path=shutil.which('chromium'),
+        args=['--use-angle=swiftshader','--enable-unsafe-swiftshader','--disable-dev-shm-usage']) as browser:
+    for w in opt.width:
+        for area in opt.areas:
+            pictures(browser,url,w,area)
