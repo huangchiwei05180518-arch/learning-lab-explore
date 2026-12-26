@@ -2,7 +2,7 @@
 // x runs across the north front. Heights are in the teaching plans' own units.
 import {shell} from './shell.js';
 
-const ink=0x183d48,clay=0xc66743,rust=0x954533,limestone=0xffe7bd,brass=0xe89d46,
+const ink=0x183d48,clay=0xb75432,rust=0x813a29,limestone=0xffe7bd,brass=0xe89d46,
   slate=0x21626a,oak=0xe8b16c,cedar=0xaf663a,teal=0x19544f;
 function outer(draw){
   return builder=>builder.batch((list,x,y,z)=>{
@@ -12,48 +12,52 @@ function outer(draw){
   });
 }
 
-// A ventilated canopy above the classroom ceiling. The full version adds
-// standing seams, open trusses, a warm return and a shadow under the eaves.
-function eave(x){
-  return 4.69-.171*Math.abs(x);
+// A lightweight ventilated sheet carried over the earth-brick rooms.
+// The crest and the return have the same profile at both distances.
+export function schoolCanopy(x){
+  return 4.911-.137*Math.abs(x);
 }
 export function raisedRoof(s,near=true){
-  const {box}=s;
+  const {box,tube}=s;
+  const extent=6.84,front=-1.775,back=7.535,span=back-front,middle=(back+front)/2;
+  const zinc=0xc2d6cc,fold=0x8caeaa;
   for(const a of [-1,1]){
-    const rx=-a*Math.atan(.171),x=3.247*a,y=eave(x);
-    box(slate,x,y,3.115,6.642,.166,8.321,0,0,rx);
-    box(0xffcd81,x,y-.067,-1.067,6.66,.181,.089,0,0,rx);
-    box(ink,x,y-.031,7.255,6.66,.197,.088,0,0,rx);
+    const roll=-a*Math.atan(.137),x=extent*a/2,y=schoolCanopy(x);
+    const length=extent/Math.cos(roll);
+    box(zinc,x,y+.021,middle,length+.017,.069,span,0,0,roll);
+    box(0xc97643,x,y-.042,middle,length,.067,span-.11,0,0,roll);
+    for(const z of [front,back])box(ink,x,y-.012,z,length+.054,.145,.079,0,0,roll);
+    box(ink,a*extent,schoolCanopy(extent)-.046,middle,.105,.179,span);
+    // Folded ribs run downslope. Deep shade underneath stays permeable.
     if(near){
-      box(0xd89252,x,y-.097,3.124,6.529,.055,8.22,0,0,rx);
-      for(let i=0;i<=10;i++){
-        const u=(i+.24)*.625*a;
-        box(0x54828c,u,eave(u)+.093,3.111,.052,.044,8.306,0,0,rx);
+      for(let i=0;i<46;i++){
+        const z=front+(i+.5)*span/46;
+        box(i%4?fold:0x759693,x,y+.074,z,length,.049,.111,0,0,roll);
+        box(0xe4e5d3,x,y-.086,z,length,.033,.063,0,0,roll);
       }
-      for(let i=0;i<9;i++)box(0x764531,x,y-.135,-.779+i*.954,6.575,.085,.064,0,0,rx);
-      // Half round gutter and a narrow fascia terminate the long edges.
-      box(ink,6.486*a,eave(6.48)-.006,3.115,.128,.181,8.282);
+      for(const u of [1.62,3.977,6.279])
+        box(ink,u*a,schoolCanopy(u)-.177,middle,.078,.162,span-.113);
     }
-    for(const z of [-.734,6.813]){
-      box(ink,3.742*a,3.209,z,5.204,.093,.1);
-      const count=near?7:4;
-      for(let j=0;j<count;j++){
-        const l=1.224+j*(5.082/count),r=l+5.082/count;
-        const dx=r-l,dy=eave((l+r)/2)-3.342;
-        box(j%2?ink:0xbb773e,(l+r)*.5*a,3.203+dy*.5,z,Math.hypot(dx,dy),.069,.083,
-          0,0,a*(j%2?-1:1)*Math.atan2(dy,dx));
+    for(const z of [-1.398,7.209]){
+      box(ink,a*3.811,3.217,z,5.435,.106,.096);
+      box(ink,a*3.811,schoolCanopy(3.811)-.213,z,5.5,.085,.089,0,0,roll);
+      const n=near?10:6;
+      for(let i=0;i<n;i++){
+        const u=1.112+5.392*i/n,v=u+5.392/n;
+        const A=i%2?u:v,B=i%2?v:u;
+        const h=schoolCanopy(B)-.213,c=i%2?ink:0x965539;
+        if(near)tube(c,[A*a,3.217,z],[B*a,h,z],.04,.04,6);
+        else box(c,(A+B)*a/2,(3.217+h)/2,z,Math.hypot(B-A,h-3.217),.08,.08,
+          0,0,Math.atan2(h-3.217,(B-A)*a));
       }
-    }
-  }
-  box(ink,0,4.776,3.114,.261,.113,8.324);
-  if(near){
-    for(const a of [-1,1]){
-      for(const x of [1.434,4.374,5.776]){
-        box(ink,x*a,3.167,-.257,.11,.105,1.214);
-        box(brass,x*a,3.166,6.613,.096,.106,.695);
+      if(near)for(const u of [1.21,4.304,5.966]){
+        const z0=z<0?.079:6.636;
+        box(ink,u*a,3.215,(z0+z)/2,.094,.114,Math.abs(z0-z)+.093);
+        tube(ink,[u*a,3.161,z0],[u*a,schoolCanopy(u)-.246,z],.055,.055,6);
       }
     }
   }
+  box(ink,0,4.997,middle,.196,.041,span+.021);
 }
 
 // The two brick piers continue through the canopy to vented lanterns.

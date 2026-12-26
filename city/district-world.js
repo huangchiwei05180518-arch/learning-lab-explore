@@ -356,13 +356,21 @@ export function trailMeshes(line){
     const [x,z]=healthLane.world((l+r)/2,(n+f)/2);
     b.box(paving,x,.09,z,(r-l)*healthLane.scale,.11,(f-n)*healthLane.scale,0,healthLane.heading);
   }
-  const {axis,half,turn}=moonDeck.walkway;
+  const {axis,half,turn,bend}=moonDeck.walkway;
   const [entryX,entryZ]=moonDeck.entry;
   pave(-17.08,axis+half,turn-half,turn+half);
   pave(axis-half,axis+half,12,turn-half);
-  pave(axis-half,axis+half,turn+half,entryZ-half);
-  // The turn and the branch walk are tied to the actual west threshold.
-  pave(axis-half,entryX+.19,entryZ-half,entryZ+half);
+  // Between the reading room and the arcade, two narrow strips in the
+  // paving mark the turns. Stay outside both walls even at the elbows.
+  const edgeHalf=.627;
+  pave(axis-half,axis+half,turn+half,bend-edgeHalf);
+  pave(axis-half,entryX+edgeHalf,bend-edgeHalf,bend+edgeHalf);
+  pave(entryX-edgeHalf,entryX+edgeHalf,bend+edgeHalf,entryZ+half);
+  for(const side of [-1,1]){
+    const c=side>0?0xad713c:0x287a79;
+    b.box(c,(axis+entryX)/2,.011,bend+side*.517,entryX-axis,.025,.075);
+    b.box(c,entryX+side*.517,.011,(entryZ+bend)/2,.075,.025,entryZ-bend);
+  }
   // The east gate remains connected even during low-detail handoff.
   const [porchX,porchZ]=spaceCentre.world(spaceCentre.footprint[0],0);
   const root=moonDeck.x+4.063,dx=porchX-root,dz=porchZ-moonDeck.z;

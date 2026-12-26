@@ -73,24 +73,39 @@ function building(s){
     box(red,5.158*side,3.528,.245,1.826,.162,1.405);
     box(brick,1.136*side,1.627,-.107,.231,3.225,.523);
     for(let i=0;i<3;i++)box(oak,2.722*side,2.564+i*.138,-.207,3.034,.054,.379,.22);
+    // Sun-fins angle light across the front row. Leave the view open.
+    for(const j of [-1,0,1]){
+      const x=side*(2.752+j*1.126);
+      box(0x95412b,x,1.737,-.174,.087,2.073,.409,0,side*.394);
+      box(stone,x,2.743,-.271,.158,.067,.372);
+    }
+    box(0x963e24,2.734*side,.736,-.14,3.108,.123,.711);
     // Real bracing under a raised metal canopy. No ceiling over the air slots.
-    const slope=-side*Math.atan(.171);
+    const slope=-side*Math.atan(.137);
     for(const z of [.171,3.34,6.61]){
-      box(ink,3.038*side,3.936,z,6.18,.116,.105,0,0,slope);
+      box(ink,3.038*side,4.263,z,6.18,.116,.105,0,0,slope);
       for(let i=0;i<6;i++){
         const a=i*side,b=a+side;
-        tube(ink,[a,3.142,z],[b,4.471-.171*(i+1),z],.033,.033,6);
-        tube(ink,[a,3.146,z],[a,4.456-.171*i,z],.034,.034,6);
+        tube(ink,[a,3.142,z],[b,4.659-.137*(i+1),z],.033,.033,6);
+        tube(ink,[a,3.146,z],[a,4.642-.137*i,z],.034,.034,6);
       }
     }
   }
   for(const z of [.17,3.34,6.61])box(ink,0,3.122,z,12.05,.139,.17);
   for(let i=0;i<15;i++){
     const z=.273+i*.447;
-    if(i<6||i>10)box(stone,0,3.026,z,11.84,.119,.357);
+    // Lift the classroom ceiling with the outer roof in the cutaway.
+    // Keep a full section around the vent so both layers remain legible.
+    const vent=i>=5&&i<=11;
+    const grate=i>5&&i<11;
+    const width=grate ? .348 : .357;
+    if(i<2||i>=13)box(stone,0,3.026,z,11.84,.119,width);
     else{
-      box(stone,-2.213,3.026,z,7.414,.119,.348);
-      box(stone,5.086,3.026,z,1.65,.119,.348);
+      s.part({roofPanel:true},()=>box(stone,vent?-2.96:0,3.026,z,vent?5.92:11.84,.119,width));
+      if(grate){
+        box(stone,.747,3.026,z,1.494,.119,width);
+        box(stone,5.086,3.026,z,1.65,.119,width);
+      }else if(vent)box(stone,2.96,3.026,z,5.92,.119,width);
     }
   }
   // A teaching bay exposes the two skins, truss and ventilation path at
@@ -105,11 +120,11 @@ function building(s){
       tube(0xe45c25,[x,3.209,3.58],[x,3.516,3.58],.13,.002);
     }
   });
-  s.part({roofPanel:true},()=>raisedRoof(s));
+  s.part({roofPanel:true},()=>{
+    raisedRoof(s);
+    for(const x of [-1,1])for(const z of [2,5.38])spots(s,x*2.369,z,2.64,3.003);
+  });
   clockPorch(s);
-  for(const x of [-1,1]){
-    for(const z of [2,5.38])spots(s,x*2.369,z,2.64,3.003);
-  }
 }
 
 function classroom(s){

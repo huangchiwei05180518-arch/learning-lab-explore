@@ -207,8 +207,8 @@ for(let i=0;i<campusLoop.length-1;i++){
 }
 // A side trip, without taking over the existing E route to the gym.
 const libraryDoor=library.pose(library.entrances.library),deckDoor=skyDeck.pose(skyDeck.entrances.observatory);
-const spine=skyDeck.walkway.axis;
-const via=[library.world(-5.745,-3.666),libraryTurn,[spine,libraryTurn[1]],[spine,deckDoor[1]]];
+const {axis:spine,bend}=skyDeck.walkway;
+const via=[library.world(-5.745,-3.666),libraryTurn,[spine,libraryTurn[1]],[spine,bend],[deckDoor[0],bend]];
 const deckPaths=[libraryDoor,deckDoor].map(([x,z],i)=>({
   id:'meridian-walk',transfer:true,ordered:true,links:[library,skyDeck],clearance:.066,x,z,
   via:i?[...via].reverse():via,stops:[i?['步行回圖書館',...libraryDoor]:['步行到觀月台',...deckDoor]]

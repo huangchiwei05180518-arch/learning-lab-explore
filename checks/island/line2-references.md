@@ -145,3 +145,11 @@
 [RSHP 設計團隊資料](https://rshp.com/projects/culture-and-leisure/centre-pompidou/) 與 [RPBW 建築師事務所專案頁](https://www.rpbw.com/project/centre-georges-pompidou) 介紹巴黎龐畢度中心的外露結構、外置設備管線及斜向透明通道。
 
 美術館沿廣場用白色斜撐和兩對彩管表現外置結構。紅色斜管接向採光頂，取斜向通道在立面上升的輪廓，是門廳採光構件。遊客由地面的單一通道進出，在剪影工坊、光影展廳、倍率長廊和試映室之間行走。收藏展廊從試映室後方延長，後緣、燈與路徑取自展品資料。沒有安排空白樓層或預留展示格。
+
+## 29　學校 · school
+
+[阿迦汗建築獎的甘多小學案例與工程照片](https://the.akdn/en/how-we-work/our-agencies/aga-khan-trust-culture/akaa/primary-school) 與 [普立茲克獎 2022 年得主資料](https://www.pritzkerprize.com/laureates/diebedo-francis-kere) 說明覆蓋土磚教室的金屬棚、出簷遮陽、可通風的屋架與下層天花。
+
+島上將波紋金屬板與開縫陶磚分為兩層，讓人在教室內的通風模型旁仰望鋼桁架。東西窗和正面百葉留出視線。原立面題所指的磚塔、山牆和時鐘保留。氣流箭頭示意對流方向，沒有模擬或宣稱真實降溫量。
+
+商場北翼改造後，一併修整相鄰校園步道。圖書館後方到觀月台之間的鋪面隨兩棟建築的間距定位。環視遮擋依商場主樓和北翼分區，保留學校後方的可視空地。路線沿用島上的街道配置。

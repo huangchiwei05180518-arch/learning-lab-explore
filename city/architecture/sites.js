@@ -63,6 +63,9 @@ export function defineSite({id,origin,position,heading=0,scale=1,parent,...plan}
   // The same parent transform moves the detailed object, low LOD,
   // staff, wheeled vehicle rigs, driver cameras and equipment mounts.
   function place(group){
+    // A joined building may have a deep wing behind one end only.
+    // Its unbuilt corner must remain free for adjacent inspection cameras.
+    if(plan.wingRoof)group.userData.sightZones=[plan.eaves,...plan.wingRoof].map(bounds);
     if(shifted){
       const [x,z]=world(0,0);
       group.position.set(x,plan.datum||0,z);
@@ -344,7 +347,7 @@ export const stationSite=defineSite({
 // public telescope and shopping street remain outside both footprints.
 export const school=defineSite({
   id:'school',origin:[0,0],position:[-7.62,21.88],heading:0,scale:1,
-  footprint:[-6,6,0,6.84],door:[-1.09,1.09],front:0,eaves:[-6.56,6.56,-1.114,7.301],
+  footprint:[-6,6,0,6.84],door:[-1.09,1.09],front:0,eaves:[-6.84,6.84,-1.775,7.535],
   approach:[-6,6,-5.32,6.84],lane:[-2,2,-5.32,0],
   trees:[[-4.612,-4.866,4.45],[4.92,-4.845,4.207],[-7.903,3.667,4.892]],
   entrances:{school:[0,-5.06,Math.PI,.158]},
@@ -387,7 +390,8 @@ export const skyDeck=defineSite({
   id:'sky',origin:[0,0],position:[20.1,27.96],heading:0,scale:1,
   radius:deckRadius,floor:.095,altitude:deckElevation,
   footprint:[-deckRadius,deckRadius,-deckRadius,deckRadius],
-  walkway:{axis:0,half:1.125,turn:20},
+  walkway:{axis:0,half:1.125,turn:20,
+    bend:(library.bounds(library.footprint)[3]+Math.min(...streetWings.map(w=>mall.bounds(w)[2])))/2},
   lane:[-9.12,-3.75,-1.135,1.135],approach:[-9.12,4.56,-4.56,4.56],
   entrances:{observatory:[-8.26,0,-Math.PI/2,.031]},
   instrument:[1.906,-.279],arc:3.716,desk:[-2.268,-2.339,.704],
