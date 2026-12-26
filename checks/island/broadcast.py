@@ -106,6 +106,18 @@ def check(v):
         assert here==pose(p)
         ride('bus')
         assert '中央廣場' in p.locator('#location').inner_text()
+        if v.touch:
+            boxes=p.evaluate("""()=>{
+              const rect=e=>e.getBoundingClientRect();
+              const [a,b]=['#rail-direction','#rail-action'].map(k=>rect(document.querySelector(k)));
+              const other=[...document.querySelectorAll('#building-visit,.pad button')].map(rect);
+              return {row:Math.abs(a.top-b.top),height:Math.min(a.height,b.height),
+                hit:[a,b].some(r=>other.some(t=>Math.min(r.bottom,t.bottom)>Math.max(r.top,t.top)
+                  &&Math.min(r.right,t.right)>Math.max(r.left,t.left))),
+                overflow:[...document.querySelectorAll('#rail-direction,#rail-action')].some(e=>e.scrollWidth>e.clientWidth+1)}
+            }""")
+            v.data['busControls']=boxes
+            assert boxes['row']<1 and boxes['height']>=44 and not boxes['hit'] and not boxes['overflow'],boxes
         tap('#city-map-toggle')
         tap('#city-map [data-broadcast]')
         p.locator('.cast-go').wait_for()

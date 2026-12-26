@@ -614,6 +614,16 @@ body:has(.scene.scene-expanded){overflow:hidden}
 .viewer-bottom:has(#building-visit:not([hidden])) .rail-controls:has(#rail-action:not([hidden])) #rail-live{
   position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);padding:0;white-space:nowrap
 }
+/* The lower third of the plaza sign carries the other destination. Both
+   directions fit beside the up arrow when the walking guide is underneath. */
+@media(max-width:700px){
+  .viewer-bottom:has(#building-visit:not([hidden])) .rail-controls:has(#rail-action[data-to]):has(#rail-direction:not([hidden])){
+    width:min(202px,calc(100% - 102px));max-width:none;grid-template-columns:repeat(2,minmax(0,1fr));place-items:stretch
+  }
+  .rail-controls:has(#rail-action[data-to]):has(#rail-direction:not([hidden])) :is(#rail-action,#rail-direction){
+    min-height:44px;min-width:0;padding-inline:4px;line-height:1.28;white-space:normal
+  }
+}
 /* The shuttle camera takes the place of Return to plaza only while aboard. */
 #shuttle-view{position:absolute;z-index:2;top:62px;right:12px;min-height:44px;padding:6px 12px;
   border:1px solid #b5d1be;border-radius:7px;font-size:.875rem;font-weight:700;color:#faf8e9;background:#183d37ee}
