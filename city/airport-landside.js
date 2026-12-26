@@ -18,7 +18,8 @@ export const airSeats=[-1,1].map(side=>[p.cx+side*2.6,65.422]);
 // planted edge, skylight and water all follow this point in the site plan.
 export const rainBasin=Object.freeze({x:airSeats[0][0]+1.347,z:airSeats[0][1],rx:.384,rz:.466});
 export const airCounter=fixture('airDesk',[-40.647,.097,68.258,half],[-1.29,1.29,-.902,.443],{
-  views:[[-.158,1.853,.052,.043]],actions:{airDesk:[-1.189,1.431,.433,2.04]},
+  // Centre the ticket and the full suspended sign in a portrait camera.
+  views:[[0,2.257,0,.043]],actions:{airDesk:[-1.189,1.431,.433,2.403]},
   ports:{reception:[0,1.304,.222],call:[.633,1.192,.214]}
 });
 export const airBelt=fixture('airBelt',[-34.143,.097,68.264,-half],[-1.292,1.292,-.73,.421],{

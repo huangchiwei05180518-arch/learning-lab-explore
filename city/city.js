@@ -874,7 +874,7 @@ railButton.addEventListener('click',()=>{
     else canvas.focus({preventScroll:true});
   }
 });
-walkButton.addEventListener('click',()=>go('walk'));plaza.addEventListener('click',()=>visitPlace('plaza'));
+walkButton.addEventListener('click',()=>go('walk'));plaza.addEventListener('click',()=>visitPlace('plaza',true));
 $('ribbon-guide').hidden=true;
 function remember(){
   if(focused)return;

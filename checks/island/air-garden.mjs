@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import * as T from '../../vendor/three.module.js';
 import {blocks} from '../../city/architecture/blocks.js';
 import {airfield as site} from '../../city/architecture/sites.js';
-import {landsidePlan,rainBasin,vehicles,landsideDecision,apron} from '../../city/airport-landside.js?v=city-airport-landside-1';
+import {landsidePlan,rainBasin,vehicles,landsideDecision,apron,airCounter} from '../../city/airport-landside.js?v=city-airport-landside-1';
 import {airPlan} from '../../city/architecture/air-zones.js';
 import {canopyPoint} from '../../city/architecture/air-rim.js';
 import {sceneBytes,disposeBlock} from '../../city/architecture/resources.js';
@@ -23,6 +23,22 @@ const [x,z,yaw]=site.pose(site.entrances['aviation-terminal']);
 assert.equal(arrivalFocus({x,z,yaw}),buildingById.get('aviation-terminal'));
 assert.ok(canWalk(x,z)&&!site.roofAt(x,z),'public apron');
 assert.equal(course.walks[0].stops.length,18);
+// The uncut boarding pass and the suspended plate must fit at the real
+// service stop, including the slimmest portrait ratio of the test set.
+{
+  const [,x,z,yaw,pitch]=course.walks[0].stops[3];
+  const camera=new T.PerspectiveCamera(98,390/844,.08,300);
+  camera.position.set(x,1.76,z);
+  camera.rotation.set(pitch,yaw,0,'YXZ');
+  camera.updateMatrixWorld();
+  for(const [l,r,h,d] of [[-1.233,1.233,2.584,-.309],[-.029,.865,1.487,.29]]){
+    for(const a of [l,r]){
+      const [u,v]=airCounter.world(a,d);
+      const p=toWorld([u,h+.097,v]).project(camera);
+      assert.ok(Math.abs(p.x)<.96&&Math.abs(p.y)<.55&&p.z<1,'portrait counter '+p.toArray());
+    }
+  }
+}
 assert.ok(!canWalk(...site.world(...apron.sock)),'windsock base');
 assert.equal(airPlan.byId.size,5);
 assert.equal(airPlan.mounted.length,3);
