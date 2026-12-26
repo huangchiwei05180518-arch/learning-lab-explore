@@ -350,11 +350,33 @@ export function createBlocks({scene,software,equipment,refresh,measure=()=>0,con
     const room=rec?.program?.interior;
     if(room&&place.mode==='walk'&&!place.room&&!place.flying&&(room.contains(place)||rec.previewRoom))return room;
   }
-  function syncInterior(rec,place){
+  // All thresholds are in the building's frame. A passer-by on the
+  // pavement can see the hall, but only an approach to a door starts work.
+  function approaching(rec,place,walking){
+    const entries=rec.program.interior.entries;
+    if(!entries)return false;
+    const previous=rec.approachZ;
+    rec.approachZ=undefined;
+    if(!walking||place.mode!=='walk'||place.flying||place.room||place.elevation!==0)return false;
+    const {x,z,yaw}=rec.site.locate(place);
+    rec.approachZ=z;
+    return entries.some(({left,right,sill,inward,reach})=>{
+      const distance=(sill-z)*inward;
+      if(x<left||x>right||distance<=0)return false;
+      // A step back over the sill must not fetch the same room again.
+      // Keep warm fittings through a brief pause or glance to the side.
+      if(rec.child)return distance<(rec.child.crossed ? .25 : reach+.31);
+      return previous!==undefined&&(z-previous)*inward>.0001&&
+        distance<=reach&&-Math.cos(yaw)*inward>.22;
+    });
+  }
+  function syncInterior(rec,place,walking){
     // The sports entrance is an open sight line. Prepare the court before
     // crossing its sill, but don't enable inside controls or a loading
     // overlay in the street. Keep a metre of hysteresis for a turn back.
-    let room=entered(rec,place);
+    const inside=entered(rec,place);
+    const preparing=approaching(rec,place,walking);
+    let room=inside||(preparing?rec.program.interior:null);
     if(!room&&rec.site===gym&&place.mode==='walk'&&!place.flying&&!place.room&&
         gym.within(place.x,place.z,gym.lane)){
       const [,z]=gym.local(place.x,place.z);
@@ -371,6 +393,7 @@ export function createBlocks({scene,software,equipment,refresh,measure=()=>0,con
       load(room,child);
     }
     const child=rec.child;
+    if(inside)child.crossed=true;
     child.visible=rec.visible;
     if(child.model)child.model.visible=child.visible;
   }
@@ -455,7 +478,7 @@ export function createBlocks({scene,software,equipment,refresh,measure=()=>0,con
         // An explicit cutaway borrows the same fittings as a walk inside.
         // Closing the view outside must release them, even at the door.
         rec.previewRoom=!!(inspection?.cutaway&&rec.program.interior.cutaway);
-        syncInterior(rec,place);
+        syncInterior(rec,place,!vehicle&&!inspection);
       }
       if(!rec.model)continue;
       rec.model.visible=visible;

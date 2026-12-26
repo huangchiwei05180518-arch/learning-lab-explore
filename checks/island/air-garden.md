@@ -27,7 +27,7 @@
 
 ## 載入與驗證
 
-- 遠景只留輪廓。走近後保留街區路線、玻璃、屋頂、機坪與簡化窗內景。穿門進入 `airfield.envelope` 才請求室內模組。裝妥時切換窗內景，不換攝影機。從門口退出、飛離或換區時先釋放室內網格、圖集和裝置綁定。匯入中的工作取消後不掛回舊模型。瀏覽器可重用已下載的程式碼。
+- 遠景只留輪廓。走近後保留街區路線、玻璃、屋頂、機坪和簡化窗內景。天窗和水簾、水盆始終在一起。朝入口步行，進入距門檻 1.72 個本地單位內的通道就開始準備植栽、旅客服務和安檢設備。沿街經過或在門前轉頭不會啟動預載。裝妥時切換窗內景，不換攝影機。跨進 `airfield.envelope` 才會啟用室內操作和載入提示。出門 0.25 個單位、飛離或換區時釋放室內網格、圖集和裝置綁定。匯入中的工作取消後不掛回舊模型。瀏覽器可重用已下載的程式碼。
 - `air/inside` 和外殼共計一個街區的常駐量，建造中暫存也納入全景峰值。單次檔案傳輸和場景上限沿用[島嶼驗收規範](README.md)。記憶體事件是資源估算，無法代表手機程序的實際用量。
 - 在專案根目錄執行 `node checks/island/air-garden.mjs`、`node checks/island/routes.mjs`、`node checks/island/ownership.mjs` 和 `node checks/island/placement.mjs`。幾何測試包含穿門淨空、採光環、座位旁走道、池緣、閘翼及候機窗。改過壓縮來源時執行 `node checks/island/street-assets.mjs` 後用 `--check` 複查。
 - 安裝 Python Playwright 和 Chromium 後執行 `python checks/island/terminal_door.py /tmp/terminal-proof`。可加 `--url` 指向正式頁面。此測試在瀏覽器中延遲或阻擋一條請求，檢查取消與原地重試，另用鍵盤步行穿過閘門。390px 為瀏覽器觸控模擬。

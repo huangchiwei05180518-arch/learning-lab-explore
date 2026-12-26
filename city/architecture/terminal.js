@@ -50,11 +50,12 @@ export function fixtureAt(place,values,slides){
 }
 
 // The same camera, ground, roof and plane stay in the scene. Passenger
-// devices and their graphics exist only on the inner side of the door.
+// devices load on the final approach. Only the inside can use them.
 const hall=roomAsset('./air-interior.js'),garden=roomAsset('./cloud-garden.js'),
   fittings=roomAsset('./finishes.js'),people=roomAsset('./people.js');
 export const interior={
   name:'航廈內部',
+  entries:[{left:site.door[0]-1.15,right:site.door[1]+1.15,sill:site.envelope[2],inward:1,reach:1.72}],
   contains:p=>p.elevation===0&&landsideIndoor(p.x,p.z),
   area:p=>{
     const {x,z}=site.locate(p);

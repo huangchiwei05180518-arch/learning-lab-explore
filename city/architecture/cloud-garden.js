@@ -1,12 +1,10 @@
-// Kept with the close terminal. Baked ripples and falling filaments
-// let the island renderer idle while a visitor reads the flight board.
 import {rainBasin,landsidePlan,airSeats} from '../airport-landside.js?v=city-airport-landside-1';
 import {canopyPoint} from './air-rim.js';
 
 const pi=Math.PI,tau=2*pi;
 const {cx}=landsidePlan;
 const {x,z,rx,rz}=rainBasin;
-const jade=0x229b8e,blue=0x1f607d,milk=0xffefd6,wood=0xb5774e,flame=0xffbf55;
+const blue=0x1f607d,milk=0xffefd6,wood=0xb5774e,flame=0xffbf55;
 const leaf=[0x34735c,0x126857,0x2c9672,0x66a351,0x8cb954];
 function shrub(s,u,y,v,r,seed){
   // Two sloping faces meet at a bright midrib above each planter.
@@ -22,48 +20,6 @@ function shrub(s,u,y,v,r,seed){
       s.face(tint,b,tip,a,root);
     }
   }
-}
-function water(s){
-  const {face,tube,glassFace}=s;
-  const point=(a,y,r)=>[x+rx*r*Math.cos(a),y,z+rz*r*Math.sin(a)];
-  const sheet=(a,y,r)=>[x+r*Math.cos(a),y,z+r*Math.sin(a)];
-  for(let i=0;i<24;i++){
-    const u=tau*i/24,v=tau*(i+1)/24;
-    face(i%2?blue:jade,point(u,.422,1),point(v,.422,1),point(v,.1,.73),point(u,.1,.73));
-    face(milk,point(u,.422,1),point(u,.422,.817),point(v,.422,.817),point(v,.422,1));
-    face(0x48b3b3,point(u,.397,.863),[x,.397,z],point(v,.397,.863));
-    // Water narrows toward the low pool. Each filament stays inside the
-    // collision outline below head height. Glass shares the window pass.
-    for(const [top,r0,end,r1] of [[3.719,.637,3.395,.48],[3.395,.48,2.746,.288],[2.746,.288,.402,.141]]){
-      const tint=i%3?0x3ee0e0:0x3d9fd7;
-      glassFace(tint,sheet(u,top,r0),sheet(v,top,r0),sheet(v,end,r1),sheet(u,end,r1));
-      if(i%3===0){
-        const d=i%2?.021:.014;
-        face(i%2?0xa0f1ec:0x51b7cb,sheet(u,top,r0),sheet(u+d/r0,top,r0),
-          sheet(u+d/r1,end,r1),sheet(u,end,r1));
-      }
-    }
-    // Continuous highlights follow the water rather than floating strips.
-    if(i%4===0){
-      for(const [a,b] of [[[.402,.143],[2.746,.29]],[[2.746,.29],[3.395,.482]],[[3.395,.482],[3.719,.639]]])
-        tube(i%8?0x83dcf5:0xcffffe,sheet(u,...a),sheet(u,...b),.008,.011,4);
-    }
-    if(i%2===0){
-      shrub(s,...point(u,.387,.843),.115,i);
-      tube(0xd4ffff,sheet(u,.404,.11),sheet(v,.463+.067*(i%5),.214),.031,.009,5);
-    }
-    if(i%6===0)shrub(s,...sheet(u,3.654,.79),.338,i+3);
-  }
-  s.ring(0x508061,x,3.685,z,.804,.092,pi/2);
-  s.ring(0xc9ffff,x,.411,z,.224,.011,pi/2);
-  s.ring(0x92e9e0,x,.407,z,.266,.007,pi/2);
-  s.lit(()=>{
-    s.pool(0x18aeb8,x,.424,z,.353,.428);
-    for(let j=0;j<7;j++){
-      const a=j*tau/7;
-      tube(0x3fbec5,sheet(a,.433,.143),sheet(a,2.724,.299),.007,.004,4);
-    }
-  });
 }
 export function cloudGarden(s,hangingLight){
   const {tube,box}=s;
@@ -105,5 +61,11 @@ export function cloudGarden(s,hangingLight){
   }
   box(blue,cx,3.195,69.219,7.984,.252,.408);
   for(let i=0;i<22;i++)shrub(s,cx-3.695+i*.352,3.249,69.172,.361,i);
-  water(s);
+  // The pool stays in the street shell. Arrange the close planting
+  // around the same ellipse only when the passenger hall loads.
+  for(let i=0;i<24;i+=2){
+    const a=tau*i/24,c=Math.cos(a),d=Math.sin(a);
+    shrub(s,x+rx*.843*c,.387,z+rz*.843*d,.115,i);
+    if(i%6===0)shrub(s,x+.79*c,3.654,z+.79*d,.338,i+3);
+  }
 }

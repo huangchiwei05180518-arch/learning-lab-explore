@@ -25,6 +25,10 @@ export function fixtureAt(place){
 }
 export const interior={
   name:'站內設備',
+  entries:[
+    {left:-2.65,right:2.65,sill:site.hall[3],inward:-1,reach:3.4},
+    {left:-2.59,right:2.93,sill:site.hall[2],inward:1,reach:1.68}
+  ],
   contains:p=>p.elevation===0&&stationIndoorAt(p.x,p.z),
   area:p=>stationRooms.find(r=>site.within(p.x,p.z,r.bounds))?.name,
   async load(){
