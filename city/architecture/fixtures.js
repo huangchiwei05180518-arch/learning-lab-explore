@@ -71,7 +71,9 @@ export const cafe=fixture('coffee',[3.463,.111,35.037,-half],[-1.774,1.848,-1.25
   actions:{brew:[-1.86,1.863,.297,1.663]},
   views:[[-.153,1.233,0,-.254],[.038,1.39,0,-.286]]
 });
-export const sewingBench=fixture('sewing',[7.936,.1,36.46,Math.PI],[-1.221,1.296,-.31,.266],{
+// Keep the tailoring display behind the left window. The straight
+// aisle at x=8 connects the street door and the indoor arcade.
+export const sewingBench=fixture('sewing',[6.36,.1,36.46,Math.PI],[-1.221,1.296,-.31,.266],{
   actions:{stitch:[-1.304,1.396,.18,1.986]},
-  views:[[-.061,1.98,0,-.213]]
+  views:[[-1.26,1.98,-.565,-.213]]
 });
