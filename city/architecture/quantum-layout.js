@@ -10,12 +10,14 @@ export const labFloor=defineSite({id:'physics',origin:[0,0],position:[-8,0],
   footprint:[-labEdge,labEdge,labBack,.15]});
 const bays=[
   {id:'prepare',name:'狹縫準備室',bays:[['slits',-11.141,0,-5.266,halfTurn],['tray',-8.06,0,-9.956,0]]},
-  {id:'bench',name:'量子實驗室',bays:[['apparatus',0,0,-5.2,0],['meter',3.684,0,-.53,Math.PI]],
+  {id:'bench',name:'量子實驗室',bays:[['apparatus',0,0,-5.2,0]],
     via:[[-2.63,-2.825],[2.754,-2.825],[0,-2.74],[-3.691,-5.193],[3.691,-5.193],
       [-3.114,-7.674],[0,-7.676],[3.114,-7.674]]},
   {id:'detector',name:'落點觀測室',bays:[['compare',10.987,0,-4.724,-halfTurn],
     ['distribution',8.314,0,-9.984,0],['receiver',8.239,0,-.5,Math.PI]]},
-  {id:'log',name:'實驗紀錄牆',bays:[['logbook',0,0,-10.082,0],['sensor',4.127,0,-10.175,0]]}
+  {id:'log',name:'實驗紀錄牆',bays:[['logbook',0,0,-10.082,0],['sensor',4.127,0,-10.175,0]]},
+  // Put the existing meter bay on the way out, after all five slit stops.
+  {id:'electric',name:'輸電實驗台',bays:[['meter',3.503,0,-.776,Math.PI]]}
 ];
 for(const [i,d] of [[0,-1],[2,1]])bays[i].via=labGates.flatMap(z=>
   [labWall-1.287,labWall,labWall+.80,8.22].map(u=>[d*u,z]));
@@ -36,13 +38,18 @@ const modules={
     caption:'看落點分布',note:'切換全部落點和相同點數，比較三列的疏密。',load:load('charts')},
   logbook:{action:['labCopy','抄下讀值'],body:[-2.884,2.884,-.201,.199],
     view:[.055,3.306,-.012,.139],reach:[-3.44,3.44,.116,3.575],
-    caption:'到實驗紀錄牆',note:'抄下三組點數。再發射，對照前後兩欄。',load:load('record')}
+    caption:'到實驗紀錄牆',note:'抄下三組點數。再發射，對照前後兩欄。',load:load('record')},
+  meter:{action:['studyLine','試試輸電'],body:[-1.32,1.32,-.417,.45],
+    view:[.035,2.475,0,-.047],reach:[-1.97,1.97,.459,3.28],
+    caption:'到輸電實驗台',note:'送出相同功率，改變電壓看看電線會不會更熱。',load:load('powerTable')}
 };
 export const labPlan=fitInterior(bays,modules,{lookAt:true});
+const meterFrame=labPlan.mounted.find(b=>b.id==='meter')?.frame;
 export const labKeys=['single','double','marked'];
 export const tallies=session=>labKeys.map(k=>session?.experiments[k].hits.length??0);
 export function labZone(p){
   const [x,z]=labFloor.local(p.x,p.z);
+  if(meterFrame?.reach('studyLine',x,z))return bays[4];
   return x< -labWall?bays[0]:x>labWall?bays[2]:z< -6.412?bays[3]:bays[1];
 }
 export function labWalkable(x,z,door){
@@ -61,7 +68,7 @@ export function labWalk(plan=labPlan){
     stops:[...plan.stops,['回實驗樓出口',...out]],observations,clearance:.092});
 }
 const views=[[[0,-1.05,0],.637],[out,.684],
-  ...[-1,1].flatMap(d=>labGates.map(z=>[[3.061*d,z,-d*halfTurn],1.216])),...labPlan.stops.map(([,x,z,yaw],i)=>[[x,z,yaw],[.72,.918,.729,.924,.973][i]])];
+  ...[-1,1].flatMap(d=>labGates.map(z=>[[3.061*d,z,-d*halfTurn],1.216])),...labPlan.stops.map(([,x,z,yaw],i)=>[[x,z,yaw],[.72,.918,.729,.924,.973,.654][i]])];
 export function labLens(p,aspect){
   const at=labFloor.locate(p);
   let fov=72;

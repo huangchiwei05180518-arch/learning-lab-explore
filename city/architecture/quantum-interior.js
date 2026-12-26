@@ -235,9 +235,9 @@ function wing(s,d){
   }
 }
 export async function create(){
-  const [draw,{countColumns,updateReadout}]=await Promise.all([labPlan.renderer(),labDevices()]);
+  const [draw,{countColumns,updateReadout,showNeedle,lineBench}]=await Promise.all([labPlan.renderer(),labDevices()]);
   const [x,z]=labFloor.position;
-  let lastSession,lastNote,lastEqual,lastCounts,lastMode,lastDisplay;
+  let lastSession,lastNote,lastEqual,lastCounts,lastMode,lastDisplay,lastLine;
   return {
     walks:[labWalk()],
     fixtureAt(p){
@@ -258,12 +258,16 @@ export async function create(){
       const tools=studio(list,0,0,0,60);
       tools.group(x,0,z,0,()=>draw(tools));
       tools.finish();
-      lastCounts=null;
+      lastCounts=null;lastLine=null;
       yield;
     },
     present(group,{session,note,equal=false,visitor}={}){
       const display=!visitor||visitor.z< -5.94;
       const mode=session?.mode??'double';
+      if(lastLine!==lineBench.now){
+        lastLine=lineBench.now;
+        for(const mesh of group.children)if(mesh.userData.lineNeedle)showNeedle(mesh,lastLine);
+      }
       if(lastCounts&&session===lastSession&&note===lastNote&&lastEqual===equal&&lastMode===mode&&lastDisplay===display&&
         lastCounts.every((n,i)=>n===(session?.experiments[labKeys[i]].hits.length??0)))return;
       const {counts,data,peak}=countColumns(session,equal);

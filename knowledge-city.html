@@ -91,9 +91,11 @@
       "./city/architecture/art-layout.js":"./city/architecture/art-layout.js?v=island-light-1",
       "./city/architecture/art-interior.js":"./city/architecture/art-interior.js?v=island-lintel-1",
       "./city/architecture/art-objects.js":"./city/architecture/art-objects.js?v=island-light-1",
-      "./city/architecture/quantum-layout.js":"./city/architecture/quantum-layout.js?v=island-quantum-1",
-      "./city/architecture/quantum-interior.js":"./city/architecture/quantum-interior.js?v=island-sill-1",
-      "./city/architecture/quantum-objects.js":"./city/architecture/quantum-objects.js?v=island-quantum-2",
+      "./city/architecture/quantum-layout.js":"./city/architecture/quantum-layout.js?v=power-1",
+      "./city/architecture/quantum-interior.js":"./city/architecture/quantum-interior.js?v=power-1",
+      "./city/architecture/quantum-objects.js":"./city/architecture/quantum-objects.js?v=power-1",
+      "./city/power/line-model.js":"./city/power/line-model.js?v=power-1",
+      "./city/power/line-bench.js":"./city/power/line-bench.js?v=power-1",
       "./city/lab-note.js":"./city/lab-note.js?v=slit-board-1",
       "./city/architecture/campus-room.js":"./city/architecture/campus-room.js?v=island-quantum-1",
       "./city/architecture/guide-notes.js":"./city/architecture/guide-notes.js?v=island-crossing-1",
@@ -114,7 +116,7 @@
       "./city/center-wayfinding.js?v=city-ground-1":"./city/center-wayfinding.js?v=island-transit-1",
       "./city/district-world.js?v=island-streets-1":"./city/district-world.min.js?v=island-gardens-1",
       "./city/districts.js?v=island-streets-1":"./city/districts.js?v=island-lift-1",
-      "./city/expansion.js?v=island-streets-1":"./city/expansion.min.js?v=island-classroom-1",
+      "./city/expansion.js?v=island-streets-1":"./city/expansion.min.js?v=power-1",
       "./city/shadow/mount.mjs?v=city-museum-shadow-1":"./city/shadow/mount.mjs?v=d3-shadow-1",
       "./city/passport.js":"./city/passport.js?v=errands-2",
       "./city/errands.js":"./city/errands.js?v=errands-1",
@@ -160,7 +162,7 @@
   <script src="content-route-data.js" defer></script><script src="article-card-return.js" defer></script>
   <script src="experiment-search-return.js?v=island-station-1" defer></script>
   <link rel="stylesheet" href="city/first-route.css">
-  <script type="module" src="city/city.js?v=errands-1"></script>
+  <script type="module" src="city/city.js?v=power-1"></script>
   <link rel="stylesheet" href="city/power/embed/city-station.css?v=city-power-compact-1">
   <link rel="stylesheet" href="city/shadow/embed.css?v=city-museum-shadow-1-short-1">
   <link rel="stylesheet" href="city/island-handoff.css">
@@ -506,7 +508,10 @@
         <p data-city-power-note>發電設備把轉動、光等形式的能量轉成電能。</p>
       </div>
     </div>
-    <button type="button" data-city-power-next hidden>下一站：輸電</button>
+    <div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap">
+      <button type="button" data-line-open aria-haspopup="dialog" hidden style="min-height:44px;flex:1 0 auto;background:#18584e;color:white;border:0;padding:5px 10px;border-radius:7px">試試輸電</button>
+      <button type="button" data-city-power-next hidden style="flex:1 0 auto;width:auto">下一站：輸電</button>
+    </div>
     <details class="city-power-detail">
       <summary>看完整電力路線</summary>
       <ol aria-label="五個站點的文字版">

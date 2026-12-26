@@ -223,6 +223,7 @@ function startTrail(){
   }).catch(()=>{trailRequest=null;}); // The original 3D controls remain usable.
 }
 const expansion=createCityExpansion({go:visitPlace,showDialog,getEngine:()=>engine,observationEntry,initialWater,appendExperimentSearch,
+  onLine:openLineBench,
   onPowerStage(i){
     lesson.stage=i;lesson.power.add(i);
     if(lesson.power.size===5)complete(actions['power-hall']);
@@ -353,6 +354,24 @@ pressMore.addEventListener('click',()=>{
   appendExperimentSearch('qiaotou-sugar-press','甘蔗怎麼出汁');
 });
 walkNext.after(pressMore);
+const loadLine=optional(()=>import('./power/line-bench.js'),'./power/line-bench.js');
+function openLineBench(trigger){
+  if(dialog.open||cameraMode)return;
+  showDialog('resource','輸電實驗台',trigger,state.inRoom==='physics'?'物理實驗樓':'電力教學站 · 輸電');
+  const root=append('section','正在準備輸電曲線…');
+  root.className='line-bench';
+  async function load(){
+    try{
+      const {mount}=await loadLine();
+      if(root.isConnected&&dialog.open)mount(root);
+    }catch(error){
+      if(!root.isConnected||!dialog.open)return;
+      root.textContent='暫時載不到曲線。送出相同功率時，提高電壓可降低電流，減少電線發熱。';
+      append('button','重試載入',root).onclick=load;
+    }
+  }
+  load();
+}
 const wallNote=$('lab-wall-note');
 const benchNote=$('lab-note');
 const notebook={memo:''};

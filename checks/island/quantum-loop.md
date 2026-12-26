@@ -9,6 +9,7 @@
 | 同量比較台 | 進入原偵測屏，補到每組 400 點 | 回器材桌在其中一組再發射，三列總數出現差別 |
 | 落點分布 | 切換「比較相同點數」和「看全部落點」 | 按三組中最小的數量取樣，或用每組的全部點數 |
 | 實驗紀錄牆 | 抄下三組讀值 | 左欄保留這次抄錄，右欄跟著實驗變化。未抄前顯示短橫 |
+| 輸電實驗台 | 拉動送出電壓、切換線長、記住一組讀值 | 電流和發熱功率分別對應門旁的兩支指針。電力教學站第 2 站可重開同一組讀值 |
 | 出口 | 穿過門或選出館 | 同頁回到門口外，離開門前才釋放室內模型與圖集。可以回廣場 |
 
 ## 來源和讀值
@@ -20,5 +21,15 @@
 ## 維護
 
 - [分區和展位](../../city/architecture/quantum-layout.js) 採局部座標。入口往裡是負 z，兩側牆在 x = ±5.24，前後通道分別在 z = −2.953 和 −7.582，後牆在 z = −10.45。街口仍由 places.js 管。發射桌對齊原本的實驗座標與相機，若要移動儀器本體，也要同步檢查 slit-apparatus.js 的偵測屏和視角。
-- 四區各有一個未啟用的位置。用同名模組宣告占地、視角、觸及範圍、指令和載入函式，共用 fitInterior 生成碰撞與導覽。未插入時沒有實體和任務。門窗、木構與地板細節在[室內模組](../../city/architecture/quantum-interior.js)。[設備模組](../../city/architecture/quantum-objects.js) 在入館後才載入，利用原有圖集和固定容量的頂點緩衝更新讀值。
+- 門旁的 meter 展位已裝上輸電台，另有 tray、receiver、sensor 可用。用同名模組宣告占地、視角、觸及範圍、指令和載入函式，共用 fitInterior 生成碰撞與導覽。未插入時沒有實體和任務。門窗、木構與地板細節在[室內模組](../../city/architecture/quantum-interior.js)。[設備模組](../../city/architecture/quantum-objects.js) 在入館後才載入，利用原有圖集和固定容量的頂點緩衝更新讀值。
 - [邊界測試](quantum-loop.mjs) 檢查往返、門框、窗前、插拔、顯示、空白、單點、上限與釋放。從專案根目錄執行 python checks/island/gallery_tour.py results --room physics 實走，或 python checks/island/museum_edges.py edges --room physics 驗證斷載重試和延遲離開。可加 --version 與 --url 指向正式站。三館圖解與截圖回歸另用 rooms.py，短橫屏、轉向和放大介面用 quantum_touch.py。
+
+
+## 輸電實驗台
+
+[物理實驗樓](../../knowledge-city.html?place=physics-lab)入口可以直接做雙縫。輸電台在門內側靠牆處，跟著引導是第六站。也能從[電力教學站](../../knowledge-city.html?place=power-hall)進入，沿原路至「2/5 · 輸電」選「試試輸電」。調整與記錄只保留到本次頁面關閉或重新整理。
+
+[模型](../../city/power/line-model.js)只算理想直流電路，固定電源送出 1,000 W，假設接收端負載可調。去回電阻合計 1 或 2 Ω。橫軸都是送出電壓，縱軸分別為電流及線路耗散的功率。以 1 Ω 為例，100 V 時是 10 A 和 100 W，改為 200 V 時是 5 A 和 25 W。電壓固定再換兩倍長的相同線材，電流維持 5 A、耗散功率升至 50 W。
+
+- 原理可參考 [OpenStax, College Physics 2e, 20.4](https://openstax.org/books/college-physics-2e/pages/20-4-electric-power-and-energy)。情境、模型參數、儀表和曲線為本站教學設計。
+- `node checks/island/line-model.mjs` 驗模型及記憶，`node checks/island/quantum-loop.mjs` 驗展位、雙向動線與指針。走兩個場景可用 `python checks/island/line_bench.py --width 390 --out /tmp/line-test`。其中的 390 指 Chromium 觸控模擬。

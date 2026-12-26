@@ -1,5 +1,7 @@
 // Equipment occupies local fixture bounds, not independent scenes.
 import {openingOffsets} from '../slit-apparatus.js';
+import {lineBench} from '../power/line-model.js';
+export {lineBench};
 import {labKeys,tallies} from './quantum-layout.js';
 // A paper log and a histogram from the live shot buffers. No re-sampling,
 // extra persistence, inferred particle tracks or second experiment session.
@@ -244,4 +246,85 @@ export function record(s){
   display(s,'memory',-.239,gold,true);
   display(s,'totals',1.327,ice,true);
   s.sign('落點數',0,.796,.072,1.156,.28,0,'#173647');
+}
+
+// A physical cutaway on the entry wall. The two poles support a supply
+// and return conductor; no loose wire is presented as a learner control.
+export function powerTable(s){
+  const b=s.box,copper=0xd27735,ceramic=0xf4edce;
+  consoleBase(s,2.62,0,.823,gold);
+  s.soft(teal,0,1.77,-.306,2.594,1.852,.152,.14);
+  s.soft(0xc2e2dc,0,1.694,-.191,2.446,1.422,.11,.105);
+  s.sign('輸電實驗台',0,2.519,-.204,1.92,.295,0,'#194851','#fff6dd');
+  const rod=(u,y,v,h,r=.012,c=ink,z=.04)=>s.tube(c,[u,y,z],[v,h,z],r,r,5);
+  // Trussed pylons, insulating strings and two sagging spans.
+  for(const sign of sides){
+    const x=sign*.552;
+    b(steel,x,.945,.045,.382,.103,.281);
+    b(ink,x,1.944,.04,.455,.033,.082);
+    for(const side of sides){
+      rod(x+side*.162,.983,x+side*.042,2.112,.019);
+      for(let k=0;k<3;k++){
+        const half=.157-k*.034;
+        rod(x+side*half,1+k*.326,x-side*(half-.034),1.326+k*.326,.011,teal);
+      }
+      const u=x+side*.196;
+      for(let j=0;j<3;j++)b(blue,u,1.889-j*.039,.04,.068,.03,.067);
+    }
+    b(ink,x,2.102,.04,.227,.035,.075);
+    // Porcelain terminal and supply housings.
+    const u=sign*1.003;
+    s.soft(ink,u,1.18,.126,.328,.521,.276,.042);
+    for(let j=0;j<3;j++)b(steel,u,1.057+j*.054,.271,.224,.021,.037);
+    s.tube(chrome,[u,1.44,.118],[u,1.518,.118],.082,.078,9);
+    if(sign<0){
+      for(let i=0;i<4;i++)b(copper,u,1.558+i*.055,.118,.18,.038,.17);
+      s.sign('送出',u,1.307,.276,.257,.118,0,'#184553');
+    }else{
+      s.oval(gold,u,1.59,.118,.123,.148,.114);
+      s.oval(ceramic,u,1.622,.15,.102,.109,.088);
+      s.sign('用電',u,1.307,.276,.257,.118,0,'#184553');
+    }
+    s.tube(copper,[u,1.498,.118],[sign*.748,1.812,.095],.012,.012,5);
+    s.tube(ink,[u,1.201,0],[sign*.356,1.812,-.014],.013,.013,5);
+    for(const [dx,z] of [[.748,.095],[.356,-.014]]){
+      s.tube(chrome,[sign*dx,1.817,.04],[sign*dx,1.812,z],.02,.02,5);
+    }
+  }
+  for(const [width,z,color] of [[.748,.095,copper],[.356,-.014,ink]]){
+    const span=u=>1.812-width*.255*(1-u*u);
+    for(let i=-5;i<5;i++)rod(i*width/5,span(i/5),(i+1)*width/5,span((i+1)/5),.012,color,z);
+  }
+  b(dark,0,1.179,.144,.653,.39,.354);
+  for(const side of sides){
+    const x=side*.181;
+    s.tube(chrome,[x,1.196,.319],[x,1.196,.345],.128,.128,14);
+    s.tube(ceramic,[x,1.196,.348],[x,1.196,.355],.103,.103,14);
+    s.part({lineNeedle:side<0?'current':'heat'},()=>{
+      s.face(side<0?teal:copper,[x-.009,1.17,.363],[x+.009,1.17,.363],
+        [x+.005,1.266,.363],[x-.005,1.266,.363]);
+    });
+    for(let j=-2;j<=2;j++)b(ink,x+.086*Math.sin(j*.57),1.18+.086*Math.cos(j*.57),.359,.014,.014,.006);
+    s.sign(side<0?'電流':'發熱',x,1.018,.326,.225,.087,0,side<0?'#11675e':'#843610');
+  }
+}
+
+// Preserve the pivot and the local horizontal axis even if a future bay
+// moves or rotates. A WeakMap lets the room release both needles on exit.
+const pivots=new WeakMap();
+export function showNeedle(mesh,reading){
+  const p=mesh.geometry.attributes.position;
+  if(!pivots.has(mesh)){
+    const u=p.getX(1)-p.getX(0),v=p.getZ(1)-p.getZ(0),w=Math.hypot(u,v);
+    pivots.set(mesh,[p.getX(0)+u/2,p.getY(0),p.getZ(0)+v/2,u/w,v/w]);
+  }
+  const [x,y,z,dx,dz]=pivots.get(mesh);
+  const t=mesh.userData.lineNeedle==='current'?reading.current/10:reading.heat/200;
+  const angle=(t-.5)*2.28,c=Math.cos(angle),s=Math.sin(angle);
+  for(const [i,w,h] of [[0,-.009,0],[1,.009,0],[2,.005,.096],[3,-.005,.096]]){
+    const u=w*c+h*s;
+    p.setXYZ(i,x+dx*u,y+h*c-w*s,z+dz*u);
+  }
+  p.needsUpdate=true;
+  mesh.geometry.computeBoundingSphere();
 }

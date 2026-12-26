@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict';
 import {fitInterior} from '../../city/architecture/interior-plan.js';
 import {labPlan,labFloor,labKeys,labWalk,labDevice,labZone,labEdge,labBack,labGates,jamb,labWall} from '../../city/architecture/quantum-layout.js';
-import {countColumns,columns} from '../../city/architecture/quantum-objects.js';
+import {countColumns,columns,lineBench} from '../../city/architecture/quantum-objects.js';
 import {roomWalkable,enterRoom,roomStep} from '../../city/places.js';
 import {pathTo} from '../../city/architecture/visits.js';
 import {room} from '../../city/architecture/campus-room.js';
@@ -16,10 +16,10 @@ const id='physics',walk=labWalk(),p={...enterRoom(id),elevation:0};
 const free=(x,z)=>roomWalkable(id,x,z);
 const inside=(u,v)=>free(...labFloor.world(u,v));
 const advance=(_x,_z,_h,x,z)=>free(x,z)?0:null;
-const controlsAt=['labPlate','labBench','labCompare','labGraph','labCopy',undefined];
-const wings=['prepare','bench','detector','detector','log','bench'];
+const controlsAt=['labPlate','labBench','labCompare','labGraph','labCopy','studyLine',undefined];
+const wings=['prepare','bench','detector','detector','log','electric','bench'];
 assert.equal(labDevice(p)[0],'labBench');
-assert.equal(walk.stops.length,6);
+assert.equal(walk.stops.length,7);
 for(const d of [-1,1]){
   const u=labWall*d;
   for(const gate of labGates){
@@ -57,7 +57,7 @@ for(const stop of [...walk.stops].reverse())move(stop);
 for(const {frame} of labPlan.mounted)assert.ok(!inside(...frame.position));
 
 const spare=[...labPlan.byId].filter(([,v])=>!v.spec);
-assert.deepEqual(spare.map(([name])=>name),['tray','meter','receiver','sensor']);
+assert.deepEqual(spare.map(([name])=>name),['tray','receiver','sensor']);
 const extension=fitInterior(labPlan.zones,{tray:{
   body:[-.471,.471,-.15,.15],reach:[-.481,.481,.16,1.83],view:[0,1.61,0,0],
   caption:'test',note:'test',action:['sample','on','off'],load:async()=>()=>{}
@@ -65,7 +65,7 @@ const extension=fitInterior(labPlan.zones,{tray:{
 const [,x,z,yaw]=extension.stops[0];
 assert.equal(extension.at({x,z,yaw})[0],'sample');
 assert.ok(!labPlan.at({x,z,yaw}));
-assert.equal(labPlan.stops.length,5);
+assert.equal(labPlan.stops.length,6);
 
 const interior=await room(id),parts=[];
 for(const _ of interior.build(parts)){}
@@ -99,6 +99,20 @@ function show(session,extra={}){
   assert.deepEqual([...new Set(visible.map(m=>m.userData.plate))],[session?.mode||'double']);
 }
 show(null);
+// Check the live face geometry, independently of the overlay text.
+const needle=name=>group.children.find(m=>m.userData.lineNeedle===name).geometry.attributes.position;
+const tip=name=>[...needle(name).array];
+const initial=tip('current');
+assert.equal(initial.length,12);
+lineBench.adjust(200,false);show(null);
+assert.notDeepEqual(tip('current'),initial);
+const lowHeat=tip('heat'),amps=tip('current');
+lineBench.adjust(200,true);show(null);
+assert.notDeepEqual(tip('heat'),lowHeat);
+assert.deepEqual(tip('current'),amps);
+lineBench.adjust(100,false);show(null);
+assert.deepEqual(tip('current'),initial);
+
 assert.equal(digit(note,0),64);
 assert.equal(digit(current,3),63);
 assert.equal(bit(plots,0),0);
@@ -143,4 +157,4 @@ assert.ok(largest.total<limits.resident);
 disposeBlock(detector);
 disposeBlock(group,controls);
 assert.equal(group.children.length,0);
-console.log('OK lab, 4 zones, 6 stops both ways, 4 bays, 0/1/prefix/5000, local geometry bytes',usage.total,largest.total);
+console.log('OK lab, 5 zones, 7 stops both ways, 3 spare bays, 0/1/prefix/5000, local geometry bytes',usage.total,largest.total);

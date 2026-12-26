@@ -63,4 +63,6 @@ def tour_benches(p,w,entry,device,shot,next_stop,network):
     device(USE)
     note=shot('copied')
     assert f'抄錄 {m}、400、400 點' in note['hint'] and note['pose']==log['pose'],note
-    return next_stop(6)
+    meter=next_stop(6)
+    assert '輸電實驗台' in meter['loc'] and '試試輸電' in meter['use'],meter
+    return next_stop(7)

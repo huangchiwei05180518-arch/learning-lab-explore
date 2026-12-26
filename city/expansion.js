@@ -50,7 +50,7 @@ function mapRegionLabel(place){
   return place.name;
 }
 
-export function createCityExpansion({go,showDialog,getEngine,observationEntry,initialWater='low',fromIsland=false,appendExperimentSearch,onExitSky,onPowerStage}){
+export function createCityExpansion({go,showDialog,getEngine,observationEntry,initialWater='low',fromIsland=false,appendExperimentSearch,onExitSky,onPowerStage,onLine}){
   const cards=new Map(cityCards().map(record=>[record.id,record])), routes=bookRoutes();
   const panel=byId('city-place-controls'), pins=byId('city-observation-pins'), action=byId('city-place-action');
   const viewport=byId('city-study-view'), controls=byId('city-study-controls'), viewer=byId('viewer');
@@ -564,11 +564,13 @@ export function createCityExpansion({go,showDialog,getEngine,observationEntry,in
     const tpl=document.getElementById('city-power-template');
     if(!tpl?.content)return;
     host.append(tpl.content.cloneNode(true));
+    const line=host.querySelector('[data-line-open]');
+    line.onclick=()=>{if(powerReady&&!line.disabled&&gridStep===1)onLine(line);};
     appendExperimentSearch?.('city-power-five-stations','電力教學',host);
     import('./power/embed/city-station.mjs?v=city-power-compact-1').then(({mountCityPowerStation})=>{
       if(id!==powerRequest||mountedPowerHost!==host||!host.isConnected)return;
       powerController=mountCityPowerStation(host.querySelector('[data-city-power-station]'),{
-        initial:gridStep,onStage(index){gridStep=index;getEngine()?.showPowerStage?.(index);onPowerStage?.(index);},
+        initial:gridStep,onStage(index){gridStep=index;line.hidden=index!==1;getEngine()?.showPowerStage?.(index);onPowerStage?.(index);},
         onTravel:(index,arrive)=>getEngine()?.toStation?.('power-hall',index,arrive)
       });
     }).catch(()=>{}); // Initial note and five readable entries remain available.
@@ -622,6 +624,8 @@ export function createCityExpansion({go,showDialog,getEngine,observationEntry,in
       localNote.textContent=flatGallery?'圖文備援・3D 展示未載入，可依序查看五站。':'穿過正門，走到燈形標記前；看完沿原門回街。';
       if(!powerReady)syncPowerExhibit(null);
       else powerController?.setMoving(gridMoving);
+      const line=mountedPowerHost?.querySelector("[data-line-open]");
+      if(line)line.disabled=gridMoving;
     }
     observedExhibit=(!!waferMount&&(!!waferStation||transferring||flatGallery))||powerReady;
     if(!observedExhibit&&panel.hasAttribute('data-city-open-exhibit'))closeMenu(true);
@@ -1096,6 +1100,7 @@ export function createCityExpansion({go,showDialog,getEngine,observationEntry,in
       if(key==='studyWafer'&&location==='wafer-hall'&&observedExhibit){
         return toggleMenu('place',opener,true);
       }
+      if(key==='studyLine')return onLine(opener);
       if(key.startsWith('studyGrid')&&location==='power-hall'&&powerReady){
         return toggleMenu('place',opener,true);
       }
