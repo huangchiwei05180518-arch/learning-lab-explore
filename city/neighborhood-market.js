@@ -5,10 +5,13 @@ export const market=Object.freeze({cx:marketSite.origin[0],cz:marketSite.origin[
 const inBox=(x,z,[a,b,c,d])=>x>=a&&x<=b&&z>=c&&z<=d;
 const [px,,pz]=market.sign;
 const post=[px+.02,px+.17,pz-.1,pz+.07];
-const goods=[...market.stalls,...marketSite.stores,marketSite.baskets,marketSite.planter];
+// The gaps between furniture and posts lead up to the timber screens.
+// Use the same continuous wall bounds for walking and the detailed model.
+export const marketScreens=[11.413,14.328].map(x=>[x-.0365,x+.0365,32.639,37.369]);
+const solids=[...market.stalls,...marketSite.stores,marketSite.baskets,marketSite.planter,...marketScreens];
 export function marketBlocked(x,z){
   if(marketSite.shifted)[x,z]=marketSite.local(x,z);
-  return goods.some(([l,r,n,f])=>x>=l-.093&&x<=r+.093&&z>=n-.075&&z<=f+.075)
+  return solids.some(([l,r,n,f])=>x>=l-.093&&x<=r+.093&&z>=n-.075&&z<=f+.075)
     ||marketSite.posts.some(([u,v])=>Math.abs(u-x)<.149&&Math.abs(v-z)<.149)
     ||inBox(x,z,post);
 }
