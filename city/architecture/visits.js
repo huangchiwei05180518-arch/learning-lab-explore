@@ -239,7 +239,8 @@ export function pathTo(place,walk,stop,advance){
 // Follow the walking path with the eyes, keeping the body on the tested
 // straight segments. At a bend look around it before reaching the corner.
 // In a narrow doorway let the view catch up before stepping into the room.
-const interiorTurns=new Set(['shopping-centre','mall-balcony','cinema','clothing-shop','cafe','sports','museum','aviation-terminal','island-station']);
+const interiorTurns=new Set(['shopping-centre','mall-balcony','cinema','clothing-shop','cafe','sports','museum','aviation-terminal','island-station',
+  'school','library','school-footpath','library-footpath','metro-campus-footpath','sports-footpath','island-sports-footpath']);
 function corridorView(place,route,goal,d,dx,dz){
   const [x,z,y=0]=route[0],next=route[1];
   const ahead=Math.atan2(-dx,-dz);

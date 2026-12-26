@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import * as T from '../../vendor/three.module.js';
 import {createBlocks} from '../../city/architecture/blocks.js';
-import {airfield,stationSite} from '../../city/architecture/sites.js';
+import {airfield,stationSite,school,library} from '../../city/architecture/sites.js';
 import {limits} from '../../city/architecture/resources.js';
 
 const pending=[],events=[],scene=new T.Scene(),camera=new T.PerspectiveCamera();
@@ -29,7 +29,8 @@ const child=()=>loader.sizes().filter(r=>r.id.endsWith('/inside'));
 const doors=[
   [airfield,(airfield.door[0]+airfield.door[1])/2,airfield.envelope[2],1,1.72],
   [stationSite,0,stationSite.hall[3],-1,3.4],
-  [stationSite,0,stationSite.hall[2],1,1.68]
+  [stationSite,0,stationSite.hall[2],1,1.68],
+  ...[school,library].map(s=>[s,(s.door[0]+s.door[1])/2,s.front,1,(s.front-s.lane[2])*.78])
 ];
 for(const [site,center,sill,sign,reach] of doors){
   const yaw=site.heading+(sign>0?Math.PI:0);

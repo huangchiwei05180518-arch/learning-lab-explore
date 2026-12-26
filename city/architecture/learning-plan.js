@@ -1,5 +1,6 @@
 import {school,library,gym} from './sites.js';
 import {fixture} from './fixtures.js';
+import {fitInterior} from './interior-plan.js';
 import {readingArticle} from '../campus-reading.js?v=city-campus-reading-1-sign-1';
 
 // Island-only shelf marks. Each points at an existing shared record.
@@ -27,15 +28,15 @@ function counter(id,x,z,yaw,w,depth,distance,pitch,ports,angle=0){
 }
 export const board=counter('question',-3.67,6.56,north,4.13,.24,2.735,.031,
   {'teacher-board':[0,1.29,.174],'lesson-call':[1.86,.733,.15]});
-export const balance=counter('classWeigh',3.32,4.548,north,2.48,1.077,1.767,-.198,
+export const balance=counter('classWeigh',3.32,4.548,north,2.48,1.077,2.245,-.203,
   {'class-balance':[.018,.907,0],'class-water':[-.662,.899,.02]});
 export const airModel=counter('airFlow',5.59,1.908,west,1.838,.542,1.768,-.083,
   {'vent-handle':[0,.98,.27]});
-export const reception=counter('bookReturn',-5.118,3.547,east,2.042,.904,1.526,-.201,
+export const reception=counter('bookReturn',-5.118,3.547,east,2.042,.904,1.902,-.252,
   {'return-slot':[.19,.758,.443],'librarian-call':[.552,1.056,.18]});
 export const terminal=counter('bookQuery',-1.86,2.859,north,1.24,.872,1.383,-.156,
   {'catalogue':[0,1.288,.029]});
-export const selfLoan=counter('scanLoan',-.816,.859,0,1.512,.808,1.435,-.207,
+export const selfLoan=counter('scanLoan',-.816,.859,0,1.512,.808,1.86,-.235,
   {'reader-card':[.283,.92,.232],'scan-pad':[-.316,.929,.066]});
 export const sunDesk=counter('libraryShade',4.234,.783,0,2.997,.893,1.66,-.018,
   {'reading-lamp':[-.607,1.253,.121]});
@@ -44,8 +45,32 @@ export const shelves=readingList.map(([code],i)=>
     {['shelf-'+code]:[0,1.356,.348]}));
 export const desks=[-4.632,-2.704].flatMap(x=>[1.236,2.867].map(z=>[x,z]));
 export const benches=[[-1.597,.748],[1.597,.748]];
-export const schoolEquipment=[board,balance,airModel];
-export const libraryEquipment=[reception,terminal,selfLoan,sunDesk,...shelves];
+// Equipment uses the existing anchors above. These spare wall positions
+// are inert until a module is mounted. Only an occupied bay contributes
+// a fixture, a solid footprint, a visit, and an indoor model.
+export const schoolPlan=fitInterior([
+  {id:'porch',name:'門廳',bounds:[-1.36,1.36,0,2.58],bays:[]},
+  {id:'class',name:'教室',bounds:[-6,0,0,6.84],bays:[
+    ['class-wall',-5.67,.072,4.13,east]
+  ]},
+  {id:'roof',name:'屋頂通風',bounds:[1.36,6,0,2.18],bays:[]},
+  {id:'measure',name:'量測桌',bounds:[0,6,0,6.84],bays:[
+    ['lab-wall',5.65,.072,4.567,west]
+  ]}
+],{},{lookAt:true});
+export const libraryPlan=fitInterior([
+  {id:'loans',name:'借還書區',bounds:[-6.19,-2.54,1.961,5.76],bays:[
+    ['returns-wall',-2.978,.072,5.359,north]
+  ]},
+  {id:'scan',name:'自助借書',bounds:[-1.271,.328,0,2.736],bays:[]},
+  {id:'collection',name:'館藏書架',bounds:[-2.54,6.19,2.994,5.76],bays:[]},
+  {id:'reading',name:'閱覽席',bounds:[1.979,6.19,0,2.994],bays:[]},
+  {id:'catalogue',name:'館藏查詢',bounds:[-6.19,1.979,0,3.03],bays:[
+    ['entry-wall',-5.37,.072,.381,0]
+  ]}
+],{},{lookAt:true});
+export const schoolEquipment=[board,balance,airModel,...schoolPlan.mounted.map(b=>b.frame)];
+export const libraryEquipment=[reception,terminal,selfLoan,sunDesk,...shelves,...libraryPlan.mounted.map(b=>b.frame)];
 // Solid footprints describe the same furniture as the near mesh, even
 // while its optional module is loading. All views remain on the public floor.
 const plans=new Map([
