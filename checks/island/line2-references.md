@@ -226,3 +226,13 @@
 | [美國消防署 · 住家偵煙器](https://www.usfa.fema.gov/prevention/home-fires/prepare-for-fire/smoke-alarms/) · [紐約消防局 · 立管系統](https://www.nyc.gov/site/fdny/business/all-certifications/cof-s13.page) · [Pierce · 雲梯車](https://www.piercemfg.com/fire-trucks/aerials) | 透過房間剖面、立管和支腿底座，分別辨認天花板偵煙、樓層送水與支撐寬度。室內尺寸與模型比例是島內教學示意。 |
 
 連橋、二樓展廊及其伸長方向是島內原創配置。可加展的防火門只在驗證副本出現。
+
+## 36　警察局與社區巡邏車 · police-station
+
+| 參照來源 | 可對照位置及採用特徵 |
+|---|---|
+| [香港古物古蹟辦事處 · 前中區警署](https://www.amo.gov.hk/en/historic-buildings/monuments/hong-kong-island/monuments_53/index.html) | 從街口看淺色石柱支撐的拱廊、紅磚和高處通風格柵。把通高柱和遮陽迴廊縮到島上既有門面，保留 110、星徽及藍色服務識別。 |
+| [Herzog & de Meuron · 歷史建築群活化](https://www.herzogdemeuron.com/projects/296-tai-kwun-centre-for-heritage-art/) | 從前庭進公共服務櫃臺，利用不同朝向的門面區分街道、側院和後側專用範圍。 |
+| [美國 GM Envolve · 警用運動休旅車](https://www.gmenvolve.com/fleet/police) | 社區巡邏車可從側邊看到兩排乘座和後部載物區，配高車頂、後艙門和踏板。車體為島上自製，配色沿用警局的藍白色。 |
+
+尺寸、警徽、動線與車型皆屬島內教學設計。戒護區僅作分隔並標示專用後門，訪客不可進入。路口棋盤沿用原有操作入口。出庫轉彎使用車輛模型和既有軌跡另行檢查。

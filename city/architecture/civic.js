@@ -7,7 +7,7 @@ import {civicCar} from './civic-car.js';
 import {attendant} from './people.js';
 import {floor,hangingLight,planter} from './finishes.js';
 import {civicRoomById,roomWalls} from '../civic-rooms.js?v=island-streets-1';
-import {attendantFoot,queueMachine,crossingTable,reception,waiting,servicePost,postX,shelf,
+import {separateRoom,attendantFoot,queueMachine,crossingTable,reception,waiting,servicePost,postX,shelf,
   comms,locker,equipmentBench,civicRoutePoint,dutyAnchors,carHome} from './civic-plan.js';
 import {contains} from './mall-plan.js';
 import {inSight} from './fixtures.js';
@@ -146,6 +146,22 @@ function forecourt(s){
     box(marine,-43.066,2.514,37.138,2.406,.393,.124);
     sign('社區服務車',-43.066,2.514,37.216,2.304,.346,0,blueInk);
   });
+  // Public visitors take the blue line. Staff leave the duty room
+  // directly on the gold line, keeping the walk-in counter clear.
+  const [l,r,n,f]=separateRoom;
+  const x=(l+r)/2,side=station.x-3.713;
+  box(ink,r+.037,1.699,30.062,.078,.487,1.701);
+  sign('← 巡邏車棚',r+.081,1.699,30.062,1.571,.317,right,'#174659');
+  box(marine,x,2.261,n-.14,1.348,.398,.06);
+  sign('戒護專用',x,2.261,n-.177,1.26,.284,Math.PI,blueInk);
+  box(ink,side,2.746,(n+f)/2,1.168,.173,f-n);
+  for(const v of [29.391,30.725,31.617])box(0xffedba,side,2.647,v,.849,.042,.169);
+  for(let i=0;i<8;i++){
+    const z=30.641+i*.844;
+    box(brass,side,.104,z,.052,.012,.661);
+    for(const a of [-1,1])box(brass,side+a*.059,.105,z+.269,.046,.012,.185,0,-a*.698);
+  }
+  for(const d of [-1,1])box(marine,station.x+d*.702,.137,37.357,.069,.011,2.511);
   // The forecourt joins the lookout pavement, outside both buildings.
   box(0xd1d6c6,-41.44,.058,37.29,6.768,.06,.37);
 }
