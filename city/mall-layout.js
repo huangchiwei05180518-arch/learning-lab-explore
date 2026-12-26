@@ -1,4 +1,4 @@
-import {northSolids,rearWallRuns,fashionWing} from './architecture/annex-plan.js';
+import {northSolids,rearWallRuns,fashionWing,diningWing} from './architecture/annex-plan.js';
 import {natureShelf,natureTable} from './architecture/book-plan.js';
 import {mall} from './architecture/sites.js';
 import {liftWalls,contains as inRect} from './architecture/mall-plan.js';
@@ -43,6 +43,7 @@ export const mallProps={
 const solids=[...northSolids,...mallPassageWalls,...mallRooms.flatMap(mallRoomWalls),...Object.values(mallProps).flat()];
 export const mallRoomAt=(x,z)=>roomInPlan(...mall.local(x,z));
 function roomInPlan(x,z){
+ if(inRect(x,z,diningWing))return 'mall-passage';
  if(inRect(x,z,fashionWing))return 'clothing-shop';
  if(inRect(x,z,passage) && z<rearDoorZ)return 'mall-passage';
  for(const room of mallRooms){

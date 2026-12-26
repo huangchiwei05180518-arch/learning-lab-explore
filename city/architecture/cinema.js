@@ -90,11 +90,11 @@ function concessions(s){
 export function lobby(list){
   const s=studio(list,0,0,0,48),{box,soft,sign}=s;
   mallFloor(list,'lobby',[-5.566,1.566,32.442,37.404],.102,'#ad8175','#94665c',[[.38,34.918,1.4,2.449],[-3.917,34.824,1.67,2.784]],.767);
-  // Pack both tall posters next to the floor before the short labels.
-  // The first atlas row uses 349 + 174 + 174 + 325 = 1022 of 1024 px.
+  const lobbyPosters=studio(list);
+  // Crop the two portrait illustrations separately from the narrow lettering.
   for(let i=0;i<2;i++){
-    poster(s,.303+i*.971,1.319,32.23,Math.PI,!!i);
-    poster(s,-2.771,1.276,34.442+i*1.287,half,!!i);
+    poster(lobbyPosters,.303+i*.971,1.319,32.23,Math.PI,!!i);
+    poster(lobbyPosters,-2.771,1.276,34.442+i*1.287,half,!!i);
   }
   slab(s,plum,[-5.595,1.507,32.44,37.454],0,.084);
   box(0x50273c,-1.646,.113,34.941,1.154,.017,4.733);
@@ -108,6 +108,7 @@ export function lobby(list){
   for(const z of [33.416,35.056,36.597]){
     box(light,-1.605,2.357,z,1.679,.039,.166);
   }
+  lobbyPosters.finish();
   concessions(s);
   s.finish();
 }

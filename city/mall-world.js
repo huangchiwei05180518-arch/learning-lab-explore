@@ -1,4 +1,4 @@
-import {northWalls,rearWallRuns,northPassages,rear} from './architecture/annex-plan.js';
+import {northWalls,rearWallRuns,northPassages,rear,foodGate} from './architecture/annex-plan.js';
 // One continuous mall. All fixtures and floor plates are in island coordinates.
 import {arcadeOrders,mosaic} from './architecture/arcade.js';
 import {mall} from './architecture/sites.js';
@@ -134,7 +134,7 @@ function facade(s){
 function arcade(s){
   const {box,tube,sign}=s;
   slab(s,stone,passage,-.026,.114);
-  mosaic(s);s.part({},()=>arcadeOrders(s));
+  s.part({},()=>arcadeOrders(s));
   for(const wall of northWalls)slab(s,ivory,wall,0,2.457);
   for(const wall of mallPassageWalls)slab(s,ivory,wall,0,2.447);
   for(const r of mallRooms){
@@ -173,15 +173,16 @@ function arcade(s){
     if(x<0)box(0xbda175,x,.098,34.623,.067,.027,4.35);
     rampSign(s,x<0?'中庭 ←':'1F  咖啡吧',x,2.197,32.455,1.562,Math.PI,'#614432');
   }
-  for(const [x,label] of [[-12,'← 書店   中庭   電梯 →'],[-6.571,'← 中庭    1F 咖啡吧 →'],[8,'← 影城    咖啡吧']]){
+  for(const [x,label] of [[-12,'← 書店   中庭   電梯 →'],[-6.571,'← 中庭    1F 咖啡吧 →']]){
     rampSign(s,label,x,1.667,29.986,2.923);
   }
   for(const [a,b] of northPassages){
     const x=(a+b)/2;
-    rampSign(s,'↑  服飾街  ・  北口',x,2.88,29.931,b-a-.186,0,'#793443');
+    const dining=a===foodGate[0];
+    rampSign(s,dining?'↑  國際美食街':'↑  服飾街  ・  北口',x,2.88,29.931,b-a-.186,0,'#793443');
     rampSign(s,'中庭  ↑  咖啡吧',x,2.88,29.774,b-a-.186,Math.PI,'#275453');
-    s.part({streetSign:true},()=>rampSign(s,'商場北口  ・  服飾街',x,4.105,rear-.069,b-a-.109,Math.PI,'#384b51'));
-    for(const d of [-1,1])tube(brass,[x+d*.956,3.025,29.85],[x+d*.956,6.117,29.85],.028);
+    s.part({streetSign:true},()=>rampSign(s,dining?'商場  ・  美食街':'商場北口  ・  服飾街',x,4.105,rear-.069,b-a-.109,Math.PI,'#384b51'));
+    for(const d of [-1,1])tube(brass,[x+d*(b-a)*.395,3.025,29.85],[x+d*(b-a)*.395,6.117,29.85],.028);
   }
   for(const z of [33.4,35.527])tube(light,[-6.67,2.318,z],[-6.67,2.357,z],.235);
 }
@@ -274,8 +275,10 @@ function elevator(s){
   });
 }
 export function buildMall(list){
-  // Repeated paving and all the street lettering share a single atlas.
-  const s=studio(list,0,0,0,46);
+  // Square compass artwork stays out of the narrow strips used for lettering.
+  const paving=studio(list);
+  mosaic(paving);paving.finish();
+  const s=studio(list,0,0,0,36);
   facade(s);arcade(s);balcony(s);stairs(s);elevator(s);
   s.finish();
 }

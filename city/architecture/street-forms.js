@@ -1,4 +1,4 @@
-import {northPassages,streetWings,rearWallRuns,rear} from './annex-plan.js';
+import {northPassages,streetWings,rearWallRuns,rear,joint} from './annex-plan.js';
 // Visible from the opposite pavement. The low and full models use the
 // same roof profiles in plot coordinates. Displays reuse coloured geometry
 // without sign textures. Exterior daylight is baked by the shared studio.
@@ -1019,8 +1019,8 @@ export function colonnade(s,detail){
 
 // Shared street-facing arch at the library end of the shopping walk.
 // Only the two shop roofs meet the old plate. The middle stays glazed.
-function northFront(s,detail){
-  const {box}=s,[left,right]=streetWings[0],[a,b]=northPassages[0];
+function northFront(s,detail,index){
+  const {box}=s,[left,right]=streetWings[index],[a,b]=northPassages[index];
   const z=rear;
   for(const [l,r] of [[left,a],[b,right]]){
     const x=(l+r)/2;
@@ -1054,11 +1054,11 @@ function northFront(s,detail){
 function glassStreet(s,detail){
   const {x,z,r,foot,spring,tip}=mall.crossing;
   const {glassFace}=s;
-  function span(start,end,axis,bays){
+  function span(start,end,axis,bays,cx=x,radius=r){
     const n=detail?10:6;
     const arc=(u,i)=>{
-      const a=i*Math.PI/n,h=foot+1.43*Math.sin(a),w=r*Math.cos(a);
-      return axis?[u,h,z+w]:[x+w,h,u];
+      const a=i*Math.PI/n,h=foot+1.43*Math.sin(a),w=radius*Math.cos(a);
+      return axis?[u,h,z+w]:[cx+w,h,u];
     };
     for(let i=0;i<n;i++){
       glassFace(i%4===1?0x88d7d9:0x428b9a,arc(start,i),arc(end,i),arc(end,i+1),arc(start,i+1));
@@ -1067,7 +1067,8 @@ function glassStreet(s,detail){
         const u=start+(end-start)*j/bays;
         beam(s,j===0||j===bays?brass:green,arc(u,i),arc(u,i+1),.062,.085);
       }
-      const o=axis?[start,foot,z]:[x,foot,end];
+      const o=axis?[start,foot,z]:[cx,foot,end];
+      if(cx!==x)glassFace(0x8ed2ca,[cx,foot,start],arc(start,i),arc(start,i+1));
       glassFace(0x8ed2ca,o,arc(axis?start:end,i),arc(axis?start:end,i+1));
     }
     beam(s,green,arc(start,n),arc(end,n),.08);
@@ -1085,6 +1086,7 @@ function glassStreet(s,detail){
   span(11.17,x+r,true,detail?4:2);
   span(z+r,37.964,false,detail?4:2);
   span(z-r,rear,false,detail?4:2);
+  for(const [a,b] of northPassages.slice(1))span(joint,rear,false,detail?4:2,(a+b)/2,(b-a)/2);
   // Square corners below become eight equal facets around the clerestory.
   const edge=(i,h,w)=>{
     const a=Math.PI*(2*i+1)/8;
@@ -1167,7 +1169,7 @@ export function marketDome(s,detail){
     if(detail)for(let i=-3;i<=3;i++)box(0x71777c,u,6.863,34.417+i*.167,1.153,.052,.059);
   }
   for(const [l,r] of rearWallRuns)box(green,(l+r)/2,6.144,29.694,r-l,.142,.123);
-  northFront(s,detail);
+  for(let i=0;i<streetWings.length;i++)northFront(s,detail,i);
   box(green,1.907,6.144,38.108,19.062,.142,.123);
   for(let j=0;j<4;j++){
     const v=33.156+j*1.22;

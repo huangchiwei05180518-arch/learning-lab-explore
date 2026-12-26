@@ -1,3 +1,4 @@
+import {foodStreet} from './food-street.js';
 import {fashion} from './boutiques.js';
 import * as T from '../../vendor/three.module.js';
 import {buildMall} from '../mall-world.js';
@@ -15,7 +16,7 @@ export function* mall(list){
   }
   buildMall(list);
   yield;
-  fashion(list);
+  fashion(list);foodStreet(list);
   yield;
   shop('shopping-centre',atrium);
   list.push(...makeKaykitFurnitureMeshes(T,'table_medium_long',{x:-9.60,y:.04,z:35.22,scale:.45}));

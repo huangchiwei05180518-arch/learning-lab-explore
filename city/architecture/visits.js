@@ -1,4 +1,4 @@
-import {fashionWing,boutiques} from './annex-plan.js';
+import {fashionWing,boutiques,diningWing,kitchens,foodGate} from './annex-plan.js';
 import {turnout,reception,cleanup,refill,alarms,rescue,bookDesk,till,cafe,sewingBench} from './fixtures.js';
 import {fire,mall as arcade,busLine,stationSite,shopTransfer,metroLine,school,library,gym,skyDeck,spaceCentre} from './sites.js';
 import {contains} from './mall-plan.js';
@@ -93,6 +93,20 @@ export const walks=[
     stops:[['走進中庭',...arcade.views.atrium],['看書店結帳',...bookDesk.views[0]],
       ['找電梯',-12.479,33.91,-1.443,.073],['走進電梯',-8.958,33.635,half,-.082],
       ['回到中庭',...arcade.views.atriumReturn]]
+  },
+  {
+    id:'food-street',start:[...arcade.world(8.4,29.24),0],
+    near:({x,z,elevation})=>!elevation&&contains(x,z,diningWing),
+    via:[[(foodGate[0]+foodGate[1])/2,29.48],[8.416,27.072],[8.416,24.623],[8.416,31.132]],
+    observations:new Map([
+      ['日本壽司','找海苔卷和握壽司，看看外層有何不同。'],
+      ['義大利披薩','找出烤窯前兩張薄餅的切線和配料。'],
+      ['墨西哥玉米餅','玉米餅折起來包住了哪些餡料？'],
+      ['印度咖哩','三口銅鍋裡的咖哩各是什麼顏色？'],
+      ['回鐘下用餐','座位靠牆，讓出中間的走道。']
+    ]),
+    stops:[...kitchens.map(k=>[k.name,k.x+k.side*1.224,k.z,k.side*half,-.274]),
+      ['回鐘下用餐',9.035,31.142,-half,-.373]]
   },
   {
     id:'fashion-street',start:[...arcade.world(3.2,29.12),0],
