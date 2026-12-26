@@ -76,10 +76,8 @@ function stationSilhouette(b){
     const [a,bz,t]=railFrame(bend+(i+.5)*step);
     b.box(0x756c60,a,-.016+(i%2)*.002,bz,step+.226,.065,2.43,0,t);
   }
-  b.box(0x09686a,x+3.29,3.43,z,4.27,.224,hi-lo+.74);
   b.box(0xe8ddbb,x+3.29,.036,z,3.93,.152,hi-lo);
-  for(const d of [-4.52,4.52])b.box(0x21454a,x+4.78,1.721,z+d,.21,3.429,.21);
-  terminalProfile(b);
+  terminalProfile(b,stationSite);
   b.box(0xd3cab1,-13.9,.01,-4.83,45.28,.18,3.65);
 }
 function shuttleSilhouette(b){

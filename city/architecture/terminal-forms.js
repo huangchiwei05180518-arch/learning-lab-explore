@@ -1,7 +1,7 @@
 // The broad side faces the station square, the low side meets the train.
 // A tall glazed gable and a timber soffit open onto the square.
 import {shell} from './shell.js';
-import {canopyHeight as high,canopyEdge as edge,canopyFeet,platformPosts,ridgeX} from '../island-station.js';
+import {canopyHeight as high,canopyEdge as edge,canopyFeet,platformPosts,ridgeX,sportsPillars} from '../island-station.js';
 
 const pale=0xf9f3de,oak=0xe7a65c,cedar=0xae5a31,steel=0x254352,teal=0x11696c,
   copper=0xcb6f3a,gold=0xffbc44,light=0xffecb9;
@@ -163,6 +163,63 @@ export function platformCover(s,close){
   }
 }
 
+// At the arena, keep the boarding side completely open. The same folded
+// section spans the full queue, supported only on the existing four pads.
+// Daylight enters between the two shaded wings directly above the queue.
+export function branchCover(s,site,close){
+  const {railX:x,stopZ:z,sportsPlatform:[,,lo,hi]}=site;
+  const profile=[[1.624,3.827],[2.453,3.673],[3.638,3.537],[4.774,3.424],[5.219,3.684]];
+  function p(i,d,drop=0){const [u,y]=profile[i];return [x+u,y-drop,d];}
+  // The entrance and track side share a thin gold flashing over the
+  // dark, forked ribs. The glazing has no opaque backing at close range.
+  for(let i=0;i<4;i++){
+    const a=(d,h)=>p(i,d,h),b=(d,h)=>p(i+1,d,h);
+    if(i===1&&close)s.glassFace(0x7ecfd9,a(lo),a(hi),b(hi),b(lo));
+    else{
+      s.face([0x17566c,0x9ed2d6,0x33777a,0xe2a645][i],a(lo),a(hi),b(hi),b(lo));
+      s.face(i===3?0xefa744:0xd38d54,a(lo,.112),b(lo,.112),b(hi,.112),a(hi,.112));
+    }
+    for(const [u,v] of [[lo,1],[hi,-1]]){
+      const [L,R]=v===1?[b,a]:[a,b];
+      s.face(pale,L(u,.182),R(u,.182),R(u),L(u));
+      s.tube(steel,a(u,.196),b(u,.196),.039,.039,5);
+    }
+  }
+  for(const i of [0,4]){
+    const [a,b]=i===0?[lo,hi]:[hi,lo];
+    s.face(teal,p(i,a,.174),p(i,b,.174),p(i,b),p(i,a));
+    s.tube(gold,p(i,lo,.176),p(i,hi,.176),.037,.037,6);
+  }
+  for(const i of [1,2,3]){
+    s.tube(steel,p(i,lo,.077),p(i,hi,.077),.081,.081,6);
+    if(close){
+      s.tube(0x97bdbb,p(i,lo,-.014),p(i,hi,-.014),.032,.032,5);
+      if(i===2)s.lit(()=>s.tube(light,p(i,lo,.171),p(i,hi,.171),.046,.046,5));
+    }
+  }
+  for(const [u,v] of sportsPillars){
+    s.tube(teal,[u,.116,v],[u,3.326,v],.104,.091,close?10:5);
+    s.tube(pale,[u,.126,v],[u,.718,v],.127,.114,close?10:5);
+    s.tube(pale,[u,2.241,v],p(1,v,.155),.118,.058,6);
+    s.tube(pale,[u,2.451,v],p(4,v,.137),.101,.066,6);
+    if(close){
+      s.tube(copper,[u,2.127,v],[u,2.238,v],.141,.134,8);
+      for(const side of [-1,1]){
+        const end=v+side*.936;
+        s.tube(pale,[u,2.567,v],p(2,end,.124),.085,.046,5);
+      }
+    }
+    for(let i=0;i<4;i++)s.tube(steel,p(i,v,.153),p(i+1,v,.153),.065,.065,5);
+  }
+  if(close){
+    for(let i=1;i<14;i++){
+      const v=lo+(hi-lo)*i/14;
+      s.tube(0x537d88,p(1,v,.022),p(2,v,.022),.031,.031,5);
+      for(const k of [0,2])s.tube(0xa96032,p(k,v,.137),p(k+1,v,.137),.039,.039,4);
+    }
+  }
+}
+
 export const clockPoint=[0,6.136,4.33];
 export function dial(s,x,y,z,r,detail){
   const arm=(c,d,w,h,t)=>s.tube(c,[x,y,z+d*r],[x,y,z+w*r],h*r,h*r,t);
@@ -180,10 +237,10 @@ export function dial(s,x,y,z,r,detail){
   if(detail)arm(copper,.16,.255,.073,10);
 }
 
-export function terminalProfile(builder){
+export function terminalProfile(builder,site){
   builder.batch((list,x,y,z)=>{
     const s=shell(list,x,y,z);
-    stationVault(s,false);platformCover(s,false);
+    stationVault(s,false);platformCover(s,false);branchCover(s,site,false);
     s.box(0xe3d6b6,0,.052,.478,18.49,.104,6.21);
     s.box(0x1e5665,0,1.664,-2.536,18.39,3.243,.138);
     for(const side of [-1,1]){

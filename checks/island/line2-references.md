@@ -121,3 +121,9 @@
 [鹿特丹中央車站設計團隊 Benthem Crouwel Architects](https://www.benthemcrouwel.com/projects/rotterdam-central-station) 說明兩側街區的反差、金屬屋頂指向市中心、木材和玻璃入口，以及與站前廣場銜接的三角輪廓。
 
 島上重畫偏向接駁站的非對稱折頂。銀灰金屬分縫、木質簷底、銅色燈帶與前庭的玻璃山牆在同一屋面下。月台一面較低，天窗橫跨站廳。保留原站名、站鐘、黃線、售票和驗票設備。本島車站與列車尺寸、可走範圍及轉乘路線是教學場景自訂值。
+
+## 25　體育館站 · island-sports
+
+[鹿特丹中央車站設計團隊 Benthem Crouwel Architects](https://www.benthemcrouwel.com/projects/rotterdam-central-station) 說明以不同尺度回應市中心及住宅區的乘客流量。島嶼站採大折頂，體育館站採開放的窄月台與連續採光帶，兩站以金屬折邊和暖木簷底呼應。
+
+本島自行設計的四組分叉柱、玻璃跨幅和金色雨棚飾邊避開月台黃線。保留北端體育館步道、到站指引、側邊護欄與候車區。分叉柱和出入口尺寸按本島所有車門開合位置配置。
