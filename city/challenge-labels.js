@@ -1,8 +1,12 @@
 // The island guide, search results and earned passport seals share the
 // same public labels. These seals are separate from the 15 nearby goals.
-export const moonSeals=['選登陸點','撐過月夜'].map((name,index)=>({
-  name,id:index?'moon-night':'moon-base',place:'spaceport',zone:'月球生存',source:'月面觀察站',
-  instruction:'從太空中心搭電梯登艙，在太空站觀景窗選「飛向月球」。登上月面後開啟「月球生存」'+(index?'，先完成選址再試供電。':'。')
+export const moonSeals=[
+  ['moon-base','選登陸點','。'],
+  ['moon-night','撐過月夜','，先完成選址再試供電。'],
+  ['moon-oxygen','分水製氧','，先完成選址和供電，再分配淨水。']
+].map(([id,name,unlock])=>({
+  name,id,place:'spaceport',zone:'月球生存',source:'月面觀察站',
+  instruction:'從太空中心搭電梯登艙，在太空站觀景窗選「飛向月球」。登上月面後開啟「月球生存」'+unlock
 }));
 export const fireSeals=['接報資訊交接','車水資源拼圖'].map((name,index)=>({
   name,id:index?'fire-orders':'fire-intake',place:'fire-station',zone:'消防職業體驗',source:'消防局接報桌',

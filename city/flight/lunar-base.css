@@ -73,3 +73,39 @@ th{color:var(--gold)}
 }
 #sample{margin-block:7px}
 #sample:focus-visible{outline-offset:-2px;border-radius:7px}
+/* Four shifts at the water desk. Keep the working balances in the control
+   panel. The log can expand below the decision and never moves the footer. */
+.r-supplies,.r-tanks{display:grid;grid-template-columns:2fr 1fr;gap:9px}
+.r-gauge{font-size:14px;color:#8ce0fa}
+.r-gauge+div{color:var(--gold)}
+.r-gauge span{display:flex;gap:3px;background:#0e1629;padding:4px;border-radius:6px}
+.r-gauge i{height:13px;border-radius:3px;flex:1;background:#334465}
+.r-gauge i.fill{background:currentColor}
+.r-pipe{width:100%;display:block;fill:none;stroke:#50647e;stroke-width:3}
+.r-pipe .open{stroke:#88e5fb}
+.r-pipe .wire{stroke:var(--gold);stroke-width:2}
+.r-tanks{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.r-tanks>div{display:grid;justify-items:center;padding:12px 0;border:1px solid #48617e;border-radius:9px;background:#0e1b2c}
+.r-tanks svg{width:clamp(28px,8vw,49px);stroke:currentColor;stroke-linecap:round;stroke-width:2;fill:none;margin-bottom:6px;color:#b1c9dd}
+.r-tanks .send{color:var(--mint);background:#143d42;border-color:currentColor}
+.r-tanks .send svg,.r-tanks .dry svg{color:currentColor}
+.r-tanks .dry{color:#ffb79c;border-color:currentColor;background:#402334}
+.r-pick b{display:block;margin-bottom:7px}
+.r-register summary{padding:11px 0;cursor:pointer;color:#a0d5ed;font-weight:700;min-height:44px}
+.r-register p{border-left:2px solid var(--line);padding:4px 0 4px 9px}
+@media(prefers-reduced-motion:no-preference){
+  .filling .open{stroke-dasharray:12 4;animation:spill .4s linear infinite}
+  @keyframes spill{to{stroke-dashoffset:-32}}
+}
+@media(max-width:720px){
+  .reserves .r-pipes{padding:8px}
+  .r-tanks>div{padding:6px 0}
+  .r-tanks svg{margin-bottom:1px}
+  .r-pick button{padding-inline:3px;font-size:13px}
+}
+@media(max-height:620px){
+  .r-gauge i{height:8px}
+  .r-tanks>div{padding:3px 0}
+  .r-tanks svg{width:22px}
+  .r-pick b{font-size:13px;margin-bottom:4px}
+}

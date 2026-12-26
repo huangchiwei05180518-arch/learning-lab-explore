@@ -1,4 +1,4 @@
-import {challenges} from './city/challenge-labels.js?v=3';
+import {challenges} from './city/challenge-labels.js?v=4';
 import {firstGoals,ground,orbit} from './city/passport-targets.js?v=passport-2';
 import {diagramEntry} from './diagram-entry.js?v=1';
 (()=>{'use strict';

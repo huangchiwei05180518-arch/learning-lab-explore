@@ -1,6 +1,7 @@
 import {complete,learned} from '../learning-record.js';
 import {daylight,initial,run,settings,startPlan,reason} from './lunar-energy.js';
 import {paintSite} from './lunar-relief.js';
+import {waterDesk} from './moon-water.js';
 import theme from './lunar-base.css';
 const sources=[
   [
@@ -87,17 +88,22 @@ function plot(result,hour,previous){
 }
 
 export function createBase(origin,{room,button,group},seals){
-  const [survey,night]=seals;
+  const [survey,night,oxygen]=seals;
   let panel,plan=startPlan(),motive='',shade='',water='',checked=false;
   let predicted=null,outcome=null,previous=null,hour=0,replay=0,timer=0,back='';
-  const deep=new URL(location.href).searchParams.get('goal')===night.id;
-  let page=deep&&learned(survey.id)?'setup':'map';
+  const canWater=()=>learned(survey.id)&&learned(night.id);
+  const deep=new URL(location.href).searchParams.get('goal');
+  const step=n=>[n,seals.length].map(x=>String(x).padStart(2,'0')).join(' / ');
+  let page=deep===oxygen.id&&canWater()?'water':
+    [night.id,oxygen.id].includes(deep)&&learned(survey.id)?'setup':'map';
+  const waterStage=waterDesk({button,group},oxygen,complete,keep=>draw('water',keep));
+  const resume=()=>canWater()?button('w-open','續玩'+oxygen.name+' →'):'';
   const action=(id,text)=>button(id,text,'class="main"');
   const guide=()=>button('info','依據');
   const note=text=>`<div class="note" role="status">${text}</div>`;
   const choice=(key,label)=>group(key,label,settings.site,plan.site,(s,i)=>String.fromCharCode(65+i)+' '+siteName(s));
   const stop=()=>{clearInterval(timer);timer=0;};
-  const leave=()=>{stop();panel=null;};
+  const leave=()=>{stop();waterStage.stop();panel=null;};
   const siteFigure=()=>{
     const [name,real,model,ice]=terrains[plan.site];
     return `<div class="stack">
@@ -110,8 +116,8 @@ export function createBase(origin,{room,button,group},seals){
   };
 
   function map(){
-    return {step:'01 / 02',body:`
-      <div class="line"><h3>${survey.name}</h3><span class="tag">月面觀察站</span></div>
+    return {step:step(1),body:`
+      <div class="line"><h3>${survey.name}</h3>${resume()||'<span class="tag">月面觀察站</span>'}</div>
       ${choice('site','選擇觀察基地')}
       <div class="split sites">${siteFigure()}
         <div class="stack">
@@ -132,7 +138,7 @@ export function createBase(origin,{room,button,group},seals){
     if(shade!=='shadow')needs.push('找出光照條沒有亮格的地點');
     if(water!=='不能')needs.push('冰還要查證、處理與檢驗');
     const message=checked&&needs.length?'<span class="warn">'+needs.join('。')+'。</span>':'兩題都答對，就能領取第一枚印章。';
-    return {step:'01 / 02',body:`
+    return {step:step(1),body:`
       <div class="line"><h3>核對觀察紀錄</h3><span class="tag">${siteName(plan.site)}</span></div>
       <div class="split questions">
         <div class="box stack">
@@ -155,8 +161,8 @@ export function createBase(origin,{room,button,group},seals){
     const compare=previous?('上次 '+summary(previous.plan)+'。只改一項，換選時自動復原其他設定。'):'起始 12 kWh。選大電池只增加上限。';
     const waiting=!!previous&&!changed();
     const msg=waiting?'改一項再預測':predicted===null?'先預測':(changed()?'改'+metrics[changed()]+' · ':'')+predicted+' kWh';
-    return {step:'02 / 02',body:`
-      <div class="line"><h3>${night.name}</h3><span class="tag">✓ ${survey.name} 已蓋章</span></div>
+    return {step:step(2),body:`
+      <div class="line"><h3>${night.name}</h3>${resume()||'<span class="tag">✓ '+survey.name+' 已蓋章</span>'}</div>
       <div class="split equipment">
         <div class="stack">
           ${choice('site','更換觀察基地')}
@@ -201,7 +207,7 @@ export function createBase(origin,{room,button,group},seals){
     const prior=previous?`<div class="previous">
       前次 · ${summary(previous.plan)}<br>${seal(previous)}，末電 ${previous.steps[previous.stop-1].charge} kWh，預測 ${previous.prediction} kWh。
     </div>`:'';
-    return {step:'02 / 02',body:`
+    return {step:step(2),body:`
       <div class="line"><h3 class="${status}">${label}</h3><b class="tag">${time}</b></div>
       <p class="feedback" ${timer?'':'role="status"'}><b class="${status}">${result}</b>　${text}</p>
       <div class="split">
@@ -222,9 +228,11 @@ export function createBase(origin,{room,button,group},seals){
           <p class="line">首次入夜 <b class="good">${observed?first.charge+' kWh':'尚未到達'}</b></p>
           <p class="quiet">預測 ${predicted} kWh${observed?'，'+(predicted===first.charge?'和結果相同。':'相差 '+Number(Math.abs(first.charge-predicted).toFixed(2))+' kWh。'):'。'}</p>
           <p class="quiet">第 ${Math.ceil(hour/24)} 日已過 ${(hour-1)%24+1} h，發電 ${s.dayGenerated} kWh，需求 ${s.dayUsed} kWh。</p>
+          ${done&&outcome.passed?guide():''}
         </div>
-      </div>`,actions:button('record','逐時紀錄')+guide()+(done?
-        button('again','再試')+action('compare','改一項比較'):
+      </div>`,actions:button('record','逐時紀錄')+(done&&outcome.passed?'':guide())+(done?
+        button('again','再試')+(outcome.passed?
+          button('compare','改一項')+action('w-open',oxygen.name+' →'):action('compare','改一項比較')):
         (timer?action('pause','暫停'):button('step','＋24 h')+action('fast','快轉')))};
   }
 
@@ -243,7 +251,7 @@ export function createBase(origin,{room,button,group},seals){
       rows.push(`<tr><th scope="row">${k/24+1}</th><td>${s.sun?'明':'暗'}</td><td>${n-k}</td>
         <td>${s.dayGenerated}</td><td>${s.dayUsed}</td><td>${s.charge}</td></tr>`);
     }
-    return {step:'02 / 02',body:`
+    return {step:step(2),body:`
       <div class="line"><h3>觀察儀供電紀錄</h3><span class="tag">${hour} h</span></div>
       <div class="split">
         <div class="stack">
@@ -285,7 +293,7 @@ export function createBase(origin,{room,button,group},seals){
 
   function draw(next=page,keep=false){
     page=next;
-    const screen={map,quiz,setup,progress,record,info}[page]();
+    const screen=page==='water'?{...waterStage.screen(),step:step(3)}:{map,quiz,setup,progress,record,info}[page]();
     panel.draw({...screen,page,keep,playing:!!timer});
     if(page==='map')paintSite(panel.q('canvas'),plan.site);
     if(page==='setup'){
@@ -314,6 +322,12 @@ export function createBase(origin,{room,button,group},seals){
   }
 
   function act(name,value){
+    if(page==='water'){
+      if(name==='w-back')draw(outcome?'progress':'setup');
+      else waterStage.act(name,value);
+      return;
+    }
+    if(name==='w-open'&&canWater()){stop();draw('water');return;}
     if(name==='info'||name==='record'){
       stop();back=page;
       if(name==='record')replay=hour;

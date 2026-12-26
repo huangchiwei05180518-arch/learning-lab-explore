@@ -1,0 +1,42 @@
+import assert from 'node:assert/strict';
+import {waterStart,divideWater} from '../../city/flight/moon-reserves.js';
+
+const run=(s,choice)=>{
+  const old={...s},r=divideWater(s,choice),n=r.next;
+  assert.deepEqual(s,old);
+  assert.equal(n.water+r.used,s.water);
+  const power=s.energy-n.energy;
+  assert.equal(power,Number(choice!=='beds'&&!r.unpowered));
+  assert.equal(n.drinking+n.garden+n.oxygen+3-r.short.length,s.drinking+s.garden+s.oxygen+r.used);
+  assert.ok(Object.values(n).every(n=>n>=0));
+  return r;
+};
+const start=waterStart();
+const a=run(start,'beds');
+assert.deepEqual(a.next,{turn:1,water:6,energy:2,drinking:1,garden:1,oxygen:1,failed:false});
+const b=run(a.next,'beds');
+assert.equal(b.next.oxygen,0);
+assert.ok(!b.next.failed&&!b.passed);
+const c=run(b.next,'beds');
+assert.deepEqual(c.short,['oxygen']);
+assert.ok(c.next.failed&&!c.passed);
+assert.throws(()=>run(c.next,'grow'));
+const retry=run(c.before,'air');
+assert.equal(retry.next.garden,0);
+assert.equal(retry.next.energy,1);
+assert.ok(!retry.next.failed);
+const finish=run(retry.next,'grow');
+assert.ok(finish.passed);
+assert.deepEqual(finish.next,{turn:4,water:0,energy:0,drinking:0,garden:0,oxygen:0,failed:false});
+assert.throws(()=>run(finish.next,'beds'));
+const alternate=run(run(start,'air').next,'grow');
+assert.equal(alternate.next.energy,0);
+const stall=run(alternate.next,'air');
+assert.ok(stall.unpowered&&stall.next.failed);
+assert.equal(stall.next.water,3);
+assert.ok(run(run(stall.before,'beds').next,'beds').passed);
+assert.deepEqual(run(run(start,'grow').next,'grow').short,['drinking']);
+for(const k of ['__proto__','invalid',null])assert.throws(()=>divideWater(start,k));
+for(const z of [{turn:4},{turn:-1},{energy:-1},{garden:NaN},{water:.5}])
+  assert.throws(()=>divideWater({...start,...z},'air'));
+console.log('Pass · two routes, exact zero, one-shift retry, failed water and power allocation, no double spending.');

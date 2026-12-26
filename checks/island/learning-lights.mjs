@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import {sceneBytes} from '../../city/architecture/resources.js';
 import {landmarks} from '../../city/landmarks.js';
 import {ground,orbit} from '../../city/passport-targets.js';
-import {moonSeals} from '../../city/challenge-labels.js?v=1';
+import {moonSeals,fireSeals,civicSeals,challenges} from '../../city/challenge-labels.js?v=1';
 
 // A test-only EventTarget exercises the same mark event and disposal.
 const bus=new EventTarget();
@@ -24,9 +24,9 @@ const plans=lightPlan(()=>false);
 assert.equal(plans.lit,0);
 assert.equal(plans.buildings.size,6);
 assert.equal(plans.circuits.length,8);
-assert.deepEqual(plans.circuits.map(g=>g.total),[1,1,1,7,5,2,2,1]);
+assert.deepEqual(plans.circuits.map(g=>g.total),[1,1,1,7,5,moonSeals.length,fireSeals.length,civicSeals.length]);
 const ids=plans.circuits.flatMap(g=>g.tasks.map(([id])=>id));
-assert.equal(new Set(ids).size,20);
+assert.equal(new Set(ids).size,15+challenges.length);
 assert.equal(lightPlan(()=>true).lit,8);
 assert.equal(lightPlan(k=>k==='fire-intake').buildings.get('fire-station').level,1);
 assert.equal(lightPlan(k=>k==='city-museum-ribbon').buildings.get('museum').level,2);
@@ -37,7 +37,7 @@ for(const part of [ground,orbit,moonSeals.map(s=>[s.id])]){
   const snapshot=lightPlan(id=>keys.has(id));
   const group=snapshot.buildings.get('spaceport');
   assert.equal(snapshot.lit,keys.size===7?1:keys.size===12?2:3);
-  assert.equal(group.level,keys.size===14?2:1);
+  assert.equal(group.level,keys.size===12+moonSeals.length?2:1);
   assert.equal(group.progress,snapshot.lit+' / 3 區');
 }
 const before=handlers.size;
@@ -80,4 +80,4 @@ for(const d of landmarks){
 }
 assert.equal(lights.lights.lit,8);
 assert.ok(peak<=16*1024);
-console.log('PASS no arrival credit, 8 circuits, 20 measurements, per-block geometry disposal, one material');
+console.log('PASS no arrival credit, 8 circuits,',ids.length,'measurements, per-block geometry disposal, one material');
