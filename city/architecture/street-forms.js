@@ -1016,6 +1016,74 @@ export function colonnade(s,detail){
   });
 }
 
+// The longitudinal street meets the coffee lane in an eight-sided
+// lantern. Its clear span, centre tile and roof clearance share one plan.
+function glassStreet(s,detail){
+  const {x,z,r,foot,spring,tip}=mall.crossing;
+  const {glassFace}=s;
+  function span(start,end,axis,bays){
+    const n=detail?10:6;
+    const arc=(u,i)=>{
+      const a=i*Math.PI/n,h=foot+1.43*Math.sin(a),w=r*Math.cos(a);
+      return axis?[u,h,z+w]:[x+w,h,u];
+    };
+    for(let i=0;i<n;i++){
+      glassFace(i%4===1?0x88d7d9:0x428b9a,arc(start,i),arc(end,i),arc(end,i+1),arc(start,i+1));
+      if(detail||i%2===0)beam(s,green,arc(start,i),arc(end,i),.034);
+      for(let j=0;j<=bays;j++){
+        const u=start+(end-start)*j/bays;
+        beam(s,j===0||j===bays?brass:green,arc(u,i),arc(u,i+1),.062,.085);
+      }
+      const o=axis?[start,foot,z]:[x,foot,end];
+      glassFace(0x8ed2ca,o,arc(axis?start:end,i),arc(axis?start:end,i+1));
+    }
+    beam(s,green,arc(start,n),arc(end,n),.08);
+    if(detail)for(let j=1;j<bays;j++){
+      const u=start+(end-start)*j/bays;
+      const a=arc(u,0),b=arc(u,n);
+      beam(s,green,a,b,.055);
+      for(const i of [2,5,8]){
+        const t=arc(u,i);
+        beam(s,brass,t,[t[0],foot,t[2]],.029);
+      }
+    }
+  }
+  span(-5.824,x-r,true,detail?5:3);
+  span(11.17,x+r,true,detail?4:2);
+  span(z+r,37.964,false,detail?4:2);
+  // Square corners below become eight equal facets around the clerestory.
+  const edge=(i,h,w)=>{
+    const a=Math.PI*(2*i+1)/8;
+    return [x+Math.cos(a)*w,h,z+Math.sin(a)*w];
+  };
+  const tiers=[[r/Math.cos(Math.PI/8),foot],[1.931,spring],[1.759,spring+.63],[1.144,spring+1.22],[.33,tip-.33]];
+  const pt=(i,k)=>edge(i,tiers[k][1],tiers[k][0]);
+  for(let i=0;i<8;i++){
+    const j=i+1,a=pt(i,0),b=pt(j,0);
+    if(i%2===0){
+      const u=[x+Math.sign(a[0]-x)*r,foot,z+Math.sign(b[2]-z)*r];
+      glassFace(0x88cace,a,u,b);
+      beam(s,green,u,pt(i,1),.079);
+      beam(s,green,u,pt(j,1),.079);
+    }
+    beam(s,green,a,b,.103);
+    for(let k=1;k<tiers.length;k++){
+      const p=pt(i,k),q=pt(j,k);
+      glassFace(k===1?0x9ad7d7:i%2===0?0x56b0bd:0x267c91,pt(i,k-1),p,q,pt(j,k-1));
+      beam(s,k===1?brass:green,pt(i,k-1),p,.091);
+      beam(s,k===1?green:brass,p,q,k===1?.148:.054);
+    }
+    if(detail){
+      const mid=edge(i+.5,spring-.43,1.683);
+      beam(s,green,edge(i,foot+.43,1.499),mid,.04);
+      beam(s,green,edge(i+1,foot+.43,1.499),mid,.04);
+    }
+    s.lit(()=>beam(s,amber,edge(i,spring-.129,1.85),edge(j,spring-.129,1.85),.043));
+  }
+  s.tube(brass,[x,tip-.351,z],[x,tip-.201,z],.379,.372,8);
+  s.tube(green,[x,tip-.2,z],[x,tip,z],.384,.11,8);
+}
+
 // Standing at the suspended rings, the opening above is real. The roof
 // deck ends at a square well. Eight pairs of tapering glass sectors meet
 // a smaller lantern and vent. No opaque lid crosses the well.
@@ -1027,16 +1095,21 @@ export function marketDome(s,detail){
     box(0xb4aa94,(a+b)/2,h+.019,(c+d)/2,b-a-.006,.038,d-c-.006);
   }
   deck(-16.565,x-r,29.546,38.166);
-  // Two smaller barrel lights run over the side arcades, separate from
-  // the projection booth. Cut the roof slab away under each glass span.
+  // The west mezzanine keeps its narrow skylight. Leave the full
+  // cross-street open to the glass on both sides of the centre.
   let edge=x+r;
   for(const [l,right,rise] of mall.vaults){
     const mid=(l+right)*.5,w=mid-l,n=detail?10:6;
     const front=37.964,back=29.871;
-    deck(edge,l,29.546,38.166);
+    if(edge===x+r)deck(edge,l,29.546,38.166);
+    else{
+      deck(edge,l,mall.crossing.z+mall.crossing.r,38.166);
+      deck(edge,l,29.546,back);
+    }
     deck(l,right,29.546,back);
     deck(l,right,front,38.166);
     edge=right;
+    if(l>0)continue;
     const point=(i,v)=>[mid+w*Math.cos(i*Math.PI/n),6.073+rise*Math.sin(i*Math.PI/n),v];
     for(let i=0;i<n;i++){
       const a=point(i,front),b=point(i+1,front),c=point(i+1,back),d=point(i,back);
@@ -1050,7 +1123,10 @@ export function marketDome(s,detail){
     }
     for(const i of [0,n/2,n])beam(s,green,point(i,front),point(i,back),.089);
   }
-  deck(edge,11.47,29.546,38.166);
+  deck(edge,11.17,29.546,29.871);
+  deck(edge,11.17,mall.crossing.z+mall.crossing.r,38.166);
+  deck(11.17,11.47,29.546,38.166);
+  glassStreet(s,detail);
   for(const u of [-3.97,-1.66,.651]){
     box(0xbcb5a4,u,6.474,34.417,1.98,.671,2.445);
     tube(iron,[u,6.789,34.417],[u,6.83,34.417],.707,.707,detail?16:8);
@@ -1058,8 +1134,8 @@ export function marketDome(s,detail){
   }
   box(green,-2.543,6.144,29.694,27.964,.142,.123);
   box(green,1.907,6.144,38.108,19.062,.142,.123);
-  for(let j=0;j<6;j++){
-    const v=30.535+j*1.22;
+  for(let j=0;j<4;j++){
+    const v=33.156+j*1.22;
     box(0x375467,8.01,6.363,v,5.09,.079,1.157,.224);
     for(const u of [5.497,7.176,8.85,10.527])box(0xa0b2ac,u,6.421,v,.049,.042,1.159,.224);
   }

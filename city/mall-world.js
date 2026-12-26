@@ -1,4 +1,5 @@
 // One continuous mall. All fixtures and floor plates are in island coordinates.
+import {arcadeOrders,mosaic} from './architecture/arcade.js';
 import {mall} from './architecture/sites.js';
 import {mallRoomWalls,mallPassageWalls,mallRooms,rearDoorLimits,rearDoorZ,passage} from './mall-layout.js';
 import {cinemaStair,stairTreads} from './mall-stairs.js';
@@ -127,7 +128,7 @@ function facade(s){
 function arcade(s){
   const {box,tube,sign}=s;
   slab(s,stone,passage,-.026,.114);
-  mallFloor(s,'promenade',passage,.097,'#ede1c8','#cfc3a7',[],1.337);
+  mosaic(s);s.part({},()=>arcadeOrders(s));
   for(const wall of mallPassageWalls)slab(s,ivory,wall,0,2.447);
   for(const r of mallRooms){
     const [l,rgt]=rearDoorLimits(r),cx=(l+rgt)/2;
@@ -153,32 +154,22 @@ function arcade(s){
       // brass floor inlay east to the counter without taking the lift.
       sign('1F   咖啡吧   ↗',cx,2.32,rearDoorZ+.166,2.191,.241,0,'#51402e');
     }
-    box(brass,cx,.113,31.736,.087,.022,.775);
+
   }
-  // One continuous brass line with short branches at every entrance.
-  box(0xb58a47,-2.555,.11,31.35,26.783,.018,.106);
-  for(let i=0;i<14;i++){
+  for(let i=0;i<5;i++){
     const x=-15.387+i*1.985;
     box(0xb5a585,x,1.22,29.94,.095,2.271,.069);
     box(light,x,2.338,31.096,1.475,.054,.133);
   }
   for(const [x,w] of [[-6.659,1.905],[3.197,3.013]]){
     box(stone,x,.052,34.937,w,.083,5.015);
-    box(0xbda175,x,.098,34.623,.067,.027,4.35);
+    if(x<0)box(0xbda175,x,.098,34.623,.067,.027,4.35);
     rampSign(s,x<0?'中庭 ←':'1F  咖啡吧',x,2.197,32.455,1.562,Math.PI,'#614432');
   }
   for(const [x,label] of [[-12,'← 書店   中庭   電梯 →'],[-6.571,'← 中庭    1F 咖啡吧 →'],[3.556,'← 影城   ↓ 咖啡吧   服飾 →'],[8,'← 影城    咖啡吧']]){
-    rampSign(s,label,x,1.667,30.025,2.923);
+    rampSign(s,label,x,1.667,29.986,2.923);
   }
-  for(const z of [32.918,34.868,36.816]){
-    box(ink,3.19,2.634,z,3.061,.22,.132);
-    box(0xe4cea4,3.19,2.662,z-.975,3.055,.164,1.871);
-  }
-  box(0xe2c497,6.016,2.587,31.054,10.615,.136,2.621);
-  box(0xbbab99,-2.019,2.47,31.054,7.553,.149,2.642);
-  for(const x of [-6.67,3.237])for(const z of [33.4,35.527]){
-    tube(light,[x,2.318,z],[x,2.357,z],.235);
-  }
+  for(const z of [33.4,35.527])tube(light,[-6.67,2.318,z],[-6.67,2.357,z],.235);
 }
 function balcony(s){
   const {box,tube}=s;
@@ -268,9 +259,8 @@ function elevator(s){
   });
 }
 export function buildMall(list){
-  // Keep the extra exit on the resident façade sheet. 58 texels
-  // per label fit this set without a new atlas row on the phone.
-  const s=studio(list,0,0,0,58);
+  // Repeated paving and all the street lettering share a single atlas.
+  const s=studio(list,0,0,0,46);
   facade(s);arcade(s);balcony(s);stairs(s);elevator(s);
   s.finish();
 }

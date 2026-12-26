@@ -88,7 +88,7 @@ function concessions(s){
   });
 }
 export function lobby(list){
-  const s=studio(list),{box,soft,sign}=s;
+  const s=studio(list,0,0,0,48),{box,soft,sign}=s;
   mallFloor(s,'lobby',[-5.566,1.566,32.442,37.404],.102,'#ad8175','#94665c',[[.38,34.918,1.4,2.449],[-3.917,34.824,1.67,2.784]],.767);
   // Pack both tall posters next to the floor before the short labels.
   // The first atlas row uses 349 + 174 + 174 + 325 = 1022 of 1024 px.
@@ -239,7 +239,7 @@ function auditorium(s){
   box(ink,-.94,5.305,37.172,.136,1.058,1.204);
 }
 export function filmHall(list){
-  const s=studio(list);
+  const s=studio(list,0,0,0,48);
   auditorium(s);booth(s);
   s.finish();
   const geometry=new T.BufferGeometry();
