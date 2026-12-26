@@ -98,6 +98,24 @@ export async function parts(mode){
       end:[[c-a*.438,1.762,59.211],[c,1.666,62.507],79],
       back:[[c,1.762,58.537],[c,1.847,54.612],74]
     };
+    if(!site.extension)for(const key of ['exit','turn','entrance','side','end','back'])delete cams[key];
+  }
+  if(mode==='book-void'){
+    const {mall}=await import('./city/architecture/mall.js');
+    site=(await import('./city/architecture/sites.js')).mall;
+    for(const _ of mall(list)){}
+    owner='mall';
+    route=(await import('./city/architecture/visits.js')).walks.filter(w=>w.id==='shopping-centre');
+    const {x,z,tip}=site.well;
+    const west=x-1.15,aisle=z-.41;
+    cams={
+      front:[[-12,2.226,42.034],[-12,3.476,37.144],65],
+      window:[[-12.312,1.76,34.912],[-13.84,2.2,35.077],74],
+      sign:[[-11.836,1.76,33.075],[-13.911,2.246,35.077],76],
+      test:[[west,1.76,aisle],[west,tip,aisle-.001],71],
+      fromCafe:[[x-.61,1.76,z-.279],[west-.39,4.56,aisle],86],
+      roof:[[x-.41,1.77,z-.712],[x,tip,z],64,true]
+    };
   }
   if(!cams)throw Error('Unknown comparison '+mode);
   const model=batchMeshes(list);

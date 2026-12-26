@@ -88,7 +88,8 @@ export function atrium(list){
 
     for(const z of [33.783,36.29])box(0xfff4cc,-14.623,2.36,z,1.445,.048,.241);
     planter(s,-8.289,.098,37.324,1.299);
-    rampSign(s,'島嶼書店',-13.618,2.201,35.077,1.634,half,'#654433');
+    // Hang the plate below the west balcony instead of projecting into the light well.
+    rampSign(s,'島嶼書店',-13.911,2.201,35.077,1.634,half,'#654433');
     rampSign(s,'電梯  →',-8.966,2.127,34.594,1.302);
   });
   s.finish();
