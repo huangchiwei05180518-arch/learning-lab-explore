@@ -28,3 +28,17 @@ python checks/island/challenge_search.py /tmp/civic-search --kind civic --width 
 ```
 
 完整路線檢查拒絕閉格不進位、失敗後重試、兩種解法、第 4 回合已清空仍未過關、護照重整、WebGL 中斷、派勤桌與服務車。模型測試選用固定例子與邊界，不做全組合掃描。
+
+## 第二關「事故分流」
+
+[回到警察局路口模型](../../knowledge-city.html?place=police-station&goal=civic-diversion)。先完成五回合的路口棋盤，再在結算頁進第二關。已過第一關的人可以從桌面直接進入。原本的「紀錄」、「課堂」與「依據」仍在第一關。
+
+四批車棋數量依序為 2、1、2、2。A、B 支線各有 3 格及 4 格，整批一起移動。第三批到達時，3 格的支線暫封一次。勝利後可以對調兩邊再試。等待與已放入的數量合計永遠是七。可能因為暫封而沒有地方放，也可能兩邊各餘一格卻不能放一對。重試使用同一個盤面，不重複給章。玩家可以在未得分時查看依據、關閉或取消。
+
+容量、車棋及事故卡只用於遊戲。道路安全相關的連結在第一關。這個拼圖不能用來推斷任何實際管制措施。
+
+```sh
+node checks/island/diversion.mjs
+python checks/island/diversion_walk.py --width 320 390 1280 --out /tmp/diversion
+python checks/island/challenge_search.py /tmp/diversion-search --kind diversion --width 390 --links
+```

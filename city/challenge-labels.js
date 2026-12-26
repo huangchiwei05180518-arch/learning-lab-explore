@@ -19,6 +19,9 @@ export const fireSeals=[
 export const civicSeals=[{
   name:'路口棋盤',id:'civic-crossing',place:'police-station',zone:'警察職業體驗',source:'警察局路口模型',
   instruction:'到警察局路口模型前，選「體驗路口棋盤」。看本回合哪一列有新棋子，讓三列在五回合內走完。'
+},{
+  name:'事故分流',id:'civic-diversion',place:'police-station',zone:'警察職業體驗',source:'警察局路口模型',
+  instruction:'在警察局的路口模型完成路口棋盤。四批車棋要走兩條支線，第三批有一邊暫封。替成對的車棋預留空格。'
 }];
 export const sportSeals=[{
   name:'桌球對打',id:'sport-rally',place:'sports',zone:'運動體驗',source:'體育館東廳',

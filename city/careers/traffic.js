@@ -1,6 +1,9 @@
 import {board,lanes,total,rounds} from './traffic-model.js';
 import {complete,learned} from '../learning-record.js';
 import style from './traffic.css';
+import diversionStyle from './diversion.css';
+import {start,move} from './diversion-model.js';
+import {diversion,rules} from './diversion-view.js';
 import {classroom} from './classroom.js';
 
 const references=[
@@ -38,12 +41,16 @@ const summary=move=>{
   return total(move.moved)?k+' 列移出 '+total(move.moved)+' 枚':k+' 列沒有可移棋子';
 };
 
-export function open(origin,{room,button},{civicSeals:[seal]},onExit){
+export function open(origin,{room,button},{civicSeals:[seal,diversionSeal]},onExit){
   let model=board(),page='queue',panel,from,feedback='',last='',animation,shut=false,keyboard=false;
   const help=()=>button('help','依據');
   const record=()=>button('record','紀錄');
   const back=()=>button('back','回棋盤','class="main"');
   const compare=()=>button('classroom','課堂','aria-label="課堂對照"');
+  let route=start(),pending=null,timer;
+  const wanted=new URL(location.href).searchParams.get('goal')===diversionSeal.id;
+  if(wanted&&learned(seal.id))page='diversion';
+  const advance=()=>button('diversion',diversionSeal.name,'class="main"');
   let lesson=classroom({button,icon,explain,back});
   const steps=s=>`<div class="steps" aria-label="已走 ${s.log.length} 回合">${rounds.map((r,i)=>{
     const prev=s.log[i];
@@ -66,11 +73,13 @@ export function open(origin,{room,button},{civicSeals:[seal]},onExit){
     const msg=moving?(moving.key==='H'?'三列等候中':total(moving.moved)?moving.key+' 列通過共用格…':summary(moving)):
       feedback||last||'先看看哪一列能等到兩枚一起走。';
     const active=moving?moving.key:'';
+    const unlocked=learned(seal.id)&&!moving&&!s.log.length;
+    const hint=wanted&&!learned(seal.id)&&!s.log.length?'先過第一關再玩事故分流。點一列，最多移出 2 枚。':'點一列，每回合最多移出 2 枚。虛線是新來的。';
     return {step:r.number+' / 5 回合',body:`
       <div class="brief"><h3>五回合內清空三列</h3>${steps(s)}</div>
       <div class="workspace"><div class="map">
         <div class="bulletin"><b class="${r.open?'good':'warn'}">${r.open?'':icon('block')}${signs}</b><span>${additions(r)}</span></div>
-        <p class="tip">點一列，每回合最多移出 2 枚。虛線是新來的。</p>
+        ${unlocked?'<div class="tip fork-next"><span>'+hint+'</span>'+advance()+'</div>':'<p class="tip">'+hint+'</p>'}
         <div class="diagram" data-active="${active}">
           <svg class="tracks" viewBox="0 0 80 180" preserveAspectRatio="none" aria-hidden="true">
             <path d="M0 29H13 Q30 29 30 45V70 Q30 90 60 90 M0 151H13 Q30 151 30 135V110 Q30 90 60 90 M0 90H68"/>
@@ -119,7 +128,7 @@ export function open(origin,{room,button},{civicSeals:[seal]},onExit){
         <div class="breakdown">${lanes.map((k,i)=>`<div class="${k}">${icon(k)}<b>${names[i]}</b><span>等待 ${s.waiting[i]}</span><span>離開 ${s.exited[i]}</span></div>`).join('')}</div>
         <b class="sum">等待 ${left} ＋ 已離開 ${total(s.exited)} ＝ 7 枚</b>
         <p class="feedback" role="status">${insight}</p>
-        <p class="stamp">${s.won?'✓ '+seal.zone+' · '+seal.name:learned(seal.id)?'這次尚有棋子，之前的章會保留。':'三列清空就能蓋章。'}</p>
+        <div class="stamp${s.won?' fork-next':''}"><span>${s.won?'✓ '+seal.zone+' · '+seal.name:learned(seal.id)?'這次尚有棋子，之前的章會保留。':'三列清空就能蓋章。'}</span>${s.won?advance():''}</div>
       </div>
       <div class="side">${ledger(s)}</div></div>`,
       actions:explain+help()+record()+compare()+button('retry',s.won?'換個做法':'再試一次','class="main"')};
@@ -138,6 +147,10 @@ export function open(origin,{room,button},{civicSeals:[seal]},onExit){
 
   function draw(key=page,keep=false){
     page=key;
+    if(page==='diversion'||page==='route-help'){
+      const view=page==='diversion'?diversion(route,pending,{button,seal:diversionSeal,explain}):rules(button,explain);
+      panel.draw({...view,page,keep});return;
+    }
     const s=model.view(),render=key==='queue'?queue:key==='result'?result:detail;
     panel.draw({...(key==='classroom'?lesson.render(s):render(s)),page,keep});
     if(key==='classroom')lesson.mount(panel);
@@ -189,7 +202,38 @@ export function open(origin,{room,button},{civicSeals:[seal]},onExit){
     }
     settle(turn);
   }
+  function dispatch(i,keyboardInput){
+    const next=move(route,i);
+    if(next===route||pending!=null)return;
+    function apply(){
+      if(shut)return;
+      pending=null;route=next;
+      if(next.phase==='won')complete(diversionSeal.id);
+      draw('diversion');
+      if(keyboardInput)panel.q('.fork-controls button:enabled')?.focus({preventScroll:true});
+    }
+    if(matchMedia('(prefers-reduced-motion: reduce)').matches)return apply();
+    pending=i;
+    draw('diversion',true);
+    timer=setTimeout(apply,930);
+  }
   function act(action,key,source){
+    if(pending!=null)return;
+    if(action==='diversion'&&learned(seal.id)&&!model.view().pending){
+      route=start();draw('diversion');return;
+    }
+    if(page==='diversion'){
+      if(action==='route-help'){from=page;draw(action);return;}
+      if(action==='send-batch')dispatch(Number(key),source.matches(':focus-visible'));
+      if(action==='try-route'&&route.phase!=='play'){
+        const flipped=route.gate===1;
+        route=start(route.phase==='won'?!flipped:flipped);draw('diversion');
+      }
+      if(action==='first-game'){
+        draw(model.view().round?'queue':'result');
+      }
+      return;
+    }
     const s=model.view();
     if(s.pending){
       if(action==='skip')settle(s.pending);
@@ -219,9 +263,9 @@ export function open(origin,{room,button},{civicSeals:[seal]},onExit){
     pass(turn);
   }
   function stop(){
-    shut=true;model.cancel();animation?.cancel();onExit();
+    shut=true;clearTimeout(timer);model.cancel();animation?.cancel();onExit();
   }
-  panel=room({id:'civic-challenge',mark:icon('board'),theme:style,title:seal.name,origin,closeLabel:'回局內',act,stop});
+  panel=room({id:'civic-challenge',mark:icon('board'),theme:style+diversionStyle,title:seal.name,origin,closeLabel:'回局內',act,stop});
   try{draw();}catch(error){panel.dispose();throw error;}
   return panel;
 }
