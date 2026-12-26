@@ -33,8 +33,14 @@ export const sportsFrom=(x,z,elevation)=>nativeCitySports.sportsFrom(...cityToNa
 export function sportsZone(x,z,elevation){
  const native=cityToNative(x,z);
  const zone=nativeCitySports.sportsZone(...native,elevation);
- if(zone&&!elevation&&zone!=='入口外'){
-  const a=nativeCitySports.sportsFrom(...native,0);
+ if(!zone||zone==='入口外')return zone;
+ const a=nativeCitySports.sportsFrom(...native,elevation);
+ if(a.level===1&&standFloor(a.x,a.z)>0){
+  const step=Math.round(3*a.y/stand.rise);
+  return '1F · 觀眾席'+(step%3?'階梯':'第'+step/3+'排');
+ }
+ if(!elevation){
+  if(Math.abs(a.x+stand.lane)<.85&&a.z>=-stand.aisle&&a.z<stand.turn+.8)return '1F · 觀賽走道';
   for(const {frame,spec} of sportsPlan.mounted){
    if(spec.area&&frame.reach(frame.id,a.x,a.z))return '1F · '+spec.area;
   }
@@ -59,6 +65,28 @@ export function sportsWater(x,z,elevation,action){
 // The same mount centres feed the exercise aisles and the renderer.
 export const trainers=[-31,-25,-20.5].flatMap(x=>[3,9,15].map(z=>[x,z]));
 export const nets=[-31,-23];
+// West sideline, underneath the running deck. Each landing has an open
+// cross aisle in front of the chairs, with two intermediate treads up to it.
+export const stand=Object.freeze({front:11.56,depth:1.48,rise:.405,tread:.28,
+ rows:3,aisle:1.27,end:7.77,seatDepth:.51,lane:10.46,turn:17.66});
+// undefined delegates to the hall, null blocks a rail, chair or drop.
+// Keep one player clearance on each side of the stair and row entrances.
+function standFloor(x,z){
+ const {front,depth,rise,tread,rows,aisle,end,seatDepth}=stand;
+ const d=-x-front,a=Math.abs(z),pad=.225;
+ if(a>end+pad||d< -2*tread-pad||d>rows*depth+pad)return;
+ if(a<=aisle-pad){
+  if(d< -2*tread)return 0;
+  if(d>rows*depth-pad)return null;
+  const row=Math.min(rows-1,Math.floor((d+2*tread)/depth));
+  const offset=d-row*depth;
+  return rise*(row+(offset< -tread?1:offset<0?2:3)/3);
+ }
+ if(d< -pad&&a>aisle+pad)return;
+ const row=Math.floor(d/depth),offset=d-row*depth;
+ if(a>end-pad||d<0||row>=rows||offset<pad||offset>depth-seatDepth-pad)return null;
+ return rise*(row+1);
+}
 const obstructions=[
  ...trainers.map(([x,z])=>[x-1.39,x+1.39,z-.818,z+.818]),
  ...nets.map(x=>[x-3.046,x+3.046,-12.196,-11.804]),
@@ -94,6 +122,16 @@ export function sportsAdvance(x0,z0,elevation,x1,z1){
  const inside=z=>Math.abs(z)<1e-6?1e-6:z;
  if(nativeCitySports.sportsFoot(c,inside(d))){
   const next=nativeCitySports.sportsFrom(c,inside(d),elevation);
+  if(next.level===0||next.level===1){
+   // Only the central flight changes height. The 2F loop above this
+   // footprint and the main staircase keep the original workshop physics.
+   const floor=standFloor(next.x,next.z);
+   if(floor!==undefined){
+    if(floor===null||Math.abs(floor-next.y)>stand.rise/3+.001)return null;
+    if(x0===x1&&z0===z1&&Math.abs(floor-next.y)>.001)return null;
+    return floor*CITY_SPORTS_SCALE;
+   }
+  }
   if(hitsStair(next)||(next.level===0&&gymBlocked(next.x,next.z)))return null;
  }
  return nativeCitySports.sportsAdvance(a,inside(b),elevation,c,inside(d));
