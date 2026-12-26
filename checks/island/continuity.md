@@ -28,3 +28,13 @@
 - 新增可預載的平層入口時，在場館的 `interior.entries` 使用當地座標標明預備通道左右界、門檻 Z、入內方向正負號和預備距離。斜向建築以地塊旋轉換算。通道可比門口寬，實際通行仍由原有門洞與碰撞判定。尚未跨門而折返，離開通道或超過預備距離 0.31 個單位就取消。進過門再退回則只保留 0.25 個單位，避免站在門檻上反覆釋放。
 - `node checks/island/door-approach.mjs` 從場館本地座標測沿街通過、反向、飛行、搭車、載入折返、再進入和出門。另執行 `python checks/island/door_motion.py --out /tmp/island-doors --width 320 390 1280` 比對實際動線。390px 模擬多走月台回程。移動時抽取攝影機與畫布亮度，另記錄室內模組的請求、就緒、釋放時機和載入提示。調整地塊位置後需同步更新測試中的門檻世界座標。
 - 用 `terminal_door.py` 和 `rail_door.py` 延遲、中斷室內請求，確認原地重試及離開後不補裝舊設備。詳見[航廈](air-garden.md)和[車站](terminal.md)。
+
+## 從地圖和廣場招牌出發
+
+地圖轉場和鳥瞰共用街道攝影機。抵達時要能繼續走路，途中要能改道或回廣場。棧橋的候船棚從岸側入口沿開放走道進出，不能在棚內垂直穿頂。離地後才交回舊區，舊區釋放後才可接手新區細節。慢載時停在入口上方，保留實景與載入提示。系統偏好減少動態時直接抵達。
+
+- node checks/island/map-path.mjs 驗證來回、長時間停格、棚下高度與改道。
+- python checks/island/map_glide.py --width 390 --out /tmp/map-trace 從廣場走體育館、廣場、警察局、客運棧橋、廣場。把每段輸出的圖和 path.json 對看。檢查鏡頭位移、轉向、畫布透明度、亮度和交接順序。共享走道另用 GLIDE_STOPS=mall,fire,air,rail,school,library,spaceport,home 抽查。
+- python checks/island/map_reverse.py --width 390 --out /tmp/map-reverse 從廣場招牌出發，延遲一次體育館請求。先折返才放行原回應，再次進入，最後在減少動態下返回。這組含人為慢載，須與正常網路的測量分開。
+
+以上只涵蓋已勘查的室外定點。室內、載具途中、自由步行偏離入口或其他地點，要依實際路線另外驗收。

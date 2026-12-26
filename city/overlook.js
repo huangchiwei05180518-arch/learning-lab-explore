@@ -6,30 +6,8 @@ import {firstGoals} from './passport-targets.js';
 
 // Camera poses only. The visitor never moves, boards, or visits a room
 // until the explicit landing. Preview the same low-detail streets.
-const smooth=t=>t*t*(3-2*t);
-const mix=(a,b,t)=>a+(b-a)*t;
-// Do not let one stalled render or a background tab consume a whole
-// descent. The two exit buttons remain live while frames are arriving.
-export function advance(job,now){
-  const step=now-(job.time??now);
-  job.elapsed=(job.elapsed||0)+Math.max(0,Math.min(180,step));
-  job.time=now;
-  return Math.min(1,job.elapsed/job.duration);
-}
-export function blend(a,b,t,landing=false){
-  if(t<=0)return a;
-  if(t>=1)return b;
-  // Turn above the roofs. Finish moving sideways before descending.
-  const u=smooth(t),v=landing?smooth(Math.min(1,t*1.85)):u;
-  const dy=b.yaw-a.yaw;
-  const descent=smooth(Math.max(0,(t-.28)/.72));
-  const y=landing&&a.y>b.y?b.y+5*Math.expm1(Math.log1p((a.y-b.y)/5)*(1-descent)):mix(a.y,b.y,u);
-  // Keep looking at the door instead of the horizon above the roof.
-  const pitch=landing?Math.atan2(5*Math.tan(b.pitch)+b.y-y,5):b.pitch;
-  return {x:mix(a.x,b.x,v),z:mix(a.z,b.z,v),y,fov:mix(a.fov,b.fov,u),
-    pitch:mix(a.pitch,pitch,landing?v:u),
-    yaw:a.yaw+Math.atan2(Math.sin(dy),Math.cos(dy))*v};
-}
+import {smooth,mix,blend,advance} from './map-path.js';
+export {blend,advance};
 export function high(point,aspect,zoom,centre=point,height=Infinity){
   const fov=48,tilt=.375;
   // Vary continuously down to a single roof, including portrait fullscreen.

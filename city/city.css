@@ -536,6 +536,14 @@ body:has(.scene.scene-expanded){overflow:hidden}
   repeating-radial-gradient(ellipse at 77% 128%,#9cb8ad24 0 1px,transparent 2px 29px),
   linear-gradient(133deg,#eedfc8,#e1eee6 52%,#aac7b9)}
 #viewer:has(> #street-load.landing:not([hidden])) #world{opacity:0}
+/* Keep the rendered island in view during map travel. Keep the map,
+   full screen and return buttons available for a change of destination. */
+#viewer[data-glide] :is(.viewer-bottom,.markers,.city-observation-pins,#nearby-map),
+#viewer[data-glide] .city-hud button:not(#city-map-toggle){visibility:hidden!important}
+#viewer[data-glide] #street-load.pending{
+  top:auto;bottom:16px;transform:translateX(-50%);font-size:14px;
+  max-width:calc(100% - 36px);padding:.5rem .9rem
+}
 #street-load.pending{display:flex;align-items:center;gap:.68rem;left:50%;top:50%;bottom:auto;
   transform:translate(-50%,-50%);padding:.7rem 1rem;white-space:normal;line-height:1.45;
   font-weight:680;max-width:calc(100% - 32px);width:max-content;box-shadow:0 4px 14px #12352828}

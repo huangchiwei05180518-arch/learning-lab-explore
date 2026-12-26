@@ -439,8 +439,10 @@ export function createBlocks({scene,software,equipment,refresh,measure=()=>0,con
     }
     return best;
   }
-  function update(place,inside,camera,vehicle='',inspection=null,overhead=false){
-    const eye=place.mode==='overview'?{x:0,z:0}:place;
+  function update(place,inside,camera,vehicle='',inspection=null,overhead=false,center=null){
+    // During a map flight the line of sight travels across the street.
+    // Only the requested destination may own detailed meshes.
+    const eye=center||(place.mode==='overview'?{x:0,z:0}:place);
     const desired=blocks.map(block=>({block,d:distance(eye,block)}));
     // In transit retain the loaded vehicle rather than streaming all
     // the unrelated interiors that pass the window.

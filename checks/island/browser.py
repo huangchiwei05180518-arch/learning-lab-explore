@@ -119,6 +119,7 @@ def choose(page, place, block=None):
     if page.locator('#city-map').is_hidden():
         page.locator('#city-map-toggle').click()
     page.locator(f'#city-map-content [data-place-id="{place}"]').click()
+    page.wait_for_function("!document.querySelector('#viewer[data-glide]')",timeout=80000)
     if block=='shuttle' and place=='island-station':
         transfer(page)
     if block:
@@ -159,6 +160,7 @@ def settle(page):
 def plaza(page):
     page.locator('#plaza').click()
     page.wait_for_function("""()=>document.querySelector('#location').innerText==='中央廣場'
+      && !document.querySelector('#viewer[data-glide]')
       && !performance.getEntriesByName('island:residency').at(-1)?.detail.some(r=>r.lod==='near')""")
     settle(page)
 

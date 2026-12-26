@@ -57,6 +57,7 @@ import {buildSlitParts,slitView} from './slit-apparatus.js';
 import {createBlocks,streamedPlaces} from './architecture/blocks.js';
 import {addWaymarks,signLayer} from './architecture/waymarks.js';
 import {createSkyTags,arrivalFocus} from './sky-tags.js';
+import {mapPath} from './map-path.js';
 import {disposeBlock,sceneBytes,reportBudget,limits} from './architecture/resources.js';
 import {dusk,lightLayer} from './architecture/shell.js';
 import {frameClock,light,hideStreetSigns,nightPreview,motionDetail} from './display.js';
@@ -248,7 +249,7 @@ export async function startWalk(canvas, onChange, onLost, {stage,cards=new Map()
   const renderer=context?new T.WebGLRenderer({canvas,context}):softwareRenderer(canvas,campus);
   const restingRatio=Math.min(devicePixelRatio||1,keepFrame?1.5:1.65);
   const motionRatio=denseTouch?.94:Math.max(.79,restingRatio*.65);
-  const clock=frameClock('street'),hallDetail=motionDetail();
+  const clock=frameClock('street'),hallDetail=motionDetail(),tripDetail=motionDetail(true);
   let slowFrames=0,reduced=light();
   let streetRatio=reduced?motionRatio:restingRatio;
   if(context){
@@ -431,7 +432,37 @@ export async function startWalk(canvas, onChange, onLost, {stage,cards=new Map()
     inspection.dispose();inspection=null;drag=null;
   }
   const loading=viewer.querySelector('#street-load');
-  let landing='';
+  let landing='',glide;
+  const reducedTravel=matchMedia('(prefers-reduced-motion: reduce)');
+  // Only ascend at surveyed outdoor landings. A visitor in a room, in
+  // a vehicle or below a canopy must never be lifted through its roof.
+  const approaches=['sports','fire-station','police-station','shopping-centre',
+    'passenger-pier','aviation-terminal','school','library','spaceport','island-station']
+    .map(id=>{
+      const [x,z]=id==='sports'?[sportsDoor.x,sportsDoor.z]:districtById.get(id).entry;
+      const point={x,z};
+      if(id==='passenger-pier'){
+        const [edge]=harbour.roofs[0];
+        const [x,z]=harbour.world(edge-1.65,harbour.entrances[id][1]);
+        point.via={x,z,y:walkingHeight(x,z)+eyeHeight,yaw:harbour.heading-Math.PI/2};
+      }
+      return point;
+    });
+  function approach(){
+    if(place.mode==='overview')return {x:0,z:0,high:true};
+    if(place.room||place.flying||place.elevation||labView||inspection||visit.moving)return;
+    return approaches.find(p=>Math.hypot(p.x-place.x,p.z-place.z)<.035);
+  }
+  const heading=new T.Euler();
+  function eye(){
+    heading.setFromQuaternion(camera.quaternion,'YXZ');
+    const {x,y,z}=camera.position;
+    return {x,y,z,yaw:heading.y,pitch:heading.x,fov:camera.fov};
+  }
+  function setGlide(value){
+    glide=value;
+    viewer.toggleAttribute('data-glide',!!value);
+  }
   // A failed ESM import can remain rejected for the lifetime of the page.
   // Reload only on request. The current place URL and pagehide restore still work.
   const retry=loading?.querySelector('button');
@@ -547,6 +578,7 @@ export async function startWalk(canvas, onChange, onLost, {stage,cards=new Map()
     return openings[wing].some(o=>frustum.intersectsBox(o))?'':wing;
   }
   function updateDistricts(){
+    if(glide?.retain)return;
     const overviewMode=place.mode==='overview';
     const inside=enclosure();
     street.visible=van.visible=ground.visible=!inside;
@@ -556,7 +588,7 @@ export async function startWalk(canvas, onChange, onLost, {stage,cards=new Map()
       (fire.within(place.x,place.z,fire.footprint,-.166)||mall.within(place.x,place.z,mall.enclosure)||civic.within(place.x,place.z,civic.enclosure));
     campus.visible=car.visible=!inside&&!streetRoom;
     trails.visible=inside==='metro'||campus.visible;
-    const revision=blocks.update(place,inside,camera,metro.busy()?metroLine.id:shuttle.aboard()?busLine.id:islandLine.busy()?stationSite.id:'',inspection,!!streetMap);
+    const revision=blocks.update(place,inside,camera,metro.busy()?metroLine.id:shuttle.aboard()?busLine.id:islandLine.busy()?stationSite.id:'',inspection,!!streetMap,glide?.center);
     const nearby=inside?[]:districts.filter(district=>!streamedPlaces.has(district.id)&&(overviewMode
       ?Math.hypot(district.x,district.z)<37
       :Math.hypot(district.x-place.x,district.z-place.z)<(place.flying?52:30)));
@@ -617,7 +649,7 @@ export async function startWalk(canvas, onChange, onLost, {stage,cards=new Map()
       camera.fov=view.fov;camera.position.fromArray(view.eye);camera.lookAt(...view.at);
     }else{
       camera.fov=camera.aspect<1.1?72:64;
-      if(!place.room&&guide&&(!guide.hidden||fireCrossing(place)||blocks.status(place))){
+      if(!place.room&&guide&&(glide||!guide.hidden||fireCrossing(place)||blocks.status(place))){
         camera.fov=streetLens(place,camera.aspect,camera.fov);
       }
       if(!place.room)camera.fov=doorwayLens(place,camera.aspect,camera.fov);
@@ -641,6 +673,12 @@ export async function startWalk(canvas, onChange, onLost, {stage,cards=new Map()
         pitch=T.MathUtils.clamp(pitch-weight*face*(face>0?.586:.455),-1.08,1.08);
       }
       camera.rotation.set(pitch,place.yaw,0,'YXZ');
+    }
+    if(glide){
+      const shot=glide.draw(eye(),performance.now(),blocks.status(place)==='loading');
+      camera.position.set(shot.x,shot.y,shot.z);
+      camera.rotation.set(shot.pitch,shot.yaw,0,'YXZ');
+      camera.fov=shot.fov;
     }
     if(streetMap){
       streetMap.draw(camera,performance.now());
@@ -723,7 +761,7 @@ export async function startWalk(canvas, onChange, onLost, {stage,cards=new Map()
       const pending=!loading.hidden&&status==='loading';
       loading.classList.toggle('pending',pending);
       // Mask a direct arrival, never a continuous crossing.
-      loading.classList.toggle('landing',pending&&!room&&!!(landing||place.room)&&!visit.moving);
+      loading.classList.toggle('landing',pending&&!glide&&!room&&!!(landing||place.room)&&!visit.moving);
       if(canvas.getAttribute('aria-busy')!==String(pending))canvas.setAttribute('aria-busy',String(pending));
       const target=pending?(room?room.name:place.room==='physics'?labZone(place).name:place.room==='art-gallery'?artZone(place).name:place.room==='museum'?galleryAt(place.x,place.z)?.name:place.room?halls[place.room].room:landing==='sports'?'體育館':
         districtById.get(landing)?.name||districtAt(place.x,place.z,place.elevation)?.name):'';
@@ -738,7 +776,7 @@ export async function startWalk(canvas, onChange, onLost, {stage,cards=new Map()
   }
   function notify(){
     const status=blocks.status(place);
-    const ready=(!place.room||!!blocks.walkAt(place))&&!fixedExperiment&&!labView&&!inTransit()&&!disposed&&!paused&&!status;
+    const ready=!glide&&(!place.room||!!blocks.walkAt(place))&&!fixedExperiment&&!labView&&!inTransit()&&!disposed&&!paused&&!status;
     const interior=status&&blocks.interiorAt(place);
     showLoading(status,interior);
     // Retain the active itinerary at a doorway even on a slow connection.
@@ -750,7 +788,9 @@ export async function startWalk(canvas, onChange, onLost, {stage,cards=new Map()
     if(labView&&!disposed&&guide)guide.hidden=true;
     else if(!paused||disposed)visit.sync((ready||crossing||!!interior)&&!equipment.riding);
     equipment.sync(ready&&place.mode==='walk'&&!place.flying,visit.moving);
-    onChange(state(status));
+    const next=state(status);
+    if(glide)next.arriving=true;
+    onChange(next);
   }
   // Resizing a WebGL drawing buffer clears it. A paused walk keeps its
   // previous image while another scene loads or owns the same canvas.
@@ -797,7 +837,7 @@ export async function startWalk(canvas, onChange, onLost, {stage,cards=new Map()
   overlays();
   function photoStop(){
     const here=camera.position;
-    if(place.mode!=='walk'||visit.moving||inTransit()||equipment.riding||labView||blocks.status(place)){
+    if(glide||place.mode!=='walk'||visit.moving||inTransit()||equipment.riding||labView||blocks.status(place)){
       still=null;watched=0;from=null;
     }else if(!still||still.distanceToSquared(here)>.16){
       still=here.clone();watched=0;from=null;countLook();
@@ -929,7 +969,7 @@ export async function startWalk(canvas, onChange, onLost, {stage,cards=new Map()
     }
     if(hideStreetSigns)camera.layers.disable(signLayer);
     else camera.layers.enable(signLayer);
-    if(streetside(place))skyTags.update(place,camera,projectTarget,inSight,viewWidth,viewHeight,hideStreetSigns);
+    if(!glide&&streetside(place))skyTags.update(place,camera,projectTarget,inSight,viewWidth,viewHeight,hideStreetSigns);
     else skyTags.hide();
     if(blocks.doorway()?.id!=='physics'||!blocks.doorwayModel())releaseLab();
     else{
@@ -973,7 +1013,7 @@ export async function startWalk(canvas, onChange, onLost, {stage,cards=new Map()
     // a guide open, or WebKit can clear the street and leave only the sky.
     // Still reuse shadows in transit and during low-resolution walks.
     if(context)renderer.shadowMap.autoUpdate=!sun.shadow.map||
-      (!streetMap?.moving()&&!inTransit()&&(keepFrame||!guide||guide.hidden)&&!(reduced&&(keys.size||visit.moving)));
+      (!glide&&!streetMap?.moving()&&!inTransit()&&(keepFrame||!guide||guide.hidden)&&!(reduced&&(keys.size||visit.moving)));
     if(night){
       // Other views can use the same materials. Never leave a telescope
       // or an experiment tinted after the visitor switches cameras.
@@ -1239,7 +1279,7 @@ export async function startWalk(canvas, onChange, onLost, {stage,cards=new Map()
     frame=0;if(paused||disposed||document.hidden)return;
     if(clock.skip(time)){frame=requestAnimationFrame(tick);return;}
     const elapsed=Math.min((time-(lastTime||time-16))/1000,.25);
-    if(streetMap?.moving())dirty=true;
+    if(glide||streetMap?.moving())dirty=true;
     const previousAngle=islandLine.angle;
     for(const line of [metro,islandLine])if(line.step(elapsed)){
       if(line.busy()){
@@ -1283,13 +1323,17 @@ export async function startWalk(canvas, onChange, onLost, {stage,cards=new Map()
     // controls, collision and camera aspect never resize. Stop at full detail.
     let resized=resizePending;
     if(context){
-      const motion=!labView&&(streetMap?.moving()||visit.moving||keys.size>0||equipment.riding||metro.moving()||islandLine.moving()||shuttle.riding());
+      const motion=!labView&&(!!glide||streetMap?.moving()||visit.moving||keys.size>0||equipment.riding||metro.moving()||islandLine.moving()||shuttle.riding());
       if(!motion)slowFrames=0;
       else if(elapsed>.038)slowFrames=Math.min(4,slowFrames+1);
       else if(!reduced)slowFrames=Math.max(0,slowFrames-1);
-      const next=light()||motion&&(reduced||slowFrames>=3||denseTouch&&inTransit());
+      const next=light()||motion&&(reduced||slowFrames>=3||denseTouch&&(inTransit()||!!glide));
       const movingInHall=motion&&!place.room&&!place.flying&&place.mode==='walk'&&sportsFoot(place.x,place.z);
-      const ratio=hallDetail(movingInHall,next?motionRatio:restingRatio,viewWidth,viewHeight,time);
+      // Apply the smaller drawing buffer on the first dense-touch flight
+      // frame. Keep a slow-trip reading for the return, never at rest.
+      const walkingRatio=hallDetail(movingInHall&&!glide,next?motionRatio:restingRatio,viewWidth,viewHeight,time);
+      const travelRatio=denseTouch&&glide?Math.min(.72,walkingRatio):walkingRatio;
+      const ratio=tripDetail(!!glide,travelRatio,viewWidth,viewHeight,time);
       if(next!==reduced||ratio!==streetRatio){
         reduced=next;
         streetRatio=ratio;
@@ -1300,11 +1344,12 @@ export async function startWalk(canvas, onChange, onLost, {stage,cards=new Map()
     }
     if(dirty){
       draw();dirty=false;
+      if(glide?.done){setGlide(null);notify();refresh();}
       // WebKit can composite a cleared canvas even after a successful draw
       // at a new size. Present once more at that size before going idle.
       if(context&&resized)refresh();
     }
-    if(!frame&&(streetMap?.moving()||equipment.moving||visit.moving||keys.size||visualLift!==place.lift||metro.moving()||
+    if(!frame&&((glide&&!glide.waiting)||streetMap?.moving()||equipment.moving||visit.moving||keys.size||visualLift!==place.lift||metro.moving()||
         islandLine.moving()||shuttle.riding()||sportsFlight||shotStart!==null))frame=requestAnimationFrame(tick);
   }
   window.addEventListener('island-display',refresh);
@@ -1314,8 +1359,12 @@ export async function startWalk(canvas, onChange, onLost, {stage,cards=new Map()
     if(disposed)return;
     resizePending=true;refresh();
   }
-  function go(id){
+  function go(id,travel=false){
     if(inTransit())return false;
+    const redirect=!!glide;
+    const from=travel&&!paused&&!disposed&&!fixedExperiment&&!streetMap&&!reducedTravel.matches?
+      (glide?.center||approach()):null;
+    setGlide(null);
     closeInspection();clearSports();stop();equipment.reset();visit.clearFeedback();visit.sync(false);labView=null;place.flying=false;place.lift=0;visualLift=0;place.elevation=0;
     landing=id;place.room='';
     if(id==='plaza'){place.mode='overview';}
@@ -1328,6 +1377,11 @@ export async function startWalk(canvas, onChange, onLost, {stage,cards=new Map()
       Object.assign(place,{mode:'walk',x,z,yaw,pitch});
     }else if(districtById.has(id)){
       const [x,z,yaw,pitch]=districtById.get(id).entry;Object.assign(place,{mode:'walk',x,z,yaw,pitch});
+    }
+    if(from){
+      const to=approach(),start=eye();
+      const same=to&&(to===from||to.high&&from.high||!to.high&&Math.hypot(start.x-to.x,start.z-to.z)<.25);
+      if(to&&(!same||redirect))setGlide(mapPath(start,from,to));
     }
     canvas.hidden=false;
     viewer.querySelector('.poster').hidden=true;
@@ -1343,7 +1397,7 @@ export async function startWalk(canvas, onChange, onLost, {stage,cards=new Map()
       &&!landsideIndoor(x,z)&&!waferInteriorAt(x,z)&&!powerInteriorAt(x,z)&&!mallRoomAt(x,z)));
   }
   function toggleFlight(){
-    if(paused||disposed||labView||inTransit()||(!place.flying&&!canTakeOff()))return false;
+    if(glide||paused||disposed||labView||inTransit()||(!place.flying&&!canTakeOff()))return false;
     if(place.flying){
       if(!canTakeOff()||shuttle.blocks(place.x,place.z)||pierIn(place.x,place.z)
         ||!isWalkable(place.x,place.z)
@@ -1362,7 +1416,7 @@ export async function startWalk(canvas, onChange, onLost, {stage,cards=new Map()
   }
   const names={ArrowUp:'up',w:'up',ArrowDown:'down',s:'down',ArrowLeft:'left',ArrowRight:'right',a:'a',d:'d',' ':'rise',Shift:'sink'};
   const keyName=e=>names[e.key]||names[e.key.toLowerCase()];
-  function press(k,time=-Infinity){if(equipment.riding||inTransit()||!k||place.mode!=='walk'||labView||paused||disposed||(!place.flying&&['rise','sink'].includes(k)))return;
+  function press(k,time=-Infinity){if(glide||equipment.riding||inTransit()||!k||place.mode!=='walk'||labView||paused||disposed||(!place.flying&&['rise','sink'].includes(k)))return;
     visit.cancel();tapKey='';
     if(k==='up'&&!keys.has(k)&&Number.isFinite(time)){sprinting=time-lastForward<300;lastForward=time;}
     keys.add(k);lastTime=0;refresh();}
@@ -1374,6 +1428,7 @@ export async function startWalk(canvas, onChange, onLost, {stage,cards=new Map()
   }
   function walkingKey(e){
     if(fixedExperiment||!walkFocused()||e.defaultPrevented)return;
+    if(glide)return;
     if(inspection){inspection.key(e);return;}
     if(shuttle.aboard()&&e.code==='KeyV'&&!e.altKey&&!e.ctrlKey&&!e.metaKey){
       e.preventDefault();if(!e.repeat)toggleShuttleView();return;
@@ -1435,7 +1490,7 @@ export async function startWalk(canvas, onChange, onLost, {stage,cards=new Map()
   document.addEventListener('visibilitychange',()=>{stop();equipment.quiet();if(!document.hidden){notify();refresh();}});
   canvas.addEventListener('pointerdown',e=>{
     // In either vehicle, dragging changes only the passenger view.
-    if(fixedExperiment||place.mode!=='walk'||labView||paused||!e.isPrimary||e.button!==0)return;
+    if(glide||fixedExperiment||place.mode!=='walk'||labView||paused||!e.isPrimary||e.button!==0)return;
     if(visit.travelling){visit.cancel();notify();}else visit.cancel();
     dragMoved=false;
     canvas.focus({preventScroll:true});canvas.setPointerCapture(e.pointerId);drag={x:e.clientX,y:e.clientY,startX:e.clientX,startY:e.clientY};
@@ -1575,6 +1630,7 @@ export async function startWalk(canvas, onChange, onLost, {stage,cards=new Map()
   return {go,state,
     streetMap(controller){
       if(controller&&(disposed||paused||place.mode!=='overview'))return false;
+      if(controller&&glide){setGlide(null);notify();}
       streetMap=controller;
       stop();refresh();return true;
     },

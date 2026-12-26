@@ -252,7 +252,7 @@ expansion.syncOnStudyChange(()=>showState(state));
 
 // Keep the street free of additional floating controls. All pixels come
 // from the island renderer, never from the device camera or screen.
-const overheadModule=optional(()=>import('./overlook.js?v=1'),'./overlook.js');
+const overheadModule=optional(()=>import('./overlook.js?v=2'),'./overlook.js');
 const aerial=$('open-overlook');
 let exitOverlook;
 aerial.onclick=async()=>{
@@ -267,8 +267,11 @@ aerial.onclick=async()=>{
     if(!engine||!canPhotograph()||location.href!==at||aerial.hidden||$('city-map').hidden)return;
     expansion.closeMenu(true);
     if(state.mode!=='overview')visitPlace('plaza',true);
-    fitWalk();
-    exitOverlook=openOverlook(viewer,passportOptions,passportModule,()=>{exitOverlook=null;});
+    passportOptions().afterLanding(()=>{
+      if(!engine||state.mode!=='overview'||exitOverlook||dialog.open)return;
+      fitWalk();
+      exitOverlook=openOverlook(viewer,passportOptions,passportModule,()=>{exitOverlook=null;});
+    });
   }catch(error){
     aerial.textContent='重試鳥瞰';
     console.warn(error);
@@ -791,7 +794,8 @@ function showState(next){
   const locationName=overview?'中央廣場':next.changing?next.changing:next.door?rooms[next.door].name+'・門口外':next.cycle==='rack'?'客運棧橋・自行車架':next.skate?'體育館・滑板練習道':next.sports?'體育館・'+next.sports:room?room.name+'・'+(next.roomArea||room.room):next.stationIndoor?'知識島嶼站・候車大廳':next.hospital?'教學醫院・衛教大廳':campRoomCopy[next.campIndoor]?campRoomCopy[next.campIndoor].label:civicInside?(expansion.place?.name||'市政街')+'・'+(next.fireZone||next.civicZone||civicInside.name):next.liftStop?'商場・電梯':next.indoors==='mall-passage'?'商場共用走廊':next.indoors==='cinema-booth'?'電影院・放映室':next.indoors==='mall-balcony'?'商場・二樓迴廊':next.indoors==='cinema-upper'?'二樓電影院':next.indoors==='cinema-stairs'?'商場樓梯':next.mode==='still'&&next.district==='cinema'?'電影院・2樓':next.power==='observation'?'電力教學站・觀察區':next.power==='hall'?'電力教學站・室內':next.wafer==='observation'?'晶圓學習館・對準與曝光':next.wafer==='hall'?'晶圓學習館・教學流水線':next.pier==='service'?'客運棧橋・公共等候棚':next.pier==='lookout'?'客運棧橋・觀海點':next.pier==='ramp'?'客運棧橋・岸側坡道':next.indoorArea?(expansion.place?.name||'航空交通區')+'・'+next.indoorArea:next.aviation==='landside'?'航空交通區・公共等候室':next.aviation==='waiting'?'航空交通區・等候點':next.aviation==='door'?'航空交通區・航廈外門':next.court==='observe'?'市場後小院':next.court||next.market==='hub'||next.market==='entry'?'鄰里市場':next.publicRest==='inside'?'站前休息區':expansion.place?.name||(next.shoreRoute?'港灣步道':'城市步道');
   const locationDetail=next.flying?'飛行中':next.subway==='B1'?'地下月台 B1':next.subway||next.ocean;
   const stationLocation=next.district==='island-station'&&!next.flying?'知識島嶼站・'+(next.indoorArea||next.stationZone||'站前廣場'):'';
-  setText(locationLabel,roadRide?.aboard?'教學接駁・'+(shuttleStops.find(s=>s.id===roadRide.to)?.name||''):aboard?(rail.island?'島內線・':'捷運・')+stationName(rail.at):next.busStop>=0?(next.publicRest==='inside'?'站前休息區':'教學接駁・'+shuttleStops[next.busStop].name):(!next.sports&&stationLocation)||(locationDetail?locationName+'・'+locationDetail:locationName));
+  const arrivedAt=roadRide?.aboard?'教學接駁・'+(shuttleStops.find(s=>s.id===roadRide.to)?.name||''):aboard?(rail.island?'島內線・':'捷運・')+stationName(rail.at):next.busStop>=0?(next.publicRest==='inside'?'站前休息區':'教學接駁・'+shuttleStops[next.busStop].name):(!next.sports&&stationLocation)||(locationDetail?locationName+'・'+locationDetail:locationName);
+  setText(locationLabel,viewer.hasAttribute('data-glide')?'前往'+arrivedAt.split('・')[0]:arrivedAt);
   const touch=matchMedia('(pointer:coarse)').matches;
   canvas.setAttribute('aria-label',next.inspection?'建築觀察。用方向鍵或拖曳轉動視角，按 E 切換屋頂，Esc 回原處。':roadRide?.aboard?'教學接駁，可用 V 切換視角，拖曳或方向鍵環視':rail?.aboard?(rail.island?'島內線':'捷運')+'車廂，可拖曳或用方向鍵環視':cameraMode?'雙縫實驗 3D 裝置':'園區 3D 視野，可用方向鍵移動、拖曳轉向');
   if(focused&&!cameraMode)canvas.setAttribute('aria-label',focusedTitles[initialExhibit]+' 3D 場景');
@@ -875,7 +879,7 @@ function go(id,fromDirectory=false){
   expansion.leave();
   if(cameraMode)exitLab(false);
   if(id==='walk')startTrail();
-  if(engine)engine.go(id);
+  if(engine)engine.go(id,!booting);
   else showState(id==='plaza'?{mode:'overview',hall:'plaza',near:null}:rooms[id]
     ?{mode:'still',hall:id,near:id}:id==='market'?{mode:'still',hall:'plaza',near:null,district:'clothing-shop',market:'entry'}
     :{mode:'still',hall:'plaza',near:null,district:id});
