@@ -6,13 +6,14 @@ import {workPoints} from './transport-studio.js';
 import {studio} from './studio.js';
 import {queueNumber,pavilion,reception,waiting} from './clinic-hall.js';
 import {anatomy,examRoom,teachingRoom} from './clinic-equipment.js';
+import {carePavilion} from './civic-landmarks/clinic.js';
 
 export const duty=[
   ...clinicPoints.flatMap(device=>device.ports),
   ['drop-off',.87,.171,3.467],['dispatch-lane',-1.536,.146,1.943]
 ];
 export function* build(list){
-  for(const draw of [pavilion,reception,waiting,anatomy,examRoom,teachingRoom]){
+  for(const draw of [pavilion,reception,waiting,anatomy,examRoom,teachingRoom,carePavilion]){
     const s=studio(list);
     draw(s);s.finish();
     yield;

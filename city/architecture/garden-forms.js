@@ -1,5 +1,6 @@
 // One roof per address, sampled at two resolutions. Use the same open end
 // for the street view and the walk from the shutters to the rain court.
+import {transferBay} from './civic-landmarks/clinic-bay.js';
 import {shell} from './shell.js';
 import {marketSite,clinic} from './sites.js';
 
@@ -279,6 +280,7 @@ export function clinicSilhouette(b){
   b.batch((list,x,y,z)=>{
     const s=shell(list,x,y,z);
     clinicCanopy(s,false);
+    transferBay(s);
     const [l,r,n,f]=clinic.enclosure;
     for(const d of [-1,1]){
       const a=clinic.door[d<0?0:1],t=d<0?l:r;

@@ -1,5 +1,6 @@
 // Original public health exhibit. The east and west wings open directly
 // into the teaching lobby. All measurements here are fictitious game units.
+import {transferBlocked} from './architecture/civic-landmarks/clinic-bay.js';
 import {clinic as site} from './architecture/sites.js';
 import {fixture} from './architecture/fixtures.js';
 import {contains} from './architecture/mall-plan.js';
@@ -51,7 +52,7 @@ export const porticoPiers=[-4.64,4.64].map(x=>[x,1.938]);
 export function hospitalBlocked(x,z){
   if(!site.within(x,z,site.footprint,.15))return false;
   const [u,v]=site.local(x,z);
-  return clinicWalls.some(w=>contains(u,v,w,.116))
+  return transferBlocked(u,v)||clinicWalls.some(w=>contains(u,v,w,.116))
     ||clinicPoints.some(d=>d.within(u,v,d.footprint,.117))
     ||porticoPiers.some(([x,z])=>Math.hypot(u-x,v-z)<.234);
 }
