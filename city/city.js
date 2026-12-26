@@ -509,7 +509,7 @@ returnToEntry.addEventListener('click',()=>{
 const ribbonPoster='city/ribbon-preview.webp';
 const roomPoster=room=>room?.image==='ribbon'?ribbonPoster:'city/'+(room?.image||'campus')+'.webp';
 const courtButton=$('play-court'),boardButton=$('ride-board');
-const skateGame=optional(()=>import('./play/carve.min.js?v=1'),'./play/carve.min.js');
+const skateGame=optional(()=>import('./play/carve.min.js?v=2'),'./play/carve.min.js');
 const tableGame=optional(()=>import('./play/rally.min.js?v=2'),'./play/rally.min.js');
 let closeCourt;
 function syncCourt(s){

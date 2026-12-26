@@ -4,6 +4,7 @@ import {gym} from '../architecture/sites.js';
 import {course,skateWorld} from '../architecture/skate-plan.js';
 import {light} from '../display.js';
 import {skater} from './skater.js';
+import {trackPass} from './track-pass.js';
 
 // Only the rider and the stopping preview are new. Ride among the very
 // same markers, gym, gates, shadows and trees as a visitor on foot.
@@ -12,6 +13,10 @@ export function trackView(host,game,account,reduce){
   const gpu=!!renderer.isWebGLRenderer;
   const player=skater(gpu),deck=[],arches=[];
   scene.traverse(m=>{if(m.userData.skate==='deck')deck.push([m,m.visible]);});
+  const far=68,follow=4.08,cameraHeight=2.23;
+  const [cx,cz]=skateWorld(course.length/2);
+  const zone=new T.Sphere(new T.Vector3(cx,cameraHeight,cz),far+course.length/2+follow+4);
+  const pass=gpu?trackPass(scene,deck[0]?.[0].parent,zone):null;
   const owned=new T.Group(),guide=new T.Group();
   owned.add(player.root,guide);
   const geometry=new T.BoxGeometry(),material=new T.MeshBasicMaterial({color:0xffd944});
@@ -24,12 +29,11 @@ export function trackView(host,game,account,reduce){
   const liveRatio=gpu?renderer.getPixelRatio():1;
   const shadow=gpu&&renderer.shadowMap.autoUpdate;
   const eye=new T.Vector3(),goal=new T.Vector3();
-  const cameraHeight=2.23,follow=4.08;
   function point(out,at,x,y){
     const [u,v]=skateWorld(at,x);
     return out.set(u,y,v);
   }
-  let ready=false,slow=0,low=light();
+  let ready=false,frames=0,elapsed=0,low=light();
   function resize(){
     const w=canvas.clientWidth,h=canvas.clientHeight;
     camera.aspect=w/Math.max(h,1);
@@ -46,12 +50,13 @@ export function trackView(host,game,account,reduce){
       mesh.visible=visible;mesh.material=original;
       fade.dispose(); // the sign atlas still belongs to the gym
     }
+    pass?.dispose();
     player.release();disposeBlock(owned);
     account(null,false,0,'skate');
   }
   try{
     const cpu=gpu?0:sceneBytes(owned,true).scratch;
-    account(owned,!gpu,cpu+game.scratch+player.extra,'skate');
+    account(owned,!gpu,cpu+game.scratch+player.extra+(pass?.bytes||0),'skate');
     scene.traverse(mesh=>{
       if(mesh.userData.skate!=='arch')return;
       const original=mesh.material,fade=original.clone();
@@ -92,7 +97,7 @@ export function trackView(host,game,account,reduce){
     camera.lookAt(goal);
     camera.quaternion.slerp(source.quaternion,1-k);
     if(!reduce)camera.rotateZ(k*s.lean*.049);
-    camera.far=source.far+(68-source.far)*k;
+    camera.far=source.far+(far-source.far)*k;
     camera.fov=source.fov*(1-k)+k*Math.min(72,Math.max(52,59/camera.aspect**.3));
     camera.updateProjectionMatrix();camera.updateMatrixWorld();
     const active=k>.26;
@@ -106,6 +111,10 @@ export function trackView(host,game,account,reduce){
       point(guide.position,Math.min(s.stopAt,course.length-.64),0,.073);
       guide.rotation.y=gym.heading;
     }
+    if(pass){
+      if(k===1)pass.frame(camera);
+      else pass.reset();
+    }
     renderer.render(scene,camera);
     ready=t===1;
   }
@@ -113,8 +122,11 @@ export function trackView(host,game,account,reduce){
     // Sustained slow draws reduce only the moving 3D buffer. Text and
     // controls stay at their native CSS resolution; the city restores it.
     if(!low&&gpu){
-      slow=dt>.053?slow+1:Math.max(0,slow-2);
-      if(slow>=7){low=true;resize();}
+      elapsed+=dt;
+      if(++frames>=14){
+        if(elapsed>frames/28){low=true;resize();}
+        frames=elapsed=0;
+      }
     }
     render();
   }
