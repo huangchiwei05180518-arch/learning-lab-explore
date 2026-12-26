@@ -67,7 +67,7 @@ def check(v):
         print(v.w,hall,which,row,flush=True)
         assert row['inside'] and not row['covered'] and not row['blocked']
         if row['map']:
-            if v.w==320:assert row['focus']==hall+'-hall'
+            assert row['focus']==hall+'-hall'
             assert row['clickable'] and row['map'][3]-row['map'][1]>=44
         return row
     def toggle(which):

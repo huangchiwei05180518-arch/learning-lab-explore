@@ -59,6 +59,14 @@ export function hospitalBlocked(x,z){
     ||clinicPoints.some(d=>d.within(u,v,d.footprint,.117))
     ||porticoPiers.some(([x,z])=>Math.hypot(u-x,v-z)<.234);
 }
+export function hospitalAreaAt(x,z){
+  if(site.within(x,z,site.enclosure))return '衛教大廳';
+  const e=site.gallery;
+  if(!e)return '';
+  const [u,v]=site.local(x,z);
+  if(teachingInterior(e,-u,-v))return e.flags;
+  return site.within(x,z,site.zones[1])?'花園':'';
+}
 export function hospitalInteriorAt(x,z){
   if(site.within(x,z,site.enclosure))return true;
   const [u,v]=site.local(x,z);

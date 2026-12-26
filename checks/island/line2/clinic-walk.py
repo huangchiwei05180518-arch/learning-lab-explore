@@ -27,6 +27,11 @@ def check(v):
         rec=guide(v,tag);q=rec['pose']
         check_arrival(p,'hospital',i)
         assert block in rec['near'],rec
+        if tag.startswith('rear-'):
+            room='花園' if int(tag[-2:])<=3 or stop[0] in ('穿回花園','回到診間走廊') else '身體展廊'
+            assert rec['where']=='教學醫院・'+room,rec
+        elif tag in ('stop-03','stop-10','return-1'):
+            assert rec['where']=='教學醫院・衛教大廳',rec
         assert hypot(q['x']-stop[1],q['z']-stop[2])<.001 and abs(remainder(q['yaw']-stop[3],2*pi))<.001
         if i==1:
             look(p,0,.673);capture(v,'02-crown')

@@ -19,7 +19,7 @@ import {biaStation} from './body-composition-data.mjs';
 import {shotFor,positionInFlight} from '../packages/sports-hall/v2/activity.mjs';
 import {chargePower,shootingWindow} from '../packages/sports-hall/v2/shot-controls.mjs';
 import {stationIndoorAt,stationZoneAt,stationFlightArea} from './island-station.js';
-import {hospitalInteriorAt} from './hospital-lobby.js?v=city-hospital-lobby-1';
+import {hospitalAreaAt,hospitalInteriorAt} from './hospital-lobby.js?v=city-hospital-lobby-1';
 import {campIndoorAt,campRoof,campRooms,campEntry} from './camp-exhibition.js?v=city-camp-indoors-1';
 import {civicRoomAt,civicInteriorLabel} from './civic-rooms.js?v=island-streets-1';
 import {waferStationAt,waferStationById} from './architecture/wafer-plan.js';
@@ -758,6 +758,7 @@ export async function startWalk(canvas, onChange, onLost, {stage,cards=new Map()
     const museumShadow=place.mode==='walk'&&!place.flying&&!near&&!rail?.aboard&&!ride?.aboard&&facingDoor(place)==='museum'
       ?museumShadowStage(place.x,place.z):'';
     const onFoot=place.mode==='walk'&&!place.flying;
+    const clinicArea=onFoot&&district?.id==='hospital'?hospitalAreaAt(place.x,place.z):'';
     const [mx,mz]=mall.local(place.x,place.z);
     const connecting=onFoot&&!inTransit()&&!visit.moving&&!status;
     const portWalk=connecting&&interchange(place,'port',blocks.walkAt(place));
@@ -784,7 +785,7 @@ export async function startWalk(canvas, onChange, onLost, {stage,cards=new Map()
       liftStop:onFoot&&inLift(mx,mz),
       indoors:place.mode==='walk'&&!place.flying?(cinemaVerticalZone(mx,mz,place.elevation)||mallRoomAt(place.x,place.z)):null,
       elevation:place.elevation,
-      indoorArea:onFoot?blocks.interiorAt(place)?.area?.(place):'',
+      indoorArea:clinicArea||(onFoot?blocks.interiorAt(place)?.area?.(place):''),
       stationZone:onFoot&&!inTransit()?stationZoneAt(place.x,place.z):'',
       flying:place.flying,canTakeOff:canTakeOff(),ocean:onFoot&&!pierIn(place.x,place.z)?oceanStage(place.x,place.z):''};
   }

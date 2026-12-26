@@ -319,7 +319,7 @@ export function createSkyTags(viewer,refresh){
     if(host.hidden!==hideLabels)host.hidden=hideLabels;
     const entrance=arrivalFocus(place);
     const station=entrance&&gateFaces.get(entrance.id);
-    const workshop=!station&&narrow&&!place.flying&&workshopFace(eye);
+    const workshop=!station&&!place.flying&&workshopFace(eye);
     const gate=gateRect(station||workshop?.corners,project,w,h);
     const lead=viewer.querySelector('.trail-pin:not([hidden])');
     let dy=0;

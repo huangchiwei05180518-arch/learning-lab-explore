@@ -53,7 +53,7 @@ export function clinicRoute(site,guide){
   const via=[[0,-4.194],[0,-rear+.655],[0,-rear-.379],[0,-rear-3.354],
     [0,-aisle],[0,-front+.373],[0,-front-.617],...items.map(o=>[0,-o.z])];
   stop('穿過診間旁的後門','兩間診室之間有一扇門，門外是通風的花園。',0,-rear-.578,-.048,.016);
-  stop('沿水池看花園','綠蔭讓候診的人可以在戶外坐一會兒。',.256,-rear-3.273,1.191,-.198);
+  stop('沿水池看花園','綠蔭讓候診的人可以在戶外坐一會兒。',.256,-rear-4.82,1.63,-.244);
   stop('走到橫向步道','左邊通往體育館，前方是身體展廊。',0,-aisle,0,.142);
   for(const {work,view:[x,z,yaw,p]} of items)stop('看'+work.name,work.note,-x,-z,yaw+Math.PI,p);
   stop(finalLabel,'從這裡可以沿著窗邊的色帶走回衛教大廳。',0,-end+2.139,0,.11);
