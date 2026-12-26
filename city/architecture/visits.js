@@ -96,7 +96,7 @@ export const walks=[
   },
   {
     id:'cinema',
-    near:({x,z,elevation})=>(x>=-5.64&&x<1.7&&z>29.968&&z<42.18)||
+    near:({x,z,elevation})=>(x>=-5.64&&x<1.7&&z>29.968&&z<arcade.approach[3])||
       (elevation===2.55&&x> -11.068&&x< -5.64&&z>=34.74&&z<37.897),
     via:gallery,
     stops:[
@@ -117,7 +117,7 @@ export const walks=[
   },
   {
     id:'shopping-centre',
-    near:({x,z})=>x>=-16.4&&x< -5.64&&z>29.968&&z<42.18,
+    near:({x,z})=>x>=-16.4&&x< -5.64&&z>29.968&&z<arcade.approach[3],
     via:mall,
     stops:[['走進中庭',...arcade.views.atrium],['看書店結帳',...bookDesk.views[0]],
       ['找電梯',-12.479,33.91,-1.443,.073],['走進電梯',-8.958,33.635,half,-.082],
@@ -154,7 +154,7 @@ export const walks=[
   },
   {
     id:'clothing-shop',
-    near:({x,z})=>x>=4.7&&x<11.32&&z>29.968&&z<42.18,
+    near:({x,z})=>x>=4.7&&x<11.32&&z>29.968&&z<arcade.approach[3],
     via:east,
     stops:[['進店看衣架',8.658,34.827,1.511,-.129],['看縫紉機',...sewingBench.views[0]],
       ['沿走廊喝咖啡',...cafe.views[0]]]

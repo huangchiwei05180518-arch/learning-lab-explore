@@ -160,10 +160,13 @@ export const fire=defineSite({
   lookout:{x:-35.105,y:1.46,z:37.51,width:1.16,height:.70},
   stripes:[-34.232,-31.004,-27.745,-24.993]
 });
+// The mall approach ends exactly where the public stop starts. One
+// unclaimed step here used to leave a hidden guide and the wrong street LOD.
+const shopCurb=42.217;
 export const mall=defineSite({
   id:'mall',parent:frontage,origin:[-2,34.5],position:[-2,34.5],heading:0,scale:1,
   zones:[[-16.4,11.3,29.7,38.12],...streetWings,campusPaving],wingRoof,
-  footprint:[-16.4,11.3,29.7,38.12],approach:[-16.4,11.3,29.7,42.18],
+  footprint:[-16.4,11.3,29.7,38.12],approach:[-16.4,11.3,29.7,shopCurb],
   enclosure:[-16.29,11.17,29.856,37.166],front:37.1,
   openings:[...northOpenings,[-16.4,0,36.97,11.4,2.49,38.069],[-16.4,2.6,37.875,-7.71,5.6,38.141]],
   eaves:[-17.062,11.583,29.283,39.661],roof:8.13,
@@ -300,7 +303,7 @@ const stops=[
 export const busLine=defineSite({
   id:'shuttle',origin:[-45.9,44.05],position:[-45.9,44.05],heading:0,scale:1,stops,
   footprint:[-51.38,-8.8,8.97,51.34],roof:0,
-  zones:[[-51.38,-44.84,42.042,51.34],[-19.078,-16.63,9.2,12.122],[-12.118,-9.606,42.217,44.569]],
+  zones:[[-51.38,-44.84,42.042,51.34],[-19.078,-16.63,9.2,12.122],[-12.118,-9.606,shopCurb,44.569]],
   apron:[[-47.889,44.222],[-45.123,43.566],[-42.635,42.018],[-40.753,41.185],
     [-39.516,41.189],[-39.516,43.475],[-42.189,45.473],[-43.882,46.411],[-47.889,46.501]],
   laneX:-18.014,crossZ:39.33,
