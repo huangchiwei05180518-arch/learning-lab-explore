@@ -596,9 +596,11 @@ export function createCityExpansion({go,showDialog,getEngine,observationEntry,in
     }
     // Entering by URL can render the observation menu before the walk is ready.
     // Rebuild it on either edge, including a lost context at the same desk.
-    const relief=(district==='fire-station'||district==='police-station')&&!getEngine();
+    const stillGuide=!getEngine()&&(district==='fire-station'||district==='police-station'||
+      district==='island-station'||district==='island-sports'||district.startsWith('metro-')||
+      district.startsWith('shuttle-'));
     const key=state.gymGuide?'gym:guide':marketView?'market':cinemaFallback?'cinema:still-upper':
-      relief?district+':still':district;
+      stillGuide?district+':still':district;
     if(key!==initialized){
       initialized=key;location=district;
       if(menu==='place')closeMenu();

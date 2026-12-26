@@ -221,24 +221,39 @@ def recovery(browser,url,width,dest=None):
     for _ in range(6):
         follow(page)
     button(page,'上車')
+    flat_station(page,width,'coach',dest,errors)
+    page.close()
+
+    # Losing the context in the forecourt keeps the same district id.
+    # Its cached guide must change even if it was opened and closed earlier.
+    page=new_page(browser,url,width,errors,2 if width==390 else 1,INSTRUMENT)
+    choose(page,STATION,'rail')
+    push(page,'#city-place-toggle')
+    assert '圖文版｜' not in page.locator(MENU).inner_text()
+    assert '金屬折頂下的站徽' in page.locator(MENU).inner_text()
+    push(page,CLOSE)
+    flat_station(page,width,'forecourt',dest,errors)
+    print('OK',width,'failed import, retry, context loss in coach and forecourt, poster, reading and plaza',flush=True)
+    page.close()
+
+
+def flat_station(page,width,stage,dest,errors):
     page.locator('#world').evaluate("c=>c.getContext('webgl2').getExtension('WEBGL_lose_context').loseContext()")
     page.locator('#world').wait_for(state='hidden')
     for sel in (ACTION,GUIDE,USE,'#street-load'):
         assert page.locator(sel).is_hidden(),sel
     assert TITLE in page.locator('#location').inner_text()
     assert page.locator('#view-poster').evaluate("im=>im.decode().then(()=>new URL(im.src).pathname.endsWith('island-station.svg'))")
-    capture(page,dest,str(width)+'-flat')
+    capture(page,dest,f'{width}-{stage}-flat')
     push(page,'#city-place-toggle')
     assert '圖文版｜金屬折頂下是車站大廳' in page.locator(MENU).inner_text()
     assert '金屬折頂下的站徽' in page.locator(MENU).inner_text()
     if dest:
-        page.locator(MENU).screenshot(path=dest/f'{width}-flat-reading.png')
+        page.locator(MENU).screenshot(path=dest/f'{width}-{stage}-flat-reading.png')
     push(page,CLOSE)
     push(page,'#plaza')
     assert page.locator('#location').inner_text()=='中央廣場'
     assert not errors,errors
-    print('OK',width,'failed import, retry, context loss inside coach, route poster, reading and plaza',flush=True)
-    page.close()
 
 
 if __name__=='__main__':
