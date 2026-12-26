@@ -3,9 +3,11 @@
 const white=0xf0f3e9,steel=0x325066,blue=0x6399ab,grey=0xb5d0d6,
   dark=0x143f55,amber=0xea9831,cream=0xffda79,teal=0x0a8689;
 export function cleanCaps(l,r,n,f){
-  return [[l,r,n,f,5.721],[l+.847,r-.847,n+1.198,f-.338,6.747],
-    [l+1.181,r-1.181,n+1.598,f-.509,7.239],
-    [(l+r)/2-1.133,(l+r)/2+1.133,n-.751,n+.269,6.217]];
+  // The site looks up the first match. Cover the fans and filters
+  // before falling back to the lower, continuous parapet.
+  return [[l+1.181,r-1.181,n+1.598,f-.509,7.239],
+    [l+.755,r-.755,n+1.008,f-.338,6.747],
+    [(l+r)/2-1.23,(l+r)/2+1.23,n-.751,n+.269,6.217]];
 }
 export function cleanProfile(s,site,near=false){
   const {box}=s,[l,r,n,f]=site.footprint,c=(l+r)/2,m=(n+f)/2,w=r-l,d=f-n;

@@ -109,6 +109,10 @@ export function campRoof(x,z){
   }
   return 0;
 }
+export function onCampWalk({x,z,elevation},rooms=campRooms){
+  return !elevation&&((Math.abs(x-1)<8.35&&z>57.97&&z<67.851)
+    ||rooms.some(room=>blocked(x,z,room.bounds,.018)));
+}
 export function campGuide(rooms){
   const via=[[1,60.79],[1,66.24]],stops=[],observations=new Map();
   function add(label,note,...point){
@@ -132,6 +136,5 @@ export function campGuide(rooms){
   }
   add('回展示區入口','回望入口，兩條步道從中庭分向兩側。',...campEntry);
   return {id:'camp-tour',start:campEntry.slice(0,2),via,stops,observations,clearance:.081,
-    near:({x,z,elevation})=>!elevation&&((Math.abs(x-1)<8.35&&z>57.97&&z<67.851)
-      ||rooms.some(room=>blocked(x,z,room.bounds,.018)))};
+    near:p=>onCampWalk(p,rooms)};
 }

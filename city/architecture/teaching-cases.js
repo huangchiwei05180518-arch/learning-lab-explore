@@ -102,8 +102,8 @@ function endWall(s,e,t,entrance){
   }
   if(entrance){
     box(t.dark,x,2.958,z,2*gate,.891,lip);
-    box(t.trim,x,2.908,z-.143,2.34,.572,.157);
-    sign(e.flags,x,2.906,z-.231,2.231,.467,pi,t.ink);
+    box(t.trim,x,e.title[1],e.title[2]+.087,1.742,.478,.157);
+    sign(e.flags,...e.title,1.674,.422,pi,t.ink);
     sign('回休息廊',x,2.763,z+.092,1.95,.384,0,t.ink);
     box(steel,x,2.552,z-.277,2.473,.092,.735);
     box(light,x,2.493,z-.389,1.95,.03,.215);
@@ -232,10 +232,14 @@ function cabinet(s,e,t,item,render){
     box(wood,0,.804,0,width+.077,.052,d+.103);
     sign(work.name,0,.431,d/2+.031,1.407,.33,0,t.ink);
     group(0,.83,0,0,()=>work.parts?specimen(s,work):render(s,work));
-    const label=Math.min(width,2.245);
-    for(const a of [-1,1])box(steel,a*label*.387,1.838,-d/2-.026,.047,2.116,.074);
-    box(t.dark,0,item.plate[1],-d/2,label,.389,.127);
-    sign(work.name,0,item.plate[1],(x-item.plate[0])*e.side,label-.028,.353,0,t.ink);
+    const label=Math.min(width,item.high?1.551:2.245);
+    const face=(x-item.plate[0])*e.side;
+    for(const a of [-1,1]){
+      if(item.high)box(steel,a*label*.38,3.39,face-.083,.042,1.05,.049);
+      else box(steel,a*label*.387,1.838,-d/2-.026,.047,2.116,.074);
+    }
+    box(t.dark,0,item.plate[1],face-.087,label,.389,.127);
+    sign(work.name,0,item.plate[1],face,label-.028,.353,0,t.ink);
   });
 }
 export function* buildTeachingWing(list,site,render=specimen){

@@ -26,8 +26,11 @@ export function teachingWing(id,works,rear){
     const base=[cx-d/2-.086,cx+d/2+.086,z-width/2-.091,z+width/2+.091];
     const beams=Math.ceil(span/1.72);
     const lights=Array.from({length:beams},(_,i)=>pos+span*(i+.5)/beams);
-    items.push({work,width,at:pos,end:pos+span,z,x:cx,lights,base,
-      plate:[cx+side*(d/2-.087),2.649,z],
+    // Taller models hide text against the back wall. Suspend a shorter
+    // placard above the front lip, within the case footprint.
+    const high=h>1.46;
+    items.push({work,width,at:pos,end:pos+span,z,x:cx,lights,base,high,
+      plate:high?[cx-side*(d/2+.031),2.751,z]:[cx+side*(d/2-.087),2.649,z],
       view:[x-side*1.248,z,-side*Math.PI/2,-.091]});
     props.push(base);pos+=span;
   }
@@ -46,13 +49,22 @@ export function teachingWing(id,works,rear){
   const finalLabel=grid?'走到綠坡展廊後窗':'走到潔淨展廊後窗';
   const roof=grid?4.285:4.081;
   return {grid,side,x,door,gap,gate,half,lip,inside,rear,aisle,flags,front,end,back,hall,terrace,
-    items,walls,props,posts,beds,furniture,finalLabel,roof,orchard};
+    title:[x,2.81,front+lip/2-.668],items,walls,props,posts,beds,furniture,finalLabel,roof,orchard};
 }
-export function teachingPlan(footprint,extension){
-  if(!extension)return {};
-  const {hall,terrace,roof,door,gap,rear}=extension;
-  return {extension,zones:[footprint,terrace,hall],eaves:footprint,
-    wingRoof:[[...terrace,3.846],[...hall,roof]],
+export function teachingPlan(footprint,extension,wafer){
+  const [l,r,n]=footprint,mid=(l+r)/2;
+  // The broad metal lip, narrow entrance shade and wafer disc project
+  // by different amounts. Keep the public street open beyond them.
+  const wingRoof=[
+    [l-.16,r+.16,n-.652,n,3.68],
+    [mid-1.962,mid+1.962,n-1.104,n,3.58]
+  ];
+  if(wafer)wingRoof.unshift([mid-1.23,mid+1.23,n-.65,n,6.217]);
+  if(!extension)return {eaves:footprint,wingRoof};
+  const {hall,terrace,roof,door,gap,rear,orchard}=extension;
+  const cap=([a,b,c,d],pad,top)=>[a-pad,b+pad,c-pad,d+pad,top];
+  wingRoof.push(cap(hall,.292,roof),cap(terrace,.142,3.846),cap(orchard,.167,3.764));
+  return {extension,zones:[footprint,terrace,hall],eaves:footprint,wingRoof,
     rearOpening:[door-gap,0,rear-.24,door+gap,2.514,rear+.113]};
 }
 export function teachingNear(e,x,z){

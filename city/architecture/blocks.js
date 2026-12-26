@@ -1,3 +1,4 @@
+import {onCampWalk} from '../camp-exhibition.js?v=city-camp-indoors-1';
 import {cleanProfile} from './wafer-forms.js';
 import {greenSlope,teachingSilhouette} from './slope-forms.js';
 import {roomAsset} from './interior-plan.js';
@@ -432,6 +433,9 @@ export function createBlocks({scene,software,equipment,refresh,measure=()=>0,con
       // Give each entrance its own approach before applying hysteresis.
       const inLane=inApproach(place,block);
       if(inLane&&block.frontDoor)return block;
+      // Extending a rear gallery brings its prefetch radius into the
+      // courtyard. Yield to that visit before applying the hold margin.
+      if((block.site===gridHall||block.site===waferLab)&&d>0&&onCampWalk(place))continue;
       // The other side of the lane belongs to the telescope and the mall.
       if(block.site===library||block.site===school){
         const [,z]=block.site.local(place.x,place.z);

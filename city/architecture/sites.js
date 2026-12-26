@@ -265,7 +265,7 @@ function gallery(id,place,x,radius,door,position){
   const back=grid?workshopBack([...Object.values(gridEquipment),facultyDesk],.713):
     workshopBack(Object.values(waferEquipment),.71);
   const extension=teachingWing(id,grid?gridWorks:waferWorks,back);
-  const extra=teachingPlan([l,r,front,back],extension);
+  const extra=teachingPlan([l,r,front,back],extension,!grid);
   return defineSite({id,parent:frontage,origin:[x,front],position,heading:0,scale:1,
     ...extra,footprint:[l,r,front,back],approach:[l,r,42.83,back],
     enclosure:[l+.18,r-.18,front+.106,back-.18],

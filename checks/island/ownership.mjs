@@ -110,6 +110,22 @@ for(const [site,door] of [[waferLab,'wafer-hall'],[mall,'shopping-centre'],
   walk(arrival);
   await ready(arrival,site.id);
 }
+// On the way back from the mall a workshop can still own the scene at
+// the bend. Yield the memory before the first courtyard tour action.
+if(gridHall.extension&&waferLab.extension){
+  for(const [site,x,z] of [[gridHall,1.174,58.284],[waferLab,-7,58.45]]){
+    const [u,v]=site.world(site.extension.door,site.extension.aisle);
+    const behind={...enter(site),x:u,z:v,elevation:0};
+    walk(behind);
+    await ready(behind,site.id);
+    const court={...behind,x,z};
+    walk(court);
+    assert.ok(!loader.sizes().some(r=>r.lod==='near'||r.lod==='build'));
+    assert.equal(loader.status(court),'');
+  }
+  walk(atMall);
+  await ready(atMall,'mall');
+}
 // One streamed owner across a live ride, then no accessible coach once
 // its station is released. No extra mutable trip on the rendering side.
 const metro=createMetro();

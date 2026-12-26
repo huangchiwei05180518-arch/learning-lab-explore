@@ -61,6 +61,30 @@ const lamps=all.filter(m=>m.userData.architecture==='light');
 const farParts=[];
 blocks.find(b=>b.site===site).preview(builder(farParts));
 const preview=material(farParts);
+// Flight and rendering use the same local coordinates. Check the extents
+// of both LODs plus the approach and the free paving just ahead of it.
+for(const [lod,pieces] of [['full',all],['distant',preview]]){
+  const p=new Vector3();
+  let count=0,worst=-Infinity,where;
+  for(const mesh of pieces){
+    const positions=mesh.geometry.attributes.position;
+    for(let i=0;i<positions.count;i++){
+      p.fromBufferAttribute(positions,i).applyMatrix4(mesh.matrixWorld);
+      if(p.y<1.76)continue;
+      const ceiling=site.roofAt(p.x,p.z);
+      if(p.y-ceiling>worst){worst=p.y-ceiling;where=[p.x,p.y,p.z,ceiling];}
+      count++;
+    }
+  }
+  console.log('ceiling',lod,count,'margin',-worst,'at',where.join(','));
+  assert.ok(count>0&&worst<0,'unsafe roof on '+lod+': '+where);
+}
+const [left,right,face]=site.footprint,mid=(left+right)/2;
+assert.equal(site.roofAt(mid,face-1.4),0);
+assert.ok(site.roofAt(mid,face-.469)>(wafer?6.07:3.58));
+assert.ok(site.roofAt(mid,face-.982)>3.36);
+assert.ok(site.roofAt(left+.6,face-.47)>3.58);
+if(wafer)for(const u of [mid-2,mid,mid+2])assert.ok(site.roofAt(u,face+3.33)>7.1);
 function hit(list,x,y,z,a,b,c,range){
   const ray=new Raycaster(new Vector3(x,y,z),new Vector3(a,b,c),.002,range);
   ray.layers.enableAll();rays++;
@@ -82,6 +106,15 @@ if(empty){
 }else{
   const {x,items,front,end,gate,back,side,door,rear,lip,half}=e;
   assert.equal(collection.length,items.length);
+  function readable([u,v],[a,y,b],alongWall){
+    for(const dx of [-.467,0,.467])for(const dy of [-.13,0,.13]){
+      const d=new Vector3(a-u+(alongWall?0:dx),y-1.76+dy,b-v+(alongWall?dx:0));
+      const far=d.length()-.004;
+      d.normalize();
+      assert.equal(hit(solid,u,1.76,v,d.x,d.y,d.z,far),undefined,'obstructed sign '+[a,y,b]);
+    }
+  }
+  readable([x,e.aisle],e.title,false);
   assert.deepEqual(teachingWing(site.id,collection,site.back),e);
   const first=teachingWing(site.id,[collection[0]],site.back);
   assert.deepEqual(first.items[0],items[0]);
@@ -126,8 +159,12 @@ if(empty){
     assert.ok(hit(solid,x-side*1.357,1.943,z,0,1,0,2.411)>1.314);
     assert.ok(hit(glass,x+.061,1.74,z,0,1,0,2.45)>2.133);
     assert.ok(hit(glass,x,1.66,z,-side,0,0,2.395)>2.149);
-    const board=hit(solid,x,plate[1],z,side,0,0,2.137);
-    assert.ok(board>1.75&&board<=Math.abs(plate[0]-x)+.086);
+    readable(view,plate,true);
+    // The header on a tall case is over its front lip. Check the
+    // viewing clearance from the visitor, and the actual board face.
+    const from=piece.high?view[0]:x;
+    const board=hit(solid,from,plate[1],z,side,0,0,3.21);
+    assert.ok(board>1.75&&Math.abs(board-Math.abs(plate[0]-from))<.086);
     for(const light of lights){
       assert.ok(light>piece.at&&light<piece.end);
       assert.ok(hit(lamps,x+side*.565,1.732,light,0,1,0,1.51)>1.227);
