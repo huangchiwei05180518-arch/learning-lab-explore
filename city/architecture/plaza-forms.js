@@ -1,7 +1,7 @@
 // Three street entrances. The experiments, collections and room coordinates
 // stay separate. Approaching the lab prepares the view through its opening.
 import * as T from '../../vendor/three.module.js';
-import {shell,shape} from './shell.js';
+import {shell,shape,sheet} from './shell.js';
 
 const chalk=0xfff1d7,ivory=0xf9e3bc,tan=0xc69766,gold=0xe7af60,
   bronze=0x855130,slate=0x273d47,wood=0xad6b3d,light=0xffecad,
@@ -127,6 +127,8 @@ function science(s){
       box(k%2?wood:tan,u,1.851,.074,.091,2.998,.28,0,-a*.506);
       box(iron,u,1.936,-.076,.079,2.166,.117);
     }
+    // The waist rail screens the chevrons inside the door pocket.
+    box(iron,2.581*a,1.224,.158,2.026,.376,.054);
     box(iron,2.581*a,1.088,.111,2.026,.103,.311);
     box(0x318c8d,2.581*a,.507,.126,2.014,.404,.047);
     for(const v of [-2.321,-1.554,-.763,.013])
@@ -330,14 +332,66 @@ function gallery(s){
   });
 }
 
+// Append the two parked leaves last, in the existing frame and glass
+// batches. Only these contiguous vertex ranges travel inside the tracks.
+export function labDoors(s,door,offset=0,depth=.091){
+  const sides=[-1,1],ink=0x204452,ice=0x8bded4,brass=0xc89855;
+  const cube=shape('lab-rail',()=>new T.BoxGeometry());
+  const w=door.half,park=w+.188;
+  let solids=0;
+  function b(...args){s.piece(cube,...args);solids+=cube.attributes.position.count;}
+  for(const d of sides)s.group(offset+d*(w/2+park),0,depth,0,()=>{
+    s.pane(0,1.286,0,w-.09,2.083,0,0x8fcabb);
+    for(const k of sides){
+      b(ink,k*(w-.058)/2,1.283,0,.058,2.307,.064);
+      b(teal,0,1.283+k*1.085,0,w-.104,.136,.071);
+      b(brass,0,1.283+k*.997,0,w-.114,.022,.051);
+    }
+    // Non-lettered chevrons read the same way on the return trip.
+    b(teal,0,1.243,0,w-.101,.086,.022);
+    b(ice,0,1.316,0,w-.104,.022,.015);
+    for(const k of sides){
+      b(gold,d*.023,1.243+k*.067,0,.173,.041,.042,0,0,-k*d*.875);
+      b(ink,-d*(w/2-.153),1.264+k*.289,0,.066,.064,.109);
+      b(brass,-d*(w/2-.153),1.264,k*.058,.043,.632,.037);
+    }
+  });
+  return {shell:solids,glass:2*sheet.attributes.position.count,park};
+}
+
+// Preserve exact closed coordinates across repeated visits. The position
+// attribute belongs to this particular building, including rotated copies.
+export function bindLabDoors(mesh,spec){
+  const count=spec[mesh.userData.architecture];
+  if(!count)return;
+  const pos=mesh.geometry.attributes.position,first=pos.count-count;
+  const base=Float32Array.from({length:count},(_,i)=>pos.getX(first+i));
+  let last=spec.park;
+  mesh.userData.slideLabDoor=travel=>{
+    if(last===travel)return;
+    last=travel;
+    for(let i=0;i<count;i++){
+      const d=i<count/2?-1:1;
+      pos.setX(first+i,base[i]+d*(travel-spec.park));
+    }
+    pos.clearUpdateRanges();
+    pos.addUpdateRange(3*first,3*count);
+    pos.needsUpdate=true;
+  };
+}
+
 export function buildPavilion(list,door){
   const elements=[],s=shell(elements);
   threshold(s,door);
-  if(door.id==='physics')science(s);
-  else if(door.id==='museum')museum(s);
+  let sliding;
+  if(door.id==='physics'){
+    science(s);
+    sliding=labDoors(s,door);
+  }else if(door.id==='museum')museum(s);
   else gallery(s);
   s.finish();
   for(const mesh of elements){
+    if(sliding)bindLabDoors(mesh,sliding);
     mesh.name=door.id+'-entrance-'+mesh.userData.architecture;
     list.push(door.site.place(mesh));
   }
