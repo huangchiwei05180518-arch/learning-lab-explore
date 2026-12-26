@@ -3,7 +3,7 @@ from pathlib import Path as P
 import hashlib,json,shutil,subprocess,sys
 src=P.cwd()
 mode=sys.argv[1]
-assert mode in ('power','wafer','health')
+assert mode in ('power','wafer','health','fire')
 f,grown,restored=map(lambda s:P(s).resolve(),sys.argv[2:5])
 if any(p==src or src in p.parents for p in (f,grown,restored)):
     raise ValueError('Use three fresh directories outside the source tree')
@@ -21,10 +21,32 @@ def layout(root):
     const layout={entrances,footprint,extension,door,openings,stops,lessonStops,via};
     if(health)layout.teaching=(await import('./city/hospital-lobby.js')).clinicPoints.map(t=>[t.id,t.position,t.views]);
     console.log(JSON.stringify(layout));"""
+    if mode=='fire':
+        js="""
+        import {fire as site} from './city/architecture/sites.js';
+        import {walks} from './city/architecture/visits.js';
+        import {trainingDesk} from './city/architecture/fire-collection.js';
+        const {entrances,footprint,openings,gallery:extension}=site;
+        const {stops,via}=walks.find(w=>w.id==='fire-station');
+        console.log(JSON.stringify({entrances,footprint,openings,extension,stops,via,teaching:trainingDesk}));
+        """
     return json.loads(subprocess.check_output(['node','--input-type=module','-e',js,mode],cwd=root))
 def copy(source,dest):
     shutil.copytree(source,dest,ignore=shutil.ignore_patterns('.git','__pycache__'))
 def install():
+    if mode=='fire':
+        return dict(id='doors',name='防火門剖面',note='關上的門把兩邊隔開，減緩濃煙擴散。',
+          size=[2.116,1.116,1.541],parts=[
+            [0x174054,0,.046,0,.998,.089,.984],
+            *[[0xe3d6c5,u*.316,.502,-.061,.328,.82,.174] for u in [-1,1]],
+            [0xbd4332,0,.478,-.009,.295,.763,.093],
+            [0x173846,0,.647,.047,.176,.189,.024],
+            [0xa4eaea,0,.649,.069,.14,.151,.015],
+            [0xefbd42,.074,.461,.068,.114,.029,.051],
+            [0x216252,0,.929,-.06,.953,.096,.23],
+            [0x284965,0,.784,.071,.081,.045,.036],
+            [0xfef6c1,-.062,.792,.102,.146,.023,.019,.095],
+            *[[0x6a7079,-.419+i*.067,.604+j*.091,.165,.078,.095,.077] for j in range(3) for i in range(3)]])
     if mode=='power':
         return dict(id='solar-canopy',name='光電車棚',note='深藍色板面遮住陽光，也把部分光能轉成電能。',
           size=[2.732,1.28,1.37],parts=[
@@ -74,7 +96,8 @@ q,r,s=map(layout,[src,grown,restored])
 assert q==s
 for key in ('footprint','entrances','door','openings','lessonStops','teaching'):assert q.get(key)==r.get(key),key
 x,y=q['extension'],r['extension']
-for key in ('front','door','gap','x','gate','aisle','terrace','furniture'):assert x[key]==y[key]
+keys=('front','gap','x','gate','link','height','landing') if mode=='fire' else ('front','door','gap','x','gate','aisle','terrace','furniture')
+for key in keys:assert x[key]==y[key]
 assert y['items'][:-1]==x['items'] and x['end']==y['items'][-1]['at'] and y['items'][-1]['end']==y['end']
 assert x['back']<y['back']
 end=next(i for i,stop in enumerate(q['stops']) if stop[0]==x['finalLabel'])

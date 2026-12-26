@@ -26,6 +26,13 @@ export async function section(mode){
     plans.gallery=[ [cx-dir*29,2.125,61.355],[cx,2.125,61.355],[0,1,0],18.086,5.237,[dir,0,0,-dir*cx] ];
     plans.close=[ ...top(cx,61.458),7.557,17.614,[0,-1,0,2.27] ];
   }
+  if(mode==='fire'){
+    const plan=[...top(-31.173,26.403),17.088,24.721];
+    plans.floor=[...plan,[0,-1,0,5.744]];
+    plans.roof=plan;
+    plans.gallery=[[1.39,5.642,22.618],[-33.508,5.642,22.618],[0,1,0],15.784,5.491,[-1,0,0,-33.508]];
+    plans.close=[...top(-33.509,22.627),7.621,15.881,[0,-1,0,5.947]];
+  }
   if(mode==='clinic'){
     const overall=[...top(0,-13.083),15.49,38.704];
     plans.floor=[...overall,[0,-1,0,2.041]];

@@ -5,6 +5,7 @@ import {fire,mall as arcade,busLine,stationSite,shopTransfer,metroLine,school,li
 import {contains} from './mall-plan.js';
 import {campGuide,campRooms} from '../camp-exhibition.js?v=city-camp-indoors-1';
 import {arrivalNote,controlLabel} from './guide-notes.js';
+import {drillRoute} from './drill-plan.js';
 import {fireAdvance} from './fire-plan.js';
 import {metroAdvance} from './metro-plan.js';
 import {pierElevation} from '../passenger-pier.js?v=city-passenger-service-1';
@@ -165,7 +166,7 @@ export const walks=[
     via:east,
     stops:[['靠近咖啡機',...cafe.views[1]],['沿走廊看電影',-1.369,30.166,2.697,.088]]
   }
-].map(w=>(w.id==='fire-station'?fire:arcade).route(w));
+].map(w=>w.id==='fire-station'?drillRoute(fire,w):arcade.route(w));
 if(campRooms.length)walks.push(campGuide(campRooms));
 // The station entrance offers a direct transfer, independent of the hall tour.
 const stationCurb=busLine.pose(busLine.entrances['shuttle-old']);

@@ -6,6 +6,8 @@ import {units,turnoutSequence,bayLabel} from './fire-plan.js';
 import {fireWing} from './fire-wing.js';
 import {studio} from './studio.js';
 import {attendant} from './people.js';
+import {trainingDesk} from './fire-collection.js';
+import {drillGallery} from './drill-gallery.js';
 import {fireEngine} from './fire-engine.js';
 
 const scarlet=0xb92c30, brick=0x7e292d, cream=0xfff1dc, steel=0x40505b,
@@ -85,16 +87,18 @@ function dispatchDesk(s){
   });
 }
 
-// Keep the existing teaching table, four orange roof models and wall graphic.
+// One street model on the original teaching desk.
 function education(s){
   const {box,soft,sign}=s;
-  box(0x9a684a,1.34,.57,-1.54,2.82,.92,.71);
-  box(0x564e40,1.34,1.054,-1.54,2.849,.094,.75);
-  box(0xeacb9b,1.34,1.106,-1.54,2.769,.013,.692);
-  for(const [x,h] of [[.43,.31],[.96,.47],[1.54,.36],[2.07,.42]]){
-    box(0xf1ca9b,x,1.11+h/2,-1.54,.34,h,.32);
-    box(0xc15d37,x,1.123+h,-1.54,.41,.063,.4);
-    for(const d of [-.088,.088])box(0x986440,x+d,1.278,-1.375,.056,.119,.019);
+  const {x:cx,z,width:w,depth:d,roofs}=trainingDesk;
+  box(0x9a684a,cx,.57,z,w,.92,d);
+  box(0x564e40,cx,1.054,z,w+.029,.094,d+.04);
+  box(0xeacb9b,cx,1.106,z,w-.051,.013,d-.018);
+  for(const [u,h] of roofs){
+    const x=cx+u;
+    box(0xf1ca9b,x,1.11+h/2,z,.34,h,.32);
+    box(0xc15d37,x,1.123+h,z,.41,.063,.4);
+    for(const dx of [-.088,.088])box(0x986440,x+dx,1.278,z+.165,.056,.119,.019);
   }
   box(0xc4794d,.84,1.84,-2.9,2.49,1.06,.06);
   box(0xf4dec0,.84,1.83,-2.86,2.3,.86,.032);
@@ -236,4 +240,5 @@ export function* firehouse(list){
     education(s);
   });
   s.finish();
+  if(fire.gallery)yield* drillGallery(list,fire.gallery);
 }

@@ -10,6 +10,7 @@ import mimetypes
 import os
 from pathlib import Path
 import shutil
+import subprocess
 import threading
 from urllib.parse import unquote, urlsplit
 
@@ -447,12 +448,28 @@ def exercise(page, key):
     settle(page)
 
 
+def tour_length(place, minimum):
+    # Equipment anchors use the fixed original tour. The attached galleries
+    # add stops before the return to the street, including on empty lists.
+    module={'fire-station':'visits','hospital':'clinic','wafer-hall':'wafer-studio',
+            'power-hall':'power-studio'}.get(place)
+    if not module:
+        return minimum
+    script="""const [id,module]=process.argv.slice(1);
+        const {walks}=await import('./city/architecture/'+module+'.js');
+        console.log(walks.find(w=>w.id===id).stops.length);"""
+    value=int(subprocess.check_output(['node','--input-type=module','-e',script,place,module],cwd=ROOT))
+    assert value>=minimum,(place,value)
+    return value
+
+
 def check_walks(browser, url, width, dpr, dest, only=None):
     errors = []
     page = new_page(browser,url,width,errors,dpr)
     for place,(block,count,devices) in TOURS.items():
         if only and place not in only:
             continue
+        count=tour_length(place,count)
         arrive(page, place, block)
         page.locator('#viewer').scroll_into_view_if_needed()
         capture(page,dest,f'{width}-{place}-00')
