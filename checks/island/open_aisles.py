@@ -94,7 +94,7 @@ def check(v):
             # This wing leads to ceramics on 1F. gallery_tour.py
             # follows the ramp and still runs the sugar press on 2F.
             pottery=capture(v,'pottery')
-            assert '1F · 陶藝區' in pottery['where'] and not pottery['pose']['elevation']
+            assert '1F · 陶藝區' in pottery['where'] and not pose(p)['elevation']
             assert pottery['control']!='qiaotou-sugar-press'
             travel(v,'mill-back','x',8,pi/2,True)
             face(p,0)
