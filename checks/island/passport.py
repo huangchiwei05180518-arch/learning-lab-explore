@@ -58,6 +58,12 @@ def run(b,site,w,dest,station):
             press(p,'#flight-station');p.locator(deck.DECK).wait_for()
             press(p,deck.ACTION);press(p,'[data-pick="1"]');press(p,key('run'));p.locator(key('verdict')).wait_for()
             press(p,key('log'));open_at('.station-card [data-passport]')
+            assert snap('aboard-retry')[0]=='hatch'
+            press(p,'[data-priority=retry] .pp-go')
+            p.locator('.station-card [data-pick="0"]').wait_for()
+            press(p,'[data-pick="0"]');press(p,key('run'))
+            p.locator('[data-kse=verdict][data-correct=true]').wait_for()
+            press(p,key('log'));open_at('.station-card [data-passport]')
             now=snap('aboard')
             assert set(now)=={'air','power','microgravity','observation'},now
             press(p,ALL);snap('cabin')

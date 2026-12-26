@@ -1,12 +1,17 @@
 // A separate browser-local record of actions, keyed by the existing
 // experiment IDs. Arriving at a place never adds a measurement.
+import {remember} from './review-clock.js';
 const key='knowledge-island:learned:1';
 function read(){
   try{return new Set(JSON.parse(localStorage.getItem(key)||'[]'));}catch{return new Set();}
 }
-const marks=read();
+const marks=read(),observed=new Set();
 export const learned=id=>marks.has(id);
-export function complete(id){
+export function complete(id,correct){
+  // A live counter may repaint after the same measurement many times.
+  if(correct!=null||!observed.has(id)){
+    observed.add(id);remember(id,correct);
+  }
   if(learned(id))return;
   marks.add(id);
   try{localStorage.setItem(key,JSON.stringify([...new Set([...read(),...marks])]));}catch{}

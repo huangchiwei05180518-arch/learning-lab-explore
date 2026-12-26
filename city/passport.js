@@ -3,6 +3,7 @@ import {firstGoals,ground,orbit} from './passport-targets.js';
 import {actions,stops} from './first-route.js?v=island-streets-1';
 import {challenges} from './challenge-labels.js?v=1';
 import {learned} from './learning-record.js';
+import {recommend} from './review-clock.js';
 import {plazaStart,doors,outsideDoor} from './places.js?v=island-streets-1';
 import {spaceCentre,gridHall} from './architecture/sites.js';
 import {stops as portStops} from './architecture/port-plan.js';
@@ -66,9 +67,12 @@ function distance(goal,pose,deck){
   return Math.hypot(x-goal.point[0],z-goal.point[1]);
 }
 
+function accessible(pose,deck,has){
+  return concepts.filter(row=>(!row.needs||has(row.needs))&&Number.isFinite(distance(row,pose,deck)))
+    .sort((a,b)=>distance(a,pose,deck)-distance(b,pose,deck));
+}
 export function nearby(pose,deck,has=learned){
-  return concepts.filter(row=>!has(row.id)&&(!row.needs||has(row.needs))&&Number.isFinite(distance(row,pose,deck)))
-    .sort((a,b)=>distance(a,pose,deck)-distance(b,pose,deck)).slice(0,5);
+  return accessible(pose,deck,has).filter(g=>!has(g.id)).slice(0,5);
 }
 
 function choose(row,{visitPlace,engine,afterLanding,expansion,state},station){
@@ -175,7 +179,7 @@ export function openPassport(options){
     </div>
     <div class="pp-regions" role="group" aria-label="選擇區域" hidden></div>
     <p class="pp-note" role="status"></p><div class="pp-list"></div>
-    <footer>剪影代表還沒完成。完成記號和收藏只存於此瀏覽器。</footer>`;
+    <footer>剪影代表還沒完成。記號、收藏和複習進度只存於此瀏覽器。</footer>`;
   const q=s=>dialog.querySelector(s);
   const tabs=[...dialog.querySelectorAll('.pp-tabs button')],box=q('.pp-list');
   let tab=0,area=station?2:state.district==='spaceport'?1:0;
@@ -213,10 +217,13 @@ export function openPassport(options){
       el.setAttribute('aria-pressed',String(area===i));
     });
     q('.pp-regions').hidden=tab!==1;
-    const rows=tab?concepts.filter(g=>tab===2?wishes.has(g.id):g.area===area):transit?[]:nearby(pose,deck);
+    const available=tab||transit?[]:accessible(pose,deck,learned);
+    const first=recommend(available,learned);
+    const rows=tab?concepts.filter(g=>tab===2?wishes.has(g.id):g.area===area):
+      first?[first.goal,...available.filter(g=>g!==first.goal&&!learned(g.id))].slice(0,5):[];
     q('.pp-note').textContent=tab===2?'可隨時按星號取消收藏。':tab===1?'完成操作才會留下記號。':
       transit?'旅程途中可以先收藏，進站或下車後再選目標。':
-      station?'依艙內步行距離排列，已排除完成項目。':'依先備操作與直線距離，最多推薦五項。';
+      first?'先挑一件。等得越久，越有機會排到前面。':'都已完成，今天沒有待複習的項目。';
     box.replaceChildren();box.scrollTop=0;
     if(tab===4)return discover();
     if(tab===3){
@@ -234,7 +241,7 @@ export function openPassport(options){
       return;
     }
     q('footer').hidden=false;
-    if(tab===0){
+    function addSeals(){
       const earned=challenges.filter(g=>learned(g.id));
       if(earned.length){
         const seals=document.createElement('details');
@@ -263,6 +270,14 @@ export function openPassport(options){
       item.dataset.concept=id;item.toggleAttribute('data-earned',done);
       item.innerHTML=`<span class="pp-stamp" aria-hidden="true"><svg viewBox="0 0 44 44"><path fill-rule="evenodd" fill="currentColor" d="${symbols[icon]}"/></svg></span>
         <div><strong>${done?'✓ ':''}${name}</strong><small>${regions[goal.area]} · ${goal.stop===0?'控制室／':''}${source}</small></div>`;
+      if(goal===first?.goal){
+        const flag=document.createElement('b');
+        item.dataset.priority=first.kind;
+        flag.className='pp-first';
+        flag.textContent=first.kind==='retry'?'再試一次 · 上次預測和結果不同':
+          first.kind==='due'?'複習 · 再量一次看看':'先探索'+(first.waited?' · 已等 '+first.waited+' 天':'');
+        item.querySelector('div').prepend(flag);
+      }
       const pending=goal.needs&&!learned(goal.needs);
       const meta=document.createElement('small');
       if(pending)meta.textContent='建議先到航線台推算高度';
@@ -292,15 +307,16 @@ export function openPassport(options){
         star.setAttribute('aria-pressed',String(yes));
       }
       adjust();
-      if(here&&!(station&&done)){
-        const label=station?'引導':goal.area===1&&distanceHere<.6?'操作':'前往';
+      if(here&&(!station||!done||goal===first?.goal)){
+        const label=done&&goal===first?.goal?'複習':station?'引導':goal.area===1&&distanceHere<.6?'操作':'前往';
         const go=make(item,label,()=>{
-          dialog.close();choose(goal,options,station);
+          dialog.close();goToConcept(id,options);
         });
         go.className='pp-go';go.setAttribute('aria-label',go.textContent+source+' · '+name);
       }
       box.append(item);
     }
+    if(tab===0)addSeals();
   }
   function storageNote(){
     if(!persistent)q('footer').textContent='無法存入瀏覽器，僅保留本頁紀錄。';
@@ -357,6 +373,10 @@ const css=`
   border:1px solid #d7e0d8;border-radius:13px;padding:10px;min-height:85px
 }
 .island-passport article div{flex:1;min-width:0}
+.island-passport .pp-list article[data-priority]{border:2px solid #b44339;background:#fff9f4}
+.island-passport .pp-first{display:inline-block;color:#86271e;background:#ffe2d7;font-size:12px;line-height:1.42;padding:3px 7px;border-radius:7px;margin-bottom:4px}
+.island-passport .pp-list article[data-priority=new]{border-color:#bd851f;background:#fffcef}
+.island-passport [data-priority=new] .pp-first{background:#ffebac;color:#6a4203}
 .island-passport article strong{display:block;font:750 16px/1.42 system-ui;color:#133f39}
 .island-passport article small{display:block;font-size:13px;color:#48635b}
 .island-passport article small:last-child{color:#895018}

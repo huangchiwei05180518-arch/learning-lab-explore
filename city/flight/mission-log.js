@@ -29,7 +29,9 @@ export function record(test,reading){
   if(same)test.runs.pop();
   test.runs.push(reading);
   if(test.runs.length>2)test.runs.shift();
-  for(const [id,entry] of missions)if(entry===test)complete(id);
+  for(const [id,entry] of missions)if(entry===test){
+    complete(id,test.choice==null?undefined:test.verdict?.correct);
+  }
 }
 
 export function showLog(parent){

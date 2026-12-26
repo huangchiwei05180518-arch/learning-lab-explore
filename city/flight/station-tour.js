@@ -215,10 +215,12 @@ export function mountStationTour({viewport,view,onExit}){
   let priority=query.get('place')==='spaceport'?query.get('goal'):null;
   listen(root,'island-priority',event=>{
     if(!sequence.includes(event.detail))return;
-    revisit=null;
-    priority=event.detail;
     if(!card.hidden)closeCard();
     if(noHUD)setQuiet(false);
+    const key=event.detail;
+    if(!cabin||station===key){inspect(key);return;}
+    revisit=measured(key)?key:null;
+    priority=revisit?null:key;
     focus();queue();
   });
   function updatePosition(){
