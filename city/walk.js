@@ -954,9 +954,14 @@ export async function startWalk(canvas, onChange, onLost, {stage,cards=new Map()
   function draw(){
     if(resizePending){
       const w=viewer.clientWidth,h=viewer.clientHeight;
-      viewWidth=w;viewHeight=h;
       camera.aspect=w/Math.max(1,h);
-      renderer.setSize(w,h,false);
+      // The portal and its drawing ratio can change in the same frame.
+      // Allocate the final buffer once, before drawing anything into it.
+      if(!context)renderer.setSize(w,h,false);
+      else if(viewWidth!==w||viewHeight!==h||renderer.getPixelRatio()!==streetRatio||
+          canvas.width!==Math.floor(w*streetRatio)||canvas.height!==Math.floor(h*streetRatio))
+        renderer.setDrawingBufferSize(w,h,streetRatio);
+      viewWidth=w;viewHeight=h;
       resizePending=false;
     }
     viewpoint();equipment.apply();updateDistricts();photoStop();
@@ -1327,17 +1332,17 @@ export async function startWalk(canvas, onChange, onLost, {stage,cards=new Map()
       if(!motion)slowFrames=0;
       else if(elapsed>.038)slowFrames=Math.min(4,slowFrames+1);
       else if(!reduced)slowFrames=Math.max(0,slowFrames-1);
-      const next=light()||motion&&(reduced||slowFrames>=3||denseTouch&&(inTransit()||!!glide));
+      const next=light()||motion&&(reduced||slowFrames>=3||!!glide||denseTouch&&inTransit());
       const movingInHall=motion&&!place.room&&!place.flying&&place.mode==='walk'&&sportsFoot(place.x,place.z);
-      // Apply the smaller drawing buffer on the first dense-touch flight
-      // frame. Keep a slow-trip reading for the return, never at rest.
+      // Start moving at the travel ratio. Remember slow map frames on
+      // the return leg, then recover the resting detail at the door.
       const walkingRatio=hallDetail(movingInHall&&!glide,next?motionRatio:restingRatio,viewWidth,viewHeight,time);
-      const travelRatio=denseTouch&&glide?Math.min(.72,walkingRatio):walkingRatio;
+      const travelRatio=glide?Math.min(.72,walkingRatio):walkingRatio;
       const ratio=tripDetail(!!glide,travelRatio,viewWidth,viewHeight,time);
       if(next!==reduced||ratio!==streetRatio){
         reduced=next;
         streetRatio=ratio;
-        renderer.setPixelRatio(streetRatio);
+        resizePending=true;
         resized=true;
         dirty=true;
       }

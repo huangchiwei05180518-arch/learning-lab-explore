@@ -38,6 +38,12 @@ function lift(door,y,t){
 function threshold(eye,via){
   return via?{...eye,...via,pitch:0}:eye;
 }
+function wideStep(a,b){
+  const gap=Math.hypot(a.x-b.x,a.z-b.z,a.y-b.y);
+  const turn=b.yaw-a.yaw;
+  const tilt=Math.hypot(Math.atan2(Math.sin(turn),Math.cos(turn)),b.pitch-a.pitch);
+  return gap>.37*Math.max(5,a.y,b.y)||tilt>.34;
+}
 export function mapPath(start,from,to){
   // The pier has a roof. Approach along its open aisle in both directions.
   const walkOut=from.via?860:0,walkIn=to.via?860:0;
@@ -52,31 +58,43 @@ export function mapPath(start,from,to){
   const ascent=from.via?foot(first):from;
   const descent=to.via?foot(to.via):to;
   const a=from.high?start:above(first,height);
+  function sample(t,last,target){
+    if(t<walkOut)return blend(start,first,t/walkOut);
+    if(t<release)return lift(first,height,(t-walkOut)/climb);
+    if(t<land)return blend(a,to.high?target:above(last,height),(t-release)/crossing);
+    if(t<land+drop)return lift(last,height,1-(t-land)/drop);
+    if(t<job.duration)return blend(last,target,(t-land-drop)/walkIn);
+    return target;
+  }
+  let previous=start;
   return {
     retain:!!release,center:from,done:false,
     draw(target,now,loading){
-      advance(job,now,64);
-      // Wait above the destination for its details, including on a slow
-      // connection. Neither a stalled frame nor a resumed tab can skip it.
-      if(loading)job.elapsed=Math.min(land,job.elapsed);
-      const t=job.elapsed;
-      if(t<walkOut)return blend(start,first,t/walkOut);
-      if(t<release){
-        this.center=ascent;
-        return lift(first,height,(t-walkOut)/climb);
+      const last=threshold(target,to.via),before=job.elapsed;
+      // A fixed time cap can turn a short trip into a long wait on a
+      // slow GPU. Catch up over open ground, not at the canopy. Bound
+      // each step in view-relative distance and angle, even after a pause.
+      const aisle=before<walkOut||before>=land+drop;
+      advance(job,now,aisle||this.waiting?64:144);
+      const boundary=before<walkOut?walkOut:before<release?release:
+        before<land||(before===land&&loading)?land:before<land+drop?land+drop:job.duration;
+      let t=Math.min(job.elapsed,boundary),shot=sample(t,last,target);
+      while(t>before+32&&wideStep(previous,shot)){
+        t=Math.max(before+32,t-16);
+        shot=sample(t,last,target);
       }
-      this.retain=false;
-      this.waiting=loading&&t>=land;
-      const last=threshold(target,to.via);
-      const q=Math.min(1,(t-release)/crossing);
-      this.center={x:mix(from.x,to.x,smooth(q)),z:mix(from.z,to.z,smooth(q)),high:true};
-      if(t<land||this.waiting)return blend(a,to.high?target:above(last,height),q);
-      this.center=descent;
-      if(t<land+drop)return lift(last,height,1-(t-land)/drop);
-      this.center=to;
-      if(t<job.duration)return blend(last,target,(t-land-drop)/walkIn);
-      this.done=true;
-      return target;
+      job.elapsed=t;
+      previous=shot;
+      this.retain=t<release;
+      this.waiting=loading&&t===land;
+      if(t<walkOut)this.center=from;
+      else if(t<release)this.center=ascent;
+      else if(t<land||this.waiting){
+        const k=smooth((t-release)/crossing);
+        this.center={x:mix(from.x,to.x,k),z:mix(from.z,to.z,k),high:true};
+      }else this.center=t<land+drop?descent:to;
+      this.done=t>=job.duration&&!this.waiting;
+      return shot;
     }
   };
 }

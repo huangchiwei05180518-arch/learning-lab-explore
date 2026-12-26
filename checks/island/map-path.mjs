@@ -53,3 +53,31 @@ trace(loading.center,hold,plaza,sky);
 const resumed=loading.draw(dock,310000,false);
 assert.ok(!loading.waiting&&!loading.done&&resumed.y>hold.y*.9&&resumed.y<hold.y);
 console.log('PASS round trips at the passenger shelter, long stall, change of destination and resumed descent');
+
+// Under heavy drawing load a launch should not take the same number of
+// frames as a 16 Hz display. The limits still apply even after a tab nap.
+// Cross each change in direction exactly, including the foot of the canopy.
+function pace(from,first,to,last,ms){
+  const flight=mapPath(first,from,to);
+  let count=0,prev=first,lipSeen=false;
+  while(!flight.done){
+    assert.ok(count<330);
+    const p=flight.draw(last,count++*ms,false);
+    const gap=Math.hypot(prev.x-p.x,prev.y-p.y,prev.z-p.z);
+    const yaw=p.yaw-prev.yaw;
+    assert.ok(gap/Math.max(5,prev.y,p.y)<.39);
+    assert.ok(Math.hypot(Math.atan2(Math.sin(yaw),Math.cos(yaw)),p.pitch-prev.pitch)<.39);
+    if(p.x===pier.via.x&&p.z===lane&&Math.abs(p.y-dock.y)<.001)lipSeen=true;
+    if((to.via||from.via)&&Math.max(p.y,prev.y)<1.77)assert.ok(gap<.81);
+    prev=p;
+  }
+  if(to.via||from.via)assert.ok(lipSeen);
+  assert.deepEqual(prev,last);
+  return count;
+}
+for(const route of [[plaza,sky,pier,dock],[pier,dock,plaza,sky],[school,street,pier,dock]]){
+  const low=pace(...route,460);
+  assert.ok(low>=14&&low<pace(...route,64));
+  assert.equal(low,pace(...route,28000));
+}
+console.log('PASS bounded slow frames, visible foot of the shelter, original aisle stride');
