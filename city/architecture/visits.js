@@ -1,3 +1,4 @@
+import {beauty} from './department-plan.js';
 import {fashionWing,boutiques,diningWing,kitchens,foodGate} from './annex-plan.js';
 import {turnout,reception,cleanup,refill,alarms,rescue,bookDesk,till,cafe,sewingBench} from './fixtures.js';
 import {fire,mall as arcade,busLine,stationSite,shopTransfer,metroLine,school,library,gym,skyDeck,spaceCentre} from './sites.js';
@@ -65,6 +66,19 @@ export const walks=[
       ['下樓看防災模型',-22.996,34.91,.097,-.223],
       ['從行人門回街',-24,42.034,0,.145]
     ]
+  },
+  {
+    id:'beauty',clearance:.087,start:[...arcade.world(-.594,34.455),0],
+    near:({x,z,elevation})=>!elevation&&contains(x,z,beauty),
+    via:[[-.211,34.147],[-.986,34.003],[-2.015,34.223],[-2.015,31.165]],
+    observations:new Map([
+      ['看香氛瓶','試著找出圓肩和方肩的香氛瓶。'],
+      ['看珠寶櫃','光線穿過前面的玻璃，照亮深色襯布上的墜飾。'],
+      ['回商場中庭','沿拼花走廊可以往書店、服飾店和美食街。']
+    ]),
+    stops:[['看香氛瓶',.053,34.763,-.189,-.062],
+      ['看珠寶櫃',-.599,34.012,-half,-.074],
+      ['回商場中庭',-2.021,31.081,-half,.164]]
   },
   {
     id:'cinema',

@@ -94,3 +94,13 @@
 |[洛杉磯電影學院博物館設計團隊 RPBW](https://www.rpbw.com/project/academy-museum-of-motion-pictures)|借用原百貨建築與球形影廳相連的構想。島上影廳在銀色曲頂下，售票、爆米花和雙海報位於商場二樓迴廊，跨過室內連橋抵達放映室和影廳。|
 
 曲頂為島上尺度的原創外殼。島上設施沿用原有電影票、爆米花、放映機與影廳控制。功能、距離和可走範圍都按本島場景設計。
+
+## 22　商場 M6　百貨一期 · shopping-centre
+
+|參照來源|島上的處理|
+|---|---|
+|[巴黎奧斯曼大道百貨的香氛部門](https://haussmann.galerieslafayette.com/en/category/universes/beauty/fragrance/)|將不同瓶身和香調陳列在同一座分層櫃，面向南口。|
+|[巴黎奧斯曼大道百貨](https://haussmann.galerieslafayette.com/en/)|以金屬扇形裝飾、多部門及樓層索引區分商品，珠寶櫃採深色襯底與透明玻璃。|
+|[米蘭拱廊](https://www.italia.it/en/lombardy/milan/vittorio-emanuele-ii-gallery)|從商場主街轉入南口旁兩座營業櫃台，與拱廊同用黃銅、深綠色和石材邊飾。|
+
+島上櫃台和商品全部以幾何原創。第一期提供辨識、導覽和近看商品的動線，保留原來三張等候座椅，沒有新增交易或任務。

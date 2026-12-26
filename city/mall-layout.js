@@ -1,3 +1,4 @@
+import {beauty,scents,jewels} from './architecture/department-plan.js';
 import {northSolids,rearWallRuns,fashionWing,diningWing} from './architecture/annex-plan.js';
 import {natureShelf,natureTable} from './architecture/book-plan.js';
 import {mall} from './architecture/sites.js';
@@ -37,13 +38,14 @@ export const mallPassageWalls=[
 ];
 export const mallProps={
  'shopping-centre':[natureShelf,natureTable,[-10.4,-8.8,34.8,35.65],bookcase,bookDesk,...liftWalls,cafe],
- 'cinema':[waitingBench],
+ 'cinema':[waitingBench,scents,jewels],
  'clothing-shop':[[5.10,6.62,33.43,36.03],[9.35,10.88,33.43,36.03],sewingBench]
 };
 const solids=[...northSolids,...mallPassageWalls,...mallRooms.flatMap(mallRoomWalls),...Object.values(mallProps).flat()];
 export const mallRoomAt=(x,z)=>roomInPlan(...mall.local(x,z));
 function roomInPlan(x,z){
  if(inRect(x,z,diningWing))return 'mall-passage';
+ if(inRect(x,z,beauty))return 'shopping-centre';
  if(inRect(x,z,fashionWing))return 'clothing-shop';
  if(inRect(x,z,passage) && z<rearDoorZ)return 'mall-passage';
  for(const room of mallRooms){

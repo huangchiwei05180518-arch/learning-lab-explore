@@ -1,3 +1,4 @@
+import {beautyCounters} from './department.js';
 import {till} from './fixtures.js';
 import * as T from '../../vendor/three.module.js';
 import {studio} from './studio.js';
@@ -110,11 +111,11 @@ function southHall(s){
   for(const v of [33.416,35.056,36.597])box(0xfff0ca,-1.587,2.348,v,1.747,.043,.169);
   rampSign(s,'商場   南口',-1.737,2.209,32.139,1.576,Math.PI,'#185c54');
   rampSign(s,'←  2F 影城    美食街  →',-1.947,2.193,32.708,2.542,0,'#185c54');
-  s.group(1.431,1.549,33.672,-half,()=>{
+  s.group(1.431,1.712,35.715,-half,()=>{
     soft(ink,0,0,0,1.601,1.476,.064,.054);
     sign('樓 層 指 南',0,.495,.044,1.286,.276,0,'#155f59');
     sign('2F   童書・電影院',0,.033,.044,1.419,.264,0,'#55314b');
-    sign('1F   書店・時裝・餐飲',0,-.391,.044,1.434,.249,0,'#185c54');
+    sign('1F   百貨・書店・餐飲',0,-.391,.044,1.434,.249,0,'#185c54');
   });
 }
 
@@ -174,6 +175,7 @@ export function lobby(list){
   mallFloor(list,'south',[-5.566,1.566,32.442,37.404],.102,'#e6d2b6','#b8a690',[
     [1.026,35.62,.987,2.302],[-3.917,34.824,1.67,2.784]],.992);
   southHall(s);
+  beautyCounters(s);
   skyLobby(s,posters);
   posters.finish();
   s.finish();
