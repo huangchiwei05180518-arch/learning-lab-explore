@@ -71,3 +71,15 @@ export function luggage(s,x,y,z,color=0xcf6039,yaw=0){
     s.box(0xfff4d7,.082,.417,.136,.08,.134,.011,0,0,-.256);
   });
 }
+
+// Panes use a separate transparent pass in the static street renderer.
+// Attach a door's glass to the moving leaf, not to the fixed coach glazing.
+export function leafWindow(leaf,...dimensions){
+  const parts=[],s=studio(parts);
+  s.pane(...dimensions);
+  s.finish();
+  for(const part of parts){
+    part.userData.localGeometry=true;
+    leaf.add(part);
+  }
+}
