@@ -1,0 +1,368 @@
+{
+ "columns": [
+  "stop",
+  "x",
+  "z",
+  "elevation",
+  "yaw",
+  "pitch"
+ ],
+ "install": [
+  "id",
+  "before",
+  "added",
+  "upper"
+ ],
+ "runs": {
+  "school": [
+   {
+    "width": 1280,
+    "touch": false,
+    "dpr": 1,
+    "browser": "156.0.8078.79",
+    "software": false,
+    "physical": false,
+    "gzipBytes": {
+     "plaza": 752651,
+     "school-street": 15966,
+     "school-inside": 3117,
+     "school-activities": 0,
+     "return": 0,
+     "revisit-and-back": 0
+    },
+    "peak": 13167816,
+    "peakPhase": "interior-ready",
+    "limit": 25165824,
+    "maxAdmission": 13167816,
+    "admissions": [
+     [
+      "school",
+      8376764,
+      2012648,
+      10389412
+     ],
+     [
+      "school/inside",
+      10533524,
+      2634292,
+      13167816
+     ],
+     [
+      "school",
+      8440176,
+      2012648,
+      10452824
+     ]
+    ],
+    "events": 46,
+    "releases": [
+     "school",
+     "school"
+    ],
+    "frames": 190,
+    "canvasSamples": 56,
+    "minMean": 110.31,
+    "largestStep": 0.4352,
+    "largestTurn": 0.4677,
+    "smoothnessWarnings": [],
+    "controls": [
+     "question",
+     "classWeigh",
+     "airFlow"
+    ],
+    "routes": {
+     "school": [
+      [
+       "學校",
+       -7.62,
+       16.82,
+       0,
+       3.1416,
+       0.158
+      ],
+      [
+       "進校舍看立面圖",
+       -7.62,
+       22.451,
+       0,
+       3.1416,
+       -0.077
+      ],
+      [
+       "到教室看提問",
+       -11.29,
+       25.705,
+       0,
+       3.1416,
+       0.031
+      ],
+      [
+       "用秤比較水量",
+       -4.3,
+       24.183,
+       0,
+       3.1416,
+       -0.203
+      ],
+      [
+       "看屋頂通風模型",
+       -3.798,
+       23.788,
+       0,
+       -1.5708,
+       -0.083
+      ],
+      [
+       "抬頭找雙層屋頂",
+       -5.434,
+       23.919,
+       0,
+       3.3796,
+       0.683
+      ],
+      [
+       "走回校舍前庭",
+       -7.62,
+       16.82,
+       0,
+       3.1416,
+       0.158
+      ]
+     ]
+    }
+   },
+   {
+    "width": 320,
+    "touch": true,
+    "dpr": 2,
+    "browser": "156.0.8078.79",
+    "software": false,
+    "physical": false,
+    "gzipBytes": {
+     "plaza": 752651,
+     "school-street": 15966,
+     "school-inside": 3117,
+     "school-activities": 0,
+     "return": 0,
+     "revisit-and-back": 0
+    },
+    "peak": 13167816,
+    "peakPhase": "interior-ready",
+    "limit": 25165824,
+    "maxAdmission": 13167816,
+    "admissions": [
+     [
+      "school",
+      8376764,
+      2012648,
+      10389412
+     ],
+     [
+      "school/inside",
+      10533524,
+      2634292,
+      13167816
+     ],
+     [
+      "school",
+      8440176,
+      2012648,
+      10452824
+     ]
+    ],
+    "events": 47,
+    "releases": [
+     "school",
+     "school"
+    ],
+    "frames": 217,
+    "canvasSamples": 55,
+    "minMean": 109.1,
+    "largestStep": 0.4352,
+    "largestTurn": 0.4677,
+    "smoothnessWarnings": [],
+    "controls": [
+     "question",
+     "classWeigh",
+     "airFlow"
+    ],
+    "routes": {
+     "school": [
+      [
+       "學校",
+       -7.62,
+       16.82,
+       0,
+       3.1416,
+       0.158
+      ],
+      [
+       "進校舍看立面圖",
+       -7.62,
+       22.451,
+       0,
+       3.1416,
+       -0.077
+      ],
+      [
+       "到教室看提問",
+       -11.29,
+       25.705,
+       0,
+       3.1416,
+       0.031
+      ],
+      [
+       "用秤比較水量",
+       -4.3,
+       24.183,
+       0,
+       3.1416,
+       -0.203
+      ],
+      [
+       "看屋頂通風模型",
+       -3.798,
+       23.788,
+       0,
+       -1.5708,
+       -0.083
+      ],
+      [
+       "抬頭找雙層屋頂",
+       -5.434,
+       23.919,
+       0,
+       3.3796,
+       0.683
+      ],
+      [
+       "走回校舍前庭",
+       -7.62,
+       16.82,
+       0,
+       3.1416,
+       0.158
+      ]
+     ]
+    }
+   },
+   {
+    "width": 390,
+    "touch": true,
+    "dpr": 2,
+    "browser": "156.0.8078.79",
+    "software": false,
+    "physical": false,
+    "gzipBytes": {
+     "plaza": 752651,
+     "school-street": 15966,
+     "school-inside": 3117,
+     "school-activities": 0,
+     "return": 0,
+     "revisit-and-back": 0
+    },
+    "peak": 13167816,
+    "peakPhase": "interior-ready",
+    "limit": 25165824,
+    "maxAdmission": 13167816,
+    "admissions": [
+     [
+      "school",
+      8376764,
+      2012648,
+      10389412
+     ],
+     [
+      "school/inside",
+      10533524,
+      2634292,
+      13167816
+     ],
+     [
+      "school",
+      8440176,
+      2012648,
+      10452824
+     ]
+    ],
+    "events": 48,
+    "releases": [
+     "school",
+     "school"
+    ],
+    "frames": 209,
+    "canvasSamples": 56,
+    "minMean": 120.91,
+    "largestStep": 0.4352,
+    "largestTurn": 0.4677,
+    "smoothnessWarnings": [],
+    "controls": [
+     "question",
+     "classWeigh",
+     "airFlow"
+    ],
+    "routes": {
+     "school": [
+      [
+       "學校",
+       -7.62,
+       16.82,
+       0,
+       3.1416,
+       0.158
+      ],
+      [
+       "進校舍看立面圖",
+       -7.62,
+       22.451,
+       0,
+       3.1416,
+       -0.077
+      ],
+      [
+       "到教室看提問",
+       -11.29,
+       25.705,
+       0,
+       3.1416,
+       0.031
+      ],
+      [
+       "用秤比較水量",
+       -4.3,
+       24.183,
+       0,
+       3.1416,
+       -0.203
+      ],
+      [
+       "看屋頂通風模型",
+       -3.798,
+       23.788,
+       0,
+       -1.5708,
+       -0.083
+      ],
+      [
+       "抬頭找雙層屋頂",
+       -5.434,
+       23.919,
+       0,
+       3.3796,
+       0.683
+      ],
+      [
+       "走回校舍前庭",
+       -7.62,
+       16.82,
+       0,
+       3.1416,
+       0.158
+      ]
+     ]
+    }
+   }
+  ]
+ }
+}

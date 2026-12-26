@@ -145,7 +145,7 @@ export const blocks=[
   {id:skyDeck.id,site:skyDeck,places:['observatory'],range:4.96,frontDoor:true,
     preview:skyProfile,load:()=>import('./sky-studio.js')},
   {id:school.id,site:school,places:['school'],range:6.82,frontDoor:true,
-    preview:schoolProfile,load:()=>import('./school.js')},
+    preview:schoolProfile,load:()=>import('./civic-landmarks/school-entry.js')},
   {id:library.id,site:library,places:['library'],range:5.25,frontDoor:true,
     preview:libraryProfile,load:()=>import('./library.js')},
   {id:gym.id,site:gym,places:['sports'],range:5.7,frontDoor:true,tile:22,

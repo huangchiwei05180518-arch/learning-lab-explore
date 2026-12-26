@@ -1,0 +1,300 @@
+{
+ "main": "aeeea31060c8b469964a73884a5e76c4f21e863c",
+ "line2": {
+  "poseDifferences": {
+   "school-01": {
+    "here": {
+     "room": "",
+     "mode": "walk",
+     "x": -7.62,
+     "z": 22.858999999999998,
+     "yaw": 3.141592653589793,
+     "pitch": -0.077,
+     "flying": false,
+     "lift": 0,
+     "elevation": 0
+    },
+    "requested": {
+     "room": "",
+     "mode": "walk",
+     "x": -7.62,
+     "z": 22.451,
+     "yaw": 3.141592653589793,
+     "pitch": -0.077,
+     "flying": false,
+     "lift": 0,
+     "elevation": 0
+    }
+   },
+   "school-03": {
+    "here": {
+     "room": "",
+     "mode": "walk",
+     "x": -4.300000000000001,
+     "z": 24.660999999999998,
+     "yaw": 3.141592653589793,
+     "pitch": -0.198,
+     "flying": false,
+     "lift": 0,
+     "elevation": 0
+    },
+    "requested": {
+     "room": "",
+     "mode": "walk",
+     "x": -4.3,
+     "z": 24.183,
+     "yaw": 3.141592653589793,
+     "pitch": -0.203,
+     "flying": false,
+     "lift": 0,
+     "elevation": 0
+    }
+   },
+   "school-03-used": {
+    "here": {
+     "room": "",
+     "mode": "walk",
+     "x": -4.300000000000001,
+     "z": 24.660999999999998,
+     "yaw": 3.141592653589793,
+     "pitch": -0.198,
+     "flying": false,
+     "lift": 0,
+     "elevation": 0
+    },
+    "requested": {
+     "room": "",
+     "mode": "walk",
+     "x": -4.3,
+     "z": 24.183,
+     "yaw": 3.141592653589793,
+     "pitch": -0.203,
+     "flying": false,
+     "lift": 0,
+     "elevation": 0
+    }
+   }
+  },
+  "width": 320,
+  "physical": false,
+  "peak": 14711052,
+  "steps": [
+   "",
+   "進校舍看立面圖",
+   "到教室看提問",
+   "question",
+   "用秤比較水量",
+   "classWeigh",
+   "看屋頂通風模型",
+   "airFlow",
+   "抬頭找雙層屋頂",
+   "走回校舍前庭",
+   "",
+   ""
+  ],
+  "motion": [
+   {
+    "tag": "school-01",
+    "images": 5,
+    "frames": 15,
+    "smallestRange": 198.33333333333334,
+    "lowestMean": 122.44274716615142,
+    "gap": 0.6800000000000139,
+    "spin": 0.11956507389372088
+   },
+   {
+    "tag": "school-02",
+    "images": 6,
+    "frames": 18,
+    "smallestRange": 204,
+    "lowestMean": 134.72310116990968,
+    "gap": 0.6800000000000151,
+    "spin": 0.7421945857734649
+   },
+   {
+    "tag": "school-03",
+    "images": 8,
+    "frames": 26,
+    "smallestRange": 196.66666666666666,
+    "lowestMean": 136.42413772201004,
+    "gap": 0.6800000000000039,
+    "spin": 0.7403717466803953
+   },
+   {
+    "tag": "school-04",
+    "images": 3,
+    "frames": 7,
+    "smallestRange": 200,
+    "lowestMean": 141.2819300478875,
+    "gap": 0.4991199999999986,
+    "spin": 0.7347579156155204
+   },
+   {
+    "tag": "school-05",
+    "images": 3,
+    "frames": 4,
+    "smallestRange": 191,
+    "lowestMean": 126.4180153967388,
+    "gap": 0.6800000000000042,
+    "spin": 0.8889497278039906
+   },
+   {
+    "tag": "school-06",
+    "images": 13,
+    "frames": 28,
+    "smallestRange": 189.33333333333334,
+    "lowestMean": 117.63102382251317,
+    "gap": 0.6800000000000139,
+    "spin": 0.9026284647843955
+   }
+  ],
+  "warnings": [
+   [
+    "school-01",
+    "camera discontinuity",
+    0.6800000000000139,
+    0.11956507389372088
+   ],
+   [
+    "school-02",
+    "camera discontinuity",
+    0.6800000000000151,
+    0.7421945857734649
+   ],
+   [
+    "school-03",
+    "camera discontinuity",
+    0.6800000000000039,
+    0.7403717466803953
+   ],
+   [
+    "school-04",
+    "camera discontinuity",
+    0.4991199999999986,
+    0.7347579156155204
+   ],
+   [
+    "school-05",
+    "camera discontinuity",
+    0.6800000000000042,
+    0.8889497278039906
+   ],
+   [
+    "school-06",
+    "camera discontinuity",
+    0.6800000000000139,
+    0.9026284647843955
+   ]
+  ],
+  "gzip": {
+   "plaza": 762508,
+   "school-street": 18026,
+   "school-inside": 0,
+   "school-activities": 0,
+   "return": 0,
+   "revisit-and-back": 0
+  }
+ },
+ "geometry": [
+  "campus-forms.js",
+  "school.js window fins and truss",
+  "sites.js school eaves"
+ ],
+ "context": "Main campus programs and walking retained. Only the two facades selected. Local export without Git.",
+ "checks": {
+  "regenerate": 0,
+  "street-assets": 0,
+  "school-air": 0,
+  "library-arch": 0,
+  "campus": 0,
+  "routes": 0,
+  "spatial": 0,
+  "navigation": 0,
+  "journey": 0
+ },
+ "together": {
+  "poseDifferences": {},
+  "width": 320,
+  "physical": false,
+  "peak": 13919744,
+  "steps": [
+   "",
+   "進校舍看立面圖",
+   "到教室看提問",
+   "question",
+   "用秤比較水量",
+   "classWeigh",
+   "看屋頂通風模型",
+   "airFlow",
+   "抬頭找雙層屋頂",
+   "走回校舍前庭",
+   "",
+   ""
+  ],
+  "motion": [
+   {
+    "tag": "school-01",
+    "images": 5,
+    "frames": 24,
+    "smallestRange": 208,
+    "lowestMean": 117.71479662969024,
+    "gap": 0.4352000000000089,
+    "spin": 0.08125268087261427
+   },
+   {
+    "tag": "school-02",
+    "images": 10,
+    "frames": 39,
+    "smallestRange": 200,
+    "lowestMean": 134.45468873128448,
+    "gap": 0.43520000000000963,
+    "spin": 0.3113284885509557
+   },
+   {
+    "tag": "school-03",
+    "images": 12,
+    "frames": 55,
+    "smallestRange": 197,
+    "lowestMean": 136.27720191549977,
+    "gap": 0.4352000000000063,
+    "spin": 0.3124621331943614
+   },
+   {
+    "tag": "school-04",
+    "images": 4,
+    "frames": 13,
+    "smallestRange": 196.66666666666666,
+    "lowestMean": 143.2635630720737,
+    "gap": 0.34600159668855435,
+    "spin": 0.32002664746045906
+   },
+   {
+    "tag": "school-05",
+    "images": 9,
+    "frames": 35,
+    "smallestRange": 187.33333333333334,
+    "lowestMean": 127.361459659332,
+    "gap": 0.3934687980035086,
+    "spin": 0.36595239889912534
+   },
+   {
+    "tag": "school-06",
+    "images": 18,
+    "frames": 91,
+    "smallestRange": 189.66666666666666,
+    "lowestMean": 115.18294235315511,
+    "gap": 0.4352000000000089,
+    "spin": 0.40318834969537803
+   }
+  ],
+  "warnings": [],
+  "gzip": {
+   "plaza": 765455,
+   "school-street": 16245,
+   "school-inside": 3117,
+   "school-activities": 0,
+   "return": 0,
+   "revisit-and-back": 0
+  }
+ }
+}
