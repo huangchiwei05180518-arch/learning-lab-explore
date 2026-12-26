@@ -39,6 +39,13 @@ function facade(s){
       box(ink,cx,.234,front,sideWidth,.306,.213);
       box(gold,cx,.405,front,sideWidth,.031,.233);
       s.pane(cx,1.345,front,sideWidth,1.907);
+      // A two-tone safety inlay stays in view at arm's length. Keep
+      // letters off the glazing and the actual street visible above it.
+      box(pine,cx,1.627,front,sideWidth-.055,.022,.018);
+      box(ivory,cx,1.65,front,sideWidth-.055,.011,.018);
+      for(const f of [-.375,-.125,.125,.375]){
+        box(gold,cx+f*sideWidth,1.632,front,.052,.052,.023,0,0,Math.PI/4);
+      }
       box(ink,cx,2.178,front+.033,sideWidth,.057,.095);
       // Clear display openings with recessed jambs. Full-height panes are
       // bounded by the same sill rectangles as the pedestrian collision.
@@ -51,6 +58,13 @@ function facade(s){
     const canopy=id==='cinema'?w-.412:2.029;
     box(color,x,2.518,front+.579,canopy,.145,1.622);
     box(0xfce1a1,x,2.455,front+1.389,canopy+.013,.058,.034);
+    // Give each doorway a separate inward face backed by an opaque
+    // plate. Reuse the same atlas tile. Clear the canopy on the inside.
+    // The cinema's mezzanine soffit is lower than the atrium.
+    const board=front-.286,y=id==='cinema'?2.18:2.396;
+    box(ink,x,y,board+.053,1.72,.337,.087);
+    sign('出口 ↑',x,y,board,1.063,.286,Math.PI,'#185c54');
+    for(const a of [-1,1])box(gold,x+a*.677,y,board+.004,.163,.026,.024);
     if(id==='shopping-centre'){
       s.part({streetSign:true},()=>{
         soft(pine,x,3.209,38.159,3.535,.766,.24,.104);
@@ -62,12 +76,6 @@ function facade(s){
         sign('1F  中庭',x,2.297,38.33,1.503,.272,0,'#185c54');
         for(const a of [-1,1])tube(gold,[x+a*1.523,3.008,38.302],[x+a*1.523,3.407,38.302],.037);
       });
-      // Front edge of the canopy is at front − .232. The indoor face
-      // and both gold inlays must project past it, including the arrow.
-      const board=front-.286;
-      box(ink,x,2.396,board+.053,1.72,.337,.087);
-      sign('出口 ↑',x,2.396,board,1.063,.286,Math.PI,'#185c54');
-      for(const a of [-1,1])box(gold,x+a*.677,2.396,board+.004,.163,.026,.024);
     }else if(id==='cinema'){
       box(0xf5bd67,x,2.469,front+.795,w-.489,.16,1.663);
       s.part({streetSign:true},()=>{

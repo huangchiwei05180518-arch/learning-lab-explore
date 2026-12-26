@@ -38,12 +38,26 @@ function lobby(s,{attendant}){
   }
   // The two lanes at the foot of the stairs stay open to the playing
   // floor. The orange stripe follows the edge of the actual rising treads.
+  const run=stair.z2-stair.z1;
   for(const d of [-1,1]){
-    const run=stair.z2-stair.z1;
-    box(flame,2.016*d,height/2+.02,stair.z2-run/2,.08,.181,Math.hypot(run,height),Math.atan2(height,run));
+    const edge=d<0?stair.x1:stair.x2;
+    box(flame,edge+d*.016,height/2+.02,stair.z2-run/2,.08,.181,Math.hypot(run,height),Math.atan2(height,run));
+    // Slats follow the real flight. Stay inside the walking clearance.
+    for(let i=0;i<18;i++){
+      const t=(i+.5)/18,z=stair.z1+run*t,h=height*(1-t);
+      box(i%3?wood:oak,edge+d*.023,h/2,z,.044,h,.206);
+      if(i%3===1)box(ink,edge-d*.04,h+.49,z,.062,.946,.068);
+    }
+    box(blue,edge+d*.036,.131,stair.z1+run*.478,.063,.228,run*.954);
     box(0x7e9584,d*10.636,.037,27.506,16.933,.018,.178);
     box(orangeTint,d*3.166,.04,24.28,.194,.024,6.273);
   }
+  // Seen from the court, the closed end points to the two side aisles.
+  const span=stair.x2-stair.x1;
+  box(blue,0,2.149,stair.z1-.032,span,4.255,.051);
+  for(let i=-7;i<=7;i++)box(0x356370,i*.257,2.13,stair.z1-.066,.037,4.176,.021);
+  box(oak,0,2.095,stair.z1-.087,2.96,.722,.056);
+  sign('←   大廳   →',0,2.095,stair.z1-.121,2.82,.612,pi,navy);
 }
 const orangeTint=0xe1803c;
 

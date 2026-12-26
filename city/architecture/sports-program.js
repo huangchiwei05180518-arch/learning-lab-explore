@@ -7,7 +7,7 @@ const piste=roomAsset('./fencing.js');
 export const stance=1.18;
 export const programme={
   'east-inner':{
-    area:'擊劍練習區',caption:'看擊劍步法',note:'先看前腳在哪裡。試試弓步，劍尖能多靠近多少？',
+    area:'擊劍練習區',caption:'看擊劍步法',note:'先看前腳在哪裡，試試弓步，劍尖能多靠近多少？',
     action:['fence','看弓步','回預備姿勢'],
     body:[-2.36,2.36,-1.074,.955],view:[0,4.22,0,-.104],reach:[-2,2,.955,4.73],
     viewSize:[5.405,3.083],

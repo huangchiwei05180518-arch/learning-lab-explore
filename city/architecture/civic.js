@@ -17,8 +17,23 @@ const marine=0x234975,blue=0x316da3,ink=0x213549,bronze=0xb87943,wood=0xcb9262;
 const white=0xf4efdf,pale=0xd4ded7,brass=0xf1c076,teal=0x316662;
 const right=Math.PI/2;
 const blueInk='#1f4470';
+
+// A folded, five-point star on the existing shield-shaped bow. Keep the
+// relief in the solid shell so it also reads when street labels are hidden.
+function stationStar({tube,face}){
+  const y=5.21;
+  tube(marine,[0,y,4.06],[0,y,4.299],.76,.76,20);
+  tube(brass,[0,y,4.298],[0,y,4.332],.732,.7,20);
+  tube(ink,[0,y,4.331],[0,y,4.341],.656,.656,20);
+  const point=i=>{
+    const a=i*Math.PI/5,r=i%2?.296:.612;
+    return [-r*Math.sin(a),y+r*Math.cos(a),4.34];
+  };
+  for(let i=0;i<10;i++)face(i%2?brass:0xffe9a8,point(i),point(i+1),[0,y,4.491]);
+}
+
 function envelope(s){
-  const {box,pane,soft,tube,group,sign,art}=s;
+  const {box,pane,soft,tube,group,sign}=s;
   const {w,d}=station;
   const level=.088;
   box(0x9c9e8e,0,.009,.048,w+.17,.148,d+.25);
@@ -43,8 +58,29 @@ function envelope(s){
       for(let j=0;j<=count;j++)box(marine,(j/count-.5)*len,(3+sill)/2,0,.073,3-sill,.219);
       box(marine,0,2.404,0,len,.068,.144);
       pane(0,(2.96+sill)/2,.024,len,2.96-sill);
+      // Paired visibility marks on the inside of each pane. At arm's
+      // length the sill and jambs can both be outside the field of view.
+      const bay=len/count;
+      for(let j=0;j<count;j++){
+        const mid=((j+.5)/count-.5)*len;
+        // Thin film, visible from both sides without a solid rail.
+        const mark=(color,u,y,w,h)=>{
+          const a=[u-w/2,y,.021],b=[u+w/2,y,.021],c=[b[0],y+h,.021],d=[a[0],y+h,.021];
+          s.face(color,a,b,c,d);
+          s.face(color,d,c,b,a);
+        };
+        mark(white,mid,1.626,bay-.075,.009);
+        for(let k=-3;k<=3;k++)mark(marine,mid+k*bay/8,1.641,.047,.019);
+      }
       if(!front){
         for(let j=0;j<8;j++)box(wood,(j-3.5)*.68,2.738,.146,.068,.543,.167,0,.488);
+        // The east window faces the close firehouse wall. Turn the fins
+        // towards the street, within the existing exterior frame clearance.
+        if(i===1){
+          for(const y of [.958,2.4])box(marine,0,y,.151,len,.061,.135);
+          for(let j=0;j<count*5;j++)
+            box(wood,((j+.5)/(count*5)-.5)*len,1.679,.153,.031,1.421,.145,0,-.573);
+        }
       }else{
         box(blue,0,.347,.138,len,.083,.129);
         box(white,0,.434,.148,len,.102,.16);
@@ -62,15 +98,18 @@ function envelope(s){
   soft(marine,0,2.753,2.877,6.634,.274,1.464,.137);
   for(let k=0;k<8;k++)box(k%2?wood:bronze,0,2.586,2.845+k*.091,6.452,.057,.079);
   for(const x of [-2.23,0,2.23])tube(0xfff9e3,[x,2.565,3.251],[x,2.539,3.251],.097);
+  stationStar(s);
+  for(const side of [-1,1]){
+    const x=side*2.768,lens=side<0?0x227de2:0xd4373f;
+    box(ink,x,2.884,3.526,.835,.344,.186);
+    box(lens,x,2.9,3.631,.748,.201,.06);
+    box(white,x,2.952,3.666,.674,.022,.014);
+    s.lit(()=>box(lens,x,2.877,3.665,.704,.112,.014));
+  }
   s.part({streetSign:true},()=>{
-    soft(blue,0,2.935,3.569,4.732,.735,.162,.132);
-    sign('警 察 局',.189,2.972,3.659,2.764,.521,0,'#266396');
-    art('info',-1.715,2.969,3.661,.498,.498,0,88,88,(c,w,h)=>{
-      c.fillStyle='#266396';c.fillRect(-3,-3,w+6,h+6);
-      c.lineWidth=5;c.strokeStyle=c.fillStyle='#fff1ce';
-      c.beginPath();c.arc(44,44,38,0,Math.PI*2);c.stroke();
-      c.beginPath();c.arc(44,26,6,0,Math.PI*2);c.fill();c.fillRect(39,38,10,27);
-    });
+    soft(marine,0,2.935,3.569,4.732,.735,.162,.132);
+    sign('警 察 局',.112,2.969,3.659,2.53,.597,0,blueInk);
+    sign('110',-1.731,2.969,3.661,.909,.451,0,'#f5cd80','#102f53');
     sign('市民資訊廳',0,2.372,2.919,1.724,.301,0,blueInk);
   });
   sign('出口  ↓',0,2.38,2.477,1.321,.281,Math.PI,'#245d57');
@@ -104,7 +143,8 @@ function forecourt(s){
   soft(marine,-42.969,2.66,34.536,3.541,.182,4.93,.091);
   for(let i=0;i<5;i++)box(0x405668,-44.258+i*.642,2.821,34.552,.629,.072,4.427);
   s.part({streetSign:true},()=>{
-    sign('社區服務',-42.98,2.583,37.014,1.788,.335,0,blueInk);
+    box(marine,-43.066,2.514,37.138,2.406,.393,.124);
+    sign('社區服務車',-43.066,2.514,37.216,2.304,.346,0,blueInk);
   });
   // The forecourt joins the lookout pavement, outside both buildings.
   box(0xd1d6c6,-41.44,.058,37.29,6.768,.06,.37);

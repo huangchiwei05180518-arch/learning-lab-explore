@@ -2,6 +2,7 @@ import {gym,gymSign} from './architecture/sites.js';
 import {sportsPlan} from './architecture/arena-zones.js';
 import {paving} from './ground-finish.js';
 import {biaStation,hitsBia,nearBia} from './body-composition-data.mjs';
+import {stair} from '../packages/sports-hall/v2/layout.mjs';
 import {createSportsPhysics} from '../packages/sports-hall/v2/physics.mjs';
 
 // The workshop still owns its layout and dynamics. This city-only rigid
@@ -78,6 +79,14 @@ function outsideFrame(x,z){
  const margin=d<4.83?1.31:.891;
  return u>=l-.725&&u<=r+.725&&v>=n-.752&&v<=f+margin;
 }
+// The workshop treats the stair as a sloping walking surface. In the
+// city its solid risers and handrails also need clearance at eye level.
+// Keep the centre open on the flight and at the upstairs landing.
+function hitsStair({x,z,level}){
+ const pad=.34;
+ if(z<stair.z1-pad||z>stair.z2+.08||x<stair.x1-pad||x>stair.x2+pad)return false;
+ return (level===0&&z<stair.z1)||x<stair.x1+pad||x>stair.x2-pad;
+}
 export function sportsAdvance(x0,z0,elevation,x1,z1){
  if(outsideFrame(x1,z1))return null;
  const [a,b]=cityToNative(x0,z0),[c,d]=cityToNative(x1,z1);
@@ -85,7 +94,7 @@ export function sportsAdvance(x0,z0,elevation,x1,z1){
  const inside=z=>Math.abs(z)<1e-6?1e-6:z;
  if(nativeCitySports.sportsFoot(c,inside(d))){
   const next=nativeCitySports.sportsFrom(c,inside(d),elevation);
-  if(next.level===0&&gymBlocked(next.x,next.z))return null;
+  if(hitsStair(next)||(next.level===0&&gymBlocked(next.x,next.z)))return null;
  }
  return nativeCitySports.sportsAdvance(a,inside(b),elevation,c,inside(d));
 }
