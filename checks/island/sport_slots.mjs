@@ -17,7 +17,8 @@ assert.equal(blank.byId.size,3);
 assert.deepEqual([blank.stops,blank.ports,blank.mounted],[[],[],[]]);
 assert.equal(visit.stops.at(-1)[0],'循大廳回正門');
 assert.equal(visit.stops.at(-2)[0],spec.caption);
-assert.equal(visit.stops.length,12);
+assert.equal(visit.stops.length,13);
+assert.equal(visit.stops.at(-3)[0],programme['east-inner'].caption);
 assert.throws(()=>mountSports(arenaZones,{lost:spec}),/Unknown/);
 assert.throws(()=>mountSports(arenaZones,{'east-centre':spec,'east-outer':spec}),/Duplicate/);
 
@@ -40,7 +41,7 @@ const empty=await show(blank);
 assert.equal(empty.children.length,0);
 for(const key of ['east-inner','east-centre','east-outer','rotated']){
   const plan=key==='rotated'?mountSports([{id:'demo',bays:[[key,7,1,3,Math.PI/2]]}],{[key]:spec})
-    :key==='east-centre'?sportsPlan:mountSports(arenaZones,{[key]:spec});
+    :mountSports(arenaZones,{[key]:spec});
   const {frame}=plan.mounted[0];
   const [x,z]=frame.position;
   assert.ok(plan.blocked(x,z)&&!blank.blocked(x,z));
@@ -54,7 +55,7 @@ for(const key of ['east-inner','east-centre','east-outer','rotated']){
     for(const [id,{pose:[a,,b]}] of plan.byId){
       assert.equal(plan.blocked(a,b),id===key,'only the selected bay is solid');
     }
-    assert.equal(gymBlocked(x,z),key==='east-centre','production bay');
+    assert.equal(gymBlocked(x,z),key==='east-centre'||key==='east-inner','production bay');
     for(const point of [[x,27.42],[x,21.29],[x-2.485,z],[x+2.485,z]]){
       assert.ok(!plan.blocked(...point),'aisle '+point);
     }
@@ -83,5 +84,15 @@ const visitor={x,z,yaw,pitch,elevation:0,mode:'walk'};
 assert.deepEqual(fixtureAt(visitor),spec.action);
 assert.ok(sportsZone(x,z,0).endsWith(spec.area));
 assert.ok(interior.contains(visitor));
-assert.equal(visit.freeStep(visitor,0),11);
+assert.equal(visit.freeStep(visitor,0),12);
+assert.deepEqual(sportsPlan.mounted.map(b=>b.frame.id),['fence','serve']);
+const [,u,v,turn,tilt]=visit.stops.at(-3);
+const guest={...visitor,x:u,z:v,yaw:turn,pitch:tilt};
+assert.deepEqual(fixtureAt(guest),programme['east-inner'].action);
+assert.ok(sportsZone(u,v,0).endsWith(programme['east-inner'].area));
+assert.equal(visit.freeStep(guest,0),11);
+const hall=await show(sportsPlan);
+assert.ok(hall.children.some(m=>m.userData.practice==='fence'));
+assert.ok(hall.children.some(m=>m.userData.channel==='fence'&&m.userData.active));
+disposeBlock(hall);
 console.log('PASS empty, collision, marker, guidance, service path and orientation');

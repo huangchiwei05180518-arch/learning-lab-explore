@@ -1374,45 +1374,44 @@ body:has(.scene.scene-expanded){overflow:hidden}
 [data-island-simple] #viewer:is(.slit-intro,.gallery-focus) .viewer-bottom :is(#building-visit,#near-action)::before{color:inherit}
 [data-island-simple] #viewer:is(.slit-intro,.gallery-focus) #building-visit::before{content:none}
 
-/* Keep the optional racket action clear of the E/F lane and thumb pad. */
-#viewer #play-court{
-  position:absolute;right:0;bottom:104px;max-width:130px;
-  display:flex;align-items:center;gap:7px;justify-content:center;
-  min-height:44px;padding:7px 10px;line-height:1.28;font-size:.94rem;
-  border:1px solid #ffebb4;background:#ffe19a;color:#392603;
+/* One row at the entrance. Only the local sport follows the visitor
+   into a bay, beside E rather than on top of the demonstration. */
+#viewer .sport-choices{
+  position:absolute;right:0;bottom:104px;display:flex;align-items:end;gap:6px;max-width:100%;
 }
-#viewer #play-court[hidden],#viewer.city-studying #play-court{display:none}
+#viewer .sport-choices:not(:has(button:not([hidden]))),#viewer.city-studying .sport-choices{display:none}
+#viewer .sport-choices button:not([hidden]){
+  display:flex;align-items:center;justify-content:center;gap:7px;min-height:44px;min-width:0;
+  padding:7px 10px;font-size:.94rem;line-height:1.28;pointer-events:auto;
+  border:1px solid #ffebb4;background:#ffe19a;color:#392603
+}
+#viewer #ride-board:not([hidden]){border-color:#d4feee;background:#b8f5df;color:#123538}
+#viewer #play-fence:not([hidden]){border-color:#e5faff;background:#b6e8ff;color:#113751}
+#viewer .sport-choices button:hover{filter:brightness(.91)}
+#viewer .sport-choices button:disabled{opacity:.86}
 #play-court::before{
   content:"";width:16px;height:18px;flex:none;border-radius:55% 55% 42% 42%;
   background:linear-gradient(#af3428 72%,#502b1a 72%);transform:rotate(42deg) translateY(-2px);
   box-shadow:0 12px 0 -5px #502b1a,8px -9px 0 -5px #46422e;
 }
-#viewer #play-court:hover{background:#ffcf67}
-#viewer #play-court:disabled{opacity:.86}
-/* At the table the landing labels are low. Put both equipment actions on
-   one baseline above the exit without covering the pad's forward arrow. */
-#viewer #play-court[data-at-table]{bottom:54px;left:146px;right:auto}
-@media(max-width:600px){
-  #viewer #play-court[data-at-table]{left:108px;font-size:.88rem;min-height:46px}
-  #viewer .viewer-bottom:has(#play-court[data-at-table]:not([hidden])) #building-use{max-width:102px}
+#play-fence::before{
+  content:"";flex:none;width:16px;height:24px;transform:rotate(42deg);
+  background:linear-gradient(#214672 68%,#087486 68% 80%,#202b48 80%);
+  clip-path:polygon(40% 0,56% 0,62% 65%,94% 69%,82% 78%,61% 81%,61% 100%,36% 100%,36% 81%,16% 78%,4% 69%,37% 65%)
 }
-@media(max-width:364px){
-  #viewer #play-court[data-at-table]{left:96px;font-size:.83rem;padding-inline:7px;max-width:79px}
-  #viewer #play-court[data-at-table]::before{display:none}
-  #viewer .viewer-bottom:has(#play-court[data-at-table]:not([hidden])) #building-use{max-width:90px}
-}
-
-#viewer #ride-board:not([hidden]){
-  position:absolute;right:0;bottom:154px;display:flex;align-items:center;justify-content:center;gap:7px;
-  padding:7px 10px;font-size:.94rem;border:1px solid #d4feee;min-height:44px;
-  line-height:1.28;background:#b8f5df;color:#123538;max-width:130px
-}
-#viewer #ride-board[data-at-track]{bottom:104px}
-#viewer #ride-board:not([hidden])::before{
-  content:"";display:block;flex:none;width:18px;height:4px;background:#093a43;border-radius:1px 1px 6px 6px;
+#ride-board::before{
+  content:"";flex:none;width:18px;height:4px;background:#093a43;border-radius:1px 1px 6px 6px;
   box-shadow:-4px 4px 0 -1px #286458,4px 4px 0 -1px #286458;transform:rotate(-20deg)
 }
-#viewer #ride-board:hover{background:#87efc2}
-@media(max-height:475px){
-  #viewer #ride-board:not([hidden]):not([data-at-track]){bottom:104px;right:120px}
+#viewer .sport-choices:has(:is([data-at-table],[data-at-piste]):not([hidden])){bottom:54px;left:146px;right:auto}
+@media(max-width:600px){
+  #viewer .sport-choices:has(:is([data-at-table],[data-at-piste]):not([hidden])){left:108px}
+  #viewer .sport-choices button:not([hidden]){font-size:.88rem;min-height:46px;padding-inline:8px}
+  #viewer .viewer-bottom:has(:is([data-at-table],[data-at-piste]):not([hidden])) #building-use{max-width:102px}
+}
+@media(max-width:364px){
+  #viewer .sport-choices:has(:is([data-at-table],[data-at-piste]):not([hidden])){left:96px}
+  #viewer .sport-choices button:not([hidden]){font-size:.83rem;padding-inline:7px;max-width:79px}
+  #viewer .sport-choices button::before{display:none}
+  #viewer .viewer-bottom:has(:is([data-at-table],[data-at-piste]):not([hidden])) #building-use{max-width:90px}
 }

@@ -99,7 +99,7 @@ def walk(p, i, reverse=False):
 DEVICES = {
     1: (None, 'question', 'classWeigh', 'airFlow', None, None),
     2: ('bookQuery', 'studyC03', 'scanLoan', 'libraryShade', 'bookReturn', None),
-    3: (None, 'gymPass', None, 'netLine', None, None, None, 'locker', 'span', None, 'serve', None),
+    3: (None, 'gymPass', None, 'netLine', None, None, None, 'locker', 'span', None, 'fence', 'serve', None),
 }
 
 
@@ -300,7 +300,7 @@ def visit(p, i, dest):
                 assert pose(p)['elevation'] == 0
                 assert '已上岸' in p.locator('#city-sports-result:visible').inner_text()
                 save(p, dest, tag+'-exit')
-                assert p.locator(GUIDE).inner_text() == '看桌球發球'
+                assert p.locator(GUIDE).inner_text() == '看擊劍步法'
         settle(p)
         visible_controls(p)
     at(p, i)

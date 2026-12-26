@@ -121,10 +121,10 @@ def check(v):
         enter(p,id,zone)
         capture(v,zone)
         v.weight(zone)
-        for i in range(1,(9 if zone=='mall' else 12)+1):
+        for i in range(1,(9 if zone=='mall' else 13)+1):
             tag=zone+str(i)
             motion(v,tag,lambda:next_stop(p,id,i,timeout=180000))
-            if i==1 or i in ([4,6,8,9] if zone=='mall' else [4,6,8,9,11,12]):
+            if i==1 or i in ([4,6,8,9] if zone=='mall' else [4,6,8,9,11,12,13]):
                 capture(v,tag)
             if zone=='mall' and i==4:
                 motion(v,'lift',lambda:exercise(p,'lift'))

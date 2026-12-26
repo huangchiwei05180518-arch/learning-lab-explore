@@ -197,7 +197,7 @@ for(const key of ['shutter','water','lift','ticket','corn','stitch','book','brew
   'centreTicket','centreOffice','centreReader','centreBoard','campusTicket','campusOffice','campusReader','campusBoard',
   'studyGrid',...Array.from({length:5},(_,i)=>'studyGrid/'+i),'studyWafer','waferCall','gridCall',
   'question','classWeigh','airFlow','bookQuery','studyC03','scanLoan','libraryShade','sortBooks',
-  'gymPass','netLine','locker','span','serve',
+  'gymPass','netLine','locker','span','fence','serve',
   'checkIn','tracing','film','soap','wheelchair','studyBody',
   'seedling','drip','studyLeaf','studyInsects','harvest','rinse','studyWash','pack','cartLight']){
   assert.ok(devices.has(key),key);

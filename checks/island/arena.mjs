@@ -44,7 +44,7 @@ for(const near of [false,true]){
     const room=await block.load();
     for(const _ of room.build(list)){}
     assert.ok(list.some(m=>m.userData.fromStreet));
-    assert.ok(!list.some(m=>m.userData.channel==='gymPass'||m.userData.channel==='serve'));
+    assert.ok(!list.some(m=>['gymPass','serve','fence'].includes(m.userData.channel)));
     for(const m of list)if(m.userData.fromStreet)m.visible=false;
     const indoor=await room.interior.load();
     for(const _ of indoor.build(list)){}

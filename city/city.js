@@ -508,50 +508,58 @@ returnToEntry.addEventListener('click',()=>{
 // catalogue and standalone exhibition retain their original cover.
 const ribbonPoster='city/ribbon-preview.webp';
 const roomPoster=room=>room?.image==='ribbon'?ribbonPoster:'city/'+(room?.image||'campus')+'.webp';
-const courtButton=$('play-court'),boardButton=$('ride-board');
+const boardButton=$('ride-board');
 const skateGame=optional(()=>import('./play/carve.min.js?v=2'),'./play/carve.min.js');
-const tableGame=optional(()=>import('./play/rally.min.js?v=2'),'./play/rally.min.js');
+const sports={
+  serve:{entry:$('play-court'),name:'桌球',go:'去打桌球',start:'拿拍對打',gear:'球拍',tag:'data-at-table',
+    load:optional(()=>import('./play/rally.min.js?v=2'),'./play/rally.min.js')},
+  fence:{entry:$('play-fence'),name:'擊劍',go:'去練擊劍',start:'上劍道',gear:'護具',tag:'data-at-piste',
+    load:optional(()=>import('./play/fence.min.js?v=1'),'./play/fence.min.js')}
+};
 let closeCourt;
 function syncCourt(s){
-  const table=s.railwayDevice==='serve';
   boardButton.hidden=!engine||s.arriving||s.inspection||s.roomUnavailable||s.flying||
     s.sports!=='入口外'&&!s.skate;
   boardButton.toggleAttribute('data-at-track',!!s.skate);
   if(!boardButton.disabled&&!boardButton.hidden)setText(boardButton,s.skate?'上板出發':'去滑板場');
-  courtButton.hidden=!engine||s.skate||!s.sports||s.arriving||s.inspection||s.roomUnavailable||
-    !table&&s.sports!=='入口外'&&s.sports!=='1F · 大廳';
-  courtButton.toggleAttribute('data-at-table',table);
-  if(!courtButton.hidden&&!courtButton.disabled)setText(courtButton,table?'拿拍對打':'去打桌球');
+  for(const [key,{entry,go,start,tag}] of Object.entries(sports)){
+    const here=s.railwayDevice===key;
+    entry.hidden=!engine||s.skate||!s.sports||s.flying||s.arriving||s.inspection||s.roomUnavailable||
+      !here&&s.sports!=='入口外'&&s.sports!=='1F · 大廳';
+    entry.toggleAttribute(tag,here);
+    if(!entry.hidden&&!entry.disabled)setText(entry,here?start:go);
+  }
 }
-async function approachCourt(){
-  if(closeCourt||courtButton.disabled||!state.sports||state.arriving||state.inspection)return;
-  const atTable=state.railwayDevice==='serve';
-  courtButton.disabled=true;
-  setText(courtButton,atTable?'準備球拍…':'找東廳…');
+async function approachCourt(key='serve'){
+  const {entry,name,gear,load}=sports[key];
+  if(closeCourt||entry.disabled||!state.sports||state.arriving||state.inspection)return;
+  const here=state.railwayDevice===key;
+  entry.disabled=true;
+  setText(entry,here?'準備'+gear+'…':'找東廳…');
   try{
-    const restore=()=>{if(!courtButton.hidden)courtButton.focus({preventScroll:true});};
-    if(!atTable){
+    if(!here){
       const {courtStop}=await import('./architecture/gym.js');
       if(!state.sports||state.arriving||state.inspection)return;
       canvas.focus({preventScroll:true});
-      if(!engine.toStation('sports',courtStop('serve'),()=>requestAnimationFrame(restore),true))
-        throw Error('桌球走道暫時無法通行');
+      const restore=()=>{if(!entry.hidden)entry.focus({preventScroll:true});};
+      if(!engine.toStation('sports',courtStop(key),()=>requestAnimationFrame(restore),true))
+        throw Error(name+'走道暫時無法通行');
       return;
     }
-    await startGame(tableGame,courtButton);
+    await startGame(load,entry,key);
   }catch(error){
-    console.warn('桌球暫時無法開始',error);
-    setText(courtButton,'桌球載入失敗，重試');
+    console.warn(name+'暫時無法開始',error);
+    setText(entry,'重試'+name);
     return;
   }finally{
-    courtButton.disabled=false;
+    entry.disabled=false;
   }
   syncCourt(state);
 }
-async function startGame(load,entry){
+async function startGame(load,entry,key){
   const {play}=await load();
   if(closeCourt||entry.hidden||state.arriving||state.inspection||dialog.open)return;
-  if(entry===boardButton?!state.skate:state.railwayDevice!=='serve')return;
+  if(entry===boardButton?!state.skate:state.railwayDevice!==key)return;
   closeCourt=play(viewer,engine,()=>{
     closeCourt=null;syncCourt(state);
     if(!entry.hidden)entry.focus({preventScroll:true});
@@ -569,7 +577,7 @@ async function approachSkate(){
   syncCourt(state);
 }
 boardButton.addEventListener('click',approachSkate);
-courtButton.addEventListener('click',approachCourt);
+for(const [key,{entry}] of Object.entries(sports))entry.addEventListener('click',()=>approachCourt(key));
 function showState(next){
   syncCourt(next);
   if(next.publicRest==='inside'&&state.publicRest!=='inside')window.dispatchEvent(new Event('island-rest'));

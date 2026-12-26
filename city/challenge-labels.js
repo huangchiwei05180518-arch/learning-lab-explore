@@ -32,5 +32,8 @@ export const sportSeals=[{
 },{
   name:'滑板過門',id:'sport-carve',place:'sports',zone:'運動體驗',source:'體育館外滑板練習道',
   instruction:'從體育館正門選「去滑板場」。蹬地前進，左右壓板穿過三道門，試著把滑板停進綠色區域。'
+},{
+  name:'擊劍步法',id:'sport-fence',place:'sports',zone:'運動體驗',source:'體育館東廳',
+  instruction:'從體育館正門選「去練擊劍」，到東廳上劍道。先找到弓步能碰到的距離，再練後退和格擋後還擊。'
 }];
 export const challenges=[...moonSeals,...fireSeals,...civicSeals,...sportSeals];
