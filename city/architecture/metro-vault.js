@@ -73,8 +73,8 @@ export function redVault(s,p){
     s.box(cream,x,2.835,z+dir*1.615,r-l,.047,.113);
     for(const u of [l+.119,x,r-.119])s.tube(frame,[u,2.901,z+dir*1.615],[u,3.557,z+dir*1.615],.026,.026,5);
   }
-  // Hang both faces of the directional signs clear of the cavern.
-  for(const [x,d,start] of [[15.931,1,3.124],[16.304,.941,2.764],[20.13,.908,3.141]])for(const dir of [-1,1])
+  // Suspend only the two concourse boards here. The door header hangs from the tunnel.
+  for(const [x,d,start] of [[15.931,1,3.124],[16.304,.941,2.764]])for(const dir of [-1,1])
     s.tube(frame,[x,start,z+dir*d],[x,3.865,z+dir*d],.022,.022,5);
   for(const [x,v] of p.columns){
     s.tube(0x194b47,[x,.127,v],[x,3.083,v],.098,.082,8);
@@ -187,9 +187,9 @@ export function blueVault(s,p){
       s.box(at([navy,azure,sky],i),x,1.351,v,step-.017,1.266,.042);
       s.box(0x9fbecd,x,1.735,v-sign*.027,step-.02,.056,.019);
     }
-    for(const x of [15.931,16.304,20.13]){
-      const d=sign*(x===15.931?1:x===16.304?.941:.908);
-      s.tube(frame,[x,x===16.304?2.715:3.115,z+d],surface(x,d),.02,.02,5);
+    for(const [x,offset,start] of [[15.931,1,3.115],[16.304,.941,2.715]]){
+      const d=sign*offset;
+      s.tube(frame,[x,start,z+d],surface(x,d),.02,.02,5);
     }
   }
   for(const [x,v] of p.columns){

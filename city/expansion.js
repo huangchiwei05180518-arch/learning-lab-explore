@@ -375,7 +375,7 @@ export function createCityExpansion({go,showDialog,getEngine,observationEntry,in
   function stationLearning(){
     const lesson=element('section',null,{class:'city-landmark-learning','aria-label':'站前觀察'});
     lesson.append(element('h3','站前找三處'),
-      element('p','找出波浪屋頂下的站徽、通往月台的黃線，以及通往接駁站的橘色站牌。要轉乘公車，該往哪走？'));
+      element('p','找出金屬折頂下的站徽、通往月台的黃線，以及通往接駁站的橘色站牌。要轉乘公車，該往哪走？'));
     const answer=element('details');
     answer.append(element('summary','核對我的觀察'),
       element('p','站徽下是大廳入口。進站後沿黃線走過驗票口就到月台。轉乘接駁車則從大廳回到站前，面向正門時往右找橘色站牌。'));
@@ -408,7 +408,7 @@ export function createCityExpansion({go,showDialog,getEngine,observationEntry,in
     const habitat=place.kind==='ecology';
     const shared=canonicalPlace(place);
     localTitle.textContent=cinemaFallback?'電影院・2樓':shared?.name??place.name;
-    localNote.textContent=!getEngine()&&place.id==='island-station'?'圖文版｜波浪屋頂下是車站大廳，左側售票，正前方通往島內線月台，站外右側可轉乘接駁車。'
+    localNote.textContent=!getEngine()&&place.id==='island-station'?'圖文版｜金屬折頂下是車站大廳，左側售票，正前方通往島內線月台，站外右側可轉乘接駁車。'
       :!getEngine()&&place.id==='police-station'?'藍白門廊與市民資訊廳是虛構的公共空間。'
       :!getEngine()&&place.id==='fire-station'?'中央行人門通往虛構的防災教育室，左側是消防車庫。圖文版不提供步行。'
       :place.summary||'看這一帶的植被，再沿步道往其他棲地。';

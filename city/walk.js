@@ -131,8 +131,9 @@ function doorwayLens(place,aspect,base,height){
     if(Math.abs(dx)>2||Math.abs(dz)>2)continue;
     const weight=(1-T.MathUtils.smoothstep(Math.hypot(dx,dz),.28,1.68))*
       T.MathUtils.smoothstep(Math.cos(place.yaw-gate.yaw),.58,.98);
-    // The top strip of controls also needs vertical space in fullscreen.
-    const wide=T.MathUtils.clamp(2*Math.atan(gate.span/aspect)*180/Math.PI,80,124);
+    // Frame the crown of the curved glass and the folded red lintel on
+    // desktop. The sign width still sets the lens in portrait views.
+    const wide=T.MathUtils.clamp(2*Math.atan(gate.span/aspect)*180/Math.PI,86,124);
     return T.MathUtils.lerp(base,Math.max(base,wide),weight);
   }
   if(aspect>=1.6)return base;

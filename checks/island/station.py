@@ -81,6 +81,7 @@ def tour(browser,url,width,dest=None,software=False):
             push(page,'#city-place-toggle')
             panel=page.locator(MENU)
             assert TITLE in panel.inner_text() and '站前找三處' in panel.inner_text()
+            assert '金屬折頂下的站徽' in panel.inner_text()
             push(page,MENU+' summary')
             assert '轉乘接駁車' in panel.inner_text()
             if dest:
@@ -228,7 +229,10 @@ def recovery(browser,url,width,dest=None):
     assert page.locator('#view-poster').evaluate("im=>im.decode().then(()=>new URL(im.src).pathname.endsWith('island-station.svg'))")
     capture(page,dest,str(width)+'-flat')
     push(page,'#city-place-toggle')
-    assert '圖文版' in page.locator(MENU).inner_text()
+    assert '圖文版｜金屬折頂下是車站大廳' in page.locator(MENU).inner_text()
+    assert '金屬折頂下的站徽' in page.locator(MENU).inner_text()
+    if dest:
+        page.locator(MENU).screenshot(path=dest/f'{width}-flat-reading.png')
     push(page,CLOSE)
     push(page,'#plaza')
     assert page.locator('#location').inner_text()=='中央廣場'

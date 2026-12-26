@@ -276,6 +276,7 @@ function doors(s,p){
   }
 }
 
+const tunnelLidY=3.871;
 // A recessed header clears the door motors and fits a landscape view
 // from one step in front of the boarding mark. Keep it clear of the car.
 export const platformHeader=Object.freeze({x:20.704,depth:.116,face:20.639,y:metroFloor+2.208});
@@ -298,7 +299,9 @@ export function platformSigns(s,p,station,destination){
   // Clear the raised car floor as well as a passenger still on the platform.
   const {x:rail,y:h,depth,face}=platformHeader;
   soft(ink,rail,h,z,3.142,.383,depth,.074,0,half);
-  for(const side of [-1,1])box(steel,rail,(3.314+h)/2,z+side*.908,.047,3.054-h,.051);
+  // The header sits below the tunnel lid, beyond either concourse vault.
+  const foot=h+.13;
+  for(const side of [-1,1])box(steel,rail,(tunnelLidY+foot)/2,z+side*.908,.047,tunnelLidY-foot,.051);
   // Group direction and status over the centre of the open doors. The
   // narrow portrait view can get one walking stride closer than the mark.
   sign('往 '+destination.name,face,h,z-.264,.926,.227,-half,bg);
@@ -321,7 +324,7 @@ export function trackside(s){
   const {box,soft,tube,sign}=s, [l,r,n,f]=line.track;
   const c=(n+f)/2,L=f-n;
   box(0x20363e,r-.079,1.891,c,.147,4.21,L);
-  box(0x293e44,line.trackX,3.871,c,r-l+.42,.167,L);
+  box(0x293e44,line.trackX,tunnelLidY,c,r-l+.42,.167,L);
   for(const v of [n,f])box(ink,line.trackX,1.89,v,r-l+.3,4,.165);
   for(const [a,b] of [[n,line.campus[2]],[line.campus[3],line.platform[2]],[line.platform[3],f]]){
     box(0x243b44,l-.065,1.837,(a+b)/2,.104,4.132,b-a);

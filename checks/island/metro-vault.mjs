@@ -6,7 +6,7 @@ import {Raycaster,Vector3} from '../../vendor/three.module.js';
 import {metroLine as line} from '../../city/architecture/sites.js';
 import {metroStations} from '../../city/metro.js';
 import {platforms,metroFoot} from '../../city/architecture/metro-plan.js';
-import {concourse,gate,platformSigns} from '../../city/architecture/metro-stop.js';
+import {concourse,gate,platformSigns,platformHeader,trackside} from '../../city/architecture/metro-stop.js';
 import {studio} from '../../city/architecture/studio.js';
 
 function layer(make){
@@ -18,9 +18,22 @@ function layer(make){
 function project(list,[x,y,z],dy=1,height=4){
   return new Raycaster(new Vector3(x,y,z),new Vector3(0,dy,0),0,height).intersectObjects(list);
 }
+const tunnel=layer(trackside);
 for(const i of [0,1]){
   const p=platforms[i],{stair:t,edge:[l,r],z}=p,at=metroStations[i];
   const open=layer(s=>gate(s,p,at)),down=layer(s=>concourse(s,p)),sign=layer(s=>platformSigns(s,p,at,metroStations[1-i]));
+  // Each support must overlap the roof above the actual door header.
+  // Check the installed meshes, including the seam with the old vault.
+  const {x:rail,y:h}=platformHeader;
+  for(const dir of [-1,1]){
+    const v=z+dir*.908;
+    const roof=project(tunnel,[rail,3.31,v])[0].point.y;
+    const top=project(sign,[rail,4.12,v],-1)[0].point.y;
+    assert.ok(top>=roof&&top-roof<.17,p.code+' unsupported door header');
+    const join=new Raycaster(new Vector3(rail-.085,h+.22,v),new Vector3(1,0,0),0,.12);
+    assert.ok(join.intersectObjects(sign).length,p.code+' missing support at header');
+    assert.ok(!project(down,[20.13,3.106,v],1,.19).length,p.code+' detached hanger at old door line');
+  }
   let steps=0,covered=0,daylight=0,arch=0,portal=0;
   // Both campus columns beside the return flight have physical bodies.
   // Probe their footprint separately, then measure the overhead lining
