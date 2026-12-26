@@ -1369,3 +1369,31 @@ body:has(.scene.scene-expanded){overflow:hidden}
 [data-island-simple] #city-lab .lab-group [aria-pressed=true]{box-shadow:inset 0 -3px #177065}
 [data-island-simple] #viewer:is(.slit-intro,.gallery-focus) .viewer-bottom :is(#building-visit,#near-action)::before{color:inherit}
 [data-island-simple] #viewer:is(.slit-intro,.gallery-focus) #building-visit::before{content:none}
+
+/* Keep the optional racket action clear of the E/F lane and thumb pad. */
+#viewer #play-court{
+  position:absolute;right:0;bottom:104px;max-width:130px;
+  display:flex;align-items:center;gap:7px;justify-content:center;
+  min-height:44px;padding:7px 10px;line-height:1.28;font-size:.94rem;
+  border:1px solid #ffebb4;background:#ffe19a;color:#392603;
+}
+#viewer #play-court[hidden],#viewer.city-studying #play-court{display:none}
+#play-court::before{
+  content:"";width:16px;height:18px;flex:none;border-radius:55% 55% 42% 42%;
+  background:linear-gradient(#af3428 72%,#502b1a 72%);transform:rotate(42deg) translateY(-2px);
+  box-shadow:0 12px 0 -5px #502b1a,8px -9px 0 -5px #46422e;
+}
+#viewer #play-court:hover{background:#ffcf67}
+#viewer #play-court:disabled{opacity:.86}
+/* At the table the landing labels are low. Put both equipment actions on
+   one baseline above the exit without covering the pad's forward arrow. */
+#viewer #play-court[data-at-table]{bottom:54px;left:146px;right:auto}
+@media(max-width:600px){
+  #viewer #play-court[data-at-table]{left:108px;font-size:.88rem;min-height:46px}
+  #viewer .viewer-bottom:has(#play-court[data-at-table]:not([hidden])) #building-use{max-width:102px}
+}
+@media(max-width:364px){
+  #viewer #play-court[data-at-table]{left:96px;font-size:.83rem;padding-inline:7px;max-width:79px}
+  #viewer #play-court[data-at-table]::before{display:none}
+  #viewer .viewer-bottom:has(#play-court[data-at-table]:not([hidden])) #building-use{max-width:90px}
+}

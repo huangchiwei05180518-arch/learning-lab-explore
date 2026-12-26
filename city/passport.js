@@ -112,6 +112,14 @@ function choose(row,{visitPlace,engine,afterLanding,expansion,state},station){
 export function followGoal(id,options){
   const task=challenges.find(g=>g.id===id);
   if(task){
+    if(task.place==='sports'){
+      options.afterLanding(s=>{
+        if(!s.sports||s.guiding||s.arriving||s.roomUnavailable)return;
+        options.expansion.closeMenu();
+        options.approachCourt?.();
+      });
+      return;
+    }
     const [stop,equipment]=task.place==='fire-station'?[0,'studyIntake']:
       task.place==='police-station'?[5,'studyTraffic']:[portStops.length-2,'studyFlight'];
     options.afterLanding(s=>{

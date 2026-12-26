@@ -84,7 +84,7 @@ INSTRUMENT = """{
  performance.mark=(name,options)=>{
    const m=mark(name,options);
    if(name==='island:memory')records.push({ms:+m.startTime.toFixed(3),...m.detail,
-     study:performance.getEntriesByName('island:residency').at(-1)?.detail.find(d=>d.id==='human-study'||d.id==='sky-study'||d.id==='flight-study')?.total||0,
+     study:performance.getEntriesByName('island:residency').at(-1)?.detail.find(d=>d.id.endsWith('-study'))?.total||0,
      glStudy:studyBytes,glSigns:changes.signs,glAtlas:changes.maps,glBuffer:changes.buffers,js:performance.memory?.usedJSHeapSize??null});
    if(name==='island:residency'&&m.detail.filter(r=>r.lod==='near').length>1)changes.overlap=true;
    return m;

@@ -1,0 +1,79 @@
+#viewer.playing>:not(#world,.island-game),.scene:has(#viewer.playing) #campus-wayfinding>*{visibility:hidden!important}
+#viewer.playing #world{pointer-events:none}
+.scene:has(#viewer.playing) #campus-wayfinding{display:none}
+.island-game{
+  position:absolute;inset:0;z-index:25;overflow:hidden;isolation:isolate;user-select:none;
+  -webkit-user-select:none;color:#fffaf0;outline:none;touch-action:none;
+  font:650 16px/1.3 system-ui,sans-serif;container-type:size;
+}
+.island-game:not([data-ready])>:not(canvas){visibility:hidden}
+#viewer .island-game::before{
+  content:"";pointer-events:none;position:absolute;inset:0;
+  background:linear-gradient(#031e32a6,#0a213536,#00142e04,#05202c22,#021d32bd)
+}
+#viewer.playing .island-position{
+  display:block;top:65px;left:10px;z-index:30;background:none;box-shadow:none;
+}
+#viewer.playing #island-fps:not([hidden]){visibility:visible}
+#viewer.playing .island-position .location{display:none}
+#viewer .island-game canvas{touch-action:none;cursor:crosshair;object-fit:fill}
+.island-game button{
+  font:inherit;color:inherit;cursor:pointer;line-height:1.3;border:1px solid #fefcf03d;
+  background:#062e3de8;min-height:44px;min-width:46px;border-radius:12px;
+  padding:7px 13px;box-shadow:0 1px 6px #011a2d25;touch-action:manipulation;
+}
+.island-game button:hover{background:#1b515d}
+.island-game button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.island-game :is([hidden],button[hidden]){display:none!important}
+.island-game button:active{transform:translateY(2px)}
+.rally-top,.rally-points,.rally-end{
+  position:absolute;display:flex;align-items:center;gap:6px;z-index:1;
+}
+.rally-top{inset:12px 12px auto;justify-content:space-between;pointer-events:none}
+.rally-top>*{pointer-events:auto}
+.rally-tools{display:flex;gap:5px}
+.rally-points{
+  position:relative;background:#062b39ed;min-height:46px;border-radius:13px;
+  padding:6px 14px;gap:9px;box-shadow:0 2px 8px #02253722;
+}
+.rally-points strong{font-variant-numeric:tabular-nums;color:#ffdf85;font-size:1.16em}
+.rally-points span{display:flex;gap:4px}
+.rally-points i{
+  display:block;border-radius:50%;width:10px;height:10px;background:#051d2b;
+  border:1px solid #c8ffff80;
+}
+.rally-points .scored{background:#ffce52;border-color:#fff3ba;box-shadow:0 0 8px #ffab3673}
+.rally-end{
+  bottom:14px;left:50%;transform:translateX(-50%);width:max-content;max-width:calc(100% - 22px);
+  border-radius:17px;box-shadow:0 5px 22px #14253047;
+  padding:7px;background:#062d3ef5;color:#fcfff7;pointer-events:none;
+  text-align:left;justify-content:center;border:1px solid #b8ffec30;gap:10px;
+}
+.rally-end button{flex:0 0 auto;pointer-events:auto;background:#ffda77;color:#242413;padding-inline:19px;white-space:nowrap}
+.rally-end button:hover{background:#ffe7a3}
+.rally-end b,.rally-end small{display:block}
+.rally-end div{min-width:0;padding:2px 6px}
+.rally-end small{font-size:.84em;color:#c2e8e8;margin-top:3px;font-weight:560}
+.rally-end[data-go]{box-shadow:inset 0 0 0 2px #7ff7c4,0 4px 20px #113e4ab0}
+.rally-end[data-go] b{color:#91ffd3}
+.rally-end[data-result]{bottom:13%;max-width:380px}
+@container (max-width:520px){
+  .rally-top{inset:8px 8px auto;gap:4px}
+  .rally-top,.rally-end{font-size:14px}
+  .rally-points{min-height:44px;gap:6px;padding:5px 10px}
+  .rally-top button{padding:5px 10px}
+  .rally-end{gap:4px;max-width:calc(100% - 16px);bottom:9px}
+  .rally-end[data-result]{max-width:calc(100% - 16px)}
+  .rally-end[data-result] button{padding-inline:10px}
+  .rally-end small{font-size:13px}
+  .rally-end button{padding-inline:13px}
+}
+@container (max-width:330px){
+  .rally-top button{padding-inline:8px}
+  .rally-points span{display:none}
+}
+@container (max-height:360px){
+  .rally-end{bottom:5px;padding:3px;font-size:14px}
+  .rally-end small{font-size:12px}
+  .rally-top{inset:6px 6px auto}
+}

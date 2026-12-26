@@ -164,7 +164,7 @@ function optional(load,file){
 const plannerModule=optional(()=>import('./itinerary.js?v=island-overlook-1'),'./itinerary.js');
 const passportModule=optional(()=>import('./passport.js'),'./passport.js');
 function passportOptions(){
-  return {engine,expansion,visitPlace,state,afterLanding(fn){
+  return {engine,expansion,visitPlace,state,approachCourt,afterLanding(fn){
     if(state.arriving)whenReady=fn;
     else fn(state);
   }};
@@ -508,7 +508,49 @@ returnToEntry.addEventListener('click',()=>{
 // catalogue and standalone exhibition retain their original cover.
 const ribbonPoster='city/ribbon-preview.webp';
 const roomPoster=room=>room?.image==='ribbon'?ribbonPoster:'city/'+(room?.image||'campus')+'.webp';
+const courtButton=$('play-court');
+const tableGame=optional(()=>import('./play/rally.min.js?v=1'),'./play/rally.min.js');
+let closeCourt;
+function syncCourt(s){
+  const table=s.railwayDevice==='serve';
+  courtButton.hidden=!engine||!s.sports||s.arriving||s.inspection||s.roomUnavailable||
+    !table&&s.sports!=='入口外'&&s.sports!=='1F · 大廳';
+  courtButton.toggleAttribute('data-at-table',table);
+  if(!courtButton.hidden&&!courtButton.disabled)setText(courtButton,table?'拿拍對打':'去打桌球');
+}
+async function approachCourt(){
+  if(closeCourt||courtButton.disabled||!state.sports||state.arriving||state.inspection)return;
+  const atTable=state.railwayDevice==='serve';
+  courtButton.disabled=true;
+  setText(courtButton,atTable?'準備球拍…':'找東廳…');
+  try{
+    const restore=()=>{if(!courtButton.hidden)courtButton.focus({preventScroll:true});};
+    if(!atTable){
+      const {courtStop}=await import('./architecture/gym.js');
+      if(!state.sports||state.arriving||state.inspection)return;
+      canvas.focus({preventScroll:true});
+      if(!engine.toStation('sports',courtStop('serve'),()=>requestAnimationFrame(restore),true))
+        throw Error('桌球走道暫時無法通行');
+      return;
+    }
+    const {play}=await tableGame();
+    if(state.railwayDevice!=='serve'||state.arriving||state.inspection||dialog.open)return;
+    closeCourt=play(viewer,engine,()=>{
+      closeCourt=null;
+      syncCourt(state);restore();
+    });
+  }catch(error){
+    console.warn('桌球暫時無法開始',error);
+    setText(courtButton,'桌球載入失敗，重試');
+    return;
+  }finally{
+    courtButton.disabled=false;
+  }
+  syncCourt(state);
+}
+courtButton.addEventListener('click',approachCourt);
 function showState(next){
+  syncCourt(next);
   if(next.publicRest==='inside'&&state.publicRest!=='inside')window.dispatchEvent(new Event('island-rest'));
   // In compact layouts a portal replaces the short overview with a
   // taller walking frame. Bring the controls into view on entry only.
@@ -758,6 +800,7 @@ window.addEventListener('popstate',()=>{
   }
 });
 function go(id,fromDirectory=false){
+  closeCourt?.(true);
   if(state.rail?.aboard||state.shuttle?.aboard)return;
   exitOverlook?.();
   whenReady=null;interacted=true;queuedPhysics=false;
@@ -1266,6 +1309,7 @@ dialog.addEventListener('click',e=>{
   const r=dialog.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dialog.close();
 });
 function lose3D(previous){
+  closeCourt?.(true);
   exitOverlook?.();
   $('street-load').hidden=true;canvas.removeAttribute('aria-busy');
   engine=null;if(cameraMode)exitLab(false);canvas.hidden=true;poster.hidden=false;
@@ -1353,7 +1397,7 @@ function stage(detail){
       engine?.restore(biaApproach);
       openBodyComposition(engine?canvas:$('location'));
     }else if(wantsLab&&state.hall==='physics')openExhibit('physics');
-    else if(['spaceport','fire-station','police-station'].includes(initialPlace)&&cityQuery.has('goal')){
+    else if(['spaceport','fire-station','police-station','sports'].includes(initialPlace)&&cityQuery.has('goal')){
       passportModule().then(({followGoal})=>{
         if(location.search===cityURL.search&&!dialog.open)followGoal(cityQuery.get('goal'),passportOptions());
       }).catch(error=>console.warn('學習護照引導未載入，可沿館內指示自行前往。',error));

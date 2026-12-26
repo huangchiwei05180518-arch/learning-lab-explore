@@ -122,9 +122,11 @@ export function serve(s,frame){
   }
   box(birch,0,2.359,-1.016,4.718,.064,.162);
   table(s);
-  partner(s,-1,start); partner(s,1,end);
-  paddle(s,start[0]-.13,start[1],0,-1,red);
-  paddle(s,end[0]+.13,end[1],0,1,0x16212e);
+  part({practice:frame.id},()=>{
+    partner(s,-1,start); partner(s,1,end);
+    paddle(s,start[0]-.13,start[1],0,-1,red);
+    paddle(s,end[0]+.13,end[1],0,1,0x16212e);
+  });
   box(ink,0,1.89,-.92,3.321,.74,.076);
   box(amber,0,2.24,-.877,3.321,.043,.03);
   sign('桌球',0,1.916,-1.078,1.36,.46,Math.PI,'#162e44');

@@ -1610,6 +1610,10 @@ export async function startWalk(canvas, onChange, onLost, {stage,cards=new Map()
       waterStates.set(id,value);refresh();
     },
     studyAssets,
+    courtHost(){
+      if(!paused||disposed||!sportsFoot(place.x,place.z))return null;
+      return {renderer,scene,canvas,camera:camera.clone()};
+    },
     flightHost(){
       if(!paused||disposed||!context||!blocks.launchPad)return null;
       return {renderer,scene,canvas,pad:blocks.launchPad,camera:camera.clone()};

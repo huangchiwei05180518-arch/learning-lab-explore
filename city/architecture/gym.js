@@ -54,6 +54,12 @@ const visit=gym.route({
   ]
 });
 visit.start=outside.slice(0,2);
+// Reuse the demonstration's own approach. Moving the bay or inserting
+// a new stop ahead of it must move the playing entrance as well.
+export function courtStop(key){
+  const bay=sportsPlan.mounted.find(b=>b.frame.id===key);
+  return bay?visit.stops.findIndex(([label])=>label===bay.spec.caption):-1;
+}
 visit.near=p=>!!sportsZone(p.x,p.z,p.elevation)&&p.elevation>=0;
 visit.freeStep=(p,i)=>{
   if(i)return i;

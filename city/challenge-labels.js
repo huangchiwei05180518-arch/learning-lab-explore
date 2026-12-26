@@ -18,4 +18,8 @@ export const civicSeals=[{
   name:'路口棋盤',id:'civic-crossing',place:'police-station',zone:'警察職業體驗',source:'警察局路口模型',
   instruction:'到警察局路口模型前，選「體驗路口棋盤」。看本回合哪一列有新棋子，讓三列在五回合內走完。'
 }];
-export const challenges=[...moonSeals,...fireSeals,...civicSeals];
+export const sportSeals=[{
+  name:'桌球對打',id:'sport-rally',place:'sports',zone:'運動體驗',source:'體育館東廳',
+  instruction:'從體育館正門選「去打桌球」，走到東廳拿拍。等球在自己這邊彈起，把球回到對面桌上三次。'
+}];
+export const challenges=[...moonSeals,...fireSeals,...civicSeals,...sportSeals];

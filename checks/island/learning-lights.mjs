@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import {sceneBytes} from '../../city/architecture/resources.js';
 import {landmarks} from '../../city/landmarks.js';
 import {ground,orbit} from '../../city/passport-targets.js';
-import {moonSeals,fireSeals,civicSeals,challenges} from '../../city/challenge-labels.js?v=1';
+import {moonSeals,fireSeals,civicSeals,sportSeals,challenges} from '../../city/challenge-labels.js?v=1';
 
 // A test-only EventTarget exercises the same mark event and disposal.
 const bus=new EventTarget();
@@ -22,12 +22,12 @@ const {complete}=await import('../../city/learning-record.js');
 const {lightPlan}=lights;
 const plans=lightPlan(()=>false);
 assert.equal(plans.lit,0);
-assert.equal(plans.buildings.size,6);
-assert.equal(plans.circuits.length,8);
-assert.deepEqual(plans.circuits.map(g=>g.total),[1,1,1,7,5,moonSeals.length,fireSeals.length,civicSeals.length]);
+assert.equal(plans.buildings.size,7);
+assert.equal(plans.circuits.length,9);
+assert.deepEqual(plans.circuits.map(g=>g.total),[1,1,1,7,5,moonSeals.length,fireSeals.length,civicSeals.length,sportSeals.length]);
 const ids=plans.circuits.flatMap(g=>g.tasks.map(([id])=>id));
 assert.equal(new Set(ids).size,15+challenges.length);
-assert.equal(lightPlan(()=>true).lit,8);
+assert.equal(lightPlan(()=>true).lit,9);
 assert.equal(lightPlan(k=>k==='fire-intake').buildings.get('fire-station').level,1);
 assert.equal(lightPlan(k=>k==='city-museum-ribbon').buildings.get('museum').level,2);
 assert.equal(lightPlan(k=>k==='museum'||k==='spaceport'||k==='power-hall').lit,0);
@@ -85,6 +85,6 @@ for(const d of landmarks){
     assert.equal(handlers.size,before);
   }
 }
-assert.equal(lights.lights.lit,8);
+assert.equal(lights.lights.lit,9);
 assert.ok(peak<=16*1024);
-console.log('PASS no arrival credit, 8 circuits,',ids.length,'measurements, per-block geometry disposal, one material');
+console.log('PASS no arrival credit, 9 circuits,',ids.length,'measurements, per-block geometry disposal, one material');
