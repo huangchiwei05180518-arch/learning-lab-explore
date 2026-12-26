@@ -13,7 +13,15 @@ ap.add_argument('--width',nargs='+',type=int,default=[1280])
 ap.add_argument('--entry-only',action='store_true')
 ap.add_argument('--no-folio',action='store_true',help='Extra recognition check without the open-book edge of the canopy')
 ap.add_argument('--no-aircraft',action='store_true',help='Also omit the freestanding apron plane and display cabin in the entry picture')
+ap.add_argument('--no-ferry',action='store_true',help='Also remove the moored ferry in a separate entry picture')
+ap.add_argument('--bare-pier',action='store_true',help='Remove the physical sign housings above the route in both versions')
 opt = ap.parse_args()
+if opt.bare_pier and opt.areas!=['port']:
+    ap.error('--bare-pier requires --areas port')
+if opt.no_ferry:
+    opt.bare_pier=True
+if opt.no_ferry and (opt.areas!=['port'] or not opt.entry_only):
+    ap.error('--no-ferry requires --areas port --entry-only')
 if opt.no_aircraft and (opt.areas!=['air'] or not opt.entry_only):
     ap.error('--no-aircraft requires --areas air --entry-only')
 if opt.no_folio and opt.areas!=['library']:
@@ -100,12 +108,46 @@ class QuietHall:
             p.route('**/city/architecture/terminal.js*',without_displays)
         return p
 
+class QuietPier:
+    """In this tab alone mask blank boards, optionally the moored ship and its two lines."""
+    def __init__(self,b):
+        self.browser=b
+        self.removed=False
+        self.boards=False
+    def new_page(self,**options):
+        page=self.browser.new_page(**options)
+        def without_ferry(route):
+            src=(opt.tree/'city/architecture/harbour.js').read_text()
+            key='list.push(passengerFerry().root);'
+            assert src.count(key)==1
+            self.removed=True
+            route.fulfill(content_type='application/javascript',body=src.replace(key,''))
+        def without_boards(route):
+            src=(opt.tree/'city/architecture/pier-deck.js').read_text()
+            # Mask the hanging boards and hangers as well as the letters.
+            # Keep the public signs, fixture actions and route intact in play.
+            a=src.index('  for(const [x,yaw,name]')
+            b=src.index('\n}',a)
+            src=src[:a]+src[b:]
+            if opt.no_ferry:
+                for line in ('tube(0xceab73,[u,1.589+seaLevel,w],bend,.027);',
+                             'tube(0xceab73,bend,[x,.622,v],.027);'):
+                    assert src.count(line)==1
+                    src=src.replace(line,'')
+            self.boards=True
+            route.fulfill(content_type='application/javascript',body=src)
+        if opt.no_ferry:
+            page.route('**/city/architecture/harbour.js*',without_ferry)
+        page.route('**/city/architecture/pier-deck.js*',without_boards)
+        return page
+
 def pictures(b,url,w,area):
     dest = opt.out/area/str(w)
     dest.mkdir(exist_ok=True,parents=True)
     errors=[]
     if area=='library':b=QuietNook(b)
     if area=='air':b=QuietHall(b)
+    if opt.bare_pier:b=QuietPier(b)
     p=new_page(b,url,w,errors,2 if w<600 else 1,NO_TYPE,height={1280:900,320:568,390:844}[w])
     p.set_default_timeout(125000)
     press(p,'.island-tools [data-display]')
@@ -138,6 +180,12 @@ def pictures(b,url,w,area):
             if n>=3:assert b.panels
             assert b.no_plane==opt.no_aircraft
             info.update(airPanelsFiltered=b.panels,noAircraftDisplays=b.no_plane)
+        if opt.bare_pier:
+            assert b.boards
+            info.update(boardsRemoved=True,mooringLinesRemoved=opt.no_ferry)
+        if opt.no_ferry:
+            assert b.removed
+            info['ferryRemoved']=True
         # visibility keeps the public fullscreen dimensions unchanged.
         style=p.add_style_tag(content='body *{visibility:hidden!important} #world{visibility:visible!important;outline:none!important}')
         settle(p)
