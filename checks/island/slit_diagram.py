@@ -45,7 +45,12 @@ def verify(browser,site,out,width,entry,fault):
             elif entry=='plaza':
                 p.goto(site,wait_until='domcontentloaded')
                 press(p.locator('#markers [data-go="physics"]'))
-                press(p.get_by_role('button',name='操作雙縫實驗',exact=True))
+                # The HUD adds the input hint 互動 or E as generated content.
+                trigger=p.get_by_role('button',name='操作雙縫實驗')
+                trigger.wait_for(state='visible')
+                assert trigger.inner_text().strip()=='操作雙縫實驗'
+                result['accessible']=trigger.aria_snapshot()
+                press(trigger)
             else:
                 p.goto(site+'?exhibit=double-slit&view=experiment#city-lab',wait_until='domcontentloaded')
             fire=root.locator('#lab-fire')

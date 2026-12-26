@@ -31,3 +31,20 @@
 |美國 [MIT OpenCourseWare · Vibrations and Waves](https://ocw.mit.edu/courses/8-03sc-physics-iii-vibrations-and-waves-fall-2016/) 與 [科羅拉多大學 PhET · Wave Interference](https://phet.colorado.edu/en/simulations/wave-interference)|物理實驗樓陳列兩道同振幅的正弦波及其逐點和。測試展件將相位差設為 π，合成波成一直線。原有發射和紀錄操作維持不變。|
 
 延伸方式為本專案設計。每件展品包含觀看距離、展台和背面可走通道。上架、撤下只改資料，無固定長度、空白隔間或預先指定的展件總數。
+
+## 15　島內線全景列車 · rail-car
+
+|參照來源|車體採用的特徵|
+|---|---|
+|[瑞士 Glacier Express 官方介紹](https://www.glacierexpress.ch/en)|全景車窗、座位用餐。將側窗折向頂部，保留行李架的透光空隙。每兩張相向座椅共用一張小桌，中央留通道。|
+|[日本小田急 Romancecar](https://odakyu-global.com/passes/romancecar/)|前後端觀景席與寬幅視野。將風擋下緣向前伸，兩側收窄，矮控制台位於視線下方。|
+
+島上保持原來的單節、兩端行駛、單側開門與短站距。車身用琥珀黃、深藍與原有島嶼圖記，列車不使用原型的字樣、商標或塗裝。尺寸依既有彎道、月台和乘客視線調整。
+
+## 16　捷運圓窗列車 · metro-car
+
+|參照來源|車體採用的特徵|
+|---|---|
+|[東京地鐵丸之內線 2000 系](https://www.tokyometro.jp/corporate/enterprise/passenger_rail/cars/working/marunouchi_2000/index.html)|將圓潤的前臉與連續色帶轉成圓角車頭、包住風擋的雙層青色燈帶，車門以圓窗呼應。|
+
+島上保留雙端行駛的短車身、單側月台和原來的車門淨空。車身改採銀藍與海綠，使用島內標記，未沿用原型的紅色塗裝、字樣或標誌。車廂內以縱向座椅、三角吊環、對比色座位及開闊的中間走道，配合短程通勤。兩站的月台指示牌和停靠燈一起抬高，讓乘客從圓窗看得到月台。
