@@ -56,3 +56,13 @@
 |[義大利國家旅遊網站 · 米蘭 Galleria Vittorio Emanuele II](https://www.italia.it/en/lombardy/milan/vittorio-emanuele-ii-gallery)|沿用有頂步行街、鐵構拱頂、八角交會處、拱形店門和拼花地坪的構成。把島上通往書店、樓梯和服飾店的走廊接到咖啡吧上方，從腳下的八角星可以仰望同中心的八片玻璃。|
 
 原先西側大中庭和老入口繼續使用。新東側採光頂依商場現有尺度設計，保留西端二樓迴廊。地板取八方位和島嶼羅盤作圖案，長廊末端以一座鐘提示轉折。中庭、商店和鐘均為島內原創，未使用現實商號、徽章或名稱。本期為三向交會，北側接續商店在後續分期處理。
+
+## 18　商場 M2　兩層書店 · shopping-centre
+
+|參照來源|島上的處理|
+|---|---|
+|[米蘭拱廊](https://www.italia.it/en/lombardy/milan/vittorio-emanuele-ii-gallery)|閣樓和窗邊閱讀區環繞原有玻璃中庭，保留挑空視線。|
+|[倫敦皮卡迪利 Waterstones 樓層表](https://www.waterstones.com/bookshops/piccadilly)|主題書區、專屬兒童區與夾層咖啡。島上規劃為一樓文藝、自然和結帳台，二樓配置彩色矮書架和兒童繪本。|
+|[東京代官山 T-SITE 英文樓層介紹](https://store.tsite.jp/daikanyama/english/)|不同主題與閱讀休息區相連。讀者可從樓下帶書上樓，側廊有閱讀桌、座椅和手沖器材。|
+
+書衣、書脊、三間小屋和指標採島內原創。沿用原有書籍掃描互動，閱讀席作為可到達的實體家具展示，沒有新增點餐或坐下指令。

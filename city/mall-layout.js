@@ -1,3 +1,4 @@
+import {natureShelf,natureTable} from './architecture/book-plan.js';
 import {mall} from './architecture/sites.js';
 import {liftWalls,contains as inRect} from './architecture/mall-plan.js';
 import {bookcase,bookDesk,till,cafe,sewingBench} from './architecture/fixtures.js';
@@ -34,7 +35,7 @@ export const mallPassageWalls=[
  // The side arcades now open onto the same passage.
 ];
 export const mallProps={
- 'shopping-centre':[[-15.3,-13.7,33.35,34.50],[-10.4,-8.8,34.8,35.65],bookcase,bookDesk,...liftWalls,cafe],
+ 'shopping-centre':[natureShelf,natureTable,[-10.4,-8.8,34.8,35.65],bookcase,bookDesk,...liftWalls,cafe],
  'cinema':[till],
  'clothing-shop':[[5.10,6.62,33.43,36.03],[9.35,10.88,33.43,36.03],sewingBench]
 };

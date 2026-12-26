@@ -1,6 +1,7 @@
 // Building plan limits [west,east,north,south]. Both the scene
 // builder and the walking checks use these rectangles. The public arcade and
 // all three street entrances stay at their original coordinates.
+import {bookDeck,readingRails} from './book-plan.js';
 export const lift=[-10.19,-8.32,32.715,34.558];
 export const liftWalls=[
   [-10.19,-8.32,32.715,32.819],[-10.19,-8.32,34.454,34.558],
@@ -15,6 +16,7 @@ export const inLift=(x,z)=>contains(x,z,lift,-.17);
 // A continuous balcony over the public corridor, around the open atrium
 // and out to the same landing as the fifteen original cinema steps.
 export const mezzanine=[
+  bookDeck,
   [-16.4,-5.63,29.7,32.45],
   [-11.69,-10.19,32.45,34.74],
   [-7.65,-5.63,32.45,36.68],
@@ -24,7 +26,7 @@ export const mezzanine=[
 ];
 export const deckRails=[
   [-16.4,-16.24,29.7,32.45],[-16.4,-5.63,29.7,29.884],
-  [-16.4,-11.63,32.338,32.45],[-11.69,-11.58,32.35,34.74],
+  ...readingRails,[bookDeck[1],-11.63,32.338,32.45],[-11.69,-11.58,32.35,34.74],
   [-11.69,-10.19,34.62,34.74],[-10.19,-7.65,32.347,32.45],
   [-7.65,-7.49,32.45,37.897],[-5.76,-5.63,29.7,36.68],
   [-7.65,-.98,37.747,37.897]

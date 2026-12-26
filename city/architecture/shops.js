@@ -1,3 +1,4 @@
+import {bookFloors} from './bookshop.js';
 import {bookcase,bookDesk,cafe,sewingBench} from './fixtures.js';
 import {studio} from './studio.js';
 import {attendant} from './people.js';
@@ -7,24 +8,9 @@ import {planter,hangingLight,rampSign} from './finishes.js';
 const oak=0xb3764e,dark=0x5c3931,pine=0x195955,cream=0xf5e7ca,brass=0xeeb863,
   ink=0x1e303d,steel=0x60737b,clay=0xbe5937,half=Math.PI/2;
 
-function binding(s,x,y,z,color,thick=.07){
-  s.box(color,x,y,z,thick,.342,.239);
-  s.box(cream,x,y+.099,z+.124,thick*.7,.042,.016);
-  s.box(0xffdda1,x,y-.113,z+.122,thick*.93,.019,.011);
-}
 function bookshop(s){
   const {box,sign,group,part,soft,tube}=s;
-  group(...bookcase.mount(),()=>{
-    box(dark,0,1.16,-.13,2.679,2.299,.134);
-    for(let i=0;i<5;i++){
-      const h=.146+i*.422;
-      box(oak,0,h,.043,2.659,.044,.412);
-      for(let j=0;j<14;j++)binding(s,-1.18+j*.178,h+.196,.076,
-        [0xd4804e,0x477377,0x245864,0xc7a66c,0x873e35,0x475668][(i*7+j)%6],.159);
-    }
-    for(const x of [-1.312,0,1.312])box(oak,x,1.155,.051,.052,2.277,.411);
-    sign('島嶼書店',0,2.124,.19,2.539,.337,0,'#3c2925');
-  });
+  bookFloors(s,bookcase);
   group(...bookDesk.mount(),()=>{
     soft(oak,0,.482,-.066,1.388,.922,.486,.044);
     box(dark,0,.958,-.059,1.472,.091,.547);
@@ -71,16 +57,11 @@ export function atrium(list){
     [-14.51,33.98,1.33,.915],[-9.608,35.221,1.249,.835],[-14.59,36.928,1.336,.764],[-16.02,36.047,.626,1.926]
   ]);
   compass(s);
-  // The previous soft bench, directory and the original KayKit table stay in place.
-  soft(pine,-14.5,.314,33.92,1.516,.428,.773,.093);
-  soft(0xdab67f,-14.5,.572,33.92,1.555,.177,.821,.09);
-  soft(pine,-14.5,.838,33.594,1.557,.681,.176,.129);
-  for(const x of [-15.202,-13.799])soft(0xad775c,x,.638,33.914,.133,.26,.832,.051);
   box(dark,-9.573,.625,35.164,.107,.292,.109);
   soft(pine,-9.574,.934,35.155,1.19,.494,.134,.048,0,-.48);
   s.group(-9.574,.934,35.155,-.48,()=>{
-    sign('2F　影廳',0,.101,.074,1.087,.215,0,'#533559');
-    sign('1F　商店・咖啡吧',0,-.107,.076,1.093,.178,0,'#eee3ca','#283d41');
+    sign('2F 童書・影廳',0,.101,.074,1.087,.215,0,'#533559');
+    sign('1F 書店・咖啡吧',0,-.107,.076,1.093,.178,0,'#eee3ca','#283d41');
   });
   for(const a of [-1,1]){
     // Leave the upper western arcade open to the street glazing.
@@ -101,12 +82,13 @@ export function atrium(list){
       tube(ink,[x,h,z],[x,5.771,z],.008,.008,5);
     }
   }
+  bookshop(s);
   rampSign(s,'共用走廊    影城  →',-12,2.18,32.68,2.092);
   s.detail(()=>{
-    bookshop(s);
-    hangingLight(s,-14.623,5.761,36.29,2.837);
-    for(const [x,z] of [[-15.81,32.962],[-8.289,37.324]])planter(s,x,.098,z,1.299);
-    rampSign(s,'←  書店',-15.016,2.841,35.569,1.556,half,'#654433');
+
+    for(const z of [33.783,36.29])box(0xfff4cc,-14.623,2.36,z,1.445,.048,.241);
+    planter(s,-8.289,.098,37.324,1.299);
+    rampSign(s,'島嶼書店',-13.618,2.201,35.077,1.634,half,'#654433');
     rampSign(s,'電梯  →',-8.966,2.127,34.594,1.302);
   });
   s.finish();
