@@ -34,7 +34,7 @@ export function pisteView(host,game,account,reduce){
   root.rotation.y=gym.heading+frame.heading;
   root.scale.setScalar(gym.scale);
   const cost=gpu?pair.extra:sceneBytes(root,true).scratch;
-  let stored,zoom=1,w,h,ready=false;
+  let still,stored,zoom=1,w,h,ready=false;
   if(gpu){
     const light=new T.DirectionalLight(0xfff1dd,1.64);
     light.position.set(3.2,5,2.9).applyAxisAngle(new T.Vector3(0,1,0),root.rotation.y);
@@ -50,7 +50,7 @@ export function pisteView(host,game,account,reduce){
       stored?.dispose();
       renderer.shadowMap.autoUpdate=shadow;renderer.setPixelRatio(originalRatio);
       live.background=null;
-    }else renderer.setDynamic([]);
+    }else{still=null;renderer.setDynamic([]);}
     pair.release();disposeBlock(root);
     account(null,false,0,'fence');
   }
@@ -77,9 +77,10 @@ export function pisteView(host,game,account,reduce){
   function paint(){
     pair.frame();
     if(gpu&&stored&&root.parent===live)renderer.render(live,camera);
-    else renderer.render(scene,camera);
+    else renderer.render(scene,camera,null,still);
   }
   function transition(f){
+    still=null;
     if(root.parent!==scene)scene.add(root);
     blend=f*f*(3-2*f);view(f);paint();ready=f===1;
   }
@@ -99,6 +100,16 @@ export function pisteView(host,game,account,reduce){
       renderer.setRenderTarget(stored);
       try{renderer.render(scene,camera);}
       finally{renderer.setRenderTarget(previous);}
+    }else if(renderer.background){
+      // The depth buffer matters at the ends of the piste. Keep both
+      // buffers, in CSS-independent drawing pixels, only while stationary.
+      still=null;
+      root.visible=false;
+      try{
+        renderer.render(scene,camera);
+        still=renderer.background();
+        account(root,true,cost+still.pixels.byteLength+still.depth.byteLength,'fence');
+      }finally{root.visible=true;}
     }
     paint();
   }

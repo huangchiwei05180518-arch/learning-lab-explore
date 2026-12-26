@@ -86,11 +86,19 @@ export function softwareRenderer(canvas, campus, {useCameraNear=false,worldMatri
     }
   }
   let clip=null;
-  function render(scene,camera,planes){
+  // A fixed camera may retain a single local, opaque view between
+  // exchanges. The owner keeps the snapshot and must resample it after
+  // a resize or camera move. Street renders never retain an extra frame.
+  function background(){
+    return {pixels:pixels.slice(),depth:depth.slice(),width,height};
+  }
+  function render(scene,camera,planes,still){
+    if(still&&(still.width!==width||still.height!==height||planes))still=null;
     const near=useCameraNear?camera.near:.085;
     const transform=camera.matrixWorldInverse.clone();
     const fx=camera.projectionMatrix.elements[0]*width/2,fy=camera.projectionMatrix.elements[5]*height/2;
-    depth.fill(0);
+    if(still){depth.set(still.depth);pixels.set(still.pixels);}
+    else depth.fill(0);
     // A pixel's world ray is affine in x/y. Multiplying the plane
     // distance by reciprocal depth gives the same test as WebGL.
     clip=planes?.map(p=>{
@@ -104,14 +112,15 @@ export function softwareRenderer(canvas, campus, {useCameraNear=false,worldMatri
     const waterColor=mix(rgba(77,144,155),rgba(25,61,82),Math.min(1,seawater/10));
     // The ground and sky meet on the horizon even while the visitor looks up or down.
     const horizon=height*.5+Math.tan(camera.rotation.x)*fy;
-    if(!clip)for(let y=0;y<height;y++){
+    if(!clip&&!still)for(let y=0;y<height;y++){
       const t=Math.max(0,Math.min(1,(horizon-y)/height));
       const background=seawater?mix(waterColor,rgba(127,191,192),t*.38)
         :night?rgba(32-14*t,56-18*t,91-24*t)
         :y<horizon?rgba(215-34*t,227-15*t,222+8*t):rgba(171,191,165);
       pixels.fill(background,y*width,(y+1)*width);
     }
-    const meshes=[...batches,...districts,...additional,...pulse,...vehicle,...shuttle].sort((a,b)=>b.opacity-a.opacity);
+    const meshes=still?[...additional]:[...batches,...districts,...additional,...pulse,...vehicle,...shuttle];
+    meshes.sort((a,b)=>b.opacity-a.opacity);
     for(const {mesh,texture,positions,indices,colors,opacity:initialOpacity,transformed:q,onVehicle,onShuttle} of meshes){
       if(!mesh.layers.test(camera.layers))continue;
       const opacity=mesh.material.transparent?mesh.material.opacity:initialOpacity;
@@ -169,7 +178,7 @@ export function softwareRenderer(canvas, campus, {useCameraNear=false,worldMatri
     }
     ctx.putImageData(image,0,0);
   }
-  return {setSize,render,setVehicle(meshes){vehicle=meshes.map(mesh=>({...batch(mesh),onVehicle:true}));},setVehicleZ(z){vehicleZ=z;},setShuttle(meshes){shuttle=meshes.map(mesh=>({...batch(mesh),onShuttle:true}));},setShuttlePose(pose){shuttlePose=pose;},setDynamic(meshes){additional=meshes.map(batch);},setPulse(meshes){pulse=meshes.map(batch);},
+  return {setSize,render,background,setVehicle(meshes){vehicle=meshes.map(mesh=>({...batch(mesh),onVehicle:true}));},setVehicleZ(z){vehicleZ=z;},setShuttle(meshes){shuttle=meshes.map(mesh=>({...batch(mesh),onShuttle:true}));},setShuttlePose(pose){shuttlePose=pose;},setDynamic(meshes){additional=meshes.map(batch);},setPulse(meshes){pulse=meshes.map(batch);},
     setDistricts(meshes){districts=meshes.flatMap(root=>{
       if(!root.isGroup)return [root];
       const children=[];root.traverse(mesh=>{if(mesh.isMesh)children.push(mesh);});

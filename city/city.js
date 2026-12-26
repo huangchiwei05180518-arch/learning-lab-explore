@@ -514,7 +514,7 @@ const sports={
   serve:{entry:$('play-court'),name:'桌球',go:'去打桌球',start:'拿拍對打',gear:'球拍',tag:'data-at-table',
     load:optional(()=>import('./play/rally.min.js?v=2'),'./play/rally.min.js')},
   fence:{entry:$('play-fence'),name:'擊劍',go:'去練擊劍',start:'上劍道',gear:'護具',tag:'data-at-piste',
-    load:optional(()=>import('./play/fence.min.js?v=1'),'./play/fence.min.js')}
+    load:optional(()=>import('./play/fence.min.js?v=2'),'./play/fence.min.js')}
 };
 let closeCourt;
 function syncCourt(s){
