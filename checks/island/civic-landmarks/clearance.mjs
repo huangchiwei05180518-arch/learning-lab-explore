@@ -36,7 +36,7 @@ for(const mesh of pieces){
 }
 console.log(area,triangles.length,'nondegenerate triangles',sceneBytes(model).total,'B including GPU');
 assert.ok(triangles.length);
-if(['clinic','school','library'].includes(area)){
+if(['clinic','school','library','air'].includes(area)){
   // Cross-section edges of all new solids must meet existing collision.
   let samples=0;
   for(const {tri:{a,b,c}} of triangles){
@@ -99,7 +99,8 @@ for(const w of widths.length?widths:[1280,320,390]){
   }
   assert.ok(best>.1 && Number.isFinite(best),where+' clearance '+best);
   console.log(w,names.length,'stops',count,'sweep samples, nearest added solid',best.toFixed(4),where);
-  if(area==='library')for(const tag of ['read','deck']){
+  const extraPaths={library:['read','deck'],air:['boundary']};
+  for(const tag of extraPaths[area]||[]){
     const folder=dir+'/'+tag+'/'+w;
     if(!existsSync(folder+'/walk.json'))continue;
     const extra=read(folder+'/walk.json');

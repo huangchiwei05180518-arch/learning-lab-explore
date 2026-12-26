@@ -12,7 +12,10 @@ ap.add_argument('--areas',nargs='+',default=['clinic','school','library','air','
 ap.add_argument('--width',nargs='+',type=int,default=[1280])
 ap.add_argument('--entry-only',action='store_true')
 ap.add_argument('--no-folio',action='store_true',help='Extra recognition check without the open-book edge of the canopy')
+ap.add_argument('--no-aircraft',action='store_true',help='Also omit the freestanding apron plane and display cabin in the entry picture')
 opt = ap.parse_args()
+if opt.no_aircraft and (opt.areas!=['air'] or not opt.entry_only):
+    ap.error('--no-aircraft requires --areas air --entry-only')
 if opt.no_folio and opt.areas!=['library']:
     ap.error('--no-folio requires --areas library')
 sys.path.insert(0,str(opt.tree.resolve()/'checks/island'))
@@ -71,11 +74,38 @@ class QuietNook:
             page.route('**/city/architecture/civic-landmarks/library.js*',without_folio)
         return page
 
+class QuietHall:
+    """The terminal has two raised icon panels made of solid geometry."""
+    def __init__(self,b):
+        self.browser=b
+        self.panels=False
+        self.no_plane=False
+    def new_page(self,**options):
+        p=self.browser.new_page(**options)
+        def hide_panels(route):
+            src=(opt.tree/'city/architecture/air-interior.js').read_text()
+            panel='s.group((l+r)/2,3.462,68.878,pi,()=>{'
+            assert src.count(panel)==1
+            self.panels=True
+            route.fulfill(content_type='application/javascript',body=src.replace(panel,panel+'return;'))
+        p.route('**/city/architecture/air-interior.js*',hide_panels)
+        if opt.no_aircraft:
+            def without_displays(route):
+                src=(opt.tree/'city/architecture/terminal.js').read_text()
+                for key,value in [('[concourse,cabin]','[concourse]'),('list.push(displayAircraft().root);','')]:
+                    assert src.count(key)==1
+                    src=src.replace(key,value)
+                self.no_plane=True
+                route.fulfill(content_type='application/javascript',body=src)
+            p.route('**/city/architecture/terminal.js*',without_displays)
+        return p
+
 def pictures(b,url,w,area):
     dest = opt.out/area/str(w)
     dest.mkdir(exist_ok=True,parents=True)
     errors=[]
     if area=='library':b=QuietNook(b)
+    if area=='air':b=QuietHall(b)
     p=new_page(b,url,w,errors,2 if w<600 else 1,NO_TYPE,height={1280:900,320:568,390:844}[w])
     p.set_default_timeout(125000)
     press(p,'.island-tools [data-display]')
@@ -104,6 +134,10 @@ def pictures(b,url,w,area):
             info['nookBoardsMasked']=True
             assert b.folio_removed==opt.no_folio
             info['folioRemoved']=b.folio_removed
+        if area=='air':
+            if n>=3:assert b.panels
+            assert b.no_plane==opt.no_aircraft
+            info.update(airPanelsFiltered=b.panels,noAircraftDisplays=b.no_plane)
         # visibility keeps the public fullscreen dimensions unchanged.
         style=p.add_style_tag(content='body *{visibility:hidden!important} #world{visibility:visible!important;outline:none!important}')
         settle(p)
