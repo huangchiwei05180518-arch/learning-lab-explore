@@ -224,29 +224,107 @@ export function readingRoof(s,near=true){
   if(near)box(cedar,0,3.432,2.577,.161,.121,7.247,-.033);
 }
 
+// A fan of timber ribs turns into acoustic baffles over the stacks.
+// The root on the right stays outside the sweep of the window shades.
 function galleryHead(s,near){
-  const {box,tube}=s;
-  // Two cantilevers carry the door soffit. The motorised louvers and
-  // the exterior reading area are separate and remain user-operated.
-  for(const x of [-4.869,-2.484]){
-    box(ink,x,2.777,-.564,.091,.118,1.114);
-    tube(0x80482f,[x,2.258,-.13],[x,2.797,-.925],.064,.064,6);
-    const y=readingCeiling(x,-.981);
-    box(cedar,x,(2.75+y)*.5,-.981,.132,y-2.72,.14);
-    if(near)for(const a of [-1,1]){
-      const u=x+a*.736;
-      tube(oak,[x,3.321,-.983],[u,readingCeiling(u,-.983),-.983],.065,.083,6);
+  const {box,tube,face}=s;
+  const centre=-3.68,steps=near?24:12,amber=0xe69549;
+  function arch(i,t,layer=0){
+    const a=Math.PI*i/steps,c=-Math.cos(a),m=Math.sin(a);
+    const width=1.785+.348*t+.152*layer;
+    const x=centre+width*c;
+    const y=1.745+(2.037+.269*t+.148*layer)*m;
+    const z=-.073-.541*(.5+.5*c)-(.746+.434*t)*m*m;
+    return [x,y,z];
+  }
+  const rings=near?6:2;
+  for(let i=0;i<steps;i++){
+    const a=arch(i,0),b=arch(i+1,0),c=arch(i+1,1),d=arch(i,1);
+    const e=arch(i,1,1),g=arch(i+1,1,1);
+    face(cedar,a,b,c,d);face(cedar,d,c,b,a);
+    face(amber,d,c,g,e);face(amber,e,g,c,d);
+    if(near)for(let j=0;j<rings;j++){
+      const k=j/(rings-1),p=arch(i,k),q=arch(i+1,k);
+      tube(j%2?oak:0xc4783e,p,q,.061,.061,7);
+    }
+    if(near&&i%2===0){
+      tube(cedar,a,d,.041,.041,6);
+      const [x,y,z]=e;
+      if(y>3.38)tube(cedar,e,[x,readingCeiling(x,z),z+.168],.051,.051,6);
     }
   }
-  box(ink,-3.678,2.733,-.558,3.051,.131,1.101);
-  box(0xffdfa6,-3.678,2.665,-1.094,3.086,.057,.091);
-  if(near)for(let i=0;i<9;i++)box(oak,-4.973+i*.323,2.657,-.567,.174,.069,.936);
-  s.lit(()=>box(0xffd187,-3.68,2.633,-1.094,3.087,.035,.092));
+  for(const side of [-1,1]){
+    const x=centre+side*1.941,z=side>0?-.613:-.074;
+    box(cedar,x,.896,z,.524,1.733,.149);
+    box(teal,x,.209,z,.57,.353,.168);
+    if(near)for(let j=-2;j<=2;j++)
+      box(oak,x+j*.093,1.051,z-.073,.056,1.327,.024);
+    box(ink,centre+side*1.188,2.777,-.564,.091,.118,1.114);
+  }
+  box(ink,centre,2.733,-.558,2.617,.126,1.113);
+  box(0xffdfa6,centre,2.663,-1.098,2.649,.053,.091);
+  if(near){
+    for(let i=0;i<10;i++)box(oak,centre+(i-4.5)*.259,2.655,-.562,.143,.071,.939);
+    s.part({roofPanel:true},()=>{
+      for(let i=0;i<9;i++){
+        const z=.441+i*.573;
+        function point(k){
+          const r=k/10,x=centre-1.994+4.375*r;
+          return [x,readingCeiling(x,z)-.144-.816*(2*r-1)**2,z];
+        }
+        for(let j=0;j<10;j++){
+          const p=point(j),q=point(j+1);
+          tube(i%2?0xc67a40:oak,p,q,.066,.066,6);
+          if(j===2||j===7)box(teal,p[0],(p[1]+readingCeiling(p[0],z))/2,z,
+            .044,readingCeiling(p[0],z)-p[1],.044);
+        }
+      }
+    });
+  }
+  s.lit(()=>box(0xffd187,centre,2.628,-1.094,2.639,.035,.092));
+}
+
+// A separate white lattice sits beyond the glass and the full sweep
+// of the working sunshades. The hexagons have open centres at eye level.
+function readingScreen(s,near){
+  const {box,face}=s;
+  const ivory=0xfdf5df,sea=0x34777b,pale=0x91c2b9;
+  function screen(start,end,count,z,base,peak){
+    const span=(end-start)/count,half=span*.5;
+    const high=peak-.487,low=base+.464;
+    for(let i=0;i<count;i++){
+      const x=start+span*(i+.5),l=x-half,r=x+half;
+      const bars=[[l,low],[x,base],[r,low],[r,high],[x,peak],[l,high],[l,low]];
+      for(let j=0;j<6;j++){
+        if(j===5&&i)continue;
+        const [a,b]=bars[j],[u,v]=bars[j+1];
+        const len=Math.hypot(u-a,v-b),thick=j===2?.092:.115;
+        if(near)box(ivory,(a+u)/2,(b+v)/2,z,len+.041,thick,.124,0,0,Math.atan2(v-b,u-a));
+        else{
+          const dx=(b-v)*thick/(2*len),dy=(u-a)*thick/(2*len);
+          const quad=[[a-dx,b-dy,z],[u-dx,v-dy,z],[u+dx,v+dy,z],[a+dx,b+dy,z]];
+          face(ivory,...(z<0?quad.reverse():quad));
+        }
+      }
+      if(i)for(const [y,h] of [[base,low],[peak,high]]){
+        const p=[l-half,y,z],q=[l,h,z],r=[x,y,z];
+        const c=(i%2===0)===(y===base)?sea:pale;
+        face(c,p,q,r);face(c,r,q,p);
+        if(near)box(ivory,l,(y+h)/2,z+.012,.053,Math.abs(h-y),.143);
+      }
+    }
+    for(const y of [base,peak])box(ivory,(start+end)/2,y,z,end-start+.082,.094,.142);
+  }
+  screen(-1.298,5.933,5,-.591,.359,3.157);
+  for(const d of [-1,1]){
+    s.group(d*6.479,0,2.866,d*Math.PI/2,()=>screen(-2.713,2.713,4,0,.662,3.556));
+  }
 }
 
 export function readingArch(s,near=true){
   const {box,tube,glassFace,face}=s;
   galleryHead(s,near);
+  readingScreen(s,near);
   const pane=near?glassFace:face, tint=near?0x83cdcf:0x477880;
   // Daylight slot above the original lintel and a continuous view out
   // through the louver bank. No additional surface crosses the shutters.
