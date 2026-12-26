@@ -45,6 +45,21 @@ export function drillRoute(site,guide){
   stop(finalLabel,'從窗邊沿著淺色走道回到訓練塔。',-x,-end+1.537,0,.059);
   stop('走過小橋回訓練塔','轉過樓梯口，沿牆往備勤室走。',-x,29.734,Math.PI,.019);
   const index=guide.stops.findIndex(s=>s[0]==='走上訓練塔')+1;
-  return site.route({...guide,observations,near:p=>guide.near(p)||p.elevation===h&&underHall(e,p.x,p.z),
+  // Keep an active visit intact. A free walk or page restore on the upper
+  // deck should continue to the next case instead of restarting at dispatch.
+  function freeStep(place,current){
+    if(current||place.elevation!==h)return current;
+    const p=site.locate(place);
+    if(!drillWalk(e,p.x,p.z))return current;
+    const exit=stops.length-1;
+    if(Math.cos(p.yaw)<-.6)return index+exit;
+    for(let i=0;i<exit;i++){
+      const [,u,v]=stops[i];
+      if(Math.hypot(p.x-u,p.z-v)<.24)return index+i+1;
+      if(p.z>=v-.09)return index+i;
+    }
+    return index+exit;
+  }
+  return site.route({...guide,observations,freeStep,near:p=>guide.near(p)||p.elevation===h&&underHall(e,p.x,p.z),
     via:[...guide.via,...via],stops:[...guide.stops.slice(0,index),...stops,...guide.stops.slice(index)]});
 }
