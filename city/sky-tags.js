@@ -51,20 +51,21 @@ const collision=([l,t,r,b],zones)=>zones.some(([a,c,d,e])=>l<d&&r>a&&b>c&&t<e);
 
 // A close sign can extend past the viewport. Reserve its projected
 // outline even while the nearest landmark is on the other side of a wall.
-const workshopBoards=[gridHall,waferLab].flatMap(site=>
-  teachingSigns(site).map(([x,y,z,width,height])=>{
-    const corners=[];
+const workshopBoards=sites.filter(({site})=>site===gridHall||site===waferLab).flatMap(focus=>
+  teachingSigns(focus.site).map(([x,y,z,width,height])=>{
+    const {site}=focus,corners=[];
     for(const dx of [-width/2,width/2]){
       const [a,b]=site.world(x+dx,z);
       corners.push([a,y-height/2,b],[a,y+height/2,b]);
     }
-    return {centre:site.world(x,z),corners};
+    return {centre:site.world(x,z),corners,focus};
   }));
 function workshopFace(eye){
   let closest,limit=3.6**2;
-  for(const {centre:[x,z],corners} of workshopBoards){
+  for(const board of workshopBoards){
+    const [x,z]=board.centre;
     const r=(x-eye.x)**2+(z-eye.z)**2;
-    if(r<limit){limit=r;closest=corners;}
+    if(r<limit){limit=r;closest=board;}
   }
   return closest;
 }
@@ -153,7 +154,7 @@ function vicinity(viewer,refresh){
   function hide(){
     if(!map.hidden){map.hidden=true;if(expanded)toggle(false);}
   }
-  function show(p,focus,w,h,used,gate){
+  function show(p,focus,w,h,used,gate,workshop){
     if(!focus)return hide();
     if(map.hidden)map.hidden=false;
     const short=h<416;
@@ -173,9 +174,9 @@ function vicinity(viewer,refresh){
     map.toggleAttribute('data-platform',!!platform);
     // Preserve the station layout. At a workshop also keep the open
     // map below the title if it fits above the directional pad.
-    const openWorkshop=expanded&&gate&&!gateFaces.has(focus.id);
-    const room=h-bh-(openWorkshop?100:116);
-    const move=gate&&(!expanded||(openWorkshop&&gate[3]+3<=room))&&
+    const openWorkshop=expanded&&workshop&&gate;
+    const room=h-(openWorkshop?map.offsetHeight||bh:bh)-116;
+    const move=gate&&(!expanded||openWorkshop)&&
       collision(gate,[[w-bw-20,100,w,100+bh+23]]);
     const top=move?Math.round(Math.max(100,Math.min(gate[3]+3,room))):platform?h*.5-25:100;
     const offset=move?top+'px':'';
@@ -269,7 +270,22 @@ export function createSkyTags(viewer,refresh){
     name.textContent=d.name;tag.append(name);tag.hidden=true;host.append(tag);
     tags.set(d,tag);
   }
+  // A turn cue is pinned to the screen edge. Slide only that cue, never
+  // a marker pointing at an object. Clear the translation on leaving.
+  let shifted;
+  function shiftCue(lead,dy=0){
+    if(shifted&&(!dy||lead!==shifted)){
+      shifted.style.translate='';
+      shifted=null;
+    }
+    if(dy){
+      shifted=lead;
+      const value='0 '+dy+'px';
+      if(lead.style.translate!==value)lead.style.translate=value;
+    }
+  }
   function hide(){
+    shiftCue();
     if(!host.hidden)host.hidden=true;
     inset.hide();
   }
@@ -300,22 +316,31 @@ export function createSkyTags(viewer,refresh){
     const clear=possible.filter(item=>!screened(eye,item.d,near));
     const limit=narrow?4:7,keep=new Set();
     const used=[[0,0,w,big?111:narrow?99:109],[0,h-65,w,h]];
-    const lead=viewer.querySelector('.trail-pin:not([hidden])');
-    if(lead){
-      const {offsetLeft:x,offsetTop:y}=lead;
-      used.push([x-67,y-40,x+67,y+14]);
-    }
     if(host.hidden!==hideLabels)host.hidden=hideLabels;
     const entrance=arrivalFocus(place);
-    const face=(entrance&&gateFaces.get(entrance.id))||(narrow&&!place.flying&&workshopFace(eye));
-    const gate=gateRect(face,project,w,h);
+    const station=entrance&&gateFaces.get(entrance.id);
+    const workshop=!station&&narrow&&!place.flying&&workshopFace(eye);
+    const gate=gateRect(station||workshop?.corners,project,w,h);
+    const lead=viewer.querySelector('.trail-pin:not([hidden])');
+    let dy=0;
+    if(lead){
+      const {offsetLeft:x,offsetTop:y}=lead;
+      if(workshop&&gate&&lead.hasAttribute('data-edge')&&collision([x-67,y-32,x+67,y],[gate])){
+        const below=Math.ceil(gate[3]+34);
+        const above=Math.floor(gate[1]-2);
+        if(below<h-176)dy=below-y;
+        else if(above>used[0][3]+32)dy=above-y;
+      }
+      used.push([x-67,y+dy-40,x+67,y+dy+14]);
+    }
+    shiftCue(lead,dy);
     if(gate)used.push(gate);
     if(aim){
       inset.hide();
       used.push([0,h-173,narrow?w-96:333,h]);
     }else{
-      const focus=entrance||(clear[0]?.distance<45?clear[0].d:closest);
-      inset.show(place,focus,w,h,used,gate);
+      const focus=(gate&&workshop?.focus)||entrance||(clear[0]?.distance<45?clear[0].d:closest);
+      inset.show(place,focus,w,h,used,gate,!!workshop);
     }
     // Hiding the floating labels must not disable the navigation inset.
     if(hideLabels)return;

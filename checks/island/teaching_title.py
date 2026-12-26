@@ -41,7 +41,7 @@ WATCH="""async()=>{
     const blocked=shown?panels.filter(el=>el!==map&&hits(box(el),where)).map(name):[];
     const clickable=shown&&map.contains(document.elementFromPoint((where[0]+where[2])/2,(where[1]+where[3])/2));
     return {which,title,covered,inside:x0>=left&&x1<=right&&y0>=top&&y1<=bottom,
-      map:shown?where:null,blocked,clickable,expanded:map.getAttribute('aria-expanded')};
+      map:shown?where:null,focus:map.dataset.id,blocked,clickable,expanded:map.getAttribute('aria-expanded')};
   };
 }"""
 
@@ -57,6 +57,7 @@ def check(v):
         print(v.w,hall,which,row,flush=True)
         assert row['inside'] and not row['covered'] and not row['blocked']
         if row['map']:
+            if v.w==320:assert row['focus']==hall+'-hall'
             assert row['clickable'] and row['map'][3]-row['map'][1]>=44
         return row
     def toggle(which):
@@ -90,4 +91,5 @@ def check(v):
     assert not pose(p)['flying'] and not start['flying']
     visible_controls(p)
     done(v)
+    assert not p.locator('.trail-pin').evaluate_all('els=>els.some(e=>e.style.translate)')
 if __name__=='__main__':test_visit(check)
