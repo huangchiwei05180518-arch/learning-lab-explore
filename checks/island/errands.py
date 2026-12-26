@@ -17,7 +17,7 @@ def check(v):
           const view=el.closest('dialog,.port-bench,.station-card');
           const details=view.querySelector('.pp-ticket');
           const open=[...view.querySelectorAll('.pp-go,.kse-run,.kse-verdict,.kse-errand')].filter(e=>e.getClientRects().length);
-          const visible=details?[details.querySelector('.pp-go')]:open.filter(e=>!e.matches('.kse-errand:not([data-ready])'));
+          const visible=details?[details.querySelector('.pp-go')]:open;
           const bad=open.filter(e=>{const r=e.getBoundingClientRect();return r.left<0||r.right>innerWidth+1||e.scrollWidth>e.clientWidth+1||
             (e.tagName==='BUTTON'&&(r.height<43.9||r.width<43.9))}).map(e=>e.innerText);
           const crop=visible.filter(e=>{const r=e.getBoundingClientRect(),c=e.closest('.pp-list,.kse-scroll')?.getBoundingClientRect();

@@ -169,7 +169,7 @@ export function bench(root,{id,name,defaults,question,picks,run,read,change,comp
       ticket.toggleAttribute('data-ready',order.rest);
       ticket.textContent=order.rest?'✓ 委託達成　去歇腳 ›':
         (order.note||'委託')+' · '+order.job.aim+' ›';
-      if(order.rest)scroller.scrollTop=0;
+      if(order.reading)scroller.scrollTop=0;
     });
   }
   // Linked height is set by the launch desk. Do not accidentally offer a
