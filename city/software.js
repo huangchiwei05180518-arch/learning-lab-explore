@@ -86,11 +86,11 @@ export function softwareRenderer(canvas, campus, {useCameraNear=false,worldMatri
     }
   }
   let clip=null;
-  function render(scene,camera,planes){
+  function render(scene,camera,planes,keepDepth=false){
     const near=useCameraNear?camera.near:.085;
     const transform=camera.matrixWorldInverse.clone();
     const fx=camera.projectionMatrix.elements[0]*width/2,fy=camera.projectionMatrix.elements[5]*height/2;
-    depth.fill(0);
+    if(!keepDepth)depth.fill(0);
     // A pixel's world ray is affine in x/y. Multiplying the plane
     // distance by reciprocal depth gives the same test as WebGL.
     clip=planes?.map(p=>{
