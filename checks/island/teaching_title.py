@@ -48,6 +48,16 @@ WATCH="""async()=>{
 def check(v):
     p=v.page
     hall=os.environ.get('HALL','wafer')
+    # The lesson deliberately replaces the inset at the power station.
+    # A second, isolated visitor who finished the route exercises the map.
+    returning=os.environ.get('RETURNING')=='1'
+    v.data['returning']=returning
+    if returning:
+        p.evaluate("""async()=>{
+          const {actions}=await import('./city/first-route.js?v=island-streets-1');
+          const {complete}=await import('./city/learning-record.js');
+          Object.values(actions).forEach(id=>complete(id));
+        }""")
     p.evaluate(WATCH)
     start=gate(v,hall+'-hall')
     rows=v.data['plates']=[]
@@ -76,7 +86,9 @@ def check(v):
         capture(v,which+'-closed')
         assert examine(which)['expanded']=='false'
     toggle('street')
-    if v.w==320:assert rows[0]['map']
+    if v.w==320 and (hall=='wafer' or returning):assert rows[0]['map']
+    if hall=='power' and not returning:
+        assert not rows[0]['map'] and p.locator('#viewer>.lesson-trail').is_visible()
     stops=10 if hall=='power' else 12
     for i in range(stops):
         old=p.locator(GUIDE).inner_text()
@@ -87,6 +99,7 @@ def check(v):
         }""",arg=old,timeout=210000)
         assert p.locator(GUIDE).inner_text()!='靠近走道再試'
     capture(v,'02-wing')
+    if returning:assert p.locator('#nearby-map').is_visible()
     toggle('wing')
     assert not pose(p)['flying'] and not start['flying']
     visible_controls(p)
