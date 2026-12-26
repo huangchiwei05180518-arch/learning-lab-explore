@@ -280,3 +280,11 @@
 | [Jewel Changi Airport · Rain Vortex](https://www.jewelchangiairport.com/en/attractions/rain-vortex.html) 和 [Forest Valley](https://www.jewelchangiairport.com/en/attractions/forest-valley.html) | 讓人從不同方向看同一股落水與綠植。水流沿天井內緣下收，種植臺從大廳一側延伸到上方。 |
 
 島上保留既有單層報到、安檢、登機及抵達的操作配置，將天井移至座位旁，留出正中通道及看向停機坪的開口。尺寸、動線和靜態水紋為島內設計，未模擬真實機場的水量、氣流或作業流程。
+
+## 39b　航空交通區 · plane、cabin
+
+| 來源 | 島內借用的特徵 |
+|---|---|
+| [Airbus · A350 Family](https://www.airbus.com/en/products-services/commercial-aircraft/passenger-aircraft/a350-family) | 長後掠翼與上彎翼尖、分片操縱面、包覆式深色風擋、雙側翼下發動機和寬敞明亮的艙頂。 |
+
+重畫為知識島嶼民航機。機翼由根到尖改變弦長、厚度和高度，固定在展示角度。機身比例、日輪尾塗裝與輪組為島內設計。可走客艙單獨放大成單走道教學剖面，沿用原座位、行李操作和兩端出口。兩側舷窗從內襯貫通外殼，可直接看到島上航站與綠籬。
