@@ -1,3 +1,4 @@
+import {rearWallRuns} from './annex-plan.js';
 // A single repeat at the joint between shops, plus the eight-way inlay
 // at the crossing. Reuse the floor atlas regardless of the street length.
 import {mall} from './sites.js';
@@ -121,35 +122,38 @@ export function arcadeOrders(s){
   shopArch(s,-12,32.204,1.23,1.962,.373);
   // A wall-mounted arcade on the north side. The cornice follows both
   // wings. Keep lamps to the side to expose the length of the vault.
-  for(let i=0;i<7;i++){
-    const w=2.397,x=-4.364+w*i;
-    box(0xd6b692,x,4.112,29.932,w,3.426,.059);
-    box(0xe9d6b7,x,1.339,29.919,w,2.32,.019);
-    // Marble dados sit flush with the pedestrian limit along this wall.
-    box(0xb47d58,x,.799,29.931,w-.139,.715,.013);
-    for(const dx of [-.503,.503]){
-      box(0x396562,x+dx,.797,29.942,.963,.571,.012);
-      box(0xebb775,x+dx,.797,29.954,.274,.274,.013,0,0,pi/4);
-      box(0x975036,x+dx,.797,29.962,.184,.184,.013,0,0,pi/4);
+  for(const [left,r] of rearWallRuns){
+    const l=Math.max(left,-5.562),count=Math.round((r-l)/2.397);
+    for(let i=0;i<count;i++){
+      const w=(r-l)/count,x=l+w*(i+.5);
+      box(0xd6b692,x,4.112,29.932,w,3.426,.059);
+      box(0xe9d6b7,x,1.339,29.919,w,2.32,.019);
+      // Marble dados sit flush with the pedestrian limit along this wall.
+      box(0xb47d58,x,.799,29.931,w-.139,.715,.013);
+      for(const dx of [-.503,.503]){
+        box(0x396562,x+dx,.797,29.942,.963,.571,.012);
+        box(0xebb775,x+dx,.797,29.954,.274,.274,.013,0,0,pi/4);
+        box(0x975036,x+dx,.797,29.962,.184,.184,.013,0,0,pi/4);
+      }
+      box(bronze,x,1.191,29.944,w,.035,.033);
+      for(const h of [.352,2.511,2.782,5.704]){
+        box(h<2?green:cream,x,h,h<2?29.923:29.978,w,.154,.157);
+        box(honey,x,h+.093,h<2?29.964:30.032,w,.054,.102);
+      }
+      const u=x-w/2+.025;
+      box(cream,u,2.973,29.926,.163,5.631,.115);
+      box(bronze,u,2.973,29.984,.046,5.344,.027);
+      box(cream,u,4.453,30.074,.29,.147,.227);
+      arch(s,x,30.067,w/2-.084,4.473,.991,cream,.138);
+      box(green,x,3.83,29.982,1.443,1.774,.056);
+      for(const dx of [-1,1])box(0x67928b,x+dx*.336,3.863,30.014,.589,1.523,.037);
+      box(green,x,4.072,30.038,1.309,.042,.033);
+      box(green,u,2.219,30.073,.119,.105,.326);
+      box(glow,u,2.029,30.15,.133,.242,.139);
+      for(const h of [1.891,2.168])box(bronze,u,h,30.15,.181,.069,.179);
+      s.lit(()=>box(glow,u,2.028,30.15,.139,.243,.154));
+      s.pool(0xe4ae64,u,2.05,30.013,.814,1.218,true);
     }
-    box(bronze,x,1.191,29.944,w,.035,.033);
-    for(const h of [.352,2.511,2.782,5.704]){
-      box(h<2?green:cream,x,h,h<2?29.923:29.978,w,.154,.157);
-      box(honey,x,h+.093,h<2?29.964:30.032,w,.054,.102);
-    }
-    const u=x-w/2+.025;
-    box(cream,u,2.973,29.926,.163,5.631,.115);
-    box(bronze,u,2.973,29.984,.046,5.344,.027);
-    box(cream,u,4.453,30.074,.29,.147,.227);
-    arch(s,x,30.067,w/2-.084,4.473,.991,cream,.138);
-    box(green,x,3.83,29.982,1.443,1.774,.056);
-    for(const dx of [-1,1])box(0x67928b,x+dx*.336,3.863,30.014,.589,1.523,.037);
-    box(green,x,4.072,30.038,1.309,.042,.033);
-    box(green,u,2.219,30.073,.119,.105,.326);
-    box(glow,u,2.029,30.15,.133,.242,.139);
-    for(const h of [1.891,2.168])box(bronze,u,h,30.15,.181,.069,.179);
-    s.lit(()=>box(glow,u,2.028,30.15,.139,.243,.154));
-    s.pool(0xe4ae64,u,2.05,30.013,.814,1.218,true);
   }
   // A clock is visible down the whole east arm. It shares the rib
   // palette and marks the turning point above the clothing entrance.

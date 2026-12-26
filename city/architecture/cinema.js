@@ -89,7 +89,7 @@ function concessions(s){
 }
 export function lobby(list){
   const s=studio(list,0,0,0,48),{box,soft,sign}=s;
-  mallFloor(s,'lobby',[-5.566,1.566,32.442,37.404],.102,'#ad8175','#94665c',[[.38,34.918,1.4,2.449],[-3.917,34.824,1.67,2.784]],.767);
+  mallFloor(list,'lobby',[-5.566,1.566,32.442,37.404],.102,'#ad8175','#94665c',[[.38,34.918,1.4,2.449],[-3.917,34.824,1.67,2.784]],.767);
   // Pack both tall posters next to the floor before the short labels.
   // The first atlas row uses 349 + 174 + 174 + 325 = 1022 of 1024 px.
   for(let i=0;i<2;i++){
@@ -193,10 +193,6 @@ function auditorium(s){
   }
   soft(0x110e1b,-.571,4.135,32.772,3.829,2.294,.107,.083);
   soft(0x242539,-.571,4.135,32.835,3.641,2.025,.056,.022);
-  part({channel:'projector',active:true,surface:true},()=>{
-    s.art('screen',-.571,4.135,32.872,3.609,2.021,0,512,288,(ctx,w,h)=>seascape(ctx,w,h,false),0x9bdac9);
-    box(0xedbd8e,-.571,3.056,32.839,3.577,.026,.039);
-  });
   part({channel:'projector',active:false},()=>sign('放映待機',-.571,4.123,32.872,1.681,.417,0,'#232438','#a9b8c4'));
   slab(s,0x5a2838,auditoriumSeats,2.589,.097);
   for(let j=0;j<2;j++){
@@ -240,6 +236,12 @@ function auditorium(s){
 }
 export function filmHall(list){
   const s=studio(list,0,0,0,48);
+  const screen=studio(list);
+  screen.part({channel:'projector',active:true,surface:true},()=>{
+    screen.art('screen',-.571,4.135,32.872,3.609,2.021,0,512,288,(ctx,w,h)=>seascape(ctx,w,h,false),0x9bdac9);
+    screen.box(0xedbd8e,-.571,3.056,32.839,3.577,.026,.039);
+  });
+  screen.finish();
   auditorium(s);booth(s);
   s.finish();
   const geometry=new T.BufferGeometry();

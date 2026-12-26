@@ -1,3 +1,4 @@
+import {northSolids,rearWallRuns,fashionWing} from './architecture/annex-plan.js';
 import {natureShelf,natureTable} from './architecture/book-plan.js';
 import {mall} from './architecture/sites.js';
 import {liftWalls,contains as inRect} from './architecture/mall-plan.js';
@@ -29,7 +30,7 @@ export const mallRoomWalls=room=>{
  ];
 };
 export const mallPassageWalls=[
- box(passage[0],passage[1],passage[2],passage[2]+wallThickness),
+ ...rearWallRuns.map(([l,r])=>box(l,r,passage[2],passage[2]+wallThickness)),
  box(passage[0],passage[0]+wallThickness,passage[2],passage[3]),
  box(passage[1]-wallThickness,passage[1],passage[2],passage[3]),
  // The side arcades now open onto the same passage.
@@ -39,9 +40,10 @@ export const mallProps={
  'cinema':[till],
  'clothing-shop':[[5.10,6.62,33.43,36.03],[9.35,10.88,33.43,36.03],sewingBench]
 };
-const solids=[...mallPassageWalls,...mallRooms.flatMap(mallRoomWalls),...Object.values(mallProps).flat()];
+const solids=[...northSolids,...mallPassageWalls,...mallRooms.flatMap(mallRoomWalls),...Object.values(mallProps).flat()];
 export const mallRoomAt=(x,z)=>roomInPlan(...mall.local(x,z));
 function roomInPlan(x,z){
+ if(inRect(x,z,fashionWing))return 'clothing-shop';
  if(inRect(x,z,passage) && z<rearDoorZ)return 'mall-passage';
  for(const room of mallRooms){
   if(inRect(x,z,[room.left,room.right,rearDoorZ,room.front]))return room.id;

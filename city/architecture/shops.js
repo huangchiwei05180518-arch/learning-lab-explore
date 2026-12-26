@@ -53,7 +53,7 @@ function compass(s){
 export function atrium(list){
   const s=studio(list,0,0,0,48),{box,soft,ring,tube,sign,oval}=s;
   box(0xb0a78d,-12,.04,35.173,8.694,.104,5.439);
-  mallFloor(s,'atrium',[-16.179,-7.797,32.431,37.907],.106,'#e3d8c0','#cdc0ac',[
+  mallFloor(list,'atrium',[-16.179,-7.797,32.431,37.907],.106,'#e3d8c0','#cdc0ac',[
     [-14.51,33.98,1.33,.915],[-9.608,35.221,1.249,.835],[-14.59,36.928,1.336,.764],[-16.02,36.047,.626,1.926]
   ]);
   compass(s);
@@ -144,7 +144,7 @@ function sewing(s){
 export function clothing(list){
   const s=studio(list,0,0,0,48),{box,soft,tube,group,ring}=s;
   box(0xc4976e,8,.051,34.788,6.535,.087,4.701);
-  mallFloor(s,'cloth',[4.812,11.181,32.432,37.033],.102,'#d3ab83','#bf9771',[[5.88,34.665,1.18,1.89],[10.039,34.648,1.24,1.74]],.717);
+  mallFloor(list,'cloth',[4.812,11.181,32.432,37.033],.102,'#d3ab83','#bf9771',[[5.88,34.665,1.18,1.89],[10.039,34.648,1.24,1.74]],.717);
   box(0xffedcf,8,3.458,34.774,6.72,.129,4.733);
   for(const a of [-1,1]){
     const x=8+a*2.077;

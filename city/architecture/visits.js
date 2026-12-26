@@ -1,3 +1,4 @@
+import {fashionWing,boutiques} from './annex-plan.js';
 import {turnout,reception,cleanup,refill,alarms,rescue,bookDesk,till,cafe,sewingBench} from './fixtures.js';
 import {fire,mall as arcade,busLine,stationSite,shopTransfer,metroLine,school,library,gym,skyDeck,spaceCentre} from './sites.js';
 import {contains} from './mall-plan.js';
@@ -92,6 +93,21 @@ export const walks=[
     stops:[['走進中庭',...arcade.views.atrium],['看書店結帳',...bookDesk.views[0]],
       ['找電梯',-12.479,33.91,-1.443,.073],['走進電梯',-8.958,33.635,half,-.082],
       ['回到中庭',...arcade.views.atriumReturn]]
+  },
+  {
+    id:'fashion-street',start:[...arcade.world(3.2,29.12),0],
+    near:({x,z,elevation})=>!elevation&&contains(x,z,fashionWing),
+    via:[[3.2,31.08],[3.2,29.27],...boutiques.map(b=>[3.2,b.z]),[3.2,24.64]],
+    observations:new Map([
+      ['看運動外套','看衣袖和鬆緊腰帶的配色。'],
+      ['看禮服裙襬','下襬的褶線和菱形櫥窗有什麼不同？'],
+      ['看棉麻衫','比較短袖襯衫的翻領和直筒長褲。'],
+      ['回到拼花中庭','八角星的正上方是玻璃穹頂。']
+    ]),
+    stops:[['看運動外套',3.044,boutiques[1].z,half,-.186],
+      ['看禮服裙襬',3.34,boutiques[2].z,-half,-.167],
+      ['看棉麻衫',3.044,boutiques[0].z,half,-.184],
+      ['回到拼花中庭',3.174,31.087,Math.PI,.273]]
   },
   {
     id:'clothing-shop',

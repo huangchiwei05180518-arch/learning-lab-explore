@@ -1,3 +1,4 @@
+import {streetWings,northOpenings,wingRoof} from './annex-plan.js';
 import {deckElevation} from '../sky-frame.js';
 // Spatial parameters for the island renderer, independent of the learning
 // catalogue. Each plan retains its original drawing coordinates. To move the
@@ -94,7 +95,8 @@ export function defineSite({id,origin,position,heading=0,scale=1,parent,...plan}
   }
   function roof(x,z){
     if(plan.trees){const top=treeAt(x,z,true);if(top)return Math.max(top,within(x,z,plan.eaves,.26)?plan.roof:0);}
-    if(!within(x,z,plan.eaves||plan.footprint,.26))return 0;
+    if(!within(x,z,plan.eaves||plan.footprint,.26))
+      return plan.wingRoof?.find(bounds=>within(x,z,bounds))?.[4]??0;
     if(shifted)[x,z]=local(x,z);
     return plan.roofs.find(([l,r,n,f])=>x>=l&&x<r&&z>=n&&z<f)?.[4]??plan.roof;
   }
@@ -157,9 +159,10 @@ export const fire=defineSite({
 });
 export const mall=defineSite({
   id:'mall',parent:frontage,origin:[-2,34.5],position:[-2,34.5],heading:0,scale:1,
+  zones:[[-16.4,11.3,29.7,38.12],...streetWings],wingRoof,
   footprint:[-16.4,11.3,29.7,38.12],approach:[-16.4,11.3,29.7,42.18],
   enclosure:[-16.29,11.17,29.856,37.166],front:37.1,
-  openings:[[-16.4,0,36.97,11.4,2.49,38.069],[-16.4,2.6,37.875,-7.71,5.6,38.141]],
+  openings:[...northOpenings,[-16.4,0,36.97,11.4,2.49,38.069],[-16.4,2.6,37.875,-7.71,5.6,38.141]],
   eaves:[-17.062,11.583,29.283,39.661],roof:8.13,
   vaults:[[-7.52,-5.824,1.248],[1.919,4.484,1.596]],
   well,crossing,roofs:[cap(crossing,2.23,crossing.tip+.27),cap(well,1.115,well.tip+.189),cap(well,well.rim+.44,well.crown+.288),

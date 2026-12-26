@@ -1,3 +1,4 @@
+import {northPassages,streetWings,rearWallRuns,rear} from './annex-plan.js';
 // Visible from the opposite pavement. The low and full models use the
 // same roof profiles in plot coordinates. Displays reuse coloured geometry
 // without sign textures. Exterior daylight is baked by the shared studio.
@@ -1016,6 +1017,38 @@ export function colonnade(s,detail){
   });
 }
 
+// Shared street-facing arch at the library end of the shopping walk.
+// Only the two shop roofs meet the old plate. The middle stays glazed.
+function northFront(s,detail){
+  const {box}=s,[left,right]=streetWings[0],[a,b]=northPassages[0];
+  const z=rear;
+  for(const [l,r] of [[left,a],[b,right]]){
+    const x=(l+r)/2;
+    box(green,x,5.978,(z+29.64)/2,r-l,.253,29.64-z);
+    box(sand,x,3.018,z+.087,r-l,6.035,.174);
+    box(cream,x,5.638,z-.021,r-l,.248,.27);
+    box(teal,x,2.926,z-.023,r-l,.23,.264);
+    for(const h of [1.501,4.288]){
+      box(green,x,h,z-.041,r-l-.236,2.007,.088);
+      box(0x547e87,x,h,z-.094,r-l-.315,1.897,.029);
+      for(const d of [-1,1])box(brass,x+d*.378,h,z-.115,.037,1.895,.033);
+      box(cream,x,h+.391,z-.132,r-l-.327,.059,.043);
+    }
+    for(const u of [l+.072,r-.072])box(cream,u,2.912,z+.023,.129,5.824,.302);
+  }
+  for(const x of [left+.084,right-.083]){
+    box(sand,x,4.159,(z+29.716)/2,.167,3.881,29.716-z);
+    if(!detail)box(sand,x,1.176,(z+29.7)/2,.167,2.353,29.7-z);
+    for(let i=0;i<4;i++)box(cream,x,2.909,z+.096+i*1.746,.211,5.818,.102);
+  }
+  const width=b-a;
+  box(green,(a+b)/2,4.107,z+.07,width,1.015,.101);
+  s.pane((a+b)/2,5.32,z+.071,width,1.51,Math.PI);
+  const arch=i=>[(a+b)/2+width*.5*Math.cos(i*Math.PI/12),2.477+1.28*Math.sin(i*Math.PI/12),z-.069];
+  for(let i=0;i<12;i++)beam(s,brass,arch(i),arch(i+1),.127,.134);
+  for(const x of [a,b])box(green,x,1.252,z+.087,.123,2.504,.224);
+}
+
 // The longitudinal street meets the coffee lane in an eight-sided
 // lantern. Its clear span, centre tile and roof clearance share one plan.
 function glassStreet(s,detail){
@@ -1051,6 +1084,7 @@ function glassStreet(s,detail){
   span(-5.824,x-r,true,detail?5:3);
   span(11.17,x+r,true,detail?4:2);
   span(z+r,37.964,false,detail?4:2);
+  span(z-r,rear,false,detail?4:2);
   // Square corners below become eight equal facets around the clerestory.
   const edge=(i,h,w)=>{
     const a=Math.PI*(2*i+1)/8;
@@ -1106,7 +1140,7 @@ export function marketDome(s,detail){
       deck(edge,l,mall.crossing.z+mall.crossing.r,38.166);
       deck(edge,l,29.546,back);
     }
-    deck(l,right,29.546,back);
+    if(l<0)deck(l,right,29.546,back);
     deck(l,right,front,38.166);
     edge=right;
     if(l>0)continue;
@@ -1132,7 +1166,8 @@ export function marketDome(s,detail){
     tube(iron,[u,6.789,34.417],[u,6.83,34.417],.707,.707,detail?16:8);
     if(detail)for(let i=-3;i<=3;i++)box(0x71777c,u,6.863,34.417+i*.167,1.153,.052,.059);
   }
-  box(green,-2.543,6.144,29.694,27.964,.142,.123);
+  for(const [l,r] of rearWallRuns)box(green,(l+r)/2,6.144,29.694,r-l,.142,.123);
+  northFront(s,detail);
   box(green,1.907,6.144,38.108,19.062,.142,.123);
   for(let j=0;j<4;j++){
     const v=33.156+j*1.22;
@@ -1230,7 +1265,7 @@ export function marketDome(s,detail){
 
 export const mallSilhouette=profile(s=>{
   const {box}=s;
-  box(sand,-2.55,2.91,29.819,27.696,5.821,.229);
+  for(const [l,r] of rearWallRuns)box(sand,(l+r)/2,2.91,29.819,r-l,5.821,.223);
   box(teal,-2.55,.067,33.741,27.7,.131,8.08);
   box(cream,11.145,2.931,33.864,.201,5.855,8.027);
   box(cream,-16.266,1.328,31.059,.233,2.655,2.791);
@@ -1239,8 +1274,8 @@ export const mallSilhouette=profile(s=>{
     for(let i=0;i<4;i++)box(0x487582,a+(i+.5)*(b-a)/4,4.126,37.995,(b-a)*.22,2.756,.033);
   }
   for(const [l,r] of mall.vaults)s.pane((l+r)*.5,4.126,37.916,r-l,2.906);
-  for(const x of piers)box(0xe2c495,x,2.828,29.663,.192,5.512,.292);
-  for(const h of [.307,2.576,2.725])box(slate,-2.553,h,29.686,27.781,.137,.181);
+  for(const x of piers)if(!northPassages.some(([l,r])=>x>=l-.1&&x<=r+.1))box(0xe2c495,x,2.828,29.663,.192,5.512,.292);
+  for(const [a,b] of rearWallRuns)for(const h of [.307,2.576,2.725])box(slate,(a+b)/2,h,29.686,b-a,.137,.181);
   for(let i=9;i<28;i++){
     const x=-15.92+i*.991;
     box(terracotta,x-.478,4.126,38.102,.064,2.858,.216);

@@ -1,3 +1,4 @@
+import {northWalls,rearWallRuns,northPassages,rear} from './architecture/annex-plan.js';
 // One continuous mall. All fixtures and floor plates are in island coordinates.
 import {arcadeOrders,mosaic} from './architecture/arcade.js';
 import {mall} from './architecture/sites.js';
@@ -16,10 +17,13 @@ export function slab(s,c,[l,r,n,f],y,h){
   s.box(c,(l+r)/2,y+h/2,(n+f)/2,r-l,h,f-n);
 }
 
-// Keep paving in the atlas without hiding it when the visitor turns off
-// lettering. Its only extra geometry is one quad per floor in the batch.
-export function mallFloor(s,...args){
+// Floor art has a different aspect ratio from the narrow labels. Keep
+// each large plate tightly cropped, at its native resolution and on the
+// ground even when the visitor hides writing. One quad per zone.
+export function mallFloor(list,...args){
+  const s=studio(list);
   s.part({surface:true},()=>floor(s,...args));
+  s.finish();
 }
 
 function facade(s){
@@ -107,16 +111,18 @@ function facade(s){
   }
   box(ivory,11.249,4.178,33.773,.155,3.533,8.13);
   for(let j=0;j<6;j++)box(stone,11.347,4.112,30.236+j*1.373,.058,3.38,.044);
-  box(stone,-2.55,4.143,29.792,27.72,3.51,.19);
+  for(const [l,r] of rearWallRuns)box(stone,(l+r)/2,4.143,29.792,r-l,3.51,.19);
   for(let i=0;i<18;i++){
+    if(northPassages.some(([l,r])=>-15.586+i*1.534>=l-.694&&-15.586+i*1.534<=r+.694))continue;
     box(ink,-15.586+i*1.534,4.337,29.648,1.378,1.168,.092);
     box(0x518089,-15.586+i*1.534,4.337,29.584,1.251,1.065,.036);
   }
   for(const x of [-16.288,-7.752,-5.55,1.484,4.894,11.167]){
+    if(northPassages.some(([l,r])=>x>l-.17&&x<r+.17))continue;
     box(0xa89b84,x,2.847,29.656,.226,5.613,.202);
     tube(ink,[x,.245,29.501],[x,5.797,29.501],.061);
   }
-  for(const h of [.307,2.576,2.725])box(h<1?slate:pine,-2.553,h,29.686,27.781,.137,.181);
+  for(const [l,r] of rearWallRuns)for(const h of [.307,2.576,2.725])box(h<1?slate:pine,(l+r)/2,h,29.686,r-l,.137,.181);
   for(const x of [-10.576,-2.762,5.092]){
     for(let i=0;i<7;i++)box(0xb8ab94,x+i*.279,1.523,29.626,.155,1.5,.091);
   }
@@ -129,6 +135,7 @@ function arcade(s){
   const {box,tube,sign}=s;
   slab(s,stone,passage,-.026,.114);
   mosaic(s);s.part({},()=>arcadeOrders(s));
+  for(const wall of northWalls)slab(s,ivory,wall,0,2.457);
   for(const wall of mallPassageWalls)slab(s,ivory,wall,0,2.447);
   for(const r of mallRooms){
     const [l,rgt]=rearDoorLimits(r),cx=(l+rgt)/2;
@@ -166,8 +173,15 @@ function arcade(s){
     if(x<0)box(0xbda175,x,.098,34.623,.067,.027,4.35);
     rampSign(s,x<0?'中庭 ←':'1F  咖啡吧',x,2.197,32.455,1.562,Math.PI,'#614432');
   }
-  for(const [x,label] of [[-12,'← 書店   中庭   電梯 →'],[-6.571,'← 中庭    1F 咖啡吧 →'],[3.556,'← 影城   ↓ 咖啡吧   服飾 →'],[8,'← 影城    咖啡吧']]){
+  for(const [x,label] of [[-12,'← 書店   中庭   電梯 →'],[-6.571,'← 中庭    1F 咖啡吧 →'],[8,'← 影城    咖啡吧']]){
     rampSign(s,label,x,1.667,29.986,2.923);
+  }
+  for(const [a,b] of northPassages){
+    const x=(a+b)/2;
+    rampSign(s,'↑  服飾街  ・  北口',x,2.88,29.931,b-a-.186,0,'#793443');
+    rampSign(s,'中庭  ↑  咖啡吧',x,2.88,29.774,b-a-.186,Math.PI,'#275453');
+    s.part({streetSign:true},()=>rampSign(s,'商場北口  ・  服飾街',x,4.105,rear-.069,b-a-.109,Math.PI,'#384b51'));
+    for(const d of [-1,1])tube(brass,[x+d*.956,3.025,29.85],[x+d*.956,6.117,29.85],.028);
   }
   for(const z of [33.4,35.527])tube(light,[-6.67,2.318,z],[-6.67,2.357,z],.235);
 }
