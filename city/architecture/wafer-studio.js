@@ -1,3 +1,7 @@
+import {cleanModel} from './clean-models.js';
+import {cleanProfile} from './wafer-forms.js';
+import {withWing} from './teaching-wing.js';
+import {buildTeachingWing} from './teaching-cases.js';
 import {waferLab as site} from './sites.js';
 import {studio} from './studio.js';
 import {contains} from './mall-plan.js';
@@ -17,13 +21,15 @@ export const duty=benches.flatMap(t=>t.ports).concat([
 export function* build(list){
   let s=studio(list);
   galleryShell(s,site,waferHall.name,benches);s.finish();yield;
+  s=studio(list);cleanProfile(s,site,true);s.finish();yield;
   s=studio(list);
   faculty(s,staffDesk,false);
-  s.sign(waferHall.name,c,2.926,site.back-.252,2.37,.345,pi,'#183e54');
+  s.sign(waferHall.name,c,site.extension?3.133:2.926,site.back-.252,2.37,.345,pi,'#183e54');
   for(const x of [c-1.603,c+1.603]){
     for(let j=0;j<5;j++)s.box(0x679da7,x,1.614,site.back-.232-.035*(j%2),.048,2.207,.077,0,0,(j-2)*.12);
   }
   s.finish();yield;
+  yield* buildTeachingWing(list,site,cleanModel);
   for(let i=0;i<waferStations.length;i+=2){
     const table=studio(list);
     for(const row of waferStations.slice(i,i+2))machine(table,row);
@@ -56,7 +62,7 @@ export function fixtureAt(place){
   const t=waferStationById.get(waferStationAt(place.x,place.z));
   return t&&inSight(p,t.bench.position,.46)?['studyWafer','操作 '+t.i+'・'+t.name]:null;
 }
-export const walks=[site.route({
+export const walks=[withWing(site,{
   id:'wafer-hall',clearance:.064,lessonStops:waferStations.map(t=>t.i),near:({x,z})=>contains(x,z,site.approach),
   via:[[c,n-.691],[c,n+.63],[c,47.427],[c,49.895],
     ...waferStations.map(t=>[t.ax,t.az]),[c+1.397,n+.831]],

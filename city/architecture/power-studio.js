@@ -1,3 +1,6 @@
+import {greenSlope} from './slope-forms.js';
+import {buildTeachingWing} from './teaching-cases.js';
+import {withWing} from './teaching-wing.js';
 import {gridHall as site} from './sites.js';
 import {studio} from './studio.js';
 import {contains} from './mall-plan.js';
@@ -32,9 +35,11 @@ export function* build(list){
   let s=studio(list);
   galleryShell(s,site,powerHall.name,powerBenches.concat(briefing));s.finish();yield;
   s=studio(list);
-  marks(s);faculty(s,briefing,true);s.finish();yield;
+  greenSlope(s,site,true);s.finish();yield;
+  s=studio(list);marks(s);faculty(s,briefing,true);s.finish();yield;
+  yield* buildTeachingWing(list,site);
   for(const [i,b] of powerBenches.entries()){
-    s=studio(list);benchModel(s,b,i);s.finish();yield;
+    s=studio(list);benchModel(s,b,i,powerBenches.length);s.finish();yield;
   }
   workPoints(list,'grid-duty',duty);
 }
@@ -55,13 +60,14 @@ export function fixtureAt(place){
   return null;
 }
 const stop=i=>['到第 '+(i+1)+' 站・'+powerBenches[i].label,...powerBenches[i].views[0]];
-export const walks=[site.route({
-  id:'power-hall',clearance:.064,lessonStops:[2,3,5,6,7],near:({x,z})=>contains(x,z,site.approach),
+const course=powerBenches.flatMap((b,i)=>b.id==='substation'?[['看展示臺交接',...briefing.views[0]],stop(i)]:[stop(i)]);
+export const walks=[withWing(site,{
+  id:'power-hall',clearance:.064,lessonStops:powerBenches.map((_,i)=>course.findIndex(s=>s[0]===stop(i)[0])+2),near:({x,z})=>contains(x,z,site.approach),
   via:[[c,44.821],[c,46.063],[c,z],[c,48.362],[6.444,47.314],[3.967,47.314]],
   stops:[
     ['從正門進展示廳',c,45.982,pi,-.289],
     ['走到燈形標記',c,z,Math.atan2(c-powerBenches[0].position[0],z-powerBenches[0].position[1]),-.112],
-    stop(0),stop(1),['看展示臺交接',...briefing.views[0]],stop(2),stop(3),stop(4),
+    ...course,
     ['循金黃線回街道',c,46.451,0,-.16],['回望教學站',...site.entrances['power-hall']]
   ]
 })];

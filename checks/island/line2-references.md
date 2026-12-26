@@ -172,3 +172,27 @@
 ## 31b　軍營遠景與商場交界 · camp-visitor
 
 沿用 [IWM Duxford](https://www.iwm.org.uk/visits/iwm-duxford) 的並列機庫和中庭分流。遠看保留兩座不同長度的弧頂、採光牆、院門和地色，走近才建立真實的展品和燈具。遠、近兩版共用同一份展品尺寸和後牆位置。
+
+## 32　電力教學站 · power-hall
+
+| 地點與來源 | 對照位置與採用特徵 |
+|---|---|
+| 丹麥哥本哈根 [BIG · CopenHill](https://big.dk/projects/copenhill-2391) | 參考建築師所示的剖面、外牆和分段坡度。把工業用途與公共綠坡疊在一起。街上看得到折線屋頂、銀灰色外層、步道和植栽。島上的坡度、設備和鋪面均為原創。 |
+| [CopenHill · 屋頂活動](https://www.copenhill.dk/en) | 實例有滑雪、攀爬和步行。島上由後門走到花架座位，再到綠坡展廊近看坡頂與休息步道的模型。遊客走在地面的休息廊與展廊，屋頂是觀察模型。 |
+
+原電力教學的五個裝置沿用各自座標和功能。新增展示的是建築與公共空間。雨水花園是延伸的示意模型，沒有描述實際廠區設備、排水管線或開放路線。
+
+## 32b　商場書店 · 西側挑空
+
+[義大利國家旅遊網站 · 米蘭拱廊](https://www.italia.it/en/lombardy/milan/vittorio-emanuele-ii-gallery) 的覆頂步行街和 [東京代官山書店](https://store.tsite.jp/daikanyama/english/) 的主題書區提供本次調整的依據。把門楣下的招牌收進夾層邊線，從挑空下方能看見採光頂，在結帳台仍可讀出店名。
+
+## 33　晶圓學習館 · wafer-hall
+
+| 地點與來源 | 對照位置與採用特徵 |
+|---|---|
+| [比利時魯汶 imec · 300 mm 潔淨室](https://www.imec-int.com/en/infrastructure) | 參考研發潔淨室、潔淨作業空間與設備層分隔的思路。入口以原創的格狀晶圓盤、淺色外殼、後退的送風設備和連續觀察帶辨識。 |
+| [荷蘭 ASML · 晶片製作](https://www.asml.com/en/technology/all-about-microchips/how-microchips-are-made) | 以更衣架、連身衣、送風和回風格柵表達降低微粒污染的做法。島上的風淋是原理示意。 |
+| [德國 MicroChemicals · 黃光濾材](https://www.microchemicals.com/PRODUCTS/Yellow-light-products/) | 採用琥珀色玻璃與黃光觀察臺，呈現阻隔部分短波長光線的用途。 |
+| [日本村田機械 · 潔淨室搬運](https://www.muratec.com/cfa/) | 參考天花板軌道的垂直升降，用兩個高度不同的載具與機台示範工件交接。 |
+
+入口、休息廊和展示動線是虛構的教學場館。原有八個操作位置與實驗順序不變。加展測試的密封運送車只在驗證副本中出現。

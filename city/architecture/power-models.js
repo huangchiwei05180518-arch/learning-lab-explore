@@ -119,7 +119,7 @@ function lamp(s){
   box(steel,.427,1.108,.224,.179,.067,.202,-.217);
 }
 const forms=[wind,lines,transformer,neighbourhood,lamp];
-export function benchModel(s,bench,i){
+export function benchModel(s,bench,i,count=forms.length){
   const {group,box,soft,sign,tube,ring,art}=s;
   group(...bench.mount(),()=>{
     soft(navy,0,.469,0,1.704,.748,.743,.082);
@@ -136,11 +136,11 @@ export function benchModel(s,bench,i){
     art('flow-'+i,0,.60,.432,1.107,.219,0,272,60,(c,w,h)=>{
       c.fillStyle='#223d46';c.fillRect(-3,-3,w+6,h+6);
       c.lineWidth=4;c.strokeStyle='#a3bab5';c.beginPath();c.moveTo(24,30);c.lineTo(248,30);c.stroke();
-      for(let j=0;j<5;j++){
+      for(let j=0;j<count;j++){
         c.fillStyle=i===j?'#ffda75':'#c1d5d4';
-        c.beginPath();c.arc(24+j*56,30,i===j?22:15,0,2*pi);c.fill();
+        c.beginPath();c.arc(24+j*224/Math.max(1,count-1),30,i===j?22:15,0,2*pi);c.fill();
         c.font='bold 22px sans-serif';c.fillStyle='#193b41';c.textAlign='center';c.textBaseline='middle';
-        c.fillText(j+1,24+j*56,30);
+        c.fillText(j+1,24+j*224/Math.max(1,count-1),30);
       }
     },navy);
     forms[i](s);

@@ -17,6 +17,15 @@ export async function section(mode){
     plans.west=[ [39,2.3,74.11],[-5.77,2.3,74.11],[0,1,0],19,6,[-1,0,0,-5.77] ];
     plans.east=[ [-39,2.3,74.11],[7.77,2.3,74.11],[0,1,0],19,6,[1,0,0,-7.77] ];
   }
+  if(mode==='grid'||mode==='wafer'){
+    const grid=mode==='grid',dir=grid?1:-1;
+    const cx=grid?14.29:-14.45;
+    const overall=[...top(grid?8.96:-10.54,55.94),grid?18.66:17.25,29.81];
+    plans.floor=[...overall,[0,-1,0,2.065]];
+    plans.roof=overall;
+    plans.gallery=[ [cx-dir*29,2.125,61.355],[cx,2.125,61.355],[0,1,0],18.086,5.237,[dir,0,0,-dir*cx] ];
+    plans.close=[ ...top(cx,61.458),7.557,17.614,[0,-1,0,2.27] ];
+  }
   if(!plans.floor)throw Error('No section for '+mode);
   const r=new T.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});
   window.drawSection=key=>{
