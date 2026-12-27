@@ -8,7 +8,8 @@ import {canWalk} from '../../city/places.js';
 import {studio} from '../../city/architecture/studio.js';
 import {shelter} from '../../city/architecture/greenhouse.js';
 import {plants,cartPose,tables} from '../../city/architecture/farm-plan.js';
-import {walks,fixtureAt} from '../../city/architecture/farm.js';
+import {walks,fixtureAt,frameLimit} from '../../city/architecture/farm.js';
+import {createVisit} from '../../city/architecture/visits.js';
 import {sceneBytes} from '../../city/architecture/resources.js';
 
 let rays=0,positions=0;
@@ -94,6 +95,50 @@ for(const z of [-1,-.114,0,.114,1]){
     assert.ok(Math.abs(hits[i].point.x-x)<.044);
   }
 }
+// Protect both sides of the raised edge. The old guard ended inside the
+// roof, at -5.087. Neither the margin nor the awning blocks foot traffic.
+let edge=Infinity;
+for(const mesh of hall.frame){
+  const a=mesh.geometry.getAttribute('position'),v=new Vector3();
+  for(let j=0;j<a.count;j++){
+    v.fromBufferAttribute(a,j).applyMatrix4(mesh.matrixWorld);
+    if(v.y>2.5)edge=Math.min(edge,v.z);
+  }
+}
+assert.ok(edge>=farm.roofs[1][2] && edge<-5.089,edge);
+for(const [z,covered] of [[-5.089,true],[-5.125,false]]){
+  const u=.04;
+  const [panel]=ray(hall.frame,u,1.76,z,0,1,0);
+  assert.ok(foot(u,z));
+  assert.equal(!!panel,covered);
+  const ceiling=farm.roofAt(...farm.world(u,z));
+  assert.equal(!!ceiling,covered);
+  if(covered)assert.ok(ceiling>=panel.point.y);
+}
+// The first frame after looking down at drip tubing includes both a
+// yaw and a pitch change. Exercise the actual guide with a late frame.
+const [route]=walks;
+const [pipe,wash]=route.stops.slice(7,9);
+const [,x,z,yaw,pitch]=pipe;
+const p={mode:'walk',x,z,yaw,pitch,elevation:0,room:'',flying:false};
+const guide=createVisit(p,null,(_x,_z,_h,u,v)=>canWalk(u,v)?0:null,()=>route);
+guide.sync();
+assert.ok(guide.toStation(route.id,8,()=>{},true));
+assert.equal(frameLimit(p,false),undefined);
+let turn=0,frames=0;
+while(guide.moving){
+  const before={...p};
+  let dt=Math.min(.25,frameLimit(p,true)??.25);
+  while(dt>.0001&&guide.moving){
+    const step=Math.min(dt,.024);guide.update(step);dt-=step;
+  }
+  const a=p.yaw-before.yaw;
+  turn=Math.max(turn,Math.hypot(Math.atan2(Math.sin(a),Math.cos(a)),p.pitch-before.pitch));
+  assert.ok(Math.hypot(p.x-before.x,p.z-before.z)<=.56 && ++frames<100);
+}
+assert.ok(turn<.53 && Math.hypot(p.x-wash[1],p.z-wash[2])<.001,turn);
+console.log('north edge',edge,'pipe to wash',frames,'frames, max rotation',turn);
+
 const order=[null,null,'seedling','drip','studyLeaf','studyInsects','harvest','drip','rinse','studyWash','pack','cartLight',null];
 assert.equal(walks[0].stops.length,order.length);
 for(const [i,[,x,z,yaw,pitch]] of walks[0].stops.entries()){
