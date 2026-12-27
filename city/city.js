@@ -165,7 +165,7 @@ function optional(load,file){
 const plannerModule=optional(()=>import('./itinerary.js?v=island-overlook-1'),'./itinerary.js');
 const passportModule=optional(()=>import('./passport.js'),'./passport.js');
 function passportOptions(){
-  return {engine,expansion,visitPlace,fitWalk,state,approachCourt,approachSkate,approachCycle,afterLanding(fn){
+  return {engine,expansion,visitPlace,fitWalk,state,approachCourt,approachSkate,approachCycle,approachAircraft,afterLanding(fn){
     if(state.arriving)whenReady=fn;
     else fn(state);
   }};
@@ -512,6 +512,7 @@ returnToEntry.addEventListener('click',()=>{
 // catalogue and standalone exhibition retain their original cover.
 const ribbonPoster='city/ribbon-preview.webp';
 const roomPoster=room=>room?.image==='ribbon'?ribbonPoster:'city/'+(room?.image||'campus')+'.webp';
+const jetButton=$('play-plane'),jetGame=optional(()=>import('./play/landing.min.js?v=1'),'./play/landing.min.js');
 const cycleButton=$('ride-cycle'),cycleGame=optional(()=>import('./play/cycle.min.js?v=1'),'./play/cycle.min.js');
 const boardButton=$('ride-board'),vaultButton=$('play-vault');
 const vaultGame=optional(()=>import('./play/vault.min.js?v=1'),'./play/vault.min.js');
@@ -529,6 +530,9 @@ const sports={
 };
 let closeCourt;
 function syncCourt(s){
+  jetButton.hidden=!engine||!s.aircraft||s.inspection||s.arriving||s.roomUnavailable;
+  jetButton.toggleAttribute('data-at-plane',s.aircraft==='stand');
+  if(!jetButton.disabled&&!jetButton.hidden)setText(jetButton,s.aircraft==='stand'?'側風降落':'去開飛機');
   cycleButton.hidden=!engine||!s.cycle||s.inspection||s.roomUnavailable;
   cycleButton.toggleAttribute('data-at-rack',s.cycle==='rack');
   if(!cycleButton.disabled&&!cycleButton.hidden)setText(cycleButton,s.cycle==='rack'?'上車換檔':'去騎腳踏車');
@@ -582,13 +586,33 @@ async function approachCourt(key='serve'){
 async function startGame(load,entry,key){
   const {play}=await load();
   if(closeCourt||entry.hidden||state.arriving||state.inspection||dialog.open)return;
-  const ready=entry===boardButton||entry===vaultButton?state.skate:entry===cycleButton?state.cycle==='rack':onCourt(state,key)&&!busyShooting(state);
+  const ready=entry===jetButton?state.aircraft==='stand':
+    entry===boardButton||entry===vaultButton?state.skate:entry===cycleButton?state.cycle==='rack':onCourt(state,key)&&!busyShooting(state);
   if(!ready)return;
   closeCourt=play(viewer,engine,()=>{
     closeCourt=null;syncCourt(state);
     if(!entry.hidden)entry.focus({preventScroll:true});
   });
 }
+async function approachAircraft(){
+  if(closeCourt||jetButton.disabled||jetButton.hidden||!engine)return;
+  const focus=()=>requestAnimationFrame(()=>{
+    if(!jetButton.hidden&&!dialog.open&&state.aircraft==='stand')jetButton.focus({preventScroll:true});
+  });
+  if(state.aircraft!=='stand'){
+    canvas.focus({preventScroll:true});
+    if(!engine.walkToAircraft(focus))setText(jetButton,'靠近走道再試');
+    return;
+  }
+  jetButton.disabled=true;setText(jetButton,'準備跑道…');
+  try{await startGame(jetGame,jetButton);}
+  catch(error){
+    console.warn('飛行練習暫時無法開始',error);
+    setText(jetButton,'重試飛行');return;
+  }finally{jetButton.disabled=false;}
+  syncCourt(state);
+}
+jetButton.addEventListener('click',approachAircraft);
 async function approachCycle(){
   if(closeCourt||cycleButton.hidden||cycleButton.disabled||!engine)return;
   if(state.cycle==='pier'){engine.walkToCycle();return;}
@@ -1478,7 +1502,7 @@ function stage(detail){
       engine?.restore(biaApproach);
       openBodyComposition(engine?canvas:$('location'));
     }else if(wantsLab&&state.hall==='physics')openExhibit('physics');
-    else if(['spaceport','fire-station','police-station','sports','passenger-pier'].includes(initialPlace)&&cityQuery.has('goal')){
+    else if(['spaceport','fire-station','police-station','sports','passenger-pier','aviation-terminal'].includes(initialPlace)&&cityQuery.has('goal')){
       passportModule().then(({followGoal})=>{
         if(location.search===cityURL.search&&!dialog.open)followGoal(cityQuery.get('goal'),passportOptions());
       }).catch(error=>console.warn('學習護照引導未載入，可沿館內指示自行前往。',error));

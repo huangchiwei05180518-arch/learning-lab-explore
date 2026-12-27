@@ -1,0 +1,84 @@
+/* Hide the old directions while keeping their space on embedded views.
+   The entire viewport used to shift under a quick second touch. */
+.scene:not(:fullscreen,.scene-expanded):has(#viewer.playing .jet) #campus-wayfinding{
+  display:flex;visibility:hidden
+}
+.jet{
+  --ink:#09263e;--cream:#fff8e5;--panel:#09283eeb;--mint:#97f4d5;--orange:#ffcf78;
+  position:absolute;inset:0;display:flex;flex-direction:column;justify-content:space-between;
+  padding:12px;pointer-events:auto;touch-action:none;font-variant-numeric:tabular-nums;
+  color:var(--cream);background:linear-gradient(180deg,#1a46682b,transparent 14%,transparent 76%,#071c2c52)
+}
+#viewer .island-game:has(.jet)::before{display:none}
+.jet-header,.jet-wind,.jet-buttons,.jet-note{display:flex;align-items:center;gap:7px}
+.jet-header{justify-content:flex-end}
+.jet-wind{margin-right:auto;padding:5px 12px 5px 9px;border-radius:24px;background:var(--panel);font-size:15px;gap:6px}
+.jet svg{width:33px;flex:none}
+.jet[data-west] svg{transform:scaleX(-1)}
+.jet-deck{
+  display:grid;align-self:center;width:min(100%,416px);gap:7px;
+  border-radius:19px;background:var(--panel);padding:11px;
+  box-shadow:0 5px 18px #06264336;border:1px solid #d4fcff36
+}
+.jet-note{padding:2px 4px;justify-content:space-between}
+.jet-copy{display:grid;gap:3px}
+.jet-copy strong{color:var(--mint);font-weight:800;font-size:17px}
+.jet-copy small{color:#f5fafa;font-size:14px;line-height:1.45;font-weight:550}
+.jet output{font:inherit;font-size:14px;color:var(--orange);white-space:nowrap}
+.jet:not([data-leg=final]) .jet-note{display:grid;justify-content:start;gap:3px}
+.jet[data-leg=frame] .jet-note{min-height:42px}
+.jet .jet-deck button[data-flare]{flex:1.25}
+.jet:not([data-leg=final]) output{font-size:13px;color:#b6d7e4}
+.jet button{min-height:46px;touch-action:none;font-weight:750}
+.jet-buttons button{flex:1;background:#224b64;border-color:#88c8e187}
+.jet-buttons [data-go],.jet[data-flare-now] [data-flare]{background:var(--orange);color:var(--ink);border-color:var(--cream);flex:1.4}
+.jet-buttons [data-go]:hover,.jet[data-flare-now] [data-flare]:hover{background:#ffe6a9}
+.jet-buttons [data-flare]:disabled{background:var(--mint);color:var(--ink)}
+.jet[data-leg=frame] .jet-deck,.jet[data-leg=roll] .jet-deck{width:auto;max-width:100%}
+.jet[data-leg=frame] .jet-buttons,.jet[data-leg=roll] .jet-buttons{display:none}
+.jet-alt{position:absolute;right:14px;top:34%;display:grid;justify-items:center;gap:4px;color:white}
+.jet-alt i{position:relative;height:clamp(76px,22cqh,168px);width:12px;background:linear-gradient(to top,#fe9356 var(--bottom),#04ad8d var(--bottom) var(--green),#0b314cba var(--green));border-radius:7px;border:1.5px solid white;box-shadow:0 2px 6px #0d365669}
+.jet-alt b{position:absolute;left:-6px;right:-6px;height:5px;border-radius:3px;background:#ffcc6d;border:1px solid #653314;bottom:var(--height);transform:translateY(50%)}
+.jet-alt span{font-size:13px;padding:3px 7px;background:var(--panel);border-radius:7px}
+.jet[data-flare-now] .jet-alt span{background:var(--mint);color:#073644}
+.jet[data-leg=miss] strong,.jet[data-flare-now] strong{color:var(--orange)}
+@container (width < 430px) or (height < 500px){
+  .jet{padding:7px}
+  .jet-header,.jet-wind,.jet-buttons,.jet-note{gap:5px}
+  .jet button{padding:6px 9px;font-size:15px}
+  .jet svg{width:25px}
+  .jet-wind{font-size:13px;padding:6px 8px}
+  .jet-deck{gap:5px;padding:8px;border-radius:15px}
+  .jet-copy strong{font-size:15px}
+  .jet-copy small,.jet output{font-size:13px}
+  .jet-alt{right:5px;top:24%}
+  .jet[data-leg=final] output{font-size:12px}
+}
+@container (width < 360px){
+  .jet-header button{padding-inline:8px;font-size:14px}
+  .jet-note{padding-inline:0}
+  .jet-deck{padding:7px}
+  .jet-copy small{line-height:1.3}
+  .jet:not([data-leg=final]) output{font-size:12px}
+}
+@container (height < 395px){
+  .jet{padding:5px}
+  .jet-header button{min-height:44px;padding-block:5px}
+  .jet-wind{padding-block:3px}
+  .jet-deck{padding:5px 8px;gap:3px}
+  .jet-copy{gap:1px}
+  .jet-note{padding:0}
+  .jet-alt{top:21%}
+  .jet-alt i{height:15cqh}
+  .jet[data-leg=ready] .jet-note{display:flex;align-items:start}
+  .jet[data-leg=ready] output{white-space:normal;max-width:4em}
+}
+@container (height < 400px) and (width > 490px){
+  .jet-deck{width:100%;display:flex;gap:7px;justify-content:space-between}
+  .jet-buttons{min-width:40%;flex:none}
+  .jet[data-leg=final] .jet-buttons{min-width:min(55%,285px)}
+  .jet-buttons button{white-space:nowrap;padding-inline:6px}
+  .jet[data-leg=ready] .jet-note,.jet[data-leg=final] .jet-note{display:grid;gap:0}
+  .jet[data-leg=ready] output{max-width:none}
+  .jet-alt{top:max(58px,22%)}
+}

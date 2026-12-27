@@ -34,7 +34,7 @@ import {createShuttle} from './shuttle.js?v=city-shuttle-1';
 import {forecourtRestAt,forecourtRestCovered} from './forecourt-rest.js?v=city-forecourt-rest-1';
 import {centerWayAt} from './center-wayfinding.js?v=city-ground-1';
 import {campusWayAt} from './campus-wayfinding.js?v=city-campus-way-1';
-import {landsideIndoor} from './airport-landside.js?v=city-airport-landside-1';
+import {landsideIndoor,section} from './airport-landside.js?v=city-airport-landside-1';
 import {shoreRouteStage} from './shore-route.js?v=city-shore-route-1';
 import {powerInteriorAt,powerStage,powerIndex,powerBenches} from './power-hall.js?v=city-power-hall-1';
 import {waferInteriorAt,waferStage} from './wafer-hall.js?v=v322-three-way-1';
@@ -821,6 +821,17 @@ export async function startWalk(canvas, onChange, onLost, {stage,cards=new Map()
     camera.updateProjectionMatrix();camera.updateMatrixWorld();
     streetMap?.locate(camera);
   }
+  // The lesson starts at the last cabin view on the normal apron tour.
+  // Look the stop up by its fixture pose, not by a mutable station number.
+  const jetPose=airfield.pose(section.views[2]);
+  function aircraftAccess(){
+    if(place.mode!=='walk'||place.flying||place.room||place.elevation||visit.moving||blocks.status(place))return '';
+    const {x,z}=airfield.locate(place);
+    const near=([a,b],r)=>Math.hypot(x-a,z-b)<r;
+    if(near(section.views[2],.48))return 'stand';
+    return near(airfield.entrances['aviation-terminal'],1.18)||near(airfield.views.waiting,1.1)||
+      near(section.views[0],1)?'approach':'';
+  }
   function state(status){
     const hall=place.flying?'plaza':hallAt(place.x,place.z,place.room);
     const near=place.mode==='walk' && !place.elevation && hall!=='plaza' && hall!=='sports' && Math.hypot(place.x-halls[hall].station[0],place.z-halls[hall].station[1])<4.85;
@@ -864,7 +875,8 @@ export async function startWalk(canvas, onChange, onLost, {stage,cards=new Map()
     const portWalk=connecting&&interchange(place,'port',blocks.walkAt(place));
     const sideTrip=connecting&&interchange(place,'sky');
     const connection=connecting&&interchange(place),backPath=connecting&&interchange(place,true);
-    return {cycle:connecting?cycleAccess(place):'',skate:onFoot&&!status&&boardInReach(place),entrance:onFoot&&!inTransit()?arrivalFocus(place)?.id:'',inspection:inspection?.caption,canInspect:onFoot&&!status&&!visit.moving&&!!blocks.inspect,
+    return {aircraft:connecting&&district?.id==='aviation-terminal'?aircraftAccess():'',
+      cycle:connecting?cycleAccess(place):'',skate:onFoot&&!status&&boardInReach(place),entrance:onFoot&&!inTransit()?arrivalFocus(place)?.id:'',inspection:inspection?.caption,canInspect:onFoot&&!status&&!visit.moving&&!!blocks.inspect,
       portWalk:portWalk?portWalk.stops[0][0]:'',
       trainTicket:onFoot&&(localRide||stationIndoorAt(place.x,place.z))?islandLine.ticket:null,
       railwayDevice:useButton&&!useButton.hidden?useButton.dataset.equipment:'',
@@ -1847,6 +1859,18 @@ export async function startWalk(canvas, onChange, onLost, {stage,cards=new Map()
       if(disposed||paused||labView||visit.moving||blocks.status(place)||cycleAccess(place)!=='pier')return;
       stop();canvas.focus({preventScroll:true});
       visit.start(rackWalk);notify();refresh();
+    },
+    walkToAircraft(arrive){
+      if(disposed||paused||labView||aircraftAccess()!=='approach')return false;
+      const route=blocks.walkAt(place);
+      if(route?.id!=='aviation-terminal')return false;
+      const index=route.stops.findIndex(([,x,z])=>Math.hypot(x-jetPose[0],z-jetPose[1])<.001);
+      return index>=0&&this.toStation(route.id,index,arrive,true);
+    },
+    aircraftHost(){
+      if(!paused||disposed||aircraftAccess()!=='stand')return null;
+      const plane=scene.getObjectByName('civil-aircraft');
+      return plane?{plane,renderer,scene,canvas,camera:camera.clone()}:null;
     },
     cycleHost(){
       if(!paused||disposed||cycleAccess(place)!=='rack')return null;

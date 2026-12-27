@@ -46,4 +46,8 @@ export const coastSeals=[{
   name:'海岸換檔',id:'sport-cycle',place:'passenger-pier',zone:'運動體驗',source:'客運棧橋自行車架',
   instruction:'到客運棧橋選「去騎腳踏車」。上車後用輕檔和快檔各踩一圈，彎前減速，再騎回棧橋。'
 }];
-export const challenges=[...moonSeals,...fireSeals,...civicSeals,...sportSeals,...coastSeals];
+export const pilotSeals=[{
+  name:'側風降落',id:'pilot-crosswind',place:'aviation-terminal',zone:'飛行體驗',source:'航空交通區民航機',
+  instruction:'在航空交通區選「去開飛機」，到民航機前練習側風降落。迎著側風稍微轉動機頭，對準跑道中線，降到綠帶時抬頭。'
+}];
+export const challenges=[...moonSeals,...fireSeals,...civicSeals,...sportSeals,...coastSeals,...pilotSeals];

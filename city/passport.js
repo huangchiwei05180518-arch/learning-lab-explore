@@ -14,6 +14,7 @@ import {deckPath,deckPlan} from './flight/deck-route.js';
 // Never import an exhibit, flight geometry or the search index to show stamps.
 const regions=['新手路線','太空中心','太空站'];
 const symbols={
+  plane:'M22 2Q25 2 25 13V16L41 26V30L25 24V34L31 39V42L22 39L13 42V39L19 34V24L3 30V26L19 16V13Q19 2 22 2Z',
   badge:'M22 2L39 9V22Q39 34 22 42Q5 34 5 22V9ZM22 10L19 17L11 18L17 24L16 32L22 28L29 32L27 24L33 18L25 17Z',
   shoe:'M8 13L17 4L21 12L27 17L24 20L26 22L29 19L33 22L30 25L32 27L35 24Q43 26 41 32H21L11 24ZM3 17L7 15L10 26L21 34H41Q41 38 37 38H20L4 27ZM2 32H11V35H2Z',
   slits:'M7 4H11V13H7ZM7 18H11V26H7ZM7 31H11V40H7ZM16 4H21V13H16ZM16 18H21V26H16ZM16 31H21V40H16ZM27 16a3 3 0 1 0 .1 0M36 10a3 3 0 1 0 .1 0M33 25a4 4 0 1 0 .1 0',
@@ -112,6 +113,7 @@ function choose(row,{visitPlace,engine,afterLanding,expansion,state},station){
 // Returning from a stamp only goes as far as the equipment. If we are
 // already there, keep the view, focus the control and wait for a new action.
 const gear={
+  'pilot-crosswind':'#play-plane[data-at-plane]',
   'sport-carve':'#ride-board[data-at-track]', 'sport-vault':'#play-vault',
   'sport-cycle':'#ride-cycle[data-at-rack]', 'sport-rally':'#play-court[data-at-table]',
   'sport-shot':'#play-hoop[data-at-hoop]', 'sport-fence':'#play-fence[data-at-piste]'
@@ -135,7 +137,7 @@ function revisit(goal,options){
   // Use the normal walking route when standing at the relevant entrance.
   const indoor=goal.place==='sports'&&!['sport-carve','sport-vault'].includes(goal.id);
   const walk=goal.place==='sports'?s.sports==='入口外'||(indoor&&s.sports==='1F · 大廳'):
-    goal.place==='passenger-pier'?s.cycle==='pier':s.district===goal.place;
+    goal.place==='passenger-pier'?s.cycle==='pier':goal.id==='pilot-crosswind'?s.aircraft==='approach':s.district===goal.place;
   if(!walk||s.inspection||s.flying||s.roomUnavailable)options.visitPlace(goal.place,true);
   followGoal(goal.id,options);
 }
@@ -145,6 +147,15 @@ function revisit(goal,options){
 export function followGoal(id,options){
   const task=challenges.find(g=>g.id===id);
   if(task){
+    if(task.id==='pilot-crosswind'){
+      options.afterLanding(s=>{
+        if(!s.aircraft||s.guiding||s.arriving||s.roomUnavailable)return;
+        options.expansion.closeMenu();
+        if(s.aircraft==='stand')document.getElementById('play-plane')?.focus({preventScroll:true});
+        else options.approachAircraft?.();
+      });
+      return;
+    }
     if(task.id==='sport-cycle'){
       options.afterLanding(s=>{
         if(!s.cycle||s.guiding||s.arriving||s.roomUnavailable)return;
@@ -332,7 +343,7 @@ export function openPassport(options,fromTicket=false){
       const row=document.createElement('div');
       row.className='pp-receipt';
       const ink=goal.place==='spaceport'?symbols.rocket:goal.place==='fire-station'?symbols.flame:
-        goal.place==='police-station'?symbols.badge:symbols.shoe;
+        goal.place==='police-station'?symbols.badge:goal.id==='pilot-crosswind'?symbols.plane:symbols.shoe;
       row.innerHTML='<svg viewBox="0 0 44 44" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="'+ink+'"/></svg>';
       const details=document.createElement('div');
       const title=document.createElement('strong'),source=document.createElement('small');

@@ -105,29 +105,35 @@ export function apronEdge(s,close){
   const {x,z,width,length,sock:[u,v]}=apron;
   const orange=0xe65a25;
   s.box(0x686f74,x,.027,z,width,.042,length);
-  s.tube(ink,[u,.042,v],[u,2.837,v],.063,.026,6);
-  const point=t=>[u+1.356*t,2.674-.474*t*t,v-.243-.418*t];
-  const widthAt=t=>.242-.117*t;
-  s.tube(orange,[u,2.672,v],point(0),.026,.032,5);
-  for(let i=0;i<5;i++){
-    const a=i/5,b=a+.2;
-    s.tube(i%2?milk:orange,point(a),point(b),widthAt(a),widthAt(b),close?10:5);
+  // On the apron the sleeve and lamps share the same retractable base.
+  // It is lowered only for the pilot exercise, never on a street visit.
+  function edge(){
+    s.tube(ink,[u,.042,v],[u,2.837,v],.063,.026,6);
+    const point=t=>[u+1.356*t,2.674-.474*t*t,v-.243-.418*t];
+    const widthAt=t=>.242-.117*t;
+    s.tube(orange,[u,2.672,v],point(0),.026,.032,5);
+    for(let i=0;i<5;i++){
+      const a=i/5,b=a+.2;
+      s.tube(i%2?milk:orange,point(a),point(b),widthAt(a),widthAt(b),close?10:5);
+    }
+    if(!close)return;
+    s.tube(0xf8ae4a,[u,.046,v],[u,.186,v],.221,.147,8);
+    for(const d of [-1,1]){
+      s.tube(ink,[u,2.672,v],[u,2.672+d*.21,v-.243],.014,.014,5);
+    }
+    for(let j=0;j<9;j++){
+      const a=x+(j-4)*1.55,b=z+length*.5-.27;
+      s.box(0xe5dbbd,a,.063,b,1.286,.019,.061);
+      s.box(ink,a,.074,b,.191,.029,.206);
+      s.box(0x63deed,a,.096,b,.136,.018,.064);
+    }
   }
-  if(!close)return;
-  s.tube(0xf8ae4a,[u,.046,v],[u,.186,v],.221,.147,8);
-  for(const d of [-1,1]){
-    s.tube(ink,[u,2.672,v],[u,2.672+d*.21,v-.243],.014,.014,5);
-  }
+  if(!close)return edge();
+  s.part({apronGate:true,localGeometry:true},edge);
   // Expansion joints, a parking centreline and flush edge reflectors.
   for(let i=1;i<5;i++){
     s.box(0x565f65,x+width*(i/5-.5),.05,z,.017,.003,length);
     s.box(0x565f65,x,.05,z+length*(i/5-.5),width,.003,.017);
-  }
-  for(let j=0;j<9;j++){
-    const a=x+(j-4)*1.55,b=z+length*.5-.27;
-    s.box(0xe5dbbd,a,.063,b,1.286,.019,.061);
-    s.box(ink,a,.074,b,.191,.029,.206);
-    s.box(0x63deed,a,.096,b,.136,.018,.064);
   }
 }
 // One plan for the distant airliner and the parked craft. Positive z
@@ -219,7 +225,7 @@ function foliage(small=false){
   g.computeVertexNormals();
   return g;
 }
-export function airportGardens(s){
+export function airportGardens(s,retract=true){
   const {face,box,piece}=s;
   // Bury the open ends in stone, branches or foliage. Four shared sides
   // suffice for the stems. No cap triangles or per-tree materials.
@@ -233,7 +239,7 @@ export function airportGardens(s){
   const crown=(x,y,z,r,depth,rise,i)=>piece(rise<.6?leaf:tree,leaves[i%5],x,y,z,r,rise,depth,0,.159*Math.cos(i));
   for(const [x,z,X,Z,w,h,n,tips] of plantedEdges){
     const length=Math.hypot(X-x,Z-z),step=length/n;
-    s.group(x,0,z,Math.atan2(z-Z,X-x),()=>{
+    const row=()=>s.group(x,0,z,Math.atan2(z-Z,X-x),()=>{
       // Sloped stone plinth and a continuous, folded evergreen screen.
       box(0x998b75,length*.5,.297,0,length,.651,2*w);
       box(0xe3d3b0,length*.5,.61,0,length,.109,2*w+.033);
@@ -287,6 +293,11 @@ export function airportGardens(s){
         }
       }
     });
+    // Preserve the west gallery and side hedges. Only the row across the
+    // extension of this stand can retract, in the high-detail block.
+    if(retract&&z===Z&&z>apron.z&&x<vehicles.plane.x&&X>vehicles.plane.x)
+      s.part({apronGate:true,localGeometry:true},row);
+    else row();
   }
 }
 
@@ -308,7 +319,7 @@ export function airSilhouette(b){
     }
     s.tube(0x79ddee,[bx,.504,bz],[bx,3.76,bz],.169,.36,8);
     for(const [u,v] of airSeats)box(0x327467,u,.737,v,1.868,1.381,.533);
-    apronProfile(s);airportGardens(s);
+    apronProfile(s);airportGardens(s,false);
     s.finish();
   });
 }
