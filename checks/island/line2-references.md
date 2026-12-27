@@ -481,3 +481,10 @@
 | 晶圓學習館 | [比利時 imec](https://www.imec-int.com/en/infrastructure)的製程觀察區和[半導體搬運設備](https://www.muratec.com/cfa/)。 |
 
 執行 `DISTANCE_SET=commerce bash checks/island/line2/run.sh views before street-study 320 390 1280`。目標是同一條街的五處建築，市場與服飾街的街景會和捷運口重疊，另記錄觀察點實際載入的詳細模型。商場二樓影廳由室內路線另驗。
+
+## 45f　天文台、太空中心、火箭和機庫展區
+
+- 觀月台比對格林威治皇家天文台的[望遠鏡](https://www.rmg.co.uk/stories/space-astronomy/history-great-equatorial-telescope)、[子午線](https://www.rmg.co.uk/royal-observatory/attractions/stand-on-prime-meridian-line)與[門鐘](https://www.rmg.co.uk/royal-observatory/attractions/shepherd-gate-clock)。門鐘是比例與位置線索。
+- 太空中心沿通道回看開口與吊車層，參照甘迺迪太空中心[組裝大樓](https://www.nasa.gov/kennedy/partnerships/vehicleassemblybuilding/)和[高門的分幅](https://www.nasa.gov/image-article/vehicle-assembly-building-kennedy-space-center/)。
+- 火箭沿用原模型，從兩個站位對照[火箭園](https://www.kennedyspacecenter.com/explore-attractions/all-attractions/rocket-garden)的直立展示尺度。
+- 軍營展示區的開放中庭與展室參考[英國 Duxford 飛行博物館](https://www.iwm.org.uk/visits/iwm-duxford)的[機庫展館](https://www.iwm.org.uk/visits/iwm-duxford/american-air-museum)。
