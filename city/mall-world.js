@@ -6,7 +6,7 @@ import {mall} from './architecture/sites.js';
 import {mallRoomWalls,mallPassageWalls,mallRooms,rearDoorLimits,rearDoorZ,passage} from './mall-layout.js';
 import {cinemaStair,stairTreads,belt} from './mall-stairs.js';
 import {mezzanine,deckRails,lift,liftWalls} from './architecture/mall-plan.js';
-import {marketDome,colonnade} from './architecture/street-forms.js';
+import {marketDome,colonnade,shadeReach} from './architecture/street-forms.js';
 import {studio} from './architecture/studio.js';
 import {floor,hangingLight,rampSign} from './architecture/finishes.js';
 
@@ -27,7 +27,9 @@ export function mallFloor(list,key,bounds,y,base,grout,shadows,grid){
   s.finish();
 }
 
-export const lobbyExit={inset:.188,y:2.231,width:.916,height:.238};
+// One transom below the awning, with the exit and the atrium on opposite
+// faces. Keep the exit readable when leaving slightly off the centreline.
+export const lobbyExit={inset:-.43,y:2.231,width:.916,height:.238};
 
 function facade(s){
   const {box,sign,soft,tube,group}=s;
@@ -63,28 +65,22 @@ function facade(s){
       box(gold,x+a*.998,1.32,front+.195,.035,2.365,.038);
     }
     box(ink,x,2.429,front,w,.267,.311);
-    const canopy=2.029;
-    box(id==='cinema'?pine:color,x,2.518,front+.579,canopy,.145,1.622);
-    box(0xfce1a1,x,2.455,front+1.389,canopy+.013,.058,.034);
+    const canopy=2.029,reach=shadeReach(room);
+    box(id==='cinema'?pine:color,x,2.518,front+(reach-.231)/2,canopy,.145,reach+.231);
+    box(0xfce1a1,x,2.455,front+reach,canopy+.013,.058,.034);
     // Give each doorway a separate inward face backed by an opaque
     // plate. Reuse the same atlas tile. Clear the canopy on the inside.
     // The cinema's mezzanine soffit is lower than the atrium.
     const lobby=id==='shopping-centre';
-    // The lobby exit is approached head-on. Pull its lettering back
-    // beneath the beam, clear of the top controls on a short phone.
     const board=front-(lobby?lobbyExit.inset:.286),y=lobby?lobbyExit.y:id==='cinema'?2.18:2.396;
-    box(ink,x,y,board+.053,1.72,.337,.087);
+    box(ink,x,lobby?y+.02:y,board+.053,1.72,lobby?.39:.337,.087);
     sign('出口 ↑',x,y,board,lobby?lobbyExit.width:1.063,lobby?lobbyExit.height:.286,Math.PI,'#185c54');
     for(const a of [-1,1])box(gold,x+a*.677,y,board+.004,.163,.026,.024);
     if(id==='shopping-centre'){
       s.part({streetSign:true},()=>{
         soft(pine,x,3.209,38.159,3.535,.766,.24,.104);
         sign('購 物 中 心',x,3.204,38.283,2.842,.448,0,'#185c54');
-        // Use the street face for the building name and the interior
-        // edge for the exit. Both plates share the existing doorway.
-        // Give the smaller plate below the canopy a distinct wayfinding job.
-        box(ink,x,2.301,38.271,1.675,.31,.095);
-        sign('1F  中庭',x,2.297,38.33,1.503,.272,0,'#185c54');
+        sign('1F  中庭',x,2.297,board+.101,1.503,.272,0,'#185c54');
         for(const a of [-1,1])tube(gold,[x+a*1.523,3.008,38.302],[x+a*1.523,3.407,38.302],.037);
       });
     }else if(id==='cinema'){
@@ -285,10 +281,13 @@ function stairs(s){
   // Face the arrival in the arcade, then read the two signs across the
   // slope. A lintel at the old wall plane was inside the portrait camera.
   rampSign(s,'2F 影城  →',-5.717,2.23,31.164,1.62,-half,'#533559');
-  rampSign(s,'2F 影城',-3.701,2.633,33.692,1.09,Math.PI,'#533559');
-  for(const x of [-5.137,-4.282,-3.188])tube(brass,[x,2.794,33.692],[x,5.43,33.692],.022);
-  box(brass,-4.159,2.839,33.692,2.045,.038,.046);
-  rampSign(s,'電扶梯',-4.733,2.633,33.692,.857,Math.PI,'#195853');
+  // Hang both directions at the first riser so the deck and side wall
+  // don't mask the 2 from the original map entrance.
+  const barZ=bottom+.025,barY=2.53;
+  rampSign(s,'2F 影城',-3.841,barY,barZ,1.09,Math.PI,'#533559');
+  for(const x of [-5.277,-4.422,-3.328])tube(brass,[x,barY+.161,barZ],[x,5.43,barZ],.022);
+  box(brass,-4.299,barY+.206,barZ,2.045,.038,.046);
+  rampSign(s,'電扶梯',-4.873,barY,barZ,.857,Math.PI,'#195853');
   rampSign(s,'↓   1F  商場',-3.811,3.641,32.786,1.667,0,'#533559');
 }
 function elevator(s){

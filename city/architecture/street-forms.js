@@ -990,6 +990,9 @@ function galleryGate(s,detail){
 
 // Cloth is attached to the existing head rails rather than a row of
 // sidewalk posts. Solid ends and turned hems stay legible across the road.
+// Shorten only the centre of the atrium shade. Its lamp and solid
+// outline must end together below the view back to the mall name.
+export const shadeReach=room=>room.id==='shopping-centre'?.744:1.389;
 function shopShade(s,room,detail){
   const {x,w,id,front}=room;
   const books=id==='shopping-centre',color=books?0x156358:0xa43d32;
@@ -1159,7 +1162,7 @@ export function colonnade(s,detail){
     const {x,w,front}=room;
     if(room.id==='cinema')southCanopy(s,room,detail);
     else shopShade(s,room,detail);
-    s.lit(()=>box(0xffd899,x,2.397,front+1.36,w-.466,.041,.068));
+    s.lit(()=>box(0xffd899,x,2.397,front+shadeReach(room)-.029,w-.466,.041,.068));
     s.pool(0x977450,x,.152,front+.302,2.334,1.139);
   }
   // The same arcade returns around the atrium instead of terminating at
