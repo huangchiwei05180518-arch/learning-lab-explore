@@ -627,7 +627,8 @@ export async function parts(mode){
       }
     }
   }
-  if(mode==='curb'){
+  if(mode==='curb'||mode==='approach'){
+    const simplified=mode==='approach';
     site=(await import('./city/architecture/sites.js')).busLine;
     const {stops,canopies}=await import('./city/architecture/shuttle-plan.js');
     const {stopFurniture,dispatch,restArea}=await import('./city/architecture/shuttle-stop.js');
@@ -635,14 +636,21 @@ export async function parts(mode){
     const {studio}=await import('./city/architecture/studio.js');
     route=walks;duty=ports;
     options.canopies=canopies;
+    if(simplified){
+      const {blocks}=await import('./city/architecture/blocks.js');
+      const {builder}=await import('./city/district-world.js?v=island-streets-1');
+      blocks.find(b=>b.site===site).preview(builder(list));
+    }
     options.collision='city/architecture/shuttle-plan.js';
     cams={};
     for(const stop of stops){
       const {id,i}=stop;
-      const kit=studio(list,0,0,0,44);
-      stopFurniture(kit,stop);
-      if(!i)dispatch(kit);
-      kit.finish();
+      if(!simplified){
+        const kit=studio(list,0,0,0,44);
+        stopFurniture(kit,stop);
+        if(!i)dispatch(kit);
+        kit.finish();
+      }
       const [x,y,z,w,d]=canopies[i],direction=i===2?-1:1;
       const point=(a,b,c)=>[x+a*direction,b,z+direction*c];
       const far=i?7.278:9.127;
@@ -659,8 +667,10 @@ export async function parts(mode){
       const [u,,v]=stop.pole.mount();
       cams[id+'-signal']=[[u+.413*direction,1.774,v+1.871*direction],[u,1.688,v],57,false];
     }
-    const waiting=studio(list,0,0,0,44);
-    restArea(waiting);waiting.finish();
+    if(!simplified){
+      const waiting=studio(list,0,0,0,44);
+      restArea(waiting);waiting.finish();
+    }
     cams.desk=[[-49.607,1.677,44.594],[-50.016,1.279,42.483],68,false];
     cams.junction=[[-51.588,4.357,46.697],[-48.511,1.688,45.376],83,false];
   }

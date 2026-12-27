@@ -431,3 +431,12 @@
 | [橫濱國際客船碼頭 · 導覽](https://osanbashi.jp/en/about/)與[樓面動線](https://osanbashi.jp/en/floor/) | 主線另一組折面棚與步道疊合後，檢查原有雙拱與新棚之間的淨距，並按客船座標核對飛行保護區。 |
 
 本批提交檢查和拍攝鏡位，保留各線檔案歸屬。整合副本另試了把兩個救生圈由窗心移到窗柱上的掛法，供主線選用。
+
+## 45a　三站的街道遠景 · shuttle-old、shuttle-plaza、shuttle-shops
+
+| 參照來源 | 採用方式 |
+|---|---|
+| [巴西庫里奇巴大眾運輸局 · 站內乘客資訊](https://www.urbs.curitiba.pr.gov.br/portal/estacao-tubo-coronel-dulcidio-ganha-novo-painel-inteligente-com-informacoes-aos-usuarios-inclusive-em-audio/) | 以一條線和三個站點標出所處位置。每個站亭使用相同的排序，站序與島上互動路線板一致。 |
+| [奧地利克倫巴赫站亭群](https://www.bregenzerwald.at/en/activity/busstop-krumbach/) · [紐約公車候車亭](https://www.nyc.gov/html/dot/html/infrastructure/streetfurniture.shtml#busshelter) | 在形狀不同的候車空間保留同一種車頭圖案，從兩側都看得到。縮小後仍呈現路線圖、值班臺與公共座椅。 |
+
+只用實體幾何畫站序和公車。近景另有站名、按燈與切換方向的說明。遠景為靜態路線圖，不宣稱有真實的到站預報或聲音提示。

@@ -4,10 +4,10 @@ import assert from 'node:assert/strict';
 import * as T from '../../vendor/three.module.js';
 import {busLine as line} from '../../city/architecture/sites.js';
 import {canopies,stops,dutyDesk} from '../../city/architecture/shuttle-plan.js';
-import {stopRoof} from '../../city/architecture/shuttle-crowns.js';
+import {stopProfile} from '../../city/architecture/shuttle-crowns.js';
+import {builder} from '../../city/district-world.js';
 import {dispatch,stopFurniture} from '../../city/architecture/shuttle-stop.js';
 import {studio} from '../../city/architecture/studio.js';
-import {shell} from '../../city/architecture/shell.js';
 import {sceneBytes} from '../../city/architecture/resources.js';
 import {eyeHeight,walkingHeight} from '../../city/terrain.js?v=city-seabed-2';
 
@@ -46,12 +46,13 @@ for(const p of stops){
   const h=y-.206;
   const metrics=[];
   for(const near of [false,true]){
-    const list=[],s=near?studio(list,0,0,0,44):shell(list);
+    const list=[];
     if(near){
+      const s=studio(list,0,0,0,44);
       stopFurniture(s,p);
       if(!i)dispatch(s);
-    }else stopRoof(s,i,false);
-    s.finish();
+      s.finish();
+    }else stopProfile(builder(list),i);
     arrays[near?'near':'street'].push(...list);
     const {margin,height}=inspect(list);
     metrics.push(height);
@@ -78,6 +79,28 @@ for(const p of stops){
       for(const k of [-1,0,1])for(const dx of [-1.091,0,1.091])for(const dy of [-.144,0,.144]){
         const hits=shoot(opaque,[x+k*1.313,1.897,z+side*(d/2+3.075)],[a+dx,h+dy,b+side*.002]);
         assert(!hits.length,[id,k,dx,dy,'face',hits[0]?.point.toArray()]);
+      }
+    }
+    // A rider can see both pictograms even with the sign layer hidden.
+    // Check the actual depth of the windscreen, lights and tyres. An
+    // opaque bar in front of the badge must not satisfy the test.
+    const bx=x+side*[1.604,-1.304,-1.218][i],by=y-.149;
+    const r=i===2?.279:.347;
+    for(const u of [side,-side]){
+      for(const [dx,dy,q] of [[0,.12,.0725],[0,.484,.0725],[-.38,-.325,.073],[.38,-.325,.073],[-.38,-.611,.064],[.38,-.611,.064]]){
+        const z0=z+u*(d/2-.011),at=[bx+dx*r,by+dy*r,z0+u*2.9];
+        const hit=shoot(opaque,at,[at[0],at[1],z0])[0];
+        assert(hit&&Math.abs(hit.point.z-z0-u*q)<.002,[id,u,dx,dy,hit?.point.z,z0]);
+      }
+    }
+    if(!near){
+      const [mx,my,mz]=p.map.mount();
+      for(const k of stops.keys()){
+        const cy=my+1.701-k*.345;
+        for(const [dx,q] of [[-.519,.158],[-.438,.146],[0,.139],[.517,k===i?.1235:.1055]]){
+          const hit=shoot(opaque,[mx+dx*side,cy,mz+1.47*side],[mx+dx*side,cy,mz])[0];
+          assert(hit&&Math.abs(hit.point.z-mz-side*q)<.002,[id,'approach map',k,dx,hit?.point.z,mz+side*q]);
+        }
       }
     }
     // An unobstructed 2.1-m head zone over the public edge and waiting
