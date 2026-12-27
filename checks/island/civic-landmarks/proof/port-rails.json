@@ -1,0 +1,2601 @@
+{
+ "offlineModel": {
+  "area": "port",
+  "triangles": 48566,
+  "objects": 22,
+  "bytes": 1550536,
+  "origin": [
+   95.7,
+   60.3
+  ],
+  "sha256": "69d5370838a520604e6dda88381d0c8f62b320c94005fa6675281e77dc3d0af7",
+  "poses": [
+   [
+    80,
+    6,
+    74,
+    93,
+    2,
+    58,
+    30
+   ],
+   [
+    97,
+    8,
+    39,
+    101,
+    2,
+    59,
+    42
+   ],
+   [
+    126,
+    7,
+    82,
+    107,
+    2,
+    58,
+    38
+   ]
+  ],
+  "render": [
+   {
+    "view": 0,
+    "source": {
+     "equal": true,
+     "mean": 0.0,
+     "peak": 0
+    },
+    "reimport": {
+     "equal": true,
+     "mean": 0.0,
+     "peak": 0
+    }
+   },
+   {
+    "view": 1,
+    "source": {
+     "equal": true,
+     "mean": 0.0,
+     "peak": 0
+    },
+    "reimport": {
+     "equal": true,
+     "mean": 0.0,
+     "peak": 0
+    }
+   },
+   {
+    "view": 2,
+    "source": {
+     "equal": true,
+     "mean": 0.0,
+     "peak": 0
+    },
+    "reimport": {
+     "equal": true,
+     "mean": 0.0,
+     "peak": 0
+    }
+   }
+  ],
+  "issues": {
+   "numErrors": 0,
+   "numWarnings": 0,
+   "numInfos": 0,
+   "numHints": 0,
+   "messages": [],
+   "truncated": false
+  }
+ },
+ "portOnly": {
+  "sha": "1a66a2167e8f509a660267b8b4048c77a569ae43",
+  "scope": "Line 3 batch 5 passenger pier changes only. No third line hospital, school library or air. Export without Git.",
+  "add": {
+   "city/architecture/civic-landmarks/port.js": "e2f4c030c19a34129346d3df637875f344dbac057a02c7d51dca39eca37c17f7",
+   "city/architecture/civic-landmarks/port-front.js": "36c70d81089ca507cfd5ab4174b75c43e3c584fc1d0efd3a362d6e614306fcdd",
+   "city/architecture/civic-landmarks/port-entry.js": "08a416dfd5cd1d498de3b316550764ed22e37fd9d5ad66b925e27e9038318c83"
+  },
+  "shared": [
+   "city/architecture/blocks.js",
+   "city/architecture/blocks.min.js",
+   "knowledge-city.html"
+  ],
+  "unchanged": {
+   "city/architecture/clinic.js": "524cf55f175dd86d025768a49b435c8a76a611511d6fb5077ef7ad3e80e90343",
+   "city/architecture/garden-forms.js": "1f9c92ec0187bec22db799419965f380802d6e88fa639d88c79c7c0a7eba34af",
+   "city/architecture/clinic-hall.js": "6ca8f35d0fdca45c0ca4df5fd0f323072f80153e876f79548709814581b77d05",
+   "city/architecture/sites.js": "9a117db3fec7d0e1372f80f900f7bc8d77b2bd1073b5be1baf7b21dc67593c19",
+   "city/architecture/health-plan.js": "ae3b1ce84a3119b59fa1e7598bf73beac5ccc11985b0351a7dbc2a498c497619",
+   "city/architecture/health-gallery.js": "626c3dfe89d5042ecaf3b7d62e44e910f6b5a4b9f137e8c0b26158e0a215da2c",
+   "city/architecture/health-collection.js": "5e7b9560ab97082aa6de213a99cc4de8711a40d294627a652f9f1ea9cda3a9dd",
+   "city/hospital-lobby.js": "0d31846add64bf4e4da3fdb3342334b58c3c2fd492989ac6e6e2f0c623363ceb",
+   "city/architecture/fire-wing.js": "5f9db826ca5e55f5804afbe118d03c81e03d8800ebd3110d87a83c469bebead9",
+   "city/architecture/fire-engine.js": "3eef9d55683b92e63bac67e1befbec88914351efb867494507a54cea7b040b16",
+   "city/architecture/harbour.js": "54544b1ac981ddb0a7a92f32d8848bb38fd8c5f0ac43a4ab1e98381b3d9310b4",
+   "city/architecture/pier-deck.js": "f7affa04585d001d491a1eef69b60a1dd083d23abd22ade0781e96f08089673f",
+   "city/passenger-service.js": "d60817ab51966750004b11137f1c0d6cf91de36d377eddb6906fa558ab420289",
+   "city/passenger-pier.js": "94c38f3832868df114fc56b0602a8547e3ca6bdadeac329a84d5a666eb225efc"
+  },
+  "checks": {
+   "regenerate": 0,
+   "street-assets": 0,
+   "gardens": 0,
+   "clinic-growth": 0,
+   "clinic-growth --empty": 0,
+   "clinic-growth --deep": 0,
+   "routes": 0,
+   "placement": 0,
+   "spatial": 0,
+   "ownership": 0,
+   "navigation": 0,
+   "journey": 0
+  }
+ },
+ "additionalBlind": [
+  {
+   "role": "first-mask",
+   "width": 1280,
+   "image": "port-first-mask-1280.png",
+   "first": "海邊的釣魚碼頭",
+   "score": 4,
+   "features": "把懸空纜繩看成兩根釣竿",
+   "second": "渡船碼頭",
+   "sha256": "5a37e3f05334556d83b120c3786562b61ac118ca60bcde8d1bad79f960f13973"
+  },
+  {
+   "role": "first-mask",
+   "width": 320,
+   "image": "port-first-mask-320.png",
+   "first": "海邊的渡船碼頭",
+   "score": 4,
+   "features": "頂棚、木棧橋、護欄、救生圈與浮標",
+   "second": "海濱觀景棧橋",
+   "sha256": "7136ca40fe9c171e728a0094ca587b804a549c81987b7a7593502b3ed19d81ba"
+  },
+  {
+   "role": "first-mask",
+   "width": 390,
+   "image": "port-first-mask-390.png",
+   "first": "海邊的渡輪碼頭",
+   "score": 4,
+   "features": "懸掛式底板、救生圈、木棧橋、箭頭與浮標",
+   "second": "海濱觀景棧橋",
+   "sha256": "ced773aca23cc28df538df9b7184fbf9b370aaf0df735aaffab62c5d9dabb3ea"
+  },
+  {
+   "role": "separate",
+   "width": 1280,
+   "image": "port-separate-1280.png",
+   "first": "海邊的棧橋式碼頭",
+   "score": 5,
+   "features": "海上木棧橋、護欄、燈、救生圈和浮標",
+   "second": "海濱觀景棧橋",
+   "sha256": "77a568ed5ece6150b3e785b07b4e06861bbdbb873011fc6ccd1bb04adcc86d51"
+  },
+  {
+   "role": "separate",
+   "width": 320,
+   "image": "port-separate-320.png",
+   "first": "海邊的棧橋碼頭",
+   "score": 5,
+   "features": "木棧橋、護欄、入口救生圈和浮標",
+   "second": "海濱觀景棧道",
+   "sha256": "f65e1fe36744f747dcc7619d4c2f1277d523c42101e116cd9ddbe9ac8b241c12"
+  },
+  {
+   "role": "separate",
+   "width": 390,
+   "image": "port-separate-390.png",
+   "first": "海邊的登船碼頭",
+   "score": 4,
+   "features": "木棧橋、救生圈、護欄、燈與浮標",
+   "second": "海濱觀景棧橋",
+   "sha256": "3e7af2f23fdf93bd8d9ae8bb585535064a1de92b4f4ae5d573a9a2db2d6564ae"
+  },
+  {
+   "role": "inside",
+   "width": 1280,
+   "image": "port-interior-after.png",
+   "first": "渡輪碼頭售票與候船區",
+   "score": 4,
+   "features": "工作人員與櫃檯、救生圈、船舵、儀表和操縱桿",
+   "second": "觀光船上接待區",
+   "sha256": "06689e0baf7842d20121011fc396dc82089451acefe2f08b8b397ddbecc53988"
+  }
+ ],
+ "manual": [
+  {
+   "width": 1280,
+   "touch": false,
+   "pushes": [
+    {
+     "tag": "ship-side",
+     "axis": "z",
+     "boundary": 59.599999999999994,
+     "positions": [
+      {
+       "room": "",
+       "mode": "walk",
+       "x": 111.44500000000014,
+       "z": 60.30000104698961,
+       "yaw": 1.8310546884281464e-07,
+       "pitch": -0.058,
+       "flying": false,
+       "lift": 0,
+       "elevation": 2.783100000000003
+      },
+      {
+       "room": "",
+       "mode": "walk",
+       "x": 111.4449999085939,
+       "z": 59.80080104698961,
+       "yaw": 1.8310546884281464e-07,
+       "pitch": -0.058,
+       "flying": false,
+       "lift": 0,
+       "elevation": 2.778300399353236
+      },
+      {
+       "room": "",
+       "mode": "walk",
+       "x": 111.44499981718766,
+       "z": 59.62530104698961,
+       "yaw": 1.8310546884281464e-07,
+       "pitch": -0.058,
+       "flying": false,
+       "lift": 0,
+       "elevation": 2.774332455371036
+      },
+      {
+       "room": "",
+       "mode": "walk",
+       "x": 111.44499972578143,
+       "z": 59.62530104698961,
+       "yaw": 1.8310546884281464e-07,
+       "pitch": -0.058,
+       "flying": false,
+       "lift": 0,
+       "elevation": 2.7743324389179134
+      },
+      {
+       "room": "",
+       "mode": "walk",
+       "x": 111.4449996343752,
+       "z": 59.62530104698961,
+       "yaw": 1.8310546884281464e-07,
+       "pitch": -0.058,
+       "flying": false,
+       "lift": 0,
+       "elevation": 2.774332422464791
+      }
+     ],
+     "retreat": {
+      "room": "",
+      "mode": "walk",
+      "x": 111.44499972578143,
+      "z": 60.12450104698961,
+      "yaw": 1.8310546884281464e-07,
+      "pitch": -0.058,
+      "flying": false,
+      "lift": 0,
+      "elevation": 2.782506744903557
+     }
+    },
+    {
+     "tag": "end-stop",
+     "axis": "x",
+     "boundary": 118.02,
+     "positions": [
+      {
+       "room": "",
+       "mode": "walk",
+       "x": 116.93356660719931,
+       "z": 60.2945334797876,
+       "yaw": -1.57079638671875,
+       "pitch": -0.058,
+       "flying": false,
+       "lift": 0,
+       "elevation": 4.273425363894033
+      },
+      {
+       "room": "",
+       "mode": "walk",
+       "x": 117.43276660719931,
+       "z": 60.294533509701594,
+       "yaw": -1.57079638671875,
+       "pitch": -0.058,
+       "flying": false,
+       "lift": 0,
+       "elevation": 4.473105363908028
+      },
+      {
+       "room": "",
+       "mode": "walk",
+       "x": 117.93196660719931,
+       "z": 60.294533539615585,
+       "yaw": -1.57079638671875,
+       "pitch": -0.058,
+       "flying": false,
+       "lift": 0,
+       "elevation": 4.67278536392203
+      },
+      {
+       "room": "",
+       "mode": "walk",
+       "x": 117.93196660719931,
+       "z": 60.29453356952958,
+       "yaw": -1.57079638671875,
+       "pitch": -0.058,
+       "flying": false,
+       "lift": 0,
+       "elevation": 4.672785363936024
+      },
+      {
+       "room": "",
+       "mode": "walk",
+       "x": 117.96316660719931,
+       "z": 60.29453359944356,
+       "yaw": -1.57079638671875,
+       "pitch": -0.058,
+       "flying": false,
+       "lift": 0,
+       "elevation": 4.685265363950023
+      },
+      {
+       "room": "",
+       "mode": "walk",
+       "x": 117.96316660719931,
+       "z": 60.29453362935755,
+       "yaw": -1.57079638671875,
+       "pitch": -0.058,
+       "flying": false,
+       "lift": 0,
+       "elevation": 4.685265363964019
+      },
+      {
+       "room": "",
+       "mode": "walk",
+       "x": 117.99436660719931,
+       "z": 60.294533659271536,
+       "yaw": -1.57079638671875,
+       "pitch": -0.058,
+       "flying": false,
+       "lift": 0,
+       "elevation": 4.697745363978019
+      },
+      {
+       "room": "",
+       "mode": "walk",
+       "x": 117.99436660719931,
+       "z": 60.29453368918553,
+       "yaw": -1.57079638671875,
+       "pitch": -0.058,
+       "flying": false,
+       "lift": 0,
+       "elevation": 4.697745363992013
+      },
+      {
+       "room": "",
+       "mode": "walk",
+       "x": 117.99436660719931,
+       "z": 60.29453371909952,
+       "yaw": -1.57079638671875,
+       "pitch": -0.058,
+       "flying": false,
+       "lift": 0,
+       "elevation": 4.697745364006014
+      }
+     ],
+     "retreat": {
+      "room": "",
+      "mode": "walk",
+      "x": 117.49516660719931,
+      "z": 60.294533689185535,
+      "yaw": -1.57079638671875,
+      "pitch": -0.058,
+      "flying": false,
+      "lift": 0,
+      "elevation": 4.498065363992012
+     }
+    },
+    {
+     "tag": "sea-side",
+     "axis": "z",
+     "boundary": 61.0,
+     "positions": [
+      {
+       "room": "",
+       "mode": "walk",
+       "x": 117.49516660719931,
+       "z": 60.294533689185535,
+       "yaw": -3.1415929565429677,
+       "pitch": -0.058,
+       "flying": false,
+       "lift": 0,
+       "elevation": 4.498065363992012
+      },
+      {
+       "room": "",
+       "mode": "walk",
+       "x": 117.49516645596509,
+       "z": 60.793733689185515,
+       "yaw": -3.1415929565429677,
+       "pitch": -0.058,
+       "flying": false,
+       "lift": 0,
+       "elevation": 4.48763309987622
+      },
+      {
+       "room": "",
+       "mode": "walk",
+       "x": 117.49516630473086,
+       "z": 60.980933689185505,
+       "yaw": -3.1415929565429677,
+       "pitch": -0.058,
+       "flying": false,
+       "lift": 0,
+       "elevation": 4.47822141640024
+      },
+      {
+       "room": "",
+       "mode": "walk",
+       "x": 117.49516615349663,
+       "z": 60.980933689185505,
+       "yaw": -3.1415929565429677,
+       "pitch": -0.058,
+       "flying": false,
+       "lift": 0,
+       "elevation": 4.478221355906547
+      },
+      {
+       "room": "",
+       "mode": "walk",
+       "x": 117.4951660022624,
+       "z": 60.980933689185505,
+       "yaw": -3.1415929565429677,
+       "pitch": -0.058,
+       "flying": false,
+       "lift": 0,
+       "elevation": 4.478221295412855
+      }
+     ],
+     "retreat": {
+      "room": "",
+      "mode": "walk",
+      "x": 117.49516615349661,
+      "z": 60.481733689185525,
+      "yaw": -3.1415929565429677,
+      "pitch": -0.058,
+      "flying": false,
+      "lift": 0,
+      "elevation": 4.496652900072647
+     }
+    }
+   ],
+   "poses": [
+    {
+     "tag": "start",
+     "pose": {
+      "room": "",
+      "mode": "walk",
+      "x": 93.973,
+      "z": 60.3,
+      "yaw": -1.491,
+      "pitch": -0.058,
+      "flying": false,
+      "lift": 0,
+      "elevation": 0
+     },
+     "where": "客運棧橋・公共等候棚"
+    },
+    {
+     "tag": "ramp",
+     "pose": {
+      "room": "",
+      "mode": "walk",
+      "x": 102.95860000000009,
+      "z": 60.3000005384518,
+      "yaw": -1.57079638671875,
+      "pitch": -0.058,
+      "flying": false,
+      "lift": 0,
+      "elevation": 1.2522804241745626
+     },
+     "where": "客運棧橋・岸側坡道"
+    },
+    {
+     "tag": "ship-side",
+     "pose": {
+      "room": "",
+      "mode": "walk",
+      "x": 111.4449996343752,
+      "z": 59.62530104698961,
+      "yaw": 1.8310546884281464e-07,
+      "pitch": -0.058,
+      "flying": false,
+      "lift": 0,
+      "elevation": 2.774332422464791
+     },
+     "where": "客運棧橋"
+    },
+    {
+     "tag": "end-stop",
+     "pose": {
+      "room": "",
+      "mode": "walk",
+      "x": 117.99436660719931,
+      "z": 60.29453371909952,
+      "yaw": -1.57079638671875,
+      "pitch": -0.058,
+      "flying": false,
+      "lift": 0,
+      "elevation": 4.697745364006014
+     },
+     "where": "客運棧橋・觀海點"
+    },
+    {
+     "tag": "sea-side",
+     "pose": {
+      "room": "",
+      "mode": "walk",
+      "x": 117.4951660022624,
+      "z": 60.980933689185505,
+      "yaw": -3.1415929565429677,
+      "pitch": -0.058,
+      "flying": false,
+      "lift": 0,
+      "elevation": 4.478221295412855
+     },
+     "where": "客運棧橋・觀海點"
+    },
+    {
+     "tag": "back",
+     "pose": {
+      "room": "",
+      "mode": "walk",
+      "x": 94.03410402084971,
+      "z": 60.29978532795681,
+      "yaw": -7.774185485839849,
+      "pitch": -0.058,
+      "flying": false,
+      "lift": 0,
+      "elevation": 0
+     },
+     "where": "客運棧橋・公共等候棚"
+    }
+   ],
+   "motion": [
+    {
+     "tag": "up-ramp",
+     "images": 10,
+     "frames": 23,
+     "smallestRange": 200.33333333333334,
+     "lowestMean": 147.90658664204372,
+     "gap": 0.5007524601695919,
+     "spin": 0.026599060058593693
+    },
+    {
+     "tag": "beside-ferry",
+     "images": 9,
+     "frames": 22,
+     "smallestRange": 207,
+     "lowestMean": 152.90581717451525,
+     "gap": 0.49920000000001696,
+     "spin": 0
+    },
+    {
+     "tag": "ship-side",
+     "images": 3,
+     "frames": 15,
+     "smallestRange": 215,
+     "lowestMean": 152.55620960295474,
+     "gap": 0.4992000000000031,
+     "spin": 0.13089978027343752
+    },
+    {
+     "tag": "to-lookout",
+     "images": 8,
+     "frames": 24,
+     "smallestRange": 214.33333333333334,
+     "lowestMean": 150.9669513696522,
+     "gap": 0.49920000000002396,
+     "spin": 0.13348089599609372
+    },
+    {
+     "tag": "end-stop",
+     "images": 2,
+     "frames": 14,
+     "smallestRange": 104,
+     "lowestMean": 154.86038011695908,
+     "gap": 0.49920000000000275,
+     "spin": 0.05365673828125006
+    },
+    {
+     "tag": "sea-side",
+     "images": 3,
+     "frames": 15,
+     "smallestRange": 104,
+     "lowestMean": 157.34237457679288,
+     "gap": 0.49920000000000336,
+     "spin": 0.13089978027343752
+    },
+    {
+     "tag": "return-on-deck",
+     "images": 17,
+     "frames": 45,
+     "smallestRange": 101.33333333333333,
+     "lowestMean": 157.18805786395814,
+     "gap": 0.4992000000000006,
+     "spin": 0.13194476318359394
+    },
+    {
+     "tag": "down-ramp",
+     "images": 9,
+     "frames": 28,
+     "smallestRange": 197.66666666666666,
+     "lowestMean": 124.41635887965528,
+     "gap": 0.5007524409982326,
+     "spin": 0.048684936523437194
+    },
+    {
+     "tag": "face-water",
+     "images": 7,
+     "frames": 21,
+     "smallestRange": 205,
+     "lowestMean": 126.02885503231762,
+     "gap": 0,
+     "spin": 0.1459675292968754
+    }
+   ],
+   "samples": 68,
+   "peak": 11716984,
+   "stops": [
+    59.6253,
+    117.9944,
+    60.9809
+   ],
+   "diff": 0.0611
+  },
+  {
+   "width": 320,
+   "touch": true,
+   "pushes": [
+    {
+     "tag": "ship-side",
+     "axis": "z",
+     "boundary": 59.599999999999994,
+     "positions": [
+      {
+       "room": "",
+       "mode": "walk",
+       "x": 111.47620000000035,
+       "z": 60.30000104885915,
+       "yaw": 1.83105468426481e-07,
+       "pitch": -0.058,
+       "flying": false,
+       "lift": 0,
+       "elevation": 2.788716000000041
+      },
+      {
+       "room": "",
+       "mode": "walk",
+       "x": 111.47619992858922,
+       "z": 59.91000104885915,
+       "yaw": 1.83105468426481e-07,
+       "pitch": -0.058,
+       "flying": false,
+       "lift": 0,
+       "elevation": 2.785786556902838
+      },
+      {
+       "room": "",
+       "mode": "walk",
+       "x": 111.47619983718296,
+       "z": 59.722801048859154,
+       "yaw": 1.83105468426481e-07,
+       "pitch": -0.058,
+       "flying": false,
+       "lift": 0,
+       "elevation": 2.7822993354945753
+      },
+      {
+       "room": "",
+       "mode": "walk",
+       "x": 111.4761997457767,
+       "z": 59.691601048859155,
+       "yaw": 1.83105468426481e-07,
+       "pitch": -0.058,
+       "flying": false,
+       "lift": 0,
+       "elevation": 2.7815868790347924
+      },
+      {
+       "room": "",
+       "mode": "walk",
+       "x": 111.47619967436557,
+       "z": 59.652601048859154,
+       "yaw": 1.83105468426481e-07,
+       "pitch": -0.058,
+       "flying": false,
+       "lift": 0,
+       "elevation": 2.780643586144471
+      },
+      {
+       "room": "",
+       "mode": "walk",
+       "x": 111.47619960295445,
+       "z": 59.61360104885915,
+       "yaw": 1.83105468426481e-07,
+       "pitch": -0.058,
+       "flying": false,
+       "lift": 0,
+       "elevation": 2.7796417043341504
+      },
+      {
+       "room": "",
+       "mode": "walk",
+       "x": 111.47619951154819,
+       "z": 59.61360104885915,
+       "yaw": 1.83105468426481e-07,
+       "pitch": -0.058,
+       "flying": false,
+       "lift": 0,
+       "elevation": 2.779641687881023
+      },
+      {
+       "room": "",
+       "mode": "walk",
+       "x": 111.47619942014192,
+       "z": 59.61360104885915,
+       "yaw": 1.83105468426481e-07,
+       "pitch": -0.058,
+       "flying": false,
+       "lift": 0,
+       "elevation": 2.7796416714278953
+      }
+     ],
+     "retreat": {
+      "room": "",
+      "mode": "walk",
+      "x": 111.47619949155305,
+      "z": 60.00360104885915,
+      "yaw": 1.83105468426481e-07,
+      "pitch": -0.058,
+      "flying": false,
+      "lift": 0,
+      "elevation": 2.787023872445094
+     }
+    },
+    {
+     "tag": "end-stop",
+     "axis": "x",
+     "boundary": 118.02,
+     "positions": [
+      {
+       "room": "",
+       "mode": "walk",
+       "x": 116.86634499737687,
+       "z": 60.28718029007151,
+       "yaw": -1.5707963867187504,
+       "pitch": -0.058,
+       "flying": false,
+       "lift": 0,
+       "elevation": 4.246530964986343
+      },
+      {
+       "room": "",
+       "mode": "walk",
+       "x": 117.25634499737687,
+       "z": 60.287180313441816,
+       "yaw": -1.5707963867187504,
+       "pitch": -0.058,
+       "flying": false,
+       "lift": 0,
+       "elevation": 4.402530965011991
+      },
+      {
+       "room": "",
+       "mode": "walk",
+       "x": 117.64634499737687,
+       "z": 60.28718033681212,
+       "yaw": -1.5707963867187504,
+       "pitch": -0.058,
+       "flying": false,
+       "lift": 0,
+       "elevation": 4.558530965037633
+      },
+      {
+       "room": "",
+       "mode": "walk",
+       "x": 117.99734499737687,
+       "z": 60.287180360182425,
+       "yaw": -1.5707963867187504,
+       "pitch": -0.058,
+       "flying": false,
+       "lift": 0,
+       "elevation": 4.698930965063282
+      },
+      {
+       "room": "",
+       "mode": "walk",
+       "x": 117.99734499737687,
+       "z": 60.28718038355273,
+       "yaw": -1.5707963867187504,
+       "pitch": -0.058,
+       "flying": false,
+       "lift": 0,
+       "elevation": 4.698930965088929
+      },
+      {
+       "room": "",
+       "mode": "walk",
+       "x": 117.99734499737687,
+       "z": 60.287180406923035,
+       "yaw": -1.5707963867187504,
+       "pitch": -0.058,
+       "flying": false,
+       "lift": 0,
+       "elevation": 4.69893096511457
+      }
+     ],
+     "retreat": {
+      "room": "",
+      "mode": "walk",
+      "x": 117.60734499737687,
+      "z": 60.28718038355273,
+      "yaw": -1.5707963867187504,
+      "pitch": -0.058,
+      "flying": false,
+      "lift": 0,
+      "elevation": 4.542930965088928
+     }
+    },
+    {
+     "tag": "sea-side",
+     "axis": "z",
+     "boundary": 61.0,
+     "positions": [
+      {
+       "room": "",
+       "mode": "walk",
+       "x": 117.60734499737687,
+       "z": 60.28718038355273,
+       "yaw": -3.1415925598144523,
+       "pitch": -0.058,
+       "flying": false,
+       "lift": 0,
+       "elevation": 4.542930965088928
+      },
+      {
+       "room": "",
+       "mode": "walk",
+       "x": 117.60734503394926,
+       "z": 60.67718038355273,
+       "yaw": -3.1415925598144523,
+       "pitch": -0.058,
+       "flying": false,
+       "lift": 0,
+       "elevation": 4.536849069793361
+      },
+      {
+       "room": "",
+       "mode": "walk",
+       "x": 117.60734507052165,
+       "z": 60.89168038355273,
+       "yaw": -3.1415925598144523,
+       "pitch": -0.058,
+       "flying": false,
+       "lift": 0,
+       "elevation": 4.527954361263827
+      },
+      {
+       "room": "",
+       "mode": "walk",
+       "x": 117.60734510709403,
+       "z": 60.93068038355273,
+       "yaw": -3.1415925598144523,
+       "pitch": -0.058,
+       "flying": false,
+       "lift": 0,
+       "elevation": 4.525914011300328
+      },
+      {
+       "room": "",
+       "mode": "walk",
+       "x": 117.60734514366642,
+       "z": 60.969680383552735,
+       "yaw": -3.1415925598144523,
+       "pitch": -0.058,
+       "flying": false,
+       "lift": 0,
+       "elevation": 4.52374346373683
+      },
+      {
+       "room": "",
+       "mode": "walk",
+       "x": 117.60734518023881,
+       "z": 60.969680383552735,
+       "yaw": -3.1415925598144523,
+       "pitch": -0.058,
+       "flying": false,
+       "lift": 0,
+       "elevation": 4.523743478365786
+      },
+      {
+       "room": "",
+       "mode": "walk",
+       "x": 117.60734522705145,
+       "z": 60.969680383552735,
+       "yaw": -3.1415925598144523,
+       "pitch": -0.058,
+       "flying": false,
+       "lift": 0,
+       "elevation": 4.523743497090843
+      }
+     ],
+     "retreat": {
+      "room": "",
+      "mode": "walk",
+      "x": 117.60734519047907,
+      "z": 60.579680383552734,
+      "yaw": -3.1415925598144523,
+      "pitch": -0.058,
+      "flying": false,
+      "lift": 0,
+      "elevation": 4.539590212386409
+     }
+    }
+   ],
+   "poses": [
+    {
+     "tag": "start",
+     "pose": {
+      "room": "",
+      "mode": "walk",
+      "x": 93.973,
+      "z": 60.3,
+      "yaw": -1.491,
+      "pitch": -0.058,
+      "flying": false,
+      "lift": 0,
+      "elevation": 0
+     },
+     "where": "客運棧橋・公共等候棚"
+    },
+    {
+     "tag": "ramp",
+     "pose": {
+      "room": "",
+      "mode": "walk",
+      "x": 102.97420000000018,
+      "z": 60.300000539386566,
+      "yaw": -1.5707963867187504,
+      "pitch": -0.058,
+      "flying": false,
+      "lift": 0,
+      "elevation": 1.2563196846305544
+     },
+     "where": "客運棧橋・岸側坡道"
+    },
+    {
+     "tag": "ship-side",
+     "pose": {
+      "room": "",
+      "mode": "walk",
+      "x": 111.47619942014192,
+      "z": 59.61360104885915,
+      "yaw": 1.83105468426481e-07,
+      "pitch": -0.058,
+      "flying": false,
+      "lift": 0,
+      "elevation": 2.7796416714278953
+     },
+     "where": "客運棧橋"
+    },
+    {
+     "tag": "end-stop",
+     "pose": {
+      "room": "",
+      "mode": "walk",
+      "x": 117.99734499737687,
+      "z": 60.287180406923035,
+      "yaw": -1.5707963867187504,
+      "pitch": -0.058,
+      "flying": false,
+      "lift": 0,
+      "elevation": 4.69893096511457
+     },
+     "where": "客運棧橋・觀海點"
+    },
+    {
+     "tag": "sea-side",
+     "pose": {
+      "room": "",
+      "mode": "walk",
+      "x": 117.60734522705145,
+      "z": 60.969680383552735,
+      "yaw": -3.1415925598144523,
+      "pitch": -0.058,
+      "flying": false,
+      "lift": 0,
+      "elevation": 4.523743497090843
+     },
+     "where": "客運棧橋・觀海點"
+    },
+    {
+     "tag": "back",
+     "pose": {
+      "room": "",
+      "mode": "walk",
+      "x": 94.20999006143025,
+      "z": 60.30008809273092,
+      "yaw": -7.774185485839841,
+      "pitch": -0.058,
+      "flying": false,
+      "lift": 0,
+      "elevation": 0
+     },
+     "where": "客運棧橋・公共等候棚"
+    }
+   ],
+   "motion": [
+    {
+     "tag": "up-ramp",
+     "images": 8,
+     "frames": 25,
+     "smallestRange": 203.33333333333334,
+     "lowestMean": 133.3624901497242,
+     "gap": 0.5007524601695919,
+     "spin": 0.019949096679687583
+    },
+    {
+     "tag": "beside-ferry",
+     "images": 8,
+     "frames": 19,
+     "smallestRange": 205.33333333333334,
+     "lowestMean": 163.5722858701582,
+     "gap": 0.49920000000001696,
+     "spin": 0
+    },
+    {
+     "tag": "ship-side",
+     "images": 4,
+     "frames": 22,
+     "smallestRange": 213.66666666666666,
+     "lowestMean": 154.73595199127115,
+     "gap": 0.3900000000000164,
+     "spin": 0.09817483520507819
+    },
+    {
+     "tag": "to-lookout",
+     "images": 8,
+     "frames": 29,
+     "smallestRange": 202.66666666666666,
+     "lowestMean": 152.179002242832,
+     "gap": 0.49920000000001646,
+     "spin": 0.10145994567871097
+    },
+    {
+     "tag": "end-stop",
+     "images": 2,
+     "frames": 6,
+     "smallestRange": 104,
+     "lowestMean": 156.30993513972237,
+     "gap": 0.39000000000000123,
+     "spin": 0.026281082153320368
+    },
+    {
+     "tag": "sea-side",
+     "images": 4,
+     "frames": 21,
+     "smallestRange": 168.33333333333334,
+     "lowestMean": 153.36406619385343,
+     "gap": 0.39000000000000334,
+     "spin": 0.09817483520507819
+    },
+    {
+     "tag": "return-on-deck",
+     "images": 16,
+     "frames": 54,
+     "smallestRange": 182.66666666666666,
+     "lowestMean": 161.41001394192884,
+     "gap": 0.39000000000001905,
+     "spin": 0.09937136840820315
+    },
+    {
+     "tag": "down-ramp",
+     "images": 8,
+     "frames": 31,
+     "smallestRange": 195,
+     "lowestMean": 114.79620537067346,
+     "gap": 0.39121285933785926,
+     "spin": 0.037192504882812116
+    },
+    {
+     "tag": "face-water",
+     "images": 7,
+     "frames": 28,
+     "smallestRange": 204,
+     "lowestMean": 116.72661696065951,
+     "gap": 0,
+     "spin": 0.1093365936279298
+    }
+   ],
+   "samples": 65,
+   "peak": 11716984,
+   "stops": [
+    59.6136,
+    117.9973,
+    60.9697
+   ],
+   "diff": 0.237
+  },
+  {
+   "width": 390,
+   "touch": true,
+   "pushes": [
+    {
+     "tag": "ship-side",
+     "axis": "z",
+     "boundary": 59.599999999999994,
+     "positions": [
+      {
+       "room": "",
+       "mode": "walk",
+       "x": 111.38260000000022,
+       "z": 60.300001043250326,
+       "yaw": 1.83105468426481e-07,
+       "pitch": -0.058,
+       "flying": false,
+       "lift": 0,
+       "elevation": 2.7718680000000187
+      },
+      {
+       "room": "",
+       "mode": "walk",
+       "x": 111.3825999285891,
+       "z": 59.910001043250325,
+       "yaw": 1.83105468426481e-07,
+       "pitch": -0.058,
+       "flying": false,
+       "lift": 0,
+       "elevation": 2.768938556818557
+      },
+      {
+       "room": "",
+       "mode": "walk",
+       "x": 111.38259985717798,
+       "z": 59.695501043250324,
+       "yaw": 1.83105468426481e-07,
+       "pitch": -0.058,
+       "flying": false,
+       "lift": 0,
+       "elevation": 2.764830004569452
+      },
+      {
+       "room": "",
+       "mode": "walk",
+       "x": 111.38259978576686,
+       "z": 59.65650104325032,
+       "yaw": 1.83105468426481e-07,
+       "pitch": -0.058,
+       "flying": false,
+       "lift": 0,
+       "elevation": 2.7638925705627053
+      },
+      {
+       "room": "",
+       "mode": "walk",
+       "x": 111.3825996943606,
+       "z": 59.625301043250325,
+       "yaw": 1.83105468426481e-07,
+       "pitch": -0.058,
+       "flying": false,
+       "lift": 0,
+       "elevation": 2.7631004331649813
+      },
+      {
+       "room": "",
+       "mode": "walk",
+       "x": 111.38259962294947,
+       "z": 59.625301043250325,
+       "yaw": 1.83105468426481e-07,
+       "pitch": -0.058,
+       "flying": false,
+       "lift": 0,
+       "elevation": 2.7631004203109795
+      },
+      {
+       "room": "",
+       "mode": "walk",
+       "x": 111.38259955153835,
+       "z": 59.625301043250325,
+       "yaw": 1.83105468426481e-07,
+       "pitch": -0.058,
+       "flying": false,
+       "lift": 0,
+       "elevation": 2.763100407456977
+      }
+     ],
+     "retreat": {
+      "room": "",
+      "mode": "walk",
+      "x": 111.38259962294947,
+      "z": 60.015301043250325,
+      "yaw": 1.83105468426481e-07,
+      "pitch": -0.058,
+      "flying": false,
+      "lift": 0,
+      "elevation": 2.7703068417984373
+     }
+    },
+    {
+     "tag": "end-stop",
+     "axis": "x",
+     "boundary": 118.02,
+     "positions": [
+      {
+       "room": "",
+       "mode": "walk",
+       "x": 117.03841644698471,
+       "z": 60.29644138713544,
+       "yaw": -1.570796386718749,
+       "pitch": -0.058,
+       "flying": false,
+       "lift": 0,
+       "elevation": 4.315366036786433
+      },
+      {
+       "room": "",
+       "mode": "walk",
+       "x": 117.42841644698471,
+       "z": 60.29644141050574,
+       "yaw": -1.570796386718749,
+       "pitch": -0.058,
+       "flying": false,
+       "lift": 0,
+       "elevation": 4.471366036793549
+      },
+      {
+       "room": "",
+       "mode": "walk",
+       "x": 117.92761644698473,
+       "z": 60.29644144041973,
+       "yaw": -1.570796386718749,
+       "pitch": -0.058,
+       "flying": false,
+       "lift": 0,
+       "elevation": 4.671046036802668
+      },
+      {
+       "room": "",
+       "mode": "walk",
+       "x": 117.95881644698473,
+       "z": 60.29644147033371,
+       "yaw": -1.570796386718749,
+       "pitch": -0.058,
+       "flying": false,
+       "lift": 0,
+       "elevation": 4.683526036811779
+      },
+      {
+       "room": "",
+       "mode": "walk",
+       "x": 117.99781644698473,
+       "z": 60.296441493704016,
+       "yaw": -1.570796386718749,
+       "pitch": -0.058,
+       "flying": false,
+       "lift": 0,
+       "elevation": 4.699126036818896
+      },
+      {
+       "room": "",
+       "mode": "walk",
+       "x": 117.99781644698473,
+       "z": 60.296441523618,
+       "yaw": -1.570796386718749,
+       "pitch": -0.058,
+       "flying": false,
+       "lift": 0,
+       "elevation": 4.699126036828009
+      },
+      {
+       "room": "",
+       "mode": "walk",
+       "x": 117.99781644698473,
+       "z": 60.296441553531984,
+       "yaw": -1.570796386718749,
+       "pitch": -0.058,
+       "flying": false,
+       "lift": 0,
+       "elevation": 4.6991260368371215
+      }
+     ],
+     "retreat": {
+      "room": "",
+      "mode": "walk",
+      "x": 117.60781644698473,
+      "z": 60.29644153016168,
+      "yaw": -1.570796386718749,
+      "pitch": -0.058,
+      "flying": false,
+      "lift": 0,
+      "elevation": 4.543126036830003
+     }
+    },
+    {
+     "tag": "sea-side",
+     "axis": "z",
+     "boundary": 61.0,
+     "positions": [
+      {
+       "room": "",
+       "mode": "walk",
+       "x": 117.60781644698473,
+       "z": 60.29644153016168,
+       "yaw": -3.141592559814451,
+       "pitch": -0.058,
+       "flying": false,
+       "lift": 0,
+       "elevation": 4.543126036830003
+      },
+      {
+       "room": "",
+       "mode": "walk",
+       "x": 117.60781648355712,
+       "z": 60.68644153016168,
+       "yaw": -3.141592559814451,
+       "pitch": -0.058,
+       "flying": false,
+       "lift": 0,
+       "elevation": 4.5367349674160415
+      },
+      {
+       "room": "",
+       "mode": "walk",
+       "x": 117.60781653036976,
+       "z": 60.99844153016168,
+       "yaw": -3.141592559814451,
+       "pitch": -0.058,
+       "flying": false,
+       "lift": 0,
+       "elevation": 4.522247891706767
+      },
+      {
+       "room": "",
+       "mode": "walk",
+       "x": 117.6078165771824,
+       "z": 60.99844153016168,
+       "yaw": -3.141592559814451,
+       "pitch": -0.058,
+       "flying": false,
+       "lift": 0,
+       "elevation": 4.522247910431824
+      },
+      {
+       "room": "",
+       "mode": "walk",
+       "x": 117.60781661375479,
+       "z": 60.99844153016168,
+       "yaw": -3.141592559814451,
+       "pitch": -0.058,
+       "flying": false,
+       "lift": 0,
+       "elevation": 4.52224792506078
+      }
+     ],
+     "retreat": {
+      "room": "",
+      "mode": "walk",
+      "x": 117.6078165771824,
+      "z": 60.60844153016168,
+      "yaw": -3.141592559814451,
+      "pitch": -0.058,
+      "flying": false,
+      "lift": 0,
+      "elevation": 4.539054802474741
+     }
+    }
+   ],
+   "poses": [
+    {
+     "tag": "start",
+     "pose": {
+      "room": "",
+      "mode": "walk",
+      "x": 93.973,
+      "z": 60.3,
+      "yaw": -1.491,
+      "pitch": -0.058,
+      "flying": false,
+      "lift": 0,
+      "elevation": 0
+     },
+     "where": "客運棧橋・公共等候棚"
+    },
+    {
+     "tag": "ramp",
+     "pose": {
+      "room": "",
+      "mode": "walk",
+      "x": 102.92740000000012,
+      "z": 60.300000536582154,
+      "yaw": -1.5707963867187504,
+      "pitch": -0.058,
+      "flying": false,
+      "lift": 0,
+      "elevation": 1.244201903262634
+     },
+     "where": "客運棧橋・岸側坡道"
+    },
+    {
+     "tag": "ship-side",
+     "pose": {
+      "room": "",
+      "mode": "walk",
+      "x": 111.38259955153835,
+      "z": 59.625301043250325,
+      "yaw": 1.83105468426481e-07,
+      "pitch": -0.058,
+      "flying": false,
+      "lift": 0,
+      "elevation": 2.763100407456977
+     },
+     "where": "客運棧橋"
+    },
+    {
+     "tag": "end-stop",
+     "pose": {
+      "room": "",
+      "mode": "walk",
+      "x": 117.99781644698473,
+      "z": 60.296441553531984,
+      "yaw": -1.570796386718749,
+      "pitch": -0.058,
+      "flying": false,
+      "lift": 0,
+      "elevation": 4.6991260368371215
+     },
+     "where": "客運棧橋・觀海點"
+    },
+    {
+     "tag": "sea-side",
+     "pose": {
+      "room": "",
+      "mode": "walk",
+      "x": 117.60781661375479,
+      "z": 60.99844153016168,
+      "yaw": -3.141592559814451,
+      "pitch": -0.058,
+      "flying": false,
+      "lift": 0,
+      "elevation": 4.52224792506078
+     },
+     "where": "客運棧橋・觀海點"
+    },
+    {
+     "tag": "back",
+     "pose": {
+      "room": "",
+      "mode": "walk",
+      "x": 94.2110329720826,
+      "z": 60.30009920714107,
+      "yaw": -7.77418548583984,
+      "pitch": -0.058,
+      "flying": false,
+      "lift": 0,
+      "elevation": 0
+     },
+     "where": "客運棧橋・公共等候棚"
+    }
+   ],
+   "motion": [
+    {
+     "tag": "up-ramp",
+     "images": 8,
+     "frames": 25,
+     "smallestRange": 202,
+     "lowestMean": 128.90040417905894,
+     "gap": 0.5007524601695919,
+     "spin": 0.019949096679687583
+    },
+    {
+     "tag": "beside-ferry",
+     "images": 7,
+     "frames": 20,
+     "smallestRange": 205.66666666666666,
+     "lowestMean": 167.29840616182415,
+     "gap": 0.49920000000001696,
+     "spin": 0
+    },
+    {
+     "tag": "ship-side",
+     "images": 4,
+     "frames": 21,
+     "smallestRange": 214.33333333333334,
+     "lowestMean": 154.2571493937314,
+     "gap": 0.39000000000000706,
+     "spin": 0.09817483520507819
+    },
+    {
+     "tag": "to-lookout",
+     "images": 8,
+     "frames": 28,
+     "smallestRange": 195.33333333333334,
+     "lowestMean": 151.3101502325936,
+     "gap": 0.4991999999999943,
+     "spin": 0.10127903747558598
+    },
+    {
+     "tag": "end-stop",
+     "images": 1,
+     "frames": 13,
+     "smallestRange": 196.66666666666666,
+     "lowestMean": 155.12003355448792,
+     "gap": 0.49920000000001696,
+     "spin": 0.04491680908203133
+    },
+    {
+     "tag": "sea-side",
+     "images": 4,
+     "frames": 19,
+     "smallestRange": 169.33333333333334,
+     "lowestMean": 152.8195683672691,
+     "gap": 0.39000000000000334,
+     "spin": 0.09817483520507819
+    },
+    {
+     "tag": "return-on-deck",
+     "images": 16,
+     "frames": 53,
+     "smallestRange": 187.33333333333334,
+     "lowestMean": 161.47899031495464,
+     "gap": 0.3899999999999911,
+     "spin": 0.09949425506591814
+    },
+    {
+     "tag": "down-ramp",
+     "images": 8,
+     "frames": 33,
+     "smallestRange": 190.33333333333334,
+     "lowestMean": 114.13612445664607,
+     "gap": 0.391212859298791,
+     "spin": 0.037674133300781065
+    },
+    {
+     "tag": "face-water",
+     "images": 7,
+     "frames": 28,
+     "smallestRange": 197.66666666666666,
+     "lowestMean": 114.79745290932662,
+     "gap": 0,
+     "spin": 0.10933510589599571
+    }
+   ],
+   "samples": 63,
+   "peak": 11716984,
+   "stops": [
+    59.6253,
+    117.9978,
+    60.9984
+   ],
+   "diff": 0.238
+  }
+ ],
+ "cycle": [
+  {
+   "width": 1280,
+   "touch": false,
+   "peak": 12209314,
+   "states": {
+    "pier": [],
+    "rack": [],
+    "ready": [],
+    "paused": [],
+    "light": [],
+    "high": [],
+    "warn": [],
+    "miss": [],
+    "retry": [],
+    "brake": [],
+    "bend": [],
+    "back": [],
+    "steer": [],
+    "crest": [],
+    "award": [
+     "sport-cycle"
+    ],
+    "restored": [
+     "sport-cycle"
+    ],
+    "original": [
+     "sport-cycle"
+    ]
+   },
+   "seals": [
+    "✓ 運動體驗 · 海岸換檔"
+   ],
+   "traffic": [
+    756625,
+    20146,
+    13155,
+    0
+   ],
+   "callbacks": {
+    "samples": 222,
+    "spanMs": 81780,
+    "averageHz": 2.7
+   }
+  },
+  {
+   "width": 320,
+   "touch": true,
+   "peak": 12209314,
+   "states": {
+    "pier": [],
+    "chart": [],
+    "rack": [],
+    "ready": [],
+    "paused": [],
+    "landscape": [],
+    "light": [],
+    "high": [],
+    "warn": [],
+    "miss": [],
+    "retry": [],
+    "brake": [],
+    "bend": [],
+    "back": [],
+    "steer": [],
+    "crest": [],
+    "award": [
+     "sport-cycle"
+    ],
+    "restored": [
+     "sport-cycle"
+    ],
+    "original": [
+     "sport-cycle"
+    ]
+   },
+   "seals": [
+    "✓ 運動體驗 · 海岸換檔"
+   ],
+   "traffic": [
+    756625,
+    20146,
+    13155,
+    0
+   ],
+   "callbacks": {
+    "samples": 246,
+    "spanMs": 34715,
+    "averageHz": 7.1
+   }
+  },
+  {
+   "width": 390,
+   "touch": true,
+   "peak": 12209314,
+   "states": {
+    "pier": [],
+    "chart": [],
+    "rack": [],
+    "ready": [],
+    "paused": [],
+    "light": [],
+    "high": [],
+    "warn": [],
+    "miss": [],
+    "retry": [],
+    "brake": [],
+    "bend": [],
+    "back": [],
+    "steer": [],
+    "crest": [],
+    "award": [
+     "sport-cycle"
+    ],
+    "restored": [
+     "sport-cycle"
+    ],
+    "original": [
+     "sport-cycle"
+    ]
+   },
+   "seals": [
+    "✓ 運動體驗 · 海岸換檔"
+   ],
+   "traffic": [
+    756625,
+    20146,
+    13155,
+    0
+   ],
+   "callbacks": {
+    "samples": 233,
+    "spanMs": 42765,
+    "averageHz": 5.4
+   }
+  }
+ ],
+ "limits": [
+  "1738 crossings blocked by original pier edges",
+  "street 15984 B, 440 vertices, highest 4.621 min. vertex flight gap 0.082 2440 rays clear of additions",
+  "near 577512 B, 15084 vertices, highest 4.649 min. vertex flight gap 0.055 2440 rays clear of additions"
+ ],
+ "overlay": {
+  "main": {
+   "sha": "0b7a76696a69b1593a66ab5562936a42747712e4",
+   "poseDifferences": {},
+   "peak": 12586844,
+   "warnings": [],
+   "motion": [
+    {
+     "tag": "port-01",
+     "images": 10,
+     "frames": 35,
+     "smallestRange": 180.66666666666666,
+     "lowestMean": 120.98514881493605,
+     "gap": 0.3410573646988324,
+     "spin": 0.370712134341107
+    },
+    {
+     "tag": "port-02",
+     "images": 8,
+     "frames": 35,
+     "smallestRange": 188.66666666666666,
+     "lowestMean": 114.64757228587017,
+     "gap": 0.3410573646988324,
+     "spin": 0.37016638154595444
+    },
+    {
+     "tag": "port-03",
+     "images": 5,
+     "frames": 19,
+     "smallestRange": 204.33333333333334,
+     "lowestMean": 125.8131175365218,
+     "gap": 0.34035880100792953,
+     "spin": 0.37464229405745214
+    },
+    {
+     "tag": "port-04",
+     "images": 4,
+     "frames": 10,
+     "smallestRange": 199,
+     "lowestMean": 119.19506576953385,
+     "gap": 0.34005982470865403,
+     "spin": 0.37749557682822954
+    },
+    {
+     "tag": "port-05",
+     "images": 4,
+     "frames": 11,
+     "smallestRange": 197.66666666666666,
+     "lowestMean": 120.90180032733224,
+     "gap": 0.3400006856190807,
+     "spin": 0.3787331102877373
+    },
+    {
+     "tag": "port-06",
+     "images": 7,
+     "frames": 21,
+     "smallestRange": 176.66666666666666,
+     "lowestMean": 120.27477723222404,
+     "gap": 0.3400879015970143,
+     "spin": 0.3794465521940806
+    },
+    {
+     "tag": "port-07",
+     "images": 8,
+     "frames": 37,
+     "smallestRange": 202.33333333333334,
+     "lowestMean": 130.95465842274353,
+     "gap": 0.3410573646988324,
+     "spin": 0.06354863592295268
+    },
+    {
+     "tag": "port-08",
+     "images": 5,
+     "frames": 29,
+     "smallestRange": 203.33333333333334,
+     "lowestMean": 167.81681517851732,
+     "gap": 0.3410573646988324,
+     "spin": 0.15689969101452383
+    },
+    {
+     "tag": "port-09",
+     "images": 5,
+     "frames": 31,
+     "smallestRange": 208.66666666666666,
+     "lowestMean": 162.83263623689155,
+     "gap": 0.3400000000000034,
+     "spin": 0.2766219726305844
+    },
+    {
+     "tag": "port-10",
+     "images": 6,
+     "frames": 36,
+     "smallestRange": 202.66666666666666,
+     "lowestMean": 160.22034309268352,
+     "gap": 0.3400000000000034,
+     "spin": 0.3454324242569272
+    },
+    {
+     "tag": "port-11",
+     "images": 7,
+     "frames": 22,
+     "smallestRange": 171,
+     "lowestMean": 157.01394192883555,
+     "gap": 0.3400000000000034,
+     "spin": 0.3732724195258697
+    },
+    {
+     "tag": "port-12",
+     "images": 24,
+     "frames": 106,
+     "smallestRange": 180.66666666666666,
+     "lowestMean": 115.81505728314238,
+     "gap": 0.3410573646988324,
+     "spin": 0.3704659968877534
+    }
+   ],
+   "traffic": [
+    778405,
+    20301,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  "line2": {
+   "sha": "1a66a2167e8f509a660267b8b4048c77a569ae43",
+   "poseDifferences": {},
+   "peak": 12005752,
+   "warnings": [
+    [
+     "port-01",
+     "camera discontinuity",
+     0.6821147293976648,
+     0.7402933412263734
+    ],
+    [
+     "port-02",
+     "camera discontinuity",
+     0.6821147293976648,
+     0.74003507201794
+    ],
+    [
+     "port-03",
+     "camera discontinuity",
+     0.6803972936447785,
+     0.7494264712405029
+    ],
+    [
+     "port-04",
+     "camera discontinuity",
+     0.6801060344482154,
+     0.7472270052593715
+    ],
+    [
+     "port-05",
+     "camera discontinuity",
+     0.49884805034358426,
+     0.5440443106298172
+    ],
+    [
+     "port-06",
+     "camera discontinuity",
+     0.6801714366229472,
+     0.749120238067182
+    ],
+    [
+     "port-07",
+     "camera discontinuity",
+     0.6821147293976648,
+     0.09156116796535288
+    ],
+    [
+     "port-08",
+     "camera discontinuity",
+     0.6811216629565358,
+     0.3348897920320306
+    ],
+    [
+     "port-09",
+     "camera discontinuity",
+     0.6800000000000068,
+     0.3007228288178753
+    ],
+    [
+     "port-10",
+     "camera discontinuity",
+     0.6800000000000068,
+     0.48981857540227774
+    ],
+    [
+     "port-11",
+     "camera discontinuity",
+     0.6797280000000114,
+     0.7397040596627413
+    ],
+    [
+     "port-12",
+     "camera discontinuity",
+     0.6821147293976648,
+     0.7400065825256067
+    ]
+   ],
+   "motion": [
+    {
+     "tag": "port-01",
+     "images": 8,
+     "frames": 18,
+     "smallestRange": 183.33333333333334,
+     "lowestMean": 121.82639267745651,
+     "gap": 0.6821147293976648,
+     "spin": 0.7402933412263734
+    },
+    {
+     "tag": "port-02",
+     "images": 6,
+     "frames": 19,
+     "smallestRange": 188.66666666666666,
+     "lowestMean": 115.64890586167182,
+     "gap": 0.6821147293976648,
+     "spin": 0.74003507201794
+    },
+    {
+     "tag": "port-03",
+     "images": 5,
+     "frames": 13,
+     "smallestRange": 205.33333333333334,
+     "lowestMean": 118.85142753227859,
+     "gap": 0.6803972936447785,
+     "spin": 0.7494264712405029
+    },
+    {
+     "tag": "port-04",
+     "images": 3,
+     "frames": 7,
+     "smallestRange": 204.33333333333334,
+     "lowestMean": 120.90628599139238,
+     "gap": 0.6801060344482154,
+     "spin": 0.7472270052593715
+    },
+    {
+     "tag": "port-05",
+     "images": 4,
+     "frames": 7,
+     "smallestRange": 203,
+     "lowestMean": 120.01103230890465,
+     "gap": 0.49884805034358426,
+     "spin": 0.5440443106298172
+    },
+    {
+     "tag": "port-06",
+     "images": 8,
+     "frames": 11,
+     "smallestRange": 172,
+     "lowestMean": 120.27477723222404,
+     "gap": 0.6801714366229472,
+     "spin": 0.749120238067182
+    },
+    {
+     "tag": "port-07",
+     "images": 7,
+     "frames": 25,
+     "smallestRange": 202.33333333333334,
+     "lowestMean": 131.84512335576167,
+     "gap": 0.6821147293976648,
+     "spin": 0.09156116796535288
+    },
+    {
+     "tag": "port-08",
+     "images": 4,
+     "frames": 16,
+     "smallestRange": 205,
+     "lowestMean": 167.41771231132932,
+     "gap": 0.6811216629565358,
+     "spin": 0.3348897920320306
+    },
+    {
+     "tag": "port-09",
+     "images": 5,
+     "frames": 22,
+     "smallestRange": 208.66666666666666,
+     "lowestMean": 165.93192701703342,
+     "gap": 0.6800000000000068,
+     "spin": 0.3007228288178753
+    },
+    {
+     "tag": "port-10",
+     "images": 6,
+     "frames": 22,
+     "smallestRange": 184.33333333333334,
+     "lowestMean": 160.04922107049768,
+     "gap": 0.6800000000000068,
+     "spin": 0.48981857540227774
+    },
+    {
+     "tag": "port-11",
+     "images": 6,
+     "frames": 15,
+     "smallestRange": 171,
+     "lowestMean": 157.01394192883555,
+     "gap": 0.6797280000000114,
+     "spin": 0.7397040596627413
+    },
+    {
+     "tag": "port-12",
+     "images": 21,
+     "frames": 71,
+     "smallestRange": 195,
+     "lowestMean": 116.71558465175487,
+     "gap": 0.6821147293976648,
+     "spin": 0.7400065825256067
+    }
+   ],
+   "traffic": [
+    777455,
+    15690,
+    0,
+    0,
+    0,
+    0
+   ]
+  }
+ },
+ "tapAudit": {
+  "civic": {
+   "buttons": [
+    "scene-fullscreen",
+    "city-map-toggle",
+    "click",
+    "ride-cycle",
+    "request",
+    "up",
+    "city-flight-toggle",
+    "up",
+    "up",
+    "up",
+    "sink",
+    "sink",
+    "rise",
+    "city-flight-toggle",
+    "down",
+    "up",
+    "world",
+    "world",
+    "plaza"
+   ],
+   "initiator": [
+    "",
+    "",
+    "startGame",
+    "approachCycle"
+   ],
+   "bytes": 13155
+  },
+  "baseline": {
+   "buttons": [
+    "scene-fullscreen",
+    "city-map-toggle",
+    "click",
+    "ride-cycle",
+    "request",
+    "up",
+    "city-flight-toggle",
+    "up",
+    "up",
+    "sink",
+    "sink",
+    "rise",
+    "city-flight-toggle",
+    "down",
+    "up",
+    "up",
+    "world",
+    "world",
+    "plaza"
+   ],
+   "initiator": [
+    "",
+    "",
+    "startGame",
+    "approachCycle"
+   ],
+   "bytes": 13155
+  }
+ },
+ "flight": [
+  {
+   "width": 1280,
+   "touch": false,
+   "poses": {
+    "outside": {
+     "room": "",
+     "mode": "walk",
+     "x": 85.48659999999997,
+     "z": 60.299999491462145,
+     "yaw": -1.57079638671875,
+     "pitch": -0.058,
+     "flying": false,
+     "lift": 0,
+     "elevation": 0
+    },
+    "air": {
+     "room": "",
+     "mode": "walk",
+     "x": 85.48659999999997,
+     "z": 60.299999491462145,
+     "yaw": -1.57079638671875,
+     "pitch": -0.21,
+     "flying": true,
+     "lift": 5,
+     "elevation": 0
+    },
+    "canopy": {
+     "room": "",
+     "mode": "walk",
+     "x": 85.48659999999997,
+     "z": 60.299999491462145,
+     "yaw": -1.57079638671875,
+     "pitch": -0.69,
+     "flying": true,
+     "lift": 5,
+     "elevation": 0
+    },
+    "above-roof": {
+     "room": "",
+     "mode": "walk",
+     "x": 89.48659999999997,
+     "z": 60.299999731157556,
+     "yaw": -1.57079638671875,
+     "pitch": -0.69,
+     "flying": true,
+     "lift": 5,
+     "elevation": 0
+    },
+    "flight-floor": {
+     "room": "",
+     "mode": "walk",
+     "x": 89.48659999999997,
+     "z": 60.299999731157556,
+     "yaw": -1.57079638671875,
+     "pitch": -0.69,
+     "flying": true,
+     "lift": 3,
+     "elevation": 0
+    },
+    "raised": {
+     "room": "",
+     "mode": "walk",
+     "x": 89.48659999999997,
+     "z": 60.299999731157556,
+     "yaw": -1.57079638671875,
+     "pitch": -0.69,
+     "flying": true,
+     "lift": 4.6000000000000005,
+     "elevation": 0
+    },
+    "restored": {
+     "room": "",
+     "mode": "walk",
+     "x": 85.48659999999997,
+     "z": 60.299999491462145,
+     "yaw": -1.57079638671875,
+     "pitch": -0.058,
+     "flying": false,
+     "lift": 0,
+     "elevation": 0
+    },
+    "home-pier": {
+     "room": "",
+     "mode": "walk",
+     "x": 93.9730000000002,
+     "z": 60.2999999999999,
+     "yaw": -1.491,
+     "pitch": -0.058,
+     "flying": false,
+     "lift": 0,
+     "elevation": 0
+    }
+   },
+   "heldBytes": 0,
+   "traffic": [
+    756625,
+    20146,
+    0,
+    0
+   ],
+   "peak": 12116770,
+   "files": []
+  },
+  {
+   "width": 320,
+   "touch": true,
+   "poses": {
+    "outside": {
+     "room": "",
+     "mode": "walk",
+     "x": 85.39299999999999,
+     "z": 60.29999948585329,
+     "yaw": -1.5707963867187504,
+     "pitch": -0.058,
+     "flying": false,
+     "lift": 0,
+     "elevation": 0
+    },
+    "air": {
+     "room": "",
+     "mode": "walk",
+     "x": 85.39299999999999,
+     "z": 60.29999948585329,
+     "yaw": -1.5707963867187504,
+     "pitch": -0.21,
+     "flying": true,
+     "lift": 5,
+     "elevation": 0
+    },
+    "canopy": {
+     "room": "",
+     "mode": "walk",
+     "x": 85.39299999999999,
+     "z": 60.29999948585329,
+     "yaw": -1.5707963867187504,
+     "pitch": -0.6899999237060547,
+     "flying": true,
+     "lift": 5,
+     "elevation": 0
+    },
+    "above-roof": {
+     "room": "",
+     "mode": "walk",
+     "x": 89.84299999999998,
+     "z": 60.299999752514424,
+     "yaw": -1.5707963867187504,
+     "pitch": -0.6899999237060547,
+     "flying": true,
+     "lift": 5,
+     "elevation": 0
+    },
+    "flight-floor": {
+     "room": "",
+     "mode": "walk",
+     "x": 89.84299999999998,
+     "z": 60.299999752514424,
+     "yaw": -1.5707963867187504,
+     "pitch": -0.6899999237060547,
+     "flying": true,
+     "lift": 3,
+     "elevation": 0
+    },
+    "raised": {
+     "room": "",
+     "mode": "walk",
+     "x": 89.84299999999998,
+     "z": 60.299999752514424,
+     "yaw": -1.5707963867187504,
+     "pitch": -0.6899999237060547,
+     "flying": true,
+     "lift": 4,
+     "elevation": 0
+    },
+    "restored": {
+     "room": "",
+     "mode": "walk",
+     "x": 85.39299999999999,
+     "z": 60.29999948585329,
+     "yaw": -1.5707963867187504,
+     "pitch": -0.058,
+     "flying": false,
+     "lift": 0,
+     "elevation": 0
+    },
+    "home-pier": {
+     "room": "",
+     "mode": "walk",
+     "x": 94.16020000000023,
+     "z": 60.30000001121765,
+     "yaw": -1.491,
+     "pitch": -0.058,
+     "flying": false,
+     "lift": 0,
+     "elevation": 0
+    }
+   },
+   "heldBytes": 13155,
+   "traffic": [
+    756625,
+    20146,
+    0,
+    0
+   ],
+   "peak": 13045156,
+   "files": []
+  },
+  {
+   "width": 390,
+   "touch": true,
+   "poses": {
+    "outside": {
+     "room": "",
+     "mode": "walk",
+     "x": 85.39299999999999,
+     "z": 60.29999948585329,
+     "yaw": -1.5707963867187504,
+     "pitch": -0.058,
+     "flying": false,
+     "lift": 0,
+     "elevation": 0
+    },
+    "air": {
+     "room": "",
+     "mode": "walk",
+     "x": 85.39299999999999,
+     "z": 60.29999948585329,
+     "yaw": -1.5707963867187504,
+     "pitch": -0.21,
+     "flying": true,
+     "lift": 5,
+     "elevation": 0
+    },
+    "canopy": {
+     "room": "",
+     "mode": "walk",
+     "x": 85.39299999999999,
+     "z": 60.29999948585329,
+     "yaw": -1.5707963867187504,
+     "pitch": -0.69,
+     "flying": true,
+     "lift": 5,
+     "elevation": 0
+    },
+    "above-roof": {
+     "room": "",
+     "mode": "walk",
+     "x": 89.84299999999998,
+     "z": 60.299999752514424,
+     "yaw": -1.5707963867187504,
+     "pitch": -0.69,
+     "flying": true,
+     "lift": 5,
+     "elevation": 0
+    },
+    "flight-floor": {
+     "room": "",
+     "mode": "walk",
+     "x": 89.84299999999998,
+     "z": 60.299999752514424,
+     "yaw": -1.5707963867187504,
+     "pitch": -0.69,
+     "flying": true,
+     "lift": 3,
+     "elevation": 0
+    },
+    "raised": {
+     "room": "",
+     "mode": "walk",
+     "x": 89.84299999999998,
+     "z": 60.299999752514424,
+     "yaw": -1.5707963867187504,
+     "pitch": -0.69,
+     "flying": true,
+     "lift": 4,
+     "elevation": 0
+    },
+    "restored": {
+     "room": "",
+     "mode": "walk",
+     "x": 85.39299999999999,
+     "z": 60.29999948585329,
+     "yaw": -1.5707963867187504,
+     "pitch": -0.058,
+     "flying": false,
+     "lift": 0,
+     "elevation": 0
+    },
+    "home-pier": {
+     "room": "",
+     "mode": "walk",
+     "x": 93.77020000000024,
+     "z": 60.29999998784734,
+     "yaw": -1.491,
+     "pitch": -0.058,
+     "flying": false,
+     "lift": 0,
+     "elevation": 0
+    }
+   },
+   "heldBytes": 13155,
+   "traffic": [
+    756625,
+    20146,
+    0,
+    0
+   ],
+   "peak": 13027212,
+   "files": []
+  }
+ ],
+ "returnPath": [
+  {
+   "width": 1280,
+   "files": [],
+   "bytes": 0,
+   "peak": {
+    "ms": 164281.9,
+    "phase": "scene",
+    "id": "",
+    "x": -8.930628996161682,
+    "z": 42.05150768832294,
+    "total": 23622134,
+    "base": 5847966,
+    "local": 166208,
+    "near": 15580178,
+    "far": 2027782,
+    "build": 0,
+    "study": 0,
+    "glStudy": 0,
+    "glSigns": 430733,
+    "glAtlas": 4426408,
+    "glBuffer": 4821251,
+    "js": 41771069
+   },
+   "admission": [
+    [
+     11746316,
+     "port"
+    ],
+    [
+     17632356,
+     "metro"
+    ],
+    [
+     12640286,
+     "grid"
+    ],
+    [
+     24392890,
+     "mall"
+    ],
+    [
+     14465584,
+     "air"
+    ],
+    [
+     24562630,
+     "mall"
+    ],
+    [
+     17718484,
+     "metro"
+    ],
+    [
+     11865748,
+     "port"
+    ]
+   ]
+  },
+  {
+   "width": 320,
+   "files": [],
+   "bytes": 0,
+   "peak": {
+    "ms": 162730.9,
+    "phase": "scene",
+    "id": "",
+    "x": -8.626085826824811,
+    "z": 42.05546214739798,
+    "total": 23622134,
+    "base": 5847966,
+    "local": 166208,
+    "near": 15580178,
+    "far": 2027782,
+    "build": 0,
+    "study": 0,
+    "glStudy": 0,
+    "glSigns": 430733,
+    "glAtlas": 3292966,
+    "glBuffer": 4589931,
+    "js": 44142283
+   },
+   "admission": [
+    [
+     11757708,
+     "port"
+    ],
+    [
+     17632356,
+     "metro"
+    ],
+    [
+     12640286,
+     "grid"
+    ],
+    [
+     24392890,
+     "mall"
+    ],
+    [
+     14465584,
+     "air"
+    ],
+    [
+     24563702,
+     "mall"
+    ],
+    [
+     17718484,
+     "metro"
+    ],
+    [
+     11867192,
+     "port"
+    ]
+   ]
+  },
+  {
+   "width": 390,
+   "files": [],
+   "bytes": 0,
+   "peak": {
+    "ms": 148307,
+    "phase": "scene",
+    "id": "",
+    "x": -8.886216871533627,
+    "z": 42.05245782747756,
+    "total": 23622134,
+    "base": 5847966,
+    "local": 166208,
+    "near": 15580178,
+    "far": 2027782,
+    "build": 0,
+    "study": 0,
+    "glStudy": 0,
+    "glSigns": 430733,
+    "glAtlas": 3292966,
+    "glBuffer": 4546419,
+    "js": 33777450
+   },
+   "admission": [
+    [
+     11757708,
+     "port"
+    ],
+    [
+     17632356,
+     "metro"
+    ],
+    [
+     12640286,
+     "grid"
+    ],
+    [
+     24392890,
+     "mall"
+    ],
+    [
+     14465584,
+     "air"
+    ],
+    [
+     24562630,
+     "mall"
+    ],
+    [
+     17718484,
+     "metro"
+    ],
+    [
+     11865748,
+     "port"
+    ]
+   ]
+  }
+ ]
+}

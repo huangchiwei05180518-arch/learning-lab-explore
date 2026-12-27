@@ -53,6 +53,17 @@ for width in (1280,320,390):
         assert entry['hidden'] and entry['noAircraftDisplays'] and entry['signMeshes'] and entry['textCalls']
         assert entry['pose']==visible[1][0]['pose'] and entry['path']=='view-00.png'
         shutil.copyfile(extra/entry['path'],out/('air-apron-'+str(width)+'.png'))
+    if a=='port':
+        # The baseline pictures retain a blank housing. Also compare the
+        # port with the entire hanging board and its hangers stripped out.
+        for slot in ('bare-before','bare-after','separate'):
+            extra=args.evidence/'after/port'/slot/'port'/str(width)
+            [entry]=read(extra/'entry.json')
+            assert entry['path']=='view-00.png' and entry['pose']==visible[1][0]['pose']
+            assert entry['hidden'] and entry['textCalls'] and entry['signMeshes'] and entry['boardsRemoved']
+            assert entry.get('ferryRemoved',False)==entry['mooringLinesRemoved']==(slot=='separate')
+            if width==1280 or slot!='bare-before':
+                shutil.copyfile(extra/entry['path'],out/(f'port-{slot}-{width}.png'))
     road=args.evidence/'after'/a/'road'/str(width)
     r=read(road/'walk.json')
     marks=read(road/'events.json')

@@ -1,0 +1,339 @@
+{
+ "trial": {
+  "head": "214d7e33d59778db0d8b01a00d43da45da1b8807",
+  "lane": "line2/facade-01",
+  "main": "2089915781baf75f44837dea8b245ade1e107fdd",
+  "candidate": "1a2816687cc130584ff24dc0254a90d8c279e0d2",
+  "conflicts": {
+   "2089915": [
+    "checks/island/air-craft.mjs",
+    "checks/island/air-garden.md",
+    "checks/island/arena-wave.mjs",
+    "checks/island/line2-references.md",
+    "checks/island/line2/air-turn.py",
+    "checks/island/line2/foot.py",
+    "checks/island/line2/gym-turn.py",
+    "checks/island/line2/structures.mjs",
+    "city/architecture/air-rim.js",
+    "city/architecture/air-rim.min.js",
+    "city/architecture/blocks.min.js",
+    "city/architecture/cloud-garden.js",
+    "city/architecture/sites.js",
+    "city/architecture/sites.min.js",
+    "city/architecture/street-forms.min.js",
+    "city/architecture/terminal.js"
+   ],
+   "1a28166": [
+    "checks/island/air-craft.mjs",
+    "checks/island/air-garden.md",
+    "checks/island/arena-wave.mjs",
+    "checks/island/line2-references.md",
+    "checks/island/line2/air-turn.py",
+    "checks/island/line2/foot.py",
+    "checks/island/line2/gym-turn.py",
+    "checks/island/line2/structures.mjs",
+    "city/architecture/air-rim.js",
+    "city/architecture/air-rim.min.js",
+    "city/architecture/blocks.min.js",
+    "city/architecture/cloud-garden.js",
+    "city/architecture/sites.js",
+    "city/architecture/sites.min.js",
+    "city/architecture/street-forms.min.js",
+    "city/architecture/terminal.js"
+   ]
+  },
+  "edits": {
+   "checks/island/air-craft.mjs": {
+    "choice": "Keep the mainline test or historical note in this isolated copy. No production effect.",
+    "sha256": "1924a90d0561a43d69a38250f7f271e045dd036c10cde37a4984eec7a78fa371"
+   },
+   "checks/island/air-garden.md": {
+    "choice": "Keep the mainline test or historical note in this isolated copy. No production effect.",
+    "sha256": "41eddc7e5422043600f1b32336a3d0fe20628ee8a3398c33607ef9e38349a4d2"
+   },
+   "checks/island/arena-wave.mjs": {
+    "choice": "Keep the mainline test or historical note in this isolated copy. No production effect.",
+    "sha256": "9e552539bf2e7221fc7a1faccf692948d43532682a084c5dcd6205e89893fe0c"
+   },
+   "checks/island/line2-references.md": {
+    "choice": "Keep the mainline test or historical note in this isolated copy. No production effect.",
+    "sha256": "683d22e170a5d5449ee809f44c37f49144092314381bb4ec63a2f1e4c8f7d155"
+   },
+   "checks/island/line2/air-turn.py": {
+    "choice": "Keep the mainline test or historical note in this isolated copy. No production effect.",
+    "sha256": "f0ed900753daf31af1afbaa1c3ebeaa2aa205f81ada7707352ec0fbdff610fed"
+   },
+   "checks/island/line2/foot.py": {
+    "choice": "Keep the mainline test or historical note in this isolated copy. No production effect.",
+    "sha256": "f96e7a60ed502f1c9bd8472b75778498c9b43366dfee931361d8152dac9a9746"
+   },
+   "checks/island/line2/gym-turn.py": {
+    "choice": "Keep the mainline test or historical note in this isolated copy. No production effect.",
+    "sha256": "2085145545a2a973bb76ffc3cc9181a2847722a621732cac87921270dffb81c0"
+   },
+   "checks/island/line2/structures.mjs": {
+    "choice": "Preserve the mainline school and library filter, load the registered air entry and add independent second-line export modes to the temporary model script.",
+    "sha256": "47f31ef6a3c27dc5d31ae901002a9db44871eca2b5bf8ba54f23fbdda5ac5bb4"
+   },
+   "city/architecture/air-rim.js": {
+    "choice": "Use the conditional hedge with a passage behind the arrivals hall.",
+    "sha256": "b1580dbd850d2ee1b51dd76339f556bba1441e737330944f1eb010ac52d05183"
+   },
+   "city/architecture/cloud-garden.js": {
+    "choice": "Keep the continuous main waterfall without the unused older water helper.",
+    "sha256": "6c5246328044f20dabca7cc548e750fc842376f3b29aa1ba9d537add2489504d"
+   },
+   "city/architecture/sites.js": {
+    "choice": "Keep the main eave and cab projections 4.68/5.45, tip -30.69, dome 8.104. Add reclaimWall and terminalPlan.wingRoof.",
+    "sha256": "c1a78591b903cfeb489b6af4bc441ef936e0a246d8333ac8af19e9a06823598b"
+   },
+   "city/architecture/terminal.js": {
+    "choice": "Keep the approach prefetch and add the new gallery loader.",
+    "sha256": "879d26e60f526b0e3678b0daffaeb2dbb6e7435cfc623448f7e3343f83c2ef70"
+   },
+   "city/architecture/civic-landmarks/port.js": {
+    "choice": "Only move the opaque ring panels to the sill in the temporary overlay.",
+    "sha256": "b4c64de2f76012755f9e8a616376c1886780ec47fd6b5e113f23fcd13d6c95f3"
+   }
+  },
+  "hooks": {
+   "deckProfile(b,skyDeck);": 1,
+   "libraryCrossing(connecting())??": 1,
+   "preview:airportStreet": 1,
+   "ferryProfile(b,ferryPose)": 1,
+   "harbourFront(b);": 1,
+   "portStreet(b);": 1,
+   "fieldShelter(b);": 1,
+   "transferProfile(b,spaceCentre);": 1,
+   "preview:hospitalStreet": 1
+  },
+  "blocks": "Clean merge of airportStreet, ferryProfile, harbourFront, portStreet and fieldShelter in Git.",
+  "tests": {
+   "checks/island/street-assets.mjs": "OK",
+   "checks/island/street-assets.mjs --check": "OK",
+   "checks/island/pier-vault.mjs": "OK",
+   "--check checks/island/line2/structures.mjs": "OK",
+   "checks/island/transfer-bay.mjs": "OK",
+   "checks/island/sky-housing.mjs": "OK",
+   "checks/island/sky.mjs": "OK",
+   "checks/island/flight-sky.mjs": "OK",
+   "checks/island/library-arch.mjs": "OK",
+   "checks/island/civic-landmarks/library-sight.mjs": "OK",
+   "checks/island/air-craft.mjs": "OK",
+   "checks/island/grow-cover.mjs": "OK",
+   "checks/island/mall-corners.mjs": "OK",
+   "checks/island/clinic-growth.mjs": "OK",
+   "checks/island/gardens.mjs": "OK",
+   "checks/island/ferry-sight.mjs": "OK",
+   "checks/island/civic-landmarks/port-sight.mjs": "OK",
+   "checks/island/air-dome.mjs": "OK",
+   "checks/island/civic-landmarks/air-sight.mjs": "OK",
+   "checks/island/air-garden.mjs": "OK",
+   "checks/island/ownership.mjs": "OK",
+   "checks/island/routes.mjs": "OK"
+  },
+  "terminal": {
+   "same18": true,
+   "counts": [
+    18,
+    4
+   ],
+   "doorEqual": true,
+   "additional": [
+    "看機翼的剖面",
+    "看風扇與核心",
+    "走到飛行展廊後窗",
+    "回抵達區"
+   ]
+  },
+  "port": {
+   "stops": [
+    [
+     [
+      "回看候船棚",
+      98.948,
+      60.3,
+      1.3147963267948966,
+      0.089,
+      0.21382798925746374
+     ],
+     [
+      "走進候船空間",
+      92.062,
+      60.3,
+      0.018,
+      0.027
+     ],
+     [
+      "到售票台取號",
+      91.62899999999999,
+      56.778999999999996,
+      1.5077963267948966,
+      -0.143
+     ],
+     [
+      "找候船動線",
+      92.342,
+      56.974000000000004,
+      -0.031,
+      -0.006
+     ],
+     [
+      "到岸上駕駛台",
+      93.413,
+      56.755,
+      -1.5607963267948965,
+      -0.154
+     ],
+     [
+      "回到候船長椅旁",
+      93.523,
+      60.3,
+      -1.5707963267948966,
+      0.038
+     ],
+     [
+      "沿原坡道上橋",
+      101.192,
+      60.3,
+      -1.5707963267948966,
+      -0.086,
+      0.7948600702313642
+     ],
+     [
+      "看棧橋和客船",
+      106.21,
+      60.3,
+      -1.173,
+      -0.063,
+      1.8407999999999978
+     ],
+     [
+      "看客船側面",
+      111.545,
+      60.3,
+      -0.786,
+      0.025,
+      2.801099999999999
+     ],
+     [
+      "走到末端觀海",
+      116.821,
+      60.3,
+      -1.61,
+      -0.113,
+      4.228399999999997
+     ],
+     [
+      "轉身看回岸標線",
+      114.354,
+      60.3,
+      1.5707963267948966,
+      -0.17,
+      3.3067199999999985
+     ],
+     [
+      "走回岸邊入口",
+      93.973,
+      60.3,
+      -1.491,
+      -0.058
+     ]
+    ]
+   ],
+   "entrance": {
+    "passenger-pier": [
+     93.973,
+     60.3,
+     -1.491,
+     -0.058
+    ]
+   }
+  },
+  "scope": "Isolated dry run on an exported merge tree, no PR #62 or main branch changes. Node tests only, no browser or live budget claims.",
+  "sameLayerTestAs62": true,
+  "negative": "Before fitting the ring the unmodified shared window check failed at 91.629,89.948. Both logs retained."
+ },
+ "eaveTrialSiteMarkers": [
+  "8.104",
+  "[-42.80,-33.56,60.74,61.69,4.68]",
+  "[-33.66,-31.84,61.64,63.41,5.45]",
+  "[-30.69,-18.93,64.42,76,4.34]",
+  "terminalPlan.wingRoof",
+  "63.37,reclaimWall"
+ ],
+ "candidateChecks": {
+  "airfield-routes": [
+   "OK 282 stops, 7 swept departures, doors, equipment, lifts and resource ownership"
+  ],
+  "air-stage-sight": [
+   "street 1316 triangles, 86 high within roof, 5.276 top, 995 rays clear",
+   "near 12338 triangles, 435 high within roof, 7.545 top, 995 rays clear",
+   "1323 interior rays clear"
+  ],
+  "air-stage-port": [
+   "1738 crossings blocked by original pier edges",
+   "street 15984 B, 440 vertices, highest 4.621 min. vertex flight gap 0.082 2440 rays clear of additions",
+   "near 577512 B, 15084 vertices, highest 4.649 min. vertex flight gap 0.055 2440 rays clear of additions"
+  ],
+  "airfield-assets": [
+   "world.min.js 6527",
+   "district-world.min.js 11546",
+   "expansion.min.js 41929",
+   "city.min.css 88955",
+   "display.min.js 1808",
+   "walk.min.js 58683",
+   "architecture/blocks.min.js 17040",
+   "architecture/sites.min.js 16523",
+   "architecture/visits.min.js 14247",
+   "architecture/waymarks.min.js 4661",
+   "architecture/air-rim.min.js 8721",
+   "architecture/garden-forms.min.js 9730",
+   "architecture/terminal-forms.min.js 7258",
+   "architecture/arena-forms.min.js 5117",
+   "architecture/campus-forms.min.js 9977",
+   "architecture/plaza-forms.min.js 16516",
+   "architecture/shell.min.js 5546",
+   "architecture/street-forms.min.js 40867",
+   "architecture/spaceport.min.js 14985"
+  ]
+ },
+ "trialOutputs": {
+  "1a28166.log": "21f577611a8bcf0acd3d57eba525c485c3c69b0592f004e07b077ebdd92dcb6f",
+  "2089915.log": "071a9efe578f4e0bb01b1d2dda0c6fb98ac9d37980e80e1fb708f4e412b843c0",
+  "air-craft.log": "5d2cea5490d01978d97e28c98d9ae21567876f4ce8656bf2dcdce71a50c5e9ea",
+  "air-dome.log": "f1c8050e2cd3e065b095d2a85e4f035f4c20501ba0070f283f250fa1b224f77b",
+  "air-garden.log": "14eaca7c8896f79e61c3472854184f0dda789d8d0c35eb5fe74fcbd7d05bcda9",
+  "air-sight.log": "999d5297960101fa58b1d33172a0b85655ef65dec78a231bc47a49c6bedf7654",
+  "clinic-growth.log": "0c6f01dbd5d1ea43b69b3a7b8495dc101fa70c9f21e6f40d57398464bce00d17",
+  "ferry-sight.log": "5f07ecbee11871b6eb459c3ef3ead10d4da8a33d5ed2d501d69235da2d54d33c",
+  "flight-sky.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "gardens.log": "a3457b0f7b6a9df5393b43b685de3cae9a4a0e08dbea8b77bd43ffc81c11af6a",
+  "grow-cover.log": "fa63979f809d19fa56c6db0c2b806cb15cc311a87766758579ccbd34d96a344c",
+  "library-arch.log": "a09fb884785f0ae9def787eb07b483478147df6bef139541391deb4b76b8a581",
+  "library-sight.log": "2ae7cf771802f22e23df0c0f11318901a7c2a848106de5f58bf314bc779dd2f1",
+  "mall-corners.log": "6869f3d470d2e6e42910fd9d2ec60e24bdd86b089d0e70a70e0225a3a4e28beb",
+  "ownership.log": "3a9108ac46b771bc9e9cc7852d8a0e81130609a29d78e501ee74a4ef55ec8a36",
+  "pier-vault.log": "5c8cdcbdf4d71d16e73f6b3b915633d3d5eed73aa177ffff64c3484e7bce86c1",
+  "port-sight.log": "2ee2bfe1e05ba5dc84af82dae7dcb018e6673d781f07da631d1d511cba88a9c5",
+  "rebuild.log": "6d2ba62f982203dac1be161e52d15e60e85fd7fd2fee353fb7a42eef081cf484",
+  "routes.log": "6a0ea2a221e90497ae69b0852ec89b59005eab06a8ed2fe47b56983d2e572f43",
+  "sky-housing.log": "26cb6f73573cd90ff18baad82533eb35739b974903cac7c52be89aaee861d76c",
+  "sky.log": "43633aecd0a42c7eecbb95e9e0f4c9ae00dfdf3cc20100db03c0d69706e611a5",
+  "street-assets.log": "6d2ba62f982203dac1be161e52d15e60e85fd7fd2fee353fb7a42eef081cf484",
+  "structure-syntax.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "transfer-bay.log": "ebe4dd2dfab8b72257a27455c548f5f7d7c85b0c6ef560cacd8a22d41c877172",
+  "untouched-pier-vault.log": "abcc59edf1aa59593127fb94323bfc1cd2a56dfe8a060dcb5219c5c62e1c8642"
+ },
+ "trialBeforeWindowFix": {
+  "status": "FAIL",
+  "result": "blocked sight 91.629,89.948",
+  "afterMovingTheRings": "OK"
+ },
+ "originalAirfieldChecks": {
+  "city/architecture/sites.js": "2370c9559f0fbe9d6e865a7329636ea64640fa7096e16c2333c9c4a369516800",
+  "city/architecture/sites.min.js": "18f9e6a5d2e26ea26b88cc09ff9b6a1d361a49f0d3d2ef824a208f46d476bd35",
+  "checks/island/civic-landmarks/air-sight.mjs": "c15daa2dbe1db8104cdc3b457ee953cd0ac60c65a67e0add86dcf54dc7162abd",
+  "checks/island/civic-landmarks/air-boundary.py": "73c90f60da85afabd59d5d739424e427ac26b5be440b1c65551265d50b1f4136"
+ }
+}

@@ -1,0 +1,4398 @@
+{
+ "commit": "a8f2809e59b4f1849b9a1363df96175da40273df",
+ "main": "f3c49eec321d6be739d4b65e98b853a52838c12f",
+ "hospitalSync": "e6c81bd77e087c9e2cff453616442471cac66287",
+ "public": {
+  "url": "https://huangchiwei05180518-arch.github.io/learning-lab-explore/knowledge-city.html",
+  "accessed": "2026-12-27T01:06:57.765565+00:00",
+  "entry": "f3c49eec321d6be739d4b65e98b853a52838c12f",
+  "source": "d487492fff260004cb9279d681f21bd98473a076",
+  "files": [
+   {
+    "path": "knowledge-city.html",
+    "status": 200,
+    "equal": true,
+    "bytes": 52832,
+    "sha256": "bcd3562c6b9f29f3e028001e2a4474c7bd9693aacdd54ce6d48cb198cffd47eb"
+   },
+   {
+    "path": "city/walk.min.js?v=line2-wave-2",
+    "status": 200,
+    "equal": true,
+    "bytes": 58585,
+    "sha256": "4d928be79e2452d5915be6d23761d6ea34869673c8420e2090f6cefdceeb8d11"
+   },
+   {
+    "path": "city/city.js?v=glide-1",
+    "status": 200,
+    "equal": true,
+    "bytes": 85079,
+    "sha256": "e2cd53cbcc559667d7d2a95e681ea8836cc972690ff270e7c933a351ea80cfa0"
+   },
+   {
+    "path": "city/passport.js?v=stamps-1",
+    "status": 200,
+    "equal": true,
+    "bytes": 31422,
+    "sha256": "5490db0cd6874675e3f5fb15eff2f9dc846d152b5ccd9f5d6fbd616e996c802f"
+   },
+   {
+    "path": "city/architecture/resources.js?v=island-revisit-6",
+    "status": 200,
+    "equal": true,
+    "bytes": 4297,
+    "sha256": "4de1dbfd94b1825e7c5f2a54f5d26635cf23c6f6368f40a181f881ce9f37efc9"
+   },
+   {
+    "path": "city/architecture/blocks.min.js?v=line2-air-2",
+    "status": 200,
+    "equal": true,
+    "bytes": 16396,
+    "sha256": "3afdb8edf158eb4dd564a52d3a5651010cb9469192efef735247fad23f50ef64"
+   },
+   {
+    "path": "city/architecture/clinic.js?v=line2-clinic-1",
+    "status": 200,
+    "equal": true,
+    "bytes": 2815,
+    "sha256": "524cf55f175dd86d025768a49b435c8a76a611511d6fb5077ef7ad3e80e90343"
+   },
+   {
+    "path": "city/architecture/school.js?v=line2-learning-2",
+    "status": 200,
+    "equal": true,
+    "bytes": 7483,
+    "sha256": "c8534d743459828ed7cb2c99bcf90d2db5c590115d8e9d71f8d9c1413601b469"
+   },
+   {
+    "path": "city/architecture/library.js?v=island-rooms-1",
+    "status": 200,
+    "equal": true,
+    "bytes": 6738,
+    "sha256": "341f9f075c56540180df1e36f20514c4cb0fe200ea583b911a8be277bbca3f59"
+   },
+   {
+    "path": "city/architecture/harbour.js?v=cycle-1",
+    "status": 200,
+    "equal": true,
+    "bytes": 2683,
+    "sha256": "f98ddf4b2b060f2956bed01940ad00d9028608a0fbcdcb3e628d6b43d90094b7"
+   },
+   {
+    "path": "city/architecture/terminal.js?v=island-sill-1",
+    "status": 200,
+    "equal": true,
+    "bytes": 4226,
+    "sha256": "3f58923d67e44b1958a5b4554438a33740878368a93aae5fcb7f046ce8b39dae"
+   },
+   {
+    "path": "city/architecture/clinic-hall.js?v=line2-clinic-1",
+    "status": 200,
+    "equal": true,
+    "bytes": 10330,
+    "sha256": "6ca8f35d0fdca45c0ca4df5fd0f323072f80153e876f79548709814581b77d05"
+   },
+   {
+    "path": "city/architecture/air-interior.js?v=line2-galleries-1",
+    "status": 200,
+    "equal": true,
+    "bytes": 11932,
+    "sha256": "c8f1a2caf103d64871e1273c3433ae1ebb5cd64fbf52fcc340fd3e3e72f5b46c"
+   },
+   {
+    "path": "city/architecture/school-interior.js?v=island-rooms-1",
+    "status": 200,
+    "equal": true,
+    "bytes": 4492,
+    "sha256": "2543b16a263e7765159b8433ece3efe40ce9a29aef61104aca8b163ab91fa8b3"
+   },
+   {
+    "path": "city/architecture/library-interior.js?v=island-rooms-1",
+    "status": 200,
+    "equal": true,
+    "bytes": 6400,
+    "sha256": "9df44ab40fdfa0c5b41a19172a0bc2de09660403c9935651f0d3fe54c5156afb"
+   },
+   {
+    "path": "city/architecture/visits.min.js?v=line2-fire-4",
+    "status": 200,
+    "equal": true,
+    "bytes": 14247,
+    "sha256": "0b839789024ae8fc364ca01ced776061c8bf5e1f04de6b2ef316595935c2eef3"
+   },
+   {
+    "path": "city/architecture/pier-deck.js",
+    "status": 200,
+    "equal": true,
+    "bytes": 13094,
+    "sha256": "f7affa04585d001d491a1eef69b60a1dd083d23abd22ade0781e96f08089673f"
+   },
+   {
+    "path": "city/architecture/sites.min.js?v=line2-air-1",
+    "status": 200,
+    "equal": true,
+    "bytes": 16418,
+    "sha256": "72a54303e6f0dd2a7e1e169e2e8c8eea681796b0b63961a00620c156df5bf86a"
+   }
+  ]
+ },
+ "treeBlobs": {
+  "main": 836,
+  "tested": 1090
+ },
+ "limit": 25165824,
+ "sourceFiles": {
+  "checks/island/clinic-growth.mjs": "5bc08a7be53ea0b9e651b35ad38aaf9c654a49d79b9ec619a644a3347e57b5d9",
+  "checks/island/gardens.mjs": "bce0b72425e57c792b92c35c01f9dc434491b775141a91567891e8a2cbfc530f",
+  "checks/island/ownership.mjs": "7a553bfd376ea9a5d21c92c0ac5285a5776815f6f959293f871122e92336543f",
+  "city/architecture/blocks.js": "f747d154ec4b91e1655ada7cfd13ebaa90a7981349e3a319e474bf9459a081e7",
+  "city/architecture/blocks.min.js": "38bb0616941567a3dd32f0bc410e211cae7e4b886a4d0c507703574acddf28e5",
+  "city/architecture/civic-landmarks/air-entry.js": "1d7cab05f08a85f3c0ba6cae5b5844c7505e0a4eb9e2e766b73cf2225671521d",
+  "city/architecture/civic-landmarks/air-front.js": "dbafc6cd5d3a9e73b1ef796a48cb7da396291b892731f52a5d76e5ae0e1305b4",
+  "city/architecture/civic-landmarks/air.js": "a99df5035fd3795a88dba6503d35af6579edc9fb1fe42fd83f0a56bb9ba7a1a5",
+  "city/architecture/civic-landmarks/clinic-bay.js": "3901cce79775384a6e8e6e702fd2e7c7ca285bc97428a3c59437d0b2044cffcb",
+  "city/architecture/civic-landmarks/clinic.js": "c5c80465de6fc002102e0b447219aacdf1fcb08c5212a24732ec54e5007778e4",
+  "city/architecture/civic-landmarks/hospital-areas.js": "92e6785f57b40870e336b9d2b84c7bec165854ff886fab0f758c9677662d1ef9",
+  "city/architecture/civic-landmarks/hospital-exterior.js": "8ee43d9243c140201a3cf53d32a368cf938ff95069b8b25d758b21b8eaa9fff2",
+  "city/architecture/civic-landmarks/hospital-inside.js": "15444c72c8f69fc4a342e4622f77425b53e013220cf96c9ccc78c0b60596e377",
+  "city/architecture/civic-landmarks/hospital-plan.js": "0745824a7648aa0342768d81182b82f45aaef3572b08a29ab70e3d4de123e38c",
+  "city/architecture/civic-landmarks/hospital-threshold.js": "0bec2cabe5b6dc68c5a9deec29177100495719bf5dba4fb9f7d10945e11419f1",
+  "city/architecture/civic-landmarks/hospital-units.js": "82d416afce34d294df6065b5df01f89e87637bf20768728024b4d2500c000d1d",
+  "city/architecture/civic-landmarks/library-crossing.js": "31bca5fd9046db56ee85ffe53263485b183ed49bd6398b83eb7da178b032b851",
+  "city/architecture/civic-landmarks/library-entry.js": "cf69c57ebc6c7eadd023fc2553a82921b8695e1120c14b2822a4158661fdc29d",
+  "city/architecture/civic-landmarks/library.js": "4c9d94ac25bcb8e31080791b4088f595306f1afd364887d8705fff2d9109cdfb",
+  "city/architecture/civic-landmarks/port-entry.js": "08a416dfd5cd1d498de3b316550764ed22e37fd9d5ad66b925e27e9038318c83",
+  "city/architecture/civic-landmarks/port-front.js": "36c70d81089ca507cfd5ab4174b75c43e3c584fc1d0efd3a362d6e614306fcdd",
+  "city/architecture/civic-landmarks/port.js": "e2f4c030c19a34129346d3df637875f344dbac057a02c7d51dca39eca37c17f7",
+  "city/architecture/civic-landmarks/school-entry.js": "9219beefc9b806f322c21bec22045b53c862c4df718683817f5fd86088815b34",
+  "city/architecture/civic-landmarks/school.js": "a55f9d1eecb94e63954a84646045e874f6ff54739f042afb3e22503297fef76b",
+  "city/architecture/clinic.js": "844312303fc7e2a0af193c7f632db4f02f597387a96e76852ad131970cc061c1",
+  "city/architecture/health-plan.js": "ac176001b9be2290077c135979fd3a95fccd6f456a1a5fc94790b9a9c981cd5a",
+  "city/architecture/sites.js": "ac639c3d8e6012648267ee9cc202cc2799b0b89d02a54f822350544c335083f5",
+  "city/architecture/sites.min.js": "6fb218f6f1529e86516f97fc75763801e13bba51604e0eea11984c2b24631c3d",
+  "city/hospital-lobby.js": "56f9cef669f9d0dd87944f67a6742a0369de04178f367338619dd7190defaac5",
+  "city/walk.js": "1cd898a311cfd5459d3662fe6ca7925db76aa6073a4f52580846508df6253c2f",
+  "city/walk.min.js": "1daf17b82d24e82f5214966c7da5eeb1ed1ebeb49b259fc0ad1f3ba14ca715b6",
+  "knowledge-city.html": "b863c46bdef6d81ab52851c2f6371a9ece9bfc4b61139d8cf9317011bfad9140"
+ },
+ "versionKeys": {
+  "./city/architecture/blocks.js": "./city/architecture/blocks.min.js?v=line3-joined-f3c49ee-1",
+  "./city/architecture/clinic.js": "./city/architecture/clinic.js?v=line3-joined-6da95b7-1",
+  "./city/architecture/health-plan.js": "./city/architecture/health-plan.js?v=line3-joined-6da95b7-1",
+  "./city/hospital-lobby.js?v=city-hospital-lobby-1": "./city/hospital-lobby.js?v=line3-joined-6da95b7-1",
+  "./city/architecture/sites.js": "./city/architecture/sites.min.js?v=line3-joined-f3c49ee-1",
+  "./city/walk.js?v=island-streets-1": "./city/walk.min.js?v=line3-joined-173f050-1"
+ },
+ "checks": {
+  "street-assets": "OK",
+  "routes": "OK",
+  "ownership": "OK",
+  "campus": "OK",
+  "campus-fronts": "OK",
+  "campus-bays": "OK",
+  "air-garden": "OK",
+  "gardens": "OK",
+  "door-approach": "OK",
+  "door-sweep": "FAIL",
+  "window-rays": "OK",
+  "sign-faces": "OK",
+  "sign-clearance": "OK",
+  "spatial": "OK",
+  "placement": "OK",
+  "journey": "OK",
+  "learning-lights": "OK",
+  "map-path": "OK",
+  "cycle": "OK",
+  "navigation": "OK",
+  "itinerary": "OK",
+  "fronts": "OK",
+  "landmark-sight": "OK",
+  "terminal-roof": "OK",
+  "terminal": "FAIL",
+  "sill-air": "OK",
+  "school-air": "OK",
+  "drill-growth": "OK",
+  "fire-profile": "OK",
+  "civic-landmarks/air-sight": "OK",
+  "civic-landmarks/port-sight": "OK",
+  "civic-landmarks/library-sight": "OK",
+  "arena-wave": "OK",
+  "air-dome": "OK"
+ },
+ "inheritedFailures": {
+  "door-sweep": "AssertionError [ERR_ASSERTION]: cinema 7 下樓回商場 eye close to solid {\"d\":0.16769774671973775,\"point\":[-4,2.319,33.853],\"wall\":[-4.266,2.442,33.74,-3.168,2.453,33.74],\"part\":[\"shell\"]}",
+  "terminal": "AssertionError [ERR_ASSERTION]: canopy faces the transfer"
+ },
+ "expansionSource": "ad3a8a9024a7cbb35d11b78aa400559aa978e987",
+ "previous": "5c5ba30bef46bcddfe25b31690f36f380c848216",
+ "unchanged": 27,
+ "originalStops": {
+  "clinic": 13,
+  "school": 6,
+  "library": 6,
+  "air": 18,
+  "port": 12
+ },
+ "clinicAdditions": 9,
+ "hardwarePhone": false,
+ "sceneFields": [
+  "base",
+  "near",
+  "far",
+  "local",
+  "build"
+ ],
+ "clinic": {
+  "entrances": {
+   "hospital": [
+    0,
+    4.739,
+    0,
+    0.34
+   ]
+  },
+  "stops": [
+   [
+    "退到街邊看正門",
+    -24.892,
+    13.482,
+    0.022,
+    0.149
+   ],
+   [
+    "沿青綠線進大廳",
+    -25,
+    7.485,
+    0,
+    0.017
+   ],
+   [
+    "走到報到櫃台",
+    -28.307,
+    7.6259999999999994,
+    0,
+    -0.04
+   ],
+   [
+    "看候診區與叫號",
+    -22.973,
+    6.248,
+    -1.5377963267948966,
+    -0.242
+   ],
+   [
+    "到輪椅停放處",
+    -22.315,
+    6.3580000000000005,
+    3.064592653589793,
+    -0.386
+   ],
+   [
+    "進診間看病床",
+    -27.767,
+    4.44,
+    0.159,
+    -0.192
+   ],
+   [
+    "近看床邊監視器",
+    -28.651,
+    4.396000000000001,
+    0.044,
+    -0.105
+   ],
+   [
+    "到觀片台",
+    -22.379,
+    3.8309999999999995,
+    -0.013,
+    0.005
+   ],
+   [
+    "觀察洗手台",
+    -21.82,
+    4.057,
+    -1.5587963267948965,
+    -0.104
+   ],
+   [
+    "從側面看人體",
+    -23.265,
+    5.436,
+    1.47,
+    -0.116
+   ],
+   [
+    "正面看人體模型",
+    -25,
+    7.311999999999999,
+    0,
+    -0.154
+   ],
+   [
+    "穿過診間旁的後門",
+    -25,
+    0.8339999999999987,
+    -0.048,
+    0.016
+   ],
+   [
+    "沿水池看花園",
+    -24.744,
+    -3.4080000000000013,
+    1.63,
+    -0.244
+   ],
+   [
+    "走到橫向步道",
+    -25,
+    -8.350000000000001,
+    0,
+    0.142
+   ],
+   [
+    "看髖關節",
+    -23.752,
+    -12.1125,
+    1.5707963267948966,
+    -0.091
+   ],
+   [
+    "看脊柱",
+    -23.752,
+    -14.614000000000004,
+    1.5707963267948966,
+    -0.091
+   ],
+   [
+    "看眼球剖面",
+    -23.752,
+    -17.214000000000002,
+    1.5707963267948966,
+    -0.091
+   ],
+   [
+    "走到身體展廊後窗",
+    -25,
+    -16.505000000000003,
+    0,
+    0.11
+   ],
+   [
+    "穿回花園",
+    -25,
+    -8.350000000000001,
+    3.141592653589793,
+    0.025
+   ],
+   [
+    "回到診間走廊",
+    -25,
+    0.4869999999999992,
+    3.141592653589793,
+    0.088
+   ],
+   [
+    "循金黃箭頭出門",
+    -25,
+    6.723,
+    3.141592653589793,
+    -0.208
+   ],
+   [
+    "從街上回望大廳",
+    -25,
+    12.739,
+    0,
+    0.34
+   ]
+  ]
+ },
+ "deltaToMain": [
+  {
+   "stop": 12,
+   "dz": -8.881784197001252e-16
+  },
+  {
+   "stop": 20,
+   "dz": -8.881784197001252e-16
+  }
+ ],
+ "gardenApproach": {
+  "door": {
+   "left": -0.814,
+   "right": 0.814,
+   "sill": -6.488000000000001,
+   "inward": 1,
+   "reach": 3.947
+  },
+  "local": {
+   "x": 0,
+   "z": -7.513000000000001,
+   "yaw": 3.141592653589793,
+   "pitch": 0.088,
+   "elevation": 0
+  },
+  "distance": 1.0249999999999995,
+  "entered": false
+ },
+ "expansion": {
+  "cases": 27,
+  "positions": 548628,
+  "rays": 260892,
+  "ceiling": 0.05299982833862327,
+  "seams": 12003,
+  "stops": {
+   "empty": [
+    13,
+    14,
+    15
+   ],
+   "normal": [
+    22,
+    23,
+    24
+   ],
+   "deep": [
+    37,
+    38,
+    39
+   ]
+  },
+  "layoutCount": 9,
+  "layoutSegments": 92484,
+  "exteriorHash": "912118b2baa25b5b1b4385b51e50a09069f3fed12334fd5a8e87940d18ea9b2e"
+ },
+ "growthViews": {
+  "zero": {
+   "west": "5ec2f2e4235befe64afbcfc8a1df45d9ea70385febce5e3eb51381ea8a1ae7b3",
+   "front": "fd18261b353b0d395962b55cea22f55b5778a56c9932bed6640fb3ae7b561f36",
+   "rear": "0268bb68c5c1f675407b3b9a2679c4404beadad037c8773f01bb02c7fc34d1d7"
+  },
+  "ward": {
+   "west": "2d351ba015e20b3d0bd228c79feb59e6fecbe11b0964117d33b2048e53ca1ad6",
+   "front": "1a920d2c3b1b55952e6cde50fafcdf7910371c6d6c1ee2a6ef7a84df15da22ef",
+   "rear": "492b6ac5ebc6f0bb943a0df268b6e10cbd3129b1a9e79c41fda5823c255b63b1"
+  },
+  "theatre": {
+   "west": "a531e30fac9993121e6bd51fb3e2207daccdd2ee090495b0f9947d7cd812e5ec",
+   "front": "7ddd8a14f515a39f5d62f1f08750304d7769c843f13fb07f7c3658d5bf017754",
+   "rear": "ecdd69c93a1d27428fa1bdb9ed81fb3bdf3b7141c34f373aa6f96dc1bf7e862a"
+  },
+  "both": {
+   "west": "7f7f9a9f0be7a937dd57fe65080f312f717e138a0b90e4916a46e2b18e516636",
+   "front": "c7fd9a79b8754b461e7da7e33026a4722f428064e0f4ef8131cd0853037699b2",
+   "rear": "242589d9750888dc29cd29c9bfaf7598cf6b374485770c7010eccdb89f92fc14"
+  },
+  "removed": {
+   "west": "5ec2f2e4235befe64afbcfc8a1df45d9ea70385febce5e3eb51381ea8a1ae7b3",
+   "front": "fd18261b353b0d395962b55cea22f55b5778a56c9932bed6640fb3ae7b561f36",
+   "rear": "0268bb68c5c1f675407b3b9a2679c4404beadad037c8773f01bb02c7fc34d1d7"
+  }
+ },
+ "angles": {
+  "west": [
+   -14,
+   10.8,
+   13.5,
+   -0.68,
+   2.41,
+   -2.3,
+   36
+  ],
+  "front": [
+   -2.688,
+   1.62,
+   -0.397,
+   -5.94,
+   1.43,
+   -0.817,
+   65
+  ],
+  "rear": [
+   -2.369,
+   1.68,
+   -3.773,
+   -5.614,
+   1.53,
+   -3.919,
+   63
+  ]
+ },
+ "runs": [
+  {
+   "width": 1280,
+   "touch": false,
+   "dpr": 1,
+   "browser": "156.0.8078.79",
+   "software": false,
+   "physical": false,
+   "gzipBytes": {
+    "plaza": 809922,
+    "clinic-street": 19221,
+    "clinic-inside": 8033,
+    "clinic-activities": 2019208,
+    "school-street": 22414,
+    "school-inside": 2213,
+    "school-activities": 0,
+    "library-street": 7471,
+    "library-inside": 2929,
+    "library-activities": 1632,
+    "air-street": 53054,
+    "air-inside": 9545,
+    "air-activities": 0,
+    "port-street": 73714,
+    "port-inside": 0,
+    "port-activities": 0,
+    "port-to-air-return": 0,
+    "air-to-library-return": 0,
+    "library-to-school-return": 0,
+    "school-to-clinic-return": 0,
+    "return": 0
+   },
+   "peak": 24305216,
+   "peakPhase": "scene",
+   "limit": 25165824,
+   "maxAdmission": 24796834,
+   "admissions": [
+    [
+     "clinic",
+     10142556,
+     3068030,
+     13210586
+    ],
+    [
+     "clinic/inside",
+     13189722,
+     5534018,
+     18723740
+    ],
+    [
+     "clinic/inside",
+     12608738,
+     5534018,
+     18142756
+    ],
+    [
+     "clinic/inside",
+     13171210,
+     5534018,
+     18705228
+    ],
+    [
+     "shuttle",
+     10289004,
+     6151322,
+     16440326
+    ],
+    [
+     "clinic",
+     10273540,
+     3068030,
+     13341570
+    ],
+    [
+     "school",
+     10359676,
+     2210984,
+     12570660
+    ],
+    [
+     "school/inside",
+     12430412,
+     2634292,
+     15064704
+    ],
+    [
+     "library",
+     9689180,
+     2012988,
+     11702168
+    ],
+    [
+     "library/inside",
+     11572872,
+     3402922,
+     14975794
+    ],
+    [
+     "clinic",
+     10230500,
+     3068030,
+     13298530
+    ],
+    [
+     "shuttle",
+     10263580,
+     6151322,
+     16414902
+    ],
+    [
+     "farm",
+     10317448,
+     6253350,
+     16570798
+    ],
+    [
+     "fire",
+     10389016,
+     11859344,
+     22248360
+    ],
+    [
+     "wafer",
+     10477576,
+     6506836,
+     16984412
+    ],
+    [
+     "air",
+     10389716,
+     6197732,
+     16587448
+    ],
+    [
+     "air/inside",
+     15832372,
+     8472728,
+     24305100
+    ],
+    [
+     "wafer",
+     10394748,
+     6506836,
+     16901584
+    ],
+    [
+     "mall",
+     10425680,
+     14371154,
+     24796834
+    ],
+    [
+     "metro",
+     9583812,
+     10413024,
+     19996836
+    ],
+    [
+     "grid",
+     9594828,
+     6116136,
+     15710964
+    ],
+    [
+     "port",
+     6815102,
+     5841490,
+     12656592
+    ],
+    [
+     "grid",
+     9525088,
+     6116136,
+     15641224
+    ],
+    [
+     "metro",
+     9596988,
+     10413024,
+     20010012
+    ],
+    [
+     "mall",
+     10124344,
+     14371154,
+     24495498
+    ],
+    [
+     "wafer",
+     10414504,
+     6506836,
+     16921340
+    ],
+    [
+     "air",
+     10391652,
+     6197732,
+     16589384
+    ],
+    [
+     "wafer",
+     10406720,
+     6506836,
+     16913556
+    ],
+    [
+     "mall",
+     10425680,
+     14371154,
+     24796834
+    ],
+    [
+     "farm",
+     10317920,
+     6253350,
+     16571270
+    ],
+    [
+     "shuttle",
+     10333608,
+     6151322,
+     16484930
+    ],
+    [
+     "clinic",
+     9998212,
+     3068030,
+     13066242
+    ],
+    [
+     "library",
+     9706364,
+     2012988,
+     11719352
+    ],
+    [
+     "school",
+     10305380,
+     2210984,
+     12516364
+    ],
+    [
+     "clinic",
+     10248764,
+     3068030,
+     13316794
+    ],
+    [
+     "shuttle",
+     10291596,
+     6151322,
+     16442918
+    ],
+    [
+     "clinic",
+     10313396,
+     3068030,
+     13381426
+    ]
+   ],
+   "retainedDistricts": [
+    {
+     "event": 270,
+     "id": "air/inside",
+     "background": [
+      "camp-visitor/far"
+     ],
+     "retained": 68336,
+     "doubleCountBound": 24373436
+    }
+   ],
+   "events": 651,
+   "releases": [
+    "clinic",
+    "shuttle",
+    "clinic",
+    "school",
+    "library",
+    "clinic",
+    "shuttle",
+    "farm",
+    "fire",
+    "wafer",
+    "air",
+    "wafer",
+    "mall",
+    "metro",
+    "grid",
+    "port",
+    "grid",
+    "metro",
+    "mall",
+    "wafer",
+    "air",
+    "wafer",
+    "mall",
+    "farm",
+    "shuttle",
+    "clinic",
+    "library",
+    "school",
+    "clinic",
+    "shuttle",
+    "clinic"
+   ],
+   "frames": 4253,
+   "canvasSamples": 1188,
+   "minMean": 78.16,
+   "largestStep": 0.5008,
+   "largestTurn": 0.4677,
+   "smoothnessWarnings": [],
+   "controls": [
+    "checkIn",
+    "wheelchair",
+    "tracing",
+    "film",
+    "soap",
+    "studyBody",
+    "question",
+    "classWeigh",
+    "airFlow",
+    "bookQuery",
+    "studyC03",
+    "studyC03",
+    "scanLoan",
+    "libraryShade",
+    "bookReturn",
+    "airDesk",
+    "airBelt",
+    "airBoard",
+    "airTray",
+    "airGate",
+    "airClaim",
+    "cabinBin",
+    "tug",
+    "ferryTicket",
+    "ferryMap",
+    "rudder",
+    "deckLight"
+   ],
+   "routes": {
+    "clinic": [
+     [
+      "教學醫院",
+      -25,
+      12.739,
+      0,
+      0,
+      0.34
+     ],
+     [
+      "退到街邊看正門",
+      -24.892,
+      13.482,
+      0,
+      0.022,
+      0.149
+     ],
+     [
+      "沿青綠線進大廳",
+      -25,
+      7.485,
+      0,
+      0,
+      0.017
+     ],
+     [
+      "走到報到櫃台",
+      -28.307,
+      7.626,
+      0,
+      0,
+      -0.04
+     ],
+     [
+      "看候診區與叫號",
+      -22.973,
+      6.248,
+      0,
+      -1.5378,
+      -0.242
+     ],
+     [
+      "到輪椅停放處",
+      -22.315,
+      6.358,
+      0,
+      3.0646,
+      -0.386
+     ],
+     [
+      "進診間看病床",
+      -27.767,
+      4.44,
+      0,
+      0.159,
+      -0.192
+     ],
+     [
+      "近看床邊監視器",
+      -28.651,
+      4.396,
+      0,
+      0.044,
+      -0.105
+     ],
+     [
+      "到觀片台",
+      -22.379,
+      3.831,
+      0,
+      -0.013,
+      0.005
+     ],
+     [
+      "觀察洗手台",
+      -21.82,
+      4.057,
+      0,
+      -1.5588,
+      -0.104
+     ],
+     [
+      "從側面看人體",
+      -23.265,
+      5.436,
+      0,
+      1.47,
+      -0.116
+     ],
+     [
+      "正面看人體模型",
+      -25,
+      7.312,
+      0,
+      0,
+      -0.154
+     ],
+     [
+      "穿過診間旁的後門",
+      -25,
+      0.834,
+      0,
+      -0.048,
+      0.016
+     ],
+     [
+      "沿水池看花園",
+      -24.744,
+      -3.408,
+      0,
+      1.63,
+      -0.244
+     ],
+     [
+      "走到橫向步道",
+      -25,
+      -8.35,
+      0,
+      0,
+      0.142
+     ],
+     [
+      "看髖關節",
+      -23.752,
+      -12.1125,
+      0,
+      1.5708,
+      -0.091
+     ],
+     [
+      "看脊柱",
+      -23.752,
+      -14.614,
+      0,
+      1.5708,
+      -0.091
+     ],
+     [
+      "看眼球剖面",
+      -23.752,
+      -17.214,
+      0,
+      1.5708,
+      -0.091
+     ],
+     [
+      "走到身體展廊後窗",
+      -25,
+      -16.505,
+      0,
+      0,
+      0.11
+     ],
+     [
+      "穿回花園",
+      -25,
+      -8.35,
+      0,
+      3.1416,
+      0.025
+     ],
+     [
+      "回到診間走廊",
+      -25,
+      0.487,
+      0,
+      3.1416,
+      0.088
+     ],
+     [
+      "循金黃箭頭出門",
+      -25,
+      6.723,
+      0,
+      3.1416,
+      -0.208
+     ],
+     [
+      "從街上回望大廳",
+      -25,
+      12.739,
+      0,
+      0,
+      0.34
+     ]
+    ],
+    "school": [
+     [
+      "學校",
+      -7.6209,
+      17.0442,
+      0,
+      -3.1454,
+      0.34
+     ],
+     [
+      "進校舍看立面圖",
+      -7.62,
+      22.451,
+      0,
+      3.1416,
+      -0.077
+     ],
+     [
+      "到教室看提問",
+      -11.29,
+      25.705,
+      0,
+      3.1416,
+      0.031
+     ],
+     [
+      "用秤比較水量",
+      -4.3,
+      24.183,
+      0,
+      3.1416,
+      -0.203
+     ],
+     [
+      "看屋頂通風模型",
+      -3.798,
+      23.788,
+      0,
+      -1.5708,
+      -0.083
+     ],
+     [
+      "抬頭找雙層屋頂",
+      -5.434,
+      23.919,
+      0,
+      3.3796,
+      0.683
+     ],
+     [
+      "走回校舍前庭",
+      -7.62,
+      16.82,
+      0,
+      3.1416,
+      0.158
+     ]
+    ],
+    "library": [
+     [
+      "圖書館",
+      4.32,
+      13.19,
+      0,
+      3.1416,
+      0.173
+     ],
+     [
+      "進館查架號",
+      6.14,
+      18.156,
+      0,
+      3.1416,
+      -0.156
+     ],
+     [
+      "找到 C03",
+      12.293,
+      20.244,
+      0,
+      3.1416,
+      0.037
+     ],
+     [
+      "試自助借書",
+      7.184,
+      19.399,
+      0,
+      0,
+      -0.235
+     ],
+     [
+      "到窗邊看格柵",
+      12.234,
+      19.123,
+      0,
+      0,
+      -0.018
+     ],
+     [
+      "到櫃台還書",
+      4.784,
+      20.227,
+      0,
+      1.5708,
+      -0.252
+     ],
+     [
+      "從書架走回門外",
+      4.32,
+      13.19,
+      0,
+      3.1416,
+      0.173
+     ]
+    ],
+    "air": [
+     [
+      "航空交通區",
+      -31.0087,
+      55.6823,
+      0,
+      2.901,
+      0.173
+     ],
+     [
+      "走到等候框",
+      -31.031,
+      57.87,
+      0,
+      3.2796,
+      0.029
+     ],
+     [
+      "循箭頭到航廈",
+      -35.194,
+      61.525,
+      0,
+      2.243,
+      0.251
+     ],
+     [
+      "由正門進入",
+      -37.451,
+      64.22,
+      0,
+      2.831,
+      0.149
+     ],
+     [
+      "到服務台領票",
+      -38.39,
+      68.258,
+      0,
+      1.5708,
+      0.043
+     ],
+     [
+      "觀察行李輸送",
+      -36.064,
+      68.325,
+      0,
+      -1.6138,
+      -0.052
+     ],
+     [
+      "看航班看板",
+      -37.45,
+      66.226,
+      0,
+      3.1416,
+      0.201
+     ],
+     [
+      "送托盤過安檢",
+      -36.1,
+      71.032,
+      0,
+      -1.6298,
+      -0.123
+     ],
+     [
+      "到登機口核票",
+      -36.766,
+      74.422,
+      0,
+      -1.5708,
+      0.031
+     ],
+     [
+      "轉到抵達區找行李",
+      -39.64,
+      73.855,
+      0,
+      -0.073,
+      -0.101
+     ],
+     [
+      "坐席旁看窗外",
+      -34.201,
+      66.221,
+      0,
+      -1.913,
+      0.032
+     ],
+     [
+      "出正門到前庭",
+      -37.445,
+      61.844,
+      0,
+      -1.5708,
+      -0.059
+     ],
+     [
+      "看展示車位",
+      -38.37,
+      62.362,
+      0,
+      0.466,
+      -0.162
+     ],
+     [
+      "看客艙剖面",
+      -24.834,
+      55.729,
+      0,
+      3.1416,
+      0.275
+     ],
+     [
+      "進入展示走道",
+      -24.706,
+      59.264,
+      0,
+      2.2246,
+      0.223
+     ],
+     [
+      "看整架民航機",
+      -24.786,
+      62.263,
+      0,
+      3.0516,
+      -0.057
+     ],
+     [
+      "去行李拖車旁",
+      -31.062,
+      66.568,
+      0,
+      -0.168,
+      -0.293
+     ],
+     [
+      "側看機翼和引擎",
+      -31.498,
+      68.033,
+      0,
+      -1.778,
+      -0.075
+     ],
+     [
+      "循橘線回步道",
+      -31,
+      55.524,
+      0,
+      2.901,
+      0.207
+     ]
+    ],
+    "port": [
+     [
+      "客運棧橋・公共等候棚",
+      94.104,
+      60.301,
+      0,
+      -1.491,
+      0.207
+     ],
+     [
+      "回看候船棚",
+      98.948,
+      60.3,
+      0.2138,
+      1.3148,
+      0.089
+     ],
+     [
+      "走進候船空間",
+      92.062,
+      60.3,
+      0,
+      0.018,
+      0.027
+     ],
+     [
+      "到售票台取號",
+      91.629,
+      56.779,
+      0,
+      1.5078,
+      -0.143
+     ],
+     [
+      "找候船動線",
+      92.342,
+      56.974,
+      0,
+      -0.031,
+      -0.006
+     ],
+     [
+      "到岸上駕駛台",
+      93.413,
+      56.755,
+      0,
+      -1.5608,
+      -0.154
+     ],
+     [
+      "回到候船長椅旁",
+      93.523,
+      60.3,
+      0,
+      -1.5708,
+      0.038
+     ],
+     [
+      "沿原坡道上橋",
+      101.192,
+      60.3,
+      0.7949,
+      -1.5708,
+      -0.086
+     ],
+     [
+      "看棧橋和客船",
+      106.21,
+      60.3,
+      1.8408,
+      -1.173,
+      -0.063
+     ],
+     [
+      "看客船側面",
+      111.545,
+      60.3,
+      2.8011,
+      -0.786,
+      0.025
+     ],
+     [
+      "走到末端觀海",
+      116.821,
+      60.3,
+      4.2284,
+      -1.61,
+      -0.113
+     ],
+     [
+      "轉身看回岸標線",
+      114.354,
+      60.3,
+      3.3067,
+      1.5708,
+      -0.17
+     ],
+     [
+      "走回岸邊入口",
+      93.973,
+      60.3,
+      0,
+      -1.491,
+      -0.058
+     ]
+    ]
+   },
+   "mapStops": [
+    "hospital"
+   ],
+   "streets": {
+    "clinic-to-school": {
+     "distance": 24.9066,
+     "doorError": 0.22424,
+     "yawError": 0.00385,
+     "samples": 85,
+     "images": 29,
+     "gate": [
+      -7.62086,
+      17.04424,
+      0,
+      -3.14544,
+      0.34
+     ]
+    },
+    "school-to-library": {
+     "distance": 19.7337,
+     "doorError": 0.0,
+     "yawError": 0.0,
+     "samples": 76,
+     "images": 24,
+     "gate": [
+      4.32,
+      13.19,
+      0,
+      3.14159,
+      0.173
+     ]
+    },
+    "library-to-air": {
+     "distance": 81.9187,
+     "doorError": 0.15857,
+     "yawError": 0.0,
+     "samples": 312,
+     "images": 100,
+     "gate": [
+      -31.00866,
+      55.68233,
+      0,
+      2.901,
+      0.173
+     ]
+    },
+    "air-to-port": {
+     "distance": 155.9949,
+     "doorError": 0.13101,
+     "yawError": 0.0,
+     "samples": 617,
+     "images": 171,
+     "gate": [
+      94.10401,
+      60.30098,
+      0,
+      -1.491,
+      0.207
+     ]
+    },
+    "port-to-air": {
+     "distance": 155.4323,
+     "doorError": 0.14304,
+     "yawError": 0.0,
+     "samples": 589,
+     "images": 165,
+     "gate": [
+      -30.99768,
+      55.38098,
+      0,
+      2.901,
+      -0.058
+     ],
+     "returnFiles": []
+    },
+    "air-to-library": {
+     "distance": 81.8914,
+     "doorError": 0.11711,
+     "yawError": 0.0,
+     "samples": 375,
+     "images": 101,
+     "gate": [
+      4.43684,
+      13.19785,
+      0,
+      -3.14159,
+      -0.058
+     ],
+     "returnFiles": []
+    },
+    "library-to-school": {
+     "distance": 20.0612,
+     "doorError": 0.07304,
+     "yawError": 0.01515,
+     "samples": 109,
+     "images": 30,
+     "gate": [
+      -7.6211,
+      16.89303,
+      0,
+      -3.15674,
+      -0.058
+     ],
+     "returnFiles": []
+    },
+    "school-to-clinic": {
+     "distance": 24.4429,
+     "doorError": 0.01826,
+     "yawError": 0.0,
+     "samples": 140,
+     "images": 40,
+     "gate": [
+      -24.99848,
+      12.7208,
+      0,
+      -6.28319,
+      -0.058
+     ],
+     "returnFiles": []
+    }
+   },
+   "firstScene": 9390084,
+   "lastScene": 9656620,
+   "peakNear": "air",
+   "clinicCycles": [
+    {
+     "phase": "interior-request",
+     "x": -24.892783624811976,
+     "z": 13.438487055579355,
+     "total": 13050858
+    },
+    {
+     "phase": "interior-admit",
+     "x": -24.938899944996876,
+     "z": 10.877750276424427,
+     "total": 13189722
+    },
+    {
+     "phase": "interior-ready",
+     "x": -24.938899944996876,
+     "z": 10.877750276424427,
+     "total": 18723740
+    },
+    {
+     "phase": "interior-release",
+     "x": -25,
+     "z": 1.0497200000000069,
+     "total": 12588838
+    },
+    {
+     "phase": "interior-request",
+     "x": -25,
+     "z": -2.391840000000021,
+     "total": 12608738
+    },
+    {
+     "phase": "interior-admit",
+     "x": -25,
+     "z": -0.46526400000021084,
+     "total": 12608738
+    },
+    {
+     "phase": "interior-ready",
+     "x": -25,
+     "z": -0.46526400000021084,
+     "total": 18142756
+    },
+    {
+     "phase": "interior-release",
+     "x": -25,
+     "z": 9.99132000000008,
+     "total": 12864722
+    },
+    {
+     "phase": "interior-request",
+     "x": -25,
+     "z": 12.6766,
+     "total": 13174598
+    },
+    {
+     "phase": "interior-admit",
+     "x": -25,
+     "z": 11.678200000000004,
+     "total": 13171210
+    },
+    {
+     "phase": "interior-ready",
+     "x": -25,
+     "z": 11.678200000000004,
+     "total": 18705228
+    },
+    {
+     "phase": "interior-release",
+     "x": -23.374886788635514,
+     "z": 11.171613042034146,
+     "total": 13171210
+    }
+   ],
+   "matched": {
+    "clinic": {
+     "stops": 13,
+     "afterAction": 6
+    },
+    "school": {
+     "stops": 6,
+     "afterAction": 3
+    },
+    "library": {
+     "stops": 6,
+     "afterAction": 6
+    },
+    "air": {
+     "stops": 18,
+     "afterAction": 8
+    },
+    "port": {
+     "stops": 12,
+     "afterAction": 4
+    }
+   },
+   "geometry": {
+    "width": 1280,
+    "build": "live8",
+    "images": 1188,
+    "darkestJpeg": 76.626,
+    "sweeps": {
+     "clinic": {
+      "stops": 22,
+      "samples": 4110,
+      "eyeDistance": 0.3539,
+      "nearestAt": "clinic-21",
+      "rear": [
+       37,
+       34
+      ],
+      "streets": 23695
+     },
+     "school": {
+      "stops": 6,
+      "samples": 1283,
+      "eyeDistance": 0.352,
+      "nearestAt": "school-06",
+      "streets": 23695
+     },
+     "library": {
+      "stops": 6,
+      "samples": 1612,
+      "eyeDistance": 0.2128,
+      "nearestAt": "library-01",
+      "streets": 23695
+     },
+     "air": {
+      "stops": 18,
+      "samples": 4453,
+      "eyeDistance": 1.1414,
+      "nearestAt": "air-12",
+      "streets": 23695
+     },
+     "port": {
+      "stops": 12,
+      "samples": 2850,
+      "eyeDistance": 0.7619,
+      "nearestAt": "port-01",
+      "streets": 23695
+     }
+    }
+   },
+   "decoded": {
+    "plaza": 2229434,
+    "clinic-street": 42782,
+    "clinic-inside": 18804,
+    "clinic-activities": 2191538,
+    "school-street": 48220,
+    "school-inside": 4492,
+    "school-activities": 0,
+    "library-street": 16120,
+    "library-inside": 6400,
+    "library-activities": 3092,
+    "air-street": 120981,
+    "air-inside": 21210,
+    "air-activities": 0,
+    "port-street": 172523,
+    "port-inside": 0,
+    "port-activities": 0,
+    "port-to-air-return": 0,
+    "air-to-library-return": 0,
+    "library-to-school-return": 0,
+    "school-to-clinic-return": 0,
+    "return": 0
+   },
+   "approachTap": [
+    {
+     "start": "clinic",
+     "from": {
+      "room": "",
+      "mode": "walk",
+      "x": -7.618942554572368,
+      "z": 16.545038786968412,
+      "yaw": -3.1454406127929686,
+      "pitch": 0.34,
+      "flying": false,
+      "lift": 0,
+      "elevation": 0
+     },
+     "arrival": {
+      "room": "",
+      "mode": "walk",
+      "x": -7.6208634510662,
+      "z": 17.04423509119818,
+      "yaw": -3.1454406127929686,
+      "pitch": 0.34,
+      "flying": false,
+      "lift": 0,
+      "elevation": 0
+     }
+    }
+   ],
+   "movementCount": 72,
+   "actualSteps": {
+    "clinic": [
+     "教學醫院",
+     "教學醫院・衛教大廳",
+     "教學醫院・衛教大廳",
+     "教學醫院・衛教大廳",
+     "教學醫院・衛教大廳",
+     "教學醫院・衛教大廳",
+     "教學醫院・衛教大廳",
+     "教學醫院・衛教大廳",
+     "教學醫院・衛教大廳",
+     "教學醫院・衛教大廳",
+     "教學醫院・衛教大廳",
+     "教學醫院・花園",
+     "教學醫院・花園",
+     "教學醫院・花園",
+     "教學醫院・身體展廊",
+     "教學醫院・身體展廊",
+     "教學醫院・身體展廊",
+     "教學醫院・身體展廊",
+     "教學醫院・花園",
+     "教學醫院・花園",
+     "教學醫院・衛教大廳",
+     "教學醫院"
+    ],
+    "school": [
+     "學校・門廳",
+     "學校・教室",
+     "學校・量測桌",
+     "學校・屋頂通風",
+     "學校・屋頂通風",
+     "學校"
+    ],
+    "library": [
+     "圖書館・館藏查詢",
+     "圖書館・館藏書架",
+     "圖書館・自助借書",
+     "圖書館・閱覽席",
+     "圖書館・借還書區",
+     "圖書館"
+    ],
+    "air": [
+     "航空交通區・等候點",
+     "航空交通區",
+     "航空交通區・報到與託運",
+     "航空交通區・報到與託運",
+     "航空交通區・報到與託運",
+     "航空交通區・報到與託運",
+     "航空交通區・安檢區",
+     "航空交通區・候機與登機",
+     "航空交通區・抵達與提領",
+     "航空交通區・報到與託運",
+     "航空交通區",
+     "航空交通區",
+     "航空交通區",
+     "航空交通區",
+     "航空交通區",
+     "航空交通區",
+     "航空交通區",
+     "航空交通區"
+    ],
+    "port": [
+     "客運棧橋・岸側坡道",
+     "客運棧橋・公共等候棚",
+     "客運棧橋・公共等候棚",
+     "客運棧橋・公共等候棚",
+     "客運棧橋・公共等候棚",
+     "客運棧橋・公共等候棚",
+     "客運棧橋・岸側坡道",
+     "客運棧橋",
+     "客運棧橋",
+     "客運棧橋・觀海點",
+     "客運棧橋",
+     "客運棧橋・公共等候棚"
+    ]
+   },
+   "rawHashes": {
+    "events.json": "83ab418eb6c99b5bf6d6f7bfe27e6b0c136c0d267e0dbf891f4be07bc2169314",
+    "walk.json": "d47252e588fb2104485d9ea80179ceb5c1bbbc1b3dea432b1ebbf3eb06f08336"
+   }
+  },
+  {
+   "width": 390,
+   "touch": true,
+   "dpr": 2,
+   "browser": "156.0.8078.79",
+   "software": false,
+   "physical": false,
+   "gzipBytes": {
+    "plaza": 809922,
+    "clinic-street": 19221,
+    "clinic-inside": 8033,
+    "clinic-activities": 2019208,
+    "school-street": 22414,
+    "school-inside": 2213,
+    "school-activities": 0,
+    "library-street": 7471,
+    "library-inside": 2929,
+    "library-activities": 1632,
+    "air-street": 53054,
+    "air-inside": 9545,
+    "air-activities": 0,
+    "port-street": 73714,
+    "port-inside": 0,
+    "port-activities": 0,
+    "port-to-air-return": 0,
+    "air-to-library-return": 0,
+    "library-to-school-return": 0,
+    "school-to-clinic-return": 0,
+    "return": 0
+   },
+   "peak": 24305216,
+   "peakPhase": "scene",
+   "limit": 25165824,
+   "maxAdmission": 24796834,
+   "admissions": [
+    [
+     "clinic",
+     10142556,
+     3068030,
+     13210586
+    ],
+    [
+     "clinic/inside",
+     13189722,
+     5534018,
+     18723740
+    ],
+    [
+     "clinic/inside",
+     12608738,
+     5534018,
+     18142756
+    ],
+    [
+     "clinic/inside",
+     13171210,
+     5534018,
+     18705228
+    ],
+    [
+     "shuttle",
+     10289004,
+     6151322,
+     16440326
+    ],
+    [
+     "clinic",
+     10273540,
+     3068030,
+     13341570
+    ],
+    [
+     "school",
+     10359676,
+     2210984,
+     12570660
+    ],
+    [
+     "school/inside",
+     12430412,
+     2634292,
+     15064704
+    ],
+    [
+     "library",
+     9689180,
+     2012988,
+     11702168
+    ],
+    [
+     "library/inside",
+     11572872,
+     3402922,
+     14975794
+    ],
+    [
+     "clinic",
+     10230500,
+     3068030,
+     13298530
+    ],
+    [
+     "shuttle",
+     10263580,
+     6151322,
+     16414902
+    ],
+    [
+     "farm",
+     10317448,
+     6253350,
+     16570798
+    ],
+    [
+     "fire",
+     10389016,
+     11859344,
+     22248360
+    ],
+    [
+     "wafer",
+     10477576,
+     6506836,
+     16984412
+    ],
+    [
+     "air",
+     10389716,
+     6197732,
+     16587448
+    ],
+    [
+     "air/inside",
+     15832372,
+     8472728,
+     24305100
+    ],
+    [
+     "wafer",
+     10394748,
+     6506836,
+     16901584
+    ],
+    [
+     "mall",
+     10425680,
+     14371154,
+     24796834
+    ],
+    [
+     "metro",
+     9583812,
+     10413024,
+     19996836
+    ],
+    [
+     "grid",
+     9594828,
+     6116136,
+     15710964
+    ],
+    [
+     "port",
+     6815102,
+     5841490,
+     12656592
+    ],
+    [
+     "grid",
+     9525088,
+     6116136,
+     15641224
+    ],
+    [
+     "metro",
+     9596988,
+     10413024,
+     20010012
+    ],
+    [
+     "mall",
+     10124344,
+     14371154,
+     24495498
+    ],
+    [
+     "wafer",
+     10414504,
+     6506836,
+     16921340
+    ],
+    [
+     "air",
+     10391652,
+     6197732,
+     16589384
+    ],
+    [
+     "wafer",
+     10406720,
+     6506836,
+     16913556
+    ],
+    [
+     "mall",
+     10425680,
+     14371154,
+     24796834
+    ],
+    [
+     "farm",
+     10317920,
+     6253350,
+     16571270
+    ],
+    [
+     "shuttle",
+     10334904,
+     6151322,
+     16486226
+    ],
+    [
+     "clinic",
+     10044276,
+     3068030,
+     13112306
+    ],
+    [
+     "library",
+     9706364,
+     2012988,
+     11719352
+    ],
+    [
+     "school",
+     10304948,
+     2210984,
+     12515932
+    ],
+    [
+     "clinic",
+     10248764,
+     3068030,
+     13316794
+    ],
+    [
+     "shuttle",
+     10288572,
+     6151322,
+     16439894
+    ],
+    [
+     "clinic",
+     10313396,
+     3068030,
+     13381426
+    ]
+   ],
+   "retainedDistricts": [
+    {
+     "event": 272,
+     "id": "air/inside",
+     "background": [
+      "camp-visitor/far"
+     ],
+     "retained": 68336,
+     "doubleCountBound": 24373436
+    }
+   ],
+   "events": 650,
+   "releases": [
+    "clinic",
+    "shuttle",
+    "clinic",
+    "school",
+    "library",
+    "clinic",
+    "shuttle",
+    "farm",
+    "fire",
+    "wafer",
+    "air",
+    "wafer",
+    "mall",
+    "metro",
+    "grid",
+    "port",
+    "grid",
+    "metro",
+    "mall",
+    "wafer",
+    "air",
+    "wafer",
+    "mall",
+    "farm",
+    "shuttle",
+    "clinic",
+    "library",
+    "school",
+    "clinic",
+    "shuttle",
+    "clinic"
+   ],
+   "frames": 4425,
+   "canvasSamples": 1210,
+   "minMean": 96.72,
+   "largestStep": 0.5008,
+   "largestTurn": 0.4677,
+   "smoothnessWarnings": [],
+   "controls": [
+    "checkIn",
+    "wheelchair",
+    "tracing",
+    "film",
+    "soap",
+    "studyBody",
+    "question",
+    "classWeigh",
+    "airFlow",
+    "bookQuery",
+    "studyC03",
+    "studyC03",
+    "scanLoan",
+    "libraryShade",
+    "bookReturn",
+    "airDesk",
+    "airBelt",
+    "airBoard",
+    "airTray",
+    "airGate",
+    "airClaim",
+    "cabinBin",
+    "tug",
+    "ferryTicket",
+    "ferryMap",
+    "rudder",
+    "deckLight"
+   ],
+   "routes": {
+    "clinic": [
+     [
+      "教學醫院",
+      -25,
+      12.739,
+      0,
+      0,
+      0.34
+     ],
+     [
+      "退到街邊看正門",
+      -24.892,
+      13.482,
+      0,
+      0.022,
+      0.149
+     ],
+     [
+      "沿青綠線進大廳",
+      -25,
+      7.485,
+      0,
+      0,
+      0.017
+     ],
+     [
+      "走到報到櫃台",
+      -28.307,
+      7.626,
+      0,
+      0,
+      -0.04
+     ],
+     [
+      "看候診區與叫號",
+      -22.973,
+      6.248,
+      0,
+      -1.5378,
+      -0.242
+     ],
+     [
+      "到輪椅停放處",
+      -22.315,
+      6.358,
+      0,
+      3.0646,
+      -0.386
+     ],
+     [
+      "進診間看病床",
+      -27.767,
+      4.44,
+      0,
+      0.159,
+      -0.192
+     ],
+     [
+      "近看床邊監視器",
+      -28.651,
+      4.396,
+      0,
+      0.044,
+      -0.105
+     ],
+     [
+      "到觀片台",
+      -22.379,
+      3.831,
+      0,
+      -0.013,
+      0.005
+     ],
+     [
+      "觀察洗手台",
+      -21.82,
+      4.057,
+      0,
+      -1.5588,
+      -0.104
+     ],
+     [
+      "從側面看人體",
+      -23.265,
+      5.436,
+      0,
+      1.47,
+      -0.116
+     ],
+     [
+      "正面看人體模型",
+      -25,
+      7.312,
+      0,
+      0,
+      -0.154
+     ],
+     [
+      "穿過診間旁的後門",
+      -25,
+      0.834,
+      0,
+      -0.048,
+      0.016
+     ],
+     [
+      "沿水池看花園",
+      -24.744,
+      -3.408,
+      0,
+      1.63,
+      -0.244
+     ],
+     [
+      "走到橫向步道",
+      -25,
+      -8.35,
+      0,
+      0,
+      0.142
+     ],
+     [
+      "看髖關節",
+      -23.752,
+      -12.1125,
+      0,
+      1.5708,
+      -0.091
+     ],
+     [
+      "看脊柱",
+      -23.752,
+      -14.614,
+      0,
+      1.5708,
+      -0.091
+     ],
+     [
+      "看眼球剖面",
+      -23.752,
+      -17.214,
+      0,
+      1.5708,
+      -0.091
+     ],
+     [
+      "走到身體展廊後窗",
+      -25,
+      -16.505,
+      0,
+      0,
+      0.11
+     ],
+     [
+      "穿回花園",
+      -25,
+      -8.35,
+      0,
+      3.1416,
+      0.025
+     ],
+     [
+      "回到診間走廊",
+      -25,
+      0.487,
+      0,
+      3.1416,
+      0.088
+     ],
+     [
+      "循金黃箭頭出門",
+      -25,
+      6.723,
+      0,
+      3.1416,
+      -0.208
+     ],
+     [
+      "從街上回望大廳",
+      -25,
+      12.739,
+      0,
+      0,
+      0.34
+     ]
+    ],
+    "school": [
+     [
+      "學校",
+      -7.619,
+      16.7975,
+      0,
+      -3.1416,
+      0.34
+     ],
+     [
+      "進校舍看立面圖",
+      -7.62,
+      22.451,
+      0,
+      3.1416,
+      -0.077
+     ],
+     [
+      "到教室看提問",
+      -11.29,
+      25.705,
+      0,
+      3.1416,
+      0.031
+     ],
+     [
+      "用秤比較水量",
+      -4.3,
+      24.183,
+      0,
+      3.1416,
+      -0.203
+     ],
+     [
+      "看屋頂通風模型",
+      -3.798,
+      23.788,
+      0,
+      -1.5708,
+      -0.083
+     ],
+     [
+      "抬頭找雙層屋頂",
+      -5.434,
+      23.919,
+      0,
+      3.3796,
+      0.683
+     ],
+     [
+      "走回校舍前庭",
+      -7.62,
+      16.82,
+      0,
+      3.1416,
+      0.158
+     ]
+    ],
+    "library": [
+     [
+      "圖書館",
+      4.32,
+      13.19,
+      0,
+      3.1416,
+      0.173
+     ],
+     [
+      "進館查架號",
+      6.14,
+      18.156,
+      0,
+      3.1416,
+      -0.156
+     ],
+     [
+      "找到 C03",
+      12.293,
+      20.244,
+      0,
+      3.1416,
+      0.037
+     ],
+     [
+      "試自助借書",
+      7.184,
+      19.399,
+      0,
+      0,
+      -0.235
+     ],
+     [
+      "到窗邊看格柵",
+      12.234,
+      19.123,
+      0,
+      0,
+      -0.018
+     ],
+     [
+      "到櫃台還書",
+      4.784,
+      20.227,
+      0,
+      1.5708,
+      -0.252
+     ],
+     [
+      "從書架走回門外",
+      4.32,
+      13.19,
+      0,
+      3.1416,
+      0.173
+     ]
+    ],
+    "air": [
+     [
+      "航空交通區",
+      -31.0118,
+      55.6773,
+      0,
+      2.901,
+      0.173
+     ],
+     [
+      "走到等候框",
+      -31.031,
+      57.87,
+      0,
+      3.2796,
+      0.029
+     ],
+     [
+      "循箭頭到航廈",
+      -35.194,
+      61.525,
+      0,
+      2.243,
+      0.251
+     ],
+     [
+      "由正門進入",
+      -37.451,
+      64.22,
+      0,
+      2.831,
+      0.149
+     ],
+     [
+      "到服務台領票",
+      -38.39,
+      68.258,
+      0,
+      1.5708,
+      0.043
+     ],
+     [
+      "觀察行李輸送",
+      -36.064,
+      68.325,
+      0,
+      -1.6138,
+      -0.052
+     ],
+     [
+      "看航班看板",
+      -37.45,
+      66.226,
+      0,
+      3.1416,
+      0.201
+     ],
+     [
+      "送托盤過安檢",
+      -36.1,
+      71.032,
+      0,
+      -1.6298,
+      -0.123
+     ],
+     [
+      "到登機口核票",
+      -36.766,
+      74.422,
+      0,
+      -1.5708,
+      0.031
+     ],
+     [
+      "轉到抵達區找行李",
+      -39.64,
+      73.855,
+      0,
+      -0.073,
+      -0.101
+     ],
+     [
+      "坐席旁看窗外",
+      -34.201,
+      66.221,
+      0,
+      -1.913,
+      0.032
+     ],
+     [
+      "出正門到前庭",
+      -37.445,
+      61.844,
+      0,
+      -1.5708,
+      -0.059
+     ],
+     [
+      "看展示車位",
+      -38.37,
+      62.362,
+      0,
+      0.466,
+      -0.162
+     ],
+     [
+      "看客艙剖面",
+      -24.834,
+      55.729,
+      0,
+      3.1416,
+      0.275
+     ],
+     [
+      "進入展示走道",
+      -24.706,
+      59.264,
+      0,
+      2.2246,
+      0.223
+     ],
+     [
+      "看整架民航機",
+      -24.786,
+      62.263,
+      0,
+      3.0516,
+      -0.057
+     ],
+     [
+      "去行李拖車旁",
+      -31.062,
+      66.568,
+      0,
+      -0.168,
+      -0.293
+     ],
+     [
+      "側看機翼和引擎",
+      -31.498,
+      68.033,
+      0,
+      -1.778,
+      -0.075
+     ],
+     [
+      "循橘線回步道",
+      -31,
+      55.524,
+      0,
+      2.901,
+      0.207
+     ]
+    ],
+    "port": [
+     [
+      "客運棧橋・公共等候棚",
+      94.1175,
+      60.3002,
+      0,
+      -1.491,
+      0.207
+     ],
+     [
+      "回看候船棚",
+      98.948,
+      60.3,
+      0.2138,
+      1.3148,
+      0.089
+     ],
+     [
+      "走進候船空間",
+      92.062,
+      60.3,
+      0,
+      0.018,
+      0.027
+     ],
+     [
+      "到售票台取號",
+      91.629,
+      56.779,
+      0,
+      1.5078,
+      -0.143
+     ],
+     [
+      "找候船動線",
+      92.342,
+      56.974,
+      0,
+      -0.031,
+      -0.006
+     ],
+     [
+      "到岸上駕駛台",
+      93.413,
+      56.755,
+      0,
+      -1.5608,
+      -0.154
+     ],
+     [
+      "回到候船長椅旁",
+      93.523,
+      60.3,
+      0,
+      -1.5708,
+      0.038
+     ],
+     [
+      "沿原坡道上橋",
+      101.192,
+      60.3,
+      0.7949,
+      -1.5708,
+      -0.086
+     ],
+     [
+      "看棧橋和客船",
+      106.21,
+      60.3,
+      1.8408,
+      -1.173,
+      -0.063
+     ],
+     [
+      "看客船側面",
+      111.545,
+      60.3,
+      2.8011,
+      -0.786,
+      0.025
+     ],
+     [
+      "走到末端觀海",
+      116.821,
+      60.3,
+      4.2284,
+      -1.61,
+      -0.113
+     ],
+     [
+      "轉身看回岸標線",
+      114.354,
+      60.3,
+      3.3067,
+      1.5708,
+      -0.17
+     ],
+     [
+      "走回岸邊入口",
+      93.973,
+      60.3,
+      0,
+      -1.491,
+      -0.058
+     ]
+    ]
+   },
+   "mapStops": [
+    "hospital"
+   ],
+   "streets": {
+    "clinic-to-school": {
+     "distance": 24.905,
+     "doorError": 0.02257,
+     "yawError": 0.0,
+     "samples": 100,
+     "images": 30,
+     "gate": [
+      -7.61897,
+      16.79745,
+      0,
+      -3.14159,
+      0.34
+     ]
+    },
+    "school-to-library": {
+     "distance": 19.6696,
+     "doorError": 0.0,
+     "yawError": 0.0,
+     "samples": 70,
+     "images": 24,
+     "gate": [
+      4.32,
+      13.19,
+      0,
+      3.14159,
+      0.173
+     ]
+    },
+    "library-to-air": {
+     "distance": 81.6984,
+     "doorError": 0.15371,
+     "yawError": 0.0,
+     "samples": 348,
+     "images": 96,
+     "gate": [
+      -31.01175,
+      55.67726,
+      0,
+      2.901,
+      0.173
+     ]
+    },
+    "air-to-port": {
+     "distance": 157.0709,
+     "doorError": 0.14454,
+     "yawError": 0.0,
+     "samples": 637,
+     "images": 174,
+     "gate": [
+      94.11754,
+      60.30019,
+      0,
+      -1.491,
+      0.207
+     ]
+    },
+    "port-to-air": {
+     "distance": 157.0674,
+     "doorError": 0.20816,
+     "yawError": 0.0,
+     "samples": 622,
+     "images": 178,
+     "gate": [
+      -30.99672,
+      55.31587,
+      0,
+      2.901,
+      -0.058
+     ],
+     "returnFiles": []
+    },
+    "air-to-library": {
+     "distance": 82.1118,
+     "doorError": 0.05669,
+     "yawError": 0.0,
+     "samples": 392,
+     "images": 109,
+     "gate": [
+      4.37654,
+      13.19421,
+      0,
+      -3.14159,
+      -0.058
+     ],
+     "returnFiles": []
+    },
+    "library-to-school": {
+     "distance": 20.0355,
+     "doorError": 0.07414,
+     "yawError": 0.00622,
+     "samples": 125,
+     "images": 28,
+     "gate": [
+      -7.61954,
+      16.89414,
+      0,
+      -3.13537,
+      -0.058
+     ],
+     "returnFiles": []
+    },
+    "school-to-clinic": {
+     "distance": 24.9229,
+     "doorError": 0.049,
+     "yawError": 0.0,
+     "samples": 155,
+     "images": 42,
+     "gate": [
+      -24.9975,
+      12.78793,
+      0,
+      6.28319,
+      -0.058
+     ],
+     "returnFiles": []
+    }
+   },
+   "firstScene": 9390084,
+   "lastScene": 9656620,
+   "peakNear": "air",
+   "clinicCycles": [
+    {
+     "phase": "interior-request",
+     "x": -24.892783624811976,
+     "z": 13.438487055579355,
+     "total": 13050858
+    },
+    {
+     "phase": "interior-admit",
+     "x": -24.93563810671702,
+     "z": 11.058872907575356,
+     "total": 13189722
+    },
+    {
+     "phase": "interior-ready",
+     "x": -24.93563810671702,
+     "z": 11.058872907575356,
+     "total": 18723740
+    },
+    {
+     "phase": "interior-release",
+     "x": -25,
+     "z": 1.0823600000000029,
+     "total": 12588838
+    },
+    {
+     "phase": "interior-request",
+     "x": -25,
+     "z": -2.1410560000003063,
+     "total": 12608738
+    },
+    {
+     "phase": "interior-admit",
+     "x": -25,
+     "z": -0.3504800000001793,
+     "total": 12608738
+    },
+    {
+     "phase": "interior-ready",
+     "x": -25,
+     "z": -0.3504800000001793,
+     "total": 18142756
+    },
+    {
+     "phase": "interior-release",
+     "x": -25,
+     "z": 9.991320000000066,
+     "total": 12864722
+    },
+    {
+     "phase": "interior-request",
+     "x": -25,
+     "z": 12.6766,
+     "total": 13174598
+    },
+    {
+     "phase": "interior-admit",
+     "x": -25,
+     "z": 11.179000000000006,
+     "total": 13171210
+    },
+    {
+     "phase": "interior-ready",
+     "x": -25,
+     "z": 11.179000000000006,
+     "total": 18705228
+    },
+    {
+     "phase": "interior-release",
+     "x": -23.179888803110366,
+     "z": 11.170726677987366,
+     "total": 13171210
+    }
+   ],
+   "matched": {
+    "clinic": {
+     "stops": 13,
+     "afterAction": 6
+    },
+    "school": {
+     "stops": 6,
+     "afterAction": 3
+    },
+    "library": {
+     "stops": 6,
+     "afterAction": 6
+    },
+    "air": {
+     "stops": 18,
+     "afterAction": 8
+    },
+    "port": {
+     "stops": 12,
+     "afterAction": 4
+    }
+   },
+   "geometry": {
+    "width": 390,
+    "build": "live8",
+    "images": 1210,
+    "darkestJpeg": 97.539,
+    "sweeps": {
+     "clinic": {
+      "stops": 22,
+      "samples": 4128,
+      "eyeDistance": 0.3538,
+      "nearestAt": "clinic-12",
+      "rear": [
+       37,
+       33
+      ],
+      "streets": 24045
+     },
+     "school": {
+      "stops": 6,
+      "samples": 1285,
+      "eyeDistance": 0.352,
+      "nearestAt": "school-06",
+      "streets": 24045
+     },
+     "library": {
+      "stops": 6,
+      "samples": 1614,
+      "eyeDistance": 0.2129,
+      "nearestAt": "library-01",
+      "streets": 24045
+     },
+     "air": {
+      "stops": 18,
+      "samples": 4458,
+      "eyeDistance": 1.1414,
+      "nearestAt": "air-12",
+      "streets": 24045
+     },
+     "port": {
+      "stops": 12,
+      "samples": 2841,
+      "eyeDistance": 0.762,
+      "nearestAt": "port-01",
+      "streets": 24045
+     }
+    }
+   },
+   "decoded": {
+    "plaza": 2229434,
+    "clinic-street": 42782,
+    "clinic-inside": 18804,
+    "clinic-activities": 2191538,
+    "school-street": 48220,
+    "school-inside": 4492,
+    "school-activities": 0,
+    "library-street": 16120,
+    "library-inside": 6400,
+    "library-activities": 3092,
+    "air-street": 120981,
+    "air-inside": 21210,
+    "air-activities": 0,
+    "port-street": 172523,
+    "port-inside": 0,
+    "port-activities": 0,
+    "port-to-air-return": 0,
+    "air-to-library-return": 0,
+    "library-to-school-return": 0,
+    "school-to-clinic-return": 0,
+    "return": 0
+   },
+   "approachTap": [],
+   "movementCount": 72,
+   "actualSteps": {
+    "clinic": [
+     "教學醫院",
+     "教學醫院・衛教大廳",
+     "教學醫院・衛教大廳",
+     "教學醫院・衛教大廳",
+     "教學醫院・衛教大廳",
+     "教學醫院・衛教大廳",
+     "教學醫院・衛教大廳",
+     "教學醫院・衛教大廳",
+     "教學醫院・衛教大廳",
+     "教學醫院・衛教大廳",
+     "教學醫院・衛教大廳",
+     "教學醫院・花園",
+     "教學醫院・花園",
+     "教學醫院・花園",
+     "教學醫院・身體展廊",
+     "教學醫院・身體展廊",
+     "教學醫院・身體展廊",
+     "教學醫院・身體展廊",
+     "教學醫院・花園",
+     "教學醫院・花園",
+     "教學醫院・衛教大廳",
+     "教學醫院"
+    ],
+    "school": [
+     "學校・門廳",
+     "學校・教室",
+     "學校・量測桌",
+     "學校・屋頂通風",
+     "學校・屋頂通風",
+     "學校"
+    ],
+    "library": [
+     "圖書館・館藏查詢",
+     "圖書館・館藏書架",
+     "圖書館・自助借書",
+     "圖書館・閱覽席",
+     "圖書館・借還書區",
+     "圖書館"
+    ],
+    "air": [
+     "航空交通區・等候點",
+     "航空交通區",
+     "航空交通區・報到與託運",
+     "航空交通區・報到與託運",
+     "航空交通區・報到與託運",
+     "航空交通區・報到與託運",
+     "航空交通區・安檢區",
+     "航空交通區・候機與登機",
+     "航空交通區・抵達與提領",
+     "航空交通區・報到與託運",
+     "航空交通區",
+     "航空交通區",
+     "航空交通區",
+     "航空交通區",
+     "航空交通區",
+     "航空交通區",
+     "航空交通區",
+     "航空交通區"
+    ],
+    "port": [
+     "客運棧橋・岸側坡道",
+     "客運棧橋・公共等候棚",
+     "客運棧橋・公共等候棚",
+     "客運棧橋・公共等候棚",
+     "客運棧橋・公共等候棚",
+     "客運棧橋・公共等候棚",
+     "客運棧橋・岸側坡道",
+     "客運棧橋",
+     "客運棧橋",
+     "客運棧橋・觀海點",
+     "客運棧橋",
+     "客運棧橋・公共等候棚"
+    ]
+   },
+   "rawHashes": {
+    "events.json": "531792f31cd245aeb391b833cc3a8889653d797d6fc07dd3aed47117dd0395c6",
+    "walk.json": "154efa225f99445fe3a533729c186aa5e0178ff3d416f033f556e239c406be56"
+   }
+  },
+  {
+   "width": 320,
+   "touch": true,
+   "dpr": 2,
+   "browser": "156.0.8078.79",
+   "software": false,
+   "physical": false,
+   "gzipBytes": {
+    "plaza": 809922,
+    "clinic-street": 19221,
+    "clinic-inside": 8033,
+    "clinic-activities": 2019208,
+    "school-street": 22414,
+    "school-inside": 2213,
+    "school-activities": 0,
+    "library-street": 7471,
+    "library-inside": 2929,
+    "library-activities": 1632,
+    "air-street": 53054,
+    "air-inside": 9545,
+    "air-activities": 0,
+    "port-street": 73714,
+    "port-inside": 0,
+    "port-activities": 0,
+    "port-to-air-return": 7351,
+    "air-to-library-return": 0,
+    "library-to-school-return": 0,
+    "school-to-clinic-return": 0,
+    "return": 0
+   },
+   "peak": 24305216,
+   "peakPhase": "scene",
+   "limit": 25165824,
+   "maxAdmission": 24796834,
+   "admissions": [
+    [
+     "clinic",
+     10142556,
+     3068030,
+     13210586
+    ],
+    [
+     "clinic/inside",
+     13189722,
+     5534018,
+     18723740
+    ],
+    [
+     "clinic/inside",
+     12608738,
+     5534018,
+     18142756
+    ],
+    [
+     "clinic/inside",
+     13171210,
+     5534018,
+     18705228
+    ],
+    [
+     "shuttle",
+     10289004,
+     6151322,
+     16440326
+    ],
+    [
+     "clinic",
+     10273540,
+     3068030,
+     13341570
+    ],
+    [
+     "school",
+     10359676,
+     2210984,
+     12570660
+    ],
+    [
+     "school/inside",
+     12430412,
+     2634292,
+     15064704
+    ],
+    [
+     "library",
+     9689180,
+     2012988,
+     11702168
+    ],
+    [
+     "library/inside",
+     11572872,
+     3402922,
+     14975794
+    ],
+    [
+     "clinic",
+     10230500,
+     3068030,
+     13298530
+    ],
+    [
+     "shuttle",
+     10263580,
+     6151322,
+     16414902
+    ],
+    [
+     "farm",
+     10317448,
+     6253350,
+     16570798
+    ],
+    [
+     "fire",
+     10389016,
+     11859344,
+     22248360
+    ],
+    [
+     "wafer",
+     10477576,
+     6506836,
+     16984412
+    ],
+    [
+     "air",
+     10389716,
+     6197732,
+     16587448
+    ],
+    [
+     "air/inside",
+     15832372,
+     8472728,
+     24305100
+    ],
+    [
+     "wafer",
+     10394748,
+     6506836,
+     16901584
+    ],
+    [
+     "mall",
+     10425680,
+     14371154,
+     24796834
+    ],
+    [
+     "metro",
+     9583812,
+     10413024,
+     19996836
+    ],
+    [
+     "grid",
+     9594828,
+     6116136,
+     15710964
+    ],
+    [
+     "port",
+     6815102,
+     5841490,
+     12656592
+    ],
+    [
+     "grid",
+     9525088,
+     6116136,
+     15641224
+    ],
+    [
+     "metro",
+     9596988,
+     10413024,
+     20010012
+    ],
+    [
+     "market",
+     9752172,
+     4752564,
+     14504736
+    ],
+    [
+     "metro",
+     9589868,
+     10413024,
+     20002892
+    ],
+    [
+     "mall",
+     10134896,
+     14371154,
+     24506050
+    ],
+    [
+     "wafer",
+     10413216,
+     6506836,
+     16920052
+    ],
+    [
+     "air",
+     10391652,
+     6197732,
+     16589384
+    ],
+    [
+     "wafer",
+     10409736,
+     6506836,
+     16916572
+    ],
+    [
+     "mall",
+     10425680,
+     14371154,
+     24796834
+    ],
+    [
+     "farm",
+     10317920,
+     6253350,
+     16571270
+    ],
+    [
+     "shuttle",
+     10333608,
+     6151322,
+     16484930
+    ],
+    [
+     "clinic",
+     10044276,
+     3068030,
+     13112306
+    ],
+    [
+     "library",
+     9706364,
+     2012988,
+     11719352
+    ],
+    [
+     "school",
+     10305380,
+     2210984,
+     12516364
+    ],
+    [
+     "clinic",
+     10248764,
+     3068030,
+     13316794
+    ],
+    [
+     "shuttle",
+     10291596,
+     6151322,
+     16442918
+    ],
+    [
+     "clinic",
+     10293940,
+     3068030,
+     13361970
+    ]
+   ],
+   "retainedDistricts": [
+    {
+     "event": 271,
+     "id": "air/inside",
+     "background": [
+      "camp-visitor/far"
+     ],
+     "retained": 68336,
+     "doubleCountBound": 24373436
+    }
+   ],
+   "events": 677,
+   "releases": [
+    "clinic",
+    "shuttle",
+    "clinic",
+    "school",
+    "library",
+    "clinic",
+    "shuttle",
+    "farm",
+    "fire",
+    "wafer",
+    "air",
+    "wafer",
+    "mall",
+    "metro",
+    "grid",
+    "port",
+    "grid",
+    "metro",
+    "market",
+    "metro",
+    "mall",
+    "wafer",
+    "air",
+    "wafer",
+    "mall",
+    "farm",
+    "shuttle",
+    "clinic",
+    "library",
+    "school",
+    "clinic",
+    "shuttle",
+    "clinic"
+   ],
+   "frames": 4597,
+   "canvasSamples": 1257,
+   "minMean": 97.16,
+   "largestStep": 0.5008,
+   "largestTurn": 0.4677,
+   "smoothnessWarnings": [],
+   "controls": [
+    "checkIn",
+    "wheelchair",
+    "tracing",
+    "film",
+    "soap",
+    "studyBody",
+    "question",
+    "classWeigh",
+    "airFlow",
+    "bookQuery",
+    "studyC03",
+    "studyC03",
+    "scanLoan",
+    "libraryShade",
+    "bookReturn",
+    "airDesk",
+    "airBelt",
+    "airBoard",
+    "airTray",
+    "airGate",
+    "airClaim",
+    "cabinBin",
+    "tug",
+    "ferryTicket",
+    "ferryMap",
+    "rudder",
+    "deckLight"
+   ],
+   "routes": {
+    "clinic": [
+     [
+      "教學醫院",
+      -25,
+      12.739,
+      0,
+      0,
+      0.34
+     ],
+     [
+      "退到街邊看正門",
+      -24.892,
+      13.482,
+      0,
+      0.022,
+      0.149
+     ],
+     [
+      "沿青綠線進大廳",
+      -25,
+      7.485,
+      0,
+      0,
+      0.017
+     ],
+     [
+      "走到報到櫃台",
+      -28.307,
+      7.626,
+      0,
+      0,
+      -0.04
+     ],
+     [
+      "看候診區與叫號",
+      -22.973,
+      6.248,
+      0,
+      -1.5378,
+      -0.242
+     ],
+     [
+      "到輪椅停放處",
+      -22.315,
+      6.358,
+      0,
+      3.0646,
+      -0.386
+     ],
+     [
+      "進診間看病床",
+      -27.767,
+      4.44,
+      0,
+      0.159,
+      -0.192
+     ],
+     [
+      "近看床邊監視器",
+      -28.651,
+      4.396,
+      0,
+      0.044,
+      -0.105
+     ],
+     [
+      "到觀片台",
+      -22.379,
+      3.831,
+      0,
+      -0.013,
+      0.005
+     ],
+     [
+      "觀察洗手台",
+      -21.82,
+      4.057,
+      0,
+      -1.5588,
+      -0.104
+     ],
+     [
+      "從側面看人體",
+      -23.265,
+      5.436,
+      0,
+      1.47,
+      -0.116
+     ],
+     [
+      "正面看人體模型",
+      -25,
+      7.312,
+      0,
+      0,
+      -0.154
+     ],
+     [
+      "穿過診間旁的後門",
+      -25,
+      0.834,
+      0,
+      -0.048,
+      0.016
+     ],
+     [
+      "沿水池看花園",
+      -24.744,
+      -3.408,
+      0,
+      1.63,
+      -0.244
+     ],
+     [
+      "走到橫向步道",
+      -25,
+      -8.35,
+      0,
+      0,
+      0.142
+     ],
+     [
+      "看髖關節",
+      -23.752,
+      -12.1125,
+      0,
+      1.5708,
+      -0.091
+     ],
+     [
+      "看脊柱",
+      -23.752,
+      -14.614,
+      0,
+      1.5708,
+      -0.091
+     ],
+     [
+      "看眼球剖面",
+      -23.752,
+      -17.214,
+      0,
+      1.5708,
+      -0.091
+     ],
+     [
+      "走到身體展廊後窗",
+      -25,
+      -16.505,
+      0,
+      0,
+      0.11
+     ],
+     [
+      "穿回花園",
+      -25,
+      -8.35,
+      0,
+      3.1416,
+      0.025
+     ],
+     [
+      "回到診間走廊",
+      -25,
+      0.487,
+      0,
+      3.1416,
+      0.088
+     ],
+     [
+      "循金黃箭頭出門",
+      -25,
+      6.723,
+      0,
+      3.1416,
+      -0.208
+     ],
+     [
+      "從街上回望大廳",
+      -25,
+      12.739,
+      0,
+      0,
+      0.34
+     ]
+    ],
+    "school": [
+     [
+      "學校",
+      -7.6171,
+      16.9136,
+      0,
+      -3.1416,
+      0.34
+     ],
+     [
+      "進校舍看立面圖",
+      -7.62,
+      22.451,
+      0,
+      3.1416,
+      -0.077
+     ],
+     [
+      "到教室看提問",
+      -11.29,
+      25.705,
+      0,
+      3.1416,
+      0.031
+     ],
+     [
+      "用秤比較水量",
+      -4.3,
+      24.183,
+      0,
+      3.1416,
+      -0.203
+     ],
+     [
+      "看屋頂通風模型",
+      -3.798,
+      23.788,
+      0,
+      -1.5708,
+      -0.083
+     ],
+     [
+      "抬頭找雙層屋頂",
+      -5.434,
+      23.919,
+      0,
+      3.3796,
+      0.683
+     ],
+     [
+      "走回校舍前庭",
+      -7.62,
+      16.82,
+      0,
+      3.1416,
+      0.158
+     ]
+    ],
+    "library": [
+     [
+      "圖書館",
+      4.32,
+      13.19,
+      0,
+      3.1416,
+      0.173
+     ],
+     [
+      "進館查架號",
+      6.14,
+      18.156,
+      0,
+      3.1416,
+      -0.156
+     ],
+     [
+      "找到 C03",
+      12.293,
+      20.244,
+      0,
+      3.1416,
+      0.037
+     ],
+     [
+      "試自助借書",
+      7.184,
+      19.399,
+      0,
+      0,
+      -0.235
+     ],
+     [
+      "到窗邊看格柵",
+      12.234,
+      19.123,
+      0,
+      0,
+      -0.018
+     ],
+     [
+      "到櫃台還書",
+      4.784,
+      20.227,
+      0,
+      1.5708,
+      -0.252
+     ],
+     [
+      "從書架走回門外",
+      4.32,
+      13.19,
+      0,
+      3.1416,
+      0.173
+     ]
+    ],
+    "air": [
+     [
+      "航空交通區",
+      -30.9948,
+      55.4384,
+      0,
+      9.1842,
+      0.173
+     ],
+     [
+      "走到等候框",
+      -31.031,
+      57.87,
+      0,
+      3.2796,
+      0.029
+     ],
+     [
+      "循箭頭到航廈",
+      -35.194,
+      61.525,
+      0,
+      2.243,
+      0.251
+     ],
+     [
+      "由正門進入",
+      -37.451,
+      64.22,
+      0,
+      2.831,
+      0.149
+     ],
+     [
+      "到服務台領票",
+      -38.39,
+      68.258,
+      0,
+      1.5708,
+      0.043
+     ],
+     [
+      "觀察行李輸送",
+      -36.064,
+      68.325,
+      0,
+      -1.6138,
+      -0.052
+     ],
+     [
+      "看航班看板",
+      -37.45,
+      66.226,
+      0,
+      3.1416,
+      0.201
+     ],
+     [
+      "送托盤過安檢",
+      -36.1,
+      71.032,
+      0,
+      -1.6298,
+      -0.123
+     ],
+     [
+      "到登機口核票",
+      -36.766,
+      74.422,
+      0,
+      -1.5708,
+      0.031
+     ],
+     [
+      "轉到抵達區找行李",
+      -39.64,
+      73.855,
+      0,
+      -0.073,
+      -0.101
+     ],
+     [
+      "坐席旁看窗外",
+      -34.201,
+      66.221,
+      0,
+      -1.913,
+      0.032
+     ],
+     [
+      "出正門到前庭",
+      -37.445,
+      61.844,
+      0,
+      -1.5708,
+      -0.059
+     ],
+     [
+      "看展示車位",
+      -38.37,
+      62.362,
+      0,
+      0.466,
+      -0.162
+     ],
+     [
+      "看客艙剖面",
+      -24.834,
+      55.729,
+      0,
+      3.1416,
+      0.275
+     ],
+     [
+      "進入展示走道",
+      -24.706,
+      59.264,
+      0,
+      2.2246,
+      0.223
+     ],
+     [
+      "看整架民航機",
+      -24.786,
+      62.263,
+      0,
+      3.0516,
+      -0.057
+     ],
+     [
+      "去行李拖車旁",
+      -31.062,
+      66.568,
+      0,
+      -0.168,
+      -0.293
+     ],
+     [
+      "側看機翼和引擎",
+      -31.498,
+      68.033,
+      0,
+      -1.778,
+      -0.075
+     ],
+     [
+      "循橘線回步道",
+      -31,
+      55.524,
+      0,
+      2.901,
+      0.207
+     ]
+    ],
+    "port": [
+     [
+      "客運棧橋・公共等候棚",
+      93.9058,
+      60.2998,
+      0,
+      -7.7742,
+      0.207
+     ],
+     [
+      "回看候船棚",
+      98.948,
+      60.3,
+      0.2138,
+      1.3148,
+      0.089
+     ],
+     [
+      "走進候船空間",
+      92.062,
+      60.3,
+      0,
+      0.018,
+      0.027
+     ],
+     [
+      "到售票台取號",
+      91.629,
+      56.779,
+      0,
+      1.5078,
+      -0.143
+     ],
+     [
+      "找候船動線",
+      92.342,
+      56.974,
+      0,
+      -0.031,
+      -0.006
+     ],
+     [
+      "到岸上駕駛台",
+      93.413,
+      56.755,
+      0,
+      -1.5608,
+      -0.154
+     ],
+     [
+      "回到候船長椅旁",
+      93.523,
+      60.3,
+      0,
+      -1.5708,
+      0.038
+     ],
+     [
+      "沿原坡道上橋",
+      101.192,
+      60.3,
+      0.7949,
+      -1.5708,
+      -0.086
+     ],
+     [
+      "看棧橋和客船",
+      106.21,
+      60.3,
+      1.8408,
+      -1.173,
+      -0.063
+     ],
+     [
+      "看客船側面",
+      111.545,
+      60.3,
+      2.8011,
+      -0.786,
+      0.025
+     ],
+     [
+      "走到末端觀海",
+      116.821,
+      60.3,
+      4.2284,
+      -1.61,
+      -0.113
+     ],
+     [
+      "轉身看回岸標線",
+      114.354,
+      60.3,
+      3.3067,
+      1.5708,
+      -0.17
+     ],
+     [
+      "走回岸邊入口",
+      93.973,
+      60.3,
+      0,
+      -1.491,
+      -0.058
+     ]
+    ]
+   },
+   "mapStops": [
+    "hospital"
+   ],
+   "streets": {
+    "clinic-to-school": {
+     "distance": 24.4058,
+     "doorError": 0.0936,
+     "yawError": 0.0,
+     "samples": 98,
+     "images": 29,
+     "gate": [
+      -7.61713,
+      16.91356,
+      0,
+      -3.14159,
+      0.34
+     ]
+    },
+    "school-to-library": {
+     "distance": 19.6768,
+     "doorError": 0.0,
+     "yawError": 0.0,
+     "samples": 80,
+     "images": 25,
+     "gate": [
+      4.32,
+      13.19,
+      0,
+      3.14159,
+      0.173
+     ]
+    },
+    "library-to-air": {
+     "distance": 83.497,
+     "doorError": 0.08572,
+     "yawError": 0.0,
+     "samples": 404,
+     "images": 116,
+     "gate": [
+      -30.99476,
+      55.43844,
+      0,
+      9.18419,
+      0.173
+     ]
+    },
+    "air-to-port": {
+     "distance": 157.8014,
+     "doorError": 0.06723,
+     "yawError": 0.0,
+     "samples": 683,
+     "images": 192,
+     "gate": [
+      93.90577,
+      60.2998,
+      0,
+      -7.77419,
+      0.207
+     ]
+    },
+    "port-to-air": {
+     "distance": 159.1032,
+     "doorError": 0.21309,
+     "yawError": 0.0,
+     "samples": 639,
+     "images": 192,
+     "gate": [
+      -30.99009,
+      55.31114,
+      0,
+      -3.38219,
+      -0.058
+     ],
+     "returnFiles": [
+      [
+       "market.js",
+       3569
+      ],
+      [
+       "market-hall.js",
+       3782
+      ]
+     ]
+    },
+    "air-to-library": {
+     "distance": 82.0022,
+     "doorError": 0.00879,
+     "yawError": 0.0,
+     "samples": 384,
+     "images": 103,
+     "gate": [
+      4.31121,
+      13.19022,
+      0,
+      -9.42478,
+      -0.058
+     ],
+     "returnFiles": []
+    },
+    "library-to-school": {
+     "distance": 20.0612,
+     "doorError": 0.24684,
+     "yawError": 0.0,
+     "samples": 125,
+     "images": 29,
+     "gate": [
+      -7.62467,
+      17.0668,
+      0,
+      -9.42478,
+      -0.058
+     ],
+     "returnFiles": []
+    },
+    "school-to-clinic": {
+     "distance": 24.7545,
+     "doorError": 0.08388,
+     "yawError": 0.0,
+     "samples": 147,
+     "images": 42,
+     "gate": [
+      -24.99343,
+      12.65538,
+      0,
+      -6.28319,
+      -0.058
+     ],
+     "returnFiles": []
+    }
+   },
+   "firstScene": 9390084,
+   "lastScene": 9656620,
+   "peakNear": "air",
+   "clinicCycles": [
+    {
+     "phase": "interior-request",
+     "x": -24.892783624811976,
+     "z": 13.438487055579355,
+     "total": 13050858
+    },
+    {
+     "phase": "interior-admit",
+     "x": -24.9344136929483,
+     "z": 11.126861883232614,
+     "total": 13189722
+    },
+    {
+     "phase": "interior-ready",
+     "x": -24.9344136929483,
+     "z": 11.126861883232614,
+     "total": 18723740
+    },
+    {
+     "phase": "interior-release",
+     "x": -25,
+     "z": 1.0497200000000069,
+     "total": 12588838
+    },
+    {
+     "phase": "interior-request",
+     "x": -25,
+     "z": -2.322479999999785,
+     "total": 12608738
+    },
+    {
+     "phase": "interior-admit",
+     "x": -25,
+     "z": -0.8264799999997847,
+     "total": 12608738
+    },
+    {
+     "phase": "interior-ready",
+     "x": -25,
+     "z": -0.8264799999997847,
+     "total": 18142756
+    },
+    {
+     "phase": "interior-release",
+     "x": -25,
+     "z": 10.172744000000096,
+     "total": 12864722
+    },
+    {
+     "phase": "interior-request",
+     "x": -25,
+     "z": 12.6766,
+     "total": 13174598
+    },
+    {
+     "phase": "interior-admit",
+     "x": -25,
+     "z": 11.35333000000005,
+     "total": 13171210
+    },
+    {
+     "phase": "interior-ready",
+     "x": -25,
+     "z": 11.35333000000005,
+     "total": 18705228
+    },
+    {
+     "phase": "interior-release",
+     "x": -23.245186398669592,
+     "z": 11.327752185672113,
+     "total": 13171210
+    }
+   ],
+   "matched": {
+    "clinic": {
+     "stops": 13,
+     "afterAction": 6
+    },
+    "school": {
+     "stops": 6,
+     "afterAction": 3
+    },
+    "library": {
+     "stops": 6,
+     "afterAction": 6
+    },
+    "air": {
+     "stops": 18,
+     "afterAction": 8
+    },
+    "port": {
+     "stops": 12,
+     "afterAction": 4
+    }
+   },
+   "geometry": {
+    "width": 320,
+    "build": "live8",
+    "images": 1257,
+    "darkestJpeg": 98.933,
+    "sweeps": {
+     "clinic": {
+      "stops": 22,
+      "samples": 4137,
+      "eyeDistance": 0.3539,
+      "nearestAt": "clinic-21",
+      "rear": [
+       38,
+       34
+      ],
+      "streets": 24306
+     },
+     "school": {
+      "stops": 6,
+      "samples": 1296,
+      "eyeDistance": 0.352,
+      "nearestAt": "school-06",
+      "streets": 24306
+     },
+     "library": {
+      "stops": 6,
+      "samples": 1614,
+      "eyeDistance": 0.213,
+      "nearestAt": "library-01",
+      "streets": 24306
+     },
+     "air": {
+      "stops": 18,
+      "samples": 4488,
+      "eyeDistance": 1.1414,
+      "nearestAt": "air-12",
+      "streets": 24306
+     },
+     "port": {
+      "stops": 12,
+      "samples": 2845,
+      "eyeDistance": 0.762,
+      "nearestAt": "port-02",
+      "streets": 24306
+     }
+    }
+   },
+   "decoded": {
+    "plaza": 2229434,
+    "clinic-street": 42782,
+    "clinic-inside": 18804,
+    "clinic-activities": 2191538,
+    "school-street": 48220,
+    "school-inside": 4492,
+    "school-activities": 0,
+    "library-street": 16120,
+    "library-inside": 6400,
+    "library-activities": 3092,
+    "air-street": 120981,
+    "air-inside": 21210,
+    "air-activities": 0,
+    "port-street": 172523,
+    "port-inside": 0,
+    "port-activities": 0,
+    "port-to-air-return": 16171,
+    "air-to-library-return": 0,
+    "library-to-school-return": 0,
+    "school-to-clinic-return": 0,
+    "return": 0
+   },
+   "approachTap": [],
+   "movementCount": 72,
+   "actualSteps": {
+    "clinic": [
+     "教學醫院",
+     "教學醫院・衛教大廳",
+     "教學醫院・衛教大廳",
+     "教學醫院・衛教大廳",
+     "教學醫院・衛教大廳",
+     "教學醫院・衛教大廳",
+     "教學醫院・衛教大廳",
+     "教學醫院・衛教大廳",
+     "教學醫院・衛教大廳",
+     "教學醫院・衛教大廳",
+     "教學醫院・衛教大廳",
+     "教學醫院・花園",
+     "教學醫院・花園",
+     "教學醫院・花園",
+     "教學醫院・身體展廊",
+     "教學醫院・身體展廊",
+     "教學醫院・身體展廊",
+     "教學醫院・身體展廊",
+     "教學醫院・花園",
+     "教學醫院・花園",
+     "教學醫院・衛教大廳",
+     "教學醫院"
+    ],
+    "school": [
+     "學校・門廳",
+     "學校・教室",
+     "學校・量測桌",
+     "學校・屋頂通風",
+     "學校・屋頂通風",
+     "學校"
+    ],
+    "library": [
+     "圖書館・館藏查詢",
+     "圖書館・館藏書架",
+     "圖書館・自助借書",
+     "圖書館・閱覽席",
+     "圖書館・借還書區",
+     "圖書館"
+    ],
+    "air": [
+     "航空交通區・等候點",
+     "航空交通區",
+     "航空交通區・報到與託運",
+     "航空交通區・報到與託運",
+     "航空交通區・報到與託運",
+     "航空交通區・報到與託運",
+     "航空交通區・安檢區",
+     "航空交通區・候機與登機",
+     "航空交通區・抵達與提領",
+     "航空交通區・報到與託運",
+     "航空交通區",
+     "航空交通區",
+     "航空交通區",
+     "航空交通區",
+     "航空交通區",
+     "航空交通區",
+     "航空交通區",
+     "航空交通區"
+    ],
+    "port": [
+     "客運棧橋・岸側坡道",
+     "客運棧橋・公共等候棚",
+     "客運棧橋・公共等候棚",
+     "客運棧橋・公共等候棚",
+     "客運棧橋・公共等候棚",
+     "客運棧橋・公共等候棚",
+     "客運棧橋・岸側坡道",
+     "客運棧橋",
+     "客運棧橋",
+     "客運棧橋・觀海點",
+     "客運棧橋",
+     "客運棧橋・公共等候棚"
+    ]
+   },
+   "rawHashes": {
+    "events.json": "2990afd13c2f56205e6589adedb9a076f15dc732d54c228ab8806503a7fba1c6",
+    "walk.json": "3a1b379caa039fd9e39feccc3ee08f66f521058b7e76245b7d348af380450668"
+   }
+  }
+ ]
+}

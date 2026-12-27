@@ -1,0 +1,1820 @@
+{
+ "evaluated": "274c22d",
+ "width": 320,
+ "touch": true,
+ "physical": false,
+ "encodedBudget": 98304,
+ "decodedBudget": 327680,
+ "sceneBudget": 25165824,
+ "firstAttempt": {
+  "gzipBytes": 101260,
+  "decodedBytes": 233519,
+  "approach": [
+   [
+    "air-street",
+    92030
+   ],
+   [
+    "air-inside",
+    9230
+   ]
+  ],
+  "under96KiB": false,
+  "under320KiB": true,
+  "files": [
+   [
+    "farm.js",
+    1605,
+    3339
+   ],
+   [
+    "greenhouse.js",
+    3978,
+    8928
+   ],
+   [
+    "garden-tools.js",
+    3114,
+    7368
+   ],
+   [
+    "firehouse.js",
+    4505,
+    10347
+   ],
+   [
+    "fire-wing.js",
+    5466,
+    12326
+   ],
+   [
+    "fire-engine.js",
+    3750,
+    8942
+   ],
+   [
+    "mall.js",
+    530,
+    1035
+   ],
+   [
+    "home-floor.js",
+    2230,
+    4742
+   ],
+   [
+    "food-street.js",
+    2778,
+    6314
+   ],
+   [
+    "boutiques.js",
+    2554,
+    5525
+   ],
+   [
+    "mall-world.js",
+    6831,
+    16473
+   ],
+   [
+    "kaykit-table-local.js",
+    3931,
+    12783
+   ],
+   [
+    "shops.js",
+    4361,
+    9863
+   ],
+   [
+    "cinema.js",
+    6884,
+    15810
+   ],
+   [
+    "arcade.js",
+    3311,
+    7513
+   ],
+   [
+    "bookshop.js",
+    3032,
+    6885
+   ],
+   [
+    "department.js",
+    1786,
+    3889
+   ],
+   [
+    "wafer-studio.js",
+    1637,
+    3381
+   ],
+   [
+    "clean-models.js",
+    1918,
+    4553
+   ],
+   [
+    "teaching-cases.js",
+    4771,
+    11187
+   ],
+   [
+    "gallery-shell.js",
+    3177,
+    6968
+   ],
+   [
+    "wafer-machines.js",
+    3033,
+    7227
+   ],
+   [
+    "wafer-equipment.js",
+    2758,
+    6675
+   ],
+   [
+    "air-entry.js",
+    208,
+    356
+   ],
+   [
+    "terminal.js",
+    2067,
+    4226
+   ],
+   [
+    "air.js",
+    2114,
+    5032
+   ],
+   [
+    "air-hall.js",
+    3948,
+    8574
+   ],
+   [
+    "aircraft.js",
+    3599,
+    7875
+   ],
+   [
+    "ground-service.js",
+    2154,
+    4948
+   ],
+   [
+    "air-interior.js",
+    5158,
+    11932
+   ],
+   [
+    "cloud-garden.js",
+    1420,
+    2857
+   ],
+   [
+    "air-fittings.js",
+    2652,
+    5646
+   ]
+  ]
+ },
+ "runs": {
+  "directBefore": {
+   "air": {
+    "gzipBytes": 26096,
+    "decodedBytes": 56960,
+    "approach": [
+     [
+      "air-street",
+      14891
+     ],
+     [
+      "air-inside",
+      11205
+     ]
+    ],
+    "under96KiB": true,
+    "under320KiB": true,
+    "files": [
+     [
+      "terminal.js",
+      2067,
+      4226
+     ],
+     [
+      "transport-studio.js",
+      1339,
+      2921
+     ],
+     [
+      "air-hall.js",
+      3948,
+      8574
+     ],
+     [
+      "aircraft.js",
+      3599,
+      7875
+     ],
+     [
+      "ground-service.js",
+      2154,
+      4948
+     ],
+     [
+      "vehicle.js",
+      1784,
+      3938
+     ],
+     [
+      "air-interior.js",
+      5158,
+      11932
+     ],
+     [
+      "cloud-garden.js",
+      1420,
+      2857
+     ],
+     [
+      "finishes.js",
+      1071,
+      2124
+     ],
+     [
+      "people.js",
+      904,
+      1919
+     ],
+     [
+      "air-fittings.js",
+      2652,
+      5646
+     ]
+    ]
+   },
+   "first": 784908,
+   "returnPlaza": 0,
+   "peak": 22581928,
+   "admission": 22581712,
+   "frames": 468,
+   "images": 165,
+   "warnings": [],
+   "minMean": 96.75,
+   "source": "transfer/snapshot/air/320",
+   "airPoseDifferences": []
+  },
+  "directAfter": {
+   "air": {
+    "gzipBytes": 28418,
+    "decodedBytes": 62348,
+    "approach": [
+     [
+      "air-street",
+      17213
+     ],
+     [
+      "air-inside",
+      11205
+     ]
+    ],
+    "under96KiB": true,
+    "under320KiB": true,
+    "files": [
+     [
+      "air-entry.js",
+      208,
+      356
+     ],
+     [
+      "terminal.js",
+      2067,
+      4226
+     ],
+     [
+      "air.js",
+      2114,
+      5032
+     ],
+     [
+      "transport-studio.js",
+      1339,
+      2921
+     ],
+     [
+      "air-hall.js",
+      3948,
+      8574
+     ],
+     [
+      "aircraft.js",
+      3599,
+      7875
+     ],
+     [
+      "ground-service.js",
+      2154,
+      4948
+     ],
+     [
+      "vehicle.js",
+      1784,
+      3938
+     ],
+     [
+      "air-interior.js",
+      5158,
+      11932
+     ],
+     [
+      "cloud-garden.js",
+      1420,
+      2857
+     ],
+     [
+      "finishes.js",
+      1071,
+      2124
+     ],
+     [
+      "people.js",
+      904,
+      1919
+     ],
+     [
+      "air-fittings.js",
+      2652,
+      5646
+     ]
+    ]
+   },
+   "first": 797694,
+   "returnPlaza": 0,
+   "peak": 23431556,
+   "admission": 23431556,
+   "frames": 488,
+   "images": 172,
+   "warnings": [],
+   "minMean": 96.8,
+   "source": "transfer/main-check/air/320",
+   "airPoseDifferences": []
+  },
+  "streetBefore": {
+   "air": {
+    "gzipBytes": 98938,
+    "decodedBytes": 228131,
+    "approach": [
+     [
+      "library-to-air-junction",
+      22418
+     ],
+     [
+      "air-street",
+      67290
+     ],
+     [
+      "air-inside",
+      9230
+     ]
+    ],
+    "under96KiB": false,
+    "under320KiB": true,
+    "files": [
+     [
+      "farm.js",
+      1605,
+      3339
+     ],
+     [
+      "greenhouse.js",
+      3978,
+      8928
+     ],
+     [
+      "garden-tools.js",
+      3114,
+      7368
+     ],
+     [
+      "firehouse.js",
+      4505,
+      10347
+     ],
+     [
+      "fire-wing.js",
+      5466,
+      12326
+     ],
+     [
+      "fire-engine.js",
+      3750,
+      8942
+     ],
+     [
+      "mall.js",
+      530,
+      1035
+     ],
+     [
+      "home-floor.js",
+      2230,
+      4742
+     ],
+     [
+      "food-street.js",
+      2778,
+      6314
+     ],
+     [
+      "boutiques.js",
+      2554,
+      5525
+     ],
+     [
+      "mall-world.js",
+      6831,
+      16473
+     ],
+     [
+      "kaykit-table-local.js",
+      3931,
+      12783
+     ],
+     [
+      "shops.js",
+      4361,
+      9863
+     ],
+     [
+      "cinema.js",
+      6884,
+      15810
+     ],
+     [
+      "arcade.js",
+      3311,
+      7513
+     ],
+     [
+      "bookshop.js",
+      3032,
+      6885
+     ],
+     [
+      "department.js",
+      1786,
+      3889
+     ],
+     [
+      "wafer-studio.js",
+      1637,
+      3381
+     ],
+     [
+      "clean-models.js",
+      1918,
+      4553
+     ],
+     [
+      "gallery-shell.js",
+      3177,
+      6968
+     ],
+     [
+      "teaching-cases.js",
+      4771,
+      11187
+     ],
+     [
+      "wafer-machines.js",
+      3033,
+      7227
+     ],
+     [
+      "wafer-equipment.js",
+      2758,
+      6675
+     ],
+     [
+      "terminal.js",
+      2067,
+      4226
+     ],
+     [
+      "air-hall.js",
+      3948,
+      8574
+     ],
+     [
+      "aircraft.js",
+      3599,
+      7875
+     ],
+     [
+      "ground-service.js",
+      2154,
+      4948
+     ],
+     [
+      "air-interior.js",
+      5158,
+      11932
+     ],
+     [
+      "cloud-garden.js",
+      1420,
+      2857
+     ],
+     [
+      "air-fittings.js",
+      2652,
+      5646
+     ]
+    ]
+   },
+   "first": 784908,
+   "returnPlaza": 0,
+   "peak": 23335018,
+   "admission": 24623982,
+   "frames": 5261,
+   "images": 1159,
+   "warnings": [
+    "port-01",
+    "port-02",
+    "port-03",
+    "port-04",
+    "port-05",
+    "port-06",
+    "port-07",
+    "port-08",
+    "port-09",
+    "port-10",
+    "port-12"
+   ],
+   "minMean": 92.47,
+   "source": "untouched-274c22d/chain/320",
+   "legs": {
+    "clinic-to-school": {
+     "distance": 24.7014,
+     "doorError": 0.06089,
+     "yawError": 0.0,
+     "samples": 156,
+     "images": 28,
+     "gate": [
+      -7.61792,
+      16.88085,
+      0,
+      -3.14159,
+      0.34
+     ]
+    },
+    "school-to-library": {
+     "distance": 19.7228,
+     "doorError": 0.0,
+     "yawError": 0.0,
+     "samples": 172,
+     "images": 29,
+     "gate": [
+      4.32,
+      13.19,
+      0,
+      3.14159,
+      0.173
+     ]
+    },
+    "library-to-air": {
+     "distance": 84.5571,
+     "doorError": 0.05597,
+     "yawError": 0.0,
+     "samples": 507,
+     "images": 102,
+     "gate": [
+      -30.99937,
+      55.46803,
+      0,
+      2.901,
+      0.173
+     ]
+    },
+    "air-to-port": {
+     "distance": 155.4762,
+     "doorError": 0.00936,
+     "yawError": 0.0,
+     "samples": 654,
+     "images": 162,
+     "gate": [
+      93.98236,
+      60.30005,
+      0,
+      -1.491,
+      0.207
+     ]
+    },
+    "port-to-air": {
+     "distance": 157.817,
+     "doorError": 0.27189,
+     "yawError": 0.0,
+     "samples": 696,
+     "images": 178,
+     "gate": [
+      -31.00363,
+      55.25213,
+      0,
+      9.18419,
+      -0.058
+     ],
+     "returnFiles": []
+    },
+    "air-to-library": {
+     "distance": 85.1698,
+     "doorError": 0.00516,
+     "yawError": 0.0,
+     "samples": 470,
+     "images": 111,
+     "gate": [
+      4.32514,
+      13.19047,
+      0,
+      -3.14159,
+      -0.058
+     ],
+     "returnFiles": []
+    },
+    "library-to-school": {
+     "distance": 20.2757,
+     "doorError": 0.16759,
+     "yawError": 0.0,
+     "samples": 163,
+     "images": 37,
+     "gate": [
+      -7.61318,
+      16.65255,
+      0,
+      -3.14159,
+      -0.058
+     ],
+     "returnFiles": []
+    },
+    "school-to-clinic": {
+     "distance": 24.2268,
+     "doorError": 0.01718,
+     "yawError": 0.0,
+     "samples": 158,
+     "images": 40,
+     "gate": [
+      -24.99705,
+      12.72208,
+      0,
+      -6.28319,
+      -0.058
+     ],
+     "returnFiles": []
+    }
+   },
+   "stops": 55,
+   "controls": [
+    "checkIn",
+    "wheelchair",
+    "tracing",
+    "film",
+    "soap",
+    "studyBody",
+    "question",
+    "classWeigh",
+    "airFlow",
+    "bookQuery",
+    "studyC03",
+    "studyC03",
+    "scanLoan",
+    "libraryShade",
+    "bookReturn",
+    "airDesk",
+    "airBelt",
+    "airBoard",
+    "airTray",
+    "airGate",
+    "airClaim",
+    "cabinBin",
+    "tug",
+    "ferryTicket",
+    "ferryMap",
+    "rudder",
+    "deckLight"
+   ],
+   "crossings": [
+    [
+     2.255,
+     13.014
+    ],
+    [
+     2.19,
+     10.93
+    ],
+    [
+     -16.71,
+     10.93
+    ],
+    [
+     -16.71,
+     16
+    ],
+    [
+     -18.4,
+     16
+    ],
+    [
+     -18.4,
+     42.02
+    ],
+    [
+     -16.712,
+     42.02
+    ],
+    [
+     -16.712,
+     52
+    ],
+    [
+     -31,
+     52
+    ],
+    [
+     -31,
+     55.524
+    ]
+   ],
+   "poseDifferences": {},
+   "allGzipBytes": {
+    "plaza": 784908,
+    "clinic-street": 12929,
+    "clinic-inside": 0,
+    "clinic-activities": 2019208,
+    "school-street": 18788,
+    "school-inside": 2213,
+    "school-activities": 0,
+    "library-street": 3399,
+    "library-inside": 2929,
+    "library-activities": 1632,
+    "library-to-air-junction": 22418,
+    "air-street": 67290,
+    "air-inside": 9230,
+    "air-activities": 0,
+    "port-street": 32967,
+    "port-inside": 0,
+    "port-activities": 0,
+    "port-to-air-return": 0,
+    "air-to-library-return": 0,
+    "library-to-school-return": 0,
+    "school-to-clinic-return": 0,
+    "return": 0
+   },
+   "port": {
+    "gzipBytes": 32967,
+    "decodedBytes": 76291,
+    "approach": [
+     [
+      "port-street",
+      32967
+     ],
+     [
+      "port-inside",
+      0
+     ]
+    ],
+    "under96KiB": true,
+    "under320KiB": true,
+    "files": [
+     [
+      "metro-studio.js",
+      1848,
+      3843
+     ],
+     [
+      "metro-stop.js",
+      6340,
+      15434
+     ],
+     [
+      "metro-train.js",
+      3978,
+      9068
+     ],
+     [
+      "metro-vault.js",
+      4396,
+      10630
+     ],
+     [
+      "power-studio.js",
+      1667,
+      3469
+     ],
+     [
+      "power-models.js",
+      2866,
+      6910
+     ],
+     [
+      "harbour.js",
+      1335,
+      2683
+     ],
+     [
+      "pier-deck.js",
+      5658,
+      13094
+     ],
+     [
+      "cycle-rack.js",
+      1972,
+      4709
+     ],
+     [
+      "ferry.js",
+      2907,
+      6451
+     ]
+    ]
+   }
+  },
+  "streetAfter": {
+   "air": {
+    "gzipBytes": 101260,
+    "decodedBytes": 233519,
+    "approach": [
+     [
+      "library-to-air-junction",
+      22418
+     ],
+     [
+      "air-street",
+      69612
+     ],
+     [
+      "air-inside",
+      9230
+     ]
+    ],
+    "under96KiB": false,
+    "under320KiB": true,
+    "files": [
+     [
+      "farm.js",
+      1605,
+      3339
+     ],
+     [
+      "greenhouse.js",
+      3978,
+      8928
+     ],
+     [
+      "garden-tools.js",
+      3114,
+      7368
+     ],
+     [
+      "firehouse.js",
+      4505,
+      10347
+     ],
+     [
+      "fire-wing.js",
+      5466,
+      12326
+     ],
+     [
+      "fire-engine.js",
+      3750,
+      8942
+     ],
+     [
+      "mall.js",
+      530,
+      1035
+     ],
+     [
+      "home-floor.js",
+      2230,
+      4742
+     ],
+     [
+      "boutiques.js",
+      2554,
+      5525
+     ],
+     [
+      "food-street.js",
+      2778,
+      6314
+     ],
+     [
+      "mall-world.js",
+      6831,
+      16473
+     ],
+     [
+      "kaykit-table-local.js",
+      3931,
+      12783
+     ],
+     [
+      "cinema.js",
+      6884,
+      15810
+     ],
+     [
+      "shops.js",
+      4361,
+      9863
+     ],
+     [
+      "arcade.js",
+      3311,
+      7513
+     ],
+     [
+      "department.js",
+      1786,
+      3889
+     ],
+     [
+      "bookshop.js",
+      3032,
+      6885
+     ],
+     [
+      "wafer-studio.js",
+      1637,
+      3381
+     ],
+     [
+      "clean-models.js",
+      1918,
+      4553
+     ],
+     [
+      "teaching-cases.js",
+      4771,
+      11187
+     ],
+     [
+      "wafer-equipment.js",
+      2758,
+      6675
+     ],
+     [
+      "wafer-machines.js",
+      3033,
+      7227
+     ],
+     [
+      "gallery-shell.js",
+      3177,
+      6968
+     ],
+     [
+      "air-entry.js",
+      208,
+      356
+     ],
+     [
+      "terminal.js",
+      2067,
+      4226
+     ],
+     [
+      "air.js",
+      2114,
+      5032
+     ],
+     [
+      "air-hall.js",
+      3948,
+      8574
+     ],
+     [
+      "aircraft.js",
+      3599,
+      7875
+     ],
+     [
+      "ground-service.js",
+      2154,
+      4948
+     ],
+     [
+      "air-interior.js",
+      5158,
+      11932
+     ],
+     [
+      "cloud-garden.js",
+      1420,
+      2857
+     ],
+     [
+      "air-fittings.js",
+      2652,
+      5646
+     ]
+    ]
+   },
+   "first": 797694,
+   "returnPlaza": 0,
+   "peak": 23425508,
+   "admission": 24661630,
+   "frames": 4262,
+   "images": 1138,
+   "warnings": [],
+   "minMean": 93.28,
+   "source": "replay-274c22d/chain/320",
+   "legs": {
+    "clinic-to-school": {
+     "distance": 25.5317,
+     "doorError": 0.21224,
+     "yawError": 0.0,
+     "samples": 134,
+     "images": 36,
+     "gate": [
+      -7.61438,
+      16.60783,
+      0,
+      -3.14159,
+      0.34
+     ]
+    },
+    "school-to-library": {
+     "distance": 19.6649,
+     "doorError": 0.0,
+     "yawError": 0.0,
+     "samples": 82,
+     "images": 25,
+     "gate": [
+      4.32,
+      13.19,
+      0,
+      3.14159,
+      0.173
+     ]
+    },
+    "library-to-air": {
+     "distance": 84.552,
+     "doorError": 0.20602,
+     "yawError": 0.0,
+     "samples": 391,
+     "images": 103,
+     "gate": [
+      -31.00308,
+      55.318,
+      0,
+      2.901,
+      0.173
+     ]
+    },
+    "air-to-port": {
+     "distance": 155.8869,
+     "doorError": 0.23805,
+     "yawError": 0.0,
+     "samples": 606,
+     "images": 170,
+     "gate": [
+      93.73495,
+      60.29972,
+      0,
+      -1.491,
+      0.207
+     ]
+    },
+    "port-to-air": {
+     "distance": 156.6661,
+     "doorError": 0.06065,
+     "yawError": 0.0,
+     "samples": 618,
+     "images": 172,
+     "gate": [
+      -30.99749,
+      55.4634,
+      0,
+      2.901,
+      -0.058
+     ],
+     "returnFiles": []
+    },
+    "air-to-library": {
+     "distance": 84.9997,
+     "doorError": 0.06739,
+     "yawError": 0.0,
+     "samples": 415,
+     "images": 105,
+     "gate": [
+      4.38708,
+      13.19642,
+      0,
+      -3.14159,
+      -0.058
+     ],
+     "returnFiles": []
+    },
+    "library-to-school": {
+     "distance": 19.6435,
+     "doorError": 0.12991,
+     "yawError": 0.0,
+     "samples": 132,
+     "images": 27,
+     "gate": [
+      -7.61359,
+      16.69025,
+      0,
+      -3.14159,
+      -0.058
+     ],
+     "returnFiles": []
+    },
+    "school-to-clinic": {
+     "distance": 24.171,
+     "doorError": 0.06117,
+     "yawError": 0.0,
+     "samples": 177,
+     "images": 40,
+     "gate": [
+      -24.99538,
+      12.678,
+      0,
+      -6.28319,
+      -0.058
+     ],
+     "returnFiles": []
+    }
+   },
+   "stops": 55,
+   "controls": [
+    "checkIn",
+    "wheelchair",
+    "tracing",
+    "film",
+    "soap",
+    "studyBody",
+    "question",
+    "classWeigh",
+    "airFlow",
+    "bookQuery",
+    "studyC03",
+    "studyC03",
+    "scanLoan",
+    "libraryShade",
+    "bookReturn",
+    "airDesk",
+    "airBelt",
+    "airBoard",
+    "airTray",
+    "airGate",
+    "airClaim",
+    "cabinBin",
+    "tug",
+    "ferryTicket",
+    "ferryMap",
+    "rudder",
+    "deckLight"
+   ],
+   "crossings": [
+    [
+     2.255,
+     13.014
+    ],
+    [
+     2.19,
+     10.93
+    ],
+    [
+     -16.71,
+     10.93
+    ],
+    [
+     -16.71,
+     16
+    ],
+    [
+     -18.4,
+     16
+    ],
+    [
+     -18.4,
+     42.02
+    ],
+    [
+     -16.712,
+     42.02
+    ],
+    [
+     -16.712,
+     52
+    ],
+    [
+     -31,
+     52
+    ],
+    [
+     -31,
+     55.524
+    ]
+   ],
+   "poseDifferences": {},
+   "allGzipBytes": {
+    "plaza": 797694,
+    "clinic-street": 11128,
+    "clinic-inside": 8033,
+    "clinic-activities": 2019208,
+    "school-street": 22414,
+    "school-inside": 2213,
+    "school-activities": 0,
+    "library-street": 7471,
+    "library-inside": 2929,
+    "library-activities": 1632,
+    "library-to-air-junction": 22418,
+    "air-street": 69612,
+    "air-inside": 9230,
+    "air-activities": 0,
+    "port-street": 35486,
+    "port-inside": 0,
+    "port-activities": 0,
+    "port-to-air-return": 0,
+    "air-to-library-return": 0,
+    "library-to-school-return": 0,
+    "school-to-clinic-return": 0,
+    "return": 0
+   },
+   "port": {
+    "gzipBytes": 35486,
+    "decodedBytes": 81691,
+    "approach": [
+     [
+      "port-street",
+      35486
+     ],
+     [
+      "port-inside",
+      0
+     ]
+    ],
+    "under96KiB": true,
+    "under320KiB": true,
+    "files": [
+     [
+      "metro-studio.js",
+      1848,
+      3843
+     ],
+     [
+      "metro-stop.js",
+      6340,
+      15434
+     ],
+     [
+      "metro-train.js",
+      3978,
+      9068
+     ],
+     [
+      "metro-vault.js",
+      4396,
+      10630
+     ],
+     [
+      "power-studio.js",
+      1667,
+      3469
+     ],
+     [
+      "power-models.js",
+      2866,
+      6910
+     ],
+     [
+      "port-entry.js",
+      336,
+      553
+     ],
+     [
+      "harbour.js",
+      1335,
+      2683
+     ],
+     [
+      "port.js",
+      2183,
+      4847
+     ],
+     [
+      "pier-deck.js",
+      5658,
+      13094
+     ],
+     [
+      "cycle-rack.js",
+      1972,
+      4709
+     ],
+     [
+      "ferry.js",
+      2907,
+      6451
+     ]
+    ]
+   }
+  },
+  "straight": {
+   "air": {
+    "gzipBytes": 63032,
+    "decodedBytes": 142687,
+    "approach": [
+     [
+      "air-street",
+      53802
+     ],
+     [
+      "air-inside",
+      9230
+     ]
+    ],
+    "under96KiB": true,
+    "under320KiB": true,
+    "files": [
+     [
+      "farm.js",
+      1605,
+      3339
+     ],
+     [
+      "greenhouse.js",
+      3978,
+      8928
+     ],
+     [
+      "garden-tools.js",
+      3114,
+      7368
+     ],
+     [
+      "firehouse.js",
+      4505,
+      10347
+     ],
+     [
+      "fire-wing.js",
+      5466,
+      12326
+     ],
+     [
+      "fire-engine.js",
+      3750,
+      8942
+     ],
+     [
+      "wafer-studio.js",
+      1637,
+      3381
+     ],
+     [
+      "clean-models.js",
+      1918,
+      4553
+     ],
+     [
+      "teaching-cases.js",
+      4771,
+      11187
+     ],
+     [
+      "gallery-shell.js",
+      3177,
+      6968
+     ],
+     [
+      "wafer-machines.js",
+      3033,
+      7227
+     ],
+     [
+      "wafer-equipment.js",
+      2758,
+      6675
+     ],
+     [
+      "air-entry.js",
+      208,
+      356
+     ],
+     [
+      "terminal.js",
+      2067,
+      4226
+     ],
+     [
+      "air.js",
+      2114,
+      5032
+     ],
+     [
+      "air-hall.js",
+      3948,
+      8574
+     ],
+     [
+      "aircraft.js",
+      3599,
+      7875
+     ],
+     [
+      "ground-service.js",
+      2154,
+      4948
+     ],
+     [
+      "air-interior.js",
+      5158,
+      11932
+     ],
+     [
+      "cloud-garden.js",
+      1420,
+      2857
+     ],
+     [
+      "air-fittings.js",
+      2652,
+      5646
+     ]
+    ]
+   },
+   "first": 797694,
+   "returnPlaza": 0,
+   "peak": 23425508,
+   "admission": 24661630,
+   "frames": 4923,
+   "images": 1142,
+   "warnings": [],
+   "minMean": 95.27,
+   "source": "straight-274c22d/chain/320",
+   "legs": {
+    "clinic-to-school": {
+     "distance": 24.5536,
+     "doorError": 0.01724,
+     "yawError": 0.01426,
+     "samples": 97,
+     "images": 28,
+     "gate": [
+      -7.61975,
+      16.80276,
+      0,
+      -3.15585,
+      0.34
+     ]
+    },
+    "school-to-library": {
+     "distance": 19.6315,
+     "doorError": 0.0,
+     "yawError": 0.0,
+     "samples": 76,
+     "images": 24,
+     "gate": [
+      4.32,
+      13.19,
+      0,
+      3.14159,
+      0.173
+     ]
+    },
+    "library-to-air": {
+     "distance": 83.5602,
+     "doorError": 0.05426,
+     "yawError": 0.0,
+     "samples": 408,
+     "images": 111,
+     "gate": [
+      -30.99989,
+      55.57826,
+      0,
+      -3.38219,
+      0.173
+     ]
+    },
+    "air-to-port": {
+     "distance": 156.0897,
+     "doorError": 0.13709,
+     "yawError": 0.0,
+     "samples": 652,
+     "images": 172,
+     "gate": [
+      93.83591,
+      60.2989,
+      0,
+      -1.491,
+      0.207
+     ]
+    },
+    "port-to-air": {
+     "distance": 155.8834,
+     "doorError": 0.11277,
+     "yawError": 0.0,
+     "samples": 956,
+     "images": 168,
+     "gate": [
+      -30.99608,
+      55.63671,
+      0,
+      2.901,
+      -0.058
+     ],
+     "returnFiles": []
+    },
+    "air-to-library": {
+     "distance": 81.3726,
+     "doorError": 0.04283,
+     "yawError": 0.0,
+     "samples": 492,
+     "images": 101,
+     "gate": [
+      4.27739,
+      13.18567,
+      0,
+      -3.14159,
+      -0.058
+     ],
+     "returnFiles": []
+    },
+    "library-to-school": {
+     "distance": 19.0437,
+     "doorError": 0.23322,
+     "yawError": 0.0,
+     "samples": 164,
+     "images": 28,
+     "gate": [
+      -7.61166,
+      16.58693,
+      0,
+      -3.14159,
+      -0.058
+     ],
+     "returnFiles": []
+    },
+    "school-to-clinic": {
+     "distance": 23.8563,
+     "doorError": 0.22643,
+     "yawError": 0.0,
+     "samples": 211,
+     "images": 41,
+     "gate": [
+      -24.96707,
+      12.51498,
+      0,
+      -6.28319,
+      -0.058
+     ],
+     "returnFiles": []
+    }
+   },
+   "stops": 55,
+   "controls": [
+    "checkIn",
+    "wheelchair",
+    "tracing",
+    "film",
+    "soap",
+    "studyBody",
+    "question",
+    "classWeigh",
+    "airFlow",
+    "bookQuery",
+    "studyC03",
+    "studyC03",
+    "scanLoan",
+    "libraryShade",
+    "bookReturn",
+    "airDesk",
+    "airBelt",
+    "airBoard",
+    "airTray",
+    "airGate",
+    "airClaim",
+    "cabinBin",
+    "tug",
+    "ferryTicket",
+    "ferryMap",
+    "rudder",
+    "deckLight"
+   ],
+   "crossings": [
+    [
+     2.255,
+     13.014
+    ],
+    [
+     2.19,
+     10.93
+    ],
+    [
+     -16.71,
+     10.93
+    ],
+    [
+     -16.71,
+     16
+    ],
+    [
+     -18.4,
+     16
+    ],
+    [
+     -18.4,
+     42.02
+    ],
+    [
+     -18.4,
+     52
+    ],
+    [
+     -31,
+     52
+    ],
+    [
+     -31,
+     55.524
+    ]
+   ],
+   "poseDifferences": {},
+   "allGzipBytes": {
+    "plaza": 797694,
+    "clinic-street": 11128,
+    "clinic-inside": 8033,
+    "clinic-activities": 2019208,
+    "school-street": 22414,
+    "school-inside": 2213,
+    "school-activities": 0,
+    "library-street": 7471,
+    "library-inside": 2929,
+    "library-activities": 816,
+    "air-street": 53802,
+    "air-inside": 9230,
+    "air-activities": 0,
+    "port-street": 73714,
+    "port-inside": 0,
+    "port-activities": 0,
+    "port-to-air-return": 0,
+    "air-to-library-return": 0,
+    "library-to-school-return": 0,
+    "school-to-clinic-return": 0,
+    "return": 0
+   },
+   "port": {
+    "gzipBytes": 73714,
+    "decodedBytes": 172523,
+    "approach": [
+     [
+      "port-street",
+      73714
+     ],
+     [
+      "port-inside",
+      0
+     ]
+    ],
+    "under96KiB": true,
+    "under320KiB": true,
+    "files": [
+     [
+      "mall.js",
+      530,
+      1035
+     ],
+     [
+      "home-floor.js",
+      2230,
+      4742
+     ],
+     [
+      "food-street.js",
+      2778,
+      6314
+     ],
+     [
+      "boutiques.js",
+      2554,
+      5525
+     ],
+     [
+      "mall-world.js",
+      6831,
+      16473
+     ],
+     [
+      "kaykit-table-local.js",
+      3931,
+      12783
+     ],
+     [
+      "shops.js",
+      4361,
+      9863
+     ],
+     [
+      "cinema.js",
+      6884,
+      15810
+     ],
+     [
+      "bookshop.js",
+      3032,
+      6885
+     ],
+     [
+      "arcade.js",
+      3311,
+      7513
+     ],
+     [
+      "department.js",
+      1786,
+      3889
+     ],
+     [
+      "metro-studio.js",
+      1848,
+      3843
+     ],
+     [
+      "metro-stop.js",
+      6340,
+      15434
+     ],
+     [
+      "metro-train.js",
+      3978,
+      9068
+     ],
+     [
+      "metro-vault.js",
+      4396,
+      10630
+     ],
+     [
+      "power-studio.js",
+      1667,
+      3469
+     ],
+     [
+      "power-models.js",
+      2866,
+      6910
+     ],
+     [
+      "port-entry.js",
+      336,
+      553
+     ],
+     [
+      "harbour.js",
+      1335,
+      2683
+     ],
+     [
+      "port.js",
+      2183,
+      4847
+     ],
+     [
+      "pier-deck.js",
+      5658,
+      13094
+     ],
+     [
+      "ferry.js",
+      2907,
+      6451
+     ],
+     [
+      "cycle-rack.js",
+      1972,
+      4709
+     ]
+    ]
+   }
+  }
+ },
+ "differentFiles": {
+  "air-entry.js": [
+   0,
+   208
+  ],
+  "air.js": [
+   0,
+   2114
+  ]
+ }
+}

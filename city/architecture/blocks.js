@@ -14,6 +14,7 @@ import {fireSilhouette,civicSilhouette,mallSilhouette} from './street-forms.js';
 import {school,library,gym,fire,mall,civic,marketSite,airfield,harbour,clinic,farm,gridHall,waferLab,metroLine,busLine,stationSite} from './sites.js';
 import {airportStreet} from './civic-landmarks/air-front.js';
 import {ferryPose} from '../passenger-service.js?v=city-passenger-service-1';
+import {portStreet} from './civic-landmarks/port-front.js';
 import {portVerge} from './port-verge.js';
 import {pierPlane} from '../passenger-pier.js?v=city-passenger-service-1';
 import {platforms} from './metro-plan.js';
@@ -32,6 +33,7 @@ import {limits,sceneBytes,disposeBlock,duringBuild} from './resources.js';
 // Outdoor shells and their low-resolution signs belong to the same block.
 // Detailed furniture, teaching equipment and vehicles remain lazy.
 function portSilhouette(b){
+  portStreet(b);
   const {z,deckY,deck,end,half}=pierPlane;
   b.box(0xc09a71,(deck+end)/2,deckY-.089,z,end-deck,.176,half*2);
   for(const a of [-1,1])b.box(0x2c655f,(deck+end)/2,deckY+.76,z+a*half,end-deck,.12,.102);
@@ -172,7 +174,7 @@ export const blocks=[
   {id:airfield.id,site:airfield,places:Object.keys(airfield.entrances),preview:airportStreet,
     load:()=>import('./civic-landmarks/air-entry.js')},
   {id:harbour.id,site:harbour,places:Object.keys(harbour.entrances),preview:portSilhouette,previewReach:24,
-    load:()=>import('./harbour.js')},
+    load:()=>import('./civic-landmarks/port-entry.js')},
   {id:clinic.id,site:clinic,places:Object.keys(clinic.entrances),preview:hospitalStreet,threshold:waitAtDoor,
     load:()=>import('./clinic.js')},
   {id:farm.id,site:farm,places:Object.keys(farm.entrances),preview:farmSilhouette,

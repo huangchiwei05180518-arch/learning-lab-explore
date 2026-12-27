@@ -241,7 +241,12 @@ export const harbour=defineSite({
   footprint:[88.45,122.68,53.26,62.51],approach:[88,122.77,53.05,62.77],
   entrances:{'passenger-pier':[93.973,60.3,-1.491,-.058]},
   views:{shelter:98.948,ship:111.545},
-  roof:0,roofs:[[88.55,96.12,53.98,62.45,4.67],[111.65,122.45,53.23,58.23,5.37],[96.48,118.38,59.3,61.3,1.71]]
+  roof:0,roofs:[
+    // The folded passenger roof extends beyond the waiting room. Fit the
+    // shore edge and two tapered sections over the ramp before the low deck.
+    [88.45,96.16,53.88,62.53,4.69],[96.14,97.48,53.88,58.18,4.19],
+    [96.14,99,58.18,62.53,4.02],
+    [111.65,122.45,53.23,58.23,5.37],[96.48,118.38,59.3,61.3,1.71]]
 });
 // North and south ends of the same campus lane. Child coordinates stay
 // relative to their own front doors. Plan changes do not edit lesson data.

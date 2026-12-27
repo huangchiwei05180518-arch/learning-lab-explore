@@ -8,7 +8,8 @@ import {studio} from '../../../city/architecture/studio.js';
 import {doorTravel} from '../../../city/architecture/civic-landmarks/hospital-threshold.js';
 import {hospitalPlan} from '../../../city/architecture/civic-landmarks/hospital-plan.js';
 import {canWalk} from '../../../city/places.js';
-import {pierIn} from '../../../city/passenger-pier.js';
+import {pierIn,pierPlane,pierFloor} from '../../../city/passenger-pier.js';
+import {serviceObstacle} from '../../../city/passenger-service.js';
 import {sceneBytes,disposeBlock} from '../../../city/architecture/resources.js';
 
 const [area,dir,...widths]=process.argv.slice(2);
@@ -36,22 +37,36 @@ for(const mesh of pieces){
 }
 console.log(area,triangles.length,'nondegenerate triangles',sceneBytes(model).total,'B including GPU');
 assert.ok(triangles.length);
-if(['clinic','school','library','air'].includes(area)){
-  // Cross-section edges of all new solids must meet existing collision.
-  let samples=0;
-  for(const {tri:{a,b,c}} of triangles){
-    for(const [from,to] of [[a,b],[b,c],[c,a]]){
-      const steps=Math.max(1,Math.ceil(from.distanceTo(to)/.025));
-      for(let i=0;i<=steps;i++){
-        probe.lerpVectors(from,to,i/steps);
-        if(probe.y<.21||probe.y>2.08)continue;
-        assert.ok(!canWalk(probe.x,probe.z),'unblocked solid '+probe.toArray());
-        samples++;
-      }
+// Inspect low parts on the ground and, for the pier only, relative to
+// the sloping deck. A person on the beach may not enter from its sides.
+function lowSurface({x,y,z}){
+  if(area==='port'){
+    const [u,v]=site.local(x,z);
+    if(u>=pierPlane.foot){
+      const offset=Math.abs(v-pierPlane.z);
+      const depth=offset<=pierPlane.half+.07?pierFloor(u):0;
+      if(y<depth-.12||y>depth+2.08)return false;
+      assert.ok(!pierIn(x,z)&&offset>pierPlane.walkHalf+.02,'on deck '+[u,y,v]);
+      if(offset>pierPlane.half+.07||u<pierPlane.foot+.19)
+        assert.ok(!canWalk(x,z),'on shore '+[u,y,v]);
+      return true;
     }
+    if(y<.21||y>2.08)return false;
+    assert.ok(serviceObstacle(x,z),'unblocked shore '+[u,y,v]);
+    return true;
   }
-  console.log(samples,'low solid samples inside collision');
+  if(y<.21||y>2.08)return false;
+  assert.ok(!canWalk(x,z),'unblocked solid '+[x,y,z]);
+  return true;
 }
+let samples=0;
+for(const {tri:{a,b,c}} of triangles){
+  for(const [from,to] of [[a,b],[b,c],[c,a]]){
+    const steps=Math.max(1,Math.ceil(from.distanceTo(to)/.025));
+    for(let i=0;i<=steps;i++)if(lowSurface(probe.lerpVectors(from,to,i/steps)))samples++;
+  }
+}
+console.log(samples,'low solid samples inside collision');
 if(area==='clinic'){
   for(let x=1.68;x<4.57;x+=.01)
     for(const side of [-1,1])assert.ok(canWalk(...site.world(side*x,1.19)), 'sill '+x);
@@ -65,6 +80,7 @@ for(const w of widths.length?widths:[1280,320,390]){
   const base=dir+'/'+w;
   const names=readdirSync(base).filter(f=>new RegExp('^'+area+'-[0-9]{2}$').test(f));
   assert.ok(names.length);
+  const checkedRear={inner:0,outer:0};
   let count=0,best=Infinity,where;
   for(const name of names){
     const {samples}=read(base+'/'+name+'/path.json');
@@ -78,6 +94,17 @@ for(const w of widths.length?widths:[1280,320,390]){
         ground(probe);
         if(area==='clinic'){
           const [x,z]=site.local(probe.x,probe.z);
+          const rear=hospitalPlan.gardenDoor;
+          if(rear){
+            for(const gate of ['inner','outer']){
+              const dz=Math.abs(z-rear[gate]);
+              if(dz>.204||Math.abs(x)>rear.gap+.04)continue;
+              const open=doorTravel(x*hospitalPlan.entry/rear.gap,hospitalPlan.outer+rear.outer-z,gate,true);
+              const gap=Math.max(0,rear.gap*.998*open-Math.abs(x));
+              assert.ok(Math.hypot(gap,Math.max(0,dz-.08))>.10,'rear '+gate+' door '+x+','+z);
+              checkedRear[gate]++;
+            }
+          }
           for(const gate of ['inner','outer']){
             const dz=Math.abs(z-hospitalPlan[gate]);
             if(dz>.204)continue;
@@ -99,7 +126,11 @@ for(const w of widths.length?widths:[1280,320,390]){
   }
   assert.ok(best>.1 && Number.isFinite(best),where+' clearance '+best);
   console.log(w,names.length,'stops',count,'sweep samples, nearest added solid',best.toFixed(4),where);
-  const extraPaths={library:['read','deck'],air:['boundary']};
+  if(area==='clinic'&&hospitalPlan.gardenDoor){
+    assert.ok(checkedRear.inner>25&&checkedRear.outer>25);
+    console.log(w,'rear-door intervals',checkedRear.inner,checkedRear.outer);
+  }
+  const extraPaths={library:['read','deck'],air:['boundary'],port:['boundary']};
   for(const tag of extraPaths[area]||[]){
     const folder=dir+'/'+tag+'/'+w;
     if(!existsSync(folder+'/walk.json'))continue;
@@ -125,6 +156,38 @@ for(const w of widths.length?widths:[1280,320,390]){
       }
     }
     console.log(w,tag,checked,'additional positions clear');
+  }
+  if(existsSync(base+'/walk.json')){
+    const trip=read(base+'/walk.json');
+    if(trip.mapStops){
+      assert.ok(trip.passed);
+      const legs=trip.motion.filter(leg=>leg.tag.includes('-to-'));
+      assert.equal(legs.length,8);
+      const bounds=new T.Box3().setFromObject(model);
+      let checked=0;
+      for(const {tag} of legs){
+        const {begin,samples,end}=read(base+'/'+tag+'/path.json');
+        const start={...begin,y:samples[0].y};
+        let from=start;
+        for(const to of [...samples,{...end,y:samples.at(-1).y}]){
+          const n=Math.max(1,Math.ceil(Math.hypot(to.x-from.x,to.z-from.z,to.y-from.y)/.025));
+          for(let i=0;i<=n;i++){
+            probe.set(from.x+(to.x-from.x)*i/n,from.y+(to.y-from.y)*i/n,from.z+(to.z-from.z)*i/n);
+            ground(probe);
+            if(bounds.distanceToPoint(probe)<=.1){
+              for(const {tri,box} of triangles){
+                if(box.distanceToPoint(probe)>.1)continue;
+                tri.closestPointToPoint(probe,nearest);
+                assert.ok(nearest.distanceTo(probe)>.1,tag+' '+probe.toArray());
+              }
+            }
+            if(i)checked++;
+          }
+          from=to;
+        }
+      }
+      console.log(w,legs.length,'street legs',checked,'intervals clear on walkable surfaces');
+    }
   }
   const road=dir+'/road/'+w;
   if(existsSync(road+'/walk.json')){
