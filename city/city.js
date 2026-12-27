@@ -652,6 +652,7 @@ function showState(next){
     :rail?.phase==='elsewhere'?'列車正在前往另一站。'
     :rail?.phase==='arrived'?'已到'+stationName(rail.at)+'。按「下車」回到月台。'
     :rail?.phase==='boarded'?'拖曳或用方向鍵環視。按「發車」前往'+stationName(rail.to)+'。'
+    :next.metroExit&&rail?.phase==='ready'?'已下車，跟著出口箭頭走。'
     :rail?.phase==='ready'?(rail.island?'往'+stationName(rail.to)+'，可上車。':'列車停靠，可上車。')
     :next.mode==='walk'&&next.district==='metro-campus'&&!next.flying&&!next.campusWay&&$('building-visit').hidden?'經藍色校門回校園，再沿廣場步道走到物理實驗樓。':'';
   busView.hidden=!roadRide?.aboard;
@@ -752,7 +753,8 @@ function showState(next){
     :slip&&device==='isleBoard'?'可查方向和本次搭車進度。'
     :rail&&!aboard?railNote
     :next.gate===2?'沿樓梯下到 B1 月台。'
-    :gateHint?'搭捷運先過藍色校門，再下樓。'
+    :gateHint?(learned?gateHint:'搭捷運先過藍色校門，再下樓。')
+    :next.metroExit?'跟著出口箭頭上樓。'
     :next.subway==='B1'?'沿青綠色標記走到候車區。'
     :next.subway==='樓梯'?'往下到 B1，往上回街道。':'';
   setText($('walking-cue'),intro&&labSession?.mode==='double'&&!labSession.experiments.double.hits.length?'讓電子一顆顆通過雙縫，最後會排成什麼圖案？':cue);
@@ -810,6 +812,7 @@ function showState(next){
       :clinicArea==='衛教大廳'?(siteFor.get('hospital').gallery?'大廳中央看人體，穿過診間旁的後門去花園。沿金黃線可回街道。':'大廳中央是人體展示。看完轉身，沿金黃箭頭走原門回街道。')
       :clinicArea?'沿窗邊觀察人體模型。沿金黃線穿過花園回大廳。'
       :next.district==='hospital'?'沿青綠標線直走，穿過正門進衛教大廳。'
+      :next.metroExit?'沿出口指標走回地面。'
       :next.district?.startsWith('metro-')&&!rail?(next.subway==='B1'?'青綠色地標是候車區，沿出口指標上樓回街道。':'沿樓梯往下走到 B1 月台，或跟著下一步進站。')
       :next.wafer==='hall'||next.wafer==='observation'?'走近地面編號操作設備，完成後循原門回街道。'
       :next.shoreRoute?'沿青綠標線走到客運棧橋；循金黃標線可走回市中心站街側。'

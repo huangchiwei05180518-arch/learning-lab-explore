@@ -3,6 +3,7 @@
 import {nightPreview,setNightPreview} from './display.js';
 import {islandStation} from './island-station.js';
 
+const stationQuestion='想一想，為什麼站名會在樓上和樓下各出現一次？';
 const people={
   bus:{role:'跟車員',name:'小禾',line:'路邊公車',entry:'shuttle-old',start:'old',tint:'#fbbe70',
     ask:'在橘色站牌旁上車。試著在車內、車外各看一次，到站時哪一側有站牌？',
@@ -11,7 +12,7 @@ const people={
     ask:'從候車大廳沿指標到月台。上車後先核對方向，再決定要不要改往另一站。',
     light:'沿月台雨棚找候車處。',dark:'在夜景裡找大廳入口，再對照票面站名。'},
   metro:{role:'轉乘客',name:'小岑',line:'地下捷運',entry:'metro-centre',tint:'#99cef4',
-    ask:'從地面入口走下樓，到 B1 找月台。想一想，為什麼站名會在樓上和樓下各出現一次？',
+    ask:'從地面入口走下樓，到 B1 找月台。'+stationQuestion,
     light:'在街面找捷運入口，列車在地下。',dark:'地面切成夜景，地下月台仍靠站內照明辨路。'}
 };
 
@@ -40,7 +41,13 @@ export function bulletin(s,key,name){
     [act,title]=[1,'找站'];
     if(key==='metro'&&s.subway==='樓梯')story='你在樓梯上。繼續往下走，到 B1 再看月台方向。';
     if(key==='rail'&&s.trainTicket?.issued)story='手上的票往'+s.trainTicket.choice.name+'。到月台後，把票和車內方向比一比。';
-    if(phase){
+    if(key==='metro'&&s.metroExit){
+      [act,title]=[3,'出站'];
+      story='沿出口箭頭上樓，回到地面。'+stationQuestion;
+    }else if(key==='metro'&&s.subway==='B1'&&!phase){
+      title='找月台';
+      story='已到 B1，沿青綠色標記找候車區。'+stationQuestion;
+    }else if(phase){
       title='候車';
       if(phase==='ready')story='你在'+at+'。車輛已停靠，下一站是'+dest+'。上車前再看一次方向。';
       else if(phase==='approach'||phase==='waiting')story='你在'+at+'。車正往這裡來，留意到站後哪個按鈕改變了。';

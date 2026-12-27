@@ -1,4 +1,4 @@
-"""Walk the subway landing where the station name and campus ticket used to clip.
+"""Follow metro signs, tickets and changing platform directions in both directions.
 
 Uses the game's camera and station fixtures. No pose injection, UI hiding or
 changes to the passenger's field of view. See metro-vault.mjs for 3D occlusion.
@@ -102,6 +102,18 @@ def check(v):
     def picture(tag, *keys):
         capture(v, tag)
         q = v.data['steps'][-1]
+        q['hint'] = p.locator('#walk-next').evaluate("""el => {
+            if (!el.getClientRects().length) return '';
+            const range = document.createRange();
+            range.selectNodeContents(el);
+            const box = el.closest('#campus-wayfinding').getBoundingClientRect();
+            for (const r of range.getClientRects()) {
+                if (r.left < Math.max(box.left, 0)-1 || r.right > Math.min(box.right, innerWidth)+1 ||
+                    r.top < Math.max(box.top, 0)-1 || r.bottom > Math.min(box.bottom, innerHeight)+1)
+                    throw Error('Clipped platform hint: '+el.innerText);
+            }
+            return el.innerText.trim();
+        }""")
         if keys:
             a = current_projection(p)
             controls = p.evaluate(CONTROLS)
@@ -111,6 +123,14 @@ def check(v):
             for key, result in q['signs'].items():
                 assert min(result['border'], result['gap']) >= 8, (v.w, tag, key, result)
         return q
+
+    def alight(q, target):
+        assert q['next'] == target and '出口' in q['hint'] and '上車' not in q['hint'], q
+        # The visitor is facing the exit, but reboarding must still be possible.
+        assert p.locator(ACTION).is_visible() and p.locator(ACTION).inner_text() == '上車'
+
+    def exit_sign(q, target):
+        assert q['next'] == target and '上樓' in q['hint'] and '候車' not in q['hint'], q
 
     def step():
         prev = pose(p)
@@ -147,20 +167,22 @@ def check(v):
     picture('03-level', 'centre')
     forward(data['landing'][0]+.425)
     near = picture('04-landing', 'centre')
-    assert near['pose']['elevation'] == depth
+    assert near['pose']['elevation'] == depth and '候車區' in near['hint']
     step()
     picture('05-stride', 'centre')
     forward(data['wait'][0]-.2)
     q = picture('06-wait')
     assert q['pose']['elevation'] == depth and p.locator(ACTION).is_visible()
+    assert p.locator(ACTION).inner_text() in q['hint']
     ride(cabin=True)
-    assert picture('08-campus')['next'] == '往校園出口'
+    alight(picture('08-campus'), '往校園出口')
     next_stop(p, 'metro-campus', 8)
     # The narrow portrait view looks straight up the stairs. Turn towards
     # the screen at the side and back, without taking a step.
     keys = ('exit',) if v.touch else ('exit', 'kiosk', 'sample')
     q = picture('09-exit', *keys)
-    assert q['control'] == 'campusTicket' and q['next'] == '上樓回校園'
+    assert q['control'] == 'campusTicket'
+    exit_sign(q, '上樓回校園')
     if v.touch:
         start_at = q['pose']
         x, _, z = (sum(axis)/4 for axis in zip(*data['signs']['sample']['points']))
@@ -169,27 +191,33 @@ def check(v):
     for tag, key in [('10-issued', 'issue'), ('11-restored', 'sample')]:
         exercise(p, 'campusTicket')
         used = picture(tag, 'kiosk' if v.touch else 'exit', key)
+        exit_sign(used, '上樓回校園')
         assert used['pose'] == q['pose'] and (used['text'] == q['text']) == (key == 'sample')
     if v.touch:
         face(p, start_at['yaw'])
         picture('11-stairs', 'exit')
     next_stop(p, 'metro-campus', 9)
-    assert picture('12-street')['pose']['elevation'] == 0
+    surface = picture('12-street')
+    assert surface['pose']['elevation'] == 0 and '步行到學校' in surface['hint']
     v.weight('ride')
     if v.w == 390:
         enter(p, 'metro-campus', 'metro')
         for i in range(1, 5):
             next_stop(p, 'metro-campus', i)
-        assert picture('13-kiosk', 'kiosk', 'sample')['control'] == 'campusTicket'
+        kiosk = picture('13-kiosk', 'kiosk', 'sample')
+        assert kiosk['control'] == 'campusTicket' and '候車區' in kiosk['hint']
         exercise(p, 'campusTicket')
         picture('14-issue', 'kiosk', 'issue')
         exercise(p, 'campusTicket')
         for i in range(5, 8):
             next_stop(p, 'metro-campus', i)
         ride()
-        assert '市中心站' in picture('15-return', 'street')['where']
-        for i in (7, 8):
-            next_stop(p, 'metro-centre', i)
+        back = picture('15-return', 'street')
+        assert '市中心站' in back['where']
+        alight(back, '往街道出口')
+        next_stop(p, 'metro-centre', 7)
+        exit_sign(picture('15-street'), '上樓回市政街')
+        next_stop(p, 'metro-centre', 8)
         assert picture('16-surface')['pose']['elevation'] == 0
         v.weight('return-ride')
     press(p, '#plaza')

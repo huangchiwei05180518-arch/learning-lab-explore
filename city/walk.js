@@ -398,7 +398,7 @@ export async function startWalk(canvas, onChange, onLost, {stage,cards=new Map()
   }
   scene.add(car);renderer.setVehicle?.(car.children);
   const shuttle=createShuttle(),van=batchMeshes(shuttleMeshes());
-  let onboard=false;
+  let onboard=false,alightedAt='';
   if(busLine.scale!==1){
     for(const m of van.children)m.geometry.scale(busLine.scale,1,busLine.scale);
   }
@@ -924,6 +924,10 @@ export async function startWalk(canvas, onChange, onLost, {stage,cards=new Map()
     else if(!paused||disposed)visit.sync((ready||crossing||!!interior)&&!equipment.riding);
     equipment.sync(ready&&place.mode==='walk'&&!place.flying,visit.moving);
     const next=state(status);
+    // Alighting and waiting share the same boarding zone. Keep the exit
+    // direction until the passenger surfaces, switches stops or reboards.
+    if(!next.subway||next.rail?.aboard||next.district!==alightedAt)alightedAt='';
+    if(next.subway&&(alightedAt||visit.toStreet))next.metroExit=true;
     if(glide)next.arriving=true;
     onChange(next);
   }
@@ -1732,6 +1736,7 @@ export async function startWalk(canvas, onChange, onLost, {stage,cards=new Map()
     const result=line.act(place.x,place.z,place.elevation);if(result===false)return false;
     if(result)Object.assign(place,result,{elevation:line===metro?subwayY:0});
     const stage={ready:'board',boarded:'depart',arrived:'exit'}[state?.phase];
+    if(line===metro&&stage==='exit')alightedAt=state.at;
     if(stage)measure('ride-'+stage,line===metro?'metro':'rail');
     stop();notify();refresh();return true;
   }

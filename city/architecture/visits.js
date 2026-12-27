@@ -433,6 +433,8 @@ export function createVisit(place,button,advance,local){
     }
   }
   return {sync,cancel,start,toStation,update,feedback,get progress(){return route?progress:null;},
+    // Read the next stop's floor, even if the visitor turns to use a machine.
+    get toStreet(){return !!walk&&!blocked&&place.elevation<0&&(walk.stops[step][5]??0)===0;},
     get gate(){return gateStep();},get links(){return route&&walk?.links;},clearFeedback(){arrival=null;},get connection(){return route&&walk?.transfer?walk.stops[0][0]:'';},
     get travelling(){return lesson?.id;},get moving(){return !!route;},get corridor(){return !!route&&corridor();}};
 }

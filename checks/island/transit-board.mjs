@@ -17,6 +17,17 @@ assert.match(bulletin({shuttle:{...bus.shuttle,phase:'riding',interior:true}},'b
 assert.match(bulletin({trainTicket:{issued:true,choice:{name:'西側月台'}}},'rail',name).story,/西側月台/);
 assert.equal(bulletin({rail:{phase:'arrived',at:'west',island:true}},'rail',name).act,3);
 assert.equal(bulletin({rail:{phase:'riding',at:'hall',island:false}},'metro',name).act,2);
+const platform={subway:'B1',rail:{phase:'ready',at:'west',to:'hall'}};
+assert.equal(bulletin(platform,'metro',name).title,'候車');
+assert.match(bulletin({subway:'B1'},'metro',name).story,/已到 B1.*候車區/);
+assert.match(bulletin({subway:'樓梯'},'metro',name).story,/往下/);
+for(const place of [platform,{subway:'B1'},{subway:'樓梯'}]){
+  const message=bulletin({...place,metroExit:true},'metro',name);
+  assert.equal(message.title,'出站');
+  assert.match(message.story,/出口.*上樓.*站名/);
+  assert.doesNotMatch(message.story,/下樓|往下|候車|上車/);
+  assert.equal(message.phase,place.rail?.phase);
+}
 assert.equal(clockText(-1),'00:00');
 assert.equal(clockText(59999),'00:59');
 assert.equal(clockText(60000),'01:00');
