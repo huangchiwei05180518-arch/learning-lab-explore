@@ -86,7 +86,7 @@ export function stopRoof(s,i,near){
 // need to read from a pavement parallel to the long edge of the stop.
 export function endBadge(i){
   const w=canopies[i][3];
-  return [w/2-.043,i?-.176:.039,i===0?.336:i===1?.371:.357,i?0:.684];
+  return [w/2-.043,i?-.176:-.346,i===0?.332:i===1?.371:.357,i?0:-.719];
 }
 export function busBadge({group,box,tube,face},i,near){
   const d=canopies[i][4],x=[1.604,-1.304,-1.218][i];
