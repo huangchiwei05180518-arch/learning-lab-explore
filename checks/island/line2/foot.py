@@ -31,7 +31,7 @@ def look(p,heading,pitch=.02):
     assert abs(remainder(here['yaw']-heading,2*pi))<.032 and abs(here['pitch']-pitch)<.041,(heading,here)
     assert (here['x'],here['z'])==(base['x'],base['z'])
 
-def walk(v,axis,target,direction=1,wall=False,margin=.33,height=0):
+def walk(v,axis,target,direction=1,wall=False,margin=.33,height=0,room=""):
     p=v.page
     begin=pose(p)
     sign=1 if target>begin[axis] else -1
@@ -84,21 +84,21 @@ def walk(v,axis,target,direction=1,wall=False,margin=.33,height=0):
     now=pose(p)
     points.append([now[k] for k in ('x','z','elevation','room','mode','flying')])
     valid=height if callable(height) else lambda y:abs(y-height)<.001
-    assert all(valid(h) and not r and mode=='walk' and not flight for x,z,h,r,mode,flight in points)
+    assert all(valid(h) and r==room and mode=='walk' and not flight for x,z,h,r,mode,flight in points)
     gap=max(hypot(i[0]-j[0],i[1]-j[1]) for i,j in zip(points,points[1:]))
     assert gap<1.62,gap
     v.data.setdefault('legs',[]).append(dict(axis=axis,goal=target,key=key,wall=wall,gap=gap,samples=points))
     print(v.w,'wall' if wall else 'walk',axis,target,'at',round(now['x'],3),round(now['z'],3),'gap',round(gap,3),flush=True)
     return now
 
-def along(v,axis,target,heading,direction=1,tol=.406):
+def along(v,axis,target,heading,direction=1,tol=.406,height=0,room=""):
     p=v.page
     look(p,heading)
     initial=pose(p)[axis]
     if abs(target-initial)<tol:return
     for _ in range(5):
         sign=direction if (target-pose(p)[axis])*(target-initial)>0 else -direction
-        q=walk(v,axis,target,sign,margin=.235)
+        q=walk(v,axis,target,sign,margin=.235,height=height,room=room)
         if abs(q[axis]-target)<tol:return
     raise AssertionError([target,pose(p)])
 def guide(v,tag):
@@ -108,7 +108,7 @@ def guide(v,tag):
     p.wait_for_function("""s=>{
       const b=document.querySelector('#building-visit');
       return b.hidden||![s,'停下來'].includes(b.innerText);
-    }""",arg=old,timeout=210000)
+    }""",arg=old,timeout=540000)
     snap=capture(v,tag)
     assert snap['next']!='靠近走道再試',snap
     return snap

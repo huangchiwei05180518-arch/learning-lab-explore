@@ -19,6 +19,6 @@
 
 ## 擴充與載入
 
-- [展位表](../../city/architecture/art-layout.js) 用室內局部座標，左負右正，入口往裡為負 z。主廳兩側在 x = ±5.24，兩門同在 z = −3.542。外牆在 x = ±12.72，後牆在 z = −14.92。街道入口仍由 places.js 管。
-- 四個分區各預留一個未啟用展位。新增時對應同名模組，給出展位局部的占地、可達範圍、視角、操作名、引導與按需繪製函式。共用 fitInterior 生成目標和互動範圍。未啟用時不產生模型、碰撞或進度。門窗、天花與展櫃裝飾屬 [室內造型](../../city/architecture/art-interior.js)。[教具](../../city/architecture/art-objects.js) 依展位安裝。場景幾何和大圖集在入館時才生成。
-- [邊界測試](art-loop.mjs) 往返六站，擋牆、展位與窗邊，插拔測試展位並檢查量尺、背光、三種讀值和釋放。瀏覽器走訪使用 gallery_tour.py results --room art-gallery。斷載恢復使用 museum_edges.py edges --room art-gallery。兩者都可加 --url、--version 檢查正式站。完整三館回歸用 rooms.py。
+- [館內平面](../../city/architecture/art-layout.js) 使用局部座標。入口往裡為負 Z。舞台兩側開口通往剪影工坊與東翼。三聯屏決定常設投影區的後牆位置，東翼延伸展廊從這裡往後接。
+- 常設舞台、剪影、量尺和試映室的操作沿用 [art-objects.js](../../city/architecture/art-objects.js)。加展只需在 [exhibition-data.js](../../city/architecture/exhibition-data.js) 的 `collection` 末端附加 `host:'art-gallery', floor:1` 和作品資料。門洞、牆、天花、展牌、地面、燈光、碰撞和後廊導覽由資料產生。移除最後一件會收回該段，清空時原牆封閉。詳見[增撤展驗證](collection-growth.md)。
+- [邊界測試](art-loop.mjs) 往返六站，擋牆、展位與窗邊，在測試副本增設一件教具並檢查量尺、背光、三種讀值和釋放。瀏覽器走訪使用 gallery_tour.py results --room art-gallery。斷載恢復使用 museum_edges.py edges --room art-gallery。兩者都可加 --url、--version 檢查正式站。完整三館回歸用 rooms.py。

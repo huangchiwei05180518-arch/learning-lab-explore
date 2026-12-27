@@ -307,3 +307,13 @@
 | [TLD · JET-16](https://www.tld-group.com/products/baggage-tractors/jet-16/) | 低車鼻、對比色散熱格、開放式高駕駛位及車尾配重。 |
 
 島內的車殼輪廓、分色、輪距與燈組按四個既有碰撞範圍重畫。未使用廠徽、型號或量產車素材。行李拖斗為配合既有牽引點設計的載物平台，沿用原有掛接操作。
+
+## 14c　博物館及實驗樓 · 上層展廊複驗
+
+| 實際參照 | 樓層與驗證範圍 |
+|---|---|
+| [大英博物館](https://www.britishmuseum.org/about-us/british-museum-story/architecture) 與 [古根漢博物館](https://www.guggenheim.org/about-us/architecture/frank-lloyd-wright-and-the-guggenheim) | 正面柱列和採光中庭、繞中庭向上的坡道。由一樓人文與藝術，走往二樓產業與交通、三樓自然史。製糖與光影各為所屬樓層內的一個分區。 |
+| [MIT Media Lab Complex](https://capitalprojects.mit.edu/projects/media-lab-complex-e14/) 與 [CERN](https://home.cern/science/accelerators/large-hadron-collider) | 外框、遮陽片、環形束管。由量子實驗器材出發，沿樓梯到二樓的觀測和紀錄，再上三樓輸電實驗區。 |
+| [巴黎龐畢度中心 · 設計團隊](https://rshp.com/projects/culture-and-leisure/centre-pompidou/) | 在廣場同一路線以美術館的外露管線、斜向動線作為第三個辨識對照。 |
+
+本次把二樓、三樓的「空清單 → 第一件 → 空清單」納入[可重跑的驗證](collection-growth.md)。工作清單以外的樓層和主動線保持原位，四件試展模型不會預先出現在島上。
