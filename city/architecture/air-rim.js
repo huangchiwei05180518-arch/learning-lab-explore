@@ -186,11 +186,13 @@ function apronProfile(s){
 // walking networks. Two offset openings preserve the path to the terminal.
 // All lengths are in the airport plan. Draw the same section in both LODs.
 export const plantedEdges=[
-  // start x,z • end x,z • half-depth • hedge top • crown count
+  // start x,z • end x,z • half-depth • hedge top • crown count • optional tip heights
   [-44.08,48.338,-20.55,48.338,1.533,2.564,11],
   // End behind the east return, clear of the neighbouring clean-gallery
   // terrace and wall. Leave the apron-side kerb at x = -18.44.
-  [-29.62,54.817,-17.276,54.817,.493,4.02,7],
+  // The island street meets the west tip at eye level. Step the hedge up
+  // towards the east, where the high screen backs the upper mall windows.
+  [-29.62,54.817,-17.276,54.817,.493,4.02,7,[1.008,1.064,1.167,3.174]],
   [-17.881,54.889,-17.881,77.36,.559,2.58,9],
   [-44.618,56.76,-44.618,77.55,1.09,2.28,9],
   ...(airfield.gallery?[
@@ -229,18 +231,24 @@ export function airportGardens(s){
   const leaves=[0x699551,0x4c895e,0x7fa352,0x6d9764,0x539166];
   const tree=shape('airport-crown',foliage),leaf=shape('airport-leaf',()=>foliage(true));
   const crown=(x,y,z,r,depth,rise,i)=>piece(rise<.6?leaf:tree,leaves[i%5],x,y,z,r,rise,depth,0,.159*Math.cos(i));
-  for(const [x,z,X,Z,w,h,n] of plantedEdges){
+  for(const [x,z,X,Z,w,h,n,tips] of plantedEdges){
     const length=Math.hypot(X-x,Z-z),step=length/n;
     s.group(x,0,z,Math.atan2(z-Z,X-x),()=>{
       // Sloped stone plinth and a continuous, folded evergreen screen.
       box(0x998b75,length*.5,.297,0,length,.651,2*w);
       box(0xe3d3b0,length*.5,.61,0,length,.109,2*w+.033);
-      const knot=i=>[step*i,h+(w<.5?.124:.445)*Math.sin(i*4.001)**2,.13*w*Math.sin(i*2)];
+      const top=i=>tips?.[i]??h;
+      const knot=i=>[step*i,top(i)+(w<.5?.124:.445)*Math.sin(i*4.001)**2,.13*w*Math.sin(i*2)];
       for(let i=0;i<n;i++){
         const u=step*i,v=u+step;
         for(const d of [-1,1]){
           const a=[u,.607,d*w*.904],b=[v,.607,d*w*.904];
-          const shoulder=k=>[step*k,h*(.542+.238*Math.sin(k+1)**2),d*w*.704];
+          const shoulder=k=>{
+            const f=.542+.238*Math.sin(k+1)**2;
+            // At the low end, measure the shoulder above the stone coping.
+            const y=tips?.[k]!=null ? .665+(tips[k]-.665)*f : h*f;
+            return [step*k,y,d*w*.704];
+          };
           const p=shoulder(i),q=shoulder(i+1);
           const wall=(color,...corners)=>face(color,...(d>0?corners:corners.reverse()));
           wall(greens[i%5],a,b,q,p);
@@ -255,7 +263,7 @@ export function airportGardens(s){
         // Asymmetric low-poly crowns rooted into the bank. The highest
         // point stays below the minimum eye height of the flight camera.
         const r=(i*7+3)%11/11,a=u+step*.5;
-        crown(a,h-.049+.156*Math.cos(i),w*.1,step*.671,w*.701,w<.5?.236:.553+.231*r,i);
+        crown(a,(top(i)+top(i+1))*.5-.049+.156*Math.cos(i),w*.1,step*.671,w*.701,w<.5?.236:.553+.231*r,i);
         if(w>1&&i%3!==2){
           const lean=.296*Math.sin(i+1),x=a+lean;
           for(const d of (w>1.3?[1,-1]:[-1])){

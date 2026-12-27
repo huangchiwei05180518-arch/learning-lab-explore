@@ -555,3 +555,11 @@
 沿用 [庫里奇巴管狀候車站](https://www.urbs.curitiba.pr.gov.br/portal/estacao-tubo-da-rodoferroviaria-sera-reativada-a-partir-de-amanha-sabado-28-11/)的透明弧頂與端框。參看 [NACTO 乘客資訊與導引](https://nacto.org/publication/transit-street-design-guide/station-stop-elements/passenger-information-wayfinding/)及 [紐約公車乘車資訊](https://www.mta.info/guides/riding-the-bus)的站點識別方式，把島內車形圓牌固定在端框下方的橫桿。兩端均可辨識，保留頭頂通行淨空與同一套操作。另以[克倫巴赫木構站亭](https://www.ensamble.info/bus-stop)及[紐約街道候車亭](https://www.nyc.gov/html/dot/html/infrastructure/streetfurniture.shtml#busshelter)為另兩座站的造型參照。沒有搬用名稱和圖記。
 
 以 `node checks/island/curb-angles.mjs 路線根目錄` 比對一般與遮字路線。保留六個特徵點射線，另把整枚圓牌與厚度放入外切稜柱，投影到玩家畫面。以各方向的分離距離檢查圓牌和標籤、小地圖及畫面邊界。正值表示外框能完整容納。該值以 CSS 像素為單位，表示取樣位置的間距下限。
+
+## 48a　航廈東側街道的入口視線
+
+沿用新加坡 [星耀樟宜的玻璃採光頂與庭園動線](https://www.safdiearchitects.com/projects/jewel-changi-airport) 和[森林谷步道](https://www.jewelchangiairport.com/en/attractions/forest-valley.html)。參考[日本關西國際機場的曲面屋頂和通透視線](https://www.rpbw.com/project/kansai-international-airport-terminal)，從步行者眼高反查屋簷和入口。
+
+在知識島嶼，從正門前方沿街向東走，綠籬近入口的一端降到視線下，另一端保留高度，隔開商場窗戶和機坪。石座、通行邊界及展廊尺寸維持原狀。植栽高度與站位取自島上的視線量測，未套用實景尺寸或名稱。
+
+由專案根目錄執行 `node checks/island/air-approach.mjs`，沿街檢查 99 個站位到門口、簷口和頂棚的視線。另執行 `node checks/island/window-rays.mjs` 查商場、警局及候機窗景，`node checks/island/airport-buffer.mjs` 查晶圓展廊的邊界。

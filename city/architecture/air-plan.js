@@ -6,7 +6,9 @@ import {exhibitHall} from './teaching-wing.js';
 export const apronBounds=[-43.18,-18.62,55.5,76.28];
 export const reclaimWall=75.589;
 export const apron={x:-26.227,z:69.263,width:14.332,length:13.879,sock:[-30.977,75.818]};
-export const airPoles=[[-34.097,56.186],[-32.744,60.75],[-32.106,69.904]];
+// Keep the first lamp on the west verge, outside the sightline from the
+// pedestrian crossing to the terminal name. Ground and flight use this row.
+export const airPoles=[[-36.24,56.186],[-32.744,60.75],[-32.106,69.904]];
 // Drop a separate flight shadow under each light arm and sign. Walking
 // still uses the posts alone. The lower windsock trails over the apron.
 const [sx,sz]=apron.sock;
