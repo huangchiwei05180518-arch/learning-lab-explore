@@ -1,5 +1,5 @@
-// Original open-air terrace. The Greenwich reference is the walkable
-// meridian inlay and a transit sight, not a reconstruction of a building.
+// Open observing platform with a split roof and an unobstructed transit line.
+import {gateClock,shutters,carrierFrame} from './sky-housing.js';
 import {skyDeck as site} from './sites.js';
 import {telescope,log,orrery,bench,column,ends,posts,along,onDeck,axis,pier,ring,gap} from './sky-plan.js';
 import {inSight} from './fixtures.js';
@@ -17,9 +17,12 @@ const center=[0,site.floor+.04,0];
 export const duty=[...telescope.ports,...log.ports,...orrery.ports,
   ['meridian-north',n[0],1,n[1]],['meridian-south',s[0],1,s[1]],
   ['meridian-center',...center],['meridian-zenith',0,site.arc+.97,0]];
+// Keep a slow frame from crossing the observation desk or swinging
+// past a meridian sight. Free walking and the sky clock are unchanged.
+export const frameLimit=(_place,guided)=>guided ? .1 : undefined;
 export const inspect=overviewOf(site,{
   focus:[-.08,1.516,0],range:11.03,span:5.96,azimuth:-1.939,tilt:.401,plan:true,
-  whole:'銅色半圓跨過平台，兩端正好落在北方和南方。',
+  whole:'銅色半圓兩端落在北方和南方，東側圓頂留出一道觀星縫。',
   cut:'上方是北。金色子午線穿過方位盤中央，望遠鏡在東邊，西側是步道。'
 });
 const study=['studySky','操作望遠鏡'];
@@ -367,7 +370,11 @@ function shelter({tube,face,part}){
 
 export function* build(list){
   const ground=studio(list,0,0,0,53);
-  terrace(ground);meridian(ground);ground.finish();yield;
+  terrace(ground);meridian(ground);gateClock(ground,site);
+  ground.part({roofPanel:true},()=>{
+    carrierFrame(ground,site,true);shutters(ground,site,true);
+  });
+  ground.finish();yield;
   const room=studio(list,0,0,0,58);
   shelter(room);logbook(room);solarTable(room);room.finish();yield;
   const scope=studio(list,0,0,0,52);

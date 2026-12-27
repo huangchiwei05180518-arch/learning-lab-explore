@@ -437,8 +437,17 @@ const deckRadius=4.4;
 // Two suspended signs span the edges of the west approach. Keep the
 // walkway beneath them clear and reserve only their footprints for flight.
 const westSigns=[
-  {x:-4.021,z:-1.599,y:2.47,width:1.565,height:.675},
-  {x:-4.021,z:1.594,y:2.47,width:1.938,height:.495}
+  {x:-4.021,z:-1.599,y:2.51,width:1.565,height:.675},
+  {x:-4.021,z:1.594,y:2.51,width:1.938,height:.495}
+];
+// The 24-hour dial sits above the entry board and the edge of the curved awning.
+export const gateClockHeight=board=>board.y+board.height/2+1.061;
+export const gateClockRadius=.588;
+// roofAt returns the first matching span. Include each sign and its
+// support in one span so the lower posts cannot hide the board above.
+const westRoof=({x,z,y,width,height},i)=>[
+  x-.277,x+.3,z-width/2-.105,z+width/2+.105,
+  i===0?gateClockHeight({y,height})+gateClockRadius+.086:y+height/2+.12
 ];
 export const skyDeck=defineSite({
   id:'sky',origin:[0,0],position:[20.1,27.96],heading:0,scale:1,
@@ -451,9 +460,10 @@ export const skyDeck=defineSite({
   lane:[-9.12,-3.75,-1.135,1.135],approach:[-9.12,4.56,-4.56,4.56],
   entrances:{observatory:[-8.26,0,-Math.PI/2,.031]},
   instrument:[1.906,-.279],arc:3.716,desk:[-2.268,-2.339,.704],
-  roof:0,roofs:[[-.275,.275,-3.94,3.94,4.79],[-4.06,-.713,-4.37,-1.12,3.493],
-    [1.257,2.567,-1.87,1.22,3.35],
-    ...westSigns.map(({x,y,z,width,height})=>[x-.225,x+.3,z-width/2-.1,z+width/2+.1,y+height/2+.12])]
+  // Cover the physical crown, hangers and both supports during takeoff.
+  roof:0,roofs:[[-.336,.336,-3.99,3.99,4.968],[.336,3.54,-1.988,1.413,4.911],
+    [2.535,3.741,-2.574,2.574,2.992],...westSigns.map(westRoof),
+    [-4.249,-.672,-4.381,-.679,3.493]]
 });
 // East end of the meridian walk. All dimensions below are island drawing
 // units. The visitor centre, tower, capsule eye and chase camera use one pad.

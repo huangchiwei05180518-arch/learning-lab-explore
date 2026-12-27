@@ -372,3 +372,13 @@
 | [Kubota · RTV-X](https://www.kubotausa.com/products/utility-vehicles/full-size-utility-vehicles/rtv-x) | 駕駛區與高側板後貨斗分開，尾燈放在擋板外角。配合島內採收作業，裝載一只木箱和六顆番茄。 |
 
 沿用原有停車位置、車燈操作和載物掛點。島內的貨斗是固定式，保留車輪的轉向與滾動骨架，不增加駕車或傾卸玩法。
+
+## 42　觀月台
+
+| 參照來源 | 採用方式 |
+|---|---|
+| [英國皇家格林威治博物館群 · 大赤道儀與圓頂](https://www.rmg.co.uk/stories/space-astronomy/history-great-equatorial-telescope) | 圓頂下緣向外鼓起，給長鏡筒留下空間。把觀測縫兩邊的金屬罩分開收起，從臺下和臺上都能看到原有物鏡和天空。 |
+| [本初子午線](https://www.rmg.co.uk/royal-observatory/attractions/stand-on-prime-meridian-line) | 把南北向的地面標線與頂部金色半環對齊，沿延伸線朝南、朝北觀測。島內沿用原有座標及天文計算。 |
+| [天文台門鐘](https://www.rmg.co.uk/royal-observatory/attractions/shepherd-gate-clock) | 入口以二十四小時錶面說明正午在下方。固定示例的背面標「正午示例」，不代替觀測介面的時間。 |
+
+開口、平台懸挑與尺寸依島上望遠鏡、欄杆、觀測者視線、飛行高度和鄰里市場的通路設計，保留露天動線。

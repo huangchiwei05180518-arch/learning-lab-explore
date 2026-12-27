@@ -9,6 +9,7 @@ import {libraryCrossing} from './civic-landmarks/library-crossing.js';
 import {gymProfile} from './arena-forms.js';
 import {schoolProfile,libraryProfile} from './campus-forms.js';
 import {skyDeck,spaceCentre} from './sites.js';
+import {deckProfile} from './sky-housing.js';
 import {doors} from '../places.js?v=island-streets-1';
 import {fireSilhouette,civicSilhouette,mallSilhouette} from './street-forms.js';
 import {school,library,gym,fire,mall,civic,marketSite,airfield,harbour,clinic,farm,gridHall,waferLab,metroLine,busLine,stationSite} from './sites.js';
@@ -116,6 +117,7 @@ function skyProfile(b){
   // Keep the meridian recognizable from the library and in flight.
   const {arc,radius,instrument:[x,z],floor,altitude}=skyDeck;
   const entry=skyDeck.entrances.observatory[0];
+  deckProfile(b,skyDeck);
   b.box(0xe4d6b8,(entry-3.73)/2,.005,0,-entry-3.73,.155,2.25);
   b.rod(0xdad1af,0,floor/2,0,radius,floor,radius);
   b.box(0xdaaf5d,0,floor+.006,0,.14,.014,arc*2);
