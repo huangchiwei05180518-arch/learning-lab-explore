@@ -696,6 +696,57 @@ export async function parts(mode){
     cams.desk=[[-49.607,1.677,44.594],[-50.016,1.279,42.483],68,false];
     cams.junction=[[-51.588,4.357,46.697],[-48.511,1.688,45.376],83,false];
   }
+  if(mode==='island-rail'||mode==='tube'){
+    // Inspect the actual service rigs. Use the same scale, lens, eye height
+    // and platform side for the two bodies. Only their longitudinal axes differ.
+    const tube=mode==='tube',parts=[];
+    let stops;
+    if(tube){
+      const {trainModel}=await import('./city/architecture/metro-train.js');
+      for(const _ of trainModel(parts)){}
+      stops=(await import('./city/architecture/metro-plan.js')).platforms;
+    }else{
+      const {build}=await import('./city/architecture/station-studio.js');
+      for(const _ of build(parts)){}
+      stops=(await import('./city/station-line.js')).islandPlatforms;
+    }
+    const train=parts.find(q=>q.name===(tube?'metro-coach':'island-coach'));
+    list.push(train);
+    const set=(name='open')=>{
+      const reverse=name.startsWith('reverse');
+      const from=stops[0],to=stops.find(stop=>stop.id===from.next)||stops[1];
+      const state={z:(reverse?to:from).z,destination:(reverse?from:to).id,open:name.startsWith('shut')?0:1};
+      train.rig.sync(state);
+      train.rotation.set(0,0,0);
+      train.position.set(0,0,0);
+      train.updateMatrixWorld(true);
+    };
+    decorate=model=>{
+      model.userData.viewPose=set;
+      set();
+    };
+    const orient=([x,y,z])=>tube?[-z,y,x]:[x,y,z];
+    const view=(eye,target,fov)=>[orient(eye),orient(target),fov,false];
+    cams={
+      front:view([9.57,1.733,.043],[0,1.406,0],39),
+      threeQuarter:view([8.397,3.459,7.623],[.272,1.283,.091],39),
+      side:view([0,1.716,11.834],[0,1.414,0],39),
+      shutSide:view([0,1.716,11.834],[0,1.414,0],39),
+      reverseSide:view([0,1.716,11.834],[0,1.414,0],39),
+      rear:view([-9.183,1.712,-.042],[0,1.402,0],39),
+      reverseCorner:view([-8.291,3.377,-7.683],[-.192,1.221,-.073],39),
+      roof:view([-3.872,9.122,5.852],[0,1.463,0],41),
+      boarding:view([-.372,1.631,4.021],[.012,1.479,0],58),
+      shutBoarding:view([-.372,1.631,4.021],[.012,1.479,0],58),
+      bogies:view([3.004,.536,2.987],[2.905,.498,.183],47),
+      cabin:view([-.036,1.719,0],[3.314,1.416,0],82),
+      reverseCabin:view([.032,1.719,.002],[-3.314,1.416,0],82),
+      doors:view([.141,1.543,-.324],[.004,1.427,1.172],88),
+      shutDoors:view([.141,1.543,-.324],[.004,1.427,1.172],88),
+      seats:view([.041,1.613,-.241],[1.836,1.044,.581],72)
+    };
+    options.platform=tube?'-x':'+z';
+  }
   if(mode==='coach'){
     const {makeShuttle}=await import('./city/architecture/shuttle-coach.js');
     const {shuttlePose,shuttleEnvelope,shuttleStops}=await import('./city/shuttle.js?v=city-shuttle-1');

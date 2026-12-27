@@ -6,12 +6,15 @@ import {mall} from './architecture/sites.js';
 import {mallRoomWalls,mallPassageWalls,mallRooms,rearDoorLimits,rearDoorZ,passage} from './mall-layout.js';
 import {cinemaStair,stairTreads,belt} from './mall-stairs.js';
 import {mezzanine,deckRails,lift,liftWalls} from './architecture/mall-plan.js';
-import {marketDome,colonnade,shadeReach} from './architecture/street-forms.js';
+import * as frontage from './architecture/street-forms.js';
 import {studio} from './architecture/studio.js';
 import {floor,hangingLight,rampSign} from './architecture/finishes.js';
 
 const gold=0xeab573,brass=0xb67c46,ivory=0xe9e0cc,ink=0x253445,stone=0xbcb5a4,
   pine=0x216962,slate=0x385b64,aubergine=0x523853,light=0xffedb5;
+// A tab can have the previous street module in memory before the mall
+// is first requested. Its fixed strip lights match the old canopy depth.
+const {marketDome,colonnade,shadeReach=()=>1.389}=frontage;
 const {level,top,bottom}=cinemaStair;
 const half=Math.PI/2;
 export function slab(s,c,[l,r,n,f],y,h){
