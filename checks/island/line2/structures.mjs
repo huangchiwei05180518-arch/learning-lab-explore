@@ -538,6 +538,36 @@ export async function parts(mode){
       windscreen:[[5.237,1.427,1.507],[5.15,1.338,-.071],59,true]
     };
   }
+  if(mode==='sky'){
+    const wing=await import('./city/architecture/sky-studio.js');
+    const plan=await import('./city/architecture/sky-plan.js');
+    site=(await import('./city/architecture/sites.js')).skyDeck;owner=site.id;
+    route=wing.walks;duty=wing.duty;
+    equipment=[plan.telescope,plan.log,plan.orrery];
+    for(const _ of wing.build(list)){}
+    const [x,z]=site.instrument;
+    cams={
+      west:[[-14.816,3.664,.457],[0,2.017,-.11],36],
+      north:[[1.013,3.516,-13.677],[.151,2.294,-.03],39],
+      east:[[14.81,3.165,-.24],[0,2.29,.1],36],
+      south:[[1.462,3.225,14.814],[.016,2.362,-.064],37],
+      front:[[-9.305,3.361,9.713],[.312,2.168,-.356],38],
+      rear:[[10.902,3.327,-8.349],[.268,2.379,.21],42],
+      roof:[[4.122,15.971,2.977],[0,1.101,0],39],
+      dome:[[7.557,3.479,-3.519],[x,3.054,z],52],
+      opening:[[1.965,3.665,-5.281],[x,3.064,z],55],
+      axis:[[1.906,1.366,1.936],[x,2.37,-.551],77],
+      rim:[[2.175,6.375,2.625],[x,3.16,z],60],
+      clock:[[-6.439,2.842,-1.658],[-4.02,2.775,-1.59],50],
+      mast:[[-.38,3.201,-2.582],[-4.01,2.769,-1.621],53],
+      inside:[[x+.467,1.752,z+.399],[x+.533,4.513,z],91],
+      objective:[[1.976,1.784,-3.528],[x,2.938,z-.697],56],
+      pier:[[3.893,1.836,-.156],[x,1.991,z],88],
+      arc:[[-4.918,1.751,.395],[0,2.176,0],68],
+      desk:[[-1.202,1.751,-.733],[-2.242,1.32,-2.33],70],
+      planets:[[-4.434,1.897,.768],[-4.558,1.246,3.018],63]
+    };
+  }
   if(!cams)throw Error('Unknown comparison '+mode);
   const model=batchMeshes(list);
   if(owner){

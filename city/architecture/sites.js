@@ -413,8 +413,10 @@ export const skyDeck=defineSite({
   lane:[-9.12,-3.75,-1.135,1.135],approach:[-9.12,4.56,-4.56,4.56],
   entrances:{observatory:[-8.26,0,-Math.PI/2,.031]},
   instrument:[1.906,-.279],arc:3.716,desk:[-2.268,-2.339,.704],
-  roof:0,roofs:[[-.275,.275,-3.94,3.94,4.79],[-4.06,-.713,-4.37,-1.12,3.493],
-    [1.257,2.567,-1.87,1.22,3.35],[-4.24,-3.73,-2.28,-.72,2.65]]
+  // Cover the physical crown, hangers and both supports during takeoff.
+  roof:0,roofs:[[-.336,.336,-3.99,3.99,4.968],[.336,3.54,-1.988,1.413,4.911],
+    [2.535,3.741,-2.574,2.574,2.992],[-4.298,-3.731,-2.479,-.717,3.687],
+    [-4.249,-.672,-4.381,-.679,3.493],[-4.279,-3.785,.544,2.653,2.278]]
 });
 // East end of the meridian walk. All dimensions below are island drawing
 // units. The visitor centre, tower, capsule eye and chase camera use one pad.
