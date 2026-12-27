@@ -403,3 +403,13 @@
 | [NASA · 複合材料太陽帆](https://www.nasa.gov/mission/acs3/) | 取中央機身、四塊薄帆與展開支架，僅用來驗證展廊伸縮。移除測試資料後，現場回到兩件。 |
 
 展廊與物件以程式建模。使用島上自己的名稱、色彩及說明，沒有引入原館模型或圖像。
+
+## 44a　三座接駁站亭 · shuttle-old、shuttle-plaza、shuttle-shops
+
+| 參照來源 | 島上的轉化 |
+|---|---|
+| [巴西庫里奇巴大眾運輸局 · 鐵公路轉運站管狀候車廳](https://www.urbs.curitiba.pr.gov.br/portal/estacao-tubo-da-rodoferroviaria-sera-reativada-a-partir-de-amanha-sabado-28-11/) · [另一站的乘客資訊板](https://www.urbs.curitiba.pr.gov.br/portal/estacao-tubo-coronel-dulcidio-ganha-novo-painel-inteligente-com-informacoes-aos-usuarios-inclusive-em-audio/) | 車站前採弧形玻璃、重複弧肋及兩端橘色端框。取管身的上半部遮雨，保留開放路緣、值班臺與原有三站路線牌。 |
+| [奧地利克倫巴赫 · 設計者 Ensamble Studio](https://www.ensamble.info/bus-stop) · [當地旅遊局的七座站亭](https://www.bregenzerwald.at/en/activity/busstop-krumbach/) | 中央廣場從堆放橡木板的做法取材。交錯五層木料，端頭保留長短差，在原座椅上方留通風縫，前緣不立新柱。 |
+| [紐約市交通局 · 統一街道家具與候車亭](https://www.nyc.gov/html/dot/html/infrastructure/streetfurniture.shtml#busshelter) | 商圈取輕薄金屬框、透明遮棚和收在後側的支撐，改成向街道微微上揚的單片懸臂。紅色封邊與淺色立桿讓人從人行道看出站頂。 |
+
+三站使用島上的原名、橘色按燈站牌和同一款幾何公車圖記。站亭保持地面登車，沒有重製各城市的收費設施、營運方式、招牌或標誌。

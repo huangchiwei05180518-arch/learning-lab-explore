@@ -20,7 +20,8 @@ import {platforms} from './metro-plan.js';
 import {railFrame} from '../station-line.js';
 import {terminalProfile} from './terminal-forms.js';
 import {addWaymarks,signLayer} from './waymarks.js';
-import {besideBus,stops,canopies} from './shuttle-plan.js';
+import {besideBus,stops} from './shuttle-plan.js';
+import {stopProfile} from './shuttle-crowns.js';
 import {buildForecourtRest} from '../forecourt-rest.js?v=city-forecourt-rest-1';
 import {buildMetroStation} from '../metro.js';
 import {mallRooms} from '../mall-layout.js';
@@ -95,9 +96,7 @@ function stationSilhouette(b){
 function shuttleSilhouette(b){
   buildForecourtRest(b);
   for(const p of stops){
-    const [x,y,z,w,d]=canopies[p.i];
-    b.box(0x146161,x,y,z,w,.187,d);
-    b.box(0xe59822,x,y-.166,z,w,.146,d);
+    stopProfile(b,p.i);
     const [a,h,c]=p.map.mount();
     b.box(0x193443,a,h+1.453,c,1.777,1.41,.167);
     for(const side of [-1,1])b.box(0x3a535d,a+side*.783,1.36,c,.1,2.72,.114);

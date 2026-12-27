@@ -624,6 +624,43 @@ export async function parts(mode){
       }
     }
   }
+  if(mode==='curb'){
+    site=(await import('./city/architecture/sites.js')).busLine;
+    const {stops,canopies}=await import('./city/architecture/shuttle-plan.js');
+    const {stopFurniture,dispatch,restArea}=await import('./city/architecture/shuttle-stop.js');
+    const {walks,duty:ports}=await import('./city/architecture/shuttle-studio.js');
+    const {studio}=await import('./city/architecture/studio.js');
+    route=walks;duty=ports;
+    options.canopies=canopies;
+    options.collision='city/architecture/shuttle-plan.js';
+    cams={};
+    for(const stop of stops){
+      const {id,i}=stop;
+      const kit=studio(list,0,0,0,44);
+      stopFurniture(kit,stop);
+      if(!i)dispatch(kit);
+      kit.finish();
+      const [x,y,z,w,d]=canopies[i],direction=i===2?-1:1;
+      const point=(a,b,c)=>[x+a*direction,b,z+direction*c];
+      const far=i?7.278:9.127;
+      const add=(key,eye,target,fov)=>{cams[id+'-'+key]=[point(...eye),point(...target),fov,false];};
+      add('front',[.066,2.073,i?far:5.048],[0,i===2?1.74:1.985,0],i?38:61);
+      add('left',[-far*.672,2.683,far*.694],[0,i===2?1.76:1.952,0],42);
+      add('right',[far*.654,2.097,far*.713],[0,i===2?1.76:1.942,0],44);
+      add('back',[.907,2.387,-far],[0,1.788,0],35);
+      add('side',[far*.837,2.193,.483],[0,1.921,0],43);
+      add('roof',[-far*.459,far*.885,far*.443],[0,2.387,0],38);
+      add('rim',[w*.455,1.68,1.684],[.183,y+.121,0],68);
+      const [a,,c]=stop.map.mount();
+      cams[id+'-map']=[[a,1.714,c+2.143*direction],[a,1.678,c],55,false];
+      const [u,,v]=stop.pole.mount();
+      cams[id+'-signal']=[[u+.413*direction,1.774,v+1.871*direction],[u,1.688,v],57,false];
+    }
+    const waiting=studio(list,0,0,0,44);
+    restArea(waiting);waiting.finish();
+    cams.desk=[[-49.607,1.677,44.594],[-50.016,1.279,42.483],68,false];
+    cams.junction=[[-51.588,4.357,46.697],[-48.511,1.688,45.376],83,false];
+  }
   if(!cams)throw Error('Unknown comparison '+mode);
   const model=batchMeshes(list);
   if(owner){

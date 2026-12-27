@@ -2,6 +2,7 @@ import {forecourtRest,forecourtSolids,buildForecourtMarks} from '../forecourt-re
 import {shuttleStops} from '../shuttle.js?v=city-shuttle-1';
 import {dutyDesk,canopies,braces} from './shuttle-plan.js';
 import {attendant} from './people.js';
+import {stopRoof} from './shuttle-crowns.js';
 
 const ink=0x193443,teal=0x146161,slate=0x3a535d,steel=0x99aba9,
   ivory=0xf0ecd9,gold=0xe59822,amber=0xffcc59,timber=0xa26a45;
@@ -165,22 +166,76 @@ function pole(s,p){
   });
 }
 
-export function stopFurniture(s,p){
-  const bounds=canopies[p.i];
-  const [x,y,z,w,d,r]=bounds;
-  // Place the two tall map tiles on one row of this stop’s atlas.
-  mapPanel(s,p);
-  canopy(s,...bounds,teal,amber);
+// Pictogram made of solids, visible even with all lettering removed.
+function busTile({box,soft,tube},x,y,z){
+  soft(amber,x,y,z,.454,.459,.075,.076);
+  soft(ink,x,y+.015,z+.047,.332,.313,.047,.062);
+  box(0xbde3e6,x,y+.037,z+.074,.266,.128,.016);
+  box(gold,x,y+.132,z+.074,.149,.029,.016);
+  for(const u of [-1,1]){
+    box(ink,x+u*.112,y-.146,z+.045,.059,.086,.041);
+    tube(ivory,[x+u*.099,y-.076,z+.065],[x+u*.099,y-.076,z+.087],.024,.024,7);
+  }
+}
+
+function bracesAndSigns(s,p){
+  const [x,y,z,w,d,r]=canopies[p.i];
+  const metal=0xc4d4d6;
+  const {box,sign,soft}=s;
   s.group(x,y,z,r,()=>{
-    s.soft(ink,0,-.217,d/2,.982+Math.min(1.589,w-.906),.426,.123,.066);
-    s.sign('S'+(p.i+1)+'   '+p.name,0,-.196,d/2+.067,2.289,.322,0,deep,orange);
-    s.sign('教學接駁',0,-.189,-d/2-.036,1.832,.259,Math.PI,deep,orange);
-    if(p.i===0){
-      for(const [a,b] of braces)s.box(ink,a-x,-1.427,b-z,.096,2.694,.085);
-      s.sign('值班臺',-2.015,-.259,d/2+.069,.898,.253,0,deep);
-      s.box(teal,-1.93,-.384,-.737,2.099,.396,.105);
+    const first=p.i===0,shop=p.i===2,u=shop?-1:1;
+    const [a,h,b]=p.map.mount(),panel=(a-x)*u;
+    const postZ=(b-z)*u-.037;
+    // Map supports carry the forward blade, the sign and the rear band.
+    for(const side of [-1,1]){
+      const postX=panel+side*.78;
+      const dy=h+2.505-y;
+      box(slate,postX,dy/2,postZ,.113,-dy,.134);
+      if(shop){
+        box(metal,postX,.201,.006,.131,.143,d*.982,-.22);
+        box(slate,postX,.047,postZ,.156,.309,.183);
+        s.tube(metal,[postX,-.23,postZ],[postX,.218,.491],.044);
+      }else{
+        box(first?ink:0x275645,postX,-.074,0,.136,.133,d-.048);
+      }
+    }
+    if(first){
+      for(const [a,b] of braces){
+        box(ink,a-x,-1.427,b-z,.096,2.694,.085);
+        box(ink,a-x,-.119,0,.128,.136,d-.055);
+        s.tube(slate,[a-x,-.694,b-z],[a-x,-.177,.193],.042);
+      }
+      soft(ink,-2.015,-.268,d/2,.995,.338,.118,.043);
+      sign('值班臺',-2.015,-.259,d/2+.069,.898,.253,0,deep);
+      box(teal,-1.93,-.384,-.737,2.099,.396,.105);
+    }
+    for(const side of [-1,1]){
+      box(ink,0,-.106,side*(d/2-.082),w-.069,.179,.092);
+      if(shop)for(const a of [-1,1]){
+        const height=side===1?.616:.242;
+        box(metal,a*1.009,height/2-.156,side*(d/2-.082),.052,height,.056);
+      }
+    }
+    box(ink,0,-.107,.284,w-.141,.086,.107);
+    if(shop)for(const u of [-1,1])box(slate,panel+u*.78,.098,.284,.075,.463,.077);
+    const offset=first?0:.241;
+    soft(ink,offset,-.213,d/2,2.351,.404,.123,.059);
+    sign('S'+(p.i+1)+'   '+p.name,offset,-.206,d/2+.067,2.283,.312,0,deep,orange);
+    box(ink,0,-.219,-d/2+.041,1.936,.354,.102);
+    sign('教學接駁',0,-.214,-d/2-.016,1.832,.257,Math.PI,deep,orange);
+    busTile(s,first?1.508:-1.169,-.218,d/2-.007);
+    for(let k=-1;k<=1;k++){
+      const mid=k*w*.3;
+      box(ink,mid,-.14,.284,.537,.071,.117);
+      box(0xfff5c2,mid,-.18,.284,.463,.021,.083);
     }
   });
+}
+
+export function stopFurniture(s,p){
+  mapPanel(s,p);
+  stopRoof(s,p.i,true);
+  bracesAndSigns(s,p);
   pole(s,p);
   if(p.chair){
     const [x,y,z,r]=p.chair.mount();
