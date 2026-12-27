@@ -286,8 +286,9 @@ export async function parts(mode){
     };
   }
   if(mode==='air'){
-    const port=await import('./city/architecture/terminal.js');
     const {airfield}=await import('./city/architecture/sites.js');
+    const {blocks}=await import('./city/architecture/blocks.js');
+    const port=await blocks.find(b=>b.site===airfield).load();
     const core=await import('./city/airport-landside.js?v=city-airport-landside-1');
     site=airfield;owner=site.id;route=port.walks;duty=port.duty;
     options.apron=core.apron;options.vehicles=core.vehicles;options.water=core.rainBasin;
