@@ -1,3 +1,4 @@
+import {passengerVault,vaultTop} from './pier-vault.js';
 import {harbour} from './sites.js';
 import {pierPlane as p,pierFloor,pierFootY} from '../passenger-pier.js?v=city-passenger-service-1';
 import {ferryPose,ferryCounter,passageChart,helm,hallPosts,benches,servicePlan} from '../passenger-service.js?v=city-passenger-service-1';
@@ -123,38 +124,79 @@ export function pierDeck({box,tube,face,ring,sign}){
   }
 }
 
-// The crown alternates between two bays. Perimeter ribs terminate in the
-// existing columns, leaving the entire east–west approach open.
-export function portico(s){
-  const {box,tube,sign,pane,face,group}=s;
-  const [x0,x1]=[88.63,95.891],step=(x1-x0)/18;
-  const edge=(i,z)=>[x0+i*step,3.141+1.104*Math.sin(pi*(i%9)/9)+.087*(z-58.13),z];
-  for(let i=0;i<18;i++){
-    for(const [z1,z2] of [[54.27,58.803],[58.803,62.219]]){
-      const a=edge(i,z1),b=edge(i,z2),c=edge(i+1,z2),d=edge(i+1,z1);
-      face(i%9<2?turquoise:canvas,a,b,c,d);
-      face(i%9<2?blue:ivory,d,c,b,a);
-      tube(wood,a,b,i%3===0?.062:.032);
-      tube(ink,b,c,.084);
-      if(z1===54.27)tube(ink,a,d,.08);
-      if(i===17)tube(blue,c,d,.103);
-    }
-  }
+// Inclined forks spread the loads above head height. All feet stay in
+// the existing column obstacles. The vault line is shared by the street.
+function columns(s){
+  const {box,tube}=s;
   for(const [x,z] of hallPosts){
-    const y=ground(x,z),top=3.049+.087*(z-58.13);
-    tube(ink,[x,y-.18,z],[x,y+.233,z],.158,.145);
-    tube(blue,[x,y+.216,z],[x,top,z],.089,.071);
-    tube(brass,[x,2.348,z],[x,2.408,z],.101);
-    for(const dz of [-1,1]){
-      const end=Math.max(54.36,Math.min(62.17,z+1.21*dz));
-      tube(steel,[x,2.371,z],[x,top+.094+.087*(end-z),end],.038,.028);
+    const y=ground(x,z);
+    const foot=[x,2.316,z];
+    tube(ink,[x,y-.079,z],[x,y+.253,z],.173,.154,8);
+    tube(blue,[x,y+.213,z],foot,.119,.078,8);
+    tube(brass,[x,y+.253,z],[x,y+.311,z],.141,.134,8);
+    tube(brass,[x,2.173,z],foot,.107,.096,8);
+    for(const d of [-1,1]){
+      const u=Math.max(88.69,Math.min(95.823,x+d*.711));
+      const v=Math.max(54.312,Math.min(62.134,z+d*.233));
+      const high=[u,vaultTop(u,v)-.084,v];
+      tube(blue,foot,high,.083,.061,6);
+      const pin=high.map((v,i)=>v*.408+foot[i]*.592);
+      tube(steel,[x,1.942,z],pin,.032,.027,6);
+      box(ink,u,high[1]-.021,v,.159,.088,.157);
     }
   }
-  for(const x of [88.91,92.265,95.677]){
-    tube(blue,[x,2.788,54.268],[x,3.48,62.212],.093);
+}
+function transom(s){
+  const {box,tube,pane,glassFace}=s;
+  const x=92.26,z=54.58;
+  box(ink,x,.437,z,6.851,.621,.143);
+  box(wood,x,.759,z,6.873,.079,.184);
+  pane(x,1.693,z,6.79,1.842,0,0x90c3c8);
+  for(let i=0;i<=16;i++){
+    const u=x+(i-8)*.422;
+    const top=vaultTop(u,z)-.113,low=2.598;
+    if(i<16){
+      const v=u+.422;
+      glassFace(0x84bfc3,[u,low,z],[v,low,z],[v,vaultTop(v,z)-.113,z],[u,top,z]);
+    }
+    const h=i%2===0 ? .071 : .031;
+    box(i%2?steel:blue,u,(top+.774)*.5,z,h,top-.752,.104);
+    if(i%8===4){
+      const hub=[u,low,z+.053];
+      for(const a of [-1,1]){
+        const v=u+1.12*a;
+        tube(brass,hub,[v,vaultTop(v,z)-.121,z+.053],.019,.019,6);
+      }
+    }
   }
+  for(const y of [2.351,2.596])box(blue,x,y,z,6.852,y<2.5 ? .035 : .084,.135);
+}
+
+function anchor(s,x,y,z,yaw){
+  // Cast brass stock, flukes and shank, visible even with text hidden.
+  const {group,tube,ring,face}=s;
+  group(x,y,z,yaw,()=>{
+    tube(ink,[0,0,-.059],[0,0,.006],.289,.289,22);
+    ring(brass,0,0,.013,.267,.017);
+    ring(ivory,0,.157,.029,.043,.013);
+    tube(ivory,[0,.118,.028],[0,-.154,.028],.022,.021,7);
+    tube(ivory,[-.124,.061,.028],[.124,.061,.028],.018,.018,7);
+    for(const a of [-1,1]){
+      tube(ivory,[0,-.154,.028],[a*.117,-.113,.028],.021,.019,6);
+      tube(ivory,[a*.117,-.113,.028],[a*.171,-.043,.028],.019,.016,6);
+      const p=[a*.214,-.001,.031],q=[a*.116,-.034,.031],r=[a*.179,-.096,.031];
+      face(ivory,p,q,r);face(ivory,r,q,p);
+    }
+  });
+}
+
+export function portico(s){
+  const {box,tube,sign,face,group}=s;
+  passengerVault(s,true);
+  columns(s);
+  transom(s);
   for(const x of [90.46,94.082])for(const z of [56.856,60.519]){
-    hangingLight(s,x,4.223+.087*(z-58.13),z,.866);
+    hangingLight(s,x,vaultTop(x,z)-.088,z,.721);
   }
   // Short timber apron fitted to the slope. The original painted shoreline
   // path down the middle of the canopy stays visible between the benches.
@@ -166,10 +208,6 @@ export function portico(s){
       face([0xdfbc8e,0xd9b183,0xe4c79a][k%3],at(l,a),at(l,b),at(r,b),at(r,a));
     }
   }
-  box(ink,92.281,.533,54.58,6.851,.773,.143);
-  pane(92.281,1.801,54.58,6.71,1.837,0,0x90bfc1);
-  for(let i=0;i<9;i++)box(blue,88.929+i*.835,1.683,54.58,.063,2.049,.101);
-  box(blue,92.281,2.727,54.58,6.852,.112,.137);
   for(const [x,z] of benches){
     const y=ground(x,z),side=Math.sign(z-servicePlan.z);
     group(x,y,z,side>0?pi:0,()=>{
@@ -187,11 +225,18 @@ export function portico(s){
     });
   }
   for(const [x,yaw,name] of [[95.761,half,'候船棚'],[88.773,-half,'客運棧橋']]){
-    const z=servicePlan.z,h=yaw>0?2.589:2.73;
-    for(const a of [-1,1])tube(ink,[x,h-.04,z+a*.69],[x,3.393+.078*a,z+a*.69],.021);
-    box(ink,x,h,z,.116,.39,1.642);
-    sign(name,x+Math.sign(yaw)*.062,h,z,1.513,.313,yaw,night);
-    sign(yaw>0?'往棧橋':'沿港灣步道回岸',x-Math.sign(yaw)*.062,h,z,1.513,.313,-yaw,green);
+    const z=servicePlan.z,h=2.579,side=Math.sign(yaw);
+    for(const a of [-1,1]){
+      const u=z+a*.991;
+      tube(ink,[x,h-.043,u],[x,vaultTop(x,u)-.083,u],.028,.026,6);
+      box(brass,x,h,u,.152,.426,.069);
+      box(ink,x,h+.257,u,.128,.104,.133);
+    }
+    box(ink,x,h,z,.137,.431,1.986);
+    box(brass,x,h-.215,z,.146,.035,2.072);
+    sign(name,x+side*.073,h,z,1.614,.368,yaw,night);
+    sign(side>0?'往棧橋':'沿港灣步道回岸',x-side*.073,h,z,1.661,.356,-yaw,green);
+    anchor(s,side>0?95.951:88.589,3.069,z,yaw);
   }
 }
 
@@ -231,7 +276,7 @@ export function passageDesk(s){
     box(steel,.681,1.219,.368,.379,.069,.034);
     box(ink,.681,1.219,.392,.349,.031,.016);
     attendant(s,.012,-.034,-.419,-.108,{coat:blue,bun:true,hands:[[-.182,1.137,.423],[.236,1.113,.431]]});
-    for(const x of [-.682,.682])tube(ink,[x,2.24,-.122],[x,3.711,-.122],.017);
+    for(const x of [-.682,.682])tube(ink,[x,2.24,-.122],[x,vaultTop(...ferryCounter.world(x,-.122))-.277,-.122],.017);
     soft(ink,0,2.203,-.122,1.827,.406,.092,.047);
     sign('售票服務台',0,2.204,-.066,1.758,.378,0,night);
     for(const active of [false,true])part({channel:'ferryTicket',active},()=>{
@@ -287,7 +332,7 @@ export function bridge(s){
         box(0xef8939,0,0,.083,.047,.16,.204);
       });
     });
-    for(const x of [-.784,.784])tube(steel,[x,2.157,.038],[x,3.156,.038],.019);
+    for(const x of [-.784,.784])tube(steel,[x,2.157,.038],[x,vaultTop(...helm.world(x,.038))-.279,.038],.019);
     soft(ink,0,2.101,.041,1.803,.367,.096,.042);
     sign('岸上模擬駕駛台',0,2.101,.096,1.764,.329,0,night);
   });

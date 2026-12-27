@@ -326,3 +326,12 @@
 | [NASA Glenn · Wing Geometry](https://www1.grc.nasa.gov/beginners-guide-to-aeronautics/wing-geometry/) | 在側面比較翼型的前後緣，抬頭看後掠平面形狀、翼尖和翼下引擎。 |
 
 兩個尺度都使用同一套自製機身、尾翼與發動機輪廓。翼展、展示比例和塗裝為島上示意。吊點沿用第一個實際展段的尺寸，後續加展不會推移既有展件、吊架或入口。清單空白時不生成展廊或吊架。
+
+## 40a　客運棧橋 · 拱殼、斜柱和採光山牆
+
+| 來源 | 採用方式 |
+|---|---|
+| [鹿特丹戰後重建資料庫 · Holland America Line Arrival Hall](https://wederopbouwrotterdam.nl/en/articles/aankomsthal-holland-amerika-lijn) | 原候船廳以薄殼拱頂跨過大面玻璃和斜柱。島上的小型等候棚只取兩跨，沿用原柱腳，在柱頭分叉，簷下仍看得見海。 |
+| [Cruise Port Rotterdam · Cruise Terminal](https://www.cruiseportrotterdam.nl/cruise-terminal/) | 讓旅客從棧橋回頭就看得到連續弧面，返程入口加上可從兩面辨識的錨形標記。 |
+
+島上保留原有的坡道坡度、兩向標線、岸上示範舵輪及不可登船的護欄。拱跨、柱距、錨形與遊戲路線為島上設計，沒有重現港口營運區或它的登船程序。

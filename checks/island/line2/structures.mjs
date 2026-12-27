@@ -445,6 +445,48 @@ export async function parts(mode){
       service:[[-33.822,1.979,60.945],[-30.739,.975,64.192],39]
     };
   }
+  if(mode==='pier'){
+    const port=await import('./city/architecture/harbour.js');
+    const {harbour}=await import('./city/architecture/sites.js');
+    const service=await import('./city/passenger-service.js?v=city-passenger-service-1');
+    const {pierPlane}=await import('./city/passenger-pier.js?v=city-passenger-service-1');
+    site=harbour;owner=site.id;route=port.walks;duty=port.duty;
+    options.collision=['city/passenger-service.js','city/passenger-pier.js'];
+    options.deck=pierPlane;
+    options.hallPosts=service.hallPosts;
+    options.seats=service.benches;
+    options.berth=service.ferryPose;
+    equipment=[service.ferryCounter,service.passageChart,service.helm];
+    for(const _ of port.build(list)){}
+    cams={
+      shore:[[87.503,2.718,68.102],[92.48,2.268,59.063],43],
+      front:[[92.315,2.681,70.519],[92.219,2.047,61.634],42],
+      west:[[80.122,2.485,60.877],[91.945,1.972,58.224],42],
+      east:[[103.281,2.779,59.87],[93.519,1.873,58.160],43],
+      rear:[[92.543,2.165,45.623],[92.28,2.054,55.266],39],
+      roof:[[90.171,15.457,58.618],[92.427,1.854,58.352],44],
+      walkway:[[96.455,1.78,65.168],[91.745,1.954,57.951],56],
+      arch:[[92.558,1.811,63.858],[92.341,3.386,61.207],55],
+      badge:[[98.162,2.603,60.419],[95.821,2.951,60.301],44],
+      arcade:[[93.912,1.713,60.072],[90.394,2.532,55.801],72],
+      overhead:[[90.858,1.72,58.94],[92.121,3.936,57.773],85],
+      waiting:[[90.713,1.841,60.355],[94.733,1.179,60.112],62],
+      clearing:[[92.338,1.89,59.727],[92.353,1.783,54.023],68],
+      window:[[91.535,1.946,56.729],[89.878,2.182,54.564],65],
+      desk:[[92.521,1.811,57.722],[89.891,1.599,56.876],66],
+      helm:[[92.926,1.879,57.746],[94.914,1.658,56.843],73],
+      edge:[[95.706,1.894,60.662],[99.804,1.957,60.307],65],
+      canopy:[[100.231,2.547,60.406],[94.53,2.556,59.24],51],
+      hall:[[104.277,4.884,62.658],[91.97,2.232,58.028],39],
+      jetty:[[109.482,3.611,73.067],[110.795,.968,58.064],42],
+      coast:[[104.217,14.387,81.225],[105,1.327,58.868],47],
+      bow:[[107.513,1.781,58.782],[113.567,2.145,55.828],46],
+      profile:[[116.863,2.497,66.642],[117.247,2.188,55.759],43],
+      wheelhouse:[[110.343,2.654,59.246],[114.908,3.14,55.753],36],
+      sea:[[123.86,1.382,47.119],[118.038,2.091,55.618],49],
+      mast:[[118.713,7.51,59.755],[117.442,3.025,55.693],54]
+    };
+  }
   if(!cams)throw Error('Unknown comparison '+mode);
   const model=batchMeshes(list);
   if(owner){
@@ -467,6 +509,16 @@ export async function shoot(mode){
   scene.background=new T.Color(0xd4e8e7);
   const carpet=new T.Mesh(new T.PlaneGeometry(500,500),new T.MeshBasicMaterial({color:0xeed9b8}));
   carpet.rotation.x=-Math.PI*.5;carpet.position.y=mode==='fleet'?.049:-.017;
+  if(mode==='pier'){
+    // Use the same land height as the walking visitor. The ocean is
+    // already in the pier model. Keep this backdrop out of the GLB.
+    const {walkingHeight}=await import('./city/terrain.js?v=city-seabed-2');
+    carpet.position.y=-.58;
+    const land=new T.PlaneGeometry(53,37,150,100).rotateX(-Math.PI/2).translate(105,0,60);
+    const a=land.attributes.position;
+    for(let i=0;i<a.count;i++)a.setY(i,walkingHeight(a.getX(i),a.getZ(i))-.009);
+    scene.add(new T.Mesh(land,carpet.material));
+  }
   scene.add(carpet,model,new T.HemisphereLight(0xfff8de,0xecd7ae,2.11));
   const key=new T.DirectionalLight(0xfff6e5,1.76);
   key.position.set(-8,18,-10);scene.add(key);
