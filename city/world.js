@@ -106,6 +106,14 @@ export function buildCampus() {
   ring(0,1.67,5.2,.94,.058,p.copper,.25,.45,-.20);
 
   function tree(x,z,h,kind) {
+    if(x===-18&&z===13){
+      // Keep the trunk on its existing obstacle by the transfer point.
+      // A high, spreading crown leaves the coach camera and sign line clear.
+      cyl(x,1.914,z,.102,3.762,p.wood,8,.62);
+      orb(x,3.95,z,.948,0x719275,.474);
+      orb(x+.242,4.192,z-.082,.649,0x94a57a,.552);
+      return;
+    }
     cyl(x,h*.30,z,.10,h*.58,p.wood,8,.7);
     if(kind===0) {
       orb(x,h*.70,z,h*.24,0x719275,1.29);orb(x+.24,h*.82,z-.05,h*.15,0x94a57a,1.25);

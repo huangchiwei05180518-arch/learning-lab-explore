@@ -661,6 +661,47 @@ export async function parts(mode){
     cams.desk=[[-49.607,1.677,44.594],[-50.016,1.279,42.483],68,false];
     cams.junction=[[-51.588,4.357,46.697],[-48.511,1.688,45.376],83,false];
   }
+  if(mode==='coach'){
+    const {makeShuttle}=await import('./city/architecture/shuttle-coach.js');
+    const {shuttlePose,shuttleEnvelope,shuttleStops}=await import('./city/shuttle.js?v=city-shuttle-1');
+    const rig=makeShuttle();
+    list.push(rig);
+    options.envelope=shuttleEnvelope;
+    options.destinations=shuttleStops;
+    const set=(name='open')=>{
+      const closed=name.startsWith('shut'),reverse=name.startsWith('reverse');
+      const pose=shuttlePose(reverse?1:0,0);
+      rig.rig.sync({pose,platform:reverse?1:0,destination:reverse?2:1,open:closed?0:1});
+      rig.rotation.set(0,0,0);
+      rig.position.set(0,0,0);
+      rig.updateMatrixWorld(true);
+    };
+    decorate=model=>{
+      model.userData.viewPose=set;
+      set();
+    };
+    cams={
+      front:[[.014,1.437,5.368],[0,1.179,.149],39,false],
+      rear:[[-.044,1.448,-5.373],[0,1.171,-.112],39,false],
+      left:[[-3.909,1.718,3.687],[0,1.17,.018],39,false],
+      right:[[3.711,1.671,3.901],[0,1.207,.011],39,false],
+      side:[[4.62,1.762,.006],[0,1.179,0],38,false],
+      shutSide:[[4.62,1.762,.006],[0,1.179,0],38,false],
+      reverseSide:[[-4.62,1.762,.006],[0,1.179,0],38,false],
+      reverseFront:[[-3.937,1.783,-3.494],[0,1.217,.029],39,false],
+      roof:[[2.48,5.732,-2.754],[.028,1.487,.023],36,false],
+      corner:[[2.816,1.369,2.369],[.41,1.511,.751],57,false],
+      sill:[[1.961,.613,-.31],[.539,.376,.048],53,false],
+      wheel:[[1.792,.462,1.254],[.568,.359,.832],47,false],
+      cabin:[[.014,1.529,0],[.014,1.439,1.088],86,false],
+      reverseCabin:[[0,1.529,0],[0,1.439,-1.088],86,false],
+      doors:[[0,1.529,0],[.69,1.431,-.117],97,false],
+      shutDoors:[[0,1.529,0],[.69,1.431,-.117],97,false],
+      aisle:[[1.735,1.402,-.476],[.075,1.258,.243],63,false],
+      seat:[[.46,1.649,-.228],[-.174,.882,.839],71,false],
+      handrail:[[-.263,1.482,.206],[.47,1.858,-.67],60,false]
+    };
+  }
   if(!cams)throw Error('Unknown comparison '+mode);
   const model=batchMeshes(list);
   if(owner){
