@@ -446,8 +446,9 @@ export async function parts(mode){
     };
   }
   if(mode==='pier'){
-    const port=await import('./city/architecture/harbour.js');
     const {harbour}=await import('./city/architecture/sites.js');
+    const {blocks}=await import('./city/architecture/blocks.js');
+    const port=await blocks.find(b=>b.site===harbour).load();
     const service=await import('./city/passenger-service.js?v=city-passenger-service-1');
     const {pierPlane}=await import('./city/passenger-pier.js?v=city-passenger-service-1');
     site=harbour;owner=site.id;route=port.walks;duty=port.duty;
@@ -472,6 +473,8 @@ export async function parts(mode){
       overhead:[[90.858,1.72,58.94],[92.121,3.936,57.773],85],
       waiting:[[90.713,1.841,60.355],[94.733,1.179,60.112],62],
       clearing:[[92.338,1.89,59.727],[92.353,1.783,54.023],68],
+      leftBay:[[91.629,1.907,56.77],[89.948,1.925,54.58],55,true],
+      rightBay:[[93.413,1.907,56.77],[94.497,1.925,54.58],55,true],
       window:[[91.535,1.946,56.729],[89.878,2.182,54.564],65],
       desk:[[92.521,1.811,57.722],[89.891,1.599,56.876],66],
       helm:[[92.926,1.879,57.746],[94.914,1.658,56.843],73],

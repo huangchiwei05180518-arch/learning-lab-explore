@@ -70,7 +70,7 @@ for(const [level,m] of [['street',street],['near',close]]){
       const h=vaultTop(x,z),y=h+.078-hit(m.solid,x,h+.078,z,0,-1,0,.19);
       assert.ok(Math.abs(y-h)<.049,'profile '+[level,x,z,y,h]);
       const outer=5.6-hit(m.solid,x,5.6,z,0,-1,0,3.21);
-      assert.ok(outer<site.roofs[0][4]);
+      assert.ok(outer<site.roofAt(...site.world(x,z)));
       if(covered){
         // The third line adds a separate folded canopy in the same block.
         const bottom=y+.036+hit(m.solid,x,y+.036,z,0,1,0,.536);
@@ -87,7 +87,10 @@ for(const [level,m] of [['street',street],['near',close]]){
 }
 if(covered)console.log('Minimum gap between folded canopy and twin vaults (m)',gap);
 const bounds=new Box3().setFromObject(close.group.getObjectByName('passenger-ferry'));
-assert.ok(bounds.max.y<=site.roofs[1][4]);
+// The integrated hall can add several eaves before the ferry. Use
+// the actual flight surface at all four vessel corners.
+for(const x of [bounds.min.x,bounds.max.x])for(const z of [bounds.min.z,bounds.max.z])
+  assert.ok(bounds.max.y<=site.roofAt(...site.world(x,z)),[x,z,bounds.max.y]);
 for(let i=0;i<136;i++){
   const x=88.661+i*.061;
   for(const z of [59.688,60.3,60.91]){

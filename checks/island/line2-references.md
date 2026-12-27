@@ -422,3 +422,12 @@
 | [紐約市交通局 · 路邊候車設施](https://www.nyc.gov/html/dot/html/infrastructure/streetfurniture.shtml#busshelter) | 在轉乘點保留原樹幹與通道，讓樹冠高於候車視線，從路邊可觀察車門開合和色帶。 |
 
 車體保留島上原有的轉彎範圍和載客規則。雙向燈號、島內路線牌與青橘配色為自訂設計。示意車不提供真實車輛的自動駕駛、輪椅斜板或安全認證。
+
+## 44c　客運棧橋 · 窗景與限高的整合複驗
+
+| 來源 | 採用方式 |
+|---|---|
+| [鹿特丹戰後重建資料庫 · 客運抵達大廳](https://wederopbouwrotterdam.nl/en/articles/aankomsthal-holland-amerika-lijn) | 第 40a 批以玻璃山牆引光。這次用兩組固定鏡位檢查櫃臺和舵輪後的窗景。 |
+| [橫濱國際客船碼頭 · 導覽](https://osanbashi.jp/en/about/)與[樓面動線](https://osanbashi.jp/en/floor/) | 主線另一組折面棚與步道疊合後，檢查原有雙拱與新棚之間的淨距，並按客船座標核對飛行保護區。 |
+
+本批提交檢查和拍攝鏡位，保留各線檔案歸屬。整合副本另試了把兩個救生圈由窗心移到窗柱上的掛法，供主線選用。

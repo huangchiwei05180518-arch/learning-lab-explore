@@ -38,8 +38,14 @@ const cast=(from,to,items)=>{
 };
 function bounds(root){
   const box=new Box3().setFromObject(root);
-  const [l,r,n,f,h]=harbour.roofs[1];
-  assert.ok(box.min.x>l&&box.max.x<r&&box.min.z>n&&box.max.z<f&&box.max.y<=h,JSON.stringify(box));
+  // Keep the strict footprint check when another canopy subdivides
+  // the shore. A position in the roof array is not a vessel identifier.
+  const roof=harbour.roofs.find(([l,r,n,f])=>
+    box.min.x>l&&box.max.x<r&&box.min.z>n&&box.max.z<f);
+  assert.ok(roof&&box.max.y<=roof[4],JSON.stringify(box));
+  for(const x of [box.min.x,box.max.x])for(const z of [box.min.z,box.max.z]){
+    assert.equal(harbour.roofAt(...harbour.world(x,z)),roof[4],[x,z]);
+  }
   assert.ok(box.max.z<pierPlane.z-pierPlane.half);
   return box;
 }
