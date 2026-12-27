@@ -509,3 +509,9 @@
 ## 45j　商場樓上的電影院
 
 參考洛杉磯[電影學院博物館](https://www.rpbw.com/project/academy-museum-of-motion-pictures)以連橋連接觀眾的公共大廳與影院。商場底層延續[米蘭拱廊](https://www.italia.it/en/lombardy/milan/vittorio-emanuele-ii-gallery)的玻璃採光和步行街。從共用樓梯上二樓，售票、等候、放映和影廳在同一層，無獨立地面影城。
+
+## 45k　島內觀景火車與地下通勤列車
+
+- 島內火車借[瑞士冰河列車](https://www.glacierexpress.ch/en)的全景窗及對座小桌，對照[小田急觀景列車](https://odakyu-global.com/passes/romancecar/)的端部視野。車身使用暖色和兩端斜窗。
+- 捷運借[東京地鐵丸之內線 2000 系](https://www.tokyometro.jp/corporate/enterprise/passenger_rail/cars/working/marunouchi_2000/index.html)的圓角端面、圓窗門和沿壁座椅。以藍綠色、吊環及開放走道描述站站停靠的通勤車。
+- 對照圖直接擷取營運模型，對齊月台側與長軸。兩車使用相同相機距離及視角，保留車體本身尺寸。另從島嶼站驗票、上車，到體育館站下車。以地圖轉至市中心站地面入口，經樓梯至地下月台，上捷運至校園站出站。
