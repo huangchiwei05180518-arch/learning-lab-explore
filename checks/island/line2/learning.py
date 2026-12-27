@@ -5,6 +5,7 @@ from browser import settle,pose,GUIDE,act,check_arrival
 from crossings import transitions
 from campus import press,DEVICES,title,close
 from visit_receipt import test_visit
+from moving_camera import motion
 from window_route import enter,capture,start
 from math import hypot
 from urllib.parse import urlsplit
@@ -72,10 +73,13 @@ def check(v):
     v.weight('premises')
     look(v)
     capture(v,'02-porch')
+    p.evaluate('islandMotion.watch()')
     for i,key in enumerate(DEVICES[1 if school else 2],1):
         prev=p.locator(GUIDE).inner_text()
-        act(p,'f')
-        p.wait_for_function("""label=>{const b=document.querySelector('#building-visit');return !b.hidden&&![label,'停下來'].includes(b.innerText)}""",arg=prev,timeout=160000)
+        def advance():
+            act(p,'f')
+            p.wait_for_function("""label=>{const b=document.querySelector('#building-visit');return !b.hidden&&![label,'停下來'].includes(b.innerText)}""",arg=prev,timeout=160000)
+        motion(v,f'{name}-{i:02}',advance)
         assert p.locator(GUIDE).inner_text()!='靠近走道再試'
         settle(p)
         check_arrival(p,name,i)

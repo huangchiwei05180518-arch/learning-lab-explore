@@ -9,7 +9,10 @@ export async function parts(mode){
     const school=mode==='school';
     owner=mode;
     site=(await import('./city/architecture/sites.js'))[mode];
-    const wing=await import('./city/architecture/'+mode+'.js');
+    // The installed block composes the original school / library with its
+    // local entry program. Export the same facade the visitor actually sees.
+    const {blocks}=await import('./city/architecture/blocks.js');
+    const wing=await blocks.find(b=>b.site===site).load();
     for(const _ of wing.build(list)){}
     // On main the teaching equipment and staff load separately at the
     // threshold. Include the same child in the model photos and export.
