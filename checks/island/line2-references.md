@@ -297,3 +297,13 @@
 | [NASA Glenn · Wing Geometry](https://www1.grc.nasa.gov/beginners-guide-to-aeronautics/wing-geometry/) 和 [Turbofan Engine](https://www.grc.nasa.gov/www/k-12/airplane/aturbf.html) | 翼肋的圓前緣與薄後緣、風扇與核心機體外側的氣流通道，分別用切面和開殼模型呈現。 |
 
 位置、尺寸、展示比例與部件配色為島上示意。加展測試的風向袋只放在獨立驗證目錄。參觀區不使用上述機構的名稱或標誌。[展件維護與驗證](air-garden.md)。
+
+## 39d　航空交通區 · 前庭與地勤車
+
+| 來源 | 島內借用的特徵 |
+|---|---|
+| [BMW Group Classic · Mini](https://www.bmwgroup-classic.com/en/models/mini-classics.html) | 四輪靠近車角，車身短懸、圓燈組、收窄的雙色車頂和細亮邊。 |
+| [Piaggio Group · 1946 年的速克達](https://www.piaggiogroup.com/en/group/history) | 跨坐空間敞開，弧形腿盾與後輪兩側鼓起的外殼相連，前輪採單邊支撐。 |
+| [TLD · JET-16](https://www.tld-group.com/products/baggage-tractors/jet-16/) | 低車鼻、對比色散熱格、開放式高駕駛位及車尾配重。 |
+
+島內的車殼輪廓、分色、輪距與燈組按四個既有碰撞範圍重畫。未使用廠徽、型號或量產車素材。行李拖斗為配合既有牽引點設計的載物平台，沿用原有掛接操作。

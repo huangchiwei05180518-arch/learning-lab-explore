@@ -417,6 +417,34 @@ export async function parts(mode){
       ground:[[-12.81,14.51,79.35],[-27.945,1.874,69.804],51]
     };
   }
+  if(mode==='fleet'){
+    const {parkedCar,scooter,tug,trolley}=await import('./city/architecture/ground-service.js');
+    const {vehicles}=await import('./city/airport-landside.js?v=city-airport-landside-1');
+    const {walks,duty:markers}=await import('./city/architecture/terminal.js');
+    const group=[parkedCar(),scooter(),tug(),trolley()];
+    list.push(...group.map(t=>t.root));
+    site={id:'aviation-terminal',vehicles};route=walks;duty=markers;
+    options.collision='city/airport-landside.js';
+    options.anchors=group.map(r=>[r.root.name,r.root.children.filter(m=>m.name&&m.name!=='contact').map(m=>[m.name,m.position.toArray()])]);
+    cams={
+      front:[[-42.332,1.948,54.146],[-39.311,.882,58.189],36],
+      rear:[[-35.827,1.913,62.906],[-39.321,.774,58.96],31],
+      car:[[-34.712,1.346,58.016],[-39.344,.773,58.651],35],
+      hood:[[-39.777,1.317,54.264],[-39.321,.816,56.986],39],
+      windscreen:[[-37.289,1.629,56.042],[-39.254,1.234,58.072],34],
+      kerb:[[-45.339,2.77,55.213],[-40.131,.784,58.57],38],
+      scooter:[[-44.094,1.317,57.578],[-41.379,.734,58.883],36],
+      profile:[[-44.299,.966,59.217],[-41.34,.716,58.903],34],
+      shield:[[-42.216,1.027,56.363],[-41.365,.842,58.592],33],
+      tug:[[-27.309,2.076,67.474],[-30.543,.914,64.18],35],
+      roof:[[-30.71,6.234,65.511],[-30.764,.413,64.18],38],
+      cart:[[-31.367,1.354,69.136],[-30.816,.931,64.143],37],
+      trailer:[[-33.943,1.484,65.981],[-31.854,.536,64.213],42],
+      lock:[[-31.55,.626,65.341],[-31.531,.339,64.184],32],
+      cab:[[-28.969,1.551,66.124],[-30.281,1.146,64.219],42],
+      service:[[-33.822,1.979,60.945],[-30.739,.975,64.192],39]
+    };
+  }
   if(!cams)throw Error('Unknown comparison '+mode);
   const model=batchMeshes(list);
   if(owner){
@@ -438,7 +466,7 @@ export async function shoot(mode){
   const scene=new T.Scene();
   scene.background=new T.Color(0xd4e8e7);
   const carpet=new T.Mesh(new T.PlaneGeometry(500,500),new T.MeshBasicMaterial({color:0xeed9b8}));
-  carpet.rotation.x=-Math.PI*.5;carpet.position.y=-.017;
+  carpet.rotation.x=-Math.PI*.5;carpet.position.y=mode==='fleet'?.049:-.017;
   scene.add(carpet,model,new T.HemisphereLight(0xfff8de,0xecd7ae,2.11));
   const key=new T.DirectionalLight(0xfff6e5,1.76);
   key.position.set(-8,18,-10);scene.add(key);
