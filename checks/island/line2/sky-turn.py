@@ -101,6 +101,9 @@ def check(v):
         if i==2:
             aim('south-west',sx,sz,.416)
             aim('zenith',0,0,1.062)
+            # On a 320 px screen, a combined downwards and left drag
+            # starts over the minimap. Level first on the bare canvas.
+            if v.w==320:look(p,0,.412)
             aim('clock-back',*data['posts'][0],.412)
         if i==3:
             aim('north-west',sx,sz,.369)
