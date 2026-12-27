@@ -3,10 +3,15 @@ import {turnout,reception,cleanup,refill,alarms,rescue} from './fixtures.js';
 // The three vehicles face +Z. Door jambs, step heights and wheel paths share
 // these dimensions in rendering, route previews and pedestrian collision.
 import {fire,placedPoint,street} from './sites.js';
+import {drillHeight,drillWalk,underHall} from './drill-plan.js';
+import {trainingDesk} from './fire-collection.js';
 import {contains} from './mall-plan.js';
 
 export const fireSite=fire.footprint;
-export const fireStreet=(x,z)=>fire.within(x,z,fire.approach);
+// A pedestrian below the bridge still belongs to the public footpath.
+// Only the upper floor participates in the firehouse tour and sign layer.
+export const onDrillDeck=(x,z,y)=>y===drillHeight&&!!fire.upperZones?.some(area=>fire.within(x,z,area));
+export const fireStreet=(x,z,y)=>fire.within(x,z,fire.approach)||onDrillDeck(x,z,y);
 export const units=[
   {id:'water',name:'水箱車',role:'供水滅火',x:-26.359,z:34.155,scale:.915,door:[-27.59,-25.055]},
   {id:'medical',name:'救護車',role:'緊急救護',x:-29.327,z:34.225,scale:.863,door:[-30.74,-27.92]},
@@ -29,8 +34,10 @@ export const fireWalls=[
   [-27.92,-27.59,37.46,37.7],[-25.055,-24.89,37.46,37.7],[-23.11,-20.3,37.46,37.7]
 ];
 export const hoseTower=[-31.803,-30.152,30.984,31.495];
+const deskX=fire.origin[0]+trainingDesk.x,deskZ=fire.origin[1]+trainingDesk.z;
+const halfDesk=trainingDesk.width/2+.005,halfTop=trainingDesk.depth/2+.017;
 export const garageObstacles=[cleanup,refill,alarms,hoseTower,rescue,
-  [-24.075,-21.25,32.58,33.324], // original orange teaching models
+  [deskX-halfDesk,deskX+halfDesk,deskZ-halfTop-.008,deskZ+halfTop-.008],
   [-24.238,-22.628,31.588,32.037], // bench
   reception,turnout
 ];
@@ -45,17 +52,19 @@ export const upperFixtures=[
   ...[32.615,34.711,36.68].map(z=>[-29.762,-27.799,z-.449,z+.449]),hoseTower
 ];
 
-export const trainingStair={top:-33.032,bottom:-28.132,n:29.486,s:30.886,steps:21,level:3.78};
+export const trainingStair={top:-33.032,bottom:-28.132,n:29.486,s:30.886,steps:21,level:drillHeight};
 const {top,bottom,n,s,steps,level}=trainingStair;
 const rise=level/steps,run=(bottom-top)/steps;
 const stair=(x,z)=>x>top&&x<=bottom&&z>n+.097&&z<s-.097
   ? Math.min(steps,Math.floor((bottom-x)/run)+1)*rise:null;
 const slab=[-34.36,-27.59,29.16,37.7];
-export const floorAbove=(x,z)=>contains(x,z,slab)
+export const floorAbove=(x,z)=>drillWalk(fire.gallery,x,z)||contains(x,z,slab)
   &&!contains(x,z,[top+.003,bottom+.12,n-.053,s+.118])
   &&![...upperWalls,...upperFixtures].some(rect=>contains(x,z,rect,.114));
 
 export function fireAdvance(x,z,y,tx,tz){
+  if(y===level&&(underHall(fire.gallery,x,z)||underHall(fire.gallery,tx,tz)))
+    return floorAbove(tx,tz)?level:null;
   if(!contains(x,z,fireSite,.33)&&!contains(tx,tz,fireSite,.33))return;
   const a=stair(x,z),b=stair(tx,tz);
   if(b!==null){
@@ -73,6 +82,7 @@ export function fireAdvance(x,z,y,tx,tz){
   return 0;
 }
 export function fireLevelAt(x,z,y){
+  if(y===level&&drillWalk(fire.gallery,x,z))return z>-fire.gallery.front?'訓練塔連橋':fire.gallery.flags;
   if(!contains(x,z,fireSite))return '';
   if(stair(x,z)!==null&&y>0)return '訓練塔樓梯';
   if(y>0)return z<32?'訓練塔':x< -31?'備勤室':'寢室';

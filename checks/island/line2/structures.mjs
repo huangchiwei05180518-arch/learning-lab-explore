@@ -106,6 +106,89 @@ export async function parts(mode){
     };
     if(!site.extension)for(const key of ['exit','turn','entrance','side','end','back'])delete cams[key];
   }
+  if(mode==='fire'||mode==='apron'){
+    owner=mode;
+    site=(await import('./city/architecture/sites.js')).fire;
+    const wing=await import('./city/architecture/firehouse.js');
+    const plan=await import('./city/architecture/fire-plan.js');
+    for(const _ of wing.firehouse(list)){}
+    route=(await import('./city/architecture/visits.js')).walks.filter(t=>t.id==='fire-station');
+    duty=plan.turnoutSequence;options.units=plan.units;options.ports=plan.pumpPorts;
+    options.collision='city/architecture/fire-plan.js';
+    decorate=model=>model.traverse(m=>{
+      if(m.userData.motion==='shutter')m.visible=plan.rollDoors.get(m.userData.bay)<.999;
+    });
+    cams={
+      front:[[-27.481,6.871,56.518],[-27.177,6.092,35.617],51],
+      west:[[-48.163,7.128,44.13],[-28.096,6.442,34.171],57],
+      east:[[-6.087,8.571,45.536],[-27.471,6.661,33.871],49],
+      rear:[[-31.765,6.893,11.956],[-27.641,6.14,32.351],58],
+      roof:[[-29.559,30.983,37.381],[-27.425,1.634,33.675],44],
+      porch:[[-27.448,1.76,44.551],[-27.274,4.073,37.657],62],
+      door:[[-24,1.76,40.983],[-24,2.367,37.673],73],
+      line:[[-30.683,2.688,44.621],[-29.482,1.476,37.811],57,false],
+      tracks:[[-24.082,7.674,44.785],[-28.125,.433,36.963],56,false],
+      doors:[[-32.511,1.71,41.079],[-28.311,2.597,37.345],62,false],
+      engine:[[-26.442,1.537,39.244],[-26.355,1.297,35.351],55,false],
+      ambulance:[[-28.591,1.367,39.447],[-29.297,1.291,35.778],56,false],
+      ladder:[[-33.606,1.41,39.667],[-32.576,1.365,35.677],54,false],
+      pump:[[-24.372,1.734,33.641],[-25.261,1.487,33.511],86],
+      tools:[[-30.958,1.76,32.629],[-31.746,1.539,34.328],84],
+      rearRig:[[-27.861,1.76,31.724],[-29.431,1.246,33.447],79],
+      window:[[-23.755,1.76,36.255],[-21.769,1.643,37.664],71],
+      upper:[[-33.482,5.535,30.303],[-32.612,5.28,33.136],82]
+    };
+    if(mode==='apron'){
+      const {fireEngine}=await import('./city/architecture/fire-engine.js');
+      const {street}=await import('./city/architecture/sites.js');
+      owner='fire';
+      cams={};options.poses={};
+      const rigs=plan.units.map(u=>fireEngine(u));
+      const deck=new T.Group();
+      const floor=([l,r,n,f],h,color)=>{
+        const mesh=new T.Mesh(new T.BoxGeometry(r-l,.12,f-n),new T.MeshBasicMaterial({color}));
+        mesh.position.set((l+r)/2,h-.06,(n+f)/2);
+        deck.add(mesh);
+      };
+      floor(street.road[0],.0545,0x666e71);
+      for(const side of street.sidewalks.slice(0,2))floor(side,.0875,0xbcb4a1);
+      floor(site.apron,.098,0x6b6c69);
+      for(const [i,u] of plan.units.entries()){
+        const d=u.id==='ladder'?-1:1;
+        for(const [stage,t] of [['threshold',-.312],['corner',.562],['profile',1.134],['shape',1.134]]){
+          const key=u.id+'-'+stage,side=stage==='shape',start=t<0;
+          const at=plan.pullOut(u,t,d);
+          options.poses[key]={i,t,d,...at};
+          cams[key]=[[at.x+d*(start?2.448:side?-.98:3.711),start?2.31:side?1.711:3.459,at.z+(side?5.674:4.743)],
+            [at.x,1.261,at.z],side?36:41,side];
+        }
+      }
+      const mark=decorate;
+      decorate=model=>{
+        mark(model);
+        model.add(deck);
+        for(const [i,u] of plan.units.entries()){
+          const original=model.getObjectByName(u.id);
+          if(!original)throw Error(u.id);
+          original.parent.remove(original);
+          const {root}=rigs[i];
+          root.traverse(m=>{if(m.userData.streetSign)m.layers.set(1);});
+          model.add(root);
+        }
+        model.userData.viewPose=name=>{
+          const {i,t,d}=options.poses[name];
+          for(const [j,u] of plan.units.entries()){
+            const rig=rigs[j];
+            const drive=i===j;
+            const at=plan.pullOut(u,drive?t:-1,d);
+            rig.setPose({...at,y:drive&&t>0?.0545:.115});
+            rig.steering(drive&&t>0&&t<1?d*Math.atan(2.718*u.scale/3.33):0);
+            rig.lights(drive&&t<1);
+          }
+        };
+      };
+    }
+  }
   if(mode==='clinic'){
     owner=mode;
     site=(await import('./city/architecture/sites.js')).clinic;
@@ -184,6 +267,7 @@ export async function shoot(mode){
   renderer.setSize(1120,720);
   const camera=new T.PerspectiveCamera(40,1120/720,.031,450);
   window.drawFrame=name=>{
+    model.userData.viewPose?.(name);
     const [eye,look,fov,inside]=cams[name];
     camera.fov=fov;camera.position.set(...eye);camera.lookAt(...look);
     if(inside===true||(![false].includes(inside)&&!['front','west','east','rear','roof','porch','door'].includes(name)))camera.layers.disable(1);

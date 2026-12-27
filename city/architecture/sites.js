@@ -1,3 +1,4 @@
+import {drillPlan} from './drill-plan.js';
 import {cleanCaps} from './wafer-forms.js';
 import {waferEquipment,waferWorks} from './wafer-collection.js';
 import {slopeCaps} from './slope-forms.js';
@@ -49,12 +50,14 @@ export function defineSite({id,origin,position,heading=0,scale=1,parent,...plan}
     if(shifted)[x,z]=local(x,z);
     return x>=l-pad&&x<=r+pad&&z>=n-pad&&z<=f+pad;
   }
-  function distance({x,z,lift}){
+  function distance({x,z,lift,elevation}){
     if(shifted)[x,z]=local(x,z);
     // A long, narrow link between two buildings must not claim neighbouring
     // blocks inside its rectangular map bounds.
     const over=Math.max(0,(lift||0)-8);
-    if(plan.zones){
+    // Under an elevated link, load the street at ground level. The
+    // gallery still owns its floor, steps and the flight silhouette.
+    if(plan.zones&&!(plan.upperZones&&elevation===0)){
       let best=Infinity;
       for(const [l,r,n,f] of plan.zones){
         const a=Math.max(l-x,0,x-r),b=Math.max(n-z,0,z-f);
@@ -103,10 +106,11 @@ export function defineSite({id,origin,position,heading=0,scale=1,parent,...plan}
   }
   function roof(x,z){
     if(plan.trees){const top=treeAt(x,z,true);if(top)return Math.max(top,within(x,z,plan.eaves,.26)?plan.roof:0);}
-    if(!within(x,z,plan.eaves||plan.footprint,.26))
-      return plan.wingRoof?.find(bounds=>within(x,z,bounds))?.[4]??0;
+    // Where the bridge overlaps the old eave, clear the higher roof.
+    const wing=plan.wingRoof?.find(bounds=>within(x,z,bounds))?.[4]??0;
+    if(!within(x,z,plan.eaves||plan.footprint,.26))return wing;
     if(shifted)[x,z]=local(x,z);
-    return plan.roofs.find(([l,r,n,f])=>x>=l&&x<r&&z>=n&&z<f)?.[4]??plan.roof;
+    return Math.max(wing,plan.roofs.find(([l,r,n,f])=>x>=l&&x<r&&z>=n&&z<f)?.[4]??plan.roof);
   }
   return {id,parent,origin,position,heading,scale,shifted,...plan,world,local,locate,pose,bounds,
     within,distance,place,route,portals,treeAt,roofAt:roof};
@@ -146,6 +150,7 @@ const ladderRoofs=Array.from({length:5},(_,i)=>[
   Math.min(ladderTop[2],ladderFoot[2])-.7,Math.max(ladderTop[2],ladderFoot[2])+.7,
   ladderTop[1]+(ladderFoot[1]-ladderTop[1])*i/5+1.34]);
 export const fire=defineSite({
+  ...drillPlan(),
   id:'fire',parent:frontage,origin:[-24,34.5],position:[-24,34.5],heading:0,scale:1,
   footprint:[-34.36,-20.3,29.16,37.7],approach:[-34.36,-20.3,29.16,44.84],
   enclosure:[-34.115,-20.545,29.405,37.455],front:37.47,

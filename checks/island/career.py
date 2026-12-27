@@ -7,7 +7,7 @@ from pathlib import Path
 import shutil
 
 from browser import (TOURS, USE, GUIDE, act, check_arrival, choose, exercise, follow, new_page,
-                     plaza, pose, server, settle, sync_playwright, visible_controls)
+                     plaza, pose, server, settle, sync_playwright, tour_length, visible_controls)
 from campus import press, save, view, touch
 from crossings import INSTRUMENT, process_peak
 from moon_observation import SNAP
@@ -88,8 +88,10 @@ def play(p,dest,trace,role,short):
 
     def snap(tag,screen,words=(),count=0):
         settle(p)
+        # Chromium gives boxes to deferred content inside a closed details.
+        # Check every exposed action, then check the others when expanded.
         row=root.evaluate(SNAP.replace("k.startsWith('moon-')",f"k.startsWith('{block}-')")
-            .replace('.choice button,#guess,[data-do="full"],.feedback','main button,.feedback,.result h3'))
+            .replace('.choice button,#guess,[data-do="full"],.feedback','main button:not(details:not([open]) *),.feedback,.result h3'))
         row.update(tag=tag,screen=screen)
         trace['steps'].append(row)
         print(width,tag,row['page'],row['learned'],row['visible'],flush=True)
@@ -106,7 +108,13 @@ def play(p,dest,trace,role,short):
     if role=='intake':
         first=snap('start','call',['島上甲展館','0 / 4','尚未確認'])
         assert first['visible'] and '剩 5 點' not in first['text']
-        assert root.locator('[data-do=pick]:visible').count()==3
+        first_actions=root.locator('[data-do=pick]:visible')
+        assert first_actions.count()==3
+        assert first_actions.evaluate_all("""buttons=>buttons.every(b=>{
+          const r=b.getBoundingClientRect(),root=b.getRootNode();
+          return r.top>=root.querySelector('main').getBoundingClientRect().top-1
+            && b.contains(root.elementFromPoint(r.x+r.width/2,r.y+r.height/2));
+        })""")
         if not short:
             pick('help')
             trace['sources']=root.locator('main a').evaluate_all("rows=>rows.map(a=>a.href)")
@@ -298,6 +306,7 @@ def tour(browser,url,width,dest,source,mode,role):
         save(p,dest,'approach')
         measure('approach')
         _,count,devices=TOURS[place]
+        count=tour_length(place,count)
         end=count if mode=='full' else (index+3 if role=='intake' else index+2)
         for i in range(1,end+1):
             if i==1 and mode=='full' and touch(p):

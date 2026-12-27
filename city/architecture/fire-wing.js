@@ -1,4 +1,5 @@
 import {cleanup,refill,alarms,rescue} from './fixtures.js';
+import {fire} from './sites.js';
 import {engineRoof} from './street-forms.js';
 import {studio} from './studio.js';
 import {floor,rampSign} from './finishes.js';
@@ -30,8 +31,9 @@ function garage(s){
       box(metal,u.x+1.308*a,1.428,37.433,.035,2.701,.03);
     }
     for(let j=0;j<6;j++)box(0x8c999a,u.x,2.948,37.314-j*.156,2.613,.077,.142);
-    box(ink,u.x,2.776,37.599,1.466,.073,.122);
-    box(0xffecb1,u.x,2.735,37.632,1.343,.019,.049);
+    // Recess the light into the lintel, above the stowed rescue basket.
+    box(ink,u.x,2.836,37.599,1.466,.073,.122);
+    box(0xffecb1,u.x,2.795,37.632,1.343,.019,.049);
   }
   box(red,-31.024,3.244,37.603,6.693,.781,.319);
   box(pale,-31.018,3.693,37.619,6.791,.136,.389);
@@ -53,6 +55,10 @@ function garage(s){
     part({motion:'shutter',bay:u.id},()=>{
       for(let j=0;j<13;j++)box(j%2?red:0xb23534,x,.115+h*(j+.5)/13,37.55,w,h/13-.004,.071);
       box(iron,x,.154,37.55,w,.08,.123);
+      for(const a of [-1,1])for(const y of [.548,.793]){
+        // Both faces of the same reflective slat travel with the shutter.
+        box(paper,x+a*w*.231,y,37.55,w*.433,.077,.081,0,0,-a*.207);
+      }
     });
     if(u.id!=='water'){
       box(iron,x,2.849,37.593,w,.112,.209);
@@ -188,13 +194,26 @@ function training(s){
   });
   rampSign(s,'訓練塔 ↑',-30.589,2.794,29.466,2.026,0,'#94332d');
   rampSign(s,'水帶晾曬',-31.003,2.169,31.429,1.627);
-  rampSign(s,'備勤室  →',-33.347,5.91,29.48,1.621);
+  if(fire.gallery){
+    rampSign(s,'防災展廊',-fire.gallery.x,6.388,29.48,1.392);
+    rampSign(s,'備勤室  →',-31.785,5.91,29.48,1.621);
+  }else rampSign(s,'備勤室  →',-33.347,5.91,29.48,1.621);
 }
 function crew(s){
   const {box,sign,soft,tube}=s;
   const h=trainingStair.level;
+  const e=fire.gallery;
   for(const [i,b] of upperWalls.entries()){
-    if(i<4){
+    if(i===2&&e){
+      const [l,r,n,f]=b;
+      for(const [a,c] of [[l,-e.x-e.gap],[-e.x+e.gap,r]]){
+        wall(s,pale,[a,c,n,f],h,.99);
+        wall(s,iron,[a,c,n,f],h+.99,.091);
+        s.pane((a+c)*.5,h+1.705,(n+f)/2,c-a,1.335);
+      }
+      wall(s,brick,b,h+2.331,.761);
+      for(const a of [-1,1])box(iron,-e.x+a*(e.gap+.036),h+1.17,29.26,.075,2.34,.27);
+    }else if(i<4){
       wall(s,pale,b,h,.99);
       wall(s,brick,b,h+2.331,.761);
       wall(s,iron,b,h+.99,.091);
@@ -202,7 +221,7 @@ function crew(s){
   }
   for(let i=0;i<6;i++)for(const z of [29.266,37.592])box(iron,-34.139+i*1.269,h+1.704,z,.078,1.342,.185);
   for(const x of [-34.266,-27.694])for(let i=0;i<7;i++)box(iron,x,h+1.704,29.268+i*1.365,.149,1.342,.072);
-  for(const z of [29.256,37.618])s.pane(-30.975,h+1.705,z,6.397,1.335);
+  for(const z of e?[37.618]:[29.256,37.618])s.pane(-30.975,h+1.705,z,6.397,1.335);
   for(const x of [-34.275,-27.688])s.pane(x,h+1.705,33.434,8.139,1.342,half);
   for(let i=0;i<17;i++){
     const x=-34.118+i*.393;

@@ -103,14 +103,20 @@ function endWall(s,e,t,entrance){
   }
   if(entrance){
     box(t.dark,x,2.958,z,2*gate,.891,lip);
-    box(t.trim,x,e.title[1],e.title[2]+.087,1.742,.478,.157);
-    sign(e.flags,...galleryTitle(e),pi,t.ink);
+    if(e.bridgeBoard){
+      const [w,h]=e.bridgeBoard;
+      box(t.trim,x,e.title[1],e.title[2]+.053,w+.058,h+.064,.093);
+      sign(e.flags,...e.title,w,h,pi,t.ink);
+    }else{
+      box(t.trim,x,e.title[1],e.title[2]+.087,1.742,.478,.157);
+      sign(e.flags,...galleryTitle(e),pi,t.ink);
+      box(steel,x,2.552,z-.277,2.473,.092,.735);
+      box(light,x,2.493,z-.389,1.95,.03,.215);
+    }
     sign(e.exit||'回休息廊',x,2.763,z+.092,1.95,.384,0,t.ink);
-    box(steel,x,2.552,z-.277,2.473,.092,.735);
-    box(light,x,2.493,z-.389,1.95,.03,.215);
   }else{
     box(t.dark,x,2.819,z-.084,2.111,.459,.14);
-    sign('回正門  ↶',x,2.812,z-.171,1.983,.393,pi,t.ink);
+    sign(e.turnBack||'回正門  ↶',x,2.812,z-.171,1.983,.393,pi,t.ink);
   }
   box(t.wall,x,3.495,z,2*half,.412,lip);
   box(t.dark,x,3.648,z,2*half,.096,lip);
@@ -264,14 +270,16 @@ function orchard(s,e,t){
   }
 }
 export function* buildExhibitHall(list,e,t,render,approach,turn=0){
-  const s=studio(list,0,0,0,51);
+  const base=e.raised?e.height-.1155:0;
+  const s=studio(list,0,base,0,51);
   s.group(0,0,0,turn,()=>{
-    orchard(s,e,t);approach(s,e,t);
+    if(!e.raised)orchard(s,e,t);
+    approach(s,e,t);
     endWall(s,e,t,true);endWall(s,e,t,false);
   });
   s.finish();yield;
   for(const item of e.items){
-    const bay=studio(list,0,0,0,47);
+    const bay=studio(list,0,base,0,47);
     bay.group(0,0,0,turn,()=>{
       section(bay,e,t,item);cabinet(bay,e,t,item,render);
     });

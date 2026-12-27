@@ -5,6 +5,7 @@ import {fire,mall as arcade,busLine,stationSite,shopTransfer,metroLine,school,li
 import {contains} from './mall-plan.js';
 import {campGuide,campRooms} from '../camp-exhibition.js?v=city-camp-indoors-1';
 import {arrivalNote,controlLabel} from './guide-notes.js';
+import {drillRoute} from './drill-plan.js';
 import {fireAdvance} from './fire-plan.js';
 import {metroAdvance} from './metro-plan.js';
 import {pierElevation} from '../passenger-pier.js?v=city-passenger-service-1';
@@ -165,7 +166,7 @@ export const walks=[
     via:east,
     stops:[['靠近咖啡機',...cafe.views[1]],['沿走廊看電影',-1.369,30.166,2.697,.088]]
   }
-].map(w=>(w.id==='fire-station'?fire:arcade).route(w));
+].map(w=>w.id==='fire-station'?drillRoute(fire,w):arcade.route(w));
 if(campRooms.length)walks.push(campGuide(campRooms));
 // The station entrance offers a direct transfer, independent of the hall tour.
 const stationCurb=busLine.pose(busLine.entrances['shuttle-old']);
@@ -320,7 +321,7 @@ function corridorView(place,route,goal,d,dx,dz){
 
 export const guideSpeed=2.72;
 export function createVisit(place,button,advance,local){
-  let walk,step=0,route=null,blocked=false,lesson=null,arrival=null;
+  let walk,step=0,route=null,blocked=false,lesson=null,arrival=null,guided=false;
   let progress,total,travelled;
   // A new gallery bay should inherit the turn and frame limits of its
   // building without registering every collection route a second time.
@@ -355,13 +356,13 @@ export function createVisit(place,button,advance,local){
   function sync(enabled=true){
     const next=enabled&&place.mode==='walk'&&!place.flying?route?walk:(local?.(place)||(!place.room&&walks.find(w=>w.near(place)))):null;
     if(walk!==next){
-      walk=next;route=null;lesson=null;step=0;blocked=false;
+      walk=next;route=null;lesson=null;step=0;blocked=false;guided=false;
       if(walk?.id==='cinema'&&place.elevation===2.55){
         const [x]=arcade.local(place.x,place.z);
         if(x> -2.94)step=4;
       }
     }
-    if(walk?.freeStep&&!route&&!blocked)step=walk.freeStep(place,step);
+    if(walk?.freeStep&&!route&&!blocked)step=walk.freeStep(place,step,guided);
     if(!button)return;
     button.hidden=!walk;
     if(!walk)return;
@@ -380,6 +381,7 @@ export function createVisit(place,button,advance,local){
     blocked=!nodes.length;
     route=blocked?null:nodes;
     if(route){
+      guided=true;
       const first=[place.x,place.z];
       total=route.reduce((sum,node,i)=>sum+length(i?route[i-1]:first,node),0);
       travelled=0;

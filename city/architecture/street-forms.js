@@ -4,7 +4,8 @@ import {northPassages,streetWings,rearWallRuns,rear,joint,campusPaving} from './
 // without sign textures. Exterior daylight is baked by the shared studio.
 import {civic,fire,mall,civicLight,fireLight} from './sites.js';
 import {shell} from './shell.js';
-import {units} from './fire-plan.js';
+import {drillOutline} from './drill-forms.js';
+import {units,pullOut} from './fire-plan.js';
 import {servicePost,postX} from './civic-plan.js';
 import {mallRooms} from '../mall-layout.js';
 
@@ -336,6 +337,61 @@ function turnoutApron(s,detail){
   }
 }
 
+
+// Three chalk paths are samples of the rear axle on its way to the avenue.
+// Shorten them before they meet the divider. The vehicles can turn either
+// way. This is one example per bay, not a new drive or traffic controller.
+function turnLine(s,u){
+  const d=u.id==='ladder'?-1:1;
+  function point(t){
+    const {x,z,yaw}=pullOut(u,t,d);
+    const rear=1.39*u.scale;
+    return [x-rear*Math.sin(yaw),.068,z-rear*Math.cos(yaw)];
+  }
+  const color=0xffd479;
+  for(let i=0;i<10;i++){
+    const t=.32+.043*i;
+    beam(s,color,point(t),point(t+.044),.081,.008);
+  }
+  const [x,y,z]=point(.75);
+  for(const a of [-1,1]){
+    const b=d*.75*half+a*.594;
+    beam(s,color,[x,y+.004,z],[x-.387*Math.sin(b),y+.004,z-.387*Math.cos(b)],.097,.009);
+  }
+}
+
+// A folded concrete wall opens out above the western jamb. The base stays
+// within the solid pier. The high end folds back over the crew window.
+function foldedWing(s,detail){
+  const edge=[-34.598,4.818,39.441];
+  // The first 2.9 m are flush with the pier. No sloping soffit in the
+  // pedestrian head space or the raised ladder's departure envelope.
+  fin(s,[[-34.356,2.934,37.694],[-34.166,2.934,37.694],[-34.18,4.775,39.411],edge],
+    0,-.376,concrete,0xb5a691);
+  fin(s,[edge,[-33.241,4.712,39.276],[-34.033,7.428,37.942],[-34.517,7.535,37.97]],
+    0,-.476,concrete,0x9c8e7e);
+  // The point over the vehicle doors narrows toward the pedestrian entrance.
+  const tip=[-25.062,4.142,38.277],back=[-34.414,5.086,37.467];
+  plate(s,[[-34.641,4.939,39.49],tip,[-25.092,4.232,37.492],back],
+    .128,0xe7ddd1,cream,0x998573);
+  beam(s,carbon,[-34.509,4.715,39.469],[-25.072,3.967,38.241],.079,.072);
+  beam(s,brake,[-33.258,4.753,39.311],[-34.026,7.448,37.979],.086,.108);
+  fin(s,[[-34.556,6.711,38.037],[-27.475,6.413,37.926],[-27.389,6.663,37.967],
+    [-34.556,7.596,38.038]],0,-.582,cream,0xbca78f);
+  if(detail){
+    for(const t of [.212,.407,.618,.822]){
+      const a=[-34.641+9.579*t,4.952-.797*t,39.49-1.213*t],
+        b=[-34.414+9.322*t,5.102-.854*t,37.467+.025*t];
+      beam(s,0x9c9489,a,b,.035,.025);
+    }
+    for(let i=0;i<3;i++){
+      const x=-33.707+i*.345;
+      beam(s,signal,[x,6.842,38.071],[x-.137,7.267,38.062],.133,.053);
+    }
+    for(const u of units)turnLine(s,u);
+  }
+}
+
 export function engineRoof(s,detail){
   engineBack(s,detail);
   drillTower(s,detail);
@@ -343,6 +399,7 @@ export function engineRoof(s,detail){
   watchRoof(s,detail);
   publicBlade(s,detail);
   turnoutApron(s,detail);
+  foldedWing(s,detail);
   if(!detail){
     s.box(slate,-23.895,3.814,34.311,7.422,.181,6.671);
     for(let i=0;i<5;i++)s.box(iron,-25.738,4.001,32.7+i*.86,2.519,.064,.809,.19);
@@ -352,43 +409,42 @@ export function engineRoof(s,detail){
 // Folded garage doors are recessed. Through the openings the lower LOD
 // keeps each vehicle's proportions, role colours, screen and light bar.
 function cab(s,unit){
-  const {box}=s;
-  const {x,id,z}=unit,medical=id==='medical',ladder=id==='ladder';
-  const body=medical?cream:red;
-  box(0x232e35,x,.442,z,1.819,.565,4.563);
-  box(body,x,1.18,z,1.87,1.58,4.53);
-  box(medical?0x27877d:0xe4c8aa,x,.948,z+2.277,1.896,.165,.124);
-  box(iron,x,1.465,z+2.269,1.698,.662,.063,-.087);
-  for(const d of [-1,1]){
-    box(0x395b69,x+d*.399,1.45,z+2.323,.755,.539,.027,-.087);
-    box(aluminium,x+d*.587,2.042,z+1.952,.59,.142,.25);
-    box(medical?0xd84b26:brake,x+d*.587,2.054,z+2.087,.501,.136,.056);
-    box(carbon,x+d*.921,1.537,z+2.012,.148,.312,.142);
-    box(amber,x+d*.727,.607,z+2.349,.312,.069,.037);
-  }
-  box(iron,x,.684,z+2.319,.874,.34,.074);
-  for(const a of [-1,1]){
-    box(0x202d35,x+a*.893,.537,z+1.446,.247,.97,.687);
-    box(medical?0x276374:cream,x+a*.947,1.055,z+.671,.054,.193,2.877);
-    box(pane,x+a*.928,1.422,z+1.688,.067,.62,.834);
-    box(white,x+a*.696,.797,z+2.315,.298,.201,.066);
-    box(medical?0x21b7cf:0xff461c,x+a*.522,2.018,z+1.81,.483,.136,.296);
-  }
-  box(0xa7b4b4,x,.454,z+2.326,1.94,.145,.151);
-  box(iron,x,1.43,z+2.342,.066,.654,.035);
-  if(medical){
-    box(0x28827a,x,1.942,z+2.295,.444,.106,.055);
-    box(0x28827a,x,1.912,z+2.309,.13,.282,.035);
-  }else{
-    for(const h of [.627,.764])box(0x8d9b9e,x,h,z+2.369,.738,.036,.026);
-  }
-  if(ladder){
-    for(const a of [-1,1])box(sand,x+a*.343,2.322,z,.097,.196,4.832);
-    for(let i=-3;i<=3;i++)box(0xf9bc68,x,2.363,z+i*.67,.734,.078,.095);
-    box(amber,x,2.218,z+2.161,1.105,.094,.465);
-    for(const u of [-.518,.518])box(amber,x+u,2.361,z+2.209,.066,.411,.386);
-    box(amber,x,2.483,z+2.386,1.064,.071,.06);
-  }
+  const {box}=s,medical=unit.id==='medical',ladder=unit.id==='ladder';
+  // The proxy uses the same axle positions, height and scale as the rig.
+  s.group(unit.x,.115,unit.z,0,()=>{
+    const k=medical?0x0a826e:cream;
+    box(carbon,0,.428,0,1.689,.432,4.285);
+    box(medical?cream:red,0,medical?1.351:1.21,-.861,medical?1.969:1.894,
+      medical?1.906:1.599,2.703);
+    box(medical?cream:red,0,.826,1.334,1.858,.793,1.819);
+    box(k,0,1.106,2.244,1.715,.126,.077);
+    box(iron,0,1.541,medical?1.636:2.135,1.669,.658,.092,medical?-.34:0);
+    box(medical?cream:k,0,1.946,medical?1:1.346,1.866,.147,medical?1.111:1.723);
+    box(medical?teal:aluminium,0,.401,2.229,1.882,.213,.261);
+    box(carbon,0,.769,2.258,.966,.487,.084);
+    if(medical)box(k,0,1.164,1.956,1.459,.091,.725,.088);
+    else if(!ladder)for(let i=-3;i<=3;i++)box(aluminium,i*.117,.762,2.309,.058,.384,.031);
+    else for(const y of [.691,.842])box(slate,0,y,2.314,.866,.053,.035);
+    for(const d of [-1,1]){
+      box(pane,d*.399,1.534,medical?1.702:2.197,.733,.539,.036,medical?-.34:0);
+      box(medical&&d<0?teal:brake,d*.552,2.103,medical?1.203:1.86,.589,.156,.287);
+      if(medical)box(d<0?teal:orange,d*.658,2.164,.532,.46,.201,.089);
+      box(carbon,d*1.022,1.508,medical?1.534:2.068,.162,.281,.144);
+      box(white,d*.713,.81,2.254,.317,.183,.066);
+      box(carbon,d*.883,.341,1.328,.246,.662,.659);
+      box(k,d*.952,1.11,1.337,.047,.162,1.527);
+      box(pane,d*.859,1.477,medical?1.039:1.328,.063,.586,medical?.868:1.331);
+    }
+    if(ladder){
+      for(const d of [-1,1]){
+        box(aluminium,d*.384,2.311,-.059,.096,.119,4.661);
+        box(brake,d*.384,2.579,-.059,.078,.096,4.661);
+        box(cream,d*.573,2.48,2.062,.054,.507,.433);
+      }
+      box(signal,0,2.353,2.101,1.225,.195,.465);
+      box(cream,0,2.701,2.316,1.171,.052,.052);
+    }
+  },unit.scale);
 }
 
 export const fireSilhouette=profile(s=>{
@@ -415,7 +471,12 @@ export const fireSilhouette=profile(s=>{
   box(iron,-24,2.584,38.019,2.342,.112,.903);
   box(sand,-31,4.182,33.443,6.758,1.262,8.533);
   box(iron,-30.997,4.814,33.375,6.313,.17,8.059);
-  for(const z of [29.256,37.587])s.pane(-31,5.548,z,6.584,1.463);
+  s.pane(-31,5.548,37.587,6.584,1.463);
+  if(fire.gallery){
+    const {x,gap}=fire.gallery;
+    for(const [a,b] of [[-34.292,-x-gap],[-x+gap,-27.708]])
+      s.pane((a+b)/2,5.548,29.256,b-a,1.463);
+  }else s.pane(-31,5.548,29.256,6.584,1.463);
   box(0x845e49,-31,5.548,34.449,.148,1.463,5.512);
   box(0x526672,-31,5.219,33.668,4.437,.773,.849);
   box(0x839798,-30.974,4.917,37.587,6.622,.122,.186);
@@ -439,6 +500,7 @@ export const fireSilhouette=profile(s=>{
   box(pane,watchX,6.65,watchZ,1.619,.902,1.619);
   box(cream,watchX,7.19,watchZ,2.066,.21,2.066);
   engineRoof(s,false);
+  drillOutline(s,fire.gallery);
 });
 
 // The mast stands over the west bearing next to the service court. Its lantern

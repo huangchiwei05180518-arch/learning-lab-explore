@@ -20,6 +20,7 @@ import {pierPlane} from '../passenger-pier.js?v=city-passenger-service-1';
 import {platforms} from './metro-plan.js';
 import {railFrame} from '../station-line.js';
 import {terminalProfile} from './terminal-forms.js';
+import {onDrillDeck} from './fire-plan.js';
 import {addWaymarks,signLayer} from './waymarks.js';
 import {besideBus,stops,canopies} from './shuttle-plan.js';
 import {buildForecourtRest} from '../forecourt-rest.js?v=city-forecourt-rest-1';
@@ -503,7 +504,8 @@ export function createBlocks({scene,software,equipment,refresh,measure=()=>0,con
       if(visible&&rec.lod==='near'){
         const {x,z}=block.site?.locate(place)??place;
         const openHall=block.site===fire||block.site===civic||block.site===mall;
-        const outsideHall=openHall&&(place.flying||!block.site.within(place.x,place.z,block.site.enclosure));
+        const upstairs=block.site===fire&&onDrillDeck(place.x,place.z,place.elevation);
+        const outsideHall=openHall&&(place.flying||(!upstairs&&!block.site.within(place.x,place.z,block.site.enclosure)));
         const room=block.id==='mall'&&!place.flying&&place.elevation===0&&z>32.73&&z<36.99
           ?mallRooms.find(r=>x>=r.left&&x<=r.right):null;
         for(const mesh of rec.model.children){
