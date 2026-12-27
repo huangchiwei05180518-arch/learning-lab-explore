@@ -288,3 +288,12 @@
 | [Airbus · A350 Family](https://www.airbus.com/en/products-services/commercial-aircraft/passenger-aircraft/a350-family) | 長後掠翼與上彎翼尖、分片操縱面、包覆式深色風擋、雙側翼下發動機和寬敞明亮的艙頂。 |
 
 重畫為知識島嶼民航機。機翼由根到尖改變弦長、厚度和高度，固定在展示角度。機身比例、日輪尾塗裝與輪組為島內設計。可走客艙單獨放大成單走道教學剖面，沿用原座位、行李操作和兩端出口。兩側舷窗從內襯貫通外殼，可直接看到島上航站與綠籬。
+
+## 39c　飛行展廊 · aviation-terminal
+
+| 來源 | 島內借用的特徵 |
+|---|---|
+| 美國 [SFO Museum · Aviation Museum & Library](https://www.sfomuseum.org/aviation-museum-library) | 在旅客通行的航廈內看航空藏品，入口直接銜接公共區。島上將展廊放在行李提領區的後側，能從短途參觀接回原航站動線。 |
+| [NASA Glenn · Wing Geometry](https://www1.grc.nasa.gov/beginners-guide-to-aeronautics/wing-geometry/) 和 [Turbofan Engine](https://www.grc.nasa.gov/www/k-12/airplane/aturbf.html) | 翼肋的圓前緣與薄後緣、風扇與核心機體外側的氣流通道，分別用切面和開殼模型呈現。 |
+
+位置、尺寸、展示比例與部件配色為島上示意。加展測試的風向袋只放在獨立驗證目錄。參觀區不使用上述機構的名稱或標誌。[展件維護與驗證](air-garden.md)。

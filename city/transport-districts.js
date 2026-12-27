@@ -32,7 +32,7 @@ export const transportLinks = [
 ];
 export const transportSolids = [
   ...airportWalls.map((wall,i)=>({district:'aviation-terminal',
-    type:'terminal-'+['front-west','front-east','side-west','side-east','rear'][i],bounds:airfield.bounds(wall)})),
+    type:'terminal-'+(['front-west','front-east','side-west','side-east','rear'][i]||'gallery-'+i),bounds:airfield.bounds(wall)})),
   ...Object.entries(vehicles).map(([id,vehicle])=>({district:'aviation-terminal',
     type:id==='scooter'?'motorcycle':id,bounds:airfield.bounds(bodyRect(vehicle))})),
   ...[-2.278,2.278].flatMap(x=>[10.65,13.3].map(z=>({

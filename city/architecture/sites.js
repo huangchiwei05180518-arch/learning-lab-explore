@@ -1,3 +1,4 @@
+import {aviationPlan,apronBounds,reclaimWall} from './air-plan.js';
 import {drillPlan} from './drill-plan.js';
 import {clinicPlan,gardenPaths} from './health-plan.js';
 import {cleanCaps} from './wafer-forms.js';
@@ -220,15 +221,17 @@ export const marketSite=defineSite({
   stalls:[[11.58,12.101,32.887,34.953],[13.566,14.15,32.909,34.915]]
 });
 // The two ends of the public transport walk use their own plan origins.
+const terminalPlan=aviationPlan();
 export const airfield=defineSite({
   id:'air',origin:[-31,65],position:[-31,65],heading:0,scale:1,
-  footprint:[-43.18,-18.62,55.5,76.28],approach:[-43.18,-18.62,54.27,76.28],
+  ...terminalPlan,footprint:apronBounds,approach:[-43.18,-18.62,54.27,76.28],
   entrances:{'aviation-terminal':[-31,55.524,2.901,.207]},
   views:{waiting:[-31.031,57.87,Math.PI+.138,.029],window:[-34.201,66.221,-1.913,.032]},
   terminal:[-42.10,-32.85,62.90,76.008],front:63.2,door:[-38.29,-36.61],
-  envelope:[-41.47,-33.42,63.37,75.589],
+  envelope:[-41.47,-33.42,63.37,reclaimWall],
   roof:0,roofs:[[-42.89,-32.12,61.68,70.65,8.104],[-27.544,-22.051,56.82,63.48,4.08],
-    [-29.95,-18.93,64.42,76,4.34],[-42.592,-32.347,69.311,76.198,4.566],[-42.11,-38.15,56.52,60.86,2.12]]
+    [-29.95,-18.93,64.42,76,4.34],[-42.592,-32.347,69.311,76.198,4.566],[-42.11,-38.15,56.52,60.86,2.12],
+    ...(terminalPlan.wingRoof||[])]
 });
 export const harbour=defineSite({
   id:'port',origin:[95.7,60.3],position:[95.7,60.3],heading:0,scale:1,

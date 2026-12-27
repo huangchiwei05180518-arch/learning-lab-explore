@@ -40,6 +40,14 @@ export async function section(mode){
     plans.gallery=[ [24,2.119,-23.982],[0,2.119,-23.982],[0,1,0],15.357,5.153,[-1,0,0,0] ];
     plans.close=[ ...top(0,-24.198),7.491,14.353,[0,-1,0,2.193] ];
   }
+  if(mode==='air'){
+    const x=-39.602;
+    const overall=[...top(-37.614,77.226),13.74,23.563];
+    plans.floor=[...overall,[0,-1,0,1.793]];
+    plans.roof=overall;
+    plans.gallery=[[-68,2.111,81.437],[x,2.111,81.437],[0,1,0],14.711,5.55,[1,0,0,-x]];
+    plans.close=[...top(x,81.228),7.872,14.685,[0,-1,0,2.473]];
+  }
   if(!plans.floor)throw Error('No section for '+mode);
   const r=new T.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});
   window.drawSection=key=>{

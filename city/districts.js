@@ -88,7 +88,9 @@ export function districtAt(x,z,elevation=0) {
   const stairs=stairAt(x,z);if(stairs)return districtById.get(stairs.id);
   const station=metroStations.find(s=>Math.hypot(x-s.entry[0],z-s.entry[1])<2.5);
   if(station)return station;
-  if(airfield.within(x,z,airfield.approach))return districtById.get('aviation-terminal');
+  if(airfield.within(x,z,airfield.approach)||airfield.gallery&&
+    (airfield.within(x,z,airfield.gallery.link)||airfield.within(x,z,airfield.gallery.hall)))
+    return districtById.get('aviation-terminal');
   if(waferNearby(x,z))return waferHall;
   if(powerNearby(x,z))return powerHall;
   // The centre street entrance belongs to the mall. The public cinema
