@@ -301,7 +301,7 @@ export function pathTo(place,walk,stop,advance){
 // straight segments. At a bend look around it before reaching the corner.
 // In a narrow doorway let the view catch up before stepping into the room.
 const interiorTurns=new Set(['fire-station','police-station','shopping-centre','mall-balcony','cinema','clothing-shop','cafe',
-  'food-street','fashion-street','beauty','homeware','sports','museum','aviation-terminal','island-station',
+  'food-street','fashion-street','beauty','homeware','sports','museum','aviation-terminal','air-collection','island-station',
   'hospital','market','marketWalk','camp-tour',
   'school','library','school-footpath','library-footpath','metro-campus-footpath','sports-footpath','island-sports-footpath']);
 function corridorView(place,route,goal,d,dx,dz){

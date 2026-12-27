@@ -5,6 +5,15 @@ import {exhibitHall} from './teaching-wing.js';
 // passage and the gallery behind arrivals belong to the new route.
 export const apronBounds=[-43.18,-18.62,55.5,76.28];
 export const reclaimWall=75.589;
+export const apron={x:-26.227,z:69.263,width:14.332,length:13.879,sock:[-30.977,75.818]};
+export const airPoles=[[-34.097,56.186],[-32.744,60.75],[-32.106,69.904]];
+// Drop a separate flight shadow under each light arm and sign. Walking
+// still uses the posts alone. The lower windsock trails over the apron.
+const [sx,sz]=apron.sock;
+export const apronClearance=[
+  ...airPoles.map(([x,z],i)=>[x-[.18,1,.54][i],x+[.84,1,1.49][i],z-.25,z+.25,3.78]),
+  [sx-.24,sx+1.58,sz-.97,sz+.19,3.04]
+];
 export function aviationPlan(){
   const e=exhibitHall(airWorks,-39.602,76.314,1);
   if(!e)return {};

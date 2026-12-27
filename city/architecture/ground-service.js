@@ -83,7 +83,8 @@ function hatchback(s){
 
 export function parkedCar(){
   const rig=vehicleRig('display-car',1,vehicles.car,hatchback,
-    axles([-.798,.798],[-1.064,1.048],.283,.089),[.331,1.214,-.156],2.112);
+    // Allow the inner front tyre to clear the walking boundary at full lock.
+    axles([-.78,.78],[-1.064,1.048],.283,.089),[.331,1.214,-.156],2.112);
   rig.mount('driver-door',.847,.804,.259);
   rig.mount('rear-hatch',0,.917,-1.517);
   return rig;

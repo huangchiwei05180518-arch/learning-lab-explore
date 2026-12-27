@@ -18,7 +18,7 @@ if(deep||empty)registerHooks({load(url,context,next){
 }});
 const {airfield:s}=await import('../../city/architecture/sites.js');
 const {airWorks}=await import('../../city/architecture/air-collection.js');
-const {landsideIndoor,landsideDecision,airportWalls}=await import('../../city/airport-landside.js');
+const {landsideIndoor,landsideDecision,airportWalls,airPoles,apron}=await import('../../city/airport-landside.js');
 const {airPlan}=await import('../../city/architecture/air-zones.js');
 const {blocks}=await import('../../city/architecture/blocks.js');
 const {builder}=await import('../../city/district-world.js');
@@ -26,7 +26,7 @@ const {batchMeshes}=await import('../../city/world.js');
 const {canWalk}=await import('../../city/places.js');
 const {districtAt}=await import('../../city/districts.js');
 const {arrivalNote}=await import('../../city/architecture/guide-notes.js');
-const {pathTo,indoorFloor}=await import('../../city/architecture/visits.js');
+const {pathTo,indoorFloor,createVisit}=await import('../../city/architecture/visits.js');
 const {walkingHeight}=await import('../../city/terrain.js');
 assert.equal(intercepted,deep||empty?1:0);
 assert.equal(airPlan.byId.size,airPlan.mounted.length);
@@ -54,6 +54,21 @@ function hit(set,x,y,z,dx,dy,dz,range){
   ray.layers.enableAll();rays++;
   return ray.intersectObjects(set,false)[0]?.distance;
 }
+// Lamp heads, low placards and windsock overhang the path. Sample
+// actual upward rays at eye-height, as well as open sky beside them.
+for(const [i,[x,z]] of airPoles.entries()){
+  assert.ok(canWalk(x+.4,z)&&hit(solid,x+.4,1.76,z,0,1,0,2.1)>1.6);
+  assert.ok(s.roofAt(x+.4,z)>3.65);
+  assert.equal(s.roofAt(x+.4,z-.41),0);
+  if(i===1)for(const dx of [-.66,.66]){
+    assert.ok(canWalk(x+dx,z-.08)&&s.roofAt(x+dx,z-.08));
+    assert.equal(hit(solid,x+dx,1.76,z-.47,0,0,1,.83),undefined);
+  }
+}
+const [sx,sz]=apron.sock;
+assert.ok(canWalk(sx+.257,sz-.328)&&hit(solid,sx+.257,1.76,sz-.328,0,1,0,1.16)>.43);
+assert.ok(s.roofAt(sx+.257,sz-.328)>2.9);
+assert.equal(s.roofAt(sx-.47,sz-.328),0);
 assert.equal(course.stops.length,18);
 assert.ok(!s.shifted);
 const [u,v]=s.entrances['aviation-terminal'];
@@ -154,6 +169,40 @@ if(!airWorks.length){
   }
   assert.ok(course.near(at)&&!tour.near(at));
   assert.equal(course.freeStep(at,0),9);
+  // Free walking leaves the gallery before the final guided mark. Sample
+  // the centre and both edges while preserving a visit already in progress.
+  for(const u of [link[0]+.19,x,link[1]-.19])for(const v of [link[2]-.03,link[2]-.5]){
+    const p={x:u,z:v,mode:'walk',yaw:0,pitch:0,elevation:0};
+    assert.ok(canWalk(u,v)&&course.near(p)&&!tour.near(p));
+    assert.equal(course.freeStep(p,0),9);
+    assert.equal(course.freeStep(p,8),8);
+    const visit=createVisit(p,null,advance,()=>course);
+    visit.sync();visit.start();
+    assert.ok(visit.moving&&visit.corridor&&visit.progress.label===course.stops[9][0]);
+  }
+  assert.equal(course.freeStep({x:u,z:v},0),0);
+  // The new wing shares the terminal's gentle turns even without a separate room.
+  const p={x:x-.038,z:front+.489,mode:'walk',yaw:-Math.PI,pitch:.015,elevation:0};
+  const visit=createVisit(p,null,advance,t=>terminal.walks.find(w=>w.near(t)));
+  visit.sync();
+  let count=0,gap=0,turn=0;
+  for(const stop of tour.stops){
+    visit.start();
+    assert.ok(visit.moving&&visit.corridor,stop[0]);
+    while(visit.moving){
+      const last={...p};
+      assert.ok(++count<1800,stop[0]);
+      for(let dt=.16;dt>.0001&&visit.moving;dt-=.024)visit.update(Math.min(dt,.024));
+      const yaw=p.yaw-last.yaw;
+      gap=Math.max(gap,Math.hypot(p.x-last.x,p.z-last.z));
+      turn=Math.max(turn,Math.hypot(Math.atan2(Math.sin(yaw),Math.cos(yaw)),p.pitch-last.pitch));
+      assert.ok(gap<=.56&&turn<.53,[stop[0],gap,turn]);
+    }
+    assert.ok(Math.hypot(p.x-stop[1],p.z-stop[2])<.001);
+  }
+  visit.start();
+  assert.equal(visit.progress.label,course.stops[9][0]);
+  console.log('Gallery at slow cadence',count,'frames',gap,'units',turn,'rad');
   console.log(JSON.stringify({count:items.length,length:back-front,back,bulbs,paths}));
 }
 console.log('PASS',rays,'rays',positions,'positions');

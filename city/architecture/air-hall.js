@@ -21,8 +21,8 @@ function approach({tube,box,soft,sign}){
     soft(ink,x+.428,3.6,z,.583,.088,.269,.044);
     box(white,x+.421,3.547,z,.48,.018,.219);
     if(index===1){
-      sign('←  展示客艙',x,2.309,z-.073,1.762,.349,pi,dark);
-      sign('航廈  →',x,1.876,z-.073,1.586,.346,pi,green);
+      sign('←  展示客艙',x,2.793,z-.073,1.762,.349,pi,dark);
+      sign('航廈  →',x,2.36,z-.073,1.586,.346,pi,green);
     }else if(index===2){
       sign('民航機展示',x+.472,2.69,z-.07,1.797,.336,pi,dark);
     }

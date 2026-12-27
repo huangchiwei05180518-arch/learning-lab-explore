@@ -111,5 +111,10 @@ export const walks=[site.route({
 if(site.gallery){
   const main=walks[0],exit=walks[1].stops.at(-1);
   const resume=main.stops.findIndex(s=>s[0]==='坐席旁看窗外');
-  main.freeStep=(p,i)=>!i&&Math.hypot(p.x-exit[1],p.z-exit[2])<.456?resume:i;
+  // Free walking hands back to the concourse as soon as the visitor
+  // clears the threshold, even when they keep to one side of the aisle.
+  const [left,right,threshold]=site.gallery.link;
+  const [,returnZ]=site.local(exit[1],exit[2]);
+  const landing=[left,right,returnZ-.456,threshold];
+  main.freeStep=(p,i)=>!i&&site.within(p.x,p.z,landing)?resume:i;
 }

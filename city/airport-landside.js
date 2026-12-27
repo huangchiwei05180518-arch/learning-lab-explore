@@ -1,7 +1,7 @@
 // Public display only. All dimensions are in the island's fictional airfield.
 import {airfield as site,parkedAt} from './architecture/sites.js';
 import {fixture} from './architecture/fixtures.js';
-import {aviationWing,aviationAccess} from './architecture/air-plan.js';
+import {aviationWing,aviationAccess,airPoles,apron} from './architecture/air-plan.js';
 import {airPlan,partitions,laneEdges,checkPlane} from './architecture/air-zones.js';
 
 const half=Math.PI/2;
@@ -47,8 +47,7 @@ export const vehicles={
   tug:{y:.053,x:-30.145,z:64.18,yaw:half,width:1.289,length:2.87},
   dolly:{y:.053,x:-32.134,z:64.18,yaw:half,width:1.045,length:1.386}
 };
-export const apron={x:-26.227,z:69.263,width:14.332,length:13.879,sock:[-30.977,75.818]};
-export const airPoles=[[-34.097,56.186],[-32.744,60.75],[-32.106,69.904]];
+export {airPoles,apron};
 export function landsideIndoor(x,z){
   if(site.within(x,z,site.envelope))return true;
   return !!e&&(site.within(x,z,e.link)||site.within(x,z,e.hall));

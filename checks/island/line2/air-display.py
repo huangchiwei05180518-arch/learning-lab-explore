@@ -33,6 +33,15 @@ def explore(v,row,monitor=None):
     start=walk(v,'z',e['front']+.658,margin=.204)
     assert start['z']>e['front']+.284
     capture(v,'entrance')
+    if v.w==390 and monitor:
+        # Walk back just over the threshold. Do not snap to the guided exit.
+        look(p,0,.025)
+        pos=walk(v,'z',row['wall']-.348,margin=.174)
+        assert row['wall']-.63<pos['z']<row['wall']
+        assert capture(v,'manual-return')['next']==row['stops'][9][0]
+        look(p,pi,.015)
+        walk(v,'z',e['front']+.658,margin=.204)
+        assert capture(v,'re-enter')['next']==row['passage'][0][0]
     stops=row['passage']
     assert len(stops)==len(e['items'])+2
     def goto(stop,tag):

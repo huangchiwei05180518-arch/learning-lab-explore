@@ -1,4 +1,4 @@
-import {aviationPlan,apronBounds,reclaimWall} from './air-plan.js';
+import {aviationPlan,apronBounds,apronClearance,reclaimWall} from './air-plan.js';
 import {drillPlan} from './drill-plan.js';
 import {cleanCaps} from './wafer-forms.js';
 import {waferEquipment,waferWorks} from './wafer-collection.js';
@@ -237,7 +237,7 @@ export const airfield=defineSite({
     [-42.80,-33.56,60.74,61.69,4.68],[-33.66,-31.84,61.64,63.41,5.45],
     // Include the swept tip and its walking clearance during the initial rise.
     [-30.69,-18.93,64.42,76,4.34],[-42.592,-32.347,69.311,76.198,4.566],[-42.11,-38.15,56.52,60.86,2.12],
-    ...(terminalPlan.wingRoof||[])]
+    ...apronClearance,...(terminalPlan.wingRoof||[])]
 });
 export const harbour=defineSite({
   id:'port',origin:[95.7,60.3],position:[95.7,60.3],heading:0,scale:1,

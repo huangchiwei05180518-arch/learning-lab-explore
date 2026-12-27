@@ -55,6 +55,25 @@ for(const [key,r] of Object.entries(rigs)){
   }
   console.log(key,weight,'B',bbox.getSize(vector()).toArray().map(x=>+x.toFixed(3)));
 }
+// Future steering must fit the live clearance, including the inside wheel
+// at the Ackermann limit. Check both front hubs through a partial revolution.
+for(const d of [-1,1]){
+  const r=rigs.car;
+  r.steering(.73*d);
+  for(const distance of [0,.051]){
+    r.roll(distance);
+    r.root.updateMatrixWorld(true);
+    for(const hub of r.hubs.filter(h=>h.steers))hub.hub.traverseVisible(mesh=>{
+      if(!mesh.geometry)return;
+      const pos=mesh.geometry.getAttribute('position'),p=vector();
+      for(let i=0;i<pos.count;i++){
+        p.fromBufferAttribute(pos,i).applyMatrix4(mesh.matrixWorld);
+        assert.ok(parkedAt(vehicles.car,p.x,p.z),'front tyre outside collision boundary');
+      }
+    });
+  }
+  r.roll(-.051);r.steering(0);r.root.updateMatrixWorld(true);
+}
 for(const r of [rigs.car,rigs.tug]){
   for(const x of [-.225,-.162,0,.172,.283]){
     const y=r===rigs.tug?1.32:1.218;
