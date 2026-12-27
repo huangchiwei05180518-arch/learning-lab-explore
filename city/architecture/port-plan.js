@@ -1,6 +1,7 @@
 // Visitor deck and contact points. Coordinates are local to the space
 // centre. The street, flight renderer and detached model share this plan.
 import {spaceCentre as site} from './sites.js';
+import {portWalks,gallerySide,galleryLimit} from './space-wing-plan.js';
 import {fixture,inSight} from './fixtures.js';
 const [west,east,back,front]=site.hall,[mx,mz]=site.mast,[x,z]=site.pad;
 const pi=Math.PI,f=site.floor;
@@ -45,6 +46,8 @@ export function stationAt(p){
 export function portDecision(u,v){
   if(!site.within(u,v,site.footprint,.51))return null;
   const [a,b]=site.local(u,v);
+  const inside=galleryLimit(site.gallery,a,b);
+  if(inside!==null)return inside;
   if(Math.hypot(x-a,z-b)<2.127)return false;
   if(devices.some(([unit])=>unit.within(a,b,unit.footprint,.19)))return false;
   if(a>=west-.215&&a<=east+.215&&(Math.abs(b-back)<.257||Math.abs(b-front)<.257))return false;
@@ -64,11 +67,11 @@ export const stops=[
   ['到登艙電梯',...tower.views[0]],
   ['回太空中心門口',...site.entrances.spaceport]
 ];
-export const walks=[site.route({
-  id:site.id,near:p=>!p.elevation&&p.x>=site.lane[0]&&p.x<=site.approach[1]&&Math.abs(p.z)<=6.037,
+export const walks=portWalks(site,{
+  id:site.id,near:p=>!p.elevation&&!gallerySide(site.gallery,p)&&p.x>=site.lane[0]&&p.x<=site.approach[1]&&Math.abs(p.z)<=6.037,
   via:[[-13.21,0],[-10.93,0],[-9.364,-.014],[-8.811,2.16],[-7.381,-1.49],[-5.764,0],
     [-6.04,2.437],[-2.701,0],[-.85,0],[.217,0],[-.279,1.717],[-.482,4.867],
     [2.972,.13],[3.984,-2.019],[3.686,-4.359],[6.4,-2.94],[8.85,-3.741],
     [9.14,2.197],[4.022,2.168],[3.983,5.35],[-10.97,-5.72],[-10.97,5.66]],
   stops,lessonStops:[5]
-})];
+});

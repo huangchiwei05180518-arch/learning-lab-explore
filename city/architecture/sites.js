@@ -1,4 +1,5 @@
 import {aviationPlan,apronBounds,apronClearance,reclaimWall} from './air-plan.js';
+import {portGallery} from './space-wing-plan.js';
 import {drillPlan} from './drill-plan.js';
 import {cleanCaps} from './wafer-forms.js';
 import {waferEquipment,waferWorks} from './wafer-collection.js';
@@ -49,6 +50,10 @@ export function defineSite({id,origin,position,heading=0,scale=1,parent,...plan}
   function within(x,z,rect=plan.footprint,pad=0){
     const [l,r,n,f]=rect;
     if(shifted)[x,z]=local(x,z);
+    // A ground annex adds only its actual rectangles to its approach,
+    // footprint and indoor hall. Doors and pad use their own rectangles.
+    if(plan.annexes&&(rect===plan.footprint||rect===plan.approach||rect===plan.hall)&&
+      plan.annexes.some(([a,b,c,d])=>x>=a-pad&&x<=b+pad&&z>=c-pad&&z<=d+pad))return true;
     return x>=l-pad&&x<=r+pad&&z>=n-pad&&z<=f+pad;
   }
   function distance({x,z,lift,elevation}){
@@ -471,13 +476,17 @@ export const skyDeck=defineSite({
 // units. The visitor centre, tower, capsule eye and chase camera use one pad.
 const mast=[6.26,-4.39],pad=[mast[0],-.62],hall=[-10.08,-1.78,-5.1,5.1];
 const [west,east,back,front]=hall,[px,pz]=pad,[mx,mz]=mast;
+const apron=[-10.27,10.58,-5.87,5.7],flightWing=portGallery(back);
 export const spaceCentre=defineSite({
   id:'spaceport',origin:[0,0],parent:skyDeck,position:[22.4,0],pad,mast,hall,
-  footprint:[-10.27,10.58,-5.87,5.7],approach:[-14.89,10.83,-6.11,6.08],
+  footprint:apron,...flightWing,zones:[apron,...(flightWing.annexes||[])],
+  approach:[-14.89,10.83,-6.11,6.08],
   lane:[-14.89,-9.9,-1.19,1.19],eaves:[-11.79,10.63,-6.12,6.08],
   entrances:{spaceport:[-13.39,0,-Math.PI/2,.127]},
   padFloor:.614,returnPad:[7.387,3.643],bridge:11.58,leg:[1.43,3.53],floor:.083,
-  roof:0,roofs:[[west-1.48,east+.8,back-.61,front+.61,5.43],
+  roof:0,roofs:[[west-.58,east+.58,-2.47,2.47,7.56],
+    [west-.52,east+.52,back-.51,front+.51,3.81],
+    ...(flightWing.wingRoof||[]),
     [px-1.37,px+1.37,pz-1.37,pz+1.37,14.82],
     [mx-1.05,mx+1.05,mz-1.21,mz+1.18,16.05],
     [mx-.89,mx+.89,mz+1,pz-.7,14.03],

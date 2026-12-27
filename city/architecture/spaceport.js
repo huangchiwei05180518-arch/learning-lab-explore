@@ -1,12 +1,19 @@
 // A fictional public pavilion, not a reconstruction. The operations gallery,
 // crew displays and pad share a single east-west path and two real doors.
 import {spaceCentre as site} from './sites.js';
-import {consoles,suits,capsule,legs,tower,duty,opening,stationAt,stops} from './port-plan.js';
+import {consoles,suits,capsule,legs,tower,duty,stationAt,stops} from './port-plan.js';
+import {crewGallery} from './space-gallery.js';
+import {controlDoor} from './space-wing-forms.js';
+import {transferFrame} from './transfer-bay.js';
 import {studio} from './studio.js';
 import {attendant} from './people.js';
 import {workPoints} from './transport-studio.js';
 import {overviewOf} from './building-view.js';
 export {walks,duty} from './port-plan.js';
+
+// A slow frame can otherwise skip across the narrow doorway or turn
+// past the console. Only guided walks use this cap, never the flight clock.
+export const frameLimit=(_place,guided)=>guided ? .1 : undefined;
 
 const pi=Math.PI,half=pi/2,tau=2*pi;
 const chalk=0xf3f0df,pearl=0xfffff8,steel=0x84959e,silver=0xc2d5d5,sand=0xded1b5,
@@ -14,10 +21,11 @@ const chalk=0xf3f0df,pearl=0xfffff8,steel=0x84959e,silver=0xc2d5d5,sand=0xded1b5
   teal=0x15bba8,foam=0xb2ffec,gold=0xfabe58,red=0xb64220,orange=0xf66a31;
 const dark='#102c3e',light='#fff3dc',aqua='#81ebdb',coral='#ff9d5c';
 const [west,east,back,front]=site.hall,[x,z]=site.pad,[mx,mz]=site.mast,f=site.floor;
+const extra=Math.max(0,(site.gallery?.back||0)+front-19.4);
 export const inspect=overviewOf(site,{
-  focus:[0,5.38,-.57],range:36.33,span:14.93,minHalfHeight:15.77,azimuth:-1.163,side:1,tilt:.381,
-  whole:'左側低矮的弧形大廳通往發射場。找找高塔和火箭之間的登艙棧橋。',
-  cut:'中央的橘線連接兩座門，北側是控制室，南側陳列太空衣和返回艙。'
+  focus:[0,5.38,site.gallery?(front-site.gallery.back)/2:-.57],range:36.33+extra,span:14.93+extra*.544,minHalfHeight:15.77+extra*.521,azimuth:-1.163,side:1,tilt:.381,
+  whole:'白色高廳的兩座門通往發射場。找找高塔和火箭之間的登艙棧橋。',
+  cut:site.gallery?'沿橘線到東門前，往北看控制室旁的太空展廊。':'中央的橘線連接兩座門，北側是控制室，南側陳列太空衣和返回艙。'
 });
 export function fixtureAt(place){
   if(place.elevation)return null;
@@ -31,7 +39,6 @@ export function fixtureAt(place){
   return stationAt(p);
 }
 const polar=(a,r,y)=>[r*Math.sin(a),y,r*Math.cos(a)];
-const arcHeight=(u,v)=>4.042+.719*Math.cos(v*.494)+.306*Math.cos((u-west+.977)*.58-.045*v);
 function coat(ctx,w,h,c=dark){
   ctx.fillStyle=c;ctx.fillRect(-3,-3,w+6,h+6);
 }
@@ -94,97 +101,92 @@ function path(s){
       box(chalk,0,.055,1.282,.158,.012,.428);
     });
   });
-  const x0=west-.165;
+  const x0=west-.129;
   for(const v of [front,back]){
     box(slate,x0,.19,v*.739,.234,.193,1.871);
     for(let j=0;j<7;j++){
       const h=.488+.082*(j%3),q=v*.739+(j-3)*.24;
-      tube(0x33675b,[x0,.2,q],[x0-.13,h,q+.047],.149,.019,6);
+      tube(0x33675b,[x0,.2,q],[x0-.087,h,q+.047],.149,.019,6);
       tube(0x628448,[x0,.2,q],[x0+.033,h+.154,q-.034],.122,.009,6);
     }
   }
 }
-function shell(s){
-  const {box,sign,art,face,tube,part,pane}=s;
-  const cx=(west+east)/2;
-  box(0xddd9c8,cx,.035,0,east-west,.121,front-back);
-  for(const u of [west,east]){
-    const side=u===west?-1:1;
-    for(const d of [-1,1]){
-      const width=front-opening;
-      const v=d*(front+opening)*.5;
-      box(navy,u,.27,v,.172,.428,width);
-      pane(u,1.62,v,width,2.29,half,0x5798a7);
-      for(let i=0;i<=3;i++){
-        const a=d*(opening+width*i/3);
-        const top=arcHeight(u,a);
-        box(i?steel:orange,u,top/2,a,i?.103:.244,top,i?.084:.226);
-        if(i<3){
-          const b=a+d*width/3;
-          const avg=(arcHeight(u,b)+top)*.5;
-          box(steel,u,2.678,(a+b)*.5,.122,.108,width/3);
-          if(avg>2.77)pane(u,(avg+2.73)/2,(a+b)*.5,width/3,avg-2.72,half);
-        }
-      }
-      // Vertical sun fins on both sides preserve the view through the facade.
-      for(let k=0;k<6;k++){
-        const a=d*(opening+.427+.512*k),height=arcHeight(u,a)-.447;
-        box(k===0?orange:chalk,u+side*.197,.42+height/2,a,.439,height,.062,0,d*.407);
-      }
-    }
-    box(navy,u,3.094,0,.247,.715,opening*2.18);
-    box(orange,u,2.748,0,.254,.069,opening*2.19);
-    pane(u,3.752,0,3.12,.71,half);
-    if(side<0){
-      art('port-emblem',u-.136,3.096,-.968,.61,.618,-half,90,90,emblem);
-      sign('太空中心',u-.135,3.099,.314,1.948,.623,-half,dark,light);
-    }else sign('登艙  →',u+.131,3.092,0,2.107,.535,half,dark,light);
-    sign(side<0?'觀月台  ←':'發射場  →',u-side*.136,3.092,0,2.731,.564,-side*half,dark,light);
-    for(const d of [-1,1]){
-      const v=d*1.84;
-      tube(slate,[u,1.79,v],[u+side*.957,3.761,v*.856],.052,.049);
-    }
-  }
-  for(const d of [-1,1]){
-    const v=d*front;
-    box(slate,cx,.547,v,east-west,.977,.18);
-    pane(cx,1.808,v,east-west,1.595,d>0?0:pi,0x6399a8);
-    box(navy,cx,2.422,v,east-west,.159,.2);
-    for(let i=0;i<7;i++){
-      const u=west+(east-west)*(i+.5)/7;
-      const h=Math.max(2.417,arcHeight(u,v)-.08);
-      tube(steel,[u,.089,v],[u,h,v],.061);
-      if(h>2.5)pane(u,(2.478+h)/2,v,1.159,h-2.468,d>0?0:pi);
-      box(chalk,u,.302,v+d*.17,1.126,.517,.217);
-      box(orange,u,.551,v+d*.24,1.138,.041,.123);
-    }
-  }
+function transferCrane(s){
+  const {part,box,tube}=s,c=(west+east)/2;
   part({roofPanel:true},()=>{
-    const n=22,k=8;
-    const point=(a,b,offset=0)=>{
-      const u=west-1.317+(east-west+2.03)*a/k,v=11.133*(b/n-.5);
-      return [u,arcHeight(u,v)+offset,v];
-    };
-    for(let i=0;i<k;i++)for(let j=0;j<n;j++){
-      const a=point(i,j),b=point(i+1,j),c=point(i+1,j+1),d=point(i,j+1);
-      const low=(v,h=-.194)=>[v[0],v[1]+h,v[2]];
-      face(j%5===1?silver:pearl,a,d,c,b);
-      face(j===10||j===11?sea:slate,low(a),low(b),low(c),low(d));
-      if(!i||i===k-1){
-        const [m,p]=!i?[a,d]:[c,b];
-        face(orange,m,low(m,-.239),low(p,-.239),p);
-        tube(chalk,m,p,.045,.045,6);
+    // Twin runway beams carry the bridge. The hook is parked to one
+    // side, leaving an unobstructed line down the orange aisle.
+    for(const d of [-1,1]){
+      const v=d*1.923;
+      box(slate,c,5.829,v,east-west,.281,.171);
+      box(silver,c,5.984,v,east-west,.052,.291);
+      box(orange,c,5.684,v,east-west,.092,.261);
+      for(let i=1;i<=5;i++){
+        const a=west+(east-west)*i/6;
+        box(steel,a,6.918,0,.132,.165,4.314);
+        tube(slate,[a,5.726,v],[a,6.967,v],.058,.058,6);
+        tube(steel,[a,6.082,v],[a,6.911,d*.918],.048,.048,6);
       }
-      if(j===0||j===n-1){
-        const [m,p]=j?[d,c]:[b,a];
-        face(navy,m,low(m),low(p),p);
-      }
-      if(i>0&&i%2===1)tube(silver,low(a,-.216),low(d,-.216),.052,.052,6);
-      if(j===9||j===12)tube(0xffe3ac,low(a,-.251),low(b,-.251),.044,.044,6);
+      box(steel,c,3.694,v,east-west,.126,.198);
+      box(0xffefc2,c,3.612,v,east-west-.111,.062,.113);
+      const u=c+.336+d*.264;
+      box(gold,u,5.408,0,.193,.412,4.071);
+      box(orange,u,5.205,0,.234,.074,4.087);
+      box(navy,c+.336,5.563,v,.847,.172,.262);
+      for(let i=0;i<7;i++)box(slate,u+d*.102,5.426,-1.45+.473*i,.035,.318,.105,.528);
     }
+    const x=c+.336,z=-1.103;
+    box(navy,x,5.108,z,.836,.229,.721);
+    for(const d of [-1,1])tube(slate,[x,5.082,z+d*.209],[x,4.298,z+d*.063],.021,.021,7);
+    box(gold,x,4.257,z,.159,.221,.263);
+    const arc=t=>[x,4.011+.153*Math.cos(t),z+.137*Math.sin(t)];
+    for(let i=0;i<9;i++)tube(navy,arc(i*.544),arc((i+1)*.544),.037,.037,7);
   });
 }
 
+function shell(s){
+  const {box,sign,art,pane}=s;
+  const cx=(west+east)/2;
+  box(0xddd9c8,cx,.035,0,east-west,.121,front-back);
+  transferFrame(s,site,true);
+  transferCrane(s);
+  for(const u of [west,east]){
+    const side=u===west?-1:1;
+    for(const d of [-1,1]){
+      const width=front-2.197,v=d*(front+2.197)*.5;
+      box(navy,u,.27,v,.172,.428,width);
+      pane(u,1.619,v,width,2.292,side*half,0x5798a7);
+      box(pearl,u,3.026,v,.189,.615,width);
+      for(let i=0;i<=4;i++){
+        const a=d*(2.197+width*i/4);
+        box(steel,u,1.625,a,.108,2.408,.071);
+        box(i%2?chalk:silver,u+side*.102,3.037,a,.094,.591,.067);
+      }
+      box(slate,u,2.722,v,.227,.124,width);
+      box(orange,u+side*.094,2.825,v,.121,.058,width);
+    }
+    if(side<0){
+      art('port-emblem',u-.136,3.096,-.968,.61,.618,-half,90,90,emblem);
+      sign('太空中心',u-.135,3.099,.314,1.948,.623,-half,dark,light);
+    }else sign('登艙  →',u+.139,3.092,0,2.107,.535,half,dark,light);
+    sign(side<0?'觀月台  ←':'發射場  →',u-side*.141,3.092,0,2.731,.564,-side*half,dark,light);
+  }
+  for(const d of [-1,1]){
+    if(d<0&&site.gallery){controlDoor(s,site.gallery,west,east);continue;}
+    const v=d*front;
+    box(slate,cx,.547,v,east-west,.977,.18);
+    pane(cx,1.855,v,east-west,1.759,d>0?0:pi,0x6399a8);
+    box(navy,cx,2.75,v,east-west,.14,.2);
+    box(chalk,cx,3.03,v,east-west,.594,.183);
+    for(let i=0;i<=7;i++){
+      const u=west+(east-west)*i/7;
+      box(steel,u,1.702,v,.105,3.244,.13);
+      if(i===7)continue;
+      box(chalk,u+.592,.302,v+d*.17,1.126,.517,.217);
+      box(orange,u+.592,.551,v+d*.24,1.138,.041,.123);
+    }
+  }
+}
 
 function trajectory(c,w,h,compare){
   coat(c,w,h,'#10293e');
@@ -491,5 +493,6 @@ export function* build(list){
   const lab=studio(list,0,0,0,54);crewLocker(lab);cutaway(lab);lab.finish();yield;
   const exhibit=studio(list,0,0,0,48);recovery(exhibit);towerFrame(exhibit);exhibit.finish();yield;
   const pad=studio(list,0,0,0,54);launching(pad);pad.finish();yield;
+  yield* crewGallery(list,site.gallery);
   workPoints(list,site.id+'-duty',duty);
 }

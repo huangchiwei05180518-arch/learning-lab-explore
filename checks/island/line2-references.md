@@ -382,3 +382,24 @@
 | [天文台門鐘](https://www.rmg.co.uk/royal-observatory/attractions/shepherd-gate-clock) | 入口以二十四小時錶面說明正午在下方。固定示例的背面標「正午示例」，不代替觀測介面的時間。 |
 
 開口、平台懸挑與尺寸依島上望遠鏡、欄杆、觀測者視線、飛行高度和鄰里市場的通路設計，保留露天動線。
+
+## 43a　太空中心的高廳
+
+| 參照來源 | 採用方式 |
+|---|---|
+| [NASA · 垂直組裝大樓](https://www.nasa.gov/kennedy/partnerships/vehicleassemblybuilding/) | 高低跨並列。沿轉運通道上方設兩道梁、橋式起重機和靠邊收妥的吊鈎。改為一條行人橘線，保留兩側低廳的展品和視線。 |
+| [NASA · 甘迺迪太空中心東西向高門](https://www.nasa.gov/image-article/vehicle-assembly-building-kennedy-space-center/) | 擷取東西向貫通、分段門板與高直立面的比例關係。西向入口和東側發射場共用一條通道，門板固定在上方。側翼使用真實透光窗。 |
+| [NASA · 高跨工作平台](https://www.nasa.gov/image-article/preparing-vehicle-assembly-building-nasas-next-rocket/) | 以分層橘色橫梁、鋼軌、吊架及斜撐表現上方結構。門額使用島內的月牙與衛星圖案。 |
+
+沒有搬用真實的標誌或館名，火箭、登艙電梯、高塔與棧橋維持原樣。保留原七站順序與各操作位置。
+
+## 43b　控制臺旁的太空展廊
+
+| 參照來源 | 採用方式 |
+|---|---|
+| [甘迺迪太空中心訪客園區 · 月球探索展館](https://www.kennedyspacecenter.com/explore-attractions/behind-the-gates/apollo-saturn-v-center/) | 採用高跨旁可近看實物、沿長軸依序步行的展示方式。島上從控制臺一側步入，回望能看見原來的大廳。 |
+| [美國國家航空太空博物館 · 月面車測試車](https://airandspace.si.edu/collection-objects/lunar-roving-vehicle-qualification-test-unit/nasm_A19760746000)、[NASA · 月球表面照片](https://www.nasa.gov/image-article/apollo-15-lunar-roving-vehicle/) | 運用開放底盤、兩張並排座椅、輪組、擋泥板與高架碟形天線，依走道的視角轉向。 |
+| [NASA · 太空望遠鏡結構](https://science.nasa.gov/mission/hubble/observatory/design/) | 筒身、分節環帶、前蓋與成對的深藍色太陽能板。斜置在矮臺上，從側面可對照口徑和翼展。 |
+| [NASA · 複合材料太陽帆](https://www.nasa.gov/mission/acs3/) | 取中央機身、四塊薄帆與展開支架，僅用來驗證展廊伸縮。移除測試資料後，現場回到兩件。 |
+
+展廊與物件以程式建模。使用島上自己的名稱、色彩及說明，沒有引入原館模型或圖像。

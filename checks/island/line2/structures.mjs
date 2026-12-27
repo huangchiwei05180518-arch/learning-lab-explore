@@ -590,6 +590,62 @@ export async function parts(mode){
       planets:[[-4.434,1.897,.768],[-4.558,1.246,3.018],63]
     };
   }
+  if(mode==='transfer'){
+    const wing=await import('./city/architecture/spaceport.js');
+    const plan=await import('./city/architecture/port-plan.js');
+    site=(await import('./city/architecture/sites.js')).spaceCentre;owner=site.id;
+    route=wing.walks;duty=wing.duty;
+    equipment=plan.devices.map(([unit])=>unit);
+    for(const _ of wing.build(list)){}
+    const [w,e,n,b]=site.hall;
+    decorate=model=>{
+      const panels=[];
+      model.traverse(m=>{if(m.userData.roofPanel)panels.push(m);});
+      model.userData.viewPose=name=>{for(const p of panels)p.visible=name!=='plan';};
+    };
+    cams={
+      west:[[-22.177,4.821,-.387],[w,3.563,0],42,false],
+      front:[[-23.048,8.781,24.788],[0,6.81,-.429],36,false],
+      skyline:[[-5.545,7.984,-28.56],[0,6.844,-.278],36,false],
+      east:[[22.006,7.081,-17.421],[0,6.711,.021],40,false],
+      rear:[[-16.27,5.845,-11.359],[-6.616,3.675,-.219],42,false],
+      roof:[[-5.101,18.423,.823],[-5.686,1.74,0],42,false],
+      plan:[[.013,24.183,.076],[0,1.74,0],46,true],
+      pad:[[2.623,4.081,.086],[e,3.461,-.04],91,false],
+      south:[[.208,5.831,11.821],[-5.411,3.26,0],42,false],
+      gate:[[-15.711,3.499,.121],[w,3.305,.018],77,false],
+      orbit:[[-13.95,5.776,-1.329],[w,5.73,-.073],43,false],
+      crane:[[-9.218,2.232,.087],[-5.575,4.566,-.368],66,false],
+      ceiling:[[-5.811,1.663,.085],[-5.988,6.296,-.32],83,false],
+      inside:[[-9.863,1.59,-.069],[-1.449,2.122,.106],73,false],
+      console:[[-5.615,1.615,.753],[-5.855,1.581,-3.628],63,false],
+      suit:[[-7.725,1.7,1.192],[-7.614,1.179,4.314],60,false],
+      capsule:[[-3.598,1.346,.332],[-3.999,1.213,4.109],55,false],
+      stairs:[[1.19,2.275,-2.62],[-2.785,2.161,-1.497],74,false],
+      padView:[[1.31,4.193,9.835],[5.928,6.665,-1.08],77,false]
+    };
+    if(site.gallery){
+      const g=site.gallery;
+      const [l,r,n,w]=g.floor,x=-g.x,y=1.797,z=-(g.front+g.end)*.5;
+      Object.assign(cams,{
+        north:[[-8.652,5.744,n-9.336],[x,2.641,z],40,false],
+        wing:[[-14.161,5.21,z-2.761],[x,2.583,z],39,false],
+        window:[[3.949,2.572,z-.579],[x,1.979,z],52,false],
+        seam:[[x,1.756,-1.237],[x,1.514,-7.711],70,false],
+        aisle:[[x,1.732,w-.637],[x-.431,1.514,n+.225],79,false],
+        returnView:[[x+.517,y,n+.622],[x-.695,1.745,w+.313],77,false],
+        last:[[x,y,n+2.704],[x,1.625,n],72,false],
+        pendant:[[x+.714,1.43,w-.679],[x-.434,3.432,z],78,false],
+        footprint:[[x+.073,11.695,z+.317],[x,1.392,z],Math.atan((w-n+.5)/19)*360/Math.PI,false]
+      });
+      for(const [i,t] of g.items.entries()){
+        const aim=[-t.x,1.429,-t.z];
+        cams['piece'+i]=[[x+1.549,1.577,-t.z],aim,47,false];
+        cams['detail'+i]=[[x+1.256,1.67,-t.z+.185],aim,35,false];
+        cams['aspect'+i]=[[x+.913,1.979,-t.z+.985],aim,46,false];
+      }
+    }
+  }
   if(!cams)throw Error('Unknown comparison '+mode);
   const model=batchMeshes(list);
   if(owner){
