@@ -3,7 +3,7 @@ from pathlib import Path as P
 import hashlib,json,shutil,subprocess,sys
 src=P.cwd()
 mode=sys.argv[1]
-assert mode in ('power','wafer','health','fire','air')
+assert mode in ('power','wafer','health','fire','air','space')
 f,grown,restored=map(lambda s:P(s).resolve(),sys.argv[2:5])
 if any(p==src or src in p.parents for p in (f,grown,restored)):
     raise ValueError('Use three fresh directories outside the source tree')
@@ -41,10 +41,30 @@ def layout(root):
         const teaching={stops:original.stops,via:original.via,fittings:airPlan.ports};
         console.log(JSON.stringify({entrances,footprint,door,extension,stops,via,teaching}));
         """
+    if mode=='space':
+        js="""
+        import {spaceCentre as site} from './city/architecture/sites.js';
+        import {walks,duty} from './city/architecture/port-plan.js';
+        const [original,extra]=walks;
+        const {entrances,footprint,hall:door,gallery:extension}=site;
+        const {stops,via}=extra;
+        const teaching={stops:original.stops,via:original.via,lessons:original.lessonStops,duty};
+        console.log(JSON.stringify({entrances,footprint,door,extension,stops,via,teaching}));
+        """
     return json.loads(subprocess.check_output(['node','--input-type=module','-e',js,mode],cwd=root))
 def copy(source,dest):
     shutil.copytree(source,dest,ignore=shutil.ignore_patterns('.git','__pycache__'))
 def install():
+    if mode=='space':
+        return dict(id='sail',name='太陽帆',size=[1.923,.767,1.487],
+          note='四片薄帆從中央展開，留意支架的方向。',parts=[
+            [0x274561,0,.036,0,.57,.072,.731],
+            [0xcf712a,0,.271,0,.052,.491,.133],
+            [0x29425d,0,.516,0,.139,.219,.354],
+            *[[0xe5af50 if a==b else 0xe2e3d5,a*.223,.533+b*.22,.112,.436,.426,.072]
+              for a in [-1,1] for b in [-1,1]],
+            *[[0x254858,0,.533,.17,1.19,.021,.043,a*.654] for a in [-1,1]],
+            [0x328e92,0,.533,.267,.097,.142,.112]])
     if mode=='air':
         # A separate model entirely described by its normalized components.
         return dict(id='wind',name='風向袋',note='風從開口吹入，袋尾指向下風處。',
@@ -121,6 +141,7 @@ assert q==s
 for key in ('footprint','entrances','door','openings','lessonStops','teaching'):assert q.get(key)==r.get(key),key
 x,y=q['extension'],r['extension']
 keys=('front','gap','x','gate','link','height','landing') if mode=='fire' else ('front','door','gap','x','gate','aisle','terrace','furniture')
+if mode=='space':keys=('front','x','gate','link','gap','north','flags','side')
 if mode=='air':keys=('front','x','gate','link','cheeks','a','b','flags','side')
 for key in keys:assert x[key]==y[key]
 assert y['items'][:-1]==x['items'] and x['end']==y['items'][-1]['at'] and y['items'][-1]['end']==y['end']

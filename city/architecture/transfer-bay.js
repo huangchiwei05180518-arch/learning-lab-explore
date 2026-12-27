@@ -1,5 +1,6 @@
 // The high transfer aisle stays open from the west entrance to the pad.
 // Both ranges share the same setbacks, top profile and door clearances.
+import {gallerySilhouette} from './space-wing-forms.js';
 import {shell} from './shell.js';
 const night=0x112d46,steel=0x54727c,orange=0xf26c29,snow=0xfffcf2,metal=0xc1d0cc,
   gulf=0x22516a,gold=0xffbf56,foam=0xd2ffed;
@@ -92,6 +93,7 @@ export function transferProfile(b,site){
   b.batch((list,x,y,z)=>{
     const s=shell(list,x,y,z);
     transferFrame(s,site,false);
+    gallerySilhouette(s,site.gallery);
     s.finish();
   });
 }

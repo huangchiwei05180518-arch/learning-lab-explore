@@ -602,6 +602,27 @@ export async function parts(mode){
       stairs:[[1.19,2.275,-2.62],[-2.785,2.161,-1.497],74,false],
       padView:[[1.31,4.193,9.835],[5.928,6.665,-1.08],77,false]
     };
+    if(site.gallery){
+      const g=site.gallery;
+      const [l,r,n,w]=g.floor,x=-g.x,y=1.797,z=-(g.front+g.end)*.5;
+      Object.assign(cams,{
+        north:[[-8.652,5.744,n-9.336],[x,2.641,z],40,false],
+        wing:[[-14.161,5.21,z-2.761],[x,2.583,z],39,false],
+        window:[[3.949,2.572,z-.579],[x,1.979,z],52,false],
+        seam:[[x,1.756,-1.237],[x,1.514,-7.711],70,false],
+        aisle:[[x,1.732,w-.637],[x-.431,1.514,n+.225],79,false],
+        returnView:[[x+.517,y,n+.622],[x-.695,1.745,w+.313],77,false],
+        last:[[x,y,n+2.704],[x,1.625,n],72,false],
+        pendant:[[x+.714,1.43,w-.679],[x-.434,3.432,z],78,false],
+        footprint:[[x+.073,11.695,z+.317],[x,1.392,z],Math.atan((w-n+.5)/19)*360/Math.PI,false]
+      });
+      for(const [i,t] of g.items.entries()){
+        const aim=[-t.x,1.429,-t.z];
+        cams['piece'+i]=[[x+1.549,1.577,-t.z],aim,47,false];
+        cams['detail'+i]=[[x+1.256,1.67,-t.z+.185],aim,35,false];
+        cams['aspect'+i]=[[x+.913,1.979,-t.z+.985],aim,46,false];
+      }
+    }
   }
   if(!cams)throw Error('Unknown comparison '+mode);
   const model=batchMeshes(list);

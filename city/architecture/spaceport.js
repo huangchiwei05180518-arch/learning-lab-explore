@@ -2,6 +2,8 @@
 // crew displays and pad share a single east-west path and two real doors.
 import {spaceCentre as site} from './sites.js';
 import {consoles,suits,capsule,legs,tower,duty,stationAt,stops} from './port-plan.js';
+import {crewGallery} from './space-gallery.js';
+import {controlDoor} from './space-wing-forms.js';
 import {transferFrame} from './transfer-bay.js';
 import {studio} from './studio.js';
 import {attendant} from './people.js';
@@ -15,10 +17,11 @@ const chalk=0xf3f0df,pearl=0xfffff8,steel=0x84959e,silver=0xc2d5d5,sand=0xded1b5
   teal=0x15bba8,foam=0xb2ffec,gold=0xfabe58,red=0xb64220,orange=0xf66a31;
 const dark='#102c3e',light='#fff3dc',aqua='#81ebdb',coral='#ff9d5c';
 const [west,east,back,front]=site.hall,[x,z]=site.pad,[mx,mz]=site.mast,f=site.floor;
+const extra=Math.max(0,(site.gallery?.back||0)+front-19.4);
 export const inspect=overviewOf(site,{
-  focus:[0,5.38,-.57],range:36.33,span:14.93,minHalfHeight:15.77,azimuth:-1.163,side:1,tilt:.381,
+  focus:[0,5.38,site.gallery?(front-site.gallery.back)/2:-.57],range:36.33+extra,span:14.93+extra*.544,minHalfHeight:15.77+extra*.521,azimuth:-1.163,side:1,tilt:.381,
   whole:'白色高廳的兩座門通往發射場。找找高塔和火箭之間的登艙棧橋。',
-  cut:'中央的橘線連接兩座門，北側是控制室，南側陳列太空衣和返回艙。'
+  cut:site.gallery?'沿橘線到東門前，往北看控制室旁的太空展廊。':'中央的橘線連接兩座門，北側是控制室，南側陳列太空衣和返回艙。'
 });
 export function fixtureAt(place){
   if(place.elevation)return null;
@@ -165,6 +168,7 @@ function shell(s){
     sign(side<0?'觀月台  ←':'發射場  →',u-side*.141,3.092,0,2.731,.564,-side*half,dark,light);
   }
   for(const d of [-1,1]){
+    if(d<0&&site.gallery){controlDoor(s,site.gallery,west,east);continue;}
     const v=d*front;
     box(slate,cx,.547,v,east-west,.977,.18);
     pane(cx,1.855,v,east-west,1.759,d>0?0:pi,0x6399a8);
@@ -485,5 +489,6 @@ export function* build(list){
   const lab=studio(list,0,0,0,54);crewLocker(lab);cutaway(lab);lab.finish();yield;
   const exhibit=studio(list,0,0,0,48);recovery(exhibit);towerFrame(exhibit);exhibit.finish();yield;
   const pad=studio(list,0,0,0,54);launching(pad);pad.finish();yield;
+  yield* crewGallery(list,site.gallery);
   workPoints(list,site.id+'-duty',duty);
 }
