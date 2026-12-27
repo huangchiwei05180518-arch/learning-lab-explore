@@ -30,9 +30,19 @@ def check(v):
         assert p.locator('[data-service="metro"]').get_attribute('aria-pressed') == 'true'
         row['story'] = p.locator('.cast-story p').inner_text()
         row['act'] = card.locator('span').first.inner_text()
+        tip = p.locator('.cast-tip')
+        row['day'] = tip.inner_text()
+        assert ('站名' if tag != 'boarding' else 'B1') in row['day'] and '找捷運入口' not in row['day']
         assert p.locator('#exhibit').evaluate("d=>d.scrollWidth<=d.clientWidth+1")
         print(v.w, tag, row['next'], row['hint'], row['act'], row['story'], flush=True)
         v.shot(tag+'-news')
+        if tag == 'arrival':
+            press(p, '.cast-light button')
+            row['night'] = tip.inner_text()
+            assert '夜景' in row['night'] and '出站' in card.inner_text()
+            v.shot('night')
+            press(p, '.cast-light button')
+            assert tip.inner_text() == row['day'] and '出站' in card.inner_text()
         press(p, '#close-exhibit')
         p.locator('#exhibit').wait_for(state='hidden')
         if p.locator(MENU).is_visible():

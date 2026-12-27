@@ -222,7 +222,9 @@ export function mount(root,state,name,follow,canRide){
     action.textContent=!canRide?'看'+stop+'平面介紹':here?'原地跟看'+person.line:'到'+stop+'跟看';
     get('.cast-go strong')?.remove();go.append(action);
     switcher.textContent=nightPreview?'換日景':'換夜景';
-    get('.cast-tip').textContent=nightPreview?person.dark:person.light;
+    const day=here&&line==='metro'&&state.subway
+      ?(state.metroExit?'走出站口，回頭看街面上的站名。':'在站內找 B1 月台的標記。'):person.light;
+    get('.cast-tip').textContent=nightPreview?person.dark:day;
     get('.cast-stop').hidden=tracking!==line;
     const log=get('.cast-log');
     log.hidden=lastRide?.line!==line;
