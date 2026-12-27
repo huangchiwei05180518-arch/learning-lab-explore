@@ -456,3 +456,16 @@
 用 `DISTANCE_SET=shelters bash checks/island/line2/run.sh views before street-study 320 390 1280` 走六個遠觀位置。三寬及另一次去字實走共 36 處，全部進入街景簡化模型。`node checks/island/curb-angles.mjs 路線根目錄` 讀取 before 和 blind 下的各寬 walk.json，從實際眼高對站亭公車圖記的六處細節量測。432 條射線顯示 18 個觀察點能看到完整圖記。其餘 18 個點全在車站前和商圈的短邊方向。
 
 另以不同距離的 18 張無字遠景測試，模型首選 2/18，前兩名 6/18。實驗只檢查站亭辨識，沒有更動路線和班次。
+
+## 45d　從兩側回看出勤街和醫療庭園
+
+| 站點 | 參照及比對線索 |
+|---|---|
+| 消防局 | [Vitra 消防站設計團隊](https://www.zha.com/projects/architecture/vitra-fire-station)的斜切牆體和車庫出入口，轉化為島上的出勤線與三車分庫。 |
+| 警察局 | [香港前中區警署古蹟資料](https://www.amo.gov.hk/en/historic-buildings/monuments/hong-kong-island/monuments_53/index.html)所見的拱廊節奏和分流院落。 |
+| 教學醫院 | [新加坡邱德拔醫院設計團隊](https://rmjm.com/portfolio/khoo-teck-puat-hospital-singapore/)的庭園與露台，讓低層街道和上層病房都能接觸綠意。 |
+| 番茄田 | [英國 Eden Project 設計團隊](https://grimshaw.global/projects/culture-and-exhibition/the-eden-project-the-biomes/)的網殼與透明覆蓋，讓栽培床從外側也能看到。 |
+
+用 `DISTANCE_SET=rescue bash checks/island/line2/run.sh views before street-study 320 390 1280` 走四站，再執行 `node checks/island/line2/street-residency.mjs /tmp/island-walks/views/before`。後一個指令按實際載入狀態列出受測建築和附近的詳細模型。若曾指定輸出路徑，請改用對應的實走資料夾。
+
+一般與去字兩輪實走合計 48 個觀察點。消防局全部 12 次採用詳細模型，教學醫院全部採用簡化模型。警察局只有 3 次採用詳細模型，番茄田各半。CLIP 固定類別首選 3/24，前二 5/24。兩張近景農園首選為溫室，按原訂的農場類別計為第二名。沒有修改建築或切換距離。
