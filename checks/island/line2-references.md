@@ -531,3 +531,9 @@
 參照 [NACTO 站點導引](https://nacto.org/publication/transit-street-design-guide/station-stop-elements/passenger-information-wayfinding/)和 [紐約公車乘車資訊](https://www.mta.info/guides/riding-the-bus)，讓兩端來客先看到運具圖記、到站再找路線圖。雙側原有圖記保留。圓框、車形和支架皆依島上站亭重畫。
 
 用 `DISTANCE_SET=shelters bash checks/island/line2/run.sh views after street-study 320 390 1280` 走六個位置，另以無字模式再走。以 `node checks/island/curb-angles.mjs 路線根目錄` 查實走視線，將車窗、路線燈、頭燈和輪胎六個中心投影回當下的畫布，比對相機與路標的實測範圍。
+
+## 46b　警局門廊遠近銜接
+
+[香港前中區警署](https://www.amo.gov.hk/en/historic-buildings/monuments/hong-kong-island/monuments_53/index.html)和[建築群活化設計](https://www.herzogdemeuron.com/projects/296-tai-kwun-centre-for-heritage-art/)提供重複石拱、騎樓陰影與分流側院的參照。島上警局自有的折面星章與紅藍燈在精細外觀換成簡化模型時也保留。只製作遠景需要的表面，沿用近景的中心、直徑和高度，燈光維持常亮的顏色。
+
+以 `DISTANCE_SET=shield` 走東西兩側人行道。兩輪實走後用 `node checks/island/line2/precinct.mjs 路線根目錄 after blind` 對照近遠兩版星章十個折面與兩盞燈，並取實際相機檢查招牌和路標遮擋。

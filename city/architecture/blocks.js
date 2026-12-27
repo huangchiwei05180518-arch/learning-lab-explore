@@ -8,6 +8,7 @@ import {skyDeck,spaceCentre} from './sites.js';
 import {transferProfile} from './transfer-bay.js';
 import {deckProfile} from './sky-housing.js';
 import {doors} from '../places.js?v=island-streets-1';
+import {policeEmblem} from './precinct-sign.js';
 import {fireSilhouette,civicSilhouette,mallSilhouette} from './street-forms.js';
 import {school,library,gym,fire,mall,civic,marketSite,airfield,harbour,clinic,farm,gridHall,waferLab,metroLine,busLine,stationSite} from './sites.js';
 import {airSilhouette} from './air-rim.js';
@@ -161,7 +162,7 @@ export const blocks=[
     load:()=>import('./firehouse.js').then(m=>m.firehouse)},
   {id:mall.id,site:mall,places:Object.keys(mall.entrances),lane:mall.approach,preview:mallSilhouette,
     load:()=>import('./mall.js').then(m=>m.mall)},
-  {id:civic.id,site:civic,places:Object.keys(civic.entrances),preview:civicSilhouette,
+  {id:civic.id,site:civic,places:Object.keys(civic.entrances),preview:b=>{civicSilhouette(b);policeEmblem(b);},
     load:()=>import('./civic.js')},
   {id:marketSite.id,site:marketSite,places:Object.keys(marketSite.entrances),preview:marketSilhouette,range:4.35,
     load:()=>import('./market.js')},

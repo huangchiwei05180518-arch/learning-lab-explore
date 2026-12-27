@@ -52,7 +52,7 @@ def check(v):
     group=v.data['group']=os.getenv('DISTANCE_SET','plaza')
     addresses=v.data['plan']=plan[group]
     p.set_default_timeout(135000)
-    if group=='shelters':
+    if group in ('shelters','shield'):
         from street_camera import start_projection,current_projection
         start_projection(p)
     v.weight('plaza')
@@ -97,7 +97,7 @@ def check(v):
             assert abs(dest['x']-q['x'])<.001 and abs(dest['z']-q['z'])<.001
             snap.update(target=aim,metres=round(r,3))
             snap['residency']=p.evaluate("performance.getEntriesByName('island:residency').at(-1).detail.map(a=>[a.id,a.lod])")
-            if group=='shelters':snap['screen']=current_projection(p)
+            if group in ('shelters','shield'):snap['screen']=current_projection(p)
             positions.append((q['x'],q['z']))
             print(v.w,key,label,positions[-1],round(r,3),'m',flush=True)
         assert dist(*positions)>1
