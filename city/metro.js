@@ -131,25 +131,8 @@ export function buildMetroGround(b){
     box(grey,x,.6,z,.095,1.2,.095);box(grey,x,.93,z,.08,.07,1.1);
   }
 }
-// A street entrance and actual steps remain visible while details load.
-// All vertical dimensions are relative to the track frame, including grade.
-export function buildMetroStation(b,{stair:s,accent}){
-  const L=s.end-s.top,[x,z]=s.point(s.top+L*.5);
-  if(s.axis){
-    for(let i=-2;i<=2;i++)
-      b.box(i%2?0x2b7397:0x27618b,x+i*.404,3.286-.041*i*i-subwayY,z,.433,.158,L+.234,0,0,-i*.177);
-    b.box(accent,x,2.523-subwayY,s.top,2.052,.598,.161);
-  }else{
-    for(const side of [-1,1]){
-      b.box(side<0?0xae3027:0xe54d35,s.top+L*.5,3.183-subwayY,z+side*.634,L+.36,.246,1.317,.162*side);
-    }
-    b.box(accent,s.top,2.532-subwayY,z,.194,.593,2.589);
-  }
-  for(const side of [-1,1]){
-    const [a,c]=s.point(s.top,side*(s.half+.094));
-    b.box(0x405a61,a,1.45-subwayY,c,.16,2.99,.16);
-  }
-}
+// The station exterior uses the same local frame as the stair treads.
+export {buildMetroStation} from './architecture/metro-entry.js';
 export function buildMetroCar(b){
   const {box}=b, dark=0x1e3b46, white=0xe4e9dc, teal=0x188186, yellow=0xfae3a1;
   box(dark,trackX,.215,0,3.12,.29,7.1);

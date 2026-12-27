@@ -799,6 +799,66 @@ export async function parts(mode){
       handrail:[[-.263,1.482,.206],[.47,1.858,-.67],60,false]
     };
   }
+  if(mode==='rail-treads'){
+    const {build}=await import('./city/architecture/station-studio.js');
+    const {islandPlatforms,railFrame}=await import('./city/station-line.js');
+    const {stationSite}=await import('./city/architecture/sites.js');
+    const {bend,radius}=stationSite;
+    for(const _ of build(list)){}
+    const train=list.find(q=>q.name==='island-coach');
+    const path=options.distanceByView={};
+    cams={};
+    const take=(name,distance,eye,aim,fov)=>{
+      path[name]=distance;
+      const [x,z,yaw]=railFrame(distance),a=Math.cos(yaw),b=Math.sin(yaw);
+      const inFrame=([u,h,v])=>[x+u*a+v*b,h,z-u*b+v*a];
+      cams[name]=[inFrame(eye),inFrame(aim),fov,false];
+    };
+    const mid=bend+radius*Math.PI/4;
+    for(const [name,d] of [['straight',bend-6.62],['enter',bend],['curve',mid]]){
+      take(name+'Bearing',d,[1.662,.292,2.446],[1.689,.342,.721],39);
+      take(name+'Opposite',d,[1.644,.264,-2.396],[1.691,.35,-.721],39);
+      if(name==='straight')take(name+'Side',d,[4.617,5.711,9.458],[.5,1.268,0],43);
+      else take(name+'Side',d,[.034,1.611,11.824],[0,1.356,0],39);
+    }
+    take('branch',mid,[.061,13.944,.148],[.031,0,0],44);
+    take('track',mid,[8.975,3.547,6.114],[1.533,1.154,.135],48);
+    take('return',mid,[-9.731,3.588,6.712],[-1.88,1.047,.106],47);
+    decorate=model=>{
+      const show=name=>train.rig.sync({z:path[name],open:0,destination:islandPlatforms[2].id});
+      model.userData.viewPose=show;
+      show('curveSide');
+    };
+  }
+  if(mode==='metro-entry'){
+    const {platforms}=await import('./city/architecture/metro-plan.js');
+    const {buildMetroStation,buildMetroGround}=await import('./city/metro.js');
+    const {builder}=await import('./city/district-world.js');
+    site=(await import('./city/architecture/sites.js')).metroLine;
+    const b=builder(list);
+    buildMetroGround(b);
+    cams={};
+    options.collision='city/architecture/metro-plan.js';
+    options.openings=platforms.map(p=>p.stair.opening);
+    addWaymarks(list,site.id,'far');
+    for(const p of platforms){
+      buildMetroStation(b,p);
+      const t=p.stair,key=p.id.slice(6),l=t.end-t.top;
+      const point=(u,h,v)=>{
+        const [x,z]=t.point(t.top+u,t.axis?v:-v);
+        return [x,h-site.datum,z];
+      };
+      const take=(name,eye,at,fov)=>cams[key+'-'+name]=[point(...eye),point(...at),fov,false];
+      take('front',[-6.392,1.708,0],[.71,1.57,0],44);
+      take('pavement',[-4.492,1.688,3.341],[1.87,1.49,0],47);
+      take('avenue',[-4.492,1.688,-3.341],[1.87,1.49,0],47);
+      take('side',[l/2,2.26,7.526],[l/2,1.631,0],39);
+      take('roof',[l+2.465,6.138,3.372],[l/2,1.789,0],54);
+      take('back',[l+5.2,1.732,1.484],[l-.153,1.736,0],46);
+      take('stair',[-1.253,1.731,0],[l*.55,-1.269,0],76);
+      take('climb',[l-.21,-2.223,.017],[0,.986,0],59);
+    }
+  }
   if(!cams)throw Error('Unknown comparison '+mode);
   const model=batchMeshes(list);
   if(owner){
@@ -821,6 +881,15 @@ export async function shoot(mode){
   scene.background=new T.Color(0xd4e8e7);
   const carpet=new T.Mesh(new T.PlaneGeometry(500,500),new T.MeshBasicMaterial({color:0xeed9b8}));
   carpet.rotation.x=-Math.PI*.5;carpet.position.y=mode==='fleet'?.049:-.017;
+  if(mode==='metro-entry'){
+    // The normal flat photographic backdrop would seal the two stairwells.
+    const edge=([l,r,n,f])=>new T.Path().moveTo(l,-n).lineTo(l,-f).lineTo(r,-f).lineTo(r,-n).closePath();
+    const street=new T.Shape(edge([-50,95,-65,99]).getPoints());
+    street.holes=record.openings.map(edge);
+    carpet.geometry.dispose();
+    carpet.geometry=new T.ShapeGeometry(street);
+    carpet.position.y=.098-record.site.datum;
+  }
   if(mode==='pier'){
     // Use the same land height as the walking visitor. The ocean is
     // already in the pier model. Keep this backdrop out of the GLB.

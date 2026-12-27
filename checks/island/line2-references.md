@@ -537,3 +537,21 @@
 [香港前中區警署](https://www.amo.gov.hk/en/historic-buildings/monuments/hong-kong-island/monuments_53/index.html)和[建築群活化設計](https://www.herzogdemeuron.com/projects/296-tai-kwun-centre-for-heritage-art/)提供重複石拱、騎樓陰影與分流側院的參照。島上警局自有的折面星章與紅藍燈在精細外觀換成簡化模型時也保留。只製作遠景需要的表面，沿用近景的中心、直徑和高度，燈光維持常亮的顏色。
 
 以 `DISTANCE_SET=shield` 走東西兩側人行道。兩輪實走後用 `node checks/island/line2/precinct.mjs 路線根目錄 after blind` 對照近遠兩版星章十個折面與兩盞燈，並取實際相機檢查招牌和路標遮擋。
+
+## 46c　兩種地下捷運入口的遠景
+
+- 從斯德哥爾摩 [Solna Centrum](https://www.visitstockholm.com/o/solna-centrum-subway-station/) 的夕照紅與森林綠取色。市中心站將原本站內的岩拱折面延伸為街景折簷，天窗留在中段。
+- 參考 [T-Centralen 的藍白枝葉](https://www.visitstockholm.com/o/t-centralen/)及[斯德哥爾摩地鐵藝術](https://www.visitstockholm.com/see-do/attractions/art-in-the-subway/)，校園站讓深藍柱和淺藍分枝托住透光拱面。支架、比例與配色依島上梯口設計。
+- 以 `DISTANCE_SET=subway` 走原有兩個街角，`node checks/island/line2/street-metro.mjs` 對兩組簡化模型分別抽測 1,144 處頂蓋、淨空及踏階，另查每側扶手的五個牆面支點。詳細站內與車輛使用既有的 `metro`、`metro-vault`、`metro-clearance` 檢查。
+
+## 46d　島內觀景火車的端窗、輪對與緩衝裝置
+
+借[瑞士冰河列車](https://www.glacierexpress.ch/en)的斜向全景窗、成組對座和沿窗長色帶，參照[日本小田急觀景列車](https://odakyu-global.com/passes/romancecar/)的前方展望。縮到島內單節、雙向運轉車體，重新組合紅白側帶、斜面端窗、三組燈、雙緩衝器、低位連結裝置和車頂百葉。名稱、識別圖記、座椅編排與比例採島內設計。另一款[通勤列車參照](https://www.tokyometro.jp/corporate/enterprise/passenger_rail/cars/working/marunouchi_2000/index.html)保留圓窗與沿壁長椅。
+
+輪對依島內軌面和原有路線函式定位。轉向、滾動與軸承只作用於車體零件。使用 `node checks/island/line2/rail-treads.mjs` 對直線、曲線、兩個銜接段與三個車站驗算。另以 `rail-pair` 實乘兩種交通工具，`rail-treads` 的 12 個車外鏡位單獨比較，不列為玩家視角。
+
+## 47　車站前弧頂端牌的完整視線
+
+沿用 [庫里奇巴管狀候車站](https://www.urbs.curitiba.pr.gov.br/portal/estacao-tubo-da-rodoferroviaria-sera-reativada-a-partir-de-amanha-sabado-28-11/)的透明弧頂與端框。參看 [NACTO 乘客資訊與導引](https://nacto.org/publication/transit-street-design-guide/station-stop-elements/passenger-information-wayfinding/)及 [紐約公車乘車資訊](https://www.mta.info/guides/riding-the-bus)的站點識別方式，把島內車形圓牌固定在端框下方的橫桿。兩端均可辨識，保留頭頂通行淨空與同一套操作。另以[克倫巴赫木構站亭](https://www.ensamble.info/bus-stop)及[紐約街道候車亭](https://www.nyc.gov/html/dot/html/infrastructure/streetfurniture.shtml#busshelter)為另兩座站的造型參照。沒有搬用名稱和圖記。
+
+以 `node checks/island/curb-angles.mjs 路線根目錄` 比對一般與遮字路線。保留六個特徵點射線，另把整枚圓牌與厚度放入外切稜柱，投影到玩家畫面。以各方向的分離距離檢查圓牌和標籤、小地圖及畫面邊界。正值表示外框能完整容納。該值以 CSS 像素為單位，表示取樣位置的間距下限。
