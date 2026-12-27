@@ -13,7 +13,11 @@ export async function parts(mode){
     // local entry program. Export the same facade the visitor actually sees.
     const {blocks}=await import('./city/architecture/blocks.js');
     const wing=await blocks.find(b=>b.site===site).load();
-    for(const _ of wing.build(list)){}
+    const shell=[];
+    for(const _ of wing.build(shell)){}
+    // Match createBlocks when the room is active. The street proxies for
+    // book spines, the catalogue, and the cart occupy the same space.
+    list.push(...shell.filter(m=>!wing.interior||!m.userData.fromStreet));
     // On main the teaching equipment and staff load separately at the
     // threshold. Include the same child in the model photos and export.
     if(wing.interior){
