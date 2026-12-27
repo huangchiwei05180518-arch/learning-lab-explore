@@ -28,6 +28,17 @@ def page_read(v,code,button):
     page.evaluate("main=>new Promise(done=>{const w=main.ownerDocument.defaultView;"
                   "if(main.ownerDocument.readyState==='complete')done();"
                   "else w.addEventListener('load',()=>done(),{once:true})})")
+    # The top-level timing sees the iframe navigation, but misses the
+    # illustrations it loads. Keep that second measurement separate.
+    frames=page.evaluate("""root=>{
+      const w=root.ownerDocument.defaultView;
+      return [...w.performance.getEntriesByType("resource")]
+        .filter(e=>e.name.startsWith("http"))
+        .map(e=>({url:e.name,encoded:e.encodedBodySize,decoded:e.decodedBodySize,
+             transfer:e.transferSize,kind:e.initiatorType}))
+    }""")
+    v.data.setdefault('readerAssets',[]).append(dict(book=code,files=frames,
+        encoded=sum(i['encoded'] for i in frames if i['transfer'])))
     v.shot(code+'-article')
     close(p)
     settle(p)
