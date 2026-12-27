@@ -226,3 +226,11 @@
 | [美國消防署 · 住家偵煙器](https://www.usfa.fema.gov/prevention/home-fires/prepare-for-fire/smoke-alarms/) · [紐約消防局 · 立管系統](https://www.nyc.gov/site/fdny/business/all-certifications/cof-s13.page) · [Pierce · 雲梯車](https://www.piercemfg.com/fire-trucks/aerials) | 透過房間剖面、立管和支腿底座，分別辨認天花板偵煙、樓層送水與支撐寬度。室內尺寸與模型比例是島內教學示意。 |
 
 連橋、二樓展廊及其伸長方向是島內原創配置。可加展的防火門只在驗證副本出現。
+
+## 38　體育館 · sports
+
+| 來源 | 島內借用的特徵 |
+|---|---|
+| 英國 [Zaha Hadid Architects · London Aquatics Centre](https://www.zha.com/projects/architecture/london-aquatics-centre) | 以水波形狀跨過泳池和球場。從場外可沿厚簷讀出屋頂曲線，入口在高處下方另設低門廊，觀眾從側面走道入席。 |
+
+採用連續起伏的屋頂與開放視線。島上既有三個跨間、泳池、場地、階梯觀眾席和樓上跑道沿用。正門小波形雨棚、木色底面及深青折邊配合島上柱距設計，尺寸、座位與路線均屬教學模型。

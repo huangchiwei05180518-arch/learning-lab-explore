@@ -20,6 +20,39 @@ function lip(s,x,z,r,w,close){
   s.face(deep,p(-.46),q(-.46),q(-.23),p(-.23));
   if(close)s.face(sun,p(-.52),q(-.52),q(-.46),p(-.46));
 }
+// A rounded, re-entrant edge. Sweep its hollow section from one end of
+// the span to the other. The two low wings turn in under the skylight
+// surface, while the folded timber lining stops at the outer glazing.
+function wave(s,x,z,r,w,side,close){
+  const rail=(u,v)=>{
+    const y=level(u,v),inner=side>0?29.96:-23.93;
+    const dip=.33+Math.min(1.49,(y-5.7)*.318)*(1-.42*Math.cos(.169*u+side));
+    const row=(h,t)=>[u,y-h,v+(inner-v)*t];
+    return [row(-.28,0),[u,y-.11,v+.145*side],row(.19+dip*.53,.11),
+      row(.61+dip,.49),row(.71+dip,.65),row(.46,1)];
+  };
+  const a=rail(x,z),b=rail(r,w);
+  for(const [i,c] of [foam,0x7dbac2,lagoon,deep,cedar].entries())
+    s.face(c,a[i+1],b[i+1],b[i],a[i]);
+  if(close){
+    // The shadow line separates the silver outer skin from the wood.
+    s.tube(pale,a[1],b[1],.069,.069,6);
+    s.tube(0xefad5e,a[4],b[4],.063,.063,6);
+    for(const f of [.25,.75]){
+      const section=i=>a[i].map((v,k)=>v+f*(b[i][k]-v));
+      // Narrow anodised strips follow the fold without adding three
+      // more cylinder meshes to each panel of the wave.
+      for(const [k,tint] of [[1,0x87cac9],[2,0x429da2],[4,0xe1ad6d]]){
+        const v=section(k),u=section(k+1),edge=(p,d)=>[p[0]+d*.039*side,p[1]-.015,p[2]+side*.019];
+        s.face(tint,edge(u,-1),edge(u,1),edge(v,1),edge(v,-1));
+      }
+    }
+  }
+  for(const edge of [a,b])if(Math.abs(edge[0][0])>reach-.001){
+    const p=edge===a?[...edge].reverse():edge;
+    for(let i=1;i<p.length-1;i++)s.face(deep,p[0],p[i],p[i+1]);
+  }
+}
 export function canopy(s,close){
   const skip=close?1:2;
   const rows=close?bays:bays.filter((_,i)=>!(i%2));
@@ -29,7 +62,8 @@ export function canopy(s,close){
     for(let k=1;k<a.length;k++){
       const p=h=>point(l,a[k-1],h),q=h=>point(l,a[k],h),
         u=h=>point(r,b[k-1],h),v=h=>point(r,b[k],h);
-      const colour=i%7===0?0xcadfdf:i%2?0xe8efec:0xdfeae6;
+      const colour=[0x92b4be,0x8eb2bf,0xb1cace,0xc5d8d8,0xccdad8,0xc2d1d4,0xbfced2]
+        [Math.min(i,pieces-i-skip)%7];
       const wood=i%4===3?0xbe7847:0xdba163;
       // Two lens-shaped roof lights thread between successive trusses.
       // The far profile samples the same ends, centre and curvature.
@@ -69,28 +103,50 @@ export function canopy(s,close){
       if(i===0)lip(s,l,a[k-1],l,a[k],close);
       if(i+skip===pieces)lip(s,r,b[k],r,b[k-1],close);
     }
-    lip(s,l,a.at(-1),r,b.at(-1),close);
-    lip(s,r,b[0],l,a[0],close);
+    wave(s,l,a.at(-1),r,b.at(-1),1,close);
+    wave(s,r,b[0],l,a[0],-1,close);
   }
 }
 
-// Two branching piers frame the real portal. Their feet stay in the
-// existing jambs, leaving the centre aisle and rail approach untouched.
+// A smaller returning wave marks the pedestrian entrance below the main
+// crest. Both frames meet at the original two jambs. The centre is clear.
 export function portico(s,close){
   const {box,tube}=s;
-  box(deep,0,5.2,30.84,15.48,.43,3.13);
-  box(copper,0,5.25,32.426,15.5,.314,.151);
-  box(pale,0,5.023,32.429,15.5,.108,.167);
+  const width=7.721,parts=close?24:8;
+  const section=x=>{
+    const t=x/width,g=Math.cos(Math.PI*t),z=31.71+.791*g;
+    const y=5.53+.607*g+.17*Math.sin(Math.PI*t);
+    return [[x,5.419,29.36],[x,y+.431,z-.286],[x,y+.263,z],
+      [x,y-.053,z],[x,y-.164,z-.302],[x,5.034,29.36]];
+  };
+  for(let j=0;j<parts;j++){
+    const x=width*(j*2/parts-1),p=section(x),q=section(x+2*width/parts);
+    for(const [i,color] of [lagoon,foam,pale,deep,j%3?0xcf8746:0xe2ad66].entries())
+      s.face(color,p[i+1],q[i+1],q[i],p[i]);
+    if(j===0||j===parts-1){
+      const v=j===0?[...p].reverse():q;
+      s.face(deep,v[0],v[1],v[2],v[3]);s.face(deep,v[0],v[3],v[4],v[5]);
+    }
+    if(close){
+      tube(sun,p[4],q[4],.058,.058,6);
+      tube(0x84462a,p[4],p[5],.051,.071,5);
+      s.lit(()=>tube(0xffc874,p[4],q[4],.063,.063,6));
+    }
+  }
   box(deep,gymSign[0],gymSign[1],gymSign[2]-.171,5.851,1.526,.261);
   for(const sign of [-1,1]){
-    const start=[3.47*sign,1.15,29.64];
+    // Hang the name from two ties behind the plate, clear of its face.
+    box(deep,sign*2.513,5.219,30.188,.119,1.012,.121);
+    const base=[3.51*sign,1.15,29.654];
     box(deep,3.567*sign,2.47,29.51,.518,4.954,.773);
-    tube(copper,start,[6.96*sign,5.04,32.175],.227,.16,6);
-    tube(copper,start,[3.618*sign,5.04,32.179],.227,.16,6);
+    for(const x of [3.094,6.989]){
+      const cap=section(x*sign)[4];
+      tube(foam,base,cap,.237,.164,close?9:5);
+      if(close)tube(lagoon,[3.47*sign,1,29.47],[cap[0],cap[1],cap[2]-.337],.181,.133,7);
+    }
     if(close){
-      for(let i=0;i<10;i++)box(cedar,(3.85+i*.388)*sign,4.883,30.845,.105,.193,3.052);
-      box(foam,3.586*sign,2.416,29.92,.211,4.773,.08);
-      s.lit(()=>box(0xffc874,sign*5.474,4.786,31.99,4.27,.096,.121));
+      box(copper,3.576*sign,.631,29.935,.291,1.252,.083);
+      box(foam,3.576*sign,2.935,29.935,.193,3.317,.083);
     }
   }
 }
