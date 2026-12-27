@@ -42,6 +42,19 @@ def check(v):
     def use(tag,key):
         r=walkto(tag)
         assert r['control']==key and r['near']==['shuttle'],r
+        # Read the panel with the normal street labels enabled. Keep
+        # the map usable at the same eye position on narrow screens.
+        assert p.locator('.sky-tags .sky-tag:visible').count()==0,tag
+        inset=p.locator('#nearby-map')
+        if tag=='old-plan' and v.touch:
+            assert inset.is_visible() and inset.get_attribute('data-counter') is not None
+            assert 44<=inset.bounding_box()['width']<=48
+            press(p,'#nearby-map')
+            p.locator('#nearby-map[aria-expanded=true]').wait_for()
+            assert inset.bounding_box()['width']>140
+            press(p,'#nearby-map')
+            p.locator('#nearby-map[data-counter][aria-expanded=false]').wait_for()
+            assert pose(p)==r['pose']
         exercise(p,key)
         b=capture(v,tag+'-on')
         assert b['control']==key and b['text']!=r['text'] and b['pose']==r['pose']
@@ -66,6 +79,7 @@ def check(v):
         if i<2:
             r=walkto(name+'-board')
             near(name,r,i)
+            assert p.locator('.sky-tags').get_attribute('hidden') is None
             assert p.locator(ACTION).inner_text()=='搭接駁車'
         else:
             assert p.locator(ACTION).is_hidden()

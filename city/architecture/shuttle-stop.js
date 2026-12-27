@@ -149,10 +149,13 @@ function mapPanel(s,p){
 function pole(s,p){
   const {box,soft,tube,sign,part}=s;
   s.group(...p.pole.mount(),()=>{
-    tube(ink,[0,0,0],[0,2.564,0],.075);
+    // The stop number and lamp sit on the face of a casing around
+    // the post. Keep its front beyond the mast at all three stops.
+    const mast=.075,face=mast+.008;
+    tube(ink,[0,0,0],[0,2.564,0],mast);
     tube(slate,[0,0,0],[0,.096,0],.171);
-    soft(gold,0,2.036,0,.451,.774,.115,.204);
-    sign('S'+(p.i+1),0,2.101,.064,.384,.269,0,'#de8d1b','#173444');
+    soft(gold,0,2.036,0,.451,.774,2*face,.204);
+    sign('S'+(p.i+1),0,2.101,face+.006,.384,.269,0,'#de8d1b','#173444');
     soft(ink,0,1.214,0,.432,.647,.2,.061);
     for(const active of [false,true])part({channel:p.pole.id,active},()=>{
       const panel=active?'#0b684f':deep;
@@ -160,7 +163,7 @@ function pole(s,p){
       const glow=active?0x70dead:gold;
       tube(steel,[0,1.127,.109],[0,1.127,.145],.113);
       tube(glow,[0,1.127,.144],[0,1.127,active?.153:.181],.083);
-      tube(glow,[0,1.808,.061],[0,1.808,.099],.095);
+      tube(glow,[0,1.808,face],[0,1.808,face+.038],.095);
     });
     for(const a of [-1,1])box(ivory,a*.019,.716,.082,.023,.278,.032);
   });

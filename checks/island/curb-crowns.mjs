@@ -47,8 +47,16 @@ for(const p of stops){
   const metrics=[];
   for(const near of [false,true]){
     const list=[];
+    let number;
     if(near){
       const s=studio(list,0,0,0,44);
+      // Read the plate actually drawn at each stop, not a guessed
+      // target in front of its pole. The shop stop faces the other way.
+      const sign=s.sign;
+      s.sign=(text,...args)=>{
+        if(text==='S'+(i+1))number=args;
+        sign(text,...args);
+      };
       stopFurniture(s,p);
       if(!i)dispatch(s);
       s.finish();
@@ -58,6 +66,15 @@ for(const p of stops){
     metrics.push(height);
     const opaque=list.filter(m=>m.userData.architecture!=='glass'&&!m.userData.active);
     if(near){
+      assert(number,id+' stop number missing');
+      const [u,v,t,width,ht]=number;
+      const eye=point(p.pole.views[0]),base=p.pole.mount()[1];
+      for(const dx of [-.32,0,.32])for(const dy of [-.28,0,.28]){
+        // Offset one millimetre towards the viewer to exclude the glyph plane itself.
+        const [a,b]=p.pole.world(u+width*dx,t+.001);
+        const hits=shoot(opaque,eye,[a,base+v+ht*dy,b]);
+        assert(!hits.length,[id,'number obscured',dx,dy,hits[0]?.point.toArray()]);
+      }
       for(const fixture of [p.map,p.pole]){
         const camera=point(fixture.views[0]);
         if(fixture===p.map){

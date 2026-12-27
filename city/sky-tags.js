@@ -3,7 +3,8 @@ import {projectPin} from './path-hud.js';
 import {landmarks,buildingById,emblem} from './landmarks.js';
 import {gateFaces} from './architecture/metro-plan.js';
 import {teachingSigns} from './architecture/teaching-wing.js';
-import {gridHall,waferLab} from './architecture/sites.js';
+import {busLine,gridHall,waferLab} from './architecture/sites.js';
+import {canopies,dutyDesk,stops} from './architecture/shuttle-plan.js';
 
 import {doors} from './places.js?v=island-streets-1';
 const sites=landmarks.filter(d=>d.mount);
@@ -68,6 +69,22 @@ function workshopFace(eye){
     if(r<limit){limit=r;closest=board;}
   }
   return closest;
+}
+// Reserve the leading strip of a nearby shelter, even when turning
+// back from the waiting area with no equipment selected. Use the roof
+// frame instead of storing another set of stop coordinates.
+const curbEquipment=new Set([dutyDesk.id,...stops.flatMap(s=>[s.pole.id,s.map.id])]);
+const shelterFaces=canopies.map(([x,y,z,w,d,yaw])=>{
+  const c=Math.cos(yaw),s=Math.sin(yaw),front=d/2+.07;
+  const corners=[];
+  for(const dx of [-w/2,w/2]){
+    const [u,v]=busLine.world(x+dx*c+front*s,z-dx*s+front*c);
+    corners.push([u,y-.48,v],[u,y+.03,v]);
+  }
+  return {centre:busLine.world(x,z),corners};
+});
+function shelterFace(eye){
+  return shelterFaces.find(({centre:[x,z]})=>(eye.x-x)**2+(eye.z-z)**2<6.5**2);
 }
 function gateRect(corners,project,w,h){
   if(!corners)return;
@@ -154,6 +171,7 @@ function vicinity(viewer,refresh){
   function hide(){
     if(!map.hidden){map.hidden=true;if(expanded)toggle(false);}
   }
+  const readingStop=()=>use&&!use.hidden&&curbEquipment.has(use.dataset.equipment);
   function show(p,focus,w,h,used,gate,workshop){
     if(!focus)return hide();
     if(map.hidden)map.hidden=false;
@@ -166,7 +184,7 @@ function vicinity(viewer,refresh){
       'ferryTicket','ferryMap','rudder','skyAxis'].includes(use.dataset.equipment);
     // At the end of the patrol path the car sign sits just under
     // the inset on small screens. Leave the street entrance unchanged.
-    const counter=narrow&&!expanded&&!p.flying&&(atDesk||
+    const counter=narrow&&!expanded&&!p.flying&&(atDesk||readingStop()||
       (focus.owner==='civic'&&focus.site.within(p.x,p.z,focus.site.eaves,.32))||
       ((focus.owner==='market'||focus.owner==='clinic'||focus.owner==='air')&&
        focus.site.within(p.x,p.z,focus.site.approach,.67)));
@@ -257,7 +275,7 @@ function vicinity(viewer,refresh){
       }
     }
   }
-  return {hide,show};
+  return {hide,show,readingStop};
 }
 
 export function createSkyTags(viewer,refresh){
@@ -320,11 +338,15 @@ export function createSkyTags(viewer,refresh){
     const clear=possible.filter(item=>!screened(eye,item.d,near));
     const limit=narrow?4:7,keep=new Set();
     const used=[[0,0,w,big?111:narrow?99:109],[0,h-65,w,h]];
+    // The inset remains tappable. Restore the street labels as soon
+    // as the visitor steps away from a route board or its call button.
+    if(inset.readingStop())hideLabels=true;
     if(host.hidden!==hideLabels)host.hidden=hideLabels;
     const entrance=arrivalFocus(place);
     const station=entrance&&gateFaces.get(entrance.id);
     const workshop=!station&&!place.flying&&workshopFace(eye);
-    const gate=gateRect(station||workshop?.corners,project,w,h);
+    const shelter=!place.flying&&!station&&!workshop&&shelterFace(eye);
+    const gate=gateRect(station||workshop?.corners||shelter?.corners,project,w,h);
     const lead=viewer.querySelector('.trail-pin:not([hidden])');
     let dy=0;
     if(lead){
