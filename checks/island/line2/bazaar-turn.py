@@ -7,9 +7,45 @@ from moving_camera import motion
 def layout():
     return json.loads(subprocess.check_output(['node','--input-type=module','-e',"""
         import {walks} from './city/architecture/market.js';
-        import {marketSite as s} from './city/architecture/sites.js';
-        console.log(JSON.stringify({stops:walks[0].stops,via:walks[0].via,entry:s.pose(s.entrances.market)}))
+        import {marketSite as s,skyDeck as sky} from './city/architecture/sites.js';
+        const boards=sky.westSigns.map(({x,y,z,width,height})=>{
+          const box=[];
+          for(const dx of [-.083,.083])for(const a of [-.5,.5])for(const b of [-.5,.5]){
+            const [u,v]=sky.world(x+dx,z+width*a);
+            box.push([u,y+height*b,v]);
+          }
+          return box;
+        });
+        console.log(JSON.stringify({boards,stops:walks[0].stops,via:walks[0].via,entry:s.pose(s.entrances.market)}))
     """]))
+def west_signs(v,boards):
+    p=v.page
+    press(p,'#city-map-toggle')
+    press(p,'#city-map-content [data-place-id="observatory"]')
+    p.wait_for_function("document.querySelector('#street-load').hidden&&!document.querySelector('#viewer[data-glide]')")
+    p.wait_for_function("performance.getEntriesByName('island:residency').at(-1).detail.some(r=>r.id==='sky'&&r.lod==='near')")
+    settle(p)
+    capture(v,'west-signs')
+    # Project the complete outer faces, including their other side, in
+    # the actual camera. Do not reposition it to make the signs fit.
+    frames=p.evaluate("""boards=>{
+      const c=islandMotion.eye,root=document.querySelector('#viewer');
+      const {width,height,left,top}=root.getBoundingClientRect();
+      const controls=[...root.querySelectorAll('button,.sky-tag,#location,#island-fps,#walking-cue')]
+        .filter(el=>el.offsetWidth&&el.offsetHeight&&getComputedStyle(el).visibility==='visible')
+        .map(el=>el.getBoundingClientRect());
+      return boards.map(pts=>{
+        const points=pts.map(p=>c.position.clone().set(...p).project(c));
+        const x=points.map(p=>(1+p.x)*width/2),y=points.map(p=>(1-p.y)*height/2);
+        const l=Math.min(...x),r=Math.max(...x),a=Math.min(...y),b=Math.max(...y);
+        return {x:[l,r],y:[a,b],margin:Math.min(l,width-r,a,height-b),fov:c.fov,
+          visible:points.every(p=>p.z>=-1&&p.z<1),
+          covered:controls.some(q=>Math.min(r+left-q.x,q.right-l-left,b+top-q.y,q.bottom-a-top)>0)};
+      });
+    }""",boards)
+    v.data['boards']=frames
+    assert len(frames)==2 and all(b['visible'] and not b['covered'] and b['margin']>5 for b in frames),frames
+    v.weight('deck')
 def check(v):
     p=v.page
     gate(v,'clothing-shop')
@@ -67,5 +103,6 @@ def check(v):
             look(p,extra[-1][1],.061);look(p,stop[3],.034);look(p,stop[3],stop[4])
     assert 6.5<q['x']<9.72 and p.url.endswith('?place=clothing-shop')
     v.weight('indoor')
+    west_signs(v,plan['boards'])
     done(v)
 if __name__=='__main__':test_visit(check)

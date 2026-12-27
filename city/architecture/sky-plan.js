@@ -36,7 +36,7 @@ export const orrery=fixture('studySolar',[-4.558,site.floor,2.991,Math.PI],[-.89
 });
 export const bench=fixture('skySeat',[-2.369,0,2.49,Math.PI-.742],[-.8,.8,-.25,.249]);
 export const column=[[-3.837,-1.706],[-3.218,-2.612],[-1.847,-3.703],[-.929,-4.035]];
-export const posts=[[-4.021,-1.599],[-4.021,1.594]];
+export const posts=site.westSigns.map(({x,z})=>[x,z]);
 export const ends=[along(0,site.arc),along(180,site.arc)];
 export const ring=site.radius-.133;
 export const gap=.372;

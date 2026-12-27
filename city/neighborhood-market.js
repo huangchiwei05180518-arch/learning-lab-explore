@@ -8,7 +8,15 @@ const post=[px+.02,px+.17,pz-.1,pz+.07];
 // The gaps between furniture and posts lead up to the timber screens.
 // Use the same continuous wall bounds for walking and the detailed model.
 export const marketScreens=[11.413,14.328].map(x=>[x-.0365,x+.0365,32.639,37.369]);
+// The arch stands outside the old timber posts. Use its widest course
+// for both levels of detail and for the walking margin in plan space.
+const start=market.plot[2]-.082,end=market.plot[3]+.115;
+export const marketVault={start,end,width:.244,depth:.177,
+  sides:[-1,1].map(d=>({d,x:market.cx+d*1.378})),ends:[start+.127,end-.135]};
 const solids=[...market.stalls,...marketSite.stores,marketSite.baskets,marketSite.planter,...marketScreens];
+const {width,depth}=marketVault;
+for(const {x} of marketVault.sides)for(const z of marketVault.ends)
+  solids.push([x-width/2,x+width/2,z-depth/2,z+depth/2]);
 export function marketBlocked(x,z){
   if(marketSite.shifted)[x,z]=marketSite.local(x,z);
   return solids.some(([l,r,n,f])=>x>=l-.093&&x<=r+.093&&z>=n-.075&&z<=f+.075)

@@ -2,14 +2,15 @@
 // for the street view and the walk from the shutters to the rain court.
 import {shell} from './shell.js';
 import {marketSite,clinic} from './sites.js';
+import {marketVault} from '../neighborhood-market.js?v=city-neighborhood-market-1';
 
 const half=Math.PI/2,pi=Math.PI;
 const brass=0xffbd55,ivory=0xffedcb,bronze=0x9f5632,green=0x175951,
   slate=0x284855,white=0xfcf7ea,sea=0x1f8581;
 const count=20;
 const [cx]=marketSite.origin;
-const [, ,back,front]=marketSite.plot;
-const end=front+.115,start=back-.082;
+const front=marketSite.plot[3];
+const {start,end}=marketVault;
 const spring=2.047,lining=.331;
 export function arch(step,z,depth=0){
   const a=pi*step/count-half;
@@ -94,7 +95,7 @@ export function bazaarRoof(s,near){
     s.box(pearl,x,spring+.004,(start+end)*.5,.316,.046,length+.009);
   }
   // Stone courses lap onto the outside of the existing slatted walls.
-  for(const d of [-1,1]){
+  for(const {d,x} of marketVault.sides){
     const u=d<0?11.361:14.381;
     s.box(iron,u,.506,(start+end)/2,.043,.986,length-.14);
     for(let k=0;k<(near?7:1);k++){
@@ -102,11 +103,10 @@ export function bazaarRoof(s,near){
       s.box(granite[(k+2)%5],u+d*.023,.501,z,.04,.741,w-.017);
     }
     s.box(pearl,u+d*.011,.957,(start+end)/2,.116,.099,length-.128);
-    for(const z of [start+.127,end-.135]){
-      const x=cx+d*1.378;
+    for(const z of marketVault.ends){
       s.box(iron,x,1.011,z,.232,2.044,.154);
       s.box(pearl,x,1.015,z,.132,1.948,.169);
-      s.box(granite[3],x,.254,z,.244,.479,.177);
+      s.box(granite[3],x,.254,z,marketVault.width,.479,marketVault.depth);
     }
   }
   // Taut cable net and glazing on each side. The wayfinding band and

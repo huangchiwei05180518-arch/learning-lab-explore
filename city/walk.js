@@ -234,6 +234,15 @@ for(const [view,w,h,r] of [
   const [x,z,yaw]=civic.pose(view);
   signViews.push({x,z,yaw,w,h,r:r*civic.scale,edge:.24});
 }
+// The two signs share the sightline along the west path. Fit their
+// outer edges including the arrow, without moving the saved entrance.
+{
+  const at=skyDeck.entrances.observatory;
+  const [x,z,yaw]=skyDeck.pose(at);
+  const w=Math.max(...skyDeck.westSigns.map(s=>
+    (Math.abs(s.z-at[1])+s.width/2+.3)/(s.x-at[0]-.09)));
+  signViews.push({x,z,yaw,w,h:.5,r:skyDeck.scale,edge:.5});
+}
 // The desks are closer together than the walking camera's easing
 // distance. Keep the widest requested frame through a turn, rather than
 // resetting to the street lens between two neighbouring controls.

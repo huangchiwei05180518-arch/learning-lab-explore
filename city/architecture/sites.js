@@ -429,9 +429,15 @@ export const gym=defineSite({
 // The meridian is a survey reference. The open instrument terrace sits
 // clear of the library eaves, shop backs and the two underground platforms.
 const deckRadius=4.4;
+// Two suspended signs span the edges of the west approach. Keep the
+// walkway beneath them clear and reserve only their footprints for flight.
+const westSigns=[
+  {x:-4.021,z:-1.599,y:2.47,width:1.565,height:.675},
+  {x:-4.021,z:1.594,y:2.47,width:1.938,height:.495}
+];
 export const skyDeck=defineSite({
   id:'sky',origin:[0,0],position:[20.1,27.96],heading:0,scale:1,
-  radius:deckRadius,floor:.095,altitude:deckElevation,
+  radius:deckRadius,floor:.095,altitude:deckElevation,westSigns,
   footprint:[-deckRadius,deckRadius,-deckRadius,deckRadius],
   // Derive the bend from the open strip between the rear wall of the
   // library and the two north-facing shops. Guide and ground share it.
@@ -441,7 +447,8 @@ export const skyDeck=defineSite({
   entrances:{observatory:[-8.26,0,-Math.PI/2,.031]},
   instrument:[1.906,-.279],arc:3.716,desk:[-2.268,-2.339,.704],
   roof:0,roofs:[[-.275,.275,-3.94,3.94,4.79],[-4.06,-.713,-4.37,-1.12,3.493],
-    [1.257,2.567,-1.87,1.22,3.35],[-4.24,-3.73,-2.28,-.72,2.65]]
+    [1.257,2.567,-1.87,1.22,3.35],
+    ...westSigns.map(({x,y,z,width,height})=>[x-.225,x+.3,z-width/2-.1,z+width/2+.1,y+height/2+.12])]
 });
 // East end of the meridian walk. All dimensions below are island drawing
 // units. The visitor centre, tower, capsule eye and chase camera use one pad.

@@ -281,15 +281,16 @@ function terrace({box,tube,soft,group,art,sign,face}){
     tube(brass,[x,.928,z],[x,1.037,z],.105);
     tube(teal,[x,1.037,z],[x,1.076,z],.123);
   }
-  const [u,v]=posts[0];
-  box(teal,u,1.312,v,.123,2.412,.145);
-  soft(iron,u,2.051,v,1.565,.675,.151,.071,0,-half);
-  sign('觀月台',u-.082,2.051,v,1.427,.533,-half,navy,cream);
-  sign('中央廣場',u+.082,2.051,v,1.405,.488,half,navy,cream);
-  const [a,b]=posts[1];
-  tube(teal,[a,1.063,b],[a,1.865,b],.06);
-  soft(iron,a,1.815,b,1.938,.495,.131,.058,0,-half);
-  sign('太陽系模型 →',a-.072,1.815,b,1.867,.407,-half,navy,'#ffdc8d');
+  const [entry,solar]=site.westSigns;
+  const {x:u,z:v}=entry,{x:a,z:b}=solar;
+  const base=.106,top=entry.y+entry.height/2+.065;
+  box(teal,u,(base+top)/2,v,.123,top-base,.145);
+  soft(iron,u,entry.y,v,entry.width,entry.height,.151,.071,0,-half);
+  sign('觀月台',u-.082,entry.y,v,1.427,.533,-half,navy,cream);
+  sign('中央廣場',u+.082,entry.y,v,1.405,.488,half,navy,cream);
+  tube(teal,[a,1.063,b],[a,solar.y+.05,b],.06);
+  soft(iron,a,solar.y,b,solar.width,solar.height,.131,.058,0,-half);
+  sign('太陽系模型 →',a-.072,solar.y,b,1.867,.407,-half,navy,'#ffdc8d');
   // The connecting street and the deck share a bevel-free landing.
   const x=site.entrances.observatory[0];
   box(0xe4d6b8,(x-3.73)/2,.005,0,-x-3.73,.155,2.25);
