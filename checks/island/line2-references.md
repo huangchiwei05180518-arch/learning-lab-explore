@@ -523,3 +523,11 @@
 - 警車取材自美國 GM 警用多用途車。雙排巡邏艙、側踏板和後艙做出勤務車比例，使用島內自有配色。 [車輛資料](https://www.gmenvolve.com/fleet/police)
 
 實走範圍包含消防局三個出勤車位、警局側車道和機場停機坪。比對當前可操作的場景，保留原有車體和路徑。
+
+## 46a　從兩端找到接駁站
+
+對照[庫里奇巴管狀站](https://www.urbs.curitiba.pr.gov.br/portal/estacao-tubo-da-rodoferroviaria-sera-reativada-a-partir-de-amanha-sabado-28-11/)的弧頂與端框、[克倫巴赫木構站亭](https://www.ensamble.info/bus-stop)的疊木屋頂和[紐約市街道候車亭](https://www.nyc.gov/html/dot/html/infrastructure/streetfurniture.shtml#busshelter)的透明懸臂棚。保留各站不同的屋頂與既有站名。
+
+參照 [NACTO 站點導引](https://nacto.org/publication/transit-street-design-guide/station-stop-elements/passenger-information-wayfinding/)和 [紐約公車乘車資訊](https://www.mta.info/guides/riding-the-bus)，讓兩端來客先看到運具圖記、到站再找路線圖。雙側原有圖記保留。圓框、車形和支架皆依島上站亭重畫。
+
+用 `DISTANCE_SET=shelters bash checks/island/line2/run.sh views after street-study 320 390 1280` 走六個位置，另以無字模式再走。以 `node checks/island/curb-angles.mjs 路線根目錄` 查實走視線，將車窗、路線燈、頭燈和輪胎六個中心投影回當下的畫布，比對相機與路標的實測範圍。

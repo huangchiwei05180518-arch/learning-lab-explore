@@ -6,6 +6,8 @@ import {canopies,stops,dutyDesk} from './shuttle-plan.js';
 
 const deep=0x173748,metal=0xc4d4d6,amber=0xffb236,glass=0x8ddae3;
 const half=Math.PI/2;
+const pitch=.224;
+const shopHeight=(d,v)=>.088+(v+d/2-.044)*pitch;
 function vault(s,w,d,near){
   // Half tube. Glazing, equal chords and the raised hoops meet on the
   // same points. Rails transfer the end loads to the two rear posts.
@@ -63,8 +65,8 @@ function slats(s,w,d,near){
 function blade(s,w,d,near){
   // A single, rising plate over the narrow shop sidewalk. Two stainless
   // arms share the posts of the route map. The fascia is clear of the lamp.
-  const slope=.224,z=d*.5-.044;
-  const h=v=>.088+(v+z)*slope,t=-Math.atan(slope);
+  const z=d*.5-.044;
+  const h=v=>shopHeight(d,v),t=-Math.atan(pitch);
   const point=(x,v)=>[x,h(v),v];
   for(const u of [-1,1]){
     const a=u*w*.5;
@@ -80,25 +82,51 @@ export function stopRoof(s,i,near){
   const [x,y,z,w,d,r]=canopies[i];
   s.group(x,y,z,r,()=>[vault,slats,blade][i](s,w,d,near));
 }
-// Solid bus pictogram on both fascias. Occupy the same outline when
-// lettering streams in. The shorter eastern roof has less end clearance.
-export function busBadge({box,tube},i,near){
-  const [,,,,d]=canopies[i],x=[1.604,-1.304,-1.218][i];
-  const h=-.149,r=i===2?.279:.347;
-  for(const u of [-1,1]){
-    const z=v=>u*(d/2-.011+v);
-    const dot=(c,a,b,v,end,t)=>tube(c,[x+a,h+b,z(v)],[x+a,h+b,z(end)],t,t,near?20:10);
-    dot(deep,0,0,-.063,.039,r);
-    dot(amber,0,0,.038,.049,r*.903);
-    // Cab, windscreen, route light, contrasting lamps and wheels.
-    box(deep,x,h+.042*r,z(.055),1.174*r,1.138*r,.019);
-    box(0xe1f6ed,x,h+.12*r,z(.067),.947*r,.444*r,.011);
-    box(0xffea97,x,h+.484*r,z(.067),.503*r,.104*r,.011);
-    for(const side of [-1,1]){
-      const a=x+side*.38*r;
-      box(deep,a,h-.559*r,z(.054),.193*r,.228*r,.02);
-      box(0xfff5bf,a,h-.325*r,z(.067),.184*r,.147*r,.012);
+// Front and back face across the street. The narrow returns also
+// need to read from a pavement parallel to the long edge of the stop.
+export function endBadge(i){
+  const w=canopies[i][3];
+  return [w/2-.043,i?-.176:.039,i===0?.336:i===1?.371:.357,i?0:.684];
+}
+export function busBadge({group,box,tube,face},i,near){
+  const d=canopies[i][4],x=[1.604,-1.304,-1.218][i];
+  const [edge,drop,radius,offset]=endBadge(i);
+  function disk(r){
+    const sides=near?20:12;
+    tube(deep,[0,0,-.063],[0,0,.054],r,r,sides);
+    // The coloured enamel and the vehicle detail are applied to the
+    // front of the metal disc. They need no hidden rear or side faces.
+    const rim=k=>[.903*r*Math.cos(k*2*Math.PI/sides),.903*r*Math.sin(k*2*Math.PI/sides),.059];
+    for(let k=1;k<sides-2;k+=2)face(amber,rim(0),rim(k),rim(k+1),rim(k+2));
+    function mark(c,x,y,w,h,z){
+      const corner=(a,b)=>[r*(x+a*w/2),r*(y+b*h/2),z];
+      face(c,corner(-1,-1),corner(1,-1),corner(1,1),corner(-1,1));
     }
+    mark(deep,0,.042,1.174,1.138,.0645);
+    mark(0xe1f6ed,0,.12,.947,.444,.0725);
+    mark(0xffea97,0,.484,.503,.104,.0725);
+    for(const sign of [-1,1]){
+      mark(deep,sign*.38,-.559,.193,.228,.064);
+      mark(0xfff5bf,sign*.38,-.325,.184,.147,.073);
+    }
+  }
+  for(const side of [-1,1]){
+    group(x,-.149,side*(d/2-.011),side===1?0:Math.PI,()=>disk(i===2?.279:.347));
+    group(side*edge,drop,offset,side*half,()=>{
+      // Tie the disc into both fascias. The inclined shop roof needs
+      // two short hangers of different lengths at the end of the blade.
+      box(deep,side*offset,-drop-.074,-.074,d-.055,.139,.126);
+      if(!i){
+        // A steel hanger on the end hoop, above the fascia sightline.
+        const top=Math.sqrt((d/2-.044)**2-offset**2);
+        box(deep,0,(top-drop)/2,-.073,.092,top-drop+.04,.071);
+      }
+      if(i===2)for(const k of [-.49,.49]){
+        const top=shopHeight(d,-side*k);
+        box(metal,k,(top-.088)/2-drop,-.031,.047,top+.114,.049);
+      }
+      disk(radius);
+    });
   }
 }
 
@@ -142,6 +170,12 @@ export function stopProfile(b,i){
     const [a,h,c,w,d,r]=canopies[i];
     s.group(a,h,c,r,()=>{
       for(const u of [-1,1])s.box(deep,0,-.123,u*(d/2-.047),w-.071,.205,.09);
+      // Leave a continuous load path from the roof across the two
+      // map posts when the detailed canopy braces are unloaded.
+      const panel=(stops[i].map.mount()[0]-a)*(i===2?-1:1);
+      for(const u of [-1,1]){
+        s.box(deep,panel+u*.783,i?-.093:-.138,0,.114,i?.124:.218,d-.046);
+      }
       busBadge(s,i,false);
     });
     itinerary(s,stops[i]);
