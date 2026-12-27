@@ -2,25 +2,27 @@
 
 [PR #63](https://github.com/huangchiwei05180518-arch/learning-lab-explore/pull/63) · [五棟參照和選型](README.md) · [整合前 55 站、舊版實測及試接](chain-history.md) · [消防版完整收據](proof/chain-joined.json) · [無字截圖與盲測](proof/chain-cameras.json) · [第二線衝突對照](proof/chain-compatibility.json)
 
-**三寬連走**　[5c5ba30](https://github.com/huangchiwei05180518-arch/learning-lab-explore/commit/5c5ba30bef46bcddfe25b31690f36f380c848216) 各寬對照原 55 站，另走花園和身體展廊 9 站。27 筆操作後狀態及八段跨區都核對完成。場景峰值 23,492,108 B，安裝上界 24,757,822 B，距 24 MiB 尚餘 408,002 B。390、320 均為瀏覽器觸控模擬，未驗手機實機。
+**三寬連走**　[a8f2809](https://github.com/huangchiwei05180518-arch/learning-lab-explore/commit/a8f2809e59b4f1849b9a1363df96175da40273df) 各寬對照原 55 站，另走花園和身體展廊 9 站。27 筆操作後狀態及八段跨區都核對完成。場景峰值 24,305,216 B，安裝上界 24,796,834 B，距 24 MiB 尚餘 368,990 B。390、320 均為瀏覽器觸控模擬，未驗手機實機。
 
 ## 分批正式站核對
 
-**已上站**　醫院、學校。主線 [75091ca](https://github.com/huangchiwei05180518-arch/learning-lab-explore/commit/75091ca00de499317b6113aa2c129ee21b750be0) 的正式頁尾為 [319be42](https://github.com/huangchiwei05180518-arch/learning-lab-explore/commit/319be425393892285d575c43ff64e2c5f452942c)。入口與資源共 32 份逐檔核對相同，其中 10 份第三線專屬模組與本分支逐位元相同。
+**已上站**　醫院、學校、圖書館。主線 [4ad9ddc](https://github.com/huangchiwei05180518-arch/learning-lab-explore/commit/4ad9ddc431e6d110c7c4e2bbef4874318b5c5434) 的正式頁尾為 [129cf9a](https://github.com/huangchiwei05180518-arch/learning-lab-explore/commit/129cf9a6c24a16601d9027a096ae9b4571e81b4e)。入口與資源共 35 份逐檔核對相同，其中 13 份第三線專屬模組與本分支逐位元相同。
 
-**待整合**　圖書館、機場、港口。[7daca00](https://github.com/huangchiwei05180518-arch/learning-lab-explore/commit/7daca003ad5afa4f3cb83363437d1d1232121881) 保留主線已接入的程式與測試。相對 75091ca，只需接入 9 份專屬模組和 3 份共用檔。`city/architecture/blocks.js` 掛載，`blocks.min.js` 重建，`knowledge-city.html` 只換 blocks 的版本。遊戲程式目錄與 f3d2f54 完全一致。
+**待整合**　機場、港口。[bd4bb46](https://github.com/huangchiwei05180518-arch/learning-lab-explore/commit/bd4bb46b1e186d4e8bc75ecd6b3bb0c32306f502) 保留主線已接入的程式與測試。相對 4ad9ddc，只需接入 6 份專屬模組和 3 份共用檔。`city/architecture/blocks.js` 掛載，`blocks.min.js` 重建，`knowledge-city.html` 只換 blocks 的版本。遊戲程式目錄與 f3d2f54 完全一致。
 
-**兩線同時接入**　Git 試接 #62 [76b11de](https://github.com/huangchiwei05180518-arch/learning-lab-explore/commit/76b11dedc474f9eeeaf9b2e9eaf0c852b04ac678) 到 75091ca、7daca00，兩組清單均為 16 份。`blocks.js` 可自動合併。`sites.js` 保留 −30.69 的左翼尖邊界、8.104 穹頂及展廊的 `reclaimWall` 和 `terminalPlan.wingRoof`。候船棚換新窗時要把救生圈移到窗台。第二線 156b783 依實際幾何和索引寬度量測商場，在三個副本均通過。
+**兩線同時接入**　Git 試接 #62 [53b4ffa](https://github.com/huangchiwei05180518-arch/learning-lab-explore/commit/53b4ffa23d8c015eee528409a62905581c49d244) 到 4ad9ddc、bd4bb46，兩組清單均為 16 份。`blocks.js` 可自動合併。`sites.js` 保留 −30.69 的左翼尖邊界、8.104 穹頂及展廊的 `reclaimWall` 和 `terminalPlan.wingRoof`。候船棚換新窗時要把救生圈移到窗台。第二線 156b783 依實際幾何和索引寬度量測商場，在三個副本均通過。
 
 正式站 7761002 完成三寬正門延遲與退回測試，320 另做失敗後重試。各寬抽查 78 張，取樣無全黑，進出只載入室內一次，全程維持同一頁面。門檻短測場景峰值 18,379,704 B。
 
-[公開資源、剩餘檔案與衝突清單](proof/chain-school-stage.json)
+[公開資源、剩餘檔案與衝突清單](proof/chain-library-stage.json)
+
+**圖書館與觀月台試接**　以上述主線 4ad9ddc、第三線 bd4bb46 與第二線 53b4ffa 的 Git 樹另建隔離副本。確認 `libraryCrossing` 和 `deckProfile` 各掛載一次。新版候船棚先重現舊救生圈遮窗，再移到窗台。重建、產物核對和 18 項檢查通過，含觀月台、圖書館、機場、港口、商場與展廊。機場 18 站與港口 12 站及入口保留，飛行展廊另接 4 站。此為 Node 試接，不計入瀏覽器或正式站預算。[逐項結果與衝突選擇](proof/chain-observatory.json)
 
 **主線整合**　請用本分支最新狀態。只有同時接入第二線新客船，才需按[候船棚試接](ferry-integration.md)調整窗前救生圈。兩條工程線各版本的試接、交接圖與原始數字分列如下。
 
 消防版複驗以 main [6da95b7](https://github.com/huangchiwei05180518-arch/learning-lab-explore/commit/6da95b7bcd20895c09474e7850c7564c79502394) 為基準，後續已依序同步體育館、機場穹頂和翼尖淨空。請整合 `codex/line3-civic-landmarks-20261226` 最新提交。[e6c81bd](https://github.com/huangchiwei05180518-arch/learning-lab-explore/commit/e6c81bd77e087c9e2cff453616442471cac66287) 已解開三份醫院檔案的衝突，[ad3a8a9](https://github.com/huangchiwei05180518-arch/learning-lab-explore/commit/ad3a8a9024a7cbb35d11b78aa400559aa978e987) 保留主線新增的消防訓練橋、上層展廊恢復與續走。這兩筆只進第三線。沒有寫入 main、#62 或部署。主線毋須再套先前交付的 patch。
 
-正式站先前顯示 `d06c22f`，對應 `8a8597f`。在 2026-12-27 00:03 UTC 重查，[正式入口](https://huangchiwei05180518-arch.github.io/learning-lab-explore/knowledge-city.html) 顯示 [d23d4aa](https://github.com/huangchiwei05180518-arch/learning-lab-explore/commit/d23d4aa5a39cb21e1b5d0ddc932f42800578826c)。入口及 17 份載入資源與 `6da95b7` 逐位元相同。實走均使用本機封存的第三線提交，正式站只作唯讀比對。
+正式站先前顯示 `d06c22f`，對應 `8a8597f`。在 2026-12-27 00:03 UTC 重查，[正式入口](https://huangchiwei05180518-arch.github.io/learning-lab-explore/knowledge-city.html) 顯示 [d23d4aa](https://github.com/huangchiwei05180518-arch/learning-lab-explore/commit/d23d4aa5a39cb21e1b5d0ddc932f42800578826c)。入口及 17 份載入資源與 `6da95b7` 逐位元相同。此處記錄早期正式站的唯讀資源比對。下方五棟連走使用封存提交，各正式站單棟走訪另列。
 
 ## 主線接入醫院與門口實走 · [af904ea](https://github.com/huangchiwei05180518-arch/learning-lab-explore/commit/af904ea20265dc09f806ffeb9f6514c56939e9f2)
 
@@ -82,7 +84,42 @@
 
 穹頂邊緣 128 次、通道 172 個位置，航廈遠近景視線各 995 條、室內 1,323 條，醫院 22 站、6,865 個走位與 14,355 條射線均通過。合計 34 項檢查中 32 項通過，`door-sweep` 和 `terminal` 在 `f3c49ee` 及 `a8f2809` 都失敗，分別為影城樓梯與列車站雨棚，與下方歷次試驗相同。
 
-穹頂版連走另驗中，以下歷史數據均標明其提交。各項預算不外推至其他版本。
+### 機場穹頂版三寬複驗
+
+以下數字來自 `a8f2809`。各寬用一頁連走五棟，核對原 55 站、身體展廊與花園 9 站、27 筆操作後狀態及 8 段跨區。390 和 320 是觸控模擬，手機實機未驗。各寬核對移動畫面和眼位，抽樣未見黑畫面、穿牆、卡住或跨頁跳切。[三寬數字與逐站核對](proof/chain-dome.json)
+
+|寬度|站點|路程樣點|抽圖|最低均亮度／255|最大步距|最大轉角 rad|跨區總長|回院誤差|
+|---|---|---|---|---|---|---|---|---|
+|1280 × 900|64|4,253|1,188|76.626|0.5008|0.4677|564.382|0.01826|
+|390 × 844|64|4,425|1,210|97.539|0.5008|0.4677|567.481|0.049|
+|320 × 568|64|4,597|1,257|98.933|0.5008|0.4677|571.302|0.08388|
+
+|跨區長度 ／ 距地圖落點|1280|390|320|
+|---|---|---|---|
+|醫院 → 學校|24.907 ／ 0.22424|24.905 ／ 0.02257|24.406 ／ 0.09360|
+|學校 → 圖書館|19.734 ／ 0.00000|19.670 ／ 0.00000|19.677 ／ 0.00000|
+|圖書館 → 機場|81.919 ／ 0.15857|81.698 ／ 0.15371|83.497 ／ 0.08572|
+|機場 → 港口|155.995 ／ 0.13101|157.071 ／ 0.14454|157.801 ／ 0.06723|
+|港口 → 機場|155.432 ／ 0.14304|157.067 ／ 0.20816|159.103 ／ 0.21309|
+|機場 → 圖書館|81.891 ／ 0.11711|82.112 ／ 0.05669|82.002 ／ 0.00879|
+|圖書館 → 學校|20.061 ／ 0.07304|20.035 ／ 0.07414|20.061 ／ 0.24684|
+|學校 → 醫院|24.443 ／ 0.01826|24.923 ／ 0.04900|24.755 ／ 0.08388|
+
+下載表為 gzip 本文，單位 B。每棟依序列沿途抵達 ／ 進入後追加，另開教材獨立列出。預算 24 MiB 即 25,165,824 B，依場景總量與安裝上界較高者計算餘量。
+
+|寬|冷首載|醫院|學校|圖書館|機場|港口|教材|四段回程|回廣場|
+|---|---|---|---|---|---|---|---|---|---|
+|1,280|809,922|19,221 ／ 8,033|22,414 ／ 2,213|7,471 ／ 2,929|53,054 ／ 9,545|73,714 ／ 0|2,020,840|0|0|
+|390|809,922|19,221 ／ 8,033|22,414 ／ 2,213|7,471 ／ 2,929|53,054 ／ 9,545|73,714 ／ 0|2,020,840|0|0|
+|320|809,922|19,221 ／ 8,033|22,414 ／ 2,213|7,471 ／ 2,929|53,054 ／ 9,545|73,714 ／ 0|2,020,840|7,351|0|
+
+|寬|廣場起始 B|回廣場 B|峰值時近景|場景峰值 B|安裝上界 B|餘量 B|
+|---|---|---|---|---|---|---|
+|1,280|9,390,084|9,656,620|air|24,305,216|24,796,834|368,990|
+|390|9,390,084|9,656,620|air|24,305,216|24,796,834|368,990|
+|320|9,390,084|9,656,620|air|24,305,216|24,796,834|368,990|
+
+港口走回機場的額外下載也計入表格。320 寬 7,351 B（market.js 3,569、market-hall.js 3,782）。這些來自沿路的資源載入，回廣場另列。
 
 ### #62 新客船和候船棚 · 限同時整合時
 

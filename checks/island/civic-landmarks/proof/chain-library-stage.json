@@ -1,0 +1,427 @@
+{
+ "branch": "bd4bb46b1e186d4e8bc75ecd6b3bb0c32306f502",
+ "main": "4ad9ddc431e6d110c7c4e2bbef4874318b5c5434",
+ "latestCompared": "53b4ffa23d8c015eee528409a62905581c49d244",
+ "conflicts": {
+  "4ad9ddc": [
+   "checks/island/air-craft.mjs",
+   "checks/island/air-garden.md",
+   "checks/island/arena-wave.mjs",
+   "checks/island/line2-references.md",
+   "checks/island/line2/air-turn.py",
+   "checks/island/line2/foot.py",
+   "checks/island/line2/gym-turn.py",
+   "checks/island/line2/structures.mjs",
+   "city/architecture/air-rim.js",
+   "city/architecture/air-rim.min.js",
+   "city/architecture/blocks.min.js",
+   "city/architecture/cloud-garden.js",
+   "city/architecture/sites.js",
+   "city/architecture/sites.min.js",
+   "city/architecture/street-forms.min.js",
+   "city/architecture/terminal.js"
+  ],
+  "bd4bb46": [
+   "checks/island/air-craft.mjs",
+   "checks/island/air-garden.md",
+   "checks/island/arena-wave.mjs",
+   "checks/island/line2-references.md",
+   "checks/island/line2/air-turn.py",
+   "checks/island/line2/foot.py",
+   "checks/island/line2/gym-turn.py",
+   "checks/island/line2/structures.mjs",
+   "city/architecture/air-rim.js",
+   "city/architecture/air-rim.min.js",
+   "city/architecture/blocks.min.js",
+   "city/architecture/cloud-garden.js",
+   "city/architecture/sites.js",
+   "city/architecture/sites.min.js",
+   "city/architecture/street-forms.min.js",
+   "city/architecture/terminal.js"
+  ]
+ },
+ "sameCityAs": "f3d2f5419cd9dd9897fa51b10629751da260f3ee",
+ "public": {
+  "kind": "HTTPS Pages",
+  "checkedUTC": "2026-12-27T02:24:40.480729+00:00",
+  "entry": "https://huangchiwei05180518-arch.github.io/learning-lab-explore/knowledge-city.html",
+  "publicFooter": "129cf9a6c24a16601d9027a096ae9b4571e81b4e",
+  "main": "4ad9ddc431e6d110c7c4e2bbef4874318b5c5434",
+  "testedBranchCode": "bd4bb46b1e186d4e8bc75ecd6b3bb0c32306f502",
+  "files": [
+   {
+    "module": "knowledge-city.html",
+    "path": "knowledge-city.html",
+    "status": 200,
+    "matchMain": true,
+    "matchThirdLine": null,
+    "bytes": 52940,
+    "sha256": "b51353649e1f5ace8d1eeb394e9a474c2f7f802d8c0f4bc64509ed1bb26e4a8a"
+   },
+   {
+    "module": "city/walk.js?v=island-streets-1",
+    "path": "city/walk.min.js?v=line3-health-1",
+    "status": 200,
+    "matchMain": true,
+    "matchThirdLine": null,
+    "bytes": 58683,
+    "sha256": "1daf17b82d24e82f5214966c7da5eeb1ed1ebeb49b259fc0ad1f3ba14ca715b6"
+   },
+   {
+    "module": "city/city.js?v=glide-1",
+    "path": "city/city.js?v=glide-1",
+    "status": 200,
+    "matchMain": true,
+    "matchThirdLine": null,
+    "bytes": 85079,
+    "sha256": "e2cd53cbcc559667d7d2a95e681ea8836cc972690ff270e7c933a351ea80cfa0"
+   },
+   {
+    "module": "city/passport.js",
+    "path": "city/passport.js?v=stamps-1",
+    "status": 200,
+    "matchMain": true,
+    "matchThirdLine": null,
+    "bytes": 31422,
+    "sha256": "5490db0cd6874675e3f5fb15eff2f9dc846d152b5ccd9f5d6fbd616e996c802f"
+   },
+   {
+    "module": "city/architecture/resources.js",
+    "path": "city/architecture/resources.js?v=island-revisit-6",
+    "status": 200,
+    "matchMain": true,
+    "matchThirdLine": null,
+    "bytes": 4297,
+    "sha256": "4de1dbfd94b1825e7c5f2a54f5d26635cf23c6f6368f40a181f881ce9f37efc9"
+   },
+   {
+    "module": "city/architecture/blocks.js",
+    "path": "city/architecture/blocks.min.js?v=line3-gallery-2",
+    "status": 200,
+    "matchMain": true,
+    "matchThirdLine": null,
+    "bytes": 16918,
+    "sha256": "596db89a0f995a7a15e46ae4852b290ddfd6c6842661b325a50210876a0a3ab0"
+   },
+   {
+    "module": "city/architecture/clinic.js",
+    "path": "city/architecture/clinic.js?v=line3-health-1",
+    "status": 200,
+    "matchMain": true,
+    "matchThirdLine": null,
+    "bytes": 3953,
+    "sha256": "844312303fc7e2a0af193c7f632db4f02f597387a96e76852ad131970cc061c1"
+   },
+   {
+    "module": "city/architecture/school.js",
+    "path": "city/architecture/school.js?v=line2-learning-2",
+    "status": 200,
+    "matchMain": true,
+    "matchThirdLine": null,
+    "bytes": 7483,
+    "sha256": "c8534d743459828ed7cb2c99bcf90d2db5c590115d8e9d71f8d9c1413601b469"
+   },
+   {
+    "module": "city/architecture/library.js",
+    "path": "city/architecture/library.js?v=island-rooms-1",
+    "status": 200,
+    "matchMain": true,
+    "matchThirdLine": null,
+    "bytes": 6738,
+    "sha256": "341f9f075c56540180df1e36f20514c4cb0fe200ea583b911a8be277bbca3f59"
+   },
+   {
+    "module": "city/architecture/harbour.js",
+    "path": "city/architecture/harbour.js?v=cycle-1",
+    "status": 200,
+    "matchMain": true,
+    "matchThirdLine": null,
+    "bytes": 2683,
+    "sha256": "f98ddf4b2b060f2956bed01940ad00d9028608a0fbcdcb3e628d6b43d90094b7"
+   },
+   {
+    "module": "city/architecture/terminal.js",
+    "path": "city/architecture/terminal.js?v=island-sill-1",
+    "status": 200,
+    "matchMain": true,
+    "matchThirdLine": null,
+    "bytes": 4226,
+    "sha256": "3f58923d67e44b1958a5b4554438a33740878368a93aae5fcb7f046ce8b39dae"
+   },
+   {
+    "module": "city/architecture/clinic-hall.js",
+    "path": "city/architecture/clinic-hall.js?v=line2-clinic-1",
+    "status": 200,
+    "matchMain": true,
+    "matchThirdLine": null,
+    "bytes": 10330,
+    "sha256": "6ca8f35d0fdca45c0ca4df5fd0f323072f80153e876f79548709814581b77d05"
+   },
+   {
+    "module": "city/architecture/air-interior.js",
+    "path": "city/architecture/air-interior.js?v=line2-galleries-1",
+    "status": 200,
+    "matchMain": true,
+    "matchThirdLine": null,
+    "bytes": 11932,
+    "sha256": "c8f1a2caf103d64871e1273c3433ae1ebb5cd64fbf52fcc340fd3e3e72f5b46c"
+   },
+   {
+    "module": "city/architecture/school-interior.js",
+    "path": "city/architecture/school-interior.js?v=island-rooms-1",
+    "status": 200,
+    "matchMain": true,
+    "matchThirdLine": null,
+    "bytes": 4492,
+    "sha256": "2543b16a263e7765159b8433ece3efe40ce9a29aef61104aca8b163ab91fa8b3"
+   },
+   {
+    "module": "city/architecture/library-interior.js",
+    "path": "city/architecture/library-interior.js?v=island-rooms-1",
+    "status": 200,
+    "matchMain": true,
+    "matchThirdLine": null,
+    "bytes": 6400,
+    "sha256": "9df44ab40fdfa0c5b41a19172a0bc2de09660403c9935651f0d3fe54c5156afb"
+   },
+   {
+    "module": "city/architecture/visits.js",
+    "path": "city/architecture/visits.min.js?v=line2-fire-4",
+    "status": 200,
+    "matchMain": true,
+    "matchThirdLine": null,
+    "bytes": 14247,
+    "sha256": "0b839789024ae8fc364ca01ced776061c8bf5e1f04de6b2ef316595935c2eef3"
+   },
+   {
+    "module": "city/architecture/pier-deck.js",
+    "path": "city/architecture/pier-deck.js",
+    "status": 200,
+    "matchMain": true,
+    "matchThirdLine": null,
+    "bytes": 13094,
+    "sha256": "f7affa04585d001d491a1eef69b60a1dd083d23abd22ade0781e96f08089673f"
+   },
+   {
+    "module": "city/architecture/sites.js",
+    "path": "city/architecture/sites.min.js?v=line3-health-1",
+    "status": 200,
+    "matchMain": true,
+    "matchThirdLine": null,
+    "bytes": 16458,
+    "sha256": "b41ac421424abf832219ac37ed8d1dcea6b39d3ee5af29058e50631ad91ffbdf"
+   },
+   {
+    "module": "city/architecture/health-plan.js",
+    "path": "city/architecture/health-plan.js?v=line3-health-1",
+    "status": 200,
+    "matchMain": true,
+    "matchThirdLine": null,
+    "bytes": 3850,
+    "sha256": "ac176001b9be2290077c135979fd3a95fccd6f456a1a5fc94790b9a9c981cd5a"
+   },
+   {
+    "module": "city/architecture/health-collection.js",
+    "path": "city/architecture/health-collection.js?v=line2-clinic-1",
+    "status": 200,
+    "matchMain": true,
+    "matchThirdLine": null,
+    "bytes": 681,
+    "sha256": "5e7b9560ab97082aa6de213a99cc4de8711a40d294627a652f9f1ea9cda3a9dd"
+   },
+   {
+    "module": "city/architecture/health-gallery.js",
+    "path": "city/architecture/health-gallery.js?v=line2-clinic-1",
+    "status": 200,
+    "matchMain": true,
+    "matchThirdLine": null,
+    "bytes": 5834,
+    "sha256": "626c3dfe89d5042ecaf3b7d62e44e910f6b5a4b9f137e8c0b26158e0a215da2c"
+   },
+   {
+    "module": "city/hospital-lobby.js?v=city-hospital-lobby-1",
+    "path": "city/hospital-lobby.js?v=line3-health-1",
+    "status": 200,
+    "matchMain": true,
+    "matchThirdLine": null,
+    "bytes": 4001,
+    "sha256": "56f9cef669f9d0dd87944f67a6742a0369de04178f367338619dd7190defaac5"
+   },
+   {
+    "module": "city/architecture/civic-landmarks/clinic-bay.js",
+    "path": "city/architecture/civic-landmarks/clinic-bay.js",
+    "status": 200,
+    "matchMain": true,
+    "matchThirdLine": true,
+    "bytes": 2978,
+    "sha256": "3901cce79775384a6e8e6e702fd2e7c7ca285bc97428a3c59437d0b2044cffcb"
+   },
+   {
+    "module": "city/architecture/civic-landmarks/clinic.js",
+    "path": "city/architecture/civic-landmarks/clinic.js",
+    "status": 200,
+    "matchMain": true,
+    "matchThirdLine": true,
+    "bytes": 3935,
+    "sha256": "c5c80465de6fc002102e0b447219aacdf1fcb08c5212a24732ec54e5007778e4"
+   },
+   {
+    "module": "city/architecture/civic-landmarks/hospital-areas.js",
+    "path": "city/architecture/civic-landmarks/hospital-areas.js",
+    "status": 200,
+    "matchMain": true,
+    "matchThirdLine": true,
+    "bytes": 623,
+    "sha256": "92e6785f57b40870e336b9d2b84c7bec165854ff886fab0f758c9677662d1ef9"
+   },
+   {
+    "module": "city/architecture/civic-landmarks/hospital-exterior.js",
+    "path": "city/architecture/civic-landmarks/hospital-exterior.js",
+    "status": 200,
+    "matchMain": true,
+    "matchThirdLine": true,
+    "bytes": 9162,
+    "sha256": "8ee43d9243c140201a3cf53d32a368cf938ff95069b8b25d758b21b8eaa9fff2"
+   },
+   {
+    "module": "city/architecture/civic-landmarks/hospital-inside.js",
+    "path": "city/architecture/civic-landmarks/hospital-inside.js",
+    "status": 200,
+    "matchMain": true,
+    "matchThirdLine": true,
+    "bytes": 9457,
+    "sha256": "15444c72c8f69fc4a342e4622f77425b53e013220cf96c9ccc78c0b60596e377"
+   },
+   {
+    "module": "city/architecture/civic-landmarks/hospital-plan.js",
+    "path": "city/architecture/civic-landmarks/hospital-plan.js",
+    "status": 200,
+    "matchMain": true,
+    "matchThirdLine": true,
+    "bytes": 5853,
+    "sha256": "0745824a7648aa0342768d81182b82f45aaef3572b08a29ab70e3d4de123e38c"
+   },
+   {
+    "module": "city/architecture/civic-landmarks/hospital-threshold.js",
+    "path": "city/architecture/civic-landmarks/hospital-threshold.js",
+    "status": 200,
+    "matchMain": true,
+    "matchThirdLine": true,
+    "bytes": 2629,
+    "sha256": "0bec2cabe5b6dc68c5a9deec29177100495719bf5dba4fb9f7d10945e11419f1"
+   },
+   {
+    "module": "city/architecture/civic-landmarks/hospital-units.js",
+    "path": "city/architecture/civic-landmarks/hospital-units.js",
+    "status": 200,
+    "matchMain": true,
+    "matchThirdLine": true,
+    "bytes": 528,
+    "sha256": "82d416afce34d294df6065b5df01f89e87637bf20768728024b4d2500c000d1d"
+   },
+   {
+    "module": "city/architecture/civic-landmarks/library-crossing.js",
+    "path": "city/architecture/civic-landmarks/library-crossing.js",
+    "status": 200,
+    "matchMain": true,
+    "matchThirdLine": true,
+    "bytes": 323,
+    "sha256": "31bca5fd9046db56ee85ffe53263485b183ed49bd6398b83eb7da178b032b851"
+   },
+   {
+    "module": "city/architecture/civic-landmarks/library-entry.js",
+    "path": "city/architecture/civic-landmarks/library-entry.js",
+    "status": 200,
+    "matchMain": true,
+    "matchThirdLine": true,
+    "bytes": 383,
+    "sha256": "cf69c57ebc6c7eadd023fc2553a82921b8695e1120c14b2822a4158661fdc29d"
+   },
+   {
+    "module": "city/architecture/civic-landmarks/library.js",
+    "path": "city/architecture/civic-landmarks/library.js",
+    "status": 200,
+    "matchMain": true,
+    "matchThirdLine": true,
+    "bytes": 8999,
+    "sha256": "4c9d94ac25bcb8e31080791b4088f595306f1afd364887d8705fff2d9109cdfb"
+   },
+   {
+    "module": "city/architecture/civic-landmarks/school-entry.js",
+    "path": "city/architecture/civic-landmarks/school-entry.js",
+    "status": 200,
+    "matchMain": true,
+    "matchThirdLine": true,
+    "bytes": 420,
+    "sha256": "9219beefc9b806f322c21bec22045b53c862c4df718683817f5fd86088815b34"
+   },
+   {
+    "module": "city/architecture/civic-landmarks/school.js",
+    "path": "city/architecture/civic-landmarks/school.js",
+    "status": 200,
+    "matchMain": true,
+    "matchThirdLine": true,
+    "bytes": 7553,
+    "sha256": "a55f9d1eecb94e63954a84646045e874f6ff54739f042afb3e22503297fef76b"
+   }
+  ],
+  "reachable": {
+   "clinic": {
+    "hospital-plan.js": true,
+    "hospital-units.js": true,
+    "hospital-threshold.js": true,
+    "hospital-inside.js": true,
+    "civic-landmarks/clinic.js": true,
+    "gardenWalk": true,
+    "clinicRoute": true
+   },
+   "blocks": {
+    "hospital-exterior.js": true,
+    "hospital-threshold.js": true,
+    "school-entry.js": true,
+    "library-entry.js": true
+   },
+   "lobby": {
+    "hospital-plan.js": true,
+    "hospital-units.js": true,
+    "clinic-bay.js": true
+   }
+  },
+  "missingFromMain": [
+   "city/architecture/civic-landmarks/air-entry.js",
+   "city/architecture/civic-landmarks/air-front.js",
+   "city/architecture/civic-landmarks/air.js",
+   "city/architecture/civic-landmarks/port-entry.js",
+   "city/architecture/civic-landmarks/port-front.js",
+   "city/architecture/civic-landmarks/port.js"
+  ]
+ },
+ "remaining": {
+  "city/architecture/blocks.js": "f747d154ec4b91e1655ada7cfd13ebaa90a7981349e3a319e474bf9459a081e7",
+  "city/architecture/blocks.min.js": "38bb0616941567a3dd32f0bc410e211cae7e4b886a4d0c507703574acddf28e5",
+  "city/architecture/civic-landmarks/air-entry.js": "1d7cab05f08a85f3c0ba6cae5b5844c7505e0a4eb9e2e766b73cf2225671521d",
+  "city/architecture/civic-landmarks/air-front.js": "dbafc6cd5d3a9e73b1ef796a48cb7da396291b892731f52a5d76e5ae0e1305b4",
+  "city/architecture/civic-landmarks/air.js": "a99df5035fd3795a88dba6503d35af6579edc9fb1fe42fd83f0a56bb9ba7a1a5",
+  "city/architecture/civic-landmarks/port-entry.js": "08a416dfd5cd1d498de3b316550764ed22e37fd9d5ad66b925e27e9038318c83",
+  "city/architecture/civic-landmarks/port-front.js": "36c70d81089ca507cfd5ab4174b75c43e3c584fc1d0efd3a362d6e614306fcdd",
+  "city/architecture/civic-landmarks/port.js": "e2f4c030c19a34129346d3df637875f344dbac057a02c7d51dca39eca37c17f7",
+  "knowledge-city.html": "57b969db69394b4fc8f2d2a35fb394315dbed1a1c15f3334dff8fb3cff9977ad"
+ },
+ "unchangedAdopted": [
+  "city/architecture/civic-landmarks/clinic-bay.js",
+  "city/architecture/civic-landmarks/clinic.js",
+  "city/architecture/civic-landmarks/hospital-areas.js",
+  "city/architecture/civic-landmarks/hospital-exterior.js",
+  "city/architecture/civic-landmarks/hospital-inside.js",
+  "city/architecture/civic-landmarks/hospital-plan.js",
+  "city/architecture/civic-landmarks/hospital-threshold.js",
+  "city/architecture/civic-landmarks/hospital-units.js",
+  "city/architecture/civic-landmarks/library-crossing.js",
+  "city/architecture/civic-landmarks/library-entry.js",
+  "city/architecture/civic-landmarks/library.js",
+  "city/architecture/civic-landmarks/school-entry.js",
+  "city/architecture/civic-landmarks/school.js"
+ ],
+ "active": "醫院、學校、圖書館",
+ "waiting": "機場、港口"
+}
