@@ -62,6 +62,8 @@ def check(v):
             active=toggle(k+'-on')
             assert active['control']==k and active['text']!=row['text']
             if i==9:
+                assert active['text']=='收起右舷綠燈、左舷紅燈' and not active['overflow']
+                assert '右舷綠燈' in p.locator(USE).get_attribute('aria-label')
                 aim('lit',118.144,57.281,.194)
                 look(p,s[3],s[4])
             assert toggle(k+'-off')['text']==row['text']
@@ -72,8 +74,12 @@ def check(v):
             aim('arch',90.431,56.468,.476)
             aim('seats',94.384,61.697,-.249)
         if i==3:aim('desk',89.963,57.032,-.134)
-        if i==4:aim('left-window',90.021,54.586,.107)
-        if i==5:aim('right-window',95.311,54.579,.128)
+        if i==4:
+            aim('left-window',90.021,54.586,.107)
+            aim('port-ring',89.956,54.70,-.51)
+        if i==5:
+            aim('right-window',95.311,54.579,.128)
+            aim('starboard-ring',94.584,54.70,-.51)
         if i==6:
             x,z=plan['benches'][1]
             along(v,'x',x,-pi/2,1,tol=.289)

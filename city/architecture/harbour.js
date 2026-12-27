@@ -42,7 +42,7 @@ export function fixtureAt(place){
   const {x,z}=local;
   const control=facingControl(controls,local);
   if(control)return control;
-  if(x>=111.13&&x<=117.134&&Math.abs(z-p.z)<.72)return ['deckLight','看船側位置燈','收起燈光示意'];
+  if(x>=111.13&&x<=117.134&&Math.abs(z-p.z)<.72)return ['deckLight','看船側位置燈','收起右舷綠燈、左舷紅燈'];
   return null;
 }
 export const walks=[site.route({

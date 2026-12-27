@@ -1,15 +1,16 @@
 // Contract, deck clearance, passenger sight lines and flight headroom for
 // the two representations of the harbour. No renderer or pose overrides.
 import assert from 'node:assert/strict';
-import {Vector3,Raycaster,Group} from '../../../vendor/three.module.js';
+import {Vector3,Raycaster,Group,Box3} from '../../../vendor/three.module.js';
 import {buildingById} from '../../../city/landmarks.js';
 import {eyeHeight,walkingHeight,seaLevel} from '../../../city/terrain.js?v=city-seabed-2';
 import {pierPlane as p,pierFloor,pierElevation} from '../../../city/passenger-pier.js?v=city-passenger-service-1';
-import {ferryPose,ferryCounter,passageChart,helm} from '../../../city/passenger-service.js?v=city-passenger-service-1';
+import {ferryPose,ferryCounter,passageChart,helm,serviceObstacle} from '../../../city/passenger-service.js?v=city-passenger-service-1';
 import {harbour as site} from '../../../city/architecture/sites.js';
 import * as original from '../../../city/architecture/harbour.js';
 import * as added from '../../../city/architecture/civic-landmarks/port-entry.js';
 import {passengerRoof} from '../../../city/architecture/civic-landmarks/port-front.js';
+import {portico} from '../../../city/architecture/pier-deck.js';
 import {landing} from '../../../city/architecture/civic-landmarks/port.js';
 import {studio} from '../../../city/architecture/studio.js';
 import {disposeBlock,sceneBytes} from '../../../city/architecture/resources.js';
@@ -36,6 +37,45 @@ for(let z=p.z-p.walkHalf+.01;z<p.z+p.walkHalf;z+=.025){
   rails++;
 }
 console.log(rails,'crossings blocked by original pier edges');
+// The rear sill is level but the planks underneath follow the shore.
+// Measure the highest plank under the complete width of each rescue ring.
+// Checking the mesh extremes also catches the rope, wraps and mounting plate.
+{
+  const floor=[],hall=studio(floor);
+  portico(hall);hall.finish();
+  const solid=floor.filter(m=>!m.material.transparent);
+  new Group().add(...solid).updateMatrixWorld(true);
+  const gear=[],fixtures=studio(gear);
+  landing(fixtures);fixtures.finish();
+  for(const centre of [89.956,94.584]){
+    const bounds=new Box3();
+    for(const part of gear){
+      const v=part.geometry.attributes.position;
+      for(let i=0;i<v.count;i++){
+        const point=new Vector3().fromBufferAttribute(v,i);
+        if(Math.abs(point.x-centre)<.45 && Math.abs(point.z-54.70)<.12 && point.y<1)
+          bounds.expandByPoint(point);
+      }
+    }
+    const {min,max}=bounds;
+    assert.ok(max.x-min.x>.4 && max.y-min.y>.4,'missing rescue ring at '+centre);
+    let high=-Infinity;
+    for(const x of [min.x,centre,max.x]){
+      for(const z of [54.69,max.z]){
+        const ray=new Raycaster(new Vector3(x,.43,z),new Vector3(0,-1,0),.001,.5);
+        const plank=ray.intersectObjects(solid,false)[0];
+        assert.ok(plank,'missing timber apron at '+[x,z]);
+        high=Math.max(high,plank.point.y);
+      }
+      assert.ok(serviceObstacle(...site.world(x,max.z)),'ring extends into aisle');
+    }
+    assert.ok(min.y-high>.015,'floor cuts through rescue ring '+[centre,min.y,high]);
+    assert.ok(max.y<.76,'rescue ring crosses the glazing at '+centre);
+    console.log('rescue ring / floor clearance / top / front',centre,min.y-high,max.y,max.z);
+  }
+  disposeBlock(new Group().add(...floor,...gear));
+}
+
 const [entryX,entryZ]=site.entrances[id];
 function eye(x,z){
   const ground=x>=p.foot?pierFloor(x):walkingHeight(...site.world(x,z));

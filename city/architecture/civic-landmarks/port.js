@@ -31,12 +31,12 @@ function rescue(s){
   tube(navy,[x,2.575,p.z+.84],[x+.31,2.575,p.z+.84],.042,.042,6);
   tube(bronze,[x,2.54,z],[x,3.173,z],.039,.039,6);
   float(s,x-.097,2.592,z,-half-.1);
-  // Hang the original two rings on the opaque sill. Their fasteners
-  // and outer handles stay inside the footprint of the glass partition.
+  // The western end of the timber apron sits higher than the eastern end.
+  // Use the same mount on both sides, clear of the deck, glass and aisle.
   for(const d of [-1,1]){
     const u=92.27+2.314*d;
-    tube(bronze,[u,.465,54.649],[u,.465,54.672],.218,.218,16);
-    float(s,u,.465,54.686,0,.71);
+    tube(bronze,[u,.53,54.643],[u,.53,54.672],.162,.162,16);
+    float(s,u,.53,54.7,0,.53);
   }
 }
 
