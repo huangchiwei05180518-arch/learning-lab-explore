@@ -469,3 +469,15 @@
 用 `DISTANCE_SET=rescue bash checks/island/line2/run.sh views before street-study 320 390 1280` 走四站，再執行 `node checks/island/line2/street-residency.mjs /tmp/island-walks/views/before`。後一個指令按實際載入狀態列出受測建築和附近的詳細模型。若曾指定輸出路徑，請改用對應的實走資料夾。
 
 一般與去字兩輪實走合計 48 個觀察點。消防局全部 12 次採用詳細模型，教學醫院全部採用簡化模型。警察局只有 3 次採用詳細模型，番茄田各半。CLIP 固定類別首選 3/24，前二 5/24。兩張近景農園首選為溫室，按原訂的農場類別計為第二名。沒有修改建築或切換距離。
+
+## 45e　從商店街兩側回看五處立面
+
+| 位置 | 比對的真實特徵 |
+|---|---|
+| 鄰里市場 | 鹿特丹市場的[拱殼](https://www.provast.nl/project/markthal-rotterdam/)與[端牆索網](https://www.octatube.nl/en_GB/project-item/projectitem/6-cablenet-facades-market-hall-rotterdam.html)。市中心站入口與市集相距很近，保留兩者重疊的畫面。 |
+| 購物中心 | [米蘭拱廊](https://www.italia.it/en/lombardy/milan/vittorio-emanuele-ii-gallery)的拱券、玻璃穹頂與交叉步行街。 |
+| 服飾店 | [東京青山店面](https://www.herzogdemeuron.com/projects/178-prada-aoyama/)的菱格玻璃，店面沿商場步行街延伸。 |
+| 電力教學站 | [哥本哈根 CopenHill](https://big.dk/projects/copenhill-2391)的斜面屋頂與公共步道。 |
+| 晶圓學習館 | [比利時 imec](https://www.imec-int.com/en/infrastructure)的製程觀察區和[半導體搬運設備](https://www.muratec.com/cfa/)。 |
+
+執行 `DISTANCE_SET=commerce bash checks/island/line2/run.sh views before street-study 320 390 1280`。目標是同一條街的五處建築，市場與服飾街的街景會和捷運口重疊，另記錄觀察點實際載入的詳細模型。商場二樓影廳由室內路線另驗。
