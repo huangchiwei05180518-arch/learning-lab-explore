@@ -29,8 +29,11 @@ export function cloudGarden(s,hangingLight){
     const a=cx+d*4.202;
     for(const v of [63.417,65.281,69.269]){
       tube(milk,[a,.107,v],[a,3.343,v],.095,.072,8);
-      tube(blue,[a,2.786,v],[a,4.182,v],.074,.054,8);
-      for(const w of [-1,1])tube(milk,[a,2.678,v],[a-d*.68,4.617,v+w*.582],.062,.05,6);
+      tube(blue,[a,2.786,v],[a,3.859,v],.074,.054,8);
+      for(const w of [-1,1]){
+        const theta=(d<0?pi:0)+d*((v-66.24)*.241+w*.147);
+        tube(milk,[a,2.678,v],canopyPoint(theta,.898,-.039),.066,.046,6);
+      }
     }
     box(blue,a,3.841,66.35,.128,.197,6.429);
     box(wood,a,3.748,66.35,.173,.092,6.417);
@@ -47,6 +50,21 @@ export function cloudGarden(s,hangingLight){
     tube(wood,pivot,B,.027,.044,6);
     hangingLight(s,pivot[0],pivot[1],pivot[2],.493);
   }
+  // Two suspended ledges give each garden a distinct height. Use the
+  // portal posts and the departure beam as the load points so that
+  // the pedestrian aisle and the boarding window remain clear below.
+  for(const d of [-1,1]){
+    const xx=cx+3.473*d;
+    for(const [y,z0,reach] of [[3.458,67.848,2.211],[4.129,67.248,1.614]]){
+      box(blue,xx,y,z0,.599,.133,reach);
+      box(wood,xx,y+.072,z0,.611,.067,reach+.069);
+      for(const a of [-1,1]){
+        const v=z0+a*(reach/2-.071);
+        tube(blue,[xx,y,v],[cx+4.184*d,3.86,v],.033,.039,5);
+      }
+      for(let i=0;i<5;i++)shrub(s,xx,y+.092,z0+reach*(i-2)/5,.41+.081*(i%2),i+3);
+    }
+  }
   // Green gallery at the back of the departure board and a sunshade over
   // each seat row. No new solids in the passenger route.
   for(const [u,v] of airSeats){
@@ -55,7 +73,8 @@ export function cloudGarden(s,hangingLight){
       box(wood,X,3.224,v,.104,.113,1.219);
     }
     for(const d of [-1,1]){
-      tube(blue,[u+.534*d,3.232,v],[u+.534*d,4.403,v],.019,.019,5);
+      const edge=u<cx?pi:0;
+      tube(blue,[u+.534*d,3.232,v],canopyPoint(edge,.497,-.092),.019,.019,5);
       box(flame,u+.584*d,3.151,v,.056,.034,1.196);
     }
   }
