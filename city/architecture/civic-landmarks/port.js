@@ -26,19 +26,17 @@ function float({ring,box,tube,group},x,y,z,yaw,scale=1){
 
 function rescue(s){
   // The forward ring hangs from a short bracket outside the ramp.
-  const {tube,ring,box}=s,x=p.foot+1.21,z=p.z+1.39;
+  const {tube}=s,x=p.foot+1.21,z=p.z+1.39;
   tube(navy,[x,2.575,p.z+.84],[x,2.575,z+.273],.041,.041,6);
   tube(navy,[x,2.575,p.z+.84],[x+.31,2.575,p.z+.84],.042,.042,6);
   tube(bronze,[x,2.54,z],[x,3.173,z],.039,.039,6);
   float(s,x-.097,2.592,z,-half-.1);
-  // Bronze-rimmed lights and rescue equipment on the rear bulkhead.
+  // Hang the original two rings on the opaque sill. Their fasteners
+  // and outer handles stay inside the footprint of the glass partition.
   for(const d of [-1,1]){
     const u=92.27+2.314*d;
-    box(sea,u,1.751,54.557,1.265,1.843,.084);
-    for(const a of [-1,1])box(navy,u+a*.582,1.739,54.627,.038,1.863,.053);
-    ring(bronze,u,1.806,54.603,.481,.063);
-    tube(navy,[u,1.806,54.588],[u,1.806,54.611],.436,.436,16);
-    float(s,u,1.806,54.663,0,.994);
+    tube(bronze,[u,.465,54.649],[u,.465,54.672],.218,.218,16);
+    float(s,u,.465,54.686,0,.71);
   }
 }
 

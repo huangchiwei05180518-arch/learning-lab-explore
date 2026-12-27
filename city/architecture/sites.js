@@ -231,7 +231,7 @@ export const airfield=defineSite({
   views:{waiting:[-31.031,57.87,Math.PI+.138,.029],window:[-34.201,66.221,-1.913,.032]},
   terminal:[-42.10,-32.85,62.90,76.008],front:63.2,door:[-38.29,-36.61],
   envelope:[-41.47,-33.42,63.37,reclaimWall],
-  roof:0,roofs:[[-42.89,-32.12,61.68,70.65,8.104],[-27.544,-22.051,56.82,63.48,4.08],
+  roof:0,roofs:[[-42.89,-32.08,61.68,70.65,8.104],[-27.544,-22.051,56.82,63.48,4.08],
     // The new eave and control cab extend beyond the main roof. Their
     // projections guard takeoff and landing, not the walkable kerb below.
     [-42.80,-33.56,60.74,61.69,4.68],[-33.66,-31.84,61.64,63.41,5.45],

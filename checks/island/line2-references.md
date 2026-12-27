@@ -326,3 +326,26 @@
 | [NASA Glenn · Wing Geometry](https://www1.grc.nasa.gov/beginners-guide-to-aeronautics/wing-geometry/) | 在側面比較翼型的前後緣，抬頭看後掠平面形狀、翼尖和翼下引擎。 |
 
 兩個尺度都使用同一套自製機身、尾翼與發動機輪廓。翼展、展示比例和塗裝為島上示意。吊點沿用第一個實際展段的尺寸，後續加展不會推移既有展件、吊架或入口。清單空白時不生成展廊或吊架。
+
+## 40a　客運棧橋 · 拱殼、斜柱和採光山牆
+
+| 來源 | 採用方式 |
+|---|---|
+| [鹿特丹戰後重建資料庫 · Holland America Line Arrival Hall](https://wederopbouwrotterdam.nl/en/articles/aankomsthal-holland-amerika-lijn) | 原候船廳以薄殼拱頂跨過大面玻璃和斜柱。島上的小型等候棚只取兩跨，沿用原柱腳，在柱頭分叉，簷下仍看得見海。 |
+| [Cruise Port Rotterdam · Cruise Terminal](https://www.cruiseportrotterdam.nl/cruise-terminal/) | 讓旅客從棧橋回頭就看得到連續弧面，返程入口加上可從兩面辨識的錨形標記。 |
+
+島上保留原有的坡道坡度、兩向標線、岸上示範舵輪及不可登船的護欄。拱跨、柱距、錨形與遊戲路線為島上設計，沒有重現港口營運區或它的登船程序。
+
+## 40b　雙端客運渡輪
+
+| 參照來源 | 採用方式 |
+|---|---|
+| [NYC DOT · Staten Island Ferry](https://www.nyc.gov/html/dot/html/ferrybus/staten-island-ferry.shtml) | 以可從遠處辨認的橘色為主體，在海面上用深色船底、白色窗眉和明亮欄杆區分甲板。 |
+| [Professional Mariner · Ollis 船型交付報導](https://professionalmariner.com/eastern-shipbuilding-delivers-second-ollis-class-ferry-for-staten-island/) | 雙端設計、上層橢圓形散步甲板和旅客座席。島上縮成兩個同形靠岸端，兩座向外的駕駛室以兩側環廊連通。 |
+| [渡輪船隊資料與照片](https://siferry.com/current-vessels/) | 參考船端開口、護舷和上層輪廓，艙內座席、樓梯、靠泊五金、桅杆與儀表為自行設計。 |
+
+保留原客船的尺度、姿態、舷燈與岸上繫泊位置。圖中船端柵欄關閉，操作區仍在岸上和橋面。船內照片由模型檢查機位取得，島上沒有新增航班或登船功能。
+
+## 40c　商場載入與拱廊幾何
+
+[義大利國家旅遊網站 · 米蘭拱廊](https://www.italia.it/en/lombardy/milan/vittorio-emanuele-ii-gallery) 的玻璃拱頂、八角交會處、拼花地面和兩側連續店門仍是室內依據。書店保留[代官山書店](https://store.tsite.jp/daikanyama/english/)分區和閱讀座席的概念。這次修復從農園步行或由地圖進商場時的載入失敗。每一層只共用位置與顏色皆相同的頂點。圖案、字牌、門、樓梯和營業設備各自保留。未調高全島場景用量上限。

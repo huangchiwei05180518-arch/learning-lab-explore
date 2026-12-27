@@ -65,6 +65,15 @@ for(const [i,[x,z]] of airPoles.entries()){
     assert.equal(hit(solid,x+dx,1.76,z-.47,0,0,1,.83),undefined);
   }
 }
+// The high court's eastern drip edge extends past the original -32.12
+// bound. A walker can stand here but must clear the roof before launch.
+for(const x of [-32.1199,-32.107]){
+  const z=66.124;
+  assert.ok(canWalk(x,z));
+  const edge=hit(solid,x,1.76,z,0,1,0,3.2);
+  assert.ok(edge>2.15&&edge+1.76<s.roofAt(x,z),[x,z,edge,s.roofAt(x,z)]);
+}
+assert.ok(canWalk(-32.04,66.124)&&!s.roofAt(-32.04,66.124));
 const [sx,sz]=apron.sock;
 assert.ok(canWalk(sx+.257,sz-.328)&&hit(solid,sx+.257,1.76,sz-.328,0,1,0,1.16)>.43);
 assert.ok(s.roofAt(sx+.257,sz-.328)>2.9);
