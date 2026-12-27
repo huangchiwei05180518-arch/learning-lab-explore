@@ -363,3 +363,12 @@
 ## 40d　購物中心整合複驗
 
 仍採用[米蘭拱廊](https://www.italia.it/en/lombardy/milan/vittorio-emanuele-ii-gallery)的步行街、八角天窗及拱形店面。這批只校正驗證方法。無瀏覽器時以單色面代替字牌，主線加上電扶梯後，拱廊的頂點數可能需要 32 位元索引。驗證程式逐層獨立算出頂點數與應使用的索引寬度，再逐一比對座標、色彩、三角形和位元組。主線電扶梯、樓梯及招牌配置不作變更。
+
+## 41b　田間搬運車
+
+| 參照來源 | 採用方式 |
+|---|---|
+| [Kubota · RTV520](https://www.kubotausa.com/products/utility-vehicles/mid-size-utility-vehicles/rtv520) | 小型農用搬運車的短車頭、開放上下車處、保護架和粗胎。依現有田畦調整為單座車，另設踏板、後照鏡、擋風玻璃和雨刷。 |
+| [Kubota · RTV-X](https://www.kubotausa.com/products/utility-vehicles/full-size-utility-vehicles/rtv-x) | 駕駛區與高側板後貨斗分開，尾燈放在擋板外角。配合島內採收作業，裝載一只木箱和六顆番茄。 |
+
+沿用原有停車位置、車燈操作和載物掛點。島內的貨斗是固定式，保留車輪的轉向與滾動骨架，不增加駕車或傾卸玩法。

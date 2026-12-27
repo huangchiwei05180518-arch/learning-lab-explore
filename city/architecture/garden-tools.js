@@ -135,31 +135,176 @@ export function packBench(s){
   });
 }
 
-function cartBody(s){
-  const {soft,box,ring,tube,sign,pane,part}=s;
-  soft(ink,0,.261,0,.802,.149,1.977,.074);
-  soft(green,0,.483,-.581,.981,.282,.842,.081);
-  soft(orange,0,.593,.756,.956,.436,.493,.119);
-  soft(ink,0,.669,-.016,.547,.111,.406,.052);
-  soft(ink,0,.881,-.183,.539,.431,.134,.053,-.118);
-  tube(steel,[0,.429,.48],[0,.92,.35],.031);
-  ring(ink,0,.911,.324,.148,.017,1.027);
-  for(const a of [-1,1]){
-    for(const z of [-.261,.699])tube(green,[a*.427,.446,z],[a*.427,1.763,z-.105],.023);
-    soft(orange,a*.43,.444,.204,.091,.23,1.431,.035);
-    for(const active of [false,true])part({channel:'cartLight',active},()=>{
-      soft(active?0xffffd1:steel,a*.31,.672,.995,.23,.087,.041,.037);
-    });
+// Compact single-seat farm transport. Z points toward the headlamps.
+// The cargo space, cab and wheel arches remain inside the parked footprint.
+const rubber=0x18272c,lacquer=0xe96121,slate=0x354b53,trim=0x98a7a4,
+  ember=0xb3351c,amber=0xffaf28,linen=0xffedc8;
+function underframe(s){
+  const {box,tube}=s;
+  box(ink,0,.298,.014,.524,.119,1.919);
+  box(steel,0,.349,.007,.676,.053,1.83);
+  for(const z of [-.658,.672]){
+    tube(rubber,[-.407,.194,z],[.407,.194,z],.049,.049,7);
+    tube(steel,[-.095,.194,z],[.095,.194,z],.098,.098,7);
+    for(const a of [-1,1]){
+      tube(ink,[.128*a,.335,z-.092],[.348*a,.199,z],.026,.026,6);
+      tube(trim,[.128*a,.335,z+.092],[.348*a,.199,z],.021,.021,6);
+      tube(amber,[a*.289,.231,z],[a*.208,.477,z-.065],.026,.026,7);
+    }
   }
-  soft(cream,0,1.734,.141,1.031,.092,1.169,.043);
-  pane(0,1.235,.628,.821,.889,0,0xa5c7cc,-.081);
-  sign('田間搬運',0,.449,1.009,.602,.154,0,pine);
-  crate(s,0,.657,-.689);
-  for(let i=-1;i<=1;i++)for(const a of [-1,1])tomato(s,.216*i,.82,-.685+.106*a,.092);
+  for(const a of [-1,1]){
+    box(rubber,a*.411,.287,.04,.172,.049,.532);
+    for(let i=-3;i<=3;i++)box(steel,a*.421,.319,.027+i*.068,.105,.012,.023);
+    tube(ink,[a*.472,.263,-.262],[a*.472,.263,.332],.029,.029,7);
+    box(lacquer,a*.295,.404,.026,.076,.081,.54);
+    for(const z of [-.658,.672]){
+      // Six flat facets trace a flared mudguard over each wheel.
+      const p=(i,r)=>[z+r*Math.sin(i*.446),.195+r*Math.cos(i*.446)];
+      for(let i=-3;i<3;i++){
+        const [u,y]=p(i,.304),[v,h]=p(i+1,.304);
+        const t=Math.atan2(y-h,v-u);
+        box(slate,.407*a,(y+h)*.5,(u+v)*.5,.207,.043,Math.hypot(h-y,v-u)+.011,t);
+        box(ink,.509*a,(y+h)*.5-.019,(u+v)*.5,.027,.059,Math.hypot(h-y,v-u)+.018,t);
+      }
+      box(rubber,.413*a,.211,z-.291,.181,.227,.022,.068);
+    }
+  }
 }
+
+function produceBed(s){
+  const {soft,box,tube,sign}=s;
+  box(rubber,0,.475,-.673,.724,.104,.661);
+  box(green,0,.566,-.693,.957,.121,.662);
+  box(slate,0,.624,-.672,.818,.023,.563);
+  for(const a of [-1,1]){
+    box(green,a*.444,.72,-.671,.066,.239,.68);
+    box(ink,a*.448,.849,-.666,.076,.044,.697);
+    for(const z of [-.451,-.576,-.701,-.826,-.946])
+      box(0x3a8866,.486*a,.723,z,.016,.148,.049);
+    box(green,0,.724,-.676+a*.309,.831,.225,.042);
+    for(const v of [-1,1]){
+      const z=-.678+.263*v;
+      tube(steel,[a*.432,.851,z-.037],[a*.432,.884,z],.012,.012,5);
+      tube(steel,[a*.432,.884,z],[a*.432,.851,z+.037],.012,.012,5);
+    }
+    box(steel,.311*a,.548,-1.019,.135,.068,.031);
+    tube(steel,[a*.218,.365,-.386],[a*.218,.517,-.671],.039,.039,7);
+    soft(ember,a*.342,.72,-1.015,.109,.093,.035,.022);
+    box(amber,a*.342,.767,-1.032,.097,.031,.009);
+    box(ink,a*.416,.802,-1.012,.045,.087,.042);
+  }
+  box(ink,0,.445,-.976,.943,.085,.113);
+  sign('田間搬運',0,.721,-1.013,.507,.129,Math.PI,pine);
+  crate(s,0,.657,-.689);
+  for(let i=-1;i<=1;i++)for(const a of [-1,1])tomato(s,.216*i,.822,-.685+.106*a,.092);
+}
+
+function hood(s){
+  const {box,soft,tube,sign,part}=s;
+  soft(lacquer,0,.588,.658,.759,.314,.526,.067);
+  box(orange,0,.746,.678,.721,.079,.451,.194);
+  soft(ink,0,.578,.923,.667,.228,.082,.042);
+  for(let j=-3;j<=3;j++)box(steel,.047*j,.578,.968,.024,.144,.017);
+  box(lacquer,0,.704,.921,.651,.053,.057);
+  for(const a of [-1,1]){
+    box(lacquer,.347*a,.635,.721,.182,.169,.426,.194);
+    box(ink,.432*a,.584,.648,.031,.119,.197);
+    for(let i=0;i<3;i++)box(steel,.453*a,.583,.589+i*.057,.017,.083,.017,.127);
+    tube(slate,[.232*a,.729,.873],[.189*a,.808,.478],.013,.013,6);
+    soft(rubber,.309*a,.611,.944,.223,.125,.054,.024,0,a*.139);
+    soft(amber,.417*a,.609,.934,.039,.086,.056,.014);
+    // The only switched meshes still use the original farm control.
+    for(const active of [false,true])part({channel:'cartLight',active},()=>{
+      soft(active?0xffffd1:0xa1bec0,.299*a,.618,.977,.159,.074,.029,.018,0,a*.139);
+      box(active?0xffe69a:steel,.299*a,.569,.982,.164,.011,.017);
+    });
+    tube(rubber,[a*.419,.337,.96],[a*.478,.43,.888],.032,.032,7);
+    tube(ink,[a*.228,.331,.989],[a*.188,.507,.987],.024,.024,6);
+    box(amber,.379*a,.351,.989,.078,.067,.045);
+  }
+  soft(slate,0,.353,.953,.892,.096,.141,.032);
+  tube(ink,[-.188,.506,.987],[.188,.506,.987],.024,.024,6);
+  box(ink,0,.441,1.011,.402,.109,.021);
+  sign('田間搬運',0,.441,1.026,.381,.097,0,pine);
+}
+
+function carrierCab(s){
+  const {box,tube,pane,soft,ring}=s;
+  soft(ink,0,.516,-.043,.578,.284,.386,.061);
+  soft(slate,0,.671,-.002,.537,.101,.39,.045);
+  soft(rubber,0,.922,-.226,.528,.542,.086,.04,-.109);
+  soft(slate,0,.948,-.171,.45,.411,.053,.024,-.109);
+  soft(ink,0,1.231,-.249,.31,.138,.11,.063);
+  for(let i=-1;i<2;i++)box(ink,.103*i,.954,-.139,.012,.328,.014,-.109);
+  for(const a of [-1,1]){
+    const x=.421*a;
+    box(slate,x,.521,-.168,.091,.276,.214);
+    tube(ink,[x,.389,-.274],[x,1.668,-.337],.03,.03,8);
+    tube(ink,[x,.658,.676],[x,1.677,.488],.03,.03,8);
+    tube(ink,[x,1.684,-.346],[x,1.684,.492],.038,.038,7);
+    tube(steel,[x,1.189,-.305],[x,1.682,-.179],.022,.022,6);
+    tube(ink,[x,.771,-.279],[x,.743,.084],.024,.024,7);
+    tube(ink,[x,.743,.084],[x,.482,.146],.024,.024,7);
+    box(lacquer,x,.839,-.236,.076,.109,.131);
+    tube(ink,[x,1.535,.515],[x+a*.05,1.492,.492],.014,.014,6);
+    soft(rubber,x+a*.05,1.422,.476,.079,.157,.054,.024,0,-a*.447);
+    soft(trim,x+a*.04,1.421,.441,.066,.133,.011,.021,0,-a*.447);
+    box(steel,x,.537,.446,.076,.214,.134);
+    box(lacquer,x,.759,.469,.086,.178,.18);
+    tube(rubber,[x,1.456,-.324],[x,1.655,-.221],.016,.016,6);
+  }
+  for(const y of [.912,1.188,1.471])box(steel,0,y,-.329,.811,.019,.018);
+  soft(ink,0,.842,.457,.768,.154,.187,.052);
+  soft(steel,0,.951,.436,.289,.102,.069,.022);
+  box(rubber,0,.95,.398,.273,.083,.014);
+  for(const x of [-.065,.065])tube(mint,[x,.946,.389],[x,.946,.382],.032,.032,8);
+  tube(steel,[0,.688,.474],[0,.973,.227],.027,.026,7);
+  ring(ink,0,.966,.23,.144,.018,.91);
+  for(const a of [-1,1])tube(slate,[0,.971,.233],[a*.135,.958,.246],.012,.012,6);
+  tube(ink,[0,.971,.233],[0,.882,.342],.012,.012,6);
+  tube(ink,[-.291,.41,.201],[-.291,.809,.142],.019,.018,6);
+  s.oval(amber,-.291,.824,.141,.032,.039,.037);
+  const angle=-Math.atan(.188/1.019);
+  pane(0,1.241,.569,.837,.868,0,0x84bed6,angle);
+  box(ink,0,1.647,.493,.882,.069,.067);
+  tube(ink,[-.306,.865,.663],[.148,1.041,.622],.009,.009,5);
+  tube(rubber,[-.085,.981,.638],[.275,1.102,.614],.014,.014,6);
+  soft(ink,0,1.708,.101,1.007,1.064,.057,.062,half);
+  soft(linen,0,1.748,.101,1.029,1.082,.055,.085,half);
+  for(const x of [-.289,0,.289])box(0xd8ca9f,x,1.779,.101,.035,.017,.916);
+}
+
+function cartBody(s){
+  underframe(s);produceBed(s);hood(s);carrierCab(s);
+}
+
+function wheels(){
+  // The front track is narrower so the steering tyres clear the body.
+  const front=axles([-.331,.331],[.672],.189,.059);
+  const rear=axles([-.407,.407],[-.658],.193,.074);
+  return [...rear,...front].map(w=>{
+    const {x,radius:r}=w,a=Math.sign(x),offset=w.steers ? .084:.098;
+    return {...w,draw(s){
+      // The tyre shares the axis of the steel hub as the tread rolls.
+      const h=offset-.025;
+      s.tube(rubber,[-h,0,0],[h,0,0],r,r,14);
+      s.tube(steel,[-h-.009,0,0],[h+.009,0,0],r*.641,r*.641,12);
+      s.tube(ink,[-h-.019,0,0],[h+.019,0,0],r*.387,r*.387,9);
+      for(let k=0;k<14;k++){
+        const t=k*Math.PI/7;
+        s.box(ink,0,(r-.0068)*Math.cos(t),(r-.0068)*Math.sin(t),w.steers ? .116:.144,.010,.036,t);
+        if(k%2)continue;
+        const y=.093*Math.cos(t),z=.093*Math.sin(t);
+        s.tube(linen,[(offset-.025)*a,y,z],[offset*a,y,z],.012,.012,5);
+      }
+      s.tube(lacquer,[(offset-.031)*a,0,0],[offset*a,0,0],.048,.049,8);
+    }};
+  });
+}
+
 export function farmCart(){
   const rig=vehicleRig('farm-carrier',1,cartPose,cartBody,
-    axles([-.414,.414],[-.658,.672],.196,.067),[0,1.462,-.023],1.33);
+    wheels(),[0,1.462,-.023],1.33);
   rig.mount('harvest-load',0,.812,-.694);
   rig.mount('charge',-.494,.53,-.522);
   rig.beacon.position.set(0,1.792,.398);
