@@ -186,9 +186,25 @@ def check(v):
     note('align')
     p.wait_for_function("parseFloat(document.querySelector('.jet-alt span').innerText)<12",timeout=85000)
     note('approach')
-    g('.jet[data-flare-now]').wait_for(timeout=68000)
-    note('flare')
-    push('flare', 'Space')
+    p.wait_for_function("document.querySelector('.jet').hasAttribute('data-flare-now')", timeout=68000)
+    if v.touch:
+        # Verify the response before releasing. Do not let screenshot latency
+        # decide whether the aircraft is already on the ground when we tap.
+        button = g('.jet [data-flare]')
+        box = button.bounding_box()
+        cdp = p.context.new_cdp_session(p)
+        cdp.send('Input.dispatchTouchEvent', dict(type='touchStart', touchPoints=[
+            dict(x=box['x']+box['width']/2, y=box['y']+box['height']/2, id=1)]))
+        try:
+            assert button.is_disabled() and button.inner_text() == '已抬頭'
+            v.data['liftOnPress'] = True
+            note('flare')
+        finally:
+            cdp.send('Input.dispatchTouchEvent', dict(type='touchEnd', touchPoints=[]))
+            cdp.detach()
+    else:
+        note('flare')
+        push('flare', 'Space')
     g('.jet:is([data-leg=roll],[data-leg=miss])').wait_for(timeout=81000)
     assert g('.jet').get_attribute('data-leg') == 'roll', g('.jet').inner_text()
     note('roll')

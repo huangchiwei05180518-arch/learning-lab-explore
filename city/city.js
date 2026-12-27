@@ -512,7 +512,7 @@ returnToEntry.addEventListener('click',()=>{
 // catalogue and standalone exhibition retain their original cover.
 const ribbonPoster='city/ribbon-preview.webp';
 const roomPoster=room=>room?.image==='ribbon'?ribbonPoster:'city/'+(room?.image||'campus')+'.webp';
-const jetButton=$('play-plane'),jetGame=optional(()=>import('./play/landing.min.js?v=1'),'./play/landing.min.js');
+const jetButton=$('play-plane'),jetGame=optional(()=>import('./play/landing.min.js?v=2'),'./play/landing.min.js');
 const cycleButton=$('ride-cycle'),cycleGame=optional(()=>import('./play/cycle.min.js?v=1'),'./play/cycle.min.js');
 const boardButton=$('ride-board'),vaultButton=$('play-vault');
 const vaultGame=optional(()=>import('./play/vault.min.js?v=1'),'./play/vault.min.js');

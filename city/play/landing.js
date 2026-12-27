@@ -64,7 +64,7 @@ function open({engine,root,on,q,focus,reduce}){
   const windLabel=q('.jet-wind span'),heightLabel=q('.jet-alt span');
   const touch=matchMedia('(pointer:coarse)').matches;
   let aligned=false,paused=false,replay,held,drag,dirty=true,stamped=learned(seal.id);
-  let previous='';
+  let previous='',retryAt=0,resultPress=null;
   const flying=()=>s.phase==='final'&&!paused&&!replay;
   function update(){
     const leg=paused?'paused':!aligned||replay?'frame':s.phase;
@@ -82,6 +82,13 @@ function open({engine,root,on,q,focus,reduce}){
     dirty=false;
     if(cue===previous)return;
     previous=cue;
+    // The old lift/turn hit areas become retry/wind. Keep a late input
+    // from skipping the explanation, even if the renderer was busy.
+    if(leg==='miss'&&pad.dataset.leg!=='miss'){
+      resultPress=null;
+      go.disabled=change.disabled=true;
+      retryAt=performance.now()+650;
+    }
     pad.dataset.leg=leg;
     pad.toggleAttribute('data-flare-now',lift);
     pad.toggleAttribute('data-west',s.wind<0);
@@ -153,7 +160,7 @@ function open({engine,root,on,q,focus,reduce}){
     dirty=true;
   }
   function action(){
-    if(!aligned||replay)return;
+    if(!aligned||replay||retryAt)return;
     focus();
     if(paused)pause(false);
     else if(s.phase==='ready')game.start();
@@ -166,9 +173,29 @@ function open({engine,root,on,q,focus,reduce}){
     focus();game.turn(dir);
     held={dir,id,left:.37};refresh();
   }
-  on(go,'click',()=>{if(!flying())action();});
-  on(flare,'click',()=>{if(flying())action();});
-  on(change,'click',()=>{
+  for(const el of [go,change]){
+    on(el,'pointerdown',e=>{
+      resultPress=!e.button&&!retryAt&&!el.disabled?el:null;
+    });
+    on(el,'pointercancel',()=>{resultPress=null;});
+  }
+  function intended(e){
+    const pressed=resultPress;
+    resultPress=null;
+    // A touch can start on a locked button and end after it unlocks.
+    // Preserve keyboard and assistive clicks (detail 0).
+    return !retryAt&&(s.phase!=='miss'||!e.detail||pressed===e.currentTarget);
+  }
+  on(go,'click',e=>{if(intended(e)&&!flying())action();});
+  on(flare,'pointerdown',e=>{
+    if(!e.button&&flying()&&s.flare===null){
+      e.preventDefault();
+      action();
+    }
+  });
+  on(flare,'click',()=>{if(flying()&&s.flare===null)action();});
+  on(change,'click',e=>{
+    if(!intended(e))return;
     focus();
     if(s.phase==='ready')game.lineUp(-s.wind);
     else retry(s.phase==='done'?s.wind*(Math.abs(s.wind)<2?2:.5):-s.wind);
@@ -209,9 +236,13 @@ function open({engine,root,on,q,focus,reduce}){
       e.preventDefault();if(e.repeat)return;
       if(dir)press(dir,k);
       else if(k==='KeyP')pause(!paused);
+      else if(k==='ArrowUp'||k==='KeyW'){if(flying())action();}
       else action();
     },
     tick(dt){
+      if(retryAt&&performance.now()>=retryAt){
+        retryAt=0;go.disabled=change.disabled=false;
+      }
       if(!aligned){aligned=view.position(dt);update();return true;}
       if(replay){
         const {end}=replay;

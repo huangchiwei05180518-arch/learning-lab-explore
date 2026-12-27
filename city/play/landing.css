@@ -33,6 +33,7 @@
 .jet-buttons button{flex:1;background:#224b64;border-color:#88c8e187}
 .jet-buttons [data-go],.jet[data-flare-now] [data-flare]{background:var(--orange);color:var(--ink);border-color:var(--cream);flex:1.4}
 .jet-buttons [data-go]:hover,.jet[data-flare-now] [data-flare]:hover{background:#ffe6a9}
+.jet-buttons :is([data-go],[data-wind]):disabled{opacity:.72;cursor:default}
 .jet-buttons [data-flare]:disabled{background:var(--mint);color:var(--ink)}
 .jet[data-leg=frame] .jet-deck,.jet[data-leg=roll] .jet-deck{width:auto;max-width:100%}
 .jet[data-leg=frame] .jet-buttons,.jet[data-leg=roll] .jet-buttons{display:none}

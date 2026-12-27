@@ -16,6 +16,10 @@
 - 沿用 `#world`、原機體和原街景。部分不透明街景在遠方只畫較大的面。索引備份、建模暫存和場地資源由 `plane-study` 一起計量。結束時還原索引和原始繪製範圍、霧、像素倍率、植栽、機體與視角，釋放暫存物件。無 WebGL 走原軟體畫面。
 - 仍用同一份任務名稱，搜尋「側風降落」或完整印章文字皆返回這個場地。飛行體驗有自己的一格學習燈，不增加新手和太空線的 15 項推薦分母。
 
+## 接地時的輸入
+
+點「抬頭」在按下時生效。失敗時先留下原因，換風向與重試按鈕暫停接受操作 650 毫秒，避免原位置的遲到觸控直接重啟。按住跨過這段時間再放手也要留在結果。抬頭專用的 ↑ 和 W 不會開始下一趟。回機坪隨時可用。
+
 ## 重測
 
 ```sh
@@ -24,6 +28,7 @@ node checks/island/learning-lights.mjs
 node checks/island/play-assets.mjs --check
 node checks/island/street-assets.mjs --check
 python checks/island/landing_walk.py --out /tmp/landing --width 390 320 1280
+python checks/island/landing_timing.py --out /tmp/landing-input --width 320 390 1280
 python checks/island/landing_edges.py --out /tmp/landing-edges --width 320 390
 python checks/island/landing_walk.py --out /tmp/landing-soft --width 320 --software
 python checks/island/challenge_search.py /tmp/landing-search --width 390 --kind pilot --links
