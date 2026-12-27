@@ -27,12 +27,22 @@ for(const x of [belt.left+.201,(belt.left+belt.right)/2,belt.right-.201,-4]){
   for(const h of [.49,1.76])clear([x,h,31.4],[x,h,stairs.bottom-.015]);
   assert.ok(canWalk(...mall.world(x,32.41)));
 }
-// From the centre and the two edges of the approach, see the top edge
-// and bottom of the lettering before choosing the fixed or moving stair.
-for(const [x,z] of [[-3.85,31.02],[-4.03,31.4],[-4.78,30.95]]){
-  for(const u of [-5.11,-4.385,-4.15,-3.241]){
-    for(const h of [2.501,2.789])clear([x,1.76,z],[u,h,33.61]);
+// The mezzanine used to mask the 2 and the stair sign has moved. Aim
+// at the eight corners of the real sign faces, not points behind the new
+// boards. Check the original three approaches and the cinema map entry.
+const corners=[];
+for(const m of solid){
+  const p=m.geometry.getAttribute('position');
+  for(let i=0;i<p.count;i++){
+    if(Math.abs(p.getZ(i)-(stairs.bottom-.027))>.001)continue;
+    const u=p.getX(i),h=p.getY(i);
+    if(u>belt.left&&u<stairs.right&&h>2.25&&h<2.8)
+      corners.push([u,h,p.getZ(i)]);
   }
+}
+assert.equal(corners.length,8,'two complete signs at the foot of the stairs');
+for(const [x,z] of [[-3.85,31.02],[-4.03,31.4],[-4.78,30.95],mall.entrances.cinema]){
+  for(const point of corners)clear([x,1.76,z],point);
 }
 for(const [x,z] of [[-12,31.36],[-12.23,31.59],[-11.76,31.13]]){
   for(const u of [-12.684,-11.316]){
