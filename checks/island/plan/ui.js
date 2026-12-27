@@ -440,7 +440,13 @@ $('reset').onclick=()=>reset();
 $('area').onchange=e=>reset(e.target.value);
 $('q').oninput=search;
 $('family').onchange=search;
-$('q').onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing)$('results').querySelector('.pick')?.click();};
+$('q').onkeydown=e=>{
+  if(e.key!=='Enter'||e.isComposing||e.keyCode===229)return;
+  // Selection moves focus. Keep this Enter from also activating the new
+  // focus target (Back on desktop, the details drawer on a narrow screen).
+  e.preventDefault();
+  $('results').querySelector('.pick')?.click();
+};
 $('levels').onclick=e=>{const el=e.target.closest('[data-level]');if(el)switchLevel(el.dataset.level);};
 $('flight').onclick=e=>{
   if(!e.target.dataset.lift)return;

@@ -110,6 +110,26 @@ def run(browser, args, base, width):
         assert page.locator('#results [data-id]').count() == len(ids)
         overview = shot('01-overview')
         assert overview['points'] == len(ids) and overview['labels'] >= 5, overview
+        # Selecting the first match should not also press the newly focused
+        # Back button or reopen the mobile panel with the same Enter.
+        if mobile:
+            press('#reveal')
+        search = page.locator('#q')
+        search.fill('M1')
+        search.press('Enter')
+        stable()
+        assert page.url.endswith('#ground/metro-centre')
+        assert page.evaluate('state.active') == 'metro-centre'
+        assert page.locator('#info').is_visible() == (not mobile)
+        if mobile:
+            press('#reveal')
+        assert '市中心站' in page.locator('#info').inner_text()
+        shot('01-enter')
+        press('#info [data-back]')
+        search.fill('')
+        if mobile:
+            press('#fold')
+        press('#reset')
         press('#help')
         assert '座標' in page.locator('#guide-body').inner_text()
         press('#guide [data-close]')
