@@ -437,6 +437,10 @@ export function createBlocks({scene,software,equipment,refresh,measure=()=>0,con
       // The spaceport walk crosses directly over the B1 tracks. A street
       // door must never outrank an underground platform in the same X/Z.
       if(block.site===spaceCentre&&place.elevation<0)continue;
+      // On the apron the tracks are invisible. Stepping sideways to see
+      // through the glass must not trade the hall for the B1 station.
+      if(block.site===metroLine&&!changing&&!place.elevation&&!place.flying&&
+          spaceCentre.within(place.x,place.z,spaceCentre.approach))continue;
       // Stay with the transit network until the visitor leaves the footpath.
       if(changing&&!(Array.isArray(changing)?changing.includes(block.site):
           block.site===metroLine||block.site===busLine||block.site===stationSite))continue;

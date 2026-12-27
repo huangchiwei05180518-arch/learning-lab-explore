@@ -62,11 +62,11 @@ def check(v):
     assert pose(p)==before,(pose(p),before)
     # Press against the glass beside the door, then walk through the real opening.
     along(v,'z',Z-2.328,0,tol=.301)
-    aim('side',w,0,.347)
+    assert aim('side',w,0,.347)['near']==[site]
     look(p,-pi/2)
     q=walk(v,'x',X+w+.48,wall=True)
     assert .218<X+w-q['x']<.79 and q['z']<Z-data['opening'],q
-    capture(v,'west-glass')
+    assert capture(v,'west-glass')['near']==[site]
     along(v,'x',door['x'],pi/2,tol=.299)
     along(v,'z',Z,pi,tol=.29)
     along(v,'x',X+w+1.242,-pi/2,tol=.292)

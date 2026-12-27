@@ -165,6 +165,27 @@ walk(above);
 assert.equal(loader.present('metro',metro),false);
 await ready(above,'spaceport');
 assert.equal(loader.walkAt(above).id,'spaceport');
+// Leave the central doorway to look through either west window. This is
+// still the apron, even directly over the B1 tracks at the same X/Z.
+{
+  const before=events.length;
+  for(const dz of [-2.19,2.19,-2.56]){
+    for(const offset of [0,1.29,3.03,1.29,0]){
+      const p={...above,x:portX+offset,z:portZ+dz};
+      assert.ok(spaceCentre.within(p.x,p.z,spaceCentre.approach));
+      walk(p);
+      assert.ok(loader.sizes().some(r=>r.id==='spaceport'&&r.lod==='near'),JSON.stringify(p));
+    }
+  }
+  assert.equal(events.length,before,'unexpected reload by the west glass');
+  const crossing={...above,z:portZ-2.19};
+  assert.ok(metroLine.within(crossing.x,crossing.z,metroLine.track));
+  const underground={...crossing,elevation:metroLine.datum};
+  walk(underground);
+  await ready(underground,'metro');
+  walk(crossing);
+  await ready(crossing,'spaceport');
+}
 walk(atMall);
 assert.equal(loader.present('metro',metro),false);
 assert.equal(scene.getObjectByName('metro-coach'),undefined);
