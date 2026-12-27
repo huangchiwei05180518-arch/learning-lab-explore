@@ -221,16 +221,31 @@ const signViews=[
   const [x,z,yaw]=site.pose(frame.views[0]);
   return {x,z,yaw,w,h,r:site.scale};
 });
-function activityLens(place,aspect,base){
-  if(place.elevation||place.flying)return base;
+// The desks are closer together than the walking camera's easing
+// distance. Keep the widest requested frame through a turn, rather than
+// resetting to the street lens between two neighbouring controls.
+function frameReadout(camera,place){
+  if(place.elevation||place.flying)return false;
+  const {aspect,fov}=camera;
+  let reading=false;
   for(const {x,z,yaw,w,h,r} of signViews){
     const dx=place.x-x,dz=place.z-z;
-    if(Math.abs(dx)>1.32*r||Math.abs(dz)>1.32*r)continue;
+    if(Math.abs(dx)>2.92*r||Math.abs(dz)>2.92*r)continue;
+    // Walking backwards puts more of a sign in view. Allow a wider
+    // approach from the sides where a neighbouring sign can still clip.
+    const back=dx*Math.sin(yaw)+dz*Math.cos(yaw);
+    const reach=Math.max(Math.hypot(dx,dz),1.68*back)/r;
+    const weight=(1-T.MathUtils.smoothstep(reach,.46,2.92))*
+      T.MathUtils.smoothstep(Math.cos(place.yaw-yaw),-.87,.9);
+    if(!weight)continue;
     const angle=Math.min(131,2*Math.atan(Math.max(h,w/aspect))*180/Math.PI);
-    const weight=(1-T.MathUtils.smoothstep(Math.hypot(dx,dz)/r,.17,1.32))*
-      T.MathUtils.smoothstep(Math.cos(place.yaw-yaw),.72,.987);
-    if(weight>0)return T.MathUtils.lerp(base,Math.max(base,angle),weight);
+    camera.fov=Math.max(camera.fov,T.MathUtils.lerp(fov,angle,weight));
+    if(weight>.44)reading=true;
   }
+  return reading;
+}
+function activityLens(place,aspect,base){
+  if(place.elevation||place.flying)return base;
   for(const {x,z,yaw,w,h,d} of courtFrames){
     if(Math.abs(place.x-x)>1.3||Math.abs(place.z-z)>1.3)continue;
     const weight=(1-T.MathUtils.smoothstep(Math.hypot(place.x-x,place.z-z),.12,1.26))*
@@ -687,7 +702,9 @@ export async function startWalk(canvas, onChange, onLost, {stage,cards=new Map()
       ...nearby.flatMap(district=>districtGroups.get(key(district)).children)]);
     measure('scene','');
   }
+  let readingBoard=false;
   function viewpoint(){
+    readingBoard=false;
     if(inspection)inspection.aim(camera);
     else if(labView){
       const view=slitView(labView,camera.aspect);
@@ -719,7 +736,10 @@ export async function startWalk(canvas, onChange, onLost, {stage,cards=new Map()
       }
       if(!place.room)camera.fov=doorwayLens(place,camera.aspect,camera.fov,viewHeight);
       if(viewer.classList.contains('city-demo'))camera.fov=Math.max(camera.fov,81);
-      if(!place.room)camera.fov=activityLens(place,camera.aspect,camera.fov);
+      if(!place.room){
+        camera.fov=activityLens(place,camera.aspect,camera.fov);
+        readingBoard=frameReadout(camera,place);
+      }
       camera.rotation.order='YXZ';
       const below=metroLevel(place.x,place.z,place.elevation);
       const floor=place.elevation>0&&mall.within(place.x,place.z)?
@@ -1052,7 +1072,7 @@ export async function startWalk(canvas, onChange, onLost, {stage,cards=new Map()
     }
     if(hideStreetSigns)camera.layers.disable(signLayer);
     else camera.layers.enable(signLayer);
-    if(!glide&&streetside(place))skyTags.update(place,camera,projectTarget,inSight,viewWidth,viewHeight,hideStreetSigns);
+    if(!glide&&streetside(place))skyTags.update(place,camera,projectTarget,inSight,viewWidth,viewHeight,hideStreetSigns||readingBoard);
     else skyTags.hide();
     if(blocks.doorway()?.id!=='physics'||!blocks.doorwayModel())releaseLab();
     else{

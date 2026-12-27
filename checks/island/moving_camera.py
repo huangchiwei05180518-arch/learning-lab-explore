@@ -27,11 +27,11 @@ MOTION="""{
   };
   function record(canvas,current){
     if(!trace.active||canvas.id!=='world')return;
-    const {x,y,z,yaw,pitch}=current;
+    const {x,y,z,yaw,pitch,fov}=current;
     const delta=before?Math.hypot(x-before.x,y-before.y,z-before.z):0;
     const turn=before?Math.hypot(rotate(yaw,before.yaw),pitch-before.pitch):0;
-    if(before&&delta<.00001&&turn<.00001)return;
-    const row={ms:performance.now(),x,y,z,yaw,pitch,delta,turn};
+    if(before&&delta<.00001&&turn<.00001&&Math.abs(before.fov-fov)<.0001)return;
+    const row={ms:performance.now(),x,y,z,yaw,pitch,fov,delta,turn};
     trace.samples.push(row);
     before=current;
     if(prior&&Math.hypot(x-prior.x,z-prior.z)<.98&&Math.abs(y-prior.y)<.39&&
@@ -67,7 +67,7 @@ MOTION="""{
           record(document.querySelector('#world'),sample);
         });
         const {x,y,z}=this.position;
-        next={x,y,z,yaw:this.rotation.y,pitch:this.rotation.x};
+        next={x,y,z,yaw:this.rotation.y,pitch:this.rotation.x,fov:this.fov};
       }
       return result;
     };

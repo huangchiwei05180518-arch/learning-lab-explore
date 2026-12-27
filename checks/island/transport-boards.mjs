@@ -51,7 +51,7 @@ function inspect(row){
   const [site,frame,labels]=frames[row.control];
   const [x,z,yaw,pitch]=site.pose(frame.views[0]);
   const p=row.pose;
-  assert.ok(Math.hypot(p.x-x,p.z-z,Math.sin(p.yaw-yaw),p.pitch-pitch)<.001,row.tag);
+  assert.ok(Math.hypot(p.x-x,p.z-z,Math.atan2(Math.sin(p.yaw-yaw),Math.cos(p.yaw-yaw)),p.pitch-pitch)<.001,row.tag);
   const bounds=[];
   for(const id of labels){
     const points=corners(frame,site,id).map(v=>v.applyMatrix4(project));
@@ -73,7 +73,10 @@ for(const file of process.argv.slice(2)){
   assert.ok(trial.passed&&!trial.software&&!trial.physical);
   const results=trial.steps.filter(row=>row.readout).map(inspect);
   const keys=results.map(record=>record.control);
-  assert.deepEqual(keys,keys.includes('airClaim')?['airClaim','airClaim']:
-    ['ferryTicket','ferryTicket','ferryMap','ferryMap','rudder','rudder']);
+  const want=[];
+  if(trial.steps.some(s=>s.tag==='port-03'))want.push('ferryTicket','ferryTicket','ferryMap','ferryMap','rudder','rudder');
+  if(trial.steps.some(s=>s.tag==='air-09'))want.push('airClaim','airClaim');
+  assert.ok(want.length);
+  assert.deepEqual(keys,want);
   for(const r of results)console.log(JSON.stringify(r));
 }
