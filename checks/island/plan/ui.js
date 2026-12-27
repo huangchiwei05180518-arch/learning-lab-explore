@@ -54,8 +54,7 @@ function fit(bounds,padding=0){
   const {w,h}=viewport,[l,r,n,b]=box;
   const top=h<300?12:state.layer==='air'&&innerWidth<1100?104:60;
   const bottom=h<300?15:mobile()?78:54;
-  // On slender canvases keep the eastern edge of a route clear of
-  // the zoom rail. In particular the cinema used to sit under the + key.
+  // Leave some space beside routes and multi-storey details for labels.
   const rail=state.layer==='upper'||(mobile()&&h<480&&state.layer!=='basement')||!!state.route;
   const right=rail?(mobile()?54:64):0;
   const spare=(w<500?22:42)+right;
@@ -72,6 +71,17 @@ function fit(bounds,padding=0){
     }
   }
   viewport.z+=(bottom-top)*.5/viewport.s;
+  // On a short map the area selector can cover the next stop.
+  // Use only the remaining padding. Keep the scale and every visible pin.
+  if(right&&mobile()&&state.layer==='ground'&&state.area!=='all'&&!state.active&&!state.route){
+    const dy=Math.max(0,Math.min(top,(h-top-bottom-(b-n)*viewport.s)/2));
+    const pins=data.entries.map(p=>pixel(p.point)),tools=controls();
+    const inView=(x,y)=>x>=0&&x<=w&&y>=0&&y<=h;
+    const clear=([dx,dz])=>pins.every(([x,y])=>inView(x+dx,y+dz)
+      ?!tools.some(rect=>contains(rect,x+dx,y+dz)):!inView(x,y));
+    const offset=[[0,0],[0,dy],[0,-dy],[right/2,dy],[right/2,-dy]].find(clear);
+    if(offset){viewport.x-=offset[0]/viewport.s;viewport.z-=offset[1]/viewport.s;}
+  }
   confine();redraw();
 }
 function fitCurrent(){

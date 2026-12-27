@@ -102,7 +102,9 @@ def run(browser, args, base, width):
             extra:performance.getEntriesByType('resource').map(x=>x.name)};
         }""")
         assert record['resource']['decoded'] == len(source)
-        assert not [u for u in record['resource']['extra'] if not u.endswith('favicon.ico')]
+        assert not record['resource']['extra']
+        icon = page.locator('link[rel~="icon"]').get_attribute('href')
+        assert icon.startswith('data:image/svg+xml,') and icon in (ROOT/'knowledge-city.html').read_text()
         survey = json.loads(page.locator('#survey').text_content())
         record['version'] = survey['version']
         assert survey['version'] in page.locator('.edition').text_content()
@@ -159,7 +161,19 @@ def run(browser, args, base, width):
         stable()
         assert abs(page.evaluate('viewport.s')-overview['zoom']) < .001
         page.locator('#area').select_option('street')
-        shot('02-street')
+        street = shot('02-street')
+        if width in (320, 390):
+            assert not street['covered'], street
+            for place in ('sports', 'island-sports'):
+                x, y = page.evaluate("""id=>{
+                  const q=hits.find(p=>p.id===id),r=canvas.getBoundingClientRect();
+                  return [r.left+q.x,r.top+q.y];
+                }""", place)
+                page.touchscreen.tap(x, y)
+                stable()
+                assert page.evaluate('state.active') == place
+                page.locator('#area').select_option('street')
+                stable()
         find('鄰里市場', 'market')
         assert 'market' in page.locator('#info').inner_text()
         assert page.locator('#info a.pill').get_attribute('href') == 'knowledge-city.html?place=market'
@@ -235,6 +249,29 @@ def run(browser, args, base, width):
         item = record['projector']
         assert not item['coveredParts'], item
         assert item['within'] and item['uncovered'] and item['onMap'] and item['white'] > 0, item
+        # The controls should not cover the caption on a partly clipped
+        # projector. Measure visible geometry independently of label placement.
+        if width == 1280:
+            press('#plus-zoom')
+            close = shot('09-close')
+            assert close['zoom'] > zoomed['zoom']
+            record['close'] = page.evaluate("""()=>{
+              const p=data.parts.find(q=>q.id==='cinema'&&q.label==='放映機');
+              const [l,r,t,b]=frame(p.poly.map(pixel)),rect=canvas.getBoundingClientRect();
+              const x=(l+Math.min(r,rect.width))*.5,y=(t+b)*.5;
+              const box=[x-19,y-8,x+19,y+8],d=viewport.dpr;
+              const pixels=ctx.getImageData((x-16)*d,(y-6)*d,32*d,12*d).data;
+              let white=0;
+              for(let i=0;i<pixels.length;i+=4)
+                if(pixels[i]>225&&pixels[i+1]>225&&pixels[i+2]>225)white++;
+              return {box,white,visible:r>rect.width&&box[0]>l&&box[2]<rect.width&&
+                document.elementFromPoint(rect.x+x,rect.y+y)===canvas&&
+                !controls().some(q=>intersect(q,box))};
+            }""")
+            assert record['close']['visible'] and record['close']['white'] > 0, record['close']
+            press('#minus-zoom')
+            stable()
+            assert abs(page.evaluate('viewport.s') - zoomed['zoom']) < .001
         for _ in range(2):
             press('#minus-zoom')
         stable()

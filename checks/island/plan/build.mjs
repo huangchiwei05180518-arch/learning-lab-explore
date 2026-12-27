@@ -28,7 +28,10 @@ function embed(html,slot,value){
   assert.equal(html.split(slot).length,2,slot);
   return html.replace(slot,()=>value);
 }
-let html=read('template.html');
+// Keep the detached viewer offline, including the browser tab icon.
+const icon=read('../../../knowledge-city.html').match(/<link rel="icon"[^>]*>/g);
+assert.ok(icon?.length===1&&icon[0].includes('href="data:image/'),'Expected one embedded island icon');
+let html=embed(read('template.html'),'__PLAN_ICON__',icon[0]);
 for(const [slot,content] of [['__PLAN_STYLE__',read('plan.css')],['__PLAN_VERSION__',version],
   ['__PLAN_DATA__',data],['__PLAN_VIEW__',read('map.js')],['__PLAN_UI__',read('ui.js')]]){
   html=embed(html,slot,content.trimEnd());

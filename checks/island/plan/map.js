@@ -309,6 +309,11 @@ function upstairs(){
         cx=xs((u+(u-l>r-u?l:r))*.5);
         break;
       }
+      // Centre the caption on the visible portion of a clipped fixture
+      // without shifting an intentionally offset stair label across its path.
+      if(cx===x&&x>=0&&x<=viewport.w){
+        cx=(Math.max(0,xs(l))+Math.min(viewport.w,xs(r)))*.5;
+      }
       captions.push([p.label,cx,y,11]);
     }
   }

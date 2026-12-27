@@ -60,9 +60,10 @@ main{min-height:0;flex:1;display:grid;grid-template-columns:300px minmax(0,1fr);
 .area,.steppers,#key,#flight{position:absolute;box-shadow:var(--shadow);background:var(--paper);border:1px solid #bdcdc6;border-radius:9px}
 .area{left:16px;top:16px;max-width:calc(100% - 105px)}
 .area select,.select-row select{font-size:.93rem;font-weight:620;border:0;background:transparent;padding:0 10px 0 12px;border-radius:8px;max-width:100%}
-.steppers{bottom:17px;right:17px;display:grid;overflow:hidden}
+/* Keep the lower corners available for equipment and captions at high zoom. */
+.steppers{top:16px;right:65px;display:grid;grid-auto-flow:column;overflow:hidden}
 .steppers button{display:grid;place-items:center;width:43px;height:43px}
-.steppers button+button{border-top:1px solid var(--line)}
+.steppers button+button{border-left:1px solid var(--line)}
 #key,#flight{display:flex;align-items:center;justify-content:center;gap:13px;left:50%;bottom:14px;transform:translateX(-50%);padding:8px 15px;max-width:calc(100% - 225px);font-size:.82rem;background:#fffef9f5;min-height:37px}
 #key span,.legend-row{display:flex;gap:6px;align-items:center;white-space:nowrap}
 #key i,.legend-row i{width:14px;height:11px;background:var(--c);border:1px solid #16444632;border-radius:2px;flex:none}
@@ -179,9 +180,8 @@ dialog header button{display:grid}
  /* One row for area, zoom and north. Keep the route below it clear. */
  .area{left:10px;top:10px;max-width:calc(100% - 190px)}
  .area select{font-size:.87rem;padding:0 3px}
- .steppers{top:10px;bottom:auto;right:46px;grid-auto-flow:column}
+ .steppers{top:10px;right:46px}
  .steppers button{width:42px;height:42px}
- .steppers button+button{border-top:0;border-left:1px solid var(--line)}
  #scale{bottom:61px;left:11px}
  #key{width:max-content;max-width:calc(100% - 20px);font-size:.78rem;gap:10px;padding:7px 12px;bottom:9px;min-height:38px}
  #key span:nth-child(n+4){display:flex}
@@ -193,6 +193,7 @@ dialog header button{display:grid}
  dl>div{grid-template-columns:6em 1fr}
 }
 @media(max-width:370px){
+ #north{top:7px;right:7px}
  .mast{height:48px;gap:6px;padding:0 8px}
  h1{font-size:.97rem;gap:7px}
  h1 span{font-size:.9rem;padding-left:6px}
@@ -213,11 +214,7 @@ dialog header button{display:grid}
  #scale{bottom:10px}
  #key{bottom:9px;max-width:calc(100% - 210px)}
  #key span:nth-child(n+3){display:none}
- .area{top:9px}
-}
-@media(min-width:721px) and (max-height:510px){
- .steppers{bottom:7px}
- #flight{top:7px}
+ .area,.steppers{top:9px}
 }
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
 @media print{
