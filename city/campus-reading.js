@@ -45,10 +45,15 @@ function text(out,value,project,height){
   let x=-w/2;
   for(const [mask,l,u] of widths){
     mask.forEach((bits,j)=>{
-      for(let i=0;i<l;i++){
-        if(!(bits&(1<<(l-1-i))))continue;
+      // One strip per horizontal run keeps the original pixels, including
+      // the floor plaque and the ticket, with fewer triangles on the street.
+      const ink=i=>bits&(1<<(l-1-i));
+      for(let i=0;i<l;){
+        if(!ink(i)){i++;continue;}
         const a=x+i*u,b=height/2-j*u;
-        quad(out,project(a,b),project(a+u,b),project(a,b-u),project(a+u,b-u));
+        do{i++;}while(i<l&&ink(i));
+        const end=x+i*u;
+        quad(out,project(a,b),project(end,b),project(a,b-u),project(end,b-u));
       }
     });
     x+=(l+1.8)*u;
@@ -61,7 +66,17 @@ function board(b,surface,[x,y,z],id,value,bg){
   const background=[],face=(u,v)=>[x-u,y+v,z];
   for(let i=0;i<shape.length;i++)background.push(...face(0,0),...face(...shape[i]),...face(...shape[(i+1)%shape.length]));
   surface(background,bg);
-  const words=[];text(words,value,(u,v)=>[x-u,y+v,z-.004],.225);surface(words,lettering);
+  // The return path runs between the stacks and the library screen.
+  // Use its own left-to-right inscription, sized for a much closer eye.
+  const words=[];
+  // Keep both front captions on the aisle side of their supports so the
+  // reader can compare the two shelves from the end of the shared path.
+  const side=id==='A'?1:-1;
+  text(words,value,(u,v)=>[x+side*.22-u,y+v,z-.004],.145);
+  for(let i=0;i<3;i++)b.box(i===1?lettering:0xe0a35b,x-side*(.219+i*.071),
+    y-.016,z-.006,.051,.215+.056*(i%2),.008);
+  text(words,value,(u,v)=>[x+u,y+v,z+.004],.108);
+  surface(words,lettering);
 }
 export function buildCampusReading(b,surface){
   // This is the existing outdoor A/B nook across the path, not part of

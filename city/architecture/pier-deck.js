@@ -115,7 +115,12 @@ export function pierDeck({box,tube,face,ring,sign}){
     const v=58.345-.059*(x-116.06)**2+.175*Math.sin(1.716*j);
     face(j%5?0x98ccc5:0xe0e3bf,[x,seaLevel+.012,v],[x+.088,seaLevel+.012,v+.083],[x+span,seaLevel+.012,v+.033]);
   }
+  // Enamel plate over the end rail. The sea side names the landing,
+  // independently of the instruction facing visitors on the deck.
+  box(ink,end,1.156,z,.076,.272,.779);
+  for(const a of [-1,1])box(brass,end,1.156,z+a*.377,.086,.29,.031);
   sign('觀海',end-.045,1.156,z,.72,.218,-half,night);
+  sign('客運棧橋',end+.045,1.156,z,.72,.218,half,night);
   for(const x of [99,104.5,109.53,113.107]){
     for(const side of [-1,1])for(const a of [-1,1]){
       const u=x+side*.031;

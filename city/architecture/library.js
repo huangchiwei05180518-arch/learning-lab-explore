@@ -65,9 +65,14 @@ function envelope(s){
         box(teal,u*.829,2.433,.864,.978,.06,2.143);
         box(wood,u*.829,2.398,1.888,.92,.106,.08);
       }
-      box(teal,0,2.275,.031,2.809,.44,.108);
-      sign('戶外閱覽角',0,2.272,-.027,2.637,.419,pi,'#14544e',warm);
-      sign('戶外閱覽角',0,2.272,.092,2.637,.419,0,'#14544e',warm);
+      // Hang the transom on the far pair of posts. Visitors on the floor
+      // plaque can see the name between the two banks of books.
+      const rail=1.705;
+      box(teal,0,2.275,rail,2.809,.44,.108);
+      for(const side of [-1,1]){
+        sign('戶外閱覽角',0,2.272,rail+side*.061,1.63,.284,side<0?pi:0,'#14544e',warm);
+        for(const u of [-1,1])box(oak,u*1.085,2.273,rail+side*.056,.403,.022,.014);
+      }
     });
   }
   // High daylight strip above the collection leaves a solid backing for

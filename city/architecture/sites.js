@@ -250,7 +250,8 @@ export const airfield=defineSite({
 export const harbour=defineSite({
   id:'port',origin:[95.7,60.3],position:[95.7,60.3],heading:0,scale:1,
   footprint:[88.45,122.68,53.26,62.51],approach:[88,122.77,53.05,62.77],
-  entrances:{'passenger-pier':[93.973,60.3,-1.491,-.058]},
+  // Keep the forward board below the mini-map on arrival and on return.
+  entrances:{'passenger-pier':[93.973,60.3,-1.491,.164]},
   views:{shelter:98.948,ship:111.545},
   roof:0,roofs:[
     // The folded passenger roof extends beyond the waiting room. Fit the
