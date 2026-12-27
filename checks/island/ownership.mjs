@@ -232,6 +232,24 @@ for(const z of [39.92,40.1572,40.546,40.88,41.03]){
   assert.deepEqual(loads,['market','mall'],'street z='+z+' loaded '+loads);
   await ready(atMall,'mall');
 }
+// Turning back from the eastern market post must release even a warm
+// metro. The station's ground-floor stairs still own the pavement below.
+{
+  const [x,z,yaw]=metroLine.pose(metroLine.entrances['metro-centre']);
+  const stairs={...enter(metroLine),x,z,yaw};
+  walk(stairs);
+  await ready(stairs,'metro');
+  const start=events.length;
+  for(const [u,v] of [[14.299,39.529],[14.318,37.567],[14.49,40.249],[14.348,40.162],[11.387,37.56]]){
+    const [x,z]=marketSite.world(u,v);
+    const point={...enter(marketSite),x,z};
+    walk(point);
+    await ready(point,'market');
+  }
+  assert.deepEqual(events.slice(start).filter(([p])=>p==='request').map(([,id])=>id),['market']);
+  walk(stairs);
+  await ready(stairs,'metro');
+}
 // A curb visit across the shopping street must not bring up the
 // entire railway just because the road crosses the outside of the bend.
 for(const z of [43.58,43.71,43.84]){

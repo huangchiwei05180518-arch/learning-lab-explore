@@ -8,7 +8,6 @@ def capture(v,tag):
     return v.data["steps"][-1]
 def look(p,heading,pitch=.02):
     box=p.locator('#world').bounding_box()
-    cx=box['x']+box['width']*.5;cy=box['y']+box['height']*.46
     base=pose(p)
     c=p.context.new_cdp_session(p) if touch(p) else None
     try:
@@ -18,6 +17,21 @@ def look(p,heading,pitch=.02):
             if abs(dx)<4.2 and abs(dy)<5:break
             n=max(1,ceil(abs(dx)/(box['width']*.59)),ceil(abs(dy)/(box['height']*.31)))
             dx/=n;dy/=n
+            # On narrow screens the fixed starting point can fall on the
+            # minimap. Start on a visible patch of canvas, leaving HUD,
+            # pointer capture, and the actual drag distance unchanged.
+            origin=p.locator('#world').evaluate("""(canvas,[dx,dy])=>{
+              const r=canvas.getBoundingClientRect();
+              for (const y of [.46,.60,.34,.54,.68])
+                for (const x of [.50,.42,.58,.35,.65]){
+                  const u=r.left+r.width*x,v=r.top+r.height*y;
+                  if(u-Math.abs(dx)/2<r.left+2||u+Math.abs(dx)/2>r.right-2)continue;
+                  if(v-Math.abs(dy)/2<r.top+2||v+Math.abs(dy)/2>r.bottom-2)continue;
+                  if(document.elementFromPoint(u-dx/2,v-dy/2)===canvas)return [u,v];
+                }
+            }""",[dx,dy])
+            assert origin,('no visible drag origin',heading,pitch)
+            cx,cy=origin
             if c:
                 for k,t in [('Start',-.5),('Move',0),('Move',.5),('End',None)]:
                     c.send('Input.dispatchTouchEvent',dict(type='touch'+k,touchPoints=[] if t==None else [dict(x=cx+dx*t,y=cy+dy*t)]))
