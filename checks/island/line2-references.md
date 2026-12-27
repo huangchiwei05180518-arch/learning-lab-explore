@@ -488,3 +488,8 @@
 - 太空中心沿通道回看開口與吊車層，參照甘迺迪太空中心[組裝大樓](https://www.nasa.gov/kennedy/partnerships/vehicleassemblybuilding/)和[高門的分幅](https://www.nasa.gov/image-article/vehicle-assembly-building-kennedy-space-center/)。
 - 火箭沿用原模型，從兩個站位對照[火箭園](https://www.kennedyspacecenter.com/explore-attractions/all-attractions/rocket-garden)的直立展示尺度。
 - 軍營展示區的開放中庭與展室參考[英國 Duxford 飛行博物館](https://www.iwm.org.uk/visits/iwm-duxford)的[機庫展館](https://www.iwm.org.uk/visits/iwm-duxford/american-air-museum)。
+
+## 45g　兩座地面車站、兩座地下車站的地面入口
+
+- 知識島嶼站從[鹿特丹中央車站](https://www.benthemcrouwel.com/projects/rotterdam-central-station)的城市側取斜指廣場的高折屋面與木質簷底。體育館站參考同一車站的月台透光與輕量尺度，另畫分叉柱。
+- 市中心站採用斯德哥爾摩 [Solna Centrum](https://www.visitstockholm.com/o/solna-centrum-subway-station/) 的日暮與森林色調，校園站採用 [T-Centralen](https://www.visitstockholm.com/o/t-centralen/) 的藍白植物線條。把[地下公共藝術](https://www.visitstockholm.com/see-do/attractions/art-in-the-subway/)延續到地面，分別用岩拱與枝葉支架提示下行處。
