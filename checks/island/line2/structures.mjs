@@ -230,6 +230,58 @@ export async function parts(mode){
       exit:[[0,1.7,26.789],[0,2.897,31.667],74]
     };
   }
+  if(mode==='police'||mode==='patrol'){
+    owner='civic';
+    site=(await import('./city/architecture/sites.js')).civic;
+    const police=await import('./city/architecture/civic.js');
+    const plan=await import('./city/architecture/civic-plan.js');
+    for(const _ of police.build(list)){}
+    route=police.walks;duty=plan.dutyAnchors;options.vehicle=plan.carHome;
+    options.collision='city/architecture/civic-plan.js';
+    cams={
+      front:[[-38.759,6.823,54.637],[-39.885,5.854,34.728],53],
+      west:[[-57.282,6.766,43.563],[-39.883,5.368,33.431],57],
+      east:[[-24.396,7.486,45.197],[-39.626,6.459,34.153],59],
+      rear:[[-42.634,8.42,13.627],[-39.058,5.881,31.984],56],
+      roof:[[-39.75,24.532,37.566],[-39.263,1.27,32.715],43],
+      porch:[[-38.147,1.76,45.071],[-38.169,4.261,37.15],65],
+      door:[[-38.213,1.79,40.164],[-38.17,2.573,37],76],
+      arch:[[-42.574,2.221,41.409],[-38.521,3.362,37.393],65,false],
+      street:[[-35.295,1.76,42.234],[-39.878,3.371,37.33],66,false],
+      forecourt:[[-40.742,6.625,44.016],[-39.898,.151,36.477],61,false],
+      waiting:[[-38.563,1.76,36.373],[-35.307,1.244,34.059],78],
+      counter:[[-37.439,1.76,36.011],[-39.211,1.536,33.273],77],
+      clerk:[[-39.895,1.695,32.691],[-38.279,1.439,37.392],72],
+      window:[[-37.85,1.76,35.064],[-36.14,1.71,37.326],65],
+      duty:[[-37.641,1.76,30.956],[-36.52,1.548,29.651],86],
+      exit:[[-40.531,1.76,30.093],[-42.414,1.418,30.667],76],
+      bay:[[-42.869,1.76,40.696],[-42.893,1.895,35.288],65,false],
+      car:[[-41.231,1.632,38.176],[-43.126,1.037,34.891],63,false],
+      tail:[[-42.015,1.79,31.041],[-43.089,1.367,34.741],58,false]
+    };
+    if(mode==='patrol'){
+      const {civicCar}=await import('./city/architecture/civic-car.js');
+      const rig=civicCar();cams={};options.poses={};
+      for(const [key,t] of [['door',-.497],['turn',.496],['street',1.054],['shape',1.054],['rear',1.054]]){
+        const pose=plan.civicDeparture(t),{x,z}=pose;
+        const side=key==='shape',back=key==='rear';
+        options.poses[key]={t,...pose};
+        cams[key]=[[x+(back?-3.546:side?-.366:2.844),side?1.355:2.227,z+(side?4.703:3.631)],
+           [x,1.039,z],side?35:39,side];
+      }
+      decorate=model=>{
+        const m=model.getObjectByName('community-service');
+        m.parent.remove(m);rig.root.traverse(a=>{if(a.userData.architecture==='signs')a.layers.set(1);});
+        model.add(rig.root);
+        const deck=new T.Mesh(new T.BoxGeometry(25,.173,10),new T.MeshBasicMaterial({color:0x667072}));
+        deck.position.set(-38,-.017,42.562);model.add(deck);
+        model.userData.viewPose=name=>{
+          const p=options.poses[name];
+          rig.setPose({...p,y:p.t<0?.094:.07});rig.steering(p.t>0&&p.t<1?.604:0);rig.lights(p.t<1);
+        };
+      };
+    }
+  }
   if(mode==='clinic'){
     owner=mode;
     site=(await import('./city/architecture/sites.js')).clinic;

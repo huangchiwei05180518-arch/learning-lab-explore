@@ -6,7 +6,7 @@ import {civic,fire,mall,civicLight,fireLight} from './sites.js';
 import {shell} from './shell.js';
 import {drillOutline} from './drill-forms.js';
 import {units,pullOut} from './fire-plan.js';
-import {servicePost,postX} from './civic-plan.js';
+import {servicePost,postX,carHome,verandah,separateRoom} from './civic-plan.js';
 import {mallRooms} from '../mall-layout.js';
 
 const red=0xc83027,oxide=0x8f2725,orange=0xf54a2b,iron=0x243540,
@@ -522,20 +522,7 @@ function watchRoom(s,detail){
   const alloy=0xe9ebe5,cobalt=0x15489a,ink=0x142c46,rim=0x94b9c8;
   const plan=[[-.98,.54],[-.75,.86],[0,1],[.75,.86],[.98,.54],[.98,-.65],[.68,-.98],[-.68,-.98],[-.98,-.65]];
   const point=(i,r,y)=>[x+r*plan[i][0],y,z+r*plan[i][1]];
-  // The split pier meets the shared roof beam rather than the windshield.
-  box(ink,x,3.447,z,3.883,1.211,3.52);
-  box(cobalt,x,4.006,z,4.103,.338,3.611);
-  box(ink,x,6.755,z,2.582,5.37,2.28);
-  for(const k of [-1,1]){
-    beam(s,alloy,[x+k*1.751,3.983,z+1.283],[x+k*.676,8.769,z+1.291],.415,.47);
-    beam(s,alloy,[x+k*1.751,3.983,z-1.263],[x+k*.676,8.769,z-1.263],.415,.47);
-    box(cobalt,x+k*1.342,6.852,z,.174,5.424,1.96);
-    for(let j=-2;j<=2;j++){
-      box(j===0?alloy:rim,x+k*1.472,6.554,z+j*.321,.185,4.841,.076);
-      box(j===0?0xbb8a56:0x41718a,x+j*.323,6.213,z+k*1.195,.101,4.18,.187);
-    }
-    if(detail)for(let j=0;j<7;j++)box(ink,x+k*1.585,4.638+j*.594,z,.111,.053,1.97);
-  }
+  towerBase(s,detail);
   const belt=(a,h,b,v,color)=>{
     for(let i=0;i<plan.length;i++){
       const j=(i+1)%plan.length;
@@ -593,93 +580,183 @@ function watchRoom(s,detail){
   if(detail)for(let j=0;j<3;j++)box(alloy,x-.316,cap+.929+j*.364,z-.409,.613,.049,.052);
 }
 
-// A single folded bow window runs across the entrance, turning into
-// the sun screens on the two flanks. Each facet has a deep metal sill
-// and a reveal. No emblem, image map or new texture is needed.
+// Recessed public gallery. A real opening under each arch, with a deep
+// soffit, and a separate line of shutters set back from the columns.
 function publicBow(s,detail){
-  const {box,face}=s,cx=civic.origin[0],silver=0xe9ece3,lapis=0x123d88;
-  const tint=[0x24577f,0x226593,0x144684,0x123965,0x133e75,0x133b63,0x255478,0x214862];
-  const frame=i=>{
-    const t=i/4,w=t*t,h=Math.abs(t);
-    return {u:cx+3.286*t,z:38.686-1.239*w,top:6.881-1.197*w,low:3.644+1.195*Math.min(1,1.75*h)};
-  };
-  for(let i=-4;i<4;i++){
-    const a=frame(i),b=frame(i+1);
-    const p=(f,t,d=0)=>[f.u,f.low*(1-t)+f.top*t,f.z+d];
-    const strip=(color,t,v,d)=>face(color,p(a,t,d),p(b,t,d),p(b,v,d),p(a,v,d));
-    const span=(t,color,d,w,h)=>beam(s,color,p(a,t,d),p(b,t,d),w,h);
-    // Overhang, inset blue louvres and the shallow white crown.
-    face(lapis,[a.u,3.376,37.192],[b.u,3.376,37.192],p(b,0),p(a,0));
-    strip(tint[i+4],0,1,0);
-    strip(i>=-2&&i<2?0x1b5792:0x3880a6,.647,.923,.007);
-    strip(0x153658,.102,.238,.013);
-    beam(s,0x98bbc9,p(a,.04,.047),p(a,.942,.047),.061,.102);
-    span(0,lapis,.031,.254,.321);
-    span(.036,silver,.144,.118,.121);
-    span(.614,0x16324b,.047,.103,.047);
-    s.lit(()=>{
-      span(.137,0x6eceff,.181,.059,.068);
-      span(.818,0x3d97da,.162,.047,.051);
-    });
-    if(i>=-2&&i<2){
-      // A deep V girder carries the middle four glazing bays from the
-      // two jambs. Its bottom chord remains over the public doorway.
-      span(.044,0xdda458,.199,.123,.129);
-      span(.891,0xdda458,.111,.111,.12);
-      const f=i===-2?a:i===1?b:null;
-      if(f)beam(s,0xe9b763,p(f,.044,.189),p(f,.891,.111),.135,.138);
-    }else{
-      const edge=p(a,0,.04),next=p(b,0,.04);
-      edge[1]=next[1]=4.097;
-      checks(s,edge,next,4,.49);
-      // Turn the soffit back below the frieze, not through its tiles.
-      const lip=f=>[f.u,4.074,f.z-.025],foot=f=>[f.u,3.35,37.466];
-      face(0x162d51,lip(a),lip(b),[b.u,4.799,b.z],[a.u,4.799,a.z]);
-      face(0x163962,foot(a),foot(b),lip(b),lip(a));
-      if(i===-3||i===2){
-        const f=i===-3?b:a;
-        const flange=[foot(f),lip(f),[f.u,4.799,f.z],[f.u,4.71,37.402]];
-        face(0x10427b,...(i===-3?flange.reverse():flange));
+  const {box,tube,face}=s,cx=civic.origin[0],front=37.853;
+  const stone=0xf2e6cc,shade=0xb8a186,brick=0xb0634d,pale=0xeee0c6,deep=0x172e4c;
+  const beamBlue=0x205486,shutter=0x2e656c;
+  function arch(left,right,z,y,height,rim,depth){
+    const x=(left+right)/2,r=(right-left)/2-rim;
+    const n=detail?14:7;
+    const point=(i,outer=0,shift=0)=>{
+      const a=Math.PI*i/n;
+      return [x-(r+outer)*Math.cos(a),y+(height+outer)*Math.sin(a),z+shift];
+    };
+    for(let i=0;i<n;i++){
+      const a=point(i),b=point(i+1),c=point(i+1,rim),d=point(i,rim);
+      const back=point(i,0,-depth),next=point(i+1,0,-depth);
+      face(i===n/2||i===n/2-1?0xf4ce8f:stone,a,b,c,d);
+      face(shade,back,next,b,a);
+      face(brick,point(i,rim,-depth),point(i+1,rim,-depth),next,back);
+      const top=p=>[p[0],y+height+rim+.038,p[2]-.021];
+      face(brick,d,c,top(c),top(d));
+      if(detail&&i>0)beam(s,shade,[a[0],a[1],a[2]+.006],[d[0],d[1],d[2]+.006],.015,.014);
+    }
+    box(stone,x,y+height+rim+.103,z-depth*.5,right-left,.147,depth+.021);
+  }
+  // Rise past the nearby street panel before the east console projects.
+  for(const [x,z] of verandah){
+    box(shade,x,.311,z,.371,.484,.368);
+    box(stone,x,.552,z,.362,.081,.343);
+    tube(stone,[x,.573,z],[x,2.099,z],.148,.121,detail?12:7);
+    if(detail)for(const y of [.617,1.927,1.989])
+      tube(y<1?shade:pale,[x,y,z],[x,y+.032,z],.157,.157,10);
+    box(stone,x,2.062,(z+front)/2,.332,.156,front-z+.325);
+    box(stone,x,2.384,front,.253,.601,.268);
+    // Upper architrave runs behind the relief, across the full entry.
+    box(pale,x,4.488,front,.301,2.287,.392);
+    box(shade,x,3.578,front,.379,.147,.442);
+    box(stone,x,5.458,front,.379,.154,.434);
+    if(detail)for(const dx of [-.057,.057])box(shade,x+dx,4.484,front+.199,.024,1.619,.019);
+  }
+  box(deep,cx,3.244,37.492,6.364,.645,.367);
+  box(stone,cx,3.483,37.719,6.565,.149,1.02);
+  box(beamBlue,cx,3.361,37.998,6.551,.147,.391);
+  checks(s,[cx-3.152,3.418,38.229],[cx+3.152,3.418,38.229],28,.231);
+  for(let j=0;j<verandah.length-1;j++){
+    const l=verandah[j][0],r=verandah[j+1][0],u=(l+r)/2,w=r-l;
+    arch(l,r,37.976,2.061,j===1?.363:.424,.121,.387);
+    arch(l,r,38.079,5.43,j===1?.741:.624,.159,.477);
+    box(blue,u,3.742,37.826,w,.254,.321);
+    if(j!==1){
+      box(deep,u,4.835,37.168,w-.115,2.153,.153);
+      // The ceiling vents are set back in the shadow of the loggia.
+      for(const d of [-1,1]){
+        const x=u+d*w*.224;
+        box(shutter,x,4.878,37.292,w*.397,1.757,.164);
+        if(detail)for(let i=0;i<10;i++)box(0x529086,x,4.173+i*.148,37.409,w*.346,.061,.122,.315);
       }
-      beam(s,silver,edge,next,.113,.056);
+      for(let i=0;i<7;i++)box(stone,l+.221+i*(w-.442)/6,4.03,37.941,.071,.424,.114);
+      box(stone,u,4.261,37.942,w,.086,.192);
+    }else{
+      box(deep,cx,4.849,37.544,2.282,2.862,.317);
+      // Mount the original civic star on the central shield.
+      for(const a of [-1,1]){
+        const foot=[cx,3.721,38.517],corner=[cx+a*1.072,4.281,38.497];
+        beam(s,brass,foot,corner,.074,.066);
+        beam(s,brass,corner,[corner[0],5.798,38.492],.078,.064);
+        const p=[[cx,3.705,38.476],[cx+a*1.061,4.262,38.476],
+          [cx+a*1.061,5.886,38.476],[cx,6.147,38.476]];
+        face(beamBlue,...(a<0?p.reverse():p));
+      }
+      box(deep,cx,5.042,38.078,1.843,1.867,.926);
     }
-    if(detail){
-      span(.897,0x9ec1d2,.023,.049,.036);
-      const middle=t=>p(a,t,.024).map((v,k)=>(v+p(b,t,.024)[k])/2);
-      beam(s,0x113c56,middle(.184),middle(.966),.029,.037);
-    }
-    plate(s,[p(a,1,.173),p(b,1,.173),[b.u,b.top,35.23],[a.u,a.top,35.23]],
-          .241,0x5d839a,silver,0x935834);
-    face(0x285171,[a.u,a.top,35.231],[b.u,b.top,35.231],[b.u,3.923,35.231],[a.u,3.923,35.231]);
-    span(.933,lapis,.099,.123,.102);
-    // Conceal the roof plant from below, leave the existing service
-    // corridor clear behind the screen.
-    if(detail)beam(s,0xaac0c2,[a.u,a.top+.036,35.267],p(a,1,.137),.036,.074);
   }
-  for(const side of [-1,1]){
-    const {u,z,top,low}=frame(4*side);
-    box(lapis,u,4.756,36.342,.119,1.855,2.298);
-    box(silver,u,5.321,36.331,.138,.131,2.374);
-    // The lower tip of each wing lands on the outside jamb, not in
-    // the public hall or in the strip used to turn the car.
-    const shoe=[cx+side*3.015,.397,37.392],elbow=[u,low-.184,z+.105];
-    beam(s,silver,shoe,elbow,.221,.253);
-    beam(s,lapis,[cx+side*2.867,.447,37.412],[u-side*.147,low-.225,z+.143],.09,.265);
-    beam(s,silver,elbow,[u,top-.076,z+.093],.144,.182);
-    for(let j=0;j<6;j++)box(j%2?0xd6a26c:0xaf7248,u+side*.074,4.488,35.434+j*.344,.093,1.128,.113,0,.242);
+  // A low pitched roof above the open verandah. The original roof plant
+  // remains behind it. Tile cheeks line up with the entrance piers.
+  for(const a of [-1,1]){
+    const x=cx+a*3.172;
+    box(brick,x,4.967,36.527,.179,2.941,2.612);
+    box(stone,x,4.117,36.514,.208,.162,2.613);
+    if(detail)for(let i=0;i<7;i++)box(0xcd8063,x+a*.093,4.368+i*.249,36.514,.014,.018,2.578);
+    box(deep,x+a*.094,5.041,36.494,.076,1.385,1.587);
+    for(let i=0;i<6;i++)box(shutter,x+a*.15,4.506+i*.208,36.488,.102,.121,1.416,0,0,a*.176);
+    box(blue,cx+1.658*a,6.837,36.842,3.486,.236,3.436,0,0,-a*.187);
+    beam(s,brass,[cx,7.178,38.589],[cx+3.329*a,6.544,38.589],.083,.087);
+    const pediment=[[cx,6.351,38.481],[cx+a*3.286,6.351,38.481],[cx,7.148,38.481]];
+    face(stone,...(a<0?pediment.reverse():pediment));
+    face(brick,...pediment.slice().reverse().map(([u,v])=>[u,v-.049,35.255]));
   }
-  // Permanent chequered ceramic rainscreen separates patrol bay and
-  // public room. A small course also marks the unlettered entry soffit.
-  box(iron,cx,3.246,37.405,6.36,.688,.22);
-  checks(s,[cx-3.066,2.963,37.611],[cx+3.066,2.963,37.611],28,.443);
+  box(stone,cx,6.367,37.007,6.68,.217,3.116);
+  box(beamBlue,cx,6.185,36.897,6.52,.187,2.869);
+  box(brick,cx,4.971,35.344,6.511,2.772,.182);
+  box(blue,cx,6.417,38.551,6.722,.084,.082);
+  for(let j=-3;j<=3;j++)box(beamBlue,cx+j*.186,6.731,38.497,.117,.377-.057*Math.abs(j),.041);
   checks(s,[-44.74,2.802,37.203],[-41.424,2.802,37.203],12,.551);
   checks(s,[-44.894,2.802,32.109],[-44.894,2.802,37.203],18,.551);
-  for(const side of [-1,1]){
-    const x=cx+side*3.37,end=[x,4.097,37.472],start=[x,4.097,35.244];
-    checks(s,...(side>0?[end,start]:[start,end]),8,.49);
-  }
   for(let i=-3;i<=3;i++)box(i%2?0xd1c191:0x837e66,cx,.092,37.732+i*.114,1.593,.025,.087);
 }
+
+// Rear service entry. The solid room separates this non-public threshold
+// from the lobby and the service car. No cut-through to the visitors' desk.
+function rearEntry(s,detail){
+  const {box}=s,[l,r,n,f]=separateRoom;
+  const x=(l+r)/2,z=(n+f)/2,w=r-l,d=f-n;
+  const brick=0xae6350,lintel=0xe6d5b8;
+  box(slate,x,.072,z,w,.123,d);
+  for(const u of [l+.087,r-.087])box(brick,u,1.794,z,.174,3.543,d);
+  box(brick,x,1.794,f-.082,w,3.543,.164);
+  for(const a of [-1,1])box(brick,x+a*(w+1.45)/4,1.794,n+.076,(w-1.45)/2,3.543,.152);
+  box(brick,x,3.033,n+.076,1.481,1.056,.152);
+  box(lintel,x,3.544,z,w+.124,.179,d+.109);
+  box(iron,x,3.729,z,w+.19,.24,d+.146);
+  for(const u of [l+.061,r-.061])box(lintel,u,.288,z,.166,.478,d+.021);
+  box(iron,x,1.296,n-.047,1.517,2.511,.103);
+  for(const a of [-1,1]){
+    box(0x46667a,x+a*.337,1.296,n-.11,.651,2.378,.051);
+    box(lintel,x+a*.838,1.336,n-.038,.159,2.68,.134);
+  }
+  box(lintel,x,2.736,n-.061,1.966,.205,.185);
+  box(iron,x,2.33,f+.014,1.653,.799,.061);
+  for(let i=0;i<6;i++)box(slate,x,2.036+i*.117,f+.076,1.53,.063,.069,.363);
+  if(detail){
+    for(let i=0;i<4;i++){
+      const v=29.05+i*.661;
+      box(iron,r+.024,2.697,v,.058,.631,.474);
+      for(let j=0;j<4;j++)box(slate,r+.064,2.479+j*.13,v,.051,.07,.414,0,0,.212);
+    }
+    for(const a of [-1,1])box(aluminium,x+a*.118,1.317,n-.157,.046,.349,.055);
+    box(brass,x,.132,n-.398,1.481,.022,.092);
+  }
+}
+
+// A stone base, brick returns and louvres protect the lower part
+// of the service tower. Cornices line up with the public porch.
+function towerBase(s,detail){
+  const {x,z}=civic.lantern;
+  const {box}=s,brick=0xac624c,stone=0xeedec1,green=0x2d696c;
+  box(iron,x,3.486,z,3.82,1.082,3.523);
+  box(stone,x,4.006,z,3.922,.293,3.643);
+  box(brick,x,6.747,z,3.168,5.347,3.093);
+  for(const a of [-1,1])for(const b of [-1,1])
+    box(stone,x+a*1.49,6.289,z+b*1.47,.291,4.417,.297);
+  for(let i=0;i<4;i++){
+    s.group(x,0,z,i*half,()=>{
+      for(const a of [-1,1]){
+        const u=a*.638;
+        box(iron,u,5.779,1.572,.963,2.369,.128);
+        box(green,u,5.837,1.637,.846,2.161,.037);
+        if(detail)for(let k=0;k<11;k++)box(0x578e89,u,4.897+k*.181,1.681,.817,.087,.108,.298);
+        box(stone,u,4.621,1.642,1.129,.152,.267);
+        box(stone,u,7.017,1.644,1.129,.149,.247);
+        for(const v of [-1,1])box(0xd6b597,u+v*.46,5.822,1.669,.062,2.296,.137);
+      }
+      box(stone,0,7.472,1.548,3.47,.217,.462);
+      if(detail)for(let i=-5;i<=5;i++)box(cream,i*.273,7.271,1.679,.131,.247,.147);
+    });
+  }
+}
+function policeProxy(s){
+  const {box}=s;
+  s.group(carHome.x,.094,carHome.z,0,()=>{
+    box(iron,0,.491,0,1.996,.44,4.312);
+    box(cream,0,.914,0,2.028,.614,4.218);
+    box(blue,0,1.192,1.54,1.91,.144,1.041,.058);
+    box(0x365b70,0,1.508,-.529,1.841,.635,2.688);
+    box(iron,0,1.529,.894,1.796,.733,.068,-.594);
+    box(cream,0,1.879,-.594,1.853,.123,2.652);
+    box(iron,0,.872,2.116,1.813,.359,.072);
+    for(const d of [-1,1]){
+      box(blue,d*1.019,.714,0,.036,.151,2.062);
+      box(d>0?brake:0x238ac3,d*.363,2.073,0,.676,.129,.314);
+      box(white,d*.717,1.017,2.159,.347,.073,.028);
+      box(iron,d*.488,.714,2.19,.074,.556,.075);
+      for(const z of [-1.305,1.335])s.tube(carbon,[d*.879,.35,z],[d*1.066,.35,z],.349,.349,8);
+    }
+  },.819);
+}
+
 export function civicCrown(s,detail){
   const {box}=s;
   const pine=0xb87947,linen=0xe1dcd0;
@@ -709,6 +786,7 @@ export function civicCrown(s,detail){
     for(const v of [29.192,30.772])box(pine,-41.394,1.327,v,.1,2.654,.101);
     box(blue,-41.501,2.74,29.981,.495,.161,1.906);
   }
+  rearEntry(s,detail);
   watchRoom(s,detail);
   publicBow(s,detail);
   // A timber return folds down the outside of the glazed end walls.
@@ -720,12 +798,6 @@ export function civicCrown(s,detail){
       box(pine,u+side*.053,2.933,v,.154,1.057,.051,0,.325);
       if(detail)beam(s,0x8e643b,[u,3.444,v],[u+.079*side,3.106,v+.248],.05);
     }
-  }
-  for(const a of [-1,1]){
-    const u=-38.17+3.015*a;
-    box(pine,u,1.379,37.363,.192,2.52,.25);
-    beam(s,linen,[u,.392,37.395],[u-.713*a,2.63,37.617],.164,.142);
-    beam(s,pine,[u,1.713,37.389],[u+.364*a,2.651,37.682],.122,.161);
   }
   s.lit(()=>{
     box(0xffd395,-38.174,2.558,38.009,6.451,.043,.071);
@@ -784,11 +856,7 @@ export const civicSilhouette=profile(s=>{
   for(let i=0;i<5;i++)box(slate,-38.923+.753*i,4.155,33.749,.713,.064,2.99,.102);
   for(const x of [-40.051,-36.289])box(cream,x,4.224,36.27,1.184,.563,.936);
   box(0xe1dfca,-42.98,2.66,34.535,3.332,.188,4.876);
-  box(blue,-42.96,.515,34.56,1.619,.79,3.579);
-  box(cream,-42.96,.811,34.566,1.62,.406,3.58);
-  box(0x315769,-42.96,1.128,34.5,1.496,.628,1.87);
-  box(white,-42.96,1.452,34.337,1.526,.086,1.744);
-  for(const k of [-1,1])box(k<0?0x2474e6:0xd71e36,-43.11+k*.267,1.626,34.477,.492,.162,.349);
+  policeProxy(s);
   civicCrown(s,false);
 });
 

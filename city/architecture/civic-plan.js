@@ -8,9 +8,18 @@ export function serviceCarAt(x,z,pad=.12){
   return Math.abs(dx*c-dz*s)<.92+pad&&Math.abs(dx*s+dz*c)<1.824+pad;
 }
 export const servicePost=[-44.544,-44.398,32.51,36.567];
+// Public verandah along the glazed wall. The east end folds back to
+// leave the neighbouring lookout panel in full view.
+export const verandah=[[-41.187,37.853],[-39.427,37.853],[-36.913,37.853],[-35.151,37.238]];
+// A screened rear entrance reaches its own room, never the public hall.
+// These are illustrative island dimensions. No operational facility layout.
+export const separateRoom=[-44.419,-42.506,28.431,31.837];
 export const postX=(servicePost[0]+servicePost[1])/2;
 export function civicOutsideBlocked(x,z){
   if(civic.shifted)[x,z]=civic.local(x,z);
+  const [l,r,n,f]=separateRoom;
+  if(x>l-.13&&x<r+.13&&z>n-.13&&z<f+.13)return true;
+  if(verandah.some(([a,b])=>Math.abs(x-a)<.306&&Math.abs(z-b)<.306))return true;
   return serviceCarAt(x,z)||(Math.abs(x-postX)<.192&&servicePost.slice(2).some(v=>Math.abs(z-v)<.192));
 }
 

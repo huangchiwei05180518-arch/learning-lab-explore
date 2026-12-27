@@ -251,3 +251,21 @@
 | [Airbus · A350 Family](https://www.airbus.com/en/products-services/commercial-aircraft/passenger-aircraft/a350-family) | 長後掠翼與上彎翼尖、分片操縱面、包覆式深色風擋、雙側翼下發動機和寬敞明亮的艙頂。 |
 
 重畫為知識島嶼民航機。機翼由根到尖改變弦長、厚度和高度，固定在展示角度。機身比例、日輪尾塗裝與輪組為島內設計。可走客艙單獨放大成單走道教學剖面，沿用原座位、行李操作和兩端出口。兩側舷窗從內襯貫通外殼，可直接看到島上航站與綠籬。
+
+## 36　警察局與社區巡邏車 · police-station
+
+| 參照來源 | 可對照位置及採用特徵 |
+|---|---|
+| [香港古物古蹟辦事處 · 前中區警署](https://www.amo.gov.hk/en/historic-buildings/monuments/hong-kong-island/monuments_53/index.html) | 從街口看淺色石柱支撐的拱廊、紅磚和高處通風格柵。把通高柱和遮陽迴廊縮到島上既有門面，保留 110、星徽及藍色服務識別。 |
+| [Herzog & de Meuron · 歷史建築群活化](https://www.herzogdemeuron.com/projects/296-tai-kwun-centre-for-heritage-art/) | 從前庭進公共服務櫃臺，利用不同朝向的門面區分街道、側院和後側專用範圍。 |
+| [美國 GM Envolve · 警用運動休旅車](https://www.gmenvolve.com/fleet/police) | 社區巡邏車可從側邊看到兩排乘座和後部載物區，配高車頂、後艙門和踏板。車體為島上自製，配色沿用警局的藍白色。 |
+
+尺寸、警徽、動線與車型皆屬島內教學設計。戒護區僅作分隔並標示專用後門，訪客不可進入。路口棋盤沿用原有操作入口。出庫轉彎使用車輛模型和既有軌跡另行檢查。
+
+## 36b　航站綠籬與晶圓館側廊 · aviation-terminal、wafer-hall
+
+| 來源 | 可對照位置及採用特徵 |
+|---|---|
+| [樟宜機場 · 綠籬步道](https://www.jewelchangiairport.com/en/attractions/hedge-maze.html) · [室內綠谷](https://www.jewelchangiairport.com/en/attractions/forest-valley.html) | 以連續植栽分隔人行轉角和其他視線。島上採用有收邊的綠籬和開口，從晶圓館休息廊往西，能看見分隔樹帶，轉入潔淨展廊則保留採光。 |
+
+這一批只調整航站外緣樹帶尺寸。保留現有機場入口、停機坪視線、晶圓館展品和後廊動線。
