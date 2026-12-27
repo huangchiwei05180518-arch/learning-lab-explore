@@ -49,7 +49,8 @@ function confine(){
   viewport.x=limit(viewport.x,l,r);
   viewport.z=limit(viewport.z,n,b);
 }
-function fit(box){
+function fit(bounds,padding=0){
+  const box=pad(bounds,padding);
   const {w,h}=viewport,[l,r,n,b]=box;
   const top=h<300?12:state.layer==='air'&&innerWidth<1100?104:60;
   const bottom=h<300?15:mobile()?78:54;
@@ -61,17 +62,26 @@ function fit(box){
   viewport.s=limit(Math.min((w-spare)/Math.max(1,r-l),Math.max(90,h-top-bottom)/Math.max(1,b-n)),...limits());
   [viewport.x,viewport.z]=mid(box);
   viewport.x+=right*.5/viewport.s;
+  // A long gallery can put all the equipment in one half of the plan.
+  // Centre its horizontal span for button zoom without losing the outline.
+  if(padding&&state.layer==='upper'&&state.active){
+    const fixtures=data.parts.filter(p=>p.layer==='upper'&&p.id===state.active&&p.type!=='deck');
+    if(fixtures.length>1){
+      const [x]=mid(frame(fixtures.map(p=>mid(frame(p.poly)))));
+      viewport.x+=limit(x-viewport.x,-padding,padding);
+    }
+  }
   viewport.z+=(bottom-top)*.5/viewport.s;
   confine();redraw();
 }
 function fitCurrent(){
   const area=presetsForLevel()[state.area];
-  if(state.route)return fit(pad(frame(state.route.flatMap(r=>r.line)),4));
+  if(state.route)return fit(frame(state.route.flatMap(r=>r.line)),4);
   if(state.active){
     const id=state.active,margin=state.layer==='basement'?1.8:state.layer==='upper'?2.2:places.get(id).eco?14:6;
-    return fit(pad(frame(layerPoints(id)),margin));
+    return fit(frame(layerPoints(id)),margin);
   }
-  if(area?.[1].length)return fit(pad(frame(area[1].flatMap(layerPoints)),state.layer==='basement'?1.5:4.5));
+  if(area?.[1].length)return fit(frame(area[1].flatMap(layerPoints)),state.layer==='basement'?1.5:4.5);
   fit(boundary[state.layer]);
 }
 function resize(){
@@ -85,6 +95,8 @@ function resize(){
   if(first||!state.manual)fitCurrent();
   else redraw();
 }
+// Keep the buttons and keyboard reversible across input methods.
+const zoomStep=1.4;
 function zoom(f,px=viewport.w/2,py=viewport.h/2){
   const [x,z]=world(px,py);
   viewport.s=limit(f*viewport.s,...limits());
@@ -428,14 +440,14 @@ canvas.addEventListener('wheel',e=>{
 canvas.addEventListener('keydown',e=>{
   const moves={ArrowUp:[0,46],ArrowDown:[0,-46],ArrowLeft:[46,0],ArrowRight:[-46,0]};
   if(moves[e.key])pan(...moves[e.key]);
-  else if(e.key==='+'||e.key==='=')zoom(1.4);
-  else if(e.key==='-')zoom(1/1.4);
+  else if(e.key==='+'||e.key==='=')zoom(zoomStep);
+  else if(e.key==='-')zoom(1/zoomStep);
   else if(e.key==='Home')reset();
   else return;
   e.preventDefault();
 });
-$('plus-zoom').onclick=()=>zoom(1.5);
-$('minus-zoom').onclick=()=>zoom(1/1.5);
+$('plus-zoom').onclick=()=>zoom(zoomStep);
+$('minus-zoom').onclick=()=>zoom(1/zoomStep);
 $('reset').onclick=()=>reset();
 $('area').onchange=e=>reset(e.target.value);
 $('q').oninput=search;

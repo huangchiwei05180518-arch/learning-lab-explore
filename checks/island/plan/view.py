@@ -202,7 +202,35 @@ def run(browser, args, base, width):
         upper = shot('08-upper')
         assert upper['points'] == upper['labels'] == 3 and not upper['covered'], upper
         pin('cinema')
-        assert shot('09-cinema')['active'] == 'cinema'
+        detail = shot('09-cinema')
+        assert detail['active'] == 'cinema'
+        # The rail used to cover the projector at the first readable
+        # magnification on 320 x 568. Check the whole caption, not just
+        # the marker hit list, which only contains destinations.
+        for _ in range(2):
+            press('#plus-zoom')
+        zoomed = shot('09-projector')
+        assert zoomed['zoom'] > 18
+        record['projector'] = page.evaluate("""()=>{
+          const p=data.parts.find(p=>p.id==='cinema'&&p.label==='放映機');
+          const [x,y]=pixel(mid(frame(p.poly)));
+          const b=[x-19,y-8,x+19,y+8],r=canvas.getBoundingClientRect();
+          const within=b[0]>=0&&b[2]<=r.width&&b[1]>=0&&b[3]<=r.height;
+          const uncovered=!controls().some(q=>intersect(q,b));
+          const onMap=document.elementFromPoint(r.left+x,r.top+y)===canvas;
+          // The white outline of the caption is visible on a dark fixture.
+          const d=viewport.dpr;
+          const pixels=ctx.getImageData((x-9)*d,(y-5)*d,18*d,10*d).data;
+          let white=0;
+          for(let i=0;i<pixels.length;i+=4)if(pixels[i]>225&&pixels[i+1]>225&&pixels[i+2]>225)white++;
+          return {box:b,within,uncovered,onMap,white};
+        }""")
+        item = record['projector']
+        assert item['within'] and item['uncovered'] and item['onMap'] and item['white'] > 0, item
+        for _ in range(2):
+            press('#minus-zoom')
+        stable()
+        assert abs(page.evaluate('viewport.s') - detail['zoom']) < .001
         if mobile:
             press('#reveal')
         assert '放映室' in page.locator('#info').inner_text()

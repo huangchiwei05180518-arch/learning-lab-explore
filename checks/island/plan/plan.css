@@ -176,10 +176,12 @@ dialog header button{display:grid}
  #levels button{min-height:36px;font-size:.9rem}
  #north{top:11px;right:14px;font-size:.87rem}
  #north svg{width:20px;height:24px}
- .area{left:10px;top:10px}
- .area select{font-size:.87rem;padding:0 6px}
- .steppers{bottom:55px;right:9px}
+ /* One row for area, zoom and north. Keep the route below it clear. */
+ .area{left:10px;top:10px;max-width:calc(100% - 190px)}
+ .area select{font-size:.87rem;padding:0 3px}
+ .steppers{top:10px;bottom:auto;right:46px;grid-auto-flow:column}
  .steppers button{width:42px;height:42px}
+ .steppers button+button{border-top:0;border-left:1px solid var(--line)}
  #scale{bottom:61px;left:11px}
  #key{width:max-content;max-width:calc(100% - 20px);font-size:.78rem;gap:10px;padding:7px 12px;bottom:9px;min-height:38px}
  #key span:nth-child(n+4){display:flex}
@@ -206,14 +208,16 @@ dialog header button{display:grid}
 @media(max-height:510px){
  .mast{height:42px}
  .mapbar{padding-block:2px}
- .steppers{bottom:7px}
  #north{top:10px}
  #compact{padding-block:4px}
  #scale{bottom:10px}
  #key{bottom:9px;max-width:calc(100% - 210px)}
  #key span:nth-child(n+3){display:none}
- #flight{top:7px}
  .area{top:9px}
+}
+@media(min-width:721px) and (max-height:510px){
+ .steppers{bottom:7px}
+ #flight{top:7px}
 }
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
 @media print{
