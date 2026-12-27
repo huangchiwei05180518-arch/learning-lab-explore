@@ -82,6 +82,17 @@ const wideViews=[
   [harbour,[harbour.views.ship,dockZ],1.73,4.1]
 ].map(([site,[x,z],reach,fade])=>[...site.world(x,z),reach*site.scale,fade*site.scale]);
 
+// Roof projections can overlap at a street edge. The rail shelter, for
+// example, continues under the gym eaves. Clear the highest surface first.
+export function roofAt(x,z){
+  let roof=Math.max(campRoof(x,z),pavilionRoof(x,z),busLine.roofAt(x,z),sportsSkyFloor(x,z));
+  for(const site of sites)roof=Math.max(roof,site.roofAt(x,z));
+  if(!roof||roof>=eyeHeight+5)return roof;
+  // Invert the five-unit camera blend once, after selecting the obstacle.
+  const ground=walkingHeight(x,z);
+  return ground<0?eyeHeight+(roof-eyeHeight-ground)/(1-ground/5):roof;
+}
+
 // In a short phone viewport the two banks of controls share the ends
 // of the frame with the physical placards. Ease back around the exhibits
 // without changing the saved pose, the walking route or the touch layout.
@@ -1290,23 +1301,6 @@ export async function startWalk(canvas, onChange, onLost, {stage,cards=new Map()
       moveStep(step);seconds-=step;
     }
     notify();
-  }
-  function roofAt(x,z){
-    const rear=campRoof(x,z);if(rear)return rear;
-    const pavilion=pavilionRoof(x,z);
-    if(pavilion)return pavilion;
-    const canopy=busLine.roofAt(x,z);
-    if(canopy)return canopy;
-    for(const site of sites){
-      const roof=site.roofAt(x,z);
-      if(!roof)continue;
-      // Invert the same five-unit camera blend used over water. A mast
-      // above a submerged deck must use its world height, not seabed height.
-      const ground=Math.min(0,walkingHeight(x,z));
-      return ground<0&&roof<eyeHeight+5
-        ?eyeHeight+(roof-eyeHeight-ground)/(1-ground/5):roof;
-    }
-    return sportsSkyFloor(x,z);
   }
   function flyHere(x,z){
     const roof=roofAt(x,z);

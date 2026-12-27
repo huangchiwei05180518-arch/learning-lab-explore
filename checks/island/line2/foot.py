@@ -70,7 +70,11 @@ def walk(v,axis,target,direction=1,wall=False,margin=.33,height=0):
         c.send('Input.dispatchTouchEvent',dict(type='touchStart',touchPoints=[dict(x=a['x']+a['width']/2,y=a['y']+a['height']/2)]))
     else:
         p.locator('#world').focus();p.keyboard.down('Arrow'+key.capitalize())
-    try:p.wait_for_function('s=>s.done',arg=watch,timeout=110000)
+    # Long traversals (the arena sideline is over 18 m) need extra
+    # wall-clock time on software WebGL. The input and frame limit stay
+    # unchanged. A blocked step still releases after nine stationary frames.
+    limit=110000+max(0,round(abs(target-begin[axis])-7))*12000
+    try:p.wait_for_function('s=>s.done',arg=watch,timeout=limit)
     finally:
         if c:
             c.send('Input.dispatchTouchEvent',dict(type='touchEnd',touchPoints=[]));c.detach()
@@ -79,7 +83,8 @@ def walk(v,axis,target,direction=1,wall=False,margin=.33,height=0):
     watch.dispose();settle(p)
     now=pose(p)
     points.append([now[k] for k in ('x','z','elevation','room','mode','flying')])
-    assert all(abs(h-height)<.001 and not r and mode=='walk' and not flight for x,z,h,r,mode,flight in points)
+    valid=height if callable(height) else lambda y:abs(y-height)<.001
+    assert all(valid(h) and not r and mode=='walk' and not flight for x,z,h,r,mode,flight in points)
     gap=max(hypot(i[0]-j[0],i[1]-j[1]) for i,j in zip(points,points[1:]))
     assert gap<1.62,gap
     v.data.setdefault('legs',[]).append(dict(axis=axis,goal=target,key=key,wall=wall,gap=gap,samples=points))
