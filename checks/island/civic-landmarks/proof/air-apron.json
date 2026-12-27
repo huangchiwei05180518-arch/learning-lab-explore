@@ -1,0 +1,3006 @@
+{
+ "offlineExterior": {
+  "area": "air",
+  "triangles": 54932,
+  "objects": 37,
+  "bytes": 1888280,
+  "origin": [
+   -31,
+   65
+  ],
+  "sha256": "c3eedfb18093324012121de97d393ff35abd1bae76d0ecc819548cde4c8fa605",
+  "poses": [
+   [
+    -20,
+    9,
+    42,
+    -31,
+    2,
+    65,
+    34
+   ],
+   [
+    -47,
+    14,
+    46,
+    -31,
+    2,
+    65,
+    38
+   ],
+   [
+    -21,
+    8,
+    90,
+    -31,
+    2,
+    68,
+    40
+   ]
+  ],
+  "render": [
+   {
+    "view": 0,
+    "source": {
+     "equal": true,
+     "mean": 0.0,
+     "peak": 0
+    },
+    "reimport": {
+     "equal": false,
+     "mean": 0.00020232024016203704,
+     "peak": 2
+    }
+   },
+   {
+    "view": 1,
+    "source": {
+     "equal": true,
+     "mean": 0.0,
+     "peak": 0
+    },
+    "reimport": {
+     "equal": false,
+     "mean": 0.00030894338348765434,
+     "peak": 3
+    }
+   },
+   {
+    "view": 2,
+    "source": {
+     "equal": true,
+     "mean": 0.0,
+     "peak": 0
+    },
+    "reimport": {
+     "equal": false,
+     "mean": 0.00023509837962962962,
+     "peak": 3
+    }
+   }
+  ],
+  "issues": {
+   "numErrors": 0,
+   "numWarnings": 0,
+   "numInfos": 0,
+   "numHints": 0,
+   "messages": [],
+   "truncated": false
+  }
+ },
+ "airOnly": {
+  "sha": "bd961129fc18f4db817271b4e9bcf926420d1835",
+  "scope": "Line 3 batch 4 aviation changes only. No third line hospital, school or library. Export without Git.",
+  "add": {
+   "city/architecture/civic-landmarks/air-entry.js": "1d7cab05f08a85f3c0ba6cae5b5844c7505e0a4eb9e2e766b73cf2225671521d",
+   "city/architecture/civic-landmarks/air.js": "a99df5035fd3795a88dba6503d35af6579edc9fb1fe42fd83f0a56bb9ba7a1a5",
+   "city/architecture/civic-landmarks/air-front.js": "dbafc6cd5d3a9e73b1ef796a48cb7da396291b892731f52a5d76e5ae0e1305b4"
+  },
+  "shared": [
+   "city/architecture/blocks.js",
+   "city/architecture/blocks.min.js",
+   "knowledge-city.html"
+  ],
+  "unchanged": {
+   "city/architecture/clinic.js": "524cf55f175dd86d025768a49b435c8a76a611511d6fb5077ef7ad3e80e90343",
+   "city/architecture/garden-forms.js": "1f9c92ec0187bec22db799419965f380802d6e88fa639d88c79c7c0a7eba34af",
+   "city/architecture/clinic-hall.js": "6ca8f35d0fdca45c0ca4df5fd0f323072f80153e876f79548709814581b77d05",
+   "city/architecture/sites.js": "9a117db3fec7d0e1372f80f900f7bc8d77b2bd1073b5be1baf7b21dc67593c19",
+   "city/architecture/health-plan.js": "ae3b1ce84a3119b59fa1e7598bf73beac5ccc11985b0351a7dbc2a498c497619",
+   "city/architecture/health-gallery.js": "626c3dfe89d5042ecaf3b7d62e44e910f6b5a4b9f137e8c0b26158e0a215da2c",
+   "city/architecture/health-collection.js": "5e7b9560ab97082aa6de213a99cc4de8711a40d294627a652f9f1ea9cda3a9dd",
+   "city/hospital-lobby.js": "0d31846add64bf4e4da3fdb3342334b58c3c2fd492989ac6e6e2f0c623363ceb"
+  },
+  "checks": {
+   "regenerate": 0,
+   "street-assets": 0,
+   "air-garden": 0,
+   "clinic-growth": 0,
+   "clinic-growth --empty": 0,
+   "clinic-growth --deep": 0,
+   "routes": 0,
+   "placement": 0,
+   "spatial": 0,
+   "ownership": 0,
+   "navigation": 0,
+   "journey": 0
+  }
+ },
+ "allBatchesConflict": [
+  "city/architecture/clinic.js",
+  "city/architecture/sites.js",
+  "city/hospital-lobby.js"
+ ],
+ "additionalBlind": [
+  {
+   "role": "entry, minus the full size displays",
+   "width": 1280,
+   "path": "proof/air-apron-1280.png",
+   "first": "小型機場客運航廈",
+   "confidence": 5,
+   "features": "塔臺、風向袋、牽引車、推車、機坪線",
+   "alternative": "私人飛機航廈",
+   "sha256": "f15c3695695c6d077470965ac9c93207fa38a8fadfe2fe131023085ff98c8099"
+  },
+  {
+   "role": "entry, minus the full size displays",
+   "width": 320,
+   "path": "proof/air-apron-320.png",
+   "first": "機場客運航廈",
+   "confidence": 5,
+   "features": "管制塔、機坪牽引車、玻璃牆和推車",
+   "alternative": "直升機機場航站",
+   "sha256": "c1b8954accba57dbddfa0d73a1dc12d1e280d15e0270126b1fa618b71b844022"
+  },
+  {
+   "role": "entry, minus the full size displays",
+   "width": 390,
+   "path": "proof/air-apron-390.png",
+   "first": "機場航廈旁的停機坪",
+   "confidence": 5,
+   "features": "管制塔、行李拖車、推車，把路線箭頭看成飛機",
+   "alternative": "小型私人飛機場",
+   "sha256": "53ad42efb4b1852eb5a48ec90afc3647bb1ad6049b99096212af530177182c5e"
+  },
+  {
+   "role": "inside, no icon panels",
+   "width": 1280,
+   "path": "proof/air-interior-after.png",
+   "first": "機場報到與行李託運區",
+   "confidence": 5,
+   "features": "吊掛飛機、行李帶、耳麥人員及櫃台",
+   "alternative": "機場行李提領區",
+   "sha256": "31855adf954185cc88f1ce9b3211de2318e293ba00ed0d7964eb2c279430d547"
+  }
+ ],
+ "identicalPNG": {
+  "07": "d3768352acf85672f95f833c890d42ee1826f407ab604c3b7df89f8a0ad415db",
+  "10": "7fca588e3ba740a2e91b91626d4297303daf55b82297c495efe3b143ce46bc5b"
+ },
+ "manual": [
+  {
+   "width": 1280,
+   "touch": false,
+   "pushes": [
+    {
+     "tag": "cart",
+     "axis": "z",
+     "boundary": 62.8,
+     "positions": [
+      {
+       "room": "",
+       "mode": "walk",
+       "x": -35.194,
+       "z": 61.525,
+       "yaw": 3.1415924682617193,
+       "pitch": 0.251,
+       "flying": false,
+       "lift": 0,
+       "elevation": 0
+      },
+      {
+       "room": "",
+       "mode": "walk",
+       "x": -35.194000092515786,
+       "z": 62.02419999999999,
+       "yaw": 3.1415924682617193,
+       "pitch": 0.251,
+       "flying": false,
+       "lift": 0,
+       "elevation": 0
+      },
+      {
+       "room": "",
+       "mode": "walk",
+       "x": -35.19400018503156,
+       "z": 62.52339999999999,
+       "yaw": 3.1415924682617193,
+       "pitch": 0.251,
+       "flying": false,
+       "lift": 0,
+       "elevation": 0
+      },
+      {
+       "room": "",
+       "mode": "walk",
+       "x": -35.19400027754734,
+       "z": 62.69889999999999,
+       "yaw": 3.1415924682617193,
+       "pitch": 0.251,
+       "flying": false,
+       "lift": 0,
+       "elevation": 0
+      },
+      {
+       "room": "",
+       "mode": "walk",
+       "x": -35.194000370063115,
+       "z": 62.730099999999986,
+       "yaw": 3.1415924682617193,
+       "pitch": 0.251,
+       "flying": false,
+       "lift": 0,
+       "elevation": 0
+      },
+      {
+       "room": "",
+       "mode": "walk",
+       "x": -35.19400046257889,
+       "z": 62.730099999999986,
+       "yaw": 3.1415924682617193,
+       "pitch": 0.251,
+       "flying": false,
+       "lift": 0,
+       "elevation": 0
+      },
+      {
+       "room": "",
+       "mode": "walk",
+       "x": -35.19400055509467,
+       "z": 62.730099999999986,
+       "yaw": 3.1415924682617193,
+       "pitch": 0.251,
+       "flying": false,
+       "lift": 0,
+       "elevation": 0
+      }
+     ],
+     "retreat": {
+      "room": "",
+      "mode": "walk",
+      "x": -35.194000370063115,
+      "z": 61.7317,
+      "yaw": 3.1415924682617193,
+      "pitch": 0.251,
+      "flying": false,
+      "lift": 0,
+      "elevation": 0
+     }
+    },
+    {
+     "tag": "apron-window",
+     "axis": "x",
+     "boundary": -33.42,
+     "positions": [
+      {
+       "room": "",
+       "mode": "walk",
+       "x": -34.07213524086935,
+       "z": 66.39566740726696,
+       "yaw": 4.712389038085937,
+       "pitch": 0.251,
+       "flying": false,
+       "lift": 0,
+       "elevation": 0
+      },
+      {
+       "room": "",
+       "mode": "walk",
+       "x": -33.57293524086935,
+       "z": 66.39566737846249,
+       "yaw": 4.712389038085937,
+       "pitch": 0.251,
+       "flying": false,
+       "lift": 0,
+       "elevation": 0
+      },
+      {
+       "room": "",
+       "mode": "walk",
+       "x": -33.424735240869346,
+       "z": 66.39566734965803,
+       "yaw": 4.712389038085937,
+       "pitch": 0.251,
+       "flying": false,
+       "lift": 0,
+       "elevation": 0
+      },
+      {
+       "room": "",
+       "mode": "walk",
+       "x": -33.424735240869346,
+       "z": 66.39566732085356,
+       "yaw": 4.712389038085937,
+       "pitch": 0.251,
+       "flying": false,
+       "lift": 0,
+       "elevation": 0
+      },
+      {
+       "room": "",
+       "mode": "walk",
+       "x": -33.424735240869346,
+       "z": 66.3956672920491,
+       "yaw": 4.712389038085937,
+       "pitch": 0.251,
+       "flying": false,
+       "lift": 0,
+       "elevation": 0
+      }
+     ],
+     "retreat": {
+      "room": "",
+      "mode": "walk",
+      "x": -34.42313524086935,
+      "z": 66.39566734965803,
+      "yaw": 4.712389038085937,
+      "pitch": 0.251,
+      "flying": false,
+      "lift": 0,
+      "elevation": 0
+     }
+    }
+   ],
+   "poses": [
+    {
+     "tag": "cart",
+     "pose": {
+      "room": "",
+      "mode": "walk",
+      "x": -35.19400055509467,
+      "z": 62.730099999999986,
+      "yaw": 3.1415924682617193,
+      "pitch": 0.251,
+      "flying": false,
+      "lift": 0,
+      "elevation": 0
+     },
+     "inside": false
+    },
+    {
+     "tag": "in-hall",
+     "pose": {
+      "room": "",
+      "mode": "walk",
+      "x": -37.44991703701498,
+      "z": 64.22385593240769,
+      "yaw": 3.1397849731445318,
+      "pitch": 0.251,
+      "flying": false,
+      "lift": 0,
+      "elevation": 0
+     },
+     "inside": true
+    },
+    {
+     "tag": "apron-window",
+     "pose": {
+      "room": "",
+      "mode": "walk",
+      "x": -33.424735240869346,
+      "z": 66.3956672920491,
+      "yaw": 4.712389038085937,
+      "pitch": 0.251,
+      "flying": false,
+      "lift": 0,
+      "elevation": 0
+     },
+     "inside": true
+    },
+    {
+     "tag": "outside",
+     "pose": {
+      "room": "",
+      "mode": "walk",
+      "x": -37.44991108325138,
+      "z": 62.022566109291205,
+      "yaw": 0.0004896850585954862,
+      "pitch": 0.251,
+      "flying": false,
+      "lift": 0,
+      "elevation": 0
+     },
+     "inside": false
+    },
+    {
+     "tag": "back",
+     "pose": {
+      "room": "",
+      "mode": "walk",
+      "x": -31.001829883664474,
+      "z": 55.374436787527145,
+      "yaw": 2.9009996337890644,
+      "pitch": 0.251,
+      "flying": false,
+      "lift": 0,
+      "elevation": 0
+     },
+     "inside": false
+    }
+   ],
+   "motion": [
+    {
+     "tag": "to-kerb-1",
+     "images": 3,
+     "frames": 7,
+     "smallestRange": 220.33333333333334,
+     "lowestMean": 160.014081255771,
+     "gap": 0.4351999999999854,
+     "spin": 0.19005019964465786
+    },
+    {
+     "tag": "to-kerb-2",
+     "images": 6,
+     "frames": 24,
+     "smallestRange": 212,
+     "lowestMean": 115.75988765774083,
+     "gap": 0.4352000000000087,
+     "spin": 0.3091599124891172
+    },
+    {
+     "tag": "cart",
+     "images": 3,
+     "frames": 13,
+     "smallestRange": 175,
+     "lowestMean": 109.1771698984303,
+     "gap": 0.4992000000000033,
+     "spin": 0.1497658081054687
+    },
+    {
+     "tag": "through-door",
+     "images": 10,
+     "frames": 38,
+     "smallestRange": 188,
+     "lowestMean": 105.76050323176362,
+     "gap": 0.4992000000000095,
+     "spin": 0.1269023437500001
+    },
+    {
+     "tag": "past-water",
+     "images": 9,
+     "frames": 30,
+     "smallestRange": 194.33333333333334,
+     "lowestMean": 96.03020160049245,
+     "gap": 0.49920000000000214,
+     "spin": 0.13308020019531241
+    },
+    {
+     "tag": "apron-window",
+     "images": 1,
+     "frames": 10,
+     "smallestRange": 194.33333333333334,
+     "lowestMean": 154.13992767005232,
+     "gap": 0.49920000000000264,
+     "spin": 0.0514521179199221
+    },
+    {
+     "tag": "out-again",
+     "images": 16,
+     "frames": 61,
+     "smallestRange": 200.66666666666666,
+     "lowestMean": 109.3197137580794,
+     "gap": 0.49919999999999903,
+     "spin": 0.14953173828125
+    },
+    {
+     "tag": "back-to-start",
+     "images": 17,
+     "frames": 61,
+     "smallestRange": 189.33333333333334,
+     "lowestMean": 144.828216374269,
+     "gap": 0.4992000000000063,
+     "spin": 0.12956121826171876
+    },
+    {
+     "tag": "face-terminal",
+     "images": 7,
+     "frames": 21,
+     "smallestRange": 199.33333333333334,
+     "lowestMean": 160.2310326254232,
+     "gap": 0,
+     "spin": 0.1375604553222658
+    }
+   ],
+   "samples": 72,
+   "peak": 22027836,
+   "stops": [
+    62.7301,
+    -33.4247
+   ]
+  },
+  {
+   "width": 320,
+   "touch": true,
+   "pushes": [
+    {
+     "tag": "cart",
+     "axis": "z",
+     "boundary": 62.8,
+     "positions": [
+      {
+       "room": "",
+       "mode": "walk",
+       "x": -35.194,
+       "z": 61.525,
+       "yaw": 3.141592468261718,
+       "pitch": 0.251,
+       "flying": false,
+       "lift": 0,
+       "elevation": 0
+      },
+      {
+       "room": "",
+       "mode": "walk",
+       "x": -35.19400007227796,
+       "z": 61.915,
+       "yaw": 3.141592468261718,
+       "pitch": 0.251,
+       "flying": false,
+       "lift": 0,
+       "elevation": 0
+      },
+      {
+       "room": "",
+       "mode": "walk",
+       "x": -35.194000164793735,
+       "z": 62.414199999999994,
+       "yaw": 3.141592468261718,
+       "pitch": 0.251,
+       "flying": false,
+       "lift": 0,
+       "elevation": 0
+      },
+      {
+       "room": "",
+       "mode": "walk",
+       "x": -35.19400023707169,
+       "z": 62.76519999999999,
+       "yaw": 3.141592468261718,
+       "pitch": 0.251,
+       "flying": false,
+       "lift": 0,
+       "elevation": 0
+      },
+      {
+       "room": "",
+       "mode": "walk",
+       "x": -35.19400030934965,
+       "z": 62.76519999999999,
+       "yaw": 3.141592468261718,
+       "pitch": 0.251,
+       "flying": false,
+       "lift": 0,
+       "elevation": 0
+      },
+      {
+       "room": "",
+       "mode": "walk",
+       "x": -35.1940003816276,
+       "z": 62.76519999999999,
+       "yaw": 3.141592468261718,
+       "pitch": 0.251,
+       "flying": false,
+       "lift": 0,
+       "elevation": 0
+      }
+     ],
+     "retreat": {
+      "room": "",
+      "mode": "walk",
+      "x": -35.19400023707169,
+      "z": 61.98519999999999,
+      "yaw": 3.141592468261718,
+      "pitch": 0.251,
+      "flying": false,
+      "lift": 0,
+      "elevation": 0
+     }
+    },
+    {
+     "tag": "apron-window",
+     "axis": "x",
+     "boundary": -33.42,
+     "positions": [
+      {
+       "room": "",
+       "mode": "walk",
+       "x": -34.43830947360111,
+       "z": 66.39828954442169,
+       "yaw": 4.703309112548831,
+       "pitch": 0.251,
+       "flying": false,
+       "lift": 0,
+       "elevation": 0
+      },
+      {
+       "room": "",
+       "mode": "walk",
+       "x": -34.04832555007065,
+       "z": 66.40183064422013,
+       "yaw": 4.703309112548831,
+       "pitch": 0.251,
+       "flying": false,
+       "lift": 0,
+       "elevation": 0
+      },
+      {
+       "room": "",
+       "mode": "walk",
+       "x": -33.65834162654019,
+       "z": 66.40537174401857,
+       "yaw": 4.703309112548831,
+       "pitch": 0.251,
+       "flying": false,
+       "lift": 0,
+       "elevation": 0
+      },
+      {
+       "room": "",
+       "mode": "walk",
+       "x": -33.44385046859844,
+       "z": 66.408912843817,
+       "yaw": 4.703309112548831,
+       "pitch": 0.251,
+       "flying": false,
+       "lift": 0,
+       "elevation": 0
+      },
+      {
+       "room": "",
+       "mode": "walk",
+       "x": -33.44385046859844,
+       "z": 66.41245394361545,
+       "yaw": 4.703309112548831,
+       "pitch": 0.251,
+       "flying": false,
+       "lift": 0,
+       "elevation": 0
+      },
+      {
+       "room": "",
+       "mode": "walk",
+       "x": -33.44385046859844,
+       "z": 66.41698655135747,
+       "yaw": 4.703309112548831,
+       "pitch": 0.251,
+       "flying": false,
+       "lift": 0,
+       "elevation": 0
+      }
+     ],
+     "retreat": {
+      "room": "",
+      "mode": "walk",
+      "x": -34.22381831565936,
+      "z": 66.40990435176059,
+      "yaw": 4.703309112548831,
+      "pitch": 0.251,
+      "flying": false,
+      "lift": 0,
+      "elevation": 0
+     }
+    }
+   ],
+   "poses": [
+    {
+     "tag": "cart",
+     "pose": {
+      "room": "",
+      "mode": "walk",
+      "x": -35.1940003816276,
+      "z": 62.76519999999999,
+      "yaw": 3.141592468261718,
+      "pitch": 0.251,
+      "flying": false,
+      "lift": 0,
+      "elevation": 0
+     },
+     "inside": false
+    },
+    {
+     "tag": "in-hall",
+     "pose": {
+      "room": "",
+      "mode": "walk",
+      "x": -37.44878359471236,
+      "z": 64.16092884291406,
+      "yaw": 3.1304404296875035,
+      "pitch": 0.251,
+      "flying": false,
+      "lift": 0,
+      "elevation": 0
+     },
+     "inside": true
+    },
+    {
+     "tag": "apron-window",
+     "pose": {
+      "room": "",
+      "mode": "walk",
+      "x": -33.44385046859844,
+      "z": 66.41698655135747,
+      "yaw": 4.703309112548831,
+      "pitch": 0.251,
+      "flying": false,
+      "lift": 0,
+      "elevation": 0
+     },
+     "inside": true
+    },
+    {
+     "tag": "outside",
+     "pose": {
+      "room": "",
+      "mode": "walk",
+      "x": -37.45005267881897,
+      "z": 61.86131619810095,
+      "yaw": -0.0024647521972627623,
+      "pitch": 0.251,
+      "flying": false,
+      "lift": 0,
+      "elevation": 0
+     },
+     "inside": false
+    },
+    {
+     "tag": "back",
+     "pose": {
+      "room": "",
+      "mode": "walk",
+      "x": -30.991373608071566,
+      "z": 55.70720998484085,
+      "yaw": 2.901000030517581,
+      "pitch": 0.251,
+      "flying": false,
+      "lift": 0,
+      "elevation": 0
+     },
+     "inside": false
+    }
+   ],
+   "motion": [
+    {
+     "tag": "to-kerb-1",
+     "images": 2,
+     "frames": 8,
+     "smallestRange": 219.33333333333334,
+     "lowestMean": 186.3556404194702,
+     "gap": 0.4351999999999854,
+     "spin": 0.19005019964465786
+    },
+    {
+     "tag": "to-kerb-2",
+     "images": 6,
+     "frames": 24,
+     "smallestRange": 208.66666666666666,
+     "lowestMean": 134.3297569255016,
+     "gap": 0.4352000000000087,
+     "spin": 0.3091599124891172
+    },
+    {
+     "tag": "cart",
+     "images": 3,
+     "frames": 13,
+     "smallestRange": 175,
+     "lowestMean": 116.71103837061283,
+     "gap": 0.4992000000000033,
+     "spin": 0.11232405853271475
+    },
+    {
+     "tag": "through-door",
+     "images": 18,
+     "frames": 75,
+     "smallestRange": 201.66666666666666,
+     "lowestMean": 111.608898587622,
+     "gap": 0.4992000000000056,
+     "spin": 0.11219978332519576
+    },
+    {
+     "tag": "past-water",
+     "images": 8,
+     "frames": 37,
+     "smallestRange": 200.33333333333334,
+     "lowestMean": 122.16499969691459,
+     "gap": 0.49919999999999365,
+     "spin": 0.09476009368896499
+    },
+    {
+     "tag": "apron-window",
+     "images": 1,
+     "frames": 7,
+     "smallestRange": 194.33333333333334,
+     "lowestMean": 150.17936594532338,
+     "gap": 0.38999999999999085,
+     "spin": 0
+    },
+    {
+     "tag": "out-again",
+     "images": 16,
+     "frames": 75,
+     "smallestRange": 194.33333333333334,
+     "lowestMean": 125.15111838516094,
+     "gap": 0.49920000000000025,
+     "spin": 0.11198515319824232
+    },
+    {
+     "tag": "back-to-start",
+     "images": 19,
+     "frames": 63,
+     "smallestRange": 174,
+     "lowestMean": 149.03576407831727,
+     "gap": 0.4992000000000033,
+     "spin": 0.10090849304199223
+    },
+    {
+     "tag": "face-terminal",
+     "images": 7,
+     "frames": 28,
+     "smallestRange": 195.33333333333334,
+     "lowestMean": 178.84833606110203,
+     "gap": 0,
+     "spin": 0.10192709350585938
+    }
+   ],
+   "samples": 80,
+   "peak": 22027836,
+   "stops": [
+    62.7652,
+    -33.4439
+   ]
+  },
+  {
+   "width": 390,
+   "touch": true,
+   "pushes": [
+    {
+     "tag": "cart",
+     "axis": "z",
+     "boundary": 62.8,
+     "positions": [
+      {
+       "room": "",
+       "mode": "walk",
+       "x": -35.194,
+       "z": 61.525,
+       "yaw": 3.141592468261718,
+       "pitch": 0.251,
+       "flying": false,
+       "lift": 0,
+       "elevation": 0
+      },
+      {
+       "room": "",
+       "mode": "walk",
+       "x": -35.19400007227796,
+       "z": 61.915,
+       "yaw": 3.141592468261718,
+       "pitch": 0.251,
+       "flying": false,
+       "lift": 0,
+       "elevation": 0
+      },
+      {
+       "room": "",
+       "mode": "walk",
+       "x": -35.194000144555915,
+       "z": 62.305,
+       "yaw": 3.141592468261718,
+       "pitch": 0.251,
+       "flying": false,
+       "lift": 0,
+       "elevation": 0
+      },
+      {
+       "room": "",
+       "mode": "walk",
+       "x": -35.19400021683387,
+       "z": 62.695,
+       "yaw": 3.141592468261718,
+       "pitch": 0.251,
+       "flying": false,
+       "lift": 0,
+       "elevation": 0
+      },
+      {
+       "room": "",
+       "mode": "walk",
+       "x": -35.19400028911183,
+       "z": 62.734,
+       "yaw": 3.141592468261718,
+       "pitch": 0.251,
+       "flying": false,
+       "lift": 0,
+       "elevation": 0
+      },
+      {
+       "room": "",
+       "mode": "walk",
+       "x": -35.19400036138978,
+       "z": 62.773,
+       "yaw": 3.141592468261718,
+       "pitch": 0.251,
+       "flying": false,
+       "lift": 0,
+       "elevation": 0
+      },
+      {
+       "room": "",
+       "mode": "walk",
+       "x": -35.19400043366774,
+       "z": 62.773,
+       "yaw": 3.141592468261718,
+       "pitch": 0.251,
+       "flying": false,
+       "lift": 0,
+       "elevation": 0
+      },
+      {
+       "room": "",
+       "mode": "walk",
+       "x": -35.194000505945695,
+       "z": 62.773,
+       "yaw": 3.141592468261718,
+       "pitch": 0.251,
+       "flying": false,
+       "lift": 0,
+       "elevation": 0
+      }
+     ],
+     "retreat": {
+      "room": "",
+      "mode": "walk",
+      "x": -35.19400036138978,
+      "z": 61.993,
+      "yaw": 3.141592468261718,
+      "pitch": 0.251,
+      "flying": false,
+      "lift": 0,
+      "elevation": 0
+     }
+    },
+    {
+     "tag": "apron-window",
+     "axis": "x",
+     "boundary": -33.42,
+     "positions": [
+      {
+       "room": "",
+       "mode": "walk",
+       "x": -34.51402117493513,
+       "z": 66.3763935473592,
+       "yaw": 4.712389038085936,
+       "pitch": 0.251,
+       "flying": false,
+       "lift": 0,
+       "elevation": 0
+      },
+      {
+       "room": "",
+       "mode": "walk",
+       "x": -34.12402117493513,
+       "z": 66.37639352485571,
+       "yaw": 4.712389038085936,
+       "pitch": 0.251,
+       "flying": false,
+       "lift": 0,
+       "elevation": 0
+      },
+      {
+       "room": "",
+       "mode": "walk",
+       "x": -33.73402117493513,
+       "z": 66.37639350235223,
+       "yaw": 4.712389038085936,
+       "pitch": 0.251,
+       "flying": false,
+       "lift": 0,
+       "elevation": 0
+      },
+      {
+       "room": "",
+       "mode": "walk",
+       "x": -33.51952117493513,
+       "z": 66.37639347984874,
+       "yaw": 4.712389038085936,
+       "pitch": 0.251,
+       "flying": false,
+       "lift": 0,
+       "elevation": 0
+      },
+      {
+       "room": "",
+       "mode": "walk",
+       "x": -33.48052117493513,
+       "z": 66.37639345734526,
+       "yaw": 4.712389038085936,
+       "pitch": 0.251,
+       "flying": false,
+       "lift": 0,
+       "elevation": 0
+      },
+      {
+       "room": "",
+       "mode": "walk",
+       "x": -33.441521174935126,
+       "z": 66.37639343484177,
+       "yaw": 4.712389038085936,
+       "pitch": 0.251,
+       "flying": false,
+       "lift": 0,
+       "elevation": 0
+      },
+      {
+       "room": "",
+       "mode": "walk",
+       "x": -33.441521174935126,
+       "z": 66.37639341233829,
+       "yaw": 4.712389038085936,
+       "pitch": 0.251,
+       "flying": false,
+       "lift": 0,
+       "elevation": 0
+      },
+      {
+       "room": "",
+       "mode": "walk",
+       "x": -33.441521174935126,
+       "z": 66.3763933898348,
+       "yaw": 4.712389038085936,
+       "pitch": 0.251,
+       "flying": false,
+       "lift": 0,
+       "elevation": 0
+      }
+     ],
+     "retreat": {
+      "room": "",
+      "mode": "walk",
+      "x": -34.22152117493513,
+      "z": 66.37639343484177,
+      "yaw": 4.712389038085936,
+      "pitch": 0.251,
+      "flying": false,
+      "lift": 0,
+      "elevation": 0
+     }
+    }
+   ],
+   "poses": [
+    {
+     "tag": "cart",
+     "pose": {
+      "room": "",
+      "mode": "walk",
+      "x": -35.194000505945695,
+      "z": 62.773,
+      "yaw": 3.141592468261718,
+      "pitch": 0.251,
+      "flying": false,
+      "lift": 0,
+      "elevation": 0
+     },
+     "inside": false
+    },
+    {
+     "tag": "in-hall",
+     "pose": {
+      "room": "",
+      "mode": "walk",
+      "x": -37.45503217848736,
+      "z": 64.35921017347826,
+      "yaw": 3.0852486877441425,
+      "pitch": 0.251,
+      "flying": false,
+      "lift": 0,
+      "elevation": 0
+     },
+     "inside": true
+    },
+    {
+     "tag": "apron-window",
+     "pose": {
+      "room": "",
+      "mode": "walk",
+      "x": -33.441521174935126,
+      "z": 66.3763933898348,
+      "yaw": 4.712389038085936,
+      "pitch": 0.251,
+      "flying": false,
+      "lift": 0,
+      "elevation": 0
+     },
+     "inside": true
+    },
+    {
+     "tag": "outside",
+     "pose": {
+      "room": "",
+      "mode": "walk",
+      "x": -37.45028402044667,
+      "z": 61.80061348200033,
+      "yaw": 0.007199157714845236,
+      "pitch": 0.251,
+      "flying": false,
+      "lift": 0,
+      "elevation": 0
+     },
+     "inside": false
+    },
+    {
+     "tag": "back",
+     "pose": {
+      "room": "",
+      "mode": "walk",
+      "x": -31.007750876657976,
+      "z": 55.70498267867096,
+      "yaw": 2.901000030517579,
+      "pitch": 0.251,
+      "flying": false,
+      "lift": 0,
+      "elevation": 0
+     },
+     "inside": false
+    }
+   ],
+   "motion": [
+    {
+     "tag": "to-kerb-1",
+     "images": 3,
+     "frames": 8,
+     "smallestRange": 218.66666666666666,
+     "lowestMean": 184.05742103649186,
+     "gap": 0.4351999999999854,
+     "spin": 0.19005019964465786
+    },
+    {
+     "tag": "to-kerb-2",
+     "images": 5,
+     "frames": 24,
+     "smallestRange": 212,
+     "lowestMean": 135.5801134621282,
+     "gap": 0.4352000000000087,
+     "spin": 0.3091599124891172
+    },
+    {
+     "tag": "cart",
+     "images": 3,
+     "frames": 15,
+     "smallestRange": 175,
+     "lowestMean": 116.06672767482651,
+     "gap": 0.39000000000000723,
+     "spin": 0.11232405853271475
+    },
+    {
+     "tag": "through-door",
+     "images": 11,
+     "frames": 45,
+     "smallestRange": 192,
+     "lowestMean": 117.19484481049341,
+     "gap": 0.49920000000000875,
+     "spin": 0.10240703582763677
+    },
+    {
+     "tag": "past-water",
+     "images": 7,
+     "frames": 33,
+     "smallestRange": 198.33333333333334,
+     "lowestMean": 131.7742698085869,
+     "gap": 0.49920000000001097,
+     "spin": 0.09244716644287099
+    },
+    {
+     "tag": "apron-window",
+     "images": 2,
+     "frames": 11,
+     "smallestRange": 187.33333333333334,
+     "lowestMean": 143.3591092808663,
+     "gap": 0.3900000000000012,
+     "spin": 0.022294059753417805
+    },
+    {
+     "tag": "out-again",
+     "images": 15,
+     "frames": 75,
+     "smallestRange": 194.33333333333334,
+     "lowestMean": 126.82414397925722,
+     "gap": 0.4992000000000118,
+     "spin": 0.11193863677978523
+    },
+    {
+     "tag": "back-to-start",
+     "images": 17,
+     "frames": 70,
+     "smallestRange": 169.33333333333334,
+     "lowestMean": 146.64226340273012,
+     "gap": 0.49920000000000314,
+     "spin": 0.09900637817382818
+    },
+    {
+     "tag": "face-terminal",
+     "images": 7,
+     "frames": 28,
+     "smallestRange": 195,
+     "lowestMean": 177.74750247845648,
+     "gap": 0,
+     "spin": 0.1051360321044923
+    }
+   ],
+   "samples": 70,
+   "peak": 22027836,
+   "stops": [
+    62.773,
+    -33.4415
+   ]
+  }
+ ],
+ "delayedOrGate": [
+  {
+   "width": 1280,
+   "case": "late",
+   "cycles": 2,
+   "peak": 22027836,
+   "dpr": 1,
+   "physicalDevice": false,
+   "phases": [
+    "interior-request",
+    "interior-cancel",
+    "interior-request",
+    "interior-build",
+    "interior-build",
+    "interior-build",
+    "interior-build",
+    "interior-build",
+    "interior-admit",
+    "interior-ready",
+    "interior-release",
+    "interior-request",
+    "interior-build",
+    "interior-build",
+    "interior-build",
+    "interior-build",
+    "interior-build",
+    "interior-admit",
+    "interior-ready",
+    "interior-release"
+   ],
+   "casePath": [
+    {
+     "label": "outside",
+     "pose": {
+      "room": "",
+      "mode": "walk",
+      "x": -35.194,
+      "z": 61.525,
+      "yaw": 2.243,
+      "pitch": 0.251,
+      "flying": false,
+      "lift": 0,
+      "elevation": 0
+     },
+     "banner": ""
+    },
+    {
+     "label": "loading",
+     "pose": {
+      "room": "",
+      "mode": "walk",
+      "x": -37.451,
+      "z": 64.22,
+      "yaw": 2.831,
+      "pitch": 0.149,
+      "flying": false,
+      "lift": 0,
+      "elevation": 0
+     },
+     "banner": "正在載入航廈內部…"
+    },
+    {
+     "label": "cancel",
+     "pose": {
+      "room": "",
+      "mode": "walk",
+      "x": -36.98769694570343,
+      "z": 62.7766032961173,
+      "yaw": 2.831,
+      "pitch": 0.149,
+      "flying": false,
+      "lift": 0,
+      "elevation": 0
+     },
+     "banner": ""
+    },
+    {
+     "label": "inside",
+     "pose": {
+      "room": "",
+      "mode": "walk",
+      "x": -37.50427925527927,
+      "z": 64.38598876424889,
+      "yaw": 2.831,
+      "pitch": 0.149,
+      "flying": false,
+      "lift": 0,
+      "elevation": 0
+     },
+     "banner": ""
+    },
+    {
+     "label": "released",
+     "pose": {
+      "room": "",
+      "mode": "walk",
+      "x": -36.98781613866825,
+      "z": 62.776974635634595,
+      "yaw": 2.831,
+      "pitch": 0.149,
+      "flying": false,
+      "lift": 0,
+      "elevation": 0
+     },
+     "banner": ""
+    },
+    {
+     "label": "again",
+     "pose": {
+      "room": "",
+      "mode": "walk",
+      "x": -37.5243036733708,
+      "z": 64.44837380316119,
+      "yaw": 2.831,
+      "pitch": 0.149,
+      "flying": false,
+      "lift": 0,
+      "elevation": 0
+     },
+     "banner": ""
+    },
+    {
+     "label": "plaza",
+     "pose": {
+      "room": "",
+      "mode": "overview",
+      "x": -37.5243036733708,
+      "z": 64.44837380316119,
+      "yaw": 2.831,
+      "pitch": 0.149,
+      "flying": false,
+      "lift": 0,
+      "elevation": 0
+     },
+     "banner": ""
+    }
+   ]
+  },
+  {
+   "width": 1280,
+   "case": "retry",
+   "cycles": 2,
+   "peak": 22027836,
+   "dpr": 1,
+   "physicalDevice": false,
+   "phases": [
+    "interior-request",
+    "interior-failed",
+    "interior-request",
+    "interior-build",
+    "interior-build",
+    "interior-build",
+    "interior-build",
+    "interior-build",
+    "interior-admit",
+    "interior-ready",
+    "interior-release",
+    "interior-request",
+    "interior-build",
+    "interior-build",
+    "interior-build",
+    "interior-build",
+    "interior-build",
+    "interior-admit",
+    "interior-ready",
+    "interior-release"
+   ],
+   "casePath": [
+    {
+     "label": "outside",
+     "pose": {
+      "room": "",
+      "mode": "walk",
+      "x": -35.194,
+      "z": 61.525,
+      "yaw": 2.243,
+      "pitch": 0.251,
+      "flying": false,
+      "lift": 0,
+      "elevation": 0
+     },
+     "banner": ""
+    },
+    {
+     "label": "failed",
+     "pose": {
+      "room": "",
+      "mode": "walk",
+      "x": -37.451,
+      "z": 64.22,
+      "yaw": 2.831,
+      "pitch": 0.149,
+      "flying": false,
+      "lift": 0,
+      "elevation": 0
+     },
+     "banner": "室內設備未載入，可回到門口、閱讀或重試。\n原地重試"
+    },
+    {
+     "label": "inside",
+     "pose": {
+      "room": "",
+      "mode": "walk",
+      "x": -37.451,
+      "z": 64.22,
+      "yaw": 2.831,
+      "pitch": 0.149,
+      "flying": false,
+      "lift": 0,
+      "elevation": 0
+     },
+     "banner": ""
+    },
+    {
+     "label": "released",
+     "pose": {
+      "room": "",
+      "mode": "walk",
+      "x": -36.93453688338898,
+      "z": 62.61098587138571,
+      "yaw": 2.831,
+      "pitch": 0.149,
+      "flying": false,
+      "lift": 0,
+      "elevation": 0
+     },
+     "banner": ""
+    },
+    {
+     "label": "again",
+     "pose": {
+      "room": "",
+      "mode": "walk",
+      "x": -37.39783993768556,
+      "z": 64.05438257526846,
+      "yaw": 2.831,
+      "pitch": 0.149,
+      "flying": false,
+      "lift": 0,
+      "elevation": 0
+     },
+     "banner": ""
+    },
+    {
+     "label": "plaza",
+     "pose": {
+      "room": "",
+      "mode": "overview",
+      "x": -37.39783993768556,
+      "z": 64.05438257526846,
+      "yaw": 2.831,
+      "pitch": 0.149,
+      "flying": false,
+      "lift": 0,
+      "elevation": 0
+     },
+     "banner": ""
+    }
+   ]
+  },
+  {
+   "width": 1280,
+   "case": "gate",
+   "cycles": 1,
+   "peak": 22027836,
+   "dpr": 1,
+   "physicalDevice": false,
+   "phases": [
+    "interior-request",
+    "interior-build",
+    "interior-build",
+    "interior-build",
+    "interior-build",
+    "interior-build",
+    "interior-admit",
+    "interior-ready",
+    "interior-release"
+   ],
+   "casePath": [
+    {
+     "label": "outside",
+     "pose": {
+      "room": "",
+      "mode": "walk",
+      "x": -35.194,
+      "z": 61.525,
+      "yaw": 2.243,
+      "pitch": 0.251,
+      "flying": false,
+      "lift": 0,
+      "elevation": 0
+     },
+     "banner": ""
+    },
+    {
+     "label": "inside",
+     "pose": {
+      "room": "",
+      "mode": "walk",
+      "x": -37.451,
+      "z": 64.22,
+      "yaw": 2.831,
+      "pitch": 0.149,
+      "flying": false,
+      "lift": 0,
+      "elevation": 0
+     },
+     "banner": ""
+    },
+    {
+     "label": "closed",
+     "pose": {
+      "room": "",
+      "mode": "walk",
+      "x": -36.766,
+      "z": 74.422,
+      "yaw": -1.5707963267948966,
+      "pitch": 0.031,
+      "flying": false,
+      "lift": 0,
+      "elevation": 0
+     },
+     "banner": ""
+    },
+    {
+     "label": "open",
+     "pose": {
+      "room": "",
+      "mode": "walk",
+      "x": -36.31243000000004,
+      "z": 74.422,
+      "yaw": -1.5707963267948966,
+      "pitch": 0.031,
+      "flying": false,
+      "lift": 0,
+      "elevation": 0
+     },
+     "banner": ""
+    },
+    {
+     "label": "through",
+     "pose": {
+      "room": "",
+      "mode": "walk",
+      "x": -33.559030000000035,
+      "z": 74.422,
+      "yaw": -1.5707963267948966,
+      "pitch": 0.031,
+      "flying": false,
+      "lift": 0,
+      "elevation": 0
+     },
+     "banner": ""
+    },
+    {
+     "label": "closed-again",
+     "pose": {
+      "room": "",
+      "mode": "walk",
+      "x": -35.943880000000156,
+      "z": 74.422,
+      "yaw": -1.5707963267948966,
+      "pitch": 0.031,
+      "flying": false,
+      "lift": 0,
+      "elevation": 0
+     },
+     "banner": ""
+    },
+    {
+     "label": "plaza",
+     "pose": {
+      "room": "",
+      "mode": "overview",
+      "x": -35.943880000000156,
+      "z": 74.422,
+      "yaw": -1.5707963267948966,
+      "pitch": 0.031,
+      "flying": false,
+      "lift": 0,
+      "elevation": 0
+     },
+     "banner": ""
+    }
+   ]
+  },
+  {
+   "width": 320,
+   "case": "late",
+   "cycles": 2,
+   "peak": 22027836,
+   "dpr": 1,
+   "physicalDevice": false,
+   "phases": [
+    "interior-request",
+    "interior-cancel",
+    "interior-request",
+    "interior-build",
+    "interior-build",
+    "interior-build",
+    "interior-build",
+    "interior-build",
+    "interior-admit",
+    "interior-ready",
+    "interior-release",
+    "interior-request",
+    "interior-build",
+    "interior-build",
+    "interior-build",
+    "interior-build",
+    "interior-build",
+    "interior-admit",
+    "interior-ready",
+    "interior-release"
+   ],
+   "casePath": [
+    {
+     "label": "outside",
+     "pose": {
+      "room": "",
+      "mode": "walk",
+      "x": -35.194,
+      "z": 61.525,
+      "yaw": 2.243,
+      "pitch": 0.251,
+      "flying": false,
+      "lift": 0,
+      "elevation": 0
+     },
+     "banner": ""
+    },
+    {
+     "label": "loading",
+     "pose": {
+      "room": "",
+      "mode": "walk",
+      "x": -37.451,
+      "z": 64.22,
+      "yaw": 2.831,
+      "pitch": 0.149,
+      "flying": false,
+      "lift": 0,
+      "elevation": 0
+     },
+     "banner": "正在載入航廈內部…"
+    },
+    {
+     "label": "cancel",
+     "pose": {
+      "room": "",
+      "mode": "walk",
+      "x": -36.91463165826227,
+      "z": 62.5489721719907,
+      "yaw": 2.831,
+      "pitch": 0.149,
+      "flying": false,
+      "lift": 0,
+      "elevation": 0
+     },
+     "banner": ""
+    },
+    {
+     "label": "inside",
+     "pose": {
+      "room": "",
+      "mode": "walk",
+      "x": -37.543970512567874,
+      "z": 64.5096448235216,
+      "yaw": 2.831,
+      "pitch": 0.149,
+      "flying": false,
+      "lift": 0,
+      "elevation": 0
+     },
+     "banner": ""
+    },
+    {
+     "label": "released",
+     "pose": {
+      "room": "",
+      "mode": "walk",
+      "x": -37.00760217083014,
+      "z": 62.838616995512304,
+      "yaw": 2.831,
+      "pitch": 0.149,
+      "flying": false,
+      "lift": 0,
+      "elevation": 0
+     },
+     "banner": ""
+    },
+    {
+     "label": "again",
+     "pose": {
+      "room": "",
+      "mode": "walk",
+      "x": -37.43097558190845,
+      "z": 64.15761496108763,
+      "yaw": 2.831,
+      "pitch": 0.149,
+      "flying": false,
+      "lift": 0,
+      "elevation": 0
+     },
+     "banner": ""
+    },
+    {
+     "label": "plaza",
+     "pose": {
+      "room": "",
+      "mode": "overview",
+      "x": -37.43097558190845,
+      "z": 64.15761496108763,
+      "yaw": 2.831,
+      "pitch": 0.149,
+      "flying": false,
+      "lift": 0,
+      "elevation": 0
+     },
+     "banner": ""
+    }
+   ]
+  },
+  {
+   "width": 320,
+   "case": "retry",
+   "cycles": 2,
+   "peak": 22027836,
+   "dpr": 1,
+   "physicalDevice": false,
+   "phases": [
+    "interior-request",
+    "interior-failed",
+    "interior-request",
+    "interior-build",
+    "interior-build",
+    "interior-build",
+    "interior-build",
+    "interior-build",
+    "interior-admit",
+    "interior-ready",
+    "interior-release",
+    "interior-request",
+    "interior-build",
+    "interior-build",
+    "interior-build",
+    "interior-build",
+    "interior-build",
+    "interior-admit",
+    "interior-ready",
+    "interior-release"
+   ],
+   "casePath": [
+    {
+     "label": "outside",
+     "pose": {
+      "room": "",
+      "mode": "walk",
+      "x": -35.194,
+      "z": 61.525,
+      "yaw": 2.243,
+      "pitch": 0.251,
+      "flying": false,
+      "lift": 0,
+      "elevation": 0
+     },
+     "banner": ""
+    },
+    {
+     "label": "failed",
+     "pose": {
+      "room": "",
+      "mode": "walk",
+      "x": -37.451,
+      "z": 64.22,
+      "yaw": 2.831,
+      "pitch": 0.149,
+      "flying": false,
+      "lift": 0,
+      "elevation": 0
+     },
+     "banner": "室內設備未載入，可回到門口、閱讀或重試。\n原地重試"
+    },
+    {
+     "label": "inside",
+     "pose": {
+      "room": "",
+      "mode": "walk",
+      "x": -37.451,
+      "z": 64.22,
+      "yaw": 2.831,
+      "pitch": 0.149,
+      "flying": false,
+      "lift": 0,
+      "elevation": 0
+     },
+     "banner": ""
+    },
+    {
+     "label": "released",
+     "pose": {
+      "room": "",
+      "mode": "walk",
+      "x": -36.93441769042415,
+      "z": 62.61061453186834,
+      "yaw": 2.831,
+      "pitch": 0.149,
+      "flying": false,
+      "lift": 0,
+      "elevation": 0
+     },
+     "banner": ""
+    },
+    {
+     "label": "again",
+     "pose": {
+      "room": "",
+      "mode": "walk",
+      "x": -37.397720744720715,
+      "z": 64.05401123575103,
+      "yaw": 2.831,
+      "pitch": 0.149,
+      "flying": false,
+      "lift": 0,
+      "elevation": 0
+     },
+     "banner": ""
+    },
+    {
+     "label": "plaza",
+     "pose": {
+      "room": "",
+      "mode": "overview",
+      "x": -37.397720744720715,
+      "z": 64.05401123575103,
+      "yaw": 2.831,
+      "pitch": 0.149,
+      "flying": false,
+      "lift": 0,
+      "elevation": 0
+     },
+     "banner": ""
+    }
+   ]
+  },
+  {
+   "width": 320,
+   "case": "gate",
+   "cycles": 1,
+   "peak": 22027836,
+   "dpr": 1,
+   "physicalDevice": false,
+   "phases": [
+    "interior-request",
+    "interior-build",
+    "interior-build",
+    "interior-build",
+    "interior-build",
+    "interior-build",
+    "interior-admit",
+    "interior-ready",
+    "interior-release"
+   ],
+   "casePath": [
+    {
+     "label": "outside",
+     "pose": {
+      "room": "",
+      "mode": "walk",
+      "x": -35.194,
+      "z": 61.525,
+      "yaw": 2.243,
+      "pitch": 0.251,
+      "flying": false,
+      "lift": 0,
+      "elevation": 0
+     },
+     "banner": ""
+    },
+    {
+     "label": "inside",
+     "pose": {
+      "room": "",
+      "mode": "walk",
+      "x": -37.451,
+      "z": 64.22,
+      "yaw": 2.831,
+      "pitch": 0.149,
+      "flying": false,
+      "lift": 0,
+      "elevation": 0
+     },
+     "banner": ""
+    },
+    {
+     "label": "closed",
+     "pose": {
+      "room": "",
+      "mode": "walk",
+      "x": -36.766,
+      "z": 74.422,
+      "yaw": -1.5707963267948966,
+      "pitch": 0.031,
+      "flying": false,
+      "lift": 0,
+      "elevation": 0
+     },
+     "banner": ""
+    },
+    {
+     "label": "open",
+     "pose": {
+      "room": "",
+      "mode": "walk",
+      "x": -36.3136,
+      "z": 74.422,
+      "yaw": -1.5707963267948966,
+      "pitch": 0.031,
+      "flying": false,
+      "lift": 0,
+      "elevation": 0
+     },
+     "banner": ""
+    },
+    {
+     "label": "through",
+     "pose": {
+      "room": "",
+      "mode": "walk",
+      "x": -33.495070000000005,
+      "z": 74.422,
+      "yaw": -1.5707963267948966,
+      "pitch": 0.031,
+      "flying": false,
+      "lift": 0,
+      "elevation": 0
+     },
+     "banner": ""
+    },
+    {
+     "label": "closed-again",
+     "pose": {
+      "room": "",
+      "mode": "walk",
+      "x": -36.07335999999997,
+      "z": 74.422,
+      "yaw": -1.5707963267948966,
+      "pitch": 0.031,
+      "flying": false,
+      "lift": 0,
+      "elevation": 0
+     },
+     "banner": ""
+    },
+    {
+     "label": "plaza",
+     "pose": {
+      "room": "",
+      "mode": "overview",
+      "x": -36.07335999999997,
+      "z": 74.422,
+      "yaw": -1.5707963267948966,
+      "pitch": 0.031,
+      "flying": false,
+      "lift": 0,
+      "elevation": 0
+     },
+     "banner": ""
+    }
+   ]
+  },
+  {
+   "width": 390,
+   "case": "late",
+   "cycles": 2,
+   "peak": 22027836,
+   "dpr": 2,
+   "physicalDevice": false,
+   "phases": [
+    "interior-request",
+    "interior-cancel",
+    "interior-request",
+    "interior-build",
+    "interior-build",
+    "interior-build",
+    "interior-build",
+    "interior-build",
+    "interior-admit",
+    "interior-ready",
+    "interior-release",
+    "interior-request",
+    "interior-build",
+    "interior-build",
+    "interior-build",
+    "interior-build",
+    "interior-build",
+    "interior-admit",
+    "interior-ready",
+    "interior-release"
+   ],
+   "casePath": [
+    {
+     "label": "outside",
+     "pose": {
+      "room": "",
+      "mode": "walk",
+      "x": -35.194,
+      "z": 61.525,
+      "yaw": 2.243,
+      "pitch": 0.251,
+      "flying": false,
+      "lift": 0,
+      "elevation": 0
+     },
+     "banner": ""
+    },
+    {
+     "label": "loading",
+     "pose": {
+      "room": "",
+      "mode": "walk",
+      "x": -37.451,
+      "z": 64.22,
+      "yaw": 2.831,
+      "pitch": 0.149,
+      "flying": false,
+      "lift": 0,
+      "elevation": 0
+     },
+     "banner": "正在載入航廈內部…"
+    },
+    {
+     "label": "cancel",
+     "pose": {
+      "room": "",
+      "mode": "walk",
+      "x": -36.91463165826227,
+      "z": 62.5489721719907,
+      "yaw": 2.831,
+      "pitch": 0.149,
+      "flying": false,
+      "lift": 0,
+      "elevation": 0
+     },
+     "banner": ""
+    },
+    {
+     "label": "inside",
+     "pose": {
+      "room": "",
+      "mode": "walk",
+      "x": -37.451,
+      "z": 64.22,
+      "yaw": 2.831,
+      "pitch": 0.149,
+      "flying": false,
+      "lift": 0,
+      "elevation": 0
+     },
+     "banner": ""
+    },
+    {
+     "label": "released",
+     "pose": {
+      "room": "",
+      "mode": "walk",
+      "x": -36.93441769042416,
+      "z": 62.6106145318684,
+      "yaw": 2.831,
+      "pitch": 0.149,
+      "flying": false,
+      "lift": 0,
+      "elevation": 0
+     },
+     "banner": ""
+    },
+    {
+     "label": "again",
+     "pose": {
+      "room": "",
+      "mode": "walk",
+      "x": -37.510358096485646,
+      "z": 64.40492707963304,
+      "yaw": 2.831,
+      "pitch": 0.149,
+      "flying": false,
+      "lift": 0,
+      "elevation": 0
+     },
+     "banner": ""
+    },
+    {
+     "label": "plaza",
+     "pose": {
+      "room": "",
+      "mode": "overview",
+      "x": -37.510358096485646,
+      "z": 64.40492707963304,
+      "yaw": 2.831,
+      "pitch": 0.149,
+      "flying": false,
+      "lift": 0,
+      "elevation": 0
+     },
+     "banner": ""
+    }
+   ]
+  },
+  {
+   "width": 390,
+   "case": "retry",
+   "cycles": 2,
+   "peak": 22027836,
+   "dpr": 2,
+   "physicalDevice": false,
+   "phases": [
+    "interior-request",
+    "interior-failed",
+    "interior-request",
+    "interior-build",
+    "interior-build",
+    "interior-build",
+    "interior-build",
+    "interior-build",
+    "interior-admit",
+    "interior-ready",
+    "interior-release",
+    "interior-request",
+    "interior-build",
+    "interior-build",
+    "interior-build",
+    "interior-build",
+    "interior-build",
+    "interior-admit",
+    "interior-ready",
+    "interior-release"
+   ],
+   "casePath": [
+    {
+     "label": "outside",
+     "pose": {
+      "room": "",
+      "mode": "walk",
+      "x": -35.194,
+      "z": 61.525,
+      "yaw": 2.243,
+      "pitch": 0.251,
+      "flying": false,
+      "lift": 0,
+      "elevation": 0
+     },
+     "banner": ""
+    },
+    {
+     "label": "failed",
+     "pose": {
+      "room": "",
+      "mode": "walk",
+      "x": -37.451,
+      "z": 64.22,
+      "yaw": 2.831,
+      "pitch": 0.149,
+      "flying": false,
+      "lift": 0,
+      "elevation": 0
+     },
+     "banner": "室內設備未載入，可回到門口、閱讀或重試。\n原地重試"
+    },
+    {
+     "label": "inside",
+     "pose": {
+      "room": "",
+      "mode": "walk",
+      "x": -37.451,
+      "z": 64.22,
+      "yaw": 2.831,
+      "pitch": 0.149,
+      "flying": false,
+      "lift": 0,
+      "elevation": 0
+     },
+     "banner": ""
+    },
+    {
+     "label": "released",
+     "pose": {
+      "room": "",
+      "mode": "walk",
+      "x": -37.02738820299203,
+      "z": 62.90025935538999,
+      "yaw": 2.831,
+      "pitch": 0.149,
+      "flying": false,
+      "lift": 0,
+      "elevation": 0
+     },
+     "banner": ""
+    },
+    {
+     "label": "again",
+     "pose": {
+      "room": "",
+      "mode": "walk",
+      "x": -37.43097558190847,
+      "z": 64.15761496108766,
+      "yaw": 2.831,
+      "pitch": 0.149,
+      "flying": false,
+      "lift": 0,
+      "elevation": 0
+     },
+     "banner": ""
+    },
+    {
+     "label": "plaza",
+     "pose": {
+      "room": "",
+      "mode": "overview",
+      "x": -37.43097558190847,
+      "z": 64.15761496108766,
+      "yaw": 2.831,
+      "pitch": 0.149,
+      "flying": false,
+      "lift": 0,
+      "elevation": 0
+     },
+     "banner": ""
+    }
+   ]
+  },
+  {
+   "width": 390,
+   "case": "gate",
+   "cycles": 1,
+   "peak": 22027836,
+   "dpr": 2,
+   "physicalDevice": false,
+   "phases": [
+    "interior-request",
+    "interior-build",
+    "interior-build",
+    "interior-build",
+    "interior-build",
+    "interior-build",
+    "interior-admit",
+    "interior-ready",
+    "interior-release"
+   ],
+   "casePath": [
+    {
+     "label": "outside",
+     "pose": {
+      "room": "",
+      "mode": "walk",
+      "x": -35.194,
+      "z": 61.525,
+      "yaw": 2.243,
+      "pitch": 0.251,
+      "flying": false,
+      "lift": 0,
+      "elevation": 0
+     },
+     "banner": ""
+    },
+    {
+     "label": "inside",
+     "pose": {
+      "room": "",
+      "mode": "walk",
+      "x": -37.451,
+      "z": 64.22,
+      "yaw": 2.831,
+      "pitch": 0.149,
+      "flying": false,
+      "lift": 0,
+      "elevation": 0
+     },
+     "banner": ""
+    },
+    {
+     "label": "closed",
+     "pose": {
+      "room": "",
+      "mode": "walk",
+      "x": -36.766,
+      "z": 74.422,
+      "yaw": -1.5707963267948966,
+      "pitch": 0.031,
+      "flying": false,
+      "lift": 0,
+      "elevation": 0
+     },
+     "banner": ""
+    },
+    {
+     "label": "open",
+     "pose": {
+      "room": "",
+      "mode": "walk",
+      "x": -36.17943999999999,
+      "z": 74.422,
+      "yaw": -1.5707963267948966,
+      "pitch": 0.031,
+      "flying": false,
+      "lift": 0,
+      "elevation": 0
+     },
+     "banner": ""
+    },
+    {
+     "label": "through",
+     "pose": {
+      "room": "",
+      "mode": "walk",
+      "x": -33.470499999999994,
+      "z": 74.422,
+      "yaw": -1.5707963267948966,
+      "pitch": 0.031,
+      "flying": false,
+      "lift": 0,
+      "elevation": 0
+     },
+     "banner": ""
+    },
+    {
+     "label": "closed-again",
+     "pose": {
+      "room": "",
+      "mode": "walk",
+      "x": -36.17943999999999,
+      "z": 74.422,
+      "yaw": -1.5707963267948966,
+      "pitch": 0.031,
+      "flying": false,
+      "lift": 0,
+      "elevation": 0
+     },
+     "banner": ""
+    },
+    {
+     "label": "plaza",
+     "pose": {
+      "room": "",
+      "mode": "overview",
+      "x": -36.17943999999999,
+      "z": 74.422,
+      "yaw": -1.5707963267948966,
+      "pitch": 0.031,
+      "flying": false,
+      "lift": 0,
+      "elevation": 0
+     },
+     "banner": ""
+    }
+   ]
+  }
+ ],
+ "flight": [
+  "street 1316 triangles, 86 high within roof, 5.276 top, 995 rays clear",
+  "near 12338 triangles, 345 high within roof, 5.276 top, 995 rays clear",
+  "1323 interior rays clear"
+ ],
+ "returnPath": [
+  {
+   "width": 1280,
+   "files": [],
+   "bytes": 0,
+   "peak": {
+    "ms": 474843.6,
+    "phase": "scene",
+    "id": "",
+    "x": -8.904993291663652,
+    "z": 41.99680079420484,
+    "total": 23647702,
+    "base": 5873534,
+    "local": 166208,
+    "near": 15580178,
+    "far": 2027782,
+    "build": 0,
+    "study": 0,
+    "glStudy": 0,
+    "glSigns": 430733,
+    "glAtlas": 5603152,
+    "glBuffer": 5157889,
+    "js": 43010093
+   }
+  },
+  {
+   "width": 320,
+   "files": [
+    "power-studio.js",
+    "gallery-shell.js",
+    "power-models.js"
+   ],
+   "bytes": 7385,
+   "peak": {
+    "ms": 322367.9,
+    "phase": "scene",
+    "id": "",
+    "x": -8.629574256722309,
+    "z": 42.046537742689175,
+    "total": 23647702,
+    "base": 5873534,
+    "local": 166208,
+    "near": 15580178,
+    "far": 2027782,
+    "build": 0,
+    "study": 0,
+    "glStudy": 0,
+    "glSigns": 430733,
+    "glAtlas": 5603152,
+    "glBuffer": 4979833,
+    "js": 31321221
+   }
+  },
+  {
+   "width": 390,
+   "files": [
+    "power-studio.js",
+    "gallery-shell.js",
+    "power-models.js"
+   ],
+   "bytes": 7385,
+   "peak": {
+    "ms": 75604,
+    "phase": "scene",
+    "id": "",
+    "x": -11.4887210092232,
+    "z": 42.01980942067737,
+    "total": 23634022,
+    "base": 5859854,
+    "local": 166208,
+    "near": 15580178,
+    "far": 2027782,
+    "build": 0,
+    "study": 0,
+    "glStudy": 0,
+    "glSigns": 430733,
+    "glAtlas": 6430838,
+    "glBuffer": 5356705,
+    "js": 28867450
+   }
+  }
+ ],
+ "overlay": {
+  "main": {
+   "sha": "25365560ed17472f53f6234be894b13e3c44539b",
+   "poseDifferences": {},
+   "peak": 22957596,
+   "warnings": [],
+   "motion": [
+    {
+     "tag": "air-01",
+     "images": 2,
+     "frames": 9,
+     "smallestRange": 218,
+     "lowestMean": 185.285627689883,
+     "gap": 0.4351999999999854,
+     "spin": 0.19005019964465786
+    },
+    {
+     "tag": "air-02",
+     "images": 6,
+     "frames": 24,
+     "smallestRange": 208.66666666666666,
+     "lowestMean": 135.64072255561618,
+     "gap": 0.4352000000000087,
+     "spin": 0.3091599124891172
+    },
+    {
+     "tag": "air-03",
+     "images": 5,
+     "frames": 19,
+     "smallestRange": 205.66666666666666,
+     "lowestMean": 126.978905255501,
+     "gap": 0.43520000000002057,
+     "spin": 0.2524606356099535
+    },
+    {
+     "tag": "air-04",
+     "images": 5,
+     "frames": 23,
+     "smallestRange": 204.33333333333334,
+     "lowestMean": 110.361459659332,
+     "gap": 0.4351999999999693,
+     "spin": 0.30910475644288754
+    },
+    {
+     "tag": "air-05",
+     "images": 7,
+     "frames": 26,
+     "smallestRange": 189.33333333333334,
+     "lowestMean": 100.69861186882463,
+     "gap": 0.43520000000000825,
+     "spin": 0.30959074263567987
+    },
+    {
+     "tag": "air-06",
+     "images": 11,
+     "frames": 36,
+     "smallestRange": 203,
+     "lowestMean": 115.34000121234163,
+     "gap": 0.4328060724679565,
+     "spin": 0.31137414327777113
+    },
+    {
+     "tag": "air-07",
+     "images": 9,
+     "frames": 33,
+     "smallestRange": 197.33333333333334,
+     "lowestMean": 109.978905255501,
+     "gap": 0.43520000000000214,
+     "spin": 0.32564078174895766
+    },
+    {
+     "tag": "air-08",
+     "images": 8,
+     "frames": 32,
+     "smallestRange": 204.33333333333334,
+     "lowestMean": 102.30848032975693,
+     "gap": 0.43519999999997905,
+     "spin": 0.3152117806780979
+    },
+    {
+     "tag": "air-09",
+     "images": 10,
+     "frames": 36,
+     "smallestRange": 202.66666666666666,
+     "lowestMean": 108.23040552827787,
+     "gap": 0.4351999999999987,
+     "spin": 0.31001168814755004
+    },
+    {
+     "tag": "air-10",
+     "images": 14,
+     "frames": 54,
+     "smallestRange": 198,
+     "lowestMean": 113.28932533187852,
+     "gap": 0.4352000000000292,
+     "spin": 0.3131376759590323
+    },
+    {
+     "tag": "air-11",
+     "images": 13,
+     "frames": 46,
+     "smallestRange": 204.33333333333334,
+     "lowestMean": 130.09438079650846,
+     "gap": 0.4352000000000241,
+     "spin": 0.3092582195540211
+    },
+    {
+     "tag": "air-12",
+     "images": 9,
+     "frames": 24,
+     "smallestRange": 206,
+     "lowestMean": 134.2321634236528,
+     "gap": 0.1949283173791174,
+     "spin": 0.3100011528345513
+    },
+    {
+     "tag": "air-13",
+     "images": 18,
+     "frames": 65,
+     "smallestRange": 148,
+     "lowestMean": 140.39667818391223,
+     "gap": 0.4351999999999939,
+     "spin": 0.31513811408539766
+    },
+    {
+     "tag": "air-14",
+     "images": 5,
+     "frames": 22,
+     "smallestRange": 211.33333333333334,
+     "lowestMean": 142.5713766139298,
+     "gap": 0.43520000000001574,
+     "spin": 0.31748963162818683
+    },
+    {
+     "tag": "air-15",
+     "images": 4,
+     "frames": 18,
+     "smallestRange": 212.33333333333334,
+     "lowestMean": 132.90755895011213,
+     "gap": 0.43520000000001474,
+     "spin": 0.3294067525246502
+    },
+    {
+     "tag": "air-16",
+     "images": 16,
+     "frames": 49,
+     "smallestRange": 193.33333333333334,
+     "lowestMean": 136.7133418197248,
+     "gap": 0.4351999999999969,
+     "spin": 0.3137902350872176
+    },
+    {
+     "tag": "air-17",
+     "images": 10,
+     "frames": 28,
+     "smallestRange": 200.33333333333334,
+     "lowestMean": 134.25356125356126,
+     "gap": 0.3080938664201818,
+     "spin": 0.343600248659049
+    },
+    {
+     "tag": "air-18",
+     "images": 22,
+     "frames": 72,
+     "smallestRange": 191.66666666666666,
+     "lowestMean": 151.45614354124993,
+     "gap": 0.4352000000000286,
+     "spin": 0.3111993440153629
+    }
+   ],
+   "traffic": [
+    774841,
+    19809,
+    11205,
+    0,
+    0,
+    0
+   ]
+  },
+  "line2": {
+   "sha": "78b2e353652fe1873f9c6f789ede97789b105006",
+   "poseDifferences": {
+    "air-04": {
+     "overlay": {
+      "room": "",
+      "mode": "walk",
+      "x": -38.794,
+      "z": 68.416,
+      "yaw": 1.6227963267948966,
+      "pitch": 0.043,
+      "flying": false,
+      "lift": 0,
+      "elevation": 0
+     },
+     "here": {
+      "room": "",
+      "mode": "walk",
+      "x": -38.39,
+      "z": 68.258,
+      "yaw": 1.5707963267948966,
+      "pitch": 0.043,
+      "flying": false,
+      "lift": 0,
+      "elevation": 0
+     }
+    },
+    "air-04-used": {
+     "overlay": {
+      "room": "",
+      "mode": "walk",
+      "x": -38.794,
+      "z": 68.416,
+      "yaw": 1.6227963267948966,
+      "pitch": 0.043,
+      "flying": false,
+      "lift": 0,
+      "elevation": 0
+     },
+     "here": {
+      "room": "",
+      "mode": "walk",
+      "x": -38.39,
+      "z": 68.258,
+      "yaw": 1.5707963267948966,
+      "pitch": 0.043,
+      "flying": false,
+      "lift": 0,
+      "elevation": 0
+     }
+    }
+   },
+   "peak": 23374364,
+   "warnings": [
+    [
+     "air-01",
+     "camera discontinuity",
+     0.679999999999979,
+     0.23793643700114667
+    ],
+    [
+     "air-02",
+     "camera discontinuity",
+     0.6800000000000115,
+     0.7261082335057889
+    ],
+    [
+     "air-03",
+     "camera discontinuity",
+     0.6800000000000286,
+     0.6893019663425052
+    ],
+    [
+     "air-04",
+     "camera discontinuity",
+     0.6799999999999832,
+     0.589774784375635
+    ],
+    [
+     "air-05",
+     "camera discontinuity",
+     0.6799999999999782,
+     0.741368475793444
+    ],
+    [
+     "air-06",
+     "camera discontinuity",
+     0.6799999999999903,
+     0.7482980495850242
+    ],
+    [
+     "air-07",
+     "camera discontinuity",
+     0.6800000000000156,
+     0.5429289059097047
+    ],
+    [
+     "air-08",
+     "camera discontinuity",
+     0.6799999999999569,
+     0.7382055380319769
+    ],
+    [
+     "air-09",
+     "camera discontinuity",
+     0.6800000000000015,
+     0.7403717466803951
+    ],
+    [
+     "air-10",
+     "camera discontinuity",
+     0.6800000000000439,
+     0.743936605534854
+    ],
+    [
+     "air-11",
+     "camera discontinuity",
+     0.6800000000000423,
+     0.7403961106511767
+    ],
+    [
+     "air-12",
+     "camera discontinuity",
+     0.6800000000000144,
+     0.7440936211731919
+    ],
+    [
+     "air-13",
+     "camera discontinuity",
+     0.6800000000000016,
+     0.7515390963944683
+    ],
+    [
+     "air-14",
+     "camera discontinuity",
+     0.6800000000000263,
+     0.49831408201410116
+    ],
+    [
+     "air-15",
+     "camera discontinuity",
+     0.6800000000000244,
+     0.51337644871317
+    ],
+    [
+     "air-16",
+     "camera discontinuity",
+     0.6799999999999929,
+     0.7403100793441015
+    ],
+    [
+     "air-17",
+     "camera discontinuity",
+     0.6799999999999552,
+     0.641028706239086
+    ],
+    [
+     "air-18",
+     "camera discontinuity",
+     0.6800000000000616,
+     0.7421732918074638
+    ]
+   ],
+   "motion": [
+    {
+     "tag": "air-01",
+     "images": 2,
+     "frames": 8,
+     "smallestRange": 219.33333333333334,
+     "lowestMean": 186.13747954173485,
+     "gap": 0.679999999999979,
+     "spin": 0.23793643700114667
+    },
+    {
+     "tag": "air-02",
+     "images": 6,
+     "frames": 17,
+     "smallestRange": 210.66666666666666,
+     "lowestMean": 124.19500515245197,
+     "gap": 0.6800000000000115,
+     "spin": 0.7261082335057889
+    },
+    {
+     "tag": "air-03",
+     "images": 5,
+     "frames": 12,
+     "smallestRange": 206.33333333333334,
+     "lowestMean": 127.746863066012,
+     "gap": 0.6800000000000286,
+     "spin": 0.6893019663425052
+    },
+    {
+     "tag": "air-04",
+     "images": 5,
+     "frames": 11,
+     "smallestRange": 207,
+     "lowestMean": 109.93986785476147,
+     "gap": 0.6799999999999832,
+     "spin": 0.589774784375635
+    },
+    {
+     "tag": "air-05",
+     "images": 5,
+     "frames": 6,
+     "smallestRange": 189.33333333333334,
+     "lowestMean": 90.24683275747105,
+     "gap": 0.6799999999999782,
+     "spin": 0.741368475793444
+    },
+    {
+     "tag": "air-06",
+     "images": 7,
+     "frames": 8,
+     "smallestRange": 192.66666666666666,
+     "lowestMean": 116.63569133781901,
+     "gap": 0.6799999999999903,
+     "spin": 0.7482980495850242
+    },
+    {
+     "tag": "air-07",
+     "images": 7,
+     "frames": 16,
+     "smallestRange": 195,
+     "lowestMean": 110.16566648481542,
+     "gap": 0.6800000000000156,
+     "spin": 0.5429289059097047
+    },
+    {
+     "tag": "air-08",
+     "images": 6,
+     "frames": 14,
+     "smallestRange": 205.33333333333334,
+     "lowestMean": 101.21725162150693,
+     "gap": 0.6799999999999569,
+     "spin": 0.7382055380319769
+    },
+    {
+     "tag": "air-09",
+     "images": 4,
+     "frames": 8,
+     "smallestRange": 204.33333333333334,
+     "lowestMean": 110.33357580166091,
+     "gap": 0.6800000000000015,
+     "spin": 0.7403717466803951
+    },
+    {
+     "tag": "air-10",
+     "images": 12,
+     "frames": 34,
+     "smallestRange": 201.66666666666666,
+     "lowestMean": 103.21082621082621,
+     "gap": 0.6800000000000439,
+     "spin": 0.743936605534854
+    },
+    {
+     "tag": "air-11",
+     "images": 11,
+     "frames": 19,
+     "smallestRange": 196,
+     "lowestMean": 126.27095835606474,
+     "gap": 0.6800000000000423,
+     "spin": 0.7403961106511767
+    },
+    {
+     "tag": "air-12",
+     "images": 4,
+     "frames": 5,
+     "smallestRange": 208.66666666666666,
+     "lowestMean": 163.0247923864945,
+     "gap": 0.6800000000000144,
+     "spin": 0.7440936211731919
+    },
+    {
+     "tag": "air-13",
+     "images": 16,
+     "frames": 38,
+     "smallestRange": 148,
+     "lowestMean": 145.94938473661878,
+     "gap": 0.6800000000000016,
+     "spin": 0.7515390963944683
+    },
+    {
+     "tag": "air-14",
+     "images": 3,
+     "frames": 10,
+     "smallestRange": 211.33333333333334,
+     "lowestMean": 142.7094623264836,
+     "gap": 0.6800000000000263,
+     "spin": 0.49831408201410116
+    },
+    {
+     "tag": "air-15",
+     "images": 4,
+     "frames": 10,
+     "smallestRange": 213,
+     "lowestMean": 130.90040613444867,
+     "gap": 0.6800000000000244,
+     "spin": 0.51337644871317
+    },
+    {
+     "tag": "air-16",
+     "images": 11,
+     "frames": 32,
+     "smallestRange": 194,
+     "lowestMean": 135.75395526459357,
+     "gap": 0.6799999999999929,
+     "spin": 0.7403100793441015
+    },
+    {
+     "tag": "air-17",
+     "images": 3,
+     "frames": 5,
+     "smallestRange": 214.33333333333334,
+     "lowestMean": 170.9145905316118,
+     "gap": 0.6799999999999552,
+     "spin": 0.641028706239086
+    },
+    {
+     "tag": "air-18",
+     "images": 20,
+     "frames": 39,
+     "smallestRange": 193.66666666666666,
+     "lowestMean": 143.0863187246166,
+     "gap": 0.6800000000000616,
+     "spin": 0.7421732918074638
+    }
+   ],
+   "traffic": [
+    779791,
+    16373,
+    11909,
+    0,
+    0,
+    0
+   ]
+  }
+ }
+}

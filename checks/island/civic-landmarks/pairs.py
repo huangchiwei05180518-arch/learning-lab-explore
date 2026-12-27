@@ -11,7 +11,7 @@ ap.add_argument('evidence',type=Path)
 ap.add_argument('--out',type=Path,required=True)
 args=ap.parse_args()
 a=args.area
-selected={'clinic':[2,6],'school':[1,2],'library':[1,2],'air':[4,10],'port':[2,1]}
+selected={'clinic':[2,6],'school':[1,2],'library':[1,2],'air':[3,4],'port':[2,1]}
 out=args.out
 out.mkdir(exist_ok=True,parents=True)
 report=[]
@@ -26,6 +26,10 @@ for width in (1280,320,390):
             step=next(s for s in visit['steps'] if s['tag']==a+'-'+n)
             assert v['pose']==step['pose'] and v['hidden'] and v['textCalls']>0 and v['signMeshes']>0
             assert v['width']==width and (folder/v['path']).is_file()
+            if a=='air' and int(n)>=3:
+                assert v['airPanelsFiltered'] and not v['noAircraftDisplays']
+                if int(n)==10:
+                    shutil.copyfile(folder/v['path'],out/('air-window-'+label+'.png'))
             if width==1280:
                 for num,part in zip([0,*selected[a]],['','interior-','detail-']):
                     if int(n)==num:
@@ -43,6 +47,12 @@ for width in (1280,320,390):
                 shutil.copyfile(folder/v['path'],out/(a+'-'+str(width)+'.png'))
         visible.append([{k:v[k] for k in ('path','pose')} for v in views])
     assert visible[0]==visible[1]
+    if a=='air':
+        extra=args.evidence/'after/air/separate/air'/str(width)
+        [entry]=read(extra/'entry.json')
+        assert entry['hidden'] and entry['noAircraftDisplays'] and entry['signMeshes'] and entry['textCalls']
+        assert entry['pose']==visible[1][0]['pose'] and entry['path']=='view-00.png'
+        shutil.copyfile(extra/entry['path'],out/('air-apron-'+str(width)+'.png'))
     road=args.evidence/'after'/a/'road'/str(width)
     r=read(road/'walk.json')
     marks=read(road/'events.json')
@@ -70,6 +80,7 @@ for width in (1280,320,390):
 for label in ('before','after'):
     path=args.evidence/'after'/a/('model-'+label)
     assert read(path/'angles.json')==read(path.with_name('model-before')/'angles.json')
-    shutil.copyfile(path/'angle-0.png',out/(a+'-model-'+label+'.png'))
+    angle='angle-1.png' if a=='air' else 'angle-0.png'
+    shutil.copyfile(path/angle,out/(a+'-model-'+label+'.png'))
 (out/(a+'-links.json')).write_text(json.dumps(report,ensure_ascii=False,indent=1)+'\n')
 print('Paired all three widths and audited round trips',a,[r['crossingPeak'] for r in report])

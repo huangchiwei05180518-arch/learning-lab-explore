@@ -1,0 +1,260 @@
+[
+ {
+  "width": 1280,
+  "matchedAngles": [
+   "view-00.png",
+   "view-02.png",
+   "view-03.png",
+   "view-04.png",
+   "view-07.png",
+   "view-10.png"
+  ],
+  "crossing": [
+   {
+    "near": [
+     "air"
+    ],
+    "place": "航空交通區",
+    "x": -31,
+    "z": 55.524
+   },
+   {
+    "near": [
+     "port"
+    ],
+    "place": "客運棧橋・公共等候棚",
+    "x": 93.6902,
+    "z": 60.2992
+   },
+   {
+    "near": [
+     "air"
+    ],
+    "place": "航空交通區",
+    "x": -30.9995,
+    "z": 55.5092
+   }
+  ],
+  "traffic": [
+   {
+    "leg": "plaza",
+    "gzipBytes": 754714
+   },
+   {
+    "leg": "start",
+    "gzipBytes": 19668
+   },
+   {
+    "leg": "air-to-port",
+    "gzipBytes": 44810
+   },
+   {
+    "leg": "port-to-air",
+    "gzipBytes": 0
+   },
+   {
+    "leg": "return",
+    "gzipBytes": 0
+   }
+  ],
+  "crossingPeak": 23647702,
+  "motion": [
+   {
+    "tag": "air-to-port",
+    "images": 164,
+    "frames": 588,
+    "smallestRange": 48.333333333333336,
+    "lowestMean": 115.43804423069916,
+    "gap": 0.5008001116171195,
+    "spin": 0.13814324951171875
+   },
+   {
+    "tag": "port-to-air",
+    "images": 163,
+    "frames": 644,
+    "smallestRange": 147,
+    "lowestMean": 101.72113527890116,
+    "gap": 0.5007783489994514,
+    "spin": 0.14580130004882808
+   }
+  ],
+  "releases": [
+   "air",
+   "mall",
+   "metro",
+   "port",
+   "metro",
+   "mall",
+   "air"
+  ]
+ },
+ {
+  "width": 320,
+  "matchedAngles": [
+   "view-00.png"
+  ],
+  "crossing": [
+   {
+    "near": [
+     "air"
+    ],
+    "place": "航空交通區",
+    "x": -31,
+    "z": 55.524
+   },
+   {
+    "near": [
+     "port"
+    ],
+    "place": "客運棧橋・公共等候棚",
+    "x": 93.8332,
+    "z": 60.3008
+   },
+   {
+    "near": [
+     "air"
+    ],
+    "place": "航空交通區",
+    "x": -30.998,
+    "z": 55.4027
+   }
+  ],
+  "traffic": [
+   {
+    "leg": "plaza",
+    "gzipBytes": 754714
+   },
+   {
+    "leg": "start",
+    "gzipBytes": 19668
+   },
+   {
+    "leg": "air-to-port",
+    "gzipBytes": 44810
+   },
+   {
+    "leg": "port-to-air",
+    "gzipBytes": 7385
+   },
+   {
+    "leg": "return",
+    "gzipBytes": 0
+   }
+  ],
+  "crossingPeak": 23647702,
+  "motion": [
+   {
+    "tag": "air-to-port",
+    "images": 162,
+    "frames": 644,
+    "smallestRange": 48.333333333333336,
+    "lowestMean": 112.73317275525226,
+    "gap": 0.5007916842509973,
+    "spin": 0.10360713958740234
+   },
+   {
+    "tag": "port-to-air",
+    "images": 173,
+    "frames": 648,
+    "smallestRange": 140,
+    "lowestMean": 96.73437709086043,
+    "gap": 0.5007864020900501,
+    "spin": 0.11219958496093785
+   }
+  ],
+  "releases": [
+   "air",
+   "mall",
+   "metro",
+   "port",
+   "metro",
+   "mall",
+   "air"
+  ]
+ },
+ {
+  "width": 390,
+  "matchedAngles": [
+   "view-00.png"
+  ],
+  "crossing": [
+   {
+    "near": [
+     "air"
+    ],
+    "place": "航空交通區",
+    "x": -31,
+    "z": 55.524
+   },
+   {
+    "near": [
+     "port"
+    ],
+    "place": "客運棧橋・公共等候棚",
+    "x": 93.7949,
+    "z": 60.299
+   },
+   {
+    "near": [
+     "air"
+    ],
+    "place": "航空交通區",
+    "x": -31.0001,
+    "z": 55.469
+   }
+  ],
+  "traffic": [
+   {
+    "leg": "plaza",
+    "gzipBytes": 754714
+   },
+   {
+    "leg": "start",
+    "gzipBytes": 19668
+   },
+   {
+    "leg": "air-to-port",
+    "gzipBytes": 44810
+   },
+   {
+    "leg": "port-to-air",
+    "gzipBytes": 7385
+   },
+   {
+    "leg": "return",
+    "gzipBytes": 0
+   }
+  ],
+  "crossingPeak": 23634022,
+  "motion": [
+   {
+    "tag": "air-to-port",
+    "images": 163,
+    "frames": 629,
+    "smallestRange": 48.333333333333336,
+    "lowestMean": 115.28597048993232,
+    "gap": 0.5007843245859843,
+    "spin": 0.10360713958740234
+   },
+   {
+    "tag": "port-to-air",
+    "images": 169,
+    "frames": 646,
+    "smallestRange": 145.66666666666666,
+    "lowestMean": 104.16646286785685,
+    "gap": 0.5007927609735647,
+    "spin": 0.11219978332519531
+   }
+  ],
+  "releases": [
+   "air",
+   "mall",
+   "metro",
+   "port",
+   "metro",
+   "grid",
+   "mall",
+   "air"
+  ]
+ }
+]

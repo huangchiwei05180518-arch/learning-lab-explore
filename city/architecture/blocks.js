@@ -12,7 +12,7 @@ import {skyDeck,spaceCentre} from './sites.js';
 import {doors} from '../places.js?v=island-streets-1';
 import {fireSilhouette,civicSilhouette,mallSilhouette} from './street-forms.js';
 import {school,library,gym,fire,mall,civic,marketSite,airfield,harbour,clinic,farm,gridHall,waferLab,metroLine,busLine,stationSite} from './sites.js';
-import {airSilhouette} from './air-rim.js';
+import {airportStreet} from './civic-landmarks/air-front.js';
 import {ferryPose} from '../passenger-service.js?v=city-passenger-service-1';
 import {portVerge} from './port-verge.js';
 import {pierPlane} from '../passenger-pier.js?v=city-passenger-service-1';
@@ -169,8 +169,8 @@ export const blocks=[
     load:()=>import('./civic.js')},
   {id:marketSite.id,site:marketSite,places:Object.keys(marketSite.entrances),preview:marketSilhouette,range:4.35,
     load:()=>import('./market.js')},
-  {id:airfield.id,site:airfield,places:Object.keys(airfield.entrances),preview:airSilhouette,
-    load:()=>import('./terminal.js')},
+  {id:airfield.id,site:airfield,places:Object.keys(airfield.entrances),preview:airportStreet,
+    load:()=>import('./civic-landmarks/air-entry.js')},
   {id:harbour.id,site:harbour,places:Object.keys(harbour.entrances),preview:portSilhouette,previewReach:24,
     load:()=>import('./harbour.js')},
   {id:clinic.id,site:clinic,places:Object.keys(clinic.entrances),preview:hospitalStreet,threshold:waitAtDoor,

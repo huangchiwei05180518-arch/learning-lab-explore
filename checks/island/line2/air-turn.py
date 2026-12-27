@@ -3,6 +3,7 @@ import json,subprocess,math
 from foot import *
 from browser import check_arrival,USE,TOURS
 from visit_receipt import test_visit
+from moving_camera import motion
 
 def layout():
     return json.loads(subprocess.check_output(['node','--input-type=module','-e',"""
@@ -49,9 +50,11 @@ def check(v):
     row=v.data['layout']=layout()
     assert len(row['stops'])==n
     assert not v.data['steps'][-1]['interior']
+    p.evaluate('islandMotion.watch()')
     for i,stop in enumerate(row['stops'],1):
         assert p.locator(GUIDE).inner_text()==stop[0],(stop,pose(p))
-        result=guide(v,'stop-%02d'%i)
+        motion(v,'air-%02d'%i,lambda:guide(v,'stop-%02d'%i))
+        result=v.data['steps'][-1]
         check_arrival(p,site,i)
         q=result['pose']
         assert not q['flying'] and q['mode']=='walk'
