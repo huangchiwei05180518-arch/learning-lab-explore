@@ -8,8 +8,8 @@ def layout():
     return json.loads(subprocess.check_output(['node','--input-type=module','-e',"""
       import {walks} from './city/architecture/terminal.js';
       import {airfield as s} from './city/architecture/sites.js';
-      import {rainBasin,vehicles} from './city/airport-landside.js';
-      console.log(JSON.stringify({stops:walks[0].stops,via:walks[0].via,vehicles,basin:rainBasin,world:s.world(rainBasin.x,rainBasin.z)}))
+      import {rainBasin,vehicles,section,sectionRows} from './city/airport-landside.js';
+      console.log(JSON.stringify({stops:walks[0].stops,via:walks[0].via,section:section.position,port:section.world(2.215,sectionRows[1]),vehicles,basin:rainBasin,world:s.world(rainBasin.x,rainBasin.z)}))
     """]))
 def toggle(v,tag):
     p=v.page;old=p.locator(USE).inner_text()
@@ -17,6 +17,30 @@ def toggle(v,tag):
     p.wait_for_function("""last=>{const b=document.querySelector('#building-use');
       return !b.hidden&&!b.disabled&&b.innerText!==last;}""",arg=old)
     return capture(v,tag)
+def windows(v,row):
+    p=v.page
+    x,z=row['port']
+    u=row['section'][0]
+    def pane(tag):
+        q=pose(p)
+        look(p,math.atan2(q['x']-x,q['z']-z),-.064)
+        return capture(v,tag)['pose']
+    first=pane('first-port')
+    look(p,pi,.014)
+    step=walk(v,'z',z,margin=.162)
+    assert abs(step['z']-z)<.303,step
+    look(p,pi/2,-.078)
+    edge=walk(v,'x',x,wall=True)
+    assert .413<u-edge['x']<=.636,edge
+    other=pane('second-port')
+    assert other['z']>first['z']+.417 and first['x']-other['x']>.445
+    look(p,-pi/2,-.126)
+    capture(v,'opposite-port')
+    look(p,-pi/2,.006)
+    home=walk(v,'x',u,margin=.163)
+    assert abs(home['x']-u)<.241,home
+    look(p,pi,-.035)
+    capture(v,'row-aisle')
 def check(v):
     p=v.page
     site='aviation-terminal'
@@ -56,6 +80,7 @@ def check(v):
         }.get(i,[])
         for tag,a,b in angles:
             look(p,a,b);capture(v,tag)
+        if i==14:windows(v,row)
         if angles:look(p,stop[3],stop[4])
     end=pose(p)
     assert hypot(end['x']-initial['x'],end['z']-initial['z'])<.001

@@ -1,86 +1,147 @@
 import {contactPatch} from './vehicle.js';
 import {section,sectionRows,vehicles} from '../airport-landside.js?v=city-airport-landside-1';
+import {sweep,wingPoint,finProfile,sectionArc} from './air-rim.js';
 import {skin,plate,luggage,exhibitRig} from './transport-studio.js';
 
 const half=Math.PI/2,pi=Math.PI,blue=0x1c566e,mint=0x248676,
   cream=0xfffaec,ivory=0xeeeada,steel=0x81969f,ink=0x233c4d,citrus=0xf3ad42;
 
+// Tapered fuselage and wraparound visor. The window frame follows the
+// local body section all the way around the shoulders of the radome.
+const sections=[
+  [-5.097,1.842,.028,.033],[-4.793,1.82,.163,.162],[-4.147,1.745,.381,.363],
+  [-3.411,1.611,.581,.571],[-2.178,1.493,.761,.749],[2.872,1.493,.761,.749],
+  [3.381,1.489,.727,.723],[3.737,1.461,.687,.686],[4.127,1.395,.613,.582],
+  [4.405,1.324,.545,.488],[4.821,1.239,.439,.349],[5.103,1.208,.245,.179],
+  [5.213,1.219,.119,.087],[5.234,1.217,.036,.04]
+];
+function prow(t,z,d){
+  const i=sections.findIndex(p=>p[0]>=z),[v,h,w,r]=sections[i-1];
+  const [Z,H,W,R]=sections[i],k=(z-v)/(Z-v);
+  return [Math.sin(t)*(w+(W-w)*k+d),h+(H-h)*k+Math.cos(t)*(r+(R-r)*k+d),z];
+}
+function cockpit(s,a){
+  const trim=0x112f41;
+  // Project a raked multi-pane windshield and the continuous mask onto
+  // the nose. The light separators appear only inside the mask.
+  const band=(lo,hi,min,max,d,paint)=>{
+    const edge=(t,v)=>{
+      const lead=4.463-.187*t*t-.062*t;
+      const back=3.842-.294*t*t;
+      return prow(a*t,back+(lead-back)*v,d);
+    };
+    const n=Math.ceil((hi-lo)*12);
+    for(let i=0;i<n;i++){
+      const t=lo+(hi-lo)*i/n,u=lo+(hi-lo)*(i+1)/n;
+      const q=[edge(t,min),edge(t,max),edge(u,max),edge(u,min)];
+      s.face(paint,...(a>0?q:q.reverse()));
+    }
+  };
+  band(0,1.352,-.039,1.024,.015,trim);
+  for(const [u,v] of [[.036,.509],[.564,.946],[1.003,1.264]]){
+    band(u,v,.101,.868,.026,0x275679);
+    band(u,v,.64,.826,.031,0x538da0);
+  }
+}
+function sweptWing(s,a){
+  const cuts=[0,.076,.296,.684,.827,1];
+  for(let i=1;i<sweep.length;i++){
+    for(const side of [-1,1])for(let j=1;j<cuts.length;j++){
+      const lo=cuts[j-1],hi=cuts[j];
+      const corners=[wingPoint(a,i-1,lo,side),wingPoint(a,i,lo,side),wingPoint(a,i,hi,side),wingPoint(a,i-1,hi,side)];
+      const paint=i===7?mint:i===6?blue:j===1?0x97b0b9:j===5?0xced3c6:side<0?0xc1c9c4:ivory;
+      s.face(paint,...(a*side>0?corners:corners.reverse()));
+      if(i===sweep.length-1&&side===1){
+        const cap=[wingPoint(a,i,lo),wingPoint(a,i,lo,-1),wingPoint(a,i,hi,-1),wingPoint(a,i,hi)];
+        s.face(citrus,...(a>0?cap:cap.reverse()));
+      }
+    }
+    for(const t of [0,1]){
+      const edge=[wingPoint(a,i-1,t),wingPoint(a,i,t),wingPoint(a,i,t,-1),wingPoint(a,i-1,t,-1)];
+      s.face(steel,...((a>0)===(t===0)?edge:edge.reverse()));
+    }
+    if(i<=5){
+      for(const t of [.684,.827])s.tube(steel,wingPoint(a,i-1,t),wingPoint(a,i,t),.009,.008,4);
+      s.tube(steel,wingPoint(a,i,.684),wingPoint(a,i,1),.01,.01,4);
+      if(i<=4){
+        const [x,y,z]=wingPoint(a,i,.62,-1),rear=wingPoint(a,i,1,-1);
+        s.tube(0xbac7c4,[x,y,z],[x,rear[1]-.042,rear[2]-.131],.081,.029,7);
+      }
+    }
+  }
+  s.oval(a>0?0xe44935:0x50c783,a*4.79,2.017,-1.966,.052,.073,.066);
+}
+function engine(s,a){
+  const {tube,ring,oval,box,face}=s;
+  s.group(a*1.708,.764,.417,0,()=>{
+    box(steel,0,.495,-.176,.211,.34,.79,-.217);
+    tube(ink,[0,0,-1.333],[0,0,-.134],.198,.441,16);
+    tube(steel,[0,0,-1.031],[0,0,-.878],.329,.356,16);
+    tube(0x225873,[0,0,-.89],[0,0,-.449],.386,.524,18);
+    tube(mint,[0,0,-.453],[0,0,.528],.524,.532,20);
+    tube(citrus,[0,0,.37],[0,0,.403],.535,.537,20);
+    // Annular inlet with a recessed black back and cambered fan blades.
+    ring(0xd6e1e1,0,0,.553,.493,.055);
+    tube(0x142637,[0,0,.532],[0,0,.537],.459,.459,20);
+    for(let i=0;i<16;i++){
+      const t=i*pi/8;
+      const u=(a,r,z)=>[r*Math.cos(t+a),r*Math.sin(t+a),z];
+      face(steel,u(0,.091,.598),u(.096,.256,.584),u(.33,.268,.56),u(.296,.103,.556));
+      face(0x9db3bc,u(.096,.256,.584),u(.348,.441,.559),u(.532,.452,.553),u(.33,.268,.56));
+      face(0x475761,u(.33,.268,.56),u(.532,.452,.553),u(.348,.441,.559),u(.096,.256,.584));
+    }
+    oval(ink,0,0,.571,.113,.113,.151);
+    tube(ivory,[0,0,.714],[.049,.025,.702],.011,.013,5);
+  });
+}
+function gear(s,a){
+  const {tube}=s;
+  const x=a*.836;
+  tube(steel,[a*.664,1.082,-.301],[x,.206,-.557],.057);
+  tube(steel,[a*1.082,1.116,-.114],[x,.386,-.505],.041);
+  tube(steel,[x,.233,-.913],[x,.233,-.151],.064);
+  for(const z of [-.899,-.529,-.159]){
+    tube(ink,[x-.172,.179,z],[x+.172,.179,z],.179,.179,12);
+    tube(steel,[x-.177,.179,z],[x+.177,.179,z],.103,.103,10);
+  }
+}
 function jet(s){
-  const {oval,tube,face,box,ring,soft}=s;
-  const profile=[
-    [-5.04,1.813,.044,.068],[-4.728,1.796,.169,.162],[-4.082,1.731,.361,.341],
-    [-3.131,1.556,.613,.602],[-2.219,1.463,.747,.747],[2.866,1.463,.747,.747],
-    [3.493,1.463,.692,.703],[3.917,1.393,.588,.562],[4.359,1.301,.511,.404],
-    [4.864,1.24,.335,.281],[5.112,1.225,.164,.161],[5.18,1.225,.043,.043]
-  ];
-  const frames=profile.map(([z,h,w,d])=>Array.from({length:20},(_,i)=>{
-    const t=pi*i/10;
+  const {oval,tube,box,soft,face}=s;
+  const frames=sections.map(([z,h,w,d])=>Array.from({length:24},(_,i)=>{
+    const t=pi*i/12;
     return [w*Math.cos(t),h+d*Math.sin(t),z];
   }));
-  skin(s,frames,(row,i)=>i>=12&&i<18?blue:i===11||i===18?mint:row<2?ivory:cream);
-  // Windshield panes wrap the nose along the same fuselage stations.
-  // Offsetting the panes along the surface normal keeps them above the skin.
-  function glass(t,z){
-    const i=profile.findIndex(([v])=>v>=z),[x,h,w,d]=profile[i-1];
-    const [u,H,W,D]=profile[i],p=(z-x)/(u-x);
-    return [Math.sin(t)*(w+(W-w)*p+.027),h+(H-h)*p+Math.cos(t)*(d+(D-d)*p+.027),z];
-  }
+  skin(s,frames,(row,i)=>i>=14&&i<22?blue:i===13||i===22?mint:row<2?ivory:cream);
+  plate(s,mint,finProfile,[.116,0,0]);
   for(const a of [-1,1]){
-    for(const [start,end] of [[.036,.68],[.735,1.236]]){
-      const curve=(t,v)=>glass(a*t,v-t*t*.374);
-      for(let i=0;i<6;i++){
-        const u=start+i*(end-start)/6,v=u+(end-start)/6;
-        for(const [z,q] of [[3.715,3.932],[3.932,4.106],[4.106,4.363]]){
-          const row=[curve(u,z),curve(v,z),curve(v,q),curve(u,q)];
-          face(ink,...(a>0?row.reverse():row));
-        }
-      }
+    cockpit(s,a);
+    // Island colours sweep up to the tail. No operator name or insignia.
+    const mark=(y,z,d=.061)=>[a*d,y,z];
+    const ribbon=[mark(2.367,-4.973),mark(3.488,-4.036),mark(3.252,-3.862),mark(2.056,-4.938)];
+    face(blue,...(a>0?ribbon:ribbon.reverse()));
+    oval(citrus,a*.066,3.444,-4.557,.018,.24,.242);
+    for(let i=0;i<12;i++){
+      const z=-1.994+i*.379;
+      oval(steel,a*.748,1.626,z,.025,.127,.088);
+      oval(ink,a*.764,1.626,z,.021,.103,.073);
+      oval(0x6d9ba9,a*.779,1.658,z,.009,.037,.056);
     }
-    for(let i=0;i<10;i++){
-      const z=-1.892+i*.421;
-      oval(steel,a*.74,1.622,z,.022,.141,.105);
-      oval(ink,a*.758,1.622,z,.019,.112,.086);
+    for(const z of [-2.427,2.66]){
+      const u=z<0?.726:.762;
+      soft(mint,a*u,1.515,z,.378,.694,.029,.082,0,a*half);
+      soft(cream,a*(u+.016),1.516,z,.316,.624,.023,.075,0,a*half);
+      oval(ink,a*(u+.035),1.642,z,.017,.087,.065);
+      box(citrus,a*(u+.038),1.42,z,.019,.034,.17);
     }
-    soft(mint,a*.747,1.514,2.602,.429,.692,.019,.073,0,a*half);
-    soft(cream,a*.762,1.514,2.602,.349,.627,.019,.064,0,a*half);
-    oval(ink,a*.78,1.643,2.604,.019,.097,.071);
-    box(citrus,a*.766,1.418,2.596,.028,.032,.172);
-    // Swept wings. Leading edges are round and the root has more chord.
-    const wing=[[a*.53,1.257,-.996],[a*4.795,1.552,-2.218],
-      [a*4.795,1.558,-1.604],[a*.539,1.292,1.307]];
-    plate(s,ivory,a>0?wing.reverse():wing,[0,.09,0]);
-    tube(0xbac7c4,[a*.57,1.348,1.299],[a*4.773,1.594,-1.606],.066,.033);
-    tube(steel,[a*.944,1.381,-.767],[a*4.595,1.632,-1.985],.016);
-    tube(mint,[a*4.741,1.544,-1.833],[a*4.889,2.176,-2.069],.158,.071,7);
-    oval(a>0?0xdb6744:0x45b688,a*4.856,1.966,-1.961,.066,.083,.056);
-    const tail=[[a*.098,1.773,-4.918],[a*1.911,1.91,-5.021],
-      [a*1.911,1.916,-4.594],[a*.244,1.776,-3.484]];
-    plate(s,cream,a>0?tail.reverse():tail,[0,.078,0]);
-    s.group(a*1.695,.792,.709,0,()=>{
-      // Pylon, tapered cowling, lip, spinner and recessed fan vanes.
-      box(steel,0,.481,-.034,.19,.364,.761,-.253);
-      tube(steel,[0,0,-.952],[0,0,-.119],.228,.413,14);
-      tube(mint,[0,0,-.477],[0,0,.558],.435,.487,18);
-      tube(ink,[0,0,.56],[0,0,.571],.435,.435,18);
-      ring(0xd4dcd8,0,0,.574,.452,.049);
-      for(let i=0;i<12;i++){
-        const t=pi*i/6;
-        box(steel,.231*Math.cos(t),.231*Math.sin(t),.596,.309,.04,.027,0,0,t+.21);
-      }
-      oval(ivory,0,0,.602,.105,.105,.132);
-    });
-    tube(steel,[a*.727,1.04,-.176],[a*.811,.277,-.309],.042);
-    tube(steel,[a*1.09,.969,-.153],[a*.811,.34,-.309],.034);
-    tube(0x242c37,[a*.666,.241,-.31],[a*.942,.241,-.31],.241,.241,12);
-    tube(steel,[a*.941,.241,-.31],[a*.965,.241,-.31],.152);
+    sweptWing(s,a);
+    const tail=[[a*.098,1.763,-4.824],[a*1.942,1.998,-5.121],
+      [a*1.958,2.017,-4.679],[a*.24,1.799,-3.427]];
+    plate(s,ivory,a>0?tail.reverse():tail,[0,.077,0]);
+    engine(s,a);gear(s,a);
   }
   tube(steel,[0,1.027,3.468],[0,.21,3.6],.047);
   tube(0x232632,[-.096,.185,3.595],[.096,.185,3.595],.185,.185,12);
-  plate(s,mint,[[-.065,1.809,-4.799],[-.065,3.86,-5.088],[-.065,3.872,-4.411],[-.065,1.866,-2.707]],[.13,0,0]);
-  for(const a of [-1,1]){
-    oval(cream,a*.071,3.129,-4.482,.015,.301,.303);
-    oval(citrus,a*.083,3.136,-4.471,.016,.205,.205);
-  }
+  tube(steel,[-.104,.185,3.595],[.104,.185,3.595],.102,.102,10);
 }
 
 export function displayAircraft(){
@@ -120,34 +181,89 @@ function seats(s,row){
       box(steel,x,.569,z-.085,.055,.267,.089);
       soft(ink,x,.726,z-.018,.068,.083,.538,.03);
     }
-    const u=a*2.159;
-    soft(ivory,u,1.482,z,.643,.936,.073,.29,0,-a*half);
-    soft(0x506573,u-a*.042,1.48,z,.551,.789,.048,.228,0,-a*half);
-    soft(0x95c8d3,u-a*.074,1.48,z,.468,.704,.032,.192,0,-a*half);
+  }
+}
+
+// Loft both skins around each real opening. Index and position follow the
+// existing row data. A passenger sees the other parts of the airfield
+// through a transparent pane all the way to the outside.
+function windows(s,a){
+  const arc=(t,z,r)=>sectionArc(a>0?t:pi-t,z,r);
+  const face=(c,...p)=>s.face(c,...(a>0?p:p.reverse()));
+  const cuts=[-2.705,...sectionRows.slice(1).map((z,i)=>(z+sectionRows[i])/2),2.705];
+  const angle=.132,half=.258;
+  for(const [i,z] of sectionRows.entries()){
+    const edge=(j)=>{
+      const t=j*pi/8,c=Math.cos(t),v=Math.sin(t),m=Math.max(Math.abs(c),Math.abs(v));
+      const u=angle+half*c/m,w=z+(v<0?z-cuts[i]:cuts[i+1]-z)*v/m;
+      const p=(h,d,r)=>arc(angle+c*h,z+v*d,r);
+      return [arc(u,w),p(.215,.328,1),p(.176,.267,1.006),p(.157,.239,.982),
+        p(.189,.282,.934),p(.221,.339,.936),arc(u,w,.936)];
+    };
+    const colors=[cream,0x91acae,blue,0x83a1a8,ivory,cream];
+    for(let j=0;j<16;j++){
+      const l=edge(j),r=edge(j+1);
+      for(let k=0;k<colors.length;k++)face(colors[k],l[k],r[k],r[k+1],l[k+1]);
+      s.glassFace(0x5fb5d1,l[3],r[3],arc(angle,z,.982));
+    }
+  }
+}
+function cabinShell(s){
+  const arc=sectionArc;
+  const band=(a,b,color)=>{
+    s.face(color,arc(a,-2.705),arc(b,-2.705),arc(b,2.705),arc(a,2.705));
+    s.face(cream,arc(a,2.705,.936),arc(b,2.705,.936),arc(b,-2.705,.936),arc(a,-2.705,.936));
+  };
+  const angles=[-.612,-.43,-.232,-.151,-.126,...Array.from({length:15},(_,j)=>.39+j*(pi-.78)/14),
+    pi+.126,pi+.151,pi+.232,pi+.43,pi+.612];
+  for(let i=1;i<angles.length;i++){
+    const a=angles[i-1],b=angles[i];
+    if(i===5||i===20)continue;
+    band(a,b,i===3||i===22?citrus:i<5||i>20?mint:ivory);
+  }
+  for(const d of [-1,1]){
+    windows(s,d);
+    s.box(blue,d*1.97,.074,0,.161,.15,5.42);
+    s.box(0x6bb6bc,d*.708,3.165,0,.139,.068,5.398);
+    s.box(0xffd692,d*.817,3.111,0,.063,.036,5.36);
+    for(const z of sectionRows){
+      // Small paired reading lights and stowage latches stay clear of the aisle.
+      for(let i=0;i<2;i++){
+        const x=d*(1.061+i*.52);
+        s.tube(ink,[x,2.013,z-.234],[x,2.057,z-.234],.109,.119,10);
+        s.tube(0xffeab5,[x,2.005,z-.234],[x,2.014,z-.234],.078,.078,10);
+      }
+      s.box(0x829eaa,d*.87,2.949,z,.051,.031,1.338);
+    }
+  }
+  // Cut ends expose shell thickness. The border follows the same arc
+  // subdivisions as the side panels, including the window seam.
+  const delta=.258*Math.tan(pi/8);
+  const edge=[...angles.slice(0,5),.132-delta,.132,.132+delta];
+  const keys=[...edge,...angles.slice(5,20),...edge.slice().reverse().map(t=>pi-t)];
+  for(const z of [-2.705,2.705]){
+    for(let i=1;i<keys.length;i++){
+      const a=keys[i-1],b=keys[i],u=arc(a,z),v=arc(b,z),w=arc(b,z,.936),q=arc(a,z,.936);
+      if(z>0)s.face(blue,u,v,w,q);else s.face(blue,q,w,v,u);
+      s.tube(0x73a7ac,u,v,.025,.025,5);
+    }
   }
 }
 
 export function cabin(s){
-  const {group,box,soft,face,tube,sign,part}=s;
+  const {group,box,soft,sign,part}=s;
   group(...section.mount(),()=>{
     // The two cut ends reveal the shell, lining, floor and overhead bins.
-    const arc=(i,z,r=1)=>[r*2.409*Math.cos(i),1.261+r*2.218*Math.sin(i),z];
-    const step=(Math.PI+1.173)/20;
-    for(let i=0;i<20;i++){
-      const a=i*step-.586,b=a+step;
-      face(i<4||i>=16?mint:ivory,arc(a,-2.705),arc(b,-2.705),arc(b,2.705),arc(a,2.705));
-      face(cream,arc(a,2.705,.936),arc(b,2.705,.936),arc(b,-2.705,.936),arc(a,-2.705,.936));
-      for(const z of [-2.704,2.704]){
-        const u=arc(a,z),v=arc(b,z),w=arc(b,z,.936),q=arc(a,z,.936);
-        if(z>0)face(blue,u,v,w,q);else face(blue,q,w,v,u);
-        tube(0x73a7ac,u,v,.027,.027,6);
-      }
-    }
+    cabinShell(s);
     box(0x526b70,0,-.026,0,4.356,.052,5.476);
     for(const a of [-1,1]){
       box(0xe7c579,a*.528,.009,0,.033,.015,5.432);
       box(0xffedb8,a*.544,3.199,0,.069,.099,5.315);
-      box(0xd6dedb,a*1.449,2.565,0,1.009,.802,5.154);
+      // The back tapers into the curved liner instead of poking through
+      // the outside of the fuselage above the windows.
+      const bin=[[.934,2.16],[1.967,2.16],[1.686,2.59],[1.269,2.94],[.934,2.94]]
+        .map(([x,y])=>[a*x,y,-2.577]);
+      plate(s,0xd6dedb,a>0?bin:bin.reverse(),[0,0,5.154]);
       box(ink,a*1.368,2.121,0,.892,.113,5.131);
       box(0xfde5bc,a*1.366,2.055,0,.538,.022,5.035);
       for(const [index,z] of sectionRows.entries()){
