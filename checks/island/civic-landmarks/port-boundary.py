@@ -88,15 +88,19 @@ def check(v):
         motion(v,name,move)
 
     capture('start')
-    steer('to-fold',edge['foot']-.69,board)
+    # Stay outside the former 96.12 hall edge and away from the old low
+    # deck at z >= 59.3. A coarse tap along the centre line could land
+    # under the old shelter and pass even if the new canopy were unguarded.
+    steer('to-fold',edge['foot']-.41,board-1.44)
     canopy=capture('fold')
-    assert edge['foot']-1<canopy['x']<edge['foot'] and not canopy['flying']
+    assert 96.12<canopy['x']<edge['foot'] and canopy['z']<59.3 and not canopy['flying']
     assert p.locator('#city-flight-toggle').is_hidden()
     p.locator('#world').focus()
     p.keyboard.press('Space')
     p.keyboard.press('Space')
     settle(p)
     assert pose(p)==canopy
+    steer('before-ramp',edge['foot']-.50,board)
     steer('up-ramp',edge['deck'],board)
     capture('ramp')
     steer('beside-ferry',111.545,board)
