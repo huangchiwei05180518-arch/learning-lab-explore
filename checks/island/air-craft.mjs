@@ -80,6 +80,11 @@ for(const a of [-1,1]){
     const p=root.worldToLocal(q);
     assert.ok(p.y>=y-.051&&p.y<y+.048,'wing height '+[i,p.y,y]);
     assert.ok(Math.abs(x)<=width/2&&Math.abs(z)<=length/2);
+    // Before the camera has fully risen, takeoff beside a tip still
+    // needs the roof guard. Checking the fuselage centre misses this.
+    const tip=axis(x,y,z);
+    assert.ok(airfield.roofAt(...airfield.world(tip.x,tip.z))>tip.y,
+      'unprotected wing station '+[a,i,tip.x,tip.z]);
     if(i===sweep.length-1)spans.push(p.y);
   }
   for(let i=0;i<24;i++){
