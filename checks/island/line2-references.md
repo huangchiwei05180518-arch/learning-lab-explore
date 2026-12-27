@@ -448,3 +448,11 @@
 從各館出入口走到兩處不同街景，保留抵達原圖，另以去字畫面判讀。實驗樓的構架與同心偵測器、博物館的柱列、美術館的斜管、學校的通風層、圖書館的弧形門廊，對照索引第 17 至 21 列。320、390、1280 各五條路線，無字畫面固定類別首選 1/30，前兩名 1/30。這組是後續改善的基準。學校與圖書館常被讀成車站，美術館常被讀成遊戲場。
 
 在專案根目錄執行 `DISTANCE_SET=plaza bash checks/island/line2/run.sh views before street-study 320 390 1280`。每個觀察點的水平距離、視角和已載入模型保存在各寬度的 `walk.json`。同一輪沿途會共用已載入資源。
+
+## 45c　從人行道的兩個遠處回看接駁站
+
+對照[庫里奇巴管狀站](https://www.urbs.curitiba.pr.gov.br/portal/estacao-tubo-da-rodoferroviaria-sera-reativada-a-partir-de-amanha-sabado-28-11/)的弧頂與端框、[克倫巴赫木構站亭](https://www.ensamble.info/bus-stop)的疊木屋頂和[紐約市街道候車亭](https://www.nyc.gov/html/dot/html/infrastructure/streetfurniture.shtml#busshelter)的透明懸臂棚。保留各站不同的屋頂與既有站名。
+
+用 `DISTANCE_SET=shelters bash checks/island/line2/run.sh views before street-study 320 390 1280` 走六個遠觀位置。三寬及另一次去字實走共 36 處，全部進入街景簡化模型。`node checks/island/curb-angles.mjs 路線根目錄` 讀取 before 和 blind 下的各寬 walk.json，從實際眼高對站亭公車圖記的六處細節量測。432 條射線顯示 18 個觀察點能看到完整圖記。其餘 18 個點全在車站前和商圈的短邊方向。
+
+另以不同距離的 18 張無字遠景測試，模型首選 2/18，前兩名 6/18。實驗只檢查站亭辨識，沒有更動路線和班次。
