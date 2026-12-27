@@ -5,6 +5,7 @@ import {marketSilhouette,clinicSilhouette} from './garden-forms.js';
 import {gymProfile} from './arena-forms.js';
 import {schoolProfile,libraryProfile} from './campus-forms.js';
 import {skyDeck,spaceCentre} from './sites.js';
+import {transferProfile} from './transfer-bay.js';
 import {deckProfile} from './sky-housing.js';
 import {doors} from '../places.js?v=island-streets-1';
 import {fireSilhouette,civicSilhouette,mallSilhouette} from './street-forms.js';
@@ -125,16 +126,12 @@ function skyProfile(b){
   b.box(0x20545c,-2.328,3.038,-2.684,3.84,.245,1.584,0,.69);
   for(const d of [-1,1])b.box(0x224f56,-2.328+d*1.39,1.531,-2.684-d*.89,.165,3.036,.165);
 }
-function launchProfile({box,rod,ball}){
-  const [w,e,n,s]=spaceCentre.hall,[x,z]=spaceCentre.pad,[u,v]=spaceCentre.mast;
+function launchProfile(b){
+  const {box,rod,ball}=b;
+  const [x,z]=spaceCentre.pad,[u,v]=spaceCentre.mast;
   const dark=0x164253,porcelain=0xececdf,orange=0xe65b26;
   box(0xc2c7be,.089,.022,0,20.78,.11,11.442);
-  for(const side of [-1,1]){
-    box(0x43808c,(w+e)/2,1.833,side*3.25,e-w,3.59,3.41);
-    box(porcelain,(w+e)/2,3.636,side*2.701,e-w+2,.295,5.723,side*.192);
-  }
-  box(dark,w-.461,3.175,0,.737,.814,9.541);
-  box(orange,w-.866,3.62,0,.062,.165,9.534);
+  transferProfile(b,spaceCentre);
   box(orange,u,7.35,v,1.53,14.71,1.58);
   box(porcelain,u,12.42,(v+z)/2,1.4,1.87,z-v);
   for(let i=1;i<=6;i++)box(dark,u,2.26*i,v,1.811,.207,1.77);
