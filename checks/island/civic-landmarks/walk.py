@@ -1,5 +1,6 @@
 """Exercise existing UI routes. --tree can point to an untouched comparison worktree."""
 import argparse
+from math import hypot
 import json
 import shutil
 import sys
@@ -12,9 +13,13 @@ parser.add_argument('--width', nargs='+', type=int, default=[1280, 320, 390])
 parser.add_argument('--areas', nargs='+', default=['clinic', 'school', 'library', 'air', 'port'])
 parser.add_argument('--chain', action='store_true')
 parser.add_argument('--software', action='store_true')
-parser.add_argument('--extra-clinic-stops', type=int, choices=(0,1,2), default=0,
-                    help='Extra observation stops in a separate, expanded hospital build')
+parser.add_argument('--extra-clinic-stops', type=int, choices=(0,1,2,9,10,11),
+                    help='Number beyond the first 13. Defaults to 9 with the garden, 0 for the original tree.')
 args = parser.parse_args()
+if args.extra_clinic_stops is None:
+    args.extra_clinic_stops = 9 if (args.tree/'city/architecture/health-plan.js').is_file() else 0
+if args.chain and args.areas != ['clinic','school','library','air','port']:
+    parser.error('--chain exercises the original five routes in order')
 sys.path.insert(0, str(args.tree.resolve() / 'checks/island'))
 
 from browser import (TOURS, STREETS, GUIDE, USE, act, exercise, pose, settle, server,
@@ -24,6 +29,7 @@ from crossings import transitions
 from moving_camera import motion as trace_motion
 from visit_receipt import Visit
 from window_route import next_stop, enter
+from footpath import connect
 
 TOUR = {zone: TOURS[place][1:] for zone, place in STREETS.items() if place in TOURS}
 for i, zone in enumerate(['school', 'library'], 1):
@@ -117,7 +123,7 @@ def use(v, tag, key):
     assert pose(p) == start, (tag, start, pose(p))
     snapshot(v,tag+'-used',key)
 
-def tour(v, area):
+def tour(v, area, on_foot=False):
     p = v.page
     count, keys = TOUR[area]
     if area=='clinic':
@@ -140,7 +146,13 @@ def tour(v, area):
             key = keys[n]
             assert state['control'] == key, (tag, key, state)
             use(v,tag,key)
-    assert state['pose'] == initial['pose'], (initial,state)
+    if on_foot:
+        # The last tap at a door is quantised. Do not snap the avatar to the
+        # map pin. Compare the exact, original final stop in the receipt.
+        a,b=initial['pose'],state['pose']
+        assert hypot(a['x']-b['x'],a['z']-b['z'])<.30 and not a['elevation']
+    else:
+        assert state['pose'] == initial['pose'], (initial,state)
     assert state['next'] == initial['next']
     assert p.locator(f'#city-map-content [data-place-id="{STREETS[area]}"]').first.get_attribute('data-visited')
     activities(v,area+'-activities')
@@ -153,13 +165,36 @@ def visit(v, areas):
     p.locator('#scene-fullscreen[aria-pressed=true]').wait_for()
     p.evaluate('islandMotion.watch()')
     last = None
+    if args.chain:
+        p.evaluate('''()=>{
+          performance.setResourceTimingBufferSize(2000);
+          window.mapStops=[];
+          document.addEventListener('click',e=>{
+            const pin=e.target.closest('#city-map-content [data-place-id]');
+            if(pin)mapStops.push(pin.dataset.placeId);
+          },true);
+        }''')
     for area in areas:
-        if last == 'school' and area == 'library':
-            motion(v,'footpath',lambda: walk(p,1))
-        else:
+        if last is None:
             arrival(p,area)
-        tour(v,area)
+        elif (last,area)==('school','library'):
+            motion(v,'school-to-library',lambda: walk(p,1))
+        else:
+            motion(v,last+'-to-'+area,lambda: connect(v,last,area))
+        tour(v,area,last is not None)
         last = area
+    if args.chain:
+        # Return via the same public streets in this page, without selecting
+        # another map destination, resetting the visit or restoring a pose.
+        for area in reversed(areas[:-1]):
+            tag=last+'-to-'+area
+            motion(v,tag,lambda: connect(v,last,area))
+            goal=snapshot(v,tag+'-gate')
+            assert goal['near']==[area] and not goal['pose']['elevation']
+            v.weight(tag+'-return')
+            last=area
+        v.data['mapStops']=p.evaluate('mapStops')
+        assert v.data['mapStops']==[STREETS[areas[0]]]
     home(p)
     assert not snapshot(v,'home')['near']
     v.weight('return')

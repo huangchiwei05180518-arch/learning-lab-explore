@@ -1,0 +1,1710 @@
+{
+ "limit": 25165824,
+ "branch": {
+  "street-assets": "OK",
+  "routes": "OK",
+  "ownership": "OK",
+  "campus": "OK",
+  "campus-fronts": "OK",
+  "campus-bays": "OK",
+  "air-garden": "OK",
+  "gardens": "OK",
+  "door-approach": "OK",
+  "door-sweep": "OK",
+  "window-rays": "OK",
+  "sign-faces": "OK",
+  "sign-clearance": "OK",
+  "spatial": "OK",
+  "placement": "OK",
+  "journey": "OK",
+  "learning-lights": "OK",
+  "map-path": "OK",
+  "cycle": "OK",
+  "navigation": "OK",
+  "itinerary": "OK",
+  "fronts": "OK",
+  "landmark-sight": "OK"
+ },
+ "source": {
+  "main": {
+   "snapshot": "6bdff40c6dc5cefe49a6f88082a3a0336d4c7b3a",
+   "patch": "line3-source-on-6bdff40.patch",
+   "patchSha256": "df76d5bef8b53160cf9a421d3feb9a5e00c7565dcf2e7ff2c4e685325b0f8af4",
+   "regenerated": {
+    "city/architecture/blocks.min.js": "07f137a4c2870c9a178b4b73e85208b806a97e7810adadedb34a46482c53f31c",
+    "city/architecture/sites.min.js": "6ddf2f88b8aa3033a639db39ae3528e942de743d00ead4ce74999fcd9402e877",
+    "city/walk.min.js": "482451e8a3eca1737ae0dffb40b59858fef4e068518fdcd4fc59602f9507c0ed"
+   },
+   "verifiedChangedFiles": 31,
+   "unchangedFiles": 1665,
+   "rebuildEqual": true,
+   "checks": {
+    "street-assets": "OK",
+    "routes": "OK",
+    "ownership": "OK",
+    "campus": "OK",
+    "campus-fronts": "OK",
+    "campus-bays": "OK",
+    "air-garden": "OK",
+    "gardens": "OK",
+    "door-approach": "OK",
+    "door-sweep": "FAIL",
+    "window-rays": "OK",
+    "sign-faces": "OK",
+    "sign-clearance": "OK",
+    "spatial": "OK",
+    "placement": "OK",
+    "journey": "OK",
+    "learning-lights": "OK",
+    "map-path": "OK",
+    "cycle": "OK",
+    "navigation": "OK",
+    "itinerary": "OK",
+    "fronts": "FAIL",
+    "landmark-sight": "OK"
+   },
+   "upstreamAlsoFailed": [
+    "door-sweep",
+    "fronts"
+   ],
+   "reproduction": {
+    "fronts": "AssertionError [ERR_ASSERTION]: atrium ceiling blocks the glazed well",
+    "openWell": 2,
+    "door-sweep": "AssertionError [ERR_ASSERTION]: cinema 7 下樓回商場 eye close to solid {\"d\":0.16769774671973775,\"point\":[-4,2.319,33.853],\"wall\":[-4.266,2.442,33.74,-3.168,2.453,33.74],\"part\":[\"shell\"]}"
+   },
+   "common": [
+    "checks/island/ownership.mjs",
+    "city/architecture/blocks.js",
+    "city/architecture/sites.js",
+    "city/walk.js",
+    "knowledge-city.html"
+   ],
+   "importMap": [
+    "./city/hospital-lobby.js?v=city-hospital-lobby-1",
+    "./city/architecture/clinic.js",
+    "./city/architecture/blocks.js",
+    "./city/architecture/sites.js",
+    "./city/walk.js?v=island-streets-1"
+   ],
+   "walk": {
+    "width": 320,
+    "gzipBytes": {
+     "plaza": 788513,
+     "clinic-street": 11128,
+     "clinic-inside": 8033,
+     "clinic-activities": 2019208,
+     "school-street": 22414,
+     "school-inside": 2213,
+     "school-activities": 0,
+     "library-street": 7471,
+     "library-inside": 2929,
+     "library-activities": 1632,
+     "air-street": 74690,
+     "air-inside": 9230,
+     "air-activities": 0,
+     "port-street": 30953,
+     "port-inside": 0,
+     "port-activities": 0,
+     "port-to-air-return": 7385,
+     "air-to-library-return": 0,
+     "library-to-school-return": 0,
+     "school-to-clinic-return": 0,
+     "return": 0
+    },
+    "mapStops": [
+     "hospital"
+    ],
+    "peak": 23312300,
+    "maxAdmission": 24551438,
+    "retainedDistricts": [
+     {
+      "event": 223,
+      "id": "air/inside",
+      "background": [
+       "camp-visitor/far"
+      ],
+      "retained": 68336,
+      "doubleCountBound": 23380636
+     },
+     {
+      "event": 246,
+      "id": "air/inside",
+      "background": [
+       "camp-visitor/far"
+      ],
+      "retained": 68336,
+      "doubleCountBound": 23377740
+     }
+    ],
+    "events": 518,
+    "frames": 4325,
+    "canvasSamples": 1144,
+    "minMean": 95.94,
+    "largestStep": 0.5008,
+    "largestTurn": 0.4677,
+    "smoothnessWarnings": [],
+    "streets": {
+     "clinic-to-school": {
+      "distance": 25.0123,
+      "doorError": 0.03599,
+      "yawError": 0.0108,
+      "samples": 93,
+      "images": 29,
+      "gate": [
+       -7.61961,
+       16.78401,
+       0,
+       -3.15239,
+       0.34
+      ]
+     },
+     "school-to-library": {
+      "distance": 19.7256,
+      "doorError": 0.0,
+      "yawError": 0.0,
+      "samples": 75,
+      "images": 25,
+      "gate": [
+       4.32,
+       13.19,
+       0,
+       3.14159,
+       0.173
+      ]
+     },
+     "library-to-air": {
+      "distance": 85.2953,
+      "doorError": 0.22659,
+      "yawError": 0.0,
+      "samples": 393,
+      "images": 105,
+      "gate": [
+       -30.98963,
+       55.75035,
+       0,
+       2.901,
+       0.173
+      ]
+     },
+     "air-to-port": {
+      "distance": 156.9946,
+      "doorError": 0.2346,
+      "yawError": 0.0,
+      "samples": 682,
+      "images": 173,
+      "gate": [
+       94.2076,
+       60.30048,
+       0,
+       4.79219,
+       0.207
+      ]
+     },
+     "port-to-air": {
+      "distance": 156.0195,
+      "doorError": 0.07604,
+      "yawError": 0.0,
+      "samples": 620,
+      "images": 163,
+      "gate": [
+       -31.00144,
+       55.44798,
+       0,
+       2.901,
+       -0.058
+      ],
+      "returnFiles": [
+       [
+        "power-studio.js",
+        1553
+       ],
+       [
+        "gallery-shell.js",
+        2993
+       ],
+       [
+        "power-models.js",
+        2839
+       ]
+      ]
+     },
+     "air-to-library": {
+      "distance": 85.0001,
+      "doorError": 0.00634,
+      "yawError": 0.0,
+      "samples": 422,
+      "images": 107,
+      "gate": [
+       4.3137,
+       13.18927,
+       0,
+       -3.14159,
+       -0.058
+      ],
+      "returnFiles": []
+     },
+     "library-to-school": {
+      "distance": 20.2133,
+      "doorError": 0.21763,
+      "yawError": 0.0,
+      "samples": 154,
+      "images": 37,
+      "gate": [
+       -7.61225,
+       16.60251,
+       0,
+       -3.14159,
+       -0.058
+      ],
+      "returnFiles": []
+     },
+     "school-to-clinic": {
+      "distance": 24.2705,
+      "doorError": 0.00609,
+      "yawError": 0.0,
+      "samples": 158,
+      "images": 40,
+      "gate": [
+       -25.00026,
+       12.74509,
+       0,
+       -6.28319,
+       -0.058
+      ],
+      "returnFiles": []
+     }
+    },
+    "poseDifferences": {},
+    "originalStops": 55
+   }
+  },
+  "main2": {
+   "snapshot": "274c22d8af61955eca5a2d3bc3cc79357cb8c97a",
+   "patch": "line3-source-on-274c22d.patch",
+   "patchSha256": "79651ce9a418c443d758f60c2d6b015ae398e65667f03d3455523d007d8cb81e",
+   "regenerated": {
+    "city/architecture/blocks.min.js": "7fc93de42cd77848f5e6ba22b15d40cdd7c9a2d1fae3cc8eca1bdd6c417b834b",
+    "city/architecture/sites.min.js": "70db8fa3f5777452ae76db557f43da256993294c3572bf38d360bda3d0a966ab",
+    "city/walk.min.js": "482451e8a3eca1737ae0dffb40b59858fef4e068518fdcd4fc59602f9507c0ed"
+   },
+   "verifiedChangedFiles": 31,
+   "unchangedFiles": 1678,
+   "rebuildEqual": true,
+   "checks": {
+    "street-assets": "OK",
+    "routes": "OK",
+    "ownership": "OK",
+    "campus": "OK",
+    "campus-fronts": "OK",
+    "campus-bays": "OK",
+    "air-garden": "OK",
+    "gardens": "OK",
+    "door-approach": "OK",
+    "door-sweep": "FAIL",
+    "window-rays": "OK",
+    "sign-faces": "OK",
+    "sign-clearance": "OK",
+    "spatial": "OK",
+    "placement": "OK",
+    "journey": "OK",
+    "learning-lights": "OK",
+    "map-path": "OK",
+    "cycle": "OK",
+    "navigation": "OK",
+    "itinerary": "OK",
+    "fronts": "OK",
+    "landmark-sight": "OK"
+   },
+   "upstreamAlsoFailed": [
+    "door-sweep"
+   ],
+   "reproduction": {
+    "openWell": 3,
+    "door-sweep": "AssertionError [ERR_ASSERTION]: cinema 7 下樓回商場 eye close to solid {\"d\":0.16769774671973775,\"point\":[-4,2.319,33.853],\"wall\":[-4.266,2.442,33.74,-3.168,2.453,33.74],\"part\":[\"shell\"]}"
+   },
+   "common": [
+    "checks/island/ownership.mjs",
+    "city/architecture/blocks.js",
+    "city/architecture/sites.js",
+    "city/walk.js",
+    "knowledge-city.html"
+   ],
+   "importMap": [
+    "./city/hospital-lobby.js?v=city-hospital-lobby-1",
+    "./city/architecture/clinic.js",
+    "./city/architecture/blocks.js",
+    "./city/architecture/sites.js",
+    "./city/walk.js?v=island-streets-1"
+   ],
+   "live": {
+    "url": "https://huangchiwei05180518-arch.github.io/learning-lab-explore/knowledge-city.html",
+    "entry": "274c22d8af61955eca5a2d3bc3cc79357cb8c97a",
+    "source": "45219e0323f92b5b8a4d19a2a49b8a274d1b3c53",
+    "accessed": "2026-12-26T20:54:26.472514+00:00"
+   },
+   "walk": {
+    "width": 320,
+    "gzipBytes": {
+     "plaza": 797694,
+     "clinic-street": 11128,
+     "clinic-inside": 8033,
+     "clinic-activities": 2019208,
+     "school-street": 22414,
+     "school-inside": 2213,
+     "school-activities": 0,
+     "library-street": 7471,
+     "library-inside": 2929,
+     "library-activities": 1632,
+     "library-to-air-junction": 22418,
+     "air-street": 69612,
+     "air-inside": 9230,
+     "air-activities": 0,
+     "port-street": 35486,
+     "port-inside": 0,
+     "port-activities": 0,
+     "port-to-air-return": 0,
+     "air-to-library-return": 0,
+     "library-to-school-return": 0,
+     "school-to-clinic-return": 0,
+     "return": 0
+    },
+    "mapStops": [
+     "hospital"
+    ],
+    "peak": 23425508,
+    "maxAdmission": 24661630,
+    "retainedDistricts": [
+     {
+      "event": 242,
+      "id": "air/inside",
+      "background": [
+       "camp-visitor/far"
+      ],
+      "retained": 68336,
+      "doubleCountBound": 23492064
+     },
+     {
+      "event": 265,
+      "id": "air/inside",
+      "background": [
+       "camp-visitor/far"
+      ],
+      "retained": 68336,
+      "doubleCountBound": 23493196
+     }
+    ],
+    "events": 627,
+    "frames": 4262,
+    "canvasSamples": 1138,
+    "minMean": 93.28,
+    "largestStep": 0.5008,
+    "largestTurn": 0.4677,
+    "smoothnessWarnings": [],
+    "streets": {
+     "clinic-to-school": {
+      "distance": 25.5317,
+      "doorError": 0.21224,
+      "yawError": 0.0,
+      "samples": 134,
+      "images": 36,
+      "gate": [
+       -7.61438,
+       16.60783,
+       0,
+       -3.14159,
+       0.34
+      ]
+     },
+     "school-to-library": {
+      "distance": 19.6649,
+      "doorError": 0.0,
+      "yawError": 0.0,
+      "samples": 82,
+      "images": 25,
+      "gate": [
+       4.32,
+       13.19,
+       0,
+       3.14159,
+       0.173
+      ]
+     },
+     "library-to-air": {
+      "distance": 84.552,
+      "doorError": 0.20602,
+      "yawError": 0.0,
+      "samples": 391,
+      "images": 103,
+      "gate": [
+       -31.00308,
+       55.318,
+       0,
+       2.901,
+       0.173
+      ]
+     },
+     "air-to-port": {
+      "distance": 155.8869,
+      "doorError": 0.23805,
+      "yawError": 0.0,
+      "samples": 606,
+      "images": 170,
+      "gate": [
+       93.73495,
+       60.29972,
+       0,
+       -1.491,
+       0.207
+      ]
+     },
+     "port-to-air": {
+      "distance": 156.6661,
+      "doorError": 0.06065,
+      "yawError": 0.0,
+      "samples": 618,
+      "images": 172,
+      "gate": [
+       -30.99749,
+       55.4634,
+       0,
+       2.901,
+       -0.058
+      ],
+      "returnFiles": []
+     },
+     "air-to-library": {
+      "distance": 84.9997,
+      "doorError": 0.06739,
+      "yawError": 0.0,
+      "samples": 415,
+      "images": 105,
+      "gate": [
+       4.38708,
+       13.19642,
+       0,
+       -3.14159,
+       -0.058
+      ],
+      "returnFiles": []
+     },
+     "library-to-school": {
+      "distance": 19.6435,
+      "doorError": 0.12991,
+      "yawError": 0.0,
+      "samples": 132,
+      "images": 27,
+      "gate": [
+       -7.61359,
+       16.69025,
+       0,
+       -3.14159,
+       -0.058
+      ],
+      "returnFiles": []
+     },
+     "school-to-clinic": {
+      "distance": 24.171,
+      "doorError": 0.06117,
+      "yawError": 0.0,
+      "samples": 177,
+      "images": 40,
+      "gate": [
+       -24.99538,
+       12.678,
+       0,
+       -6.28319,
+       -0.058
+      ],
+      "returnFiles": []
+     }
+    },
+    "poseDifferences": {},
+    "originalStops": 55,
+    "combinedToAirport": 101260
+   }
+  },
+  "main3": {
+   "snapshot": "07efd3975a1a400d6b2258936549194af0f8d776",
+   "patch": "line3-source-on-07efd39.patch",
+   "patchSha256": "79651ce9a418c443d758f60c2d6b015ae398e65667f03d3455523d007d8cb81e",
+   "regenerated": {
+    "city/architecture/blocks.min.js": "7fc93de42cd77848f5e6ba22b15d40cdd7c9a2d1fae3cc8eca1bdd6c417b834b",
+    "city/architecture/sites.min.js": "70db8fa3f5777452ae76db557f43da256993294c3572bf38d360bda3d0a966ab",
+    "city/walk.min.js": "482451e8a3eca1737ae0dffb40b59858fef4e068518fdcd4fc59602f9507c0ed"
+   },
+   "verifiedChangedFiles": 31,
+   "unchangedFiles": 1679,
+   "rebuildEqual": true,
+   "checks": {
+    "street-assets": "OK",
+    "routes": "OK",
+    "ownership": "OK",
+    "campus": "OK",
+    "campus-fronts": "OK",
+    "campus-bays": "OK",
+    "air-garden": "OK",
+    "gardens": "OK",
+    "door-approach": "OK",
+    "door-sweep": "FAIL",
+    "window-rays": "OK",
+    "sign-faces": "OK",
+    "sign-clearance": "OK",
+    "spatial": "OK",
+    "placement": "OK",
+    "journey": "OK",
+    "learning-lights": "OK",
+    "map-path": "OK",
+    "cycle": "OK",
+    "navigation": "OK",
+    "itinerary": "OK",
+    "fronts": "OK",
+    "landmark-sight": "OK"
+   },
+   "upstreamAlsoFailed": [
+    "door-sweep"
+   ],
+   "reproduction": {
+    "openWell": 3,
+    "door-sweep": "AssertionError [ERR_ASSERTION]: cinema 7 下樓回商場 eye close to solid {\"d\":0.16769774671973775,\"point\":[-4,2.319,33.853],\"wall\":[-4.266,2.442,33.74,-3.168,2.453,33.74],\"part\":[\"shell\"]}"
+   },
+   "common": [
+    "checks/island/ownership.mjs",
+    "city/architecture/blocks.js",
+    "city/architecture/sites.js",
+    "city/walk.js",
+    "knowledge-city.html"
+   ],
+   "importMap": [
+    "./city/hospital-lobby.js?v=city-hospital-lobby-1",
+    "./city/architecture/clinic.js",
+    "./city/architecture/blocks.js",
+    "./city/architecture/sites.js",
+    "./city/walk.js?v=island-streets-1"
+   ],
+   "live": {
+    "url": "https://huangchiwei05180518-arch.github.io/learning-lab-explore/knowledge-city.html",
+    "entry": "8fdb3b9e27fcb17dc1e0ba0e17b14052c727e773",
+    "source": "630548cd7dee29927995319df41ed2cafc3306f7",
+    "accessed": "2026-12-26T21:17:20.459240+00:00",
+    "laterTest": [
+     "checks/island/teaching_title.py"
+    ]
+   }
+  },
+  "line2": {
+   "sha": "35d1235faec860f90715971b62488143780227b3",
+   "overlap": [
+    "city/architecture/blocks.js",
+    "city/architecture/clinic.js",
+    "city/architecture/sites.js",
+    "city/hospital-lobby.js",
+    "city/walk.js",
+    "knowledge-city.html"
+   ],
+   "adapted": [
+    "city/architecture/blocks.js",
+    "./city/architecture/blocks.js",
+    "./city/walk.js?v=island-streets-1"
+   ],
+   "conflicts": [
+    "city/architecture/clinic.js",
+    "city/architecture/sites.js",
+    "city/hospital-lobby.js"
+   ],
+   "generatedClashes": [
+    "city/architecture/blocks.min.js",
+    "city/architecture/sites.min.js",
+    "city/walk.min.js",
+    "knowledge-city.html"
+   ]
+  },
+  "updated-line2": {
+   "sha": "ab722e4a7bcd7cdc60ffd207373864d32dc51bf0",
+   "overlap": [
+    "city/architecture/blocks.js",
+    "city/architecture/clinic.js",
+    "city/architecture/sites.js",
+    "city/hospital-lobby.js",
+    "city/walk.js",
+    "knowledge-city.html"
+   ],
+   "adapted": [
+    "city/architecture/blocks.js",
+    "./city/architecture/blocks.js",
+    "./city/walk.js?v=island-streets-1"
+   ],
+   "conflicts": [
+    "city/architecture/clinic.js",
+    "city/architecture/sites.js",
+    "city/hospital-lobby.js"
+   ],
+   "generatedClashes": [
+    "city/architecture/blocks.min.js",
+    "city/architecture/sites.min.js",
+    "city/walk.min.js",
+    "knowledge-city.html"
+   ]
+  }
+ },
+ "visits": [
+  {
+   "width": 1280,
+   "trial": "6bdff40 · 試接展廊",
+   "stops": 22,
+   "differences": 0,
+   "warnings": [],
+   "images": 156,
+   "motion": 691,
+   "minMean": 109.46,
+   "peak": 22480228,
+   "maxAdmission": 18287052,
+   "gzip": {
+    "plaza": 794489,
+    "clinic-street": 18873,
+    "clinic-inside": 8033,
+    "clinic-activities": 2019208,
+    "return": 0,
+    "revisit-and-back": 0
+   },
+   "additional": [
+    [
+     "穿過診間旁的後門",
+     -25,
+     0.834,
+     0,
+     -0.048,
+     0.016
+    ],
+    [
+     "沿水池看花園",
+     -24.744,
+     -1.861,
+     0,
+     1.191,
+     -0.198
+    ],
+    [
+     "走到橫向步道",
+     -25,
+     -8.35,
+     0,
+     0,
+     0.142
+    ],
+    [
+     "看髖關節",
+     -23.752,
+     -12.1125,
+     0,
+     1.5708,
+     -0.091
+    ],
+    [
+     "看脊柱",
+     -23.752,
+     -14.614,
+     0,
+     1.5708,
+     -0.091
+    ],
+    [
+     "看眼球剖面",
+     -23.752,
+     -17.214,
+     0,
+     1.5708,
+     -0.091
+    ],
+    [
+     "走到身體展廊後窗",
+     -25,
+     -16.505,
+     0,
+     0,
+     0.11
+    ],
+    [
+     "穿回花園",
+     -25,
+     -8.35,
+     0,
+     3.1416,
+     0.025
+    ],
+    [
+     "回到診間走廊",
+     -25,
+     0.487,
+     0,
+     3.1416,
+     0.088
+    ]
+   ],
+   "controls": [
+    "checkIn",
+    "wheelchair",
+    "tracing",
+    "film",
+    "soap",
+    "studyBody"
+   ]
+  },
+  {
+   "width": 390,
+   "trial": "6bdff40 · 試接展廊",
+   "stops": 22,
+   "differences": 0,
+   "warnings": [],
+   "images": 155,
+   "motion": 727,
+   "minMean": 101.7,
+   "peak": 22480228,
+   "maxAdmission": 18287052,
+   "gzip": {
+    "plaza": 794489,
+    "clinic-street": 18873,
+    "clinic-inside": 8033,
+    "clinic-activities": 2019208,
+    "return": 0,
+    "revisit-and-back": 0
+   },
+   "additional": [
+    [
+     "穿過診間旁的後門",
+     -25,
+     0.834,
+     0,
+     -0.048,
+     0.016
+    ],
+    [
+     "沿水池看花園",
+     -24.744,
+     -1.861,
+     0,
+     1.191,
+     -0.198
+    ],
+    [
+     "走到橫向步道",
+     -25,
+     -8.35,
+     0,
+     0,
+     0.142
+    ],
+    [
+     "看髖關節",
+     -23.752,
+     -12.1125,
+     0,
+     1.5708,
+     -0.091
+    ],
+    [
+     "看脊柱",
+     -23.752,
+     -14.614,
+     0,
+     1.5708,
+     -0.091
+    ],
+    [
+     "看眼球剖面",
+     -23.752,
+     -17.214,
+     0,
+     1.5708,
+     -0.091
+    ],
+    [
+     "走到身體展廊後窗",
+     -25,
+     -16.505,
+     0,
+     0,
+     0.11
+    ],
+    [
+     "穿回花園",
+     -25,
+     -8.35,
+     0,
+     3.1416,
+     0.025
+    ],
+    [
+     "回到診間走廊",
+     -25,
+     0.487,
+     0,
+     3.1416,
+     0.088
+    ]
+   ],
+   "controls": [
+    "checkIn",
+    "wheelchair",
+    "tracing",
+    "film",
+    "soap",
+    "studyBody"
+   ]
+  },
+  {
+   "width": 320,
+   "trial": "6bdff40 · 試接展廊",
+   "stops": 22,
+   "differences": 0,
+   "warnings": [],
+   "images": 156,
+   "motion": 727,
+   "minMean": 106.04,
+   "peak": 22480228,
+   "maxAdmission": 18287052,
+   "gzip": {
+    "plaza": 794489,
+    "clinic-street": 18873,
+    "clinic-inside": 8033,
+    "clinic-activities": 2019208,
+    "return": 0,
+    "revisit-and-back": 0
+   },
+   "additional": [
+    [
+     "穿過診間旁的後門",
+     -25,
+     0.834,
+     0,
+     -0.048,
+     0.016
+    ],
+    [
+     "沿水池看花園",
+     -24.744,
+     -1.861,
+     0,
+     1.191,
+     -0.198
+    ],
+    [
+     "走到橫向步道",
+     -25,
+     -8.35,
+     0,
+     0,
+     0.142
+    ],
+    [
+     "看髖關節",
+     -23.752,
+     -12.1125,
+     0,
+     1.5708,
+     -0.091
+    ],
+    [
+     "看脊柱",
+     -23.752,
+     -14.614,
+     0,
+     1.5708,
+     -0.091
+    ],
+    [
+     "看眼球剖面",
+     -23.752,
+     -17.214,
+     0,
+     1.5708,
+     -0.091
+    ],
+    [
+     "走到身體展廊後窗",
+     -25,
+     -16.505,
+     0,
+     0,
+     0.11
+    ],
+    [
+     "穿回花園",
+     -25,
+     -8.35,
+     0,
+     3.1416,
+     0.025
+    ],
+    [
+     "回到診間走廊",
+     -25,
+     0.487,
+     0,
+     3.1416,
+     0.088
+    ]
+   ],
+   "controls": [
+    "checkIn",
+    "wheelchair",
+    "tracing",
+    "film",
+    "soap",
+    "studyBody"
+   ]
+  },
+  {
+   "width": 320,
+   "trial": "274c22d · 展廊與兩個單元",
+   "stops": 24,
+   "differences": 0,
+   "warnings": [],
+   "images": 184,
+   "motion": 829,
+   "minMean": 106.05,
+   "peak": 23202282,
+   "maxAdmission": 19091426,
+   "gzip": {
+    "plaza": 803780,
+    "clinic-street": 18872,
+    "clinic-inside": 8033,
+    "clinic-activities": 2019208,
+    "return": 0,
+    "revisit-and-back": 0
+   },
+   "additional": [
+    [
+     "走進病房單元（前翼）",
+     -30.576,
+     7.074,
+     0,
+     1.5708,
+     -0.43
+    ],
+    [
+     "走進手術室（後翼）",
+     -30.576,
+     3.439,
+     0,
+     1.5708,
+     -0.178
+    ],
+    [
+     "穿過診間旁的後門",
+     -25,
+     0.834,
+     0,
+     -0.048,
+     0.016
+    ],
+    [
+     "沿水池看花園",
+     -24.744,
+     -1.861,
+     0,
+     1.191,
+     -0.198
+    ],
+    [
+     "走到橫向步道",
+     -25,
+     -8.35,
+     0,
+     0,
+     0.142
+    ],
+    [
+     "看髖關節",
+     -23.752,
+     -12.1125,
+     0,
+     1.5708,
+     -0.091
+    ],
+    [
+     "看脊柱",
+     -23.752,
+     -14.614,
+     0,
+     1.5708,
+     -0.091
+    ],
+    [
+     "看眼球剖面",
+     -23.752,
+     -17.214,
+     0,
+     1.5708,
+     -0.091
+    ],
+    [
+     "走到身體展廊後窗",
+     -25,
+     -16.505,
+     0,
+     0,
+     0.11
+    ],
+    [
+     "穿回花園",
+     -25,
+     -8.35,
+     0,
+     3.1416,
+     0.025
+    ],
+    [
+     "回到診間走廊",
+     -25,
+     0.487,
+     0,
+     3.1416,
+     0.088
+    ]
+   ],
+   "controls": [
+    "checkIn",
+    "wheelchair",
+    "tracing",
+    "film",
+    "soap",
+    "studyBody"
+   ]
+  },
+  {
+   "width": 320,
+   "trial": "07efd39 · 展廊、兩單元與鋪面換算",
+   "stops": 24,
+   "differences": 0,
+   "warnings": [],
+   "images": 183,
+   "motion": 792,
+   "minMean": 108.09,
+   "peak": 23202282,
+   "maxAdmission": 18785106,
+   "gzip": {
+    "plaza": 804646,
+    "clinic-street": 18872,
+    "clinic-inside": 8033,
+    "clinic-activities": 2019208,
+    "return": 0,
+    "revisit-and-back": 0
+   },
+   "additional": [
+    [
+     "走進病房單元（前翼）",
+     -30.576,
+     7.074,
+     0,
+     1.5708,
+     -0.43
+    ],
+    [
+     "走進手術室（後翼）",
+     -30.576,
+     3.439,
+     0,
+     1.5708,
+     -0.178
+    ],
+    [
+     "穿過診間旁的後門",
+     -25,
+     0.834,
+     0,
+     -0.048,
+     0.016
+    ],
+    [
+     "沿水池看花園",
+     -24.744,
+     -1.861,
+     0,
+     1.191,
+     -0.198
+    ],
+    [
+     "走到橫向步道",
+     -25,
+     -8.35,
+     0,
+     0,
+     0.142
+    ],
+    [
+     "看髖關節",
+     -23.752,
+     -12.1125,
+     0,
+     1.5708,
+     -0.091
+    ],
+    [
+     "看脊柱",
+     -23.752,
+     -14.614,
+     0,
+     1.5708,
+     -0.091
+    ],
+    [
+     "看眼球剖面",
+     -23.752,
+     -17.214,
+     0,
+     1.5708,
+     -0.091
+    ],
+    [
+     "走到身體展廊後窗",
+     -25,
+     -16.505,
+     0,
+     0,
+     0.11
+    ],
+    [
+     "穿回花園",
+     -25,
+     -8.35,
+     0,
+     3.1416,
+     0.025
+    ],
+    [
+     "回到診間走廊",
+     -25,
+     0.487,
+     0,
+     3.1416,
+     0.088
+    ]
+   ],
+   "controls": [
+    "checkIn",
+    "wheelchair",
+    "tracing",
+    "film",
+    "soap",
+    "studyBody"
+   ]
+  }
+ ],
+ "stadium": [
+  {
+   "width": 1280,
+   "trial": "6bdff40 · 試接展廊",
+   "out": 66.8943,
+   "back": 66.872,
+   "peak": 13400756,
+   "gzip": {
+    "plaza": 794489,
+    "arrival": 41186,
+    "toGym": 8417,
+    "walk": 0,
+    "return": 0
+   },
+   "legs": [
+    [
+     66.8943,
+     0.4352,
+     166,
+     [
+      [
+       -32.529433218254326,
+       -8.35
+      ],
+      [
+       -32.964633218254335,
+       -8.35
+      ]
+     ]
+    ],
+    [
+     66.872,
+     0.4352,
+     175,
+     [
+      [
+       -32.948473352269225,
+       -8.35
+      ],
+      [
+       -32.513273352269216,
+       -8.35
+      ]
+     ]
+    ]
+   ],
+   "return": 0
+  },
+  {
+   "width": 390,
+   "trial": "6bdff40 · 試接展廊",
+   "out": 66.8732,
+   "back": 67.0404,
+   "peak": 21247384,
+   "gzip": {
+    "plaza": 794489,
+    "arrival": 41186,
+    "toGym": 8417,
+    "walk": 0,
+    "return": 0
+   },
+   "legs": [
+    [
+     66.8732,
+     0.4352,
+     187,
+     [
+      [
+       -32.58430399158779,
+       -8.35
+      ],
+      [
+       -32.9923039915878,
+       -8.35
+      ],
+      [
+       -33.30972799158779,
+       -8.35
+      ]
+     ]
+    ],
+    [
+     67.0404,
+     0.4352,
+     178,
+     [
+      [
+       -32.97550970732364,
+       -8.35
+      ],
+      [
+       -32.54030970732363,
+       -8.35
+      ]
+     ]
+    ]
+   ],
+   "return": 0
+  },
+  {
+   "width": 320,
+   "trial": "6bdff40 · 試接展廊",
+   "out": 66.989,
+   "back": 67.108,
+   "peak": 21247384,
+   "gzip": {
+    "plaza": 794489,
+    "arrival": 41186,
+    "toGym": 8417,
+    "walk": 0,
+    "return": 0
+   },
+   "legs": [
+    [
+     66.989,
+     0.4352,
+     215,
+     [
+      [
+       -32.50260734500912,
+       -8.35
+      ],
+      [
+       -32.683759345009115,
+       -8.35
+      ],
+      [
+       -32.86518334500913,
+       -8.35
+      ],
+      [
+       -33.30038334500914,
+       -8.35
+      ]
+     ]
+    ],
+    [
+     67.108,
+     0.4352,
+     184,
+     [
+      [
+       -33.238680878012,
+       -8.35
+      ],
+      [
+       -32.80348087801199,
+       -8.35
+      ],
+      [
+       -32.53148087801198,
+       -8.35
+      ]
+     ]
+    ]
+   ],
+   "return": 0
+  },
+  {
+   "width": 320,
+   "trial": "274c22d · 展廊與兩個單元",
+   "out": 66.8552,
+   "back": 66.889,
+   "peak": 21424744,
+   "gzip": {
+    "plaza": 803780,
+    "arrival": 41186,
+    "toGym": 8417,
+    "walk": 0,
+    "return": 0
+   },
+   "legs": [
+    [
+     66.8552,
+     0.4352,
+     202,
+     [
+      [
+       -32.46703155919519,
+       -8.35
+      ],
+      [
+       -32.64818355919521,
+       -8.35
+      ],
+      [
+       -32.8750315591952,
+       -8.35
+      ],
+      [
+       -33.147031559195206,
+       -8.35
+      ]
+     ]
+    ],
+    [
+     66.889,
+     0.4352,
+     178,
+     [
+      [
+       -33.33697302394049,
+       -8.35
+      ],
+      [
+       -32.90177302394048,
+       -8.35
+      ],
+      [
+       -32.46657302394047,
+       -8.35
+      ]
+     ]
+    ]
+   ],
+   "return": 0
+  },
+  {
+   "width": 320,
+   "trial": "07efd39 · 展廊、兩單元與鋪面換算",
+   "out": 66.8715,
+   "back": 67.0688,
+   "peak": 21424744,
+   "gzip": {
+    "plaza": 804646,
+    "arrival": 41186,
+    "toGym": 8417,
+    "walk": 0,
+    "return": 0
+   },
+   "legs": [
+    [
+     66.8715,
+     0.4352,
+     183,
+     [
+      [
+       -32.42486109951928,
+       -8.35
+      ],
+      [
+       -32.6060130995193,
+       -8.35
+      ],
+      [
+       -32.9234370995193,
+       -8.35
+      ],
+      [
+       -33.1957090995193,
+       -8.35
+      ]
+     ]
+    ],
+    [
+     67.0688,
+     0.4352,
+     180,
+     [
+      [
+       -33.292645311794836,
+       -8.35
+      ],
+      [
+       -32.85744531179483,
+       -8.35
+      ],
+      [
+       -32.42224531179482,
+       -8.35
+      ]
+     ]
+    ]
+   ],
+   "return": 0
+  }
+ ],
+ "airport": {
+  "sha": "ab722e4a7bcd7cdc60ffd207373864d32dc51bf0",
+  "tests": {
+   "regenerate": 0,
+   "street-assets": 0,
+   "air-garden": 0,
+   "airport-buffer": 0,
+   "clinic-growth": 0,
+   "clinic-growth --empty": 0,
+   "clinic-growth --deep": 0,
+   "routes": 0,
+   "placement": 0,
+   "spatial": 0,
+   "ownership": 0,
+   "navigation": 0,
+   "journey": 0
+  },
+  "buffer": "eastmost planted vertex -16.97524642944336 gallery edge -16.8 gap 0.17524642944335866"
+ },
+ "garden": {
+  "configs": 27,
+  "steps": 532428,
+  "rays": 257949,
+  "stops": [
+   13,
+   14,
+   15,
+   22,
+   23,
+   24,
+   37,
+   38,
+   39
+  ],
+  "currentAdapter": {
+   "main": "274c22d",
+   "line2": "ab722e4",
+   "preserved": [
+    "teaching-cases.js",
+    "teaching-wing.js"
+   ],
+   "inputs": {
+    "city/architecture/health-collection.js": {
+     "source": "city/architecture/health-collection.js",
+     "sha256": "5e7b9560ab97082aa6de213a99cc4de8711a40d294627a652f9f1ea9cda3a9dd"
+    },
+    "city/architecture/health-gallery.js": {
+     "source": "city/architecture/health-gallery.js",
+     "sha256": "626c3dfe89d5042ecaf3b7d62e44e910f6b5a4b9f137e8c0b26158e0a215da2c"
+    },
+    "city/architecture/health-plan.js": {
+     "source": "city/architecture/health-plan.js",
+     "sha256": "ae3b1ce84a3119b59fa1e7598bf73beac5ccc11985b0351a7dbc2a498c497619"
+    },
+    "city/architecture/health-cases.js": {
+     "source": "city/architecture/teaching-cases.js",
+     "sha256": "d07ff4949f763c0f039cbf14cb1fd83655fec35d86db7d69009d4b9f2e1e4d83"
+    },
+    "city/architecture/health-wing.js": {
+     "source": "city/architecture/teaching-wing.js",
+     "sha256": "db75c333a67bb8722a09cc68b23f2f47840b9d8c2aec274cc233d2bbc21e2dc6"
+    },
+    "checks/island/clinic-growth.mjs": {
+     "source": "checks/island/clinic-growth.mjs",
+     "sha256": "d3bd259be4a93e14f023bfef35f7464d9cdc02f9415f983d1e6a613ef8a1fca9"
+    },
+    "checks/island/line2/clinic-crossing.py": {
+     "source": "checks/island/line2/clinic-crossing.py",
+     "sha256": "1116fa5cff14588fe98787a93aad7827323279a436e7b01899d535354968d1cc"
+    }
+   },
+   "adapter": "f1f89c058827514649eb55290e90ebaa84cd8a01011abdbd0ce4c20f08690395"
+  },
+  "base-normal": "PASS clinic 14259 rays 6865 walk positions 22 stops",
+  "base-deep": "PASS clinic 14400 rays 12921 walk positions 37 stops",
+  "base-empty": "PASS clinic 2 rays 3953 walk positions 13 stops",
+  "expanded-normal": "PASS clinic 14259 rays 7320 walk positions 24 stops",
+  "expanded-deep": "PASS clinic 14400 rays 13376 walk positions 39 stops",
+  "shiftPatchSha256": "ff0a8bedcfe8feb5d89919f8a336335ad709992516c16439bb085fa2357f5258",
+  "unpatchedPlacement": "AssertionError [ERR_ASSERTION]: 步行到體育館",
+  "shifted-base": {
+   "placement": "OK 262 relocated stops, 94 device zones, street, signs, vehicles, oriented footprints",
+   "unchangedWalkMesh": {
+    "equal": true,
+    "positions": 12003,
+    "paths": [
+     [
+      -1.325,
+      10.5,
+      0.6,
+      4
+     ],
+     [
+      -1.325,
+      1.325,
+      4,
+      10.875
+     ],
+     [
+      -7.6,
+      -1.42,
+      -17.631,
+      -15.069
+     ],
+     [
+      1.42,
+      7.6,
+      -17.631,
+      -15.069
+     ]
+    ],
+    "footprint": [
+     -5.383,
+     5.383,
+     -26.799000000000003,
+     2.462
+    ]
+   },
+   "tests": {
+    "street-assets": "OK",
+    "routes": "OK",
+    "ownership": "OK",
+    "campus": "OK",
+    "campus-fronts": "OK",
+    "campus-bays": "OK",
+    "air-garden": "OK",
+    "gardens": "OK",
+    "door-approach": "OK",
+    "door-sweep": "FAIL",
+    "window-rays": "OK",
+    "sign-faces": "OK",
+    "sign-clearance": "OK",
+    "spatial": "OK",
+    "placement": "OK",
+    "journey": "OK",
+    "learning-lights": "OK",
+    "map-path": "OK",
+    "cycle": "OK",
+    "navigation": "OK",
+    "itinerary": "OK",
+    "fronts": "OK",
+    "landmark-sight": "OK"
+   }
+  },
+  "shifted-units": {
+   "placement": "OK 264 relocated stops, 94 device zones, street, signs, vehicles, oriented footprints",
+   "unchangedWalkMesh": {
+    "equal": true,
+    "positions": 12003,
+    "paths": [
+     [
+      -1.325,
+      10.5,
+      0.6,
+      4
+     ],
+     [
+      -1.325,
+      1.325,
+      4,
+      10.875
+     ],
+     [
+      -8.083,
+      -1.42,
+      -17.631,
+      -15.069
+     ],
+     [
+      1.42,
+      7.6,
+      -17.631,
+      -15.069
+     ]
+    ],
+    "footprint": [
+     -7.683,
+     5.383,
+     -26.799000000000003,
+     2.462
+    ]
+   },
+   "tests": {
+    "street-assets": "OK",
+    "routes": "OK",
+    "ownership": "OK",
+    "campus": "OK",
+    "campus-fronts": "OK",
+    "campus-bays": "OK",
+    "air-garden": "OK",
+    "gardens": "OK",
+    "door-approach": "OK",
+    "door-sweep": "FAIL",
+    "window-rays": "OK",
+    "sign-faces": "OK",
+    "sign-clearance": "OK",
+    "spatial": "OK",
+    "placement": "OK",
+    "journey": "OK",
+    "learning-lights": "OK",
+    "map-path": "OK",
+    "cycle": "OK",
+    "navigation": "OK",
+    "itinerary": "OK",
+    "fronts": "OK",
+    "landmark-sight": "OK"
+   }
+  },
+  "newer": {
+   "main": "07efd39",
+   "verified": [
+    "Source overlay OK 31 verified, 1679 untouched",
+    "OK 262 relocated stops, 94 device zones, street, signs, vehicles, oriented footprints",
+    "PASS clinic 14259 rays 6865 walk positions 22 stops",
+    "PASS no empty annex, original lessons and crossing open",
+    "PASS clinic 2 rays 3953 walk positions 13 stops",
+    "PASS clinic 14400 rays 12921 walk positions 37 stops",
+    "PASS clinic 14259 rays 7320 walk positions 24 stops",
+    "PASS clinic 14400 rays 13376 walk positions 39 stops",
+    "OK 264 relocated stops, 94 device zones, street, signs, vehicles, oriented footprints",
+    "Garden rehearsal OK. Original teaching files preserved."
+   ],
+   "checks": {
+    "street-assets": "OK",
+    "ownership": "OK",
+    "gardens": "OK",
+    "navigation": "OK",
+    "journey": "OK",
+    "routes": "OK"
+   }
+  }
+ },
+ "laterLine2": {
+  "snapshot": "ea636593684dcce0c241f5e7b1bb977b4720d3af",
+  "runtimeDifference": [
+   "city/architecture/sky-plan.js",
+   "city/rain-court.js"
+  ],
+  "sameInputs": 7
+ }
+}

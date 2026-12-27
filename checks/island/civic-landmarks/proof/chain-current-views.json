@@ -1,0 +1,442 @@
+{
+ "clinic": {
+  "angles": [
+   {
+    "width": 1280,
+    "before": "5c3ba8fad38fdac5a3366e32722dffd9a8c191de27ae9b5b34eda4e65eb92bb6",
+    "final": "f38390a33ba879a30089e1a53b21be6cfd4d0d8255c4df5fd437a99a0f6c2b73",
+    "pose": {
+     "room": "",
+     "mode": "walk",
+     "x": -25,
+     "z": 12.739,
+     "yaw": 0,
+     "pitch": 0.34,
+     "flying": false,
+     "lift": 0,
+     "elevation": 0
+    },
+    "hiddenMeshes": [
+     38,
+     24
+    ],
+    "textCalls": [
+     57,
+     36
+    ],
+    "sameAsPR": true,
+    "samePoseAsPR": true
+   },
+   {
+    "width": 390,
+    "before": "4d3e6602e50e57340f32ffd95a84df65eec8d4b323bd8e63fe3290f3404a6a0f",
+    "final": "6584698e5e047b7969035a7ed136d9e58ae7878ac523baee58720e535727e645",
+    "pose": {
+     "room": "",
+     "mode": "walk",
+     "x": -25,
+     "z": 12.739,
+     "yaw": 0,
+     "pitch": 0.34,
+     "flying": false,
+     "lift": 0,
+     "elevation": 0
+    },
+    "hiddenMeshes": [
+     38,
+     26
+    ],
+    "textCalls": [
+     57,
+     36
+    ],
+    "sameAsPR": true,
+    "samePoseAsPR": true
+   },
+   {
+    "width": 320,
+    "before": "fddb9a4b8a16839eac3a8e5fe6228f89a11b3363023d6db0c84b30bcbce0ff8a",
+    "final": "51b38119d3bac575f8a5e3bb8227aa93200d04ccfb42d90557e82b5c00792513",
+    "pose": {
+     "room": "",
+     "mode": "walk",
+     "x": -25,
+     "z": 12.739,
+     "yaw": 0,
+     "pitch": 0.34,
+     "flying": false,
+     "lift": 0,
+     "elevation": 0
+    },
+    "hiddenMeshes": [
+     38,
+     26
+    ],
+    "textCalls": [
+     57,
+     36
+    ],
+    "sameAsPR": true,
+    "samePoseAsPR": true
+   }
+  ],
+  "reader": {
+   "w": 320,
+   "sha256": "51b38119d3bac575f8a5e3bb8227aa93200d04ccfb42d90557e82b5c00792513",
+   "anonymousCode": "16ccb2e1",
+   "ans": "首選是**醫院急診入口**，信心 5／5。玻璃雙門上方有醒目的白色十字，右側停著有紅藍警示燈和紅色車身條紋的救護車，左側露出帶輪的擔架床。次選是救護站。"
+  }
+ },
+ "school": {
+  "angles": [
+   {
+    "width": 1280,
+    "before": "33f5bf9588eb3fc188fbfdf4a78c394079f7bb57a09a7dba31bb1a3ac5410227",
+    "final": "8779aab1db11be3f7e014546e0e67aa11db1203161046eb2c1ebd5610ba68331",
+    "pose": {
+     "room": "",
+     "mode": "walk",
+     "x": -7.62,
+     "z": 16.82,
+     "yaw": 3.141592653589793,
+     "pitch": 0.158,
+     "flying": false,
+     "lift": 0,
+     "elevation": 0
+    },
+    "hiddenMeshes": [
+     23,
+     23
+    ],
+    "textCalls": [
+     31,
+     31
+    ],
+    "sameAsPR": false,
+    "samePoseAsPR": true
+   },
+   {
+    "width": 390,
+    "before": "2c52a927cdbecbfefe682cc8c5622ff2bbf2e649175166952310b51cf1cfbaf2",
+    "final": "5cb52fd1fcaccef6c387606dfc5ed0343b2ac3a869d6b6e978262280d6aa02a9",
+    "pose": {
+     "room": "",
+     "mode": "walk",
+     "x": -7.62,
+     "z": 16.82,
+     "yaw": 3.141592653589793,
+     "pitch": 0.158,
+     "flying": false,
+     "lift": 0,
+     "elevation": 0
+    },
+    "hiddenMeshes": [
+     23,
+     23
+    ],
+    "textCalls": [
+     31,
+     31
+    ],
+    "sameAsPR": false,
+    "samePoseAsPR": true
+   },
+   {
+    "width": 320,
+    "before": "b5a703ed8c2ca6ed4806dcdcd9dbc41ab13cf22ad260e1dc4216a7ace8e6eb9d",
+    "final": "525335dd5f2e33718e46769f08d61f9f83ccb63a605855beff6b27996f984e0e",
+    "pose": {
+     "room": "",
+     "mode": "walk",
+     "x": -7.62,
+     "z": 16.82,
+     "yaw": 3.141592653589793,
+     "pitch": 0.158,
+     "flying": false,
+     "lift": 0,
+     "elevation": 0
+    },
+    "hiddenMeshes": [
+     23,
+     23
+    ],
+    "textCalls": [
+     31,
+     31
+    ],
+    "sameAsPR": false,
+    "samePoseAsPR": true
+   }
+  ],
+  "reader": {
+   "w": 320,
+   "sha256": "525335dd5f2e33718e46769f08d61f9f83ccb63a605855beff6b27996f984e0e",
+   "anonymousCode": "36ff8d98",
+   "ans": "首選是**小學校舍與有頂操場**，信心 4／5。中央有大時鐘和吊鐘，兩側可見黑板、成排桌椅，前方地面還畫了球場線和跳房子格。次選是兒童活動中心。"
+  }
+ },
+ "library": {
+  "angles": [
+   {
+    "width": 1280,
+    "before": "89ef7e3481589f78ba2782da49587494949d79ede6406bb378d3ef76ff77d94c",
+    "final": "1641b6920d4d3883a65e7cdc7628cd05215a437f05b13595d5cec995da05edaa",
+    "pose": {
+     "room": "",
+     "mode": "walk",
+     "x": 4.32,
+     "z": 13.19,
+     "yaw": 3.141592653589793,
+     "pitch": 0.173,
+     "flying": false,
+     "lift": 0,
+     "elevation": 0
+    },
+    "hiddenMeshes": [
+     21,
+     21
+    ],
+    "textCalls": [
+     26,
+     26
+    ],
+    "sameAsPR": false,
+    "samePoseAsPR": true
+   },
+   {
+    "width": 390,
+    "before": "4856a02c1e7da6ad088c88cd382e2e70a346319e5bcff0182b697908947206ff",
+    "final": "2105a066e78a05c9387b770f665e34b05afb8c3a55c6327040ed77da9dd77bb2",
+    "pose": {
+     "room": "",
+     "mode": "walk",
+     "x": 4.32,
+     "z": 13.19,
+     "yaw": 3.141592653589793,
+     "pitch": 0.173,
+     "flying": false,
+     "lift": 0,
+     "elevation": 0
+    },
+    "hiddenMeshes": [
+     21,
+     21
+    ],
+    "textCalls": [
+     26,
+     26
+    ],
+    "sameAsPR": false,
+    "samePoseAsPR": true
+   },
+   {
+    "width": 320,
+    "before": "c455efdbec0332e1d4ed069bf7820ddffbf84fe6f7d8e6f60be9bc0424ef1358",
+    "final": "a22e98ebd68de884abdb4f39e9d891f5252feaeb16daea9c7e352c85b3efab3c",
+    "pose": {
+     "room": "",
+     "mode": "walk",
+     "x": 4.32,
+     "z": 13.19,
+     "yaw": 3.141592653589793,
+     "pitch": 0.173,
+     "flying": false,
+     "lift": 0,
+     "elevation": 0
+    },
+    "hiddenMeshes": [
+     21,
+     21
+    ],
+    "textCalls": [
+     26,
+     26
+    ],
+    "sameAsPR": false,
+    "samePoseAsPR": true
+   }
+  ],
+  "reader": {
+   "w": 320,
+   "sha256": "a22e98ebd68de884abdb4f39e9d891f5252feaeb16daea9c7e352c85b3efab3c",
+   "anonymousCode": "1c472333",
+   "ans": "首選是**圖書館**，信心 5/5。入口上方有一本攤開的大書，門口兩側像是防盜感應門，裡面能看到整排放滿書的書架和櫃台。次選是大型書店。"
+  }
+ },
+ "air": {
+  "angles": [
+   {
+    "width": 1280,
+    "before": "4ad30613be91bb11fec51aa3b53927d3541c1491908d47d34b857584abee89e0",
+    "final": "11e09ad46bc0aaf419dc2005e60b52cc92f9949b08682059e528be418c568e05",
+    "pose": {
+     "room": "",
+     "mode": "walk",
+     "x": -31,
+     "z": 55.524,
+     "yaw": 2.901,
+     "pitch": 0.207,
+     "flying": false,
+     "lift": 0,
+     "elevation": 0
+    },
+    "hiddenMeshes": [
+     29,
+     29
+    ],
+    "textCalls": [
+     41,
+     41
+    ],
+    "sameAsPR": false,
+    "samePoseAsPR": true
+   },
+   {
+    "width": 390,
+    "before": "3f3ed2e2a0e044f1d7ceda172a9db24b1cf9615d87df105ecacbc226b94c901c",
+    "final": "18929fb838aed0794d1e5fcd1260685e40208d857ced2b267b86799a9c54573e",
+    "pose": {
+     "room": "",
+     "mode": "walk",
+     "x": -31,
+     "z": 55.524,
+     "yaw": 2.901,
+     "pitch": 0.207,
+     "flying": false,
+     "lift": 0,
+     "elevation": 0
+    },
+    "hiddenMeshes": [
+     29,
+     29
+    ],
+    "textCalls": [
+     41,
+     41
+    ],
+    "sameAsPR": false,
+    "samePoseAsPR": true
+   },
+   {
+    "width": 320,
+    "before": "5a3a2437512d982cc62bec631c9836370205dd097417595ab5209ac972a5e9e7",
+    "final": "99676bbb5d5a20405ba0862a16a3e99db43cc456b3ebd2fe92c007966f16c2e3",
+    "pose": {
+     "room": "",
+     "mode": "walk",
+     "x": -31,
+     "z": 55.524,
+     "yaw": 2.901,
+     "pitch": 0.207,
+     "flying": false,
+     "lift": 0,
+     "elevation": 0
+    },
+    "hiddenMeshes": [
+     29,
+     29
+    ],
+    "textCalls": [
+     41,
+     41
+    ],
+    "sameAsPR": false,
+    "samePoseAsPR": true
+   }
+  ],
+  "reader": {
+   "w": 320,
+   "sha256": "99676bbb5d5a20405ba0862a16a3e99db43cc456b3ebd2fe92c007966f16c2e3",
+   "anonymousCode": "05227422",
+   "ans": "首選是小型機場的航廈與停機坪，信心 5／5。左側停著客機，旁邊有黃色地勤車，右側是玻璃帷幕建築，後方還能看到塔台。次選是機場的地勤作業區。"
+  }
+ },
+ "port": {
+  "angles": [
+   {
+    "width": 1280,
+    "before": "797f14b09761b532ba40e2da30b79b7b27f0317c108f94d36c4d88465b548669",
+    "final": "9e612fec4b76dea2cf0981cec461f9bba4abd8689adc505c3850cda5ea0628dd",
+    "pose": {
+     "room": "",
+     "mode": "walk",
+     "x": 93.973,
+     "z": 60.3,
+     "yaw": -1.491,
+     "pitch": -0.058,
+     "flying": false,
+     "lift": 0,
+     "elevation": 0
+    },
+    "hiddenMeshes": [
+     32,
+     32
+    ],
+    "textCalls": [
+     48,
+     48
+    ],
+    "sameAsPR": true,
+    "samePoseAsPR": true
+   },
+   {
+    "width": 390,
+    "before": "18eb7084d95fd8942b81081de6a94bc360181d9f0021bbfdbe727763afb10385",
+    "final": "bdbafb5ad2d52942ba9b29916eb4e68d8bff70b29aea3e02a2260124d1e1c5e5",
+    "pose": {
+     "room": "",
+     "mode": "walk",
+     "x": 93.973,
+     "z": 60.3,
+     "yaw": -1.491,
+     "pitch": -0.058,
+     "flying": false,
+     "lift": 0,
+     "elevation": 0
+    },
+    "hiddenMeshes": [
+     32,
+     32
+    ],
+    "textCalls": [
+     48,
+     48
+    ],
+    "sameAsPR": true,
+    "samePoseAsPR": true
+   },
+   {
+    "width": 320,
+    "before": "7a0056cbd3d1c16be40a14ca42bc67386d5fa62e42e32f40be6c590b4e780a39",
+    "final": "df4558c40caa3668af7616ad659b8e92d85080d8c24e3afd9cd797dea2dc957a",
+    "pose": {
+     "room": "",
+     "mode": "walk",
+     "x": 93.973,
+     "z": 60.3,
+     "yaw": -1.491,
+     "pitch": -0.058,
+     "flying": false,
+     "lift": 0,
+     "elevation": 0
+    },
+    "hiddenMeshes": [
+     32,
+     32
+    ],
+    "textCalls": [
+     48,
+     48
+    ],
+    "sameAsPR": true,
+    "samePoseAsPR": true
+   }
+  ],
+  "reader": {
+   "w": 320,
+   "sha256": "df4558c40caa3668af7616ad659b8e92d85080d8c24e3afd9cd797dea2dc957a",
+   "anonymousCode": "98558beb",
+   "ans": "首選是**渡輪碼頭**，信心 5/5。木棧橋從沙灘延伸到海上，兩側有護欄，旁邊掛著救生圈，盡頭停著一艘小型客船。次選是觀光遊船的登船碼頭。"
+  }
+ }
+}

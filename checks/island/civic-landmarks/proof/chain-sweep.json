@@ -1,0 +1,185 @@
+[
+ {
+  "width": 1280,
+  "source": "path.json + sweep/*.log",
+  "building": {
+   "clinic": {
+    "stops": 13,
+    "afterAction": 6,
+    "sweeps": 1820,
+    "minEyeDistance": 0.3993,
+    "nearestAt": "clinic-08",
+    "lowSamples": 334898
+   },
+   "school": {
+    "stops": 6,
+    "afterAction": 3,
+    "sweeps": 1289,
+    "minEyeDistance": 0.3521,
+    "nearestAt": "school-06",
+    "lowSamples": 79202
+   },
+   "library": {
+    "stops": 6,
+    "afterAction": 6,
+    "sweeps": 1618,
+    "minEyeDistance": 0.213,
+    "nearestAt": "library-01",
+    "lowSamples": 109188
+   },
+   "air": {
+    "stops": 18,
+    "afterAction": 8,
+    "sweeps": 4465,
+    "minEyeDistance": 1.1414,
+    "nearestAt": "air-12",
+    "lowSamples": 76972
+   },
+   "port": {
+    "stops": 12,
+    "afterAction": 4,
+    "sweeps": 2845,
+    "minEyeDistance": 0.7619,
+    "nearestAt": "port-01",
+    "lowSamples": 139212
+   }
+  },
+  "crossings": {
+   "clinic-to-school": 1018,
+   "school-to-library": 845,
+   "library-to-air": 3591,
+   "air-to-port": 6517,
+   "port-to-air": 6514,
+   "air-to-library": 3571,
+   "library-to-school": 851,
+   "school-to-clinic": 1051
+  },
+  "continuous": true,
+  "streetIntervals": 23958,
+  "verifiedJpegs": 1153,
+  "lowestMean": 77.42,
+  "locationEvents": 92
+ },
+ {
+  "width": 390,
+  "source": "path.json + sweep/*.log",
+  "building": {
+   "clinic": {
+    "stops": 13,
+    "afterAction": 6,
+    "sweeps": 1824,
+    "minEyeDistance": 0.3991,
+    "nearestAt": "clinic-08",
+    "lowSamples": 334898
+   },
+   "school": {
+    "stops": 6,
+    "afterAction": 3,
+    "sweeps": 1311,
+    "minEyeDistance": 0.3521,
+    "nearestAt": "school-06",
+    "lowSamples": 79202
+   },
+   "library": {
+    "stops": 6,
+    "afterAction": 6,
+    "sweeps": 1617,
+    "minEyeDistance": 0.2128,
+    "nearestAt": "library-01",
+    "lowSamples": 109188
+   },
+   "air": {
+    "stops": 18,
+    "afterAction": 8,
+    "sweeps": 4502,
+    "minEyeDistance": 1.1414,
+    "nearestAt": "air-12",
+    "lowSamples": 76972
+   },
+   "port": {
+    "stops": 12,
+    "afterAction": 4,
+    "sweeps": 2865,
+    "minEyeDistance": 0.762,
+    "nearestAt": "port-12",
+    "lowSamples": 139212
+   }
+  },
+  "crossings": {
+   "clinic-to-school": 1024,
+   "school-to-library": 839,
+   "library-to-air": 3686,
+   "air-to-port": 6592,
+   "port-to-air": 6688,
+   "air-to-library": 3695,
+   "library-to-school": 874,
+   "school-to-clinic": 1139
+  },
+  "continuous": true,
+  "streetIntervals": 24537,
+  "verifiedJpegs": 1161,
+  "lowestMean": 92.716,
+  "locationEvents": 92
+ },
+ {
+  "width": 320,
+  "source": "path.json + sweep/*.log",
+  "building": {
+   "clinic": {
+    "stops": 13,
+    "afterAction": 6,
+    "sweeps": 1827,
+    "minEyeDistance": 0.3993,
+    "nearestAt": "clinic-08",
+    "lowSamples": 334898
+   },
+   "school": {
+    "stops": 6,
+    "afterAction": 3,
+    "sweeps": 1295,
+    "minEyeDistance": 0.352,
+    "nearestAt": "school-01",
+    "lowSamples": 79202
+   },
+   "library": {
+    "stops": 6,
+    "afterAction": 6,
+    "sweeps": 1616,
+    "minEyeDistance": 0.2131,
+    "nearestAt": "library-01",
+    "lowSamples": 109188
+   },
+   "air": {
+    "stops": 18,
+    "afterAction": 8,
+    "sweeps": 4506,
+    "minEyeDistance": 1.1414,
+    "nearestAt": "air-12",
+    "lowSamples": 76972
+   },
+   "port": {
+    "stops": 12,
+    "afterAction": 4,
+    "sweeps": 2868,
+    "minEyeDistance": 0.762,
+    "nearestAt": "port-02",
+    "lowSamples": 139212
+   }
+  },
+  "crossings": {
+   "clinic-to-school": 1051,
+   "school-to-library": 841,
+   "library-to-air": 3700,
+   "air-to-port": 6650,
+   "port-to-air": 6559,
+   "air-to-library": 3706,
+   "library-to-school": 874,
+   "school-to-clinic": 1149
+  },
+  "continuous": true,
+  "streetIntervals": 24530,
+  "verifiedJpegs": 1153,
+  "lowestMean": 92.644,
+  "locationEvents": 92
+ }
+]

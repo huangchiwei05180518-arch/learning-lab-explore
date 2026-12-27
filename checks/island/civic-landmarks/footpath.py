@@ -9,7 +9,7 @@ ROADS = {
     ('clinic','school'):[(-25,12.739),(-25,11.1),(-7.62,11.1),(-7.62,16.82)],
     ('school','library'):[(-7.62,16.82),(-7.62,10.93),(2.19,10.93),(2.255,13.014),(4.32,13.19)],
     ('library','air'):[(4.32,13.19),(2.255,13.014),(2.19,10.93),(-16.71,10.93),
-        (-16.71,16),(-18.4,16),(-18.4,42.02),(-16.712,42.02),(-16.712,52),(-31,52),(-31,55.524)],
+        (-16.71,16),(-18.4,16),(-18.4,42.02),(-18.4,52),(-31,52),(-31,55.524)],
     ('air','port'):[(-31,55.524),(-31,52),(-16.712,52),(-16.712,42.02),(-12,42.02),
         (13.4,42.02),(13.4,44.97),(17.45,44.97),(17.45,51.5),(59,51.5),(59,60.3),(93.973,60.3)]
 }
@@ -117,6 +117,18 @@ def connect(v, source, target):
     rotate(p,FACING[target])
     p.wait_for_function("""area=>performance.getEntriesByName('island:residency').at(-1).detail
         .some(r=>r.id===area&&r.lod==='near')""",arg=target)
+    # School near edge is 21.88 - 5.32 = 16.56. A correct .298 steering
+    # tolerance can stop short of activation by up to .038. Walk one tap.
+    if target=='school' and pose(p)['z']<16.56 and not p.locator(GUIDE).is_visible():
+        path['oneTapFrom']=pose(p)
+        print('Advance one tap from outside school activation',path['oneTapFrom'],flush=True)
+        if v.touch:
+            p.locator('[data-key=up]').tap()
+        else:
+            p.locator('#world').focus()
+            p.keyboard.press('w')
+        settle(p)
+        assert hypot(pose(p)['x']+7.62,pose(p)['z']-16.82)<.3
     p.locator(GUIDE).wait_for()
     settle(p)
     path['arrived']=pose(p)

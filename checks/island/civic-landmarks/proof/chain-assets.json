@@ -1,0 +1,2341 @@
+{
+ "fields": [
+  "eventIndex",
+  "id",
+  "phase",
+  "totalBytes"
+ ],
+ "limit": 25165824,
+ "before": {
+  "clinic": [
+   {
+    "width": 1280,
+    "firstPlaza": [
+     0,
+     "",
+     "scene",
+     8062300
+    ],
+    "districts": [
+     [
+      11,
+      "clinic",
+      "ready",
+      15029762
+     ]
+    ],
+    "interiors": [],
+    "plazaReturn": [
+     41,
+     "",
+     "scene",
+     8335180
+    ],
+    "peak": [
+     35,
+     "clinic",
+     "study",
+     19636274
+    ],
+    "admissionBound": 15200914,
+    "peakNear": "clinic",
+    "peakAt": [
+     -25,
+     7.311999999999999
+    ],
+    "maximum": 19636274,
+    "gzip": {
+     "plaza": 743827,
+     "clinic-street": 14631,
+     "clinic-inside": 0,
+     "clinic-activities": 2019208,
+     "return": 0,
+     "revisit-and-back": 0
+    }
+   },
+   {
+    "width": 390,
+    "firstPlaza": [
+     0,
+     "",
+     "scene",
+     8062300
+    ],
+    "districts": [
+     [
+      11,
+      "clinic",
+      "ready",
+      15029762
+     ]
+    ],
+    "interiors": [],
+    "plazaReturn": [
+     41,
+     "",
+     "scene",
+     8335180
+    ],
+    "peak": [
+     35,
+     "clinic",
+     "study",
+     19636274
+    ],
+    "admissionBound": 15200914,
+    "peakNear": "clinic",
+    "peakAt": [
+     -25,
+     7.311999999999999
+    ],
+    "maximum": 19636274,
+    "gzip": {
+     "plaza": 743827,
+     "clinic-street": 14631,
+     "clinic-inside": 0,
+     "clinic-activities": 2019208,
+     "return": 0,
+     "revisit-and-back": 0
+    }
+   },
+   {
+    "width": 320,
+    "firstPlaza": [
+     0,
+     "",
+     "scene",
+     8062300
+    ],
+    "districts": [
+     [
+      11,
+      "clinic",
+      "ready",
+      15029762
+     ]
+    ],
+    "interiors": [],
+    "plazaReturn": [
+     40,
+     "",
+     "scene",
+     8335180
+    ],
+    "peak": [
+     34,
+     "clinic",
+     "study",
+     19636274
+    ],
+    "admissionBound": 15200914,
+    "peakNear": "clinic",
+    "peakAt": [
+     -25,
+     7.311999999999999
+    ],
+    "maximum": 19636274,
+    "gzip": {
+     "plaza": 743827,
+     "clinic-street": 14631,
+     "clinic-inside": 0,
+     "clinic-activities": 2019208,
+     "return": 0,
+     "revisit-and-back": 0
+    }
+   }
+  ],
+  "school": [
+   {
+    "width": 1280,
+    "firstPlaza": [
+     0,
+     "",
+     "scene",
+     8062300
+    ],
+    "districts": [
+     [
+      9,
+      "school",
+      "ready",
+      9777940
+     ]
+    ],
+    "interiors": [
+     [
+      17,
+      "school/inside",
+      "interior-ready",
+      12697052
+     ]
+    ],
+    "plazaReturn": [
+     26,
+     "",
+     "scene",
+     8741608
+    ],
+    "peak": [
+     17,
+     "school/inside",
+     "interior-ready",
+     12697052
+    ],
+    "admissionBound": 12697052,
+    "peakNear": "school",
+    "peakAt": [
+     -7.62,
+     18.649744000000037
+    ],
+    "maximum": 12697052,
+    "gzip": {
+     "plaza": 743827,
+     "school-street": 12340,
+     "school-inside": 3117,
+     "school-activities": 0,
+     "return": 0,
+     "revisit-and-back": 0
+    }
+   },
+   {
+    "width": 390,
+    "firstPlaza": [
+     0,
+     "",
+     "scene",
+     8062300
+    ],
+    "districts": [
+     [
+      8,
+      "school",
+      "ready",
+      9777940
+     ]
+    ],
+    "interiors": [
+     [
+      16,
+      "school/inside",
+      "interior-ready",
+      12697052
+     ]
+    ],
+    "plazaReturn": [
+     25,
+     "",
+     "scene",
+     8741608
+    ],
+    "peak": [
+     16,
+     "school/inside",
+     "interior-ready",
+     12697052
+    ],
+    "admissionBound": 12697052,
+    "peakNear": "school",
+    "peakAt": [
+     -7.62,
+     19.28459200000005
+    ],
+    "maximum": 12697052,
+    "gzip": {
+     "plaza": 743827,
+     "school-street": 12340,
+     "school-inside": 3117,
+     "school-activities": 0,
+     "return": 0,
+     "revisit-and-back": 0
+    }
+   },
+   {
+    "width": 320,
+    "firstPlaza": [
+     0,
+     "",
+     "scene",
+     8062300
+    ],
+    "districts": [
+     [
+      9,
+      "school",
+      "ready",
+      9777940
+     ]
+    ],
+    "interiors": [
+     [
+      17,
+      "school/inside",
+      "interior-ready",
+      12697052
+     ]
+    ],
+    "plazaReturn": [
+     26,
+     "",
+     "scene",
+     8741608
+    ],
+    "peak": [
+     17,
+     "school/inside",
+     "interior-ready",
+     12697052
+    ],
+    "admissionBound": 12697052,
+    "peakNear": "school",
+    "peakAt": [
+     -7.62,
+     19.103168000000043
+    ],
+    "maximum": 12697052,
+    "gzip": {
+     "plaza": 743827,
+     "school-street": 12340,
+     "school-inside": 3117,
+     "school-activities": 0,
+     "return": 0,
+     "revisit-and-back": 0
+    }
+   }
+  ],
+  "library": [
+   {
+    "width": 1280,
+    "firstPlaza": [
+     0,
+     "",
+     "scene",
+     8062300
+    ],
+    "districts": [
+     [
+      8,
+      "library",
+      "ready",
+      9110642
+     ]
+    ],
+    "interiors": [
+     [
+      18,
+      "library/inside",
+      "interior-ready",
+      12290820
+     ]
+    ],
+    "plazaReturn": [
+     33,
+     "",
+     "scene",
+     8252736
+    ],
+    "peak": [
+     20,
+     "",
+     "scene",
+     12531832
+    ],
+    "admissionBound": 12290820,
+    "peakNear": "library",
+    "peakAt": [
+     5.24891096376073,
+     17.43267459537424
+    ],
+    "maximum": 12531832,
+    "gzip": {
+     "plaza": 743827,
+     "library-street": 12154,
+     "library-inside": 3833,
+     "library-activities": 816,
+     "return": 0,
+     "revisit-and-back": 0
+    }
+   },
+   {
+    "width": 390,
+    "firstPlaza": [
+     0,
+     "",
+     "scene",
+     8062300
+    ],
+    "districts": [
+     [
+      8,
+      "library",
+      "ready",
+      9110642
+     ]
+    ],
+    "interiors": [
+     [
+      18,
+      "library/inside",
+      "interior-ready",
+      12290820
+     ]
+    ],
+    "plazaReturn": [
+     32,
+     "",
+     "scene",
+     8252736
+    ],
+    "peak": [
+     20,
+     "",
+     "scene",
+     12531832
+    ],
+    "admissionBound": 12290820,
+    "peakNear": "library",
+    "peakAt": [
+     5.216934433699804,
+     17.381773180175212
+    ],
+    "maximum": 12531832,
+    "gzip": {
+     "plaza": 743827,
+     "library-street": 12154,
+     "library-inside": 3833,
+     "library-activities": 1632,
+     "return": 0,
+     "revisit-and-back": 0
+    }
+   },
+   {
+    "width": 320,
+    "firstPlaza": [
+     0,
+     "",
+     "scene",
+     8062300
+    ],
+    "districts": [
+     [
+      9,
+      "library",
+      "ready",
+      9110642
+     ]
+    ],
+    "interiors": [
+     [
+      19,
+      "library/inside",
+      "interior-ready",
+      12290820
+     ]
+    ],
+    "plazaReturn": [
+     34,
+     "",
+     "scene",
+     8252736
+    ],
+    "peak": [
+     21,
+     "",
+     "scene",
+     12531832
+    ],
+    "admissionBound": 12290820,
+    "peakNear": "library",
+    "peakAt": [
+     5.179459676750582,
+     17.322119485439718
+    ],
+    "maximum": 12531832,
+    "gzip": {
+     "plaza": 743827,
+     "library-street": 12154,
+     "library-inside": 3833,
+     "library-activities": 816,
+     "return": 0,
+     "revisit-and-back": 0
+    }
+   }
+  ],
+  "air": [
+   {
+    "width": 1280,
+    "firstPlaza": [
+     0,
+     "",
+     "scene",
+     8062300
+    ],
+    "districts": [
+     [
+      11,
+      "air",
+      "ready",
+      13216880
+     ]
+    ],
+    "interiors": [
+     [
+      22,
+      "air/inside",
+      "interior-ready",
+      21177776
+     ],
+     [
+      43,
+      "air/inside",
+      "interior-ready",
+      21178856
+     ]
+    ],
+    "plazaReturn": [
+     57,
+     "",
+     "scene",
+     8506944
+    ],
+    "peak": [
+     43,
+     "air/inside",
+     "interior-ready",
+     21178856
+    ],
+    "admissionBound": 21178856,
+    "peakNear": "air",
+    "peakAt": [
+     -37.886715544042005,
+     62.09136070466353
+    ],
+    "maximum": 21178856,
+    "gzip": {
+     "plaza": 743827,
+     "air-street": 17346,
+     "air-inside": 11191,
+     "air-activities": 0,
+     "return": 0,
+     "revisit-and-back": 0
+    }
+   },
+   {
+    "width": 390,
+    "firstPlaza": [
+     0,
+     "",
+     "scene",
+     8062300
+    ],
+    "districts": [
+     [
+      11,
+      "air",
+      "ready",
+      13170816
+     ]
+    ],
+    "interiors": [
+     [
+      22,
+      "air/inside",
+      "interior-ready",
+      21177776
+     ],
+     [
+      43,
+      "air/inside",
+      "interior-ready",
+      21178856
+     ]
+    ],
+    "plazaReturn": [
+     58,
+     "",
+     "scene",
+     8506944
+    ],
+    "peak": [
+     43,
+     "air/inside",
+     "interior-ready",
+     21178856
+    ],
+    "admissionBound": 21178856,
+    "peakNear": "air",
+    "peakAt": [
+     -37.802434961449094,
+     62.0441635784115
+    ],
+    "maximum": 21178856,
+    "gzip": {
+     "plaza": 743827,
+     "air-street": 17346,
+     "air-inside": 11191,
+     "air-activities": 0,
+     "return": 0,
+     "revisit-and-back": 0
+    }
+   },
+   {
+    "width": 320,
+    "firstPlaza": [
+     0,
+     "",
+     "scene",
+     8062300
+    ],
+    "districts": [
+     [
+      10,
+      "air",
+      "ready",
+      13216880
+     ]
+    ],
+    "interiors": [
+     [
+      23,
+      "air/inside",
+      "interior-ready",
+      21177776
+     ],
+     [
+      44,
+      "air/inside",
+      "interior-ready",
+      21178856
+     ]
+    ],
+    "plazaReturn": [
+     58,
+     "",
+     "scene",
+     8506944
+    ],
+    "peak": [
+     44,
+     "air/inside",
+     "interior-ready",
+     21178856
+    ],
+    "admissionBound": 21178856,
+    "peakNear": "air",
+    "peakAt": [
+     -37.796346021575715,
+     62.04075377208241
+    ],
+    "maximum": 21178856,
+    "gzip": {
+     "plaza": 743827,
+     "air-street": 17346,
+     "air-inside": 11191,
+     "air-activities": 0,
+     "return": 0,
+     "revisit-and-back": 0
+    }
+   }
+  ],
+  "port": [
+   {
+    "width": 1280,
+    "firstPlaza": [
+     0,
+     "",
+     "scene",
+     8062300
+    ],
+    "districts": [
+     [
+      17,
+      "port",
+      "ready",
+      11067052
+     ]
+    ],
+    "interiors": [],
+    "plazaReturn": [
+     29,
+     "",
+     "scene",
+     5926506
+    ],
+    "peak": [
+     22,
+     "",
+     "scene",
+     11093792
+    ],
+    "admissionBound": 11155764,
+    "peakNear": "port",
+    "peakAt": [
+     98.948,
+     60.3
+    ],
+    "maximum": 11155764,
+    "gzip": {
+     "plaza": 743827,
+     "port-street": 17627,
+     "port-inside": 0,
+     "port-activities": 0,
+     "return": 0,
+     "revisit-and-back": 0
+    }
+   },
+   {
+    "width": 390,
+    "firstPlaza": [
+     0,
+     "",
+     "scene",
+     8062300
+    ],
+    "districts": [
+     [
+      15,
+      "port",
+      "ready",
+      11067052
+     ]
+    ],
+    "interiors": [],
+    "plazaReturn": [
+     28,
+     "",
+     "scene",
+     5926506
+    ],
+    "peak": [
+     21,
+     "",
+     "scene",
+     11093792
+    ],
+    "admissionBound": 11155764,
+    "peakNear": "port",
+    "peakAt": [
+     98.50452000000006,
+     60.3
+    ],
+    "maximum": 11155764,
+    "gzip": {
+     "plaza": 743827,
+     "port-street": 17627,
+     "port-inside": 0,
+     "port-activities": 0,
+     "return": 0,
+     "revisit-and-back": 0
+    }
+   },
+   {
+    "width": 320,
+    "firstPlaza": [
+     0,
+     "",
+     "scene",
+     8062300
+    ],
+    "districts": [
+     [
+      16,
+      "port",
+      "ready",
+      11067052
+     ]
+    ],
+    "interiors": [],
+    "plazaReturn": [
+     29,
+     "",
+     "scene",
+     5926506
+    ],
+    "peak": [
+     22,
+     "",
+     "scene",
+     11093792
+    ],
+    "admissionBound": 11155764,
+    "peakNear": "port",
+    "peakAt": [
+     98.73136800000005,
+     60.3
+    ],
+    "maximum": 11155764,
+    "gzip": {
+     "plaza": 743827,
+     "port-street": 17627,
+     "port-inside": 0,
+     "port-activities": 0,
+     "return": 0,
+     "revisit-and-back": 0
+    }
+   }
+  ]
+ },
+ "after": {
+  "clinic": [
+   {
+    "width": 1280,
+    "firstPlaza": [
+     0,
+     "",
+     "scene",
+     8027716
+    ],
+    "districts": [
+     [
+      6,
+      "clinic",
+      "ready",
+      9033200
+     ]
+    ],
+    "interiors": [
+     [
+      17,
+      "clinic/inside",
+      "interior-ready",
+      14784750
+     ]
+    ],
+    "plazaReturn": [
+     49,
+     "",
+     "scene",
+     8288212
+    ],
+    "peak": [
+     41,
+     "clinic",
+     "study",
+     19059382
+    ],
+    "admissionBound": 14784750,
+    "peakNear": "clinic",
+    "peakAt": [
+     -25,
+     7.311999999999999
+    ],
+    "maximum": 19059382,
+    "gzip": {
+     "plaza": 752639,
+     "clinic-street": 12830,
+     "clinic-inside": 8033,
+     "clinic-activities": 2019208,
+     "return": 0,
+     "revisit-and-back": 0
+    }
+   },
+   {
+    "width": 390,
+    "firstPlaza": [
+     0,
+     "",
+     "scene",
+     8027716
+    ],
+    "districts": [
+     [
+      6,
+      "clinic",
+      "ready",
+      9033200
+     ]
+    ],
+    "interiors": [
+     [
+      17,
+      "clinic/inside",
+      "interior-ready",
+      14784750
+     ]
+    ],
+    "plazaReturn": [
+     49,
+     "",
+     "scene",
+     8288212
+    ],
+    "peak": [
+     41,
+     "clinic",
+     "study",
+     19388238
+    ],
+    "admissionBound": 14784750,
+    "peakNear": "clinic",
+    "peakAt": [
+     -25,
+     7.311999999999999
+    ],
+    "maximum": 19388238,
+    "gzip": {
+     "plaza": 752639,
+     "clinic-street": 12830,
+     "clinic-inside": 8033,
+     "clinic-activities": 2019208,
+     "return": 0,
+     "revisit-and-back": 0
+    }
+   },
+   {
+    "width": 320,
+    "firstPlaza": [
+     0,
+     "",
+     "scene",
+     8027716
+    ],
+    "districts": [
+     [
+      6,
+      "clinic",
+      "ready",
+      9033200
+     ]
+    ],
+    "interiors": [
+     [
+      17,
+      "clinic/inside",
+      "interior-ready",
+      14784750
+     ]
+    ],
+    "plazaReturn": [
+     49,
+     "",
+     "scene",
+     8288212
+    ],
+    "peak": [
+     41,
+     "clinic",
+     "study",
+     19388238
+    ],
+    "admissionBound": 14784750,
+    "peakNear": "clinic",
+    "peakAt": [
+     -25,
+     7.311999999999999
+    ],
+    "maximum": 19388238,
+    "gzip": {
+     "plaza": 752639,
+     "clinic-street": 12830,
+     "clinic-inside": 8033,
+     "clinic-activities": 2019208,
+     "return": 0,
+     "revisit-and-back": 0
+    }
+   }
+  ],
+  "school": [
+   {
+    "width": 1280,
+    "firstPlaza": [
+     0,
+     "",
+     "scene",
+     8027716
+    ],
+    "districts": [
+     [
+      10,
+      "school",
+      "ready",
+      10248704
+     ]
+    ],
+    "interiors": [
+     [
+      18,
+      "school/inside",
+      "interior-ready",
+      13167816
+     ]
+    ],
+    "plazaReturn": [
+     27,
+     "",
+     "scene",
+     8790992
+    ],
+    "peak": [
+     18,
+     "school/inside",
+     "interior-ready",
+     13167816
+    ],
+    "admissionBound": 13167816,
+    "peakNear": "school",
+    "peakAt": [
+     -7.62,
+     18.604320000000037
+    ],
+    "maximum": 13167816,
+    "gzip": {
+     "plaza": 752651,
+     "school-street": 15966,
+     "school-inside": 3117,
+     "school-activities": 0,
+     "return": 0,
+     "revisit-and-back": 0
+    }
+   },
+   {
+    "width": 390,
+    "firstPlaza": [
+     0,
+     "",
+     "scene",
+     8027716
+    ],
+    "districts": [
+     [
+      10,
+      "school",
+      "ready",
+      10248704
+     ]
+    ],
+    "interiors": [
+     [
+      18,
+      "school/inside",
+      "interior-ready",
+      13167816
+     ]
+    ],
+    "plazaReturn": [
+     27,
+     "",
+     "scene",
+     8790992
+    ],
+    "peak": [
+     18,
+     "school/inside",
+     "interior-ready",
+     13167816
+    ],
+    "admissionBound": 13167816,
+    "peakNear": "school",
+    "peakAt": [
+     -7.62,
+     18.650016000000036
+    ],
+    "maximum": 13167816,
+    "gzip": {
+     "plaza": 752651,
+     "school-street": 15966,
+     "school-inside": 3117,
+     "school-activities": 0,
+     "return": 0,
+     "revisit-and-back": 0
+    }
+   },
+   {
+    "width": 320,
+    "firstPlaza": [
+     0,
+     "",
+     "scene",
+     8027716
+    ],
+    "districts": [
+     [
+      10,
+      "school",
+      "ready",
+      10248704
+     ]
+    ],
+    "interiors": [
+     [
+      18,
+      "school/inside",
+      "interior-ready",
+      13167816
+     ]
+    ],
+    "plazaReturn": [
+     27,
+     "",
+     "scene",
+     8790992
+    ],
+    "peak": [
+     18,
+     "school/inside",
+     "interior-ready",
+     13167816
+    ],
+    "admissionBound": 13167816,
+    "peakNear": "school",
+    "peakAt": [
+     -7.62,
+     19.492672000000052
+    ],
+    "maximum": 13167816,
+    "gzip": {
+     "plaza": 752651,
+     "school-street": 15966,
+     "school-inside": 3117,
+     "school-activities": 0,
+     "return": 0,
+     "revisit-and-back": 0
+    }
+   }
+  ],
+  "library": [
+   {
+    "width": 1280,
+    "firstPlaza": [
+     0,
+     "",
+     "scene",
+     8027716
+    ],
+    "districts": [
+     [
+      10,
+      "library",
+      "ready",
+      9696408
+     ]
+    ],
+    "interiors": [
+     [
+      20,
+      "library/inside",
+      "interior-ready",
+      12876586
+     ]
+    ],
+    "plazaReturn": [
+     34,
+     "",
+     "scene",
+     8240536
+    ],
+    "peak": [
+     22,
+     "",
+     "scene",
+     13117598
+    ],
+    "admissionBound": 12876586,
+    "peakNear": "library",
+    "peakAt": [
+     5.352219753188328,
+     17.597125321401844
+    ],
+    "maximum": 13117598,
+    "gzip": {
+     "plaza": 752911,
+     "library-street": 16226,
+     "library-inside": 3833,
+     "library-activities": 816,
+     "return": 0,
+     "revisit-and-back": 0
+    }
+   },
+   {
+    "width": 390,
+    "firstPlaza": [
+     0,
+     "",
+     "scene",
+     8027716
+    ],
+    "districts": [
+     [
+      10,
+      "library",
+      "ready",
+      9696408
+     ]
+    ],
+    "interiors": [
+     [
+      19,
+      "library/inside",
+      "interior-ready",
+      12876586
+     ]
+    ],
+    "plazaReturn": [
+     33,
+     "",
+     "scene",
+     8240536
+    ],
+    "peak": [
+     21,
+     "",
+     "scene",
+     13117598
+    ],
+    "admissionBound": 12876586,
+    "peakNear": "library",
+    "peakAt": [
+     5.214185320255656,
+     17.37739704040698
+    ],
+    "maximum": 13117598,
+    "gzip": {
+     "plaza": 752911,
+     "library-street": 16226,
+     "library-inside": 3833,
+     "library-activities": 816,
+     "return": 0,
+     "revisit-and-back": 0
+    }
+   },
+   {
+    "width": 320,
+    "firstPlaza": [
+     0,
+     "",
+     "scene",
+     8027716
+    ],
+    "districts": [
+     [
+      9,
+      "library",
+      "ready",
+      9696408
+     ]
+    ],
+    "interiors": [
+     [
+      18,
+      "library/inside",
+      "interior-ready",
+      12876586
+     ]
+    ],
+    "plazaReturn": [
+     33,
+     "",
+     "scene",
+     8240536
+    ],
+    "peak": [
+     20,
+     "",
+     "scene",
+     13117598
+    ],
+    "admissionBound": 12876586,
+    "peakNear": "library",
+    "peakAt": [
+     5.259618037174798,
+     17.44971850815582
+    ],
+    "maximum": 13117598,
+    "gzip": {
+     "plaza": 752911,
+     "library-street": 16226,
+     "library-inside": 3833,
+     "library-activities": 1632,
+     "return": 0,
+     "revisit-and-back": 0
+    }
+   }
+  ],
+  "air": [
+   {
+    "width": 1280,
+    "firstPlaza": [
+     0,
+     "",
+     "scene",
+     8027716
+    ],
+    "districts": [
+     [
+      12,
+      "air",
+      "ready",
+      13942888
+     ]
+    ],
+    "interiors": [
+     [
+      24,
+      "air/inside",
+      "interior-ready",
+      22027836
+     ],
+     [
+      45,
+      "air/inside",
+      "interior-ready",
+      22025676
+     ]
+    ],
+    "plazaReturn": [
+     59,
+     "",
+     "scene",
+     8573992
+    ],
+    "peak": [
+     24,
+     "air/inside",
+     "interior-ready",
+     22027836
+    ],
+    "admissionBound": 22027836,
+    "peakNear": "air",
+    "peakAt": [
+     -37.214729951505234,
+     62.44310647176103
+    ],
+    "maximum": 22027836,
+    "gzip": {
+     "plaza": 754714,
+     "air-street": 19668,
+     "air-inside": 11191,
+     "air-activities": 0,
+     "return": 0,
+     "revisit-and-back": 0
+    }
+   },
+   {
+    "width": 390,
+    "firstPlaza": [
+     0,
+     "",
+     "scene",
+     8027716
+    ],
+    "districts": [
+     [
+      12,
+      "air",
+      "ready",
+      13942888
+     ]
+    ],
+    "interiors": [
+     [
+      24,
+      "air/inside",
+      "interior-ready",
+      22027836
+     ],
+     [
+      45,
+      "air/inside",
+      "interior-ready",
+      22025676
+     ]
+    ],
+    "plazaReturn": [
+     60,
+     "",
+     "scene",
+     8573992
+    ],
+    "peak": [
+     24,
+     "air/inside",
+     "interior-ready",
+     22027836
+    ],
+    "admissionBound": 22027836,
+    "peakNear": "air",
+    "peakAt": [
+     -37.256085576738236,
+     62.46189615077868
+    ],
+    "maximum": 22027836,
+    "gzip": {
+     "plaza": 754714,
+     "air-street": 19668,
+     "air-inside": 11191,
+     "air-activities": 0,
+     "return": 0,
+     "revisit-and-back": 0
+    }
+   },
+   {
+    "width": 320,
+    "firstPlaza": [
+     0,
+     "",
+     "scene",
+     8027716
+    ],
+    "districts": [
+     [
+      12,
+      "air",
+      "ready",
+      13942888
+     ]
+    ],
+    "interiors": [
+     [
+      24,
+      "air/inside",
+      "interior-ready",
+      22027836
+     ],
+     [
+      45,
+      "air/inside",
+      "interior-ready",
+      22025676
+     ]
+    ],
+    "plazaReturn": [
+     60,
+     "",
+     "scene",
+     8573992
+    ],
+    "peak": [
+     24,
+     "air/inside",
+     "interior-ready",
+     22027836
+    ],
+    "admissionBound": 22027836,
+    "peakNear": "air",
+    "peakAt": [
+     -37.12359899290793,
+     62.40170167009338
+    ],
+    "maximum": 22027836,
+    "gzip": {
+     "plaza": 754714,
+     "air-street": 19668,
+     "air-inside": 11191,
+     "air-activities": 0,
+     "return": 0,
+     "revisit-and-back": 0
+    }
+   }
+  ],
+  "port": [
+   {
+    "width": 1280,
+    "firstPlaza": [
+     0,
+     "",
+     "scene",
+     8027716
+    ],
+    "districts": [
+     [
+      19,
+      "port",
+      "ready",
+      11653012
+     ]
+    ],
+    "interiors": [],
+    "plazaReturn": [
+     31,
+     "",
+     "scene",
+     5988170
+    ],
+    "peak": [
+     24,
+     "",
+     "scene",
+     11716984
+    ],
+    "admissionBound": 11757708,
+    "peakNear": "port",
+    "peakAt": [
+     98.59509600000003,
+     60.3
+    ],
+    "maximum": 11757708,
+    "gzip": {
+     "plaza": 756625,
+     "port-street": 20146,
+     "port-inside": 0,
+     "port-activities": 0,
+     "return": 0,
+     "revisit-and-back": 0
+    }
+   },
+   {
+    "width": 390,
+    "firstPlaza": [
+     0,
+     "",
+     "scene",
+     8027716
+    ],
+    "districts": [
+     [
+      19,
+      "port",
+      "ready",
+      11653012
+     ]
+    ],
+    "interiors": [],
+    "plazaReturn": [
+     31,
+     "",
+     "scene",
+     5988170
+    ],
+    "peak": [
+     24,
+     "",
+     "scene",
+     11716984
+    ],
+    "admissionBound": 11757708,
+    "peakNear": "port",
+    "peakAt": [
+     98.79882400000004,
+     60.3
+    ],
+    "maximum": 11757708,
+    "gzip": {
+     "plaza": 756625,
+     "port-street": 20146,
+     "port-inside": 0,
+     "port-activities": 0,
+     "return": 0,
+     "revisit-and-back": 0
+    }
+   },
+   {
+    "width": 320,
+    "firstPlaza": [
+     0,
+     "",
+     "scene",
+     8027716
+    ],
+    "districts": [
+     [
+      18,
+      "port",
+      "ready",
+      11690244
+     ]
+    ],
+    "interiors": [],
+    "plazaReturn": [
+     31,
+     "",
+     "scene",
+     5988170
+    ],
+    "peak": [
+     24,
+     "",
+     "scene",
+     11716984
+    ],
+    "admissionBound": 11794940,
+    "peakNear": "port",
+    "peakAt": [
+     98.77624800000002,
+     60.3
+    ],
+    "maximum": 11794940,
+    "gzip": {
+     "plaza": 756625,
+     "port-street": 20146,
+     "port-inside": 0,
+     "port-activities": 0,
+     "return": 0,
+     "revisit-and-back": 0
+    }
+   }
+  ]
+ },
+ "final": {
+  "chain": [
+   {
+    "width": 1280,
+    "firstPlaza": [
+     0,
+     "",
+     "scene",
+     8027716
+    ],
+    "districts": [
+     [
+      6,
+      "clinic",
+      "ready",
+      9145176
+     ],
+     [
+      69,
+      "shuttle",
+      "ready",
+      14991110
+     ],
+     [
+      77,
+      "clinic",
+      "ready",
+      9439208
+     ],
+     [
+      90,
+      "school",
+      "ready",
+      10731204
+     ],
+     [
+      116,
+      "library",
+      "ready",
+      9636748
+     ],
+     [
+      147,
+      "clinic",
+      "ready",
+      8987324
+     ],
+     [
+      159,
+      "shuttle",
+      "ready",
+      14913630
+     ],
+     [
+      175,
+      "farm",
+      "ready",
+      14935466
+     ],
+     [
+      186,
+      "fire",
+      "ready",
+      19517846
+     ],
+     [
+      196,
+      "mall",
+      "ready",
+      23423690
+     ],
+     [
+      209,
+      "air",
+      "ready",
+      14172624
+     ],
+     [
+      270,
+      "mall",
+      "ready",
+      23547206
+     ],
+     [
+      291,
+      "metro",
+      "ready",
+      17837228
+     ],
+     [
+      319,
+      "port",
+      "ready",
+      11762064
+     ],
+     [
+      354,
+      "metro",
+      "ready",
+      17581656
+     ],
+     [
+      370,
+      "grid",
+      "ready",
+      12619846
+     ],
+     [
+      380,
+      "mall",
+      "ready",
+      23380898
+     ],
+     [
+      397,
+      "air",
+      "ready",
+      14158624
+     ],
+     [
+      415,
+      "mall",
+      "ready",
+      23558106
+     ],
+     [
+      432,
+      "farm",
+      "ready",
+      14955978
+     ],
+     [
+      440,
+      "clinic",
+      "ready",
+      9385824
+     ],
+     [
+      450,
+      "shuttle",
+      "ready",
+      14949766
+     ],
+     [
+      458,
+      "clinic",
+      "ready",
+      9399584
+     ],
+     [
+      471,
+      "library",
+      "ready",
+      9698676
+     ],
+     [
+      484,
+      "school",
+      "ready",
+      10692220
+     ],
+     [
+      495,
+      "clinic",
+      "ready",
+      9312548
+     ],
+     [
+      506,
+      "shuttle",
+      "ready",
+      14889866
+     ],
+     [
+      514,
+      "clinic",
+      "ready",
+      9339684
+     ]
+    ],
+    "interiors": [
+     [
+      17,
+      "clinic/inside",
+      "interior-ready",
+      14863830
+     ],
+     [
+      56,
+      "clinic/inside",
+      "interior-ready",
+      14862750
+     ],
+     [
+      97,
+      "school/inside",
+      "interior-ready",
+      13344440
+     ],
+     [
+      124,
+      "library/inside",
+      "interior-ready",
+      13035798
+     ],
+     [
+      223,
+      "air/inside",
+      "interior-ready",
+      22025892
+     ],
+     [
+      244,
+      "air/inside",
+      "interior-ready",
+      22022996
+     ]
+    ],
+    "plazaReturn": [
+     518,
+     "",
+     "scene",
+     8285180
+    ],
+    "peak": [
+     383,
+     "",
+     "scene",
+     23621338
+    ],
+    "admissionBound": 24564998,
+    "peakNear": "mall",
+    "peakAt": [
+     -8.511997831921697,
+     42.05882591620463
+    ],
+    "maximum": 24564998,
+    "gzip": {
+     "plaza": 756625,
+     "clinic-street": 12830,
+     "clinic-inside": 8033,
+     "clinic-activities": 2019208,
+     "school-street": 22187,
+     "school-inside": 2213,
+     "school-activities": 0,
+     "library-street": 7471,
+     "library-inside": 2929,
+     "library-activities": 1632,
+     "air-street": 56624,
+     "air-inside": 9230,
+     "air-activities": 0,
+     "port-street": 25252,
+     "port-inside": 0,
+     "port-activities": 0,
+     "port-to-air-return": 7385,
+     "air-to-library-return": 0,
+     "library-to-school-return": 0,
+     "school-to-clinic-return": 0,
+     "return": 0
+    }
+   },
+   {
+    "width": 390,
+    "firstPlaza": [
+     0,
+     "",
+     "scene",
+     8027716
+    ],
+    "districts": [
+     [
+      6,
+      "clinic",
+      "ready",
+      9145176
+     ],
+     [
+      69,
+      "shuttle",
+      "ready",
+      14991110
+     ],
+     [
+      77,
+      "clinic",
+      "ready",
+      9439208
+     ],
+     [
+      89,
+      "school",
+      "ready",
+      10731204
+     ],
+     [
+      115,
+      "library",
+      "ready",
+      9636748
+     ],
+     [
+      145,
+      "clinic",
+      "ready",
+      8987324
+     ],
+     [
+      156,
+      "shuttle",
+      "ready",
+      14913630
+     ],
+     [
+      172,
+      "farm",
+      "ready",
+      14935466
+     ],
+     [
+      183,
+      "fire",
+      "ready",
+      19517846
+     ],
+     [
+      193,
+      "mall",
+      "ready",
+      23423690
+     ],
+     [
+      206,
+      "air",
+      "ready",
+      14172624
+     ],
+     [
+      267,
+      "mall",
+      "ready",
+      23547206
+     ],
+     [
+      289,
+      "metro",
+      "ready",
+      17706876
+     ],
+     [
+      315,
+      "port",
+      "ready",
+      11762064
+     ],
+     [
+      351,
+      "metro",
+      "ready",
+      17581656
+     ],
+     [
+      363,
+      "mall",
+      "ready",
+      23427054
+     ],
+     [
+      380,
+      "air",
+      "ready",
+      14128064
+     ],
+     [
+      400,
+      "mall",
+      "ready",
+      23556162
+     ],
+     [
+      417,
+      "farm",
+      "ready",
+      14942426
+     ],
+     [
+      425,
+      "clinic",
+      "ready",
+      9381952
+     ],
+     [
+      435,
+      "shuttle",
+      "ready",
+      14936630
+     ],
+     [
+      443,
+      "clinic",
+      "ready",
+      9386448
+     ],
+     [
+      456,
+      "library",
+      "ready",
+      9702408
+     ],
+     [
+      469,
+      "school",
+      "ready",
+      10691356
+     ],
+     [
+      480,
+      "clinic",
+      "ready",
+      9312548
+     ],
+     [
+      491,
+      "shuttle",
+      "ready",
+      14891162
+     ],
+     [
+      499,
+      "clinic",
+      "ready",
+      9339684
+     ]
+    ],
+    "interiors": [
+     [
+      17,
+      "clinic/inside",
+      "interior-ready",
+      14863830
+     ],
+     [
+      56,
+      "clinic/inside",
+      "interior-ready",
+      14862750
+     ],
+     [
+      96,
+      "school/inside",
+      "interior-ready",
+      13344440
+     ],
+     [
+      123,
+      "library/inside",
+      "interior-ready",
+      13035798
+     ],
+     [
+      220,
+      "air/inside",
+      "interior-ready",
+      22025892
+     ],
+     [
+      241,
+      "air/inside",
+      "interior-ready",
+      22022996
+     ]
+    ],
+    "plazaReturn": [
+     503,
+     "",
+     "scene",
+     8285180
+    ],
+    "peak": [
+     366,
+     "",
+     "scene",
+     23661254
+    ],
+    "admissionBound": 24563054,
+    "peakNear": "mall",
+    "peakAt": [
+     -8.753483121574883,
+     42.024345923196485
+    ],
+    "maximum": 24563054,
+    "gzip": {
+     "plaza": 756625,
+     "clinic-street": 12830,
+     "clinic-inside": 8033,
+     "clinic-activities": 2019208,
+     "school-street": 22187,
+     "school-inside": 2213,
+     "school-activities": 0,
+     "library-street": 7471,
+     "library-inside": 2929,
+     "library-activities": 1632,
+     "air-street": 56624,
+     "air-inside": 9230,
+     "air-activities": 0,
+     "port-street": 25252,
+     "port-inside": 0,
+     "port-activities": 0,
+     "port-to-air-return": 0,
+     "air-to-library-return": 0,
+     "library-to-school-return": 0,
+     "school-to-clinic-return": 0,
+     "return": 0
+    }
+   },
+   {
+    "width": 320,
+    "firstPlaza": [
+     0,
+     "",
+     "scene",
+     8027716
+    ],
+    "districts": [
+     [
+      6,
+      "clinic",
+      "ready",
+      9145176
+     ],
+     [
+      69,
+      "shuttle",
+      "ready",
+      14991110
+     ],
+     [
+      77,
+      "clinic",
+      "ready",
+      9439208
+     ],
+     [
+      89,
+      "school",
+      "ready",
+      10731204
+     ],
+     [
+      115,
+      "library",
+      "ready",
+      9636748
+     ],
+     [
+      145,
+      "clinic",
+      "ready",
+      8987324
+     ],
+     [
+      156,
+      "shuttle",
+      "ready",
+      14913630
+     ],
+     [
+      172,
+      "farm",
+      "ready",
+      14935466
+     ],
+     [
+      183,
+      "fire",
+      "ready",
+      19517846
+     ],
+     [
+      193,
+      "mall",
+      "ready",
+      23423690
+     ],
+     [
+      206,
+      "air",
+      "ready",
+      14172624
+     ],
+     [
+      268,
+      "mall",
+      "ready",
+      23547206
+     ],
+     [
+      290,
+      "metro",
+      "ready",
+      17706876
+     ],
+     [
+      317,
+      "port",
+      "ready",
+      11762064
+     ],
+     [
+      353,
+      "metro",
+      "ready",
+      17581656
+     ],
+     [
+      369,
+      "grid",
+      "ready",
+      12619846
+     ],
+     [
+      379,
+      "mall",
+      "ready",
+      23380898
+     ],
+     [
+      396,
+      "air",
+      "ready",
+      14158624
+     ],
+     [
+      416,
+      "mall",
+      "ready",
+      23555002
+     ],
+     [
+      433,
+      "farm",
+      "ready",
+      14955978
+     ],
+     [
+      441,
+      "clinic",
+      "ready",
+      9385824
+     ],
+     [
+      452,
+      "shuttle",
+      "ready",
+      14951702
+     ],
+     [
+      460,
+      "clinic",
+      "ready",
+      9399584
+     ],
+     [
+      473,
+      "library",
+      "ready",
+      9698676
+     ],
+     [
+      486,
+      "school",
+      "ready",
+      10692220
+     ],
+     [
+      496,
+      "clinic",
+      "ready",
+      9312548
+     ],
+     [
+      507,
+      "shuttle",
+      "ready",
+      14889866
+     ],
+     [
+      515,
+      "clinic",
+      "ready",
+      9339684
+     ]
+    ],
+    "interiors": [
+     [
+      17,
+      "clinic/inside",
+      "interior-ready",
+      14863830
+     ],
+     [
+      56,
+      "clinic/inside",
+      "interior-ready",
+      14862750
+     ],
+     [
+      96,
+      "school/inside",
+      "interior-ready",
+      13344440
+     ],
+     [
+      123,
+      "library/inside",
+      "interior-ready",
+      13035798
+     ],
+     [
+      220,
+      "air/inside",
+      "interior-ready",
+      22025892
+     ],
+     [
+      241,
+      "air/inside",
+      "interior-ready",
+      22022996
+     ]
+    ],
+    "plazaReturn": [
+     519,
+     "",
+     "scene",
+     8285180
+    ],
+    "peak": [
+     382,
+     "",
+     "scene",
+     23621338
+    ],
+    "admissionBound": 24561894,
+    "peakNear": "mall",
+    "peakAt": [
+     -8.6809257199394,
+     42.054374201560115
+    ],
+    "maximum": 24561894,
+    "gzip": {
+     "plaza": 756625,
+     "clinic-street": 12830,
+     "clinic-inside": 8033,
+     "clinic-activities": 2019208,
+     "school-street": 22187,
+     "school-inside": 2213,
+     "school-activities": 0,
+     "library-street": 7471,
+     "library-inside": 2929,
+     "library-activities": 816,
+     "air-street": 56624,
+     "air-inside": 9230,
+     "air-activities": 0,
+     "port-street": 25252,
+     "port-inside": 0,
+     "port-activities": 0,
+     "port-to-air-return": 7385,
+     "air-to-library-return": 0,
+     "library-to-school-return": 0,
+     "school-to-clinic-return": 0,
+     "return": 0
+    }
+   }
+  ]
+ }
+}

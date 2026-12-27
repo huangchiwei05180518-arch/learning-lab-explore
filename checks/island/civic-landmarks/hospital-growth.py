@@ -64,7 +64,7 @@ def diagram(b,url,dest):
     assert not errors, errors
     return frames
 
-def tour(b,url,dest,width,additions):
+def tour(b,url,dest,width,additions,stop_count):
     errors=[]
     p=new_page(b,url,width,errors,1 if width==1280 else 2,INSTRUMENT,
                height={1280:900,390:844,320:568}[width])
@@ -76,12 +76,12 @@ def tour(b,url,dest,width,additions):
     settle(p)
     start=pose(p)
     steps=[]
-    for n in range(1,14+len(additions)):
+    for n in range(1,stop_count+1):
         label=p.locator(GUIDE).inner_text()
         next_stop(p,'hospital',n,timeout=120000)
         loc=pose(p)
         steps.append([label,loc])
-        if n in (3,7) or 11<n<=11+len(additions) or n==13+len(additions):
+        if n in (3,7) or 11<n<=11+len(additions) or n==stop_count:
             p.screenshot(path=dest/f'{width}-{n:02}.png',scale='css')
         if 11<n<=11+len(additions):
             assert label==additions[n-12][-1][0]
@@ -89,7 +89,7 @@ def tour(b,url,dest,width,additions):
         print(width,n,label,flush=True)
     events=p.evaluate('crossings')
     assert steps[-1][1]==start
-    assert sum(m['phase']=='interior-release' and m['id']=='clinic/inside' for m in events)==1
+    assert sum(m['phase']=='interior-release' and m['id']=='clinic/inside' for m in events)==(2 if stop_count>13+len(additions) else 1)
     assert (peak:=max(m['total'] for m in events))<=24*1024**2
     assert not errors,errors
     p.close()
@@ -136,7 +136,7 @@ def test(dest):
                 else:
                     for key in ['west',*['front' if k=='recovery' else 'rear' for k in keys]]:
                         assert frames[key]!=first[key],(name,key)
-                    row['visits']=[tour(b,url,d,w,row['units']) for w in args.width]
+                    row['visits']=[tour(b,url,d,w,row['units'],row['stops']) for w in args.width]
                 (dest/'growth.json').write_text(json.dumps(report,ensure_ascii=False,indent=1)+'\n')
     print('PASS roster and restoration',list(cases))
 
@@ -178,7 +178,7 @@ def stress(dest):
         assert source.count("// {id:'")==2
         target.write_text(source.replace("// {id:'","{id:'"))
         subprocess.run([sys.executable, str(Path(__file__).with_name('walk.py').resolve()),
-                        '--tree',str(copy),'--areas','clinic','--extra-clinic-stops','2',
+                        '--tree',str(copy),'--areas','clinic','--extra-clinic-stops','11',
                         '--width',*map(str,args.width),'--out',str(dest.resolve())],check=True)
 
 ap=argparse.ArgumentParser(description=__doc__)

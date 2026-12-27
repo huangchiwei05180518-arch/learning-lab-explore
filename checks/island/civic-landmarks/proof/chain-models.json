@@ -1,0 +1,127 @@
+{
+ "clinic": {
+  "bytes": 362036,
+  "sha256": "ed9db0e7f13d16a68ad62cb0c95823eb440f1520bd4103d176f68e075358f4c2",
+  "triangles": 9688,
+  "objects": 5,
+  "origin": [
+   0,
+   0
+  ],
+  "validator": "2.0.0-dev.3.10",
+  "warnings": 0,
+  "errors": 0,
+  "referenceEqual": [
+   true,
+   true,
+   true
+  ],
+  "roundtripEqual": [
+   true,
+   true,
+   true
+  ],
+  "maximumDifference": 0,
+  "maxMeanDifference": 0.0
+ },
+ "school": {
+  "bytes": 597412,
+  "sha256": "aac716224b0428f7cbcc5bcbf395a1d45628c80f76f38b12b9ac7fed9e81eeb4",
+  "triangles": 18266,
+  "objects": 17,
+  "origin": [
+   0,
+   0
+  ],
+  "validator": "2.0.0-dev.3.10",
+  "warnings": 0,
+  "errors": 0,
+  "referenceEqual": [
+   true,
+   true,
+   true
+  ],
+  "roundtripEqual": [
+   true,
+   true,
+   false
+  ],
+  "maximumDifference": 1,
+  "maxMeanDifference": 8.590133101851852e-05
+ },
+ "library": {
+  "bytes": 700436,
+  "sha256": "59b127552df47dffe4cf011c37b7610191f22936f3b065b2e755787c4b7ad109",
+  "triangles": 19347,
+  "objects": 13,
+  "origin": [
+   0,
+   0
+  ],
+  "validator": "2.0.0-dev.3.10",
+  "warnings": 0,
+  "errors": 0,
+  "referenceEqual": [
+   true,
+   true,
+   true
+  ],
+  "roundtripEqual": [
+   true,
+   true,
+   false
+  ],
+  "maximumDifference": 2,
+  "maxMeanDifference": 0.0035147961275077163
+ },
+ "air": {
+  "bytes": 1888280,
+  "sha256": "c3eedfb18093324012121de97d393ff35abd1bae76d0ecc819548cde4c8fa605",
+  "triangles": 54932,
+  "objects": 37,
+  "origin": [
+   -31,
+   65
+  ],
+  "validator": "2.0.0-dev.3.10",
+  "warnings": 0,
+  "errors": 0,
+  "referenceEqual": [
+   true,
+   true,
+   true
+  ],
+  "roundtripEqual": [
+   false,
+   false,
+   false
+  ],
+  "maximumDifference": 3,
+  "maxMeanDifference": 0.00030894338348765434
+ },
+ "port": {
+  "bytes": 1550536,
+  "sha256": "69d5370838a520604e6dda88381d0c8f62b320c94005fa6675281e77dc3d0af7",
+  "triangles": 48566,
+  "objects": 22,
+  "origin": [
+   95.7,
+   60.3
+  ],
+  "validator": "2.0.0-dev.3.10",
+  "warnings": 0,
+  "errors": 0,
+  "referenceEqual": [
+   true,
+   true,
+   true
+  ],
+  "roundtripEqual": [
+   true,
+   true,
+   true
+  ],
+  "maximumDifference": 0,
+  "maxMeanDifference": 0.0
+ }
+}

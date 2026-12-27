@@ -1,0 +1,515 @@
+{
+ "second": "bf675107a011f4e399b773df1a511fae3b140bea",
+ "ancestor": "8dac5fb55d8c940b35fbf61e0638727e7ac7f5f3",
+ "checks": {
+  "6da95b7": {
+   "commit": "6da95b7bcd20895c09474e7850c7564c79502394",
+   "overlap": [
+    "city/architecture/air-rim.min.js",
+    "city/architecture/cloud-garden.js",
+    "city/architecture/sites.min.js",
+    "city/architecture/street-forms.min.js"
+   ]
+  },
+  "ad3a8a9": {
+   "commit": "ad3a8a9024a7cbb35d11b78aa400559aa978e987",
+   "overlap": [
+    "city/architecture/air-rim.min.js",
+    "city/architecture/cloud-garden.js",
+    "city/architecture/sites.min.js",
+    "city/architecture/street-forms.min.js"
+   ]
+  }
+ },
+ "cloudGardenTrial": "Keep the main continuous waterfall. The only conflicting lines are the older unused helper in cloud-garden.js. Retain other automatic hunks and rebuild street assets in this export.",
+ "gardenTrialSha256": "6c5246328044f20dabca7cc548e750fc842376f3b29aa1ba9d537add2489504d",
+ "soleSourceConflictLines": 45,
+ "writesToBranches": false,
+ "sameConflictsBeforeAndAfter": true,
+ "extra": {
+  "terminal-roof": "OK",
+  "terminal": "FAIL",
+  "sill-air": "OK",
+  "school-air": "OK",
+  "drill-growth": "OK",
+  "fire-profile": "OK",
+  "civic-landmarks/air-sight": "OK",
+  "civic-landmarks/port-sight": "OK",
+  "civic-landmarks/library-sight": "OK"
+ },
+ "trialChecks": {
+  "street-assets": "OK",
+  "routes": "OK",
+  "ownership": "OK",
+  "campus": "OK",
+  "air-garden": "OK",
+  "gardens": "OK",
+  "placement": "OK",
+  "window-rays": "OK",
+  "sign-clearance": "OK",
+  "terminal-roof": "OK",
+  "terminal": "FAIL",
+  "sill-air": "OK",
+  "school-air": "OK",
+  "drill-growth": "OK",
+  "fire-profile": "OK",
+  "civic-landmarks/air-sight": "OK",
+  "civic-landmarks/port-sight": "OK",
+  "civic-landmarks/library-sight": "OK"
+ },
+ "errors": {
+  "terminal": "AssertionError [ERR_ASSERTION]: canopy faces the transfer",
+  "door-sweep": "AssertionError [ERR_ASSERTION]: cinema 7 下樓回商場 eye close to solid {\"d\":0.16769774671973775,\"point\":[-4,2.319,33.853],\"wall\":[-4.266,2.442,33.74,-3.168,2.453,33.74],\"part\":[\"shell\"]}"
+ },
+ "station": {
+  "snapshot-6da95b7": {
+   "edge": [
+    6.725,
+    5.779999999999999
+   ],
+   "difference": 0.9450000000000003
+  },
+  "live6": {
+   "edge": [
+    6.725,
+    5.779999999999999
+   ],
+   "difference": 0.9450000000000003
+  },
+  "line2-fire-trial": {
+   "edge": [
+    6.725,
+    5.779999999999999
+   ],
+   "difference": 0.9450000000000003
+  },
+  "flight-trial": {
+   "edge": [
+    6.725,
+    5.779999999999999
+   ],
+   "difference": 0.9450000000000003
+  }
+ },
+ "flight": {
+  "head": "b7d24f1bd4cc72219495d5e19a4de428313f07b1",
+  "lane": "line2/facade-01",
+  "main": "6da95b7bcd20895c09474e7850c7564c79502394",
+  "candidate": "ad3a8a9024a7cbb35d11b78aa400559aa978e987",
+  "conflicts": {
+   "6da95b7": [
+    "checks/island/air-garden.md",
+    "city/architecture/air-rim.js",
+    "city/architecture/air-rim.min.js",
+    "city/architecture/cloud-garden.js",
+    "city/architecture/sites.min.js",
+    "city/architecture/street-forms.min.js",
+    "city/architecture/terminal.js"
+   ],
+   "ad3a8a9": [
+    "checks/island/air-garden.md",
+    "city/architecture/air-rim.js",
+    "city/architecture/air-rim.min.js",
+    "city/architecture/cloud-garden.js",
+    "city/architecture/sites.min.js",
+    "city/architecture/street-forms.min.js",
+    "city/architecture/terminal.js"
+   ]
+  },
+  "edits": {
+   "checks/island/air-garden.md": {
+    "choice": "Place both historical measurements in the temporary document.",
+    "sha256": "42ec085a722d7914a3fa820944c3b80a295d32b449aad7907ab07ed5c3ea8b49"
+   },
+   "city/architecture/air-rim.js": {
+    "choice": "Use the conditional hedge with a passage behind the arrivals hall.",
+    "sha256": "b1580dbd850d2ee1b51dd76339f556bba1441e737330944f1eb010ac52d05183"
+   },
+   "city/architecture/cloud-garden.js": {
+    "choice": "Keep the continuous main waterfall without the unused older water helper.",
+    "sha256": "6c5246328044f20dabca7cc548e750fc842376f3b29aa1ba9d537add2489504d"
+   },
+   "city/architecture/terminal.js": {
+    "choice": "Keep the approach prefetch and add the new gallery loader.",
+    "sha256": "dec68e16d4a9b7d17513300b41d4d49fea72deba1f1d0fa7029078f03c2256af"
+   }
+  },
+  "tests": {
+   "checks/island/street-assets.mjs": "OK",
+   "checks/island/street-assets.mjs --check": "OK",
+   "checks/island/air-growth.mjs": "OK",
+   "checks/island/air-growth.mjs --empty": "OK",
+   "checks/island/air-growth.mjs --deep": "OK",
+   "checks/island/air-garden.mjs": "OK",
+   "checks/island/civic-landmarks/air-sight.mjs": "OK",
+   "checks/island/sill-air.mjs": "OK",
+   "checks/island/clinic-growth.mjs": "OK",
+   "checks/island/gardens.mjs": "OK",
+   "checks/island/ownership.mjs": "OK",
+   "checks/island/placement.mjs": "OK",
+   "checks/island/sign-clearance.mjs": "OK",
+   "checks/island/window-rays.mjs": "OK",
+   "checks/island/routes.mjs": "OK"
+  },
+  "terminal": {
+   "same18": true,
+   "counts": [
+    18,
+    4
+   ],
+   "doorEqual": true,
+   "additional": [
+    "看機翼的剖面",
+    "看風扇與核心",
+    "走到飛行展廊後窗",
+    "回抵達區"
+   ]
+  },
+  "geometry": {
+   "empty": "PASS empty collection, closed wall, no extension or tour\nPASS 6 rays 0 positions",
+   "normal": "{\"count\":2,\"length\":6.477000000000004,\"back\":82.791,\"bulbs\":4,\"paths\":4}\nPASS 89 rays 1398 positions",
+   "deep": "{\"count\":18,\"length\":62.005000000000024,\"back\":138.31900000000002,\"bulbs\":44,\"paths\":20}\nPASS 513 rays 12693 positions",
+   "routes": "OK 286 stops, 7 swept departures, doors, equipment, lifts and resource ownership",
+   "air-sight": "street 1316 triangles, 86 high within roof, 5.276 top, 995 rays clear\nnear 12338 triangles, 435 high within roof, 7.545 top, 995 rays clear\n1323 interior rays clear"
+  },
+  "browser": "Not exercised in this separate trial"
+ },
+ "mergesToMain": false,
+ "line2Edited": false,
+ "dryOnly": true,
+ "fleet": {
+  "head": "bf7e0e662568583b1934dbd5458da3eeec51a29b",
+  "lane": "line2/facade-01",
+  "main": "6da95b7bcd20895c09474e7850c7564c79502394",
+  "candidate": "ad3a8a9024a7cbb35d11b78aa400559aa978e987",
+  "conflicts": {
+   "6da95b7": [
+    "checks/island/air-garden.md",
+    "city/architecture/air-rim.js",
+    "city/architecture/air-rim.min.js",
+    "city/architecture/cloud-garden.js",
+    "city/architecture/sites.min.js",
+    "city/architecture/street-forms.min.js",
+    "city/architecture/terminal.js"
+   ],
+   "ad3a8a9": [
+    "checks/island/air-garden.md",
+    "city/architecture/air-rim.js",
+    "city/architecture/air-rim.min.js",
+    "city/architecture/cloud-garden.js",
+    "city/architecture/sites.min.js",
+    "city/architecture/street-forms.min.js",
+    "city/architecture/terminal.js"
+   ]
+  },
+  "edits": {
+   "checks/island/air-garden.md": {
+    "choice": "Place both historical measurements in the temporary document.",
+    "sha256": "42ec085a722d7914a3fa820944c3b80a295d32b449aad7907ab07ed5c3ea8b49"
+   },
+   "city/architecture/air-rim.js": {
+    "choice": "Use the conditional hedge with a passage behind the arrivals hall.",
+    "sha256": "b1580dbd850d2ee1b51dd76339f556bba1441e737330944f1eb010ac52d05183"
+   },
+   "city/architecture/cloud-garden.js": {
+    "choice": "Keep the continuous main waterfall without the unused older water helper.",
+    "sha256": "6c5246328044f20dabca7cc548e750fc842376f3b29aa1ba9d537add2489504d"
+   },
+   "city/architecture/terminal.js": {
+    "choice": "Keep the approach prefetch and add the new gallery loader.",
+    "sha256": "dec68e16d4a9b7d17513300b41d4d49fea72deba1f1d0fa7029078f03c2256af"
+   }
+  },
+  "tests": {
+   "checks/island/street-assets.mjs": "OK",
+   "checks/island/street-assets.mjs --check": "OK",
+   "checks/island/air-growth.mjs": "OK",
+   "checks/island/air-growth.mjs --empty": "OK",
+   "checks/island/air-growth.mjs --deep": "OK",
+   "checks/island/air-service.mjs": "OK",
+   "checks/island/air-garden.mjs": "OK",
+   "checks/island/civic-landmarks/air-sight.mjs": "OK",
+   "checks/island/sill-air.mjs": "OK",
+   "checks/island/clinic-growth.mjs": "OK",
+   "checks/island/gardens.mjs": "OK",
+   "checks/island/ownership.mjs": "OK",
+   "checks/island/placement.mjs": "OK",
+   "checks/island/sign-clearance.mjs": "OK",
+   "checks/island/window-rays.mjs": "OK",
+   "checks/island/routes.mjs": "OK"
+  },
+  "terminal": {
+   "same18": true,
+   "counts": [
+    18,
+    4
+   ],
+   "doorEqual": true,
+   "additional": [
+    "看機翼的剖面",
+    "看風扇與核心",
+    "走到飛行展廊後窗",
+    "回抵達區"
+   ]
+  },
+  "ground": "car 146188 B [ 1.918, 1.593, 3.596 ]\nscooter 105628 B [ 0.878, 1.356, 2.056 ]\ntug 139300 B [ 1.257, 2.182, 2.691 ]\ndolly 109348 B [ 1.03, 0.859, 1.109 ]\nPASS 45 rays 528 walk points 12324 vertices 500464 B, gap 0",
+  "route": "OK 286 stops, 7 swept departures, doors, equipment, lifts and resource ownership",
+  "scope": "Read-only source rehearsal. No browser acceptance of this pending branch."
+ },
+ "arena": {
+  "commit": "5c5ba30bef46bcddfe25b31690f36f380c848216",
+  "main": "173f05089098c1c99a4d13bba22b35533f5eb6cf",
+  "changedByMain": [
+   "checks/island/arena-wave.mjs",
+   "checks/island/line2-references.md",
+   "checks/island/line2/foot.py",
+   "checks/island/line2/gym-turn.py",
+   "checks/island/line2/structures.mjs",
+   "city/architecture/arena-forms.js",
+   "city/architecture/arena-forms.min.js",
+   "city/walk.js",
+   "city/walk.min.js",
+   "knowledge-city.html"
+  ],
+  "public": {
+   "url": "https://huangchiwei05180518-arch.github.io/learning-lab-explore/knowledge-city.html",
+   "accessed": "2026-12-27T00:32:36.257653+00:00",
+   "entry": "173f05089098c1c99a4d13bba22b35533f5eb6cf",
+   "source": "eeb21dc9f1620ab2d72737ccddd7a0a60064debd",
+   "files": [
+    {
+     "path": "knowledge-city.html",
+     "status": 200,
+     "equal": true,
+     "bytes": 52844,
+     "sha256": "0f78705321ba1cb01a0e0b75453b25b779435f8378d99d55df6d951ce540ee4b"
+    },
+    {
+     "path": "city/walk.min.js?v=line2-wave-2",
+     "status": 200,
+     "equal": true,
+     "bytes": 58585,
+     "sha256": "4d928be79e2452d5915be6d23761d6ea34869673c8420e2090f6cefdceeb8d11"
+    },
+    {
+     "path": "city/city.js?v=glide-1",
+     "status": 200,
+     "equal": true,
+     "bytes": 85079,
+     "sha256": "e2cd53cbcc559667d7d2a95e681ea8836cc972690ff270e7c933a351ea80cfa0"
+    },
+    {
+     "path": "city/passport.js?v=stamps-1",
+     "status": 200,
+     "equal": true,
+     "bytes": 31422,
+     "sha256": "5490db0cd6874675e3f5fb15eff2f9dc846d152b5ccd9f5d6fbd616e996c802f"
+    },
+    {
+     "path": "city/architecture/resources.js?v=island-revisit-6",
+     "status": 200,
+     "equal": true,
+     "bytes": 4297,
+     "sha256": "4de1dbfd94b1825e7c5f2a54f5d26635cf23c6f6368f40a181f881ce9f37efc9"
+    },
+    {
+     "path": "city/architecture/blocks.min.js?v=line2-fire-2",
+     "status": 200,
+     "equal": true,
+     "bytes": 16257,
+     "sha256": "38d0ef285cc7190ba8c958f59728d6d4f3ed24f67bff24ba8485539379797016"
+    },
+    {
+     "path": "city/architecture/clinic.js?v=line2-clinic-1",
+     "status": 200,
+     "equal": true,
+     "bytes": 2815,
+     "sha256": "524cf55f175dd86d025768a49b435c8a76a611511d6fb5077ef7ad3e80e90343"
+    },
+    {
+     "path": "city/architecture/school.js?v=line2-learning-2",
+     "status": 200,
+     "equal": true,
+     "bytes": 7483,
+     "sha256": "c8534d743459828ed7cb2c99bcf90d2db5c590115d8e9d71f8d9c1413601b469"
+    },
+    {
+     "path": "city/architecture/library.js?v=island-rooms-1",
+     "status": 200,
+     "equal": true,
+     "bytes": 6738,
+     "sha256": "341f9f075c56540180df1e36f20514c4cb0fe200ea583b911a8be277bbca3f59"
+    },
+    {
+     "path": "city/architecture/harbour.js?v=cycle-1",
+     "status": 200,
+     "equal": true,
+     "bytes": 2683,
+     "sha256": "f98ddf4b2b060f2956bed01940ad00d9028608a0fbcdcb3e628d6b43d90094b7"
+    },
+    {
+     "path": "city/architecture/terminal.js?v=island-sill-1",
+     "status": 200,
+     "equal": true,
+     "bytes": 4226,
+     "sha256": "3f58923d67e44b1958a5b4554438a33740878368a93aae5fcb7f046ce8b39dae"
+    },
+    {
+     "path": "city/architecture/clinic-hall.js?v=line2-clinic-1",
+     "status": 200,
+     "equal": true,
+     "bytes": 10330,
+     "sha256": "6ca8f35d0fdca45c0ca4df5fd0f323072f80153e876f79548709814581b77d05"
+    },
+    {
+     "path": "city/architecture/air-interior.js?v=line2-galleries-1",
+     "status": 200,
+     "equal": true,
+     "bytes": 11932,
+     "sha256": "c8f1a2caf103d64871e1273c3433ae1ebb5cd64fbf52fcc340fd3e3e72f5b46c"
+    },
+    {
+     "path": "city/architecture/school-interior.js?v=island-rooms-1",
+     "status": 200,
+     "equal": true,
+     "bytes": 4492,
+     "sha256": "2543b16a263e7765159b8433ece3efe40ce9a29aef61104aca8b163ab91fa8b3"
+    },
+    {
+     "path": "city/architecture/library-interior.js?v=island-rooms-1",
+     "status": 200,
+     "equal": true,
+     "bytes": 6400,
+     "sha256": "9df44ab40fdfa0c5b41a19172a0bc2de09660403c9935651f0d3fe54c5156afb"
+    },
+    {
+     "path": "city/architecture/visits.min.js?v=line2-fire-4",
+     "status": 200,
+     "equal": true,
+     "bytes": 14247,
+     "sha256": "0b839789024ae8fc364ca01ced776061c8bf5e1f04de6b2ef316595935c2eef3"
+    },
+    {
+     "path": "city/architecture/pier-deck.js",
+     "status": 200,
+     "equal": true,
+     "bytes": 13094,
+     "sha256": "f7affa04585d001d491a1eef69b60a1dd083d23abd22ade0781e96f08089673f"
+    },
+    {
+     "path": "city/architecture/sites.min.js?v=line2-fire-2",
+     "status": 200,
+     "equal": true,
+     "bytes": 16417,
+     "sha256": "b29a900e45df5f42b50dc0a13725e46372fdcdeef2fb7d5d71bf9f23d22f164b"
+    }
+   ]
+  },
+  "versionKeys": {
+   "./city/architecture/blocks.js": "./city/architecture/blocks.min.js?v=line3-joined-6da95b7-1",
+   "./city/architecture/clinic.js": "./city/architecture/clinic.js?v=line3-joined-6da95b7-1",
+   "./city/architecture/health-plan.js": "./city/architecture/health-plan.js?v=line3-joined-6da95b7-1",
+   "./city/hospital-lobby.js?v=city-hospital-lobby-1": "./city/hospital-lobby.js?v=line3-joined-6da95b7-1",
+   "./city/architecture/sites.js": "./city/architecture/sites.min.js?v=line3-joined-6da95b7-1",
+   "./city/walk.js?v=island-streets-1": "./city/walk.min.js?v=line3-joined-173f050-1"
+  },
+  "sharedPaths": [
+   "checks/island/clinic-growth.mjs",
+   "checks/island/gardens.mjs",
+   "checks/island/ownership.mjs",
+   "city/architecture/blocks.js",
+   "city/architecture/blocks.min.js",
+   "city/architecture/clinic.js",
+   "city/architecture/health-plan.js",
+   "city/architecture/sites.js",
+   "city/architecture/sites.min.js",
+   "city/hospital-lobby.js",
+   "city/walk.js",
+   "city/walk.min.js",
+   "knowledge-city.html"
+  ],
+  "candidateFiles": {
+   "checks/island/clinic-growth.mjs": "5bc08a7be53ea0b9e651b35ad38aaf9c654a49d79b9ec619a644a3347e57b5d9",
+   "checks/island/gardens.mjs": "bce0b72425e57c792b92c35c01f9dc434491b775141a91567891e8a2cbfc530f",
+   "checks/island/ownership.mjs": "7a553bfd376ea9a5d21c92c0ac5285a5776815f6f959293f871122e92336543f",
+   "city/architecture/blocks.js": "ad5946c7c524986ba8780372c6f294aff13c8b36aabf1446897c38b70b2637cd",
+   "city/architecture/blocks.min.js": "2c1ff0eb0f9a3fa743a0966bfddba5085c8727169eb235406033a787d5db3cd3",
+   "city/architecture/civic-landmarks/air-entry.js": "1d7cab05f08a85f3c0ba6cae5b5844c7505e0a4eb9e2e766b73cf2225671521d",
+   "city/architecture/civic-landmarks/air-front.js": "dbafc6cd5d3a9e73b1ef796a48cb7da396291b892731f52a5d76e5ae0e1305b4",
+   "city/architecture/civic-landmarks/air.js": "a99df5035fd3795a88dba6503d35af6579edc9fb1fe42fd83f0a56bb9ba7a1a5",
+   "city/architecture/civic-landmarks/clinic-bay.js": "3901cce79775384a6e8e6e702fd2e7c7ca285bc97428a3c59437d0b2044cffcb",
+   "city/architecture/civic-landmarks/clinic.js": "c5c80465de6fc002102e0b447219aacdf1fcb08c5212a24732ec54e5007778e4",
+   "city/architecture/civic-landmarks/hospital-areas.js": "92e6785f57b40870e336b9d2b84c7bec165854ff886fab0f758c9677662d1ef9",
+   "city/architecture/civic-landmarks/hospital-exterior.js": "8ee43d9243c140201a3cf53d32a368cf938ff95069b8b25d758b21b8eaa9fff2",
+   "city/architecture/civic-landmarks/hospital-inside.js": "15444c72c8f69fc4a342e4622f77425b53e013220cf96c9ccc78c0b60596e377",
+   "city/architecture/civic-landmarks/hospital-plan.js": "0745824a7648aa0342768d81182b82f45aaef3572b08a29ab70e3d4de123e38c",
+   "city/architecture/civic-landmarks/hospital-threshold.js": "0bec2cabe5b6dc68c5a9deec29177100495719bf5dba4fb9f7d10945e11419f1",
+   "city/architecture/civic-landmarks/hospital-units.js": "82d416afce34d294df6065b5df01f89e87637bf20768728024b4d2500c000d1d",
+   "city/architecture/civic-landmarks/library-crossing.js": "31bca5fd9046db56ee85ffe53263485b183ed49bd6398b83eb7da178b032b851",
+   "city/architecture/civic-landmarks/library-entry.js": "cf69c57ebc6c7eadd023fc2553a82921b8695e1120c14b2822a4158661fdc29d",
+   "city/architecture/civic-landmarks/library.js": "4c9d94ac25bcb8e31080791b4088f595306f1afd364887d8705fff2d9109cdfb",
+   "city/architecture/civic-landmarks/port-entry.js": "08a416dfd5cd1d498de3b316550764ed22e37fd9d5ad66b925e27e9038318c83",
+   "city/architecture/civic-landmarks/port-front.js": "36c70d81089ca507cfd5ab4174b75c43e3c584fc1d0efd3a362d6e614306fcdd",
+   "city/architecture/civic-landmarks/port.js": "e2f4c030c19a34129346d3df637875f344dbac057a02c7d51dca39eca37c17f7",
+   "city/architecture/civic-landmarks/school-entry.js": "9219beefc9b806f322c21bec22045b53c862c4df718683817f5fd86088815b34",
+   "city/architecture/civic-landmarks/school.js": "a55f9d1eecb94e63954a84646045e874f6ff54739f042afb3e22503297fef76b",
+   "city/architecture/clinic.js": "844312303fc7e2a0af193c7f632db4f02f597387a96e76852ad131970cc061c1",
+   "city/architecture/health-plan.js": "ac176001b9be2290077c135979fd3a95fccd6f456a1a5fc94790b9a9c981cd5a",
+   "city/architecture/sites.js": "b905588165b553ba3750a7f9ba2f670e900df60ddb5f6bbc873d4135930ae6d5",
+   "city/architecture/sites.min.js": "409c0aa43a1375f0eaf11725e13df1f381ce274511ad8b680d3511fb57195a7e",
+   "city/hospital-lobby.js": "56f9cef669f9d0dd87944f67a6742a0369de04178f367338619dd7190defaac5",
+   "city/walk.js": "1cd898a311cfd5459d3662fe6ca7925db76aa6073a4f52580846508df6253c2f",
+   "city/walk.min.js": "1daf17b82d24e82f5214966c7da5eeb1ed1ebeb49b259fc0ad1f3ba14ca715b6",
+   "knowledge-city.html": "dc422e39adf612b5efbbbbeafd14b6bf1b6a18a79130a6797e2dd9c23155aa7e"
+  },
+  "forecast": {
+   "173f050": [
+    "checks/island/air-garden.md",
+    "checks/island/arena-wave.mjs",
+    "checks/island/line2-references.md",
+    "checks/island/line2/gym-turn.py",
+    "checks/island/line2/structures.mjs",
+    "city/architecture/air-rim.js",
+    "city/architecture/air-rim.min.js",
+    "city/architecture/cloud-garden.js",
+    "city/architecture/sites.min.js",
+    "city/architecture/street-forms.min.js",
+    "city/architecture/terminal.js"
+   ],
+   "5c5ba30": [
+    "checks/island/air-garden.md",
+    "checks/island/arena-wave.mjs",
+    "checks/island/line2-references.md",
+    "checks/island/line2/gym-turn.py",
+    "checks/island/line2/structures.mjs",
+    "city/architecture/air-rim.js",
+    "city/architecture/air-rim.min.js",
+    "city/architecture/cloud-garden.js",
+    "city/architecture/sites.min.js",
+    "city/architecture/street-forms.min.js",
+    "city/architecture/terminal.js"
+   ]
+  },
+  "spectators": "far 267 rays {\"rise\":6.44645933622925,\"edge\":[5.383683927252412,5.511970230494363],\"mesh\":108168}\nclose 267 rays {\"rise\":6.44645933622925,\"edge\":[5.346571361523431,5.469828152176479],\"mesh\":3580368}\nPASS 2390 spectator steps on both sides, three rows, barriers and return\nPASS 240 sightlines from both seating banks to the ball court",
+  "clinic": "ceiling full 26007 margin 0.05299982833862327 at -0.449319988489151,5.695000171661377,-1.8683749437332153,5.748\nceiling distant 2012 margin 0.14999995040893577 at -5.14900016784668,5.5980000495910645,1.034999966621399,5.748\nRear directions: both sign faces and 54 sightlines\nRear airlock sightlines and both door passages checked\n身體展廊 3 works 8.173 metres, back -26.799\nPASS clinic 14355 rays 6865 walk positions 22 stops",
+  "secondTestsUpdate": {
+   "revision": "d200b21",
+   "onlyTestsAndDocs": true,
+   "sameBeforeAfter": true,
+   "conflicts": [
+    "checks/island/air-garden.md",
+    "checks/island/arena-wave.mjs",
+    "checks/island/line2-references.md",
+    "checks/island/line2/foot.py",
+    "checks/island/line2/gym-turn.py",
+    "checks/island/line2/structures.mjs",
+    "city/architecture/air-rim.js",
+    "city/architecture/air-rim.min.js",
+    "city/architecture/cloud-garden.js",
+    "city/architecture/sites.min.js",
+    "city/architecture/street-forms.min.js",
+    "city/architecture/terminal.js"
+   ]
+  }
+ }
+}

@@ -1,0 +1,1305 @@
+{
+ "public": {
+  "entry": "8a8597f9400e21883dce13206248794cee53fdba",
+  "source": "d06c22f4b82d0fbc4b90a39b248aed2565f12ad2",
+  "accessed": "2026-12-26T21:39:36.797810+00:00",
+  "url": "https://huangchiwei05180518-arch.github.io/learning-lab-explore/knowledge-city.html"
+ },
+ "publicMatches": 18,
+ "source": {
+  "snapshot": "8a8597f9400e21883dce13206248794cee53fdba",
+  "sourceBranch": "ce45668e02627730df0ea0f1eb67f81526be1fcd",
+  "patch": "line3-source-on-8a8597f.patch",
+  "patchSha256": "6a793f15f3e6617102a4af25d1c9b53c96fcd9c45768eadee441a657aa81d848",
+  "regenerated": {
+   "city/architecture/blocks.min.js": "7fc93de42cd77848f5e6ba22b15d40cdd7c9a2d1fae3cc8eca1bdd6c417b834b",
+   "city/architecture/sites.min.js": "949f4cf0c7300d05856dbc0afe750f5c9404667e142bd03023d871756e57403a",
+   "city/walk.min.js": "2ab7c55580cc4442d6488858e46ab68abb765e44d7e7f80a1315d79eff69c206"
+  },
+  "verifiedChangedFiles": 33,
+  "unchangedFiles": 1684,
+  "rebuildEqual": true
+ },
+ "rawConflicts": [
+  "city/architecture/clinic.js",
+  "city/architecture/sites.js",
+  "city/hospital-lobby.js"
+ ],
+ "versionKeys": [
+  "./city/architecture/blocks.js",
+  "./city/architecture/clinic.js",
+  "./city/architecture/health-plan.js",
+  "./city/architecture/sites.js",
+  "./city/hospital-lobby.js?v=city-hospital-lobby-1",
+  "./city/walk.js?v=island-streets-1"
+ ],
+ "sourcePaths": [
+  "checks/island/civic-landmarks/hospital-windows.mjs",
+  "checks/island/clinic-growth.mjs",
+  "checks/island/gardens.mjs",
+  "checks/island/ownership.mjs",
+  "city/architecture/blocks.js",
+  "city/architecture/civic-landmarks/air-entry.js",
+  "city/architecture/civic-landmarks/air-front.js",
+  "city/architecture/civic-landmarks/air.js",
+  "city/architecture/civic-landmarks/clinic-bay.js",
+  "city/architecture/civic-landmarks/clinic.js",
+  "city/architecture/civic-landmarks/hospital-areas.js",
+  "city/architecture/civic-landmarks/hospital-exterior.js",
+  "city/architecture/civic-landmarks/hospital-inside.js",
+  "city/architecture/civic-landmarks/hospital-plan.js",
+  "city/architecture/civic-landmarks/hospital-threshold.js",
+  "city/architecture/civic-landmarks/hospital-units.js",
+  "city/architecture/civic-landmarks/library-crossing.js",
+  "city/architecture/civic-landmarks/library-entry.js",
+  "city/architecture/civic-landmarks/library.js",
+  "city/architecture/civic-landmarks/port-entry.js",
+  "city/architecture/civic-landmarks/port-front.js",
+  "city/architecture/civic-landmarks/port.js",
+  "city/architecture/civic-landmarks/school-entry.js",
+  "city/architecture/civic-landmarks/school.js",
+  "city/architecture/clinic.js",
+  "city/architecture/health-plan.js",
+  "city/architecture/sites.js",
+  "city/hospital-lobby.js",
+  "city/walk.js",
+  "knowledge-city.html"
+ ],
+ "sceneMax": 25165824,
+ "rehearsal": true,
+ "checks": {
+  "street-assets": "OK",
+  "routes": "OK",
+  "ownership": "OK",
+  "campus": "OK",
+  "campus-fronts": "OK",
+  "campus-bays": "OK",
+  "air-garden": "OK",
+  "gardens": "OK",
+  "door-approach": "OK",
+  "door-sweep": "FAIL",
+  "window-rays": "OK",
+  "sign-faces": "OK",
+  "sign-clearance": "OK",
+  "spatial": "OK",
+  "placement": "OK",
+  "journey": "OK",
+  "learning-lights": "OK",
+  "map-path": "OK",
+  "cycle": "OK",
+  "navigation": "OK",
+  "itinerary": "OK",
+  "fronts": "OK",
+  "landmark-sight": "OK"
+ },
+ "alsoBefore": "AssertionError [ERR_ASSERTION]: cinema 7 下樓回商場 eye close to solid {\"d\":0.16769774671973775,\"point\":[-4,2.319,33.853],\"wall\":[-4.266,2.442,33.74,-3.168,2.453,33.74],\"part\":[\"shell\"]}",
+ "garden": {
+  "rosters": 9,
+  "cases": 27,
+  "positions": 548628,
+  "rays": 260892,
+  "seamPerCase": 12003,
+  "ceilingMargin": 0.05299982833862327,
+  "stops": {
+   "normal": [
+    22,
+    23,
+    24
+   ],
+   "empty": [
+    13,
+    14,
+    15
+   ],
+   "deep": [
+    37,
+    38,
+    39
+   ]
+  },
+  "cleanBuild": [
+   "Source overlay OK 33 verified, 1684 untouched",
+   "OK 262 relocated stops, 94 device zones, street, signs, vehicles, oriented footprints",
+   "Rear directions: both sign faces and 54 sightlines",
+   "PASS clinic 14355 rays 6865 walk positions 22 stops",
+   "PASS clinic 2 rays 3953 walk positions 13 stops",
+   "Rear directions: both sign faces and 54 sightlines",
+   "PASS clinic 14631 rays 12921 walk positions 37 stops",
+   "Rear directions: both sign faces and 54 sightlines",
+   "PASS clinic 14355 rays 7320 walk positions 24 stops",
+   "PASS clinic 2 rays 4616 walk positions 15 stops",
+   "Rear directions: both sign faces and 54 sightlines",
+   "PASS clinic 14631 rays 13376 walk positions 39 stops",
+   "OK 264 relocated stops, 94 device zones, street, signs, vehicles, oriented footprints",
+   "Existing garden and wayfinding retained."
+  ]
+ },
+ "publicStopDifferences": [
+  {
+   "stop": 12,
+   "officialZ": 0.8339999999999996,
+   "adaptedZ": 0.8339999999999987,
+   "delta": -8.881784197001252e-16
+  },
+  {
+   "stop": 20,
+   "officialZ": 0.4870000000000001,
+   "adaptedZ": 0.4869999999999992,
+   "delta": -8.881784197001252e-16
+  }
+ ],
+ "officialClinic": {
+  "entrances": {
+   "hospital": [
+    0,
+    4.739,
+    0,
+    0.34
+   ]
+  },
+  "stops": [
+   [
+    "退到街邊看正門",
+    -24.892,
+    13.482,
+    0.022,
+    0.149
+   ],
+   [
+    "沿青綠線進大廳",
+    -25,
+    7.485,
+    0,
+    0.017
+   ],
+   [
+    "走到報到櫃台",
+    -28.307,
+    7.6259999999999994,
+    0,
+    -0.04
+   ],
+   [
+    "看候診區與叫號",
+    -22.973,
+    6.248,
+    -1.5377963267948966,
+    -0.242
+   ],
+   [
+    "到輪椅停放處",
+    -22.315,
+    6.3580000000000005,
+    3.064592653589793,
+    -0.386
+   ],
+   [
+    "進診間看病床",
+    -27.767,
+    4.44,
+    0.159,
+    -0.192
+   ],
+   [
+    "近看床邊監視器",
+    -28.651,
+    4.396000000000001,
+    0.044,
+    -0.105
+   ],
+   [
+    "到觀片台",
+    -22.379,
+    3.8309999999999995,
+    -0.013,
+    0.005
+   ],
+   [
+    "觀察洗手台",
+    -21.82,
+    4.057,
+    -1.5587963267948965,
+    -0.104
+   ],
+   [
+    "從側面看人體",
+    -23.265,
+    5.436,
+    1.47,
+    -0.116
+   ],
+   [
+    "正面看人體模型",
+    -25,
+    7.311999999999999,
+    0,
+    -0.154
+   ],
+   [
+    "穿過診間旁的後門",
+    -25,
+    0.8339999999999996,
+    -0.048,
+    0.016
+   ],
+   [
+    "沿水池看花園",
+    -24.744,
+    -3.4080000000000013,
+    1.63,
+    -0.244
+   ],
+   [
+    "走到橫向步道",
+    -25,
+    -8.350000000000001,
+    0,
+    0.142
+   ],
+   [
+    "看髖關節",
+    -23.752,
+    -12.1125,
+    1.5707963267948966,
+    -0.091
+   ],
+   [
+    "看脊柱",
+    -23.752,
+    -14.614000000000004,
+    1.5707963267948966,
+    -0.091
+   ],
+   [
+    "看眼球剖面",
+    -23.752,
+    -17.214000000000002,
+    1.5707963267948966,
+    -0.091
+   ],
+   [
+    "走到身體展廊後窗",
+    -25,
+    -16.505000000000003,
+    0,
+    0.11
+   ],
+   [
+    "穿回花園",
+    -25,
+    -8.350000000000001,
+    3.141592653589793,
+    0.025
+   ],
+   [
+    "回到診間走廊",
+    -25,
+    0.4870000000000001,
+    3.141592653589793,
+    0.088
+   ],
+   [
+    "循金黃箭頭出門",
+    -25,
+    6.723,
+    3.141592653589793,
+    -0.208
+   ],
+   [
+    "從街上回望大廳",
+    -25,
+    12.739,
+    0,
+    0.34
+   ]
+  ]
+ },
+ "runs": [
+  {
+   "width": 1280,
+   "touch": false,
+   "dpr": 1,
+   "physical": false,
+   "gzipBytes": {
+    "plaza": 804090,
+    "clinic-street": 19128,
+    "clinic-inside": 8033,
+    "clinic-activities": 2019208,
+    "school-street": 22414,
+    "school-inside": 2213,
+    "school-activities": 0,
+    "library-street": 7471,
+    "library-inside": 2929,
+    "library-activities": 1632,
+    "air-street": 49057,
+    "air-inside": 9230,
+    "air-activities": 0,
+    "port-street": 73714,
+    "port-inside": 0,
+    "port-activities": 0,
+    "port-to-air-return": 0,
+    "air-to-library-return": 0,
+    "library-to-school-return": 0,
+    "school-to-clinic-return": 0,
+    "return": 0
+   },
+   "peak": 23427812,
+   "peakPhase": "scene",
+   "maxAdmission": 24690510,
+   "events": 665,
+   "frames": 4505,
+   "canvasSamples": 1192,
+   "minMean": 77.4,
+   "largestStep": 0.5008,
+   "largestTurn": 0.4677,
+   "smoothnessWarnings": [],
+   "mapStops": [
+    "hospital"
+   ],
+   "streets": {
+    "clinic-to-school": {
+     "distance": 24.7556,
+     "doorError": 0.22367,
+     "yawError": 0.0,
+     "samples": 91,
+     "images": 29,
+     "gate": [
+      -7.62621,
+      17.04358,
+      0,
+      -3.14159,
+      0.34
+     ]
+    },
+    "school-to-library": {
+     "distance": 19.7463,
+     "doorError": 0.0,
+     "yawError": 0.0,
+     "samples": 92,
+     "images": 27,
+     "gate": [
+      4.32,
+      13.19,
+      0,
+      3.14159,
+      0.173
+     ]
+    },
+    "library-to-air": {
+     "distance": 81.8856,
+     "doorError": 0.1522,
+     "yawError": 0.0,
+     "samples": 325,
+     "images": 92,
+     "gate": [
+      -31.01108,
+      55.67579,
+      0,
+      2.901,
+      0.173
+     ]
+    },
+    "air-to-port": {
+     "distance": 156.5304,
+     "doorError": 0.05085,
+     "yawError": 0.0,
+     "samples": 616,
+     "images": 161,
+     "gate": [
+      93.92215,
+      60.30027,
+      0,
+      -1.491,
+      0.207
+     ]
+    },
+    "port-to-air": {
+     "distance": 155.844,
+     "doorError": 0.1421,
+     "yawError": 0.0,
+     "samples": 630,
+     "images": 163,
+     "gate": [
+      -30.99931,
+      55.3819,
+      0,
+      2.901,
+      -0.058
+     ],
+     "returnFiles": []
+    },
+    "air-to-library": {
+     "distance": 81.2206,
+     "doorError": 0.05704,
+     "yawError": 0.0,
+     "samples": 372,
+     "images": 101,
+     "gate": [
+      4.37689,
+      13.19416,
+      0,
+      -3.14159,
+      -0.058
+     ],
+     "returnFiles": []
+    },
+    "library-to-school": {
+     "distance": 19.8869,
+     "doorError": 0.06531,
+     "yawError": 0.0,
+     "samples": 118,
+     "images": 30,
+     "gate": [
+      -7.62294,
+      16.88524,
+      0,
+      -3.14159,
+      -0.058
+     ],
+     "returnFiles": []
+    },
+    "school-to-clinic": {
+     "distance": 24.7709,
+     "doorError": 0.02539,
+     "yawError": 0.0,
+     "samples": 139,
+     "images": 40,
+     "gate": [
+      -24.99727,
+      12.71376,
+      0,
+      0.0,
+      -0.058
+     ],
+     "returnFiles": []
+    }
+   },
+   "cycles": [
+    {
+     "phase": "interior-request",
+     "x": -24.892783624811976,
+     "z": 13.438487055579355
+    },
+    {
+     "phase": "interior-release",
+     "x": -25,
+     "z": 1.0497200000000069
+    },
+    {
+     "phase": "interior-request",
+     "x": -25,
+     "z": -2.1633600000000204
+    },
+    {
+     "phase": "interior-release",
+     "x": -25,
+     "z": 10.082168000000143
+    },
+    {
+     "phase": "interior-request",
+     "x": -25,
+     "z": 12.6766
+    },
+    {
+     "phase": "interior-release",
+     "x": -23.31014745744133,
+     "z": 11.171318769170615
+    }
+   ],
+   "approach": {
+    "door": {
+     "left": -0.814,
+     "right": 0.814,
+     "sill": -6.488000000000001,
+     "inward": 1,
+     "reach": 3.947
+    },
+    "local": {
+     "x": 0,
+     "z": -7.513,
+     "yaw": 3.141592653589793,
+     "pitch": 0.088,
+     "elevation": 0
+    },
+    "distance": 1.0249999999999986,
+    "entered": false
+   },
+   "hospitalPhases": [
+    "interior-request",
+    "interior-admit",
+    "interior-ready",
+    "interior-release",
+    "interior-request",
+    "interior-admit",
+    "interior-ready",
+    "interior-release",
+    "interior-request",
+    "interior-admit",
+    "interior-ready",
+    "interior-release"
+   ],
+   "approachTap": [
+    {
+     "start": "clinic",
+     "from": {
+      "room": "",
+      "mode": "walk",
+      "x": -7.626211304611132,
+      "z": 16.544382372276207,
+      "yaw": -3.1415923461914055,
+      "pitch": 0.34,
+      "flying": false,
+      "lift": 0,
+      "elevation": 0
+     },
+     "arrival": {
+      "room": "",
+      "mode": "walk",
+      "x": -7.6262111511578565,
+      "z": 17.043582372276184,
+      "yaw": -3.1415923461914055,
+      "pitch": 0.34,
+      "flying": false,
+      "lift": 0,
+      "elevation": 0
+     }
+    }
+   ],
+   "originalStops": 55,
+   "posesChanged": [],
+   "actions": 27,
+   "clinicStops": 22,
+   "stops": 64,
+   "where": [
+    "教學醫院",
+    "教學醫院・衛教大廳",
+    "教學醫院・衛教大廳",
+    "教學醫院・衛教大廳",
+    "教學醫院・衛教大廳",
+    "教學醫院・衛教大廳",
+    "教學醫院・衛教大廳",
+    "教學醫院・衛教大廳",
+    "教學醫院・衛教大廳",
+    "教學醫院・衛教大廳",
+    "教學醫院・衛教大廳",
+    "教學醫院・花園",
+    "教學醫院・花園",
+    "教學醫院・花園",
+    "教學醫院・身體展廊",
+    "教學醫院・身體展廊",
+    "教學醫院・身體展廊",
+    "教學醫院・身體展廊",
+    "教學醫院・花園",
+    "教學醫院・花園",
+    "教學醫院・衛教大廳",
+    "教學醫院"
+   ],
+   "extraNine": [
+    "穿過診間旁的後門",
+    "沿水池看花園",
+    "走到橫向步道",
+    "看髖關節",
+    "看脊柱",
+    "看眼球剖面",
+    "走到身體展廊後窗",
+    "穿回花園",
+    "回到診間走廊"
+   ],
+   "source": "live5/chain/1280",
+   "geometry": {
+    "width": 1280,
+    "build": "live5",
+    "images": 1192,
+    "darkestJpeg": 76.236,
+    "sweeps": {
+     "clinic": {
+      "stops": 22,
+      "samples": 4119,
+      "eyeDistance": 0.3538,
+      "nearestAt": "clinic-12",
+      "rear": [
+       37,
+       34
+      ],
+      "streets": 23754
+     },
+     "school": {
+      "stops": 6,
+      "samples": 1290,
+      "eyeDistance": 0.352,
+      "nearestAt": "school-01",
+      "streets": 23754
+     },
+     "library": {
+      "stops": 6,
+      "samples": 1621,
+      "eyeDistance": 0.213,
+      "nearestAt": "library-01",
+      "streets": 23754
+     },
+     "air": {
+      "stops": 18,
+      "samples": 4516,
+      "eyeDistance": 1.1414,
+      "nearestAt": "air-12",
+      "streets": 23754
+     },
+     "port": {
+      "stops": 12,
+      "samples": 2853,
+      "eyeDistance": 0.762,
+      "nearestAt": "port-01",
+      "streets": 23754
+     }
+    }
+   },
+   "clinicEventsHigh": 22731936
+  },
+  {
+   "width": 390,
+   "touch": true,
+   "dpr": 2,
+   "physical": false,
+   "gzipBytes": {
+    "plaza": 804090,
+    "clinic-street": 19128,
+    "clinic-inside": 8033,
+    "clinic-activities": 2019208,
+    "school-street": 22414,
+    "school-inside": 2213,
+    "school-activities": 0,
+    "library-street": 7471,
+    "library-inside": 2929,
+    "library-activities": 1632,
+    "air-street": 49057,
+    "air-inside": 9230,
+    "air-activities": 0,
+    "port-street": 73714,
+    "port-inside": 0,
+    "port-activities": 0,
+    "port-to-air-return": 0,
+    "air-to-library-return": 0,
+    "library-to-school-return": 0,
+    "school-to-clinic-return": 0,
+    "return": 0
+   },
+   "peak": 23427812,
+   "peakPhase": "scene",
+   "maxAdmission": 24693310,
+   "events": 664,
+   "frames": 4876,
+   "canvasSamples": 1171,
+   "minMean": 97.39,
+   "largestStep": 0.5008,
+   "largestTurn": 0.4677,
+   "smoothnessWarnings": [],
+   "mapStops": [
+    "hospital"
+   ],
+   "streets": {
+    "clinic-to-school": {
+     "distance": 24.5131,
+     "doorError": 0.21111,
+     "yawError": 0.01107,
+     "samples": 97,
+     "images": 28,
+     "gate": [
+      -7.61766,
+      16.6089,
+      0,
+      -3.15267,
+      0.34
+     ]
+    },
+    "school-to-library": {
+     "distance": 19.774,
+     "doorError": 0.0,
+     "yawError": 0.0,
+     "samples": 89,
+     "images": 25,
+     "gate": [
+      4.32,
+      13.19,
+      0,
+      3.14159,
+      0.173
+     ]
+    },
+    "library-to-air": {
+     "distance": 81.845,
+     "doorError": 0.05893,
+     "yawError": 0.0,
+     "samples": 371,
+     "images": 91,
+     "gate": [
+      -30.99786,
+      55.46511,
+      0,
+      2.901,
+      0.173
+     ]
+    },
+    "air-to-port": {
+     "distance": 156.9785,
+     "doorError": 0.27845,
+     "yawError": 0.0,
+     "samples": 684,
+     "images": 168,
+     "gate": [
+      93.69455,
+      60.3014,
+      0,
+      4.79219,
+      0.207
+     ]
+    },
+    "port-to-air": {
+     "distance": 156.1904,
+     "doorError": 0.05595,
+     "yawError": 0.0,
+     "samples": 703,
+     "images": 163,
+     "gate": [
+      -31.00106,
+      55.46806,
+      0,
+      2.901,
+      -0.058
+     ],
+     "returnFiles": []
+    },
+    "air-to-library": {
+     "distance": 81.9402,
+     "doorError": 0.00025,
+     "yawError": 0.0,
+     "samples": 416,
+     "images": 95,
+     "gate": [
+      4.31976,
+      13.18998,
+      0,
+      -3.14159,
+      -0.058
+     ],
+     "returnFiles": []
+    },
+    "library-to-school": {
+     "distance": 19.5374,
+     "doorError": 0.17037,
+     "yawError": 0.0,
+     "samples": 134,
+     "images": 26,
+     "gate": [
+      -7.61359,
+      16.64975,
+      0,
+      -3.14159,
+      -0.058
+     ],
+     "returnFiles": []
+    },
+    "school-to-clinic": {
+     "distance": 24.4854,
+     "doorError": 0.01386,
+     "yawError": 0.0,
+     "samples": 165,
+     "images": 39,
+     "gate": [
+      -24.99995,
+      12.72514,
+      0,
+      -6.28319,
+      -0.058
+     ],
+     "returnFiles": []
+    }
+   },
+   "cycles": [
+    {
+     "phase": "interior-request",
+     "x": -24.892783624811976,
+     "z": 13.438487055579355
+    },
+    {
+     "phase": "interior-release",
+     "x": -25,
+     "z": 0.9240560000000497
+    },
+    {
+     "phase": "interior-request",
+     "x": -25,
+     "z": -2.2321760000000683
+    },
+    {
+     "phase": "interior-release",
+     "x": -25,
+     "z": 9.928088000000379
+    },
+    {
+     "phase": "interior-request",
+     "x": -25,
+     "z": 12.6766
+    },
+    {
+     "phase": "interior-release",
+     "x": -23.245018130275735,
+     "z": 11.17102272357899
+    }
+   ],
+   "approach": {
+    "door": {
+     "left": -0.814,
+     "right": 0.814,
+     "sill": -6.488000000000001,
+     "inward": 1,
+     "reach": 3.947
+    },
+    "local": {
+     "x": 0,
+     "z": -7.513,
+     "yaw": 3.141592653589793,
+     "pitch": 0.088,
+     "elevation": 0
+    },
+    "distance": 1.0249999999999986,
+    "entered": false
+   },
+   "hospitalPhases": [
+    "interior-request",
+    "interior-admit",
+    "interior-ready",
+    "interior-release",
+    "interior-request",
+    "interior-admit",
+    "interior-ready",
+    "interior-release",
+    "interior-request",
+    "interior-admit",
+    "interior-ready",
+    "interior-release"
+   ],
+   "approachTap": [],
+   "originalStops": 55,
+   "posesChanged": [],
+   "actions": 27,
+   "clinicStops": 22,
+   "stops": 64,
+   "where": [
+    "教學醫院",
+    "教學醫院・衛教大廳",
+    "教學醫院・衛教大廳",
+    "教學醫院・衛教大廳",
+    "教學醫院・衛教大廳",
+    "教學醫院・衛教大廳",
+    "教學醫院・衛教大廳",
+    "教學醫院・衛教大廳",
+    "教學醫院・衛教大廳",
+    "教學醫院・衛教大廳",
+    "教學醫院・衛教大廳",
+    "教學醫院・花園",
+    "教學醫院・花園",
+    "教學醫院・花園",
+    "教學醫院・身體展廊",
+    "教學醫院・身體展廊",
+    "教學醫院・身體展廊",
+    "教學醫院・身體展廊",
+    "教學醫院・花園",
+    "教學醫院・花園",
+    "教學醫院・衛教大廳",
+    "教學醫院"
+   ],
+   "extraNine": [
+    "穿過診間旁的後門",
+    "沿水池看花園",
+    "走到橫向步道",
+    "看髖關節",
+    "看脊柱",
+    "看眼球剖面",
+    "走到身體展廊後窗",
+    "穿回花園",
+    "回到診間走廊"
+   ],
+   "source": "live5/chain/390",
+   "geometry": {
+    "width": 390,
+    "build": "live5",
+    "images": 1171,
+    "darkestJpeg": 97.018,
+    "sweeps": {
+     "clinic": {
+      "stops": 22,
+      "samples": 4160,
+      "eyeDistance": 0.3539,
+      "nearestAt": "clinic-12",
+      "rear": [
+       37,
+       34
+      ],
+      "streets": 24089
+     },
+     "school": {
+      "stops": 6,
+      "samples": 1301,
+      "eyeDistance": 0.352,
+      "nearestAt": "school-01",
+      "streets": 24089
+     },
+     "library": {
+      "stops": 6,
+      "samples": 1628,
+      "eyeDistance": 0.213,
+      "nearestAt": "library-01",
+      "streets": 24089
+     },
+     "air": {
+      "stops": 18,
+      "samples": 4508,
+      "eyeDistance": 1.1414,
+      "nearestAt": "air-12",
+      "streets": 24089
+     },
+     "port": {
+      "stops": 12,
+      "samples": 2882,
+      "eyeDistance": 0.7619,
+      "nearestAt": "port-01",
+      "streets": 24089
+     }
+    }
+   },
+   "clinicEventsHigh": 23060792
+  },
+  {
+   "width": 320,
+   "touch": true,
+   "dpr": 2,
+   "physical": false,
+   "gzipBytes": {
+    "plaza": 804090,
+    "clinic-street": 19128,
+    "clinic-inside": 8033,
+    "clinic-activities": 2019208,
+    "school-street": 22414,
+    "school-inside": 2213,
+    "school-activities": 0,
+    "library-street": 7471,
+    "library-inside": 2929,
+    "library-activities": 1632,
+    "air-street": 49057,
+    "air-inside": 9230,
+    "air-activities": 0,
+    "port-street": 73714,
+    "port-inside": 0,
+    "port-activities": 0,
+    "port-to-air-return": 0,
+    "air-to-library-return": 0,
+    "library-to-school-return": 0,
+    "school-to-clinic-return": 0,
+    "return": 0
+   },
+   "peak": 23427812,
+   "peakPhase": "scene",
+   "maxAdmission": 24693310,
+   "events": 680,
+   "frames": 4821,
+   "canvasSamples": 1176,
+   "minMean": 95.87,
+   "largestStep": 0.5008,
+   "largestTurn": 0.4677,
+   "smoothnessWarnings": [],
+   "mapStops": [
+    "hospital"
+   ],
+   "streets": {
+    "clinic-to-school": {
+     "distance": 24.3574,
+     "doorError": 0.17166,
+     "yawError": 0.0,
+     "samples": 110,
+     "images": 27,
+     "gate": [
+      -7.62598,
+      16.64844,
+      0,
+      -3.14159,
+      0.34
+     ]
+    },
+    "school-to-library": {
+     "distance": 19.7493,
+     "doorError": 0.0,
+     "yawError": 0.0,
+     "samples": 93,
+     "images": 27,
+     "gate": [
+      4.32,
+      13.19,
+      0,
+      3.14159,
+      0.173
+     ]
+    },
+    "library-to-air": {
+     "distance": 81.4593,
+     "doorError": 0.08911,
+     "yawError": 0.0,
+     "samples": 371,
+     "images": 93,
+     "gate": [
+      -30.9939,
+      55.4351,
+      0,
+      2.901,
+      0.173
+     ]
+    },
+    "air-to-port": {
+     "distance": 156.3771,
+     "doorError": 0.00692,
+     "yawError": 0.0,
+     "samples": 671,
+     "images": 165,
+     "gate": [
+      93.97992,
+      60.30001,
+      0,
+      -1.491,
+      0.207
+     ]
+    },
+    "port-to-air": {
+     "distance": 156.3522,
+     "doorError": 0.28518,
+     "yawError": 0.0,
+     "samples": 657,
+     "images": 160,
+     "gate": [
+      -31.01904,
+      55.80854,
+      0,
+      2.901,
+      -0.058
+     ],
+     "returnFiles": []
+    },
+    "air-to-library": {
+     "distance": 82.0045,
+     "doorError": 0.25304,
+     "yawError": 0.0,
+     "samples": 406,
+     "images": 97,
+     "gate": [
+      4.06793,
+      13.16782,
+      0,
+      -3.14159,
+      -0.058
+     ],
+     "returnFiles": []
+    },
+    "library-to-school": {
+     "distance": 19.4021,
+     "doorError": 0.14394,
+     "yawError": 0.01139,
+     "samples": 121,
+     "images": 27,
+     "gate": [
+      -7.62164,
+      16.67607,
+      0,
+      -3.1302,
+      -0.058
+     ],
+     "returnFiles": []
+    },
+    "school-to-clinic": {
+     "distance": 24.1769,
+     "doorError": 0.06657,
+     "yawError": 0.0,
+     "samples": 160,
+     "images": 39,
+     "gate": [
+      -24.99263,
+      12.67284,
+      0,
+      0.0,
+      -0.058
+     ],
+     "returnFiles": []
+    }
+   },
+   "cycles": [
+    {
+     "phase": "interior-request",
+     "x": -24.892783624811976,
+     "z": 13.438487055579355
+    },
+    {
+     "phase": "interior-release",
+     "x": -25,
+     "z": 1.2183600000000028
+    },
+    {
+     "phase": "interior-request",
+     "x": -25,
+     "z": -2.277055999999989
+    },
+    {
+     "phase": "interior-release",
+     "x": -25,
+     "z": 10.093463999999903
+    },
+    {
+     "phase": "interior-request",
+     "x": -25,
+     "z": 12.6766
+    },
+    {
+     "phase": "interior-release",
+     "x": -23.3097405381481,
+     "z": 11.11252121535223
+    }
+   ],
+   "approach": {
+    "door": {
+     "left": -0.814,
+     "right": 0.814,
+     "sill": -6.488000000000001,
+     "inward": 1,
+     "reach": 3.947
+    },
+    "local": {
+     "x": 0,
+     "z": -7.513,
+     "yaw": 3.141592653589793,
+     "pitch": 0.088,
+     "elevation": 0
+    },
+    "distance": 1.0249999999999986,
+    "entered": false
+   },
+   "hospitalPhases": [
+    "interior-request",
+    "interior-admit",
+    "interior-ready",
+    "interior-release",
+    "interior-request",
+    "interior-admit",
+    "interior-ready",
+    "interior-release",
+    "interior-request",
+    "interior-admit",
+    "interior-ready",
+    "interior-release"
+   ],
+   "approachTap": [],
+   "originalStops": 55,
+   "posesChanged": [],
+   "actions": 27,
+   "clinicStops": 22,
+   "stops": 64,
+   "where": [
+    "教學醫院",
+    "教學醫院・衛教大廳",
+    "教學醫院・衛教大廳",
+    "教學醫院・衛教大廳",
+    "教學醫院・衛教大廳",
+    "教學醫院・衛教大廳",
+    "教學醫院・衛教大廳",
+    "教學醫院・衛教大廳",
+    "教學醫院・衛教大廳",
+    "教學醫院・衛教大廳",
+    "教學醫院・衛教大廳",
+    "教學醫院・花園",
+    "教學醫院・花園",
+    "教學醫院・花園",
+    "教學醫院・身體展廊",
+    "教學醫院・身體展廊",
+    "教學醫院・身體展廊",
+    "教學醫院・身體展廊",
+    "教學醫院・花園",
+    "教學醫院・花園",
+    "教學醫院・衛教大廳",
+    "教學醫院"
+   ],
+   "extraNine": [
+    "穿過診間旁的後門",
+    "沿水池看花園",
+    "走到橫向步道",
+    "看髖關節",
+    "看脊柱",
+    "看眼球剖面",
+    "走到身體展廊後窗",
+    "穿回花園",
+    "回到診間走廊"
+   ],
+   "source": "live5/chain/320",
+   "geometry": {
+    "width": 320,
+    "build": "live5",
+    "images": 1176,
+    "darkestJpeg": 95.497,
+    "sweeps": {
+     "clinic": {
+      "stops": 22,
+      "samples": 4165,
+      "eyeDistance": 0.3538,
+      "nearestAt": "clinic-21",
+      "rear": [
+       37,
+       34
+      ],
+      "streets": 23991
+     },
+     "school": {
+      "stops": 6,
+      "samples": 1310,
+      "eyeDistance": 0.3521,
+      "nearestAt": "school-01",
+      "streets": 23991
+     },
+     "library": {
+      "stops": 6,
+      "samples": 1625,
+      "eyeDistance": 0.2128,
+      "nearestAt": "library-01",
+      "streets": 23991
+     },
+     "air": {
+      "stops": 18,
+      "samples": 4522,
+      "eyeDistance": 1.1414,
+      "nearestAt": "air-12",
+      "streets": 23991
+     },
+     "port": {
+      "stops": 12,
+      "samples": 2863,
+      "eyeDistance": 0.762,
+      "nearestAt": "port-12",
+      "streets": 23991
+     }
+    }
+   },
+   "clinicEventsHigh": 23060792
+  }
+ ],
+ "lintels": {
+  "before": {
+   "path": "compat/live5/before-signs.png",
+   "sha256": "4bf6f64fd4411afb974155fcad7c34f5906c6f0e04a7f65afe8c11a24775794e"
+  },
+  "after": {
+   "path": "live5/chain/320/clinic-19.png",
+   "sha256": "48d05cca61309910866a9aea9fea008fabaeba5d15b9514f06c35426d4d4eb29"
+  },
+  "out": {
+   "path": "live5/chain/320/clinic-12/4.jpg",
+   "sha256": "2aefaf7b0ab742ff930ede6ca89990c2c5d24f4fb96445d9a4af564f51117b91"
+  },
+  "in": {
+   "path": "live5/chain/320/clinic-20/7.jpg",
+   "sha256": "f991e361c3061892bfb34c68b58d2aa0be0147afcaf0112c421430dcf606d9e6"
+  }
+ }
+}
