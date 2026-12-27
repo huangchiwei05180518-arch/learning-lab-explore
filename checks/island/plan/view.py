@@ -182,6 +182,20 @@ def run(browser, args, base, width):
         assert '候車點' in page.locator('#info').inner_text()
         assert page.locator('#info').evaluate('el=>el.scrollTop') == 0
         shot('07-metro')
+        # A wide dashed stroke with round caps can paint over every tread.
+        # Read the actual pixels on one side of the walking line.
+        record['stairOrange'] = page.evaluate("""()=>{
+            const m = data.transit.subway.find(p=>p.id==='metro-centre');
+            const [a,y] = pixel(m.stair), [b] = pixel(m.end);
+            const r = viewport.dpr;
+            const row = ctx.getImageData(Math.round((a+(b-a)*.1)*r),
+                Math.round((y+viewport.s*.4)*r),Math.round((b-a)*.8*r),1);
+            let orange=0;
+            for(let i=0;i<row.data.length;i+=4)
+                if(row.data[i]>180&&row.data[i+1]<175&&row.data[i+2]<105)orange++;
+            return orange/row.width;
+        }""")
+        assert .3 < record['stairOrange'] < 1, record['stairOrange']
         press('[data-location="ground/metro-centre"]')
         assert page.evaluate('state.layer') == 'ground'
         press('[data-level="upper"]')
