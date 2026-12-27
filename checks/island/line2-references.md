@@ -499,3 +499,9 @@
 - 體育館借[倫敦水上運動中心](https://www.zha.com/projects/architecture/london-aquatics-centre)的波浪屋面與大跨距。島上看台和二樓跑道保留獨立通路。
 - 航廈天井取材自[新加坡星耀樟宜](https://www.safdiearchitects.com/projects/jewel-changi-airport)的網格採光和[雨瀑](https://www.jewelchangiairport.com/en/attractions/rain-vortex.html)。飛行展廊借[舊金山航空博物館](https://www.sfomuseum.org/aviation-museum-library)的展示方式。
 - 客運棧橋借[鹿特丹郵輪候船大廳](https://wederopbouwrotterdam.nl/en/articles/aankomsthal-holland-amerika-lijn)的薄殼雙拱、扇窗與分叉柱頭，對照[港方現況](https://www.cruiseportrotterdam.nl/cruise-terminal/)。
+
+## 45i　繞過街角、牆面與綠籬後再看
+
+- 鄰里市場以鹿特丹的[馬蹄拱](https://www.provast.nl/project/markthal-rotterdam/)和[索網](https://www.octatube.nl/en_GB/project-item/projectitem/6-cablenet-facades-market-hall-rotterdam.html)為線索，在商店街另一側看入口。
+- 觀月台用格林威治[望遠鏡](https://www.rmg.co.uk/stories/space-astronomy/history-great-equatorial-telescope)和[門鐘](https://www.rmg.co.uk/royal-observatory/attractions/shepherd-gate-clock)作對照，繞過原來的牆角。兩條路皆看向同一位置。
+- 航空交通區比對[星耀樟宜](https://www.safdiearchitects.com/projects/jewel-changi-airport)的網格天幕與入口。留住原有綠籬，改從行人通道內側看穹頂。
