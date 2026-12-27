@@ -1,6 +1,7 @@
 """Hold only the new, lazy room response. Verify a real walk can pause,
 back out, come back, resume and retry without switching scenes or cameras."""
 import argparse
+from contextlib import nullcontext
 import base64
 import json
 from pathlib import Path
@@ -16,7 +17,10 @@ from window_route import enter,next_stop
 parser=argparse.ArgumentParser(description=__doc__)
 parser.add_argument('--out',type=Path,required=True)
 parser.add_argument('--width',type=int,nargs='+',default=[1280,320,390])
+parser.add_argument('--url',help='Run the same doorway test against a deployed island')
+parser.add_argument('--source',help='Commit linked by the deployed footer')
 args=parser.parse_args()
+if args.url and not args.source:parser.error('Use --source to pin the deployed build')
 
 def key(p,name,down,touch):
     if touch:
@@ -40,6 +44,8 @@ def test(b,url,w):
     p=new_page(b,url,w,errors,2 if w<600 else 1,INSTRUMENT+'\n'+watch,
                height={320:568,390:844,1280:900}[w])
     p.set_default_timeout(105000)
+    source=p.locator('#island-version').get_attribute('href')
+    if args.source:assert source.endswith(args.source),source
     session=p.context.new_cdp_session(p) if w<600 else None
     press(p,'#scene-fullscreen')
     p.locator('#scene-fullscreen[aria-pressed=true]').wait_for()
@@ -165,13 +171,14 @@ def test(b,url,w):
     if w==320:
         assert p.evaluate("performance.getEntriesByType('resource').some(f=>f.name.includes('hospital-inside.js?retry=1'))")
     assert all(w==320 and 'ERR_FAILED' in e for e in errors),errors
-    (dest/'steps.json').write_text(json.dumps(dict(start=start,rows=rows,events=marks,
+    assert p.locator('#island-version').get_attribute('href')==source
+    (dest/'steps.json').write_text(json.dumps(dict(url=p.url,source=source,start=start,rows=rows,events=marks,
         physical=False,width=w,passages=passages,errorsDuringForcedFailure=errors),ensure_ascii=False,indent=1))
     if session:session.detach()
     p.close()
     print('PASS door',w,'retreat, hold and '+('failure/retry' if w==320 else 'resume'),flush=True)
 
-with server() as url,sync_playwright() as pw,pw.chromium.launch(
+with (nullcontext(args.url) if args.url else server()) as url,sync_playwright() as pw,pw.chromium.launch(
         executable_path=shutil.which('chromium'),args=['--use-angle=swiftshader',
         '--enable-unsafe-swiftshader','--disable-dev-shm-usage']) as b:
     for width in args.width:test(b,url,width)
