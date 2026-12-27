@@ -440,3 +440,11 @@
 | [奧地利克倫巴赫站亭群](https://www.bregenzerwald.at/en/activity/busstop-krumbach/) · [紐約公車候車亭](https://www.nyc.gov/html/dot/html/infrastructure/streetfurniture.shtml#busshelter) | 在形狀不同的候車空間保留同一種車頭圖案，從兩側都看得到。縮小後仍呈現路線圖、值班臺與公共座椅。 |
 
 只用實體幾何畫站序和公車。近景另有站名、按燈與切換方向的說明。遠景為靜態路線圖，不宣稱有真實的到站預報或聲音提示。
+
+## 45b　廣場五棟從街道回看與全島參照索引
+
+[29 處地標與 9 組交通工具](line2/atlas.md)逐筆記錄來源、借用特徵及島上用途。新增[萊特基金會對螺旋坡道的介紹](https://franklloydwright.org/site/solomon-r-guggenheim-museum/)與[甘迺迪太空中心火箭園](https://www.kennedyspacecenter.com/explore-attractions/all-attractions/rocket-garden)。前者用來確認採光庭與上升曲線，後者只作直立分段與仰視比例的比對。
+
+從各館出入口走到兩處不同街景，保留抵達原圖，另以去字畫面判讀。實驗樓的構架與同心偵測器、博物館的柱列、美術館的斜管、學校的通風層、圖書館的弧形門廊，對照索引第 17 至 21 列。320、390、1280 各五條路線，無字畫面固定類別首選 1/30，前兩名 1/30。這組是後續改善的基準。學校與圖書館常被讀成車站，美術館常被讀成遊戲場。
+
+在專案根目錄執行 `DISTANCE_SET=plaza bash checks/island/line2/run.sh views before street-study 320 390 1280`。每個觀察點的水平距離、視角和已載入模型保存在各寬度的 `walk.json`。同一輪沿途會共用已載入資源。
