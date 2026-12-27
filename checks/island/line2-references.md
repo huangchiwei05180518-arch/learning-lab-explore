@@ -403,3 +403,40 @@
 | [NASA · 複合材料太陽帆](https://www.nasa.gov/mission/acs3/) | 取中央機身、四塊薄帆與展開支架，僅用來驗證展廊伸縮。移除測試資料後，現場回到兩件。 |
 
 展廊與物件以程式建模。使用島上自己的名稱、色彩及說明，沒有引入原館模型或圖像。
+
+## 44a　三座接駁站亭 · shuttle-old、shuttle-plaza、shuttle-shops
+
+| 參照來源 | 島上的轉化 |
+|---|---|
+| [巴西庫里奇巴大眾運輸局 · 鐵公路轉運站管狀候車廳](https://www.urbs.curitiba.pr.gov.br/portal/estacao-tubo-da-rodoferroviaria-sera-reativada-a-partir-de-amanha-sabado-28-11/) · [另一站的乘客資訊板](https://www.urbs.curitiba.pr.gov.br/portal/estacao-tubo-coronel-dulcidio-ganha-novo-painel-inteligente-com-informacoes-aos-usuarios-inclusive-em-audio/) | 車站前採弧形玻璃、重複弧肋及兩端橘色端框。取管身的上半部遮雨，保留開放路緣、值班臺與原有三站路線牌。 |
+| [奧地利克倫巴赫 · 設計者 Ensamble Studio](https://www.ensamble.info/bus-stop) · [當地旅遊局的七座站亭](https://www.bregenzerwald.at/en/activity/busstop-krumbach/) | 中央廣場從堆放橡木板的做法取材。交錯五層木料，端頭保留長短差，在原座椅上方留通風縫，前緣不立新柱。 |
+| [紐約市交通局 · 統一街道家具與候車亭](https://www.nyc.gov/html/dot/html/infrastructure/streetfurniture.shtml#busshelter) | 商圈取輕薄金屬框、透明遮棚和收在後側的支撐，改成向街道微微上揚的單片懸臂。紅色封邊與淺色立桿讓人從人行道看出站頂。 |
+
+三站使用島上的原名、橘色按燈站牌和同一款幾何公車圖記。站亭保持地面登車，沒有重製各城市的收費設施、營運方式、招牌或標誌。
+
+## 44b　雙端電動接駁車 · bus
+
+| 參照來源 | 採用方式 |
+|---|---|
+| [Toyota · 2019 年發表的運動員村電動接駁車](https://global.toyota/en/newsroom/corporate/29933371.html) | 採前後對稱、四角輪組、立方車體、低地板與大滑門。端部座椅讓出中間的橫向走道，配上對比色門檻、不同高度的扶手與吊環。 |
+| [紐約市交通局 · 路邊候車設施](https://www.nyc.gov/html/dot/html/infrastructure/streetfurniture.shtml#busshelter) | 在轉乘點保留原樹幹與通道，讓樹冠高於候車視線，從路邊可觀察車門開合和色帶。 |
+
+車體保留島上原有的轉彎範圍和載客規則。雙向燈號、島內路線牌與青橘配色為自訂設計。示意車不提供真實車輛的自動駕駛、輪椅斜板或安全認證。
+
+## 44c　客運棧橋 · 窗景與限高的整合複驗
+
+| 來源 | 採用方式 |
+|---|---|
+| [鹿特丹戰後重建資料庫 · 客運抵達大廳](https://wederopbouwrotterdam.nl/en/articles/aankomsthal-holland-amerika-lijn) | 第 40a 批以玻璃山牆引光。這次用兩組固定鏡位檢查櫃臺和舵輪後的窗景。 |
+| [橫濱國際客船碼頭 · 導覽](https://osanbashi.jp/en/about/)與[樓面動線](https://osanbashi.jp/en/floor/) | 主線另一組折面棚與步道疊合後，檢查原有雙拱與新棚之間的淨距，並按客船座標核對飛行保護區。 |
+
+本批提交檢查和拍攝鏡位，保留各線檔案歸屬。整合副本另試了把兩個救生圈由窗心移到窗柱上的掛法，供主線選用。
+
+## 45a　三站的街道遠景 · shuttle-old、shuttle-plaza、shuttle-shops
+
+| 參照來源 | 採用方式 |
+|---|---|
+| [巴西庫里奇巴大眾運輸局 · 站內乘客資訊](https://www.urbs.curitiba.pr.gov.br/portal/estacao-tubo-coronel-dulcidio-ganha-novo-painel-inteligente-com-informacoes-aos-usuarios-inclusive-em-audio/) | 以一條線和三個站點標出所處位置。每個站亭使用相同的排序，站序與島上互動路線板一致。 |
+| [奧地利克倫巴赫站亭群](https://www.bregenzerwald.at/en/activity/busstop-krumbach/) · [紐約公車候車亭](https://www.nyc.gov/html/dot/html/infrastructure/streetfurniture.shtml#busshelter) | 在形狀不同的候車空間保留同一種車頭圖案，從兩側都看得到。縮小後仍呈現路線圖、值班臺與公共座椅。 |
+
+只用實體幾何畫站序和公車。近景另有站名、按燈與切換方向的說明。遠景為靜態路線圖，不宣稱有真實的到站預報或聲音提示。

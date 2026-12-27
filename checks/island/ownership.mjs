@@ -13,6 +13,8 @@ const pending=[],events=[],scene=new T.Scene(),camera=new T.PerspectiveCamera();
 globalThis.requestAnimationFrame=cb=>pending.push(cb);
 const bindings=new Set(),released=new Set();
 const equipment={
+  // Free walking never selects the telescope's optical cutaway.
+  active(){return false;},
   register(mesh){
     if(mesh.userData.channel||mesh.userData.motion)bindings.add(mesh);
     mesh.geometry?.addEventListener('dispose',()=>released.add(mesh.geometry));
@@ -185,6 +187,16 @@ assert.equal(loader.walkAt(above).id,'spaceport');
   await ready(underground,'metro');
   walk(crossing);
   await ready(crossing,'spaceport');
+  // Walk freely, not on the guided transfer. The B1 tracks project into
+  // the gap between the two approaches. Even cancelled requests count.
+  const curb=[29.11,28.8,28.5,27.96,27.64,27.59,26.15,24.9];
+  const first=events.length;
+  for(const xs of [curb,[...curb].reverse()]){
+    for(const x of xs)walk({...crossing,x});
+    const x=xs.at(-1);
+    await ready({...crossing,x},x===portX?'spaceport':'sky');
+  }
+  assert.deepEqual(events.slice(first).filter(([op])=>op==='request').map(([,id])=>id),['sky','spaceport']);
 }
 walk(atMall);
 assert.equal(loader.present('metro',metro),false);

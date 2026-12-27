@@ -466,8 +466,9 @@ export async function parts(mode){
     };
   }
   if(mode==='pier'){
-    const port=await import('./city/architecture/civic-landmarks/port-entry.js');
     const {harbour}=await import('./city/architecture/sites.js');
+    const {blocks}=await import('./city/architecture/blocks.js');
+    const port=await blocks.find(b=>b.site===harbour).load();
     const service=await import('./city/passenger-service.js?v=city-passenger-service-1');
     const {pierPlane}=await import('./city/passenger-pier.js?v=city-passenger-service-1');
     site=harbour;owner=site.id;route=port.walks;duty=port.duty;
@@ -494,6 +495,8 @@ export async function parts(mode){
       clearing:[[92.338,1.89,59.727],[92.353,1.783,54.023],68],
       westRing:[[90.348,.883,55.197],[89.956,.53,54.70],50],
       eastRing:[[94.192,.883,55.197],[94.584,.53,54.70],50],
+      leftBay:[[91.629,1.907,56.77],[89.948,1.925,54.58],55,true],
+      rightBay:[[93.413,1.907,56.77],[94.497,1.925,54.58],55,true],
       window:[[91.535,1.946,56.729],[89.878,2.182,54.564],65],
       desk:[[92.521,1.811,57.722],[89.891,1.599,56.876],66],
       helm:[[92.926,1.879,57.746],[94.914,1.658,56.843],73],
@@ -645,6 +648,94 @@ export async function parts(mode){
         cams['aspect'+i]=[[x+.913,1.979,-t.z+.985],aim,46,false];
       }
     }
+  }
+  if(mode==='curb'||mode==='approach'){
+    const simplified=mode==='approach';
+    site=(await import('./city/architecture/sites.js')).busLine;
+    const {stops,canopies}=await import('./city/architecture/shuttle-plan.js');
+    const {stopFurniture,dispatch,restArea}=await import('./city/architecture/shuttle-stop.js');
+    const {walks,duty:ports}=await import('./city/architecture/shuttle-studio.js');
+    const {studio}=await import('./city/architecture/studio.js');
+    route=walks;duty=ports;
+    options.canopies=canopies;
+    if(simplified){
+      const {blocks}=await import('./city/architecture/blocks.js');
+      const {builder}=await import('./city/district-world.js?v=island-streets-1');
+      blocks.find(b=>b.site===site).preview(builder(list));
+    }
+    options.collision='city/architecture/shuttle-plan.js';
+    cams={};
+    for(const stop of stops){
+      const {id,i}=stop;
+      if(!simplified){
+        const kit=studio(list,0,0,0,44);
+        stopFurniture(kit,stop);
+        if(!i)dispatch(kit);
+        kit.finish();
+      }
+      const [x,y,z,w,d]=canopies[i],direction=i===2?-1:1;
+      const point=(a,b,c)=>[x+a*direction,b,z+direction*c];
+      const far=i?7.278:9.127;
+      const add=(key,eye,target,fov)=>{cams[id+'-'+key]=[point(...eye),point(...target),fov,false];};
+      add('front',[.066,2.073,i?far:5.048],[0,i===2?1.74:1.985,0],i?38:61);
+      add('left',[-far*.672,2.683,far*.694],[0,i===2?1.76:1.952,0],42);
+      add('right',[far*.654,2.097,far*.713],[0,i===2?1.76:1.942,0],44);
+      add('back',[.907,2.387,-far],[0,1.788,0],35);
+      add('side',[far*.837,2.193,.483],[0,1.921,0],43);
+      add('roof',[-far*.459,far*.885,far*.443],[0,2.387,0],38);
+      add('rim',[w*.455,1.68,1.684],[.183,y+.121,0],68);
+      const [a,,c]=stop.map.mount();
+      cams[id+'-map']=[[a,1.714,c+2.143*direction],[a,1.678,c],55,false];
+      const [u,,v]=stop.pole.mount();
+      cams[id+'-signal']=[[u+.413*direction,1.774,v+1.871*direction],[u,1.688,v],57,false];
+    }
+    if(!simplified){
+      const waiting=studio(list,0,0,0,44);
+      restArea(waiting);waiting.finish();
+    }
+    cams.desk=[[-49.607,1.677,44.594],[-50.016,1.279,42.483],68,false];
+    cams.junction=[[-51.588,4.357,46.697],[-48.511,1.688,45.376],83,false];
+  }
+  if(mode==='coach'){
+    const {makeShuttle}=await import('./city/architecture/shuttle-coach.js');
+    const {shuttlePose,shuttleEnvelope,shuttleStops}=await import('./city/shuttle.js?v=city-shuttle-1');
+    const rig=makeShuttle();
+    list.push(rig);
+    options.envelope=shuttleEnvelope;
+    options.destinations=shuttleStops;
+    const set=(name='open')=>{
+      const closed=name.startsWith('shut'),reverse=name.startsWith('reverse');
+      const pose=shuttlePose(reverse?1:0,0);
+      rig.rig.sync({pose,platform:reverse?1:0,destination:reverse?2:1,open:closed?0:1});
+      rig.rotation.set(0,0,0);
+      rig.position.set(0,0,0);
+      rig.updateMatrixWorld(true);
+    };
+    decorate=model=>{
+      model.userData.viewPose=set;
+      set();
+    };
+    cams={
+      front:[[.014,1.437,5.368],[0,1.179,.149],39,false],
+      rear:[[-.044,1.448,-5.373],[0,1.171,-.112],39,false],
+      left:[[-3.909,1.718,3.687],[0,1.17,.018],39,false],
+      right:[[3.711,1.671,3.901],[0,1.207,.011],39,false],
+      side:[[4.62,1.762,.006],[0,1.179,0],38,false],
+      shutSide:[[4.62,1.762,.006],[0,1.179,0],38,false],
+      reverseSide:[[-4.62,1.762,.006],[0,1.179,0],38,false],
+      reverseFront:[[-3.937,1.783,-3.494],[0,1.217,.029],39,false],
+      roof:[[2.48,5.732,-2.754],[.028,1.487,.023],36,false],
+      corner:[[2.816,1.369,2.369],[.41,1.511,.751],57,false],
+      sill:[[1.961,.613,-.31],[.539,.376,.048],53,false],
+      wheel:[[1.792,.462,1.254],[.568,.359,.832],47,false],
+      cabin:[[.014,1.529,0],[.014,1.439,1.088],86,false],
+      reverseCabin:[[0,1.529,0],[0,1.439,-1.088],86,false],
+      doors:[[0,1.529,0],[.69,1.431,-.117],97,false],
+      shutDoors:[[0,1.529,0],[.69,1.431,-.117],97,false],
+      aisle:[[1.735,1.402,-.476],[.075,1.258,.243],63,false],
+      seat:[[.46,1.649,-.228],[-.174,.882,.839],71,false],
+      handrail:[[-.263,1.482,.206],[.47,1.858,-.67],60,false]
+    };
   }
   if(!cams)throw Error('Unknown comparison '+mode);
   const model=batchMeshes(list);

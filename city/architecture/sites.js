@@ -348,8 +348,8 @@ export const busLine=defineSite({
     [-39.516,41.189],[-39.516,43.475],[-42.189,45.473],[-43.882,46.411],[-47.889,46.501]],
   laneX:-18.014,crossZ:39.33,
   entrances:Object.fromEntries(stops.map(([id,,x,z,yaw])=>['shuttle-'+id,[x,z,yaw,-.119]])),
-  roofs:[[-51.18,-46.42,48.05,51.18,3.059],[-51.35,-44.981,41.61,43.82,3.16],
-    [-18.914,-15.625,9.067,10.722,2.98],[-12.338,-9.653,43.413,45.175,2.965]]
+  roofs:[[-51.18,-46.42,48.05,51.18,3.059],[-51.436,-44.922,41.551,43.951,4.105],
+    [-19.136,-15.443,8.923,10.886,3.783],[-12.465,-9.414,43.329,45.361,3.373]]
 });
 // Both endpoints are ordinary street landings. The transfer never
 // resolves to the underground station centre or a vehicle interior.

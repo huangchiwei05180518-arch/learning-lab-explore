@@ -27,7 +27,8 @@ import {railFrame} from '../station-line.js';
 import {terminalProfile} from './terminal-forms.js';
 import {onDrillDeck} from './fire-plan.js';
 import {addWaymarks,signLayer} from './waymarks.js';
-import {besideBus,stops,canopies} from './shuttle-plan.js';
+import {besideBus,stops} from './shuttle-plan.js';
+import {stopProfile} from './shuttle-crowns.js';
 import {buildForecourtRest} from '../forecourt-rest.js?v=city-forecourt-rest-1';
 import {buildMetroStation} from '../metro.js';
 import {mallRooms} from '../mall-layout.js';
@@ -103,9 +104,7 @@ function stationSilhouette(b){
 function shuttleSilhouette(b){
   buildForecourtRest(b);
   for(const p of stops){
-    const [x,y,z,w,d]=canopies[p.i];
-    b.box(0x146161,x,y,z,w,.187,d);
-    b.box(0xe59822,x,y-.166,z,w,.146,d);
+    stopProfile(b,p.i);
     const [a,h,c]=p.map.mount();
     b.box(0x193443,a,h+1.453,c,1.777,1.41,.167);
     for(const side of [-1,1])b.box(0x3a535d,a+side*.783,1.36,c,.1,2.72,.114);
@@ -196,6 +195,12 @@ export const blocks=[
     preview:stationSilhouette,load:()=>import('./station-studio.js')}
 ];
 const shuttleBlock=blocks.find(b=>b.site===busLine);
+// The centre inherits the deck's orientation. Measure the walkway from
+// the east edge of the deck to the west apron in the same local frame.
+const toApron=[
+  skyDeck.approach[1],skyDeck.local(...spaceCentre.world(spaceCentre.approach[0],0))[0],
+  skyDeck.approach[2],skyDeck.approach[3]
+];
 export const streamedPlaces=new Set(blocks.flatMap(b=>b.places));
 function distance(place,block){
   if(block.room)return place.room===block.id?0:Infinity;
@@ -440,7 +445,8 @@ export function createBlocks({scene,software,equipment,refresh,measure=()=>0,con
       // On the apron the tracks are invisible. Stepping sideways to see
       // through the glass must not trade the hall for the B1 station.
       if(block.site===metroLine&&!changing&&!place.elevation&&!place.flying&&
-          spaceCentre.within(place.x,place.z,spaceCentre.approach))continue;
+          (spaceCentre.within(place.x,place.z,spaceCentre.approach)||
+           skyDeck.within(place.x,place.z,toApron)))continue;
       // Stay with the transit network until the visitor leaves the footpath.
       if(changing&&!(Array.isArray(changing)?changing.includes(block.site):
           block.site===metroLine||block.site===busLine||block.site===stationSite))continue;

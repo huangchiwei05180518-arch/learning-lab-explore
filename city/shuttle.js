@@ -151,22 +151,33 @@ export function createShuttle(){
 }
 const colors={gold:0xd6963d,ink:0x2d4247,cream:0xf6edcd,glass:0x6d99a0,black:0x32383a};
 export const shuttleColors=Object.freeze(colors);
-// The lightweight van still marks the boarding point if the detailed
-// timetable and coach have not yet arrived. Leave its windows and aisle open.
+// Simple rounded-cap proxy. Keep the same two-ended profile and the
+// open centre aisle when the curb furniture and car have not loaded yet.
 export function buildShuttle(b){
-  const {gold,ink,cream,black}=colors;
-  b.box(ink,0,.263,0,1.31,.10,2.617);
-  b.box(cream,0,2.222,0,1.36,.156,2.546);
+  const {ink,cream,black}=colors;
+  b.box(ink,0,.258,0,1.279,.108,2.565);
+  b.box(0x132c40,0,2.024,0,1.332,.164,2.512);
+  b.box(0xfdb43a,0,2.13,0,1.361,.062,2.548);
+  b.box(cream,0,2.211,0,1.311,.111,2.488);
+  b.box(cream,0,2.275,0,1.144,.062,2.243);
   for(const side of [-1,1]){
-    for(const z of [-.804,.804]){
-      b.rod(black,side*.533,.226,z,.45,.194,.45,0,0,Math.PI/2);
-      b.box(gold,side*.614,.653,z,.082,.48,.815);
-      b.box(ink,side*.614,1.53,z*1.441,.077,1.405,.089);
+    for(const z of [-.847,.847]){
+      b.rod(black,side*.536,.236,z,.236,.179,.236,0,0,Math.PI/2);
+      b.rod(0x99b2b8,side*.536,.236,z,.139,.19,.139,0,0,Math.PI/2);
+      b.box(cream,side*.624,.691,z*.943,.098,.364,.686);
+      b.box(0x008889,side*.624,.572,z*.943,.111,.096,.688);
+      b.box(ink,side*.635,1.397,z*1.319,.073,1.139,.059);
+      b.box(ink,side*.634,1.15,z*.548,.072,1.654,.046);
     }
-    b.box(gold,side*.62,2.076,0,.077,.165,2.285);
-    b.box(gold,0,.653,side*1.234,1.198,.654,.154);
-    b.box(ink,0,2.021,side*1.203,1.25,.31,.1);
-    for(const x of [-.438,.438])b.box(cream,x,.581,side*1.321,.221,.082,.019);
+    b.box(0x008889,side*.607,.305,0,.159,.051,.958);
+    b.box(cream,0,.592,side*1.215,1.203,.64,.207);
+    b.box(ink,0,.727,side*1.317,1.132,.347,.045);
+    b.box(0x008889,0,.363,side*1.269,1.146,.137,.107);
+    b.box(ink,0,1.973,side*1.217,1.17,.307,.137);
+    for(const x of [-.441,.441]){
+      b.box(cream,x,.779,side*1.344,.224,.067,.018);
+      b.box(cream,x*1.319,1.42,side*1.184,.083,1.312,.11);
+    }
   }
 }
 export function shuttleNote(state){
