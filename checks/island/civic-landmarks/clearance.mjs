@@ -36,7 +36,7 @@ for(const mesh of pieces){
 }
 console.log(area,triangles.length,'nondegenerate triangles',sceneBytes(model).total,'B including GPU');
 assert.ok(triangles.length);
-if(area==='clinic'){
+if(['clinic','school'].includes(area)){
   // Cross-section edges of all new solids must meet existing collision.
   let samples=0;
   for(const {tri:{a,b,c}} of triangles){
@@ -50,11 +50,14 @@ if(area==='clinic'){
       }
     }
   }
+  console.log(samples,'low solid samples inside collision');
+}
+if(area==='clinic'){
   for(let x=1.68;x<4.57;x+=.01)
     for(const side of [-1,1])assert.ok(canWalk(...site.world(side*x,1.19)), 'sill '+x);
   for(let z=.92;z<=4.74;z+=.01)
     for(const x of [-1.22,0,1.22])assert.ok(canWalk(...site.world(x,z)),'door '+x+','+z);
-  console.log(samples,'low solid samples inside collision, door jambs and transfer bays clear');
+  console.log('Door jambs and transfer bays clear');
 }
 const read=f=>JSON.parse(readFileSync(f,'utf8'));
 const ground=({x,z})=>assert.ok(canWalk(x,z)||pierIn(x,z),'outside walkable space '+x+','+z);
