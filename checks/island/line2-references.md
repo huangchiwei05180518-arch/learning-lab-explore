@@ -515,3 +515,11 @@
 - 島內火車借[瑞士冰河列車](https://www.glacierexpress.ch/en)的全景窗及對座小桌，對照[小田急觀景列車](https://odakyu-global.com/passes/romancecar/)的端部視野。車身使用暖色和兩端斜窗。
 - 捷運借[東京地鐵丸之內線 2000 系](https://www.tokyometro.jp/corporate/enterprise/passenger_rail/cars/working/marunouchi_2000/index.html)的圓角端面、圓窗門和沿壁座椅。以藍綠色、吊環及開放走道描述站站停靠的通勤車。
 - 對照圖直接擷取營運模型，對齊月台側與長軸。兩車使用相同相機距離及視角，保留車體本身尺寸。另從島嶼站驗票、上車，到體育館站下車。以地圖轉至市中心站地面入口，經樓梯至地下月台，上捷運至校園站出站。
+
+## 45L　車庫、勤務車道與停機坪
+
+- 飛機取材自空中巴士 A350 系列。後掠漸薄翼、發動機艙與連續風擋，剖面舷窗保留向航站的視線。 [Airbus](https://www.airbus.com/en/products-services/commercial-aircraft/passenger-aircraft/a350-family) · [NASA 機翼](https://www1.grc.nasa.gov/beginners-guide-to-aeronautics/wing-geometry/) · [NASA 引擎](https://www.grc.nasa.gov/www/k-12/airplane/aturbf.html)
+- 消防車取材自美國 Pierce 水箱與雲梯車、Horton 救護車。以泵浦、伸展梯架及高廂分出三具車身，庫門與出勤動線保留淨空。 [水箱車](https://www.piercemfg.com/fire-trucks/pumpers) · [雲梯車](https://www.piercemfg.com/fire-trucks/aerials/platforms) · [救護車](https://hortonambulance.com/ambulances/type-1-ambulances/)
+- 警車取材自美國 GM 警用多用途車。雙排巡邏艙、側踏板和後艙做出勤務車比例，使用島內自有配色。 [車輛資料](https://www.gmenvolve.com/fleet/police)
+
+實走範圍包含消防局三個出勤車位、警局側車道和機場停機坪。比對當前可操作的場景，保留原有車體和路徑。
