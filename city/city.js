@@ -512,7 +512,12 @@ returnToEntry.addEventListener('click',()=>{
 // catalogue and standalone exhibition retain their original cover.
 const ribbonPoster='city/ribbon-preview.webp';
 const roomPoster=room=>room?.image==='ribbon'?ribbonPoster:'city/'+(room?.image||'campus')+'.webp';
-const skiButton=$('play-ski'),skiGame=optional(()=>import('./play/ski.min.js?v=1'),'./play/ski.min.js');
+const fieldGames=[
+  {key:'ski',entry:$('play-ski'),name:'滑雪過旗門',wait:'準備雪道…',retry:'重試滑雪',
+    load:optional(()=>import('./play/ski.min.js?v=2'),'./play/ski.min.js')},
+  {key:'drone',entry:$('play-drone'),name:'無人機取景',wait:'準備無人機…',retry:'重試航拍',
+    load:optional(()=>import('./play/drone.min.js?v=1'),'./play/drone.min.js')}
+];
 const jetButton=$('play-plane'),jetGame=optional(()=>import('./play/landing.min.js?v=2'),'./play/landing.min.js');
 const cycleButton=$('ride-cycle'),cycleGame=optional(()=>import('./play/cycle.min.js?v=1'),'./play/cycle.min.js');
 const boardButton=$('ride-board'),vaultButton=$('play-vault');
@@ -531,8 +536,10 @@ const sports={
 };
 let closeCourt;
 function syncCourt(s){
-  skiButton.hidden=!engine||!s.ski||s.inspection||s.arriving||s.roomUnavailable;
-  if(skiButton.hidden&&!skiButton.disabled)setText(skiButton,'滑雪過旗門');
+  for(const {key,entry,name} of fieldGames){
+    entry.hidden=!engine||!s[key]||s.inspection||s.arriving||s.roomUnavailable;
+    if(entry.hidden&&!entry.disabled)setText(entry,name);
+  }
   jetButton.hidden=!engine||!s.aircraft||s.inspection||s.arriving||s.roomUnavailable;
   jetButton.toggleAttribute('data-at-plane',s.aircraft==='stand');
   if(!jetButton.disabled&&!jetButton.hidden)setText(jetButton,s.aircraft==='stand'?'側風降落':'去開飛機');
@@ -589,7 +596,8 @@ async function approachCourt(key='serve'){
 async function startGame(load,entry,key){
   const {play}=await load();
   if(closeCourt||entry.hidden||state.arriving||state.inspection||dialog.open)return;
-  const ready=entry===skiButton?state.ski:entry===jetButton?state.aircraft==='stand':
+  const field=fieldGames.find(game=>game.entry===entry);
+  const ready=field?state[field.key]:entry===jetButton?state.aircraft==='stand':
     entry===boardButton||entry===vaultButton?state.skate:entry===cycleButton?state.cycle==='rack':onCourt(state,key)&&!busyShooting(state);
   if(!ready)return;
   closeCourt=play(viewer,engine,()=>{
@@ -597,16 +605,16 @@ async function startGame(load,entry,key){
     if(!entry.hidden)entry.focus({preventScroll:true});
   });
 }
-skiButton.addEventListener('click',async()=>{
-  if(closeCourt||skiButton.disabled||skiButton.hidden||!engine)return;
-  skiButton.disabled=true;setText(skiButton,'準備雪道…');
+for(const {entry,name,wait,retry,load} of fieldGames)entry.addEventListener('click',async()=>{
+  if(closeCourt||entry.disabled||entry.hidden||!engine)return;
+  entry.disabled=true;setText(entry,wait);
   try{
-    await startGame(skiGame,skiButton);
-    setText(skiButton,'滑雪過旗門');
+    await startGame(load,entry);
+    setText(entry,name);
   }catch(error){
-    console.warn('雪道暫時無法開始',error);
-    setText(skiButton,'重試滑雪');
-  }finally{skiButton.disabled=false;}
+    console.warn(name+'暫時無法開始',error);
+    setText(entry,entry.hidden?name:retry);
+  }finally{entry.disabled=false;}
 });
 async function approachAircraft(){
   if(closeCourt||jetButton.disabled||jetButton.hidden||!engine)return;

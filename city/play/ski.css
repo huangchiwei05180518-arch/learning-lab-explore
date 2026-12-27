@@ -19,6 +19,7 @@
   border:1px solid #ceecff5e;box-shadow:0 4px 16px #19334936
 }
 .ski strong,.ski small{display:block}
+.ski[data-leg=done] small{text-wrap:balance}
 .ski strong{font-size:17px;letter-spacing:.02em}
 .ski small{font-size:14px;color:var(--ice);margin-top:3px;line-height:1.42;font-weight:550}
 .ski-controls button{flex:1;min-height:48px;padding-inline:7px;background:#225678;border-color:#f1fcff72}

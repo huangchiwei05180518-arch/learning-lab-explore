@@ -14,6 +14,7 @@ import {deckPath,deckPlan} from './flight/deck-route.js';
 // Never import an exhibit, flight geometry or the search index to show stamps.
 const regions=['新手路線','太空中心','太空站'];
 const symbols={
+  camera:'M3 14Q3 10 7 10H13L16 5H28L31 10H37Q41 10 41 14V34Q41 38 37 38H7Q3 38 3 34ZM12 23A10 10 0 1 0 32 23A10 10 0 1 0 12 23ZM16 23A6 6 0 1 1 28 23A6 6 0 1 1 16 23ZM33 14H37V17H33Z',
   plane:'M22 2Q25 2 25 13V16L41 26V30L25 24V34L31 39V42L22 39L13 42V39L19 34V24L3 30V26L19 16V13Q19 2 22 2Z',
   badge:'M22 2L39 9V22Q39 34 22 42Q5 34 5 22V9ZM22 10L19 17L11 18L17 24L16 32L22 28L29 32L27 24L33 18L25 17Z',
   shoe:'M8 13L17 4L21 12L27 17L24 20L26 22L29 19L33 22L30 25L32 27L35 24Q43 26 41 32H21L11 24ZM3 17L7 15L10 26L21 34H41Q41 38 37 38H20L4 27ZM2 32H11V35H2Z',
@@ -113,7 +114,7 @@ function choose(row,{visitPlace,engine,afterLanding,expansion,state},station){
 // Returning from a stamp only goes as far as the equipment. If we are
 // already there, keep the view, focus the control and wait for a new action.
 const gear={
-  'sport-ski':'#play-ski',
+  'sport-ski':'#play-ski','pilot-drone':'#play-drone',
   'pilot-crosswind':'#play-plane[data-at-plane]',
   'sport-carve':'#ride-board[data-at-track]', 'sport-vault':'#play-vault',
   'sport-cycle':'#ride-cycle[data-at-rack]', 'sport-rally':'#play-court[data-at-table]',
@@ -148,11 +149,12 @@ function revisit(goal,options){
 export function followGoal(id,options){
   const task=challenges.find(g=>g.id===id);
   if(task){
-    if(task.id==='sport-ski'){
+    if(task.id==='sport-ski'||task.id==='pilot-drone'){
+      const field=task.id==='sport-ski'?'ski':'drone';
       options.afterLanding(s=>{
-        if(!s.ski||s.guiding||s.arriving||s.roomUnavailable)return;
+        if(!s[field]||s.guiding||s.arriving||s.roomUnavailable)return;
         options.expansion.closeMenu();
-        document.getElementById('play-ski')?.focus({preventScroll:true});
+        document.querySelector(gear[task.id])?.focus({preventScroll:true});
       });
       return;
     }
@@ -352,7 +354,8 @@ export function openPassport(options,fromTicket=false){
       const row=document.createElement('div');
       row.className='pp-receipt';
       const ink=goal.place==='spaceport'?symbols.rocket:goal.place==='fire-station'?symbols.flame:
-        goal.place==='police-station'?symbols.badge:goal.id==='pilot-crosswind'?symbols.plane:symbols.shoe;
+        goal.place==='police-station'?symbols.badge:goal.id==='pilot-crosswind'?symbols.plane:
+        goal.id==='pilot-drone'?symbols.camera:symbols.shoe;
       row.innerHTML='<svg viewBox="0 0 44 44" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="'+ink+'"/></svg>';
       const details=document.createElement('div');
       const title=document.createElement('strong'),source=document.createElement('small');

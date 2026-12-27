@@ -54,4 +54,8 @@ export const skiSeal={
   name:'滑雪過旗門',id:'sport-ski',place:'ecosystem-alpine',zone:'高山運動',source:'高山模擬雪道',
   instruction:'到高山選「滑雪過旗門」。左右轉彎，穿過三道旗門，再煞車停在綠區，看看速度怎麼影響煞停距離。'
 };
-export const challenges=[...moonSeals,...fireSeals,...civicSeals,...sportSeals,...coastSeals,...pilotSeals,skiSeal];
+export const droneSeal={
+  name:'無人機取景',id:'pilot-drone',place:'ecosystem-coast',zone:'海岸航拍',source:'岩岸潮間帶',
+  instruction:'到岩岸潮間帶選「無人機取景」。飛到橙色圓標上方，在兩個高度各拍一張，比較視野，再飛回浮臺降落。'
+};
+export const challenges=[...moonSeals,...fireSeals,...civicSeals,...sportSeals,...coastSeals,...pilotSeals,skiSeal,droneSeal];

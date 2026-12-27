@@ -51,10 +51,10 @@ import {sportsPlan} from './architecture/arena-zones.js';
 import {stand,onStandSteps,sportsAdvance,sportsFoot,sportsZone,sportsAction,sportsWater,sportsFrom,worldSports,sportsFlightArea,sportsGroundAt,sportsSkyFloor,CITY_SPORTS_SCALE} from './sports-integration.mjs?v=city-bia-visible-4';
 import {batchMeshes, batchedCampus, overview} from './world.js?v=island-streets-1';
 import {canWalk,halls,hallAt,plazaStart,sportsDoor,doors,enterRoom,outsideDoor,roomWalkable,roomAdvance,roomStep,pavilionRoof,facingDoor} from './places.js?v=island-streets-1';
-import {skiSeal} from './challenge-labels.js?v=1';
+import {skiSeal,droneSeal} from './challenge-labels.js?v=1';
 import {districts, districtAt, districtById, observationPosition} from './districts.js?v=island-streets-1';
 import {districtMeshes, trailMeshes, streetMeshes, metroMeshes, shuttleMeshes} from './district-world.js?v=island-streets-1';
-import {canFlyAt,eyeHeight,oceanDepth,oceanStage,walkingHeight} from './terrain.js?v=city-seabed-2';
+import {canFlyAt,coastline,seaLevel,eyeHeight,oceanDepth,oceanStage,walkingHeight} from './terrain.js?v=city-seabed-2';
 
 import {buildWavePulse} from './wave-pulse.js';
 import {buildSlitParts,slitView} from './slit-apparatus.js';
@@ -876,7 +876,7 @@ export async function startWalk(canvas, onChange, onLost, {stage,cards=new Map()
     const portWalk=connecting&&interchange(place,'port',blocks.walkAt(place));
     const sideTrip=connecting&&interchange(place,'sky');
     const connection=connecting&&interchange(place),backPath=connecting&&interchange(place,true);
-    return {ski:connecting&&district?.id===skiSeal.place,
+    return {ski:connecting&&district?.id===skiSeal.place,drone:connecting&&district?.id===droneSeal.place,
       aircraft:connecting&&district?.id==='aviation-terminal'?aircraftAccess():'',
       cycle:connecting?cycleAccess(place):'',skate:onFoot&&!status&&boardInReach(place),entrance:onFoot&&!inTransit()?arrivalFocus(place)?.id:'',inspection:inspection?.caption,canInspect:onFoot&&!status&&!visit.moving&&!!blocks.inspect,
       portWalk:portWalk?portWalk.stops[0][0]:'',
@@ -1868,6 +1868,11 @@ export async function startWalk(canvas, onChange, onLost, {stage,cards=new Map()
       if(route?.id!=='aviation-terminal')return false;
       const index=route.stops.findIndex(([,x,z])=>Math.hypot(x-jetPose[0],z-jetPose[1])<.001);
       return index>=0&&this.toStation(route.id,index,arrive,true);
+    },
+    droneHost(){
+      if(!paused||disposed||place.mode!=='walk'||place.flying||visit.moving||inTransit()||
+         districtAt(place.x,place.z,place.elevation)?.id!==droneSeal.place)return null;
+      return {renderer,scene,canvas,camera:camera.clone(),site:districtById.get(droneSeal.place),coastline,seaLevel};
     },
     skiHost(){
       if(!paused||disposed||place.mode!=='walk'||place.flying||visit.moving||inTransit()||
