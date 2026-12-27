@@ -23,7 +23,43 @@ function project(list,[x,y,z],dy=1,height=4){
 const tunnel=layer(trackside);
 for(const i of [0,1]){
   const p=platforms[i],{stair:t,edge:[l,r],z}=p,at=metroStations[i];
-  const open=layer(s=>gate(s,p,at)),down=layer(s=>concourse(s,p)),sign=layer(s=>platformSigns(s,p,at,metroStations[1-i]));
+  const open=layer(s=>gate(s,p,at)),down=layer(s=>concourse(s,p));
+  const rods=[],boards=[];
+  const sign=layer(s=>{
+    const {tube,sign}=s;
+    s.tube=(c,a,b,...args)=>{
+      if(!p.campus&&b[1]>3.7&&a[0]<line.platformX)rods.push([a,b]);
+      tube(c,a,b,...args);
+    };
+    s.sign=(title,...args)=>{
+      if(!p.campus&&(title.includes(at.name)||title.includes('市政街'))&&Math.abs(Math.sin(args[5]))>.99)
+        boards.push(args);
+      sign(title,...args);
+    };
+    platformSigns(s,p,at,metroStations[1-i]);
+  });
+  if(!p.campus){
+    assert.equal(rods.length,2,'M1 lightbox hangers');
+    assert.equal(boards.length,2,'M1 lightbox faces');
+    for(const [[x,bottom,v],[,top]] of rods){
+      // The former lower trim stood at 2.2715 in this B1 frame.
+      const box=project(sign,[x,2,v])[0].point.y;
+      const join=project(sign,[x+.03,3,v],-1)[0].point.y;
+      const roof=project(down,[x,3,v])[0].point.y;
+      assert.ok(box>=2.2715&&box<bottom&&bottom<join&&join<roof&&top>=roof,'M1 box / hanger / vault');
+    }
+    for(const [x,y,v,w,h,yaw] of boards){
+      const start=yaw<0?t.end:line.platformX;
+      const eye=new Vector3(start,eyeHeight,z);
+      assert.ok((start-x)*Math.sin(yaw)>0,'M1 text faces the wrong way');
+      for(const a of [-.49,0,.49])for(const b of [-.49,0,.49]){
+        const delta=new Vector3(x,y+a*h,v+b*w).sub(eye);
+        const distance=delta.length();
+        const ray=new Raycaster(eye,delta.normalize(),0,distance-.002);
+        assert.equal(ray.intersectObjects([...sign,...down]).length,0,'M1 obstructed lettering');
+      }
+    }
+  }
   // Each support must overlap the roof above the actual door header.
   // Check the installed meshes, including the seam with the old vault.
   const {x:rail,y:h}=platformHeader;

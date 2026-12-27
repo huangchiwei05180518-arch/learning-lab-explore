@@ -73,9 +73,6 @@ export function redVault(s,p){
     s.box(cream,x,2.835,z+dir*1.615,r-l,.047,.113);
     for(const u of [l+.119,x,r-.119])s.tube(frame,[u,2.901,z+dir*1.615],[u,3.557,z+dir*1.615],.026,.026,5);
   }
-  // Suspend only the two concourse boards here. The door header hangs from the tunnel.
-  for(const [x,d,start] of [[15.931,1,3.124],[16.304,.941,2.764]])for(const dir of [-1,1])
-    s.tube(frame,[x,start,z+dir*d],[x,3.865,z+dir*d],.022,.022,5);
   for(const [x,v] of p.columns){
     s.tube(0x194b47,[x,.127,v],[x,3.083,v],.098,.082,8);
     s.tube(brass,[x,.174,v],[x,.415,v],.126,.126,8);

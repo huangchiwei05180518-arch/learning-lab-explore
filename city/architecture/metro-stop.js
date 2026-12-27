@@ -116,11 +116,14 @@ function ticketMachine(s,p,destination){
     }
     soft(0xf2ebd7,0,1.057,.293,.989,1.868,.11,.11);
     soft(accent,0,1.889,.342,.946,.229,.049,.064);
-    sign('售 票 機',0,1.891,.372,.772,.189,0,bg);
-    soft(ink,-.116,1.418,.356,.634,.573,.041,.043);
-    sign('往 '+destination.name,-.117,1.531,.383,.54,.143,0,'#103c50','#f2ffe4');
-    box(mist,-.109,1.347,.381,.407,.031,.012);
-    for(const x of [-.313,.097])tube(brass,[x,1.347,.388],[x,1.347,.409],.047);
+    // At M2 the kiosk also faces people walking out. Align the heading
+    // over its screen and keep both ticket states above the walking pad.
+    const screen=p.campus?1.478:1.418,strip=screen-.071;
+    sign('售 票 機',p.campus?-.116:0,1.891,.372,p.campus?.638:.772,.189,0,bg);
+    soft(ink,-.116,screen,.356,.634,p.campus?.535:.573,.041,.043);
+    sign('往 '+destination.name,-.117,screen+.113,.383,.54,.143,0,'#103c50','#f2ffe4');
+    box(mist,-.109,strip,.381,.407,.031,.012);
+    for(const x of [-.313,.097])tube(brass,[x,strip,.388],[x,strip,.409],.047);
     for(let i=0;i<3;i++)for(let j=0;j<3;j++){
       box(steel,.281+.072*i,1.428-j*.075,.36,.058,.052,.025);
     }
@@ -134,7 +137,7 @@ function ticketMachine(s,p,destination){
     for(const active of [false,true])part({channel:ticket.id,active},()=>{
       const color=active?high:brass;
       box(color,.356,1.167,.36,.152,.042,.047);
-      sign(active?'請 取 票':'示 範 票',-.116,1.222,.385,.513,.108,0,'#103c50',active?'#91ffd1':'#ffea9d');
+      sign(active?'請 取 票':'示 範 票',-.116,strip-(p.campus?.108:.125),.385,.513,.108,0,'#103c50',active?'#91ffd1':'#ffea9d');
       if(active){
         soft(chalk,0,.793,.502,.453,.24,.017,.024,-.613);
         box(accent,0,.831,.499,.456,.061,.026,-.613);
@@ -291,14 +294,28 @@ export function platformSigns(s,p,station,destination){
     // Keep the suspension points on the original vault hangers.
     for(const a of [-1,1])box(steel,x+a*Math.cos(yaw),2.971+lift/2,v-a*Math.sin(yaw),.033,.346-lift,.033);
   };
-  // At M2 this board is transverse to the return flight. Raise its gold
-  // edging above the view of the stair arrow from the ticket machine.
-  crest(15.931,z,-half,p.campus?.27:0);
   if(p.campus){
+    // Keep the gold edging above the view of the stair arrow from the kiosk.
+    crest(15.931,z,-half,.27);
     const arrow=p.stair.at+.12,centre=arrow+.32;
     crest(centre,z-1.856,pi);
     sign('↑  校園出口',arrow,2.55,z-1.786,1.46,.347,0,bg,'#ffe9b1');
     for(const x of [centre-1,centre+1])box(steel,x,3.321,z-1.856,.033,.401,.033);
+    soft(accent,16.304,2.556,z,2.279,.498,.101,.063,0,half);
+    sign('出口  →  校園',16.361,2.552,z,2.189,.354,half,bg);
+  }else{
+    // M1 has a straight flight. Share one lightbox so the station name
+    // fits a close portrait view and the way out faces the arriving train.
+    const x=16.49,y=2.491,edge=.203;
+    soft(ink,x,y,z,2.109,2*edge,.101,.063,0,half);
+    sign(words,x-.057,y,z,1.16,.254,-half,bg);
+    sign('出口  ↑  市政街',x+.057,y,z,1.971,.345,half,bg);
+    box(brass,x,y-edge,z,1.982,.032,.107,0,half);
+    for(const a of [-1,1]){
+      const v=z+a*.82;
+      s.tube(steel,[x,y+edge-.024,v],[x,3.865,v],.022,.022,5);
+      box(brass,x-.052,y,v,.014,.028,.287);
+    }
   }
   // Clear the raised car floor as well as a passenger still on the platform.
   const {x:rail,y:h,depth,face}=platformHeader;
@@ -319,8 +336,6 @@ export function platformSigns(s,p,station,destination){
     const v=z+end*2.514;
     sign(words,(l+20.109)*.5,2.979,v+end*.115,1.939,.309,end<0?pi:0,bg);
   }
-  soft(accent,16.304,2.556,z,2.279,.498,.101,.063,0,half);
-  sign(p.campus?'出口  →  校園':'出口  ↑  市政街',16.361,2.552,z,2.189,.354,half,bg);
 }
 
 // The original platforms and gates share one closed B1 tunnel.
