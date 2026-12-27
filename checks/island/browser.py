@@ -380,7 +380,7 @@ def operate_wafer(page):
         assert 'W001·B2' in page.locator('.wf-line-id').inner_text()
 
 
-def exercise(page, key):
+def exercise(page, key, *, on_reading=None):
     use = page.locator(USE)
     assert use.is_visible() and use.get_attribute('data-equipment') == key, key
     if key.startswith('study'):
@@ -423,6 +423,8 @@ def exercise(page, key):
                     const d=s.closest('dialog'),r=s.getBoundingClientRect();
                     return r.top>=d.getBoundingClientRect().top-4&&r.top<d.getBoundingClientRect().bottom-20;
                 }'''),anchor
+            if on_reading is not None:
+                on_reading(view)
             page.locator('#close-exhibit').click()
         settle(page)
         assert (pose(page),page.locator(GUIDE).inner_text(),page.url)==state

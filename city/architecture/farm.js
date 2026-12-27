@@ -7,6 +7,10 @@ import {tables,nursery,dripper,rinsing,packing,centers,cartPose,trolleyHome,pick
 import {shelter,plot,fruiting} from './greenhouse.js';
 import {nurseryBench,irrigation,washBench,packBench,farmCart} from './garden-tools.js';
 
+// The two greenhouse aisles turn sharply at the benches. Limit a slow
+// guided frame to 34 cm at 2.72 m/s without changing manual travel.
+export const frameLimit=(_place,guided)=>guided ? .125 : undefined;
+
 const half=Math.PI/2,aisle=(centers[2]-centers[1])/2;
 const cart=trolleyHome;
 export const duty=[

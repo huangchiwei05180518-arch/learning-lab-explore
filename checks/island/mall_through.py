@@ -90,8 +90,10 @@ def promenade(v):
     look('atrium-back')
     walk_to(v,'to-entrance','z',36.72)
     look('inside-sill')
-    walk_to(v,'out-of-mall','z',41.456)
-    assert pose(p)['z']>39
+    # Stop clear of the outer canopy (39.737) and before the bus catchment
+    # (42.217). Leave headroom for a late touch release on a busy GPU.
+    walk_to(v,'out-of-mall','z',40.534)
+    assert 39.737 < pose(p)['z'] < 42.217
     face(p,0)
     look('outside')
     v.weight('return')
