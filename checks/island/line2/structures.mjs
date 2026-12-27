@@ -228,6 +228,12 @@ export async function parts(mode){
     site=(await import('./city/architecture/sites.js')).clinic;
     const wing=await import('./city/architecture/clinic.js');
     for(const _ of wing.build(list)){}
+    // The opaque door and the exterior stay on the street. Include
+    // the room normally streamed at the sill in the model handoff.
+    if(wing.interior){
+      const inside=await wing.interior.load();
+      for(const _ of inside.build(list)){}
+    }
     const clinic=await import('./city/hospital-lobby.js');
     route=wing.walks;duty=wing.duty;equipment=clinic.clinicPoints;
     options.exhibits=site.gallery?.items||[];

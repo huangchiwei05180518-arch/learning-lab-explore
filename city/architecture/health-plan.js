@@ -7,8 +7,8 @@ import {exhibitHall,galleryStops} from './teaching-wing.js';
 const crossing=16.35;
 export const gardenPaths=healthWorks.length?
   [[-7.6,-1.42,-crossing-1.281,-crossing+1.281],[1.42,7.6,-crossing-1.281,-crossing+1.281]]:[];
-export function clinicPlan(){
-  const n=Math.round((Math.min(scan[2]-.128,cot[2]-.714)-.103)*1e6)/1e6;
+export function clinicPlan(mainBack){
+  const n=mainBack??Math.round((Math.min(scan[2]-.128,cot[2]-.714)-.103)*1e6)/1e6;
   const rear=.2-n,base=[-5.383,5.383,n-.386,2.462];
   const gap=.814,aisle=crossing;
   const room=exhibitHall(healthWorks,0,aisle+2.276,1);

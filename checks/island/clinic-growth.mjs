@@ -104,8 +104,10 @@ for(const bench of clinicPoints)assert.equal(canWalk(...site.world(...bench.posi
 if(empty){
   assert.ok(!e);
   assert.equal(canWalk(...world(0,6.442)),false);
-  assert.ok(hit(glass,.176,1.523,5.777,0,0,1,1)<.882);
-  assert.equal(tour.stops.length,13);
+  assert.ok(hit(solid,.176,1.523,5.777,0,0,1,1)<.882);
+  assert.equal(hit(glass,.176,1.523,5.777,0,0,1,1),undefined);
+  const {units}=await import('../../city/architecture/civic-landmarks/hospital-units.js');
+  assert.equal(tour.stops.length,13+units.length);
   console.log('PASS no empty annex, original lessons and crossing open');
 }else{
   const {side,x,lip,gate,half,rear,aisle,front,items,end,back}=e;
@@ -122,6 +124,42 @@ if(empty){
   const next=exhibitHall([...healthWorks,{...healthWorks[0],id:'one-more'}],x,front,side);
   assert.deepEqual(next.items.slice(0,-1),items);
   assert.equal(next.items.at(-1).at,end);
+  const {hospitalPlan:plan}=await import('../../city/architecture/civic-landmarks/hospital-plan.js');
+  const {positionDoors}=await import('../../city/architecture/civic-landmarks/hospital-threshold.js');
+  const {outer,inner,mid,gap}=plan.gardenDoor;
+  // The original glazed pavilion is no longer mounted. Both directions
+  // must remain legible from the aisle and from the garden walk.
+  for(const [z,dir] of [[inner,1],[outer,-1]]){
+    const label=-(z+dir*.151);
+    for(const u of [-.31,0,.31]){
+      const start=-z-dir*2.128;
+      readable([u,start],[0,2.719,label],false);
+      const dist=hit(solid,u,2.719,start,0,0,dir,2.14);
+      assert.ok(Math.abs(dist-Math.abs(start-label))<.003,'missing rear sign');
+    }
+  }
+  console.log('Rear directions: both sign faces and 54 sightlines');
+  const leaves=solid.filter(m=>m.userData.rear);
+  assert.equal(leaves.length,4);
+  function doors(x,z,ready=true){
+    const [wx,wz]=world(-x,-z);
+    positionDoors({children:leaves},site,{x:wx,z:wz},ready);
+    for(const m of leaves)m.updateMatrixWorld(true);
+    const folded=leaves.filter(m=>m.scale.x<1);
+    assert.ok(folded.length<=2,'both doors opened');
+    if(!ready)assert.ok(folded.every(m=>m.userData.gate==='outer'));
+    for(const u of [-gap*.77,0,gap*.77])for(const h of [.341,1.72,2.117])
+      assert.ok(hit(leaves,u,h,rear+.567,0,0,-1,3)<2.52,'view through lock');
+  }
+  for(let z=outer-1.5;z<inner+1.55;z+=.017){
+    for(const x of [-.623,0,.623])for(const ready of [false,true])doors(x,z,ready);
+  }
+  for(const z of [inner,outer]){
+    doors(0,z);
+    for(const u of [-.661,0,.661])for(const h of [.341,1.72,2.117])
+      assert.equal(hit(solid,u,h,-z-.23,0,0,1,.46),undefined);
+  }
+  console.log('Rear airlock sightlines and both door passages checked');
   // Check the two doorways, the planted edges and the full crossing box.
   for(const u of [-.661,0,.661])for(const h of [.341,1.72,2.117]){
     assert.equal(hit(solid,u,h,rear-.379,0,0,1,.861),undefined);

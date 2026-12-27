@@ -1,5 +1,4 @@
 import {drillPlan} from './drill-plan.js';
-import {clinicPlan,gardenPaths} from './health-plan.js';
 import {cleanCaps} from './wafer-forms.js';
 import {waferEquipment,waferWorks} from './wafer-collection.js';
 import {slopeCaps} from './slope-forms.js';
@@ -243,15 +242,22 @@ export const harbour=defineSite({
 });
 // North and south ends of the same campus lane. Child coordinates stay
 // relative to their own front doors. Plan changes do not edit lesson data.
+import {hospitalPlan} from './civic-landmarks/hospital-plan.js';
+const clinicMount={id:'clinic',origin:[0,0],position:[0,0],heading:0,scale:1};
+// This is the child's transform into the lane, before the lane is placed.
+// Cover both edges of the old crossing and the bounding box of each
+// relocated return. The sports walk cannot step over a narrow seam.
+const localClinic=defineSite(clinicMount);
+const gardenLinks=hospitalPlan.paths.map(rect=>{
+  const [a,b,c,d]=localClinic.bounds(rect);
+  return [Math.min(rect[0],a),Math.max(rect[1],b),Math.min(rect[2],c),Math.max(rect[3],d)];
+});
 export const healthLane=defineSite({
   id:'health-lane',origin:[0,0],position:[-25,8],heading:0,scale:1,
-  footprint:[-6.09,10.5,-6.96,21],paths:[[-1.325,10.5,.6,4],[-1.325,1.325,4,10.875],...gardenPaths]
+  footprint:[-6.09,10.5,-6.96,21],paths:[[-1.325,10.5,.6,4],[-1.325,1.325,4,10.875],...gardenLinks]
 });
 export const clinic=defineSite({
-  id:'clinic',parent:healthLane,origin:[0,0],position:[0,0],heading:0,scale:1,
-  ...clinicPlan(),front:.82,door:[-1.4,1.4],
-  roof:10.395,roofs:[[-2.439,2.439,-6.774,2.462,5.748]],
-  entrances:{hospital:[0,4.739,0,.34]}
+  ...clinicMount,parent:healthLane,...hospitalPlan.site
 });
 export const farm=defineSite({
   id:'farm',parent:healthLane,origin:[0,0],position:[0,16],heading:0,scale:1,

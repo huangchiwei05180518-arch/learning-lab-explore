@@ -33,6 +33,9 @@ def check(v):
         elif tag in ('stop-03','stop-10','return-1'):
             assert rec['where']=='教學醫院・衛教大廳',rec
         assert hypot(q['x']-stop[1],q['z']-stop[2])<.001 and abs(remainder(q['yaw']-stop[3],2*pi))<.001
+        if i==2:v.weight('entry')
+        if tag=='rear-03':v.weight('garden')
+        if tag=='return-1':v.weight('reentry')
         if i==1:
             look(p,0,.673);capture(v,'02-crown')
             look(p,stop[3],stop[4])
@@ -50,5 +53,12 @@ def check(v):
             look(p,pi,.121);capture(v,'back')
     end=pose(p)
     assert hypot(end['x']-start['x'],end['z']-start['z'])<.001
+    # Keep a record of the front / garden thresholds. Nothing is
+    # allowed to pin a second copy or leak the lobby into the street.
+    if p.evaluate("crossings.some(q=>q.id==='clinic/inside')"):
+        doors=p.evaluate("""crossings.filter(q=>q.id==='clinic/inside'&&
+            ['interior-ready','interior-release'].includes(q.phase))""")
+        v.data['doorHistory']=doors
+        assert [q['phase'] for q in doors]==['interior-ready','interior-release']*2,doors
     done(v)
 if __name__=='__main__':test_visit(check)

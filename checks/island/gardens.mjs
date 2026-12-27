@@ -12,6 +12,7 @@ import {signLayer} from '../../city/architecture/waymarks.js';
 import {batchMeshes} from '../../city/world.js';
 import {buildingById,landmarks} from '../../city/landmarks.js';
 import {screened,arrivalFocus} from '../../city/sky-tags.js';
+import {hospitalWindows} from './civic-landmarks/hospital-windows.mjs';
 import {porticoPiers} from '../../city/hospital-lobby.js';
 
 const street=batchMeshes(streetMeshes(),24);
@@ -69,18 +70,7 @@ for(const [site,key] of [[marketSite,'market'],[clinic,'hospital']]){
       assert.ok(hits([11.875,5,34.875],[11.875,2.364,34.875]),'over the vegetable stall');
       assert.ok(hits([12.971,5,34.752],[12.971,3.136,34.752],glass),'sky over the aisle');
     }else{
-      for(const dx of [-.871,0,.871]){
-        assert.ok(canWalk(...site.world(dx,.898)));
-        assert.equal(hits([dx,1.68,4.95],[dx,1.68,-.427]),0,'portico '+dx);
-      }
-      // The front glazing has visible surroundings, but blocks visitors.
-      for(const dx of [-2.051,2.043]){
-        const p=[dx,1.68,.29],q=[dx,1.68,1.64];
-        assert.equal(hits(p,q),0,'no opaque infill '+dx);
-        assert.ok(hits(p,q,glass),'pane '+dx);
-        assert.ok(!canWalk(...site.world(dx,.914)),'window stop');
-      }
-      assert.ok(hits([.633,6,-2.095],[.633,4.056,-2.095]),'daylight monitor');
+      hospitalWindows({site,course,near,model,hits,canWalk});
     }
     disposeBlock(model);
   }

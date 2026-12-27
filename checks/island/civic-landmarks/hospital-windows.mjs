@@ -1,0 +1,45 @@
+// Replace the old expectation of a see-through hospital with coverage of
+// every door phase and both LODs. Use the actual opaque triangles.
+import assert from 'node:assert/strict';
+import {hospitalPlan as plan} from '../../../city/architecture/civic-landmarks/hospital-plan.js';
+import {clinicPoints} from '../../../city/hospital-lobby.js';
+
+export function hospitalWindows({site,course,near,model,hits,canWalk}){
+  const {inner,outer,mid,entry,lock,hall}=plan;
+  const check=(ok,x,z)=>assert.equal(!!ok,true,'clinic '+x+','+z);
+  for(const x of [-1.22,-.871,0,.871,1.22]){
+    for(let z=outer+2.2;z>=-.49;z-=.01)check(canWalk(...site.world(x,z)),x,z);
+    check(hits([x,1.68,4.95],[x,1.68,-.427]),x,0);
+  }
+  for(const x of [-2.051,2.043]){
+    const p=[x,1.68,.29],q=[x,1.68,1.64];
+    assert.ok(hits(p,q)>0,'opaque hospital ribbon '+x);
+    assert.ok(!canWalk(...site.world(x,hall.front+.09)),'solid wall');
+  }
+  assert.ok(hits([.633,7,-2.095],[.633,4.056,-2.095]),'hospital roof');
+  if(!near)return;
+  let rays=0;
+  for(const z of [outer+1.36,outer+.3,outer,mid+.22,mid,mid-.22,inner,inner-.23,-.64]){
+    for(const ready of [false,true]){
+      const [x,v]=site.world(0,z);
+      course.interior.positionDoors(model,site,{x,z:v},ready);
+      model.updateMatrixWorld(true);
+      const blocked=axis=>hits([0,1.633,axis+.152],[0,1.633,axis-.152])>0;
+      assert.ok(blocked(outer)||blocked(inner),'no sightline through both doors');
+      if(!ready)assert.ok(blocked(inner),'waiting in vestibule');
+      if(z===inner&&ready)assert.ok(!blocked(inner),'inner door opens');
+      if(z===outer)assert.ok(!blocked(outer),'outer door opens');
+      for(const eye of [[0,4.739],[-4.6,3],[3.54,4.73],[0,outer+.33],[6.024,-2.733],[-9.17,-1.22],[0,-8.42]]){
+        for(const {position:[u,w]} of clinicPoints){
+          check(hits([eye[0],1.64,eye[1]],[u,1.32,w]),u,w);
+          rays++;
+        }
+      }
+    }
+  }
+  for(let z=lock[3];z>-.45;z-=.0025){
+    const [x,v]=site.world(0,z);
+    assert.ok(course.interior.contains({x,z:v}),'no release inside the threshold '+z);
+  }
+  console.log(rays,'street-to-station rays meet an opaque wall or door');
+}
