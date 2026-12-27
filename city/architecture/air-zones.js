@@ -1,11 +1,11 @@
 import {fitInterior,roomAsset} from './interior-plan.js';
 
 // Positions in the terminal's plan. The front desks and seats already have
-// mounts in airport-landside. The two blank bays are held for later exhibits.
+// mounts in airport-landside. The exhibition list lives in air-collection.
 const f=.097,west=-Math.PI/2;
 export const concourseZones=[
   {id:'check-in',name:'報到與託運',bounds:[-41.47,-33.42,63.37,69.38],
-    bays:[['visitor-desk',-40.75,f,64.314,Math.PI/2]],
+    bays:[],
     via:[[-37.45,63.69],[-37.45,65.49],[-37.45,66.614],[-39.527,66.522],[-35.32,66.612],
       [-39.512,68.09],[-35.354,68.126],[-37.452,67.663]]},
   {id:'security',name:'安檢區',bounds:[-37.45,-33.42,69.38,72.435],
@@ -15,7 +15,7 @@ export const concourseZones=[
     bays:[['gate-1',-34.782,f,74.422,west]],
     via:[[-35.982,73.417],[-36.532,74.322],[-37.434,74.433]]},
   {id:'arrival',name:'抵達與提領',bounds:[-41.47,-37.45,69.38,75.589],
-    bays:[['claim-1',-39.808,f,71.497,0],['arrival-wall',-39.613,f,75.386,Math.PI]],
+    bays:[['claim-1',-39.808,f,71.497,0]],
     via:[[-38.176,74.432],[-38.109,72.736],[-38.099,70.284],[-39.516,70.116],[-39.529,69.356]]}
 ];
 // Split arrivals and departures. The waiting bay in the last segment

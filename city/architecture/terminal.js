@@ -3,10 +3,12 @@ import {contains} from './mall-plan.js';
 import {airfield as site} from './sites.js';
 import {airCounter,airBelt,airBoard,section,vehicles,landsideIndoor} from '../airport-landside.js?v=city-airport-landside-1';
 import {aviationRoute} from '../aviation-walk.js?v=city-aviation-walk-2';
+import {terminalBatches} from './terminal-batches.js';
 import {studio} from './studio.js';
 import {workPoints} from './transport-studio.js';
 import {concourse} from './air-hall.js';
 import {roomAsset} from './interior-plan.js';
+import {aviationWing,aviationTour} from './air-plan.js';
 import {airPlan} from './air-zones.js';
 import {displayAircraft,cabin} from './aircraft.js';
 import {parkedCar,scooter,tug,trolley} from './ground-service.js';
@@ -19,6 +21,9 @@ export const duty=[
   ['stand',vehicles.plane.x-2.016,.142,vehicles.plane.z-3.563]
 ];
 export function* build(list){
+  yield* terminalBatches(list,airside(list));
+}
+function* airside(list){
   for(const draw of [concourse,cabin]){
     const s=studio(list);
     draw(s);s.finish();
@@ -51,6 +56,7 @@ export function fixtureAt(place,values,slides){
 
 // The same camera, ground, roof and plane stay in the scene. Passenger
 // devices load on the final approach. Only the inside can use them.
+const displays=roomAsset('./air-gallery.js');
 const hall=roomAsset('./air-interior.js'),garden=roomAsset('./cloud-garden.js'),
   fittings=roomAsset('./finishes.js'),people=roomAsset('./people.js');
 export const interior={
@@ -59,18 +65,24 @@ export const interior={
   contains:p=>p.elevation===0&&landsideIndoor(p.x,p.z),
   area:p=>{
     const {x,z}=site.locate(p);
+    const e=site.gallery;
+    if(aviationWing(e,x,z))return e.items.find(t=>z>=t.at&&z<t.end)?.work.name||e.flags;
     return airPlan.zones.find(r=>contains(x,z,r.bounds))?.name;
   },
   async load(){
-    const [room,{cloudGarden},surfaces,staff,devices]=await Promise.all([
-      hall(),garden(),fittings(),people(),airPlan.renderer()
+    const [room,{cloudGarden},surfaces,staff,devices,wing]=await Promise.all([
+      hall(),garden(),fittings(),people(),airPlan.renderer(),site.gallery&&displays()
     ]);
-    return {build:list=>room.arrange(list,devices,{cloudGarden,...surfaces,...staff}),fixtureAt};
+    function* inside(list){
+      yield* room.arrange(list,devices,{cloudGarden,...surfaces,...staff});
+      if(wing)yield* wing.aviationGallery(list,site.gallery);
+    }
+    return {fixtureAt,*build(list){yield* terminalBatches(list,inside(list));}};
   }
 };
 export const walks=[site.route({
   id:'aviation-terminal',
-  near:({x,z})=>contains(x,z,site.approach),
+  near:({x,z})=>contains(x,z,site.approach)&&!aviationWing(site.gallery,x,z),
   observations:airPlan.observations,
   clearance:.073,
   via:[...aviationRoute,...airPlan.via,[-37.449,64.189],[-36.316,64.074],[-34.452,64.257],
@@ -95,4 +107,9 @@ export const walks=[site.route({
     ['側看機翼和引擎',-31.498,68.033,-1.778,-.075],
     ['循橘線回步道',...site.entrances['aviation-terminal']]
   ]
-})];
+}),...aviationTour(site)];
+if(site.gallery){
+  const main=walks[0],exit=walks[1].stops.at(-1);
+  const resume=main.stops.findIndex(s=>s[0]==='坐席旁看窗外');
+  main.freeStep=(p,i)=>!i&&Math.hypot(p.x-exit[1],p.z-exit[2])<.456?resume:i;
+}

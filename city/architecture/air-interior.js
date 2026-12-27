@@ -243,10 +243,23 @@ function departures(s){
       for(const z of [70.14,73.72,75.384])tube(ink,[x,3.323,z],[x,3.847,z],.017);
     }
     // The timber end wall frames the return turn without covering the apron.
-    for(let j=0;j<15;j++)box(j%2?timber:0xb98154,cx+d*(.164+.28*j),1.912,75.698,.232,3.572,.083);
+    for(let j=0;j<15;j++){
+      const x=cx+d*(.164+.28*j),e=airfield.gallery;
+      if(e&&x>e.a-.117&&x<e.b+.117)continue;
+      box(j%2?timber:0xb98154,x,1.912,75.698,.232,3.572,.083);
+    }
   }
   sign('抵達與提領   →',-36.184,2.463,75.616,2.171,.464,pi,'#8d4b25');
-  sign('行李轉盤　01',-39.607,2.483,75.616,2.379,.441,pi,dark);
+  const e=airfield.gallery;
+  if(e){
+    for(const side of [-1,1]){
+      box(teal,e.x+side*(e.gate+.057),1.316,75.593,.134,2.494,.145);
+      box(amber,e.x+side*.667,.119,75.327,.077,.016,1.115);
+    }
+    box(teal,e.x,2.696,75.617,2.118,.568,.159);
+    sign(e.flags+' ↑',e.x,2.706,75.531,2.006,.433,pi,green);
+    sign('行李轉盤 01',-41.088,2.552,75.609,1.137,.328,pi,dark);
+  }else sign('行李轉盤　01',-39.607,2.483,75.616,2.379,.441,pi,dark);
 }
 
 export function* arrange(list,drawDevices,parts){

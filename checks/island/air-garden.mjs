@@ -40,7 +40,7 @@ assert.equal(course.walks[0].stops.length,18);
   }
 }
 assert.ok(!canWalk(...site.world(...apron.sock)),'windsock base');
-assert.equal(airPlan.byId.size,5);
+assert.equal(airPlan.byId.size,airPlan.mounted.length);
 assert.equal(airPlan.mounted.length,3);
 const gate=airPlan.mounted.find(m=>m.id==='gate-1').frame;
 const gatePlace=(u,v)=>site.world(...gate.world(u,v));

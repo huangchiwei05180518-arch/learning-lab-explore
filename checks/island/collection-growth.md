@@ -36,3 +36,31 @@ node checks/island/museum-loop.mjs
 node checks/island/art-loop.mjs
 node checks/island/quantum-loop.mjs
 ```
+
+## 以實際目錄檢視單一樓層
+
+以下以博物館二樓為例。也可選擇 `museum` 一至三樓、`physics` 一至三樓或 `art-gallery 1`。請先按照[實走環境](line2/README.md)安裝 Chromium 和 Playwright。執行時從原專案讀取依版本固定的展示素材，檢查程式不會改寫該專案。
+
+```sh
+set -e
+export EXHIBIT_REPO="$PWD"
+export A=$(mktemp -d)
+export PYTHONDONTWRITEBYTECODE=1
+id=museum-2
+python checks/island/line2/room-change.py museum 2 "$A/$id" "$A/test-copies"
+for version in original additional withdrawn
+do
+  (
+    cd "$A/test-copies/$version"
+    export PYTHONPATH=checks/island
+    python checks/island/line2/room-section.py "$A/$id" "$version"
+    bash checks/island/line2/run.sh "$id" "$version" room-walk 320 390 1280
+  )
+done
+cat "$A/$id/append/delta.json"
+python checks/island/line2/room-report.py "$A/$id"
+```
+
+三份目錄依序為原清單、末尾加一件和撤下此件。第一份與第二份只容許 `exhibition-data.js` 的內容不同，第三份需與第一份逐檔相同。檢查會保留樓層、入口、原展件、原參觀點和其他樓層的配置，比對尾牆、展段長度與接縫。四個固定視角均裁自同一套室內模型，可核對地板、屋頂、燈和側面。撤展後必須逐張還原。
+
+實走跟著原路線上樓，在目標展區轉入後側。空清單直接試碰封牆。展廊開啟時走到每件展品前，核對展牌、提示和參觀位置，從一側走道走到後牆，再從另一側回到本層並按「出館」。若既有主展路線改動，請同步調整測試轉向點。上架一般展品只改資料清單。

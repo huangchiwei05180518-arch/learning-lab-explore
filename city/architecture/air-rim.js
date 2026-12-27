@@ -193,7 +193,10 @@ export const plantedEdges=[
   [-29.62,54.817,-17.276,54.817,.493,4.02,7],
   [-17.881,54.889,-17.881,77.36,.559,2.58,9],
   [-44.618,56.76,-44.618,77.55,1.09,2.28,9],
-  [-44.63,77.5,-17.836,77.5,.82,1.21,8]
+  ...(airfield.gallery?[
+    [-44.63,77.5,airfield.gallery.hall[0]-.749,77.5,.82,1.21,2],
+    [airfield.gallery.hall[1]+.825,77.5,-17.836,77.5,.82,1.21,7]
+  ]:[[-44.63,77.5,-17.836,77.5,.82,1.21,8]])
 ];
 // One indexed, twelve-vertex crown. The renderer bakes the instances
 // into the existing colour batch with no per-plant texture or draw call.
@@ -328,6 +331,66 @@ export function rearRoof(s,close){
     }
   }
   s.pane(cx,4.219,72.781,.581,6.648,0,0xacdfef,-half);
-  s.box(ink,cx,1.819,75.841,8.616,3.64,.193);
+  const e=airfield.gallery;
+  if(!e){
+    s.box(ink,cx,1.819,75.841,8.616,3.64,.193);
+    return;
+  }
+  const {a,b,x,front,link}=e;
+  for(const [left,right] of [[cx-4.308,a],[b,cx+4.308]])
+    s.box(ink,(left+right)/2,1.819,75.841,right-left,3.64,.193);
+  s.box(ink,x,3.024,75.841,b-a,1.23,.193);
+  for(const [l,r,n,f] of e.cheeks)s.box(ink,(l+r)/2,1.663,(n+f)/2,r-l,3.354,f-n+.06);
+  s.box(milk,x,.049,(link[2]+link[3])/2,b-a,.111,link[3]-link[2]);
+  s.box(ink,x,2.871,(front+75.79)/2,b-a+.277,.846,front-75.79);
+  // A narrow planted verge follows the window wall, including beyond
+  // the old apron. Its last edge moves with the back wall, never the door.
+  const soil=e.back-airfield.footprint[3];
+  s.box(0x7f9963,x,-.128,e.back-soil/2,e.half*2+2.351,.23,soil);
+  const leaf=shape('airport-leaf',()=>foliage(true));
+  for(const [i,t] of e.items.entries()){
+    const u=x-e.half-.683,w=t.end-t.at;
+    s.box(0xbbad92,u,.228,t.z,.939,.468,w);
+    s.box(0x508569,u,.514,t.z,.89,.242,w);
+    for(const d of [-1,1]){
+      const z=t.z+d*w*.239,h=.618+.141*((i+d+2)%3);
+      s.piece(leaf,d>0?0x427a62:0x729454,u,.691+h*.63,z,.437,h,.571,0,.17*i);
+    }
+    const z=t.z+w*.196;
+    s.box(0x895738,u,1.262,z,.097,1.309,.097);
+    s.piece(leaf,i%2?0x498d58:0x34755f,u,2.257,z,.658,.889,.791,0,.275);
+  }
+  // The same length is visible while arriving, before fetching exhibits.
+  const outer=()=>{
+    const {half,back,items}=e,z=(front+back)/2,d=back-front;
+    s.box(metal,x,.011,z,2*half,.175,d);
+    for(const a of [-1,1]){
+      const u=x+a*(half-.075);
+      s.box(ink,u,.476,z,.15,.869,d);
+      s.box(lagoon,u,3.078,z,.155,1.171,d);
+      if(a===e.side)s.box(milk,u,1.737,z,.135,1.873,d);
+      else s.pane(u,1.737,z,d,1.873,pi/2,metal);
+      s.box(0x7698a7,x+a*1.422,3.739,z,2.041,.151,d,0,0,-a*.207);
+      s.box(amber,x+a*.452,3.953,z,.095,.157,d);
+    }
+    for(const t of items){
+      s.box(ink,x-e.side*(half-.075),1.686,t.at+.058,.183,3.41,.128);
+      s.box(lagoon,t.x,.433,t.z,t.work.size[1],.761,t.width);
+    }
+    s.pane(x,3.948,z,.905,d,0,metal,pi/2);
+    for(const v of [front+.0775,back-.0775]){
+      const opening=v<z?e.gate:0;
+      for(const side of [-1,1]){
+        const u=x+side*(opening+half)/2;
+        s.box(milk,u,.424,v,half-opening,.845,.141);
+        s.pane(u,1.727,v,half-opening,1.81,0,metal);
+      }
+      s.box(ink,x,3.086,v,2*half,1.178,.15);
+      s.box(lagoon,x,3.777,v,2.234,.322,.152);
+    }
+    s.box(lagoon,x,.513,back+1.598,4.389,1.076,1.477);
+  };
+  if(close)s.part({fromStreet:true},outer);
+  else outer();
 }
 const woodTone=0x825039;

@@ -1,6 +1,7 @@
 // Public display only. All dimensions are in the island's fictional airfield.
 import {airfield as site,parkedAt} from './architecture/sites.js';
 import {fixture} from './architecture/fixtures.js';
+import {aviationWing,aviationAccess} from './architecture/air-plan.js';
 import {airPlan,partitions,laneEdges,checkPlane} from './architecture/air-zones.js';
 
 const half=Math.PI/2;
@@ -9,9 +10,11 @@ export const landsidePlan=Object.freeze({
   cx:(a+b)/2,left:l-.1,right:r+.1,front:n-.1,doorZ:site.front,doorHalf:(b-a)/2,rear:site.envelope[3]
 });
 const p=landsidePlan;
+const e=site.gallery;
 export const airportWalls=[
   [l,a,n,63.37],[b,r,n,63.37],[l,-41.47,63.37,p.rear],
-  [-33.42,r,63.37,p.rear],[l,r,p.rear,f]
+  [-33.42,r,63.37,p.rear],
+  ...(e?[[l,e.a,p.rear,f],[e.b,r,p.rear,f],...e.cheeks,...e.walls]:[[l,r,p.rear,f]])
 ];
 export const airSeats=[-1,1].map(side=>[p.cx+side*2.6,65.422]);
 // The rain garden belongs to the western seating bay. Its solid rim,
@@ -46,11 +49,16 @@ export const vehicles={
 };
 export const apron={x:-26.227,z:69.263,width:14.332,length:13.879,sock:[-30.977,75.818]};
 export const airPoles=[[-34.097,56.186],[-32.744,60.75],[-32.106,69.904]];
-export const landsideIndoor=(x,z)=>site.within(x,z,site.envelope);
+export function landsideIndoor(x,z){
+  if(site.within(x,z,site.envelope))return true;
+  return !!e&&(site.within(x,z,e.link)||site.within(x,z,e.hall));
+}
 const desks=[airCounter,airBelt,airBoard];
 export function landsideDecision(x,z){
-  if(!site.within(x,z,site.footprint))return null;
+  const onApron=site.within(x,z,site.footprint);
   if(site.shifted)[x,z]=site.local(x,z);
+  if(aviationWing(e,x,z))return aviationAccess(e,x,z);
+  if(!onApron)return null;
   if(x>p.left&&x<p.right&&z>p.front&&z<f+.1){
     if(z<=63.37)return Math.abs(x-p.cx)<p.doorHalf-.089;
     if(x<=site.envelope[0]||x>=site.envelope[1]||z>=p.rear)return false;

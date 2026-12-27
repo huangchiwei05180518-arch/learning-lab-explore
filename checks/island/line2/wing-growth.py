@@ -3,7 +3,7 @@ from pathlib import Path as P
 import hashlib,json,shutil,subprocess,sys
 src=P.cwd()
 mode=sys.argv[1]
-assert mode in ('power','wafer','health','fire')
+assert mode in ('power','wafer','health','fire','air')
 f,grown,restored=map(lambda s:P(s).resolve(),sys.argv[2:5])
 if any(p==src or src in p.parents for p in (f,grown,restored)):
     raise ValueError('Use three fresh directories outside the source tree')
@@ -30,10 +30,34 @@ def layout(root):
         const {stops,via}=walks.find(w=>w.id==='fire-station');
         console.log(JSON.stringify({entrances,footprint,openings,extension,stops,via,teaching:trainingDesk}));
         """
+    if mode=='air':
+        js="""
+        import {airfield as site} from './city/architecture/sites.js';
+        import {walks} from './city/architecture/terminal.js';
+        const [original,extra]=walks;
+        import {airPlan} from './city/architecture/air-zones.js';
+        const {entrances,footprint,door,gallery:extension}=site;
+        const {stops,via}=extra;
+        const teaching={stops:original.stops,via:original.via,fittings:airPlan.ports};
+        console.log(JSON.stringify({entrances,footprint,door,extension,stops,via,teaching}));
+        """
     return json.loads(subprocess.check_output(['node','--input-type=module','-e',js,mode],cwd=root))
 def copy(source,dest):
     shutil.copytree(source,dest,ignore=shutil.ignore_patterns('.git','__pycache__'))
 def install():
+    if mode=='air':
+        # A separate model entirely described by its normalized components.
+        return dict(id='wind',name='風向袋',note='風從開口吹入，袋尾指向下風處。',
+          size=[2.517,1.218,1.327],parts=[
+            [0x416741,0,.047,0,.994,.094,.971],
+            [0x62747b,0,.107,.269,.963,.041,.326],
+            *[[0xfff6e9,x*.136,.132,.275,.086,.014,.031] for x in range(-3,4)],
+            [0xffb63c,-.302,.16,-.139,.121,.135,.263],
+            [0x405475,-.302,.528,-.139,.026,.84,.05],
+            [0xd96032,-.276,.882,-.141,.075,.024,.038],
+            *[[0xf15c23 if j%2==0 else 0xfff9d9,-.185+j*.119,.858-j*.064,-.142,
+                .144,.262-j*.033,.291-j*.039,-.274] for j in range(5)],
+            [0x863b24,-.256,.87,-.141,.018,.187,.211,-.26]])
     if mode=='fire':
         return dict(id='doors',name='防火門剖面',note='關上的門把兩邊隔開，減緩濃煙擴散。',
           size=[2.116,1.116,1.541],parts=[
@@ -97,6 +121,7 @@ assert q==s
 for key in ('footprint','entrances','door','openings','lessonStops','teaching'):assert q.get(key)==r.get(key),key
 x,y=q['extension'],r['extension']
 keys=('front','gap','x','gate','link','height','landing') if mode=='fire' else ('front','door','gap','x','gate','aisle','terrace','furniture')
+if mode=='air':keys=('front','x','gate','link','cheeks','a','b','flags','side')
 for key in keys:assert x[key]==y[key]
 assert y['items'][:-1]==x['items'] and x['end']==y['items'][-1]['at'] and y['items'][-1]['end']==y['end']
 assert x['back']<y['back']
