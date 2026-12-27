@@ -96,7 +96,7 @@ function resize(){
   else redraw();
 }
 // Keep the buttons and keyboard reversible across input methods.
-const zoomStep=1.4;
+const zoomStep=4/3;
 function zoom(f,px=viewport.w/2,py=viewport.h/2){
   const [x,z]=world(px,py);
   viewport.s=limit(f*viewport.s,...limits());

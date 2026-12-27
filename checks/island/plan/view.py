@@ -216,16 +216,24 @@ def run(browser, args, base, width):
           const [x,y]=pixel(mid(frame(p.poly)));
           const b=[x-19,y-8,x+19,y+8],r=canvas.getBoundingClientRect();
           const within=b[0]>=0&&b[2]<=r.width&&b[1]>=0&&b[3]<=r.height;
-          const uncovered=!controls().some(q=>intersect(q,b));
+          const tools=controls();
+          const uncovered=!tools.some(q=>intersect(q,b));
+          const equipment=data.parts.filter(q=>q.id==='cinema'&&q.layer==='upper'&&q.type!=='deck');
+          const coveredParts=equipment.filter(q=>{
+            const [left,right,top,bottom]=frame(q.poly.map(pixel));
+            return left<0||right>r.width||top<0||bottom>r.height||
+              tools.some(t=>intersect(t,[left,top,right,bottom]));
+          }).map(q=>q.label);
           const onMap=document.elementFromPoint(r.left+x,r.top+y)===canvas;
           // The white outline of the caption is visible on a dark fixture.
           const d=viewport.dpr;
           const pixels=ctx.getImageData((x-9)*d,(y-5)*d,18*d,10*d).data;
           let white=0;
           for(let i=0;i<pixels.length;i+=4)if(pixels[i]>225&&pixels[i+1]>225&&pixels[i+2]>225)white++;
-          return {box:b,within,uncovered,onMap,white};
+          return {box:b,within,uncovered,onMap,white,coveredParts};
         }""")
         item = record['projector']
+        assert not item['coveredParts'], item
         assert item['within'] and item['uncovered'] and item['onMap'] and item['white'] > 0, item
         for _ in range(2):
             press('#minus-zoom')
