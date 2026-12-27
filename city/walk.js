@@ -227,7 +227,7 @@ const signViews=[
 // influence so looking towards the parked car restores the normal view.
 for(const [view,w,h,r] of [
   [civicViews.crossing,.719,.683,.56],
-  [civicViews.dispatch,.762,.62,.57],
+  [civicViews.dispatch,.762,.735,.57],
   [[...civicViews.exit.slice(0,2),1.29],1.044,.715,.48],
   [civicViews.bay,.92,1.066,.62]
 ]){

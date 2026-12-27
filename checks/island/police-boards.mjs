@@ -35,7 +35,7 @@ const expected={
   'stop-13':[sign('社區服務車',-43.066,2.514,37.216,2.304,.346)]
 };
 function check(frames){
-  for(const [tag,boards] of Object.entries(expected)){
+  for(const [tag,boards] of Object.entries({...expected,'car-return':expected['stop-13']})){
     const {width,height,left,top,covers,fov,projection,inverse}=frames[tag];
     const m=new Matrix4().fromArray(projection).multiply(new Matrix4().fromArray(inverse));
     for(const {title,corners} of boards){

@@ -164,7 +164,10 @@ function vicinity(viewer,refresh){
     // piece of the same map. Expanding it restores names and the full plan.
     const atDesk=use&&!use.hidden&&['studyFlight','studyIntake','studyTraffic',
       'ferryTicket','ferryMap','rudder'].includes(use.dataset.equipment);
+    // At the end of the patrol path the car sign sits just under
+    // the inset on small screens. Leave the street entrance unchanged.
     const counter=narrow&&!expanded&&!p.flying&&(atDesk||
+      (focus.owner==='civic'&&focus.site.within(p.x,p.z,focus.site.eaves,.32))||
       ((focus.owner==='market'||focus.owner==='clinic'||focus.owner==='air')&&
        focus.site.within(p.x,p.z,focus.site.approach,.67)));
     const bw=counter?46:expanded?short?158:270:narrow?108:140;

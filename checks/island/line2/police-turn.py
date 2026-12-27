@@ -51,6 +51,23 @@ def check(v):
         assert block in snap['near'] and not q['flying'],snap
         assert hypot(q['x']-stop[1],q['z']-stop[2])<.001
         assert abs(q['elevation']-(stop[5] if len(stop)>5 else 0))<.001
+        if i==13:
+            # At the short phone width the inset used to cover the end
+            # of the vehicle sign. The compact map must remain usable.
+            inset=p.locator('#nearby-map')
+            assert inset.is_visible() and inset.get_attribute('aria-expanded')=='false'
+            assert (inset.get_attribute('data-counter') is not None)==v.touch
+            press(p,'#nearby-map')
+            p.locator('#nearby-map[aria-expanded=true]').wait_for()
+            settle(p)
+            v.shot('car-map')
+            press(p,'#nearby-map')
+            p.locator('#nearby-map[aria-expanded=false]').wait_for()
+            settle(p)
+            assert pose(p)==q
+            read_board(v,'car-return')
+            snap['mapRestored']=True
+            v.shot('car-return')
         if i in controls:
             key=controls[i]
             assert snap['control']==key,snap
