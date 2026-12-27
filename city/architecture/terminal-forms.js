@@ -146,7 +146,9 @@ export function platformCover(s,close){
       if(b>=8.95)s.face(pale,ri(-.142),ro(-.142),ro(0),ri(0));
     }
   };
-  const stride=close?1:6;
+  // At street distances all panels have the same finish. Keep both
+  // folds and the two end caps without partitioning a flat run.
+  const stride=close?1:36;
   for(let i=0;i<36;i+=stride)deck(-36.92+i*1.275,-36.92+(i+stride)*1.275,i%2,i%3);
   for(const u of platformPosts){
     s.box(pale,u,1.993,-3.223,.201,3.902,.201);
@@ -182,17 +184,18 @@ export function branchCover(s,site,close){
     for(const [u,v] of [[lo,1],[hi,-1]]){
       const [L,R]=v===1?[b,a]:[a,b];
       s.face(pale,L(u,.182),R(u,.182),R(u),L(u));
-      s.tube(steel,a(u,.196),b(u,.196),.039,.039,5);
+      if(close)s.tube(steel,a(u,.196),b(u,.196),.039,.039,5);
     }
   }
   for(const i of [0,4]){
     const [a,b]=i===0?[lo,hi]:[hi,lo];
     s.face(teal,p(i,a,.174),p(i,b,.174),p(i,b),p(i,a));
-    s.tube(gold,p(i,lo,.176),p(i,hi,.176),.037,.037,6);
+    if(close)s.tube(gold,p(i,lo,.176),p(i,hi,.176),.037,.037,6);
+    else s.face(gold,p(i,a,.213),p(i,b,.213),p(i,b,.174),p(i,a,.174));
   }
   for(const i of [1,2,3]){
-    s.tube(steel,p(i,lo,.077),p(i,hi,.077),.081,.081,6);
     if(close){
+      s.tube(steel,p(i,lo,.077),p(i,hi,.077),.081,.081,6);
       s.tube(0x97bdbb,p(i,lo,-.014),p(i,hi,-.014),.032,.032,5);
       if(i===2)s.lit(()=>s.tube(light,p(i,lo,.171),p(i,hi,.171),.046,.046,5));
     }
@@ -200,16 +203,21 @@ export function branchCover(s,site,close){
   for(const [u,v] of sportsPillars){
     s.tube(teal,[u,.116,v],[u,3.326,v],.104,.091,close?10:5);
     s.tube(pale,[u,.126,v],[u,.718,v],.127,.114,close?10:5);
-    s.tube(pale,[u,2.241,v],p(1,v,.155),.118,.058,6);
-    s.tube(pale,[u,2.451,v],p(4,v,.137),.101,.066,6);
+    // In the street model, meet the folded soffit directly. Close up
+    // the separate ribs carry the same braces just below it.
+    s.tube(pale,[u,2.241,v],p(1,v,close ? .155 : .075),.118,.058,6);
+    s.tube(pale,[u,2.451,v],p(4,v,close ? .137 : .083),.101,.066,6);
     if(close){
       s.tube(copper,[u,2.127,v],[u,2.238,v],.141,.134,8);
       for(const side of [-1,1]){
         const end=v+side*.936;
         s.tube(pale,[u,2.567,v],p(2,end,.124),.085,.046,5);
       }
+      for(let i=0;i<4;i++)s.tube(steel,p(i,v,.153),p(i+1,v,.153),.065,.065,5);
+    }else{
+      for(let i=0;i<4;i++)s.face(steel,p(i,v-.065,.112),p(i+1,v-.065,.112),
+        p(i+1,v+.065,.163),p(i,v+.065,.163));
     }
-    for(let i=0;i<4;i++)s.tube(steel,p(i,v,.153),p(i+1,v,.153),.065,.065,5);
   }
   if(close){
     for(let i=1;i<14;i++){

@@ -8,7 +8,7 @@ import {canWalk} from '../../city/places.js';
 import {builder} from '../../city/district-world.js';
 import {batchMeshes} from '../../city/world.js';
 import {createIslandLine} from '../../city/station-line.js';
-import {canopyEdge,canopyFeet,platformPosts,stationFlightArea,stationPath} from '../../city/island-station.js';
+import {ridgeX,canopyEdge,canopyFeet,sportsPillars,platformPosts,stationFlightArea,stationPath} from '../../city/island-station.js';
 
 const block=blocks.find(b=>b.site===site);
 const {build,present}=await block.load();
@@ -17,9 +17,17 @@ const local=(x,y,z)=>{
   return new T.Vector3(u,(site.datum||0)+y*(site.heightScale||1),v);
 };
 const walk=(x,z)=>canWalk(...site.world(x,z));
-for(const foot of canopyFeet)assert.equal(walk(...foot),false,'pier '+foot);
+for(const foot of [...canopyFeet,...sportsPillars])assert.equal(walk(...foot),false,'pier '+foot);
 for(const x of [platformPosts[0],platformPosts.at(-1)])assert.equal(walk(x,-3.22),false);
-assert.ok(canopyEdge(4.7)>canopyEdge(-4.7)+1.9,'canopy faces the transfer');
+// The ridge moved east toward the bus. Pin both ends and its measured
+// peak instead of using a slope from the former timber roof.
+assert.ok(Math.abs(canopyEdge(4.7)-6.725)<.001&&Math.abs(canopyEdge(-4.7)-5.78)<.001);
+assert.ok(ridgeX>0&&Math.abs(canopyEdge(ridgeX)-7.46)<.001);
+for(let k=1;k<40;k++){
+  const x=k*.25;
+  assert.ok(canopyEdge(x)>canopyEdge(-x),'transfer edge '+x);
+  assert.ok(canopyEdge(x)<canopyEdge(ridgeX),'center ridge '+x);
+}
 assert.ok(site.link[1][0]>4.7);
 assert.ok(canopyEdge(4.7)<site.roofs[0][3]);
 assert.ok(stationFlightArea(...site.pose(site.entrances['island-station'])));
@@ -53,6 +61,25 @@ for(const near of [false,true]){
   for(const x of [-27.47,1.77]){
     assert.ok(ray([x,7,-5.8],[x,3,-5.8]).length,'platform roof');
     assert.equal(ray([x,2.4,-5.8],[x,2.4,-6.44]).length,0,'open apron');
+  }
+  // Test the far span too. It shares one run of faces across all
+  // nine uprights, including the approach to the west platform.
+  for(const x of [-36.83,-11.245,8.846]){
+    for(const z of [-6.62,-3.08]){
+      const panel=ray([x,5,z],[x,3.5,z])[0];
+      assert.ok(panel && panel.point.y>=local(x,3.92,z).y,'folded platform roof '+[x,z]);
+    }
+  }
+  const {railX,stopZ}=site;
+  for(const d of [-5.37,0,5.37]){
+    const z=stopZ+d;
+    // The two wings are solid on either side of a glazed skylight.
+    for(const u of [1.94,4.17,5.081]){
+      const x=railX+u;
+      assert.ok(ray([x,4.11,z],[x,3.32,z]).length,'arena canopy '+[u,d]);
+    }
+    assert.ok(walk(railX+3.015,z),'walk under the arena canopy '+d);
+    assert.equal(ray([railX+3.015,1.64,z],[railX+1.73,1.64,z]).length,0,'boarding edge '+d);
   }
   if(near){
     const glass=model.children.filter(m=>m.userData.architecture==='glass');
