@@ -284,17 +284,21 @@ export function platformSigns(s,p,station,destination){
   const {box,sign,soft,part}=s,{z,edge:[l],ink:bg,accent}=p;
   doors(s,p);
   const words=p.code+'  '+station.name;
-  const crest=(x,v,yaw)=>{
-    soft(ink,x,2.552,v,2.562,.509,.124,.079,0,yaw);
-    sign(words,x+.068*Math.sin(yaw),2.558,v+.068*Math.cos(yaw),2.33,.397,yaw,bg);
-    box(brass,x,2.288,v,2.369,.033,.108,0,yaw);
-    for(const a of [-1,1])box(steel,x+a*Math.cos(yaw),2.971,v-a*Math.sin(yaw),.033,.346,.033);
+  const crest=(x,v,yaw,lift=0)=>{
+    soft(ink,x,2.552+lift,v,2.562,.509,.124,.079,0,yaw);
+    sign(words,x+.068*Math.sin(yaw),2.558+lift,v+.068*Math.cos(yaw),2.33,.397,yaw,bg);
+    box(brass,x,2.288+lift,v,2.369,.033,.108,0,yaw);
+    // Keep the suspension points on the original vault hangers.
+    for(const a of [-1,1])box(steel,x+a*Math.cos(yaw),2.971+lift/2,v-a*Math.sin(yaw),.033,.346-lift,.033);
   };
-  crest(15.931,z,-half);
+  // At M2 this board is transverse to the return flight. Raise its gold
+  // edging above the view of the stair arrow from the ticket machine.
+  crest(15.931,z,-half,p.campus?.27:0);
   if(p.campus){
-    crest(16.315,z-1.856,pi);
-    sign('↑  校園出口',15.943,2.55,z-1.786,1.677,.347,0,bg,'#ffe9b1');
-    for(const x of [15.315,17.315])box(steel,x,3.321,z-1.856,.033,.401,.033);
+    const arrow=p.stair.at+.12,centre=arrow+.32;
+    crest(centre,z-1.856,pi);
+    sign('↑  校園出口',arrow,2.55,z-1.786,1.46,.347,0,bg,'#ffe9b1');
+    for(const x of [centre-1,centre+1])box(steel,x,3.321,z-1.856,.033,.401,.033);
   }
   // Clear the raised car floor as well as a passenger still on the platform.
   const {x:rail,y:h,depth,face}=platformHeader;

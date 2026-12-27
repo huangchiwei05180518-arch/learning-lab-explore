@@ -8,6 +8,8 @@ import {metroStations} from '../../city/metro.js';
 import {platforms,metroFoot} from '../../city/architecture/metro-plan.js';
 import {concourse,gate,platformSigns,platformHeader,trackside} from '../../city/architecture/metro-stop.js';
 import {studio} from '../../city/architecture/studio.js';
+import {walks} from '../../city/architecture/metro-studio.js';
+import {eyeHeight} from '../../city/terrain.js';
 
 function layer(make){
   const list=[],s=studio(list);
@@ -74,3 +76,35 @@ for(const i of [0,1]){
   assert.ok(daylight>90);
   console.log('OK',p.code,covered,'canopy hits,',daylight,'glass,',steps,'stair volumes,',arch,'vault,',portal,'clear to doors');
 }
+
+// Look back towards the campus stairs from the actual return stop. The
+// perpendicular name board can cut through the middle of the exit text
+// even when the aisle below it is clear. Include the middle of each row.
+const campus=platforms.find(p=>p.campus);
+const route=walks.find(w=>w.id===campus.id);
+const [,ex,ez,heading]=route.stops.at(-2);
+const [u,v]=line.local(ex,ez);
+const eye=new Vector3(u,eyeHeight,v);
+let board;
+const exitScene=layer(s=>{
+  const print=s.sign;
+  s.sign=(text,...args)=>{
+    if(text.includes('校園出口'))board=args;
+    print(text,...args);
+  };
+  concourse(s,campus);
+  platformSigns(s,campus,metroStations.find(p=>p.id===campus.id),metroStations.find(p=>p.id!==campus.id));
+});
+assert.ok(board,'campus stair exit sign missing');
+const [x,y,z,width,height,yaw]=board;
+assert.ok(Math.cos(heading-line.heading-yaw)>.99,'exit faces the arriving passenger');
+const covered=[];
+for(const row of [-.47,0,.47])for(let i=-6;i<=6;i++){
+  const offset=i*width*.08;
+  const target=new Vector3(x+offset*Math.cos(yaw),y+height*row,z-offset*Math.sin(yaw));
+  const ray=target.sub(eye),distance=ray.length();
+  const [hit]=new Raycaster(eye,ray.normalize(),0,distance-.002).intersectObjects(exitScene);
+  if(hit)covered.push([row,i,+hit.distance.toFixed(3)]);
+}
+assert.deepEqual(covered,[],'M2 stair exit occluded at [row,column,distance]');
+console.log('OK M2 campus return, all 39 rays clear on the exit sign');
