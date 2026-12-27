@@ -1,5 +1,6 @@
 // Three rows remain in the original plot. Split fruiting stems by row so
 // a walk back out of the lane can cancel the build between planting beds.
+import {covers} from './grow-cover.js';
 import {farm as site} from './sites.js';
 import {centers,plants,lensAt,pickAt,tables} from './farm-plan.js';
 import {floor} from './finishes.js';
@@ -7,6 +8,27 @@ import {paving} from '../ground-finish.js';
 
 const half=Math.PI/2,green=0x205d4b,fern=0x54944b,leaf=0x458039,iron=0x466761,
   cane=0xd2a467,clay=0x9d5736,oak=0xb67c48,cream=0xffedcb,coal=0x303d44;
+// Raised fruit and its five leaves remain legible without the name board.
+function cropMark(s){
+  const {tube,oval,face}=s;
+  const h=3.09,z=3.017;
+  tube(iron,[0,2.678,2.926],[0,h+.116,2.927],.048,.048,7);
+  for(const a of [-1,1]){
+    oval(a>0?0xe44828:0xd63725,a*.076,h,z,.193,.224,.129);
+    tube(cane,[0,h-.112,z-.08],[a*.278,2.711,2.932],.024,.024,6);
+  }
+  tube(green,[0,h+.136,z],[.049,h+.346,z-.042],.037,.027,7);
+  for(let i=0;i<5;i++){
+    const p=i*1.257,cs=Math.cos(p),sn=Math.sin(p);
+    const tip=[.265*cs,h+.121+.041*Math.sin(p*2),z+.173*sn];
+    const mid=[.11*cs,h+.271,z+.104*sn];
+    for(const d of [-1,1]){
+      const base=[.006-.074*d*sn,h+.214,z+.061*d*cs];
+      face(fern,base,mid,tip);face(green,tip,mid,base);
+    }
+  }
+}
+
 export function shelter(s){
   const {tube,box,pane,soft,sign}=s;
   const [l,r,n,f]=site.footprint;
@@ -21,28 +43,12 @@ export function shelter(s){
     tube(iron,[x,2.234,z],[x-Math.sign(x)*.472,2.691,z],.028);
     if(!z)box(green,x,2.725,0,.095,.096,5.927);
   }
-  // Twin pitched spans. Open gables and translucent roof panes show the
-  // corridor and the island through the planting frames.
-  for(const a of [-1,1]){
-    const x=a*2.168;
-    box(green,x,3.72,0,.159,.138,5.938);
-    for(const d of [-1,1]){
-      pane(x+1.093*d,3.194,0,5.873,2.409,half,0x9adfda,-d*1.997);
-      box(0x739a86,x+d*1.092,3.226,0,.061,.081,5.949);
-      for(const z of [-2.901,-1.45,0,1.45,2.901]){
-        tube(iron,[x,3.714,z],[x+2.184*d,2.723,z],.037);
-        if(Math.abs(z)===1.45)continue;
-        if(d<0)tube(iron,[x,3.736,z],[x,2.678,z],.027);
-        if(d<0)tube(green,[x-2.176,2.699,z],[x+2.176,2.699,z],.042);
-        tube(iron,[x,2.686,z],[x+d*1.289,3.131,z],.024);
-      }
-    }
-  }
-  box(iron,0,2.704,0,.13,.141,5.968);
+  covers(s,true);
+  cropMark(s);
   for(const x of centers)box(cane,x,2.573,0,.088,.085,5.236);
   soft(green,0,2.635,3.031,1.475,.369,.094,.082);
   sign('番 茄 田',0,2.635,3.08,1.344,.312,0,'#185748');
-  for(const a of [-1,1])tube(cream,[a*.574,2.711,3.016],[a*.574,2.992,2.907],.023);
+  for(const a of [-1,1])tube(cream,[a*.574,2.711,3.016],[a*.574,2.926,2.907],.023);
   for(const [x,z] of site.canopy){
     tube(green,[x,.136,z],[x,2.689,z],.061);
     tube(oak,[x,.199,z],[x,1.175,z],.071,.061);

@@ -9,9 +9,10 @@ import {doors} from '../places.js?v=island-streets-1';
 import {fireSilhouette,civicSilhouette,mallSilhouette} from './street-forms.js';
 import {school,library,gym,fire,mall,civic,marketSite,airfield,harbour,clinic,farm,gridHall,waferLab,metroLine,busLine,stationSite} from './sites.js';
 import {airSilhouette} from './air-rim.js';
-import {ferryProfile} from './ferry-rim.js';
 import {ferryPose} from '../passenger-service.js?v=city-passenger-service-1';
 import {pierPlane} from '../passenger-pier.js?v=city-passenger-service-1';
+import {ferryProfile} from './ferry-rim.js';
+import {fieldShelter} from './grow-cover.js';
 import {harbourFront} from './pier-vault.js';
 import {platforms} from './metro-plan.js';
 import {railFrame} from '../station-line.js';
@@ -36,6 +37,10 @@ function portSilhouette(b){
 }
 
 function farmSilhouette(b){
+  fieldShelter(b);
+  b.ball(0xdb4124,0,3.067,3.018,.269,.236,.139);
+  b.rod(0x276146,0,3.292,3.009,.045,.227,.043);
+  b.ball(0x20723e,0,3.257,3.017,.232,.057,.097);
   const [l,r,n,f]=farm.footprint;
   b.box(0xe6dabc,(l+r)/2,.021,(n+f)/2,r-l,.211,f-n);
   b.box(0x287b6a,.19,2.63,-4.139,11.086,.281,1.746);

@@ -349,3 +349,13 @@
 ## 40c　商場載入與拱廊幾何
 
 [義大利國家旅遊網站 · 米蘭拱廊](https://www.italia.it/en/lombardy/milan/vittorio-emanuele-ii-gallery) 的玻璃拱頂、八角交會處、拼花地面和兩側連續店門仍是室內依據。書店保留[代官山書店](https://store.tsite.jp/daikanyama/english/)分區和閱讀座席的概念。這次修復從農園步行或由地圖進商場時的載入失敗。每一層只共用位置與顏色皆相同的頂點。圖案、字牌、門、樓梯和營業設備各自保留。未調高全島場景用量上限。
+
+## 41a　番茄田的連棟溫室
+
+| 參照來源 | 採用方式 |
+|---|---|
+| [Grimshaw · The Eden Project, The Biomes](https://grimshaw.global/projects/culture-and-exhibition/the-eden-project-the-biomes/) | 多座相連的透明穹頂與輕型管架。島上把兩道拱跨放在原有的三排田畦上，疊合處的凹谷落在中間田畦，兩道走廊各有自己的拱門。 |
+| [英國土木工程師學會 · Eden Project](https://www.ice.org.uk/what-is-civil-engineering/what-do-civil-engineers-do/eden-project) | 六角形透光面、管狀骨架與場地排水。格網沿原邊界裁切，水槽與兩支落水管順著既有支架落在作物側。 |
+| [Eden Project · Mediterranean Biome](https://www.edenproject.com/visit/things-to-do/mediterranean-biome) | 從訪客步徑同時看見植株、網架和天空。入口用果實、葉片和藤架帶出田裡的作物。 |
+
+島上設計是四邊通風的單層透明棚架。保留原本作物和四座操作臺，省略原例的雙層充氣膜及環境控制設備。
