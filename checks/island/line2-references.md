@@ -537,3 +537,9 @@
 [香港前中區警署](https://www.amo.gov.hk/en/historic-buildings/monuments/hong-kong-island/monuments_53/index.html)和[建築群活化設計](https://www.herzogdemeuron.com/projects/296-tai-kwun-centre-for-heritage-art/)提供重複石拱、騎樓陰影與分流側院的參照。島上警局自有的折面星章與紅藍燈在精細外觀換成簡化模型時也保留。只製作遠景需要的表面，沿用近景的中心、直徑和高度，燈光維持常亮的顏色。
 
 以 `DISTANCE_SET=shield` 走東西兩側人行道。兩輪實走後用 `node checks/island/line2/precinct.mjs 路線根目錄 after blind` 對照近遠兩版星章十個折面與兩盞燈，並取實際相機檢查招牌和路標遮擋。
+
+## 46c　兩種地下捷運入口的遠景
+
+- 從斯德哥爾摩 [Solna Centrum](https://www.visitstockholm.com/o/solna-centrum-subway-station/) 的夕照紅與森林綠取色。市中心站將原本站內的岩拱折面延伸為街景折簷，天窗留在中段。
+- 參考 [T-Centralen 的藍白枝葉](https://www.visitstockholm.com/o/t-centralen/)及[斯德哥爾摩地鐵藝術](https://www.visitstockholm.com/see-do/attractions/art-in-the-subway/)，校園站讓深藍柱和淺藍分枝托住透光拱面。支架、比例與配色依島上梯口設計。
+- 以 `DISTANCE_SET=subway` 走原有兩個街角，`node checks/island/line2/street-metro.mjs` 對兩組簡化模型分別抽測 1,144 處頂蓋、淨空及踏階，另查每側扶手的五個牆面支點。詳細站內與車輛使用既有的 `metro`、`metro-vault`、`metro-clearance` 檢查。
