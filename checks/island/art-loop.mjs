@@ -1,8 +1,8 @@
 // Physical tests use the same fixtures, measured silhouettes and route
-// planner as the island, including the case of an unpopulated bay.
+// planner as the island, including a test-only installation.
 import assert from 'node:assert/strict';
 import {fitInterior} from '../../city/architecture/interior-plan.js';
-import {artPlan,artWalk,artWork,artZone,opening,stageWall,stageRear,wingEdge,back} from '../../city/architecture/art-layout.js';
+import {artRun,artPlan,artWalk,artWork,artZone,opening,stageWall,stageRear,wingEdge,back} from '../../city/architecture/art-layout.js';
 import {roomWalkable,enterRoom,roomStep} from '../../city/places.js';
 import {pathTo} from '../../city/architecture/visits.js';
 import {room} from '../../city/architecture/campus-room.js';
@@ -29,7 +29,8 @@ for(const d of [-1,1]){
   assert.ok(free(3.6*d,-8.69));
   assert.ok(free(u,stageRear-1.05));
   assert.ok(!free(1.25*d,stageRear));
-  assert.ok(!free(8.12*d,back));
+  assert.equal(free(8.12*d,back),d>0&&artRun.active);
+  assert.ok(!free(8.12*d,artRun.back));
 }
 function move(target){
   const nodes=pathTo(p,walk,target,advance);
@@ -55,8 +56,10 @@ for(const stop of [...walk.stops].reverse())move(stop);
 for(const {frame} of artPlan.mounted)assert.ok(!free(...frame.position));
 
 const spare=[...artPlan.byId].filter(([,v])=>!v.spec);
-assert.deepEqual(spare.map(([name])=>name),['foyer-panel','fabric','back-frame','light-panel']);
-const extension=fitInterior(artPlan.zones,{fabric:{
+assert.equal(spare.length,0);
+// Check legacy mounts with a test-only installation. No unoccupied mount ships.
+const trial=artPlan.zones.map((zone,i)=>i===1?{...zone,bays:[...zone.bays,['fabric',-9.23,0,-.53,Math.PI]]}:zone);
+const extension=fitInterior(trial,{fabric:{
   body:[-.471,.471,-.15,.15],reach:[-.481,.481,.16,1.83],view:[0,1.61,0,0],
   caption:'test',note:'test',action:['sample','on','off'],load:async()=>()=>{}
 }},{lookAt:true});
@@ -93,4 +96,4 @@ for(const d of [...model.positions,2]){
 }
 disposeBlock(group,controls);
 assert.equal(group.children.length,0);
-console.log('OK art, both directions, 4 interchangeable bays, 6 stops, 2 switches and shared rail',usage.total);
+console.log('OK art, both directions, 4 occupied mounts, 6 stops, 2 switches and shared rail',usage.total);

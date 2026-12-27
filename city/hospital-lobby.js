@@ -1,3 +1,5 @@
+import {teachingAccess,teachingInterior} from './architecture/teaching-wing.js';
+import {admissions,scan,cot,body} from './architecture/health-collection.js';
 import {hospitalPlan as plan} from './architecture/civic-landmarks/hospital-plan.js';
 import {units} from './architecture/civic-landmarks/hospital-units.js';
 import {transferBlocked,trolleyBlocked} from './architecture/civic-landmarks/clinic-bay.js';
@@ -9,26 +11,26 @@ const [l,r,n,f]=site.enclosure,[,b]=site.door,half=Math.PI/2;
 export const hospitalLobby=Object.freeze({
   x:site.position[0],z:site.position[1],entry:site.pose(site.entrances.hospital),
   left:l,right:r,back:n,front:f,opening:b,wall:plan.wall,height:3.746,
-  route:'從街道沿青綠線穿過正門的兩道自動門，進衛教大廳看人體展示。看完轉身，循地板上的金黃箭頭走原門回街道。',
+  route:'從街道沿青綠線穿過正門的兩道自動門，進衛教大廳看人體展示。'+(site.gallery?'從診間中間的後門走過花園，進身體展廊。':'')+'看完循金黃箭頭走原門回街道。',
   fallback:'這裡是衛教大廳的圖文備援，不提供 3D 步行。可直接操作原有人體模型。'
 });
 
 export const clinicWalls=plan.walls;
-export const clinicDesk=fixture('admission',[-3.256,.108,-2.197,0],[-1.21,1.168,-.847,.396],{
+export const clinicDesk=fixture('admission',admissions,[-1.21,1.168,-.847,.396],{
   views:[[-.051,1.823,0,-.04]],actions:{checkIn:[-1.493,1.233,.161,1.981]},
   ports:{reception:[.45,1.198,.314],dispatch:[-.664,1.134,.122],call:[.037,2.267,-.42]}
 });
-export const torso=fixture('anatomy',[0,.108,-2.773,0],[-.823,.823,-.472,.601],{
+export const torso=fixture('anatomy',body,[-.823,.823,-.472,.601],{
   views:[[0,2.085,0,-.154],[1.735,.209,1.47,-.116]],
   actions:{studyBody:[-1.86,1.975,-.568,2.281]},
   ports:{anatomy:[0,1.387,.141]}
 });
-export const bed=fixture('patient',[-3.069,.108,-5.536,0],[-1.576,1.431,-.714,.611],{
+export const bed=fixture('patient',cot,[-1.576,1.431,-.714,.611],{
   views:[[.302,1.976,.159,-.192],[-.582,1.932,.044,-.105]],
   actions:{tracing:[-1.612,.484,.586,2.281]},
   ports:{monitor:[-1.045,1.686,.057],transfer:[.303,.791,.464]}
 });
-export const imaging=fixture('film',[2.678,.108,-6.157,0],[-1.291,1.293,-.128,.492],{
+export const imaging=fixture('film',scan,[-1.291,1.293,-.128,.492],{
   views:[[-.057,1.988,-.013,.005]],actions:{film:[-1.434,1.424,.411,2.333]},
   ports:{lightbox:[0,1.606,.147]}
 });
@@ -50,10 +52,26 @@ export const clinicPoints=[
 ];
 export const porticoPiers=plan.portico;
 export function hospitalBlocked(x,z){
-  if(!site.within(x,z,site.footprint,.15))return false;
   const [u,v]=site.local(x,z);
+  if(site.gallery&&teachingAccess(site.gallery,-u,-v)===false)return true;
+  if(!site.within(x,z,site.base??site.footprint,.15))return false;
   return transferBlocked(u,v)||trolleyBlocked(u,v)||clinicWalls.some(w=>contains(u,v,w,.116))
     ||clinicPoints.some(d=>d.within(u,v,d.footprint,.117))
     ||porticoPiers.some(([x,z])=>Math.hypot(u-x,v-z)<.234);
 }
-export const hospitalInteriorAt=(x,z)=>!!plan.space(...site.local(x,z));
+export function hospitalAreaAt(x,z){
+  if(plan.space(...site.local(x,z)))return '衛教大廳';
+  const e=site.gallery;
+  if(!e)return '';
+  const [u,v]=site.local(x,z);
+  if(teachingInterior(e,-u,-v))return e.flags;
+  // Include the thickness of both doorways in the garden label. The
+  // open-air crossing stays outdoors for movement and lighting.
+  const rearDoor=Math.abs(u)<e.gap&&v<=n&&v>=-e.rear;
+  const frontDoor=Math.abs(u)<e.gate&&v<=-e.front&&v>=-e.front-e.lip;
+  return rearDoor||frontDoor||contains(-u,-v,e.terrace)?'花園':'';
+}
+export function hospitalInteriorAt(x,z){
+  const [u,v]=site.local(x,z);
+  return !!plan.space(u,v)||teachingInterior(site.gallery,-u,-v);
+}

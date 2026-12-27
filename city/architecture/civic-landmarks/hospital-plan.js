@@ -1,6 +1,7 @@
 // Pure local geometry. No renderer, live visitor, window or Three dependency.
 // A bay replaces part of the outer wall with a partition and a walk-through
 // opening. Both render resolutions, the nav mesh and the roof use that cut.
+import {clinicPlan,gardenPaths} from '../health-plan.js';
 import {hospitalAreas} from './hospital-areas.js';
 
 export function planHospital([main,...extra]){
@@ -41,7 +42,18 @@ export function planHospital([main,...extra]){
   // Front with one main entrance, return walls, rear wall and privacy screens.
   for(const [a,b] of [[l,-entry],[entry,r]])panel(hall,[a,b,f,f+wall],'south');
   panel(hall,[r,r+wall,n-wall,f+wall],'east');
-  panel(hall,[l,r,n-wall,n],'north');
+  const garden=clinicPlan(n);
+  let gardenDoor;
+  if(garden.gallery){
+    const {gap,rear}=garden.gallery;
+    const outer=-rear+wall*.5,inner=outer+main.vestibule;
+    gardenDoor={gap,inner,outer,mid:(inner+outer)/2};
+    for(const [a,b] of [[l,-gap],[gap,r]])panel(hall,[a,b,n-wall,n],'north');
+    for(const side of [-1,1]){
+      const t=side*(gap+.064);
+      partitions.push([t-.064,t+.064,outer-.085,inner+.116]);
+    }
+  }else panel(hall,[l,r,n-wall,n],'north');
   for(const x of [-1.106,1.106])partitions.push([x-.075,x+.075,n,n+main.screen]);
   for(const d of [-1,1]){
     const x=d*(entry+.066);
@@ -79,11 +91,27 @@ export function planHospital([main,...extra]){
     openings:[[-entry,.15,inner,entry,2.636,outer+.07]],
     entrances:{hospital:[0,4.739,0,.34]}
   };
+  if(gardenDoor){
+    const {gallery,wingRoof}=garden,base=site.footprint;
+    const {gap,outer,inner}=gardenDoor;
+    Object.assign(site,{
+      gallery,base,wingRoof,eaves:base,zones:[base,...garden.zones.slice(1)],
+      footprint:[base[0],base[1],-gallery.back,base[3]],
+      approach:[site.approach[0],site.approach[1],-gallery.back,site.approach[3]]
+    });
+    site.openings.push([-gap,0,outer-.21,gap,2.395,inner+.12],garden.openings.at(-1));
+  }
   const walls=[...panels.map(p=>p.bounds),...partitions];
   const within=(x,z,[a,b,c,d])=>x>=a&&x<=b&&z>=c&&z<=d;
   const space=(x,z)=>zones.find(room=>within(x,z,room.bounds))||
     rooms.find(({door})=>x>=l-wall&&x<=l&&Math.abs(z-door.z)<door.half);
-  return {site,wall,hall,zones,rooms,panels,walls,partitions,upperWalls,portico,openings,space,
+  // The sports ground stops before the enlarged western bounds. Span
+  // that clearance strip, even if only the southern ward was fitted.
+  const paths=gardenPaths.map(([a,b,c,d])=>[
+    a<0?Math.min(a,site.footprint[0]-2*wall):a,
+    b>0?Math.max(b,site.footprint[1]+2*wall):b,c,d
+  ]);
+  return {site,paths,gardenDoor,wall,hall,zones,rooms,panels,walls,partitions,upperWalls,portico,openings,space,
     lock,inner,outer,mid:(inner+outer)/2,entry};
 }
 export const hospitalPlan=planHospital(hospitalAreas);

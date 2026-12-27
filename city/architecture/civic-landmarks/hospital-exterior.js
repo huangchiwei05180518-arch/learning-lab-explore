@@ -162,6 +162,47 @@ export function hospitalExterior(s,near){
   }
   box(0xdacfbf,0,.081,1.579,10.698,.134,1.738);
   vestibule(s,near);
+  if(plan.gardenDoor){
+    const {gap,inner,outer,mid}=plan.gardenDoor;
+    const top=hall.cap-.28;
+    const {front,back,half,posts,beds,rear}=plan.site.gallery;
+    box(pearl,0,(top+2.44)/2,outer,2*gap,top-2.44,plan.wall);
+    box(pearl,0,3.184,inner,2*gap,1.478,plan.wall);
+    box(steel,0,2.533,mid,2*gap,.16,inner-outer);
+    if(near){
+      // Keep both directions from the original garden entrance. Move each
+      // plate to the face of its new lintel, clear of both moving leaves.
+      for(const [z,dir,text] of [[inner,1,'花園 · '+plan.site.gallery.flags],[outer,-1,'回衛教大廳']]){
+        box(marine,0,2.719,z+dir*.118,2*gap+.123,.458,.049);
+        s.sign(text,0,2.719,z+dir*.151,2*gap+.038,.356,dir===1?0:Math.PI,'#13514a');
+      }
+      for(const side of [-1,1]){
+        box(side===1?apricot:teal,side*.382,.125,mid,.062,.012,inner-outer+.22);
+        box(jade,side*.299,.122,inner+.64,.071,.016,1.29);
+      }
+    }
+    for(const [gate,z] of [['outer',outer],['inner',inner]]){
+      for(const side of [-1,1]){
+        const x=side*gap/2;
+        const leaf=()=>{
+          box(marine,x,1.282,z,gap+.002,2.423,.072);
+          if(near)for(const d of [-1,1]){
+            box(jade,x,1.609,z+d*.045,gap-.108,1.352,.034);
+            box(ice,x,1.264,z+d*.062,gap-.092,.066,.021);
+          }
+        };
+        if(near)s.part({gate,side,rear:true,localGeometry:true},leaf);
+        else leaf();
+      }
+    }
+    if(!near){
+      box(pearl,0,3.436,-(rear+front)/2,3.076,.168,front-rear);
+      for(const [x,z] of posts)box(teal,-x,1.663,-z,.18,3.271,.182);
+      for(const [a,b,c,d] of beds)box(jade,-(a+b)/2,.522,-(c+d)/2,b-a,1.012,d-c);
+      box(pearl,0,1.663,-(front+back)/2,half*2,3.297,back-front);
+      box(teal,0,3.626,-(front+back)/2,half*2+.239,.667,back-front+.08);
+    }
+  }
   transferTrolley(s,near);
 }
 

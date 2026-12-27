@@ -1,3 +1,5 @@
+import {redVault,redEntrance,blueVault,blueEntrance} from './metro-vault.js';
+import {metroFloor} from '../metro.js';
 import {paving} from '../ground-finish.js';
 import {metroLine as line} from './sites.js';
 import {gateBoard} from './metro-plan.js';
@@ -6,47 +8,6 @@ import {attendant} from './people.js';
 const chalk=0xf3eee2,brass=0xf2ac42,bronze=0xa36738,ink=0x193341,
   steel=0x536d75,mist=0xb8cbd0,light=0xfff3c6,high=0x6df8c7,wood=0xc17a41;
 const pi=Math.PI,half=pi/2;
-
-// Three-hinged canopy with a daylight slot and suspended strip lighting.
-// Longitudinal ribs follow the vault, without a texture for each roof.
-function canopy(s,p){
-  const {z,edge:[a,b],accent}=p,c=(a+b)/2,length=b-a+.436;
-  const {tube,box,pane}=s;
-  const y=t=>3.731-.125*t*t;
-  for(let i=-4;i<4;i++){
-    const l=.638*i,r=l+.638,t=(l+r)/2;
-    const h=y(r)-y(l),angle=-Math.atan2(h,.638),span=Math.hypot(h,.638);
-    if(i===-1||i===0){
-      pane(c,(y(l)+y(r))*.5,z+t,length,span,0,0x8cc0cf,angle-half);
-    }else{
-      box(0xd8ded5,c,(y(l)+y(r))*.5,z+t,length,.087,span+.009,angle);
-      box(i===-4||i===3?accent:chalk,c,(y(l)+y(r))*.5-.053,z+t,length-.037,.032,span-.011,angle);
-    }
-    for(const x of [a-.161,c,b+.181]){
-      box(steel,x,(y(l)+y(r))*.5-.056,z+t,.086,.161,span+.019,angle);
-    }
-    if(i!==0)box(i===-1||i===1?steel:mist,c,y(l)-.024,z+l,length,.111,.066);
-  }
-  for(const sign of [-1,1]){
-    box(accent,c,2.964,z+sign*2.524,length,.188,.15);
-    box(brass,c,2.866,z+sign*2.529,length,.027,.165);
-    const t=z+sign*1.622;
-    for(const x of [a+.478,c,b-.478])box(steel,x,3.097,t,.039,.431,.039);
-    box(ink,c,2.904,t,length-.518,.082,.113);
-    box(light,c,2.861,t,length-.601,.035,.094);
-  }
-  for(const [x,v] of p.columns){
-    const side=Math.sign(v-z);
-    tube(steel,[x,.12,v],[x,2.898,v],.092,.081,10);
-    tube(ink,[x,.116,v],[x,.48,v],.119,.118,10);
-    tube(brass,[x,.486,v],[x,.536,v],.098,.098);
-    for(const dir of [-1,1]){
-      const ox=x+dir*.45,oz=v-side*.435;
-      if(ox<a-.17||ox>b+.22)continue;
-      tube(mist,[x,2.125,v],[ox,y(oz-z)-.13,oz],.055,.044);
-    }
-  }
-}
 
 export function gate(s,p,station){
   const {box,soft,sign,tube,pane}=s;
@@ -59,7 +20,7 @@ export function gate(s,p,station){
     for(const side of [-1,1]){
       const ax=side*(w+.082);
       for(const v of [0,-2.24,-L+.09]){
-        box(ink,ax,1.78,v,.154,2.97,.163);
+        box(ink,ax,p.campus?1.672:1.78,v,.154,p.campus?2.754:2.97,.163);
         box(brass,ax,2.223,v,.17,.058,.186);
       }
       pane(ax,1.911,-L/2,L,1.69,half);
@@ -74,7 +35,7 @@ export function gate(s,p,station){
       box(light,side*w*.78,2.873,-L/2,.076,.05,L-.25);
     }
     for(let j=0;j<7;j++)box(wood,0,2.944,-j*L/6,W,.125,.113);
-    box(accent,0,3.054,-L/2,W+.13,.157,L+.71);
+    (p.campus?blueEntrance:redEntrance)(s,W,L,h);
     soft(accent,0,y,.092,W,height,.243,.081);
     sign(p.code+'  '+station.name,0,y+.02,face,W-.155,.487,0,bg);
     box(brass,0,2.179,.092,W,.047,.255);
@@ -111,7 +72,6 @@ function stationWalls(s,p){
   }
   wall(false,a,b,f+.068);
   box(0xc7d7d0,(a+b)/2,3.953,p.z,b-a+.56,.09,5.54);
-  for(const side of [-1,1])box(light,(a+b)/2,3.654,p.z+side*.33,b-a,.044,.107);
 }
 
 export function concourse(s,p){
@@ -139,7 +99,8 @@ export function concourse(s,p){
   });
   box(steel,20.525,.088,z,.765,.153,4.767);
   box(mist,20.575,.131,z,.693,.147,2.741,0,0,.24);
-  stationWalls(s,p);canopy(s,p);
+  stationWalls(s,p);
+  (p.campus?blueVault:redVault)(s,p);
 }
 
 function ticketMachine(s,p,destination){
@@ -315,6 +276,10 @@ function doors(s,p){
   }
 }
 
+const tunnelLidY=3.871;
+// A recessed header clears the door motors and fits a landscape view
+// from one step in front of the boarding mark. Keep it clear of the car.
+export const platformHeader=Object.freeze({x:20.704,depth:.116,face:20.639,y:metroFloor+2.208});
 export function platformSigns(s,p,station,destination){
   const {box,sign,soft,part}=s,{z,edge:[l],ink:bg,accent}=p;
   doors(s,p);
@@ -326,15 +291,24 @@ export function platformSigns(s,p,station,destination){
     for(const a of [-1,1])box(steel,x+a*Math.cos(yaw),2.971,v-a*Math.sin(yaw),.033,.346,.033);
   };
   crest(15.931,z,-half);
-  if(p.campus)crest(16.315,z-1.856,pi);
-  const h=2.236;
-  soft(ink,20.146,h,z,3.142,.383,.116,.074,0,half);
-  for(const side of [-1,1])box(steel,20.13,2.766,z+side*.908,.047,.836,.051);
-  sign('往 '+destination.name,20.081,h,z-.337,1.147,.234,-half,bg);
+  if(p.campus){
+    crest(16.315,z-1.856,pi);
+    sign('↑  校園出口',15.943,2.55,z-1.786,1.677,.347,0,bg,'#ffe9b1');
+    for(const x of [15.315,17.315])box(steel,x,3.321,z-1.856,.033,.401,.033);
+  }
+  // Clear the raised car floor as well as a passenger still on the platform.
+  const {x:rail,y:h,depth,face}=platformHeader;
+  soft(ink,rail,h,z,3.142,.383,depth,.074,0,half);
+  // The header sits below the tunnel lid, beyond either concourse vault.
+  const foot=h+.13;
+  for(const side of [-1,1])box(steel,rail,(tunnelLidY+foot)/2,z+side*.908,.047,tunnelLidY-foot,.051);
+  // Group direction and status over the centre of the open doors. The
+  // narrow portrait view can get one walking stride closer than the mark.
+  sign('往 '+destination.name,face,h,z-.264,.926,.227,-half,bg);
   for(const [signal,label,color] of [['here','停靠','#9effc9'],['moving','行駛中','#ffdf83'],['away','候車','#f8f8de']]){
     part({dock:z,signal},()=>{
-      sign(label,20.081,h,z+.608,.647,.234,-half,'#102c34',color);
-      box(signal==='here'?high:brass,20.132,2.039,z,.1,.026,2.277);
+      sign(label,face,h,z+.478,.485,.227,-half,'#102c34',color);
+      box(signal==='here'?high:brass,rail,h-.197,z,.1,.026,2.277);
     });
   }
   for(const end of [-1,1]){
@@ -350,7 +324,7 @@ export function trackside(s){
   const {box,soft,tube,sign}=s, [l,r,n,f]=line.track;
   const c=(n+f)/2,L=f-n;
   box(0x20363e,r-.079,1.891,c,.147,4.21,L);
-  box(0x293e44,line.trackX,3.871,c,r-l+.42,.167,L);
+  box(0x293e44,line.trackX,tunnelLidY,c,r-l+.42,.167,L);
   for(const v of [n,f])box(ink,line.trackX,1.89,v,r-l+.3,4,.165);
   for(const [a,b] of [[n,line.campus[2]],[line.campus[3],line.platform[2]],[line.platform[3],f]]){
     box(0x243b44,l-.065,1.837,(a+b)/2,.104,4.132,b-a);

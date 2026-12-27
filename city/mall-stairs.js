@@ -1,14 +1,23 @@
+import {homeShelves} from './architecture/department-plan.js';
+import {till} from './architecture/fixtures.js';
+import {storyFurniture} from './architecture/book-plan.js';
 import {mezzanine,deckRails,lift,liftWalls,contains,theatreWalls,auditoriumSeats,screenBase,
   projectorBase,inBooth,inTheatre} from './architecture/mall-plan.js';
 // Feet and geometry share the same stair profile; no scene change or teleport.
 export const cinemaStair=Object.freeze({
- left:-5.03,right:-2.98,bottom:33.06,top:36.68,level:2.55,steps:15
+ left:-4.62,right:-2.98,bottom:33.06,top:36.68,level:2.55,steps:15
 });
 const {left,right,bottom,top,level,steps}=cinemaStair;
 const riser=level/steps, tread=(top-bottom)/steps;
-const inLane=x=>x>=left+.16&&x<=right-.16;
+// One reversible, demand-start escalator beside the public stair. It uses
+// the same fifteen tread elevations and the same landings. No new floor ID.
+export const belt=Object.freeze({left:-5.41,right:left,tread,riser,speed:.63});
+const powered=x=>x>=belt.left+.15&&x<=belt.right-.15;
+const inLane=x=>powered(x)||x>=left+.15&&x<=right-.16;
+export const ridingBelt=(x,z)=>powered(x)&&z>=bottom&&z<top;
+export const atStair=(x,z)=>x>belt.left-.3&&x<right+.3&&z>bottom-.84&&z<top+.84;
 const eps=1e-7;
-const inStairBody=(x,z)=>x>=left-.12&&x<=right+.12&&z>=bottom&&z<top;
+const inStairBody=(x,z)=>x>=belt.left-.12&&x<=right+.12&&z>=bottom&&z<top;
 export function stairFloorAt(x,z){
  if(!inLane(x)||z<bottom||z>=top)return null;
  return Math.min(steps,Math.floor((z-bottom)/tread)+1)*riser;
@@ -21,7 +30,7 @@ export function stairEyeLevel(x,z,y){
 }
 export const stairTreads=Object.freeze(Array.from({length:steps},(_,i)=>
  Object.freeze({near:bottom+i*tread,far:bottom+(i+1)*tread,y:riser*(i+1)})));
-export const upperProps=Object.freeze([...deckRails,...liftWalls,...theatreWalls,
+export const upperProps=Object.freeze([...homeShelves.map(s=>s.bounds),till,...storyFurniture,...deckRails,...liftWalls,...theatreWalls,
   auditoriumSeats,screenBase,projectorBase]);
 export function canWalkCinemaUpper(x,z){
  if(!mezzanine.some(bounds=>contains(x,z,bounds))&&!contains(x,z,lift))return false;
@@ -39,7 +48,7 @@ export function mallWalkElevation(x,z,y,toX,toZ){
  const from=stairFloorAt(x,z),to=stairFloorAt(toX,toZ);
  if(to!==null){
   if(Math.abs(to-y)>riser+eps)return null;
-  if(from!==null)return to;
+  if(from!==null)return powered(x)===powered(toX)?to:null;
   return y===0&&z<bottom?to:y>=level-eps&&z>=top&&canWalkCinemaUpper(x,z)?to:null;
  }
  if(from!==null){

@@ -1,0 +1,196 @@
+// Standalone comparison of the actual near models. No camera changes in user walks.
+import * as T from './vendor/three.module.js';
+import {batchMeshes} from './city/world.js';
+import {addWaymarks} from './city/architecture/waymarks.js';
+export async function parts(mode){
+  const list=[];
+  let owner,site,route,duty,equipment,cams,origin=[0,0,0],options={},decorate;
+  if(mode==='school'||mode==='library'){
+    const school=mode==='school';
+    owner=mode;
+    site=(await import('./city/architecture/sites.js'))[mode];
+    const wing=await import('./city/architecture/'+mode+'.js');
+    for(const _ of wing.build(list)){}
+    // On main the teaching equipment and staff load separately at the
+    // threshold. Include the same child in the model photos and export.
+    if(wing.interior){
+      const inside=await wing.interior.load();
+      for(const _ of inside.build(list)){}
+    }
+    const plan=await import('./city/architecture/learning-plan.js');
+    route=wing.walks;duty=wing.duty;
+    equipment=plan[mode+'Equipment'];
+    options.furniture=school?{desks:plan.desks,benches:plan.benches}:{shelves:plan.shelves};
+    const gate=school?0:-3.68;
+    cams={
+      front:[[.084,2.809,-13.436],[0,2.437,.478],36],
+      west:[[-12.936,5.169,-8.326],[0,2.433,2.811],38],
+      east:[[14.165,5.748,-8.431],[.268,2.684,2.21],38],
+      rear:[[3.742,4.22,19.988],[.17,2.318,6.038],39],
+      roof:[[7.47,13.846,-6.84],[0,2.222,2.277],51],
+      porch:[[gate+.441,1.663,-4.381],[gate,3.476,.741],67],
+      door:[[gate,1.674,-1.592],[gate,1.846,2.137],78]
+    };
+    Object.assign(cams,school?{
+      wind:[[2.843,3.442,-2.918],[2.676,3.692,1.792],50],
+      air:[[2.813,1.648,2.585],[2.871,3.451,3.992],78],
+      class:[[.247,1.718,1.414],[-3.556,1.638,5.897],76],
+      desk:[[1.18,1.602,4.833],[3.716,1.687,1.802],79],
+      glass:[[-1.952,1.724,1.742],[-3.361,1.694,-1.315],82]
+    }:{
+      desk:[[-3.757,1.774,1.269],[-.214,1.507,3.46],83],
+      lamp:[[2.167,1.713,2.815],[4.242,1.827,.429],79],
+      atrium:[[-1.857,1.632,3.836],[1.937,3.302,1.941],81],
+      glass:[[4.15,1.72,1.15],[4.32,1.85,-.74],82],
+      books:[[3.962,1.611,2.464],[1.763,1.725,5.21],75]
+    });
+  }
+  if(mode==='camp'){
+    const {districtMeshes}=await import('./city/district-world.js');
+    const {districtById}=await import('./city/districts.js');
+    const camp=await import('./city/camp-exhibition.js');
+    site=districtById.get('camp-visitor');
+    list.push(...districtMeshes(site));
+    options.halls=camp.campRooms;
+    options.zOrigin=camp.campOrigin??67;
+    if(camp.campGuide)route=[camp.campGuide(camp.campRooms)];
+    options.collision='city/camp-exhibition.js';
+    decorate=group=>{
+      const plates=[];addWaymarks(plates,site.id,'far');
+      for(const m of plates)group.add(m);
+    };
+    cams={
+      front:[[1,4.918,47.657],[1,1.675,67.991],42],
+      west:[[-18.56,6.736,61.11],[-4.45,2.589,71.55],48],
+      east:[[22.73,7.663,59.48],[7.117,2.413,72.489],44],
+      rear:[[-4.13,7.379,94.195],[1,2.131,73.486],48],
+      roof:[[-4.41,25.41,58.61],[1.0,1.68,70.43],47],
+      porch:[[-5.77,1.76,62.385],[-5.77,2.085,68.557],61],
+      door:[[-5.77,1.76,67.463],[-5.77,1.895,71.128],77],
+      eastgate:[[7.77,1.76,61.52],[7.77,2.194,68.54],56],
+      westhall:[[-4.79,1.76,69.137],[-7.49,1.625,72.702],81],
+      easthall:[[7.045,1.76,69.401],[9.081,1.795,72.612],82],
+      structure:[[-5.72,1.76,69.493],[-5.723,3.231,71.486],88],
+      window:[[7.77,1.76,71.068],[7.842,1.83,74.171],79],
+      exit:[[-5.77,1.76,71.366],[-5.77,1.976,67.381],79],
+      garden:[[7.128,1.76,72.959],[9.593,1.666,74.66],78]
+    };
+  }
+  if(mode==='grid'||mode==='wafer'){
+    const grid=mode==='grid';
+    site=(await import('./city/architecture/sites.js'))[grid?'gridHall':'waferLab'];
+    const wing=await import('./city/architecture/'+(grid?'power':'wafer')+'-studio.js');
+    for(const _ of wing.build(list)){}
+    owner=mode;route=wing.walks;duty=wing.duty;
+    const [x,n]=site.origin;
+    const a=grid?1:-1,c=grid?14.29:-14.45,door=grid?3.56:-8;
+    options.exhibits=site.extension?.items||[];
+    options.collision='city/architecture/gallery-plan.js';
+    cams={
+      front:[[x,4.664,33.914],[x,3.761,46.553],41],
+      west:[[x-12.87,6.792,38.846],[x,3.781,47.96],46],
+      east:[[x+12.011,7.128,37.561],[x,3.671,47.334],46],
+      rear:[[x+a*1.853,9.647,67.957],[x+a*2.291,2.553,51.457],43],
+      roof:[[x+a*9.262,24.295,40.475],[x+a*1.688,1.581,52.992],52],
+      porch:[[x+.61,1.763,41.818],[x,3.159,45.836],58],
+      door:[[x+.414,1.757,44.513],[x,1.953,47.661],83],
+      course:[[x,1.762,46.314],[x+a*2.476,1.736,48.669],79],
+      hall:[[x+1.69,1.712,48.232],[x-.652,1.571,46.284],84],
+      indoor:[[x-.267,1.758,47.622],[door,1.87,50.834],79],
+      exit:[[door,1.72,49.772],[door,1.86,52.484],82],
+      turn:[[door,1.763,52.158],[c,1.657,52.431],72],
+      entrance:[[c-a*.837,1.761,50.388],[c,2.319,54.662],63],
+      side:[[c-a*1.046,1.776,54.926],[c+a*.28,1.74,57.855],86],
+      end:[[c-a*.438,1.762,59.211],[c,1.666,62.507],79],
+      back:[[c,1.762,58.537],[c,1.847,54.612],74]
+    };
+    if(!site.extension)for(const key of ['exit','turn','entrance','side','end','back'])delete cams[key];
+  }
+  if(mode==='clinic'){
+    owner=mode;
+    site=(await import('./city/architecture/sites.js')).clinic;
+    const wing=await import('./city/architecture/clinic.js');
+    for(const _ of wing.build(list)){}
+    const clinic=await import('./city/hospital-lobby.js');
+    route=wing.walks;duty=wing.duty;equipment=clinic.clinicPoints;
+    options.exhibits=site.gallery?.items||[];
+    options.collision='city/hospital-lobby.js';
+    cams={
+      front:[[.09,4.01,15.187],[0,4.661,-2.57],44],
+      west:[[-12.67,5.114,9.87],[0,4.479,-3.575],46],
+      east:[[11.057,6.672,10.997],[0,4.183,-3.053],48],
+      rear:[[3.166,6.879,-21.68],[.035,4.25,-2.218],42],
+      roof:[[1.989,29.93,6.476],[.406,.927,-11.691],61],
+      porch:[[.17,1.765,6.129],[.014,3.284,-1.079],67],
+      door:[[0,1.755,1.568],[0,1.708,-2.961],81],
+      ward:[[-1.866,1.756,-3.106],[-3.283,1.335,-5.586],73],
+      lobby:[[-1.29,1.731,-1.067],[-3.651,1.441,-2.395],82],
+      window:[[3.556,1.744,-.731],[3.628,1.864,1.733],81],
+      opening:[[.107,1.75,-3.858],[0,1.837,-7.038],76],
+      cross:[[-6.196,1.764,-16.35],[.82,2.212,-15.887],69]
+    };
+    if(site.gallery)Object.assign(cams,{
+      terrace:[[0,1.775,-7.293],[.423,1.481,-14.286],84],
+      pond:[[-.345,1.781,-8.282],[-3.117,1.126,-11.736],78],
+      gate:[[.4,1.762,-15.458],[0,1.905,-19.237],72],
+      hall:[[.707,1.765,-19.129],[-.577,1.69,-22.726],84],
+      part:[[.934,1.762,-22.124],[-1.25,1.725,-23.147],84],
+      exit:[[0,1.762,-19.328],[0,1.863,-14.662],79]
+    });
+  }
+  if(mode==='book-void'){
+    const {mall}=await import('./city/architecture/mall.js');
+    site=(await import('./city/architecture/sites.js')).mall;
+    for(const _ of mall(list)){}
+    owner='mall';
+    route=(await import('./city/architecture/visits.js')).walks.filter(w=>w.id==='shopping-centre');
+    const {x,z,tip}=site.well;
+    const west=x-1.15,aisle=z-.41;
+    cams={
+      front:[[-12,2.226,42.034],[-12,3.476,37.144],65],
+      window:[[-12.312,1.76,34.912],[-13.84,2.2,35.077],74],
+      sign:[[-11.836,1.76,33.075],[-13.911,2.246,35.077],76],
+      test:[[west,1.76,aisle],[west,tip,aisle-.001],71],
+      fromCafe:[[x-.61,1.76,z-.279],[west-.39,4.56,aisle],86],
+      roof:[[x-.41,1.77,z-.712],[x,tip,z],64,true]
+    };
+  }
+  if(!cams)throw Error('Unknown comparison '+mode);
+  const model=batchMeshes(list);
+  if(owner){
+    const plates=[];addWaymarks(plates,owner,'near');
+    for(const m of plates)model.add(m);
+  }
+  model.traverse(m=>{
+    if(!m.isMesh)return;
+    if(m.userData.active||m.userData.architecture==='light')m.visible=false;
+    if(m.userData.streetSign)m.layers.set(1);
+  });
+  decorate?.(model);
+  model.updateMatrixWorld(true);
+  const record={id:mode,site,origin,modelUnits:'metre',cameras:cams,guideInWorld:route,fixtures:equipment,duty,...options};
+  return {model,cams,record};
+}
+export async function shoot(mode){
+  const {model,cams,record}=await parts(mode);
+  const scene=new T.Scene();
+  scene.background=new T.Color(0xd4e8e7);
+  const carpet=new T.Mesh(new T.PlaneGeometry(500,500),new T.MeshBasicMaterial({color:0xeed9b8}));
+  carpet.rotation.x=-Math.PI*.5;carpet.position.y=-.017;
+  scene.add(carpet,model,new T.HemisphereLight(0xfff8de,0xecd7ae,2.11));
+  const key=new T.DirectionalLight(0xfff6e5,1.76);
+  key.position.set(-8,18,-10);scene.add(key);
+  const renderer=new T.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});
+  renderer.setSize(1120,720);
+  const camera=new T.PerspectiveCamera(40,1120/720,.031,450);
+  window.drawFrame=name=>{
+    const [eye,look,fov,inside]=cams[name];
+    camera.fov=fov;camera.position.set(...eye);camera.lookAt(...look);
+    if(inside===true||(![false].includes(inside)&&!['front','west','east','rear','roof','porch','door'].includes(name)))camera.layers.disable(1);
+    else camera.layers.enable(1);
+    camera.updateProjectionMatrix();
+    renderer.render(scene,camera);
+    return renderer.domElement.toDataURL('image/png').split(',')[1];
+  };
+  return record;
+}

@@ -7,6 +7,7 @@ import {fire,mall,civic,marketSite,airfield,harbour,clinic,farm,gridHall,waferLa
 import {createMetro} from '../../city/metro.js';
 import {shuttleStops} from '../../city/shuttle.js?v=city-shuttle-1';
 import {limits} from '../../city/architecture/resources.js';
+import {walks as visits} from '../../city/architecture/visits.js';
 
 const pending=[],events=[],scene=new T.Scene(),camera=new T.PerspectiveCamera();
 globalThis.requestAnimationFrame=cb=>pending.push(cb);
@@ -110,6 +111,22 @@ for(const [site,door] of [[waferLab,'wafer-hall'],[mall,'shopping-centre'],
   walk(arrival);
   await ready(arrival,site.id);
 }
+// On the way back from the mall a workshop can still own the scene at
+// the bend. Yield the memory before the first courtyard tour action.
+if(gridHall.extension&&waferLab.extension){
+  for(const [site,x,z] of [[gridHall,1.174,58.284],[waferLab,-7,58.45]]){
+    const [u,v]=site.world(site.extension.door,site.extension.aisle);
+    const behind={...enter(site),x:u,z:v,elevation:0};
+    walk(behind);
+    await ready(behind,site.id);
+    const court={...behind,x,z};
+    walk(court);
+    assert.ok(!loader.sizes().some(r=>r.lod==='near'||r.lod==='build'));
+    assert.equal(loader.status(court),'');
+  }
+  walk(atMall);
+  await ready(atMall,'mall');
+}
 // One streamed owner across a live ride, then no accessible coach once
 // its station is released. No extra mutable trip on the rendering side.
 const metro=createMetro();
@@ -153,6 +170,20 @@ assert.equal(loader.present('metro',metro),false);
 assert.equal(scene.getObjectByName('metro-coach'),undefined);
 assert.equal(bindings.size,0);
 await ready(atMall,'mall');
+// Walking back from the courtyard used to land in a 0.037-unit gap.
+// The storefront must take over from the curb at the very same edge as
+// the guide. Check both arrival directions, including the observed pose.
+{
+  const route=visits.find(w=>w.id==='shopping-centre');
+  const edge=mall.approach[3];
+  for(const [z,id] of [[edge+.05,'shuttle'],[42.1847388,'mall'],[edge,'shuttle'],[edge-.001,'mall']]){
+    const p={...atMall,x:-12.10985,z};
+    assert.equal(route.near(p),id==='mall','guide at '+z);
+    walk(p);
+    await ready(p,id);
+  }
+  await ready(atMall,'mall');
+}
 // The public apron runs straight from the shops to the produce stalls.
 // Walk it at different offsets, including the measured x=11.6646 seam.
 // A single stray metro import would show up even if cancelled before upload.

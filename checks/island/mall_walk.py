@@ -83,6 +83,7 @@ def check(v):
     assert not p.evaluate('live.sounds')
     v.weight('shops')
     press(p,'#plaza')
+    p.wait_for_function("document.querySelector('#location').innerText==='中央廣場' && !document.querySelector('#viewer[data-glide]')",timeout=80000)
     assert not capture(v,'home')['near']
     v.weight('home')
     events=p.evaluate('crossings')

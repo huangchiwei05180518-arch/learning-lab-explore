@@ -8,7 +8,7 @@ export const islandStation=Object.freeze({
   id:'island-station',name:'知識島嶼站',kind:'urban',districtGroup:'地面火車・跨區',x,z,radius:13*site.scale,
   entry:site.pose(site.entrances['island-station']),threshold:site.world(0,4.09),pickHeight:6,
   footprint:site.bounds(site.hall),fallbackPoster:'city/island-station.svg?v=island-transit-1',
-  summary:'從波浪屋頂下走進候車大廳。左邊是售票機，沿黃線經驗票口到月台，可搭島內線到體育館站。若想看西側月台，上車後可改方向。轉乘接駁車請往站前的橘色站牌。本站與路線為知識島嶼的教學設計。',
+  summary:'從金屬折頂下走進候車大廳。左邊是售票機，沿黃線經驗票口到月台，可搭島內線到體育館站。若想看西側月台，上車後可改方向。轉乘接駁車請往站前的橘色站牌。本站與路線為知識島嶼的教學設計。',
   observations:[]
 });
 
@@ -62,15 +62,15 @@ export const gates=[frame('gate'),...[1.08,2.69].map((u,i)=>fixture('isleGate'+(
 }))];
 export const waitingSeats=[4.57,7.19].map(u=>[u,-.462]);
 export const waitingPlants=[3.082,8.758].map(u=>[u,-.589]);
-// Match the silhouette from the far side of the square to the wavy timber
-// canopy over the entrance. The close view samples this same curve more often.
-// The longer eastern fold points back across the square to the bus link.
-const east=x=>Math.max(0,1-Math.abs(x-4.7)/6.58);
-const end=x=>1-(x/10.34)**2;
-export const canopyEdge=x=>4.58+.85*end(x)+2.01*east(x);
+// The folded ridge is shared by the low-detail distant silhouette, the
+// standing seams and the hangers in the concourse. The long side shelters
+// the entrance and points towards the shuttle on the right of the square.
+export const ridgeX=2.82;
+const fold=x=>1-Math.abs(x-ridgeX)/(x<ridgeX?10.34+ridgeX:10.34-ridgeX);
+export const canopyEdge=x=>4.52+2.94*fold(x);
 export function canopyHeight(x,z=canopyEdge(x)){
-  const t=(z+3.632)/(canopyEdge(x)+3.632);
-  return 5.23+.72*Math.cos((x+2.3)*.34)+.009*x+(.91+1.08*end(x)+2.43*east(x))*t*t;
+  const d=z+3.632;
+  return 4.8+.04*d+(2.15+.142*d)*fold(x);
 }
 export const canopyFeet=[[-8.97,3.845],[-4.74,4.03],[4.74,4.03],[8.97,3.845]];
 export const platformPosts=[-35.68,-29,-23.56,-17.83,-12.36,-6.92,-3.337,3.33,8.07];

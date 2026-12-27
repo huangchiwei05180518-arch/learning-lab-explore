@@ -350,19 +350,29 @@ export function trailMeshes(line){
   grass(right,landscape.west,near,far);
 
   // The hospital turn ends at the edge of the garden apron. The east
-  // path turns once and continues to the telescope without a gap.
+  // path follows the two north doors, then turns to the telescope.
   const pave=(l,r,n,s,top=0)=>b.box(paving,(l+r)/2,top-.055,(n+s)/2,r-l,.11,s-n);
   for(const [l,r,n,f] of healthLane.paths){
     const [x,z]=healthLane.world((l+r)/2,(n+f)/2);
     b.box(paving,x,.09,z,(r-l)*healthLane.scale,.11,(f-n)*healthLane.scale,0,healthLane.heading);
   }
-  const {axis,half,turn}=moonDeck.walkway;
+  const {axis,half,turn,bend,apron,edgeHalf}=moonDeck.walkway;
   const [entryX,entryZ]=moonDeck.entry;
   pave(-17.08,axis+half,turn-half,turn+half);
   pave(axis-half,axis+half,12,turn-half);
-  pave(axis-half,axis+half,turn+half,entryZ-half);
-  // The turn and the branch walk are tied to the actual west threshold.
-  pave(axis-half,entryX+.19,entryZ-half,entryZ+half);
+  // One public surface across the entire north apron, even while the
+  // adjacent retail and library models trade places in the cache.
+  const [,,start,end]=apron;
+  pave(axis-half,axis+half,turn+half,start,.088);
+  pave(axis-half,entryX+edgeHalf,start,end,.088);
+  pave(entryX-edgeHalf,entryX+edgeHalf,end,entryZ+half,.088);
+  for(const side of [-1,1]){
+    const c=side>0?0xad713c:0x287a79;
+    const u=entryX+side*(edgeHalf-.11),v=bend-side*(edgeHalf-.11);
+    const tip=.0375;
+    b.box(c,(axis+u+tip)/2,.093,v,u+tip-axis,.01,2*tip);
+    b.box(c,u,.093,(entryZ+v+tip)/2,2*tip,.01,entryZ-v-tip);
+  }
   // The east gate remains connected even during low-detail handoff.
   const [porchX,porchZ]=spaceCentre.world(spaceCentre.footprint[0],0);
   const root=moonDeck.x+4.063,dx=porchX-root,dz=porchZ-moonDeck.z;

@@ -1,3 +1,6 @@
+import {onCampWalk} from '../camp-exhibition.js?v=city-camp-indoors-1';
+import {cleanProfile} from './wafer-forms.js';
+import {greenSlope,teachingSilhouette} from './slope-forms.js';
 import {roomAsset} from './interior-plan.js';
 import {marketSilhouette} from './garden-forms.js';
 import {hospitalStreet} from './civic-landmarks/hospital-exterior.js';
@@ -68,8 +71,12 @@ function gallerySilhouette(b,site,accent){
   b.box(0x22434b,m,1.365,f-.102,2.26,2.581,.165);
   for(const x of [l+.165,r-.165])b.box(0xdfc693,x,1.61,f-.072,.249,3.2,.221);
   b.box(accent,m,2.78,f-.388,3.61,.151,1.036);
-  if(site===gridHall)b.ball(0xffde74,m,3.335,f-.319,.269,.269,.181);
-  else b.rod(0x99cbcf,m,3.344,f-.32,.61,.08,.61,Math.PI/2);
+  teachingSilhouette(b,site);
+  if(site===gridHall){
+    b.ball(0xffde74,m,3.335,f-.319,.269,.269,.181);
+    greenSlope(b,site);
+  }
+  else cleanProfile(b,site);
 }
 function stationSilhouette(b){
   const {railX:x,stopZ:z,sportsPlatform:[,,lo,hi],bend,radius,track}=stationSite;
@@ -82,10 +89,8 @@ function stationSilhouette(b){
     const [a,bz,t]=railFrame(bend+(i+.5)*step);
     b.box(0x756c60,a,-.016+(i%2)*.002,bz,step+.226,.065,2.43,0,t);
   }
-  b.box(0x09686a,x+3.29,3.43,z,4.27,.224,hi-lo+.74);
   b.box(0xe8ddbb,x+3.29,.036,z,3.93,.152,hi-lo);
-  for(const d of [-4.52,4.52])b.box(0x21454a,x+4.78,1.721,z+d,.21,3.429,.21);
-  terminalProfile(b);
+  terminalProfile(b,stationSite);
   b.box(0xd3cab1,-13.9,.01,-4.83,45.28,.18,3.65);
 }
 function shuttleSilhouette(b){
@@ -433,6 +438,9 @@ export function createBlocks({scene,software,equipment,refresh,measure=()=>0,con
       // Give each entrance its own approach before applying hysteresis.
       const inLane=inApproach(place,block);
       if(inLane&&block.frontDoor)return block;
+      // Extending a rear gallery brings its prefetch radius into the
+      // courtyard. Yield to that visit before applying the hold margin.
+      if((block.site===gridHall||block.site===waferLab)&&d>0&&onCampWalk(place))continue;
       // The other side of the lane belongs to the telescope and the mall.
       if(block.site===library||block.site===school){
         const [,z]=block.site.local(place.x,place.z);

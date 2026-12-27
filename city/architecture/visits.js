@@ -1,6 +1,9 @@
+import {beauty,homeDeck,homeShelves} from './department-plan.js';
+import {fashionWing,boutiques,diningWing,kitchens,foodGate} from './annex-plan.js';
 import {turnout,reception,cleanup,refill,alarms,rescue,bookDesk,till,cafe,sewingBench} from './fixtures.js';
 import {fire,mall as arcade,busLine,stationSite,shopTransfer,metroLine,school,library,gym,skyDeck,spaceCentre} from './sites.js';
 import {contains} from './mall-plan.js';
+import {campGuide,campRooms} from '../camp-exhibition.js?v=city-camp-indoors-1';
 import {arrivalNote,controlLabel} from './guide-notes.js';
 import {fireAdvance} from './fire-plan.js';
 import {metroAdvance} from './metro-plan.js';
@@ -23,7 +26,7 @@ export function indoorFloor(x,z,y,tx,tz){
 const half=Math.PI/2;
 const steps=[[-2,38.07],[-2,36.62],[-2,33.6],[-2,31.528],[-4,31.528],[-4,32.87],
   [-4,37.13,2.55],[-2.245,37.13,2.55],[-2.245,35.52,2.55],[-2.245,33.41,2.55],[1.17,33.41,2.55],
-  [-.514,37.13,2.55],[-1.371,36.021,2.55],[-6.612,37.13,2.55]];
+  [-.514,37.13,2.55],[-1.371,36.021,2.55],[-6.497,37.13,2.55],[-6.497,35.339,2.55],[-8.206,35.339,2.55]];
 const gallery=[[-10.924,33.667,2.55],[-10.924,31.398,2.55],[-6.612,31.398,2.55],...steps];
 const mall=[[-12,38.363],[-12,37.348],[-12,35.458],[-14.434,35.36],[-12,33.52],[-11.01,33.612],
   [-12,31.35],[-6.65,31.35],[-6.65,37.834],[-8.35,36.21],[-11,36.29],[-10.767,35.01]];
@@ -66,15 +69,42 @@ export const walks=[
     ]
   },
   {
+    id:'homeware',start:[...arcade.world(-11.211,31.329),2.55],
+    near:({x,z,elevation})=>elevation===2.55&&contains(x,z,homeDeck),
+    via:[[-6.441,31.358,2.55],...homeShelves.map(h=>[h.x,31.357,2.55])],
+    observations:new Map([
+      ['瓷器茶具','壺嘴、壺把和上蓋各有什麼用途？'],
+      ['琺瑯廚具','深鍋能煮湯，淺鍋方便翻動食物。'],
+      ['家用織品','捲放的毛巾和疊起的桌布摸起來會一樣嗎？'],
+      ['回電梯迴廊','轉身就能搭電梯，沿原路可以走到二樓影城。']
+    ]),
+    stops:[...homeShelves.map(h=>[h.name,h.x,31.548,0,-.113,2.55]),
+      ['回電梯迴廊',-10.953,32.902,half,-.063,2.55]]
+  },
+  {
+    id:'beauty',clearance:.087,start:[...arcade.world(-.594,34.455),0],
+    near:({x,z,elevation})=>!elevation&&contains(x,z,beauty),
+    via:[[-.211,34.147],[-.986,34.003],[-2.015,34.223],[-2.015,31.165]],
+    observations:new Map([
+      ['看香氛瓶','試著找出圓肩和方肩的香氛瓶。'],
+      ['看珠寶櫃','光線穿過前面的玻璃，照亮深色襯布上的墜飾。'],
+      ['回商場中庭','沿拼花走廊可以往書店、服飾店和美食街。']
+    ]),
+    stops:[['看香氛瓶',-.21,34.763,-.152,-.062],
+      ['看珠寶櫃',-.599,34.012,-half,-.074],
+      ['回商場中庭',-2.021,31.081,-half,.164]]
+  },
+  {
     id:'cinema',
-    near:({x,z})=>x>=-5.64&&x<1.7&&z>29.968&&z<42.18,
+    near:({x,z,elevation})=>(x>=-5.64&&x<1.7&&z>29.968&&z<arcade.approach[3])||
+      (elevation===2.55&&x> -11.068&&x< -5.64&&z>=34.74&&z<37.897),
     via:gallery,
     stops:[
-      ['去售票櫃台',...till.views[0]],
-      ['看爆米花機',...till.views[1]],
-      ['找二樓入口',-3.91,30.395,Math.PI,.161],
-      ['沿樓梯上樓',-2.257,37.136,-.265,-.094,2.55],
-      ['走進放映室',-.616,36.673,-1.365,-.19,2.55],
+      ['去售票櫃台',...till.views[0],2.55],
+      ['看爆米花機',...till.views[1],2.55],
+      ['穿過影城大廳',-6.461,35.393,Math.PI,.077,2.55],
+      ['走到影廳門口',-2.257,37.136,-.265,-.094,2.55],
+      ['走進放映室',-.702,36.713,-Math.PI/2,-.368,2.55],
       ['進影廳觀影',-2.218,35.949,-.509,-.124,2.55],
       ['下樓回商場',-1.369,30.166,2.697,.088]
     ]
@@ -87,15 +117,44 @@ export const walks=[
   },
   {
     id:'shopping-centre',
-    near:({x,z})=>x>=-16.4&&x< -5.64&&z>29.968&&z<42.18,
+    near:({x,z})=>x>=-16.4&&x< -5.64&&z>29.968&&z<arcade.approach[3],
     via:mall,
     stops:[['走進中庭',...arcade.views.atrium],['看書店結帳',...bookDesk.views[0]],
       ['找電梯',-12.479,33.91,-1.443,.073],['走進電梯',-8.958,33.635,half,-.082],
       ['回到中庭',...arcade.views.atriumReturn]]
   },
   {
+    id:'food-street',start:[...arcade.world(8.4,29.24),0],
+    near:({x,z,elevation})=>!elevation&&contains(x,z,diningWing),
+    via:[[(foodGate[0]+foodGate[1])/2,29.48],[8.416,27.072],[8.416,24.623],[8.416,31.132]],
+    observations:new Map([
+      ['日本壽司','找海苔卷和握壽司，看看外層有何不同。'],
+      ['義大利披薩','找出烤窯前兩張薄餅的切線和配料。'],
+      ['墨西哥玉米餅','玉米餅折起來包住了哪些餡料？'],
+      ['印度咖哩','三口銅鍋裡的咖哩各是什麼顏色？'],
+      ['回鐘下用餐','座位靠牆，讓出中間的走道。']
+    ]),
+    stops:[...kitchens.map(k=>[k.name,k.x+k.side*1.418,k.z,k.side*half,-.058]),
+      ['回鐘下用餐',7.659,31.142,-half,.175]]
+  },
+  {
+    id:'fashion-street',start:[...arcade.world(3.2,29.12),0],
+    near:({x,z,elevation})=>!elevation&&contains(x,z,fashionWing),
+    via:[[3.2,31.08],[3.2,29.27],...boutiques.map(b=>[3.2,b.z]),[3.2,24.64]],
+    observations:new Map([
+      ['看運動外套','看衣袖和鬆緊腰帶的配色。'],
+      ['看禮服裙襬','下襬的褶線和菱形櫥窗有什麼不同？'],
+      ['看棉麻衫','比較短袖襯衫的翻領和直筒長褲。'],
+      ['回到拼花中庭','八角星的正上方是玻璃穹頂。']
+    ]),
+    stops:[['看運動外套',3.623,boutiques[1].z,half,-.036],
+      ['看禮服裙襬',2.806,boutiques[2].z,-half,-.036],
+      ['看棉麻衫',3.623,boutiques[0].z,half,-.036],
+      ['回到拼花中庭',3.174,31.087,Math.PI,.273]]
+  },
+  {
     id:'clothing-shop',
-    near:({x,z})=>x>=4.7&&x<11.32&&z>29.968&&z<42.18,
+    near:({x,z})=>x>=4.7&&x<11.32&&z>29.968&&z<arcade.approach[3],
     via:east,
     stops:[['進店看衣架',8.658,34.827,1.511,-.129],['看縫紉機',...sewingBench.views[0]],
       ['沿走廊喝咖啡',...cafe.views[0]]]
@@ -107,6 +166,7 @@ export const walks=[
     stops:[['靠近咖啡機',...cafe.views[1]],['沿走廊看電影',-1.369,30.166,2.697,.088]]
   }
 ].map(w=>(w.id==='fire-station'?fire:arcade).route(w));
+if(campRooms.length)walks.push(campGuide(campRooms));
 // The station entrance offers a direct transfer, independent of the hall tour.
 const stationCurb=busLine.pose(busLine.entrances['shuttle-old']);
 export const toShuttle={
@@ -149,8 +209,8 @@ for(let i=0;i<campusLoop.length-1;i++){
 }
 // A side trip, without taking over the existing E route to the gym.
 const libraryDoor=library.pose(library.entrances.library),deckDoor=skyDeck.pose(skyDeck.entrances.observatory);
-const spine=skyDeck.walkway.axis;
-const via=[library.world(-5.745,-3.666),libraryTurn,[spine,libraryTurn[1]],[spine,deckDoor[1]]];
+const {axis:spine,bend}=skyDeck.walkway;
+const via=[library.world(-5.745,-3.666),libraryTurn,[spine,libraryTurn[1]],[spine,bend],[deckDoor[0],bend]];
 const deckPaths=[libraryDoor,deckDoor].map(([x,z],i)=>({
   id:'meridian-walk',transfer:true,ordered:true,links:[library,skyDeck],clearance:.066,x,z,
   via:i?[...via].reverse():via,stops:[i?['步行回圖書館',...libraryDoor]:['步行到觀月台',...deckDoor]]
@@ -239,7 +299,9 @@ export function pathTo(place,walk,stop,advance){
 // Follow the walking path with the eyes, keeping the body on the tested
 // straight segments. At a bend look around it before reaching the corner.
 // In a narrow doorway let the view catch up before stepping into the room.
-const interiorTurns=new Set(['fire-station','police-station','shopping-centre','mall-balcony','cinema','clothing-shop','cafe','sports','museum','aviation-terminal','island-station',
+const interiorTurns=new Set(['fire-station','police-station','shopping-centre','mall-balcony','cinema','clothing-shop','cafe',
+  'food-street','fashion-street','beauty','homeware','sports','museum','aviation-terminal','island-station',
+  'hospital','market','marketWalk','camp-tour',
   'school','library','school-footpath','library-footpath','metro-campus-footpath','sports-footpath','island-sports-footpath']);
 function corridorView(place,route,goal,d,dx,dz){
   const [x,z,y=0]=route[0],next=route[1];
@@ -256,9 +318,13 @@ function corridorView(place,route,goal,d,dx,dz){
   return {facing,pace,pitch:next?slope:slope+(goal[4]-slope)*ease};
 }
 
+export const guideSpeed=2.72;
 export function createVisit(place,button,advance,local){
   let walk,step=0,route=null,blocked=false,lesson=null,arrival=null;
   let progress,total,travelled;
+  // A new gallery bay should inherit the turn and frame limits of its
+  // building without registering every collection route a second time.
+  const corridor=()=>!!place.room||interiorTurns.has(walk.id);
   // Keep the two observations and their original lookup keys. Name the
   // destination on both buttons, including the first one at street level.
   function gateStep(){
@@ -270,6 +336,7 @@ export function createVisit(place,button,advance,local){
     if(!step){
       if(walk.id==='fire-station')return '進消防局看接報';
       if(walk.id==='police-station')return '進警察局取號';
+      if(walk.id==='cinema'&&place.elevation<2.55)return '上二樓去售票台';
       if(walk.id==='shopping-centre')return '進購物中心中庭';
     }
     const gate=gateStep();
@@ -289,7 +356,10 @@ export function createVisit(place,button,advance,local){
     const next=enabled&&place.mode==='walk'&&!place.flying?route?walk:(local?.(place)||(!place.room&&walks.find(w=>w.near(place)))):null;
     if(walk!==next){
       walk=next;route=null;lesson=null;step=0;blocked=false;
-      if(walk?.id==='cinema'&&place.elevation>0)step=place.elevation<2.55?3:4;
+      if(walk?.id==='cinema'&&place.elevation===2.55){
+        const [x]=arcade.local(place.x,place.z);
+        if(x> -2.94)step=4;
+      }
     }
     if(walk?.freeStep&&!route&&!blocked)step=walk.freeStep(place,step);
     if(!button)return;
@@ -334,8 +404,8 @@ export function createVisit(place,button,advance,local){
     const goal=walk.stops[step],d=Math.hypot(dx,dz);
     const last=route.length===1;
     // Slow down on steps. Never skip an individual stair tread on a slow device.
-    const speed=walk.id!=='passenger-pier'&&place.elevation>0&&place.elevation!==(walk.id==='fire-station'?3.78:2.55)?1.82:2.72;
-    const view=interiorTurns.has(walk.id)?corridorView(place,route,goal,d,dx,dz):null;
+    const speed=walk.id!=='passenger-pier'&&place.elevation>0&&place.elevation!==(walk.id==='fire-station'?3.78:2.55)?1.82:guideSpeed;
+    const view=corridor()?corridorView(place,route,goal,d,dx,dz):null;
     const f=d<.0001?1:Math.min(1,speed*(view?.pace??1)*dt/d);
     const tx=place.x+dx*f,tz=place.z+dz*f;
     const h=advance(place.x,place.z,place.elevation,tx,tz);
@@ -362,5 +432,5 @@ export function createVisit(place,button,advance,local){
   }
   return {sync,cancel,start,toStation,update,feedback,get progress(){return route?progress:null;},
     get gate(){return gateStep();},get links(){return route&&walk?.links;},clearFeedback(){arrival=null;},get connection(){return route&&walk?.transfer?walk.stops[0][0]:'';},
-    get travelling(){return lesson?.id;},get moving(){return !!route;},get corridor(){return !!route&&interiorTurns.has(walk.id);}};
+    get travelling(){return lesson?.id;},get moving(){return !!route;},get corridor(){return !!route&&corridor();}};
 }

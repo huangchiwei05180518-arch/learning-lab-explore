@@ -1,5 +1,6 @@
 // Both entrances look north onto the shopping street. All calculations use
 // the building's plan so a turn of the street turns the door and stations.
+import {teachingAccess} from './teaching-wing.js';
 import {contains} from './mall-plan.js';
 
 export function galleryPlan(site){
@@ -13,6 +14,10 @@ export function galleryPlan(site){
 export function galleryAccess(site,obstacle){
   const [l,r,n,f]=site.footprint,[a,b]=site.door;
   return function decision(x,z){
+    if(site.extension){
+      const answer=teachingAccess(site.extension,...site.local(x,z));
+      if(answer!==null)return answer;
+    }
     if(!site.within(x,z,site.approach,.088))return null;
     const [u,v]=site.local(x,z);
     if(v<n-.126)return contains(u,v,site.approach)?true:null;

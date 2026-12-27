@@ -1,8 +1,10 @@
+import {galleryEntrance,exhibitionMeshes} from './exhibition-hall.js';
 // Island museum. The wing openings are the same apertures as the walk
 // graph. Frosted, backlit vaults are opaque from above, even at grazing angles.
 import {doors} from '../places.js?v=island-streets-1';
 import {studio} from './studio.js';
-import {exhibits,galleryWidth,doorways,columnStations,museumFloor,museumWalk,galleryDevice} from './museum-layout.js';
+import {displayCase} from './museum-collections.js';
+import {westRear,museumRuns,collections,rotunda,rampHeight,galleryRise as R,exhibits,galleryWidth,doorways,columnStations,museumFloor,museumWalk,galleryDevice} from './museum-layout.js';
 
 const half=galleryWidth/2,turn=Math.PI/2,gold=0xd2aa68,dark=0x423834,
   bone=0xf2e6cd,iron=0x224747,light=0xffefc6;
@@ -13,9 +15,9 @@ function column(s,x,z,color){
   }
 }
 function floor(s,zone){
-  const b=s.box,art=zone.id==='sculpture',theatre=zone.id==='shadow';
+  const b=s.box,art=zone.centre===0,theatre=zone.id==='shadow';
   const tile=art?0xdac9ac:theatre?0x704d49:0x8c9b8a;
-  b(tile,0,.012,-5.133,galleryWidth,.164,10.95);
+  b(tile,0,.012,-5.19,galleryWidth,.164,10.722);
   // Inlays let the eye follow the path across the three different finishes.
   const line=art?0xbdab95:theatre?0x573639:0x789080;
   for(let i=-4;i<=4;i++)b(line,i*1.138,.096,-5.119,.012,.0036,10.36);
@@ -33,8 +35,23 @@ function floor(s,zone){
     }
   }
 }
+function flatCeiling(s,zone){
+  const b=s.box;
+  // The theatre drapery and roller guides stay clear of the next slab.
+  b(zone.id==='shadow'?0x583448:0xe6d7bd,0,R-.281,-5.135,galleryWidth,.345,10.834);
+  for(const d of [-1,1]){
+    b(zone.accent,d*4.969,4.682,-5.117,.554,.407,10.744);
+    b(dark,d*3.338,4.678,-5.123,.223,.282,10.472);
+    b(light,d*3.336,4.533,-5.168,.123,.036,9.669);
+  }
+  for(let i=0;i<5;i++){
+    const z=-.545-i*2.367;
+    b(zone.accent,0,4.784,z,10.389,.243,.164);
+    if(i<4)b(zone.id==='shadow'?0x775050:light,0,4.726,z-1.182,5.915,.096,1.406);
+  }
+}
 function vault(s,zone){
-  const b=s.box,art=zone.id==='sculpture',theatre=zone.id==='shadow';
+  const b=s.box,art=zone.centre===0,theatre=zone.id==='shadow';
   const frame=art?0x98714b:theatre?0x582339:iron;
   const side=art?0xe8d6ae:theatre?0x472136:0x47706b;
   // Ribbed barrel roof, with narrow clerestories and two opaque layers
@@ -57,15 +74,15 @@ function vault(s,zone){
   for(let i=0;i<10;i++){
     const [u,y]=curve(i),[v,h]=curve(i+1);
     const a=Math.atan2(h-y,v-u);
-    const tint=theatre?(i%2?0x483342:0x503346):art?(i%2?0xe9f5ed:0xdcebe7):(i%2?0xd7e5da:0xc7ddda);
+    const tint=theatre?(i%2?0x483342:0x503346):art?(i%2?0x7eafb2:0x90b8ba):(i%2?0xd7e5da:0xc7ddda);
     b(tint,(u+v)/2,(y+h)/2,-5.153,Math.hypot(v-u,h-y)+.035,.121,10.987,0,0,a);
     b(frame,u,y-.071,-5.12,.052,.131,10.684);
     for(const z of [-.42,-2.757,-5.148,-7.538,-9.899]){
       s.tube(frame,[u,y-.169,z],[v,h-.169,z],.067,.067,6);
       if(art&&z> -9.83&&i>0&&i<9){
         const l=[u,y-.127,z],r=[v,h-.127,z-2.369];
-        s.tube(0xc3ab7f,l,r,.021,.021,5);
-        s.tube(0xc3ab7f,[u,y-.127,r[2]],[v,h-.127,z],.021,.021,5);
+        s.tube(0xb67f50,l,r,.021,.021,5);
+        s.tube(0xb67f50,[u,y-.127,r[2]],[v,h-.127,z],.021,.021,5);
       }
     }
   }
@@ -162,26 +179,14 @@ function frosted(s,x,y,z,w,h,yaw,tint){
 }
 
 function backdrop(s,zone){
-  const {box:b,sign}=s,art=zone.id==='sculpture',theatre=zone.id==='shadow';
-  b(zone.wall,0,3.511,-10.452,galleryWidth,7.076,.172);
-  if(art){
-    // A continuous bronze reveal frames the turning strip from a distance.
-    for(const side of [-1,1]){
-      for(let i=0;i<7;i++){
-        const x=side*(3.369+i*.261);
-        b(i%2?0x9c6c47:0xb27d50,x,2.572,-10.249,.109,5.176,.243);
-      }
-      b(0xb17449,side*3.187,2.886,-10.195,.055,5.357,.087);
-      b(0xffedca,side*3.087,2.872,-10.198,.051,5.267,.113);
-    }
-    s.soft(0xf6e7cb,0,2.927,-10.347,6.029,5.321,.163,.57);
-    b(0xb17b47,0,.361,-10.234,6.018,.09,.063);
-    s.pool(0x382412,0,2.998,-10.257,2.883,2.464,true);
-    return;
-  }
+  const {box:b,sign}=s,theatre=zone.id==='shadow',height=zone.level===2?7.081:R;
+  const run=zone.centre<0&&museumRuns[zone.level];
+  if(run?.active)s.group(-zone.centre,0,0,0,()=>
+    galleryEntrance(s,run,zone.centre-half,zone.centre+half,height,zone.wall));
+  else b(zone.wall,0,height/2,westRear,galleryWidth,height+.019,.172);
   const outer=Math.sign(zone.centre);
-  b(zone.wall,0,3.521,.121,galleryWidth,7.076,.17);
-  b(zone.wall,outer*half,2.774,-5.166,.18,5.572,10.789);
+  b(zone.wall,0,height/2,.121,galleryWidth,height+.019,.17);
+  b(zone.wall,outer*half,2.609,-5.166,.18,5.235,10.789);
   for(const x of [-3.723,0,3.723]){
     frosted(s,x,2.663,-.142,2.786,2.817,Math.PI,theatre?0xcfa999:0xcee0d7);
     b(theatre?0x471b2d:iron,x,1.197,-.171,2.971,.113,.411);
@@ -195,14 +200,18 @@ function backdrop(s,zone){
     b(gold,0,4.053,-8.962,9.859,.06,.097);
     for(let i=-5;i<=5;i++)
       s.oval(i%2?0x762442:0x8b314c,i*.858,4.07,-9.056,.542,.314,.15);
-  }else{
+  }else if(zone.id==='industry'){
     // Exposed lintels, masonry end wall and sawtooth side lights.
-    b(0x97553b,0,2.228,-10.317,10.248,4.444,.073);
-    for(let i=0;i<10;i++){
-      const y=.426+i*.364;
-      b(0xc08461,0,y,-10.269,10.211,.033,.033);
-      for(let k=-4;k<=4;k++)
-        b(0xc08461,1.024*k+(i%2?.512:0),y+.178,-10.262,.024,.331,.027);
+    const gap=run.active?run.gate+.125:0;
+    for(const d of [-1,1]){
+      const span=5.124-gap,x=d*(gap+span/2);
+      b(0x97553b,x,2.228,-10.317,span,4.444,.073);
+      for(let i=0;i<10;i++){
+        const y=.426+i*.364;
+        b(0xc08461,x,y,-10.269,span,.033,.033);
+        for(let k=.38;k<span;k+=1.024)
+          b(0xc08461,d*(gap+k+(i%2?.512:0)),y+.178,-10.262,.024,.331,.027);
+      }
     }
     for(const x of [-4.669,-2.494,2.494,4.669]){
       b(iron,x,2.217,-10.107,.137,4.448,.232);
@@ -210,27 +219,56 @@ function backdrop(s,zone){
     }
     b(iron,0,4.421,-10.084,10.36,.184,.208);
     frosted(s,outer*5.042,2.666,-6.382,2.494,2.797,-outer*turn,0xc9d7c9);
-    sign('橋仔頭糖廠',0,3.449,-10.003,4.151,.895,0,'#194640');
-    sign('壓榨教具 · 非原機重建',0,2.723,-10.003,4.132,.512,0,'#eedbb5','#304137');
+    const board=run.active?-3.407:0;
+    sign('製糖工藝',board,3.449,-10.003,4.151,.895,0,'#194640');
+    sign('壓榨教具 · 非原機重建',board,2.723,-10.003,4.132,.512,0,'#eedbb5','#304137');
     for(const d of [-1,1]){
       b(iron,d*2.918,.156,-5.071,.089,.103,9.966);
       b(0xc78746,d*2.918,.222,-5.15,.056,.035,9.92);
     }
+  }else{
+    for(const d of [-1,1]){
+      for(let i=0;i<4;i++){
+        b(zone.accent,d*(3.426+.445*i),2.241,-10.24,.178,4.533,.213);
+      }
+    }
+    if(!run?.active)b(zone.accent,0,2.738,-10.251,6.312,3.997,.203);
+    // A visitor should not have to peer over a boiler or a mineral
+    // sample to read the label on the far wall. Suspend it over the case.
+    const z=zone.casework[0]+.802,y=zone.id==='rail'?4.046:3.808;
+    b(dark,0,y,z,3.624,.628,.088);
+    for(const d of [-1,1]){
+      const top=zone.level===2?6.521:4.817;
+      b(iron,d*1.47,(top+y)/2,z,.032,top-y,.032);
+      sign(zone.name,0,y,z+d*.051,3.491,.547,d>0?0:Math.PI,zone.ink);
+      if(run?.active){
+        // The central case hides the rear opening from the main route.
+        const u=3.925*d;
+        b(dark,u,2.994,z,2.349,.477,.079);
+        b(iron,u,(top+3)/2,z,.047,top-3,.038);
+        sign('↑ '+run.items[0].record.title,u,2.994,z+.046,2.27,.423,0,zone.ink);
+        sign('回主廳 ↑',u,2.994,z-.046,2.27,.423,Math.PI,zone.ink);
+      }
+    }
+    if(!run?.active)b(gold,0,3.232,-10.124,5.473,.051,.052);
   }
 }
-function shell(s,zone,door){
-  floor(s,zone);vault(s,zone);backdrop(s,zone);
-  if(!zone.centre)facade(s,door);
+function shell(s,zone){
+  floor(s,zone);
+  if(zone.level===2)vault(s,zone);
+  else flatCeiling(s,zone);
+  if(zone.centre)backdrop(s,zone);
+  else connection(s,zone.level);
   for(const d of [-1,1]){
     if(!zone.centre){
-      const other=exhibits.zones.find(t=>Math.sign(t.centre)===d);
+      const other=collections[zone.level].halls[1+d];
       passage(s,zone,other,d);
-      const t=Math.sign(d);
-      baffle(s,other,3.507*t,-8.984,-.357*t);
+      baffle(s,other,3.507*d,-8.984,-.357*d);
     }
     for(const z of columnStations(zone.centre||d))
       column(s,d*4.966,z,zone.centre?zone.accent:bone);
   }
+  if(zone.casework)displayCase(s,zone);
 }
 function baffle(s,zone,x,z,yaw){
   s.group(x,1.249,z,yaw,()=>{
@@ -243,28 +281,171 @@ function baffle(s,zone,x,z,yaw){
     s.sign(zone.name,0,2.633,.042,1.432,.414,0,zone.ink);
     s.tube(light,[-.416,2.084,.044],[.416,2.084,.044],.032);
     for(const y of [-1,1])s.tube(light,[.394*d,2.084,.044],[.158*d,2.084+.193*y,.044],.031);
-    s.sign('雕塑展廳',0,2.448,-.043,1.387,.419,Math.PI,'#6a4023');
+    s.sign(collections[zone.level].halls[1].name,0,2.448,-.043,1.387,.419,Math.PI,'#6a4023');
   });
+}
+
+function connection(s,n){
+  const {box:b,sign}=s,{theme,halls}=collections[n];
+  const {port}=rotunda,zone=halls[1],h=n===2?7.16:R;
+  const z=-10.452;
+  for(const d of [-1,1]){
+    b(zone.wall,d*(half+port)/2,h/2,z,half-port,h+.057,.226);
+    b(dark,d*port,1.819,z,.197,3.648,.492);
+    b(gold,d*(port-.061),1.843,z+.226,.052,3.652,.086);
+    for(let j=0;j<7;j++){
+      const x=d*(2.121+j*.427);
+      b(j%2?zone.accent:0xbb875c,x,2.246,z+.183,.163,4.5,.208);
+    }
+    const x=d*2.974;
+    b(zone.accent,x,2.112,z+.303,2.179,1.127,.122);
+    sign((d<0?'← ':'')+halls[1+d].name+(d>0?' →':''),x,2.136,z+.373,2.126,.577,0,halls[1+d].ink);
+    b(gold,d*1.216,.108,z, .047,.006,2.897);
+  }
+  b(zone.wall,0,(3.213+h)/2,z,port*2+.036,h-3.186,.256);
+  b(zone.accent,0,3.744,z,port*2+.442,1.149,.479);
+  b(light,0,3.186,z,port*2,.046,.523);
+  sign((n+1)+'F  '+theme,0,3.941,z+.244,3.617,.521,0,zone.ink);
+  sign(['螺旋坡道  ↑ 2F','1F ← 迴廊 → 3F','螺旋坡道  ↓ 2F'][n],0,3.443,z+.244,3.443,.45,0,'#253f46');
+  sign((n+1)+'F  '+theme,0,3.717,z-.259,3.465,.709,Math.PI,zone.ink);
+  if(!n)facade(s,doors.find(d=>d.id===museumFloor.id));
+  else{
+    b(zone.wall,0,h/2,.067,galleryWidth,h+.057,.205);
+    for(let j=-4;j<=4;j++){
+      b(zone.accent,j*1.152,2.465,-.086,.167,4.913,.199);
+      b(gold,j*1.152,1.117,-.191,.078,1.667,.036);
+    }
+    b(dark,0,2.236,-.193,5.57,1.836,.168);
+    sign((n+1)+'F   '+theme,0,2.536,-.284,4.928,.769,Math.PI,zone.ink);
+    sign('沿銅線繞到後方坡道',0,1.825,-.291,4.581,.525,Math.PI,'#3d3228');
+  }
+}
+
+function atrium(s){
+  const {face:f,box:b,tube,sign}=s,{centre:z,outer,inner,flat,port}=rotunda;
+  const tau=Math.PI*2,span=tau-2*flat,mouth=Math.asin(port/outer);
+  const point=(a,r,y)=>[r*Math.sin(a),y,z+r*Math.cos(a)];
+  const cap=3*R+.066,base=.094;
+  const rod=(t,a,b,r)=>tube(t,a,b,r,r,6);
+  // Include the exact ends of each level landing among the vertices.
+  // A pair of radial rails closes the two ends rather than a blind drop.
+  const level=(turn,a)=>base+turn*R+rampHeight(a);
+  const piece=(turn,a,c,post)=>{
+    const ya=level(turn,a),yc=level(turn,c),tint=turn?0xc78a58:0x8cbdb0;
+    const A=(r,h=0)=>point(a,r,ya+h),C=(r,h=0)=>point(c,r,yc+h);
+    const plate=(t,l,r,h)=>f(t,A(l,h),A(r,h),C(r,h),C(l,h));
+    plate(turn?0xe8c999:0xe8ddc3,inner,outer,0);
+    for(const r of [inner+.267,outer-.363])plate(tint,r,r+.099,.006);
+    f(0xc99661,A(inner,-.226),C(inner,-.226),C(outer,-.226),A(outer,-.226));
+    f(0x80563a,A(inner,-.226),A(inner),C(inner),C(inner,-.226));
+    for(const r of [inner+.077,outer-.076]){
+      if(r>5&&(a+c<2*mouth||a+c>2*(tau-mouth)))continue;
+      if(post)rod(dark,A(r),A(r,1.101),.046);
+      for(const h of [.144,.621,1.083])rod(h>1?gold:iron,A(r,h),C(r,h),h>1?.065:.035);
+    }
+  };
+  for(let t=0;t<2;t++){
+    const cuts=[0,mouth,flat];
+    for(let i=1;i<42;i++)cuts.push(flat+i*span/42);
+    cuts.push(tau-flat,tau-mouth,tau);
+    for(let i=0;i<cuts.length-1;i++)piece(t,cuts[i],cuts[i+1],i%2===0||i===1||i===cuts.length-2);
+  }
+  for(const d of [-1,1]){
+    const start=d<0;
+    if(start){
+      piece(-1,tau-flat,tau-mouth,true);piece(-1,tau-mouth,tau,true);
+    }else{
+      piece(2,0,mouth,true);piece(2,mouth,flat,true);
+    }
+    const y=start?base:2*R+base;
+    for(const h of [.16,.64,1.085])rod(h>1?gold:dark,point(d*flat,inner,y+h),point(d*flat,outer,y+h),.058);
+    for(let j=0;j<4;j++){
+      const r=inner+.079+j*(outer-inner-.158)/3;
+      rod(iron,point(d*flat,r,y),point(d*flat,r,y+1.089),.043);
+    }
+  }
+  // Two inlaid tracks mark the direction of travel on the actual slope.
+  for(let t=0;t<2;t++)for(let k=1;k<=9;k++){
+    const a=flat+k*span/10;
+    for(const d of [-1,1]){
+      const r=rotunda.radius-d*.512;
+      const at=(offset,dr)=>point(a+offset,r+dr,level(t,a+offset)+.016);
+      for(const side of [-1,1])rod(d>0?0x146b66:0x9a4d2f,at(d*.049,0),at(-d*.04,side*.226),.032);
+    }
+  }
+  // A radial lantern with an opaque lining keeps the sky separate
+  // from the street model, even when looking up from under a ramp.
+  const shell=outer+.026;
+  const count=48;
+  for(let k=0;k<count;k++){
+    const a=mouth+k*(tau-2*mouth)/count,c=mouth+(k+1)*(tau-2*mouth)/count;
+    f(k%2?0x758e88:0x849c8c,point(c,shell,-.05),point(a,shell,-.05),point(a,shell,cap),point(c,shell,cap));
+    if(k%2===0){
+      rod(bone,point(a,outer-.029,.032),point(a,outer-.029,cap),.089);
+      rod(gold,point(a,outer-.105,.132),point(a,outer-.105,cap),.031);
+    }
+    const a0=k*tau/count,a1=(k+1)*tau/count;
+    f(k%2?0xe8f2e6:0xc1e6e6,point(a0,outer+.071,cap),point(a0,1.092,cap+1.691),
+      point(a1,1.092,cap+1.691),point(a1,outer+.071,cap));
+    if(k%2===0)rod(iron,point(a0,outer,cap-.063),point(a0,1.092,cap+1.624),.061);
+  }
+  tube(light,[0,cap+1.611,z],[0,cap+1.713,z],1.155,1.155,32);
+  for(const r of [1.119,2.624,4.682,6.186])s.ring(dark,0,cap+1.641-(r-1.092)*.325,z,r,.066,turn);
+  tube(iron,[0,-.184,z],[0,.012,z],outer+.186,outer+.186,48);
+  // A suspended brass plumb bob provides a fixed vertical reference
+  // as the two turns rise past it.
+  rod(dark,[0,cap+1.686,z],[0,2.311,z],.025);
+  s.oval(gold,0,1.836,z,.638,.716,.638);
+  tube(0xa55437,[0,.573,z],[0,1.494,z],.021,.528,18);
+  for(const r of [.96,1.696,2.611,3.112])s.ring(gold,0,.028,z,r,.034,turn);
+  for(let i=0;i<24;i++)s.group(0,0,z,i*tau/24,()=>b(i%6?bone:gold,0,.031,2.271,.071,.023,i%6?.467:1.675));
+  for(let n=0;n<3;n++){
+    const y=base+n*R,h=collections[n];
+    b(bone,0,y-.128,-10.796,2*port,.253,.824);
+    for(const d of [-1,1])b(dark,d*port,y+1.554,-10.576,.127,3.136,.367);
+    // Double-sided signs on the central rail: visible from the gallery
+    // before the visitor chooses a direction. No lettering on the glass.
+    const msg=['2F  產業與交通 →','← 1F     3F →','← 2F  產業與交通'][n];
+    b(iron,0,y+1.356,z+inner+.017,2.813,.676,.137);
+    sign(msg,0,y+1.356,z+inner+.092,2.756,.513,0,'#134347');
+    for(const d of [-1,1])b(iron,d*1.222,y+.626,z+inner+.017,.074,1.259,.078);
+    for(const d of [-1,1]){
+      const a=d*1.12;
+      const elev=y+(d>0?rampHeight(a):rampHeight(tau+a)-R);
+      if(elev<0||elev>2*R)continue;
+      s.group(...point(a,outer-.193,elev+2.373),a+Math.PI,()=>{
+        b(h.halls[1].accent,0,0,0,3.207,1.28,.135);
+        sign((n+1)+'F  '+h.theme,0,.228,.076,3.081,.613,0,h.halls[1].ink);
+        sign(d>0?'展廳入口 →':'← 展廳入口',0,-.342,.076,2.856,.442,0,'#413734');
+      });
+    }
+  }
 }
 
 export async function create(shadow){
   const draw=await exhibits.renderer();
-  const door=doors.find(d=>d.id===museumFloor.id);
   const presenters=[];
   const [x,z]=museumFloor.position;
   return {
-    walks:[museumWalk()],
+    walks:[...museumRuns.flatMap(run=>run.tours(museumFloor)),museumWalk()],
     fixtureAt(p){
       const action=galleryDevice(p);
       return action?.[2]?action:null; // Two-state devices. Readers own their buttons.
     },
     *build(list){
-      for(const zone of exhibits.zones){
-        const s=studio(list);
-        s.group(x+zone.centre,0,z,0,()=>shell(s,zone,door));
+      yield* exhibitionMeshes(list,museumFloor,museumRuns);
+      for(const deck of collections){
+        const s=studio(list,0,0,0,48);
+        for(const zone of deck.halls){
+          s.group(x+zone.centre,zone.level*R,z,0,()=>shell(s,zone));
+          yield;
+        }
         s.finish();
-        yield;
       }
+      const ramp=studio(list,0,0,0,49);
+      ramp.group(x,0,z,0,()=>atrium(ramp));
+      ramp.finish();
+      yield;
       const s=studio(list);
       // Local dynamic parts are drawn once in their own coordinates.
       // Retain only the callbacks, never a second copy of their geometry.

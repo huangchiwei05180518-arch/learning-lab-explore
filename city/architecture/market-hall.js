@@ -1,6 +1,7 @@
 // The two existing stalls share a ventilated arcade. Beams span over the
 // original pavement diagram so none of its arrows need to be moved.
 import {marketSite} from './sites.js';
+import {marketScreens} from '../neighborhood-market.js?v=city-neighborhood-market-1';
 import {bazaarRoof} from './garden-forms.js';
 import {fixture} from './fixtures.js';
 import {floor,hangingLight,planter} from './finishes.js';
@@ -78,16 +79,35 @@ function roof(s){
   sign('服飾店   →',mid,2.545,front-.104,1.695,.351,Math.PI,'#22614c');
 }
 
+function courtGate(s){
+  const {box,sign,tube}=s;
+  const mid=marketSite.origin[0],z=marketSite.plot[2]+.008;
+  // Suspend a two-sided timber lintel under the last arch. Leave the
+  // ridge glazing, headroom and view of the market fork unobstructed.
+  for(const d of [-1,1]){
+    const x=mid+d*.712;
+    tube(iron,[x,2.699,z],[x,2.86,z],.022);
+    box(oak,mid+d*.884,2.522,z,.095,.456,.174);
+    box(brass,mid+d*.749,2.522,z,.12,.12,.156,0,0,Math.PI/4);
+  }
+  box(forest,mid,2.522,z,1.76,.392,.142);
+  for(const y of [2.316,2.728])box(bamboo,mid,y,z,1.94,.044,.18);
+  sign('小院  ↑',mid,2.522,z+.077,1.21,.327,0,'#20564b');
+  // The floating street name sits just above this face from the court.
+  sign('回市場  ↑',mid,2.481,z-.077,1.136,.28,Math.PI,'#20564b');
+}
+
 export function marketHall(s){
   const {box,group,tube,sign}=s;
   floor(s,'bazaar',[11.421,14.326,32.746,37.467],.013,'#d2c1a1','#b09371',
     [[11.705,33.926,.762,1.462],[14.013,33.914,.782,1.369],[11.685,36.209,.662,1.083],
       [14.159,36.419,.637,1.029]],.496);
   roof(s);
-  for(const a of [-1,1]){
-    const x=a<0?11.413:14.328;
-    group(x,.013,35.004,-a*half,()=>{
-      box(0x3d654e,0,.509,0,4.73,1.018,.073);
+  courtGate(s);
+  for(const [l,r,n,f] of marketScreens){
+    const x=(l+r)/2;
+    group(x,.013,(n+f)/2,x<marketSite.origin[0]?half:-half,()=>{
+      box(0x3d654e,0,.509,0,f-n,1.018,r-l);
       box(vine,0,.116,.043,4.739,.191,.046);
       box(bamboo,0,1.02,.031,4.689,.078,.078);
       for(let i=0;i<22;i++){
@@ -112,7 +132,11 @@ export function marketHall(s){
       for(let j=0;j<4;j++)box(oak,u,.126+j*.111,.171,.381,.093,.031);
       planter(s,u,.468,0,.693);
     }
-    sign('小院  →',0,1.688,-.097,1.014,.286,0,'#305b43');
+    // Seen facing east, the court is to the left, towards decreasing z.
+    for(const x of [-.354,.354])box(oak,x,1.044,0,.043,1.124,.058);
+    box(forest,0,1.688,.033,.882,.279,.096);
+    box(brass,0,1.549,.033,.931,.031,.117);
+    sign('←  小院',0,1.688,.087,.774,.216,0,'#20564b');
   });
 }
 

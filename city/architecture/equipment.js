@@ -5,7 +5,7 @@ import {doorAt,rollDoors,units,doorwayOccupied} from './fire-plan.js';
 // Equipment state lives only in this visit. Nothing here writes to the shared
 // catalogue, experiment sessions, learning progress or the URL.
 import {inLift,inTheatre,inBooth,contains} from './mall-plan.js';
-import {cinemaStair} from '../mall-stairs.js';
+import {cinemaStair,belt,ridingBelt,mallWalkElevation} from '../mall-stairs.js';
 const {level}=cinemaStair;
 
 export function fixtureAt(place){
@@ -13,6 +13,10 @@ export function fixtureAt(place){
   if(inLift(x,z))return ['lift',y>0?'搭電梯下樓':'搭電梯上樓'];
   if(inBooth(x,z,y))return ['projector','打開放映機','關閉放映機'];
   if(inTheatre(x,z,y))return ['music','試聽配樂','停止配樂'];
+  if(y===level){
+    if(till.reach('ticket',x,z))return ['ticket','印電影票','取走票券'];
+    if(till.reach('corn',x,z))return ['corn','裝爆米花','取走爆米花'];
+  }
   if(y!==0)return null;
   const visitor=fire.locate(place),{x:u,z:v}=visitor;
   // The driver's seat and reception share this aisle, facing opposite ways.
@@ -25,8 +29,6 @@ export function fixtureAt(place){
     return ['shutter',open?'關車庫門':'開車庫門',gate.id];
   }
   if(bookDesk.reach('book',x,z))return ['book','掃描書籍','換下一本'];
-  if(till.reach('ticket',x,z))return ['ticket','印電影票','取走票券'];
-  if(till.reach('corn',x,z))return ['corn','裝爆米花','取走爆米花'];
   if(cafe.reach('brew',x,z))return ['brew','沖咖啡','取走咖啡'];
   if(sewingBench.reach('stitch',x,z))return ['stitch','車縫布料','換一塊布'];
   if(contains(x,z,[6.487,9.721,37.381,42.168]))return ['marketWalk','沿街去市場'];
@@ -51,6 +53,26 @@ export function createEquipment(place,button,refresh,local){
     }
   }
   let ride=null,sound=null,fixture=null,shutter=null;
+  // Request frames only while a rider is actually on the belt. Automatic
+  // guides take the parallel fixed stair, so never run both movers at once.
+  let beltDir=0,beltPhase=0;
+  function senseBelt(enabled){
+    if(!enabled||place.room||!mall.within(place.x,place.z)){beltDir=0;return;}
+    const [x,z]=mall.local(place.x,place.z);
+    if(!ridingBelt(x,z)){beltDir=0;return;}
+    if(!beltDir)beltDir=place.elevation<level/2?1:-1;
+  }
+  function carry(dt){
+    const [x,z]=mall.local(place.x,place.z);
+    // Bound the last step too, so even a delayed frame cannot skip a riser.
+    const dz=Math.min(dt*belt.speed,belt.tread*.89)*beltDir;
+    const y=mallWalkElevation(x,z,place.elevation,x,z+dz);
+    if(y===null||!ridingBelt(x,z)){beltDir=0;return;}
+    [place.x,place.z]=mall.world(x,z+dz);
+    place.elevation=y;
+    beltPhase=(1+beltPhase+dz/belt.tread)%1;
+    if(!ridingBelt(x,z+dz))beltDir=0;
+  }
 
   function quiet(){
     if(sound){sound.close().catch(()=>{});sound=null;}
@@ -72,6 +94,7 @@ export function createEquipment(place,button,refresh,local){
     values.set('music',true);
   }
   function sync(enabled,moving=false){
+    senseBelt(enabled&&!moving&&!ride);
     fixture=enabled&&!ride&&!moving&&!shutter?(local?.(place,values,slides)||(!place.room&&fixtureAt(place))):null;
     if(!enabled||!inTheatre(...mall.local(place.x,place.z),place.elevation)||!values.get('projector'))quiet();
     if(fixture?.[0]==='music'&&(!values.get('projector')||!(globalThis.AudioContext||globalThis.webkitAudioContext)))fixture=null;
@@ -113,6 +136,7 @@ export function createEquipment(place,button,refresh,local){
     sync(true);refresh();
   }
   function update(dt){
+    if(beltDir)carry(dt);
     for(const [key,item] of slides){
       const t=Math.min(1,(item.elapsed+=dt)/item.duration);
       item.at=item.from+(item.to-item.from)*t*t*(3-2*t);
@@ -144,6 +168,9 @@ export function createEquipment(place,button,refresh,local){
         const i=Math.min(path.length-2,Math.floor(t)),a=path[i],b=path[i+1],p=t-i;
         part.position.set(a[0]+p*(b[0]-a[0]),a[1]+p*(b[1]-a[1]),a[2]+p*(b[2]-a[2]));
       }
+      if(motion==='escalator'){
+        part.position.set(0,(beltPhase-1)*belt.riser,(beltPhase-1)*belt.tread);
+      }
       if(motion==='cab')part.position.y=Math.max(0,Math.min(level,place.elevation));
       if(motion==='shutter'){
         // Roll the lower edge into the header instead of sending a slab through the roof.
@@ -164,6 +191,6 @@ export function createEquipment(place,button,refresh,local){
     active(key){return !!values.get(key);},
     register(mesh){if(mesh.userData.channel||mesh.userData.motion)parts.add(mesh);},
     unregister(mesh){parts.delete(mesh);},
-    get moving(){return !!ride||!!shutter||slides.size>0;},get riding(){return !!ride;},get departure(){return ride?.from;}
+    get moving(){return !!beltDir||!!ride||!!shutter||slides.size>0;},get riding(){return !!ride;},get departure(){return ride?.from;}
   };
 }

@@ -27,6 +27,10 @@ WATCH="""async()=>{
       const p=new Vector3(u,2.525+j*.2435,v).project(eye);
       corners.push([x+(p.x+1)*w/2,y+(1-p.y)*h/2]);
     }
+    // Top of the red fold and the blue glazing rib, measured independently
+    // of the mobile title and its reserved area on the small map.
+    const [cx,cz]=line.world(...s.point(s.top-(s.axis?.207:.251)));
+    const crown=(1-new Vector3(cx,s.axis?3.421:3.407,cz).project(eye).y)*h/2;
     const a=corners.map(i=>i[0]),b=corners.map(i=>i[1]);
     const sign=[Math.min(...a),Math.min(...b),Math.max(...a),Math.max(...b)];
     const overlays=[...document.querySelectorAll('#viewer button,.sky-tag')].filter(el=>
@@ -35,7 +39,7 @@ WATCH="""async()=>{
     const name=e=>e.dataset.id||e.id||e.innerText;
     const covered=overlays.filter(e=>hits(sign,box(e))).map(name);
     const blocked=overlays.filter(e=>e!==map&&hits(where,box(e))).map(name);
-    return {sign,map:where,covered,blocked,station:map.dataset.id,
+    return {sign,crown,map:where,covered,blocked,station:map.dataset.id,
       centre:map.contains(document.elementFromPoint((where[0]+where[2])/2,(where[1]+where[3])/2)),
       tags:overlays.filter(e=>e.classList.contains('sky-tag')).map(name)};
   };
@@ -55,6 +59,7 @@ def check(v):
         print(v.w,tag,*(list(map(round,state[k])) for k in ('sign','map')),state['covered'],flush=True)
         assert state['station']==place and state['centre'] and not state['covered'] and not state['blocked'],state
         assert state['map'][3]-state['map'][1]>=44
+        assert state['crown']>=8,state
         assert state['sign'][0]>0 and state['sign'][2]<v.w and state['sign'][1]>0
         return state['map']
 

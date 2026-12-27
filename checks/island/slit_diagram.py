@@ -45,7 +45,12 @@ def verify(browser,site,out,width,entry,fault):
             elif entry=='plaza':
                 p.goto(site,wait_until='domcontentloaded')
                 press(p.locator('#markers [data-go="physics"]'))
-                press(p.get_by_role('button',name='操作雙縫實驗',exact=True))
+                # The HUD adds the input hint 互動 or E as generated content.
+                trigger=p.get_by_role('button',name='操作雙縫實驗')
+                trigger.wait_for(state='visible')
+                assert trigger.inner_text().strip()=='操作雙縫實驗'
+                result['accessible']=trigger.aria_snapshot()
+                press(trigger)
             else:
                 p.goto(site+'?exhibit=double-slit&view=experiment#city-lab',wait_until='domcontentloaded')
             fire=root.locator('#lab-fire')
@@ -71,7 +76,15 @@ def verify(browser,site,out,width,entry,fault):
             press(alert.get_by_role('button',name='重新載入圖解'))
         board=root.frame_locator('.city-diagram-frame')
         board.locator('main#diagram .slits-board').wait_for()
-        assert not board.locator('#slits-reading').count()
+        # Keep pre-diagram fragment URLs from ccab2fb. Only an empty
+        # inert target may have this name. No duplicate reader or entry.
+        anchor=board.locator('#slits-reading')
+        assert anchor.count()==1
+        assert anchor.evaluate("""n=>n.matches('span[aria-hidden=true]')&&
+          !n.childNodes.length&&n.tabIndex<0&&getComputedStyle(n).pointerEvents==='none'""")
+        assert not board.locator('a[href="#slits-reading"],[aria-controls="slits-reading"]').count()
+        assert '原始教材' not in board.locator('body').inner_text()
+        result['legacyAnchor']='inert'
         result['href']=root.locator('.city-diagram-frame').get_attribute('src')
         save('reading')
         press(board.locator('.ql-article-cover img').first if mobile else board.locator('.ql-article-cover a').first)

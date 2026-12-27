@@ -9,18 +9,18 @@ import {atCampus,schoolEquipment,libraryEquipment} from './architecture/learning
 import {createEquipment} from './architecture/equipment.js';
 import {createIslandLine,railLanding} from './station-line.js';
 import {devices as portEquipment} from './architecture/port-plan.js';
-import {labKeys,labZone,labDevice,labLens,tallies} from './architecture/quantum-layout.js';
+import {labKeys,labZone,labDevice,labLens,tallies,labEyeHeight,nearLabSteps,labTread} from './architecture/quantum-layout.js';
 import {artZone,artWork,artLens} from './architecture/art-layout.js';
 import {model as shadowModel,measure as readShadow} from './shadow/model.mjs';
 import {galleryAt,galleryDevice,galleryLens} from './architecture/museum-layout.js';
-import {createVisit,indoorFloor,toShuttle,interchange} from './architecture/visits.js';
+import {createVisit,indoorFloor,toShuttle,interchange,guideSpeed} from './architecture/visits.js';
 import {lawn} from './ground-finish.js';
 import {biaStation} from './body-composition-data.mjs';
 import {shotFor,positionInFlight} from '../packages/sports-hall/v2/activity.mjs';
 import {chargePower,shootingWindow} from '../packages/sports-hall/v2/shot-controls.mjs';
 import {stationIndoorAt,stationZoneAt,stationFlightArea} from './island-station.js';
-import {hospitalInteriorAt} from './hospital-lobby.js?v=city-hospital-lobby-1';
-import {campIndoorAt} from './camp-exhibition.js?v=city-camp-indoors-1';
+import {hospitalAreaAt,hospitalInteriorAt} from './hospital-lobby.js?v=city-hospital-lobby-1';
+import {campIndoorAt,campRoof,campRooms,campEntry} from './camp-exhibition.js?v=city-camp-indoors-1';
 import {civicRoomAt,civicInteriorLabel} from './civic-rooms.js?v=island-streets-1';
 import {waferStationAt,waferStationById} from './architecture/wafer-plan.js';
 import {museumShadowEntry,museumShadowStage} from './museum-shadow.js?v=city-museum-shadow-1';
@@ -41,13 +41,13 @@ import {pierHeight,pierIn,pierStage} from './passenger-pier.js?v=city-passenger-
 import {aviationCheckpoint} from './aviation-walk.js?v=city-aviation-walk-2';
 import {platforms,subwayY,metroLevel,stairAt,gateBoard} from './architecture/metro-plan.js';
 import {createMetro,metroFloor,metroStations} from './metro.js';
-import {cinemaVerticalZone,validMallElevation,stairEyeLevel} from './mall-stairs.js';
+import {cinemaVerticalZone,validMallElevation,stairEyeLevel,atStair,belt} from './mall-stairs.js';
 import {mallRoomAt} from './mall-layout.js';
 import * as T from '../vendor/three.module.js';
 import {sportsPlan} from './architecture/arena-zones.js';
-import {sportsAdvance,sportsFoot,sportsZone,sportsAction,sportsWater,sportsFrom,worldSports,sportsFlightArea,sportsGroundAt,sportsSkyFloor,CITY_SPORTS_SCALE} from './sports-integration.mjs?v=city-bia-visible-4';
+import {stand,onStandSteps,sportsAdvance,sportsFoot,sportsZone,sportsAction,sportsWater,sportsFrom,worldSports,sportsFlightArea,sportsGroundAt,sportsSkyFloor,CITY_SPORTS_SCALE} from './sports-integration.mjs?v=city-bia-visible-4';
 import {batchMeshes, batchedCampus, overview} from './world.js?v=island-streets-1';
-import {canWalk,halls,hallAt,plazaStart,sportsDoor,doors,enterRoom,outsideDoor,roomWalkable,roomStep,facingDoor} from './places.js?v=island-streets-1';
+import {canWalk,halls,hallAt,plazaStart,sportsDoor,doors,enterRoom,outsideDoor,roomWalkable,roomAdvance,roomStep,pavilionRoof,facingDoor} from './places.js?v=island-streets-1';
 import {districts, districtAt, districtById, observationPosition} from './districts.js?v=island-streets-1';
 import {districtMeshes, trailMeshes, streetMeshes, metroMeshes, shuttleMeshes} from './district-world.js?v=island-streets-1';
 import {canFlyAt,eyeHeight,oceanDepth,oceanStage,walkingHeight} from './terrain.js?v=city-seabed-2';
@@ -74,7 +74,8 @@ const wideViews=[
   [farm,farm.entrances.garden,1.12,2.09],[farm,farm.views.rows,.659,1.47],
   [civic,civic.entrances['police-station'],.64,2.55],
   [mall,mall.entrances['shopping-centre'],1,3.15],[mall,mall.views.atrium,.591,2.416],
-  [mall,mall.views.atriumReturn,.48,1.575],
+  [mall,mall.views.atriumReturn,.48,1.575],[mall,[-4.104,31.35],.685,1.997],
+  [mall,[(belt.left+belt.right)/2,36.78],.36,1.18],
   [airfield,airfield.entrances['aviation-terminal'],1.101,2.892],[airfield,airfield.views.window,.348,1.487],
   [harbour,harbour.entrances['passenger-pier'],2.684,4.46],
   [harbour,[harbour.views.shelter,dockZ],.693,2.595],
@@ -123,18 +124,30 @@ const metroGates=metroLine.stairs.map(s=>{
   // Fit the board in five sixths of the horizontal frame at the landing.
   return {x,z,yaw,span:.6*width/(s.run-face)};
 });
-function doorwayLens(place,aspect,base){
+function doorwayLens(place,aspect,base,height){
   if(place.flying||place.elevation)return base;
   for(const gate of metroGates){
     const dx=place.x-gate.x,dz=place.z-gate.z;
     if(Math.abs(dx)>2||Math.abs(dz)>2)continue;
     const weight=(1-T.MathUtils.smoothstep(Math.hypot(dx,dz),.28,1.68))*
       T.MathUtils.smoothstep(Math.cos(place.yaw-gate.yaw),.58,.98);
-    // The top strip of controls also needs vertical space in fullscreen.
-    const wide=T.MathUtils.clamp(2*Math.atan(gate.span/aspect)*180/Math.PI,80,124);
+    // Frame the crown of the curved glass and the folded red lintel on
+    // desktop. The sign width still sets the lens in portrait views.
+    const wide=T.MathUtils.clamp(2*Math.atan(gate.span/aspect)*180/Math.PI,86,124);
     return T.MathUtils.lerp(base,Math.max(base,wide),weight);
   }
   if(aspect>=1.6)return base;
+  // Keep the whole courtyard sign and both hangar names inside portrait
+  // widths. Ease back to the standard lens before crossing either threshold.
+  if(place.z>56&&place.z<68.6&&Math.abs(place.x-1)<9.3){
+    const entrance=place.z<62?campEntry:campRooms.find(r=>Math.abs(r.x-place.x)<2)?.entrance;
+    if(entrance){
+      const d=Math.hypot(place.x-entrance[0],place.z-entrance[1]);
+      const weight=(1-T.MathUtils.smoothstep(d,.16,1.482))*T.MathUtils.smoothstep(-Math.cos(place.yaw),.75,.98);
+      const wide=Math.min(118,2*Math.atan(.736/aspect)*180/Math.PI);
+      return T.MathUtils.lerp(base,Math.max(base,wide),weight);
+    }
+  }
   // At the terminal, frame the aircraft nose and the entrance together
   // even in portrait fullscreen. Fade before the first turn or a free look.
   if(airfield.within(place.x,place.z,airfield.approach)){
@@ -167,7 +180,11 @@ function doorwayLens(place,aspect,base){
       T.MathUtils.smoothstep(z,.24,landing-.58)*
       (1-T.MathUtils.smoothstep(z,landing+.19,landing+2.4))*
       T.MathUtils.smoothstep(Math.cos(yaw),.61,.98);
-    const wide=Math.min(117,2*Math.atan(.592/aspect)*180/Math.PI);
+    // On a short portrait screen the last character of 物理實驗樓
+    // would sit behind the plaza control. Ease out only on approach.
+    const short=1-T.MathUtils.smoothstep(height,570,730);
+    const span=site.id==='physics'?.592+.109*short:.592;
+    const wide=Math.min(117,2*Math.atan(span/aspect)*180/Math.PI);
     return T.MathUtils.lerp(base,Math.max(base,wide),weight);
   }
   return base;
@@ -353,7 +370,7 @@ export async function startWalk(canvas, onChange, onLost, {stage,cards=new Map()
   const isWalkable=canWalk;
 
   function indoorAdvance(x,z,elevation,tx,tz){
-    if(place.room)return roomWalkable(place.room,tx,tz)?0:null;
+    if(place.room)return roomAdvance(place.room,x,z,elevation,tx,tz);
     if(shuttle.blocks(tx,tz)||courtCrosses(x,z,tx,tz)||skateBlocked(tx,tz)||rackBlocked(tx,tz)||vergeBlocked(tx,tz))return null;
     const sports=sportsAdvance(x,z,elevation,tx,tz);
     if(sports!==undefined)return sports;
@@ -495,7 +512,7 @@ export async function startWalk(canvas, onChange, onLost, {stage,cards=new Map()
     if(key==='toShuttle'){
       visit.start(toShuttle);refresh();
     }else if(key==='marketWalk'){
-      visit.start({via:[mall.world(8,38.355),marketSite.world(11.881,38.382)],
+      visit.start({id:'marketWalk',via:[mall.world(8,38.355),marketSite.world(11.881,38.382)],
         stops:[['沿街去市場',...marketSite.pose(marketSite.entrances.market)]]});
       refresh();
     }else{
@@ -566,7 +583,7 @@ export async function startWalk(canvas, onChange, onLost, {stage,cards=new Map()
     ).intersectsBox(frame.bounds);
   }
   function enclosure(){
-    if(place.room&&!labView&&seesOpening(frames.get(place.room).room))return '';
+    if(place.room&&!place.elevation&&!labView&&seesOpening(frames.get(place.room).room))return '';
     if(place.room)return place.room;
     if(metro.busy())return 'metro';
     if(place.mode!=='walk'||place.flying||labView||inTransit())return '';
@@ -576,6 +593,9 @@ export async function startWalk(canvas, onChange, onLost, {stage,cards=new Map()
     if(!wing||wing==='fire'&&elevation>0)return '';
     frustum.setFromProjectionMatrix(projection.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse));
     return openings[wing].some(o=>frustum.intersectsBox(o))?'':wing;
+  }
+  function districtDistance(d){
+    return d.distanceFrom?.(place.x,place.z)??Math.hypot(d.x-place.x,d.z-place.z);
   }
   function updateDistricts(){
     if(glide?.retain)return;
@@ -591,28 +611,41 @@ export async function startWalk(canvas, onChange, onLost, {stage,cards=new Map()
     const revision=blocks.update(place,inside,camera,metro.busy()?metroLine.id:shuttle.aboard()?busLine.id:islandLine.busy()?stationSite.id:'',inspection,!!streetMap,glide?.center);
     const nearby=inside?[]:districts.filter(district=>!streamedPlaces.has(district.id)&&(overviewMode
       ?Math.hypot(district.x,district.z)<37
-      :Math.hypot(district.x-place.x,district.z-place.z)<(place.flying?52:30)));
-    const key=district=>district.id+'/'+(waterStates.get(district.id)||'low');
+      :districtDistance(district)<(place.flying?52:30)));
+    // Full displays are needed at either gate and throughout both rooms.
+    // A two-metre margin prevents rebuilding on each step at the boundary.
+    const distant=d=>d.id==='camp-visitor'&&districtDistance(d)>
+      (districtGroups.has('camp-visitor/low')?13.5:11.5);
+    const key=district=>district.id+'/'+(distant(district)?'far':waterStates.get(district.id)||'low');
     const signature=inside+'|'+revision+'|'+nearby.map(key).join(',');
-    if(signature===districtSignature)return;
+    const unchanged=signature===districtSignature;
+    if(unchanged&&districtGroups.size===nearby.length)return;
     districtSignature=signature;
-    const visible=new Set(nearby.map(key));
+    // Crossing the outer edge of the buffer need not change the visible
+    // list. Evict hidden groups there too, without rebuilding the renderer.
+    const visible=unchanged?null:new Set(nearby.map(key));
+    const owned=districtGroups.size;
     for(const [id,models] of districtGroups){
-      models.visible=visible.has(id);
+      if(visible)models.visible=visible.has(id);
       if(models.visible)continue;
       const district=districtById.get(id.split('/')[0]);
       // Turning towards an interior wall is not leaving the street. Keep a
       // short margin around the visibility cut to avoid allocation thrashing.
       const keep=!place.room&&place.mode==='walk'&&key(district)===id&&
-        Math.hypot(district.x-place.x,district.z-place.z)<(place.flying?56:34);
+        districtDistance(district)<(place.flying?56:34);
       if(!keep){
         disposeBlock(models,equipment);
         districtGroups.delete(id);
       }
     }
+    if(unchanged){
+      if(districtGroups.size!==owned)measure('scene','');
+      return;
+    }
     for(const district of nearby){
       if(districtGroups.has(key(district)))continue;
-      const parts=districtMeshes(district,cards,waterStates.get(district.id));
+      const source=distant(district)?{...district,distant:true}:district;
+      const parts=districtMeshes(source,cards,waterStates.get(district.id));
       if(district.id==='camp-visitor')addWaymarks(parts,district.id);
       const models=batchMeshes(parts,32);
       districtGroups.set(key(district),models);
@@ -652,14 +685,15 @@ export async function startWalk(canvas, onChange, onLost, {stage,cards=new Map()
       if(!place.room&&guide&&(glide||!guide.hidden||fireCrossing(place)||blocks.status(place))){
         camera.fov=streetLens(place,camera.aspect,camera.fov);
       }
-      if(!place.room)camera.fov=doorwayLens(place,camera.aspect,camera.fov);
+      if(!place.room)camera.fov=doorwayLens(place,camera.aspect,camera.fov,viewHeight);
       if(viewer.classList.contains('city-demo'))camera.fov=Math.max(camera.fov,81);
       if(!place.room)camera.fov=activityLens(place,camera.aspect,camera.fov);
       camera.rotation.order='YXZ';
       const below=metroLevel(place.x,place.z,place.elevation);
       const floor=place.elevation>0&&mall.within(place.x,place.z)?
         stairEyeLevel(...mall.local(place.x,place.z),place.elevation):place.elevation;
-      const ground=place.room?.094:metro.busy()?subwayY+metroFloor:islandLine.busy()?.132:
+      const indoorHeight=place.room==='physics'?labEyeHeight(place):place.elevation;
+      const ground=place.room?.094+indoorHeight:metro.busy()?subwayY+metroFloor:islandLine.busy()?.132:
         below?place.elevation:walkingHeight(place.x,place.z)+floor;
       const liftBase=T.MathUtils.lerp(ground,Math.max(0,ground),Math.min(1,visualLift/5));
       camera.position.set(place.x,liftBase+eyeHeight+visualLift,place.z);
@@ -689,9 +723,9 @@ export async function startWalk(canvas, onChange, onLost, {stage,cards=new Map()
   }
   function state(status){
     const hall=place.flying?'plaza':hallAt(place.x,place.z,place.room);
-    const near=place.mode==='walk' && hall!=='plaza' && hall!=='sports' && Math.hypot(place.x-halls[hall].station[0],place.z-halls[hall].station[1])<4.85;
+    const near=place.mode==='walk' && !place.elevation && hall!=='plaza' && hall!=='sports' && Math.hypot(place.x-halls[hall].station[0],place.z-halls[hall].station[1])<4.85;
     if(place.room){
-      const gallery=hall==='museum'&&galleryAt(place.x,place.z);
+      const gallery=hall==='museum'&&galleryAt(place.x,place.z,place.elevation);
       const art=hall==='art-gallery',physics=hall==='physics';
       const work=physics?labDevice(place)?.[0]:art?artWork(place)?.[0]:gallery&&galleryDevice(place)?.[0];
       const reader=physics?(work==='labBench'||status==='failed'):art?(work==='city-museum-shadow'||status==='failed'):near&&(!gallery||work==='city-museum-ribbon');
@@ -707,12 +741,12 @@ export async function startWalk(canvas, onChange, onLost, {stage,cards=new Map()
         :work==='artRulers'&&equipment.active(work)?'同一隻鳥偶，哪個影子高 '+readShadow(shadowModel.positions[0]).shadowHeight+' 格？':'';
       const shadow=work==='city-museum-shadow'?'theatre':museumShadowStage(place.x,place.z);
       return {hall,mode:place.mode,inRoom:place.room,near:reader?hall:null,
-        insideFront:!!gallery&&place.z> -1.4&&Math.cos(place.yaw)>.7,
+        galleryId:gallery?.id,galleryHint:gallery?.hint,insideFront:!!gallery&&!place.elevation&&place.z> -1.4&&Math.cos(place.yaw)>.7,
         artFeedback,labFeedback,labWall:!!lab&&work==='labCopy',
-        roomArea:physics?labZone(place).name:art?artZone(place).name:gallery?.name,museumShadow:gallery&&!near?shadow:'',
+        roomArea:physics?labZone(place).name:art?artZone(place).name:gallery?.title,museumShadow:gallery&&!place.elevation&&!near?shadow:'',
         guiding:visit.moving,path:visit.progress,arrival:visit.feedback(),
         pressing:work==='qiaotou-sugar-press'&&!status?(equipment.active(work)?'pressed':'ready'):'',
-        arriving:status==='loading',roomUnavailable:status==='failed',elevation:0,
+        arriving:status==='loading',roomUnavailable:status==='failed',elevation:place.elevation,
         canTakeOff:false,busStop:-1,gridBench:-1};
     }
     const district=place.mode==='walk'&&!visit.connection&&!shuttle.aboard()&&districtAt(place.x,place.z,place.elevation);
@@ -724,6 +758,7 @@ export async function startWalk(canvas, onChange, onLost, {stage,cards=new Map()
     const museumShadow=place.mode==='walk'&&!place.flying&&!near&&!rail?.aboard&&!ride?.aboard&&facingDoor(place)==='museum'
       ?museumShadowStage(place.x,place.z):'';
     const onFoot=place.mode==='walk'&&!place.flying;
+    const clinicArea=onFoot&&district?.id==='hospital'?hospitalAreaAt(place.x,place.z):'';
     const [mx,mz]=mall.local(place.x,place.z);
     const connecting=onFoot&&!inTransit()&&!visit.moving&&!status;
     const portWalk=connecting&&interchange(place,'port',blocks.walkAt(place));
@@ -750,7 +785,7 @@ export async function startWalk(canvas, onChange, onLost, {stage,cards=new Map()
       liftStop:onFoot&&inLift(mx,mz),
       indoors:place.mode==='walk'&&!place.flying?(cinemaVerticalZone(mx,mz,place.elevation)||mallRoomAt(place.x,place.z)):null,
       elevation:place.elevation,
-      indoorArea:onFoot?blocks.interiorAt(place)?.area?.(place):'',
+      indoorArea:clinicArea||(onFoot?blocks.interiorAt(place)?.area?.(place):''),
       stationZone:onFoot&&!inTransit()?stationZoneAt(place.x,place.z):'',
       flying:place.flying,canTakeOff:canTakeOff(),ocean:onFoot&&!pierIn(place.x,place.z)?oceanStage(place.x,place.z):''};
   }
@@ -763,7 +798,7 @@ export async function startWalk(canvas, onChange, onLost, {stage,cards=new Map()
       // Mask a direct arrival, never a continuous crossing.
       loading.classList.toggle('landing',pending&&!glide&&!room&&!!(landing||place.room)&&!visit.moving);
       if(canvas.getAttribute('aria-busy')!==String(pending))canvas.setAttribute('aria-busy',String(pending));
-      const target=pending?(room?room.name:place.room==='physics'?labZone(place).name:place.room==='art-gallery'?artZone(place).name:place.room==='museum'?galleryAt(place.x,place.z)?.name:place.room?halls[place.room].room:landing==='sports'?'體育館':
+      const target=pending?(room?room.name:place.room==='physics'?labZone(place).name:place.room==='art-gallery'?artZone(place).name:place.room==='museum'?galleryAt(place.x,place.z,place.elevation)?.name:place.room?halls[place.room].room:landing==='sports'?'體育館':
         districtById.get(landing)?.name||districtAt(place.x,place.z,place.elevation)?.name):'';
       const copy=status==='failed'
         ?(room?'室內設備未載入，可回到門口、閱讀或重試。':place.room?'3D 未載入，可先看圖文或重試。':'設施載入失敗，可重試或繼續探索')
@@ -797,7 +832,7 @@ export async function startWalk(canvas, onChange, onLost, {stage,cards=new Map()
   let resizePending=true,viewWidth,viewHeight;
   const skyTags=createSkyTags(viewer,refresh);
   const inSight=owner=>owner==='plaza'?campus.visible:owner==='camp-visitor'?
-    districtGroups.get('camp-visitor/low')?.visible:blocks.showing(owner);
+    (districtGroups.get('camp-visitor/low')?.visible||districtGroups.get('camp-visitor/far')?.visible):blocks.showing(owner);
   function streetside({x,z}){
     if(place.mode!=='walk'||place.room||labView||inspection||inTransit()||fixedExperiment)return false;
     if(place.flying)return true;
@@ -871,18 +906,25 @@ export async function startWalk(canvas, onChange, onLost, {stage,cards=new Map()
     // matrix. Cap magnification even in a very narrow portrait view.
     const {center:centre,radius}=ink.geometry.boundingSphere;
     const depth=-inlayCorner.copy(centre).applyMatrix4(camera.matrixWorldInverse).z;
-    const k=T.MathUtils.clamp(depth/(camera.projectionMatrix.elements[0]*radius*1.27),.24,1);
+    // On a 320 × 568 viewport the first unobstructed line is between
+    // the exit controls. Fit the insert to that gap while facing the door.
+    const compact=place.room?1-T.MathUtils.smoothstep(viewHeight,570,746):0;
+    const gap=T.MathUtils.clamp(1-196/viewWidth,.35,1/1.27);
+    const span=T.MathUtils.lerp(1/1.27,gap,compact);
+    const k=T.MathUtils.clamp(depth*span/(camera.projectionMatrix.elements[0]*radius),.20,1);
     ink.scale.setScalar(k);
     ink.position.copy(centre).multiplyScalar(1-k);
-    // The header occupies only the corners on desktop. In portrait those
-    // two banks meet, so keep the whole upper strip clear on narrow screens.
+    // Outside the centre gap, fade the whole insert before either edge
+    // touches a button. Keep the first row reserved, even in the gap.
     const header=2*Math.min(.28,108/viewHeight);
     let space=1;
     for(let i=0;i<corners.count;i++){
       const p=inlayCorner.fromBufferAttribute(corners,i).lerp(centre,1-k).project(camera);
       if(p.z>=1||p.z<=-1){space=0;break;}
       const side=1-Math.abs(p.x);
-      const top=1-header*(1-T.MathUtils.smoothstep(side*viewWidth*.5,185,226));
+      const margin=side*viewWidth*.5;
+      const between=compact*T.MathUtils.smoothstep(margin,87,97);
+      const top=1-header*(1-T.MathUtils.smoothstep(margin,185,226))*(1-.45*between);
       space=Math.min(space,side,top-p.y,p.y+.57);
     }
     ink.material.opacity=T.MathUtils.smoothstep(space,.016,.092);
@@ -894,7 +936,7 @@ export async function startWalk(canvas, onChange, onLost, {stage,cards=new Map()
     const door=blocks.doorway(),indoors=place.room===door.id;
     if(indoors&&door.id!=='physics')frameInlay(room.children.find(m=>m.userData.lintel));
     const {street,room:inner}=frames.get(door.id);
-    const visible=seesOpening(indoors?inner:street);
+    const visible=(!indoors||!place.elevation)&&seesOpening(indoors?inner:street);
     const {opening,middle,outside}=indoors?street:inner;
     const eye=camera.position;
     const {x,z}=eye,yaw=camera.rotation.y;
@@ -1226,7 +1268,11 @@ export async function startWalk(canvas, onChange, onLost, {stage,cards=new Map()
     place.yaw+=axis('left','right')*1.65*dt;
     const forward=axis('up','down'), strafe=axis('d','a'), length=Math.max(1,Math.hypot(forward,strafe));
     const interior=!place.flying&&sportsFoot(place.x,place.z);
-    const speed=(place.flying?12.5:interior&&place.elevation<-.08?2.35:3.9)*(!interior&&sprinting&&forward>0?1.6:1);
+    const steps=interior&&onStandSteps(place.x,place.z,place.elevation);
+    const labSteps=nearLabSteps(place);
+    const escalator=!place.flying&&!place.room&&mall.within(place.x,place.z)&&atStair(...mall.local(place.x,place.z));
+    const walking=escalator?belt.tread/footFrame:labSteps?labTread/footFrame:steps?Math.min(2.1,stand.tread*CITY_SPORTS_SCALE/footFrame):3.9;
+    const speed=(place.flying?12.5:interior&&place.elevation<-.08?2.35:walking)*(!interior&&!labSteps&&!escalator&&sprinting&&forward>0?1.6:1);
     const dx=(-Math.sin(place.yaw)*forward+Math.cos(place.yaw)*strafe)*dt*speed/length;
     const dz=(-Math.cos(place.yaw)*forward-Math.sin(place.yaw)*strafe)*dt*speed/length;
     if(interior||sportsFoot(place.x+dx,place.z+dz)){
@@ -1246,7 +1292,9 @@ export async function startWalk(canvas, onChange, onLost, {stage,cards=new Map()
     notify();
   }
   function roofAt(x,z){
-    if(doors.some(({site})=>site.within(x,z,site.footprint,.42)))return 5.84;
+    const rear=campRoof(x,z);if(rear)return rear;
+    const pavilion=pavilionRoof(x,z);
+    if(pavilion)return pavilion;
     const canopy=busLine.roofAt(x,z);
     if(canopy)return canopy;
     for(const site of sites){
@@ -1316,7 +1364,8 @@ export async function startWalk(canvas, onChange, onLost, {stage,cards=new Map()
     }
     if(visit.moving){
       // Keep sharp indoor turns legible on a slow frame. No catch-up jump.
-      let dt=visit.corridor?Math.min(elapsed,.16):elapsed;
+      const limit=nearLabSteps(place)?labTread/guideSpeed:.16;
+      let dt=visit.corridor?Math.min(elapsed,limit):elapsed;
       dt=Math.min(dt,blocks.frameLimit(place,true)??dt);
       while(dt>.0001&&visit.moving){const step=Math.min(dt,.024);visit.update(step);dt-=step;}
       notify();dirty=true;
@@ -1778,7 +1827,7 @@ export async function startWalk(canvas, onChange, onLost, {stage,cards=new Map()
       const previous=saved.room??hallAt(saved.x,saved.z);
       const room=doors.some(d=>d.id===previous)?previous:'';
       if(room){
-        if(elevation!==0||!roomWalkable(room,saved.x,saved.z))return false;
+        if(!roomWalkable(room,saved.x,saved.z,elevation))return false;
       }else if(sportsFoot(saved.x,saved.z)){
         if(sportsAdvance(saved.x,saved.z,elevation,saved.x,saved.z)===null)return false;
       }else if(pierIn(saved.x,saved.z)){

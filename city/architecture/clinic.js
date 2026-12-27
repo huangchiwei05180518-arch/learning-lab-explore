@@ -1,3 +1,5 @@
+import {gardenWalk} from './health-gallery.js';
+import {clinicRoute} from './health-plan.js';
 import {clinic as site} from './sites.js';
 import {contains} from './mall-plan.js';
 import {facingControl,inSight} from './fixtures.js';
@@ -20,6 +22,7 @@ export function* build(list){
   carePavilion(s);
   s.finish();
   yield;
+  yield* gardenWalk(list,site);
   workPoints(list,'clinic-duty',duty);
 }
 // Sample both doors and the tight turn from the chair to the bed.
@@ -27,10 +30,13 @@ export const frameLimit=(place,guided)=>passageFrame(site,place,guided);
 export const interior={
   name:'教學醫院衛教大廳',positionDoors,
   load:roomAsset('./civic-landmarks/hospital-inside.js'),
-  entries:[{left:-plan.entry,right:plan.entry,sill:plan.outer,inward:-1,reach:3.947}],
+  entries:[...(plan.gardenDoor?[{left:-plan.gardenDoor.gap,right:plan.gardenDoor.gap,
+    sill:plan.gardenDoor.outer,inward:1,reach:3.947}]:[]),
+    {left:-plan.entry,right:plan.entry,sill:plan.outer,inward:-1,reach:3.947}],
   contains(p){
     const {x,z}=site.locate(p);
-    return !p.elevation&&(contains(x,z,plan.lock)||!!plan.space(x,z));
+    return !p.elevation&&(contains(x,z,plan.lock)||!!plan.space(x,z)||
+      (plan.gardenDoor&&Math.abs(x)<plan.gardenDoor.gap&&z>=plan.gardenDoor.outer&&z<plan.hall.bounds[2]));
   }
 };
 const study=['studyBody','操作人體模型'];
@@ -44,14 +50,14 @@ const controls=[
 ];
 export function fixtureAt(place){
   const local=site.locate(place);
-  if(!contains(local.x,local.z,site.approach))return null;
+  if(local.z<site.enclosure[2]||!contains(local.x,local.z,site.approach))return null;
   const nearby=controls.filter(([d])=>inSight(local,d.position));
   const direct=facingControl(nearby,local);
   if(direct)return direct;
   // Preserve the original street shortcut to the separate anatomy study.
   return Math.abs(local.x)<site.door[1]&&local.z>-.992&&inSight(local,torso.position,.81)?study:null;
 }
-export const walks=[site.route({
+export const walks=[clinicRoute(site,{
   id:'hospital',near:({x,z})=>contains(x,z,site.approach),
   observations:new Map([
     ['從街上回望大廳','兩道自動門依序關閉，從街道看不見室內的病床和衛教站。'],

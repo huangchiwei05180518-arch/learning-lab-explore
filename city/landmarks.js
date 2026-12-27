@@ -26,7 +26,7 @@ const badges=[
  ['garden','#527429','M12 8C2 3-1 18 9 21q3 1 6 0C25 18 22 3 12 8ZM10 10l2-2 2 2m-2-2 2-5M8 5l4 3 5-2',[.14,2.54,-3.1,0,3.76,3.65]],
  ['fire-station','#b53827','M13 2Q18 7 15 12l4-3C25 23 4 26 4 14q0-4 5-8l.3 5Q13 7 13 2ZM12 13q-6 7 0 8 6-1 0-8Z',[-27.35,3.37,38.05,0,5.62,7.34]],
  ['police-station','#195589','M12 2q4 3 8 3v6q0 7-8 11-8-4-8-11V5q4 0 8-3ZM8 11l3 3 5-6',[-38.17,3.26,38.42,0,4.68,4.68]],
- ['shopping-centre','#016961','M5 8h14l2 13H3ZM9 10V6a3 3 0 1 1 6 0v4m-6 4q3 4 6 0',[-12,5.43,38.612,0,6,6.8]],
+ ['shopping-centre','#016961','M5 8h14l2 13H3ZM9 10V6a3 3 0 1 1 6 0v4m-6 4q3 4 6 0',[-12,3.209,38.314,0,3.863,6.8]],
  ['cinema','#824778','M3 5h18v14H3ZM3 9h5m8 0h5M3 15h5m8 0h5M8 5v14m8-14v14'],
  ['clothing-shop','#a44d2e','M8 4q4 5 8 0l6 4-3 4-2-1v10H7V11l-2 1-3-4Z',[8,3.56,38.55,0,3.66,6.42]],
  ['market','#805622','M3 9l2-5h14l2 5q0 4-4.5 2-2 2-4.5 0-2.5 2-4.5 0Q3 13 3 9ZM5 13v7h14v-7M10 20v-5h4v5',[12.85,2.595,37.458,0,2.329,4.46]],
@@ -34,7 +34,7 @@ const badges=[
  ['island-sports','#006477',rail,[stationSite.railX+3.29,3.19,stationSite.sportsPlatform[2]-.46,pi,3.59,3.95]],
  ['aviation-terminal','#0b5988','M12 2q2 0 2 6l8 6v2l-8-3v5l2 2v1l-4-1-4 1v-1l2-2v-5l-8 3v-2l8-6q0-6 2-6Z',[-37.45,3.256,61.865,pi,4.612,5.32]],
  ['passenger-pier','#075679','M3 13l9-4 9 4-3 5M6 18l-3-5m3-2V6h12v5M12 3v3m0 4v6m-9 5q2 0 3-2 3 3 6 0 3 3 6 0 1 2 3 2',[88.27,2.94,58,west,4.23,3.96]],
- ['camp-visitor','#59683f','M5 21V3m0 1h13l-3 4 3 4H5m-3 9h7',[0,2.28,-6.44,pi,3.64,3.17]],
+ ['camp-visitor','#59683f','M5 21V3m0 1h13l-3 4 3 4H5m-3 9h7',[0,2.28,-6.44,pi,2.488,4.79]],
  ...metroLine.stairs.map(s=>{const [x,z]=s.point(s.top-.49);return [s.id,'#116b64',metro,[x,2.612,z,s.axis?pi:west,s.axis?2.17:2.59,3.36]];}),
  ...['old','plaza','shops'].map(id=>['shuttle-'+id,'#785600',bus])
 ];
@@ -57,6 +57,9 @@ function entry([id,color,path,mount]){
     site===stationSite?id==='island-station'?site.hall:site.sportsPlatform:
     site===spaceCentre?site.hall:site?.id==='air'?site.terminal:
     site?.id==='market'?site.plot:site?.footprint;
+  // Floating names clear the actual roof. Keep physical lettering on
+  // the street lintel, where it remains readable beside the doorway.
+  if(door?.annex)return {...base,site,owner,x,z,top:door.roof-.246,rect:door.hall.pickBounds.slice(0,4)};
   return {...base,site,owner,x,z,top:top*(site?.heightScale||1),rect:rect&&site.bounds(rect)};
 }
 export const landmarks=badges.map(entry);

@@ -1,3 +1,4 @@
+import {exhibitionRun} from './exhibition-plan.js';
 // Local room coordinates survive changes to the island street or entrance.
 // Only the floor plan travels with walking. Fetch artists' modules on entry.
 import {fitInterior,roomAsset} from './interior-plan.js';
@@ -5,19 +6,22 @@ import {inSight} from './fixtures.js';
 import {defineSite} from './sites.js';
 
 const quarter=Math.PI/2;
-export const stageWall=5.24,stageRear=-10.45,wingEdge=12.72,back=-14.92;
+// The triptych fixes the rear of the permanent projection court.
+const triptychZ=-14.556;
+export const stageWall=5.24,stageRear=-10.45,wingEdge=12.72,back=triptychZ-.364;
 export const wingAisle=8.02;
 export const opening={z:-3.542,half:1.212};
+export const artRun=exhibitionRun({host:'art-gallery',x:wingAisle,front:back,gate:1.25,height:4.64});
 export const artFloor=defineSite({id:'art-gallery',origin:[0,0],position:[0,0],
-  footprint:[-wingEdge,wingEdge,back,.18]});
+  footprint:[-wingEdge,wingEdge,artRun.back,.18]});
 const zones=[
-  {id:'theatre',name:'光影展廳',bays:[['stage',0,0,-6,0],['foyer-panel',3.27,0,-.276,Math.PI]],
+  {id:'theatre',name:'光影展廳',bays:[['stage',0,0,-6,0]],
     via:[[-1.7,-1.6],[1.7,-1.6],[0,-2.68],[-3.653,-3.46],[3.653,-3.46],
       [-3.654,-6.61],[3.654,-6.61],[-3.656,-9.54],[3.656,-9.54],[0,-9.54]]},
-  {id:'craft',name:'剪影工坊',bays:[['bench',-11.814,0,-6.625,quarter],['fabric',-9.23,0,-.53,Math.PI]]},
-  {id:'panorama',name:'倍率長廊',bays:[['triptych',0,0,-14.556,0],['back-frame',4.42,0,-14.54,0]],
+  {id:'craft',name:'剪影工坊',bays:[['bench',-11.814,0,-6.625,quarter]]},
+  {id:'panorama',name:'倍率長廊',bays:[['triptych',0,0,triptychZ,0]],
     via:[[-4.48,-12.122],[0,-12.122],[4.48,-12.122]]},
-  {id:'light',name:'試映室',bays:[['rail',11.88,0,-6.625,-quarter],['light-panel',8.12,0,-.59,Math.PI]]}
+  {id:'light',name:'試映室',bays:[['rail',11.88,0,-6.625,-quarter]]}
 ];
 for(const [i,side] of [[1,-1],[3,1]])zones[i].via=[
   [stageWall,opening.z],[6.189,opening.z],[8.018,opening.z],[7.61,-6.418],
@@ -43,13 +47,16 @@ const modules={
 };
 export const artPlan=fitInterior(zones,modules,{lookAt:true});
 export function artZone({x,z}){
+  const extra=artRun.zone(x,z);
+  if(extra)return extra;
   if(z<stageRear)return zones[2];
   if(x< -stageWall)return zones[1];
   return x>stageWall?zones[3]:zones[0];
 }
 export function artWalkable(x,z,jamb){
   const d=Math.abs(x);
-  if(d>wingEdge-.43||z<back+.382||z>.12||z>-.44&&d>jamb)return false;
+  if(z<back+.382)return artRun.walkable(x,z);
+  if(d>wingEdge-.43||z>.12||z>-.44&&d>jamb)return false;
   if(d>stageWall&&z>-.724)return false;
   if(d<=3.348&&Math.abs(z+8.59)<.45)return false;
   if(d<stageWall+.34&&Math.abs(z-stageRear)<.344)return false;
@@ -57,6 +64,7 @@ export function artWalkable(x,z,jamb){
   return !artPlan.blocked(x,z,.132);
 }
 export function artWork(p){
+  if(p.z<back)return null;
   const row=artPlan.at(p);
   return row?.[0]==='city-museum-shadow'&&!inSight(p,[0,-6.3],.338)?null:row;
 }
@@ -75,7 +83,7 @@ const frames=[[[0,-1.4,0],.606],...artPlan.stops.map(([,x,z,yaw],i)=>[[x,z,yaw],
   ...[-1,1].flatMap(d=>[[[d*wingAisle,-12.14,Math.PI],.998],[[d*wingAisle,-6.64,0],.56]]),
   ...[-1,1].map(d=>[[d*3.287,opening.z+.51,-d*quarter],1.069])];
 export function artLens(p,aspect){
-  let lens=72;
+  let lens=Math.max(72,artRun.lens(p,aspect));
   for(const [[x,z,yaw],span] of frames){
     const d=Math.hypot(p.x-x,p.z-z);
     if(d>1.65)continue;

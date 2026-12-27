@@ -184,9 +184,11 @@ export function mountTrail(viewer,engine,lesson,state,lab){
   function frame(p,project,advance){
     const s=state(),{x,z}=p;
     const pending=firstPending();
+    // Follow the sculpture bay across name and floor-label changes. The
+    // spiral and other galleries have their own local directions.
     if(!pending||s.mode!=='walk'||s.roomUnavailable||s.arriving||s.flying||s.inspection||s.shuttle?.aboard||s.rail?.aboard||
        s.museumShadow==='porch'||s.inRoom&&!actions[s.inRoom]||
-       s.guiding||(s.inRoom==='museum'&&s.roomArea!=='雕塑展廳'))return hide();
+       s.guiding||(s.inRoom==='museum'&&s.galleryId!=='sculpture'))return hide();
     const onGrid=s.power||s.district==='power-hall';
     const here=s.inRoom||(onGrid?'power-hall':actions[s.door]?s.door:null);
     const id=here&&!learned(actions[here])?here:pending[0];

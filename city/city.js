@@ -18,6 +18,7 @@ import {marketNote} from './neighborhood-market.js?v=city-neighborhood-market-1'
 import {shuttleNote,shuttleStops} from './shuttle.js?v=city-shuttle-1';
 import {metroStations} from './metro.js';
 import {siteFor} from './architecture/sites.js';
+import {mallDirections} from './mall-layout.js';
 import {forecourtRestNote} from './forecourt-rest.js?v=city-forecourt-rest-1';
 import {centerWayNote} from './center-wayfinding.js?v=city-ground-1';
 import {campusWayNote} from './campus-wayfinding.js?v=city-campus-way-1';
@@ -398,7 +399,7 @@ pressMore.setAttribute('aria-haspopup','dialog');
 pressMore.addEventListener('click',()=>{
   if(!state.pressing||dialog.open)return;
   const status=pressReading(state.pressing==='pressed'?1:0);
-  showDialog('resource','橋仔頭糖廠｜甘蔗怎麼出汁',pressMore,'博物館・製糖工藝廳');
+  showDialog('resource','橋仔頭糖廠｜甘蔗怎麼出汁',pressMore,roomCaption('museum','博物館・製糖工藝廳'));
   append('p',status.status);
   for(const [name,reading] of [['蔗汁',status.juice],['蔗渣',status.fiber]])append('p',name+'　'+reading);
   askExhibit('qiaotou-sugar-press',()=>{
@@ -420,7 +421,7 @@ walkNext.after(pressMore);
 const loadLine=optional(()=>import('./power/line-bench.js'),'./power/line-bench.js');
 function openLineBench(trigger){
   if(dialog.open||cameraMode)return;
-  showDialog('resource','輸電實驗台',trigger,state.inRoom==='physics'?'物理實驗樓':'電力教學站 · 輸電');
+  showDialog('resource','輸電實驗台',trigger,roomCaption('physics',state.inRoom==='physics'?'物理實驗樓':'電力教學站 · 輸電'));
   const root=append('section','正在準備輸電曲線…');
   root.className='line-bench';
   async function load(){
@@ -442,7 +443,7 @@ let noteRetries=0;
 async function showLabNote(trigger){
   if(!engine||!labSession||dialog.open)return;
   if(firing)stopShots();
-  showDialog('resource','實驗白板',trigger,'物理實驗樓・量子實驗室');
+  showDialog('resource','實驗白板',trigger,roomCaption('physics','物理實驗樓・量子實驗室'));
   const holder=append('section','正在讀取紀錄牆…');
   holder.className='slit-note';
   async function load(){
@@ -706,9 +707,7 @@ function showState(next){
   // Mount both lines with the doorway so an uncached room doesn't shift the directory.
   const entrance=!inGallery?'':next.arriving?'正在準備'+(next.roomArea||'雕塑展廳')+'。'
     :art?(next.near?'順著銅線找舞台兩側的拱門。':'跟著地面銅線繞回舞台。')
-    :next.roomArea==='光影廳'?'觀察燈、影偶和幕的位置。'
-    :next.roomArea==='製糖工藝廳'?'走到壓榨機前，看看甘蔗的兩個出口。'
-    :next.near?'眼前是《迴帶》。':'左邊是製糖工藝廳，右邊是光影廳。';
+    :next.near?'眼前是《迴帶》。':next.galleryHint||'沿銅線前往後方的螺旋坡道。';
   const localWork=display.simple&&museum&&!next.guiding&&!next.arriving&&
     (next.near||!$('building-use').hidden);
   viewer.classList.toggle('gallery-focus',!!localWork);
@@ -791,7 +790,8 @@ function showState(next){
   else if(state.near)setText(nearButton,queuedPhysics?'正在載入 3D 實驗室…':rooms[state.near].action);
   const civicInside=civicRoomById.get(next.civicRoom);
   const bay=next.fireZone==='車庫';
-  const locationName=overview?'中央廣場':next.changing?next.changing:next.door?rooms[next.door].name+'・門口外':next.cycle==='rack'?'客運棧橋・自行車架':next.skate?'體育館・滑板練習道':next.sports?'體育館・'+next.sports:room?room.name+'・'+(next.roomArea||room.room):next.stationIndoor?'知識島嶼站・候車大廳':next.hospital?'教學醫院・衛教大廳':campRoomCopy[next.campIndoor]?campRoomCopy[next.campIndoor].label:civicInside?(expansion.place?.name||'市政街')+'・'+(next.fireZone||next.civicZone||civicInside.name):next.liftStop?'商場・電梯':next.indoors==='mall-passage'?'商場共用走廊':next.indoors==='cinema-booth'?'電影院・放映室':next.indoors==='mall-balcony'?'商場・二樓迴廊':next.indoors==='cinema-upper'?'二樓電影院':next.indoors==='cinema-stairs'?'商場樓梯':next.mode==='still'&&next.district==='cinema'?'電影院・2樓':next.power==='observation'?'電力教學站・觀察區':next.power==='hall'?'電力教學站・室內':next.wafer==='observation'?'晶圓學習館・對準與曝光':next.wafer==='hall'?'晶圓學習館・教學流水線':next.pier==='service'?'客運棧橋・公共等候棚':next.pier==='lookout'?'客運棧橋・觀海點':next.pier==='ramp'?'客運棧橋・岸側坡道':next.indoorArea?(expansion.place?.name||'航空交通區')+'・'+next.indoorArea:next.aviation==='landside'?'航空交通區・公共等候室':next.aviation==='waiting'?'航空交通區・等候點':next.aviation==='door'?'航空交通區・航廈外門':next.court==='observe'?'市場後小院':next.court||next.market==='hub'||next.market==='entry'?'鄰里市場':next.publicRest==='inside'?'站前休息區':expansion.place?.name||(next.shoreRoute?'港灣步道':'城市步道');
+  const clinicArea=next.district==='hospital'?next.indoorArea:'';
+  const locationName=overview?'中央廣場':next.changing?next.changing:next.door?rooms[next.door].name+'・門口外':next.cycle==='rack'?'客運棧橋・自行車架':next.skate?'體育館・滑板練習道':next.sports?'體育館・'+next.sports:room?room.name+'・'+(next.roomArea||room.room):next.stationIndoor?'知識島嶼站・候車大廳':clinicArea?'教學醫院・'+clinicArea:campRoomCopy[next.campIndoor]?campRoomCopy[next.campIndoor].label:civicInside?(expansion.place?.name||'市政街')+'・'+(next.fireZone||next.civicZone||civicInside.name):next.liftStop?'商場・電梯':next.indoors==='mall-passage'?'商場共用走廊':next.indoors==='cinema-booth'?'電影院・放映室':next.indoors==='mall-balcony'?'商場・二樓迴廊':next.indoors==='cinema-upper'?'二樓電影院':next.indoors==='cinema-stairs'?'商場樓梯':next.mode==='still'&&next.district==='cinema'?'電影院・2樓':next.power==='observation'?'電力教學站・觀察區':next.power==='hall'?'電力教學站・室內':next.wafer==='observation'?'晶圓學習館・對準與曝光':next.wafer==='hall'?'晶圓學習館・教學流水線':next.pier==='service'?'客運棧橋・公共等候棚':next.pier==='lookout'?'客運棧橋・觀海點':next.pier==='ramp'?'客運棧橋・岸側坡道':next.indoorArea?(expansion.place?.name||'航空交通區')+'・'+next.indoorArea:next.aviation==='landside'?'航空交通區・公共等候室':next.aviation==='waiting'?'航空交通區・等候點':next.aviation==='door'?'航空交通區・航廈外門':next.court==='observe'?'市場後小院':next.court||next.market==='hub'||next.market==='entry'?'鄰里市場':next.publicRest==='inside'?'站前休息區':expansion.place?.name||(next.shoreRoute?'港灣步道':'城市步道');
   const locationDetail=next.flying?'飛行中':next.subway==='B1'?'地下月台 B1':next.subway||next.ocean;
   const stationLocation=next.district==='island-station'&&!next.flying?'知識島嶼站・'+(next.indoorArea||next.stationZone||'站前廣場'):'';
   const arrivedAt=roadRide?.aboard?'教學接駁・'+(shuttleStops.find(s=>s.id===roadRide.to)?.name||''):aboard?(rail.island?'島內線・':'捷運・')+stationName(rail.at):next.busStop>=0?(next.publicRest==='inside'?'站前休息區':'教學接駁・'+shuttleStops[next.busStop].name):(!next.sports&&stationLocation)||(locationDetail?locationName+'・'+locationDetail:locationName);
@@ -801,12 +801,14 @@ function showState(next){
   if(focused&&!cameraMode)canvas.setAttribute('aria-label',focusedTitles[initialExhibit]+' 3D 場景');
   if(cameraMode)canvas.setAttribute('aria-describedby','lab-caption');else canvas.setAttribute('aria-describedby',cue?'view-help campus-wayfinding':'view-help');
   setText(help,next.flying?'空白鍵升高，Shift 降低，連按兩下空白鍵降落。連按兩下前進並按住可加速。':overview?(engine?'從地圖選地點，或連按兩下空白鍵起飛。':'從島嶼地圖選地方。'):engine
-    ? (next.cycle==='rack'?'上車比較兩個檔位，或照原路線參觀棧橋。':next.skate?'選滑板過門或跑酷落點。':next.sports==='入口外'&&display.simple?'從正門進去，到服務臺取號。':next.sports==='入口外'?'由正前方進館。進門面向中央樓梯時：左繞到健身房與身體組成分析儀，沿樓梯兩側到籃球場，右繞經更衣區到泳池。要回街道，走原門。':next.sports?.includes('健身房')?'進門正前方的淺色「身體組成分析儀」。找不到時點「看向分析儀」。':next.sports?'一樓路線（以進門面向中央樓梯為準）：左側健身房與分析儀、樓梯兩側往籃球場、右側經更衣區往泳池；直上樓梯是二樓跑道。球場可按住 E 投籃，泳池梯按 E 下水或上岸。':next.stationIndoor?'候車大廳為教學示意，非歷史室內復原。看候車座椅與服務櫃檯如何讓中央通道保持暢通；從原拱門回站前。':campRoomCopy[next.campIndoor]?campRoomCopy[next.campIndoor].help:bay?'沿車側看器材艙。車頭前方通往街道，也能往旁邊走回防災教育室。':next.fireZone&&next.fireZone!=='防災教育室'?'沿樓梯與地面標線回到車庫或防災教育室。':civicInside?roomCopy[next.civicRoom]:next.indoors==='cinema-booth'?'從放映機旁的小門回到二樓，旁邊是影廳入口。':next.indoors==='mall-balcony'?'沿迴廊的銅色線可到電梯或影廳。':next.indoors==='cinema-upper'?'這是二樓電影院。從原樓梯走回一樓。'
-      :next.indoors==='cinema-stairs'?'沿階梯走；樓梯上方可進二樓放映區。'
-      :next.indoors==='cinema'?'從共用走廊來，進門後向西找樓梯，再沿梯向街側上二樓；原門可回街。'
-      :next.indoors==='mall-passage'?'青綠門回中庭、橘門進服飾店、紫門進電影院。'
+    ? (next.cycle==='rack'?'上車比較兩個檔位，或照原路線參觀棧橋。':next.skate?'選滑板過門或跑酷落點。':next.sports==='入口外'&&display.simple?'從正門進去，到服務臺取號。':next.sports==='入口外'?'由正前方進館。進門面向中央樓梯時：左繞到健身房與身體組成分析儀，沿樓梯兩側到籃球場，右繞經更衣區到泳池。要回街道，走原門。':next.sports?.includes('健身房')?'進門正前方的淺色「身體組成分析儀」。找不到時點「看向分析儀」。':next.sports?'一樓路線（以進門面向中央樓梯為準）：左側健身房與分析儀、樓梯兩側往籃球場、右側經更衣區往泳池；直上樓梯是二樓跑道。球場可按住 E 投籃，泳池梯按 E 下水或上岸。':next.stationIndoor?'候車大廳為教學示意，非歷史室內復原。看候車座椅與服務櫃檯如何讓中央通道保持暢通；從原拱門回站前。':campRoomCopy[next.campIndoor]?campRoomCopy[next.campIndoor].help:bay?'沿車側看器材艙。車頭前方通往街道，也能往旁邊走回防災教育室。':next.fireZone&&next.fireZone!=='防災教育室'?'沿樓梯與地面標線回到車庫或防災教育室。':civicInside?roomCopy[next.civicRoom]:next.indoors==='cinema-booth'?'從放映機旁的小門回到二樓，旁邊是影廳入口。':next.indoors==='mall-balcony'?'沿迴廊的銅色線可到電梯或影廳。':next.indoors==='cinema-upper'?mallDirections.upper
+      :next.indoors==='cinema-stairs'?mallDirections.steps
+      :next.indoors==='cinema'?mallDirections.passage
+      :next.indoors==='mall-passage'?mallDirections.passage
       :next.indoors?'後方門框接共用走廊，原門可回街。用方向鍵移動，也可拖曳環視。'
-      :next.hospital?'大廳中央是人體展示。看完轉身，沿金黃箭頭走原門回街道。'
+      :clinicArea==='花園'?'沿青綠線去身體展廊，沿金黃線回大廳。橫向步道通往圖書館和體育館。'
+      :clinicArea==='衛教大廳'?(siteFor.get('hospital').gallery?'大廳中央看人體，穿過診間旁的後門去花園。沿金黃線可回街道。':'大廳中央是人體展示。看完轉身，沿金黃箭頭走原門回街道。')
+      :clinicArea?'沿窗邊觀察人體模型。沿金黃線穿過花園回大廳。'
       :next.district==='hospital'?'沿青綠標線直走，穿過正門進衛教大廳。'
       :next.district?.startsWith('metro-')&&!rail?(next.subway==='B1'?'青綠色地標是候車區，沿出口指標上樓回街道。':'沿樓梯往下走到 B1 月台，或跟著下一步進站。')
       :next.wafer==='hall'||next.wafer==='observation'?'走近地面編號操作設備，完成後循原門回街道。'
@@ -1190,11 +1192,14 @@ function openExhibit(id){
   if(id==='physics' && engine&&!state.roomUnavailable){enterLab();return;}
   openDialog(id);
 }
+function roomCaption(id,fallback){
+  return state.inRoom===id&&state.roomArea?rooms[id].name+'・'+state.roomArea:fallback;
+}
 function openDialog(id){
   if(!rooms[id]||dialog.open)return;
   const room=rooms[id];
   engine?.pause(true);
-  showDialog(id,id==='physics'?'電子雙縫｜3D 未載入':room.title,document.activeElement,room.name+' / '+room.room);
+  showDialog(id,id==='physics'?'電子雙縫｜3D 未載入':room.title,document.activeElement,roomCaption(id,room.name+' / '+room.room));
   if(id==='physics')physicsDisplay();else museumDisplay();
 }
 let nativeReturnFocus=null;
@@ -1222,7 +1227,9 @@ function openShadow(){
 function showShadow(trigger){
   const tmpl=$('city-shadow-template');
   if(!tmpl?.content)return;
-  showDialog('resource','皮影小試驗',trigger,state.hall==='art-gallery'?'美術館・光影展廳':state.museumShadow==='theatre'?'博物館・光影廳':'博物館・右側門廊');
+  const hallLabel=state.hall==='art-gallery'?roomCaption('art-gallery','美術館・光影展廳')
+    :state.museumShadow==='theatre'?roomCaption('museum','博物館・光影廳'):'博物館・右側門廊';
+  showDialog('resource','皮影小試驗',trigger,hallLabel);
   dialog.classList.add('city-shadow-dialog');
   const host=tmpl.content.firstElementChild.cloneNode(true);
   body.append(host);

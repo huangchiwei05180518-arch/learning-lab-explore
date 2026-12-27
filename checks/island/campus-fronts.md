@@ -1,13 +1,13 @@
 # 校園步道的兩座建築
 
-從[校園站](../../knowledge-city.html?place=metro-campus)先到紅磚雙塔下量水，再沿步道往木格柵與折起的綠屋頂。圖書館入口在面向建築時的右手邊，正前方的 A、B 書架屬戶外閱讀角。可在「地圖 → 顯示 → 收起建築標示」隱藏建築名牌和浮動標籤。室內儀器、書架標號與方向提示保留。
+從[校園站](../../knowledge-city.html?place=metro-campus)先到紅磚雙塔下量水，再沿步道往圖書館的木拱與六角窗格。圖書館入口在面向建築時的右手邊，正前方的 A、B 書架屬戶外閱讀角。可在「地圖 → 顯示 → 收起建築標示」隱藏建築名牌和浮動標籤。室內儀器、書架標號與方向提示保留。
 
 ## 從街道到設備
 
 - [學校](../../knowledge-city.html?place=school)參照 [Kéré Architecture 的甘多小學](https://www.kerearchitecture.com/work/building/gando-primary-school-3)。金屬屋頂架高，下面留有開孔的天花。島上保留既有雙塔、山牆和鐘面，讓人能從正面看見外簷下的桁架。進教室翻黑板、秤水，到量測桌旁開啟氣流示意，抬頭看通風口。箭頭只說明路徑，鐘面為固定示意。
-- [圖書館](../../knowledge-city.html?place=library)參照 [赫爾辛基中央圖書館 Oodi 的建築說明](https://oodihelsinki.fi/en/what-is-oodi/architecture/)，取木立面、鋼構和高處的玻璃採光。書頁形的雙翼、書脊與入口支架是島上設計。深遮陽、綠屋頂延續[臺北市立圖書館北投分館](https://tpml.gov.taipei/News_Content.aspx?n=4F66F55F388033A7&s=8D29886CA91B88A4&sms=CFFFC938B352678A)的教學參照。進門查架號，在館內借還 C03。窗邊轉動木格柵，能從同一個座位對照外面的街景。桌面光影是角度示意。
+- [圖書館](../../knowledge-city.html?place=library)入口的層疊木拱和窗外六角框參照 [Snøhetta 的卡加利中央圖書館](https://www.snohetta.com/projects/calgary-central-library)。早期設計參照 [赫爾辛基中央圖書館 Oodi 的建築說明](https://oodihelsinki.fi/en/what-is-oodi/architecture/)，取木立面、鋼構和高處的玻璃採光。原來的書頁形雙翼改為由門口向閱覽區延伸的木肋。深遮陽與窗邊格柵延續[臺北市立圖書館北投分館](https://tpml.gov.taipei/News_Content.aspx?n=4F66F55F388033A7&s=8D29886CA91B88A4&sms=CFFFC938B352678A)的教學參照。進門查架號，在館內借還 C03。窗邊轉動木格柵，能從同一個座位對照外面的街景。桌面光影是角度示意。
 
-參照查閱於 2026 年 12 月 25 日。兩座都是虛構的島上教學場所，尺度與格局按遊覽空間配置。所有外觀由程式建立，未使用上述網站的照片、文字貼圖或建築模型。
+早期參照查閱於 2026 年 12 月 25 日，木拱參照於 12 月 27 日補核。兩座都是虛構的島上教學場所，尺度與格局按遊覽空間配置。所有外觀由程式建立，未使用上述網站的照片、文字貼圖或建築模型。
 
 ## 尺度、動線與調整
 

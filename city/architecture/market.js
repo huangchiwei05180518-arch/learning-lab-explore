@@ -117,7 +117,9 @@ function court(s){
     for(const d of [-.119,.119])tube(0xffaf33,[x-.145,.023,z+d],[x+.122,.023,z+d],.013);
     for(const d of [-1,1])tube(0x28aeba,[x-.094,.042,z+d*.046],[x+.012,.038,z],.012);
     box(0x20bcc8,x-.114,.039,z,.218,.019,.026);
-    sign('進水口',p.x-.009,1.007,p.z+.012,.419,.132,p.yaw,'#115559');
+    // Bring the entire insert in front of the section post, even from
+    // the off-centre approach. Use the same normal as the plaque above.
+    sign('進水口',p.x+.069*Math.sin(p.yaw),1.007,p.z+.069*Math.cos(p.yaw),.419,.132,p.yaw,'#115559');
   });
 }
 export function* build(list){
@@ -170,8 +172,9 @@ const visit=marketSite.route({
     ['看青菜攤',...greensLot.views[0]],
     ['到水果攤秤重',...fruitLot.views[0]],
     ['看收貨推車',...trolley.views[0]],
-    ['進市場後小院',12.768,30.791,-half+.043,-.588],
-    ['找回程箭頭',12.844,33.58,Math.PI,-.53]
+    // Frame both the low inlet arrow and the high return sign.
+    ['進市場後小院',12.506,30.823,-half+.043,-.648],
+    ['找回程箭頭',12.844,33.58,Math.PI,-.174]
   ]
 });
 visit.stops.push(['走回服飾店',...mall.pose([8.895,40.623,.159,.092])]);

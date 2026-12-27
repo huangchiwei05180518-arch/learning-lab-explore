@@ -32,15 +32,15 @@ const edits={
     ['16.83:15.044','16.921:15.094'],
     ['17.35:16.645','17.367:16.728']
   ],
-  'wafer-plan.js':[
+  'wafer-collection.js':[
     ['[-10.74,46.20,1','[-10.62,46.25,1'],
     ['[-5.27,47.39,-1','[-5.19,47.42,-1']
   ],
-  'power-hall.js':[
+  'power-collection.js':[
     ['[8.166,46.694,-half]','[8.065,46.796,-half+.056]'],
     ['[2.33,46.694,half]','[2.399,46.735,half-.034]']
   ],
-  'hospital-lobby.js':[
+  'health-collection.js':[
     ['[-3.256,.108,-2.197,0]','[-3.275,.108,-2.182,.042]'],
     ['[2.678,.108,-6.157,0]','[2.711,.108,-6.126,.027]']
   ],
@@ -114,7 +114,7 @@ assert.equal(fireLookoutAt(...fireLookout.view),'observe');
 assert.equal(canWalk(fireLookout.x,fireLookout.z),false);
 for(const point of waterPoints)assert.equal(canWalk(...point),false);
 for(const unit of units)assert.equal(canWalk(...fire.world(unit.x,unit.z)),false);
-assert.equal(mallRoomAt(...mall.world(-2,34)),'cinema');
+assert.equal(mallRoomAt(...mall.world(-2,34)),'mall-passage');
 assert.equal(canWalk(...mall.world(...bookDesk.position)),false);
 assert.equal(canWalk(...fire.world(-24,37.58)),true);
 assert.equal(canWalk(...fire.world(-22.17,37.6)),false);

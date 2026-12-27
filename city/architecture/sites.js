@@ -1,3 +1,9 @@
+import {cleanCaps} from './wafer-forms.js';
+import {waferEquipment,waferWorks} from './wafer-collection.js';
+import {slopeCaps} from './slope-forms.js';
+import {gridWorks,gridEquipment,facultyDesk} from './power-collection.js';
+import {teachingWing,teachingPlan,workshopBack} from './teaching-wing.js';
+import {streetWings,northOpenings,wingRoof,campusPaving} from './annex-plan.js';
 import {deckElevation} from '../sky-frame.js';
 // Spatial parameters for the island renderer, independent of the learning
 // catalogue. Each plan retains its original drawing coordinates. To move the
@@ -62,6 +68,9 @@ export function defineSite({id,origin,position,heading=0,scale=1,parent,...plan}
   // The same parent transform moves the detailed object, low LOD,
   // staff, wheeled vehicle rigs, driver cameras and equipment mounts.
   function place(group){
+    // A joined building may have a deep wing behind one end only.
+    // Its unbuilt corner must remain free for adjacent inspection cameras.
+    if(plan.wingRoof)group.userData.sightZones=[plan.eaves,...plan.wingRoof].map(bounds);
     if(shifted){
       const [x,z]=world(0,0);
       group.position.set(x,plan.datum||0,z);
@@ -94,7 +103,8 @@ export function defineSite({id,origin,position,heading=0,scale=1,parent,...plan}
   }
   function roof(x,z){
     if(plan.trees){const top=treeAt(x,z,true);if(top)return Math.max(top,within(x,z,plan.eaves,.26)?plan.roof:0);}
-    if(!within(x,z,plan.eaves||plan.footprint,.26))return 0;
+    if(!within(x,z,plan.eaves||plan.footprint,.26))
+      return plan.wingRoof?.find(bounds=>within(x,z,bounds))?.[4]??0;
     if(shifted)[x,z]=local(x,z);
     return plan.roofs.find(([l,r,n,f])=>x>=l&&x<r&&z>=n&&z<f)?.[4]??plan.roof;
   }
@@ -120,6 +130,7 @@ const lantern={x:-42.334,z:32.813,deck:10.17,cap:13.16,antenna:15.58};
 // The square opening still meets the original walkable balcony. The
 // broader clerestory rests on eight ribs above that opening.
 const well={x:-12.512,z:34.941,r:3.036,rim:3.714,spring:8.596,crown:12.903,tip:15.369};
+const crossing={x:3.2015,z:31.1535,r:1.2825,foot:6.073,spring:7.76,tip:9.788};
 const cap=({x,z},r,y)=>[x-r,x+r,z-r,z+r,y];
 // Geometry and view-culling use the very same rear openings.
 export const fireLight=[-27.44,2.35,29.16,-20.615,3.15,29.36];
@@ -154,14 +165,18 @@ export const fire=defineSite({
   lookout:{x:-35.105,y:1.46,z:37.51,width:1.16,height:.70},
   stripes:[-34.232,-31.004,-27.745,-24.993]
 });
+// The mall approach ends exactly where the public stop starts. One
+// unclaimed step here used to leave a hidden guide and the wrong street LOD.
+const shopCurb=42.217;
 export const mall=defineSite({
   id:'mall',parent:frontage,origin:[-2,34.5],position:[-2,34.5],heading:0,scale:1,
-  footprint:[-16.4,11.3,29.7,38.12],approach:[-16.4,11.3,29.7,42.18],
+  zones:[[-16.4,11.3,29.7,38.12],...streetWings,campusPaving],wingRoof,
+  footprint:[-16.4,11.3,29.7,38.12],approach:[-16.4,11.3,29.7,shopCurb],
   enclosure:[-16.29,11.17,29.856,37.166],front:37.1,
-  openings:[[-16.4,0,36.97,11.4,2.49,38.069],[-16.4,2.6,37.875,-7.71,5.6,38.141]],
+  openings:[...northOpenings,[-16.4,0,36.97,11.4,2.49,38.069],[-16.4,2.6,37.875,-7.71,5.6,38.141]],
   eaves:[-17.062,11.583,29.283,39.661],roof:8.13,
   vaults:[[-7.52,-5.824,1.248],[1.919,4.484,1.596]],
-  well,roofs:[cap(well,1.115,well.tip+.189),cap(well,well.rim+.44,well.crown+.288),
+  well,crossing,roofs:[cap(crossing,2.23,crossing.tip+.27),cap(well,1.115,well.tip+.189),cap(well,well.rim+.44,well.crown+.288),
     [-17.076,-7.019,35.871,39.737,10.217]],passage:[-16.4,11.3,29.7,32.45],
   entrances:{'shopping-centre':[-12,42.034,0,.381],cinema:[-1.369,30.166,2.697,.088],
     'clothing-shop':[8,42.034,0,.145]},
@@ -221,14 +236,22 @@ export const harbour=defineSite({
 });
 // North and south ends of the same campus lane. Child coordinates stay
 // relative to their own front doors. Plan changes do not edit lesson data.
+import {hospitalPlan} from './civic-landmarks/hospital-plan.js';
+const clinicMount={id:'clinic',origin:[0,0],position:[0,0],heading:0,scale:1};
+// This is the child's transform into the lane, before the lane is placed.
+// Cover both edges of the old crossing and the bounding box of each
+// relocated return. The sports walk cannot step over a narrow seam.
+const localClinic=defineSite(clinicMount);
+const gardenLinks=hospitalPlan.paths.map(rect=>{
+  const [a,b,c,d]=localClinic.bounds(rect);
+  return [Math.min(rect[0],a),Math.max(rect[1],b),Math.min(rect[2],c),Math.max(rect[3],d)];
+});
 export const healthLane=defineSite({
   id:'health-lane',origin:[0,0],position:[-25,8],heading:0,scale:1,
-  footprint:[-6.09,10.5,-6.96,21],paths:[[-1.325,10.5,.6,4],[-1.325,1.325,4,10.875]]
+  footprint:[-6.09,10.5,-6.96,21],paths:[[-1.325,10.5,.6,4],[-1.325,1.325,4,10.875],...gardenLinks]
 });
-import {hospitalPlan} from './civic-landmarks/hospital-plan.js';
 export const clinic=defineSite({
-  id:'clinic',parent:healthLane,origin:[0,0],position:[0,0],heading:0,scale:1,
-  ...hospitalPlan.site
+  ...clinicMount,parent:healthLane,...hospitalPlan.site
 });
 export const farm=defineSite({
   id:'farm',parent:healthLane,origin:[0,0],position:[0,16],heading:0,scale:1,
@@ -242,13 +265,19 @@ export const farm=defineSite({
 // The two teaching rooms face north across the same street as the mall.
 // Keep their original plan coordinates, including the exposure and lamp marks.
 function gallery(id,place,x,radius,door,position){
-  const front=45.4,back=50.73,l=x-radius,r=x+radius;
+  const grid=id==='grid',front=45.4,l=x-radius,r=x+radius;
+  // Fit the end to the last apparatus including body and masonry.
+  const back=grid?workshopBack([...Object.values(gridEquipment),facultyDesk],.713):
+    workshopBack(Object.values(waferEquipment),.71);
+  const extension=teachingWing(id,grid?gridWorks:waferWorks,back);
+  const extra=teachingPlan([l,r,front,back],extension,!grid);
   return defineSite({id,parent:frontage,origin:[x,front],position,heading:0,scale:1,
-    footprint:[l,r,front,back],approach:[l,r,42.83,back],
+    ...extra,footprint:[l,r,front,back],approach:[l,r,42.83,back],
     enclosure:[l+.18,r-.18,front+.106,back-.18],
-    front,back,door:[x-door,x+door],roof:3.956,roofs:[],
+    front,back,door:[x-door,x+door],roof:grid?6.916:5.721,
+    roofs:grid?slopeCaps(l,r,front,back):cleanCaps(l,r,front,back),
     openings:[[l+.15,.88,front-.086,r-.15,2.655,front+.102],
-      [x-door,0,front-.281,x+door,2.611,front+.102]],
+      [x-door,0,front-.281,x+door,2.611,front+.102],...(extension?[extra.rearOpening]:[])],
     entrances:{[place]:[x,43.173,Math.PI,.147]}
   });
 }
@@ -290,7 +319,7 @@ const stops=[
 export const busLine=defineSite({
   id:'shuttle',origin:[-45.9,44.05],position:[-45.9,44.05],heading:0,scale:1,stops,
   footprint:[-51.38,-8.8,8.97,51.34],roof:0,
-  zones:[[-51.38,-44.84,42.042,51.34],[-19.078,-16.63,9.2,12.122],[-12.118,-9.606,42.217,44.569]],
+  zones:[[-51.38,-44.84,42.042,51.34],[-19.078,-16.63,9.2,12.122],[-12.118,-9.606,shopCurb,44.569]],
   apron:[[-47.889,44.222],[-45.123,43.566],[-42.635,42.018],[-40.753,41.185],
     [-39.516,41.189],[-39.516,43.475],[-42.189,45.473],[-43.882,46.411],[-47.889,46.501]],
   laneX:-18.014,crossZ:39.33,
@@ -337,7 +366,7 @@ export const stationSite=defineSite({
 // public telescope and shopping street remain outside both footprints.
 export const school=defineSite({
   id:'school',origin:[0,0],position:[-7.62,21.88],heading:0,scale:1,
-  footprint:[-6,6,0,6.84],door:[-1.09,1.09],front:0,eaves:[-6.56,6.56,-1.114,7.301],
+  footprint:[-6,6,0,6.84],door:[-1.09,1.09],front:0,eaves:[-6.84,6.84,-1.775,7.535],
   approach:[-6,6,-5.32,6.84],lane:[-2,2,-5.32,0],
   trees:[[-4.612,-4.866,4.45],[4.92,-4.845,4.207],[-7.903,3.667,4.892]],
   entrances:{school:[0,-5.06,Math.PI,.158]},
@@ -380,7 +409,10 @@ export const skyDeck=defineSite({
   id:'sky',origin:[0,0],position:[20.1,27.96],heading:0,scale:1,
   radius:deckRadius,floor:.095,altitude:deckElevation,
   footprint:[-deckRadius,deckRadius,-deckRadius,deckRadius],
-  walkway:{axis:0,half:1.125,turn:20},
+  // Derive the bend from the open strip between the rear wall of the
+  // library and the two north-facing shops. Guide and ground share it.
+  walkway:{axis:0,half:1.125,turn:20,edgeHalf:.627,apron:mall.bounds(campusPaving),
+    bend:(library.bounds(library.footprint)[3]+Math.min(...streetWings.map(w=>mall.bounds(w)[2])))/2},
   lane:[-9.12,-3.75,-1.135,1.135],approach:[-9.12,4.56,-4.56,4.56],
   entrances:{observatory:[-8.26,0,-Math.PI/2,.031]},
   instrument:[1.906,-.279],arc:3.716,desk:[-2.268,-2.339,.704],

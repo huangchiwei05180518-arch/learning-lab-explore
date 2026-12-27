@@ -1,0 +1,207 @@
+# 知識島嶼建築與交通參照
+
+每個條目列出可核對的實例、在島上借用的特徵與教學簡化。下列專名用於查證來源。場景沿用島上的地名、圖記與路線，建築和車輛以程式建模，沒有匯入來源的模型、圖像或商標。基地尺度、樓層和動線依遊覽需求設計，不能據此推測實地的尺寸與開放範圍。
+
+## 13　物理實驗樓 · physics
+
+| 地點與來源 | 對照位置與採用特徵 |
+|---|---|
+| 美國劍橋 [MIT · Media Lab Complex, Building E14](https://capitalprojects.mit.edu/projects/media-lab-complex-e14/) | 對照校方的外觀照片與 Overview。淺色金屬構架、玻璃界面和跨層視線，轉化為一側密集遮陽片、一側透明梯廳的三層立面。後方兩個入口連到並排的實驗台。 |
+| 瑞士與法國交界 [CERN · Large Hadron Collider](https://home.cern/science/accelerators/large-hadron-collider) | 對照環形加速器、分離的雙束管與導引磁鐵。外牆用分段圓環辨識，二樓做成傾斜展台，能看見兩條管路穿過磁鐵。角度、磁鐵數與顏色為展示設計。 |
+| 瑞士梅蘭 [ATLAS · Detector & Technology](https://atlas.cern/Discover/Detector/) | 對照偵測器的同心層次和中心束線。二樓右台採疊層剖面，四種色帶呈現由內向外的結構。為簡化模型，色帶不對應實機子系統數。 |
+
+## 14　博物館 · museum
+
+| 地點與來源 | 對照位置與採用特徵 |
+|---|---|
+| 倫敦 [大英博物館建築史](https://www.britishmuseum.org/about-us/british-museum-story/architecture) | 南入口的柱廊、山牆與中央採光庭。街面保留原門的對位，柱列延伸到側面和上層，室內用連續欄杆圍出天井。 |
+| 紐約 [古根漢博物館建築介紹](https://www.guggenheim.org/about-us/architecture/frank-lloyd-wright-and-the-guggenheim) | 環繞中庭上升的坡道、可對望的各層平臺與上方天窗。島上採兩圈與三層，圓筒放在主展廳後方。坡度配合場景步幅，未作現實無障礙規範認證。 |
+| 倫敦 [V&A 陶瓷館藏](https://www.vam.ac.uk/collections/ceramics) | 一樓以三件器物比較頸部、腹部和釉色，輪廓及幾何紋樣自行設計。 |
+| 倫敦 [科學博物館動力廳](https://www.sciencemuseum.org.uk/see-and-do/energy-hall) 與約克 [國家鐵路博物館早期蒸汽機車](https://www.railwaymuseum.org.uk/whats-on/rocket) | 二樓分開展示飛輪與活塞、鍋爐與連桿。製糖仍使用專案原有壓榨教具與資料，位於同層西側。 |
+| 倫敦自然史博物館 [Hintze Hall](https://www.nhm.ac.uk/visit/galleries-and-museum-map/hintze-hall.html) 與 [礦物廳](https://www.nhm.ac.uk/visit/galleries-and-museum-map/minerals.html) | 三樓取高拱頂下懸吊鯨骨的視線安排，左右兩區呈現晶形與海洋生態。骨架為輪廓教具，簡化椎骨、肋骨與鰭骨數量。 |
+| 華盛頓 [史密森尼海洋館珊瑚與珊瑚礁專題](https://ocean.si.edu/ocean-life/invertebrates/corals-and-coral-reefs) | 分枝與桌面形珊瑚並置，使用原創幾何，不以色彩指認物種。 |
+
+## 14b　展廊與展件
+
+|參照來源|對照特徵|
+|---|---|
+|倫敦 [Victoria and Albert Museum · Ceramics](https://www.vam.ac.uk/collections/ceramics)|以器身、口沿、雙耳和釉色辨識陶器。一樓陶藝區後方展出雙耳彩陶，測試時另加入深色細頸壺，輪廓與裝飾均以參數繪製。|
+|倫敦 [Victoria and Albert Museum · Glass](https://www.vam.ac.uk/collections/glass) 及舊金山 [Exploratorium · Colored Shadows](https://www.exploratorium.edu/exhibits/colored-shadows)|美術館採半透明色片、金屬支架和可從兩側觀看的輪廓。以疊色與遮擋引導觀看，沒有模擬玻璃折射或三色投影儀。|
+|倫敦 [自然史博物館礦物廳](https://www.nhm.ac.uk/visit/galleries-and-museum-map/minerals.html)|美術館加展樣本以晶體的不同切面製作一組有色多面柱。屬原創雕塑，無特定礦種判定。|
+|美國 [MIT OpenCourseWare · Vibrations and Waves](https://ocw.mit.edu/courses/8-03sc-physics-iii-vibrations-and-waves-fall-2016/) 與 [科羅拉多大學 PhET · Wave Interference](https://phet.colorado.edu/en/simulations/wave-interference)|物理實驗樓陳列兩道同振幅的正弦波及其逐點和。測試展件將相位差設為 π，合成波成一直線。原有發射和紀錄操作維持不變。|
+
+延伸方式為本專案設計。每件展品包含觀看距離、展台和背面可走通道。上架、撤下只改資料，無固定長度、空白隔間或預先指定的展件總數。
+
+## 15　島內線全景列車 · rail-car
+
+|參照來源|車體採用的特徵|
+|---|---|
+|[瑞士 Glacier Express 官方介紹](https://www.glacierexpress.ch/en)|全景車窗、座位用餐。將側窗折向頂部，保留行李架的透光空隙。每兩張相向座椅共用一張小桌，中央留通道。|
+|[日本小田急 Romancecar](https://odakyu-global.com/passes/romancecar/)|前後端觀景席與寬幅視野。將風擋下緣向前伸，兩側收窄，矮控制台位於視線下方。|
+
+島上保持原來的單節、兩端行駛、單側開門與短站距。車身用琥珀黃、深藍與原有島嶼圖記，列車不使用原型的字樣、商標或塗裝。尺寸依既有彎道、月台和乘客視線調整。
+
+## 16　捷運圓窗列車 · metro-car
+
+|參照來源|車體採用的特徵|
+|---|---|
+|[東京地鐵丸之內線 2000 系](https://www.tokyometro.jp/corporate/enterprise/passenger_rail/cars/working/marunouchi_2000/index.html)|將圓潤的前臉與連續色帶轉成圓角車頭、包住風擋的雙層青色燈帶，車門以圓窗呼應。|
+
+島上保留雙端行駛的短車身、單側月台和原來的車門淨空。車身改採銀藍與海綠，使用島內標記，未沿用原型的紅色塗裝、字樣或標誌。車廂內以縱向座椅、三角吊環、對比色座位及開闊的中間走道，配合短程通勤。兩站的月台指示牌和停靠燈一起抬高，讓乘客從圓窗看得到月台。
+
+## 17　商場 M1　有頂步行街 · shopping-centre
+
+|參照來源|島上的處理|
+|---|---|
+|[義大利國家旅遊網站 · 米蘭 Galleria Vittorio Emanuele II](https://www.italia.it/en/lombardy/milan/vittorio-emanuele-ii-gallery)|沿用有頂步行街、鐵構拱頂、八角交會處、拱形店門和拼花地坪的構成。把島上通往書店、樓梯和服飾店的走廊接到咖啡吧上方，從腳下的八角星可以仰望同中心的八片玻璃。|
+
+原先西側大中庭和老入口繼續使用。新東側採光頂依商場現有尺度設計，保留西端二樓迴廊。地板取八方位和島嶼羅盤作圖案，長廊末端以一座鐘提示轉折。中庭、商店和鐘均為島內原創，未使用現實商號、徽章或名稱。本期為三向交會，北側接續商店在後續分期處理。
+
+## 18　商場 M2　兩層書店 · shopping-centre
+
+|參照來源|島上的處理|
+|---|---|
+|[米蘭拱廊](https://www.italia.it/en/lombardy/milan/vittorio-emanuele-ii-gallery)|閣樓和窗邊閱讀區環繞原有玻璃中庭，保留挑空視線。|
+|[倫敦皮卡迪利 Waterstones 樓層表](https://www.waterstones.com/bookshops/piccadilly)|主題書區、專屬兒童區與夾層咖啡。島上規劃為一樓文藝、自然和結帳台，二樓配置彩色矮書架和兒童繪本。|
+|[東京代官山 T-SITE 英文樓層介紹](https://store.tsite.jp/daikanyama/english/)|不同主題與閱讀休息區相連。讀者可從樓下帶書上樓，側廊有閱讀桌、座椅和手沖器材。|
+
+書衣、書脊、三間小屋和指標採島內原創。沿用原有書籍掃描互動，閱讀席作為可到達的實體家具展示，沒有新增點餐或坐下指令。
+
+## 19　商場 M3　服飾街與北口 · clothing-shop
+
+|參照來源|島上的處理|
+|---|---|
+|[米蘭拱廊](https://www.italia.it/en/lombardy/milan/vittorio-emanuele-ii-gallery)|將玻璃街道從八角穹頂繼續向北延伸至校園側，以實際可進出的拱門收尾。|
+|[Herzog & de Meuron 東京青山旗艦店](https://www.herzogdemeuron.com/projects/178-prada-aoyama/)|採用有凹凸深度的菱形輪廓與可透視的格構，轉成晚裝店上半部的折面和下半部的透明櫥窗。|
+
+運動店以斜向色帶、拉鍊外套與球鞋呈現速度感，棉麻店以木格、布篷、短袖翻領和直筒長褲呈現日常穿搭。舊縫紉店仍可由南側街道出入，三間新店都有開口與各自的衣架碰撞。所有名稱、陳列、服裝輪廓為島內設計。
+
+## 20　商場 M4　國際美食街 · shopping-centre
+
+|參照來源|島上的處理|
+|---|---|
+|[米蘭拱廊](https://www.italia.it/en/lombardy/milan/vittorio-emanuele-ii-gallery)|從十字中庭東側延伸一條有玻璃頂的窄街，另開朝校園的北門。|
+|[新加坡老巴剎](https://www.laupasat.sg/)|沿同一條通道以料理區分店家。門簾和握壽司、磚拱披薩爐、彩旗與玉米餅、香料和銅鍋各成一組。|
+|[馬德里聖米格爾市場](https://mercadodesanmiguel.es/en/)|從走道看得到食物的敞開式高櫃、架上食材，以及街口可停留的用餐桌。|
+
+日、義、墨、印四家料理招牌和餐點均為島內原創，採用繁體中文。此批處理可行走空間和實體攤位，沒有新增點餐或用餐關卡。
+
+## 21　商場 M5　二樓影城 · cinema
+
+|參照來源|島上的處理|
+|---|---|
+|[義大利米蘭拱廊](https://www.italia.it/en/lombardy/milan/vittorio-emanuele-ii-gallery)|商場入口用玻璃、青銅拱篷和共用走廊連接二樓，南口街面保留對外窗與通行門。|
+|[洛杉磯電影學院博物館設計團隊 RPBW](https://www.rpbw.com/project/academy-museum-of-motion-pictures)|借用原百貨建築與球形影廳相連的構想。島上影廳在銀色曲頂下，售票、爆米花和雙海報位於商場二樓迴廊，跨過室內連橋抵達放映室和影廳。|
+
+曲頂為島上尺度的原創外殼。島上設施沿用原有電影票、爆米花、放映機與影廳控制。功能、距離和可走範圍都按本島場景設計。
+
+## 22　商場 M6　百貨一期 · shopping-centre
+
+|參照來源|島上的處理|
+|---|---|
+|[巴黎奧斯曼大道百貨的香氛部門](https://haussmann.galerieslafayette.com/en/category/universes/beauty/fragrance/)|將不同瓶身和香調陳列在同一座分層櫃，面向南口。|
+|[巴黎奧斯曼大道百貨](https://haussmann.galerieslafayette.com/en/)|以金屬扇形裝飾、多部門及樓層索引區分商品，珠寶櫃採深色襯底與透明玻璃。|
+|[米蘭拱廊](https://www.italia.it/en/lombardy/milan/vittorio-emanuele-ii-gallery)|從商場主街轉入南口旁兩座營業櫃台，與拱廊同用黃銅、深綠色和石材邊飾。|
+
+島上櫃台和商品全部以幾何原創。第一期提供辨識、導覽和近看商品的動線，保留原來三張等候座椅，沒有新增交易或任務。
+
+## 23　商場 M7　百貨二期 · shopping-centre
+
+|參照來源|島上的處理|
+|---|---|
+|[巴黎奧斯曼大道百貨的餐桌用品部門](https://haussmann.galerieslafayette.com/en/category/universes/home-leisure/dining/)|按用途分出茶具、琺瑯鍋與家用織品，檯面展示使用時的組合，上層擺放或吊掛同系列商品。|
+|[巴黎奧斯曼大道百貨](https://haussmann.galerieslafayette.com/en/)|將選物沿垂直交通分層。一樓香氛和飾品，二樓家居和書店童書區共用電梯。|
+|[米蘭拱廊](https://www.italia.it/en/lombardy/milan/vittorio-emanuele-ii-gallery)|二樓採局部透光地板和細金屬肋，保留一樓看向玻璃拱廊的視線與地坪拼花。|
+|[洛杉磯電影學院博物館設計團隊 RPBW](https://www.rpbw.com/project/academy-museum-of-motion-pictures)|保留銀色曲頂、跨廊與售票廳的連接。修高拱飾，使上方指示牌不受遮擋。|
+
+器皿與織品為島上原創商品造型。實心櫃檯落在不透光支座，行走區另有可透視樓板。二樓通道沿用原樓梯及電梯，沒有額外新增遊戲或商品交易。
+
+## 24　島嶼車站 · island-station
+
+[鹿特丹中央車站設計團隊 Benthem Crouwel Architects](https://www.benthemcrouwel.com/projects/rotterdam-central-station) 說明兩側街區的反差、金屬屋頂指向市中心、木材和玻璃入口，以及與站前廣場銜接的三角輪廓。
+
+島上重畫偏向接駁站的非對稱折頂。銀灰金屬分縫、木質簷底、銅色燈帶與前庭的玻璃山牆在同一屋面下。月台一面較低，天窗橫跨站廳。保留原站名、站鐘、黃線、售票和驗票設備。本島車站與列車尺寸、可走範圍及轉乘路線是教學場景自訂值。
+
+## 25　體育館站 · island-sports
+
+[鹿特丹中央車站設計團隊 Benthem Crouwel Architects](https://www.benthemcrouwel.com/projects/rotterdam-central-station) 說明以不同尺度回應市中心及住宅區的乘客流量。島嶼站採大折頂，體育館站採開放的窄月台與連續採光帶，兩站以金屬折邊和暖木簷底呼應。
+
+本島自行設計的四組分叉柱、玻璃跨幅和金色雨棚飾邊避開月台黃線。保留北端體育館步道、到站指引、側邊護欄與候車區。分叉柱和出入口尺寸按本島所有車門開合位置配置。
+
+## 26　市中心捷運站 · metro-centre
+
+[斯德哥爾摩市旅遊局的 Solna Centrum 站介紹](https://www.visitstockholm.com/o/solna-centrum-subway-station/) 提到晚霞紅色與森林綠色的組合。[沿線車站總覽](https://www.visitstockholm.com/see-do/attractions/art-in-the-subway/) 展示如何讓乘客藉由牆面與月台辨識不同站點。
+
+島上以夕照色折面和細金色紋理構成連續拱頂。三角樹冠由原創幾何組成，沿樓梯延續至街口，和市中心站原有的深綠站牌一起辨認方向。此為固定的建築牆頂飾面，沒有複製原作圖樣、外站名稱或創設展品空格。
+
+## 27　校園捷運站 · metro-campus
+
+[斯德哥爾摩市旅遊局的 T-Centralen 地下車站介紹](https://www.visitstockholm.com/o/t-centralen/) 說明以藍色和簡單花葉紋舒緩換乘時的匆忙感。[車站藝術總覽](https://www.visitstockholm.com/see-do/attractions/art-in-the-subway/) 是兩站採用不同辨識線索的參照。
+
+島上把原創藍色枝葉沿白色拱頂兩側向中央生長，入口金屬肋與側面斜撐也使用分枝形狀。街面以玻璃弧頂引導進站，回程在入口吊牌背面另設往校園方向的正讀文字。色帶為建築飾面，沒有使用原作畫面或原站名稱。
+
+## 28　美術館 · art-gallery
+
+[RSHP 設計團隊資料](https://rshp.com/projects/culture-and-leisure/centre-pompidou/) 與 [RPBW 建築師事務所專案頁](https://www.rpbw.com/project/centre-georges-pompidou) 介紹巴黎龐畢度中心的外露結構、外置設備管線及斜向透明通道。
+
+美術館沿廣場用白色斜撐和兩對彩管表現外置結構。紅色斜管接向採光頂，取斜向通道在立面上升的輪廓，是門廳採光構件。遊客由地面的單一通道進出，在剪影工坊、光影展廳、倍率長廊和試映室之間行走。收藏展廊從試映室後方延長，後緣、燈與路徑取自展品資料。沒有安排空白樓層或預留展示格。
+
+## 29　學校 · school
+
+[阿迦汗建築獎的甘多小學案例與工程照片](https://the.akdn/en/how-we-work/our-agencies/aga-khan-trust-culture/akaa/primary-school) 與 [普立茲克獎 2022 年得主資料](https://www.pritzkerprize.com/laureates/diebedo-francis-kere) 說明覆蓋土磚教室的金屬棚、出簷遮陽、可通風的屋架與下層天花。
+
+島上將波紋金屬板與開縫陶磚分為兩層，讓人在教室內的通風模型旁仰望鋼桁架。東西窗和正面百葉留出視線。原立面題所指的磚塔、山牆和時鐘保留。氣流箭頭示意對流方向，沒有模擬或宣稱真實降溫量。
+
+商場北翼改造後，一併修整相鄰校園步道。圖書館後方到觀月台之間的鋪面隨兩棟建築的間距定位。環視遮擋依商場主樓和北翼分區，保留學校後方的可視空地。路線沿用島上的街道配置。
+
+## 30　圖書館 · library
+
+[Snøhetta 的卡加利中央圖書館專案與照片](https://www.snohetta.com/projects/calgary-central-library) 可見木質弧拱向入口收攏、六角形構件包圍採光玻璃，並藉不同的透光程度區分公共空間和安靜閱覽區。
+
+島上以偏心的木拱對準原有大門，沿閱覽區延伸成細木肋。立面的六角外框與可轉動的直向窗格分開，閱覽桌旁保留看向街道的開口。室外閱覽角、自助借閱和還書動線沿用島上場地配置。
+
+## 31　軍營展示區 · camp-visitor
+
+| 地點與來源 | 對照位置與採用特徵 |
+|---|---|
+| 英國劍橋郡 [IWM Duxford](https://www.iwm.org.uk/visits/iwm-duxford) | 園區把多座機庫串成可以分頭參觀的室內展場。在島上從同一個步行中庭看見兩座入口，地磚和箭頭以青綠、赭紅分流。 |
+| [American Air Museum](https://www.iwm.org.uk/visits/iwm-duxford/american-air-museum) | 觀察大跨屋蓋下的連續陳列空間。島上用分段弧桁架、中央採光帶和靠側牆的模型展臺維持暢通的中軸。 |
+
+兩間展室只展示虛構的民用空間轉型，模型從舊庫房到共享長桌。室內長度逐件累加，後牆、花園、燈具、展牌、碰撞與導覽共用同一份展品資料。
+
+## 31b　軍營遠景與商場交界 · camp-visitor
+
+沿用 [IWM Duxford](https://www.iwm.org.uk/visits/iwm-duxford) 的並列機庫和中庭分流。遠看保留兩座不同長度的弧頂、採光牆、院門和地色，走近才建立真實的展品和燈具。遠、近兩版共用同一份展品尺寸和後牆位置。
+
+## 32　電力教學站 · power-hall
+
+| 地點與來源 | 對照位置與採用特徵 |
+|---|---|
+| 丹麥哥本哈根 [BIG · CopenHill](https://big.dk/projects/copenhill-2391) | 參考建築師所示的剖面、外牆和分段坡度。把工業用途與公共綠坡疊在一起。街上看得到折線屋頂、銀灰色外層、步道和植栽。島上的坡度、設備和鋪面均為原創。 |
+| [CopenHill · 屋頂活動](https://www.copenhill.dk/en) | 實例有滑雪、攀爬和步行。島上由後門走到花架座位，再到綠坡展廊近看坡頂與休息步道的模型。遊客走在地面的休息廊與展廊，屋頂是觀察模型。 |
+
+原電力教學的五個裝置沿用各自座標和功能。新增展示的是建築與公共空間。雨水花園是延伸的示意模型，沒有描述實際廠區設備、排水管線或開放路線。
+
+## 32b　商場書店 · 西側挑空
+
+[義大利國家旅遊網站 · 米蘭拱廊](https://www.italia.it/en/lombardy/milan/vittorio-emanuele-ii-gallery) 的覆頂步行街和 [東京代官山書店](https://store.tsite.jp/daikanyama/english/) 的主題書區提供本次調整的依據。把門楣下的招牌收進夾層邊線，從挑空下方能看見採光頂，在結帳台仍可讀出店名。
+
+## 33　晶圓學習館 · wafer-hall
+
+| 地點與來源 | 對照位置與採用特徵 |
+|---|---|
+| [比利時魯汶 imec · 300 mm 潔淨室](https://www.imec-int.com/en/infrastructure) | 參考研發潔淨室、潔淨作業空間與設備層分隔的思路。入口以原創的格狀晶圓盤、淺色外殼、後退的送風設備和連續觀察帶辨識。 |
+| [荷蘭 ASML · 晶片製作](https://www.asml.com/en/technology/all-about-microchips/how-microchips-are-made) | 以更衣架、連身衣、送風和回風格柵表達降低微粒污染的做法。島上的風淋是原理示意。 |
+| [德國 MicroChemicals · 黃光濾材](https://www.microchemicals.com/PRODUCTS/Yellow-light-products/) | 採用琥珀色玻璃與黃光觀察臺，呈現阻隔部分短波長光線的用途。 |
+| [日本村田機械 · 潔淨室搬運](https://www.muratec.com/cfa/) | 參考天花板軌道的垂直升降，用兩個高度不同的載具與機台示範工件交接。 |
+
+入口、休息廊和展示動線是虛構的教學場館。原有八個操作位置與實驗順序不變。加展測試的密封運送車只在驗證副本中出現。
+
+## 34　教學醫院 · hospital
+
+| 地點與來源 | 對照位置與採用特徵 |
+|---|---|
+| [新加坡邱德拔醫院 · 建築設計單位 RMJM](https://rmjm.com/portfolio/khoo-teck-puat-hospital-singapore/) | 參考有植栽的退台、病房塔樓之間的花園和病房望向池水的視線。島上門口能看見兩翼和中央採光高窗。由診間後門到有遮蔭的步道，可以看到百葉、池水、綠籬和臨池長凳。 |
+| [新加坡醫療集團 · 醫院介紹](https://www.nhghealth.com.sg/ktph) | 參照對象是新加坡義順的綜合醫院。保留島內原有教學醫院和報到、診間、候診動線。 |
+
+島內只開放地面層，屋頂和上層病房為外觀模型。池畔展廊展示原創的簡化人體構造模型，沒有病歷、真實影像、診斷或治療建議。

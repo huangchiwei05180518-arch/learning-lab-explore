@@ -4,7 +4,7 @@ import {mall,civic,marketSite,airfield,clinic,farm,healthLane} from './architect
 import {civicOutsideBlocked} from './architecture/civic-plan.js';
 import {fireStreet} from './architecture/fire-plan.js';
 import {hospitalLobby,hospitalBlocked} from './hospital-lobby.js?v=city-hospital-lobby-1';
-import {campWalkDecision} from './camp-exhibition.js?v=city-camp-indoors-1';
+import {campWalkDecision,campIndoorAt} from './camp-exhibition.js?v=city-camp-indoors-1';
 import {courtBlocked} from './rain-court.js?v=city-rain-court-1';
 import {marketBlocked} from './neighborhood-market.js?v=city-neighborhood-market-1';
 import {forecourtRestBlocked} from './forecourt-rest.js?v=city-forecourt-rest-1';
@@ -74,6 +74,7 @@ export const featuredDistricts = ['ecosystem-estuary','hospital','observatory','
 export function districtAt(x,z,elevation=0) {
   if(elevation===0&&skyDeck.within(x,z,skyDeck.lane))return districtById.get('observatory');
   if(elevation===0&&spaceCentre.within(x,z,spaceCentre.approach))return districtById.get('spaceport');
+  if(campIndoorAt(x,z))return districtById.get('camp-visitor');
   const campus=atCampus(x,z);if(campus)return districtById.get(campus.id);
   const curb=shuttleStopAt(x,z);if(curb>=0)return curbs[curb];
   if(civic.within(x,z,civic.approach))return districtById.get('police-station');
@@ -90,6 +91,13 @@ export function districtAt(x,z,elevation=0) {
   if(airfield.within(x,z,airfield.approach))return districtById.get('aviation-terminal');
   if(waferNearby(x,z))return waferHall;
   if(powerNearby(x,z))return powerHall;
+  // The centre street entrance belongs to the mall. The public cinema
+  // marker still starts on the cross street, at the foot of the stairs.
+  if(mall.within(x,z,mall.approach)){
+    const [u,v]=mall.local(x,z);
+    if(elevation===0&&u>=-5.7&&u<=1.7&&v>=37.4)return districtById.get('shopping-centre');
+    if(elevation===2.55&&u>=-11.068&&u<=1.7&&v>=34.74)return districtById.get('cinema');
+  }
   const indoors=mallRoomAt(x,z);
   // The shared corridor is part of the mall. At each shop door keep
   // observation and Return to entry linked to that shop's own map ID.

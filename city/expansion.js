@@ -1,4 +1,5 @@
 import {skyEntry} from './sky-frame.js';
+import {mallDirections} from './mall-layout.js';
 import {readingList,campusPlaces} from './architecture/learning-plan.js';
 import {hospitalLobby} from './hospital-lobby.js?v=city-hospital-lobby-1';
 import {fireLookoutAlt,fireLookoutFallback} from './fire-lookout.js?v=island-streets-1';
@@ -374,7 +375,7 @@ export function createCityExpansion({go,showDialog,getEngine,observationEntry,in
   function stationLearning(){
     const lesson=element('section',null,{class:'city-landmark-learning','aria-label':'站前觀察'});
     lesson.append(element('h3','站前找三處'),
-      element('p','找出波浪屋頂下的站徽、通往月台的黃線，以及通往接駁站的橘色站牌。要轉乘公車，該往哪走？'));
+      element('p','找出金屬折頂下的站徽、通往月台的黃線，以及通往接駁站的橘色站牌。要轉乘公車，該往哪走？'));
     const answer=element('details');
     answer.append(element('summary','核對我的觀察'),
       element('p','站徽下是大廳入口。進站後沿黃線走過驗票口就到月台。轉乘接駁車則從大廳回到站前，面向正門時往右找橘色站牌。'));
@@ -407,7 +408,7 @@ export function createCityExpansion({go,showDialog,getEngine,observationEntry,in
     const habitat=place.kind==='ecology';
     const shared=canonicalPlace(place);
     localTitle.textContent=cinemaFallback?'電影院・2樓':shared?.name??place.name;
-    localNote.textContent=!getEngine()&&place.id==='island-station'?'圖文版｜波浪屋頂下是車站大廳，左側售票，正前方通往島內線月台，站外右側可轉乘接駁車。'
+    localNote.textContent=!getEngine()&&place.id==='island-station'?'圖文版｜金屬折頂下是車站大廳，左側售票，正前方通往島內線月台，站外右側可轉乘接駁車。'
       :!getEngine()&&place.id==='police-station'?'藍白門廊與市民資訊廳是虛構的公共空間。'
       :!getEngine()&&place.id==='fire-station'?'中央行人門通往虛構的防災教育室，左側是消防車庫。圖文版不提供步行。'
       :place.summary||'看這一帶的植被，再沿步道往其他棲地。';
@@ -473,6 +474,8 @@ export function createCityExpansion({go,showDialog,getEngine,observationEntry,in
           element('p',school?'抬頭找天花和金屬屋頂間的空隙，觀察教室怎麼通風。':'從閱讀桌望向步道，看看深屋簷和直立木格柵怎麼遮陽。'),
           element('p','此處為島上原創的教學建築，空間和設備均為示意。'),
           element('a',source[0],{href:source[1],target:'_blank',rel:'noopener noreferrer'}));
+        if(!school)ref.append(element('p','抬頭看入口的木拱，再找窗外一格格的六角框。'),
+          element('a','卡加利中央圖書館 · Snøhetta',{href:'https://www.snohetta.com/projects/calgary-central-library',target:'_blank',rel:'noopener noreferrer'}));
         localActions.append(ref);
         localPlaces.append(visit('西側體育館','sports'),visit('捷運校園站','metro-campus'));
       }
@@ -595,9 +598,11 @@ export function createCityExpansion({go,showDialog,getEngine,observationEntry,in
     }
     // Entering by URL can render the observation menu before the walk is ready.
     // Rebuild it on either edge, including a lost context at the same desk.
-    const relief=(district==='fire-station'||district==='police-station')&&!getEngine();
+    const stillGuide=!getEngine()&&(district==='fire-station'||district==='police-station'||
+      district==='island-station'||district==='island-sports'||district.startsWith('metro-')||
+      district.startsWith('shuttle-'));
     const key=state.gymGuide?'gym:guide':marketView?'market':cinemaFallback?'cinema:still-upper':
-      relief?district+':still':district;
+      stillGuide?district+':still':district;
     if(key!==initialized){
       initialized=key;location=district;
       if(menu==='place')closeMenu();
@@ -670,12 +675,12 @@ export function createCityExpansion({go,showDialog,getEngine,observationEntry,in
           :courtNote(state.court)||marketNote(state.market);
       }
       if(place.id==='cinema')localNote.textContent=state.indoors==='cinema-upper'
-        ?'沿原樓梯回到一樓售票大廳，也可以走二樓迴廊到中庭電梯。'
+        ?mallDirections.upper
         :cinemaFallback?'這張圖是二樓放映區。可用下方的「回購物中心一樓」回到大廳圖文。'
         :place.summary;
       if(place.id==='shopping-centre')localNote.textContent=state.indoors==='mall-passage'
-        ?'青綠門回中庭，橘門進服飾店，紫門通往電影院。'
-        :state.indoors?'沿後方走廊前往服飾店、電影院。從原門可回街道。':place.summary;
+        ?mallDirections.passage
+        :state.indoors?'沿後方走廊前往服飾店或美食街，搭電梯上二樓看電影。':place.summary;
     }else if(action.hasAttribute?.('aria-controls')){
       action.removeAttribute('aria-controls');action.removeAttribute('aria-expanded');
     }

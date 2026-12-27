@@ -1,9 +1,9 @@
-import {stationVault,platformCover,dial,clockPoint} from './terminal-forms.js';
+import {stationVault,platformCover,branchCover,dial,clockPoint} from './terminal-forms.js';
 // The island terminal. All lengths are in stationSite's plan frame.
 import {stationSite as site} from './sites.js';
 import {studio} from './studio.js';
 import {workPoints} from './transport-studio.js';
-import {ticketDesk,ticketMachine,gates,canopyHeight as height,stationPanels,departures,stationRooms,stationPlan,stationFurniture,stationIndoorAt,waitingSeats,outsidePlants,squareLights,sportsPillars} from '../island-station.js';
+import {ticketDesk,ticketMachine,gates,canopyHeight as height,stationPanels,departures,stationRooms,stationPlan,stationFurniture,stationIndoorAt,waitingSeats,outsidePlants,squareLights} from '../island-station.js';
 import {islandPlatforms,railFrame,waitZ,islandBoardingAt} from '../station-line.js';
 import {islandCoach} from './station-coach.js';
 
@@ -232,7 +232,8 @@ function platforms(s){
       box(white,u+dir*.793,.129,waitZ,.062,.014,1.563);
       box(white,u+dir*.601,.129,waitZ+.748,.428,.013,.071);
     }
-    const marker=u+(u<0?2.824:-2.875);
+    // Keep the name between the two mullions seen from the ticket gate.
+    const marker=u+(u<0?2.824:-3.51);
     soft(ink,marker,2.843,-5.887,3.327,.597,.141,.082);
     sign(p.name,marker,2.846,-5.804,3.177,.527,0,blue,yellow);
     sign(p.name,marker,2.846,-5.97,3.177,.527,Math.PI,blue,yellow);
@@ -286,31 +287,28 @@ function sportsBranch(s){
   }
   box(ink,x,.25,lo-.436,2.377,.521,.157);
   for(let i=-2;i<=2;i++)box(gold,x+i*.447,.307,lo-.35,.193,.292,.074,0,0,-.394);
-  for(const [u,v] of sportsPillars){
-    box(teal,u,1.724,v,.174,3.324,.178);
-    box(white,u,.424,v,.208,.688,.209);
-    tube(metal,[u,2.184,v],[u-1.687,3.21,v],.073);
-    box(wood,mid,3.264,v,w+.21,.158,.158);
-  }
+  branchCover(s,site,true);
   for(const y of [.412,.942]){
     box(metal,east-.047,y,z,.078,.063,hi-lo);
     box(metal,mid,y,hi-.021,w,.063,.078);
   }
-  box(wood,mid,3.377,z,w+.338,.107,hi-lo+.647);
-  box(teal,mid,3.483,z,w+.427,.155,hi-lo+.762);
-  box(glow,mid-.81,3.21,z,.096,.049,hi-lo+.25);
+  box(glow,x+3.638,3.373,z,.099,.034,hi-lo-.22);
   for(const dir of [-1,1]){
     const vz=z+dir*5.201;
     soft(teal,mid,2.796,vz,w-.228,.654,.126,.081);
     sign('R2   體育館站',mid,2.783,vz+dir*.079,3.193,.542,dir<0?Math.PI:0,blue,yellow);
     sign(dir<0?'出口  ↑  體育館':'回頭往體育館',mid,2.785,vz-dir*.079,3.209,.493,dir<0?0:Math.PI,blue);
-    for(const d of [-1,1])box(ink,mid+d*1.374,3.179,vz,.055,.292,.061);
+    for(const d of [-1,1]){
+      const x0=mid+d*1.374,top=d<0?3.617:3.335;
+      box(ink,x0,(3.085+top)/2,vz,.055,top-3.085,.061);
+    }
   }
   box(ink,x+1.755,2.267,z,.152,.362,2.061);
   sign('往 知識島嶼站',x+1.837,2.267,z,1.82,.279,half,blue,yellow);
-  for(const d of [-1,1])box(metal,x+1.755,2.846,z+d*.886,.043,.843,.046);
+  for(const d of [-1,1])box(metal,x+1.755,3.053,z+d*.886,.043,1.261,.046);
   sign('體育館  →',east-.178,2.458,z,2.734,.454,-half,blue,warm);
   box(ink,east-.087,2.453,z,.141,.541,2.919);
+  for(const d of [-1,1])box(ink,east-.087,3.113,z+d*1.267,.059,.858,.062);
 }
 
 function square(s){
