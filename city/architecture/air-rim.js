@@ -130,35 +130,57 @@ export function apronEdge(s,close){
     s.box(0x63deed,a,.096,b,.136,.018,.064);
   }
 }
+// One plan for the distant airliner and the parked craft. Positive z
+// points to the radome. Each wing station gives span, rise, leading edge,
+// trailing edge and local half-depth. The final ribs curl upward.
+export const sweep=[
+  [.516,1.219,1.512,-1.163,.144],[1.091,1.256,1.05,-1.387,.124],
+  [1.814,1.312,.492,-1.563,.095],[3.283,1.456,-.637,-1.899,.071],
+  [4.337,1.62,-1.444,-2.209,.048],[4.618,1.748,-1.681,-2.284,.034],
+  [4.774,1.986,-1.929,-2.387,.023],[4.897,2.439,-2.39,-2.558,.014]
+];
+export function wingPoint(a,i,t,face=1){
+  const [x,y,fore,aft,d]=sweep[i];
+  const h=d*(.028+.986*Math.sin(Math.PI*Math.sqrt(t)));
+  return [a*x,y+face*h-.053*t*(1-i*.128),fore+(aft-fore)*t];
+}
+export const finProfile=[[-.058,1.835,-4.897],[-.058,3.913,-5.116],
+  [-.058,3.913,-4.491],[-.058,3.743,-4.219],[-.058,2.182,-3.013],[-.058,1.853,-2.533]];
+export const sectionArc=(i,z,r=1)=>[r*2.409*Math.cos(i),1.261+r*2.218*Math.sin(i),z];
+
 function apronProfile(s){
   apronEdge(s,false);
-  // A hollow fuselage for the training aisle. Do not close either end.
-  const [x,z]=section.position;
-  const near=z-2.639,far=z+2.639;
-  const point=(i,k)=>[x+2.31*Math.cos(i*pi/10),1.702+2.092*Math.sin(i*pi/10),k];
-  for(let i=-2;i<12;i++){
-    const paint=i===0||i===9?ink:milk;
-    s.face(paint,point(i,near),point(i+1,near),point(i+1,far),point(i,far));
-  }
-  s.box(lagoon,x,.281,z,3.884,.385,5.326);
+  s.group(...section.mount(),()=>{
+    for(let i=-2;i<12;i++){
+      const a=i*pi/10,b=(i+1)*pi/10;
+      s.face(i===0||i===9?ink:milk,sectionArc(a,-2.705),sectionArc(b,-2.705),sectionArc(b,2.705),sectionArc(a,2.705));
+    }
+    s.box(lagoon,0,-.014,0,4.342,.051,5.451);
+  });
   const v=vehicles.plane;
-  s.tube(0xf7edcf,[v.x,1.379,v.z-4.196],[v.x,1.379,v.z+2.866],.771,.678,10);
-  s.tube(0xefedda,[v.x,1.361,v.z-5.12],[v.x,1.379,v.z-4.196],.177,.771,10);
-  s.tube(lagoon,[v.x,1.379,v.z+2.866],[v.x,1.682,v.z+4.942],.678,.237,8);
-  s.box(ink,v.x,1.814,v.z-4.434,.945,.254,.23);
-  for(const d of [-1,1]){
-    const wing=[[v.x,1.191,v.z-1.024],[v.x+d*4.923,1.526,v.z+1.235],
-      [v.x+d*4.923,1.526,v.z+1.961],[v.x,1.191,v.z+1.161]];
-    if(d>0)wing.reverse();
-    s.face(milk,...wing);
-    s.face(metal,...wing.reverse());
-    const u=v.x+d*2.241;
-    s.tube(ink,[u,.884,v.z-.804],[u,.884,v.z+.494],.37,.283,7);
-  }
-  const fin=[[v.x,1.89,v.z+2.661],[v.x,3.702,v.z+4.411],
-    [v.x,3.702,v.z+4.832],[v.x,1.618,v.z+4.847]];
-  s.face(ink,...fin);
-  s.face(ink,...fin.reverse());
+  s.group(v.x,.063,v.z,v.yaw,()=>{
+    s.tube(milk,[0,1.493,-2.178],[0,1.492,3.381],.761,.738,12);
+    s.tube(milk,[0,1.492,3.381],[0,1.379,4.243],.738,.542,12);
+    s.tube(milk,[0,1.379,4.243],[0,1.198,5.126],.542,.168,12);
+    s.tube(lagoon,[0,1.493,-2.178],[0,1.798,-5.046],.761,.126,10);
+    s.box(0x133543,0,1.883,4.005,.801,.239,.469,.297);
+    for(const a of [-1,1]){
+      s.box(ink,a*.744,1.628,.172,.044,.128,4.509);
+      for(let i=1;i<sweep.length;i++){
+        const panel=[wingPoint(a,i-1,0),wingPoint(a,i,0),wingPoint(a,i,1),wingPoint(a,i-1,1)];
+        s.face(i>5?lagoon:milk,...panel);
+        s.face(metal,...panel.reverse());
+      }
+      s.tube(lagoon,[a*1.708,.764,-.606],[a*1.708,.764,.943],.298,.518,9);
+      s.tube(ink,[a*1.708,.764,.943],[a*1.708,.764,.956],.435,.435,9);
+      s.box(milk,a,1.847,-4.268,1.884,.094,.646,0,a*.38);
+      s.tube(ink,[a*.848,.224,-.59],[a*.848,.224,-.217],.192,.192,7);
+    }
+    s.face(ink,...finProfile.slice(0,4));
+    s.face(ink,...[finProfile[0],...finProfile.slice(3)]);
+    s.face(lagoon,...finProfile.slice(0,4).reverse());
+    s.face(lagoon,...[finProfile[0],...finProfile.slice(3)].reverse());
+  });
 }
 // The bends in the airport approach leave planted strips outside both
 // walking networks. Two offset openings preserve the path to the terminal.
