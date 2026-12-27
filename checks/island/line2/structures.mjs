@@ -777,6 +777,37 @@ export async function parts(mode){
       handrail:[[-.263,1.482,.206],[.47,1.858,-.67],60,false]
     };
   }
+  if(mode==='rail-treads'){
+    const {build}=await import('./city/architecture/station-studio.js');
+    const {islandPlatforms,railFrame}=await import('./city/station-line.js');
+    const {stationSite}=await import('./city/architecture/sites.js');
+    const {bend,radius}=stationSite;
+    for(const _ of build(list)){}
+    const train=list.find(q=>q.name==='island-coach');
+    const path=options.distanceByView={};
+    cams={};
+    const take=(name,distance,eye,aim,fov)=>{
+      path[name]=distance;
+      const [x,z,yaw]=railFrame(distance),a=Math.cos(yaw),b=Math.sin(yaw);
+      const inFrame=([u,h,v])=>[x+u*a+v*b,h,z-u*b+v*a];
+      cams[name]=[inFrame(eye),inFrame(aim),fov,false];
+    };
+    const mid=bend+radius*Math.PI/4;
+    for(const [name,d] of [['straight',bend-6.62],['enter',bend],['curve',mid]]){
+      take(name+'Bearing',d,[1.662,.292,2.446],[1.689,.342,.721],39);
+      take(name+'Opposite',d,[1.644,.264,-2.396],[1.691,.35,-.721],39);
+      if(name==='straight')take(name+'Side',d,[4.617,5.711,9.458],[.5,1.268,0],43);
+      else take(name+'Side',d,[.034,1.611,11.824],[0,1.356,0],39);
+    }
+    take('branch',mid,[.061,13.944,.148],[.031,0,0],44);
+    take('track',mid,[8.975,3.547,6.114],[1.533,1.154,.135],48);
+    take('return',mid,[-9.731,3.588,6.712],[-1.88,1.047,.106],47);
+    decorate=model=>{
+      const show=name=>train.rig.sync({z:path[name],open:0,destination:islandPlatforms[2].id});
+      model.userData.viewPose=show;
+      show('curveSide');
+    };
+  }
   if(mode==='metro-entry'){
     const {platforms}=await import('./city/architecture/metro-plan.js');
     const {buildMetroStation,buildMetroGround}=await import('./city/metro.js');

@@ -543,3 +543,9 @@
 - 從斯德哥爾摩 [Solna Centrum](https://www.visitstockholm.com/o/solna-centrum-subway-station/) 的夕照紅與森林綠取色。市中心站將原本站內的岩拱折面延伸為街景折簷，天窗留在中段。
 - 參考 [T-Centralen 的藍白枝葉](https://www.visitstockholm.com/o/t-centralen/)及[斯德哥爾摩地鐵藝術](https://www.visitstockholm.com/see-do/attractions/art-in-the-subway/)，校園站讓深藍柱和淺藍分枝托住透光拱面。支架、比例與配色依島上梯口設計。
 - 以 `DISTANCE_SET=subway` 走原有兩個街角，`node checks/island/line2/street-metro.mjs` 對兩組簡化模型分別抽測 1,144 處頂蓋、淨空及踏階，另查每側扶手的五個牆面支點。詳細站內與車輛使用既有的 `metro`、`metro-vault`、`metro-clearance` 檢查。
+
+## 46d　島內觀景火車的端窗、輪對與緩衝裝置
+
+借[瑞士冰河列車](https://www.glacierexpress.ch/en)的斜向全景窗、成組對座和沿窗長色帶，參照[日本小田急觀景列車](https://odakyu-global.com/passes/romancecar/)的前方展望。縮到島內單節、雙向運轉車體，重新組合紅白側帶、斜面端窗、三組燈、雙緩衝器、低位連結裝置和車頂百葉。名稱、識別圖記、座椅編排與比例採島內設計。另一款[通勤列車參照](https://www.tokyometro.jp/corporate/enterprise/passenger_rail/cars/working/marunouchi_2000/index.html)保留圓窗與沿壁長椅。
+
+輪對依島內軌面和原有路線函式定位。轉向、滾動與軸承只作用於車體零件。使用 `node checks/island/line2/rail-treads.mjs` 對直線、曲線、兩個銜接段與三個車站驗算。另以 `rail-pair` 實乘兩種交通工具，`rail-treads` 的 12 個車外鏡位單獨比較，不列為玩家視角。
