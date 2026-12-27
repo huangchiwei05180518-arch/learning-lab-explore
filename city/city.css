@@ -1405,7 +1405,11 @@ body:has(.scene.scene-expanded){overflow:hidden}
   padding:7px 10px;font-size:.94rem;line-height:1.28;pointer-events:auto;
   border:1px solid #ffebb4;background:#ffe19a;color:#392603
 }
-#viewer #play-plane:not([hidden]){
+#play-ski::before{
+  content:"";width:22px;height:19px;background:#0e587d;
+  clip-path:polygon(0% 94%,38% 8%,59% 48%,74% 28%,100% 94%,64% 94%,38% 40%,17% 94%)
+}
+#viewer #play-ski:not([hidden]),#viewer #play-plane:not([hidden]){
   background:#c0f2fc;color:#093452;border-color:#f0fffd;max-width:none
 }
 #play-plane::before{

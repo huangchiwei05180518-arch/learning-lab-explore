@@ -50,4 +50,8 @@ export const pilotSeals=[{
   name:'側風降落',id:'pilot-crosswind',place:'aviation-terminal',zone:'飛行體驗',source:'航空交通區民航機',
   instruction:'在航空交通區選「去開飛機」，到民航機前練習側風降落。迎著側風稍微轉動機頭，對準跑道中線，降到綠帶時抬頭。'
 }];
-export const challenges=[...moonSeals,...fireSeals,...civicSeals,...sportSeals,...coastSeals,...pilotSeals];
+export const skiSeal={
+  name:'滑雪過旗門',id:'sport-ski',place:'ecosystem-alpine',zone:'高山運動',source:'高山模擬雪道',
+  instruction:'到高山選「滑雪過旗門」。左右轉彎，穿過三道旗門，再煞車停在綠區，看看速度怎麼影響煞停距離。'
+};
+export const challenges=[...moonSeals,...fireSeals,...civicSeals,...sportSeals,...coastSeals,...pilotSeals,skiSeal];

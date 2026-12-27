@@ -512,6 +512,7 @@ returnToEntry.addEventListener('click',()=>{
 // catalogue and standalone exhibition retain their original cover.
 const ribbonPoster='city/ribbon-preview.webp';
 const roomPoster=room=>room?.image==='ribbon'?ribbonPoster:'city/'+(room?.image||'campus')+'.webp';
+const skiButton=$('play-ski'),skiGame=optional(()=>import('./play/ski.min.js?v=1'),'./play/ski.min.js');
 const jetButton=$('play-plane'),jetGame=optional(()=>import('./play/landing.min.js?v=2'),'./play/landing.min.js');
 const cycleButton=$('ride-cycle'),cycleGame=optional(()=>import('./play/cycle.min.js?v=1'),'./play/cycle.min.js');
 const boardButton=$('ride-board'),vaultButton=$('play-vault');
@@ -530,6 +531,8 @@ const sports={
 };
 let closeCourt;
 function syncCourt(s){
+  skiButton.hidden=!engine||!s.ski||s.inspection||s.arriving||s.roomUnavailable;
+  if(skiButton.hidden&&!skiButton.disabled)setText(skiButton,'滑雪過旗門');
   jetButton.hidden=!engine||!s.aircraft||s.inspection||s.arriving||s.roomUnavailable;
   jetButton.toggleAttribute('data-at-plane',s.aircraft==='stand');
   if(!jetButton.disabled&&!jetButton.hidden)setText(jetButton,s.aircraft==='stand'?'側風降落':'去開飛機');
@@ -586,7 +589,7 @@ async function approachCourt(key='serve'){
 async function startGame(load,entry,key){
   const {play}=await load();
   if(closeCourt||entry.hidden||state.arriving||state.inspection||dialog.open)return;
-  const ready=entry===jetButton?state.aircraft==='stand':
+  const ready=entry===skiButton?state.ski:entry===jetButton?state.aircraft==='stand':
     entry===boardButton||entry===vaultButton?state.skate:entry===cycleButton?state.cycle==='rack':onCourt(state,key)&&!busyShooting(state);
   if(!ready)return;
   closeCourt=play(viewer,engine,()=>{
@@ -594,6 +597,17 @@ async function startGame(load,entry,key){
     if(!entry.hidden)entry.focus({preventScroll:true});
   });
 }
+skiButton.addEventListener('click',async()=>{
+  if(closeCourt||skiButton.disabled||skiButton.hidden||!engine)return;
+  skiButton.disabled=true;setText(skiButton,'準備雪道…');
+  try{
+    await startGame(skiGame,skiButton);
+    setText(skiButton,'滑雪過旗門');
+  }catch(error){
+    console.warn('雪道暫時無法開始',error);
+    setText(skiButton,'重試滑雪');
+  }finally{skiButton.disabled=false;}
+});
 async function approachAircraft(){
   if(closeCourt||jetButton.disabled||jetButton.hidden||!engine)return;
   const focus=()=>requestAnimationFrame(()=>{

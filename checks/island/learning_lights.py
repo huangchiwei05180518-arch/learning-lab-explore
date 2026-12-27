@@ -65,10 +65,11 @@ def run(b,url,w,args):
         steps.append(dict(tag=tag,**v))
         p.screenshot(path=dest/(tag+'.png'),scale='css')
         print(w,tag,v['summary'],v['earned'],v['bad'],flush=True)
-        assert not v['bad'] and v['overflow']<2 and len(v['rows'])==11 and len(v['directory'])==9
-        assert str(n)+' / 11' in v['summary'] and sum(t['signal']=='2' for t in v['rows'])==n
+        assert not v['bad'] and v['overflow']<2 and len(v['rows'])==12 and len(v['directory'])==10
+        assert str(n)+' / 12' in v['summary'] and sum(t['signal']=='2' for t in v['rows'])==n
         assert set(v['earned'])==set(marks)
         assert v['directory']['aviation-terminal']['signal']=='0'
+        assert v['directory']['ecosystem-alpine']['signal']=='0'
         assert v['directory']['fire-station']['signal']==fire
         return v
     def open_map():

@@ -11,6 +11,10 @@ from campus import press, save
 
 # These literals are the expected public labels, independent of the index.
 SETS={
+    'ski':('ecosystem-alpine',[
+        ('sport-ski','滑雪過旗門'),
+        ('sport-ski','✓ 高山運動 · 滑雪過旗門'),
+    ]),
     'pilot':('aviation-terminal',[
         ('pilot-crosswind','側風降落'),
         ('pilot-crosswind','✓ 飛行體驗 · 側風降落'),
@@ -128,6 +132,13 @@ def run(browser,site,width,out,kind,links):
                 press(p,'#'+link.get_attribute('id'))
                 p.wait_for_url('**/knowledge-city.html?**')
                 row['source']=p.locator('#island-version').get_attribute('href')
+                if kind=='ski':
+                    go=p.locator('#play-ski')
+                    go.wait_for(timeout=91000)
+                    row['action']=go.inner_text()
+                    assert row['action']=='滑雪過旗門'
+                    assert '高山' in p.locator('#location').inner_text()
+                    assert not p.evaluate("performance.getEntriesByType('resource').some(x=>x.name.includes('/play/'))")
                 if kind=='pilot':
                     go=p.locator('#play-plane[data-at-plane]')
                     go.wait_for(timeout=91000)

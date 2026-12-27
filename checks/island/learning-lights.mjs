@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import {sceneBytes} from '../../city/architecture/resources.js';
 import {landmarks} from '../../city/landmarks.js';
 import {ground,orbit} from '../../city/passport-targets.js';
-import {moonSeals,fireSeals,civicSeals,sportSeals,coastSeals,pilotSeals,challenges} from '../../city/challenge-labels.js?v=1';
+import {moonSeals,fireSeals,civicSeals,sportSeals,coastSeals,pilotSeals,skiSeal,challenges} from '../../city/challenge-labels.js?v=1';
 
 // A test-only EventTarget exercises the same mark event and disposal.
 const bus=new EventTarget();
@@ -22,12 +22,16 @@ const {complete}=await import('../../city/learning-record.js');
 const {lightPlan}=lights;
 const plans=lightPlan(()=>false);
 assert.equal(plans.lit,0);
-assert.equal(plans.buildings.size,9);
-assert.equal(plans.circuits.length,11);
-assert.deepEqual(plans.circuits.map(g=>g.total),[1,1,1,7,5,moonSeals.length,fireSeals.length,civicSeals.length,sportSeals.length,coastSeals.length,pilotSeals.length]);
+assert.equal(plans.buildings.size,10);
+assert.equal(plans.circuits.length,12);
+assert.deepEqual(plans.circuits.map(g=>g.total),[1,1,1,7,5,moonSeals.length,fireSeals.length,civicSeals.length,sportSeals.length,coastSeals.length,pilotSeals.length,1]);
 const ids=plans.circuits.flatMap(g=>g.tasks.map(([id])=>id));
 assert.equal(new Set(ids).size,15+challenges.length);
-assert.equal(lightPlan(()=>true).lit,11);
+assert.equal(lightPlan(()=>true).lit,12);
+const ski=lightPlan(id=>id===skiSeal.id);
+assert.equal(ski.buildings.get('ecosystem-alpine').level,2);
+assert.equal(ski.buildings.get('aviation-terminal').level,0);
+assert.equal(ski.lit,1);
 const pilot=lightPlan(id=>id==='pilot-crosswind');
 assert.equal(pilot.buildings.get('aviation-terminal').level,2);
 assert.equal(pilot.buildings.get('passenger-pier').level,0);
@@ -92,6 +96,10 @@ for(const d of landmarks){
     assert.equal(handlers.size,before);
   }
 }
+// The alpine trail has a directory lamp, without a building or facade.
 assert.equal(lights.lights.lit,11);
+assert.equal(lights.lights.buildings.get(skiSeal.place).level,0);
+complete(skiSeal.id);complete(skiSeal.id);
+assert.equal(lights.lights.lit,12);
 assert.ok(peak<=16*1024);
-console.log('PASS no arrival credit, 11 circuits,',ids.length,'measurements, per-block geometry disposal, one material');
+console.log('PASS no arrival credit, 12 circuits,',ids.length,'measurements, per-block geometry disposal, one material');

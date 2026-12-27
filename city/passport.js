@@ -113,6 +113,7 @@ function choose(row,{visitPlace,engine,afterLanding,expansion,state},station){
 // Returning from a stamp only goes as far as the equipment. If we are
 // already there, keep the view, focus the control and wait for a new action.
 const gear={
+  'sport-ski':'#play-ski',
   'pilot-crosswind':'#play-plane[data-at-plane]',
   'sport-carve':'#ride-board[data-at-track]', 'sport-vault':'#play-vault',
   'sport-cycle':'#ride-cycle[data-at-rack]', 'sport-rally':'#play-court[data-at-table]',
@@ -147,6 +148,14 @@ function revisit(goal,options){
 export function followGoal(id,options){
   const task=challenges.find(g=>g.id===id);
   if(task){
+    if(task.id==='sport-ski'){
+      options.afterLanding(s=>{
+        if(!s.ski||s.guiding||s.arriving||s.roomUnavailable)return;
+        options.expansion.closeMenu();
+        document.getElementById('play-ski')?.focus({preventScroll:true});
+      });
+      return;
+    }
     if(task.id==='pilot-crosswind'){
       options.afterLanding(s=>{
         if(!s.aircraft||s.guiding||s.arriving||s.roomUnavailable)return;
