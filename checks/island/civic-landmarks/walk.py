@@ -97,8 +97,34 @@ def snapshot(v, tag, step=''):
     }""")
     assert rec['overflow'] < 2 and len(rec['near']) <= 1
     data = dict(tag=tag, step=step, pose=pose(p), **rec)
+    if tag.removesuffix('-used') in ('port-03','port-04','port-05','air-09'):
+        data['readout'] = p.evaluate("""()=>{
+          const c=islandMotion.eye, v=document.querySelector('#viewer');
+          const {width,height,left,top}=v.getBoundingClientRect();
+          const camera={width,height,left,top,fov:c.fov,
+            projection:c.projectionMatrix.toArray(),inverse:c.matrixWorldInverse.toArray()};
+          const occluders=[...v.querySelectorAll('button, .sky-tag, #location, #island-fps, #walking-cue')]
+            .filter(e=>e.offsetWidth&&e.offsetHeight&&getComputedStyle(e).visibility==='visible')
+            .map(e=>{const {x,y,right:r,bottom:b}=e.getBoundingClientRect();
+              return {key:e.id||e.className,x,y,r,b}});
+          return {camera,occluders};
+        }""")
     v.data['steps'].append(data)
     v.shot(tag)
+    if tag=='port-04-used':
+        # The inset stays available at the chart. Expanding and closing
+        # it should not advance the walk, change bearing or reset the chart.
+        inset=p.locator('#nearby-map')
+        assert inset.is_visible() and inset.get_attribute('aria-expanded')=='false'
+        press(p,'#nearby-map')
+        p.locator('#nearby-map[aria-expanded=true]').wait_for()
+        settle(p)
+        v.shot(tag+'-map')
+        press(p,'#nearby-map')
+        p.locator('#nearby-map[aria-expanded=false]').wait_for()
+        settle(p)
+        assert pose(p)==data['pose'] and p.locator(USE).inner_text()==rec['text']
+        data['mapRestored']=True
     print(v.w,tag,step,rec['text'],rec['next'], flush=True)
     return data
 

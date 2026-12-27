@@ -38,6 +38,8 @@ import {shoreRouteStage} from './shore-route.js?v=city-shore-route-1';
 import {powerInteriorAt,powerStage,powerIndex,powerBenches} from './power-hall.js?v=city-power-hall-1';
 import {waferInteriorAt,waferStage} from './wafer-hall.js?v=v322-three-way-1';
 import {pierHeight,pierIn,pierStage} from './passenger-pier.js?v=city-passenger-service-1';
+import {ferryCounter,passageChart,helm} from './passenger-service.js?v=city-passenger-service-1';
+import {airPlan} from './architecture/air-zones.js';
 import {aviationCheckpoint} from './aviation-walk.js?v=city-aviation-walk-2';
 import {platforms,subwayY,metroLevel,stairAt,gateBoard} from './architecture/metro-plan.js';
 import {createMetro,metroFloor,metroStations} from './metro.js';
@@ -208,8 +210,27 @@ const courtFrames=sportsPlan.mounted.filter(b=>b.spec.viewSize).map(({frame,spec
   const [x,z,yaw]=gym.pose(frame.views[0]),[w,h]=spec.viewSize;
   return {x,z,yaw,w,h,d:Math.hypot(...spec.view.slice(0,2))};
 });
+// The ticket machine and rudder command sit well to the side of the
+// overhead titles. Frame both at their existing stops, including in a
+// portrait canvas. Half spans are measured per unit of viewing distance.
+const signViews=[
+  [harbour,ferryCounter,.96,.72],[harbour,passageChart,.952,.746],
+  [harbour,helm,1.067,.704],
+  ...airPlan.mounted.filter(item=>item.id==='claim-1').map(({frame})=>[airfield,frame,.918,.821])
+].map(([site,frame,w,h])=>{
+  const [x,z,yaw]=site.pose(frame.views[0]);
+  return {x,z,yaw,w,h,r:site.scale};
+});
 function activityLens(place,aspect,base){
   if(place.elevation||place.flying)return base;
+  for(const {x,z,yaw,w,h,r} of signViews){
+    const dx=place.x-x,dz=place.z-z;
+    if(Math.abs(dx)>1.32*r||Math.abs(dz)>1.32*r)continue;
+    const angle=Math.min(131,2*Math.atan(Math.max(h,w/aspect))*180/Math.PI);
+    const weight=(1-T.MathUtils.smoothstep(Math.hypot(dx,dz)/r,.17,1.32))*
+      T.MathUtils.smoothstep(Math.cos(place.yaw-yaw),.72,.987);
+    if(weight>0)return T.MathUtils.lerp(base,Math.max(base,angle),weight);
+  }
   for(const {x,z,yaw,w,h,d} of courtFrames){
     if(Math.abs(place.x-x)>1.3||Math.abs(place.z-z)>1.3)continue;
     const weight=(1-T.MathUtils.smoothstep(Math.hypot(place.x-x,place.z-z),.12,1.26))*

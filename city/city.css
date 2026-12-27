@@ -1208,7 +1208,7 @@ body:has(.scene.scene-expanded){overflow:hidden}
 }
 /* Leave the destination sign above the pier ramp in view. */
 @media(max-width:480px){
-  #nearby-map[data-id=passenger-pier][aria-expanded=false]:not([data-short]){
+  #nearby-map[data-id=passenger-pier][aria-expanded=false]:not([data-short],[data-counter]){
     top:clamp(144px,37%,168px);width:clamp(84px,50% - 91px,103px)
   }
   #nearby-map[data-id=passenger-pier][aria-expanded=true]:not([data-short]){width:min(205px,100% - 91px)}

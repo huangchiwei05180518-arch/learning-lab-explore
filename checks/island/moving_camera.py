@@ -59,6 +59,7 @@ MOTION="""{
     // may update its matrix twice before paint. Sample only the final eye.
     base.updateMatrixWorld=function(...args){
       const result=update.apply(this,args);
+      if(this.near===.08)trace.eye=this;
       if(trace.active&&this.near===.08){
         if(!next)queueMicrotask(()=>{
           const sample=next;

@@ -162,7 +162,8 @@ function vicinity(viewer,refresh){
     // In front of a stall or the covered check-in porch, the regular
     // inset would obscure the sign and scales. Keep an oriented, tappable
     // piece of the same map. Expanding it restores names and the full plan.
-    const atDesk=use&&!use.hidden&&['studyFlight','studyIntake','studyTraffic'].includes(use.dataset.equipment);
+    const atDesk=use&&!use.hidden&&['studyFlight','studyIntake','studyTraffic',
+      'ferryTicket','ferryMap','rudder'].includes(use.dataset.equipment);
     const counter=narrow&&!expanded&&!p.flying&&(atDesk||
       ((focus.owner==='market'||focus.owner==='clinic'||focus.owner==='air')&&
        focus.site.within(p.x,p.z,focus.site.approach,.67)));
