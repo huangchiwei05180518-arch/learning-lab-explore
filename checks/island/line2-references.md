@@ -505,3 +505,7 @@
 - 鄰里市場以鹿特丹的[馬蹄拱](https://www.provast.nl/project/markthal-rotterdam/)和[索網](https://www.octatube.nl/en_GB/project-item/projectitem/6-cablenet-facades-market-hall-rotterdam.html)為線索，在商店街另一側看入口。
 - 觀月台用格林威治[望遠鏡](https://www.rmg.co.uk/stories/space-astronomy/history-great-equatorial-telescope)和[門鐘](https://www.rmg.co.uk/royal-observatory/attractions/shepherd-gate-clock)作對照，繞過原來的牆角。兩條路皆看向同一位置。
 - 航空交通區比對[星耀樟宜](https://www.safdiearchitects.com/projects/jewel-changi-airport)的網格天幕與入口。留住原有綠籬，改從行人通道內側看穹頂。
+
+## 45j　商場樓上的電影院
+
+參考洛杉磯[電影學院博物館](https://www.rpbw.com/project/academy-museum-of-motion-pictures)以連橋連接觀眾的公共大廳與影院。商場底層延續[米蘭拱廊](https://www.italia.it/en/lombardy/milan/vittorio-emanuele-ii-gallery)的玻璃採光和步行街。從共用樓梯上二樓，售票、等候、放映和影廳在同一層，無獨立地面影城。

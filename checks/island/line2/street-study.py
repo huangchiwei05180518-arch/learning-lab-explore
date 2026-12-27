@@ -2,9 +2,11 @@
 
 DISTANCE_SET names a group in street-views.json. The third ordinate of
 each aim is its height. Targets in the two paths are walked in order.
-No restored position, tour jump, flying or camera override is used.
+No restored position, flying or camera override is used. The cinema
+route uses the mall's own stair guide to visit the upper lobby.
 """
 from foot import *
+from guided_trace import guided_leg
 from math import atan2,dist
 from pathlib import Path
 from visit_receipt import test_visit
@@ -15,6 +17,34 @@ def walk_to(v,axis,end):
     if abs(now[axis]-end)<.31:return
     forward=(pi/2 if now[axis]>end else -pi/2) if axis=='x' else (0 if now[axis]>end else pi)
     along(v,axis,end,forward,tol=.325,height=now['elevation'],room=now['room'])
+
+def upper_floor(v,aim):
+    """Take the signed stair route from the ground-floor map pin, then return."""
+    p=v.page
+    for i in range(1,8):
+        q=guided_leg(v,'cinema-stop-'+str(i))
+        r=q['pose']
+        samples=v.data['legs'][-1]['samples']
+        assert all(-.001<=s[2]<=2.551 for s in samples)
+        if i in (1,7):
+            assert any(.2<s[2]<2.35 for s in samples),i
+        else:
+            assert all(abs(s[2]-2.55)<.001 for s in samples)
+        assert abs(r['elevation']-(0 if i==7 else 2.55))<.001
+        assert not r['flying'] and r['mode']=='walk' and q['near']==['mall']
+        if i==1:
+            assert q['control']=='ticket'
+            v.weight('cinema-up')
+        if i in (3,4):
+            x,z,h=aim
+            d=hypot(r['x']-x,r['z']-z)
+            look(p,atan2(r['x']-x,r['z']-z),atan2(h-r['elevation']-1.67,d))
+            s=capture(v,'cinema-'+('side' if i==3 else 'approach'))
+            s.update(target=aim,metres=round(d,3))
+            s['residency']=p.evaluate("performance.getEntriesByName('island:residency').at(-1).detail.map(a=>[a.id,a.lod])")
+            look(p,r['yaw'],r['pitch'])
+        if i==6:capture(v,'cinema-screen')
+    v.weight('cinema-return')
 
 def check(v):
     p=v.page
@@ -46,6 +76,10 @@ def check(v):
         assert entry['mode']=='walk' and not entry['flying']
         if place!='cinema':assert not entry['room']
         v.weight(key+'-gate')
+        if place=='cinema':
+            assert entry['elevation']==0
+            upper_floor(v,aim)
+            continue
         first=len(v.data.get('legs',[]))
         positions=[]
         for label,path in [('approach',approach),('side',side)]:
