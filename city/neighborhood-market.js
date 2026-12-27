@@ -23,10 +23,13 @@ export function marketBlocked(x,z){
     ||marketSite.posts.some(([u,v])=>Math.abs(u-x)<.149&&Math.abs(v-z)<.149)
     ||inBox(x,z,post);
 }
+// Keep the back court separate while sharing the pavement limits with the district.
+const [entryWest,entryEast,,entryFront]=marketSite.approach;
+const entryBand=[entryWest,entryEast,32.69,entryFront];
 export function marketAt(x,z){
   if(marketSite.shifted)[x,z]=marketSite.local(x,z);
   if(Math.abs(x-market.cx)<=.64&&z>=33.82&&z<=34.71)return 'hub';
-  if(inBox(x,z,[11.45,14.28,32.69,40.179]))return 'entry';
+  if(inBox(x,z,entryBand))return 'entry';
   return inBox(x,z,[6.727,13.30,37.17,42.293])?'approach':'';
 }
 const notes=Object.freeze({

@@ -154,6 +154,17 @@ const {civicRoomAt}=await import('../../city/civic-rooms.js');
 assert.equal(courtBlocked(...marketSite.world(...rainCourt.inlet)),true);
 assert.equal(courtAt(...marketSite.world(rainCourt.pathX,rainCourt.visitZ)),'observe');
 assert.equal(marketAt(...marketSite.world(...marketSite.origin)),'hub');
+// The HUD must stay on the market until visitors leave its shared approach,
+// including the narrow strip beside each post on a relocated plan.
+const [westPost,eastPost,,frontPost]=marketSite.approach;
+const atMarket=(x,z)=>marketAt(...marketSite.world(x,z));
+for(const x of [westPost+.001,11.387,14.339,eastPost-.001]){
+  assert.equal(atMarket(x,37.56),'entry');
+  assert.equal(atMarket(x,frontPost-.001),'entry');
+  assert.notEqual(atMarket(x,frontPost+.001),'entry');
+}
+for(const x of [westPost-.001,eastPost+.001,8])assert.notEqual(atMarket(x,37.56),'entry');
+assert.notEqual(atMarket(marketSite.origin[0],32.68),'entry');
 assert.equal(civicRoomAt(...civic.world(-37.711,30.363)),'police-station');
 assert.equal(canWalk(...civic.world(-41.27,29.048)),false);
 assert.equal(canWalk(...civic.world(-41.27,30.196)),true);
