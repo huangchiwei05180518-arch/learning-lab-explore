@@ -6,8 +6,71 @@ const ink=0x163754,metal=0x7b9aa6,brass=0xedaf44,skin=0xf9ebcc,
   green=0x067568,blue=0x168bad,hot=0xdd582d;
 const theme={dark:ink,trim:green,wall:skin,metal:brass,glass:0x6ccddd,ink:'#155467'};
 
+// A ceiling mobile above the entry and a small side model on the rib
+// stand show how the section belongs to an aircraft. Both are built from
+// the same profile. Local -Z points toward the cockpit.
+function airliner(s,point,scale,profile=false){
+  const tube=(c,a,b,r,R=r,n=10)=>s.tube(c,point(...a),point(...b),scale*r,scale*R,n);
+  const panel=(c,...args)=>{
+    const ps=args.map(v=>point(...v));
+    s.face(c,...ps);s.face(c,...ps.reverse());
+  };
+  const stations=[
+    [-1.298,-.012,.032],[-1.251,-.008,.081],[-1.188,.012,.109],
+    [-1.054,.034,.145],[-.886,.04,.158],[.65,.04,.151],
+    [1.021,.097,.091],[1.247,.128,.041],[1.32,.136,.008]
+  ];
+  for(let i=1;i<stations.length;i++){
+    const [a,y,r]=stations[i-1],[b,h,t]=stations[i];
+    tube(skin,[0,y,a],[0,h,b],r,t,12);
+  }
+  for(const d of [-1,1]){
+    const mirror=(c,...ps)=>panel(c,...ps.map(([x,y,z])=>[x*d,y,z]));
+    mirror(ink,[0,.086,-1.257],[0,.147,-1.166],[.121,.132,-1.046],[.105,.06,-1.201]);
+    mirror(blue,[0,-.131,-.721],[.099,-.095,-.705],[.095,-.092,.598],[0,-.128,.889]);
+    mirror(green,[.152,.012,-1.019],[.162,.012,-.81],[.156,.003,.671],[.106,.061,.954]);
+    for(let i=0;i<9;i++){
+      const z=-.789+i*.153;
+      mirror(ink,[.162,.096,z],[.162,.042,z],[.161,.042,z+.074],[.155,.096,z+.074]);
+    }
+    const span=profile ? .531 : 1.438;
+    mirror(brass,[.082,.018,-.351],[span,.139,.413],[span,.139,.592],[.094,.021,.303]);
+    mirror(green,[.092,.022,-.361],[span,.144,.41],[span,.141,.464],[.096,.021,-.239]);
+    mirror(hot,[span,.139,.413],[span+.049,.276,.52],[span+.04,.236,.581],[span,.139,.592]);
+    mirror(brass,[.034,.117,.797],[.526,.191,1.127],[.519,.171,1.223],[.044,.101,1.153]);
+    const x=span*.425;
+    tube(metal,[x,-.109,.002],[x,.059,.092],.039);
+    tube(green,[x,-.11,-.289],[x,-.11,-.009],.108,.119,12);
+    tube(metal,[x,-.11,-.009],[x,-.11,.168],.119,.068,12);
+    tube(brass,[x,-.11,-.296],[x,-.11,-.255],.112,.112,12);
+    tube(ink,[x,-.11,-.303],[x,-.11,-.298],.091,.093,12);
+    tube(skin,[x,-.11,-.315],[x,-.11,-.301],.016,.029,6);
+  }
+  panel(green,[0,.169,.671],[0,.429,1.068],[0,.428,1.236],[0,.136,1.172]);
+  panel(brass,[0,.429,1.068],[0,.478,1.128],[0,.481,1.242],[0,.428,1.236]);
+}
+function mobile(s,e){
+  const first=e.items[0],length=first.end-first.at;
+  // Stay inside the first built segment even with one very small object.
+  const k=Math.min(.796,length/3.467),cx=e.x-.251,cz=first.end-k*1.314;
+  const point=(x,y,z)=>[cx+k*(.966*x+.259*z),2.563+k*(y+.099*x),cz+k*(-.259*x+.966*z)];
+  airliner(s,point,k);
+  for(const v of [[0,.159,-.551],[0,.163,.546]]){
+    const a=point(...v);
+    s.tube(ink,a,[a[0],3.328,a[2]],.009,.009,5);
+  }
+  const a=point(0,0,-.551),b=point(0,0,.546);
+  s.tube(metal,[a[0],3.328,a[2]],[b[0],3.328,b[2]],.021,.021,6);
+  for(const [x,,z] of [a,b]){
+    s.tube(metal,[x,3.326,z],[x,3.884,z],.012,.012,6);
+    s.box(metal,e.x,3.887,z,.935,.025,.047);
+  }
+}
+
 function wing(s){
   const {box,tube,face}=s;
+  airliner(s,(x,y,z)=>[z*.676,1.255+y*.676,-.305+x*.676],.676,true);
+  for(const x of [-.488,.491])box(metal,x,1.064,-.328,.025,.322,.032);
   box(ink,0,.054,0,2.427,.103,1.071);
   for(const x of [-.592,.661])tube(metal,[x,.089,0],[x,.578,0],.061);
   // A rounded leading edge and tapered trailing edge, partly opened
@@ -83,6 +146,7 @@ function specimen(s,work){
   else throw Error('Missing air exhibit model '+work.id);
 }
 function threshold(s,e){
+  mobile(s,e);
   const z=(e.front+e.link[2])/2;
   s.box(brass,e.x,2.429,z,1.321,.034,.104);
   for(const d of [-1,1])s.box(green,e.x+d*.592,.11,z,.036,.01,e.front-e.link[2]);

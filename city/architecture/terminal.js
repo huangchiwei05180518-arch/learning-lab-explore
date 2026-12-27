@@ -3,6 +3,7 @@ import {contains} from './mall-plan.js';
 import {airfield as site} from './sites.js';
 import {airCounter,airBelt,airBoard,section,vehicles,landsideIndoor} from '../airport-landside.js?v=city-airport-landside-1';
 import {aviationRoute} from '../aviation-walk.js?v=city-aviation-walk-2';
+import {terminalBatches} from './terminal-batches.js';
 import {studio} from './studio.js';
 import {workPoints} from './transport-studio.js';
 import {concourse} from './air-hall.js';
@@ -20,6 +21,9 @@ export const duty=[
   ['stand',vehicles.plane.x-2.016,.142,vehicles.plane.z-3.563]
 ];
 export function* build(list){
+  yield* terminalBatches(list,airside(list));
+}
+function* airside(list){
   for(const draw of [concourse,cabin]){
     const s=studio(list);
     draw(s);s.finish();
@@ -68,10 +72,11 @@ export const interior={
     const [room,{cloudGarden},surfaces,staff,devices,wing]=await Promise.all([
       hall(),garden(),fittings(),people(),airPlan.renderer(),site.gallery&&displays()
     ]);
-    return {fixtureAt,*build(list){
+    function* inside(list){
       yield* room.arrange(list,devices,{cloudGarden,...surfaces,...staff});
       if(wing)yield* wing.aviationGallery(list,site.gallery);
-    }};
+    }
+    return {fixtureAt,*build(list){yield* terminalBatches(list,inside(list));}};
   }
 };
 export const walks=[site.route({

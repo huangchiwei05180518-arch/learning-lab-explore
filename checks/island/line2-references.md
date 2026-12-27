@@ -317,3 +317,12 @@
 | [巴黎龐畢度中心 · 設計團隊](https://rshp.com/projects/culture-and-leisure/centre-pompidou/) | 在廣場同一路線以美術館的外露管線、斜向動線作為第三個辨識對照。 |
 
 本次把二樓、三樓的「空清單 → 第一件 → 空清單」納入[可重跑的驗證](collection-growth.md)。工作清單以外的樓層和主動線保持原位，四件試展模型不會預先出現在島上。
+
+## 39e　飛行展廊 · 整機與機翼剖面
+
+| 來源 | 借用的特徵 |
+|---|---|
+| [Smithsonian · Boeing Milestones of Flight Hall](https://airandspace.si.edu/whats-on/exhibitions/boeing-milestones-flight-hall) | 展品由天花吊掛，與牆邊及地上陳列放在同一視線內。島上的兩點吊架扣在採光帶橫樑，把機翼切面和完整機身放在同一處，讓人辨出機翼的位置。 |
+| [NASA Glenn · Wing Geometry](https://www1.grc.nasa.gov/beginners-guide-to-aeronautics/wing-geometry/) | 在側面比較翼型的前後緣，抬頭看後掠平面形狀、翼尖和翼下引擎。 |
+
+兩個尺度都使用同一套自製機身、尾翼與發動機輪廓。翼展、展示比例和塗裝為島上示意。吊點沿用第一個實際展段的尺寸，後續加展不會推移既有展件、吊架或入口。清單空白時不生成展廊或吊架。
