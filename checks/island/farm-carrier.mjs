@@ -1,13 +1,32 @@
 // Check model-space motion without changing the island controller.
 import assert from 'node:assert/strict';
-import {Box3,Vector3,Raycaster} from '../../vendor/three.module.js';
+import {Box3,Vector3,Raycaster,Group} from '../../vendor/three.module.js';
 import {farmCart} from '../../city/architecture/garden-tools.js';
 import {cartPose,gardenBlocked} from '../../city/architecture/farm-plan.js';
 import {farm} from '../../city/architecture/sites.js';
 import {sceneBytes} from '../../city/architecture/resources.js';
+import {parkedCarrier} from '../../city/architecture/grow-cover.js';
+import {shell} from '../../city/architecture/shell.js';
 
 const rig=farmCart(),root=rig.root;
 const {x,z,length,width}=cartPose;
+// Look back from the mall after the working equipment has been released.
+// Only the exterior should remain. It has to fit in the same parking bay.
+const pieces=[],far=shell(pieces);
+parkedCarrier(far);far.finish();
+const distant=new Group().add(...pieces);
+distant.updateMatrixWorld(true);
+const parking=new Box3().setFromObject(distant,true);
+assert.ok(parking.min.x>=x-width/2&&parking.max.x<=x+width/2);
+assert.ok(parking.min.z>=z-length/2&&parking.max.z<=z+length/2);
+assert.ok(Math.abs(parking.min.y-cartPose.y)<.01&&parking.max.y-cartPose.y>1.76);
+assert.ok(sceneBytes(pieces).total<32*1024);
+const frontRay=(x1,y1,z1,z2)=>new Raycaster(new Vector3(x+x1,cartPose.y+y1,z+z1),
+  new Vector3(0,0,-1),0,z1-z2).intersectObjects(pieces,true);
+assert.ok(frontRay(0,.63,1.4,.5).length&&frontRay(0,1.75,1.4,0).length);
+assert.equal(frontRay(0,1.35,1.4,-.3).length,0);
+console.log('Street carrier',sceneBytes(pieces).total,'B',parking.min.toArray(),parking.max.toArray());
+
 assert.equal(root.name,'farm-carrier');
 assert.equal(rig.hubs.length,4);
 assert.deepEqual(rig.hubs.map(h=>h.steers),[false,false,true,true]);

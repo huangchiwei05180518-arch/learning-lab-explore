@@ -1,6 +1,7 @@
 // Single skin with a polygonal frame. The two covers meet above the
 // middle bed, and the original trellis takes all the loads. No extra posts.
 import {shell} from './shell.js';
+import {trolleyHome} from './farm-plan.js';
 
 const radius=2.158,depth=2.924,ledge=2.692;
 const green=0x105647,metal=0x357269,ivory=0xe4e9cb,moss=0x86b78f,bronze=0xb47c41;
@@ -98,10 +99,41 @@ export function covers(s,near){
   }
 }
 
+// From the shop corner the carrier is still in plain sight, even
+// though the greenhouse tools have been released. One street mesh
+// shares the parked pose. Lamps, axles and controls stay in the rig.
+export function parkedCarrier(s){
+  const {box,tube}=s;
+  const {x,y,z,yaw}=trolleyHome;
+  const dark=0x18272c,orange=0xe96121;
+  s.group(x,y,z,yaw,()=>{
+    box(dark,0,.341,0,.76,.194,1.91);
+    box(orange,0,.606,.655,.843,.306,.568,.118);
+    box(dark,0,.563,.933,.671,.176,.065);
+    box(green,0,.666,-.672,.941,.33,.667);
+    box(0xbe843e,0,.861,-.693,.661,.171,.472);
+    box(dark,0,.772,-.144,.519,.647,.198);
+    for(const a of [-1,1]){
+      for(const [offset,d] of [[.331,.672],[.407,-.658]]){
+        const at=t=>[a*(offset+t),.193,d];
+        tube(dark,at(-.081),at(.081),.191,.191,8);
+        tube(metal,at(.081),at(.1),.102,.102,7);
+      }
+      box(0xe0edda,a*.299,.621,.969,.168,.081,.035);
+      const post=.417*a;
+      tube(dark,[post,.416,-.269],[post,1.73,-.334],.039,.039,5);
+      tube(dark,[post,.66,.665],[post,1.73,.489],.039,.039,5);
+    }
+    box(dark,0,1.696,.101,1.01,.074,1.067);
+    box(0xffedc8,0,1.75,.101,1.025,.063,1.077);
+  });
+}
+
 export function fieldShelter(b){
   b.batch((list,x,y,z)=>{
     const s=shell(list,x,y,z);
     covers(s,false);
+    parkedCarrier(s);
     s.finish();
   });
 }
