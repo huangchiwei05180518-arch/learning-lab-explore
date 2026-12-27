@@ -301,14 +301,12 @@ export function platformSigns(s,p,station,destination){
     crest(centre,z-1.856,pi);
     sign('↑  校園出口',arrow,2.55,z-1.786,1.46,.347,0,bg,'#ffe9b1');
     for(const x of [centre-1,centre+1])box(steel,x,3.321,z-1.856,.033,.401,.033);
-    soft(accent,16.304,2.556,z,2.279,.498,.101,.063,0,half);
-    sign('出口  →  校園',16.361,2.552,z,2.189,.354,half,bg);
   }else{
     // M1 has a straight flight. Share one lightbox so the station name
     // fits a close portrait view and the way out faces the arriving train.
     const x=16.49,y=2.491,edge=.203;
     soft(ink,x,y,z,2.109,2*edge,.101,.063,0,half);
-    sign(words,x-.057,y,z,1.16,.254,-half,bg);
+    sign(words,x-.057,y,z,1.226,.209,-half,bg);
     sign('出口  ↑  市政街',x+.057,y,z,1.971,.345,half,bg);
     box(brass,x,y-edge,z,1.982,.032,.107,0,half);
     for(const a of [-1,1]){
@@ -335,6 +333,12 @@ export function platformSigns(s,p,station,destination){
   for(const end of [-1,1]){
     const v=z+end*2.514;
     sign(words,(l+20.109)*.5,2.979,v+end*.115,1.939,.309,end<0?pi:0,bg);
+  }
+  // M2 also has a stair arrow. Draw its return legend last so the
+  // two faces and all three service states still fit two atlas rows.
+  if(p.campus){
+    soft(accent,16.304,2.556,z,2.279,.498,.101,.063,0,half);
+    sign('出口  →  校園',16.361,2.552,z,2.189,.354,half,bg);
   }
 }
 
