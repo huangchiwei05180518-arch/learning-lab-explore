@@ -11,7 +11,10 @@ ap.add_argument('--out',type=Path,required=True)
 ap.add_argument('--areas',nargs='+',default=['clinic','school','library','air','port'])
 ap.add_argument('--width',nargs='+',type=int,default=[1280])
 ap.add_argument('--entry-only',action='store_true')
+ap.add_argument('--no-folio',action='store_true',help='Extra recognition check without the open-book edge of the canopy')
 opt = ap.parse_args()
+if opt.no_folio and opt.areas!=['library']:
+    ap.error('--no-folio requires --areas library')
 sys.path.insert(0,str(opt.tree.resolve()/'checks/island'))
 from browser import STREETS, new_page, settle, pose, server, sync_playwright
 from campus import press
@@ -24,8 +27,8 @@ NO_TYPE = """{
     CanvasRenderingContext2D.prototype[key]=function(){window.maskedText++};
   }
 }"""
-# Change only sign mesh visibility in this temporary comparison tab. No geometry
-# substitution, sign artwork, camera assignment, asset interception or retouching.
+# Hide sign meshes without assigning a camera or retouching the screenshot.
+# The library also needs the geometry-only lettering mask below.
 MASK = """async()=>{
   const {Mesh}=await import('three'), original=Mesh.prototype.updateMatrixWorld;
   const masked=new WeakSet();
@@ -41,10 +44,38 @@ MASK = """async()=>{
 VIEWS={'clinic':[0,1,2,6],'school':[0,1,2,3],'library':[0,1,2,4],
        'air':[0,2,3,4,7,10],'port':[0,1,2,5,8]}
 
+class QuietNook:
+    """For this screenshot tab only, omit glyphs drawn as individual triangles."""
+    def __init__(self,b):
+        self.browser=b
+        self.filters=0
+        self.folio_removed=False
+    def new_page(self,**options):
+        page=self.browser.new_page(**options)
+        def hide_nook(route):
+            # Campus reading uses its own bitmap board faces and a floor
+            # inscription, independent of the display layer and canvas text.
+            src=(opt.tree/'city/campus-reading.js').read_text()
+            for key in ('board(b,surface,sign,id,','surface(plaque,lettering);','surface(ticket,lettering);'):
+                assert src.count(key)==1
+                src=src.replace(key,'board(b,()=>{},sign,id,' if key.startswith('board') else '')
+            self.filters+=1
+            route.fulfill(content_type='application/javascript',body=src)
+        page.route('**/city/campus-reading.js*',hide_nook)
+        if opt.no_folio:
+            def without_folio(route):
+                src=(opt.tree/'city/architecture/civic-landmarks/library.js').read_text()
+                assert src.count('  folio(s);')==1
+                self.folio_removed=True
+                route.fulfill(content_type='application/javascript',body=src.replace('  folio(s);',''))
+            page.route('**/city/architecture/civic-landmarks/library.js*',without_folio)
+        return page
+
 def pictures(b,url,w,area):
     dest = opt.out/area/str(w)
     dest.mkdir(exist_ok=True,parents=True)
     errors=[]
+    if area=='library':b=QuietNook(b)
     p=new_page(b,url,w,errors,2 if w<600 else 1,NO_TYPE,height={1280:900,320:568,390:844}[w])
     p.set_default_timeout(125000)
     press(p,'.island-tools [data-display]')
@@ -68,6 +99,11 @@ def pictures(b,url,w,area):
           signMeshes:maskedCount,textCalls:maskedText
         })""")
         assert info['hidden'] and info['signMeshes'] and info['textCalls'], info
+        if area=='library':
+            assert b.filters>0
+            info['nookBoardsMasked']=True
+            assert b.folio_removed==opt.no_folio
+            info['folioRemoved']=b.folio_removed
         # visibility keeps the public fullscreen dimensions unchanged.
         style=p.add_style_tag(content='body *{visibility:hidden!important} #world{visibility:visible!important;outline:none!important}')
         settle(p)
