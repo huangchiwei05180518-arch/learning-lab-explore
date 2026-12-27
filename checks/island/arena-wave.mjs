@@ -2,13 +2,24 @@
 // Independently sweep the spectator route and its two sets of cross aisles.
 import assert from 'node:assert/strict';
 import {Raycaster,Vector3} from '../../vendor/three.module.js';
-import {gym} from '../../city/architecture/sites.js';
+import {gym,stationSite} from '../../city/architecture/sites.js';
 import {blocks} from '../../city/architecture/blocks.js';
 import {builder} from '../../city/district-world.js';
 import {batchMeshes} from '../../city/world.js';
 import {sceneBytes,disposeBlock} from '../../city/architecture/resources.js';
 import {pitch,reach} from '../../city/architecture/arena-forms.js';
-import {sportsAdvance,sportsZone,stand as a} from '../../city/sports-integration.mjs';
+import {sportsAdvance,sportsZone,stand as a,sportsSkyFloor} from '../../city/sports-integration.mjs';
+import {roofAt} from '../../city/walk.js';
+
+// Test the actual flight query at both edges where the rail roof used to
+// hide the taller canopy, plus a control over just the rail shelter.
+for(const [x,z] of [[-49.78,-2.02],[-49.87584,2.8283]]){
+  const rail=stationSite.roofAt(x,z),wave=sportsSkyFloor(x,z);
+  assert.ok(rail>0&&wave>rail);
+  assert.equal(roofAt(x,z),wave);
+}
+assert.equal(roofAt(-46.8,-2.02),stationSite.roofAt(-46.8,-2.02));
+
 
 const block=blocks.find(b=>b.site===gym);
 const heights=[];

@@ -59,6 +59,9 @@ def check(v):
     look(p,1.674,.818);capture(v,'crest')
     look(p,1.369,.415);capture(v,'brim')
     look(p,initial['yaw'],initial['pitch'])
+    # Training bays precede the exit. Their number can change.
+    equipment={'gymPass','netLine','locker','span','fence','serve'}
+    tested=set()
     for i,stop in enumerate(layout['stops'],1):
         button=p.locator(GUIDE).inner_text()
         assert button==stop[0],(button,stop)
@@ -69,20 +72,27 @@ def check(v):
         assert hypot(q['x']-stop[1],q['z']-stop[2])<.001
         assert abs(q['elevation']-(stop[5] if len(stop)>5 else 0))<.001
         if i==1:v.weight('entry')
-        if i in (2,4,8,9):
-            key={2:'gymPass',4:'netLine',8:'locker',9:'span'}[i]
-            assert snap['control']==key,snap
-            act(p,'e');active=capture(v,key+'-on');act(p,'e')
+        key=snap['control']
+        if key in equipment:
+            act(p,'e');settle(p)
+            active=capture(v,key+'-on')
+            if key=='serve':
+                p.wait_for_timeout(2550)
+                capture(v,'serve-second')
+            act(p,'e');settle(p)
+            tested.add(key)
             assert active['text']!=snap['text'] and p.locator(USE).inner_text()==snap['text']
-        if i==2:
+        if key=='gymPass':
             stand_walk(v,layout)
             v.weight('spectators')
         for tag,a,b in {1:[('outside',-pi/2,.17)],6:[('gallery',-.137,-.28),('roof',-pi/2,.52)],
                         7:[('end-window',-pi/2,.163)],9:[('pool-window',.012,.164)],
-                        12:[('home',1.552,.628)]}.get(i,[]):
+                        len(layout['stops']):[('street',1.552,.628)]}.get(i,[]):
             look(p,a,b);capture(v,tag)
         if i in (1,6,7,9):look(p,stop[3],stop[4])
     q=pose(p)
-    assert q['x']>-44 and q['elevation']==0 and v.data['steps'][-1]['tag']=='home'
+    assert tested==equipment,tested
+    assert v.data['steps'][-1]['tag']=='street'
+    assert hypot(q['x']-initial['x'],q['z']-initial['z'])<.001 and q['elevation']==0
     done(v)
 if __name__=='__main__':test_visit(check)
