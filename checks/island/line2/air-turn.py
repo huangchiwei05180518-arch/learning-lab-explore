@@ -59,5 +59,12 @@ def check(v):
         if angles:look(p,stop[3],stop[4])
     end=pose(p)
     assert hypot(end['x']-initial['x'],end['z']-initial['z'])<.001
+    assert not v.data['steps'][-1]['interior']
+    phases=p.evaluate("""crossings.filter(e=>e.id==='air/inside'&&
+        ['interior-request','interior-ready','interior-release'].includes(e.phase))""")
+    v.data['doorHistory']=phases
+    assert [e['phase'] for e in phases]==['interior-request','interior-ready','interior-release'],phases
+    # The forecourt and the display cabin never need passenger-hall equipment.
+    assert not any(s['interior'] for s in v.data['steps'] if s['tag'] in ('stop-11','stop-12','stop-13','stop-14'))
     done(v)
 if __name__=='__main__':test_visit(check)
