@@ -6,17 +6,23 @@
 
 ## 分批正式站核對
 
-**已上站**　醫院、學校、圖書館。主線 [4ad9ddc](https://github.com/huangchiwei05180518-arch/learning-lab-explore/commit/4ad9ddc431e6d110c7c4e2bbef4874318b5c5434) 的正式頁尾為 [129cf9a](https://github.com/huangchiwei05180518-arch/learning-lab-explore/commit/129cf9a6c24a16601d9027a096ae9b4571e81b4e)。入口與資源共 35 份逐檔核對相同，其中 13 份第三線專屬模組與本分支逐位元相同。
+**已上站**　醫院、學校、圖書館、機場。主線 [2089915](https://github.com/huangchiwei05180518-arch/learning-lab-explore/commit/2089915781baf75f44837dea8b245ade1e107fdd) 的正式頁尾為 [a815ca9](https://github.com/huangchiwei05180518-arch/learning-lab-explore/commit/a815ca928752195c33a015403b5656203f83fdf6)。入口與資源共 38 份逐檔核對相同，其中 16 份第三線專屬模組與本分支逐位元相同。
 
-**待整合**　機場、港口。[bd4bb46](https://github.com/huangchiwei05180518-arch/learning-lab-explore/commit/bd4bb46b1e186d4e8bc75ecd6b3bb0c32306f502) 保留主線已接入的程式與測試。相對 4ad9ddc，只需接入 6 份專屬模組和 3 份共用檔。`city/architecture/blocks.js` 掛載，`blocks.min.js` 重建，`knowledge-city.html` 只換 blocks 的版本。遊戲程式目錄與 f3d2f54 完全一致。
+**待整合**　港口。[1a28166](https://github.com/huangchiwei05180518-arch/learning-lab-explore/commit/1a2816687cc130584ff24dc0254a90d8c279e0d2) 保留主線已接入的程式與測試。相對 2089915，只需接入 3 份專屬模組和 3 份共用檔。`city/architecture/blocks.js` 掛載，`blocks.min.js` 重建，`knowledge-city.html` 只換 blocks 的版本。相較 f3d2f54，完整保留主線 [a815ca9](https://github.com/huangchiwei05180518-arch/learning-lab-explore/commit/a815ca928752195c33a015403b5656203f83fdf6) 新增的航廈雨簷與塔台淨空，`sites.js` 及其重建檔與主線相同。
 
-**兩線同時接入**　Git 試接 #62 [53b4ffa](https://github.com/huangchiwei05180518-arch/learning-lab-explore/commit/53b4ffa23d8c015eee528409a62905581c49d244) 到 4ad9ddc、bd4bb46，兩組清單均為 16 份。`blocks.js` 可自動合併。`sites.js` 保留 −30.69 的左翼尖邊界、8.104 穹頂及展廊的 `reclaimWall` 和 `terminalPlan.wingRoof`。候船棚換新窗時要把救生圈移到窗台。第二線 156b783 依實際幾何和索引寬度量測商場，在三個副本均通過。
+**兩線同時接入**　Git 試接 #62 [214d7e3](https://github.com/huangchiwei05180518-arch/learning-lab-explore/commit/214d7e33d59778db0d8b01a00d43da45da1b8807) 到 2089915、1a28166，兩組清單均為 16 份。`blocks.js` 可自動合併。`sites.js` 保留 −30.69 的左翼尖邊界、8.104 穹頂、主線雨簷 4.68、塔台 5.45 和展廊的 `reclaimWall` 和 `terminalPlan.wingRoof`。候船棚換新窗時要把救生圈移到窗台。第二線 156b783 依實際幾何和索引寬度量測商場，在三個副本均通過。
 
-正式站 7761002 完成三寬正門延遲與退回測試，320 另做失敗後重試。各寬抽查 78 張，取樣無全黑，進出只載入室內一次，全程維持同一頁面。門檻短測場景峰值 18,379,704 B。
+正式站 7761002 完成三寬正門延遲與退回測試，320 另做失敗後重試。各寬抽查 78 張，取樣無全黑，進出只載入室內一次，全程維持同一頁面。門檻短測場景峰值 18,379,704 B。 正式站學校和圖書館在各自納入主線時均已實走三寬六站，操作後回原入口與廣場，回程 0 B。
 
-[公開資源、剩餘檔案與衝突清單](proof/chain-library-stage.json)
+[公開資源、剩餘檔案與衝突清單](proof/chain-air-stage.json)
 
-**圖書館與觀月台試接**　以上述主線 4ad9ddc、第三線 bd4bb46 與第二線 53b4ffa 的 Git 樹另建隔離副本。確認 `libraryCrossing` 和 `deckProfile` 各掛載一次。新版候船棚先重現舊救生圈遮窗，再移到窗台。重建、產物核對和 18 項檢查通過，含觀月台、圖書館、機場、港口、商場與展廊。機場 18 站與港口 12 站及入口保留，飛行展廊另接 4 站。此為 Node 試接，不計入瀏覽器或正式站預算。[逐項結果與衝突選擇](proof/chain-observatory.json)
+**後續機場淨空**　主線先在 66326e8 接入航廈，再於 a815ca9 補上雨簷和塔台的起降投影。同步時只解開 blocks 壓縮檔及 HTML 版本衝突，保留主線 sites 原始碼、壓縮檔、頁尾及新增檢查。相對主線的遊戲差異只剩 port-entry.js、port-front.js、port.js 以及前述 3 份共用掛載檔。1a28166 檢查通過 282 站及 7 段起飛淨空。航廈遠、近景各 995 條射線及室內 1,323 條通過。港口兩種景別各 2,440 條通過。
+
+另以 1a28166 試接第二線 214d7e3，保留雨簷 4.68、塔台 5.45、左翼尖 −30.69 和第二線展廊開口。匯出模型時用已註冊的機場入口，保留圖書館室內過濾。只在此副本重現救生圈遮窗，再移到窗台。產物重建、核對、語法與專項合計 22 項通過，包含 286 站與 7 段起飛。原航廈與港口路線、入口均相同。[航廈淨空、港口視線和兩線試接細節](proof/chain-air-trial.json)
+
+早期分批核對　[學校 32 份資源](proof/chain-school-stage.json) · [圖書館 35 份資源](proof/chain-library-stage.json)
+
+**圖書館與觀月台試接**　以先前主線 4ad9ddc、第三線 bd4bb46 與第二線 53b4ffa 的 Git 樹另建隔離副本。確認 `libraryCrossing` 和 `deckProfile` 各掛載一次。新版候船棚先重現舊救生圈遮窗，再移到窗台。重建、產物核對和 18 項檢查通過，含觀月台、圖書館、機場、港口、商場與展廊。機場 18 站與港口 12 站及入口保留，飛行展廊另接 4 站。此為 Node 試接，不計入瀏覽器或正式站預算。[逐項結果與衝突選擇](proof/chain-observatory.json)
 
 **主線整合**　請用本分支最新狀態。只有同時接入第二線新客船，才需按[候船棚試接](ferry-integration.md)調整窗前救生圈。兩條工程線各版本的試接、交接圖與原始數字分列如下。
 
