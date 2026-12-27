@@ -162,5 +162,9 @@ export function spaceSpecimen(s,work){
   else throw Error('Missing space exhibit model '+work.id);
 }
 export function* crewGallery(list,e){
-  if(e)yield* buildExhibitHall(list,e,paint,spaceSpecimen,passage,pi);
+  if(!e)return;
+  // The hall name is on the first lintel. Use the narrow bridge sign at
+  // the inner end for a direction mark instead of a second cropped title.
+  const entry={...e,flags:'↑',title:[e.x,2.71,e.front-.116],bridgeBoard:[.708,.247]};
+  yield* buildExhibitHall(list,entry,paint,spaceSpecimen,passage,pi);
 }

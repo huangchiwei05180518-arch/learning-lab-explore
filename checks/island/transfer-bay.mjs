@@ -54,6 +54,11 @@ for(const near of [false,true]){
   const box=assemble(frame);
   assert.ok(box.max.y>7.35&&box.max.y<7.55);
   aisle(frame);
+  if(!near&&site.gallery)for(const offset of [-.31,0,.31]){
+    const x=-site.gallery.x+offset;
+    for(const y of [.47,1.7,2.27])
+      assert.equal(probe(frame,[x,y,n+.8],[x,y,n-.8]).length,0,'outer gallery doorway');
+  }
   const gap=crown(frame);
   assert.ok(Number.isFinite(gap));
   console.log(near?'near':'street',sceneBytes(frame).total,'B, clearance',gap.toFixed(4));

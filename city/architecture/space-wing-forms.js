@@ -41,11 +41,14 @@ export function controlDoor(s,e,w,b){
     box(orange,x+d*(e.gap+.034),1.369,v+.081,.061,2.579,.049);
   }
   box(navy,x,2.813,v,1.201,.617,.256);
-  sign(e.flags,x,2.81,v+.134,1.171,.418,0,'#115f6c');
-  sign(e.exit,x,2.821,v-.139,1.156,.361,Math.PI,'#16324a');
+  // Fit the lettering between the door rebates on both sides, including
+  // the narrow view back from the glazed neck.
+  const clear=2*e.gap-.15;
+  sign(e.flags,x,2.81,v+.134,clear,.288,0,'#115f6c');
+  sign(e.exit,x,2.821,v-.139,clear,.269,Math.PI,'#16324a');
   // The tall entrance blade is visible from the main east-west path.
   box(teal,x,2.726,-2.137,1.252,.46,.129);
-  sign(e.flags+' ↑',x,2.733,-2.061,1.202,.408,0,'#166a78');
+  sign(e.flags+' ↑',x-.046,2.733,-2.061,.966,.346,0,'#166a78');
   for(const d of [-1,1])box(steel,x+d*.39,3.129,-2.137,.038,.442,.04);
   for(let j=0;j<6;j++)for(const d of [-1,1])
     box(teal,x+d*.113,.128,-1.207-j*.621,.298,.008,.057,0,-d*.543);
@@ -67,9 +70,15 @@ export function gallerySilhouette(s,e){
       for(const t of items)s.box(orange,u,1.833,t.at,.188,3.548,.094);
     }
     for(const p of [front,back]){
-      s.box(navy,x,.503,p,2*half,.927,.123);
       s.box(teal,x,3.153,p,2*half,1.131,.124);
-      s.pane(x,1.767,p,2*half,1.721);
+      // Leave the link open in the distant model while the cases load.
+      const gap=p===front?e.gate:0;
+      const span=gap?half-gap:2*half;
+      for(const d of gap?[-1,1]:[0]){
+        const u=x+d*(gap+span/2);
+        s.box(navy,u,.503,p,span,.927,.123);
+        s.pane(u,1.767,p,span,1.721);
+      }
     }
   });
 }

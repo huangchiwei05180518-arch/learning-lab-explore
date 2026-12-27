@@ -8,7 +8,7 @@ import {contains,inLift} from './architecture/mall-plan.js';
 import {atCampus,schoolEquipment,libraryEquipment} from './architecture/learning-plan.js';
 import {createEquipment} from './architecture/equipment.js';
 import {createIslandLine,railLanding} from './station-line.js';
-import {devices as portEquipment} from './architecture/port-plan.js';
+import {devices as portEquipment,walks as portWalks} from './architecture/port-plan.js';
 import {labKeys,labZone,labDevice,labLens,tallies,labEyeHeight,nearLabSteps,labTread} from './architecture/quantum-layout.js';
 import {artZone,artWork,artLens} from './architecture/art-layout.js';
 import {model as shadowModel,measure as readShadow} from './shadow/model.mjs';
@@ -248,6 +248,15 @@ for(const [view,w,h,r] of [
 for(const [i,w] of [[0,.74],[1,.956]]){
   const [x,z,yaw]=skyDeck.pose(skyScope.views[i]);
   signViews.push({x,z,yaw,w,h:.54,r:.46*skyDeck.scale,edge:.46});
+}
+// Fit both tiers of placards and the return sign from the gallery's
+// own stops. Additions inherit the same framing without moving the eye.
+if(spaceCentre.gallery){
+  const extra=portWalks[1].stops.slice(portWalks[0].stops.length);
+  for(const [,x,z,yaw] of extra.slice(0,-2))
+    signViews.push({x,z,yaw,w:.53,h:.834,r:.54*spaceCentre.scale,edge:.68});
+  const [,x,z,yaw]=extra.at(-2);
+  signViews.push({x,z,yaw,w:.735,h:.86,r:.58*spaceCentre.scale,edge:.58});
 }
 // The desks are closer together than the walking camera's easing
 // distance. Keep the widest requested frame through a turn, rather than

@@ -66,6 +66,10 @@ const eq=(x,y)=>assert.ok(Math.abs(x-y)<1e-4,[x,y]);
 for(const list of [a,profile]){
   const all=new Group().add(...list);
   all.updateMatrixWorld(true);
+  for(const dx of [-.31,0,.31])for(const y of [.47,1.7,2.27]){
+    const u=-x+dx;
+    assert.equal(check(list,[u,y,north+.33],[u,y,-front-.69]).length,0,'glazed link');
+  }
   const bounds=new Box3().setFromObject(all,true);
   assert.ok(Math.abs(bounds.min.z+back)<.097&&bounds.max.y>3.892&&bounds.max.y<4.14,JSON.stringify(bounds));
   // The actual surface, view clearances and the outline used in flight all

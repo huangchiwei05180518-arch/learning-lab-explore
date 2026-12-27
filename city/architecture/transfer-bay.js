@@ -59,7 +59,15 @@ export function transferFrame(s,site,near){
   }
   for(const side of [-1,1]){
     const v=side*2.148;
-    if(!near)box(0x4b8690,c,1.722,side*b,L,3.314,.103);
+    if(!near){
+      const gallery=side<0&&site.gallery;
+      if(gallery){
+        const x=-gallery.x,gap=gallery.gap;
+        for(const [l,r] of [[w,x-gap],[x+gap,e]])
+          box(0x4b8690,(l+r)/2,1.722,n,r-l,3.314,.103);
+        box(night,x,2.952,n,2*gap,.854,.103);
+      }else box(0x4b8690,c,1.722,side*b,L,3.314,.103);
+    }
     box(snow,c,3.565,v,L,.515,.164);
     pane(c,4.371,v,L,1.132,side>0?0:Math.PI,0x65abbe);
     box(0xe1e8e2,c,6.032,v,L,2.226,.15);

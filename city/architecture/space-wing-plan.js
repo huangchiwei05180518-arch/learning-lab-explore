@@ -53,7 +53,7 @@ export function portWalks(site,guide){
   }
   for(const {work,view:[u,v,yaw,h]} of items)
     stop('看'+work.name,work.note,-u,-v,yaw+Math.PI,h);
-  stop(g.finalLabel,'看看窗外，再沿中間的走道回大廳。',-x,-end+1.271,0,.081);
+  stop(g.finalLabel,'看看窗外，再沿中間的走道回大廳。',-x,-end+1.794,0,.19);
   stop('沿走廊回任務大廳','往西是入口，往東可以走到發射場。',-x,-.423,Math.PI,.05);
   // Retain the original equipment indices for passport, lift and guided
   // return even if a visitor requests a device from inside the collection.
