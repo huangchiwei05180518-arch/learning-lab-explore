@@ -363,12 +363,22 @@ const arc=Array.from({length:12},(_,i)=>{
 });
 const northWalk=[railX+1.813,railX+4.203,stopZ-12.414,stopZ];
 const gymDistance=bend+Math.PI*radius/2+trackZ-radius-stopZ;
+// Keep the visible canopy and the flight surface on the same folds.
+// Allow for the end ribs without widening the pedestrian platform.
+export const platformEave={
+  start:-36.92,bays:36,pitch:1.275,
+  sections:[[-6.808,4.281],[-4.262,3.936],[-2.572,4.083]]
+};
+const rimPad=.06;
+const platformEnd=platformEave.start+platformEave.bays*platformEave.pitch;
+const platformFront=platformEave.sections.at(-1)[0];
+const sportsEaves=sportsPlatform.map((edge,i)=>edge+(i%2?rimPad:-rimPad));
 export const stationSite=defineSite({
   id:'rail',origin:[0,0],position:[-72.4,46.8],heading:0,scale:1,
   footprint:[-37.5,sportsPlatform[1],northWalk[2],7.56],roof:0,
   terminal:[-37.5,10.36,-10.3,7.56],bend,radius,railX,stopZ,spur,arc,sportsPlatform,northWalk,
-  roofs:[[-10.56,10.56,-3.98,7.58,9.36],[-37.5,8.94,-9.98,-3.98,4.37],
-    [...sportsPlatform,3.93],[...spur,3.46],...arc.map(rect=>[...rect,3.46])],
+  roofs:[[-10.56,10.56,-3.98,7.58,9.36],[-37.5,platformEnd+rimPad,-9.98,platformFront+rimPad,4.37],
+    [...sportsEaves,3.93],[...spur,3.46],...arc.map(rect=>[...rect,3.46])],
   zones:[[-37.5,bend,-9.94,-6.53],[-37.5,9.85,-9.94,-3],[-9.88,9.85,-3,4.7],stationSquare,[9.43,11.36,-3.68,5.6],sportsPlatform,spur,...arc,northWalk],
   lane:[-6.86,4.98,4,21.6],hall:[-9.28,9.28,-2.6,3.62],platform:[-36.47,8.58,-6.31,-2.46],
   entrances:{'island-station':[.155,16.61,.011,.134],'island-sports':[railX+3.015,stopZ-7.6,Math.PI,.041]},

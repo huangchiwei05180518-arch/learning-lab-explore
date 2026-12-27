@@ -1,6 +1,7 @@
 // The broad side faces the station square, the low side meets the train.
 // A tall glazed gable and a timber soffit open onto the square.
 import {shell} from './shell.js';
+import {platformEave} from './sites.js';
 import {canopyHeight as high,canopyEdge as edge,canopyFeet,platformPosts,ridgeX,sportsPillars} from '../island-station.js';
 
 const pale=0xf9f3de,oak=0xe7a65c,cedar=0xae5a31,steel=0x254352,teal=0x11696c,
@@ -126,7 +127,7 @@ export function stationVault(s,close){
 // A folded V over the platform drains to the row of existing columns.
 // The open edge towards the tracks stays above the coach and boarding gap.
 export function platformCover(s,close){
-  const sections=[[-6.808,4.281],[-4.262,3.936],[-2.572,4.083]];
+  const {start,bays,pitch,sections}=platformEave;
   const deck=(a,b,c,d)=>{
     const point=(x,y,z)=>[x,y,z];
     for(let j=1;j<sections.length;j++){
@@ -142,14 +143,14 @@ export function platformCover(s,close){
         s.tube(steel,lo(-.173),li(-.173),.057,.057,5);
         s.tube(0x9cc3bc,lo(.008),li(.008),.034,.034,4);
       }
-      if(a<=-36.9)s.face(pale,lo(-.142),li(-.142),li(0),lo(0));
-      if(b>=8.95)s.face(pale,ri(-.142),ro(-.142),ro(0),ri(0));
+      if(a===start)s.face(pale,lo(-.142),li(-.142),li(0),lo(0));
+      if(b===start+bays*pitch)s.face(pale,ri(-.142),ro(-.142),ro(0),ri(0));
     }
   };
   // At street distances all panels have the same finish. Keep both
   // folds and the two end caps without partitioning a flat run.
-  const stride=close?1:36;
-  for(let i=0;i<36;i+=stride)deck(-36.92+i*1.275,-36.92+(i+stride)*1.275,i%2,i%3);
+  const stride=close?1:bays;
+  for(let i=0;i<bays;i+=stride)deck(start+i*pitch,start+(i+stride)*pitch,i%2,i%3);
   for(const u of platformPosts){
     s.box(pale,u,1.993,-3.223,.201,3.902,.201);
     if(close){

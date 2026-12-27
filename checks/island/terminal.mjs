@@ -81,6 +81,20 @@ for(const near of [false,true]){
     assert.ok(walk(railX+3.015,z),'walk under the arena canopy '+d);
     assert.equal(ray([railX+3.015,1.64,z],[railX+1.73,1.64,z]).length,0,'boarding edge '+d);
   }
+  // A flight starts at the eye, not at the centre of the nominal
+  // platform. Check the rendered skin, including a near-only end rib.
+  const west=[[-18.55,-2.825],[-29,-3.69],[8.957,-5.22]];
+  const end=[railX+2.131,site.sportsPlatform[2]-.021];
+  for(const [x,z] of [west[0],west[1],end])assert.ok(walk(x,z),'walk under eaves '+[x,z]);
+  for(const [x,z] of [...west,...(near?[end]:[])]){
+    const top=ray([x,5.43,z],[x,2.7,z])[0];
+    assert.ok(top && site.roofAt(...site.world(x,z))>=top.point.y,'takeoff through eave '+[x,z]);
+  }
+  for(const [x,z] of [[-18.55,-2.474],[railX+2.131,site.sportsPlatform[2]-.13]]){
+    assert.ok(walk(x,z),'clear sky walk '+[x,z]);
+    assert.equal(site.roofAt(...site.world(x,z)),0,'clear sky flight '+[x,z]);
+    assert.equal(ray([x,6,z],[x,2.6,z]).length,0,'clear sky mesh '+[x,z]);
+  }
   if(near){
     const glass=model.children.filter(m=>m.userData.architecture==='glass');
     const light=ray([.21,9.7,.54],[.21,4.3,.54],glass);
