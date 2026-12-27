@@ -203,6 +203,7 @@ const toApron=[
   skyDeck.approach[2],skyDeck.approach[3]
 ];
 export const streamedPlaces=new Set(blocks.flatMap(b=>b.places));
+export const approachRange=block=>block.range??8.4;
 function distance(place,block){
   if(block.room)return place.room===block.id?0:Infinity;
   if(block.site)return block.site.distance(place);
@@ -453,7 +454,7 @@ export function createBlocks({scene,software,equipment,refresh,measure=()=>0,con
           block.site===metroLine||block.site===busLine||block.site===stationSite))continue;
       const d=distance(place,block);
       const held=owner===block.id;
-      if(d>=(block.range??8.4)+(held?2.05:0))continue;
+      if(d>=approachRange(block)+(held?2.05:0))continue;
       // A shallow dead band prevents rebuilding at every step on the seam.
       // Opposite shopfronts can be closer to the other's map landing.
       // Give each entrance its own approach before applying hysteresis.
@@ -473,6 +474,9 @@ export function createBlocks({scene,software,equipment,refresh,measure=()=>0,con
     }
     return best;
   }
+  // Without an installed owner this is the plan's first-arrival sample.
+  // Reading it never starts a build, fetches a module or changes ownership.
+  const targetAt=place=>nearest(place)?.id||'';
   function update(place,inside,camera,vehicle='',inspection=null,overhead=false,center=null){
     // During a map flight the line of sight travels across the street.
     // Only the requested destination may own detailed meshes.
@@ -480,7 +484,7 @@ export function createBlocks({scene,software,equipment,refresh,measure=()=>0,con
     const desired=blocks.map(block=>({block,d:distance(eye,block)}));
     // In transit retain the loaded vehicle rather than streaming all
     // the unrelated interiors that pass the window.
-    const next=vehicle||nearest(place)?.id||'';
+    const next=vehicle||targetAt(place);
     // Two phases are intentional. Registry order must never affect whether
     // the previous building is still live when its replacement starts.
     if(next!==owner){
@@ -570,7 +574,7 @@ export function createBlocks({scene,software,equipment,refresh,measure=()=>0,con
     // A map arrival on the signed approach already belongs to its door.
     // Reserve the guide before the near module arrives, including on the
     // outer part of the lane where passing traffic needs no loading UI.
-    else if(distance(place,target)>=(target.range??8.4)-1.42&&
+    else if(distance(place,target)>=approachRange(target)-1.42&&
       !(target.frontDoor&&inApproach(place,target)))return '';
     const rec=active.get(target.id);
     if(entered(rec,place))return rec.child?.failed?'failed':rec.child?.model?'':'loading';
@@ -581,7 +585,7 @@ export function createBlocks({scene,software,equipment,refresh,measure=()=>0,con
     const rec=active.get(owner);
     return rec?.threshold?.(rec.site,place,rec.lod==='near',!!rec.child?.model,x,z);
   }
-  return {update,status,setDisplay,holdStep,
+  return {update,status,setDisplay,holdStep,targetAt,
     frameLimit:(place,guided)=>guided&&holdStep(place)?0:
       libraryCrossing(connecting())??program()?.frameLimit?.(place,guided),
     interiorAt:place=>entered(active.get(owner),place),

@@ -96,6 +96,21 @@ export function roofAt(x,z){
   return ground<0?eyeHeight+(roof-eyeHeight-ground)/(1-ground/5):roof;
 }
 
+// These queries are shared with the offline island plan. Moving vehicles,
+// entry prefetch, room transitions and the animated camera stay in the walk.
+export function streetStep(x,z,elevation,tx,tz){
+  if(courtCrosses(x,z,tx,tz)||skateBlocked(tx,tz)||rackBlocked(tx,tz)||vergeBlocked(tx,tz))return null;
+  const sports=sportsAdvance(x,z,elevation,tx,tz);
+  if(sports!==undefined)return sports;
+  const h=indoorFloor(x,z,elevation,tx,tz);
+  return h===0&&!canWalk(tx,tz)?null:h;
+}
+
+export function flightClear(x,z,lift){
+  const roof=roofAt(x,z);
+  return roof?lift+eyeHeight>=roof-.0001:canFlyAt(x,z)||sportsFlightArea(x,z)||stationFlightArea(x,z);
+}
+
 // In a short phone viewport the two banks of controls share the ends
 // of the frame with the physical placards. Ease back around the exhibits
 // without changing the saved pose, the walking route or the touch layout.
@@ -455,11 +470,7 @@ export async function startWalk(canvas, onChange, onLost, {stage,cards=new Map()
 
   function indoorAdvance(x,z,elevation,tx,tz){
     if(place.room)return roomAdvance(place.room,x,z,elevation,tx,tz);
-    if(shuttle.blocks(tx,tz)||courtCrosses(x,z,tx,tz)||skateBlocked(tx,tz)||rackBlocked(tx,tz)||vergeBlocked(tx,tz))return null;
-    const sports=sportsAdvance(x,z,elevation,tx,tz);
-    if(sports!==undefined)return sports;
-    const h=indoorFloor(x,z,elevation,tx,tz);
-    return h===0&&!isWalkable(tx,tz)?null:h;
+    return shuttle.blocks(tx,tz)?null:streetStep(x,z,elevation,tx,tz);
   }
   const useButton=viewer.querySelector('#building-use');
   const equipment=createEquipment(place,useButton,refresh,(p,v,s)=>blocks.fixtureAt(p,v,s));
@@ -1381,8 +1392,7 @@ export async function startWalk(canvas, onChange, onLost, {stage,cards=new Map()
     notify();
   }
   function flyHere(x,z){
-    const roof=roofAt(x,z);
-    return roof?Math.min(place.lift,visualLift)+eyeHeight>=roof-.0001:canFlyAt(x,z)||sportsFlightArea(x,z)||stationFlightArea(x,z);
+    return flightClear(x,z,Math.min(place.lift,visualLift));
   }
   function translate(dx,dz){
     const allowed=place.flying?flyHere:(x,z)=>{

@@ -1,0 +1,104 @@
+<!doctype html>
+<!-- Generated from live geometry and rules by checks/island/plan/build.mjs. Edit the source modules. -->
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0e3b40">
+<title>知識島嶼 · 總平面圖</title>
+<style>
+__PLAN_STYLE__
+</style>
+</head>
+<body>
+<svg aria-hidden="true" width="0" height="0" style="position:absolute">
+ <symbol id="search" viewBox="0 0 24 24"><circle cx="10" cy="10" r="6.8"/><path d="m15.3 15.3 5 5"/></symbol>
+ <symbol id="close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+ <symbol id="ext" viewBox="0 0 24 24"><path d="M5 19 19 5H7m12 0v12"/></symbol>
+ <symbol id="back" viewBox="0 0 24 24"><path d="M20 12H4m7-7-7 7 7 7"/></symbol>
+ <symbol id="dr" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol>
+ <symbol id="stack" viewBox="0 0 24 24"><path d="m12 3 10 5-10 5L2 8zM2 12l10 5 10-5M2 16l10 5 10-5"/></symbol>
+ <symbol id="question" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.4"/><path d="M9.5 9a2.6 2.6 0 1 1 4.4 1.9c-1.1 1-1.9 1.2-1.9 2.8M12 17h.01"/></symbol>
+ <symbol id="fit" viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/><circle cx="12" cy="12" r="2.6"/></symbol>
+ <symbol id="plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+ <symbol id="minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+ <symbol id="tree" viewBox="0 0 24 24"><path d="M12 21v-4m-8 0h16l-4-6h2l-6-9-6 9h2z"/></symbol>
+ <symbol id="pin" viewBox="0 0 24 24"><circle cx="12" cy="10" r="3"/><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/></symbol>
+ <symbol id="route" viewBox="0 0 24 24"><circle cx="6" cy="6" r="2.4"/><circle cx="18" cy="18" r="2.4"/><path d="M9 6h8a3 3 0 0 1 0 6H7a3 3 0 0 0 0 6h8"/></symbol>
+</svg>
+<header class="mast">
+ <svg width="42" height="38" viewBox="0 0 42 38" fill="none" aria-hidden="true">
+ <path d="M3 23 16 5l5 7 4-5 13 16-17 10z" fill="#83d2b2"/>
+ <path d="m4 23 9-3 8-8 4 7 12 4-16 10z" fill="#e6ede0"/>
+ <path d="m4 23 9 1 8-3 7 4 9-2M11 27l6 1 6-2 6 2" stroke="#154c4f" stroke-width="1.8" stroke-linejoin="round"/>
+ </svg>
+ <h1>知識島嶼<span>總平面圖</span></h1>
+ <span class="edition">配置規則 v__PLAN_VERSION__</span>
+ <nav aria-label="相關連結">
+  <button id="help" title="讀圖說明" aria-label="讀圖說明"><svg class="icon"><use href="#question"/></svg><span>讀圖說明</span></button>
+  <a class="island" href="knowledge-city.html">進入島嶼<svg class="icon"><use href="#ext"/></svg></a>
+ </nav>
+</header>
+<main>
+ <section class="chart" aria-label="互動總平面">
+  <div class="mapbar">
+    <div id="levels" role="group" aria-label="選擇圖層">
+      <button data-level="ground" aria-pressed="true">地面</button>
+      <button data-level="basement" aria-pressed="false">B1</button>
+      <button data-level="upper" aria-pressed="false">上層</button>
+      <button data-level="roof" aria-pressed="false">屋頂</button>
+      <button data-level="air" aria-pressed="false">空中</button>
+    </div>
+    <button id="layers" aria-haspopup="dialog" aria-label="圖例與檢查圖層"><svg class="icon"><use href="#stack"/></svg><span>圖例與檢查</span></button>
+  </div>
+  <div class="window">
+   <canvas id="atlas" tabindex="0" aria-label="總平面圖。拖曳或用方向鍵移動，加減鍵縮放，Home 鍵復位。可從地點索引選擇與查閱。"></canvas>
+   <div id="north" aria-hidden="true">N<svg width="25" height="30" viewBox="0 0 25 30"><path d="M12.5 1 23 28 12.5 22 2 28Z" fill="#f9f8ed" stroke="currentColor" stroke-width="1.5"/><path d="M12.5 1V22L2 28Z" fill="currentColor"/></svg></div>
+   <label class="area"><select id="area" aria-label="定位區域"></select></label>
+   <dl id="overview" hidden aria-label="圖面摘要"></dl>
+   <div class="steppers" aria-label="地圖縮放">
+    <button id="plus-zoom" title="放大" aria-label="放大"><svg class="icon"><use href="#plus"/></svg></button>
+    <button id="minus-zoom" title="縮小" aria-label="縮小"><svg class="icon"><use href="#minus"/></svg></button>
+    <button id="reset" title="圖層全覽" aria-label="圖層全覽"><svg class="icon"><use href="#fit"/></svg></button>
+   </div>
+   <div id="scale" aria-label="比例尺"></div>
+   <output id="cursor" aria-live="off"></output>
+   <div id="flight" hidden role="group" aria-label="飛行抬升高度"></div>
+   <button id="key" aria-label="查看圖例與限制"></button>
+  </div>
+ </section>
+ <div id="shade" hidden></div>
+ <section class="index" aria-label="地點索引與查詢">
+  <div id="compact">
+   <button id="reveal" aria-controls="pane" aria-expanded="false"></button>
+   <button id="clear-location" hidden aria-label="清除選取"><svg class="icon"><use href="#close"/></svg></button>
+  </div>
+  <div id="pane">
+   <header class="sidehead"><h2 id="side-title">地點索引</h2><span id="total"></span>
+    <button id="fold" aria-label="收起索引"><svg class="icon"><use href="#close"/></svg></button>
+   </header>
+   <div id="catalog">
+    <div class="tools">
+     <label class="query"><svg class="icon"><use href="#search"/></svg><input id="q" autocomplete="off" type="search" aria-label="搜尋地點或 ID" placeholder="搜尋地點或 ID"></label>
+     <div class="select-row"><select id="family" aria-label="地點分類"></select><output id="count" role="status"></output></div>
+    </div>
+    <div id="results"></div>
+   </div>
+   <div id="info" hidden></div>
+  </div>
+ </section>
+</main>
+<div class="sr" aria-live="polite" id="notice"></div>
+<dialog id="guide" aria-labelledby="guide-title">
+ <header><h2 id="guide-title">讀圖說明</h2><form method="dialog"><button aria-label="關閉"><svg class="icon"><use href="#close"/></svg></button></form></header>
+ <div id="guide-body"></div>
+</dialog>
+<noscript>請啟用 JavaScript 使用互動地圖。<a href="https://github.com/huangchiwei05180518-arch/learning-lab-explore/blob/main/checks/island/plan/README.md">讀取配置規則</a></noscript>
+<script type="application/json" id="survey">__PLAN_DATA__</script>
+<script>
+'use strict';
+__PLAN_VIEW__
+__PLAN_UI__
+</script>
+</body>
+</html>

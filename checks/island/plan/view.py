@@ -1,0 +1,235 @@
+"""Browser checks for the standalone plan and its links to the running island."""
+import argparse
+from contextlib import nullcontext
+from datetime import datetime, timezone
+from hashlib import sha256
+import json
+from pathlib import Path
+import shutil
+import sys
+from urllib.parse import urljoin
+
+from playwright.sync_api import sync_playwright
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from browser import ROOT, server
+
+READOUT = """() => {
+  const rect = e => {
+    const {x,y,width,height}=e.getBoundingClientRect();
+    return [x,y,width,height];
+  };
+  const r=canvas.getBoundingClientRect();
+  const covered=hits.filter(q=>document.elementFromPoint(r.x+q.x,r.y+q.y)!==canvas);
+  const duplicate=hits.filter(({box:b},i)=>b&&hits.slice(i+1).some(h=>h.box&&intersect(b,h.box)));
+  const overflow=[...document.querySelectorAll('header,.mapbar,#key,#levels,#flight,#reveal,#guide,body,main,#info,#pane')]
+    .filter(el=>el.offsetWidth&&el.scrollWidth-el.clientWidth>2).map(el=>el.id||el.className||el.tagName);
+  return {layer:state.layer,overlay:state.overlay,active:state.active,zoom:viewport.s,
+    view:rect(canvas),points:hits.length,labels:hits.filter(q=>q.box).length,
+    covered:covered.map(q=>q.id),overlap:duplicate.map(q=>q.id),overflow};
+}"""
+
+
+def run(browser, args, base, width):
+    mobile = width < 600
+    height = {320: 568, 390: 844}.get(width, 900)
+    out = args.out / str(width)
+    out.mkdir(exist_ok=True, parents=True)
+    page = browser.new_page(viewport={'width': width, 'height': height}, locale='zh-TW',
+                            has_touch=mobile, is_mobile=mobile, device_scale_factor=2 if mobile else 1)
+    page.set_default_timeout(60000)
+    url = urljoin(base, 'island-plan.html')
+    record = dict(url=url, physical=False, width=width, height=height, touch=mobile,
+                  browser=browser.version, utc=datetime.now(timezone.utc).isoformat(), checks=[], errors=[])
+    errors = record['errors']
+    page.on('pageerror', lambda e: errors.append(str(e)))
+    page.on('response', lambda r: errors.append([r.url, r.status]) if r.status >= 400 else None)
+
+    def press(selector):
+        locator = page.locator(selector)
+        if mobile:
+            locator.tap()
+        else:
+            locator.focus()
+            page.keyboard.press('Space' if 'input' in selector else 'Enter')
+
+    def stable():
+        page.evaluate('()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)))')
+
+    def shot(tag):
+        stable()
+        result = page.evaluate(READOUT)
+        record['checks'].append(dict(tag=tag, **result))
+        page.screenshot(path=out/(tag+'.png'), scale='css')
+        assert not result['overflow'] and not result['overlap'], (tag, result)
+        assert not errors, errors
+        assert result['view'][2] > 200 and result['view'][3] > 180
+        return result
+
+    def pin(key):
+        stable()
+        x, y = page.evaluate("""key=>{
+          const q=hits.find(p=>p.id===key),r=canvas.getBoundingClientRect();
+          if(!q||!q.box)throw Error('No readable label for '+key);
+          const [l,t,b,d]=q.box;
+          return [r.x+(l+b)/2,r.y+(t+d)/2];
+        }""", key)
+        if mobile:
+            page.touchscreen.tap(x, y)
+        else:
+            page.mouse.click(x, y)
+        assert page.evaluate('state.active') == key
+
+    def find(term, key):
+        if mobile:
+            press('#reveal')
+        if page.locator('#info').is_visible():
+            press('#info [data-back]')
+        page.locator('#q').fill(term)
+        press('#results [data-id="'+key+'"]')
+        assert page.evaluate('state.active') == key
+        if mobile:
+            press('#reveal')
+
+    try:
+        source = (ROOT/'island-plan.html').read_bytes()
+        response = page.goto(url, wait_until='networkidle')
+        assert response.ok and sha256(response.body()).digest() == sha256(source).digest()
+        record['sha256'] = sha256(source).hexdigest()
+        record['resource'] = page.evaluate("""()=>{
+          const t=performance.getEntriesByType('navigation')[0];
+          return {encoded:t.encodedBodySize,transfer:t.transferSize,decoded:t.decodedBodySize,
+            extra:performance.getEntriesByType('resource').map(x=>x.name)};
+        }""")
+        assert record['resource']['decoded'] == len(source)
+        assert not [u for u in record['resource']['extra'] if not u.endswith('favicon.ico')]
+        survey = json.loads(page.locator('#survey').text_content())
+        record['version'] = survey['version']
+        assert survey['version'] in page.locator('.edition').text_content()
+        ids = [p['id'] for p in survey['entries']]
+        assert page.locator('#results [data-id]').count() == len(ids)
+        overview = shot('01-overview')
+        assert overview['points'] == len(ids) and overview['labels'] >= 5, overview
+        press('#help')
+        assert '座標' in page.locator('#guide-body').inner_text()
+        press('#guide [data-close]')
+        # Zoom at the focus of two real touch points; on desktop use the
+        # keyboard, drag, wheel and Home. No direct writes to viewer state.
+        b = page.locator('#atlas').bounding_box()
+        x, y = b['x']+b['width']*.45, b['y']+b['height']*.48
+        if mobile:
+            cdp = page.context.new_cdp_session(page)
+            for i, radius in enumerate((30, 43, 56, 69)):
+                cdp.send('Input.dispatchTouchEvent', dict(type='touchStart' if i == 0 else 'touchMove',
+                         touchPoints=[dict(x=x+sign*radius, y=y, id=j) for j, sign in enumerate([-1, 1])]))
+            cdp.send('Input.dispatchTouchEvent', dict(type='touchEnd', touchPoints=[]))
+            cdp.detach()
+        else:
+            page.locator('#atlas').focus()
+            page.keyboard.press('+')
+            page.mouse.move(x, y)
+            page.mouse.wheel(0, -100)
+            page.mouse.down()
+            page.mouse.move(x+26, y-17, steps=3)
+            page.mouse.up()
+            page.keyboard.press('ArrowLeft')
+        stable()
+        assert page.evaluate('viewport.s') > overview['zoom']*1.2
+        press('#reset') if mobile else page.keyboard.press('Home')
+        stable()
+        assert abs(page.evaluate('viewport.s')-overview['zoom']) < .001
+        page.locator('#area').select_option('street')
+        shot('02-street')
+        find('鄰里市場', 'market')
+        assert 'market' in page.locator('#info').inner_text()
+        assert page.locator('#info a.pill').get_attribute('href') == 'knowledge-city.html?place=market'
+        shot('03-record')
+        press('#info [data-route="start"]')
+        assert page.evaluate('state.route.length') > 0
+        shot('04-from-plaza')
+        press('#reset')
+        for key in ('network', 'gap', 'near', 'walk', 'base'):
+            press('#layers')
+            press('#choose input[value="'+key+'"]')
+            press('#choose [data-apply]')
+            assert shot('05-'+key)['overlay'] == key
+        press('[data-level="basement"]')
+        metro = shot('06-basement')
+        assert metro['points'] == metro['labels'] == 2 and not metro['covered'], metro
+        pin('metro-centre')
+        if mobile:
+            press('#reveal')
+        assert '候車點' in page.locator('#info').inner_text()
+        assert page.locator('#info').evaluate('el=>el.scrollTop') == 0
+        shot('07-metro')
+        press('[data-location="ground/metro-centre"]')
+        assert page.evaluate('state.layer') == 'ground'
+        press('[data-level="upper"]')
+        upper = shot('08-upper')
+        assert upper['points'] == upper['labels'] == 3 and not upper['covered'], upper
+        pin('cinema')
+        assert shot('09-cinema')['active'] == 'cinema'
+        if mobile:
+            press('#reveal')
+        assert '放映室' in page.locator('#info').inner_text()
+        assert page.locator('#info').evaluate('el=>el.scrollTop') == 0
+        assert page.locator('#info ol li').count() == dict(survey['audit']['vertical'])['cinema']
+        press('[data-location="ground/cinema"]')
+        press('#reset')
+        press('[data-level="roof"]')
+        assert shot('10-roof')['layer'] == 'roof'
+        press('[data-level="air"]')
+        for n in (min(survey['lifts']), max(survey['lifts'])):
+            press(f'#flight [data-lift="{n}"]')
+            assert page.evaluate('state.lift') == n
+            shot('11-lift-'+str(n))
+        find('M2', 'metro-campus')
+        if mobile:
+            press('#fold')
+        assert page.locator('#guide').is_hidden()
+        assert page.evaluate("""()=>{
+            const terrain=gridData.get('terrain');
+            return terrain.some(v=>v<0)&&terrain.some(v=>v>0)&&
+              terrain.length===data.fields.terrain.cols*data.fields.terrain.rows;
+        }""")
+        assert not errors, errors
+        if args.game:
+            # Compare all link IDs with the actual map allowlist, then
+            # follow a real entry. IDs alone cannot prove a useful landing.
+            find('鄰里市場', 'market')
+            dest = urljoin(url, 'knowledge-city.html?place=market')
+            press('#info a.pill')
+            page.wait_for_url(dest, timeout=80000)
+            page.wait_for_function("""()=>document.querySelector('#location').innerText.includes('鄰里市場')&&
+                document.querySelector('#street-load').hidden&&
+                performance.getEntriesByName('island:residency').at(-1)?.detail.some(d=>d.id==='market'&&d.lod==='near')""", timeout=110000)
+            live = page.locator('#city-map-content [data-place-id]').evaluate_all('xs=>xs.map(x=>x.dataset.placeId)')
+            assert len(live)==len(set(live)) and set(ids)==set(live), (set(ids)^set(live), live)
+            src = page.locator('#island-version').get_attribute('href')
+            assert not args.source or src.endswith(args.source)
+            page.locator('#viewer').scroll_into_view_if_needed()
+            page.screenshot(path=out/'12-market.png', scale='css')
+            record['game'] = dict(url=page.url, source=src, ids=live, title=page.locator('#location').inner_text())
+            assert not errors, errors
+        record['passed'] = True
+        print(width, len(record['checks']), record['resource'], record['sha256'][:12], flush=True)
+    except Exception:
+        page.screenshot(path=out/'failed.png', scale='css')
+        raise
+    finally:
+        (out/'plan.json').write_text(json.dumps(record, ensure_ascii=False, indent=2))
+        page.context.close()
+
+
+if __name__ == '__main__':
+    parser = argparse.ArgumentParser()
+    parser.add_argument('--game', action='store_true', help='Follow the market link and compare the live map')
+    parser.add_argument('--source', help='Required island source when using --game')
+    parser.add_argument('--url', help='Official game or plan URL')
+    parser.add_argument('--out', type=Path, required=True)
+    parser.add_argument('--width', nargs='+', type=int, default=[1280, 390, 320])
+    args = parser.parse_args()
+    with (nullcontext(args.url) if args.url else server()) as base, sync_playwright() as pw, \
+            pw.chromium.launch(executable_path=shutil.which('chromium'), args=['--enable-unsafe-swiftshader', '--use-angle=swiftshader', '--disable-dev-shm-usage']) as browser:
+        for w in args.width:
+            run(browser, args, base, w)

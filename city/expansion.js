@@ -419,7 +419,12 @@ export function createCityExpansion({go,showDialog,getEngine,observationEntry,in
       card.append(element('summary','場景資料'));
       if(shared.cover){
         const figure=element('figure');
-        const photo=element('img',null,{src:shared.cover,alt:shared.alt??shared.name+'封面',loading:'lazy',width:'320'});
+        // A lazy image may still load when the hidden card is replaced
+        // on a district crossing. Attach the URL only for a real reader.
+        const photo=element('img',null,{alt:shared.alt??shared.name+'封面',width:'320',height:'160'});
+        card.addEventListener('toggle',()=>{
+          if(card.open&&card.isConnected&&!photo.hasAttribute('src'))photo.src=shared.cover;
+        });
         figure.append(photo,element('figcaption',shared.caption??''));
         card.append(figure);
       }

@@ -184,6 +184,11 @@ body:has(.scene.scene-expanded){overflow:hidden}
 .city-study-controls .city-study-detail + p,.city-study-detail p{margin:8px 0 6px}
 .city-study-detail h3{font-size:1rem;line-height:1.35;margin-top:10px}
 .city-place-controls{display:grid;gap:6px}
+.city-city-catalogue{min-width:0;overflow-wrap:anywhere}
+.city-city-catalogue summary{min-height:44px;align-content:center;cursor:pointer}
+.city-city-catalogue figure{margin:6px 0}
+.city-city-catalogue img{display:block;width:min(320px,100%);height:auto;aspect-ratio:2/1;object-fit:contain}
+.city-city-catalogue figcaption{font-size:.85rem;color:var(--mute)}
 .city-local-title,.city-map-group h3{margin:0;font-size:1rem;letter-spacing:0;line-height:1.45}
 .city-map summary{min-height:38px;align-content:center;cursor:pointer;font-weight:720}
 .city-map[open] summary{margin-bottom:5px}
