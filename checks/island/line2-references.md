@@ -359,3 +359,7 @@
 | [Eden Project · Mediterranean Biome](https://www.edenproject.com/visit/things-to-do/mediterranean-biome) | 從訪客步徑同時看見植株、網架和天空。入口用果實、葉片和藤架帶出田裡的作物。 |
 
 島上設計是四邊通風的單層透明棚架。保留原本作物和四座操作臺，省略原例的雙層充氣膜及環境控制設備。
+
+## 40d　購物中心整合複驗
+
+仍採用[米蘭拱廊](https://www.italia.it/en/lombardy/milan/vittorio-emanuele-ii-gallery)的步行街、八角天窗及拱形店面。這批只校正驗證方法。無瀏覽器時以單色面代替字牌，主線加上電扶梯後，拱廊的頂點數可能需要 32 位元索引。驗證程式逐層獨立算出頂點數與應使用的索引寬度，再逐一比對座標、色彩、三角形和位元組。主線電扶梯、樓梯及招牌配置不作變更。
