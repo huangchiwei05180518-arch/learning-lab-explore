@@ -6,7 +6,7 @@ import {fireLookoutAlt,fireLookoutFallback} from './fire-lookout.js?v=island-str
 import {readingArticle,readingFallback} from './campus-reading.js?v=city-campus-reading-1-sign-1';
 import {plazaParallaxFallback} from './plaza-parallax.js?v=city-plaza-parallax-1-copy-1';
 import {courtFallback,courtNote} from './rain-court.js?v=city-rain-court-1';
-import {marketFallback,marketNote} from './neighborhood-market.js?v=city-neighborhood-market-1';
+import {isMarketLocation,marketFallback,marketNote} from './neighborhood-market.js?v=city-neighborhood-market-1';
 import {districts, districtById, featuredDistricts, layoutObservationPins} from './districts.js?v=island-streets-1';
 import {cityReading,element} from './reading.js?v=estuary-pilot';
 import {createWaferUI} from './wafer-line-ui.js?v=city-shared-batch-1';
@@ -589,7 +589,7 @@ export function createCityExpansion({go,showDialog,getEngine,observationEntry,in
     backPath.hidden=!state.backPath;
     if(state.backPath&&backPath.textContent!==state.backPath)backPath.textContent=state.backPath;
     const cinemaFallback=state.mode==='still'&&district==='cinema';
-    const marketView=district==='clothing-shop'&&(state.market==='entry'||state.market==='hub'||!!state.court);
+    const marketView=district==='clothing-shop'&&isMarketLocation(state);
     inspect.hidden=!state.canInspect||!(state.gymGuide||district==='school'||district==='library'||district==='observatory'||district==='spaceport');
     gymGuide.hidden=!state.gymGuide;
     if(state.gymGuide){
@@ -672,7 +672,7 @@ export function createCityExpansion({go,showDialog,getEngine,observationEntry,in
       if(marketView){
         localTitle.textContent=state.court==='observe'?'市場後小院':'鄰里市場';
         localNote.textContent=state.mode==='still'?'市場在服飾店旁，這裡可讀圖文指引。'
-          :courtNote(state.court)||marketNote(state.market);
+          :courtNote(state.court)||marketNote(state.market||'entry');
       }
       if(place.id==='cinema')localNote.textContent=state.indoors==='cinema-upper'
         ?mallDirections.upper

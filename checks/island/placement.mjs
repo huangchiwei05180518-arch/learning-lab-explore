@@ -149,7 +149,7 @@ for(const [a,from,b,to] of [
   close(points.at(-1)[0],gx);close(points.at(-1)[1],gz);
 }
 const {rainCourt,courtBlocked,courtAt}=await import('../../city/rain-court.js');
-const {marketAt}=await import('../../city/neighborhood-market.js');
+const {marketAt,isMarketLocation}=await import('../../city/neighborhood-market.js');
 const {civicRoomAt}=await import('../../city/civic-rooms.js');
 assert.equal(courtBlocked(...marketSite.world(...rainCourt.inlet)),true);
 assert.equal(courtAt(...marketSite.world(rainCourt.pathX,rainCourt.visitZ)),'observe');
@@ -165,6 +165,15 @@ for(const x of [westPost+.001,11.387,14.339,eastPost-.001]){
 }
 for(const x of [westPost-.001,eastPost+.001,8])assert.notEqual(atMarket(x,37.56),'entry');
 assert.notEqual(atMarket(marketSite.origin[0],32.68),'entry');
+// The cart and rear aisle have no separate station names. The observation
+// stop at the inlet keeps its more specific heading.
+for(const [x,z,inside] of [[12.372,32.505,true],[12.241,31.339,true],[12.506,30.823,true],[8,42.034,false]]){
+  const [u,v]=marketSite.world(x,z);
+  assert.equal(isMarketLocation({marketSite:marketSite.within(u,v,marketSite.approach),
+    court:courtAt(u,v),market:marketAt(u,v)}),inside);
+}
+assert.equal(isMarketLocation({mode:'still',market:'entry'}),true);
+assert.equal(isMarketLocation({market:'approach'}),false);
 assert.equal(civicRoomAt(...civic.world(-37.711,30.363)),'police-station');
 assert.equal(canWalk(...civic.world(-41.27,29.048)),false);
 assert.equal(canWalk(...civic.world(-41.27,30.196)),true);
