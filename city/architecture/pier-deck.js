@@ -98,13 +98,13 @@ export function pierDeck({box,tube,face,ring,sign}){
     }
   }
   // Mooring lines stay outside the walking strip, between the hull and
-  // the outer edge of the deck. Sheer is highest beside the bow.
+  // the outer edge of the deck. Both ropes clear the outboard rails before they drop.
   for(const [a,x] of [[-1,111.43],[1,117.64]]){
     const v=z-.963;
     tube(ink,[x,.04,v],[x,.683,v],.126);
     tube(brass,[x,.658,v],[x,.734,v],.161);
     const [u,w]=[ferryPose.x+4.691*a,ferryPose.z+1.084];
-    const bend=[u-(a>0?1.331:.472),1.354,w+.887];
+    const bend=[u+.016*a,1.596+seaLevel,w+1.123];
     tube(0xceab73,[u,1.589+seaLevel,w],bend,.027);
     tube(0xceab73,bend,[x,.622,v],.027);
     ring(ivory,x,.599,v,.127,.022,half);

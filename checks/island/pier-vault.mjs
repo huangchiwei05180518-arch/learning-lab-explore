@@ -26,7 +26,8 @@ const model=list=>{
   return {solid,glass,group};
 };
 const close=model(near),street=model(far);
-let rays=0,walks=0;
+const covered=typeof program.frameLimit==='function';
+let rays=0,walks=0,gap=Infinity;
 function hit(parts,x,y,z,dx,dy,dz,r){
   const cast=new Raycaster(new Vector3(x,y,z),new Vector3(dx,dy,dz).normalize(),.001,r);
   cast.layers.enableAll();rays++;
@@ -66,9 +67,16 @@ for(const [level,m] of [['street',street],['near',close]]){
   for(const z of [54.918,57.203,59.347,61.451]){
     for(let i=0;i<=96;i++){
       const x=88.71+i*(95.808-88.71)/96;
-      const h=vaultTop(x,z),y=5.6-hit(m.solid,x,5.6,z,0,-1,0,3.21);
+      const h=vaultTop(x,z),y=h+.078-hit(m.solid,x,h+.078,z,0,-1,0,.19);
       assert.ok(Math.abs(y-h)<.049,'profile '+[level,x,z,y,h]);
-      assert.ok(y<site.roofs[0][4]);
+      const outer=5.6-hit(m.solid,x,5.6,z,0,-1,0,3.21);
+      assert.ok(outer<site.roofs[0][4]);
+      if(covered){
+        // The third line adds a separate folded canopy in the same block.
+        const bottom=y+.036+hit(m.solid,x,y+.036,z,0,1,0,.536);
+        assert.ok(bottom>y+.072&&outer>=bottom+.106,'roof gap '+[x,z,y,bottom,outer]);
+        gap=Math.min(gap,bottom-y);
+      }else assert.ok(Math.abs(y-outer)<.001);
     }
     for(const x of [90.074,94.358]){
       const top=2.766+hit(m.solid,x,2.766,z,0,1,0,1.813);
@@ -77,6 +85,7 @@ for(const [level,m] of [['street',street],['near',close]]){
   }
   console.log(level,'vertices / memory',sceneBytes(m.group).triangles*3,sceneBytes(m.group).total);
 }
+if(covered)console.log('Minimum gap between folded canopy and twin vaults (m)',gap);
 const bounds=new Box3().setFromObject(close.group.getObjectByName('passenger-ferry'));
 assert.ok(bounds.max.y<=site.roofs[1][4]);
 for(let i=0;i<136;i++){

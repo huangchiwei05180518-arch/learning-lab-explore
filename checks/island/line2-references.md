@@ -335,3 +335,13 @@
 | [Cruise Port Rotterdam · Cruise Terminal](https://www.cruiseportrotterdam.nl/cruise-terminal/) | 讓旅客從棧橋回頭就看得到連續弧面，返程入口加上可從兩面辨識的錨形標記。 |
 
 島上保留原有的坡道坡度、兩向標線、岸上示範舵輪及不可登船的護欄。拱跨、柱距、錨形與遊戲路線為島上設計，沒有重現港口營運區或它的登船程序。
+
+## 40b　雙端客運渡輪
+
+| 參照來源 | 採用方式 |
+|---|---|
+| [NYC DOT · Staten Island Ferry](https://www.nyc.gov/html/dot/html/ferrybus/staten-island-ferry.shtml) | 以可從遠處辨認的橘色為主體，在海面上用深色船底、白色窗眉和明亮欄杆區分甲板。 |
+| [Professional Mariner · Ollis 船型交付報導](https://professionalmariner.com/eastern-shipbuilding-delivers-second-ollis-class-ferry-for-staten-island/) | 雙端設計、上層橢圓形散步甲板和旅客座席。島上縮成兩個同形靠岸端，兩座向外的駕駛室以兩側環廊連通。 |
+| [渡輪船隊資料與照片](https://siferry.com/current-vessels/) | 參考船端開口、護舷和上層輪廓，艙內座席、樓梯、靠泊五金、桅杆與儀表為自行設計。 |
+
+保留原客船的尺度、姿態、舷燈與岸上繫泊位置。圖中船端柵欄關閉，操作區仍在岸上和橋面。船內照片由模型檢查機位取得，島上沒有新增航班或登船功能。

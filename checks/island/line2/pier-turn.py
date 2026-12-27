@@ -83,12 +83,15 @@ def check(v):
         if i==8:
             aim('bow',112.427,55.725,.024)
             aim('distant',117.211,55.769,.024)
+            aim('approach',114.786,55.813,.108)
         if i==9:
             aim('vessel',117.145,55.76,-.043)
             look(p,0,.082)
             at=walk(v,'z',58.045,wall=True,height=lambda y:1.3<y<4.1)
             assert .517<s[2]-at['z']<=.701,at
             aim('starboard',113.617,55.73,-.021)
+            aim('bow-gate',112.216,55.691,-.144)
+            aim('wheelhouse',115.109,56.38,.321)
             look(p,pi)
             at=walk(v,'z',s[2],margin=.239,height=lambda y:1.3<y<4.1)
             assert abs(at['z']-s[2])<.289
@@ -100,6 +103,9 @@ def check(v):
             assert 0<=plan['plane']['walkEnd']-at['x']<.241,at
             capture(v,'end')
             aim('aft',116.711,55.743,.016)
+            aim('saloon',117.829,57.412,-.081)
+            aim('landing',120.73,56.441,-.064)
+            aim('bridge',119.431,56.147,.295)
             look(p,pi/2)
             at=walk(v,'x',s[1],margin=.232,height=lambda y:2.7<y<6.4)
             assert abs(at['x']-s[1])<.293

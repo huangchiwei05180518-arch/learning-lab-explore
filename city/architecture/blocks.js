@@ -1,4 +1,3 @@
-import {harbourFront} from './pier-vault.js';
 import {cleanProfile} from './wafer-forms.js';
 import {greenSlope,teachingSilhouette} from './slope-forms.js';
 import {roomAsset} from './interior-plan.js';
@@ -10,8 +9,10 @@ import {doors} from '../places.js?v=island-streets-1';
 import {fireSilhouette,civicSilhouette,mallSilhouette} from './street-forms.js';
 import {school,library,gym,fire,mall,civic,marketSite,airfield,harbour,clinic,farm,gridHall,waferLab,metroLine,busLine,stationSite} from './sites.js';
 import {airSilhouette} from './air-rim.js';
+import {ferryProfile} from './ferry-rim.js';
 import {ferryPose} from '../passenger-service.js?v=city-passenger-service-1';
 import {pierPlane} from '../passenger-pier.js?v=city-passenger-service-1';
+import {harbourFront} from './pier-vault.js';
 import {platforms} from './metro-plan.js';
 import {railFrame} from '../station-line.js';
 import {terminalProfile} from './terminal-forms.js';
@@ -31,9 +32,7 @@ function portSilhouette(b){
   b.box(0xc09a71,(deck+end)/2,deckY-.089,z,end-deck,.176,half*2);
   for(const a of [-1,1])b.box(0x2c655f,(deck+end)/2,deckY+.76,z+a*half,end-deck,.12,.102);
   harbourFront(b);
-  b.box(0x205168,ferryPose.x,.26,ferryPose.z,9.92,1.69,3.684);
-  b.box(0xf6edd5,ferryPose.x,1.742,ferryPose.z,6.525,1.744,3.358);
-  b.box(0x427e8f,ferryPose.x+.38,2.127,ferryPose.z,5.963,.767,3.464);
+  ferryProfile(b,ferryPose);
 }
 
 function farmSilhouette(b){
