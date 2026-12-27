@@ -11,7 +11,9 @@ const profile=[
   [4.143,1.244],[4.363,.972],[4.473,.761],[4.621,.616],[4.781,.544]
 ];
 const skin=[iron,gold,stone,green,roof,sea,sea,sea,sea,sea,sea,roof,roof];
-export function shutters(s,site,near){
+// The street shows the whole dome. The detailed deck can uncover
+// the eastern half as a teaching section while tracing the light path.
+export function shutters(s,site,near,side=0){
   const [cx,cz]=site.instrument;
   const {face,tube}=s;
   const n=near?20:8;
@@ -26,6 +28,7 @@ export function shutters(s,site,near){
     return [cx+r*Math.cos(t),y-dip*(.068+.39*(y-2.312)),cz+r*q];
   };
   for(let i=0;i<steps;i++){
+    if(side&&side!==(i<steps/4||i>=steps*3/4?1:-1))continue;
     const next=i+1;
     const band=(c,r,y,t,h)=>face(c,rim(i,r,y),rim(i,t,h),rim(next,t,h),rim(next,r,y));
     band(iron,1.192,2.312,1.284,2.343);
@@ -45,6 +48,7 @@ export function shutters(s,site,near){
     }
   }
   for(const a of [-1,1]){
+    if(side&&a!==side)continue;
     // Hinge edges run along two parallel planes. The opening stays
     // constant in world space, including where the shoulders flare out.
     function at(i,k,extra=0){
@@ -90,7 +94,7 @@ export function shutters(s,site,near){
     }
   }
 }
-export function carrierFrame(s,site,near){
+export function carrierFrame(s,site,near,side=0){
   const [x,z]=site.instrument;
   const {tube}=s;
   const r=site.radius-.133,phi=.372+(pi-.744)*2/22;
@@ -99,9 +103,12 @@ export function carrierFrame(s,site,near){
     // meridian arch carries the retracted shutter by a pair of hangers.
     const u=r*Math.cos(phi),v=r*Math.sin(phi)*a;
     const low=[u,.095,v],p=[u,2.707,v],q=[x+.838,2.652,z+.962*a];
+    if(side>=0){
+      tube(green,p,q,.072,.072,near?8:5);
+      tube(iron,[u,2.267,v],q,.042,.037,near?7:4);
+    }
+    if(side===1)continue;
     tube(iron,low,p,.085,.065,near?10:5);
-    tube(green,p,q,.072,.072,near?8:5);
-    tube(iron,[u,2.267,v],q,.042,.037,near?7:4);
     const T=[x-.838,2.658,z+.962*a],h=T[2];
     const P=[.052,.977+Math.sqrt(site.arc**2-h**2),h];
     tube(iron,P,T,.047,.047,near?8:4);

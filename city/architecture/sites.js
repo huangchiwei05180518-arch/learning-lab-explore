@@ -463,7 +463,9 @@ export const skyDeck=defineSite({
   // Cover the physical crown, hangers and both supports during takeoff.
   roof:0,roofs:[[-.336,.336,-3.99,3.99,4.968],[.336,3.54,-1.988,1.413,4.911],
     [2.535,3.741,-2.574,2.574,2.992],...westSigns.map(westRoof),
-    [-4.249,-.672,-4.381,-.679,3.493]]
+    // Cover the low awning as well as the wider rotated street model.
+    // Its eastern tip meets the meridian. The centre lane stays open.
+    [-4.36,-.322,-4.56,-.679,3.493]]
 });
 // East end of the meridian walk. All dimensions below are island drawing
 // units. The visitor centre, tower, capsule eye and chase camera use one pad.

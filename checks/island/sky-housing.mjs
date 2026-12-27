@@ -6,6 +6,8 @@ import {build,walks,fixtureAt} from '../../city/architecture/sky-studio.js';
 import {telescope,deckDecision,ring,posts,axis,orrery} from '../../city/architecture/sky-plan.js';
 import {studio} from '../../city/architecture/studio.js';
 import {canWalk} from '../../city/places.js';
+import {blocks} from '../../city/architecture/blocks.js';
+import {builder} from '../../city/district-world.js';
 import {sceneBytes} from '../../city/architecture/resources.js';
 
 let tests=0,floor=0,checks=0;
@@ -32,7 +34,8 @@ function clearance(list){
     if(!m.isMesh)continue;
     const g=m.geometry,a=g.attributes.position;
     function check(p){
-      if(p.y<3.19)return;
+      // The curved western awning hangs below the shutter track.
+      if(p.y<2.10)return;
       const h=site.roofAt(...site.world(p.x,p.z));
       assert.ok(h>p.y,'flight '+[p.x,p.y,p.z,h]);
       spare=Math.min(spare,h-p.y);checks++;
@@ -119,6 +122,32 @@ for(const near of [false,true]){
 const all=[];
 for(const _ of build(all)){}
 new Group().add(...all).updateMatrixWorld(true);
+// When tracing the axis, the east shutter is a removable teaching
+// section. All dashes and both endpoint labels must clear the other half.
+assert.ok(all.some(m=>m.userData.revealFor===telescope.id));
+const section=all.filter(m=>m.userData.roofPanel&&!m.userData.revealFor);
+const fromSide=[3.896,1.757,-.33];
+for(let i=0;i<10;i++)for(const d of [0,.115,.231]){
+  const aim=world(-1.42+i*.326+d,.027,.565);
+  assert.equal(probe(section,fromSide,aim).length,0,'masked axis segment '+i);
+}
+const visible=all.filter(m=>!m.userData.revealFor&&!m.userData.active&&!m.material?.transparent);
+for(const [cx,height] of [[-.35,1.417],[.499,2.608]]){
+  for(const dx of [-.203,0,.203])for(const dh of [-.09,0,.09]){
+    const [a,b]=telescope.world(cx+dx,.52);
+    assert.equal(probe(visible,fromSide,[a,height+dh,b]).length,0,'hidden axis label '+[cx,dx,dh]);
+  }
+}
+const street=[];
+blocks.find(b=>b.id===site.id).preview(builder(street));
+new Group().add(...street).updateMatrixWorld(true);
+const streetSpare=clearance(street);
+assert.ok(streetSpare>=.049);
+for(const [u,v] of [[-.61,-3.08],[-.358,-2.08],[-4.303,-2.071],[-1.349,-4.491]]){
+  assert.ok(canWalk(...site.world(u,v)));
+  assert.ok(site.roofAt(...site.world(u,v))>=3.493,'awning gap '+[u,v]);
+}
+assert.equal(site.roofAt(...site.world(-4.021,0)),0);
 const spare=clearance(all);
 assert.ok(spare>=.049);
 for(const [i,key] of ['skyLight','studyNorth','studySouth','skyAxis','skyAxis','studySky','studySky'].entries()){

@@ -525,7 +525,10 @@ export function createBlocks({scene,software,equipment,refresh,measure=()=>0,con
           // In silhouette mode restore those instructions once inside.
           if(openHall&&mesh.userData.architecture==='signs'&&!mesh.userData.streetSign&&!mesh.userData.surface)
             mesh.layers.set(outsideHall?signLayer:0);
-          if(mesh.userData.roofPanel)mesh.visible=!inspection?.cutaway;
+          if(mesh.userData.roofPanel){
+            const reveal=mesh.userData.revealFor;
+            mesh.visible=!inspection?.cutaway&&(!reveal||!!inspection||!equipment.active(reveal));
+          }
           // Two shops along the same side of a corridor cannot see
           // each other's fittings through their common rear wall.
           if(mesh.userData.shop){

@@ -172,9 +172,13 @@ function instrument(s){
       const d=-1.42+i*.326;
       optic(0xffce45,d,d+.231,.018,.018,.027,.565,8);
     }
-    sign('目鏡',-1.174,1.571,.604,.528,.222,0,navy,cream);
-    sign('物鏡',.987,3.15,.604,.528,.222,0,navy,cream);
-    sign('物鏡',1.607,2.363,-.276,.519,.224,half,navy,cream);
+    // Keep both labels inside the portrait sightline, with a brass
+    // leader pointing to the corresponding end of the tube.
+    tube(brass,[-.548,1.417,.52],[-1.069,1.197,.46],.012,.012,5);
+    tube(brass,[.692,2.608,.52],[1.219,2.917,.46],.012,.012,5);
+    sign('目鏡',-.35,1.417,.52,.421,.19,0,navy,cream);
+    sign('物鏡',.499,2.608,.52,.421,.19,0,navy,cream);
+    sign('物鏡',1.607,2.363,.065,.475,.207,half,navy,cream);
   });
 }
 
@@ -372,7 +376,10 @@ export function* build(list){
   const ground=studio(list,0,0,0,53);
   terrace(ground);meridian(ground);gateClock(ground,site);
   ground.part({roofPanel:true},()=>{
-    carrierFrame(ground,site,true);shutters(ground,site,true);
+    carrierFrame(ground,site,true,-1);shutters(ground,site,true,-1);
+  });
+  ground.part({roofPanel:true,revealFor:telescope.id},()=>{
+    carrierFrame(ground,site,true,1);shutters(ground,site,true,1);
   });
   ground.finish();yield;
   const room=studio(list,0,0,0,58);

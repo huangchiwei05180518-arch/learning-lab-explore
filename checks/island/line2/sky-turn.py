@@ -101,9 +101,9 @@ def check(v):
         if i==2:
             aim('south-west',sx,sz,.416)
             aim('zenith',0,0,1.062)
+            aim('clock-back',*data['posts'][0],.412)
         if i==3:
             aim('north-west',sx,sz,.369)
-            aim('clock-back',*data['posts'][0],.463)
         if i==6:
             aim('ocular',sx,sz,.072)
             aim('slot',sx,sz,.858)
