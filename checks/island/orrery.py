@@ -115,15 +115,17 @@ def approach(p,dest):
     # Discrete steps avoid assuming a fixed release latency for a key held
     # across several frames, especially in a busy software renderer.
     p.locator('#world').focus()
-    for _ in range(8):
-        if pose(p)['x']>=13.27:break
+    # The table sits east of the market rain court, facing this same walk.
+    tx,tz=15.542,30.951
+    for _ in range(18):
+        if pose(p)['x']>=tx-.49:break
         if touch(p):p.locator('button[data-key=up]').tap()
         else:p.keyboard.press('ArrowUp')
         p.wait_for_timeout(320)
     settle(p)
     here=pose(p)
-    assert 13.26<here['x']<15.56,here
-    angle=math.atan2(13.997-here['x'],30.139-here['z'])-math.pi
+    assert tx-.5<here['x']<tx+1.26,here
+    angle=math.atan2(tx-here['x'],tz-here['z'])-math.pi
     dx=(here['yaw']-angle)/.0065
     for i in range(2):slide(p,'#world',dx/2,29)
     p.locator(USE+'[data-equipment=studySolar]').wait_for(timeout=3800)

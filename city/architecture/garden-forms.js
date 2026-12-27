@@ -5,89 +5,127 @@ import {marketSite,clinic} from './sites.js';
 
 const half=Math.PI/2,pi=Math.PI;
 const brass=0xffbd55,ivory=0xffedcb,bronze=0x9f5632,green=0x175951,
-  dark=0x193e40,slate=0x284855,white=0xfcf7ea,sea=0x1f8581;
+  slate=0x284855,white=0xfcf7ea,sea=0x1f8581;
 const count=20;
 const [cx]=marketSite.origin;
 const [, ,back,front]=marketSite.plot;
 const end=front+.115,start=back-.082;
-const spring=2.047;
+const spring=2.047,lining=.331;
 export function arch(step,z,depth=0){
   const a=pi*step/count-half;
-  return [cx+(1.524-depth)*Math.sin(a),spring+(2.25-depth)*Math.cos(a),z];
+  // A broad shoulder and a deep pale cut edge surround the glazed ends.
+  // The beam bears on the original pair of side screens.
+  const sx=Math.sin(a),sy=Math.max(0,Math.cos(a));
+  return [cx+(1.524-depth*.816)*Math.sign(sx)*Math.abs(sx)**.832,
+    spring+(2.373-depth)*sy**.852,z];
 }
-const tile=[0xd25433,0xf3a22f,0xffce61,0x94b84f,0x32845f,0x20948a];
-// A pair of vented rooflights, a narrow gold rim and a cantilevered
-// masonry arch. The bands on the underside follow the greens/fruit sides.
+const granite=[0x848d93,0x9da4a5,0x929ba0,0xabb2b2,0x8b979d];
+const pearl=0xe6e0ce,iron=0x254450;
 export function bazaarRoof(s,near){
-  const by=near?1:2;
+  const by=near?1:2,length=end-start;
   for(let i=0;i<count;i+=by){
-    const j=i+by;
-    const a=(z,d)=>arch(i,z,d),b=(z,d)=>arch(j,z,d);
-    const ridge=i>=8&&i<12;
-    if(ridge){
-      s.glassFace(0x73dce8,a(start),a(end),b(end),b(start));
-      if(near) s.tube(green,a(start),a(end),.027,.027,6);
+    const j=i+by,a=(z,d)=>arch(i,z,d),b=(z,d)=>arch(j,z,d);
+    const row=i<10?i:count-j,sky=row>=8;
+    if(sky){
+      s.glassFace(0x93cddb,a(start),a(end),b(end),b(start));
+      if(near)s.tube(iron,a(start),a(end),.021,.021,5);
     }else{
-      const c=i<10?i:count-j;
-      s.face(c<3?0x145953:c<6?0x1c7e72:0x36917c,a(start),a(end),b(end),b(start));
-      if(near) s.tube(0x489886,a(start),a(end),.019,.019,5);
-      for(let k=0,span=near?6:1;k<span;k++){
-        const z=start+k*(end-start)/span,q=start+(k+1)*(end-start)/span;
-        const band=i<10?5-(k+c)%3:(k+c)%3;
-        s.face(tile[band],b(z,.217),b(q,.217),a(q,.217),a(z,.217));
+      // Shift the stone pattern between courses. Clerestory
+      // openings have jambs and a clear pane with a visible inner reveal.
+      const span=near?8:2;
+      for(let k=0;k<span;k++){
+        const z=start+length*k/span,q=start+length*(k+1)/span;
+        const paint=granite[(row+3*k)%5];
+        if(near&&(row===1||row===7)&&k%3!==0){
+          const left=z+.065,right=q-.065;
+          for(const [u,v] of [[z,left],[right,q]]){
+            s.face(paint,a(u),a(v),b(v),b(u));
+            s.face(iron,b(u,lining),b(v,lining),a(v,lining),a(u,lining));
+          }
+          for(const [u,v] of [[left,right],[right,left]]){
+            const edge=u===left?a:b;
+            const p=edge(u),r=edge(v);
+            s.face(iron,p,r,edge(v,lining),edge(u,lining));
+            const f=u===left?a:b,g=u===left?b:a;
+            s.face(slate,f(u),f(u,lining),g(u,lining),g(u));
+          }
+          s.glassFace(0x81d8de,b(left,.08),b(right,.08),a(right,.08),a(left,.08));
+          s.tube(iron,a(left,.043),b(left,.043),.019,.019,4);
+          s.tube(iron,a(right,.043),b(right,.043),.019,.019,4);
+        }else{
+          s.face(paint,a(z),a(q),b(q),b(z));
+          const tone=row===0?0x225063:row<4?0x1e6875:row<7?0x13638a:0x458ba0;
+          s.face(tone,b(z,lining),b(q,lining),a(q,lining),a(z,lining));
+        }
       }
+      if(near)s.tube(0x586979,a(start),a(end),.01,.01,4);
     }
-    // Outside, arch reveals, and the two cut ends. Real holes above
-    // the entrance retain the sky through the middle of the ridge.
     for(const z of [start,end]){
       const rim=(c,u,v)=>{
         const l=a(z,u),r=b(z,u),m=b(z,v),n=a(z,v);
         if(z===end)s.face(c,l,r,m,n);
         else s.face(c,n,m,r,l);
       };
-      rim(ivory,.217,.063);
-      rim(bronze,.063,0);
+      rim(iron,lining,lining-.044);
+      rim(row%3?pearl:0xc7c6ba,lining-.044,.049);
+      rim(granite[row%5],.049,0);
       if(near){
-        const t=z+(z===end?.014:-.014);
-        s.tube(brass,a(t,.18),b(t,.18),.029,.029,7);
-        s.tube(bronze,a(t,.06),a(t,.195),.011,.011,5);
-        s.lit(()=>s.tube(0xffbf53,a(t,.191),b(t,.191),.019,.019,5));
+        const t=z+(z===end?.009:-.009);
+        s.tube(0x76838a,a(t,.037),a(t,lining-.036),.006,.006,4);
+        s.tube(brass,a(t,lining-.047),b(t,lining-.047),.012,.012,5);
+        s.lit(()=>s.tube(0xffbf53,a(t,lining-.043),b(t,lining-.043),.012,.012,5));
       }
     }
     if(!near)continue;
-    for(let k=0;k<=4;k++){
-      const z=start+k*(end-start)/4;
-      s.tube(ridge?green:bronze,a(z,.222),b(z,.222),.049,.049,6);
-      if(ridge)s.tube(green,a(z),b(z),.028,.028,6);
+    // Narrow ties pass between the two murals, not across them.
+    for(const z of [start+.082,(start+end)*.5,end-.086]){
+      s.tube(iron,a(z,lining+.013),b(z,lining+.013),.029,.029,5);
+      if(sky)s.tube(iron,a(z),b(z),.022,.022,5);
     }
   }
   for(const i of [8,12]){
-    s.face(brass,arch(i,start),arch(i,end),arch(i,end,.217),arch(i,start,.217));
-    s.face(green,arch(i,start,.217),arch(i,end,.217),arch(i,end),arch(i,start));
-    s.tube(bronze,arch(i,start),arch(i,end),.038,.038,6);
+    s.face(iron,arch(i,start),arch(i,end),arch(i,end,lining),arch(i,start,lining));
+    s.face(slate,arch(i,start,lining),arch(i,end,lining),arch(i,end),arch(i,start));
+    s.tube(pearl,arch(i,start),arch(i,end),.03,.03,6);
   }
   for(const d of [-1,1]){
     const x=cx+1.375*d;
-    s.box(dark,x,spring,(start+end)*.5,.302,.123,end-start);
-    s.box(brass,x,spring+.004,(start+end)*.5,.316,.046,end-start+.009);
+    s.box(iron,x,spring,(start+end)*.5,.302,.123,length);
+    s.box(pearl,x,spring+.004,(start+end)*.5,.316,.046,length+.009);
   }
-  // The light end cables are independent of the timber sign lintel.
-  // The clear lower edge is above even the tallest visitor-facing sign.
-  for(const z of [start+.09,end-.088]){
+  // Stone courses lap onto the outside of the existing slatted walls.
+  for(const d of [-1,1]){
+    const u=d<0?11.361:14.381;
+    s.box(iron,u,.506,(start+end)/2,.043,.986,length-.14);
+    for(let k=0;k<(near?7:1);k++){
+      const w=(length-.14)/(near?7:1),z=start+.07+(k+.5)*w;
+      s.box(granite[(k+2)%5],u+d*.023,.501,z,.04,.741,w-.017);
+    }
+    s.box(pearl,u+d*.011,.957,(start+end)/2,.116,.099,length-.128);
+    for(const z of [start+.127,end-.135]){
+      const x=cx+d*1.378;
+      s.box(iron,x,1.011,z,.232,2.044,.154);
+      s.box(pearl,x,1.015,z,.132,1.948,.169);
+      s.box(granite[3],x,.254,z,.244,.479,.177);
+    }
+  }
+  // Taut cable net and glazing on each side. The wayfinding band and
+  // underside of the arch remain above the open walking route.
+  for(const z of [start+.111,end-.106]){
     const y=2.854;
-    const top=i=>arch(i,z,.254);
+    const top=i=>arch(i,z,lining+.015);
     const edge=i=>[top(i)[0],y,z];
-    for(let j=3;j<17;j++){
-      s.glassFace(0x74cbcf,edge(j),edge(j+1),top(j+1),top(j));
+    for(let j=2;j<18;j++){
+      s.glassFace(0x6bc5d9,edge(j),edge(j+1),top(j+1),top(j));
       if(near)s.tube(slate,edge(j),top(j),.009,.009,5);
     }
-    s.tube(green,edge(3),edge(17),.038,.038,6);
+    s.tube(iron,edge(2),edge(18),.035,.035,6);
     if(near){
-      s.tube(slate,edge(17),top(17),.009,.009,5);
-      for(const j of [4,6,8]){
-        s.tube(slate,top(j),top(count-j),.01,.01,5);
+      s.tube(slate,edge(18),top(18),.009,.009,5);
+      for(const j of [3,4,5,7]){
+        s.tube(slate,top(j),top(count-j),.009,.009,5);
         for(let m=j+1;m<count-j;m++)
-          s.box(brass,top(m)[0],top(j)[1],z,.035,.038,.041);
+          s.box(pearl,top(m)[0],top(j)[1],z,.033,.035,.034);
       }
     }
   }

@@ -282,6 +282,44 @@ export async function parts(mode){
       };
     }
   }
+  if(mode==='market'){
+    const shop=await import('./city/architecture/market.js');
+    const {marketSite}=await import('./city/architecture/sites.js');
+    const {marketScreens,buildNeighborhoodMarket}=await import('./city/neighborhood-market.js');
+    const {buildRainCourt}=await import('./city/rain-court.js');
+    const {builder}=await import('./city/district-world.js');
+    const b=builder(list);
+    function surface(pos,color,words=false){
+      const g=new T.BufferGeometry();
+      g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.computeVertexNormals();
+      const m=new T.Mesh(g,new T.MeshLambertMaterial({color,side:T.DoubleSide}));
+      if(words){m.layers.set(1);m.userData.streetSign=true;}
+      list.push(m);
+    }
+    buildNeighborhoodMarket(b,surface,(p,c)=>surface(p,c,true));
+    buildRainCourt(b,surface);
+    for(const _ of shop.build(list)){}
+    site=marketSite;owner='market';route=shop.walks;duty=shop.marketDuty;
+    options.screens=marketScreens;options.collision='city/neighborhood-market.js';
+    cams={
+      front:[[12.996,2.391,44.655],[12.85,2.104,36.002],39],
+      west:[[5.277,4.457,39.826],[12.81,2.026,34.081],38],
+      east:[[19.712,5.183,38.736],[12.863,2.036,34.409],41],
+      rear:[[12.759,3.996,24.918],[12.85,2.129,34.428],36],
+      roof:[[15.898,10.848,36.138],[12.863,1.414,34.148],54],
+      porch:[[12.821,1.617,40.257],[12.85,2.761,37.379],62],
+      door:[[12.764,1.721,38.452],[12.82,2.314,34.12],74],
+      canopy:[[12.852,1.751,36.257],[12.85,3.871,34.325],85],
+      cross:[[12.955,1.679,34.386],[12.857,4.353,34.211],78],
+      westPanel:[[13.27,1.587,34.728],[11.774,3.177,34.637],78],
+      eastPanel:[[12.494,1.643,35.289],[14.127,3.083,34.624],82],
+      greens:[[13.291,1.615,34.245],[11.845,1.213,33.995],74],
+      fruit:[[12.443,1.659,34.107],[13.855,1.264,33.965],79],
+      court:[[12.813,1.784,33.488],[12.825,1.153,30.638],67],
+      passage:[[12.744,1.714,31.289],[12.851,2.331,34.683],83],
+      marker:[[12.801,1.659,33.137],[12.825,.35,35.647],71]
+    };
+  }
   if(mode==='clinic'){
     owner=mode;
     site=(await import('./city/architecture/sites.js')).clinic;

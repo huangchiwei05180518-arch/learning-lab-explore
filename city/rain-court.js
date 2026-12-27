@@ -35,7 +35,9 @@ export function courtCrosses(x0,z0,x1,z1){
 }
 export function courtAt(x,z){
   if(marketSite.shifted)[x,z]=marketSite.local(x,z);
-  if(x<12.46||x>13.25)return '';
+  // The location follows the paving right up to the planting bed. Keep
+  // the separate observation point far enough back to look into the inlet.
+  if(x<12.46||x>=bl)return '';
   if(z>=30.40&&z<=31.55)return 'observe';
   if(z>31.55&&z<32.70)return 'approach';
   return '';
