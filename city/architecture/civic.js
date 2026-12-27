@@ -7,7 +7,7 @@ import {civicCar} from './civic-car.js';
 import {attendant} from './people.js';
 import {floor,hangingLight,planter} from './finishes.js';
 import {civicRoomById,roomWalls} from '../civic-rooms.js?v=island-streets-1';
-import {separateRoom,attendantFoot,queueMachine,crossingTable,reception,waiting,servicePost,postX,shelf,
+import {civicViews,separateRoom,attendantFoot,queueMachine,crossingTable,reception,waiting,servicePost,postX,shelf,
   comms,locker,equipmentBench,civicRoutePoint,dutyAnchors,carHome} from './civic-plan.js';
 import {contains} from './mall-plan.js';
 import {inSight} from './fixtures.js';
@@ -150,8 +150,10 @@ function forecourt(s){
   // directly on the gold line, keeping the walk-in counter clear.
   const [l,r,n,f]=separateRoom;
   const x=(l+r)/2,side=station.x-3.713;
-  box(ink,r+.037,1.699,30.062,.078,.487,1.701);
-  sign('← 巡邏車棚',r+.081,1.699,30.062,1.571,.317,right,'#174659');
+  // A short board faces the side door at the bend in the gold path.
+  const turnZ=station.z-4.313;
+  box(ink,r+.037,1.699,turnZ,.078,.344,1.179);
+  sign('← 巡邏車棚',r+.081,1.699,turnZ,1.084,.235,right,'#174659');
   box(marine,x,2.261,n-.14,1.348,.398,.06);
   sign('戒護專用',x,2.261,n-.177,1.26,.284,Math.PI,blueInk);
   box(ink,side,2.746,(n+f)/2,1.168,.173,f-n);
@@ -373,15 +375,15 @@ export const walks=[civic.route({
     ['看等候區',-38.723,35.124,-right-.068,-.068],
     ['到詢問台',...beside(reception,-.254,1.817,-.023,-.061)],
     ['登記失物',...beside(reception,.912,1.43,-.029,-.194)],
-    ['看路口模型',...beside(crossingTable,-.018,1.805,-.014,-.138)],
+    ['看路口模型',...civicViews.crossing],
     ['玩路口棋盤',...beside(crossingTable,-.483,.963,-.072,-.838)],
     ['走進社區服務室',...civicRoutePoint([.459,-3.454,-.751,.144])],
-    ['看派勤桌',...beside(comms,-.317,1.538,-.196,.033)],
+    ['看派勤桌',...civicViews.dispatch],
     ['看反光背心',...beside(locker,.241,1.937,.112,-.086)],
     ['轉身確認用品',...beside(equipmentBench,.173,-1.877,Math.PI-.076,-.176)],
-    ['從側門到車旁',...civicRoutePoint([-3.653,-3.426,2.851,-.182])],
+    ['從側門到車旁',...civicViews.exit],
     ['走到服務車駕駛座',carHome.x+1.273,carHome.z+1.703,1.047,-.459],
-    ['看社區服務車',carHome.x+1.349,carHome.z+4.322,.341,-.127],
+    ['看社區服務車',...civicViews.bay],
     ['循人行道回正門',-38.17,36.175,0,.011],
     ['從正門回街',-38.17,38.853,1.105,-.112],
     ['走回街口',...civic.entrances['police-station']]

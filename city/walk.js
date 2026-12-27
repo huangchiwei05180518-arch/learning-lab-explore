@@ -21,6 +21,7 @@ import {chargePower,shootingWindow} from '../packages/sports-hall/v2/shot-contro
 import {stationIndoorAt,stationZoneAt,stationFlightArea} from './island-station.js';
 import {hospitalAreaAt,hospitalInteriorAt} from './hospital-lobby.js?v=city-hospital-lobby-1';
 import {campIndoorAt,campRoof,campRooms,campEntry} from './camp-exhibition.js?v=city-camp-indoors-1';
+import {civicViews} from './architecture/civic-plan.js';
 import {civicRoomAt,civicInteriorLabel} from './civic-rooms.js?v=island-streets-1';
 import {waferStationAt,waferStationById} from './architecture/wafer-plan.js';
 import {museumShadowEntry,museumShadowStage} from './museum-shadow.js?v=city-museum-shadow-1';
@@ -221,6 +222,18 @@ const signViews=[
   const [x,z,yaw]=site.pose(frame.views[0]);
   return {x,z,yaw,w,h,r:site.scale};
 });
+// Read the crossing, route board and garage signage without shifting
+// the saved stopping points. The short side path needs a narrower
+// influence so looking towards the parked car restores the normal view.
+for(const [view,w,h,r] of [
+  [civicViews.crossing,.719,.683,.56],
+  [civicViews.dispatch,.762,.62,.57],
+  [[...civicViews.exit.slice(0,2),1.29],1.044,.715,.48],
+  [civicViews.bay,.92,1.066,.62]
+]){
+  const [x,z,yaw]=civic.pose(view);
+  signViews.push({x,z,yaw,w,h,r:r*civic.scale,edge:.24});
+}
 // The desks are closer together than the walking camera's easing
 // distance. Keep the widest requested frame through a turn, rather than
 // resetting to the street lens between two neighbouring controls.
@@ -228,7 +241,7 @@ function frameReadout(camera,place){
   if(place.elevation||place.flying)return false;
   const {aspect,fov}=camera;
   let reading=false;
-  for(const {x,z,yaw,w,h,r} of signViews){
+  for(const {x,z,yaw,w,h,r,edge=-.87} of signViews){
     const dx=place.x-x,dz=place.z-z;
     if(Math.abs(dx)>2.92*r||Math.abs(dz)>2.92*r)continue;
     // Walking backwards puts more of a sign in view. Allow a wider
@@ -236,7 +249,7 @@ function frameReadout(camera,place){
     const back=dx*Math.sin(yaw)+dz*Math.cos(yaw);
     const reach=Math.max(Math.hypot(dx,dz),1.68*back)/r;
     const weight=(1-T.MathUtils.smoothstep(reach,.46,2.92))*
-      T.MathUtils.smoothstep(Math.cos(place.yaw-yaw),-.87,.9);
+      T.MathUtils.smoothstep(Math.cos(place.yaw-yaw),edge,.9);
     if(!weight)continue;
     const angle=Math.min(131,2*Math.atan(Math.max(h,w/aspect))*180/Math.PI);
     camera.fov=Math.max(camera.fov,T.MathUtils.lerp(fov,angle,weight));

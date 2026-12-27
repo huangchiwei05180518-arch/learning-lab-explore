@@ -1,5 +1,5 @@
 import {vehicleRig} from './vehicle.js';
-import {civicVehicle} from './civic-plan.js';
+import {civicVehicle,trackServiceTyres} from './civic-plan.js';
 
 const blue=0x245286,ivory=0xedeedd,steel=0xa3b3af,ink=0x1e303e;
 const half=Math.PI/2;
@@ -106,6 +106,12 @@ export function civicCar(){
     wheels.push({x:a*.963,y:.35,z,radius:.342,steers:z>0,draw:wheel});
   }
   const rig=vehicleRig('community-service',.819,civicVehicle,body,wheels,[.368,1.533,.377],2.64);
+  const steer=rig.steering;
+  rig.steering=angle=>{
+    steer(angle);
+    trackServiceTyres(rig.hubs,rig.root.scale.x);
+  };
+  rig.steering(0);
   rig.beacon.position.set(0,2.075,-.019);
   rig.beacon.scale.set(.736,.81,1);
   rig.siren.position.set(0,.741,2.176);

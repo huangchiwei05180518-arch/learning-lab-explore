@@ -2,6 +2,7 @@ import {labAdvance,labFloor,labRoof} from './architecture/quantum-layout.js';
 import {artWalkable} from './architecture/art-layout.js';
 import {galleryAdvance,museumRoof} from './architecture/museum-layout.js';
 import {campusBlocked} from './architecture/learning-plan.js';
+import {civicOutsideBlocked} from './architecture/civic-plan.js';
 import {onApron,shuttleObstacle} from './architecture/shuttle-plan.js';
 import {gateBlocked} from './architecture/metro-plan.js';
 import {defineSite,sites,stationSite} from './architecture/sites.js';
@@ -148,7 +149,8 @@ export function canWalk(x,z) {
     const [u,v]=site.local(x,z);
     if(v<=0||Math.abs(u)>half)return false;
   }
-  if(onApron(x,z))return true;
+  // The shuttle apron overlaps the patrol car's turning path.
+  if(onApron(x,z))return !civicOutsideBlocked(x,z);
   // The north walk ends inside the gym's front paving. Its clearance
   // band is not a platform edge. Keep both sides of this seam traversable.
   if(sportsPaved(x,z)&&stationSite.within(x,z,stationSite.northWalk,.18))return true;

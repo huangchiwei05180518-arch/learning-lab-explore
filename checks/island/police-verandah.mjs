@@ -3,7 +3,8 @@ import assert from 'node:assert/strict';
 import * as T from '../../vendor/three.module.js';
 import {build} from '../../city/architecture/civic.js';
 import {canWalk} from '../../city/places.js';
-import {verandah,separateRoom,attendantFoot,carHome} from '../../city/architecture/civic-plan.js';
+import {onApron} from '../../city/architecture/shuttle-plan.js';
+import {serviceCarAt,civicDeparture,verandah,separateRoom,attendantFoot,carHome} from '../../city/architecture/civic-plan.js';
 import {civicCar} from '../../city/architecture/civic-car.js';
 import {civic} from '../../city/architecture/sites.js';
 
@@ -54,3 +55,41 @@ assert.ok(bounds.min.x>=carHome.x-.92&&bounds.max.x<=carHome.x+.92);
 assert.ok(bounds.min.z>=carHome.z-1.824&&bounds.max.z<=carHome.z+1.824);
 assert.ok(bounds.min.y>.089&&bounds.min.y<.12&&bounds.max.y<2.27);
 console.log('PASS',casts,'casts',feet,'foot samples',JSON.stringify({bounds,carHome}));
+
+// The front of the car crosses the shuttle apron halfway through the turn.
+// Both the centreline and the actual tread still have to stop pedestrians.
+const car=civicCar();
+const bend=civicDeparture(.5);
+const point=(u,v)=>[bend.x+u*Math.cos(bend.yaw)+v*Math.sin(bend.yaw),
+                     bend.z-u*Math.sin(bend.yaw)+v*Math.cos(bend.yaw)];
+const nose=point(0,1.1);
+assert.ok(onApron(...nose)&&canWalk(...nose));
+car.setPose(bend);
+assert.ok(!canWalk(...nose),'the apron cannot override the turning car');
+for(const angle of [Math.atan(2.64*.819/3.122),-.73,.73]){
+  car.steering(angle);
+  car.root.updateMatrixWorld(true);
+  for(const {knuckle,steers} of car.hubs)if(steers){
+    const box=new T.Box3().setFromObject(knuckle,true);
+    assert.ok(!box.isEmpty());
+    const out=new T.Vector3();
+    let rim=0;
+    knuckle.traverse(o=>{
+      if(!o.isMesh)return;
+      const pos=o.geometry.attributes.position;
+      for(let i=0;i<pos.count;i++){
+        out.fromBufferAttribute(pos,i).applyMatrix4(o.matrixWorld);
+        const u=(out.x-bend.x)*Math.cos(bend.yaw)-(out.z-bend.z)*Math.sin(bend.yaw);
+        if(Math.abs(u)<=.92)continue;
+        assert.ok(serviceCarAt(out.x,out.z,0)&&!canWalk(out.x,out.z),`walkable turned tyre ${out.toArray()} ${serviceCarAt(out.x,out.z,0)} ${canWalk(out.x,out.z)}`);
+        rim++;
+      }
+    });
+    assert.ok(rim>0);
+  }
+}
+car.steering(0);
+car.setPose(carHome);
+assert.ok(canWalk(...nose),'the apron must re-open behind the car');
+foot(-41.883,35.7,true);
+console.log('PASS swept front wheels, apron and parked side path');

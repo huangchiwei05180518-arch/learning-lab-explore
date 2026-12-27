@@ -2,10 +2,32 @@
 import {civic} from './sites.js';
 
 export const civicVehicle={x:-43.112,z:34.556,yaw:0};
+// Keep only numeric tyre footprints. A hub reference here would retain
+// the entire vehicle after the player leaves the district.
+const steeringTyres=[];
+export function trackServiceTyres(hubs,scale){
+  steeringTyres.length=0;
+  for(const {steers,knuckle,radius} of hubs){
+    const a=knuckle.rotation.y;
+    if(!steers||!a)continue;
+    const {x,z}=knuckle.position;
+    steeringTyres.push({x:x*scale,z:z*scale,c:Math.cos(a),s:Math.sin(a),
+      half:.15*scale,radius:radius*scale+1e-6});
+  }
+}
 export function serviceCarAt(x,z,pad=.12){
   const {x:a,z:b,yaw}=civicVehicle;
   const dx=x-a,dz=z-b,c=Math.cos(yaw),s=Math.sin(yaw);
-  return Math.abs(dx*c-dz*s)<.92+pad&&Math.abs(dx*s+dz*c)<1.824+pad;
+  const u=dx*c-dz*s,v=dx*s+dz*c;
+  if(Math.abs(v)>=1.824+pad)return false;
+  if(Math.abs(u)<.92+pad)return true;
+  // Only turned wheels can protrude beyond the mirrors. Rotate into
+  // each front wheel's own frame, leaving the parked passage untouched.
+  for(const t of steeringTyres){
+    const x=u-t.x,z=v-t.z;
+    if(Math.abs(x*t.c-z*t.s)<t.half+pad&&Math.abs(x*t.s+z*t.c)<t.radius+pad)return true;
+  }
+  return false;
 }
 export const servicePost=[-44.544,-44.398,32.51,36.567];
 // Public verandah along the glazed wall. The east end folds back to
@@ -50,6 +72,15 @@ export const dutyAnchors=[
   ['kit',equipmentBench[0],1.181,equipmentBench[1]],
   ['departure',-3.425,.17,(dutyRoom.exit[0]+dutyRoom.exit[1])/2]
 ].map(([key,x,y,z])=>[key,x+ox,y,z+oz]);
+
+// Share the original stopping points with the reading lens. Keep the
+// side-door reading angle separate from the walking heading.
+export const civicViews={
+  crossing:civicRoutePoint([crossingTable[0]-.018,crossingTable[1]+1.805,-.014,-.138]),
+  dispatch:civicRoutePoint([comms[0]-.317,comms[1]+1.538,-.196,.033]),
+  exit:civicRoutePoint([-3.653,-3.426,2.851,-.182]),
+  bay:[civicVehicle.x+1.349,civicVehicle.z+4.322,.341,-.127]
+};
 
 // Continue from a parked community service car, following the rear axle
 // round the curb into the public lane. t -1..0 straight, 0..1 bend, then east.

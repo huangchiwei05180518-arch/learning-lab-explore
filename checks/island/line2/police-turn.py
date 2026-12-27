@@ -3,6 +3,20 @@ import json,subprocess
 from foot import *
 from browser import TOURS,check_arrival,USE
 from visit_receipt import test_visit
+import moving_camera  # Install passive camera observation for this walk.
+def read_board(v,tag):
+    frame=v.page.evaluate("""()=>{
+        const c=islandMotion.eye, v=document.querySelector('#viewer');
+        const {width,height,left,top}=v.getBoundingClientRect();
+        const covers=[...v.querySelectorAll('button, .sky-tag, #location, #island-fps, #walking-cue')]
+          .filter(e=>e.offsetWidth&&e.offsetHeight&&getComputedStyle(e).visibility==='visible')
+          .map(e=>{const {x,y,right:r,bottom:b}=e.getBoundingClientRect();
+              return {key:e.id||e.className,x,y,r,b}});
+        return {width,height,left,top,covers,fov:c.fov,projection:c.projectionMatrix.toArray(),
+                inverse:c.matrixWorldInverse.toArray()};
+    }""")
+    v.data.setdefault('readouts',{})[tag]=frame
+
 def plan():
     return json.loads(subprocess.check_output(['node','--input-type=module','-e',"""
         import {walks} from './city/architecture/civic.js';
@@ -21,6 +35,7 @@ def check(v):
     p=v.page
     site='police-station'
     initial=gate(v,site)
+    p.evaluate('islandMotion.watch()')
     layout=plan();v.data['layout']=layout
     block,count,controls=TOURS[site]
     look(p,.178,.527);capture(v,'02-eave')
@@ -31,6 +46,7 @@ def check(v):
         assert button==('進警察局取號' if i==1 else stop[0]),(button,stop)
         snap=guide(v,'stop-%02d'%i)
         check_arrival(p,site,i)
+        if i in [5,8,13]:read_board(v,snap['tag'])
         q=snap['pose']
         assert block in snap['near'] and not q['flying'],snap
         assert hypot(q['x']-stop[1],q['z']-stop[2])<.001
@@ -40,6 +56,7 @@ def check(v):
             assert snap['control']==key,snap
             if key!='studyTraffic':
                 toggle(v,key+'-on')
+                if i in [5,8]:read_board(v,key+'-on')
                 if key=='communityLight':
                     look(p,.736,.244);capture(v,'lights')
                     look(p,stop[3],stop[4])
@@ -55,6 +72,7 @@ def check(v):
         }.get(stop[0],[])
         for tag,a,b in extra:
             look(p,a,b);capture(v,tag)
+            if tag=='west':read_board(v,tag)
         if extra:
             if stop[0]=='從正門回街':
                 look(p,extra[-1][1],.02)
@@ -64,4 +82,5 @@ def check(v):
     assert q['z']>40 and q['elevation']==0
     look(p,.383,.212);capture(v,'99-home')
     done(v)
+    subprocess.run(['node','checks/island/police-boards.mjs','--stdin'],input=json.dumps(v.data['readouts']),text=True,check=True)
 if __name__=='__main__':test_visit(check)
