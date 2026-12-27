@@ -141,7 +141,10 @@ function water(s){
   const {x,z,rx,rz}=rainBasin;
   const tau=pi*2,blue=0x1f607d,jade=0x229b8e,milk=0xffefd6;
   const point=(a,y,r)=>[x+rx*r*Math.cos(a),y,z+rz*r*Math.sin(a)];
-  const sheet=(a,y,r)=>[x+r*Math.cos(a),y,z+r*Math.sin(a)];
+  const sheet=(a,y,r)=>{
+    const t=a+.274*(3.719-y),radius=r*(1+.043*Math.sin(5*t+1.14*y));
+    return [x+radius*Math.cos(t),y,z+radius*Math.sin(t)];
+  };
   for(let i=0;i<24;i++){
     const u=tau*i/24,v=tau*(i+1)/24;
     face(i%2?blue:jade,point(u,.422,1),point(v,.422,1),point(v,.1,.73),point(u,.1,.73));
@@ -149,18 +152,18 @@ function water(s){
     face(0x48b3b3,point(u,.397,.863),[x,.397,z],point(v,.397,.863));
     // Water narrows toward the low pool. Each filament stays inside the
     // collision outline below head height. Glass shares the window pass.
-    for(const [top,r0,end,r1] of [[3.719,.637,3.395,.48],[3.395,.48,2.746,.288],[2.746,.288,.402,.141]]){
-      const tint=i%3?0x3ee0e0:0x3d9fd7;
+    for(const [top,r0,end,r1] of [[3.719,.637,3.395,.48],[3.395,.48,2.746,.288],[2.746,.288,1.764,.191],[1.764,.191,.641,.153],[.641,.153,.402,.141]]){
+      const tint=i%3?0x1de6d7:0x268bca;
       glassFace(tint,sheet(u,top,r0),sheet(v,top,r0),sheet(v,end,r1),sheet(u,end,r1));
-      if(i%3===0){
-        const d=i%2?.021:.014;
-        face(i%2?0xa0f1ec:0x51b7cb,sheet(u,top,r0),sheet(u+d/r0,top,r0),
+      if(i%2===0){
+        const d=i%4?.022:.037;
+        face(i%4?0xaff4f0:0x3299bb,sheet(u,top,r0),sheet(u+d/r0,top,r0),
           sheet(u+d/r1,end,r1),sheet(u,end,r1));
       }
     }
     // Continuous highlights follow the water rather than floating strips.
     if(i%4===0){
-      for(const [a,b] of [[[.402,.143],[2.746,.29]],[[2.746,.29],[3.395,.482]],[[3.395,.482],[3.719,.639]]])
+      for(const [a,b] of [[[.402,.143],[.641,.155]],[[.641,.155],[1.764,.193]],[[1.764,.193],[2.746,.29]],[[2.746,.29],[3.395,.482]],[[3.395,.482],[3.719,.639]]])
         tube(i%8?0x83dcf5:0xcffffe,sheet(u,...a),sheet(u,...b),.008,.011,4);
     }
     if(i%2===0){

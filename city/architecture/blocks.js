@@ -367,19 +367,25 @@ export function createBlocks({scene,software,equipment,refresh,measure=()=>0,con
   function approaching(rec,place,walking){
     const entries=rec.program.interior.entries;
     if(!entries)return false;
-    const previous=rec.approachZ;
+    const previous=rec.approachZ,previousX=rec.approachX;
     rec.approachZ=undefined;
     if(!walking||place.mode!=='walk'||place.flying||place.room||place.elevation!==0)return false;
     const {x,z,yaw}=rec.site.locate(place);
-    rec.approachZ=z;
+    rec.approachZ=z;rec.approachX=x;
     return entries.some(({left,right,sill,inward,reach})=>{
       const distance=(sill-z)*inward;
       if(x<left||x>right||distance<=0)return false;
       // A step back over the sill must not fetch the same room again.
       // Keep warm fittings through a brief pause or glance to the side.
       if(rec.child)return distance<(rec.child.crossed ? .25 : reach+.31);
-      return previous!==undefined&&(z-previous)*inward>.0001&&
-        distance<=reach&&-Math.cos(yaw)*inward>.22;
+      if(previous===undefined)return false;
+      const advance=(z-previous)*inward;
+      if(!(advance>.0001&&distance<=reach&&-Math.cos(yaw)*inward>.22))return false;
+      if(rec.site!==airfield)return true;
+      // Leaving the terminal for the vehicles also brings the walker closer
+      // to the facade. Prefetch only if the stride crosses the approach lane.
+      const projected=x+(x-previousX)*distance/advance;
+      return projected>=left&&projected<=right;
     });
   }
   function syncInterior(rec,place,walking){

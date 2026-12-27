@@ -234,3 +234,12 @@
 | 英國 [Zaha Hadid Architects · London Aquatics Centre](https://www.zha.com/projects/architecture/london-aquatics-centre) | 以水波形狀跨過泳池和球場。從場外可沿厚簷讀出屋頂曲線，入口在高處下方另設低門廊，觀眾從側面走道入席。 |
 
 採用連續起伏的屋頂與開放視線。島上既有三個跨間、泳池、場地、階梯觀眾席和樓上跑道沿用。正門小波形雨棚、木色底面及深青折邊配合島上柱距設計，尺寸、座位與路線均屬教學模型。
+
+## 39　航空交通區 · aviation-terminal
+
+| 來源 | 島內借用的特徵 |
+|---|---|
+| 新加坡 [Safdie Architects · Jewel Changi Airport](https://www.safdiearchitects.com/projects/jewel-changi-airport) | 從花園周圍抬升的玻璃與鋼構屋面，借用網格覆蓋、分散支承、天井向內收束的形態。 |
+| [Jewel Changi Airport · Rain Vortex](https://www.jewelchangiairport.com/en/attractions/rain-vortex.html) 和 [Forest Valley](https://www.jewelchangiairport.com/en/attractions/forest-valley.html) | 讓人從不同方向看同一股落水與綠植。水流沿天井內緣下收，種植臺從大廳一側延伸到上方。 |
+
+島上保留既有單層報到、安檢、登機及抵達的操作配置，將天井移至座位旁，留出正中通道及看向停機坪的開口。尺寸、動線和靜態水紋為島內設計，未模擬真實機場的水量、氣流或作業流程。
