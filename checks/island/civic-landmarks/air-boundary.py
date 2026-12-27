@@ -40,6 +40,17 @@ def check(v):
         print(v.w,name,round(q['x'],4),round(q['z'],4),inside,flush=True)
         return q
 
+
+    # The canopy sweeps over stop two. Keys must not lift a visitor through it.
+    toggle='#city-flight-toggle'
+    under=capture('under-eave',False)
+    assert p.locator(toggle).is_hidden()
+    p.locator('#world').focus()
+    p.keyboard.press('Space')
+    p.keyboard.press('Space')
+    settle(p)
+    assert pose(p)==under and p.locator(toggle).is_hidden()
+
     def tap(forward):
         if v.touch:
             p.locator('[data-key='+('up' if forward else 'down')+']').tap()
@@ -86,6 +97,15 @@ def check(v):
     motion(v,'face-terminal',lambda:rotate(p,start['yaw']))
     end=capture('back',False)
     assert hypot(end['x']-start['x'],end['z']-start['z'])<.3
+    # On the uncovered pavement the same controls must still work.
+    p.locator(toggle).wait_for()
+    press(p,toggle)
+    for _ in range(6):settle(p)
+    above=capture('clear-sky',False)
+    assert above['flying'] and above['lift']==5
+    press(p,toggle)
+    for _ in range(6):settle(p)
+    assert capture('landed',False)==end
     v.weight('return')
     press(p,'#plaza')
     p.wait_for_function("""()=>!document.querySelector('#viewer[data-glide]') &&

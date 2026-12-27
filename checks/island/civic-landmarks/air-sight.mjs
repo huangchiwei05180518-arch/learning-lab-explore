@@ -23,6 +23,13 @@ const {mount,name}=buildingById.get(id);
 const [u,y,z,,w]=mount,h=w/(1.54+.69*name.length);
 const [x,v]=site.entrances[id];
 const [left,right,front,back,ceiling]=site.roofs[0];
+// Keep the pedestrian entrance, the second tour stop and the cab rim
+// clear overhead. Open pavement before the roof must still allow flight.
+const [,[,stopX,stopZ]]=added.walks[0].stops;
+assert.ok(site.roofAt(stopX,stopZ)>4.1);
+for(const point of [[-37.45,61.625],[-32.098,62.5]])assert.ok(site.roofAt(...site.world(...point))>=4.6);
+assert.equal(site.roofAt(...site.world(-37.45,60.72)),0);
+assert.equal(site.roofAt(...site.entrances[id]),0);
 for(const near of [false,true]){
   const pieces=[],s=studio(pieces);
   if(near)departures(s);
@@ -39,6 +46,16 @@ for(const near of [false,true]){
       const top=Math.max(...abc.map(p=>p.y));
       maxY=Math.max(maxY,top);
       checks++;
+      // A minimum cruise altitude alone does not protect the first frames
+      // of a vertical takeoff. Check even the low sections outside the hall.
+      if(top>eyeHeight) {
+        const center=new Vector3().add(abc[0]).add(abc[1]).add(abc[2]).multiplyScalar(1/3);
+        for(const p of [...abc,center]) {
+          if(p.y<=eyeHeight)continue;
+          const clearance=site.roofAt(...site.world(p.x,p.z));
+          assert.ok(clearance>=p.y+.04,'unprotected ascent '+p.toArray()+' under '+clearance);
+        }
+      }
       if(top<eyeHeight+3-.04)continue;
       // A triangle entirely inside a convex roof rectangle cannot escape it.
       high++;
