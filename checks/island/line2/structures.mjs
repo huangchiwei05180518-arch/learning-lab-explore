@@ -230,12 +230,16 @@ export async function parts(mode){
       exit:[[0,1.7,26.789],[0,2.897,31.667],74]
     };
   }
-  if(mode==='police'||mode==='patrol'){
+  if(mode==='police'||mode==='patrol'||mode==='verandah'){
     owner='civic';
     site=(await import('./city/architecture/sites.js')).civic;
     const police=await import('./city/architecture/civic.js');
     const plan=await import('./city/architecture/civic-plan.js');
-    for(const _ of police.build(list)){}
+    if(mode==='verandah'){
+      const {blocks}=await import('./city/architecture/blocks.js');
+      const {builder}=await import('./city/district-world.js?v=island-streets-1');
+      blocks.find(b=>b.id===owner).preview(builder(list));
+    }else for(const _ of police.build(list)){}
     route=police.walks;duty=plan.dutyAnchors;options.vehicle=plan.carHome;
     options.collision='city/architecture/civic-plan.js';
     cams={
@@ -259,6 +263,13 @@ export async function parts(mode){
       car:[[-41.231,1.632,38.176],[-43.126,1.037,34.891],63,false],
       tail:[[-42.015,1.79,31.041],[-43.089,1.367,34.741],58,false]
     };
+    if(mode==='verandah'){
+      const {front,west,east,roof,porch,arch,street}=cams;
+      cams={front,west,east,roof,porch,arch,street,
+        eastWalk:[[-31.86,1.76,42.886],[-38.17,2.914,38.42],69,false],
+        westWalk:[[-44.417,1.76,42.886],[-38.17,2.914,38.42],69,false],
+        shield:[[-38.17,2.529,43.001],[-38.17,4.954,38.55],45,false]};
+    }
     if(mode==='patrol'){
       const {civicCar}=await import('./city/architecture/civic-car.js');
       const rig=civicCar();cams={};options.poses={};
