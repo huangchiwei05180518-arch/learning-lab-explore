@@ -8,6 +8,14 @@ from math import atan2
 terminal=import_module('air-turn')
 display=import_module('air-display')
 
+def blocked_by_vehicle(distance):
+    # The parkedAt margin is .113. A slow walking frame advances in
+    # substeps up to 45 ms at 3.9 m/s and rejects a whole blocked substep.
+    # The current position must be outside that margin, but advancing one
+    # more substep must put it inside. This checks both sides of the edge.
+    gap=distance-.113
+    assert -1e-6<=gap<=.045*3.9+1e-6,distance
+
 def check(v):
     p=v.page;site='aviation-terminal'
     origin=gate(v,site)
@@ -33,7 +41,8 @@ def check(v):
         aim('front-'+key,a['x'],a['z'],-.339)
         look(p,pi,-.49)
         pos=walk(v,'z',a['z'],wall=True)
-        assert .096<a['z']-a['length']*.5-pos['z']<.23,pos
+        assert abs(pos['x']-a['x'])<a['width']*.5,pos
+        blocked_by_vehicle(a['z']-a['length']*.5-pos['z'])
         capture(v,'test-'+key)
         look(p,0,0)
         q=walk(v,'z',55.751,margin=.25)
@@ -81,7 +90,8 @@ def check(v):
             assert terminal.toggle(v,'tug-off')['text']==r['text']
             look(p,0,-.487)
             q=walk(v,'z',a['z'],wall=True)
-            assert .09<q['z']-a['z']-a['width']/2<.246,q
+            assert abs(q['x']-a['x'])<a['length']*.5,q
+            blocked_by_vehicle(q['z']-a['z']-a['width']/2)
             aim('driver',a['x']-.281,a['z'],-.375)
             look(p,pi)
             q=walk(v,'z',stop[2],margin=.251)
