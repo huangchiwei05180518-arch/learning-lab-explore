@@ -243,6 +243,12 @@ for(const [view,w,h,r] of [
     (Math.abs(s.z-at[1])+s.width/2+.3)/(s.x-at[0]-.09)));
   signViews.push({x,z,yaw,w,h:.5,r:skyDeck.scale,edge:.5});
 }
+// From the objective and the side, leave room for the instrument's
+// own labels and brass leaders. Keep the inset available to navigate.
+for(const [i,w] of [[0,.74],[1,.956]]){
+  const [x,z,yaw]=skyDeck.pose(skyScope.views[i]);
+  signViews.push({x,z,yaw,w,h:.54,r:.46*skyDeck.scale,edge:.46});
+}
 // The desks are closer together than the walking camera's easing
 // distance. Keep the widest requested frame through a turn, rather than
 // resetting to the street lens between two neighbouring controls.

@@ -80,7 +80,14 @@ def check(v):
         assert hypot(q['x']-s[1],q['z']-s[2])<.001 and snap['near']==['sky'],(s,snap)
         assert key==snap['control'],(i,key,snap)
         if i in (1,4,5):
+            if i in (4,5):
+                assert p.locator('.sky-tags').is_hidden()
+                assert p.locator('#nearby-map').is_visible()
             active=switch(snap,'toggle-%d'%i)
+            if i in (4,5):
+                assert p.locator('.sky-tags').is_hidden()
+                assert p.locator('#nearby-map').is_visible()
+                v.data.setdefault('labelsClear',[]).append(i)
             assert active['control']==key
             if i==1:
                 assert '白光' in active['text']
