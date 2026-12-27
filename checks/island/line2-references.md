@@ -493,3 +493,9 @@
 
 - 知識島嶼站從[鹿特丹中央車站](https://www.benthemcrouwel.com/projects/rotterdam-central-station)的城市側取斜指廣場的高折屋面與木質簷底。體育館站參考同一車站的月台透光與輕量尺度，另畫分叉柱。
 - 市中心站採用斯德哥爾摩 [Solna Centrum](https://www.visitstockholm.com/o/solna-centrum-subway-station/) 的日暮與森林色調，校園站採用 [T-Centralen](https://www.visitstockholm.com/o/t-centralen/) 的藍白植物線條。把[地下公共藝術](https://www.visitstockholm.com/see-do/attractions/art-in-the-subway/)延續到地面，分別用岩拱與枝葉支架提示下行處。
+
+## 45h　大型屋面與出入口
+
+- 體育館借[倫敦水上運動中心](https://www.zha.com/projects/architecture/london-aquatics-centre)的波浪屋面與大跨距。島上看台和二樓跑道保留獨立通路。
+- 航廈天井取材自[新加坡星耀樟宜](https://www.safdiearchitects.com/projects/jewel-changi-airport)的網格採光和[雨瀑](https://www.jewelchangiairport.com/en/attractions/rain-vortex.html)。飛行展廊借[舊金山航空博物館](https://www.sfomuseum.org/aviation-museum-library)的展示方式。
+- 客運棧橋借[鹿特丹郵輪候船大廳](https://wederopbouwrotterdam.nl/en/articles/aankomsthal-holland-amerika-lijn)的薄殼雙拱、扇窗與分叉柱頭，對照[港方現況](https://www.cruiseportrotterdam.nl/cruise-terminal/)。
