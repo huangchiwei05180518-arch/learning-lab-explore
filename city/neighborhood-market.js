@@ -74,22 +74,24 @@ export function buildNeighborhoodMarket(b,surface,lettering=surface){
     back.push(12.72,.024,z-.02,12.98,.024,z-.02,12.85,.024,z+.27);
   }
   surface(hub,steel);surface(branches,stallLine);surface(back,exit);
-  // Face the original sidewalk and the branch; not a freestanding obstacle on the aisle.
-  const [sx,sy,sz]=market.sign, a=Math.SQRT1_2;
-  b.box(steel,sx+.095,.50,sz-.015,.15,1,.17);
-  b.box(steel,sx,sy,sz,1.38,.57,.083,0,-Math.PI/4,0);
-  b.box(steel,sx+.04,1.22,sz-.017,.09,.46,.09);
-  const face=(x,y)=>[sx+a*x-a*.049,sy+y,sz+a*x+a*.049];
+  // Mount the marker on the street face of the east pier. The old diagonal
+  // board cut through its cladding. Keep the post, aisle and collision margin.
+  const [sx,sy,sz]=market.sign,x0=sx+.095,z0=marketVault.ends[1]+depth/2+.037;
+  const angle=.075,c=Math.cos(angle),s=Math.sin(angle);
+  b.box(steel,x0,.50,sz-.015,.15,1,.17);
+  b.box(steel,x0,sy-.174,z0,.412,1.232,.035,0,-angle,0);
+  b.box(steel,x0,sy-.174,(sz+z0)/2,.093,.948,z0-sz-.02);
+  const face=(x,y)=>[x0+c*x-s*.021,sy+y,z0+s*x+c*.021];
   // Keep the hexagonal trail cue on the post when place names are off.
   const marks=[],cue=[];
-  hex(cue,-.46,0,.158,face,.124);
+  hex(cue,0,.226,.158,face,.124);
   surface(cue,cream);
   glyphs.forEach((rows,i)=>rows.forEach((bits,j)=>{
     for(let k=0;k<18;k++){
       if(!(bits&(1<<(17-k))))continue;
       const start=k;
       while(k<17&&(bits&(1<<(16-k))))k++;
-      const x=-.24+i*.40+start*.019,y=.17-j*.019;
+      const x=-.171+start*.019,y=.004-i*.393-j*.019;
       quad(marks,face(x,y),face(x+(k-start+1)*.019,y),face(x,y-.019),face(x+(k-start+1)*.019,y-.019));
     }
   }));

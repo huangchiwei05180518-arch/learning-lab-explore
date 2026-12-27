@@ -481,3 +481,31 @@
 | 晶圓學習館 | [比利時 imec](https://www.imec-int.com/en/infrastructure)的製程觀察區和[半導體搬運設備](https://www.muratec.com/cfa/)。 |
 
 執行 `DISTANCE_SET=commerce bash checks/island/line2/run.sh views before street-study 320 390 1280`。目標是同一條街的五處建築，市場與服飾街的街景會和捷運口重疊，另記錄觀察點實際載入的詳細模型。商場二樓影廳由室內路線另驗。
+
+## 45f　天文台、太空中心、火箭和機庫展區
+
+- 觀月台比對格林威治皇家天文台的[望遠鏡](https://www.rmg.co.uk/stories/space-astronomy/history-great-equatorial-telescope)、[子午線](https://www.rmg.co.uk/royal-observatory/attractions/stand-on-prime-meridian-line)與[門鐘](https://www.rmg.co.uk/royal-observatory/attractions/shepherd-gate-clock)。門鐘是比例與位置線索。
+- 太空中心沿通道回看開口與吊車層，參照甘迺迪太空中心[組裝大樓](https://www.nasa.gov/kennedy/partnerships/vehicleassemblybuilding/)和[高門的分幅](https://www.nasa.gov/image-article/vehicle-assembly-building-kennedy-space-center/)。
+- 火箭沿用原模型，從兩個站位對照[火箭園](https://www.kennedyspacecenter.com/explore-attractions/all-attractions/rocket-garden)的直立展示尺度。
+- 軍營展示區的開放中庭與展室參考[英國 Duxford 飛行博物館](https://www.iwm.org.uk/visits/iwm-duxford)的[機庫展館](https://www.iwm.org.uk/visits/iwm-duxford/american-air-museum)。
+
+## 45g　兩座地面車站、兩座地下車站的地面入口
+
+- 知識島嶼站從[鹿特丹中央車站](https://www.benthemcrouwel.com/projects/rotterdam-central-station)的城市側取斜指廣場的高折屋面與木質簷底。體育館站參考同一車站的月台透光與輕量尺度，另畫分叉柱。
+- 市中心站採用斯德哥爾摩 [Solna Centrum](https://www.visitstockholm.com/o/solna-centrum-subway-station/) 的日暮與森林色調，校園站採用 [T-Centralen](https://www.visitstockholm.com/o/t-centralen/) 的藍白植物線條。把[地下公共藝術](https://www.visitstockholm.com/see-do/attractions/art-in-the-subway/)延續到地面，分別用岩拱與枝葉支架提示下行處。
+
+## 45h　大型屋面與出入口
+
+- 體育館借[倫敦水上運動中心](https://www.zha.com/projects/architecture/london-aquatics-centre)的波浪屋面與大跨距。島上看台和二樓跑道保留獨立通路。
+- 航廈天井取材自[新加坡星耀樟宜](https://www.safdiearchitects.com/projects/jewel-changi-airport)的網格採光和[雨瀑](https://www.jewelchangiairport.com/en/attractions/rain-vortex.html)。飛行展廊借[舊金山航空博物館](https://www.sfomuseum.org/aviation-museum-library)的展示方式。
+- 客運棧橋借[鹿特丹郵輪候船大廳](https://wederopbouwrotterdam.nl/en/articles/aankomsthal-holland-amerika-lijn)的薄殼雙拱、扇窗與分叉柱頭，對照[港方現況](https://www.cruiseportrotterdam.nl/cruise-terminal/)。
+
+## 45i　繞過街角、牆面與綠籬後再看
+
+- 鄰里市場以鹿特丹的[馬蹄拱](https://www.provast.nl/project/markthal-rotterdam/)和[索網](https://www.octatube.nl/en_GB/project-item/projectitem/6-cablenet-facades-market-hall-rotterdam.html)為線索，在商店街另一側看入口。
+- 觀月台用格林威治[望遠鏡](https://www.rmg.co.uk/stories/space-astronomy/history-great-equatorial-telescope)和[門鐘](https://www.rmg.co.uk/royal-observatory/attractions/shepherd-gate-clock)作對照，繞過原來的牆角。兩條路皆看向同一位置。
+- 航空交通區比對[星耀樟宜](https://www.safdiearchitects.com/projects/jewel-changi-airport)的網格天幕與入口。留住原有綠籬，改從行人通道內側看穹頂。
+
+## 45j　商場樓上的電影院
+
+參考洛杉磯[電影學院博物館](https://www.rpbw.com/project/academy-museum-of-motion-pictures)以連橋連接觀眾的公共大廳與影院。商場底層延續[米蘭拱廊](https://www.italia.it/en/lombardy/milan/vittorio-emanuele-ii-gallery)的玻璃採光和步行街。從共用樓梯上二樓，售票、等候、放映和影廳在同一層，無獨立地面影城。
