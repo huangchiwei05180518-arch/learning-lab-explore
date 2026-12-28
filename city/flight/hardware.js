@@ -38,7 +38,7 @@ function exhaust(){
 
 export function hardware(pad){
   const meter={peak:0,bytes:0},[x,z]=site.pad,deck=site.padFloor;
-  const owned=new T.Group(),lab=duringBuild(meter,orbitalStation);
+  const owned=new T.Group(),station=duringBuild(meter,orbitalStation),{lab}=station;
   const chute=duringBuild(meter,()=>model(recoveryChute));
   const plume=exhaust();
   owned.add(lab,chute,plume);
@@ -128,5 +128,7 @@ export function hardware(pad){
     for(const skin of ownedSkin.values())skin.dispose();
     ownedSkin.clear();craft.clear();actors.clear();disposeBlock(owned);
   }
-  return {actors,owned,lab,prepare,update,dispose,peak:meter.peak};
+  // Only the first flight frame after a tour needs the exterior again.
+  const resume=()=>station.docked&&duringBuild(meter,station.restore)?meter.peak:0;
+  return {actors,owned,board:station.board,resume,prepare,update,dispose,peak:meter.peak};
 }

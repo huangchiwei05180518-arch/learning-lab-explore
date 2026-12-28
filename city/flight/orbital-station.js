@@ -3,6 +3,7 @@
 // The power truss is also visible from inside. Its geometry is built once.
 import * as T from '../../vendor/three.module.js';
 import {studio} from '../architecture/studio.js';
+import {disposeBlock} from '../architecture/resources.js';
 
 const hull=0xe9eef1,pearl=0xfff8e9,metal=0x98afc2,gun=0x485c73,seal=0x1b2b41,
   foil=0xe09639,copper=0xaf5525,orange=0xff8b29,blue=0x153c65,glass=0x105982,
@@ -303,6 +304,21 @@ function photovoltaic(){
 export function orbitalStation(){
   const lab=new T.Group();
   lab.name='Knowledge Island • orbital station';
-  lab.add(metalwork('Pressure hull, lab, cupola and arm',body),photovoltaic());
-  return lab;
+  // The same truss is seen from either side of the airlock. The outer
+  // pressure hull leaves memory while the visitor is inside.
+  const wings=photovoltaic();
+  lab.add(wings);
+  let shell;
+  function restore(){
+    if(shell)return false;
+    shell=metalwork('Pressure hull, lab, cupola and arm',body);
+    lab.add(shell);
+    return true;
+  }
+  function board(){
+    if(shell){disposeBlock(shell);shell=null;}
+    return wings;
+  }
+  restore();
+  return {lab,board,restore,get docked(){return !shell;}};
 }

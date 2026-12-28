@@ -8,7 +8,7 @@ from pathlib import Path
 from browser import server,sync_playwright,new_page,settle,visible_controls,pose,plaza,GUIDE,USE,follow
 from campus import press,save,touch
 from campus_recheck import ready
-from flight import BLOCK,MONITOR,hit_check,jump,at,launch,frame
+from flight import BLOCK,MONITOR,hit_check,jump,at,launch,frame,from_plaza
 
 def entry(p,dest,trace):
     p.wait_for_load_state('networkidle')
@@ -28,8 +28,7 @@ def entry(p,dest,trace):
     trace['shortcuts']=buttons
     assert len(buttons)==2 and all(r['safe'] for r in buttons),buttons
     save(p,dest,'shortcuts')
-    press(p,'#port-shortcut')
-    ready(p,BLOCK)
+    from_plaza(p)
     assert g('#city-map').is_hidden() and 'spaceport' in p.url
     assert g(GUIDE).inner_text()=='進任務控制室'
     assert g('#building-use').get_attribute('data-equipment')=='studyBoard'
@@ -40,10 +39,11 @@ def entry(p,dest,trace):
 def read_words(p,dest,trace):
     press(p,'#flight-info')
     before=frame(p)['t']
-    press(p,'.mission-words summary')
-    p.locator('details.mission-words[open]').wait_for()
+    # The mission log and glossary are separate expandable panels.
+    glossary=p.locator('#flight-glossary')
+    press(p,'#flight-glossary summary')
+    glossary.locator('dt').first.wait_for()
     settle(p)
-    glossary=p.locator('.mission-words')
     heads=glossary.locator('dt')
     assert heads.all_inner_texts()==['卡門線','棧橋','乘員艙','對接口','返回艙','回收支腳']
     def read():

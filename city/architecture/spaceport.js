@@ -21,6 +21,11 @@ const chalk=0xf3f0df,pearl=0xfffff8,steel=0x84959e,silver=0xc2d5d5,sand=0xded1b5
   teal=0x15bba8,foam=0xb2ffec,gold=0xfabe58,red=0xb64220,orange=0xf66a31;
 const dark='#102c3e',light='#fff3dc',aqua='#81ebdb',coral='#ff9d5c';
 const [west,east,back,front]=site.hall,[x,z]=site.pad,[mx,mz]=site.mast,f=site.floor;
+// Both west-facing planes are measured with the same camera as the visitor.
+export const westBoards=[
+  [west-.136,3.096,-.968,.61,.618],
+  [west-.135,3.099,.314,1.948,.623]
+];
 const extra=Math.max(0,(site.gallery?.back||0)+front-19.4);
 export const inspect=overviewOf(site,{
   focus:[0,5.38,site.gallery?(front-site.gallery.back)/2:-.57],range:36.33+extra,span:14.93+extra*.544,minHalfHeight:15.77+extra*.521,azimuth:-1.163,side:1,tilt:.381,
@@ -166,8 +171,8 @@ function shell(s){
       box(orange,u+side*.094,2.825,v,.121,.058,width);
     }
     if(side<0){
-      art('port-emblem',u-.136,3.096,-.968,.61,.618,-half,90,90,emblem);
-      sign('太空中心',u-.135,3.099,.314,1.948,.623,-half,dark,light);
+      art('port-emblem',...westBoards[0],-half,90,90,emblem);
+      sign('太空中心',...westBoards[1],-half,dark,light);
     }else sign('登艙  →',u+.139,3.092,0,2.107,.535,half,dark,light);
     sign(side<0?'觀月台  ←':'發射場  →',u-side*.141,3.092,0,2.731,.564,-side*half,dark,light);
   }

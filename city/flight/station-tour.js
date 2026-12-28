@@ -500,7 +500,7 @@ export function mountStationTour({viewport,view,onExit}){
   }
   if(!view?.lunar||!view.station)return fallback();
   try{
-    cabin=stationInterior(view.station.wings);
+    cabin=stationInterior(view.station.board());
     view.lunar.record([cabin.scene,cabin.windows],cabin.meter.peak);
     eye=new T.PerspectiveCamera(69,1,.035,70);
     resize();draw();

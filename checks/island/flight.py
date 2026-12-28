@@ -131,6 +131,14 @@ def jump(p,t):
     settle(p)
     assert frame(p)['held']
 
+def from_plaza(p):
+    press(p,'#port-shortcut')
+    ready(p,BLOCK)
+    # Assets may finish loading before the walk to the lobby ends.
+    p.locator(GUIDE).wait_for(state='visible',timeout=45000)
+    p.wait_for_function("!document.querySelector('#viewer[data-glide]')")
+    settle(p)
+
 def launch(p,stop=False):
     target='studyFlight' if stop else 'studyBoard'
     assert p.locator(USE).get_attribute('data-equipment')==target

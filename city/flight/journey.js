@@ -46,7 +46,7 @@ export function timeAt(km){
 }
 export function chapter(t){
   if(t<READY)return ['登艙電梯','沿著橘塔上樓，棧橋的另一端就是返回艙。'];
-  if(t===READY)return ['已登艙','從舷窗認出剛才走過的大廳，再開始倒數。'];
+  if(t===READY)return ['已登艙','下方的白色屋頂，就是剛才走過的大廳。'];
   if(t<0)return ['發射倒數','棧橋正在收回。找找火箭下半部收起的支腳。'];
   if(t<6.7)return ['離開發射場','看看腳下，太空中心的屋頂越來越小。'];
   if(t<14.6)return ['穿過雲層','水滴和冰晶把陽光散向各方，雲頂看起來亮白。'];

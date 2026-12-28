@@ -238,9 +238,19 @@ export function flightView(host,assets,studyAssets,shell){
       fov,ratio,eye:camera.position.toArray()
     };
   };
+  function board(){
+    // Keep the flight clock, attitude and camera. Release the cockpit
+    // display and shell before any of the interior builders allocate.
+    cabin?.dispose();cabin=null;
+    const wings=objects.board();
+    account();
+    return wings;
+  }
   function render(v,dt,look){
     if(!ready){init();}
     if(gone)return;
+    const rebuilt=objects.resume();
+    if(rebuilt){account(rebuilt);account();}
     const frame=pose(v,dt,look);
     const street=1-smooth(1.104,2.216,v.h);
     renderer.setClearColor(0,0);
@@ -285,7 +295,7 @@ export function flightView(host,assets,studyAssets,shell){
     // pixels while the composited canvas is still black. Give the active
     // owner one paint at the final size before its animation loop sleeps.
     needsRepaint(){const again=resized;resized=false;return again;},
-    station:{windowView,wings:objects.lab.getObjectByName('Solar wings')},
+    station:{windowView,board},
     lunar:{camera,renderer,earth:sky.earth,fog:sky.fog,
       record(roots,bytes=0){cargo=roots;working=bytes;if(!gone)account();}},
     get moving(){return Math.abs(currentYaw-yaw)+Math.abs(currentTilt-tilt)>.001||windowMix!==windowTarget||zoom!==focus;},

@@ -190,10 +190,10 @@ function vicinity(viewer,refresh){
     if(map.hidden)map.hidden=false;
     const short=h<416;
     const narrow=w<680;
-    // At the telescope, stalls and check-in porch, the regular inset
+    // At the telescope, launch centre, stalls and check-in porch, the inset
     // would obscure labels or scales. Keep an oriented, tappable
     // piece of the same map. Expanding it restores names and the full plan.
-    const atDesk=use&&!use.hidden&&['studyFlight','studyIntake','studyTraffic',
+    const atDesk=use&&!use.hidden&&['studyBoard','studyFlight','studyIntake','studyTraffic',
       'ferryTicket','ferryMap','rudder','skyAxis'].includes(use.dataset.equipment);
     // At the end of the patrol path the car sign sits just under
     // the inset on small screens. Leave the street entrance unchanged.

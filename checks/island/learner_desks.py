@@ -2,7 +2,6 @@
 import os
 from browser import act,follow,pose,settle
 from campus import press,view
-from campus_recheck import ready
 from visit_receipt import test_visit
 from mission_labs import key
 import flight
@@ -52,7 +51,8 @@ def check(v):
         p.locator(key('verdict')).wait_for()
         return snap(tag,True)
     v.weight('plaza')
-    press(p,'#port-shortcut');ready(p,'spaceport');view(p)
+    flight.from_plaza(p);view(p)
+    v.weight('spaceport')
     follow(p);act(p,'e')
     p.locator(key('run')).wait_for()
     snap('guess',False)
@@ -69,18 +69,21 @@ def check(v):
     v.data['linked']=line
     v.shot('cross-check')
     press(p,'.port-head button')
-    v.weight('spaceport')
+    v.weight('control')
     press(p,'#plaza')
     p.wait_for_function("document.querySelector('#location').innerText.includes('廣場')")
     if os.getenv('GROUND')!='1':
-        press(p,'#port-shortcut');ready(p,'spaceport');view(p)
+        flight.from_plaza(p);view(p)
         flight.launch(p)
         flight.jump(p,57)
+        v.weight('launch')
         press(p,'#flight-station')
         p.locator(deck.DECK).wait_for()
+        v.weight('station')
         press(p,deck.ACTION)
         p.locator(key('run')).wait_for()
         snap('hatch',False)
+        v.weight('lab')
         change('pressure',101)
         assert '抵消' in try_one('balance')['verdict']
         change('diameter',1.4)
@@ -90,6 +93,8 @@ def check(v):
         flight.at(p,'docked')
         press(p,'#plaza')
         p.locator('#mission').wait_for(state='detached')
+    p.wait_for_function("!document.querySelector('#viewer[data-glide]') && document.querySelector('#location').innerText.includes('廣場')")
+    v.weight('home')
     assert p.evaluate('performance.getEntriesByType("navigation").length===1')
     v.peak()
 

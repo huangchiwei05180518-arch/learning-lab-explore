@@ -7,7 +7,7 @@ import {deckPlan,clearDeck,stationInterior} from '../../city/flight/station-inte
 import {duringBuild,disposeBlock,sceneBytes} from '../../city/architecture/resources.js';
 
 const stats={peak:0,bytes:0};
-const station=duringBuild(stats,orbitalStation);
+const assembly=duringBuild(stats,orbitalStation),station=assembly.lab;
 const power=station.getObjectByName('Solar wings');
 const visit=stationInterior(power);
 const {scene,windows,cabin,meter}=visit;
@@ -121,6 +121,24 @@ visit.dispose();
 assert.ok(disposed.has(ground.geometry)&&!windows.children.length);
 power.traverse(m=>{if(m.isMesh)assert.ok(!disposed.has(m.geometry)&&!disposed.has(m.material));});
 const blanket=station.getObjectByName('Photovoltaic blankets').geometry;
+// Release the opaque hull but never the shared wing. Repeated frames of
+// a held dock must not construct a second copy of the exterior.
+assert.ok(meter.peak<1.4*1024**2);
+for(let i=0;i<2;i++){
+  const shell=station.getObjectByName('Pressure hull, lab, cupola and arm');
+  let released=0;
+  shell.geometry.addEventListener('dispose',()=>released++);
+  assert.equal(assembly.board(),power);
+  assert.equal(assembly.board(),power);
+  assert.equal(released,1);
+  assert.equal(station.children.length,1);
+  assert.ok(!disposed.has(blanket));
+  assert.ok(outer.total-sceneBytes(station).total>1.4*1024**2);
+  assert.ok(duringBuild(stats,assembly.restore));
+  assert.ok(!assembly.restore());
+  assert.deepEqual(sceneBytes(station),outer);
+  assert.equal(station.getObjectByName('Photovoltaic blankets').geometry,blanket);
+}
 disposeBlock(station);
 assert.ok(disposed.has(blanket));
 console.log('PASS docking shell, deck, windows, labs and disposal',JSON.stringify({

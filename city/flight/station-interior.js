@@ -1,7 +1,7 @@
 // First-person pressure hull. Cabin metres are enlarged for a walking
 // visitor. +Y is the teaching deck's up direction, not artificial gravity.
-// All three bays share shell and trim batches, a sign atlas, and the
-// flight's original sky, renderer and solar wing buffers.
+// Bays have individual sign sheets but share shell and trim materials,
+// the flight's original sky, renderer and solar wing buffers.
 import {deckPlan} from './deck-route.js';
 import {installScreen} from './deck-screen.js';
 import * as T from '../../vendor/three.module.js';
@@ -130,7 +130,7 @@ function glazing(){
   return mat;
 }
 
-function build(s){
+function build(s,zone){
   const {box,group,tube,art,ring,oval}=s;
   // The drawn flanges, tapered reveals and deck arrows are visible from
   // both sides. Cull back faces on everything else (all closed fittings).
@@ -741,9 +741,7 @@ function build(s){
     instrumentSill();
     placard('地球觀測','02',1.507,.272,0,2.781,-11.84,'#68eedc');
   }
-  corridor();
-  laboratory();
-  observation();
+  ({corridor,laboratory,observation})[zone]();
 }
 
 export function stationInterior(wings){
@@ -753,10 +751,15 @@ export function stationInterior(wings){
   scene.add(cabin);
   const items=[],windows=new T.Scene(),glass=glazing();
   windows.name='Pressure glass and test cylinders';
+  // Close each zone's writers before allocating the next. This keeps
+  // every fitting, with a tighter atlas and room for hand-held photos.
   duringBuild(meter,()=>{
-    const work=studio(items,0,0,0,46);
-    build(work);work.finish();
+    for(const zone of ['corridor','laboratory','observation']){
+      const work=studio(items,0,0,0,46);
+      build(work,zone);work.finish();
+    }
   });
+  const opaque=cabinSurface(T.FrontSide),trim=cabinSurface(T.DoubleSide);
   for(const m of items){
     if(m.userData.visor||m.userData.architecture==='glass'){
       m.name=m.userData.visor?'Seven observation panes':'Side ports';
@@ -767,10 +770,10 @@ export function stationInterior(wings){
     }
     if(m.userData.architecture==='shell'){
       m.name='Transit, research rack and observation ports';
-      m.material=cabinSurface(T.FrontSide);
+      m.material=opaque;
     }else if(m.userData.architecture==='detail'){
       m.name='Aperture rims, reveals and guidance markings';
-      m.material=cabinSurface(T.DoubleSide);
+      m.material=trim;
     }else m.name='Navigation and experiment labels';
     cabin.add(m);
   }

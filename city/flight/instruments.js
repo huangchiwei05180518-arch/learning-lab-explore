@@ -66,7 +66,7 @@ function windowFrame(){
   return svg;
 }
 function glossary(){
-  const details=element('details',null,{class:'mission-words'});
+  const details=element('details',null,{id:'flight-glossary',class:'mission-words'});
   const list=element('dl');
   for(const [label,meaning] of [
     ['卡門線','升到離海平面 100 公里時，你會跨過這條約定的太空分界。那裡還有少量空氣。'],
@@ -149,7 +149,17 @@ export function instruments({viewport,controls,makeButton},actions,assets){
       showLog(readings);last.textContent='已記下「'+state.label+'」'+summary;
     },{id:'flight-sample'}),last,readings);
   journal.ontoggle=()=>{if(journal.open)showLog(readings);};
-  notes.append(journal,glossary());
+  const terms=glossary();
+  terms.ontoggle=()=>{
+    if(!terms.open||panel.hidden)return;
+    // On a short landscape screen the journal can push the first
+    // definition below the fold. Move only the drawer, never the island.
+    const bottom=terms.querySelector('dd').getBoundingClientRect().bottom;
+    if(bottom>panel.getBoundingClientRect().bottom-4){
+      panel.scrollTop+=terms.getBoundingClientRect().top-section.getBoundingClientRect().bottom;
+    }
+  };
+  notes.append(journal,terms);
   for(const [h,...paragraphs] of account(assets.reference))notes.append(element('h3',h),...paragraphs.map(p=>element('p',p)));
   const links=element('ul');
   for(const [label,href] of sources){
@@ -170,7 +180,7 @@ export function instruments({viewport,controls,makeButton},actions,assets){
     hops.hidden=!jumpsOpen;notes.hidden=jumpsOpen;
     heading.textContent=jumpsOpen?'快轉到下一站':'飛行手冊';
     if(drawer){
-      journal.open=false;last.textContent='';readings.replaceChildren();
+      journal.open=terms.open=false;last.textContent='';readings.replaceChildren();
       for(const [t,button] of stationButtons)button.disabled=state.t>=t;
       panel.scrollTop=0;
       close.focus({preventScroll:true});
@@ -196,7 +206,7 @@ export function instruments({viewport,controls,makeButton},actions,assets){
       fill.style.transform='scaleX('+portion.toFixed(4)+')';
     }
     const pilotHint=pilot&&({
-      '已登艙':'舷窗下方是太空中心。試試看儀表，再開始倒數。',
+      '已登艙':'往下看儀表，找出現在的高度。',
       '發射倒數':'T 到零時升空。注意舷窗外的屋頂與爬升速度。',
       '第一節分離':'第一節離開，乘員艙繼續爬升。切換外觀能看到分離。',
       '抵達太空站':'高度保持 400 公里，爬升速度歸零。飛船仍在繞地球飛行。',
@@ -206,7 +216,7 @@ export function instruments({viewport,controls,makeButton},actions,assets){
     text(hint,flat?'3D 暫時無法顯示，以下為平面示意。':
       atWindow?(looked?'按「對準地平線」回正':'可換乘登月艇飛向月球，或直接返航'):
       done?'任務結束':pilot?playback(v)+' · 拖曳或用方向鍵轉頭 · 爬升依模擬時間計算':
-      t===READY?'試試「艙內第一人稱」，再開始倒數':t>=0&&!home?'拖曳轉動視角 · 尺寸為示意':'');
+      t===READY?'切換「艙內第一人稱」看窗外':t>=0&&!home?'拖曳轉動視角 · 尺寸為示意':'');
     hint.hidden=!hint.textContent;
     text(number,v.altitude);
     rate.hidden=!pilot;
