@@ -54,6 +54,15 @@ export async function questionFinder(data,records,compact){
     near.push([keys.length,1000]);
     keys.push(key);
   }
+  // Ecology stories share a scene ID stem with their habitat. Match only
+  // existing scene IDs, never a free-form keyword or an invented location.
+  const scenes=Array.from(records.values()).filter(x=>x.type==='scene'&&x.id.startsWith('ecosystem-'));
+  function habitatsFor(item){
+    if(item.placements?.length)return item.placements.map(p=>p.scene);
+    if(item.type==='scene')return [item.id];
+    if(item.type==='article')return scenes.filter(x=>item.id.startsWith(x.id+'-')).map(x=>x.id);
+    return [];
+  }
   const examples=[],counts=new Map(),context=new Map();
   let start=performance.now();
   function add(value, vector, scale, owner){
@@ -155,12 +164,15 @@ export async function questionFinder(data,records,compact){
     if(first.direct<(short?2:3))return [];
     const links=near[keys.indexOf(first.key)];
     const target=records.get(first.key);
-    const habitats=new Set(target.placements?.map(p=>p.scene));
+    const habitats=new Set(habitatsFor(target));
     return results.filter(row=>{
       if(row===first)return true;
       const item=records.get(row.key);
       if(target.topic&&item.topic&&target.topic!==item.topic)return false;
-      if(habitats.size&&item.placements?.length&&!item.placements.some(p=>habitats.has(p.scene)))return false;
+      if(habitats.size){
+        const candidate=habitatsFor(item);
+        if(candidate.length&&!candidate.some(id=>habitats.has(id)))return false;
+      }
       const i=keys.indexOf(row.key);
       const pos=links.findIndex((id,k)=>k%2===0&&id===i);
       const close=pos>=0&&links[pos+1]>=660;

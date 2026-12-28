@@ -805,7 +805,11 @@ async function readQuestions(){
 function suggestQuestions(term,scope){
   clearTimeout(questionTimer);
   const generation=++questionGeneration;
-  if(!term||compact(term).length<4||!/[\p{Script=Han}]/u.test(term))return {};
+  // A short title that isn't in the catalogue must not look like a hit on
+  // some other work. Keep keyword recovery for short, unmarked names.
+  const length=compact(term).length;
+  const asking=/[?？嗎怎誰哪幾]|為何|什麼|甚麼|如何|多少|能否|我想/.test(term);
+  if(length<4||(length<6&&!asking)||!/[\p{Script=Han}]/u.test(term)||/^《.+》$/.test(term))return {};
   if(questionFailed)return {failed:true};
   if(!findRelated){
     questionTimer=setTimeout(async()=>{
@@ -928,7 +932,9 @@ function render(legacyConcept=null){
     :type==='all'?'可以從這裡開始':'瀏覽'+labels[type];
   const shown=Math.min(take,found.length),remaining=found.length-shown;
   const count=outside?'護照 1 項'+(found.length?'，篩選內另有 '+found.length+' 筆':''):'共 '+found.length+' 筆';
-  $('#count').textContent=related.waiting?'正在比對問題…':(q?'「'+q+'」':'')+count+(remaining?'，已顯示 '+shown+' 筆，還有 '+remaining+' 筆':'');
+  if(related.waiting)$('#count').textContent='正在比對問題…';
+  else if(related.items?.length)$('#count').textContent='「'+q+'」未逐字命中，推薦 '+related.items.length+' 筆';
+  else $('#count').textContent=(q?'「'+q+'」':'')+count+(remaining?'，已顯示 '+shown+' 筆，還有 '+remaining+' 筆':'');
   $('#clear').hidden=!q;
 typeSummary.textContent=typeHint(type)||[typeHint('card'),typeHint('concept')].filter(Boolean).join('；')||'各種搜尋結果怎麼用？';
 for(const b of document.querySelectorAll('[data-t]'))b.setAttribute('aria-pressed',String(b.dataset.t===type));for(const b of document.querySelectorAll('[data-v]'))b.setAttribute('aria-pressed',String(b.dataset.v===view));

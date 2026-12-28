@@ -119,6 +119,7 @@ def walk(browser, site, width, out, source):
             print(width, i, q, keys, flush=True)
             assert 1 <= len(keys) <= 3 and len(set(keys))==len(keys) and record['match'],record
             assert g('#items[data-related]').count() and g('#heading').inner_text()=='相關內容'
+            assert '未逐字命中' in record['count']
             assert all(urlsplit(r['href']).netloc==urlsplit(site).netloc for r in hits)
             if i==7:
                 assert parse_qs(urlsplit(hits[0]['href']).query).get('goal')==['sky-twinkle']
@@ -147,6 +148,8 @@ def walk(browser, site, width, out, source):
             if i==1:
                 g('#inline-card-mudskipper').wait_for()
                 screenshot(p,out,'card')
+                box=g('#inline-card-mudskipper [data-close-card]').bounding_box()
+                assert box['width']>=44 and box['height']>=44,box
                 press(p, '#inline-card-mudskipper [data-close-card]')
                 g('#inline-card-mudskipper').wait_for(state='hidden')
             elif i==6:
