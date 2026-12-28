@@ -812,9 +812,7 @@ function suggestQuestions(term,scope){
   if(length<4||(length<6&&!asking)||!/[\p{Script=Han}]/u.test(term)||/^《.+》$/.test(term))return {};
   if(questionFailed)return {failed:true};
   if(!findRelated){
-    questionTimer=setTimeout(async()=>{
-      loadingQuestions??=readQuestions().finally(()=>{loadingQuestions=null});
-      await loadingQuestions;
+    const show=()=>{
       if(generation!==questionGeneration)return;
       render();
       // A diagram's return URL (or browser Back) can arrive before the lazy results.
@@ -822,6 +820,13 @@ function suggestQuestions(term,scope){
       if(document.activeElement===document.body&&key?.startsWith('found-'))
         focusResult(key,false,false);
       if(document.activeElement===$('#heading'))revealHeading();
+    };
+    // A tap on Search can land while the first input is already loading.
+    // Subscribe to the same request instead of starting a second timer.
+    if(loadingQuestions)loadingQuestions.then(show);
+    else questionTimer=setTimeout(()=>{
+      loadingQuestions=readQuestions().finally(()=>{loadingQuestions=null});
+      loadingQuestions.then(show);
     },140);
     return {waiting:true};
   }

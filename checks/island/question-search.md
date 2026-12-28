@@ -32,7 +32,7 @@ node tools/sync-passport-aliases.mjs --check
 ```sh
 python checks/island/question_search.py --out /tmp/ask --width 390 320 1280
 python checks/island/question_edges.py --out /tmp/ask-filter --width 320
-python checks/island/question_edges.py --out /tmp/ask-local --width 390 --modes unavailable late bad-data module
+python checks/island/question_edges.py --out /tmp/ask-local --width 390 --modes unavailable late bad-data module resubmit
 ```
 
-前兩行可加 `--url https://huangchiwei05180518-arch.github.io/learning-lab-explore/knowledge-city.html` 測正式站。第一行可加 `--source` 與完整頁尾 SHA，會從搜尋結果實際前往觀月台核對。第三行只允許本機故障測試。測量搜尋頁首次瀏覽、首次提問與第二次提問時的傳輸量，單獨列出索引及比對程式，兩檔合計上限 24 KiB。回應本文不含標頭，附圖另計。觸控模擬使用 CSS px，實體裝置另驗。
+前兩行可加 `--url https://huangchiwei05180518-arch.github.io/learning-lab-explore/knowledge-city.html` 測正式站。第一行可加 `--source` 與完整頁尾 SHA，會從搜尋結果實際前往觀月台核對。第三行只允許本機故障測試，含首次輸入還在下載時再按搜尋，應只要求一份索引。測量搜尋頁首次瀏覽、首次提問與第二次提問時的傳輸量，單獨列出索引及比對程式，兩檔合計上限 24 KiB。回應本文不含標頭，附圖另計。觸控模擬使用 CSS px，實體裝置另驗。

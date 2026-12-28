@@ -100,6 +100,29 @@ def exercise(b,url,w,out,mode):
             hit('#quick-search button:last-child')
             ready(p,'星星為什麼會閃？')
             assert 'goal=sky-twinkle' in assert_rows('sample shortcut','guide:')[0]['href']
+        elif mode=='resubmit':
+            # Reproduce the input debounce expiring shortly before a tap.
+            # Keep the first request alive until the next submit is dispatched.
+            pending=[]
+            p.route('**/question-index.json*',lambda route:pending.append(route),times=1)
+            with p.expect_request('**/question-index.json*'):
+                g('#q').fill(phrase)
+            for _ in range(30):
+                if pending:
+                    break
+                p.wait_for_timeout(12)
+            assert pending
+            payload=pending[0].fetch()
+            press(p,'#searchform [type=submit]')
+            pending.pop().fulfill(response=payload)
+            ready(p,phrase)
+            p.wait_for_load_state('networkidle')
+            first=p.evaluate(RESULTS)[0]
+            assert first['key']=='card:heart-valves'
+            screenshot(p,dest,'single-load')
+            result['rows'].append(dict(label='submit during load',rows=p.evaluate(RESULTS)))
+            result['index']=index_files(p.evaluate(INVENTORY))
+            assert len(result['index'])==2,result['index']
         elif mode=='late':
             # Hold the first index response. Typing an exact title must not
             # be undone when the old response finally arrives.
@@ -170,7 +193,7 @@ if __name__=='__main__':
     ap.add_argument('--width',nargs='+',type=int,default=[320])
     ap.add_argument('--modes',nargs='+',default=['filters'])
     args=ap.parse_args()
-    assert set(args.modes)<=({'filters'} if args.url else {'filters','late','unavailable','bad-data','module'})
+    assert set(args.modes)<=({'filters'} if args.url else {'filters','late','unavailable','bad-data','module','resubmit'})
     with (nullcontext(args.url) if args.url else server()) as site,sync_playwright() as pw:
         with pw.chromium.launch(executable_path=shutil.which('chromium'),args=['--disable-dev-shm-usage'])as b:
             for width in args.width:
