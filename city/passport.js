@@ -1,7 +1,7 @@
 import {diagrams} from '../diagram-entry.js?v=1';
 import {firstGoals,ground,orbit} from './passport-targets.js';
 import {actions,stops} from './first-route.js?v=island-streets-1';
-import {challenges} from './challenge-labels.js?v=1';
+import {challenges,twinkleSeal} from './challenge-labels.js?v=1';
 import {learned,newestMarks} from './learning-record.js';
 import {recommend} from './review-clock.js';
 import {errands} from './errands.js';
@@ -14,6 +14,7 @@ import {deckPath,deckPlan} from './flight/deck-route.js';
 // Never import an exhibit, flight geometry or the search index to show stamps.
 const regions=['新手路線','太空中心','太空站'];
 const symbols={
+  star:'M22 1L26 16L42 21L26 26L22 43L18 26L2 21L18 16ZM35 2L37 7L42 9L37 11L35 16L33 11L28 9L33 7Z',
   camera:'M3 14Q3 10 7 10H13L16 5H28L31 10H37Q41 10 41 14V34Q41 38 37 38H7Q3 38 3 34ZM12 23A10 10 0 1 0 32 23A10 10 0 1 0 12 23ZM16 23A6 6 0 1 1 28 23A6 6 0 1 1 16 23ZM33 14H37V17H33Z',
   plane:'M22 2Q25 2 25 13V16L41 26V30L25 24V34L31 39V42L22 39L13 42V39L19 34V24L3 30V26L19 16V13Q19 2 22 2Z',
   badge:'M22 2L39 9V22Q39 34 22 42Q5 34 5 22V9ZM22 10L19 17L11 18L17 24L16 32L22 28L29 32L27 24L33 18L25 17Z',
@@ -150,6 +151,14 @@ function revisit(goal,options){
 export function followGoal(id,options){
   const task=challenges.find(g=>g.id===id);
   if(task){
+    if(task===twinkleSeal){
+      options.afterLanding(s=>{
+        if(s.district!==task.place||s.guiding||s.arriving)return;
+        options.expansion.closeMenu();
+        options.expansion.openAtFixture('studyTwinkle',document.getElementById('city-place-toggle'));
+      });
+      return;
+    }
     if(task.id==='sport-ski'||task.id==='pilot-drone'){
       const field=task.id==='sport-ski'?'ski':'drone';
       options.afterLanding(s=>{
@@ -354,7 +363,7 @@ export function openPassport(options,fromTicket=false){
       if(!goal)continue;
       const row=document.createElement('div');
       row.className='pp-receipt';
-      const ink=goal.place==='spaceport'?symbols.rocket:goal.place==='fire-station'?symbols.flame:
+      const ink=goal.id===twinkleSeal.id?symbols.star:goal.place==='spaceport'?symbols.rocket:goal.place==='fire-station'?symbols.flame:
         goal.place==='police-station'?symbols.badge:goal.id==='pilot-crosswind'?symbols.plane:
         goal.id==='pilot-drone'?symbols.camera:symbols.shoe;
       row.innerHTML='<svg viewBox="0 0 44 44" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="'+ink+'"/></svg>';

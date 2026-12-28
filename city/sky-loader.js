@@ -21,7 +21,7 @@ export function createIslandSky(options){
     const id=++serial;
     placeholder.textContent='正在準備望遠鏡…';
     try{
-      const mod=await instrument('./sky-ground.min.js?v=island-planets-1');
+      const mod=await instrument('./sky-ground.min.js?v=island-twinkle-1');
       if(id!==serial)return;
       scope=mod.createIslandSky(options);
       placeholder.replaceWith(scope.main);

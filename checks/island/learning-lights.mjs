@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import {sceneBytes} from '../../city/architecture/resources.js';
 import {landmarks} from '../../city/landmarks.js';
 import {ground,orbit} from '../../city/passport-targets.js';
-import {moonSeals,fireSeals,civicSeals,sportSeals,coastSeals,pilotSeals,skiSeal,droneSeal,challenges} from '../../city/challenge-labels.js?v=1';
+import {moonSeals,fireSeals,civicSeals,sportSeals,coastSeals,pilotSeals,skiSeal,droneSeal,twinkleSeal,challenges} from '../../city/challenge-labels.js?v=1';
 
 // A test-only EventTarget exercises the same mark event and disposal.
 const bus=new EventTarget();
@@ -22,12 +22,16 @@ const {complete}=await import('../../city/learning-record.js');
 const {lightPlan}=lights;
 const plans=lightPlan(()=>false);
 assert.equal(plans.lit,0);
-assert.equal(plans.buildings.size,11);
-assert.equal(plans.circuits.length,14);
-assert.deepEqual(plans.circuits.map(g=>g.total),[1,1,1,7,5,moonSeals.length,fireSeals.length,civicSeals.length,sportSeals.length,coastSeals.length,pilotSeals.length,1,1,1]);
+assert.equal(plans.buildings.size,12);
+assert.equal(plans.circuits.length,15);
+assert.deepEqual(plans.circuits.map(g=>g.total),[1,1,1,7,5,moonSeals.length,fireSeals.length,civicSeals.length,sportSeals.length,coastSeals.length,pilotSeals.length,1,1,1,1]);
 const ids=plans.circuits.flatMap(g=>g.tasks.map(([id])=>id));
 assert.equal(new Set(ids).size,15+challenges.length);
-assert.equal(lightPlan(()=>true).lit,14);
+assert.equal(lightPlan(()=>true).lit,15);
+const observer=lightPlan(id=>id===twinkleSeal.id);
+assert.equal(observer.buildings.get('observatory').level,2);
+assert.equal(observer.buildings.get('fire-station').level,0);
+assert.equal(observer.lit,1);
 const dispatch=lightPlan(k=>fireSeals.some(s=>s.id===k));
 assert.equal(dispatch.buildings.get('fire-station').level,2);
 assert.equal(dispatch.lit,1);
@@ -107,12 +111,12 @@ for(const d of landmarks){
   }
 }
 // The alpine trail has a directory lamp, without a building or facade.
-assert.equal(lights.lights.lit,12);
+assert.equal(lights.lights.lit,13);
 assert.equal(lights.lights.buildings.get(skiSeal.place).level,0);
 complete(skiSeal.id);complete(skiSeal.id);
-assert.equal(lights.lights.lit,13);
+assert.equal(lights.lights.lit,14);
 assert.equal(lights.lights.buildings.get(droneSeal.place).level,0);
 complete(droneSeal.id);complete(droneSeal.id);
-assert.equal(lights.lights.lit,14);
+assert.equal(lights.lights.lit,15);
 assert.ok(peak<=16*1024);
-console.log('PASS no arrival credit, 14 circuits,',ids.length,'measurements, per-block geometry disposal, one material');
+console.log('PASS no arrival credit, 15 circuits,',ids.length,'measurements, per-block geometry disposal, one material');

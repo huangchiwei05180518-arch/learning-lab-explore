@@ -1,3 +1,4 @@
+import {twinkleSeal} from './challenge-labels.js?v=1';
 import {skyEntry} from './sky-frame.js';
 import {mallDirections} from './mall-layout.js';
 import {readingList,campusPlaces} from './architecture/learning-plan.js';
@@ -24,7 +25,7 @@ const studyModules={
   flight:()=>import('./flight/mission.min.js?v=island-lift-1'),
   space:async()=>{
     const {spaceStudy,createIslandSky}=await (skyAttempt?
-      import('./sky-study.min.js?v=island-planets-3&retry='+skyAttempt):
+      import('./sky-study.min.js?v=island-twinkle-1&retry='+skyAttempt):
       import('./sky-study.min.js?v=island-lift-1'));
     return {spaceStudy:options=>spaceStudy({...options,createIslandSky})};
   }
@@ -62,6 +63,40 @@ export function createCityExpansion({go,showDialog,getEngine,observationEntry,in
   const waterByScene=new Map();
   if(observationEntry)waterByScene.set(observationEntry.id,initialWater);
   let location='', initialized='', activeStudy=null, launchId=0, currentStage=null, studyOpener=null, menu='', menuOpener=null;
+  let twinkle,twinkleRetry=0;
+  const clip=twinkleSeal.clip;
+  const hasClip=!!(clip?.video&&clip.poster&&clip.captions&&clip.transcript);
+  function twinkleButton(id,look){
+    const play=hasClip&&id==='tw-card';
+    const btn=makeButton(twinkleSeal.name,()=>openTwinkle(btn,look?.(),play),{id});
+    if(!play&&id==='tw-card')btn.append(element('span','　比較四秒星光',{class:'city-local-note'}));
+    if(play){
+      const image=element('img',null,{alt:'',src:clip.poster,width:80,height:45,loading:'lazy'});
+      image.style.cssText='width:80px;height:45px;object-fit:cover;position:static;border-radius:6px';
+      btn.style.cssText='display:flex;gap:.65em;align-items:center;min-width:0;text-align:left';
+      btn.replaceChildren(image,element('span','▶ 30 秒先看懂 · '+twinkleSeal.name));
+    }
+    return btn;
+  }
+  async function openTwinkle(trigger,field,play=true){
+    const body=byId('exhibit-body');
+    showDialog('resource',twinkleSeal.name,trigger,'觀月台 · '+twinkleSeal.zone);
+    const request=twinkle=new AbortController();
+    body.append(element('p','正在準備星光測量板…',{role:'status'}));
+    const reserve=n=>getEngine()?.overlayMemory?.(n)??true;
+    try{
+      const path='./sky-twinkle.min.js?v=1';
+      const [mod,player]=await Promise.all([import(twinkleRetry?path+'&retry='+twinkleRetry:path),
+        play&&hasClip?import('./short-lesson.js?v=1').catch(()=>null):null]);
+      if(request.signal.aborted||!byId('exhibit').open)return;
+      mod.openMeter({body,field,play:player?.playLesson,reserve,signal:request.signal,record:twinkleSeal});
+    }catch{
+      if(request.signal.aborted)return;
+      request.abort();twinkleRetry++;
+      body.replaceChildren(element('p','測量板未載入。星光穿過流動的空氣，有時聚攏、有時散開，亮度便有起伏。',{role:'status'}),
+        makeButton('重試測量',()=>openTwinkle(trigger,field,play)));
+    }
+  }
   const makeButton=(label,callback,attrs={})=>{
     const item=element('button',label,{type:'button',...attrs});
     item.onclick=callback;return item;
@@ -402,6 +437,7 @@ export function createCityExpansion({go,showDialog,getEngine,observationEntry,in
     else delete panel.dataset.cityLandmark;
     waferRun?.unmount();
     syncPowerExhibit(null);
+    panel.querySelector('#tw-card')?.remove();
     pins.replaceChildren();markerById.clear();localActions.replaceChildren();localPlaces.replaceChildren();waferMount=null;powerMount=null;exhibitRoute=null;exhibitRouteDetails=null;
     localNote.hidden=false;
     if(!place){localTitle.textContent='';localNote.textContent='';return;}
@@ -545,8 +581,9 @@ export function createCityExpansion({go,showDialog,getEngine,observationEntry,in
         .map(other=>visit(cinemaFallback&&other.id==='shopping-centre'?'回購物中心一樓':'前往'+other.name,other.id)));
     }else if(!habitat){
       if(place.kind==='space'){
+        inspect.before(twinkleButton('tw-card'));
         const record=skyEntry();
-        localActions.append(makeButton(record.name,()=>{closeMenu();enter('space',action).then(s=>s?.open('ground'));}));
+        localActions.append(makeButton(record.name,()=>{closeMenu();enter('space',action,'ground');}));
         localActions.append(makeButton('操作太陽系模型',()=>{closeMenu();enter('space',action,'solar');}));
         if(record.summary)localActions.append(element('p',record.summary,{class:'city-local-note'}));
       }
@@ -924,7 +961,7 @@ export function createCityExpansion({go,showDialog,getEngine,observationEntry,in
         const module=await studyModules[kind]();
         if(id!==launchId)return;
         const mount=kind==='flight'?module.flightStudy:kind==='human'?module.humanStudy:module.spaceStudy;
-        studies.set(kind,mount({viewport,controls,reading,makeButton,focusStage,
+        studies.set(kind,mount({viewport,controls,reading,makeButton,focusStage,twinkleButton,
           flightHost:()=>getEngine()?.flightHost(),leave:()=>leave(true),
           studyAssets:(...args)=>getEngine()?.studyAssets?.(...args),topicResources:resources,appendExperimentSearch,onMode:kind==='space'?showSpaceView:undefined}));
       }
@@ -1065,8 +1102,8 @@ export function createCityExpansion({go,showDialog,getEngine,observationEntry,in
   }
   action.onclick=()=>activatePlace();
   return {cards,sync,project,openObservation,leave,syncOnStudyChange,closeMenu,
-    resetReading:reading.reset,
-    openObservatory(){return enter('space').then(stage=>stage?.open('ground'));},
+    resetReading(){twinkle?.abort();twinkle=null;reading.reset();},
+    openObservatory(){return enter('space',undefined,'ground');},
     openDiagram(href,trigger,place){return reading.article(href,trigger,place);},
     openLabCard(trigger){return reading.card('quantum-interference',trigger,'物理實驗樓・雙縫實驗');},
     openCampusReading(trigger){return reading.article(readingArticle,trigger,'開架閱覽角・B02');},
@@ -1096,9 +1133,10 @@ export function createCityExpansion({go,showDialog,getEngine,observationEntry,in
       if(location==='spaceport'&&key==='studyBoard')return activatePlace(opener);
       if(location==='spaceport'&&key==='studyFlight')return enter('flight',opener);
       if(location==='spaceport')return openPort(key,opener,desk);
+      if(location===twinkleSeal.place&&key==='studyTwinkle')return openTwinkle(opener);
       if(location==='observatory'&&key==='studySolar')return enter('space',opener,'solar');
       if(location==='observatory'&&['studySky','studyNorth','studySouth'].includes(key))
-        return enter('space',opener).then(study=>study?.open('ground',key==='studyNorth'?0:key==='studySouth'?180:undefined));
+        return enter('space',opener,'ground').then(study=>study?.open('ground',key==='studyNorth'?0:key==='studySouth'?180:undefined));
       if(location==='library'){
         const item=readingList.find(([code])=>'study'+code===key);
         if(item){

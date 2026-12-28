@@ -62,4 +62,10 @@ export const driveSeal={
   name:'水箱車出庫',id:'fire-drive',place:'fire-station',zone:'消防駕駛',source:'消防局水箱車駕駛座',
   instruction:'在消防局第三站選「開水箱車」。讓後輪進綠帶再轉彎，停進街上的綠框，比一比前後輪的路徑。'
 };
-export const challenges=[...moonSeals,...fireSeals,...civicSeals,...sportSeals,...coastSeals,...pilotSeals,skiSeal,droneSeal,driveSeal];
+// Observatory card, physical plate, scope, search and passport share this ID.
+// Attach a reviewed short here only when its full set of assets is available.
+export const twinkleSeal={
+  name:'星星眨眼',id:'sky-twinkle',place:'observatory',zone:'星空觀測',source:'觀月台星光測量板',
+  instruction:'在觀月台選「星星眨眼」。記下星光的起伏，只改大氣擾動或曝光時間，再比較同一顆星。'
+};
+export const challenges=[...moonSeals,...fireSeals,...civicSeals,...sportSeals,...coastSeals,...pilotSeals,skiSeal,droneSeal,driveSeal,twinkleSeal];

@@ -1,4 +1,4 @@
-import {telescope as skyScope,log as skyLog,orrery,ends as meridianEnds,pier} from './architecture/sky-plan.js';
+import {telescope as skyScope,log as skyLog,orrery,ends as meridianEnds,pier,meter} from './architecture/sky-plan.js';
 import {school,library,gym,clinic,skyDeck,spaceCentre,fire,mall,civic,marketSite,sites,waferLab,gridHall,metroLine,busLine,stationSite,farm,airfield,harbour} from './architecture/sites.js';
 import {vergeBlocked} from './architecture/port-verge.js';
 import {cycleAccess,rackWalk,rackBlocked} from './architecture/cycle-plan.js';
@@ -476,7 +476,16 @@ export async function startWalk(canvas, onChange, onLost, {stage,cards=new Map()
   const useButton=viewer.querySelector('#building-use');
   const equipment=createEquipment(place,useButton,refresh,(p,v,s)=>blocks.fixtureAt(p,v,s));
   const common=sceneBytes([campus,car,van,trails,street,ground],!context);
-  let studyBudget=null,photoBytes=0;
+  let studyBudget=null,photoBytes=0,overlayBytes=0;
+  // An observation can run on top of an open telescope. Never overwrite
+  // the instrument's existing reservation with the smaller overlay.
+  function overlayMemory(bytes){
+    if(disposed)return false;
+    if(bytes>overlayBytes&&measure('overlay-check','twinkle')+bytes-overlayBytes>limits.active)return false;
+    overlayBytes=bytes;
+    measure(bytes?'overlay':'overlay-close','twinkle');
+    return true;
+  }
   // Only numbers cross into the residency report, never the JPEG or canvas.
   function photoMemory(bytes,minimum=bytes){
     if(disposed)return 0;
@@ -503,6 +512,7 @@ export async function startWalk(canvas, onChange, onLost, {stage,cards=new Map()
       detail.push({id:extra.uuid,lod:'local',...extra.userData.budget});
     }
     if(studyBudget)detail.push(studyBudget);
+    if(overlayBytes)detail.push({id:'twinkle',lod:'local',cpu:0,gpu:0,scratch:overlayBytes,total:overlayBytes});
     if(photoBytes)detail.push({id:'field-camera',lod:'local',cpu:0,gpu:0,scratch:photoBytes,total:photoBytes});
     return reportBudget(place,detail,phase,id);
   }
@@ -1308,6 +1318,15 @@ export async function startWalk(canvas, onChange, onLost, {stage,cards=new Map()
         const [x,z]=skyDeck.world(u,v);
         return new T.Vector3(x,y,z);
       };
+      // Only the west face opens the activity. Intersect in site space
+      // so that a rotation cannot expand the hit box into the clear path.
+      const origin=ray.ray.origin,[a,b]=skyDeck.local(origin.x,origin.z);
+      if(a<meter.x&&a>meter.x-8){
+        const p=ray.ray.at(1,new T.Vector3()),[x,z]=skyDeck.local(p.x,p.z);
+        const distance=(meter.x-meter.depth/2-a)/(x-a);
+        if(distance>=0&&Math.abs(b+(z-b)*distance-meter.z)<meter.width/2+.077&&
+          Math.abs((origin.y+(p.y-origin.y)*distance)/skyDeck.scale-meter.y)<meter.height/2+.127)return 'studyTwinkle';
+      }
       const [eye,objective]=skyScope.ports.map(port=>point(port.slice(1)));
       const [u,v]=skyScope.position;
       const hit=(a,b,r)=>ray.ray.distanceSqToSegment(a,b)<r*r;
@@ -1857,7 +1876,7 @@ export async function startWalk(canvas, onChange, onLost, {stage,cards=new Map()
       if((waterStates.get(id)||'low')===value)return;
       waterStates.set(id,value);refresh();
     },
-    studyAssets,
+    studyAssets,overlayMemory,
     walkToSkate(){
       if(disposed||paused||labView||place.flying||place.room||visit.moving||blocks.status(place)||
          sportsZone(place.x,place.z,place.elevation)!=='入口外')return;

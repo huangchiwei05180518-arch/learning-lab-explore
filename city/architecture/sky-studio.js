@@ -1,7 +1,8 @@
 // Open observing platform with a split roof and an unobstructed transit line.
 import {gateClock,shutters,carrierFrame} from './sky-housing.js';
 import {skyDeck as site} from './sites.js';
-import {telescope,log,orrery,bench,column,ends,posts,along,onDeck,axis,pier,ring,gap} from './sky-plan.js';
+import {telescope,log,orrery,bench,meter,column,ends,posts,along,onDeck,axis,pier,ring,gap} from './sky-plan.js';
+import {twinkleSeal} from '../challenge-labels.js?v=1';
 import {inSight} from './fixtures.js';
 import {studio} from './studio.js';
 import {attendant} from './people.js';
@@ -295,6 +296,13 @@ function terrace({box,tube,soft,group,art,sign,face}){
   soft(iron,u,entry.y,v,entry.width,entry.height,.151,.071,0,-half);
   sign('觀月台',u-.082,entry.y,v,1.427,.533,-half,navy,cream);
   sign('中央廣場',u+.082,entry.y,v,1.405,.488,half,navy,cream);
+  const {x:px,y,z,width:w,height:h,depth:d}=meter;
+  soft(brass,px,y,z,w,h,d,.05,0,-half);
+  soft(teal,px-d/2,y,z,w-.063,h-.065,.027,.04,0,-half);
+  sign(twinkleSeal.name,px-d/2-.019,y+.087,z,w-.119,.396,-half,'#0a636a',cream);
+  // Five brass bars give the readout a silhouette even before its text resolves.
+  for(let i=-2;i<=2;i++)
+    box(brass,px-d/2-.023,y-.213,z+i*.155,.026,[.053,.106,.179,.068,.122][i+2],.091);
   tube(teal,[a,1.063,b],[a,solar.y+.05,b],.06);
   soft(iron,a,solar.y,b,solar.width,solar.height,.131,.058,0,-half);
   sign('太陽系模型 →',a-.072,solar.y,b,1.867,.407,-half,navy,'#ffdc8d');

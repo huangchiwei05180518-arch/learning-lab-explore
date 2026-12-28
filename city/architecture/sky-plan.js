@@ -37,6 +37,10 @@ export const orrery=fixture('studySolar',[-4.558,site.floor,2.991,Math.PI],[-.89
 export const bench=fixture('skySeat',[-2.369,0,2.49,Math.PI-.742],[-.8,.8,-.25,.249]);
 export const column=[[-3.837,-1.706],[-3.218,-2.612],[-1.847,-3.703],[-.929,-4.035]];
 export const posts=site.westSigns.map(({x,z})=>[x,z]);
+// Reuse the north post of the western approach. Its face, touch target
+// and physical envelope follow the same local plate when the site moves.
+const west=site.westSigns[0];
+export const meter={x:west.x,z:west.z,y:west.y-.937,width:west.width-.113,height:.787,depth:.147};
 export const ends=[along(0,site.arc),along(180,site.arc)];
 export const ring=site.radius-.133;
 export const gap=.372;
@@ -48,6 +52,7 @@ export function deckDecision(x,z){
   if(!site.within(x,z,site.approach,.214))return null;
   const [p,q]=site.local(x,z);
   if(Math.abs(Math.hypot(p,q)-ring)<.201&&Math.abs(q)>ring*Math.sin(gap)-.112)return false;
+  if(Math.abs(meter.x-p)<meter.depth/2+.195&&Math.abs(meter.z-q)<meter.width/2+.151)return false;
   for(const [a,b] of posts)if(Math.hypot(a-p,b-q)<.25)return false;
   for(const [a,b] of column)if(Math.hypot(a-p,b-q)<.238)return false;
   for(const [a,b] of ends)if(Math.hypot(a-p,b-q)<.521)return false;

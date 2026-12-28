@@ -65,13 +65,15 @@ def run(b,url,w,args):
         steps.append(dict(tag=tag,**v))
         p.screenshot(path=dest/(tag+'.png'),scale='css')
         print(w,tag,v['summary'],v['earned'],v['bad'],flush=True)
-        assert not v['bad'] and v['overflow']<2 and len(v['rows'])==14 and len(v['directory'])==11
-        assert str(n)+' / 14' in v['summary'] and sum(t['signal']=='2' for t in v['rows'])==n
+        assert not v['bad'] and v['overflow']<2 and len(v['rows'])==15 and len(v['directory'])==12
+        assert str(n)+' / 15' in v['summary'] and sum(t['signal']=='2' for t in v['rows'])==n
         assert set(v['earned'])==set(marks)
         assert v['directory']['aviation-terminal']['signal']=='0'
         assert v['directory']['ecosystem-alpine']['signal']=='0'
         assert v['directory']['ecosystem-coast']['signal']=='0'
         assert v['directory']['fire-station']['signal']==fire
+        assert v['directory']['observatory']['signal']=='0'
+        assert [r['name'] for r in v['rows']].count('星空觀測')==1
         return v
     def open_map():
         press(p,'#city-map-toggle')

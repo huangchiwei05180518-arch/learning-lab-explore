@@ -11,6 +11,10 @@ from campus import press, save
 
 # These literals are the expected public labels, independent of the index.
 SETS={
+    'twinkle':('observatory',[
+        ('sky-twinkle','星星眨眼'),
+        ('sky-twinkle','✓ 星空觀測 · 星星眨眼'),
+    ]),
     'drive':('fire-station',[
         ('fire-drive','水箱車出庫'),
         ('fire-drive','✓ 消防駕駛 · 水箱車出庫'),
@@ -136,10 +140,19 @@ def run(browser,site,width,out,kind,links):
             assert params.get('goal')==[goal] and 'articles.html?' in params['returnTo'][0]
             assert name.split(' · ')[-1] in row['title'] and link.is_visible(),row
             assert p.evaluate('document.documentElement.scrollWidth<=innerWidth+1')
-            if links and i==len(terms)-1:
+            if links and (i==len(terms)-1 or kind=='twinkle'):
                 press(p,'#'+link.get_attribute('id'))
                 p.wait_for_url('**/knowledge-city.html?**')
                 row['source']=p.locator('#island-version').get_attribute('href')
+                if kind=='twinkle':
+                    go=p.locator('#exhibit[open] #tw-save')
+                    go.wait_for(timeout=91000)
+                    row['action']=go.inner_text()
+                    assert '記下' in row['action'] and '觀月台' in p.locator('#location').inner_text()
+                    assert not p.evaluate('localStorage.getItem("knowledge-island:learned:1")?.includes("sky-twinkle")')
+                    p.wait_for_function("document.querySelector('#tw-field')?.children.length>0")
+                    save(p,out,kind+'-meter-'+str(i))
+                    press(p,'#close-exhibit')
                 if kind=='drive':
                     go=p.locator('#building-use[data-equipment="studyDrive"]')
                     go.wait_for(timeout=91000)
@@ -221,13 +234,13 @@ def run(browser,site,width,out,kind,links):
                     assert '體驗消防接報' in row['action'],row
                     assert not p.locator('#city-place-controls button:has-text("平面備援")').count()
                 assert not p.evaluate("localStorage.getItem('knowledge-island:learned:1')")
-                save(p,out,kind+'-linked')
+                save(p,out,kind+('-linked' if i else '-short-linked'))
                 press(p,'[data-experiment-search-return]')
                 p.wait_for_url('**/articles.html?**')
                 p.locator('#items h3 a').first.wait_for()
                 assert p.locator('#q').input_value()==name
                 row['back']=p.url
-                save(p,out,kind+'-returned')
+                save(p,out,kind+('-returned' if i else '-short-returned'))
         assert not errors,errors
         result['passed']=True
     except Exception:

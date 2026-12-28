@@ -2,7 +2,7 @@ import {drawPhaseDisk,phaseName} from '../phase-math.js';
 import {element} from './reading.js?v=estuary-pilot';
 import {calculateSky,DAY,decodeStars,equator,FIRST_TIME,HOUR,horizontal,LAST_TIME,locations,
   nakedEyePlanets,namedStars,nextMoonView,parseUTC,prepareStars,rowAt,utcInputValue} from './taiwan-sky.js';
-import {deckElevation,turn,direction,rememberSky} from './sky-frame.js';
+import {skyReference,deckElevation,turn,direction,rememberSky} from './sky-frame.js';
 import {figures,patternLabel} from './sky-figures.js';
 import {brightness,paintSky} from './sky-painter.js';
 
@@ -56,7 +56,22 @@ function sources(){
   return root;
 }
 
-export function createIslandSky({stage,redraw,makeButton,openPhase,studyAssets,description}){
+import {fieldOfView} from './star-field.js';
+async function data(file,request){
+  const response=await fetch(new URL('../assets/space/hyg-v41-'+file,import.meta.url),
+    {signal:request.signal,cache:'force-cache'});
+  if(!response.ok)throw new Error('HYG '+response.status);
+  return file.endsWith('.bin')?decodeStars(await response.arrayBuffer(),file.startsWith('faint')):
+    prepareStars(await response.json());
+}
+
+// The walk-up plate uses the same catalogue and UTC as the eyepiece.
+export async function observeStar(signal){
+  const site=skyReference(),stars=await data('bright.bin',{signal});
+  if(!signal.aborted)return fieldOfView(calculateSky(new Date(site.epoch),stars,site,false),site,site.epoch);
+}
+
+export function createIslandSky({stage,redraw,makeButton,openPhase,studyAssets,description,twinkleButton}){
   const view={azimuth:0,altitude:deckElevation,fov:122};
   // The first scene is a reproducible evening at the equator. Selecting
   // another site never silently changes UTC, zoom or local sky orientation.
@@ -142,6 +157,10 @@ export function createIslandSky({stage,redraw,makeButton,openPhase,studyAssets,d
   const chartButton=btn('sky-chart','看天色',()=>{chart=!chart;refresh();});
   const lineButton=btn('sky-lines','星座連線',()=>{lines=!lines;refresh();});
   settings.append(chartButton,lineButton);
+  if(twinkleButton)settings.append(twinkleButton('tw-scope',()=>{
+    pause();
+    return fieldOfView(computed,site,date,targetId);
+  }));
   const timeTools=element('details',null,{class:'sky-more city-sky-time'});
   const summary=element('summary');
   const timeLabel=label('世界時 UTC（不隨地點改變）','sky-date');
@@ -322,13 +341,6 @@ export function createIslandSky({stage,redraw,makeButton,openPhase,studyAssets,d
     requestPaint();
   }
 
-  async function data(file,request){
-    const response=await fetch(new URL('../assets/space/hyg-v41-'+file,import.meta.url),
-      {signal:request.signal,cache:'force-cache'});
-    if(!response.ok)throw new Error('HYG '+response.status);
-    return file.endsWith('.bin')?decodeStars(await response.arrayBuffer(),file.startsWith('faint')):
-      prepareStars(await response.json());
-  }
   async function loadFaint(){
     if(!active||fainter||records.length!==1839)return;
     const request=controller;

@@ -3,7 +3,7 @@ import {Box3,Vector3,Group,Raycaster} from '../../vendor/three.module.js';
 import {skyDeck as site,gateClockHeight,gateClockRadius} from '../../city/architecture/sites.js';
 import {shutters,gateClock,carrierFrame} from '../../city/architecture/sky-housing.js';
 import {build,walks,fixtureAt} from '../../city/architecture/sky-studio.js';
-import {telescope,deckDecision,ring,posts,axis,orrery} from '../../city/architecture/sky-plan.js';
+import {telescope,deckDecision,ring,posts,axis,orrery,meter} from '../../city/architecture/sky-plan.js';
 import {studio} from '../../city/architecture/studio.js';
 import {canWalk} from '../../city/places.js';
 import {blocks} from '../../city/architecture/blocks.js';
@@ -148,6 +148,11 @@ for(const [u,v] of [[-.61,-3.08],[-.358,-2.08],[-4.303,-2.071],[-1.349,-4.491]])
   assert.ok(site.roofAt(...site.world(u,v))>=3.493,'awning gap '+[u,v]);
 }
 assert.equal(site.roofAt(...site.world(-4.021,0)),0);
+for(const sign of [-1,1]){
+  assert.equal(canWalk(...site.world(meter.x,meter.z+sign*meter.width*.45)),false);
+  assert.equal(canWalk(...site.world(meter.x,sign*.65)),true);
+}
+assert.ok(site.roofAt(...site.world(meter.x,meter.z))>meter.y+meter.height/2);
 const spare=clearance(all);
 assert.ok(spare>=.049);
 for(const [i,key] of ['skyLight','studyNorth','studySouth','skyAxis','skyAxis','studySky','studySky'].entries()){
