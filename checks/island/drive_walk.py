@@ -4,7 +4,7 @@ camera and the vehicle transform. Never award a stamp or set the simulation."""
 import json
 import math
 
-from browser import pose, settle, visible_controls, act
+from browser import pose, settle, visible_controls, act, check_arrival
 from campus import press, view
 from landing_walk import WATCH as SCENE_PROBE, FIT as CONTROL_CHECK, stamp
 from visit_receipt import test_visit
@@ -140,7 +140,18 @@ def check(v):
     assert next(x['study']for x in events if x['phase']=='study' and x['id']=='drive')>0
     assert any(x['phase']=='study-close' and x['id']=='drive' and x['study']==0 for x in events)
     for i,tag in enumerate(['pump','shutter','hydrant'],4):
-        next_stop(p,SITE,i)
+        if i==4 and not v.touch:
+            # Esc restores the entry's focus. Do not use act(), which
+            # focuses the canvas first and can mask a lost F shortcut.
+            assert p.evaluate("document.activeElement.id==='building-use'")
+            p.keyboard.press('f')
+            g('#building-use[data-equipment=water]').wait_for(timeout=60000)
+            p.wait_for_function("!['停下來','看水帶和幫浦'].includes(document.querySelector('#building-visit').innerText)")
+            settle(p)
+            check_arrival(p,SITE,i)
+            v.data['unassistedF']=True
+        else:
+            next_stop(p,SITE,i)
         data=capture(v,tag)
         if i==4:
             assert data['control']=='water'

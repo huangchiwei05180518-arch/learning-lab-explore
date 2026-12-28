@@ -88,7 +88,22 @@ def check(v):
             cdp.detach()
         tag('look')
     p.wait_for_timeout(720)
-    action('brake')
+    if v.w==320:
+        # Keep the finger on the pedal. The brake must already engage
+        # before the tap is released, even when layout shifts underneath.
+        pedal=g('.drive [data-act=brake]')
+        box=pedal.bounding_box()
+        cdp=p.context.new_cdp_session(p)
+        try:
+            cdp.send('Input.dispatchTouchEvent',dict(type='touchStart',touchPoints=[dict(
+                x=box['x']+box['width']/2,y=box['y']+box['height']/2,id=7)]))
+            p.wait_for_function("document.querySelector('.drive [data-act=brake]').disabled",timeout=3500)
+            v.data['heldBrake']=True
+        finally:
+            cdp.send('Input.dispatchTouchEvent',dict(type='touchEnd',touchPoints=[]))
+            cdp.detach()
+    else:
+        action('brake')
     g('.drive strong').filter(has_text='已停穩').wait_for(timeout=9400)
     tag('braked')
     press(p,'.drive [data-pause]')

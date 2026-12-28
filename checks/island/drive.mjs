@@ -74,7 +74,7 @@ for(const side of [1,-1]){
   }
 }
 assert.equal(p.difference.toFixed(1),'1.0');
-function drive(side,offset,stop,dt=.05){
+function drive(side,offset,stop,dt=.05,reaction=.33){
   const g=practice(0),{s}=g;
   g.action('left');g.advance(3);assert.equal(s.d,0);
   g.action('go');g.action('go');g.advance(.54);assert.equal(s.d,0);
@@ -89,7 +89,7 @@ function drive(side,offset,stop,dt=.05){
   let delay=0;
   for(let i=0;i<30/dt&&s.leg==='run';i++){
     if(side&&!s.side&&s.d>=p.axle+offset)g.action(side);
-    if(stop&&g.cue()&&(delay+=dt)>=.33)g.action('brake');
+    if(stop&&g.cue()&&(delay+=dt)>=reaction)g.action('brake');
     g.advance(dt);
     assert.equal(contact(g.pose()),undefined);
   }
@@ -112,6 +112,9 @@ assert.equal(drive('',0,false),'kerb');
 assert.equal(drive('left',0,false),'past');
 assert.equal(drive('left',-.312,true,.1),'parked');
 assert.equal(drive('right',.273,true,1/30),'parked');
+// Real touch input on the CPU fallback arrived 1.11 s after the cue.
+assert.equal(drive('right',0,true,.1,1.5),'parked');
+assert.equal(drive('left',0,true,1/30,2.6),'past');
 
 function resources(gpu,refuse){
   const scene=new T.Scene(),camera=new T.PerspectiveCamera(68,390/844,.08,300);

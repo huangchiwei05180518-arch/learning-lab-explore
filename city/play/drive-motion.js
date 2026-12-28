@@ -110,8 +110,11 @@ export function practice(shutter=1){
     }
     if(s.leg!=='run')return;
     // Slow the roll close to the chalk band. The driver still decides
-    // exactly when to steer or stop. At full speed braking takes >1 m.
-    const aim=s.brake?0:s.side?1.92:clamp(.26+1.45*(remaining()-.45),.26,1.78);
+    // exactly when to steer or stop. Ease off the accelerator on the
+    // final approach too, so a touch user has about 2 s to react. With
+    // no brake input the tender still rolls right through the box.
+    const aim=s.brake?0:s.side?clamp(1.02+.68*(remaining()-2),1.02,1.92):
+      clamp(.26+1.45*(remaining()-.45),.26,1.78);
     const next=s.speed+clamp(aim-s.speed,-dt*(s.brake?deceleration:2.2),dt*1.55);
     const d=s.d+dt*(s.speed+next)/2;
     const hit=contact(position(d,s.side,s.at));

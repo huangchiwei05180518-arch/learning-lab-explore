@@ -1585,12 +1585,12 @@ export async function startWalk(canvas, onChange, onLost, {stage,cards=new Map()
     keys.add(k);lastTime=0;refresh();}
   const namesTouch=k=>'pad-'+k;
   function release(k){if(tapKey&&(tapKey===k||tapKey===namesTouch(k)))tapKey='';keys.delete(k);if(k==='up')sprinting=false;if(reduced)refresh();}
-  function walkFocused(){
-    return document.activeElement===canvas&&!canvas.inert&&!canvas.hidden&&!document.hidden
+  function walkFocused(target=canvas){
+    return document.activeElement===target&&!canvas.inert&&!canvas.hidden&&!document.hidden
       &&!document.querySelector('#city-map:not([hidden]),#city-place-controls:not([hidden]),dialog[open]');
   }
   function walkingKey(e){
-    if(fixedExperiment||!walkFocused()||e.defaultPrevented)return;
+    if(fixedExperiment||!walkFocused(e.currentTarget)||e.defaultPrevented)return;
     if(glide)return;
     if(inspection){inspection.key(e);return;}
     if(shuttle.aboard()&&e.code==='KeyV'&&!e.altKey&&!e.ctrlKey&&!e.metaKey){
@@ -1617,6 +1617,11 @@ export async function startWalk(canvas, onChange, onLost, {stage,cards=new Map()
     if(single&&keys.has(k)){tapKey=k;stepLeft=sprinting?footFrame/1.6:footFrame;}
   }
   canvas.addEventListener('keydown',walkingKey);
+  // Esc returns focus to the same accessible entry button. Its two
+  // advertised shortcuts must work before the visitor touches the canvas.
+  useButton?.addEventListener('keydown',e=>{
+    if(!e.isComposing&&useButton.dataset.equipment==='studyDrive'&&(e.code==='KeyE'||e.code==='KeyF'))walkingKey(e);
+  });
   document.addEventListener('keydown',e=>{
     if(inspection||e.code!=='Space'||e.defaultPrevented||paused||disposed||labView||e.ctrlKey||e.metaKey||e.altKey)return;
     if(e.target!==canvas&&e.target!==document.body)return;

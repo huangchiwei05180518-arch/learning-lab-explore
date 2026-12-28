@@ -159,6 +159,12 @@ function open({engine,root,on,q,focus,reduce}){
     dirty=true;update();focus();
   }
   on(look,'click',()=>act('view'));on(pause,'click',()=>act('pause'));
+  // Brake on contact. A touch click can arrive several frames after
+  // the finger lands. Keep click for keyboard and assistive activation.
+  on(brake,'pointerdown',e=>{
+    if(!e.isPrimary||e.button!==0||brake.disabled)return;
+    e.preventDefault();act('brake');
+  });
   for(const button of [go,left,right,brake,trace])on(button,'click',()=>act(button.dataset.act));
   on(pad,'pointerdown',e=>{
     if(outside||rewind||s.paused||e.target.closest('button')||!e.isPrimary)return;
