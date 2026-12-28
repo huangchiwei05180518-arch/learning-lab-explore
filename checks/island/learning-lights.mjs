@@ -23,11 +23,17 @@ const {lightPlan}=lights;
 const plans=lightPlan(()=>false);
 assert.equal(plans.lit,0);
 assert.equal(plans.buildings.size,11);
-assert.equal(plans.circuits.length,13);
-assert.deepEqual(plans.circuits.map(g=>g.total),[1,1,1,7,5,moonSeals.length,fireSeals.length,civicSeals.length,sportSeals.length,coastSeals.length,pilotSeals.length,1,1]);
+assert.equal(plans.circuits.length,14);
+assert.deepEqual(plans.circuits.map(g=>g.total),[1,1,1,7,5,moonSeals.length,fireSeals.length,civicSeals.length,sportSeals.length,coastSeals.length,pilotSeals.length,1,1,1]);
 const ids=plans.circuits.flatMap(g=>g.tasks.map(([id])=>id));
 assert.equal(new Set(ids).size,15+challenges.length);
-assert.equal(lightPlan(()=>true).lit,13);
+assert.equal(lightPlan(()=>true).lit,14);
+const dispatch=lightPlan(k=>fireSeals.some(s=>s.id===k));
+assert.equal(dispatch.buildings.get('fire-station').level,2);
+assert.equal(dispatch.lit,1);
+const driving=lightPlan(k=>k==='fire-drive');
+assert.equal(driving.buildings.get('fire-station').level,1);
+assert.equal(driving.lit,1);
 const camera=lightPlan(id=>id===droneSeal.id);
 assert.equal(camera.buildings.get('ecosystem-coast').level,2);
 assert.equal(camera.buildings.get('ecosystem-alpine').level,0);
@@ -101,12 +107,12 @@ for(const d of landmarks){
   }
 }
 // The alpine trail has a directory lamp, without a building or facade.
-assert.equal(lights.lights.lit,11);
+assert.equal(lights.lights.lit,12);
 assert.equal(lights.lights.buildings.get(skiSeal.place).level,0);
 complete(skiSeal.id);complete(skiSeal.id);
-assert.equal(lights.lights.lit,12);
+assert.equal(lights.lights.lit,13);
 assert.equal(lights.lights.buildings.get(droneSeal.place).level,0);
 complete(droneSeal.id);complete(droneSeal.id);
-assert.equal(lights.lights.lit,13);
+assert.equal(lights.lights.lit,14);
 assert.ok(peak<=16*1024);
-console.log('PASS no arrival credit, 13 circuits,',ids.length,'measurements, per-block geometry disposal, one material');
+console.log('PASS no arrival credit, 14 circuits,',ids.length,'measurements, per-block geometry disposal, one material');

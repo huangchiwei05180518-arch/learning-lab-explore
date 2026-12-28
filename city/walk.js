@@ -693,14 +693,16 @@ export async function startWalk(canvas, onChange, onLost, {stage,cards=new Map()
   function districtDistance(d){
     return d.distanceFrom?.(place.x,place.z)??Math.hypot(d.x-place.x,d.z-place.z);
   }
-  function updateDistricts(){
+  function updateDistricts(driving=false){
     if(glide?.retain)return;
     const overviewMode=place.mode==='overview';
-    const inside=enclosure();
+    // The driving camera sees the street even if the saved visitor
+    // faces an interior wall. Keep ownership at the original fire bay.
+    const inside=driving?'':enclosure();
     street.visible=van.visible=ground.visible=!inside;
     // The ground-floor bay doors and shop windows open to the south. The
     // campus is behind a solid rear wall throughout these rooms.
-    const streetRoom=place.mode==='walk'&&!place.flying&&place.elevation===0&&
+    const streetRoom=!driving&&place.mode==='walk'&&!place.flying&&place.elevation===0&&
       (fire.within(place.x,place.z,fire.footprint,-.166)||mall.within(place.x,place.z,mall.enclosure)||civic.within(place.x,place.z,civic.enclosure));
     campus.visible=car.visible=!inside&&!streetRoom;
     trails.visible=inside==='metro'||campus.visible;
@@ -1868,6 +1870,13 @@ export async function startWalk(canvas, onChange, onLost, {stage,cards=new Map()
       if(route?.id!=='aviation-terminal')return false;
       const index=route.stops.findIndex(([,x,z])=>Math.hypot(x-jetPose[0],z-jetPose[1])<.001);
       return index>=0&&this.toStation(route.id,index,arrive,true);
+    },
+    driveHost(){
+      if(!paused||disposed||place.mode!=='walk'||place.flying||place.room||place.elevation||
+        visit.moving||inTransit()||useButton?.hidden||useButton?.dataset.equipment!=='studyDrive')return null;
+      updateDistricts(true);
+      const rig=blocks.visible().find(m=>m.name==='water'&&m.rig)?.rig;
+      return rig?{renderer,scene,canvas,camera:camera.clone(),rig,apply:equipment.apply}:null;
     },
     droneHost(){
       if(!paused||disposed||place.mode!=='walk'||place.flying||visit.moving||inTransit()||

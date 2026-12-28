@@ -35,7 +35,9 @@ const east=[[8,37.715],[8,35.238],[8,33],[8,31.35],[2.483,31.35],[2.481,33.287],
 
 export const walks=[
   {
-    id:'fire-station',
+    // A direct approach to the driver's seat can otherwise graze the
+    // right jamb between two path samples. Keep the aisle open at both ends.
+    id:'fire-station',clearance:.012,
     near:({x,z})=>contains(x,z,fire.approach),
     via:[
       [-24,38.22],[-24,37.15],[-24,35.4],[-24,34.45],[-24.858,33.03],[-24.805,31.958],

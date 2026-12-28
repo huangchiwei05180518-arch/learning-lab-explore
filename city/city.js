@@ -514,10 +514,11 @@ const ribbonPoster='city/ribbon-preview.webp';
 const roomPoster=room=>room?.image==='ribbon'?ribbonPoster:'city/'+(room?.image||'campus')+'.webp';
 const fieldGames=[
   {key:'ski',entry:$('play-ski'),name:'滑雪過旗門',wait:'準備雪道…',retry:'重試滑雪',
-    load:optional(()=>import('./play/ski.min.js?v=2'),'./play/ski.min.js')},
+    load:optional(()=>import('./play/ski.min.js?v=3'),'./play/ski.min.js')},
   {key:'drone',entry:$('play-drone'),name:'無人機取景',wait:'準備無人機…',retry:'重試航拍',
     load:optional(()=>import('./play/drone.min.js?v=1'),'./play/drone.min.js')}
 ];
+const driveGame=optional(()=>import('./play/drive.min.js?v=1'),'./play/drive.min.js');
 const jetButton=$('play-plane'),jetGame=optional(()=>import('./play/landing.min.js?v=2'),'./play/landing.min.js');
 const cycleButton=$('ride-cycle'),cycleGame=optional(()=>import('./play/cycle.min.js?v=1'),'./play/cycle.min.js');
 const boardButton=$('ride-board'),vaultButton=$('play-vault');
@@ -593,11 +594,23 @@ async function approachCourt(key='serve'){
   }
   syncCourt(state);
 }
+async function studyOrDrive(key,entry,index){
+  if(key!=='studyDrive')return expansion.openAtFixture(key,entry,index);
+  if(closeCourt||entry.disabled||entry.hidden||!engine)return;
+  entry.disabled=true;setText(entry,'準備水箱車…');
+  try{
+    await startGame(driveGame,entry);
+    if(entry.dataset.equipment===key)setText(entry,'開水箱車');
+  }catch(error){
+    console.warn('水箱車練習未載入',error);
+    if(entry.dataset.equipment===key)setText(entry,'重試開車');
+  }finally{entry.disabled=false;}
+}
 async function startGame(load,entry,key){
   const {play}=await load();
   if(closeCourt||entry.hidden||state.arriving||state.inspection||dialog.open)return;
   const field=fieldGames.find(game=>game.entry===entry);
-  const ready=field?state[field.key]:entry===jetButton?state.aircraft==='stand':
+  const ready=load===driveGame?entry.dataset.equipment==='studyDrive'&&state.railwayDevice==='studyDrive':field?state[field.key]:entry===jetButton?state.aircraft==='stand':
     entry===boardButton||entry===vaultButton?state.skate:entry===cycleButton?state.cycle==='rack':onCourt(state,key)&&!busyShooting(state);
   if(!ready)return;
   closeCourt=play(viewer,engine,()=>{
@@ -1482,7 +1495,7 @@ function stage(detail){
   try{
     stage('準備建築與街道…');
     const {startWalk}=await import('./walk.js?v=island-streets-1');
-    engine=await startWalk(canvas,showState,lose3D,{stage,cards:expansion.cards,onProjection:expansion.project,onStudy:expansion.openAtFixture,getLab:()=>labSession,onLab:operateLab,onTimetable:openTimetable,fixedExperiment:focused});
+    engine=await startWalk(canvas,showState,lose3D,{stage,cards:expansion.cards,onProjection:expansion.project,onStudy:studyOrDrive,getLab:()=>labSession,onLab:operateLab,onTimetable:openTimetable,fixedExperiment:focused});
     if(observationEntry&&state.district===observationEntry.id)engine.setWater(observationEntry.id,initialWater);
     if(state.mode==='still' && (rooms[state.hall]||state.district))engine.go(state.market==='entry'?'market':state.district||state.hall);
     else if(focused||interacted||!engine.restore(saved))engine.go('plaza');

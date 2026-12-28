@@ -2,6 +2,7 @@
 No game state writes, no injected clocks. Use a fresh browser per route."""
 import json
 import math
+import re
 
 from browser import pose, settle, visible_controls
 from campus import press, view
@@ -28,6 +29,25 @@ def visit(p, where):
 def arrive(p):
     p.wait_for_function('!document.querySelector("#viewer[data-glide]")', timeout=79000)
     settle(p)
+
+
+def check_units(v, name):
+    # innerText does not expose line breaks introduced by the browser.
+    lines = v.page.locator('.ski small').evaluate("""el => {
+      const r = document.createRange(), s = el.firstChild, rows = {};
+      for (let i = 0; i < s.length; i++) {
+        r.setStart(s, i);
+        r.setEnd(s, i + 1);
+        const y = Math.round(r.getBoundingClientRect().top);
+        rows[y] = (rows[y] || '') + s.data[i];
+      }
+      return {rows:Object.values(rows), style:getComputedStyle(el).textWrap, width:el.clientWidth};
+    }""")
+    v.data.setdefault('breaks', {})[name] = lines
+    values = re.compile(r'\d+\.\d+\s*m(?:/s)?')
+    full = values.findall(''.join(lines['rows']))
+    assert len(full) == (4 if name == 'low-award' else 2), lines
+    assert [value for row in lines['rows'] for value in values.findall(row)] == full, lines
 
 
 def record(v, name):
@@ -127,6 +147,7 @@ def check(v):
         assert ui.get_attribute('data-leg')=='done', ui.inner_text()
         p.wait_for_function('!document.querySelector(".ski [data-go]").disabled')
         note(tag+'award')
+        check_units(v, tag+'award')
         assert stamp(p)==[SEAL] and '滑雪過旗門' in ui.inner_text() and 'm/s' in ui.inner_text()
 
     assert not any('/play/' in f['url'] for f in v.weight('plaza'))

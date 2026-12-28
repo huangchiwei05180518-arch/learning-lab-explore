@@ -58,4 +58,8 @@ export const droneSeal={
   name:'無人機取景',id:'pilot-drone',place:'ecosystem-coast',zone:'海岸航拍',source:'岩岸潮間帶',
   instruction:'到岩岸潮間帶選「無人機取景」。飛到橙色圓標上方，在兩個高度各拍一張，比較視野，再飛回浮臺降落。'
 };
-export const challenges=[...moonSeals,...fireSeals,...civicSeals,...sportSeals,...coastSeals,...pilotSeals,skiSeal,droneSeal];
+export const driveSeal={
+  name:'水箱車出庫',id:'fire-drive',place:'fire-station',zone:'消防駕駛',source:'消防局水箱車駕駛座',
+  instruction:'在消防局第三站選「開水箱車」。讓後輪進綠帶再轉彎，停進街上的綠框，比一比前後輪的路徑。'
+};
+export const challenges=[...moonSeals,...fireSeals,...civicSeals,...sportSeals,...coastSeals,...pilotSeals,skiSeal,droneSeal,driveSeal];

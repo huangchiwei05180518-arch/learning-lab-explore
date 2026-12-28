@@ -93,14 +93,21 @@ export function fireLevelAt(x,z,y){
 }
 export const fireFloorValid=(x,z,y)=>y===0?fireAdvance(x,z,0,x,z)===0:Math.abs((stair(x,z)??(floorAbove(x,z)?level:-1))-y)<.00001;
 
-// Preserve a real vehicle footprint after a future driving controller moves it.
+// Drawing frame shared by the rig, parking rectangles, chalk line and exercise.
+// Each unscaled section is [half width, rear edge, front edge], in +Z.
+export const wheelFrame={rear:1.39,front:1.328,track:.822};
+const mirror=[1.165,2.098-.131,2.098+.131];
+const body=[[1.105,-2.305,2.385],mirror],longBody=[[1.105,-2.445,2.385],mirror];
+export const vehicleSections=u=>u.id==='ladder'?longBody:body;
 const parked=new Map(units.map(u=>[u.id,{x:u.x,z:u.z,yaw:0}]));
 export const poseOf=u=>parked.get(u.id);
 export function vehicleAt(u,x,z,padding=.12,pose=poseOf(u)){
   const dx=x-pose.x,dz=z-pose.z,c=Math.cos(pose.yaw),s=Math.sin(pose.yaw);
   const a=Math.abs(c*dx-s*dz),b=s*dx+c*dz,k=u.scale;
-  return a<1.105*k+padding&&b>-(u.id==='ladder'?2.445:2.305)*k-padding&&b<2.385*k+padding
-    || a<1.165*k+padding&&Math.abs(b-2.098*k)<.131*k+padding;
+  for(const [half,back,front] of vehicleSections(u)){
+    if(a<half*k+padding&&b>back*k-padding&&b<front*k+padding)return true;
+  }
+  return false;
 }
 // The shutter is locked out while any oriented body overlaps its threshold.
 // Sample along the actual door width, including either end of the sill.
@@ -130,7 +137,7 @@ export function fireGround(x,z){
 // The bend starts beyond the jambs, leaving room for the inside rear corner.
 export function pullOut(u,t,direction=1){
   // The reference point follows the rear axle, not the centre of the box.
-  const radius=3.33,axle=1.39*u.scale,start=37.79;
+  const radius=3.33,axle=wheelFrame.rear*u.scale,start=37.79;
   if(t<=0)return {x:u.x,z:u.z+(start+axle-u.z)*(t+1),yaw:0};
   const angle=direction*Math.PI*.5*Math.min(t,1);
   return {x:u.x+direction*(radius*(1-Math.cos(angle))+Math.max(t-1,0)*2.94)+axle*Math.sin(angle),

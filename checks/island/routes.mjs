@@ -117,6 +117,7 @@ for(const walk of [...walks,...local]){
       const here={...current,yaw:stop[3]};
       const atDesk=stop[0]==='進門看接報';
       assert.equal(fixtureAt(here)?.[0]==='studyIntake',atDesk,message);
+      assert.equal(fixtureAt(here)?.[0]==='studyDrive',stop[0]==='到水箱車駕駛座',message);
       if(atDesk||stop[0]==='到水箱車駕駛座'){
         const turn=fixtureAt({...here,yaw:here.yaw+Math.PI});
         assert.equal(turn?.[0]==='studyIntake',!atDesk,message+' reversed');

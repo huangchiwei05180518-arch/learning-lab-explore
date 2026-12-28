@@ -120,7 +120,8 @@ const gear={
   'sport-cycle':'#ride-cycle[data-at-rack]', 'sport-rally':'#play-court[data-at-table]',
   'sport-shot':'#play-hoop[data-at-hoop]', 'sport-fence':'#play-fence[data-at-piste]'
 };
-function challengeDesk(place){
+function challengeDesk({place,id}){
+  if(id==='fire-drive')return [2,'studyDrive'];
   if(place==='fire-station')return [0,'studyIntake'];
   if(place==='police-station')return [5,'studyTraffic'];
   if(place==='spaceport')return [portStops.length-2,'studyFlight'];
@@ -129,7 +130,7 @@ function revisit(goal,options){
   const {state:s,expansion}=options;
   expansion.closeMenu();
   options.fitWalk?.();
-  const equipment=challengeDesk(goal.place)?.[1];
+  const equipment=challengeDesk(goal)?.[1];
   const selector=gear[goal.id]||(equipment&&'#building-use[data-equipment="'+equipment+'"]');
   const control=selector&&document.querySelector(selector);
   if(control&&!control.hidden&&control.getClientRects().length){
@@ -184,7 +185,7 @@ export function followGoal(id,options){
       });
       return;
     }
-    const desk=challengeDesk(task.place);
+    const desk=challengeDesk(task);
     if(!desk)return;
     const [stop,equipment]=desk;
     options.afterLanding(s=>{

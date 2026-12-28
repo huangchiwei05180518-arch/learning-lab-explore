@@ -104,8 +104,8 @@ function open({engine,on,root,q,focus,reduce}){
       const {distance,speed:v}=s.stopped;
       if(pass){
         headline=(stamped?'再次完成':'護照蓋章')+' · '+skiSeal.name;
-        sub=one(v)+' m/s 煞車，滑了 '+one(distance)+' m 才停。';
-        if(previous&&previous.low!==s.low)sub+='上回 '+one(previous.speed)+' m/s 滑了 '+one(previous.distance)+' m。減速相同，越快要越早煞。';
+        sub=one(v)+'\u00a0m/s 煞車，滑了 '+one(distance)+'\u00a0m 才停。';
+        if(previous&&previous.low!==s.low)sub+='上回 '+one(previous.speed)+'\u00a0m/s 滑了 '+one(previous.distance)+'\u00a0m。減速相同，越快要越早煞。';
         else sub+='換姿勢再滑，比一比煞停距離。';
         set(styleKey,s.low?'換回一般姿勢':'壓低身體減風阻');
         button='再滑一次';

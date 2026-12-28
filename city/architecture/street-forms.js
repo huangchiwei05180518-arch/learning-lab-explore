@@ -5,7 +5,7 @@ import {northPassages,streetWings,rearWallRuns,rear,joint,campusPaving} from './
 import {civic,fire,mall,civicLight,fireLight} from './sites.js';
 import {shell} from './shell.js';
 import {drillOutline} from './drill-forms.js';
-import {units,pullOut} from './fire-plan.js';
+import {units,pullOut,wheelFrame} from './fire-plan.js';
 import {servicePost,postX,carHome,verandah,separateRoom} from './civic-plan.js';
 import {mallRooms} from '../mall-layout.js';
 
@@ -345,7 +345,7 @@ function turnLine(s,u){
   const d=u.id==='ladder'?-1:1;
   function point(t){
     const {x,z,yaw}=pullOut(u,t,d);
-    const rear=1.39*u.scale;
+    const rear=wheelFrame.rear*u.scale;
     return [x-rear*Math.sin(yaw),.068,z-rear*Math.cos(yaw)];
   }
   const color=0xffd479;

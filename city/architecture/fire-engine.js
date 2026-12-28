@@ -1,4 +1,4 @@
-import {poseOf,pumpPorts} from './fire-plan.js';
+import {poseOf,pumpPorts,wheelFrame} from './fire-plan.js';
 import {vehicleRig} from './vehicle.js';
 // Fictional island rescue engine, with an open equipment compartment.
 const paint=0xd43830, wine=0x982939, tread=0x222934, alloy=0xb3c5c7,
@@ -66,7 +66,7 @@ function ambulance(s,unit,badge){
     for(const d of [-1,1]){
       box(deep,d*.871,.374,.436,.247,.072,.899);
       box(white,d*.53,.449,2.361,.443,.054,.021);
-      for(const z of [-1.39,1.328]){
+      for(const z of [-wheelFrame.rear,wheelFrame.front]){
         const arc=t=>[d*(z>0?.898:.984),.326+.365*Math.sin(t),z+.365*Math.cos(t)];
         for(let i=0;i<8;i++)tube(mint,arc(i*Math.PI/8),arc((i+1)*Math.PI/8),.032,.032,6);
       }
@@ -127,7 +127,7 @@ function chassis(s,unit){
       box(stripe,a*.949,.716,-.78,.03,.052,2.84);
       soft(0xfbe2ac,a*.711,.828,2.212,.336,.191,.07,.047);
       soft(stripe,a*.711,.646,2.215,.335,.082,.067,.02);
-      for(const z of [-1.39,1.328]){
+      for(const z of [-wheelFrame.rear,wheelFrame.front]){
         // Mudguards follow the upper tyre contour and clear the road.
         for(let i=0;i<7;i++){
           const arc=t=>[a*.946,.326+.362*Math.sin(t),z+.362*Math.cos(t)];
@@ -280,10 +280,10 @@ function wheel(a){
 }
 export function fireEngine(unit){
   const wheels=[];
-  for(const a of [-1,1])for(const z of [-1.39,1.328]){
-    wheels.push({x:.822*a,y:.326,z,radius:.326,steers:z>0,draw:wheel(a)});
+  for(const a of [-1,1])for(const z of [-wheelFrame.rear,wheelFrame.front]){
+    wheels.push({x:wheelFrame.track*a,y:.326,z,radius:.326,steers:z>0,draw:wheel(a)});
   }
-  const rig=vehicleRig(unit.id,unit.scale,poseOf(unit),s=>chassis(s,unit),wheels);
+  const rig=vehicleRig(unit.id,unit.scale,poseOf(unit),s=>chassis(s,unit),wheels,undefined,wheelFrame.front+wheelFrame.rear);
   if(unit.id==='medical')rig.beacon.position.set(0,2.109,1.188);
   // The silhouette study hides vehicle text as well as the bay plates.
   // Keep the labels attached to the moving cab in normal visits.

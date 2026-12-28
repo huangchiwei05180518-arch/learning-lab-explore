@@ -1,7 +1,7 @@
 import {controlLabel} from './guide-notes.js';
 import {inSight,reception,bookDesk,till,cafe,sewingBench} from './fixtures.js';
 import {fire,mall} from './sites.js';
-import {doorAt,rollDoors,units,doorwayOccupied} from './fire-plan.js';
+import {doorAt,rollDoors,units,doorwayOccupied,wheelFrame} from './fire-plan.js';
 // Equipment state lives only in this visit. Nothing here writes to the shared
 // catalogue, experiment sessions, learning progress or the URL.
 import {inLift,inTheatre,inBooth,contains} from './mall-plan.js';
@@ -23,6 +23,9 @@ export function fixtureAt(place){
   if(reception.reach('studyIntake',u,v)&&inSight(visitor,reception.position))
     return ['studyIntake','體驗消防接報'];
   if(contains(u,v,[-25.328,-24.33,32.575,34.74]))return ['water','看供水路線','收起供水路線'];
+  const truck=units.find(t=>t.id==='water'),seat=truck.z+wheelFrame.front*truck.scale;
+  if(u>truck.x&&u<truck.x+2.27&&Math.abs(v-seat)<.95&&inSight(visitor,[truck.x,seat]))
+    return ['studyDrive','開水箱車'];
   const gate=units.find(truck=>Math.abs(truck.x-u)<1.596&&Math.abs(v-37.58)<2.681);
   if(gate&&!doorAt(u,v,.33)){
     const open=rollDoors.get(gate.id)>.5;

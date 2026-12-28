@@ -29,7 +29,7 @@ def check(v):
                 p.locator(USE+'[aria-busy=true]').wait_for(state='detached')
                 used=capture(v,tag+'-used')
                 assert used['control']==key
-                assert used['text']!=state['text'] or key=='studyIntake'
+                assert used['text']!=state['text'] or key in ('studyIntake','studyDrive')
                 if key=='shutter':
                     act(p,'e')
                     p.wait_for_function("t=>document.querySelector('#building-use').innerText===t",arg=state['text'])

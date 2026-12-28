@@ -131,8 +131,8 @@ def check(v):
         next_stop(p,'fire-station',i)
         if i in [1,3,4,5,6]:
             record=sample(v,'stop-'+str(i))
-            if i in [1,4,5]:
-                assert record['control']=={1:'studyIntake',4:'water',5:'shutter'}[i],record
+            if i in [1,3,4,5]:
+                assert record['control']=={1:'studyIntake',3:'studyDrive',4:'water',5:'shutter'}[i],record
         if i in (4,5):
             first=p.locator(USE).inner_text()
             for attempt in range(2):

@@ -11,6 +11,10 @@ from campus import press, save
 
 # These literals are the expected public labels, independent of the index.
 SETS={
+    'drive':('fire-station',[
+        ('fire-drive','水箱車出庫'),
+        ('fire-drive','✓ 消防駕駛 · 水箱車出庫'),
+    ]),
     'drone':('ecosystem-coast',[
         ('pilot-drone','無人機取景'),
         ('pilot-drone','✓ 海岸航拍 · 無人機取景'),
@@ -136,6 +140,13 @@ def run(browser,site,width,out,kind,links):
                 press(p,'#'+link.get_attribute('id'))
                 p.wait_for_url('**/knowledge-city.html?**')
                 row['source']=p.locator('#island-version').get_attribute('href')
+                if kind=='drive':
+                    go=p.locator('#building-use[data-equipment="studyDrive"]')
+                    go.wait_for(timeout=91000)
+                    row['action']=go.inner_text()
+                    assert '開水箱車' in row['action']
+                    assert '車庫' in p.locator('#location').inner_text()
+                    assert not p.evaluate("performance.getEntriesByType('resource').some(x=>x.name.includes('/play/'))")
                 if kind=='drone':
                     go=p.locator('#play-drone')
                     go.wait_for(timeout=91000)
