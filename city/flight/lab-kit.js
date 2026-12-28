@@ -86,7 +86,7 @@ function keyed(el,key){
 
 // read(values) is pure. It returns the current reading, correct choice,
 // plain-language explanation and a compact pair of log entries.
-export function bench(root,{id,name,defaults,question,picks,run,read,change,compare,play,photo,inputsFirst=false}){
+export function bench(root,{id,name,defaults,question,picks,run,read,change,compare,play,photo,inputsFirst=false,firstVariable}){
   const test=session(id,name,defaults),v=test.values;
   const style=node('style',skin),main=node('div'),log=node('div',null,'log');
   const prompt=node('h3',question);
@@ -147,8 +147,20 @@ export function bench(root,{id,name,defaults,question,picks,run,read,change,comp
       selector.append(node('span','調整'),which);
       which.addEventListener('change',showField);
       controls.prepend(selector);
-      details.append(node('summary','看儀表與比較紀錄'),linked,chart,history);
-      scroller.append(prompt,controls,predictions,details,help,extra);
+      scroller.append(prompt,controls,predictions);
+      if(root.closest('.station-card')){
+        // A long explanation shouldn't squeeze two readings into a few lines.
+        const toggle=node('summary'),rows=node('div',null,'readings');
+        toggle.append(node('span','比較'),node('span','返回'));
+        rows.append(node('h3','儀表、紀錄與說明'),linked,chart,history,extra);
+        details.append(toggle,rows);
+        main.append(details);
+      }else{
+        details.append(node('summary','看儀表與比較紀錄'),linked,chart,history);
+        scroller.append(details);
+      }
+      scroller.append(help);
+      if(!extra.parentNode)scroller.append(extra);
     }else scroller.append(prompt,help,predictions,controls,chart,history,extra);
     main.append(scroller,result,verdict,toolbar);
   }else{
@@ -180,7 +192,8 @@ export function bench(root,{id,name,defaults,question,picks,run,read,change,comp
     selector.hidden=options.length<2;
     for(const {key,box,option,output,title} of fields){
       option.disabled=box.hidden;
-      const text=key===which.value?title:title+' · '+output.textContent;
+      const value=output.selectedOptions?.[0]?.text??output.textContent;
+      const text=key===which.value?title:title+' · '+value;
       if(option.text!==text)option.text=text;
       box.toggleAttribute('data-rest',key!==which.value);
     }
@@ -277,11 +290,23 @@ export function bench(root,{id,name,defaults,question,picks,run,read,change,comp
     if(key!=='elapsed'&&'elapsed' in v)v.elapsed=0;
     paint();
   }
+  // A bench may opt to put categorical settings in the same picker as
+  // the sliders. Keep the actual controls mounted and their values intact.
+  function registerField(key,title,box,output){
+    const option=new Option(title,key);
+    which.add(option);
+    fields.push({key,title,box,option,output});
+  }
   function select(key,title,options){
     const label=node('label',title,'choice');
     const el=keyed(node('select'),key);
     for(const [value,text] of options)el.add(new Option(text,String(value)));
     el.addEventListener('change',()=>set(key,+el.value));
+    if(simple&&firstVariable){
+      label.textContent='';
+      el.setAttribute('aria-label',title);
+      registerField(key,title,label,el);
+    }
     label.append(el);controls.append(label);
     reflow.push(()=>{el.value=String(v[key]);});
     return el;
@@ -301,11 +326,7 @@ export function bench(root,{id,name,defaults,question,picks,run,read,change,comp
     slider.addEventListener('input',()=>set(key,+slider.value));
     box.append(label,output,move(-1),slider,move(1));
     controls.append(box);
-    if(simple){
-      const option=new Option(title,key);
-      which.add(option);
-      fields.push({key,title,box,option,output});
-    }
+    if(simple)registerField(key,title,box,output);
     reflow.push(()=>{
       if(+slider.value!==v[key])slider.value=v[key];
       const text=Number(v[key]).toFixed(decimals)+' '+unit;
@@ -319,9 +340,10 @@ export function bench(root,{id,name,defaults,question,picks,run,read,change,comp
     extra.append(d);
     return d;
   }
-  return {range,select,notes,chart,controls,extra,history,main,paint,set,values:v,
+  return {range,select,notes,chart,controls,extra,history,main,paint,set,values:v,help,
     onPaint(fn){reflow.push(fn);},
     start(){
+      if(simple&&firstVariable)which.value=firstVariable;
       const release=showTicket();
       paint();snapshots();
       return ()=>{release?.();stop();};

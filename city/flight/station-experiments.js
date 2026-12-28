@@ -191,7 +191,7 @@ function compareDrops(one,two){
 
 function microgravity(root,onSample){
   const ui=bench(root,{
-    id:'microgravity',name:'太空站 · 微重力實驗艙',
+    id:'microgravity',name:'太空站 · 微重力實驗艙',firstVariable:'gap',
     defaults:{field:0,free:1,gap:.6,mass:1,push:0,elapsed:0},
     question:'哪一顆球會先碰到自己的盒底？',
     picks:['A 先','同時','B 先'],run:'釋放雙球',play:release,
@@ -203,7 +203,9 @@ function microgravity(root,onSample){
   ui.range('push','推 B 球向下的初速',0,1.2,.6,'m/s',1);
   ui.select('mass','B 球質量',[[.25,'250 g'],[1,'1 kg'],[2,'2 kg']]);
   const field=document.createElement('p');
-  field.className='kse-fine';field.style.gridColumn='auto';ui.controls.append(field);
+  field.className='kse-fine';field.style.gridColumn='auto';
+  const guided=ui.main.classList.contains('kse-guided');
+  (guided?ui.chart:ui.controls).append(field);
   ui.range('elapsed','慢動作回放',0,1.2,.01,'s',2);
   const diagram=ui.notes('看兩球位置與計算方法',`
 <svg viewBox="0 0 320 182" role="img" aria-label="各從盒內觀察，虛線為放手高度，黃球為目前位置">
@@ -228,6 +230,7 @@ function microgravity(root,onSample){
     attr(diagram,'free-dot',{cy:y+b.down*145});
     write(diagram,'box-b',ui.values.free?'B 自由落體':'B 固定盒');
     field.textContent='A 球 1 kg。當地重力加速度 '+g.toFixed(2)+' m/s²。';
+    if(guided)ui.help.append(' ',field.textContent);
   });
   return ui.start();
 }

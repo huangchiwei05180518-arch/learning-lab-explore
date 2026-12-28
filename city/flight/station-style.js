@@ -153,6 +153,44 @@ export default `/* Included with the visitor deck, never with the island or laun
 @container deck (max-height:600px) and (max-aspect-ratio:1/1){
   .station-tour[data-position] .station-card{height:68%}
 }
+/* A native disclosure keeps its keyboard focus when the two readings
+   replace the controls. Its summary shares the card header with Close. */
+.station-tour .kse-guided>details{border:0;margin:0;min-height:0}
+.station-tour .kse-guided>details>summary{
+  position:absolute;top:6px;right:102px;z-index:2;display:grid;place-items:center;
+  padding:0 9px;border:1px solid #50718b;border-radius:8px;background:#18344b;color:var(--lamp);font-weight:650
+}
+.station-tour .kse-guided>details>summary::-webkit-details-marker{display:none}
+.station-tour .kse-guided>details[open]~*,
+.station-tour .kse-guided>details[open]>summary span:first-child,
+.station-tour .kse-guided>details:not([open])>summary span:last-child{display:none}
+.station-tour .kse-guided>details[open]{flex:1;overflow:auto;overscroll-behavior:contain}
+.station-tour .kse-readings article strong{display:block;text-wrap:balance;word-break:keep-all}
+@container deck (max-width:730px), (max-height:600px){
+  .station-tour .kse-guided>details>summary{top:3px;right:94px}
+}
+/* The active variable and its live value share a line. On narrow decks
+   the question, prediction and result must fit before the history below. */
+@container deck (max-width:730px) and (max-aspect-ratio:1/1){
+  .station-tour .kse-guided .kse-controls{gap:3px 6px;margin-block:4px}
+  .station-tour .kse-guided .kse-row{margin-block:4px}
+  .station-tour .kse-guided .kse-choice{grid-column:1/-1}
+  .station-tour .kse-guided .kse-controls:has(.kse-control:not([data-rest])){
+    grid-template-columns:44px minmax(0,1fr) auto 44px;
+  }
+  .station-tour .kse-guided .kse-controls:has(.kse-control:not([data-rest])) .kse-switch{grid-column:1/3}
+  .station-tour .kse-guided .kse-control{display:contents}
+  .station-tour .kse-guided .kse-control output{grid-column:3/-1;align-self:center}
+  .station-tour .kse-guided .kse-control input{grid-column:2/4}
+  .station-tour .kse-guided .kse-control label{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+}
+@container deck (max-height:600px) and (max-aspect-ratio:1/1){
+  :root[data-island-simple] .station-tour[data-position] .station-card{height:71%}
+  .station-tour[data-position] .station-card-head{padding-block:2px}
+  .station-tour[data-position] .ki-station-exp{padding-block:2px 6px}
+  .station-tour .kse-guided h3{font-size:14px;line-height:1.35}
+  .station-tour .kse-guided :is(.kse-result,.kse-verdict){padding-block:3px;margin-top:3px}
+}
 @container deck (max-height:385px){
   .station-tour[data-position] .station-card{width:min(375px,54%)}
   .station-tour[data-position] .ki-station-exp{font-size:12px;padding:2px 6px}
@@ -246,6 +284,14 @@ export default `/* Included with the visitor deck, never with the island or laun
   .deck-brief[data-point=air] .db-log,.deck-brief[data-point=observation] .db-log{
     max-height:clamp(62px,100dvh - 244px,142px)
   }
+}
+/* Two readings can add three lines. Keep the memo and the boarding
+   action side by side instead of pushing the last button below the dialog. */
+@media (max-width:365px) and (min-height:451px){
+  .deck-brief .db-info{display:grid;grid-template-columns:minmax(0,1fr) auto}
+  .deck-brief :is(.db-where,.db-rule,.db-log){grid-column:1/-1}
+  .deck-brief input::placeholder{font-size:13px}
+  .deck-brief .db-go{padding-inline:10px}
 }
 @media(max-width:519px) and (max-height:450px){
   .deck-brief .db-body{grid-template-columns:1fr}
