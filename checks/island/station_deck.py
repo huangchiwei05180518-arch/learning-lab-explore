@@ -7,10 +7,11 @@ import argparse
 from contextlib import nullcontext
 from pathlib import Path
 import shutil
+import subprocess
 
 import flight
 import lunar
-from browser import new_page, server, sync_playwright, settle
+from browser import ROOT as ROOT_DIR, new_page, server, sync_playwright, settle
 from campus import press, save
 from crossings import INSTRUMENT
 
@@ -107,6 +108,21 @@ def move(p,key,target,touch):
     settle(p)
     assert not p.locator('.station-movement [data-held]').count()
     assert not p.locator(EXPERIMENT).count(), 'Movement ended on a newly revealed interaction'
+
+
+def approach_air(p, touch):
+    """Line up with the air rack from either side, leaving room to release a key."""
+    script = """
+      import {deckPlan} from './city/flight/deck-route.js';
+      console.log(deckPlan.air[2]);
+    """
+    target = float(subprocess.check_output(['node', '--input-type=module', '-e', script], cwd=ROOT_DIR))
+    z = float(pose(p)['position'].split(',')[1])
+    if abs(z-target) > .1:
+        move(p, 's' if z < target else 'w', target, touch)
+    here = pose(p)
+    assert here['station'] == 'air', here
+    return here
 
 
 def inspect(p, which, snap):

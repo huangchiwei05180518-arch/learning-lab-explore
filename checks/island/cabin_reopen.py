@@ -152,7 +152,7 @@ def check(v):
     def move(key, target):
         deck.move(p, key, target, v.touch)
 
-    move("w", 0.24)
+    deck.approach_air(p, v.touch)
     air = enter("air")
     v.weight("bench")
     read("start", "people", "4", False)
@@ -189,7 +189,7 @@ def check(v):
     press(p, ".kse-guided>details>summary")
     close(micro)
     move("a", 0.17)
-    move("s", 0.58)
+    deck.approach_air(p, v.touch)
     back = enter("air")
     returned = read("air-return", "capacity", "4")
     assert returned["history"] == first["history"]
