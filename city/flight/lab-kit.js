@@ -40,6 +40,7 @@ const skin=`
 .ki-station-exp input[type=range]{min-width:0;width:100%;accent-color:var(--lamp);margin:0;touch-action:pan-y}
 .ki-station-exp output{color:var(--lamp);font-weight:700;white-space:nowrap;justify-self:end;font-variant-numeric:tabular-nums}
 .ki-station-exp .kse-result{font-variant-numeric:tabular-nums;padding:8px 10px;border-radius:8px;color:#d5fff8;background:#15394b}
+.ki-station-exp .kse-unit{white-space:nowrap}
 .ki-station-exp .kse-verdict{border-left:3px solid #ffce7b;padding-left:8px;margin:.6em 0}
 .ki-station-exp .kse-verdict[data-correct=true]{border-color:var(--lamp)}
 .ki-station-exp .kse-history{display:grid;gap:5px;margin-block:10px}
@@ -67,6 +68,8 @@ const skin=`
 .kse-work .kse-control{margin:0}
 @media(hover:hover){.ki-station-exp button:hover{border-color:#fff;box-shadow:inset 0 0 0 1px #fff}}
 `;
+// UI state belongs to one instrument for this visit only, outside the log.
+const activeField=new WeakMap();
 let uid=0;
 function node(tag,copy,cls){
   const el=document.createElement(tag);
@@ -98,12 +101,23 @@ export function bench(root,{id,name,defaults,question,picks,run,read,change,comp
   const chart=node('div'),extra=node('div'),history=node('div',null,'history');
   // Keep the action, reading and explanation outside the independently
   // scrollable settings. Articles and the Moon manual keep their own flow.
-  const docked=!!root.closest('.station-card,.port-bench');
+  const cabin=!!root.closest('.station-card');
+  const docked=cabin||!!root.closest('.port-bench');
   const simple=docked&&document.documentElement.hasAttribute('data-island-simple');
   const fields=[],which=keyed(node('select'),'variable');
   const selector=node('label',null,'switch');
   const details=node('details'),linked=keyed(node('p',null,'fine'),'linked');
   const scroller=docked?node('div',null,'scroll'):root.closest('.mission-drawer')||root;
+  // Keep each measurement on one line without changing the text copied
+  // into the mission log or what assistive technology reads.
+  function writeReading(el,copy){
+    if(el.textContent===copy)return el;
+    if(cabin){
+      const parts=copy.split(/((?:[AB] )?-?\d[\d,]*(?:\.\d+)? (?:m\/s²?|km|m|min|s|kg|g|kPa|N|kW)(?![A-Za-z]))/);
+      el.replaceChildren(...parts.map((s,i)=>i%2?node('span',s,'unit'):s));
+    }else el.textContent=copy;
+    return el;
+  }
   function reveal(el){
     if(root.closest('details[data-compare]'))el.scrollIntoView({block:'nearest',behavior:'instant'});
     else scroller.scrollTop=0;
@@ -145,10 +159,13 @@ export function bench(root,{id,name,defaults,question,picks,run,read,change,comp
     if(simple){
       main.classList.add('kse-guided');
       selector.append(node('span','調整'),which);
-      which.addEventListener('change',showField);
+      which.addEventListener('change',()=>{
+        showField();
+        if(cabin)activeField.set(test,which.value);
+      });
       controls.prepend(selector);
       scroller.append(prompt,controls,predictions);
-      if(root.closest('.station-card')){
+      if(cabin){
         // A long explanation shouldn't squeeze two readings into a few lines.
         const toggle=node('summary'),rows=node('div',null,'readings');
         toggle.append(node('span','比較'),node('span','返回'));
@@ -209,16 +226,16 @@ export function bench(root,{id,name,defaults,question,picks,run,read,change,comp
     // alongside comparison history, not twice in the primary readout.
     if(simple){
       const [reading,...lines]=sample.result.split('\n');
-      result.textContent=test.verdict?reading:'';
-      linked.textContent=test.verdict?lines.join('\n'):'';
+      writeReading(result,test.verdict?reading:'');
+      writeReading(linked,test.verdict?lines.join('\n'):'');
       linked.hidden=!linked.textContent;
-    }else result.textContent=sample.result;
+    }else writeReading(result,sample.result);
     help.textContent=sample.help||'';help.hidden=!sample.help;
     for(const fn of reflow)fn(sample);
     verdict.hidden=!test.verdict;
     if(test.verdict){
       verdict.dataset.correct=String(test.verdict.correct);
-      verdict.textContent=test.verdict.copy;
+      writeReading(verdict,test.verdict.copy);
     }
     if(simple){
       showField();
@@ -238,14 +255,14 @@ export function bench(root,{id,name,defaults,question,picks,run,read,change,comp
     history.append(node('h3',runs.length===1?'已記下第一組，換一個條件再試':'比較兩組結果'));
     for(const [i,row] of runs.entries()){
       const article=node('article');
-      article.append(node('strong',(i+1)+' · '+row.setup));
+      article.append(writeReading(node('strong'),(i+1)+' · '+row.setup));
       const src=photo?.get(row.setup);
       if(src){
         const image=node('img');
         Object.assign(image,{width:240,height:135,alt:row.setup+' 的觀景艙模擬照片',src});
         article.append(image);
       }
-      article.append(node('div',row.summary));
+      article.append(writeReading(node('div'),row.summary));
       history.append(article);
     }
     if(runs.length===2&&compare)history.append(node('p',compare(...runs)));
@@ -343,7 +360,10 @@ export function bench(root,{id,name,defaults,question,picks,run,read,change,comp
   return {range,select,notes,chart,controls,extra,history,main,paint,set,values:v,help,
     onPaint(fn){reflow.push(fn);},
     start(){
-      if(simple&&firstVariable)which.value=firstVariable;
+      if(simple){
+        const field=activeField.get(test)??firstVariable;
+        if(field)which.value=field;
+      }
       const release=showTicket();
       paint();snapshots();
       return ()=>{release?.();stop();};
