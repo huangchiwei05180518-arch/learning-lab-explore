@@ -7,5 +7,5 @@ export function museumShadowStage(x,z){
   return '';
 }
 export const museumShadowNote=stage=>stage==='porch'
-  ? '門廊：在這裡試皮影。想看《迴帶》，再往展廳深處走。'
-  :stage==='entry'?'從博物館正門進去後，沿門內右側可試皮影；往展廳深處看《迴帶》。':'';
+  ? '按「試皮影」，移動影偶看影子怎麼變。'
+  :stage==='entry'?'進門右側的門廊可試皮影，往前走能近看《迴帶》。':'';

@@ -37,6 +37,18 @@
 .kc-shadow td,.kc-shadow th,.kc-shadow-still td,.kc-shadow-still th{text-align:start;padding:2px 4px;border-bottom:1px solid currentColor}
 .kc-shadow-still{margin-top:12px;border-top:1px solid #85978a;padding-top:6px}
 .kc-shadow-still h3{font-size:1rem}
+/* Give the reading and its feedback room without moving the slider. */
+#exhibit.city-shadow-dialog :is(.dialog-head button,.kc-shadow summary){min-height:44px}
+#city-shadow-feedback:not([hidden])+.kc-shadow-hint{display:none}
+#city-shadow-interactive p{text-wrap:balance}
+@media(max-width:610px){#city-shadow-interactive p{min-height:2lh}}
+@media(max-width:365px){#city-shadow-interactive p{min-height:3lh}}
+@media (max-width:480px) and (orientation:portrait){
+  #exhibit.city-shadow-dialog{width:calc(100% - 26px);max-height:94svh}
+  .city-shadow-dialog .kc-shadow{line-height:1.45}
+  .city-shadow-dialog .kc-shadow svg .figure-label{font-size:17px}
+  #exhibit.city-shadow-dialog .kc-shadow svg{max-height:30svh}
+}
 @media(orientation:landscape) and (max-height:440px){
   #exhibit.city-shadow-dialog{max-height:94dvh}
   .city-shadow-dialog .kc-shadow{display:grid;grid-template-columns:minmax(0,1.32fr) minmax(0,1fr);gap:3px 8px;align-items:start}

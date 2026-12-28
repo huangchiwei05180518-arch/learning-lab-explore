@@ -146,7 +146,17 @@ def visit(browser,url,args,width):
         hide()
         view(p)
         p.locator('#near-action').wait_for()
-        p.locator('.lesson-trail[data-goal=museum]:visible').wait_for()
+        # In beginner mode keep a single main action visible at the sculpture.
+        # The full trail is required once the goal changes, both in the
+        # dialog and back in the gallery.
+        current=p.locator('#viewer .lesson-trail[data-goal=museum]')
+        current.wait_for(state='attached')
+        if p.locator('html[data-island-simple]').count():
+            p.locator('#viewer.gallery-focus').wait_for()
+            assert current.is_hidden()
+            assert p.locator('#near-action').is_visible() and '近看《迴帶》' in p.locator('#near-action').inner_text()
+        else:
+            current.wait_for(state='visible')
         assert '行程 0 / 2' in snap('museum')['entry']
         measure('museum')
         press(p,'#near-action')

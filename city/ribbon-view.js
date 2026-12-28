@@ -18,8 +18,8 @@ export function ribbonStage(){
 
 const reports=[
   {button:'沿邊走一圈',status:'先從圓環標出的起點出發。'},
-  {button:'再沿邊走一圈',status:'已繞環身一圈：沿同一條邊到了起點的相對側，還沒回到起點。'},
-  {button:'再追一次',status:'已繞環身兩圈：回到起點。這條邊沒有中斷，整件作品只有一條邊。'}
+  {button:'再沿邊走一圈',status:'走完一圈，青點停在起點的相對側。還要再走多遠？'},
+  {button:'再追一次',status:'第二圈回到起點。看似分開的兩側，其實是一條連續的邊。'}
 ];
 
 export function createRibbonPlayback({draw,report,frame,cancel,reduced,duration=2600}){

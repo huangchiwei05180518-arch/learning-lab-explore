@@ -8,7 +8,7 @@
   <meta name="description" content="從中央廣場走進實驗樓、美術館、博物館、教學醫院和臺灣生態步道，也能從觀月台飛往太陽系。">
   <link rel="stylesheet" href="quantum.css">
   <link rel="stylesheet" href="article-card-return.css">
-  <link rel="stylesheet" href="city/city.min.css?v=island-entry-1">
+  <link rel="stylesheet" href="city/city.min.css?v=island-porch-1">
   <link rel="stylesheet" href="city/overlay.css?v=city-wafer-overlay-1">
   <link rel="stylesheet" href="city/wafer-line.css?v=city-wafer-line-1-probe-compact-1">
   <link rel="stylesheet" href="city/wafer-line-expose.css?v=wafer-prediction-2">
@@ -181,7 +181,7 @@
       "./city/architecture/shuttle-crowns.js":"./city/architecture/shuttle-crowns.js?v=island-street-pillars-1",
       "./city/architecture/precinct-sign.js":"./city/architecture/precinct-sign.js?v=island-street-pillars-1",
       "./city/architecture/metro-entry.js":"./city/architecture/metro-entry.js?v=island-rail-wheels-1",
-      "./city/architecture/museum-layout.js":"./city/architecture/museum-layout.js?v=line2-exhibits-1",
+      "./city/architecture/museum-layout.js":"./city/architecture/museum-layout.min.js?v=island-porch-1",
       "./city/architecture/museum-interior.js":"./city/architecture/museum-interior.js?v=line2-exhibits-1",
       "./city/architecture/museum-objects.js":"./city/architecture/museum-objects.js?v=island-museum-2",
       "./city/qiaotou/press-rig.mjs":"./city/qiaotou/press-rig.mjs?v=island-museum-1",
@@ -218,6 +218,7 @@
       "./city/district-world.js?v=island-streets-1":"./city/district-world.min.js?v=line2-walk-1",
       "./city/districts.js?v=island-streets-1":"./city/districts.js?v=island-wing-1",
       "./city/expansion.js?v=island-streets-1":"./city/expansion.min.js?v=island-entry-1",
+      "./city/museum-shadow.js?v=city-museum-shadow-1":"./city/museum-shadow.js?v=island-porch-1",
       "./city/shadow/mount.mjs?v=city-museum-shadow-1":"./city/shadow/mount.mjs?v=d3-shadow-1",
       "./city/passport.js":"./city/passport.js?v=island-twinkle-1",
       "./city/errands.js":"./city/errands.js?v=errands-1",
@@ -225,7 +226,7 @@
       "./city/flight/deck-route.js":"./city/flight/deck-route.js?v=island-deck-brief-1",
       "./city/learning-record.js":"./city/learning-record.js?v=stamps-1",
       "./city/island-trail.js":"./city/island-trail.js?v=line2-exhibits-2",
-      "./city/ribbon-view.js?v=ribbon-edge-1":"./city/ribbon-view.js?v=island-revisit-1",
+      "./city/ribbon-view.js?v=ribbon-edge-1":"./city/ribbon-view.js?v=island-porch-1",
       "./city/path-hud.js":"./city/path-hud.js?v=island-revisit-6",
       "./city/first-route.js?v=island-streets-1":"./city/first-route.min.js?v=island-entry-1",
       "./city/forecourt-rest.js?v=city-forecourt-rest-1":"./city/forecourt-rest.js?v=island-station-1",
@@ -264,9 +265,9 @@
   <script src="content-route-data.js" defer></script><script src="article-card-return.js" defer></script>
   <script src="experiment-search-return.js?v=island-station-1" defer></script>
   <link rel="stylesheet" href="city/first-route.css">
-  <script type="module" src="city/city.js?v=island-twinkle-1"></script>
+  <script type="module" src="city/city.js?v=island-porch-1"></script>
   <link rel="stylesheet" href="city/power/embed/city-station.css?v=city-power-compact-1">
-  <link rel="stylesheet" href="city/shadow/embed.css?v=city-museum-shadow-1-short-1">
+  <link rel="stylesheet" href="city/shadow/embed.css?v=island-porch-1">
   <link rel="stylesheet" href="city/island-handoff.css">
 <link rel="stylesheet" href="/learning-lab-explore/experiment-embed.css?v=island-station-1"><script src="/learning-lab-explore/experiment-embed.js?v=1" defer></script></head>
 <body class="city-page">
@@ -524,24 +525,24 @@
           <img src="city/lab-card.webp" alt="" width="432" height="270" decoding="async"><div><span>廣場左前方 · 量子實驗室</span><h3>物理實驗樓 <b aria-hidden="true">→</b></h3><p>逐顆發射電子，比較單縫、雙縫、雙縫加標記的落點。</p></div>
         </a>
         <a class="hall-card museum" href="#ribbon-guide" data-go="museum">
-          <img src="city/museum-card.webp" alt="" width="432" height="270" decoding="async"><div><span>廣場右前方 · 雕塑展廳</span><h3>博物館 <b aria-hidden="true">→</b></h3><p>按「近看《迴帶》」，沿著亮邊回到起點。</p></div>
+          <img src="city/museum-card.webp" alt="" width="432" height="270" decoding="async"><div><span>廣場右前方 · 一樓雕塑區</span><h3>博物館 <b aria-hidden="true">→</b></h3><p>進館近看《迴帶》，沿著亮邊回到起點。</p></div>
         </a>
         <a class="hall-card sports" href="#city-scene" data-go="sports">
           <img src="city/gym.svg" alt="" width="800" height="500"><div><span>廣場西側 · 運動體驗</span><h3>體育館 <b aria-hidden="true">→</b></h3><p>進門左轉到健身房，比較喝水前後的體脂估值。</p></div>
         </a>
       </div>
     </section>
-    <details id="ribbon-guide" class="static-guide"><summary>留在這裡看《迴帶》圖文</summary>
-      <figure><img loading="lazy" decoding="async" src="city/ribbon.webp" srcset="city/ribbon-preview.webp 640w" alt="銅色帶狀雕塑扭轉半圈後接回自身。" width="760" height="570"><figcaption>《迴帶》，本站為園區設計的數位雕塑習作。</figcaption></figure>
-      <p>沿著帶子的邊緣走一圈。原本看起來在外側的邊緣會轉到內側，再沿下去才回到起點。雕塑以扭轉半圈再接合的莫比烏斯帶構成，整條帶子只有一條連續的邊界。</p>
+    <details id="ribbon-guide" class="static-guide"><summary>原地看圖文 · 《迴帶》和皮影</summary>
+      <figure><img loading="lazy" decoding="async" src="city/ribbon.webp" srcset="city/ribbon-preview.webp 640w" alt="銅色帶狀雕塑扭轉半圈後接回自身。" width="760" height="570"><figcaption>博物館一樓雕塑區 · 《迴帶》，本站設計的數位雕塑習作。</figcaption></figure>
+      <p>把帶子的一端扭轉半圈，再把兩端接起來，就成了莫比烏斯帶。沿邊走一圈會到另一側，第二圈才回到起點。看似分開的兩側，其實是同一條連續的邊。</p>
 
       <section id="city-shadow-museum-still" class="kc-shadow-still" aria-label="門廊小試驗圖文">
-        <h3>門廊小試驗（圖文）</h3>
-        <p>點光源和幕固定相距 6 格，薄影偶高 1 格。這裡只看示意讀值，不提供步行或操作。</p>
+        <h3>博物館右側門廊 · 皮影小試驗</h3>
+        <p>演皮影戲時，薄薄的影偶擋住燈光，影子落在幕布上。用影偶的高度當 1&nbsp;格，燈到幕布有 6&nbsp;格。先猜猜，影偶靠近燈，影子會變大還是變小？</p>
         <table><caption>影偶距離與幕上影高</caption>
           <thead><tr><th scope="col">離燈</th><th scope="col">影高</th></tr></thead>
           <tbody><tr><td>2 格</td><td>3 格</td></tr><tr><td>3 格</td><td>2 格</td></tr><tr><td>4 格</td><td>1.5 格</td></tr></tbody></table>
-        <p>同一個偶越靠近點光源，固定幕上的影子越大；格數不是實際劇場尺寸。</p>
+        <p>同一個影偶越靠近點光源，固定幕布上的影子越大。格數只用來比較大小，和真實戲臺的尺寸無關。</p>
       </section>
     </details>
     <noscript><p>雙縫實驗的原理也可閱讀〈<a href="quantum-double-slit.html">電子一顆顆抵達，為什麼最後有條紋？</a>〉。</p></noscript>
@@ -560,9 +561,9 @@
 
 <template id="city-shadow-template">
 <section class="kc-shadow instrument" aria-label="皮影裝置與讀值">
-<p class="kc-shadow-prompt">把同一個薄影偶往燈移，幕上影子會變大還是變小？</p>
+<p class="kc-shadow-prompt">先猜猜，影偶靠近燈或靠近幕布，哪一邊的影子比較大？</p>
 
- <div class="scale-line"><span>側視圖</span><span>燈幕距離 <b>6 格</b> ・ 偶高 <b>1 格</b></span></div>
+ <div class="scale-line"><span>側面看</span><span>影偶高 <b>1 格</b> · 燈到幕布 <b>6 格</b></span></div>
  <svg viewBox="0 0 360 220" role="img" aria-labelledby="city-shadow-apparatus-title" aria-describedby="city-shadow-apparatus-desc">
   <title id="city-shadow-apparatus-title">皮影側視：點光源、影偶、固定幕</title>
   <desc id="city-shadow-apparatus-desc">從側面看：燈與幕相距 6 格，影偶高 1 格，現在離燈 3 格，幕上影子高 2 格。兩條直線從點光源通過影偶上下緣到固定幕上。</desc>
@@ -580,28 +581,29 @@
   <line id="city-shadow-shadow" class="shadow" x1="320" y1="56" x2="320" y2="152"/>
   <path id="city-shadow-measure-bar" class="bracket" d="M330 56h7m-3.5 0v96m-3.5 0h7"/>
   <text class="figure-label light-label" x="32" y="23">點光源</text>
-  <text id="city-shadow-puppet-label" class="figure-label puppet-label" x="176" y="207">影偶</text>
-  <text class="figure-label" x="318" y="23">固定幕</text>
+  <text id="city-shadow-puppet-label" class="figure-label puppet-label" x="176" y="207">擋光的影偶</text>
+  <text class="figure-label" x="318" y="23">固定幕布</text>
   <text class="figure-label shadow-label" x="319" y="207">幕上影子</text>
  </svg>
 
  <div id="city-shadow-interactive" hidden>
   <div class="slider-zone">
-   <div class="slider-header"><label for="city-shadow-distance">影偶離燈的距離</label><span id="city-shadow-current-distance" aria-hidden="true">3 格</span></div>
+   <div class="slider-header"><label for="city-shadow-distance">移動影偶 · 離燈距離</label><span id="city-shadow-current-distance" aria-hidden="true">3 格</span></div>
    <input id="city-shadow-distance" name="distance" type="range" min="2" max="4" value="3" step="1" aria-valuetext="3 格">
-   <div class="tick-labels" aria-hidden="true"><span>2 格</span><span>3 格</span><span>4 格</span></div>
+   <div class="tick-labels" aria-hidden="true"><span>2 格 · 靠燈</span><span>3 格</span><span>4 格 · 靠幕</span></div>
   </div>
-  <output for="city-shadow-distance" id="city-shadow-live-result" aria-live="polite" aria-atomic="true"><span>幕上影高 <strong id="city-shadow-measurement">2 格</strong></span><span>是偶高的 <strong id="city-shadow-magnification">2 倍</strong></span></output>
+  <output for="city-shadow-distance" id="city-shadow-live-result" aria-live="polite" aria-atomic="true"><span>影子高 <strong id="city-shadow-measurement">2 格</strong></span><span>是影偶的 <strong id="city-shadow-magnification">2 倍</strong></span></output>
+  <p class="kc-shadow-hint kc-shadow-explain">影偶擋住燈光，影子就落在幕布上。把滑桿移一格，看看影子有多高。</p>
  </div>
  <div id="city-shadow-static">
-  <p>上圖固定在 3 格；也可直接比較這三組讀值。</p>
+  <p>圖表版 · 影偶離燈 3 格。另兩種距離見下表。</p>
   <table><caption>影偶離燈的距離與幕上影高</caption>
    <thead><tr><th scope="col">離燈</th><th scope="col">影高</th></tr></thead>
    <tbody><tr><td>2 格</td><td>3 格</td></tr><tr><td>3 格</td><td>2 格</td></tr><tr><td>4 格</td><td>1.5 格</td></tr></tbody>
   </table>
  </div>
 
-<details><summary>看原理解說</summary><p class="kc-shadow-explain">影偶越靠近點光源，兩條邊界光線張得越開，固定幕上的影子就越大。側面以線段表示薄影偶；格數不是實際劇場尺寸。</p></details>
+<details><summary>看原理解說</summary><p class="kc-shadow-explain">中間的短線代表擋光的薄影偶。影偶越靠近點光源，從燈經過它兩端的光線就張得越開，固定幕布上的影子也越大。用影偶的高度當 1 格，方便比較大小。</p></details>
 </section>
 </template>
 <template id="city-power-template">

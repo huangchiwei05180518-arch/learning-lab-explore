@@ -45,7 +45,7 @@
 .pad button:first-child{grid-column:2}.pad button:nth-child(2){grid-column:1}
 .scene-tools{background:#e9ece1;border-top:1px solid #bbc8b9;min-height:40px;padding:5px 17px;display:flex;align-items:center;justify-content:space-between;gap:10px;color:#455b50;font-size:.85rem}
 .dialog-head button,.retry{background:transparent;color:inherit;border:1px solid #a9b8aa;border-radius:6px;padding:5px 12px;font-weight:650}
-.hall-directory{padding:clamp(22px,3vw,40px) 0 36px}
+.hall-directory{padding:clamp(22px,3vw,40px) 0 16px}
 .hall-directory h2{font-size:clamp(1.35rem,2vw,1.8rem);letter-spacing:-.04em;margin:0 0 14px}
 .hall-cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
 @media(min-width:991px){.hall-cards{grid-template-columns:repeat(3,minmax(0,1fr))}}
@@ -56,7 +56,15 @@
 .hall-card div{padding-block:10px}
 .hall-card b{color:#41685e}
 .static-guide img,.museum-view img{width:100%;height:auto;border-radius:8px;display:block}.static-guide{max-width:55ch;margin-bottom:40px}
-.static-guide summary{cursor:pointer}.static-guide figcaption,.museum-view figcaption{font-size:.84rem;margin:.5rem 0;color:var(--mute)}
+.static-guide summary{cursor:pointer;font-weight:680;padding:9px 0;color:#26534b;min-height:44px}
+.static-guide[open] summary{margin-bottom:9px}
+.static-guide[open]{padding-bottom:16px;border-bottom:1px solid var(--line)}
+@media(min-width:900px){
+  .static-guide[open]{max-width:68rem}
+  .static-guide[open]::details-content{display:grid;grid-template-columns:44% 1fr;align-content:start;grid-template-rows:auto 1fr;column-gap:3vw}
+  .static-guide figure{grid-row:span 2}
+}
+.static-guide figcaption,.museum-view figcaption{font-size:.84rem;margin:.5rem 0;color:var(--mute)}
 body:has(#exhibit[open]){overflow:hidden}
 #exhibit{width:min(720px,calc(100% - 30px));max-height:87svh;padding:0;color:var(--ink);border:1px solid var(--line);border-radius:12px;background:var(--paper);overflow:auto;overscroll-behavior:contain}
 #exhibit::backdrop{background:#12251ed1}
@@ -83,6 +91,15 @@ body:has(#exhibit[open]){overflow:hidden}
 .ribbon-trace-action{border:1px solid #24483d;background:#24483d;color:white;border-radius:6px;min-height:44px;padding:6px 14px;font-weight:700}
 .ribbon-trace-action[aria-disabled=true]{opacity:.7;cursor:default}
 .ribbon-trace-status{min-height:2.65em}
+/* Keep both laps readable above the next-stop strip on short screens. */
+#exhibit:has(.ribbon-stage) .dialog-head button{min-height:44px}
+@media (max-height:700px){
+  #exhibit:has(.ribbon-stage){max-height:94svh}
+  #exhibit-body:has(.ribbon-stage){padding-block:8px}
+  #exhibit-body:has(.ribbon-stage)>p{margin:4px 0 6px;line-height:1.45}
+  #exhibit-body .museum-view figcaption{margin:5px 0;line-height:1.4;min-height:0}
+  #exhibit-body .ribbon-stage{width:min(100%,46svh)}
+}
 .dialog-body .concept{margin-top:16px;border-top:1px solid var(--line)}
 @media(max-width:700px){.mast-inner,.city-shell{width:calc(100% - 26px)}.mast-inner{min-height:52px}.mast nav{gap:1rem}.city-title{align-items:start;flex-direction:column;gap:4px}.city-title .eyebrow{font-size:.62rem}.city-title>p{margin:0}.viewer{height:clamp(235px,58vw,385px)}.viewer.walking{height:clamp(305px,55svh,440px)}.viewer img{object-fit:cover}.location{top:9px;left:9px}.hall-cards{grid-template-columns:1fr;gap:9px}.hall-card img{min-height:94px}.hall-card{grid-template-columns:28% 1fr}.hall-card p{font-size:.82rem}.pin{font-size:.76rem;padding:5px 8px;gap:4px;min-height:40px}.scene-tools{padding:5px 9px}.viewer-bottom{bottom:9px;left:9px;right:9px}.pad{grid-template-columns:repeat(3,40px)}}
 @media(max-width:360px){.mast nav{gap:8px}.hall-card{grid-template-columns:27% 1fr;gap:8px;padding-right:7px}.scene-tools{font-size:.76rem}}

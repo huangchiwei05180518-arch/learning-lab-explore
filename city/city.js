@@ -106,6 +106,7 @@ try{
     const link=$('lab-article-return');link.href=source.href;link.hidden=false;
   }
 }catch{}
+const porchLabel=rooms.museum.name+'・右側門廊';
 const museumEntry=initialExhibit==='museum-ribbon'||initialExhibit==='museum-shadow';
 const initialMetro=initialExhibit==='metro-centre';
 const teachingEntry=['island-station','fire-station'].includes(initialExhibit);
@@ -764,6 +765,7 @@ function showState(next){
     '選「步行到學校」走地面步道。':'';
   const inGallery=touring&&!inLab&&!focused&&!cameraMode&&!expansion.active&&!next.roomUnavailable;
   const museum=inGallery&&next.inRoom==='museum',art=inGallery&&!museum;
+  const atPorch=museum&&next.museumShadow==='porch';
   // Mount both lines with the doorway so an uncached room doesn't shift the directory.
   const entrance=!inGallery?'':next.arriving?'正在準備'+(next.roomArea||'雕塑展廳')+'。'
     :art?(next.near?'順著銅線找舞台兩側的拱門。':'跟著地面銅線繞回舞台。')
@@ -782,7 +784,7 @@ function showState(next){
   // A walk in progress owns the strip even when it passes another route.
   const entryPrompt=display.simple&&guided&&!waiting&&!next.roomUnavailable&&!next.guiding&&!learned&&
     !next.inspection&&!next.near&&(
-      (museum&&next.insideFront&&!measured(actions.museum)&&'往前走近《迴帶》，就能觀察它的邊。')||
+      (atPorch&&wayNote)||(museum&&next.insideFront&&!measured(actions.museum)&&'往前走近《迴帶》，就能觀察它的邊。')||
       (next.skate&&'選滑板過門或跑酷落點。')||entryPrompts[next.entrance]||
     (next.sports==='入口外'&&!wayNote?'從正門進去，到服務臺取號。':''));
   viewer.classList.toggle('entry-prompt',!!entryPrompt);
@@ -798,7 +800,7 @@ function showState(next){
   const completedRoom=next.door||next.inRoom;
   const leaving=actions[completedRoom]&&measured(actions[completedRoom]);
   const remaining=leaving&&routeStops().find(([id])=>!measured(actions[id]));
-  const suggestion=!cue||path||cameraMode||expansion.active||next.inspection||next.flying||next.labWall&&next.labFeedback?''
+  const suggestion=!cue||atPorch||path||cameraMode||expansion.active||next.inspection||next.flying||next.labWall&&next.labFeedback?''
     :inLab&&next.roomUnavailable?'可以重新載入，或用圖文備援。'
     :inLab&&!next.arriving?(next.near?'操作雙縫，或到左邊換狹縫板。':!$('building-use').hidden?'按「'+$('building-use').textContent+'」。':'按「出館」回到門口。')
     :art?(next.near?'按「試皮影」調整影偶距離。':next.arriving?'':!$('building-use').hidden?'按「'+$('building-use').textContent+'」。':'按「出館」回到門口。')
@@ -852,7 +854,7 @@ function showState(next){
   const civicInside=civicRoomById.get(next.civicRoom);
   const bay=next.fireZone==='車庫';
   const clinicArea=next.district==='hospital'?next.indoorArea:'';
-  const locationName=overview?'中央廣場':next.changing?next.changing:next.door?rooms[next.door].name+'・門口外':next.cycle==='rack'?'客運棧橋・自行車架':next.skate?'體育館・滑板練習道':next.sports?'體育館・'+next.sports:room?room.name+'・'+(next.roomArea||room.room):next.stationIndoor?'知識島嶼站・候車大廳':clinicArea?'教學醫院・'+clinicArea:campRoomCopy[next.campIndoor]?campRoomCopy[next.campIndoor].label:civicInside?(expansion.place?.name||'市政街')+'・'+(next.fireZone||next.civicZone||civicInside.name):next.liftStop?'商場・電梯':next.indoors==='mall-passage'?'商場共用走廊':next.indoors==='cinema-booth'?'電影院・放映室':next.indoors==='mall-balcony'?'商場・二樓迴廊':next.indoors==='cinema-upper'?'二樓電影院':next.indoors==='cinema-stairs'?'商場樓梯':next.mode==='still'&&next.district==='cinema'?'電影院・2樓':next.power==='observation'?'電力教學站・觀察區':next.power==='hall'?'電力教學站・室內':next.wafer==='observation'?'晶圓學習館・對準與曝光':next.wafer==='hall'?'晶圓學習館・教學流水線':next.pier==='service'?'客運棧橋・公共等候棚':next.pier==='lookout'?'客運棧橋・觀海點':next.pier==='ramp'?'客運棧橋・岸側坡道':next.indoorArea?(expansion.place?.name||'航空交通區')+'・'+next.indoorArea:next.aviation==='landside'?'航空交通區・公共等候室':next.aviation==='waiting'?'航空交通區・等候點':next.aviation==='door'?'航空交通區・航廈外門':next.court==='observe'?'市場後小院':atMarket?'鄰里市場':next.publicRest==='inside'?'站前休息區':expansion.place?.name||(next.shoreRoute?'港灣步道':'城市步道');
+  const locationName=overview?'中央廣場':next.changing?next.changing:next.door?rooms[next.door].name+'・門口外':next.cycle==='rack'?'客運棧橋・自行車架':next.skate?'體育館・滑板練習道':next.sports?'體育館・'+next.sports:atPorch?porchLabel:room?room.name+'・'+(next.roomArea||room.room):next.stationIndoor?'知識島嶼站・候車大廳':clinicArea?'教學醫院・'+clinicArea:campRoomCopy[next.campIndoor]?campRoomCopy[next.campIndoor].label:civicInside?(expansion.place?.name||'市政街')+'・'+(next.fireZone||next.civicZone||civicInside.name):next.liftStop?'商場・電梯':next.indoors==='mall-passage'?'商場共用走廊':next.indoors==='cinema-booth'?'電影院・放映室':next.indoors==='mall-balcony'?'商場・二樓迴廊':next.indoors==='cinema-upper'?'二樓電影院':next.indoors==='cinema-stairs'?'商場樓梯':next.mode==='still'&&next.district==='cinema'?'電影院・2樓':next.power==='observation'?'電力教學站・觀察區':next.power==='hall'?'電力教學站・室內':next.wafer==='observation'?'晶圓學習館・對準與曝光':next.wafer==='hall'?'晶圓學習館・教學流水線':next.pier==='service'?'客運棧橋・公共等候棚':next.pier==='lookout'?'客運棧橋・觀海點':next.pier==='ramp'?'客運棧橋・岸側坡道':next.indoorArea?(expansion.place?.name||'航空交通區')+'・'+next.indoorArea:next.aviation==='landside'?'航空交通區・公共等候室':next.aviation==='waiting'?'航空交通區・等候點':next.aviation==='door'?'航空交通區・航廈外門':next.court==='observe'?'市場後小院':atMarket?'鄰里市場':next.publicRest==='inside'?'站前休息區':expansion.place?.name||(next.shoreRoute?'港灣步道':'城市步道');
   const locationDetail=next.flying?'飛行中':next.subway==='B1'?'地下月台 B1':next.subway||next.ocean;
   const stationLocation=next.district==='island-station'&&!next.flying?'知識島嶼站・'+(next.indoorArea||next.stationZone||'站前廣場'):'';
   const arrivedAt=roadRide?.aboard?'教學接駁・'+(shuttleStops.find(s=>s.id===roadRide.to)?.name||''):aboard?(rail.island?'島內線・':'捷運・')+stationName(rail.at):next.busStop>=0?(next.publicRest==='inside'?'站前休息區':'教學接駁・'+shuttleStops[next.busStop].name):(!next.sports&&stationLocation)||(locationDetail?locationName+'・'+locationDetail:locationName);
@@ -989,7 +991,6 @@ railButton.addEventListener('click',()=>{
   }
 });
 walkButton.addEventListener('click',()=>go('walk'));plaza.addEventListener('click',()=>visitPlace('plaza',true));
-$('ribbon-guide').hidden=true;
 function remember(){
   if(focused)return;
   try{sessionStorage.setItem(fallbackKey,JSON.stringify(engine?engine.snapshot():{mode:state.mode,hall:state.hall,district:state.district}));}catch{}
@@ -1015,7 +1016,7 @@ function appendExperimentSearch(exhibitId, keyword, parent=body, type='experimen
 
 let clearRibbonTrace=null;
 function museumDisplay(){
-  append('p','沿著《迴帶》的亮邊走，看看第幾圈才回到起點。');
+  const prompt=append('p','沿著亮邊走，幾圈能回到起點？');
   const figure=append('figure');figure.className='museum-view';
   const stage=append('div',null,figure);stage.className='ribbon-stage';
   stage.setAttribute('aria-busy','true');
@@ -1032,6 +1033,7 @@ function museumDisplay(){
   const status=append('p','');status.setAttribute('role','status');
   status.className='ribbon-trace-status';
   function unavailable(){
+    setText(prompt,'看作品圖，找找帶子在哪裡扭轉。');
     const image=document.createElement('img');
     image.width=640;image.height=480;
     image.alt='正面所見的銅色莫比烏斯帶雕塑《迴帶》。';
@@ -1065,7 +1067,7 @@ function museumDisplay(){
     if(!clearRibbonTrace){unavailable();return;}
     note.remove();stage.removeAttribute('aria-busy');
     start.hidden=marker.hidden=false;button.style.visibility='visible';
-    setText(caption,'圓環是起點，青色圓點沿著作品的亮邊移動；繞到背面時，位置標記仍可見。');
+    setText(caption,'按一次走一圈。白圈是起點，青點繞到背面也看得見。');
   }).catch(()=>{
     if(dialog.open&&activeExhibit==='museum'&&figure.isConnected)unavailable();
   });
@@ -1290,7 +1292,7 @@ function showShadow(trigger){
   const tmpl=$('city-shadow-template');
   if(!tmpl?.content)return;
   const hallLabel=state.hall==='art-gallery'?roomCaption('art-gallery','美術館・光影展廳')
-    :state.museumShadow==='theatre'?roomCaption('museum','博物館・光影廳'):'博物館・右側門廊';
+    :state.museumShadow==='theatre'?roomCaption('museum','博物館・光影廳'):porchLabel;
   showDialog('resource','皮影小試驗',trigger,hallLabel);
   dialog.classList.add('city-shadow-dialog');
   const host=tmpl.content.firstElementChild.cloneNode(true);
