@@ -66,6 +66,10 @@ const skin=`
 .kse-work .kse-verdict{color:white;background:#123248}
 .kse-work .kse-row{margin-block:6px}
 .kse-work .kse-control{margin:0}
+/* Leave room for both labelled times above the 44px prediction keys. */
+@container deck (max-width:353px){
+  .station-card .kse-guided .kse-verdict{padding-inline:4px}
+}
 @media(hover:hover){.ki-station-exp button:hover{border-color:#fff;box-shadow:inset 0 0 0 1px #fff}}
 `;
 // UI state belongs to one instrument for this visit only, outside the log.
