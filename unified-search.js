@@ -62,7 +62,7 @@ if(observatory&&!all.some(r=>r.id==='studySolar')){
   instrument.searchParams.delete('view');
   all.splice(all.indexOf(observatory)+1,0,{
     id,type,topic,href:instrument.href,name:'太陽系模型',
-    aliases:['八大行星','行星模型','太陽系儀','土星環','觀月台','真比例模式','看得見模式','行星軌道'],
+    aliases:['八大行星','行星模型','太陽系儀','土星環','觀月台','真比例模式','看得見模式','行星軌道','行星繞太陽公轉','行星運動'],
     summary:'在知識島嶼的觀月台近看土星環，切換真比例，改日期比較八大行星的位置。',
     src:'city/orrery/saturn.jpg',credit:'本站模型畫面・非實拍'
   });
@@ -763,6 +763,101 @@ function habitatShortcuts(item, resultId, query, habitat){
   }
   return context;
 }
+// Only an unsuccessful natural-language search pays for the question index.
+// Keep the ordinary search synchronous, even if the network is unavailable.
+const questionRoutes=new Map(Array.from(passport.values()).filter(hit=>hit.id)
+  .map(hit=>['goal:'+hit.id,hit]));
+const catalogueKeys=new Map(all.map(item=>[item.type+':'+item.id,item]));
+let findRelated, loadingQuestions, questionTimer, questionGeneration=0, questionRetry=0, questionFailed=false;
+
+async function readQuestions(){
+  let timeout;
+  try{
+    const controller=new AbortController();
+    const deadline=new Promise((resolve,reject)=>{
+      timeout=setTimeout(()=>{
+        controller.abort();
+        reject(Error('Question index timeout'));
+      },8000);
+    });
+    const request=fetch(new URL('./data/question-index.json?v=1',import.meta.url),{
+      signal:controller.signal,credentials:'omit',referrerPolicy:'no-referrer',
+      cache:questionRetry?'reload':'default'
+    }).then(response=>{
+      if(!response.ok)throw Error('Question index unavailable');
+      return response.json();
+    });
+    // A failed module import can be cached by the browser document.
+    const url='./question-search.js?v=1'+(questionRetry?'&retry='+questionRetry:'');
+    const [module,data]=await Promise.race([Promise.all([import(url),request]),deadline]);
+    const records=new Map(catalogueKeys);
+    for(const [key,hit] of questionRoutes){
+      records.set(key,{name:hit.name,summary:hit.instruction||hit.source,aliases:[hit.source,hit.zone]});
+    }
+    findRelated=await module.questionFinder(data,records,compact);
+  }catch{
+    questionFailed=true;
+  }finally{
+    clearTimeout(timeout);
+  }
+}
+
+function suggestQuestions(term,scope){
+  clearTimeout(questionTimer);
+  const generation=++questionGeneration;
+  if(!term||compact(term).length<4||!/[\p{Script=Han}]/u.test(term))return {};
+  if(questionFailed)return {failed:true};
+  if(!findRelated){
+    questionTimer=setTimeout(async()=>{
+      loadingQuestions??=readQuestions().finally(()=>{loadingQuestions=null});
+      await loadingQuestions;
+      if(generation!==questionGeneration)return;
+      render();
+      // A diagram's return URL (or browser Back) can arrive before the lazy results.
+      const key=location.hash.slice(1)||history.state?.hubFocus?.key;
+      if(document.activeElement===document.body&&key?.startsWith('found-'))
+        focusResult(key,false,false);
+      if(document.activeElement===$('#heading'))revealHeading();
+    },140);
+    return {waiting:true};
+  }
+  const allowed=new Set(scope), items=[];
+  let goal;
+  for(const {key} of findRelated(term)){
+    const destination=questionRoutes.get(key);
+    const item=destination?.item||catalogueKeys.get(key);
+    if(!allowed.has(item)||items.includes(item)||
+       (type!=='all'&&type!==item.type&&!(type==='interactive'&&['experiment','scene'].includes(item.type))))continue;
+    if(destination)goal=destination;
+    items.push(item);
+    if(items.length===3)break;
+  }
+  return {items,goal};
+}
+
+function revealHeading(){
+  const heading=$('#heading');
+  if($('#items').getAttribute('aria-busy')==='true')return;
+  if(innerWidth<=600&&heading.getBoundingClientRect().top>innerHeight*0.5)
+    heading.scrollIntoView({block:'center'});
+  else heading.scrollIntoView({block:'nearest'});
+}
+
+const questionNotice=el('div');
+questionNotice.id='question-retry';
+questionNotice.hidden=true;
+const retryQuestions=el('button',null,'重試相關搜尋');
+retryQuestions.type='button';
+retryQuestions.id='retry-questions';
+questionNotice.append(el('p',null,'相關搜尋暫時無法載入。仍可用關鍵字搜尋。'),retryQuestions);
+$('#empty').before(questionNotice);
+retryQuestions.onclick=()=>{
+  questionFailed=false;
+  questionRetry++;
+  render();
+  $('#heading').focus();
+};
+
 function render(legacyConcept=null){
   const cardBrowse=type==='card';
   const articleBrowse=type==='article';
@@ -807,6 +902,13 @@ function render(legacyConcept=null){
   const outside=Boolean(exact&&index<0);
   if(index>0)matches.unshift(...matches.splice(index,1));
   passportResult(exact,outside);
+  // Respect a literal match hidden behind a filter. In that case the original
+  // "broaden search" control is a better answer than unrelated suggestions.
+  const filtered=type!=='all'||topic!=='all'||series||habitat||reading;
+  const canSuggest=term&&!exact&&!matches.length&&!legacyConcept&&
+    !(filtered&&match(all,term,'all').length);
+  const related=suggestQuestions(canSuggest?term:'',canSuggest?filterReading(pool):[]);
+  if(related.items?.length)matches.push(...related.items);
   if(reading&&!q){
     const rank=new Map([...readingStates.keys()].map((id,index)=>[id,index]));
     matches.sort((a,b)=>rank.get(a.id)-rank.get(b.id));
@@ -821,18 +923,21 @@ function render(legacyConcept=null){
     const pinned=all.find(row=>row.type==='card'&&row.id===pinnedId);
     if(pinned)found=[pinned,...found.filter(row=>row!==pinned)];
   }
-  $('#heading').textContent=q?'搜尋結果':series?seriesById.get(series).name+' · '+labels.article
+  $('#heading').textContent=related.items?.length?'相關內容':q?'搜尋結果':series?seriesById.get(series).name+' · '+labels.article
     :organisms?'生態生物卡':topic!=='all'?label+' · '+(type==='all'?'所有內容':labels[type])
     :type==='all'?'可以從這裡開始':'瀏覽'+labels[type];
   const shown=Math.min(take,found.length),remaining=found.length-shown;
   const count=outside?'護照 1 項'+(found.length?'，篩選內另有 '+found.length+' 筆':''):'共 '+found.length+' 筆';
-  $('#count').textContent=(q?'「'+q+'」':'')+count+(remaining?'，已顯示 '+shown+' 筆，還有 '+remaining+' 筆':'');
+  $('#count').textContent=related.waiting?'正在比對問題…':(q?'「'+q+'」':'')+count+(remaining?'，已顯示 '+shown+' 筆，還有 '+remaining+' 筆':'');
   $('#clear').hidden=!q;
 typeSummary.textContent=typeHint(type)||[typeHint('card'),typeHint('concept')].filter(Boolean).join('；')||'各種搜尋結果怎麼用？';
 for(const b of document.querySelectorAll('[data-t]'))b.setAttribute('aria-pressed',String(b.dataset.t===type));for(const b of document.querySelectorAll('[data-v]'))b.setAttribute('aria-pressed',String(b.dataset.v===view));
 const root=$('#items');
 root.classList.toggle('list',view==='list');
 root.dataset.content=type;
+root.setAttribute('aria-busy',String(Boolean(related.waiting)));
+root.toggleAttribute('data-related',Boolean(related.items?.length));
+questionNotice.hidden=!related.failed;
 const frag=document.createDocumentFragment();
 for(const item of found.slice(0,take)){
   const li=el('li'),copy=el('div','copy'),meta=el('div','result-meta');
@@ -847,7 +952,8 @@ for(const item of found.slice(0,take)){
   if(readingState?.finished)meta.append(el('span','topic reading-finished','已讀完'));
   if(organisms&&item.organismGroup)meta.append(el('span','topic',item.organismGroup));
   if(view==='cards' && item.src)appendPreview(item,li,meta,true);
-  const goal=exact?.item===item?exact:null;
+  const candidate=exact||related.goal;
+  const goal=candidate?.item===item?candidate:null;
   const h=el('h3'),a=el('a');
   a.id=resultId;
   a.setAttribute('aria-describedby',kind.id);
@@ -900,8 +1006,8 @@ for(const item of found.slice(0,take)){
 }
 root.replaceChildren(frag);
 $('#quick-search').hidden=Boolean(q||type!=='all'||topic!=='all');
-$('#empty').hidden=Boolean(found.length||outside);
-if(!found.length&&!outside)renderRecovery(q,label,pool,unscopedPool,habitat,filterReading);
+$('#empty').hidden=Boolean(found.length||outside||related.waiting);
+if(!$('#empty').hidden)renderRecovery(q,label,pool,unscopedPool,habitat,filterReading);
 $('#more').hidden=remaining===0;$('#more').textContent='再顯示 '+Math.min(12,remaining)+' 筆'}
 function change(){openedCard='';retainedCard='';if(!onlyOrganisms())habitatSelect.value='';if(type!=='article')readingSelect.value='';updateSeriesOptions();sync();render()}
 topicSelect.addEventListener('change',()=>{topic=topicSelect.value;take=12;change()});
@@ -910,7 +1016,14 @@ habitatSelect.addEventListener('change',()=>{take=12;change()});
 readingSelect.addEventListener('change',()=>{take=12;change()});
 seriesSelect.addEventListener('change',()=>{take=12;change()});
 $('#types').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(b){type=b.dataset.t;take=12;change()}});$('#styles').addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(b){view=b.dataset.v;change()}});
-$('#q').addEventListener('input',e=>{if(!e.isComposing){take=12;change()}});$('#q').addEventListener('compositionend',()=>{take=12;change()});$('#searchform').addEventListener('submit',e=>{e.preventDefault();change()});$('#clear').onclick=()=>{$('#q').value='';take=12;change();$('#q').focus()};
+$('#q').addEventListener('input',e=>{if(!e.isComposing){take=12;change()}});$('#q').addEventListener('compositionend',()=>{take=12;change()});
+$('#searchform').addEventListener('submit',e=>{
+  e.preventDefault();
+  change();
+  $('#heading').focus({preventScroll:true});
+  revealHeading();
+});
+$('#clear').onclick=()=>{$('#q').value='';take=12;change();$('#q').focus()};
 $('#loosen').onclick=()=>{
   if(broader?.reading){
     readingSelect.value='';

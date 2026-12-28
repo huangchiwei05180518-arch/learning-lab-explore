@@ -292,3 +292,37 @@
   font-weight: 700; text-underline-offset: .2em; overflow-wrap: anywhere;
 }
 #passport-hit button { min-height: 44px; }
+
+/* Question results share the existing cards, links and inline reader. */
+#searchform .qrow { padding-right: 3px; }
+#q::-webkit-search-cancel-button { display: none; }
+#searchform .qrow:focus-within { outline: 3px solid #af6423; outline-offset: 2px; }
+#searchform .qrow input:focus { outline: none; }
+#searchform .qrow button { min-height: 44px; color: #305748; }
+#searchform .qrow .ask {
+  background: #205244; color: white; font-weight: 650; text-decoration: none;
+  margin-block: 3px; padding-inline: 16px; border-radius: 6px;
+}
+#searchform .qrow .ask:hover { background: #153e33; }
+#count { overflow-wrap: anywhere; }
+@media (max-width: 380px) {
+  #searchform .qrow .ask { padding-inline: 10px; }
+}
+#items[aria-busy="true"] { min-height: 5rem; }
+#items[data-related] { counter-reset: nearby; }
+#items[data-related] > li { counter-increment: nearby; }
+#items[data-related] .result-meta::before {
+  content: counter(nearby, decimal-leading-zero);
+  font: 650 .77rem/1.5 system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
+  color: #31664e;
+  border-right: 1px solid #b5c8bc;
+  margin-right: .15rem;
+  padding-right: .45rem;
+}
+#question-retry {
+  padding: 10px 14px; border-left: 3px solid #ab6524; background: #fcf0d9;
+  display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px;
+}
+#question-retry p { margin: 0; }
+#question-retry button { color: #fff; background: #1b4c3c; border: 0; padding: 4px 14px; min-height: 44px; border-radius: 8px; }
