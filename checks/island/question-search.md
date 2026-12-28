@@ -27,6 +27,12 @@ node tools/sync-passport-aliases.mjs --check
 
 `tools/question-prompts.txt` 每行只有常見問法，沒有指定哪一筆一定要勝出。收集新問法時使用公開素材或自行撰寫，勿匯入讀者的私人紀錄。更新來源或常見問法後執行上列命令，並同步更新 `unified-search.js` 的索引版本。日常檢查只要 Node 和 Python，不必下載模型。保留 `--export` 與 `--vectors` 作為另行重建的接點。前者在本機輸出有順序的公開文字及來源指紋。後者只接受帶有 `encoder`（text-embedding-3-small）、同一 `source` 與同順序 `vectors` 的離線 NPZ。舊的 183 筆向量不能直接和另一模型的問句向量混用。更換編碼器須重新校準門檻、抽驗結果，這條替代途徑尚未實測發行。
 
+### 星光問法
+
+第 77 批在文字搜尋未命中時，把天上的光點、星光等主體與閃動或擾動等動作一起判讀。只有兩者同時出現時，才補充描述星光閃動的詞。對飛機燈、螢幕等，候選也須包含裝置和光源線索。沒有加入完整的測試句、指定結果 ID 或新增條目。原有離線索引沿用 v1，比對程式更新為 v2。
+
+`python checks/island/star_queries.py --out /tmp/star-queries --source "$(python checks/island/stamp.py | cut -d' ' -f3)"` 會核對目前的頁尾。也可直接提供頁尾連結指向的完整 SHA。預設 390 px，前三句會進到觀月台操作面板，再用頁面按鈕返回並驗證搜尋字、結果與焦點。另抽三個星光問法與四個人造光源對照。`--baseline` 可記錄舊版偏題，正式驗證不要加此參數。
+
 ## 可重跑的抽驗
 
 ```sh

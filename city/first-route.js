@@ -1,9 +1,9 @@
 import {learned} from './learning-record.js';
 export const actions={physics:'electron-slits',museum:'city-museum-ribbon','power-hall':'city-power-five-stations'};
 export const stops=[
-  ['physics','物理實驗樓',3,'逐顆發射電子，比較三種落點'],
-  ['museum','博物館',2,'沿扭轉帶的一條邊走'],
-  ['power-hall','電力教學站',3,'跟著五站點亮燈具']
+  ['physics','物理實驗樓',3,'逐顆發射電子'],
+  ['museum','博物館',2,'沿《迴帶》找邊'],
+  ['power-hall','電力教學站',3,'走五站點亮燈']
 ];
 // Current-page UI choice only. All progress still comes from learning-record.
 let trip=null;
@@ -35,9 +35,8 @@ export function firstRoute(after,visit,slot){
     link.href='knowledge-city.html?place='+(id==='physics'?'physics-lab':id);
     const label=(i+1)+'．'+name,estimate=' 約'+minutes+'分鐘';
     if(slot){
-      const time=document.createElement('small');
-      time.textContent=estimate+' · '+goal;
-      link.append(label,time);
+      // update() supplies both the initial duration and later visit state.
+      link.append(label,document.createElement('small'));
     }else link.textContent=label+estimate+' · '+goal;
     if(visit)link.addEventListener('click',e=>{
       if(e.ctrlKey||e.metaKey||e.altKey||e.shiftKey||e.button!==0)return;
@@ -73,7 +72,7 @@ export function firstRoute(after,visit,slot){
       if(slot){
         const done=learned(actions[id]);
         link.toggleAttribute('data-learned',done);
-        link.querySelector('small').textContent=(done?'✓ 已完成':seen.has(id)?'已抵達':'約'+minutes+'分鐘')+' · '+goal;
+        link.querySelector('small').textContent=(done?'✓ 已完成':seen.has(id)?'已抵達':'約'+minutes+'分鐘')+'\n '+goal;
         if(seen.has(id))link.dataset.visited='true';
       }else if(seen.has(id)&&!link.dataset.visited){
         link.dataset.visited='true';link.append(' ✓ 已抵達');

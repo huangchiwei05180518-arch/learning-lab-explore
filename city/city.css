@@ -48,11 +48,13 @@
 .hall-directory{padding:clamp(22px,3vw,40px) 0 36px}
 .hall-directory h2{font-size:clamp(1.35rem,2vw,1.8rem);letter-spacing:-.04em;margin:0 0 14px}
 .hall-cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
-.hall-card{display:grid;grid-template-columns:clamp(95px,29%,180px) 1fr auto;gap:clamp(10px,1.5vw,22px);align-items:center;border:1px solid var(--line);border-radius:10px;overflow:hidden;text-decoration:none;background:#fbfaf4;padding-right:14px;transition:border-color .18s}
+@media(min-width:991px){.hall-cards{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.hall-card{display:grid;grid-template-columns:clamp(95px,29%,180px) 1fr;gap:clamp(10px,1.5vw,22px);align-items:center;border:1px solid var(--line);border-radius:10px;overflow:hidden;text-decoration:none;background:#fbfaf4;padding-right:14px;transition:border-color .18s}
 .hall-card:hover{border-color:#487469}.hall-card img{width:100%;height:100%;min-height:119px;object-fit:cover}
 .hall-card span{font-size:.72rem;color:#41685e;font-weight:750;letter-spacing:.05em}.hall-card.museum span{color:#a05030}
-.hall-card h3{font-size:clamp(1.16rem,2vw,1.6rem);line-height:1.4;margin:1px 0 5px}.hall-card p{color:var(--mute);font-size:.88rem;line-height:1.55}
-.hall-card b{align-self:start;margin-top:12px;font-size:1.08rem}
+.hall-card h3{font-size:clamp(1.16rem,2vw,1.6rem);line-height:1.4;margin:1px 0 5px}.hall-card p{text-wrap:balance;color:var(--mute);font-size:.88rem;line-height:1.55}
+.hall-card div{padding-block:10px}
+.hall-card b{color:#41685e}
 .static-guide img,.museum-view img{width:100%;height:auto;border-radius:8px;display:block}.static-guide{max-width:55ch;margin-bottom:40px}
 .static-guide summary{cursor:pointer}.static-guide figcaption,.museum-view figcaption{font-size:.84rem;margin:.5rem 0;color:var(--mute)}
 body:has(#exhibit[open]){overflow:hidden}
@@ -82,8 +84,8 @@ body:has(#exhibit[open]){overflow:hidden}
 .ribbon-trace-action[aria-disabled=true]{opacity:.7;cursor:default}
 .ribbon-trace-status{min-height:2.65em}
 .dialog-body .concept{margin-top:16px;border-top:1px solid var(--line)}
-@media(max-width:700px){.mast-inner,.city-shell{width:calc(100% - 26px)}.mast-inner{min-height:52px}.mast nav{gap:1rem}.city-title{align-items:start;flex-direction:column;gap:4px}.city-title .eyebrow{font-size:.62rem}.city-title>p{margin:0}.viewer{height:clamp(235px,58vw,385px)}.viewer.walking{height:clamp(305px,55svh,440px)}.viewer img{object-fit:cover}.location{top:9px;left:9px}.hall-cards{grid-template-columns:1fr;gap:9px}.hall-card img{min-height:94px}.hall-card{grid-template-columns:25% 1fr auto}.hall-card p{font-size:.82rem}.pin{font-size:.76rem;padding:5px 8px;gap:4px;min-height:40px}.scene-tools{padding:5px 9px}.viewer-bottom{bottom:9px;left:9px;right:9px}.pad{grid-template-columns:repeat(3,40px)}}
-@media(max-width:360px){.mast nav{gap:8px}.hall-card{grid-template-columns:24% 1fr auto;gap:8px;padding-right:7px}.scene-tools{font-size:.76rem}}
+@media(max-width:700px){.mast-inner,.city-shell{width:calc(100% - 26px)}.mast-inner{min-height:52px}.mast nav{gap:1rem}.city-title{align-items:start;flex-direction:column;gap:4px}.city-title .eyebrow{font-size:.62rem}.city-title>p{margin:0}.viewer{height:clamp(235px,58vw,385px)}.viewer.walking{height:clamp(305px,55svh,440px)}.viewer img{object-fit:cover}.location{top:9px;left:9px}.hall-cards{grid-template-columns:1fr;gap:9px}.hall-card img{min-height:94px}.hall-card{grid-template-columns:28% 1fr}.hall-card p{font-size:.82rem}.pin{font-size:.76rem;padding:5px 8px;gap:4px;min-height:40px}.scene-tools{padding:5px 9px}.viewer-bottom{bottom:9px;left:9px;right:9px}.pad{grid-template-columns:repeat(3,40px)}}
+@media(max-width:360px){.mast nav{gap:8px}.hall-card{grid-template-columns:27% 1fr;gap:8px;padding-right:7px}.scene-tools{font-size:.76rem}}
 @media(max-width:700px){.pin{top:max(103px,var(--pin-top,41%))}}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
 @media(max-width:360px){.action-button{font-size:.86rem;padding:8px 9px;white-space:nowrap}}
@@ -435,21 +437,12 @@ body:has(.scene.scene-expanded){overflow:hidden}
 .bia-machine-pin[data-near="yes"]{border-color:#e5bf72;background:#fff5d5}
 .bia-machine-pin:focus-visible{outline:3px solid #f2b64e;outline-offset:3px}
 
-/* The directory heading, map button and category chips are populated by
-   the same delayed module. Reserve their rows without capping text height. */
-.hall-map-preview{display:flow-root;min-height:8rem}
-@media(max-width:1150px){.hall-map-preview{min-height:10rem}}
-@media(max-width:780px){.hall-map-preview{min-height:13.4rem}}
-@media(max-width:575px){.hall-map-preview{min-height:17.1rem}}
-@media(max-width:378px){.hall-map-preview{min-height:19.3rem}}
-.hall-directory-head{display:flex;align-items:flex-end;justify-content:space-between;gap:12px 18px;flex-wrap:wrap;margin:0 0 14px}
-.hall-directory-head h2{margin:0 0 4px}
-.hall-directory-head p{margin:0;color:var(--mute);line-height:1.5}
+/* Keep the directory in place while the map button loads. */
+.hall-directory-head{display:grid;grid-template-columns:1fr auto;grid-template-rows:minmax(44px,auto) auto;align-items:center;gap:6px;margin-bottom:14px}
+.hall-directory-head h2{margin:0}
+.hall-directory-head p{grid-column:1/-1;margin:0;color:var(--mute);line-height:1.5;text-wrap:balance}
 .hall-directory-head button:not([hidden]),.city-wafer-direct{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:.5rem .85rem;border:1px solid #487469;border-radius:8px;background:#245447;color:#fff;font:inherit;text-decoration:none;cursor:pointer}
-.hall-directory-head button:focus-visible,.city-wafer-direct:focus-visible{outline:3px solid #a05030;outline-offset:3px}
-
-.hall-map-categories:not([hidden]){display:flex;flex-wrap:wrap;gap:.38rem .5rem;margin:0 0 1rem;padding:0;list-style:none}
-.hall-map-categories li{padding:.25rem .58rem;border:1px solid #bdd0c9;border-radius:1rem;color:#32584f;background:#edf5f0;font-size:.875rem;line-height:1.4}
+.hall-card:focus-visible,.hall-directory-head button:focus-visible,.city-wafer-direct:focus-visible{outline:3px solid #a05030;outline-offset:3px}
 
 /* Reserve space for the starter route before the map module arrives. */
 .experiment-focus #island-stops{display:none}
@@ -510,6 +503,7 @@ body:has(.scene.scene-expanded){overflow:hidden}
   #island-stops span{text-align:right}
   #island-stops a{grid-column:span 2;align-self:stretch;padding:.21rem .06rem;line-height:1.4;display:grid;align-content:center}
   #island-stops small{display:block}
+  @media(max-width:540px){#island-stops small{white-space:pre-line;font-size:max(.84em,12px)}}
 }
 
 /* 觀察 remains available in the HUD. Use the existing action slot for walking. */
@@ -1049,7 +1043,7 @@ body:has(.scene.scene-expanded){overflow:hidden}
   #island-stops{min-height:111px}
 }
 @media(max-width:990px){#island-stops{min-height:88px}}
-@media(max-width:470px){#island-stops{min-height:calc(4.1em + 25px)}}
+@media(max-width:470px){#island-stops{min-height:calc(4.1em + 26px)}}
 @media(max-width:366px){#island-stops{min-height:106px}}
 @media(max-width:365px) and (max-height:615px){
   .scene:not(:fullscreen,.scene-expanded)>.viewer.walking:not(.city-studying,.lab-active,.city-demo){
@@ -1304,6 +1298,7 @@ body:has(.scene.scene-expanded){overflow:hidden}
 
 /* A single optional planner in the existing instruction row. */
 .city-title .island-intro{gap:.5rem}
+.island-intro>span:first-child span{display:inline-block}
 .city-page [data-itinerary]{
   min-width:44px;min-height:44px;flex:none;border-radius:10px;cursor:pointer;
   padding:6px 12px;border:1px solid #82a195;background:#fffdf4;color:#154d43;

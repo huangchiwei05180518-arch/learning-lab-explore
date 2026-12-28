@@ -20,6 +20,18 @@ function plain(value,compact){
     .replace(/(.)\1{2,}/gu,'$1');
 }
 
+// Resolve an ambiguous action together with its subject. A flicker alone
+// is weak evidence. Keep the original wording for ranking other results.
+function queryTerms(text){
+  const changing=/閃(?!電|焰)|眨眼|明暗交替|亮暗交替|起伏|不穩|擾動|晃動|湍流|調強|調弱/u.test(text);
+  if(!changing)return {text};
+  const lamp=text.match(/飛機(?=.{0,4}燈)|航行燈|手機(?=螢幕|燈|閃)|螢幕|路燈|車燈|交通號誌/u);
+  if(lamp)return {text,source:lamp[0]};
+  if(/星光|星星|恆星|(?:天上|天空|夜空|空中).{0,8}(?:光點|亮點)/u.test(text))
+    return {text:text+'星光閃動眨眼'};
+  return {text};
+}
+
 // Character n-grams work without a downloaded Chinese word segmenter. Keep
 // short words informative without requiring identical word order.
 function features(s){
@@ -110,7 +122,7 @@ export async function questionFinder(data,records,compact){
   for(const sample of examples)sample.mass=size(sample.parts);
 
   return query=>{
-    const text=plain(query,compact);
+    const {text,source}=queryTerms(plain(query,compact));
     if(text.length<2)return [];
     const lettersInQuery=new Set(text),tokens=features(text),total=size(tokens);
     const scores=new Map();
@@ -135,6 +147,10 @@ export async function questionFinder(data,records,compact){
       for(let n=0;n<vector.length;n+=2){
         const id=vector[n],cos=vector[n+1],key=keys[id];
         if(!records.has(key))continue;
+        if(source){
+          const info=context.get(key);
+          if(!info.includes(source)||!/閃|燈|螢幕|明暗/u.test(info))continue;
+        }
         const direct=owner===id;
         // A vector stores cosine similarities in thousandths. Suppress
         // distant neighbours, even if fewer than three candidates remain.

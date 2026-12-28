@@ -8,7 +8,7 @@
   <meta name="description" content="從中央廣場走進實驗樓、美術館、博物館、教學醫院和臺灣生態步道，也能從觀月台飛往太陽系。">
   <link rel="stylesheet" href="quantum.css">
   <link rel="stylesheet" href="article-card-return.css">
-  <link rel="stylesheet" href="city/city.min.css?v=island-drone-1">
+  <link rel="stylesheet" href="city/city.min.css?v=island-entry-1">
   <link rel="stylesheet" href="city/overlay.css?v=city-wafer-overlay-1">
   <link rel="stylesheet" href="city/wafer-line.css?v=city-wafer-line-1-probe-compact-1">
   <link rel="stylesheet" href="city/wafer-line-expose.css?v=wafer-prediction-2">
@@ -217,7 +217,7 @@
       "./city/center-wayfinding.js?v=city-ground-1":"./city/center-wayfinding.js?v=island-transit-1",
       "./city/district-world.js?v=island-streets-1":"./city/district-world.min.js?v=line2-walk-1",
       "./city/districts.js?v=island-streets-1":"./city/districts.js?v=island-wing-1",
-      "./city/expansion.js?v=island-streets-1":"./city/expansion.min.js?v=island-twinkle-1",
+      "./city/expansion.js?v=island-streets-1":"./city/expansion.min.js?v=island-entry-1",
       "./city/shadow/mount.mjs?v=city-museum-shadow-1":"./city/shadow/mount.mjs?v=d3-shadow-1",
       "./city/passport.js":"./city/passport.js?v=island-twinkle-1",
       "./city/errands.js":"./city/errands.js?v=errands-1",
@@ -227,7 +227,7 @@
       "./city/island-trail.js":"./city/island-trail.js?v=line2-exhibits-2",
       "./city/ribbon-view.js?v=ribbon-edge-1":"./city/ribbon-view.js?v=island-revisit-1",
       "./city/path-hud.js":"./city/path-hud.js?v=island-revisit-6",
-      "./city/first-route.js?v=island-streets-1":"./city/first-route.js?v=island-itinerary-1",
+      "./city/first-route.js?v=island-streets-1":"./city/first-route.min.js?v=island-entry-1",
       "./city/forecourt-rest.js?v=city-forecourt-rest-1":"./city/forecourt-rest.js?v=island-station-1",
       "./city/display.js":"./city/display.min.js?v=court-motion-1",
       "./city/display-tools.js":"./city/display-tools.js?v=island-learner-1",
@@ -276,7 +276,7 @@
   </div></header>
   <main class="city-shell">
     <header class="city-title"><div><p class="eyebrow" lang="en">Knowledge Island</p><div class="island-heading"><h1>知識島嶼</h1><div class="island-tools"><button type="button" data-display aria-label="顯示設定" title="顯示設定" aria-haspopup="dialog"><svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M3 7h4m5 0h9M3 17h9m5 0h4"/><circle cx="9.5" cy="7" r="2.5"/><circle cx="14.5" cy="17" r="2.5"/></svg><span>顯示</span></button><button type="button" data-passport aria-haspopup="dialog">學習護照</button></div></div><a data-experiment-search-return hidden>回搜尋結果</a></div>
-      <p class="island-intro"><span>點「開始漫步」，長按箭頭移動、拖曳轉向。也可開地圖直達。</span>
+      <p class="island-intro"><span>點站名直達，或從廣場開始漫步。<span>長按箭頭移動，拖曳轉向。</span></span>
         <button type="button" data-itinerary aria-haspopup="dialog">排行程</button>
         <span id="island-startup" hidden>
           <span><b role="status">準備島嶼資料…</b><span id="warmup">暖身 · 卡門線高幾公里？</span></span>
@@ -318,7 +318,7 @@
         </a>
         <a id="port-shortcut" href="knowledge-city.html?place=spaceport" data-go="spaceport">
           <svg aria-hidden="true" viewBox="0 0 24 24" width="26" height="26"><g transform="rotate(29 12 12)" fill="#a4f5df"><path d="M12 1Q6 5 8.8 17h6.4Q18 5 12 1M7.6 11 4 15v5l4-3M16.4 11 20 15v5l-4-3"/><circle cx="12" cy="9" r="2" fill="#15364d"/><path d="m10 18 2 5 2-5" fill="#ffce77"/></g></svg>
-          太空中心 <small>第一人稱升空・太空站參觀・可選登月</small><span aria-hidden="true">↗</span>
+          太空中心 <small>升空、太空站、登月</small><span aria-hidden="true">↗</span>
         </a>
       </nav>
     </div>
@@ -514,26 +514,24 @@
   </dialog>
     </section>
     <section class="hall-directory" aria-labelledby="hall-title">
-      <div class="hall-map-preview">
-        <div class="hall-directory-head">
-          <div><h2 id="hall-title">精選場館</h2><p id="city-map-summary">這裡是三個入門場館，更多地點可從島嶼地圖進入。</p></div>
-          <button id="city-map-featured" type="button" aria-expanded="false" aria-controls="city-map" aria-describedby="city-map-summary" hidden>展開完整地圖</button>
-        </div>
-        <ul id="city-map-categories" class="hall-map-categories" aria-label="島嶼地圖分類" hidden></ul>
+      <div class="hall-directory-head">
+        <h2 id="hall-title">精選場館</h2>
+        <button id="city-map-featured" type="button" aria-expanded="false" aria-controls="city-map" hidden>展開完整地圖</button>
+        <p id="city-map-summary">零基礎也能逛，順序不限。點卡片前往，或按 Tab 選館、Enter 進入。</p>
       </div>
       <div class="hall-cards">
         <a class="hall-card physics" href="quantum.html#experiment" data-go="physics">
-          <img src="city/lab-card.webp" alt="" width="432" height="270" decoding="async"><div><span>量子實驗室</span><h3>物理實驗樓</h3><p>逐顆發射電子，比較三種條件的落點。</p></div><b aria-hidden="true">↗</b>
+          <img src="city/lab-card.webp" alt="" width="432" height="270" decoding="async"><div><span>廣場左前方 · 量子實驗室</span><h3>物理實驗樓 <b aria-hidden="true">→</b></h3><p>逐顆發射電子，比較單縫、雙縫、雙縫加標記的落點。</p></div>
         </a>
         <a class="hall-card museum" href="#ribbon-guide" data-go="museum">
-          <img src="city/museum-card.webp" alt="" width="432" height="270" decoding="async"><div><span>雕塑展廳</span><h3>博物館</h3><p>繞著一條扭轉的帶子，找找它的邊。</p></div><b aria-hidden="true">↗</b>
+          <img src="city/museum-card.webp" alt="" width="432" height="270" decoding="async"><div><span>廣場右前方 · 雕塑展廳</span><h3>博物館 <b aria-hidden="true">→</b></h3><p>按「近看《迴帶》」，沿著亮邊回到起點。</p></div>
         </a>
         <a class="hall-card sports" href="#city-scene" data-go="sports">
-          <img src="city/gym.svg" alt="" width="800" height="500"><div><span>運動體驗</span><h3>體育館</h3><p>從廣場西側沿淺色步道走到朝東的正門。進門投籃、跑步、游泳，也能在健身房試測身體組成。</p></div><b aria-hidden="true">↗</b>
+          <img src="city/gym.svg" alt="" width="800" height="500"><div><span>廣場西側 · 運動體驗</span><h3>體育館 <b aria-hidden="true">→</b></h3><p>進門左轉到健身房，比較喝水前後的體脂估值。</p></div>
         </a>
       </div>
     </section>
-    <details id="ribbon-guide" class="static-guide"><summary>圖文展覽・《迴帶》</summary>
+    <details id="ribbon-guide" class="static-guide"><summary>留在這裡看《迴帶》圖文</summary>
       <figure><img loading="lazy" decoding="async" src="city/ribbon.webp" srcset="city/ribbon-preview.webp 640w" alt="銅色帶狀雕塑扭轉半圈後接回自身。" width="760" height="570"><figcaption>《迴帶》，本站為園區設計的數位雕塑習作。</figcaption></figure>
       <p>沿著帶子的邊緣走一圈。原本看起來在外側的邊緣會轉到內側，再沿下去才回到起點。雕塑以扭轉半圈再接合的莫比烏斯帶構成，整條帶子只有一條連續的邊界。</p>
 

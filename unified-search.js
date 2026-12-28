@@ -788,7 +788,7 @@ async function readQuestions(){
       return response.json();
     });
     // A failed module import can be cached by the browser document.
-    const url='./question-search.js?v=1'+(questionRetry?'&retry='+questionRetry:'');
+    const url='./question-search.js?v=2'+(questionRetry?'&retry='+questionRetry:'');
     const [module,data]=await Promise.race([Promise.all([import(url),request]),deadline]);
     const records=new Map(catalogueKeys);
     for(const [key,hit] of questionRoutes){
