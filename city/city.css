@@ -56,6 +56,10 @@
 .hall-card div{padding-block:10px}
 .hall-card b{color:#41685e}
 .static-guide img,.museum-view img{width:100%;height:auto;border-radius:8px;display:block}.static-guide{max-width:55ch;margin-bottom:40px}
+.ribbon-photo{display:grid;place-items:center;background:#e6eadf;border-radius:8px}
+.ribbon-photo img,.ribbon-photo button{grid-area:1/1}
+.ribbon-photo img{aspect-ratio:4/3}
+.ribbon-photo button{min-height:44px;color:white;background:#245447;border:0;border-radius:8px;padding:0 12px;font:inherit;z-index:1}
 .static-guide summary{cursor:pointer;font-weight:680;padding:9px 0;color:#26534b;min-height:44px}
 .static-guide[open] summary{margin-bottom:9px}
 .static-guide[open]{padding-bottom:16px;border-bottom:1px solid var(--line)}

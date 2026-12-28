@@ -8,7 +8,7 @@
   <meta name="description" content="從中央廣場走進實驗樓、美術館、博物館、教學醫院和臺灣生態步道，也能從觀月台飛往太陽系。">
   <link rel="stylesheet" href="quantum.css">
   <link rel="stylesheet" href="article-card-return.css">
-  <link rel="stylesheet" href="city/city.min.css?v=island-porch-1">
+  <link rel="stylesheet" href="city/city.min.css?v=island-porch-2">
   <link rel="stylesheet" href="city/overlay.css?v=city-wafer-overlay-1">
   <link rel="stylesheet" href="city/wafer-line.css?v=city-wafer-line-1-probe-compact-1">
   <link rel="stylesheet" href="city/wafer-line-expose.css?v=wafer-prediction-2">
@@ -187,7 +187,7 @@
       "./city/qiaotou/press-rig.mjs":"./city/qiaotou/press-rig.mjs?v=island-museum-1",
       "./city/qiaotou/press-notes.js":"./city/qiaotou/press-notes.js?v=island-museum-1",
       "./city/qiaotou/press-model.mjs":"./city/qiaotou/press-model.mjs?v=island-museum-1",
-      "./city/architecture/art-layout.js":"./city/architecture/art-layout.js?v=line2-exhibits-1",
+      "./city/architecture/art-layout.js":"./city/architecture/art-layout.min.js?v=island-porch-2",
       "./city/architecture/art-interior.js":"./city/architecture/art-interior.js?v=line2-exhibits-1",
       "./city/architecture/art-objects.js":"./city/architecture/art-objects.js?v=island-light-1",
       "./city/architecture/quantum-layout.js":"./city/architecture/quantum-layout.js?v=line2-exhibits-3",
@@ -265,7 +265,7 @@
   <script src="content-route-data.js" defer></script><script src="article-card-return.js" defer></script>
   <script src="experiment-search-return.js?v=island-station-1" defer></script>
   <link rel="stylesheet" href="city/first-route.css">
-  <script type="module" src="city/city.js?v=island-porch-1"></script>
+  <script type="module" src="city/city.js?v=island-porch-2"></script>
   <link rel="stylesheet" href="city/power/embed/city-station.css?v=city-power-compact-1">
   <link rel="stylesheet" href="city/shadow/embed.css?v=island-porch-1">
   <link rel="stylesheet" href="city/island-handoff.css">
@@ -533,7 +533,7 @@
       </div>
     </section>
     <details id="ribbon-guide" class="static-guide"><summary>原地看圖文 · 《迴帶》和皮影</summary>
-      <figure><img loading="lazy" decoding="async" src="city/ribbon.webp" srcset="city/ribbon-preview.webp 640w" alt="銅色帶狀雕塑扭轉半圈後接回自身。" width="760" height="570"><figcaption>博物館一樓雕塑區 · 《迴帶》，本站設計的數位雕塑習作。</figcaption></figure>
+      <figure><div class="ribbon-photo"><img loading="lazy" decoding="async" src="city/ribbon.webp" srcset="city/ribbon-preview.webp 640w" alt="銅色帶狀雕塑扭轉半圈後接回自身。" width="760" height="570"><button type="button" id="retry-ribbon" hidden>作品圖未載入，重試</button></div><figcaption>博物館一樓雕塑區 · 《迴帶》，本站設計的數位雕塑習作。</figcaption></figure>
       <p>把帶子的一端扭轉半圈，再把兩端接起來，就成了莫比烏斯帶。沿邊走一圈會到另一側，第二圈才回到起點。看似分開的兩側，其實是同一條連續的邊。</p>
 
       <section id="city-shadow-museum-still" class="kc-shadow-still" aria-label="門廊小試驗圖文">

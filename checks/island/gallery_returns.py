@@ -2,7 +2,7 @@
 
 from urllib.parse import urljoin
 from browser import pose, settle
-from campus import press, view
+from campus import press
 from shuttle import wait_area
 from visit_receipt import test_visit as run_visit
 from gallery_readings import SLIDER, EDGE, change, reading, snap
@@ -41,8 +41,12 @@ def check(v):
             assert g(".ribbon-stage canvas").is_visible()
         press(p, "#close-exhibit")
         g("#exhibit").wait_for(state="hidden")
-        view(p)
+        g("#near-action").wait_for()
         s = snap(v, "porch" if k == "shadow" else "floor")
+        # Check before the next interaction can bring an off-screen control into view.
+        for key in ("action", "banner", "leave"):
+            item = s[key]
+            assert item and item["clip"] <= 1 and item["hit"], (k, key, item)
         assert pose(p) == before and s["action"]["copy"] == (
             "試皮影" if k == "shadow" else "近看《迴帶》"
         )

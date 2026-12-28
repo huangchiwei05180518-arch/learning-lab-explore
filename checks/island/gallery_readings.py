@@ -24,6 +24,7 @@ LOC = """() => {
  return {loc:document.querySelector('#location').innerText,
   hall:data('#exhibit-hall'),banner:data('#walking-cue'),
   action:data('#near-action'),next:data('#building-visit'),close:data('#close-exhibit'),
+  leave:data('#return-to-entry'),pageY:scrollY,
   prompt:data('#exhibit-body>p,.kc-shadow-prompt'),caption:data('.museum-view figcaption'),
   edge:data('.ribbon-trace-action'),message:data('.ribbon-trace-status'),slider:data('#city-shadow-distance'),
   measure:data('#city-shadow-live-result'),answer:data('#city-shadow-feedback'),summary:data('.kc-shadow summary'),

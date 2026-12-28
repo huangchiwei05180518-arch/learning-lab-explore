@@ -506,12 +506,23 @@ function openTimetable(trigger){
 $('city-map-toggle').after(returnToEntry);
 returnToEntry.addEventListener('click',()=>{
   if(state.inRoom){
+    // A second press can precede the native close event. Release the
+    // hidden reader before asking the walk controller to leave the room.
+    finishExhibitClose();
     if(engine?.leaveRoom())canvas.focus({preventScroll:true});
   }else visitPlace(entry);
 });
 // Only a missing room or an unavailable close-up needs a still. The
 // catalogue and standalone exhibition retain their original cover.
 const ribbonPoster='city/ribbon-preview.webp';
+const guidePhoto=$('ribbon-guide').querySelector('img'),retryPhoto=$('retry-ribbon');
+guidePhoto.onerror=()=>{retryPhoto.hidden=false};
+guidePhoto.onload=()=>{
+  if(document.activeElement===retryPhoto)$('ribbon-guide').firstElementChild.focus({preventScroll:true});
+  retryPhoto.hidden=true;
+};
+if(guidePhoto.complete&&!guidePhoto.naturalWidth)retryPhoto.hidden=false;
+retryPhoto.onclick=()=>{guidePhoto.srcset=ribbonPoster+'?retry='+Date.now()+' 640w'};
 const roomPoster=room=>room?.image==='ribbon'?ribbonPoster:'city/'+(room?.image||'campus')+'.webp';
 const fieldGames=[
   {key:'ski',entry:$('play-ski'),name:'滑雪過旗門',wait:'準備雪道…',retry:'重試滑雪',
@@ -1435,7 +1446,7 @@ function releaseExhibit(){
   activeExhibit='';nativeReturnFocus=null;
   if(wasShadow)showState(state);
 }
-dialog.addEventListener('close',()=>{
+function finishExhibitClose(){
   if(dialog.open||!activeExhibit)return;
   // The browser restores focus before queuing close. Respect a new keyboard
   // target chosen in the meantime, even within the same instrument panel.
@@ -1445,7 +1456,8 @@ dialog.addEventListener('close',()=>{
   engine?.pause(expansion.active);
   const returnFocus=cameraMode||engine||!state.near?opener:nearButton;
   if(restore)returnFocus?.focus({preventScroll:true});
-});
+}
+dialog.addEventListener('close',finishExhibitClose);
 dialog.addEventListener('click',e=>{
   if(e.target!==dialog)return;
   const r=dialog.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dialog.close();
@@ -1526,7 +1538,8 @@ function stage(detail){
       if(focused||!engine)expansion.openObservatory();
     }else if(museumEntry&&!interacted){
       const shadow=initialExhibit==='museum-shadow';
-      go(shadow&&engine?'museum-shadow':'museum');
+      // Fit the scene before the modal prevents the page from scrolling.
+      go(shadow&&engine?'museum-shadow':'museum',true);
       if(shadow)showShadow(nearButton);
       else openDialog('museum');
     }else if(initialMetro&&!interacted){
