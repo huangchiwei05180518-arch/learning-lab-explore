@@ -183,7 +183,8 @@ function chassis(s,unit){
       // Two bays are rolled up. The hose reels, couplings and tool cases
       // are visible on the walk-in side, at a visitor's eye height.
       if(unit.id==='water'){
-      for(const z of [-1.685,-.81]){
+      const reel=pumpPorts.hose[2];
+      for(const z of [-1.685,reel]){
         box(0x253744,.948,1.461,z,.037,.89,.765);
         box(alloy,1.01,1.019,z,.163,.053,.757);
         box(0xa0b4bc,.976,1.896,z,.102,.117,.743);
@@ -194,7 +195,10 @@ function chassis(s,unit){
           box(cream,1.091,1.153,z+dz,.016,.033,.087);
         }
       }
-      sign('水帶與接頭',.97,.849,-1.246,.731,.143,Math.PI/2,'#a32823');
+      // Use the front lip of the coupling tray. The lower paint stripe is
+      // behind the touch controls in portrait and below the wide viewport.
+      box(steel,1.054,1.25,reel,.088,.154,.68);
+      sign('水帶與接頭',1.099,1.25,reel,.661,.143,Math.PI/2,'#a32823');
       // Exposed pump manifold, gauges, hose ports and the blue tank stripe.
       box(0x203b47,.972,1.364,.064,.071,.581,.711);
       for(const dz of [-.139,.189]){

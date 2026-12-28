@@ -22,10 +22,13 @@ node checks/island/drive.mjs
 node checks/island/learning-lights.mjs
 node checks/island/play-assets.mjs --check
 node checks/island/street-assets.mjs --check
+python checks/island/truck_plate.py --out /tmp/fire-plate --width 320 390 1280
 python checks/island/drive_walk.py --out /tmp/drive --width 390 1280 320
 python checks/island/drive_edges.py --out /tmp/drive-edges --width 320 390
 python checks/island/drive_walk.py --out /tmp/drive-cpu --width 320 --software
 python checks/island/challenge_search.py /tmp/drive-find --width 390 --kind drive --links
 ```
+
+只改水帶銘牌時，可用 `truck_plate.py` 走原本的前六站。第四站啟閉供水路線，320 px 另進出全螢幕。測試沿用實際視角，把車上三塊牌面的四個角投影到畫面上，檢查離畫布邊界與可見按鍵至少 5 CSS px。每塊牌再取九個點，確認讀者和牌面之間沒有其他車體零件。這是指定導覽停靠角度的驗收。轉頭或自由走近後另看當下畫面。
 
 實走從廣場出發，回到同一駕駛座後續查幫浦、水帶、車庫門、消防栓、兩側鄰區、回廣場與護照重訪。邊界測試另試關門、早轉、晚轉和提前返回。本機會刻意中斷一次下載再重試。正式入口可用 `--url`，實走和邊界測試可用 `--source` 核對版戳。主畫布亮度為抽樣，場景資源為記帳估值，窄版為 Chromium 觸控模擬。
