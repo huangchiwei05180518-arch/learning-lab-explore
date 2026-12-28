@@ -3,7 +3,7 @@ import {projectPin} from './path-hud.js';
 import {landmarks,buildingById,emblem} from './landmarks.js';
 import {gateFaces} from './architecture/metro-plan.js';
 import {teachingSigns} from './architecture/teaching-wing.js';
-import {busLine,gridHall,waferLab} from './architecture/sites.js';
+import {busLine,gridHall,skyDeck,waferLab} from './architecture/sites.js';
 import {canopies,dutyDesk,stops} from './architecture/shuttle-plan.js';
 
 import {doors} from './places.js?v=island-streets-1';
@@ -49,6 +49,19 @@ const draw=(tag,attrs,parent)=>{
 };
 const put=(el,text)=>{if(el.textContent!==text)el.textContent=text;};
 const collision=([l,t,r,b],zones)=>zones.some(([a,c,d,e])=>l<d&&r>a&&b>c&&t<e);
+
+// The two west signs share the approach to the telescope. Project their
+// actual edges like a station gate, so the inset only moves when it
+// would cover a sign. Keep the metro's own gate registry unchanged.
+const entranceFaces=new Map(gateFaces);
+entranceFaces.set('observatory',skyDeck.westSigns.flatMap(({x,y,z,width,height})=>{
+  const corners=[];
+  for(const side of [-1,1]){
+    const [u,v]=skyDeck.world(x,z+side*width/2);
+    corners.push([u,y-height/2,v],[u,y+height/2,v]);
+  }
+  return corners;
+}));
 
 // A close sign can extend past the viewport. Reserve its projected
 // outline even while the nearest landmark is on the other side of a wall.
@@ -188,8 +201,12 @@ function vicinity(viewer,refresh){
       (focus.owner==='civic'&&focus.site.within(p.x,p.z,focus.site.eaves,.32))||
       ((focus.owner==='market'||focus.owner==='clinic'||focus.owner==='air')&&
        focus.site.within(p.x,p.z,focus.site.approach,.67)));
-    const bw=counter?46:expanded?short?158:270:narrow?108:140;
-    const bh=counter?46:short?expanded?96:44:expanded?192:narrow?92:116;
+    // Keep the solar model itself in view too. If the full inset reaches
+    // the signs, put the name beside the north-up plan in the space above.
+    const west=focus.site===skyDeck&&!!gate&&narrow&&!short&&!expanded&&!counter;
+    const compact=west&&gate[1]>=154&&gate[1]<192;
+    const bw=compact?148:counter?46:expanded?short?158:270:narrow?108:140;
+    const bh=counter||compact?46:short?expanded?96:44:expanded?192:narrow?92:116;
     // At the platform, leave the carriage's destination board unobstructed.
     // Reserve the same strip for floating labels as for the collapsed inset.
     const platform=narrow&&!short&&!expanded&&focus.owner==='rail'&&boarding&&!boarding.hidden;
@@ -198,15 +215,15 @@ function vicinity(viewer,refresh){
     // map below the title if it fits above the directional pad.
     const openWorkshop=expanded&&workshop&&gate;
     const room=h-(openWorkshop?map.offsetHeight||bh:bh)-116;
-    const move=gate&&(!expanded||openWorkshop)&&
-      collision(gate,[[w-bw-20,100,w,100+bh+23]]);
+    const move=gate&&!compact&&(!expanded||openWorkshop)&&
+      collision(gate,[[w-bw-20,100,w,100+bh+(west?0:23)]]);
     const top=move?Math.round(Math.max(100,Math.min(gate[3]+3,room))):platform?h*.5-25:100;
     const offset=move?top+'px':'';
     if(map.style.top!==offset)map.style.top=offset;
     used.push([w-bw-20,top,w,top+bh+23]);
     if(platform)used.push([w/2-132,h*.20,w/2+132,h*.44]);
     const angle=Math.round(-p.yaw*180/Math.PI);
-    const key=[edition,expanded,short,counter,focus.id,Math.round(p.x*4),Math.round(p.z*4)].join('/');
+    const key=[edition,expanded,short,counter,compact,focus.id,Math.round(p.x*4),Math.round(p.z*4)].join('/');
     const width=expanded?252:140,height=expanded?148:78;
     const cx=width/2,cy=height/2;
     if(heading!==angle||key!==signature){
@@ -219,6 +236,7 @@ function vicinity(viewer,refresh){
     signature=key;
     map.toggleAttribute('data-short',short&&!counter);
     map.toggleAttribute('data-counter',counter);
+    map.toggleAttribute('data-compact',compact);
     put(name,focus.name);
     map.dataset.id=focus.id;
     const local=lights.buildings.get(focus.id);
@@ -343,10 +361,10 @@ export function createSkyTags(viewer,refresh){
     if(inset.readingStop())hideLabels=true;
     if(host.hidden!==hideLabels)host.hidden=hideLabels;
     const entrance=arrivalFocus(place);
-    const station=entrance&&gateFaces.get(entrance.id);
-    const workshop=!station&&!place.flying&&workshopFace(eye);
-    const shelter=!place.flying&&!station&&!workshop&&shelterFace(eye);
-    const gate=gateRect(station||workshop?.corners||shelter?.corners,project,w,h);
+    const sign=entrance&&entranceFaces.get(entrance.id);
+    const workshop=!sign&&!place.flying&&workshopFace(eye);
+    const shelter=!place.flying&&!sign&&!workshop&&shelterFace(eye);
+    const gate=gateRect(sign||workshop?.corners||shelter?.corners,project,w,h);
     const lead=viewer.querySelector('.trail-pin:not([hidden])');
     let dy=0;
     if(lead){

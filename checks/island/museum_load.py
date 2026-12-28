@@ -94,8 +94,10 @@ def visit(browser, url, width, case, out):
             errors.clear()
             snap('still')
         record('close-up')
-        push(p, '#exhibit-body details summary')
-        assert p.locator('#exhibit-body details[open] p').first.is_visible()
+        # The ask panel has a separate summary. Select the artwork explanation by name.
+        push(p, '#exhibit-body details > summary:text-is("看作品解說")')
+        text = p.locator('#exhibit-body details[open] > p').first
+        assert text.is_visible() and '莫比烏斯帶' in text.inner_text()
         snap('reading')
         push(p, '#close-exhibit')
         assert pose(p) == inside
