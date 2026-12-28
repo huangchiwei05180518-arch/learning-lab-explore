@@ -215,8 +215,10 @@ function chassis(s,unit){
         const trace=[pumpPorts.outlet,[1.091,1.219,-.423],[1.091,1.525,-.423],pumpPorts.hose];
         for(let i=1;i<trace.length;i++)tube(blue,trace[i-1],trace[i],.027);
         for(const [x,y,z] of Object.values(pumpPorts))ring(blue,x,y,z,.093,.017,0,Math.PI/2);
-        tube(blue,[1.09,1.042,.373],[1.09,1.043,.19],.028);
-        tube(blue,[1.09,1.043,.19],pumpPorts.inlet,.028);
+        // Turn beside the intake, above the portrait interaction controls.
+        const [ix,iy,iz]=pumpPorts.inlet,elbow=[ix,iy,iz+.17];
+        tube(blue,[ix,iy-.1,elbow[2]],elbow,.028);
+        tube(blue,elbow,pumpPorts.inlet,.028);
       });
       }
       box(0x162330,0,.228,2.097,1.637,.192,.142);

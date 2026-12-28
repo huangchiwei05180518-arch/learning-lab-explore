@@ -33,12 +33,35 @@ MEASURE = """async()=>{
    const frame=box(renderer.domElement),[x,y,r,b]=frame;
    const buttons=[...document.querySelectorAll('#viewer button')].filter(e=>e.offsetWidth
       &&getComputedStyle(e).visibility!=='hidden').map(e=>[e.id||e.dataset.key||e.innerText,box(e)]);
+   function extent(m,pts){
+     const projected=pts.map(p=>{
+       const v=p.clone().applyMatrix4(m.matrixWorld).project(c);
+       return [x+(1+v.x)*(r-x)/2,y+(1-v.y)*(b-y)/2];
+     });
+     const u=projected.map(p=>p[0]),v=projected.map(p=>p[1]);
+     const bounds=[Math.min(...u),Math.min(...v),Math.max(...u),Math.max(...v)];
+     const [l,t,h,d]=bounds;
+     const distances=buttons.map(([id,[a,b,x,y]])=>[id,Math.max(a-h,l-x,b-d,t-y)])
+       .sort((a,b)=>a[1]-b[1]);
+     const edge=Math.min(l-x,r-h,t-y,b-d);
+     return {bounds,edge,closest:distances[0]};
+   }
    const signs=[];
+   let inlet=null;
    const parts=[];
    vehicle.traverseVisible(m=>{if(m.isMesh&&!m.material.transparent)parts.push(m)});
    // Each panel in the vehicle's batched sign texture is one indexed quad.
    // Exclude cab and rear branding, then use actual world matrices.
    for(const m of parts){
+     if(m.userData.channel==='water'&&m.userData.architecture==='part'){
+       // The active pipe overlay is a single mesh in truck coordinates.
+       // Positive Z is the inlet half. The board sits above the gauges.
+       const pos=m.geometry.attributes.position,pts=[];
+       for(let i=0;i<pos.count;i++){
+         if(pos.getZ(i)>0&&pos.getY(i)<1.6)pts.push(new T.Vector3().fromBufferAttribute(pos,i));
+       }
+       if(pts.length)inlet={points:pts.length,...extent(m,pts)};
+     }
      if(m.userData.architecture!=='signs')continue;
      const a=m.geometry.attributes.position;
      for(let offset=0;offset<a.count;offset+=4){
@@ -46,16 +69,7 @@ MEASURE = """async()=>{
        const centre=new T.Box3().setFromPoints(pts).getCenter(new T.Vector3());
        if(centre.x<.9||centre.z>.5)continue;
        const name=m.userData.channel==='water'?'flow':centre.z<-.2?'hose':'pump';
-       const projected=pts.map(p=>{
-         const v=p.clone().applyMatrix4(m.matrixWorld).project(c);
-         return [x+(1+v.x)*(r-x)/2,y+(1-v.y)*(b-y)/2];
-       });
-       const u=projected.map(p=>p[0]),v=projected.map(p=>p[1]);
-       const bounds=[Math.min(...u),Math.min(...v),Math.max(...u),Math.max(...v)];
-       const [l,t,h,d]=bounds;
-       const distances=buttons.map(([id,[a,b,x,y]])=>[id,Math.max(a-h,l-x,b-d,t-y)])
-         .sort((a,b)=>a[1]-b[1]);
-       const edge=Math.min(l-x,r-h,t-y,b-d);
+       const rect=extent(m,pts);
        const ray=new T.Raycaster(),eye=c.getWorldPosition(new T.Vector3());
        // Street letters are on their own layer. Test the same layers that
        // the walking camera rendered. Check three heights and columns.
@@ -68,11 +82,11 @@ MEASURE = """async()=>{
          const first=ray.intersectObjects(parts,false)[0];
          if(first&&first.object===m&&Math.floor(first.faceIndex/2)===offset/4)visible++;
        }
-       signs.push({name,centre:centre.toArray(),bounds,edge,closest:distances[0],visible});
+       signs.push({name,centre:centre.toArray(),...rect,visible});
      }
    }
    clearTimeout(deadline);
-   resolve({frame,buttons,signs,stamp:performance.now(),fov:c.fov,camera:c.position.toArray()});
+   resolve({frame,buttons,signs,inlet,stamp:performance.now(),fov:c.fov,camera:c.position.toArray()});
  };
  // Ask the idle scene to repaint. No pose, HUD or time changes.
  window.dispatchEvent(new Event("island-display"));
@@ -105,6 +119,12 @@ def check(v):
              [s['closest'][0],round(s['closest'][1],1)],s['visible']) for s in data['signs']],flush=True)
         expected={'pump','hose'} if tag=='pump' else {'pump','hose','flow'}
         assert {s['name'] for s in data['signs']}==expected
+        pipe=data['inlet']
+        if tag=='pump':
+            assert pipe is None,pipe
+        else:
+            print(v.w,tag,'inlet',pipe,flush=True)
+            assert pipe and min(pipe['edge'],pipe['closest'][1])>=5,(tag,pipe)
         for sign in data['signs']:
             assert min(sign['edge'],sign['closest'][1])>=5,(tag,sign)
             assert sign['visible']==9,(tag,sign)
