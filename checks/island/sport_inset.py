@@ -1,0 +1,67 @@
+"""Keep the full action hit area below the expanded neighbourhood map."""
+from browser import pose, settle
+from campus import press, view
+from local_inset import INSET, select
+from visit_receipt import test_visit
+
+READ = """m => {
+  const r=m.getBoundingClientRect();
+  return [...document.querySelectorAll('.sport-choices button:not([hidden])')].map(b=>{
+    const q=b.getBoundingClientRect(),x=q.left+q.width/2;
+    return {id:b.id,gap:q.top-r.bottom,height:q.height,
+      hits:[q.top+4,q.top+q.height/2,q.bottom-4].map(y=>b.contains(document.elementFromPoint(x,y)))};
+  });
+}"""
+
+
+def check(v):
+    page = v.page
+    inset = page.locator(INSET)
+
+    def inspect(tag, expected):
+        view(page)
+        here = pose(page)
+        press(page, INSET)
+        page.locator(INSET+'[aria-expanded=true]').wait_for()
+        settle(page)
+        keys = inset.evaluate(READ)
+        v.data['steps'].append(dict(tag=tag, at=here, buttons=keys, box=inset.bounding_box()))
+        v.shot(tag)
+        assert expected <= {k['id'] for k in keys}, keys
+        for k in keys:
+            assert k['gap'] >= 6 and k['height'] >= 44 and all(k['hits']), k
+        assert inset.evaluate('m=>m.scrollHeight<=m.clientHeight+1 && m.scrollWidth<=m.clientWidth+1')
+        assert inset.locator('svg').is_visible()
+        press(page, INSET)
+        settle(page)
+        assert pose(page) == here
+
+    def large(on):
+        press(page, '[data-display]:visible')
+        press(page, '.island-display [name=large]')
+        press(page, '.island-display header button')
+        assert bool(page.locator('html[data-large-hud]').count()) == on
+
+    v.weight('plaza')
+    select(page, 'sports')
+    inspect('entry', {'ride-board', 'play-fence', 'play-court'})
+    press(page, '#ride-board')
+    page.locator('#ride-board[data-at-track]').wait_for()
+    inspect('track', {'ride-board', 'play-vault'})
+    large(True)
+    inspect('large', {'ride-board', 'play-vault'})
+    large(False)
+    v.weight('track')
+
+    for place, key in [('aviation-terminal', 'play-plane'), ('passenger-pier', 'ride-cycle')]:
+        select(page, place)
+        inspect(place, {key})
+        v.weight(place)
+    press(page, '#plaza')
+    page.wait_for_function("document.querySelector('#location').innerText==='中央廣場'")
+    v.weight('return')
+    v.peak()
+
+
+if __name__ == '__main__':
+    test_visit(check)

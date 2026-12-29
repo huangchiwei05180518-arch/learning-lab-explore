@@ -6,7 +6,7 @@ import {audit,overlaps} from './audit.mjs';
 import {source,openings,polygon,project,sampler} from './source.mjs';
 import {field,lookup} from './survey.mjs';
 import {terrainHeight} from '../../../city/terrain.js';
-import {defineSite} from '../../../city/architecture/sites.js';
+import {defineSite,stationSite as rail} from '../../../city/architecture/sites.js';
 import {streetStep,flightClear,roofAt} from '../../../city/walk.js';
 
 const read=file=>readFileSync(new URL('../../../'+file,import.meta.url),'utf8');
@@ -48,6 +48,19 @@ for(const key of ['market','clothing-shop','metro-centre','sports','spaceport','
   assert.equal(lookup(roof,x,z),Math.ceil(roofAt(x,z)*10));
   assert.equal(lookup(air,x,z),d.lifts.find(l=>flightClear(x,z,l))||0);
   assert.equal(lookup(d.fields.gaps,x,z),0);
+}
+
+// Both stations use the rail block. Each dashed entrance on the map
+// belongs to its own door, including on the return from the other station.
+for(const [id,rect] of [['island-station',rail.lane],['island-sports',rail.northWalk]]){
+  const entry=d.entries.find(p=>p.id===id);
+  assert.ok(rail.within(...entry.point,rect),id);
+  const expected=project(rail,rect);
+  assert.equal(entry.approach.length,expected.length);
+  expected.forEach(([x,z],i)=>{
+    const [a,b]=entry.approach[i];
+    assert.ok(Math.hypot(x-a,z-b)<.0001,'entrance overlay '+id);
+  });
 }
 
 // Deliberately damage private copies. Each fixture must fail at its own

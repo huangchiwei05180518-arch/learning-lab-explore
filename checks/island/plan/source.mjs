@@ -77,7 +77,8 @@ export function places(){
     const floor=id==='cinema'?'一樓至影城二樓':owner==='metro'?'地面至 B1':room?'門樓至獨立室內':
       ['fire','mall','gym'].includes(owner)?'地面與上層':id==='ecosystem-ocean'||id==='ecosystem-nearshore'?'海床':surface;
     const align=site?.heading;
-    const approach=program?.lane||site?.lane||site?.approach;
+    // R2 shares the rail block but visitors approach via the north walk.
+    const approach=id==='island-sports'?rail.northWalk:program?.lane||site?.lane||site?.approach;
     return {id,name,path,color,group,floor,owner,point:[x,z],azimuth:azimuthFromYaw(yaw),
       heading:site?azimuthFromYaw(align):undefined,scale:site?.scale,parent:site?.parent?.id,
       terrain:terrainHeight(x,z),aliases:related[id]||[],eco,at:near(x,z,yaw),walking:streetStep(x,z,0,x,z),

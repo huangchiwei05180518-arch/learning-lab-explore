@@ -1187,6 +1187,13 @@ body:has(.scene.scene-expanded){overflow:hidden}
 #nearby-map span{display:block;border-top:1px solid #ffffff32;background:#12313c;
   color:#ffe3a4;padding:2px 4px 3px}
 #nearby-map[aria-expanded=true]{width:min(270px,100% - 20px);cursor:zoom-out}
+/* The expanded map can reach the top of the sports buttons. Shrink
+   the SVG, keeping its aspect ratio, the full caption and an 8px gap.
+   Reserve map top + bottom inset + control offset + button + gap. */
+:where(#viewer:has(.sport-choices button:not([hidden]))) #nearby-map[aria-expanded=true]:not([data-short]){
+  display:flex;flex-direction:column;max-height:calc(100% - var(--sport-clearance,289px))
+}
+#nearby-map[aria-expanded=true] svg{min-height:0}
 #nearby-map:focus-visible{outline:3px solid #e88a2a;outline-offset:1px}
 [data-large-hud] .sky-tag,[data-large-hud] #nearby-map{font-size:16px}
 #viewer .lesson-trail .trail-building{
@@ -1194,7 +1201,7 @@ body:has(.scene.scene-expanded){overflow:hidden}
   text-align:center;white-space:nowrap;color:#ffe2a4
 }
 @media(max-width:700px){
-  #nearby-map{right:8px;top:107px;width:108px;font-size:12px}
+  #nearby-map{right:8px;top:107px;width:108px;font-size:12px;--sport-clearance:274px}
   .sky-tag{font-size:13px}
   .sky-tag svg{width:26px;height:26px;padding:3px}
   #markers .pin[style*="--badge"]{padding-inline:6px;gap:4px}
