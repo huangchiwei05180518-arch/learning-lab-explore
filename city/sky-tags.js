@@ -202,14 +202,17 @@ function vicinity(viewer,refresh){
       'ferryTicket','ferryMap','rudder','skyAxis'].includes(use.dataset.equipment);
     // At the end of the patrol path the car sign sits just under
     // the inset on small screens. Leave the street entrance unchanged.
-    const counter=narrow&&!expanded&&!p.flying&&(atDesk||readingStop()||readingLookout(p)||
+    const counter=narrow&&!expanded&&!p.flying&&(atDesk||readingStop()||
       (focus.owner==='civic'&&focus.site.within(p.x,p.z,focus.site.eaves,.32))||
       ((focus.owner==='market'||focus.owner==='clinic'||focus.owner==='air')&&
        focus.site.within(p.x,p.z,focus.site.approach,.67)));
     // Keep the solar model itself in view too. If the full inset reaches
     // the signs, put the name beside the north-up plan in the space above.
     const west=focus.site===skyDeck&&!!gate&&narrow&&!short&&!expanded&&!counter;
-    const compact=west&&gate[1]>=154&&gate[1]<192;
+    // Keep the department name visible across the police/fire boundary.
+    // A short viewport already uses the single-line name button.
+    const compact=west&&gate[1]>=154&&gate[1]<192||
+      narrow&&!short&&!expanded&&!counter&&readingLookout(p);
     const bw=compact?148:counter?46:expanded?short?158:270:narrow?108:140;
     const bh=counter||compact?46:short?expanded?96:44:expanded?192:narrow?92:116;
     // At the platform, leave the carriage's destination board unobstructed.

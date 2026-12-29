@@ -4,6 +4,10 @@ import {fire,frontage} from './architecture/sites.js';
 const {x:cx,z:cz,width}=fire.lookout;
 const s=fire.lookout;
 const body=[cx-width/2-.03,cx+width/2+.03,cz-.08,cz+.08];
+// The viewer can strafe from the police landing (5.38 m out), then
+// walk right up to the panel. Keep half a panel of slack on either
+// side for a sidestep, stopping short of the police arch and far curb.
+const reading=[cx-width,cx+width,body[3],cz+5.5];
 const [x,z]=fire.world(cx,cz);
 export const fireLookout=Object.freeze({
   ...s,x,z,width:width*fire.scale,view:Object.freeze(fire.world(cx,cz+1.51)),bounds:Object.freeze(fire.bounds(body))
@@ -11,8 +15,7 @@ export const fireLookout=Object.freeze({
 const between=(x,a,b)=>x>=a&&x<=b;
 export const fireLookoutBlocked=(x,z)=>fire.within(x,z,body);
 export function fireLookoutAt(x,z){
-  const [u,v]=fire.local(x,z);
-  if(Math.abs(u-cx)<=width/2+.04&&between(v,cz+1.01,cz+2.16))return 'observe';
+  if(fire.within(x,z,reading))return 'observe';
   const [a,b]=frontage.local(x,z);
   if(Math.abs(a+38.17)<=.48&&between(b,39.91,40.94))return 'start';
   if(between(a,-38.65,-35.735)&&between(b,38.39,39.18))return 'approach';

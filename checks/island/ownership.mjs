@@ -5,6 +5,8 @@ import * as T from '../../vendor/three.module.js';
 import {createBlocks,blocks} from '../../city/architecture/blocks.js';
 import {fire,mall,civic,marketSite,airfield,harbour,clinic,farm,gridHall,waferLab,metroLine,spaceCentre} from '../../city/architecture/sites.js';
 import {fireLookout} from '../../city/fire-lookout.js?v=island-streets-1';
+import {districtAt} from '../../city/districts.js?v=island-streets-1';
+import {arrivalFocus} from '../../city/sky-tags.js';
 import {createMetro} from '../../city/metro.js';
 import {shuttleStops} from '../../city/shuttle.js?v=city-shuttle-1';
 import {limits} from '../../city/architecture/resources.js';
@@ -268,15 +270,28 @@ for(const z of [43.58,43.71,43.84]){
 {
   const [x,z]=fireLookout.view;
   const [u,v]=civic.world(...civic.entrances['police-station']);
-  const door={...enter(civic),x:u,z:v};
-  const [a,b]=fire.world(fire.lookout.x-fire.lookout.width*.22,fire.lookout.z+1.51);
-  const sign={...door,x:a,z:b};
-  for(const [place,id] of [[door,'civic'],[sign,'fire'],[{...sign,x,z},'fire'],[door,'civic']]){
+  const door={...enter(civic),x:u,z:v,yaw:civic.heading};
+  const at=(dx,dz)=>{
+    const [x,z]=fire.world(fire.lookout.x+dx,fire.lookout.z+dz);
+    return {...door,x,z};
+  };
+  // From the police entry, strafe in front of the board, step closer than
+  // the ideal view, back up and strafe back. Check all three UI sources.
+  const stops=[at(0,5.37),at(.25,2.88),at(-.81,1.51),{...door,x,z},at(.25,.384),at(.7,1.38)];
+  for(const place of [door,...stops,door]){
+    const id=place===door?'civic':'fire';
+    const target=id==='fire'?'fire-station':'police-station';
+    assert.equal(districtAt(place.x,place.z).id,target);
+    assert.equal(arrivalFocus(place)?.id,target);
     assert.equal(loader.targetAt(place),id);
     walk(place);
     await ready(place,id);
     assert.deepEqual(loader.sizes().filter(row=>row.lod==='near').map(row=>row.id),[id]);
     assert.equal(loader.walkAt(place)?.id==='police-station',id==='civic');
+  }
+  for(const place of [at(0,-.15),at(-1.9,1.51),at(0,6.45)]){
+    assert.notEqual(arrivalFocus(place)?.id,'fire-station');
+    assert.notEqual(districtAt(place.x,place.z)?.id,'fire-station');
   }
 }
 // Crossing a doorway releases both mesh controls and non-mesh controls
