@@ -18,12 +18,29 @@ def check(v):
     page = v.page
     inset = page.locator(INSET)
 
+    def check_station_button():
+        # The enlarged return label can wrap under the sports row at 320 px.
+        station = page.locator('#rail-direction')
+        rect = station.bounding_box()
+        assert rect and rect['height'] >= 44
+        assert station.evaluate("""b => {
+          const r = b.getBoundingClientRect(), x = r.x + r.width / 2;
+          const lines = document.createRange();
+          lines.selectNodeContents(b);
+          return lines.getClientRects().length === 1 && b.scrollWidth <= b.clientWidth + 1 &&
+            [r.top+4, r.bottom-4].every(y=>b.contains(document.elementFromPoint(x,y)));
+        }""")
+
     def inspect(tag, expected):
         view(page)
         here = pose(page)
+        if tag.startswith('entry'):
+            check_station_button()
         press(page, INSET)
         page.locator(INSET+'[aria-expanded=true]').wait_for()
         settle(page)
+        if tag.startswith('entry'):
+            check_station_button()
         keys = inset.evaluate(READ)
         v.data['steps'].append(dict(tag=tag, at=here, buttons=keys, box=inset.bounding_box()))
         v.shot(tag)
@@ -50,7 +67,11 @@ def check(v):
 
     v.weight('plaza')
     select(page, 'sports')
-    inspect('entry', {'ride-board', 'play-fence', 'play-court'})
+    choices = {'ride-board', 'play-fence', 'play-court'}
+    inspect('entry', choices)
+    large(True)
+    inspect('entry-large', choices)
+    large(False)
     press(page, '#ride-board')
     page.locator('#ride-board[data-at-track]').wait_for()
     inspect('track', {'ride-board', 'play-vault'})
