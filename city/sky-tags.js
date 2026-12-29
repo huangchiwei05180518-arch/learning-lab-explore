@@ -6,7 +6,7 @@ import {teachingSigns} from './architecture/teaching-wing.js';
 import {busLine,gridHall,skyDeck,waferLab} from './architecture/sites.js';
 import {canopies,dutyDesk,stops} from './architecture/shuttle-plan.js';
 
-import {fireLookoutAt} from './fire-lookout.js?v=island-streets-1';
+import {lookoutSide} from './fire-lookout.js?v=island-streets-1';
 import {doors} from './places.js?v=island-streets-1';
 const sites=landmarks.filter(d=>d.mount);
 
@@ -20,10 +20,10 @@ const arrivals=sites.flatMap(d=>{
 });
 // The stand is outside the garage approach. From the police side the
 // nearest roof belongs to a different building than the sign underfoot.
-const readingLookout=p=>!p.flying&&!p.elevation&&fireLookoutAt(p.x,p.z)==='observe';
+const lookoutAt=p=>!p.flying&&!p.elevation&&lookoutSide(p.x,p.z);
 export function arrivalFocus(place){
   if(place.flying)return;
-  if(readingLookout(place))return buildingById.get('fire-station');
+  if(lookoutAt(place)==='fire-station')return buildingById.get('fire-station');
   let match,shortest=1.65**2;
   for(const [d,x,z,yaw] of arrivals){
     const distance=(place.x-x)**2+(place.z-z)**2;
@@ -191,6 +191,8 @@ function vicinity(viewer,refresh){
   }
   const readingStop=()=>use&&!use.hidden&&curbEquipment.has(use.dataset.equipment);
   function show(p,focus,w,h,used,gate,workshop){
+    const side=lookoutAt(p);
+    if(side)focus=buildingById.get(side);
     if(!focus)return hide();
     if(map.hidden)map.hidden=false;
     const short=h<416;
@@ -202,7 +204,7 @@ function vicinity(viewer,refresh){
       'ferryTicket','ferryMap','rudder','skyAxis'].includes(use.dataset.equipment);
     // At the end of the patrol path the car sign sits just under
     // the inset on small screens. Leave the street entrance unchanged.
-    const counter=narrow&&!expanded&&!p.flying&&(atDesk||readingStop()||
+    const counter=narrow&&!expanded&&!p.flying&&!side&&(atDesk||readingStop()||
       (focus.owner==='civic'&&focus.site.within(p.x,p.z,focus.site.eaves,.32))||
       ((focus.owner==='market'||focus.owner==='clinic'||focus.owner==='air')&&
        focus.site.within(p.x,p.z,focus.site.approach,.67)));
@@ -212,7 +214,7 @@ function vicinity(viewer,refresh){
     // Keep the department name visible across the police/fire boundary.
     // A short viewport already uses the single-line name button.
     const compact=west&&gate[1]>=154&&gate[1]<192||
-      narrow&&!short&&!expanded&&!counter&&readingLookout(p);
+      narrow&&!short&&!expanded&&!!side;
     const bw=compact?148:counter?46:expanded?short?158:270:narrow?108:140;
     const bh=counter||compact?46:short?expanded?96:44:expanded?192:narrow?92:116;
     // At the platform, leave the carriage's destination board unobstructed.

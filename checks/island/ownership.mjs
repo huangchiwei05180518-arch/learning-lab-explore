@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import * as T from '../../vendor/three.module.js';
 import {createBlocks,blocks} from '../../city/architecture/blocks.js';
 import {fire,mall,civic,marketSite,airfield,harbour,clinic,farm,gridHall,waferLab,metroLine,spaceCentre} from '../../city/architecture/sites.js';
-import {fireLookout} from '../../city/fire-lookout.js?v=island-streets-1';
+import {fireLookout,lookoutSide} from '../../city/fire-lookout.js?v=island-streets-1';
 import {districtAt} from '../../city/districts.js?v=island-streets-1';
 import {arrivalFocus} from '../../city/sky-tags.js';
 import {createMetro} from '../../city/metro.js';
@@ -282,6 +282,7 @@ for(const z of [43.58,43.71,43.84]){
     const id=place===door?'civic':'fire';
     const target=id==='fire'?'fire-station':'police-station';
     assert.equal(districtAt(place.x,place.z).id,target);
+    assert.equal(lookoutSide(place.x,place.z),target);
     assert.equal(arrivalFocus(place)?.id,target);
     assert.equal(loader.targetAt(place),id);
     walk(place);
@@ -293,6 +294,8 @@ for(const z of [43.58,43.71,43.84]){
     assert.notEqual(arrivalFocus(place)?.id,'fire-station');
     assert.notEqual(districtAt(place.x,place.z)?.id,'fire-station');
   }
+  assert.equal(lookoutSide(...fire.world(-36.5008,40.546)),'police-station');
+  assert.equal(lookoutSide(...fire.world(-35.105,43.96)),undefined);
 }
 // Crossing a doorway releases both mesh controls and non-mesh controls
 // such as a live vehicle beacon. No detached route may answer afterwards.

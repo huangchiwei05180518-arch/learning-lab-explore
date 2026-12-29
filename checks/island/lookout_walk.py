@@ -30,11 +30,11 @@ def check(v):
         assert label in item["where"] and p.locator("#nearby-map").is_visible()
         assert item["map"][0] == target and all(label in s for s in item["map"][1:])
         assert item["near"] == (["fire"] if fire else ["civic"])
+        assert p.locator("#nearby-map span").is_visible()
+        assert p.locator("#nearby-map").evaluate(
+            "b=>b.scrollWidth<=b.clientWidth+1&&b.scrollHeight<=b.clientHeight+1"
+        )
         if fire:
-            assert p.locator("#nearby-map span").is_visible()
-            assert p.locator("#nearby-map").evaluate(
-                "b=>b.scrollWidth<=b.clientWidth+1&&b.scrollHeight<=b.clientHeight+1"
-            )
             assert not any("警察局" in s for s in item["actions"])
             assert p.locator("#city-place-action").is_visible()
             assert "消防局入口" in p.locator("#city-place-action").inner_text()
@@ -115,6 +115,8 @@ def check(v):
     v.weight("reading")
     sidestep(False)
     check_stop("return", False)
+    look(p, -pi / 2, -.1)
+    check_stop("face-garage", False)
     v.weight("police-return")
     press(p, "#plaza")
     p.wait_for_function("document.querySelector('#location').innerText==='中央廣場'")

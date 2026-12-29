@@ -1,4 +1,4 @@
-import {fire,frontage} from './architecture/sites.js';
+import {fire,civic,frontage} from './architecture/sites.js';
 // Street-side teaching sign. Aligned with the new bay edge. Section coordinates are diagram
 // units only, not a reconstruction of a place or an actual fire service.
 const {x:cx,z:cz,width}=fire.lookout;
@@ -8,6 +8,14 @@ const body=[cx-width/2-.03,cx+width/2+.03,cz-.08,cz+.08];
 // walk right up to the panel. Keep half a panel of slack on either
 // side for a sidestep, stopping short of the police arch and far curb.
 const reading=[cx-width,cx+width,body[3],cz+5.5];
+const [arch]=fire.local(...civic.world(...civic.entrances['police-station']));
+const returnPath=[arch-width/2,reading[0],reading[2],reading[3]];
+// A sideways walk can point the camera at the other building. Only on
+// this short connection does the inset follow the ground in both directions.
+export function lookoutSide(x,z){
+  if(fire.within(x,z,reading))return 'fire-station';
+  if(fire.within(x,z,returnPath)&&civic.within(x,z,civic.approach))return 'police-station';
+}
 const [x,z]=fire.world(cx,cz);
 export const fireLookout=Object.freeze({
   ...s,x,z,width:width*fire.scale,view:Object.freeze(fire.world(cx,cz+1.51)),bounds:Object.freeze(fire.bounds(body))
