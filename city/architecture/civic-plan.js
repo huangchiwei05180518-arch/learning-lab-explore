@@ -3,6 +3,7 @@ import {civic} from './sites.js';
 
 // Local centre and size of the police lettering, shared with the street inset.
 export const civicNameplate=[.112,2.969,3.659,2.53,.597];
+export const civicHallPlate=[0,2.372,2.919,1.724,.301];
 export const civicVehicle={x:-43.112,z:34.556,yaw:0};
 // Keep only numeric tyre footprints. A hub reference here would retain
 // the entire vehicle after the player leaves the district.

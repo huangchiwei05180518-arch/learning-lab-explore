@@ -11,7 +11,7 @@ from window_route import capture, enter, start
 WATCH = """async()=>{
   const {PerspectiveCamera,Vector3}=await import('three');
   const {civic}=await import('./city/architecture/sites.js');
-  const {civicNameplate}=await import('./city/architecture/civic-plan.js');
+  const {civicNameplate,civicHallPlate}=await import('./city/architecture/civic-plan.js');
   const proto=PerspectiveCamera.prototype,update=proto.updateMatrixWorld;
   let eye;
   proto.updateMatrixWorld=function(...args){
@@ -19,8 +19,7 @@ WATCH = """async()=>{
     if(this.near===.08)eye=this;
     return result;
   };
-  window.plateGap=()=>{
-    const [dx,y,dz,width,height]=civicNameplate;
+  window.plateGaps=()=>[civicNameplate,civicHallPlate].map(([dx,y,dz,width,height])=>{
     const screen=document.querySelector('#world').getBoundingClientRect();
     const map=document.querySelector('#nearby-map').getBoundingClientRect();
     const top=[],left=[];
@@ -32,7 +31,7 @@ WATCH = """async()=>{
     }
     return Math.max(map.left-Math.max(...left),Math.min(...left)-map.right,
                     map.top-Math.max(...top),Math.min(...top)-map.bottom);
-  };
+  });
   window.staleCaptions=[];
   const place=document.querySelector('#location'),map=document.querySelector('#nearby-map');
   new MutationObserver(()=>{
@@ -128,9 +127,9 @@ def check(v):
     step_to("z", 40.39)
     look(p, 0, -.1)
     check_stop("arch", False)
-    gap = v.data["archGap"] = p.evaluate("plateGap()")
-    print("arch clearance", gap, flush=True)
-    assert gap >= 0
+    gaps = v.data["archGaps"] = p.evaluate("plateGaps()")
+    print("arch and hall clearance", gaps, flush=True)
+    assert min(gaps) >= 0
     sidestep(True)
     assert 39.8 < pose(p)["z"] < 41.2
     check_stop("far", True)
