@@ -1149,7 +1149,11 @@ body:has(.scene.scene-expanded){overflow:hidden}
   [data-large-hud] #viewer:has(#ride-board:not([hidden])) #rail-direction{padding-inline:3px;line-height:1.3}
   [data-large-hud] #viewer .station-room-actions button{padding-inline:8px}
   [data-large-hud] #viewer :is(.lesson-trail,.station-guide){font-size:.91rem}
-  [data-large-hud] #viewer :is(#building-use,#building-visit):not([hidden]){font-size:1rem;max-width:calc(100% - 143px)}
+  /* Keep longer actions, such as the R2 platform direction, inside
+     the touch target. Override the compact action-button nowrap. */
+  [data-large-hud] #viewer :is(#building-use,#building-visit):not([hidden]){
+    font-size:1rem;max-width:calc(100% - 143px);min-width:0;white-space:normal;text-wrap:balance
+  }
   [data-large-hud] #city-scene.flight-active #city-study-controls .mission-controls button{font-size:.92rem;padding-inline:3px}
 }
 

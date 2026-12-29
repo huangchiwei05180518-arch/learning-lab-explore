@@ -77,8 +77,27 @@ def check(v):
     inspect('track', {'ride-board', 'play-vault'})
     large(True)
     inspect('large', {'ride-board', 'play-vault'})
-    large(False)
     v.weight('track')
+
+    select(page, 'island-sports')
+    view(page)
+    for expanded in (False, True):
+        if expanded:
+            press(page, INSET)
+            settle(page)
+        onward = page.locator('#building-visit')
+        assert onward.inner_text() == '走到體育館站月台'
+        assert onward.evaluate("""b => {
+          const r=b.getBoundingClientRect(), label=document.createRange();
+          label.selectNodeContents(b);
+          return b.scrollWidth<=b.clientWidth+1 && [...label.getClientRects()].every(line =>
+            line.left>=r.left && line.right<=r.right && line.top>=r.top && line.bottom<=r.bottom &&
+            b.contains(document.elementFromPoint(line.right-2, line.y+line.height/2)));
+        }""")
+        v.shot('station-open' if expanded else 'station')
+    press(page, INSET)
+    large(False)
+    v.weight('station')
 
     for place, key in [('aviation-terminal', 'play-plane'), ('passenger-pier', 'ride-cycle')]:
         select(page, place)
