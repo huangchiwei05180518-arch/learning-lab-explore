@@ -3,7 +3,8 @@ import {projectPin} from './path-hud.js';
 import {landmarks,buildingById,emblem} from './landmarks.js';
 import {gateFaces} from './architecture/metro-plan.js';
 import {teachingSigns} from './architecture/teaching-wing.js';
-import {busLine,gridHall,skyDeck,waferLab} from './architecture/sites.js';
+import {civicNameplate} from './architecture/civic-plan.js';
+import {busLine,civic,gridHall,skyDeck,waferLab} from './architecture/sites.js';
 import {canopies,dutyDesk,stops} from './architecture/shuttle-plan.js';
 
 import {lookoutSide} from './fire-lookout.js?v=island-streets-1';
@@ -59,6 +60,11 @@ const collision=([l,t,r,b],zones)=>zones.some(([a,c,d,e])=>l<d&&r>a&&b>c&&t<e);
 // actual edges like a station gate, so the inset only moves when it
 // would cover a sign. Keep the metro's own gate registry unchanged.
 const entranceFaces=new Map(gateFaces);
+const policeFace=[-1,1].flatMap(side=>{
+  const [dx,y,dz,width,height]=civicNameplate;
+  const [u,v]=civic.world(civic.hall[0]+dx+side*width/2,civic.origin[1]+dz);
+  return [[u,y-height/2,v],[u,y+height/2,v]];
+});
 entranceFaces.set('observatory',skyDeck.westSigns.flatMap(({x,y,z,width,height})=>{
   const corners=[];
   for(const side of [-1,1]){
@@ -190,6 +196,24 @@ function vicinity(viewer,refresh){
     if(!map.hidden){map.hidden=true;if(expanded)toggle(false);}
   }
   const readingStop=()=>use&&!use.hidden&&curbEquipment.has(use.dataset.equipment);
+  function caption(focus){
+    put(name,focus.name);
+    map.dataset.id=focus.id;
+    const local=lights.buildings.get(focus.id);
+    if(local)map.dataset.lamp=local.level;
+    else delete map.dataset.lamp;
+    map.setAttribute('aria-label',(expanded?'收合':'展開')+'附近地圖，'+focus.name+
+      (local?'，入口燈'+local.label+'，'+local.progress:''));
+  }
+  // A key-up can complete a step between frames. Switch all three
+  // captions in the same turn, leaving map geometry to the next draw.
+  function syncLookout(p){
+    const side=lookoutAt(p);
+    if(side&&!map.hidden&&map.dataset.id!==side){
+      caption(buildingById.get(side));
+      signature='';
+    }
+  }
   function show(p,focus,w,h,used,gate,workshop){
     const side=lookoutAt(p);
     if(side)focus=buildingById.get(side);
@@ -225,8 +249,8 @@ function vicinity(viewer,refresh){
     // map below the title if it fits above the directional pad.
     const openWorkshop=expanded&&workshop&&gate;
     const room=h-(openWorkshop?map.offsetHeight||bh:bh)-116;
-    const move=gate&&!compact&&(!expanded||openWorkshop)&&
-      collision(gate,[[w-bw-20,100,w,100+bh+(west?0:23)]]);
+    const move=gate&&(!compact||side==='police-station')&&(!expanded||openWorkshop)&&
+      collision(gate,[[w-bw-20,100,w,100+bh+(compact?7:west?0:23)]]);
     const top=move?Math.round(Math.max(100,Math.min(gate[3]+3,room))):platform?h*.5-25:100;
     const offset=move?top+'px':'';
     if(map.style.top!==offset)map.style.top=offset;
@@ -247,13 +271,7 @@ function vicinity(viewer,refresh){
     map.toggleAttribute('data-short',short&&!counter);
     map.toggleAttribute('data-counter',counter);
     map.toggleAttribute('data-compact',compact);
-    put(name,focus.name);
-    map.dataset.id=focus.id;
-    const local=lights.buildings.get(focus.id);
-    if(local)map.dataset.lamp=local.level;
-    else delete map.dataset.lamp;
-    map.setAttribute('aria-label',(expanded?'收合':'展開')+'附近地圖，'+focus.name+
-      (local?'，入口燈'+local.label+'，'+local.progress:''));
+    caption(focus);
     if(short&&!expanded&&!counter)return;
     const scale=Math.min(expanded?3.82:2.05,
       (cx-(expanded?21:7))/(Math.abs(focus.x-p.x)+2),
@@ -303,7 +321,7 @@ function vicinity(viewer,refresh){
       }
     }
   }
-  return {hide,show,readingStop};
+  return {hide,show,readingStop,syncLookout};
 }
 
 export function createSkyTags(viewer,refresh){
@@ -371,7 +389,7 @@ export function createSkyTags(viewer,refresh){
     if(inset.readingStop())hideLabels=true;
     if(host.hidden!==hideLabels)host.hidden=hideLabels;
     const entrance=arrivalFocus(place);
-    const sign=entrance&&entranceFaces.get(entrance.id);
+    const sign=lookoutAt(place)==='police-station'?policeFace:entrance&&entranceFaces.get(entrance.id);
     const workshop=!sign&&!place.flying&&workshopFace(eye);
     const shelter=!place.flying&&!sign&&!workshop&&shelterFace(eye);
     const gate=gateRect(sign||workshop?.corners||shelter?.corners,project,w,h);
@@ -429,5 +447,5 @@ export function createSkyTags(viewer,refresh){
     }
     for(const [d,tag] of tags)if(tag.hidden===keep.has(d))tag.hidden=!tag.hidden;
   }
-  return {update,hide};
+  return {update,hide,syncLookout:inset.syncLookout};
 }

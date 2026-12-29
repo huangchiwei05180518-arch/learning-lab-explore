@@ -7,12 +7,50 @@ from visit_receipt import test_visit
 from window_route import capture, enter, start
 
 
+# Project the actual blue arch plate with the live camera. Observe only.
+WATCH = """async()=>{
+  const {PerspectiveCamera,Vector3}=await import('three');
+  const {civic}=await import('./city/architecture/sites.js');
+  const {civicNameplate}=await import('./city/architecture/civic-plan.js');
+  const proto=PerspectiveCamera.prototype,update=proto.updateMatrixWorld;
+  let eye;
+  proto.updateMatrixWorld=function(...args){
+    const result=update.apply(this,args);
+    if(this.near===.08)eye=this;
+    return result;
+  };
+  window.plateGap=()=>{
+    const [dx,y,dz,width,height]=civicNameplate;
+    const screen=document.querySelector('#world').getBoundingClientRect();
+    const map=document.querySelector('#nearby-map').getBoundingClientRect();
+    const top=[],left=[];
+    for(const i of [-1,1])for(const j of [-1,1]){
+      const [x,z]=civic.world(civic.hall[0]+dx+i*width/2,civic.origin[1]+dz);
+      const pt=new Vector3(x,y+j*height/2,z).project(eye);
+      top.push(screen.top+(1-pt.y)*screen.height/2);
+      left.push(screen.left+(1+pt.x)*screen.width/2);
+    }
+    return Math.max(map.left-Math.max(...left),Math.min(...left)-map.right,
+                    map.top-Math.max(...top),Math.min(...top)-map.bottom);
+  };
+  window.staleCaptions=[];
+  const place=document.querySelector('#location'),map=document.querySelector('#nearby-map');
+  new MutationObserver(()=>{
+    const label=place.innerText.trim();
+    if(['警察局','消防局'].includes(label)&&!map.hidden&&!map.innerText.includes(label))
+      staleCaptions.push([label,map.innerText]);
+  }).observe(place,{childList:true,characterData:true,subtree:true});
+}"""
+
+
 def check(v):
     p = v.page
     p.set_default_timeout(90000)
     v.weight("plaza")
     start(p)
     enter(p, "police-station", "civic")
+
+    p.evaluate(WATCH)
 
     def check_stop(name, fire):
         p.wait_for_function("document.querySelector('#street-load').hidden")
@@ -88,7 +126,11 @@ def check(v):
     check_stop("entrance", False)
     v.weight("police")
     step_to("z", 40.39)
+    look(p, 0, -.1)
     check_stop("arch", False)
+    gap = v.data["archGap"] = p.evaluate("plateGap()")
+    print("arch clearance", gap, flush=True)
+    assert gap >= 0
     sidestep(True)
     assert 39.8 < pose(p)["z"] < 41.2
     check_stop("far", True)
@@ -118,6 +160,8 @@ def check(v):
     look(p, -pi / 2, -.1)
     check_stop("face-garage", False)
     v.weight("police-return")
+    stale = v.data["staleCaptions"] = p.evaluate("staleCaptions")
+    assert not stale, stale
     press(p, "#plaza")
     p.wait_for_function("document.querySelector('#location').innerText==='中央廣場'")
     capture(v, "plaza")

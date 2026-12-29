@@ -981,6 +981,7 @@ export async function startWalk(canvas, onChange, onLost, {stage,cards=new Map()
     if(!next.subway||next.rail?.aboard||next.district!==alightedAt)alightedAt='';
     if(next.subway&&(alightedAt||visit.toStreet))next.metroExit=true;
     if(glide)next.arriving=true;
+    if(next.district==='police-station'||next.district==='fire-station')skyTags.syncLookout(place);
     onChange(next);
   }
   // Resizing a WebGL drawing buffer clears it. A paused walk keeps its

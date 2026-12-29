@@ -7,7 +7,7 @@ import {civicCar} from './civic-car.js';
 import {attendant} from './people.js';
 import {floor,hangingLight,planter} from './finishes.js';
 import {civicRoomById,roomWalls} from '../civic-rooms.js?v=island-streets-1';
-import {civicViews,separateRoom,attendantFoot,queueMachine,crossingTable,reception,waiting,servicePost,postX,shelf,
+import {civicNameplate,civicViews,separateRoom,attendantFoot,queueMachine,crossingTable,reception,waiting,servicePost,postX,shelf,
   comms,locker,equipmentBench,civicRoutePoint,dutyAnchors,carHome} from './civic-plan.js';
 import {contains} from './mall-plan.js';
 import {inSight} from './fixtures.js';
@@ -108,7 +108,7 @@ function envelope(s){
   }
   s.part({streetSign:true},()=>{
     soft(marine,0,2.935,3.569,4.732,.735,.162,.132);
-    sign('警 察 局',.112,2.969,3.659,2.53,.597,0,blueInk);
+    sign('警 察 局',...civicNameplate,0,blueInk);
     sign('110',-1.731,2.969,3.661,.909,.451,0,'#f5cd80','#102f53');
     sign('市民資訊廳',0,2.372,2.919,1.724,.301,0,blueInk);
   });
