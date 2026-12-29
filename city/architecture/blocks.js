@@ -1,3 +1,4 @@
+import {fireLookoutAt} from '../fire-lookout.js?v=island-streets-1';
 import {onCampWalk} from '../camp-exhibition.js?v=city-camp-indoors-1';
 import {cleanProfile} from './wafer-forms.js';
 import {greenSlope,teachingSilhouette} from './slope-forms.js';
@@ -202,6 +203,7 @@ const toApron=[
   skyDeck.approach[1],skyDeck.local(...spaceCentre.world(spaceCentre.approach[0],0))[0],
   skyDeck.approach[2],skyDeck.approach[3]
 ];
+const lookoutBlock=blocks.find(block=>block.site===fire);
 export const streamedPlaces=new Set(blocks.flatMap(b=>b.places));
 export const approachRange=block=>block.range??8.4;
 function distance(place,block){
@@ -439,6 +441,10 @@ export function createBlocks({scene,software,equipment,refresh,measure=()=>0,con
     }
     if(besideBus(place))return shuttleBlock;
     const changing=connecting();
+    // A walk from the police entrance used to keep its old guide here,
+    // even after the street caption had changed to the fire station.
+    // Only the reading strip overrides the usual hold at the seam.
+    if(!changing&&!place.flying&&!place.elevation&&fireLookoutAt(place.x,place.z)==='observe')return lookoutBlock;
     let best=null,cost=Infinity;
     for(const block of blocks){
       // The spaceport walk crosses directly over the B1 tracks. A street

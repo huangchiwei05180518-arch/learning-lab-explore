@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import * as T from '../../vendor/three.module.js';
 import {createBlocks,blocks} from '../../city/architecture/blocks.js';
 import {fire,mall,civic,marketSite,airfield,harbour,clinic,farm,gridHall,waferLab,metroLine,spaceCentre} from '../../city/architecture/sites.js';
+import {fireLookout} from '../../city/fire-lookout.js?v=island-streets-1';
 import {createMetro} from '../../city/metro.js';
 import {shuttleStops} from '../../city/shuttle.js?v=city-shuttle-1';
 import {limits} from '../../city/architecture/resources.js';
@@ -261,6 +262,22 @@ for(const z of [43.58,43.71,43.84]){
   for(const p of [...pavement,...pavement.slice().reverse()])walk(p);
   const loads=events.slice(start).filter(([phase])=>phase==='request').map(([,id])=>id);
   assert.ok(loads.includes('shuttle')&&!loads.includes('rail'),[z,loads]);
+}
+// Approaching the sign on foot must not preserve the police sign-in
+// task via the old block's hold margin. Check the reverse walk too.
+{
+  const [x,z]=fireLookout.view;
+  const [u,v]=civic.world(...civic.entrances['police-station']);
+  const door={...enter(civic),x:u,z:v};
+  const [a,b]=fire.world(fire.lookout.x-fire.lookout.width*.22,fire.lookout.z+1.51);
+  const sign={...door,x:a,z:b};
+  for(const [place,id] of [[door,'civic'],[sign,'fire'],[{...sign,x,z},'fire'],[door,'civic']]){
+    assert.equal(loader.targetAt(place),id);
+    walk(place);
+    await ready(place,id);
+    assert.deepEqual(loader.sizes().filter(row=>row.lod==='near').map(row=>row.id),[id]);
+    assert.equal(loader.walkAt(place)?.id==='police-station',id==='civic');
+  }
 }
 // Crossing a doorway releases both mesh controls and non-mesh controls
 // such as a live vehicle beacon. No detached route may answer afterwards.
