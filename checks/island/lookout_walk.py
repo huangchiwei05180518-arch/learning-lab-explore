@@ -42,25 +42,36 @@ def check(v):
             assert p.locator("#building-visit").is_visible()
             assert "警察局取號" in p.locator("#building-visit").inner_text()
 
-    def steps(n, reverse=False):
-        for _ in range(n):
-            if v.touch:
-                key = "down" if reverse else "up"
-                press(p, '.pad [data-key="' + key + '"]')
-            else:
-                p.locator("#world").focus()
-                p.keyboard.press("s" if reverse else "w")
-            settle(p)
+    def step(reverse=False):
+        if v.touch:
+            key = "down" if reverse else "up"
+            press(p, '.pad [data-key="' + key + '"]')
+        else:
+            p.locator("#world").focus()
+            p.keyboard.press("s" if reverse else "w")
+        settle(p)
+
+    def step_to(axis, target):
+        # A tap can span more than one frame under software rendering.
+        # Finish on the intended side of the hydrant without teleporting.
+        distance = target - pose(p)[axis]
+        for _ in range(12):
+            remaining = target - pose(p)[axis]
+            if abs(remaining) <= .23 or remaining * distance <= 0:
+                assert abs(remaining) < .45
+                return
+            step(reverse=axis == "z" and distance > 0)
+        raise AssertionError(("blocked", axis, target, pose(p)))
 
     def sidestep(right):
+        goal = -35.105 if right else -38.17
         if v.touch:
             look(p, -pi / 2 if right else pi / 2)
-            steps(8)
+            step_to("x", goal)
             look(p, 0, -.13)
         else:
             p.locator("#world").focus()
             key = "d" if right else "a"
-            goal = -35.105 if right else -38.17
             p.keyboard.down(key)
             try:
                 for _ in range(90):
@@ -76,13 +87,13 @@ def check(v):
 
     check_stop("entrance", False)
     v.weight("police")
-    steps(6 if v.touch else 5)
+    step_to("z", 40.39)
     check_stop("arch", False)
     sidestep(True)
     assert 39.8 < pose(p)["z"] < 41.2
     check_stop("far", True)
     v.weight("lookout")
-    steps(4 if v.touch else 3)
+    step_to("z", 38.99)
     look(p, 0, -.196)
     check_stop("middle", True)
     point = pose(p)
@@ -93,12 +104,12 @@ def check(v):
     press(p, "#nearby-map")
     p.locator('#nearby-map[aria-expanded=false]').wait_for()
     assert pose(p) == point
-    steps(2)
+    step_to("z", 38.04)
     look(p, 0, -.45)
     assert pose(p)["z"] < 38.52
     check_stop("close", True)
     # Clear the hydrant on the street side of the police arch.
-    steps(4 if v.touch else 3, reverse=True)
+    step_to("z", 39.55)
     look(p, 0, -.16)
     check_stop("back", True)
     v.weight("reading")
