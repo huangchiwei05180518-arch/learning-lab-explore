@@ -160,6 +160,7 @@ export function decorateMap(){
 
 function vicinity(viewer,refresh){
   const boarding=viewer.querySelector('#rail-action'),use=viewer.querySelector('#building-use');
+  const actions=[...viewer.querySelectorAll('#building-visit,#building-use,#city-place-action')];
   const map=document.createElement('button');
   map.type='button';map.id='nearby-map';map.hidden=true;
   const svg=draw('svg',{'aria-hidden':true,viewBox:'0 0 140 78'},map);
@@ -222,8 +223,12 @@ function vicinity(viewer,refresh){
     // Only supplement an existing street inset. Keep remote trails free
     // of empty maps and keep the existing sightline selection when flying.
     if(!focus)return hide();
-    const local=!!stop&&!p.flying&&!side;
-    if(local)focus=stop;
+    // Inside a visitor stop the active task belongs to the ground below
+    // the player, even when a roof across the street is in the frame.
+    // Keep the independent sightline badges for orientation.
+    const sight=focus,atStop=stop&&!p.flying&&!side;
+    const local=atStop&&!stop.mount;
+    if(atStop&&(local||actions.some(b=>!b.hidden)))focus=stop;
     if(map.hidden)map.hidden=false;
     const short=h<416;
     const narrow=w<680;
@@ -235,6 +240,7 @@ function vicinity(viewer,refresh){
     // Use the same compass at route boards and wildlife labels. The full
     // map stays one tap away without intercepting the observation.
     const counter=narrow&&!expanded&&!p.flying&&!side&&(local||atDesk||readingStop()||
+      (use&&!use.hidden&&(focus.owner==='farm'||focus.owner==='market'))||
       (focus.owner==='civic'&&focus.site.within(p.x,p.z,focus.site.eaves,.32))||
       ((focus.owner==='market'||focus.owner==='clinic'||focus.owner==='air')&&
        focus.site.within(p.x,p.z,focus.site.approach,.67)));
@@ -243,8 +249,11 @@ function vicinity(viewer,refresh){
     const west=focus.site===skyDeck&&!!gate&&narrow&&!short&&!expanded&&!counter;
     // Keep the department name visible across the police/fire boundary.
     // A short viewport already uses the single-line name button.
+    // Looking across a narrow street, keep the opposite shop sign
+    // visible below the inset. Its caption still describes this side.
+    const across=w<340&&!counter&&sight!==focus&&focus.owner==='mall';
     const compact=west&&gate[1]>=154&&gate[1]<192||
-      narrow&&!short&&!expanded&&!!side;
+      narrow&&!short&&!expanded&&(!!side||across);
     const bw=compact?148:counter?46:expanded?short?158:270:narrow?108:140;
     const bh=counter||compact?46:short?expanded?96:44:expanded?192:narrow?92:116;
     // Leave the R2 entrance sign clear before the boarding button appears,

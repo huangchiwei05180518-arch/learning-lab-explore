@@ -30,7 +30,7 @@ import {fireLookoutAt} from './fire-lookout.js?v=island-streets-1';
 import {readingAt,readingNook} from './campus-reading.js?v=city-campus-reading-1-sign-1';
 import {plazaParallaxAt} from './plaza-parallax.js?v=city-plaza-parallax-1-copy-1';
 import {courtAt,courtCrosses} from './rain-court.js?v=city-rain-court-1';
-import {marketAt} from './neighborhood-market.js?v=city-neighborhood-market-1';
+import {isMarketLocation,marketAt} from './neighborhood-market.js?v=city-neighborhood-market-1';
 import {createShuttle,curbs} from './shuttle.js?v=city-shuttle-1';
 import {forecourtRestAt,forecourtRestCovered} from './forecourt-rest.js?v=city-forecourt-rest-1';
 import {centerWayAt} from './center-wayfinding.js?v=city-ground-1';
@@ -62,6 +62,7 @@ import {buildSlitParts,slitView} from './slit-apparatus.js';
 import {createBlocks,streamedPlaces} from './architecture/blocks.js';
 import {addWaymarks,signLayer} from './architecture/waymarks.js';
 import {createSkyTags,arrivalFocus} from './sky-tags.js';
+import {buildingById} from './landmarks.js';
 import {mapPath} from './map-path.js';
 import {disposeBlock,sceneBytes,reportBudget,limits} from './architecture/resources.js';
 import {dusk,lightLayer} from './architecture/shell.js';
@@ -977,10 +978,13 @@ export async function startWalk(canvas, onChange, onLost, {stage,cards=new Map()
     else if(!paused||disposed)visit.sync((ready||crossing||!!interior)&&!equipment.riding);
     equipment.sync(ready&&place.mode==='walk'&&!place.flying,visit.moving);
     const next=state(status);
-    // Match the HUD's whole waiting zone, including the approach to the
-    // timetable. A curb or habitat has no roof for the sightline picker.
+    // Use the same place as the visit and Return buttons. Market stalls
+    // share a reading source with the boutique, but have their own map ID.
     const here=districtById.get(next.district);
-    insetStop=curbs[next.busStop]||(here?.kind==='ecology'?here:null);
+    const facade=buildingById.get(halls[next.hall]?next.hall:isMarketLocation(next)?'market':next.district);
+    // Directory-only entries (e.g. the upstairs cinema) have no street
+    // coordinates. A station uses its curb, never the directory icon.
+    insetStop=curbs[next.busStop]||(here?.kind==='ecology'?here:facade?.mount?facade:null);
     // Alighting and waiting share the same boarding zone. Keep the exit
     // direction until the passenger surfaces, switches stops or reboards.
     if(!next.subway||next.rail?.aboard||next.district!==alightedAt)alightedAt='';

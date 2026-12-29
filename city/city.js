@@ -756,7 +756,10 @@ function showState(next){
   }
   if(overview)entry='walk';
   else if(!next.flying&&!aboard&&placeIds.has(here))entry=here;
-  setText(returnToEntry,next.inRoom?'出館':'回到入口');
+  // The shared café corridor returns to the main arcade entrance, not
+  // to the last store. Name the destination before the visitor leaves.
+  const mallExit=next.indoors==='mall-passage'&&entry==='shopping-centre';
+  setText(returnToEntry,next.inRoom?'出館':mallExit?'回商場正門':'回到入口');
   returnToEntry.hidden=!!next.door||focused||overview||!engine||!!aboard||!!cameraMode||expansion.active;
   const flatGym=next.hall==='sports'&&!overview&&!cameraMode&&(!engine||next.roomUnavailable);
   const gymGuide=!focused&&!overview&&!cameraMode&&!expansion.active&&!next.changing&&(flatGym||!!next.sports);

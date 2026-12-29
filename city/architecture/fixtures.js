@@ -69,7 +69,9 @@ export const till=fixture('till',[-8.888,2.578,36.685,Math.PI],[-1.95,1.979,-1.1
 });
 export const cafe=fixture('coffee',[3.463,.111,35.037,-half],[-1.774,1.848,-1.257,.297],{
   actions:{brew:[-1.86,1.863,.297,1.663]},
-  views:[[-.153,1.233,0,-.254],[.038,1.39,0,-.286]]
+  // First frame both signs clear of the touch pad, then step in
+  // towards the machine. Both stops are within reach of the same cup.
+  views:[[-.055,1.603,0,-.266],[-.073,1.446,0,-.301]]
 });
 // Keep the tailoring display behind the left window. The straight
 // aisle at x=8 connects the street door and the indoor arcade.

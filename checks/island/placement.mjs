@@ -189,7 +189,11 @@ for(const [x,z] of [[-25,9],[24.5,6.4],[7.78,13.1]]){
   assert.ok(Math.hypot(a-u,b-v,point.x-x,point.z-z)<1e-7);
 }
 const programs=await Promise.all(blocks.filter(b=>[school,library,gym,civic,marketSite,airfield,harbour,clinic,farm,gridHall,waferLab,metroLine,busLine,stationSite].includes(b.site)).map(b=>b.load()));
-const start={market:[...marketSite.world(...marketSite.entrances.market),0],'mall-balcony':[...mall.world(-9.254,33.601),2.55],cafe:[...mall.world(2.23,34.884),0]};
+const start={
+  market:[...marketSite.world(...marketSite.entrances.market),0],
+  'mall-balcony':[...mall.world(-9.254,33.601),2.55],
+  cafe:walks.find(w=>w.id==='clothing-shop').stops.at(-1).slice(1,3)
+};
 const devices=new Set();
 let steps=0;
 for(const walk of [...walks,...programs.flatMap(m=>m.walks)]){

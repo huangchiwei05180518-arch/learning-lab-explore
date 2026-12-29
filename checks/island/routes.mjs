@@ -47,7 +47,8 @@ function advance(x,z,y,tx,tz){
 const origin={
   'mall-balcony':[-9.254,33.601,2.55],
   market:[...market.entry,0],
-  cafe:[2.23,34.884,0]
+  // The cafe visit starts where the clothing-store guide hands over.
+  cafe:walks.find(w=>w.id==='clothing-shop').stops.at(-1).slice(1,3)
 };
 // A walk planned around a counter can still strand a visitor who walks
 // straight at the exit after sewing. Check the full route, including both
