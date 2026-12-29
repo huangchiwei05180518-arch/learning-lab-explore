@@ -3,6 +3,7 @@
 import assert from 'node:assert/strict';
 import {landmarks,buildingById} from '../../city/landmarks.js';
 import {screened,arrivalFocus} from '../../city/sky-tags.js';
+import {fireLookout} from '../../city/fire-lookout.js?v=island-streets-1';
 import {walkingHeight,eyeHeight} from '../../city/terrain.js';
 
 for(const d of landmarks){
@@ -15,6 +16,14 @@ for(const d of landmarks){
 }
 assert.equal(arrivalFocus({x:4.32,z:13.19,yaw:Math.PI})?.id,'library');
 assert.equal(arrivalFocus({x:4.32,z:11.19,yaw:Math.PI}),undefined);
+
+{
+  const [x,z]=fireLookout.view;
+  const sign={x,z,yaw:0};
+  assert.equal(arrivalFocus(sign)?.id,'fire-station');
+  assert.notEqual(arrivalFocus({...sign,elevation:-2})?.id,'fire-station');
+  assert.equal(arrivalFocus({...sign,flying:true}),undefined);
+}
 
 function blocked(x,z,subject,lift=0){
   const eye={x,z,y:walkingHeight(x,z)+eyeHeight+lift};
