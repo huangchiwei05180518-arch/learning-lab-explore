@@ -558,6 +558,7 @@ body:has(.scene.scene-expanded){overflow:hidden}
 #viewer:has(> #street-load.landing:not([hidden])) #world{opacity:0}
 /* Keep the rendered island in view during map travel. Keep the map,
    full screen and return buttons available for a change of destination. */
+#viewer:has(> #street-load.landing:not([hidden])) :is(.sky-tags,#nearby-map),
 #viewer[data-glide] :is(.viewer-bottom,.markers,.city-observation-pins,#nearby-map),
 #viewer[data-glide] .city-hud button:not(#city-map-toggle){visibility:hidden!important}
 #viewer[data-glide] #street-load.pending{

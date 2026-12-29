@@ -10,6 +10,7 @@ def select(p, place):
     press(p, '#city-map-toggle')
     press(p, f'#city-map-content [data-place-id="{place}"]')
     p.wait_for_function("!document.querySelector('#viewer[data-glide]')", timeout=80000)
+    p.locator('#street-load').wait_for(state='hidden')
     settle(p)
 
 
@@ -17,6 +18,21 @@ def check(v):
     p = v.page
     m = p.locator(INSET)
     v.weight('plaza')
+    # A cold arrival can still be installing the station after map travel.
+    # Sample actual landing frames separately from the finished sign.
+    p.evaluate("""()=>{
+      window.landing = {samples:0, covered:0};
+      function watch(){
+        if(document.querySelector('#street-load.landing:not([hidden])')){
+          landing.samples++;
+          const inset=document.querySelector('#nearby-map');
+          if(inset?.offsetWidth && getComputedStyle(inset).visibility==='visible')
+            landing.covered++;
+        }
+        requestAnimationFrame(watch);
+      }
+      watch();
+    }""")
     for key, word in [
         ('shuttle-old', '車站前'), ('shuttle-plaza', '中央廣場'), ('shuttle-shops', '商圈'),
         ('ecosystem-estuary', '河口'), ('mountain-band-rong', '榕楠林帶'),
@@ -75,6 +91,8 @@ def check(v):
     settle(p)
     assert not m.is_visible()
     v.shot('returned')
+    v.data['loading'] = p.evaluate('window.landing')
+    assert not v.data['loading']['covered']
     v.peak()
 
 
