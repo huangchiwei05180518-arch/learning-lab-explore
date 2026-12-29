@@ -92,7 +92,8 @@ export function buildNeighborhoodMarket(b,surface,lettering=surface){
       const start=k;
       while(k<17&&(bits&(1<<(16-k))))k++;
       const x=-.171+start*.019,y=.004-i*.393-j*.019;
-      quad(marks,face(x,y),face(x+(k-start+1)*.019,y),face(x,y-.019),face(x+(k-start+1)*.019,y-.019));
+      const right=x+(k-start+1)*.019;
+      quad(marks,face(x,y),face(x,y-.019),face(right,y),face(right,y-.019));
     }
   }));
   lettering(marks,cream);

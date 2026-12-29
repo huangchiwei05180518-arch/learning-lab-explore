@@ -46,12 +46,12 @@ export function softwareRenderer(canvas, campus, {useCameraNear=false,worldMatri
     image=ctx.createImageData(width,height);pixels=new Uint32Array(image.data.buffer);depth=new Float32Array(width*height);
   }
   // Screen space barycentric coordinates interpolate reciprocal depth linearly.
-  function triangle(ax,ay,az,bx,by,bz,cx,cy,cz,color,opacity,texture,uv) {
+  function triangle(ax,ay,az,bx,by,bz,cx,cy,cz,color,opacity,frontOnly,texture,uv) {
     const area=(bx-ax)*(cy-ay)-(by-ay)*(cx-ax);
-    // The two sign atlases use FrontSide in WebGL. Projected Y points
+    // Atlas labels and solid ink use FrontSide in WebGL. Projected Y points
     // down, so a positive winding is the unreadable back of a label.
     // Discard it before the depth write, also for near-clipped triangles.
-    if(Math.abs(area)<.001||(texture&&area>0))return;
+    if(Math.abs(area)<.001||(frontOnly&&area>0))return;
     const x0=Math.max(0,Math.ceil(Math.min(ax,bx,cx)-.5)),x1=Math.min(width-1,Math.floor(Math.max(ax,bx,cx)-.5));
     const y0=Math.max(0,Math.ceil(Math.min(ay,by,cy)-.5)),y1=Math.min(height-1,Math.floor(Math.max(ay,by,cy)-.5));
     if(x1<x0 || y1<y0)return;
@@ -146,6 +146,7 @@ export function softwareRenderer(canvas, campus, {useCameraNear=false,worldMatri
         q[n+1]=m[1]*x+m[5]*y+m[9]*z+m[13];
         q[n+2]=-(m[2]*x+m[6]*y+m[10]*z+m[14]);
       }
+      const frontOnly=!!texture||mesh.material.userData?.inscription;
       const uv=texture?new Float32Array(6):null;
       for(let i=0;i<colors.length;i++){
         const n=i*3;
@@ -160,7 +161,7 @@ export function softwareRenderer(canvas, campus, {useCameraNear=false,worldMatri
           uv[k*2]=texture.uv[j];uv[k*2+1]=texture.uv[j+1];
         }
         if(za>=near && zb>=near && zc>=near){
-          triangle(hw+fx*q[a]/za,hh-fy*q[a+1]/za,1/za,hw+fx*q[b]/zb,hh-fy*q[b+1]/zb,1/zb,hw+fx*q[c]/zc,hh-fy*q[c+1]/zc,1/zc,color,opacity,texture,uv);
+          triangle(hw+fx*q[a]/za,hh-fy*q[a+1]/za,1/za,hw+fx*q[b]/zb,hh-fy*q[b+1]/zb,1/zb,hw+fx*q[c]/zc,hh-fy*q[c+1]/zc,1/zc,color,opacity,frontOnly,texture,uv);
           continue;
         }
         const points=[],corners=[a,b,c];
@@ -174,7 +175,7 @@ export function softwareRenderer(canvas, campus, {useCameraNear=false,worldMatri
           }
         }
         const p=points.map(([x,y,z])=>[hw+fx*x/z,hh-fy*y/z,1/z]);
-        for(let k=1;k<p.length-1;k++)triangle(...p[0],...p[k],...p[k+1],color,opacity,texture,
+        for(let k=1;k<p.length-1;k++)triangle(...p[0],...p[k],...p[k+1],color,opacity,frontOnly,texture,
           texture&&[0,k,k+1].flatMap(i=>points[i].slice(3)));
       }
     }

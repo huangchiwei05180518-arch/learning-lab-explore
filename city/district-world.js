@@ -225,11 +225,28 @@ export function districtMeshes(place,cards,waterState='low') {
   return list;
 }
 
-function surface(list,vertices,color){
+// Unlike paint on walls, exposed lettering must never be seen through
+// the back when the camera's near plane has cut away its support.
+const inks=new Map();
+function surface(list,vertices,color,inscription=false,centre){
   const geometry=new T.BufferGeometry();
   geometry.setAttribute('position',new T.Float32BufferAttribute(vertices,3));
   geometry.computeVertexNormals();
-  mesh(list,geometry,color,0,0,0,1,1,1);
+  if(!inscription)return mesh(list,geometry,color,0,0,0,1,1,1);
+  if(!inks.has(color)){
+    const ink=new T.MeshStandardMaterial({color,roughness:.82,side:T.FrontSide});
+    ink.userData={shared:true,inscription:true};
+    inks.set(color,ink);
+  }
+  const label=new T.Mesh(geometry,inks.get(color));
+  if(centre){
+    const [x,z]=centre;
+    geometry.translate(-x,0,-z);
+    label.position.set(x,0,z);
+    label.userData={architecture:'reading-inlay',localGeometry:true};
+    label.updateMatrix();
+  }
+  list.push(label);
 }
 function strip(points,halfWidth,height){
   const vertices=[], pairs=points.map(([x,z],i)=>{
@@ -257,7 +274,7 @@ function spaced(points) {
 export function streetMeshes(){
   const list=[],b=builder(list);
   civicGround(b);
-  buildFireLookout(b,(vertices,color)=>surface(list,vertices,color));
+  buildFireLookout(b,(vertices,color)=>surface(list,vertices,color,true));
   urbanWalkwaySurfaces((vertices,color)=>surface(list,vertices,color),transportLinks);
   const roadStart=list.length;
   buildShuttleStops(b,(vertices,color)=>surface(list,vertices,color));
@@ -269,7 +286,7 @@ export function streetMeshes(){
   buildNeighborhoodMarket(b,draw,(vertices,color)=>{
     // The two original glyphs share the building sign switch, while
     // the post, hexagon and trail arrows remain part of the pavement.
-    draw(vertices,color);
+    surface(list,vertices,color,true);
     const words=list.at(-1);
     words.layers.set(signLayer);
     words.userData.architecture='street-letters';
@@ -382,7 +399,7 @@ export function trailMeshes(line){
   drawCampusWay((vertices,color)=>surface(list,vertices,color));
   drawCenterWay((vertices,color)=>surface(list,vertices,color));
   drawPlazaParallax((vertices,color)=>surface(list,vertices,color));
-  buildCampusReading(b,(vertices,color)=>surface(list,vertices,color));
+  buildCampusReading(b,(...args)=>surface(list,...args));
   return list;
 }
 

@@ -24,3 +24,20 @@ python checks/island/field_camera_transfer.py --out /tmp/sign-transfer --width 3
 ```
 
 第一組從廣場實走，經車庫操作捲門、書店掃碼、體育館取號與測網高，轉頭再返回。第二組用原站儲存位置取固定視點，與實走紀錄分列。第三組帶著相片往返消防局與商場，保留原有拍照時的額外空間檢查。行動版為 Chromium 觸控模擬。
+
+## 書架、港灣與同型招牌
+
+圖書館戶外 A、B 架兩側各有獨立字形。從館側貼近綠牌，近裁切面可以切掉板體，這時遠側的字也必須消失。市場柱牌、望火樓視線圖與圖書館的實體筆畫只朝讀者繪製，保留地面、板體和其他景物的雙面繪圖。B02 地牌在走過後朝回程轉正。港口沿用岸側「客運棧橋／沿港灣步道回岸」和海側「往棧橋／候船棚」的獨立牌面。
+
+下列檢查沿用[圖書館與戶外閱覽角](campus-fronts.md)和原有棧橋配置。掃描器用測試頁面的匯入對照表在場景外逐區建立模型，不可將其網路用量計入遊客路線。輸出含貼圖三角面數、實體筆畫面數和繪字紀錄，不能代替實景讀牌。
+
+```sh
+node checks/island/aisle-letters.mjs
+node checks/island/ink-faces.mjs
+source_id=$(python checks/island/stamp.py | cut -d' ' -f3)
+python checks/island/sign_inventory.py --out /tmp/signs.json --source "$source_id"
+python checks/island/sign_pairs.py --out /tmp/signs-webgl --width 1280 --source "$source_id" skin-b skin-type b-outer b-inner port-out port-in sail-out sail-in near-side
+python checks/island/sign_pairs.py --out /tmp/signs-fallback --width 390 --source "$source_id" --software skin-b skin-type tile-out tile-in fire-board market-post
+```
+
+固定鏡位的 `skin-b`、`skin-type` 用來抓近裁切後露出的反字。一般距離另查兩面的 A 溪流、B 森林，並從棚內回望岸上。用 `--url` 及該版頁尾來源可在正式站複測。

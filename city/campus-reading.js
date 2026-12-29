@@ -37,7 +37,9 @@ const glyphs={
   '角':[7168, 8128, 16352, 28864, 65532, 131068, 58252, 25484, 32764, 32764, 25484, 25484, 32764, 32764, 57356, 49164, 246012, 98424],
 };
 const wood=0x81563e, accentA=0x326168, accentB=0x475b3e, lettering=0xffefc1, backing=0x3a4135;
-const quad=(out,a,b,c,d)=>out.push(...a,...b,...c,...b,...d,...c);
+// Rows run from top to bottom. Wind each strip toward its own reader,
+// including the smaller inscription printed on the other side.
+const quad=(out,a,b,c,d)=>out.push(...a,...c,...b,...b,...c,...d);
 function text(out,value,project,height){
   const cells=[...value].map(ch=>[glyphs[ch]||marks[ch]||[],glyphs[ch]?18:marks[ch]?5:3]);
   const widths=cells.map(([mask,w])=>[mask,w,height/(mask.length||7)]);
@@ -76,7 +78,7 @@ function board(b,surface,[x,y,z],id,value,bg){
   for(let i=0;i<3;i++)b.box(i===1?lettering:0xe0a35b,x-side*(.219+i*.071),
     y-.016,z-.006,.051,.215+.056*(i%2),.008);
   text(words,value,(u,v)=>[x+u,y+v,z+.004],.108);
-  surface(words,lettering);
+  surface(words,lettering,true);
 }
 export function buildCampusReading(b,surface){
   // This is the existing outdoor A/B nook across the path, not part of
@@ -106,11 +108,13 @@ export function buildCampusReading(b,surface){
   }
   // Small floor plaque sits just inside the shared entrance, never over the
   // older blue / orange path graphics. Both adjoining ground heights are kept.
-  b.box(backing,8,.034,13.18,1.42,.012,.38);
-  const plaque=[];text(plaque,'閱覽角 B02',(u,v)=>[8-u,.045,13.18+v],.172);surface(plaque,lettering);
+  const plaque=[],centre=[8,13.18];
+  b.box(backing,centre[0],.034,centre[1],1.42,.012,.38);
+  text(plaque,'閱覽角 B02',(u,v)=>[centre[0]-u,.045,centre[1]+v],.172);
+  surface(plaque,lettering,true,centre);
   // B02's actual location is labeled on the aisle-facing shelf, not on A.
   const ticket=[],label=(u,v)=>[8.881,1.068+v,14.32+u];
   b.box(accentB,8.884,1.068,14.32,.012,.22,.53);
   text(ticket,'B02',(u,v)=>[label(u,v)[0]-.005,label(u,v)[1],label(u,v)[2]],.126);
-  surface(ticket,lettering);
+  surface(ticket,lettering,true);
 }

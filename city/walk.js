@@ -406,6 +406,7 @@ export async function startWalk(canvas, onChange, onLost, {stage,cards=new Map()
   scene.add(van);renderer.setShuttle?.(van.children);
   const inTransit=()=>metro.busy()||islandLine.busy()||shuttle.aboard();
   const trails=batchMeshes([...trailMeshes(metroLine),...layout.ground],24);
+  const readingInlay=trails.children.find(m=>m.userData.architecture==='reading-inlay');
   const street=batchMeshes(streetMeshes(),24);
   scene.add(trails,street);
   const districtGroups=new Map();
@@ -831,6 +832,13 @@ export async function startWalk(canvas, onChange, onLost, {stage,cards=new Map()
       streetMap.draw(camera,performance.now());
       camera.far=Math.max(300,camera.position.y*1.6);
     }else camera.far=300;
+    // The B02 floor plate serves both ends of the same aisle. Turn only
+    // its lettering as the eye crosses the plate, never the visitor's view.
+    if(readingInlay){
+      const offset=camera.position.z-readingInlay.position.z;
+      const yaw=offset>0?Math.PI:0;
+      if(Math.abs(offset)>.19&&readingInlay.rotation.y!==yaw)readingInlay.rotation.y=yaw;
+    }
     camera.updateProjectionMatrix();camera.updateMatrixWorld();
     streetMap?.locate(camera);
   }

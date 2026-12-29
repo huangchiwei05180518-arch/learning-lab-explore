@@ -67,7 +67,7 @@ class QuietNook:
             # Campus reading uses its own bitmap board faces and a floor
             # inscription, independent of the display layer and canvas text.
             src=(opt.tree/'city/campus-reading.js').read_text()
-            for key in ('board(b,surface,sign,id,','surface(plaque,lettering);','surface(ticket,lettering);'):
+            for key in ('board(b,surface,sign,id,','surface(plaque,lettering,true,centre);','surface(ticket,lettering,true);'):
                 assert src.count(key)==1
                 src=src.replace(key,'board(b,()=>{},sign,id,' if key.startswith('board') else '')
             self.filters+=1

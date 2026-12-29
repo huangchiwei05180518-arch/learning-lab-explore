@@ -16,7 +16,7 @@ assert.ok(triangles<1500,triangles);
 function runs(vertices,side,z){
   const edges=[];
   for(let i=0;i<vertices.length;i+=18){
-    const [x,y,d,u,,e,,v]=vertices.slice(i,i+8);
+    const [x,y,d,,v,,u,,e]=vertices.slice(i,i+9);
     if(Math.sign(d-z)!==side)continue;
     assert.ok(d===e&&y>v&&side*(u-x)>0);
     edges.push([side*x,y,side*u,v]);
