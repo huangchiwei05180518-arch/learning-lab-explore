@@ -42,7 +42,9 @@ export function fixtureAt(place){
   const {x,z}=local;
   const control=facingControl(controls,local);
   if(control)return control;
-  if(x>=111.13&&x<=117.134&&Math.abs(z-p.z)<.72)return ['deckLight','看船側位置燈','收起右舷綠燈、左舷紅燈'];
+  // Facing shore, leave the orange arrow clear. Looking back at
+  // the ferry restores the same lamp control and its current state.
+  if(x>=111.13&&x<=117.134&&Math.abs(z-p.z)<.72&&Math.sin(local.yaw??0)<.72)return ['deckLight','看船側位置燈','收起右舷綠燈、左舷紅燈'];
   return null;
 }
 export const walks=[site.route({

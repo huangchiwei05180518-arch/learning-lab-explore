@@ -5,7 +5,7 @@ import {cycleAccess,rackWalk,rackBlocked} from './architecture/cycle-plan.js';
 import {skateWalk,skateBlocked,boardInReach} from './architecture/skate-plan.js';
 import {fireFloorValid,fireLevelAt,onDrillDeck} from './architecture/fire-plan.js';
 import {contains,inLift} from './architecture/mall-plan.js';
-import {atCampus,schoolEquipment,libraryEquipment} from './architecture/learning-plan.js';
+import {atCampus,schoolEquipment,libraryEquipment,board} from './architecture/learning-plan.js';
 import {createEquipment} from './architecture/equipment.js';
 import {createIslandLine,railLanding} from './station-line.js';
 import {devices as portEquipment,walks as portWalks} from './architecture/port-plan.js';
@@ -19,14 +19,15 @@ import {biaStation} from './body-composition-data.mjs';
 import {shotFor,positionInFlight} from '../packages/sports-hall/v2/activity.mjs';
 import {chargePower,shootingWindow} from '../packages/sports-hall/v2/shot-controls.mjs';
 import {stationIndoorAt,stationZoneAt,stationFlightArea} from './island-station.js';
-import {hospitalAreaAt,hospitalInteriorAt} from './hospital-lobby.js?v=city-hospital-lobby-1';
+import {hospitalPlan} from './architecture/civic-landmarks/hospital-plan.js';
+import {hospitalAreaAt,hospitalInteriorAt,clinicDesk,bed} from './hospital-lobby.js?v=city-hospital-lobby-1';
 import {campIndoorAt,campRoof,campRooms,campEntry} from './camp-exhibition.js?v=city-camp-indoors-1';
 import {civicViews} from './architecture/civic-plan.js';
 import {civicRoomAt,civicInteriorLabel} from './civic-rooms.js?v=island-streets-1';
 import {waferStationAt,waferStationById} from './architecture/wafer-plan.js';
 import {museumShadowEntry,museumShadowStage} from './museum-shadow.js?v=city-museum-shadow-1';
 import {fireLookoutAt} from './fire-lookout.js?v=island-streets-1';
-import {readingAt} from './campus-reading.js?v=city-campus-reading-1-sign-1';
+import {readingAt,readingNook} from './campus-reading.js?v=city-campus-reading-1-sign-1';
 import {plazaParallaxAt} from './plaza-parallax.js?v=city-plaza-parallax-1-copy-1';
 import {courtAt,courtCrosses} from './rain-court.js?v=city-rain-court-1';
 import {marketAt} from './neighborhood-market.js?v=city-neighborhood-market-1';
@@ -34,7 +35,7 @@ import {createShuttle} from './shuttle.js?v=city-shuttle-1';
 import {forecourtRestAt,forecourtRestCovered} from './forecourt-rest.js?v=city-forecourt-rest-1';
 import {centerWayAt} from './center-wayfinding.js?v=city-ground-1';
 import {campusWayAt} from './campus-wayfinding.js?v=city-campus-way-1';
-import {landsideIndoor,section} from './airport-landside.js?v=city-airport-landside-1';
+import {landsideIndoor,section,airBelt,airBoard} from './airport-landside.js?v=city-airport-landside-1';
 import {shoreRouteStage} from './shore-route.js?v=city-shore-route-1';
 import {powerInteriorAt,powerStage,powerIndex,powerBenches} from './power-hall.js?v=city-power-hall-1';
 import {waferInteriorAt,waferStage} from './wafer-hall.js?v=v322-three-way-1';
@@ -233,11 +234,28 @@ const courtFrames=sportsPlan.mounted.filter(b=>b.spec.viewSize).map(({frame,spec
 const signViews=[
   [harbour,ferryCounter,.96,.72],[harbour,passageChart,.952,.746],
   [harbour,helm,1.067,.704],
-  ...airPlan.mounted.filter(item=>item.id==='claim-1').map(({frame})=>[airfield,frame,.918,.821])
-].map(([site,frame,w,h])=>{
-  const [x,z,yaw]=site.pose(frame.views[0]);
+  [school,board,.84,.56],[clinic,clinicDesk,.697,.73],[clinic,bed,.657,.62,1],
+  [airfield,airBelt,.687,.73],[airfield,airBoard,.957,.734],
+  ...airPlan.mounted.filter(item=>item.id==='tray-belt'||item.id==='claim-1')
+    .map(({id,frame})=>[airfield,frame,id==='tray-belt'?.76:.918,.821])
+].map(([site,frame,w,h,index=0])=>{
+  const [x,z,yaw]=site.pose(frame.views[index]);
   return {x,z,yaw,w,h,r:site.scale};
 });
+// On the way back from the garden the exit plates sit just above
+// the eye. Keep the floor stripe in view too. Anchor each frame to
+// its own sliding door so the guide and the saved pose stay intact.
+for(const [sill,w,h] of [[hospitalPlan.gardenDoor?.outer,1.079,1.52],[hospitalPlan.inner,1.14,1.642]]){
+  if(sill===undefined)continue;
+  const [x,z,yaw]=clinic.pose([0,sill-1.29,Math.PI]);
+  signViews.push({x,z,yaw,w,h,r:.8*clinic.scale,edge:.45});
+}
+// In the narrow passage behind the shelves a distant place tag used
+// to cover the reverse inscription. Follow the existing shelf bounds.
+{
+  const x=(readingNook.A[0]+readingNook.B[1])/2;
+  signViews.push({x,z:readingNook.B[3]+.606,yaw:0,w:1.08,h:.92,r:.46,edge:.12});
+}
 // Read the crossing, route board and garage signage without shifting
 // the saved stopping points. The short side path needs a narrower
 // influence so looking towards the parked car restores the normal view.

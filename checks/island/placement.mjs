@@ -111,6 +111,8 @@ const counter=fixture('angled',[1,2,3,Math.PI/4],[-2,2,-.3,.3]);
 assert.ok(counter.within(...counter.world(1,0)));
 assert.ok(!counter.within(...counter.world(0,.6)),'axis-aligned box trapped a visitor');
 assert.equal(fireLookoutAt(...fireLookout.view),'observe');
+assert.equal(districtAt(...fireLookout.view).id,'fire-station');
+assert.equal(districtAt(...civic.pose(civic.entrances['police-station']).slice(0,2)).id,'police-station');
 assert.equal(canWalk(fireLookout.x,fireLookout.z),false);
 for(const point of waterPoints)assert.equal(canWalk(...point),false);
 for(const unit of units)assert.equal(canWalk(...fire.world(unit.x,unit.z)),false);

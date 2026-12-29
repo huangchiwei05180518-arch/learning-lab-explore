@@ -26,7 +26,18 @@ s.finish();
 const site=airfield.place(new T.Group().add(...meshes));
 site.updateMatrixWorld(true);
 const cost=sceneBytes(site);
-assert.ok(cost.total<160*1024 && meshes.length===1,'use one small colour batch');
+// The high-detail service lane retracts one row independently during
+// landing practice. It shares the fixed planting's material and budget.
+assert.ok(cost.total<160*1024,'keep the garden under 160 KiB');
+assert.equal(meshes.length,2);
+assert.equal(meshes.filter(m=>m.userData.apronGate&&m.userData.localGeometry).length,1);
+assert.equal(meshes.filter(m=>m.userData.architecture==='shell').length,1);
+assert.equal(meshes[0].material,meshes[1].material);
+const far=[],distant=shell(far);
+airportGardens(distant,false);distant.finish();
+assert.equal(far.length,1,'one static batch when the lane cannot move');
+assert.equal(far[0].geometry.index.count,meshes.reduce((n,m)=>n+m.geometry.index.count,0));
+assert.ok(sceneBytes(new T.Group().add(...far)).total<160*1024);
 assert.ok(new T.Box3().setFromObject(site).max.y<eyeHeight+3-.06);
 const {x,z}=vehicles.plane;
 const cabin=point(airfield,section.position[0],3.745,section.position[1]-.5);

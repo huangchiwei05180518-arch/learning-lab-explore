@@ -59,13 +59,13 @@ function waitingRoom(s,{cloudGarden,floor,hangingLight}){
   }
   group(...airBoard.mount(),()=>{
     soft(ink,0,2.069,0,2.352,1.647,.134,.084);
-    sign('航班看板',0,2.614,.071,1.79,.372,0,dark,gold);
-    sign('班次        座位        狀態',0,2.266,.071,2.02,.168,0,'#305470');
+    sign('航班看板',0,2.655,.071,1.79,.384,0,dark,gold);
+    sign('班次        座位        狀態',0,2.289,.071,2.02,.29,0,'#305470');
     for(const active of [false,true])part({channel:'airBoard',active},()=>{
-      sign(active?'IS 17     3A     ✓ 等候':'IS 17     3A      等候',0,1.961,.074,2.097,.241,0,active?'#187268':dark);
-      if(active)box(0xffce74,-1.104,1.958,.075,.05,.251,.013);
+      sign(active?'IS 17     3A     ✓ 等候':'IS 17     3A      等候',0,1.948,.074,2.097,.334,0,active?'#187268':dark);
+      if(active)box(0xffce74,-1.104,1.948,.075,.05,.334,.013);
     });
-    sign('IS 32     5C      報到',0,1.596,.074,2.096,.233,0,dark,'#a0cad5');
+    sign('IS 32     5C      報到',0,1.58,.074,2.096,.34,0,dark,'#a0cad5');
     box(amber,0,1.329,.078,2.175,.031,.016);
     box(steel,0,1.101,-.009,.983,.245,.068);
     tube(steel,[0,1.201,-.018],[0,1.302,-.018],.055);

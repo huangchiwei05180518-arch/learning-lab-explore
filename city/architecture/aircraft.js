@@ -287,7 +287,8 @@ export function cabin(s){
         soft(ivory,.895,2.529,.091,1.361,.677,.061,.067,0,-half);
         luggage(s,.985,.567,.147,0xdf803f,-half);
       }
-      sign(active?'已收妥':'手提行李',.87,2.156,.08,1.134,.216,-half,'#18574f');
+      // The label sits on the aisle lip, below the shutter and the bag wheels.
+      sign(active?'已收妥':'手提行李',.879,2.058,.08,1.134,.216,-half,'#18574f');
     });
   });
 }

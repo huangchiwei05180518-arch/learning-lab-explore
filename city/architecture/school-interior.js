@@ -29,7 +29,7 @@ function classroom(s,{attendant}){
     });
   });
   book(s,-4.935,.928,5.61,0x336266);
-  attendant(s,-5.14,.079,6.15,pi-.358,{coat:slate,trim:oak,bun:true,hands:[[-.211,1.302,.242],[.204,.951,.357]]});
+  attendant(s,-5.398,.079,6.15,pi-.358,{coat:slate,trim:oak,bun:true,hands:[[-.211,1.302,.242],[.204,.951,.357]]});
   box(0x936342,-.892,.667,6.332,1.436,1.189,.542);
   for(let i=0;i<3;i++){
     box(oak,-.891,.331+i*.381,6.045,1.314,.327,.044);

@@ -39,6 +39,13 @@ for(const [i,id] of [[2,'ferryTicket'],[3,'ferryMap'],[4,'rudder'],[8,'deckLight
   const [,x,z,yaw,pitch,elevation=0]=course.stops[i];
   assert.equal(program.fixtureAt({x,z,yaw,pitch,elevation})?.[0],id);
 }
+// The return arrow must stay visible. Turning back, without a step,
+// should put the same control back within reach.
+{
+  const [,x,z,yaw,pitch,elevation=0]=course.stops[10];
+  assert.equal(program.fixtureAt({x,z,yaw,pitch,elevation}),null);
+  assert.equal(program.fixtureAt({x,z,yaw:yaw-Math.PI,pitch,elevation})?.[0],'deckLight');
+}
 // The clear lower panes and the upper fanlights carry glass, never paint.
 // The direction panel remains between the two real eye-level views.
 for(const [x,v] of [[89.948,91.629],[94.497,93.413]]){

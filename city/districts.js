@@ -3,6 +3,7 @@ import {campusPlaces,atCampus} from './architecture/learning-plan.js';
 import {mall,civic,marketSite,airfield,clinic,farm,healthLane} from './architecture/sites.js';
 import {civicOutsideBlocked} from './architecture/civic-plan.js';
 import {fireStreet} from './architecture/fire-plan.js';
+import {fireLookoutAt} from './fire-lookout.js?v=island-streets-1';
 import {hospitalLobby,hospitalBlocked} from './hospital-lobby.js?v=city-hospital-lobby-1';
 import {campWalkDecision,campIndoorAt} from './camp-exhibition.js?v=city-camp-indoors-1';
 import {courtBlocked} from './rain-court.js?v=city-rain-court-1';
@@ -77,6 +78,9 @@ export function districtAt(x,z,elevation=0) {
   if(campIndoorAt(x,z))return districtById.get('camp-visitor');
   const campus=atCampus(x,z);if(campus)return districtById.get(campus.id);
   const curb=shuttleStopAt(x,z);if(curb>=0)return curbs[curb];
+  // Only the lookout's reading strip belongs to the firehouse. The
+  // shared pavement and the route from the police door stay unchanged.
+  if(elevation===0&&fireLookoutAt(x,z)==='observe')return districtById.get('fire-station');
   if(civic.within(x,z,civic.approach))return districtById.get('police-station');
   if(marketSite.within(x,z,marketSite.approach))return districtById.get('clothing-shop');
   if(atSportsStation(x,z))return sportsStation;
