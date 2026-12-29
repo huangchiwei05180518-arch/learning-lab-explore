@@ -71,18 +71,44 @@ export function cityReading({body,title,hall,dialog,back,close,showDialog,cards,
     ['assets/coast-barnacles.jpg',[3872,2592]],
     ['assets/eco-oak.jpg',[2048,1536]],
     ['assets/card-radio-telescope.jpg',[1733,1920]],
-    ['assets/lake-duck.jpg',[3000,1600]],
-    ['assets/eco-juniper.jpg',[1280,853]]
+    ['assets/lake-duck.jpg',[3000,1600]]
+  ]);
+  // UI metadata for habitat cards only. The optional search thumbnail
+  // must never replace the original link, caption or article image.
+  const habitatPhotos=new Map([
+    ['assets/card-diagrams/reef-building-coral.svg',[520,345]],
+    ['assets/coast-limpet.jpg',[2304,1728,'assets/search-thumbs/coast-limpet.webp']],
+    ['assets/eco-anglerfish.webp',[600,450]],
+    ['assets/eco-bamboo.webp',[1280,854,'assets/search-thumbs/eco-bamboo.webp']],
+    ['assets/eco-dune.webp',[1440,960,'assets/search-thumbs/eco-dune.webp']],
+    ['assets/eco-evidence-crab.webp',[1200,900,'assets/search-thumbs/eco-evidence-crab.webp']],
+    ['assets/eco-evidence-cypress.webp',[1200,799]],
+    ['assets/eco-evidence-squirrel.webp',[1200,802,'assets/search-thumbs/eco-evidence-squirrel.webp']],
+    ['assets/eco-fir.webp',[1280,853,'assets/search-thumbs/eco-fir.webp']],
+    ['assets/eco-juniper.jpg',[1280,853,'assets/search-thumbs/eco-juniper.webp']],
+    ['assets/eco-proof-juniper-needles.webp',[1200,900]],
+    ['assets/eco-proof-squirrel-belly.webp',[1200,900]],
+    ['assets/eco-proof-stony-coral-colony.webp',[1200,802]],
+    ['assets/eco-proof-stony-coral-polyps.webp',[1000,1000,'assets/search-thumbs/eco-proof-stony-coral-polyps.webp']],
+    ['assets/eco-stream-salmon.webp',[1040,780,'assets/search-thumbs/eco-stream-salmon.webp']],
+    ['assets/forest-fir-foliage.jpg',[1100,729,'assets/search-thumbs/forest-fir-foliage.webp']],
+    ['assets/lake-cattail.jpg',[1064,1416,'assets/search-thumbs/lake-cattail.webp']]
   ]);
   function loadingPhoto(asset,frame){
     const box=element('div');
     const status=element('div',null,{role:'status',style:'display:grid;place-items:center;gap:.5rem;min-height:9rem;padding:.75rem;background:#e6eeeb;color:#173d35;border-radius:.5rem;text-align:center'});
     const retry=button('重新載入圖片',loadPhoto);
     box.append(status);
-    const [width,height,preview]=photoSizes.get(asset.path)||[];
+    const habitat=habitatPhotos.get(asset.path);
+    const [width,height,preview]=habitat||photoSizes.get(asset.path)||[];
+    let usePreview=frame&&preview&&(!habitat||matchMedia('(max-width:480px)').matches);
+    if(habitat){
+      status.style.cssText+=';align-content:center;line-height:1.35;padding:.5rem;gap:.35rem';
+      retry.className='action-button';
+    }
     // Match both the intrinsic maximum and the scaled image on small
     // screens. A fixed loading height can move the close button twice.
-    if(preview){
+    if(habitat||preview){
       box.style.cssText='max-width:'+width+'px;margin-inline:auto';
       status.style.aspectRatio=width+'/'+height;
       status.style.minHeight='0';
@@ -90,9 +116,11 @@ export function cityReading({body,title,hall,dialog,back,close,showDialog,cards,
     let current;
     function loadPhoto(){
       const img=current=element('img',null,{alt:asset.alt||''});
-      if(photoSizes.has(asset.path)){
-        [img.width,img.height]=photoSizes.get(asset.path);
+      if(width){
+        img.width=width;img.height=height;
         img.style.cssText='max-width:100%;height:auto;object-fit:contain';
+        // Rounded thumbnail dimensions must not reflow a tall or multi-photo card.
+        if(habitat)img.style.aspectRatio=width+'/'+height;
       }
       const slow=setTimeout(()=>{if(current===img)status.append(retry);},8000);
       status.replaceChildren(element('span','圖片載入中…'),element('span',null,{'aria-hidden':'true',style:'width:80%;height:3rem;background:linear-gradient(110deg,#ceded9,#f3f7f5,#ceded9);border-radius:.35rem'}));
@@ -107,9 +135,10 @@ export function cityReading({body,title,hall,dialog,back,close,showDialog,cards,
       img.onerror=()=>{
         clearTimeout(slow);
         if(current!==img)return;
+        if(habitat)usePreview=false; // Retry the original if the thumbnail is unavailable.
         status.replaceChildren(element('span','圖片暫時無法顯示'),element('span','▧ '+asset.alt,{role:'img','aria-label':asset.alt}),retry);
       };
-      img.src=frame&&preview?preview:asset.path;
+      img.src=usePreview?preview:asset.path;
     }
     loadPhoto();
     return box;
@@ -125,7 +154,7 @@ export function cityReading({body,title,hall,dialog,back,close,showDialog,cards,
   }
   function figure(asset){
     const figure=element('figure');
-    const withStatus=asset.path==='assets/eco-evidence-crab.webp'||photoSizes.has(asset.path);
+    const withStatus=habitatPhotos.has(asset.path)||photoSizes.has(asset.path);
     const img=!withStatus&&element('img',null,{src:asset.path,alt:asset.alt||'',loading:'lazy'});
     if(asset.path.startsWith('assets/')){
       const enlarge=link('',asset.path);
