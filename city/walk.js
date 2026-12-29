@@ -245,7 +245,7 @@ const signViews=[
 // On the way back from the garden the exit plates sit just above
 // the eye. Keep the floor stripe in view too. Anchor each frame to
 // its own sliding door so the guide and the saved pose stay intact.
-for(const [sill,w,h] of [[hospitalPlan.gardenDoor?.outer,1.079,1.52],[hospitalPlan.inner,1.14,1.642]]){
+for(const [sill,w,h] of [[hospitalPlan.gardenDoor?.outer,1.079,1.52],[hospitalPlan.inner,1.254,1.642]]){
   if(sill===undefined)continue;
   const [x,z,yaw]=clinic.pose([0,sill-1.29,Math.PI]);
   signViews.push({x,z,yaw,w,h,r:.8*clinic.scale,edge:.45});
