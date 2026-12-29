@@ -38,7 +38,13 @@ def check(v):
 
     def large(on):
         press(page, '[data-display]:visible')
-        press(page, '.island-display [name=large]')
+        box = page.locator('.island-display [name=large]')
+        assert box.is_checked() != on
+        if v.touch:
+            box.tap()
+        else:
+            box.press('Space')
+        assert box.is_checked() == on
         press(page, '.island-display header button')
         assert bool(page.locator('html[data-large-hud]').count()) == on
 
