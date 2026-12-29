@@ -16,3 +16,15 @@ body{margin:0}
 .ribbon-action input{width:100%;accent-color:#1b5e4a}
 :focus-visible{outline:3px solid #87521e;outline-offset:2px}
 @media(min-width:650px){.ribbon-work{grid-template-columns:minmax(0,2fr) minmax(215px,1fr)}}
+/* Leave room for both lines of feedback inside a short search dialog. */
+@media(max-width:649px) and (max-height:600px){
+  .lab-embed .ribbon-lab{width:calc(100% - 1.25rem)}
+  .lab-embed .ribbon-work{gap:.4rem}
+  .lab-embed .ribbon-stage{max-height:34vh}
+  .lab-embed .ribbon-model figcaption{margin-top:.25rem;line-height:1.4;text-wrap:balance}
+  .lab-embed .ribbon-action{padding:.45rem .65rem}
+  .lab-embed .ribbon-action p{margin-bottom:.32rem;line-height:1.375}
+  .lab-embed .ribbon-action #ribbon-lab-status{margin:.35rem 0 0;min-height:2.75em}
+  .lab-embed .ribbon-action label{grid-template-columns:auto minmax(0,1fr);align-items:center;gap:.75rem}
+  .lab-embed .ribbon-action input{height:44px;margin:0;min-width:0}
+}
