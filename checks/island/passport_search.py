@@ -122,13 +122,15 @@ def run(browser, site, width, out, terms, board):
         box=p.frame_locator('.lab-inline-frame')
         advance=box.locator('#ribbon-lab-advance')
         advance.wait_for(state='visible')
-        for label in ['再沿邊走一圈','再追一次']:
+        for label,stop in [('再沿邊走一圈','相對側'),('再追一次','回到起點')]:
             if small:advance.tap()
             else:
                 advance.press('Enter')
             box.get_by_role('button',name=label,exact=True).wait_for()
-        status=box.locator('#ribbon-lab-status').inner_text()
-        assert '兩圈' in status and '起點' in status
+            status=box.locator('#ribbon-lab-status').inner_text()
+            assert stop in status,(label,status)
+            if stop=='相對側':
+                save(p,out,'first-loop')
         result['opened']['city-museum-ribbon']=status
         save(p,out,'loop')
         press(p,'.lab-inline-dialog[open] button')
