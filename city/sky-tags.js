@@ -216,10 +216,14 @@ function vicinity(viewer,refresh){
       signature='';
     }
   }
-  function show(p,focus,w,h,used,gate,workshop){
+  function show(p,focus,w,h,used,gate,workshop,stop){
     const side=lookoutAt(p);
     if(side)focus=buildingById.get(side);
+    // Only supplement an existing street inset. Keep remote trails free
+    // of empty maps and keep the existing sightline selection when flying.
     if(!focus)return hide();
+    const local=!!stop&&!p.flying&&!side;
+    if(local)focus=stop;
     if(map.hidden)map.hidden=false;
     const short=h<416;
     const narrow=w<680;
@@ -228,9 +232,9 @@ function vicinity(viewer,refresh){
     // piece of the same map. Expanding it restores names and the full plan.
     const atDesk=use&&!use.hidden&&['studyBoard','studyFlight','studyIntake','studyTraffic',
       'ferryTicket','ferryMap','rudder','skyAxis'].includes(use.dataset.equipment);
-    // At the end of the patrol path the car sign sits just under
-    // the inset on small screens. Leave the street entrance unchanged.
-    const counter=narrow&&!expanded&&!p.flying&&!side&&(atDesk||readingStop()||
+    // Use the same compass at route boards and wildlife labels. The full
+    // map stays one tap away without intercepting the observation.
+    const counter=narrow&&!expanded&&!p.flying&&!side&&(local||atDesk||readingStop()||
       (focus.owner==='civic'&&focus.site.within(p.x,p.z,focus.site.eaves,.32))||
       ((focus.owner==='market'||focus.owner==='clinic'||focus.owner==='air')&&
        focus.site.within(p.x,p.z,focus.site.approach,.67)));
@@ -243,9 +247,11 @@ function vicinity(viewer,refresh){
       narrow&&!short&&!expanded&&!!side;
     const bw=compact?148:counter?46:expanded?short?158:270:narrow?108:140;
     const bh=counter||compact?46:short?expanded?96:44:expanded?192:narrow?92:116;
-    // At the platform, leave the carriage's destination board unobstructed.
+    // Leave the R2 entrance sign clear before the boarding button appears,
+    // then keep the carriage's destination board unobstructed.
     // Reserve the same strip for floating labels as for the collapsed inset.
-    const platform=narrow&&!short&&!expanded&&focus.owner==='rail'&&boarding&&!boarding.hidden;
+    const platform=narrow&&!short&&!expanded&&focus.owner==='rail'&&
+      (focus.id==='island-sports'||boarding&&!boarding.hidden);
     map.toggleAttribute('data-platform',!!platform);
     // Preserve the station layout. At a workshop also keep the open
     // map below the title if it fits above the directional pad.
@@ -359,7 +365,7 @@ export function createSkyTags(viewer,refresh){
     if(!host.hidden)host.hidden=true;
     inset.hide();
   }
-  function update(place,camera,project,hasModel,w,h,hideLabels=false){
+  function update(place,camera,project,hasModel,w,h,hideLabels=false,stop){
     const eye=camera.position,narrow=w<680,big=document.documentElement.hasAttribute('data-large-hud');
     const aim=viewer.querySelector('.lesson-trail:not([hidden])');
     const near=[],possible=[];
@@ -414,7 +420,7 @@ export function createSkyTags(viewer,refresh){
       used.push([0,h-173,narrow?w-96:333,h]);
     }else{
       const focus=(gate&&workshop?.focus)||entrance||(clear[0]?.distance<45?clear[0].d:closest);
-      inset.show(place,focus,w,h,used,gate,!!workshop);
+      inset.show(place,focus,w,h,used,gate,!!workshop,stop);
     }
     // Hiding the floating labels must not disable the navigation inset.
     if(hideLabels)return;

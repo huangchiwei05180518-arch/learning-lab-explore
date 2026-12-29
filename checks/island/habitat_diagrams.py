@@ -1,5 +1,5 @@
 """Enter a chapter from the actual map. Check the picture or control, not just the hash."""
-from browser import settle
+from browser import settle, pose
 from campus import press
 from visit_receipt import test_visit
 
@@ -20,6 +20,7 @@ def check(v):
         launch=p.get_by_role('button',name='原地看棲地圖解',exact=True)
         if not launch.is_visible():press(p,'#city-place-toggle')
         here=p.locator('#location').inner_text()
+        origin=pose(p)
         if v.touch:launch.tap()
         else:launch.press('Enter')
         reader=p.locator('.city-diagram-frame:not([aria-busy])')
@@ -68,7 +69,10 @@ def check(v):
             v.shot('tide')
         press(p,'#close-exhibit')
         p.locator('#exhibit').wait_for(state='hidden')
-        assert p.locator('#location').inner_text()==here and not reader.count()
+        # Closing a dialog hides it synchronously. The browser dispatches
+        # 'close' (and releases the iframe) on the following render turn.
+        p.locator('.city-diagram-frame').wait_for(state='detached',timeout=5000)
+        assert p.locator('#location').inner_text()==here and pose(p)==origin
         if p.locator('#city-place-controls').is_visible():
             press(p,'#city-place-toggle')
     press(p,'#plaza')

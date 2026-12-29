@@ -31,7 +31,7 @@ import {readingAt,readingNook} from './campus-reading.js?v=city-campus-reading-1
 import {plazaParallaxAt} from './plaza-parallax.js?v=city-plaza-parallax-1-copy-1';
 import {courtAt,courtCrosses} from './rain-court.js?v=city-rain-court-1';
 import {marketAt} from './neighborhood-market.js?v=city-neighborhood-market-1';
-import {createShuttle} from './shuttle.js?v=city-shuttle-1';
+import {createShuttle,curbs} from './shuttle.js?v=city-shuttle-1';
 import {forecourtRestAt,forecourtRestCovered} from './forecourt-rest.js?v=city-forecourt-rest-1';
 import {centerWayAt} from './center-wayfinding.js?v=city-ground-1';
 import {campusWayAt} from './campus-wayfinding.js?v=city-campus-way-1';
@@ -961,6 +961,7 @@ export async function startWalk(canvas, onChange, onLost, {stage,cards=new Map()
       if(!retry.hidden)retry.textContent=room||place.room?'原地重試':'重新載入';
     }
   }
+  let insetStop;
   function notify(){
     const status=blocks.status(place);
     const ready=!glide&&(!place.room||!!blocks.walkAt(place))&&!fixedExperiment&&!labView&&!inTransit()&&!disposed&&!paused&&!status;
@@ -976,6 +977,10 @@ export async function startWalk(canvas, onChange, onLost, {stage,cards=new Map()
     else if(!paused||disposed)visit.sync((ready||crossing||!!interior)&&!equipment.riding);
     equipment.sync(ready&&place.mode==='walk'&&!place.flying,visit.moving);
     const next=state(status);
+    // Match the HUD's whole waiting zone, including the approach to the
+    // timetable. A curb or habitat has no roof for the sightline picker.
+    const here=districtById.get(next.district);
+    insetStop=curbs[next.busStop]||(here?.kind==='ecology'?here:null);
     // Alighting and waiting share the same boarding zone. Keep the exit
     // direction until the passenger surfaces, switches stops or reboards.
     if(!next.subway||next.rail?.aboard||next.district!==alightedAt)alightedAt='';
@@ -1177,7 +1182,7 @@ export async function startWalk(canvas, onChange, onLost, {stage,cards=new Map()
     }
     if(hideStreetSigns)camera.layers.disable(signLayer);
     else camera.layers.enable(signLayer);
-    if(!glide&&streetside(place))skyTags.update(place,camera,projectTarget,inSight,viewWidth,viewHeight,hideStreetSigns||readingBoard);
+    if(!glide&&streetside(place))skyTags.update(place,camera,projectTarget,inSight,viewWidth,viewHeight,hideStreetSigns||readingBoard,insetStop);
     else skyTags.hide();
     if(blocks.doorway()?.id!=='physics'||!blocks.doorwayModel())releaseLab();
     else{
