@@ -21,9 +21,10 @@ import {signLayer} from './architecture/waymarks.js';
 import {marketSite,healthLane,busLine} from './architecture/sites.js';
 import {spaceCentre} from './architecture/sites.js';
 import {moonDeck,observationPosition} from './districts.js?v=island-streets-1';
-import {coastline,habitatTrails,landscape,riverLevel,riverWidth,riverX,seaLevel,seaTrail,terrainHeight,walkingHeight} from './terrain.js?v=city-seabed-2';
+import {coastline,habitatTrails,landscape,onHabitatTrail,riverLevel,riverWidth,riverX,seaLevel,seaTrail,terrainHeight,walkingHeight} from './terrain.js?v=city-seabed-2';
 
 const wood=0x8b684b, reed=0x83985b, foliage=0x496e4b, moss=0x678452, rock=0x807f75;
+const terrainStep=3.3;
 const sand=0xc7aa7b, mud=0x9a7857, path=0xe4d6b8, water=0x50a6ac;
 const cube=new T.BoxGeometry(1,1,1), ball=new T.IcosahedronGeometry(1,0);
 const cone=new T.ConeGeometry(1,1,7), cylinder=new T.CylinderGeometry(1,1,1,8);
@@ -61,10 +62,22 @@ function tree(b,x,z,height,needle=false,y=0){
 function grass(b,x,z,y,color=reed){
   for(let s=-1;s<=1;s++)b.cone(color,x+s*.12,y+.36,z+Math.abs(s)*.15,.13,.77,.13,0,0,-s*.36);
 }
+// Trees and tufts stand on the rendered triangles. On steep river banks
+// the smooth walking surface can sit above or below the visible ground.
+function plantHeight(x,z){
+  const s=terrainStep;
+  const a=landscape.west+Math.floor((x-landscape.west)/s)*s;
+  const b=landscape.north+Math.floor((z-landscape.north)/s)*s;
+  const u=(x-a)/s,v=(z-b)/s, k=1-u-v;
+  const right=terrainHeight(a+s,b),far=terrainHeight(a,b+s);
+  return k>=0?k*terrainHeight(a,b)+u*right+v*far
+    :-k*terrainHeight(a+s,b+s)+(1-v)*right+(1-u)*far;
+}
 function terrain(list,place,waterState){
   const {x,z,terrain:type}=place;
   const base=walkingHeight(x,z), b=builder(list,x,base,z);
   const offset=(dx,dz)=>walkingHeight(x+dx,z+dz)-base;
+  const soil=(dx,dz)=>plantHeight(x+dx,z+dz)-base;
   if(type==='ocean'||type==='reef'){
     for(let j=0;j<13;j++){
       const dx=-7+j*1.26,dz=(j%2?1:-1)*(2.8+Math.cos(j*1.8)*1.26);
@@ -124,19 +137,26 @@ function terrain(list,place,waterState){
     const upland=type==='alpine'||type==='ridge';
     if(upland){
       for(let i=0;i<9;i++){
-        const dx=-6+i*1.5,dz=-4+(i%3)*1.8;
-        b.ball(i%2?rock:0xa7a48a,dx,offset(dx,dz)+.7,dz,1.6,.9+i%2*.48,1.4);
+        // Leave the centre of the headwater overlook open to walkers.
+        const dx=(i-4)*1.5+(place.band?(i<4?-2:2):0),dz=-4+(i%3)*1.8;
+        b.ball(i%2?rock:0xa7a48a,dx,(place.band?soil:offset)(dx,dz)+.7,dz,1.6,.9+i%2*.48,1.4);
       }
     }
     for(let i=0;i<16;i++){
       const dx=-6.7+(i%8)*1.71,dz=1.1-Math.floor(i/8)*3.1;
-      grass(b,dx,dz,offset(dx,dz),i%2?reed:moss);
+      grass(b,dx,dz,(place.band?soil:offset)(dx,dz),i%2?reed:moss);
     }
     return;
   }
   for(let i=0;i<16;i++){
-    const dx=-7.8+(i%5)*3.4+Math.sin(i*2)*.6,dz=-6.2+Math.floor(i/5)*3.6;
-    tree(b,dx,dz,2.9+(i%4)*.76,type==='conifer'||(type==='mixed'&&i%2===0),offset(dx,dz));
+    let dx=-7.8+(i%5)*3.4+Math.sin(i*2)*.6,dz=-6.2+Math.floor(i/5)*3.6;
+    // Only shift scenery, never an observation or a walkable boundary.
+    if(onHabitatTrail(x+dx,z+dz,1.6)){
+      const verge=[[1.8,0],[-1.8,0],[0,-1.8],[0,1.8],[2,2],[-2,-2],[-2,2],[2,-2]]
+        .find(([u,v])=>!onHabitatTrail(x+dx+u,z+dz+v,1.6));
+      if(verge){dx+=verge[0];dz+=verge[1];}
+    }
+    tree(b,dx,dz,2.9+(i%4)*.76,type==='conifer'||(type==='mixed'&&i%2===0),soil(dx,dz));
   }
 }
 
@@ -317,7 +337,7 @@ export function trailMeshes(line){
     if(z< -33)return y>12?0x728876:0x839673;
     return y>2.2?0x95a477:lawn;
   };
-  const step=3.3,span=16,columns=Math.ceil((east-west)/(step*span));
+  const step=terrainStep,span=16,columns=Math.ceil((east-west)/(step*span));
   for(let z=north,row=0;z<south;z+=step,row++)for(let x=west,col=0;x<east;x+=step,col++){
     const tile=Math.floor(row/span)*columns+Math.floor(col/span);
     const X=Math.min(east,x+step), Z=Math.min(south,z+step);

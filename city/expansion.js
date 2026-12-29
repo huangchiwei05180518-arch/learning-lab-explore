@@ -433,6 +433,8 @@ export function createCityExpansion({go,showDialog,getEngine,observationEntry,in
     panel.querySelector('#tw-card')?.remove();
     pins.replaceChildren();markerById.clear();localActions.replaceChildren();localPlaces.replaceChildren();waferMount=null;powerMount=null;exhibitRoute=null;exhibitRouteDetails=null;
     localNote.hidden=false;
+    // On a trail without species pins, name the observation visitors can open.
+    placeToggle.textContent=place?.band?'看植群':place?.kind==='ecology'&&!place.observations.length?'看棲地':'觀察';
     if(!place){localTitle.textContent='';localNote.textContent='';return;}
     const habitat=place.kind==='ecology';
     const shared=canonicalPlace(place);

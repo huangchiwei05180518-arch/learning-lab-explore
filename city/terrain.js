@@ -50,11 +50,14 @@ export function terrainHeight(x,z){
     const edge=smooth(.55,1.55,pond);
     height=Math.min(height,bottom*(1-edge)+height*edge);
   }
-  if(z>-112&&z<37){
+  // Feather the stream bed into the hillside upstream of the first
+  // water vertex. A hard cutoff here raised a walker by ~6 m in one step.
+  const head=channel[0][0];
+  if(z>head-10&&z<37){
     const width=riverWidth(z), d=Math.abs(x-riverX(z));
     if(d<width+11){
       const target=riverLevel(z)+(d<width?-.35:.2+(d-width)*.14);
-      const influence=1-smooth(width*.7,width+11,d);
+      const influence=(1-smooth(width*.7,width+11,d))*smooth(head-10,head,z);
       height=Math.min(height,height*(1-influence)+target*influence);
     }
   }
@@ -87,6 +90,10 @@ function distanceToPath(x,z,points){
     closest=Math.min(closest,Math.hypot(x-a-t*dx,z-b-t*dz));
   }
   return closest;
+}
+
+export function onHabitatTrail(x,z,clearance){
+  return habitatTrails.some(route=>distanceToPath(x,z,route)<clearance);
 }
 
 export function isLandscape(x,z){

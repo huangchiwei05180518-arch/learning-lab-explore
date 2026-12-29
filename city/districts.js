@@ -23,7 +23,22 @@ import {transportPlaces,transportLinks,transportSolids} from './transport-distri
 import {civicPlaces,canWalkCivic} from './civic-district.js?v=island-streets-1';
 import {civicRoomById,civicRoomWalkDecision} from './civic-rooms.js?v=island-streets-1';
 import {OBSERVATIONS, SCENES} from '../ecology-profile-data.js';
-import {canWalkLandscape,walkingHeight} from './terrain.js?v=city-seabed-2';
+import {canWalkLandscape,habitatTrails,walkingHeight} from './terrain.js?v=city-seabed-2';
+
+// Look along the marked path from this trailhead. At the last turn
+// (no uphill continuation) face the vegetation just beyond the path.
+function trailView(x,z){
+  let yaw=0;
+  for(const route of habitatTrails){
+    const i=route.findIndex(([a,b],k)=>route[k+1]?.[1]<z&&Math.hypot(x-a,z-b)<=2);
+    if(i<0)continue;
+    const [a,b]=route[i+1];
+    yaw=Math.atan2(x-a,z-b);
+    break;
+  }
+  const rise=walkingHeight(x-5*Math.sin(yaw),z-5*Math.cos(yaw))-walkingHeight(x,z);
+  return [x,z,yaw,Math.atan2(rise-.6,5)];
+}
 
 const habitatLayout = [
   ['estuary','河口',65,19,'estuary',[61,26,-.24,-.16]], ['coast','岩岸潮間帶',104,26,'rock',[102,30,-.685,-.29]],
@@ -46,11 +61,11 @@ const habitats = habitatLayout.map(([key,name,x,z,terrain,entry]) => {
   const scene = SCENES.find(item => item.id === id);
   return {id, name, x, z, terrain, kind:'ecology', summary:scene.summary,
     observations:OBSERVATIONS.filter(item => item.scene === id), neighbors:scene.next ?? [],
-    parent:scene.parent, entry:entry||[x,z+7,0,-.2]};
+    parent:scene.parent, entry:entry||(key==='forest'?trailView(x,z+7):[x,z+7,0,-.2])};
 });
 const mountain = bands.map(([key,name,terrain,x,z]) => {
   return {id:'mountain-band-'+key,name,x,z,terrain,kind:'ecology',band:true,
-    observations:[], entry:[x,z+5,0,-.16]};
+    observations:[], entry:trailView(x,z+5)};
 });
 import {moonDeck,deckDecision} from './architecture/sky-plan.js';
 import {skyDeck,spaceCentre} from './architecture/sites.js';
