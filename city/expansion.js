@@ -63,18 +63,16 @@ export function createCityExpansion({go,showDialog,getEngine,observationEntry,in
   const waterByScene=new Map();
   if(observationEntry)waterByScene.set(observationEntry.id,initialWater);
   let location='', initialized='', activeStudy=null, launchId=0, currentStage=null, studyOpener=null, menu='', menuOpener=null;
-  let twinkle,twinkleRetry=0;
-  const clip=twinkleSeal.clip;
-  const hasClip=!!(clip?.video&&clip.poster&&clip.captions&&clip.transcript);
+  let twinkle,twinkleRetry=0,filmRetry=0;
+  const hasClip=!!twinkleSeal.clip?.video;
   function twinkleButton(id,look){
-    const play=hasClip&&id==='tw-card';
-    const btn=makeButton(twinkleSeal.name,()=>openTwinkle(btn,look?.(),play),{id});
-    if(!play&&id==='tw-card')btn.append(element('span','　比較四秒星光',{class:'city-local-note'}));
-    if(play){
-      const image=element('img',null,{alt:'',src:clip.poster,width:80,height:45,loading:'lazy'});
-      image.style.cssText='width:80px;height:45px;object-fit:cover;position:static;border-radius:6px';
-      btn.style.cssText='display:flex;gap:.65em;align-items:center;min-width:0;text-align:left';
-      btn.replaceChildren(image,element('span','▶ 30 秒先看懂 · '+twinkleSeal.name));
+    const card=id==='tw-card';
+    const btn=makeButton(twinkleSeal.name,()=>openTwinkle(btn,look?.(),card),{id});
+    if(card){
+      // Draw the cover locally. Even opening the drawer must not fetch media.
+      const title=element('span',twinkleSeal.name);
+      title.append(element('small',hasClip?'看 28 秒短片，再測星光':'測四秒星光 · 短片準備中'));
+      btn.replaceChildren(element('span',hasClip?'▶︎':'✦',{'aria-hidden':'true'}),title);
     }
     return btn;
   }
@@ -82,14 +80,22 @@ export function createCityExpansion({go,showDialog,getEngine,observationEntry,in
     const body=byId('exhibit-body');
     showDialog('resource',twinkleSeal.name,trigger,'觀月台 · '+twinkleSeal.zone);
     const request=twinkle=new AbortController();
-    body.append(element('p','正在準備星光測量板…',{role:'status'}));
+    const film=play&&hasClip;
+    body.append(element('p',film?'正在準備短片…':'正在準備星光測量板…',{role:'status'}));
     const reserve=n=>getEngine()?.overlayMemory?.(n)??true;
     try{
-      const path='./sky-twinkle.min.js?v=1';
+      const path='./sky-twinkle.min.js?v=1',lesson='./short-lesson.js?v=1';
       const [mod,player]=await Promise.all([import(twinkleRetry?path+'&retry='+twinkleRetry:path),
-        play&&hasClip?import('./short-lesson.js?v=1').catch(()=>null):null]);
+        film?import(filmRetry?lesson+'&retry='+filmRetry:lesson).catch(()=>null):null]);
       if(request.signal.aborted||!byId('exhibit').open)return;
-      mod.openMeter({body,field,play:player?.playLesson,reserve,signal:request.signal,record:twinkleSeal});
+      const show=()=>mod.openMeter({body,field,play:player?.playLesson,reserve,signal:request.signal,record:twinkleSeal});
+      if(film&&!player){
+        filmRetry++;
+        const actions=element('div',null,{class:'city-study-row'});
+        actions.append(makeButton('重試短片',()=>{request.abort();openTwinkle(trigger,field);}),
+          makeButton('直接測量',show));
+        body.replaceChildren(element('p','播放器未載入。仍可直接測量星光。',{role:'status'}),actions);
+      }else show();
     }catch{
       if(request.signal.aborted)return;
       request.abort();twinkleRetry++;

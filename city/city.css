@@ -219,6 +219,16 @@ body:has(.scene.scene-expanded){overflow:hidden}
 .city-map-group h3{margin:0 0 6px}
 .city-local-note,.city-water-state,.city-model-note,.city-study-loading{font-size:.85rem;color:#405e53}
 .city-water-state{flex:1 1 10rem}
+#tw-card{display:flex;align-items:center;gap:10px;min-width:0;text-align:left;line-height:1.35}
+#tw-card small{display:block;color:#386057;margin-top:2px;font-size:.9em;font-weight:550}
+#tw-card [aria-hidden]{display:grid;place-items:center;flex:0 0 56px;height:40px;border-radius:6px;
+  color:#ffe5a7;font:21px/1 system-ui;background:
+  radial-gradient(ellipse 70% 33% at 68% 109%,#1d777d 96%,#80d5cb 100%,transparent 104%),
+  radial-gradient(circle at 50% 50%,#285469,#10273e 72%)}
+@media(max-width:358px){
+  #tw-card{padding-block:3px;line-height:1.25}
+  #tw-card [aria-hidden]{height:36px}
+}
 .city-observation-pins{position:absolute;inset:0;pointer-events:none}
 .city-world-pin{
   position:absolute;left:50%;top:55%;transform:translate(-50%,-94%);pointer-events:auto;

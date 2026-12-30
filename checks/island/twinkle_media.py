@@ -36,9 +36,10 @@ def run(browser,url,files,w,out):
     g=p.locator
     p.set_default_timeout(44000)
     p.add_init_script(PROBE+INSTRUMENT)
-    calls=[];errors=[]
+    calls=[];errors=[];scripts=[]
+    bare=w==390
     result=dict(fixture=True,officialClip=False,physical=False,width=w,requests=calls,errors=errors,
-                bytes=len(files['test.mp4'][1]),browser=browser.version)
+                bytes=len(files['test.mp4'][1]),browser=browser.version,videoOnly=bare,scripts=scripts)
     def save(tag):p.screenshot(path=out/(tag+'.png'),scale='css')
     p.on('pageerror',lambda e:errors.append(str(e)))
     def asset(route):
@@ -51,11 +52,24 @@ def run(browser,url,files,w,out):
         source=Path('city/challenge-labels.js').read_text()
         key='export const twinkleSeal={'
         assert key in source
-        clip=dict(video='./test.mp4',poster='./test.svg',captions='./test.vtt',transcript='TEST ONLY')
-        source=source.replace(key,key+'clip:'+json.dumps(clip)+',')
+        clip=dict(video='./test.mp4')
+        if not bare:clip.update(poster='./test.svg',captions='./test.vtt',transcript='TEST ONLY')
+        source+='\ntwinkleSeal.clip='+json.dumps(clip)+';\n'
         route.fulfill(content_type='text/javascript',body=source)
     p.route('**/challenge-labels.js*',labels)
+    def module(route):
+        scripts.append(route.request.url)
+        if w==1280 and len(scripts)==1:route.abort()
+        else:route.continue_()
+    p.route('**/short-lesson.js*',module)
     p.route('**/test.*',asset)
+    def usable(selector):
+        ok=g(selector).evaluate("""b=>{
+          const r=b.getBoundingClientRect();
+          return r.left>=0&&r.top>=0&&r.bottom<=innerHeight+1&&r.right<=innerWidth+1&&r.height>=44
+            &&b.scrollWidth<=b.clientWidth+1&&b.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));
+        }""")
+        assert ok,selector
     try:
         p.goto(url,wait_until='domcontentloaded')
         g('#world').wait_for()
@@ -65,14 +79,20 @@ def run(browser,url,files,w,out):
         if w==320:view(p)
         before=result['before']=pose(p)
         press(p,'#city-place-toggle')
-        p.wait_for_function("document.querySelector('#tw-card img')?.naturalWidth>0")
-        b=g('#tw-card').bounding_box()
-        assert b['y']+b['height']<=p.viewport_size['height']+1,b
+        settle(p);usable('#tw-card')
         save('card')
-        assert 'test.mp4' not in calls and 'test.vtt' not in calls and not stamp(p)
-        assert '30 秒先看懂' in g('#tw-card').inner_text()
+        result['beforePress']=[*calls,*scripts]
+        assert not calls and not scripts and not stamp(p)
+        assert '28 秒短片' in g('#tw-card').inner_text()
         assert not g('video').count()
         press(p,'#tw-card')
+        if w==1280:
+            g('#exhibit [role=status]').filter(has_text='播放器未載入').wait_for(timeout=9000)
+            assert not calls and not stamp(p)
+            usable('#exhibit button:has-text("重試短片")')
+            usable('#exhibit button:has-text("直接測量")')
+            save('blocked-module')
+            press(p,'#exhibit button:has-text("重試短片")')
         vid=g('video')
         vid.wait_for(timeout=11000)
         def playing():
@@ -82,11 +102,14 @@ def run(browser,url,files,w,out):
               seconds:v.currentTime,inline:v.playsInline,captions:v.textTracks[0]?.cues?.length,
               sample:v.getVideoPlaybackQuality().totalVideoFrames})""")
         result['card']=playing()
-        assert result['card']['inline'] and result['card']['captions']==1
+        assert result['card']['inline'] and result['card']['sample']>0
+        assert (not g('.tw-film details').count() and set(calls)=={'test.mp4'}) if bare else result['card']['captions']==1
+        usable('#tw-start');usable('#close-exhibit')
         save('card-video')
         press(p,'#close-exhibit');g('video').wait_for(state='detached')
         settle(p)
         assert not stamp(p) and pose(p)==before and g('#tw-card').is_visible()
+        assert not p.evaluate("performance.getEntriesByName('island:residency').at(-1).detail.some(x=>x.id==='twinkle')")
         press(p,'[aria-label="關閉觀察選單"]')
         g('#city-place-controls').wait_for(state='hidden');settle(p)
         if w<600:p.touchscreen.tap(*PLATE[w])
@@ -117,14 +140,24 @@ def run(browser,url,files,w,out):
             result['fail']=True
             press(p,'#city-place-toggle');press(p,'#tw-card')
             g('.tw-film [role=status]').filter(has_text='短片未載入').wait_for(timeout=8500)
+            usable('#tw-start');usable('.tw-film button:has-text("重試短片")')
+            assert g('#tw-start').evaluate("""b=>{
+              const a=document.createRange();a.selectNodeContents(b);return a.getClientRects().length===1;
+            }""")
             press(p,'.tw-film summary')
             assert 'TEST ONLY' in g('.tw-film details').inner_text()
             save('blocked-video')
+            result['fail']=False
+            press(p,'.tw-film button:has-text("重試短片")')
+            result['retry']=playing()
+            assert result['retry']['duration']==28
+            save('retried')
             press(p,'#tw-start')
             ready(p)
             assert '16.0 → 5.3' in g('#tw-note').inner_text()
             close(p)
             assert stamp(p)==[SEAL] and pose(p)==before
+        assert not errors
         result['passed']=True
         print('PASS synthetic only',w,result['plate'],result['peak']['total'],flush=True)
     except Exception:
