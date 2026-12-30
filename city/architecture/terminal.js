@@ -6,7 +6,7 @@ import {aviationRoute} from '../aviation-walk.js?v=city-aviation-walk-2';
 import {terminalBatches,terminalSheet} from './terminal-batches.js';
 import {studio} from './studio.js';
 import {workPoints} from './transport-studio.js';
-import {concourse} from './air-hall.js';
+import {concourse,firstStripeZ} from './air-hall.js';
 import {roomAsset} from './interior-plan.js';
 import {aviationWing,aviationTour} from './air-plan.js';
 import {airPlan} from './air-zones.js';
@@ -59,9 +59,15 @@ export function fixtureAt(place,values,slides){
 const displays=roomAsset('./air-gallery.js');
 const hall=roomAsset('./air-interior.js'),garden=roomAsset('./cloud-garden.js'),
   fittings=roomAsset('./finishes.js'),people=roomAsset('./people.js');
+const [left,right]=site.door,sill=site.envelope[2];
 export const interior={
   name:'航廈內部',
-  entries:[{left:site.door[0]-1.15,right:site.door[1]+1.15,sill:site.envelope[2],inward:1,reach:1.72}],
+  // A straight approach has fewer frames to prepare the hall. Only extend
+  // the door's own lane to the first stripe. Keep angled approaches short.
+  entries:[
+    {left,right,sill,inward:1,reach:sill-firstStripeZ},
+    {left:left-1.15,right:right+1.15,sill,inward:1,reach:1.72}
+  ],
   contains:p=>p.elevation===0&&landsideIndoor(p.x,p.z),
   area:p=>{
     const {x,z}=site.locate(p);

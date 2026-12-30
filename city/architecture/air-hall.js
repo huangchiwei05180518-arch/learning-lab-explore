@@ -13,6 +13,7 @@ const cream=0xfaf2dd,teal=0x16796f,ink=0x213952,steel=0x426074,grey=0x788c92,
 const dark='#173852',green='#115e5b';
 const cx=plan.cx;
 const zDoor=plan.doorZ;
+export const firstStripeZ=57.066;
 
 function approach({tube,box,soft,sign}){
   for(const [index,[x,z]] of airPoles.entries()){
@@ -46,7 +47,7 @@ export function concourse(s){
   apronEdge(s,true);airportGardens(s);
   box(0x697175,(l+cx)/2,.028,58.675,cx-l,.039,4.513);
   box(paving,-35.424,.035,58.675,4.052,.043,4.513);
-  for(let i=0;i<7;i++)box(cream,-37.982,.062,57.066+.531*i,.895,.022,.222);
+  for(let i=0;i<7;i++)box(cream,-37.982,.062,firstStripeZ+.531*i,.895,.022,.222);
   box(paving,section.position[0],.033,59.419,6.826,.043,6.016);
   drawAviationWalk(s);
   for(let j=0;j<11;j++){
