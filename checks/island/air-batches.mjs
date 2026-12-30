@@ -9,7 +9,9 @@ let replaced=0;
 const hook=registerHooks({resolve(spec,ctx,next){
   if(spec==='./terminal-batches.js'&&ctx.parentURL.endsWith('terminal.js?raw')){
     replaced++;
-    return {url:'data:text/javascript,export function* terminalBatches(list,steps){yield* steps;}',shortCircuit:true};
+    const url=next(spec,ctx).url;
+    const source=`export {terminalSheet} from '${url}';export function* terminalBatches(list,steps){yield* steps;}`;
+    return {url:'data:text/javascript,'+encodeURIComponent(source),shortCircuit:true};
   }
   return next(spec,ctx);
 }});

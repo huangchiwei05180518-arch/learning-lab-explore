@@ -199,8 +199,8 @@ export function shell(list,x=0,y=0,z=0){
   function piece(geo,c,x,y,z,w,h,d,rx=0,ry=0,rz=0,uv){
     emit(geo,c,x,y,z,w,h,d,rotation(rx,ry,rz),uv);
   }
-  function finish(atlas){
-    const image=atlas?.trim();
+  function finish(atlas,layout){
+    const image=atlas?.trim(layout);
     for(const [data,name,behavior] of [[exterior,'shell'],[fittings,'detail'],[graphics,'signs'],[glass,'glass'],[lights,'light'],...variants]){
       if(!data.positions.length)continue;
       const geometry=new T.BufferGeometry();
@@ -213,6 +213,7 @@ export function shell(list,x=0,y=0,z=0){
       if(small)allocateScratch(-indices.byteLength);
       if(name==='signs'){
         const uv=data.uv.take();
+        image.remap?.(uv);
         for(let i=0;i<uv.length;i+=2){
           uv[i]*=atlas.size/image.width;
           uv[i+1]=1-(1-uv[i+1])*atlas.size/image.height;

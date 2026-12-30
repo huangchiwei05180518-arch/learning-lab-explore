@@ -190,9 +190,19 @@ def check_budget(browser, url, width, dpr=1, only=None):
         baseline = resources(page)
         start = transferred(baseline)
         assert start['gzip'] <= limits['initial'], start
+        # The shared drawing kit is imported by the exhibition court. Street
+        # silhouettes need the stop roofs. Bound these two dependencies by
+        # their pre-packing decoded sizes and disallow duplicate versions.
+        for name, size in [('studio', 5496), ('shuttle-crowns', 7264)]:
+            used = [r for r in baseline if r['url'].split('?')[0].replace('.min.js','.js')
+                    == 'city/architecture/'+name+'.js']
+            assert len(used)<=1 and all(r['decoded']<=size for r in used), used
+        terminal_inside = ('/air-interior.', '/air-fittings.', '/air-gallery.', '/cloud-garden.')
+        assert not any('/terminal-batches.' in r['url'] or '/air-hall.' in r['url']
+                       or any(part in r['url'] for part in terminal_inside) for r in baseline)
         assert not any('/firehouse.js' in r['url'] or '/mall.js' in r['url']
                        or '/civic.js' in r['url'] or '/market.js' in r['url']
-                       or '/campus-room.js' in r['url'] or '/studio.js' in r['url'] or '/terminal.js' in r['url'] or '/harbour.js' in r['url']
+                       or '/campus-room.js' in r['url'] or '/terminal.' in r['url'] or '/harbour.js' in r['url']
                        or '/clinic.js' in r['url'] or '/farm.js' in r['url']
                        or '/gallery-shell.js' in r['url'] or '/power-studio.js' in r['url']
                        or '/wafer-studio.js' in r['url'] or '/metro-studio.js' in r['url']
@@ -203,7 +213,9 @@ def check_budget(browser, url, width, dpr=1, only=None):
                        or '/campus-fit.js' in r['url'] or '/sky-studio.' in r['url']
                        or '/taiwan-sky' in r['url'] or '/sky-ground.min' in r['url'] or '/orrery/' in r['url']
                        or '/sky-study.min' in r['url'] or '/astronomy-sky-' in r['url'] or '/hyg-v41-' in r['url']
-                       or '/shuttle-' in r['url'] and '/shuttle-plan.js' not in r['url'] for r in baseline)
+                       or '/shuttle-' in r['url'] and r['url'].split('?')[0] not in
+                           ('city/architecture/shuttle-plan.js','city/architecture/shuttle-crowns.js')
+                       for r in baseline)
         assert not any(r['lod'] == 'near' for r in page.evaluate(
             "performance.getEntriesByName('island:residency').at(-1).detail"))
         before = page.evaluate('live.Texture')
@@ -223,6 +235,9 @@ def check_budget(browser, url, width, dpr=1, only=None):
                 assert not any(f in r['url'] for f in ('/counties.js','/world-scenes.js','/taichung-districts.js','/changhua-districts.js')
                                for r in current), 'Walking past a stop loaded the regional atlas'
             detail = page.evaluate("performance.getEntriesByName('island:residency').at(-1).detail")
+            if block=='air':
+                assert not any(part in r['url'] for r in current for part in terminal_inside)
+                assert not any(r['id']=='air/inside' for r in detail)
             near = [r for r in detail if r.get('lod') == 'near']
             assert len(near) == 1, detail
             assert sum(r['total'] for r in detail) <= limits['active'], detail

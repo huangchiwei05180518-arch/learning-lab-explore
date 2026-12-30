@@ -3,6 +3,7 @@
 import {airfield} from './sites.js';
 import {landsidePlan as plan,airSeats,airCounter,airBoard,airBelt} from '../airport-landside.js?v=city-airport-landside-1';
 import {studio} from './studio.js';
+import {terminalSheet} from './terminal-batches.js';
 import {laneEdges,checkPlane,concourseZones,partitions} from './air-zones.js';
 import {luggage} from './transport-studio.js';
 
@@ -265,7 +266,7 @@ function departures(s){
 export function* arrange(list,drawDevices,parts){
   for(const draw of [waitingRoom,serviceDesk,departures,drawDevices]){
     const s=studio(list);
-    draw(s,parts);s.finish();
+    draw(s,parts);s.finish(terminalSheet);
     yield;
   }
 }

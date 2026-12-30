@@ -7,7 +7,7 @@ import {shell,shape,sheet} from './shell.js';
 // A sign atlas is local to the building, so visiting one place never loads
 // graphics for the rest of the island. All artwork is drawn here at runtime.
 function signSheet(){
-  const size=1024;
+  const size=1024,pad=3,gutter=2*pad;
   const page=globalThis.document?.createElement('canvas');
   if(!page)return null;
   const ctx=page.getContext('2d',{willReadFrequently:true});
@@ -16,31 +16,35 @@ function signSheet(){
   const areas=new Map();
   function draw(key,w,h,paint){
     if(areas.has(key))return areas.get(key).uv;
-    if(x+w+6>size){x=0;y+=row;row=0;}
-    if(y+h+6>size||w+6>size)throw new RangeError('Sign atlas overflow: '+key);
-    const uv=[(x+3)/size,1-(y+h+3)/size,w/size,h/size];
+    if(x+w+gutter>size){x=0;y+=row;row=0;}
+    if(y+h+gutter>size||w+gutter>size)throw new RangeError('Sign atlas overflow: '+key);
+    const uv=[(x+pad)/size,1-(y+h+pad)/size,w/size,h/size];
     areas.set(key,{x,y,w,h,uv,paint});
-    row=Math.max(row,h+6);x+=w+6;right=Math.max(right,x);
+    row=Math.max(row,h+gutter);x+=w+gutter;right=Math.max(right,x);
     return uv;
   }
   // A single tile-sized canvas, never a full 1024-square staging texture.
   // Pack directly into the final cropped texture, bottom row first for GL.
-  function trim(){
-    const width=Math.max(1,right),height=Math.max(1,y+row);
+  function trim(layout){
+    // Opt-in only. Resolve a tighter layout before allocating or painting
+    // the texture. Other buildings retain their original shelf coordinates.
+    const fit=layout?.([...areas.values()],size,right,y+row,gutter);
+    const width=fit?.width??Math.max(1,right),height=fit?.height??Math.max(1,y+row);
     const data=new Uint16Array(width*height);
     let mw=1,mh=1;
-    for(const {w,h} of areas.values()){mw=Math.max(mw,w+6);mh=Math.max(mh,h+6);}
+    for(const {w,h} of areas.values()){mw=Math.max(mw,w+gutter);mh=Math.max(mh,h+gutter);}
     page.width=mw;page.height=mh;
     allocateScratch(mw*mh*4);
     for(const {x,y,w,h,paint} of areas.values()){
-      ctx.clearRect(0,0,w+6,h+6);ctx.save();ctx.translate(3,3);
-      ctx.beginPath();ctx.rect(-3,-3,w+6,h+6);ctx.clip();
+      const cols=w+gutter,rows=h+gutter;
+      ctx.clearRect(0,0,cols,rows);ctx.save();ctx.translate(pad,pad);
+      ctx.beginPath();ctx.rect(-pad,-pad,cols,rows);ctx.clip();
       paint(ctx,w,h);ctx.restore();
-      const pixels=ctx.getImageData(0,0,w+6,h+6).data;
+      const pixels=ctx.getImageData(0,0,cols,rows).data;
       allocateScratch(pixels.byteLength);
-      for(let j=0,i=0;j<h+6;j++){
+      for(let j=0,i=0;j<rows;j++){
         let k=(height-1-y-j)*width+x;
-        for(let u=0;u<w+6;u++,i+=4){
+        for(let u=0;u<cols;u++,i+=4){
           data[k++]=(pixels[i]>>3)<<11|(pixels[i+1]>>3)<<6|(pixels[i+2]>>3)<<1|1;
         }
       }
@@ -60,7 +64,7 @@ function signSheet(){
       shader.fragmentShader=shader.fragmentShader.replace('#include <map_fragment>',
         'diffuseColor *= sRGBTransferEOTF(texture2D(map, vMapUv));');
     };
-    return {width,height,material};
+    return {width,height,material,remap:fit?.remap};
   }
   return {draw,trim,size};
 }
@@ -120,5 +124,5 @@ export function studio(list,x=0,y=0,z=0,signHeight=66){
       sign('出口 · 中央廣場',0,y,z-.019,1.746,.34,Math.PI,ink);
     });
   }
-  return {...base,piece,soft,oval,ring,art,sign,exitInlay,finish:()=>finish(atlas)};
+  return {...base,piece,soft,oval,ring,art,sign,exitInlay,finish:layout=>finish(atlas,layout)};
 }

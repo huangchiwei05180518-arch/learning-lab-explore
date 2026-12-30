@@ -3,7 +3,7 @@ import {contains} from './mall-plan.js';
 import {airfield as site} from './sites.js';
 import {airCounter,airBelt,airBoard,section,vehicles,landsideIndoor} from '../airport-landside.js?v=city-airport-landside-1';
 import {aviationRoute} from '../aviation-walk.js?v=city-aviation-walk-2';
-import {terminalBatches} from './terminal-batches.js';
+import {terminalBatches,terminalSheet} from './terminal-batches.js';
 import {studio} from './studio.js';
 import {workPoints} from './transport-studio.js';
 import {concourse} from './air-hall.js';
@@ -26,7 +26,7 @@ export function* build(list){
 function* airside(list){
   for(const draw of [concourse,cabin]){
     const s=studio(list);
-    draw(s);s.finish();
+    draw(s);s.finish(terminalSheet);
     yield;
   }
   list.push(displayAircraft().root);

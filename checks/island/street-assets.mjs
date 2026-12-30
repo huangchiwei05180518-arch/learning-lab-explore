@@ -9,6 +9,7 @@ const build=process.env.ESBUILD||'esbuild';
 assert.equal(execFileSync(build,['--version'],{encoding:'utf8'}).trim(),'0.25.12');
 for(const source of ['world.js','district-world.js','expansion.js','city.css','display.js','first-route.js',
   'walk.js','sky-tags.js','architecture/museum-layout.js','architecture/art-layout.js','architecture/blocks.js','architecture/sites.js','architecture/visits.js','architecture/waymarks.js',
+  'architecture/studio.js','architecture/terminal-batches.js',
   'architecture/air-rim.js','architecture/garden-forms.js','architecture/terminal-forms.js','architecture/arena-forms.js','architecture/campus-forms.js','architecture/plaza-forms.js','architecture/shell.js','architecture/street-forms.js','architecture/spaceport.js']){
   const kind=source.split('.').pop(),output=source.replace(/\.(js|css)$/,'.min.$1');
   const flags=kind==='js'?['--format=esm']:[];
