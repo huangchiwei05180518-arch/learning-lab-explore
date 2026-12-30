@@ -2,7 +2,7 @@
 // Use real mounts and terrain heights, including the corresponding flight view.
 import assert from 'node:assert/strict';
 import {landmarks,buildingById} from '../../city/landmarks.js';
-import {screened,arrivalFocus} from '../../city/sky-tags.js';
+import {ahead,screened,arrivalFocus} from '../../city/sky-tags.js';
 import {fireLookout} from '../../city/fire-lookout.js?v=island-streets-1';
 import {walkingHeight,eyeHeight} from '../../city/terrain.js';
 
@@ -40,4 +40,18 @@ for(const [x,z,front,behind] of [
 for(const id of ['police-station','fire-station','shopping-centre','clothing-shop','wafer-hall'])
   assert.equal(blocked(-44.48,44.75,id),false,'clear street view of '+id);
 assert.equal(blocked(-43,67.6,'island-station'),false,'the open apron must not hide the station');
+// At R2 these headings differ by less than two degrees. The roof in
+// front stays the same while turning to face the school beyond it.
+{
+  const station=buildingById.get('island-sports').site;
+  const [x,z]=station.pose(station.entrances['island-sports']);
+  for(const id of ['hospital','school']){
+    const target=buildingById.get(id);
+    const p={x,z,yaw:Math.atan2(x-target.x,z-target.z),pitch:0};
+    assert.equal(ahead(p).d,target);
+    assert.equal(ahead({...p,flying:true}),undefined);
+    assert.equal(ahead({...p,pitch:.8}),undefined);
+    assert.notEqual(ahead({...p,yaw:p.yaw+Math.PI})?.d,target);
+  }
+}
 console.log('PASS campus roofs, high flight, shared frontage and airport apron');

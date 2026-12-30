@@ -4,12 +4,41 @@ import {landmarks,buildingById,emblem} from './landmarks.js';
 import {gateFaces} from './architecture/metro-plan.js';
 import {teachingSigns} from './architecture/teaching-wing.js';
 import {civicNameplate,civicHallPlate} from './architecture/civic-plan.js';
-import {busLine,civic,gridHall,skyDeck,waferLab} from './architecture/sites.js';
+import {busLine,civic,gridHall,skyDeck,spaceCentre,waferLab} from './architecture/sites.js';
 import {canopies,dutyDesk,stops} from './architecture/shuttle-plan.js';
 
 import {lookoutSide} from './fire-lookout.js?v=island-streets-1';
 import {doors} from './places.js?v=island-streets-1';
 const sites=landmarks.filter(d=>d.mount);
+
+// A compass bearing is not a sight line. The launch pad and the hall
+// share one map destination. The shelters have no building roof pins.
+const bearings=[
+  ...sites.map(d=>[d,...(d.site===skyDeck?skyDeck.position:[d.x,d.z])]),
+  [buildingById.get('spaceport'),...spaceCentre.world(...spaceCentre.pad),'發射場'],
+  ...stops.map(({id,i,name})=>{
+    const [x,,z]=canopies[i];
+    return [buildingById.get('shuttle-'+id),...busLine.world(x,z),name];
+  })
+];
+
+// Pick the nearest heading, not the nearest building. In a line of shops
+// a few degrees may separate the doorway across the street and the next block.
+export function ahead({x,z,yaw,pitch,flying}){
+  if(flying||Math.abs(pitch)>.42)return;
+  const c=Math.cos(yaw),s=Math.sin(yaw);
+  let best=.093,match;
+  for(const [d,u,v,label=d.name] of bearings){
+    const dx=u-x,dz=v-z,forward=-dx*s-dz*c;
+    if(forward<9||forward>50)continue;
+    const error=Math.abs(dx*c-dz*s)/forward;
+    if(error>=best)continue;
+    const distance=Math.hypot(dx,dz);
+    if(distance>50)continue;
+    best=error;match=distance>=17?{d,distance,label}:null;
+  }
+  return match;
+}
 
 // A nearby roof may already be above the top of a wide screen. While the
 // visitor is facing an arrival point, keep the inset on that entrance.
@@ -338,7 +367,7 @@ function vicinity(viewer,refresh){
       }
     }
   }
-  return {hide,show,readingStop,syncLookout};
+  return {hide,show,readingStop,syncLookout,get expanded(){return expanded;}};
 }
 
 export function createSkyTags(viewer,refresh){
@@ -347,13 +376,50 @@ export function createSkyTags(viewer,refresh){
   viewer.append(host);
   const inset=vicinity(viewer,refresh);
   const tags=new Map();
-  for(const d of sites){
+  for(const d of new Set(bearings.map(([d])=>d))){
     const tag=document.createElement('span'),name=document.createElement('span');
     tag.className='sky-tag';tag.dataset.id=d.id;
     tag.style.setProperty('--badge',d.color);
     tag.innerHTML=emblem(d);
     name.textContent=d.name;tag.append(name);tag.hidden=true;host.append(tag);
     tags.set(d,tag);
+  }
+  // Use the free part of the top HUD row for a single compass reading.
+  // Never put the hidden building's name on someone else's roof. Reuse
+  // the existing badge, and leave the inset and the current stop alone.
+  const location=viewer.querySelector('.location'),fps=viewer.querySelector('#island-fps');
+  const equipment=viewer.querySelector('#building-use');
+  let slot,slotKey,previous;
+  function direction(place,w,h,big,keep,limit){
+    const next=ahead(place);
+    if(!next||keep.has(next.d))return;
+    const {d,distance,label}=next;
+    const key=[w,h,big,location.textContent,fps.hidden,equipment.hidden,equipment.dataset.equipment].join('/');
+    if(slotKey!==key){
+      slotKey=key;
+      const box=viewer.getBoundingClientRect();
+      let left=6,right=w-6;
+      for(const el of viewer.querySelectorAll('.location,#island-fps,#scene-fullscreen,#nearby-map,.city-hud button')){
+        const r=el.getBoundingClientRect();
+        if(!r.width||r.top-box.top>=44||r.bottom<=box.top)continue;
+        if(el.matches('#scene-fullscreen,#nearby-map'))right=Math.min(right,r.left-box.left-6);
+        else left=Math.max(left,r.right-box.left+5);
+      }
+      slot={left,space:right-left};
+    }
+    const {left,space}=slot;
+    if(space<32)return;
+    const n=label.length*(big?16:w<680?13:14),tag=tags.get(d);
+    const mode=space>=n+100?'wide':space>=n+44&&!big?'stack':space>=80?'range':'icon';
+    const metres=String(Math.round(distance));
+    if(keep.size>=limit)keep.delete([...keep].at(-1));
+    keep.add(d);
+    put(tag.lastElementChild,label);
+    if(tag.dataset.bearing!==metres)tag.dataset.bearing=metres;
+    if(tag.dataset.layout!==mode)tag.dataset.layout=mode;
+    tag.style.left=Math.round(left+space/2)+'px';
+    tag.style.top=(w<680?8:15)+'px';
+    return tag;
   }
   // A turn cue is pinned to the screen edge. Slide only that cue, never
   // a marker pointing at an object. Clear the translation on leaving.
@@ -374,7 +440,7 @@ export function createSkyTags(viewer,refresh){
     if(!host.hidden)host.hidden=true;
     inset.hide();
   }
-  function update(place,camera,project,hasModel,w,h,hideLabels=false,stop){
+  function update(place,camera,project,hasModel,w,h,hideLabels=false,stop,readingBoard=false){
     const eye=camera.position,narrow=w<680,big=document.documentElement.hasAttribute('data-large-hud');
     const aim=viewer.querySelector('.lesson-trail:not([hidden])');
     const near=[],possible=[];
@@ -404,8 +470,9 @@ export function createSkyTags(viewer,refresh){
     // The inset remains tappable. Restore the street labels as soon
     // as the visitor steps away from a route board or its call button.
     if(inset.readingStop())hideLabels=true;
-    if(host.hidden!==hideLabels)host.hidden=hideLabels;
     const entrance=arrivalFocus(place);
+    if(readingBoard&&!entrance)hideLabels=true;
+    if(host.hidden!==hideLabels)host.hidden=hideLabels;
     const sign=lookoutAt(place)==='police-station'?policeFace:entrance&&entranceFaces.get(entrance.id);
     const workshop=!sign&&!place.flying&&workshopFace(eye);
     const shelter=!place.flying&&!sign&&!workshop&&shelterFace(eye);
@@ -432,8 +499,10 @@ export function createSkyTags(viewer,refresh){
       inset.show(place,focus,w,h,used,gate,!!workshop,stop);
     }
     // Hiding the floating labels must not disable the navigation inset.
+    // A nearby instrument needs an unobstructed reading surface. At
+    // the outdoor entrance itself the compass can still use the HUD.
     if(hideLabels)return;
-    for(const {d,tag,px,py,roof,named} of clear){
+    for(const {d,tag,px,py,roof,named} of readingBoard?[]:clear){
       if(keep.size>=limit)break;
       // The faceplate is readable here. Leave the inset and guide intact.
       if(d===entrance&&['school','library','shopping-centre','police-station'].includes(d.id)&&
@@ -462,6 +531,13 @@ export function createSkyTags(viewer,refresh){
       tag.style.left=chosen.a+'px';tag.style.top=chosen.y+'px';
       tag.toggleAttribute('data-name',chosen.name);
     }
+    const compass=!aim&&!lead&&!inset.expanded&&direction(place,w,h,big,keep,limit);
+    if(previous&&previous!==compass){
+      put(previous.lastElementChild,buildingById.get(previous.dataset.id).name);
+      delete previous.dataset.bearing;
+      delete previous.dataset.layout;
+    }
+    previous=compass;
     for(const [d,tag] of tags)if(tag.hidden===keep.has(d))tag.hidden=!tag.hidden;
   }
   return {update,hide,syncLookout:inset.syncLookout};

@@ -1186,7 +1186,7 @@ export async function startWalk(canvas, onChange, onLost, {stage,cards=new Map()
     }
     if(hideStreetSigns)camera.layers.disable(signLayer);
     else camera.layers.enable(signLayer);
-    if(!glide&&streetside(place))skyTags.update(place,camera,projectTarget,inSight,viewWidth,viewHeight,hideStreetSigns||readingBoard,insetStop);
+    if(!glide&&streetside(place))skyTags.update(place,camera,projectTarget,inSight,viewWidth,viewHeight,hideStreetSigns,insetStop,readingBoard);
     else skyTags.hide();
     if(blocks.doorway()?.id!=='physics'||!blocks.doorwayModel())releaseLab();
     else{
