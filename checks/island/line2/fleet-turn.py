@@ -34,7 +34,8 @@ def check(v):
     def go(x):
         along(v,'x',x,pi/2,1 if pose(p)['x']>x else -1,tol=.31)
     go(-36.037)
-    aim('kerb',-39.826,58.648,-.178)
+    lot=[(vehicles['car'][k]+vehicles['scooter'][k])/2 for k in ('x','z')]
+    aim('kerb',*lot,-.178)
     for key in ['car','scooter']:
         a=vehicles[key]
         go(a['x'])
@@ -48,7 +49,7 @@ def check(v):
         q=walk(v,'z',55.751,margin=.25)
         assert 55.497<q['z']<56.012,q
     go(-37.186)
-    aim('lot',-40.183,58.417,-.167)
+    aim('lot',*lot,-.167)
     go(origin['x'])
     v.weight('park')
     for i,stop in enumerate(row['stops'],1):

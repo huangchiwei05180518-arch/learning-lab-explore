@@ -6,6 +6,12 @@ import {exhibitHall} from './teaching-wing.js';
 export const apronBounds=[-43.18,-18.62,55.5,76.28];
 export const reclaimWall=75.589;
 export const apron={x:-26.227,z:69.263,width:14.332,length:13.879,sock:[-30.977,75.818]};
+// Park along the west verge. The kerb, flight clearance, collision and
+// wheel stops all follow these bays, clear of the diagonal to the doors.
+export const kerb={
+  car:{y:.053,x:-41.934,z:58.733,yaw:Math.PI,width:1.92,length:3.634},
+  scooter:{y:.053,x:-40.16,z:59.642,yaw:Math.PI,width:1.01,length:2.25}
+};
 // Keep the first lamp on the west verge, outside the sightline from the
 // pedestrian crossing to the terminal name. Ground and flight use this row.
 export const airPoles=[[-36.24,56.186],[-32.744,60.75],[-32.106,69.904]];
@@ -13,6 +19,8 @@ export const airPoles=[[-36.24,56.186],[-32.744,60.75],[-32.106,69.904]];
 // still uses the posts alone. The lower windsock trails over the apron.
 const [sx,sz]=apron.sock;
 export const apronClearance=[
+  ...Object.values(kerb).map(({x,z,width:w,length:d})=>
+    [x-w/2-.14,x+w/2+.14,z-d/2-.14,z+d/2+.14,2.12]),
   ...airPoles.map(([x,z],i)=>[x-[.18,1,.54][i],x+[.84,1,1.49][i],z-.25,z+.25,3.78]),
   [sx-.24,sx+1.58,sz-.97,sz+.19,3.04]
 ];

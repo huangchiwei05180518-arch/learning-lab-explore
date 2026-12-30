@@ -12,7 +12,7 @@ from browser import act,new_page,pose,settle,GUIDE,sync_playwright,server
 from campus import press
 from crossings import INSTRUMENT
 from moving_camera import MOTION
-from window_route import enter,next_stop
+from window_route import enter
 
 parser=argparse.ArgumentParser(description=__doc__)
 parser.add_argument('--out',type=Path,required=True)
@@ -133,7 +133,7 @@ def test(b,url,w):
     record('back-out')
     assert not rows[-1]['busy'] and 'clinic/inside' not in rows[-1]['active']
     capture('cancel')
-    next_stop(p,'hospital',1,timeout=115000)
+    assert p.locator(GUIDE).inner_text()=='沿青綠線進大廳'
     p.evaluate('islandMotion.begin()')
     act(p,'f')
     wait_at_lock()

@@ -1,6 +1,6 @@
 """Read the two approaches to the library and the harbour with production controls."""
 from math import atan2,pi
-from browser import USE,pose,settle,exercise
+from browser import tour_order,USE,pose,settle,exercise
 from campus import press
 from window_route import start,enter,capture,next_stop
 from visit_receipt import test_visit
@@ -64,7 +64,7 @@ def check(v):
     measure('arrival')
     turn('shore',88.773,60.3,.163)
     controls={3:'ferryTicket',4:'ferryMap',5:'rudder',9:'deckLight'}
-    for i in range(1,13):
+    for i in tour_order('passenger-pier',12):
         next_stop(p,'passenger-pier',i,210000)
         if i not in (1,2,3,4,5,6,9,10,12):continue
         here=capture(v,'p'+str(i))

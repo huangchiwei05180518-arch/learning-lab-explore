@@ -1,7 +1,7 @@
 """Public pier visit. Follow the two-way deck, exercise four controls, stop at both rails."""
 from foot import *
 from moving_camera import motion
-from browser import check_arrival,USE
+from browser import tour_order,check_arrival,USE
 from visit_receipt import test_visit
 from math import atan2
 import json,subprocess
@@ -44,7 +44,8 @@ def check(v):
         return capture(v,tag)
     aim('shelter',91.868,57.26,.256)
     look(p,origin['yaw'],origin['pitch'])
-    for i,s in enumerate(plan['stops'],1):
+    for i in tour_order(site,len(plan['stops'])):
+        s=plan['stops'][i-1]
         assert p.locator(GUIDE).inner_text()==s[0],(i,pose(p),p.locator(GUIDE).inner_text())
         tag='stop-%02d'%i
         if i in (1,2,7,8,9,10,11,12):

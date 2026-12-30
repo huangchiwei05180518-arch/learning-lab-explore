@@ -325,6 +325,18 @@ export const guideSpeed=2.72;
 export function createVisit(place,button,advance,local){
   let walk,step=0,route=null,blocked=false,lesson=null,arrival=null,guided=false;
   let progress,total,travelled;
+  // Enter from the landing. On the way back, offer the street view before
+  // the next circuit. Retain stop 0 for direct links and saved lessons.
+  const firstStep=w=>w?.id==='hospital'||w?.id==='passenger-pier'?1:0;
+  function followingStep(){
+    const last=walk.stops.length-1;
+    if(step===last)return firstStep(walk);
+    if(firstStep(walk)){
+      if(step===last-1)return 0;
+      if(step===0)return last;
+    }
+    return step+1;
+  }
   // A new gallery bay should inherit the turn and frame limits of its
   // building without registering every collection route a second time.
   const corridor=()=>!!place.room||interiorTurns.has(walk.id);
@@ -358,7 +370,7 @@ export function createVisit(place,button,advance,local){
   function sync(enabled=true){
     const next=enabled&&place.mode==='walk'&&!place.flying?route?walk:(local?.(place)||(!place.room&&walks.find(w=>w.near(place)))):null;
     if(walk!==next){
-      walk=next;route=null;lesson=null;step=0;blocked=false;guided=false;
+      walk=next;route=null;lesson=null;step=firstStep(walk);blocked=false;guided=false;
       if(walk?.id==='cinema'&&place.elevation===2.55){
         const [x]=arcade.local(place.x,place.z);
         if(x> -2.94)step=4;
@@ -375,7 +387,7 @@ export function createVisit(place,button,advance,local){
     if(route||blocked){route=null;lesson=null;blocked=false;sync();}
   }
   function start(approach){
-    if(approach){walk=approach;step=0;route=null;lesson=null;blocked=false;}
+    if(approach){walk=approach;step=firstStep(walk);route=null;lesson=null;blocked=false;}
     if(!walk)return;
     if(route){cancel();return;}
     arrival=null;
@@ -429,7 +441,7 @@ export function createVisit(place,button,advance,local){
       if(!route.length){
         route=null;place.yaw=goal[3];place.pitch=goal[4];
         arrival={x,z,y:h,note:arrivalNote(goal[0],walk)};
-        step=(step+1)%walk.stops.length;
+        step=followingStep();
         const done=lesson;lesson=null;sync();done?.arrive?.();
       }
     }

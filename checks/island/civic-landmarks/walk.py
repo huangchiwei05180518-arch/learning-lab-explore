@@ -30,7 +30,7 @@ if args.chain and args.areas != ['clinic','school','library','air','port']:
     parser.error('--chain exercises the original five routes in order')
 sys.path.insert(0, str(args.tree.resolve() / 'checks/island'))
 
-from browser import (TOURS, STREETS, GUIDE, USE, act, exercise, pose, settle, server,
+from browser import (tour_order, TOURS, STREETS, GUIDE, USE, act, exercise, pose, settle, server,
                      sync_playwright, visible_controls)
 from campus import DEVICES, press, walk, inspect, title, close
 from crossings import transitions
@@ -165,7 +165,7 @@ def tour(v, area, on_foot=False):
     initial = snapshot(v, area+'-00')
     assert initial['near'] == [area]
     v.weight(area+'-street')
-    for n in range(1, count+1):
+    for n in tour_order(STREETS[area],count):
         tag = f'{area}-{n:02}'
         label = p.locator(GUIDE).inner_text()
         motion(v, tag, lambda: next_stop(p,STREETS[area],n,timeout=165000))

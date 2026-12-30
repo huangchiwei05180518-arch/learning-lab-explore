@@ -210,10 +210,10 @@ function bracesAndSigns(s,p){
     box(ink,0,-.107,.284,w-.141,.086,.107);
     if(shop)for(const u of [-1,1])box(slate,panel+u*.78,.098,.284,.075,.463,.077);
     const offset=first?0:.241;
-    soft(ink,offset,-.213,d/2,2.351,.404,.123,.059);
-    sign('S'+(p.i+1)+'   '+p.name,offset,-.206,d/2+.067,2.283,.312,0,deep,orange);
-    box(ink,0,-.219,-d/2+.041,1.936,.354,.102);
-    sign('教學接駁',0,-.214,-d/2-.016,1.832,.257,Math.PI,deep,orange);
+    soft(ink,offset,-.215,d/2,2.351,.506,.123,.059);
+    sign('S'+(p.i+1)+'  '+p.name,offset,-.211,d/2+.067,2.283,.428,0,deep,orange);
+    box(ink,0,-.215,-d/2+.041,1.936,.46,.102);
+    sign('教學接駁',0,-.211,-d/2-.016,1.832,.39,Math.PI,deep,orange);
     busBadge(s,p.i,true);
     for(let k=-1;k<=1;k++){
       const mid=k*w*.3;

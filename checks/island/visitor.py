@@ -252,7 +252,7 @@ def stations(browser,url,width,dest):
             page.wait_for_function("!document.fullscreenElement&&!document.querySelector('.scene-expanded')")
         plaza(page)
     choose(page,'hospital','clinic')
-    for _ in range(3):
+    for _ in range(2):
         follow(page)
     assert 'B11' in page.locator(USE).inner_text()
     exercise(page,'checkIn')

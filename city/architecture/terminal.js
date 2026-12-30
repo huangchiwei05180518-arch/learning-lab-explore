@@ -80,6 +80,10 @@ export const interior={
     return {fixtureAt,*build(list){yield* terminalBatches(list,inside(list));}};
   }
 };
+// Look between the two bays from the original spot outside arrivals.
+const lot=[-38.37,62.362];
+const centre=k=>(vehicles.car[k]+vehicles.scooter[k])/2;
+const lotYaw=Math.atan2(lot[0]-centre('x'),lot[1]-centre('z'));
 export const walks=[site.route({
   id:'aviation-terminal',
   near:({x,z})=>contains(x,z,site.approach)&&!aviationWing(site.gallery,x,z),
@@ -99,7 +103,7 @@ export const walks=[site.route({
     ...airPlan.stops,
     ['坐席旁看窗外',...site.views.window],
     ['出正門到前庭',-37.445,61.844,-half,-.059],
-    ['看展示車位',-38.37,62.362,.466,-.162],
+    ['看展示車位',...lot,lotYaw,-.19],
     ['看客艙剖面',...section.views[0]],
     ['進入展示走道',...section.views[1]],
     ['看整架民航機',...section.views[2]],

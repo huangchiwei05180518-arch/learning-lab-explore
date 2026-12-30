@@ -27,7 +27,7 @@ if opt.no_aircraft and (opt.areas!=['air'] or not opt.entry_only):
 if opt.no_folio and opt.areas!=['library']:
     ap.error('--no-folio requires --areas library')
 sys.path.insert(0,str(opt.tree.resolve()/'checks/island'))
-from browser import STREETS, new_page, settle, pose, server, sync_playwright
+from browser import TOURS, tour_length, tour_order, STREETS, new_page, settle, pose, server, sync_playwright
 from campus import press
 from window_route import enter,next_stop
 
@@ -159,7 +159,14 @@ def pictures(b,url,w,area):
     enter(p,STREETS[area],area)
     p.wait_for_function("!document.querySelector('#viewer[data-glide]')")
     rows=[]
-    for n in range(1 if opt.entry_only else max(VIEWS[area])+1):
+    order=[0]
+    if not opt.entry_only:
+        place=STREETS[area]
+        if area in ('clinic','port'):
+            order.extend(tour_order(place,tour_length(place,TOURS[place][1])))
+        else:
+            order.extend(range(1,max(VIEWS[area])+1))
+    for n in order:
         if n:
             next_stop(p,STREETS[area],n,timeout=135000)
         if n not in VIEWS[area]:

@@ -244,7 +244,7 @@ export const airfield=defineSite({
     // projections guard takeoff and landing, not the walkable kerb below.
     [-42.80,-33.56,60.74,61.69,4.68],[-33.66,-31.84,61.64,63.41,5.45],
     // Include the swept tip and its walking clearance during the initial rise.
-    [-30.69,-18.93,64.42,76,4.34],[-42.592,-32.347,69.311,76.198,4.566],[-42.11,-38.15,56.52,60.86,2.12],
+    [-30.69,-18.93,64.42,76,4.34],[-42.592,-32.347,69.311,76.198,4.566],
     ...apronClearance,...(terminalPlan.wingRoof||[])]
 });
 export const harbour=defineSite({

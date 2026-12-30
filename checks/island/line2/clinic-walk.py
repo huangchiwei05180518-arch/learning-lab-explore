@@ -1,6 +1,6 @@
 """Walk all occupied clinic stops. The garden crosses the stadium approach."""
 from foot import *
-from browser import TOURS,check_arrival
+from browser import tour_order,TOURS,check_arrival
 from visit_receipt import test_visit
 import json,subprocess
 
@@ -21,7 +21,8 @@ def check(v):
     block,count,controls=TOURS['hospital']
     final=len(plan['stops'])
     assert final>=count
-    for i,stop in enumerate(plan['stops'],1):
+    for i in tour_order('hospital',final):
+        stop=plan['stops'][i-1]
         tag='stop-%02d'%i if i<=count-2 else 'return-%d'%(i-final+2) if i>final-2 else 'rear-%02d'%(i-count+2)
         assert p.locator(GUIDE).inner_text()==stop[0],(stop,p.locator(GUIDE).inner_text())
         rec=guide(v,tag);q=rec['pose']

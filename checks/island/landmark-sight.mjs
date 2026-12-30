@@ -5,6 +5,19 @@ import {landmarks,buildingById} from '../../city/landmarks.js';
 import {ahead,screened,arrivalFocus} from '../../city/sky-tags.js';
 import {fireLookout} from '../../city/fire-lookout.js?v=island-streets-1';
 import {walkingHeight,eyeHeight} from '../../city/terrain.js';
+import {busLine} from '../../city/architecture/sites.js';
+import {canopies,stops} from '../../city/architecture/shuttle-plan.js';
+
+// Even edge-on the stop name precedes the more distant building behind it.
+for(const {i,id,name} of stops){
+  const [u,,v]=canopies[i],[x,z]=busLine.world(u,v);
+  for(const d of [5.1,9,11.5,17.1]){
+    const p={x:x+d,z,yaw:Math.PI/2,pitch:.04};
+    assert.equal(ahead(p)?.d.id,'shuttle-'+id);
+    assert.equal(ahead(p).label,name);
+    assert.notEqual(ahead({...p,x:x+2})?.d.id,'shuttle-'+id);
+  }
+}
 
 for(const d of landmarks){
   const stop=d.site?.entrances?.[d.id];

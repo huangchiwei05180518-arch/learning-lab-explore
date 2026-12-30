@@ -181,8 +181,9 @@ def test(b,url,width,software,dest,early_frame=False):
     press(page.locator('#close-exhibit'))
     assert page.locator('[data-organ][aria-pressed=true]').inner_text()=='小腸'
     leave()
-    follow(page)
     assert header.inner_text()=='沿青綠線進大廳'
+    follow(page)
+    assert header.inner_text()=='走到報到櫃台'
     plaza(page)
     assert not errors,errors
     data=page.evaluate("""()=>({buffers:studyBuffers,peak:Math.max(...studySamples.map(s=>s.total)),

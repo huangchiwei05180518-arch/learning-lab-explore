@@ -14,7 +14,7 @@ import tempfile
 root=Path(__file__).resolve().parents[3]
 sys.path.insert(0,str(root/'checks/island'))
 import browser
-from browser import GUIDE, STREETS, new_page, pose, settle, sync_playwright
+from browser import tour_order, GUIDE, STREETS, new_page, pose, settle, sync_playwright
 from campus import press
 from crossings import INSTRUMENT
 from window_route import enter,next_stop
@@ -76,7 +76,7 @@ def tour(b,url,dest,width,additions,stop_count):
     settle(p)
     start=pose(p)
     steps=[]
-    for n in range(1,stop_count+1):
+    for n in tour_order('hospital',stop_count):
         label=p.locator(GUIDE).inner_text()
         next_stop(p,'hospital',n,timeout=120000)
         loc=pose(p)

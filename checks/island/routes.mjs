@@ -159,6 +159,30 @@ visit.sync();visit.start();visit.update(.02);visit.cancel();
 assert.equal(visit.moving,false,'manual input must interrupt the guide');
 assert.ok(visitor.z>43,'guide teleported');
 
+// Follow the actual visitor controller through the threshold, the original
+// numbered equipment, the optional exterior view and the exact return.
+for(const id of ['hospital','passenger-pier']){
+  const walk=local.find(w=>w.id===id);
+  const [x,z]=districtById.get(id).entry;
+  const p={x,z,yaw:0,pitch:0,elevation:0,mode:'walk'};
+  const guide=createVisit(p,null,advance,()=>walk);
+  guide.sync();
+  const stops=walk.stops;
+  const order=[...stops.slice(1,-1),stops[0],stops.at(-1)];
+  for(const stop of order){
+    guide.start();
+    assert.equal(guide.progress?.label,stop[0]);
+    for(let j=0;j<650&&guide.moving;j++)guide.update(.05);
+    assert.ok(!guide.moving&&Math.hypot(p.x-stop[1],p.z-stop[2])<1e-5,stop[0]);
+  }
+  assert.ok(Math.hypot(p.x-x,p.z-z)<1e-5,id+' did not return');
+  guide.start();
+  assert.equal(guide.progress.label,stops[1][0]);
+  guide.cancel();
+  assert.ok(guide.toStation(id,0,null,true));
+  assert.equal(guide.progress.label,stops[0][0]);
+}
+
 // Separating axes for the rotated, swept vehicle envelope and street objects.
 // Compute dimensions from actual scene geometry, including the folded ladder.
 function overlap(pose,body,[l,r,n,s],pad=0){

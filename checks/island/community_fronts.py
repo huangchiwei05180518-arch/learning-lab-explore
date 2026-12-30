@@ -6,7 +6,7 @@ return and visible controls. Sport-specific play is covered by hoop_walk.py.
 import json
 import os
 from math import pi,atan2
-from browser import act, exercise, pose, settle
+from browser import tour_length, tour_order, act, exercise, pose, settle
 from campus import press
 from fire_walk import level
 from frontage_walk import approach, night
@@ -33,7 +33,6 @@ def station(v,place,id,i,key=None):
 def hospital(v):
     p=v.page
     approach(v,'hospital','clinic','clinic')
-    station(v,'hospital','clinic',1)
     if v.w==390:
         night(v,True)
         capture(v,'clinic-night')
@@ -42,7 +41,7 @@ def hospital(v):
     station(v,'hospital','clinic',3,'checkIn')
     v.weight('clinic-inside')
     if os.environ.get('CLINIC_LOOP'):
-        for i in range(4,14):
+        for i in tour_order('hospital',tour_length('hospital',13))[2:]:
             station(v,'hospital','clinic',i,{5:'wheelchair',7:'tracing',8:'film',9:'soap'}.get(i))
         v.weight('clinic-loop')
     else:

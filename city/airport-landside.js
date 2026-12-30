@@ -1,7 +1,7 @@
 // Public display only. All dimensions are in the island's fictional airfield.
 import {airfield as site,parkedAt} from './architecture/sites.js';
 import {fixture} from './architecture/fixtures.js';
-import {aviationWing,aviationAccess,airPoles,apron} from './architecture/air-plan.js';
+import {aviationWing,aviationAccess,airPoles,apron,kerb} from './architecture/air-plan.js';
 import {airPlan,partitions,laneEdges,checkPlane} from './architecture/air-zones.js';
 
 const half=Math.PI/2;
@@ -41,8 +41,7 @@ export const section=fixture('cabin',[-24.823,.09,60.077,Math.PI],[-2.419,2.419,
 });
 export const sectionRows=[-1.33,.089,1.499];
 export const vehicles={
-  car:{y:.053,x:-39.321,z:58.626,yaw:Math.PI,width:1.92,length:3.634},
-  scooter:{y:.053,x:-41.325,z:58.943,yaw:Math.PI,width:1.01,length:2.25},
+  ...kerb,
   plane:{x:-25.573,z:70.65,yaw:Math.PI,width:9.94,length:10.73},
   tug:{y:.053,x:-30.145,z:64.18,yaw:half,width:1.289,length:2.87},
   dolly:{y:.053,x:-32.134,z:64.18,yaw:half,width:1.045,length:1.386}

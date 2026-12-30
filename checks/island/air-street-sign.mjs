@@ -11,7 +11,7 @@ import {canWalk} from '../../city/places.js';
 import {eyeHeight,walkingHeight} from '../../city/terrain.js';
 
 const site='aviation-terminal';
-const {hubs}=JSON.parse(readFileSync(new URL('line2/street-views.json',import.meta.url)));
+const {hubs,cross}=JSON.parse(readFileSync(new URL('line2/street-views.json',import.meta.url)));
 const [,,[[,crossing]],[[,turn]]]=hubs.find(([key])=>key===site);
 const [entryX,entryZ]=airfield.entrances[site];
 const {mount:[u,y,v,,w],name}=buildingById.get(site);
@@ -49,3 +49,22 @@ for(const [key,x,z] of [['gate',entryX,entryZ],['crossing',entryX,crossing],['tu
 }
 console.log(total-blocked.length,'of',total,'approach sightlines clear',blocked.slice(0,3));
 assert.equal(blocked.length,0,'Terminal lettering obstructed from the public approach');
+
+// The upper sign alone is not enough. Protect the opening down to the
+// sill when approaching along the kerb on either side of the crossing.
+const [,,[[,east]],[[,west]]]=cross.find(([key])=>key===site);
+const [a,b]=airfield.door;
+let views=0;
+for(const u of [west-.325,west,west+.325,east]){
+  const [x,z]=airfield.world(u,entryZ);
+  const eye=new Vector3(x,walkingHeight(x,z)+eyeHeight,z);
+  for(const h of [.18,1.35,2.26])for(const doorX of [a+.15,(a+b)/2,b-.15]){
+    const [dx,dz]=airfield.world(doorX,airfield.terminal[2]-.05);
+    const dir=new Vector3(dx,h,dz).sub(eye);
+    ray.far=dir.length();
+    ray.set(eye,dir.normalize());
+    assert.ok(!ray.intersectObjects(solid,false).length,'Blocked door from '+[x,z]+' to '+[doorX,h]);
+    views++;
+  }
+}
+console.log(views,'kerb views clear down to the sill');

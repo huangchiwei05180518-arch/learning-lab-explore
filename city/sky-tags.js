@@ -30,12 +30,14 @@ export function ahead({x,z,yaw,pitch,flying}){
   let best=.093,match;
   for(const [d,u,v,label=d.name] of bearings){
     const dx=u-x,dz=v-z,forward=-dx*s-dz*c;
-    if(forward<9||forward>50)continue;
+    // An end-on shelter shows the bus disc but not the street-facing
+    // letters. Keep its name in the compass until the boarding area.
+    if(forward<(d.mount?9:5)||forward>50)continue;
     const error=Math.abs(dx*c-dz*s)/forward;
     if(error>=best)continue;
     const distance=Math.hypot(dx,dz);
     if(distance>50)continue;
-    best=error;match=distance>=17?{d,distance,label}:null;
+    best=error;match=!d.mount||distance>=17?{d,distance,label}:null;
   }
   return match;
 }
@@ -104,6 +106,18 @@ entranceFaces.set('observatory',skyDeck.westSigns.flatMap(({x,y,z,width,height})
   }
   return corners;
 }));
+
+// The street model has one angled fascia above the west approach. Reserve
+// its projected letters even outside the landing, where the clock, board
+// and the launch tower overlap in perspective.
+const deckPlate=buildingById.get('observatory');
+const [u,y,v,turn,width]=deckPlate.mount;
+const deckFace=[-width/2,width/2].flatMap(dx=>{
+  const [x,z]=skyDeck.world(u+dx*Math.cos(turn),v-dx*Math.sin(turn));
+  return [[x,y-.43,z],[x,y+.43,z]];
+});
+
+const deckPanels=[deckFace,entranceFaces.get(deckPlate.id)];
 
 // A close sign can extend past the viewport. Reserve its projected
 // outline even while the nearest landmark is on the other side of a wall.
@@ -491,6 +505,12 @@ export function createSkyTags(viewer,refresh){
     }
     shiftCue(lead,dy);
     if(gate)used.push(gate);
+    if(!place.flying&&(eye.x-deckPlate.x)**2+(eye.z-deckPlate.z)**2<17**2){
+      for(const corners of deckPanels){
+        const panel=gateRect(corners,project,w,h);
+        if(panel)used.push(panel);
+      }
+    }
     if(aim){
       inset.hide();
       used.push([0,h-173,narrow?w-96:333,h]);

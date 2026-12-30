@@ -454,6 +454,13 @@ def exercise(page, key, *, on_reading=None):
     settle(page)
 
 
+def tour_order(place, count):
+    # Stable station numbers, including the exterior on the way back.
+    if place in ('hospital','passenger-pier'):
+        return [*range(2,count),1,count]
+    return range(1,count+1)
+
+
 def tour_length(place, minimum):
     # Equipment anchors use the fixed original tour. The attached galleries
     # add stops before the return to the street, including on empty lists.
@@ -483,7 +490,7 @@ def check_walks(browser, url, width, dpr, dest, only=None):
         retreat=page.locator('#return-to-entry')
         anchor=retreat.bounding_box()
         assert anchor,place
-        for i in range(1,count+1):
+        for i in tour_order(place,count):
             follow(page)
             current=retreat.bounding_box()
             assert current and abs(current['x']-anchor['x'])<.5,(place,i,anchor,current)
@@ -534,7 +541,7 @@ def check_recovery(browser, url, width, dpr, dest):
     print(width, 'shared door, observe, progress, return OK', flush=True)
     for place,title,key,stop,block in [
         ('market','鄰里市場','basket',1,'market'),('police-station','警察局','queue',1,'civic'),
-        ('aviation-terminal','航空交通區','airDesk',4,'air'),('passenger-pier','客運棧橋','rudder',5,'port')
+        ('aviation-terminal','航空交通區','airDesk',4,'air'),('passenger-pier','客運棧橋','rudder',4,'port')
     ]:
         page.goto(url+'?place='+place)
         page.locator(GUIDE).wait_for(state='visible')
