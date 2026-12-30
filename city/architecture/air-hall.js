@@ -90,7 +90,8 @@ export function concourse(s){
     box(steel,cx+i*.927,y,63.186,.052,(y-3.141)*2,.083);
   }
   sign('公共等候室',cx,2.517,63.024,1.819,.322,pi,dark);
-  sign('出口   ↑',cx,2.626,63.313,1.488,.318,0,green);
+  // Keep the arrow below the HUD when turning back from stop 3.
+  sign('出口   ↑',cx,2.415,zDoor+.02,1.488,.318,0,green);
   airCanopy(s,true);
   rearRoof(s,true);
   water(s);
