@@ -1556,3 +1556,113 @@ body:has(.scene.scene-expanded){overflow:hidden}
   #viewer .sport-choices button::before{display:none}
   #viewer .viewer-bottom:has(:is([data-at-table],[data-at-piste],[data-at-hoop]):not([hidden])) :is(#building-use,#near-action){max-width:90px}
 }
+
+/* Keep the 3D entrance above the directory on short phones. No DOM
+   movement: changing orientation doesn't remount the scene or its panels. */
+.thumbs{display:none}
+@media (pointer: coarse) and (orientation: landscape) and (min-width: 540px) and (max-height: 540px){
+  .city-page:not(.experiment-focus) .city-shell{display:flex;flex-direction:column;width:calc(100% - 28px)}
+  .mast-inner{min-height:44px;width:calc(100% - 36px)}
+  .city-page .city-title{order:-2;align-items:center;margin:0;display:flex;flex-wrap:nowrap;min-height:56px;padding:6px 0;gap:12px}
+  .city-title .eyebrow{display:none}
+  .city-title>div{width:auto}
+  .city-title h1{font-size:23px}
+  .city-title .island-intro{flex:1;margin:0;min-height:44px;font-size:14px}
+  .island-start{margin-top:12px}
+  #city-scene{order:-1}
+  .scene:not(:fullscreen,.scene-expanded) #viewer:not(.walking,.city-studying,.lab-active,.city-demo){
+    height:clamp(222px,calc(100svh - 114px),355px)}
+  .scene:not(:fullscreen,.scene-expanded) #viewer[data-thumb].walking:not(.city-studying,.lab-active,.city-demo){
+    height:calc(100svh - 53px);max-height:none}
+  .city-page .city-title .island-intro{justify-content:space-between;gap:9px}
+  #viewer[data-thumb]:not(.walking) .city-hud{
+    display:flex;top:auto;left:auto;right:14px;bottom:14px;width:auto;max-width:49%;gap:8px}
+  #viewer[data-thumb]:not(.walking) .city-hud button{font-size:14px;min-height:48px;min-width:55px}
+  /* Keep the leaders pointed at the projected roofs. The short view
+     compresses the central three roofs to less than a label's width. */
+  #viewer[data-thumb] #markers .pin{
+    min-height:44px;font-size:14px;top:max(68px,var(--pin-top));padding-inline:9px}
+  #viewer[data-thumb] #markers .physics-pin{translate:-64px 0}
+  #viewer[data-thumb] #markers .physics-pin::after{
+    left:85%;height:30px;transform-origin:top;transform:rotate(-49deg)}
+  #viewer[data-thumb] #markers .museum-pin{translate:49px 0}
+  #viewer[data-thumb] #markers .museum-pin::after{
+    left:15%;height:25px;transform-origin:top;transform:rotate(48deg)}
+  #viewer[data-thumb] #markers .sports-pin{top:max(105px,var(--pin-top))}
+  #viewer[data-thumb] #markers .sports-pin[data-edge-shortcut]{top:auto;bottom:73px}
+  #viewer[data-thumb] #markers .sports-pin[data-edge-shortcut]::after{display:none}
+  #viewer[data-thumb] #walk{min-height:48px;border-radius:24px;padding-inline:18px}
+  #viewer[data-thumb] .pad{display:none}
+  #viewer[data-thumb].walking:has(.pad:not([hidden])):not(:has(.city-hud [aria-expanded=true])) .thumbs{display:contents}
+  #viewer[data-thumb].walking{
+    --gutter:max(16px,env(safe-area-inset-left),env(safe-area-inset-right));
+    --base:max(14px,env(safe-area-inset-bottom));--stick:clamp(94px,28svh,118px)}
+  #viewer[data-thumb].walking .viewer-bottom{
+    inset:auto var(--gutter) var(--base);gap:9px;align-items:end;justify-content:flex-end}
+  #viewer[data-thumb].walking :is(.city-hud,.location){left:var(--gutter)}
+  #city-scene #city-place-controls #tw-card{min-height:54px;padding-block:4px}
+  #viewer[data-thumb].walking .city-hud button{min-height:44px;font-size:14px;border-radius:10px}
+  #viewer[data-thumb].walking .location{font-size:14px}
+  #viewer[data-thumb].walking .viewer-bottom :is(button,#island-stick){
+    user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:none}
+  #island-stick,#island-jump{
+    box-sizing:border-box;border-radius:50%;color:#fffef1;background:#062d38a8;
+    border:1.5px solid #ffffffbf;box-shadow:0 2px 9px #10232638,inset 0 0 0 4px #07374240;
+    pointer-events:auto}
+  #island-stick{position:absolute;left:8px;bottom:6px;display:grid;place-items:center;width:var(--stick);aspect-ratio:1}
+  #island-stick svg{position:absolute;width:100%;height:100%;pointer-events:none}
+  #island-stick i{width:46%;aspect-ratio:1;border-radius:50%;border:2px solid #fff;
+    background:radial-gradient(circle at 37% 30%,#c9f4e6,#73ccbe 75%);box-shadow:0 3px 7px #00292294;pointer-events:none}
+  #island-stick[data-held]{background:#063b43bd;border-color:#90ffea}
+  #island-stick[data-held] i{background:#ffe6a2}
+  #island-jump{flex:none;order:10;display:grid;justify-items:center;align-content:center;gap:1px;
+    width:64px;height:64px;padding:0;font:750 14px/1.2 system-ui;text-shadow:0 1px 3px #001a1b}
+  #island-jump svg{width:23px;height:23px}
+  #island-jump[data-up]{background:#145f58e6;border-color:#ffe39a}
+  #viewer[data-thumb]:has(#city-flight-controls:not([hidden])) #island-jump,
+  #viewer[data-thumb]:has(#building-visit[data-verb=""]:not([hidden])) #island-jump{display:none}
+  #viewer[data-thumb] .city-flight-controls button{min-height:48px}
+  #viewer[data-thumb].walking .viewer-bottom #building-visit:not([hidden]),
+  #viewer[data-thumb].walking .viewer-bottom :is(#near-action,#building-use,#city-place-action):not([hidden]){
+    position:static;min-width:88px;min-height:56px;max-width:min(198px,24vw);
+    padding:7px 11px;border-radius:19px;font:750 15px/1.33 system-ui;white-space:normal;
+    gap:1px;justify-content:center;box-shadow:0 3px 7px #092e3538;
+    color:#fff;background:#063c3bdc;border:1px solid #e1fff6cc}
+  #viewer[data-thumb].walking .viewer-bottom :is(#near-action,#building-use):not([hidden]){
+    order:5;background:#fff0c9f5;color:#142f34;border-color:#fff9df}
+  #viewer[data-thumb].walking .viewer-bottom #building-visit::before{color:#abffee;font-size:13px}
+  #viewer[data-thumb].walking .viewer-bottom #building-use::before{color:#674822;font-size:13px}
+  #viewer[data-thumb] .viewer-bottom .action-button:active{transform:scale(.97)}
+  #viewer[data-thumb].walking>.lesson-trail:not([hidden]){
+    left:calc(var(--gutter) + var(--stick) + 21px);bottom:var(--base);font-size:14px;
+    max-width:min(310px,52% - var(--stick));min-height:68px}
+  #viewer[data-thumb].walking>.lesson-trail:not([hidden])[data-action]{min-height:0;bottom:var(--base)}
+  #city-scene #viewer[data-thumb].museum-tour:has(.pad:not([hidden])):has(#building-visit:not([hidden]))>.lesson-trail[data-action]{
+    left:calc(var(--gutter) + var(--stick) + 14px);bottom:var(--base);
+    width:clamp(104px,100% - 450px,234px);line-height:1.28}
+  #viewer[data-thumb].walking>.lesson-trail .trail-leg{font-size:13px}
+  #viewer[data-thumb].walking:has(.city-hud [aria-expanded=true])>.lesson-trail:not([hidden]){left:12px}
+  #viewer[data-thumb] .sport-choices{bottom:70px;max-width:calc(100% - var(--stick) - 18px)}
+  #viewer[data-thumb] .viewer-bottom .rail-controls{margin-inline-start:calc(var(--stick) + 18px)}
+  #viewer[data-thumb].walking:not(:has(.city-hud [aria-expanded=true])) #nearby-map[aria-expanded=false]{font-size:14px}
+  #city-scene:has(#viewer[data-thumb]) #campus-wayfinding{font-size:14px}
+  #city-scene:has(#viewer[data-thumb]) .city-drawer .city-drawer-head button{min-height:44px}
+  #city-scene:has(#viewer[data-thumb]) #city-map:not([hidden]){
+    inset:6px 6px 6px auto;max-height:none;max-width:none;width:min(382px,49vw);
+    padding-inline:10px;align-content:start;scroll-padding-top:60px}
+  #city-scene:has(#viewer[data-thumb]) #city-map .city-drawer-head{gap:4px}
+  #city-scene:has(#viewer[data-thumb]) #city-map .city-drawer-head h2{font-size:15px}
+  #city-scene:has(#viewer[data-thumb]) #city-map-content{gap:8px}
+  #city-scene:has(#viewer[data-thumb]) .city-drawer{scrollbar-gutter:stable}
+  #city-scene:has(#viewer[data-thumb]) #city-place-controls:not([data-city-open-exhibit],[hidden]){
+    top:7px;max-height:calc(100% - 14px);scroll-padding-top:60px}
+}
+@media (pointer:coarse) and (orientation:landscape) and (min-width:540px) and (max-width:710px) and (max-height:540px){
+  .city-title .island-heading{gap:6px}
+  #viewer[data-thumb] #markers .pin[style*="--badge"]{padding-inline:5px;gap:4px}
+  #viewer[data-thumb] #markers .sports-pin:not([data-edge-shortcut]){top:max(126px,var(--pin-top))}
+  #viewer[data-thumb] #markers :is(.physics-pin,.gallery-pin,.museum-pin){top:65px}
+  .city-title .island-tools button{padding-inline:6px}
+  .city-title .island-tools [data-display] span,.city-title .island-intro [data-itinerary]::before{display:none}
+  .city-title .island-intro [data-itinerary]{padding-inline:6px}
+}

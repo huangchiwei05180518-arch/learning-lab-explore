@@ -21,7 +21,7 @@ def run(b,site,out,large,version):
         report=p.evaluate("""()=>{
            const panel=document.querySelector('.lesson-trail');
            const r=panel.getBoundingClientRect();
-           return [...document.querySelectorAll('#viewer button,#city-lab button')].filter(b=>b.getClientRects().length&&getComputedStyle(b).visibility!=='hidden').map(b=>{
+           return [...document.querySelectorAll('#viewer button,#island-stick,#city-lab button')].filter(b=>b.getClientRects().length&&getComputedStyle(b).visibility!=='hidden').map(b=>{
               const s=b.getBoundingClientRect();
               return {name:b.id||b.textContent,bad:s.left<0||s.right>innerWidth+1||s.bottom>innerHeight+1||s.top<0||
                 Math.min(s.bottom,r.bottom)>Math.max(s.top,r.top)+.4&&Math.min(s.right,r.right)>Math.max(s.left,r.left)+.4||

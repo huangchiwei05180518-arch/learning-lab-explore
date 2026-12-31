@@ -771,8 +771,9 @@ function showState(next){
   const waiting=(booting&&next.mode==='still'&&siteFor.has(here))||(next.arriving&&!next.guiding);
   const guided=(!next.inRoom||touring)&&!overview&&!next.flying&&!aboard&&!cameraMode&&!expansion.active&&
     (waiting||next.roomUnavailable||!$('building-visit').hidden);
+  const twoThumbs=viewer.hasAttribute('data-thumb');
   if(lead)setText(lead,!engine&&!booting?'圖文備援｜3D 未載入。點選場館或開啟地圖直達，再點展項操作。'
-    :guided?walkLead:originalLead);
+    :twoThumbs?'左手推搖桿移動，右手滑動轉向。':guided?walkLead:originalLead);
   const learned=!cameraMode&&!expansion.active&&next.arrival;
   const path=guided&&next.path;
   const gateHint=next.connection&&next.gate===1&&!next.guiding?
@@ -805,6 +806,7 @@ function showState(next){
   const crossing=next.fireCrossing&&!guided&&!cameraMode&&!expansion.active;
   const cue=path?path.label:entryPrompt||(next.door?'你在'+rooms[next.door].name+'門外，身後是中央廣場。':'')||wayNote||entrance||(guided?(next.roomUnavailable?'可以先按「觀察」閱讀，或重試載入室內。':
     waiting?'正在準備導覽，載入後可以跟著走。':next.guiding?'沿著走道前進，隨時可以停下來。':
+    twoThumbs?'左手推搖桿，右側滑動轉向。按「下一步」跟著走。':
     touchGuide?'按「下一步」跟著走，也能用箭頭自由探索。':'按 F 跟著走，也能用方向鍵自由探索。'):
     crossing?(next.fireCrossing==='civic'?'沿街可走到警察局或消防局。':'沿街可走到消防局或購物中心。'):'');
   campusWay.classList.toggle('guided',!!(guided||learned||crossing));
@@ -877,7 +879,9 @@ function showState(next){
   canvas.setAttribute('aria-label',next.inspection?'建築觀察。用方向鍵或拖曳轉動視角，按 E 切換屋頂，Esc 回原處。':roadRide?.aboard?'教學接駁，可用 V 切換視角，拖曳或方向鍵環視':rail?.aboard?(rail.island?'島內線':'捷運')+'車廂，可拖曳或用方向鍵環視':cameraMode?'雙縫實驗 3D 裝置':'園區 3D 視野，可用方向鍵移動、拖曳轉向');
   if(focused&&!cameraMode)canvas.setAttribute('aria-label',focusedTitles[initialExhibit]+' 3D 場景');
   if(cameraMode)canvas.setAttribute('aria-describedby','lab-caption');else canvas.setAttribute('aria-describedby',cue?'view-help campus-wayfinding':'view-help');
-  setText(help,next.flying?'空白鍵升高，Shift 降低，連按兩下空白鍵降落。連按兩下前進並按住可加速。':overview?(engine?'從地圖選地點，或連按兩下空白鍵起飛。':'從島嶼地圖選地方。'):engine
+  setText(help,twoThumbs&&!overview&&!cameraMode&&!aboard&&!expansion.active?
+    (next.flying?'搖桿移動，右側滑動轉向，用升高與降低調整高度。':'左手搖桿移動，右側滑動轉向。點右下的動作鍵進入或互動。'):
+    next.flying?'空白鍵升高，Shift 降低，連按兩下空白鍵降落。連按兩下前進並按住可加速。':overview?(engine?'從地圖選地點，或連按兩下空白鍵起飛。':'從島嶼地圖選地方。'):engine
     ? (next.cycle==='rack'?'上車比較兩個檔位，或照原路線參觀棧橋。':next.skate?'選滑板過門或跑酷落點。':next.sports==='入口外'&&display.simple?'從正門進去，到服務臺取號。':next.sports==='入口外'?'由正前方進館。進門面向中央樓梯時：左繞到健身房與身體組成分析儀，沿樓梯兩側到籃球場，右繞經更衣區到泳池。要回街道，走原門。':next.sports?.includes('健身房')?'進門正前方的淺色「身體組成分析儀」。找不到時點「看向分析儀」。':next.sports?'一樓路線（以進門面向中央樓梯為準）：左側健身房與分析儀、樓梯兩側往籃球場、右側經更衣區往泳池；直上樓梯是二樓跑道。球場可按住 E 投籃，泳池梯按 E 下水或上岸。':next.stationIndoor?'候車大廳為教學示意，非歷史室內復原。看候車座椅與服務櫃檯如何讓中央通道保持暢通；從原拱門回站前。':campRoomCopy[next.campIndoor]?campRoomCopy[next.campIndoor].help:bay?'沿車側看器材艙。車頭前方通往街道，也能往旁邊走回防災教育室。':next.fireZone&&next.fireZone!=='防災教育室'?'沿樓梯與地面標線回到車庫或防災教育室。':civicInside?roomCopy[next.civicRoom]:next.indoors==='cinema-booth'?'從放映機旁的小門回到二樓，旁邊是影廳入口。':next.indoors==='mall-balcony'?'沿迴廊的銅色線可到電梯或影廳。':next.indoors==='cinema-upper'?mallDirections.upper
       :next.indoors==='cinema-stairs'?mallDirections.steps
       :next.indoors==='cinema'?mallDirections.passage

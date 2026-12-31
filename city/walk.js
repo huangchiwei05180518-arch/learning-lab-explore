@@ -618,7 +618,7 @@ export async function startWalk(canvas, onChange, onLost, {stage,cards=new Map()
   function operate(){
     if(disposed||paused||labView||inTransit()||useButton?.hidden)return;
     canvas.focus({preventScroll:true});visit.cancel();
-    keys.clear();tapKey='';lastTime=0;
+    thumbs?.reset();keys.clear();tapKey='';lastTime=0;
     const key=useButton.dataset.equipment;
     if(key.startsWith('study'))return onStudy(key,useButton);
     if(key==='labPlate'||key==='labCompare'||key==='labCopy'){
@@ -666,16 +666,18 @@ export async function startWalk(canvas, onChange, onLost, {stage,cards=new Map()
     let tap;
     const moved=t=>t.identifier!==tap.id||Math.hypot(t.clientX-tap.x,t.clientY-tap.y)>10;
     button.addEventListener('touchstart',e=>{
-      const t=e.touches[0];
-      tap=e.touches.length===1?{id:t.identifier,x:t.clientX,y:t.clientY,label:button.textContent}:null;
+      const contacts=thumbs?e.targetTouches:e.touches;
+      const t=contacts[0];
+      tap=contacts.length===1?{id:t.identifier,x:t.clientX,y:t.clientY,label:button.textContent}:null;
     },{passive:true});
     button.addEventListener('touchmove',e=>{
-      if(tap&&(e.touches.length!==1||moved(e.touches[0])))tap=null;
+      const contacts=thumbs?e.targetTouches:e.touches;
+      if(tap&&(contacts.length!==1||moved(contacts[0])))tap=null;
     },{passive:true});
     button.addEventListener('touchcancel',()=>{tap=null;});
     button.addEventListener('touchend',e=>{
       const t=e.changedTouches[0];
-      const hit=tap&&!e.touches.length&&t&&!moved(t)&&tap.label===button.textContent;
+      const hit=tap&&!(thumbs?e.targetTouches:e.touches).length&&t&&!moved(t)&&tap.label===button.textContent;
       tap=null;
       // Even a rejected gesture can produce a native mouse click, e.g.
       // if the stop changes while the finger is still down.
@@ -694,7 +696,7 @@ export async function startWalk(canvas, onChange, onLost, {stage,cards=new Map()
   function follow(){
     if(disposed||paused||labView||inTransit()||guide?.hidden||guide?.disabled||equipment.riding)return;
     canvas.focus({preventScroll:true});
-    keys.clear();tapKey='';lastTime=0;
+    thumbs?.reset();keys.clear();tapKey='';lastTime=0;
     visit.start();notify();refresh();
   }
   bindAction(guide,follow);
@@ -829,7 +831,7 @@ export async function startWalk(canvas, onChange, onLost, {stage,cards=new Map()
       const ground=place.room?.094+indoorHeight:metro.busy()?subwayY+metroFloor:islandLine.busy()?.132:
         below?place.elevation:walkingHeight(place.x,place.z)+floor;
       const liftBase=T.MathUtils.lerp(ground,Math.max(0,ground),Math.min(1,visualLift/5));
-      camera.position.set(place.x,liftBase+eyeHeight+visualLift,place.z);
+      camera.position.set(place.x,liftBase+eyeHeight+visualLift+(thumbs?.height||0),place.z);
       let pitch=place.pitch+frameExhibit(camera,place,viewer.clientHeight);
       if(below==='樓梯'&&!visit.moving){
         const stair=stairAt(place.x,place.z);
@@ -962,7 +964,7 @@ export async function startWalk(canvas, onChange, onLost, {stage,cards=new Map()
       if(!retry.hidden)retry.textContent=room||place.room?'原地重試':'重新載入';
     }
   }
-  let insetStop;
+  let insetStop,thumbs=null;
   function notify(){
     const status=blocks.status(place);
     const ready=!glide&&(!place.room||!!blocks.walkAt(place))&&!fixedExperiment&&!labView&&!inTransit()&&!disposed&&!paused&&!status;
@@ -1020,6 +1022,7 @@ export async function startWalk(canvas, onChange, onLost, {stage,cards=new Map()
   }
   function overlays(){
     free=!document.querySelector('dialog[open],#city-map:not([hidden]),#city-place-controls:not([hidden])');
+    if(!free&&thumbs){thumbs.reset();drag=null;}
     countLook();
   }
   const exposure=new IntersectionObserver(list=>{
@@ -1441,7 +1444,9 @@ export async function startWalk(canvas, onChange, onLost, {stage,cards=new Map()
     if(tapKey)stepLeft-=dt;
     const axis=(pos,neg)=>Number(keys.has(pos))-Number(keys.has(neg));
     place.yaw+=axis('left','right')*1.65*dt;
-    const forward=axis('up','down'), strafe=axis('d','a'), length=Math.max(1,Math.hypot(forward,strafe));
+    const stick=keys.has('stick')&&thumbs;
+    const forward=axis('up','down')+(stick?stick.z:0),strafe=axis('d','a')+(stick?stick.x:0);
+    const length=Math.max(1,Math.hypot(forward,strafe));
     const interior=!place.flying&&sportsFoot(place.x,place.z);
     const steps=interior&&onStandSteps(place.x,place.z,place.elevation);
     const labSteps=nearLabSteps(place);
@@ -1530,6 +1535,7 @@ export async function startWalk(canvas, onChange, onLost, {stage,cards=new Map()
     if(keys.size && place.mode==='walk'&&!inTransit()){
       move(place.flying?elapsed:Math.min(elapsed,sprinting?footFrame/1.6:footFrame));dirty=true;
     }
+    if(thumbs?.step(elapsed))dirty=true;
     if(visualLift!==place.lift){
       visualLift=Math.abs(visualLift-place.lift)<.05?place.lift:
         T.MathUtils.lerp(visualLift,place.lift,Math.min(1,elapsed*10));
@@ -1567,7 +1573,7 @@ export async function startWalk(canvas, onChange, onLost, {stage,cards=new Map()
       // at a new size. Present once more at that size before going idle.
       if(context&&resized)refresh();
     }
-    if(!frame&&((glide&&!glide.waiting)||streetMap?.moving()||equipment.moving||visit.moving||keys.size||visualLift!==place.lift||metro.moving()||
+    if(!frame&&((glide&&!glide.waiting)||streetMap?.moving()||equipment.moving||visit.moving||keys.size||thumbs?.height||visualLift!==place.lift||metro.moving()||
         islandLine.moving()||shuttle.riding()||sportsFlight||shotStart!==null))frame=requestAnimationFrame(tick);
   }
   window.addEventListener('island-display',refresh);
@@ -1706,20 +1712,48 @@ export async function startWalk(canvas, onChange, onLost, {stage,cards=new Map()
     }
     release(k);
   });
-  function stop(){visit.cancel();tapKey='';keys.clear();drag=null;lastTime=0;lastSpace=-Infinity;lastForward=-Infinity;sprinting=false;}
+  // Load only on short, touch-first landscape screens. The old arrow
+  // pad stays operable until the optional module is installed.
+  const wideTouch=matchMedia('(pointer: coarse) and (orientation: landscape) and (min-width: 540px) and (max-height: 540px)');
+  function syncThumbs(){
+    if(disposed||fixedExperiment)return;
+    if(!wideTouch.matches){
+      if(!thumbs)return;
+      thumbs.dispose();thumbs=null;drag=null;
+      notify();refresh();return;
+    }
+    import('./handset.min.js?v=1').then(({handset})=>{
+      if(!wideTouch.matches||disposed||thumbs)return;
+      thumbs=handset(viewer,canvas,{
+        begin(){
+          if(!keys.has('stick'))press('stick');
+          return keys.has('stick');
+        },
+        end(){if(keys.has('stick'))release('stick');},
+        canJump:()=>!glide&&!paused&&!disposed&&!labView&&!inspection&&!visit.moving&&!equipment.riding&&
+          !place.flying&&place.mode==='walk'&&!inTransit(),
+        wake(){lastTime=0;refresh();}
+      });
+      notify();refresh();
+    },()=>{}); // On a failed request keep the original controls.
+  }
+  wideTouch.addEventListener('change',syncThumbs);
+  syncThumbs();
+  function stop(){thumbs?.reset();visit.cancel();tapKey='';keys.clear();drag=null;lastTime=0;lastSpace=-Infinity;lastForward=-Infinity;sprinting=false;}
   window.addEventListener('blur',()=>{stop();equipment.quiet();notify();refresh();});canvas.addEventListener('blur',event=>{
     if(event.relatedTarget!==guide){const travelling=visit.travelling;stop();if(travelling)notify();}
   });
   document.addEventListener('visibilitychange',()=>{stop();equipment.quiet();if(!document.hidden){notify();refresh();}});
   canvas.addEventListener('pointerdown',e=>{
     // In either vehicle, dragging changes only the passenger view.
-    if(glide||fixedExperiment||place.mode!=='walk'||labView||paused||!e.isPrimary||e.button!==0)return;
+    if(glide||fixedExperiment||place.mode!=='walk'||labView||paused||e.button!==0||drag||
+       (!e.isPrimary&&!(thumbs&&e.pointerType==='touch')))return;
     if(visit.travelling){visit.cancel();notify();}else visit.cancel();
     dragMoved=false;
-    canvas.focus({preventScroll:true});canvas.setPointerCapture(e.pointerId);drag={x:e.clientX,y:e.clientY,startX:e.clientX,startY:e.clientY};
+    canvas.focus({preventScroll:true});canvas.setPointerCapture(e.pointerId);drag={id:e.pointerId,x:e.clientX,y:e.clientY,startX:e.clientX,startY:e.clientY};
   });
   canvas.addEventListener('pointermove',e=>{
-    if(!drag||!canvas.hasPointerCapture(e.pointerId))return;
+    if(drag?.id!==e.pointerId||!canvas.hasPointerCapture(e.pointerId))return;
     if(!dragMoved&&Math.hypot(e.clientX-drag.startX,e.clientY-drag.startY)<=3)return;
     dragMoved=true;
     if(inspection)inspection.drag(e.clientX-drag.x,e.clientY-drag.y);
@@ -1729,15 +1763,17 @@ export async function startWalk(canvas, onChange, onLost, {stage,cards=new Map()
     }
     drag.x=e.clientX;drag.y=e.clientY;refresh();
   });
-  canvas.addEventListener('lostpointercapture',()=>{
-    const turned=drag&&dragMoved;
+  canvas.addEventListener('lostpointercapture',e=>{
+    if(drag?.id!==e.pointerId)return;
+    const turned=dragMoved;
     drag=null;
     if(turned&&!disposed&&!paused)notify();
   });
   for(const button of viewer.querySelectorAll('[data-key]')){
     const k=button.dataset.key;let started=0;
     button.addEventListener('pointerdown',e=>{
-      if(e.button!==0||!e.isPrimary)return;e.preventDefault();button.setPointerCapture(e.pointerId);
+      if(e.button!==0||(!e.isPrimary&&!(thumbs&&e.pointerType==='touch')))return;
+      e.preventDefault();button.setPointerCapture(e.pointerId);
       started=performance.now();press(k,e.timeStamp);
       if(keys.size===1&&keys.has(k)){
         tapKey=namesTouch(k);stepLeft=sprinting?.08:.1;
@@ -1761,6 +1797,7 @@ export async function startWalk(canvas, onChange, onLost, {stage,cards=new Map()
     }
     e.preventDefault();skyTags.hide();closeInspection();disposed=true;observer.disconnect();
     drawers.disconnect();exposure.disconnect();
+    wideTouch.removeEventListener('change',syncThumbs);thumbs?.dispose();thumbs=null;
     window.removeEventListener('focus',countLook);window.removeEventListener('blur',countLook);
     document.removeEventListener('visibilitychange',countLook);
     cancelAnimationFrame(frame);stop();equipment.reset();visit.sync(false);releaseLab();blocks.close();if(loading)loading.hidden=true;onLost(state());renderer.dispose?.();
@@ -1899,7 +1936,7 @@ export async function startWalk(canvas, onChange, onLost, {stage,cards=new Map()
     setWaferWorkpiece(token){if(blocks.setDisplay('wafer',token))refresh();},
     toStation(id,index,arrive,waypoint=false){
       if(disposed||paused||labView||place.flying||!visit.toStation(id,index,arrive,waypoint))return false;
-      keys.clear();tapKey='';lastTime=0;notify();refresh();return true;
+      thumbs?.reset();keys.clear();tapKey='';lastTime=0;notify();refresh();return true;
     },
     stopAtStation(){
       if(!visit.travelling)return;

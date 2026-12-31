@@ -101,9 +101,10 @@ PROBE = """{
 }"""
 
 
-def new_page(browser, url, width, errors, dpr=1, init='', *, height=844):
+def new_page(browser, url, width, errors, dpr=1, init='', *, height=844, touch=None):
+    if touch is None: touch=width<600
     page = browser.new_page(viewport={'width': width, 'height': height}, device_scale_factor=dpr,
-                            is_mobile=width < 600, has_touch=width < 600, locale='zh-TW')
+                            is_mobile=touch, has_touch=touch, locale='zh-TW')
     page.set_default_timeout(20000)
     page.on('pageerror', lambda error: errors.append(str(error)))
     page.on('response', lambda r: errors.append(f'{r.status} {r.url}') if r.status >= 400 else None)

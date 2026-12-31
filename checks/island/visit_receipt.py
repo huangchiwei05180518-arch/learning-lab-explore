@@ -11,20 +11,21 @@ from crossings import INSTRUMENT
 
 
 class Visit:
-    def __init__(self,browser,url,width,args):
+    def __init__(self,browser,url,width,args,phones=None):
         self.w=width
-        self.touch=width<600
+        heights={390:844,320:568,**(phones or {})}
+        self.touch=width<600 or width in heights
         self.dest=args.out/str(width)
         self.dest.mkdir(exist_ok=True,parents=True)
         self.seen=0
         errors=[]
         p=new_page(browser,url,width,errors,2 if self.touch else 1,INSTRUMENT,
-                   height={390:844,320:568}.get(width,900))
+                   height=heights.get(width,900),touch=self.touch)
         p.set_default_timeout(55000)
         self.page=p
         src=p.locator('#island-version').get_attribute('href')
         if args.source: assert src.endswith(args.source)
-        self.data=dict(url=p.url,source=src,width=width,physical=False,touch=self.touch,
+        self.data=dict(url=p.url,source=src,width=width,height=p.viewport_size["height"],physical=False,touch=self.touch,
           dpr=2 if self.touch else 1,software=args.software,steps=[],traffic=[],browser=browser.version,
           errors=errors,fixture=False,utc=datetime.datetime.now(datetime.timezone.utc).isoformat())
 
@@ -74,16 +75,16 @@ class Visit:
             self.page.context.close()
 
 
-def test_visit(check):
+def test_visit(check,*,phones=None):
     ap=argparse.ArgumentParser()
     ap.add_argument('--url')
     ap.add_argument('--out',type=Path,required=True)
     ap.add_argument('--source')
-    ap.add_argument('--width',nargs='+',type=int,default=[390,1280,320])
+    ap.add_argument('--width',nargs='+',type=int,default=list(phones) if phones else [390,1280,320])
     ap.add_argument('--software',action='store_true')
     args=ap.parse_args()
     flags=['--disable-webgl'] if args.software else ['--enable-unsafe-swiftshader','--use-angle=swiftshader','--disable-dev-shm-usage']
     with (nullcontext(args.url) if args.url else server()) as url,sync_playwright() as pw, \
             pw.chromium.launch(executable_path=shutil.which('chromium'),args=flags) as b:
         for width in args.width:
-            Visit(b,url,width,args).run(check)
+            Visit(b,url,width,args,phones).run(check)
