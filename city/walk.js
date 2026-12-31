@@ -182,10 +182,17 @@ function frameArch(camera,place,height){
   const width=height*camera.aspect;
   const widePage=smoothstep(width,844,1024)*smoothstep(camera.aspect,1.55,1.92);
   const span=T.MathUtils.lerp(.84,clamp(1-536/width,.48,.84),widePage);
-  const across=(w*.5*civic.scale+Math.abs(offset))/(distance*camera.aspect*span);
-  const wide=Math.min(132,2*Math.atan(across)*180/Math.PI);
+  // If a half-step to one side would exceed the lens limit, ease back
+  // along the open pavement. Never change the saved pose or the heading.
+  const reach=(w*.5*civic.scale+Math.abs(offset))/(camera.aspect*span);
+  const lens=132;
+  const shortfall=reach/Math.tan(lens*Math.PI/360)-distance;
+  const back=.36*weight*smoothstep(shortfall,0,.72);
+  camera.position.x+=back*Math.sin(civic.heading);
+  camera.position.z+=back*Math.cos(civic.heading);
+  const wide=Math.min(lens,2*Math.atan(reach/(distance+back))*180/Math.PI);
   camera.fov+=weight*Math.max(0,wide-camera.fov);
-  const top=Math.atan2(y+h/2-camera.position.y,distance);
+  const top=Math.atan2(y+h/2-camera.position.y,distance+back);
   const edge=Math.atan((1-2*Math.min(112,height*.31)/height)*Math.tan(camera.fov*Math.PI/360));
   // At the last step back from the crossing the sign is directly
   // overhead. Aim just above level while leaving manual tilt available.
