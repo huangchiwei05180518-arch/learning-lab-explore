@@ -5,54 +5,10 @@ from campus import press
 from line2.foot import look
 from visit_receipt import test_visit
 from window_route import capture, enter, start
+from sign_reading import WATCH, embedded, measure
 
 
-# Project the actual blue arch plate with the live camera. Observe only.
-WATCH = """async()=>{
-  const {PerspectiveCamera,Vector3}=await import('three');
-  const {civic,fire}=await import('./city/architecture/sites.js');
-  const {civicNameplate,civicHallPlate}=await import('./city/architecture/civic-plan.js');
-  const proto=PerspectiveCamera.prototype,update=proto.updateMatrixWorld;
-  let eye;
-  proto.updateMatrixWorld=function(...args){
-    const result=update.apply(this,args);
-    if(this.near===.08)eye=this;
-    return result;
-  };
-  window.readDiagram=()=>{
-    const screen=document.querySelector('#world').getBoundingClientRect();
-    const inset=document.querySelector('#nearby-map');
-    const map=inset.getBoundingClientRect();
-    const {x,y,z,width,height}=fire.lookout;
-    const corners=[];
-    for(const i of [-1,1])for(const j of [-1,1]){
-      const [u,v]=fire.world(x+i*width/2,z+.068);
-      const q=new Vector3(u,y+j*height/2,v).project(eye);
-      corners.push([screen.left+(q.x+1)*screen.width/2,screen.top+(1-q.y)*screen.height/2,q.z]);
-    }
-    const l=Math.min(...corners.map(p=>p[0])),r=Math.max(...corners.map(p=>p[0]));
-    const t=Math.min(...corners.map(p=>p[1])),b=Math.max(...corners.map(p=>p[1]));
-    const gap=rect=>Math.max(rect.left-r,l-rect.right,rect.top-b,t-rect.bottom);
-    const controls=[...document.querySelectorAll('#viewer button')].filter(n=>n.getClientRects().length);
-    return {corners,box:[l,t,r,b],eye:eye.position.toArray(),fov:eye.fov,pitch:eye.rotation.x,
-      inset:[map.left,map.top,map.right,map.bottom],insetGap:gap(map),width:screen.width,
-      buttonGap:Math.min(...controls.map(n=>gap(n.getBoundingClientRect()))),
-      frameGap:Math.min(l-screen.left,t-screen.top,screen.right-r,screen.bottom-b),
-      expanded:inset.getAttribute('aria-expanded')};
-  };
-  window.plateGaps=()=>[civicNameplate,civicHallPlate].map(([dx,y,dz,width,height])=>{
-    const screen=document.querySelector('#world').getBoundingClientRect();
-    const map=document.querySelector('#nearby-map').getBoundingClientRect();
-    const top=[],left=[];
-    for(const i of [-1,1])for(const j of [-1,1]){
-      const [x,z]=civic.world(civic.hall[0]+dx+i*width/2,civic.origin[1]+dz);
-      const pt=new Vector3(x,y+j*height/2,z).project(eye);
-      top.push(screen.top+(1-pt.y)*screen.height/2);
-      left.push(screen.left+(1+pt.x)*screen.width/2);
-    }
-    return Math.max(map.left-Math.max(...left),Math.min(...left)-map.right,
-                    map.top-Math.max(...top),Math.min(...top)-map.bottom);
-  });
+CAPTIONS = """()=>{
   window.staleCaptions=[];
   const place=document.querySelector('#location'),map=document.querySelector('#nearby-map');
   new MutationObserver(()=>{
@@ -72,6 +28,7 @@ def check(v):
 
     door_x = pose(p)['x']
     p.evaluate(WATCH)
+    p.evaluate(CAPTIONS)
 
     def check_stop(name, fire):
         p.wait_for_function("document.querySelector('#street-load').hidden")
@@ -171,9 +128,13 @@ def check(v):
     step_to("z", 40.39)
     look(p, 0, -.1)
     check_stop("arch", False)
-    gaps = v.data["archGaps"] = p.evaluate("plateGaps()")
+    gaps = v.data["archGaps"] = p.evaluate("['police','hall'].map(k=>readDiagram(k).insetGap)")
     print("arch and hall clearance", gaps, flush=True)
     assert min(gaps) >= 0
+    if v.touch:
+        with embedded(v):
+            v.shot("embedded-arch")
+            measure(v, "embedded-arch", "police")
     sidestep(True)
     assert 39.8 < pose(p)["z"] < 41.2
     check_stop("far", True)
@@ -187,6 +148,10 @@ def check(v):
     assert pose(p)["z"] < 38.52
     check_stop("close", True)
     read_pair("close")
+    if v.touch:
+        with embedded(v):
+            v.shot("embedded")
+            read_pair("embedded")
     if v.w==390:
         origin=pose(p)
         for w,h in [(844,390),(800,360)]:

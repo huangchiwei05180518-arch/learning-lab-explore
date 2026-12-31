@@ -22,7 +22,7 @@ import {stationIndoorAt,stationZoneAt,stationFlightArea} from './island-station.
 import {hospitalPlan} from './architecture/civic-landmarks/hospital-plan.js';
 import {hospitalAreaAt,hospitalInteriorAt,clinicDesk,bed} from './hospital-lobby.js?v=city-hospital-lobby-1';
 import {campIndoorAt,campRoof,campRooms,campEntry,campOrigin} from './camp-exhibition.js?v=city-camp-indoors-1';
-import {civicViews} from './architecture/civic-plan.js';
+import {civicViews,civicNameplate} from './architecture/civic-plan.js';
 import {civicRoomAt,civicInteriorLabel} from './civic-rooms.js?v=island-streets-1';
 import {waferStationAt,waferStationById} from './architecture/wafer-plan.js';
 import {museumShadowEntry,museumShadowStage} from './museum-shadow.js?v=city-museum-shadow-1';
@@ -152,16 +152,48 @@ function frameLookout(camera,place,height){
   const fov=Math.min(111,2*Math.atan(span/(reach*aspect*limit))*180/Math.PI);
   camera.fov+=weight*Math.max(0,fov-camera.fov);
   // Reserve the same band with the map open and closed.
-  const headroom=Math.min(191,height*.408);
+  const headroom=Math.min(191,height*(.408+.047*smoothstep(height,390,416)));
   const pitch=Math.atan2(upper,Math.max(.1,near))-
     Math.atan((1-2*headroom/height)*Math.tan(camera.fov*Math.PI/360));
   // Keep drag responsive even on the smallest screen. Ease toward the
   // reading angle without clamping the player's manual downward look.
-  return weight*clamp(pitch+.45,0,.29)*smoothstep(-place.pitch,-.1,.45);
+  return weight*clamp(pitch+.45,0,.36)*smoothstep(-place.pitch,-.16,.46);
+}
+// The police lintel is high above the crosswalk. Keep its upper edge
+// below the two HUD rows in a short embedded view. The adjustment
+// fades out as the visitor looks away or passes under the arch.
+function frameArch(camera,place,height){
+  const {x,z,yaw,pitch}=civic.locate(place);
+  const [dx,y,v,w,h]=civicNameplate;
+  const distance=(z-civic.origin[1]-v)*civic.scale;
+  const offset=(x-civic.hall[0]-dx)*civic.scale;
+  const {smoothstep,clamp}=T.MathUtils;
+  const weight=smoothstep(distance,.84,1.77)*(1-smoothstep(distance,2.52,3.86))*
+    (1-smoothstep(Math.abs(offset),.37,1.31))*smoothstep(Math.cos(yaw),.78,.99)*
+    (1-smoothstep(Math.abs(pitch+.07),.15,.69));
+  if(!weight)return 0;
+  const across=(w*.5*civic.scale+Math.abs(offset))/(distance*camera.aspect*.9);
+  const wide=Math.min(118,2*Math.atan(across)*180/Math.PI);
+  camera.fov+=weight*Math.max(0,wide-camera.fov);
+  const top=Math.atan2(y+h/2-camera.position.y,distance);
+  const edge=Math.atan((1-2*Math.min(112,height*.31)/height)*Math.tan(camera.fov*Math.PI/360));
+  return weight*clamp(top-edge+.13,0,.4);
 }
 function frameExhibit(camera,place,height){
   if(!place.room&&!place.flying&&!place.elevation&&fireLookoutAt(place.x,place.z)==='observe')
     return frameLookout(camera,place,height);
+  if(!place.room&&!place.flying&&!place.elevation&&civic.within(place.x,place.z,civic.approach))
+    return frameArch(camera,place,height);
+  // A short, embedded view puts the shop awning behind the inset.
+  // Ease up only at the street arrival, before walking in to the racks.
+  if(height<502&&!place.room&&!place.flying&&!place.elevation&&
+      mall.within(place.x,place.z,mall.shopLanding,1.15)){
+    const {x,z,yaw,pitch}=mall.locate(place);
+    const [u,v]=mall.entrances['clothing-shop'];
+    const ease=T.MathUtils.smoothstep;
+    return .186*(1-ease(height,432,502))*(1-ease(Math.hypot(x-u,z-v),.78,1.54))*
+      ease(Math.cos(yaw),.7,.974)*(1-ease(Math.abs(pitch+.04),.13,.61));
+  }
   // In portrait fit the feed, both rollers and the two outputs at the
   // marked viewing point, without altering the stored orientation.
   if(place.room==='physics'&&camera.aspect<.94)camera.fov=T.MathUtils.lerp(camera.fov,
