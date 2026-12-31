@@ -10,7 +10,7 @@ from window_route import capture, enter, start
 # Project the actual blue arch plate with the live camera. Observe only.
 WATCH = """async()=>{
   const {PerspectiveCamera,Vector3}=await import('three');
-  const {civic}=await import('./city/architecture/sites.js');
+  const {civic,fire}=await import('./city/architecture/sites.js');
   const {civicNameplate,civicHallPlate}=await import('./city/architecture/civic-plan.js');
   const proto=PerspectiveCamera.prototype,update=proto.updateMatrixWorld;
   let eye;
@@ -18,6 +18,27 @@ WATCH = """async()=>{
     const result=update.apply(this,args);
     if(this.near===.08)eye=this;
     return result;
+  };
+  window.readDiagram=()=>{
+    const screen=document.querySelector('#world').getBoundingClientRect();
+    const inset=document.querySelector('#nearby-map');
+    const map=inset.getBoundingClientRect();
+    const {x,y,z,width,height}=fire.lookout;
+    const corners=[];
+    for(const i of [-1,1])for(const j of [-1,1]){
+      const [u,v]=fire.world(x+i*width/2,z+.068);
+      const q=new Vector3(u,y+j*height/2,v).project(eye);
+      corners.push([screen.left+(q.x+1)*screen.width/2,screen.top+(1-q.y)*screen.height/2,q.z]);
+    }
+    const l=Math.min(...corners.map(p=>p[0])),r=Math.max(...corners.map(p=>p[0]));
+    const t=Math.min(...corners.map(p=>p[1])),b=Math.max(...corners.map(p=>p[1]));
+    const gap=rect=>Math.max(rect.left-r,l-rect.right,rect.top-b,t-rect.bottom);
+    const controls=[...document.querySelectorAll('#viewer button')].filter(n=>n.getClientRects().length);
+    return {corners,box:[l,t,r,b],eye:eye.position.toArray(),fov:eye.fov,pitch:eye.rotation.x,
+      inset:[map.left,map.top,map.right,map.bottom],insetGap:gap(map),width:screen.width,
+      buttonGap:Math.min(...controls.map(n=>gap(n.getBoundingClientRect()))),
+      frameGap:Math.min(l-screen.left,t-screen.top,screen.right-r,screen.bottom-b),
+      expanded:inset.getAttribute('aria-expanded')};
   };
   window.plateGaps=()=>[civicNameplate,civicHallPlate].map(([dx,y,dz,width,height])=>{
     const screen=document.querySelector('#world').getBoundingClientRect();
@@ -80,6 +101,26 @@ def check(v):
             assert p.locator("#building-visit").is_visible()
             assert "警察局取號" in p.locator("#building-visit").inner_text()
 
+    def read_pair(name):
+        point = pose(p)
+        readings = v.data.setdefault("diagram", {})
+        for tag, expanded in [(name, "false"), ("map" if name=="middle" else name+"-map", "true")]:
+            p.locator('#nearby-map[aria-expanded='+expanded+']').wait_for()
+            settle(p)
+            if expanded == "true":
+                v.shot(tag)
+            d = readings[tag] = p.evaluate("readDiagram()")
+            print("diagram",tag,d["box"],d["insetGap"],d["frameGap"],d["buttonGap"],flush=True)
+            assert d["expanded"]==expanded and pose(p)==point
+            assert p.locator("#nearby-map").get_attribute("data-id")=="fire-station"
+            assert min(d["insetGap"],d["frameGap"],d["buttonGap"])>=0,d
+            assert all(-1<a[2]<1 for a in d["corners"])
+            assert d["box"][2]-d["box"][0]>.18*d["width"]
+            assert readings[name]["corners"]==d["corners"]
+            press(p, "#nearby-map")
+        p.locator('#nearby-map[aria-expanded=false]').wait_for()
+        assert pose(p)==point
+
     def step(reverse=False):
         if v.touch:
             key = "down" if reverse else "up"
@@ -140,18 +181,23 @@ def check(v):
     step_to("z", 38.99)
     look(p, 0, -.196)
     check_stop("middle", True)
-    point = pose(p)
-    press(p, "#nearby-map")
-    p.locator('#nearby-map[aria-expanded=true]').wait_for()
-    assert p.locator("#nearby-map").get_attribute("data-id") == "fire-station"
-    v.shot("map")
-    press(p, "#nearby-map")
-    p.locator('#nearby-map[aria-expanded=false]').wait_for()
-    assert pose(p) == point
+    read_pair("middle")
     step_to("z", 38.04)
     look(p, 0, -.45)
     assert pose(p)["z"] < 38.52
     check_stop("close", True)
+    read_pair("close")
+    if v.w==390:
+        origin=pose(p)
+        for w,h in [(844,390),(800,360)]:
+            p.set_viewport_size({"width":w,"height":h})
+            settle(p)
+            tag="landscape-"+str(w)
+            v.shot(tag)
+            read_pair(tag)
+        p.set_viewport_size({"width":390,"height":844})
+        settle(p)
+        assert pose(p)==origin
     # Clear the hydrant on the street side of the police arch.
     step_to("z", 39.55)
     look(p, 0, -.16)

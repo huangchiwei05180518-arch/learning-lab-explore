@@ -4,7 +4,7 @@ import {landmarks,buildingById,emblem} from './landmarks.js';
 import {gateFaces} from './architecture/metro-plan.js';
 import {teachingSigns} from './architecture/teaching-wing.js';
 import {civicNameplate,civicHallPlate} from './architecture/civic-plan.js';
-import {busLine,civic,frontage,street,gridHall,skyDeck,spaceCentre,waferLab} from './architecture/sites.js';
+import {busLine,civic,frontage,street,mall,marketSite,gridHall,skyDeck,spaceCentre,waferLab} from './architecture/sites.js';
 import {canopies,dutyDesk,stops} from './architecture/shuttle-plan.js';
 
 import {lookoutSide} from './fire-lookout.js?v=island-streets-1';
@@ -297,7 +297,9 @@ function vicinity(viewer,refresh){
       'ferryTicket','ferryMap','rudder','skyAxis'].includes(use.dataset.equipment);
     // Use the same compass at route boards and wildlife labels. The full
     // map stays one tap away without intercepting the observation.
-    const counter=narrow&&!expanded&&!p.flying&&!side&&(local||atDesk||readingStop()||
+    const atArch=focus.id==='metro-centre'&&!p.elevation&&Math.cos(p.yaw-marketSite.heading)>.8&&
+      marketSite.within(p.x,p.z,marketSite.approach,1.63);
+    const counter=narrow&&!expanded&&!p.flying&&!side&&(local||atDesk||atArch||readingStop()||
       (use&&!use.hidden&&(focus.owner==='farm'||focus.owner==='market'))||
       (focus.owner==='civic'&&focus.site.within(p.x,p.z,focus.site.eaves,.32))||
       ((focus.owner==='market'||focus.owner==='clinic'||focus.owner==='air')&&
@@ -314,10 +316,15 @@ function vicinity(viewer,refresh){
     // either lintel, use the guide's former corner and leave the sign clear.
     const doorway=narrow&&!short&&!expanded&&(focus.id==='physics'||focus.id==='museum')&&
       !p.flying&&facingDoor(p)===focus.id;
+    const shop=focus.id==='clothing-shop'&&!p.flying&&!p.elevation&&mall.within(p.x,p.z,mall.shopLanding);
     const compact=west&&gate[1]>=154&&gate[1]<192||
-      narrow&&!short&&!expanded&&(!!side||across||doorway);
-    const bw=doorway?184:compact?148:counter?46:expanded?short?158:270:narrow?108:140;
-    const bh=counter||compact?46:short?expanded?96:44:expanded?192:narrow?92:116;
+      narrow&&!short&&!expanded&&(!!side||across||doorway||shop);
+    // Opening the inset on the lookout walk must not cover both lines
+    // of sight. Keep the same map, labels and bearing above the diagram.
+    const shelf=expanded&&narrow&&!short&&lookoutAt(p)==='fire-station';
+    const shelfWidth=shelf?Math.max(140,Math.min(224,w-140)):0;
+    const bw=shelf?shelfWidth+72:doorway?184:compact?148:counter?46:expanded?short?158:270:narrow?108:140;
+    const bh=shelf?72:counter||compact?46:short?expanded?96:44:expanded?192:narrow?92:116;
     // Leave the R2 entrance sign clear before the boarding button appears,
     // then keep the carriage's destination board unobstructed.
     // Reserve the same strip for floating labels as for the collapsed inset.
@@ -337,8 +344,8 @@ function vicinity(viewer,refresh){
     else used.push([w-bw-20,top,w,top+bh+23]);
     if(platform)used.push([w/2-132,h*.20,w/2+132,h*.44]);
     const angle=Math.round(-p.yaw*180/Math.PI);
-    const key=[edition,expanded,short,counter,compact,doorway,focus.id,Math.round(p.x*4),Math.round(p.z*4)].join('/');
-    const width=expanded?252:140,height=expanded?148:78;
+    const key=[edition,expanded,short,counter,compact,doorway,shelfWidth,focus.id,Math.round(p.x*4),Math.round(p.z*4)].join('/');
+    const width=shelf?shelfWidth:expanded?252:140,height=shelf?70:expanded?148:78;
     const cx=width/2,cy=height/2;
     if(heading!==angle||key!==signature){
       chevron.setAttribute('transform','translate('+cx+' '+cy+') rotate('+angle+')');
@@ -352,6 +359,7 @@ function vicinity(viewer,refresh){
     map.toggleAttribute('data-counter',counter);
     map.toggleAttribute('data-compact',compact);
     map.toggleAttribute('data-portal',doorway);
+    map.toggleAttribute('data-lookout',shelf);
     caption(focus);
     if(short&&!expanded&&!counter)return;
     const scale=Math.min(expanded?3.82:2.05,

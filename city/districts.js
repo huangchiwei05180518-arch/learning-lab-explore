@@ -97,7 +97,8 @@ export function districtAt(x,z,elevation=0) {
   // shared pavement and the route from the police door stay unchanged.
   if(elevation===0&&fireLookoutAt(x,z)==='observe')return districtById.get('fire-station');
   if(civic.within(x,z,civic.approach))return districtById.get('police-station');
-  if(marketSite.within(x,z,marketSite.approach))return districtById.get('clothing-shop');
+  if(elevation===0&&(marketSite.within(x,z,marketSite.approach)||
+      mall.within(x,z,mall.shopLanding)))return districtById.get('clothing-shop');
   if(atSportsStation(x,z))return sportsStation;
   if(stationZoneAt(x,z))return islandStation;
   if(fireStreet(x,z,elevation))return districtById.get('fire-station');

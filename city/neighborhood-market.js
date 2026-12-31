@@ -31,8 +31,10 @@ const entryBand=[entryWest,entryEast,32.69,entryFront];
 // The market and clothing shop share a district. A visitor can be inside the
 // site but outside any particular stop, including behind the delivery cart.
 export const isMarketLocation=state=>!!(state.marketSite||state.court||state.market==='hub'||state.market==='entry');
-export function marketAt(x,z){
+export function marketAt(x,z,elevation=0){
+  if(elevation!==0)return '';
   if(frontage.within(x,z,street.passages.sky))return 'path';
+  if(mall.within(x,z,mall.shopLanding))return 'approach';
   if(marketSite.shifted)[x,z]=marketSite.local(x,z);
   if(Math.abs(x-market.cx)<=.64&&z>=33.82&&z<=34.71)return 'hub';
   if(inBox(x,z,entryBand))return 'entry';

@@ -1285,6 +1285,11 @@ body:has(.scene.scene-expanded){overflow:hidden}
 #nearby-map[data-compact] svg{width:78px;flex-shrink:0}
 #nearby-map[data-compact] span{flex:1;border:0;background:none;padding:0;white-space:nowrap}
 #nearby-map[data-compact] text{font-size:17px}
+#nearby-map[data-lookout][aria-expanded=true]{
+  display:flex;align-items:center;width:min(296px,100% - 16px);height:72px
+}
+#nearby-map[data-lookout] svg{flex:1;min-width:0;height:100%}
+#nearby-map[data-lookout] span{flex:0 0 68px;border:0;background:none;padding:0;white-space:nowrap}
 #nearby-map[data-portal]{top:auto;right:auto;bottom:66px;left:8px;width:184px}
 #nearby-map[data-platform]{top:calc(50% - 19px);width:clamp(74px,50% - 100px,90px)}
 #nearby-map[data-short]{top:105px;width:112px}

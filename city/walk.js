@@ -26,7 +26,7 @@ import {civicViews} from './architecture/civic-plan.js';
 import {civicRoomAt,civicInteriorLabel} from './civic-rooms.js?v=island-streets-1';
 import {waferStationAt,waferStationById} from './architecture/wafer-plan.js';
 import {museumShadowEntry,museumShadowStage} from './museum-shadow.js?v=city-museum-shadow-1';
-import {fireLookoutAt} from './fire-lookout.js?v=island-streets-1';
+import {fireLookoutAt,fireLookout} from './fire-lookout.js?v=island-streets-1';
 import {readingAt,readingNook} from './campus-reading.js?v=city-campus-reading-1-sign-1';
 import {plazaParallaxAt} from './plaza-parallax.js?v=city-plaza-parallax-1-copy-1';
 import {courtAt,courtCrosses} from './rain-court.js?v=city-rain-court-1';
@@ -123,7 +123,45 @@ const shortViews=portEquipment.map(([d])=>{
   return {x,z,yaw,pitch,offset:tilt[d.id]||0};
 });
 const gridViews=powerBenches.map(b=>gridHall.pose(b.views[0]));
+// Keep the eye on the street side of the teaching plate. Ease to a
+// reading distance on the open paving instead of an extreme fish-eye
+// angle at arm's length. The walking pose, the turn back and the saved
+// place do not move when the inset opens or the visitor looks away.
+function frameLookout(camera,place,height){
+  const {x,z,width,y,height:h}=fireLookout;
+  const dx=place.x-x,dz=place.z-z;
+  const sn=Math.sin(fire.heading),cs=Math.cos(fire.heading);
+  const offset=dx*cs-dz*sn,depth=dx*sn+dz*cs-.08*fire.scale;
+  const {smoothstep,clamp}=T.MathUtils;
+  const turn=place.yaw-fire.heading,face=Math.cos(turn);
+  const weight=smoothstep(face,.74,.997)*(1-smoothstep(Math.abs(offset)/width,.24,.5))*
+    (1-smoothstep(depth/fire.scale,1.46,2.5))*(1-smoothstep(Math.abs(place.pitch+.28),.3,.81));
+  if(!weight)return 0;
+  const {aspect}=camera;
+  const gap=width*clamp(.57/aspect,.84,1.12)-depth;
+  const back=.5*(gap+Math.hypot(gap,.14))*weight;
+  camera.position.x+=sn*back;
+  camera.position.z+=cs*back;
+  // The outer top corner is nearest the eye while looking down.
+  const side=Math.sin(turn);
+  const span=width/2*face+Math.abs(offset*face-(depth+back)*side);
+  const near=(depth+back)*face-(width/2+Math.abs(offset))*Math.abs(side);
+  const upper=y+h/2-camera.position.y;
+  const reach=Math.max(.15,near*Math.cos(place.pitch)+upper*Math.sin(place.pitch));
+  const limit=aspect>1.1?.46+.06*smoothstep(height,390,520):.9;
+  const fov=Math.min(111,2*Math.atan(span/(reach*aspect*limit))*180/Math.PI);
+  camera.fov+=weight*Math.max(0,fov-camera.fov);
+  // Reserve the same band with the map open and closed.
+  const headroom=Math.min(191,height*.408);
+  const pitch=Math.atan2(upper,Math.max(.1,near))-
+    Math.atan((1-2*headroom/height)*Math.tan(camera.fov*Math.PI/360));
+  // Keep drag responsive even on the smallest screen. Ease toward the
+  // reading angle without clamping the player's manual downward look.
+  return weight*clamp(pitch+.45,0,.29)*smoothstep(-place.pitch,-.1,.45);
+}
 function frameExhibit(camera,place,height){
+  if(!place.room&&!place.flying&&!place.elevation&&fireLookoutAt(place.x,place.z)==='observe')
+    return frameLookout(camera,place,height);
   // In portrait fit the feed, both rollers and the two outputs at the
   // marked viewing point, without altering the stored orientation.
   if(place.room==='physics'&&camera.aspect<.94)camera.fov=T.MathUtils.lerp(camera.fov,
@@ -184,7 +222,9 @@ function doorwayLens(place,aspect,base,height){
     // Frame the crown of the curved glass and the folded red lintel on
     // desktop. The sign width still sets the lens in portrait views.
     const wide=T.MathUtils.clamp(2*Math.atan(gate.span/aspect)*180/Math.PI,86,124);
-    return T.MathUtils.lerp(base,Math.max(base,wide),weight);
+    // The back of the metro gate shares its pavement with the market.
+    // Apply both sight lines instead of stopping at a gate behind the eye.
+    base=T.MathUtils.lerp(base,Math.max(base,wide),weight);
   }
   if(aspect>=1.6)return base;
   // Keep the whole courtyard sign and both hangar names inside portrait
@@ -218,7 +258,7 @@ function doorwayLens(place,aspect,base,height){
     const span=site===clinic?.876:.683;
     const weight=(1-T.MathUtils.smoothstep(Math.abs(x-u),.55,2.41))*
       T.MathUtils.smoothstep(z,v-2.4,v-.753)*
-      (1-T.MathUtils.smoothstep(z,v+.626,v+3.05))*
+      (1-T.MathUtils.smoothstep(z,v+(site===marketSite?1.45:.626),v+3.05))*
       T.MathUtils.smoothstep(Math.cos(yaw),.57,.971);
     const wide=Math.min(124,2*Math.atan(span/aspect)*180/Math.PI);
     return T.MathUtils.lerp(base,Math.max(base,wide),weight);
@@ -957,7 +997,7 @@ export async function startWalk(canvas, onChange, onLost, {stage,cards=new Map()
       portWalk:portWalk?portWalk.stops[0][0]:'',
       trainTicket:onFoot&&(localRide||stationIndoorAt(place.x,place.z))?islandLine.ticket:null,
       railwayDevice:useButton&&!useButton.hidden?useButton.dataset.equipment:'',
-      changing:visit.connection,sideTrip:sideTrip?sideTrip.stops[0][0]:'',backPath:backPath?backPath.stops[0][0]:'',connection:connection?connection.stops[0][0]:'',door:onFoot&&!inTransit()?facingDoor(place):'',sportsCharging:shotStart!==null,sportsInAir:!!sportsFlight,sports:onFoot?sportsZone(place.x,place.z,place.elevation):'',sportsAction:onFoot&&!visit.moving&&!status?sportsAction(place.x,place.z,place.elevation):'',rail,shuttle:ride,museumShadow,waferStation:district?.id==='wafer-hall'&&!place.flying?waferStationAt(place.x,place.z):'',stationIndoor:onFoot&&stationIndoorAt(place.x,place.z),hospital:onFoot&&hospitalInteriorAt(place.x,place.z),campIndoor:onFoot?campIndoorAt(place.x,place.z):'',fireLookout:place.mode==='walk'&&!place.flying&&!rail?.aboard&&!ride?.aboard?fireLookoutAt(place.x,place.z):'',readingNook:place.mode==='walk'&&!place.flying&&!rail?.aboard&&!ride?.aboard?readingAt(place.x,place.z):'',parallax:place.mode==='walk'&&!place.flying&&!rail?.aboard&&!ride?.aboard?plazaParallaxAt(place.x,place.z):'',court:place.mode==='walk'&&!place.flying&&!rail?.aboard&&!ride?.aboard?courtAt(place.x,place.z):'',market:place.mode==='walk'&&!place.flying&&!rail?.aboard&&!ride?.aboard?marketAt(place.x,place.z):'',publicRest:place.mode==='walk'&&!place.flying&&!rail?.aboard&&!ride?.aboard?forecourtRestAt(place.x,place.z):'',centerWay:place.mode==='walk'&&!place.flying&&!rail?.aboard&&!ride?.aboard?centerWayAt(place.x,place.z):'',campusWay:place.mode==='walk'&&!place.flying&&!rail?.aboard&&!ride?.aboard?campusWayAt(place.x,place.z):'',shoreRoute:place.mode==='walk'&&!place.flying?shoreRouteStage(place.x,place.z):'',power:place.mode==='walk'&&!place.flying?powerStage(place.x,place.z):'',wafer:place.mode==='walk'&&!place.flying?waferStage(place.x,place.z):'',pier:place.mode==='walk'&&!place.flying?pierStage(place.x,place.z):'',aviation:district?.id==='aviation-terminal'&&!place.flying?(landsideIndoor(place.x,place.z)?'landside':aviationCheckpoint(place.x,place.z)):'',hall:place.mode==='overview'?'plaza':hall,near:near?hall:null,mode:place.mode,district:localRide?(localRide.at==='island-sports'?'island-sports':'island-station'):rail?.aboard?(rail.phase==='arrived'?rail.to:rail.at):district?.id,
+      changing:visit.connection,sideTrip:sideTrip?sideTrip.stops[0][0]:'',backPath:backPath?backPath.stops[0][0]:'',connection:connection?connection.stops[0][0]:'',door:onFoot&&!inTransit()?facingDoor(place):'',sportsCharging:shotStart!==null,sportsInAir:!!sportsFlight,sports:onFoot?sportsZone(place.x,place.z,place.elevation):'',sportsAction:onFoot&&!visit.moving&&!status?sportsAction(place.x,place.z,place.elevation):'',rail,shuttle:ride,museumShadow,waferStation:district?.id==='wafer-hall'&&!place.flying?waferStationAt(place.x,place.z):'',stationIndoor:onFoot&&stationIndoorAt(place.x,place.z),hospital:onFoot&&hospitalInteriorAt(place.x,place.z),campIndoor:onFoot?campIndoorAt(place.x,place.z):'',fireLookout:place.mode==='walk'&&!place.flying&&!rail?.aboard&&!ride?.aboard?fireLookoutAt(place.x,place.z):'',readingNook:place.mode==='walk'&&!place.flying&&!rail?.aboard&&!ride?.aboard?readingAt(place.x,place.z):'',parallax:place.mode==='walk'&&!place.flying&&!rail?.aboard&&!ride?.aboard?plazaParallaxAt(place.x,place.z):'',court:place.mode==='walk'&&!place.flying&&!rail?.aboard&&!ride?.aboard?courtAt(place.x,place.z):'',market:place.mode==='walk'&&!place.flying&&!rail?.aboard&&!ride?.aboard?marketAt(place.x,place.z,place.elevation):'',publicRest:place.mode==='walk'&&!place.flying&&!rail?.aboard&&!ride?.aboard?forecourtRestAt(place.x,place.z):'',centerWay:place.mode==='walk'&&!place.flying&&!rail?.aboard&&!ride?.aboard?centerWayAt(place.x,place.z):'',campusWay:place.mode==='walk'&&!place.flying&&!rail?.aboard&&!ride?.aboard?campusWayAt(place.x,place.z):'',shoreRoute:place.mode==='walk'&&!place.flying?shoreRouteStage(place.x,place.z):'',power:place.mode==='walk'&&!place.flying?powerStage(place.x,place.z):'',wafer:place.mode==='walk'&&!place.flying?waferStage(place.x,place.z):'',pier:place.mode==='walk'&&!place.flying?pierStage(place.x,place.z):'',aviation:district?.id==='aviation-terminal'&&!place.flying?(landsideIndoor(place.x,place.z)?'landside':aviationCheckpoint(place.x,place.z)):'',hall:place.mode==='overview'?'plaza':hall,near:near?hall:null,mode:place.mode,district:localRide?(localRide.at==='island-sports'?'island-sports':'island-station'):rail?.aboard?(rail.phase==='arrived'?rail.to:rail.at):district?.id,
       subway:onFoot?metroLevel(place.x,place.z,place.elevation):'',
       busStop:onFoot&&!inTransit()?busLine.zones.findIndex(r=>busLine.within(place.x,place.z,r)):-1,
       travelling:visit.travelling,
@@ -965,7 +1005,7 @@ export async function startWalk(canvas, onChange, onLost, {stage,cards=new Map()
       arriving:status==='loading'||visit.moving,
       guiding:visit.moving,path:visit.progress,gate:visit.gate,
       arrival:onFoot&&!inTransit()?visit.feedback():'',
-      marketSite:onFoot&&marketSite.within(place.x,place.z,marketSite.approach),
+      marketSite:onFoot&&!place.elevation&&marketSite.within(place.x,place.z,marketSite.approach),
       roomUnavailable:status==='failed',
       gridBench:district?.id==='power-hall'&&onFoot?powerIndex(place.x,place.z):-1,
       civicRoom:onFoot?civicRoomAt(place.x,place.z,place.elevation):'',

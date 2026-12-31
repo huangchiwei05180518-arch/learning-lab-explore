@@ -34,7 +34,7 @@ export function fixtureAt(place){
   if(bookDesk.reach('book',x,z))return ['book','掃描書籍','換下一本'];
   if(cafe.reach('brew',x,z))return ['brew','沖咖啡','取走咖啡'];
   if(sewingBench.reach('stitch',x,z))return ['stitch','車縫布料','換一塊布'];
-  if(contains(x,z,[6.487,9.721,37.381,42.168]))return ['marketWalk','沿街去市場'];
+  if(contains(x,z,mall.shopLanding))return ['marketWalk','沿街去市場'];
   return null;
 }
 

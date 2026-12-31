@@ -157,7 +157,8 @@ export const walks=[
   },
   {
     id:'clothing-shop',
-    near:({x,z})=>x>=4.7&&x<11.32&&z>29.968&&z<arcade.approach[3],
+    near:({x,z,elevation=0})=>elevation===0&&((x>=4.7&&x<11.32&&z>29.968&&z<arcade.approach[3])||
+      contains(x,z,arcade.shopLanding)),
     via:east,
     stops:[['進店看衣架',8.658,34.827,1.511,-.129],['看縫紉機',...sewingBench.views[0]],
       ['沿走廊喝咖啡',...cafe.views[0]]]

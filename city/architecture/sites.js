@@ -178,7 +178,9 @@ export const fire=defineSite({
 });
 // The mall approach ends exactly where the public stop starts. One
 // unclaimed step here used to leave a hidden guide and the wrong street LOD.
-const shopCurb=42.217;
+// The west stop meets the department store at shopCurb. The opposite end
+// needs half a stride beyond its map arrival, only under the shop awning.
+const shopCurb=42.217,fashionEntry=[8,42.034,0,.145];
 export const mall=defineSite({
   id:'mall',parent:frontage,origin:[-2,34.5],position:[-2,34.5],heading:0,scale:1,
   zones:[[-16.4,11.3,29.7,38.12],...streetWings,campusPaving],wingRoof,
@@ -189,8 +191,9 @@ export const mall=defineSite({
   vaults:[[-7.52,-5.824,1.248],[1.919,4.484,1.596]],
   well,crossing,roofs:[cap(crossing,2.23,crossing.tip+.27),cap(well,1.115,well.tip+.189),cap(well,well.rim+.44,well.crown+.288),
     [-17.076,-7.019,35.871,39.737,10.217]],passage:[-16.4,11.3,29.7,32.45],
+  shopLanding:[fashionEntry[0]-1.513,fashionEntry[0]+1.721,37.381,fashionEntry[1]+.45],
   entrances:{'shopping-centre':[-12,42.034,0,.381],cinema:[-1.369,30.166,2.697,.088],
-    'clothing-shop':[8,42.034,0,.145]},
+    'clothing-shop':fashionEntry},
   views:{atrium:[-12.033,37.441,.088,.249],atriumReturn:[-11.671,32.989,2.94,.258]},
   // Original place ID, centre X, plan width, depth, height, finish.
   rooms:[

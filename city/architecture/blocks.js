@@ -213,6 +213,7 @@ function distance(place,block){
   return Math.hypot(Math.max(l-x,0,x-r),Math.max(n-z,0,z-s),Math.max(0,(lift||0)-8));
 }
 function inApproach(place,block){
+  if(block.site===mall&&!place.elevation&&!place.flying&&mall.within(place.x,place.z,mall.shopLanding))return true;
   const lane=block.lane||block.site?.lane;
   return lane&&block.site.within(place.x,place.z,lane);
 }

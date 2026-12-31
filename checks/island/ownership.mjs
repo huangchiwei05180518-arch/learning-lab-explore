@@ -10,6 +10,8 @@ import {arrivalFocus} from '../../city/sky-tags.js';
 import {createMetro} from '../../city/metro.js';
 import {shuttleStops} from '../../city/shuttle.js?v=city-shuttle-1';
 import {limits} from '../../city/architecture/resources.js';
+import {fixtureAt} from '../../city/architecture/equipment.js';
+import {marketAt} from '../../city/neighborhood-market.js';
 import {walks as visits} from '../../city/architecture/visits.js';
 
 const pending=[],events=[],scene=new T.Scene(),camera=new T.PerspectiveCamera();
@@ -219,6 +221,36 @@ await ready(atMall,'mall');
     await ready(p,id);
   }
   await ready(atMall,'mall');
+}
+// A diagonal walk from M1 used to keep the opposite workshop on screen.
+// Both the sewing guide and the market shortcut belong to the awning.
+{
+  const shop=visits.find(w=>w.id==='clothing-shop');
+  const [gx,gz]=gridHall.pose(gridHall.entrances['power-hall']);
+  const power={...enter(gridHall),x:gx,z:gz};
+  for(const [u,v] of [[8.19441,42.22733],[8.2156,42.29534],[8,mall.shopLanding[3]]]){
+    const [x,z]=mall.world(u,v);
+    const a={...atMall,x,z},b={...a,elevation:-3};
+    walk(power);
+    await ready(power,gridHall.id);
+    assert.equal(loader.targetAt(a),mall.id);
+    assert.equal(shop.near(a),true);
+    assert.equal(districtAt(x,z).id,shop.id);
+    assert.equal(marketAt(x,z),'approach');
+    assert.equal(fixtureAt(a)?.[0],'marketWalk');
+    assert.equal(marketAt(x,z,b.elevation),'');
+    assert.equal(shop.near(b),false);
+    assert.equal(fixtureAt(b),null);
+    walk(a);
+    await ready(a,mall.id);
+    assert.equal(loader.targetAt(power),gridHall.id);
+  }
+  const [l,r,,s]=mall.shopLanding;
+  for(const [u,v] of [[8,s+.001],[l-.001,s],[r+.001,s]]){
+    const [x,z]=mall.world(u,v),outside={...atMall,x,z};
+    assert.equal(shop.near(outside),false);
+    assert.equal(fixtureAt(outside),null);
+  }
 }
 // The public apron runs straight from the shops to the produce stalls.
 // Walk it at different offsets, including the measured x=11.6646 seam.
