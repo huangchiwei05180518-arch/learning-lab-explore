@@ -6,7 +6,7 @@ from campus import view, press
 WATCH = """async()=>{
   const {PerspectiveCamera,Vector3}=await import('three');
   const {civic,fire,mall}=await import('./city/architecture/sites.js');
-  const {civicNameplate,civicHallPlate}=await import('./city/architecture/civic-plan.js');
+  const {civicNameplate,civicHallPlate,civicNumber}=await import('./city/architecture/civic-plan.js');
   const proto=PerspectiveCamera.prototype,update=proto.updateMatrixWorld;
   let eye;
   proto.updateMatrixWorld=function(...args){
@@ -18,7 +18,7 @@ WATCH = """async()=>{
   const panel=fire.lookout;
   const plates={
     lookout:[fire,panel.x,panel.y,panel.z+.068,panel.width,panel.height],
-    police:arch(civicNameplate),hall:arch(civicHallPlate),
+    police:arch(civicNameplate),hall:arch(civicHallPlate),number:arch(civicNumber),
     // Full lightbox from mall-world with the folded edges of rampSign.
     shirt:[mall,mall.entrances['clothing-shop'][0],2.792,38.638+.052,2.234+.06,.381]
   };
@@ -46,9 +46,9 @@ WATCH = """async()=>{
 }"""
 
 
-def measure(v, tag, sign):
+def measure(v, tag, sign, group="plates"):
     d = v.page.evaluate("which=>readDiagram(which)", sign)
-    v.data.setdefault('plates', {})[tag] = d
+    v.data.setdefault(group, {})[tag] = d
     assert min(d['buttonGap'], d['insetGap'], d['frameGap']) > 0, (tag, d)
     assert all(-1 < corner[2] < 1 for corner in d['corners'])
     return d

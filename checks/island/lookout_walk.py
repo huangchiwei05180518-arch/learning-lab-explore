@@ -131,10 +131,12 @@ def check(v):
     gaps = v.data["archGaps"] = p.evaluate("['police','hall'].map(k=>readDiagram(k).insetGap)")
     print("arch and hall clearance", gaps, flush=True)
     assert min(gaps) >= 0
+    measure(v, "arch", "number", "numbers")
     if v.touch:
         with embedded(v):
             v.shot("embedded-arch")
             measure(v, "embedded-arch", "police")
+            measure(v, "embedded-arch", "number", "numbers")
     sidestep(True)
     assert 39.8 < pose(p)["z"] < 41.2
     check_stop("far", True)

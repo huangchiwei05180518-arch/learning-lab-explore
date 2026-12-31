@@ -22,7 +22,7 @@ import {stationIndoorAt,stationZoneAt,stationFlightArea} from './island-station.
 import {hospitalPlan} from './architecture/civic-landmarks/hospital-plan.js';
 import {hospitalAreaAt,hospitalInteriorAt,clinicDesk,bed} from './hospital-lobby.js?v=city-hospital-lobby-1';
 import {campIndoorAt,campRoof,campRooms,campEntry,campOrigin} from './camp-exhibition.js?v=city-camp-indoors-1';
-import {civicViews,civicNameplate} from './architecture/civic-plan.js';
+import {civicViews,civicLintel} from './architecture/civic-plan.js';
 import {civicRoomAt,civicInteriorLabel} from './civic-rooms.js?v=island-streets-1';
 import {waferStationAt,waferStationById} from './architecture/wafer-plan.js';
 import {museumShadowEntry,museumShadowStage} from './museum-shadow.js?v=city-museum-shadow-1';
@@ -164,7 +164,7 @@ function frameLookout(camera,place,height){
 // fades out as the visitor looks away or passes under the arch.
 function frameArch(camera,place,height){
   const {x,z,yaw,pitch}=civic.locate(place);
-  const [dx,y,v,w,h]=civicNameplate;
+  const [dx,y,v,w,h]=civicLintel;
   const distance=(z-civic.origin[1]-v)*civic.scale;
   const offset=(x-civic.hall[0]-dx)*civic.scale;
   const {smoothstep,clamp}=T.MathUtils;
@@ -172,7 +172,8 @@ function frameArch(camera,place,height){
     (1-smoothstep(Math.abs(offset),.37,1.31))*smoothstep(Math.cos(yaw),.78,.99)*
     (1-smoothstep(Math.abs(pitch+.07),.15,.69));
   if(!weight)return 0;
-  const across=(w*.5*civic.scale+Math.abs(offset))/(distance*camera.aspect*.9);
+  // Allow for the lower corners projecting wider while looking down.
+  const across=(w*.5*civic.scale+Math.abs(offset))/(distance*camera.aspect*.84);
   const wide=Math.min(118,2*Math.atan(across)*180/Math.PI);
   camera.fov+=weight*Math.max(0,wide-camera.fov);
   const top=Math.atan2(y+h/2-camera.position.y,distance);
@@ -790,9 +791,9 @@ export async function startWalk(canvas, onChange, onLost, {stage,cards=new Map()
     },{passive:false});
     if(activate)button.addEventListener('click',activate);
   }
-  // Keep the island's existing map and plaza handlers. A quick tap just
-  // after looking out of a window needs the same touch handling as F / E.
-  for(const id of ['city-map-toggle','plaza','return-to-entry'])bindAction(viewer.querySelector('#'+id));
+  // Panning can suppress a subsequent native click, including the one
+  // to exit fullscreen. Use the same single-touch guard as F / E.
+  for(const id of ['city-map-toggle','plaza','return-to-entry','scene-fullscreen'])bindAction(viewer.querySelector('#'+id));
   // The near control is shared with press-and-hold basketball. Only
   // translate a touch that started and ended facing the same plaza door.
   bindAction(viewer.querySelector('#near-action'),null,()=>!place.room&&!!facingDoor(place));

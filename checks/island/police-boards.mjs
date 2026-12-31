@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {Vector3, Matrix4} from '../../vendor/three.module.js';
 import {civic} from '../../city/architecture/sites.js';
+import {civicLintel,civicNameplate,civicNumber,civicHallPlate} from '../../city/architecture/civic-plan.js';
 import {build} from '../../city/architecture/civic.js';
 
 const parts=[],points=new Set();
@@ -23,6 +24,17 @@ function sign(title,x,y,z,w,h,side=false){
   }
   return {title,corners};
 }
+// Do not let the camera and nearby map reserve a different sign than the
+// mesh. Each rectangle is mounted in the same local frame as the arch.
+for (const [title,[dx,y,dz,w,h]] of [
+  ['110',civicNumber],['警察局',civicNameplate],['市民資訊廳',civicHallPlate]
+]) {
+  sign(title,civic.hall[0]+dx,y,civic.origin[1]+dz,w,h);
+}
+const edge=([x,,,width],side)=>x+side*width/2;
+assert.ok(edge(civicNumber,1)<edge(civicNameplate,-1));
+assert.ok(Math.abs(edge(civicNumber,-1)-edge(civicLintel,-1))<1e-6);
+assert.ok(Math.abs(edge(civicNameplate,1)-edge(civicLintel,1))<1e-6);
 const diagram=sign('社區服務路線',-36.689,2.264,28.667,2.636,1.438);
 const crossing=[
   sign('路口模型',-36.263,2.333,31.92,1.752,.384),

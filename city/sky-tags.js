@@ -3,7 +3,7 @@ import {projectPin} from './path-hud.js';
 import {landmarks,buildingById,emblem} from './landmarks.js';
 import {gateFaces} from './architecture/metro-plan.js';
 import {teachingSigns} from './architecture/teaching-wing.js';
-import {civicNameplate,civicHallPlate} from './architecture/civic-plan.js';
+import {civicLintel,civicHallPlate} from './architecture/civic-plan.js';
 import {busLine,civic,frontage,street,mall,marketSite,gridHall,skyDeck,spaceCentre,waferLab} from './architecture/sites.js';
 import {canopies,dutyDesk,stops} from './architecture/shuttle-plan.js';
 
@@ -107,7 +107,7 @@ const collision=([l,t,r,b],zones)=>zones.some(([a,c,d,e])=>l<d&&r>a&&b>c&&t<e);
 // would cover a sign. Keep the metro's own gate registry unchanged.
 const entranceFaces=new Map(gateFaces);
 // Leave both the arch and the smaller hall sign behind it legible.
-const policeFace=[civicNameplate,civicHallPlate].flatMap(([dx,y,dz,width,height])=>
+const policeFace=[civicLintel,civicHallPlate].flatMap(([dx,y,dz,width,height])=>
   [-1,1].flatMap(side=>{
     const [u,v]=civic.world(civic.hall[0]+dx+side*width/2,civic.origin[1]+dz);
     return [[u,y-height/2,v],[u,y+height/2,v]];

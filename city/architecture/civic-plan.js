@@ -1,8 +1,13 @@
 // Geometry shared by walking, the street model and the future driving rig.
 import {civic} from './sites.js';
 
-// Local centre and size of the police lettering, shared with the street inset.
-export const civicNameplate=[.112,2.969,3.659,2.53,.597];
+// Keep the number and name together over the doorway. The walk camera
+// and the inset reserve the entire row, including the yellow plaque.
+const rowWidth=2.62,numberWidth=.8,nameWidth=rowWidth-numberWidth-.072;
+const rowY=2.969,rowZ=3.661,rowHeight=.597;
+export const civicLintel=[0,rowY,rowZ,rowWidth,rowHeight];
+export const civicNumber=[(numberWidth-rowWidth)/2,rowY,rowZ,numberWidth,.451];
+export const civicNameplate=[(rowWidth-nameWidth)/2,rowY,rowZ-.002,nameWidth,rowHeight];
 export const civicHallPlate=[0,2.372,2.919,1.724,.301];
 export const civicVehicle={x:-43.112,z:34.556,yaw:0};
 // Keep only numeric tyre footprints. A hub reference here would retain
