@@ -1,9 +1,11 @@
 import {bed,clinicPoints} from '../../hospital-lobby.js?v=city-hospital-lobby-1';
+import {terminalBatches,terminalSheet} from '../terminal-batches.js';
 import {studio} from '../studio.js';
 import {reception,waiting} from '../clinic-hall.js';
 import {anatomy,examRoom,teachingRoom} from '../clinic-equipment.js';
 import {floor} from '../finishes.js';
 import {hospitalPlan as plan} from './hospital-plan.js';
+import {clinicalInterior} from './care-equipment.js';
 import {units} from './hospital-units.js';
 export {fixtureAt} from '../clinic.js';
 
@@ -73,7 +75,7 @@ function bedside({box,soft,tube,ring,group}){
 function roomFinish(s){
   const [l,r,n]=plan.hall.bounds;
   floor(s,'clinic-floor',[l,r,n,.763],.108,'#edf2e7','#c5d1cf',
-    clinicPoints.map(pt=>[...pt.position,1.68,1.07]),.84);
+    clinicPoints.map(pt=>[...pt.position,1.68,1.07]),.84,27);
   const {box,tube,soft,sign}=s;
   sign('出口  ↑',0,2.758,plan.inner-.114,1.411,.348,Math.PI,'#125d5a');
   for(const d of [-1,1]){
@@ -166,51 +168,61 @@ function corridor({box,tube,group},room){
 // Optional rooms use the same local device as their view and collision.
 // Ward rails and the surgical light stay within its footprint.
 function extension(s,{room,device}){
-  const {group,box,soft,tube}=s,[a,b,c,d]=room.bounds;
+  const {group,box}=s,[a,b,c,d]=room.bounds;
   const ward=room.kind==='ward';
   corridor(s,room);
   floor(s,room.id,room.bounds,.108,ward?'#f4eee0':'#c5e3de','#afc9c4',[],.52);
   box(room.accent,room.door.x,.105,room.door.z,.26,.013,room.door.half*2);
-  group(...device.mount(),()=>{
-    for(const x of [-.736,.736]){
-      for(const z of [-.315,.315]){
-        tube(ink,[x,.133,z-.037],[x,.133,z+.034],.112,.112,10);
-        box(steel,x,.293,z,.069,.254,.069);
-      }
-      box(steel,x,.451,0,.163,.114,.797);
-    }
-    soft(steel,0,.564,0,2.06,.152,.861,.056);
-    soft(ward?porcelain:sea,0,.701,0,2.021,.161,.821,.062);
-    if(ward){
-      soft(ice,-.755,.864,0,.458,.183,.68,.092,0,0,-.227);
-      soft(azure,.314,.808,0,1.278,.109,.864,.054);
-      for(const x of [-1.031,1.031])soft(porcelain,x,.816,0,.053,.655,.869,.023);
-      for(const z of [-.417,.417]){
-        box(steel,.318,.959,z,1.097,.047,.035);
-        for(const x of [-.174,.814])box(steel,x,.78,z,.039,.354,.039);
-      }
-      box(marine,-.331,1.684,-.414,1.37,.17,.041);
-      for(const x of [-.612,-.479,-.346])box(amber,x,1.684,-.378,.082,.082,.024);
-      // Bedhead service rail, call pendant and wall-mounted task light.
-      soft(ice,.093,1.576,-.368,.169,.238,.058,.023);
-      tube(amber,[.093,1.607,-.344],[.093,1.607,-.314],.049,.046,10);
-      tube(steel,[.093,1.462,-.366],[.024,1.216,-.326],.011,.011,5);
-      box(porcelain,-.275,1.989,-.388,1.395,.096,.161);
-      box(0xffe5ab,-.275,1.931,-.374,1.271,.034,.125);
-    }else theatre(s);
-  });
+  group(...device.mount(),()=>careBed(s,ward));
   box(ice,(a+b)/2,3.8,(c+d)/2,.873,.092,d-c-.558);
 }
 
+function careBed(s,ward){
+  const {box,tube,soft}=s;
+  for(const x of [-.736,.736]){
+    for(const z of [-.315,.315]){
+      tube(ink,[x,.133,z-.037],[x,.133,z+.034],.112,.112,10);
+      box(steel,x,.293,z,.069,.254,.069);
+    }
+    box(steel,x,.451,0,.163,.114,.797);
+  }
+  soft(steel,0,.564,0,2.06,.152,.861,.056);
+  soft(ward?porcelain:sea,0,.701,0,2.021,.161,.821,.062);
+  if(ward){
+    soft(ice,-.755,.864,0,.458,.183,.68,.092,0,0,-.227);
+    soft(azure,.314,.808,0,1.278,.109,.864,.054);
+    for(const x of [-1.031,1.031])soft(porcelain,x,.816,0,.053,.655,.869,.023);
+    for(const z of [-.417,.417]){
+      box(steel,.318,.959,z,1.097,.047,.035);
+      for(const x of [-.174,.814])box(steel,x,.78,z,.039,.354,.039);
+    }
+    box(marine,-.331,1.684,-.414,1.37,.17,.041);
+    for(const x of [-.612,-.479,-.346])box(amber,x,1.684,-.378,.082,.082,.024);
+    // Bedhead service rail, call pendant and wall-mounted task light.
+    soft(ice,.093,1.576,-.368,.169,.238,.058,.023);
+    tube(amber,[.093,1.607,-.344],[.093,1.607,-.314],.049,.046,10);
+    tube(steel,[.093,1.462,-.366],[.024,1.216,-.326],.011,.011,5);
+    box(porcelain,-.275,1.989,-.388,1.395,.096,.161);
+    box(0xffe5ab,-.275,1.931,-.374,1.271,.034,.125);
+  }else theatre(s);
+}
+
 export function* build(list){
+  yield* terminalBatches(list,fitOut(list));
+}
+
+function* fitOut(list){
   for(const draw of [roomFinish,reception,waiting,anatomy,examRoom,teachingRoom]){
-    const s=studio(list);
-    draw(s);s.finish();
+    // Keep space for the full anatomy model, even if opened on the
+    // far side of the lobby. Fine film and tracing artwork stays 1:1.
+    const s=studio(list,0,0,0,54);
+    draw(s);s.finish(terminalSheet);
     yield;
   }
+  if(plan.services)yield* clinicalInterior(list,plan.services,careBed);
   for(const unit of units){
     const s=studio(list);
-    extension(s,unit);s.finish();
+    extension(s,unit);s.finish(terminalSheet);
     yield;
   }
 }

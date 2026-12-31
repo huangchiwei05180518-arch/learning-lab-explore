@@ -529,6 +529,8 @@ trainSlip.hidden=true;
 trainSlip.setAttribute('aria-haspopup','dialog');
 campusWay.append(trainSlip);
 trainSlip.onclick=()=>openTimetable(trainSlip);
+const clinicCase=$('clinic-case');
+clinicCase.onclick=()=>expansion.openAtFixture('studyCare',clinicCase);
 let failedNotes=0;
 function openTimetable(trigger){
   const ticket=state.trainTicket;
@@ -861,7 +863,8 @@ function showState(next){
     (next.sports==='入口外'&&!wayNote?'從正門進去，到服務臺取號。':''));
   viewer.classList.toggle('entry-prompt',!!entryPrompt);
   const crossing=next.fireCrossing&&!guided&&!cameraMode&&!expansion.active;
-  const cue=path?path.label:entryPrompt||(next.door?'你在'+rooms[next.door].name+'門外，身後是中央廣場。':'')||wayNote||entrance||(guided?(next.roomUnavailable?'可以先按「觀察」閱讀，或重試載入室內。':
+  clinicCase.hidden=!engine||!next.clinicalEntry||!!cameraMode||expansion.active||!!path;
+  const cue=path?path.label:!clinicCase.hidden?'衛教走正門，急診在左側。':entryPrompt||(next.door?'你在'+rooms[next.door].name+'門外，身後是中央廣場。':'')||wayNote||entrance||(guided?(next.roomUnavailable?'可以先按「觀察」閱讀，或重試載入室內。':
     waiting?'正在準備導覽，載入後可以跟著走。':next.guiding?'沿著走道前進，隨時可以停下來。':
     twoThumbs?'左手推搖桿，右側滑動轉向。按「下一步」跟著走。':
     touchGuide?'按「下一步」跟著走，也能用箭頭自由探索。':'按 F 跟著走，也能用方向鍵自由探索。'):

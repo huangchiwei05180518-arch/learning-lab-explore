@@ -23,6 +23,7 @@ import {hospitalPlan} from './architecture/civic-landmarks/hospital-plan.js';
 import {hospitalAreaAt,hospitalInteriorAt,clinicDesk,bed} from './hospital-lobby.js?v=city-hospital-lobby-1';
 import {createCampShift} from './camp-shift.js';
 import {inGarden} from './architecture/rain-plan.js';
+import {createCareVisit} from './care-visit.js';
 import {createRainVisit} from './rain-visit.js';
 import {campAirspace,campAir,atPost,campIndoorAt,campRoof,campRooms,campEntry,campOrigin} from './camp-exhibition.js?v=city-camp-indoors-1';
 import {civicViews,civicLintel} from './architecture/civic-plan.js';
@@ -369,6 +370,17 @@ const signViews=[
   const [x,z,yaw]=site.pose(frame.views[index]);
   return {x,z,yaw,w,h,r:site.scale};
 });
+// Keep the whole workstation (including the ticket printer) between
+// the thumb controls, even on a tall phone. No change in standing point.
+if(hospitalPlan.services){
+  const {rooms,door}=hospitalPlan.services;
+  for(const r of rooms){
+    const [x,z,yaw]=clinic.pose(r.view);
+    signViews.push({x,z,yaw,w:r.id==='theatre'?.855:.8,h:r.id==='theatre'?.991:.797,r:.6*clinic.scale,edge:.54});
+  }
+  const [x,z,yaw]=clinic.pose([door.axis,clinic.entrances.hospital[1]-.733,0]);
+  signViews.push({x,z,yaw,w:.989,h:1.179,r:.74*clinic.scale,edge:.56});
+}
 // On the way back from the garden the exit plates sit just above
 // the eye. Keep the floor stripe in view too. Anchor each frame to
 // its own sliding door so the guide and the saved pose stay intact.
@@ -641,8 +653,8 @@ export async function startWalk(canvas, onChange, onLost, {stage,cards=new Map()
       if(districtAt(p.x,p.z,p.elevation)?.id===place)return ['studyField',button];
     }
   }
-  const duty=createCampShift(),rain=createRainVisit();
-  const equipment=createEquipment(place,useButton,refresh,(p,v,s)=>duty.fixture(p)||rain.fixture(p)||blocks.fixtureAt(p,v,s)||exhibitAt(p));
+  const duty=createCampShift(),rain=createRainVisit(),care=createCareVisit();
+  const equipment=createEquipment(place,useButton,refresh,(p,v,s)=>duty.fixture(p)||rain.fixture(p)||care.fixture(p)||blocks.fixtureAt(p,v,s)||exhibitAt(p));
   const common=sceneBytes([campus,car,van,trails,street,ground],!context);
   let studyBudget=null,photoBytes=0,overlayBytes=0;
   // An observation can run on top of an open telescope. Never overwrite
@@ -796,6 +808,7 @@ export async function startWalk(canvas, onChange, onLost, {stage,cards=new Map()
       refresh();
     }else{
       equipment.use();
+      if(key==='checkIn')care.counter(equipment.active(key));
       if(key==='waferGown')equipment.clearMotion('waferAir','waferBox');
       if(key.startsWith('isle')){
         const active=equipment.active(key);
@@ -852,7 +865,7 @@ export async function startWalk(canvas, onChange, onLost, {stage,cards=new Map()
   bindAction(viewer.querySelector('#near-action'),null,()=>!place.room&&!!facingDoor(place));
   bindAction(useButton,operate);
   const guide=viewer.querySelector('#building-visit');
-  const visit=createVisit(place,guide,indoorAdvance,p=>duty.route(p)||rain.route(p)||blocks.walkAt(p));
+  const visit=createVisit(place,guide,indoorAdvance,p=>duty.route(p)||rain.route(p)||care.route(p)||blocks.walkAt(p));
   function followRain(){
     if(paused||disposed||inTransit()||!rain.route(place))return;
     canvas.focus({preventScroll:true});stop();notify();
@@ -1100,6 +1113,7 @@ export async function startWalk(canvas, onChange, onLost, {stage,cards=new Map()
       changing:visit.connection,sideTrip:sideTrip?sideTrip.stops[0][0]:'',backPath:backPath?backPath.stops[0][0]:'',connection:connection?connection.stops[0][0]:'',door:onFoot&&!inTransit()?facingDoor(place):'',sportsCharging:shotStart!==null,sportsInAir:!!sportsFlight,sports:onFoot?sportsZone(place.x,place.z,place.elevation):'',sportsAction:onFoot&&!visit.moving&&!status?sportsAction(place.x,place.z,place.elevation):'',rail,shuttle:ride,museumShadow,waferArea:district?.id==='wafer-hall'&&onFoot?waferAreaAt(place.x,place.z):'',waferStation:district?.id==='wafer-hall'&&!place.flying?waferStationAt(place.x,place.z):'',stationIndoor:onFoot&&stationIndoorAt(place.x,place.z),hospital:onFoot&&hospitalInteriorAt(place.x,place.z),campIndoor:onFoot?(atPost(place.x,place.z)||campIndoorAt(place.x,place.z)):'',fireLookout:place.mode==='walk'&&!place.flying&&!rail?.aboard&&!ride?.aboard?fireLookoutAt(place.x,place.z):'',readingNook:place.mode==='walk'&&!place.flying&&!rail?.aboard&&!ride?.aboard?readingAt(place.x,place.z):'',parallax:place.mode==='walk'&&!place.flying&&!rail?.aboard&&!ride?.aboard?plazaParallaxAt(place.x,place.z):'',court:place.mode==='walk'&&!place.flying&&!rail?.aboard&&!ride?.aboard?courtAt(place.x,place.z):'',market:place.mode==='walk'&&!place.flying&&!rail?.aboard&&!ride?.aboard?marketAt(place.x,place.z,place.elevation):'',publicRest:place.mode==='walk'&&!place.flying&&!rail?.aboard&&!ride?.aboard?forecourtRestAt(place.x,place.z):'',centerWay:place.mode==='walk'&&!place.flying&&!rail?.aboard&&!ride?.aboard?centerWayAt(place.x,place.z):'',campusWay:place.mode==='walk'&&!place.flying&&!rail?.aboard&&!ride?.aboard?campusWayAt(place.x,place.z):'',shoreRoute:place.mode==='walk'&&!place.flying?shoreRouteStage(place.x,place.z):'',power:place.mode==='walk'&&!place.flying?powerStage(place.x,place.z):'',wafer:place.mode==='walk'&&!place.flying?waferStage(place.x,place.z):'',pier:place.mode==='walk'&&!place.flying?pierStage(place.x,place.z):'',aviation:district?.id==='aviation-terminal'&&!place.flying?(landsideIndoor(place.x,place.z)?'landside':aviationCheckpoint(place.x,place.z)):'',hall:place.mode==='overview'?'plaza':hall,near:near?hall:null,mode:place.mode,district:localRide?(localRide.at==='island-sports'?'island-sports':'island-station'):rail?.aboard?(rail.phase==='arrived'?rail.to:rail.at):district?.id,
       subway:onFoot?metroLevel(place.x,place.z,place.elevation):'',
       busStop:onFoot&&!inTransit()?busLine.zones.findIndex(r=>busLine.within(place.x,place.z,r)):-1,
+      clinicalEntry:district?.id==='hospital'&&onFoot&&!status&&!visit.moving&&!inTransit()&&care.entry?.(place),
       travelling:visit.travelling,
       fireCrossing:onFoot&&!inTransit()&&fireCrossing(place),
       arriving:status==='loading'||visit.moving,
@@ -1162,6 +1176,8 @@ export async function startWalk(canvas, onChange, onLost, {stage,cards=new Map()
         (!equipment.active('waferAir')||equipment.pending('waferAir')))guide.hidden=true;
     if(guide&&!visit.moving&&!useButton?.hidden&&
        (['studyCampDuty','startCamp','studyRain'].includes(useButton?.dataset.equipment)||
+        care.working&&(useButton.dataset.equipment==='studyCare'||
+          useButton.dataset.equipment==='checkIn'&&!equipment.active('checkIn'))||
         useButton?.dataset.equipment==='startRain'&&powerStage(place.x,place.z)==='roofGarden'))guide.hidden=true;
     const next=state(status);
     // Use the same place as the visit and Return buttons. Market stalls
@@ -2179,6 +2195,17 @@ export async function startWalk(canvas, onChange, onLost, {stage,cards=new Map()
     waferChecked(signed){equipment.setSwitch('waferCall',signed);notify();refresh();},
     startCamp,
     nextDuty:follow,
+    careDesk(){
+      if(disposed)return;
+      return care.desk(place,equipment,()=>{
+        if(disposed||paused||inTransit()||!care.route(place))return;
+        canvas.focus({preventScroll:true});stop();notify();
+        if(!care.fixture(place))visit.start();
+        notify();refresh();
+      },()=>{
+        if(!disposed&&paused&&blocks.showing('clinic'))draw();
+      });
+    },
     rainDesk(){
       if(disposed||rain.fixture(place)?.[0]!=='studyRain')return;
       rain.begin();

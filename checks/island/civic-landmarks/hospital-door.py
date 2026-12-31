@@ -50,7 +50,8 @@ def test(b,url,w):
     press(p,'#scene-fullscreen')
     p.locator('#scene-fullscreen[aria-pressed=true]').wait_for()
     stalled=[]
-    p.route('**/hospital-inside.js',lambda request:stalled.append(request))
+    p.route(lambda url:'/hospital-inside.js' in url and 'retry=' not in url,
+            lambda request:stalled.append(request))
     p.on('request',lambda req:print('room',req.url,flush=True) if 'hospital-inside.js' in req.url else None)
     enter(p,'hospital','clinic')
     p.wait_for_function("!document.querySelector('#viewer[data-glide]')")

@@ -154,7 +154,10 @@ function planShapes(){
     }else if(s.extension||s.id==='clinic'){
       for(const r of s.zones||[s.footprint]){
         const a=s.extension?.garden;
-        if(r===s.extension?.terrace)area(r,'展廊前庭');
+        if(s.services&&r===s.services.street){
+          draw(r,'醫院西翼');
+          for(const room of s.services.rooms)area(room.bounds,room.name);
+        }else if(r===s.extension?.terrace)area(r,'展廊前庭');
         else if(a&&r===a.yard){
           area(r,'試雨步道');
           draw(a.tray,'植栽屋頂','plot');
@@ -239,7 +242,15 @@ export async function openings(d){
       const start=sill-inward*reach;
       lanes.push({id,poly:project(site,[left,right,Math.min(start,sill),Math.max(start,sill)])});
     }
-    if(site.door&&Number.isFinite(site.front))opening(id,site,...site.door,site.front);
+    if(site.services){
+      const {axis,gap,outer}=site.services.door;
+      opening(id,site,...site.door,outer,'衛教大廳正門');
+      opening(id,site,axis-gap,axis+gap,outer,'急診入口');
+      if(site.gallery){
+        const {gap,rear}=site.gallery;
+        opening(id,site,-gap,gap,-rear,'花園後門');
+      }
+    }else if(site.door&&Number.isFinite(site.front))opening(id,site,...site.door,site.front);
     if(site.extension?.sideDoor){
       const {x,z,lo,hi}=site.extension.sideDoor;
       portals.push({id,point:site.world(x,z),edge:[site.world(x,lo),site.world(x,hi)],label:site.extension.flags+'側門'});

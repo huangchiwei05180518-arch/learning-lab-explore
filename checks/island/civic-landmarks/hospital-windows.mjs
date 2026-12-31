@@ -19,6 +19,13 @@ export function hospitalWindows({site,course,near,model,hits,canWalk}){
   assert.ok(hits([.633,7,-2.095],[.633,4.056,-2.095]),'hospital roof');
   if(!near)return;
   let rays=0;
+  // The old west camera (-9.17, -1.22) now sits inside the pharmacy.
+  // Aim at all three western exposures and retain the original distance
+  // behind the compact unit when the old bays are selected.
+  const care=plan.services,west=care?[
+    [care.street[0]-.61,-1.22],[care.street[0]-.61,-5.87],
+    [care.door.axis,4.4],[care.door.axis,outer+.35],[-7.11,4],[-10,care.street[2]-.65]
+  ]:[[-9.17,-1.22]];
   for(const z of [outer+1.36,outer+.3,outer,mid+.22,mid,mid-.22,inner,inner-.23,-.64]){
     for(const ready of [false,true]){
       const [x,v]=site.world(0,z);
@@ -26,12 +33,34 @@ export function hospitalWindows({site,course,near,model,hits,canWalk}){
       model.updateMatrixWorld(true);
       const blocked=axis=>hits([0,1.633,axis+.152],[0,1.633,axis-.152])>0;
       assert.ok(blocked(outer)||blocked(inner),'no sightline through both doors');
+      if(care){
+        const {axis}=care.door;
+        const cut=sill=>hits([axis,1.66,sill+.16],[axis,1.66,sill-.16])>0;
+        assert.ok(cut(outer)&&cut(inner),'the other entrance stays closed');
+        const [wx,wz]=site.world(axis,z);
+        course.interior.positionDoors(model,site,{x:wx,z:wz},ready);
+        model.updateMatrixWorld(true);
+        assert.ok(cut(outer)||cut(inner),'triage never visible from the street');
+        if(!ready)assert.ok(cut(inner),'hold at triage threshold');
+        if(z===outer)assert.ok(!cut(outer),'walk into triage vestibule');
+        if(ready&&z===inner)assert.ok(!cut(inner),'walk through triage doors');
+        assert.ok(blocked(outer)&&blocked(inner),'main entrance stays closed');
+        for(const r of care.rooms){
+          for(const eye of west){
+            const [u,,w]=r.mount;
+            assert.ok(hits([eye[0],1.64,eye[1]],[u,1.22,w]),'privacy from '+eye+' to '+r.id);
+            rays++;
+          }
+        }
+        course.interior.positionDoors(model,site,{x,z:v},ready);
+        model.updateMatrixWorld(true);
+      }
       if(!ready)assert.ok(blocked(inner),'waiting in vestibule');
       if(z===inner&&ready)assert.ok(!blocked(inner),'inner door opens');
       if(z===outer)assert.ok(!blocked(outer),'outer door opens');
-      for(const eye of [[0,4.739],[-4.6,3],[3.54,4.73],[0,outer+.33],[6.024,-2.733],[-9.17,-1.22],[0,-8.42]]){
+      for(const eye of [[0,4.739],[-4.6,3],[3.54,4.73],[0,outer+.33],[6.024,-2.733],...west,[0,-8.42]]){
         for(const {position:[u,w]} of clinicPoints){
-          check(hits([eye[0],1.64,eye[1]],[u,1.32,w]),u,w);
+          assert.ok(hits([eye[0],1.64,eye[1]],[u,1.32,w]),'street eye '+eye+' sees '+[u,w]);
           rays++;
         }
       }

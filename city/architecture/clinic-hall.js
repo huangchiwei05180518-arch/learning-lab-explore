@@ -1,5 +1,6 @@
 // A daylit teaching pavilion. The glazed walls and the interior partitions
 // use the same plan as walking, a continuous portico opens onto the lane.
+import {caseTags} from './civic-landmarks/care-plan.js';
 import {clinic as site} from './sites.js';
 import {clinicDesk,clinicSeats,chair,clinicWalls,clinicPoints,porticoPiers} from '../hospital-lobby.js?v=city-hospital-lobby-1';
 import {clinicCanopy,hangingGarden} from './garden-forms.js';
@@ -11,7 +12,7 @@ const half=Math.PI/2,pi=Math.PI;
 const jade=0x14867f,green=0x175852,steel=0x456571,ink=0x1e394a,milk=0xfdf6e6,
   ivory=0xeceede,sky=0x92cdd1,mint=0xadd1c4,oak=0xb68658,honey=0xe1b16e,gold=0xf7b352;
 const teal='#125d5a',navy='#18384f',warm='#ffdb87';
-export const queueNumber='B11';
+export const queueNumber=caseTags.queue;
 const [l,r,n,f]=site.enclosure;
 
 // Keep a clear sight line at eye height. The two faces of the glass share

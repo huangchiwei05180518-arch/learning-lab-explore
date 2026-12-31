@@ -1176,6 +1176,10 @@ export function createCityExpansion({go,showDialog,getEngine,observationEntry,in
       if(location===task.place)return openDuty('field',placeToggle,task.id);
     },
     openAtFixture(key,opener,desk){
+      if(key==='studyCare'&&location==='hospital'){
+        const desk=getEngine()?.careDesk();
+        if(desk)return openDuty('clinic-shift',opener,desk);
+      }
       if(key==='studyRain'&&location==='power-hall'){
         const desk=getEngine()?.rainDesk();
         if(desk)return openDuty('rain-shift',opener,desk);

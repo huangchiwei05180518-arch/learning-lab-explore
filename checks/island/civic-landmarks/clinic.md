@@ -1,5 +1,7 @@
 # 第 1 批修訂 · 教學醫院
 
+後續可參考 [教學醫院西翼、門診領藥與急診交班](clinic-services.md)，以下保留原版配置紀錄。
+
 [五棟基準](README.md) · [站序和場景帳](proof/clinic.json) · [擴建和門檻實測](proof/clinic-growth.json) · [跨區往返](proof/clinic-links.json) · [320 無字](proof/clinic-320.png) · [390 無字](proof/clinic-390.png)
 
 依台灣時間 12 月 27 日的決定，這版取代 [fe494b1 透明大廳紀錄](https://github.com/huangchiwei05180518-arch/learning-lab-explore/blob/fe494b10a64c9c7d33c627a2a32cf127a70db824/checks/island/civic-landmarks/clinic.md)。預設維持 13 站、6 個操作和地圖入口。從 [墨爾本皇家兒童醫院](https://www.blp.com.au/portfolio/rchmelbourne/) 借用院內主街和遮陽翼的設計手法。島上的量體、綠色摺片、白色十字梁、轉送車與點滴推床均以幾何程式原創。街道三層窗帶背後有實牆。新室內以雙色燈軌串起報到、候診、診間與展示。未挪用實例招牌、名稱或模型。

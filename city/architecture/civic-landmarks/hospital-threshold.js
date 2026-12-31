@@ -3,8 +3,10 @@
 import {hospitalPlan as plan} from './hospital-plan.js';
 
 const {entry,mid,inner,outer,gardenDoor}=plan;
+const west=plan.services?.door;
 // Reuse the existing airlock after reflecting its axis through the plan.
 function doorFrame(x,z,t=z){
+  if(west&&Math.abs(x-west.axis)<west.gap+.58)return [(x-west.axis)*entry/west.gap,z,t];
   if(gardenDoor&&z<gardenDoor.inner+1.6){
     const offset=outer+gardenDoor.outer;
     return [x*entry/gardenDoor.gap,offset-z,offset-t];
@@ -47,14 +49,15 @@ export function doorTravel(x,z,gate,ready){
 export function positionDoors(model,site,place,ready){
   const [x,z]=site.local(place.x,place.z);
   for(const mesh of model.children){
-    const {gate,side,rear}=mesh.userData;
+    const {gate,side,rear,urgent}=mesh.userData;
     if(!gate)continue;
-    const [a,b]=rear?[x*entry/gardenDoor.gap,outer+gardenDoor.outer-z]:[x,z];
+    const gap=rear?gardenDoor.gap:urgent?west.gap:entry;
+    const a=(x-(urgent?west.axis:0))*entry/gap,b=rear?outer+gardenDoor.outer-z:z;
     const amount=place.flying?0:doorTravel(a,b,gate,ready);
     // Two opaque tambours retract into the jambs. The sweep stays within
     // the opening, away from the van and the public path along the facade.
     mesh.scale.x=1-.998*amount;
-    mesh.position.x=side*(rear?gardenDoor.gap:entry)*.998*amount;
+    mesh.position.x=side*gap*.998*amount;
     mesh.updateMatrix();
   }
 }

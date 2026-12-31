@@ -5,6 +5,7 @@ import {contains} from './mall-plan.js';
 import {facingControl,inSight} from './fixtures.js';
 import {clinicDesk,torso,bed,imaging,wash,clinicSeats,chair,clinicPoints} from '../hospital-lobby.js?v=city-hospital-lobby-1';
 import {workPoints} from './transport-studio.js';
+import {terminalBatches,terminalSheet} from './terminal-batches.js';
 import {studio} from './studio.js';
 import {queueNumber} from './clinic-hall.js';
 import {roomAsset} from './interior-plan.js';
@@ -18,9 +19,12 @@ export const duty=[
   ['drop-off',.87,.171,3.467],['dispatch-lane',-1.536,.146,1.943]
 ];
 export function* build(list){
+  yield* terminalBatches(list,pavilion(list));
+}
+function* pavilion(list){
   const s=studio(list);
   carePavilion(s);
-  s.finish();
+  s.finish(terminalSheet);
   yield;
   yield* gardenWalk(list,site);
   workPoints(list,'clinic-duty',duty);
@@ -30,7 +34,8 @@ export const frameLimit=(place,guided)=>passageFrame(site,place,guided);
 export const interior={
   name:'教學醫院衛教大廳',positionDoors,
   load:roomAsset('./civic-landmarks/hospital-inside.js'),
-  entries:[...(plan.gardenDoor?[{left:-plan.gardenDoor.gap,right:plan.gardenDoor.gap,
+  entries:[...(plan.services?[{left:plan.services.door.lock[0],right:plan.services.door.lock[1],
+    sill:plan.outer,inward:-1,reach:3.015}]:[]),...(plan.gardenDoor?[{left:-plan.gardenDoor.gap,right:plan.gardenDoor.gap,
     sill:plan.gardenDoor.outer,inward:1,reach:3.947}]:[]),
     // The final street view moves towards the door and ends at the map
     // arrival. Start preloading just past it, on the first step back in.
@@ -39,6 +44,7 @@ export const interior={
   contains(p){
     const {x,z}=site.locate(p);
     return !p.elevation&&(contains(x,z,plan.lock)||!!plan.space(x,z)||
+      (plan.services&&contains(x,z,plan.services.door.lock))||
       (plan.gardenDoor&&Math.abs(x)<plan.gardenDoor.gap&&z>=plan.gardenDoor.outer&&z<plan.hall.bounds[2]));
   }
 };
@@ -61,14 +67,13 @@ export function fixtureAt(place){
   return Math.abs(local.x)<site.door[1]&&local.z>-.992&&inSight(local,torso.position,.81)?study:null;
 }
 export const walks=[clinicRoute(site,{
-  id:'hospital',near:({x,z})=>contains(x,z,site.approach),
+  id:'hospital',near:({x,z})=>contains(x,z,site.approach)||
+    !!site.annexes?.some(r=>contains(x,z,r)),
   observations:new Map([
     ['從街上回望大廳','兩道自動門依序關閉，從街道看不見室內的病床和衛教站。'],
     ...units.map(({room})=>[room.caption,room.note])
   ]),
-  via:[...units.flatMap(({room})=>room.via),[0,1.913],[0,.546],[0,-.901],[-1.636,-.728],[-1.579,-2.281],[-1.607,-3.687],
-    [-3.021,-3.893],[-4.714,-3.723],[-4.721,-1.608],[0,-3.873],[1.588,-3.841],
-    [3.036,-4.038],[1.535,-1.288],[1.532,-.742],[3.457,-.632]],
+  via:[...units.flatMap(({room})=>room.via),...plan.via],
   stops:[
     ['退到街邊看正門',.108,5.482,.022,.149],
     ['沿青綠線進大廳',0,-.515,0,.017],

@@ -65,8 +65,9 @@ function volume({box},zone,near){
   for(let i=-3;i<=3;i++)box(steel,x+i*dx*.12,h+.113,z,.046,.024,dz*.875);
 }
 
-function vestibule(s,near){
+function vestibule(s,near,urgent=false){
   const {box,tube,part}=s;
+  const entry=urgent?plan.services.door.gap:plan.entry;
   const mid=(inner+outer)*.5;
   box(0xe3d9c8,0,.104,mid,entry*2,.092,outer-inner+.224);
   box(steel,0,2.61,mid,entry*2+.164,.19,outer-inner+.146);
@@ -87,7 +88,7 @@ function vestibule(s,near){
           box(inside?marine:apricot,x,1.1,z+d*.056,entry-.119,.032,.02);
         }
       };
-      if(near)part({gate,side,localGeometry:true},leaf);
+      if(near)part({gate,side,urgent,localGeometry:true},leaf);
       else leaf();
     }
     box(teal,0,2.582,z,2*entry+.28,.192,.215);
@@ -100,9 +101,28 @@ function vestibule(s,near){
     }
   }
   // Solid lintel and illuminated ceiling close the view above the doors.
-  const height=hall.cap-.28,canopy=hall.canopy;
+  const height=(urgent?plan.services.precinct.cap:hall.cap)-.28,canopy=hall.canopy;
   box(pearl,0,(height+2.607)/2,hall.front+.1,2*entry,height-2.607,.2);
   box(pearl,0,3.226,inner,2*entry,1.286,.2);
+  if(urgent){
+    const red=0xb53d2b;
+    // A separate red canopy at the second street entrance. It shares
+    // the door controller, but the visitor unlocks only the local pair.
+    box(0xdacfbf,0,.081,1.6,3.38,.132,1.662);
+    box(red,0,2.796,canopy-.737,3.821,.264,1.41);
+    box(ink,0,2.943,canopy-.749,3.95,.068,1.48);
+    box(red,0,3.474,canopy-.288,3.062,.982,.128);
+    for(const [w,h] of [[.767,.23],[.23,.767]])box(porcelain,-.944,3.484,canopy-.204,w,h,.053);
+    if(!near)return;
+    s.sign('急診',.466,3.485,canopy-.213,1.624,.762,0,'#b53d2b','#ffffff');
+    for(const d of [-1,1]){
+      tube(steel,[d*1.724,2.933,canopy-.16],[d*1.724,4.021,hall.front+.193],.047,.04,8);
+      box(0xffefd6,d*.774,2.642,mid,.122,.057,1.814);
+      box(red,d*.608,.158,1.752,.107,.014,3.702);
+      box(red,d*(entry+.066),1.844,outer+.139,.128,1.18,.058);
+    }
+    return;
+  }
   box(porcelain,0,2.756,canopy-.746,10.522,.186,1.445);
   box(marine,0,2.852,canopy-.072,10.628,.089,.132);
   box(jade,0,2.662,canopy-.102,10.578,.064,.106);
@@ -143,7 +163,10 @@ export function hospitalExterior(s,near){
   const {box}=s;
   for(const room of plan.zones)volume(s,room,near);
   for(const panel of plan.panels)elevation(s,panel,near);
-  for(const [a,b,c,d] of plan.partitions){
+  const care=plan.services;
+  for(const rect of plan.partitions){
+    if(!near&&care?.partitions.includes(rect))continue;
+    const [a,b,c,d]=rect;
     const front=c>0,h=front?2.684:3.91;
     box(pearl,(a+b)/2,h/2,(c+d)/2,b-a,h,d-c);
     if(!front){
@@ -155,13 +178,21 @@ export function hospitalExterior(s,near){
     const top=cap-.28;
     box(pearl,(a+b)/2,(top+3.91)/2,(c+d)/2,b-a,top-3.91,d-c);
   }
-  for(const {x,z,half} of plan.openings){
+  for(const {x,z,half} of [...plan.openings,...(near&&care?care.doors:[])]){
     box(pearl,x,3.2365,z,plan.wall,1.347,half*2);
     box(marine,x,2.571,z,.288,.123,half*2+.177);
     for(const d of [-1,1])box(teal,x,1.351,z+d*half,.273,2.427,.074);
   }
   box(0xdacfbf,0,.081,1.579,10.698,.134,1.738);
   vestibule(s,near);
+  if(care){
+    s.group(care.door.axis,0,0,0,()=>vestibule(s,near,true));
+    if(near)for(const {x,z,half,accent} of care.portals){
+      box(pearl,x,3.215,z,half*2,1.39,.16);
+      box(accent,x,2.513,z,half*2+.172,.142,.264);
+      for(const d of [-1,1])box(accent,x+d*half,1.294,z,.056,2.386,.233);
+    }
+  }
   if(plan.gardenDoor){
     const {gap,inner,outer,mid}=plan.gardenDoor;
     const top=hall.cap-.28;

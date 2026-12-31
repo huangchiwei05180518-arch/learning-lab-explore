@@ -2,6 +2,7 @@
 // A bay replaces part of the outer wall with a partition and a walk-through
 // opening. Both render resolutions, the nav mesh and the roof use that cut.
 import {clinicPlan,gardenPaths} from '../health-plan.js';
+import {planServices} from './care-plan.js';
 import {hospitalAreas} from './hospital-areas.js';
 
 export function planHospital([main,...extra]){
@@ -35,7 +36,9 @@ export function planHospital([main,...extra]){
     return {...unit,...spec,bounds:slot.bounds,frame,door,via,
       caption:spec.caption+'（'+(bay==='front'?'前翼':'後翼')+'）'};
   });
+  const services=main.services&&!rooms.length?planServices(hall,wall):null;
   const zones=[hall,...rooms];
+  if(services)zones.push(services.precinct);
   const panel=(zone,bounds,side)=>panels.push({zone,bounds,side});
   const portico=[-1,1].map(d=>[d*(r-.374),main.canopy-.524]);
   const lock=[-entry,entry,Math.min(f,inner),outer+.001];
@@ -78,7 +81,11 @@ export function planHospital([main,...extra]){
     }else panel(room,[a,b,c-wall,c],'north');
     if(room.bay!=='rear'||!bays.front.used)panel(room,[a,b,d,d+wall],'south');
   }
-  if(cursor<f+wall)panel(hall,[l-wall,l,cursor,f+wall],'west');
+  if(services){
+    panels.push(...services.panels);
+    partitions.push(...services.partitions);
+    upperWalls.push(services.upper);
+  }else if(cursor<f+wall)panel(hall,[l-wall,l,cursor,f+wall],'west');
   const west=rooms.length?l-wall-depth:l;
   const envelope=[west,r,n,f];
   const roof=Math.max(...zones.map(z=>z.cap))+.178;
@@ -101,9 +108,21 @@ export function planHospital([main,...extra]){
     });
     site.openings.push([-gap,0,outer-.21,gap,2.395,inner+.12],garden.openings.at(-1));
   }
+  if(services){
+    // Loading, doors, altitude and collision use the actual L shape. Do
+    // not fill the garden or the stadium crossing with an invisible roof.
+    const {street,door:{axis,gap}}=services;
+    site.eaves??=site.footprint;
+    site.zones=[...(site.zones||[site.footprint]),street];
+    site.annexes=[street,services.apron];
+    site.wingRoof=[[...street,roof],...(site.wingRoof||[])];
+    site.openings.push([axis-gap,.15,inner,axis+gap,2.636,outer+.07]);
+    site.services=services;
+  }
   const walls=[...panels.map(p=>p.bounds),...partitions];
   const within=(x,z,[a,b,c,d])=>x>=a&&x<=b&&z>=c&&z<=d;
   const space=(x,z)=>zones.find(room=>within(x,z,room.bounds))||
+    services&&x>=l-wall&&x<=l&&services.doors.some(d=>Math.abs(z-d.z)<d.half)&&services.precinct||
     rooms.find(({door})=>x>=l-wall&&x<=l&&Math.abs(z-door.z)<door.half);
   // The sports ground stops before the enlarged western bounds. Span
   // that clearance strip, even if only the southern ward was fitted.
@@ -111,7 +130,14 @@ export function planHospital([main,...extra]){
     a<0?Math.min(a,site.footprint[0]-2*wall):a,
     b>0?Math.max(b,site.footprint[1]+2*wall):b,c,d
   ]);
-  return {site,paths,gardenDoor,wall,hall,zones,rooms,panels,walls,partitions,upperWalls,portico,openings,space,
+  if(services){
+    const [a,,c,d]=services.street;
+    paths.push(services.paving,[a-.97,a+.26,c,d-.029],[a-.97,l,c-.88,c+.12]);
+  }
+  const via=[...(services?.via||[]),[0,1.913],[0,.546],[0,-.901],[-1.636,-.728],[-1.579,-2.281],[-1.607,-3.687],
+    [-3.021,-3.893],[-4.714,-3.723],[-4.721,-1.608],[0,-3.873],[1.588,-3.841],
+    [3.036,-4.038],[1.535,-1.288],[1.532,-.742],[3.457,-.632]];
+  return {site,paths,via,services,gardenDoor,wall,hall,zones,rooms,panels,walls,partitions,upperWalls,portico,openings,space,
     lock,inner,outer,mid:(inner+outer)/2,entry};
 }
 export const hospitalPlan=planHospital(hospitalAreas);
