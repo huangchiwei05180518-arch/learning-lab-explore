@@ -110,6 +110,11 @@ function envelope(s){
     soft(marine,0,2.935,3.569,4.732,.735,.162,.132);
     sign('警 察 局',...civicNameplate,0,blueInk);
     sign('110',...civicNumber,0,'#f5cd80','#102f53');
+    const [dx,y,z,w,h]=civicHallPlate,top=y+h/2,soffit=2.565;
+    for(const side of [-1,1]){
+      box(brass,dx+side*w*.37,(soffit+top)/2,z-.02,.019,soffit-top,.019);
+    }
+    box(ink,dx,y,z-.02,w,h,.034);
     sign('市民資訊廳',...civicHallPlate,0,blueInk);
   });
   sign('出口  ↓',0,2.38,2.477,1.321,.281,Math.PI,'#245d57');

@@ -8,7 +8,8 @@ const rowY=2.969,rowZ=3.661,rowHeight=.597;
 export const civicLintel=[0,rowY,rowZ,rowWidth,rowHeight];
 export const civicNumber=[(numberWidth-rowWidth)/2,rowY,rowZ,numberWidth,.451];
 export const civicNameplate=[(rowWidth-nameWidth)/2,rowY,rowZ-.002,nameWidth,rowHeight];
-export const civicHallPlate=[0,2.372,2.919,1.724,.301];
+// Below the arch reveal, with 2.1 m clear under the suspended panel.
+export const civicHallPlate=[0,2.238,2.919,1.18,.274];
 export const civicVehicle={x:-43.112,z:34.556,yaw:0};
 // Keep only numeric tyre footprints. A hub reference here would retain
 // the entire vehicle after the player leaves the district.

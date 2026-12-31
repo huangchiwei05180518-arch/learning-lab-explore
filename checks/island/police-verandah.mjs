@@ -4,7 +4,7 @@ import * as T from '../../vendor/three.module.js';
 import {build} from '../../city/architecture/civic.js';
 import {canWalk} from '../../city/places.js';
 import {onApron} from '../../city/architecture/shuttle-plan.js';
-import {serviceCarAt,civicDeparture,verandah,separateRoom,attendantFoot,carHome} from '../../city/architecture/civic-plan.js';
+import {civicHallPlate,serviceCarAt,civicDeparture,verandah,separateRoom,attendantFoot,carHome} from '../../city/architecture/civic-plan.js';
 import {civicCar} from '../../city/architecture/civic-car.js';
 import {civic} from '../../city/architecture/sites.js';
 
@@ -26,6 +26,15 @@ function foot(x,z,pass){
   assert.equal(canWalk(...civic.world(x,z)),pass,'collision '+[x,z]);
 }
 const [origin,front]=civic.origin;
+// An in-frame sign can still sit behind the stone arch. Trace the
+// actual panel edges through the solid model from the original street
+// entrance, both sides of the approach and the return from the lookout.
+const [du,cy,dz,w,h]=civicHallPlate;
+assert.ok(cy-h/2>=2.1 && w/h>=4,'clear doorway and room for the full name');
+for(const [side,z] of [[0,42.886],[-.45,40.39],[.45,40.39],[0,40.003],[-.064,39.872]]){
+  for(const t of [-.5,0,.5])for(const k of [-.5,.5])
+    cast([origin+side,1.76,z],[origin+du+w*t,cy+k*h,front+dz]);
+}
 for(const offset of [-.493,0,.493]){
   const x=origin+offset;
   for(const y of [1.76,2.05])cast([x,y,38.92],[x,y,35.9]);
