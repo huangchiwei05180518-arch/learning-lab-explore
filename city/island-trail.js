@@ -1,6 +1,6 @@
 import {trail,legText} from './path-hud.js';
 import {learned} from './learning-record.js';
-import {stops,actions,routeStops} from './first-route.js?v=island-streets-1';
+import {stops,actions,routeStops,routeChoice} from './first-route.js?v=island-streets-1';
 import {doors,halls,outsideDoor,canWalk} from './places.js?v=island-streets-1';
 import {pathTo} from './architecture/visits.js';
 import {gridHall} from './architecture/sites.js';
@@ -106,6 +106,22 @@ const plazaWalk={via:plazaCorners,clearance:.045};
 const firstPending=()=>routeStops().find(([key])=>!learned(actions[key]));
 const speed=3.9;
 
+// The inset draws the whole path. Speak only for the upcoming bend, from
+// the same next waypoint the walker sees, not an extra set of geofences.
+export function turnNotice({x,z},path,id){
+  if(path.length<2)return '';
+  const [[u,v],[a,b]]=path;
+  if(Math.hypot(u-x,v-z)>speed*1.5)return '';
+  const at=([e,n])=>Math.hypot(e-u,n-v)<.05;
+  if(id==='museum'&&at(plazaCorners[4])&&a>u)return '過美術館往東';
+  if(id!=='power-hall')return '';
+  if(at(plazaCorners[1])&&a<u)return '沿廣場往西';
+  if(at(westWalk[0])&&a<u)return '轉往學校西側';
+  if(at(westWalk[1])&&b>v)return '沿步道往南';
+  if(at(westWalk[2])&&a>u)return '路口往東轉';
+  return '';
+}
+
 // Room poses are in a separate coordinate system. Start at the same
 // outdoor landing as 出館. The modal can use this leg while WebGL is paused.
 const legs=new Map();
@@ -125,6 +141,7 @@ export function mountTrail(viewer,engine,lesson,state,lab){
   const panel=document.createElement('div'),skin=document.createElement('style');
   const heading=document.createElement('strong'),tip=document.createElement('span');
   panel.className='lesson-trail';panel.hidden=true;
+  heading.setAttribute('aria-live','polite');
   tip.setAttribute('role','status');skin.textContent=style;
   panel.append(skin,heading,tip);viewer.append(panel);
   const hud=trail(viewer,panel);
@@ -153,10 +170,10 @@ export function mountTrail(viewer,engine,lesson,state,lab){
   syncFooter();
   let cache;
   function hide(){panel.hidden=true;hud.hide();cache=null;}
-  function card(id,copy,atDesk=false){
+  function card(id,copy,atDesk=false,bend=''){
     const group=routeStops();
     const number=group.findIndex(row=>row[0]===id)+1;
-    const title=number?'下一步 '+number+' / '+group.length:'目前展項';
+    const title=bend?number+'/'+group.length+' · '+bend:number?'下一步 '+number+' / '+group.length:'目前展項';
     if(heading.textContent!==title)heading.textContent=title;
     if(tip.textContent!==copy)tip.textContent=copy;
     panel.hidden=false;panel.dataset.goal=id;
@@ -267,11 +284,12 @@ export function mountTrail(viewer,engine,lesson,state,lab){
     }
     const corner=path.length>1;
     const [u,v]=path[0],name=stops.find(([k])=>k===id)[1];
-    card(id,(s.door===id?'進':'到')+name+(grid?'點燈':id==='physics'?'發射電子':'看《迴帶》'));
-    hud.show(p,path,grid?plaza.concat(hall):plaza,[u,corner?1.25:2.25,v],project,corner?'轉彎處':name,speed,s.door===id);
+    const bend=corner&&!routeChoice()?turnNotice(p,path,id):'';
+    card(id,(s.door===id?'進':'到')+name+(grid?'點燈':id==='physics'?'發射電子':'看《迴帶》'),false,bend);
+    hud.show(p,path,grid?plaza.concat(hall):plaza,[u,corner?1.25:2.25,v],project,bend||(corner?'轉彎處':name),speed,s.door===id);
     // Give the nearby nameplate priority while looking straight at a
     // door. The action card, direction, distance and inset stay visible.
-    if(s.door)hud.conceal();
+    if(s.door||corner&&!bend&&!routeChoice())hud.conceal();
   }
   engine.showRoute(frame);
   const refresh=()=>{syncFooter();engine.showRoute(frame);};

@@ -2,7 +2,7 @@ import {display} from './display.js';
 import {skyEntry} from './sky-frame.js';
 import {decorateMap} from './sky-tags.js';
 import {islandPlatforms} from './station-line.js';
-import {firstRoute,actions,routeStops,routeChoice} from './first-route.js?v=island-streets-1';
+import {firstRoute,actions,routeStops,routeChoice,freeWalk,setFreeWalk,nextInPlaza} from './first-route.js?v=island-streets-1';
 import {complete,learned as measured} from './learning-record.js';
 import {biaApproach,worldSports} from './sports-integration.mjs?v=city-bia-visible-4';
 import {renderBodyComposition} from './body-composition-ui.mjs';
@@ -166,13 +166,45 @@ function optional(load,file){
 }
 const plannerModule=optional(()=>import('./itinerary.js?v=island-overlook-1'),'./itinerary.js');
 const passportModule=optional(()=>import('./passport.js'),'./passport.js');
+const plazaModule=optional(()=>import('./plaza-recall.js?v=1'),'./plaza-recall.js');
+async function openPlazaRecall(button){
+  if(openingTool||document.querySelector('dialog[open]'))return;
+  openingTool=true;
+  button?.setAttribute('aria-busy','true');
+  try{
+    const {showPlazaRecall}=await plazaModule();
+    if((button&&!button.getClientRects().length)||document.querySelector('dialog[open]'))return;
+    // Read over the current view, including the last lamp in full screen.
+    const walk=engine&&!expansion.active?engine:null;
+    showPlazaRecall({
+      pause:()=>walk?.pause(true),
+      resume:()=>walk?.pause(false),
+      visit:id=>{setFreeWalk(false);visitPlace(id,true);}
+    });
+  }catch(error){
+    if(button)button.textContent='重試回想';
+    else $('island-stops')?.scrollIntoView({block:'nearest'});
+    console.warn(error);
+  }finally{
+    openingTool=false;button?.removeAttribute('aria-busy');
+  }
+}
 function passportOptions(){
-  return {engine,expansion,visitPlace,fitWalk,state,startRecall,approachCourt,approachSkate,approachCycle,approachAircraft,afterLanding(fn){
+  return {engine,expansion,visitPlace,fitWalk,state,startRecall,openPlazaRecall,approachCourt,approachSkate,approachCycle,approachAircraft,afterLanding(fn){
     if(state.arriving)whenReady=fn;
     else fn(state);
   }};
 }
 document.addEventListener('click',async event=>{
+  const recall=event.target.closest('[data-plaza-recall]');
+  if(recall)return openPlazaRecall(recall);
+  const guide=event.target.closest('[data-first-guide]');
+  if(guide&&!openingTool){
+    setFreeWalk(!freeWalk());
+    if(guide.closest('#city-map'))expansion.closeMenu(true);
+    showState(state);
+    return;
+  }
   const planner=event.target.closest('[data-itinerary]');
   if(planner&&!openingTool){
     openingTool=true;
@@ -230,6 +262,8 @@ const expansion=createCityExpansion({go:visitPlace,showDialog,getEngine:()=>engi
   onPowerStage(i){
     lesson.stage=i;lesson.power.add(i);
     if(lesson.power.size===5)complete(actions['power-hall']);
+    const recall=document.querySelector('[data-city-power-station] [data-plaza-recall]');
+    if(recall)recall.hidden=focused||i!==4||!!nextInPlaza();
   },
   fromIsland:Boolean(observationEntry)&&cityQuery.get('ecoEntry')==='island',
   onExitSky(){
@@ -826,6 +860,7 @@ function showState(next){
     :inLab&&!next.arriving?(next.near?'操作雙縫，或到左邊換狹縫板。':!$('building-use').hidden?'按「'+$('building-use').textContent+'」。':'按「出館」回到門口。')
     :art?(next.near?'按「試皮影」調整影偶距離。':next.arriving?'':!$('building-use').hidden?'按「'+$('building-use').textContent+'」。':'按「出館」回到門口。')
     :museum&&next.museumShadow==='theatre'?'選「試皮影」移動影偶。'
+    :leaving&&freeWalk()&&nextInPlaza()?(next.inRoom?'按「出館」回到門口。':'在地圖選「續走主線」可接著走。')
     :leaving?remaining?(next.inRoom?'按「出館」，':'')+'跟著小地圖去'+remaining[1]+'。':routeChoice()?.status().next?'從地圖打開行程，前往下一項。':routeChoice()?'自選行程已完成，可以回廣場。':'新手三站已完成，可以回廣場。'
     :next.door?'往前走，或按「進入'+rooms[next.door].name+'」。'
     :museum?(!next.near?'按「出館」回到門口。':next.arriving?'可以先按「近看《迴帶》」。':'按「近看《迴帶》」觀察細節。')
@@ -1757,7 +1792,7 @@ function stage(detail){
       engine?.restore(biaApproach);
       openBodyComposition(engine?canvas:$('location'));
     }else if(wantsLab&&state.hall==='physics')openExhibit('physics');
-    else if(['spaceport','fire-station','police-station','sports','passenger-pier','aviation-terminal','observatory','camp-visitor','physics'].includes(initialPlace)&&cityQuery.has('goal')){
+    else if(['spaceport','fire-station','police-station','sports','passenger-pier','aviation-terminal','observatory','camp-visitor','physics','plaza'].includes(initialPlace)&&cityQuery.has('goal')){
       passportModule().then(({followGoal})=>{
         if(location.search===cityURL.search&&!dialog.open)followGoal(cityQuery.get('goal'),passportOptions());
       }).catch(error=>console.warn('學習護照引導未載入，可沿館內指示自行前往。',error));

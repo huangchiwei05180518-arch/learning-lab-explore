@@ -7,7 +7,7 @@ from browser import sync_playwright,server,settle,pose
 from campus import press
 from field_walk import stamps
 
-def verify(browser,city,out,source,width):
+def verify(browser,city,out,source,width,plaza=False):
     target=out/str(width)
     target.mkdir(parents=True,exist_ok=True)
     p=browser.new_page(viewport=dict(width=width,height={320:568,390:844}.get(width,900)),
@@ -23,6 +23,7 @@ def verify(browser,city,out,source,width):
     try:
         p.goto(urljoin(city,'articles.html'),wait_until='domcontentloaded')
         terms=['物理樓記憶路線','實驗室記憶迷宮','雙縫回想','物理實驗樓記憶路線']
+        if plaza:terms=['廣場的三個記號','回想三站','廣場三站','主線回想']
         for i,name in enumerate(terms):
             field=p.locator('#q')
             field.fill(name)
@@ -42,20 +43,29 @@ def verify(browser,city,out,source,width):
             hit=hits[0]
             dest=urlsplit(hit['href'])
             args=parse_qs(dest.query)
-            assert dest.path.endswith('/knowledge-city.html') and args['place']==['physics-lab']
-            assert args['goal']==['physics-recall'] and 'articles.html?' in args['returnTo'][0]
+            assert dest.path.endswith('/knowledge-city.html') and args['place']==['plaza' if plaza else 'physics-lab']
+            assert args['goal']==['plaza-recall' if plaza else 'physics-recall'] and 'articles.html?' in args['returnTo'][0]
             assert p.evaluate('document.documentElement.scrollWidth<=innerWidth+1')
         press(p,hit['selector'])
         p.wait_for_url('**/knowledge-city.html?**')
         data['dest']=p.url
         data['source']=p.locator('#island-version').get_attribute('href')
         if source:assert data['source'].endswith(source)
-        p.locator('#recall-panel[data-arrived][data-station="labPlate"]').wait_for()
-        snap('first')
-        data['pose']=pose(p)
-        assert data['pose']['room']=='physics'
-        assert 'physics-recall' not in stamps(p)
-        assert p.locator('.rm-choices button').count()==2
+        if plaza:
+            panel=p.locator('#plaza-recall[open][data-step=pending]')
+            panel.wait_for()
+            assert '物理實驗樓' in panel.inner_text() and panel.locator('[data-place]').count()==0
+            assert not stamps(p)
+            snap('first')
+            press(p,'#plaza-recall [data-close]')
+            panel.wait_for(state='detached')
+        else:
+            p.locator('#recall-panel[data-arrived][data-station="labPlate"]').wait_for()
+            snap('first')
+            data['pose']=pose(p)
+            assert data['pose']['room']=='physics'
+            assert 'physics-recall' not in stamps(p)
+            assert p.locator('.rm-choices button').count()==2
         press(p,'[data-experiment-search-return]')
         p.wait_for_url('**/articles.html?**')
         p.locator('#items h3 a').first.wait_for()
@@ -72,6 +82,7 @@ def verify(browser,city,out,source,width):
 if __name__=='__main__':
     ap=argparse.ArgumentParser()
     ap.add_argument('--url')
+    ap.add_argument('--plaza',action='store_true')
     ap.add_argument('--source')
     ap.add_argument('--width',type=int,nargs='+',default=[390])
     ap.add_argument('--out',type=Path,required=True)
@@ -79,4 +90,4 @@ if __name__=='__main__':
     with (nullcontext(args.url) if args.url else server()) as city,sync_playwright() as w:
         with w.chromium.launch(executable_path=shutil.which('chromium'),
             args=['--use-angle=swiftshader','--enable-unsafe-swiftshader','--disable-dev-shm-usage']) as b:
-            for width in args.width:verify(b,city,args.out,args.source,width)
+            for width in args.width:verify(b,city,args.out,args.source,width,args.plaza)

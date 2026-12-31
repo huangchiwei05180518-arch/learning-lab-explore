@@ -1285,6 +1285,7 @@ body:has(.scene.scene-expanded){overflow:hidden}
 #nearby-map[data-compact] svg{width:78px;flex-shrink:0}
 #nearby-map[data-compact] span{flex:1;border:0;background:none;padding:0;white-space:nowrap}
 #nearby-map[data-compact] text{font-size:17px}
+#nearby-map[data-portal]{top:auto;right:auto;bottom:66px;left:8px;width:184px}
 #nearby-map[data-platform]{top:calc(50% - 19px);width:clamp(74px,50% - 100px,90px)}
 #nearby-map[data-short]{top:105px;width:112px}
 #nearby-map[data-short][aria-expanded=false] svg,
@@ -1391,6 +1392,46 @@ body:has(.scene.scene-expanded){overflow:hidden}
 @media(max-width:555px){
   #campus-wayfinding:has(#rail-ticket:not([hidden])){padding:5px 7px;gap:5px}
   #rail-ticket{padding-inline:8px}
+}
+
+/* The compact guide shares the existing first row and the map. Avoid
+   covering a hand control with a second floating button while walking. */
+#island-stops .first-route header{
+  grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;
+  gap:clamp(6px,1.5vw,16px);min-height:44px;line-height:1.32
+}
+#island-stops header strong{flex:none}
+#island-stops header span{margin-left:auto;font-variant-numeric:tabular-nums}
+#island-stops{min-height:121px}
+#island-stops .first-route{grid-template-rows:44px minmax(min-content,1fr)}
+#island-stops [data-first-guide],#city-map [data-first-guide],#city-place-controls [data-plaza-recall]{
+  min-height:44px;flex:none;border-radius:9px;cursor:pointer;padding:6px 11px;
+  background:#e6efe3;color:#144c41;border:1px solid #7d9f8b;
+  font:730 14px/1.35 system-ui;white-space:nowrap
+}
+#island-stops [data-plaza-recall],#city-map [data-plaza-recall],#city-place-controls [data-plaza-recall]{
+  background:#135849;color:white;border-color:#135849
+}
+#city-place-controls [data-plaza-recall]{flex:1 0 auto;border-radius:6px;text-align:center;justify-content:center}
+#city-place-controls [data-plaza-recall]:not([hidden])+[data-city-power-next]{
+  background:transparent;color:#21594d;border-color:#88a795
+}
+#city-map .plaza-links{grid-column:1/-1;display:flex;gap:6px}
+#city-map .plaza-links [data-broadcast]{flex:1 1 auto}
+#island-stops [data-first-guide]:is(:hover,:focus-visible),
+#city-map [data-first-guide]:is(:hover,:focus-visible){background:#123e37;color:white}
+@media(max-width:990px){
+  #island-stops{min-height:104px}
+  #island-stops .first-route{height:100%}
+}
+@media(max-width:540px){
+  #island-stops{min-height:calc(68px + 3.2em)}
+}
+@media(max-width:380px){
+  #island-stops{min-height:109px}
+  #island-stops [data-first-guide],#city-map [data-first-guide],#city-map .plaza-links [data-broadcast]{
+    font-size:13px;padding-inline:7px
+  }
 }
 
 /* A single optional planner in the existing instruction row. */

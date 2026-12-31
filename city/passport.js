@@ -1,7 +1,7 @@
 import {diagrams} from '../diagram-entry.js?v=1';
 import {firstGoals,ground,orbit} from './passport-targets.js';
 import {actions,stops} from './first-route.js?v=island-streets-1';
-import {challenges,twinkleSeal,waferSeal,recallSeal,fieldDesks} from './challenge-labels.js?v=1';
+import {passportSeals as challenges,plazaSeal,twinkleSeal,waferSeal,recallSeal,fieldDesks} from './challenge-labels.js?v=1';
 import {waferStationById} from './architecture/wafer-plan.js';
 import {learned,newestMarks} from './learning-record.js';
 import {recommend} from './review-clock.js';
@@ -20,6 +20,7 @@ const symbols={
   plane:'M22 2Q25 2 25 13V16L41 26V30L25 24V34L31 39V42L22 39L13 42V39L19 34V24L3 30V26L19 16V13Q19 2 22 2Z',
   badge:'M22 2L39 9V22Q39 34 22 42Q5 34 5 22V9ZM22 10L19 17L11 18L17 24L16 32L22 28L29 32L27 24L33 18L25 17Z',
   shoe:'M8 13L17 4L21 12L27 17L24 20L26 22L29 19L33 22L30 25L32 27L35 24Q43 26 41 32H21L11 24ZM3 17L7 15L10 26L21 34H41Q41 38 37 38H20L4 27ZM2 32H11V35H2Z',
+  trail:'M8 4a5 5 0 1 1-.1 0M15 7H30Q43 7 43 16Q43 24 32 24H29V20H32Q39 20 39 16Q39 11 30 11H15ZM22 17a5 5 0 1 1-.1 0M15 24H11Q5 24 5 29Q5 34 12 34H29V38H12Q1 38 1 29Q1 20 11 20H15ZM36 31a5 5 0 1 1-.1 0',
   slits:'M7 4H11V13H7ZM7 18H11V26H7ZM7 31H11V40H7ZM16 4H21V13H16ZM16 18H21V26H16ZM16 31H21V40H16ZM27 16a3 3 0 1 0 .1 0M36 10a3 3 0 1 0 .1 0M33 25a4 4 0 1 0 .1 0',
   loop:'M3 23C4 8 15 8 22 17C33 5 42 13 41 24Q39 42 22 29Q8 41 3 23ZM10 22Q13 29 18 22Q12 15 10 22ZM26 22Q33 29 34 22Q31 15 26 22Z',
   lamp:'M15 30C14 25 8 23 8 16A14 14 0 1 1 36 16C36 23 30 25 29 30ZM15 33H29V37H15ZM18 39H26V42H18Z',
@@ -131,6 +132,7 @@ function challengeDesk({place,id}){
 }
 function revisit(goal,options){
   const {state:s,expansion}=options;
+  if(goal===plazaSeal){followGoal(goal.id,options);return;}
   expansion.closeMenu();
   options.fitWalk?.();
   if(goal===recallSeal&&s.inRoom===goal.place){
@@ -157,6 +159,10 @@ function revisit(goal,options){
 export function followGoal(id,options){
   const task=challenges.find(g=>g.id===id);
   if(task){
+    if(task===plazaSeal){
+      options.afterLanding(()=>options.openPlazaRecall?.());
+      return;
+    }
     if(task===recallSeal){
       options.afterLanding(s=>{
         if(s.inRoom===task.place&&!s.roomUnavailable&&!s.guiding)options.startRecall?.();
@@ -383,7 +389,7 @@ export function openPassport(options,fromTicket=false){
       if(!goal)continue;
       const row=document.createElement('div');
       row.className='pp-receipt';
-      const ink=goal===recallSeal?symbols.slits:goal===waferSeal?symbols.panel:goal.id===twinkleSeal.id?symbols.star:goal.place==='spaceport'?symbols.rocket:goal.place==='fire-station'?symbols.flame:
+      const ink=goal===plazaSeal?symbols.trail:goal===recallSeal?symbols.slits:goal===waferSeal?symbols.panel:goal.id===twinkleSeal.id?symbols.star:goal.place==='spaceport'?symbols.rocket:goal.place==='fire-station'?symbols.flame:
         goal.place==='police-station'||goal.place==='camp-visitor'?symbols.badge:goal.place==='aviation-terminal'?symbols.plane:
         goal.id==='port-hf3'?symbols.window:
         goal.id==='pilot-drone'?symbols.camera:symbols.shoe;
@@ -400,7 +406,7 @@ export function openPassport(options,fromTicket=false){
       details.append(title,source);
       row.append(details);
       if(!away){
-        const go=make(row,goal.place==='spaceport'?'去登艙':'回場地',()=>{
+        const go=make(row,goal===plazaSeal?'再回想':goal.place==='spaceport'?'去登艙':'回場地',()=>{
           dialog.close();
           revisit(goal,options);
         });

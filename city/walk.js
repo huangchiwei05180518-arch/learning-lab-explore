@@ -671,11 +671,13 @@ export async function startWalk(canvas, onChange, onLost, {stage,cards=new Map()
   // producing a compatibility click. Handle that same single contact
   // here, suppress its synthetic mouse click and keep native activation
   // for keyboard, assistive technology and mouse.
-  function bindAction(button,activate){
+  function bindAction(button,activate,accept){
     if(!button)return;
-    let tap;
+    let tap,handled=false;
     const moved=t=>t.identifier!==tap.id||Math.hypot(t.clientX-tap.x,t.clientY-tap.y)>10;
     button.addEventListener('touchstart',e=>{
+      handled=!accept||accept();
+      if(!handled){tap=null;return;}
       const contacts=thumbs?e.targetTouches:e.touches;
       const t=contacts[0];
       tap=contacts.length===1?{id:t.identifier,x:t.clientX,y:t.clientY,label:button.textContent}:null;
@@ -684,8 +686,9 @@ export async function startWalk(canvas, onChange, onLost, {stage,cards=new Map()
       const contacts=thumbs?e.targetTouches:e.touches;
       if(tap&&(contacts.length!==1||moved(contacts[0])))tap=null;
     },{passive:true});
-    button.addEventListener('touchcancel',()=>{tap=null;});
+    button.addEventListener('touchcancel',()=>{tap=null;handled=false;});
     button.addEventListener('touchend',e=>{
+      if(!handled)return;
       const t=e.changedTouches[0];
       const hit=tap&&!(thumbs?e.targetTouches:e.touches).length&&t&&!moved(t)&&tap.label===button.textContent;
       tap=null;
@@ -693,13 +696,16 @@ export async function startWalk(canvas, onChange, onLost, {stage,cards=new Map()
       // if the stop changes while the finger is still down.
       if(!e.cancelable||e.defaultPrevented)return;
       e.preventDefault();
-      if(hit&&button.contains(document.elementFromPoint(t.clientX,t.clientY)))button.click();
+      if(hit&&(!accept||accept())&&button.contains(document.elementFromPoint(t.clientX,t.clientY)))button.click();
     },{passive:false});
     if(activate)button.addEventListener('click',activate);
   }
   // Keep the island's existing map and plaza handlers. A quick tap just
   // after looking out of a window needs the same touch handling as F / E.
   for(const id of ['city-map-toggle','plaza','return-to-entry'])bindAction(viewer.querySelector('#'+id));
+  // The near control is shared with press-and-hold basketball. Only
+  // translate a touch that started and ended facing the same plaza door.
+  bindAction(viewer.querySelector('#near-action'),null,()=>!place.room&&!!facingDoor(place));
   bindAction(useButton,operate);
   const guide=viewer.querySelector('#building-visit');
   const visit=createVisit(place,guide,indoorAdvance,blocks.walkAt);

@@ -8,7 +8,7 @@ import {busLine,civic,frontage,street,gridHall,skyDeck,spaceCentre,waferLab} fro
 import {canopies,dutyDesk,stops} from './architecture/shuttle-plan.js';
 
 import {lookoutSide} from './fire-lookout.js?v=island-streets-1';
-import {doors} from './places.js?v=island-streets-1';
+import {doors,facingDoor} from './places.js?v=island-streets-1';
 const sites=landmarks.filter(d=>d.mount);
 
 // A compass bearing is not a sight line. The launch pad and the hall
@@ -310,9 +310,13 @@ function vicinity(viewer,refresh){
     // Looking across a narrow street, keep the opposite shop sign
     // visible below the inset. Its caption still describes this side.
     const across=w<340&&!counter&&sight!==focus&&focus.owner==='mall';
+    // Pausing the starter guide reveals the normal inset. In front of
+    // either lintel, use the guide's former corner and leave the sign clear.
+    const doorway=narrow&&!short&&!expanded&&(focus.id==='physics'||focus.id==='museum')&&
+      !p.flying&&facingDoor(p)===focus.id;
     const compact=west&&gate[1]>=154&&gate[1]<192||
-      narrow&&!short&&!expanded&&(!!side||across);
-    const bw=compact?148:counter?46:expanded?short?158:270:narrow?108:140;
+      narrow&&!short&&!expanded&&(!!side||across||doorway);
+    const bw=doorway?184:compact?148:counter?46:expanded?short?158:270:narrow?108:140;
     const bh=counter||compact?46:short?expanded?96:44:expanded?192:narrow?92:116;
     // Leave the R2 entrance sign clear before the boarding button appears,
     // then keep the carriage's destination board unobstructed.
@@ -329,10 +333,11 @@ function vicinity(viewer,refresh){
     const top=move?Math.round(Math.max(100,Math.min(gate[3]+3,room))):platform?h*.5-25:100;
     const offset=move?top+'px':'';
     if(map.style.top!==offset)map.style.top=offset;
-    used.push([w-bw-20,top,w,top+bh+23]);
+    if(doorway)used.push([0,h-118,bw+12,h-60]);
+    else used.push([w-bw-20,top,w,top+bh+23]);
     if(platform)used.push([w/2-132,h*.20,w/2+132,h*.44]);
     const angle=Math.round(-p.yaw*180/Math.PI);
-    const key=[edition,expanded,short,counter,compact,focus.id,Math.round(p.x*4),Math.round(p.z*4)].join('/');
+    const key=[edition,expanded,short,counter,compact,doorway,focus.id,Math.round(p.x*4),Math.round(p.z*4)].join('/');
     const width=expanded?252:140,height=expanded?148:78;
     const cx=width/2,cy=height/2;
     if(heading!==angle||key!==signature){
@@ -346,6 +351,7 @@ function vicinity(viewer,refresh){
     map.toggleAttribute('data-short',short&&!counter);
     map.toggleAttribute('data-counter',counter);
     map.toggleAttribute('data-compact',compact);
+    map.toggleAttribute('data-portal',doorway);
     caption(focus);
     if(short&&!expanded&&!counter)return;
     const scale=Math.min(expanded?3.82:2.05,

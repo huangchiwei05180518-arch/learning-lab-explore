@@ -8,7 +8,20 @@ export const stops=[
 // Current-page UI choice only. All progress still comes from learning-record.
 let trip=null;
 export const routeChoice=()=>trip;
-export const routeStops=()=>trip?.front||stops;
+// Put the guide away independently of both this visit's itinerary and
+// the existing three measurements. Never infer a stop from a URL or GPS.
+const preference='knowledge-island:plaza-guide';
+let free=false;
+try{free=localStorage.getItem(preference)==='off';}catch{}
+export const freeWalk=()=>!trip&&free;
+export const routeStops=()=>trip?.front||(free?[]:stops);
+export const nextInPlaza=()=>stops.find(([id])=>!learned(actions[id]));
+export function setFreeWalk(value){
+  if(trip||free===value)return;
+  free=value;
+  try{localStorage.setItem(preference,free?'off':'on');}catch{}
+  window.dispatchEvent(new Event('island-itinerary'));
+}
 export function setTrip(plan){
   trip=plan;
   window.dispatchEvent(new Event('island-itinerary'));
@@ -27,9 +40,16 @@ export function firstRoute(after,visit,slot){
   nav.className='first-route';
   nav.setAttribute('aria-label','知識島嶼新手路線');
   const title=document.createElement('strong'),status=document.createElement('span');
-  title.textContent=slot?'新手三站 · 不用先備':'第一次逛知識島嶼？三站入門，不用先備。';
+  const control=slot&&document.createElement('button');
+  const mapControl=slot&&document.querySelector('#city-map [data-first-guide]');
+  title.textContent=slot?'新手三站':'第一次逛知識島嶼？三站入門，不用先備。';
   status.setAttribute('role','status');
-  nav.append(title,status);
+  if(control){
+    control.type='button';control.dataset.firstGuide='';
+    const row=document.createElement('header');
+    row.append(title,status,control);
+    nav.append(row);
+  }else nav.append(title,status);
   const links=stops.map(([id,name,minutes,goal],i)=>{
     const link=document.createElement('a');
     link.href='knowledge-city.html?place='+(id==='physics'?'physics-lab':id);
@@ -41,6 +61,7 @@ export function firstRoute(after,visit,slot){
     if(visit)link.addEventListener('click',e=>{
       if(e.ctrlKey||e.metaKey||e.altKey||e.shiftKey||e.button!==0)return;
       e.preventDefault();
+      if(slot)setFreeWalk(false);
       visit(id,true);
     });
     nav.append(link);
@@ -50,11 +71,11 @@ export function firstRoute(after,visit,slot){
   if(slot)slot.replaceChildren(nav);else after.after(nav);
   const seen=new Set();
   function update(){
-    const order=slot?routeStops():stops;
-    const pending=order.find(([id])=>slot?!learned(actions[id]):!seen.has(id));
+    const pending=slot?(trip?trip.front.find(([id])=>!learned(actions[id])):nextInPlaza()):
+      stops.find(([id])=>!seen.has(id));
     const next=stops.indexOf(pending);
     status.textContent=next<0?(slot?'三項都完成了':'三站都抵達過了'):
-      (slot?'下一項 · ':next===0?'先到':'下一站 · ')+stops[next][1];
+      (slot?(freeWalk()?'續走 · ':'下一站 · '):next===0?'先到':'下一站 · ')+stops[next][1];
     if(slot){
       const info=trip?.status();
       const start=document.querySelector('.island-intro [data-itinerary]');
@@ -64,10 +85,21 @@ export function firstRoute(after,visit,slot){
       if(info){
         title.textContent='行程 '+info.done+' / '+info.total;
         status.textContent=info.next?'下一項 · '+info.next:'已完成自選行程';
-      }else title.textContent='新手三站 · 不用先備';
+      }else title.textContent='新手三站';
+      const done=!nextInPlaza();
+      for(const button of [control,mapControl]){
+        if(!button)continue;
+        button.hidden=!!info&&(!done||button===control);
+        button.toggleAttribute('data-plaza-recall',done);
+        const label=done?'回想三站':free?'續走主線':'先自由逛';
+        button.textContent=button===mapControl&&!done&&!free?'收起主線':label;
+        button.title=done?'回想在廣場三站做過的事':free?'從下一個未完成的地方繼續':'收起提示，保留進度';
+        if(done)button.setAttribute('aria-haspopup','dialog');
+        else button.removeAttribute('aria-haspopup');
+      }
     }
     links.forEach((link,i)=>{
-      link.classList.toggle('is-next',i===next);
+      link.classList.toggle('is-next',i===next&&(!slot||!freeWalk()));
       const [id,,minutes,goal]=stops[i];
       if(slot){
         const done=learned(actions[id]);

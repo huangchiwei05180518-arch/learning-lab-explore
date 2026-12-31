@@ -100,3 +100,10 @@ export const recallSeal={
 };
 export const challenges=[...moonSeals,...fireSeals,...civicSeals,...sportSeals,...coastSeals,...pilotSeals,skiSeal,droneSeal,driveSeal,twinkleSeal,waferSeal,recallSeal,
   ...fieldDesks.flatMap(d=>d.seals)];
+// This is a walk across three venues, not another lamp in any of them.
+export const plazaSeal={
+  id:'plaza-recall',place:'plaza',name:'廣場的三個記號',zone:'新手三站',source:'中央廣場・回想三站',
+  instruction:'看落點、沿邊走、點亮燈。三站都完成後，憑眼前的記號回想在哪裡做過這些事。',
+  aliases:['回想三站','廣場三站','主線回想']
+};
+export const passportSeals=[...challenges,plazaSeal];
