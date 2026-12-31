@@ -26,6 +26,7 @@ const idFor=row=>row.type+':'+row.id;
 const catalog=records('content-catalog.js','labContentCatalog');
 const lookup=records('content-route-data.js','labContentRoutes');
 const cards=unique(records('knowledge-card-data.js','knowledgeCardRecords'));
+export function cardFor(id){return cards.get(id)}
 const search=unique(records('unified-search-data.js','unifiedSearchItems'),idFor);
 const articles=unique(records('knowledge-article-index.js','knowledgeArticleListings'));
 const sections=records('knowledge-article-index.js','knowledgeArticleSections');
