@@ -45,9 +45,22 @@
 .tw-meter details a{color:#125a55;text-decoration:underline}
 #tw-retry{font-size:.95em}
 .tw-film video{display:block;width:100%;height:auto;aspect-ratio:16/9;background:#071728}
-.tw-film p[role]{padding:6px var(--space)}
-.tw-film button{display:block;margin:auto;padding-inline:20px}
-.tw-film details p{white-space:pre-wrap}
+.tw-film{padding-bottom:8px}
+.tw-film .tw-caption{display:grid;place-items:center;text-align:center;margin:0;background:#10293e;color:#fff;
+  min-height:3.25em;padding:5px 8px;font-size:1rem;font-weight:600;line-height:1.32;text-wrap:balance}
+.tw-film p[role]{padding:6px var(--space) 0;margin:0}
+.tw-film p[role]:empty{display:none}
+.tw-film .tw-actions{padding-top:10px}
+.tw-film button{display:block;margin:auto;padding-inline:10px}
+.tw-film details{margin:4px var(--space) 0}
+.tw-film details p{white-space:pre-wrap;margin:0;line-height:1.9}
+@media(max-height:430px) and (min-width:510px){
+  .tw-film{display:grid;grid-template-columns:56% 44%;align-content:start}
+  .tw-film video{grid-area:1/1/6/2;align-self:center}
+  .tw-film .tw-caption{font-size:.94rem}
+  .tw-film .tw-actions{flex-wrap:wrap}
+  .tw-film details[open]{grid-column:1/-1}
+}
 @media(max-width:455px),(max-height:720px){
   .tw-meter{--space:10px;font-size:.89rem}
   .tw-tools{gap:0 6px;padding-block:4px 7px}

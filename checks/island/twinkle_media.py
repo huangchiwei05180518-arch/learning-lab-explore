@@ -61,7 +61,8 @@ def run(browser,url,files,w,out):
         scripts.append(route.request.url)
         if w==1280 and len(scripts)==1:route.abort()
         else:route.continue_()
-    p.route('**/short-lesson.js*',module)
+    p.route('**/short-lesson.min.js*',module)
+    p.route('**/short-lesson.js*',module)  # retry bypasses a failed import-map URL
     p.route('**/test.*',asset)
     def usable(selector):
         ok=g(selector).evaluate("""b=>{

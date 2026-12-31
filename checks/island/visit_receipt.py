@@ -31,7 +31,7 @@ class Visit:
     def shot(self,tag):
         self.page.screenshot(path=self.dest/(tag+'.png'),scale='css')
 
-    def weight(self,phase):
+    def weight(self,phase,*,media=()):
         p=self.page
         p.wait_for_load_state('networkidle')
         files=p.evaluate("""()=>[...performance.getEntriesByType('navigation'),
@@ -41,10 +41,17 @@ class Visit:
         self.seen=len(files)
         fresh=[x for x in part if x['transfer']]
         body=sum(x['encoded'] for x in fresh)
-        self.data['traffic'].append(dict(phase=phase,encoded=body,
-           decoded=sum(x['decoded'] for x in fresh),requests=len(fresh),files=part))
+        entry=dict(phase=phase,encoded=body,
+           decoded=sum(x['decoded'] for x in fresh),requests=len(fresh),files=part)
+        self.data['traffic'].append(entry)
         print(self.w,phase,body,len(fresh),flush=True)
-        assert body<(896 if phase=='plaza' else 96)*1024
+        # Keep total traffic, including every byte of an explicitly requested
+        # movie. Only the named movie and captions use the separate media cap.
+        if media:
+            assert phase!='plaza' and all(u.endswith(('.mp4','.vtt')) for u in media)
+            entry['media']=sum(x['encoded'] for x in fresh if x['url'] in media)
+            assert entry['media']<=1024**2
+        assert body-entry.get('media',0)<(896 if phase=='plaza' else 96)*1024
         return part
 
     def peak(self):

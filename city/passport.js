@@ -155,7 +155,7 @@ export function followGoal(id,options){
       options.afterLanding(s=>{
         if(s.district!==task.place||s.guiding||s.arriving)return;
         options.expansion.closeMenu();
-        options.expansion.openAtFixture('studyTwinkle',document.getElementById('city-place-toggle'));
+        options.expansion.openStarMeter(document.getElementById('city-place-toggle'));
       });
       return;
     }

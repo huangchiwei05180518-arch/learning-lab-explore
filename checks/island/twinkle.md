@@ -9,22 +9,14 @@
 - 把同一段亮度記下來，只改擾動或曝光時間再比較。平靜時單改曝光不會產生可區分的結果。同時改兩項會提示如何調回。開頁、看影片、尚未比較或由深連結進入都不蓋章。相同的地點、時刻和恆星只留最近一次的設定與進度在本頁記憶體。關閉即釋放觀測板、計時器和臨時星表，保留原本的目鏡與位置。
 - 依據為 [Osborn 等人（2015）第 2、3 節](https://arxiv.org/abs/1506.06921)、[歐洲南方天文台 Adaptive Optics](https://www.eso.org/public/teles-instr/technology/adaptive_optics/)。星表採 David Nash／Astronomy Nexus 的 [HYG 4.1](https://github.com/astronexus/HYG-Database/tree/c7f7f883fe678cc7680169a50ccd7dcc49b060ce/hyg)，精簡星表沿用 CC BY-SA 4.0。星位計算沿用 Astronomy Engine 2.1.19（MIT）。
 
-## 短片交接　82r6c
+## Helio 中文短片 v4　82r6e
 
-目前等候布丁交付 Helio 中文版原檔 `star_twinkle_hybrid_v4.mp4`。正式站沒有代替影片。沒有影片時，觀察卡顯示「測四秒星光 · 短片準備中」，卡片及入口測量板直接進實驗。星光封面由本頁樣式繪製。開觀察選單時不探測影片網址、不讀取播放器、海報或字幕。
+使用者提供的原片 `assets/space/star_twinkle_hybrid_v4.mp4` 為 933,632 B、1280 × 720、27.990 秒、671 幀。H.264 與 AAC 原封不動。SHA-256 為 `1d60e861725773492b5d8a9cb604e410388e390be5361a93b689333f2a1e09bd`。依畫面文字和時間加上九段繁中 WebVTT，讓窄螢幕在原生控制列展開時仍能讀字幕。字幕稿和放大字幕共用同一份 VTT。檔案網址登記在原有 `twinkleSeal.clip`，沿用 `sky-twinkle` 和原本的護照紀錄。
 
-拿到檔案後，先在倉庫根目錄檢查原片。第二行只在確認來源、中文版、授權及工作樹後使用。需要 FFprobe。檔案大小、影格尺寸和片長只能用來排除不符檔案，請對照交付來源及影片內容。
-
-```sh
-python checks/island/twinkle_v4.py /path/to/star_twinkle_hybrid_v4.mp4
-python checks/island/twinkle_v4.py /path/to/star_twinkle_hybrid_v4.mp4 --prepare
-```
-
-檢查目標為 933,632 B、1280 × 720、28 秒。若交付版本不同先核對。`--prepare` 在工作樹新建 `assets/space/star_twinkle_hybrid_v4.mp4`，在 `city/challenge-labels.js` 的原 `twinkleSeal.clip.video` 設定相對網址，一併刷新島嶼、搜尋的共用名稱引用與搜尋入口。保留題名、地點與護照 ID。遇到已有檔案或已有影片設定會停下，避免覆蓋。沒有提交或部署動作。可依實際交付在同一筆 clip 加 `poster`、`captions`（WebVTT 網址）和 `transcript`（純文字），有提供才顯示。
-
-試播時由廣場到觀月台開觀察卡，檢查此時短片相關請求為零。按「看 28 秒短片」才載入，在原場景上播放。關閉並檢查位置、鏡頭、護照不變。另按 3D 入口測量板，從頭播到結尾自動進測量板，驗證「直接測量」與斷線重試。從望遠鏡進入仍直接測量。記錄一組，單改大氣擾動或曝光時間再比較，確認才蓋章，重開讀值仍在。另查搜尋、護照返回、影片網址與實際傳輸，候選三寬及非作者通過後才上線。正式站用無攔截的瀏覽器重新播放原片，回報頁尾、檔案比對及等待布丁複驗。
-
-下方的 `twinkle_walk`、`twinkle_edges` 與 `twinkle_flat` 涵蓋待片入口。接片後，原本預期直接進測量板的步驟要先按「直接測量」，播放另驗。`twinkle_media` 僅使用本機測試圖驗證單檔、字幕、按需載入、播放完銜接、斷線與重試，不能當作 v4 播放證明。
+- 廣場 → 觀月台 → 觀察。這時不建立影片元素，也不要求播放器、影片或字幕。只有按「看 28 秒短片」或點場中的星星眨眼測量板才載入。瀏覽器若不允許帶聲播放，按播放器的播放鍵即可。關閉釋放媒體及預留空間，原本的位置與鏡頭保留。
+- 自然播完或按「直接測量」會進入大氣擾動滑桿。按「記下這次」，只改一項，再比較。搜尋、護照返回與望遠鏡內的同名按鈕仍直接到測量板，不會自動播放。短片或測量板載入失敗可重試。
+- 首載上限 896 KiB。觀月台 96 KiB 計入建築、播放器程式、望遠鏡與放大後完整的 5,070 星表。只將明確點選的 MP4 和 WebVTT 另列，每次上限 1 MiB。實走記錄保留每筆請求及合計，包含中途關閉後再點一次的傳輸。24 MiB 場景上限包含播放預留。
+- `twinkle_play.py` 走第一輪中斷、第二輪自然播完、測量對照與護照返回，不攔截、不跳時間。正式站另傳入 `--url` 與 `--source`（頁尾的完整程式 commit）。`twinkle_media.py` 僅用本機測試檔驗證中斷與重試。它的畫面不能用作實片證據。
 
 ## 測試
 
@@ -38,6 +30,8 @@ node checks/island/sky-housing.mjs
 node checks/island/sky.mjs
 node checks/island/twinkle.mjs
 node checks/island/learning-lights.mjs
+python checks/island/twinkle_v4.py
+python checks/island/twinkle_play.py --out /tmp/sky-live-clip --width 1280 390 320
 python checks/island/twinkle_walk.py --out /tmp/sky-visit --width 1280 390 320
 python checks/island/twinkle_edges.py --out /tmp/sky-errors --width 320
 python checks/island/twinkle_flat.py --out /tmp/sky-flat --width 390
@@ -48,4 +42,4 @@ python checks/island/space_trials.py --out /tmp/sky-older --width 320 --only sha
 python checks/island/observatory.py --only memory --cycles 1 --width 390 --out /tmp/sky-path
 ```
 
-`twinkle_walk.py`、搜尋與既有觀月台測試接受 `--url`，請給完整的正式島嶼頁面網址。斷線、取消與短片接續另在本機跑。短片測試只在暫存目錄用 FFmpeg 生成無聲測試圖，連線攔截也只存在於測試頁。瀏覽器模擬寬度不等於實體手機。場景預算列出可追蹤的資源與工作區估算，包含疊加時原本的望遠鏡。另計播放器預留的三幀 YUV 4:2:0、合成面和壓縮檔，無法代表作業系統實際 RAM。
+`twinkle_walk.py`、搜尋與既有觀月台測試接受 `--url`，請給完整的正式島嶼頁面網址。斷線和取消在本機測試，檢查原片使用 FFmpeg 和 FFprobe，可另傳附件路徑給 twinkle_v4.py 進行逐位元組核對。瀏覽器模擬寬度不等於實體手機。場景預算列出可追蹤的資源與工作區估算，包含疊加時原本的望遠鏡。另計播放器預留的三幀 YUV 4:2:0、合成面和壓縮檔，無法代表作業系統實際 RAM。

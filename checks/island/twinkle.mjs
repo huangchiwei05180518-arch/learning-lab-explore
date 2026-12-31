@@ -8,6 +8,13 @@ import {challenges,twinkleSeal} from '../../city/challenge-labels.js';
 
 assert.deepEqual(challenges.filter(c=>c.id===twinkleSeal.id),[twinkleSeal]);
 assert.equal(twinkleSeal.place,'observatory');
+assert.equal(twinkleSeal.id,'sky-twinkle');
+assert.equal(twinkleSeal.clip.video,'./assets/space/star_twinkle_hybrid_v4.mp4');
+assert.equal(twinkleSeal.clip.captions,twinkleSeal.clip.video.replace('.mp4','.zh-Hant.vtt'));
+const media=Object.values(twinkleSeal.clip).map(file=>readFileSync(new URL('../../'+file,import.meta.url)));
+assert.equal(media[0].length,933632);
+assert.ok(media[0].length+media[1].length<=1024**2);
+assert.equal(media[1].toString().split(' --> ').length-1,9);
 const still=sample(0,20),short=sample(2,20),weak=sample(2,500),strong=sample(4,20);
 assert.ok(still.values.every(n=>n===100));
 assert.equal(short.values.length,201);

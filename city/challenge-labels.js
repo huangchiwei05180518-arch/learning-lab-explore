@@ -63,8 +63,10 @@ export const driveSeal={
   instruction:'在消防局第三站選「開水箱車」。讓後輪進綠帶再轉彎，停進街上的綠框，比一比前後輪的路徑。'
 };
 // Observatory card, physical plate, scope, search and passport share this ID.
-// Attach a reviewed short here only when its full set of assets is available.
+// The film and its readable captions are fetched only after a card or plate press.
 export const twinkleSeal={
+  clip:{video:'./assets/space/star_twinkle_hybrid_v4.mp4',
+    captions:'./assets/space/star_twinkle_hybrid_v4.zh-Hant.vtt'},
   name:'星星眨眼',id:'sky-twinkle',place:'observatory',zone:'星空觀測',source:'觀月台星光測量板',
   instruction:'在觀月台選「星星眨眼」。記下星光的起伏，只改大氣擾動或曝光時間，再比較同一顆星。'
 };

@@ -76,7 +76,7 @@ export function createCityExpansion({go,showDialog,getEngine,observationEntry,in
     }
     return btn;
   }
-  async function openTwinkle(trigger,field,play=true){
+  async function openTwinkle(trigger,field,play=false){
     const body=byId('exhibit-body');
     showDialog('resource',twinkleSeal.name,trigger,'觀月台 · '+twinkleSeal.zone);
     const request=twinkle=new AbortController();
@@ -92,7 +92,7 @@ export function createCityExpansion({go,showDialog,getEngine,observationEntry,in
       if(film&&!player){
         filmRetry++;
         const actions=element('div',null,{class:'city-study-row'});
-        actions.append(makeButton('重試短片',()=>{request.abort();openTwinkle(trigger,field);}),
+        actions.append(makeButton('重試短片',()=>{request.abort();openTwinkle(trigger,field,true);}),
           makeButton('直接測量',show));
         body.replaceChildren(element('p','播放器未載入。仍可直接測量星光。',{role:'status'}),actions);
       }else show();
@@ -1128,13 +1128,15 @@ export function createCityExpansion({go,showDialog,getEngine,observationEntry,in
       return {src:sources[place.kind],alt:place.name+'・3D 無法載入時的圖文入口'};
     },
     openBodyCard(trigger){return reading.card(readingList[2][2],trigger,'體育館 · 1F 健身房');},
+    // Shared search links and passport returns never imply consent to play media.
+    openStarMeter(opener){if(location===twinkleSeal.place)return openTwinkle(opener);},
     openAtFixture(key,opener,desk){
       if(location==='police-station'&&key==='studyTraffic')return openDuty('traffic',opener);
       if(location==='fire-station'&&key==='studyIntake')return openDuty('intake',opener);
       if(location==='spaceport'&&key==='studyBoard')return activatePlace(opener);
       if(location==='spaceport'&&key==='studyFlight')return enter('flight',opener);
       if(location==='spaceport')return openPort(key,opener,desk);
-      if(location===twinkleSeal.place&&key==='studyTwinkle')return openTwinkle(opener);
+      if(location===twinkleSeal.place&&key==='studyTwinkle')return openTwinkle(opener,undefined,true);
       if(location==='observatory'&&key==='studySolar')return enter('space',opener,'solar');
       if(location==='observatory'&&['studySky','studyNorth','studySouth'].includes(key))
         return enter('space',opener,'ground').then(study=>study?.open('ground',key==='studyNorth'?0:key==='studySouth'?180:undefined));

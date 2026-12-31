@@ -6,8 +6,23 @@ from campus import press,view
 from landing_walk import stamp
 from visit_receipt import test_visit
 from observatory import date,stage
+from urllib.parse import urljoin
 
 SEAL='sky-twinkle'
+MOVIE='assets/space/star_twinkle_hybrid_v4.mp4'
+CAPTIONS=MOVIE[:-4]+'.zh-Hant.vtt'
+
+
+def media(v):
+    return [urljoin(v.data['url'],part) for part in (MOVIE,CAPTIONS)]
+
+
+def measure_now(p):
+    p.locator('.tw-film video').wait_for()
+    press(p,'#tw-start')
+    ready(p)
+
+
 # CSS pixels read from the 1280 x 900, 390 x 844, and embedded 320 x 568
 # entry frames. Deliberately use the real ray picker, not a model-space hook.
 PLATE={1280:(367,478),390:(84,414),320:(87,220)}
@@ -87,12 +102,12 @@ def walk(v):
     xy=v.data['tap']=PLATE[v.w]
     if v.touch:p.touchscreen.tap(*xy)
     else:p.mouse.click(*xy)
-    ready(p)
+    measure_now(p)
     first=shot(v,'meter')
     assert first['points']>0 and first['range']=='本次 90.3%–106.3%'
-    files=v.weight('meter')
+    files=v.weight('meter',media=media(v))
     assert any('/sky-twinkle.min.js' in f['url'] for f in files)
-    assert not any('.mp4' in f['url'] for f in files)
+    assert any('/short-lesson.min.js' in f['url'] for f in files)
     press(p,'#tw-motion')
     assert g('#tw-motion').inner_text()=='慢放'
     press(p,'#tw-save')
@@ -116,14 +131,14 @@ def walk(v):
     assert b['y']+b['height']<=p.viewport_size['height']+1,b
     v.shot('card')
     press(p,'#tw-card')
-    ready(p)
+    measure_now(p)
     assert '16.0 → 0.0' in shot(v,'from-card')['feedback']
     assert g('#tw-motion').inner_text()=='慢放'
     close(p)
     assert g('#tw-card').is_visible() and pose(p)==initial
     press(p,'[aria-label="關閉觀察選單"]')
     g('#city-place-controls').wait_for(state='hidden')
-    assert not any(f['transfer'] for f in v.weight('card'))
+    assert not any(f['transfer'] and f['url'] not in media(v) for f in v.weight('card',media=media(v)))
     act(p,'e')
     g('#sky-site').wait_for()
     p.wait_for_function("document.querySelector('#sky-target')?.disabled===false")
@@ -142,7 +157,7 @@ def walk(v):
     phases=v.data['traffic']
     assert not any('space-lesson.' in f['url'] for r in phases for f in r['files'])
     size=v.data['skyWithZoom']=sum(f['encoded'] for r in phases[1:] for f in r['files']
-        if f['transfer'])
+        if f['transfer'] and f['url'] not in media(v))
     # Fullscreen enters a common street first. Count the complete zone from
     # the embedded view, which does not also start the adjacent physics block.
     if not full:assert size<=96*1024,size
@@ -162,7 +177,14 @@ def walk(v):
     close(p)
     v.data['resumed']=sky(p)
     assert v.data['resumed']==previous
-    assert not any(f['transfer'] for f in v.weight('repeat'))
+    # Focusing Canopus can finish fetching the optional faint-star catalogue
+    # after the scope snapshot. Only count it once, wherever it arrived.
+    repeat=[f for f in v.weight('repeat') if f['transfer']]
+    assert all(f['url'].endswith('/hyg-v41-faint.bin') for f in repeat),repeat
+    assert sum(f['url'].endswith('/hyg-v41-faint.bin') and bool(f['transfer'])
+               for phase in phases for f in phase['files'])<=1
+    v.data['skyWithZoom']+=sum(f['encoded'] for f in repeat)
+    if not full:assert v.data['skyWithZoom']<=96*1024,v.data['skyWithZoom']
     v.shot('resume')
     press(p,'.city-study-return')
     g('#city-study-controls').wait_for(state='hidden')

@@ -6,7 +6,7 @@ import * as full from '../../vendor/astronomy-engine-2.1.19.js';
 import {AU,DAY,RAD,FIRST,LAST,parseTime,timeValue,ephemeris,worlds,dimensions,
   onOrbit,cross,unit,dot,mul} from '../../city/orrery/orbits.js';
 import {ellipse,frame,projection,ruler} from '../../city/orrery/projection.js';
-import {orrery,deckDecision} from '../../city/architecture/sky-plan.js';
+import {orrery,deckDecision,meter} from '../../city/architecture/sky-plan.js';
 import {fixtureAt,dial} from '../../city/architecture/sky-studio.js';
 import {skyDeck as site} from '../../city/architecture/sites.js';
 
@@ -130,6 +130,17 @@ assert.equal(fixtureAt({x,z,yaw})[0],orrery.id);
 assert.equal(deckDecision(x,z),true);
 assert.equal(deckDecision(...site.world(...orrery.position)),false);
 const [left,right,south,north]=site.lane;
-for(let u=left+.05;u<right;u+=.05)
-  for(const v of [south+.02,0,north-.02])assert.equal(deckDecision(...site.world(u,v)),true);
+// Since the twinkle plate was mounted on the west post, the edge
+// underneath its face is solid. Check the full approach past it, including
+// the original outer edge everywhere beyond its collision envelope.
+const edge=south+.02;
+const beside=Math.max(edge,meter.z+meter.width/2+.17);
+assert.ok(north-.02-beside>=1.80,'keep 1.80 m of uninterrupted passage');
+for(let u=left+.05;u<right;u+=.05){
+  for(const v of [beside,0,north-.02])
+    assert.equal(deckDecision(...site.world(u,v)),true,'approach '+[u,v]);
+  const under=Math.abs(u-meter.x)<meter.depth/2+.195 && Math.abs(edge-meter.z)<meter.width/2+.151;
+  assert.equal(deckDecision(...site.world(u,edge)),!under,'edge '+u);
+}
+assert.equal(deckDecision(...site.world(meter.x,meter.z)),false);
 console.log('OK direct/retrograde spins, real desk epoch, eight mounting pins, reach and clear lane');

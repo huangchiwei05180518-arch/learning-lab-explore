@@ -3,7 +3,7 @@ from browser import act,pose,settle
 from campus import press,view
 from window_route import enter
 from visit_receipt import test_visit
-from twinkle_walk import ready,close,shot,stamp
+from twinkle_walk import ready,close,shot,stamp,measure_now
 from observatory import stage,models_ready,sky_frame,return_to_scope
 
 
@@ -33,7 +33,7 @@ def edges(v):
     p.route('**/sky-twinkle.min.js*',lambda r:queue.append(r),times=1)
     with p.expect_request(lambda r:'sky-twinkle.min.js' in r.url):
         press(p,'#tw-card')
-    g('#exhibit-body').filter(has_text='準備星光').wait_for()
+    g('#exhibit-body').filter(has_text='準備短片').wait_for()
     v.shot('loading')
     press(p,'#close-exhibit')
     g('#exhibit').wait_for(state='hidden');settle(p)
@@ -44,6 +44,7 @@ def edges(v):
     assert not g('#tw-save').count() and not stamp(p) and pose(p)==here
     check=reject('**/hyg-v41-bright.bin')
     press(p,'#tw-card')
+    press(p,'#tw-start')
     g('#tw-retry').wait_for()
     assert not g('#tw-field circle').count()
     assert g('#tw-motion').inner_text()=='慢放'
@@ -54,7 +55,7 @@ def edges(v):
     shot(v,'retry')
     press(p,'#tw-save')
     close(p)
-    press(p,'#tw-card');ready(p)
+    press(p,'#tw-card');measure_now(p)
     assert '已記下' in g('#tw-note').inner_text() and not stamp(p)
     if v.w==320:
         p.set_viewport_size(dict(width=568,height=320))

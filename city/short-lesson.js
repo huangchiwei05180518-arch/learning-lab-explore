@@ -14,20 +14,33 @@ export function playLesson({record,host,signal,reserve,finish}){
   const track=clip.captions?document.createElement('track'):null;
   const retry=document.createElement('button');
   retry.type='button';retry.textContent='重試短片';
-  if(clip.transcript){
+  function transcript(text){
     const details=document.createElement('details');
     details.innerHTML='<summary>短片字幕稿</summary><p></p>';
-    details.querySelector('p').textContent=clip.transcript;
+    details.querySelector('p').textContent=text;
     panel.append(details);
   }
+  if(clip.transcript)transcript(clip.transcript);
   let done=false,captionError=false;
+  const caption=document.createElement('p');
+  caption.className='tw-caption';
+  // Keep a readable copy below the video. Native controls can cover its
+  // burned-in text, especially on a 320 px screen. Reuse the same cues.
+  function syncCaption(){
+    if(done||!track)return;
+    const cue=track.track.activeCues?.[0];
+    caption.textContent=cue?.text||'';
+  }
   function stop(){
     if(done)return;
     done=true;
     signal.removeEventListener('abort',stop);
     video.onended=video.onplaying=video.onerror=null;
     video.pause();
-    if(track){track.onerror=null;track.removeAttribute('src');track.remove();}
+    if(track){
+      track.onerror=track.onload=track.oncuechange=null;
+      track.track.mode='disabled';track.removeAttribute('src');track.remove();
+    }
     video.removeAttribute('src');video.removeAttribute('poster');video.load();
     panel.remove();reserve(0);
   }
@@ -46,20 +59,31 @@ export function playLesson({record,host,signal,reserve,finish}){
   if(clip.poster)video.poster=clip.poster;
   function playing(){
     retry.remove();
-    message.textContent=captionError?'字幕未載入。'+(clip.transcript?'下方有完整字幕稿。':''):'';
+    message.textContent=captionError?'放大字幕未載入。'+(clip.transcript?'下方有完整字幕稿。':''):'';
+    syncCaption();
   }
   video.onplaying=playing;
   video.onerror=()=>{
+    caption.textContent='';
     message.textContent='短片未載入。可重試或直接測量。';
     next.before(retry);
   };
   if(track){
-    track.kind='captions';track.srclang='zh-Hant';track.label='繁體中文';track.default=true;
+    track.kind='captions';track.srclang='zh-Hant';track.label='繁體中文';
+    track.oncuechange=syncCaption;
+    track.onload=()=>{
+      if(done)return;
+      syncCaption();
+      if(clip.transcript||!track.track.cues?.length||panel.querySelector('details'))return;
+      transcript(Array.from(track.track.cues,c=>c.text).join('\n'));
+    };
     track.onerror=()=>{captionError=true;if(!video.paused&&!video.error)playing();};
-    video.append(track);track.src=clip.captions;
+    message.before(caption);
+    video.append(track);track.track.mode='hidden';track.src=clip.captions;
   }
   function play(){
     if(done)return;
+    if(track)track.track.mode='hidden';
     retry.remove();
     message.textContent='正在準備短片…';
     video.src=clip.video;
