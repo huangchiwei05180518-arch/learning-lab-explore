@@ -1,7 +1,7 @@
 import {diagrams} from '../diagram-entry.js?v=1';
 import {firstGoals,ground,orbit} from './passport-targets.js';
 import {actions,stops} from './first-route.js?v=island-streets-1';
-import {challenges,twinkleSeal} from './challenge-labels.js?v=1';
+import {challenges,twinkleSeal,fieldDesks} from './challenge-labels.js?v=1';
 import {learned,newestMarks} from './learning-record.js';
 import {recommend} from './review-clock.js';
 import {errands} from './errands.js';
@@ -140,7 +140,8 @@ function revisit(goal,options){
   }
   // Use the normal walking route when standing at the relevant entrance.
   const indoor=goal.place==='sports'&&!['sport-carve','sport-vault'].includes(goal.id);
-  const walk=goal.place==='sports'?s.sports==='入口外'||(indoor&&s.sports==='1F · 大廳'):
+  const walk=fieldDesks.some(d=>d.seals.includes(goal))?s.district===goal.place:
+    goal.place==='sports'?s.sports==='入口外'||(indoor&&s.sports==='1F · 大廳'):
     goal.place==='passenger-pier'?s.cycle==='pier':goal.id==='pilot-crosswind'?s.aircraft==='approach':s.district===goal.place;
   if(!walk||s.inspection||s.flying||s.roomUnavailable)options.visitPlace(goal.place,true);
   followGoal(goal.id,options);
@@ -151,6 +152,13 @@ function revisit(goal,options){
 export function followGoal(id,options){
   const task=challenges.find(g=>g.id===id);
   if(task){
+    if(fieldDesks.some(d=>d.seals.includes(task))){
+      options.afterLanding(s=>{
+        if(s.district!==task.place||s.guiding||s.arriving)return;
+        options.expansion.openField(task);
+      });
+      return;
+    }
     if(task===twinkleSeal){
       options.afterLanding(s=>{
         if(s.district!==task.place||s.guiding||s.arriving)return;
@@ -364,7 +372,8 @@ export function openPassport(options,fromTicket=false){
       const row=document.createElement('div');
       row.className='pp-receipt';
       const ink=goal.id===twinkleSeal.id?symbols.star:goal.place==='spaceport'?symbols.rocket:goal.place==='fire-station'?symbols.flame:
-        goal.place==='police-station'?symbols.badge:goal.id==='pilot-crosswind'?symbols.plane:
+        goal.place==='police-station'||goal.place==='camp-visitor'?symbols.badge:goal.place==='aviation-terminal'?symbols.plane:
+        goal.id==='port-hf3'?symbols.window:
         goal.id==='pilot-drone'?symbols.camera:symbols.shoe;
       row.innerHTML='<svg viewBox="0 0 44 44" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="'+ink+'"/></svg>';
       const details=document.createElement('div');

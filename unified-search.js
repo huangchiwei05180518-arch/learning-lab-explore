@@ -1,4 +1,4 @@
-import {challenges} from './city/challenge-labels.js?v=twinkle-helio-4';
+import {challenges} from './city/challenge-labels.js?v=field-1';
 import {firstGoals,ground,orbit} from './city/passport-targets.js?v=passport-2';
 import {diagramEntry} from './diagram-entry.js?v=1';
 (()=>{'use strict';
@@ -29,6 +29,7 @@ for(const item of all){
     const title=goal.name+' · '+(goal.id?goal.zone+' · '+goal.source:item.name);
     const hit={...goal,item,title,href:url.href};
     passport.set(compact(goal.name),hit);
+    for(const alias of goal.aliases||[])passport.set(compact(alias),hit);
     if(goal.instruction){
       passport.set(compact(goal.zone+' · '+goal.name),hit);
       if(!passport.has(compact(goal.zone)))passport.set(compact(goal.zone),hit);

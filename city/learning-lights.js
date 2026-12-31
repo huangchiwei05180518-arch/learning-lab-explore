@@ -3,7 +3,7 @@
 import {learned} from './learning-record.js';
 import {actions,stops} from './first-route.js?v=island-streets-1';
 import {firstGoals,ground,orbit} from './passport-targets.js';
-import {moonSeals,fireSeals,civicSeals,sportSeals,coastSeals,pilotSeals,skiSeal,droneSeal,driveSeal,twinkleSeal} from './challenge-labels.js?v=1';
+import {moonSeals,fireSeals,civicSeals,sportSeals,coastSeals,pilotSeals,skiSeal,droneSeal,driveSeal,twinkleSeal,fieldDesks} from './challenge-labels.js?v=1';
 
 const seals=rows=>rows.map(s=>[s.id,s.name]);
 const sets=[
@@ -16,7 +16,8 @@ const sets=[
   [skiSeal.place,skiSeal.zone,seals([skiSeal])],
   [droneSeal.place,droneSeal.zone,seals([droneSeal])],
   [driveSeal.place,driveSeal.zone,seals([driveSeal])],
-  [twinkleSeal.place,twinkleSeal.zone,seals([twinkleSeal])]
+  [twinkleSeal.place,twinkleSeal.zone,seals([twinkleSeal])],
+  ...fieldDesks.map(d=>[d.place,d.zone,seals(d.seals)])
 ];
 const levels=['暗','進行中','亮'];
 const state=(n,total)=>n===total?2:n?1:0;
@@ -36,9 +37,9 @@ export function lightPlan(has=learned){
   for(const group of buildings.values()){
     const {parts,flags}=group;
     group.level=state(flags.filter(Boolean).length,flags.length);
-    // Driving has a separate bonus lamp. Keep three completed dispatch
-    // tasks lit on existing passports, even before the first practice run.
-    if(parts[0].place===driveSeal.place&&parts[0].level===2)group.level=2;
+    // Extra practice has separate lamps. Keep the original fire, airport
+    // and pier routes lit on passports that already completed them.
+    if([driveSeal.place,pilotSeals[0].place,coastSeals[0].place].includes(parts[0].place)&&parts[0].level===2)group.level=2;
     group.label=levels[group.level];
     group.progress=parts.length===1?parts[0].done+' / '+parts[0].total:
       parts.filter(p=>p.level===2).length+' / '+parts.length+' 區';
@@ -57,7 +58,7 @@ export function lightDirectory(content){
   box.id='learning-lights';
   const title=document.createElement('summary');
   const note=document.createElement('p');
-  note.textContent='每完成一項護照任務，入口就亮一格。整排全亮算一區。消防駕駛是加練，接報三關全過就保留亮燈。太空站和月面從太空中心出發。';
+  note.textContent='每完成一項護照任務，入口就亮一格。整排全亮算一區。消防駕駛、航空和港灣原理展是加練，不影響原來的亮燈。太空站和月面從太空中心出發。';
   const list=document.createElement('div');
   box.append(title,note,list);
   const buttons=new Map();

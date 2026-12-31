@@ -21,7 +21,7 @@ import {chargePower,shootingWindow} from '../packages/sports-hall/v2/shot-contro
 import {stationIndoorAt,stationZoneAt,stationFlightArea} from './island-station.js';
 import {hospitalPlan} from './architecture/civic-landmarks/hospital-plan.js';
 import {hospitalAreaAt,hospitalInteriorAt,clinicDesk,bed} from './hospital-lobby.js?v=city-hospital-lobby-1';
-import {campIndoorAt,campRoof,campRooms,campEntry} from './camp-exhibition.js?v=city-camp-indoors-1';
+import {campIndoorAt,campRoof,campRooms,campEntry,campOrigin} from './camp-exhibition.js?v=city-camp-indoors-1';
 import {civicViews} from './architecture/civic-plan.js';
 import {civicRoomAt,civicInteriorLabel} from './civic-rooms.js?v=island-streets-1';
 import {waferStationAt,waferStationById} from './architecture/wafer-plan.js';
@@ -52,7 +52,7 @@ import {sportsPlan} from './architecture/arena-zones.js';
 import {stand,onStandSteps,sportsAdvance,sportsFoot,sportsZone,sportsAction,sportsWater,sportsFrom,worldSports,sportsFlightArea,sportsGroundAt,sportsSkyFloor,CITY_SPORTS_SCALE} from './sports-integration.mjs?v=city-bia-visible-4';
 import {batchMeshes, batchedCampus, overview} from './world.js?v=island-streets-1';
 import {canWalk,halls,hallAt,plazaStart,sportsDoor,doors,enterRoom,outsideDoor,roomWalkable,roomAdvance,roomStep,pavilionRoof,facingDoor} from './places.js?v=island-streets-1';
-import {skiSeal,droneSeal} from './challenge-labels.js?v=1';
+import {skiSeal,droneSeal,fieldDesks} from './challenge-labels.js?v=1';
 import {districts, districtAt, districtById, observationPosition} from './districts.js?v=island-streets-1';
 import {districtMeshes, trailMeshes, streetMeshes, metroMeshes, shuttleMeshes} from './district-world.js?v=island-streets-1';
 import {canFlyAt,coastline,seaLevel,eyeHeight,oceanDepth,oceanStage,walkingHeight} from './terrain.js?v=city-seabed-2';
@@ -494,7 +494,17 @@ export async function startWalk(canvas, onChange, onLost, {stage,cards=new Map()
     return shuttle.blocks(tx,tz)?null:streetStep(x,z,elevation,tx,tz);
   }
   const useButton=viewer.querySelector('#building-use');
-  const equipment=createEquipment(place,useButton,refresh,(p,v,s)=>blocks.fixtureAt(p,v,s));
+  // Exhibits use the actual public approaches. The original desks and
+  // ticket controls always take precedence, even on a shared threshold.
+  const fieldStops=fieldDesks.map(d=>({...d,entry:districtById.get(d.place).entry}));
+  function exhibitAt(p){
+    if(p.room||p.elevation)return;
+    for(const {place,entry:[x,z],button} of fieldStops){
+      if(Math.abs(p.x-x)>1.47||p.z<z-1.17||p.z>(place==='camp-visitor'?campOrigin+3:z+2.62))continue;
+      if(districtAt(p.x,p.z,p.elevation)?.id===place)return ['studyField',button];
+    }
+  }
+  const equipment=createEquipment(place,useButton,refresh,(p,v,s)=>blocks.fixtureAt(p,v,s)||exhibitAt(p));
   const common=sceneBytes([campus,car,van,trails,street,ground],!context);
   let studyBudget=null,photoBytes=0,overlayBytes=0;
   // An observation can run on top of an open telescope. Never overwrite

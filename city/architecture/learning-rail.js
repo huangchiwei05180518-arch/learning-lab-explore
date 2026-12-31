@@ -9,6 +9,8 @@ function railMount(d,lod){
   // At the pier a low lintel crosses the sloping portico. Fit the
   // single lamp above its signboard at both distances.
   if(d.id==='passenger-pier')return [u,y+.601,v,yaw,width*.62];
+  // The courtyard is drawn directly in world coordinates, like its lettering.
+  if(d.id==='camp-visitor')return [d.x,y+.369,d.z-.017,yaw,width*.76];
   if(lod==='near'){
     const [x,z]=s.origin;
     switch(d.id){

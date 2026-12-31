@@ -1,0 +1,58 @@
+.papers,.kit,.stride{position:relative;display:grid;text-align:center;border-radius:13px;padding:20px;overflow:hidden;
+  background:repeating-linear-gradient(120deg,#203f44 0 15px,#234349 15px 16px);border:1px solid var(--edge)}
+.papers{place-items:center}
+.pass{padding:21px 0 18px;width:90%;background:#f8e8c6;color:#213e45;box-shadow:0 8px 40px #142b32;
+  border-radius:10px;transform:rotate(-3deg);overflow:hidden;border:1px solid #ffeecb}
+.pass::after{content:'';background:repeating-linear-gradient(to right,currentColor 0 1px,transparent 1px 3px,currentColor 3px 7px,transparent 7px 12px,currentColor 12px 14px,transparent 14px 18px);
+  height:14px;margin:11px auto 0;display:block;width:67%}
+.pass strong{display:block;margin-top:9px;padding:7px 0;border-block:1px dashed #b38c65;font-size:29px}
+.pass span{font-weight:800;letter-spacing:.12em}
+.pass b{font:800 34px/1.2 ui-monospace,monospace}
+.clip{position:absolute;background:#dbb774;border-top:5px solid #fde4ad;border-radius:3px;width:22%;height:14px;top:18px;transform:rotate(-3deg)}
+.kit,.options{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:8px}
+.options button{padding:9px 4px;min-height:52px}
+.kit{padding:21px 12px}
+.kit>div{background:#0f2a30;color:var(--paper);border:1px solid var(--edge);border-radius:10px;
+  padding:14px 0;font-size:15px;display:grid;justify-items:center;gap:12px}
+.kit svg{width:74%;max-width:84px}
+.kit .match{box-shadow:inset 0 0 0 2px var(--gold);color:var(--gold)}
+.tries{font-size:15px;color:#deefea;text-align:center}
+.tries b{color:var(--gold)}
+.stride{padding:21px}
+.feet{display:flex;justify-content:space-around}
+.feet span{display:grid;justify-items:center;font-size:17px;color:#94aaa8}
+.feet svg{height:62px;margin-bottom:6px;transform:rotate(8deg)}
+.feet .aim{color:var(--gold)}
+.feet .passed{color:var(--mint)}
+.feet .left svg{transform:rotate(-8deg) scaleX(-1)}
+#cadet-lane{position:relative;margin:20px 4px 7px;height:24px;border-radius:5px;background:#0b2027;box-shadow:0 0 0 1px #668b8f}
+.band{background:repeating-linear-gradient(120deg,#258971 0 6px,#37b58f 6px 12px);border-inline:2px solid #93ffdf;position:absolute;inset:0 var(--lit)}
+#cadet-hand{background:#ffe69e;position:absolute;height:calc(100% + 12px);top:-6px;width:9px;border-radius:4px;
+  margin-left:-4.5px;box-shadow:0 0 0 2px #132e39}
+.steady #cadet-hand,.slow #cadet-hand{animation:cadence 2s linear infinite alternate}
+.slow #cadet-hand{animation-duration:3.4s}
+@keyframes cadence{from{left:5%}to{left:95%}}
+@media(max-width:720px),(max-height:540px){
+ .papers,.stride{padding:14px}
+ .clip{top:10px}
+ .pass{padding:10px 0}
+ .pass strong{margin-top:3px;padding:4px 0;font-size:23px}
+ .pass b{font-size:25px}
+ .pass::after{height:10px;margin-top:7px}
+ .kit{padding:15px 9px}
+ .kit>div{padding:9px 0;font-size:14px;gap:6px}
+ .kit svg{width:64%}
+ .feet svg{height:44px}
+ .tries{font-size:14px}
+}
+@media(max-width:370px),(max-height:415px){
+ .options{gap:5px}
+ .options button{padding:5px 1px;min-height:44px;font-size:14px}
+ .kit{padding:8px 6px;gap:5px}
+ .kit>div{padding:6px 0}
+ .stride{padding:9px 13px}
+ .feet svg{height:30px;margin-bottom:2px}
+ .feet span{font-size:14px}
+ #cadet-lane{height:18px;margin:10px 6px 6px}
+ .tries{font-size:13px}
+}

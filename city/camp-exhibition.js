@@ -18,7 +18,7 @@ export const courtTrees=[[-8.6,-5.1,1.7],[-6.4,-6.4,2.1],[8.6,-5.2,2],[6,-6.5,1.
 export const covers={
   gate:{z:-6.24,offset:1.296,width:2.67,depth:.642},
   shelter:{z:12,width:4.971,depth:3.23},
-  pointer:{z:4.151,offset:1.102,width:2.184,depth:.136},
+  pointer:{z:4.151,offset:1.102,width:2.184,depth:.136,header:2.747},
   porch:{z:front+lip/2-.359,width:3.106,depth:.841}
 };
 function overhead(x,z,c){
@@ -105,7 +105,7 @@ export function campRoof(x,z){
   if(overhead(u,q,covers.shelter))return 2.7;
   for(const room of campRooms){
     if(blocked(x,z,room.bounds,.39)||overhead(x-room.x,q,covers.porch))return 4.94;
-    if(overhead(x-1-room.side*covers.pointer.offset,q,covers.pointer))return 2.76;
+    if(overhead(x-1-room.side*covers.pointer.offset,q,covers.pointer))return covers.pointer.header+.47;
   }
   return 0;
 }

@@ -1,4 +1,4 @@
-import {twinkleSeal} from './challenge-labels.js?v=1';
+import {twinkleSeal,fieldDesks} from './challenge-labels.js?v=1';
 import {skyEntry} from './sky-frame.js';
 import {mallDirections} from './mall-layout.js';
 import {readingList,campusPlaces} from './architecture/learning-plan.js';
@@ -437,11 +437,18 @@ export function createCityExpansion({go,showDialog,getEngine,observationEntry,in
     waferRun?.unmount();
     syncPowerExhibit(null);
     panel.querySelector('#tw-card')?.remove();
+    panel.querySelector('#field-card')?.remove();
     pins.replaceChildren();markerById.clear();localActions.replaceChildren();localPlaces.replaceChildren();waferMount=null;powerMount=null;exhibitRoute=null;exhibitRouteDetails=null;
     localNote.hidden=false;
     // On a trail without species pins, name the observation visitors can open.
     placeToggle.textContent=place?.band?'看植群':place?.kind==='ecology'&&!place.observations.length?'看棲地':'觀察';
     if(!place){localTitle.textContent='';localNote.textContent='';return;}
+    const desk=fieldDesks.find(d=>d.place===place.id);
+    if(desk){
+      const card=makeButton(desk.button,()=>openDuty('field',placeToggle),{id:'field-card','aria-haspopup':'dialog'});
+      card.append(element('span',desk.seals.length>1?'入營、原理對照與指揮官':'原理圖解',{style:'font-weight:500;margin-left:.75em'}));
+      inspect.before(card);
+    }
     const habitat=place.kind==='ecology';
     const shared=canonicalPlace(place);
     localTitle.textContent=cinemaFallback?'電影院・2樓':shared?.name??place.name;
@@ -574,10 +581,15 @@ export function createCityExpansion({go,showDialog,getEngine,observationEntry,in
         localActions.append(powerMount);
       }
       if(place.id==='clothing-shop'&&!getEngine())localActions.append(element('p',marketFallback,{class:'city-local-note'}),element('p',courtFallback,{class:'city-local-note'}));
-      if(place.id==='passenger-pier')localActions.append(element('p','由港灣步道穿過公共等候棚，沿原坡道到棧橋末端。欄杆外是水域，不可登船。回市中心站街側：從原坡道經等候棚回岸，再跟金黃標線。圖文備援不提供步行。',{class:'city-local-note'}));
-      if(place.id==='aviation-terminal')localActions.append(
-        element('p','由步道入口沿青綠路帶走到等候框。過等候點後直走到轉角，轉向入口可步行進公共等候室。回程由原門出去，沿橘色箭頭。',{class:'city-local-note'}),
-        element('p','只開放公共等候區，沒有登機或接駁服務。汽車、機車及民航機仍為靜態展示。',{class:'city-local-note'}));
+      if(desk){
+        // The exhibit and the photo control should both fit the short drawer.
+        const note={
+          'camp-visitor':'從中庭進場地轉型與公共空間展室，走原門回來。',
+          'passenger-pier':'沿坡道觀海，不登船。原路回岸，跟金黃線到市中心站。',
+          'aviation-terminal':'沿青綠箭頭進航廈領票，循橘線回步道。'
+        };
+        localNote.textContent=getEngine()?note[place.id]:'圖文備援可原地操作。步行動線需載入立體場景。';
+      }
       if(place.id!=='power-hall')localPlaces.append(...districts.filter(other=>other.districtGroup===place.districtGroup&&other.id!==place.id)
         .map(other=>visit(cinemaFallback&&other.id==='shopping-centre'?'回購物中心一樓':'前往'+other.name,other.id)));
     }else if(!habitat){
@@ -641,7 +653,7 @@ export function createCityExpansion({go,showDialog,getEngine,observationEntry,in
     }
     // Entering by URL can render the observation menu before the walk is ready.
     // Rebuild it on either edge, including a lost context at the same desk.
-    const stillGuide=!getEngine()&&(district==='fire-station'||district==='police-station'||
+    const stillGuide=!getEngine()&&(fieldDesks.some(d=>d.place===district)||district==='fire-station'||district==='police-station'||
       district==='island-station'||district==='island-sports'||district.startsWith('metro-')||
       district.startsWith('shuttle-'));
     const key=state.gymGuide?'gym:guide':marketView?'market':cinemaFallback?'cinema:still-upper':
@@ -1011,7 +1023,7 @@ export function createCityExpansion({go,showDialog,getEngine,observationEntry,in
   // Keep the walking camera and the original equipment in place. A late
   // district import must never reopen a cancelled visit.
   let job,failures=0;
-  function openDuty(kind,origin){
+  function openDuty(kind,origin,goal){
     if(job)return;
     closeMenu();
     const walk=getEngine();
@@ -1024,7 +1036,7 @@ export function createCityExpansion({go,showDialog,getEngine,observationEntry,in
     loading.onkeydown=e=>e.stopPropagation();
     loading.oncancel=e=>{e.preventDefault();close();};
     const mount=byId('city-scene');
-    const ticket=job={close};
+    const ticket=job={close,place:location};
     function close(){
       if(job!==ticket)return;
       job=null;
@@ -1041,7 +1053,8 @@ export function createCityExpansion({go,showDialog,getEngine,observationEntry,in
         const [task,ui,labels]=await Promise.all([get('./careers/'+kind+'.min.js?v='+(kind==='traffic'?2:1)),
           get('./challenge-room.min.js?v=1'),get('./challenge-labels.js?v=3')]);
         if(job!==ticket)return;
-        ticket.view=task.open(origin,ui,labels,close);
+        if(ticket.place!==location)return close();
+        ticket.view=task.open(origin,ui,labels,close,ticket.place,goal);
         loading.close();loading.remove();
       }catch(error){
         failures++;
@@ -1130,7 +1143,11 @@ export function createCityExpansion({go,showDialog,getEngine,observationEntry,in
     openBodyCard(trigger){return reading.card(readingList[2][2],trigger,'體育館 · 1F 健身房');},
     // Shared search links and passport returns never imply consent to play media.
     openStarMeter(opener){if(location===twinkleSeal.place)return openTwinkle(opener);},
+    openField(task){
+      if(location===task.place)return openDuty('field',placeToggle,task.id);
+    },
     openAtFixture(key,opener,desk){
+      if(key==='studyField'&&fieldDesks.some(d=>d.place===location))return openDuty('field',opener);
       if(location==='police-station'&&key==='studyTraffic')return openDuty('traffic',opener);
       if(location==='fire-station'&&key==='studyIntake')return openDuty('intake',opener);
       if(location==='spaceport'&&key==='studyBoard')return activatePlace(opener);

@@ -70,4 +70,22 @@ export const twinkleSeal={
   name:'星星眨眼',id:'sky-twinkle',place:'observatory',zone:'星空觀測',source:'觀月台星光測量板',
   instruction:'在觀月台選「星星眨眼」。記下星光的起伏，只改大氣擾動或曝光時間，再比較同一顆星。'
 };
-export const challenges=[...moonSeals,...fireSeals,...civicSeals,...sportSeals,...coastSeals,...pilotSeals,skiSeal,droneSeal,driveSeal,twinkleSeal];
+// One record per task. The walking prompt, observer, stamp, lights and
+// search all point at the same site. Only the selected desk loads its art.
+export const fieldDesks=[
+  {place:'camp-visitor',button:'軍營體驗',zone:'軍營體驗',source:'軍營展示區中庭',entries:[
+    ['camp-day','入營第一天','在軍營體驗核對報到證、挑選防護用品，再看腳印完成節奏測驗。',['入營流程','裝備認識','體能測驗']],
+    ['camp-compare','刺針與愛國者','切換熱影和接球示意，分辨哪項是剛量到的訊號，哪項是在推估未來。',['刺針','愛國者','Stinger','Patriot']],
+    ['camp-command','防空陣地指揮官','在虛構的天空棋盤比對圖形與刻點。分清練習靶和假訊號，留意飛彈與曝光格。',['防空指揮官','雷達判讀']]
+  ]},
+  {place:'aviation-terminal',button:'看響尾蛇',zone:'航空原理展',source:'航空交通區步道口',entries:[
+    ['air-sidewinder','響尾蛇','用空對空的紅外追蹤案例，比較熱點直行和蛇行時留下的兩條軌跡。',['AIM-9X','響尾蛇飛彈','蛇行機動']]
+  ]},
+  {place:'passenger-pier',button:'看雄風三型',zone:'港灣原理展',source:'客運棧橋候船棚',entries:[
+    ['port-hf3','雄風三型','從側面觀察掠海飛行，換一種海床深度。這是臺灣研發的例子，看看飛行高度要從哪裡量。',['雄三','雄風三型飛彈','掠海飛行','HF-3']]
+  ]}
+].map(({place,button,zone,source,entries})=>({
+  place,button,zone,seals:entries.map(([id,name,instruction,aliases])=>({id,name,place,zone,source,instruction,aliases}))
+}));
+export const challenges=[...moonSeals,...fireSeals,...civicSeals,...sportSeals,...coastSeals,...pilotSeals,skiSeal,droneSeal,driveSeal,twinkleSeal,
+  ...fieldDesks.flatMap(d=>d.seals)];

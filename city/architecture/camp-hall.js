@@ -31,6 +31,12 @@ export function buildCourt(b,rooms){
       box(r.accent,a*pointer.offset,2.282,pointer.z,pointer.width,.465,pointer.depth);
       sign((a<0?'':'←  ')+r.name+(a<0?'  →':''),a*pointer.offset,2.282,pointer.z-.079,2.057,.393,pi,r.ink);
     }
+    // A two-sided panel on the existing lintel. The centre aisle stays open.
+    box(steel,0,pointer.header-.263,pointer.z,1.84,.094,.19);
+    box(steel,0,pointer.header,pointer.z,1.83,.428,.109);
+    box(light,0,pointer.header+.227,pointer.z,1.86,.043,.139);
+    for(const side of [-1,1])
+      sign('軍營體驗',0,pointer.header,pointer.z+side*.074,1.54,.344,side<0?pi:0,'#174e50');
     s.finish();
   });
 }

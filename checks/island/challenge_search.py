@@ -10,7 +10,15 @@ from browser import server, sync_playwright, settle
 from campus import press, save
 
 # These literals are the expected public labels, independent of the index.
+FIELD={
+    'day':('camp-visitor','camp-day','入營第一天','軍營體驗','issue',['裝備認識']),
+    'compare':('camp-visitor','camp-compare','刺針與愛國者','軍營體驗','see',['刺針','愛國者']),
+    'command':('camp-visitor','camp-command','防空陣地指揮官','軍營體驗','brief',['雷達判讀']),
+    'heat':('aviation-terminal','air-sidewinder','響尾蛇','航空原理展','see',['AIM-9X']),
+    'hf3':('passenger-pier','port-hf3','雄風三型','港灣原理展','see',['雄三'])
+}
 SETS={
+    **{k:(site,[(id,q) for q in [name,*aliases,'✓ '+zone+' · '+name]]) for k,(site,id,name,zone,_,aliases) in FIELD.items()},
     'twinkle':('observatory',[
         ('sky-twinkle','星星眨眼'),
         ('sky-twinkle','✓ 星空觀測 · 星星眨眼'),
@@ -138,12 +146,23 @@ def run(browser,site,width,out,kind,links):
             save(p,out,kind+'-'+str(i))
             assert row['key']=='guide:knowledge-city' and params.get('place')==[place]
             assert params.get('goal')==[goal] and 'articles.html?' in params['returnTo'][0]
-            assert name.split(' · ')[-1] in row['title'] and link.is_visible(),row
+            wanted=FIELD[kind][2] if kind in FIELD else name.split(' · ')[-1]
+            assert wanted in row['title'] and link.is_visible(),row
             assert p.evaluate('document.documentElement.scrollWidth<=innerWidth+1')
             if links and (i==len(terms)-1 or kind=='twinkle'):
                 press(p,'#'+link.get_attribute('id'))
                 p.wait_for_url('**/knowledge-city.html?**')
                 row['source']=p.locator('#island-version').get_attribute('href')
+                if kind in FIELD:
+                    expected=FIELD[kind][4]
+                    box=p.locator(f'#field-room[open][data-desk="{goal}"][data-page="{expected}"]')
+                    box.wait_for(timeout=96000)
+                    row['action']=box.locator('h2').inner_text()
+                    assert wanted==row['action']
+                    assert not p.locator('video[src]').count()
+                    save(p,out,kind+'-desk')
+                    press(p,'#field-room [data-do="close"]')
+                    box.wait_for(state='detached')
                 if kind=='twinkle':
                     go=p.locator('#exhibit[open] #tw-save')
                     go.wait_for(timeout=91000)
