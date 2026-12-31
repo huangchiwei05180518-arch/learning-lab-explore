@@ -60,6 +60,10 @@ def check(v):
         doors=p.evaluate("""crossings.filter(q=>q.id==='clinic/inside'&&
             ['interior-ready','interior-release'].includes(q.phase))""")
         v.data['doorHistory']=doors
+        # A third, still building room would escape a ready/released count.
+        requests=p.evaluate("crossings.filter(q=>q.id==='clinic/inside'&&q.phase==='interior-request')")
+        v.data['doorRequests']=requests
+        assert len(requests)==2,requests
         assert [q['phase'] for q in doors]==['interior-ready','interior-release']*2,doors
     done(v)
 if __name__=='__main__':test_visit(check)

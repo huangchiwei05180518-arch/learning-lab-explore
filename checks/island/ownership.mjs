@@ -358,6 +358,20 @@ for(const [site,stop,key] of [[airfield,3,'airDesk'],[harbour,8,'deckLight'],[ai
   const route=loader.walkAt(here);
   const [,x,z,yaw,,elevation=0]=route.stops[stop];
   const target={...here,x,z,yaw,elevation};
+  if(site===clinic&&key==='checkIn'){
+    // The last two stops go back out to the pavement and slightly forward
+    // to the map arrival. Looking back is still an outdoor-only action.
+    const [,sx,sz,syaw]=route.stops[0];
+    const street={...here,x:sx,z:sz,yaw:syaw};
+    const start=events.length;
+    walk(street);
+    walk(here);
+    const requests=()=>events.slice(start).filter(([p,id])=>p==='interior-request'&&id===site.id+'/inside');
+    assert.equal(requests().length,0,'the street view must not rebuild the clinic');
+    // The next step from the map arrival should still prefetch the lobby.
+    walk({...here,x:here.x-.1*Math.sin(here.yaw),z:here.z-.1*Math.cos(here.yaw)});
+    assert.equal(requests().length,1,'start warming the lobby on approach');
+  }
   if(site===clinic||site===airfield&&key!=='tug'){
     assert.equal(loader.fixtureAt(target),undefined);
     walk(target);
