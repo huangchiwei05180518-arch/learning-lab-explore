@@ -1,3 +1,4 @@
+import {gridHall,waferLab} from './architecture/sites.js';
 import {planPost,spans} from './architecture/camp-post.js';
 import {campCollection} from './architecture/camp-collection.js';
 
@@ -76,7 +77,11 @@ export function planCamp(data){
   return rooms;
 }
 export const campRooms=planCamp(campCollection);
-export const post=planPost(campRooms,campOrigin);
+const neighbours=[gridHall,waferLab].flatMap(site=>{
+  const e=site.extension;
+  return e?[site.bounds(e.hall),site.bounds(e.orchard)]:[];
+});
+export const post=planPost(campRooms,campOrigin,neighbours);
 export const campAir=(x,z)=>spans(post.bounds,x,z)||Math.abs(x-1)<=2.32&&z>=campOrigin+13.38&&z<=post.top;
 export const campAirspace=(x,z)=>campAir(x,z)||(Math.abs(x-1)<10.66&&z>58&&z<=campOrigin+13.5);
 export const atPost=(x,z)=>post.inside(x,z)||post.area(x,z)||(z>=campOrigin+10&&z<=post.top&&Math.abs(x-1)<2.55?'post-walk':'');

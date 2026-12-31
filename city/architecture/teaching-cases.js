@@ -153,6 +153,27 @@ function sidePorch(s,e,t,d){
   for(let i=0;i<2;i++)for(const a of [-1,1])
     box(t.dark,a*.113,.132,1.27+.441*i,.292,.014,.071,0,-a*.54);
 }
+// The east door has an independent return face. Keep the original
+// switchback model and its caption beside the ramp, out of the aisle.
+function trailDoor(s,e,t,item,d){
+  const {box,sign}=s,{g}=e.garden;
+  const face=e.lip/2+item.plate[0]-e.garden.x;
+  box(t.dark,0,3.083,0,d,1.18,e.lip);
+  box(steel,0,2.708,0,d,.463,.252);
+  s.part({lintel:true,localGeometry:true},()=>{
+    sign(item.work.name,0,item.plate[1],face,1.707,.36,pi,t.ink);
+    sign('回展廊',0,item.plate[1],.137,1.53,.36,0,t.ink);
+  });
+  box(light,0,2.484,0,2*g,.025,.328);
+  for(const a of [-1,1]){
+    const w=d/2-g;
+    box(t.wall,a*(g+w/2),1.29,0,w,2.475,e.lip);
+    box(t.dark,a*(g+.057),1.29,0,.114,2.46,.267);
+    box(t.metal,a*(g+.154),1.38,0,.082,2.45,.255);
+    box(t.dark,a*(g-.221),.131,-.876,.07,.014,2.11);
+    for(const u of [-.446,.288,.992])box(wood,a*.128,.137,u,.322,.012,.064,0,a*.576);
+  }
+}
 function section(s,e,t,item){
   const {box,pane,group}=s;
   const {x,half,lip,side}=e,{z,lights}=item,d=item.end-item.at;
@@ -163,6 +184,7 @@ function section(s,e,t,item){
     box(t.dark,x-side*.368+a*.807,.124,z,.056,.014,d);
     group(x+a*(half-lip*.5),0,z,a*pi/2,()=>{
       if(a===-1&&e.sideDoor?.z===z)return sidePorch(s,e,t,d);
+      if(a===1&&item.landing)return trailDoor(s,e,t,item,d);
       box(t.wall,0,.481,0,d,.894,lip);
       box(t.dark,0,.187,0,d,.141,lip+.035);
       box(t.metal,0,.911,0,d,.124,lip+.103);
@@ -258,6 +280,11 @@ function specimen(s,{model,size:[w,d,h],parts}){
   }else throw Error('Exhibit needs model or parts');
 }
 function cabinet(s,e,t,item,render){
+  if(item.landing){
+    const [l,r,n,f]=item.base,u=(l+r)/2,v=(n+f)/2;
+    return s.group(u,0,v,-pi/2,()=>cabinet(s,e,t,{...item,landing:false,x:0,z:0,
+      plate:[item.work.size[1]/2-.087,2.649,0]},render));
+  }
   const {box,sign,group}=s,{work,width,x,z}=item;
   const d=work.size[1],yaw=-e.side*pi/2;
   group(x,0,z,yaw,()=>{

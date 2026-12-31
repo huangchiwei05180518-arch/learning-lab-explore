@@ -1,4 +1,5 @@
 // Original fictional teaching exhibit. No real service routes or scale.
+import {inGarden} from './architecture/rain-plan.js';
 import {gridEquipment,facultyDesk} from './architecture/power-collection.js';
 import {teachingNear,teachingInterior,sideEntry} from './architecture/teaching-wing.js';
 import {gridHall as site} from './architecture/sites.js';
@@ -34,6 +35,7 @@ export function powerStage(x,z){
   const [u,v]=site.local(x,z);
   if(teachingInterior(site.extension,u,v))return 'gallery';
   if(sideEntry(site.extension,u,v))return 'sideDoor';
+  if(inGarden(site.extension?.garden,u,v))return 'roofGarden';
   if(site.within(x,z,site.enclosure)){
     const atMark=Math.hypot(x-powerAnchor.x,z-powerAnchor.z)<=powerAnchor.radius;
     return atMark||powerIndex(x,z)>=0?'observation':'hall';

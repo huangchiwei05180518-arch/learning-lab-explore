@@ -177,7 +177,12 @@ if(empty){
     assert.ok(site.roofAt(x,z)>3.945);
     assert.ok(tour.stops.some(([name,...v])=>name==='看'+work.name&&v.every((n,j)=>n===view[j])));
     step(...view);step(x,at+.1);
-    assert.equal(canWalk(piece.x,z),false);
+    if(piece.landing){
+      assert.equal(canWalk(piece.x,z),true);
+      const [l,r,n,f]=piece.base;
+      assert.equal(canWalk((l+r)/2,(n+f)/2),false);
+      assert.ok(hit(solid,(l+r)/2,.45,n-.18,0,0,1,.53));
+    }else assert.equal(canWalk(piece.x,z),false);
     const west=e.sideDoor&&work.id==='court';
     if(west){
       const {x:l,g,lo,hi,lane:[start],plate}=e.sideDoor;
@@ -205,6 +210,16 @@ if(empty){
     }
     for(const s of [-1,1]){
       if(west&&s===-1)continue;
+      if(piece.landing&&s===1){
+        const {x:r,g}=e.garden.door;
+        for(const u of [z-g+.17,z,z+g-.17]){
+          for(let a=x;a<r+1.86;a+=.066)step(a,u);
+          for(const h of [.334,1.76,2.366])
+            assert.equal(hit(all,r-.49,h,u,1,0,0,.979),undefined);
+        }
+        for(const d of [-1,1])assert.equal(canWalk(r,z+d*(g+.124)),false);
+        continue;
+      }
       assert.equal(canWalk(x+s*half,z),false);
       assert.ok(hit(solid,x+s*(half-.231),.417,z,s,0,0,.4)<.218);
     }
@@ -232,7 +247,12 @@ if(empty){
   assert.ok(hit(glass,x+.216,1.783,end-.555,0,0,1,.74)>.53);
   assert.ok(hit(preview,x,6,back-.052,0,-1,0,3.577)>2);
   assert.equal(hit(preview,x,6,back+.338,0,-1,0,3.577),undefined);
-  if(deep)assert.ok(back>100);
+  if(deep){
+    assert.ok(back>100);
+    const {post}=await import('../../city/camp-exhibition.js');
+    assert.ok(post.top>=site.bounds(e.orchard)[3]+1.67,'extended aisle reaches the camp fence');
+    assert.equal(districtAt(...post.tables[1].slice(2,4)).id,'camp-visitor');
+  }
   console.log(e.flags,items.length,'works',+(back-front).toFixed(3),'metres, back',+back.toFixed(4));
 }
 const [x,z]=site.entrances[tour.id],pos={x,z,elevation:0};

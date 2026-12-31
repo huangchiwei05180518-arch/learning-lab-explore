@@ -702,13 +702,13 @@ export function createCityExpansion({go,showDialog,getEngine,observationEntry,in
       waferMount.hidden=!(waferStation||flatGallery||transferring);
       waferRun.sync(flatGallery,waferStation?.id,transferring);
     }
-    const slopeVisit=!flatGallery&&(state.power==='sideDoor'||state.power==='gallery');
+    const slopeVisit=!flatGallery&&(state.power==='sideDoor'||state.power==='gallery'||state.power==='roofGarden');
     const gridMoving=state.travelling==='power-hall';
     powerReady=Boolean(powerMount&&!state.flying&&(state.power==='observation'||flatGallery||gridMoving));
     if(powerMount){
       if(flatGallery)localNote.hidden=false;
       localNote.textContent=flatGallery?'圖文備援・3D 展示未載入，可依序查看五站。':
-        slopeVisit?'從綠線進側門，看三個展台。看完由原門回步道，或經休息廊去電力站。':'穿過正門，走到燈形標記前；看完沿原門回街。';
+        slopeVisit?'穿過展廊往東上坡試雨。回程走西門，或沿休息廊走回電力站。':'穿過正門，走到燈形標記前；看完沿原門回街。';
       if(!powerReady)syncPowerExhibit(null);
       else powerController?.setMoving(gridMoving);
       const line=mountedPowerHost?.querySelector("[data-line-open]");
@@ -1176,6 +1176,10 @@ export function createCityExpansion({go,showDialog,getEngine,observationEntry,in
       if(location===task.place)return openDuty('field',placeToggle,task.id);
     },
     openAtFixture(key,opener,desk){
+      if(key==='studyRain'&&location==='power-hall'){
+        const desk=getEngine()?.rainDesk();
+        if(desk)return openDuty('rain-shift',opener,desk);
+      }
       if(key==='studyCampDuty'&&location==='camp-visitor'){
         const journal=getEngine()?.dutyDesk();
         if(journal)return openDuty('camp-round',opener,journal);

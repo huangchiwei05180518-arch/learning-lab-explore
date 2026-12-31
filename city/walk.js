@@ -22,6 +22,8 @@ import {stationIndoorAt,stationZoneAt,stationFlightArea} from './island-station.
 import {hospitalPlan} from './architecture/civic-landmarks/hospital-plan.js';
 import {hospitalAreaAt,hospitalInteriorAt,clinicDesk,bed} from './hospital-lobby.js?v=city-hospital-lobby-1';
 import {createCampShift} from './camp-shift.js';
+import {inGarden} from './architecture/rain-plan.js';
+import {createRainVisit} from './rain-visit.js';
 import {campAirspace,campAir,atPost,campIndoorAt,campRoof,campRooms,campEntry,campOrigin} from './camp-exhibition.js?v=city-camp-indoors-1';
 import {civicViews,civicLintel} from './architecture/civic-plan.js';
 import {civicRoomAt,civicInteriorLabel} from './civic-rooms.js?v=island-streets-1';
@@ -56,7 +58,7 @@ import {canWalk,halls,hallAt,plazaStart,sportsDoor,doors,enterRoom,outsideDoor,r
 import {skiSeal,droneSeal,fieldDesks} from './challenge-labels.js?v=1';
 import {districts, districtAt, districtById, observationPosition} from './districts.js?v=island-streets-1';
 import {districtMeshes, trailMeshes, streetMeshes, metroMeshes, shuttleMeshes} from './district-world.js?v=island-streets-1';
-import {canFlyAt,coastline,seaLevel,eyeHeight,oceanDepth,oceanStage,walkingHeight} from './terrain.js?v=city-seabed-2';
+import {canFlyAt,coastline,seaLevel,eyeHeight,oceanDepth,oceanStage,walkingHeight,terrainHeight} from './terrain.js?v=city-seabed-2';
 
 import {buildWavePulse} from './wave-pulse.js';
 import {buildSlitParts,slitView} from './slit-apparatus.js';
@@ -123,6 +125,9 @@ const shortViews=portEquipment.map(([d])=>{
   const tilt={missionBoard:0,crewSeal:.137,crewWindow:-.184,recovery:-.035,studyFlight:.277};
   return {x,z,yaw,pitch,offset:tilt[d.id]||0};
 });
+const rainDeck=gridHall.extension?.garden;
+const rainViews=(rainDeck?.benches||[]).map(t=>gridHall.pose(t.slice(2)));
+const atGarden=(x,z)=>inGarden(rainDeck,...gridHall.local(x,z));
 const gridViews=powerBenches.map(b=>gridHall.pose(b.views[0]));
 // Keep the eye on the street side of the teaching plate. Ease to a
 // reading distance on the open paving instead of an extreme fish-eye
@@ -228,6 +233,16 @@ function frameExhibit(camera,place,height){
   // At each desk, keep the physical progress rail inside the frame and
   // above the thumb controls. Fade out on departure or free look without
   // moving the saved pose or shifting the painted floor markers.
+  if(!place.room&&!place.flying&&atGarden(place.x,place.z)){
+    for(const [x,z,yaw,pitch] of rainViews){
+      const d=Math.hypot(x-place.x,z-place.z)/gridHall.scale;
+      if(d>=1.56)continue;
+      const w=(1-T.MathUtils.smoothstep(d,.23,1.56))*T.MathUtils.smoothstep(Math.cos(place.yaw-yaw),.67,.98);
+      const short=1-T.MathUtils.smoothstep(height,380,570);
+      camera.fov+=w*Math.max(0,65+19*short-camera.fov);
+      return (.057+short*.061)*w*(1-T.MathUtils.smoothstep(Math.abs(place.pitch-pitch),.08,.55));
+    }
+  }
   if(!place.room&&!place.flying&&!place.elevation&&gridHall.within(place.x,place.z,gridHall.enclosure)){
     for(const [x,z,yaw,pitch] of gridViews){
       const d=Math.hypot(x-place.x,z-place.z)/gridHall.scale;
@@ -431,6 +446,14 @@ function frameReadout(camera,place){
 }
 function activityLens(place,aspect,base){
   if(place.elevation||place.flying)return base;
+  for(const [x,z,yaw] of rainViews){
+    const d=Math.hypot(place.x-x,place.z-z)/gridHall.scale;
+    if(d>=1.56)continue;
+    const weight=(1-T.MathUtils.smoothstep(d,.21,1.56))*
+      T.MathUtils.smoothstep(Math.cos(place.yaw-yaw),.68,.98);
+    const open=T.MathUtils.clamp(2*Math.atan(.54/aspect)*180/Math.PI,65,104);
+    return T.MathUtils.lerp(base,Math.max(base,open),weight);
+  }
   for(const {x,z,yaw,w,h,d} of courtFrames){
     if(Math.abs(place.x-x)>1.3||Math.abs(place.z-z)>1.3)continue;
     const weight=(1-T.MathUtils.smoothstep(Math.hypot(place.x-x,place.z-z),.12,1.26))*
@@ -618,8 +641,8 @@ export async function startWalk(canvas, onChange, onLost, {stage,cards=new Map()
       if(districtAt(p.x,p.z,p.elevation)?.id===place)return ['studyField',button];
     }
   }
-  const duty=createCampShift();
-  const equipment=createEquipment(place,useButton,refresh,(p,v,s)=>duty.fixture(p)||blocks.fixtureAt(p,v,s)||exhibitAt(p));
+  const duty=createCampShift(),rain=createRainVisit();
+  const equipment=createEquipment(place,useButton,refresh,(p,v,s)=>duty.fixture(p)||rain.fixture(p)||blocks.fixtureAt(p,v,s)||exhibitAt(p));
   const common=sceneBytes([campus,car,van,trails,street,ground],!context);
   let studyBudget=null,photoBytes=0,overlayBytes=0;
   // An observation can run on top of an open telescope. Never overwrite
@@ -747,6 +770,9 @@ export async function startWalk(canvas, onChange, onLost, {stage,cards=new Map()
     const key=useButton.dataset.equipment;
     if((key==='waferAir'||key==='waferBox')&&equipment.pending(key))return;
     if(key==='startCamp')return startCamp();
+    if(key==='startRain'){
+      rain.begin(true);return followRain();
+    }
     if(key.startsWith('study'))return onStudy(key,useButton);
     if(key==='labPlate'||key==='labCompare'||key==='labCopy'){
       if(key==='labCopy')recordSlits();
@@ -826,7 +852,13 @@ export async function startWalk(canvas, onChange, onLost, {stage,cards=new Map()
   bindAction(viewer.querySelector('#near-action'),null,()=>!place.room&&!!facingDoor(place));
   bindAction(useButton,operate);
   const guide=viewer.querySelector('#building-visit');
-  const visit=createVisit(place,guide,indoorAdvance,p=>duty.route(p)||blocks.walkAt(p));
+  const visit=createVisit(place,guide,indoorAdvance,p=>duty.route(p)||rain.route(p)||blocks.walkAt(p));
+  function followRain(){
+    if(paused||disposed||inTransit()||!rain.route(place))return;
+    canvas.focus({preventScroll:true});stop();notify();
+    if(!rain.fixture(place))visit.start();
+    notify();refresh();
+  }
   function startCamp(){
     if(paused||disposed||labView||place.flying||inTransit()||
         districtAt(place.x,place.z,place.elevation)?.id!=='camp-visitor')return;
@@ -971,7 +1003,7 @@ export async function startWalk(canvas, onChange, onLost, {stage,cards=new Map()
         stairEyeLevel(...mall.local(place.x,place.z),place.elevation):place.elevation;
       const indoorHeight=place.room==='physics'?labEyeHeight(place):place.elevation;
       const ground=place.room?.094+indoorHeight:metro.busy()?subwayY+metroFloor:islandLine.busy()?.132:
-        below?place.elevation:walkingHeight(place.x,place.z)+floor;
+        below?place.elevation:place.flying?terrainHeight(place.x,place.z):walkingHeight(place.x,place.z)+floor;
       const liftBase=T.MathUtils.lerp(ground,Math.max(0,ground),Math.min(1,visualLift/5));
       camera.position.set(place.x,liftBase+eyeHeight+visualLift+(thumbs?.height||0),place.z);
       let pitch=place.pitch+frameExhibit(camera,place,viewer.clientHeight);
@@ -1129,7 +1161,8 @@ export async function startWalk(canvas, onChange, onLost, {stage,cards=new Map()
     if(guide&&!visit.moving&&betweenAirDoors(place)&&
         (!equipment.active('waferAir')||equipment.pending('waferAir')))guide.hidden=true;
     if(guide&&!visit.moving&&!useButton?.hidden&&
-       ['studyCampDuty','startCamp'].includes(useButton?.dataset.equipment))guide.hidden=true;
+       (['studyCampDuty','startCamp','studyRain'].includes(useButton?.dataset.equipment)||
+        useButton?.dataset.equipment==='startRain'&&powerStage(place.x,place.z)==='roofGarden'))guide.hidden=true;
     const next=state(status);
     // Use the same place as the visit and Return buttons. Market stalls
     // share a reading source with the boutique, but have their own map ID.
@@ -1156,7 +1189,7 @@ export async function startWalk(canvas, onChange, onLost, {stage,cards=new Map()
     if(place.mode!=='walk'||place.room||labView||inspection||inTransit()||fixedExperiment)return false;
     if(place.flying)return true;
     if(place.elevation||newInteriorAt(x,z)||mallRoomAt(x,z)||landsideIndoor(x,z)||
-       waferInteriorAt(x,z)||powerInteriorAt(x,z)||metroLevel(x,z)||sportsFoot(x,z)||
+       waferInteriorAt(x,z)||powerInteriorAt(x,z)||atGarden(x,z)||metroLevel(x,z)||sportsFoot(x,z)||
        spaceCentre.within(x,z,spaceCentre.hall)||oceanDepth(x,camera.position.y,z))return false;
     return ![school,library,fire,civic,clinic].some(s=>s.within(x,z));
   }
@@ -1356,6 +1389,7 @@ export async function startWalk(canvas, onChange, onLost, {stage,cards=new Map()
     const court=districtGroups.get('camp-visitor/low');
     if(court?.visible)for(const item of court.children)if(item.userData.lintel)frameInlay(item);
     if(blocks.showing('camp-yard'))blocks.present('camp-yard',duty.journal);
+    if(blocks.showing('grid'))blocks.present('grid',rain.log.sample);
     blocks.present('rail',islandLine);
     if(blocks.showing('rail/inside'))blocks.present('rail/inside',{ticket:islandLine.ticket,printing:equipment.active('isleTicket')});
     if(blocks.present('metro',metro))car.visible=false;
@@ -1614,7 +1648,7 @@ export async function startWalk(canvas, onChange, onLost, {stage,cards=new Map()
     const speed=(place.flying?12.5:interior&&place.elevation<-.08?2.35:walking)*(!interior&&!labSteps&&!escalator&&sprinting&&forward>0?1.6:1);
     const dx=(-Math.sin(place.yaw)*forward+Math.cos(place.yaw)*strafe)*dt*speed/length;
     const dz=(-Math.cos(place.yaw)*forward-Math.sin(place.yaw)*strafe)*dt*speed/length;
-    if(place.flying&&campAirspace(place.x,place.z)){
+    if((place.flying&&landingZone())||(!place.room&&!place.flying&&rainDeck&&gridHall.within(place.x,place.z,rainDeck.yard,1.11))){
       const n=Math.max(1,Math.ceil(Math.hypot(dx,dz)/.128));
       for(let i=0;i<n;i++)translate(dx/n,dz/n);
     }else if(interior||sportsFoot(place.x+dx,place.z+dz)){
@@ -1623,7 +1657,7 @@ export async function startWalk(canvas, onChange, onLost, {stage,cards=new Map()
     }else translate(dx,dz);
     if(place.flying){
       const lift=axis('rise','sink');
-      const over=campAirspace(place.x,place.z);
+      const over=landingZone();
       const floor=over?Math.max(.06,roofAt(place.x,place.z)-eyeHeight):Math.max(3,roofAt(place.x,place.z)-eyeHeight);
       place.lift=T.MathUtils.clamp(place.lift+lift*dt*10,floor,48);
       if(over&&lift<0&&place.lift<=.06&&!postHold())toggleFlight();
@@ -1718,7 +1752,7 @@ export async function startWalk(canvas, onChange, onLost, {stage,cards=new Map()
     }
     if(thumbs?.step(elapsed))dirty=true;
     if(visualLift!==place.lift){
-      const k=campAirspace(place.x,place.z)?Math.min(.28,elapsed*6):Math.min(1,elapsed*10);
+      const k=landingZone()?Math.min(.28,elapsed*6):Math.min(1,elapsed*10);
       visualLift=Math.abs(visualLift-place.lift)<.05?place.lift:T.MathUtils.lerp(visualLift,place.lift,k);
       dirty=true;
     }
@@ -1801,10 +1835,13 @@ export async function startWalk(canvas, onChange, onLost, {stage,cards=new Map()
       &&!newInteriorAt(x,z)&&!forecourtRestCovered(x,z)&&pierStage(x,z)!=='service'
       &&!landsideIndoor(x,z)&&!waferInteriorAt(x,z)&&!powerInteriorAt(x,z)&&!mallRoomAt(x,z)));
   }
-  // Refuse an obstructed landing over the guardhouse or drill yard.
+  // Refuse an obstructed landing over the guardhouse, drill yard or planted roof.
   // Stay above that point so the visitor can move to the adjacent grass.
+  function landingZone(){
+    return campAirspace(place.x,place.z)||!!rainDeck&&gridHall.within(place.x,place.z,rainDeck.yard,2);
+  }
   function postHold(){
-    return place.flying&&campAirspace(place.x,place.z)&&
+    return place.flying&&landingZone()&&
       (!canTakeOff()||!isWalkable(place.x,place.z)||shuttle.blocks(place.x,place.z));
   }
   function toggleFlight(){
@@ -2142,6 +2179,15 @@ export async function startWalk(canvas, onChange, onLost, {stage,cards=new Map()
     waferChecked(signed){equipment.setSwitch('waferCall',signed);notify();refresh();},
     startCamp,
     nextDuty:follow,
+    rainDesk(){
+      if(disposed||rain.fixture(place)?.[0]!=='studyRain')return;
+      rain.begin();
+      // Input remains suspended during the brief shower. Repaint in
+      // place without moving the visitor or creating a second renderer.
+      return {log:rain.log,follow:followRain,paint(){
+        if(!disposed&&paused&&blocks.showing('grid'))draw();
+      }};
+    },
     get onShift(){return duty.journal.at>=0&&duty.journal.at<6;},
     dutyDesk(){
       if(disposed||!duty.workAt(place))return;

@@ -153,7 +153,14 @@ function planShapes(){
       for(const bed of s.beds)draw(bed,'栽培畦','plot');
     }else if(s.extension||s.id==='clinic'){
       for(const r of s.zones||[s.footprint]){
+        const a=s.extension?.garden;
         if(r===s.extension?.terrace)area(r,'展廊前庭');
+        else if(a&&r===a.yard){
+          area(r,'試雨步道');
+          draw(a.tray,'植栽屋頂','plot');
+          draw(a.ramp,'屋頂步道','deck');
+          draw(a.bed,'雨水花園','plot');
+        }else if(a&&r===a.mini)draw(r,'步道模型','object');
         else draw(r);
       }
     }else draw(s.footprint);
@@ -236,6 +243,10 @@ export async function openings(d){
     if(site.extension?.sideDoor){
       const {x,z,lo,hi}=site.extension.sideDoor;
       portals.push({id,point:site.world(x,z),edge:[site.world(x,lo),site.world(x,hi)],label:site.extension.flags+'側門'});
+      if(site.extension.garden){
+        const {x,z,lo,hi}=site.extension.garden.door;
+        portals.push({id,point:site.world(x,z),edge:[site.world(x,lo),site.world(x,hi)],label:'屋頂步道東門'});
+      }
     }
   }
   for(const room of mallRooms){

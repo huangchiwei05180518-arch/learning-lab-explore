@@ -1,4 +1,5 @@
-import {spaceCentre} from './architecture/sites.js';
+import {spaceCentre,gridHall} from './architecture/sites.js';
+import {gardenHeight,inBox} from './architecture/rain-plan.js';
 // A connected landscape. The river descends between two ridges before opening
 // onto the coast. Both the mesh and the walking camera sample this surface.
 export const landscape={west:16,east:158,north:-125,south:67};
@@ -106,7 +107,16 @@ export function canWalkLandscape(x,z){
   return x<coastline(z)||distanceToPath(x,z,coastWalk)<marineWidth;
 }
 
-export const walkingHeight=terrainHeight;
+// The raised walk is the top of a closed tank. It follows the same
+// continuous ground profile in guide, manual walk and restored camera.
+export function walkingHeight(x,z){
+  const a=gridHall.extension?.garden;
+  if(a){
+    const [u,v]=gridHall.local(x,z);
+    if(inBox(a.ramp,u,v))return gardenHeight(a,u);
+  }
+  return terrainHeight(x,z);
+}
 
 export function oceanDepth(x,y,z){
   return x>=coastline(z)?Math.max(0,seaLevel-y):0;

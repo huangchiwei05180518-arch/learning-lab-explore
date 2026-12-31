@@ -106,13 +106,33 @@ export function teachingSilhouette(b,site){
     b.box(fern,l-.18,3.13,z,.68,.16,g*2+.52);
     // Mirror the threshold and the outline of the case while the
     // detailed equipment is being fetched. No extra label atlas.
-    b.box(fern,r-.19,1.25,z,.38,2.5,g*2);
+    if(e.garden){
+      const a=e.garden,run=a.crown-a.foot,len=Math.hypot(run,a.rise);
+      const low=r+a.foot,high=r+a.crown,last=r+a.end;
+      b.box(fern,r,2.722,z,.22,.416,g*2);
+      b.box(steel,high,.11,z-1.52,last-high,.22,5.22);
+      b.box(steel,(last+high)/2,a.rise/2,z-1.52,last-high,a.rise,5.22);
+      b.box(leaf,(last+high)/2,a.rise+.054,z-1.52,last-high,.18,5.22);
+      for(const [h,color,q,w]of [[.01,leaf,-1.52,5.23],[.125,bronze,0,2.03]]){
+        b.box(color,(low+high)/2,a.rise/2+h,z+q,len,.12,w,0,0,Math.atan2(a.rise,run));
+      }
+      for(let i=0;i<5;i++){
+        const h=(i+.7)*a.rise/5;
+        b.box(steel,low+run*(i+.5)/5,h/2,z-1.52,run/5,h,5.09);
+      }
+      b.box(steel,(last+high)/2,a.rise+2.28,z-2.17,2.13,.376,.165);
+      for(const dx of [-.86,.86])b.box(steel,(last+high)/2+dx,a.rise+1.15,z-2.17,.097,2.2,.097);
+      const [u,v,n,k]=a.bed;
+      b.box(fern,(u+v)/2,.243,(n+k)/2,v-u,.488,k-n);
+      for(let i=1;i<4;i++)b.ball(leaf,u+i,.532,n+.92,.438,.468,.41);
+    }else b.box(fern,r-.19,1.25,z,.38,2.5,g*2);
     for(const a of [-1,1]){
       b.box(bronze,l-.064,1.31,z+a*(g+.07),.208,2.51,.137);
       b.box(fern,l-.838,.121,z+a*(g-.197),2.07,.018,.075);
     }
-    b.box(bronze,r-1.06,.426,z,1.095,.719,2*g);
-    b.box(leaf,r-1.06,1.093,z,.94,.659,1.603);
+    const [m1,m2,m3,m4]=e.garden?.mini||[r-1.06,r-1.06,z,z];
+    b.box(bronze,(m1+m2)/2,.426,(m3+m4)/2,1.095,.719,2*g);
+    b.box(leaf,(m1+m2)/2,1.093,(m3+m4)/2,.94,.659,1.603);
     b.box(pale,x-.95,.054,z,w+1.87,.108,g*2);
   }else b.box(wall,x,1.682,(n+f)/2,w,3.364,d);
   b.box(grid?fern:steel,x,3.525,(n+f)/2,w+.31,.336,d+.28);

@@ -14,10 +14,18 @@ function room(id,title,bounds,entries,h,eave=.28){
   return {id,title,bounds,entries,walls,w,h,roof};
 }
 
-export function planPost(rooms,origin){
-  const top=origin+Math.max(13.42,...rooms.map(r=>r.back+3.32));
+export function planPost(rooms,origin,neighbours=[]){
+  const west=-12.75,east=14.75;
+  let top=origin+Math.max(13.42,...rooms.map(r=>r.back+3.32));
+  // Workshop collections also grow south. The rear fence yields only to
+  // neighbouring rows that actually reach the yard. Leave a public path
+  // between the last planting and the fence. The front sentry stays put.
+  const gap=1.68;
+  for(const [l,r,n,s] of neighbours.slice().sort((a,b)=>a[2]-b[2])){
+    if(l<east+gap&&r>west-gap&&n<top+22.7+gap)top=Math.max(top,s+gap);
+  }
   const plot=(l,r,n,s)=>[l,r,top+n,top+s];
-  const bounds=plot(-12.75,14.75,0,22.7);
+  const bounds=plot(west,east,0,22.7);
   const spine=top+5.69;
   const side=[spine-1.07,spine+1.07];
   const booth=room('post-gate','營門哨所',[4.16,6.94,61.79,65.136],{west:[62.64,64.27]},3.57,.17);

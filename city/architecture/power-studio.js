@@ -1,3 +1,5 @@
+import {roofWalk} from './rain-garden.js';
+export {present} from './rain-garden.js';
 import {greenSlope} from './slope-forms.js';
 import {buildTeachingWing} from './teaching-cases.js';
 import {withWing} from './teaching-wing.js';
@@ -38,6 +40,7 @@ export function* build(list){
   greenSlope(s,site,true);s.finish();yield;
   s=studio(list);marks(s);faculty(s,briefing,true);s.finish();yield;
   yield* buildTeachingWing(list,site);
+  yield* roofWalk(list,site.extension?.garden);
   for(const [i,b] of powerBenches.entries()){
     s=studio(list);benchModel(s,b,i,powerBenches.length);s.finish();yield;
   }

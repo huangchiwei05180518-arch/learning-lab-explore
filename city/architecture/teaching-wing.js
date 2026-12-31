@@ -1,6 +1,7 @@
 // A public cross-street and garden sit between two active workshops and
 // the island's southern courtyard. Only circulation crosses the street.
 // The two display aisles grow behind the workshops, outside that courtyard.
+import {rainGarden,inGarden,inBox} from './rain-plan.js';
 const half=2.35,lip=.155,gate=.846;
 const within=([l,r,n,f],x,z,p=0)=>x>=l-p&&x<=r+p&&z>=n-p&&z<=f+p;
 export function workshopBack(mounts,rim){
@@ -66,6 +67,17 @@ export function teachingWing(id,works,rear){
   const beds=(grid?[[5.747,7.392],[9.438,11.264],[2.582,3.961]]:[[-11.401,-9.682],[-8.748,-7.491]])
     .map(([a,b])=>[a,b,front-.811,front-.037]);
   const furniture=[...supports,...beds];
+  if(bay){
+    // Open the facing wall in the same bay. Move the small switchback
+    // study to the lower landing, where the full-size path starts.
+    const a=room.garden=rainGarden(room,bay,aisle);
+    const {lo,hi}=a.door;
+    room.walls.splice(2,1,[r-lip,r,front,lo],[r-lip,r,hi,room.back]);
+    room.props.splice(room.props.indexOf(bay.base),1);
+    bay.landing=true;
+    bay.base=a.mini;
+    bay.plate=[r-.214,2.706,bay.z];
+  }
   const finalLabel=grid?'走到綠坡展廊後窗':'走到潔淨展廊後窗';
   const roof=grid?4.285:4.081;
   return {...room,grid,door,gap,rear,aisle,flags,terrace,posts,beds,furniture,finalLabel,roof};
@@ -88,21 +100,26 @@ export function teachingPlan(footprint,extension,wafer){
   ];
   if(wafer)wingRoof.unshift([mid-1.23,mid+1.23,n-.65,n,6.217]);
   if(!extension)return {eaves:footprint,wingRoof};
-  const {hall,terrace,roof,door,gap,rear,orchard}=extension;
+  const {hall,terrace,roof,door,gap,rear,orchard,garden}=extension;
   const cap=([a,b,c,d],pad,top)=>[a-pad,b+pad,c-pad,d+pad,top];
   wingRoof.push(cap(hall,.292,roof),cap(terrace,.142,3.846),cap(orchard,.167,3.764));
   if(extension.sideDoor){
     const {x,lo,hi}=extension.sideDoor;
     wingRoof.push([x-.546,x,lo-.292,hi+.292,3.219]);
   }
-  return {extension,zones:[footprint,terrace,hall],eaves:footprint,wingRoof,
+  const zones=[footprint,terrace,hall];
+  if(garden){
+    zones.push(garden.yard,garden.mini);
+    wingRoof.push(...garden.roofs);
+  }
+  return {extension,zones,eaves:footprint,wingRoof,
     rearOpening:[door-gap,0,rear-.24,door+gap,2.514,rear+.113]};
 }
 export function sideEntry(e,x,z){
   return !!e?.sideDoor&&within(e.sideDoor.lane,x,z);
 }
 export function teachingNear(e,x,z){
-  return !!e&&(within(e.hall,x,z)||within(e.terrace,x,z)||sideEntry(e,x,z));
+  return !!e&&(within(e.hall,x,z)||within(e.terrace,x,z)||sideEntry(e,x,z)||inGarden(e.garden,x,z));
 }
 export function teachingInterior(e,x,z){
   return !!e&&Math.abs(x-e.x)<e.inside&&z>e.front+.062&&z<e.end;
@@ -110,6 +127,12 @@ export function teachingInterior(e,x,z){
 export function teachingAccess(e,x,z){
   const {hall,terrace,front,gate,door,gap,rear}=e;
   if(z<rear-.34)return null;
+  if(e.garden){
+    const a=e.garden;
+    if(a.guards.some(b=>inBox(b,x,z,.132)))return false;
+    if(x>=a.x-e.lip-.02&&x<a.x+.162&&Math.abs(z-a.z)<a.g-.115)return true;
+    if(inBox(a.yard,x,z)&&x>a.x+.143)return true;
+  }
   if(within(e.orchard,x,z,.124))return false;
   if(z<rear+.162&&Math.abs(x-door)<gap+.121)
     return Math.abs(x-door)<gap-.105;
@@ -150,6 +173,7 @@ export function withWing(site,guide){
   if(e.sideDoor){
     const {x,z}=e.sideDoor;
     via.push([x-.38,z],[x+.42,z],[items[0].view[0],z]);
+    if(e.garden)via.push(...e.garden.via,...e.garden.benches.map(t=>t.slice(2,4)));
   }
   // A machine in the centre of the clean workshop splits the approach.
   if(!grid)via.push([door+1.318,rear-1.161],[door-1.318,rear-1.161]);
@@ -167,7 +191,7 @@ export function withWing(site,guide){
     if(!guided){
       const {x,z}=site.locate(place);
       const porch=Math.abs(x-e.x)<e.gate+.256&&z>e.aisle-.51&&z<=e.front+e.lip;
-      if(porch||sideEntry(e,x,z)||teachingInterior(e,x,z))return firstCase;
+      if(porch||sideEntry(e,x,z)||teachingInterior(e,x,z)||inGarden(e.garden,x,z))return firstCase;
       if(step===firstCase)step=0;
     }
     return guide.freeStep?.(place,step,guided)??step;
