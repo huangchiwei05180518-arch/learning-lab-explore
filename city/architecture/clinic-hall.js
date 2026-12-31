@@ -207,8 +207,8 @@ export function waiting(s){
   const {box,tube,ring,sign,soft,group,part}=s;
   group(...clinicSeats.mount(),()=>{
     // Centre the whole board below the two rows of controls even at 320×568.
-    const board=-.165;
-    queue(s,board,1.688,-.315,1.637);
+    const board=-.187;
+    queue(s,board,1.688,-.315,1.449);
     box(steel,board,1.056,-.361,.069,1.207,.066);
     box(steel,0,.386,0,2.029,.078,.145);
     for(const a of [-1,1]){

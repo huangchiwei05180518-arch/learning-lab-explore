@@ -90,8 +90,14 @@ def check_board(v):
     assert len(strokes)>350
     x,y=zip(*strokes)
     margin=min(y)-edge
-    v.data['queueInk']=dict(ink=[min(x),min(y),max(x),max(y)],topControls=edge,margin=margin)
-    assert margin>=12 and min(x)>=7 and max(x)<v.w-7,v.data['queueInk']
+    # The navy housing as well as the digits must clear the edge.
+    rim=[i for j in range(int(edge),int(icon.height*.39))
+         for i in range(icon.width)
+         if sum(abs(a-b) for a,b in zip(icon.getpixel((i,j)),(28,53,66)))<=4]
+    assert rim
+    padding=[min(rim),v.w-1-max(rim)]
+    v.data['queueInk']=dict(ink=[min(x),min(y),max(x),max(y)],topControls=edge,margin=margin,padding=padding)
+    assert margin>=12 and min(padding)>=8,v.data['queueInk']
 
 
 def inspect(v):
