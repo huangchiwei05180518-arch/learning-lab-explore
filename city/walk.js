@@ -149,10 +149,14 @@ function frameLookout(camera,place,height){
   const upper=y+h/2-camera.position.y;
   const reach=Math.max(.15,near*Math.cos(place.pitch)+upper*Math.sin(place.pitch));
   const limit=aspect>1.1?.46+.06*smoothstep(height,390,520):.9;
-  const fov=Math.min(111,2*Math.atan(span/(reach*aspect*limit))*180/Math.PI);
-  camera.fov+=weight*Math.max(0,fov-camera.fov);
-  // Reserve the same band with the map open and closed.
+  // In a short portrait view a centred board can fit horizontally yet
+  // touch the up arrow. Fit its height between the expanded map and
+  // the two rows of large controls with a little breathing space.
   const headroom=Math.min(191,height*(.408+.047*smoothstep(height,390,416)));
+  const band=Math.max(.25,1-(headroom+114)/height);
+  const vertical=aspect>1.1?0:h/(2*Math.max(.15,near)*band);
+  const fov=Math.min(111,2*Math.atan(Math.max(vertical,span/(reach*aspect*limit)))*180/Math.PI);
+  camera.fov+=weight*Math.max(0,fov-camera.fov);
   const pitch=Math.atan2(upper,Math.max(.1,near))-
     Math.atan((1-2*headroom/height)*Math.tan(camera.fov*Math.PI/360));
   // Keep drag responsive even on the smallest screen. Ease toward the
