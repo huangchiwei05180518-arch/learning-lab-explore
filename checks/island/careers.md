@@ -45,3 +45,26 @@ node checks/island/flag.mjs
 python checks/island/flag_walk.py --width 320 390 1280 --out /tmp/flag-walk
 python checks/island/challenge_search.py /tmp/flag-search --kind flag --width 390 --links
 ```
+
+### 選讀的值班故事 01　空著的琴椅
+
+從[消防局接報桌](../../knowledge-city.html?place=fire-station&goal=fire-intake)選「體驗消防接報」→「值班故事　空著的琴椅」。可在填了第一格後試玩，按「回接報桌」接續原本的交接。從故事直接按「回局內」或 Esc 則關掉整張桌，回島上原位置。進桌和玩故事均不會代做原關卡、增發護照章或啟動駕駛。
+
+故事練習分開來電地點、目擊位置和未確認的人員消息。選甲展館東門 → 聽同伴 → 記為還沒確認抵達 → 核對老師只認出一人。回上一步試著把結論擴大到全館。再玩一次改聽點名員，試著分辨同名觀眾。三條路的交班說明各不相同。地名、角色、對話和點名方式是本島虛構情境。安全提醒沿用接報桌的消防署報案要領與 USFA 資料，真實狀況須依當地消防人員指示。
+
+#### 程式與資料
+
+- 作者只編輯 `city/careers/empty-chair.json` 裡的故事。開頭指定起點、變數初值和標籤。角色的每段話放在 `nodes`。每個選項可以用 `set` 改變已宣告的變數，再沿 `to` 到下一個節點。遇到 `routes`，依序比對 `when` 內所有欄位，最後保留無條件去向。帶 `end` 的節點給交班回饋。純文字和穩定代號分開，資料不執行程式。
+- 每次選擇保留一份當時的變數，回上一步也撤銷該次更新。重玩從原始狀態開始，進度只在這次開啟期間有效。關閉或離開會取消讀取，晚到的檔案不會重開面板。
+- 接報桌建置時只擷取故事題名，重建將同步按鈕。點進故事才讀取執行模組、四幅原創向量插圖和獨立 JSON。更換故事檔後一併更新載入版號、重建並跑檢查。平面備援沿用同一張接報桌。
+- 參考 [ink 的節點、選擇、分支合流與變數](https://github.com/inkle/ink/blob/master/Documentation/WritingWithInk.md) 及 [inkjs 的故事狀態](https://github.com/y-lohse/inkjs#readme)。[inkjs 採 MIT](https://github.com/y-lohse/inkjs/blob/master/LICENSE.md)。本島只借用互動機制，使用自寫的 JSON 格式和程式，沒有引入第三方引擎、範例故事或程式碼。
+
+```sh
+node checks/island/career-assets.mjs --check
+node checks/island/call-story.mjs
+python checks/island/call_story.py --out /tmp/story --width 390 320 1280
+python checks/island/call_recovery.py --out /tmp/story-interruption --width 390
+python checks/island/learner_intake.py --out /tmp/desk --width 320
+```
+
+`call_story.py` 接受線上入口 `--url` 和頁尾程式提交 `--source`。以實際輸入抽驗三種結局，檢查按需載入、回接報桌、原關卡與回廣場。其餘分支以小型節點測試查核。故障注入只在本機做。

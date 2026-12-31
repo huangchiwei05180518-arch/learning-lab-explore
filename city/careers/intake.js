@@ -2,6 +2,8 @@ import {intake,price,missing,record,message,desk,demand,budget,fill,pair,submit,
 import {complete,learned} from '../learning-record.js';
 import style from './intake.css';
 import flags from './flag.css';
+// The build tree-shakes this named import, leaving just the shelf title.
+import {title as storyTitle} from './empty-chair.json';
 import {start,select,send} from './flag-model.js';
 import {windView} from './flag-view.js';
 
@@ -103,6 +105,39 @@ export function open(origin,{room,button},labelsList,onExit){
       aria-label="${names[id]}，${loc}，${tag}，${cost} 點"`);
   }
 
+  // Keep the call, the selected slips and the student's last feedback in
+  // memory. Only the explicit story button requests the optional episode.
+  const episodeButton=()=>button('story',
+    `<span>值班故事</span><b>${storyTitle}</b><i aria-hidden="true">›</i>`,'class="story-call"');
+  let reading,episode,retry=0,scrollTop=0,expanded=false;
+  function leaveStory(){
+    reading?.abort();reading=null;
+    episode?.dispose();episode=null;
+  }
+  async function readStory(){
+    leaveStory();
+    const request=reading=new AbortController();
+    const suffix='?v=1'+(retry?'&retry='+retry:'');
+    const actions=button('resume','回接報桌');
+    panel.draw({page:'story-loading',step:'值班故事',body:'<p role="status">正在接通廣場來電…</p>',actions});
+    try{
+      const [module,book]=await Promise.all([
+        import(new URL('./call-story.min.js'+suffix,import.meta.url).href),
+        fetch(new URL('./empty-chair.json'+suffix,import.meta.url),{signal:request.signal}).then(res=>{
+          if(!res.ok)throw Error('Episode unavailable');
+          return res.json();
+        })
+      ]);
+      if(reading!==request)return;
+      episode=module.beginStory({episode:book,panel,button});
+    }catch{
+      if(reading!==request)return;
+      request.abort();retry++;
+      panel.draw({page:'story-error',step:'值班故事',
+        body:'<p role="status">故事暫時無法載入。原本的接報進度還在。</p>',
+        actions:actions+primary('story','重試故事')});
+    }
+  }
   function call(){
     let text=s.version&&!s.done.includes('W')?'天候通知已換版，請同步最新消息。':'每回合處理一張。四格都交接才通過。';
     if(!s.turn)text='先看地點。每回合一張，5 點交接四格。';
@@ -116,7 +151,7 @@ export function open(origin,{room,button},labelsList,onExit){
       const cue=note||(wanted&&!s.turn?'要玩風旗補給，先完成接報與工單。先選地點。':pending?'天候通知已更新，請交接新版。':
         s.turn?'選一項還沒交接的資訊。':'先說清楚地點，再轉述你知道的事。');
       return {step:'接報桌',body:`<section class="assignment brief">
-        <div class="context">${caller()}${reminder}</div>
+        <div class="context">${caller()}${reminder}${episodeButton()}</div>
         <div class="work">
           <div class="line"><h3>${reportSeal.name}</h3><b class="tag">已交接 ${4-missing(s).length} / 4</b></div>
           ${change(cue)}
@@ -138,7 +173,7 @@ export function open(origin,{room,button},labelsList,onExit){
         ${picks}
         <div class="choice extras">${button('pick','舊備忘副本 · 1 點','data-value="X"')}${button('pick','略過回合 · 0 點','data-value="P"')}</div>
       </div>
-      <div class="context">${caller()}${timeline(s)}${reminder}</div>
+      <div class="context">${caller()}${timeline(s)}${reminder}${episodeButton()}</div>
     </div>`,
     actions:safety(rules)+help()+(learned(reportSeal.id)?button('orders','工單'):'')+windControl()};
   }
@@ -243,6 +278,23 @@ export function open(origin,{room,button},labelsList,onExit){
   }
   function act(action,value,source){
     if(pending)return;
+    if(action==='resume'&&reading){
+      leaveStory();draw('call');
+      const details=panel.q('.brief details');
+      if(details)details.open=expanded;
+      panel.q('main').scrollTop=scrollTop;
+      panel.q('.story-call').focus({preventScroll:true});
+      return;
+    }
+    if(episode){episode.act(action,value);return;}
+    if(action==='story'&&page==='call'){
+      if(!reading){
+        scrollTop=panel.q('main').scrollTop;
+        expanded=!!panel.q('.brief details')?.open;
+      }
+      readStory();return;
+    }
+    if(reading)return;
     note='';
     if(action==='help'){from=page;draw('help');return;}
     if(action==='back'){draw(from);return;}
@@ -293,7 +345,7 @@ export function open(origin,{room,button},labelsList,onExit){
     }
   }
   panel=room({id:'fire-challenge',mark:icon('radio'),theme:style+flags,title:area,origin,
-    closeLabel:'回局內',act,stop(){clearTimeout(timer);onExit();}});
+    closeLabel:'回局內',act,stop(){clearTimeout(timer);leaveStory();onExit();}});
   try{draw();}catch(error){panel.dispose();throw error;}
   return panel;
 }

@@ -182,3 +182,13 @@ button.main,button[aria-pressed=true]{background:var(--red);color:white;--tyre:v
   .brief .report p{margin:0;font-size:15px}
   .brief .work,.brief .slips,.assignment.brief{gap:7px}
 }
+
+.story-call{
+  order:2;display:flex;align-items:center;gap:12px;min-height:56px;padding:8px 15px;
+  background:#19364b;color:#fff8e8;border:1px solid #17374b;text-align:left
+}
+.story-call span{font-size:13px;letter-spacing:.06em;color:#ffd19a}
+.story-call i{margin-left:auto;font:26px/1 system-ui;color:#ffd19a}
+@media(max-width:720px){
+  .story-call{min-height:48px;padding:6px 12px}
+}
