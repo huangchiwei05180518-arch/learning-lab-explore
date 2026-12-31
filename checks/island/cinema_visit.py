@@ -34,6 +34,30 @@ def card(v,tag,page,text=''):
     assert all(b['clear']and min(b['w'],b['h'])>=43.99 for b in row['buttons']),row
     return row
 
+def ticket_label(v,tag):
+    # Check the cream glyphs on the ticket slot in the captured viewport
+    # against its actual controls, including the landscape pad.
+    a=Image.open(v.dest/(tag+'.png')).convert('RGB')
+    w,h=a.size
+    dots=[]
+    for y in range(round(.68*h),round(.905*h)):
+        for x in range(round((.4 if w>=800 else .33)*w),round((.6 if w>=800 else .67)*w)):
+            r,g,b=a.getpixel((x,y))
+            if r>200 and g>186 and 146<b<226 and r>b+25:
+                dots.append((x,y))
+    assert dots,(tag,'receipt sign not visible')
+    x,y=zip(*dots)
+    l,r,t,b=min(x),max(x)+1,min(y),max(y)+1
+    assert b-t>=10 and (b-t)*2.2<=r-l<5.2*(b-t),(tag,l,r,t,b)
+    controls=v.page.evaluate("""()=>Array.from(document.querySelectorAll(
+      '#building-use,#building-visit,#mall-order,.pad button,#campus-wayfinding'
+    )).map(n=>n.getBoundingClientRect()).filter(z=>z.width&&z.height)
+      .map(z=>[z.left,z.top,z.right,z.bottom])""")
+    gap=min(max(x0-r,l-x1,y0-b,t-y1)for x0,y0,x1,y1 in controls)
+    assert gap>=2,(tag,gap,l,t,r,b,controls)
+    v.data.setdefault('lettering',[]).append(dict(tag=tag,box=[l,t,r,b],gap=gap,ui=controls))
+    print('receipt label',v.w,[l,t,r,b],'gap',round(gap,1),flush=True)
+
 def arrival(v,tag,where,label):
     p=v.page
     p.wait_for_function("""a=>{
@@ -101,6 +125,7 @@ def check(v):
             assert card(v,tag+'-paid','receipt','找 '+('35' if i else '65'))['pose']==till
             choose(v,'cinema')
         movie=arrival(v,tag+'-box','二樓迴廊','選片劃位')
+        ticket_label(v,tag+'-box')
         action(v)
         card(v,tag+'-choose','choose','島上短片')
         if both and i:

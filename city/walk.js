@@ -458,7 +458,7 @@ function frameReadout(camera,place){
   }
   return reading;
 }
-const ticketViews=till.views.map(v=>[...mall.pose(v).slice(0,3),.479]);
+const ticketViews=till.views.map(v=>mall.pose(v).slice(0,3));
 ticketViews.push([...mall.pose([eastDoor,promenade,0]).slice(0,3),.967]);
 function activityLens(place,aspect,base){
   if(place.flying)return base;
@@ -471,7 +471,11 @@ function activityLens(place,aspect,base){
       if(d>=1.44)continue;
       const weight=(1-T.MathUtils.smoothstep(d,.2,1.44))*
         T.MathUtils.smoothstep(Math.cos(place.yaw-yaw),.7,.99);
-      const angle=Math.min(125,2*Math.atan(span/aspect)*180/Math.PI);
+      // Portrait: one desk between the side controls. Wider views: both
+      // signs, with room below for the print slot and the receipt label.
+      const counterSpan=T.MathUtils.lerp(.479,1.161,T.MathUtils.smoothstep(aspect,.595,.782));
+      const lens=span?span/aspect:Math.max(.875,counterSpan/aspect);
+      const angle=Math.min(125,2*Math.atan(lens)*180/Math.PI);
       widest=Math.max(widest,T.MathUtils.lerp(base,angle,weight));
     }
     return widest;
