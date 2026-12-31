@@ -1853,18 +1853,21 @@ export async function startWalk(canvas, onChange, onLost, {stage,cards=new Map()
     }
     release(k);
   });
-  // Load only on short, touch-first landscape screens. The old arrow
-  // pad stays operable until the optional module is installed.
-  const wideTouch=matchMedia('(pointer: coarse) and (orientation: landscape) and (min-width: 540px) and (max-height: 540px)');
+  // A tablet can also have a trackpad. Use its touch capability, even
+  // with a fine primary pointer, and leave the pad until the stick mounts.
+  const landscape=matchMedia('(orientation: landscape) and (min-width: 540px)');
+  const touchPointer=matchMedia('(any-pointer: coarse), (pointer: coarse)');
+  const useThumbs=()=>landscape.matches&&(navigator.maxTouchPoints>0||touchPointer.matches);
   function syncThumbs(){
     if(disposed||fixedExperiment)return;
-    if(!wideTouch.matches){
+    if(!useThumbs()){
       if(!thumbs)return;
       thumbs.dispose();thumbs=null;drag=null;
       notify();refresh();return;
     }
+    if(thumbs)return;
     import('./handset.min.js?v=1').then(({handset})=>{
-      if(!wideTouch.matches||disposed||thumbs)return;
+      if(!useThumbs()||disposed||thumbs)return;
       thumbs=handset(viewer,canvas,{
         begin(){
           if(!keys.has('stick'))press('stick');
@@ -1878,7 +1881,7 @@ export async function startWalk(canvas, onChange, onLost, {stage,cards=new Map()
       notify();refresh();
     },()=>{}); // On a failed request keep the original controls.
   }
-  wideTouch.addEventListener('change',syncThumbs);
+  for(const query of [landscape,touchPointer])query.addEventListener('change',syncThumbs);
   syncThumbs();
   function stop(){leavingLab=false;thumbs?.reset();visit.cancel();tapKey='';keys.clear();drag=null;lastTime=0;lastSpace=-Infinity;lastForward=-Infinity;sprinting=false;}
   window.addEventListener('blur',()=>{stop();equipment.quiet();notify();refresh();});canvas.addEventListener('blur',event=>{
@@ -1942,7 +1945,8 @@ export async function startWalk(canvas, onChange, onLost, {stage,cards=new Map()
     }
     e.preventDefault();skyTags.hide();closeInspection();disposed=true;observer.disconnect();
     drawers.disconnect();exposure.disconnect();
-    wideTouch.removeEventListener('change',syncThumbs);thumbs?.dispose();thumbs=null;
+    for(const query of [landscape,touchPointer])query.removeEventListener('change',syncThumbs);
+    thumbs?.dispose();thumbs=null;
     window.removeEventListener('focus',countLook);window.removeEventListener('blur',countLook);
     document.removeEventListener('visibilitychange',countLook);
     cancelAnimationFrame(frame);stop();equipment.reset();visit.sync(false);releaseLab();blocks.close();if(loading)loading.hidden=true;onLost(state());renderer.dispose?.();

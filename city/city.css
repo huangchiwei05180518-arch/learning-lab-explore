@@ -1638,6 +1638,10 @@ body:has(.scene.scene-expanded){overflow:hidden}
   #viewer[data-thumb] #markers .sports-pin[data-edge-shortcut]{top:auto;bottom:73px}
   #viewer[data-thumb] #markers .sports-pin[data-edge-shortcut]::after{display:none}
   #viewer[data-thumb] #walk{min-height:48px;border-radius:24px;padding-inline:18px}
+}
+/* The stick mounts on landscape phones and tablets. Keep the compact
+   phone header above and let the module own the control layout. */
+@media (orientation:landscape){
   #viewer[data-thumb] .pad{display:none}
   #viewer[data-thumb].walking:has(.pad:not([hidden])):not(:has(.city-hud [aria-expanded=true])) .thumbs{display:contents}
   #viewer[data-thumb].walking{
@@ -1646,7 +1650,7 @@ body:has(.scene.scene-expanded){overflow:hidden}
   #viewer[data-thumb].walking .viewer-bottom{
     inset:auto var(--gutter) var(--base);gap:9px;align-items:end;justify-content:flex-end}
   #viewer[data-thumb].walking :is(.city-hud,.location){left:var(--gutter)}
-  #city-scene #city-place-controls #tw-card{min-height:54px;padding-block:4px}
+  #city-scene:has(#viewer[data-thumb]) #city-place-controls #tw-card{min-height:54px;padding-block:4px}
   #viewer[data-thumb].walking .city-hud button{min-height:44px;font-size:14px;border-radius:10px}
   #viewer[data-thumb].walking .location{font-size:14px}
   #viewer[data-thumb].walking .viewer-bottom :is(button,#island-stick){
@@ -1702,6 +1706,23 @@ body:has(.scene.scene-expanded){overflow:hidden}
   #city-scene:has(#viewer[data-thumb]) .city-drawer{scrollbar-gutter:stable}
   #city-scene:has(#viewer[data-thumb]) #city-place-controls:not([data-city-open-exhibit],[hidden]){
     top:7px;max-height:calc(100% - 14px);scroll-padding-top:60px}
+}
+/* Reserve room for the walk button even with tablet browser chrome.
+   Apply the size before the optional thumb controls arrive. */
+@media (any-pointer:coarse) and (orientation:landscape) and (min-height:541px) and (max-height:900px){
+  .city-page:not(.experiment-focus) .city-title{padding-block:10px}
+  .city-page:not(.experiment-focus) .city-title h1{font-size:clamp(32px,4vw,44px)}
+  .scene:not(:fullscreen,.scene-expanded,.sky-active,.flight-active,.orrery-active)>.viewer:not(.city-studying,.lab-active,.city-demo){
+    max-height:max(294px,100svh - 302px)}
+}
+@media (orientation:landscape) and (min-height:541px){
+  #viewer[data-thumb]:not(.walking) :is(.pin,.city-hud button){min-height:44px}
+  .scene:is(:fullscreen,.scene-expanded) #viewer[data-thumb].walking{
+    --gutter:max(24px,3vw,env(safe-area-inset-left),env(safe-area-inset-right));
+    --base:max(24px,4svh,env(safe-area-inset-bottom));--stick:clamp(124px,15svh,148px)}
+  #viewer[data-thumb] #island-jump{width:72px;height:72px;font-size:15px}
+  #viewer[data-thumb].walking .viewer-bottom :is(#building-visit,#near-action,#building-use,#city-place-action):not([hidden]){
+    min-width:108px;min-height:62px;font-size:16px}
 }
 @media (pointer:coarse) and (orientation:landscape) and (min-width:540px) and (max-width:710px) and (max-height:540px){
   .city-title .island-heading{gap:6px}

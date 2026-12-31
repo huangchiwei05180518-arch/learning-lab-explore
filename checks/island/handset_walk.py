@@ -1,6 +1,6 @@
 """Two real contacts on the island, optional clip, orientation and input fallback.
 
-python checks/island/handset_walk.py --out /tmp/thumbs --width 800 844 390 320 1280
+python checks/island/handset_walk.py --out /tmp/thumbs --width 1024 1366 844 390 1280
 For Pages add --url .../knowledge-city.html --source FULL_PROGRAM_COMMIT.
 Chromium emulates the viewport, touch contacts and DPR. No game state is injected.
 """
@@ -14,6 +14,7 @@ from twinkle_play import WATCH
 from twinkle_walk import media,stamp,SEAL
 
 PHONES={800:360,844:390}
+LANDSCAPE={**PHONES,1024:768,1194:834,1366:1024}
 
 def measure(p,selector):
     # A hit at the centre alone can miss two overlapping labels.
@@ -29,16 +30,19 @@ def measure(p,selector):
           x+w<=innerWidth+1&&y+h<=innerHeight+1}
     }""")
 
-def check(v):
+def check(v,*,include_clip=True):
     p=v.page;g=p.locator
     v.weight('plaza')
-    if v.w not in PHONES:
+    if v.w not in LANDSCAPE:
         original(v);return
-    assert p.evaluate("matchMedia('(pointer:coarse) and (orientation:landscape)').matches")
+    assert p.evaluate("""matchMedia('(orientation:landscape)').matches&&
+        (navigator.maxTouchPoints>0||matchMedia('(any-pointer:coarse), (pointer:coarse)').matches)""")
     p.evaluate(WATCH)
     v.data['screen']=p.evaluate('[innerWidth,innerHeight,devicePixelRatio]')
-    assert v.data['screen']==[v.w,PHONES[v.w],2]
+    assert v.data['screen']==[v.w,LANDSCAPE[v.w],2]
     g('#viewer[data-thumb]').wait_for()
+    assert not g('.pad').is_visible()
+    v.data['touchPoints']=p.evaluate('navigator.maxTouchPoints')
     client=p.context.new_cdp_session(p)
     net=v.data['network']={}
     client.send('Network.enable')
@@ -92,6 +96,21 @@ def check(v):
         g('#building-visit').wait_for()
         idle()
     stick,jump,nextstep,use='#island-stick','#island-jump','#building-visit','#building-use'
+    def rotate_screen():
+        # Rotate the emulator during a gesture and check that the old pad and
+        # the new stick don't both write to movement, or reload the document.
+        x,y=center(stick)
+        touch('Start',(x,y));touch('Move',(x+14,y))
+        p.set_viewport_size({'width':LANDSCAPE[v.w],'height':v.w})
+        g('.pad button[data-key=up]').wait_for()
+        touch('Cancel')
+        turned=snap('portrait')
+        assert not g(stick).count() and g('.pad [data-key]:visible').count()==4
+        p.wait_for_timeout(330);assert pose(p)==turned
+        p.set_viewport_size({'width':v.w,'height':LANDSCAPE[v.w]})
+        g(stick).wait_for()
+        assert snap('rotated',stick,jump)==turned
+        assert g(stick).count()==1 and not g('.pad').is_visible()
     snap('entry','#walk','#city-map-toggle','.physics-pin','.gallery-pin','.museum-pin','.sports-pin')
     tap('#walk')
     snap('start',stick,jump,'#scene-fullscreen','#city-map-toggle')
@@ -101,9 +120,13 @@ def check(v):
     road('fire-station')
     outside=snap('outside',stick,jump,nextstep)
     v.weight('fire')
+    assert not g('.pad').is_visible() and g(stick).count()==1
+    for k in (jump,nextstep):
+        assert center(k)[0]>.5*v.w and center(k)[1]>.5*LANDSCAPE[v.w]
     x,y=center(stick)
+    assert x<.3*v.w and y>.5*LANDSCAPE[v.w]
     # First finger stays held from rest to the end of the right-hand sweep.
-    a=(x,y-22);b=(v.w*.62,144)
+    a=(x,y-22);b=(v.w*.62,LANDSCAPE[v.w]*.41)
     touch('Start',(x,y));touch('Move',a)
     touch('Start',a,b)
     for i in range(1,6):
@@ -151,6 +174,14 @@ def check(v):
     assert snap('back',use,'#return-to-entry')==desk
     tap('#return-to-entry')
     assert snap('exit',stick,nextstep,'#plaza')==outside
+    if v.w not in PHONES or not include_clip:
+        # Tablets cover the larger control layout and orientation change;
+        # leave the separate movie and transcript journey to the short phones.
+        rotate_screen()
+        tap('#plaza');snap('home','#walk','#city-map-toggle')
+        v.weight('home');v.peak()
+        assert p.evaluate("performance.getEntriesByType('navigation').length===1")
+        return
     tap('#plaza');snap('home','#walk','#city-map-toggle')
     v.weight('home')
     road('observatory')
@@ -207,19 +238,7 @@ def check(v):
     g('#exhibit').wait_for(state='hidden')
     if g('#city-place-controls').is_visible():tap('[aria-label="關閉觀察選單"]')
     assert snap('closed',stick,'#city-place-toggle')==deck
-    # Rotate the emulator during a gesture and check that the old pad and
-    # the new stick don't both write to movement, or reload the document.
-    x,y=center(stick)
-    touch('Start',(x,y));touch('Move',(x+14,y))
-    p.set_viewport_size({'width':PHONES[v.w],'height':v.w})
-    g('.pad button[data-key=up]').wait_for()
-    touch('Cancel')
-    turned=snap('portrait')
-    assert not g(stick).count()
-    p.wait_for_timeout(330);assert pose(p)==turned
-    p.set_viewport_size({'width':v.w,'height':PHONES[v.w]})
-    g(stick).wait_for()
-    assert snap('rotated',stick,jump)==turned
+    rotate_screen()
     tap('#plaza');snap('return','#walk')
     v.weight('return');v.peak()
     assert p.evaluate("performance.getEntriesByType('navigation').length===1")
@@ -256,4 +275,4 @@ def original(v):
     assert not any('handset.min.js' in i['url'] for r in v.data['traffic']for i in r['files'])
 
 if __name__=='__main__':
-    test_visit(check,phones=PHONES)
+    test_visit(check,phones=LANDSCAPE)
