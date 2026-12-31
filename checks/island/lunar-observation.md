@@ -9,7 +9,7 @@
 3. 先在平原用一片板、48 kWh 電池與 0.25 kW 負載。第 528 小時末電量正好歸零，下一小時才欠供。按「改一項比較」，只將容量換到 96 kWh。圖上會保留前一次實際走過的電量線。若要同時改多項，按「重配」。
 4. 672 個小時都沒有供電缺口才記下 `moon-night`。允許重做。護照以原有裝置內紀錄保存已完成的章。離開此趟飛行後不保留未完成的試算。搜尋可輸入關名或整行章名，結果引導到同一座太空中心的登艙電梯。網址不授予印章。
 
-5. 完成供電後開啟「分水製氧」。先連續三班選飲水和菜床，第三班會缺氧。重試可從第三班前的存量調整。第三班補飲水與製氧，第四班改補菜床與製氧，四班都能滿足需求，才取得 `moon-oxygen`。有電但缺庫存和無電製氧兩種情況分開提示。
+5. 完成供電後開啟「分水製氧」。先連續三班選飲水和菜床，第三班會缺氧。重試可從第三班前的存量調整。第三班只改補飲水與製氧。第四班補菜床與製氧，淨水正好不夠。選「重試這班」並保留原來分法，只改成淨化 2 格。四班都能滿足需求才取得 `moon-oxygen`。供水、電力和各處庫存短缺分開提示。
 
 6. 取得分水章後，在「輻射風暴」安排無人觀察站的五班工作。先試「回傳、覆土、回傳、回傳、回傳」，艙內五次讀值 0、2、3、0、0 合計 5 格。按「改一班」把第一班改為覆土，其他四班保持原樣。讀值降到 0、1、2、0、0，合計 3 格，仍有三份紀錄。完成最後一班且同時符合兩項條件才記下 `moon-storm`。關窗會暫停快轉。
 
@@ -26,7 +26,7 @@
 - [Solar Photovoltaic Performance and Efficiency Basics](https://www.energy.gov/cmei/systems/solar-photovoltaic-performance-and-efficiency-basics)　轉換效率影響電功率，示範的 20% 是假設。
 - [Measuring electricity](https://www.eia.gov/energyexplained/electricity/measuring-electricity.php)　kW 是功率，kWh 是電量。
 
-[NASA 環境控制與生命維持系統](https://www.nasa.gov/reference/environmental-control-and-life-support-systems-eclss/) 說明回收水與電解製氧的關係。水、電與耗用全用虛構格數，獨立於 28 日供電遊戲。每班先補再扣，末值為零仍代表該班足夠。
+[NASA 環境控制與生命維持系統](https://www.nasa.gov/reference/environmental-control-and-life-support-systems-eclss/) 說明回收水與電解製氧的關係。水、電與耗用全用虛構格數，獨立於 28 日供電遊戲。初始淨水 6 格、電 4 格。每班分 2 格淨水，補足飲水、菜床、製氧其中兩項。每處再扣 1 格，末值為零仍代表該班足夠。成功一次收集 1 格可回收的凝結水，之後每班最多淨化 2 格。每格耗 1 格電，製氧另耗 1 格電。格數表示能回收的份額，不能換算為回收率。
 
 [NASA 月面太空輻射與防護構想](https://science.nasa.gov/science-research/heliophysics/how-nasa-will-protect-astronauts-from-space-radiation-at-the-moon/) 提到高能粒子和月壤覆蓋的構想。風暴班表的預報、格數和削減效果都為教學設定。每班讀值為艙外格數減去前面已完成的層數，最低為零。累計最多 4 格，回傳至少 3 份。格數不代表安全判斷、劑量或覆蓋厚度。
 
@@ -49,7 +49,7 @@ node checks/island/lunar-energy.mjs
 node checks/island/moon-reserves.mjs
 node checks/island/moon-storm.mjs
 node checks/island/moon-garden.mjs
-python checks/island/moon_garden.py --out /tmp/greenhouse --width 390
+python checks/island/moon_garden.py --out /tmp/greenhouse --width 390 320 1280 800 844
 python checks/island/challenge_search.py /tmp/garden-search --kind garden --width 390 --links
 python checks/island/moon_storm.py --out /tmp/moon-storm --width 390
 python checks/island/challenge_search.py /tmp/storm-search --kind storm --width 390 --links

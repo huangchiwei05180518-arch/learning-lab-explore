@@ -106,16 +106,21 @@ export function stormDesk({button,group},seal,done,redraw,next){
       '第 '+n+' 班'+labels[plan[i]]+'。艙外 '+current.intensity+' 格，艙內 '+current.reading+' 格。':
       ready?'班表排好了。哪一班的艙內讀值最高？':previous?'選一班改工作，其他班保持原樣。':'排第 '+(at+1)+' 班。覆土後，從下一班起每層少 1 格。';
     const mood=end?result.passed?'good':'warn':'';
+    const revision=previous&&plan.findIndex((job,k)=>job!==previous.plan[k]);
+    // Compare only after the complete replay, never reveal the new dose early.
+    const comparison=previous&&(end?
+      '前次 → 本次　艙內 '+previous.total+'→'+result.total+' 格，回傳 '+previous.files+'→'+result.files+' 份':
+      '前次 · 累計 '+previous.total+' 格，回傳 '+previous.files+' 份。一次只改一班。');
     const slots=outside.map((level,k)=>{
       const past=k<n,assigned=plan[k];
       const text=(k+1)+' 班';
       const value=assigned?labels[assigned]:'待選';
-      const label=(editing?'選第 ':'第 ')+text+'，艙外 '+level+' 格，'+value+
+      const label=(revision===k?'已改動，':'')+(editing?'選第 ':'第 ')+text+'，艙外 '+level+' 格，'+value+
         (past?'，艙內 '+result.trace[k].reading+' 格':'');
       return button('s-slot',`<b>${text}</b><span class="s-bar" aria-hidden="true"><i style="height:${level*25}%"></i></span>
         <span>外 ${level}</span><strong class="${assigned||''}">${value}</strong>
         ${result?'<span>內 '+(past?result.trace[k].reading:'–')+'</span>':''}`,
-        'data-value="'+k+'" aria-label="'+label+'" aria-pressed="'+(k===i&&!end)+'" '+(!editing?'disabled':''));
+        (revision===k?'class="changed" ':'')+'data-value="'+k+'" aria-label="'+label+'" aria-pressed="'+(k===i&&!end)+'" '+(!editing?'disabled':''));
     }).join('');
     const btn=(key,text,disabled=false)=>button(key,text,'class="main"'+(disabled?' disabled':''));
     return {body:`<div class="line"><h3>${seal.name}</h3><b class="${mood||'tag'}">${top}</b></div>
@@ -133,14 +138,14 @@ export function stormDesk({button,group},seal,done,redraw,next){
           <b class="s-instructions">${editing?'外＝艙外預報，點班次可修改':'逐班讀值 · 外＝艙外，內＝艙內'}</b>
           <div class="s-plan">${slots}</div>
           ${editing?group('s-job','第 '+(i+1)+' 班的工作',['soil','send'],plan[at],k=>k==='soil'?'覆一層月壤':'回傳一份紀錄'):''}
-          ${previous?`<p class="previous">前次 · 累計 ${previous.total} 格，回傳 ${previous.files} 份。${end?'':'一次只改一班。'}</p>`:
-            '<p class="quiet">每班選一件事。月壤是月面上的鬆散碎屑，覆在艙體上能減少部分輻射。</p>'}
-          ${end&&result.passed&&next()?button('s-reset','重排班表'):!current?next():''}
+          ${previous?`<p class="previous">${comparison}</p>`:
+            '<p class="quiet">一班一件事。用月面碎屑覆艙可減少部分輻射。</p>'}
+          ${!current?next():''}
         </div>
       </div>`,
       actions:playing?btn('s-pause','暫停'):
         button('stage-back','回分水')+button('s-info','原理')+
-        (end?(result.passed&&next()?button('s-edit','改一班')+next():button('s-reset','重排')+btn('s-edit','改一班')):
+        (end?(result.passed&&next()?button('s-reset','重排')+button('s-edit','改一班')+next():button('s-reset','重排')+btn('s-edit','改一班')):
         (previous&&editing?button('s-cancel','取消'):'')+btn('s-play',current?'繼續':'快轉風暴',!ready))};
   }
   return {act,screen,stop};

@@ -87,7 +87,7 @@ export function gardenDesk({button},seal,done,redraw){
     const advance=()=>{
       stop();
       if(editing>=0){
-        previous={...trial,index,job:plan[index]};
+        previous={...trial,index};
         plan[index]=value;
       }else{
         plan.push(value);
@@ -122,11 +122,21 @@ export function gardenDesk({button},seal,done,redraw){
     const show=edit||!end;
     const current=edit?'改 '+title(pos):passed?'五關完成':failed?'回看時段':title(pos);
     const mood=edit?'tag':passed?'good':failed?'warn':'tag';
+    // Compare the very same interval, even after the player has moved on.
+    let comparison='';
+    if(previous&&!edit){
+      const {index}=previous;
+      const a=previous.trace[index],b=trace[index];
+      const delta=(label,metric)=>label+' '+a.after[metric]+'→'+b.after[metric];
+      const reading=a.missed||b.missed?(a.missed?'中斷':'完成')+'→'+(b.missed?'中斷':'完成'):
+        delta('水','water')+'，'+delta('電','power')+' 格';
+      comparison='改動前後 · '+title(index)+' 末　'+reading;
+    }
     const cells=Array.from({length:spans},(_,i)=>{
       const row=trace[i],tag=short[plan[i]]||'—';
       const active=i===pos&&(show||failed);
       return button('g-slot','<b>'+title(i)+'</b><span>'+tag+'</span>',
-        `data-value="${i}" aria-pressed="${!!active}" class="${lightAt(i)?'day':'night'}${row?.missed?' dry':''}"
+        `data-value="${i}" aria-pressed="${!!active}" class="${lightAt(i)?'day':'night'}${row?.missed?' dry':i===previous?.index?' changed':''}"
         ${!row||timer?'disabled':''} aria-label="${title(i)} ${tag}${row?'，修改時段':''}"`);
     }).join('');
     return {body:`<div class="line"><h3>${seal.name}</h3><b class="${mood}">${current}</b></div>
@@ -146,7 +156,7 @@ export function gardenDesk({button},seal,done,redraw){
           return button('g-pick','<b>'+job[k]+'</b><span>水 −'+opt.water+'　電 '+(opt.power>0?'＋':'−')+Math.abs(opt.power)+'</span><span>'+(opt.leaf?'新葉 ＋1':'不長新葉')+'</span>',
             `data-value="${k}" ${timer||plan[phase]===k?'disabled':''}`);
         }).join('')}</div>`:''}
-        ${previous&&!edit?`<p class="previous">改動前 · ${title(previous.index)} ${job[previous.job]}，走過 ${previous.state.elapsed} 段，長了 ${previous.state.leaves} 片新葉。</p>`:''}
+        ${comparison?`<p class="previous">${comparison}</p>`:''}
         <p class="quiet">${passed&&!edit?'✓ 第五枚章已收進學習護照。':'撐過六段，至少長 5 片新葉。'}點已選的時段可以改一項。</p>
         <small>溫室示意 · 格數與葉片為遊戲設定。</small>
       </div></div>`,

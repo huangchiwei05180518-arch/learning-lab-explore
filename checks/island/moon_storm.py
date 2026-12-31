@@ -48,7 +48,7 @@ def storm(v,detail):
     assert stamp(p)==STORM
     assert root.locator('.s-plan span:has-text("內")').all_inner_texts()==['內 0','內 1','內 2','內 0','內 0']
     if detail:
-        assert '前次' in end['text']
+        assert '艙內 5→3 格，回傳 4→3 份' in end['text']
         control(p,'stage-back')
         assert root.locator('[data-do=w-new]').is_visible()
         control(p,'stage-next')

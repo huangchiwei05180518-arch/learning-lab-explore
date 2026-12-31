@@ -1,4 +1,5 @@
 """Play all five lunar trials using the same UI as flight. Check a shortage and one edited shift."""
+import sys
 from moon_water import TASK,control,depart,home,water,snap,stamp
 from moon_storm import STORM,storm
 from visit_receipt import test_visit
@@ -38,7 +39,7 @@ def garden(v):
     choose('cancel')
     choose('slot',0)
     play('store')
-    snap(v,'replay',['24.61 / 29.5306','水 1 格','電 1 格','新葉 5','改動前'])
+    snap(v,'replay',['24.61 / 29.5306','水 1 格','電 1 格','新葉 5','改動前後','水 6→5，電 1→3 格'])
     assert stamp(p)==STORM
     play('heat')
     assert stamp(p)==GARDEN
@@ -52,10 +53,11 @@ def garden(v):
 
 def check(v):
     initial=depart(v)
-    water(v,False)
-    storm(v,False)
+    water(v,True)
+    storm(v,True)
     garden(v)
     home(v,initial,GARDEN)
 
 
-if __name__=='__main__':test_visit(check)
+if __name__=='__main__':
+    test_visit(check,phones={800:360,844:390} if '--width' in sys.argv else None)

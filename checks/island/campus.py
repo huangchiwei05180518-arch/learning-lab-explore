@@ -25,7 +25,8 @@ def touch(p):
 
 def press(p, selector):
     b = p.locator(selector)
-    if touch(p):
+    # A phone turned sideways can be wider than 600 CSS pixels.
+    if touch(p) or p.evaluate('navigator.maxTouchPoints>0'):
         b.tap()
     else:
         b.focus()
