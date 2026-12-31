@@ -58,6 +58,24 @@ def run(browser,url,case,folder,source):
             find('#street-load').wait_for(state='hidden')
             press(page,'#near-action')
             find('#lab-fire').wait_for()
+            if case=='index':
+                # A failed optional recording index must not block text.
+                seen=[]
+                page.on('request',lambda r:seen.append(r.url) if '/physics-cues.js' in r.url else None)
+                page.route('**/city/physics-cues.js*',drop,times=1)
+                press(page,'#lab-brief')
+                find('#lab-reading [data-page]').wait_for()
+                assert find('#lab-reading .bg-sound').is_hidden()
+                assert find('#lab-reading blockquote').inner_text()
+                shot('index-offline')
+                press(page,'.bg-close')
+                press(page,'#lab-brief')
+                find('#lab-reading .bg-close').wait_for()
+                assert len(seen)==2 and '?retry=' in seen[-1]
+                log['indexAttempts']=seen
+                shot('index-back')
+                press(page,'.bg-close')
+                press(page,'#lab-exit')
             if case=='fixture':
                 log['fixture']='Local 3s, 8 kHz silence. Not the recording.'
                 probe(page,log,shot,drop)
@@ -75,7 +93,7 @@ def run(browser,url,case,folder,source):
                 find('.bench-guide [data-page]').wait_for()
                 shot('recovered')
                 press(page,'.bg-close')
-            if case!='fixture':
+            if case not in ('fixture','index'):
                 press(page,'#lab-compare')
                 press(page,'#lab-fill')
                 before=data(page)
@@ -190,7 +208,7 @@ if __name__=='__main__':
     ap.add_argument('--url')
     ap.add_argument('--source')
     ap.add_argument('--out',type=Path,required=True)
-    ap.add_argument('--case',nargs='+',choices=['flat','retry','detail','fixture'],default=['flat','retry','detail'])
+    ap.add_argument('--case',nargs='+',choices=['flat','retry','detail','fixture','index'],default=['flat','retry','detail'])
     args=ap.parse_args()
     if args.url and 'fixture' in args.case:ap.error('Fixture only on local server')
     with (nullcontext(args.url) if args.url else server()) as site,sync_playwright() as pw, \

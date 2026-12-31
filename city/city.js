@@ -1158,7 +1158,8 @@ recallLaunch.onclick=()=>{
 // Reading and re-sampling must never mutate an ordinary run.
 const otherBench=$('lab-marker'),pairedDock=$('lab-pair'),readDock=$('lab-reading'),briefBtn=$('lab-brief');
 const loadPair=optional(()=>import('./marker-bench.js?v=2'),'./marker-bench.js');
-const loadCues=optional(()=>import('./bench-guide.js?v=1'),'./bench-guide.js');
+const loadCues=optional(()=>import('./bench-guide.js?v=2'),'./bench-guide.js');
+const loadVoices=optional(()=>import('./physics-cues.js'),'./physics-cues.js');
 const markerTrial={};
 let readingOff=null,paired=null,pairRequest=0;
 function resetCue(){
@@ -1182,9 +1183,10 @@ function readCue(root,options){
     root.textContent='正在準備導讀…';
     append('button','收起導讀',root).onclick=options.close;
     try{
-      const mod=await loadCues();
+      // An unavailable audio index must never hide the equipment note or diagram.
+      const [mod,voices]=await Promise.all([loadCues(),loadVoices().catch(()=>null)]);
       if(active){
-        release=mod.guide(root,options);
+        release=mod.guide(root,options,voices?.narration?.[options.id]);
         if(recall)requestAnimationFrame(()=>{if(active)fitWalk();});
       }
     }catch{
