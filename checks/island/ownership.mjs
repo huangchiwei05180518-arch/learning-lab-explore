@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict';
 import * as T from '../../vendor/three.module.js';
 import {createBlocks,blocks} from '../../city/architecture/blocks.js';
-import {fire,mall,civic,marketSite,airfield,harbour,clinic,farm,gridHall,waferLab,metroLine,spaceCentre} from '../../city/architecture/sites.js';
+import {fire,mall,civic,marketSite,airfield,harbour,clinic,school,farm,gridHall,waferLab,metroLine,spaceCentre} from '../../city/architecture/sites.js';
 import {fireLookout,lookoutSide} from '../../city/fire-lookout.js?v=island-streets-1';
 import {districtAt} from '../../city/districts.js?v=island-streets-1';
 import {arrivalFocus} from '../../city/sky-tags.js';
@@ -296,6 +296,23 @@ for(const z of [43.58,43.71,43.84]){
   for(const p of [...pavement,...pavement.slice().reverse()])walk(p);
   const loads=events.slice(start).filter(([phase])=>phase==='request').map(([,id])=>id);
   assert.ok(loads.includes('shuttle')&&!loads.includes('rail'),[z,loads]);
+}
+// From the school, pass the plaza shelter before reaching the hospital.
+// Coming back, the pavement beyond the stop must not rebuild the clinic.
+{
+  const curb=shuttleStops.find(s=>s.id==='plaza');
+  const [sx,sz]=school.pose(school.entrances.school);
+  const [hx,hz]=clinic.pose(clinic.entrances.hospital);
+  const street=x=>({...enter(school),x,z:curb.z,yaw:Math.PI/2});
+  const gate={...street(sx),z:sz};
+  walk(gate);
+  await ready(gate,school.id);
+  const start=events.length;
+  const path=[sx,(sx+curb.x)/2,curb.x+2.6,curb.x,hx].map(street);
+  for(const point of [...path,{...street(hx),z:hz},...path.slice().reverse(),gate])walk(point);
+  const loads=events.slice(start).filter(([p])=>p==='request').map(([,id])=>id);
+  assert.deepEqual(loads,['shuttle','clinic','shuttle','school'],'plaza footpath rebuilt a block beyond the shelter');
+  await ready(gate,school.id);
 }
 // Approaching the sign on foot must not preserve the police sign-in
 // task via the old block's hold margin. Check the reverse walk too.

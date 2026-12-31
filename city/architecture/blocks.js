@@ -479,6 +479,11 @@ export function createBlocks({scene,software,equipment,refresh,measure=()=>0,con
       const score=(inLane?0:d)-(entered?1:0)-(held?.78:0);
       if(score<cost){cost=score;best=block;}
     }
+    // Beyond the plaza bus shelter the clinic's radius reaches the school
+    // path. Keep street models there. Check the winner so the more distant
+    // garden doesn't take its place, and preserve the hold margin.
+    if(best?.site===clinic&&!place.flying&&!place.elevation&&cost>0&&
+        !clinic.within(place.x,place.z,clinic.approach)&&busLine.distance(place)<cost)return null;
     return best;
   }
   // Without an installed owner this is the plan's first-arrival sample.
