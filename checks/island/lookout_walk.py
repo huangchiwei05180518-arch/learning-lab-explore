@@ -93,7 +93,9 @@ def check(v):
         # A tap can span more than one frame under software rendering.
         # Finish on the intended side of the hydrant without teleporting.
         distance = target - pose(p)[axis]
-        for _ in range(12):
+        # Police entrance moved west in the street passage revision.
+        # Each phone tap may move only 0.39 m on a busy renderer.
+        for _ in range(max(12, int(abs(distance) / .30) + 3)):
             remaining = target - pose(p)[axis]
             if abs(remaining) <= .23 or remaining * distance <= 0:
                 assert abs(remaining) < .45
