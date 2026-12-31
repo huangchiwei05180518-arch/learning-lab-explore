@@ -11,7 +11,7 @@ import {sportsFrontPaving,worldSports} from '../../../city/sports-integration.mj
 import {barriers,postBarriers,inner,outer} from '../../../packages/sports-hall/v2/layout.mjs';
 import {apron,airPoles} from '../../../city/architecture/air-plan.js';
 import {drillHeight} from '../../../city/architecture/drill-plan.js';
-import {lift,mezzanine,screenBase,projectorBase} from '../../../city/architecture/mall-plan.js';
+import {lift,mezzanine,screenBase,projectorBase,wideScreen,eastHall,southDeck,wideBank} from '../../../city/architecture/mall-plan.js';
 import {belt,cinemaStair} from '../../../city/mall-stairs.js';
 import {campRooms,post} from '../../../city/camp-exhibition.js';
 import {landmarks} from '../../../city/landmarks.js';
@@ -126,7 +126,9 @@ function planShapes(){
     }else if(s===mall){
       draw(s.footprint);
       for(const r of streetWings)draw(r,'北翼');
-      for(const r of mezzanine)add('cinema',s,r,'upper','迴廊','deck');
+      for(const r of mezzanine)add('cinema',s,r,'upper',r===eastHall?'2 廳':r===southDeck?'窗邊長廊':'迴廊','deck');
+      add('cinema',s,wideScreen,'upper','2 廳銀幕','object');
+      add('cinema',s,wideBank,'upper','2 廳座席','object');
       add('cinema',s,lift,'upper','電梯','stair');
       const {right,bottom,top}=cinemaStair;
       add('cinema',s,[belt.left,right,bottom,top],'upper','梯道','stair');

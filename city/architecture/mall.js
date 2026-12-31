@@ -6,7 +6,7 @@ import * as T from '../../vendor/three.module.js';
 import {buildMall} from '../mall-world.js';
 import {makeKaykitFurnitureMeshes} from '../kaykit-table-local.js';
 import {atrium,clothing,coffeeStand} from './shops.js';
-import {lobby,filmHall} from './cinema.js';
+import {lobby,filmHall,wideHouse,project} from './cinema.js';
 
 // One load unit for all connected rooms. A visitor can see across the
 // balcony or come in through any of the original doors.
@@ -30,5 +30,7 @@ export function* mall(list){
   shop('clothing-shop',clothing);shop('cafe',coffeeStand);
   pack();yield;
   shop('cinema',lobby);shop('cinema',filmHall);
-  pack();
+  pack();yield;
+  shop('cinema',wideHouse);pack();
 }
+mall.present=project;

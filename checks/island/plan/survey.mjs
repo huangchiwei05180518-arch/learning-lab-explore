@@ -3,6 +3,7 @@
 import {blocks} from '../../../city/architecture/blocks.js';
 import {mall,fire,metroLine} from '../../../city/architecture/sites.js';
 import {floorAbove} from '../../../city/architecture/fire-plan.js';
+import {mezzanine} from '../../../city/architecture/mall-plan.js';
 import {canWalkCinemaUpper} from '../../../city/mall-stairs.js';
 import {metroFoot} from '../../../city/architecture/metro-plan.js';
 import {height,stair,outer} from '../../../packages/sports-hall/v2/layout.mjs';
@@ -110,8 +111,8 @@ export function survey(d){
     return i<0?0:lifts[i];
   });
   const basement=field(metroLine.bounds(metroLine.footprint),.1,(x,z)=>+(metroFoot(x,z)===true));
-  const gallery=box([...(fire.upperZones||[]),fire.footprint,mall.footprint]
-    .flatMap(r=>polygon(r).map(p=>(r===mall.footprint?mall:fire).world(...p))));
+  const gallery=box([...(fire.upperZones||[]),fire.footprint,mall.footprint,...mezzanine]
+    .flatMap(r=>polygon(r).map(p=>(r===mall.footprint||mezzanine.includes(r)?mall:fire).world(...p))));
   const deck=field(gallery,.1,(x,z)=>floorAbove(...fire.local(x,z))?1:canWalkCinemaUpper(...mall.local(x,z))?2:0);
   const gymLevel=height*CITY_SPORTS_SCALE,loop=gymRect(outer),stairs=gymRect(stair);
   const track=field(box(loop),.25,(x,z)=>+(Math.abs((streetStep(x,z,gymLevel,x,z)??-1)-gymLevel)<1e-5));

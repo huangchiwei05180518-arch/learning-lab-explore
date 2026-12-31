@@ -529,6 +529,8 @@ trainSlip.hidden=true;
 trainSlip.setAttribute('aria-haspopup','dialog');
 campusWay.append(trainSlip);
 trainSlip.onclick=()=>openTimetable(trainSlip);
+const mallOrder=$('mall-order');
+mallOrder.onclick=()=>engine?.startSale(mallOrder);
 const clinicCase=$('clinic-case');
 clinicCase.onclick=()=>expansion.openAtFixture('studyCare',clinicCase);
 let failedNotes=0;
@@ -864,7 +866,10 @@ function showState(next){
   viewer.classList.toggle('entry-prompt',!!entryPrompt);
   const crossing=next.fireCrossing&&!guided&&!cameraMode&&!expansion.active;
   clinicCase.hidden=!engine||!next.clinicalEntry||!!cameraMode||expansion.active||!!path;
-  const cue=path?path.label:!clinicCase.hidden?'衛教走正門，急診在左側。':entryPrompt||(next.door?'你在'+rooms[next.door].name+'門外，身後是中央廣場。':'')||wayNote||entrance||(guided?(next.roomUnavailable?'可以先按「觀察」閱讀，或重試載入室內。':
+  const order=engine&&!cameraMode&&!expansion.active&&!path&&next.sale;
+  mallOrder.hidden=!order?.label;
+  if(!mallOrder.hidden)setText(mallOrder,order.label);
+  const cue=path?path.label:order?.note?order.note:!clinicCase.hidden?'衛教走正門，急診在左側。':entryPrompt||(next.door?'你在'+rooms[next.door].name+'門外，身後是中央廣場。':'')||wayNote||entrance||(guided?(next.roomUnavailable?'可以先按「觀察」閱讀，或重試載入室內。':
     waiting?'正在準備導覽，載入後可以跟著走。':next.guiding?'沿著走道前進，隨時可以停下來。':
     twoThumbs?'左手推搖桿，右側滑動轉向。按「下一步」跟著走。':
     touchGuide?'按「下一步」跟著走，也能用箭頭自由探索。':'按 F 跟著走，也能用方向鍵自由探索。'):
@@ -876,7 +881,7 @@ function showState(next){
   const completedRoom=next.door||next.inRoom;
   const leaving=actions[completedRoom]&&measured(actions[completedRoom]);
   const remaining=leaving&&firstPending();
-  const suggestion=!cue||atPorch||path||cameraMode||expansion.active||next.inspection||next.flying||next.labWall&&next.labFeedback?''
+  const suggestion=order||!cue||atPorch||path||cameraMode||expansion.active||next.inspection||next.flying||next.labWall&&next.labFeedback?''
     :inLab&&next.roomUnavailable?'可以重新載入，或用圖文備援。'
     :inLab&&!next.arriving?(next.near?'操作雙縫，或到左邊換狹縫板。':!$('building-use').hidden?'按「'+$('building-use').textContent+'」。':'按「出館」回到門口。')
     :art?(next.near?'按「試皮影」調整影偶距離。':next.arriving?'':!$('building-use').hidden?'按「'+$('building-use').textContent+'」。':'按「出館」回到門口。')
@@ -933,7 +938,7 @@ function showState(next){
   const bay=next.fireZone==='車庫';
   const clinicArea=next.district==='hospital'?next.indoorArea:'';
   const atShelves=next.district==='library'&&(next.readingNook==='shelves'||next.readingNook==='read');
-  const locationName=overview?'中央廣場':next.changing?next.changing:next.door?rooms[next.door].name+'・門口外':next.cycle==='rack'?'客運棧橋・自行車架':next.skate?'體育館・滑板練習道':next.sports?'體育館・'+next.sports:atPorch?porchLabel:room?room.name+'・'+(next.roomArea||room.room):next.stationIndoor?'知識島嶼站・候車大廳':clinicArea?'教學醫院・'+clinicArea:campRoomCopy[next.campIndoor]?campRoomCopy[next.campIndoor].label:civicInside?(expansion.place?.name||'市政街')+'・'+(next.fireZone||next.civicZone||civicInside.name):next.liftStop?'商場・電梯':next.indoors==='mall-passage'?'商場共用走廊':next.indoors==='cinema-booth'?'電影院・放映室':next.indoors==='mall-balcony'?'商場・二樓迴廊':next.indoors==='cinema-upper'?'二樓電影院':next.indoors==='cinema-stairs'?'商場樓梯':next.mode==='still'&&next.district==='cinema'?'電影院・2樓':next.power==='sideDoor'?siteFor.get('power-hall').extension.flags+'・側門外':next.power==='roofGarden'?'綠坡展廊・試雨步道':next.power==='gallery'?'電力教學站・'+siteFor.get('power-hall').extension.flags:next.power==='observation'?'電力教學站・觀察區':next.power==='hall'?'電力教學站・室內':next.waferArea?'晶圓學習館・'+next.waferArea:next.wafer==='observation'?'晶圓學習館・對準與曝光':next.wafer==='hall'?'晶圓學習館・教學流水線':next.pier==='service'?'客運棧橋・公共等候棚':next.pier==='lookout'?'客運棧橋・觀海點':next.pier==='ramp'?'客運棧橋・岸側坡道':atShelves?'圖書館・戶外閱覽角':next.indoorArea?(expansion.place?.name||'航空交通區')+'・'+next.indoorArea:next.aviation==='landside'?'航空交通區・公共等候室':next.aviation==='waiting'?'航空交通區・等候點':next.aviation==='door'?'航空交通區・航廈外門':next.court==='observe'?'市場後小院':atMarket?'鄰里市場':next.publicRest==='inside'?'站前休息區':expansion.place?.name||(next.shoreRoute?'港灣步道':'城市步道');
+  const locationName=overview?'中央廣場':next.changing?next.changing:next.door?rooms[next.door].name+'・門口外':next.cycle==='rack'?'客運棧橋・自行車架':next.skate?'體育館・滑板練習道':next.sports?'體育館・'+next.sports:atPorch?porchLabel:room?room.name+'・'+(next.roomArea||room.room):next.stationIndoor?'知識島嶼站・候車大廳':clinicArea?'教學醫院・'+clinicArea:campRoomCopy[next.campIndoor]?campRoomCopy[next.campIndoor].label:civicInside?(expansion.place?.name||'市政街')+'・'+(next.fireZone||next.civicZone||civicInside.name):next.liftStop?'商場・電梯':next.indoors==='mall-passage'?'商場共用走廊':next.indoors==='cinema-booth'?'電影院・放映室':next.indoors==='mall-balcony'?'商場・二樓迴廊':next.indoors==='cinema-east'?'二樓電影院・2 廳':next.indoors==='cinema-upper'?'二樓電影院':next.indoors==='cinema-stairs'?'商場樓梯':next.mode==='still'&&next.district==='cinema'?'電影院・2樓':next.power==='sideDoor'?siteFor.get('power-hall').extension.flags+'・側門外':next.power==='roofGarden'?'綠坡展廊・試雨步道':next.power==='gallery'?'電力教學站・'+siteFor.get('power-hall').extension.flags:next.power==='observation'?'電力教學站・觀察區':next.power==='hall'?'電力教學站・室內':next.waferArea?'晶圓學習館・'+next.waferArea:next.wafer==='observation'?'晶圓學習館・對準與曝光':next.wafer==='hall'?'晶圓學習館・教學流水線':next.pier==='service'?'客運棧橋・公共等候棚':next.pier==='lookout'?'客運棧橋・觀海點':next.pier==='ramp'?'客運棧橋・岸側坡道':atShelves?'圖書館・戶外閱覽角':next.indoorArea?(expansion.place?.name||'航空交通區')+'・'+next.indoorArea:next.aviation==='landside'?'航空交通區・公共等候室':next.aviation==='waiting'?'航空交通區・等候點':next.aviation==='door'?'航空交通區・航廈外門':next.court==='observe'?'市場後小院':atMarket?'鄰里市場':next.publicRest==='inside'?'站前休息區':expansion.place?.name||(next.shoreRoute?'港灣步道':'城市步道');
   const locationDetail=next.holdOverPost?'飛行中・移至空地':next.flying?'飛行中':next.subway==='B1'?'地下月台 B1':next.subway||next.ocean;
   const stationLocation=next.district==='island-station'&&!next.flying?'知識島嶼站・'+(next.indoorArea||next.stationZone||'站前廣場'):'';
   const arrivedAt=roadRide?.aboard?'教學接駁・'+(shuttleStops.find(s=>s.id===roadRide.to)?.name||''):aboard?(rail.island?'島內線・':'捷運・')+stationName(rail.at):next.busStop>=0?(next.publicRest==='inside'?'站前休息區':'教學接駁・'+shuttleStops[next.busStop].name):(!next.sports&&stationLocation)||(locationDetail?locationName+'・'+locationDetail:locationName);

@@ -6,6 +6,7 @@ import {waferEquipment,waferWorks} from './wafer-collection.js';
 import {slopeCaps} from './slope-forms.js';
 import {gridWorks,gridEquipment,facultyDesk} from './power-collection.js';
 import {teachingWing,teachingPlan,workshopBack} from './teaching-wing.js';
+import {eastCap,southDeck} from './mall-plan.js';
 import {streetWings,northOpenings,wingRoof,campusPaving} from './annex-plan.js';
 import {deckElevation} from '../sky-frame.js';
 // Spatial parameters for the island renderer, independent of the learning
@@ -186,10 +187,10 @@ export const mall=defineSite({
   zones:[[-16.4,11.3,29.7,38.12],...streetWings,campusPaving],wingRoof,
   footprint:[-16.4,11.3,29.7,38.12],approach:[-16.4,11.3,29.7,shopCurb],
   enclosure:[-16.29,11.17,29.856,37.166],front:37.1,
-  openings:[...northOpenings,[-16.4,0,36.97,11.4,2.49,38.069],[-16.4,2.6,37.875,-7.71,5.6,38.141]],
-  eaves:[-17.062,11.583,29.283,39.661],roof:8.13,
+  openings:[...northOpenings,[southDeck[0],2.55,southDeck[3]-.22,southDeck[1],6,southDeck[3]+.18],[-16.4,0,36.97,11.4,2.49,38.069],[-16.4,2.6,37.875,-7.71,5.6,38.141]],
+  eaves:[-17.062,11.583,29.283,southDeck[3]+.811],roof:8.13,
   vaults:[[-7.52,-5.824,1.248],[1.919,4.484,1.596]],
-  well,crossing,roofs:[cap(crossing,2.23,crossing.tip+.27),cap(well,1.115,well.tip+.189),cap(well,well.rim+.44,well.crown+.288),
+  well,crossing,roofs:[eastCap,cap(crossing,2.23,crossing.tip+.27),cap(well,1.115,well.tip+.189),cap(well,well.rim+.44,well.crown+.288),
     [-17.076,-7.019,35.871,39.737,10.217]],passage:[-16.4,11.3,29.7,32.45],
   shopLanding:[fashionEntry[0]-1.513,fashionEntry[0]+1.721,37.381,fashionEntry[1]+.45],
   entrances:{'shopping-centre':[-12,42.034,0,.381],cinema:[-1.369,30.166,2.697,.088],

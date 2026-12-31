@@ -2,7 +2,7 @@ import {beauty,homeDeck,homeShelves} from './department-plan.js';
 import {fashionWing,boutiques,diningWing,kitchens,foodGate} from './annex-plan.js';
 import {turnout,reception,cleanup,refill,alarms,rescue,bookDesk,till,cafe,sewingBench} from './fixtures.js';
 import {fire,mall as arcade,busLine,stationSite,shopTransfer,metroLine,school,library,gym,skyDeck,spaceCentre} from './sites.js';
-import {contains} from './mall-plan.js';
+import {contains,cinemaTurns,pictureFloor} from './mall-plan.js';
 import {campGuide,campRooms} from '../camp-exhibition.js?v=city-camp-indoors-1';
 import {arrivalNote,controlLabel} from './guide-notes.js';
 import {drillRoute} from './drill-plan.js';
@@ -28,7 +28,7 @@ const half=Math.PI/2;
 const steps=[[-2,38.07],[-2,36.62],[-2,33.6],[-2,31.528],[-4,31.528],[-4,32.87],
   [-4,37.13,2.55],[-2.245,37.13,2.55],[-2.245,35.52,2.55],[-2.245,33.41,2.55],[1.17,33.41,2.55],
   [-.514,37.13,2.55],[-1.371,36.021,2.55],[-6.497,37.13,2.55],[-6.497,35.339,2.55],[-8.206,35.339,2.55]];
-const gallery=[[-10.924,33.667,2.55],[-10.924,31.398,2.55],[-6.612,31.398,2.55],...steps];
+const gallery=[...cinemaTurns,[-10.924,33.667,2.55],[-10.924,31.398,2.55],[-6.612,31.398,2.55],...steps];
 const mall=[[-12,38.363],[-12,37.348],[-12,35.458],[-14.434,35.36],[-12,33.52],[-11.01,33.612],
   [-12,31.35],[-6.65,31.35],[-6.65,37.834],[-8.35,36.21],[-11,36.29],[-10.767,35.01]];
 const east=[[8,37.715],[8,35.238],[8,33],[8,31.35],[2.483,31.35],[2.481,33.287],[2.454,37.513],[-2,31.35]];
@@ -99,7 +99,7 @@ export const walks=[
   },
   {
     id:'cinema',
-    near:({x,z,elevation})=>(x>=-5.64&&x<1.7&&z>29.968&&z<arcade.approach[3])||
+    near:({x,z,elevation})=>pictureFloor(x,z,elevation)||(x>=-5.64&&x<1.7&&z>29.968&&z<arcade.approach[3])||
       (elevation===2.55&&x> -11.068&&x< -5.64&&z>=34.74&&z<37.897),
     via:gallery,
     stops:[
@@ -305,7 +305,7 @@ export function pathTo(place,walk,stop,advance){
 // In a narrow doorway let the view catch up before stepping into the room.
 const interiorTurns=new Set(['fire-station','police-station','shopping-centre','mall-balcony','cinema','clothing-shop','cafe',
   'food-street','fashion-street','beauty','homeware','sports','museum','aviation-terminal','air-collection','island-station',
-  'hospital','clinical','market','marketWalk','camp-tour','camp-shift','wafer-hall',
+  'hospital','clinical','box-office','market','marketWalk','camp-tour','camp-shift','wafer-hall',
   'school','library','school-footpath','library-footpath','metro-campus-footpath','sports-footpath','island-sports-footpath']);
 function corridorView(place,route,goal,d,dx,dz){
   const [x,z,y=0]=route[0],next=route[1];
@@ -325,7 +325,7 @@ function corridorView(place,route,goal,d,dx,dz){
 export const guideSpeed=2.72;
 export function createVisit(place,button,advance,local){
   let walk,step=0,route=null,blocked=false,lesson=null,arrival=null,guided=false;
-  let progress,total,travelled;
+  let progress,total,travelled,previous;
   // Enter from the landing. On the way back, offer the street view before
   // the next circuit. Retain stop 0 for direct links and saved lessons.
   const firstStep=w=>w?.id==='hospital'||w?.id==='passenger-pier'?1:0;
@@ -371,10 +371,18 @@ export function createVisit(place,button,advance,local){
   function sync(enabled=true){
     const next=enabled&&place.mode==='walk'&&!place.flying?route?walk:(local?.(place)||(!place.room&&walks.find(w=>w.near(place)))):null;
     if(walk!==next){
+      // Cancel a short counter exercise where it started, then continue
+      // the original tour. Do not restore a step after leaving that desk.
+      const back=previous;
+      previous=walk&&next?.rememberSource?
+        {walk,step,guided,x:place.x,z:place.z,h:place.elevation}:null;
       walk=next;route=null;lesson=null;step=firstStep(walk);blocked=false;guided=false;
       if(walk?.id==='cinema'&&place.elevation===2.55){
         const [x]=arcade.local(place.x,place.z);
         if(x> -2.94)step=4;
+      }
+      if(back&&back.walk===next&&back.h===place.elevation&&Math.hypot(back.x-place.x,back.z-place.z)<.21){
+        step=back.step;guided=back.guided;
       }
     }
     if(walk?.freeStep&&!route&&!blocked)step=walk.freeStep(place,step,guided);

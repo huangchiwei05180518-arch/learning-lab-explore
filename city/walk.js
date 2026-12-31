@@ -4,7 +4,7 @@ import {vergeBlocked} from './architecture/port-verge.js';
 import {cycleAccess,rackWalk,rackBlocked} from './architecture/cycle-plan.js';
 import {skateWalk,skateBlocked,boardInReach} from './architecture/skate-plan.js';
 import {fireFloorValid,fireLevelAt,onDrillDeck} from './architecture/fire-plan.js';
-import {contains,inLift} from './architecture/mall-plan.js';
+import {contains,inLift,eastDoor,promenade} from './architecture/mall-plan.js';
 import {atCampus,schoolEquipment,libraryEquipment,board} from './architecture/learning-plan.js';
 import {createEquipment} from './architecture/equipment.js';
 import {createIslandLine,railLanding} from './station-line.js';
@@ -24,6 +24,8 @@ import {hospitalAreaAt,hospitalInteriorAt,clinicDesk,bed} from './hospital-lobby
 import {createCampShift} from './camp-shift.js';
 import {inGarden} from './architecture/rain-plan.js';
 import {createCareVisit} from './care-visit.js';
+import {till} from './architecture/fixtures.js';
+import {createCounterVisit} from './counter-visit.js';
 import {createRainVisit} from './rain-visit.js';
 import {campAirspace,campAir,atPost,campIndoorAt,campRoof,campRooms,campEntry,campOrigin} from './camp-exhibition.js?v=city-camp-indoors-1';
 import {civicViews,civicLintel} from './architecture/civic-plan.js';
@@ -456,8 +458,25 @@ function frameReadout(camera,place){
   }
   return reading;
 }
+const ticketViews=till.views.map(v=>[...mall.pose(v).slice(0,3),.479]);
+ticketViews.push([...mall.pose([eastDoor,promenade,0]).slice(0,3),.967]);
 function activityLens(place,aspect,base){
-  if(place.elevation||place.flying)return base;
+  if(place.flying)return base;
+  if(place.elevation===2.55){
+    let widest=base;
+    // Frame both till readouts and the sign above the blue entrance.
+    // The same camera eases back on the way out.
+    for(const [x,z,yaw,span] of ticketViews){
+      const d=Math.hypot(place.x-x,place.z-z)/mall.scale;
+      if(d>=1.44)continue;
+      const weight=(1-T.MathUtils.smoothstep(d,.2,1.44))*
+        T.MathUtils.smoothstep(Math.cos(place.yaw-yaw),.7,.99);
+      const angle=Math.min(125,2*Math.atan(span/aspect)*180/Math.PI);
+      widest=Math.max(widest,T.MathUtils.lerp(base,angle,weight));
+    }
+    return widest;
+  }
+  if(place.elevation)return base;
   for(const [x,z,yaw] of rainViews){
     const d=Math.hypot(place.x-x,place.z-z)/gridHall.scale;
     if(d>=1.56)continue;
@@ -653,8 +672,9 @@ export async function startWalk(canvas, onChange, onLost, {stage,cards=new Map()
       if(districtAt(p.x,p.z,p.elevation)?.id===place)return ['studyField',button];
     }
   }
-  const duty=createCampShift(),rain=createRainVisit(),care=createCareVisit();
-  const equipment=createEquipment(place,useButton,refresh,(p,v,s)=>duty.fixture(p)||rain.fixture(p)||care.fixture(p)||blocks.fixtureAt(p,v,s)||exhibitAt(p));
+  const duty=createCampShift(),rain=createRainVisit(),care=createCareVisit(),sale=createCounterVisit();
+  let movie=null;
+  const equipment=createEquipment(place,useButton,refresh,(p,v,s)=>duty.fixture(p)||rain.fixture(p)||care.fixture(p)||sale.fixture(p)||blocks.fixtureAt(p,v,s)||exhibitAt(p));
   const common=sceneBytes([campus,car,van,trails,street,ground],!context);
   let studyBudget=null,photoBytes=0,overlayBytes=0;
   // An observation can run on top of an open telescope. Never overwrite
@@ -692,6 +712,7 @@ export async function startWalk(canvas, onChange, onLost, {stage,cards=new Map()
       detail.push({id:extra.uuid,lod:'local',...extra.userData.budget});
     }
     if(studyBudget)detail.push(studyBudget);
+    if(movie)detail.push({id:'cinema-frame',lod:'local',cpu:0,gpu:0,scratch:movie.bytes,total:movie.bytes});
     if(overlayBytes)detail.push({id:'twinkle',lod:'local',cpu:0,gpu:0,scratch:overlayBytes,total:overlayBytes});
     if(photoBytes)detail.push({id:'field-camera',lod:'local',cpu:0,gpu:0,scratch:photoBytes,total:photoBytes});
     return reportBudget(place,detail,phase,id);
@@ -782,6 +803,7 @@ export async function startWalk(canvas, onChange, onLost, {stage,cards=new Map()
     const key=useButton.dataset.equipment;
     if((key==='waferAir'||key==='waferBox')&&equipment.pending(key))return;
     if(key==='startCamp')return startCamp();
+    if(key==='startSale')return startSale(useButton);
     if(key==='startRain'){
       rain.begin(true);return followRain();
     }
@@ -865,7 +887,18 @@ export async function startWalk(canvas, onChange, onLost, {stage,cards=new Map()
   bindAction(viewer.querySelector('#near-action'),null,()=>!place.room&&!!facingDoor(place));
   bindAction(useButton,operate);
   const guide=viewer.querySelector('#building-visit');
-  const visit=createVisit(place,guide,indoorAdvance,p=>duty.route(p)||rain.route(p)||care.route(p)||blocks.walkAt(p));
+  const visit=createVisit(place,guide,indoorAdvance,p=>duty.route(p)||rain.route(p)||care.route(p)||sale.itinerary(p)||blocks.walkAt(p));
+  function followSale(){
+    if(paused||disposed||inTransit()||!sale.itinerary(place))return;
+    canvas.focus({preventScroll:true});stop();notify();
+    if(!sale.ready(place))visit.start();
+    notify();refresh();
+  }
+  function startSale(origin){
+    if(paused||disposed||inTransit()||visit.moving||!sale.begin(place,equipment))return;
+    if(!sale.ready(place))return followSale();
+    notify();refresh();onStudy('studySale',origin);
+  }
   function followRain(){
     if(paused||disposed||inTransit()||!rain.route(place))return;
     canvas.focus({preventScroll:true});stop();notify();
@@ -1030,6 +1063,7 @@ export async function startWalk(canvas, onChange, onLost, {stage,cards=new Map()
       }
       camera.rotation.set(pitch,place.yaw,0,'YXZ');
     }
+    if(movie)movie.aim(camera,mall);
     if(glide){
       const shot=glide.draw(eye(),performance.now(),blocks.status(place)==='loading');
       camera.position.set(shot.x,shot.y,shot.z);
@@ -1113,6 +1147,7 @@ export async function startWalk(canvas, onChange, onLost, {stage,cards=new Map()
       changing:visit.connection,sideTrip:sideTrip?sideTrip.stops[0][0]:'',backPath:backPath?backPath.stops[0][0]:'',connection:connection?connection.stops[0][0]:'',door:onFoot&&!inTransit()?facingDoor(place):'',sportsCharging:shotStart!==null,sportsInAir:!!sportsFlight,sports:onFoot?sportsZone(place.x,place.z,place.elevation):'',sportsAction:onFoot&&!visit.moving&&!status?sportsAction(place.x,place.z,place.elevation):'',rail,shuttle:ride,museumShadow,waferArea:district?.id==='wafer-hall'&&onFoot?waferAreaAt(place.x,place.z):'',waferStation:district?.id==='wafer-hall'&&!place.flying?waferStationAt(place.x,place.z):'',stationIndoor:onFoot&&stationIndoorAt(place.x,place.z),hospital:onFoot&&hospitalInteriorAt(place.x,place.z),campIndoor:onFoot?(atPost(place.x,place.z)||campIndoorAt(place.x,place.z)):'',fireLookout:place.mode==='walk'&&!place.flying&&!rail?.aboard&&!ride?.aboard?fireLookoutAt(place.x,place.z):'',readingNook:place.mode==='walk'&&!place.flying&&!rail?.aboard&&!ride?.aboard?readingAt(place.x,place.z):'',parallax:place.mode==='walk'&&!place.flying&&!rail?.aboard&&!ride?.aboard?plazaParallaxAt(place.x,place.z):'',court:place.mode==='walk'&&!place.flying&&!rail?.aboard&&!ride?.aboard?courtAt(place.x,place.z):'',market:place.mode==='walk'&&!place.flying&&!rail?.aboard&&!ride?.aboard?marketAt(place.x,place.z,place.elevation):'',publicRest:place.mode==='walk'&&!place.flying&&!rail?.aboard&&!ride?.aboard?forecourtRestAt(place.x,place.z):'',centerWay:place.mode==='walk'&&!place.flying&&!rail?.aboard&&!ride?.aboard?centerWayAt(place.x,place.z):'',campusWay:place.mode==='walk'&&!place.flying&&!rail?.aboard&&!ride?.aboard?campusWayAt(place.x,place.z):'',shoreRoute:place.mode==='walk'&&!place.flying?shoreRouteStage(place.x,place.z):'',power:place.mode==='walk'&&!place.flying?powerStage(place.x,place.z):'',wafer:place.mode==='walk'&&!place.flying?waferStage(place.x,place.z):'',pier:place.mode==='walk'&&!place.flying?pierStage(place.x,place.z):'',aviation:district?.id==='aviation-terminal'&&!place.flying?(landsideIndoor(place.x,place.z)?'landside':aviationCheckpoint(place.x,place.z)):'',hall:place.mode==='overview'?'plaza':hall,near:near?hall:null,mode:place.mode,district:localRide?(localRide.at==='island-sports'?'island-sports':'island-station'):rail?.aboard?(rail.phase==='arrived'?rail.to:rail.at):district?.id,
       subway:onFoot?metroLevel(place.x,place.z,place.elevation):'',
       busStop:onFoot&&!inTransit()?busLine.zones.findIndex(r=>busLine.within(place.x,place.z,r)):-1,
+      sale:connecting?sale.prompt(place):null,
       clinicalEntry:district?.id==='hospital'&&onFoot&&!status&&!visit.moving&&!inTransit()&&care.entry?.(place),
       travelling:visit.travelling,
       fireCrossing:onFoot&&!inTransit()&&fireCrossing(place),
@@ -1175,7 +1210,7 @@ export async function startWalk(canvas, onChange, onLost, {stage,cards=new Map()
     if(guide&&!visit.moving&&betweenAirDoors(place)&&
         (!equipment.active('waferAir')||equipment.pending('waferAir')))guide.hidden=true;
     if(guide&&!visit.moving&&!useButton?.hidden&&
-       (['studyCampDuty','startCamp','studyRain'].includes(useButton?.dataset.equipment)||
+       (['studyCampDuty','startCamp','studyRain','studySale'].includes(useButton?.dataset.equipment)||
         care.working&&(useButton.dataset.equipment==='studyCare'||
           useButton.dataset.equipment==='checkIn'&&!equipment.active('checkIn'))||
         useButton?.dataset.equipment==='startRain'&&powerStage(place.x,place.z)==='roofGarden'))guide.hidden=true;
@@ -1820,7 +1855,7 @@ export async function startWalk(canvas, onChange, onLost, {stage,cards=new Map()
     const from=travel&&!paused&&!disposed&&!fixedExperiment&&!streetMap&&!reducedTravel.matches?
       (glide?.center||approach()):null;
     setGlide(null);
-    closeInspection();clearSports();stop();equipment.reset();visit.clearFeedback();visit.sync(false);labView=null;place.flying=false;place.lift=0;visualLift=0;place.elevation=0;
+    closeInspection();clearSports();stop();sale.leave();equipment.reset();visit.clearFeedback();visit.sync(false);labView=null;place.flying=false;place.lift=0;visualLift=0;place.elevation=0;
     landing=id;place.room='';
     if(id==='plaza'){place.mode='overview';}
     else if(id==='walk'){Object.assign(place,{mode:'walk',...plazaStart});}
@@ -2195,6 +2230,29 @@ export async function startWalk(canvas, onChange, onLost, {stage,cards=new Map()
     waferChecked(signed){equipment.setSwitch('waferCall',signed);notify();refresh();},
     startCamp,
     nextDuty:follow,
+    startSale,
+    saleDesk(){
+      if(disposed)return;
+      const desk=sale.deskAt(place,equipment,followSale,()=>{
+        if(paused&&!disposed)draw();
+      });
+      if(!desk)return;
+      desk.show=frame=>{
+        if(disposed||!paused)return false;
+        if(!frame){
+          if(!movie)return true;
+          blocks.present('mall',{index:movie.index,ctx:movie.ctx,phase:null});
+          movie=null;measure('close','cinema-frame');draw();return true;
+        }
+        if(!movie){
+          if(measure('check','cinema-frame')+frame.bytes>limits.active)return false;
+          movie=frame;measure('play','cinema-frame');
+        }
+        if(!blocks.present('mall',frame))return false;
+        draw();return true;
+      };
+      return desk;
+    },
     careDesk(){
       if(disposed)return;
       return care.desk(place,equipment,()=>{

@@ -1,0 +1,147 @@
+"""Real public controls, two ticketed journeys. No seat, camera or ticket injection."""
+from PIL import Image,ImageChops,ImageStat
+from browser import GUIDE, USE, pose, settle
+from campus import press
+from clinic_shift import action
+from window_route import capture,enter,start
+from visit_receipt import test_visit
+
+desk='#mall-counter'
+
+def choose(v,key,n=None):
+    press(v.page,desk+' [data-do="'+key+'"]'+('' if n is None else '[data-value="'+str(n)+'"]'))
+
+def card(v,tag,page,text=''):
+    p=v.page
+    p.locator(desk+'[open][data-page="'+page+'"]').wait_for(timeout=18000)
+    settle(p)
+    row=p.locator(desk).evaluate("""el=>{
+      const d=el.getBoundingClientRect(),root=el.querySelector('div').shadowRoot,m=root.querySelector('main');
+      return {copy:m.innerText,over:Math.max(el.scrollHeight-el.clientHeight,m.scrollHeight-m.clientHeight),
+        within:d.top>=0&&d.bottom<=innerHeight+1&&d.left>=0&&d.right<=innerWidth+1,
+        buttons:Array.from(root.querySelectorAll('button')).filter(b=>b.getClientRects().length).map(b=>{
+          const r=b.getBoundingClientRect();
+          return {label:b.innerText,w:r.width,h:r.height,clear:r.left>=d.left&&r.right<=d.right+1&&
+           r.top>=d.top&&r.bottom<=d.bottom+1&&b.scrollWidth<=b.clientWidth+1&&
+           b.contains(root.elementFromPoint(r.left+r.width/2,r.top+r.height/2))};
+        })};
+    }""")
+    row.update(tag=tag,page=page,pose=pose(p))
+    v.data.setdefault('panels',[]).append(row)
+    v.shot(tag)
+    print(v.w,tag,row['copy'].replace('\n',' ')[:61],flush=True)
+    assert text in row['copy'] and row['over']<=1 and row['within'],row
+    assert all(b['clear']and min(b['w'],b['h'])>=43.99 for b in row['buttons']),row
+    return row
+
+def arrival(v,tag,where,label):
+    p=v.page
+    p.wait_for_function("""a=>{
+      const u=document.querySelector('#building-use'),f=document.querySelector('#building-visit');
+      if(!f.hidden&&f.innerText==='靠近走道再試')return true;
+      return !u.hidden&&u.innerText.includes(a)&&u.dataset.equipment==='studySale';
+    }""",arg=label,timeout=118000)
+    r=capture(v,tag)
+    assert where in r['where'] and label in r['text'] and r['near']==['mall'],r
+    return pose(p)
+
+def play(v,prefix):
+    p=v.page
+    choose(v,'watch')
+    p.locator(desk+'[data-page="film"]').wait_for()
+    steps=[]
+    for i,delay in enumerate((3150,3210)):
+        p.wait_for_timeout(delay)
+        strip=p.locator(desk+'[data-page="film"]')
+        assert strip.is_visible()
+        tag=prefix+'-frame'+str(i)
+        v.shot(tag)
+        steps.append(tag+'.png')
+    a,b=[Image.open(v.dest/t).convert('RGB') for t in steps]
+    w,h=a.size
+    crop=(w//4,h*4//10,w*3//4,h*6//10)
+    diff=ImageChops.difference(a.crop(crop),b.crop(crop)).convert('L')
+    changed=sum(diff.histogram()[8:])
+    mean=sum(ImageStat.Stat(a.crop(crop)).mean)/3
+    print(v.w,prefix,'screen change',changed,'mean',round(mean,1),flush=True)
+    v.data.setdefault('films',[]).append(dict(house=prefix,images=steps,center=crop,change=changed,luma=mean))
+    assert mean>20 and changed>55
+    card(v,prefix+'-recall','recall','哪一幕')
+
+def check(v):
+    p=v.page
+    initial=v.weight('plaza')
+    start(p)
+    both=v.w==390 and not v.data['software']
+    cases=[1,0] if both else [0] if v.w in (320,844) else [1]
+    v.data['films']=[]
+    for j,i in enumerate(cases):
+        tag='blue' if i else 'red'
+        entry='shopping-centre' if not j else 'cinema'
+        enter(p,entry,'mall')
+        start_pose=pose(p)
+        r=capture(v,tag+'-door')
+        assert r['control']=='startSale',r
+        first=v.weight('mall' if not j else 'revisit')
+        if not j:
+            assert not any('/counter.min.js' in row['url'] for row in initial+first)
+        action(v)
+        if not j:
+            till=arrival(v,tag+'-counter','購物中心','結帳找零')
+            action(v)
+            card(v,tag+'-order','scan','掃描')
+            assets=v.weight('counter')
+            assert any('/counter.min.js' in row['url'] for row in assets)
+            choose(v,'scan',i)
+            card(v,tag+'-change','change','165' if i else '135')
+            if both:
+                choose(v,'change',55)
+                card(v,tag+'-fix','change','再算一次')
+            choose(v,'change',35 if i else 65)
+            assert card(v,tag+'-paid','receipt','找 '+('35' if i else '65'))['pose']==till
+            choose(v,'cinema')
+        movie=arrival(v,tag+'-box','二樓迴廊','選片劃位')
+        action(v)
+        card(v,tag+'-choose','choose','島上短片')
+        if both and i:
+            choose(v,'film',0)
+            card(v,'change-mind','chairs','燈塔')
+            choose(v,'again')
+        choose(v,'film',i)
+        card(v,tag+'-rows','chairs','已售')
+        assert p.locator(desk+' button[data-do=chair][data-value="1"]').is_disabled()
+        seat=10 if i else 0 if v.w==320 else 4
+        label='C3' if i else 'A1' if not seat else 'B2'
+        choose(v,'chair',seat)
+        assert card(v,tag+'-ticket','ticket',label)['pose']==movie
+        choose(v,'show')
+        aisle=arrival(v,tag+'-aisle','2 廳' if i else '二樓電影院','入座看片')
+        action(v)
+        card(v,tag+'-seat','seat',label)
+        if both and i:
+            choose(v,'watch')
+            p.wait_for_timeout(1900)
+            choose(v,'stand')
+            assert card(v,'stand','seat',label)['pose']==aisle
+        play(v,tag)
+        if both and i:
+            choose(v,'answer',0)
+            card(v,tag+'-other','recall','另一廳')
+        choose(v,'answer',i)
+        assert card(v,tag+'-answer','done','連續')['pose']==aisle
+        choose(v,'out')
+        p.wait_for_function("""()=>{const e=document.querySelector('#building-use');
+          return !e.hidden&&e.dataset.equipment==='startSale'&&!document.querySelector('#mall-counter')
+        }""",timeout=125000)
+        capture(v,tag+'-back')
+        exit_pose=pose(p)
+        assert exit_pose==start_pose,(exit_pose,start_pose)
+        v.weight(tag+'-finish')
+        press(p,'#plaza')
+        p.wait_for_function("document.querySelector('#location').innerText==='中央廣場'&&!document.querySelector('#viewer[data-glide]')",timeout=85000)
+        assert not capture(v,tag+'-plaza')['near']
+        v.weight(tag+'-plaza')
+    v.peak()
+    assert p.evaluate("crossings.some(x=>x.id==='cinema-frame'&&x.phase==='play')&&crossings.at(-1).near===0")
+
+if __name__=='__main__':test_visit(check,phones={390:844,320:568,844:390})

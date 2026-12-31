@@ -1,3 +1,4 @@
+import {terminalSheet} from './architecture/terminal-batches.js';
 import {homeDeck} from './architecture/department-plan.js';
 import {northWalls,rearWallRuns,northPassages,rear,foodGate} from './architecture/annex-plan.js';
 // One continuous mall. All fixtures and floor plates are in island coordinates.
@@ -5,7 +6,7 @@ import {arcadeOrders,mosaic} from './architecture/arcade.js';
 import {mall} from './architecture/sites.js';
 import {mallRoomWalls,mallPassageWalls,mallRooms,rearDoorLimits,rearDoorZ,passage} from './mall-layout.js';
 import {cinemaStair,stairTreads,belt} from './mall-stairs.js';
-import {mezzanine,deckRails,lift,liftWalls} from './architecture/mall-plan.js';
+import {southDeck,mezzanine,deckRails,lift,liftWalls} from './architecture/mall-plan.js';
 import * as frontage from './architecture/street-forms.js';
 import {studio} from './architecture/studio.js';
 import {floor,hangingLight,rampSign} from './architecture/finishes.js';
@@ -42,8 +43,8 @@ function facade(s){
   colonnade(s,true);
   box(0xa08f75,1.85,5.745,38.008,19.05,.31,.201);
   box(ivory,1.85,5.622,38.172,19.114,.19,.168);
-  box(0x293c48,-2.55,2.681,38.011,27.79,.171,.634);
-  box(gold,-2.55,2.613,38.348,27.792,.076,.059);
+  box(0x293c48,-11.004,2.681,38.011,10.891,.171,.634);
+  box(gold,-11.004,2.613,38.348,10.891,.076,.059);
   for(const room of mallRooms){
     const {x,w,front,id,color}=room;
     const sideWidth=w/2-.94;
@@ -69,7 +70,7 @@ function facade(s){
     }
     box(ink,x,2.429,front,w,.267,.311);
     const canopy=2.029,reach=shadeReach(room);
-    box(id==='cinema'?pine:color,x,2.518,front+(reach-.231)/2,canopy,.145,reach+.231);
+    box(id==='cinema'?pine:color,x,id==='shopping-centre'?2.518:2.455,front+(reach-.231)/2,canopy,.145,reach+.231);
     box(0xfce1a1,x,2.455,front+reach,canopy+.013,.058,.034);
     // Give each doorway a separate inward face backed by an opaque
     // plate. Reuse the same atlas tile. Clear the canopy on the inside.
@@ -88,12 +89,12 @@ function facade(s){
       });
     }else if(id==='cinema'){
       s.part({streetSign:true},()=>{
-        soft(pine,x,2.636,39.079,2.438,.456,.119,.063);
-        sign('商 場   南 口',x,2.636,39.144,1.977,.334,0,'#185c54');
+        soft(pine,x,2.428,southDeck[3]+.301,2.438,.456,.119,.063);
+        sign('商 場   南 口',x,2.428,southDeck[3]+.365,1.977,.334,0,'#185c54');
       });
     }else{
       s.part({streetSign:true},()=>{
-        rampSign(s,'服 飾 店',x,2.792,38.638,2.234,0,'#8f402c');
+        rampSign(s,'服 飾 店',x,2.407,southDeck[3]+.326,2.234,0,'#8f402c');
       });
     }
   }
@@ -104,7 +105,7 @@ function facade(s){
     for(const a of [-1,1])box(light,x+a*.578,5.529,38.331,.106,.017,.131);
   }
   // High clerestory across the arcade. The opaque cinema is set back from it.
-  for(let i=9;i<28;i++){
+  for(let i=9;i<11;i++){
     const x=-15.92+i*.991;
     if(mall.vaults.some(([l,r])=>x>=l&&x<=r)){
       s.pane(x,4.126,37.916,.991,2.849);
@@ -339,8 +340,8 @@ function elevator(s){
 export function buildMall(list){
   // Square compass artwork stays out of the narrow strips used for lettering.
   const paving=studio(list);
-  mosaic(paving);paving.finish();
+  mosaic(paving);paving.finish(terminalSheet);
   const s=studio(list,0,0,0,36);
   facade(s);arcade(s);balcony(s);stairs(s);elevator(s);
-  s.finish();
+  s.finish(terminalSheet);
 }

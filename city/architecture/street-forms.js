@@ -1,3 +1,4 @@
+import {eastCap,eastHall,southDeck} from './mall-plan.js';
 import {northPassages,streetWings,rearWallRuns,rear,joint,campusPaving} from './annex-plan.js';
 // Visible from the opposite pavement. The low and full models use the
 // same roof profiles in plot coordinates. Displays reuse coloured geometry
@@ -1094,6 +1095,68 @@ function southCanopy(s,{x,front},detail){
   }
 }
 
+// Second auditorium over the shop, north of the cantilevered transfer.
+// The shell, fanlight and projection canopy have the same profile in both LODs.
+function lanternHouse(s,detail){
+  const {box,face,tube}=s,[l,r,n,b]=eastHall,x=(l+r)/2;
+  const [west,east,rear,street]=southDeck,f=street-.073,m=(west+east)/2;
+  const top=eastCap[4]-.728,foot=6.122;
+  const curve=(a,z)=>[x+(r-l)*.5*Math.cos(a),foot+(top-foot)*Math.sin(a),z];
+  const slats=detail?20:10;
+  for(let i=0;i<slats;i++){
+    const a=i*Math.PI/slats,c=(i+1)*Math.PI/slats;
+    const p=curve(a,n),q=curve(c,n),u=curve(c,b),v=curve(a,b);
+    face([0x315363,0x386371,0x47727b][i%3],p,q,u,v);
+    face(0x164957,[x,foot-.049,b],v,u);
+    face(0x34505d,[x,foot-.049,n],q,p);
+    beam(s,brass,v,u,.09);
+    if(i%2===0)beam(s,0x68908c,p,v,.062);
+  }
+  // The four original collector rows sit clear of the new barrel roof.
+  for(let j=0;j<4;j++){
+    const v=n+.691+j*1.234;
+    box(0x375467,x,top+.241,v,5.09,.079,1.157,.224);
+    if(detail)for(const u of [-2.52,-.85,.85,2.52]){
+      box(0xa0b2ac,x+u,top+.296,v,.049,.042,1.159,.224);
+      if(Math.abs(u)>2)box(iron,x+u,top-.501,v,.078,1.412,.093);
+    }
+  }
+  // Bronze reel over the long window. Everything readable stays on the
+  // exterior lip or on an opaque backing, never in the glass itself.
+  for(const [radius,color,depth] of [[1.142,brass,.078],[1.033,iron,.115],[.958,cream,.16],[.184,terracotta,.21]])
+    tube(color,[x,7.451,b+.041],[x,7.451,b+depth],radius,radius,22);
+  for(let i=0;i<5;i++){
+    const a=tau*i/5,u=x+.585*Math.sin(a),h=7.451+.585*Math.cos(a);
+    tube(green,[u,h,b+.14],[u,h,b+.184],.247,.247,10);
+  }
+  box(iron,m,2.457,(rear+f)*.5,east-west+.293,.156,f-rear+.32);
+  box(cream,m,5.865,(rear+f)*.5,east-west+.43,.319,f-rear+.34);
+  box(green,m,6.112,(rear+f)*.5,east-west+.362,.193,f-rear+.369);
+  box(iron,m,2.486,f+.161,east-west+.302,.255,.236);
+  box(brass,m,2.617,f+.29,east-west+.358,.047,.036);
+  for(const u of [west+.09,east-.08])
+    box(cream,u,4.125,(rear+f)/2,.164,3.276,f-rear);
+  for(let i=0;i<3;i++){
+    const a=piers[2+i],w=piers[3+i]-a,count=i===1?3:6;
+    box(0x18393c,a+w*.5,2.909,f,w,.701,.151);
+    box(brass,a+w*.5,3.277,f,w,.063,.193);
+    for(let j=0;j<count;j++){
+      const u=a+w*(j+.5)/count;
+      s.pane(u,4.485,f,w/count,2.46);
+      box(green,u-w/(2*count),4.484,f,.052,2.451,.086);
+      if(detail)box(brass,u,5.154,f+.028,w/count,.039,.047);
+    }
+    if(!detail)box(0x64443c,a+w*.5,4.263,rear-.028,w,2.89,.081);
+  }
+  // South entrance, roof and upper piers project above the pavement.
+  // Keep headroom and the ground-floor kerbs and thresholds unchanged.
+  for(const side of [-1,1]){
+    const u=-2+side*1.579;
+    beam(s,brass,[u,2.302,37.452],[u,2.412,f+.11],.09);
+  }
+}
+
+
 // Raised silver shell over the auditorium. The internal ceiling remains
 // acoustically closed, and the top stays below the mall's flight envelope.
 function cinemaCrown(s,detail){
@@ -1139,28 +1202,29 @@ export function colonnade(s,detail){
     // Ground shafts stay on the collision jambs. The projecting capitals
     // and arches start above head height and leave both passages open.
     box(limestone,x,1.317,z,.287,2.488,.271);
-    box(cream,x,4.153,38.179,.327,2.981,.301);
-    box(brass,x,2.734,38.188,.523,.17,.484);
-    box(0xc79c68,x,5.764,38.242,.493,.263,.397);
-    s.lit(()=>box(0xffe5a7,x,3.17,38.456,.122,.316,.047));
-    s.pool(0xebae6a,x,3.17,38.488,.746,.778,true);
+    const offset=i<2?0:southDeck[3]-37.979;
+    box(cream,x,4.153,offset+38.179,.327,2.981,.301);
+    box(brass,x,2.734,offset+38.188,.523,.17,.484);
+    box(0xc79c68,x,5.764,offset+38.242,.493,.263,.397);
+    s.lit(()=>box(0xffe5a7,x,3.17,offset+38.456,.122,.316,.047));
+    s.pool(0xebae6a,x,3.17,offset+38.488,.746,.778,true);
     if(detail){
       box(terracotta,x,1.445,z+.144,.131,2.193,.024);
       box(0x977858,x,.29,z,.31,.444,.312);
       box(sand,x,2.445,z,.371,.165,.498);
-      beam(s,0xd7b688,[x,2.22,z+.076],[x,2.672,38.292],.203,.19);
-      for(const a of [-1,1])box(terracotta,x+a*.089,4.188,38.334,.031,2.715,.047);
-      box(white,x,3.17,38.373,.148,.337,.138);
-      for(const h of [2.987,3.355])box(iron,x,h,38.371,.197,.062,.181);
+      beam(s,0xd7b688,[x,2.22,z+.076],[x,i<2?2.672:2.452,offset+38.292],.203,.19);
+      for(const a of [-1,1])box(terracotta,x+a*.089,4.188,offset+38.334,.031,2.715,.047);
+      box(white,x,3.17,offset+38.373,.148,.337,.138);
+      for(const h of [2.987,3.355])box(iron,x,h,offset+38.371,.197,.062,.181);
     }
     if(i>1){
       const a=piers[i-1];
-      arch(s,(a+x)/2,38.427,x-a,i%2?2.757:1.577,detail);
+      arch(s,(a+x)/2,(i===2?0:offset)+38.427,x-a,i%2?2.757:1.577,detail);
     }
   }
   for(const room of mallRooms){
     const {x,w,front}=room;
-    if(room.id==='cinema')southCanopy(s,room,detail);
+    if(room.id==='cinema')s.group(0,3.618,southDeck[3]-38.367,0,()=>southCanopy(s,room,detail));
     else shopShade(s,room,detail);
     s.lit(()=>box(0xffd899,x,2.397,front+shadeReach(room)-.029,w-.466,.041,.068));
     s.pool(0x977450,x,.152,front+.302,2.334,1.139);
@@ -1332,18 +1396,18 @@ export function marketDome(s,detail){
     for(const i of [0,n/2,n])beam(s,green,point(i,front),point(i,back),.089);
   }
   deck(edge,11.17,29.546,29.871);
-  deck(edge,11.17,mall.crossing.z+mall.crossing.r,38.166);
+  // The auditorium follows its barrel internally. Keep the original
+  // glazed arcade shoulders intact around the opening in the flat roof.
+  deck(edge,eastHall[0],mall.crossing.z+mall.crossing.r,38.166);
+  deck(eastHall[0],11.17,mall.crossing.z+mall.crossing.r,eastHall[2]);
+  deck(eastHall[0],11.17,eastHall[3],38.166);
   deck(11.17,11.47,29.546,38.166);
   glassStreet(s,detail);
   cinemaCrown(s,detail);
   for(const [l,r] of rearWallRuns)box(green,(l+r)/2,6.144,29.694,r-l,.142,.123);
   for(let i=0;i<streetWings.length;i++)northFront(s,detail,i);
-  box(green,1.907,6.144,38.108,19.062,.142,.123);
-  for(let j=0;j<4;j++){
-    const v=33.156+j*1.22;
-    box(0x375467,8.01,6.363,v,5.09,.079,1.157,.224);
-    for(const u of [5.497,7.176,8.85,10.527])box(0xa0b2ac,u,6.421,v,.049,.042,1.159,.224);
-  }
+  box(green,-6.577,6.144,38.108,2.206,.142,.123);
+  lanternHouse(s,detail);
   deck(x-r,x+r,29.546,z-r);
   deck(x-r,x+r,z+r,38.166);
   // A larger octagonal drum carries a curved glass cap. Keep the
@@ -1439,19 +1503,19 @@ export const mallSilhouette=profile(s=>{
   box(teal,-2.55,.067,33.741,27.7,.131,8.08);
   box(cream,11.145,2.931,33.864,.201,5.855,8.027);
   box(cream,-16.266,1.328,31.059,.233,2.655,2.791);
-  for(const [a,b] of [[-7.6,-7.52],[-5.824,1.919],[4.484,11.245]]){
+  for(const [a,b] of [[-7.6,-7.52],[-5.824,southDeck[0]]]){
     box(pane,(a+b)*.5,4.126,37.916,b-a,2.918,.119);
     for(let i=0;i<4;i++)box(0x487582,a+(i+.5)*(b-a)/4,4.126,37.995,(b-a)*.22,2.756,.033);
   }
-  for(const [l,r] of mall.vaults)s.pane((l+r)*.5,4.126,37.916,r-l,2.906);
+  for(const [l,r] of mall.vaults)if(l<southDeck[0])s.pane((l+r)*.5,4.126,37.916,r-l,2.906);
   for(const x of piers)if(!northPassages.some(([l,r])=>x>=l-.1&&x<=r+.1))box(0xe2c495,x,2.828,29.663,.192,5.512,.292);
   for(const [a,b] of rearWallRuns)for(const h of [.307,2.576,2.725])box(slate,(a+b)/2,h,29.686,b-a,.137,.181);
-  for(let i=9;i<28;i++){
+  for(let i=9;i<11;i++){
     const x=-15.92+i*.991;
     box(terracotta,x-.478,4.126,38.102,.064,2.858,.216);
   }
   box(cream,1.852,5.784,38.164,19.1,.321,.188);
-  box(0x293c48,-2.55,2.681,38.011,27.79,.171,.634);
+  box(0x293c48,-11.004,2.681,38.011,10.891,.171,.634);
   // Keep actual display depth from the other side of the road. Only
   // silhouettes of equipment are needed before the detailed shop loads.
   for(const {x,w,color,front,id} of mallRooms){

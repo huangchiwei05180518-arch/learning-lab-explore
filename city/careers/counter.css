@@ -1,0 +1,61 @@
+:host{color-scheme:dark;background:#16303a;color:#fcf7e7;--line:#45606a;--gold:#ffd991;--mint:#a2ecd8;font:500 16px/1.44 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+header,footer{gap:6px;background:#132934;padding:7px 15px;min-height:50px}
+header span{font-size:13px;color:#ffe5ae;letter-spacing:.03em;margin:0 3px}
+h2,h3{font-size:19px;line-height:1.33}h2{letter-spacing:.05em}
+main{padding:13px 16px}
+main>*+*{margin-top:11px}
+header button,button,footer button{font-size:15px;min-height:44px;padding:8px 12px;border-radius:9px;border:1px solid #63818c;background:#25465a;line-height:1.32}
+header button{font-size:14px;border-color:#4b6774}
+button:hover,button:focus-visible{outline:2px solid var(--gold);outline-offset:1px}
+button.main,button[aria-pressed=true]{background:var(--gold);color:#162930;border-color:var(--gold)}
+button.main{padding:8px 13px}
+button:disabled{color:#ebeadf;opacity:.72;background:repeating-linear-gradient(135deg,#263640,#263640 4px,#1b2c35 4px,#1b2c35 8px)}
+footer button{flex:1}
+footer:empty{display:none}
+em{font-style:normal;color:#ffd583;font-weight:700}
+.hint{color:#b6f6e2;font-weight:550}
+p{margin-bottom:0}
+.sub{color:#c9dddf;font-size:14px;line-height:1.43}
+.stub{display:flex;align-items:center;justify-content:space-between;gap:12px;border-radius:9px;padding:12px 14px;color:#192e36;background:#fff0cb}
+.stub>div{flex:1}
+.stub b{display:block;font-size:21px;letter-spacing:.02em}
+.stub span{display:block;font-size:14px;margin-top:4px}
+.stub strong{flex:none;font-size:24px;font-weight:720;padding:7px 0 7px 13px;border-left:2px dashed #bc9467}
+.stub i{display:block;height:27px;width:71px;background:repeating-linear-gradient(90deg,#1d3540 0 2px,transparent 2px 4px,#1d3540 4px 5px,transparent 5px 8px,#1d3540 8px 12px,transparent 12px 14px,#1d3540 14px 15px,transparent 15px 17px)}
+.pick{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.poster{padding:0;text-align:left;overflow:hidden}
+.poster svg{display:block;width:100%;aspect-ratio:2.25}
+.poster span,.poster b{display:block;padding:5px 9px 0}
+.poster b{font-size:17px;padding-bottom:9px}
+.poster span{font-size:13px;color:#c7e8e5}
+.seats{display:grid;gap:5px;width:min(100%,325px);margin:10px auto 3px}
+.seats button{min-height:44px;padding:6px 4px;border-radius:13px 13px 6px 6px;border-bottom-width:4px}
+.seats button:not(:disabled){background:#34738a;color:#fff}
+.seats.coral button:not(:disabled){background:#9a3953}
+.screen{font-size:13px;font-weight:600;color:#b9dcd8;text-align:center;margin:8px auto 4px;letter-spacing:.23em;border-radius:45%;border-top:2px solid #edcc93;width:66%;padding-top:3px}
+:host(.screening){display:block;background:#0e2432da}
+:host(.screening) header,:host(.screening) main{display:none}
+:host(.screening) footer{display:flex;justify-content:space-between;gap:14px;background:none;border:0;padding:3px 5px 3px 13px}
+:host(.screening) button{flex:none;padding:6px 9px}
+:host(.screening) .label{font:600 14px system-ui;color:#ffe3ae}
+@media(max-width:390px),(max-height:504px){
+ header,footer{padding:4px 9px;gap:5px}
+ main{padding:10px 11px}
+ main>*+*{margin-top:8px}
+ h2,h3{font-size:17px}
+ button,button.main,header button{font-size:14px;min-height:44px;padding:6px 8px}
+ header span{font-size:12px}
+ .stub{padding:9px}
+ .stub b,.stub strong{font-size:18px}
+ .stub span{font-size:13px}
+ .poster b{font-size:16px}
+ .seats{gap:4px}
+}
+@media(max-height:425px){
+ header,footer{min-height:0;padding-block:3px}
+ .screen{margin-top:3px}
+ .seats{margin-top:5px}
+ main{padding-block:7px}
+ .poster svg{max-height:52px}
+ main:has(.seats) h3{font-size:16px}
+}

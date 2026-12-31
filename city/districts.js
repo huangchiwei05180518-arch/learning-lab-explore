@@ -19,6 +19,7 @@ import {surfaceMetroAt,stairAt} from './architecture/metro-plan.js';
 import {metroStations} from './metro.js';
 import {curbs,shuttleStopAt} from './shuttle.js?v=city-shuttle-1';
 import {islandStation,sportsStation,atSportsStation,stationWalkDecision,stationZoneAt} from './island-station.js';
+import {pictureFloor} from './architecture/mall-plan.js';
 import {mallRoomAt,mallRoomById,mallWalkDecision} from './mall-layout.js';
 import {transportPlaces,transportLinks,transportSolids} from './transport-districts.js?v=city-airport-landside-1-public-interiors-1';
 import {civicPlaces,canWalkCivic} from './civic-district.js?v=island-streets-1';
@@ -122,7 +123,7 @@ export function districtAt(x,z,elevation=0) {
   if(mall.within(x,z,mall.approach)){
     const [u,v]=mall.local(x,z);
     if(elevation===0&&u>=-5.7&&u<=1.7&&v>=37.4)return districtById.get('shopping-centre');
-    if(elevation===2.55&&u>=-11.068&&u<=1.7&&v>=34.74)return districtById.get('cinema');
+    if(pictureFloor(u,v,elevation)||(elevation===2.55&&u>=-11.068&&u<=1.7&&v>=34.74))return districtById.get('cinema');
   }
   const indoors=mallRoomAt(x,z);
   // The shared corridor is part of the mall. At each shop door keep

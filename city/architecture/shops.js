@@ -146,7 +146,9 @@ export function clothing(list){
   const s=studio(list,0,0,0,48),{box,soft,tube,group,ring}=s;
   box(0xc4976e,8,.051,34.788,6.535,.087,4.701);
   mallFloor(list,'cloth',[4.812,11.181,32.432,37.033],.102,'#d3ab83','#bf9771',[[5.88,34.665,1.18,1.89],[10.039,34.648,1.24,1.74]],.717);
-  box(0xffedcf,8,3.458,34.774,6.72,.129,4.733);
+  // The soffit and track lamps now meet the 2.55 m film deck. Never
+  // leave the former single-storey ceiling inside the blue seating bank.
+  box(0xffedcf,8,2.428,34.774,6.72,.129,4.733);
   for(const a of [-1,1]){
     const x=8+a*2.077;
     box(0x946b4d,x,.158,34.696,1.245,.126,2.427);
@@ -161,11 +163,11 @@ export function clothing(list){
     }
     box(ink,8+a*3.034,1.471,34.664,.082,2.211,2.819);
     s.sign(a===1?'上 衣':'襯 衫',8+a*2.984,2.174,34.663,1.592,.378,-a*half,'#9f462d');
-    hangingLight(s,x,3.367,34.807,.556);
-    box(0xe8d2b5,8+a*3.162,2.873,34.809,.129,1.61,4.713);
-    box(0xe6cbad,8+a*2.312,2.888,32.507,2.337,1.213,.127);
+    hangingLight(s,x,2.356,34.807,.095);
+    box(0xe8d2b5,8+a*3.162,2.249,34.809,.129,.43,4.713);
+    box(0xe6cbad,8+a*2.312,2.324,32.507,2.337,.227,.127);
   }
-  rampSign(s,'往中庭   ←',8,2.234,32.684,1.848,0,'#9a422e');
+  rampSign(s,'往中庭   ←',8,2.13,32.684,1.848,0,'#9a422e');
   sewing(s);
   s.finish();
 }
