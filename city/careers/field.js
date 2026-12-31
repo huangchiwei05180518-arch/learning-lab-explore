@@ -23,7 +23,7 @@ function load(name){
   return pending.get(name);
 }
 
-export function open(origin,ui,labels,close,place,goal){
+export function open(origin,ui,labels,close,place,goal,shift){
   const desk=labels.fieldDesks.find(d=>d.place===place);
   const {seals,zone}=desk,many=seals.length>1;
   const btn=ui.button;
@@ -54,7 +54,9 @@ export function open(origin,ui,labels,close,place,goal){
     const list=seals.map((s,i)=>btn('visit',`<span class="serial">${learned(s.id)?'✓':'0'+(i+1)}</span><span>${s.name}<small>${tasks[i]}</small></span>
       <span class="chevron" aria-hidden="true">›</span>`,`class="route" data-value="${s.id}"`)).join('');
     show('gate','中庭',`<section class="sheet gate"><figure class="print">${courtyard()}<figcaption>中庭體驗站 · 可從任何一站開始</figcaption></figure>
-       <div class="console">${list}</div></section>`,'<span class="note">選一站試試。遊戲數值皆為虛構。</span>');
+       <div class="console">${list}</div></section>`,shift?
+        '<span class="note">島上情境練習</span><span class="push"></span>'+btn('duty',shift.label,'class="main"'):
+        '<span class="note">選一站試試。遊戲數值皆為虛構。</span>');
   }
   function draw({page,step,art,body,note='',bar='',keep=false}){
     const actions=(many?btn('menu','中庭'):'')+btn('sources','資料')+'<span class="push"></span>'+bar;
@@ -119,6 +121,7 @@ export function open(origin,ui,labels,close,place,goal){
       help=false;active.render();return;
     }
     if(!live||help)return;
+    if(action==='duty'&&!key&&shift){view.dispose();shift.start();return;}
     if(action==='menu'&&many)return menu();
     if(action==='visit'&&!key)return visit(value);
     if(action==='retry-load')return visit(key);

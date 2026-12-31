@@ -1,5 +1,5 @@
 import {fireLookoutAt} from '../fire-lookout.js?v=island-streets-1';
-import {onCampWalk} from '../camp-exhibition.js?v=city-camp-indoors-1';
+import {post,onCampWalk} from '../camp-exhibition.js?v=city-camp-indoors-1';
 import {cleanProfile} from './wafer-forms.js';
 import {greenSlope,teachingSilhouette} from './slope-forms.js';
 import {roomAsset} from './interior-plan.js';
@@ -152,7 +152,31 @@ function launchProfile(b){
   rod(dark,x,12.34,z,.931,.37,.931);
 }
 const campusRoom=roomAsset('./campus-room.js');
+// The public court stays with the original district at the entrance.
+// Only the staffed yard beyond the last garden uses a near-detail slot.
+function postProfile(b){
+  const rect=(bounds,color,y,h)=>{
+    const [l,r,n,s]=bounds;
+    b.box(color,(l+r)/2,y,(n+s)/2,r-l,h,s-n);
+  };
+  rect(post.bounds,0x9caf80,-.075,.131);
+  rect(post.lanes,0xac5c42,.01,.026);
+  rect(post.yard,0xeadcc3,.012,.022);
+  for(const r of [post.dorm,post.ops]){
+    rect(r.bounds,0xb1704f,1.51,3.02);
+    for(const side of [-1,1]){
+      const [l,h,n,s]=r.roof;
+      b.box(0x577b79,(l+h)/2+side*(h-l)/4,3.81,(n+s)/2,Math.hypot((h-l)/2,1.52),.185,s-n,0,0,-side*.31);
+    }
+    const [x,y,n,s]=r.bounds;
+    for(const a of [x,y])b.box(0x76999a,a,1.563,(n+s)/2,.03,1.182,s-n-.1);
+  }
+  for(const u of post.posts)rect(u,0x214353,1.55,3.1);
+  rect(post.shade,0x2e5261,3.067,.182);
+}
 export const blocks=[
+  {id:'camp-yard',places:[],bounds:post.bounds,range:9.45,preview:postProfile,
+    load:()=>import('./camp-yard.js')},
   {id:spaceCentre.id,site:spaceCentre,places:['spaceport'],range:5.81,frontDoor:true,
     preview:launchProfile,load:()=>import('./spaceport.js')},
   {id:skyDeck.id,site:skyDeck,places:['observatory'],range:4.96,frontDoor:true,
@@ -551,7 +575,8 @@ export function createBlocks({scene,software,equipment,refresh,frameInlay,measur
           // In silhouette mode restore those instructions once inside.
           if(openHall&&mesh.userData.architecture==='signs'&&!mesh.userData.streetSign&&!mesh.userData.surface)
             mesh.layers.set(outsideHall?signLayer:0);
-          if(mesh.userData.lintel&&block.site?.extension?.sideDoor)frameInlay?.(mesh,rec.site.shifted);
+          if(mesh.userData.lintel&&(block.id==='camp-yard'||block.site?.extension?.sideDoor))
+            frameInlay?.(mesh,!!rec.site?.shifted);
           if(mesh.userData.roofPanel){
             const reveal=mesh.userData.revealFor;
             mesh.visible=!inspection?.cutaway&&(!reveal||!!inspection||!equipment.active(reveal));
@@ -585,7 +610,7 @@ export function createBlocks({scene,software,equipment,refresh,frameInlay,measur
     }
     if(target===shuttleBlock){
       if(!besideBus(place))return '';
-    }else if(!target?.places.length)return '';
+    }else if(!target?.places.length&&target?.id!=='camp-yard')return '';
     // A map arrival on the signed approach already belongs to its door.
     // Reserve the guide before the near module arrives, including on the
     // outer part of the lane where passing traffic needs no loading UI.

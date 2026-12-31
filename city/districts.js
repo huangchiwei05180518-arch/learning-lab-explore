@@ -6,7 +6,7 @@ import {fireStreet} from './architecture/fire-plan.js';
 import {fireLookoutAt} from './fire-lookout.js?v=island-streets-1';
 import {hospitalLobby,hospitalBlocked} from './hospital-lobby.js?v=city-hospital-lobby-1';
 import {readingAt} from './campus-reading.js?v=city-campus-reading-1-sign-1';
-import {campWalkDecision,campIndoorAt} from './camp-exhibition.js?v=city-camp-indoors-1';
+import {campWalkDecision,campIndoorAt,atPost} from './camp-exhibition.js?v=city-camp-indoors-1';
 import {courtBlocked} from './rain-court.js?v=city-rain-court-1';
 import {marketBlocked} from './neighborhood-market.js?v=city-neighborhood-market-1';
 import {forecourtRestBlocked} from './forecourt-rest.js?v=city-forecourt-rest-1';
@@ -91,7 +91,7 @@ export const featuredDistricts = ['ecosystem-estuary','hospital','observatory','
 export function districtAt(x,z,elevation=0) {
   if(elevation===0&&skyDeck.within(x,z,skyDeck.lane))return districtById.get('observatory');
   if(elevation===0&&spaceCentre.within(x,z,spaceCentre.approach))return districtById.get('spaceport');
-  if(campIndoorAt(x,z))return districtById.get('camp-visitor');
+  if(elevation===0&&(campIndoorAt(x,z)||atPost(x,z)))return districtById.get('camp-visitor');
   // The public approach remains a city walkway until the shelf deck.
   const nook=elevation===0&&readingAt(x,z);
   if(nook==='read'||nook==='shelves')return districtById.get('library');

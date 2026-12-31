@@ -13,7 +13,7 @@ import {apron,airPoles} from '../../../city/architecture/air-plan.js';
 import {drillHeight} from '../../../city/architecture/drill-plan.js';
 import {lift,mezzanine,screenBase,projectorBase} from '../../../city/architecture/mall-plan.js';
 import {belt,cinemaStair} from '../../../city/mall-stairs.js';
-import {campRooms} from '../../../city/camp-exhibition.js';
+import {campRooms,post} from '../../../city/camp-exhibition.js';
 import {landmarks} from '../../../city/landmarks.js';
 import {districts,districtById} from '../../../city/districts.js';
 import {plazaStart,doors,outsideDoor} from '../../../city/places.js';
@@ -159,6 +159,10 @@ function planShapes(){
     }else draw(s.footprint);
   }
   for(const room of campRooms)add('camp-visitor',null,room.bounds);
+  for(const r of post.buildings)add('camp-visitor',null,r.bounds,'ground',r.title);
+  add('camp-visitor',null,post.shade,'ground','警戒棚','cover');
+  for(const [p,kind] of [[post.yard,'操場'],[post.lanes,'訓練場']])
+    zones.push({id:'camp-visitor',poly:polygon(p),kind});
   return {parts,zones};
 }
 
@@ -212,9 +216,16 @@ export async function openings(d){
   function opening(id,s,l,r,z,label='門口'){
     portals.push({id,point:s.world((l+r)/2,z),edge:[s.world(l,z),s.world(r,z)],label});
   }
+  for(const room of post.buildings){
+    const [l,r,,s]=room.bounds;
+    for(const [side,[a,b]] of Object.entries(room.entries)){
+      const at=u=>side==='south'?[u,s]:[side==='west'?l:r,u];
+      portals.push({id:'camp-visitor',point:at((a+b)/2),edge:[at(a),at(b)],label:room.title+({west:'西',east:'東',south:'南'})[side]+'門'});
+    }
+  }
   const lanes=[];
   for(const b of blocks){
-    if(b.room)continue;
+    if(b.room||!b.site)continue;
     const site=b.site,id=b.places[0];
     const module=await b.load();
     for(const {left,right,sill,inward,reach} of module.interior?.entries||[]){

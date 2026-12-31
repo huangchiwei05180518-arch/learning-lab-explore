@@ -231,6 +231,21 @@ for(const key of ['shutter','water','lift','ticket','corn','stitch','book','brew
 for(const block of blocks.filter(b=>b.preview)){
   const pieces=[],module=await block.load(),build=module.build||module;
   for(const _ of build(pieces)){/* finish every room */}
+  // The rear yard streams separately but shares the two gallery buildings'
+  // world coordinates. Its work stations must follow the longer gallery.
+  if(!block.site){
+    const {post}=await import('../../city/camp-exhibition.js');
+    assert.equal(block.id,'camp-yard');
+    assert.deepEqual(block.bounds,post.bounds);
+    const group=batchMeshes(pieces);
+    const box=new T.Box3().setFromObject(group);
+    for(const [,action,x,z] of post.tables.slice(1)){
+      assert.ok(box.min.x<x&&x<box.max.x&&box.min.z<z&&z<box.max.z,action);
+      assert.equal(districtAt(x,z)?.id,'camp-visitor');
+      assert.ok(canWalk(x,z));
+    }
+    continue;
+  }
   const group=block.site.place(batchMeshes(pieces));
   if(block.site===fire){
     const {x,z,id}=units[0],actual=group.getObjectByName(id).getWorldPosition(new T.Vector3());

@@ -609,7 +609,7 @@ export function createCityExpansion({go,showDialog,getEngine,observationEntry,in
       if(desk){
         // The exhibit and the photo control should both fit the short drawer.
         const note={
-          'camp-visitor':'從中庭進場地轉型與公共空間展室，走原門回來。',
+          'camp-visitor':'到營門旁哨所報到，或從中庭走進兩座展室。',
           'passenger-pier':'沿坡道觀海，不登船。原路回岸，跟金黃線到市中心站。',
           'aviation-terminal':'沿青綠箭頭進航廈領票，循橘線回步道。'
         };
@@ -1054,6 +1054,8 @@ export function createCityExpansion({go,showDialog,getEngine,observationEntry,in
     if(job)return;
     closeMenu();
     const walk=getEngine();
+    const shift=kind==='field'&&location==='camp-visitor'&&walk?.startCamp?
+      {label:walk.onShift?'接著值勤':'進營區值勤',start:walk.startCamp}:null;
     const loading=element('dialog',null,{id:'career-loading','aria-label':'準備職業體驗',
       style:'margin:auto;padding:20px;max-width:90vw;border:0;border-radius:16px;background:#122235;color:white'});
     const text=element('p',null,{role:'status'}),again=makeButton('重試',load);
@@ -1077,11 +1079,11 @@ export function createCityExpansion({go,showDialog,getEngine,observationEntry,in
       if(!loading.open){mount.append(loading);loading.showModal();}
       const get=url=>import(new URL(url+(failures?'&retry='+failures:''),import.meta.url).href);
       try{
-        const [task,ui,labels]=await Promise.all([get('./careers/'+kind+'.min.js?v='+(kind==='traffic'?2:1)),
+        const [task,ui,labels]=await Promise.all([get('./careers/'+kind+'.min.js?v='+(kind==='traffic'||kind==='field'?2:1)),
           get('./challenge-room.min.js?v=1'),get('./challenge-labels.js?v=3')]);
         if(job!==ticket)return;
         if(ticket.place!==location)return close();
-        ticket.view=task.open(origin,ui,labels,close,ticket.place,goal);
+        ticket.view=task.open(origin,ui,labels,close,ticket.place,goal,shift,walk?.nextDuty);
         loading.close();loading.remove();
       }catch(error){
         failures++;
@@ -1174,6 +1176,10 @@ export function createCityExpansion({go,showDialog,getEngine,observationEntry,in
       if(location===task.place)return openDuty('field',placeToggle,task.id);
     },
     openAtFixture(key,opener,desk){
+      if(key==='studyCampDuty'&&location==='camp-visitor'){
+        const journal=getEngine()?.dutyDesk();
+        if(journal)return openDuty('camp-round',opener,journal);
+      }
       if(key==='studyField'&&fieldDesks.some(d=>d.place===location))return openDuty('field',opener);
       if(location==='police-station'&&key==='studyTraffic')return openDuty('traffic',opener);
       if(location==='fire-station'&&key==='studyIntake')return openDuty('intake',opener);

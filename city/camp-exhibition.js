@@ -1,8 +1,16 @@
+import {planPost,spans} from './architecture/camp-post.js';
 import {campCollection} from './architecture/camp-collection.js';
 
 // Civilian reuse of a fictional site. Local z increases away from the courtyard.
 export const campOrigin=67, campEntry=[1,58.5,Math.PI,.269];
 export const campRoomCopy={
+  'post-gate':{label:'軍營・營門哨所',help:'在窗邊核對報到證，再沿中庭中央的金色線往營舍。'},
+  'post-bunks':{label:'軍營・營舍',help:'床位之間是通道。向衣櫃領物，從原門回操場。'},
+  'post-office':{label:'軍營・指揮所',help:'到交班桌核對歸還單。西門回操場，南門通往警戒棚。'},
+  'post-watch':{label:'軍營・警戒棚',help:'留意亮起的值勤燈，再穿過對面的南門交班。'},
+  'post-track':{label:'軍營・訓練場',help:'站在起跑線前，面向腳印。彩色跑道外側是警戒棚。'},
+  'post-yard':{label:'軍營・操場',help:'西側是營舍，東側是指揮所。從集合線朝訓練場走。'},
+  'post-walk':{label:'軍營・值勤步道',help:'沿金色線回到休息棚，穿過兩間展室之間的步道回營門。'},
   'camp-history':{label:'展示園區・場地轉型展室',help:'從舊庫房、修復桁架走到開放廣場，觀察建築如何轉作公共空間。這是虛構的教學示意。'},
   'camp-public':{label:'展示園區・公共空間展室',help:'看看座椅和桌子怎麼讓出走道，再從同一道門回中庭。這是虛構的教學示意。'}
 };
@@ -68,13 +76,19 @@ export function planCamp(data){
   return rooms;
 }
 export const campRooms=planCamp(campCollection);
+export const post=planPost(campRooms,campOrigin);
+export const campAir=(x,z)=>spans(post.bounds,x,z)||Math.abs(x-1)<=2.32&&z>=campOrigin+13.38&&z<=post.top;
+export const campAirspace=(x,z)=>campAir(x,z)||(Math.abs(x-1)<10.66&&z>58&&z<=campOrigin+13.5);
+export const atPost=(x,z)=>post.inside(x,z)||post.area(x,z)||(z>=campOrigin+10&&z<=post.top&&Math.abs(x-1)<2.55?'post-walk':'');
 export function campIndoorAt(x,z){
-  return campRooms.find(room=>roomZone(room,x-room.x,z-campOrigin))?.id||'';
+  return post.inside(x,z)||campRooms.find(room=>roomZone(room,x-room.x,z-campOrigin))?.id||'';
 }
 function roomsSign(x,z){
   return campRooms.some(r=>Math.abs(x-1-r.side*covers.pointer.offset)<.244&&Math.abs(z-covers.pointer.z)<.244);
 }
 export function campWalkDecision(x,z){
+  const duty=post.walk(x,z);
+  if(duty!==null)return duty;
   const q=z-campOrigin;
   if(q< -10||Math.abs(x-1)>12)return null;
   for(const [u,v,r] of courtPosts)if(Math.abs(x-1-u)<r+.148&&Math.abs(q-v)<r+.148)return false;
@@ -99,8 +113,14 @@ export function campDistance(x,z){
   return d;
 }
 export function campRoof(x,z){
+  const shade=post.roof(x,z);
+  if(shade)return shade;
   const q=z-campOrigin,u=Math.abs(x-1);
   if(q< -7||u>11)return 0;
+  if(q< -4){
+    for(const [cx,cz,h] of courtTrees)
+      if(Math.hypot(x-1-cx,q-cz)<.36*h+.23)return 1.17*h+.03;
+  }
   if(overhead(u-covers.gate.offset,q,covers.gate))return 3.44;
   if(overhead(u,q,covers.shelter))return 2.7;
   for(const room of campRooms){

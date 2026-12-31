@@ -1,7 +1,8 @@
 // A pair of daylight hangars. All work-dependent components live in the
 // same longitudinal section so an extension needs no spare bay at the rear.
 import {studio} from './studio.js';
-import {covers} from '../camp-exhibition.js?v=city-camp-indoors-1';
+import {buildSentry} from './camp-shell.js';
+import {covers,post,campOrigin} from '../camp-exhibition.js?v=city-camp-indoors-1';
 
 const pi=Math.PI,steel=0x244854,brick=0xbc6946,stone=0xf5dcc0,cream=0xffefca;
 const oak=0xd0894c,zinc=0x9ab7b6,leaf=0x569573,light=0xffdf8b;
@@ -37,7 +38,17 @@ export function buildCourt(b,rooms){
     box(light,0,pointer.header+.227,pointer.z,1.86,.043,.139);
     for(const side of [-1,1])
       sign('軍營體驗',0,pointer.header,pointer.z+side*.074,1.54,.344,side<0?pi:0,'#174e50');
+    box(0xebb550,0,.071,7.743,.101,.017,16.083);
+    for(const v of [1.87,8.11,12.11])for(const a of [-1,1])
+      box(0xe8ab40,a*.12,.099,v,.118,.012,.363,0,-a*.74);
+    const beam=covers.shelter.z-covers.shelter.depth/2;
+    box(steel,0,2.32,beam-.036,2.513,.478,.142);
+    sign('營舍・操場',0,2.32,beam-.114,2.162,.409,pi,'#855018');
+    sign('回營門',0,2.32,beam+.046,1.772,.407,0,'#18464e');
     s.finish();
+    const duty=studio(list,x-1,y,z-campOrigin,41);
+    buildSentry(duty,post);
+    duty.finish();
   });
 }
 

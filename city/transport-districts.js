@@ -1,6 +1,6 @@
 import {paving,lawn} from './ground-finish.js';
 import {buildCampRoom,buildCourt} from './architecture/camp-hall.js';
-import {campRooms,campEntry,campDistance,covers,courtTrees} from './camp-exhibition.js?v=city-camp-indoors-1';
+import {campRooms,campEntry,campOrigin,post,campDistance,covers,courtTrees} from './camp-exhibition.js?v=city-camp-indoors-1';
 import {airfield,bodyRect,waferLab,gridHall} from './architecture/sites.js';
 import {airportWalls,vehicles} from './airport-landside.js?v=city-airport-landside-1';
 // Original, static demonstration geometry. Coordinates use the city's ground
@@ -18,7 +18,7 @@ export const transportPlaces = [
     id: 'camp-visitor', name: '軍營展示區', kind: 'urban',
     districtGroup: '營區展示', x: 1, z: 67,
     entry:campEntry, radius:12, distanceFrom:campDistance,
-    summary: '由開放入口沿中庭步道，從現有兩扇門走進場地轉型與公共空間展室。兩個展室是虛構的民用展示，由原門出來回中庭。',
+    summary: '進哨所報到，穿過中庭和休息棚到營舍、操場與指揮所。兩側展室保留場地轉型和公共空間展。島上練習為虛構情境。',
     footprint: campRooms[0]?.bounds,
     fallbackPoster: 'city/camp-visitor.svg',
   }
@@ -103,6 +103,10 @@ function distantCourt(b){
     }
     for(const [u,v,h] of room.garden)b.ball(P.grass,x+u,h*.674,v,.742,h*.406,.713);
   }
+  const [l,r,n,s]=post.booth.bounds,bx=(l+r)/2-1,bz=(n+s)/2-campOrigin;
+  box(brick,bx,1.5,bz,r-l,3,s-n);
+  box(P.glass,bx,1.61,bz,r-l+.031,1.217,s-n+.034);
+  box(steel,bx,3.172,bz,r-l+.345,.26,s-n+.345);
   box(P.clay,0,2.34,covers.shelter.z,covers.shelter.width,.22,covers.shelter.depth);
 }
 
