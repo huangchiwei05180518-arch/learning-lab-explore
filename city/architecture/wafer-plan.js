@@ -1,6 +1,7 @@
 import {entryDepth,waferEquipment} from './wafer-collection.js';
 import {waferSteps} from '../wafer-line-model.mjs?v=city-wafer-line-1-probe-compact-1';
 import {waferLab as site} from './sites.js';
+import {teachingInterior} from './teaching-wing.js';
 import {fixture} from './fixtures.js';
 
 const [left,right,n]=site.footprint,c=(left+right)/2,half=Math.PI/2;
@@ -23,6 +24,7 @@ export const vestibule=Object.freeze({
 export const inShower=(u,v)=>Math.abs(u-c)<shoulder-.13&&v>outer+.108&&v<clean-.096;
 export function waferAreaAt(x,z){
   const [u,v]=site.local(x,z);
+  if(teachingInterior(site.extension,u,v))return site.extension.flags;
   if(v>clean||!site.within(x,z,site.enclosure))return '';
   if(inShower(u,v))return '風淋室';
   if(u>c+shoulder)return '良率監控室';

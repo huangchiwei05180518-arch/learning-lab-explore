@@ -1,6 +1,6 @@
 // Original fictional teaching exhibit. No real service routes or scale.
 import {gridEquipment,facultyDesk} from './architecture/power-collection.js';
-import {teachingNear,teachingInterior} from './architecture/teaching-wing.js';
+import {teachingNear,teachingInterior,sideEntry} from './architecture/teaching-wing.js';
 import {gridHall as site} from './architecture/sites.js';
 import {galleryRoom,galleryAccess,galleryPlan} from './architecture/gallery-plan.js';
 import {fixture} from './architecture/fixtures.js';
@@ -31,7 +31,10 @@ export function powerIndex(x,z){
 export const powerNearby=(x,z)=>site.within(x,z,site.approach)||teachingNear(site.extension,...site.local(x,z));
 export const powerInteriorAt=(x,z)=>site.within(x,z,site.enclosure)||teachingInterior(site.extension,...site.local(x,z));
 export function powerStage(x,z){
-  if(powerInteriorAt(x,z)){
+  const [u,v]=site.local(x,z);
+  if(teachingInterior(site.extension,u,v))return 'gallery';
+  if(sideEntry(site.extension,u,v))return 'sideDoor';
+  if(site.within(x,z,site.enclosure)){
     const atMark=Math.hypot(x-powerAnchor.x,z-powerAnchor.z)<=powerAnchor.radius;
     return atMark||powerIndex(x,z)>=0?'observation':'hall';
   }

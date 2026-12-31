@@ -213,13 +213,15 @@ function distance(place,block){
   return Math.hypot(Math.max(l-x,0,x-r),Math.max(n-z,0,z-s),Math.max(0,(lift||0)-8));
 }
 function inApproach(place,block){
+  if(block.site===gridHall&&gridHall.extension?.sideDoor&&!place.flying&&!place.elevation&&
+      gridHall.within(place.x,place.z,gridHall.extension.sideDoor.lane))return true;
   if(block.site===mall&&!place.elevation&&!place.flying&&mall.within(place.x,place.z,mall.shopLanding))return true;
   const lane=block.lane||block.site?.lane;
   return lane&&block.site.within(place.x,place.z,lane);
 }
 const paint=()=>new Promise(resolve=>requestAnimationFrame(resolve));
 
-export function createBlocks({scene,software,equipment,refresh,measure=()=>0,connecting=()=>false}){
+export function createBlocks({scene,software,equipment,refresh,frameInlay,measure=()=>0,connecting=()=>false}){
   const active=new Map();
   let revision=0,owner='';
   function abandon(rec){
@@ -469,7 +471,7 @@ export function createBlocks({scene,software,equipment,refresh,measure=()=>0,con
       if(inLane&&block.frontDoor)return block;
       // Extending a rear gallery brings its prefetch radius into the
       // courtyard. Yield to that visit before applying the hold margin.
-      if((block.site===gridHall||block.site===waferLab)&&d>0&&onCampWalk(place))continue;
+      if((block.site===gridHall||block.site===waferLab)&&d>0&&!inLane&&onCampWalk(place))continue;
       // The other side of the lane belongs to the telescope and the mall.
       if(block.site===library||block.site===school){
         const [,z]=block.site.local(place.x,place.z);
@@ -549,6 +551,7 @@ export function createBlocks({scene,software,equipment,refresh,measure=()=>0,con
           // In silhouette mode restore those instructions once inside.
           if(openHall&&mesh.userData.architecture==='signs'&&!mesh.userData.streetSign&&!mesh.userData.surface)
             mesh.layers.set(outsideHall?signLayer:0);
+          if(mesh.userData.lintel&&block.site?.extension?.sideDoor)frameInlay?.(mesh,rec.site.shifted);
           if(mesh.userData.roofPanel){
             const reveal=mesh.userData.revealFor;
             mesh.visible=!inspection?.cutaway&&(!reveal||!!inspection||!equipment.active(reveal));

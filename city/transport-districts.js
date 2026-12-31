@@ -37,6 +37,13 @@ export const transportLinks = [
   {id:'camp-link', points:[[-18,52],[crossing[0],52],crossing,[lane,crossing[1]],[lane,52],[1,52],[1,58.5],[1,73.8]], halfWidth:1.15},
   {id:'workshop-walk',points:[[lane,43.12],[lane,52]],halfWidth:1.195}
 ];
+// Use this same surface both for the painted approach and the walk test.
+// The central campus path and the public aisle meet without a dead strip.
+const west=gridHall.extension?.sideDoor;
+if(west){
+  const [x,z]=gridHall.world(west.x,west.z);
+  transportLinks.push({id:'slope-walk',points:[[campEntry[0],z],[x,z]],halfWidth:west.g*gridHall.scale});
+}
 export const transportSolids = [
   ...airportWalls.map((wall,i)=>({district:'aviation-terminal',
     type:'terminal-'+(['front-west','front-east','side-west','side-east','rear'][i]||'gallery-'+i),bounds:airfield.bounds(wall)})),

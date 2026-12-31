@@ -126,6 +126,33 @@ function endWall(s,e,t,entrance){
   }
   box(t.trim,x,3.955,z,.864,.136,.187);
 }
+// A walk-through bay, not a transparent door. Its two headers have
+// independent front faces, with an opaque timber transom between them.
+function sidePorch(s,e,t,d){
+  const {box,sign}=s,{lip,sideDoor:{x,g,plate:[px,h,,w,height]}}=e;
+  const depth=x+lip/2-px;
+  box(t.dark,0,3.092,0,d,1.161,lip);
+  box(t.metal,0,3.061,.218,2*g+.442,.139,.734);
+  box(steel,0,h,.098,2*g+.128,.493,.533);
+  box(light,0,2.498,.237,2*g-.166,.032,.181);
+  const plate=(title,z,yaw)=>s.part({lintel:true,localGeometry:true},()=>
+    sign(title,0,h,z,w,height,yaw,t.ink));
+  plate(e.flags,depth,0);
+  plate('回城市步道',-.181,pi);
+  box(t.wall,0,.047,1.033,2*g+.356,.118,2.32);
+  box(paper,0,.113,.635,2*g-.14,.014,2.961);
+  for(const a of [-1,1]){
+    const width=d/2-g;
+    box(t.wall,(g+width/2)*a,1.291,0,width,2.475,lip);
+    box(t.dark,(g+.076)*a,1.344,0,.152,2.615,.351);
+    for(let i=0;i<3;i++)
+      box(t.metal,(g+.04+i*.08)*a,1.337,.188,.039,2.354,.073);
+    box(steel,(g+.094)*a,.206,.01,.189,.243,.425);
+    box(t.dark,a*(g-.197),.128,.436,.074,.013,3.341);
+  }
+  for(let i=0;i<2;i++)for(const a of [-1,1])
+    box(t.dark,a*.113,.132,1.27+.441*i,.292,.014,.071,0,-a*.54);
+}
 function section(s,e,t,item){
   const {box,pane,group}=s;
   const {x,half,lip,side}=e,{z,lights}=item,d=item.end-item.at;
@@ -135,6 +162,7 @@ function section(s,e,t,item){
   for(const a of [-1,1]){
     box(t.dark,x-side*.368+a*.807,.124,z,.056,.014,d);
     group(x+a*(half-lip*.5),0,z,a*pi/2,()=>{
+      if(a===-1&&e.sideDoor?.z===z)return sidePorch(s,e,t,d);
       box(t.wall,0,.481,0,d,.894,lip);
       box(t.dark,0,.187,0,d,.141,lip+.035);
       box(t.metal,0,.911,0,d,.124,lip+.103);

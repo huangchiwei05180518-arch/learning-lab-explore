@@ -98,7 +98,15 @@ export function teachingSilhouette(b,site){
   if(!e)return;
   const {grid,hall:[l,r,n,f],terrace:[a,c,z,g],posts}=e;
   const x=(l+r)/2,m=(a+c)/2,w=r-l,d=f-n;
-  b.box(grid?0xcd9968:0x93bbbd,x,1.682,(n+f)/2,w,3.364,d);
+  const wall=grid?0xcd9968:0x93bbbd;
+  if(e.sideDoor){
+    const {z,lo,hi,g}=e.sideDoor;
+    for(const [a,bz] of [[n,lo],[hi,f]])b.box(wall,x,1.682,(a+bz)/2,w,3.364,bz-a);
+    b.box(steel,x,2.932,z,w,.864,g*2);
+    b.box(fern,l-.18,3.13,z,.68,.16,g*2+.52);
+    b.box(steel,r-.19,1.25,z,.38,2.5,g*2);
+    b.box(pale,x-.95,.054,z,w+1.87,.108,g*2);
+  }else b.box(wall,x,1.682,(n+f)/2,w,3.364,d);
   b.box(grid?fern:steel,x,3.525,(n+f)/2,w+.31,.336,d+.28);
   b.box(steel,x,1.47,n-.052,1.731,2.856,.132);
   b.box(pale,m,3.235,(z+g)/2,c-a,.163,g-z);

@@ -674,7 +674,7 @@ export async function startWalk(canvas, onChange, onLost, {stage,cards=new Map()
     const total=measure(studyBudget?'study':'study-close',region);
     if(studyBudget&&total>limits.active)throw new RangeError('Study scene budget');
   }
-  const blocks=createBlocks({scene,software:!context,equipment,measure,connecting:()=>visit.links||visit.connection,refresh(){
+  const blocks=createBlocks({scene,software:!context,equipment,measure,frameInlay,connecting:()=>visit.links||visit.connection,refresh(){
     if(disposed)return;
     notify();
     // Draw the paused room once behind a reader opened by a bookmark.
@@ -1200,7 +1200,7 @@ export async function startWalk(canvas, onChange, onLost, {stage,cards=new Map()
   const frames=new Map(doors.map(d=>[d.id,{street:frameAt(d,true),room:frameAt(d,false)}]));
   const clip=Array.from({length:5},()=>new T.Plane());
   const inlayCorner=new T.Vector3();
-  function frameInlay(ink){
+  function frameInlay(ink,local=false){
     if(!ink)return;
     // Test the four actual corners, including off-centre and upward looks.
     // Leave the top controls clear without ever moving the visitor's eye.
@@ -1209,7 +1209,9 @@ export async function startWalk(canvas, onChange, onLost, {stage,cards=new Map()
     // rail, street and lens remain stationary. The fallback uses this same
     // matrix. Cap magnification even in a very narrow portrait view.
     const {center:centre,radius}=ink.geometry.boundingSphere;
-    const depth=-inlayCorner.copy(centre).applyMatrix4(camera.matrixWorldInverse).z;
+    inlayCorner.copy(centre);
+    if(local)inlayCorner.applyMatrix4(ink.parent.matrixWorld);
+    const depth=-inlayCorner.applyMatrix4(camera.matrixWorldInverse).z;
     // On a 320 × 568 viewport the first unobstructed line is between
     // the exit controls. Fit the insert to that gap while facing the door.
     const compact=place.room?1-T.MathUtils.smoothstep(viewHeight,570,746):0;
@@ -1223,7 +1225,9 @@ export async function startWalk(canvas, onChange, onLost, {stage,cards=new Map()
     const header=2*Math.min(.28,108/viewHeight);
     let space=1;
     for(let i=0;i<corners.count;i++){
-      const p=inlayCorner.fromBufferAttribute(corners,i).lerp(centre,1-k).project(camera);
+      const p=inlayCorner.fromBufferAttribute(corners,i).lerp(centre,1-k);
+      if(local)p.applyMatrix4(ink.parent.matrixWorld);
+      p.project(camera);
       if(p.z>=1||p.z<=-1){space=0;break;}
       const side=1-Math.abs(p.x);
       const margin=side*viewWidth*.5;

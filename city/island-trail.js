@@ -208,6 +208,9 @@ export function mountTrail(viewer,engine,lesson,state,lab){
     if(!pending||s.mode!=='walk'||s.roomUnavailable||s.arriving||s.flying||s.inspection||s.shuttle?.aboard||s.rail?.aboard||
        s.museumShadow==='porch'||s.inRoom&&!actions[s.inRoom]||
        s.guiding||(s.inRoom==='museum'&&s.galleryId!=='sculpture'))return hide();
+    // The rear collection and the public walk have their own local guide.
+    // Do not point through the hall wall to a lamp on the opposite street.
+    if(s.power&&gridHall.local(x,z)[1]>gridHall.back)return hide();
     const onGrid=s.power||s.district==='power-hall';
     const here=s.inRoom||(onGrid?'power-hall':actions[s.door]?s.door:null);
     const id=here&&!learned(actions[here])?here:pending[0];

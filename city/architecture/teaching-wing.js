@@ -47,6 +47,17 @@ export function teachingWing(id,works,rear){
   const x=grid?14.29:-14.45,door=grid?3.56:-8,gap=grid?.608:.773;
   const room=exhibitHall(works,x,rear+3.81,side);
   const {front,hall:[l,r]}=room;
+  // A second public approach across the street from the camp. A moving
+  // display takes its door, jambs and approach with it. No other collection
+  // (including the clean room) acquires an opening.
+  const bay=grid&&room.items.find(t=>t.work.id==='court');
+  if(bay){
+    const {z}=bay,g=Math.min(.96,(bay.end-bay.at)/2-.265);
+    const lo=z-g,hi=z+g;
+    room.walls.splice(0,1,[l,l+lip,front,lo],[l,l+lip,hi,room.back]);
+    room.sideDoor={x:l,z,g,lo,hi,lane:[l-3.98,l+lip,z-1.32,z+1.32],
+      plate:[l-.303,2.757,z,1.61,.366,true]};
+  }
   const terrace=[Math.min(door-1.208,l),Math.max(door+1.208,r),rear,front];
   const aisle=rear+1.594,flags=grid?'綠坡展廊':'潔淨展廊';
   // Keep the pedestrian crossing clear, also at the two lateral ends.
@@ -64,6 +75,7 @@ export const galleryTitle=e=>[...e.title,1.674,.422];
 export function teachingSigns({footprint:[l,r,n],extension:e}){
   const signs=[[(l+r)/2,2.861,n-.401,2.134,.413]];
   if(e)signs.push(galleryTitle(e),[e.door,2.623,e.rear+.087,2*e.gap+.071,.328]);
+  if(e?.sideDoor)signs.push(e.sideDoor.plate);
   return signs;
 }
 export function teachingPlan(footprint,extension,wafer){
@@ -79,11 +91,18 @@ export function teachingPlan(footprint,extension,wafer){
   const {hall,terrace,roof,door,gap,rear,orchard}=extension;
   const cap=([a,b,c,d],pad,top)=>[a-pad,b+pad,c-pad,d+pad,top];
   wingRoof.push(cap(hall,.292,roof),cap(terrace,.142,3.846),cap(orchard,.167,3.764));
+  if(extension.sideDoor){
+    const {x,lo,hi}=extension.sideDoor;
+    wingRoof.push([x-.546,x,lo-.292,hi+.292,3.219]);
+  }
   return {extension,zones:[footprint,terrace,hall],eaves:footprint,wingRoof,
     rearOpening:[door-gap,0,rear-.24,door+gap,2.514,rear+.113]};
 }
+export function sideEntry(e,x,z){
+  return !!e?.sideDoor&&within(e.sideDoor.lane,x,z);
+}
 export function teachingNear(e,x,z){
-  return !!e&&(within(e.hall,x,z)||within(e.terrace,x,z));
+  return !!e&&(within(e.hall,x,z)||within(e.terrace,x,z)||sideEntry(e,x,z));
 }
 export function teachingInterior(e,x,z){
   return !!e&&Math.abs(x-e.x)<e.inside&&z>e.front+.062&&z<e.end;
@@ -96,6 +115,7 @@ export function teachingAccess(e,x,z){
     return Math.abs(x-door)<gap-.105;
   if(within(hall,x,z,.143)){
     if(e.walls.some(b=>within(b,x,z,.115))||e.props.some(b=>within(b,x,z,.11)))return false;
+    if(sideEntry(e,x,z)&&Math.abs(z-e.sideDoor.z)<e.sideDoor.g-.115)return true;
     if(z<front+e.lip&&Math.abs(x-e.x)<gate-.114)return true;
     if(teachingInterior(e,x,z))return true;
   }
@@ -127,6 +147,10 @@ export function withWing(site,guide){
   const {stops,observations,stop}=galleryStops(guide);
   const via=[[door,rear-1.281],[door,rear-.45],[door,rear+.531],[door,aisle],
     [x,aisle],[x,e.front-.67],[x,e.front+.467],...items.map(o=>[x,o.z])];
+  if(e.sideDoor){
+    const {x,z}=e.sideDoor;
+    via.push([x-.38,z],[x+.42,z], [items[0].view[0],z]);
+  }
   // A machine in the centre of the clean workshop splits the approach.
   if(!grid)via.push([door+1.318,rear-1.161],[door-1.318,rear-1.161]);
   stop('穿過後門到廊下','穿過有頂步道，留意展廊入口的顏色。',door,aisle,-side*Math.PI/2,.024);
@@ -135,6 +159,14 @@ export function withWing(site,guide){
   stop(finalLabel,'走道止於後窗，轉身沿地面色帶回到正門。',x,end-2.127,Math.PI,.166);
   stop('循色帶回到廊下','穿過休息廊就可從原門返回操作區。',x,aisle,side*Math.PI/2,.016);
   stop('走回教學區後門','由原來的後門進入，循地面箭頭回街上。',door,aisle,0,.117);
-  return site.route({...guide,observations,near:p=>guide.near(p)||teachingNear(e,p.x,p.z),
+  // A visitor joining at the west door visits the existing three cases in
+  // order. Never reset an in-progress tour or alter its station indices.
+  let freeStep=guide.freeStep;
+  if(e.sideDoor)freeStep=(place,step,guided)=>{
+    if(guided)return step;
+    const {x,z}=site.locate(place);
+    return sideEntry(e,x,z)||teachingInterior(e,x,z)?guide.stops.length:0;
+  };
+  return site.route({...guide,freeStep,observations,near:p=>guide.near(p)||teachingNear(e,p.x,p.z),
     via:[...guide.via,...via],stops:[...guide.stops.slice(0,-2),...stops,...guide.stops.slice(-2)]});
 }

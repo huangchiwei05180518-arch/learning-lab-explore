@@ -137,10 +137,10 @@ const deckPanels=[deckFace,entranceFaces.get(deckPlate.id)];
 // A close sign can extend past the viewport. Reserve its projected
 // outline even while the nearest landmark is on the other side of a wall.
 const workshopBoards=sites.filter(({site})=>site===gridHall||site===waferLab).flatMap(focus=>
-  teachingSigns(focus.site).map(([x,y,z,width,height])=>{
+  teachingSigns(focus.site).map(([x,y,z,width,height,across])=>{
     const {site}=focus,corners=[];
     for(const dx of [-width/2,width/2]){
-      const [a,b]=site.world(x+dx,z);
+      const [a,b]=across?site.world(x,z+dx):site.world(x+dx,z);
       corners.push([a,y-height/2,b],[a,y+height/2,b]);
     }
     return {centre:site.world(x,z),corners,focus};

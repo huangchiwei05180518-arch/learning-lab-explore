@@ -222,6 +222,10 @@ export async function openings(d){
       lanes.push({id,poly:project(site,[left,right,Math.min(start,sill),Math.max(start,sill)])});
     }
     if(site.door&&Number.isFinite(site.front))opening(id,site,...site.door,site.front);
+    if(site.extension?.sideDoor){
+      const {x,z,lo,hi}=site.extension.sideDoor;
+      portals.push({id,point:site.world(x,z),edge:[site.world(x,lo),site.world(x,hi)],label:site.extension.flags+'側門'});
+    }
   }
   for(const room of mallRooms){
     const h=mallStreetDoorHalf;

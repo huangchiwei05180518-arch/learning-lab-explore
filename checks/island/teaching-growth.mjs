@@ -170,14 +170,38 @@ if(empty){
     assert.ok(tour.stops.some(([name,...v])=>name==='看'+work.name&&v.every((n,j)=>n===view[j])));
     step(...view);step(x,at+.1);
     assert.equal(canWalk(piece.x,z),false);
+    const west=e.sideDoor&&work.id==='court';
+    if(west){
+      const {x:l,g,lo,hi,lane:[start],plate}=e.sideDoor;
+      assert.equal(l,x-half);
+      assert.equal(z,e.sideDoor.z);
+      assert.ok(hi-lo>=1.67);
+      for(const u of [lo+.13,z,hi-.13]){
+        for(let b=way('slope-walk')[0][0];b<view[0];b+=.081)step(b,u);
+        for(const h of [.337,1.76,2.38])
+          assert.equal(hit(all,l-.49,h,u,1,0,0,.984),undefined);
+      }
+      for(const d of [-1,1])assert.equal(canWalk(l,z+d*(g+.01)),false);
+      assert.equal(districtAt(start+.35,z).id,tour.id);
+      readable([start+.35,z],plate,true);
+      const join={x:start+.35,z,elevation:0};
+      assert.ok(tour.near(join));
+      const target=tour.freeStep(join,0,false);
+      assert.equal(tour.stops[target][0],'看'+items[0].work.name);
+      assert.equal(tour.freeStep(join,2,true),2);
+      assert.ok(pathTo(join,tour,tour.stops[target],(a,b,h,u,v)=>canWalk(u,v)?indoorFloor(a,b,h,u,v):null).length);
+    }
     for(const s of [-1,1]){
+      if(west&&s===-1)continue;
       assert.equal(canWalk(x+s*half,z),false);
       assert.ok(hit(solid,x+s*(half-.231),.417,z,s,0,0,.4)<.218);
     }
     assert.ok(hit(solid,x,1.763,z,0,-1,0,1.73)>1.53);
     assert.ok(hit(solid,x-side*1.357,1.943,z,0,1,0,2.411)>1.314);
     assert.ok(hit(glass,x+.061,1.74,z,0,1,0,2.45)>2.133);
-    assert.ok(hit(glass,x,1.66,z,-side,0,0,2.395)>2.149);
+    const glassWall=hit(glass,x,1.66,z,-side,0,0,2.395);
+    if(west)assert.equal(glassWall,undefined);
+    else assert.ok(glassWall>2.149);
     readable(view,plate,true);
     // The header on a tall case is over its front lip. Check the
     // viewing clearance from the visitor, and the actual board face.
