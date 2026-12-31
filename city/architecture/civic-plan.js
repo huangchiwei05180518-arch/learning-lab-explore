@@ -89,7 +89,8 @@ export const civicViews={
 // round the curb into the public lane. t -1..0 straight, 0..1 bend, then east.
 export const carHome=Object.freeze({...civicVehicle});
 export function civicDeparture(t){
-  const axle=1.305*.819,r=3.122,start=37.826;
+  // Start turning before the mirror reaches the corner of the shuttle canopy.
+  const axle=1.305*.819,r=3.122,start=37.219;
   if(t<=0)return {...carHome,z:carHome.z+(start+axle-carHome.z)*(t+1)};
   const theta=Math.PI*.5*Math.min(t,1);
   return {x:carHome.x+r*(1-Math.cos(theta))+axle*Math.sin(theta)+Math.max(0,t-1)*3.214,

@@ -173,7 +173,7 @@ export const fire=defineSite({
   views:{pump:[-24.352,33.699,1.601,-.082],roll:[-26.374,36.986,2.121,-.117]},
   // All front doors open onto the same street apron.
   hall:[-24,7.4,6.4,0xad3a3b],apron:[-34.33,-24.961,37.784,39.345],
-  lookout:{x:-35.105,y:1.46,z:37.51,width:1.16,height:.70},
+  lookout:{x:-35.105,y:1.46,z:37.51,width:1.16,height:.70,margin:.03},
   stripes:[-34.232,-31.004,-27.745,-24.993]
 });
 // The mall approach ends exactly where the public stop starts. One
@@ -201,7 +201,7 @@ export const mall=defineSite({
 });
 
 export const civic=defineSite({
-  id:'civic',parent:frontage,origin:[-38.17,34.5],position:[-38.17,34.5],heading:0,scale:1,
+  id:'civic',parent:frontage,origin:[-38.17,34.5],position:[-40.42,34.5],heading:0,scale:1,
   // A single seam keeps the guide and thumb pad in place between doors.
   footprint:[-44.67,-34.97,28.36,37.35],approach:[-44.676,fire.approach[0],28.36,43.275],
   hall:[-38.17,6.4,5.7,0x32649b],enclosure:[-41.13,-35.21,28.60,37.11],
@@ -213,6 +213,7 @@ export const civic=defineSite({
   lantern,roofs:[cap(lantern,.98,lantern.antenna+.21),cap(lantern,2.499,lantern.cap+.27),
     [-41.69,-34.635,34.99,39.116,7.57],[-45,-41.56,31.112,37.95,4.97]]
 });
+civic.approach[1]=civic.local(...fire.world(fire.approach[0],fire.footprint[3]))[0];
 // A viewpoint on the existing clothing-shop route, with its own terrain
 // and two stalls. No second learning record or standalone scene.
 // The queue starts at the east edge of the mall approach. A gap here
@@ -221,7 +222,7 @@ export const civic=defineSite({
 // begin farther south, so turning back at the post keeps the stalls loaded.
 const marketCanopy=[11.23,14.67,29.98,32.397,1.995];
 export const marketSite=defineSite({
-  id:'market',parent:frontage,origin:[12.85,34.3],position:[12.85,34.3],heading:0,scale:1,
+  id:'market',parent:frontage,origin:[12.85,34.3],position:[14.1,34.3],heading:0,scale:1,
   footprint:[11.51,14.35,30.25,37.38],approach:[11.349,14.35,30.25,40.179],lane:[11.3,marketCanopy[1],37.21,41.094],
   entrances:{market:[12.865,40.103,0,.186]},roof:4.553,roofs:[marketCanopy],
   plot:[11.57,14.17,32.75,37.38],sign:[14.132,1.688,37.158],
@@ -230,6 +231,7 @@ export const marketSite=defineSite({
   stores:[[11.671,12.109,31.914,32.766],[13.635,14.196,31.981,32.766]],
   stalls:[[11.58,12.101,32.887,34.953],[13.566,14.15,32.909,34.915]]
 });
+marketSite.lane[0]=marketSite.local(...mall.world(mall.approach[1],mall.front))[0];
 // The two ends of the public transport walk use their own plan origins.
 const terminalPlan=aviationPlan();
 export const airfield=defineSite({
@@ -446,7 +448,7 @@ const deckRadius=4.4;
 // Two suspended signs span the edges of the west approach. Keep the
 // walkway beneath them clear and reserve only their footprints for flight.
 const westSigns=[
-  {x:-4.021,z:-1.599,y:2.51,width:1.565,height:.675},
+  {x:-4.021,z:-1.599,y:2.51,width:1.565,height:.675,meterOffset:-.463},
   {x:-4.021,z:1.594,y:2.51,width:1.938,height:.495}
 ];
 // The 24-hour dial sits above the entry board and the edge of the curved awning.
@@ -454,8 +456,8 @@ export const gateClockHeight=board=>board.y+board.height/2+1.061;
 export const gateClockRadius=.588;
 // roofAt returns the first matching span. Include each sign and its
 // support in one span so the lower posts cannot hide the board above.
-const westRoof=({x,z,y,width,height},i)=>[
-  x-.277,x+.3,z-width/2-.105,z+width/2+.105,
+const westRoof=({x,z,y,width,height,meterOffset=0},i)=>[
+  x-.277,x+.3,z-width/2-.105+meterOffset,z+width/2+.105,
   i===0?gateClockHeight({y,height})+gateClockRadius+.086:y+height/2+.12
 ];
 export const skyDeck=defineSite({
@@ -498,9 +500,32 @@ export const spaceCentre=defineSite({
 });
 export const sites=[school,library,skyDeck,spaceCentre,fire,mall,civic,marketSite,airfield,harbour,clinic,farm,gridHall,waferLab,metroLine,stationSite];
 export const siteFor=new Map([...sites,busLine,gym].flatMap(s=>Object.keys(s.entrances).map(id=>[id,s])));
+// The public passages are defined in the street's frame. Keep their ends
+// on the actual door aprons, even when a whole street moves as one unit.
+const alongStreet=(site,u,v)=>frontage.local(...site.world(u,v));
+const [left,policeBack]=alongStreet(civic,civic.footprint[1],civic.footprint[2]);
+const [right]=alongStreet(fire,fire.lookout.x-fire.lookout.width/2-fire.lookout.margin,fire.lookout.z);
+const [garden]=alongStreet(farm,farm.footprint[0],farm.footprint[3]);
+const [shop]=alongStreet(mall,mall.footprint[1],mall.front);
+const [stall]=alongStreet(marketSite,marketCanopy[0],marketCanopy[2]);
+const [,deck]=alongStreet(skyDeck,...skyDeck.entrances.observatory);
+const curb=frontage.sidewalks[0];
+curb[0]=Math.min(curb[0],alongStreet(civic,civic.eaves[0],civic.footprint[3])[0]);
+curb[1]=Math.max(curb[1],alongStreet(marketSite,marketCanopy[1],marketCanopy[3])[0]);
+// Pave the west garage turn only up to the edge of the bus shelter.
+const [stopLeft,,stopEdge]=busLine.roofs[1];
+const [,shelter]=alongStreet(busLine,stopLeft,stopEdge);
+const bay=[curb[0],frontage.road[0][0],frontage.road[0][2],shelter];
+const passages={
+  watch:[left,right,policeBack,curb[2]],
+  turn:[left,garden,policeBack-1.62,policeBack],
+  sky:[shop,stall,deck+skyDeck.walkway.half,curb[2]]
+};
+const sidewalks=[...frontage.sidewalks,...Object.values(passages)];
+frontage.footprint.splice(0,3,curb[0],curb[1],passages.turn[2]);
 export const street={
-  road:frontage.road,sidewalks:frontage.sidewalks,
-  walkable:[...frontage.plots,...frontage.road,...frontage.sidewalks],
+  road:[...frontage.road,bay],sidewalks,passages,
+  walkable:[...frontage.plots,bay,...frontage.road,...sidewalks],
   water:[[fire,-22.72,38.284],[civic,-36.321,38.272],[mall,-14.988,38.318],[mall,4.964,38.399]],
   staging:[[civic,-37.93,39.91],[mall,-12.28,39.965],[mall,7.95,39.938]]
 };

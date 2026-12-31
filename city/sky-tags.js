@@ -4,7 +4,7 @@ import {landmarks,buildingById,emblem} from './landmarks.js';
 import {gateFaces} from './architecture/metro-plan.js';
 import {teachingSigns} from './architecture/teaching-wing.js';
 import {civicNameplate,civicHallPlate} from './architecture/civic-plan.js';
-import {busLine,civic,gridHall,skyDeck,spaceCentre,waferLab} from './architecture/sites.js';
+import {busLine,civic,frontage,street,gridHall,skyDeck,spaceCentre,waferLab} from './architecture/sites.js';
 import {canopies,dutyDesk,stops} from './architecture/shuttle-plan.js';
 
 import {lookoutSide} from './fire-lookout.js?v=island-streets-1';
@@ -53,6 +53,21 @@ const arrivals=sites.flatMap(d=>{
 // The stand is outside the garage approach. From the police side the
 // nearest roof belongs to a different building than the sign underfoot.
 const lookoutAt=p=>!p.flying&&!p.elevation&&lookoutSide(p.x,p.z);
+// In these narrow passages the visible roof beyond the walls may be
+// several blocks away. Aim the inset at the exit the visitor faces.
+// The street label and the active equipment still belong to the ground.
+export function passageFocus(p){
+  if(p.flying||p.elevation||p.room)return;
+  const {x,z}=p,{passages:r}=street;
+  const yaw=p.yaw-frontage.heading;
+  if(frontage.within(x,z,r.sky))return Math.cos(yaw)>0?'observatory':'market';
+  if(frontage.within(x,z,r.turn))
+    return Math.cos(yaw)-Math.sin(yaw)>0?'garden':'police-station';
+  if(frontage.within(x,z,r.watch)){
+    if(Math.cos(yaw)>.4)return 'garden';
+    return Math.sin(yaw)<-.6?'fire-station':'police-station';
+  }
+}
 export function arrivalFocus(place){
   if(place.flying)return;
   if(lookoutAt(place)==='fire-station')return buildingById.get('fire-station');
@@ -254,14 +269,14 @@ function vicinity(viewer,refresh){
   // A key-up can complete a step between frames. Switch all three
   // captions in the same turn, leaving map geometry to the next draw.
   function syncLookout(p){
-    const side=lookoutAt(p);
+    const side=lookoutAt(p)||passageFocus(p);
     if(side&&!map.hidden&&map.dataset.id!==side){
       caption(buildingById.get(side));
       signature='';
     }
   }
   function show(p,focus,w,h,used,gate,workshop,stop){
-    const side=lookoutAt(p);
+    const side=lookoutAt(p)||passageFocus(p);
     if(side)focus=buildingById.get(side);
     // Only supplement an existing street inset. Keep remote trails free
     // of empty maps and keep the existing sightline selection when flying.

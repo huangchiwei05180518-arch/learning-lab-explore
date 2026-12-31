@@ -115,8 +115,12 @@ def approach(p,dest):
     # Discrete steps avoid assuming a fixed release latency for a key held
     # across several frames, especially in a busy software renderer.
     p.locator('#world').focus()
-    # The table sits east of the market rain court, facing this same walk.
-    tx,tz=15.542,30.951
+    # Read the real plinth before walking. Do not place the visitor.
+    tx,tz=p.evaluate("""async()=>{
+      const {skyDeck}=await import('./city/architecture/sites.js');
+      const {orrery}=await import('./city/architecture/sky-plan.js');
+      return skyDeck.world(...orrery.position);
+    }""")
     for _ in range(18):
         if pose(p)['x']>=tx-.49:break
         if touch(p):p.locator('button[data-key=up]').tap()
@@ -126,7 +130,7 @@ def approach(p,dest):
     here=pose(p)
     assert tx-.5<here['x']<tx+1.26,here
     angle=math.atan2(tx-here['x'],tz-here['z'])-math.pi
-    dx=(here['yaw']-angle)/.0065
+    dx=math.remainder(here['yaw']-angle,2*math.pi)/.0065
     for i in range(2):slide(p,'#world',dx/2,29)
     p.locator(USE+'[data-equipment=studySolar]').wait_for(timeout=3800)
     assert p.locator(USE).inner_text()==('太陽系模型' if touch(p) else '操作太陽系模型')

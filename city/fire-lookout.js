@@ -1,9 +1,9 @@
-import {fire,civic,frontage} from './architecture/sites.js';
+import {fire,civic,frontage,street} from './architecture/sites.js';
 // Street-side teaching sign. Aligned with the new bay edge. Section coordinates are diagram
 // units only, not a reconstruction of a place or an actual fire service.
 const {x:cx,z:cz,width}=fire.lookout;
 const s=fire.lookout;
-const body=[cx-width/2-.03,cx+width/2+.03,cz-.08,cz+.08];
+const body=[cx-width/2-s.margin,cx+width/2+s.margin,cz-.08,cz+.08];
 // The viewer can strafe from the police landing (5.38 m out), then
 // walk right up to the panel. Keep half a panel of slack on either
 // side for a sidestep, stopping short of the police arch and far curb.
@@ -24,12 +24,14 @@ const between=(x,a,b)=>x>=a&&x<=b;
 export const fireLookoutBlocked=(x,z)=>fire.within(x,z,body);
 export function fireLookoutAt(x,z){
   if(fire.within(x,z,reading))return 'observe';
-  const [a,b]=frontage.local(x,z);
-  if(Math.abs(a+38.17)<=.48&&between(b,39.91,40.94))return 'start';
-  if(between(a,-38.65,-35.735)&&between(b,38.39,39.18))return 'approach';
+  if(frontage.within(x,z,street.passages.watch)||frontage.within(x,z,street.passages.turn))return 'turn';
+  const [a,b]=fire.local(x,z);
+  if(Math.abs(a-arch)<=.48&&between(b,39.91,40.94))return 'start';
+  if(between(a,arch-.48,body[0]-.02)&&between(b,38.39,39.18))return 'approach';
   return '';
 }
 const notes=Object.freeze({
+  turn:'沿雙線轉彎就能到番茄田，回程沿線走回警察局和消防局之間。',
   start:'望火樓示意牌：先朝警察局走到人行道，再沿同側向東。紫箭頭仍往捷運。',
   approach:'沿這側人行道，找消防局外的小牌。看完沿原人行道回警察局。',
   observe:'同一個遠方記號，哪一條視線被屋頂擋住？高處有機會看見被近屋遮住的目標。望火樓是街邊示意。旁邊的車庫可以走進去，後方樓梯通往訓練塔。'

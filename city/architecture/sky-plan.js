@@ -27,10 +27,10 @@ export const log=fixture('skyLight',[a,site.floor,b,c],[-1.242,1.242,-.949,.414]
   ports:{'sky-log':[-.667,1.09,.26],'sky-red':[.749,1.267,.12]},
   actions:{skyLight:[-1.48,1.48,.44,2.621]},views:[[.019,1.89,.003,-.165]]
 });
-// The instrument occupies its own plinth on the south side of the west
-// approach. Its westernmost edge stays east of the rain court. The
+// The instrument occupies its own plinth on the north side of the west
+// approach. The paved entry separates it from the rain court. The
 // mounting pins, label, reach and collision all follow the same plinth.
-export const orrery=fixture('studySolar',[-4.558,site.floor,2.991,Math.PI],[-.898,.898,-.898,.898],{
+export const orrery=fixture('studySolar',[-5.44,site.floor,-2.991,0],[-.898,.898,-.898,.898],{
   ports:{'orrery-sun':[0,1.352,0],'orrery-dial':[0,.887,.862]},
   actions:{studySolar:[-1.678,1.678,.944,3.298]},views:[[0,2.19,0,-.23]]
 });
@@ -40,7 +40,7 @@ export const posts=site.westSigns.map(({x,z})=>[x,z]);
 // Reuse the north post of the western approach. Its face, touch target
 // and physical envelope follow the same local plate when the site moves.
 const west=site.westSigns[0];
-export const meter={x:west.x,z:west.z,y:west.y-.937,width:west.width-.113,height:.787,depth:.147};
+export const meter={x:west.x,z:west.z+west.meterOffset,y:west.y-.937,width:west.width-.113,height:.787,depth:.147};
 export const ends=[along(0,site.arc),along(180,site.arc)];
 export const ring=site.radius-.133;
 export const gap=.372;

@@ -106,7 +106,8 @@ for(const id of ['fire','civic','mall']){
       }
     }
     if(id==='civic'){
-      assert.equal(site.approach[1],blocks.find(b=>b.id==='fire').site.approach[0]);
+      const adjoining=blocks.find(b=>b.id==='fire').site;
+      assert.equal(site.bounds(site.approach)[1],adjoining.bounds(adjoining.approach)[0]);
       assert.ok(top>site.lantern.antenna,'aerial visible above the room');
       if(!high)distantTop=top;
       else assert.ok(Math.abs(top-distantTop)<.02,'watch room moved at handover');

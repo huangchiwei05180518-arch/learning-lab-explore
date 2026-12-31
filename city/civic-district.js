@@ -36,9 +36,21 @@ export function civicGround(b) {
  slab(frontage.crossing,.127,paving,frontage,.11);
  for(const bounds of street.road)slab(bounds,.0545,0x6a716d);
  for(const bounds of street.sidewalks)slab(bounds,.0875,paving);
+ // Continue the two colours from the observatory along the lane.
+ // Follow the other pair around the blind corner to the greenhouse.
+ const {sky:[l,r,n,f],watch:[west,east,,end],turn:[,edge,top,bottom]}=street.passages;
+ for(const side of [-1,1]){
+   const ink=side<0?0x287a79:0xad713c;
+   const rail=([x1,x2,z1,z2])=>slab([x1,x2,z1,z2],.098,ink,frontage,.01);
+   const x=side<0?l+.18:r-.12;
+   rail([x-.035,x+.035,n,f]);
+   const u=side<0?west+.18:east-.12,z=side<0?top+.15:bottom-.15;
+   rail([u-.035,u+.035,z-.035,end]);
+   rail([u+.035,edge,z-.035,z+.035]);
+ }
  slab(fire.apron,.098,0x6b6c69,fire);
  const line=frontage.centreline;
- for(let x=street.road[0][0]+1.05;x<street.road.at(-1)[1]+.25;x+=3){
+ for(let x=frontage.road[0][0]+1.05;x<frontage.road.at(-1)[1]+.25;x+=3){
   slab([x-.665,x+.665,line-.0475,line+.0475],.0715,0xe4d6a1,frontage,.013);
  }
  for(const x of fire.stripes)slab([x-.0225,x+.0225,37.678,39.372],.1185,0xd6b172,fire,.011);

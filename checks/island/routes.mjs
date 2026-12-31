@@ -22,7 +22,7 @@ import {waferStations} from '../../city/architecture/wafer-plan.js';
 import {powerBenches} from '../../city/power-hall.js';
 import {clinicPoints} from '../../city/hospital-lobby.js';
 import {fixtureAt as medical} from '../../city/architecture/clinic.js';
-import {civic,marketSite,frontage,airfield,harbour,clinic,farm,gridHall,waferLab,parkedAt} from '../../city/architecture/sites.js';
+import {civic,marketSite,frontage,busLine,airfield,harbour,clinic,farm,gridHall,waferLab,parkedAt} from '../../city/architecture/sites.js';
 import {sportsAdvance,sportsFrom} from '../../city/sports-integration.mjs?v=city-bia-visible-4';
 import {market} from '../../city/neighborhood-market.js';
 import {rainCourt} from '../../city/rain-court.js';
@@ -46,7 +46,7 @@ function advance(x,z,y,tx,tz){
 
 const origin={
   'mall-balcony':[-9.254,33.601,2.55],
-  market:[...market.entry,0],
+  market:[...marketSite.world(...market.entry),0],
   // The cafe visit starts where the clothing-store guide hands over.
   cafe:walks.find(w=>w.id==='clothing-shop').stops.at(-1).slice(1,3)
 };
@@ -285,19 +285,21 @@ for(const unit of units){
   assert.ok(body.min.y>=-.001&&body.max.y+.094<2.498);
   const {x,z}=carHome;
   assert.ok(serviceCarAt(x+body.max.x,z,0)&&serviceCarAt(x,z+body.max.z,0));
-  const barriers=[...hazards,[-41.37,-34.97,civic.footprint[2],37.35],
-    ...servicePost.slice(2).map(z=>[servicePost[0],servicePost[1],z-.075,z+.075]),
-    [-49,frontage.road[0][0],31,43.79],[-44.88,-19.3,43.79,45.07]];
+  const barriers=[...hazards,civic.bounds([-41.37,-34.97,civic.footprint[2],37.35]),
+    ...servicePost.slice(2).map(z=>civic.bounds([servicePost[0],servicePost[1],z-.075,z+.075])),
+    [-49,frontage.sidewalks[0][0],31,43.79],[-44.88,-19.3,43.79,45.07],
+    busLine.bounds(busLine.roofs[1])];
   for(let i=-220;i<=440;i++){
     const next=civicDeparture(i/220);
+    const [x,z]=civic.world(next.x,next.z);
     for(const barrier of barriers){
-      assert.ok(!overlap(next,body,barrier,.036),'service car at '+i+' crossed '+barrier);
+      assert.ok(!overlap({x,z,yaw:next.yaw+civic.heading},body,barrier,.036),'service car at '+i+' crossed '+barrier);
     }
     car.setPose(next);
     assert.ok(serviceCarAt(next.x,next.z));
   }
-  assert.equal(canWalk(x,z),true);
-  assert.equal(canWalk(civicVehicle.x,civicVehicle.z),false);
+  assert.equal(canWalk(...civic.world(x,z)),true);
+  assert.equal(canWalk(...civic.world(civicVehicle.x,civicVehicle.z)),false);
   car.setPose(carHome);
   car.steering(.37);car.roll(1.6);
   for(const w of hubs){
@@ -309,18 +311,18 @@ for(const unit of units){
   car.sound(false);car.lights(false);
   sweeps++;
 }
-assert.equal(canWalk(...market.entry),true);
+assert.equal(canWalk(...marketSite.world(...market.entry)),true);
 for(const [yaw,key] of [[Math.PI/2,'bag'],[-Math.PI/2,'weigh']]){
-  assert.equal(marketControl({x:market.cx,z:market.cz,elevation:0,yaw})?.[0],key,'prompt on wrong stall');
+  assert.equal(marketControl({x:marketSite.position[0],z:marketSite.position[1],elevation:0,yaw:yaw+marketSite.heading})?.[0],key,'prompt on wrong stall');
 }
-assert.equal(canWalk(...rainCourt.inlet),false,'walked into the basin');
-assert.equal(canWalk(market.cx,market.cz),true,'covered the original hexagon');
-for(const [x,z] of marketSite.posts)assert.equal(canWalk(x,z),false,'walked through a post');
+assert.equal(canWalk(...marketSite.world(...rainCourt.inlet)),false,'walked into the basin');
+assert.equal(canWalk(...marketSite.world(market.cx,market.cz)),true,'covered the original hexagon');
+for(const [x,z] of marketSite.posts)assert.equal(canWalk(...marketSite.world(x,z)),false,'walked through a post');
 for(const [l,r,n,f] of [...marketSite.stalls,...marketSite.stores,marketSite.baskets,marketSite.planter]){
-  assert.equal(canWalk((l+r)/2,(n+f)/2),false,'walked through a market fixture');
+  assert.equal(canWalk(...marketSite.world((l+r)/2,(n+f)/2)),false,'walked through a market fixture');
 }
-assert.ok(canWalk(-37.729,31.739)&&canWalk(-41.27,30.109),'public doorway blocked');
-assert.ok(!canWalk(-39.01,31.739)&&!canWalk(-41.27,29.048),'passed through civic wall');
+assert.ok(canWalk(...civic.world(-37.729,31.739))&&canWalk(...civic.world(-41.27,30.109)),'public doorway blocked');
+assert.ok(!canWalk(...civic.world(-39.01,31.739))&&!canWalk(...civic.world(-41.27,29.048)),'passed through civic wall');
 
 // The same sweep must work in both directions at the pier foot. Side
 // entry, running over the end, and walking through a desk must all fail.

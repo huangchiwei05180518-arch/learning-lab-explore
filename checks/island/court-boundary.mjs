@@ -9,7 +9,11 @@ import {canWalk} from '../../city/places.js';
 
 const bounds=skyDeck.bounds(orrery.bounds(orrery.footprint));
 const court=marketSite.bounds(rainCourt.plot);
-const gap=bounds[0]-court[1];
+// Both footprints are surveyed on the same x range. Keep the whole
+// access lane between the plinth and the outer wall of the rain court.
+const gap=court[2]-bounds[3];
+assert.ok(bounds[3]<skyDeck.position[1]-skyDeck.walkway.half-.131);
+assert.ok(court[2]>skyDeck.position[1]+skyDeck.walkway.half+.131);
 console.log(JSON.stringify({bounds,court,gap,ports:orrery.ports}));
 assert.ok(gap>.131,'solar table reaches into rain court');
 assert.ok(Math.hypot(...orrery.position)-ring>.898+.211);

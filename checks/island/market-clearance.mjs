@@ -55,7 +55,7 @@ const deck=solid(list);
 // rays: the meter must stop the walker exactly where it interrupts them.
 // The strip beside the meter and the south sign remain passable.
 const [north,south]=sky.westSigns;
-for(const [board,offsets] of [[north,[-1.087,-.95]],[south,[.76,.801,1.087]]]){
+for(const [board,offsets] of [[north,[meter.z,meter.z+.42,-1.087,-.95]],[south,[.76,.801,1.087]]]){
   for(const z of offsets){
     const [x,worldZ]=sky.world(board.x,z);
     const occupied=Math.abs(z-meter.z)<meter.width/2;

@@ -33,13 +33,14 @@ for(const [w,h,fov] of [[1280,900,64],[390,844,98],[320,568,98]]){
   function eye(text){
     const [,x,z,yaw,pitch]=walks[0].stops.find(([t])=>text===t);
     const c=new PerspectiveCamera(fov,w/h,.08,300);
-    c.position.set(x,eyeHeight,z);
-    c.rotation.set(pitch,yaw,0,'YXZ');c.updateMatrixWorld();
+    const [u,v]=marketSite.local(x,z);
+    c.position.set(u,eyeHeight,v);
+    c.rotation.set(pitch,yaw-marketSite.heading,0,'YXZ');c.updateMatrixWorld();
     return c;
   }
   const read=eye('進市場後小院'),back=eye('找回程箭頭');
-  const {x,z}=read.position;
-  assert.equal(fixtureAt({x,z,yaw:read.rotation.y,elevation:0})[0],'inlet');
+  const [x,z]=marketSite.world(read.position.x,read.position.z);
+  assert.equal(fixtureAt({x,z,yaw:read.rotation.y+marketSite.heading,elevation:0})[0],'inlet');
   const face=new Box3().setFromPoints(insert).getCenter(new Vector3());
   for(const x of [0,.25,.5,.75,1]){
     const goal=insert[0].clone().lerp(insert[1],x);goal.y=face.y;

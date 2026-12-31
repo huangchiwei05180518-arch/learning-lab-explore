@@ -49,6 +49,7 @@ def check(v):
     start(p)
     enter(p, "police-station", "civic")
 
+    door_x = pose(p)['x']
     p.evaluate(WATCH)
 
     def check_stop(name, fire):
@@ -101,7 +102,7 @@ def check(v):
         raise AssertionError(("blocked", axis, target, pose(p)))
 
     def sidestep(right):
-        goal = -35.105 if right else -38.17
+        goal = -35.105 if right else door_x
         if v.touch:
             look(p, -pi / 2 if right else pi / 2)
             step_to("x", goal)

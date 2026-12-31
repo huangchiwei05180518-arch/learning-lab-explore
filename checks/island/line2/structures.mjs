@@ -585,7 +585,7 @@ export async function parts(mode){
     route=wing.walks;duty=wing.duty;
     equipment=[plan.telescope,plan.log,plan.orrery];
     for(const _ of wing.build(list)){}
-    const [x,z]=site.instrument;
+    const [x,z]=site.instrument,[sunX,sunZ]=plan.orrery.position;
     cams={
       west:[[-14.816,3.664,.457],[0,2.017,-.11],36],
       north:[[1.013,3.516,-13.677],[.151,2.294,-.03],39],
@@ -605,7 +605,7 @@ export async function parts(mode){
       pier:[[3.893,1.836,-.156],[x,1.991,z],88],
       arc:[[-4.918,1.751,.395],[0,2.176,0],68],
       desk:[[-1.202,1.751,-.733],[-2.242,1.32,-2.33],70],
-      planets:[[-4.434,1.897,.768],[-4.558,1.246,3.018],63]
+      planets:[[sunX+.124,1.897,sunZ+2.223],[sunX,1.246,sunZ-.027],63]
     };
   }
   if(mode==='transfer'){

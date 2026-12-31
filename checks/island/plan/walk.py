@@ -4,7 +4,7 @@ Run from the repo root. This checks the same inputs as the plan without
 writing a game pose, advancing a clock or teleporting through a stair.
 """
 import json
-from math import hypot, pi
+from math import atan2, hypot, pi
 from pathlib import Path
 import sys
 
@@ -48,7 +48,9 @@ def check(v):
 
     # Walk across the street without a second map visit. Width is still
     # measured at the original CSS viewport, with touch below 600 px.
-    along(v, 'z', places[m1['id']]['point'][1], pi, tol=.28)
+    x, z = places['market']['point']
+    dest_x, dest_z = places[m1['id']]['point']
+    along(v, 'z', dest_z, atan2(x-dest_x, z-dest_z), tol=.28)
     look(p, -pi/2)
     p.wait_for_function("document.querySelector('#location').innerText.includes('市中心站')")
     observe('03-street', m1['id'], tolerance=.42)

@@ -56,15 +56,17 @@ assert.ok(bounds.min.z>=carHome.z-1.824&&bounds.max.z<=carHome.z+1.824);
 assert.ok(bounds.min.y>.089&&bounds.min.y<.12&&bounds.max.y<2.27);
 console.log('PASS',casts,'casts',feet,'foot samples',JSON.stringify({bounds,carHome}));
 
-// The front of the car crosses the shuttle apron halfway through the turn.
+// The front of the car crosses the shuttle apron during the turn.
 // Both the centreline and the actual tread still have to stop pedestrians.
 const car=civicCar();
-const bend=civicDeparture(.5);
+const bend=civicDeparture(.725);
 const point=(u,v)=>[bend.x+u*Math.cos(bend.yaw)+v*Math.sin(bend.yaw),
                      bend.z-u*Math.sin(bend.yaw)+v*Math.cos(bend.yaw)];
-const nose=point(0,1.1);
+const nose=civic.world(...point(-.764,1.69)),axle=civic.world(...point(0,1.1));
+assert.ok(canWalk(...axle));
 assert.ok(onApron(...nose)&&canWalk(...nose));
 car.setPose(bend);
+assert.ok(!canWalk(...axle));
 assert.ok(!canWalk(...nose),'the apron cannot override the turning car');
 for(const angle of [Math.atan(2.64*.819/3.122),-.73,.73]){
   car.steering(angle);
@@ -81,7 +83,7 @@ for(const angle of [Math.atan(2.64*.819/3.122),-.73,.73]){
         out.fromBufferAttribute(pos,i).applyMatrix4(o.matrixWorld);
         const u=(out.x-bend.x)*Math.cos(bend.yaw)-(out.z-bend.z)*Math.sin(bend.yaw);
         if(Math.abs(u)<=.92)continue;
-        assert.ok(serviceCarAt(out.x,out.z,0)&&!canWalk(out.x,out.z),`walkable turned tyre ${out.toArray()} ${serviceCarAt(out.x,out.z,0)} ${canWalk(out.x,out.z)}`);
+        assert.ok(serviceCarAt(out.x,out.z,0)&&!canWalk(...civic.world(out.x,out.z)),`walkable turned tyre ${out.toArray()} ${serviceCarAt(out.x,out.z,0)} ${canWalk(...civic.world(out.x,out.z))}`);
         rim++;
       }
     });

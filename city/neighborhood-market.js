@@ -1,5 +1,5 @@
 // Fictional two-stall learning stop. One paved branch, its original way back.
-import {marketSite} from './architecture/sites.js';
+import {marketSite,mall,frontage,street} from './architecture/sites.js';
 export const market=Object.freeze({cx:marketSite.origin[0],cz:marketSite.origin[1],
   entry:marketSite.entrances.market.slice(0,2),sign:marketSite.sign,plot:marketSite.plot,stalls:marketSite.stalls});
 const inBox=(x,z,[a,b,c,d])=>x>=a&&x<=b&&z>=c&&z<=d;
@@ -25,17 +25,21 @@ export function marketBlocked(x,z){
 }
 // Keep the back court separate while sharing the pavement limits with the district.
 const [entryWest,entryEast,,entryFront]=marketSite.approach;
+const [awning]=marketSite.local(...mall.world(...mall.entrances['clothing-shop']));
+const approach=[awning-1.273,13.30,37.17,42.293];
 const entryBand=[entryWest,entryEast,32.69,entryFront];
 // The market and clothing shop share a district. A visitor can be inside the
 // site but outside any particular stop, including behind the delivery cart.
 export const isMarketLocation=state=>!!(state.marketSite||state.court||state.market==='hub'||state.market==='entry');
 export function marketAt(x,z){
+  if(frontage.within(x,z,street.passages.sky))return 'path';
   if(marketSite.shifted)[x,z]=marketSite.local(x,z);
   if(Math.abs(x-market.cx)<=.64&&z>=33.82&&z<=34.71)return 'hub';
   if(inBox(x,z,entryBand))return 'entry';
-  return inBox(x,z,[6.727,13.30,37.17,42.293])?'approach':'';
+  return inBox(x,z,approach)?'approach':'';
 }
 const notes=Object.freeze({
+  path:'沿雙線走，一頭通往觀月台，另一頭接市場正門和服飾店。',
   approach:'從橘白雨棚前往東，見「市場」六角牌後轉入小巷。',
   entry:'兩攤之間是六角地標。到那裡看哪一條線通回雨棚。',
   hub:'哪條線回橘白雨棚？找有箭頭的那條，走回原來的人行道。'

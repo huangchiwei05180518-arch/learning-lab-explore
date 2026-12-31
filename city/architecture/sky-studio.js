@@ -5,6 +5,7 @@ import {telescope,log,orrery,bench,meter,column,ends,posts,along,onDeck,axis,pie
 import {twinkleSeal} from '../challenge-labels.js?v=1';
 import {inSight} from './fixtures.js';
 import {studio} from './studio.js';
+import {paving} from '../ground-finish.js';
 import {attendant} from './people.js';
 import {workPoints} from './transport-studio.js';
 import {overviewOf} from './building-view.js';
@@ -71,6 +72,10 @@ export const dial=[
 ];
 function solarTable({group,tube,box,soft,oval,sign,face}){
   group(...orrery.mount(),()=>{
+    // A flush stone pad ends at the public approach, below its brass rails.
+    const toe=Math.abs(orrery.position[1])-site.walkway.half;
+    box(paving,0,-.066,(toe-1.065)/2,2.28,.115,toe+1.065);
+    for(const x of [-1.026,1.026])box(teal,x,-.003,(toe-1.065)/2,.041,.011,toe+1.065);
     const post=(c,y,h,r,R=r)=>tube(c,[0,y,0],[0,h,0],r,R,40);
     post(iron,-.24,.072,.837);
     post(pearl,.072,.16,.79,.674);
@@ -305,7 +310,7 @@ function terrace({box,tube,soft,group,art,sign,face}){
     box(brass,px-d/2-.023,y-.213,z+i*.155,.026,[.053,.106,.179,.068,.122][i+2],.091);
   tube(teal,[a,1.063,b],[a,solar.y+.05,b],.06);
   soft(iron,a,solar.y,b,solar.width,solar.height,.131,.058,0,-half);
-  sign('太陽系模型 →',a-.072,solar.y,b,1.867,.407,-half,navy,'#ffdc8d');
+  sign('← 太陽系模型',a-.072,solar.y,b,1.867,.407,-half,navy,'#ffdc8d');
   // The connecting street and the deck share a bevel-free landing.
   const x=site.entrances.observatory[0];
   box(0xe4d6b8,(x-3.73)/2,.005,0,-x-3.73,.155,2.25);
