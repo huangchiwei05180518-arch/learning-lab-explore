@@ -8,6 +8,25 @@ from window_route import start,capture
 from visit_receipt import test_visit
 
 
+def check_label(v,tag):
+    # Read the rendered touch verb, both alone in the airlock and next
+    # to the guide at the locker. The desktop shortcut uses ::after.
+    if not v.touch:
+        return
+    result=v.page.locator(USE).evaluate("""el=>{
+        const verb=getComputedStyle(el,'::before'),face=getComputedStyle(el);
+        const luminance=color=>color.match(/[0-9.]+/g).slice(0,3).reduce((sum,channel,i)=>{
+            const n=Number(channel)/255;
+            return sum+[.2126,.7152,.0722][i]*(n<=.04045?n/12.92:Math.pow((n+.055)/1.055,2.4));
+        },.05);
+        const a=luminance(verb.color),b=luminance(face.backgroundColor);
+        return {fg:verb.color,bg:face.backgroundColor,ratio:Math.max(a,b)/Math.min(a,b),
+                small:verb.content!=='none'&&el.dataset.verb==='互動'};
+    }""")
+    v.data.setdefault('labelContrast',{})[tag]=result
+    assert result['small'] and result['ratio']>=4.5,result
+
+
 def check(v):
     p=v.page
     v.weight('plaza')
@@ -21,10 +40,12 @@ def check(v):
     assert 48.2<wall['z']<48.79,wall
     held=capture(v,'locked')
     assert '風淋室' in held['where'] and held['control']=='studyDress'
+    check_label(v,'solo')
     assert p.locator(GUIDE).is_hidden() and '無塵衣' in held['text']
     press(p,USE)
     p.locator(USE+'[data-equipment=waferGown]').wait_for()
     assert '更衣室' in capture(v,'locker')['where']
+    check_label(v,'pair')
     press(p,USE)
     at(p)
     along(v,'x',-8,-pi/2,tol=.3)

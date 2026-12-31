@@ -1510,7 +1510,9 @@ body:has(.scene.scene-expanded){overflow:hidden}
 [data-island-simple] #viewer .viewer-bottom:has(>#building-visit:not([hidden])) :is(#near-action,#building-use):not([hidden]){
   color:#143934;background:#f4f5e9;border:1px solid #52766b;box-shadow:0 2px 5px #19332825
 }
-[data-island-simple] #viewer .viewer-bottom :is(#building-use,#near-action)::before{color:#1b6556}
+/* Only the paired action has a light background. Keep the original
+   high-contrast verb when the guide is hidden (e.g. in the airlock). */
+[data-island-simple] #viewer .viewer-bottom:where(:has(>#building-visit:not([hidden]))) :is(#building-use,#near-action)::before{color:#1b6556}
 [data-island-simple] #viewer .viewer-bottom #building-visit:not([hidden]){
   background:#105b51;color:#fffefa;border:1px solid #e2f7e9;box-shadow:0 3px 9px #0a292940}
 [data-island-simple] #viewer .viewer-bottom #building-visit::before{color:#c1f4df}
