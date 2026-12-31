@@ -16,31 +16,36 @@ const intel='https://www.intel.com/content/www/us/en/newsroom/tech101/manufactur
 const ase='https://ase.aseglobal.com/ch/test-services/';
 const rejected=phase=>['reject','electrical-reject'].includes(phase);
 
-export function createWaferUI(onToken,openCard,walkTo,showDialog,wearingGown){
+export function createWaferUI(onToken,openCard,walkTo,showDialog,wearingGown,shift){
   const line=createWaferLine();
-  let practice,retry=0;
-  async function openChallenge(){
+  let practice,retry=0,report=null;
+  const hasAccess=()=>line.snapshot().phase==='qualified'||learned(waferSeal.id);
+  async function openChallenge(from){
+    if(!hasAccess())return shift?.resume(nextMachine()?.i??1);
     const d=dom.panel.ownerDocument;
     const host=d.createElement('div');
-    showDialog('resource',waferSeal.name,dom.challenge,waferSeal.source);
+    showDialog('resource',waferSeal.name,from||dom.challenge,waferSeal.source);
     d.getElementById('exhibit-body').append(host);
     host.setAttribute('role','status');
     host.textContent='準備晶圓檢查台…';
     const visible=()=>host.isConnected&&host.closest('dialog')?.open;
     try{
-      const path='./wafer-yield.js?v=2';
+      const path='./wafer-yield.js?v=fab-shift-1';
       const mod=await import(retry?path+'&retry='+retry:path);
       if(!visible())return;
       host.removeAttribute('role');
       practice??=mod.newTrial(wearingGown?.());
-      mod.showTrial(host,practice,()=>showStatus());
+      mod.showTrial(host,practice,()=>{
+        report=mod.monitorReading(practice);
+        shift?.sign(false);showStatus();visual();
+      });
     }catch{
       if(!visible())return;
       retry++;
       host.textContent='檢查台未載入，原本的終測紀錄仍在。';
       const button=d.createElement('button');
       button.type='button';button.textContent='重試載入';
-      button.addEventListener('click',openChallenge);
+      button.addEventListener('click',()=>openChallenge(from));
       host.append(button);
     }
   }
@@ -48,7 +53,7 @@ export function createWaferUI(onToken,openCard,walkTo,showDialog,wearingGown){
   const visual=()=>{
     const p=line.snapshot();
     const station=!fallback&&active&&stationIdForAction(p.next)===active&&active!=='load'?active:p.stage;
-    onToken?.(station&&p.waferId?{station,phase:p.phase,offset:p.offset,workId:p.workId,dies:p.dies,selected:p.selected}:null);
+    onToken?.(station&&p.waferId?{station,phase:p.phase,offset:p.offset,workId:p.workId,dies:p.dies,selected:p.selected,qc:report}:report?{qc:report}:null);
   };
   function nextMachine(){
     const p=line.snapshot();
@@ -62,6 +67,8 @@ export function createWaferUI(onToken,openCard,walkTo,showDialog,wearingGown){
     dom.travel.textContent=moving?'移動中，關閉可停下':pending?'走到 '+pending.i+'・'+pending.name:'';
     dom.panel.toggleAttribute('data-transfer',!dom.travel.hidden);
   }
+  const preparation=()=>!fallback&&active==='load'&&shift?shift.preparation():'';
+  let lastPreparation='';
   function showStatus(regenerate=false, focusFromAction=false){
     if(!dom)return;
     const p=line.snapshot(),step=index.get(active);
@@ -95,12 +102,13 @@ export function createWaferUI(onToken,openCard,walkTo,showDialog,wearingGown){
       :pending?'下一站：'+pending.i+' '+pending.name:'';
     const visibleMap=!!(p.dies.length&&(active==='inspect'||fallback&&p.stage==='inspect'));
     dom.panel.dataset.waferProbeResult=String(active==='inspect'&&visibleMap);
-    dom.main.textContent=needProbe?'壓下探針並電性分選'
+    lastPreparation=preparation();
+    dom.main.textContent=lastPreparation|| (needProbe?'壓下探針並電性分選'
       :rejected(p.phase)&&active==='load'?'隔離舊片，接收另一片'
       :active==='dice'&&p.selected?'沿切割道分割，取 '+p.selected
       :active==='pack'&&p.selected?'把 '+p.selected+' 固定到基板並封裝'
       :active==='test'&&p.selected?'終測封裝後的 '+p.selected
-      :step?.action||'';
+      :step?.action||'');
     let status=message||(step&&p.next&&!expectedHere?'本機可看，工件要等前面的步驟完成。':'');
     if(active==='expose' && status===message && p.phase==='exposed')status='曝光完成：偏移 '+(p.offset>0?'+':'')+p.offset+' 格已寫入這片。';
     if(active==='inspect'){
@@ -114,7 +122,7 @@ export function createWaferUI(onToken,openCard,walkTo,showDialog,wearingGown){
     const terminal=p.phase==='qualified',stamped=learned(waferSeal.id);
     dom.panel.toggleAttribute('data-fallback',fallback);
     dom.challenge.hidden=active!=='test'||(!terminal&&!stamped);
-    dom.challenge.textContent=(stamped?'✓ 再玩':'開始')+waferSeal.name;
+    dom.challenge.textContent=shift&&!fallback?'走到良率監控室':(stamped?'✓ 再玩':'開始')+waferSeal.name;
     dom.main.hidden=!step||terminal||(active==='inspect'&&visibleMap);
     dom.main.disabled=!!step&&!expectedHere;
     dom.ready.dataset.state=rejected(p.phase)?'reject':p.phase==='qualified'?'qualified':'default';
@@ -161,7 +169,8 @@ export function createWaferUI(onToken,openCard,walkTo,showDialog,wearingGown){
          const drawer=dom.panel.closest('#city-place-controls');
          if(drawer)drawer.scrollTop=0;
        }
-    }else if(dom?.travel.getAttribute('aria-disabled')==='true')transfer();
+    }else if(dom&&lastPreparation!==preparation())showStatus();
+    else if(dom?.travel.getAttribute('aria-disabled')==='true')transfer();
   }
   function mount(host){
     unmount();
@@ -177,7 +186,10 @@ export function createWaferUI(onToken,openCard,walkTo,showDialog,wearingGown){
     const main=make('button','wf-line-main');main.type='button';
     const challenge=make('button','wf-line-yield');
     challenge.type='button';challenge.setAttribute('aria-haspopup','dialog');
-    challenge.addEventListener('click',openChallenge);
+    challenge.addEventListener('click',()=>{
+      if(fallback||!shift)return openChallenge();
+      shift.toMonitor(openChallenge);
+    });
     const travel=make('button','wf-line-walk');
     travel.type='button';travel.hidden=true;
     travel.addEventListener('click',()=>{
@@ -221,10 +233,12 @@ export function createWaferUI(onToken,openCard,walkTo,showDialog,wearingGown){
     dom={panel,kicker,heading,asset,caption,work,line:lineText,next,main,ready,challenge,travel,align,exposeNotes,exposeContent,probeMap,probeNotes,stationNotes,stationTip,stationCards,cardButton,tiles,pick};
     main.addEventListener('click',()=>{
       const p=line.snapshot();
+      if(preparation())return shift.resume(1);
       const hadMainFocus=d.activeElement===main;
       const current=active==='inspect'&&p.next==='probe'?'probe':active;
       const event=line.perform(current,overlay?.getState()?.offset??previewOffset);
       message=event.reason;
+      if(event.ok&&!fallback)shift?.stroke(active);
       if(current==='load'||rejected(event.state.phase))previewOffset=-7;
       if(fallback&&event.ok&&event.state.next&&event.state.phase!=='qualified'){active=stationIdForAction(event.state.next);showStatus(true,hadMainFocus);}
       else showStatus(false,hadMainFocus);
@@ -249,5 +263,39 @@ export function createWaferUI(onToken,openCard,walkTo,showDialog,wearingGown){
     showStatus(true);
   }
   function unmount(){overlay?.destroy();overlay=null;dom?.panel.remove();dom=null;active='';fallback=false;moving=false;}
-  return {mount,unmount,sync:renderStage,snapshot:line.snapshot};
+  function handover(opener){
+    if(!report)return;
+    const d=dom.panel.ownerDocument;
+    showDialog('resource','交班前回想',opener,'良率監控室 · 本班第 '+practice.count+' 次');
+    const host=d.getElementById('exhibit-body');
+    const prompt=d.createElement('p'),verdict=d.createElement('p');
+    const serial=line.snapshot().workId;
+    prompt.textContent=(serial?serial+'　':'')+'剛才抽驗 '+report.tiles.length+' 顆，有幾顆合格？';
+    verdict.setAttribute('role','status');verdict.textContent='用最近一次檢查的數字交班。';
+    const choices=d.createElement('div');
+    choices.style.cssText='display:flex;gap:.6rem;flex-wrap:wrap';
+    const numbers=new Set([report.good,practice.previous?.good??report.tiles.length]);
+    for(let i=1;numbers.size<3;i++)numbers.add((report.good+i)%(report.tiles.length+1));
+    let signed=false;
+    for(const n of [...numbers].sort((a,b)=>a-b)){
+      const b=d.createElement('button');
+      b.type='button';b.textContent=n+' 顆';b.dataset.fabAnswer=n;
+      b.style.cssText='min-height:46px;padding:8px 14px;background:#145957;color:white;border-radius:9px;border:0;font-size:1.06rem;font-weight:bold';
+      b.onclick=()=>{
+        if(signed)return;
+        if(n!==report.good){
+          verdict.textContent='這個數字不符。想想最近一次的合格格數，或關閉後再看監控台。';
+          b.setAttribute('aria-invalid','true');b.style.background='#844128';return;
+        }
+        signed=report.pass;
+        verdict.textContent=signed?'交班完成，合格 '+n+' 顆。回更衣室歸還無塵衣，也可以走後門逛潔淨展廊。'
+          :'數字正確，這次仍未達標。轉向監控台，調一個條件重測。';
+        if(signed){b.style.background='#11633d';shift.sign(true);}
+        verdict.dataset.outcome=signed?'signed':'retry';
+      };
+      choices.append(b);
+    }
+    host.append(prompt,choices,verdict);
+  }
+  return {mount,unmount,sync:renderStage,snapshot:line.snapshot,openChallenge,handover};
 }

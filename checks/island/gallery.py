@@ -39,6 +39,18 @@ def jump(page, station):
     assert page.locator(WORK).is_enabled() and page.locator(WORK).is_visible()
 
 
+def enter_factory(page):
+    for control in ('waferGown','waferAir','waferBox'):
+        follow(page)
+        assert page.locator(USE).get_attribute('data-equipment')==control
+        act(page,'e')
+        if control=='waferAir':
+            page.locator(GUIDE).wait_for()
+        elif control=='waferBox':
+            page.locator(USE+'[data-equipment=studyWafer]').wait_for()
+    settle(page)
+
+
 def check(browser,url,width,captures=None,extra=False,software=False):
     errors=[]
     page=new_page(browser,url+'?place=power-hall',width,errors,2 if width==390 else 1)
@@ -98,8 +110,7 @@ def check(browser,url,width,captures=None,extra=False,software=False):
     print('OK power, interrupted walk and restart',width,flush=True)
 
     choose(page,'wafer-hall','wafer')
-    for _ in range(2):
-        follow(page)
+    enter_factory(page)
     act(page,'e')
     page.locator(WORK).wait_for()
     settle(page)
@@ -152,7 +163,7 @@ def check(browser,url,width,captures=None,extra=False,software=False):
         trigger(page,CLOSE)
         choose(page,'power-hall','grid')
         choose(page,'wafer-hall','wafer')
-        for _ in range(4):
+        for _ in range(5):
             follow(page)
         assert saved==pose(page)
         act(page,'e')
@@ -178,6 +189,8 @@ def check(browser,url,width,captures=None,extra=False,software=False):
     trigger(page,CLOSE)
     page.locator('#viewer').scroll_into_view_if_needed()
     follow(page)
+    assert page.locator(USE).get_attribute('data-equipment')=='studyYield'
+    follow(page)
     assert page.locator(USE).get_attribute('data-equipment')=='waferCall'
     follow(page)
     follow(page)
@@ -188,7 +201,7 @@ def check(browser,url,width,captures=None,extra=False,software=False):
 
 def recovery(browser,url,width,captures):
     errors=[]
-    for id,slug,stop in [('power-hall','power',3),('wafer-hall','wafer',2)]:
+    for id,slug,stop in [('power-hall','power',3),('wafer-hall','wafer',3)]:
         page=new_page(browser,url,width,errors,2 if width==390 else 1)
         pattern='**/city/architecture/'+slug+'-studio.js*'
         page.route(pattern,lambda route:route.abort())
@@ -218,8 +231,11 @@ def recovery(browser,url,width,captures):
         assert pose(page)==original
         print('OK missing module, flat fallback and retry',id,width,flush=True)
         page.emulate_media(reduced_motion='reduce')
-        for _ in range(stop):
-            follow(page)
+        if slug=='wafer':
+            enter_factory(page)
+        else:
+            for _ in range(stop):
+                follow(page)
         page.locator('#viewer').scroll_into_view_if_needed()
         saved=pose(page)
         page.locator('#world').click()

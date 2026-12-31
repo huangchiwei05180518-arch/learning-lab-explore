@@ -24,7 +24,7 @@ import {hospitalAreaAt,hospitalInteriorAt,clinicDesk,bed} from './hospital-lobby
 import {campIndoorAt,campRoof,campRooms,campEntry,campOrigin} from './camp-exhibition.js?v=city-camp-indoors-1';
 import {civicViews,civicLintel} from './architecture/civic-plan.js';
 import {civicRoomAt,civicInteriorLabel} from './civic-rooms.js?v=island-streets-1';
-import {waferStationAt,waferStationById} from './architecture/wafer-plan.js';
+import {waferStationAt,waferStationById,waferAreaAt,betweenAirDoors,closedAirDoor} from './architecture/wafer-plan.js';
 import {museumShadowEntry,museumShadowStage} from './museum-shadow.js?v=city-museum-shadow-1';
 import {fireLookoutAt,fireLookout} from './fire-lookout.js?v=island-streets-1';
 import {readingAt,readingNook} from './campus-reading.js?v=city-campus-reading-1-sign-1';
@@ -603,6 +603,7 @@ export async function startWalk(canvas, onChange, onLost, {stage,cards=new Map()
 
   function indoorAdvance(x,z,elevation,tx,tz){
     if(place.room)return roomAdvance(place.room,x,z,elevation,tx,tz);
+    if(elevation===0&&closedAirDoor(x,z,tx,tz,equipment))return null;
     return shuttle.blocks(tx,tz)?null:streetStep(x,z,elevation,tx,tz);
   }
   const useButton=viewer.querySelector('#building-use');
@@ -742,6 +743,7 @@ export async function startWalk(canvas, onChange, onLost, {stage,cards=new Map()
     canvas.focus({preventScroll:true});visit.cancel();
     thumbs?.reset();keys.clear();tapKey='';lastTime=0;
     const key=useButton.dataset.equipment;
+    if((key==='waferAir'||key==='waferBox')&&equipment.pending(key))return;
     if(key.startsWith('study'))return onStudy(key,useButton);
     if(key==='labPlate'||key==='labCompare'||key==='labCopy'){
       if(key==='labCopy')recordSlits();
@@ -765,6 +767,7 @@ export async function startWalk(canvas, onChange, onLost, {stage,cards=new Map()
       refresh();
     }else{
       equipment.use();
+      if(key==='waferGown')equipment.clearMotion('waferAir','waferBox');
       if(key.startsWith('isle')){
         const active=equipment.active(key);
         if(key==='isleTicket'&&active)equipment.clearSwitches('isleGate0');
@@ -1051,7 +1054,7 @@ export async function startWalk(canvas, onChange, onLost, {stage,cards=new Map()
       portWalk:portWalk?portWalk.stops[0][0]:'',
       trainTicket:onFoot&&(localRide||stationIndoorAt(place.x,place.z))?islandLine.ticket:null,
       railwayDevice:useButton&&!useButton.hidden?useButton.dataset.equipment:'',
-      changing:visit.connection,sideTrip:sideTrip?sideTrip.stops[0][0]:'',backPath:backPath?backPath.stops[0][0]:'',connection:connection?connection.stops[0][0]:'',door:onFoot&&!inTransit()?facingDoor(place):'',sportsCharging:shotStart!==null,sportsInAir:!!sportsFlight,sports:onFoot?sportsZone(place.x,place.z,place.elevation):'',sportsAction:onFoot&&!visit.moving&&!status?sportsAction(place.x,place.z,place.elevation):'',rail,shuttle:ride,museumShadow,waferStation:district?.id==='wafer-hall'&&!place.flying?waferStationAt(place.x,place.z):'',stationIndoor:onFoot&&stationIndoorAt(place.x,place.z),hospital:onFoot&&hospitalInteriorAt(place.x,place.z),campIndoor:onFoot?campIndoorAt(place.x,place.z):'',fireLookout:place.mode==='walk'&&!place.flying&&!rail?.aboard&&!ride?.aboard?fireLookoutAt(place.x,place.z):'',readingNook:place.mode==='walk'&&!place.flying&&!rail?.aboard&&!ride?.aboard?readingAt(place.x,place.z):'',parallax:place.mode==='walk'&&!place.flying&&!rail?.aboard&&!ride?.aboard?plazaParallaxAt(place.x,place.z):'',court:place.mode==='walk'&&!place.flying&&!rail?.aboard&&!ride?.aboard?courtAt(place.x,place.z):'',market:place.mode==='walk'&&!place.flying&&!rail?.aboard&&!ride?.aboard?marketAt(place.x,place.z,place.elevation):'',publicRest:place.mode==='walk'&&!place.flying&&!rail?.aboard&&!ride?.aboard?forecourtRestAt(place.x,place.z):'',centerWay:place.mode==='walk'&&!place.flying&&!rail?.aboard&&!ride?.aboard?centerWayAt(place.x,place.z):'',campusWay:place.mode==='walk'&&!place.flying&&!rail?.aboard&&!ride?.aboard?campusWayAt(place.x,place.z):'',shoreRoute:place.mode==='walk'&&!place.flying?shoreRouteStage(place.x,place.z):'',power:place.mode==='walk'&&!place.flying?powerStage(place.x,place.z):'',wafer:place.mode==='walk'&&!place.flying?waferStage(place.x,place.z):'',pier:place.mode==='walk'&&!place.flying?pierStage(place.x,place.z):'',aviation:district?.id==='aviation-terminal'&&!place.flying?(landsideIndoor(place.x,place.z)?'landside':aviationCheckpoint(place.x,place.z)):'',hall:place.mode==='overview'?'plaza':hall,near:near?hall:null,mode:place.mode,district:localRide?(localRide.at==='island-sports'?'island-sports':'island-station'):rail?.aboard?(rail.phase==='arrived'?rail.to:rail.at):district?.id,
+      changing:visit.connection,sideTrip:sideTrip?sideTrip.stops[0][0]:'',backPath:backPath?backPath.stops[0][0]:'',connection:connection?connection.stops[0][0]:'',door:onFoot&&!inTransit()?facingDoor(place):'',sportsCharging:shotStart!==null,sportsInAir:!!sportsFlight,sports:onFoot?sportsZone(place.x,place.z,place.elevation):'',sportsAction:onFoot&&!visit.moving&&!status?sportsAction(place.x,place.z,place.elevation):'',rail,shuttle:ride,museumShadow,waferArea:district?.id==='wafer-hall'&&onFoot?waferAreaAt(place.x,place.z):'',waferStation:district?.id==='wafer-hall'&&!place.flying?waferStationAt(place.x,place.z):'',stationIndoor:onFoot&&stationIndoorAt(place.x,place.z),hospital:onFoot&&hospitalInteriorAt(place.x,place.z),campIndoor:onFoot?campIndoorAt(place.x,place.z):'',fireLookout:place.mode==='walk'&&!place.flying&&!rail?.aboard&&!ride?.aboard?fireLookoutAt(place.x,place.z):'',readingNook:place.mode==='walk'&&!place.flying&&!rail?.aboard&&!ride?.aboard?readingAt(place.x,place.z):'',parallax:place.mode==='walk'&&!place.flying&&!rail?.aboard&&!ride?.aboard?plazaParallaxAt(place.x,place.z):'',court:place.mode==='walk'&&!place.flying&&!rail?.aboard&&!ride?.aboard?courtAt(place.x,place.z):'',market:place.mode==='walk'&&!place.flying&&!rail?.aboard&&!ride?.aboard?marketAt(place.x,place.z,place.elevation):'',publicRest:place.mode==='walk'&&!place.flying&&!rail?.aboard&&!ride?.aboard?forecourtRestAt(place.x,place.z):'',centerWay:place.mode==='walk'&&!place.flying&&!rail?.aboard&&!ride?.aboard?centerWayAt(place.x,place.z):'',campusWay:place.mode==='walk'&&!place.flying&&!rail?.aboard&&!ride?.aboard?campusWayAt(place.x,place.z):'',shoreRoute:place.mode==='walk'&&!place.flying?shoreRouteStage(place.x,place.z):'',power:place.mode==='walk'&&!place.flying?powerStage(place.x,place.z):'',wafer:place.mode==='walk'&&!place.flying?waferStage(place.x,place.z):'',pier:place.mode==='walk'&&!place.flying?pierStage(place.x,place.z):'',aviation:district?.id==='aviation-terminal'&&!place.flying?(landsideIndoor(place.x,place.z)?'landside':aviationCheckpoint(place.x,place.z)):'',hall:place.mode==='overview'?'plaza':hall,near:near?hall:null,mode:place.mode,district:localRide?(localRide.at==='island-sports'?'island-sports':'island-station'):rail?.aboard?(rail.phase==='arrived'?rail.to:rail.at):district?.id,
       subway:onFoot?metroLevel(place.x,place.z,place.elevation):'',
       busStop:onFoot&&!inTransit()?busLine.zones.findIndex(r=>busLine.within(place.x,place.z,r)):-1,
       travelling:visit.travelling,
@@ -1107,6 +1110,10 @@ export async function startWalk(canvas, onChange, onLost, {stage,cards=new Map()
     if(labView&&!disposed&&guide)guide.hidden=true;
     else if(!paused||disposed)visit.sync((ready||crossing||!!interior)&&!equipment.riding);
     equipment.sync(ready&&place.mode==='walk'&&!place.flying,visit.moving);
+    // Never offer a route through a closed leaf during a cycle. Free
+    // visitors can back out before starting, or take the marked bypass.
+    if(guide&&!visit.moving&&betweenAirDoors(place)&&
+        (!equipment.active('waferAir')||equipment.pending('waferAir')))guide.hidden=true;
     const next=state(status);
     // Use the same place as the visit and Return buttons. Market stalls
     // share a reading source with the boutique, but have their own map ID.
@@ -2086,7 +2093,14 @@ export async function startWalk(canvas, onChange, onLost, {stage,cards=new Map()
     },
     getShadowDistance(){return shadowDistance;},
     setShadowDistance(value){shadowDistance=value;refresh();},
-    setWaferWorkpiece(token){if(blocks.setDisplay('wafer',token))refresh();},
+    setWaferWorkpiece(token){
+      if(token?.qc)equipment.setSwitch('waferResult');
+      if(blocks.setDisplay('wafer',token))refresh();
+    },
+    waferReady(){return equipment.active('waferBox')&&!equipment.pending('waferBox');},
+    waferAirDone(){return equipment.active('waferAir')&&!equipment.pending('waferAir');},
+    waferStroke(id){equipment.pulse('tool-'+id);},
+    waferChecked(signed){equipment.setSwitch('waferCall',signed);notify();refresh();},
     wearingGown(){return equipment.active('waferGown');},
     bindAction,
     toStation(id,index,arrive,waypoint=false){

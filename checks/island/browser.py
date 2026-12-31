@@ -310,7 +310,8 @@ def follow(page):
     act(page, 'f')
     page.wait_for_function("""label=>{
        const b=document.querySelector('#building-visit');
-       return !b.hidden&&![label,'停下來'].includes(b.innerText);
+       return !b.hidden&&![label,'停下來'].includes(b.innerText)||
+         b.hidden&&document.querySelector('#building-use:not([hidden])[data-equipment="waferAir"]')!==null;
     }""", arg=previous, timeout=33000)
     settle(page)
     assert page.locator(GUIDE).inner_text() != '靠近走道再試', previous
@@ -354,7 +355,8 @@ TOURS = {
     'metro-campus': ('metro',9,{3:'campusOffice',4:'campusTicket',5:'campusReader',6:'campusBoard'}),
     'power-hall': ('grid',10,{2:'studyGrid',3:'studyGrid/0',4:'studyGrid/1',5:'gridCall',
                               6:'studyGrid/2',7:'studyGrid/3',8:'studyGrid/4'}),
-    'wafer-hall': ('wafer',12,{1:'waferGown',**{i:'studyWafer' for i in range(2,10)},10:'waferCall'}),
+    'wafer-hall': ('wafer',14,{1:'waferGown',2:'waferAir',3:'waferBox',
+                             **{i:'studyWafer' for i in range(4,11)},11:'studyYield',12:'waferCall'}),
     'hospital': ('clinic',13,{3:'checkIn',5:'wheelchair',7:'tracing',8:'film',9:'soap',11:'studyBody'}),
     'garden': ('farm',13,{3:'seedling',4:'drip',5:'studyLeaf',6:'studyInsects',7:'harvest',8:'drip',9:'rinse',
                          10:'studyWash',11:'pack',12:'cartLight'}),
@@ -399,6 +401,15 @@ def operate_wafer(page):
 def exercise(page, key, *, on_reading=None):
     use = page.locator(USE)
     assert use.is_visible() and use.get_attribute('data-equipment') == key, key
+    if key in ('waferAir','waferBox'):
+        act(page,'e')
+        if key=='waferAir':
+            page.locator(GUIDE).wait_for()
+            assert '進料' in page.locator(GUIDE).inner_text()
+        else:
+            page.locator(USE+'[data-equipment=studyWafer]').wait_for()
+            exercise(page,'studyWafer')
+        return
     if key.startswith('study'):
         state=pose(page),page.locator(GUIDE).inner_text(),page.url
         act(page,'e')
@@ -406,6 +417,10 @@ def exercise(page, key, *, on_reading=None):
             dialog='#fire-challenge' if key=='studyIntake' else '#civic-challenge'
             page.locator(dialog+'[open] [data-do=close]').click()
             page.locator(dialog).wait_for(state='detached')
+        elif key=='studyYield':
+            page.locator('.wf-yield .wy-run').wait_for()
+            page.locator('#close-exhibit').click()
+            page.locator('#viewer').scroll_into_view_if_needed()
         elif key=='studyDrive':
             page.locator('.drive[data-leg=ready],.drive[data-leg=locked]').wait_for()
             page.locator('.drive [data-leave]').click()

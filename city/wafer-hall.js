@@ -6,7 +6,7 @@ import {waferEquipmentBlocked,waferStationAt,waferStationById,gownRack} from './
 export const waferPlan=galleryPlan(site);
 export const waferHall=Object.freeze({
   ...galleryRoom(site),name:'晶圓學習館',
-  summary:'到門邊換無塵衣，循青綠線進館操作八座機台，終測後挑戰良率。'+(site.extension?'從後門穿過休息廊，到潔淨展廊看晶圓怎麼運送。':'')+'本館是教學模型。'
+  summary:'進門到更衣室，穿無塵衣、風淋、接收晶圓盒。操作八站後到良率監控室交班。'+(site.extension?'從後門穿過休息廊，到潔淨展廊看晶圓怎麼運送。':'')+'本館是教學模型。'
 });
 const {ax,az}=waferStationById.get('expose'),[x,z]=site.world(ax,az);
 export const waferAnchor=Object.freeze({id:'wafer-lab',x,z});

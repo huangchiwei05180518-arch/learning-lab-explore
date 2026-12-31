@@ -634,7 +634,7 @@ export function createBlocks({scene,software,equipment,refresh,measure=()=>0,con
     fixtureAt:(place,values,slides)=>{
       const rec=active.get(owner);
       if(entered(rec,place))return rec.child?.program?.fixtureAt?.(place,values,slides);
-      return rec?.program?.fixtureAt?.(place,values);
+      return rec?.program?.fixtureAt?.(place,values,slides);
     },
     visible(){return [...active.values()].flatMap(r=>r.model?.visible?r.model.children:[]);},
     sizes(){

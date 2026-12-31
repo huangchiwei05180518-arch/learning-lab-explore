@@ -49,8 +49,18 @@ function comparison(previous,current){
 
 // A stable wafer map makes successive measurements visually comparable.
 // The preview only shows the image at the microscope until a test is run.
+const position=i=>i+1+(i>=3?1:0)+(i>=18?1:0);
+const passes=(i,n)=>(i*8+3)%total<n;
+export function monitorReading(trial){
+  const {good,pass}=trial.current;
+  const tiles=Array.from({length:total},(_,i)=>{
+    const t=position(i);
+    return [t%5-2,Math.floor(t/5)-2,passes(i,good)];
+  });
+  return {good,pass,tiles};
+}
 const mask=Array.from({length:total},(_,i)=>{
-  const t=i+1+(i>=3?1:0)+(i>=18?1:0);
+  const t=position(i);
   return `<g transform="translate(${19+21*(t%5)},${19+21*Math.floor(t/5)})">
     <rect x="-9.4" y="-9.4" width="18.8" height="18.8" rx="2"/>
     <path stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
@@ -116,7 +126,7 @@ export function showTrial(host,t,update){
     });
     wafer.setAttribute('aria-label',same?'合格 '+short(current):'等待檢測，灰格尚未判定');
     squares.forEach((tile,i)=>{
-      const ok=(i*8+3)%total<current?.good;
+      const ok=passes(i,current?.good);
       tile.setAttribute('fill',!same?'#6885a2':ok?'#75dfc5':'#faad8c');
       const mark=tile.lastElementChild;
       mark.setAttribute('stroke',ok?'#143e42':'#7c3122');
@@ -145,9 +155,8 @@ export function showTrial(host,t,update){
     if(!measure(t))return;
     if(t.current.pass&&!learned(waferSeal.id)){
       complete(waferSeal.id,true);
-      update();
     }
-    draw();
+    update();draw();
   });
   draw();
 }

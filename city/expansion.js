@@ -11,7 +11,7 @@ import {isMarketLocation,marketFallback,marketNote} from './neighborhood-market.
 import {districts, districtById, featuredDistricts, layoutObservationPins} from './districts.js?v=island-streets-1';
 import {cityReading,element} from './reading.js?v=estuary-pilot';
 import {createWaferUI} from './wafer-line-ui.js?v=city-shared-batch-1';
-import {waferStationById} from './architecture/wafer-plan.js';
+import {waferStationById,waferStop} from './architecture/wafer-plan.js';
 
 const byId=id=>document.getElementById(id);
 const cityArticles=()=>typeof knowledgeArticleListings==='undefined'?[]:knowledgeArticleListings;
@@ -181,6 +181,32 @@ export function createCityExpansion({go,showDialog,getEngine,observationEntry,in
   const localTitle=element('h2',null,{class:'city-local-title',id:'city-place-title'});
   const localNote=element('p',null,{class:'city-local-note'});
   const localActions=row(), localPlaces=row();
+  const waferShift={
+    preparation(){
+      const engine=getEngine();
+      if(!engine?.wearingGown())return '回更衣室穿無塵衣';
+      if(!engine.waferAirDone())return '先到風淋室';
+      return engine.waferReady()?'':'回到機台叫送晶圓盒';
+    },
+    stroke:id=>getEngine()?.waferStroke(id),
+    sign:ok=>getEngine()?.waferChecked(ok),
+    resume(i){
+      const engine=getEngine();
+      if(!engine)return;
+      closeMenu();
+      if(!engine.wearingGown()||!engine.waferAirDone())
+        return engine.toStation('wafer-hall',engine.wearingGown()?waferStop.air:waferStop.change,undefined,true);
+      return engine.toStation('wafer-hall',i-1);
+    },
+    toMonitor(open){
+      closeMenu();
+      return getEngine()?.toStation('wafer-hall',waferStop.monitor,()=>queueMicrotask(()=>{
+        if(location!=='wafer-hall'||!waferMount)return;
+        const atDesk=byId('building-use');
+        if(atDesk&&!atDesk.hidden&&atDesk.dataset.equipment==='studyYield')open(atDesk);
+      }),true);
+    }
+  };
   let waferMount=null, waferRun=null, powerMount=null, powerReady=false,flatGallery=false,gridBench=-1;
   let observedExhibit=false, exhibitRoute=null, exhibitRouteDetails=null;
   const placeClose=makeButton('關閉',()=>closeMenu(true),{'aria-label':'關閉觀察選單'});
@@ -561,13 +587,13 @@ export function createCityExpansion({go,showDialog,getEngine,observationEntry,in
         appendExperimentSearch?.('knowledge-city','知識島嶼',localPlaces,'guide');
       }
       if(place.id==='wafer-hall'){
-        appendExhibitRoute(place,'門邊取無塵衣，進館後在 1 號機台按「操作」。終測後挑戰良率，或選「回到入口」沿原路出館。');
+        appendExhibitRoute(place,'進門到更衣室換裝，再進風淋室。到 1 號機台叫送晶圓盒，走完八站到監控室抽驗、交班。黃色通道可自由參觀和離開。');
         waferMount=element('div',null,{id:'wafer-lab','data-city-wafer-anchor':''});
         waferMount.hidden=true;
         localActions.append(waferMount,exhibitRouteDetails);
         waferRun??=createWaferUI(token=>getEngine()?.setWaferWorkpiece?.(token),
           (id,opener,station)=>reading.card(id,opener,'晶圓學習館・第 '+station+' 站'),
-          index=>getEngine()?.toStation?.('wafer-hall',index),showDialog,()=>getEngine()?.wearingGown?.());
+          index=>getEngine()?.toStation?.('wafer-hall',index),showDialog,()=>getEngine()?.wearingGown?.(),waferShift);
         waferRun.mount(waferMount);
         appendExperimentSearch?.('city-wafer-line','晶圓產線',exhibitRoute);
         appendExperimentSearch?.('city-wafer-line','晶圓產線',exhibitRouteDetails);
@@ -1164,6 +1190,11 @@ export function createCityExpansion({go,showDialog,getEngine,observationEntry,in
         }
       }
       if(key==='studyBody'&&location==='hospital')return enter('human',opener);
+      if(location==='wafer-hall'&&waferRun){
+        if(key==='studyDress')return waferShift.resume(1);
+        if(key==='studyYield')return waferRun.openChallenge(opener);
+        if(key==='studyHandover')return waferRun.handover(opener);
+      }
       if(key==='studyWafer'&&location==='wafer-hall'&&observedExhibit){
         return toggleMenu('place',opener,true);
       }

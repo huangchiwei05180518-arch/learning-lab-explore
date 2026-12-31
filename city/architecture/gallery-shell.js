@@ -6,11 +6,11 @@ import {attendant} from './people.js';
 import {paving} from '../ground-finish.js';
 
 const pi=Math.PI,half=pi/2;
-const steel=0x415866,ink=0x25394b,ice=0xb5dde2,gold=0xffc457,white=0xf1f2e5,
+const steel=0x415866,ink=0x25394b,gold=0xffc457,white=0xf1f2e5,
   ivory=0xfff1c9,lime=0x70d4b9,slate=0x1a4751,caramel=0xb57542;
 const energy={accent:0xa35432,pale:0xedcd9d,dark:0x713d2d,metal:0xdc9650,letter:'#773822'};
 const silicon={accent:0x196276,pale:0xd3e6e5,dark:0x19394a,metal:0x5aafb0,letter:'#164354'};
-export function galleryShell(s,site,title,benches){
+export function galleryShell(s,site,title,benches,workshopCeiling){
   const {box,soft,pane,group,tube,ring,sign}=s;
   const grid=site.id==='grid',{accent,pale,dark,metal,letter}=grid?energy:silicon;
   const [l,r,n,f]=site.footprint,[a,b]=site.door,c=(l+r)/2,m=(n+f)/2,w=r-l,d=f-n;
@@ -105,25 +105,9 @@ export function galleryShell(s,site,title,benches){
     }
     for(const z of [n+1.45,f-1.552])for(const x of [c-1.15,c+1.15])hangingLight(s,x,3.421,z,.437);
   }else{
-    // Strip lights, filter grilles and a short overhead carrier track.
-    for(const z of [n+1.082,n+2.669,n+4.26]){
-      for(const x of [c-2.21,c,c+2.21]){
-        box(steel,x,3.48,z,1.783,.138,.886);
-        box(white,x,3.396,z,1.745,.06,.544);
-        for(let k=0;k<3;k++)box(ice,x,3.407,z+.315+k*.041,1.666,.041,.018);
-      }
-    }
-    for(const x of [c-1.74,c+1.74]){
-      box(slate,x,3.157,m,.132,.135,d-.351);
-      box(lime,x,3.077,m,.067,.031,d-.414);
-      for(const z of [n+.498,f-.552])box(steel,x,3.319,z,.067,.327,.057);
-    }
-    group(c-1.74,2.809,m-.682,0,()=>{
-      soft(slate,0,.174,0,.452,.246,.517,.056);
-      soft(0xc9964b,0,-.055,0,.432,.344,.466,.055);
-      for(let i=-1;i<3;i++)box(0xe7c075,0,-.097+i*.061,-.238,.378,.021,.034);
-      box(lime,0,.191,-.263,.156,.031,.02);
-    });
+    // Fit the clean ceiling to the actual receiving port, without reserving
+    // a second static carrier over the public aisle.
+    workshopCeiling(s,site);
   }
 }
 

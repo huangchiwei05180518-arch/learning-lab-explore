@@ -367,7 +367,7 @@ for(const site of [civic,marketSite,civic,marketSite]){
 }
 for(const [site,stop,key] of [[airfield,3,'airDesk'],[harbour,8,'deckLight'],[airfield,6,'airTray'],[airfield,7,'airGate'],[airfield,8,'airClaim'],[airfield,15,'tug'],[harbour,4,'rudder'],
     [clinic,2,'checkIn'],[farm,5,'studyInsects'],[clinic,10,'studyBody'],[farm,11,'cartLight'],
-    [gridHall,2,'studyGrid/0'],[waferLab,1,'studyWafer'],[gridHall,4,'gridCall'],[waferLab,9,'waferCall']]){
+    [gridHall,2,'studyGrid/0'],[waferLab,2,'studyWafer'],[gridHall,4,'gridCall'],[waferLab,11,'waferCall']]){
   const here=enter(site);
   if(site===clinic)[here.x,here.z,here.yaw]=site.pose(site.entrances.hospital);
   walk(here);

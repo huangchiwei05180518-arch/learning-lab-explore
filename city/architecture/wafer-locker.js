@@ -1,5 +1,4 @@
-// Shallow changing locker to one side of the glass frontage, on the
-// existing sidewalk. Both garment states use the workshop's one atlas.
+// The gown and its empty hook occupy the same indoor changing bay.
 export function buildLocker(s,rack){
   const {group,soft,box,tube,oval,sign,part}=s;
   const ink=0x13394d,blue=0x386382,ice=0xa4ded9,white=0xf3fbf7,

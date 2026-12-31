@@ -13,7 +13,7 @@ addEventListener('resize',viewport);
 const requested=new URLSearchParams(location.search).get('route');
 let route,plan,doors,active=null;
 try{
-  const routes=await fetch('./frontage.json?v=island-campus-1').then(r=>r.json());
+  const routes=await fetch('./frontage.json?v=fab-shift-1').then(r=>r.json());
   route=Object.hasOwn(routes,requested)&&routes[requested]?.blocks?requested:'fire';
   plan=routes[route];
   doors=routes.doors;
@@ -192,11 +192,31 @@ $('start').onclick=async()=>{
       while(button.hidden||[label,'停下來'].includes(button.innerText))await wait();
       if(button.innerText==='靠近走道再試')throw Error('接駁步道無法通行');
     }
+    // The locker and intake face the aisle. Turn with ordinary arrow
+    // presses. Do not edit the resume record, heading or camera.
+    async function turnTo(goal){
+      const limit=p.now()+35000;
+      canvas.focus({preventScroll:true});
+      for(;;){
+        const a=goal-pose().yaw,delta=Math.atan2(Math.sin(a),Math.cos(a));
+        if(Math.abs(delta)<.015)break;
+        if(p.now()>limit)throw Error('未能轉向設備');
+        const key=delta>0?'ArrowLeft':'ArrowRight',options={key,code:key,bubbles:true,cancelable:true};
+        canvas.dispatchEvent(new w.KeyboardEvent('keydown',options));
+        try{
+          await frame();ensure();
+          const sign=Math.sign(delta);
+          while((goal-pose().yaw)*sign>.49&&Math.abs(a)<Math.PI&&p.now()<limit){await frame();ensure();}
+        }finally{w.dispatchEvent(new w.KeyboardEvent('keyup',options));}
+      }
+      await frame();
+    }
     async function waypoint(target){
       for(const [axis,goal,pair] of [['x',target[0],'ad'],['z',target[1],'ws']]){
         for(let i=0;i<32;i++){
           const dx=goal-pose()[axis];
-          if(Math.abs(dx)<.124)break;
+          const tolerance=axis==='z'&&route==='gallery' ? .251 : .124;
+          if(Math.abs(dx)<tolerance)break;
           if(i===31)throw Error('未能抵達轉角');
           const key=offTrain?(axis==='x'?'ws':'da')[Number(dx>0)]:pair[Number(dx*plan.heading>0)];
           await move(key,goal-.42*Math.sign(dx),Math.abs(dx)<=.57,axis,Math.sign(dx));
@@ -207,10 +227,31 @@ $('start').onclick=async()=>{
         await ride('校園站');
         await ride('市中心站');
       }
+      const side=['admitWafer','studyWafer','waferGown'].includes(target[4]),heading=pose().yaw;
+      if(side)await turnTo(Math.PI/2);
+      if(['waferGown','waferAir'].includes(target[4])){
+        const button=doc.getElementById('building-use'),start=p.now();
+        if(target[4]==='waferGown'){
+          if(button.hidden||button.dataset.equipment!=='waferGown')throw Error('未到衣櫃');
+          if(!button.innerText.includes('已穿好'))button.click();
+        }else if(!button.hidden){
+          if(button.dataset.equipment!=='waferAir')throw Error('未能啟動風淋');
+          button.click();
+          while(doc.getElementById('building-visit').hidden){
+            ensure();if(p.now()-start>25000)throw Error('風淋未完成');
+            await frame();
+          }
+        }
+      }
       if(['admitWafer','studyGrid','studyWafer'].includes(target[4])){
         const button=doc.getElementById('building-use'),start=p.now();
         if(target[4]==='admitWafer'){
-          doc.getElementById('city-place-toggle').click();
+          if(button.dataset.equipment==='waferBox')button.click();
+          while(button.hidden||button.dataset.equipment!=='studyWafer'){
+            ensure();if(p.now()-start>25000)throw Error('晶圓盒未送達');
+            await frame();
+          }
+          button.click();await frame();
           const part=doc.querySelector('.wf-line[data-wafer-stage=load] .wf-line-workpiece');
           if(part?.dataset.phase==='empty')doc.querySelector('.wf-line-main').click();
           if(part?.dataset.phase!=='blank')throw Error('未能進料');
@@ -228,6 +269,7 @@ $('start').onclick=async()=>{
         doc.querySelector('[aria-label="關閉觀察選單"]').click();
         doc.getElementById('viewer').scrollIntoView({block:'center'});
       }
+      if(side)await turnTo(heading);
       if(target[4]==='studyBody'){
         const button=doc.getElementById('building-use'),start=p.now();
         if(button.hidden||button.dataset.equipment!=='studyBody')throw Error('未到人體模型');

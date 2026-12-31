@@ -96,7 +96,26 @@ function step(x,z){
   assert.ok(Math.abs(walkingHeight(x,z))<.001);
 }
 // The walk from the airport and the path to the south courtyard stay open.
-for(let x=-30.95;x<1;x+=.047)for(const z of [51.281,52,52.688])step(x,z);
+// The public path now bends around the factory. Keep both outside
+// anchors and the original width. Check every leg, including the bends
+// and the shortcut to the shopping street, against the same pavement.
+const {transportLinks}=await import('../../city/transport-districts.js');
+const way=id=>transportLinks.find(link=>link.id===id).points;
+const route=way('camp-link');
+assert.deepEqual(route[0],[-18,52]);
+assert.deepEqual(route.at(-2),[1,58.5]);
+assert.ok(route.some(([x,z])=>x===1&&z===52));
+const cut=way('workshop-walk');
+assert.ok(cut[0][1]<=43.173&&route.some(([x,z])=>x===cut.at(-1)[0]&&z===cut.at(-1)[1]));
+for(const path of [[[-30.95,52],...route.slice(0,-1)],cut]){
+  for(let i=1;i<path.length;i++){
+    const [x,z]=path[i-1],[a,b]=path[i];
+    assert.ok((x===a)!==(z===b));
+    const count=Math.ceil(Math.hypot(x-a,z-b)/.047);
+    for(let j=0;j<=count;j++)for(const offset of [-.719,0,.688])
+      step(x+(a-x)*j/count+(x===a?offset:0),z+(b-z)*j/count+(z===b?offset:0));
+  }
+}
 for(let z=52;z<58.6;z+=.047)for(const x of [.447,1,1.43])step(x,z);
 if(empty){
   assert.ok(!e);

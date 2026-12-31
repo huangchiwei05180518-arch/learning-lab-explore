@@ -69,7 +69,19 @@ def check(v):
     press(p,USE)
     at(p)
     assert '已穿好' in capture(v,'worn')['text']
-    assert forward(v,'first')['control']=='studyWafer'
+    assert forward(v,'shower')['control']=='waferAir'
+    press(p,USE)
+    p.locator(USE+'[aria-busy=true]').wait_for()
+    v.shot('air-cycle')
+    p.locator(USE+'[aria-busy=true]').wait_for(state='detached',timeout=15000)
+    at(p)
+    capture(v,'open')
+    assert forward(v,'first')['control']=='waferBox'
+    press(p,USE)
+    p.locator(USE+'[aria-busy=true]').wait_for()
+    v.shot('carriage')
+    p.locator(USE+'[data-equipment=studyWafer]').wait_for(timeout=18000)
+    capture(v,'docked')
     press(p,USE)
     v.data['machines']=[]
     def visible(selector):
@@ -107,8 +119,11 @@ def check(v):
     assert 'W001·B2' in p.locator('.wf-line-id').inner_text()
     assert not loaded() and EARN not in stamps(p)
     v.weight('lesson')
-    original=pose(p)
+    terminal=pose(p)
     press(p,PLAY)
+    p.locator(RUN).wait_for(timeout=36000)
+    original=pose(p)
+    assert dist([terminal['x'],terminal['z']],[original['x'],original['z']])>1.2
     initial=scores(v,'trial','ready')
     v.weight('challenge')
     assert initial['settings']==['1','3','4'] and loaded()==1
@@ -125,8 +140,9 @@ def check(v):
     press(p,'#close-exhibit')
     settle(p)
     assert original==pose(p)
-    v.shot('same')
-    press(p,PLAY)
+    at(p)
+    assert capture(v,'same')['control']=='studyYield'
+    press(p,USE)
     assert scores(v,'restored','ready')['settings']==['3','3','4']
     press(p,RUN)
     result=scores(v,'earned','pass',21)
@@ -143,9 +159,20 @@ def check(v):
     press(p,'#close-exhibit')
     settle(p)
     assert original==pose(p)
-    press(p,CLOSE)
     at(p)
     capture(v,'after')
+    assert forward(v,'desk')['control']=='studyHandover'
+    press(p,USE)
+    expected='18' if v.w in (390,1280) else '21'
+    press(p,'#exhibit [data-fab-answer]:not([data-fab-answer="'+expected+'"]) >> nth=0')
+    p.locator('[data-fab-answer][aria-invalid=true]').wait_for()
+    v.shot('recall-retry')
+    press(p,'#exhibit [data-fab-answer="'+expected+'"]')
+    p.locator('[data-outcome=signed]').wait_for()
+    v.shot('signed')
+    press(p,'#close-exhibit')
+    at(p)
+    capture(v,'handed')
     p.evaluate("sampleLeg='out'")
     press(p,'#return-to-entry')
     at(p)
@@ -182,12 +209,14 @@ def check(v):
         press(p,link)
         p.locator(USE+'[data-equipment=studyWafer]').wait_for(timeout=90000)
         at(p);capture(v,'revisit')
-        assert pose(p)['x']==original['x'] and pose(p)['z']==original['z']
+        assert pose(p)['x']==terminal['x'] and pose(p)['z']==terminal['z']
         press(p,USE)
         p.locator(PLAY).wait_for(timeout=9000)
         press(p,PLAY)
+        p.locator(RUN).wait_for(timeout=36000)
+        assert original==pose(p)
         scores(v,'replay','pass',18)
-        press(p,'#close-exhibit');press(p,CLOSE)
+        press(p,'#close-exhibit')
         press(p,'#plaza');at(p)
         assert not capture(v,'home-again')['near']
         v.weight('revisit')

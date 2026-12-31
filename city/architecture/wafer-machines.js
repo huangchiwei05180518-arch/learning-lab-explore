@@ -11,7 +11,7 @@ function post(s,x,z,y,h,r,color=metal){
 function disk(s,x,z,y,rad,color){
   s.tube(color,[x,y,z],[x,y+.022,z],rad,rad,24);
 }
-function cassette(s){
+function cassette(s,stroke){
   const {box,soft,tube}=s;
   soft(ink,-.14,1.364,-.298,.628,.678,.296,.08);
   for(const a of [-1,1]){
@@ -24,13 +24,15 @@ function cassette(s){
     for(const a of [-1,1])box(gold,-.139+.229*a,y-.012,-.141,.046,.027,.229);
   }
   post(s,.337,-.214,.963,.419,.094,navy);
-  post(s,.337,-.214,1.351,.062,.112,gold);
-  tube(ice,[.337,1.379,-.214],[.359,1.379,.243],.061);
-  post(s,.359,.243,1.317,.123,.071,navy);
-  tube(metal,[.359,1.31,.243],[.137,1.31,.303],.047);
-  for(const a of [-1,1])box(ice,.02,1.278,.287+a*.073,.272,.022,.031);
+  stroke(-.115,0,.077,()=>{
+    post(s,.337,-.214,1.351,.062,.112,gold);
+    tube(ice,[.337,1.379,-.214],[.359,1.379,.243],.061);
+    post(s,.359,.243,1.317,.123,.071,navy);
+    tube(metal,[.359,1.31,.243],[.137,1.31,.303],.047);
+    for(const a of [-1,1])box(ice,.02,1.278,.287+a*.073,.272,.022,.031);
+  });
 }
-function coating(s){
+function coating(s,stroke){
   const {box,tube,soft,ring}=s;
   post(s,-.183,-.237,.952,.511,.233,navy);
   post(s,-.183,-.237,1.041,.386,.247,metal);
@@ -40,11 +42,13 @@ function coating(s){
   box(purple,-.183,1.268,.04,.204,.026,.018);
   post(s,.327,-.201,.962,.834,.068,steelColor);
   soft(ink,.175,1.775,.005,.479,.118,.561,.033);
-  post(s,.004,.236,1.491,.25,.066,metal);
-  tube(gold,[.004,1.503,.236],[.004,1.393,.236],.057,.016);
-  s.oval(purple,.004,1.33,.236,.024,.043,.024);
+  stroke(0,-.151,0,()=>{
+    post(s,.004,.236,1.491,.25,.066,metal);
+    tube(gold,[.004,1.503,.236],[.004,1.393,.236],.057,.016);
+    s.oval(purple,.004,1.33,.236,.024,.043,.024);
+  });
 }
-function exposure(s){
+function exposure(s,stroke){
   const {box,tube,ring}=s;
   for(const x of [-.371,.371]){
     tube(navy,[x,.973,-.269],[x,2.019,-.269],.071);
@@ -61,9 +65,11 @@ function exposure(s){
   tube(steelColor,[0,1.742,.169],[0,1.428,.169],.18,.095,24);
   ring(ice,0,1.69,.169,.181,.019,half);
   disk(s,0,.169,1.408,.111,sky);
-  for(const x of [-.166,0,.166])tube(0xe8c6fa,[x*.176,1.402,.177],[x,1.167,.285],.006);
+  stroke(0,-.143,0,()=>{
+    for(const x of [-.166,0,.166])tube(0xe8c6fa,[x*.176,1.402,.177],[x,1.336,.285],.006);
+  });
 }
-function transfer(s){
+function transfer(s,stroke){
   const {box,soft,tube}=s;
   for(let i=0;i<3;i++){
     const x=(i-1)*.303,y=1.548+.101*(i%2);
@@ -75,9 +81,12 @@ function transfer(s){
     tube(ice,[x,y,-.154],[x,1.932,-.308],.043);
   }
   soft(steelColor,0,1.929,-.331,.928,.095,.158,.041);
-  box(gold,0,1.795,-.384,.738,.02,.046);
+  stroke(.587,0,0,()=>{
+      box(gold,-.293,1.821,-.029,.154,.128,.151);
+      box(signal,-.293,1.735,-.015,.133,.034,.143);
+  });
 }
-function inspection(s){
+function inspection(s,stroke){
   const {box,ring,soft,tube}=s;
   soft(navy,-.34,1.418,-.281,.155,.931,.167,.058);
   box(navy,-.132,1.872,-.147,.563,.169,.428);
@@ -88,8 +97,10 @@ function inspection(s){
     post(s,x,.266,.958,.465,.042);
     tube(steelColor,[x,1.457,.268],[x*.47,1.457,.268],.04);
   }
-  soft(green,0,1.45,.265,.394,.051,.256,.019);
-  for(let i=-2;i<3;i++)post(s,i*.068,.265,1.364,.072,.009,gold);
+  stroke(0,-.135,0,()=>{
+    soft(green,0,1.45,.265,.394,.051,.256,.019);
+    for(let i=-2;i<3;i++)post(s,i*.068,.265,1.364,.072,.009,gold);
+  });
   // The share of passing samples is taken from the original experiment.
   // Only the idle reticle is present before the probe result arrives.
   soft(ink,.293,1.641,-.296,.276,.338,.075,.031);
@@ -97,33 +108,37 @@ function inspection(s){
   box(ice,.293,1.641,-.243,.216,.013,.011);
   box(ice,.293,1.641,-.243,.013,.216,.011);
 }
-function dicing(s){
+function dicing(s,stroke){
   const {box,soft,ring,tube}=s;
   for(const x of [-.365,.365]){
     soft(navy,x,1.424,-.242,.16,.898,.194,.044);
     for(const z of [.183,.349])post(s,x,z,.965,.081,.025);
   }
   soft(ice,0,1.82,-.219,.903,.168,.306,.058);
-  soft(sky,.097,1.622,-.094,.198,.451,.221,.062);
-  tube(ink,[.095,1.491,-.11],[.095,1.491,.194],.091);
-  tube(metal,[.095,1.491,.174],[.095,1.491,.211],.223,.223,24);
-  ring(steelColor,.095,1.491,.22,.195,.009);
-  tube(gold,[.095,1.491,.209],[.095,1.491,.245],.061);
+  stroke(-.183,-.11,0,()=>{
+    soft(sky,.097,1.622,-.094,.198,.451,.221,.062);
+    tube(ink,[.095,1.491,-.11],[.095,1.491,.194],.091);
+    tube(metal,[.095,1.491,.174],[.095,1.491,.211],.223,.223,24);
+    ring(steelColor,.095,1.491,.22,.195,.009);
+    tube(gold,[.095,1.491,.209],[.095,1.491,.245],.061);
+  });
   for(let i=-3;i<=3;i++)box(steelColor,i*.097,.966,.117,.012,.023,.733);
 }
-function packaging(s){
+function packaging(s,stroke){
   const {box,soft}=s;
   box(steelColor,-.36,1.307,-.251,.14,.687,.16);
   soft(navy,-.17,1.711,-.132,.576,.173,.404,.041);
-  post(s,.027,.032,1.371,.307,.081,metal);
-  box(gold,.027,1.35,.067,.207,.073,.223);
+  stroke(0,-.14,.197,()=>{
+    post(s,.027,.032,1.371,.307,.081,metal);
+    box(gold,.027,1.35,.067,.207,.073,.223);
+  });
   for(let i=0;i<5;i++){
     box(green,.31,1.022+i*.047,-.212,.236,.026,.238);
     box(gold,.31,1.038+i*.047,-.212,.199,.012,.21);
   }
   for(const x of [-.352,.352])box(metal,x,1.011,.319,.13,.076,.391);
 }
-function testing(s){
+function testing(s,stroke){
   const {soft,box,art}=s;
   soft(navy,0,1.445,-.294,.882,.718,.162,.051);
   art('test-screen',0,1.464,-.207,.771,.495,0,202,124,(c,w,h)=>{
@@ -135,6 +150,7 @@ function testing(s){
     for(let i=0;i<4;i++){c.lineTo(14+i*45,89);c.lineTo(14+i*45,37);c.lineTo(37+i*45,37);c.lineTo(37+i*45,89);}
     c.lineTo(w-4,89);c.stroke();
   },ink);
+  stroke(.685,0,0,()=>box(gold,-.343,1.466,-.192,.019,.441,.017));
   for(const x of [-.292,.292]){
     box(ink,x,1.019,.273,.112,.112,.481);
     for(let i=0;i<5;i++)box(gold,x,1.082,.108+i*.082,.083,.026,.042);
@@ -156,13 +172,28 @@ export function machine(s,station){
     ring(signal,.264,.626,.515,.056,.011);
     // Recess the numbering in a common fascia outside the work area.
     for(const x of [-.389,.389])box(navy,x,1.695,-.438,.041,1.576,.048);
-    soft(ink,0,2.286,-.389,1.122,.376,.099,.062);
-    box(color,0,2.276,-.329,1.102,.331,.025);
-    sign(i+'   '+name,0,2.286,-.313,1.056,.279,0,deep,'#fffbde');
+    // The carrier drops in front of the backplate. Put the intake
+    // number on the fixed receiver so it stays legible when occupied.
+    if(id==='load'){
+      soft(ink,-.138,1.666,.307,.71,.189,.062,.03);
+      sign(i+'   '+name,-.138,1.666,.342,.654,.157,0,deep,'#fffbde');
+    }else{
+      soft(ink,0,2.286,-.389,1.122,.376,.099,.062);
+      box(color,0,2.276,-.329,1.102,.331,.025);
+      sign(i+'   '+name,0,2.286,-.313,1.056,.279,0,deep,'#fffbde');
+    }
     const band=.2;
     box(metal,.419,2.559,-.379,.051,band,.05);
     for(let k=0;k<2;k++)post(s,.418,-.379,2.557+.087*k,.082,.049,k?green:gold);
-    forms[id](s);
+    // Each operation advances one real part in the machine's own frame.
+    // Keep its transformer with the near block. Idle tools need no timer.
+    const stroke=(a,h,b,draw)=>{
+      const [tx,tz]=bench.world(a,b),[x,z]=bench.position;
+      const home=[0,0,0],work=[tx-x,h,tz-z];
+      s.part({motion:'slide',input:'tool-'+id,duration:1.53,oneWay:true,
+        path:[home,work,work,home]},draw);
+    };
+    forms[id](s,stroke);
   });
   art('landing-'+id,ax,.124,az,.538,.534,bench.heading,96,96,(c,w,h)=>{
     c.fillStyle=deep;c.fillRect(-3,-3,w+6,h+6);

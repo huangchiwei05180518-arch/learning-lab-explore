@@ -20,7 +20,10 @@ def street(v):
     forward(v,'change')
     press(p,USE)
     capture(v,'worn')
-    forward(v,'line1')
+    assert forward(v,'air')['control']=='waferAir'
+    press(p,USE)
+    p.locator(USE+'[aria-busy=true]').wait_for(state='detached')
+    assert forward(v,'line1')['control']=='waferBox'
     press(p,'#return-to-entry')
     at(p)
     capture(v,'back')

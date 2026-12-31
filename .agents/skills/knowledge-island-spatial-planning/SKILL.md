@@ -9,7 +9,7 @@ description: 知識島嶼總平面、共用座標、場館分層、可重用元�
 
 ## 版本與同步
 
-規則版號 **v1.0.0**。以 [learning-lab-explore 的 Git 正本](https://github.com/huangchiwei05180518-arch/learning-lab-explore/blob/main/.agents/skills/knowledge-island-spatial-planning/SKILL.md) 為準。之後先在倉庫更改規則並更新版號。合入 main 後，同步到原 Notion Skill，註明相同版號和來源提交，再回讀核對。若兩邊有差異，先保留各自變更紀錄，按 Git 正本逐條核對。
+規則版號 **v1.1.0**。以 [learning-lab-explore 的 Git 正本](https://github.com/huangchiwei05180518-arch/learning-lab-explore/blob/main/.agents/skills/knowledge-island-spatial-planning/SKILL.md) 為準。之後先在倉庫更改規則並更新版號。合入 main 後，同步到原 Notion Skill，註明相同版號和來源提交，再回讀核對。若兩邊有差異，先保留各自變更紀錄，按 Git 正本逐條核對。
 
 開工前查 [島嶼總平面圖](https://huangchiwei05180518-arch.github.io/learning-lab-explore/island-plan.html) 和[共用配置規則](https://github.com/huangchiwei05180518-arch/learning-lab-explore/blob/main/checks/island/plan/README.md)。圖由既有程式生成，座標請改來源。
 
@@ -32,6 +32,12 @@ description: 知識島嶼總平面、共用座標、場館分層、可重用元�
 - 優先共用門、窗、樓梯、電梯、招牌、候車棚、室內尺度與材質元件；地標有辨識價值的特色保留。共用元件變更先列影響面，不把一般小修擴成整島重建。
 - 分區驗收後保留穩定部分；必要時才修跨區共用規則。單次改動記負責檔案、基線和固定候選，避免多人同檔硬合。非作者不改候選以冒充驗收。
 - 效能預算從同一正式版的實測取基線（首載、進區增量、出區後回程、往返峰值與資源釋放）。按需要載入場景／媒體，離區釋放；不要為固定一個數字犧牲可用性，也不要把數值當硬體性能實測。超過基線且無法解釋時先查原因。
+
+## 實景參照與入口驗收
+
+- 建築與室內施工前先查真實平面圖與室內照片，記下來源與採用的分區、動線、量體或材質。戶外依現地地圖、剖面與照片。依島上情境自行設計，不照抄外觀與名稱。每批附參照連結，區分原案例、島上配置與簡化模擬。
+- 由街上看得見的招牌或步道起走，查每個有標示的空間，包括側邊玻璃牆、共用走廊、樓梯、電梯、後門及支線。手動跨過門檻，核對地名、樓層、下一步和可操作設備，再原路出門回到原處。記錄入口、方向、碰撞點與修前後證據。地圖落點、程式尋路及自動導覽各自列出，不能代替從牌前手動進出。
+- 比對分區、尺度與一班工作。走過相關房間，領取、操作、觀察、修正、交接或完成一趟觀測。每站固定記憶點，操作和講解綁位置，出口用當班觀察回想。保留自由探索與共用學習紀錄。待決講稿、音檔與未驗區要分列。
 
 ## 自動檢查與局部回歸
 

@@ -192,6 +192,16 @@ export function createEquipment(place,button,refresh,local){
     // A new paper ticket starts with an empty slot and an unlit gate.
     clearSwitches(...keys){for(const k of keys)values.delete(k);},
     active(key){return !!values.get(key);},
+    pending:key=>slides.has(key),
+    setSwitch(key,on=true){values.set(key,on);},
+    clearMotion(...keys){for(const key of keys){values.delete(key);slides.delete(key);}},
+    // Repeat a complete mechanical stroke even if this tool was used on
+    // the previous workpiece. The stored slide holds numbers only.
+    pulse(key){
+      slides.delete(key);
+      values.set(key,true);
+      beginSlide(key);refresh();
+    },
     register(mesh){if(mesh.userData.channel||mesh.userData.motion)parts.add(mesh);},
     unregister(mesh){parts.delete(mesh);},
     get moving(){return !!beltDir||!!ride||!!shutter||slides.size>0;},get riding(){return !!ride;},get departure(){return ride?.from;}

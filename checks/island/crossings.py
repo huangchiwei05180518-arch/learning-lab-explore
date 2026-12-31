@@ -186,7 +186,11 @@ def walk_course(page, plan, cycles, legs):
         for axis,goal,pair in zip('xz',target,('ad','ws')):
             for _ in range(32):
                 delta=goal-pose(page)[axis]
-                if abs(delta)<.124:
+                # A tap in the straight gallery now walks .499 m. Do
+                # not oscillate between adjacent footfalls. Each control
+                # still has to be reachable from the actual recorded pose.
+                tolerance=.251 if axis=='z' and plan['place']=='power-hall' and 'wafer' in plan['blocks'] else .124
+                if abs(delta)<tolerance:
                     break
                 if off_train:
                     # Leaving on the west-facing side rotates the local
@@ -209,7 +213,7 @@ def walk_course(page, plan, cycles, legs):
         current=pose(page)
         legs.append(current)
         if len(target)>2:
-            entered(page,target[2])
+            entered(page,target[2],airlock=len(target)>4 and target[4]=='waferAir')
             actual=page.locator('#location').inner_text()
             assert target[3] in actual, (target,actual,current)
         if len(target)>4 and target[4]=='roundTrip':
@@ -228,9 +232,31 @@ def walk_course(page, plan, cycles, legs):
             settle(page)
             assert page.locator(GUIDE).inner_text()==before and pose(page)==current
             assert not page.locator('.city-body-stage canvas').count()
+        if len(target)>4 and target[4]=='waferAir':
+            if page.locator(USE).is_visible():
+                assert page.locator(USE).get_attribute('data-equipment')=='waferAir'
+                act(page,'e')
+                page.locator(GUIDE).wait_for()
+            assert pose(page)==current
+        side=len(target)>4 and target[4] in ('admitWafer','studyWafer','waferGown')
+        if side:
+            from math import pi
+            from line2.foot import look
+            base=current
+            look(page,pi/2)
+            current=pose(page)
+        if side and target[4]=='waferGown':
+            assert page.locator(USE).get_attribute('data-equipment')=='waferGown'
+            if '已穿好' not in page.locator(USE).inner_text():
+                act(page,'e')
+                settle(page)
+            assert '已穿好' in page.locator(USE).inner_text()
         if len(target)>4 and target[4] in ('admitWafer','studyGrid','studyWafer'):
             if target[4]=='admitWafer':
-                page.locator('#city-place-toggle').click()
+                if page.locator(USE).get_attribute('data-equipment')=='waferBox':
+                    act(page,'e')
+                page.locator(USE+'[data-equipment=studyWafer]').wait_for()
+                act(page,'e')
                 page.locator('.wf-line[data-wafer-stage="load"]').wait_for()
                 token=page.locator('.wf-line-workpiece')
                 if token.get_attribute('data-phase')=='empty':
@@ -247,6 +273,9 @@ def walk_course(page, plan, cycles, legs):
             page.locator('#viewer').scroll_into_view_if_needed()
             settle(page)
             assert pose(page)==current
+        if side:
+            look(page,base['yaw'],base['pitch'])
+            assert (pose(page)['x'],pose(page)['z'])==(base['x'],base['z'])
         if plan.get('deck') and target==points[-1]:
             assert current['elevation']>.5, current
 
@@ -268,10 +297,13 @@ def align(page,x):
     raise AssertionError(('missed doorway',pose(page)))
 
 
-def entered(page, expected):
+def entered(page, expected, *, airlock=False):
     page.wait_for_function("""id=>performance.getEntriesByName('island:residency').at(-1)
         .detail.some(r=>r.lod==='near'&&r.id===id)""", arg=expected)
-    page.locator(GUIDE).wait_for(state='visible')
+    if airlock and page.locator(GUIDE).is_hidden():
+        page.locator(USE+'[data-equipment=waferAir]').wait_for()
+    else:
+        page.locator(GUIDE).wait_for(state='visible')
     settle(page)
     visible_controls(page)
 

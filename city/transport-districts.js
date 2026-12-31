@@ -1,7 +1,7 @@
 import {paving,lawn} from './ground-finish.js';
 import {buildCampRoom,buildCourt} from './architecture/camp-hall.js';
 import {campRooms,campEntry,campDistance,covers,courtTrees} from './camp-exhibition.js?v=city-camp-indoors-1';
-import {airfield,bodyRect} from './architecture/sites.js';
+import {airfield,bodyRect,waferLab,gridHall} from './architecture/sites.js';
 import {airportWalls,vehicles} from './airport-landside.js?v=city-airport-landside-1';
 // Original, static demonstration geometry. Coordinates use the city's ground
 // plane (x,z), y up; measurements are stylized display units, not real plans.
@@ -25,10 +25,17 @@ export const transportPlaces = [
 ];
 
 // Each link is an axis-aligned pedestrian segment for simple walk and drawing adapters.
+// Keep the public crossing on the actual terrace. The street-facing
+// shortcut in the gap between the workshops stays open during a lab run.
+const wing=waferLab.extension;
+const crossing=wing?waferLab.world(wing.x,wing.aisle)
+  :waferLab.world(waferLab.footprint[0]-2.25,waferLab.back+1.6);
+const lane=(waferLab.bounds(waferLab.footprint)[1]+gridHall.bounds(gridHall.footprint)[0])/2;
 export const transportLinks = [
   {id:'south-neck', points:[[-18,40.5],[-18,52]], halfWidth:2},
   {id:'aviation-link', points:[[-18,52],[-31,52],[-31,56.8],[-31,68.3]], halfWidth:1.15},
-  {id:'camp-link', points:[[-18,52],[1,52],[1,58.5],[1,73.8]], halfWidth:1.15}
+  {id:'camp-link', points:[[-18,52],[crossing[0],52],crossing,[lane,crossing[1]],[lane,52],[1,52],[1,58.5],[1,73.8]], halfWidth:1.15},
+  {id:'workshop-walk',points:[[lane,43.12],[lane,52]],halfWidth:1.195}
 ];
 export const transportSolids = [
   ...airportWalls.map((wall,i)=>({district:'aviation-terminal',
