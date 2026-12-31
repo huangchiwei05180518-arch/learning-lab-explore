@@ -73,26 +73,44 @@ export function buildSlitParts(mode,hits,weight=null,comparison=false,histogram=
       strip(detector.y+.596,0x93a8fb,mode==='double',33);
     }
   }
-  if(comparison?.rows){
+  const paired=comparison?.rows?.length===2;
+  if(paired){
+    // Fixed screen windows are shared with the counter. Nothing is drawn
+    // between an unobserved slit and its registered detection.
+    const {x,y,z,width:w,height:h}=detector;
+    box(x-.014,y,z,.006,.011,w,0x98aeb1,true);
+    for(const [a,b]of comparison.windows){
+      for(const t of [a,b])box(x-.007,y,z+(.5-t)*w,.004,h,.005,0xd8e3d3,true);
+      for(const dy of [-.49,0,.49])box(x-.007,y+h*dy,z+(.5-(a+b)/2)*w,.004,.013,(b-a)*w,0xd8e3d3,true);
+    }
+    for(const d of [-1,1])box(x-.014,y+d*h*.25,z+w*.488,.006,.184,.019,d>0?0x85f1d8:0xffbd76,true);
+  }else if(comparison?.rows){
     for(const y of [-detector.height/6,detector.height/6]){
       box(detector.x-.014,detector.y+y,detector.z,.006,.009,detector.width,0x68818a,true);
     }
   }
   if(hits.length||comparison?.rows?.some(row=>row.length)){
-    const points=[];
     const radius=comparison?.rows?.length?.008:hits.length===1?.033:hits.length<10?.022:hits.length<100?.013:.009;
     const groups=comparison?.rows??[hits];
-    for(const [row,samples] of groups.entries())for(const [sx,sy] of samples){
-      const cy=detector.y+(groups.length===3?(1.5-row-sy)*detector.height/3:(.5-sy)*detector.height);
-      const cz=detector.z+(.5-sx)*detector.width;
-      for(let k=0;k<4;k++){
-        const a=k*Math.PI*.5,b=a+Math.PI*.5;
-        points.push(detector.x,cy,cz,detector.x,cy+radius*Math.cos(a),cz+radius*Math.sin(a),detector.x,cy+radius*Math.cos(b),cz+radius*Math.sin(b));
+    const clouds=paired?[[],[]]:[[]];
+    for(const [row,samples] of groups.entries()){
+      const points=clouds[paired?row:0];
+      for(const [sx,sy] of samples){
+        const cy=detector.y+(.5-(row+sy)/groups.length)*detector.height;
+        const cz=detector.z+(.5-sx)*detector.width;
+        const cx=detector.x-(paired?.013:0);
+        for(let k=0;k<4;k++){
+          const a=k*Math.PI*.5,b=a+Math.PI*.5;
+          points.push(cx,cy,cz,cx,cy+radius*Math.cos(a),cz+radius*Math.sin(a),cx,cy+radius*Math.cos(b),cz+radius*Math.sin(b));
+        }
       }
     }
-    const g=new T.BufferGeometry();
-    g.setAttribute('position',new T.Float32BufferAttribute(points,3));g.computeVertexNormals();
-    mesh(g,0xffc27a,true);
+    for(const [row,points] of clouds.entries()){
+      if(!points.length)continue;
+      const g=new T.BufferGeometry();
+      g.setAttribute('position',new T.Float32BufferAttribute(points,3));g.computeVertexNormals();
+      mesh(g,paired?(row?0xffbd76:0x85f1d8):0xffc27a,true);
+    }
   }
   return group;
 }

@@ -8,7 +8,7 @@
   <meta name="description" content="從中央廣場走進實驗樓、美術館、博物館、教學醫院和臺灣生態步道，也能從觀月台飛往太陽系。">
   <link rel="stylesheet" href="quantum.css">
   <link rel="stylesheet" href="article-card-return.css">
-  <link rel="stylesheet" href="city/city.min.css?v=island-thumbs-1">
+  <link rel="stylesheet" href="city/city.min.css?v=marker-study-1">
   <link rel="stylesheet" href="city/overlay.css?v=city-wafer-overlay-1">
   <link rel="stylesheet" href="city/wafer-line.css?v=wafer-yield-1">
   <link rel="stylesheet" href="city/wafer-line-expose.css?v=wafer-yield-1">
@@ -193,6 +193,8 @@
       "./city/architecture/art-layout.js":"./city/architecture/art-layout.min.js?v=island-porch-2",
       "./city/architecture/art-interior.js":"./city/architecture/art-interior.js?v=line2-exhibits-1",
       "./city/architecture/art-objects.js":"./city/architecture/art-objects.js?v=island-light-1",
+      "./city/slit-apparatus.js":"./city/slit-apparatus.js?v=marker-study-1",
+      "./city/physics-cues.js":"./city/physics-cues.js?v=marker-study-1",
       "./city/architecture/quantum-layout.js":"./city/architecture/quantum-layout.js?v=line2-exhibits-3",
       "./city/architecture/quantum-interior.js":"./city/architecture/quantum-interior.js?v=line2-exhibits-1",
       "./city/architecture/quantum-objects.js":"./city/architecture/quantum-objects.js?v=power-1",
@@ -269,7 +271,7 @@
   <script src="content-route-data.js?v=wafer-yield-1" defer></script><script src="article-card-return.js" defer></script>
   <script src="experiment-search-return.js?v=island-station-1" defer></script>
   <link rel="stylesheet" href="city/first-route.css">
-  <script type="module" src="city/city.js?v=field-1"></script>
+  <script type="module" src="city/city.js?v=marker-study-1"></script>
   <link rel="stylesheet" href="city/power/embed/city-station.css?v=city-power-compact-1">
   <link rel="stylesheet" href="city/shadow/embed.css?v=island-porch-1">
   <link rel="stylesheet" href="city/island-handoff.css">
@@ -448,6 +450,8 @@
       <div class="scene-tools" id="campus-reading-dock" hidden><button type="button" class="action-button" id="campus-reading-open" aria-haspopup="dialog" aria-controls="exhibit">讀 B02</button></div>
       <section class="city-lab" id="city-lab" aria-labelledby="lab-name" hidden>
         <h2 id="lab-name" class="lab-sr-only">電子雙縫實驗</h2>
+        <section class="bench-guide" id="lab-reading" aria-label="實驗導讀" hidden></section>
+        <section class="marker-bench" id="lab-pair" aria-label="觀測效應" hidden></section>
         <p id="lab-caption"><strong>先猜哪組會有條紋，再逐顆發射</strong>。路徑標記：模擬能分辨電子經過哪一道縫。同量比較：三組呈現相同數目的落點（不足可各組補到 400）。波前是示意，不是電子軌跡。</p>
         <div class="lab-simple-controls">
           <div role="group" aria-label="選擇狹縫" class="lab-group">
@@ -459,12 +463,14 @@
           <button type="button" class="lab-primary-fire" id="lab-fire">開始發射</button>
           <button type="button" id="lab-compare" aria-pressed="false" title="比較三組相同數目的落點">同量比較</button>
           <button type="button" id="lab-fill" hidden>各組補到 400</button>
+          <button type="button" id="lab-marker" hidden>實驗二・觀測效應</button>
           <button type="button" id="lab-exit">離開實驗</button>
           <output id="lab-count" aria-live="off">0 個落點</output>
           <p id="lab-live" role="status" class="lab-sr-only"></p>
           <ol id="lab-comparison-legend" class="lab-comparison-legend" hidden aria-label="螢幕由上至下"><li>上｜單縫</li><li>中｜雙縫</li><li>下｜雙縫＋路徑標記</li></ol>
           <a id="lab-article-return" hidden>回原來的圖解</a>
           <div class="lab-secondary" aria-label="實驗補充">
+            <button type="button" id="lab-brief" aria-controls="lab-reading" aria-expanded="false">導讀</button>
             <a href="quantum-double-slit.html?from=city-double-slit#diagram" data-city-reader title="原地看雙縫圖解" aria-haspopup="dialog">詳細介紹</a>
             <button type="button" id="lab-screenshot">截圖</button>
           </div>

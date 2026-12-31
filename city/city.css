@@ -1666,3 +1666,48 @@ body:has(.scene.scene-expanded){overflow:hidden}
   .city-title .island-tools [data-display] span,.city-title .island-intro [data-itinerary]::before{display:none}
   .city-title .island-intro [data-itinerary]{padding-inline:6px}
 }
+
+/* Keep guide text and the observation apparatus on the existing bench.
+   The detector remains in the main camera, even on a short display. */
+#city-lab [data-beat]::before{
+  content:attr(data-beat);display:inline-block;background:#15564d;color:#fff;
+  font-weight:700;font-size:.84em;letter-spacing:.05em;line-height:1.55;
+  font-variant-numeric:tabular-nums;padding:1px 7px;border-radius:5px;margin-right:7px
+}
+#city-lab #lab-marker{
+  color:#1b4e48;background:#fff4d9;border-color:#b99350;
+  font-weight:750
+}
+#city-lab[data-reading]>:not(#lab-reading,.lab-sr-only){display:none!important}
+#city-lab[data-reading] #lab-reading{display:block}
+#city-lab .lab-secondary button{min-width:40px;justify-content:center}
+#city-lab:not([data-pair]) #lab-feedback{max-width:61em;text-wrap:pretty}
+@media(max-width:520px),(orientation:landscape) and (max-height:505px){
+  #city-lab .lab-secondary{gap:5px}
+  #city-lab:not([data-pair]) .lab-simple-controls{gap:4px 5px}
+  #city-lab .lab-secondary button{min-width:40px}
+  #city-lab #lab-marker{padding-inline:7px}
+  #city-lab .lab-comparison-legend{column-gap:9px;row-gap:1px;line-height:1.42}
+}
+@media(max-width:364px){
+  #city-lab{padding:6px}
+  #city-lab button{padding-inline:6px}
+  #city-lab .lab-group{gap:4px}
+  #city-lab #lab-feedback{font-size:13px}
+  #city-lab #lab-marker{font-size:13px}
+}
+
+/* A 320 × 568 phone needs the full return row as well as the detector.
+   Reserve room for the ruler even when the guide contains a transcript. */
+@media (orientation:portrait) and (max-width:700px){
+  #city-scene:is(:fullscreen,.scene-expanded) #city-lab:is([data-reading],[data-pair]){
+    max-height:min(63dvh,calc(100dvh - 210px));
+    padding-bottom:max(6px,env(safe-area-inset-bottom))
+  }
+}
+#exhibit-body:has(>.fallback-marker)>:is([data-city-article],.fallback-marker){
+  display:flex;align-items:center;min-height:44px;margin:3px 0
+}
+#exhibit-body .fallback-marker{
+  border-radius:7px;padding:6px 12px;background:#15564d;color:white;border:0
+}

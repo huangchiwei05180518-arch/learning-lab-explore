@@ -1107,11 +1107,136 @@ function physicsDisplay(){
   append('p','這部裝置目前無法顯示 3D 操作台。可以先閱讀同一實驗的原理與實際累積圖。');
   addCityArticle(body,'看電子雙縫圖解','quantum-double-slit','diagram');
   addCityArticle(body,'看機率振幅圖解','quantum-probability-amplitude','diagram');
+  flatObservation();
 }
+// The guide, the instrument and a future walk all share this visit.
+// Reading and re-sampling must never mutate an ordinary run.
+const otherBench=$('lab-marker'),pairedDock=$('lab-pair'),readDock=$('lab-reading'),briefBtn=$('lab-brief');
+const loadPair=optional(()=>import('./marker-bench.js?v=1'),'./marker-bench.js');
+const loadCues=optional(()=>import('./bench-guide.js?v=1'),'./bench-guide.js');
+const markerTrial={};
+let readingOff=null,paired=null,pairRequest=0,readRequest=0;
+function resetCue(){
+  readRequest++;
+  readingOff?.();readingOff=null;
+  readDock.hidden=true;readDock.replaceChildren();
+  briefBtn.setAttribute('aria-expanded','false');
+  delete labDock.dataset.reading;
+}
+function showCue(id,heading,note='',trigger=briefBtn){
+  if(!cameraMode||dialog.open)return;
+  if(firing)stopShots();
+  resetCue();
+  const ticket=readRequest;
+  readDock.hidden=false;labDock.dataset.reading='';
+  briefBtn.setAttribute('aria-expanded','true');
+  const close=()=>{resetCue();trigger.focus({preventScroll:true});};
+  async function open(){
+    readDock.textContent='正在準備導讀…';
+    append('button','收起導讀',readDock).onclick=close;
+    try{
+      const mod=await loadCues();
+      if(ticket!==readRequest||!cameraMode)return;
+      readingOff=mod.guide(readDock,{id,heading,note,close});
+    }catch{
+      if(ticket!==readRequest)return;
+      readDock.firstChild.textContent='導讀暫時沒有載入。';
+      append('button','重試',readDock).onclick=open;
+    }
+  }
+  open();
+}
+briefBtn.onclick=()=>paired
+  ?showCue(markerTrial.guess?'labCompare':'labPredict','觀測效應',markerTrial.guess?'':'上排不標記，下排都標記。先預測兩個框裡的點數。')
+  :showCue('labBench','雙縫導讀');
+
+function clearPair(){
+  pairRequest++;
+  otherBench.removeAttribute('aria-busy');
+  otherBench.textContent='實驗二・觀測效應';
+  paired=null;
+  pairedDock.hidden=true;pairedDock.replaceChildren();delete labDock.dataset.pair;
+}
+function leavePair(){
+  const from=paired?.from;
+  if(!from||!cameraMode)return;
+  resetCue();clearPair();
+  cameraMode=from;engine.labCamera(from);updateLab();
+  otherBench.focus({preventScroll:true});
+}
+async function openPair(){
+  if(!engine||!cameraMode||dialog.open||paired||otherBench.getAttribute('aria-busy'))return;
+  if(firing)stopShots();
+  const ticket=++pairRequest;
+  otherBench.setAttribute('aria-busy','true');
+  otherBench.textContent='準備觀測台…';
+  try{
+    const mod=await loadPair();
+    if(ticket!==pairRequest||!engine||!cameraMode||dialog.open||!readDock.hidden)return;
+    paired={from:cameraMode,reading:mod.reading};
+    cameraMode='detector';engine.labCamera(cameraMode);
+    labDock.dataset.pair='';
+    pairedDock.hidden=false;
+    mod.mount(pairedDock,labSession,markerTrial,view=>{
+      paired.view=view;
+      engine.showExperiment('double',[],null,view,null);
+    },leavePair);
+  }catch{
+    if(ticket!==pairRequest)return;
+    if(paired)leavePair();
+    otherBench.textContent='重試觀測台';
+    setText(labLive,'觀測台沒有載入，可以重試。');
+    return;
+  }finally{
+    if(ticket===pairRequest){
+      otherBench.removeAttribute('aria-busy');
+      if(otherBench.textContent==='準備觀測台…')otherBench.textContent='實驗二・觀測效應';
+    }
+  }
+}
+otherBench.onclick=openPair;
+labDock.addEventListener('keydown',e=>{
+  if(e.key!=='Escape'||dialog.open)return;
+  if(!readDock.hidden){resetCue();briefBtn.focus({preventScroll:true});}
+  else if(paired)leavePair();
+  else return;
+  e.preventDefault();e.stopPropagation();
+});
+
+function flatObservation(){
+  const make=window.quantumDoubleSlitLab?.createSession;
+  if(!make)return;
+  const button=append('button','觀測效應・平面備援');
+  button.className='fallback-marker';
+  button.type='button';
+  const area=append('section');area.className='marker-bench';area.hidden=true;
+  area.setAttribute('aria-label','觀測效應・平面備援');
+  const leave=()=>{
+    area.hidden=true;area.replaceChildren();button.hidden=false;button.focus();
+  };
+  button.onclick=async()=>{
+    button.disabled=true;
+    try{
+      const mod=await loadPair();
+      if(!dialog.open||!area.isConnected)return;
+      labSession??=make(photonKey);
+      button.hidden=true;area.hidden=false;
+      mod.mount(area,labSession,markerTrial,null,leave,true);
+      area.scrollIntoView({block:'nearest'});
+    }catch{
+      leave();button.textContent='重試觀測效應・平面備援';
+    }finally{button.disabled=false;}
+  };
+}
+
 const caption=$('lab-caption');
 const fullCaption=[...caption.childNodes];
 const slitOptions=labDock.querySelector('.lab-group');
 function updateLab() {
+  if(paired){
+    if(paired.view)engine?.showExperiment('double',[],null,paired.view,null);
+    return;
+  }
   const {mode,limit,experiments}=labSession,{hits}=experiments[mode];
   for(const b of labModes)b.setAttribute('aria-pressed',String(b.dataset.slitMode===mode));
   const comparison=cameraMode==='detector'?labSession.compareThree():null;
@@ -1123,18 +1248,28 @@ function updateLab() {
   labLegend.hidden=!comparison;
   // Keep the physical controls available. Only one step gets emphasis.
   const simple=display.simple;
+  const ready=Object.values(experiments).every(e=>e.hits.length>=400);
+  otherBench.hidden=!ready||firing;
+  if(!otherBench.hasAttribute('aria-busy'))otherBench.textContent='實驗二・觀測效應';
+  const beat=comparison?(ready?5:4):firing?2:hits.length?3:1;
+  for(const item of [caption,labFeedback]){
+    if(simple&&(!ready||comparison)&&(comparison?item===labFeedback:item===caption))
+      item.dataset.beat=beat+'/5';
+    else delete item.dataset.beat;
+  }
   slitOptions.hidden=caption.hidden=simple&&!!comparison;
   if(simple){
-    const cue=firing?'看亮點怎麼累積，按停止後可以比較。':
-      hits.length?'用相同點數，比較三組落點。':
-      mode==='double'?'一顆顆發射電子，最後會有條紋嗎？':
+    const cue=firing?'看亮點累積，先停下來。':
+      ready?'自由操作，換狹縫板或試觀測效應。':
+      hits.length?'用同樣點數，比較三組落點。':
+      mode==='double'?'先猜，雙縫會出現條紋嗎？':
       mode==='single'?'只開一道縫，亮點會聚在哪裡？':'留下電子經過哪道縫的標記，條紋還在嗎？';
     setText(caption,cue);
   }else if(caption.firstChild!==fullCaption[0])caption.replaceChildren(...fullCaption);
   const primary=comparison?(labFill.hidden?$('lab-exit'):labFill):!firing&&hits.length?labCompare:labFire;
   for(const b of [labFire,labCompare,labFill,$('lab-exit')])b.toggleAttribute('data-primary',simple&&b===primary);
   labCompare.setAttribute('aria-pressed',String(Boolean(comparison)));
-  setText(labCompare,comparison?'回器材桌':'同量比較');
+  setText(labCompare,comparison?(ready&&simple?'自由操作':'回器材桌'):'同量比較');
   labFire.disabled=hits.length>=limit&&!firing;
   setText(labFire,firing?'停止發射':hits.length>=limit?'已達上限':'開始發射');
   setText(labCount,comparison?'每組 '+fmt(comparison.count)+' 個落點':fmt(hits.length)+' 個落點');
@@ -1143,6 +1278,7 @@ function updateLab() {
   engine?.showExperiment(mode,comparison?[]:hits,null,comparison??false,null);
 }
 function countMessage(){
+  if(paired)return markerTrial.current?paired.reading(markerTrial.current):'上排不標記，先預測下排。';
   const {mode,experiments}=labSession;
   if(cameraMode==='detector')return '由上至下為單縫、雙縫、雙縫加路徑標記。'+labCount.textContent+'。'+labFeedback.textContent;
   return experiments[mode].label+'，'+labCount.textContent+'。';
@@ -1170,6 +1306,7 @@ function enterLab() {
 }
 function exitLab(focus=true){
   const compared=cameraMode==='detector';
+  resetCue();clearPair();
   stopShots(false);cameraMode=null;
   if(compared&&labSession&&engine)updateLab();
   engine?.labCamera(null);labDock.hidden=true;showState(state);
@@ -1247,9 +1384,9 @@ $('lab-screenshot').onclick=()=>{
     const figure=append('figure',null,body);
     figure.className='lab-capture';
     const img=append('img',null,figure);
-    img.alt='電子源、狹縫與偵測屏的 3D 模擬畫面';
+    img.alt=paired?'偵測屏上下兩排與兩個計數框':'電子源、狹縫與偵測屏的 3D 模擬畫面';
     img.src=src;
-    append('figcaption',captured+'橙點是模擬落點。',figure);
+    append('figcaption',captured+(paired?'兩排都是模擬落點。':'橙點是模擬落點。'),figure);
   }else append('p','沒有擷取到 3D 畫面。關閉後可再試一次。');
 };
 function openBodyComposition(trigger){
@@ -1447,7 +1584,7 @@ function releaseExhibit(){
   clearRibbonTrace?.();clearRibbonTrace=null;
   const wasShadow=dialog.classList.contains('city-shadow-dialog');
   clearShadowPuppet?.();clearShadowPuppet=null;
-  if(activeExhibit==='screenshot'||activeExhibit==='reader'||activeExhibit==='resource')body.replaceChildren();
+  if(activeExhibit==='screenshot'||activeExhibit==='reader'||activeExhibit==='physics'||activeExhibit==='resource')body.replaceChildren();
   dialog.classList.remove('lab-reader-dialog','lab-capture-dialog','city-resource-dialog');
   dialog.classList.remove('city-shadow-dialog');
   activeExhibit='';nativeReturnFocus=null;
