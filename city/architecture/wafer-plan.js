@@ -7,7 +7,8 @@ import {fixture} from './fixtures.js';
 // and frames the visitor. The clear span of the door stays unchanged.
 export const gownRack=fixture('waferGown',[site.door[1]+.791,0,site.front-.124,Math.PI],
   [-.605,.605,-.045,.241],{
-    views:[[0,1.91,0,-.122]],actions:{take:[-.86,.86,.257,2.23]}
+    // Leave both the header and lower return plate inside the wide camera.
+    views:[[0,2.158,0,-.153]],actions:{take:[-.86,.86,.257,2.23]}
   });
 // The drawing axes also locate the travelling part.
 export const waferStations=Object.freeze(waferSteps.map((step,i)=>{

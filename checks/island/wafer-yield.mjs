@@ -20,6 +20,9 @@ assert.equal(before.phase,'qualified');
 assert.equal(before.dies.length,9);
 assert.equal(waferStationById.get('test').i,8);
 const [x,z]=gownRack.position;
+const [meet]=gownRack.views;
+assert(gownRack.reach('take',meet[0],meet[1]));
+assert.notEqual(waferWalkDecision(...site.world(meet[0],meet[1])),false);
 assert.equal(waferWalkDecision(...site.world(x,z)),false);
 assert.notEqual(waferWalkDecision(...site.world((site.door[0]+site.door[1])/2,z)),false);
 
