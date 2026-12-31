@@ -1,7 +1,7 @@
 import {diagrams} from '../diagram-entry.js?v=1';
 import {firstGoals,ground,orbit} from './passport-targets.js';
 import {actions,stops} from './first-route.js?v=island-streets-1';
-import {challenges,twinkleSeal,waferSeal,fieldDesks} from './challenge-labels.js?v=1';
+import {challenges,twinkleSeal,waferSeal,recallSeal,fieldDesks} from './challenge-labels.js?v=1';
 import {waferStationById} from './architecture/wafer-plan.js';
 import {learned,newestMarks} from './learning-record.js';
 import {recommend} from './review-clock.js';
@@ -133,6 +133,9 @@ function revisit(goal,options){
   const {state:s,expansion}=options;
   expansion.closeMenu();
   options.fitWalk?.();
+  if(goal===recallSeal&&s.inRoom===goal.place){
+    followGoal(goal.id,options);return;
+  }
   const equipment=challengeDesk(goal)?.[1];
   const selector=gear[goal.id]||(equipment&&'#building-use[data-equipment="'+equipment+'"]');
   const control=selector&&document.querySelector(selector);
@@ -154,6 +157,13 @@ function revisit(goal,options){
 export function followGoal(id,options){
   const task=challenges.find(g=>g.id===id);
   if(task){
+    if(task===recallSeal){
+      options.afterLanding(s=>{
+        if(s.inRoom===task.place&&!s.roomUnavailable&&!s.guiding)options.startRecall?.();
+        else if(s.hall===task.place&&s.roomUnavailable)document.getElementById('near-action')?.focus();
+      });
+      return;
+    }
     if(fieldDesks.some(d=>d.seals.includes(task))){
       options.afterLanding(s=>{
         if(s.district!==task.place||s.guiding||s.arriving)return;
@@ -373,7 +383,7 @@ export function openPassport(options,fromTicket=false){
       if(!goal)continue;
       const row=document.createElement('div');
       row.className='pp-receipt';
-      const ink=goal===waferSeal?symbols.panel:goal.id===twinkleSeal.id?symbols.star:goal.place==='spaceport'?symbols.rocket:goal.place==='fire-station'?symbols.flame:
+      const ink=goal===recallSeal?symbols.slits:goal===waferSeal?symbols.panel:goal.id===twinkleSeal.id?symbols.star:goal.place==='spaceport'?symbols.rocket:goal.place==='fire-station'?symbols.flame:
         goal.place==='police-station'||goal.place==='camp-visitor'?symbols.badge:goal.place==='aviation-terminal'?symbols.plane:
         goal.id==='port-hf3'?symbols.window:
         goal.id==='pilot-drone'?symbols.camera:symbols.shoe;

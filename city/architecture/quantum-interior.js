@@ -215,6 +215,23 @@ function entrance(s){
   b(dark,0,2.832,.446,3.625,.694,1.398);
   b(oak,0,2.861,-.292,3.361,.586,.142);
   s.sign('出口  ·  中央廣場',0,2.842,-.374,3.162,.496,Math.PI,'#075352');
+  // Reprise the five mounts along the inside header. These are inlaid
+  // shapes, not text on the back of the street sign. Clear of both leaves.
+  for(const t of sides){
+    b(teal,t*1.791,1.763,-.329,.243,3.326,.08);
+    b(gold,t*1.752,1.763,-.374,.054,3.222,.021);
+    b(brass,t*1.585,3.223,-.365,.514,.088,.076,0,0,-t*.522);
+  }
+  b(brass,0,3.348,-.272,2.997,.445,.114);
+  b(dark,0,3.348,-.349,2.921,.36,.06);
+  const stripe=(c,x,h=.181,w=.043,y=3.347)=>b(c,x,y,-.393,w,h,.023);
+  for(const t of sides){
+    stripe(gold,.854+.051*t);
+    s.ring(ice,-.027+.088*t,3.347,-.39,.067,.019);
+  }
+  s.ring(ice,.429,3.347,-.39,.112,.025);
+  for(let j=0;j<4;j++)stripe(0xe3aaf8,-.36-.058*j,[.104,.216,.138,.077][j]);
+  stripe(0xffb189,-.884,.198,.241);stripe(ink,-.884,.023,.18,3.395);
   b(glow,0,2.464,.139,3.145,.051,.182);
 }
 // Enclosed service courts beyond the glazing. Real tanks, conduits and

@@ -9,7 +9,7 @@ import {atCampus,schoolEquipment,libraryEquipment,board} from './architecture/le
 import {createEquipment} from './architecture/equipment.js';
 import {createIslandLine,railLanding} from './station-line.js';
 import {devices as portEquipment,walks as portWalks} from './architecture/port-plan.js';
-import {labKeys,labZone,labDevice,labLens,tallies,labEyeHeight,nearLabSteps,labTread} from './architecture/quantum-layout.js';
+import {labKeys,labZone,labDevice,labLens,comparisonMonitor,tallies,labEyeHeight,nearLabSteps,labTread} from './architecture/quantum-layout.js';
 import {artZone,artWork,artLens} from './architecture/art-layout.js';
 import {model as shadowModel,measure as readShadow} from './shadow/model.mjs';
 import {galleryAt,galleryDevice,galleryLens} from './architecture/museum-layout.js';
@@ -800,7 +800,7 @@ export async function startWalk(canvas, onChange, onLost, {stage,cards=new Map()
     readingBoard=false;
     if(inspection)inspection.aim(camera);
     else if(labView){
-      const view=slitView(labView,camera.aspect);
+      const view=slitView(labView,camera.aspect,lastExperiment[3]?.monitor);
       camera.fov=view.fov;camera.position.fromArray(view.eye);camera.lookAt(...view.at);
     }else if(shuttle.aboard()){
       const {x,y,z,yaw}=shuttle.pose;
@@ -1447,7 +1447,7 @@ export async function startWalk(canvas, onChange, onLost, {stage,cards=new Map()
   // One short tap keeps its own credit. A delayed frame may spend at
   // most half a metre on foot, including a manual retreat through a door.
   const footFrame=.128;
-  let tapKey='',stepLeft=0;
+  let tapKey='',stepLeft=0,leavingLab=false;
   function moveStep(dt){
     if(inTransit())return;
     landing='';
@@ -1542,6 +1542,19 @@ export async function startWalk(canvas, onChange, onLost, {stage,cards=new Map()
       while(dt>.0001&&visit.moving){const step=Math.min(dt,.024);visit.update(step);dt-=step;}
       notify();dirty=true;
     }
+    if(leavingLab){
+      // Walk through the same threshold as a manual move, preserving yaw
+      // and the door animation. A turn or any walking input cancels it.
+      const d=Math.min(elapsed,.095)*3.6,{x,z}=place;
+      if(keys.size||drag||inTransit())leavingLab=false;
+      else{
+        landing='';
+        translate(-Math.sin(place.yaw)*d,-Math.cos(place.yaw)*d);
+        const outside=!place.room&&leavingLab.local(place.x,place.z)[1]>=1.45;
+        if(Math.hypot(place.x-x,place.z-z)<.00001||outside)leavingLab=false;
+        notify();dirty=true;
+      }
+    }
     if(keys.size && place.mode==='walk'&&!inTransit()){
       move(place.flying?elapsed:Math.min(elapsed,sprinting?footFrame/1.6:footFrame));dirty=true;
     }
@@ -1583,7 +1596,7 @@ export async function startWalk(canvas, onChange, onLost, {stage,cards=new Map()
       // at a new size. Present once more at that size before going idle.
       if(context&&resized)refresh();
     }
-    if(!frame&&((glide&&!glide.waiting)||streetMap?.moving()||equipment.moving||visit.moving||keys.size||thumbs?.height||visualLift!==place.lift||metro.moving()||
+    if(!frame&&(leavingLab||(glide&&!glide.waiting)||streetMap?.moving()||equipment.moving||visit.moving||keys.size||thumbs?.height||visualLift!==place.lift||metro.moving()||
         islandLine.moving()||shuttle.riding()||sportsFlight||shotStart!==null))frame=requestAnimationFrame(tick);
   }
   window.addEventListener('island-display',refresh);
@@ -1749,9 +1762,13 @@ export async function startWalk(canvas, onChange, onLost, {stage,cards=new Map()
   }
   wideTouch.addEventListener('change',syncThumbs);
   syncThumbs();
-  function stop(){thumbs?.reset();visit.cancel();tapKey='';keys.clear();drag=null;lastTime=0;lastSpace=-Infinity;lastForward=-Infinity;sprinting=false;}
+  function stop(){leavingLab=false;thumbs?.reset();visit.cancel();tapKey='';keys.clear();drag=null;lastTime=0;lastSpace=-Infinity;lastForward=-Infinity;sprinting=false;}
   window.addEventListener('blur',()=>{stop();equipment.quiet();notify();refresh();});canvas.addEventListener('blur',event=>{
-    if(event.relatedTarget!==guide){const travelling=visit.travelling;stop();if(travelling)notify();}
+    // Activating the stop button must not first cancel the walk on blur,
+    // otherwise its click immediately starts a fresh trip.
+    if(event.relatedTarget!==guide&&event.relatedTarget?.id!=='recall-go'){
+      const travelling=visit.travelling;stop();if(travelling)notify();
+    }
   });
   document.addEventListener('visibilitychange',()=>{stop();equipment.quiet();if(!document.hidden){notify();refresh();}});
   canvas.addEventListener('pointerdown',e=>{
@@ -1815,7 +1832,7 @@ export async function startWalk(canvas, onChange, onLost, {stage,cards=new Map()
   // Keep the small numeric run, never meshes from an unmounted lab.
   let lastExperiment=['double',[]],shadowDistance=3,labNote=null;
   function recordSlits(copy=true){
-    if(copy)labNote=tallies(getLab());
+    if(copy){labNote=tallies(getLab());refresh();}
     return labNote?.slice()??null;
   }
   function releaseLab(){
@@ -1830,6 +1847,10 @@ export async function startWalk(canvas, onChange, onLost, {stage,cards=new Map()
     measure('experiment','physics');
   }
   function showExperiment(...settings){
+    if(settings[3]?.rows){
+      const monitor=comparisonMonitor(place);
+      if(monitor)settings[3]={...settings[3],monitor};
+    }
     lastExperiment=settings;
     if(place.room!=='physics'||blocks.status(place))return;
     buildExperiment();refresh();
@@ -1945,6 +1966,7 @@ export async function startWalk(canvas, onChange, onLost, {stage,cards=new Map()
     setShadowDistance(value){shadowDistance=value;refresh();},
     setWaferWorkpiece(token){if(blocks.setDisplay('wafer',token))refresh();},
     wearingGown(){return equipment.active('waferGown');},
+    bindAction,
     toStation(id,index,arrive,waypoint=false){
       if(disposed||paused||labView||place.flying||!visit.toStation(id,index,arrive,waypoint))return false;
       thumbs?.reset();keys.clear();tapKey='';lastTime=0;notify();refresh();return true;
@@ -2016,6 +2038,18 @@ export async function startWalk(canvas, onChange, onLost, {stage,cards=new Map()
     },
     resumeStreet(){fixedExperiment=false;},
     recordSlits,
+    compareColumns(){
+      if(place.room!=='physics'||labDevice(place)?.[0]!=='labGraph')return null;
+      if(!equipment.active('labGraph'))equipment.use();
+      if(!equipment.active('labGraph'))return null;
+      refresh();return Math.min(...tallies(getLab()));
+    },
+    walkThroughLabDoor({x,z,yaw}){
+      if(paused||disposed||place.room!=='physics'||place.elevation||
+         Math.hypot(x-place.x,z-place.z)>.38||Math.cos(place.yaw-yaw)<.82)return;
+      stop();canvas.focus({preventScroll:true});
+      leavingLab=doors.find(d=>d.id===place.room).site;refresh();
+    },
     labCamera(value){labView=value;stop();notify();refresh();},
     pause(value,repaint=false){
       if(value&&!paused&&place.room&&blocks.status(place)==='loading')draw();

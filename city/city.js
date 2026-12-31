@@ -140,13 +140,14 @@ setupFullscreen($('city-scene'),$('scene-fullscreen'),dialog,document,()=>{
 },fitWalk);
 function fitWalk(){
   const scene=viewer.parentElement;
-  if(cameraMode||dialog.open||document.fullscreenElement||scene.classList.contains('scene-expanded'))return;
+  if((cameraMode&&!recall)||dialog.open||document.fullscreenElement||scene.classList.contains('scene-expanded'))return;
   if(expansion.active){
     if(scene.classList.contains('orrery-active'))scene.scrollIntoView({block:'start',behavior:'instant'});
     return;
   }
   const bounds=viewer.getBoundingClientRect();
-  if(bounds.top<0||bounds.top>innerHeight*.6||bounds.bottom+campusWay.offsetHeight>innerHeight){
+  const bottom=recall?scene.getBoundingClientRect().bottom:bounds.bottom+campusWay.offsetHeight;
+  if(bounds.top<0||bounds.top>innerHeight*.6||bottom>innerHeight){
     viewer.scrollIntoView({block:'start',behavior:'instant'});
   }
 }
@@ -166,7 +167,7 @@ function optional(load,file){
 const plannerModule=optional(()=>import('./itinerary.js?v=island-overlook-1'),'./itinerary.js');
 const passportModule=optional(()=>import('./passport.js'),'./passport.js');
 function passportOptions(){
-  return {engine,expansion,visitPlace,fitWalk,state,approachCourt,approachSkate,approachCycle,approachAircraft,afterLanding(fn){
+  return {engine,expansion,visitPlace,fitWalk,state,startRecall,approachCourt,approachSkate,approachCycle,approachAircraft,afterLanding(fn){
     if(state.arriving)whenReady=fn;
     else fn(state);
   }};
@@ -700,6 +701,10 @@ function showState(next){
     (state.mode==='overview'&&next.mode==='walk'&&interacted);
   state=next;
   const inLab=next.inRoom==='physics';
+  if(recall&&(!inLab||!engine||next.roomUnavailable))endRecall();
+  recallLaunch.hidden=!inLab||focused||!engine||!!cameraMode||expansion.active||
+    next.arriving||next.roomUnavailable||!!next.guiding&&!recall;
+  if(recall)recall.sync(next);
   const intro=display.simple&&inLab&&next.near&&!next.guiding&&!next.arriving&&!next.roomUnavailable&&!cameraMode;
   viewer.classList.toggle('slit-intro',!!intro);
   const touring=next.inRoom==='museum'||next.inRoom==='art-gallery'||inLab;
@@ -983,6 +988,7 @@ canvas.addEventListener('pointerup',event=>{
 });
 viewer.addEventListener('click',event=>{
   if(state.inspection||event.target===canvas&&expansion.closeMenu?.())return;
+  if(recall&&event.target===canvas)return;
   if(engine && state.mode==='overview' && (event.target===canvas||event.target===poster)){
     const hall=engine.pickHall(event.clientX,event.clientY);
     if(hall)visitPlace(hall);
@@ -1109,15 +1115,53 @@ function physicsDisplay(){
   addCityArticle(body,'看機率振幅圖解','quantum-probability-amplitude','diagram');
   flatObservation();
 }
-// The guide, the instrument and a future walk all share this visit.
+// Same local lesson for the walk, the apparatus and the reader.
+const recallLaunch=$('recall-launch');
+const loadRecall=optional(()=>import('./physics-trail.js?v=1'),'./physics-trail.js');
+let recall=null,recallProgress=null;
+function endRecall(){
+  const task=recall;
+  recall=null;
+  if(task)recallProgress=task.destroy();
+  recallLaunch.textContent=recallProgress?'繼續路線':'記憶路線';
+}
+async function startRecall(){
+  if(!engine||!labSession||recall||dialog.open||state.guiding||state.inRoom!=='physics'||recallLaunch.disabled)return;
+  recallLaunch.disabled=true;recallLaunch.textContent='準備中';
+  try{
+    const {createRecall}=await loadRecall();
+    if(!engine||state.inRoom!=='physics'||state.guiding||state.roomUnavailable||dialog.open||cameraMode){
+      endRecall();return;
+    }
+    recall=createRecall({engine,canvas,launch:recallLaunch,session:labSession,previous:recallProgress,
+      guessPlate:selectMode,read:readCue,fit:fitWalk,stop:endRecall,
+      openBench(id){
+        labDock.dataset.station=id;
+        const filled=Object.values(labSession.experiments).every(e=>e.hits.length>=400);
+        enterLab(id==='labCompare'||filled?'detector':'apparatus');
+        if(id==='labCompare')openPair();
+        requestAnimationFrame(fitWalk);
+      }});
+    recall.start();
+  }catch(error){
+    endRecall();recallLaunch.textContent='重試路線';
+    console.warn('記憶路線未載入，仍可自由參觀。',error);
+  }finally{recallLaunch.disabled=false;}
+}
+recallLaunch.onclick=()=>{
+  if(!recall){startRecall();return;}
+  endRecall();showState(state);
+  canvas.focus({preventScroll:true});
+};
+
+// The guide, instrument and walk all share this visit.
 // Reading and re-sampling must never mutate an ordinary run.
 const otherBench=$('lab-marker'),pairedDock=$('lab-pair'),readDock=$('lab-reading'),briefBtn=$('lab-brief');
-const loadPair=optional(()=>import('./marker-bench.js?v=1'),'./marker-bench.js');
+const loadPair=optional(()=>import('./marker-bench.js?v=2'),'./marker-bench.js');
 const loadCues=optional(()=>import('./bench-guide.js?v=1'),'./bench-guide.js');
 const markerTrial={};
-let readingOff=null,paired=null,pairRequest=0,readRequest=0;
+let readingOff=null,paired=null,pairRequest=0;
 function resetCue(){
-  readRequest++;
   readingOff?.();readingOff=null;
   readDock.hidden=true;readDock.replaceChildren();
   briefBtn.setAttribute('aria-expanded','false');
@@ -1127,27 +1171,33 @@ function showCue(id,heading,note='',trigger=briefBtn){
   if(!cameraMode||dialog.open)return;
   if(firing)stopShots();
   resetCue();
-  const ticket=readRequest;
   readDock.hidden=false;labDock.dataset.reading='';
   briefBtn.setAttribute('aria-expanded','true');
   const close=()=>{resetCue();trigger.focus({preventScroll:true});};
+  readingOff=readCue(readDock,{id,heading,note,close});
+}
+function readCue(root,options){
+  let active=true,release;
   async function open(){
-    readDock.textContent='正在準備導讀…';
-    append('button','收起導讀',readDock).onclick=close;
+    root.textContent='正在準備導讀…';
+    append('button','收起導讀',root).onclick=options.close;
     try{
       const mod=await loadCues();
-      if(ticket!==readRequest||!cameraMode)return;
-      readingOff=mod.guide(readDock,{id,heading,note,close});
+      if(active){
+        release=mod.guide(root,options);
+        if(recall)requestAnimationFrame(()=>{if(active)fitWalk();});
+      }
     }catch{
-      if(ticket!==readRequest)return;
-      readDock.firstChild.textContent='導讀暫時沒有載入。';
-      append('button','重試',readDock).onclick=open;
+      if(!active)return;
+      root.firstChild.textContent='導讀暫時沒有載入。';
+      append('button','重試',root).onclick=open;
     }
   }
   open();
+  return ()=>{active=false;release?.();};
 }
 briefBtn.onclick=()=>paired
-  ?showCue(markerTrial.guess?'labCompare':'labPredict','觀測效應',markerTrial.guess?'':'上排不標記，下排都標記。先預測兩個框裡的點數。')
+  ?showCue(paired.trial.guess?'labCompare':'labPredict','觀測效應',paired.trial.guess?'':'上排不標記，下排都標記。先預測兩個框裡的點數。')
   :showCue('labBench','雙縫導讀');
 
 function clearPair(){
@@ -1158,6 +1208,7 @@ function clearPair(){
   pairedDock.hidden=true;pairedDock.replaceChildren();delete labDock.dataset.pair;
 }
 function leavePair(){
+  if(recall?.instrument==='labCompare'){exitLab();return;}
   const from=paired?.from;
   if(!from||!cameraMode)return;
   resetCue();clearPair();
@@ -1173,14 +1224,14 @@ async function openPair(){
   try{
     const mod=await loadPair();
     if(ticket!==pairRequest||!engine||!cameraMode||dialog.open||!readDock.hidden)return;
-    paired={from:cameraMode,reading:mod.reading};
+    paired={from:cameraMode,reading:mod.reading,trial:recall?.trial??markerTrial};
     cameraMode='detector';engine.labCamera(cameraMode);
     labDock.dataset.pair='';
     pairedDock.hidden=false;
-    mod.mount(pairedDock,labSession,markerTrial,view=>{
+    mod.mount(pairedDock,labSession,paired.trial,view=>{
       paired.view=view;
       engine.showExperiment('double',[],null,view,null);
-    },leavePair);
+    },leavePair,false,trial=>recall?.measured(trial));
   }catch{
     if(ticket!==pairRequest)return;
     if(paired)leavePair();
@@ -1245,10 +1296,14 @@ function updateLab() {
   if(comparison?.count>=400)complete(actions.physics);
   const fmt=n=>n.toLocaleString('zh-TW');
   labFire.hidden=Boolean(comparison);labFill.hidden=!comparison||comparison.count>=400;
+  // The optional pilot first asks for actual events. Free play still
+  // supports opening the detector and filling all three sets directly.
+  labCompare.disabled=!!recall&&!comparison&&(firing||!hits.length);
   labLegend.hidden=!comparison;
   // Keep the physical controls available. Only one step gets emphasis.
   const simple=display.simple;
   const ready=Object.values(experiments).every(e=>e.hits.length>=400);
+  labDock.toggleAttribute('data-ready',ready);
   otherBench.hidden=!ready||firing;
   if(!otherBench.hasAttribute('aria-busy'))otherBench.textContent='實驗二・觀測效應';
   const beat=comparison?(ready?5:4):firing?2:hits.length?3:1;
@@ -1262,12 +1317,12 @@ function updateLab() {
     const cue=firing?'看亮點累積，先停下來。':
       ready?'自由操作，換狹縫板或試觀測效應。':
       hits.length?'用同樣點數，比較三組落點。':
-      mode==='double'?'先猜，雙縫會出現條紋嗎？':
+      mode==='double'?(recall?'雙縫已裝上，開始發射。':'先猜，雙縫會出現條紋嗎？'):
       mode==='single'?'只開一道縫，亮點會聚在哪裡？':'留下電子經過哪道縫的標記，條紋還在嗎？';
     setText(caption,cue);
   }else if(caption.firstChild!==fullCaption[0])caption.replaceChildren(...fullCaption);
-  const primary=comparison?(labFill.hidden?$('lab-exit'):labFill):!firing&&hits.length?labCompare:labFire;
-  for(const b of [labFire,labCompare,labFill,$('lab-exit')])b.toggleAttribute('data-primary',simple&&b===primary);
+  const primary=recall&&ready?$('lab-exit'):comparison?(labFill.hidden?$('lab-exit'):labFill):!firing&&hits.length?labCompare:labFire;
+  for(const b of [labFire,labCompare,labFill,$('lab-exit')])b.toggleAttribute('data-primary',(simple||!!recall)&&b===primary);
   labCompare.setAttribute('aria-pressed',String(Boolean(comparison)));
   setText(labCompare,comparison?(ready&&simple?'自由操作':'回器材桌'):'同量比較');
   labFire.disabled=hits.length>=limit&&!firing;
@@ -1278,7 +1333,7 @@ function updateLab() {
   engine?.showExperiment(mode,comparison?[]:hits,null,comparison??false,null);
 }
 function countMessage(){
-  if(paired)return markerTrial.current?paired.reading(markerTrial.current):'上排不標記，先預測下排。';
+  if(paired)return paired.trial.current?paired.reading(paired.trial.current):'上排不標記，先預測下排。';
   const {mode,experiments}=labSession;
   if(cameraMode==='detector')return '由上至下為單縫、雙縫、雙縫加路徑標記。'+labCount.textContent+'。'+labFeedback.textContent;
   return experiments[mode].label+'，'+labCount.textContent+'。';
@@ -1294,12 +1349,13 @@ function operateLab(key){
     }
   }else selectMode(key);
 }
-function enterLab() {
+function enterLab(view='apparatus') {
   if(cameraMode)return;
   const make=window.quantumDoubleSlitLab?.createSession;
   if(!make){openDialog('physics');return;}
   labSession??=make(photonKey);
-  cameraMode='apparatus';engine.labCamera(cameraMode);
+  cameraMode=view;engine.labCamera(cameraMode);
+  setText($('lab-exit'),recall?'回路線':'離開實驗');
   labDock.hidden=false;showState(state);updateLab();
   setText(labLive,'');
   (display.simple?labDock.querySelector('[data-primary]'):labModes.find(b=>b.dataset.slitMode===labSession.mode))?.focus({preventScroll:true});
@@ -1310,7 +1366,10 @@ function exitLab(focus=true){
   stopShots(false);cameraMode=null;
   if(compared&&labSession&&engine)updateLab();
   engine?.labCamera(null);labDock.hidden=true;showState(state);
-  if(focus)(nearButton.hidden?$('building-use'):nearButton).focus();
+  delete labDock.dataset.station;
+  setText($('lab-exit'),'離開實驗');
+  if(recall?.instrument)recall.returned();
+  else if(focus)(nearButton.hidden?$('building-use'):nearButton).focus();
 }
 $('lab-exit').onclick=()=>islandEmbed?exitIslandExperiment():focused?location.assign($('focused-back').href):exitLab();
 function selectMode(mode){
@@ -1696,7 +1755,7 @@ function stage(detail){
       engine?.restore(biaApproach);
       openBodyComposition(engine?canvas:$('location'));
     }else if(wantsLab&&state.hall==='physics')openExhibit('physics');
-    else if(['spaceport','fire-station','police-station','sports','passenger-pier','aviation-terminal','observatory','camp-visitor'].includes(initialPlace)&&cityQuery.has('goal')){
+    else if(['spaceport','fire-station','police-station','sports','passenger-pier','aviation-terminal','observatory','camp-visitor','physics'].includes(initialPlace)&&cityQuery.has('goal')){
       passportModule().then(({followGoal})=>{
         if(location.search===cityURL.search&&!dialog.open)followGoal(cityQuery.get('goal'),passportOptions());
       }).catch(error=>console.warn('學習護照引導未載入，可沿館內指示自行前往。',error));

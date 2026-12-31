@@ -1,4 +1,4 @@
-import {challenges} from './city/challenge-labels.js?v=wafer-yield-1';
+import {challenges} from './city/challenge-labels.js?v=lab-recall-1';
 import {firstGoals,ground,orbit} from './city/passport-targets.js?v=passport-2';
 import {diagramEntry} from './diagram-entry.js?v=1';
 (()=>{'use strict';
@@ -25,7 +25,7 @@ for(const item of all){
   for(const goal of item.goals||[]){
     const url=new URL(item.href,location.href);
     if(goal.id&&!goal.experiment){
-      url.searchParams.set('place',goal.place||'spaceport');
+      url.searchParams.set('place',goal.place==='physics'?'physics-lab':goal.place||'spaceport');
       url.searchParams.set('goal',goal.id);
     }
     const title=goal.name+' · '+(goal.id?goal.zone+' · '+goal.source:item.name);

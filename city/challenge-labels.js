@@ -93,5 +93,10 @@ export const waferSeal={
   instruction:'在晶圓學習館完成八站產線，再調曝光時間、溫度與潔淨度，讓整批模擬晶粒達標。',
   aliases:['良率挑戰','晶圓良率'],experiment:true
 };
-export const challenges=[...moonSeals,...fireSeals,...civicSeals,...sportSeals,...coastSeals,...pilotSeals,skiSeal,droneSeal,driveSeal,twinkleSeal,waferSeal,
+export const recallSeal={
+  id:'physics-recall',place:'physics',name:'物理樓記憶路線',zone:'物理實驗樓',source:'1F 出口・回想測驗',
+  instruction:'從狹縫準備室帶著預測出發，到二樓比較落點，回出口答題。',
+  aliases:['實驗室記憶迷宮','雙縫回想','物理實驗樓記憶路線']
+};
+export const challenges=[...moonSeals,...fireSeals,...civicSeals,...sportSeals,...coastSeals,...pilotSeals,skiSeal,droneSeal,driveSeal,twinkleSeal,waferSeal,recallSeal,
   ...fieldDesks.flatMap(d=>d.seals)];

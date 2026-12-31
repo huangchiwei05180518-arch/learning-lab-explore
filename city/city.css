@@ -1667,6 +1667,10 @@ body:has(.scene.scene-expanded){overflow:hidden}
   .city-title .island-intro [data-itinerary]{padding-inline:6px}
 }
 
+#viewer .city-hud #recall-launch{
+  background:#fff5df;color:#174d46;border:1px solid #ad8245;min-height:44px;
+}
+#viewer .city-hud #recall-launch[aria-pressed=true]{background:#154e48;color:white}
 /* Keep guide text and the observation apparatus on the existing bench.
    The detector remains in the main camera, even on a short display. */
 #city-lab [data-beat]::before{

@@ -85,6 +85,16 @@ const dark=0x112638,steel=0x455866,chrome=0x9ebcc1,ink=0x0b323f,teal=0x116f70,
 const names=['單縫','雙縫','雙縫＋路徑標記'];
 const codes=[gold,ice,0xf38e68];
 const sides=[-1,1];
+// Low-poly instrument trim. These cues live inside each existing mount.
+// No extra signs, textures or luminous "hits" along the electron path.
+const brass=0xd6974b,porcelain=0xf9eac0,indigo=0x35457b,violet=0x593962;
+function rim(s,x,y,z,r,border,c,from=0,to=2*Math.PI,n=24){
+  const pt=(i,d)=>{
+    const a=from+i*(to-from)/n;
+    return [x+Math.cos(a)*d,y+Math.sin(a)*d,z];
+  };
+  for(let j=0;j<n;j++)s.face(c,pt(j,r),pt(j+1,r),pt(j+1,r-border),pt(j,r-border));
+}
 function consoleBase(s,w,z,d,col){
   const b=s.box;
   b(dark,0,.221,z,w-.435,.25,d-.347);
@@ -128,6 +138,23 @@ export function apparatus(s){
   s.tube(gold,[-.857,1.161,0],[-.833,1.161,0],.084,.084,14);
   for(let j=0;j<4;j++)b(dark,-1.495+j*.063,1.162,.283,.033,.191,.016);
   b(ice,-1.125,1.176,.285,.085,.089,.02);
+  // Concentric armatures at the source end like the bell of a brass horn.
+  // The upper halves frame the emitter from behind and never cross the beam.
+  const cx=-1.077;
+  for(const d of sides){
+    b(ink,cx+d*.68,1.14,-.823,.156,.48,.153);
+    b(brass,cx+d*.68,1.347,-.823,.181,.076,.185);
+  }
+  for(const [r,w,t,c] of [[.87,.186,-.883,teal],[.876,.037,-.878,gold],
+    [.736,.043,-.874,ice],[.608,.034,-.82,brass],[.515,.053,-.817,ice]]){
+    rim(s,cx,1.208,t,r,w,c,0,Math.PI,20);
+  }
+  for(let i=1;i<14;i++){
+    const a=i*Math.PI/14;
+    b(i%2?0x58aca1:porcelain,cx+.798*Math.cos(a),1.208+.798*Math.sin(a),
+      -.859,.047,i%2?.055:.1,.053,0,0,a-q);
+  }
+  for(const x of [-1.565,-1.055])s.ring(brass,x,1.15,0,.306,.032,0,q);
   s.soft(ink,1.307,1.52,0,1.712,1.395,.137,.067,0,-q);
   b(0x0d2330,1.232,1.52,0,.019,1.237,1.547);
   for(const d of sides){
@@ -163,9 +190,24 @@ export function plates(s){
   const b=s.box;
   consoleBase(s,4.596,.054,1.222,gold);
   panel(s,4.589,2.225,-.397,2.843,oak);
+  // The brass sun and folded shutters frame real, open apertures.
+  for(const d of sides){
+    for(let j=0;j<5;j++){
+      const x=d*(1.238+j*.204),h=.52-.075*j;
+      b(j%2?oak:gold,x,3.24+h/2,-.18,.136,h,.071,0,0,-d*.215);
+    }
+    b(brass,d*2.194,2.126,-.168,.081,2.103,.075);
+  }
+  rim(s,0,3.375,-.153,.72,.365,0xb95c25,0,Math.PI,20);
+  rim(s,0,3.375,-.149,.742,.053,gold,0,Math.PI,20);
+  for(let j=1;j<12;j++){
+    const a=j*Math.PI/12;
+    b(j%2?gold:porcelain,.518*Math.cos(a),3.375+.518*Math.sin(a),
+      -.137,.041,j%2?.275:.214,.032,0,0,a-Math.PI/2);
+  }
   for(const [i,key] of labKeys.entries()){
     const x=(i-1)*1.439;
-    b(0xedf3e9,x,2.438,-.189,1.316,1.424,.047);
+    b(porcelain,x,2.438,-.189,1.316,1.424,.047);
     b(dark,x,1.205,-.176,1.346,.53,.063);
     for(const t of sides)s.tube(chrome,[x+t*.574,.914,.001],[x+t*.574,1.985,.001],.036);
     cut(s,key,x,2.441,.023,.936);
@@ -179,13 +221,26 @@ export function plates(s){
       b(gold,x,1.714,.131,1.365,.048,.049);
     });
   }
-  s.sign('狹縫準備室',0,3.412,-.183,2.143,.365,0,'#183448');
+  b(brass,0,3.411,-.058,2.268,.424,.093);
+  s.sign('狹縫準備室',0,3.412,-.007,2.143,.365,0,'#183448');
 }
 export function consoleDesk(s){
   const b=s.box;
-  consoleBase(s,3.858,.053,1.269,ice);
-  panel(s,3.819,2.145,-.326,2.597,teal);
-  s.sign('同量比較台',0,3.081,-.129,2.212,.406,0,'#0c3041');
+  consoleBase(s,3.858,.053,1.269,0x80bbff);
+  panel(s,3.819,2.145,-.326,2.597,indigo);
+  // Two equally sized optical housings. No painted-on measurements.
+  for(const t of sides){
+    const x=t*1.433,y=3.298,metal=t<0?0x80e5ff:gold;
+    s.tube(indigo,[x,y,-.315],[x,y,-.065],.51,.475,20);
+    s.tube(dark,[x,y,-.062],[x,y,.038],.398,.344,20);
+    rim(s,x,y,.04,.383,.054,metal);
+    rim(s,x,y,.044,.26,.148,t<0?0x2786ae:0xb56b3f);
+    rim(s,x,y,.045,.251,.041,porcelain,.619,2.253,8);
+    b(indigo,1.731*t,1.955,-.093,.115,1.759,.121);
+    b(metal,1.731*t,1.955,-.025,.046,1.694,.016);
+  }
+  b(indigo,0,3.13,-.116,2.184,.61,.069);
+  s.sign('同量比較台',0,3.132,-.07,1.906,.381,0,'#243a65');
   // The three numbers show actual sample counts, including the initial zeroes.
   for(let r=0;r<3;r++){
     const h=digitY(r);
@@ -206,11 +261,25 @@ export function consoleDesk(s){
 }
 export function charts(s){
   const b=s.box;
-  panel(s,5.161,2.05,-.123,3.682,teal);
-  s.sign('落點分布',-1.279,3.598,.077,1.798,.354,0,'#153748');
+  panel(s,5.161,2.05,-.123,3.682,violet);
+  // A violet spectrograph frame around three real distributions. Leave
+  // the plot area completely empty until the learner actually emits.
+  b(violet,0,3.591,.066,4.96,.443,.017);
+  b(violet,0,.513,.064,4.96,.412,.017);
+  for(const t of sides){
+    const x=t*2.49;
+    b(0x976999,x,2.055,.085,.092,3.244,.055);
+    for(let j=0;j<7;j++){
+      const h=.088+j*.026;
+      b([0x96dbcb,0x79d2e9,0x7e9fe4,0xc498e6,0xf49588,0xffaf68,0xfede9f][j],
+        t*(.96+j*.191),.505,.096,.122,h,.019);
+    }
+  }
+  s.sign('落點分布',-1.279,3.598,.086,1.798,.354,0,'#493052');
   for(let i=0;i<3;i++){
     const y=rowY(i);
-    b(ink,.49,y,.075,3.626,.702,.026);
+    b([0x3a3038,0x0d353e,0x382633][i],.49,y,.075,3.626,.702,.026);
+    for(const t of sides)b(codes[i],-1.885,y+t*.236,.113,.968,.038,.054);
     b(chrome,.49,y-.311,.105,3.621,.029,.047);
     s.sign(names[i],-1.922,y,.166,1.1,.261,0,'#203647');
     for(let k=0;k<=4;k++)b(steel,-1.278+.887*k,y,.12,.018,.663,.025);
@@ -219,14 +288,24 @@ export function charts(s){
   for(const active of [false,true])s.part({channel:'labGraph',active},()=>{
     s.sign(active?'相同點數':'全部落點',1.32,3.597,.117,1.853,.353,0,active?'#a45c28':'#1d695f');
   });
-  s.sign('偵測屏位置',.507,.505,.087,1.871,.293,0,'#153748');
-  for(const t of sides)b(chrome,.51+t*1.448,.505,.075,.649,.027,.067);
+  s.sign('偵測屏位置',0,.505,.091,1.715,.293,0,'#493052');
 }
 export function record(s){
   const b=s.box;
   panel(s,5.627,2.152,-.155,3.318,oak);
   s.part({livePanel:true},()=>{
-    s.sign('實驗紀錄',-.003,3.481,.061,2.162,.41,0,'#13384a');
+    // A wall-sized bound notebook with ruled pages and gilt spiral rings.
+    b(0x8d442b,0,2.151,.028,5.493,3.218,.009);
+    b(porcelain,0,2.145,.034,5.263,3.073,.003);
+    for(let j=-4;j<=4;j++){
+      const x=j*.526;
+      b(0x814b28,x,3.643,.047,.153,.124,.018);
+      s.ring(j%2?brass:gold,x,3.785,-.005,.172,.035,0,1.15);
+    }
+    for(let j=0;j<3;j++)b(codes[j],2.669,digitY(j),.058,.325,.328,.056);
+    b(0xbe5340,-2.516,2.035,.046,.031,2.729,.012);
+    for(let j=0;j<4;j++)b(0x9e7155,.016,2.813-.594*j,.042,4.942,.021,.01);
+    s.sign('實驗紀錄',-.003,3.435,.061,1.904,.324,0,'#813f2e');
     for(const [x,text] of [[-1.608,'狹縫板'],[.21,'抄錄'],[1.773,'現在']])
       s.sign(text,x,3.016,.047,1.223,.317,0,'#1b4856');
     for(let i=0;i<3;i++){

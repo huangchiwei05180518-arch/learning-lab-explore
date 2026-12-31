@@ -2,10 +2,15 @@ import * as T from '../vendor/three.module.js';
 import {halls} from './places.js';
 
 export const detector={x:halls.physics.x+1.219,y:1.52,z:-5.2,width:1.48,height:1.16};
-export function slitView(kind,aspect) {
+export function slitView(kind,aspect,monitor) {
   if(kind==='waves'){
     const fov=2*Math.atan(Math.max(1.00,1.91/aspect)/2.7)*180/Math.PI;
     return {eye:[-8.14,3.72,-3.94],at:[-8.14,1.42,-5.2],fov};
+  }
+  if(kind==='detector'&&monitor){
+    const {x,y,z,yaw,scale}=monitor,d=scale*1.9;
+    const fov=2*Math.atan(Math.max(1.134,1.03/aspect)*scale/d)*180/Math.PI;
+    return {eye:[x+d*Math.sin(yaw),y,z+d*Math.cos(yaw)],at:[x,y,z],fov};
   }
   if(kind==='detector'){
     const distance=.92, fov=2*Math.atan(Math.max(.96,.95/aspect)/distance)*180/Math.PI;
@@ -74,6 +79,17 @@ export function buildSlitParts(mode,hits,weight=null,comparison=false,histogram=
     }
   }
   const paired=comparison?.rows?.length===2;
+  const monitor=comparison?.monitor;
+  const projection=group.children.length;
+  if(monitor){
+    const {x,y,z}=detector;
+    box(x+.038,y,z,.064,1.244,2.26,0x091f2b,true);
+    for(const d of [-1,1]){
+      box(x,y,z+.827*d,.015,1.123,.015,0x276273,true);
+      for(let n=-4;n<=4;n++)
+        box(x,y+.124*n,z+.914*d,.012,.014,n%2?.071:.11,0x93bcb9,true);
+    }
+  }
   if(paired){
     // Fixed screen windows are shared with the counter. Nothing is drawn
     // between an unobserved slit and its registered detection.
@@ -111,6 +127,16 @@ export function buildSlitParts(mode,hits,weight=null,comparison=false,histogram=
       g.setAttribute('position',new T.Float32BufferAttribute(points,3));g.computeVertexNormals();
       mesh(g,paired?(row?0xffbd76:0x85f1d8):0xffc27a,true);
     }
+  }
+  if(monitor){
+    // Move only the readout, in world coordinates for both renderers.
+    // The visitor, emitters and physical slit plate do not move between floors.
+    const {x,y,z,yaw,scale}=monitor;
+    const matrix=new T.Matrix4().makeTranslation(x,y,z)
+      .multiply(new T.Matrix4().makeRotationY(yaw+Math.PI/2))
+      .multiply(new T.Matrix4().makeScale(scale,scale,scale))
+      .multiply(new T.Matrix4().makeTranslation(-detector.x,-detector.y,-detector.z));
+    for(const m of group.children.slice(projection))m.geometry.applyMatrix4(matrix);
   }
   return group;
 }

@@ -39,7 +39,7 @@ export function reading({size,rate,upper,lower}){
   return '每排 '+size+' 點，下排標記 '+rate+'%。框內上排 '+upper+'、下排 '+lower+' 點。';
 }
 function snapshot({size,rate,upper,lower}){return {size,rate,upper,lower};}
-export function mount(root,session,trial,render,back,flat=false){
+export function mount(root,session,trial,render,back,flat=false,onResult){
   root.innerHTML=panel;
   const find=s=>root.querySelector(s);
   const ask=find('.mb-ask'),test=find('.mb-test'),size=find('select'),rate=find('input');
@@ -88,6 +88,7 @@ export function mount(root,session,trial,render,back,flat=false){
     const match=prev&&trial.savedRound===trial.round&&prev.rate===trial.rate&&prev.size===trial.size;
     done.textContent=match?'已記下':'記一筆';
     done.setAttribute('aria-disabled',String(!!match));
+    onResult?.(trial);
     if(!repaint)return;
     if(flat)plot(board,view);
     else render(view);

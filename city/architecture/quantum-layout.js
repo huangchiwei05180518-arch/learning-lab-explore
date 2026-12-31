@@ -169,6 +169,14 @@ export function labAdvance(x,z,y,tx,tz,door){
 }
 export const labWalkable=(x,z,door,y=0)=>labAdvance(x,z,y,x,z,door)!==null;
 export const labDevice=p=>labPlan.at(labFloor.locate(p));
+// The second-floor monitor lives on the front of the existing console.
+const compareBay=labPlan.mounted.find(b=>b.frame.id==='labCompare');
+export function comparisonMonitor(visitor){
+  const {frame,level}=compareBay;
+  if(visitor.room!=='physics'||labDevice(visitor)?.[0]!==frame.id)return null;
+  const [x,z]=labFloor.world(...frame.world(0,.196));
+  return {x,z,y:level+1.944,yaw:frame.heading+labFloor.heading,scale:1.56*labFloor.scale};
+}
 const out=[-.342,-3.49,-3.012,.048];
 export function labWalk(plan=labPlan){
   const observations=new Map(plan.observations);
