@@ -149,7 +149,7 @@ export function withWing(site,guide){
     [x,aisle],[x,e.front-.67],[x,e.front+.467],...items.map(o=>[x,o.z])];
   if(e.sideDoor){
     const {x,z}=e.sideDoor;
-    via.push([x-.38,z],[x+.42,z], [items[0].view[0],z]);
+    via.push([x-.38,z],[x+.42,z],[items[0].view[0],z]);
   }
   // A machine in the centre of the clean workshop splits the approach.
   if(!grid)via.push([door+1.318,rear-1.161],[door-1.318,rear-1.161]);
@@ -159,14 +159,19 @@ export function withWing(site,guide){
   stop(finalLabel,'走道止於後窗，轉身沿地面色帶回到正門。',x,end-2.127,Math.PI,.166);
   stop('循色帶回到廊下','穿過休息廊就可從原門返回操作區。',x,aisle,side*Math.PI/2,.016);
   stop('走回教學區後門','由原來的後門進入，循地面箭頭回街上。',door,aisle,0,.117);
-  // A visitor joining at the west door visits the existing three cases in
-  // order. Never reset an in-progress tour or alter its station indices.
-  let freeStep=guide.freeStep;
-  if(e.sideDoor)freeStep=(place,step,guided)=>{
-    if(guided)return step;
-    const {x,z}=site.locate(place);
-    return sideEntry(e,x,z)||teachingInterior(e,x,z)?guide.stops.length:0;
-  };
+  // A visitor arriving on the public crossing or at the west door starts
+  // at the first case, not at equipment behind another door. Preserve
+  // guided progress and all the factory's own equipment checks.
+  const firstCase=guide.stops.length;
+  function freeStep(place,step,guided){
+    if(!guided){
+      const {x,z}=site.locate(place);
+      const porch=Math.abs(x-e.x)<e.gate+.256&&z>e.aisle-.51&&z<=e.front+e.lip;
+      if(porch||sideEntry(e,x,z)||teachingInterior(e,x,z))return firstCase;
+      if(step===firstCase)step=0;
+    }
+    return guide.freeStep?.(place,step,guided)??step;
+  }
   return site.route({...guide,freeStep,observations,near:p=>guide.near(p)||teachingNear(e,p.x,p.z),
     via:[...guide.via,...via],stops:[...guide.stops.slice(0,-2),...stops,...guide.stops.slice(-2)]});
 }

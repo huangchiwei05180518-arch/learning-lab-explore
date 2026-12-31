@@ -265,7 +265,11 @@ function cabinet(s,e,t,item,render){
     box(t.trim,0,.398,0,width+.058,.415,d+.033);
     box(t.wall,0,.721,0,width+.182,.116,d+.172);
     box(wood,0,.804,0,width+.077,.052,d+.103);
-    sign(work.name,0,.431,d/2+.031,1.407,.33,0,t.ink);
+    const labelBase=()=>sign(work.name,0,.431,d/2+.031,1.407,.33,0,t.ink);
+    // The primary board stays above each exhibit. At the side-door
+    // viewing distance, fade the duplicate before it meets the D-pad.
+    if(e.sideDoor)s.part({lintel:true,plinth:true,localGeometry:true},labelBase);
+    else labelBase();
     group(0,.83,0,0,()=>work.parts?specimen(s,work):render(s,work));
     const label=Math.min(width,item.high?1.551:2.245);
     const face=(x-item.plate[0])*e.side;

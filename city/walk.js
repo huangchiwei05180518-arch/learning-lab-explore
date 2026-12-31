@@ -1223,6 +1223,7 @@ export async function startWalk(canvas, onChange, onLost, {stage,cards=new Map()
     // Outside the centre gap, fade the whole insert before either edge
     // touches a button. Keep the first row reserved, even in the gap.
     const header=2*Math.min(.28,108/viewHeight);
+    const lower=ink.userData.plinth?Math.min(.57,1-2*151/viewHeight):.57;
     let space=1;
     for(let i=0;i<corners.count;i++){
       const p=inlayCorner.fromBufferAttribute(corners,i).lerp(centre,1-k);
@@ -1233,7 +1234,7 @@ export async function startWalk(canvas, onChange, onLost, {stage,cards=new Map()
       const margin=side*viewWidth*.5;
       const between=compact*T.MathUtils.smoothstep(margin,87,97);
       const top=1-header*(1-T.MathUtils.smoothstep(margin,185,226))*(1-.45*between);
-      space=Math.min(space,side,top-p.y,p.y+.57);
+      space=Math.min(space,side,top-p.y,p.y+lower);
     }
     ink.material.opacity=T.MathUtils.smoothstep(space,.016,.092);
     ink.visible=ink.material.opacity>0;

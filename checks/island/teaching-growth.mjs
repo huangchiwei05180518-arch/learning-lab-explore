@@ -125,6 +125,14 @@ if(empty){
 }else{
   const {x,items,front,end,gate,back,side,door,rear,lip,half}=e;
   assert.equal(collection.length,items.length);
+  const wingStart=tour.stops.findIndex(([name])=>name==='看'+items[0].work.name);
+  for(const z of [e.aisle,front+.1,items[0].z]){
+    const p={x,z,elevation:0};
+    assert.equal(tour.freeStep(p,0,false),wingStart);
+    assert.equal(tour.freeStep(p,2,true),2);
+  }
+  const [a,b]=site.entrances[tour.id];
+  assert.equal(tour.freeStep({x:a,z:b,elevation:0},wingStart,false),0);
   function readable([u,v],[a,y,b],alongWall){
     for(const dx of [-.467,0,.467])for(const dy of [-.13,0,.13]){
       const d=new Vector3(a-u+(alongWall?0:dx),y-1.76+dy,b-v+(alongWall?dx:0));
