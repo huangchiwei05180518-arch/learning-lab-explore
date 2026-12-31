@@ -206,8 +206,10 @@ export function reception(s){
 export function waiting(s){
   const {box,tube,ring,sign,soft,group,part}=s;
   group(...clinicSeats.mount(),()=>{
-    queue(s,0,2.103,-.315,1.921);
-    box(steel,0,1.331,-.361,.069,1.58,.066);
+    // Centre the whole board below the two rows of controls even at 320×568.
+    const board=-.165;
+    queue(s,board,1.688,-.315,1.637);
+    box(steel,board,1.056,-.361,.069,1.207,.066);
     box(steel,0,.386,0,2.029,.078,.145);
     for(const a of [-1,1]){
       box(steel,.789*a,.228,0,.071,.381,.124);

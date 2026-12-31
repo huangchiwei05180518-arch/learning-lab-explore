@@ -37,10 +37,10 @@ export const interior={
   entries:[...(plan.services?[{left:plan.services.door.lock[0],right:plan.services.door.lock[1],
     sill:plan.outer,inward:-1,reach:3.015}]:[]),...(plan.gardenDoor?[{left:-plan.gardenDoor.gap,right:plan.gardenDoor.gap,
     sill:plan.gardenDoor.outer,inward:1,reach:3.947}]:[]),
-    // The final street view moves towards the door and ends at the map
-    // arrival. Start preloading just past it, on the first step back in.
+    // A trip to the west door crosses the apron at a slight angle.
+    // Leave that strip clear of the main door's preload volume.
     {left:-plan.entry,right:plan.entry,sill:plan.outer,inward:-1,
-      reach:site.entrances.hospital[1]-plan.outer-.01}],
+      reach:site.entrances.hospital[1]-plan.outer-.24}],
   contains(p){
     const {x,z}=site.locate(p);
     return !p.elevation&&(contains(x,z,plan.lock)||!!plan.space(x,z)||

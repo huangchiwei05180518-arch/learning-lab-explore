@@ -75,6 +75,25 @@ def station(v,id,choice,result,wrong=False):
     choose(v,'next')
 
 
+def check_board(v):
+    """The number is needed for the next question. Check the actual scene,
+    not the answer card, against both rows of buttons on a narrow screen.
+    """
+    if v.w not in (320,390):return
+    from PIL import Image
+    edge=v.page.locator('#plaza').evaluate("b=>b.getBoundingClientRect().bottom")
+    with Image.open(v.dest/'waiting.png') as img:
+        icon=img.convert('RGB')
+        strokes=[(x,y) for y in range(int(img.height*.47)) for x in range(img.width)
+                 for r,g,b in [icon.getpixel((x,y))]
+                 if r>=226 and g>=168 and 44<b<155 and r-b>82]
+    assert len(strokes)>350
+    x,y=zip(*strokes)
+    margin=min(y)-edge
+    v.data['queueInk']=dict(ink=[min(x),min(y),max(x),max(y)],topControls=edge,margin=margin)
+    assert margin>=12 and min(x)>=7 and max(x)<v.w-7,v.data['queueInk']
+
+
 def inspect(v):
     p=v.page
     v.weight('plaza')
@@ -101,6 +120,7 @@ def inspect(v):
     ticket=capture(v,'number')
     assert '收回 B11'in ticket['text'] and '候診'in ticket['next'],ticket
     forward(v,'waiting')
+    check_board(v)
     station(v,'wait',0,'輪到',v.w==320)
     arrival(v,'consult','門診','醫師')
     station(v,'consult',1,'領藥單 06')
@@ -128,6 +148,10 @@ def inspect(v):
     press(p,'#plaza');at(p);capture(v,'home')
     assert not any(p.locator(s).is_visible() for s in ('#clinic-case','#building-visit','#clinic-shift'))
     v.weight('back');v.peak()
+    arrivals=p.evaluate("crossings.filter(t=>t.id==='clinic/inside').map(t=>t.phase)")
+    for phase in ('interior-request','interior-ready','interior-release'):
+        assert arrivals.count(phase)==2,arrivals
+    assert 'interior-cancel' not in arrivals
     assert sum(b['encoded']for b in v.data['traffic']if b['phase'] not in ['plaza','back'])<96*1024
 
 
