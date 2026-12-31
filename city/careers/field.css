@@ -17,7 +17,7 @@ button:active:not(:disabled){transform:translateY(1px)}
 button.ink{background:#225454;border-color:#6cb6a9;color:#c8fff0;justify-self:start}
 button.ink::after{content:' ⇄';font-weight:bold}
 button:focus-visible{outline-offset:2px}
-main{padding:clamp(13px,2vw,28px);scroll-padding:12px}
+main{padding:16px clamp(13px,2vw,28px);scroll-padding:12px}
 .sheet{display:grid;min-height:100%;grid-template-columns:1.06fr 1fr;gap:clamp(18px,2.8vw,34px);align-items:center}
 .scene,.console,.sheet>*{min-width:0}
 .console,.scene{display:grid;gap:14px;align-content:center}
@@ -37,7 +37,7 @@ h3{line-height:1.42;font-size:clamp(20px,2vw,25px);text-wrap:pretty}
  .shelf>div{font-size:14px;padding:7px 3px}
  .shelf svg{height:39px}
 }
-@media(max-height:739px) and (orientation:portrait),(max-height:540px) and (orientation:landscape){
+@media(max-height:739px) and (orientation:portrait),(max-height:639px) and (orientation:landscape){
  .sheet .shelf{display:none}
 }
 .print figcaption{padding:10px 14px;font-size:15px;color:#fff2cf;line-height:1.4}
