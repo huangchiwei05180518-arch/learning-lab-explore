@@ -60,8 +60,8 @@ export function planPost(rooms,origin){
   const tables=[
     ['到哨所報到','核對報到證',4.63,centre(desk)[1],-pi/2,-.18,desk],
     ['進營舍領裝備','打開裝備櫃',-8.51,spine,pi/2,-.10,cabinets[0]],
-    ['到操場集合','檢查防護用品',.274,centre(kit)[1],pi/2,-.18,kit],
-    ['去訓練場出操','跟著腳印出操',1,top+13.55,pi,-.45,plot(.15,1.85,15.17,18.97)],
+    ['到操場集合','檢查防護用品',.274,centre(kit)[1],pi/2,0,kit],
+    ['去訓練場出操','跟著腳印出操',1,top+13.55,pi,-.148,plot(.15,1.85,15.17,18.97)],
     ['到警戒棚值勤','讀值勤燈號',9.21,top+15.66,pi,-.067,display],
     ['去指揮所交班','核對歸還單',9.21,spine,-pi/2,-.11,cabinets[1]]
   ];
@@ -90,7 +90,7 @@ export function planPost(rooms,origin){
   function roof(x,z){
     const shell=buildings.find(r=>spans(r.roof,x,z,.153));
     if(shell)return shell.h;
-    if(z>top+22.1&&z<=bounds[3]+.15&&Math.abs(x-1)<1.52)return 2.965;
+    if(z>top+22.1&&z<=bounds[3]+.15&&Math.abs(x-1)<1.52)return 1.982;
     if(pointers.some(b=>Math.abs(centre(b)[0]-x)<1&&Math.abs(centre(b)[1]-z)<.39))return 2.11;
     if(spans(mast,x,z,.18))return 5.54;
     if(spans(signal,x,z,.14))return 5.25;

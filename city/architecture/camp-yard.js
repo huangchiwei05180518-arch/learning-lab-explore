@@ -193,10 +193,10 @@ function track(s){
     });
   }
   for(let i=0;i<7;i++)box(i%2?white:night,.97+.312*(i-3),.065,n+2.781,.29,.023,.276);
-  for(const pole of post.poles)slab(s,pole,night,1.361,2.65);
-  box(night,1,2.569,z0+22.407,2.72,.636,.144);
-  box(gold,1,2.922,z0+22.38,2.812,.057,.184);
-  s.sign('訓練場',1,2.579,z0+22.321,2.108,.512,pi,ink);
+  for(const pole of post.poles)slab(s,pole,night,.799,1.52);
+  box(night,1,1.582,z0+22.407,2.72,.636,.144);
+  box(gold,1,1.935,z0+22.38,2.812,.057,.184);
+  s.sign('訓練場',1,1.592,z0+22.321,2.108,.512,pi,ink);
   // Flat numbered lanes remain fully walkable.
   for(let i=0;i<4;i++){
     const x=-9.35+2.657*i;

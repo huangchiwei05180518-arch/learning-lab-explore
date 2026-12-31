@@ -106,8 +106,29 @@ def inspect(v):
         result=check_card(v,tag+'-done','done')
         assert result['stamps']==(['camp-day'] if i==5 else [])
         press_desk(p,'next')
-    p.wait_for_function("""()=>{const t=document.querySelector('#building-visit');
-       return !t.hidden&&t.innerText==='走到展示中庭'}""",timeout=97000)
+    # Trace the 33 m leg even on slow software WebGL. Fail on a stalled
+    # pose, a discontinuity, or a missing return to the original tour.
+    trip=p.evaluate_handle("""()=>{
+      const o={legs:[],last:performance.now()};
+      function trace(){
+        window.dispatchEvent(new PageTransitionEvent('pagehide'));
+        const {x,z,yaw}=JSON.parse(sessionStorage.getItem('knowledge-city-place-v1'));
+        const t=document.querySelector('#building-visit'),a=o.legs.at(-1);
+        if(!a||x!==a[0]||z!==a[1]||yaw!==a[2]){
+          o.legs.push([x,z,yaw]);o.last=performance.now();
+        }
+        o.arrived=!t.hidden&&t.innerText==='走到展示中庭';
+        o.stalled=performance.now()-o.last>18000;
+        if(!o.arrived&&!o.stalled)requestAnimationFrame(trace);
+      }
+      trace();
+      return o;
+    }""")
+    p.wait_for_function("o=>o.stalled||o.arrived",arg=trip,timeout=180000)
+    trace=v.data['homeward']=trip.json_value()
+    assert trace['arrived'] and not trace['stalled'],trace['legs'][-1]
+    legs=trace['legs']
+    assert len(legs)>40 and max((x-a)**2+(z-b)**2 for (x,z,_),(a,b,_) in zip(legs,legs[1:]))<.6**2
     at(p)
     assert capture(v,'returned')['control']=='studyField'
     foot=pose(p)
