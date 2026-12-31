@@ -1,4 +1,5 @@
 import {display} from './display.js';
+import {recallSeal} from './challenge-labels.js?v=1';
 import {skyEntry} from './sky-frame.js';
 import {decorateMap} from './sky-tags.js';
 import {islandPlatforms} from './station-line.js';
@@ -164,7 +165,8 @@ function optional(load,file){
   return ()=>promise??=(failed?import(new URL(file+'?retry='+Date.now(),import.meta.url).href):load())
     .catch(error=>{promise=null;failed=true;throw error;});
 }
-const plannerModule=optional(()=>import('./itinerary.js?v=island-overlook-1'),'./itinerary.js');
+const mazeEntries=document.querySelectorAll('.island-intro [data-maze],#city-map [data-maze]');
+const plannerModule=optional(()=>import('./itinerary.js?v=maze-entry-1'),'./itinerary.js');
 const passportModule=optional(()=>import('./passport.js'),'./passport.js');
 const plazaModule=optional(()=>import('./plaza-recall.js?v=1'),'./plaza-recall.js');
 async function openPlazaRecall(button){
@@ -194,12 +196,22 @@ async function openPlazaRecall(button){
   }
 }
 function passportOptions(){
-  return {engine,expansion,visitPlace,fitWalk,state,startRecall,openPlazaRecall,approachCourt,approachSkate,approachCycle,approachAircraft,afterLanding(fn){
+  return {engine,expansion,visitPlace,fitWalk,state,startRecall:queueRecall,openPlazaRecall,approachCourt,approachSkate,approachCycle,approachAircraft,afterLanding(fn){
     if(state.arriving)whenReady=fn;
     else fn(state);
   }};
 }
 document.addEventListener('click',async event=>{
+  const maze=event.target.closest('[data-maze]');
+  if(maze){
+    if(openingTool||!engine||cameraMode||focused||state.rail?.aboard||state.shuttle?.aboard)return;
+    maze.closest('dialog')?.close();
+    if(state.inRoom===recallSeal.place&&!state.guiding){
+      expansion.closeMenu();fitWalk();
+    }else visitPlace(recallSeal.place,true);
+    queueRecall();
+    return;
+  }
   const recall=event.target.closest('[data-plaza-recall]');
   if(recall)return openPlazaRecall(recall);
   const guide=event.target.closest('[data-first-guide]');
@@ -738,7 +750,9 @@ function showState(next){
   const departing=(next.path&&!state.path)||
     (state.mode==='overview'&&next.mode==='walk'&&interacted);
   state=next;
-  const inLab=next.inRoom==='physics';
+  const inLab=next.inRoom===recallSeal.place;
+  for(const entry of mazeEntries)entry.disabled=!engine||focused||!!cameraMode||
+    !!next.rail?.aboard||!!next.shuttle?.aboard;
   if(recall&&(!inLab||!engine||next.roomUnavailable))endRecall();
   recallLaunch.hidden=!inLab||focused||!engine||!!cameraMode||expansion.active||
     next.arriving||next.roomUnavailable||!!next.guiding&&!recall;
@@ -1163,7 +1177,14 @@ function endRecall(){
   const task=recall;
   recall=null;
   if(task)recallProgress=task.destroy();
-  recallLaunch.textContent=recallProgress?'繼續路線':'記憶路線';
+  recallLaunch.textContent=recallProgress?'繼續路線':recallSeal.name;
+}
+// Direct entries, search results and earned stamps all use the same
+// landing event. Going elsewhere clears whenReady along with the visit.
+function queueRecall(){
+  if(state.arriving){whenReady=queueRecall;return;}
+  if(state.hall===recallSeal.place&&state.roomUnavailable){nearButton.focus();return;}
+  startRecall();
 }
 async function startRecall(){
   if(!engine||!labSession||recall||dialog.open||state.guiding||state.inRoom!=='physics'||recallLaunch.disabled)return;
@@ -1185,7 +1206,7 @@ async function startRecall(){
     recall.start();
   }catch(error){
     endRecall();recallLaunch.textContent='重試路線';
-    console.warn('記憶路線未載入，仍可自由參觀。',error);
+    console.warn('記憶迷宮未載入，仍可自由參觀。',error);
   }finally{recallLaunch.disabled=false;}
 }
 recallLaunch.onclick=()=>{

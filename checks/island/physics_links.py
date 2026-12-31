@@ -22,7 +22,8 @@ def verify(browser,city,out,source,width,plaza=False):
         p.screenshot(path=target/(tag+'.png'),scale='css')
     try:
         p.goto(urljoin(city,'articles.html'),wait_until='domcontentloaded')
-        terms=['物理樓記憶路線','實驗室記憶迷宮','雙縫回想','物理實驗樓記憶路線']
+        terms=['記憶迷宮','迷宮','回想','試點','物理樓記憶路線','實驗室記憶迷宮',
+               '雙縫回想','物理實驗樓記憶路線','記憶路線','記憶迷宮試點']
         if plaza:terms=['廣場的三個記號','回想三站','廣場三站','主線回想']
         for i,name in enumerate(terms):
             field=p.locator('#q')

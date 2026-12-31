@@ -1,6 +1,7 @@
 import {stops,actions,routeChoice,setTrip} from './first-route.js?v=island-streets-1';
 import {firstGoals,ground,orbit} from './passport-targets.js';
 import {learned} from './learning-record.js';
+import {recallSeal} from './challenge-labels.js?v=1';
 
 // Estimates describe a visit, never a countdown or a score. The first
 // three estimates come from the existing entry cards. Keep each control
@@ -57,6 +58,7 @@ export function openItinerary(options,refresh,loadPassport){
         <button type="button" data-pick="all">全選</button>
         <button type="button" data-pick="none">清空</button>
       </div>
+      <button type="button" data-maze>${recallSeal.name} · ${recallSeal.zone}六站　直接出發 →</button>
       <section class="plan-list" aria-label="勾選主題"></section>
       <p class="plan-explain">新手三站沿用入口估時。太空線每項抓 2 分，進太空站另留 3 分登艙和停靠。估時不含自由走動。套用後可從廣場的「地圖」開啟「鳥瞰」，飛到下一項。行程保留至重整，護照照常記錄。</p>
     </div>
@@ -103,11 +105,12 @@ export function openItinerary(options,refresh,loadPassport){
     for(const {b,el} of items){
       el.querySelector('small').textContent=b.tasks.map(t=>(learned(t.id)?'✓ ':'')+t.name).join('、');
     }
-    const {state}=options();
+    const {state,engine}=options();
     const riding=state.rail?.aboard||state.shuttle?.aboard||scene.querySelector('#mission,.city-studying');
     const hint=!total?'勾選主題後就能出發。':!next?'所選展項已完成，可以再走一次。':
       (done?('已做 '+done+' 項，約餘 '+remaining+' 分。'):'')+'下一項 · '+next;
     q('.plan-status p').textContent=riding?'先收起設備或下車，再前往下一站。':hint;
+    q('[data-maze]').disabled=busy||!!riding||!engine;
     start.disabled=busy||!total||!!riding;
     keep.disabled=busy||(!total&&!current);
     keep.textContent=total?'套用行程':'取消行程';

@@ -97,14 +97,24 @@ def check(v,fixture=None):
     assert not any(any(k in r['url'] for k in lazy) for r in plaza)
     assert SEAL not in stamps(p)
     leg('entry')
-    do('.first-route a:first-of-type')
-    find(START).wait_for()
-    at(p)
-    take('entry')
-    files=v.weight('physics')
-    assert not any(any(k in r['url'] for k in lazy) for r in files)
-    leg('labPlate')
-    do(START)
+    if v.w==390 and not f:
+        # Prove the complete route from a fresh, unparameterized city.
+        assert '?' not in p.url and '#' not in p.url
+        launch='.island-intro [data-maze]'
+        find(launch).wait_for()
+        assert find(launch).inner_text()=='記憶迷宮'
+        v.shot('origin')
+        do(launch)
+        leg('labPlate')
+    else:
+        do('.first-route a:first-of-type')
+        find(START).wait_for()
+        at(p)
+        take('entry')
+        files=v.weight('physics')
+        assert not any(any(k in r['url'] for k in lazy) for r in files)
+        leg('labPlate')
+        do(START)
     find(PANEL).wait_for()
     if v.w==390:
         find(PANEL+'[data-moving]').wait_for()

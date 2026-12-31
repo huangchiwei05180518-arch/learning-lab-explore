@@ -1,10 +1,12 @@
+import {recallSeal} from './challenge-labels.js?v=1';
+
 // Only mounted on request. Keep walking, prompts and in-room reading on
 // the same canvas, and let the ordinary guide take over again on dismissal.
 export function mountStrip(canvas,launch,act,choose,read,bind){
   const viewer=canvas.parentElement,scene=viewer.parentElement;
   const panel=document.createElement('section');
   panel.id='recall-panel';
-  panel.setAttribute('aria-label','物理樓記憶路線');
+  panel.setAttribute('aria-label',recallSeal.name);
   panel.innerHTML=`<style>${css}</style>
     <div class="rm-body">
       <div class="rm-status" role="status" aria-live="polite" aria-atomic="true">
@@ -57,7 +59,7 @@ export function mountStrip(canvas,launch,act,choose,read,bind){
       panel.toggleAttribute('data-wrong',!!wrong);
       panel.toggleAttribute('data-moving',moving);
       panel.style.setProperty('--ink',['#925315','#19635c','#445ca0','#6d407c','#92412b','#116057'][n-1]);
-      find('strong span').textContent=n+' / '+total;
+      find('strong span').textContent=(n===1?recallSeal.name+' ':'')+n+' / '+total;
       find('strong b').textContent=step.title+(quiz?'　'+quiz+' / 3':'');
       info.textContent=line;
       choices=!!buttons;
@@ -86,7 +88,7 @@ export function mountStrip(canvas,launch,act,choose,read,bind){
       go.remove();panel.remove();
       delete scene.dataset.recall;
       launch.setAttribute('aria-pressed','false');
-      launch.textContent='記憶路線';
+      launch.textContent=recallSeal.name;
     }
   };
 }

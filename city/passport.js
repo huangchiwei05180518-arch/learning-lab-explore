@@ -163,13 +163,7 @@ export function followGoal(id,options){
       options.afterLanding(()=>options.openPlazaRecall?.());
       return;
     }
-    if(task===recallSeal){
-      options.afterLanding(s=>{
-        if(s.inRoom===task.place&&!s.roomUnavailable&&!s.guiding)options.startRecall?.();
-        else if(s.hall===task.place&&s.roomUnavailable)document.getElementById('near-action')?.focus();
-      });
-      return;
-    }
+    if(task===recallSeal){options.startRecall?.();return;}
     if(fieldDesks.some(d=>d.seals.includes(task))){
       options.afterLanding(s=>{
         if(s.district!==task.place||s.guiding||s.arriving)return;
@@ -289,7 +283,7 @@ export function openPassport(options,fromTicket=false){
       <button type="button">現在去得到</button><button type="button">分區</button><button type="button">想學清單</button><button type="button" data-pp-diagrams>圖解</button><button type="button" data-pp-discover>發現</button>
     </div>
     <div class="pp-regions" role="group" aria-label="選擇區域" hidden></div>
-    <div class="pp-lead"><p class="pp-note" role="status"></p><button class="pp-invite" type="button" hidden></button></div>
+    <div class="pp-lead"><p class="pp-note" role="status"></p><button type="button" data-maze hidden>${recallSeal.name} ›</button><button class="pp-invite" type="button" hidden></button></div>
     <div class="pp-list" id="passport-list"></div>
     <footer>剪影代表還沒完成。記號、收藏和複習進度只存於此瀏覽器。</footer>`;
   const q=s=>dialog.querySelector(s);
@@ -330,7 +324,7 @@ export function openPassport(options,fromTicket=false){
       make(box,'重試載入線索',discover);
     });
   }
-  const invite=q('.pp-invite');
+  const invite=q('.pp-invite'),maze=q('[data-maze]');
   invite.onclick=()=>{tab=5;render();box.querySelector('h3').focus();};
   function showErrand(){
     const zone=station?1:0,job=errands.offer(zone),active=errands.active;
@@ -432,6 +426,7 @@ export function openPassport(options,fromTicket=false){
       el.setAttribute('aria-pressed',String(area===i));
     });
     q('.pp-regions').hidden=tab!==1;
+    maze.hidden=tab!==0||!engine||!!transit||!!station;
     invite.hidden=tab!==0||(transit&&!errands.active);
     invite.textContent=errands.active?(errands.active.rest?'歇腳收工 ›':'查看委託 ›'):station?'站內委託 ›':'島上委託 ›';
     invite.toggleAttribute('data-ready',!!errands.active);
