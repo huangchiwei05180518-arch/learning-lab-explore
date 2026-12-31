@@ -23,6 +23,26 @@ FORM="""node=>{
             step:node.dataset.step,text:node.innerText};
 }"""
 
+# A pointer-events:none trail can cover an actionable button.
+# Hit testing alone does not catch that failure.
+BENCH="""use=>{
+    const next=document.getElementById('building-visit');
+    const controls=[use,next].map(button=>{
+        const box=button.getBoundingClientRect();
+        const hit=document.elementFromPoint(box.x+box.width/2,box.y+box.height/2);
+        const covered=[...document.querySelectorAll('#viewer .lesson-trail,#viewer .trail-pin,#nearby-map')]
+          .filter(el=>{
+            const r=el.getBoundingClientRect();
+            return r.width&&r.height&&r.left<box.right&&r.right>box.left&&r.top<box.bottom&&r.bottom>box.top;
+          }).map(el=>el.id||el.className);
+        return {text:button.innerText,box:box.toJSON(),covered,
+          ok:box.height>=44&&box.width>=44&&box.x>=-1&&box.right<=innerWidth+1&&box.y>=-1&&
+            box.bottom<=innerHeight+1&&button.contains(hit)&&!covered.length&&
+            button.scrollWidth<=button.clientWidth+1&&button.scrollHeight<=button.clientHeight+1};
+    });
+    return {id:use.dataset.equipment,controls};
+}"""
+
 def visit(v,pavement=None):
     p=v.page
     def do(s):press(p,s)
@@ -113,17 +133,23 @@ def visit(v,pavement=None):
     mark('to-power')
     arrive(3)
     take('power')
-    for _ in range(3):
-        if not v.touch:
+    for step in range(3):
+        if v.touch:
+            before=p.locator(NEXT).inner_text()
+            do(NEXT)
+            p.wait_for_function("""s=>{
+                const b=document.getElementById('building-visit');
+                return !b.hidden&&![s,'停下來'].includes(b.innerText);
+            }""",arg=before)
+        else:
             follow(p)
-            continue
-        before=p.locator(NEXT).inner_text()
-        do(NEXT)
-        p.wait_for_function("""s=>{
-            const b=document.getElementById('building-visit');
-            return !b.hidden&&![s,'停下來'].includes(b.innerText);
-        }""",arg=before)
         assert p.locator(NEXT).inner_text()!='靠近走道再試'
+        if step in (1,2):
+            p.locator(USE).wait_for()
+            state=take('light' if step==1 else 'generator')
+            device=state['device']=p.locator(USE).evaluate(BENCH)
+            assert device['id']==('studyGrid' if step==1 else 'studyGrid/0'),device
+            assert all(item['ok'] for item in device['controls']),device
     if v.touch:do(USE)
     else:act(p,'e')
     p.locator(gallery.GRID).wait_for()

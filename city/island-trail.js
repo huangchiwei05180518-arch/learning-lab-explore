@@ -53,6 +53,9 @@ const style=`
   #exhibit:has(.ribbon-trace-action)>.lesson-transfer:not([hidden]){font-size:12px;padding-block:6px}
 }
 #viewer>.trail-pin{--trail-top:133px;--trail-base:calc(100% - 176px)}
+/* At the lamp and each bench the device key replaces the arrival hint.
+   The trail still owns its map slot and resumes as soon as we step away. */
+#viewer:has(#building-use[data-equipment^=studyGrid]:not([hidden]))>.lesson-trail[data-goal=power-hall],
 #viewer.city-studying>:is(.lesson-trail,.trail-pin),
 #viewer.city-demo>:is(.lesson-trail:not([data-action]),.trail-pin),
 #viewer>.lesson-trail[hidden],#viewer>.lesson-trail [hidden]{display:none!important}
