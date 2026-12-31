@@ -354,7 +354,7 @@ TOURS = {
     'metro-campus': ('metro',9,{3:'campusOffice',4:'campusTicket',5:'campusReader',6:'campusBoard'}),
     'power-hall': ('grid',10,{2:'studyGrid',3:'studyGrid/0',4:'studyGrid/1',5:'gridCall',
                               6:'studyGrid/2',7:'studyGrid/3',8:'studyGrid/4'}),
-    'wafer-hall': ('wafer',12,{**{i:'studyWafer' for i in range(2,10)},10:'waferCall'}),
+    'wafer-hall': ('wafer',12,{1:'waferGown',**{i:'studyWafer' for i in range(2,10)},10:'waferCall'}),
     'hospital': ('clinic',13,{3:'checkIn',5:'wheelchair',7:'tracing',8:'film',9:'soap',11:'studyBody'}),
     'garden': ('farm',13,{3:'seedling',4:'drip',5:'studyLeaf',6:'studyInsects',7:'harvest',8:'drip',9:'rinse',
                          10:'studyWash',11:'pack',12:'cartLight'}),

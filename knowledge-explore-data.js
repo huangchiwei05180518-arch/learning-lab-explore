@@ -524,7 +524,7 @@ const knowledgeExploreRecords = [
   {
     "id": "city-wafer-line",
     "publishedOn": "2026-11-29",
-    "href": "wafer-experiment.html",
+    "href": "knowledge-city.html?exhibit=wafer-hall",
     "type": "experiment",
     "name": "晶圓學習館｜八站產線",
     "summary": "直接操作八座 3D 製程教具，操作對準、量測分選，追蹤同一片晶圓到封裝終測。",

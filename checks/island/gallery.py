@@ -276,24 +276,18 @@ def recovery(browser,url,width,captures):
     page=new_page(browser,url+'?exhibit=wafer-hall',width,errors)
     page.locator(GUIDE).wait_for()
     assert '晶圓學習館' in page.locator('#location').inner_text()
-    page.goto(base+'/wafer-experiment.html')
-    page.wait_for_load_state('networkidle')
-    assert page.locator('#wafer-world').is_visible()
-    for i in range(9):
-        if i==2:
-            slider=page.locator('#align')
-            for _ in range(7):slider.press('ArrowRight')
-            assert slider.input_value()=='0'
-        trigger(page,'#wafer-action')
-    assert 'W001·B2' in page.locator('#wafer-id').inner_text()
-    assert '合格' in page.locator('#wafer-result').inner_text()
+    page.goto(base+'/wafer-experiment.html?from=bookmark#test')
+    page.wait_for_url(base+'/knowledge-city.html?exhibit=wafer-hall&from=bookmark#test')
+    page.locator(GUIDE).wait_for()
+    assert '晶圓學習館' in page.locator('#location').inner_text()
+    assert '無塵衣' in page.locator(GUIDE).inner_text()
     page.goto(base+'/city/power/index.html')
     for i,part in enumerate(('transmission','substation','distribution','fixture','generation')):
         trigger(page,'[data-power-next]')
         assert page.locator('[data-power-station]').get_attribute('data-stage')==part
     assert not errors,errors
     page.close()
-    print('OK original exhibit ID, independent wafer and power experiments',width,flush=True)
+    print('OK original exhibit ID, wafer bookmark and power experiment',width,flush=True)
 
 
 if __name__=='__main__':

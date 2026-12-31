@@ -87,5 +87,11 @@ export const fieldDesks=[
 ].map(({place,button,zone,source,entries})=>({
   place,button,zone,seals:entries.map(([id,name,instruction,aliases])=>({id,name,place,zone,source,instruction,aliases}))
 }));
-export const challenges=[...moonSeals,...fireSeals,...civicSeals,...sportSeals,...coastSeals,...pilotSeals,skiSeal,droneSeal,driveSeal,twinkleSeal,
+// Project this mark onto its existing experiment in the shared search index.
+export const waferSeal={
+  id:'city-wafer-line',place:'wafer-hall',name:'晶圓良率挑戰',zone:'晶圓學習館',source:'第 8 站・成品終測',
+  instruction:'在晶圓學習館完成八站產線，再調曝光時間、溫度與潔淨度，讓整批模擬晶粒達標。',
+  aliases:['良率挑戰','晶圓良率'],experiment:true
+};
+export const challenges=[...moonSeals,...fireSeals,...civicSeals,...sportSeals,...coastSeals,...pilotSeals,skiSeal,droneSeal,driveSeal,twinkleSeal,waferSeal,
   ...fieldDesks.flatMap(d=>d.seals)];

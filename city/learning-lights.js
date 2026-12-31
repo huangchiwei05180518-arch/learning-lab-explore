@@ -3,7 +3,7 @@
 import {learned} from './learning-record.js';
 import {actions,stops} from './first-route.js?v=island-streets-1';
 import {firstGoals,ground,orbit} from './passport-targets.js';
-import {moonSeals,fireSeals,civicSeals,sportSeals,coastSeals,pilotSeals,skiSeal,droneSeal,driveSeal,twinkleSeal,fieldDesks} from './challenge-labels.js?v=1';
+import {moonSeals,fireSeals,civicSeals,sportSeals,coastSeals,pilotSeals,skiSeal,droneSeal,driveSeal,twinkleSeal,waferSeal,fieldDesks} from './challenge-labels.js?v=1';
 
 const seals=rows=>rows.map(s=>[s.id,s.name]);
 const sets=[
@@ -17,6 +17,7 @@ const sets=[
   [droneSeal.place,droneSeal.zone,seals([droneSeal])],
   [driveSeal.place,driveSeal.zone,seals([driveSeal])],
   [twinkleSeal.place,twinkleSeal.zone,seals([twinkleSeal])],
+  [waferSeal.place,waferSeal.zone,seals([waferSeal])],
   ...fieldDesks.map(d=>[d.place,d.zone,seals(d.seals)])
 ];
 const levels=['暗','進行中','亮'];

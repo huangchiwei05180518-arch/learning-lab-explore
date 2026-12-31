@@ -63,17 +63,26 @@ export function cleanProfile(s,site,near=false){
       }
     }else box(steel,u,6.987,h,1.056,.133,2.152);
   }
+  const tile=[0x80ceca,0xace0d6,0x537aa9,0x736bab,0x9aa7df,0xb8bee7,0x528cba,0x438cab];
+  const y=4.968,z=n-.463;
   if(!near){
-    s.rod(blue,c,4.973,n-.305,1.008,.166,1.008,Math.PI/2);
+    // Keep the same rim, die grid and orientation flat across the street.
+    // The coarse silhouette uses only the shared street boxes and rods.
+    s.rod(cream,c,y,z+.086,1.096,.173,1.096,Math.PI/2);
+    s.rod(dark,c,y,z-.009,.956,.035,.956,Math.PI/2);
+    for(let i=-2;i<=2;i++)for(let k=-2;k<=2;k++){
+      if(Math.abs(i)+Math.abs(k)===4)continue;
+      box(tile[(i+k+8)%tile.length],c+i*.344,y+k*.344,z-.048,.308,.308,.052);
+    }
+    box(cream,c,y-.854,z-.066,1.107,.059,.066);
+    for(let i=-5;i<=5;i++)if(Math.abs(i)>1)box(steel,c+i*.663,4.645,n-.138,.069,1.053,.086);
     return;
   }
   // Iridescent dies sit inside a circle cut by a short orientation flat.
-  const y=4.968,z=n-.463;
   box(dark,c,y,n-.233,1.182,1.481,.478);
   s.tube(dark,[c,y,z+.088],[c,y,z],1.097,1.097,44);
   s.ring(cream,c,y,z-.029,1.001,.058);
   s.ring(white,c,y,z-.032,1.089,.029);
-  const tile=[0x80ceca,0xace0d6,0x537aa9,0x736bab,0x9aa7df,0xb8bee7,0x528cba,0x438cab];
   for(let i=-4;i<=4;i++)for(let k=-4;k<=4;k++){
     if(Math.hypot(i,k)>4.451||k===-4)continue;
     box(tile[(i+k+8)%tile.length],c+i*.193,y+k*.193,z-.026,.176,.173,.047);

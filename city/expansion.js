@@ -561,14 +561,13 @@ export function createCityExpansion({go,showDialog,getEngine,observationEntry,in
         appendExperimentSearch?.('knowledge-city','知識島嶼',localPlaces,'guide');
       }
       if(place.id==='wafer-hall'){
-        appendExhibitRoute(place,'沿地面數字走到 1 至 8 號設備。完成或中途離開都可回原門，再接回市政街。');
+        appendExhibitRoute(place,'門邊取無塵衣，進館後在 1 號機台按「操作」。終測後挑戰良率，或選「回到入口」沿原路出館。');
         waferMount=element('div',null,{id:'wafer-lab','data-city-wafer-anchor':''});
         waferMount.hidden=true;
-        const waferLink=element('a','開啟晶圓八站小實驗',{href:'wafer-experiment.html',class:'city-wafer-direct'});
-        localActions.append(waferMount,exhibitRouteDetails,waferLink);
+        localActions.append(waferMount,exhibitRouteDetails);
         waferRun??=createWaferUI(token=>getEngine()?.setWaferWorkpiece?.(token),
           (id,opener,station)=>reading.card(id,opener,'晶圓學習館・第 '+station+' 站'),
-          index=>getEngine()?.toStation?.('wafer-hall',index));
+          index=>getEngine()?.toStation?.('wafer-hall',index),showDialog,()=>getEngine()?.wearingGown?.());
         waferRun.mount(waferMount);
         appendExperimentSearch?.('city-wafer-line','晶圓產線',exhibitRoute);
         appendExperimentSearch?.('city-wafer-line','晶圓產線',exhibitRouteDetails);

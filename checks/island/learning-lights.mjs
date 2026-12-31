@@ -22,12 +22,12 @@ const {complete}=await import('../../city/learning-record.js');
 const {lightPlan}=lights;
 const plans=lightPlan(()=>false);
 assert.equal(plans.lit,0);
-assert.equal(plans.buildings.size,13);
-assert.equal(plans.circuits.length,18);
-assert.deepEqual(plans.circuits.map(g=>g.total),[1,1,1,7,5,moonSeals.length,fireSeals.length,civicSeals.length,sportSeals.length,coastSeals.length,pilotSeals.length,1,1,1,1,3,1,1]);
+assert.equal(plans.buildings.size,14);
+assert.equal(plans.circuits.length,19);
+assert.deepEqual(plans.circuits.map(g=>g.total),[1,1,1,7,5,moonSeals.length,fireSeals.length,civicSeals.length,sportSeals.length,coastSeals.length,pilotSeals.length,1,1,1,1,1,3,1,1]);
 const ids=plans.circuits.flatMap(g=>g.tasks.map(([id])=>id));
 assert.equal(new Set(ids).size,15+challenges.length);
-assert.equal(lightPlan(()=>true).lit,18);
+assert.equal(lightPlan(()=>true).lit,19);
 const observer=lightPlan(id=>id===twinkleSeal.id);
 assert.equal(observer.buildings.get('observatory').level,2);
 assert.equal(observer.buildings.get('fire-station').level,0);
@@ -117,12 +117,12 @@ for(const d of landmarks){
   }
 }
 // The alpine trail has a directory lamp, without a building or facade.
-assert.equal(lights.lights.lit,16);
+assert.equal(lights.lights.lit,17);
 assert.equal(lights.lights.buildings.get(skiSeal.place).level,0);
 complete(skiSeal.id);complete(skiSeal.id);
-assert.equal(lights.lights.lit,17);
+assert.equal(lights.lights.lit,18);
 assert.equal(lights.lights.buildings.get(droneSeal.place).level,0);
 complete(droneSeal.id);complete(droneSeal.id);
-assert.equal(lights.lights.lit,18);
+assert.equal(lights.lights.lit,19);
 assert.ok(peak<=16*1024);
-console.log('PASS no arrival credit, 18 circuits,',ids.length,'measurements, per-block geometry disposal, one material');
+console.log('PASS no arrival credit, 19 circuits,',ids.length,'measurements, per-block geometry disposal, one material');

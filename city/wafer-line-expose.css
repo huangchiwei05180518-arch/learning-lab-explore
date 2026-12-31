@@ -12,6 +12,9 @@
   .scene:not(:fullscreen):not(.scene-expanded):has(> #city-place-controls[data-city-open-exhibit]:not([hidden]) .wf-line:is([data-wafer-stage=expose],[data-wafer-stage=inspect])) .viewer.walking {
     height:clamp(104px,25dvh,160px);min-height:0
   }
+}
+/* Landscape touch uses a narrow sidebar even on a wide viewport. */
+@media (max-width:700px), (max-height:500px) {
   .wf-line:is([data-wafer-stage=expose],[data-wafer-stage=inspect]) {padding:.5rem;line-height:1.28}
   .wf-line:is([data-wafer-stage=expose],[data-wafer-stage=inspect]) :is(.wf-line-kicker,.wf-line-asset,.wf-line-caption,.wf-line-next) {display:none}
   .wf-line:is([data-wafer-stage=expose],[data-wafer-stage=inspect]) .wf-line-title {font-size:1.04rem;margin:0}
@@ -61,7 +64,9 @@
   body:has(#city-place-controls[data-city-open-exhibit]:not([hidden]) .wf-line:is([data-wafer-stage=expose],[data-wafer-stage=inspect])) {
     overflow-anchor:none
   }
-  .wf-line:is([data-wafer-stage=expose],[data-wafer-stage=inspect]) .wf-line-ready {font-size:.79rem}
+}
+@media (max-width:700px), (max-height:500px) {
+  .wf-line:is([data-wafer-stage=expose],[data-wafer-stage=inspect]) .wf-line-ready {font-size:.82rem}
   .wf-line[data-wafer-stage=inspect] .wf-probe-map {margin-top:.3rem;padding:.32rem .36rem}
   .wf-line[data-wafer-stage=inspect] .wf-probe-grid {gap:.18rem;margin:.23rem 0 .03rem}
   .wf-line[data-wafer-stage=inspect] .wf-probe-grid li {padding:.12rem .14rem;font-size:.73rem;line-height:1.25}

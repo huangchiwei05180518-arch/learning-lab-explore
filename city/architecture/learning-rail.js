@@ -17,6 +17,7 @@ function railMount(d,lod){
       case 'fire-station':return [x+.13,2.837,z+3.394,0,2.41];
       case 'police-station':return [x,2.641,z+3.678,0,4.28];
       case 'spaceport':return [s.hall[0]-.191,2.729,0,yaw,2.714];
+      case 'wafer-hall':
       case 'power-hall':return [x,2.563,s.front-.429,yaw,2.925];
     }
   }

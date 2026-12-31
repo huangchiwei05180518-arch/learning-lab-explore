@@ -1,4 +1,4 @@
-import {challenges} from './city/challenge-labels.js?v=field-1';
+import {challenges} from './city/challenge-labels.js?v=wafer-yield-1';
 import {firstGoals,ground,orbit} from './city/passport-targets.js?v=passport-2';
 import {diagramEntry} from './diagram-entry.js?v=1';
 (()=>{'use strict';
@@ -6,13 +6,15 @@ const {normalize,compact,match,sectionHit,snippet,highlightRanges,broaderMatch,s
 // Match the existing experiment or island guide. Neither the underlying
 // records nor the number of catalogue entries change when a badge is added.
 const islandGoals=[
-  ...challenges,
+  ...challenges.filter(g=>!g.experiment),
   ...ground.map(([id,name,source])=>({id,name,source,zone:'太空中心'})),
   ...orbit.map(([id,name,source])=>({id,name,source,zone:'太空站',boarding:true}))
 ];
+const experimentGoals=new Map(challenges.filter(g=>g.experiment).map(g=>[g.id,g]));
 const all=unifiedSearchItems.map(r=>{
   if(r.type==='article')return {...r,sections:knowledgeArticleSections[r.href]||[]};
-  const goals=r.type==='experiment'&&firstGoals.has(r.id)?[{name:firstGoals.get(r.id)}]:
+  const goals=r.type==='experiment'&&experimentGoals.has(r.id)?[experimentGoals.get(r.id)]:
+    r.type==='experiment'&&firstGoals.has(r.id)?[{name:firstGoals.get(r.id)}]:
     r.type==='guide'&&r.id==='knowledge-city'?islandGoals:null;
   return goals?{...r,goals,aliases:[...new Set([...(r.aliases||[]),...goals.flatMap(g=>[g.name,g.zone].filter(Boolean))])]}:r;
 });
@@ -22,7 +24,7 @@ const passport=new Map();
 for(const item of all){
   for(const goal of item.goals||[]){
     const url=new URL(item.href,location.href);
-    if(goal.id){
+    if(goal.id&&!goal.experiment){
       url.searchParams.set('place',goal.place||'spaceport');
       url.searchParams.set('goal',goal.id);
     }

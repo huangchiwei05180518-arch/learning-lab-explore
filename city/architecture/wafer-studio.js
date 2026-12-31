@@ -11,7 +11,9 @@ import {galleryShell,faculty} from './gallery-shell.js';
 import {machine} from './wafer-machines.js';
 import {waferHall,waferPlan} from '../wafer-hall.js?v=v322-three-way-1';
 import {buildWaferWorkpiece} from '../wafer-equipment.js?v=city-wafer-line-1-probe-compact-1';
-import {waferStations,waferStationById,waferStationAt,staffDesk} from './wafer-plan.js';
+import {waferStations,waferStationById,waferStationAt,staffDesk,gownRack} from './wafer-plan.js';
+import {waferWorks} from './wafer-collection.js';
+import {buildLocker} from './wafer-locker.js';
 
 const benches=waferStations.map(t=>t.bench).concat(staffDesk);
 const c=waferPlan.x,n=site.front,pi=Math.PI;
@@ -21,7 +23,7 @@ export const duty=benches.flatMap(t=>t.ports).concat([
 export function* build(list){
   let s=studio(list);
   galleryShell(s,site,waferHall.name,benches);s.finish();yield;
-  s=studio(list);cleanProfile(s,site,true);s.finish();yield;
+  s=studio(list);cleanProfile(s,site,true);buildLocker(s,gownRack);s.finish();yield;
   s=studio(list);
   faculty(s,staffDesk,false);
   s.sign(waferHall.name,c,site.extension?3.133:2.926,site.back-.252,2.37,.345,pi,'#183e54');
@@ -41,8 +43,7 @@ export function display(list,token){
   const station=waferStationById.get(token.station);
   if(!station)return;
   const s=studio(list);
-  // Same state and workpiece as the standalone experiment. Bake it into
-  // one shared finish and use a round profile at arm's length.
+  // Bake the travelling workpiece into one shared finish at arm's length.
   buildWaferWorkpiece({
     box:s.box,
     rod(c,x,y,z,r,h){s.tube(c,[x,y-h/2,z],[x,y+h/2,z],r,r,r>.1?32:8);}
@@ -56,18 +57,22 @@ export function display(list,token){
 }
 export function fixtureAt(place){
   const p=site.locate(place);
+  if(gownRack.reach('take',p.x,p.z)&&inSight(p,gownRack.position))
+    return [gownRack.id,'穿上無塵衣','已穿好・放回衣櫃'];
   if(!contains(p.x,p.z,site.enclosure))return null;
   if(staffDesk.within(p.x,p.z,[-.575,.575,.563,1.784])&&inSight(p,staffDesk.position))
     return ['waferCall','確認交接單','放回交接單'];
   const t=waferStationById.get(waferStationAt(place.x,place.z));
   return t&&inSight(p,t.bench.position,.46)?['studyWafer','操作 '+t.i+'・'+t.name]:null;
 }
+const change='到門邊換無塵衣';
 export const walks=[withWing(site,{
+  observations:new Map([[change,waferWorks.find(w=>w.id==='gowns').note]]),
   id:'wafer-hall',clearance:.064,lessonStops:waferStations.map(t=>t.i),near:({x,z})=>contains(x,z,site.approach),
   via:[[c,n-.691],[c,n+.63],[c,47.427],[c,49.895],
     ...waferStations.map(t=>[t.ax,t.az]),[c+1.397,n+.831]],
   stops:[
-    ['循青綠線進館',c,n+.776,pi,-.168],
+    [change,...gownRack.views[0]],
     ...waferStations.map(t=>['到 '+t.i+'・'+t.name,...t.bench.views[0]]),
     ['看交接臺',...staffDesk.views[0]],
     ['循金黃線出館',c,n+1.535,0,-.183],

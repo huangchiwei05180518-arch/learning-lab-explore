@@ -3,8 +3,13 @@ import {waferSteps} from '../wafer-line-model.mjs?v=city-wafer-line-1-probe-comp
 import {waferLab as site} from './sites.js';
 import {fixture} from './fixtures.js';
 
-// Keep the eight landing marks and the machine centres used by the
-// standalone experiment. The drawing axes also locate the travelling part.
+// The same fixture positions the cabinet, limits the sidewalk collision
+// and frames the visitor. The clear span of the door stays unchanged.
+export const gownRack=fixture('waferGown',[site.door[1]+.791,0,site.front-.124,Math.PI],
+  [-.605,.605,-.045,.241],{
+    views:[[0,1.91,0,-.122]],actions:{take:[-.86,.86,.257,2.23]}
+  });
+// The drawing axes also locate the travelling part.
 export const waferStations=Object.freeze(waferSteps.map((step,i)=>{
   const [x,z,side,d,color]=waferEquipment[step.id];
   const yaw=side?side*Math.PI/2:Math.PI;

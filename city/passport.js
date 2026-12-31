@@ -1,7 +1,8 @@
 import {diagrams} from '../diagram-entry.js?v=1';
 import {firstGoals,ground,orbit} from './passport-targets.js';
 import {actions,stops} from './first-route.js?v=island-streets-1';
-import {challenges,twinkleSeal,fieldDesks} from './challenge-labels.js?v=1';
+import {challenges,twinkleSeal,waferSeal,fieldDesks} from './challenge-labels.js?v=1';
+import {waferStationById} from './architecture/wafer-plan.js';
 import {learned,newestMarks} from './learning-record.js';
 import {recommend} from './review-clock.js';
 import {errands} from './errands.js';
@@ -122,6 +123,7 @@ const gear={
   'sport-shot':'#play-hoop[data-at-hoop]', 'sport-fence':'#play-fence[data-at-piste]'
 };
 function challengeDesk({place,id}){
+  if(id===waferSeal.id&&learned(id))return [waferStationById.get('test').i,'studyWafer'];
   if(id==='fire-drive')return [2,'studyDrive'];
   if(place==='fire-station')return [0,'studyIntake'];
   if(place==='police-station')return [5,'studyTraffic'];
@@ -134,7 +136,7 @@ function revisit(goal,options){
   const equipment=challengeDesk(goal)?.[1];
   const selector=gear[goal.id]||(equipment&&'#building-use[data-equipment="'+equipment+'"]');
   const control=selector&&document.querySelector(selector);
-  if(control&&!control.hidden&&control.getClientRects().length){
+  if(control&&!control.hidden&&control.getClientRects().length&&(goal!==waferSeal||s.waferStation==='test')){
     control.focus({preventScroll:true});
     return;
   }
@@ -371,7 +373,7 @@ export function openPassport(options,fromTicket=false){
       if(!goal)continue;
       const row=document.createElement('div');
       row.className='pp-receipt';
-      const ink=goal.id===twinkleSeal.id?symbols.star:goal.place==='spaceport'?symbols.rocket:goal.place==='fire-station'?symbols.flame:
+      const ink=goal===waferSeal?symbols.panel:goal.id===twinkleSeal.id?symbols.star:goal.place==='spaceport'?symbols.rocket:goal.place==='fire-station'?symbols.flame:
         goal.place==='police-station'||goal.place==='camp-visitor'?symbols.badge:goal.place==='aviation-terminal'?symbols.plane:
         goal.id==='port-hf3'?symbols.window:
         goal.id==='pilot-drone'?symbols.camera:symbols.shoe;

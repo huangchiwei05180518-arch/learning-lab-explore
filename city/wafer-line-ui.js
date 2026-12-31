@@ -1,5 +1,7 @@
 import {createWaferLine,waferSteps,waferWork,stationIdForAction} from './wafer-line-model.mjs?v=city-wafer-line-1-probe-compact-1';
 import {mountWaferOverlay} from './overlay.mjs?v=city-wafer-overlay-1';
+import {waferSeal} from './challenge-labels.js?v=1';
+import {learned} from './learning-record.js';
 const index=new Map(waferSteps.map((s,i)=>[s.id,{...s,i:i+1}]));
 const additionalCards=new Map([
   ['load', ['wafer-loading', '晶圓進料']],
@@ -14,17 +16,47 @@ const intel='https://www.intel.com/content/www/us/en/newsroom/tech101/manufactur
 const ase='https://ase.aseglobal.com/ch/test-services/';
 const rejected=phase=>['reject','electrical-reject'].includes(phase);
 
-export function createWaferUI(onToken,openCard,walkTo){
+export function createWaferUI(onToken,openCard,walkTo,showDialog,wearingGown){
   const line=createWaferLine();
+  let practice,retry=0;
+  async function openChallenge(){
+    const d=dom.panel.ownerDocument;
+    const host=d.createElement('div');
+    showDialog('resource',waferSeal.name,dom.challenge,waferSeal.source);
+    d.getElementById('exhibit-body').append(host);
+    host.setAttribute('role','status');
+    host.textContent='準備晶圓檢查台…';
+    const visible=()=>host.isConnected&&host.closest('dialog')?.open;
+    try{
+      const path='./wafer-yield.js?v=1';
+      const mod=await import(retry?path+'&retry='+retry:path);
+      if(!visible())return;
+      host.removeAttribute('role');
+      practice??=mod.newTrial(wearingGown?.());
+      mod.showTrial(host,practice,()=>showStatus());
+    }catch{
+      if(!visible())return;
+      retry++;
+      host.textContent='檢查台未載入，原本的終測紀錄仍在。';
+      const button=d.createElement('button');
+      button.type='button';button.textContent='重試載入';
+      button.addEventListener('click',openChallenge);
+      host.append(button);
+    }
+  }
   let active='',fallback=false,moving=false,dom=null,overlay=null,message='',previewOffset=-7;
   const visual=()=>{
     const p=line.snapshot();
     const station=!fallback&&active&&stationIdForAction(p.next)===active&&active!=='load'?active:p.stage;
     onToken?.(station&&p.waferId?{station,phase:p.phase,offset:p.offset,workId:p.workId,dies:p.dies,selected:p.selected}:null);
   };
+  function nextMachine(){
+    const p=line.snapshot();
+    return index.get(p.phase==='qualified'?'test':stationIdForAction(p.next));
+  }
   function transfer(){
     if(!dom||!walkTo)return;
-    const pending=index.get(stationIdForAction(line.snapshot().next));
+    const pending=nextMachine();
     dom.travel.hidden=!!(fallback||!active||!pending||pending.id===active);
     dom.travel.setAttribute('aria-disabled',String(moving));
     dom.travel.textContent=moving?'移動中，關閉可停下':pending?'走到 '+pending.i+'・'+pending.name:'';
@@ -79,7 +111,11 @@ export function createWaferUI(onToken,openCard,walkTo){
     // Transfer focus while the initiating button is still enabled. Native disable can
     // otherwise blur it first, forcing a second scroll in a short in-page exhibit.
     if(focusFromAction&&!!step&&!expectedHere&&status)dom.ready.focus({preventScroll:true});
-    dom.main.hidden=!step||(active==='inspect'&&visibleMap);
+    const terminal=p.phase==='qualified',stamped=learned(waferSeal.id);
+    dom.panel.toggleAttribute('data-fallback',fallback);
+    dom.challenge.hidden=active!=='test'||(!terminal&&!stamped);
+    dom.challenge.textContent=(stamped?'✓ 再玩':'開始')+waferSeal.name;
+    dom.main.hidden=!step||terminal||(active==='inspect'&&visibleMap);
     dom.main.disabled=!!step&&!expectedHere;
     dom.ready.dataset.state=rejected(p.phase)?'reject':p.phase==='qualified'?'qualified':'default';
     dom.probeMap.hidden=!visibleMap;
@@ -120,7 +156,7 @@ export function createWaferUI(onToken,openCard,walkTo){
        showStatus(true);
        visual();
        if(redirect){
-         const target=active==='expose'?dom.align.querySelector('input[type=range]'):dom.main;
+         const target=active==='expose'?dom.align.querySelector('input[type=range]'):!dom.challenge.hidden?dom.challenge:dom.main;
          target?.focus({preventScroll:true});
          const drawer=dom.panel.closest('#city-place-controls');
          if(drawer)drawer.scrollTop=0;
@@ -139,11 +175,14 @@ export function createWaferUI(onToken,openCard,walkTo){
     const label=make('div'),lineText=make('p','wf-line-id'),next=make('p','wf-line-next');
     label.append(lineText,next);row.append(work,label);
     const main=make('button','wf-line-main');main.type='button';
+    const challenge=make('button','wf-line-yield');
+    challenge.type='button';challenge.setAttribute('aria-haspopup','dialog');
+    challenge.addEventListener('click',openChallenge);
     const travel=make('button','wf-line-walk');
     travel.type='button';travel.hidden=true;
     travel.addEventListener('click',()=>{
       if(moving||fallback)return;
-      const pending=index.get(stationIdForAction(line.snapshot().next));
+      const pending=nextMachine();
       if(pending&&pending.id!==active)walkTo?.(pending.i-1);
     });
     const ready=make('p','wf-line-ready');ready.setAttribute('role','status');ready.setAttribute('aria-live','polite');ready.setAttribute('aria-atomic','true');ready.tabIndex=-1;
@@ -177,9 +216,9 @@ export function createWaferUI(onToken,openCard,walkTo){
     const exposeNotes=make('details','wf-line-expose-notes'),exposeContent=make('div','wf-line-expose-more');
     exposeNotes.append(make('summary','','圖例、對準說明與知識卡'),exposeContent,
       cardButton('wafer-alignment-exposure','晶圓對準與曝光',3));
-    panel.append(kicker,heading,asset,caption,row,align,main,ready,travel,probeMap,exposeNotes,probeNotes,stationNotes,notes);
+    panel.append(kicker,heading,asset,caption,row,align,main,ready,challenge,travel,probeMap,exposeNotes,probeNotes,stationNotes,notes);
     host.replaceChildren(panel);
-    dom={panel,kicker,heading,asset,caption,work,line:lineText,next,main,ready,travel,align,exposeNotes,exposeContent,probeMap,probeNotes,stationNotes,stationTip,stationCards,cardButton,tiles,pick};
+    dom={panel,kicker,heading,asset,caption,work,line:lineText,next,main,ready,challenge,travel,align,exposeNotes,exposeContent,probeMap,probeNotes,stationNotes,stationTip,stationCards,cardButton,tiles,pick};
     main.addEventListener('click',()=>{
       const p=line.snapshot();
       const hadMainFocus=d.activeElement===main;

@@ -1944,6 +1944,7 @@ export async function startWalk(canvas, onChange, onLost, {stage,cards=new Map()
     getShadowDistance(){return shadowDistance;},
     setShadowDistance(value){shadowDistance=value;refresh();},
     setWaferWorkpiece(token){if(blocks.setDisplay('wafer',token))refresh();},
+    wearingGown(){return equipment.active('waferGown');},
     toStation(id,index,arrive,waypoint=false){
       if(disposed||paused||labView||place.flying||!visit.toStation(id,index,arrive,waypoint))return false;
       thumbs?.reset();keys.clear();tapKey='';lastTime=0;notify();refresh();return true;
