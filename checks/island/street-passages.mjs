@@ -26,7 +26,12 @@ assert.ok(Math.abs(shopX-skyX)<.16);
 assert.equal(fireLookoutAt(...frontage.world(watchX,bendZ)),'turn');
 assert.equal(marketAt(...frontage.world(shopX,mid(sky,2))),'path');
 assert.equal(marketAt(...mall.world(...mall.entrances['clothing-shop'])),'approach');
-assert.equal(marketAt(...marketSite.world(...marketSite.entrances.market)),'entry');
+const [gateX,gateZ]=marketSite.entrances.market;
+for(const gap of [-.18,0,.206,.41]){
+  assert.equal(marketAt(...marketSite.world(gateX,gateZ+gap)),'entry');
+}
+assert.notEqual(marketAt(...marketSite.world(gateX,gateZ+.6)),'entry');
+assert.notEqual(marketAt(13,41),'entry');
 for(const z of [38.06,39,40.4]){
   for(const x of [civic.entrances['police-station'][0],-38.17,fire.lookout.x]){
     const expected=x===fire.lookout.x?'fire-station':'police-station';

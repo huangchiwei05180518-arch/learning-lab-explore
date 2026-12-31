@@ -67,6 +67,9 @@ def street(v,take,n):
         advance(v,x,z)
         snap=take(f'leg-{n}-{i}')
         snap['next']=[x,z]
+        snap['way']=p.locator('#walking-cue:visible').all_inner_texts()
+        if n==3 and i in (1,2):
+            assert snap['way'] and '電力教學站' in snap['way'][0] and '實驗樓' not in snap['way'][0],snap
         if n==3 and i==3:v.weight('west')
     look(p,pi if n==3 else 0,.07)
     at(p)

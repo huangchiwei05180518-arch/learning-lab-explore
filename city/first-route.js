@@ -16,6 +16,19 @@ try{free=localStorage.getItem(preference)==='off';}catch{}
 export const freeWalk=()=>!trip&&free;
 export const routeStops=()=>trip?.front||(free?[]:stops);
 export const nextInPlaza=()=>stops.find(([id])=>!learned(actions[id]));
+// The inset and the street strip share the same unfinished activity.
+// Only replace general directions at the shared plaza fork. Leave local
+// activities, transit, custom plans and unguided walks to their own signs.
+export const firstPending=()=>routeStops().find(([key])=>!learned(actions[key]));
+export function plazaDirection(s){
+  if(s.inRoom||s.door||s.district||s.elevation||s.guiding||trip||
+     (s.centerWay!=='plaza'&&s.centerWay!=='plaza-exit'))return '';
+  const id=firstPending()?.[0];
+  if(id==='power-hall')return s.centerWay==='plaza-exit'?
+    '沿學校西側往南，到商場轉向電力教學站。':'去電力教學站，先走到學校西側。';
+  if(id==='museum'&&s.centerWay==='plaza')return '博物館在美術館東側，進館看《迴帶》。';
+  return '';
+}
 export function setFreeWalk(value){
   if(trip||free===value)return;
   free=value;

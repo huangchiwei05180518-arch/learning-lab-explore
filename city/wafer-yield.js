@@ -132,8 +132,7 @@ export function showTrial(host,t,update){
     }
     host.dataset.result=!same?'ready':current.pass?'pass':'retry';
     note.textContent=!same?(current?'這次改了哪些條件？測一次再比較。':'先測一次，再改一個條件比較。')
-      :current.pass?comparison(previous,current)+'達標，護照已蓋章。'
-      :'未達標。'+hint(current);
+      :comparison(previous,current)+(current.pass?'達標，護照已蓋章。':'未達標。'+hint(current));
     run.textContent=!current?'檢測良率':same?'改一個條件再測':'重新檢測';
     run.setAttribute('aria-disabled',String(!!same));
   }

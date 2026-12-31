@@ -28,7 +28,7 @@ export function createWaferUI(onToken,openCard,walkTo,showDialog,wearingGown){
     host.textContent='準備晶圓檢查台…';
     const visible=()=>host.isConnected&&host.closest('dialog')?.open;
     try{
-      const path='./wafer-yield.js?v=1';
+      const path='./wafer-yield.js?v=2';
       const mod=await import(retry?path+'&retry='+retry:path);
       if(!visible())return;
       host.removeAttribute('role');

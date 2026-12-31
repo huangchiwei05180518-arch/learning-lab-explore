@@ -1,6 +1,6 @@
 import {trail,legText} from './path-hud.js';
 import {learned} from './learning-record.js';
-import {stops,actions,routeStops,routeChoice} from './first-route.js?v=island-streets-1';
+import {stops,actions,routeStops,routeChoice,firstPending} from './first-route.js?v=island-streets-1';
 import {doors,halls,outsideDoor,canWalk} from './places.js?v=island-streets-1';
 import {pathTo} from './architecture/visits.js';
 import {gridHall} from './architecture/sites.js';
@@ -106,7 +106,6 @@ const gridDoor=gridHall.world(powerPlan.x,powerPlan.front+.48);
 
 const entries=Object.fromEntries(doors.map(d=>[d.id,d.site.world(0,.24)]));
 const plazaWalk={via:plazaCorners,clearance:.045};
-const firstPending=()=>routeStops().find(([key])=>!learned(actions[key]));
 const speed=3.9;
 
 // The inset draws the whole path. Speak only for the upcoming bend, from

@@ -1,7 +1,7 @@
 // Stop, resume and itinerary ownership. No room, stamp or route is inferred
 // from visiting a location. The browser walk covers the real measurements.
 import assert from 'node:assert/strict';
-import {actions,stops,routeStops,nextInPlaza,freeWalk,setFreeWalk,setTrip} from '../../city/first-route.js?v=island-streets-1';
+import {actions,stops,routeStops,firstPending,plazaDirection,nextInPlaza,freeWalk,setFreeWalk,setTrip} from '../../city/first-route.js?v=island-streets-1';
 import {plazaSeal,passportSeals,challenges} from '../../city/challenge-labels.js?v=1';
 import {lightPlan} from '../../city/learning-lights.js?v=1';
 import {complete,learned} from '../../city/learning-record.js';
@@ -9,20 +9,29 @@ import {exteriorLeg,turnNotice} from '../../city/island-trail.js';
 import {planFor} from '../../city/itinerary.js';
 globalThis.window=new EventTarget();
 assert.equal(nextInPlaza(),stops[0]);
+const fork={centerWay:'plaza',campusWay:'entrance'};
+assert.equal(plazaDirection(fork),'');
 setFreeWalk(true);
 assert.ok(freeWalk());
 assert.deepEqual(routeStops(),[]);
+assert.equal(firstPending(),undefined);
 const trip=planFor(['museum','orbit'],20);
 setTrip(trip);
 assert.ok(!freeWalk());
 assert.equal(routeStops(),trip.front);
 assert.deepEqual(routeStops(),[stops[1]]);
+assert.equal(firstPending(),stops[1]);
+assert.equal(plazaDirection(fork),'');
 setTrip(null);
 assert.ok(freeWalk());
 complete(actions.physics);
 assert.equal(nextInPlaza(),stops[1]);
 setFreeWalk(false);
 assert.equal(routeStops(),stops);
+assert.match(plazaDirection(fork),/博物館/);
+for(const other of [{inRoom:'physics'},{door:'museum'},{elevation:-3},{district:'school'},{guiding:true},{centerWay:'street'}]){
+  assert.equal(plazaDirection({...fork,...other}),'');
+}
 complete(actions['power-hall']);
 assert.equal(nextInPlaza(),stops[1]);
 complete(actions.museum);

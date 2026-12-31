@@ -122,6 +122,7 @@ const shortViews=portEquipment.map(([d])=>{
   const tilt={missionBoard:0,crewSeal:.137,crewWindow:-.184,recovery:-.035,studyFlight:.277};
   return {x,z,yaw,pitch,offset:tilt[d.id]||0};
 });
+const gridViews=powerBenches.map(b=>gridHall.pose(b.views[0]));
 function frameExhibit(camera,place,height){
   // In portrait fit the feed, both rollers and the two outputs at the
   // marked viewing point, without altering the stored orientation.
@@ -132,6 +133,23 @@ function frameExhibit(camera,place,height){
   if(place.room==='museum'&&camera.aspect<.94){
     const frame=galleryLens(place,camera.aspect);
     if(frame)camera.fov=T.MathUtils.lerp(camera.fov,Math.max(frame,camera.fov),T.MathUtils.smoothstep(-place.z,0,.91));
+  }
+  // At each desk, keep the physical progress rail inside the frame and
+  // above the thumb controls. Fade out on departure or free look without
+  // moving the saved pose or shifting the painted floor markers.
+  if(!place.room&&!place.flying&&!place.elevation&&gridHall.within(place.x,place.z,gridHall.enclosure)){
+    for(const [x,z,yaw,pitch] of gridViews){
+      const d=Math.hypot(x-place.x,z-place.z)/gridHall.scale;
+      if(d>=.74)continue;
+      const weight=(1-T.MathUtils.smoothstep(d,.11,.74))*
+        T.MathUtils.smoothstep(Math.cos(place.yaw-yaw),.7,.995);
+      const portrait=(1-T.MathUtils.smoothstep(camera.aspect,.86,1.54))*
+        (1-T.MathUtils.smoothstep(height,442,645));
+      // Keep the controls clear in landscape while retaining a large model.
+      const low=(1-T.MathUtils.smoothstep(height,320,462))*(1-portrait);
+      camera.fov+=weight*Math.max(0,81+26*portrait+13*low-camera.fov);
+      return -(.105+.065*low)*weight*(1-T.MathUtils.smoothstep(Math.abs(place.pitch-pitch),.08,.76));
+    }
   }
   if(height>=432||place.flying||place.elevation||place.room||
      !spaceCentre.within(place.x,place.z,spaceCentre.approach))return 0;

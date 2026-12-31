@@ -115,6 +115,11 @@ def check(v):
     press(p,RUN)
     scores(v,'failed','retry',11)
     assert EARN not in stamps(p)
+    slider(v,'time',2)
+    press(p,RUN)
+    t=scores(v,'middle','retry',16)
+    assert '上次 11 顆' in t['read'] and EARN not in stamps(p)
+    assert '曝光時間拉長，多 5 顆。' in t['hint'] and '未達標' in t['hint']
     slider(v,'time',3)
     assert scores(v,'refocus','ready')['clear']!=initial['clear']
     press(p,'#close-exhibit')
@@ -125,12 +130,15 @@ def check(v):
     assert scores(v,'restored','ready')['settings']==['3','3','4']
     press(p,RUN)
     result=scores(v,'earned','pass',21)
-    assert '上次 11 顆' in result['read'] and stamps(p).count(EARN)==1
+    assert '曝光時間拉長，多 5 顆。' in result['hint']
+    assert '上次 16 顆' in result['read'] and stamps(p).count(EARN)==1
     if v.w in (390,1280):
         for key,t,aim in [('heat',1,13),('heat',3,21),('clean',2,15),('clean',3,18)]:
             slider(v,key,t)
             press(p,RUN)
-            scores(v,key+str(t),'pass' if aim>=18 else 'retry',aim)
+            delta=scores(v,key+str(t),'pass' if aim>=18 else 'retry',aim)['hint']
+            if aim==13:assert '少 8 顆' in delta
+            if aim==18:assert '多 3 顆' in delta
     assert loaded()==1 and stamps(p).count(EARN)==1
     press(p,'#close-exhibit')
     settle(p)

@@ -2,7 +2,7 @@ import {display} from './display.js';
 import {skyEntry} from './sky-frame.js';
 import {decorateMap} from './sky-tags.js';
 import {islandPlatforms} from './station-line.js';
-import {firstRoute,actions,routeStops,routeChoice,freeWalk,setFreeWalk,nextInPlaza} from './first-route.js?v=island-streets-1';
+import {firstRoute,actions,firstPending,plazaDirection,routeChoice,freeWalk,setFreeWalk,nextInPlaza} from './first-route.js?v=island-streets-1';
 import {complete,learned as measured} from './learning-record.js';
 import {biaApproach,worldSports} from './sports-integration.mjs?v=city-bia-visible-4';
 import {renderBodyComposition} from './body-composition-ui.mjs';
@@ -173,6 +173,10 @@ async function openPlazaRecall(button){
   button?.setAttribute('aria-busy','true');
   try{
     const {showPlazaRecall}=await plazaModule();
+    // A retry may have come from the map instead of the original button.
+    for(const entry of document.querySelectorAll('[data-plaza-recall]')){
+      if(entry.textContent==='重試回想')entry.textContent='回想三站';
+    }
     if((button&&!button.getClientRects().length)||document.querySelector('dialog[open]'))return;
     // Read over the current view, including the last lamp in full screen.
     const walk=engine&&!expansion.active?engine:null;
@@ -804,7 +808,7 @@ function showState(next){
   const gymGuide=!focused&&!overview&&!cameraMode&&!expansion.active&&!next.changing&&(flatGym||!!next.sports);
   expansion.sync(gymGuide?{...state,district:'',gymGuide,flatGym}:state,!!cameraMode);
   biaLook.hidden=!engine||!!cameraMode||next.arriving||!!next.sportsAction||!next.sports?.includes('健身房');
-  const previousWay=!cameraMode&&!expansion.active?(plazaParallaxNote(next.parallax)||marketNote(next.market)||courtNote(next.court)||campusWayNote(next.campusWay)||forecourtRestNote(next.publicRest)||centerWayNote(next.centerWay)) : '';
+  const previousWay=!cameraMode&&!expansion.active?(plazaParallaxNote(next.parallax)||marketNote(next.market)||courtNote(next.court)||plazaDirection(next)||campusWayNote(next.campusWay)||forecourtRestNote(next.publicRest)||centerWayNote(next.centerWay)) : '';
   // Reserve the final two-line note and header as soon as a destination
   // is chosen. A slow room import must not move the camera under a finger.
   const waiting=(booting&&next.mode==='still'&&siteFor.has(here))||(next.arriving&&!next.guiding);
@@ -854,7 +858,7 @@ function showState(next){
   // the observation. The live region stays quiet as the percentage changes.
   const completedRoom=next.door||next.inRoom;
   const leaving=actions[completedRoom]&&measured(actions[completedRoom]);
-  const remaining=leaving&&routeStops().find(([id])=>!measured(actions[id]));
+  const remaining=leaving&&firstPending();
   const suggestion=!cue||atPorch||path||cameraMode||expansion.active||next.inspection||next.flying||next.labWall&&next.labFeedback?''
     :inLab&&next.roomUnavailable?'可以重新載入，或用圖文備援。'
     :inLab&&!next.arriving?(next.near?'操作雙縫，或到左邊換狹縫板。':!$('building-use').hidden?'按「'+$('building-use').textContent+'」。':'按「出館」回到門口。')
