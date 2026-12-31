@@ -1075,6 +1075,7 @@ export async function startWalk(canvas, onChange, onLost, {stage,cards=new Map()
       stationZone:onFoot&&!inTransit()?stationZoneAt(place.x,place.z):'',
       flying:place.flying,canTakeOff:canTakeOff(),ocean:onFoot&&!pierIn(place.x,place.z)?oceanStage(place.x,place.z):''};
   }
+  let waitingForWing=false;
   function showLoading(status,room){
     if(loading){
       loading.hidden=!status||!!labView||paused||disposed||inTransit();
@@ -1084,7 +1085,9 @@ export async function startWalk(canvas, onChange, onLost, {stage,cards=new Map()
       // Mask a direct arrival, never a continuous crossing.
       loading.classList.toggle('landing',pending&&!glide&&!room&&!!(landing||place.room)&&!visit.moving);
       if(canvas.getAttribute('aria-busy')!==String(pending))canvas.setAttribute('aria-busy',String(pending));
-      const target=pending?(room?room.name:place.room==='physics'?labZone(place).name:place.room==='art-gallery'?artZone(place).name:place.room==='museum'?galleryAt(place.x,place.z,place.elevation)?.name:place.room?halls[place.room].room:landing==='sports'?'體育館':
+      waitingForWing=!loading.hidden&&!room&&!place.room&&
+        ['gallery','sideDoor'].includes(powerStage(place.x,place.z));
+      const target=pending?(waitingForWing?gridHall.extension.flags:room?room.name:place.room==='physics'?labZone(place).name:place.room==='art-gallery'?artZone(place).name:place.room==='museum'?galleryAt(place.x,place.z,place.elevation)?.name:place.room?halls[place.room].room:landing==='sports'?'體育館':
         districtById.get(landing)?.name||districtAt(place.x,place.z,place.elevation)?.name):'';
       const copy=status==='failed'
         ?(room?'室內設備未載入，可回到門口、閱讀或重試。':place.room?'3D 未載入，可先看圖文或重試。':'設施載入失敗，可重試或繼續探索')
@@ -1329,7 +1332,7 @@ export async function startWalk(canvas, onChange, onLost, {stage,cards=new Map()
     }
     if(hideStreetSigns)camera.layers.disable(signLayer);
     else camera.layers.enable(signLayer);
-    if(!glide&&streetside(place))skyTags.update(place,camera,projectTarget,inSight,viewWidth,viewHeight,hideStreetSigns,insetStop,readingBoard);
+    if(!glide&&!waitingForWing&&streetside(place))skyTags.update(place,camera,projectTarget,inSight,viewWidth,viewHeight,hideStreetSigns,insetStop,readingBoard);
     else skyTags.hide();
     if(blocks.doorway()?.id!=='physics'||!blocks.doorwayModel())releaseLab();
     else{

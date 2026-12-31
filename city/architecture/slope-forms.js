@@ -104,7 +104,15 @@ export function teachingSilhouette(b,site){
     for(const [a,bz] of [[n,lo],[hi,f]])b.box(wall,x,1.682,(a+bz)/2,w,3.364,bz-a);
     b.box(steel,x,2.932,z,w,.864,g*2);
     b.box(fern,l-.18,3.13,z,.68,.16,g*2+.52);
-    b.box(steel,r-.19,1.25,z,.38,2.5,g*2);
+    // Mirror the threshold and the outline of the case while the
+    // detailed equipment is being fetched. No extra label atlas.
+    b.box(fern,r-.19,1.25,z,.38,2.5,g*2);
+    for(const a of [-1,1]){
+      b.box(bronze,l-.064,1.31,z+a*(g+.07),.208,2.51,.137);
+      b.box(fern,l-.838,.121,z+a*(g-.197),2.07,.018,.075);
+    }
+    b.box(bronze,r-1.06,.426,z,1.095,.719,2*g);
+    b.box(leaf,r-1.06,1.093,z,.94,.659,1.603);
     b.box(pale,x-.95,.054,z,w+1.87,.108,g*2);
   }else b.box(wall,x,1.682,(n+f)/2,w,3.364,d);
   b.box(grid?fern:steel,x,3.525,(n+f)/2,w+.31,.336,d+.28);

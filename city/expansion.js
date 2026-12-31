@@ -702,11 +702,13 @@ export function createCityExpansion({go,showDialog,getEngine,observationEntry,in
       waferMount.hidden=!(waferStation||flatGallery||transferring);
       waferRun.sync(flatGallery,waferStation?.id,transferring);
     }
+    const slopeVisit=!flatGallery&&(state.power==='sideDoor'||state.power==='gallery');
     const gridMoving=state.travelling==='power-hall';
     powerReady=Boolean(powerMount&&!state.flying&&(state.power==='observation'||flatGallery||gridMoving));
     if(powerMount){
       if(flatGallery)localNote.hidden=false;
-      localNote.textContent=flatGallery?'圖文備援・3D 展示未載入，可依序查看五站。':'穿過正門，走到燈形標記前；看完沿原門回街。';
+      localNote.textContent=flatGallery?'圖文備援・3D 展示未載入，可依序查看五站。':
+        slopeVisit?'從綠線進側門，看三個展台。看完由原門回步道，或經休息廊去電力站。':'穿過正門，走到燈形標記前；看完沿原門回街。';
       if(!powerReady)syncPowerExhibit(null);
       else powerController?.setMoving(gridMoving);
       const line=mountedPowerHost?.querySelector("[data-line-open]");
@@ -722,7 +724,7 @@ export function createCityExpansion({go,showDialog,getEngine,observationEntry,in
     placeToggle.hidden=mapToggle.hidden||(!place&&!state.gymGuide)||state.flying||observingCourt;
     if(mapToggle.hidden||(menu==='place'&&placeToggle.hidden))closeMenu();
     pins.hidden=!place||!!activeStudy||inLab||state.flying;
-    action.hidden=transitAboard||observingCourt||!place||(!study&&!['agriculture','urban'].includes(place.kind))||!!activeStudy||inLab||state.flying;
+    action.hidden=transitAboard||observingCourt||slopeVisit||!place||(!study&&!['agriculture','urban'].includes(place.kind))||!!activeStudy||inLab||state.flying;
     if(study&&!action.hidden)action.textContent=place.id==='observatory'&&state.mode==='walk'?'操作望遠鏡':study;
     if(place?.kind==='flight'&&!action.hidden){
       // An arrival is not a completed trial. The shortcut never visits

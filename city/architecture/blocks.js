@@ -589,8 +589,10 @@ export function createBlocks({scene,software,equipment,refresh,frameInlay,measur
     // A map arrival on the signed approach already belongs to its door.
     // Reserve the guide before the near module arrives, including on the
     // outer part of the lane where passing traffic needs no loading UI.
+    // At the west porch this also disarms the camp guide while the
+    // neighbouring gallery is still loading. Movement remains enabled.
     else if(distance(place,target)>=approachRange(target)-1.42&&
-      !(target.frontDoor&&inApproach(place,target)))return '';
+      !((target.frontDoor||target.site?.extension?.sideDoor)&&inApproach(place,target)))return '';
     const rec=active.get(target.id);
     if(entered(rec,place))return rec.child?.failed?'failed':rec.child?.model?'':'loading';
     return rec?.failed?'failed':rec?.lod==='near'?'':'loading';
