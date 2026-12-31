@@ -172,6 +172,17 @@ def check(v):
     v.weight("reading")
     sidestep(False)
     check_stop("return", False)
+    # The return is one step closer than the initial reading. The number
+    # must still clear the flight key in the shorter inline desktop view.
+    def read_gate(tag):
+        measure(v, tag, "number", "numbers")
+        measure(v, tag, "police")
+        measure(v, tag, "hall", "hall")
+    read_gate("return")
+    if not v.touch:
+        with embedded(v):
+            v.shot("inline-return")
+            read_gate("inline-return")
     look(p, -pi / 2, -.1)
     check_stop("face-garage", False)
     v.weight("police-return")

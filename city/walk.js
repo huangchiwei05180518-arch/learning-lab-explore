@@ -168,17 +168,25 @@ function frameArch(camera,place,height){
   const distance=(z-civic.origin[1]-v)*civic.scale;
   const offset=(x-civic.hall[0]-dx)*civic.scale;
   const {smoothstep,clamp}=T.MathUtils;
-  const weight=smoothstep(distance,.84,1.77)*(1-smoothstep(distance,2.52,3.86))*
+  const weight=smoothstep(distance,.24,1.19)*(1-smoothstep(distance,2.52,3.86))*
     (1-smoothstep(Math.abs(offset),.37,1.31))*smoothstep(Math.cos(yaw),.78,.99)*
     (1-smoothstep(Math.abs(pitch+.07),.15,.69));
   if(!weight)return 0;
   // Allow for the lower corners projecting wider while looking down.
-  const across=(w*.5*civic.scale+Math.abs(offset))/(distance*camera.aspect*.84);
-  const wide=Math.min(118,2*Math.atan(across)*180/Math.PI);
+  // In a wide embedded view the flight key reaches into the lower
+  // corner of the number plate when walking back from the lookout.
+  const width=height*camera.aspect;
+  const widePage=smoothstep(width,844,1024)*smoothstep(camera.aspect,1.55,1.92);
+  const span=T.MathUtils.lerp(.84,clamp(1-536/width,.48,.84),widePage);
+  const across=(w*.5*civic.scale+Math.abs(offset))/(distance*camera.aspect*span);
+  const wide=Math.min(132,2*Math.atan(across)*180/Math.PI);
   camera.fov+=weight*Math.max(0,wide-camera.fov);
   const top=Math.atan2(y+h/2-camera.position.y,distance);
   const edge=Math.atan((1-2*Math.min(112,height*.31)/height)*Math.tan(camera.fov*Math.PI/360));
-  return weight*clamp(top-edge+.13,0,.4);
+  // At the last step back from the crossing the sign is directly
+  // overhead. Aim just above level while leaving manual tilt available.
+  const near=.4*(1-smoothstep(distance,1.22,1.83));
+  return weight*clamp(top-edge+.13,near,.52);
 }
 function frameExhibit(camera,place,height){
   if(!place.room&&!place.flying&&!place.elevation&&fireLookoutAt(place.x,place.z)==='observe')
