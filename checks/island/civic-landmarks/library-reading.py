@@ -103,6 +103,7 @@ def check(v):
     activity_bytes(v,'shelves')
     walk('to-door',[(4.32,20.275),(4.32,13.19)],pi)
     walk('to-nook',[(8.477,13.15),(8.477,14.30)],pi)
+    assert p.locator('#location').inner_text()=='圖書館・戶外閱覽角'
     page_read(v,'outdoor-B02','#campus-reading-open')
     assert v.data['steps'][1]['title']==v.data['steps'][2]['title']
     assert v.data['steps'][0]['title']!=v.data['steps'][1]['title']

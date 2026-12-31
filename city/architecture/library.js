@@ -56,7 +56,8 @@ function envelope(s){
   deck(s,site,0xe4c692);
   // The nearby public shelves have their own floor, sign and shade. Attach
   // posts to the bookcases, outside the clear aisle and library itinerary.
-  const [x,z]=site.local((readingNook.A[0]+readingNook.B[1])/2,readingNook.A[2]);
+  const middle=(readingNook.A[0]+readingNook.B[1])/2;
+  const [x,z]=site.local(middle,readingNook.A[2]);
   if(site.distance({x:readingNook.A[0],z:readingNook.A[3]})<4){
     group(x,0,z,-site.heading,()=>{
       for(const u of [-1.371,1.371]){
@@ -69,10 +70,15 @@ function envelope(s){
       // plaque can see the name between the two banks of books.
       const rail=1.705;
       box(teal,0,2.275,rail,2.809,.44,.108);
-      for(const side of [-1,1]){
-        sign('戶外閱覽角',0,2.272,rail+side*.061,1.63,.284,side<0?pi:0,'#14544e',warm);
-        for(const u of [-1,1])box(oak,u*1.085,2.273,rail+side*.056,.403,.022,.014);
-      }
+      // Centre the inside face on the B02 reading strip. Lower it clear of
+      // the eaves. The street face still lines up with the full passage.
+      const atBook=(readingNook.read[0]+readingNook.read[1])/2-middle;
+      sign('戶外閱覽角',atBook,2.218,rail-.061,1.29,.225,pi,'#14544e',warm);
+      for(const u of [-1,0,1])box(oak,-.46+u*.085,2.218,rail-.056,.052,u===0?.14:.19,.014,0,0,u===1?.23:0);
+      box(oak,-.975,2.218,rail-.056,.536,.022,.014);
+      box(oak,1.236,2.218,rail-.056,.141,.022,.014);
+      sign('戶外閱覽角',0,2.272,rail+.061,1.63,.284,0,'#14544e',warm);
+      for(const u of [-1,1])box(oak,u*1.085,2.273,rail+.056,.403,.022,.014);
     });
   }
   // High daylight strip above the collection leaves a solid backing for

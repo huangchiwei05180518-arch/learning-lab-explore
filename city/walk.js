@@ -361,10 +361,12 @@ for(const [sill,w,h] of [[hospitalPlan.gardenDoor?.outer,1.079,1.52],[hospitalPl
   const [x,z,yaw]=clinic.pose([0,sill-1.29,Math.PI]);
   signViews.push({x,z,yaw,w,h,r:.8*clinic.scale,edge:.45});
 }
-// In the narrow passage behind the shelves a distant place tag used
-// to cover the reverse inscription. Follow the existing shelf bounds.
+// Keep the transom visible from B02 and from the reverse passage.
+// The street approach and the two shelf faces keep their own framing.
 {
   const x=(readingNook.A[0]+readingNook.B[1])/2;
+  const [l,r,n,s]=readingNook.read;
+  signViews.push({x:(l+r)/2,z:(n+s)/2,yaw:Math.PI,w:1.02,h:.92,r:1.32,edge:.44});
   signViews.push({x,z:readingNook.B[3]+.606,yaw:0,w:1.08,h:.92,r:.46,edge:.12});
 }
 // Read the crossing, route board and garage signage without shifting

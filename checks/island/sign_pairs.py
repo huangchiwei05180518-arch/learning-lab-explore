@@ -16,6 +16,8 @@ VIEWS = {
     "a-outer": (library, 7.83, 13.46, pi - 0.349, 0.027),
     "a-inner": (library, 6.95, 15.955, 0, -0.055),
     "library-out": (library, 8, 12.05, pi, 0.09),
+    "library-read": (library, 8.495, 14.30, pi, 0.173),
+    "library-read-edge": (library, 8.745, 14.597, pi, 0.173),
     "library-in": (library, 7.134, 15.955, -0.93, 0.351),
     "tile-out": (library, 8, 11.55, pi, -0.62),
     "tile-in": (library, 8, 15.957, 0, -0.46),

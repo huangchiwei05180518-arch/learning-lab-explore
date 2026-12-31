@@ -176,4 +176,9 @@ assert.ok(biaCard.includes('card='+readingList[2][2]));
 const [ax,bx,az,bz]=readingNook.read;
 assert.equal(readingAt((ax+bx)/2,(az+bz)/2),'read');
 assert.ok(canWalk((ax+bx)/2,(az+bz)/2));
+const aisle=(readingNook.A[0]+readingNook.B[1])/2;
+for(const [x,z] of [[(ax+bx)/2,(az+bz)/2],[ax,az],[bx,bz],[aisle,readingNook.plot[2]+.15]]){
+  assert.equal(districtAt(x,z)?.id,'library','outdoor reading area belongs to the library');
+}
+assert.notEqual(districtAt(aisle,readingNook.plot[2]-.25)?.id,'library','keep the shared approach public');
 console.log('OK',samples,'footsteps,',clearances,'body sweeps in 3 models, 10 street walks, open windows, isolated fixtures and shared references');
