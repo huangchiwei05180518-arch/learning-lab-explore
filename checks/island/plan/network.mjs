@@ -5,19 +5,21 @@ import {distance,walking} from './source.mjs';
 export const length=points=>points.slice(1).reduce((n,p,i)=>n+distance(p,points[i]),0);
 // The lattice suggests bends only. Re-check the actual segments in both
 // directions, including the short links from the exact (non-grid) arrivals.
-export function clear(a,b){
+export function clear(a,b,allowed){
   let [x,z]=a;
   const steps=Math.max(1,Math.ceil(distance(a,b)/.08));
   for(let i=1;i<=steps;i++){
     const u=a[0]+(b[0]-a[0])*i/steps,v=a[1]+(b[1]-a[1])*i/steps;
-    if(streetStep(x,z,0,u,v)!==0)return false;
+    if((allowed&&!allowed(u,v))||streetStep(x,z,0,u,v)!==0)return false;
     x=u;z=v;
   }
   return true;
 }
 function both(a,b){return clear(a,b)&&clear(b,a);}
 
-function finder(g){
+// A separate finder keeps route memoization local to one map and one policy.
+export function finder(g,allowed){
+  const connects=allowed?(a,b)=>clear(a,b,allowed)&&clear(b,a,allowed):both;
   const {cols,rows,step,left,north}=g;
   const n=rows*cols,open=new Uint8Array(n),queue=new Int32Array(n),via=new Int32Array(n);
   g.spans.forEach((row,j)=>{
@@ -34,16 +36,16 @@ function finder(g){
       const v=cell+i*cols+j;
       if(open[v])picks.push(v);
     }
-    return picks.sort((a,b)=>distance(point(a),p)-distance(point(b),p)).find(i=>both(p,point(i)));
+    return picks.sort((a,b)=>distance(point(a),p)-distance(point(b),p)).find(i=>connects(p,point(i)));
   }
   const memo=new Map();
   function joins(a,b){
     const key=a<b?a*n+b:b*n+a;
-    if(!memo.has(key))memo.set(key,both(point(a),point(b)));
+    if(!memo.has(key))memo.set(key,connects(point(a),point(b)));
     return memo.get(key);
   }
   return function route(a,b){
-    if(both(a,b))return [a,b];
+    if(connects(a,b))return [a,b];
     const source=start(a),target=start(b);
     if(source==null||target==null)return [];
     via.fill(-1);
@@ -64,7 +66,7 @@ function finder(g){
     const line=[a];
     for(let i=0;i<raw.length-1;){
       let k=raw.length-1;
-      while(k>i+1&&!both(raw[i],raw[k]))k--;
+      while(k>i+1&&!connects(raw[i],raw[k]))k--;
       line.push(raw[k]);i=k;
     }
     return line;
