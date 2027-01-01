@@ -16,6 +16,8 @@ def check(v):
     data=v.data['reading']=[]
     cold=v.weight('plaza')
     assert not any('/'+s['reading']['file'] in t['url'] for s in STOPS for t in cold)
+    assert any('/city/article-links.js' in t['url'] for t in cold)
+    assert not any('/knowledge-article-index.js' in t['url'] for t in cold)
     start(p)
     panel=p.locator('#city-place-controls')
     stage=p.locator('#world').element_handle()
@@ -69,7 +71,20 @@ def check(v):
         frame.wait_for(timeout=13000)
         assert urlsplit(frame.get_attribute('src')).fragment==r['figure']
         target=frame.content_frame.locator('#'+r['figure'])
-        assert target.evaluate('e=>e.getBoundingClientRect().bottom>0&&e.getBoundingClientRect().top<e.ownerDocument.defaultView.innerHeight')
+        # A visible title alone is insufficient. The correct drawing should
+        # remain at the top after the first layout and a potential hash scroll.
+        def drawing():
+            return target.evaluate("""e=>{const rect=e.getBoundingClientRect();
+              return [rect.top,rect.bottom,e.ownerDocument.defaultView.innerHeight];
+            }""")
+        frame.content_frame.locator('body').evaluate('e=>e.ownerDocument.fonts.ready')
+        settle(p)
+        positions=[drawing()]
+        if i==3:
+            p.wait_for_timeout(700)
+            positions.append(drawing())
+        for top,bottom,height in positions:
+            assert -4<=top<=48 and bottom>min(height*.24,80),(r,positions)
         v.shot('figure-'+str(i))
         press(p,'#city-reader-back')
         assert dialog.locator('#exhibit-title').inner_text()==site['term']
@@ -84,7 +99,7 @@ def check(v):
         resume=capture(v,'resumed-'+str(i))
         for key in ['where','control','next','text','near']:assert snapshot[key]==resume[key],key
         assert before==bearing,(before,bearing)
-        data.append(dict(place=place,opened=before,closed=bearing,card=r['card'],figure=r['figure'],load=load))
+        data.append(dict(place=place,opened=before,closed=bearing,card=r['card'],figure=r['figure'],rects=positions,load=load))
         v.weight('return-'+str(i))
     press(p,'#plaza')
     at(p)

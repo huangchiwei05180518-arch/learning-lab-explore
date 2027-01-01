@@ -35,6 +35,9 @@
 .field-reading #diagram :is(aside,details,figure,section,svg,footer)[id] { scroll-margin-top:18px; }
 .field-reading :where(main) { overflow-wrap:anywhere; }
 .field-reading .article-classification { height:0; }
+/* Let the island place a term's figure once, without a competing smooth
+   fragment scroll while the frame is being measured. */
+html.island-diagram { scroll-behavior:auto; }
 html.island-diagram .field-reading :is(.article-header,.article-footer) { display:none; }
 @media (max-width:460px) {
   .field-reading .article-header { gap:0 8px; font-size:.875rem; padding-inline:11px; }

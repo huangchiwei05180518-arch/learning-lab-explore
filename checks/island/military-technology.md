@@ -21,6 +21,7 @@
 ```sh
 node tools/sync-military-technology.mjs
 node tools/sync-military-technology.mjs --check
+node tools/island-article-links.mjs --check
 node tools/sync-passport-aliases.mjs --check
 python tools/build-question-index.py --check
 python checks/island/topic_sources.py
@@ -30,5 +31,7 @@ python checks/island/topic_walk.py --out /tmp/plaza-stops --width 390
 python checks/island/topic_readings.py --out /tmp/guide-readings --width 390
 python checks/island/topic_at_site.py --out /tmp/plaza-readings --width 390
 ```
+
+更新任何主題的 `knowledge-article-index.js` 後，執行 `node tools/island-article-links.mjs` 同步島上入口。軍事科技產生器會自動執行。`city/article-links.js` 從原索引只取各篇的分類、標題、網址、ID 和第一節錨點，搜尋頁仍使用完整索引。
 
 瀏覽器測試預設用本機。可加 `--url` 指向已部署的 `knowledge-city.html`，另加 `--source` 比對完整頁尾版本。前三項瀏覽器檢查依序執行。第一支驗證搜尋、分類、首頁與探索入口，390px 另驗停用 JavaScript 與封面請求失敗。第二支操作三站後回原查詢或主題。第三支由廣場冷啟、觀察、完成任務，重訪軍營後回廣場。其後兩項分別測搜尋、導覽讀文與返回，以及三處現場開圖、放大、切換詞卡、返回相同位置與朝向。直入場景與廣場冷啟分開計算，勿把本機傳輸量當成正式站數字。

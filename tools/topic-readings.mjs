@@ -70,7 +70,7 @@ export function reading(row,place,tools){
   const teaser=description.split('。')[0]+'。';
   const word={
     id:card,topic:id,kind:'mechanism',name:row.term,label:topic,aliases:terms.join(' '),
-    description,teaser,article:file+'#'+figure,articleTitle:name,reference,diagram
+    description,teaser:name,article:file+'#'+figure,articleTitle:name,reference,diagram
   };
   const entry={
     type:'card',id:card,href:'articles.html?content=card&card='+card+'#found-card-'+card,

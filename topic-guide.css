@@ -33,7 +33,6 @@
 .board span { font:1.35rem/1 system-ui,sans-serif; }
 .stations li:target .station,.station:is(:hover,:focus-visible) { border-color:var(--gold); }
 .station:is(:hover,:focus-visible) .board { background:#ffe1ad; }
-.edition { font-size:.93rem; color:#b7c8d4; margin:20px 0 30px; }
 .topic-guide footer { display:flex; flex-wrap:wrap; gap:4px 20px; align-items:center; padding:14px 0 26px; }
 @media(max-width:920px) {
   .topic-guide :is(main,footer,.masthead) { max-width:610px; }

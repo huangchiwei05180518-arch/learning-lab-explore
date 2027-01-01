@@ -121,6 +121,8 @@ def hub(v,base):
     link(p,'#guide-'+TOPIC)
     fits(p)
     v.meter('guide')
+    assert '尚未上架' not in p.locator('main').inner_text()
+    assert p.locator('.reading-links a').count()==6
     assert p.locator('.station img').evaluate_all('images=>images.every(el=>el.naturalWidth>0)')
     v.shot('guide')
     for i,id in enumerate(STOPS):

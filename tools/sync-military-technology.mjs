@@ -193,4 +193,5 @@ page=insert(page,'credit',esc(credit));
 stage(guideURL,page);
 if(check)assert.equal(changed.size,0,'Run node tools/sync-military-technology.mjs for '+[...changed.keys()]);
 for(const [path,text]of changed)writeFileSync(new URL(path,root),text);
+await import('./island-article-links.mjs');
 console.log(topic,places.map(p=>p.name).join(' → '),changed.size+' files refreshed');

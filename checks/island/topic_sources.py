@@ -46,6 +46,11 @@ def check():
     routing = table('content-route-data.js', 'labContentRoutes')
     listings = table('knowledge-article-index.js', 'knowledgeArticleListings')
     indexed = table('knowledge-article-index.js', 'knowledgeArticleSections')
+    # The island has all the same routes without preloading full article text.
+    panel = table('city/article-links.js', 'knowledgeArticleListings')
+    sections = table('city/article-links.js', 'knowledgeArticleSections')
+    assert panel == [{k: v[k] for k in ('id', 'href', 'topic', 'name')} for v in listings]
+    assert sections == {key: [{'href': values[0]['href']}] for key, values in indexed.items()}
     words = table('knowledge-card-data.js', 'knowledgeCardRecords')
     search = table('unified-search-data.js', 'unifiedSearchItems')
     resume = table('article-resume-index.js', 'labArticleResumeIndex')
