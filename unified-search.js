@@ -159,7 +159,9 @@ function read(){
   retainedCard=cardRecords.has(closedId)&&!cardRecords.get(closedId)?.conceptSearchId?closedId:'';
   $('#q').value=(p.get('q')||'').slice(0,100);
   type=Object.hasOwn(labels,p.get('content'))?p.get('content'):location.hash==='#article-directory'?'article':'all';
-  if(openedCard)type='card';
+  // A diagram's word card can be expanded in mixed search. Its round
+  // trip carries no content filter there. Explicit card links still use it.
+  if(openedCard&&(p.has('content')||cardRecords.get(openedCard)?.topic!=='military-technology'))type='card';
   if(legacyConcept)type='concept';
   topic=topicNames.has(p.get('topic'))?p.get('topic'):'all';
   topicSelect.value=topic;
@@ -455,6 +457,7 @@ const diagramCovers=new Map([
 ]);
 function appendPreview(item,li,meta,useThumbnail=false){
   const photo=Boolean(item.source),ai=item.credit.startsWith('AI');
+  if(item.src?.startsWith('assets/military-technology/')&&item.src.endsWith('.svg'))li.classList.add('topic-illustration');
   const islandModel=item.credit==='島上模型・非實拍';
   const art=el('div',photo?'art photo':ai?'art ai':'art');
   const img=el('img');
@@ -468,6 +471,7 @@ function appendPreview(item,li,meta,useThumbnail=false){
   // C4: limit messages to verified preview positions. Keep original dimensions and links.
   const newFailure=useThumbnail&&verifiedSearchPreviewFailures.get(item.type+':'+item.id);
   const previewFailure=
+    item.type==='card'&&item.src?.startsWith('assets/military-technology/')?'仍可開啟詞卡':
     islandModel?(item.type==='guide'?'仍可查看導覽':'仍可進入場景'):
     item.type==='article'&&diagramEntry(item.id)?'仍可開啟圖解':
     item.type==='experiment'&&(['city-museum-ribbon','city-museum-shadow','city-wafer-line','qiaotou-sugar-press'].includes(item.id)||
@@ -616,7 +620,9 @@ function makeInlineCard(item,resultId){
  }
  if(r.article){
   const article=new URL(r.article,location.href);article.searchParams.set('fromCard',r.id);
-  const origin=new URL(location.href);origin.search=searchParameters();origin.searchParams.set('content','card');origin.searchParams.set('card',r.id);origin.hash=resultId;
+  const origin=new URL(location.href);origin.search=searchParameters();
+  if(r.topic!=='military-technology')origin.searchParams.set('content','card');
+  origin.searchParams.set('card',r.id);origin.hash=resultId;
   article.searchParams.set('searchReturn',origin.pathname+origin.search+origin.hash);
   body.append(route(el('a','inline-card-article','延伸閱讀：'+r.articleTitle+' →'),article.href));
  }
@@ -802,7 +808,7 @@ async function readQuestions(){
         reject(Error('Question index timeout'));
       },8000);
     });
-    const request=fetch(new URL('./data/question-index.json?v=2',import.meta.url),{
+    const request=fetch(new URL('./data/question-index.json?v=3',import.meta.url),{
       signal:controller.signal,credentials:'omit',referrerPolicy:'no-referrer',
       cache:questionRetry?'reload':'default'
     }).then(response=>{

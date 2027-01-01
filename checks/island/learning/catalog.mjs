@@ -106,7 +106,12 @@ export function attach(places){
       const place=get(item.id);
       const hit=use(item.id,idFor(item));
       if(place.name!==hit.name)place.alternateName=hit.name;
-      const article=lookup.scenes[item.href]?.article;
+      const article=item.reading?.article||lookup.scenes[item.href]?.article;
+      if(item.reading?.term){
+        assert.ok(diagramIndex.has('diagram:'+article));
+        assert.equal(cards.get(item.reading.term)?.article.split('#')[0],article);
+        use(item.id,'card:'+item.reading.term);
+      }
       if(article&&diagramIndex.has('diagram:'+article))use(item.id,'diagram:'+article);
     }
   }

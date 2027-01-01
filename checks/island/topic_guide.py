@@ -18,6 +18,9 @@ TOPIC='military-technology'
 NAMES=['軍營展示區','航空交通區','教學醫院']
 GUIDE='guide:'+TOPIC
 SCENES=['scene:'+place for place in STOPS]
+PAPERS=['article:'+slug+'.html' for slug in ('contact-area-pressure','helicopter-hover','medical-triage')]
+TERMS=['card:'+slug for slug in ('wordcard-track','rotor','card-triage')]
+TOPIC_ROWS=[GUIDE,*SCENES,*PAPERS,*TERMS]
 HEIGHT={320:568,390:844,844:390}
 QUERIES=['軍事科技','坦克履帶','履帶','直升機停空','旋翼','戰地醫學','檢傷',
          '軍營','機場','教學醫院','軍營展示區','航空交通區','醫院','戰車履帶','直升機懸停','檢傷分類']
@@ -78,10 +81,13 @@ def hub(v,base):
         print(v.w,label,keys[:5],flush=True)
         if i<=9 or i==len(QUERIES):v.shot('query-'+str(i))
         if i==0:
-            assert keys[0]==GUIDE and sorted(keys)==sorted([GUIDE,*SCENES])
+            assert keys[0]==GUIDE and sorted(keys)==sorted(TOPIC_ROWS),keys
         elif i<=len(QUERIES)-1:
             at=(i-1)//2 if i<7 else (i-7)%3
             assert SCENES[at] in keys and keys.count(SCENES[at])==1
+            if i<7:
+                assert keys[0]==(PAPERS if i%2 else TERMS)[at],keys
+                assert set((PAPERS[at],TERMS[at])).issubset(keys),keys
             record=found[keys.index(SCENES[at])]
             assert NAMES[at] in record['label']
             params=parse_qs(urlsplit(record['href']).query)
@@ -97,8 +103,8 @@ def hub(v,base):
     scroll(p,'#heading','start')
     fits(p)
     v.shot('topic')
-    for kind,expected in [('scene',SCENES),('guide',[GUIDE]),('article',[]),('card',[]),
-                          ('experiment',[]),('all',[GUIDE,*SCENES])]:
+    for kind,expected in [('scene',SCENES),('guide',[GUIDE]),('article',PAPERS),('card',TERMS),
+                          ('experiment',[]),('all',TOPIC_ROWS)]:
         press(p,'#types [data-t="'+kind+'"]')
         settle(p)
         keys=[r['key'] for r in results(p)]
@@ -231,12 +237,12 @@ def fallback(b,base,w,out):
     print(w,'static directory',flush=True)
     p=b.new_page(**opts,java_script_enabled=False)
     p.goto(urljoin(base,'articles.html'),wait_until='networkidle')
-    details=p.locator('details').filter(has_text='軍事科技（4）')
+    details=p.locator('details').filter(has_text='軍事科技（10）')
     details.locator('summary').tap()
-    assert details.locator('a').count()==4
+    assert details.locator('a').count()==10
     details.evaluate("e=>e.scrollIntoView({block:'center',behavior:'instant'})")
     p.screenshot(path=out/'fallback.jpg',scale='css',quality=86)
-    details.locator('a').first.tap()
+    details.locator('a[href="'+TOPIC+'.html"]').tap()
     p.wait_for_url('**/'+TOPIC+'.html',wait_until='domcontentloaded')
     assert p.locator('a.station').count()==3
     p.context.close()

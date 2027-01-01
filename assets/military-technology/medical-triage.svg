@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" style="background:#e9f3f0" viewBox="0 0 640 320" role="img" aria-labelledby="coverTitle coverDesc"><title id="coverTitle">需求與資源的概念比較</title><desc id="coverDesc">左方代表醫療需求，右方代表有限的照護能力。示意有落差，圖中長度不是實際統計。</desc>
+<rect x="16" y="16" width="608" height="288" rx="22" fill="#e4f1ee"/><text x="320" y="57" text-anchor="middle" font-size="36" font-weight="700">需求與能力</text>
+<rect x="40" y="91" width="560" height="70" rx="12" fill="#fff"/><text x="59" y="121" font-size="34" font-weight="700">醫療需求</text><rect x="59" y="139" width="520" height="14" rx="7" fill="#307d78"/>
+<rect x="40" y="178" width="560" height="70" rx="12" fill="#fff"/><text x="59" y="209" font-size="34" font-weight="700">照護能力</text><rect x="59" y="226" width="300" height="14" rx="7" fill="#c18a43"/><rect x="359" y="226" width="220" height="14" rx="7" fill="none" stroke="#759694" stroke-width="2" stroke-dasharray="6 4"/>
+<text x="320" y="281" text-anchor="middle" font-size="32">能力不等於人的價值</text><style>text{font-family:system-ui,sans-serif;fill:#12343a}</style></svg>

@@ -627,6 +627,12 @@ export function createCityExpansion({go,showDialog,getEngine,observationEntry,in
       :place.summary||'看這一帶的植被，再沿步道往其他棲地。';
     const tour=itinerary(shared);
     if(tour){
+      const {article,term:key,subject}=shared.reading||{};
+      const term=cards.get(key);
+      if(article&&term){
+        localActions.append(readButton('圖解 · '+(subject||term.articleTitle),article,place.name),
+          cardButton(term.id,'詞卡 · '+term.name,place.name));
+      }
       // Sending a visitor back to this exact scene would reset their work.
       // Cross-link to its spot in the illustrated itinerary instead.
       localActions.append(element('a',tour.guide.name,{href:tour.page.href,class:'topic-guide-link'}));

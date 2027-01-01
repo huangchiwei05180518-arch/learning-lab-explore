@@ -300,17 +300,23 @@
     };
     const unique = p => [...p.keys()].every(k => p.getAll(k).length === 1);
     const id = current.searchParams.get('fromCard'), raw = current.searchParams.get('searchReturn');
-    if (!Object.hasOwn(edges,id) || !raw || raw.length > 2048 || !unique(current.searchParams)) return null;
+    if (!raw || raw.length > 2048 || !unique(current.searchParams)) return null;
+    // Accept the published term → exact labelled figure, never an arbitrary
+    // card or a user-supplied target. Keep the older ecology edges separate.
+    const word=document.body.classList.contains('field-reading')&&termCards.get(id);
+    const topicWord=word?.article&&word.article===article+current.hash&&
+      Boolean(document.getElementById(word.id))&&Boolean(document.getElementById(current.hash.slice(1)));
+    if (!topicWord && !Object.hasOwn(edges,id)) return null;
     if ([...current.searchParams.keys()].some(k => !['fromCard','searchReturn','resume'].includes(k)) ||
         (current.searchParams.has('resume') && current.searchParams.get('resume') !== '1')) return null;
-    const [file,spread] = edges[id];
+    const [file,spread] = topicWord?[article,null]:edges[id];
     if (current.pathname !== '/learning-lab-explore/' + file) return null;
     // The book's reader may save a real sub-block hash when returning to a term.
     // Reject other chapters and invented block indices instead of clamping them.
     const section = document.querySelector('article [data-spread="' + spread + '"]');
-    if (!section) return null;
+    if (!topicWord && !section) return null;
     const block = current.hash.match(/^#page=([a-z0-9-]+)\.(\d+)$/);
-    if (current.hash !== '#page=' + spread && !(spread === 'habitats' && current.hash === '#habitats')) {
+    if (!topicWord && current.hash !== '#page=' + spread && !(spread === 'habitats' && current.hash === '#habitats')) {
       if (!block || block[1] !== spread || !/^[1-9]\d*$/.test(block[2])) return null;
       const blocks = [...section.children].slice(1).filter(n => !n.matches('.field-jump, .article-chapter-switch'));
       if (Number(block[2]) >= blocks.length) return null;
@@ -320,10 +326,11 @@
       const p = target.searchParams;
       if (target.origin !== location.origin || target.username || target.password ||
           target.pathname !== '/learning-lab-explore/articles.html' || target.hash !== '#found-card-' + id ||
-          !unique(p) || p.get('content') !== 'card' || p.get('card') !== id ||
+          !unique(p) || (p.get('content') !== 'card' && (!topicWord || p.has('content'))) || p.get('card') !== id ||
           [...p.keys()].some(k => !['q','content','topic','kind','habitat','view','shown','card'].includes(k))) return null;
       if (p.has('q') && (!p.get('q').trim() || p.get('q').length > 100 || /[\u0000-\u001f\u007f]/.test(p.get('q')))) return null;
-      if (p.has('topic') && p.get('topic') !== 'ecology') return null;
+      if (p.has('topic') && p.get('topic') !== (topicWord?word.topic:'ecology')) return null;
+      if (topicWord && (p.has('kind') || p.has('habitat'))) return null;
       if (p.has('kind') && (p.get('kind') !== 'organism' || p.get('topic') !== 'ecology' || id === 'roots')) return null;
       if (p.has('habitat') && (p.get('kind') !== 'organism' ||
           !Object.values(labContentRoutes.scenes ?? {}).some(scene => scene.profile && scene.id === p.get('habitat') && scene.points.length))) return null;
@@ -344,7 +351,7 @@
   else if(search)addReturnTrail(search,
     search.searchParams.get('content') === 'article' && !search.searchParams.get('q') ?
       '回到文章列表' : '回到剛才的搜尋結果',true);
-  else if(cardSearch)addReturnTrail(cardSearch,'回到剛才的搜尋結果',true);
+  else if(cardSearch)addReturnTrail(cardSearch,document.body.classList.contains('field-reading')?'回到剛才的詞卡':'回到剛才的搜尋結果',true);
   else if(collection) {
     addReturnTrail(collection.target, '回' + collection.name + '專題', true);
     const footer = document.querySelector('#article-more .article-series-all');

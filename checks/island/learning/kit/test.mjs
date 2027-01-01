@@ -16,8 +16,14 @@ const kit=extract();
 assert.deepEqual(printed,JSON.parse(JSON.stringify(kit)),'Export must replay exactly');
 const hash=b=>createHash('sha256').update(b).digest('hex');
 for(const [k,v]of Object.entries(kit.evidence))assert.equal(hash(readFileSync(new URL(k,root))),v,k);
-assert.deepEqual([kit.diagrams.length,kit.cards.length,kit.voice.length,kit.cases.length],[17,71,6,8]);
+assert.deepEqual([kit.diagrams.length,kit.cards.length,kit.voice.length,kit.cases.length],[20,74,6,8]);
 const cards=unique(kit.cards);
+for(const row of JSON.parse(readFileSync(new URL('data/military-technology.json',root),'utf8')).stops){
+  const diagram=kit.diagrams.find(d=>d.id===row.reading.file);
+  assert.deepEqual(diagram.at,[row.id]);
+  assert.deepEqual(cards.get(row.reading.card).at,[row.id]);
+  assert.ok(diagram.observe.endsWith('？')&&diagram.check.length>12);
+}
 for(const {id,description,name,href,terms}of kit.cards){
   assert.equal(description,cardFor(id).description);
   assert.equal(name,cardFor(id).name);

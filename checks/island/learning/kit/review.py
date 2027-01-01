@@ -58,13 +58,24 @@ def check(b,src,folder,w):
             take('pair-'+str(index),index in [2,5,7])
             assert q('#verdict').is_visible()
         go('[data-mode="diagrams"]')
-        assert q('#choose option').count()==17
+        assert q('#choose option').count()==20
         go('.answer summary')
         assert q('.answer[open]').count()==1
         assert q('.links a').first.get_attribute('href').endswith('quantum-double-slit.html#diagram')
         take('diagram')
+        select(19)
+        assert q('.links a').first.get_attribute('href').endswith('medical-triage.html#diagram')
+        go('.answer summary')
+        assert q('.answer[open]').count()==1
+        assert '需求與照護能力' in q('.answer').inner_text()
+        take('diagram-topic')
         go('[data-mode="cards"]')
-        assert q('#choose option').count()==71
+        assert q('#choose option').count()==74
+        q('#q').fill('旋翼')
+        assert q('h2').inner_text()=='旋翼'
+        go('.answer summary')
+        assert 'card=rotor' in q('.links a').first.get_attribute('href')
+        take('rotor')
         q('#q').fill('不存在的名稱')
         assert not q('#choose option').count()
         go('#reset')

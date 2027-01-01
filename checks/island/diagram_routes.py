@@ -28,6 +28,9 @@ ACTIONS={
     'human-digestion':'button[data-digest-step=absorb]',
     'quantum-probability-amplitude':'button[data-amp-choice=marked]',
     'quantum-double-slit':'button[data-slits-choice=same]',
+    'contact-area-pressure':'#observe details summary',
+    'helicopter-hover':'#observe details summary',
+    'medical-triage':'#observe details:first-of-type summary',
 }
 
 
@@ -70,7 +73,7 @@ def run(b, site, args):
         shelf=p.locator('.pp-list [data-diagram]')
         shelf.first.wait_for()
         targets=[(row.get_attribute('data-diagram'),row.inner_text()) for row in shelf.all()]
-        assert len(set(t[0] for t in targets))==17 and len(targets)==17
+        assert len(targets)==len(ACTIONS) and {t[0] for t in targets}=={k+'.html' for k in ACTIONS}
         assert 'pesticide.html' not in dict(targets)
         result['visibleNames']=targets
         save('list')
@@ -108,6 +111,8 @@ def run(b, site, args):
                 settle(p)
                 if key=='ecosystem-estuary-shorebirds.html':
                     assert frame.locator('input#tide-high').is_checked()
+                elif key in ('contact-area-pressure.html','helicopter-hover.html','medical-triage.html'):
+                    assert frame.locator('#observe details[open] p').first.is_visible()
                 elif key=='mars.html':
                     assert frame.locator('.mars-check[open] p').is_visible()
                 elif key=='human-circulation.html':

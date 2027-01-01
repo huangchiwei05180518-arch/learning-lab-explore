@@ -331,3 +331,9 @@
   #items:not(.list) > li.island-model { grid-template-columns:minmax(0,1fr); }
   #items:not(.list) > li.island-model .art { aspect-ratio:2 / 1; }
 }
+
+/* Same-as-reader vector art. Keep a full 2:1 frame when a search mixes
+   topic cards, diagrams and the matching island scenes. */
+.topic-illustration .art,
+[data-key^="card:"].topic-illustration .art { aspect-ratio:2/1; background:#f5f7f2; }
+.topic-illustration .art img { object-fit:contain; }

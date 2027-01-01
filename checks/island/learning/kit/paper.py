@@ -75,12 +75,13 @@ def paper(directory):
                 blocks.append('<div class="followup"><b>回島上再試</b>　圈出一組準備重做。這次只改什麼？其他條件要怎麼保持相同？</div><div class="trace"></div>')
             lead='固定的一輪島上教具模擬。先把單位對齊，再看差距。實際重做落點時，請比較疏密的趨勢。' if solutions else '姓名　　　　　　日期　　　　　　先猜第二次會變大、變小或相同，再填實驗簿的兩次讀值。'
             sheet('key'if solutions else 'hand','教師核對'if solutions else '學生紀錄',title,lead,''.join(blocks))
-    for start,end,title in [(0,8,'觀察的證據從哪裡來？'),(8,17,'從林線、水線走到海底')]:
+    for start,end,title in [(0,8,'觀察的證據從哪裡來？'),(8,17,'從林線、水線走到海底'),
+                            (17,len(kit['diagrams']),'軍事科技三站的圖解觀察題')]:
         items=[]
         for i,r in enumerate(kit['diagrams'][start:end],start+1):
             items.append(f"""<section><div class="head"><b>{i:02}</b><h2>{link(r['href'],r['name'])}</h2>{link(r['credits'],'原圖來源')}</div>
               <p><strong>{e(r['observe'])}</strong>　{e(r['check'])}</p></section>""")
-        sheet('book','圖解觀察題草案',title,'先選一題，請同伴指出圖上的線索。篇名可開原圖解，右邊的連結可查作者、原始材料及授權。',''.join(items))
+        sheet('book','原圖解觀察題' if start==17 else '圖解觀察題草案',title,'先選一題，請同伴指出圖上的線索。篇名可開原圖解，右邊的連結可查作者、原始材料及授權。',''.join(items))
     notes=[]
     for i,r in enumerate(kit['voice'],1):
         state='已有登記'if r['track'] else '未登記'

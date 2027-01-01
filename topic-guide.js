@@ -10,9 +10,9 @@
      original.pathname.replace(/\.html$/,'')!==new URL(back.href).pathname.replace(/\.html$/,''))return;
   back.href=original.href;
   back.textContent='回搜尋結果';
-  for(const link of document.querySelectorAll('.station')){
+  for(const link of document.querySelectorAll('.station,.reading-links a')){
     const dest=new URL(link.href);
-    dest.searchParams.set('returnTo',original.pathname+original.search+original.hash);
+    dest.searchParams.set(link.matches('.station')?'returnTo':'guideSearch',original.pathname+original.search+original.hash);
     link.href=dest.href;
   }
 })();

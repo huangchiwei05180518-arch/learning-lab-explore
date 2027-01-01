@@ -1,0 +1,45 @@
+/* Light navigation around the signed article body. The diagram frame has
+   its own close and back actions, so never draw standalone links in it. */
+.field-reading { --edge:#b5cfc6; --sea:#185548; --ink:#123a35; }
+.field-reading :is(.article-header,.article-footer) {
+  display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center;
+  gap:0 14px; font:650 .94rem/1.45 system-ui,sans-serif;
+}
+.field-reading .article-header {
+  margin:auto; padding:3px max(14px, calc((100% - 840px) / 2));
+  background:var(--ink); color:#fffdf1;
+}
+.field-reading .article-header a { color:inherit; }
+.field-reading .article-header a[data-go-site] { color:#b6f2d6; }
+.field-reading :is(.article-header,.article-footer,.reading-index) a,
+.field-reading .article-continue:not([hidden]) {
+  display:inline-flex; align-items:center; min-height:44px; text-underline-offset:.26em;
+}
+.field-reading .article-footer {
+  border-top:1px solid var(--edge); padding:14px 0; margin-top:24px;
+}
+.field-reading .article-reading-done {
+  border:1px solid var(--sea); padding:6px 14px; font:inherit; cursor:pointer;
+  border-radius:8px; min-height:44px; background:var(--sea); color:white;
+}
+.field-reading .article-reading-done[data-finished] { background:transparent; color:var(--sea); }
+.field-reading .article-continue { margin-bottom:14px; }
+.field-reading .reading-index { padding:0 14px; margin:0 0 1rem; }
+.field-reading .reading-index a { display:flex; }
+.field-reading .reading-index summary { padding:8px 0; min-height:44px; }
+.field-reading .article-header :focus-visible { outline:3px solid #ffe09f; outline-offset:1px; }
+.field-reading :is(aside,details,figure,section,svg):target {
+  outline:2px solid #387865; outline-offset:2px;
+}
+.field-reading #diagram { scroll-margin-top:9rem; }
+.field-reading #diagram :is(aside,details,figure,section,svg,footer)[id] { scroll-margin-top:18px; }
+.field-reading :where(main) { overflow-wrap:anywhere; }
+.field-reading .article-classification { height:0; }
+html.island-diagram .field-reading :is(.article-header,.article-footer) { display:none; }
+@media (max-width:460px) {
+  .field-reading .article-header { gap:0 8px; font-size:.875rem; padding-inline:11px; }
+  .field-reading .article-footer { font-size:.9rem; gap:0 8px; }
+}
+@media print {
+  .field-reading :is(.article-header,.article-footer,.article-continue,.reading-index) { display:none!important; }
+}

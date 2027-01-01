@@ -1,7 +1,8 @@
 // Keep the published D4 records intact. This is the single writer for
 // data/military-technology.json's static entry points and search projections.
 import assert from 'node:assert/strict';
-import {readFileSync,writeFileSync} from 'node:fs';
+import {existsSync,readFileSync,writeFileSync} from 'node:fs';
+import {reading} from './topic-readings.mjs';
 import {districtById} from '../city/districts.js';
 
 const root=new URL('../',import.meta.url);
@@ -13,7 +14,7 @@ const esc=t=>t.replaceAll('&','&amp;').replaceAll('"','&quot;').replaceAll('<','
 const check=process.argv.includes('--check');
 const changed=new Map();
 function stage(file,text){
-  if(read(file)!==text)changed.set(file,text);
+  if(!existsSync(new URL(file,root))||read(file)!==text)changed.set(file,text);
 }
 function cover(row){
   assert.match(row.cover,/^[a-z-]+\.webp$/);
@@ -35,20 +36,24 @@ const destinations=stops.map(row=>{
     href:'knowledge-city.html?place='+row.id+'&guide='+id,
     type:'scene',name:location.name,
     summary:'「'+row.subject+'」的關聯場景。'+row.action+row.cue,action:row.action,
-    aliases:[...new Set([row.subject,row.term,...row.aliases])],topic:id
+    aliases:[...new Set([row.subject,row.term,...row.aliases])],topic:id,
+    reading:{article:row.reading.file,returnLabel:location.name,subject:row.subject,term:row.reading.card}
   };
 });
+const readers=stops.map((row,i)=>reading(row,destinations[i],
+  {read,stage,insert,esc,topic,id,publishedOn,guideURL,topicURL}));
+const articles=readers.map(r=>r.listing),cards=readers.map(r=>r.entry);
 const places=[tour,...destinations];
-assert.equal(new Set(places.map(p=>p.id)).size,places.length);
+const indexed=[...places,...articles,...cards];
+assert.equal(new Set(indexed.map(p=>p.id)).size,indexed.length);
 assert.equal(stops.length,3);
 function project({type='guide',id,href,name,summary,aliases}){
   return {id,type,href,name,aliases,summary,topic};
 }
 
-// Project only these four records, preserving order and every unrelated byte.
+// Preserve every existing non-topic record and its relative order.
 // Refuse to silently repurpose an existing ID or remove an old scene.
 function update(list,rows){
-  // Future long-form articles and term cards are owned by their own writers.
   const owned=list.filter(p=>(p.topic===topic||p.topic===id)&&
       (p.type==='scene'||(p.id===id&&(p.type==='guide'||!p.type))));
   if(owned.length)assert.deepEqual(owned.map(p=>p.id),rows.map(p=>p.id));
@@ -59,35 +64,69 @@ function update(list,rows){
       const previous=list[at];
       assert.equal(previous.topic,row.topic,'Shared ID '+row.id);
       assert.equal(previous.type,row.type);
-      assert.deepEqual(Object.keys(previous).sort(),Object.keys(row).sort(),'Reconcile new fields before refreshing '+row.id);
+      assert.ok(Object.keys(previous).every(k=>Object.hasOwn(row,k)),'Reconcile new fields before refreshing '+row.id);
       list[at]=row;
     }
   }
 }
 function patch(file,key,edit){
-  const text=read(file);
+  const text=changed.get(file)??read(file);
   const marker=new RegExp('^const '+key+'\\s*=\\s*','m').exec(text);
-  const start=marker.index+marker[0].length,end=text.lastIndexOf(';');
+  const start=marker.index+marker[0].length,end=text.indexOf(';\n',start);
+  assert.ok(end>start,'No closing delimiter for '+key);
   const raw=text.slice(start,end);
   const value=JSON.parse(raw), serialize=()=>JSON.stringify(value,null,raw.includes('\n')?2:0);
   assert.equal(serialize(),raw,file+' format changed');
   edit(value);
   stage(file,text.slice(0,start)+serialize()+text.slice(end));
 }
+function readings(list,items,kind){
+  for(const item of items){
+    const previous=list.findIndex(value=>value.id===item.id);
+    if(previous>=0){
+      assert.equal(list[previous].topic,item.topic,'ID collision '+item.id);
+      assert.equal(list[previous].type,item.type,'Type collision '+item.id);
+      list[previous]=item;
+    }else{
+      // Exact term names still rank first. Prefer a topic article over
+      // a scene when both have the same matching search alias.
+      const n=list.findIndex(value=>value.id===id);
+      list.splice(n<0?list.length:n,0,item);
+    }
+    assert.equal(list.filter(a=>a.id===item.id).length,1,kind+' '+item.id);
+  }
+}
+patch('knowledge-article-index.js','knowledgeArticleSections',data=>{
+  for(const r of readers)data[r.file]=r.sections;
+});
+patch('knowledge-article-index.js','knowledgeArticleListings',data=>readings(data,articles,'article'));
+patch('knowledge-card-data.js','knowledgeCardRecords',data=>readings(data,readers.map(r=>r.word),'term'));
+patch('article-resume-index.js','labArticleResumeIndex',data=>{
+  for(const r of readers)data[r.file]=r.resume;
+});
 patch('content-catalog.js','labContentCatalog',data=>{
   const shortcut={href:topicURL,label:topic};
   if(data.topics[id])assert.equal(data.topics[id],topic);
   if(data.home.topicShortcuts[id])assert.deepEqual(data.home.topicShortcuts[id],shortcut);
   data.topics[id]=topic;
   data.home.topicShortcuts[id]=shortcut;
+  for(const r of readers){
+    if(data.articles[r.file])assert.equal(data.articles[r.file].topic,id);
+    data.articles[r.file]=r.meta;
+  }
   update(data.guides,[tour]);
   update(data.destinations,destinations);
 });
 patch('knowledge-explore-data.js','knowledgeExploreRecords',data=>update(data,places.map(project)));
-patch('unified-search-data.js','unifiedSearchItems',data=>update(data,places.map(p=>({
-  ...project(p),src:p.cover,credit:p.caption
-}))));
-patch('content-route-data.js','labContentRoutes',({destinations})=>{
+patch('unified-search-data.js','unifiedSearchItems',data=>{
+  update(data,places.map(p=>({...project(p),src:p.cover,credit:p.caption})));
+  readings(data,[...articles,...cards],'search');
+});
+patch('content-route-data.js','labContentRoutes',({articles,destinations})=>{
+  for(const r of readers){
+    if(articles[r.file])assert.equal(articles[r.file],r.file);
+    articles[r.file]=r.file;
+  }
   for(const {id,type='guide',href}of places){
     if(destinations[href])assert.deepEqual(destinations[href],{id,type});
     destinations[href]={id,type};
@@ -118,7 +157,10 @@ explore=insert(explore,id,card,'</div><!-- guide-catalog:end -->');
 stage('explore.html',explore);
 let search=read('articles.html');
 const item=p=>'<li><a href="'+esc(p.href)+'">'+esc(p.name)+'</a></li>';
-const directory='<details><summary>'+esc(topic)+'（'+places.length+'）</summary><h3>探索導覽</h3><ul>'+
+const directory='<details><summary>'+esc(topic)+'（'+indexed.length+'）</summary>'+
+  '<h3>圖解</h3><ul>'+articles.map(p=>item({...p,href:p.href+'#diagram'})).join('')+'</ul>'+
+  '<h3>詞卡</h3><ul>'+readers.map(r=>item({...r.entry,href:r.file+'#'+r.card})).join('')+'</ul>'+
+  '<h3>探索導覽</h3><ul>'+
   item(tour)+'</ul><h3>場景</h3><ul>'+destinations.map(item).join('')+'</ul></details>';
 search=insert(search,id+'-topic','<option value="'+id+'">'+esc(topic)+'</option>','<!-- hub-topics:end -->');
 search=insert(search,id+'-directory',directory,'</section><!-- hub-fallback:end -->');
@@ -134,9 +176,12 @@ const pages=destinations.map((place,i)=>{
     '        <img width="960" height="480" src="'+place.cover+'" alt="'+esc(row.alt)+'">',
     '        <div class="task">'+esc(row.task)+'</div>',
     '        <p>'+esc(row.action+row.cue)+'</p>',
-    '        <div class="subject">關聯題目 <strong>'+esc(row.subject)+'</strong> <span>／</span> '+esc(row.term)+'</div>',
     '        <span class="board">前往'+esc(place.name)+' <span aria-hidden="true">→</span></span>',
     '      </a>',
+    '      <div class="reading-links">',
+    '        <a href="'+place.reading.article+'#diagram"><span>圖解</span>'+esc(row.subject)+'</a>',
+    '        <a href="'+place.reading.article+'#'+place.reading.term+'"><span>詞卡</span>'+esc(row.term)+'</a>',
+    '      </div>',
     '    </li>'
   ].join('\n');
 });

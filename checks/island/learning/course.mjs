@@ -64,7 +64,7 @@ export function verify(course){
   assert.equal(Object.keys(goals).length,45);
   const count={};
   for(const row of Object.values(materials))count[row.type]=(count[row.type]||0)+1;
-  assert.equal(count.diagram,17);assert.equal(count.experiment,9);
+  assert.equal(count.diagram,20);assert.equal(count.experiment,9);
   const natural=list.filter(s=>s.eco).map(p=>p.id);
   for(const p of list){
     assert.ok(!('point'in p)&&!('x'in p)&&!('z'in p));

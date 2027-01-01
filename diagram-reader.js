@@ -19,7 +19,7 @@
   for(const src of scripts){
     const script=document.createElement('script');
     script.async=false;
-    script.src=src;
+    script.src=src+(document.currentScript.hasAttribute('data-topic-reader')?'?v=field-readings-1':'');
     document.head.append(script);
   }
   function restore(){

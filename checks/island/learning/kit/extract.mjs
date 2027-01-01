@@ -7,6 +7,7 @@ import {cardFor,unique} from '../catalog.mjs';
 import {anchors} from '../../../../city/physics-trail.js';
 import {narration} from '../../../../city/physics-cues.js';
 import {pairs} from './pairs.mjs';
+import {readingCue} from '../../../../tools/topic-readings.mjs';
 
 function input(name,keys){
   const [head,...rows]=readFileSync(new URL(name+'.tsv',import.meta.url),'utf8').trimEnd().split(/\r?\n/);
@@ -66,10 +67,14 @@ export function extract(){
       cards.push({...word(item,spots),at});
       continue;
     }
-    const q=topics.get(key);
-    assert.ok(q,'Missing reading cue for '+key);
     const [path,hash]=item.href.split('#');
     const html=fingerprint(path);
+    if(html.includes('<!-- dot:R1.1 -->')){
+      assert.ok(!topics.has(key),'Do not duplicate the question from '+path);
+      topics.set(key,readingCue(html));
+    }
+    const q=topics.get(key);
+    assert.ok(q,'Missing reading cue for '+key);
     assert.equal(hash,'diagram',key);
     for(const anchor of ['diagram','sources']){
       assert.equal((html.match(new RegExp('\\bid=["\']'+anchor+'["\']','g'))||[]).length,1,item.href+'#'+anchor);
