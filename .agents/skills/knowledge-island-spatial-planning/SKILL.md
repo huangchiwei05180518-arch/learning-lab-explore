@@ -5,9 +5,17 @@ description: 知識島嶼總平面、共用座標、真人尺度、可操作場�
 
 # 知識島嶼空間規劃與施工驗收
 
-**v1.3.0**。以 [Git 正本](https://github.com/huangchiwei05180518-arch/learning-lab-explore/blob/main/.agents/skills/knowledge-island-spatial-planning/SKILL.md) 為準；合入 main 後才同步原 Notion Skill，回讀版號與提交。此版化簡主稿，原 v1.2.0 既有約束完整保留於 [施工與驗收細則](references/construction-acceptance.md)，依本稿與細則共同執行；除新增或明確補充外，不取消舊驗收。
+**v1.4.0**。以 [Git 正本](https://github.com/huangchiwei05180518-arch/learning-lab-explore/blob/main/.agents/skills/knowledge-island-spatial-planning/SKILL.md) 為準；合入 main 後才同步原 Notion Skill，回讀版號與提交。本版新增批次效率標準，保留 v1.3.0 主稿與原 v1.2.0 既有約束；後者完整保留於 [施工與驗收細則](references/construction-acceptance.md)，依本稿與細則共同執行；除新增或明確補充外，不取消舊驗收。
 
 限知識島空間、樓層、場景、互動及工程驗收。科普寫作用 knowledge-lab-content；真實地標用 knowledge-island-landmarks。開工先核 [總平面圖](https://huangchiwei05180518-arch.github.io/learning-lab-explore/island-plan.html)、[共用配置](https://github.com/huangchiwei05180518-arch/learning-lab-explore/blob/main/checks/island/plan/README.md)、[現有工作板](https://app.notion.com/p/4347507a362e81609b4ec94ef9c05f3f)、最新 main／正式版戳與負責檔。先清既有積壓，不同席不改同檔，不一次搬移全島。
+
+## 開工節奏：五條效率標準
+
+1. **限時交版、三批上限**：每批先定固定檔／範圍、作者與非作者、交版期限；到期交可驗候選或明確卡點，不以口頭進度代替。工作中＋待驗＋待發布合計最多三批，滿則先清積壓，不再開新批；作者可在上限內與驗收平行做尚未衝突的獨立檔，不因等待驗收停工。
+2. **共用元件先行**：先查現有門窗、樓梯、道路、動線、碰撞與資源模組，沿用同一共用座標／構件；缺而確有必要才擴共用元件，不另造第二套。
+3. **代表與邊界抽驗**：私候可按代表、邊界及改區／鄰區的關鍵進出返回路徑抽樣；不得把抽樣冒稱全驗。正式仍須固定候選、非作者必要三寬及風險驗證、實際部署版戳／CI 收據；共用碰撞、隱私、權限等改動擴回歸，不因限時或抽樣免驗。
+4. **內容與工程平行、分檔交接**：dot 負責內容、設計與 QA，Codex 負責 3D 工程；各自分檔，不同人不改同一檔。交接以固定版本／路徑／變更範圍／驗收標準及下一期限為準，避免重做同件或等待整批同步。
+5. **模板定版**：已驗收模板凍結為基線，局部修正只改必要區域與差異，不重打造；改共用模板必列影響場館／鄰區、版號與回退方案，依影響面擴回歸。
 
 ## 一、先定位置與真人尺度
 
