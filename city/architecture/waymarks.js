@@ -1,4 +1,5 @@
 import * as T from '../../vendor/three.module.js';
+import {approaches,rise} from './z01-ground.js';
 import {waymarks as landmarks} from '../landmarks.js';
 import {entranceRail} from './learning-rail.js?v=1';
 
@@ -20,12 +21,14 @@ const near={
 // Only coverage goes into the shared R8 sheet. The enamel colours come
 // from the same records as the map icons, as per-vertex attributes. The
 // cropped badge is reused on side walls and at close range. No font loads.
+const leaf='M12 21V11M12 16C4 16 3 11 3 5C9 5 12 8 12 13M12 17C21 16 21 9 21 3C15 4 12 7 12 13';
+const park=approaches.map(p=>({...p,path:leaf}));
+const back={name:'回廣場',color:0xa35b2b,path:'M12 21V3M5 10L12 3L19 10'};
 let sheet;
 function lettering(){
   const width=816,tiles=new Map();
   let x=0,y=0,row=0;
-  for(const d of landmarks){
-    if(!d.mount)continue;
+  for(const d of [...landmarks.filter(d=>d.mount),...park,back]){
     const h=['plaza','market','clinic'].includes(d.owner)?60:40,w=Math.round(h*(1.52+.69*d.name.length));
     if(x+w+8>width){x=0;y+=row;row=0;}
     tiles.set(d,{x:x+4,y:y+4,w,h});
@@ -115,6 +118,11 @@ export function addWaymarks(list,owner,lod='far'){
     panel(d.color,l,l+h,b,t,u,u+th);
     if(!badge)panel(0x14343e,l+h,r,b,t,u+th,u+tw);
     if(inlay)finish(true);
+  }
+  if(plaza)for(const d of park){
+    const {x,z}=d,y=1.637+rise(x,z);
+    mount(d,x,y,z+.097,0,1.265,.336);
+    mount(back,x,y,z-.097,Math.PI,1.265,.336);
   }
   for(const d of group){
     const {id,site}=d;

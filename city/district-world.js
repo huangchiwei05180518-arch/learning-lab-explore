@@ -1,3 +1,4 @@
+import {surveyGround} from './z01-surfaces.js';
 import {paving,lawn,cityMaterial} from './ground-finish.js';
 import {sportsYard} from './sports-integration.mjs?v=city-bia-visible-4';
 import {buildFireLookout} from './fire-lookout.js?v=island-streets-1';
@@ -415,6 +416,7 @@ export function trailMeshes(line){
   const root=moonDeck.x+4.063,dx=porchX-root,dz=porchZ-moonDeck.z;
   b.box(paving,root+dx/2,.018,(porchZ+moonDeck.z)/2,Math.hypot(dx,dz)+.052,.114,2.244,0,-Math.atan2(dz,dx));
   buildStationGround(b,(vertices,color)=>surface(list,vertices,color));
+  surveyGround(b,(vertices,color)=>surface(list,vertices,color));
   drawShoreRoute((vertices,color)=>surface(list,vertices,color));
   drawCampusWay((vertices,color)=>surface(list,vertices,color));
   drawCenterWay((vertices,color)=>surface(list,vertices,color));

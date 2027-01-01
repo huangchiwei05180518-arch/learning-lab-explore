@@ -14,6 +14,8 @@ import {artZone,artWork,artLens} from './architecture/art-layout.js';
 import {model as shadowModel,measure as readShadow} from './shadow/model.mjs';
 import {galleryAt,galleryDevice,galleryLens} from './architecture/museum-layout.js';
 import {createVisit,indoorFloor,toShuttle,interchange,guideSpeed} from './architecture/visits.js';
+import {apronAt} from './architecture/priority-lane.js';
+import {fieldRoof,vergeAt} from './architecture/z01-ground.js';
 import {lawn} from './ground-finish.js';
 import {biaStation} from './body-composition-data.mjs';
 import {shotFor,positionInFlight} from '../packages/sports-hall/v2/activity.mjs';
@@ -97,7 +99,7 @@ const wideViews=[
 // Roof projections can overlap at a street edge. The rail shelter, for
 // example, continues under the gym eaves. Clear the highest surface first.
 export function roofAt(x,z){
-  let roof=Math.max(campRoof(x,z),pavilionRoof(x,z),busLine.roofAt(x,z),sportsSkyFloor(x,z));
+  let roof=Math.max(fieldRoof(x,z),campRoof(x,z),pavilionRoof(x,z),busLine.roofAt(x,z),sportsSkyFloor(x,z));
   for(const site of sites)roof=Math.max(roof,site.roofAt(x,z));
   if(!roof||roof>=eyeHeight+5)return roof;
   // Invert the five-unit camera blend once, after selecting the obstacle.
@@ -1185,7 +1187,8 @@ export async function startWalk(canvas, onChange, onLost, {stage,cards=new Map()
     const portWalk=connecting&&interchange(place,'port',blocks.walkAt(place));
     const sideTrip=connecting&&interchange(place,'sky');
     const connection=connecting&&interchange(place),backPath=connecting&&interchange(place,true);
-    return {ski:connecting&&district?.id===skiSeal.place,drone:connecting&&district?.id===droneSeal.place,
+    return {verge:onFoot&&!place.room&&!district&&!status?vergeAt(place.x,place.z)||apronAt(place.x,place.z):undefined,
+      ski:connecting&&district?.id===skiSeal.place,drone:connecting&&district?.id===droneSeal.place,
       aircraft:connecting&&district?.id==='aviation-terminal'?aircraftAccess():'',
       cycle:connecting?cycleAccess(place):'',skate:onFoot&&!status&&boardInReach(place),entrance:onFoot&&!inTransit()?arrivalFocus(place)?.id:'',inspection:inspection?.caption,canInspect:onFoot&&!status&&!visit.moving&&!!blocks.inspect,
       portWalk:portWalk?portWalk.stops[0][0]:'',
@@ -1270,7 +1273,7 @@ export async function startWalk(canvas, onChange, onLost, {stage,cards=new Map()
     const facade=buildingById.get(halls[next.hall]?next.hall:isMarketLocation(next)?'market':atRainWing(next.power)?rainGate.id:next.district);
     // Directory-only entries (e.g. the upstairs cinema) have no street
     // coordinates. A station uses its curb, never the directory icon.
-    insetStop=curbs[next.busStop]||(here?.kind==='ecology'?here:facade?.mount?facade:null);
+    insetStop=next.verge||curbs[next.busStop]||(here?.kind==='ecology'?here:facade?.mount?facade:null);
     // Alighting and waiting share the same boarding zone. Keep the exit
     // direction until the passenger surfaces, switches stops or reboards.
     if(!next.subway||next.rail?.aboard||next.district!==alightedAt)alightedAt='';

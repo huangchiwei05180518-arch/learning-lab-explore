@@ -1,4 +1,5 @@
 import {edition,lights,lightDirectory} from './learning-lights.js?v=1';
+import {northWalk,approaches} from './architecture/z01-ground.js';
 import {projectPin} from './path-hud.js';
 import {waymarks as landmarks,buildingById,emblem} from './landmarks.js';
 import {gateFaces} from './architecture/metro-plan.js';
@@ -223,7 +224,9 @@ function vicinity(viewer,refresh){
   const map=document.createElement('button');
   map.type='button';map.id='nearby-map';map.hidden=true;
   const svg=draw('svg',{'aria-hidden':true,viewBox:'0 0 140 78'},map);
-  const blocks=draw('g',{},svg),captions=draw('g',{},svg);
+  const blocks=draw('g',{},svg);
+  const lanes=['#87e7c7','#ffbe87'].map(stroke=>draw('path',{stroke,'stroke-width':2.6,fill:'none','stroke-linejoin':'round'},svg));
+  const captions=draw('g',{},svg);
   const chevron=draw('g',{},svg);
   draw('path',{d:'M0 0 -16 -27 A31 31 0 0 1 16 -27Z',fill:'#b8fff7',opacity:'.17'},chevron);
   draw('path',{d:'M0 -8 6 6 0 3 -6 6Z',fill:'#fff',stroke:'#103544','stroke-width':1.2},chevron);
@@ -281,6 +284,7 @@ function vicinity(viewer,refresh){
     if(side)focus=buildingById.get(side);
     // Only supplement an existing street inset. Keep remote trails free
     // of empty maps and keep the existing sightline selection when flying.
+    if(!focus&&stop&&!p.flying)focus=stop;
     if(!focus)return hide();
     // Inside a visitor stop the active task belongs to the ground below
     // the player, even when a roof across the street is in the frame.
@@ -300,7 +304,7 @@ function vicinity(viewer,refresh){
     // map stays one tap away without intercepting the observation.
     const atArch=focus.id==='metro-centre'&&!p.elevation&&Math.cos(p.yaw-marketSite.heading)>.8&&
       marketSite.within(p.x,p.z,marketSite.approach,1.63);
-    const counter=narrow&&!expanded&&!p.flying&&!side&&(local||atDesk||atArch||readingStop()||
+    const counter=narrow&&!expanded&&!p.flying&&!side&&((local&&!approaches.includes(stop))||atDesk||atArch||readingStop()||
       (use&&!use.hidden&&(focus.owner==='farm'||focus.owner==='market'))||
       (focus.owner==='civic'&&focus.site.within(p.x,p.z,focus.site.eaves,.32))||
       ((focus.owner==='market'||focus.owner==='clinic'||focus.owner==='air')&&
@@ -370,6 +374,11 @@ function vicinity(viewer,refresh){
     svg.setAttribute('viewBox',counter?'47 16 46 46':'0 0 '+width+' '+height);
     north.setAttribute('y',short?21:15);
     zoom.setAttribute('transform','translate('+(width-140)+' 0)');
+    lanes.forEach((path,i)=>{
+      if(Math.abs(p.x)>36||p.z>20||p.z< -46){path.removeAttribute('d');return;}
+      const points=i?northWalk.slice(7):northWalk.slice(0,8);
+      path.setAttribute('d','M'+points.map(([x,z])=>u(x)+','+v(z)).join('L'));
+    });
     const taken=[[cx-9,cy-9,cx+9,cy+9],[0,0,short?30:23,short?28:21],[width-26,0,width,23]];
     const names=[];
     for(const [d,{rect,leader,label}] of layer){

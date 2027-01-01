@@ -1,3 +1,4 @@
+import {rise,northGround,westGround} from './architecture/z01-ground.js';
 import {spaceCentre,gridHall} from './architecture/sites.js';
 import {gardenHeight,inBox} from './architecture/rain-plan.js';
 // A connected landscape. The river descends between two ridges before opening
@@ -32,6 +33,7 @@ export const coastline=z=>{
 export const seaLevel=.04, eyeHeight=1.76;
 
 export function terrainHeight(x,z){
+  if(x<16&&(z< -16||z>71))return rise(x,z);
   const shore=x-coastline(z);
   if(shore>=0){
     const shelf=Math.min(16,shore), descent=clamp(shore-16,0,21);
@@ -130,5 +132,5 @@ export function oceanStage(x,z){
 }
 
 export function canFlyAt(x,z){
-  return isLandscape(x,z)||(x>=-44&&x<=landscape.west&&z>=-22&&z<=81);
+  return northGround(x,z)||westGround(x,z)||isLandscape(x,z)||(x>=-44&&x<=landscape.west&&z>=-22&&z<=81);
 }

@@ -5,7 +5,7 @@ const data=JSON.parse($('survey').textContent);
 const canvas=$('atlas'),ctx=canvas.getContext('2d');
 const places=new Map(data.entries.map(p=>[p.id,p]));
 const layerNames={ground:'地面',basement:'B1 捷運',upper:'上層',roof:'屋頂',air:'空中'};
-const overlays={base:'配置',walk:'步行碰撞',near:'近景載入',gap:'留白初篩',network:'步行連線'};
+const overlays={base:'配置',z01:'Z01 試走',walk:'步行碰撞',near:'近景載入',gap:'留白初篩',network:'步行連線'};
 const liftSteps=data.lifts;
 const state={layer:'ground',overlay:'base',active:'',area:'all',lift:liftSteps[0],labels:true,transit:true,route:null,probe:null};
 const viewport={x:0,z:0,s:1,w:0,h:0,dpr:1};
@@ -230,6 +230,45 @@ function drawTransport(){
 
 const airMasks=new Map(),streamMasks=new Map();
 const selectedOwner=()=>places.get(state.active)?.owner;
+const lotNames={R1:'住宅西街',R2:'東街留白',P:'公園',D:'行政',Q:'靜思庭',W:'供水',S:'污水',U:'變電',G:'回收',K:'轉乘'};
+function z01Lines(){
+  const {body,lots,northWalk,red,back,sewer,feed,refugeX,anchors}=data.z01;
+  const {s}=viewport;
+  for(const [tag,[l,n,r,b]]of Object.entries(lots)){
+    const color=tag==='R2'?'#686862':'#92521a';
+    shape([[l,n],[r,n],[r,b],[l,b]],tag==='R2'?'#d3d8d760':'#f4d69883',color,1.2,true,[4,3]);
+    const x=xs((l+r)/2),y=zs((n+b)/2);
+    if(s>1.5)label((r-l)*s>86?tag+' '+lotNames[tag]:tag,x,y,12,color);
+  }
+  for(const trace of [sewer,feed])path(trace,'#765086',1.8,[2,4]);
+  // The coloured sides match the inlays in the 3D scene.
+  const stroke=(pts,c,w)=>{path(pts,paper,w+2);path(pts,c,w);};
+  stroke(northWalk.slice(0,8),'#117469',3);
+  stroke(northWalk.slice(7),'#b55828',3);
+  // Use the actual vehicle sections, including the outboard mirrors.
+  // Fill their union once so a slow turn is no darker than a straight.
+  if(s>3){
+    ctx.beginPath();
+    for(const path of [red,back])for(const [x,z,angle] of path){
+      const c=Math.cos(angle),a=Math.sin(angle);
+      for(const [w,b,f] of body){
+        ctx.moveTo(xs(x-w*c+b*a),zs(z+w*a+b*c));
+        ctx.lineTo(xs(x+w*c+b*a),zs(z-w*a+b*c));
+        ctx.lineTo(xs(x+w*c+f*a),zs(z-w*a+f*c));
+        ctx.lineTo(xs(x-w*c+f*a),zs(z+w*a+f*c));
+        ctx.closePath();
+      }
+    }
+    ctx.fillStyle='#378bc142';ctx.fill();
+  }
+  path(back,'#649fc8',2,[4,2]);
+  stroke(red,'#175a9b',2.5);
+  path([[refugeX,13.6],[refugeX,22.5]],'#bd6621',2,[2,2]);
+  for(const id of anchors){
+    const [x,y]=pixel(onMap(id));
+    circle(x,y,7.8,null,'#a74927',2);
+  }
+}
 function showGround(){
   const {s}=viewport,p=places.get(state.active);
   switch(state.overlay){
@@ -256,6 +295,7 @@ function showGround(){
       break;
   }
   if(state.transit||state.overlay==='network')drawTransport();
+  if(state.overlay==='z01')z01Lines();
 }
 function belowGround(){
   const {s}=viewport,{tunnel,subway}=data.transit;
@@ -414,6 +454,12 @@ function markers(){
     const [x,y]=pixel(onMap(p.id));
     avoid.push([x-33,y-31,x+33,y+12]);
   }
+  if(state.layer==='ground'&&state.overlay==='z01'){
+    for(const [l,n,r,b]of Object.values(data.z01.lots)){
+      const x=xs((l+r)/2),y=zs((n+b)/2),w=(r-l)*s>86?42:11;
+      avoid.push([x-w,y-9,x+w,y+9]);
+    }
+  }
   hits.length=0;
   const size=mobile()?12:13;
   for(const {x,y,r,active,p} of items){
@@ -421,6 +467,8 @@ function markers(){
     const tone=active?accent:p.color||(p.eco?'#216955':markerColors[state.layer]);
     flags.push({p,x,y,r,tone,active});
     if(!state.labels&&!active)continue;
+    if(!active&&state.layer==='ground'&&state.overlay==='z01'&&s<8&&
+      ![...data.z01.anchors,'hospital','fire-station','island-station','market','school'].includes(p.id))continue;
     if(!allow&&!active&&s<1.75&&rank(p.id)>12)continue;
     if(!allow&&!active&&s<4.2&&rank(p.id)>22)continue;
     const name=p.name,fs=size+(active?1:0);

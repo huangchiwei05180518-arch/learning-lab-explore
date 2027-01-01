@@ -1,5 +1,6 @@
 import {buildPavilion} from './architecture/plaza-forms.js';
 import {school,library,gym} from './architecture/sites.js';
+import {grove} from './architecture/z01-ground.js';
 import {paving,lawn,cityMaterial} from './ground-finish.js';
 import * as T from '../vendor/three.module.js';
 
@@ -122,7 +123,7 @@ export function buildCampus() {
       cyl(x,h*.84,z,h*.17,h*.48,0x769377,8,.03);
     }
   }
-  [-18,-15,-11,-7,-4,0,4,7,11,15,18].forEach((x,i)=>tree(x,-13.1-(i%2)*.6,3.4+(i%3)*.65,i%2));
+  for(const treePlan of grove)tree(...treePlan);
   [-7,-2,3,8,13].forEach((z,i)=>{tree(-18,z,4+i%2,i%2);tree(18,z-.7,4.2+(i%2)*.4,1-i%2);});
   for(const x of [-4.8,4.8]) {
     for(const z of [6.8,11.8]) {

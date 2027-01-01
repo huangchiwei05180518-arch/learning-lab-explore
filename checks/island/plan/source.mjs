@@ -5,7 +5,7 @@ import {siteFor,street,frontage,healthLane,stationSite as rail,metroLine as metr
   fire,mall,gym,airfield,spaceCentre,skyDeck,harbour} from '../../../city/architecture/sites.js';
 import {streetWings,northPassages,rear} from '../../../city/architecture/annex-plan.js';
 import {canopies} from '../../../city/architecture/shuttle-plan.js';
-import {trainingStair,units,waterPoints,incidentStaging} from '../../../city/architecture/fire-plan.js';
+import {trainingStair,units,waterPoints,incidentStaging,vehicleSections,wheelFrame} from '../../../city/architecture/fire-plan.js';
 import {mallRooms,mallStreetDoorHalf} from '../../../city/mall-layout.js';
 import {courtside,rinseBay,rinseArea,teamSeats} from '../../../city/architecture/arena-kit.js';
 import {sportsFrontPaving,worldSports,stand} from '../../../city/sports-integration.mjs';
@@ -27,6 +27,9 @@ import {platforms,subwayY} from '../../../city/architecture/metro-plan.js';
 import {transportLinks} from '../../../city/transport-districts.js';
 import {plazaCivicApproach,civicCrossing} from '../../../city/urban-walkway.js';
 import {shoreRoute} from '../../../city/shore-route.js';
+import {northWalk,grove} from '../../../city/architecture/z01-ground.js';
+import {lots,sewer,feed} from '../../../city/architecture/reserves.js';
+import {responseUnit,emergencyApron,notch,traceLine,responseRoute,returnRoute,refugeX} from '../../../city/architecture/priority-lane.js';
 import {landscape,habitatTrails,coastline,terrainHeight,eyeHeight} from '../../../city/terrain.js';
 import {streetStep} from '../../../city/walk.js';
 import {limits} from '../../../city/architecture/resources.js';
@@ -210,7 +213,8 @@ function details(){
     walls:[...barriers,...postBarriers].map(sportsPart),loop:[outer,inner].map(sportsPart),
     paving:project(airfield,[x-w/2,x+w/2,z-h/2,z+h/2]),
     poles:airPoles.map(p=>airfield.world(...p)),
-    trees:blocks.flatMap(b=>(b.site?.trees||[]).map(([u,v,h])=>[...b.site.world(u,v),h*b.site.scale])),
+    trees:[...grove.map(([x,z,h])=>[x,z,h]),
+      ...blocks.flatMap(b=>(b.site?.trees||[]).map(([u,v,h])=>[...b.site.world(u,v),h*b.site.scale]))],
     pad:spaceCentre.world(...spaceCentre.pad),well:[...mall.world(mall.well.x,mall.well.z),mall.well.r*mall.scale],
     street:mallRooms.map(r=>project(mall,[r.left,r.right,r.z-r.d/2,r.front])),
     sign:landmarks.filter(p=>p.mount).map(p=>[p.id,p.x,p.z])
@@ -223,14 +227,22 @@ export function source(){
   const {parts,zones}=planShapes(),transit=transport();
   const ext=box([[west,north],[east,south],...parts.flatMap(f=>f.poly),...entries.map(p=>p.point)]);
   const extent=ext.map((x,i)=>i%2?Math.ceil(x)+2:Math.floor(x)-2);
-  return {entries,parts,zones,extent,transit,details:details(),
+  // Z01 reuses the engineering plan and its layers. The two curves are
+  // axle traces for checking the turns, not playable dispatch missions.
+  const course=legs=>traceLine(legs,.22).filter((p,i)=>p.m||!i).map(p=>[p.x,p.z,p.yaw]);
+  const body=vehicleSections(responseUnit).map(([w,a,b])=>
+    [w,a+wheelFrame.rear,b+wheelFrame.rear].map(n=>n*responseUnit.scale));
+  const z01={body,lots,sewer,feed,northWalk,red:course(responseRoute),back:course(returnRoute),refugeX,
+    anchors:['plaza','physics','museum','power-hall']};
+  return {entries,parts,zones,extent,transit,z01,details:details(),
     services:{waterPoints,incidentStaging,vehicles:units.map(u=>({id:u.id,name:u.name,point:fire.world(u.x,u.z)}))},
     doors:doors.map(d=>({id:d.id,point:d.site.world(0,0),edge:[d.site.world(-d.half,0),d.site.world(d.half,0)]})),
     clearance:{eyeHeight,subwayY,mall:cinemaStair.level,fire:drillHeight,limits},
     street:street.road.map(r=>project(frontage,r)),
-    paving:[...sportsFrontPaving.map(polygon),...street.sidewalks.map(r=>project(frontage,r)),...healthLane.paths.map(r=>project(healthLane,r)),
+    paving:[polygon([emergencyApron[0],emergencyApron[1],emergencyApron[2],notch[1]]),
+      polygon([emergencyApron[0],notch[0],notch[1],emergencyApron[3]]),...sportsFrontPaving.map(polygon),...street.sidewalks.map(r=>project(frontage,r)),...healthLane.paths.map(r=>project(healthLane,r)),
       project(rail,rail.square),project(rail,rail.northWalk),project(skyDeck,skyDeck.lane),project(spaceCentre,spaceCentre.lane)],
-    paths:[plazaCivicApproach,civicCrossing,stationPath,shoreRoute.points,...transportLinks.map(t=>t.points),...habitatTrails],
+    paths:[northWalk,plazaCivicApproach,civicCrossing,stationPath,shoreRoute.points,...transportLinks.map(t=>t.points),...habitatTrails],
     coast:Array.from({length:south-north+1},(_,i)=>[coastline(north+i),north+i]),landscape};
 }
 

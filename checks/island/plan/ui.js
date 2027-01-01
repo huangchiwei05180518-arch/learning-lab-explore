@@ -100,6 +100,11 @@ function fit(bounds,padding=0){
 function fitCurrent(){
   const area=presetsForLevel()[state.area];
   if(state.route)return fit(frame(state.route.flatMap(r=>r.line)),4);
+  if(state.layer==='ground'&&state.overlay==='z01'&&state.area==='all'){
+    if(!state.active)return fit([-68,19,-46,98],4);
+    if(state.active==='plaza')return fit([-18.5,18.5,-23,11.5],2);
+    if(state.active==='hospital'||state.active==='fire-station')return fit([-42,-15,6,44],3);
+  }
   if(state.active){
     const id=state.active,margin=state.layer==='basement'?1.8:state.layer==='upper'?2.2:places.get(id).eco?14:6;
     return fit(frame(layerPoints(id)),margin);
@@ -271,11 +276,16 @@ function showDetails(){
     html+='<section><h3>連線約 '+one(distance,1)+' m</h3><p>'+escapeHTML(via(state.route,start))+'</p>'+
       '<p>橘色實線是既有導覽，虛線是步行抽驗。未計入移動車輛。</p>'+control('收起連線','data-hide-route')+'</section>';
   }
+  if(state.overlay==='z01'&&state.layer==='ground'){
+    if(p.id==='plaza')html+=note('在日晷西側向左，過物理實驗樓外的花臺後右轉。循綠邊經西口到北側分流，再沿橘邊從博物館東側回廣場。');
+    if(['hospital','fire-station'].includes(p.id))html+=note('急診走紅棚西側的斑馬紋。藍線是後軸走向，淺藍範圍含後視鏡。救護車和接駁分時通行。');
+  }
   html+=floorInfo(p)+groundInfo(p)+listRoutes(p);
   $('info').innerHTML=html;$('info').scrollTop=0;
   newRecord=!$('info').offsetWidth;
 }
 const legend={
+  z01:[['預留地','#92521a','dash'],['北側兩口','#117469','stroke'],['急診藍線','#175a9b','stroke'],['管線預留','#765086','dash'],['記憶點','#a74927','dot']],
   base:[['建築','#fcfaf2'],['入口','#ca6929','stroke'],['步行導覽','#167665','dash'],['公車','#bf622a','stroke'],['鐵路','#455b61','stroke']],
   walk:[['可站立','#57a789'],['入口','#ca6929','stroke'],['未通過或未測','#f1f2eb']],
   network:[['導覽','#167665','dash'],['抽驗步行','#4766a8','dash'],['公車','#bf622a','stroke'],['鐵路','#455b61','stroke']],
@@ -287,6 +297,7 @@ const legend={
   air:[['可通過','#88c7bd'],['高度不足','#ba4f2e'],['未確認','#94a5b5']]
 };
 const explanations={
+  z01:'Z01 第一段。綠邊與橘邊為實走路，藍線為救護車後軸測線，淡藍虛線為回程。放大可見車身和後視鏡掃過的範圍。接駁與救護車分時。四個記憶點依序是中央廣場、物理實驗樓、博物館、電力教學站。R1 西街、R2 東街留白、P 公園、D 行政、Q 靜思、K 轉乘、W 供水、U 變電、G 回收、S 污水。虛框和管線先預留。選廣場或教學醫院看局部。',
   base:'實色輪廓對應既有建築分件，虛框是活動或上蓋範圍。橘色短線只標有明確寬度的門口。未提供邊界的區域只標落點，斜線區域待核。',
   walk:'每 0.5 m 測格心能否從地面原地站穩。門後的獨立室內、車輛與轉層中的動態判斷另驗。連線是否可走請看步行連線層。',
   network:'綠虛線跟隨既有轉乘與館間導覽。藍虛線採樣靜態地面，雙向小步檢查。這些線供施工前後核對，島上導航仍走原本的路線。',
@@ -541,7 +552,7 @@ $('guide-body').addEventListener('submit',e=>{
   if(state.layer==='ground'){
     state.overlay=form.get('overlay');state.transit=form.has('transit');
   }
-  state.route=null;$('guide').close();refresh({reframe:false});
+  state.route=null;$('guide').close();refresh({reframe:state.overlay==='z01'});
 });
 $('reveal').onclick=()=>drawer(true);
 $('fold').onclick=$('shade').onclick=()=>drawer(false);

@@ -8,6 +8,7 @@ import {gateBlocked} from './architecture/metro-plan.js';
 import {defineSite,sites,stationSite,library} from './architecture/sites.js';
 import {fireLookoutBlocked} from './fire-lookout.js?v=island-streets-1';
 import {readingBlocked} from './campus-reading.js?v=city-campus-reading-1-sign-1';
+import {fieldBlocked} from './architecture/z01-ground.js';
 import {canWalkExtended} from './districts.js?v=island-streets-1';
 
 import {sportsBounds,sportsDoor,sportsPaved,sportsGroundAt,sportsRoofTop,sportsSign,sportsZone} from './sports-integration.mjs?v=city-bia-visible-4';
@@ -149,7 +150,7 @@ export function pavilionRoof(x,z){
 export function canWalk(x,z) {
   // Campus metro gate: one post is inside the plaza, the other outside.
   // Add .24 clearance to each post's .08 × .10 half-extents.
-  if(campusBlocked(x,z)||gateBlocked(x,z)||shuttleObstacle(x,z))return false;
+  if(fieldBlocked(x,z)||campusBlocked(x,z)||gateBlocked(x,z)||shuttleObstacle(x,z))return false;
   for(const {site,half,annex} of doors){
     if(annex&&site.within(x,z,annex,.211))return false;
     if(!site.within(x,z,site.footprint,.171))continue;

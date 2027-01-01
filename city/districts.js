@@ -1,3 +1,5 @@
+import {northGround,westGround} from './architecture/z01-ground.js';
+import {apronAt} from './architecture/priority-lane.js';
 import {gardenBlocked,gardenEntry} from './architecture/farm-plan.js';
 import {campusPlaces,atCampus} from './architecture/learning-plan.js';
 import {mall,civic,marketSite,airfield,clinic,farm,healthLane} from './architecture/sites.js';
@@ -232,7 +234,8 @@ export function canWalkExtended(x,z) {
     if(district==='aviation-terminal')continue;
     if(x>left-.1&&x<right+.1&&z>north-.1&&z<south+.1)return false;
   }
-  return canWalkTransport(x,z) || canWalkCivic(x,z) || canWalkLandscape(x,z)
+  return northGround(x,z)||westGround(x,z)||!!apronAt(x,z)
+    || canWalkTransport(x,z) || canWalkCivic(x,z) || canWalkLandscape(x,z)
     || (x>=-33 && x<=17 && z>=14 && z<=32)
     || (x>=-33 && x<=-15 && z>=1 && z<=14)
     || (z>=11.8 && z<=17 && Math.abs(x)<=17);

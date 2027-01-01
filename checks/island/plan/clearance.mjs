@@ -39,6 +39,9 @@ export function gaps(d){
   for(const [,x,z] of d.details.sign)exclude([[x,z]]);
   for(const f of [d.details.paving,...d.details.walls])exclude(f);
   for(const polyline of [...d.paths,...d.transit.bus,d.transit.track,...d.links.map(l=>l.line)])lane(polyline);
+  // An undeveloped reservation is not vacant land for another building.
+  for(const [l,n,r,s] of Object.values(d.z01.lots))exclude([[l,n],[r,s]]);
+  for(const path of [d.z01.red,d.z01.back,d.z01.sewer,d.z01.feed])lane(path);
   const gap=2;
   const survey=field(d.extent,step,(x,z)=>{
     if(x>=d.landscape.west)return 0;
