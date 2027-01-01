@@ -143,13 +143,27 @@ x,y=q['extension'],r['extension']
 keys=('front','gap','x','gate','link','height','landing') if mode=='fire' else ('front','door','gap','x','gate','aisle','terrace','furniture')
 if mode=='space':keys=('front','x','gate','link','gap','north','flags','side')
 if mode=='air':keys=('front','x','gate','link','cheeks','a','b','flags','side')
-for key in keys:assert x[key]==y[key]
-assert y['items'][:-1]==x['items'] and x['end']==y['items'][-1]['at'] and y['items'][-1]['end']==y['end']
-assert x['back']<y['back']
-end=next(i for i,stop in enumerate(q['stops']) if stop[0]==x['finalLabel'])
-assert q['stops'][:end]==r['stops'][:end] and q['stops'][end+1:]==r['stops'][end+2:]
+if mode=='health':keys=('room','rear','gap','aisle','terrace','back','beds','posts','orchard','mid')
+for key in keys:assert x[key]==y[key],key
+assert y['items'][:-1]==x['items']
+if mode=='health':
+    # The first spare station is already under the hospital roof. It
+    # inserts one table and one stop, never displacing the north crossing.
+    end=next(i for i,stop in enumerate(q['stops']) if stop[0]=='走到醫院北門')
+    assert q['stops'][:end]==r['stops'][:end] and q['stops'][end:]==r['stops'][end+1:]
+    assert r['stops'][end][0]=='看'+added['name']
+    ins=len(x['items'])
+    assert y['furniture'][ins]==y['items'][-1]['bounds']
+    assert y['furniture'][:ins]+y['furniture'][ins+1:]==x['furniture']
+    length=[round(t['room']['bounds'][3]-t['room']['bounds'][2],4) for t in (x,y,x)]
+else:
+    assert x['end']==y['items'][-1]['at'] and y['items'][-1]['end']==y['end']
+    assert x['back']<y['back']
+    end=next(i for i,stop in enumerate(q['stops']) if stop[0]==x['finalLabel'])
+    assert q['stops'][:end]==r['stops'][:end] and q['stops'][end+1:]==r['stops'][end+2:]
+    length=[round(t['back']-t['front'],4) for t in [x,y,x]]
 evidence=dict(added=added,changed=delta,restoredFiles=len(a),entrancesSame=True,existingItemsSame=True,unchangedStops=end,
-    length=[round(t['back']-t['front'],4) for t in [x,y,x]],rear=[round(t['back'],5) for t in [x,y,x]],sha256=[d[str(config)] for d in [a,b,c]])
+    length=length,rear=[round(t['back'],5) for t in [x,y,x]],sha256=[d[str(config)] for d in [a,b,c]])
 for key,record in [('growth',evidence),('base',q),('grown',r),('restored',s)]:
     (f/(key+'.json')).write_text(json.dumps(record,indent=2,ensure_ascii=False))
 (f/'files.sha256').write_text(''.join(v+'  '+k+'\n' for k,v in a.items()))

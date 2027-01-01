@@ -988,9 +988,10 @@ function showState(next){
       :next.indoors==='cinema'?mallDirections.passage
       :next.indoors==='mall-passage'?mallDirections.passage
       :next.indoors?'後方門框接共用走廊，原門可回街。用方向鍵移動，也可拖曳環視。'
-      :clinicArea==='花園'?'沿青綠線去身體展廊，沿金黃線回大廳。橫向步道通往圖書館和體育館。'
-      :clinicArea==='衛教大廳'?(siteFor.get('hospital').gallery?'大廳中央看人體，穿過診間旁的後門去花園。沿金黃線可回街道。':'大廳中央是人體展示。看完轉身，沿金黃箭頭走原門回街道。')
-      :clinicArea?'沿窗邊觀察人體模型。沿金黃線穿過花園回大廳。'
+      :clinicArea==='花園'?'沿金黃線回醫院北門。橫向步道通往圖書館和體育館。'
+      :clinicArea==='衛教大廳'?(siteFor.get('hospital').gallery?'繞過人體模型，沿青綠線到衛教操作區。金黃線通往正門。':'大廳中央是人體展示。沿金黃線走回正門。')
+      :clinicArea==='衛教操作區'?'靠近桌面，面向模型按互動。金黃線回大廳，青綠線通往花園。'
+      :clinicArea?'循房間色帶回西翼走道，往東接衛教大廳。'
       :next.district==='hospital'?'沿青綠標線直走，穿過正門進衛教大廳。'
       :next.metroExit?'沿出口指標走回地面。'
       :next.district?.startsWith('metro-')&&!rail?(next.subway==='B1'?'青綠色地標是候車區，沿出口指標上樓回街道。':'沿樓梯往下走到 B1 月台，或跟著下一步進站。')

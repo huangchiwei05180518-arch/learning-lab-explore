@@ -45,13 +45,23 @@ export function planHospital([main,...extra]){
   // Front with one main entrance, return walls, rear wall and privacy screens.
   for(const [a,b] of [[l,-entry],[entry,r]])panel(hall,[a,b,f,f+wall],'south');
   panel(hall,[r,r+wall,n-wall,f+wall],'east');
-  const garden=clinicPlan(n);
+  const garden=clinicPlan(n,wall);
   let gardenDoor;
   if(garden.gallery){
-    const {gap,rear}=garden.gallery;
+    const {gap,rear,room}=garden.gallery;
+    const [a,b,c,d]=room.bounds;
     const outer=-rear+wall*.5,inner=outer+main.vestibule;
     gardenDoor={gap,inner,outer,mid:(inner+outer)/2};
-    for(const [a,b] of [[l,-gap],[gap,r]])panel(hall,[a,b,n-wall,n],'north');
+    zones.push(room);
+    // One open passage from the main torso to the interactive bays.
+    // Leave no independent glazed case or outdoor doorway here.
+    const arch=1.031;
+    for(const [x,y] of [[l,-arch],[arch,r]])partitions.push([x,y,d,n]);
+    upperWalls.push([l,r,d,n,hall.cap]);
+    if(b>r)panel(room,[r,b,d,n],'south');
+    panel(room,[a-wall,a,c-wall,d],'west');
+    panel(room,[b,b+wall,c-wall,d],'east');
+    for(const [x,y] of [[a,-gap],[gap,b]])panel(room,[x,y,c-wall,c],'north');
     for(const side of [-1,1]){
       const t=side*(gap+.064);
       partitions.push([t-.064,t+.064,outer-.085,inner+.116]);
@@ -101,12 +111,13 @@ export function planHospital([main,...extra]){
   if(gardenDoor){
     const {gallery,wingRoof}=garden,base=site.footprint;
     const {gap,outer,inner}=gardenDoor;
+    const edge=Math.max(base[1],garden.zones[0][1]);
     Object.assign(site,{
-      gallery,base,wingRoof,eaves:base,zones:[base,...garden.zones.slice(1)],
-      footprint:[base[0],base[1],-gallery.back,base[3]],
-      approach:[site.approach[0],site.approach[1],-gallery.back,site.approach[3]]
+      gallery,base,wingRoof,eaves:base,zones:[base,...garden.zones],
+      footprint:[base[0],edge,-gallery.back,base[3]],
+      approach:[site.approach[0],edge+.338,-gallery.back,site.approach[3]]
     });
-    site.openings.push([-gap,0,outer-.21,gap,2.395,inner+.12],garden.openings.at(-1));
+    site.openings.push([-gap,0,outer-.21,gap,2.395,inner+.12]);
   }
   if(services){
     // Loading, doors, altitude and collision use the actual L shape. Do
@@ -122,6 +133,7 @@ export function planHospital([main,...extra]){
   const walls=[...panels.map(p=>p.bounds),...partitions];
   const within=(x,z,[a,b,c,d])=>x>=a&&x<=b&&z>=c&&z<=d;
   const space=(x,z)=>zones.find(room=>within(x,z,room.bounds))||
+    gardenDoor&&z>=n-wall&&z<=n&&Math.abs(x)<1.031&&garden.gallery.room||
     services&&x>=l-wall&&x<=l&&services.doors.some(d=>Math.abs(z-d.z)<d.half)&&services.precinct||
     rooms.find(({door})=>x>=l-wall&&x<=l&&Math.abs(z-door.z)<door.half);
   // The sports ground stops before the enlarged western bounds. Span

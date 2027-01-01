@@ -1,4 +1,4 @@
-"""Walk all occupied clinic stops. The garden crosses the stadium approach."""
+"""Enter through the old hospital lock, work at all three integrated tables, then go outside."""
 from foot import *
 from browser import tour_order,TOURS,check_arrival
 from visit_receipt import test_visit
@@ -10,7 +10,7 @@ def layout():
     import {clinic} from './city/architecture/sites.js';
     const e=clinic.gallery;
     console.log(JSON.stringify({stops:walks[0].stops,via:walks[0].via,
-        end:e&&clinic.world(0,-e.end)[1],last:e?.finalLabel,items:e?.items}));
+        pool:e&&clinic.world(-e.beds[1][0],0)[0],last:e?.finalLabel,items:e?.items}));
     """
     return json.loads(subprocess.check_output(['node','--input-type=module','-e',js]))
 def check(v):
@@ -29,13 +29,13 @@ def check(v):
         check_arrival(p,'hospital',i)
         assert block in rec['near'],rec
         if tag.startswith('rear-'):
-            room='花園' if int(tag[-2:])<=3 or stop[0] in ('穿回花園','回到診間走廊') else '身體展廊'
+            room='花園' if stop[0] in ('走到橫向步道','沿水池看花園','沿金黃線回醫院') else '衛教操作區'
             assert rec['where']=='教學醫院・'+room,rec
         elif tag in ('stop-03','stop-10','return-1'):
             assert rec['where']=='教學醫院・衛教大廳',rec
         assert hypot(q['x']-stop[1],q['z']-stop[2])<.001 and abs(remainder(q['yaw']-stop[3],2*pi))<.001
         if i==2:v.weight('entry')
-        if tag=='rear-03':v.weight('garden')
+        if stop[0]=='走到橫向步道':v.weight('garden')
         if tag=='return-1':v.weight('reentry')
         if i==1:
             look(p,0,.673);capture(v,'02-crown')
@@ -46,12 +46,25 @@ def check(v):
             if key!='studyBody':
                 act(p,'e');on=capture(v,key+'-on');assert on['text']!=rec['text']
                 act(p,'e');off=capture(v,key+'-off');assert off['text']==rec['text']
+        if tag.startswith('rear-') and rec['control']:
+            item=next(r for r in plan['items'] if r['input']==rec['control'])
+            work=item['work']
+            assert stop[0]=='看'+work['name'] and work['note']==rec['cue'],rec
+            for once in [True,False]:
+                act(p,'e')
+                p.wait_for_function("!document.querySelector('#building-use').hasAttribute('aria-busy')")
+                result=capture(v,work['id']+('-on' if once else '-off'))
+                check_arrival(p,'hospital',i)
+                assert result['text']==item['control'][int(once)] and result['pose']==q,result
+                assert result['cue']==(item['change'] if once else work['note']),result
         if stop[0]==plan.get('last'):
-            end=plan['end']
-            q=walk(v,'z',end-1.17,wall=True)
-            assert end+.115<q['z']<end+.34,(end,q)
+            edge=plan['pool']
+            q=walk(v,'x',edge-.62,wall=True)
+            assert edge+.113<q['x']<edge+.39,(edge,q)
             capture(v,'wall')
             look(p,pi,.121);capture(v,'back')
+    assert len([r for r in v.data['steps'] if r['tag'].endswith('-on') and
+                r['control'].startswith('health-')])==len(plan.get('items',[]))
     end=pose(p)
     assert hypot(end['x']-start['x'],end['z']-start['z'])<.001
     # Keep a record of the front / garden thresholds. Nothing is

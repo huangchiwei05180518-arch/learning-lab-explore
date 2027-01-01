@@ -178,6 +178,96 @@ function bedsidePanel(s,r){
   }
 }
 
+// The doctor and the handoff bed remain the working targets. Arrange
+// accessories around them without moving the centre line of either door.
+function furnish(s,{kind,w,d}){
+  const {box,tube,soft}=s;
+  const steelLegs=(width,depth,h)=>{
+    for(const a of [-1,1])for(const b of [-1,1])
+      box(steel,a*width,h/2,b*depth,.041,h,.045);
+  };
+  if(kind==='family'||kind==='visitor'){
+    const family=kind==='family';
+    const tint=family?0xd69540:0x267f82;
+    s.group(0,0,0,family?Math.PI/2:Math.PI,()=>{
+      steelLegs(.39*w,.36*d,.392);
+      box(wood,0,.336,0,w-.081,.109,d-.047);
+      soft(tint,0,.418,0,w-.074,.113,d-.053,.044);
+      soft(family?0xf2b659:jade,0,.698,-d*.397,w-.046,.502,.084,.041,-.097);
+      for(const t of [-1,1]){
+        box(steel,w*t*.425,.484,.066,.036,.291,.04);
+        box(family?wood:steel,w*t*.425,.627,-.024,.05,.047,.398);
+      }
+      if(family)soft(ice,-.12,.601,-.167,.359,.325,.091,.045,-.29,0,.206);
+    });
+  }else if(kind==='wash'){
+    // A clinical hand basin on the wall, soap and towel dispensers.
+    box(0x83bdb3,-.216,1.252,0,.049,2.252,d-.021);
+    box(white,0,.803,0,w-.026,.175,d-.108);
+    soft(ice,.047,.899,0,.349,.025,.489,.012);
+    box(steel,-.163,1.024,0,.039,.341,.039);
+    box(steel,-.074,1.196,0,.208,.04,.035);
+    box(steel,.022,1.157,0,.037,.077,.036);
+    box(white,-.146,1.587,-.226,.137,.379,.225);
+    box(jade,-.069,1.511,-.226,.034,.126,.144);
+    box(steel,-.112,1.655,.143,.197,.452,.329);
+    box(ice,-.005,1.513,.143,.036,.12,.283);
+    box(white,-.006,1.417,.143,.021,.113,.178);
+    for(const a of [-1,1])box(steel,-.065,.522,a*.184,.052,.446,.057);
+  }else if(kind==='couch'){
+    // An examination couch across the room from the wash station.
+    steelLegs(.247,d*.407,.58);
+    box(steel,0,.511,0,w-.03,.14,d);
+    soft(0x4a888d,0,.655,.22,w-.035,.134,d-.461,.049);
+    soft(0x4a888d,0,.731,-.722,w-.035,.123,.482,.051,.349);
+    soft(white,0,.824,-.748,w-.105,.071,.32,.034,.349);
+    box(white,.012,.728,.538,w-.088,.021,.611);
+    box(jade,.012,.745,.721,w-.082,.016,.088);
+    box(steel,.341,1.329,.033,.041,.064,1.305);
+    for(const z of [-.433,-.351,-.269])box(white,.306,1.39,z,.065,.093,.057);
+    // Examination light, folded partition and ceiling track.
+    tube(steel,[.331,1.321,-.478],[.296,1.933,-.478],.031);
+    tube(steel,[.296,1.933,-.478],[-.038,2.085,-.478],.026);
+    tube(steel,[-.038,2.085,-.478],[-.038,1.961,-.478],.058,.141,10);
+    box(light,-.038,1.961,-.478,.204,.01,.177);
+    box(steel,-.293,2.568,0,.053,.049,d);
+    folds(s,-.232,-.773,0x72bbb1);
+  }else if(kind==='chart'){
+    box(wood,-.071,.471,0,w-.196,.84,d-.135);
+    box(honey,0,.918,0,w,.074,d);
+    for(let i=0;i<3;i++){
+      box(ice,.139,.241+.232*i,0,.056,.216,d-.183);
+      box(steel,.189,.286+.232*i,0,.044,.026,.229);
+    }
+    // A handoff chart and a bedside display, inward facing for staff.
+    box(ink,.036,.969,.221,.375,.024,.495);
+    box(white,.027,.984,.211,.338,.014,.454);
+    for(let i=0;i<4;i++)box(i?steel:jade,-.011,1,.097+i*.071,.209,.009,.017);
+    s.group(-.028,0,-.19,1.07,()=>{
+      box(steel,0,1.285,0,.081,.65,.077);
+      box(ice,0,1.568,0,.568,.441,.103);
+      box(ink,0,1.578,.059,.509,.329,.019);
+      for(let i=-3;i<=3;i++)box(jade,.056*i,1.568+(i===0?.063:i===1?-.043:0),.076,.07,.019,.013,0,0,
+        i===0?1.2:i===1?-1.18:0);
+      box(0x61b9aa,0,1.482,.076,.38,.037,.012);
+    });
+  }else if(kind==='curtain'){
+    box(steel,-1.307,2.711,0,3.055,.056,.054);
+    for(const x of [-2.673,-.205])tube(steel,[x,2.74,0],[x,3.769,0],.014,.014,5);
+    s.group(0,0,0,Math.PI/2,()=>folds(s,0,0,0x82bbb5));
+  }
+}
+
+function folds({box,tube},x,z,color){
+  for(let i=-3;i<=3;i++){
+    const v=z+i*.054,angle=i%2?.686:-.686;
+    tube(steel,[x,2.708,v],[x,2.517,v],.011,.011,5);
+    box(i%2?color:0x9bcbc7,x,1.413,v,.042,2.258,.097,0,angle);
+    box(ice,x,2.195,v,.054,.094,.103,0,angle);
+    box(steel,x,.327,v,.052,.044,.105,0,angle);
+  }
+}
+
 export function* clinicalInterior(list,care,bed){
   const hall=studio(list,0,0,0,48);
   lane(hall,care);hall.finish(terminalSheet);yield;
@@ -197,6 +287,8 @@ export function* clinicalInterior(list,care,bed){
         s.box(steel,d*1.013,3.476,.362,.291,.103,1.871);
         s.box(light,d*1.013,3.416,.362,.247,.041,1.821);
       }
+      for(const item of care.fittings)if(r.id===item.id)
+        s.group(item.u,0,item.v,0,()=>furnish(s,item));
       signals(s,r);
     });
     for(const d of [l,b])s.box(r.accent,d,1.473,(n+f)/2,.052,.141,f-n);

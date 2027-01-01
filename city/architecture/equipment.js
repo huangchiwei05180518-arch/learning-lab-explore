@@ -166,8 +166,17 @@ export function createEquipment(place,button,refresh,local){
       const {channel,active,motion}=part.userData;
       if(channel)part.visible=!!values.get(channel)===active;
       if(motion==='slide'){
-        const {input,path}=part.userData;
-        const t=(slides.get(input)?.at??Number(!!values.get(input)))*(path.length-1);
+        const {input,path,pivot}=part.userData;
+        const fraction=slides.get(input)?.at??Number(!!values.get(input));
+        if(pivot){
+          // A pin is fixed in the same local frame as the baked vertices.
+          // T(pin) R T(-pin) avoids a swinging or detached socket.
+          const [x,y,travel]=pivot,a=travel*fraction,s=Math.sin(a),d=1-Math.cos(a);
+          part.rotation.z=a;
+          part.position.set(x*d+y*s,y*d-x*s,0);
+          continue;
+        }
+        const t=fraction*(path.length-1);
         const i=Math.min(path.length-2,Math.floor(t)),a=path[i],b=path[i+1],p=t-i;
         part.position.set(a[0]+p*(b[0]-a[0]),a[1]+p*(b[1]-a[1]),a[2]+p*(b[2]-a[2]));
       }

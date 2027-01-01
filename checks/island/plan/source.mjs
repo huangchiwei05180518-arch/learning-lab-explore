@@ -169,11 +169,16 @@ function planShapes(){
       area(s.footprint,'田區');
       for(const bed of s.beds)draw(bed,'栽培畦','plot');
     }else if(s.extension||s.id==='clinic'){
+      if(s.id==='clinic'&&s.gallery)area(s.gallery.room.bounds,s.gallery.flags);
       for(const r of s.zones||[s.footprint]){
         const a=s.extension?.garden;
         if(s.services&&r===s.services.street){
           draw(r,'醫院西翼');
           for(const room of s.services.rooms)area(room.bounds,room.name);
+        }else if(s.id==='clinic'&&r===s.gallery?.terrace){
+          // The public path and water garden are open to the sky.
+          area(r,'水池花園與橫向步道');
+          for(const [a,b,n,f] of s.gallery.beds)draw([-b,-a,-f,-n],'水池與座椅','plot');
         }else if(r===s.extension?.terrace)area(r,'展廊前庭');
         else if(a&&r===a.yard){
           area(r,'試雨步道');
@@ -274,7 +279,7 @@ export async function openings(d){
       opening(id,site,axis-gap,axis+gap,outer,'急診入口');
       if(site.gallery){
         const {gap,rear}=site.gallery;
-        opening(id,site,-gap,gap,-rear,'花園後門');
+        opening(id,site,-gap,gap,-rear,'醫院北門');
       }
     }else if(site.door&&Number.isFinite(site.front))opening(id,site,...site.door,site.front);
     if(site.extension?.sideDoor){

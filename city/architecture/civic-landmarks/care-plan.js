@@ -16,7 +16,7 @@ export function planServices(hall,wall){
     {x:edge-wall/2,z:aisle,half:.706},
     {x:edge-wall/2,z:front-1.669,half:.652}
   ];
-  const partitions=[],panels=[],rooms=[],portals=[],via=[];
+  const partitions=[],panels=[],rooms=[],portals=[],via=[],fittings=[];
   const panel=(side,bounds)=>panels.push({zone:precinct,side,bounds});
   panel('west',[west-wall,west,north-wall,front+wall]);
   panel('north',[west,east,north-wall,north]);
@@ -46,14 +46,30 @@ export function planServices(hall,wall){
       const bed=id==='ward'||id==='theatre';
       const mount=[x,.108,z,heading];
       const shape=bed?[-1.207,1.207,-.938,.683]:[-1.216,1.216,-.86,.744];
-      const view=[x,z+dir*(dir>0?2.124:1.766),heading,id==='theatre'?-.055:bed?-.211:-.105];
+      const fitted=id==='ward'||id==='consult';
+      const view=[x,z+dir*(fitted?2.778:dir>0?2.124:1.766),heading,id==='theatre'?-.055:fitted?-.146:bed?-.211:-.105];
+      // Keep the doorway and the patient side of the bed open. The
+      // fittings have one registry for the renderer and walk clearance.
+      function fit(kind,u,v,w,d){
+        const a=x+u,b=z+v;
+        fittings.push({id,kind,u,v,w,d,bounds:[a-w/2,a+w/2,b-d/2,b+d/2]});
+      }
+      if(id==='consult'){
+        fit('wash',-1.421,1.339,.493,.921);
+        fit('visitor',-.699,1.189,.531,.549);
+        fit('couch',1.313,1.869,.672,1.983);
+      }else if(id==='ward'){
+        fit('chart',-1.337,1.272,.594,1.029);
+        fit('family',1.242,1.299,.749,.814);
+        fit('curtain',1.405,2.216,.452,.297);
+      }
       const half=.746,portal={id,name,x:mid+entrance,z:(a+b)/2,dir,half,accent};
       const px=portal.x;
       if(l!==west)partitions.push([l-t,l,n,f]);
       partitions.push([l,px-half,a,b],[px+half,r,a,b]);
       portals.push(portal);
       via.push([px,aisle],[px,portal.z+dir*.26],[px,portal.z-dir*.344],view.slice(0,2));
-      rooms.push({id,name,accent,channel:'care-'+id,bounds:[l,r,n,f],mount,shape,view,portal});
+      rooms.push({id,name,accent,channel:'care-'+id,bounds:[l,r,n,f],mount,shape,view,portal,fitted});
       l=r+t;
     }
   }
@@ -70,6 +86,6 @@ export function planServices(hall,wall){
   const street=[west-.369,east+.369,north-.386,hall.canopy];
   const paving=[west-.94,-1.325,front+wall,5.66];
   const apron=[west-.774,east,front+.122,5.74];
-  return {precinct,aisle,rooms,door,doors,portals,partitions,panels,via,bounds,street,paving,apron,
+  return {precinct,aisle,rooms,fittings,door,doors,portals,partitions,panels,via,bounds,street,paving,apron,
     upper:[east,edge,back-wall,front+wall,precinct.cap]};
 }

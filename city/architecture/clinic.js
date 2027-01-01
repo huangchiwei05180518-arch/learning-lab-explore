@@ -1,13 +1,13 @@
-import {gardenWalk} from './health-gallery.js';
+import {gardenWalk} from './health-garden.js';
 import {clinicRoute} from './health-plan.js';
 import {clinic as site} from './sites.js';
 import {contains} from './mall-plan.js';
 import {facingControl,inSight} from './fixtures.js';
-import {clinicDesk,torso,bed,imaging,wash,clinicSeats,chair,clinicPoints} from '../hospital-lobby.js?v=city-hospital-lobby-1';
+import {clinicDesk,torso,bed,imaging,wash,clinicSeats,chair,clinicPoints,healthFocus} from '../hospital-lobby.js?v=city-hospital-lobby-1';
 import {workPoints} from './transport-studio.js';
 import {terminalBatches,terminalSheet} from './terminal-batches.js';
 import {studio} from './studio.js';
-import {queueNumber} from './clinic-hall.js';
+import {caseTags} from './civic-landmarks/care-plan.js';
 import {roomAsset} from './interior-plan.js';
 import {hospitalPlan as plan} from './civic-landmarks/hospital-plan.js';
 import {units} from './civic-landmarks/hospital-units.js';
@@ -45,12 +45,12 @@ export const interior={
     const {x,z}=site.locate(p);
     return !p.elevation&&(contains(x,z,plan.lock)||!!plan.space(x,z)||
       (plan.services&&contains(x,z,plan.services.door.lock))||
-      (plan.gardenDoor&&Math.abs(x)<plan.gardenDoor.gap&&z>=plan.gardenDoor.outer&&z<plan.hall.bounds[2]));
+      (plan.gardenDoor&&Math.abs(x)<plan.gardenDoor.gap&&z>=plan.gardenDoor.outer&&z<plan.site.gallery.room.bounds[2]));
   }
 };
 const study=['studyBody','操作人體模型'];
 const controls=[
-  [clinicDesk,'checkIn','報到取 '+queueNumber,'收回 '+queueNumber+' 號碼單'],
+  [clinicDesk,'checkIn','報到取 '+caseTags.queue,'收回 '+caseTags.queue+' 號碼單'],
   [bed,'tracing','看監視器示範','收起示範'],
   [imaging,'film','點亮觀片燈箱','關閉燈箱'],
   [wash,'soap','按壓洗手乳','沖淨泡沫'],
@@ -58,6 +58,8 @@ const controls=[
   [torso,...study]
 ];
 export function fixtureAt(place){
+  const bench=healthFocus(place);
+  if(bench)return [bench.input,...bench.control];
   const local=site.locate(place);
   if(local.z<site.enclosure[2]||!contains(local.x,local.z,site.approach))return null;
   const nearby=controls.filter(([d])=>inSight(local,d.position));
@@ -90,4 +92,4 @@ export const walks=[clinicRoute(site,{
     ['循金黃箭頭出門',0,-1.277,Math.PI,-.208],
     ['從街上回望大廳',...site.entrances.hospital]
   ]
-})];
+},healthFocus)];

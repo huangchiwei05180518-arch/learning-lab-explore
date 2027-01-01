@@ -20,5 +20,9 @@ with server() as url,sync_playwright() as pw,chromium(pw) as b:
         def rec(name):return json.loads((dest.parent/('section-'+name)/'camera.json').read_text())
         a,b,c=map(rec,['base','grown','removed'])
         assert a['spec']==b['spec']==c['spec'] and a['hashes']==c['hashes']
-        assert all(a['hashes'][k]!=b['hashes'][k] for k in spec)
-        print('PASS · frozen cameras · all sections changed · withdrawal pixel-identical')
+        # A fourth table belongs to the indoor reserve. It must change
+        # three cuts without changing the building's roof or the garden.
+        for key in spec:
+            changed=a['hashes'][key]!=b['hashes'][key]
+            assert changed==(mode!='clinic' or key!='roof'),key
+        print('PASS · frozen cameras · section deltas checked · withdrawal pixel-identical')

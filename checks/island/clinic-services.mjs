@@ -13,6 +13,10 @@ import {pathTo} from '../../city/architecture/visits.js';
 const care=plan.services,{door}=care;
 assert.equal(site.entrances.hospital.length,4);
 assert.equal(site.id,'clinic');
+// This deployed plot is fixed. No catalogue change can consume the
+// crossing or the plaza to its east without a fresh site allocation.
+assert.deepEqual(site.footprint.slice(0,3),[-5.383,5.383,-26.799]);
+assert.deepEqual(site.gallery.room.bounds.slice(0,2),[-4.72,4.72]);
 assert.equal(site.bounds(care.street)[0]-stationSite.bounds(stationSite.sportsPlatform)[1]>1.8,true);
 assert.equal(walks.length,1);
 assert.equal(walks[0].stops.length,22);
@@ -25,6 +29,14 @@ const free=(a,b)=>{
   return streetStep(x,z,0,x,z)===0;
 };
 assert.equal(care.rooms.length,5);
+assert.deepEqual(care.fittings.map(f=>f.kind),['chart','family','curtain','wash','visitor','couch']);
+for(const {id,kind,bounds:[l,r,n,f]} of care.fittings){
+  const {bounds:[a,b,c,d],view:[x,z]}=care.rooms.find(r=>r.id===id);
+  assert.ok(a<=l&&r<=b&&c<=n&&f<=d,kind+' stays inside its room');
+  assert.ok(!free((l+r)/2,(n+f)/2),kind+' does not admit the camera');
+  for(const [u,v] of [[l,n],[l,f],[r,n],[r,f]])assert.ok(!free(u,v),kind+' corners');
+  assert.ok(free(x,z)&&free(x,z-.432)&&free(x,z+.412),id+' has a clear approach');
+}
 for(const {id,name,view,portal,mount:[a,,b]} of care.rooms){
   const p=location(view);
   assert.equal(hospitalAreaAt(p.x,p.z),name);

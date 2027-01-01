@@ -6,6 +6,7 @@ import {anatomy,examRoom,teachingRoom} from '../clinic-equipment.js';
 import {floor} from '../finishes.js';
 import {hospitalPlan as plan} from './hospital-plan.js';
 import {clinicalInterior} from './care-equipment.js';
+import {education} from '../health-gallery.js';
 import {units} from './hospital-units.js';
 export {fixtureAt} from '../clinic.js';
 
@@ -219,6 +220,7 @@ function* fitOut(list){
     draw(s);s.finish(terminalSheet);
     yield;
   }
+  yield* education(list,plan.site.gallery);
   if(plan.services)yield* clinicalInterior(list,plan.services,careBed);
   for(const unit of units){
     const s=studio(list);

@@ -1,64 +1,93 @@
-// Clinic-local Z points towards the street. Turn the rear hall around
-// the north doorway. The old stadium pavement crosses the garden at grade.
-import {cot,scan,healthWorks} from './health-collection.js';
-import {exhibitHall,galleryStops} from './teaching-wing.js';
-// These two paved returns overlap the edge of the hospital's walking
-// bounds. A small move or rotation must not open a seam in the crossing.
+// All indoor devices use the hospital frame (+Z to the street). Only the
+// open-air planting uses positive distances north of the hospital.
+import {healthWorks} from './health-collection.js';
+import {galleryStops} from './teaching-wing.js';
+
 const crossing=16.35;
 export const gardenPaths=healthWorks.length?
   [[-7.6,-1.42,-crossing-1.281,-crossing+1.281],[1.42,7.6,-crossing-1.281,-crossing+1.281]]:[];
-export function clinicPlan(mainBack){
-  const n=mainBack??Math.round((Math.min(scan[2]-.128,cot[2]-.714)-.103)*1e6)/1e6;
-  const rear=.2-n,base=[-5.383,5.383,n-.386,2.462];
-  const gap=.814,aisle=crossing;
-  const room=exhibitHall(healthWorks,0,aisle+2.276,1);
-  const enclosure=[-5.014,5.014,n,.826];
-  const openings=[[-5.18,.36,.66,5.18,3.782,1.958],[-5.33,.86,-5.9,-4.944,3.383,-.364],
-    [4.944,.86,-5.9,5.33,3.383,-.364],[-3.188,.848,n-.25,3.188,3.787,n+.077]];
-  // The stepped wards overhang the diagnostic wall. The flight envelope
-  // includes the upper balconies even when no garden works are installed.
-  const eaves=[base[0],base[1],n-.898,base[3]];
-  const frame={enclosure,openings,base,eaves,footprint:base,approach:[-5.719,5.721,n-.523,6.141]};
-  if(!room)return frame;
-  const terrace=[-4.923,4.923,rear,room.front];
-  const beds=[[-4.919,-1.561,rear+.423,aisle-1.637],
-    [1.564,4.919,rear+.421,aisle-1.637]];
-  const posts=[rear+.313,rear+3.694,aisle-1.617,aisle+1.681].flatMap(z=>[-1.344,1.344].map(x=>[x,z]));
-  const supports=posts.map(([x,z])=>[x-.09,x+.09,z-.09,z+.09]);
-  const gallery={...room,terrace,beds,posts,rear,aisle,door:0,gap,flags:'身體展廊',planted:true,exit:'回花園',finalLabel:'走到身體展廊後窗',
-    furniture:[...beds,...supports],grid:false,roof:4.122};
-  const {back,front,half}=room;
-  openings.push([-gap,0,n-.38,gap,2.395,n+.121],
-    [-room.gate,0,-front-.23,room.gate,2.435,-front+.143]);
-  const court=[-4.931,4.931,-front,-rear];
-  const hall=[-half,half,-back,-front];
-  // The gallery faces north, so its orchard extends towards negative Z.
-  // Check the taller eave first where it overlaps the lower garden walk.
-  const [l,r,a,b]=room.orchard;
-  const wingRoof=[
-    [-half-.292,half+.292,-back-.292,-front+.292,gallery.roof],
-    [...court,3.883],
-    [-r-.167,-l+.167,-b-.167,-a+.167,3.764]
-  ];
-  return {...frame,footprint:[base[0],base[1],-back,base[3]],gallery,
-    approach:[-5.719,5.721,-back,6.141],zones:[base,court,hall],
-    wingRoof};
+
+// Two facing tables share each pocket off one clear east-west aisle.
+// New pairs lengthen that aisle eastwards, never north across the street.
+// The first four fit within the existing plot. Further bays would require
+// a new site-plan clearance, not a silent move of the planted crossing.
+function benches(works,n,south){
+  const items=[],ids=new Set(),mid=(n+south)/2;
+  let right=4.72;
+  for(const [i,work] of works.entries()){
+    const {id,size:[w,d,h]}=work;
+    if(!id||ids.has(id)||!work.note||!work.name||![w,d,h].every(v=>Number.isFinite(v)&&v>0)
+        ||d>1.39||h>1.68)throw Error('Invalid hospital exhibit '+id);
+    ids.add(id);
+    const dir=i===0||i>1&&i%2?-1:1;
+    const width=Math.max(3.47,w+.43);
+    const pair=i%2?items[i-1]:null;
+    const x=pair?pair.x:i===0?-2.965:i===2?2.965:right+width/2;
+    const z=(dir===1?n:south)+dir*(d*.5+.97);
+    const yaw=dir===1?0:Math.PI;
+    const bounds=[x-w*.5-.08,x+w*.5+.08,z-d*.5-.079,z+d*.5+.079];
+    const plate=[x,2.637,z+dir*(d/2+.018)];
+    const view=[x,z+dir*2.626,yaw,-.078];
+    items.push({work,x,z,dir,yaw,bounds,plate,view,input:'health-'+id,
+      control:work.control??['轉看模型','回到正面'],change:work.change||work.note});
+    right=Math.max(right,x+width/2);
+  }
+  return {items,right,mid};
 }
 
-export function clinicRoute(site,guide){
+export function clinicPlan(mainBack,wall){
+  if(!healthWorks.length)return {};
+  // Preserve the actual hospital garden airlock and public crossing.
+  // The former standalone showcase becomes an open water garden.
+  const gap=.883,rear=14.45,back=26.799,aisle=crossing;
+  const n=-rear+wall,south=mainBack-wall;
+  const {items,right,mid}=benches(healthWorks,n,south);
+  const room={id:'education',kind:'education',bounds:[-4.72,right,n,south],
+    cap:4.62,bands:2,accent:0x127f7b};
+  const terrace=[-4.931,4.931,-back,-rear];
+  const beds=[[-4.83,-1.561,aisle+1.825,back-.584],[1.564,4.83,aisle+1.825,back-.584]];
+  const posts=[aisle+1.692,aisle+5.571,back-.36].flatMap(z=>[-1.344,1.344].map(x=>[x,z]));
+  const supports=posts.map(([x,z])=>[-x-.09,-x+.09,-z-.09,-z+.09]);
+  const orchard=[-2.25,2.25,back+.923,back+2.33];
+  const planting=[...beds,orchard].map(([l,r,n,f])=>[-r,-l,-f,-n]);
+  const furniture=[...items.map(t=>t.bounds),...supports,...planting];
+  const gallery={room,items,mid,terrace,beds,posts,orchard,rear,back,aisle,gap,furniture,
+    flags:'衛教操作區',finalLabel:'沿水池看花園'};
+  const [a,b,c,d]=room.bounds;
+  const indoor=[a-.37,b+.37,c-.37,d+.37];
+  const wingRoof=[[...indoor,room.cap+.178],[-1.71,1.71,-back-.1,-aisle-1.48,3.65],
+    ...planting.map(([l,r,n,f])=>[l-.167,r+.167,n-.167,f+.167,3.764])];
+  return {gallery,wingRoof,zones:[indoor,terrace]};
+}
+
+export function clinicRoute(site,guide,focus){
   const e=site.gallery;
   if(!e)return site.route(guide);
-  const {rear,aisle,front,items,end,finalLabel}=e;
+  const {rear,aisle,items,mid,finalLabel,room}=e;
   const {stops,observations,stop}=galleryStops(guide);
-  const via=[[0,-4.194],[0,-rear+.655],[0,-rear-.379],[0,-rear-3.354],
-    [0,-aisle],[0,-front+.373],[0,-front-.617],...items.map(o=>[0,-o.z])];
-  stop('穿過診間旁的後門','兩間診室之間有一扇門，門外是通風的花園。',0,-rear-.578,-.048,.016);
-  stop('沿水池看花園','綠蔭讓候診的人可以在戶外坐一會兒。',.256,-rear-4.82,1.63,-.244);
-  stop('走到橫向步道','左邊通往體育館，前方是身體展廊。',0,-aisle,0,.142);
-  for(const {work,view:[x,z,yaw,p]} of items)stop('看'+work.name,work.note,-x,-z,yaw+Math.PI,p);
-  stop(finalLabel,'從這裡可以沿著窗邊的色帶走回衛教大廳。',0,-end+2.139,0,.11);
-  stop('穿回花園','穿過橫向步道，前方就是回衛教大廳的門。',0,-aisle,Math.PI,.025);
-  stop('回到診間走廊','走進診間走廊，從人體模型旁邊繞回原門。',0,-rear-.925,Math.PI,.088);
-  return site.route({...guide,observations,via:[...guide.via,...via],
+  const via=[[0,-4.194],[0,room.bounds[3]+.4],[0,mid],[0,-rear+1.812],[0,-rear+.655],
+    [0,-rear-.379],[0,-aisle],...items.map(o=>[o.x,mid])];
+  stop('走到衛教操作區','先看人體全貌，再到桌前動手試髖關節、脊柱和眼睛。',0,room.bounds[3]-.876,.333,-.04);
+  for(const {work,view} of items)stop('看'+work.name,work.note,...view);
+  stop('走到醫院北門','沿青綠線穿過自動門可以去花園，沿金黃線回正門。',0,-rear+3.875,0,.022);
+  stop('走到橫向步道','往左通體育館，往前是水池花園。',0,-aisle,0,.094);
+  stop(finalLabel,'水池旁的座位和樹蔭讓候診的人可以在戶外休息。',.234,-aisle-4.105,1.537,-.316);
+  stop('沿金黃線回醫院','前方是醫院北門，經過操作桌與人體模型就到大廳。',0,-aisle,Math.PI,.081);
+  stop('回到診間走廊','原路穿過衛教區，正門在人體模型後方。',0,room.bounds[3]-.381,Math.PI,.015);
+  const educationStep=guide.stops.length-1;
+  function freeStep(place,step){
+    // Free exploration can approach any station first. From behind an
+    // instrument lead back to its operating face, not the previous one.
+    const bench=focus?.(place);
+    if(bench)return educationStep+items.indexOf(bench)+1;
+    const {x,z}=site.locate(place);
+    if(z>=room.bounds[2]&&z<=room.bounds[3]){
+      const behind=items.findIndex(t=>Math.abs(x-t.x)<t.work.size[0]/2+.348&&(z-t.z)*t.dir<.49);
+      if(behind>=0)return educationStep+behind;
+    }
+    if(z>site.front&&step>=educationStep&&step<educationStep+items.length)return 1;
+    return step;
+  }
+  return site.route({...guide,observations,educationStep,freeStep,via:[...guide.via,...via],
     stops:[...guide.stops.slice(0,-2),...stops,...guide.stops.slice(-2)]});
 }

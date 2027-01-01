@@ -26,6 +26,15 @@ export function hospitalWindows({site,course,near,model,hits,canWalk}){
     [care.street[0]-.61,-1.22],[care.street[0]-.61,-5.87],
     [care.door.axis,4.4],[care.door.axis,outer+.35],[-7.11,4],[-10,care.street[2]-.65]
   ]:[[-9.17,-1.22]];
+  // (-8.42) falls inside the continuous teaching space. Check the
+  // old vantage there and re-anchor exterior rays to the actual crossing.
+  const edu=site.gallery;
+  const north=edu?[[0,-edu.aisle],[-5.65,edu.mid],[5.65,edu.mid]]:[[0,-8.42]];
+  if(edu){
+    const [x,z]=site.world(0,-8.42);
+    assert.ok(course.interior.contains({x,z}),'indoor access through the old north wall');
+    assert.ok(!hits([0,1.64,-8.42],[0,1.32,-2.773]),'open arch back to the torso');
+  }
   for(const z of [outer+1.36,outer+.3,outer,mid+.22,mid,mid-.22,inner,inner-.23,-.64]){
     for(const ready of [false,true]){
       const [x,v]=site.world(0,z);
@@ -58,7 +67,7 @@ export function hospitalWindows({site,course,near,model,hits,canWalk}){
       if(!ready)assert.ok(blocked(inner),'waiting in vestibule');
       if(z===inner&&ready)assert.ok(!blocked(inner),'inner door opens');
       if(z===outer)assert.ok(!blocked(outer),'outer door opens');
-      for(const eye of [[0,4.739],[-4.6,3],[3.54,4.73],[0,outer+.33],[6.024,-2.733],...west,[0,-8.42]]){
+      for(const eye of [[0,4.739],[-4.6,3],[3.54,4.73],[0,outer+.33],[6.024,-2.733],...west,...north]){
         for(const {position:[u,w]} of clinicPoints){
           assert.ok(hits([eye[0],1.64,eye[1]],[u,1.32,w]),'street eye '+eye+' sees '+[u,w]);
           rays++;

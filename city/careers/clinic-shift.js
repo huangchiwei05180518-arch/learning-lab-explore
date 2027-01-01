@@ -43,9 +43,10 @@ export function open(origin,ui,labels,close,place,desk){
     const main=(key,title)=>btn(key,title,'class="gold"');
     if(!started){
       body='<h3>'+(id==='wait'?'先回櫃台拿號碼單':id==='urgent'?'從檢傷台接班':'這次從哪裡開始？')+'</h3>'+
-        '<p class="sub">兩個獨立的虛構案例。只練習流程與核對。</p>';
+        (desk.education?'<p class="sub">選「衛教操作」試髖關節、脊柱和眼睛。門診與急診是虛構案例。</p>':
+          '<p class="sub">兩個獨立的虛構案例。只練習流程與核對。</p>');
       actions=(id==='urgent'?'':main('visit',hasTicket?'繼續候診':'門診掛號'))+
-        (id==='wait'?'':btn('handoff','急診交班'));
+        (id==='wait'?'':btn('handoff','急診交班'))+(desk.education?btn('education','衛教操作'):'');
     }else{
       const [,index,prompt,detail,choices,,hint,result,destination]=card;
       step=index;
@@ -70,7 +71,8 @@ export function open(origin,ui,labels,close,place,desk){
     }
     if(key==='leave'){desk.leave();view.dispose();return;}
     view.dispose();
-    if(key==='next')desk.next();
+    if(key==='education')desk.education();
+    else if(key==='next')desk.next();
     else desk.start(key);
   }
   draw();

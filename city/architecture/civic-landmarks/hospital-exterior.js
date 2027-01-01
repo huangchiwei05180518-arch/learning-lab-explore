@@ -195,15 +195,18 @@ export function hospitalExterior(s,near){
   }
   if(plan.gardenDoor){
     const {gap,inner,outer,mid}=plan.gardenDoor;
-    const top=hall.cap-.28;
-    const {front,back,half,posts,beds,rear}=plan.site.gallery;
+    const {room,posts,beds,back}=plan.site.gallery;
+    const top=room.cap-.28;
+    const arch=room.bounds[3]+plan.wall/2;
+    box(pearl,0,3.189,arch,2.062,1.464,plan.wall);
+    box(teal,0,2.495,arch,2.18,.15,.27);
     box(pearl,0,(top+2.44)/2,outer,2*gap,top-2.44,plan.wall);
     box(pearl,0,3.184,inner,2*gap,1.478,plan.wall);
     box(steel,0,2.533,mid,2*gap,.16,inner-outer);
     if(near){
       // Keep both directions from the original garden entrance. Move each
       // plate to the face of its new lintel, clear of both moving leaves.
-      for(const [z,dir,text] of [[inner,1,'花園 · '+plan.site.gallery.flags],[outer,-1,'回衛教大廳']]){
+      for(const [z,dir,text] of [[inner,1,'花園出口'],[outer,-1,'醫院北門']]){
         box(marine,0,2.719,z+dir*.118,2*gap+.123,.458,.049);
         s.sign(text,0,2.719,z+dir*.151,2*gap+.038,.356,dir===1?0:Math.PI,'#13514a');
       }
@@ -227,11 +230,10 @@ export function hospitalExterior(s,near){
       }
     }
     if(!near){
-      box(pearl,0,3.436,-(rear+front)/2,3.076,.168,front-rear);
+      const start=posts[0][1];
+      box(pearl,0,3.436,-(start+back)/2,3.076,.168,back-start);
       for(const [x,z] of posts)box(teal,-x,1.663,-z,.18,3.271,.182);
       for(const [a,b,c,d] of beds)box(jade,-(a+b)/2,.522,-(c+d)/2,b-a,1.012,d-c);
-      box(pearl,0,1.663,-(front+back)/2,half*2,3.297,back-front);
-      box(teal,0,3.626,-(front+back)/2,half*2+.239,.667,back-front+.08);
     }
   }
   transferTrolley(s,near);

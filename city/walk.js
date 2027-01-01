@@ -22,7 +22,7 @@ import {shotFor,positionInFlight} from '../packages/sports-hall/v2/activity.mjs'
 import {chargePower,shootingWindow} from '../packages/sports-hall/v2/shot-controls.mjs';
 import {stationIndoorAt,stationZoneAt,stationFlightArea} from './island-station.js';
 import {hospitalPlan} from './architecture/civic-landmarks/hospital-plan.js';
-import {hospitalAreaAt,hospitalInteriorAt,clinicDesk,bed} from './hospital-lobby.js?v=city-hospital-lobby-1';
+import {hospitalAreaAt,hospitalInteriorAt,clinicDesk,bed,healthFocus} from './hospital-lobby.js?v=city-hospital-lobby-1';
 import {createCampShift} from './camp-shift.js';
 import {inGarden,atRainWing} from './architecture/rain-plan.js';
 import {createCareVisit} from './care-visit.js';
@@ -387,10 +387,14 @@ if(hospitalPlan.services){
   const {rooms,door}=hospitalPlan.services;
   for(const r of rooms){
     const [x,z,yaw]=clinic.pose(r.view);
-    signViews.push({x,z,yaw,w:r.id==='theatre'?.855:.8,h:r.id==='theatre'?.991:.797,r:.6*clinic.scale,edge:.54});
+    signViews.push({x,z,yaw,w:r.id==='theatre'?.855:r.fitted?.98:.8,h:r.id==='theatre'?.991:.797,r:.6*clinic.scale,edge:.54});
   }
   const [x,z,yaw]=clinic.pose([door.axis,clinic.entrances.hospital[1]-.733,0]);
   signViews.push({x,z,yaw,w:.989,h:1.179,r:.74*clinic.scale,edge:.56});
+}
+for(const {view} of clinic.gallery?.items||[]){
+  const [x,z,yaw]=clinic.pose(view);
+  signViews.push({x,z,yaw,w:.955,h:.915,r:.77*clinic.scale,edge:.556});
 }
 // On the way back from the garden the exit plates sit just above
 // the eye. Keep the floor stripe in view too. Anchor each frame to
@@ -1192,6 +1196,7 @@ export async function startWalk(canvas, onChange, onLost, {stage,cards=new Map()
     const clinicArea=onFoot&&district?.id==='hospital'?hospitalAreaAt(place.x,place.z):'';
     const [mx,mz]=mall.local(place.x,place.z);
     const connecting=onFoot&&!inTransit()&&!visit.moving&&!status;
+    const bench=connecting&&clinicArea&&healthFocus(place);
     const portWalk=connecting&&interchange(place,'port',blocks.walkAt(place));
     const sideTrip=connecting&&interchange(place,'sky');
     const connection=connecting&&interchange(place),backPath=connecting&&interchange(place,true);
@@ -1212,7 +1217,8 @@ export async function startWalk(canvas, onChange, onLost, {stage,cards=new Map()
       fireCrossing:onFoot&&!inTransit()&&fireCrossing(place),
       arriving:status==='loading'||visit.moving,
       guiding:visit.moving,path:visit.progress,gate:visit.gate,
-      arrival:onFoot&&!inTransit()?visit.feedback():'',
+      arrival:bench?(equipment.active(bench.input)&&bench.change||bench.work.note)
+        :onFoot&&!inTransit()?visit.feedback():'',
       marketSite:onFoot&&!place.elevation&&marketSite.within(place.x,place.z,marketSite.approach),
       roomUnavailable:status==='failed',
       gridBench:district?.id==='power-hall'&&onFoot?powerIndex(place.x,place.z):-1,
@@ -2378,7 +2384,7 @@ export async function startWalk(canvas, onChange, onLost, {stage,cards=new Map()
     },
     careDesk(){
       if(disposed)return;
-      return care.desk(place,equipment,()=>{
+      const desk=care.desk(place,equipment,()=>{
         if(disposed||paused||inTransit()||!care.route(place))return;
         canvas.focus({preventScroll:true});stop();notify();
         if(!care.fixture(place))visit.start();
@@ -2386,6 +2392,13 @@ export async function startWalk(canvas, onChange, onLost, {stage,cards=new Map()
       },()=>{
         if(!disposed&&paused&&blocks.showing('clinic'))draw();
       });
+      // Select the existing first bench, using the normal indoor walk.
+      // The standard guide resumes at the second table on arrival.
+      const route=desk?.id==='entry'&&blocks.walkAt(place);
+      if(route?.id==='hospital'&&Number.isInteger(route.educationStep)){
+        desk.education=()=>this.toStation(route.id,route.educationStep,null,true);
+      }
+      return desk;
     },
     rainDesk(){
       if(disposed||rain.fixture(place)?.[0]!=='studyRain')return;
