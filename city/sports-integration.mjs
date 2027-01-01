@@ -68,6 +68,19 @@ export function sportsWater(x,z,elevation,action){
 // The same mount centres feed the exercise aisles and the renderer.
 export const trainers=[-31,-25,-20.5].flatMap(x=>[3,9,15].map(z=>[x,z]));
 export const nets=[-31,-23];
+// Use the same point for the guided look and the walk through the door.
+// Pitch is a render offset only: turning, dragging or leaving still uses
+// the visitor's own heading. The ramp ends before the upper landing.
+export const lobbyView=Object.freeze([0,28.726,0,.441]);
+const entryZone=[-3,3,stair.z2-2.8,gym.origin[1]+5.6];
+export function lobbyLift(p,ease){
+ if(p.room||p.flying||p.elevation>2.55||!gym.within(p.x,p.z,entryZone))return 0;
+ const {x,z,yaw,pitch}=gym.locate(p);
+ const along=ease(z,entryZone[2],stair.z2+.34)*(1-ease(z,gym.origin[1]-.4,entryZone[3]));
+ const facing=ease(Math.cos(yaw),.67,.982)*(1-ease(Math.abs(x),.57,entryZone[1]));
+ // Keep vertical drag strictly monotone even at full assistance.
+ return along*facing*ease(pitch,-.54,.084)*Math.max(0,Math.min(.224,(lobbyView[3]-pitch)*.643));
+}
 // West sideline, underneath the running deck. Each landing has an open
 // cross aisle in front of the chairs, with two intermediate treads up to it.
 export const stand=Object.freeze({front:11.56,depth:1.48,rise:.405,tread:.28,

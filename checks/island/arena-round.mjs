@@ -1,9 +1,10 @@
 import assert from 'node:assert/strict';
-import {walks,fixtureAt} from '../../city/architecture/gym.js';
+import {MathUtils} from '../../vendor/three.module.js';
+import {walks,fixtureAt,lobbyBoard} from '../../city/architecture/gym.js';
 import {gym} from '../../city/architecture/sites.js';
 import {streetStep} from '../../city/walk.js';
 import {createVisit,pathTo} from '../../city/architecture/visits.js';
-import {sportsZone,gymBlocked} from '../../city/sports-integration.mjs';
+import {sportsZone,gymBlocked,lobbyLift} from '../../city/sports-integration.mjs';
 import {courtGear,changingGear,rinsePoint,rinseBay,waterSwitch} from '../../city/architecture/arena-kit.js';
 
 const ordinary=walks[0];
@@ -15,6 +16,40 @@ assert.equal(fixtureAt(p)?.[0],'startRound');
 // describe different actions without moving the original tour stops.
 const portal=gym.pose(gym.entrances.sports);
 const street={...p,x:portal[0],z:portal[1]};
+// At the walking pitch the directory used to sit behind the two HUD
+// rows on phones and outside the entire frame on desktop. Check the
+// two ends of the walk-in activation band, both guided and unassisted.
+const ease=MathUtils.smoothstep;
+assert.equal(lobbyLift(p,ease),0);
+const entering={...p,pitch:portal[3]};
+for(const pos of [street,{...entering,yaw:yaw+Math.PI/2},{...entering,flying:true},
+    {...entering,room:'physics'},{...entering,elevation:4.6}])assert.equal(lobbyLift(pos,ease),0);
+let prev=-2;
+for(const pitch of [-1,-.35,0,.094,.17,.33,.441,.75]){
+  const sight=pitch+lobbyLift({...p,pitch},ease);
+  assert.ok(sight>prev,'free vertical look must not stick or reverse');
+  prev=sight;
+}
+const b=lobbyBoard;
+for(const depth of [29.38,28.726,27.2]){
+  const [x,z]=gym.world(0,depth);
+  for(const incoming of [portal[3],pitch]){
+    const tilt=incoming+lobbyLift({...p,x,z,pitch:incoming},ease);
+    for(const [w,h,fov]of [[320,515,98],[390,805,98],[1280,854,64],[844,337,64]]){
+      const lens=h/(2*Math.tan(fov*Math.PI/360));
+      for(const edge of [1,-1]){
+        const rise=edge*(b.h/2+.084);
+        const y=b.y-1.76/gym.scale+rise*Math.cos(b.tilt);
+        const d=depth-b.z-rise*Math.sin(b.tilt)-.1;
+        const top=h/2-lens*Math.tan(Math.atan2(y,d)-tilt);
+        const half=lens*(b.width/2+.2)/(d*Math.cos(tilt)+y*Math.sin(tilt));
+        assert.ok(top>(w<=390?105:5)&&top<h*.68&&half<w*.45,
+          JSON.stringify({depth,incoming,w,top,half}));
+      }
+    }
+  }
+}
+console.log('PASS walk-in directory, guided pitch and free look');
 assert.equal(ordinary.freeStep(street,0,false),0);
 assert.equal(ordinary.freeStep(p,0,false),1);
 assert.equal(ordinary.stops[ordinary.freeStep(p,1,false)][0],'到服務臺取號');

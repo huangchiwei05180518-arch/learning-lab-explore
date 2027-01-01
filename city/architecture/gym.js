@@ -6,7 +6,7 @@ import {shell} from './shell.js';
 import {overviewOf} from './building-view.js';
 import {height,stair} from '../../packages/sports-hall/v2/layout.mjs';
 import {sportsPlan} from './arena-zones.js';
-import {sportsZone,sportsFrom,sportsFoot,stand} from '../sports-integration.mjs?v=city-bia-visible-4';
+import {lobbyView as home,sportsZone,sportsFrom,sportsFoot,stand} from '../sports-integration.mjs?v=city-bia-visible-4';
 import {biaStation} from '../body-composition-data.mjs';
 import {gym} from './sites.js';
 import {inSight} from './fixtures.js';
@@ -18,7 +18,7 @@ const outside=gym.pose(gym.entrances.sports);
 const flame=0xc85430,blue=0x19485a,navy='#163e50';
 const basketStop='到籃球場試投';
 const court=[-5,9.56,Math.atan2(-5,9.56-12.3),.226];
-const home=[0,28.726,0,.441];
+export const lobbyBoard=Object.freeze({z:spans.at(-3),y:9.93,tilt:.385,width:8.65,h:3.216});
 export const inspect=overviewOf(gym,{
   side:1,focus:[0,5.5,3.147],range:92.1,span:55.1,azimuth:.318,tilt:.345,
   whole:'轉動視角，看看起伏的屋頂怎麼跨過三個場地。',
@@ -244,17 +244,18 @@ function facade(s){
 // replaces them in a single frame. No sheet in front of the windows.
 function concourse(s){
   const {box,tube}=s,orange='#b44522',cream='#fff4d9';
-  // Mount the directory on the roof structure, visible from the street
-  // before the courts stream in. Keep it above the descending sight line.
-  // Keep the court arrows together over the stair. From the doorway
-  // the handrails cut across signs fixed directly under the running deck.
-  const boardZ=22.58,y=7.963,tilt=.435,dz=Math.sin(tilt),dy=Math.cos(tilt);
+  // Hang the directory beneath the truss beyond the stair. Close to
+  // the door a higher board clears both sloping rails. Keep the same
+  // texture and enlarge its frame to maintain the reading angle.
+  const {z:boardZ,y,tilt,width,h}=lobbyBoard;
+  const dz=Math.sin(tilt),dy=Math.cos(tilt),rise=h/2+.084;
   for(const d of [-1,1]){
-    tube(ink,[d*2.596,y+1.27*dy,boardZ+1.27*dz],[d*2.596,gym.ceiling(2.596,spans.at(-2))-1.275,spans.at(-2)],.031);
-    box(oak,d*3.351,y,boardZ,.094,2.544,.218,tilt);
+    const x=d*3.454;
+    tube(ink,[x,y+rise*dy,boardZ+rise*dz],[x,gym.ceiling(x,boardZ)-1.275,boardZ],.031);
+    box(oak,d*(width/2+.132),y,boardZ,.123,rise*2,.218,tilt);
   }
-  box(ink,0,y,boardZ,6.644,2.544,.165,tilt);
-  s.art('gym-directory',0,y-.091*dz,boardZ+.091*dy,6.506,2.418,0,468,174,(ctx,w,h)=>{
+  box(ink,0,y,boardZ,width+.18,rise*2,.165,tilt);
+  s.art('gym-directory',0,y-.091*dz,boardZ+.091*dy,width,h,0,468,174,(ctx,w,h)=>{
     ctx.fillStyle=navy;ctx.fillRect(-3,-3,w+6,h+6);
     ctx.fillStyle=orange;ctx.fillRect(w/2,0,w/2,56);
     ctx.fillStyle='#006468';ctx.fillRect(0,0,w/2,56);
