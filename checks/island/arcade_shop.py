@@ -75,9 +75,12 @@ def shopping(v):
     assert any('/counter.min.js' in r['url'] for r in v.weight('counter'))
     look(p,0,-.344)
     shelf(v,1,'north')
-    two=take(v,1,'nature')
-    assert '300' in two['cue'],two
-    assert '135' in take(v,1,'return',remove=True)['cue']
+    # On the narrow phone skip the table and tap straight after a pan.
+    # Opening its dialog in between masks a missing compatibility click.
+    if v.w!=320:
+        two=take(v,1,'nature')
+        assert '300' in two['cue'],two
+        assert '135' in take(v,1,'return',remove=True)['cue']
     chip(v,'襯衫架')
     shelf(v,2,'cotton')
     assert '320' in take(v,2,'shirt',tap=True)['cue']

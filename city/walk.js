@@ -917,6 +917,9 @@ export async function startWalk(canvas, onChange, onLost, {stage,cards=new Map()
   bindAction(viewer.querySelector('#near-action'),null,()=>!place.room&&!place.flying&&
     (!!facingDoor(place)||/^(north|south)(Entry|Exit)$/.test(sportsAction(place.x,place.z,place.elevation))));
   bindAction(useButton,operate);
+  // The next rack is in the cue bar outside the 3D viewport. Panning
+  // straight from one shelf to the next can suppress a native click here.
+  bindAction(viewer.ownerDocument.getElementById('mall-order'));
   const guide=viewer.querySelector('#building-visit');
   const visit=createVisit(place,guide,indoorAdvance,p=>arenaRound?.route(p)||duty.route(p)||rain.route(p)||care.route(p)||sale.itinerary(p)||blocks.walkAt(p));
   function leaveRound(){
