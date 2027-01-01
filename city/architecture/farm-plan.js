@@ -25,6 +25,14 @@ export const trolleyHome={x:5.131,y:.136,z:-.397,yaw:0,width:1.061,length:2.081}
 export const cartPose={...trolleyHome};
 export const tables=[nursery,dripper,rinsing,packing];
 export const centers=site.beds.map(([l,r])=>(l+r)/2);
+// Share the physical sign faces with the street HUD. Coordinates are
+// relative to the plot; a row moves with its bed, not with the camera.
+export const frontSign=[0,2.635,3.08,1.344,.312];
+export const rowSigns=site.beds.map(([,,,end],i)=>{
+  // Turn the outer plaques towards the entrance as well as the aisle.
+  const inward=1-i;
+  return [['育苗','觀察','採收'][i],centers[i]+inward*.17,2.09,end-.246,.804,.444,inward*.44];
+});
 export const plants=centers.flatMap((x,i)=>Array.from({length:5},(_,j)=>({x,z:j-2,i,j})));
 export const pickAt=plants.find(({i,j})=>i===1&&j===3);
 export const lensAt=plants.find(({i,j})=>i===1&&j===1);

@@ -296,7 +296,7 @@ export const farm=defineSite({
   // The high edge of the sloping workbench awning projects to z=-5.093.
   // Include its thickness in the takeoff margin, clear of the path behind it.
   roof:0,roofs:[[-4.476,4.447,-3.341,3.2,3.793],[-5.42,5.827,-5.11,-3.221,3.02]],
-  entrances:{garden:[0,4.84,0,.038]},views:{rows:[-1.991,4.917,-.338,-.04]},
+  entrances:{garden:[0,4.84,0,.038]},views:{rows:[-2.384,4.917,-.47,-.04]},
   beds:[-3.2,0,3.2].map(x=>[x-.867,x+.867,-2.488,2.498]),
   trellis:[-4.253,-1.058,1.058,4.247].flatMap(x=>[-2.648,0,2.648].map(z=>[x,z])),
   canopy:[-5.18,5.628].flatMap(x=>[-4.858,-3.416].map(z=>[x,z]))

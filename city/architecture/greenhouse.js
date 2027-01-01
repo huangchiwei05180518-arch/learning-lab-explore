@@ -2,7 +2,7 @@
 // a walk back out of the lane can cancel the build between planting beds.
 import {covers} from './grow-cover.js';
 import {farm as site} from './sites.js';
-import {centers,plants,lensAt,pickAt,tables} from './farm-plan.js';
+import {centers,frontSign,rowSigns,plants,lensAt,pickAt,tables} from './farm-plan.js';
 import {floor} from './finishes.js';
 import {paving} from '../ground-finish.js';
 
@@ -47,7 +47,7 @@ export function shelter(s){
   cropMark(s);
   for(const x of centers)box(cane,x,2.573,0,.088,.085,5.236);
   soft(green,0,2.635,3.031,1.475,.369,.094,.082);
-  sign('番 茄 田',0,2.635,3.08,1.344,.312,0,'#185748');
+  sign('番 茄 田',...frontSign,0,'#185748');
   for(const a of [-1,1])tube(cream,[a*.574,2.711,3.016],[a*.574,2.926,2.907],.023);
   for(const [x,z] of site.canopy){
     tube(green,[x,.136,z],[x,2.689,z],.061);
@@ -96,7 +96,19 @@ export function plot(s){
         s.oval(0x4e3227,x,.476,j,.36,.018,.227);
       }
     });
-    sign(['育苗','觀察','採收'][i],x,.358,f+.037,.606,.236,0,'#225848');
+    // Hang the row marker from the existing cane rail. Two outward
+    // faces share a texture so the name reads correctly on the way out.
+    const [name,sx,y,z,span,h,yaw]=rowSigns[i];
+    for(const a of [-1,1]){
+      const dx=a*span*.35;
+      tube(iron,[x+a*.021,2.565,z-.03],
+        [sx+dx*Math.cos(yaw),y+h/2,z-.03-dx*Math.sin(yaw)],.014,.014,6);
+    }
+    s.group(sx,y,z,yaw,()=>{
+      box(cane,0,0,-.03,span+.044,h+.044,.054);
+      sign(name,0,0,0,span,h,0,'#225848');
+      sign(name,0,0,-.06,span,h,Math.PI,'#225848');
+    });
     if(i===1){
       s.group(x,.477,1.112,half,()=>{
         tube(coal,[-.481,.023,.373],[-.481,.481,.373],.034);

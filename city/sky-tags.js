@@ -5,7 +5,8 @@ import {waymarks as landmarks,buildingById,emblem} from './landmarks.js';
 import {gateFaces} from './architecture/metro-plan.js';
 import {teachingSigns} from './architecture/teaching-wing.js';
 import {civicLintel,civicHallPlate} from './architecture/civic-plan.js';
-import {busLine,civic,frontage,street,mall,stationSite,marketSite,gridHall,skyDeck,spaceCentre,waferLab} from './architecture/sites.js';
+import {frontSign,rowSigns} from './architecture/farm-plan.js';
+import {busLine,civic,farm,frontage,street,mall,stationSite,marketSite,gridHall,skyDeck,spaceCentre,waferLab} from './architecture/sites.js';
 import {canopies,dutyDesk,stops} from './architecture/shuttle-plan.js';
 
 import {lookoutSide} from './fire-lookout.js?v=island-streets-1';
@@ -152,12 +153,14 @@ const deckPanels=[deckFace,entranceFaces.get(deckPlate.id)];
 
 // The physical lettering stays on the building. Use its actual corners
 // while the visitor is in the forecourt, including a paused guided walk.
-function fascia(site,x,y,z,w,h){
+function fascia(site,x,y,z,w,h,yaw=0){
   return [-1,1].flatMap(sign=>{
-    const [u,v]=site.world(x+sign*w/2,z);
+    const dx=sign*w/2;
+    const [u,v]=site.world(x+dx*Math.cos(yaw),z-dx*Math.sin(yaw));
     return [[u,y-h/2,v],[u,y+h/2,v]];
   });
 }
+const fieldPanels=[fascia(farm,...frontSign),...rowSigns.map(([,...face])=>fascia(farm,...face))];
 const station=buildingById.get('island-station');
 const [sx,sy,sz,,sw]=station.mount;
 const stationFace=fascia(stationSite,sx,sy,sz,sw,sw/(1.54+.69*station.name.length))
@@ -578,10 +581,19 @@ export function createSkyTags(viewer,refresh){
     }
     shiftCue(lead,dy);
     if(gate)used.push(gate);
-    if(!place.flying&&(eye.x-deckPlate.x)**2+(eye.z-deckPlate.z)**2<17**2){
-      for(const corners of deckPanels){
+    // Reserve individual faces, not the whole space between the rows.
+    const field=!place.flying&&farm.within(eye.x,eye.z,farm.approach,3);
+    const panels=field?fieldPanels:
+      !place.flying&&(eye.x-deckPlate.x)**2+(eye.z-deckPlate.z)**2<17**2&&deckPanels;
+    let insetGate=gate;
+    if(panels){
+      for(const corners of panels){
         const panel=gateRect(corners,project,w,h);
-        if(panel)used.push(panel);
+        if(!panel)continue;
+        used.push(panel);
+        // The inset is anchored on the right. Use the rightmost visible
+        // row as its rail, including after a turn towards the next aisle.
+        if(field&&(!insetGate||panel[2]>insetGate[2]))insetGate=panel;
       }
     }
     if(aim){
@@ -589,7 +601,7 @@ export function createSkyTags(viewer,refresh){
       used.push([0,h-173,narrow?w-96:333,h]);
     }else{
       const focus=(gate&&workshop?.focus)||entrance||(clear[0]?.distance<45?clear[0].d:closest);
-      inset.show(place,focus,w,h,used,gate,!!workshop,stop);
+      inset.show(place,focus,w,h,used,insetGate,!!workshop,stop);
     }
     // Hiding the floating labels must not disable the navigation inset.
     // A nearby instrument needs an unobstructed reading surface. At
@@ -602,6 +614,7 @@ export function createSkyTags(viewer,refresh){
     for(const {d,tag,px,py,roof,named,distance} of readingBoard?[]:clear){
       if(keep.size>=limit)break;
       // The faceplate is readable here. Leave the inset and guide intact.
+      if(field&&d.id==='garden'&&farm.local(eye.x,eye.z)[1]>frontSign[2]&&Math.cos(place.yaw-farm.heading)>.5)continue;
       if(d===entrance&&['school','library','shopping-centre','police-station'].includes(d.id)&&
         document.documentElement.hasAttribute('data-island-simple'))continue;
       if(aim?.dataset.goal===d.id&&lead?.textContent===d.name)continue;
