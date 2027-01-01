@@ -26,9 +26,10 @@ const equipment={
   },
   unregister(mesh){bindings.delete(mesh);}
 };
-let artificialLoad=0;
+let artificialLoad=0,reserveAtSwap=0;
 const loader=createBlocks({scene,software:false,equipment,refresh(){},measure(phase,id){
   const sizes=loader.sizes();
+  if(reserveAtSwap&&phase==='preflight'&&id==='mall')artificialLoad=reserveAtSwap;
   const live=sizes.filter(r=>['near','build'].includes(r.lod)&&!r.id.endsWith('/inside'));
   assert.ok(sizes.filter(r=>r.id.endsWith('/inside')).every(child=>live.some(owner=>child.id===owner.id+'/inside')));
   assert.ok(new Set(live.map(s=>s.id)).size<=1,JSON.stringify(live));
@@ -73,6 +74,7 @@ walk(atMall);
 resume();
 original.load=load;
 await ready(atMall,'mall');
+const mallBytes=loader.sizes().find(r=>r.id==='mall'&&r.lod==='near').total;
 assert.deepEqual(events.slice(0,3),[['request','fire'],['cancel','fire'],['request','mall']]);
 const previous=[...bindings].map(m=>m.geometry);
 let returned=0,temporary=[];
@@ -448,8 +450,40 @@ try{
   assert.ok(errors.length===1&&errors[0] instanceof RangeError);
   assert.equal(bindings.size,0);
   assert.equal(loader.sizes().some(r=>r.lod==='near'||r.lod==='build'),false);
+
+  // At one byte over the cap the sign and distant shell must still be
+  // there. Returning a byte allows a single retry, without a blank frame.
+  artificialLoad=0;
+  walk({mode:'overview'});
+  walk(atMall);
+  const preview=loader.sizes().find(r=>r.id==='mall'&&r.lod==='far');
+  const skyline=scene.children.slice();
+  const street=loader.sizes().reduce((sum,r)=>sum+r.total,0);
+  assert.ok(preview.gpu>1);
+  // Node has no label canvases and its staging peak exceeds the GPU
+  // handoff. Apply the extra reservation specifically at the swap.
+  reserveAtSwap=limits.active-(street-preview.gpu+mallBytes)+1;
+  assert.ok(reserveAtSwap>1);
+  const first=events.length;
+  await until(()=>loader.status(atMall)==='failed');
+  assert.deepEqual(events.slice(-2),[['preflight','mall'],['failed','mall']]);
+  assert.ok(errors.length===2&&errors[1] instanceof RangeError);
+  assert.deepEqual(scene.children,skyline);
+  assert.equal(bindings.size,0);
+  walk(atMall);
+  await frame();
+  assert.equal(events.slice(first).filter(([phase])=>phase==='request').length,0);
+  artificialLoad=0;
+  reserveAtSwap--;
+  assert.equal(loader.retryHere(atMall),true);
+  assert.equal(loader.retryHere(atMall),false);
+  await ready(atMall,'mall');
+  assert.deepEqual(events.slice(-3),[['preflight','mall'],['admit','mall'],['ready','mall']]);
+  assert.equal(loader.sizes().reduce((sum,r)=>sum+r.total,artificialLoad),limits.active-preview.cpu);
+  assert.equal(loader.retryHere(atMall),false);
+  reserveAtSwap=artificialLoad=0;
 }finally{console.warn=warn;}
 loader.close();
 assert.equal(scene.children.length,0);
 assert.equal(loader.sizes().length,0);
-console.log('OK import cancellation, mid-build turnaround, release, seam, vehicle and route detachment, budget refusal, close');
+console.log('OK import cancellation, mid-build turnaround, release, seam, vehicle and route detachment, budget refusal and recovery at the exact cap, close');

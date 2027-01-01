@@ -4,6 +4,7 @@ import * as T from '../../vendor/three.module.js';
 import {createBlocks} from '../../city/architecture/blocks.js';
 import {airfield,stationSite,school,library} from '../../city/architecture/sites.js';
 import {limits} from '../../city/architecture/resources.js';
+import {interior as terminal} from '../../city/architecture/terminal.js';
 
 const pending=[],events=[],scene=new T.Scene(),camera=new T.PerspectiveCamera();
 globalThis.requestAnimationFrame=cb=>pending.push(cb);
@@ -27,7 +28,10 @@ async function ready(id,lod){
 }
 const child=()=>loader.sizes().filter(r=>r.id.endsWith('/inside'));
 const doors=[
-  [airfield,(airfield.door[0]+airfield.door[1])/2,airfield.envelope[2],1,1.72],
+  // The first stripe now prefetches the centre lane. Test the narrow
+  // opening with its own reach, and the short off-axis approach separately.
+  ...terminal.entries.map(({left,right,sill,inward,reach},i)=>
+    [airfield,i?right-.44:(left+right)/2,sill,inward,reach]),
   [stationSite,0,stationSite.hall[3],-1,3.4],
   [stationSite,0,stationSite.hall[2],1,1.68],
   ...[school,library].map(s=>[s,(s.door[0]+s.door[1])/2,s.front,1,(s.front-s.lane[2])*.78])

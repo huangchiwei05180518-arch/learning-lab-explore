@@ -92,7 +92,7 @@ export function createCounterVisit(){
     const held=bag.length?'提袋 '+bag.length+' 件 · '+total()+' 元':'';
     if(item){
       const rack=(stock.indexOf(item)+1)%stock.length;
-      return {label:'去'+stock[rack].section,note:held||item.name+' · '+item.price+' 元',rack};
+      return {label:'去'+stock[rack].section,note:held?held+'。':item.name+'售價 '+item.price+' 元。',rack};
     }
     if(step<0){
       const key=shot(p);

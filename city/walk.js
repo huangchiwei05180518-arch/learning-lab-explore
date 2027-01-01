@@ -830,11 +830,14 @@ export async function startWalk(canvas, onChange, onLost, {stage,cards=new Map()
     glide=value;
     viewer.toggleAttribute('data-glide',!!value);
   }
-  // A failed ESM import can remain rejected for the lifetime of the page.
-  // Reload only on request. The current place URL and pagehide restore still work.
+  // Recover the requested room without leaving its approach or losing the basket.
   const retry=loading?.querySelector('button');
   retry?.addEventListener('click',()=>{
-    if(!blocks.retryInterior(place)){location.reload();return;}
+    if(retry.hidden||loading.hidden)return;
+    if(!blocks.retryHere(place)){
+      if(!blocks.atMall())location.reload();
+      return;
+    }
     if(place.room)canvas.hidden=false;
     canvas.focus({preventScroll:true});
     notify();refresh();
@@ -1261,12 +1264,12 @@ export async function startWalk(canvas, onChange, onLost, {stage,cards=new Map()
       const target=pending?(waitingForWing?gridHall.extension.flags:room?room.name:place.room==='physics'?labZone(place).name:place.room==='art-gallery'?artZone(place).name:place.room==='museum'?galleryAt(place.x,place.z,place.elevation)?.name:place.room?halls[place.room].room:landing==='sports'?'體育館':
         districtById.get(landing)?.name||districtAt(place.x,place.z,place.elevation)?.name):'';
       const copy=status==='failed'
-        ?(room?'室內設備未載入，可回到門口、閱讀或重試。':place.room?'3D 未載入，可先看圖文或重試。':'設施載入失敗，可重試或繼續探索')
+        ?(blocks.atMall()?'商場尚未載入，可重試或沿街走。':room?'室內設備未載入，可回到門口、閱讀或重試。':place.room?'3D 未載入，可先看圖文或重試。':'設施載入失敗，可重試或繼續探索')
         :'正在載入'+(target||'街區')+'…';
       const label=loading.querySelector('span');
       if(status&&label.textContent!==copy)label.textContent=copy;
       retry.hidden=status!=='failed';
-      if(!retry.hidden)retry.textContent=room||place.room?'原地重試':'重新載入';
+      if(!retry.hidden)retry.textContent=room||place.room||blocks.atMall()?'原地重試':'重新載入';
     }
   }
   let insetStop,thumbs=null;

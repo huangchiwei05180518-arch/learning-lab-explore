@@ -174,6 +174,27 @@ function postProfile(b){
   for(const u of post.posts)rect(u,0x214353,1.55,3.1);
   rect(post.shade,0x2e5261,3.067,.182);
 }
+// A failed module URL can stay rejected even after reconnecting. Reuse
+// the successful entry for the rest of this tab, never a failed promise.
+// Only a failed request gets a fresh URL. All static imports in the public
+// mall bundle were already resolved on the way into the plaza.
+let mallRequest,mallAttempt=0;
+function loadMall(){
+  if(!mallRequest){
+    let request;
+    if(mallAttempt){
+      const url=new URL(import.meta.resolve?.('./mall.js')||'./mall.min.js',import.meta.url);
+      url.searchParams.set('retry',mallAttempt);
+      request=import(url.href);
+    }else request=import('./mall.js');
+    mallRequest=request.then(m=>m.mall,error=>{
+      mallRequest=null;
+      mallAttempt++;
+      throw error;
+    });
+  }
+  return mallRequest;
+}
 export const blocks=[
   {id:'camp-yard',places:[],bounds:post.bounds,range:9.45,preview:postProfile,
     load:()=>import('./camp-yard.js')},
@@ -194,7 +215,7 @@ export const blocks=[
   {id:fire.id,site:fire,places:Object.keys(fire.entrances),preview:fireSilhouette,
     load:()=>import('./firehouse.js').then(m=>m.firehouse)},
   {id:mall.id,site:mall,places:Object.keys(mall.entrances),lane:mall.approach,preview:mallSilhouette,
-    load:()=>import('./mall.js').then(m=>m.mall)},
+    load:loadMall},
   {id:civic.id,site:civic,places:Object.keys(civic.entrances),preview:b=>{civicSilhouette(b);policeEmblem(b);},
     load:()=>import('./civic.js')},
   {id:marketSite.id,site:marketSite,places:Object.keys(marketSite.entrances),preview:marketSilhouette,range:4.35,
@@ -333,11 +354,29 @@ export function createBlocks({scene,software,equipment,refresh,frameInlay,measur
     }
     const size=sceneBytes(model,software);
     const resident=size.total+(rec.parent?.size.total||0);
-    if(lod!=='far'&&(resident>limits.resident||mark(rec,'admit')+size.total>limits.active)){
-      disposeBlock(model);
-      throw new RangeError(rec.id+' exceeds the remaining scene budget');
+    // The preview is still drawn while the replacement CPU buffers and
+    // atlas are prepared. No new GL upload can happen before scene.add().
+    // Check both overlap windows *before* touching the current picture.
+    const preview=lod==='near'&&rec.lod==='far'&&rec.size.gpu?rec.size:null;
+    if(lod!=='far'){
+      const before=mark(rec,preview?'preflight':'admit');
+      const preparing=before+size.cpu;
+      const installed=before-(preview?.gpu||0)+size.total;
+      if(resident>limits.resident||Math.max(preparing,installed)>limits.active){
+        disposeBlock(model);
+        throw new RangeError(rec.id+' exceeds the remaining scene budget');
+      }
     }
     if(rec.model)disposeBlock(rec.model,equipment);
+    if(preview){
+      // disposeBlock releases the old GL buffers synchronously. Charge the
+      // previous CPU arrays as well until the replacement is registered.
+      // There is no paint, await or change of camera in this handoff.
+      rec.model=rec.size=null;
+      rec.partial={cpu:preview.cpu,gpu:0,scratch:preview.scratch,total:preview.total-preview.gpu};
+      mark(rec,'admit');
+      rec.partial=null;
+    }
     // Fill the depth buffer with the front walls before the distant campus.
     // Glass remains in the transparent pass and the view beyond stays live.
     if(lod!=='far'&&rec.site)model.renderOrder=-1;
@@ -360,13 +399,26 @@ export function createBlocks({scene,software,equipment,refresh,frameInlay,measur
     rec.partial={cpu,gpu:0,scratch,total:cpu+scratch};
     if(mark(rec,'build')>limits.active)throw new RangeError(rec.id+' construction budget');
   }
-  async function load(block,rec){
+  async function load(block,rec,retry=true){
     rec.loading=true;
     rec.pieces=[];
     rec.meter={bytes:0,peak:0};
     mark(rec,'request');
     try{
-      const module=await block.load(),build=module.build||module;
+      let module;
+      try{
+        module=await block.load();
+      }catch(error){
+        if(rec.cancelled)return;
+        // One retry on a transient import error, never on a model or
+        // memory exception. Leaving the street cancels the second fetch.
+        if(!retry||block.site!==mall||!(error instanceof TypeError))throw error;
+        mark(rec,'retry');
+        await paint();
+        if(rec.cancelled)return;
+        module=await block.load();
+      }
+      const build=module.build||module;
       if(rec.cancelled)return;
       const result=duringBuild(rec.meter,()=>build(rec.pieces));
       if(!result?.isGroup){
@@ -389,7 +441,7 @@ export function createBlocks({scene,software,equipment,refresh,frameInlay,measur
     }catch(error){
       if(!rec.cancelled){
         abandon(rec);rec.failed=true;
-        if(rec.parent)mark(rec,'failed');
+        mark(rec,'failed');
         console.warn('District unavailable',block.id,error);
       }
     }finally{
@@ -631,8 +683,14 @@ export function createBlocks({scene,software,equipment,refresh,frameInlay,measur
     frameLimit:(place,guided)=>guided&&holdStep(place)?0:
       libraryCrossing(connecting())??program()?.frameLimit?.(place,guided),
     interiorAt:place=>entered(active.get(owner),place),
-    retryInterior(place){
+    atMall:()=>owner===mall.id,
+    retryHere(place){
       const rec=active.get(owner),room=entered(rec,place);
+      if(rec?.site===mall&&rec.failed&&!rec.loading){
+        rec.failed=false;
+        load(blocks.find(b=>b.site===mall),rec,false);
+        return true;
+      }
       if(place.room&&rec?.id===place.room&&rec.failed){
         const block=blocks.find(b=>b.room&&b.id===rec.id);
         if(!block)return false;
