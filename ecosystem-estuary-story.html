@@ -79,7 +79,189 @@
 #estuary-diagram .ed-r2-direction b,#estuary-diagram .ed-r2-photo-pin{width:26px;height:26px;font-size:15px}
 #estuary-diagram .ed-r2-photo-pair{grid-template-columns:minmax(0,1fr);gap:12px}
 }
-</style></head>
+</style>
+<style id="estuary-editorial-clean">
+html:has(#estuary-diagram),body:has(#estuary-diagram){background:#fbfaf6!important;color:#21372e!important}
+body:has(#estuary-diagram) .article-header,body:has(#estuary-diagram) main.article-flow{width:min(1040px,calc(100% - 2.5rem))!important;max-width:1040px!important;margin-inline:auto!important;background:transparent!important;box-shadow:none!important;border-radius:0!important;box-sizing:border-box}
+body:has(#estuary-diagram) .article-header{padding:.55rem 0!important;border-bottom:1px solid #d5ded5!important}
+#diagram{--est-ink:#20362d;--est-muted:#4e6357;--est-accent:#295f48;--est-border:#d4ded4;--est-surface:#f3f6f0;color:var(--est-ink)}
+#diagram > .article-classification{margin:.9rem 0 .25rem!important;padding:0!important;font-size:.85rem}
+#diagram > .article-classification a{color:var(--est-accent)!important;text-decoration:none;font-weight:700}
+#diagram #estuary-diagram{background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;padding:0!important;margin:.2rem 0 0!important;color:var(--est-ink);line-height:1.76}
+#diagram .est-hero-head{padding:0 0 1.25rem;margin:0 0 1.35rem;border-bottom:2px solid #486e56}
+#estuary-diagram .ed-kicker{border:0;padding:0;margin:0 0 .35rem;font-size:.86rem;font-weight:750;letter-spacing:.08em;color:#486e56}
+#estuary-diagram h1#estuary-diagram-title{margin:0 0 .75rem!important;font-size:clamp(1.95rem,3.8vw,2.85rem)!important;line-height:1.18!important;letter-spacing:-.02em!important;font-weight:820!important;color:var(--est-ink)!important}
+#estuary-diagram .ed-lead{max-width:46rem;margin:0;padding:0;border:0;font-size:clamp(1.02rem,1.35vw,1.14rem);line-height:1.75;color:#31493d;font-weight:400}
+#diagram .est-section{margin:0 0 2.4rem;padding:0 0 2.1rem;border:0;border-bottom:1px solid var(--est-border);min-width:0;scroll-margin-top:4.5rem}
+#diagram .est-section-head{display:flex;align-items:baseline;gap:.65rem;margin:0 0 .75rem;min-width:0}
+#diagram .est-step{display:inline-block;padding:.12rem .5rem;border-radius:5px;background:#e2ece3;color:#25553f;font-size:.84rem;font-weight:800;letter-spacing:.06em;flex:none}
+#diagram .est-section-head h2{font-size:clamp(1.3rem,2.4vw,1.8rem);line-height:1.4;margin:0;color:var(--est-ink);font-weight:780;min-width:0}
+#diagram .est-prose{width:100%;max-width:46rem;margin:.65rem auto 1rem;line-height:1.76;color:var(--est-ink);font-size:1.02rem}
+#diagram .est-opening-photo{width:min(100%,850px);margin:1.1rem auto;min-width:0;border:1px solid var(--est-border);background:white;border-radius:8px;padding:.6rem}
+#diagram .est-opening-photo img{display:block;width:auto;max-width:100%;max-height:510px;height:auto;margin:0 auto;object-fit:contain;border-radius:4px}
+#diagram .est-opening-photo figcaption{display:flex;justify-content:space-between;flex-wrap:wrap;gap:.35rem .8rem;font-size:.88rem;color:var(--est-muted);margin:.5rem .2rem 0;line-height:1.5}
+#estuary-diagram .ed-controls{justify-content:center;max-width:46rem;margin:1rem auto;gap:.5rem;display:flex;flex-wrap:wrap}
+#estuary-diagram .ed-controls button{border-radius:5px;min-height:44px}
+#estuary-diagram .ed-pair{max-width:850px;margin:1rem auto;gap:1rem;grid-template-columns:repeat(2,minmax(0,1fr))}
+#estuary-diagram .ed-panel{display:flex;flex-direction:column;background:white!important;border:1px solid var(--est-border)!important;border-radius:8px!important;padding:.8rem!important;box-shadow:none!important;min-width:0}
+#estuary-diagram .ed-panel.ed-roots{border-top:4px solid #267782!important}
+#estuary-diagram .ed-panel.ed-seeds{border-top:4px solid #a35a34!important}
+#estuary-diagram .ed-pair[data-mode=roots] .ed-roots,#estuary-diagram .ed-pair[data-mode=seed] .ed-seeds{background:#f1e8d9!important;box-shadow:0 0 0 2px #a96a39 inset!important}
+#estuary-diagram .ed-panel svg{display:block;max-width:340px;width:100%;height:auto;margin:.3rem auto}
+#estuary-diagram .ed-panel ol{line-height:1.65;font-size:.95rem;margin:.65rem 0}
+#estuary-diagram .ed-panel .ed-evidence{margin-top:auto;min-height:34px;display:inline-flex;align-items:center}
+#estuary-diagram .ed-observe{max-width:46rem;margin:1.2rem auto;padding:.8rem 1rem;background:var(--est-surface);border-left:4px solid #486e56}
+#estuary-diagram .ed-note{max-width:46rem;margin:.75rem auto 0;font-size:.87rem;border:0;color:var(--est-muted)}
+#estuary-diagram .ed-r2-photos{border-top:0;padding-top:0}
+#estuary-diagram .ed-r2-caption{max-width:46rem;margin:.75rem auto 1.1rem;font-size:.91rem;line-height:1.6}
+#estuary-diagram .ed-r2-photo-pair{max-width:850px;margin:0 auto 1.3rem;gap:1.1rem}
+#estuary-diagram .ed-r2-photo-pair figure{background:#fff;border:1px solid var(--est-border);padding:.5rem;border-radius:7px;min-width:0}
+#estuary-diagram .ed-r2-photo-view img{width:100%;height:auto;max-width:100%;object-fit:contain}
+#estuary-diagram .ed-r2-photo-pair figcaption{line-height:1.6;font-size:.95rem;margin:.55rem .2rem .2rem}
+#estuary-diagram .ed-r2-photo-pair figcaption small{font-size:.83rem;line-height:1.5}
+#diagram .est-zoom-link,#diagram .est-opening-photo a{color:var(--est-accent);font-weight:650}
+#diagram .est-answer{border-left:4px solid #486e56;background:#f1f5ef;padding:.8rem 1rem;border-radius:3px}
+#diagram .est-observation details{max-width:46rem;margin:0 auto;border:1px solid var(--est-border);background:#fff;border-radius:6px;padding:.65rem .85rem}
+#diagram .est-observation details summary,#diagram .est-more>summary{cursor:pointer;font-weight:700;color:var(--est-accent);min-height:44px;align-content:center}
+#diagram .est-more{margin:1rem 0;border:1px solid var(--est-border);border-radius:8px;background:#fff;padding:.6rem .8rem}
+#diagram .est-more:focus-within{border-color:#8eaf9a}
+#diagram .est-more #terms,#diagram .est-more #sources{margin:.75rem 0 0;max-width:100%;min-width:0}
+#diagram .article-footer{max-width:none!important;margin:0!important;padding:0 0 2rem!important;background:transparent!important}
+#diagram :is(#terms,#sources,#article-toc,#estuary-original,#estuary-related-cards,.diagram-plates [id]){scroll-margin-top:4.5rem}
+#diagram :is(a,button,summary):focus-visible{outline:3px solid #136e87;outline-offset:2px}
+@media(max-width:700px){
+body:has(#estuary-diagram) .article-header,body:has(#estuary-diagram) main.article-flow{width:calc(100% - 1.25rem)!important}
+#diagram .est-section{margin:0 0 1.75rem;padding:0 0 1.55rem}
+#diagram .est-section-head{align-items:flex-start;gap:.5rem}
+#diagram .est-step{font-size:.8rem;margin-top:.15rem}
+#estuary-diagram .ed-pair,#estuary-diagram .ed-r2-photo-pair{grid-template-columns:minmax(0,1fr)}
+#estuary-diagram .ed-panel svg{max-width:min(100%,336px)}
+#diagram .est-opening-photo{padding:.4rem}
+#diagram .est-opening-photo img{width:auto;max-width:100%;max-height:none}
+#diagram .est-opening-photo figcaption{display:block}
+#diagram .est-opening-photo figcaption span{display:block;margin-bottom:.3rem}
+#diagram .est-prose{font-size:1rem}
+}
+#diagram .r73-term{
+  display:inline;
+  margin:0;
+  padding:0;
+  border:0;
+  background:none;
+  color:inherit;
+  scroll-margin-top:5rem;
+}
+#diagram .r73-term:not([open])::details-content{display:none}
+#diagram .r73-term > summary{
+  display:inline;
+  list-style:none;
+  cursor:pointer;
+  font:inherit;
+  font-weight:650;
+  color:#1d563f;
+  text-decoration:underline dotted #3e7a5e;
+  text-decoration-thickness:1.5px;
+  text-underline-offset:.24em;
+  padding:.04em .14em;
+  margin:0;
+  border:0;
+  border-radius:3px;
+  background:rgba(46,110,79,.06);
+  vertical-align:baseline;
+  transition:background-color .15s ease;
+}
+#diagram .r73-term > summary::-webkit-details-marker{display:none}
+#diagram .r73-term > summary::after,#diagram .r73-term[open] > summary::after{content:none}
+#diagram .r73-term > summary:hover,
+#diagram .r73-term > summary[aria-expanded="true"]{
+  background:#dcebe1;
+  color:#143f2e;
+}
+#diagram .r73-term > summary:focus-visible,#diagram .r73-close:focus-visible{
+  outline:2px solid #136e87;
+  outline-offset:2px;
+  border-radius:3px;
+}
+#diagram .r73-card-body{
+  display:block;
+  box-sizing:border-box;
+  width:100%;
+  max-width:100%;
+  min-width:0;
+  margin:.45rem 0 .7rem;
+  padding:.75rem .9rem;
+  border:1px solid #b8c8bc;
+  border-left:3px solid #54816c;
+  border-radius:.5rem;
+  background:#f4f8f3;
+  color:#243c32;
+  overflow-wrap:anywhere;
+  font-size:.94rem;
+  line-height:1.6;
+}
+#diagram .r73-card-body p{margin:0 0 .45rem}
+#diagram .r73-card-body a{color:#225b4a;font-weight:650}
+#diagram :is(.r73-card-body,.r76-portal) a[data-term-card]{
+  border-bottom:0!important;
+  background:none!important;
+  padding:0!important;
+  text-decoration:underline;
+  text-underline-offset:3px;
+}
+#diagram .r73-card-body .alpine-related-photo{
+  width:100%;
+  margin:.45rem 0 0;
+  padding-top:.45rem;
+  border-top:1px solid #d4dfd3;
+  font-size:.88rem;
+  min-width:0;
+}
+#diagram .r73-card-body .alpine-related-photo summary{
+  min-height:40px;
+  cursor:pointer;
+  display:flex;
+  align-items:center;
+  color:#295c46;
+  font-weight:650;
+}
+#diagram .r73-close:not([hidden]){
+  display:inline-block;
+  margin:.5rem 0 0 .5rem;
+  min-height:36px;
+  padding:.2rem .65rem;
+  border:1px solid #486e56;
+  border-radius:.35rem;
+  background:#fff;
+  color:#204936;
+  cursor:pointer;
+  font:inherit;
+  font-size:.88rem;
+}
+#diagram .r76-portal{
+  position:fixed!important;
+  inset:auto;
+  left:var(--r75-left,12px);
+  top:var(--r75-top,12px);
+  width:var(--r75-width,min(380px,calc(100vw - 24px)));
+  max-width:calc(100vw - 24px);
+  max-height:var(--r75-height,calc(100vh - 24px));
+  min-width:0;
+  margin:0!important;
+  overflow:auto;
+  overscroll-behavior:contain;
+  z-index:1000;
+  box-shadow:0 10px 30px rgba(20,52,39,.22);
+  border:1px solid #96b09e;
+  border-left:4px solid #2e6b50;
+  border-radius:9px;
+  background:#fff;
+  color:#243c32;
+}
+#diagram .r76-portal[hidden],#diagram .r76-portal[popover]:not(:popover-open){display:none!important}
+#diagram .r76-portal:not([hidden]){display:block}
+
+</style>
+</head>
 <body class="continuous-article reader-rail-pilot diagram-edition" data-reading-mode="scroll" data-article-layout>
 <header class="article-header"><a class="article-brand" href="index.html">互動知識實驗室</a><nav aria-label="圖解導覽"><span data-article-context><a class="back" href="ecosystems.html"><span aria-hidden="true">←</span>返回生態系總圖</a></span><a href="#sources" data-diagram-sources>圖片與來源</a></nav></header>
 <main class="article-flow wrap book-main" id="diagram">
@@ -87,9 +269,24 @@
       <a href="articles.html?topic=ecology">生態</a>
     </nav><!-- article-classification:end --><span id="article-toc" aria-hidden="true" style="display:block!important;box-sizing:border-box;width:1px;height:1px!important;min-height:0!important;margin:0!important;padding:0!important;border:0!important;background:transparent!important;scroll-margin-top:16px;pointer-events:none"></span>
 <span id="estuary-original" aria-hidden="true" style="display:block!important;box-sizing:border-box;width:1px;height:1px!important;min-height:0!important;margin:0!important;padding:0!important;border:0!important;background:transparent!important;scroll-margin-top:16px;pointer-events:none"></span><div class="estuary-diagram" id="estuary-diagram" aria-labelledby="estuary-diagram-title">
-  <p class="ed-kicker">河口濕地 · 觀察圖解</p>
-  <h1 id="estuary-diagram-title">泥裡的細棒，是根還是幼苗？</h1>
-  <p class="ed-lead">外形相似，連接方向不同：一個從地下往上長，另一個先在母株上長。</p>
+  <header class="est-hero-head">
+    <p class="ed-kicker">河口濕地｜紅樹林怎麼生活</p>
+    <h1 id="estuary-diagram-title">泥裡的細棒，是根還是幼苗？</h1>
+    <p class="ed-lead">外形相似，連接方向不同：一個從地下往上長，另一個先在母株上長。</p>
+  </header>
+  <section class="est-section" id="estuary-opening" aria-labelledby="estuary-opening-title">
+    <div class="est-section-head"><span class="est-step">開篇觀察</span><h2 id="estuary-opening-title">先看紅樹林的生長環境</h2></div>
+    <p class="est-prose">淡水河口的紅樹林生長在水邊泥地。只看整片林冠，還不能辨認泥面細棒是根或幼苗；下一節從兩種不同的連接方向找線索。</p>
+    <figure class="est-opening-photo">
+      <img src="assets/eco-estuary.webp" loading="lazy" alt="淡水河河口紅樹林與水域">
+      <figcaption><span>實拍｜淡水河紅樹林。Pieceofr · CC BY-SA 4.0 · 本站縮圖。</span><span><a href="#plate-1">圖片出處</a> · <a href="assets/eco-estuary.webp" data-diagram-asset aria-label="放大原始圖片：淡水河河口紅樹林與水域">放大原圖 ↗</a></span></figcaption>
+    </figure>
+  </section>
+  <section class="est-section" id="estuary-mechanism" aria-labelledby="estuary-mechanism-title">
+    <div class="est-section-head"><span class="est-step">01</span><h2 id="estuary-mechanism-title">看連接方向，就知道它在做什麼</h2></div>
+    <div class="r73-context est-prose">濕泥裡氧氣難進入。海茄苳的<details class="r73-term" data-inline-knowledge="estuary-roots"><summary>呼吸根</summary><div class="r73-card-body"><p><strong>呼吸根</strong>：從泥面向上伸出、接觸空氣的根。氧氣能沿根內空隙到泥下的部分。</p><p><a href="#plate-2">看海茄苳實拍</a> · <a href="eco-cards.html#roots">完整知識卡</a></p><button class="r73-close" type="button" hidden>關閉</button></div></details>從泥下伸向空氣，讓氧氣沿根內空隙到地下。</div>
+    <div class="r73-context est-prose">水筆仔則不同：<details class="r73-term" data-inline-knowledge="estuary-seed"><summary>胎生苗</summary><div class="r73-card-body"><p><strong>胎生苗</strong>：果實仍連在母株時，胚已開始伸長；成熟掉落後可能留在泥灘，或被潮水帶走。</p><p><a href="#plate-4">看水筆仔幼苗實拍</a> · <a href="eco-cards.html#vivipary">完整知識卡</a></p><button class="r73-close" type="button" hidden>關閉</button></div></details>先在母株果實上伸長，成熟掉落後，可能留在泥灘或被潮水帶走。</div>
+    <p class="est-prose"><strong>下圖是機制示意：</strong>切換觀察重點，對照 A 的氧氣路徑與 B 的母株連接處。</p>
   <div class="ed-controls" role="group" aria-label="選擇圖解觀察重點">
     <button type="button" data-ed-mode="both" aria-pressed="true">並排對照</button>
     <button type="button" data-ed-mode="roots" aria-pressed="false">呼吸根</button>
@@ -138,14 +335,23 @@
     <p id="ed-observe-text">泥下的根向上，枝頭的幼苗向下。如果基部被泥遮住，只看外形還不能判斷。</p>
     <a href="#plate-6">實拍比較</a> · <a href="#sources">資料來源</a>
   </div>
-  <p class="ed-note">機制示意，非實拍、非比例尺；氧氣路徑與幼苗去向不代表實測數值或必然定殖。</p><section class="ed-r2-photos" aria-labelledby="ed-r2-photo-title"><p class="ed-r2-kicker">原始照片｜沿著細棒找連接位置</p><h2 id="ed-r2-photo-title">從實拍找出 A 與 B 的差別</h2><p class="ed-r2-caption">兩張原照片拍於不同國家、不同地點；不是台江或淡水河現場，也不是同一棲地的量測對照。</p>
+  <p class="ed-note">機制示意，非實拍、非比例尺；氧氣路徑與幼苗去向不代表實測數值或必然定殖。</p>
+  </section>
+  <section class="ed-r2-photos est-section" id="estuary-comparison" aria-labelledby="ed-r2-photo-title"><div class="est-section-head"><span class="est-step">02</span><h2 id="ed-r2-photo-title">從實拍找出 A 與 B 的差別</h2></div><p class="ed-r2-caption">兩張原照片拍於不同國家、不同地點；不是台江或淡水河現場，也不是同一棲地的量測對照。</p>
 <div class="ed-r2-photo-pair">
-<figure><div class="ed-r2-photo-view"><img src="assets/eco-avicennia-roots.webp" width="1200" height="800" loading="lazy" alt="印度實拍海茄苳呼吸根，許多灰褐色細棒穿出濕泥，底端沒入泥面。"><span class="ed-r2-photo-pin ed-r2-aphoto" aria-label="A 呼吸根">A</span></div><figcaption><strong>海茄苳｜呼吸根</strong>：一根根細棒從泥裡向上伸出，基部沒入泥面。<small>印度實拍 · Dinesh Valke，2022 · CC BY-SA 2.0 · 等比縮圖，未裁切；完整出處見看圖 2。</small></figcaption></figure>
-<figure><div class="ed-r2-photo-view"><img src="assets/eco-kandelia-propagules.webp" width="1200" height="900" loading="lazy" alt="日本南伊豆實拍水筆仔細長胎生苗，沿幼苗向回看可以看見與枝上果實相連。"><span class="ed-r2-photo-pin ed-r2-bphoto" aria-label="B 胎生苗">B</span></div><figcaption><strong>水筆仔｜胎生苗</strong>：沿著細長綠色幼苗向回看，還連在枝上的果實。<small>日本南伊豆實拍 · Anonymous Powered，2008 · CC BY 3.0 · 等比縮圖，未裁切；完整出處見看圖 4。</small></figcaption></figure>
-</div></section>
+<figure><div class="ed-r2-photo-view"><img src="assets/eco-avicennia-roots.webp" width="1200" height="800" loading="lazy" alt="印度實拍海茄苳呼吸根，許多灰褐色細棒穿出濕泥，底端沒入泥面。"><span class="ed-r2-photo-pin ed-r2-aphoto" aria-label="A 呼吸根">A</span></div><figcaption><strong>海茄苳｜呼吸根</strong>：一根根細棒從泥裡向上伸出，基部沒入泥面。<small>印度實拍 · Dinesh Valke，2022 · CC BY-SA 2.0 · 等比縮圖，未裁切；完整出處見<a href="#plate-2">看圖 2</a>。</small><a class="est-zoom-link" href="assets/eco-avicennia-roots.webp" data-diagram-asset aria-label="放大海茄苳呼吸根實拍">放大原圖 ↗</a></figcaption></figure>
+<figure><div class="ed-r2-photo-view"><img src="assets/eco-kandelia-propagules.webp" width="1200" height="900" loading="lazy" alt="日本南伊豆實拍水筆仔細長胎生苗，沿幼苗向回看可以看見與枝上果實相連。"><span class="ed-r2-photo-pin ed-r2-bphoto" aria-label="B 胎生苗">B</span></div><figcaption><strong>水筆仔｜胎生苗</strong>：沿著細長綠色幼苗向回看，還連在枝上的果實。<small>日本南伊豆實拍 · Anonymous Powered，2008 · CC BY 3.0 · 等比縮圖，未裁切；完整出處見<a href="#plate-4">看圖 4</a>。</small><a class="est-zoom-link" href="assets/eco-kandelia-propagules.webp" data-diagram-asset aria-label="放大水筆仔胎生苗實拍">放大原圖 ↗</a></figcaption></figure>
+</div>
+  <p class="est-prose est-answer"><strong>判斷重點：</strong>若能看見細棒從泥下往上伸出，可沿根的方向觀察；若仍連著枝上的果實，就沿母株找幼苗。基部被泥遮住，只看外形不能判斷。</p>
+</section>
+<section class="est-section est-observation" id="estuary-observation" aria-labelledby="estuary-observation-title">
+  <div class="est-section-head"><span class="est-step">觀察題</span><h2 id="estuary-observation-title">只看一根細棒，能辨認根和幼苗嗎？</h2></div>
+  <p class="est-prose">假如只拍到一根直立細棒，沒有看到它的基部，下一步該看哪裡？</p>
+  <details><summary>查看答案</summary><p>看細棒連接的位置：基部通往泥下，或仍連著枝上的果實。基部被遮住時，僅憑外形還不能判斷。</p></details>
+</section>
 </div>
 
-    <span id="estuary-related-cards" aria-hidden="true" style="display:block!important;box-sizing:border-box;width:1px;height:1px!important;min-height:0!important;margin:0!important;padding:0!important;border:0!important;background:transparent!important;scroll-margin-top:16px;pointer-events:none"></span><nav class="diagram-cards" id="terms" aria-label="相關知識卡">
+    <span id="estuary-related-cards" aria-hidden="true" style="display:block!important;box-sizing:border-box;width:1px;height:1px!important;min-height:0!important;margin:0!important;padding:0!important;border:0!important;background:transparent!important;scroll-margin-top:16px;pointer-events:none"></span><details class="est-more"><summary>相關知識卡（點擊展開）</summary><nav class="diagram-cards" id="terms" aria-label="相關知識卡">
       <h2>相關知識卡</h2>
       <div><a href="eco-cards.html#roots">呼吸根</a>
         <a href="eco-cards.html#kandelia-obovata">水筆仔</a>
@@ -154,8 +360,8 @@
         <a href="eco-cards.html#food-web">食物網</a>
         <a href="eco-cards.html#mudskipper">彈塗魚</a>
         <a href="eco-cards.html#fiddler-crab">乳白南方招潮</a></div>
-    </nav>
-    <section class="diagram-sources" id="sources" aria-labelledby="diagram-sources-title">
+    </nav></details>
+    <details class="est-more"><summary>圖片出處與研究資料來源（點擊展開）</summary><section class="diagram-sources" id="sources" aria-labelledby="diagram-sources-title">
       <h2 id="diagram-sources-title"><span id="page=sources">圖片與資料來源</span></h2>
       <h3>照片與圖像出處</h3>
       <ol class="diagram-plates">
@@ -176,7 +382,7 @@
       <div class="diagram-references ed-r2-references"><p class="source-item"><a href="https://ws.moi.gov.tw/Download.ashx?icon=..pdf&amp;n=MjAxMzExMjYxNTU4NTM5OTA5NjcucGRm&amp;u=LzAwMS9VcGxvYWQvT2xkRmlsZV9USk5QL1Jlc3VsdC8yMDEzMTEyNjE1NTg1Mzk5MDk2Ny5wZGY%3D">台江國家公園調查｜海寮紅樹林與海茄苳呼吸根（頁 2-28，PDF）</a></p><p class="source-item"><a href="https://www.taiwan.nps.gov.tw/home/zh-tw/eco-gallery/21654.html">臺灣國家公園｜水筆仔</a></p><p class="source-item"><a href="https://www.forest.gov.tw/0007950">林業及自然保育署｜淡水河紅樹林自然保留區</a></p><details class="ed-r2-source-more"><summary>查看完整來源（另13項）</summary><div class="ed-r2-source-rest"><p class="source-item"><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC9745573/">大肚溪口｜乳白南方招潮的野外研究</a></p><p class="source-item"><a href="https://www.taiwan.nps.gov.tw/home/zh-tw/topic/18678">臺灣國家公園｜台江鹽水溪的生態觀察</a></p><p class="source-item"><a href="https://www.nmmba.gov.tw/cp.aspx?n=1B9564664158991B&amp;s=29F23D208704F27A">國立海洋生物博物館｜彈塗魚的棲地與活動</a></p><p class="source-item"><a href="https://www.tjnp.gov.tw/ch/titlelist/black-faced-spoonbill-news/2447">台江國家公園｜黑面琵鷺野外辨識</a></p><p class="source-item"><a href="https://ws.moi.gov.tw/Download.ashx?icon=..pdf&amp;n=MjAxNTAyMTIxMTU3MzczODU2MjMucGRm&amp;u=LzAwMS9VcGxvYWQvT2xkRmlsZV9USk5QL1Jlc3VsdC8yMDE1MDIxMTIxMTU3MzczODU2MjMucGRm%3D">台江國家公園｜沿海與潟湖生態資源調查</a></p><p class="source-item"><a href="https://floridadep.gov/sites/default/files/06.15.07%20Approved%20Plan.pdf">美國佛羅里達州環境保護局｜夏洛特港紅樹林的落葉與碎屑食物網（第 40 頁）</a></p><p class="source-item"><a href="https://ws.moi.gov.tw/Download.ashx?icon=..pdf&amp;n=MjAxMzExMjYxNTU2MDgwOTYzMDkucGRm&amp;u=LzAwMS9VcGxvYWQvT2xkRmlsZV9USk5QL0ZpbGVVcGxvYWRMaXN0LzIwMTMxMTI2MTU1NjA4MDk2MzA5LnBkZg%3D%3D">台江國家公園｜彈塗魚野外覓食與胃內容物（圖 3-4-11）</a></p><p class="source-item"><a href="https://www.oca.gov.tw/ch/home.jsp?dataserno=202202220025&amp;id=522&amp;mcustomize=ocamaritime_view.jsp&amp;parentpath=0%2C298">海洋保育署｜挖子尾觀察到乳白南方招潮覓食</a></p><p class="source-item"><a href="https://www.jstage.jst.go.jp/article/suisan/78/2/78_2_220/_article">日本水產學會｜宮崎一葉潟底泥與覓食泥丸的碳氮分析</a></p><p class="source-item"><a href="https://taieol.tw/pages/126170/articles">臺灣生命大百科｜陳育賢記述乳白南方招潮的覓食方式</a></p><ul><li><a href="https://doi.org/10.1111/gcb.14322" target="_blank" rel="noopener noreferrer">紅樹林碳收支研究</a></li>
         <li><a href="https://doi.org/10.6620/ZS.2022.61-43" target="_blank" rel="noopener noreferrer">大肚溪口的研究</a></li>
         <li><a href="https://www.marine.gov.tw/filesys/dlarea/815/file2.pdf" target="_blank" rel="noopener noreferrer">東沙島調查</a></li></ul></div></details></div>
-    </section>
+    </section></details>
 <script src="estuary-diagram.js?v=diagram-1"></script>
   <footer class="article-footer">
       <!-- article-more:start --><aside class="article-more" id="article-more" aria-label="閱讀與探索">
@@ -221,6 +427,99 @@
   image.addEventListener('error', disableZoom);
   document.addEventListener('DOMContentLoaded', disableZoom, { once: true });
   disableZoom();
+})();
+</script>
+
+<script id="estuary-anchor-reveal">
+(()=>{'use strict';
+ const reveal=()=>{let id;try{id=decodeURIComponent(location.hash.slice(1))}catch{return}if(!id)return;const t=document.getElementById(id);if(!t)return;let p=t;while(p){if(p.tagName==='DETAILS'&&!p.hasAttribute('data-inline-knowledge'))p.open=true;p=p.parentElement;}};
+ addEventListener('hashchange',reveal);addEventListener('DOMContentLoaded',reveal,{once:true});reveal();
+})();
+</script>
+<script id="estuary-inline-focus">
+(()=>{'use strict';
+ const bind=()=>{
+  const host=document.getElementById('diagram');if(!host)return;
+  const cards=[...host.querySelectorAll('details[data-inline-knowledge]')],states=[];let active=null,frame=0,observer=null,pendingOutside=null;
+  const modalOpen=()=>Boolean(document.querySelector('dialog[open]'));
+  const owns=(state,node)=>Boolean(node&&(state.card.contains(node)||state.body.contains(node)));
+  const vw=()=>{const v=window.visualViewport;return {x:v?.offsetLeft||0,y:v?.offsetTop||0,w:v?.width||innerWidth,h:v?.height||innerHeight};};
+  const apply=(state)=>{
+   if(active!==state||state.body.hidden)return;const a=state.term.getBoundingClientRect(),v=vw(),pad=12;
+   const width=Math.min(380,Math.max(1,v.w-2*pad)),heightBound=Math.min(460,Math.max(1,v.h-2*pad));
+   const left=Math.max(v.x+pad,Math.min(a.left,v.x+v.w-width-pad));
+   const body=state.body;body.style.setProperty('--r75-width',width+'px');body.style.setProperty('--r75-height',heightBound+'px');
+   const height=Math.min(heightBound,body.getBoundingClientRect().height||heightBound);
+   const below=v.y+v.h-pad-(a.bottom+8),above=a.top-8-(v.y+pad);
+   let top=below>=height?(a.bottom+8):above>=height?(a.top-8-height):Math.max(v.y+pad,Math.min(a.bottom+8,v.y+v.h-pad-height));
+   top=Math.max(v.y+pad,Math.min(top,v.y+v.h-pad-height));body.style.setProperty('--r75-left',left+'px');body.style.setProperty('--r75-top',top+'px');
+  };
+  const schedule=()=>{if(frame)return;frame=requestAnimationFrame(()=>{frame=0;if(active)apply(active);});};
+  const restore=(state)=>{if(state?.term.isConnected)state.term.focus({preventScroll:true});};
+  const close=(state,returnFocus=false)=>{
+   if(!state)return;if(active===state)active=null;
+   if(observer){observer.disconnect();observer=null;}
+   if(state.topLayer){try{if(state.body.matches(':popover-open'))state.body.hidePopover()}catch{}}
+   state.body.hidden=true;state.card.open=false;state.term.setAttribute('aria-expanded','false');
+   if(returnFocus)restore(state);
+  };
+  const open=(state,focus=false)=>{
+   if(active&&active!==state)close(active,false);active=state;
+   state.card.open=false;state.term.setAttribute('aria-expanded','true');state.body.hidden=false;
+   if(state.topLayer){try{if(!state.body.matches(':popover-open'))state.body.showPopover()}catch{state.body.removeAttribute('popover');state.topLayer=false;}}
+   apply(state);schedule();
+   if(observer)observer.disconnect();if(typeof ResizeObserver==='function'){observer=new ResizeObserver(schedule);observer.observe(state.body);}
+   if(focus)state.close.focus({preventScroll:true});
+  };
+  for(const card of cards){
+   const term=card.querySelector(':scope > summary'),body=card.querySelector(':scope > .r73-card-body'),button=body?.querySelector(':scope > .r73-close');
+   if(!term||!body||!button)continue;
+   const wasOpen=card.open;
+   const state={card,term,body,close:button,topLayer:typeof body.showPopover==='function'&&typeof body.hidePopover==='function'};
+   body.hidden=true;body.classList.add('r76-portal');
+   if(!body.id)body.id='estuary-r76-card-'+card.dataset.inlineKnowledge;
+   if(state.topLayer)body.setAttribute('popover','manual');
+   host.append(body);card.open=false;button.hidden=false;term.setAttribute('aria-controls',body.id);term.setAttribute('aria-expanded','false');
+   states.push(state);
+   term.addEventListener('click',e=>{e.preventDefault();if(active===state)close(state,true);else open(state,true);});
+   button.addEventListener('click',()=>close(state,true));
+   card.addEventListener('toggle',()=>{if(card.open){card.open=false;if(active!==state)open(state,false);}});
+   if(wasOpen)open(state,false);
+  }
+  const hashReveal=()=>{
+   let id;try{id=decodeURIComponent(location.hash.slice(1))}catch{return}
+   if(!id)return;const target=document.getElementById(id);if(!target)return;
+   const state=states.find(s=>s.card===target||s.body===target||s.body.contains(target));if(!state)return;
+   for(let p=state.card.parentElement;p;p=p.parentElement)if(p.tagName==='DETAILS'&&!p.hasAttribute('data-inline-knowledge'))p.open=true;
+   open(state,false);state.term.scrollIntoView({block:'nearest'});schedule();
+   if(target!==state.card&&target!==state.body&&state.body.contains(target))target.scrollIntoView({block:'nearest'});
+  };
+  document.addEventListener('pointerdown',e=>{
+   pendingOutside=null;if(!active||modalOpen()||owns(active,e.target))return;
+   const interactive=e.target?.closest?.('a,button,input,select,textarea,summary,[tabindex]');
+   pendingOutside={state:active,restore:!interactive};
+  },true);
+  document.addEventListener('pointercancel',()=>{pendingOutside=null},true);
+  document.addEventListener('click',e=>{
+   if(modalOpen()){pendingOutside=null;return;}
+   const pending=pendingOutside;pendingOutside=null;
+   if(pending&&!owns(pending.state,e.target)){
+    if(active===pending.state)close(pending.state,false);
+    if(pending.restore&&!active)restore(pending.state);
+    return;
+   }
+   if(active&&!owns(active,e.target)){
+    const interactive=e.target?.closest?.('a,button,input,select,textarea,summary,[tabindex]');
+    close(active,!interactive);
+   }
+  },true);
+  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&active&&!modalOpen()){pendingOutside=null;e.preventDefault();e.stopPropagation();close(active,true);}},true);
+  document.addEventListener('focusin',e=>{if(active&&!modalOpen()&&!owns(active,e.target))close(active,false);});
+  addEventListener('hashchange',hashReveal);hashReveal();
+  addEventListener('resize',schedule,{passive:true});addEventListener('scroll',schedule,{passive:true});
+  if(window.visualViewport){visualViewport.addEventListener('resize',schedule,{passive:true});visualViewport.addEventListener('scroll',schedule,{passive:true});}
+ };
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',bind,{once:true});else bind();
 })();
 </script>
 </body>
