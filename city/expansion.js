@@ -389,6 +389,7 @@ export function createCityExpansion({go,showDialog,getEngine,observationEntry,in
       // The open route drawer can switch straight to the intentionally selected exhibit.
     }
     menu=id;menuOpener=trigger;setExhibitMode(openExhibit);updateMenus();
+    if(id==='map'&&selectedTour)directory.scrollTop=0;
     if(id==='place'&&!openExhibit)extraFilms(location);
     if(openExhibit)panel.scrollTop=0;
     if(openExhibit&&viewer.classList.contains('city-demo')){
@@ -532,9 +533,69 @@ export function createCityExpansion({go,showDialog,getEngine,observationEntry,in
       element('p',place.summary,{class:'city-local-note'}),element('p',routeText,{class:'city-local-note'}));
     localActions.append(exhibitRoute);
   }
+  const catalogue=typeof labContentCatalog==='undefined'?null:labContentCatalog;
   function canonicalPlace(place){
-    const catalog=typeof labContentCatalog==='undefined'?null:labContentCatalog;
-    return catalog?.destinations?.find(row=>row.id===place.id&&!row.searchHidden&&row.type==='scene');
+    return catalogue?.destinations?.find(row=>row.id===place.id&&!row.searchHidden&&row.type==='scene');
+  }
+  // A topic guide reuses the island's doors and existing navigation. Only
+  // the guide URL opts in. An ordinary visit does not change the map.
+  function itinerary(place){
+    if(!place?.href.startsWith('knowledge-city.html?place='))return;
+    const guide=catalogue.guides.find(g=>g.id===place.topic);
+    if(!guide)return;
+    const stops=catalogue.destinations.filter(p=>!p.searchHidden&&p.type==='scene'&&
+      p.topic===guide.id&&districtById.has(p.id));
+    const index=stops.indexOf(place);
+    if(index<0)return;
+    const back=document.querySelector('[data-experiment-search-return]:not([hidden])');
+    const page=new URL(guide.href,window.location.href);
+    page.hash=place.id;
+    if(back)page.searchParams.set('searchReturn',back.getAttribute('href'));
+    return {guide,stops,index,back,page};
+  }
+  // The guide does not change the active game or passport. Use the same
+  // stop for the heading and map, including after Back and Forward.
+  let selectedTour=null;
+  function syncGuide(){
+    const params=new URLSearchParams(window.location.search);
+    const station=canonicalPlace({id:params.get('place')});
+    const tour=params.has('guide')&&station?.topic===params.get('guide')&&itinerary(station);
+    byId('topic-lead')?.remove();
+    directory.querySelector('.topic-stops')?.remove();
+    selectedTour=tour||null;
+    if(!tour)return;
+    const {stops,index,guide,page,back}=tour,next=stops[index+1];
+    const count=(index+1)+' / '+stops.length+'　'+station.name;
+    const lead=element('section',null,{id:'topic-lead','aria-label':guide.name});
+    lead.append(element('strong',catalogue.topics[guide.id]+'　'+count),
+      next?makeButton('開地圖換站',()=>toggleMenu('map',mapToggle)):element('a','回導覽',{href:page.href}),
+      element('p',station.summary));
+    byId('island-stops').after(lead);
+    const bar=element('nav',null,{class:'topic-stops','aria-label':guide.name});
+    bar.append(element('strong',count));
+    if(next)bar.append(makeButton('下一站 · '+next.name,()=>{
+      const opener=(menuOpener||mapToggle).id;
+      closeMenu();go(next.id,true,opener);
+    }));
+    bar.append(element('a','回'+guide.name,{href:page.href}));
+    if(back)bar.append(element('a',back.textContent,{href:back.href}));
+    directory.querySelector('.island-map-tools').before(bar);
+    directory.scrollTop=0;
+  }
+  function guideHint(){
+    if(!selectedTour)return;
+    const station=selectedTour.stops[selectedTour.index];
+    if(station.id!==location)return;
+    const p=getEngine()?.snapshot();
+    const [x,z]=districtById.get(location).entry;
+    if(p&&Math.hypot(p.x-x,p.z-z)<1.4)return station.action;
+  }
+  function guideAddress(id){
+    const stop=selectedTour?.stops.find(place=>place.id===id);
+    if(!stop)return;
+    const target=new URL(stop.href,window.location.href);
+    if(selectedTour.back)target.searchParams.set('returnTo',selectedTour.back.getAttribute('href'));
+    return target;
   }
   function renderPlace(place,cinemaFallback=false){
     if(['island-station','island-sports'].includes(place?.id))panel.dataset.cityLandmark='island-station';
@@ -564,7 +625,12 @@ export function createCityExpansion({go,showDialog,getEngine,observationEntry,in
       :!getEngine()&&place.id==='police-station'?'藍白門廊與市民資訊廳是虛構的公共空間。'
       :!getEngine()&&place.id==='fire-station'?'中央行人門通往虛構的防災教育室，左側是消防車庫。圖文版不提供步行。'
       :place.summary||'看這一帶的植被，再沿步道往其他棲地。';
-    if(shared){
+    const tour=itinerary(shared);
+    if(tour){
+      // Sending a visitor back to this exact scene would reset their work.
+      // Cross-link to its spot in the illustrated itinerary instead.
+      localActions.append(element('a',tour.guide.name,{href:tour.page.href,class:'topic-guide-link'}));
+    }else if(shared){
       localNote.textContent=shared.summary;
       if(place.summary&&place.summary!==shared.summary)localActions.append(element('p',place.summary,{class:'city-local-note'}));
       const card=element('details',null,{class:'city-city-catalogue'});
@@ -1236,7 +1302,7 @@ export function createCityExpansion({go,showDialog,getEngine,observationEntry,in
     else if(place?.kind==='urban')toggleMenu('place',place.id==='wafer-hall'?opener:action,observedExhibit);
   }
   action.onclick=()=>activatePlace();
-  return {cards,sync,project,openObservation,leave,syncOnStudyChange,closeMenu,
+  return {cards,sync,project,syncGuide,guideAddress,guideHint,openObservation,leave,syncOnStudyChange,closeMenu,
     openShorts,
     resetReading(){shorts?.abort();shorts=null;twinkle?.abort();twinkle=null;reading.reset();},
     openObservatory(){return enter('space',undefined,'ground');},

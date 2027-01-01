@@ -885,6 +885,7 @@ function showState(next){
   // A walk in progress owns the strip even when it passes another route.
   const entryPrompt=display.simple&&guided&&!waiting&&!next.roomUnavailable&&!next.guiding&&!learned&&
     !next.inspection&&!next.near&&(
+      expansion.guideHint()||
       (next.power==='sideDoor'&&'沿箭頭走進西門，或直接點門口。')||
       (next.power==='gallery'&&!$('building-use').hidden&&$('building-use').dataset.equipment==='startRain'&&
         '選「'+$('building-use').textContent+'」，或先看兩側的模型。')||
@@ -901,7 +902,7 @@ function showState(next){
   roundAlt.hidden=!patrol?.alt;
   if(!roundAlt.hidden)setText(roundAlt,patrol.alt);
   roundQuit.hidden=!patrol?.note||patrol.done;
-  const cue=path?path.label:patrol?.note?patrol.note:order?.note?order.note:!clinicCase.hidden?'衛教走正門，急診在左側。':entryPrompt||(next.door?'你在'+rooms[next.door].name+'門外，身後是中央廣場。':'')||wayNote||entrance||(guided?(next.roomUnavailable?'可以先按「觀察」閱讀，或重試載入室內。':
+  const cue=path?path.label:patrol?.note?patrol.note:order?.note?order.note:!clinicCase.hidden?(entryPrompt||'衛教走正門，急診在左側。'):entryPrompt||(next.door?'你在'+rooms[next.door].name+'門外，身後是中央廣場。':'')||wayNote||entrance||(guided?(next.roomUnavailable?'可以先按「觀察」閱讀，或重試載入室內。':
     waiting?'正在準備導覽，載入後可以跟著走。':next.guiding?'沿著走道前進，隨時可以停下來。':
     twoThumbs?'左手推搖桿，右側滑動轉向。按「下一步」跟著走。':
     touchGuide?'按「下一步」跟著走，也能用箭頭自由探索。':'按 F 跟著走，也能用方向鍵自由探索。'):
@@ -1038,16 +1039,18 @@ let previousSearch=location.search;
 let previousEntry=history.state;
 function visitPlace(id,fromDirectory=false,mapOpener=null){
   if(!go(id,fromDirectory)||!placeIds.has(id)||focused||readPlace()===id)return;
-  const url=new URL(location.pathname,location.origin);
+  const url=expansion.guideAddress(id)??new URL(location.pathname,location.origin);
   url.searchParams.set('place',id==='physics'?'physics-lab':id);
   const cityStep=(history.state?.cityStep??0)+1;
   history.pushState({cityPlace:id,cityStep,mapOpener},'',url);
   previousEntry=history.state;
   previousSearch=location.search;
+  expansion.syncGuide();
 }
 window.addEventListener('popstate',()=>{
   if(focused||previousSearch===location.search)return;
   previousSearch=location.search;
+  expansion.syncGuide();
   const id=readPlace();
   if(!id&&location.search){location.reload();return;}
   if(dialog.open)dialog.close();
@@ -1849,6 +1852,7 @@ alignPlaza();
 if(typeof ResizeObserver==='function')new ResizeObserver(alignPlaza).observe(viewer);
 showState(state);
 const initialPlace=readPlace();
+if(!focused)expansion.syncGuide();
 if(!initialExhibit&&!observationEntry&&!returnSnapshot&&initialPlace)go(initialPlace,initialPlace!=='plaza');
 else if(initialExhibit==='wafer-hall')go('wafer-hall');
 else if(observationEntry)go(observationEntry.id);

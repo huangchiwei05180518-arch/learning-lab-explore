@@ -668,5 +668,77 @@ const knowledgeExploreRecords = [
       "山地植群帶"
     ],
     "topic": "生態"
+  },
+  {
+    "id": "military-technology",
+    "type": "guide",
+    "href": "military-technology.html",
+    "name": "軍事科技三站導覽",
+    "aliases": [
+      "軍事科技",
+      "軍事科技導覽",
+      "軍事科技路線",
+      "軍事技術",
+      "軍事科學"
+    ],
+    "summary": "在營門報到、去機場領票，再到急診交班。每一站要核對哪些資料？",
+    "topic": "軍事科技"
+  },
+  {
+    "id": "camp-visitor",
+    "type": "scene",
+    "href": "knowledge-city.html?place=camp-visitor&guide=military-technology",
+    "name": "軍營展示區",
+    "aliases": [
+      "坦克履帶",
+      "履帶",
+      "軍營",
+      "營區",
+      "營門",
+      "戰車履帶",
+      "履帶式戰車",
+      "坦克車"
+    ],
+    "summary": "「坦克履帶」的關聯場景。選「軍營體驗」再按「進營區值勤」。到哨所後，對照隊名和號碼，找出自己的報到單。",
+    "topic": "軍事科技"
+  },
+  {
+    "id": "aviation-terminal",
+    "type": "scene",
+    "href": "knowledge-city.html?place=aviation-terminal&guide=military-technology",
+    "name": "航空交通區",
+    "aliases": [
+      "直升機停空",
+      "旋翼",
+      "機場",
+      "航廈",
+      "直升機",
+      "直升機懸停",
+      "直升機滯空",
+      "直昇機停空",
+      "直升機空中停留",
+      "懸停"
+    ],
+    "summary": "「直升機停空」的關聯場景。按「走到等候框」，跟著箭頭進航廈。到服務台「領取示範票」。記下座位和航班，到看板按「核對班次」。",
+    "topic": "軍事科技"
+  },
+  {
+    "id": "hospital",
+    "type": "scene",
+    "href": "knowledge-city.html?place=hospital&guide=military-technology",
+    "name": "教學醫院",
+    "aliases": [
+      "戰地醫學",
+      "檢傷",
+      "醫院",
+      "急診",
+      "急診檢傷",
+      "檢傷分類",
+      "傷患分類",
+      "戰場醫學",
+      "戰地醫療"
+    ],
+    "summary": "「戰地醫學」的關聯場景。選「院內路線」再按「急診交班」。到檢傷台依護理師的評定排先後，再核對手環和交班單。",
+    "topic": "軍事科技"
   }
 ];

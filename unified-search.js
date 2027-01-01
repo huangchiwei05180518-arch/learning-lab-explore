@@ -140,7 +140,8 @@ function searchParameters(){
   return p;
 }
 function sync(){let u=new URL(location.href);u.search=searchParameters();u.hash='';if(openedCard){u.searchParams.set('card',openedCard);u.hash='found-card-'+openedCard;const back=params().get('return');if(back)u.searchParams.set('return',back);}else if(retainedCard){u.hash='found-card-'+retainedCard;}try{history.replaceState(history.state,'',u.href)}catch{}}
-function resultDestination(item,resultId,href=item.href,parameter=item.type==='card'||item.type==='experiment'?'returnTo':'searchReturn'){
+function resultDestination(item,resultId,href=item.href,parameter=item.type==='card'||item.type==='experiment'||
+  (item.type==='scene'&&href.startsWith('knowledge-city.html?place='))?'returnTo':'searchReturn'){
   const result=new URL(location.pathname,location.origin + '/learning-lab-explore/');
   result.search=searchParameters();
   result.hash=resultId;
@@ -454,6 +455,7 @@ const diagramCovers=new Map([
 ]);
 function appendPreview(item,li,meta,useThumbnail=false){
   const photo=Boolean(item.source),ai=item.credit.startsWith('AI');
+  const islandModel=item.credit==='島上模型・非實拍';
   const art=el('div',photo?'art photo':ai?'art ai':'art');
   const img=el('img');
   if(photo||ai){
@@ -466,6 +468,7 @@ function appendPreview(item,li,meta,useThumbnail=false){
   // C4: limit messages to verified preview positions. Keep original dimensions and links.
   const newFailure=useThumbnail&&verifiedSearchPreviewFailures.get(item.type+':'+item.id);
   const previewFailure=
+    islandModel?(item.type==='guide'?'仍可查看導覽':'仍可進入場景'):
     item.type==='article'&&diagramEntry(item.id)?'仍可開啟圖解':
     item.type==='experiment'&&(['city-museum-ribbon','city-museum-shadow','city-wafer-line','qiaotou-sugar-press'].includes(item.id)||
       (item.id==='city-power-five-stations'&&item.src==='assets/city-power-five-stations.webp')||
@@ -484,6 +487,7 @@ function appendPreview(item,li,meta,useThumbnail=false){
       art.append(message);
     },{once:true});
   }
+  if(islandModel){li.classList.add('island-model');img.width=960;img.height=480;}
   if(item.id==='studySolar'){img.width=526;img.height=266;}
   const guide=item.type==='guide'&&guidePreviews.get(item.src);
   const cover=useThumbnail&&(item.type==='series'||item.type==='article')&&searchCovers.get(item.src);
@@ -546,7 +550,7 @@ function appendPreview(item,li,meta,useThumbnail=false){
     figure.append(art,cap);
     li.append(figure);
   }else li.append(art);
-  if(item.type!=='card')meta.append(el('span','media-credit',photo?'實拍':ai?'AI 情境示意・非實拍':item.credit==='原創圖解・非實拍'?item.credit:'圖解'));
+  if(item.type!=='card')meta.append(el('span','media-credit',photo?'實拍':ai?'AI 情境示意・非實拍':(islandModel||item.credit==='原創圖解・非實拍')?item.credit:'圖解'));
   return img;
 }
 function canonicalCard(id){
@@ -798,7 +802,7 @@ async function readQuestions(){
         reject(Error('Question index timeout'));
       },8000);
     });
-    const request=fetch(new URL('./data/question-index.json?v=1',import.meta.url),{
+    const request=fetch(new URL('./data/question-index.json?v=2',import.meta.url),{
       signal:controller.signal,credentials:'omit',referrerPolicy:'no-referrer',
       cache:questionRetry?'reload':'default'
     }).then(response=>{
@@ -941,6 +945,11 @@ function render(legacyConcept=null){
     matches.sort((a,b)=>rank.get(a.id)-rank.get(b.id));
   }
   found=!q&&type==='all'?spread(matches):matches;
+  // Lead a topic's own directory with its itinerary, without re-ranking queries.
+  if(!q&&type==='all'&&topic!=='all'){
+    const lead=found.findIndex(r=>r.type==='guide'&&r.id===topic);
+    if(lead>0)found.unshift(...found.splice(lead,1));
+  }
   if(legacyConcept&&!found.slice(0,take).includes(legacyConcept))
     found=[legacyConcept,...found.filter(row=>row!==legacyConcept)];
   const pinnedId=openedCard||retainedCard;

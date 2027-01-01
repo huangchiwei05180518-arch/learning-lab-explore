@@ -326,3 +326,8 @@
 }
 #question-retry p { margin: 0; }
 #question-retry button { color: #fff; background: #1b4c3c; border: 0; padding: 4px 14px; min-height: 44px; border-radius: 8px; }
+/* Keep the whole entrance and the controls named below it legible on phones. */
+@media (max-width:600px) {
+  #items:not(.list) > li.island-model { grid-template-columns:minmax(0,1fr); }
+  #items:not(.list) > li.island-model .art { aspect-ratio:2 / 1; }
+}
