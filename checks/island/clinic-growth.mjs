@@ -34,6 +34,18 @@ const {arrivalNote}=await import('../../city/architecture/guide-notes.js');
 const {pathTo,indoorFloor}=await import('../../city/architecture/visits.js');
 assert.equal(changes,deep||empty?1:0);
 const e=site.gallery;
+{
+  const {hospitalPlan}=await import('../../city/architecture/civic-landmarks/hospital-plan.js');
+  const {inner,outer}=hospitalPlan;
+  const at=z=>{const [x,v]=site.world(0,z);return {x,z:v,yaw:site.heading};};
+  assert.equal(tour.freeStep(at(outer+.2),1),1);
+  assert.equal(tour.freeStep(at(inner+.09),1),1);
+  assert.equal(tour.freeStep(at(inner-.18),1),2);
+  assert.equal(tour.freeStep(at(-.63),1,true),2);
+  assert.equal(tour.freeStep(at(-.63),0,true),0);
+  assert.equal(tour.freeStep(at(outer+.2),2,true),1);
+  if(e)assert.equal(tour.freeStep(at(e.mid),2),tour.educationStep);
+}
 if(deep)assert.deepEqual(site.position,[-180,-120]);
 if(e){
   const {hospitalPlan:plan}=await import('../../city/architecture/civic-landmarks/hospital-plan.js');

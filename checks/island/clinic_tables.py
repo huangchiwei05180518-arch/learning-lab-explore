@@ -7,6 +7,7 @@ from campus import press, view
 from clinic_shift import card, choose
 from frame_samples import PROBE, collect
 from frontage_walk import night
+from line2.foot import look,walk
 
 
 def inspect(v):
@@ -63,6 +64,20 @@ def inspect(v):
             capture(v,'day')
     assert pose(p)==gate
     v.weight('street')
+    if v.w==390:
+        # Enter independently after completing the loop, then back out.
+        # Re-enter and follow the action rather than redoing the entrance.
+        look(p,0,-.05)
+        for i in range(2):
+            walk(v,'z',7.5,1,margin=.13)
+            row=capture(v,'revisit-'+str(i))
+            assert row['where'].endswith('衛教大廳') and row['next']=='走到報到櫃台',row
+            if not i:
+                walk(v,'z',gate['z'],-1,margin=.11)
+                assert capture(v,'outside-again')['next']=='沿青綠線進大廳'
+        forward(v,'desk')
+        assert v.data['steps'][-1]['control']=='checkIn'
+        assert all(not t['transfer'] for t in v.weight('reentry'))
     press(p,'#plaza')
     p.wait_for_function("document.querySelector('#location').innerText==='中央廣場'")
     at(p)

@@ -61,8 +61,17 @@ export function clinicPlan(mainBack,wall){
 }
 
 export function clinicRoute(site,guide,focus){
+  // Crossing the inner leaf by hand should advance the same prompt
+  // as the guided entry. Do not restart the loop at the street view.
+  function lobbyStep(place,step){
+    if(step!==1&&step!==2)return step;
+    const {z}=site.locate(place);
+    if(z>site.front)return 1;
+    if(z<site.openings[0][2]&&site.within(place.x,place.z,site.enclosure))return 2;
+    return step;
+  }
   const e=site.gallery;
-  if(!e)return site.route(guide);
+  if(!e)return site.route({...guide,freeStep:lobbyStep});
   const {rear,aisle,items,mid,finalLabel,room}=e;
   const {stops,observations,stop}=galleryStops(guide);
   const via=[[0,-4.194],[0,room.bounds[3]+.4],[0,mid],[0,-rear+1.812],[0,-rear+.655],
@@ -81,12 +90,13 @@ export function clinicRoute(site,guide,focus){
     const bench=focus?.(place);
     if(bench)return educationStep+items.indexOf(bench)+1;
     const {x,z}=site.locate(place);
-    if(z>=room.bounds[2]&&z<=room.bounds[3]){
+    if(x>=room.bounds[0]&&x<=room.bounds[1]&&z>=room.bounds[2]&&z<=room.bounds[3]){
       const behind=items.findIndex(t=>Math.abs(x-t.x)<t.work.size[0]/2+.348&&(z-t.z)*t.dir<.49);
       if(behind>=0)return educationStep+behind;
+      if(step===1||step===2)return educationStep;
     }
-    if(z>site.front&&step>=educationStep&&step<educationStep+items.length)return 1;
-    return step;
+    if(z>site.front&&step>=educationStep&&step<=educationStep+items.length)return 1;
+    return lobbyStep(place,step);
   }
   return site.route({...guide,observations,educationStep,freeStep,via:[...guide.via,...via],
     stops:[...guide.stops.slice(0,-2),...stops,...guide.stops.slice(-2)]});
