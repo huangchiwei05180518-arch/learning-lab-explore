@@ -165,8 +165,11 @@ def trip(v,base):
             scroll(p,'#topic-lead','start')
             v.shot('directions')
             view(p)
-            press(p,'#scene-fullscreen')
-            p.locator('#scene-fullscreen[aria-pressed=true]').wait_for()
+            # Short, inline phones put the upper HUD closest to the theatre
+            # board. Cover that view as well as immersive touch/keyboard.
+            if v.w!=320:
+                press(p,'#scene-fullscreen')
+                p.locator('#scene-fullscreen[aria-pressed=true]').wait_for()
         capture(v,place)
         task(v)
         v.meter(place)
@@ -175,7 +178,14 @@ def trip(v,base):
         settle(p)
         assert NAMES[i] in p.locator('.topic-stops').inner_text()
         fits(p)
+        buttons=p.locator('.topic-stops :is(a,button)').evaluate_all("""links=>links.map(el=>{
+          const {x,y,width:w,height:h}=el.getBoundingClientRect();
+          return {name:el.innerText,x,y,w,h,inside:y>=0 && x>=0 && x+w<=innerWidth+1 &&
+            y+h<=innerHeight+1 && el.contains(document.elementFromPoint(x+w/2,y+h/2))};
+        })""")
+        v.data.setdefault('maps',[]).append(buttons)
         v.shot('map-'+str(i+1))
+        assert all(b['inside'] for b in buttons),buttons
         if i+1<len(STOPS):
             assert NAMES[i+1] in p.locator('.topic-stops button').inner_text()
             press(p,'.topic-stops button')
