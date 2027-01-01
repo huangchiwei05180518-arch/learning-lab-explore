@@ -1,6 +1,7 @@
 import {atRainWing,rainAddress} from './architecture/rain-plan.js';
 import {rainGate} from './power-hall.js?v=city-power-hall-1';
-import {twinkleSeal,fieldDesks} from './challenge-labels.js?v=1';
+import {twinkleSeal,fieldDesks,challenges} from './challenge-labels.js?v=1';
+import {loadVideoCatalog} from '../video-catalog.js';
 import {skyEntry} from './sky-frame.js';
 import {mallDirections} from './mall-layout.js';
 import {readingList,campusPlaces} from './architecture/learning-plan.js';
@@ -66,15 +67,84 @@ export function createCityExpansion({go,showDialog,getEngine,observationEntry,in
   if(observationEntry)waterByScene.set(observationEntry.id,initialWater);
   let location='', initialized='', activeStudy=null, launchId=0, currentStage=null, studyOpener=null, menu='', menuOpener=null;
   let twinkle,twinkleRetry=0,filmRetry=0;
-  const hasClip=!!twinkleSeal.clip?.video;
+  let shorts,fromShorts;
+  byId('island-shorts').onclick=e=>openShorts(e.currentTarget);
+  async function openShorts(trigger,selected){
+    const dialog=byId('exhibit'),body=byId('exhibit-body');
+    if(dialog.open)return;
+    showDialog('resource','島上短片',trigger,'知識實驗室 · 影片資料區');
+    const request=shorts=new AbortController();
+    const reserve=n=>getEngine()?.overlayMemory?.(n)??true;
+    async function load(retry=false){
+      body.replaceChildren(element('p','正在讀取片單…',{role:'status'}));
+      try{
+        const path='./video-shelf.min.js?v=1';
+        const {openShelf}=await import(retry?path+'&retry='+Date.now():path);
+        if(request.signal.aborted||!dialog.open)return;
+        openShelf({body,selected,signal:request.signal,reserve,places:districtById,challenges,
+          hasDesk:f=>!!f.exercise||f.exhibit===twinkleSeal.id,
+          visit(film){
+            dialog.close();closeMenu();
+            fromShorts=film;
+            if(location!==film.place||placeToggle.hidden)go(film.place,true,mapToggle.id);
+            else showFilmStop();
+          }});
+      }catch{
+        if(request.signal.aborted||!dialog.open)return;
+        body.replaceChildren(element('p','片單暫時無法載入。仍可關閉回到原處。',{role:'status'}),
+          makeButton('重試片單',()=>load(true)));
+      }
+    }
+    await load();
+  }
+  function showFilmStop(){
+    if(!fromShorts||location!==fromShorts.place||placeToggle.hidden)return;
+    const film=fromShorts;
+    fromShorts=null;
+    requestAnimationFrame(()=>{
+      if(location!==film.place||placeToggle.hidden||byId('exhibit').open)return;
+      if(menu!=='place')toggleMenu('place',placeToggle);
+      panel.scrollTop=0;
+      const entry=film.exhibit===twinkleSeal.id?byId('tw-card'):film.exercise?byId('field-card'):
+        [...panel.querySelectorAll('[data-video]')].find(b=>b.dataset.video===film.id);
+      entry?.focus({preventScroll:true});
+    });
+  }
+  // Additional films need only a record at an existing place. The dedicated
+  // measurement and field desks above keep their original interactions.
+  async function extraFilms(id){
+    const lib=await loadVideoCatalog().catch(()=>null);
+    if(!lib||!id||location!==id||menu!=='place')return;
+    for(const film of lib.atPlace(id)){
+      if(film.exhibit===twinkleSeal.id||film.exercise)continue;
+      if([...panel.querySelectorAll('[data-video]')].some(b=>b.dataset.video===film.id))continue;
+      const card=makeButton('短片 · '+film.subject,()=>openShorts(card,film.id),
+        {'data-video':film.id,'aria-haspopup':'dialog',class:'local-short'});
+      inspect.before(card);
+    }
+  }
+  const skyLesson=()=>loadVideoCatalog().then(m=>m.lessonFor(twinkleSeal),()=>twinkleSeal);
   function twinkleButton(id,look){
     const card=id==='tw-card';
     const btn=makeButton(twinkleSeal.name,()=>openTwinkle(btn,look?.(),card),{id});
     if(card){
-      // Draw the cover locally. Even opening the drawer must not fetch media.
       const title=element('span',twinkleSeal.name);
-      title.append(element('small',hasClip?'看 28 秒短片，再測星光':'測四秒星光 · 短片準備中'));
-      btn.replaceChildren(element('span',hasClip?'▶︎':'✦',{'aria-hidden':'true'}),title);
+      const detail=element('small','測四秒星光');
+      const poster=element('span','✦',{'aria-hidden':'true'});
+      title.append(detail);btn.replaceChildren(poster,title);
+      skyLesson().then(({film,clip,youtube})=>{
+        if(!btn.isConnected||!film)return;
+        btn.dataset.video=film.id;
+        btn.title=film.title;
+        if(clip?.video){
+          detail.textContent='看 '+Math.round(film.editions['zh-Hant-wide'].seconds)+' 秒短片';
+          detail.append(element('span','，再測星光'));
+          poster.textContent='▶︎';
+          poster.style.backgroundImage='linear-gradient(#06132c40,#06132c40),url("'+film.cover+'")';
+        }
+        if(youtube)btn.after(element('a','YouTube ↗',{href:youtube,id:'tw-youtube',target:'_blank',
+          rel:'noopener noreferrer','aria-label':film.title+' · YouTube（另開分頁）'}));
+      });
     }
     return btn;
   }
@@ -82,7 +152,9 @@ export function createCityExpansion({go,showDialog,getEngine,observationEntry,in
     const body=byId('exhibit-body');
     showDialog('resource',twinkleSeal.name,trigger,'觀月台 · '+twinkleSeal.zone);
     const request=twinkle=new AbortController();
-    const film=play&&hasClip;
+    const record=await skyLesson();
+    if(request.signal.aborted||!byId('exhibit').open)return;
+    const film=play&&!!record.clip?.video;
     body.append(element('p',film?'正在準備短片…':'正在準備星光測量板…',{role:'status'}));
     const reserve=n=>getEngine()?.overlayMemory?.(n)??true;
     try{
@@ -90,7 +162,7 @@ export function createCityExpansion({go,showDialog,getEngine,observationEntry,in
       const [mod,player]=await Promise.all([import(twinkleRetry?path+'&retry='+twinkleRetry:path),
         film?import(filmRetry?lesson+'&retry='+filmRetry:lesson).catch(()=>null):null]);
       if(request.signal.aborted||!byId('exhibit').open)return;
-      const show=()=>mod.openMeter({body,field,play:player?.playLesson,reserve,signal:request.signal,record:twinkleSeal});
+      const show=()=>mod.openMeter({body,field,play:player?.playLesson,reserve,signal:request.signal,record});
       if(film&&!player){
         filmRetry++;
         const actions=element('div',null,{class:'city-study-row'});
@@ -317,6 +389,7 @@ export function createCityExpansion({go,showDialog,getEngine,observationEntry,in
       // The open route drawer can switch straight to the intentionally selected exhibit.
     }
     menu=id;menuOpener=trigger;setExhibitMode(openExhibit);updateMenus();
+    if(id==='place'&&!openExhibit)extraFilms(location);
     if(openExhibit)panel.scrollTop=0;
     if(openExhibit&&viewer.classList.contains('city-demo')){
       viewer.scrollIntoView?.({block:'start',behavior:'instant'});
@@ -470,7 +543,8 @@ export function createCityExpansion({go,showDialog,getEngine,observationEntry,in
     else delete panel.dataset.cityLandmark;
     waferRun?.unmount();
     syncPowerExhibit(null);
-    panel.querySelector('#tw-card')?.remove();
+    panel.querySelector('.tw-entry')?.remove();
+    for(const card of panel.querySelectorAll('.local-short'))card.remove();
     panel.querySelector('#field-card')?.remove();
     pins.replaceChildren();markerById.clear();localActions.replaceChildren();localPlaces.replaceChildren();waferMount=null;powerMount=null;exhibitRoute=null;exhibitRouteDetails=null;
     localNote.hidden=false;
@@ -627,7 +701,8 @@ export function createCityExpansion({go,showDialog,getEngine,observationEntry,in
         .map(other=>visit(cinemaFallback&&other.id==='shopping-centre'?'回購物中心一樓':'前往'+other.name,other.id)));
     }else if(!habitat){
       if(place.kind==='space'){
-        inspect.before(twinkleButton('tw-card'));
+        const entry=element('div',null,{class:'tw-entry'});
+        entry.append(twinkleButton('tw-card'));inspect.before(entry);
         const record=skyEntry();
         localActions.append(makeButton(record.name,()=>{closeMenu();enter('space',action,'ground');}));
         localActions.append(makeButton('操作太陽系模型',()=>{closeMenu();enter('space',action,'solar');}));
@@ -736,6 +811,7 @@ export function createCityExpansion({go,showDialog,getEngine,observationEntry,in
     const observingCourt=state.court==='observe'&&!marketView;
     placeToggle.hidden=mapToggle.hidden||(!place&&!state.gymGuide)||state.flying||observingCourt;
     if(mapToggle.hidden||(menu==='place'&&placeToggle.hidden))closeMenu();
+    if(fromShorts&&!state.arriving)showFilmStop();
     pins.hidden=!place||!!activeStudy||inLab||state.flying;
     action.hidden=transitAboard||observingCourt||slopeVisit||!place||(!study&&!['agriculture','urban'].includes(place.kind))||!!activeStudy||inLab||state.flying;
     if(study&&!action.hidden)action.textContent=place.id==='observatory'&&state.mode==='walk'?'操作望遠鏡':study;
@@ -1093,7 +1169,7 @@ export function createCityExpansion({go,showDialog,getEngine,observationEntry,in
       const get=url=>import(new URL(url+(failures?'&retry='+failures:''),import.meta.url).href);
       try{
         const taskUrl=name=>'./careers/'+name+'.min.js?v='+
-          (name==='field'?3:['counter','traffic','camp-round'].includes(name)?2:1);
+          (name==='field'?4:['counter','traffic','camp-round'].includes(name)?2:1);
         const [task,ui,labels,field]=await Promise.all([get(taskUrl(kind)),
           get('./challenge-room.min.js?v=1'),get('./challenge-labels.js?v=3'),
           kind==='camp-round'&&goal.at===4?get(taskUrl('field')).catch(()=>null):null]);
@@ -1161,7 +1237,8 @@ export function createCityExpansion({go,showDialog,getEngine,observationEntry,in
   }
   action.onclick=()=>activatePlace();
   return {cards,sync,project,openObservation,leave,syncOnStudyChange,closeMenu,
-    resetReading(){twinkle?.abort();twinkle=null;reading.reset();},
+    openShorts,
+    resetReading(){shorts?.abort();shorts=null;twinkle?.abort();twinkle=null;reading.reset();},
     openObservatory(){return enter('space',undefined,'ground');},
     openDiagram(href,trigger,place){return reading.article(href,trigger,place);},
     openLabCard(trigger){return reading.card('quantum-interference',trigger,'物理實驗樓・雙縫實驗');},

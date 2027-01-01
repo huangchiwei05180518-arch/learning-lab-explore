@@ -82,6 +82,15 @@ def panel(v,tag,stage):
     return q
 
 
+def frame(video):
+    # A missing decoder or interrupted request must time out, including
+    # the case where cue zero rendered but no video frame ever arrived.
+    video.evaluate("""v=>new Promise((resolve,reject)=>{
+      const timer=setTimeout(()=>reject(Error('No decoded frame: '+(v.error?.message||v.networkState))),16000);
+      v.requestVideoFrameCallback(()=>{clearTimeout(timer);resolve()});
+    })""")
+
+
 def watch(v,opener):
     p=v.page
     assert not p.locator(VIDEO).count() and not stamps(p)
@@ -118,7 +127,7 @@ def watch(v,opener):
     }""",now)
     for i,tag in [(0,'playing'),(2,'heat'),(8,'flare')]:
         p.locator(FILM+f' [data-cue="{i}"]').wait_for(timeout=46000)
-        video.evaluate("v=>new Promise(resolve=>v.requestVideoFrameCallback(()=>resolve()))")
+        frame(video)
         v.page.wait_for_function('a=>a.frames>2',arg=stats,timeout=18000)
         panel(v,tag,'movie')
     panel(v,'question','judgment')
@@ -208,7 +217,7 @@ def early(v):
     button(p,'film')
     video=p.locator(VIDEO)
     video.wait_for()
-    video.evaluate("v=>new Promise(resolve=>v.requestVideoFrameCallback(()=>resolve()))")
+    frame(video)
     tap(p,'toggle')
     assert video.evaluate('v=>v.paused')
     tap(p,'sound')
@@ -219,7 +228,7 @@ def early(v):
     tap(p,'script')
     assert video.evaluate('v=>v.paused')
     tap(p,'toggle')
-    video.evaluate("v=>new Promise(resolve=>v.requestVideoFrameCallback(()=>resolve()))")
+    frame(video)
     if v.touch:tap(p,'close')
     else:p.keyboard.press('Escape')
     p.locator(FILM).wait_for(state='detached')

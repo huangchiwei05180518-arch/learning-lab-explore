@@ -1,7 +1,10 @@
 import {rainAddress} from './city/architecture/rain-plan.js?v=roof-entry-1';
-import {passportSeals as challenges} from './city/challenge-labels.js?v=maze-entry-1';
+import {passportSeals as challenges} from './city/challenge-labels.js?v=shorts-1';
 import {firstGoals,ground,orbit} from './city/passport-targets.js?v=passport-2';
 import {diagramEntry} from './diagram-entry.js?v=1';
+// Only published island films resolve to the corresponding exhibit. An
+// unavailable film shelf must not prevent a catalogue search.
+const {videos=[]}=await import('./city/film-catalog.js').catch(()=>({}));
 (()=>{'use strict';
 const {normalize,compact,match,sectionHit,snippet,highlightRanges,broaderMatch,suggestTerms}=window.LabSearchCore;
 // Match the existing experiment or island guide. Neither the underlying
@@ -40,6 +43,10 @@ for(const item of all){
     const hit={...goal,item,title,href:url.href};
     passport.set(compact(goal.name),hit);
     for(const alias of goal.aliases||[])passport.set(compact(alias),hit);
+    for(const film of videos){
+      if(film.status==='live'&&film.place===goal.place&&film.exhibit===goal.id)
+        passport.set(compact(film.title),hit);
+    }
     if(goal.instruction){
       passport.set(compact(goal.zone+' · '+goal.name),hit);
       if(!passport.has(compact(goal.zone)))passport.set(compact(goal.zone),hit);

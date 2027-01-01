@@ -83,6 +83,9 @@ def check(v):
     press(p,'#city-place-toggle');settle(p)
     assert '看 28 秒短片' in g('#tw-card').inner_text()
     v.data['cardBox']=verify_control(p,'#tw-card')
+    v.data['external']=link=g('#tw-youtube').get_attribute('href')
+    assert link=='https://youtu.be/sws-fP47ewk'
+    verify_control(p,'#tw-youtube')
     v.shot('card')
     menu=v.weight('card')
     assert not calls and not g('video').count() and not stamp(p)
@@ -100,7 +103,8 @@ def check(v):
         assert snap['frames']>0 and snap['width']==1280 and snap['height']==720
         assert snap['inline'] and snap['controls'] and snap['src']==film and 27.9<snap['duration']<28.1
         assert snap['text'] and not stamp(p)
-        for target in ('#tw-start','#close-exhibit'):verify_control(p,target)
+        assert g('.tw-film .tw-out').get_attribute('href')==link
+        for target in ('#tw-start','.tw-film .tw-out','#close-exhibit'):verify_control(p,target)
         assert g('#exhibit').evaluate('e=>e.scrollWidth<=e.clientWidth+1&&e.scrollTop===0')
         v.data[label]=snap
         v.shot(label)

@@ -1862,6 +1862,8 @@ function stage(detail){
     }else if(initialExhibit==='body-composition'&&!interacted){
       engine?.restore(biaApproach);
       openBodyComposition(engine?canvas:$('location'));
+    }else if(location.hash==='#shorts'&&!interacted&&!dialog.open){
+      expansion.openShorts($('city-map-featured'));
     }else if(wantsLab&&state.hall==='physics')openExhibit('physics');
     else if(['spaceport','fire-station','police-station','sports','passenger-pier','aviation-terminal','observatory','camp-visitor','physics','plaza'].includes(initialPlace)&&cityQuery.has('goal')){
       passportModule().then(({followGoal})=>{

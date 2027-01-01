@@ -10,6 +10,13 @@ export function playLesson({record,host,signal,reserve,finish}){
   panel.innerHTML=`<p role="status"></p>
     <div class="tw-actions"><button type="button" id="tw-start">直接測量</button></div>`;
   const next=panel.querySelector('button'),message=panel.querySelector('p');
+  if(record.youtube){
+    const link=document.createElement('a');
+    link.textContent='YouTube ↗';link.target='_blank';link.rel='noopener noreferrer';
+    link.href=record.youtube;link.className='tw-out';
+    link.setAttribute('aria-label',record.film.title+' · YouTube（另開分頁）');
+    next.after(link);
+  }
   const video=document.createElement('video');
   const track=clip.captions?document.createElement('track'):null;
   const retry=document.createElement('button');

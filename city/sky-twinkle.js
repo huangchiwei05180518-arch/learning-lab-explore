@@ -93,6 +93,12 @@ export function openMeter({body,field,play,signal,reserve,record}){
     signal.addEventListener('abort',cleanup,{once:true});
     host.innerHTML=face;
     const q=id=>host.querySelector('#tw-'+id);
+    if(record.youtube){
+      const link=document.createElement('a');
+      link.href=record.youtube;link.target='_blank';link.rel='noopener noreferrer';
+      link.className='tw-out';link.textContent='YouTube · '+record.film.title+' ↗';
+      q('info').append(link);
+    }
     const slider=q('air'),choices=Array.from(q('times').children);
     const reference=q('reference'),save=q('save'),reset=q('reset'),motion=q('motion');
     const note=q('note'),where=q('where'),light=q('light'),pointer=q('pointer');

@@ -1,0 +1,69 @@
+/* Same modal and close control as the in-scene reader. */
+#exhibit:has(.shorts){width:min(736px,calc(100vw - 24px));max-height:calc(100dvh - 32px);border-radius:15px;background:#f8f7ef;color:#153c40}
+#exhibit:has(.shorts) .dialog-head{background:#113e42;color:white;padding:10px 17px}
+#exhibit:has(.shorts) .dialog-head p{color:#a6ded0;letter-spacing:.06em}
+#exhibit:has(.shorts) .dialog-head h2{font-size:1.2rem}
+#exhibit:has(.shorts) #close-exhibit{min-height:44px;color:inherit;border-radius:8px}
+#exhibit:has(.shorts) .dialog-body{padding:16px}
+.shorts{font:500 16px/1.5 system-ui;letter-spacing:0;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+.shorts :is(a,button,summary){font:700 .97em/1.4 system-ui;cursor:pointer;min-height:44px;touch-action:manipulation}
+.shorts :is(a,button){display:inline-flex;align-items:center;justify-content:center;padding:7px 12px;background:#fffef8;color:#194b50;border:1px solid #afc5bd;border-radius:9px;text-decoration:none}
+.shorts :is(a,button):is(:hover,:focus-visible){border-color:#124541;background:#e5efe9}
+.shorts :focus-visible{outline:3px solid #ae631c;outline-offset:1px}
+.vs-grid{display:grid;gap:13px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.shorts .vs-pick{display:grid;-webkit-tap-highlight-color:transparent;grid-template-columns:1fr;gap:0;min-width:0;align-content:start;overflow:hidden;text-align:left;padding:0}
+.shorts .vs-pick img{background:#e1ebe4;width:100%;aspect-ratio:5/3;object-fit:cover;border-radius:0}
+.vs-label{display:grid;gap:6px;padding:13px 15px 16px}
+.vs-label strong{font-size:1.07em;line-height:1.42;text-wrap:balance}
+.vs-meta{display:flex;align-items:center;gap:8px;line-height:1.42;font-size:14px;color:#435e57;font-weight:630}
+.vs-topic{display:inline-block;flex:none;border-radius:5px;background:var(--ink);color:white;padding:2px 8px;letter-spacing:.02em}
+.vs-title{display:grid;grid-template-columns:30% 1fr;gap:18px;align-items:center;margin:12px 0 15px}
+.vs-title img{width:100%;aspect-ratio:5/3}
+.vs-title h3{font-size:clamp(18px,3.1vw,23px);letter-spacing:0;line-height:1.42;text-wrap:balance;margin:6px 0 0}
+.shorts :is(.vs-links,.vs-versions){display:flex;flex-wrap:wrap;gap:7px}
+.shorts .vs-versions button{min-width:68px}
+.shorts .vs-versions [aria-pressed=true]{background:#174649;color:#fff;box-shadow:inset 0 -4px #efc476;border-color:#174649}
+.vs-panel [role=status]:empty,.vs-links:empty{display:none}
+.shorts p.vs-caption{margin:7px 0 14px;color:#38524d}
+.vs-links>*{flex:auto}
+.shorts .vs-links .vs-go{color:#fff;background:#12665a;border-color:#12665a}
+.shorts .vs-go:is(:hover,:focus-visible){color:white;background:#0a4746}
+.vs-panel dl{display:grid;grid-template-columns:auto 1fr;gap:6px 16px;margin:14px 0 4px;padding:12px 0 4px;border-top:1px solid #c3d2c9}
+.vs-panel dt{color:#4b665d}
+.vs-panel dd{margin:0;font-weight:650}
+.shorts details{margin-top:12px;border-top:1px solid #c3d2c9}
+.shorts details summary{align-content:center}
+.shorts ol{padding:0;margin:2px 0;list-style:none}
+.shorts li{display:grid;grid-template-columns:3em 1fr;gap:4px;line-height:1.5;padding:6px 0}
+.shorts time{color:#245861}
+.shorts video{display:block;width:100%;max-height:48dvh;border-radius:9px;background:#121f31}
+@media(max-width:579px),(max-height:550px){
+  #exhibit:has(.shorts){width:min(692px,calc(100vw - 16px));max-height:calc(100dvh - 16px)}
+  #exhibit:has(.shorts) .dialog-head{padding:5px 12px}
+  #exhibit:has(.shorts) .dialog-head h2{font-size:18px}
+  #exhibit:has(.shorts) .dialog-body{padding:10px}
+  .shorts{font-size:15px}
+  .vs-grid{gap:8px}
+  .shorts .vs-pick{grid-template-columns:31% 1fr;gap:12px;padding:9px;align-content:center;min-height:89px}
+  .shorts .vs-pick img{aspect-ratio:5/3;border-radius:6px}
+  .vs-label{padding:0;gap:5px}
+  .vs-label strong{font-size:16px}
+  .vs-meta{font-size:13px;gap:6px}
+  .vs-topic{padding:2px 6px}
+  .vs-title{gap:10px;margin:10px 0}
+  .vs-title h3{margin-top:4px}
+  .vs-panel dl{margin-top:12px}
+}
+@media(max-width:579px){.vs-grid{grid-template-columns:1fr}}
+@media(max-width:358px){
+  .shorts .vs-pick{gap:9px;padding:8px}
+  .vs-label strong,.shorts .vs-title h3{font-size:15px}
+}
+@media(max-height:420px) and (min-width:640px){
+  .shorts .vs-title img{display:none}
+  .shorts .vs-title{display:block;margin:6px 0}
+  .vs-heading{display:flex;align-items:center;gap:14px}
+  .vs-heading h3{font-size:16px;margin:0}
+  .shorts p.vs-caption{margin:4px 0}
+  .vs-panel dl{margin-top:8px;padding-top:6px}
+}

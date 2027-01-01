@@ -8,7 +8,7 @@
   <meta name="description" content="從中央廣場走進實驗樓、美術館、博物館、教學醫院和臺灣生態步道，也能從觀月台飛往太陽系。">
   <link rel="stylesheet" href="quantum.css">
   <link rel="stylesheet" href="article-card-return.css">
-  <link rel="stylesheet" href="city/city.min.css?v=arcade-1">
+  <link rel="stylesheet" href="city/city.min.css?v=shorts-1">
   <link rel="stylesheet" href="city/overlay.css?v=city-wafer-overlay-1">
   <link rel="stylesheet" href="city/wafer-line.css?v=wafer-yield-1">
   <link rel="stylesheet" href="city/wafer-line-expose.css?v=wafer-yield-1">
@@ -61,11 +61,11 @@
       "./city/architecture/fixtures.js":"./city/architecture/fixtures.js?v=arcade-2",
       "./city/careers/traffic.min.js?v=2":"./city/careers/traffic.min.js?v=4",
       "./city/careers/intake.min.js?v=1":"./city/careers/intake.min.js?v=radio-story-2",
-      "./city/short-lesson.js?v=1":"./city/short-lesson.min.js?v=twinkle-helio-4",
-      "./city/sky-twinkle.min.js?v=1":"./city/sky-twinkle.min.js?v=twinkle-helio-4b",
+      "./city/short-lesson.js?v=1":"./city/short-lesson.min.js?v=shorts-1",
+      "./city/sky-twinkle.min.js?v=1":"./city/sky-twinkle.min.js?v=shorts-1",
       "./city/learning-lights.js?v=1":"./city/learning-lights.js?v=lab-recall-1",
-      "./city/challenge-labels.js?v=1":"./city/challenge-labels.js?v=maze-entry-1",
-      "./city/challenge-labels.js?v=3":"./city/challenge-labels.js?v=maze-entry-1",
+      "./city/challenge-labels.js?v=1":"./city/challenge-labels.js?v=shorts-1",
+      "./city/challenge-labels.js?v=3":"./city/challenge-labels.js?v=shorts-1",
       "./city/flight/lunar-base.min.js?v=1":"./city/flight/lunar-base.min.js?v=loop-1",
       "./city/sports-integration.mjs?v=city-bia-visible-4":"./city/sports-integration.mjs?v=pool-edge-3",
       "./city/architecture/building-view.js":"./city/architecture/building-view.js?v=line2-walk-1",
@@ -245,7 +245,7 @@
       "./city/district-world.js?v=island-streets-1":"./city/district-world.min.js?v=z01a-1",
       "./city/districts.js?v=island-streets-1":"./city/districts.js?v=z01a-1",
       "./city/fire-lookout.js?v=island-streets-1":"./city/fire-lookout.js?v=street-passages-1",
-      "./city/expansion.js?v=island-streets-1":"./city/expansion.min.js?v=camp-film-1",
+      "./city/expansion.js?v=island-streets-1":"./city/expansion.min.js?v=shorts-1",
       "./city/museum-shadow.js?v=city-museum-shadow-1":"./city/museum-shadow.js?v=island-porch-1",
       "./city/shadow/mount.mjs?v=city-museum-shadow-1":"./city/shadow/mount.mjs?v=d3-shadow-1",
       "./city/passport.js":"./city/passport.js?v=fab-shift-1",
@@ -294,7 +294,7 @@
   <script src="content-route-data.js?v=wafer-yield-1" defer></script><script src="article-card-return.js" defer></script>
   <script src="experiment-search-return.js?v=island-station-1" defer></script>
   <link rel="stylesheet" href="city/first-route.css">
-  <script type="module" src="city/city.js?v=z01a-1"></script>
+  <script type="module" src="city/city.js?v=shorts-1"></script>
   <link rel="stylesheet" href="city/power/embed/city-station.css?v=city-power-compact-1">
   <link rel="stylesheet" href="city/shadow/embed.css?v=island-porch-1">
   <link rel="stylesheet" href="city/island-handoff.css">
@@ -552,7 +552,10 @@
           <button type="button" data-itinerary aria-haspopup="dialog">排行程 · 依主題算時間</button>
           <button type="button" id="open-overlook" aria-haspopup="dialog" hidden>鳥瞰</button>
           <button type="button" data-field-camera aria-haspopup="dialog" aria-keyshortcuts="P" title="拍下眼前的島嶼（P）">拍照</button>
-          <button type="button" data-maze>記憶迷宮 · 物理實驗樓六站 <span aria-hidden="true">→</span></button>
+          <div class="island-map-guides">
+            <button type="button" data-maze>記憶迷宮 · 物理實驗樓六站 <span aria-hidden="true">→</span></button>
+            <button type="button" id="island-shorts" aria-haspopup="dialog">島上短片</button>
+          </div>
           <div class="plaza-links">
             <button type="button" data-broadcast aria-haspopup="dialog">交通播報 · 跟車看日夜</button>
             <button type="button" data-first-guide hidden>收起主線</button>

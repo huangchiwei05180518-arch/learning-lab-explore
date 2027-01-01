@@ -12,7 +12,7 @@ from campus import press, save
 # These literals are the expected public labels, independent of the index.
 FIELD={
     'day':('camp-visitor','camp-day','入營第一天','軍營體驗','issue',['裝備認識']),
-    'compare':('camp-visitor','camp-compare','刺針與愛國者','軍營體驗','see',['刺針','愛國者']),
+    'compare':('camp-visitor','camp-compare','刺針與愛國者','軍營體驗','see',['刺針','愛國者','刺針飛彈怎麼自己追飛機？']),
     'command':('camp-visitor','camp-command','防空陣地指揮官','軍營體驗','brief',['雷達判讀']),
     'heat':('aviation-terminal','air-sidewinder','響尾蛇','航空原理展','see',['AIM-9X']),
     'hf3':('passenger-pier','port-hf3','雄風三型','港灣原理展','see',['雄三'])
@@ -21,6 +21,7 @@ SETS={
     **{k:(site,[(id,q) for q in [name,*aliases,'✓ '+zone+' · '+name]]) for k,(site,id,name,zone,_,aliases) in FIELD.items()},
     'twinkle':('observatory',[
         ('sky-twinkle','星星眨眼'),
+        ('sky-twinkle','為什麼星星看起來會眨眼？'),
         ('sky-twinkle','✓ 星空觀測 · 星星眨眼'),
     ]),
     'drive':('fire-station',[
@@ -147,9 +148,10 @@ def run(browser,site,width,out,kind,links):
             assert row['key']=='guide:knowledge-city' and params.get('place')==[place]
             assert params.get('goal')==[goal] and 'articles.html?' in params['returnTo'][0]
             wanted=FIELD[kind][2] if kind in FIELD else name.split(' · ')[-1]
+            if kind=='twinkle':wanted='星星眨眼'
             assert wanted in row['title'] and link.is_visible(),row
             assert p.evaluate('document.documentElement.scrollWidth<=innerWidth+1')
-            if links and (i==len(terms)-1 or kind=='twinkle'):
+            if links and (i==len(terms)-1 or kind=='twinkle' or kind=='compare' and name.endswith('？')):
                 press(p,'#'+link.get_attribute('id'))
                 p.wait_for_url('**/knowledge-city.html?**')
                 row['source']=p.locator('#island-version').get_attribute('href')
@@ -170,6 +172,8 @@ def run(browser,site,width,out,kind,links):
                     assert '記下' in row['action'] and '觀月台' in p.locator('#location').inner_text()
                     assert not p.evaluate('localStorage.getItem("knowledge-island:learned:1")?.includes("sky-twinkle")')
                     p.wait_for_function("document.querySelector('#tw-field')?.children.length>0")
+                    row['youtube']=p.locator('#tw-info .tw-out').get_attribute('href')
+                    assert row['youtube']=='https://youtu.be/sws-fP47ewk' and not p.locator('video[src]').count()
                     save(p,out,kind+'-meter-'+str(i))
                     press(p,'#close-exhibit')
                 if kind=='drive':

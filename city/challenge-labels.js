@@ -65,8 +65,6 @@ export const driveSeal={
 // Observatory card, physical plate, scope, search and passport share this ID.
 // The film and its readable captions are fetched only after a card or plate press.
 export const twinkleSeal={
-  clip:{video:'./assets/space/star_twinkle_hybrid_v4.mp4',
-    captions:'./assets/space/star_twinkle_hybrid_v4.zh-Hant.vtt'},
   name:'星星眨眼',id:'sky-twinkle',place:'observatory',zone:'星空觀測',source:'觀月台星光測量板',
   instruction:'在觀月台選「星星眨眼」。記下星光的起伏，只改大氣擾動或曝光時間，再比較同一顆星。'
 };

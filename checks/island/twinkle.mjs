@@ -5,13 +5,15 @@ import {locations,calculateSky,decodeStars,parseUTC} from '../../city/taiwan-sky
 import {sample,contrast} from '../../city/scintillation.js';
 import {fieldOfView} from '../../city/star-field.js';
 import {challenges,twinkleSeal} from '../../city/challenge-labels.js';
+import {lessonFor} from '../../city/film-catalog.js';
 
 assert.deepEqual(challenges.filter(c=>c.id===twinkleSeal.id),[twinkleSeal]);
 assert.equal(twinkleSeal.place,'observatory');
 assert.equal(twinkleSeal.id,'sky-twinkle');
-assert.equal(twinkleSeal.clip.video,'./assets/space/star_twinkle_hybrid_v4.mp4');
-assert.equal(twinkleSeal.clip.captions,twinkleSeal.clip.video.replace('.mp4','.zh-Hant.vtt'));
-const media=Object.values(twinkleSeal.clip).map(file=>readFileSync(new URL('../../'+file,import.meta.url)));
+const {clip}=lessonFor(twinkleSeal);
+assert.equal(clip.video,'./assets/space/star_twinkle_hybrid_v4.mp4');
+assert.equal(clip.captions,clip.video.replace('.mp4','.zh-Hant.vtt'));
+const media=Object.values(clip).map(file=>readFileSync(new URL('../../'+file,import.meta.url)));
 assert.equal(media[0].length,933632);
 assert.ok(media[0].length+media[1].length<=1024**2);
 assert.equal(media[1].toString().split(' --> ').length-1,9);
