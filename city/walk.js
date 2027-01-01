@@ -1486,6 +1486,7 @@ export async function startWalk(canvas, onChange, onLost, {stage,cards=new Map()
     const court=districtGroups.get('camp-visitor/low');
     if(court?.visible)for(const item of court.children)if(item.userData.lintel)frameInlay(item);
     if(blocks.showing('camp-yard'))blocks.present('camp-yard',duty.journal);
+    if(!movie&&blocks.showing('mall'))blocks.present('mall',sale);
     if(blocks.showing('grid'))blocks.present('grid',rain.log.sample);
     blocks.present('rail',islandLine);
     if(blocks.showing('rail/inside'))blocks.present('rail/inside',{ticket:islandLine.ticket,printing:equipment.active('isleTicket')});
@@ -2336,7 +2337,7 @@ export async function startWalk(canvas, onChange, onLost, {stage,cards=new Map()
         if(disposed||!paused)return false;
         if(!frame){
           if(!movie)return true;
-          blocks.present('mall',{index:movie.index,ctx:movie.ctx,phase:null});
+          blocks.present('mall',{index:movie.index,film:movie.film,ctx:movie.ctx,phase:null});
           movie=null;measure('close','cinema-frame');draw();return true;
         }
         if(!movie){

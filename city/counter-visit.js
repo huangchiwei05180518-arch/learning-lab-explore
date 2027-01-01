@@ -177,5 +177,7 @@ export function createCounterVisit(){
       }
     };
   }
-  return {fixture,prompt,begin,ready,itinerary,deskAt,leave,shelf,browse};
+  return {fixture,prompt,begin,ready,itinerary,deskAt,leave,shelf,browse,
+    get swapped(){return !!paper.code&&paper.film!==paper.index;}
+  };
 }

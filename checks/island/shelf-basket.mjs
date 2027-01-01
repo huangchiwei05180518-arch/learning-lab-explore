@@ -1,5 +1,6 @@
 // Actual walk graph + shelf/desk boundaries. Never writes to the catalogue.
 import assert from 'node:assert/strict';
+import {project} from '../../city/architecture/cinema.js';
 import {mall} from '../../city/architecture/sites.js';
 import {bookDesk,stock,till,sewingBench} from '../../city/architecture/fixtures.js';
 import {pathTo} from '../../city/architecture/visits.js';
@@ -56,11 +57,26 @@ const ticket=desk(tickets);
 ticket.job.film=0;
 ticket.issue(1,0,1);
 assert.equal(ticket.job.code,undefined);
+// The two rooms keep the very same stills (including while revisiting
+// after a reload). A sold seat must not change the bill on either screen.
+const maps=[{},{}];
+const room=()=>({userData:{},children:maps.map((map,i)=>({userData:{film:i+1},material:{map}}))});
+const show=(model,first)=>{
+  project(model,counter);
+  assert.equal(model.children[0].material.map,maps[first]);
+  assert.equal(model.children[1].material.map,maps[1-first]);
+};
+const screens=room();
+show(screens,0);
 ticket.issue(1,2,3);
+show(screens,1);
+show(screens,1);
+show(room(),1);
 assert.equal(ticket.job.code,'C4');
 ticket.next('show');
 assert.match(counter.prompt(tickets).note,/2 廳.*C4.*燈塔來信/);
 counter.leave();
+show(screens,0);
 bill.scan(0);
 const fresh=desk(place(stock[0].view));
 assert.equal(fresh.total(),0);

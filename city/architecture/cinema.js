@@ -385,9 +385,19 @@ function display(list,index){
   s.finish();
 }
 
-// The visit owns one temporary paint surface and no geometry references.
-// Each tick only changes the selected screen. Restore its poster on standing.
-export function project(model,{index,film=index,ctx,phase}){
+// The two stills have equal UVs. Exchange the existing textures on ticket
+// issue or return, including after a room reload. Never retain a mesh in the
+// ticket or allocate another poster. Playback updates just the chosen still.
+export function project(model,state){
+  const {swapped,index,film=index,ctx,phase}=state;
+  if(swapped!=null){
+    if(swapped===!!model.userData.swapped)return;
+    const [a,b]=[1,2].map(n=>model.children.find(m=>m.userData.film===n)?.material);
+    if(!a?.map||!b?.map)return;
+    [a.map,b.map]=[b.map,a.map];
+    model.userData.swapped=swapped;
+    return;
+  }
   const panel=model.children.find(m=>m.userData.film===index+1);
   const tex=panel?.material.map;
   if(!tex||!ctx)return;
@@ -396,7 +406,7 @@ export function project(model,{index,film=index,ctx,phase}){
     ctx.canvas.width=width;ctx.canvas.height=height;
   }
   ctx.save();ctx.translate((width-frameW)/2,(height-frameH)/2);
-  paintFrame(phase==null?index:film,ctx,frameW,frameH,phase??(index?.52:0));ctx.restore();
+  paintFrame(film,ctx,frameW,frameH,phase??(film?.52:0));ctx.restore();
   const rgba=ctx.getImageData(0,0,width,height).data;
   for(let i=0,j=height-1;j>=0;j--){
     for(let k=width*j,end=k+width;k<end;k++,i+=4)

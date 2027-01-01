@@ -15,7 +15,9 @@ function bookshop(s){
   group(...bookDesk.mount(),()=>{
     soft(oak,0,.482,-.066,1.388,.922,.486,.044);
     box(dark,0,.958,-.059,1.472,.091,.547);
-    sign('結帳',.004,.699,.184,.814,.281,0,'#563426');
+    // Keep the label on the scanner post above the portrait movement pad,
+    // even when a shopper turns directly from the book table.
+    sign('結帳',-.333,1.169,-.034,.443,.163,0,'#103d41');
     for(let i=0;i<3;i++){
       box([clay,pine,brass][i],.414,1.04+i*.067,-.032,.271,.069,.349,0,i*.063);
       box(cream,.414,1.048+i*.067,.139,.259,.041,.018,0,i*.063);
@@ -161,10 +163,12 @@ export function clothing(list){
       for(const d of [-1,1])tube(oak,[x,1.799,z],[x+d*.214,1.65,z],.021);
       blouse(s,x,1.362,z,[0xb05337,0x266466,0xe5ae54,0x5d6880,0xdbc8aa][a===1?i:4-i],-a*.498,1.169);
     }
-    box(ink,x-a*.122,1.927,z,.064,.254,1.511);
-    s.sign(priceTag(i+2),x-a*.16,1.927,z,1.456,.235,-a*half,'#ffda90','#223936');
+    // Mount the department and the price together. Viewed from either
+    // side of the aisle, parallax must never put one in front of the other.
+    box(ink,x-a*.122,2.017,z,.064,.498,1.511);
+    s.sign(priceTag(i+2),x-a*.16,1.9,z,1.456,.235,-a*half,'#ffda90','#223936');
     box(ink,8+a*3.034,1.471,34.664,.082,2.211,2.819);
-    s.sign(a===1?'上 衣':'襯 衫',8+a*2.984,2.174,34.663,1.592,.378,-a*half,'#9f462d');
+    s.sign(a===1?'上 衣':'襯 衫',x-a*.16,2.14,z,.974,.214,-a*half,'#9f462d');
     hangingLight(s,x,2.383,z+.92,.071);
     box(0xe8d2b5,8+a*3.162,2.249,34.809,.129,.43,4.713);
     box(0xe6cbad,8+a*2.312,2.324,32.507,2.337,.227,.127);

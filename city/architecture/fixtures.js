@@ -73,7 +73,7 @@ const [westRail,eastRail]=garmentRails.map(r=>r.bounds);
 const apparelAisle=[westRail[1],eastRail[0],westRail[2]-.32,westRail[3]];
 export const stock=[
   {name:'海岸手帳',price:135,section:'文藝書架',aisle:bookAisle,range:2.35,box:bookcase.bounds(bookcase.footprint),
-    point:bookcase.world(.702,.19),view:bookcase.pose([.702,1.518,0,-.232]),height:2.29},
+    point:bookcase.world(.702,.19),view:bookcase.pose([.702,1.518,0,-.068]),height:2.29},
   {name:'觀察筆記',price:165,section:'自然書桌',aisle:bookAisle,range:2.35,box:natureTable,
     point:[tableX,natureTable[3]],view:[tableX,natureTable[3]+1.31,0,-.327],height:1.521},
   ...garmentRails.map(({x,z,side,bounds})=>({
