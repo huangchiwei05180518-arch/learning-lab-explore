@@ -33,6 +33,16 @@ def check(v):
         for el in extra['controls']:
             assert el['overflow']<=2,(tag,el)
             assert el['y']>=0 and el['y']+el['h']<=v.data['height']+1,(tag,el)
+            assert el['x']>=0 and el['x']+el['w']<=v.w+1,(tag,el)
+        choices={el['id']:el for el in extra['controls']}
+        if 'round-alt' in choices:
+            # Both centres can still be clickable when the keyboard badge
+            # covers the beginning of the other team's name. Check edges.
+            a,b=choices['building-use'],choices['round-alt']
+            gap=max(b['x']-a['x']-a['w'],a['x']-b['x']-b['w'],
+                    b['y']-a['y']-a['h'],a['y']-b['y']-b['h'])
+            assert gap>=6 and min(a['w'],a['h'],b['w'],b['h'])>=44,(tag,gap,a,b)
+            step['teamGap']=gap
         if tag not in ('street','return','home'):
             assert step['inside'] and step['near']==['gym']
         return rec

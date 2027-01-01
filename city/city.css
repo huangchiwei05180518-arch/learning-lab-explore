@@ -1576,11 +1576,18 @@ body:has(.scene.scene-expanded){overflow:hidden}
   color:#4b250c;background:#ffc672;border:1px solid #ffecd0;min-height:46px;min-width:84px
 }
 #viewer .viewer-bottom:has(#round-alt:not([hidden])) #building-use::before{color:#714018}
-#viewer:not([data-thumb]) .sport-choices:has(#round-alt:not([hidden])){left:0;justify-content:end;pointer-events:none}
-#viewer:not([data-thumb]) #round-alt:not([hidden]){position:absolute;bottom:-50px;left:111px;min-height:46px;min-width:82px}
-@media(max-width:600px){
-  #viewer:not([data-thumb]) #round-alt:not([hidden]){left:96px}
+/* Let the keyboard badge and enlarged text contribute to the pair's
+   natural widths. Only the pad and exit stay anchored to the right. */
+#viewer:not([data-thumb]) .viewer-bottom:has(#round-alt:not([hidden])){
+  justify-content:flex-start;align-items:stretch;padding-bottom:54px
 }
+#viewer:not([data-thumb]) .sport-choices:has(#round-alt:not([hidden])){display:contents}
+#viewer:not([data-thumb]) #round-alt:not([hidden]){min-height:46px;min-width:82px}
+#viewer:not([data-thumb]) .viewer-bottom:has(#round-alt:not([hidden])) #building-use{
+  position:static;order:-1;max-width:none
+}
+#viewer:not([data-thumb]) .viewer-bottom:has(#round-alt:not([hidden])) .pad{position:absolute;right:0;bottom:0}
+#viewer:not([data-thumb]) #round-alt:not([hidden])+#round-quit{position:absolute;right:0;bottom:104px}
 #viewer .sport-choices button:hover{filter:brightness(.91)}
 #viewer .sport-choices button:disabled{opacity:.86}
 #viewer #play-hoop:not([hidden]){border-color:#ffe7dd;background:#ffc197;color:#471f11}
