@@ -1,11 +1,11 @@
 import {edition,lights,lightDirectory} from './learning-lights.js?v=1';
 import {northWalk,approaches} from './architecture/z01-ground.js';
-import {projectPin} from './path-hud.js';
+import {projectPin,topSlot,hudRects,overlaps as collision} from './path-hud.js';
 import {waymarks as landmarks,buildingById,emblem} from './landmarks.js';
 import {gateFaces} from './architecture/metro-plan.js';
 import {teachingSigns} from './architecture/teaching-wing.js';
 import {civicLintel,civicHallPlate} from './architecture/civic-plan.js';
-import {busLine,civic,frontage,street,mall,marketSite,gridHall,skyDeck,spaceCentre,waferLab} from './architecture/sites.js';
+import {busLine,civic,frontage,street,mall,stationSite,marketSite,gridHall,skyDeck,spaceCentre,waferLab} from './architecture/sites.js';
 import {canopies,dutyDesk,stops} from './architecture/shuttle-plan.js';
 
 import {lookoutSide} from './fire-lookout.js?v=island-streets-1';
@@ -25,21 +25,28 @@ const bearings=[
 
 // Pick the nearest heading, not the nearest building. In a line of shops
 // a few degrees may separate the doorway across the street and the next block.
-export function ahead({x,z,yaw,pitch,flying}){
+export function ahead({x,z,yaw,pitch,flying},visible){
   if(flying||Math.abs(pitch)>.42)return;
   const c=Math.cos(yaw),s=Math.sin(yaw);
-  let best=.093,match;
+  let best=.093,match,visibleError=Infinity;
   for(const [d,u,v,label=d.name] of bearings){
     const dx=u-x,dz=v-z,forward=-dx*s-dz*c;
     // An end-on shelter shows the bus disc but not the street-facing
     // letters. Keep its name in the compass until the boarding area.
     if(forward<(d.mount?9:5)||forward>50)continue;
     const error=Math.abs(dx*c-dz*s)/forward;
+    if(visible?.has(d)){
+      visibleError=Math.min(visibleError,error);
+      continue;
+    }
     if(error>=best)continue;
     const distance=Math.hypot(dx,dz);
     if(distance>50)continue;
     best=error;match=!d.mount||distance>=17?{d,distance,label}:null;
   }
+  // On a line of shops two rooflines can be just one degree apart.
+  // Keep the bearing of the further one when the first already has a pin.
+  if(visibleError<best&&best>.031)return;
   return match;
 }
 
@@ -102,7 +109,14 @@ const draw=(tag,attrs,parent)=>{
   parent.append(el);return el;
 };
 const put=(el,text)=>{if(el.textContent!==text)el.textContent=text;};
-const collision=([l,t,r,b],zones)=>zones.some(([a,c,d,e])=>l<d&&r>a&&b>c&&t<e);
+// De-emphasise distant labels while keeping full contrast at the door.
+export function badgeOpacity(distance,blocked=false){
+  return blocked ? .53 : Math.min(1,Math.max(.61,1-(distance-24)/100));
+}
+function shade(tag,distance,blocked=false){
+  const opacity=String(+badgeOpacity(distance,blocked).toFixed(2));
+  if(tag.style.opacity!==opacity)tag.style.opacity=opacity;
+}
 
 // The two west signs share the approach to the telescope. Project their
 // actual edges like a station gate, so the inset only moves when it
@@ -135,6 +149,26 @@ const deckFace=[-width/2,width/2].flatMap(dx=>{
 });
 
 const deckPanels=[deckFace,entranceFaces.get(deckPlate.id)];
+
+// The physical lettering stays on the building. Use its actual corners
+// while the visitor is in the forecourt, including a paused guided walk.
+function fascia(site,x,y,z,w,h){
+  return [-1,1].flatMap(sign=>{
+    const [u,v]=site.world(x+sign*w/2,z);
+    return [[u,y-h/2,v],[u,y+h/2,v]];
+  });
+}
+const station=buildingById.get('island-station');
+const [sx,sy,sz,,sw]=station.mount;
+const stationFace=fascia(stationSite,sx,sy,sz,sw,sw/(1.54+.69*station.name.length))
+  .concat(stationSite.serviceSigns.flatMap(panel=>fascia(stationSite,...panel)));
+const [shopY,shopZ,shopW]=mall.shopSign;
+const shopFace=fascia(mall,mall.entrances['clothing-shop'][0],shopY,shopZ+.052,shopW+.06,.381);
+function frontPanel(p){
+  if(p.flying||p.elevation)return;
+  if(stationSite.within(p.x,p.z,stationSite.lane)&&Math.cos(p.yaw-stationSite.heading)>.5)return stationFace;
+  if(mall.within(p.x,p.z,mall.shopLanding)&&Math.cos(p.yaw-mall.heading)>.58)return shopFace;
+}
 
 // A close sign can extend past the viewport. Reserve its projected
 // outline even while the nearest landmark is on the other side of a wall.
@@ -322,8 +356,9 @@ function vicinity(viewer,refresh){
     const doorway=narrow&&!short&&!expanded&&(focus.id==='physics'||focus.id==='museum')&&
       !p.flying&&facingDoor(p)===focus.id;
     const shop=focus.id==='clothing-shop'&&!p.flying&&!p.elevation&&mall.within(p.x,p.z,mall.shopLanding);
+    const stationArch=narrow&&!short&&!expanded&&gate&&focus.id==='island-station'&&gate[3]+3>h-208;
     const compact=west&&gate[1]>=154&&gate[1]<192||
-      narrow&&!short&&!expanded&&(!!side||across||doorway||shop);
+      narrow&&!short&&!expanded&&(!!side||across||doorway||shop||stationArch);
     // Opening the inset on the lookout walk must not cover both lines
     // of sight. Keep the same map, labels and bearing above the diagram.
     const shelf=expanded&&narrow&&!short&&lookoutAt(p)==='fire-station';
@@ -340,8 +375,8 @@ function vicinity(viewer,refresh){
     // map below the title if it fits above the directional pad.
     const openWorkshop=expanded&&workshop&&gate;
     const room=h-(openWorkshop?map.offsetHeight||bh:bh)-116;
-    const move=gate&&(!compact||side==='police-station')&&(!expanded||openWorkshop)&&
-      collision(gate,[[w-bw-20,100,w,100+bh+(compact?7:west?0:23)]]);
+    const move=gate&&(!compact||shop||stationArch||side==='police-station')&&(!expanded||openWorkshop)&&
+      (stationArch||collision(gate,[[w-bw-20,100,w,100+bh+(compact?7:west?0:23)]]));
     const top=move?Math.round(Math.max(100,Math.min(gate[3]+3,room))):platform?h*.5-25:100;
     const offset=move?top+'px':'';
     if(map.style.top!==offset)map.style.top=offset;
@@ -440,38 +475,30 @@ export function createSkyTags(viewer,refresh){
   // Use the free part of the top HUD row for a single compass reading.
   // Never put the hidden building's name on someone else's roof. Reuse
   // the existing badge, and leave the inset and the current stop alone.
-  const location=viewer.querySelector('.location'),fps=viewer.querySelector('#island-fps');
-  const equipment=viewer.querySelector('#building-use');
-  let slot,slotKey,previous;
-  function direction(place,w,h,big,keep,limit){
-    const next=ahead(place);
-    if(!next||keep.has(next.d))return;
+  // When the next building is hidden, the top-row bearing is the only
+  // cue. Show the direction and range quietly, never a name on a wall.
+  let previous;
+  function direction(place,eye,w,big,keep,limit,boxes){
+    const next=ahead(place,keep);
+    if(!next)return;
     const {d,distance,label}=next;
-    const key=[w,h,big,location.textContent,fps.hidden,equipment.hidden,equipment.dataset.equipment].join('/');
-    if(slotKey!==key){
-      slotKey=key;
-      const box=viewer.getBoundingClientRect();
-      let left=6,right=w-6;
-      for(const el of viewer.querySelectorAll('.location,#island-fps,#scene-fullscreen,#nearby-map,.city-hud button')){
-        const r=el.getBoundingClientRect();
-        if(!r.width||r.top-box.top>=44||r.bottom<=box.top)continue;
-        if(el.matches('#scene-fullscreen,#nearby-map'))right=Math.min(right,r.left-box.left-6);
-        else left=Math.max(left,r.right-box.left+5);
-      }
-      slot={left,space:right-left};
-    }
-    const {left,space}=slot;
+    const y=w<680?8:15;
+    const {left,space}=topSlot(w,y,boxes);
     if(space<32)return;
+    const blocked=!!d.mount&&screened(eye,d,sites);
     const n=label.length*(big?16:w<680?13:14),tag=tags.get(d);
-    const mode=space>=n+100?'wide':space>=n+44&&!big?'stack':space>=80?'range':'icon';
+    const mode=!blocked&&space>=n+106?'wide':!blocked&&space>=n+46&&!big?'stack':space>=90?'range':'icon';
     const metres=String(Math.round(distance));
     if(keep.size>=limit)keep.delete([...keep].at(-1));
     keep.add(d);
     put(tag.lastElementChild,label);
     if(tag.dataset.bearing!==metres)tag.dataset.bearing=metres;
     if(tag.dataset.layout!==mode)tag.dataset.layout=mode;
+    tag.removeAttribute('data-name');
+    tag.toggleAttribute('data-obstructed',blocked);
+    shade(tag,distance,blocked);
     tag.style.left=Math.round(left+space/2)+'px';
-    tag.style.top=(w<680?8:15)+'px';
+    tag.style.top=y+'px';
     return tag;
   }
   // A turn cue is pinned to the screen edge. Slide only that cue, never
@@ -526,7 +553,7 @@ export function createSkyTags(viewer,refresh){
     const entrance=arrivalFocus(place);
     if(readingBoard&&!entrance)hideLabels=true;
     if(host.hidden!==hideLabels)host.hidden=hideLabels;
-    const sign=lookoutAt(place)==='police-station'?policeFace:entrance&&entranceFaces.get(entrance.id);
+    const sign=frontPanel(place)||(lookoutAt(place)==='police-station'?policeFace:entrance&&entranceFaces.get(entrance.id));
     const workshop=!sign&&!place.flying&&workshopFace(eye);
     const shelter=!place.flying&&!sign&&!workshop&&shelterFace(eye);
     const gate=gateRect(sign||workshop?.corners||shelter?.corners,project,w,h);
@@ -561,7 +588,11 @@ export function createSkyTags(viewer,refresh){
     // A nearby instrument needs an unobstructed reading surface. At
     // the outdoor entrance itself the compass can still use the HUD.
     if(hideLabels)return;
-    for(const {d,tag,px,py,roof,named} of readingBoard?[]:clear){
+    // The current station or touch controls can move the inset away from
+    // its nominal corner. Measure after applying the current map layout.
+    const buttons=hudRects(viewer,'#nearby-map');
+    used.push(...buttons);
+    for(const {d,tag,px,py,roof,named,distance} of readingBoard?[]:clear){
       if(keep.size>=limit)break;
       // The faceplate is readable here. Leave the inset and guide intact.
       if(d===entrance&&['school','library','shopping-centre','police-station'].includes(d.id)&&
@@ -575,12 +606,12 @@ export function createSkyTags(viewer,refresh){
       let chosen;
       for(const name of named?[true,false]:[false]){
         const half=r+(name?d.name.length*fs*.5+8:0)+4;
-        const x=Math.min(w-half-3,Math.max(half+3,px));
+        const x=Math.min(w-half-6,Math.max(half+6,px));
         const y=Math.max(py,used[0][3]+2*r+19);
         if(Math.abs(x-px)>room||y-py>32)continue;
         for(const a of [x,x-room,x+room]){
           const zone=[a-half,y-2*r-18,a+half,y+1];
-          if(zone[0]<2||zone[2]>w-2||Math.abs(a-px)>room||collision(zone,used))continue;
+          if(zone[0]<6||zone[2]>w-6||Math.abs(a-px)>room||collision(zone,used))continue;
           used.push(zone);chosen={a,y,name};break;
         }
         if(chosen)break;
@@ -589,12 +620,14 @@ export function createSkyTags(viewer,refresh){
       keep.add(d);
       tag.style.left=chosen.a+'px';tag.style.top=chosen.y+'px';
       tag.toggleAttribute('data-name',chosen.name);
+      shade(tag,distance);
     }
-    const compass=!aim&&!lead&&!inset.expanded&&direction(place,w,h,big,keep,limit);
+    const compass=!aim&&!lead&&!inset.expanded&&direction(place,eye,w,big,keep,limit,buttons);
     if(previous&&previous!==compass){
       put(previous.lastElementChild,buildingById.get(previous.dataset.id).name);
       delete previous.dataset.bearing;
       delete previous.dataset.layout;
+      delete previous.dataset.obstructed;
     }
     previous=compass;
     for(const [d,tag] of tags)if(tag.hidden===keep.has(d))tag.hidden=!tag.hidden;

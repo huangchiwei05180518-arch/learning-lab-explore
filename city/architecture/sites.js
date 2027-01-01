@@ -192,6 +192,8 @@ export const mall=defineSite({
   vaults:[[-7.52,-5.824,1.248],[1.919,4.484,1.596]],
   well,crossing,roofs:[eastCap,cap(crossing,2.23,crossing.tip+.27),cap(well,1.115,well.tip+.189),cap(well,well.rim+.44,well.crown+.288),
     [-17.076,-7.019,35.871,39.737,10.217]],passage:[-16.4,11.3,29.7,32.45],
+  // [y,z,inner width] of the ramp sign on the street side of the mezzanine.
+  shopSign:[2.407,southDeck[3]+.326,2.234],
   shopLanding:[fashionEntry[0]-1.513,fashionEntry[0]+1.721,37.381,fashionEntry[1]+.45],
   entrances:{'shopping-centre':[-12,42.034,0,.381],cinema:[-1.369,30.166,2.697,.088],
     'clothing-shop':fashionEntry},
@@ -403,6 +405,8 @@ export const stationSite=defineSite({
   roofs:[[-10.56,10.56,-3.98,7.58,9.36],[-37.5,platformEnd+rimPad,-9.98,platformFront+rimPad,4.37],
     [...sportsEaves,3.93],[...spur,3.46],...arc.map(rect=>[...rect,3.46])],
   zones:[[-37.5,bend,-9.94,-6.53],[-37.5,9.85,-9.94,-3],[-9.88,9.85,-3,4.7],stationSquare,[9.43,11.36,-3.68,5.6],sportsPlatform,spur,...arc,northWalk],
+  // Both side panels belong to the same reading area as the central clock.
+  serviceSigns:[-1,1].map(dir=>[dir*3.62,2.316,3.712,1.454,.672]),
   lane:[-6.86,4.98,4,21.6],hall:[-9.28,9.28,-2.6,3.62],platform:[-36.47,8.58,-6.31,-2.46],
   entrances:{'island-station':[.155,16.61,.011,.134],'island-sports':[railX+3.015,stopZ-7.6,Math.PI,.041]},
   stops:[[0,'大廳月台','isle-hall'],[-31,'西側月台','isle-west'],[gymDistance,'體育館站','island-sports']],track:trackZ,edge:-6.64,

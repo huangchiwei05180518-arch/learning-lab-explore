@@ -94,7 +94,7 @@ function facade(s){
       });
     }else{
       s.part({streetSign:true},()=>{
-        rampSign(s,'服 飾 店',x,2.407,southDeck[3]+.326,2.234,0,'#8f402c');
+        rampSign(s,'服 飾 店',x,...mall.shopSign,0,'#8f402c');
       });
     }
   }

@@ -1,3 +1,4 @@
+import {hudRects,observationSlot} from './path-hud.js';
 import {walkKey} from './walk-keys.js';
 import {atRainWing,rainAddress} from './architecture/rain-plan.js';
 import {rainGate} from './power-hall.js?v=city-power-hall-1';
@@ -1074,15 +1075,31 @@ export function createCityExpansion({go,showDialog,getEngine,observationEntry,in
         }
       }
     }
+    // The top controls, inset, active route and neighbouring labels have
+    // real CSS sizes. Reserve them before the final projection, at any DPR.
+    const zones=layout.size?hudRects(viewer,'#nearby-map,.sky-tag,.trail-pin'):[];
+    const w=viewer.clientWidth,h=viewer.clientHeight;
     for(const [id,marker] of markerById){
-      const position=layout.get(id);
-      marker.hidden=!position;
-      if(!position)continue;
-      const target=placements.find(p=>p.id===id)?.target;
-      const top=position.y;
-      marker.style.left=position.x+'px';marker.style.top=top+'px';
-      if(target){
-        const dx=target.x*viewer.clientWidth-position.x,dy=target.y*viewer.clientHeight-top-1;
+      marker.hidden=!layout.has(id);
+      marker.removeAttribute('data-placed');
+    }
+    for(const [id,position] of layout){
+      const marker=markerById.get(id);
+      const item=placements.find(p=>p.id===id);
+      const half=marker.offsetWidth/2,height=marker.offsetHeight;
+      const slot=observationSlot(position,half,height,w,h,zones);
+      if(!slot){marker.hidden=true;continue;}
+      const [x,y]=slot;
+      zones.push([x-half-4,y-.94*height-4,x+half+4,y+.06*height+4]);
+      marker.style.left=x+'px';marker.style.top=y+'px';
+      if(x!==position.x||y!==position.y){
+        const tx=item.target?item.target.x*w:item.x*w/100,ty=item.target?item.target.y*h:item.y*h/100+8;
+        const dy=ty-y+(ty<y-height*.5?height*.94:-height*.06);
+        marker.dataset.placed=ty<y-height*.5?'below':'above';
+        marker.style.setProperty('--line-size',Math.hypot(tx-x,dy)+'px');
+        marker.style.setProperty('--line-turn',Math.atan2(x-tx,dy)+'rad');
+      }else if(item.target){
+        const dx=item.target.x*w-x,dy=item.target.y*h-y-1;
         marker.classList.add('lake-pin');
         marker.style.setProperty('--leader-length',Math.hypot(dx,dy)+'px');
         marker.style.setProperty('--leader-angle',Math.atan2(-dx,dy)+'rad');

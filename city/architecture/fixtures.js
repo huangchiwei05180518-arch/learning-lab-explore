@@ -107,5 +107,5 @@ export const cafe=fixture('coffee',[3.463,.111,35.037,-half],[-1.774,1.848,-1.25
 export const sewingBench=fixture('sewing',[6.36,.1,36.46,Math.PI],[-1.221,1.296,-.31,.266],{
   // Look diagonally across the display from the centre of the clear aisle.
   actions:{stitch:[-1.776,1.396,.18,1.986]},
-  views:[[-1.64,1.92,-.707,-.213]]
+  views:[[-1.64,1.1,-.786,-.213]]
 });

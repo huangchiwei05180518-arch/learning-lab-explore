@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {project} from '../../city/architecture/cinema.js';
 import {mall} from '../../city/architecture/sites.js';
 import {bookDesk,stock,till,sewingBench} from '../../city/architecture/fixtures.js';
-import {pathTo} from '../../city/architecture/visits.js';
+import {pathTo,walks} from '../../city/architecture/visits.js';
 import {createCounterVisit} from '../../city/counter-visit.js';
 import {streetStep} from '../../city/walk.js';
 
@@ -25,7 +25,15 @@ function reaches(p,next){
   assert.ok(next&&pathTo(p,next,next.stops[0],streetStep).length,'unreachable '+next?.stops[0]);
 }
 reaches(door,counter.browse(door));
-reaches(street,counter.browse(street));
+// One F action at the shop door. The regular walk, not a second
+// counter shortcut, leads to the first in-store rack.
+const entry=walks.find(t=>t.id==='clothing-shop');
+reaches(street,entry);
+assert.equal(counter.browse(street),null);
+const [,x,z,yaw,pitch]=entry.stops[0];
+const shirt=counter.shelf({...street,x,z,yaw,pitch});
+assert.equal(shirt,stock[2]);
+assert.equal(shirt.price,185);
 assert.equal(counter.shelf(door),undefined);
 assert.equal(counter.shelf(counterAt),undefined);
 assert.equal(counter.shelf(place(sewingBench.views[0])),undefined);

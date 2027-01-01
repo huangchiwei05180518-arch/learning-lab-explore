@@ -23,6 +23,73 @@ const skin=`
 `;
 
 function set(el,text){if(el.textContent!==text)el.textContent=text;}
+// Use CSS pixels from the live control layout, including enlarged text and
+// landscape touch controls. Only the current scene contributes obstacles.
+const controls='.location,#island-fps,#scene-fullscreen,#plaza,.city-hud button,'+
+  '.viewer-bottom button,#island-stick,#walking-cue,#walk-next,#street-load,.lesson-trail';
+export function hudRects(viewer,extra=''){
+  const {left,top}=viewer.getBoundingClientRect();
+  const boxes=[];
+  for(const el of viewer.querySelectorAll(controls+(extra?','+extra:''))){
+    if(el.hidden)continue;
+    const r=el.getBoundingClientRect();
+    if(r.width&&r.height)boxes.push([r.left-left-4,r.top-top-4,r.right-left+4,r.bottom-top+4]);
+  }
+  return boxes;
+}
+
+export const overlaps=([l,t,r,b],zones)=>zones.some(([a,c,d,e])=>l<d&&r>a&&b>c&&t<e);
+export function fits(box,w,h,zones){
+  return box[0]>=6&&box[2]<=w-6&&box[1]>=6&&box[3]<=h-6&&!overlaps(box,zones);
+}
+
+// Work out how much of the top row is actually available to the compass.
+// A long location or the frame counter can take all of it.
+export function topSlot(w,y,boxes){
+  const row=boxes.filter(b=>b[1]<y+34&&b[3]>y).sort((a,b)=>a[0]-b[0]);
+  let left=6,space=0,start=left;
+  for(const [l,,r] of row.concat([[w-6,0,w]])){
+    const end=Math.min(w-6,Math.floor(l));
+    if(end-left>space){start=left;space=end-left;}
+    left=Math.max(left,Math.ceil(r));
+  }
+  return {left:start,space};
+}
+
+// A turn arrow can slide along the frame. A label for an object stays
+// over that object, or yields to a control. The action card remains.
+export function cueSlot({w,h,x,y,width,height,edge},zones){
+  const half=width/2;
+  const u=Math.min(w-half-7,Math.max(half+7,x));
+  const v=Math.min(h-(edge?7:15),Math.max(height+7,y));
+  const clear=b=>fits([u-half,b-height,u+half,b+(edge?0:8)],w,h,zones);
+  if(clear(v))return [u,v];
+  if(edge){
+    const ys=zones.flatMap(b=>[b[1]-1,b[3]+height+1]).sort((a,b)=>Math.abs(a-y)-Math.abs(b-y));
+    for(const t of ys)if(clear(t))return [u,t];
+  }
+}
+
+// Treat the habitat's preferred label positions as anchors. Preserve them
+// whenever possible. In a tight view, keep the leader on the same specimen
+// and look for the nearest clear patch beside a control or another label.
+export function observationSlot({x,y},half,height,w,h,zones){
+  const box=(u,v)=>[u-half,v-.94*height,u+half,v+.06*height];
+  const clear=(u,v)=>fits(box(u,v),w,h,zones);
+  if(clear(x,y))return [x,y];
+  const xs=[x,half+7,w-half-7],ys=[y,.94*height+7,h-.06*height-7];
+  for(const [a,b,c,d] of zones){
+    if(a>x+half+106||c<x-half-106||b>y+106||d<y-height-106)continue;
+    xs.push(a-half-1,c+half+1);ys.push(b-.06*height-1,d+.94*height+1);
+  }
+  let best,cost=106**2;
+  for(const u of xs)for(const v of ys){
+    const m=(u-x)**2+(v-y)**2;
+    if(m<cost&&clear(u,v)){best=[u,v];cost=m;}
+  }
+  return best;
+}
+
 // Labels and waypoints share the active camera. The renderer reuses its
 // projection vector, so keep only the screen coordinates, never the vector.
 export function projectPin(project,target){
@@ -94,6 +161,16 @@ export function trail(parent,panel){
     pin.hidden=arrived&&!front;
     pin.toggleAttribute('data-edge',!front);
     set(pin,front?label:(side==='右'?label+' ›':'‹ '+label));
+    if(pin.hidden)return;
+    if(parent.id==='viewer'){
+      const w=parent.clientWidth,h=parent.clientHeight;
+      const width=pin.offsetWidth,height=pin.offsetHeight;
+      const zone=cueSlot({w,h,x:front?v.left*w:side==='右'?w:0,
+        y:front?v.top*h:h*.43,width,height,edge:!front},hudRects(parent));
+      if(!zone){pin.hidden=true;return;}
+      pin.style.left=zone[0]+'px';pin.style.top=zone[1]+'px';
+      return;
+    }
     pin.style.left='clamp(54px,'+(front?v.left*100:side==='右'?100:0)+'%,100% - 54px)';
     pin.style.top='clamp(var(--trail-top,92px),'+(front?v.top*100:43)+'%,var(--trail-base,63%))';
   }

@@ -139,6 +139,20 @@ export function exteriorLeg(room,to){
   return legs.get(key);
 }
 
+// Check a line to the floor space used to view the object. A collision
+// or another storey hides the floating target, not the route or its length.
+export function sightToStop({x,z,elevation=0},[u,v],advance){
+  if(elevation)return false;
+  const n=Math.ceil(Math.hypot(u-x,v-z)/.16);
+  let a=x,b=z;
+  for(let i=1;i<=n;i++){
+    const c=x+(u-x)*i/n,d=z+(v-z)*i/n;
+    if(advance(a,b,elevation,c,d)!==elevation)return false;
+    a=c;b=d;
+  }
+  return true;
+}
+
 export function mountTrail(viewer,engine,lesson,state,lab){
   const panel=document.createElement('div'),skin=document.createElement('style');
   const heading=document.createElement('strong'),tip=document.createElement('span');
@@ -200,6 +214,14 @@ export function mountTrail(viewer,engine,lesson,state,lab){
     if(steps.length)cache={end,origin:[x,z],steps};
     return steps;
   }
+  // A stationary turn or a redraw cannot uncover another room.
+  let ray;
+  function shield(p,room,point,advance){
+    if(!ray||ray.room!==room||ray.x!==p.x||ray.z!==p.z||ray.h!==p.elevation||ray.u!==point[0]||ray.v!==point[1]){
+      ray={room,x:p.x,z:p.z,h:p.elevation,u:point[0],v:point[1],blocked:!sightToStop(p,point,advance)};
+    }
+    if(ray.blocked)hud.conceal();
+  }
   function frame(p,project,advance){
     const s=state(),{x,z}=p;
     const pending=firstPending();
@@ -229,6 +251,7 @@ export function mountTrail(viewer,engine,lesson,state,lab){
       hud.show(start,path,id==='power-hall'?plaza.concat(hall):plaza,
         [halls[here].x,1.72,.08],project,'出館',speed,false,'出館後');
       if(compact)hud.conceal();
+      else shield(p,here,[halls[here].x,-.1],advance);
       return;
     }
     // A visitor may complete the power gallery first. Follow the same
@@ -264,6 +287,7 @@ export function mountTrail(viewer,engine,lesson,state,lab){
       if(z<v-1.25&&Math.abs(x-u)<2.36)path.unshift([path[0][0],z]);
       hud.show(p,path,[rect([u-5,u+5,-10,0])],[u,1.84,v],project,physics?'雙縫實驗':'迴帶',speed,canUse);
       if(physics&&canUse)hud.conceal();
+      else shield(p,here,end,advance);
       return;
     }
     if(onGrid){
@@ -275,6 +299,7 @@ export function mountTrail(viewer,engine,lesson,state,lab){
       const name=target===light?'燈形標記':powerBenches[stages.indexOf(target)].label;
       card(id,ready?'看電力展示，從發電追到燈具':s.travelling?'前往'+name+'，看電能怎麼傳遞':'到燈形標記點燈');
       hud.show(p,path,hall,[target[0],.8,target[1]],project,name,speed,ready);
+      shield(p,here,target,advance);
       return;
     }
     if((z<0&&!s.door)||z>44||Math.abs(x)>20)return hide();

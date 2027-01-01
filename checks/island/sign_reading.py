@@ -16,11 +16,12 @@ WATCH = """async()=>{
   };
   const arch=([dx,y,dz,w,h])=>[civic,civic.hall[0]+dx,y,civic.origin[1]+dz,w,h];
   const panel=fire.lookout;
+  const [height,front,span]=mall.shopSign;
   const plates={
     lookout:[fire,panel.x,panel.y,panel.z+.068,panel.width,panel.height],
     police:arch(civicNameplate),hall:arch(civicHallPlate),number:arch(civicNumber),
     // Full lightbox from mall-world with the folded edges of rampSign.
-    shirt:[mall,mall.entrances['clothing-shop'][0],2.792,38.638+.052,2.234+.06,.381]
+    shirt:[mall,mall.entrances['clothing-shop'][0],height,front+.052,span+.06,.381]
   };
   window.readDiagram=(name='lookout')=>{
     const screen=document.querySelector('#world').getBoundingClientRect();

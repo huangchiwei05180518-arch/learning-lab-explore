@@ -26,7 +26,7 @@ import {hospitalAreaAt,hospitalInteriorAt,clinicDesk,bed,healthFocus} from './ho
 import {createCampShift} from './camp-shift.js';
 import {inGarden,atRainWing} from './architecture/rain-plan.js';
 import {createCareVisit} from './care-visit.js';
-import {till} from './architecture/fixtures.js';
+import {till,sewingBench} from './architecture/fixtures.js';
 import {createCounterVisit} from './counter-visit.js';
 import {createRainVisit} from './rain-visit.js';
 import {campAirspace,campAir,atPost,campIndoorAt,campRoof,campRooms,campEntry,campOrigin} from './camp-exhibition.js?v=city-camp-indoors-1';
@@ -69,6 +69,7 @@ import {buildWavePulse} from './wave-pulse.js';
 import {buildSlitParts,slitView} from './slit-apparatus.js';
 import {createBlocks,streamedPlaces} from './architecture/blocks.js';
 import {addWaymarks,signLayer} from './architecture/waymarks.js';
+import {hudRects,fits} from './path-hud.js';
 import {createSkyTags,arrivalFocus} from './sky-tags.js';
 import {buildingById} from './landmarks.js';
 import {mapPath} from './map-path.js';
@@ -236,15 +237,33 @@ function frameExhibit(camera,place,height){
       return .213*weight;
     }
   }
-  // A short, embedded view puts the shop awning behind the inset.
-  // Ease up only at the street arrival, before walking in to the racks.
-  if(height<502&&!place.room&&!place.flying&&!place.elevation&&
-      mall.within(place.x,place.z,mall.shopLanding,1.15)){
+  // Both basket signs must clear the top and bottom controls in the
+  // short portrait viewer. Keep drag, the floor and the saved pose intact.
+  const level=!place.room&&!place.flying&&!place.elevation;
+  const smooth=T.MathUtils.smoothstep;
+  if(level&&height<530&&camera.aspect<1.1&&marketSite.within(place.x,place.z)){
+    const [l,r,n,s]=marketSite.baskets,{x,z,yaw,pitch}=marketSite.locate(place);
+    const distance=Math.hypot(x-r,z-(n+s)/2);
+    return -.078*(1-smooth(height,448,530))*(1-smooth(distance,1.26,1.94))*
+      smooth(Math.sin(yaw),.74,.96)*(1-smooth(Math.abs(pitch+.285),.06,.51));
+  }
+  if(level&&mall.within(place.x,place.z,mall.shopLanding,1.15)){
     const {x,z,yaw,pitch}=mall.locate(place);
     const [u,v]=mall.entrances['clothing-shop'];
-    const ease=T.MathUtils.smoothstep;
-    return .186*(1-ease(height,432,502))*(1-ease(Math.hypot(x-u,z-v),.78,1.54))*
-      ease(Math.cos(yaw),.7,.974)*(1-ease(Math.abs(pitch+.04),.13,.61));
+    // Ease the lintel through the gap below the toolbar. A deliberate
+    // look down at the painted arrows is still possible.
+    const aim=.183+.225*smooth(-pitch,.04,.51);
+    return aim*(1-smooth(height,450,555))*(1-smooth(Math.hypot(x-u,z-v),.78,1.54))*
+      smooth(Math.cos(yaw),.7,.974)*(1-smooth(Math.abs(pitch),.52,.94));
+  }
+  if(level&&mall.within(place.x,place.z,mall.enclosure)){
+    // Focus on the sewing foot, not the adjacent rail's edge-on price.
+    // Only blend at this end of the shared aisle, facing the machine.
+    const {x,z,yaw,pitch}=mall.locate(place),[u,v,a,t]=sewingBench.views[0];
+    const focus=(1-smooth(Math.hypot(x-u,z-v),.06,1.13))*smooth(Math.cos(yaw-a),.85,.999)*
+      (1-smooth(Math.abs(pitch-t),.05,.39));
+    const fov=2*Math.atan(.717/camera.aspect)*180/Math.PI;
+    camera.fov+=focus*Math.min(0,Math.max(34,fov)-camera.fov);
   }
   // In portrait fit the feed, both rollers and the two outputs at the
   // marked viewing point, without altering the stored orientation.
@@ -1610,7 +1629,11 @@ export async function startWalk(canvas, onChange, onLost, {stage,cards=new Map()
         biaPin.style.top=((1-projected.y)*50)+'%';
         biaPin.dataset.near=close?'yes':'no';
         biaPin.title=close?'試測身體組成':'看向分析儀，走近後可試測';
-        biaPin.textContent=close?'身體組成分析儀 · 試測':'身體組成分析儀';
+        const name=close?'身體組成分析儀 · 試測':'身體組成分析儀';
+        if(biaPin.textContent!==name)biaPin.textContent=name;
+        const r=biaPin.getBoundingClientRect(),box=viewer.getBoundingClientRect();
+        const bounds=[r.left-box.left,r.top-box.top,r.right-box.left,r.bottom-box.top];
+        biaPin.hidden=!fits(bounds,viewWidth,viewHeight,hudRects(viewer,'.trail-pin'));
       }
     }
     const fallback=!!place.room&&blocks.status(place)==='failed';
