@@ -21,13 +21,15 @@ def inspect(v):
     # Reuse the original approach. The return trip checks the previously
     # impassable strip aligned with the camp's map landing at z=58.5.
     along(v,'z',59.21,pi,tol=.27)
+    look(p,east)
+    capture(v,'across')
     along(v,'x',8.54,east)
     at(p)
     capture(v,'side')
     v.weight('street')
     along(v,'x',10.43,east)
     door=capture(v,'door')
-    assert '綠坡展廊' in door['where'] and door['next']=='看草坡剖面'
+    assert '綠坡展廊' in door['where'] and door['next']=='進綠坡展廊'
     assert p.locator('#building-visit').is_visible()
     assert not p.locator('.lesson-trail:visible').count()
     along(v,'x',11.88,east,tol=.285)
@@ -62,7 +64,7 @@ def inspect(v):
     v.weight('camp-return')
     along(v,'x',9.05,east)
     at(p)
-    assert capture(v,'rejoin')['next']=='看草坡剖面'
+    assert capture(v,'rejoin')['next']=='進綠坡展廊'
     for i,z in enumerate([56.16,59.01,61.96]):
         forward(v,'guided-'+str(i+1))
         q=pose(p)

@@ -40,13 +40,13 @@ def check(v):
     assert read()['busy']=='true' and not read()['guide']
     v.shot('moving')
     pending[0].continue_()
-    p.locator(GUIDE).filter(has_text='看草坡剖面').wait_for(timeout=66000)
+    p.locator(GUIDE).filter(has_text='進綠坡展廊').wait_for(timeout=66000)
     at(p)
     v.data['ready']=read()
     capture(v,'ready')
     v.weight('grid')
     assert not held['covered']
-    assert v.data['ready']['guide']=='看草坡剖面'
+    assert v.data['ready']['guide']=='進綠坡展廊'
     assert p.locator('#nearby-map').is_visible()
     press(p,'#plaza');at(p)
     v.weight('back');v.peak()

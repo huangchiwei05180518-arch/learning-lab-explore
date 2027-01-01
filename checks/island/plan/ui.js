@@ -71,15 +71,28 @@ function fit(bounds,padding=0){
     }
   }
   viewport.z+=(bottom-top)*.5/viewport.s;
-  // On a short map the area selector can cover the next stop.
-  // Use only the remaining padding. Keep the scale and every visible pin.
-  if(right&&mobile()&&state.layer==='ground'&&state.area!=='all'&&!state.active&&!state.route){
-    const dy=Math.max(0,Math.min(top,(h-top-bottom-(b-n)*viewport.s)/2));
+  // Allow for either row of tools, even if the map is tall enough not
+  // to need a side rail. Keep the scale and every visible pin.
+  if(mobile()&&state.layer==='ground'&&state.area!=='all'&&!state.active&&!state.route){
+    // Padding is extra map space. Only the selected area's actual
+    // outline has to fit between the reserved top and bottom rows.
+    const slack=Math.max(0,(h-top-bottom-(b-n-2*padding)*viewport.s)/2);
     const pins=data.entries.map(p=>pixel(p.point)),tools=controls();
     const inView=(x,y)=>x>=0&&x<=w&&y>=0&&y<=h;
     const clear=([dx,dz])=>pins.every(([x,y])=>inView(x+dx,y+dz)
       ?!tools.some(rect=>contains(rect,x+dx,y+dz)):!inView(x,y));
-    const offset=[[0,0],[0,dy],[0,-dy],[right/2,dy],[right/2,-dy]].find(clear);
+    // Only offsets that take a pin past a control edge can clear it.
+    // Try the least motion first, without consuming the legend margin.
+    const offsets=[[0,0]];
+    if(!clear(offsets[0])){
+      for(const dx of right?[0,right/2]:[0]){
+        for(const [x,y] of pins)for(const [left,t,r,b] of tools){
+          if(x+dx<left||x+dx>r)continue;
+          for(const dz of [t-2-y,b+2-y])if(Math.abs(dz)<=slack)offsets.push([dx,dz]);
+        }
+      }
+    }
+    const offset=offsets.sort(([x,y],[u,v])=>x*x+y*y-u*u-v*v).find(clear);
     if(offset){viewport.x-=offset[0]/viewport.s;viewport.z-=offset[1]/viewport.s;}
   }
   confine();redraw();
@@ -131,14 +144,16 @@ function drawer(open,focus=true){
   document.querySelector('.mast').inert=open;
   if(mobile()&&focus)(open?state.active?$('fold'):$('q'):$('reveal')).focus({preventScroll:true});
 }
+const publicDoors=id=>data.doors.filter(d=>d.id===id&&d.access);
 function search(){
   const norm=x=>x.toLowerCase().replace(/\s+/g,'');
   const q=norm($('q').value),category=$('family').value;
   const list=data.entries.filter(p=>(!category||category===p.group)&&
-    [p.name,p.id,...p.aliases].some(s=>norm(s).includes(q)));
+    [p.name,p.id,...p.aliases,...publicDoors(p.id).flatMap(d=>[d.label,d.access.id,...d.access.aliases])]
+      .some(s=>norm(s).includes(q)));
   $('count').textContent=list.length+' 個地點';
   $('results').innerHTML=list.map(p=>'<button class="pick" data-id="'+escapeHTML(p.id)+'">'+
-    summaryFor(p)+svg('dr')+'</button>').join('')||
+    summaryFor({...p,name:[p.name,...publicDoors(p.id).map(d=>d.label)].join(' · ')})+svg('dr')+'</button>').join('')||
     '<p class="empty">這個分類沒有符合的地點。</p>'+control('清除搜尋與分類','data-reset-search');
   $('results').scrollTop=0;
 }
@@ -244,6 +259,10 @@ function showDetails(){
   let html='<button class="back" data-back>‹ 回地點索引</button>'+
     '<div class="name">'+summaryFor(p)+'</div>'+
     '<a class="pill" href="'+toGame(escapeHTML(p.href))+'">到島上看'+escapeHTML(p.name)+svg('ext')+'</a>';
+  for(const {label,access} of publicDoors(p.id)){
+    html+='<a class="pill" href="'+toGame(escapeHTML(access.href))+'">到'+escapeHTML(label)+svg('ext')+'</a>'+
+      '<p>門外步行起點 '+point(access.landing)+'</p>';
+  }
   if(state.layer!=='ground')html+=control('回到地面落點','data-location="ground/'+p.id+'"');
   if(level&&state.layer!==level[0])html+=control(level[2],'data-location="'+level[0]+'/'+level[1]+'"');
   if(state.route?.length){

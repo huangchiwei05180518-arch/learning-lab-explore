@@ -2,7 +2,7 @@
 // view of the island submit every terrain cell and shifted building.
 import assert from 'node:assert/strict';
 import * as T from '../../vendor/three.module.js';
-import {overview,halls,plazaSigns} from '../../city/places.js';
+import {overview,plazaTargets,plazaSigns} from '../../city/places.js';
 import {batchMeshes} from '../../city/world.js';
 import {trailMeshes} from '../../city/district-world.js';
 import {terrainHeight,landscape} from '../../city/terrain.js?v=city-seabed-2';
@@ -13,7 +13,7 @@ for(const ratio of [.41,.68,.82,1,1.48,1.85,2.06,2.8,3.37]){
   const view=overview(ratio),camera=new T.PerspectiveCamera(view.fov,ratio,.08,300);
   camera.position.fromArray(view.eye);camera.lookAt(...view.at);camera.updateMatrixWorld(true);
   for(const {id,px,py,depth} of plazaSigns(ratio)){
-    const projected=new T.Vector3(...halls[id].sign).project(camera);
+    const projected=new T.Vector3(...plazaTargets[id].sign).project(camera);
     assert.ok(depth>=.08&&depth<=300);
     assert.ok(Math.abs(px-projected.x)<1e-8&&Math.abs(py-projected.y)<1e-8,id);
   }

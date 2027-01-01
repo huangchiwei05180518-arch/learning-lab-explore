@@ -131,9 +131,19 @@ function endWall(s,e,t,entrance){
 function sidePorch(s,e,t,d){
   const {box,sign}=s,{lip,sideDoor:{x,g,plate:[px,h,,w,height]}}=e;
   const depth=x+lip/2-px;
+  // Recess the two open sliding leaves into the fixed end bays.
+  // No crossbar or glazing in the walking opening. The lit edges and
+  // the floor runners meet at the same clearance as the collision gate.
+  for(const dir of [-1,1]){
+    box(t.dark,dir*(g+.057),1.285,.188,.11,2.53,.264);
+    box(light,dir*(g+.02),1.322,.328,.034,2.307,.033);
+    box(t.trim,dir*(g+.198),1.286,.195,.116,2.425,.115);
+  }
   box(t.dark,0,3.092,0,d,1.161,lip);
   box(t.metal,0,3.061,.218,2*g+.442,.139,.734);
   box(steel,0,h,.098,2*g+.128,.493,.533);
+  box(t.dark,0,.099,1.491,2*g+.286,.046,3.148);
+  box(paper,0,.124,1.51,2*g-.126,.012,3.091);
   box(light,0,2.498,.237,2*g-.166,.032,.181);
   const plate=(title,z,yaw)=>s.part({lintel:true,localGeometry:true},()=>
     sign(title,0,h,z,w,height,yaw,t.ink));
@@ -150,8 +160,8 @@ function sidePorch(s,e,t,d){
     box(steel,(g+.094)*a,.206,.01,.189,.243,.425);
     box(t.dark,a*(g-.197),.128,.436,.074,.013,3.341);
   }
-  for(let i=0;i<2;i++)for(const a of [-1,1])
-    box(t.dark,a*.113,.132,1.27+.441*i,.292,.014,.071,0,-a*.54);
+  for(let i=0;i<3;i++)for(const a of [-1,1])
+    box(t.dark,a*.113,.141,1.27+.521*i,.292,.014,.071,0,-a*.54);
 }
 // The east door has an independent return face. Keep the original
 // switchback model and its caption beside the ramp, out of the aisle.

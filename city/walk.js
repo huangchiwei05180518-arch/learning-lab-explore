@@ -22,7 +22,7 @@ import {stationIndoorAt,stationZoneAt,stationFlightArea} from './island-station.
 import {hospitalPlan} from './architecture/civic-landmarks/hospital-plan.js';
 import {hospitalAreaAt,hospitalInteriorAt,clinicDesk,bed} from './hospital-lobby.js?v=city-hospital-lobby-1';
 import {createCampShift} from './camp-shift.js';
-import {inGarden} from './architecture/rain-plan.js';
+import {inGarden,atRainWing} from './architecture/rain-plan.js';
 import {createCareVisit} from './care-visit.js';
 import {till} from './architecture/fixtures.js';
 import {createCounterVisit} from './counter-visit.js';
@@ -43,7 +43,7 @@ import {centerWayAt} from './center-wayfinding.js?v=city-ground-1';
 import {campusWayAt} from './campus-wayfinding.js?v=city-campus-way-1';
 import {landsideIndoor,section,airBelt,airBoard} from './airport-landside.js?v=city-airport-landside-1';
 import {shoreRouteStage} from './shore-route.js?v=city-shore-route-1';
-import {powerInteriorAt,powerStage,powerIndex,powerBenches} from './power-hall.js?v=city-power-hall-1';
+import {rainGate,powerInteriorAt,powerStage,powerIndex,powerBenches} from './power-hall.js?v=city-power-hall-1';
 import {waferInteriorAt,waferStage} from './wafer-hall.js?v=v322-three-way-1';
 import {pierHeight,pierIn,pierStage} from './passenger-pier.js?v=city-passenger-service-1';
 import {ferryCounter,passageChart,helm} from './passenger-service.js?v=city-passenger-service-1';
@@ -57,7 +57,7 @@ import * as T from '../vendor/three.module.js';
 import {sportsPlan} from './architecture/arena-zones.js';
 import {stand,standLens,lobbyLift,onStandSteps,sportsAdvance,sportsFoot,sportsZone,sportsAction,sportsWater,sportsFrom,worldSports,sportsFlightArea,sportsGroundAt,sportsSkyFloor,CITY_SPORTS_SCALE} from './sports-integration.mjs?v=city-bia-visible-4';
 import {batchMeshes, batchedCampus, overview} from './world.js?v=island-streets-1';
-import {canWalk,halls,hallAt,plazaStart,sportsDoor,doors,enterRoom,outsideDoor,roomWalkable,roomAdvance,roomStep,pavilionRoof,facingDoor} from './places.js?v=island-streets-1';
+import {canWalk,halls,hallAt,plazaTargets,plazaStart,sportsDoor,doors,enterRoom,outsideDoor,roomWalkable,roomAdvance,roomStep,pavilionRoof,facingDoor} from './places.js?v=island-streets-1';
 import {skiSeal,droneSeal,fieldDesks} from './challenge-labels.js?v=1';
 import {districts, districtAt, districtById, observationPosition} from './districts.js?v=island-streets-1';
 import {districtMeshes, trailMeshes, streetMeshes, metroMeshes, shuttleMeshes} from './district-world.js?v=island-streets-1';
@@ -767,10 +767,10 @@ export async function startWalk(canvas, onChange, onLost, {stage,cards=new Map()
   const reducedTravel=matchMedia('(prefers-reduced-motion: reduce)');
   // Only ascend at surveyed outdoor landings. A visitor in a room, in
   // a vehicle or below a canopy must never be lifted through its roof.
-  const approaches=['sports','fire-station','police-station','shopping-centre',
+  const approaches=[...(rainGate?[rainGate.id]:[]),'sports','fire-station','police-station','shopping-centre',
     'passenger-pier','aviation-terminal','school','library','spaceport','island-station']
     .map(id=>{
-      const [x,z]=id==='sports'?[sportsDoor.x,sportsDoor.z]:districtById.get(id).entry;
+      const [x,z]=id==='sports'?[sportsDoor.x,sportsDoor.z]:id===rainGate?.id?rainGate.entry:districtById.get(id).entry;
       const point={x,z};
       if(id==='passenger-pier'){
         const [edge]=harbour.roofs[0];
@@ -1243,7 +1243,7 @@ export async function startWalk(canvas, onChange, onLost, {stage,cards=new Map()
     // Use the same place as the visit and Return buttons. Market stalls
     // share a reading source with the boutique, but have their own map ID.
     const here=districtById.get(next.district);
-    const facade=buildingById.get(halls[next.hall]?next.hall:isMarketLocation(next)?'market':next.district);
+    const facade=buildingById.get(halls[next.hall]?next.hall:isMarketLocation(next)?'market':atRainWing(next.power)?rainGate.id:next.district);
     // Directory-only entries (e.g. the upstairs cinema) have no street
     // coordinates. A station uses its curb, never the directory icon.
     insetStop=curbs[next.busStop]||(here?.kind==='ecology'?here:facade?.mount?facade:null);
@@ -1562,7 +1562,7 @@ export async function startWalk(canvas, onChange, onLost, {stage,cards=new Map()
     const x=(clientX-r.left)/r.width,y=(clientY-r.top)/r.height;
     const ray=new T.Raycaster();ray.setFromCamera(new T.Vector2(x*2-1,1-y*2),camera);
     let nearest=null,distance=Infinity;
-    for(const [id,hall] of Object.entries(halls)){
+    for(const [id,hall] of Object.entries(plazaTargets)){
       const [l,r,n,s,h]=hall.pickBounds??[hall.x-5.8,hall.x+5.8,-11,.8,5];
       const footprint=new T.Box3(new T.Vector3(l,0,n),new T.Vector3(r,h,s));
       const point=ray.ray.intersectBox(footprint,new T.Vector3());
@@ -1586,8 +1586,40 @@ export async function startWalk(canvas, onChange, onLost, {stage,cards=new Map()
     }
     return nearest;
   }
-  function pickEquipment(clientX,clientY){
-    if(dragMoved||paused||place.flying||inTransit()||!useButton||useButton.hidden)return false;
+  // From the opposite pavement, a tap on the west sign or opening
+  // walks to the doorstep. At the doorstep it enters via the tour.
+  // Side glazing is never a target and the same collision checks apply.
+  function pickWestDoor(clientX,clientY){
+    const d=gridHall.extension.sideDoor,[x,z]=gridHall.local(place.x,place.z);
+    if(x>=d.x||x<gridHall.local(...campEntry)[0]-.35||z<d.lane[2]||z>d.lane[3])return false;
+    const r=canvas.getBoundingClientRect(),cast=new T.Raycaster();
+    cast.setFromCamera(new T.Vector2((clientX-r.left)/r.width*2-1,1-(clientY-r.top)/r.height*2),camera);
+    const a=cast.ray.origin,b=cast.ray.at(1,new T.Vector3());
+    const [u,v]=gridHall.local(b.x,b.z);
+    if(u<=x)return false;
+    const t=(d.x-x)/(u-x),y=a.y+t*(b.y-a.y);
+    const near=powerStage(place.x,place.z)==='sideDoor';
+    const tag=viewer.querySelector('.sky-tag[data-id="'+rainGate.id+'"]')?.getBoundingClientRect();
+    const badge=tag?.width&&clientX>=tag.left&&clientX<=tag.right&&clientY>=tag.top&&clientY<=tag.bottom;
+    const [sx,sy,sz,,sw]=buildingById.get(rainGate.id).mount;
+    const k=(sx-x)/(u-x);
+    const sign=!near&&Math.abs(z+k*(v-z)-sz)<sw/2&&Math.abs(a.y+k*(b.y-a.y)-sy)<.42;
+    if(!badge&&!sign&&!(y>=0&&y<3.12&&Math.abs(z+t*(v-z)-d.z)<d.g))return false;
+    if(near){
+      if(guide.hidden||guide.disabled)return false;
+      follow();
+    }else{
+      stop();canvas.focus({preventScroll:true});
+      visit.start({id:'rain-approach',via:[],clearance:.064,stops:[['走到'+rainGate.name+'西門',...rainGate.entry]]});
+      notify();refresh();
+    }
+    return true;
+  }
+  function pickEquipment(clientX,clientY,doorOnly=false){
+    if(dragMoved||paused||place.flying||inTransit())return false;
+    if(rainGate&&place.mode==='walk'&&!place.room&&!place.elevation&&!visit.moving&&
+        pickWestDoor(clientX,clientY))return true;
+    if(doorOnly||!useButton||useButton.hidden)return false;
     // Let a visitor tap only a device already in reach. The loan desk can
     // hold a borrowed copy of C03 and the return slot doubles as a book cart.
     const deck=skyDeck.within(place.x,place.z,skyDeck.approach)&&!place.elevation;
@@ -1890,8 +1922,8 @@ export async function startWalk(canvas, onChange, onLost, {stage,cards=new Map()
     else if(id==='market'){
       const [x,z,yaw,pitch]=marketSite.pose(marketSite.entrances.market);
       Object.assign(place,{mode:'walk',x,z,yaw,pitch});
-    }else if(districtById.has(id)){
-      const [x,z,yaw,pitch]=districtById.get(id).entry;Object.assign(place,{mode:'walk',x,z,yaw,pitch});
+    }else if(id===rainGate?.id||districtById.has(id)){
+      const [x,z,yaw,pitch]=(id===rainGate?.id?rainGate:districtById.get(id)).entry;Object.assign(place,{mode:'walk',x,z,yaw,pitch});
     }
     if(from){
       const to=approach(),start=eye();
@@ -2323,6 +2355,12 @@ export async function startWalk(canvas, onChange, onLost, {stage,cards=new Map()
       waterStates.set(id,value);refresh();
     },
     studyAssets,overlayMemory,
+    walkToGreenRoof(){
+      const walk=blocks.walkAt(place);
+      if(walk?.id!=='power-hall'||!Number.isInteger(walk.roofStep))return false;
+      canvas.focus({preventScroll:true});
+      return this.toStation(walk.id,walk.roofStep,null,true);
+    },
     walkToSkate(){
       if(disposed||paused||labView||place.flying||place.room||visit.moving||blocks.status(place)||
          sportsZone(place.x,place.z,place.elevation)!=='入口外')return;

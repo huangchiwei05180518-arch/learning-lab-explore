@@ -1,6 +1,6 @@
 import {edition,lights,lightDirectory} from './learning-lights.js?v=1';
 import {projectPin} from './path-hud.js';
-import {landmarks,buildingById,emblem} from './landmarks.js';
+import {waymarks as landmarks,buildingById,emblem} from './landmarks.js';
 import {gateFaces} from './architecture/metro-plan.js';
 import {teachingSigns} from './architecture/teaching-wing.js';
 import {civicLintel,civicHallPlate} from './architecture/civic-plan.js';
@@ -46,6 +46,7 @@ export function ahead({x,z,yaw,pitch,flying}){
 // visitor is facing an arrival point, keep the inset on that entrance.
 // Turn away, take a few steps or fly up to resume line-of-sight selection.
 const arrivals=sites.flatMap(d=>{
+  if(d.entry)return [[d,...d.entry]];
   const stop=d.site?.entrances?.[d.id];
   const door=doors.find(e=>e.id===d.id);
   return stop||door?[[d,...d.site.pose(stop||[0,door.landing,0])]]:[];
@@ -136,14 +137,14 @@ const deckPanels=[deckFace,entranceFaces.get(deckPlate.id)];
 
 // A close sign can extend past the viewport. Reserve its projected
 // outline even while the nearest landmark is on the other side of a wall.
-const workshopBoards=sites.filter(({site})=>site===gridHall||site===waferLab).flatMap(focus=>
+const workshopBoards=sites.filter(({site,entry})=>!entry&&(site===gridHall||site===waferLab)).flatMap(focus=>
   teachingSigns(focus.site).map(([x,y,z,width,height,across])=>{
     const {site}=focus,corners=[];
     for(const dx of [-width/2,width/2]){
       const [a,b]=across?site.world(x,z+dx):site.world(x+dx,z);
       corners.push([a,y-height/2,b],[a,y+height/2,b]);
     }
-    return {centre:site.world(x,z),corners,focus};
+    return {centre:site.world(x,z),corners,focus:across?buildingById.get('green-roof')||focus:focus};
   }));
 function workshopFace(eye){
   let closest,limit=3.6**2;
@@ -286,7 +287,7 @@ function vicinity(viewer,refresh){
     // Keep the independent sightline badges for orientation.
     const sight=focus,atStop=stop&&!p.flying&&!side;
     const local=atStop&&!stop.mount;
-    if(atStop&&(local||actions.some(b=>!b.hidden)))focus=stop;
+    if(atStop&&(local||stop.entry||actions.some(b=>!b.hidden)))focus=stop;
     if(map.hidden)map.hidden=false;
     const short=h<416;
     const narrow=w<680;

@@ -1,7 +1,7 @@
 // Only the visitor's route and a tiny log survive unloading the district.
 // The rainfall model, controls and garden meshes belong to lazy modules.
 import {gridHall as site} from './architecture/sites.js';
-import {inGarden} from './architecture/rain-plan.js';
+import {inGarden,rainAddress} from './architecture/rain-plan.js';
 import {teachingInterior} from './architecture/teaching-wing.js';
 
 export function createRainVisit(){
@@ -12,7 +12,7 @@ export function createRainVisit(){
   // A manual retreat should make F available to the original tour. E can
   // continue the same experiment without re-running the rain or the valve.
   let headingOut=false;
-  const walk=site.route({id:'green-roof',clearance:.064,
+  const walk=site.route({id:rainAddress.id,clearance:.064,
     near:p=>inGarden(a,p.x,p.z)||teachingInterior(e,p.x,p.z),
     via:[...a.via,[e.x,a.z],[e.x,e.aisle],[e.x,e.front-.67],[e.x,e.front+.47],...a.benches.map(t=>t.slice(2,4))],
     stops:[...a.benches.map(([title,,...v])=>[title,...v]),['走回綠坡展廊',...landing]],

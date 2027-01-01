@@ -16,6 +16,7 @@ import {lift,mezzanine,screenBase,projectorBase,wideScreen,eastHall,southDeck,wi
 import {belt,cinemaStair} from '../../../city/mall-stairs.js';
 import {campRooms,post} from '../../../city/camp-exhibition.js';
 import {landmarks} from '../../../city/landmarks.js';
+import {rainGate} from '../../../city/power-hall.js';
 import {districts,districtById} from '../../../city/districts.js';
 import {plazaStart,doors,outsideDoor} from '../../../city/places.js';
 import {azimuthFromYaw} from '../../../city/sky-frame.js';
@@ -266,7 +267,12 @@ export async function openings(d){
     }else if(site.door&&Number.isFinite(site.front))opening(id,site,...site.door,site.front);
     if(site.extension?.sideDoor){
       const {x,z,lo,hi}=site.extension.sideDoor;
-      portals.push({id,point:site.world(x,z),edge:[site.world(x,lo),site.world(x,hi)],label:site.extension.flags+'側門'});
+      // This door is a public destination in its own right. It shares
+      // a building and approach network, so it is not a second footprint.
+      const access=id==='power-hall'&&rainGate?{id:rainGate.id,aliases:rainGate.aliases,
+        landing:rainGate.entry.slice(0,2),href:'knowledge-city.html?place='+rainGate.id}:undefined;
+      portals.push({id,access,point:site.world(x,z),edge:[site.world(x,lo),site.world(x,hi)],
+        label:site.extension.flags+(access?'西門':'側門')});
       if(site.extension.garden){
         const {x,z,lo,hi}=site.extension.garden.door;
         portals.push({id,point:site.world(x,z),edge:[site.world(x,lo),site.world(x,hi)],label:'屋頂步道東門'});

@@ -1,5 +1,13 @@
 // A visitable planted roof above the trial cistern. All coordinates are in
 // the power workshop frame. The west approach and all three exhibit IDs stay.
+// The public west gate and the rain activity share one key. Navigation
+// metadata only. The equipment and the lesson stay in the grid block.
+export const rainAddress={
+  id:'green-roof',name:'綠坡展廊',
+  aliases:['綠坡','綠坡展覽','綠坡展廊西門','綠斜坡','綠色斜坡','綠屋頂','绿坡展廊','草坡剖面','屋頂步道','屋頂試雨','雨水花園','分水閥'],
+  summary:'從西門走進展廊，上屋頂選一場雨。轉動分水閥，比較流進花園和街溝的水量。'
+};
+export const atRainWing=stage=>stage==='sideDoor'||stage==='gallery'||stage==='roofGarden';
 export function rainGarden(e,bay,aisle){
   const x=e.hall[1],z=bay.z,g=e.sideDoor.g;
   const turn=1.59,foot=2.88,crown=10.43,rise=1.68,end=13.38;

@@ -5,7 +5,7 @@ import {campusBlocked} from './architecture/learning-plan.js';
 import {civicOutsideBlocked} from './architecture/civic-plan.js';
 import {onApron,shuttleObstacle} from './architecture/shuttle-plan.js';
 import {gateBlocked} from './architecture/metro-plan.js';
-import {defineSite,sites,stationSite} from './architecture/sites.js';
+import {defineSite,sites,stationSite,library} from './architecture/sites.js';
 import {fireLookoutBlocked} from './fire-lookout.js?v=island-streets-1';
 import {readingBlocked} from './campus-reading.js?v=city-campus-reading-1-sign-1';
 import {canWalkExtended} from './districts.js?v=island-streets-1';
@@ -27,6 +27,13 @@ export function overview(aspect) {
   return {eye:[3.1*spread,17.8*spread+0.7,36*spread], at:[0,1.65,5.1], fov:48};
 }
 
+// The planted roof in front of the plaza belongs to the library. It
+// has an ordinary street entrance, not a separate interior in halls.
+const [lx,lz]=library.world(0,2.6);
+export const plazaTargets={...halls,library:{
+  sign:[lx,4.31,lz],pickBounds:[...library.bounds(library.eaves),library.roof]
+}};
+
 // The buttons on the initial poster must work even if Three never arrives.
 // Use the same camera as the plaza to place them before the first paint.
 export function plazaSigns(aspect) {
@@ -35,7 +42,7 @@ export function plazaSigns(aspect) {
   const relative=p=>p.map((n,i)=>n-eye[i]);
   const [x,y,z]=unit(relative(at)),[a,,b]=unit([-z,0,x]);
   const scale=Math.tan(fov*Math.PI/360);
-  return Object.entries(halls).map(([id,hall])=>{
+  return Object.entries(plazaTargets).map(([id,hall])=>{
     const [u,v,w]=relative(hall.sign),depth=x*u+y*v+z*w;
     const px=(a*u+b*w)/(depth*scale*aspect);
     const py=(-b*y*u+(b*x-a*z)*v+a*y*w)/(depth*scale);

@@ -1,7 +1,7 @@
 // A public cross-street and garden sit between two active workshops and
 // the island's southern courtyard. Only circulation crosses the street.
 // The two display aisles grow behind the workshops, outside that courtyard.
-import {rainGarden,inGarden,inBox} from './rain-plan.js';
+import {rainGarden,inGarden,inBox,rainAddress} from './rain-plan.js';
 const half=2.35,lip=.155,gate=.846;
 const within=([l,r,n,f],x,z,p=0)=>x>=l-p&&x<=r+p&&z>=n-p&&z<=f+p;
 export function workshopBack(mounts,rim){
@@ -57,10 +57,10 @@ export function teachingWing(id,works,rear){
     const lo=z-g,hi=z+g;
     room.walls.splice(0,1,[l,l+lip,front,lo],[l,l+lip,hi,room.back]);
     room.sideDoor={x:l,z,g,lo,hi,lane:[l-3.98,l+lip,z-1.32,z+1.32],
-      plate:[l-.303,2.757,z,1.61,.366,true]};
+      entry:[l-3.61,z,-Math.PI/2,.12],plate:[l-.303,2.757,z,1.69,.382,true]};
   }
   const terrace=[Math.min(door-1.208,l),Math.max(door+1.208,r),rear,front];
-  const aisle=rear+1.594,flags=grid?'綠坡展廊':'潔淨展廊';
+  const aisle=rear+1.594,flags=grid?rainAddress.name:'潔淨展廊';
   // Keep the pedestrian crossing clear, also at the two lateral ends.
   const posts=[terrace[0]+.197,terrace[1]-.197,...(grid?[6.28,10.68]:[-10.912])];
   const supports=posts.map(u=>[u-.086,u+.086,front-.362,front-.194]);
@@ -122,7 +122,11 @@ export function teachingNear(e,x,z){
   return !!e&&(within(e.hall,x,z)||within(e.terrace,x,z)||sideEntry(e,x,z)||inGarden(e.garden,x,z));
 }
 export function teachingInterior(e,x,z){
-  return !!e&&Math.abs(x-e.x)<e.inside&&z>e.front+.062&&z<e.end;
+  if(!e)return false;
+  // Keep the east threshold in the gallery until the ramp takes over.
+  const a=e.garden;
+  return (Math.abs(x-e.x)<e.inside&&z>e.front+.062&&z<e.end)||
+    !!a&&x>=a.x-e.lip-.02&&x<a.x&&Math.abs(z-a.z)<a.g-.115;
 }
 export function teachingAccess(e,x,z){
   const {hall,terrace,front,gate,door,gap,rear}=e;
@@ -196,6 +200,16 @@ export function withWing(site,guide){
     }
     return guide.freeStep?.(place,step,guided)??step;
   }
-  return site.route({...guide,freeStep,observations,near:p=>guide.near(p)||teachingNear(e,p.x,p.z),
+  // The first actual stop and its observation still belong to the
+  // section model. Name the door before the pedestrian has crossed it.
+  const entranceLabel=e.sideDoor&&((place,step)=>{
+    if(step!==firstCase)return;
+    const {x,z}=site.locate(place);
+    if(sideEntry(e,x,z)&&x<e.sideDoor.x)return '進'+flags;
+  });
+  // A pedestrian at the main door may also choose the gallery. Use the
+  // existing landing, even if the equipment before it changes order.
+  const roofStep=e.garden?firstCase+items.findIndex(t=>t.landing):undefined;
+  return site.route({...guide,freeStep,entranceLabel,roofStep,observations,near:p=>guide.near(p)||teachingNear(e,p.x,p.z),
     via:[...guide.via,...via],stops:[...guide.stops.slice(0,-2),...stops,...guide.stops.slice(-2)]});
 }

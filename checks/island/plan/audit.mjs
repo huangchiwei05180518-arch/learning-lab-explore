@@ -99,6 +99,14 @@ export function audit(d){
   assert.equal(ids.length,new Set(ids).size,'duplicate landing ID');
   assert.deepEqual(new Set(ids),required);
   assert.equal(new Set(d.entries.map(p=>p.href)).size,ids.length);
+  const accessIds=new Set(ids);
+  for(const {access,id} of d.doors){
+    if(!access)continue;
+    assert.ok(!accessIds.has(access.id),'duplicate portal '+access.id);
+    accessIds.add(access.id);
+    assert.equal(access.href,'knowledge-city.html?place='+access.id);
+    assert.ok(canWalk(...access.landing)&&districtAt(...access.landing)?.id===id,'blocked portal '+access.id);
+  }
   const owners=new Set(d.owners);
   for(const p of [...d.parts,...d.zones,...d.doors,...d.prefetch,...d.galleries]){
     assert.ok(required.has(p.id),'unknown geometry ID '+p.id);

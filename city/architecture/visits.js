@@ -355,6 +355,8 @@ export function createVisit(place,button,advance,local){
       if(walk.id==='cinema'&&place.elevation<2.55)return '上二樓去售票台';
       if(walk.id==='shopping-centre')return '進購物中心中庭';
     }
+    const door=walk.entranceLabel?.(place,step);
+    if(door)return door;
     const gate=gateStep();
     return gate?'下樓進月台 '+gate+'/2':walk.stops[step][0];
   }

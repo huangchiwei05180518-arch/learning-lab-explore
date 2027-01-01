@@ -78,6 +78,16 @@ def inspect(v):
     v.weight('gallery')
     initial=capture(v,'east')
     assert initial['control']=='startRain' and initial['next']=='看雨水花園',initial
+    run_trial(v)
+    assert stamps(p)==signed
+    press(p,'#plaza');at(p);capture(v,'home')
+    v.weight('back')
+    v.peak()
+
+
+def run_trial(v):
+    """Begin inside the gallery, then return from a complete rain experiment."""
+    p=v.page
     action(v)
     arrive(v,'roof','選一場雨')
     v.weight('ascent')
@@ -132,10 +142,6 @@ def inspect(v):
     assert '綠坡展廊' in back['where'] and back['text']=='再試一場雨',back
     assert abs(pose(p)['x']-13.042)<.05 and abs(pose(p)['z']-59.0075)<.05
     v.weight('return')
-    assert stamps(p)==signed
-    press(p,'#plaza');at(p);capture(v,'home')
-    v.weight('back')
-    v.peak()
 
 
 if __name__=='__main__':

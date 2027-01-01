@@ -1,3 +1,4 @@
+import {rainAddress,atRainWing} from './architecture/rain-plan.js';
 import {display} from './display.js';
 import {recallSeal} from './challenge-labels.js?v=1';
 import {skyEntry} from './sky-frame.js';
@@ -814,7 +815,7 @@ function showState(next){
   // The market shares an observation source with the clothing shop, but
   // owns its map entry. Use the arrival, never the URL or a passing vehicle.
   const atMarket=isMarketLocation(next);
-  const here=room?next.hall:atMarket?'market':next.district;
+  const here=room?next.hall:atMarket?'market':atRainWing(next.power)?rainAddress.id:next.district;
   if(!(booting&&next.mode==='still')&&!next.flying&&!aboard&&!next.arriving&&!next.roomUnavailable){
     markVisit?.(overview?(interacted?'plaza':null):here);
   }
@@ -832,7 +833,7 @@ function showState(next){
   const previousWay=!cameraMode&&!expansion.active?(plazaParallaxNote(next.parallax)||marketNote(next.market)||courtNote(next.court)||plazaDirection(next)||campusWayNote(next.campusWay)||forecourtRestNote(next.publicRest)||centerWayNote(next.centerWay)) : '';
   // Reserve the final two-line note and header as soon as a destination
   // is chosen. A slow room import must not move the camera under a finger.
-  const waiting=(booting&&next.mode==='still'&&siteFor.has(here))||(next.arriving&&!next.guiding);
+  const waiting=(booting&&next.mode==='still'&&(siteFor.has(here)||atRainWing(next.power)))||(next.arriving&&!next.guiding);
   const guided=(!next.inRoom||touring)&&!overview&&!next.flying&&!aboard&&!cameraMode&&!expansion.active&&
     (waiting||next.roomUnavailable||!$('building-visit').hidden);
   const twoThumbs=viewer.hasAttribute('data-thumb');
@@ -863,6 +864,9 @@ function showState(next){
   // A walk in progress owns the strip even when it passes another route.
   const entryPrompt=display.simple&&guided&&!waiting&&!next.roomUnavailable&&!next.guiding&&!learned&&
     !next.inspection&&!next.near&&(
+      (next.power==='sideDoor'&&'沿箭頭走進西門，或直接點門口。')||
+      (next.power==='gallery'&&!$('building-use').hidden&&$('building-use').dataset.equipment==='startRain'&&
+        '選「'+$('building-use').textContent+'」，或先看兩側的模型。')||
       (atPorch&&wayNote)||(museum&&next.insideFront&&!measured(actions.museum)&&'往前走近《迴帶》，就能觀察它的邊。')||
       (next.skate&&'選滑板過門或跑酷落點。')||entryPrompts[next.entrance]||
     (next.sports==='入口外'&&!wayNote?'從正門進去，到服務臺取號。':''));
@@ -945,7 +949,7 @@ function showState(next){
   const bay=next.fireZone==='車庫';
   const clinicArea=next.district==='hospital'?next.indoorArea:'';
   const atShelves=next.district==='library'&&(next.readingNook==='shelves'||next.readingNook==='read');
-  const locationName=overview?'中央廣場':next.changing?next.changing:next.door?rooms[next.door].name+'・門口外':next.cycle==='rack'?'客運棧橋・自行車架':next.skate?'體育館・滑板練習道':next.sports?'體育館・'+next.sports:atPorch?porchLabel:room?room.name+'・'+(next.roomArea||room.room):next.stationIndoor?'知識島嶼站・候車大廳':clinicArea?'教學醫院・'+clinicArea:campRoomCopy[next.campIndoor]?campRoomCopy[next.campIndoor].label:civicInside?(expansion.place?.name||'市政街')+'・'+(next.fireZone||next.civicZone||civicInside.name):next.liftStop?'商場・電梯':next.indoors==='mall-passage'?'商場共用走廊':next.indoors==='cinema-booth'?'電影院・放映室':next.indoors==='mall-balcony'?'商場・二樓迴廊':next.indoors==='cinema-east'?'二樓電影院・2 廳':next.indoors==='cinema-upper'?'二樓電影院':next.indoors==='cinema-stairs'?'商場樓梯':next.mode==='still'&&next.district==='cinema'?'電影院・2樓':next.power==='sideDoor'?siteFor.get('power-hall').extension.flags+'・側門外':next.power==='roofGarden'?'綠坡展廊・試雨步道':next.power==='gallery'?'電力教學站・'+siteFor.get('power-hall').extension.flags:next.power==='observation'?'電力教學站・觀察區':next.power==='hall'?'電力教學站・室內':next.waferArea?'晶圓學習館・'+next.waferArea:next.wafer==='observation'?'晶圓學習館・對準與曝光':next.wafer==='hall'?'晶圓學習館・教學流水線':next.pier==='service'?'客運棧橋・公共等候棚':next.pier==='lookout'?'客運棧橋・觀海點':next.pier==='ramp'?'客運棧橋・岸側坡道':atShelves?'圖書館・戶外閱覽角':next.indoorArea?(expansion.place?.name||'航空交通區')+'・'+next.indoorArea:next.aviation==='landside'?'航空交通區・公共等候室':next.aviation==='waiting'?'航空交通區・等候點':next.aviation==='door'?'航空交通區・航廈外門':next.court==='observe'?'市場後小院':atMarket?'鄰里市場':next.publicRest==='inside'?'站前休息區':expansion.place?.name||(next.shoreRoute?'港灣步道':'城市步道');
+  const locationName=overview?'中央廣場':next.changing?next.changing:next.door?rooms[next.door].name+'・門口外':next.cycle==='rack'?'客運棧橋・自行車架':next.skate?'體育館・滑板練習道':next.sports?'體育館・'+next.sports:atPorch?porchLabel:room?room.name+'・'+(next.roomArea||room.room):next.stationIndoor?'知識島嶼站・候車大廳':clinicArea?'教學醫院・'+clinicArea:campRoomCopy[next.campIndoor]?campRoomCopy[next.campIndoor].label:civicInside?(expansion.place?.name||'市政街')+'・'+(next.fireZone||next.civicZone||civicInside.name):next.liftStop?'商場・電梯':next.indoors==='mall-passage'?'商場共用走廊':next.indoors==='cinema-booth'?'電影院・放映室':next.indoors==='mall-balcony'?'商場・二樓迴廊':next.indoors==='cinema-east'?'二樓電影院・2 廳':next.indoors==='cinema-upper'?'二樓電影院':next.indoors==='cinema-stairs'?'商場樓梯':next.mode==='still'&&next.district==='cinema'?'電影院・2樓':next.power==='sideDoor'?rainAddress.name+'・西門外':next.power==='roofGarden'?rainAddress.name+'・試雨步道':next.power==='gallery'?'電力教學站・'+rainAddress.name:next.power==='observation'?'電力教學站・觀察區':next.power==='hall'?'電力教學站・室內':next.waferArea?'晶圓學習館・'+next.waferArea:next.wafer==='observation'?'晶圓學習館・對準與曝光':next.wafer==='hall'?'晶圓學習館・教學流水線':next.pier==='service'?'客運棧橋・公共等候棚':next.pier==='lookout'?'客運棧橋・觀海點':next.pier==='ramp'?'客運棧橋・岸側坡道':atShelves?'圖書館・戶外閱覽角':next.indoorArea?(expansion.place?.name||'航空交通區')+'・'+next.indoorArea:next.aviation==='landside'?'航空交通區・公共等候室':next.aviation==='waiting'?'航空交通區・等候點':next.aviation==='door'?'航空交通區・航廈外門':next.court==='observe'?'市場後小院':atMarket?'鄰里市場':next.publicRest==='inside'?'站前休息區':expansion.place?.name||(next.shoreRoute?'港灣步道':'城市步道');
   const locationDetail=next.holdOverPost?'飛行中・移至空地':next.flying?'飛行中':next.subway==='B1'?'地下月台 B1':next.subway||next.ocean;
   const stationLocation=next.district==='island-station'&&!next.flying?'知識島嶼站・'+(next.indoorArea||next.stationZone||'站前廣場'):'';
   const arrivedAt=roadRide?.aboard?'教學接駁・'+(shuttleStops.find(s=>s.id===roadRide.to)?.name||''):aboard?(rail.island?'島內線・':'捷運・')+stationName(rail.at):next.busStop>=0?(next.publicRest==='inside'?'站前休息區':'教學接駁・'+shuttleStops[next.busStop].name):(!next.sports&&stationLocation)||(locationDetail?locationName+'・'+locationDetail:locationName);
@@ -968,7 +972,7 @@ function showState(next){
       :next.district==='hospital'?'沿青綠標線直走，穿過正門進衛教大廳。'
       :next.metroExit?'沿出口指標走回地面。'
       :next.district?.startsWith('metro-')&&!rail?(next.subway==='B1'?'青綠色地標是候車區，沿出口指標上樓回街道。':'沿樓梯往下走到 B1 月台，或跟著下一步進站。')
-      :next.power==='sideDoor'?'沿綠線進側門。門內可看草坡、步道與雨水花園。'
+      :next.power==='sideDoor'?'沿箭頭走進西門，選「上屋頂試雨」。'
       :next.power==='gallery'?'東門上屋頂試雨，西門回城市步道。'
       :next.power==='roofGarden'?'沿木棧道上坡，分水閥和花園在坡腳。'
       :next.waferArea&&next.waferArea===siteFor.get('wafer-hall').extension?.flags?'沿著色帶回休息廊，再從原門回晶圓廠。'
@@ -990,7 +994,7 @@ function showState(next){
       setText(locationLabel,'太陽系模型載入中…');
       return;
     }
-    const visual=expansion.fallback;
+    const visual=atRainWing(next.power)?{src:'city/green-roof.svg',alt:rainAddress.summary}:expansion.fallback;
     poster.classList.toggle('station-poster',flatGym||next.district==='school'||next.district==='library'||next.district==='hospital'||next.district?.startsWith('island-')||next.district?.startsWith('shuttle-')||next.district?.startsWith('metro-')||next.district==='aviation-terminal'||next.district==='passenger-pier'||next.district==='wafer-hall'||next.district==='power-hall');
     poster.src=flatGym?'city/gym.svg':visual?.src||roomPoster(room);
     poster.alt=visual?.alt||(room?room.alt:'中央廣場由左至右是物理實驗樓、美術館和博物館。');
@@ -1048,6 +1052,7 @@ function go(id,fromDirectory=false){
   if(engine)engine.go(id,!booting);
   else showState(id==='plaza'?{mode:'overview',hall:'plaza',near:null}:rooms[id]
     ?{mode:'still',hall:id,near:id}:id==='market'?{mode:'still',hall:'plaza',near:null,district:'clothing-shop',market:'entry'}
+    :id===rainAddress.id?{mode:'still',hall:'plaza',near:null,district:'power-hall',power:'sideDoor'}
     :{mode:'still',hall:'plaza',near:null,district:id});
   if(fromDirectory)fitWalk();
   const target=state.near||shadowReady()?nearButton:state.mode==='overview'?markers.querySelector('button'):engine?canvas:expansion.place?.kind==='urban'?$('city-place-action'):$('location');
@@ -1055,15 +1060,18 @@ function go(id,fromDirectory=false){
   return true;
 }
 document.querySelectorAll('[data-go]').forEach(control=>control.addEventListener('click',e=>{e.preventDefault();visitPlace(control.dataset.go,control.matches('.hall-card,.island-express a'));}));
-// A tap just after panning can have a pointerup but no click on touch
-// devices. The existing equipment test rejects drags, occluded controls,
-// and rays outside the reachable tabletop. Enter pauses further picking.
+// Touch browsers can omit click just after a pan. Use the same hit test
+// at pointerup for the west entrance and the solar desk. Never advance
+// again on the compatibility click from this tap.
+let touchPicked=false;
+canvas.addEventListener('pointerdown',()=>{touchPicked=false;});
 canvas.addEventListener('pointerup',event=>{
   if(event.pointerType==='touch'&&event.isPrimary&&!cameraMode&&!expansion.active&&!state.inspection&&
-      $('building-use').dataset.equipment==='studySolar'&&$('city-map').hidden&&$('city-place-controls').hidden)
-    engine?.pickEquipment?.(event.clientX,event.clientY);
+      !recall&&$('city-map').hidden&&$('city-place-controls').hidden)
+    touchPicked=engine?.pickEquipment?.(event.clientX,event.clientY,$('building-use').dataset.equipment!=='studySolar');
 });
 viewer.addEventListener('click',event=>{
+  if(touchPicked&&event.target===canvas){touchPicked=false;return;}
   if(state.inspection||event.target===canvas&&expansion.closeMenu?.())return;
   if(recall&&event.target===canvas)return;
   if(engine && state.mode==='overview' && (event.target===canvas||event.target===poster)){
@@ -1761,7 +1769,7 @@ function lose3D(previous){
     const bus=previous.shuttle,stop=bus.phase==='arrived'?bus.to:bus.stop;
     previous={district:'shuttle-'+stop};
   }
-  showState(previous.district?{mode:'still',hall:'plaza',district:previous.district,near:null}
+  showState(previous.district?{mode:'still',hall:'plaza',district:previous.district,power:previous.power,near:null}
     :rooms[previous.hall]?{mode:'still',hall:previous.hall,near:previous.hall}:{mode:'overview',hall:'plaza',near:null});
 }
 window.addEventListener('island-display',()=>{
@@ -1800,7 +1808,7 @@ function stage(detail){
     const {startWalk}=await import('./walk.js?v=island-streets-1');
     engine=await startWalk(canvas,showState,lose3D,{stage,cards:expansion.cards,onProjection:expansion.project,onStudy:studyOrDrive,getLab:()=>labSession,onLab:operateLab,onTimetable:openTimetable,fixedExperiment:focused});
     if(observationEntry&&state.district===observationEntry.id)engine.setWater(observationEntry.id,initialWater);
-    if(state.mode==='still' && (rooms[state.hall]||state.district))engine.go(state.market==='entry'?'market':state.district||state.hall);
+    if(state.mode==='still' && (rooms[state.hall]||state.district))engine.go(state.market==='entry'?'market':atRainWing(state.power)?rainAddress.id:state.district||state.hall);
     else if(focused||interacted||!engine.restore(saved))engine.go('plaza');
     if(!window.quantumDoubleSlitLab?.createSession && document.readyState!=='complete')await new Promise(resolve=>window.addEventListener('load',resolve,{once:true}));
     labSession=window.quantumDoubleSlitLab?.createSession?.(photonKey);
@@ -1811,6 +1819,8 @@ function stage(detail){
   }}finally{
     stage('');
     booting=false;const wantsLab=queuedPhysics;queuedPhysics=false;showState(state);
+    // Direct links can arrive before fonts and the walking pad are ready.
+    if(initialPlace===rainAddress.id&&atRainWing(state.power))requestAnimationFrame(fitWalk);
     if(returnSnapshot){
       go('physics');
       if(engine&&!returnSnapshot.fallback)enterLab();

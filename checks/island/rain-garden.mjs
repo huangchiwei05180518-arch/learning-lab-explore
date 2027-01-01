@@ -2,6 +2,8 @@
 import assert from 'node:assert/strict';
 import {gridHall as site} from '../../city/architecture/sites.js';
 import {createRainVisit} from '../../city/rain-visit.js';
+import {rainGate,powerStage} from '../../city/power-hall.js';
+import {waymarks,buildingById} from '../../city/landmarks.js';
 import {budget,compare,answers} from '../../city/careers/rain-model.js';
 import {roofWalk,present} from '../../city/architecture/rain-garden.js';
 import {walks} from '../../city/architecture/power-studio.js';
@@ -16,6 +18,25 @@ const e=site.extension,a=e.garden,visit=createRainVisit();
 const seat=([x,z,yaw,pitch])=>({x,z,yaw,pitch,elevation:0,mode:'walk'});
 const home=seat(site.pose(e.items.find(t=>t.landing).view));
 assert.equal(walks[0].stops.length,18);
+const west=seat(rainGate.entry),marker=buildingById.get(rainGate.id);
+assert.equal(waymarks.filter(d=>d.id===rainGate.id).length,1);
+assert.equal(marker.name,e.flags);
+assert.deepEqual(marker.entry,rainGate.entry);
+assert.equal(powerStage(west.x,west.z),'sideDoor');
+assert.equal(districtAt(west.x,west.z)?.id,'power-hall');
+assert.deepEqual(walks[0].stops[walks[0].roofStep].slice(1,5),site.pose(e.items.find(t=>t.landing).view));
+const [start,z0]=site.local(west.x,west.z);
+assert.equal(z0,e.sideDoor.z);
+assert.ok(start<e.sideDoor.x);
+const states=new Set();
+for(let u=start;u<a.x+.4;u+=.06){
+  const [x,z]=site.world(u,z0);
+  assert.ok(canWalk(x,z),'blocked west-east walk '+u);
+  states.add(powerStage(x,z));
+}
+assert.deepEqual([...states],['sideDoor','gallery','roofGarden']);
+for(const q of [e.sideDoor.lo-.24,e.sideDoor.hi+.24])
+  assert.ok(!canWalk(...site.world(e.sideDoor.x,q)),'missing side glass');
 assert.equal(visit.route(home),undefined);
 assert.equal(visit.fixture(home)[0],'startRain');
 visit.begin(true);

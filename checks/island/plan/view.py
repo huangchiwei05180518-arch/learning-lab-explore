@@ -109,6 +109,8 @@ def run(browser, args, base, width):
         record['version'] = survey['version']
         assert survey['version'] in page.locator('.edition').text_content()
         ids = [p['id'] for p in survey['entries']]
+        side = [d['access']['id'] for d in survey['doors'] if d.get('access')]
+        assert 'green-roof' in side and not set(side).intersection(ids)
         assert page.locator('#results [data-id]').count() == len(ids)
         overview = shot('01-overview')
         assert overview['points'] == len(ids) and overview['labels'] >= 5, overview
@@ -174,6 +176,11 @@ def run(browser, args, base, width):
                 assert page.evaluate('state.active') == place
                 page.locator('#area').select_option('street')
                 stable()
+        find('綠坡展廊', 'power-hall')
+        assert page.locator('#info a[href$="?place=green-roof"]').inner_text().strip().startswith('到綠坡展廊西門')
+        shot('02-west-door')
+        if mobile:
+            press('#fold')
         find('鄰里市場', 'market')
         assert 'market' in page.locator('#info').inner_text()
         assert page.locator('#info a.pill').get_attribute('href') == 'knowledge-city.html?place=market'
@@ -218,11 +225,23 @@ def run(browser, args, base, width):
         pin('cinema')
         detail = shot('09-cinema')
         assert detail['active'] == 'cinema'
-        # The rail used to cover the projector at the first readable
-        # magnification on 320 x 568. Check the whole caption, not just
-        # the marker hit list, which only contains destinations.
-        for _ in range(2):
+        # Both auditoriums must fit at entry. The extra screen and seats
+        # widened the footprint: 2 zoom taps no longer reach the text
+        # threshold on a phone. Use the real control until lettering appears.
+        record['equipment'] = page.evaluate("""()=>{
+          const tools=controls(),r=canvas.getBoundingClientRect();
+          return data.parts.filter(q=>q.id==='cinema'&&q.layer==='upper'&&q.type!=='deck').map(q=>{
+            const [l,h,t,b]=frame(q.poly.map(pixel));
+            return [q.label,l>=0&&h<=r.width&&t>=0&&b<=r.height&&!tools.some(rect=>intersect(rect,[l,t,h,b]))];
+          });
+        }""")
+        assert {'放映機','2 廳銀幕','2 廳座席'} <= {label for label, ok in record['equipment']}
+        assert all(ok for label, ok in record['equipment']), record['equipment']
+        levels = 0
+        while levels < 2 or (levels < 5 and page.evaluate('viewport.s') <= 18):
             press('#plus-zoom')
+            levels += 1
+        record['zoomTaps'] = levels
         zoomed = shot('09-projector')
         assert zoomed['zoom'] > 18
         record['projector'] = page.evaluate("""()=>{
@@ -235,8 +254,7 @@ def run(browser, args, base, width):
           const equipment=data.parts.filter(q=>q.id==='cinema'&&q.layer==='upper'&&q.type!=='deck');
           const coveredParts=equipment.filter(q=>{
             const [left,right,top,bottom]=frame(q.poly.map(pixel));
-            return left<0||right>r.width||top<0||bottom>r.height||
-              tools.some(t=>intersect(t,[left,top,right,bottom]));
+            return tools.some(t=>intersect(t,[left,top,right,bottom]));
           }).map(q=>q.label);
           const onMap=document.elementFromPoint(r.left+x,r.top+y)===canvas;
           // The white outline of the caption is visible on a dark fixture.
@@ -253,6 +271,19 @@ def run(browser, args, base, width):
         # projector. Measure visible geometry independently of label placement.
         if width == 1280:
             press('#plus-zoom')
+            # Since the extension put the projector near the middle of
+            # the drawing, drag it to the edge to exercise clipping.
+            stable()
+            dx = page.evaluate("""()=>{
+              const p=data.parts.find(q=>q.id==='cinema'&&q.label==='放映機');
+              return viewport.w-3-pixel(mid(frame(p.poly)))[0];
+            }""")
+            b = page.locator('#atlas').bounding_box()
+            x, y = b['x']+(b['width']-dx)*.5, b['y']+b['height']*.5
+            page.mouse.move(x,y)
+            page.mouse.down()
+            page.mouse.move(x+dx,y,steps=6)
+            page.mouse.up()
             close = shot('09-close')
             assert close['zoom'] > zoomed['zoom']
             record['close'] = page.evaluate("""()=>{
@@ -272,7 +303,7 @@ def run(browser, args, base, width):
             press('#minus-zoom')
             stable()
             assert abs(page.evaluate('viewport.s') - zoomed['zoom']) < .001
-        for _ in range(2):
+        for _ in range(levels):
             press('#minus-zoom')
         stable()
         assert abs(page.evaluate('viewport.s') - detail['zoom']) < .001
@@ -311,7 +342,8 @@ def run(browser, args, base, width):
                 document.querySelector('#street-load').hidden&&
                 performance.getEntriesByName('island:residency').at(-1)?.detail.some(d=>d.id==='market'&&d.lod==='near')""", timeout=110000)
             live = page.locator('#city-map-content [data-place-id]').evaluate_all('xs=>xs.map(x=>x.dataset.placeId)')
-            assert len(live)==len(set(live)) and set(ids)==set(live), (set(ids)^set(live), live)
+            assert len(live)==len(set(live))==len(ids+side)
+            assert set(ids+side)==set(live), (set(ids+side)^set(live), live)
             src = page.locator('#island-version').get_attribute('href')
             assert not args.source or src.endswith(args.source)
             page.locator('#viewer').scroll_into_view_if_needed()

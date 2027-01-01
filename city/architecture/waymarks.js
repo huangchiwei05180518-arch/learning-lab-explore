@@ -1,5 +1,5 @@
 import * as T from '../../vendor/three.module.js';
-import {landmarks} from '../landmarks.js';
+import {waymarks as landmarks} from '../landmarks.js';
 import {entranceRail} from './learning-rail.js?v=1';
 
 // Only the walking camera filters this layer. Interior equipment labels
@@ -133,7 +133,7 @@ export function addWaymarks(list,owner,lod='far'){
     }
     // Cross streets see the end walls of the teaching rooms, not their
     // entrance canopy. Keep signs high, clear of doors and all paths.
-    if(owner==='grid'||owner==='wafer'){
+    if(!d.entry&&(owner==='grid'||owner==='wafer')){
       const [l,r,n,f]=site.footprint;
       for(const a of [-1,1])mount(d,a<0?l-.076:r+.076,2.24,(n+f)/2,a*Math.PI/2,1.82,1.82,true);
     }

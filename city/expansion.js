@@ -1,3 +1,5 @@
+import {atRainWing,rainAddress} from './architecture/rain-plan.js';
+import {rainGate} from './power-hall.js?v=city-power-hall-1';
 import {twinkleSeal,fieldDesks} from './challenge-labels.js?v=1';
 import {skyEntry} from './sky-frame.js';
 import {mallDirections} from './mall-layout.js';
@@ -162,6 +164,9 @@ export function createCityExpansion({go,showDialog,getEngine,observationEntry,in
   const entrances=row();
   entrances.append(visit('中央廣場','plaza'),visit('物理實驗樓','physics'),visit('美術館','art-gallery'),visit('博物館','museum'),visit('西側體育館','sports'),
     ...featuredDistricts.slice(1).map(id=>visit(districtById.get(id).name,id)));
+  // The west entrance is an independently addressable door, like the
+  // market beside the boutique. Both sides still load the same workshop.
+  if(rainGate)entrances.firstElementChild.after(visit(rainGate.name,rainGate.id));
   central.append(element('h3','廣場及周邊'),entrances);
   mapContent.append(central);
   // Keep the three connections together, with one visit button per place.
@@ -235,6 +240,9 @@ export function createCityExpansion({go,showDialog,getEngine,observationEntry,in
     closeMenu(true);
     getEngine()?.walkConnection('sky');
   },{id:'meridian-walk'});
+  const roofWalk=makeButton('步行到'+rainAddress.name,()=>{
+    closeMenu(true);getEngine()?.walkToGreenRoof();
+  },{id:'green-roof-walk'});
   const portWalk=makeButton('',()=>{
     closeMenu(true);getEngine()?.walkConnection('port');
   },{id:'port-walk'});
@@ -603,7 +611,7 @@ export function createCityExpansion({go,showDialog,getEngine,observationEntry,in
         localNote.textContent=getEngine()?'穿過正門，走到燈形標記前；看完沿原門回街。':'這裡是圖文版，不提供步行。';
         powerMount=element('div',null,{id:'power-lab','data-city-power-anchor':''});
         powerMount.hidden=true;
-        localActions.append(powerMount);
+        localActions.append(roofWalk,powerMount);
       }
       if(place.id==='clothing-shop'&&!getEngine())localActions.append(element('p',marketFallback,{class:'city-local-note'}),element('p',courtFallback,{class:'city-local-note'}));
       if(desk){
@@ -702,13 +710,18 @@ export function createCityExpansion({go,showDialog,getEngine,observationEntry,in
       waferMount.hidden=!(waferStation||flatGallery||transferring);
       waferRun.sync(flatGallery,waferStation?.id,transferring);
     }
-    const slopeVisit=!flatGallery&&(state.power==='sideDoor'||state.power==='gallery'||state.power==='roofGarden');
+    const slopeVisit=atRainWing(state.power);
     const gridMoving=state.travelling==='power-hall';
-    powerReady=Boolean(powerMount&&!state.flying&&(state.power==='observation'||flatGallery||gridMoving));
+    powerReady=Boolean(powerMount&&!slopeVisit&&!state.flying&&(state.power==='observation'||flatGallery||gridMoving));
     if(powerMount){
       if(flatGallery)localNote.hidden=false;
-      localNote.textContent=flatGallery?'圖文備援・3D 展示未載入，可依序查看五站。':
-        slopeVisit?'穿過展廊往東上坡試雨。回程走西門，或沿休息廊走回電力站。':'穿過正門，走到燈形標記前；看完沿原門回街。';
+      roofWalk.hidden=!rainGate||flatGallery||slopeVisit||state.guiding||state.flying||state.arriving||
+        !['approach','hall'].includes(state.power);
+      const title=slopeVisit?rainGate.name:place.name;
+      if(localTitle.textContent!==title)localTitle.textContent=title;
+      localNote.textContent=slopeVisit?(flatGallery?'圖文備援 · '+rainGate.summary:
+        '穿過西門，選「上屋頂試雨」。回程走西門，或沿休息廊走回電力站。'):
+        flatGallery?'圖文備援・3D 展示未載入，可依序查看五站。':'走到燈形標記前看電力展示，或穿過後門到綠坡展廊。';
       if(!powerReady)syncPowerExhibit(null);
       else powerController?.setMoving(gridMoving);
       const line=mountedPowerHost?.querySelector("[data-line-open]");

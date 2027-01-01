@@ -1,5 +1,5 @@
 // Original fictional teaching exhibit. No real service routes or scale.
-import {inGarden} from './architecture/rain-plan.js';
+import {inGarden,rainAddress} from './architecture/rain-plan.js';
 import {gridEquipment,facultyDesk} from './architecture/power-collection.js';
 import {teachingNear,teachingInterior,sideEntry} from './architecture/teaching-wing.js';
 import {gridHall as site} from './architecture/sites.js';
@@ -13,6 +13,8 @@ export const powerHall=Object.freeze({
   ...galleryRoom(site),name:'電力教學站',
   summary:'從市政街進站，沿燈形標記看電力展示。'+(site.extension?'從後門經休息廊到綠坡展廊，再循原路回街。':'')+'本站為虛構教學設施。'
 });
+const west=site.extension?.sideDoor;
+export const rainGate=west&&{...rainAddress,entry:site.pose(west.entry)};
 const [x,z]=site.world(p.x,p.observationZ);
 export const powerAnchor=Object.freeze({id:'power-lab',x,z,radius:.78*site.scale});
 export const powerBenches=stages.map(({id,label})=>{

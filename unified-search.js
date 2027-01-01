@@ -1,3 +1,4 @@
+import {rainAddress} from './city/architecture/rain-plan.js?v=roof-entry-1';
 import {passportSeals as challenges} from './city/challenge-labels.js?v=maze-entry-1';
 import {firstGoals,ground,orbit} from './city/passport-targets.js?v=passport-2';
 import {diagramEntry} from './diagram-entry.js?v=1';
@@ -18,6 +19,13 @@ const all=unifiedSearchItems.map(r=>{
     r.type==='guide'&&r.id==='knowledge-city'?islandGoals:null;
   return goals?{...r,goals,aliases:[...new Set([...(r.aliases||[]),...goals.flatMap(g=>[g.name,g.zone].filter(Boolean))])]}:r;
 });
+// A public door inside an existing venue, like the observatory instrument
+// below. Search points at the doorway, not a second copy of its lesson.
+if(!all.some(item=>item.id===rainAddress.id)){
+  all.push({...rainAddress,type:'scene',topic:'跨域探索',
+    href:'knowledge-city.html?place='+rainAddress.id,src:'city/green-roof.svg',
+    credit:'知識島嶼・展廊入口示意'});
+}
 // Resolve a full display label independently of a retained type, theme or
 // progress filter. Ordinary searches and partial matches still use the index.
 const passport=new Map();

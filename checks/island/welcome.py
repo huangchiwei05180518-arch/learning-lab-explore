@@ -61,13 +61,15 @@ def measure(v):
     p.locator("#island-stops").screenshot(path=v.dest / "route.png", scale="css")
 
     assert s["width"] == v.w and s["scrollY"] == 0
-    assert len(s["shortcuts"]) == 2 and len(s["routes"]) == len(s["directory"]) == 3
+    assert len(s["shortcuts"]) == 3 and len(s["routes"]) == len(s["directory"]) == 3
     assert [item["href"] for item in s["shortcuts"]] == [
         "knowledge-city.html?place=metro-campus",
         "knowledge-city.html?place=spaceport",
+        "knowledge-city.html?place=green-roof",
     ]
     assert s["cls"] < 0.01 and s["overflow"] <= 1 and s["walk"][0]["bottom"] <= s["height"]
-    assert len(set(s["mapPlaces"])) == len(s["mapPlaces"]) >= 49
+    assert len(set(s["mapPlaces"])) == len(s["mapPlaces"]) >= 50
+    assert "green-roof" in s["mapPlaces"] and "power-hall" in s["mapPlaces"]
     assert not s["chips"] and len(s["groups"]) >= 15
     assert s["directory"][0]["y"] - s["heading"][0]["y"] <= 125
     for el in s["directory"] + s["routes"] + s["shortcuts"] + [s["mapOpen"]]:

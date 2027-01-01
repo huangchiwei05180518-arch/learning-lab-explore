@@ -1,6 +1,7 @@
 // The same place key, lettering and line art travel from the facade to the
 // map. These are local mounting points in the existing architectural plans.
 // Naming, entrances, transforms and teaching records belong to those plans.
+import {rainGate} from './power-hall.js?v=city-power-hall-1';
 import {doors,halls} from './places.js?v=island-streets-1';
 import {districtById} from './districts.js?v=island-streets-1';
 import {siteFor,gymSign,metroLine,stationSite,gridHall,waferLab,spaceCentre} from './architecture/sites.js';
@@ -63,7 +64,17 @@ function entry([id,color,path,mount]){
   return {...base,site,owner,x,z,top:top*(site?.heightScale||1),rect:rect&&site.bounds(rect)};
 }
 export const landmarks=badges.map(entry);
-export const buildingById=new Map(landmarks.map(d=>[d.id,d]));
+// A second public gate can have a different bearing and doorway without
+// duplicating the workshop's learning record, street block or equipment.
+export const waymarks=[...landmarks];
+if(rainGate){
+  const {sideDoor:d,hall,roof}=gridHall.extension;
+  const mount=[d.x-.55,3.48,d.z,west,3.26,roof];
+  const [x,z]=gridHall.world(mount[0],mount[2]);
+  waymarks.push({...rainGate,x,z,mount,site:gridHall,top:roof,rect:gridHall.bounds(hall),
+    owner:gridHall.id,color:'#006650',path:'M12 2Q5 10 5 14a7 7 0 1 0 14 0Q19 10 12 2ZM8 14q0 3 3 3'});
+}
+export const buildingById=new Map(waymarks.map(d=>[d.id,d]));
 export function emblem({path}){
   return '<svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.85"><path d="'+path+'"/></svg>';
 }

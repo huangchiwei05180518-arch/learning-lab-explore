@@ -98,7 +98,7 @@ def walk(browser, url, width, out, software):
         visible_controls(p)
         return info
 
-    def move(key, target):
+    def move(key, target, *, via=()):
         if mobile:
             rect = p.locator('.pad [data-key="'+key+'"]').bounding_box()
             x, y = rect['x'] + rect['width']/2, rect['y'] + rect['height']/2
@@ -112,6 +112,8 @@ def walk(browser, url, width, out, software):
             p.locator('#world').focus()
             p.keyboard.down('w' if key=='up' else 's')
         try:
+            for destination in via:
+                p.locator(mini+'[data-id="'+destination+'"]').wait_for(timeout=24000)
             p.locator(fire + target).wait_for(timeout=24000)
         finally:
             if webkit and mobile:
@@ -150,7 +152,10 @@ def walk(browser, url, width, out, software):
         else:
             p.keyboard.press('Escape')
         p.locator(mini+'[aria-expanded=false]').wait_for()
-        move('up','[data-name]:visible')
+        # The street label can be read while still on the police side
+        # of the lookout. Keep walking to the fire side before asserting
+        # that both the heading and the on-foot inset belong to the station.
+        move('up','[data-name]:visible',via=('police-station','fire-station'))
         close=capture('closer')
         assert ['fire-station','消防局'] in close['tags'], close
         assert close['position']['x']>start['x']+2.5 and close['title']=='消防局', close
@@ -169,8 +174,8 @@ def walk(browser, url, width, out, software):
         assert p.locator(mini).is_hidden()
         assert not p.locator('.sky-tag:visible').count()
         data['directory']=p.evaluate("""async()=>{
-          const {landmarks}=await import('./city/landmarks.js');
-          return landmarks.map(d=>{
+          const {waymarks}=await import('./city/landmarks.js');
+          return waymarks.map(d=>{
             const item=document.querySelector('#city-map-content [data-place-id="'+d.id+'"]');
             return [d.name,item?.innerText.trim(),item?.querySelector('svg path')?.getAttribute('d')===d.path,
               item?.style.getPropertyValue('--badge')===d.color,item?.scrollWidth<=item?.clientWidth+1];
@@ -211,7 +216,8 @@ def walk(browser, url, width, out, software):
         press(p,'#plaza')
         p.locator('#markers').wait_for()
         p.wait_for_function("()=>!performance.getEntriesByName('island:residency').at(-1).detail.some(r=>r.lod==='near')")
-        assert p.locator('#markers [data-go] svg').count()==4
+        assert p.locator('#markers [data-go] svg').count()==5
+        assert p.locator('#markers [data-go="library"] svg').count()==1
         overview=capture('overview')
         assert not overview['tags'] and not overview['visible'], overview
         data['gl']=p.evaluate('assets')
