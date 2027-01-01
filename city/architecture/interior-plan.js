@@ -3,13 +3,33 @@ import {fixture,facingControl,inSight} from './fixtures.js';
 // An import rejected while offline can stay rejected for the lifetime
 // of the page. Keep the versioned URL on success, and give only the failed
 // module a new URL on the next visit or an explicit retry.
-export function roomAsset(file){
+export function roomAsset(file,member){
   let request,failures=0;
-  return ()=>request??=import(failures?file+'?retry='+failures:file).catch(error=>{
-    request=null;
-    failures++;
-    throw error;
-  });
+  function retryURL(){
+    // Resolve the import map first. Retrying the source path alone would
+    // silently switch a compiled district back to its unbundled source.
+    let spec=import.meta.resolve?.(file);
+    if(!spec&&typeof document!=='undefined'){
+      const map=document.querySelector('script[type="importmap"]');
+      if(map){
+        const base=document.baseURI;
+        const url=new URL(file,import.meta.url).href;
+        const entry=Object.entries(JSON.parse(map.textContent).imports)
+          .find(([key])=>key.startsWith('.')&&new URL(key,base).href===url);
+        if(entry)spec=new URL(entry[1],base).href;
+      }
+    }
+    const url=new URL(spec||file,import.meta.url);
+    url.searchParams.set('retry',failures);
+    return url.href;
+  }
+  return ()=>request??=import(failures?retryURL():file)
+    .then(module=>member?module[member]:module)
+    .catch(error=>{
+      request=null;
+      failures++;
+      throw error;
+    });
 }
 
 // Only spatial and device bindings live here. A bay without a module has

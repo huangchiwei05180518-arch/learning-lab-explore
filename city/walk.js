@@ -849,14 +849,11 @@ export async function startWalk(canvas, onChange, onLost, {stage,cards=new Map()
     glide=value;
     viewer.toggleAttribute('data-glide',!!value);
   }
-  // Recover the requested room without leaving its approach or losing the basket.
+  // Keep this document, its camera and the selected activity across retries.
   const retry=loading?.querySelector('button');
   retry?.addEventListener('click',()=>{
     if(retry.hidden||loading.hidden)return;
-    if(!blocks.retryHere(place)){
-      if(!blocks.atMall())location.reload();
-      return;
-    }
+    if(!blocks.retryHere(place))return;
     if(place.room)canvas.hidden=false;
     canvas.focus({preventScroll:true});
     notify();refresh();
@@ -1304,26 +1301,42 @@ export async function startWalk(canvas, onChange, onLost, {stage,cards=new Map()
       flying:place.flying,canTakeOff:canTakeOff(),holdOverPost:postHold(),ocean:onFoot&&!pierIn(place.x,place.z)?oceanStage(place.x,place.z):''};
   }
   let waitingForWing=false;
+  function loadingName(room){
+    if(waitingForWing)return gridHall.extension.flags;
+    if(room)return room.name;
+    if(place.room==='physics')return labZone(place).name;
+    if(place.room==='art-gallery')return artZone(place).name;
+    if(place.room==='museum')return galleryAt(place.x,place.z,place.elevation)?.title||halls.museum.room;
+    if(place.room)return halls[place.room].room;
+    const door=blocks.doorway();
+    if(door)return halls[door.id].name;
+    if(landing==='sports')return '體育館';
+    return districtById.get(landing)?.name||districtAt(place.x,place.z,place.elevation)?.name;
+  }
   function showLoading(status,room){
     if(loading){
       loading.hidden=!status||!!labView||paused||disposed||inTransit();
-      if(status!=='loading')landing='';
+      if(!status)landing='';
       const pending=!loading.hidden&&status==='loading';
       loading.classList.toggle('pending',pending);
-      // Mask a direct arrival, never a continuous crossing.
+      // Only detached interiors lack a useful view while building. Leave
+      // the actual street, approach and walking controls in sight.
       loading.classList.toggle('landing',pending&&!glide&&!room&&!!(landing||place.room)&&!visit.moving);
+      loading.classList.toggle('room-entry',pending&&!!place.room);
+      loading.classList.toggle('recover',status==='failed');
       if(canvas.getAttribute('aria-busy')!==String(pending))canvas.setAttribute('aria-busy',String(pending));
       waitingForWing=!loading.hidden&&!room&&!place.room&&
         ['gallery','sideDoor'].includes(powerStage(place.x,place.z));
-      const target=pending?(waitingForWing?gridHall.extension.flags:room?room.name:place.room==='physics'?labZone(place).name:place.room==='art-gallery'?artZone(place).name:place.room==='museum'?galleryAt(place.x,place.z,place.elevation)?.name:place.room?halls[place.room].room:landing==='sports'?'體育館':
-        districtById.get(landing)?.name||districtAt(place.x,place.z,place.elevation)?.name):'';
+      const target=status&&loadingName(room)||'街區';
       const copy=status==='failed'
-        ?(blocks.atMall()?'商場尚未載入，可重試或沿街走。':room?'室內設備未載入，可回到門口、閱讀或重試。':place.room?'3D 未載入，可先看圖文或重試。':'設施載入失敗，可重試或繼續探索')
-        :'正在載入'+(target||'街區')+'…';
+        ?(room?target+'｜室內設備未載入，可回門口。'
+          :place.room?target+' 3D 未載入，可先看圖文。'
+          :(blocks.atMall()&&!target.startsWith('商場')?'商場・':'')+target+'尚未載入，可沿路繼續走。')
+        :'正在載入'+(/^\d/.test(target)?' ':'')+target+'…';
       const label=loading.querySelector('span');
       if(status&&label.textContent!==copy)label.textContent=copy;
       retry.hidden=status!=='failed';
-      if(!retry.hidden)retry.textContent=room||place.room||blocks.atMall()?'原地重試':'重新載入';
+      if(!retry.hidden&&retry.textContent!=='原地重試')retry.textContent='原地重試';
     }
   }
   let insetStop,thumbs=null;

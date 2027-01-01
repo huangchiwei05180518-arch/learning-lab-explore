@@ -5,7 +5,7 @@ import os
 import shutil
 from pathlib import Path
 
-from browser import GUIDE, USE, choose, new_page, plaza, pose, server, settle, sync_playwright, visible_controls
+from browser import GUIDE, USE, retry_in_place, choose, new_page, plaza, pose, server, settle, sync_playwright, visible_controls
 from campus import (AREAS, PLACES, NEAR, at, close, instrument, press, save, title, view)
 
 INFO = '#city-place-toggle'
@@ -129,8 +129,7 @@ def arrivals(browser,url,width,dest):
             assert len(errors) == 1 and 'net::ERR_FAILED' in errors[0], errors
             errors.clear()
             p.unroute(route)
-            with p.expect_navigation():
-                press(p, RETRY)
+            retry_in_place(p, p.locator(RETRY))
             view(p)
             at(p,i)
             assert p.url.endswith('?place='+place)

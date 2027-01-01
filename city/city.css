@@ -599,14 +599,18 @@ body:has(.scene.scene-expanded){overflow:hidden}
 }
 @media(max-width:400px){#building-use{padding-inline:8px;font-size:.92rem;max-width:calc(100% - 134px)}}
 
-#street-load{position:absolute;bottom:17px;left:50%;transform:translateX(-50%);max-width:calc(100% - 26px);white-space:nowrap;font-size:.875rem;background:#173e3af2;color:#fffdf6;border-radius:9px;padding:8px 12px;pointer-events:none}
-@media(max-width:700px){#street-load{bottom:36%}}
-/* Distant silhouettes stay distant. A direct arrival has a lightweight
-   place screen until the detailed block is installed. Nothing resizes. */
-#viewer:has(> #street-load.landing:not([hidden])){background:
-  repeating-radial-gradient(ellipse at 77% 128%,#9cb8ad24 0 1px,transparent 2px 29px),
-  linear-gradient(133deg,#eedfc8,#e1eee6 52%,#aac7b9)}
-#viewer:has(> #street-load.landing:not([hidden])) #world{opacity:0}
+#street-load{position:absolute;z-index:4;left:50%;top:50%;transform:translate(-50%,-50%);
+  width:max-content;max-width:calc(100% - 32px);padding:11px 15px;border-radius:12px;
+  font-size:.875rem;line-height:1.45;background:#143c38f5;color:#fffdf6;pointer-events:none;
+  box-shadow:0 4px 14px #12352828;text-align:center}
+#street-load.recover{max-width:min(19rem,calc(100% - 36px));text-wrap:balance}
+#street-load.recover span{display:block}
+#street-load.recover button{font-weight:680;margin:8px auto 0;padding-inline:18px}
+/* Keep outdoor previews visible. A room has no interior geometry yet,
+   so reuse the already downloaded island view behind the room name. */
+#viewer:has(> #street-load.room-entry:not([hidden])){background:
+  linear-gradient(#11393252,#11393242),url(campus.webp) center/cover,#adc6bc}
+#viewer:has(> #street-load.room-entry:not([hidden])) #world{opacity:0}
 /* Keep the rendered island in view during map travel. Keep the map,
    full screen and return buttons available for a change of destination. */
 #viewer:has(> #street-load.landing:not([hidden])) :is(.sky-tags,#nearby-map),
@@ -616,9 +620,7 @@ body:has(.scene.scene-expanded){overflow:hidden}
   top:auto;bottom:16px;transform:translateX(-50%);font-size:14px;
   max-width:calc(100% - 36px);padding:.5rem .9rem
 }
-#street-load.pending{display:flex;align-items:center;gap:.68rem;left:50%;top:50%;bottom:auto;
-  transform:translate(-50%,-50%);padding:.7rem 1rem;white-space:normal;line-height:1.45;
-  font-weight:680;max-width:calc(100% - 32px);width:max-content;box-shadow:0 4px 14px #12352828}
+#street-load.pending{display:flex;align-items:center;gap:.68rem;min-height:44px;font-weight:680}
 #street-load.pending::before{content:'';display:block;width:18px;height:18px;border:2px solid #aad5ca70;
   border-top-color:#ffdf91;border-radius:50%;flex:none;animation:island-loading .92s linear infinite}
 @keyframes island-loading{to{transform:rotate(1turn)}}
@@ -1415,7 +1417,8 @@ body:has(.scene.scene-expanded){overflow:hidden}
 }
 @media(max-width:650px) and (pointer:coarse){
   #viewer.museum-tour .viewer-bottom:has(#building-visit:not([hidden])) #near-action:not([hidden]){font-size:.9rem}
-  #viewer.museum-tour #near-action::before{content:'互動';color:#9ce1cc;font-size:.75rem;letter-spacing:.08em}
+  /* With no route button, this action sits on a light surface. */
+  #viewer.museum-tour #near-action::before{content:'互動';color:inherit;margin-inline-end:.32em;font-size:.75rem;letter-spacing:.08em}
 }
 @media(max-width:365px){
   #viewer.museum-tour .viewer-bottom:has(#building-visit:not([hidden])) :is(#near-action,#building-use,#building-visit):not([hidden]){

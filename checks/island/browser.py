@@ -132,6 +132,24 @@ def choose(page, place, block=None):
     settle(page)
 
 
+def retry_in_place(page, retry):
+    """Recovery must not recreate the page, reset the pose or exit fullscreen."""
+    origin = page.evaluate('performance.timeOrigin')
+    here = pose(page)
+    full = page.locator('#scene-fullscreen')
+    previous = full.get_attribute('aria-pressed')
+    assert retry.inner_text() == '原地重試'
+    assert '重試載入室內' not in page.locator('#walking-cue').inner_text()
+    if page.evaluate('navigator.maxTouchPoints'):
+        retry.tap()
+    else:
+        retry.press('Enter')
+    page.locator('#street-load').wait_for(state='hidden')
+    assert page.evaluate('performance.timeOrigin') == origin
+    assert full.get_attribute('aria-pressed') == previous
+    assert pose(page) == here
+
+
 def choose_walk(page, destination, switch=USE):
     """E or the same touch target changes the itinerary, only F moves."""
     control = page.locator(switch)
@@ -679,8 +697,7 @@ def check_recovery(browser, url, width, dpr, dest):
     assert '望火樓' in page.locator('#city-place-controls').inner_text()
     page.locator('button[aria-label="關閉觀察選單"]').click()
     page.unroute(blocked)
-    with page.expect_navigation():
-        retry.click()
+    retry_in_place(page, retry)
     page.locator(GUIDE).wait_for(state='visible')
     assert page.locator('#street-load').is_hidden()
     assert page.locator('#location').inner_text()=='消防局'

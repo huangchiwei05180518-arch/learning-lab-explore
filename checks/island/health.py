@@ -4,7 +4,7 @@ import json
 import os
 import shutil
 from pathlib import Path
-from browser import (GUIDE, USE, sync_playwright, server, new_page, act, settle, pose,
+from browser import (retry_in_place, GUIDE, USE, sync_playwright, server, new_page, act, settle, pose,
                      follow, capture, choose, plaza, resources, transferred)
 
 PROBE = """{
@@ -311,8 +311,7 @@ def lost_district(b,url,width):
             page.locator('button[aria-label="關閉觀察選單"]').click()
         assert pose(page)==here and retry.is_visible()
         page.unroute(pattern)
-        with page.expect_navigation():
-            retry.click()
+        retry_in_place(page, retry)
         page.locator(GUIDE).wait_for()
         assert page.locator(USE).is_visible() and not retry.is_visible()
         assert not errors,errors

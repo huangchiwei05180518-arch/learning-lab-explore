@@ -174,72 +174,53 @@ function postProfile(b){
   for(const u of post.posts)rect(u,0x214353,1.55,3.1);
   rect(post.shade,0x2e5261,3.067,.182);
 }
-// A failed module URL can stay rejected even after reconnecting. Reuse
-// the successful entry for the rest of this tab, never a failed promise.
-// Only a failed request gets a fresh URL. All static imports in the public
-// mall bundle were already resolved on the way into the plaza.
-let mallRequest,mallAttempt=0;
-function loadMall(){
-  if(!mallRequest){
-    let request;
-    if(mallAttempt){
-      const url=new URL(import.meta.resolve?.('./mall.js')||'./mall.min.js',import.meta.url);
-      url.searchParams.set('retry',mallAttempt);
-      request=import(url.href);
-    }else request=import('./mall.js');
-    mallRequest=request.then(m=>m.mall,error=>{
-      mallRequest=null;
-      mallAttempt++;
-      throw error;
-    });
-  }
-  return mallRequest;
-}
+// Use the same lazy request and retry policy for outdoor and indoor
+// entries. The district owner alone decides whether a response may mount.
 export const blocks=[
   {id:'camp-yard',places:[],bounds:post.bounds,range:9.45,preview:postProfile,
-    load:()=>import('./camp-yard.js')},
+    load:roomAsset('./camp-yard.js')},
   {id:spaceCentre.id,site:spaceCentre,places:['spaceport'],range:5.81,frontDoor:true,
-    preview:launchProfile,load:()=>import('./spaceport.js')},
+    preview:launchProfile,load:roomAsset('./spaceport.js')},
   {id:skyDeck.id,site:skyDeck,places:['observatory'],range:4.96,frontDoor:true,
-    preview:skyProfile,load:()=>import('./sky-studio.js')},
+    preview:skyProfile,load:roomAsset('./sky-studio.js')},
   {id:school.id,site:school,places:['school'],range:6.82,frontDoor:true,
-    preview:schoolProfile,load:()=>import('./civic-landmarks/school-entry.js')},
+    preview:schoolProfile,load:roomAsset('./civic-landmarks/school-entry.js')},
   {id:library.id,site:library,places:['library'],range:5.25,frontDoor:true,
-    preview:libraryProfile,load:()=>import('./civic-landmarks/library-entry.js')},
+    preview:libraryProfile,load:roomAsset('./civic-landmarks/library-entry.js')},
   {id:gym.id,site:gym,places:['sports'],range:5.7,frontDoor:true,tile:22,
-    preview:gymProfile,load:()=>import('./gym.js')},
+    preview:gymProfile,load:roomAsset('./gym.js')},
   // A campus interior is chosen by its door. It has no street radius
   // and shares the same exclusive owner and release accounting as a block.
   ...doors.map(({id})=>({id,room:true,places:[id],
     load:()=>campusRoom().then(m=>m.room(id))})),
   {id:fire.id,site:fire,places:Object.keys(fire.entrances),preview:fireSilhouette,
-    load:()=>import('./firehouse.js').then(m=>m.firehouse)},
+    load:roomAsset('./firehouse.js','firehouse')},
   {id:mall.id,site:mall,places:Object.keys(mall.entrances),lane:mall.approach,preview:mallSilhouette,
-    load:loadMall},
+    load:roomAsset('./mall.js','mall')},
   {id:civic.id,site:civic,places:Object.keys(civic.entrances),preview:b=>{civicSilhouette(b);policeEmblem(b);},
-    load:()=>import('./civic.js')},
+    load:roomAsset('./civic.js')},
   {id:marketSite.id,site:marketSite,places:Object.keys(marketSite.entrances),preview:marketSilhouette,range:4.35,
-    load:()=>import('./market.js')},
+    load:roomAsset('./market.js')},
   {id:airfield.id,site:airfield,places:Object.keys(airfield.entrances),preview:airportStreet,
-    load:()=>import('./civic-landmarks/air-entry.js')},
+    load:roomAsset('./civic-landmarks/air-entry.js')},
   {id:harbour.id,site:harbour,places:Object.keys(harbour.entrances),preview:portSilhouette,previewReach:24,
-    load:()=>import('./civic-landmarks/port-entry.js')},
+    load:roomAsset('./civic-landmarks/port-entry.js')},
   {id:clinic.id,site:clinic,places:Object.keys(clinic.entrances),preview:hospitalStreet,threshold:waitAtDoor,
-    load:()=>import('./clinic.js')},
+    load:roomAsset('./clinic.js')},
   {id:farm.id,site:farm,places:Object.keys(farm.entrances),preview:farmSilhouette,
-    load:()=>import('./farm.js')},
+    load:roomAsset('./farm.js')},
   // These exhibits face the shopping street. They need no geometry
   // download for visitors continuing on the far pavement to the pier.
   {id:gridHall.id,site:gridHall,places:Object.keys(gridHall.entrances),lane:gridHall.approach,range:4.12,
-    preview:b=>gallerySilhouette(b,gridHall,0x9b5735),load:()=>import('./power-studio.js')},
+    preview:b=>gallerySilhouette(b,gridHall,0x9b5735),load:roomAsset('./power-studio.js')},
   {id:waferLab.id,site:waferLab,places:Object.keys(waferLab.entrances),lane:waferLab.approach,range:4.12,
-    preview:b=>gallerySilhouette(b,waferLab,0x226274),load:()=>import('./wafer-studio.js')},
+    preview:b=>gallerySilhouette(b,waferLab,0x226274),load:roomAsset('./wafer-studio.js')},
   {id:metroLine.id,site:metroLine,places:Object.keys(metroLine.entrances),range:3.36,
-    preview:b=>platforms.forEach(p=>buildMetroStation(b,p)),load:()=>import('./metro-studio.js')},
+    preview:b=>platforms.forEach(p=>buildMetroStation(b,p)),load:roomAsset('./metro-studio.js')},
   {id:busLine.id,site:busLine,places:Object.keys(busLine.entrances),range:.31,preview:shuttleSilhouette,
-    load:()=>import('./shuttle-studio.js')},
+    load:roomAsset('./shuttle-studio.js')},
   {id:stationSite.id,site:stationSite,places:Object.keys(stationSite.entrances),range:5.6,
-    preview:stationSilhouette,load:()=>import('./station-studio.js')}
+    preview:stationSilhouette,load:roomAsset('./station-studio.js')}
 ];
 const shuttleBlock=blocks.find(b=>b.site===busLine);
 // The centre inherits the deck's orientation. Measure the walkway from
@@ -658,7 +639,9 @@ export function createBlocks({scene,software,equipment,refresh,frameInlay,measur
     if(target?.room&&!place.room){
       const door=rooms.get(target.id).door;
       const [x,z]=door.site.local(place.x,place.z);
-      return Math.abs(x)<=door.half&&z<.82&&active.get(target.id)?.loading?'loading':'';
+      if(Math.abs(x)>door.half||z>=.82)return '';
+      const rec=active.get(target.id);
+      return rec?.failed?'failed':rec?.loading?'loading':'';
     }
     if(target===shuttleBlock){
       if(!besideBus(place))return '';
@@ -689,21 +672,16 @@ export function createBlocks({scene,software,equipment,refresh,frameInlay,measur
     atMall:()=>owner===mall.id,
     retryHere(place){
       const rec=active.get(owner),room=entered(rec,place);
-      if(rec?.site===mall&&rec.failed&&!rec.loading){
+      if(rec?.failed&&!rec.loading){
+        const block=blocks.find(b=>b.id===owner);
+        if(!block||!rec.requested||nearest(place)!==block)return false;
         rec.failed=false;
-        load(blocks.find(b=>b.site===mall),rec,false);
+        load(block,rec,false);
         return true;
       }
-      if(place.room&&rec?.id===place.room&&rec.failed){
-        const block=blocks.find(b=>b.room&&b.id===rec.id);
-        if(!block)return false;
-        rec.failed=false;
-        load(block,rec);
-        return true;
-      }
-      if(!room||!rec.child?.failed)return false;
+      if(!room||!rec.child?.failed||rec.child.loading)return false;
       rec.child.failed=false;
-      load(room,rec.child);
+      load(room,rec.child,false);
       return true;
     },
     doorway:()=>rooms.get(owner)?.door,

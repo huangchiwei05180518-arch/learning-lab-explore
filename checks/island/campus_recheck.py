@@ -17,7 +17,8 @@ NOTE = '#campus-wayfinding'
 
 def ready(p, block):
     p.wait_for_function("""id=>performance.getEntriesByName('island:residency').at(-1)
-      ?.detail.some(t=>t.lod==='near'&&t.id===id) && document.querySelector('#street-load').hidden""",
+      ?.detail.some(t=>t.lod==='near'&&t.id===id) && document.querySelector('#street-load').hidden
+      && !document.querySelector('#viewer[data-glide]')""",
                         arg=block, timeout=60000)
     settle(p)
 
@@ -146,9 +147,9 @@ def tour(browser, url, width, dest):
             pattern=f'**/architecture/{block}.js*'
             p.route(pattern, lambda route: held.append(route))
             jump(p,place)
-            g('#street-load.landing').wait_for(state='visible')
+            g('#street-load.pending').wait_for(state='visible')
             assert name in g('#street-load').inner_text()
-            assert g('#world').evaluate("el=>getComputedStyle(el).opacity==='0'&&el.getAttribute('aria-busy')==='true'")
+            assert g('#world').evaluate("el=>getComputedStyle(el).opacity==='1'&&el.getAttribute('aria-busy')==='true'")
             assert g('#street-load').evaluate('el=>el.getBoundingClientRect().height>=42')
             before=g('#viewer').bounding_box()
             save(p,dest,block+'-loading')

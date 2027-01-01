@@ -3,7 +3,7 @@ import argparse
 import os
 import shutil
 from pathlib import Path
-from browser import (sync_playwright, server, new_page, GUIDE, USE, choose, plaza, settle,
+from browser import (retry_in_place, sync_playwright, server, new_page, GUIDE, USE, choose, plaza, settle,
                      pose, act, follow, align_wafer, resources, transferred, visible_controls)
 
 PANEL='#city-place-controls'
@@ -225,8 +225,7 @@ def recovery(browser,url,width,captures):
         trigger(page,CLOSE)
         assert pose(page)==original
         page.unroute(pattern)
-        with page.expect_navigation():
-            retry.click()
+        retry_in_place(page, retry)
         page.locator(GUIDE).wait_for()
         assert pose(page)==original
         print('OK missing module, flat fallback and retry',id,width,flush=True)

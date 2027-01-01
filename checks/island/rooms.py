@@ -243,13 +243,52 @@ def failures(browser,url,width):
     assert not errors,errors
     page.close()
 
-    # Direct links can go into the experiment before the lazy shell resolves.
+    # A direct experiment waits for its own module with the door and exit
+    # available. Only the actions of a ready lab may replace this stage.
+    delayed = new_page(browser, url, width, errors, 2 if width == 390 else 1)
+    held = []
+    module = '**/city/architecture/quantum-interior.js*'
+    delayed.route(module, lambda r: held.append(r))
+    with delayed.expect_request(module):
+        delayed.goto(url+'?exhibit=double-slit', wait_until='domcontentloaded')
+    loading = delayed.locator('#street-load.pending')
+    loading.wait_for()
+    assert '量子實驗室' in loading.inner_text()
+    assert delayed.locator('#plaza').is_visible()
+    assert delayed.locator('#city-lab').is_hidden()
+    assert delayed.locator('#near-action').is_hidden()
+    origin = delayed.evaluate('performance.timeOrigin')
+    for _ in range(100):
+        if held:
+            break
+        delayed.wait_for_timeout(20)
+    assert len(held) == 1
+    held.pop().continue_()
+    delayed.locator('#lab-forecast').wait_for()
+    assert delayed.locator('#street-load').is_hidden()
+    assert delayed.evaluate('performance.timeOrigin') == origin
+    assert not errors, errors
+    delayed.close()
+
+    # A missing room still offers the same material at the bookmarked experiment.
     page=new_page(browser,url,width,errors)
     page.route(pattern,lambda r:r.abort())
     page.goto(url+'?exhibit=double-slit',wait_until='domcontentloaded')
     page.locator('#exhibit[open]').wait_for()
     assert '3D 未載入' in page.locator('#exhibit-title').inner_text()
     assert page.locator('#exhibit-body [data-city-article]').count()>=1
+    push(page,'#close-exhibit')
+    option = page.locator('#near-action')
+    assert option.inner_text() == '開啟雙縫備援'
+    if width < 600:
+        assert option.evaluate("""el=>{
+          const tag=getComputedStyle(el,'::before');
+          return tag.content.includes('互動') && tag.color===getComputedStyle(el).color &&
+            el.scrollWidth<=el.clientWidth+1 && el.scrollHeight<=el.clientHeight+1;
+        }""")
+    assert '原地重試' in page.locator('#walking-cue').inner_text()
+    push(page,'#near-action')
+    page.locator('#exhibit[open]').wait_for()
     push(page,'#close-exhibit')
     push(page,'#return-to-entry')
     page.locator('#world').wait_for()

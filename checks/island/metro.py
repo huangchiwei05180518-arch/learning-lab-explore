@@ -3,7 +3,7 @@ import argparse
 import os
 import shutil
 from pathlib import Path
-from browser import (new_page, choose, capture, server, sync_playwright, settle, act, follow,
+from browser import (retry_in_place, new_page, choose, capture, server, sync_playwright, settle, act, follow,
                      visible_controls, pose, GUIDE, USE, plaza, resources, transferred)
 from crossings import INSTRUMENT, rail_trip
 
@@ -148,8 +148,7 @@ def failures(browser,url,width):
     push(page,CLOSE)
     assert pose(page)==before
     page.unroute(pattern)
-    with page.expect_navigation():
-        retry.click()
+    retry_in_place(page, retry)
     page.locator(GUIDE).wait_for()
     assert pose(page)==before
     along(page,'x',25.41)

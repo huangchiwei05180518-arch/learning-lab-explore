@@ -3,7 +3,7 @@ import argparse
 import os
 from pathlib import Path
 import shutil
-from browser import (new_page, server, sync_playwright, choose, act, follow, GUIDE, USE,
+from browser import (retry_in_place, new_page, server, sync_playwright, choose, act, follow, GUIDE, USE,
                      capture, visible_controls, pose, settle, plaza, resources, check_arrival)
 from crossings import INSTRUMENT, stride
 from shuttle import wait_area
@@ -215,8 +215,7 @@ def recovery(browser,url,width,dest=None):
     assert '站前找三處' in page.locator(MENU).inner_text()
     push(page,CLOSE)
     page.unroute(pattern)
-    with page.expect_navigation():
-        page.locator('#street-load button').click()
+    retry_in_place(page, page.locator('#street-load button'))
     wait_area(page,'rail')
     for _ in range(6):
         follow(page)

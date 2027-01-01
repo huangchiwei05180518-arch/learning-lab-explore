@@ -794,6 +794,14 @@ function showState(next){
   viewer.classList.toggle('museum-tour',touring);
   if(whenReady&&!next.arriving){const fn=whenReady;whenReady=null;queueMicrotask(()=>fn(state));}
   if(next.mode==='walk'&&(next.power||next.inRoom==='physics'||next.inRoom==='museum'||next.door))startTrail();
+  // Reuse the first-load queue for a direct link or an early click at the
+  // door. Leaving the room cancels it, even if the import settles later.
+  if(queuedPhysics&&!booting&&(!inLab||!next.arriving)){
+    queuedPhysics=false;
+    if(inLab&&next.near==='physics')queueMicrotask(()=>{
+      if(!cameraMode&&!dialog.open&&state.near==='physics'&&state.inRoom==='physics')openExhibit('physics');
+    });
+  }
   // A direct experiment link can start before the lab's lazy shell arrives.
   // Hand the reader the same article fallback if that separate request fails.
   if(next.roomUnavailable&&next.inRoom==='physics'&&cameraMode){
@@ -905,7 +913,10 @@ function showState(next){
   roundAlt.hidden=!patrol?.alt;
   if(!roundAlt.hidden)setText(roundAlt,patrol.alt);
   roundQuit.hidden=!patrol?.note||patrol.done;
-  const cue=path?path.label:next.pausedWalk?(touchGuide?'已停步，點「下一步」繼續。':'已停步，按 F 繼續。'):next.selectedWalk?(touchGuide?'點「下一步」出發，再點一次停下。':'按 F 出發，再按一次停下。'):patrol?.note?patrol.note:order?.note?order.note:!clinicCase.hidden?(entryPrompt||'衛教走正門，急診在左側。'):entryPrompt||(next.door?'你在'+rooms[next.door].name+'門外，身後是中央廣場。':'')||wayNote||entrance||(guided?(next.roomUnavailable?'可以先按「觀察」閱讀，或重試載入室內。':
+  const flatLab=inLab&&next.roomUnavailable&&next.near==='physics';
+  const recovery=flatLab?'可先讀圖解，或按「原地重試」。'
+    :touring?'可按「原地重試」，或先回廣場。':'可先按「觀察」閱讀，或按「原地重試」。';
+  const cue=path?path.label:next.pausedWalk?(touchGuide?'已停步，點「下一步」繼續。':'已停步，按 F 繼續。'):next.selectedWalk?(touchGuide?'點「下一步」出發，再點一次停下。':'按 F 出發，再按一次停下。'):patrol?.note?patrol.note:order?.note?order.note:!clinicCase.hidden?(entryPrompt||'衛教走正門，急診在左側。'):entryPrompt||(next.door?'你在'+rooms[next.door].name+'門外，身後是中央廣場。':'')||wayNote||entrance||(guided?(next.roomUnavailable?recovery:
     waiting?'正在準備導覽，載入後可以跟著走。':next.guiding?'沿著走道前進，隨時可以停下來。':
     twoThumbs?'左手推搖桿，右側滑動轉向。按「下一步」跟著走。':
     touchGuide?'按「下一步」跟著走，也能用箭頭自由探索。':'按 F 跟著走，也能用方向鍵自由探索。'):
@@ -918,7 +929,7 @@ function showState(next){
   const leaving=actions[completedRoom]&&measured(actions[completedRoom]);
   const remaining=leaving&&firstPending();
   const suggestion=next.pausedWalk||next.selectedWalk?'':next.atRack&&!next.guiding&&!cameraMode&&!recall?'點板去發射。':order||!cue||atPorch||path||cameraMode||expansion.active||next.inspection||next.flying||next.labWall&&next.labFeedback?''
-    :inLab&&next.roomUnavailable?'可以重新載入，或用圖文備援。'
+    :next.roomUnavailable?''
     :inLab&&!next.arriving?(next.near?'操作雙縫，或到左邊換狹縫板。':!$('building-use').hidden?'按「'+$('building-use').textContent+'」。':'按「出館」回到門口。')
     :art?(next.near?'按「試皮影」調整影偶距離。':next.arriving?'':!$('building-use').hidden?'按「'+$('building-use').textContent+'」。':'按「出館」回到門口。')
     :museum&&next.museumShadow==='theatre'?'選「試皮影」移動影偶。'
@@ -963,14 +974,14 @@ function showState(next){
   setText(flightToggle,next.flying?'降落':'飛行');
   const porch=shadowReady();
   const gymAction=flatGym||next.sportsAction&&!cameraMode;
-  nearButton.hidden=(!state.near&&!next.door&&!porch&&!gymAction)||!!cameraMode||!!(touring&&next.guiding);
+  nearButton.hidden=queuedPhysics||(!state.near&&!next.door&&!porch&&!gymAction)||!!cameraMode||!!(touring&&next.guiding);
   nearButton.disabled=queuedPhysics;
   if(flatGym||next.sportsAction==='bia')nearButton.setAttribute('aria-haspopup','dialog');else nearButton.removeAttribute('aria-haspopup');
   if(next.door)setText(nearButton,'進入'+rooms[next.door].name);
   else if(flatGym)setText(nearButton,'圖文備援 · 試測身體組成');
   else if(gymAction)setText(nearButton,next.sportsAction==='bia'?'試測身體組成':next.sportsAction==='basket'?(next.sportsCharging?'放開出手':'按住投籃'):next.sportsAction.includes('Entry')?'下水':'上岸');
   else if(porch)setText(nearButton,'試皮影');
-  else if(state.near)setText(nearButton,queuedPhysics?'正在載入 3D 實驗室…':rooms[state.near].action);
+  else if(state.near)setText(nearButton,flatLab?'開啟雙縫備援':rooms[state.near].action);
   walking.sync(next);
   const civicInside=civicRoomById.get(next.civicRoom);
   const bay=next.fireZone==='車庫';
@@ -1676,7 +1687,11 @@ function openExhibit(id){
     else canvas.focus({preventScroll:true});
     return;
   }
-  if(id==='physics' && booting){queuedPhysics=true;showState(state);return;}
+  if(id==='physics'&&(booting||engine&&state.inRoom==='physics'&&state.arriving)){
+    queuedPhysics=true;
+    showState(state);
+    return;
+  }
   if(id==='physics' && engine&&!state.roomUnavailable){enterLab();return;}
   openDialog(id);
 }
@@ -1946,7 +1961,7 @@ function stage(detail){
     if(initialPlace===rainAddress.id&&atRainWing(state.power))requestAnimationFrame(fitWalk);
     if(returnSnapshot){
       go('physics');
-      if(engine&&!returnSnapshot.fallback)enterLab();
+      if(engine&&!returnSnapshot.fallback)openExhibit('physics');
       else openDialog('physics');
     }else if(initialLab&&!interacted){
       go('physics');openExhibit('physics');

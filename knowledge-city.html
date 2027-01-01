@@ -8,7 +8,7 @@
   <meta name="description" content="從中央廣場走進實驗樓、美術館、博物館、教學醫院和臺灣生態步道，也能從觀月台飛往太陽系。">
   <link rel="stylesheet" href="quantum.css">
   <link rel="stylesheet" href="article-card-return.css">
-  <link rel="stylesheet" href="city/city.min.css?v=slit-prediction-1">
+  <link rel="stylesheet" href="city/city.min.css?v=district-retry-1">
   <link rel="stylesheet" href="city/overlay.css?v=city-wafer-overlay-1">
   <link rel="stylesheet" href="city/wafer-line.css?v=wafer-yield-1">
   <link rel="stylesheet" href="city/wafer-line-expose.css?v=wafer-yield-1">
@@ -85,7 +85,7 @@
       "./city/architecture/air-interior.js":"./city/architecture/air-interior.js?v=island-air-atlas-1",
       "./city/architecture/cloud-garden.js":"./city/architecture/cloud-garden.js?v=line2-air-1",
       "./city/architecture/terminal.js":"./city/architecture/terminal.js?v=island-air-lane-1",
-      "./city/architecture/interior-plan.js":"./city/architecture/interior-plan.js?v=line2-exhibits-1",
+      "./city/architecture/interior-plan.js":"./city/architecture/interior-plan.js?v=district-retry-1",
       "./city/architecture/air-rim.js":"./city/architecture/air-rim.min.js?v=island-landing-1",
       "./city/architecture/air-hall.js":"./city/architecture/air-hall.js?v=island-air-lane-1",
       "./city/airport-landside.js?v=city-airport-landside-1":"./city/airport-landside.js?v=island-curb-1",
@@ -121,7 +121,7 @@
       "./city/architecture/shell.js":"./city/architecture/shell.min.js?v=arena-shift-1",
       "./city/architecture/plaza-forms.js":"./city/architecture/plaza-forms.min.js?v=line2-learning-1",
       "./city/architecture/street-forms.js":"./city/architecture/street-forms.min.js?v=box-office-1",
-      "./city/architecture/blocks.js":"./city/architecture/blocks.min.js?v=clinic-entry-1",
+      "./city/architecture/blocks.js":"./city/architecture/blocks.min.js?v=district-retry-1",
       "./city/architecture/port-verge.js":"./city/architecture/port-verge.js?v=1",
       "./city/architecture/cinema.js":"./city/architecture/cinema.js?v=arcade-2",
       "./city/architecture/exhibition-data.js":"./city/architecture/exhibition-data.js?v=line2-exhibits-1",
@@ -281,7 +281,7 @@
       "./city/architecture/rail-hall.js":"./city/architecture/rail-hall.js?v=island-rail-note-1",
       "./city/station-line.js":"./city/station-line.js?v=island-rail-note-1",
       "./city/map-path.js":"./city/map-path.js?v=2",
-      "./city/walk.js?v=island-streets-1":"./city/walk.min.js?v=duty-entrance-1",
+      "./city/walk.js?v=island-streets-1":"./city/walk.min.js?v=district-retry-1",
       "./city/world.js?v=island-streets-1":"./city/world.min.js?v=z01a-1",
       "./city/world.js?v=ribbon-edge-1":"./city/world.min.js?v=z01a-1"
     },"scopes":{"./city/flight/":{
@@ -298,7 +298,7 @@
   <script src="content-route-data.js?v=field-readings-1" defer></script><script src="article-card-return.js?v=field-readings-1" defer></script>
   <script src="experiment-search-return.js?v=island-station-1" defer></script>
   <link rel="stylesheet" href="city/first-route.css">
-  <script type="module" src="city/city.js?v=slit-prediction-1"></script>
+  <script type="module" src="city/city.js?v=district-retry-1"></script>
   <link rel="stylesheet" href="city/power/embed/city-station.css?v=city-power-compact-1">
   <link rel="stylesheet" href="city/shadow/embed.css?v=island-porch-1">
   <link rel="stylesheet" href="city/island-handoff.css">
@@ -343,7 +343,24 @@
             if(e.detail)phase.textContent=e.detail;
             else finish();
           });
-          document.querySelector('script[src^="city/city.js"]').addEventListener('error',()=>box.hidden=true);
+          // A failed entry module cannot install the island controls.
+          // The poster and material links remain available without it.
+          function entryFailed(){
+            box.hidden=true;
+            document.querySelector('.island-intro > span').textContent='可先往下看場館介紹，或選「搜尋」開圖解。';
+            document.querySelectorAll('.city-title button,#viewer button').forEach(b=>b.hidden=true);
+            const notice=document.getElementById('street-load');
+            const retry=notice.querySelector('button');
+            notice.className='recover';
+            notice.querySelector('span').textContent='島嶼未載入。請檢查連線再試。';
+            retry.textContent='重新進島';
+            retry.onclick=()=>location.reload();
+            notice.hidden=retry.hidden=false;
+          }
+          document.querySelector('script[src^="city/city.js"]').addEventListener('error',()=>{
+            if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',entryFailed,{once:true});
+            else entryFailed();
+          },{once:true});
         })();
       </script>
     </header>
@@ -407,7 +424,8 @@
             entry.addEventListener('error', () => {
               clearTimeout(slow);
               label.textContent = target + '暫時無法載入';
-              offerRetry();
+              poster.style.removeProperty('visibility');
+              wait.remove();
             }, {once:true});
             entry.addEventListener('load', () => {
               clearTimeout(slow);
@@ -435,7 +453,7 @@
           <button id="return-to-entry" type="button" hidden>回到入口</button>
         </div>
         <div id="street-load" hidden>
-          <span role="status"></span><button type="button" hidden>重新載入</button>
+          <span role="status"></span><button type="button" hidden>原地重試</button>
         </div>
         <div class="viewer-bottom">
           <button class="walk-button" id="walk" hidden>開始漫步 <b aria-hidden="true">↗</b></button>
