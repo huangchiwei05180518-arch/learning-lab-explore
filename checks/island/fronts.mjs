@@ -101,8 +101,15 @@ for(const id of ['fire','civic','mall']){
         // The atlas also stores paving and the live picture. They must
         // stay out of the group switched off by "收起建築標示".
         const surfaces=list.filter(m=>m.userData.surface);
-        assert.equal(surfaces.filter(m=>!m.userData.channel).length,4,'floor lost with labels');
-        assert.ok(surfaces.some(m=>m.userData.channel==='projector'&&m.userData.active));
+        const floors=surfaces.filter(m=>!m.userData.film&&!m.userData.channel);
+        assert.deepEqual(floors.map(m=>m.userData.shop??'arcade').sort(),
+          ['arcade','cinema','clothing-shop','shopping-centre'],'floor lost with labels');
+        // The second house has a separate screen. Its unpowered image is
+        // always visible and must never count as a fifth floor.
+        const screens=surfaces.filter(m=>m.userData.film).map(m=>m.userData);
+        assert.deepEqual(screens.map(m=>m.film).sort(),[1,2]);
+        assert.ok(screens.some(m=>m.film===1&&m.channel==='projector'&&m.active));
+        assert.ok(screens.some(m=>m.film===2&&!m.channel));
       }
     }
     if(id==='civic'){
