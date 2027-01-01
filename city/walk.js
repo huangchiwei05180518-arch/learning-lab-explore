@@ -9,7 +9,7 @@ import {atCampus,schoolEquipment,libraryEquipment,board} from './architecture/le
 import {createEquipment} from './architecture/equipment.js';
 import {createIslandLine,railLanding} from './station-line.js';
 import {devices as portEquipment,walks as portWalks} from './architecture/port-plan.js';
-import {labKeys,labZone,labDevice,labLens,comparisonMonitor,tallies,labEyeHeight,nearLabSteps,labTread} from './architecture/quantum-layout.js';
+import {labKeys,benchStop,plateHit,labZone,labDevice,labLens,comparisonMonitor,tallies,labEyeHeight,nearLabSteps,labTread} from './architecture/quantum-layout.js';
 import {artZone,artWork,artLens} from './architecture/art-layout.js';
 import {model as shadowModel,measure as readShadow} from './shadow/model.mjs';
 import {galleryAt,galleryDevice,galleryLens} from './architecture/museum-layout.js';
@@ -1053,13 +1053,20 @@ export async function startWalk(canvas, onChange, onLost, {stage,cards=new Map()
       ...nearby.flatMap(district=>districtGroups.get(key(district)).children)]);
     measure('scene','');
   }
-  let readingBoard=false;
+  let readingBoard=false,benchApproach=null;
   function viewpoint(){
     readingBoard=false;
     if(inspection)inspection.aim(camera);
     else if(labView){
       const view=slitView(labView,camera.aspect,lastExperiment[3]?.monitor);
       camera.fov=view.fov;camera.position.fromArray(view.eye);camera.lookAt(...view.at);
+      if(benchApproach){
+        const {eye,rotation,fov,start}=benchApproach;
+        const t=Math.min(1,(performance.now()-start)/530),a=1-t*t*(3-2*t);
+        camera.position.lerp(eye,a);camera.quaternion.slerp(rotation,a);
+        camera.fov+=(fov-camera.fov)*a;
+        if(t===1)benchApproach=null;
+      }
     }else if(shuttle.aboard()){
       const {x,y,z,yaw}=shuttle.pose;
       if(onboard){
@@ -1154,7 +1161,8 @@ export async function startWalk(canvas, onChange, onLost, {stage,cards=new Map()
       const reader=physics?(work==='labBench'||status==='failed'):art?(work==='city-museum-shadow'||status==='failed'):near&&(!gallery||work==='city-museum-ribbon');
       const lab=physics&&!status&&getLab();
       const totals=lab&&tallies(lab);
-      const labFeedback=!lab?'':work==='labPlate'?'已裝上'+lab.experiments[lab.mode].label+'。'
+      const labFeedback=!lab?'':work==='labPlate'?lab.experiments[lab.mode].label+'｜'+
+        ({single:'先看亮點集中在哪',double:'多開一道會有條紋嗎？',marked:'還有條紋嗎？'})[lab.mode]
         :work==='labBench'?lab.experiments[lab.mode].label+'，已有 '+lab.experiments[lab.mode].hits.length+' 個落點。'
         :work==='labGraph'?equipment.active(work)?'同量，每組 '+Math.min(...totals)+' 點。':'全部落點，由上到下 '+totals.join('、')+' 點。'
         :work==='labCompare'?'三組可各取 '+Math.min(...totals)+' 點比較。'
@@ -1165,7 +1173,7 @@ export async function startWalk(canvas, onChange, onLost, {stage,cards=new Map()
       const shadow=work==='city-museum-shadow'?'theatre':museumShadowStage(place.x,place.z);
       return {hall,mode:place.mode,inRoom:place.room,near:reader?hall:null,
         galleryId:gallery?.id,galleryHint:gallery?.hint,insideFront:!!gallery&&!place.elevation&&place.z> -1.4&&Math.cos(place.yaw)>.7,
-        artFeedback,labFeedback,labWall:!!lab&&work==='labCopy',
+        artFeedback,labFeedback,atRack:work==='labPlate'&&!!lab,labWall:!!lab&&work==='labCopy',
         roomArea:physics?labZone(place).name:art?artZone(place).name:gallery?.title,museumShadow:gallery&&!place.elevation&&!near?shadow:'',
         guiding:visit.moving,path:visit.progress,arrival:visit.feedback(),
         pressing:work==='qiaotou-sugar-press'&&!status?(equipment.active(work)?'pressed':'ready'):'',
@@ -1649,7 +1657,15 @@ export async function startWalk(canvas, onChange, onLost, {stage,cards=new Map()
         pickWestDoor(clientX,clientY))return true;
     // Shelf activation comes from a click or the end of a single touch.
     // A pointerup reserved for a doorway cannot open a purchase dialog.
-    if(doorOnly||!useButton||useButton.hidden)return false;
+    if(!useButton||useButton.hidden)return false;
+    if(useButton.dataset.equipment==='labPlate'&&!visit.moving&&!labView&&place.room==='physics'){
+      const r=canvas.getBoundingClientRect(),cast=new T.Raycaster();
+      cast.setFromCamera(new T.Vector2((clientX-r.left)/r.width*2-1,1-2*(clientY-r.top)/r.height),camera);
+      const key=plateHit(cast.ray.origin,cast.ray.at(1,new T.Vector3()));
+      if(!key)return false;
+      onLab(key,true);return true;
+    }
+    if(doorOnly)return false;
     if(useButton.dataset.equipment==='studyShelf'&&!visit.moving){
       const item=sale.shelf(place);
       if(!item)return false;
@@ -1931,14 +1947,14 @@ export async function startWalk(canvas, onChange, onLost, {stage,cards=new Map()
         dirty=true;
       }
     }
-    if(dirty){
+    if(dirty||benchApproach){
       draw();dirty=false;
       if(glide?.done){setGlide(null);notify();refresh();}
       // WebKit can composite a cleared canvas even after a successful draw
       // at a new size. Present once more at that size before going idle.
       if(context&&resized)refresh();
     }
-    if(!frame&&(leavingLab||(glide&&!glide.waiting)||streetMap?.moving()||equipment.moving||visit.moving||keys.size||thumbs?.height||visualLift!==place.lift||metro.moving()||
+    if(!frame&&(benchApproach||leavingLab||(glide&&!glide.waiting)||streetMap?.moving()||equipment.moving||visit.moving||keys.size||thumbs?.height||visualLift!==place.lift||metro.moving()||
         islandLine.moving()||shuttle.riding()||sportsFlight||shotStart!==null))frame=requestAnimationFrame(tick);
   }
   window.addEventListener('island-display',refresh);
@@ -1954,7 +1970,7 @@ export async function startWalk(canvas, onChange, onLost, {stage,cards=new Map()
     const from=travel&&!paused&&!disposed&&!fixedExperiment&&!streetMap&&!reducedTravel.matches?
       (glide?.center||approach()):null;
     setGlide(null);
-    closeInspection();clearSports();stop();sale.leave();leaveRound();equipment.reset();visit.clearFeedback();visit.sync(false);labView=null;place.flying=false;place.lift=0;visualLift=0;place.elevation=0;
+    closeInspection();clearSports();stop();sale.leave();leaveRound();equipment.reset();visit.clearFeedback();visit.sync(false);labView=benchApproach=null;place.flying=false;place.lift=0;visualLift=0;place.elevation=0;
     landing=id;place.room='';
     if(id==='plaza'){place.mode='overview';}
     else if(id==='walk'){Object.assign(place,{mode:'walk',...plazaStart});}
@@ -2036,6 +2052,11 @@ export async function startWalk(canvas, onChange, onLost, {stage,cards=new Map()
       if(e.key==='ArrowLeft'||e.key==='ArrowRight')place.yaw+=e.key==='ArrowLeft'?.147:-.147;
       else place.pitch=T.MathUtils.clamp(place.pitch+(e.key==='ArrowUp'?.099:-.099),-1.08,1.08);
       refresh();return;
+    }
+    if(!useButton?.hidden&&useButton?.dataset.equipment==='labPlate'&&/^[1-3]$/.test(e.key)&&
+        !visit.moving&&!labView&&!e.altKey&&!e.ctrlKey&&!e.metaKey){
+      e.preventDefault();if(!e.repeat)onLab(labKeys[Number(e.key)-1],true);
+      return;
     }
     if(e.code==='KeyE'&&useButton&&!useButton.hidden&&!e.altKey&&!e.ctrlKey&&!e.metaKey){
       e.preventDefault();if(!e.repeat)operate();return;
@@ -2472,7 +2493,13 @@ export async function startWalk(canvas, onChange, onLost, {stage,cards=new Map()
       stop();canvas.focus({preventScroll:true});
       leavingLab=doors.find(d=>d.id===place.room).site;refresh();
     },
-    labCamera(value){labView=value;stop();notify();refresh();},
+    benchStop,
+    labCamera(value,approach=false){
+      benchApproach=approach&&!reducedTravel.matches?{
+        eye:camera.position.clone(),rotation:camera.quaternion.clone(),fov:camera.fov,start:performance.now()
+      }:null;
+      labView=value;stop();notify();refresh();
+    },
     pause(value,repaint=false){
       if(value&&!paused&&place.room&&blocks.status(place)==='loading')draw();
       paused=value;countLook();stop();

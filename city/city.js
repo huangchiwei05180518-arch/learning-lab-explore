@@ -57,8 +57,8 @@ const labDock=$('city-lab'),labModes=[...labDock.querySelectorAll('[data-slit-mo
 const labFire=$('lab-fire'),labCount=$('lab-count'),labLive=$('lab-live');
 const labCompare=$('lab-compare'),labFill=$('lab-fill'),labLegend=$('lab-comparison-legend');
 const labFeedback=document.createElement('p');
-labFeedback.id='lab-feedback';labFeedback.hidden=true;labFeedback.style.cssText='margin:6px 0 0;line-height:1.45';
-labDock.append(labFeedback);
+labFeedback.id='lab-feedback';labFeedback.hidden=true;labFeedback.style.cssText='margin:0;line-height:1.45;flex-basis:100%';
+labLegend.after(labFeedback);
 let labSession=null, cameraMode=null, booting=true, queuedPhysics=false;
 const photonKey='city-single-photon-v1';
 const reduceMotion=matchMedia('(prefers-reduced-motion: reduce)');
@@ -750,6 +750,25 @@ async function approachSkate(goal){
 boardButton.addEventListener('click',()=>approachSkate());
 vaultButton.addEventListener('click',()=>approachSkate('sport-vault'));
 for(const [key,{entry}] of Object.entries(sports))entry.addEventListener('click',()=>approachCourt(key));
+const loadSlits=optional(()=>import('./slit-lesson.js'),'./slit-lesson.js');
+let slitTools,slitLoading=false;
+function syncPlates(){
+  const rack=state.atRack&&!cameraMode&&!recall&&!state.guiding&&!state.arriving&&!expansion.active;
+  slitTools?.rack(rack&&labSession?.mode);
+}
+function prepareSlits(){
+  if(slitTools||slitLoading)return;
+  slitLoading=true;
+  loadSlits().then(({mountSlits})=>{
+    slitTools=mountSlits(campusWay,labLegend,operateLab);
+    syncPlates();
+    if(labSession&&!paired)slitTools.compare(labSession,cameraMode==='detector');
+  }).catch(()=>{
+    // The original controls and detector still work. Retry on the next
+    // equipment action, never on every walking frame.
+    if(cameraMode==='detector')setText(labLive,'圖表暫時無法載入。重新開啟比較可重試。');
+  }).finally(()=>slitLoading=false);
+}
 function showState(next){
   syncCourt(next);
   if(next.publicRest==='inside'&&state.publicRest!=='inside')window.dispatchEvent(new Event('island-rest'));
@@ -757,8 +776,10 @@ function showState(next){
   // taller walking frame. Bring the controls into view on entry only.
   const departing=(next.path&&!state.path)||
     (state.mode==='overview'&&next.mode==='walk'&&interacted);
-  state=next;
   const inLab=next.inRoom===recallSeal.place;
+  const newStop=next.inRoom!==state.inRoom||state.roomUnavailable||next.atRack&&!state.atRack;
+  state=next;
+  if(inLab&&newStop&&!next.roomUnavailable)prepareSlits();
   for(const entry of mazeEntries)entry.disabled=!engine||focused||!!cameraMode||
     !!next.rail?.aboard||!!next.shuttle?.aboard;
   if(recall&&(!inLab||!engine||next.roomUnavailable))endRecall();
@@ -892,7 +913,7 @@ function showState(next){
   const completedRoom=next.door||next.inRoom;
   const leaving=actions[completedRoom]&&measured(actions[completedRoom]);
   const remaining=leaving&&firstPending();
-  const suggestion=order||!cue||atPorch||path||cameraMode||expansion.active||next.inspection||next.flying||next.labWall&&next.labFeedback?''
+  const suggestion=next.atRack&&!next.guiding&&!cameraMode&&!recall?'點板去發射。':order||!cue||atPorch||path||cameraMode||expansion.active||next.inspection||next.flying||next.labWall&&next.labFeedback?''
     :inLab&&next.roomUnavailable?'可以重新載入，或用圖文備援。'
     :inLab&&!next.arriving?(next.near?'操作雙縫，或到左邊換狹縫板。':!$('building-use').hidden?'按「'+$('building-use').textContent+'」。':'按「出館」回到門口。')
     :art?(next.near?'按「試皮影」調整影偶距離。':next.arriving?'':!$('building-use').hidden?'按「'+$('building-use').textContent+'」。':'按「出館」回到門口。')
@@ -925,6 +946,7 @@ function showState(next){
   trainSlip.hidden=!slip||!cue;
   if(!trainSlip.hidden)setText(trainSlip,ticket.issued?'車票':'查路線');
   campusWay.hidden=!cue;
+  syncPlates();
   if(departing)requestAnimationFrame(fitWalk);
   viewer.classList.toggle('walking',!overview);
   viewer.classList.toggle('lab-active',!!cameraMode);
@@ -1063,7 +1085,7 @@ function go(id,fromDirectory=false){
 }
 document.querySelectorAll('[data-go]').forEach(control=>control.addEventListener('click',e=>{e.preventDefault();visitPlace(control.dataset.go,control.matches('.hall-card,.island-express a'));}));
 // Touch browsers can omit click just after a pan. Use the same hit test
-// at pointerup for the west entrance and the solar desk. Never advance
+// at pointerup for the west entrance, solar desk and slit rack. Never advance
 // again on the compatibility click from this tap.
 let touchPicked=false;
 canvas.addEventListener('pointerdown',()=>{touchPicked=false;});
@@ -1406,6 +1428,8 @@ function updateLab() {
   // supports opening the detector and filling all three sets directly.
   labCompare.disabled=!!recall&&!comparison&&(firing||!hits.length);
   labLegend.hidden=!comparison;
+  if(comparison&&!slitTools)prepareSlits();
+  slitTools?.compare(labSession,!!comparison);
   // Keep the physical controls available. Only one step gets emphasis.
   const simple=display.simple;
   const ready=Object.values(experiments).every(e=>e.hits.length>=400);
@@ -1423,8 +1447,9 @@ function updateLab() {
     const cue=firing?'看亮點累積，先停下來。':
       ready?'自由操作，換狹縫板或試觀測效應。':
       hits.length?'用同樣點數，比較三組落點。':
-      mode==='double'?(recall?'雙縫已裝上，開始發射。':'先猜，雙縫會出現條紋嗎？'):
-      mode==='single'?'只開一道縫，亮點會聚在哪裡？':'留下電子經過哪道縫的標記，條紋還在嗎？';
+      mode==='single'?'先用一道縫當基準，亮點集中在哪裡？':
+      mode==='marked'?'兩道縫都開，記下經過哪道，還有條紋嗎？':
+      recall?'雙縫已裝上，開始發射。':'多開一道縫，亮點會排成明暗條紋嗎？';
     setText(caption,cue);
   }else if(caption.firstChild!==fullCaption[0])caption.replaceChildren(...fullCaption);
   const primary=recall&&ready?$('lab-exit'):comparison?(labFill.hidden?$('lab-exit'):labFill):!firing&&hits.length?labCompare:labFire;
@@ -1435,7 +1460,10 @@ function updateLab() {
   setText(labFire,firing?'停止發射':hits.length>=limit?'已達上限':'開始發射');
   setText(labCount,comparison?'每組 '+fmt(comparison.count)+' 個落點':fmt(hits.length)+' 個落點');
   labFeedback.hidden=!comparison;
-  setText(labFeedback,!comparison?'':simple?(comparison.count<400?'各組補到 400 點，再看哪一排有條紋。':'中排雙縫通常有明暗條紋。下排留下路徑標記後，干涉條紋消失。'):comparison.count<400?'目前每組 '+fmt(comparison.count)+' 點；按「各組補到 400」再比較。':'看中列：雙縫常呈明暗條紋。下列能分辨路徑時，理想模擬的干涉條紋消失。落點是隨機的，不保證每次都同樣清楚。');
+  setText(labFeedback,!comparison?'':!comparison.count?
+    '還有組別沒有落點。補到每組 400 點，就能用相同點數比較。':
+    comparison.count<400?'先讓三組各有 400 點，再找出明暗交錯的那一排。':
+    '單縫的亮點集中在中央，雙縫出現干涉條紋，記下經過哪道縫後，條紋就消失了。');
   engine?.showExperiment(mode,comparison?[]:hits,null,comparison??false,null);
 }
 function countMessage(){
@@ -1444,8 +1472,8 @@ function countMessage(){
   if(cameraMode==='detector')return '由上至下為單縫、雙縫、雙縫加路徑標記。'+labCount.textContent+'。'+labFeedback.textContent;
   return experiments[mode].label+'，'+labCount.textContent+'。';
 }
-function operateLab(key){
-  if(cameraMode||dialog.open)return;
+function operateLab(key,carry=false){
+  if(cameraMode||dialog.open||recall)return;
   if(!labSession){openExhibit('physics');return;}
   if(key==='compare'){
     enterLab();
@@ -1453,16 +1481,29 @@ function operateLab(key){
       labCompare.click();
       labCompare.focus({preventScroll:true});
     }
-  }else selectMode(key);
+  }else{
+    if(carry&&(!state.atRack||state.guiding||!engine||expansion.active))return;
+    selectMode(key);
+    if(!carry)return;
+    // Follow the same collision-checked route as F. The arrival callback
+    // belongs to this trip only: stopping or walking away cancels it.
+    canvas.focus({preventScroll:true});
+    if(engine.toStation('physics',engine.benchStop,()=>queueMicrotask(()=>{
+      if(!engine||state.near!=='physics'||state.guiding||recall||dialog.open||labSession.mode!==key)return;
+      enterLab('apparatus',true);
+    }),true))fitWalk();
+  }
 }
-function enterLab(view='apparatus') {
+function enterLab(view='apparatus',approach=false) {
   if(cameraMode)return;
   const make=window.quantumDoubleSlitLab?.createSession;
   if(!make){openDialog('physics');return;}
   labSession??=make(photonKey);
-  cameraMode=view;engine.labCamera(cameraMode);
+  cameraMode=view;engine.labCamera(cameraMode,approach);
   setText($('lab-exit'),recall?'回路線':'離開實驗');
   labDock.hidden=false;showState(state);updateLab();
+  if(!focused&&!document.fullscreenElement&&viewer.getBoundingClientRect().top<0)
+    viewer.scrollIntoView({block:'start',behavior:'instant'});
   setText(labLive,'');
   (display.simple?labDock.querySelector('[data-primary]'):labModes.find(b=>b.dataset.slitMode===labSession.mode))?.focus({preventScroll:true});
 }

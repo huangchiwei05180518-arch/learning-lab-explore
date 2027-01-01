@@ -65,7 +65,7 @@ const load=key=>()=>labDevices().then(m=>m[key]);
 const modules={
   slits:{action:['labPlate','換狹縫板'],body:[-2.368,2.368,-.504,.704],
     view:[.06,3.757,.009,.067],reach:[-3.278,3.278,.533,5.377],
-    caption:'到狹縫準備室',note:'換一塊狹縫板，記住亮起的那一組。',load:load('plates')},
+    caption:'到狹縫準備室',note:'從單縫到雙縫，多開一道縫。再加標記，就能分辨經過哪道縫。',load:load('plates')},
   apparatus:{action:['labBench','操作雙縫實驗'],body:[-1.992,1.992,-1.001,1.001],
     view:[-.148,3.156,-.033,-.156],reach:[-4.786,4.786,-3.347,5.257],
     caption:'到發射桌',note:'看看裝上哪一塊，再按「開始發射」記下落點。',load:load('apparatus')},
@@ -84,6 +84,27 @@ const modules={
 };
 export const labPlan=fitInterior(bays,modules,{lookAt:true,levels:true});
 export const labKeys=['single','double','marked'];
+export const benchStop=labPlan.mounted.findIndex(b=>b.frame.id==='labBench');
+const rack=labPlan.mounted.find(b=>b.frame.id==='labPlate');
+// Positions in the rotating fixture frame. Use the same centres for the
+// actual openings, nameplates, indicator strips and push buttons.
+export const plateDepth={face:.08,sign:.134,strip:.283,cap:.448};
+export const plateSlots=labKeys.map((mode,i)=>({mode,x:(i-1)*1.439}));
+export function plateHit(origin,toward){
+  const local=p=>rack.frame.local(...labFloor.local(p.x,p.z));
+  const [x,z]=local(origin),[u,v]=local(toward);
+  if(z<=0||v>=z-1e-6)return null;
+  // Nearest plane first. Do not let a glancing ray hit the next sign.
+  for(const [plane,lo,hi] of [['cap',.79,1.05],['strip',.91,1.21],['sign',1.21,1.67],['face',1.67,3.19]]){
+    const t=(z-plateDepth[plane])/(z-v);
+    const y=(origin.y+(toward.y-origin.y)*t)/labFloor.scale-rack.level;
+    if(t<0||y<lo||y>hi)continue;
+    const a=x+(u-x)*t;
+    const hit=plateSlots.find(s=>plane==='cap'?Math.abs(a-s.x-.49)<.195:Math.abs(a-s.x)<.703);
+    if(hit)return hit.mode;
+  }
+  return null;
+}
 export const tallies=session=>labKeys.map(k=>session?.experiments[k].hits.length??0);
 const areas=bays.map((b,i)=>({...b,name:(i<2?'1F':i<4?'2F':'3F')+' · '+b.name}));
 const decks=labs.map((zone,i)=>[zone.theme,zone.side,zone.room,...zone.cases.map(c=>c[0])]

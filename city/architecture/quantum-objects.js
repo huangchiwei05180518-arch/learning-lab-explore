@@ -2,7 +2,7 @@
 import {openingOffsets} from '../slit-apparatus.js';
 import {lineBench} from '../power/line-model.js';
 export {lineBench};
-import {labKeys,tallies} from './quantum-layout.js';
+import {labKeys,tallies,plateDepth,plateSlots} from './quantum-layout.js';
 // A paper log and a histogram from the live shot buffers. No re-sampling,
 // extra persistence, inferred particle tracks or second experiment session.
 
@@ -205,17 +205,17 @@ export function plates(s){
     b(j%2?gold:porcelain,.518*Math.cos(a),3.375+.518*Math.sin(a),
       -.137,.041,j%2?.275:.214,.032,0,0,a-Math.PI/2);
   }
-  for(const [i,key] of labKeys.entries()){
-    const x=(i-1)*1.439;
+  for(const [i,slot] of plateSlots.entries()){
+    const {mode:key,x}=slot;
     b(porcelain,x,2.438,-.189,1.316,1.424,.047);
     b(dark,x,1.205,-.176,1.346,.53,.063);
     for(const t of sides)s.tube(chrome,[x+t*.574,.914,.001],[x+t*.574,1.985,.001],.036);
-    cut(s,key,x,2.441,.023,.936);
-    s.sign(names[i],x,1.371,.134,1.336,.274,0,'#203647');
+    cut(s,key,x,2.441,plateDepth.face-.057,.936);
+    s.sign(names[i],x,1.371,plateDepth.sign,1.336,.274,0,['#62431c','#0a4c46','#743827'][i]);
     b(steel,x,1.024,.041,1.285,.217,.449);
-    pushButton(s,x+.49,.892,.448,codes[i]);
+    pushButton(s,x+.49,.892,plateDepth.cap,codes[i]);
     s.part({plate:key},()=>{
-      s.sign('已裝上',x-.118,1.018,.283,.883,.246,0,'#fcbd61','#112835');
+      s.sign('已裝上',x-.118,1.018,plateDepth.strip,.883,.246,0,'#fcbd61','#112835');
       for(const t of sides)b(gold,x+t*.658,2.422,.129,.047,1.437,.05);
       b(gold,x,3.137,.131,1.365,.048,.049);
       b(gold,x,1.714,.131,1.365,.048,.049);

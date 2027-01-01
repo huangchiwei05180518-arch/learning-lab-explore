@@ -2,7 +2,7 @@
 // must agree when walking in either direction, including an empty session.
 import assert from 'node:assert/strict';
 import {fitInterior} from '../../city/architecture/interior-plan.js';
-import {labRuns,labPlan,labFloor,labKeys,labWalk,labDevice,labZone,labEdge,labBack,labGates,jamb,labWall,labRise as R,stairHall as H,labs,labPort,labNorth,galleryTours} from '../../city/architecture/quantum-layout.js';
+import {labRuns,labPlan,labFloor,labKeys,labWalk,benchStop,plateDepth,plateHit,plateSlots,labDevice,labZone,labEdge,labBack,labGates,jamb,labWall,labRise as R,stairHall as H,labs,labPort,labNorth,galleryTours} from '../../city/architecture/quantum-layout.js';
 import {countColumns,columns,lineBench} from '../../city/architecture/quantum-objects.js';
 import {roomAdvance,roomWalkable,enterRoom,roomStep} from '../../city/places.js';
 import {pathTo} from '../../city/architecture/visits.js';
@@ -20,6 +20,23 @@ const controlsAt=['labPlate','labBench','labCompare','labGraph','labCopy','study
 const wings=['prepare','bench','detector','detector','log','electric','bench'];
 assert.equal(labDevice(p)[0],'labBench');
 assert.equal(walk.stops.length,7);
+assert.equal(controlsAt[benchStop],'labBench');
+// The 3D fixture turns sideways in this room. Test the bearing from both
+// sides of the visitor stop, in world coordinates, not DOM rectangles.
+const rack=labPlan.mounted.find(b=>b.frame.id==='labPlate');
+function atRack(a,h,b){
+  const [x,z]=labFloor.world(...rack.frame.world(a,b));
+  return {x,y:(rack.level+h)*labFloor.scale,z};
+}
+for(const from of [atRack(-.65,1.6,3.45),atRack(.65,1.6,3.45)]){
+  for(const {mode,x} of plateSlots){
+    for(const [dx,h,b] of [[0,2.44,plateDepth.face],[0,1.37,plateDepth.sign],
+        [-.118,1.018,plateDepth.strip],[.49,.892,plateDepth.cap]]){
+      assert.equal(plateHit(from,atRack(x+dx,h,b)),mode);
+    }
+  }
+  for(const miss of [[0,0,0],[3,1.4,0],[0,3.8,0],[0,1.4,6]])assert.equal(plateHit(from,atRack(...miss)),null);
+}
 for(const [i,{cases}] of labs.entries()){
   const y=i*R;
   for(const gate of labGates){

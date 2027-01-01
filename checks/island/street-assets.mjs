@@ -7,7 +7,7 @@ import assert from 'node:assert/strict';
 process.chdir(fileURLToPath(new URL('../../city/',import.meta.url)));
 const build=process.env.ESBUILD||'esbuild';
 assert.equal(execFileSync(build,['--version'],{encoding:'utf8'}).trim(),'0.25.12');
-for(const source of ['world.js','district-world.js','z01-surfaces.js','architecture/priority-lane.js','architecture/z01-ground.js','expansion.js','short-lesson.js','video-shelf.js','city.css','display.js','first-route.js',
+for(const source of ['world.js','district-world.js','z01-surfaces.js','architecture/priority-lane.js','architecture/z01-ground.js','expansion.js','short-lesson.js','video-shelf.js','slit-lesson.js','city.css','display.js','first-route.js',
   'walk.js','rain-visit.js','care-visit.js','counter-visit.js','handset.js','sky-tags.js','architecture/museum-layout.js','architecture/art-layout.js','architecture/blocks.js','architecture/sites.js','architecture/visits.js','architecture/waymarks.js',
   'architecture/studio.js','architecture/terminal-batches.js',
   'architecture/air-rim.js','architecture/garden-forms.js','architecture/terminal-forms.js','architecture/arena-forms.js','architecture/campus-forms.js','architecture/plaza-forms.js','architecture/shell.js','architecture/street-forms.js','architecture/spaceport.js']){

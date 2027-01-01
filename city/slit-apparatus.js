@@ -21,6 +21,8 @@ export function slitView(kind,aspect,monitor) {
   return {eye:[-10.1,2.82,-2.1],at:[-8.15,1.47,-5.2],fov};
 }
 
+// One set of screen colours serves both the real-time dots and their bars.
+export const distributionColors=[0xffd083,0x79eedb,0xff9d82];
 export const openingOffsets = mode=>mode==='single'?[0]:[-.27,.27];
 
 export function buildSlitParts(mode,hits,weight=null,comparison=false,histogram=null) {
@@ -78,7 +80,7 @@ export function buildSlitParts(mode,hits,weight=null,comparison=false,histogram=
       strip(detector.y+.596,0x93a8fb,mode==='double',33);
     }
   }
-  const paired=comparison?.rows?.length===2;
+  const paired=comparison?.rows?.length===2,three=comparison?.rows?.length===3;
   const monitor=comparison?.monitor;
   const projection=group.children.length;
   if(monitor){
@@ -108,9 +110,9 @@ export function buildSlitParts(mode,hits,weight=null,comparison=false,histogram=
   if(hits.length||comparison?.rows?.some(row=>row.length)){
     const radius=comparison?.rows?.length?.008:hits.length===1?.033:hits.length<10?.022:hits.length<100?.013:.009;
     const groups=comparison?.rows??[hits];
-    const clouds=paired?[[],[]]:[[]];
+    const clouds=groups.map(()=>[]);
     for(const [row,samples] of groups.entries()){
-      const points=clouds[paired?row:0];
+      const points=clouds[row];
       for(const [sx,sy] of samples){
         const cy=detector.y+(.5-(row+sy)/groups.length)*detector.height;
         const cz=detector.z+(.5-sx)*detector.width;
@@ -125,7 +127,7 @@ export function buildSlitParts(mode,hits,weight=null,comparison=false,histogram=
       if(!points.length)continue;
       const g=new T.BufferGeometry();
       g.setAttribute('position',new T.Float32BufferAttribute(points,3));g.computeVertexNormals();
-      mesh(g,paired?(row?0xffbd76:0x85f1d8):0xffc27a,true);
+      mesh(g,three?distributionColors[row]:paired?(row?0xffbd76:0x85f1d8):0xffc27a,true);
     }
   }
   if(monitor){
