@@ -49,7 +49,7 @@ export function planServices(hall,wall){
       const fitted=id==='ward'||id==='consult';
       // The theatre board hangs above the lamps. Leave the upper HUD row
       // clear in the shorter inline view as well as in fullscreen.
-      const view=[x,z+dir*(fitted?2.778:dir>0?2.124:1.766),heading,id==='theatre'?.255:fitted?-.146:bed?-.211:-.105];
+      const view=[x,z+dir*(fitted?2.778:dir>0?2.124:1.766),heading,id==='theatre'?.255:id==='triage'?.066:fitted?-.146:bed?-.211:-.105];
       // Keep the doorway and the patient side of the bed open. The
       // fittings have one registry for the renderer and walk clearance.
       function fit(kind,u,v,w,d){

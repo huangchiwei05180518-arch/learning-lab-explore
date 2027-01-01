@@ -10,7 +10,7 @@ export function createCareVisit(){
   if(!care)return {fixture(){},route(){},counter(){},desk(){}};
   const byId=Object.fromEntries(care.rooms.map(r=>[r.id,r]));
   const street=site.entrances.hospital;
-  const west=[care.door.axis,street[1]-.733,0,.172];
+  const west=[care.door.axis,street[1]-.733,0,.343];
   const points={
     ticket:['到櫃台掛號',...clinicDesk.views[0]],
     wait:['去候診區對號',...clinicSeats.views[0]],
