@@ -1,4 +1,5 @@
 """Choose a real plate and compare the same detector samples downstairs and upstairs."""
+from slit_choice import predict
 import math
 import re
 from browser import GUIDE, USE, pose, settle
@@ -105,6 +106,9 @@ def check(v):
     p.wait_for_function("document.querySelector('#building-visit').innerText==='停下來'",timeout=4000)
     assert p.locator('#city-lab').is_hidden()
     step('carry')
+    p.locator('#lab-forecast').wait_for()
+    step('prediction')
+    predict(p)
     p.locator('#lab-fire').wait_for()
     p.wait_for_timeout(690)
     step('desk')

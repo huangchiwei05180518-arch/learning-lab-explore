@@ -1,4 +1,5 @@
 """Real entry and controls, no injected shots or path. See gallery_tour.py."""
+from slit_choice import predict
 from browser import USE
 from campus import view
 from metro import push
@@ -27,6 +28,7 @@ def tour_benches(p,w,entry,device,shot,next_stop,network):
     assert '量子實驗室' in bench['loc'] and entry['action']==bench['action']
     device('#near-action')
     p.locator('#city-lab').wait_for()
+    predict(p)
     assert p.locator('[data-slit-mode=single]').get_attribute('aria-pressed')=='true'
     n=fire(0)
     fired=shot('fired',True)

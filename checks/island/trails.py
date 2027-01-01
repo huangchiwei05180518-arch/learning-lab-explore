@@ -1,4 +1,5 @@
 """Walk the beginner and five-station routes using published controls."""
+from slit_choice import predict
 from contextlib import nullcontext
 from pathlib import Path
 import argparse, shutil
@@ -113,6 +114,7 @@ def check(b, site, w, path, cabin):
             assert start['line']!=snap('closer')['line']
             select(1);snap('physics')
             count(0);press(p,'#near-action')
+            predict(p)
             press(p,'#lab-fire');p.wait_for_function("!document.querySelector('#lab-count').innerText.startsWith('0 ')")
             press(p,'#lab-fire');snap('fired',False)
             press(p,'#lab-compare');press(p,'#lab-fill')

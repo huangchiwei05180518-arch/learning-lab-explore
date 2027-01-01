@@ -1,4 +1,5 @@
 """Walk the initial three activities and recollect them through the public UI."""
+from slit_choice import predict
 from campus import press,view
 from browser import pose,settle,act,follow,GUIDE as NEXT,USE
 from field_walk import at,stamps
@@ -83,6 +84,7 @@ def visit(v,pavement=None):
     take('room')
     v.weight('physics')
     do('#near-action')
+    predict(p)
     p.locator('#lab-fire').wait_for()
     do('#lab-fire')
     p.wait_for_function("!document.querySelector('#lab-count').innerText.startsWith('0 ')")

@@ -53,6 +53,7 @@ def verify(browser,site,out,width,entry,fault):
                 press(trigger)
             else:
                 p.goto(site+'?exhibit=double-slit&view=experiment#city-lab',wait_until='domcontentloaded')
+            press(root.locator('#lab-forecast [data-prediction=single]'))
             fire=root.locator('#lab-fire')
             mode=root.locator('[data-slit-mode=double]')
             press(root.locator('[data-slit-mode=single]'))

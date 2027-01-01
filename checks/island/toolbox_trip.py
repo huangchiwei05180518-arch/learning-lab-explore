@@ -1,4 +1,5 @@
 """Test what a single visitor can already do. A short walk touching the itinerary, overview, lights, clues and camera."""
+from slit_choice import predict
 from visit_receipt import test_visit
 from browser import settle
 from campus import press,view
@@ -55,6 +56,7 @@ def check(v):
     p.locator('#near-action').wait_for()
     v.weight('physics')
     tap('#near-action')
+    predict(p)
     tap('#lab-fire')
     p.wait_for_function("!document.querySelector('#lab-count').innerText.startsWith('0 ')")
     tap('#lab-fire');tap('#lab-compare');tap('#lab-fill')

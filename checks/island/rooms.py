@@ -1,4 +1,5 @@
 """Walk through each plaza door and return, including retained exhibit state."""
+from slit_choice import predict
 import argparse
 import json
 from contextlib import nullcontext
@@ -26,6 +27,7 @@ def near(page, text):
 
 def test_lab(page,snap):
     push(page,'#near-action')
+    predict(page)
     for mode in ('single','double'):
         push(page,'[data-slit-mode="'+mode+'"]')
         assert page.locator('[data-slit-mode="'+mode+'"]').get_attribute('aria-pressed')=='true'
@@ -260,7 +262,7 @@ def failures(browser,url,width):
 def bookmarks(browser,url,width):
     errors=[]
     page=new_page(browser,url,width,errors)
-    for exhibit,room,check in [('double-slit','physics','#lab-fire'),('museum-ribbon','museum','.ribbon-trace-action'),
+    for exhibit,room,check in [('double-slit','physics','#city-lab'),('museum-ribbon','museum','.ribbon-trace-action'),
                               ('museum-shadow','museum','#city-shadow-distance')]:
         page.goto(url+'?exhibit='+exhibit,wait_until='domcontentloaded')
         page.locator(check).wait_for()

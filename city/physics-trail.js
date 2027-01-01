@@ -202,6 +202,7 @@ export function createRecall({engine,canvas,launch,session,guessPlate,openBench,
         '已記 '+previous.rate+'%。拖動滑桿換個比例。';
     },
     // A new walk can't inherit a finished comparison from free exploration.
+    get guess(){return run.guess;},
     get trial(){return run.trial;},
     get instrument(){return pending;},
     returned(){

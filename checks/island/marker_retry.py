@@ -2,6 +2,7 @@
 --fixture is restricted to a local server. It uses synthetic silence, never
 a production voice, and only supplies the same contract as a signed-off cue.
 """
+from slit_choice import predict
 import argparse,io,json,shutil,wave
 from contextlib import nullcontext
 from pathlib import Path
@@ -57,6 +58,7 @@ def run(browser,url,case,folder,source):
             find('#near-action').wait_for()
             find('#street-load').wait_for(state='hidden')
             press(page,'#near-action')
+            predict(page)
             find('#lab-fire').wait_for()
             if case=='index':
                 # A failed optional recording index must not block text.

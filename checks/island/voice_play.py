@@ -1,4 +1,5 @@
 """A local 30-second silent recording. No content or production substitutions."""
+from slit_choice import predict
 import io,json,wave
 from urllib.parse import urlsplit
 
@@ -63,6 +64,7 @@ def check(v):
     find('#near-action').wait_for()
     find('#street-load').wait_for(state='hidden')
     press(p,'#near-action')
+    predict(p)
     find('#lab-fire').wait_for()
     view(p)
     press(p,'#lab-compare')

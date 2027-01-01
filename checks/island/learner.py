@@ -1,4 +1,5 @@
 """Sample the existing slit controls and the next stop with default display settings."""
+from slit_choice import predict
 from browser import pose,settle,act
 from campus import press,view
 from visit_receipt import test_visit
@@ -39,6 +40,8 @@ def check(v):
     assert any('雙縫' in q for q in snap('entry')['prompt'])
     v.weight('physics')
     press(p,'#near-action')
+    assert snap('prediction')['next']==[]
+    predict(p)
     assert snap('bench')['next']==['lab-fire']
     press(p,'#lab-fire')
     p.wait_for_function("!document.querySelector('#lab-count').innerText.startsWith('0 ')")

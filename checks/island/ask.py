@@ -1,4 +1,5 @@
 """Ask a question where the exhibit is, then verify it with the original controls."""
+from slit_choice import predict
 from browser import GUIDE,USE,act,pose,settle
 from campus import press,view
 from shuttle import wait_area
@@ -135,6 +136,7 @@ def check(v):
         verify_focus('.slit-note [data-apply]')
         assert p.locator('.slit-note [aria-pressed=true]').get_attribute('data-plate')=='single'
         do('.slit-note [data-apply]')
+        predict(p)
         p.locator('[data-slit-mode=single][aria-pressed=true]').wait_for()
         do('#lab-fire')
         p.wait_for_function("!document.querySelector('#lab-count').innerText.startsWith('0 ')")

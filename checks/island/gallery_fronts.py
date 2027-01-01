@@ -4,6 +4,7 @@ Use map entries between blocks only. Keep the real player controls at every
 threshold. Compare gallery distances in street coordinates, since the art
 foyer has a different local origin. No session-state injection.
 """
+from slit_choice import predict
 import os
 from math import pi
 from browser import exercise, pose, settle
@@ -38,6 +39,7 @@ def portal(v, room):
     assert pose(p)['room']==room
     press(p,'#near-action')
     if room=='physics':
+        predict(p)
         press(p,'#lab-fire')
         p.wait_for_function("!document.querySelector('#lab-count').innerText.startsWith('0 ')")
         press(p,'#lab-fire')

@@ -38,7 +38,8 @@ def check(v):
     assert p.locator(USE+'[data-equipment=labPlate]').is_hidden()
     assert p.locator('#city-lab').is_hidden()
     press(p,'#near-action')
-    p.locator('#lab-fire').wait_for()
+    p.locator('#lab-forecast').wait_for()
+    assert p.locator('#lab-fire').is_disabled()
     at('ready')
     assert p.locator('[data-slit-mode=marked]').get_attribute('aria-pressed')=='true'
     assert not any(data(p).values())

@@ -1,4 +1,5 @@
 """First-person lab entry from the plaza. No map, E or F until inside."""
+from slit_choice import predict
 from math import pi
 from browser import pose,settle
 from campus import press
@@ -26,6 +27,7 @@ def check(v):
     capture(v,'bench')
     p.locator('#near-action').wait_for(timeout=5000)
     press(p,'#near-action')
+    predict(p)
     press(p,'#lab-fire')
     p.wait_for_function("!document.querySelector('#lab-count').innerText.startsWith('0 ')")
     press(p,'#lab-fire')

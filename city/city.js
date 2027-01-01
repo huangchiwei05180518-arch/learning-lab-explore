@@ -1244,7 +1244,7 @@ function physicsDisplay(){
 }
 // Same local lesson for the walk, the apparatus and the reader.
 const recallLaunch=$('recall-launch');
-const loadRecall=optional(()=>import('./physics-trail.js?v=walk-keys-1'),'./physics-trail.js');
+const loadRecall=optional(()=>import('./physics-trail.js?v=slit-prediction-1'),'./physics-trail.js');
 let recall=null,recallProgress=null;
 function endRecall(){
   const task=recall;
@@ -1419,6 +1419,47 @@ function flatObservation(){
 const caption=$('lab-caption');
 const fullCaption=[...caption.childNodes];
 const slitOptions=labDock.querySelector('.lab-group');
+// A prediction is a claim about all three distributions. It is independent
+// of the plate on the apparatus, which the visitor can still change.
+const forecast=$('lab-forecast'),revise=$('lab-revise');
+const modeNames=new Map(labModes.map(b=>[b.dataset.slitMode,b.textContent]));
+let prediction,editing=false;
+const started=()=>Object.values(labSession.experiments).some(e=>e.hits.length);
+function choosePrediction(mode){
+  if(forecast.hidden||!cameraMode||recall||paired||firing||started())return;
+  prediction=mode;
+  editing=false;
+  labSession.save({prediction});
+  updateLab();
+  setText(labLive,'你猜'+modeNames.get(mode)+'。目前裝的是'+modeNames.get(labSession.mode)+'。');
+  (cameraMode==='detector'?labFill:labFire).focus({preventScroll:true});
+}
+for(const [mode,label] of modeNames){
+  const item=append('button',label,forecast);
+  item.type='button';
+  item.dataset.prediction=mode;
+  item.setAttribute('aria-label','我猜'+label);
+  item.onclick=()=>choosePrediction(mode);
+}
+revise.onclick=()=>{
+  if(!cameraMode||revise.hidden||recall||paired||firing||started())return;
+  editing=true;
+  updateLab();
+  focusQuestion();
+};
+function focusQuestion(){
+  (forecast.querySelector('[aria-pressed=true]')||forecast.firstElementChild).focus({preventScroll:true});
+}
+function readPrediction(){
+  if(prediction===undefined){
+    const saved=labSession.read()?.prediction;
+    prediction=modeNames.has(saved)?saved:'';
+  }
+  // The guided route asks a separate yes/no question earlier in the room.
+  // A negative answer does not pick one of the other two plates.
+  if(recall?.guess)return '你猜雙縫'+recall.guess+'有條紋';
+  return prediction?'你猜'+modeNames.get(prediction):'';
+}
 function updateLab() {
   if(paired){
     if(paired.view)engine?.showExperiment('double',[],null,paired.view,null);
@@ -1426,15 +1467,24 @@ function updateLab() {
   }
   const {mode,limit,experiments}=labSession,{hits}=experiments[mode];
   for(const b of labModes)b.setAttribute('aria-pressed',String(b.dataset.slitMode===mode));
-  const comparison=cameraMode==='detector'?labSession.compareThree():null;
+  const answer=readPrediction(),fresh=!started();
+  // Keep old sessions with actual hits readable. Never invent a prediction
+  // for a distribution the visitor has already had a chance to see.
+  const asking=fresh&&(!answer||editing&&!recall);
+  forecast.hidden=!asking;
+  labDock.toggleAttribute('data-forecast',asking);
+  if(asking)for(const b of forecast.children)b.setAttribute('aria-pressed',String(b.dataset.prediction===prediction));
+  revise.hidden=asking||!fresh||!!recall||firing;
+  const comparison=!asking&&cameraMode==='detector'?labSession.compareThree():null;
   lesson.hits=hits.length;
   lesson.comparison=comparison?.count??null;
   if(comparison?.count>=400)complete(actions.physics);
   const fmt=n=>n.toLocaleString('zh-TW');
-  labFire.hidden=Boolean(comparison);labFill.hidden=!comparison||comparison.count>=400;
+  labFire.hidden=asking||!!comparison;labFill.hidden=!comparison||comparison.count>=400;
+  labCompare.hidden=asking;labFill.disabled=asking;
   // The optional pilot first asks for actual events. Free play still
   // supports opening the detector and filling all three sets directly.
-  labCompare.disabled=!!recall&&!comparison&&(firing||!hits.length);
+  labCompare.disabled=asking||!!recall&&!comparison&&(firing||!hits.length);
   labLegend.hidden=!comparison;
   if(comparison&&!slitTools)prepareSlits();
   slitTools?.compare(labSession,!!comparison);
@@ -1450,28 +1500,35 @@ function updateLab() {
       item.dataset.beat=beat+'/5';
     else delete item.dataset.beat;
   }
-  slitOptions.hidden=caption.hidden=simple&&!!comparison;
-  if(simple){
+  slitOptions.hidden=asking||simple&&!!comparison;
+  caption.hidden=simple&&!!comparison;
+  if(asking){
+    delete caption.dataset.beat;
+    setText(caption,'先猜哪一組會出現明暗細條紋？');
+  }else if(fresh&&!firing){
+    setText(caption,answer+'。已裝'+modeNames.get(mode)+'。');
+  }else if(simple){
     const cue=firing?'看亮點累積，先停下來。':
       ready?'自由操作，換狹縫板或試觀測效應。':
       hits.length?'用同樣點數，比較三組落點。':
-      mode==='single'?'一道縫當基準，亮點集中在哪？':
-      mode==='marked'?'雙縫加上路徑標記，還有條紋嗎？':
-      recall?'雙縫已裝上，開始發射。':'多開一道縫，會有明暗條紋嗎？';
+      '已裝'+modeNames.get(mode)+'，發射後看這一組的落點。';
     setText(caption,cue);
-  }else if(caption.firstChild!==fullCaption[0])caption.replaceChildren(...fullCaption);
-  const primary=recall&&ready?$('lab-exit'):comparison?(labFill.hidden?$('lab-exit'):labFill):!firing&&hits.length?labCompare:labFire;
+  }else{
+    fullCaption[0].textContent=answer||'逐顆發射，觀察亮點累積';
+    if(caption.firstChild!==fullCaption[0])caption.replaceChildren(...fullCaption);
+  }
+  const primary=asking?null:recall&&ready?$('lab-exit'):comparison?(labFill.hidden?$('lab-exit'):labFill):!firing&&hits.length?labCompare:labFire;
   for(const b of [labFire,labCompare,labFill,$('lab-exit')])b.toggleAttribute('data-primary',(simple||!!recall)&&b===primary);
   labCompare.setAttribute('aria-pressed',String(Boolean(comparison)));
   setText(labCompare,comparison?(ready&&simple?'自由操作':'回器材桌'):'同量比較');
-  labFire.disabled=hits.length>=limit&&!firing;
+  labFire.disabled=asking||hits.length>=limit&&!firing;
   setText(labFire,firing?'停止發射':hits.length>=limit?'已達上限':'開始發射');
   setText(labCount,comparison?'每組 '+fmt(comparison.count)+' 個落點':fmt(hits.length)+' 個落點');
   labFeedback.hidden=!comparison;
   setText(labFeedback,!comparison?'':!comparison.count?
-    '還有組別沒有落點。補到每組 400 點，就能用相同點數比較。':
+    (answer?answer+'。':'')+'補到每組 400 點，用相同點數比較。':
     comparison.count<400?'先讓三組各有 400 點，再找出明暗交錯的那一排。':
-    '單縫亮點集中在中央，雙縫出現干涉條紋，標記路徑後條紋消失。');
+    (answer?answer+'。':'')+'雙縫有干涉條紋。單縫亮點集中在中央，加上路徑標記後雙縫的條紋消失。');
   engine?.showExperiment(mode,comparison?[]:hits,null,comparison??false,null);
 }
 function countMessage(){
@@ -1484,11 +1541,7 @@ function operateLab(key,carry=false){
   if(cameraMode||dialog.open||recall)return;
   if(!labSession){openExhibit('physics');return;}
   if(key==='compare'){
-    enterLab();
-    if(cameraMode==='apparatus'){
-      labCompare.click();
-      labCompare.focus({preventScroll:true});
-    }
+    enterLab('detector');
   }else{
     if(carry&&(!state.atRack||state.guiding||!engine||expansion.active))return;
     selectMode(key);
@@ -1507,12 +1560,14 @@ function enterLab(view='apparatus',approach=false) {
   const make=window.quantumDoubleSlitLab?.createSession;
   if(!make){openDialog('physics');return;}
   labSession??=make(photonKey);
+  editing=false;
   cameraMode=view;engine.labCamera(cameraMode,approach);
   setText($('lab-exit'),recall?'回路線':'離開實驗');
   labDock.hidden=false;showState(state);updateLab();
   if(!focused&&!document.fullscreenElement&&viewer.getBoundingClientRect().top<0)
     viewer.scrollIntoView({block:'start',behavior:'instant'});
   setText(labLive,'');
+  if(!forecast.hidden){focusQuestion();return;}
   (display.simple?labDock.querySelector('[data-primary]'):labModes.find(b=>b.dataset.slitMode===labSession.mode))?.focus({preventScroll:true});
 }
 function exitLab(focus=true){
@@ -1535,14 +1590,14 @@ function selectMode(mode){
 }
 for(const b of labModes)b.onclick=()=>selectMode(b.dataset.slitMode);
 labCompare.onclick=()=>{
-  if(!cameraMode)return;
+  if(!cameraMode||labCompare.disabled)return;
   stopShots(false);
   cameraMode=cameraMode==='detector'?'apparatus':'detector';engine.labCamera(cameraMode);updateLab();
   if(display.simple)labDock.querySelector('[data-primary]')?.focus({preventScroll:true});
   setText(labLive,countMessage());
 };
 labFill.onclick=()=>{
-  if(cameraMode!=='detector')return;
+  if(cameraMode!=='detector'||!forecast.hidden)return;
   labSession.fillAllTo(400);labSession.save();updateLab();(display.simple?$('lab-exit'):labCompare).focus({preventScroll:true});
   setText(labLive,countMessage());
 };
@@ -1569,7 +1624,7 @@ function step(time){
   animation=requestAnimationFrame(step);
 }
 labFire.onclick=()=>{
-  if(cameraMode!=='apparatus'||!labSession)return;
+  if(cameraMode!=='apparatus'||!labSession||!forecast.hidden)return;
   if(firing){stopShots();return;}
   if(labSession.experiments[labSession.mode].hits.length>=labSession.limit)return;
   firing=true;flight=firstFlight;shotStart=performance.now();updateLab();

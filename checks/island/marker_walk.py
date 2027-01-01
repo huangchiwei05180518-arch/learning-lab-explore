@@ -1,4 +1,5 @@
 """Use the physical detector, make an observation and return on foot."""
+from slit_choice import predict
 from campus import press,view
 from browser import pose
 from visit_receipt import test_visit
@@ -87,6 +88,7 @@ def check(v):
     v.weight('physics')
     leg('apparatus')
     press(p,'#near-action')
+    predict(p)
     p.locator('#lab-fire').wait_for()
     take('bench')
     v.weight('bench')

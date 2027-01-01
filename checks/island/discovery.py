@@ -1,4 +1,5 @@
 """Find a clue in the passport, then earn it through the real exhibit."""
+from slit_choice import predict
 from browser import act,follow,settle,pose
 from campus import press,view
 from mission_labs import key
@@ -129,6 +130,7 @@ def check(v):
         select(1)
         p.locator('#near-action').wait_for()
         press(p,'#near-action')
+        predict(p)
         press(p,'#lab-fire')
         p.wait_for_function("!document.querySelector('#lab-count').innerText.startsWith('0 ')")
         press(p,'#lab-fire')

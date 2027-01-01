@@ -1,5 +1,6 @@
 """Measure the opening panel before going to a landmark. Keep all inputs public."""
 
+from slit_choice import predict
 from visit_receipt import test_visit as run_visit
 from browser import settle, visible_controls, follow, act
 from campus import press, view
@@ -123,6 +124,7 @@ def measure(v):
         v.data["steps"].append(row)
         if hall == "physics":
             press(p, "#near-action")
+            predict(p)
             for mode in ("single", "marked", "double"):
                 el = '[data-slit-mode="' + mode + '"]'
                 press(p, el)

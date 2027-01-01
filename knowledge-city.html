@@ -8,7 +8,7 @@
   <meta name="description" content="從中央廣場走進實驗樓、美術館、博物館、教學醫院和臺灣生態步道，也能從觀月台飛往太陽系。">
   <link rel="stylesheet" href="quantum.css">
   <link rel="stylesheet" href="article-card-return.css">
-  <link rel="stylesheet" href="city/city.min.css?v=label-space-1">
+  <link rel="stylesheet" href="city/city.min.css?v=slit-prediction-1">
   <link rel="stylesheet" href="city/overlay.css?v=city-wafer-overlay-1">
   <link rel="stylesheet" href="city/wafer-line.css?v=wafer-yield-1">
   <link rel="stylesheet" href="city/wafer-line-expose.css?v=wafer-yield-1">
@@ -298,7 +298,7 @@
   <script src="content-route-data.js?v=field-readings-1" defer></script><script src="article-card-return.js?v=field-readings-1" defer></script>
   <script src="experiment-search-return.js?v=island-station-1" defer></script>
   <link rel="stylesheet" href="city/first-route.css">
-  <script type="module" src="city/city.js?v=clinic-entry-1"></script>
+  <script type="module" src="city/city.js?v=slit-prediction-1"></script>
   <link rel="stylesheet" href="city/power/embed/city-station.css?v=city-power-compact-1">
   <link rel="stylesheet" href="city/shadow/embed.css?v=island-porch-1">
   <link rel="stylesheet" href="city/island-handoff.css">
@@ -493,11 +493,13 @@
         <section class="marker-bench" id="lab-pair" aria-label="觀測效應" hidden></section>
         <p id="lab-caption"><strong>先猜哪組會有條紋，再逐顆發射</strong>。路徑標記：模擬能分辨電子經過哪一道縫。同量比較：三組呈現相同數目的落點（不足可各組補到 400）。波前是示意，不是電子軌跡。</p>
         <div class="lab-simple-controls">
+          <div id="lab-forecast" role="group" aria-labelledby="lab-caption" hidden></div>
           <div role="group" aria-label="選擇狹縫" class="lab-group">
             <button type="button" data-slit-mode="single" aria-pressed="false">單縫</button>
             <button type="button" data-slit-mode="double" aria-pressed="true">雙縫</button>
             <button type="button" data-slit-mode="marked" aria-pressed="false" title="模擬能分辨電子經過哪一道縫">雙縫＋標記</button>
           </div>
+          <button type="button" id="lab-revise" hidden>改猜</button>
           <button type="button" id="lab-note" aria-haspopup="dialog" aria-label="實驗白板">白板</button>
           <button type="button" class="lab-primary-fire" id="lab-fire">開始發射</button>
           <button type="button" id="lab-compare" aria-pressed="false" title="比較三組相同數目的落點">同量比較</button>

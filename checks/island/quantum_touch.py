@@ -1,4 +1,5 @@
 """Rotate while walking and comparing actual detector samples. Tap throughout."""
+from slit_choice import predict
 from argparse import ArgumentParser
 from pathlib import Path
 from browser import GUIDE, USE, new_page, pose, server, settle, sync_playwright
@@ -45,6 +46,7 @@ def run(b,site,out,large,version):
     read('entrance')
     rotate(844,390);read('wide')
     tap('#near-action')
+    predict(p)
     p.locator('#lab-fire').wait_for()
     read('bench')
     tap('#lab-compare')

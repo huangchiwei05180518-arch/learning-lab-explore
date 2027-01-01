@@ -1,4 +1,5 @@
 """Physical double-slit guide. No response substitution on public visits."""
+from slit_choice import predict
 from browser import pose,settle
 from campus import press,view
 from field_walk import at
@@ -40,6 +41,7 @@ def check(v):
     find('#street-load').wait_for(state='hidden')
     snap('room')
     press(p,'#near-action')
+    predict(p)
     find('#lab-fire').wait_for()
     view(p)
     snap('bench')

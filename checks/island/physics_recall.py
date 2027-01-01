@@ -157,6 +157,7 @@ def check(v,fixture=None):
     bench=arrive('labBench')
     do()
     find('#lab-fire').wait_for()
+    assert find('#lab-forecast').is_hidden() and '不會' in find('#lab-caption').inner_text()
     take('emit')
     assert find('#lab-compare').is_disabled()
     do('#lab-fire')

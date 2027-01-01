@@ -1,4 +1,5 @@
 """Use the real shot controls, instrument board and wall without seeding hits."""
+from slit_choice import predict
 from browser import act,pose,settle
 from campus import press,view
 from visit_receipt import test_visit
@@ -55,6 +56,7 @@ def check(v):
     button('.slit-note [data-plate=single]')
     button('.slit-note [data-apply]')
     p.locator('#exhibit').wait_for(state='hidden')
+    predict(p)
     assert p.locator('[data-slit-mode=single][aria-pressed=true]').is_visible()
     button('#lab-fire')
     p.wait_for_function("!document.querySelector('#lab-count').innerText.startsWith('0 ')")
