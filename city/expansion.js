@@ -1235,7 +1235,7 @@ export function createCityExpansion({go,showDialog,getEngine,observationEntry,in
     closeMenu();
     const walk=getEngine();
     const shift=kind==='field'&&location==='camp-visitor'&&walk?.startCamp?
-      {label:walk.onShift?'接著值勤':'進營區值勤',start:walk.startCamp}:null;
+      {label:walk.onShift?'接著值勤':'進營區值勤',start:walk.startCamp,court:walk.visitCampCourt}:null;
     const loading=element('dialog',null,{id:'career-loading','aria-label':'準備職業體驗',
       style:'margin:auto;padding:20px;max-width:90vw;border:0;border-radius:16px;background:#122235;color:white'});
     const text=element('p',null,{role:'status'}),again=makeButton('重試',load);
@@ -1260,7 +1260,7 @@ export function createCityExpansion({go,showDialog,getEngine,observationEntry,in
       const get=url=>import(new URL(url+(failures?'&retry='+failures:''),import.meta.url).href);
       try{
         const taskUrl=name=>'./careers/'+name+'.min.js?v='+
-          (name==='field'?4:['counter','traffic','camp-round'].includes(name)?2:1);
+          (name==='field'?5:['counter','traffic','camp-round'].includes(name)?2:1);
         const [task,ui,labels,field]=await Promise.all([get(taskUrl(kind)),
           get('./challenge-room.min.js?v=1'),get('./challenge-labels.js?v=3'),
           kind==='camp-round'&&goal.at===4?get(taskUrl('field')).catch(()=>null):null]);

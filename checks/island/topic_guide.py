@@ -15,7 +15,7 @@ from visit_receipt import Visit
 from window_route import capture
 
 TOPIC='military-technology'
-NAMES=['軍營展示區','航空交通區','教學醫院']
+NAMES=['軍營','航空交通區','教學醫院']
 GUIDE='guide:'+TOPIC
 SCENES=['scene:'+place for place in STOPS]
 PAPERS=['article:'+slug+'.html' for slug in ('contact-area-pressure','helicopter-hover','medical-triage')]

@@ -1,5 +1,5 @@
 import {rainAddress} from './city/architecture/rain-plan.js?v=roof-entry-1';
-import {passportSeals as challenges} from './city/challenge-labels.js?v=shorts-1';
+import {passportSeals as challenges} from './city/challenge-labels.js?v=duty-entrance-1';
 import {firstGoals,ground,orbit} from './city/passport-targets.js?v=passport-2';
 import {diagramEntry} from './diagram-entry.js?v=1';
 // Only published island films resolve to the corresponding exhibit. An
@@ -808,7 +808,7 @@ async function readQuestions(){
         reject(Error('Question index timeout'));
       },8000);
     });
-    const request=fetch(new URL('./data/question-index.json?v=3',import.meta.url),{
+    const request=fetch(new URL('./data/question-index.json?v=4',import.meta.url),{
       signal:controller.signal,credentials:'omit',referrerPolicy:'no-referrer',
       cache:questionRetry?'reload':'default'
     }).then(response=>{

@@ -15,10 +15,10 @@ export const transportPlaces = [
     fallbackPoster: 'city/airport-landside.svg',
   },
   {
-    id: 'camp-visitor', name: '軍營展示區', kind: 'urban',
-    districtGroup: '營區展示', x: 1, z: 67,
+    id: 'camp-visitor', name: '軍營', kind: 'urban',
+    districtGroup: '營區勤務', x: 1, z: 67,
     entry:campEntry, radius:12, distanceFrom:campDistance,
-    summary: '進哨所報到，穿過中庭和休息棚到營舍、操場與指揮所。兩側展室保留場地轉型和公共空間展。島上練習為虛構情境。',
+    summary: '先到營門左邊的哨所報到。進營舍領裝備，到操場集合、出操，值勤後回指揮所交班。也能沿中庭參觀兩間展室。島上班務為虛構情境。',
     footprint: campRooms[0]?.bounds,
     fallbackPoster: 'city/camp-visitor.svg',
   }
@@ -85,7 +85,8 @@ function distantCourt(b){
   box(P.warmPath,0,.038,-.6,17.5,.04,2);
   for(const a of [-1,1]){
     box(brick,2.027*a,1.12,-6.22,.38,2.24,.393);
-    box(steel,a*covers.gate.offset,2.794,covers.gate.z,2.646,.134,.6,0,0,-a*.208);
+    box(steel,a*covers.gate.offset,2.833,covers.gate.z,covers.gate.width,.162,covers.gate.depth,0,0,-a*.208);
+    box(0x965331,.74*a,2.676,covers.gate.z,.957,.322,.157);
   }
   box(steel,0,2.306,-6.17,4.309,.463,.265);
   for(const room of campRooms){

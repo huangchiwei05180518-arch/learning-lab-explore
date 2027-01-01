@@ -2,7 +2,7 @@
 // same longitudinal section so an extension needs no spare bay at the rear.
 import {studio} from './studio.js';
 import {buildSentry} from './camp-shell.js';
-import {covers,post,campOrigin} from '../camp-exhibition.js?v=city-camp-indoors-1';
+import {covers,post,campEntry,campOrigin} from '../camp-exhibition.js?v=city-camp-indoors-1';
 
 const pi=Math.PI,steel=0x244854,brick=0xbc6946,stone=0xf5dcc0,cream=0xffefca;
 const oak=0xd0894c,zinc=0x9ab7b6,leaf=0x569573,light=0xffdf8b;
@@ -13,16 +13,44 @@ export function buildCourt(b,rooms){
   const {gate,pointer}=covers;
   b.batch((list,x,y,z)=>{
     const s=studio(list,x,y,z,41),{box,sign}=s;
+    // A shallow, ribbed field canopy. Keep the eaves and posts inside the
+    // existing flying clearance. The sides are open to both courtyard lanes.
     for(const a of [-1,1]){
-      box(brick,2.027*a,1.053,-6.22,.366,2.106,.381);
-      box(steel,2.027*a,2.28,-6.22,.465,.357,.444);
-      for(let k=0;k<5;k++)box(stone,2.027*a,.294+.347*k,-6.22,.381,.025,.392);
+      const u=2.027*a;
+      box(brick,u,1.053,gate.z+.02,.366,2.106,.381);
+      box(steel,u,.183,gate.z+.02,.396,.365,.401);
+      box(steel,u,2.28,gate.z+.02,.465,.357,.444);
+      for(let k=0;k<4;k++)box(stone,u,.477+.395*k,gate.z+.02,.381,.023,.392);
+      for(const side of [-1,1]){
+        // Vertical bronze corner trim and recessed light on both approaches.
+        box(steel,u,1.403,gate.z+side*.188+.02,.164,1.165,.045);
+        box(light,u,1.533,gate.z+side*.216+.02,.071,.763,.024);
+      }
       box(steel,a*gate.offset,2.794,gate.z,2.646,.116,.6,0,0,-a*.208);
       box(zinc,a*gate.offset,2.867,gate.z,gate.width,.074,gate.depth,0,0,-a*.208);
+      const rise=Math.tan(.208);
+      for(const end of [-1,1]){
+        box(steel,a*gate.offset,2.833,gate.z+end*(gate.depth/2-.035),gate.width,.162,.068,0,0,-a*.208);
+        box(oak,a*gate.offset,2.775,gate.z+end*(gate.depth/2-.034),gate.width,.028,.071,0,0,-a*.208);
+      }
+      for(let i=0;i<6;i++){
+        const t=i*.391+.132;
+        box(0x496873,a*t,2.909+(gate.offset-t)*rise,gate.z,.044,.03,gate.depth,0,0,-a*.208);
+        const h=.536-t*rise;
+        box(0x965331,a*t,2.519+h/2,gate.z+.015,.147,h,.157);
+      }
+      // Gold diagonal stripes identify the duty line from either side.
+      for(const end of [-1,1])for(let i=0;i<3;i++)
+        box(0xdba855,a*(1.257+.154*i),2.305,-6.17+end*.145,.085,.253,.025,0,0,-a*.447);
     }
+    box(steel,0,3.142,gate.z,.172,.099,gate.depth);
+    s.lit(()=>{
+      box(0xffdf95,0,2.021,gate.z,3.426,.021,.113);
+      s.pool(0xffb04e,0,.086,gate.z,1.574,1.156);
+    });
     box(steel,0,2.306,-6.17,4.309,.463,.265);
     box(light,0,2.054,-6.212,3.463,.045,.148);
-    sign('回園區步道',0,2.286,-6.009,1.934,.365);
+    sign('返回步道',0,2.286,-6.009,1.934,.365);
     for(const r of rooms){
       const a=r.side,u=r.x-1;
       box(r.accent,a*.314,.063,-3.373,.157,.018,5.539);
@@ -37,7 +65,7 @@ export function buildCourt(b,rooms){
     box(steel,0,pointer.header,pointer.z,1.83,.428,.109);
     box(light,0,pointer.header+.227,pointer.z,1.86,.043,.139);
     for(const side of [-1,1])
-      sign('軍營體驗',0,pointer.header,pointer.z+side*.074,1.54,.344,side<0?pi:0,'#174e50');
+      sign(side<0?'營舍直行':'營門直行',0,pointer.header,pointer.z+side*.074,1.54,.344,side<0?pi:0,'#174e50');
     box(0xebb550,0,.071,7.743,.101,.017,16.083);
     for(const v of [1.87,8.11,12.11])for(const a of [-1,1])
       box(0xe8ab40,a*.12,.099,v,.118,.012,.363,0,-a*.74);
@@ -47,7 +75,7 @@ export function buildCourt(b,rooms){
     sign('回營門',0,2.32,beam+.046,1.772,.407,0,'#18464e');
     s.finish();
     const duty=studio(list,x-1,y,z-campOrigin,41);
-    buildSentry(duty,post);
+    buildSentry(duty,post,campEntry[0],campOrigin+gate.z);
     duty.finish();
   });
 }

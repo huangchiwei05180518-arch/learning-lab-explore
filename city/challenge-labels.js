@@ -71,7 +71,7 @@ export const twinkleSeal={
 // One record per task. The walking prompt, observer, stamp, lights and
 // search all point at the same site. Only the selected desk loads its art.
 export const fieldDesks=[
-  {place:'camp-visitor',button:'軍營體驗',zone:'軍營體驗',source:'軍營展示區中庭',entries:[
+  {place:'camp-visitor',button:'軍營體驗',zone:'軍營體驗',source:'軍營中庭',entries:[
     ['camp-day','入營第一天','在軍營體驗核對報到證、挑選防護用品，再看腳印完成節奏測驗。',['入營流程','裝備認識','體能測驗']],
     ['camp-compare','刺針與愛國者','切換熱影和接球示意，分辨哪項是剛量到的訊號，哪項是在推估未來。',['刺針','愛國者','Stinger','Patriot']],
     ['camp-command','防空陣地指揮官','在虛構的天空棋盤比對圖形與刻點。分清練習靶和假訊號，留意飛彈與曝光格。',['防空指揮官','雷達判讀']]

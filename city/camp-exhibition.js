@@ -12,8 +12,8 @@ export const campRoomCopy={
   'post-track':{label:'軍營・訓練場',help:'站在起跑線前，面向腳印。彩色跑道外側是防空陣地的警戒棚。'},
   'post-yard':{label:'軍營・操場',help:'西側是營舍，東側是指揮所。從集合線朝訓練場走。'},
   'post-walk':{label:'軍營・值勤步道',help:'沿金色線回到休息棚，穿過兩間展室之間的步道回營門。'},
-  'camp-history':{label:'展示園區・場地轉型展室',help:'從舊庫房、修復桁架走到開放廣場，觀察建築如何轉作公共空間。這是虛構的教學示意。'},
-  'camp-public':{label:'展示園區・公共空間展室',help:'看看座椅和桌子怎麼讓出走道，再從同一道門回中庭。這是虛構的教學示意。'}
+  'camp-history':{label:'軍營・場地轉型展室',help:'從舊庫房、修復桁架走到開放廣場，觀察建築如何轉作公共空間。這是虛構的教學示意。'},
+  'camp-public':{label:'軍營・公共空間展室',help:'看看座椅和桌子怎麼讓出走道，再從同一道門回中庭。這是虛構的教學示意。'}
 };
 const halls=[
   {id:'camp-history',name:'場地轉型',x:-5.77,side:-1,accent:0x176565,ink:'#174e50'},
@@ -147,7 +147,7 @@ export function campGuide(rooms){
     for(let i=2;observations.has(action);i++)action=label+'（'+i+'）';
     stops.push([action,...point]);observations.set(action,note);
   }
-  add('走到展示中庭','沿著兩色地磚找展室入口。',1,66.24,Math.PI,.093);
+  add('走到展室中庭','沿著兩色地磚找展室入口。',1,66.24,Math.PI,.093);
   for(const room of rooms){
     const {x,items,name,end,entrance}=room;
     via.push([x,66.24],[x,67.513],[x,68.56]);
@@ -157,9 +157,12 @@ export function campGuide(rooms){
       add('看'+work.title,work.note,...view);
     }
     add('到'+name+'後窗','玻璃後是戶外，沿原路回到中庭。',x,campOrigin+end-1.423,Math.PI,.031);
-    add('走出'+name+'展室','走出原門，彩色地磚接回園區入口。',x,66.24,room.side*Math.PI/2,-.07);
+    add('走出'+name+'展室','走出原門，沿彩色地磚回到營門。',x,66.24,room.side*Math.PI/2,-.07);
   }
-  add('回展示區入口','回望入口，兩條步道從中庭分向兩側。',...campEntry);
+  add('沿中庭回營門','回望入口，兩條步道從中庭分向兩側。',...campEntry);
   return {id:'camp-tour',start:campEntry.slice(0,2),via,stops,observations,clearance:.081,
     near:p=>onCampWalk(p,rooms)};
 }
+// One route object for the courtyard menu, free walk and both room entrances.
+// Visit.sync can then preserve its step when the gate hands off to the court.
+export const campTour=campGuide(campRooms);

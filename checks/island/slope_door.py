@@ -59,7 +59,7 @@ def inspect(v):
     along(v,'x',1,-east)
     look(p,pi)
     back=capture(v,'returned')
-    assert '軍營' in back['where'] and back['next']=='走到展示中庭'
+    assert '軍營' in back['where'] and back['next']=='到哨所報到'
     assert abs(pose(p)['z']-58.5)<.29
     v.weight('camp-return')
     along(v,'x',9.05,east)

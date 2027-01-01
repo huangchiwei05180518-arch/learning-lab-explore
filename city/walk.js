@@ -1160,7 +1160,11 @@ export async function startWalk(canvas, onChange, onLost, {stage,cards=new Map()
       camera.fov=view.fov;camera.position.fromArray(view.eye);camera.lookAt(...view.at);
     }else{
       camera.fov=camera.aspect<1.1?72:64;
-      if(!place.room&&guide&&(glide||arenaRound||!guide.hidden||fireCrossing(place)||blocks.status(place))){
+      // At the duty post F disappears while E operates the desk. Keep the
+      // lens independent of that button so the pass stays in the frame.
+      if(!place.room&&guide&&(glide||arenaRound||!guide.hidden||
+          !place.flying&&!place.elevation&&atPost(place.x,place.z)||
+          fireCrossing(place)||blocks.status(place))){
         camera.fov=streetLens(place,camera.aspect,camera.fov);
         camera.fov=standLens(place,camera.fov);
       }
@@ -1285,7 +1289,7 @@ export async function startWalk(canvas, onChange, onLost, {stage,cards=new Map()
       arriving:status==='loading'||visit.moving,
       guiding:visit.moving,path:visit.progress,gate:visit.gate,
       arrival:bench?(equipment.active(bench.input)&&bench.change||bench.work.note)
-        :onFoot&&!inTransit()?visit.feedback():'',
+        :onFoot&&!inTransit()?duty.feedback(place,visit.feedback()):'',
       marketSite:onFoot&&!place.elevation&&marketSite.within(place.x,place.z,marketSite.approach),
       roomUnavailable:status==='failed',
       gridBench:district?.id==='power-hall'&&onFoot?powerIndex(place.x,place.z):-1,
@@ -1574,7 +1578,10 @@ export async function startWalk(canvas, onChange, onLost, {stage,cards=new Map()
     }
     if(place.room==='art-gallery'||place.room==='museum')blocks.present(place.room,shadowDistance);
     const court=districtGroups.get('camp-visitor/low');
-    if(court?.visible)for(const item of court.children)if(item.userData.lintel)frameInlay(item);
+    if(court?.visible)for(const item of court.children){
+      if(item.userData.lintel)frameInlay(item);
+      else duty.showPass(item);
+    }
     if(blocks.showing('camp-yard'))blocks.present('camp-yard',duty.journal);
     if(!movie&&blocks.showing('mall'))blocks.present('mall',sale);
     if(blocks.showing('grid'))blocks.present('grid',rain.log.sample);
@@ -2473,6 +2480,15 @@ export async function startWalk(canvas, onChange, onLost, {stage,cards=new Map()
       }};
     },
     get onShift(){return duty.journal.at>=0&&duty.journal.at<6;},
+    get visitCampCourt(){
+      if(!duty.publicTour(place))return;
+      return ()=>{
+        const trip=duty.publicTour(place);
+        if(!trip||paused||disposed||labView||inTransit())return;
+        canvas.focus({preventScroll:true});stop();visit.start(trip);
+        notify();refresh();
+      };
+    },
     dutyDesk(){
       if(disposed||!duty.workAt(place))return;
       duty.start();

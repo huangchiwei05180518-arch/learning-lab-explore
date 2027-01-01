@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="720" height="440" viewBox="0 0 720 440" role="img" aria-labelledby="t d">
-  <title id="t">軍營展示區的靜態導覽</title>
-  <desc id="d">淺色中庭步道由兩棟平房之間通往後方的開放展示亭，入口是平整無門檻的步行通道。此圖只介紹一般營舍與公共展示。</desc>
+  <title id="t">軍營的靜態導覽</title>
+  <desc id="d">由營門往左到哨所，沿中庭走到營舍、操場與訓練場。值勤後在指揮所交班。兩側展室均可由中庭進出。</desc>
   <rect width="720" height="440" rx="24" fill="#e8eee2"/>
   <path d="M0 229L720 214V440H0Z" fill="#98ab7c"/>
   <path d="M264 440L312 251L405 251L459 440Z" fill="#e4d4b4"/>
@@ -26,6 +26,6 @@
     <path d="M93 312V369M625 316V379M166 297V333M550 304V349"/>
     <circle cx="93" cy="311" r="23"/><circle cx="626" cy="312" r="25"/><circle cx="168" cy="296" r="18"/><circle cx="551" cy="302" r="18"/>
   </g>
-  <text x="28" y="52" font-family="system-ui,sans-serif" font-size="34" font-weight="700" fill="#2d4138">軍營展示區</text>
-  <text x="31" y="84" font-family="system-ui,sans-serif" font-size="22" fill="#43554c">一般營舍、中庭與開放展示亭</text>
+  <text x="28" y="52" font-family="system-ui,sans-serif" font-size="34" font-weight="700" fill="#2d4138">軍營</text>
+  <text x="31" y="84" font-family="system-ui,sans-serif" font-size="22" fill="#43554c">哨所報到 → 領裝備 → 集合出操 → 值勤交班</text>
 </svg>

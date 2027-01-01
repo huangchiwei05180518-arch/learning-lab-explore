@@ -1,4 +1,6 @@
 """Take the public shift. Click visible buttons, never write progress or pose."""
+from math import pi
+from line2.foot import look, along
 from browser import pose, settle
 from campus import press
 from field_walk import go, at, use, screen, button, stamps
@@ -49,12 +51,19 @@ def inspect(v,post=None):
     start(p)
     go(p,'camp-visitor')
     v.weight('camp')
-    assert capture(v,'entry')['control']=='studyField'
+    entry=capture(v,'entry')
+    assert entry['control']=='studyField' and entry['where']=='軍營' and entry['next']=='到哨所報到',entry
     assert not stamps(p)
-    use(v)
-    screen(v,'menu','gate',0)
-    v.weight('desk')
-    button(p,'duty')
+    if v.w==320 or post:
+        use(v)
+        screen(v,'menu','gate',0)
+        v.weight('desk')
+        button(p,'duty')
+    else:
+        if v.touch:press(p,F)
+        else:
+            p.locator('#world').focus()
+            p.keyboard.press('f')
     stages=[('gate','營門哨所'),('locker','營舍'),('muster','操場'),('track','訓練場'),('lamp','警戒棚'),('log','指揮所')]
     for i,(tag,where) in enumerate(stages):
         p.locator(E+'[data-equipment=studyCampDuty]').wait_for(timeout=95000)
@@ -77,6 +86,8 @@ def inspect(v,post=None):
                 press_desk(p,'close')
                 at(p)
                 assert pose(p)==before
+                assert capture(v,'held')['control']=='studyCampDuty'
+                assert not stamps(p)
                 press(p,E)
                 check_card(v,'resume',expected='2 / 3')
                 for _ in range(2):press_desk(p,'choose',0)
@@ -107,7 +118,16 @@ def inspect(v,post=None):
             press_desk(p,'log',1)
         result=check_card(v,tag+'-done','done')
         assert result['stamps']==prior+(['camp-day'] if i==5 else [])
-        press_desk(p,'next')
+        if i==0 and v.w==390:
+            press_desk(p,'close')
+            at(p)
+            assert pose(p)==before
+            assert capture(v,'issued')['next']=='進營舍領裝備'
+            cue=p.locator('#walk-lines').inner_text()
+            assert '已報到' in cue and '核對報到證' not in cue,cue
+            assert not stamps(p)
+            press(p,F)
+        else:press_desk(p,'next')
     # Trace the 33 m leg even on slow software WebGL. Fail on a stalled
     # pose, a discontinuity, or a missing return to the original tour.
     trip=p.evaluate_handle("""()=>{
@@ -119,7 +139,7 @@ def inspect(v,post=None):
         if(!a||x!==a[0]||z!==a[1]||yaw!==a[2]){
           o.legs.push([x,z,yaw]);o.last=performance.now();
         }
-        o.arrived=!t.hidden&&t.innerText==='走到展示中庭';
+        o.arrived=!t.hidden&&t.innerText==='走到展室中庭';
         o.stalled=performance.now()-o.last>18000;
         if(!o.arrived&&!o.stalled)requestAnimationFrame(trace);
       }
@@ -137,6 +157,17 @@ def inspect(v,post=None):
     assert abs(foot['x']-1)<.1 and abs(foot['z']-58.5)<.1
     assert stamps(p)==prior+['camp-day']
     v.weight('return')
+    if v.w==390 and not post:
+        # Walk back to read the register. Looking must not start a second shift.
+        along(v,'z',63.43,pi,tol=.265)
+        along(v,'x',4.68,-pi/2,tol=.245)
+        look(p,-pi/2,-.18)
+        at(p)
+        check=capture(v,'signed-out')
+        assert '哨所' in check['where'] and check['control']=='studyCampDuty',check
+        assert '重新報到' in p.locator(E).inner_text()
+        assert stamps(p)==['camp-day']
+        v.weight('register')
     press(p,'#plaza')
     at(p)
     capture(v,'home')

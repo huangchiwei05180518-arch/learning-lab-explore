@@ -1,5 +1,6 @@
 from foot import *
 from visit_receipt import test_visit
+from field_walk import at,button,screen as menu,use,stamps,forward
 import json,subprocess
 def layout():
     source="""import {campRooms,campGuide,campOrigin} from './city/camp-exhibition.js';
@@ -19,11 +20,25 @@ def check(v):
         targets.extend([(key+'-window',room['name']),(key+'-exit','')])
     targets.append(('99-return',''))
     v.data['layout']=model
+    assert p.locator(GUIDE).inner_text()=='到哨所報到'
+    use(v)
+    menu(v,'choose','gate',0)
+    assert pose(p)==base and not stamps(p)
+    button(p,'court')
     for (tag,owner),stop in zip(targets,model['stops'],strict=True):
-        assert p.locator(GUIDE).inner_text()==stop[0],(stop,p.locator(GUIDE).inner_text())
-        r=guide(v,tag)
+        if tag=='02-square':
+            p.wait_for_function("s=>document.querySelector('#building-visit').innerText===s",arg=model['stops'][1][0])
+            at(p)
+            r=capture(v,tag)
+        else:
+            assert p.locator(GUIDE).inner_text()==stop[0],(stop,p.locator(GUIDE).inner_text())
+            if v.touch:
+                forward(v,tag)
+                r=v.data['steps'][-1]
+            else:r=guide(v,tag)
         q=r['pose']
-        assert owner in r['where'] if owner else '軍營展示區' in r['where'],r
+        assert (owner in r['where'] if owner else '軍營' in r['where']),r
+        assert '展示園區' not in r['where'] and not stamps(p)
         assert q['elevation']==0 and not q['room'] and not q['flying'] and q['mode']=='walk'
         assert hypot(q['x']-stop[1],q['z']-stop[2])<.001 and abs(remainder(q['yaw']-stop[3],2*pi))<.001
         if tag.endswith('-window'):

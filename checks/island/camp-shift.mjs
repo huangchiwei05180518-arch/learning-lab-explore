@@ -38,7 +38,12 @@ for(const [i,leg] of walk.stops.entries()){
   assert.equal(walk.freeStep(),i);
   assert.deepEqual(d.fixture({x,z,yaw}),['studyCampDuty',post.tables[i][1]]);
   assert.ok(!d.workAt({x,z,yaw:yaw+Math.PI})&&!d.workAt({x,z,yaw,flying:true}));
+  const receipt=walk.observations.get(go);
+  assert.equal(d.feedback({x,z},receipt),receipt);
   d.journal.at++;
+  assert.notEqual(d.feedback({x,z},receipt),receipt);
+  assert.equal(d.feedback({x:x+2,z},''),'');
+  assert.equal(d.feedback({x,z,flying:true},''),'');
 }
 assert.ok(!d.route({x:ax,z:az})&&d.journal.at===-1);
 d.start();

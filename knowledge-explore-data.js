@@ -688,18 +688,18 @@ const knowledgeExploreRecords = [
     "id": "camp-visitor",
     "type": "scene",
     "href": "knowledge-city.html?place=camp-visitor&guide=military-technology",
-    "name": "軍營展示區",
+    "name": "軍營",
     "aliases": [
       "坦克履帶",
       "履帶",
-      "軍營",
+      "軍營展示區",
       "營區",
       "營門",
       "戰車履帶",
       "履帶式戰車",
       "坦克車"
     ],
-    "summary": "「坦克履帶」的關聯場景。選「軍營體驗」再按「進營區值勤」。到哨所後，對照隊名和號碼，找出自己的報到單。",
+    "summary": "「坦克履帶」的關聯場景。從營門按「到哨所報到」。到哨所後，對照隊名和號碼，找出自己的報到單。",
     "topic": "軍事科技"
   },
   {

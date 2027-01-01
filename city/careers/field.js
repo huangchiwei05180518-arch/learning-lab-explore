@@ -87,7 +87,8 @@ export function open(origin,ui,labels,close,place,goal,shift){
       <span class="chevron" aria-hidden="true">›</span>`,`class="route" data-value="${s.id}"`)).join('');
     show('gate','中庭',`<section class="sheet gate"><figure class="print">${courtyard()}<figcaption>中庭體驗站 · 可從任何一站開始</figcaption></figure>
        <div class="console">${list}</div></section>`,shift?
-        '<span class="note">島上情境練習</span><span class="push"></span>'+btn('duty',shift.label,'class="main"'):
+        (shift.court?btn('court','走到展室中庭'):'<span class="note">島上情境練習</span>')+
+        '<span class="push"></span>'+btn('duty',shift.label,'class="main"'):
         '<span class="note">選一站試試。遊戲數值皆為虛構。</span>');
   }
   function draw({page,step,art,body,note='',bar='',keep=false}){
@@ -160,6 +161,7 @@ export function open(origin,ui,labels,close,place,goal,shift){
       player=playFilm(b,ui,film,game,()=>{player=null;},visit);
       return;
     }
+    if(action==='court'&&!key&&shift?.court){view.dispose();shift.court();return;}
     if(action==='duty'&&!key&&shift){view.dispose();shift.start();return;}
     if(action==='menu'&&shift?.post)return view.dispose();
     if(action==='menu'&&many)return menu();

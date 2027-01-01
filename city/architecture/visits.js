@@ -3,7 +3,7 @@ import {fashionWing,boutiques,diningWing,kitchens,foodGate} from './annex-plan.j
 import {turnout,reception,cleanup,refill,alarms,rescue,bookDesk,till,cafe,sewingBench,shelfAt} from './fixtures.js';
 import {fire,mall as arcade,marketSite,busLine,stationSite,shopTransfer,metroLine,school,library,gym,skyDeck,spaceCentre} from './sites.js';
 import {contains,cinemaTurns,pictureFloor} from './mall-plan.js';
-import {campGuide,campRooms} from '../camp-exhibition.js?v=city-camp-indoors-1';
+import {campTour,campRooms} from '../camp-exhibition.js?v=city-camp-indoors-1';
 import {arrivalNote,controlLabel} from './guide-notes.js';
 import {drillRoute} from './drill-plan.js';
 import {fireAdvance} from './fire-plan.js';
@@ -183,7 +183,7 @@ export const walks=[
   for(const point of route.via)mallTurns.set(point.join(','),point);
   return route;
 });
-if(campRooms.length)walks.push(campGuide(campRooms));
+if(campRooms.length)walks.push(campTour);
 // Reverse walking reuses the same door, turn points and collision rules.
 export function mallExit(id){
   const door=arcade.entrances[id];

@@ -4,6 +4,12 @@ import {centre} from './camp-post.js';
 const pi=Math.PI, zinc=0x527379, night=0x233d45, brick=0xb35e43,
   cream=0xffefce, plaster=0xe8d7b7, timber=0xb97543, amber=0xf4b64d;
 
+// The post is set back behind the gate. Leave room for the steel cap in
+// the line of sight from the visitor entrance, as well as both text edges.
+export function checkInSign(booth){
+  return [booth.bounds[0]+.724,2.452,booth.bounds[2]-.136,.78,.327];
+}
+
 export function slab(s,rect,color,y,h,gap=0){
   const [x,z]=centre(rect);
   s.box(color,x,y,z,rect[1]-rect[0]-gap*2,h,rect[3]-rect[2]-gap*2);
@@ -97,23 +103,53 @@ export function quarters(s,r,trim,ink,back,small=false){
     box(trim,x+a*(w/2-.111),1.533,z+k*(d/2-.111),.249,3.064,.249);
   }
 }
-export function buildSentry(s,post){
+export function buildSentry(s,post,origin,turn){
   const {booth,desk}=post,{box,sign,group}=s,[x,z]=centre(desk);
   const ink='#21454a';
   quarters(s,booth,0x35545d,ink,'回中庭',true);
   slab(s,desk,night,.54,.941,.047);
   slab(s,desk,timber,1.053,.104);
   group(x,0,z,-pi/2,()=>{
-    box(zinc,0,1.201,-.134,.345,.242,.187);
-    box(night,0,1.499,-.147,.87,.603,.088);
-    box(0xb1decd,0,1.505,-.096,.78,.49,.017);
-    sign('松隊  17',0,1.505,-.079,.731,.244,0,ink);
-    box(amber,-.693,1.139,.033,.305,.061,.391);
-    box(cream,-.666,1.176,.057,.254,.024,.321,0,-.08);
-    for(const a of [-.174,0,.174])box(0xb9bfa8,a,1.117,.201,.16,.025,.14);
-    box(zinc,.673,1.238,-.089,.241,.272,.156);
-    box(night,.748,1.498,-.124,.031,.338,.032,0,0,-.12);
-    box(amber,.68,1.251,.001,.119,.036,.034);
+    // The visitor can see the register change while standing at this desk.
+    // The card stays in the rack until check-in and returns after handover.
+    box(night,0,1.119,-.109,.463,.027,.261);
+    box(zinc,0,1.266,-.134,.17,.29,.124);
+    box(night,0,1.562,-.147,.966,.627,.091);
+    box(0x396069,0,1.562,-.095,.909,.559,.02);
+    box(0xe1efe3,0,1.571,-.076,.871,.504,.019);
+    box(night,0,1.82,-.06,.921,.035,.043);
+    box(amber,-.386,1.82,-.033,.073,.016,.012);
+    sign('松隊  17',0,1.661,-.059,.833,.25,0,'#e1efe3','#18343e');
+    for(const [i,copy] of ['待核對','已報到','已交班'].entries()){
+      const bg=['#875120','#116257','#284653'][i];
+      s.part({sentry:i},()=>{
+        sign(copy,0,1.425,-.058,.833,.161,0,bg);
+        box([amber,0x99ffbf,cream][i],.384,1.273,-.093,.078,.022,.018);
+      });
+    }
+    // Notched card stock, clip and folded duty sheet in a brass tray.
+    box(night,-.701,1.127,.042,.367,.044,.461);
+    box(cream,-.702,1.158,.04,.32,.027,.417);
+    box(zinc,-.697,1.179,-.122,.137,.023,.077);
+    for(let i=0;i<5;i++)box(0xa7b5ae,-.7,1.174,-.025+i*.05,.238,.005,.009);
+    box(night,-.671,1.295,-.219,.313,.32,.044);
+    box(zinc,-.671,1.195,-.176,.355,.058,.132);
+    s.part({passRack:true},()=>{
+      box(cream,-.671,1.367,-.18,.243,.301,.016);
+      box(amber,-.671,1.472,-.162,.24,.053,.023);
+      box(zinc,-.671,1.512,-.158,.063,.056,.04);
+      sign('17',-.671,1.341,-.161,.211,.156,0,'#ffefce','#203f44');
+    });
+    // Keyboard, return key and a radio on its charger.
+    box(night,0,1.123,.212,.76,.044,.241);
+    for(const a of [-1,0,1])for(let i=-4;i<=4;i++)
+      box(a===1&&i===4?amber:0x92a8a7,i*.077,1.157,.209+a*.066,.066,.029,.053);
+    box(night,.695,1.132,-.052,.324,.064,.265);
+    box(0x34555c,.695,1.347,-.087,.245,.387,.178);
+    box(0x152f3a,.742,1.687,-.087,.035,.382,.045,0,0,-.075);
+    box(amber,.609,1.562,-.1,.059,.059,.069);
+    box(0x99d1ad,.695,1.436,.012,.181,.084,.023);
+    for(let i=0;i<4;i++)box(night,.695,1.243+i*.028,.008,.164,.013,.026);
   });
   box(night,x-.736,2.73,z,.32,.059,1.325);
   box(cream,x-.736,2.691,z,.235,.047,1.247);
@@ -121,8 +157,13 @@ export function buildSentry(s,post){
   // Walk through the gate. A low, coloured branch leads to the booth,
   // without cutting across the two original exhibition arrows.
   box(0xe9d5b1,3.266,.032,z,1.817,.044,1.86);
-  box(amber,2.953,.068,z,2.395,.027,.113);
-  for(const a of [-1,1])box(amber,3.744,.076,z+a*.152,.487,.017,.077,0,a*.693);
-  box(0x24434b,5.55,2.567,61.726,2.23,.567,.107);
-  sign('值勤報到',5.55,2.574,61.654,1.97,.445,pi,ink);
+  // Gold enters the existing west door, teal and ochre continue to the halls.
+  const door=booth.bounds[0];
+  box(amber,origin,.077,(z+turn)/2,.108,.018,z-turn+.099);
+  box(amber,(origin+door)/2,.077,z,door-origin,.018,.113);
+  box(amber,(door+post.tables[0][2])/2,.082,z,post.tables[0][2]-door,.022,.112);
+  for(const a of [-1,1])box(amber,3.744,.085,z+a*.152,.487,.017,.077,0,a*.693);
+  const face=checkInSign(booth);
+  box(0x24434b,face[0],face[1]-.007,face[2]+.072,face[3]+.154,face[4]+.205,.107);
+  sign('報到處',...face,pi,ink);
 }

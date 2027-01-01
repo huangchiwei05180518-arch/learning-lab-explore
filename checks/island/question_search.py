@@ -130,7 +130,7 @@ def walk(browser, site, width, out, source):
                 result['firstLink'] = rect
                 assert 0 < first['questions'] <= 24*1024 and len(index_files(first['files']))==2
                 assert {Path(urlsplit(r['url']).path).name:urlsplit(r['url']).query
-                        for r in index_files(first['files'])}=={'question-search.js':'v=2','question-index.json':'v=3'}
+                        for r in index_files(first['files'])}=={'question-search.js':'v=2','question-index.json':'v=4'}
                 screenshot(p, out, 'visible')
             if i==1:
                 assert not index_files(collect('next')['files'])

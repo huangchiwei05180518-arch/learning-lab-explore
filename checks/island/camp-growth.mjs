@@ -16,7 +16,7 @@ if(deep)registerHooks({load(url,context,next){
     }`};
 }});
 const {campCollection}=await import('../../city/architecture/camp-collection.js');
-const {covers,campRooms:rooms,planCamp,campGuide,campIndoorAt,campWalkDecision,campDistance,campRoof,campEntry,campOrigin:oz}=
+const {covers,post,campRooms:rooms,planCamp,campGuide,campIndoorAt,campWalkDecision,campDistance,campRoof,campEntry,campOrigin:oz}=
   await import('../../city/camp-exhibition.js?v=city-camp-indoors-1');
 const {districtAt,districtById}=await import('../../city/districts.js');
 const {canWalk}=await import('../../city/places.js');
@@ -34,6 +34,37 @@ const {sceneBytes}=await import('../../city/architecture/resources.js');
 const scene=batchMeshes(districtMeshes(site));
 scene.updateMatrixWorld(true);
 const parts=scene.children.filter(m=>m.isMesh);
+// Use the same batched meshes as the public scene. No assignment, card
+// movement or stamp should be caused by walking up to the desk.
+{
+  const {createCampShift}=await import('../../city/camp-shift.js');
+  const {campTour}=await import('../../city/camp-exhibition.js?v=city-camp-indoors-1');
+  assert.equal(site.name,'軍營');
+  const duty=createCampShift(),gate={x:campEntry[0],z:campEntry[1],elevation:0};
+  assert.equal(duty.route(gate).stops[0][0],'到哨所報到');
+  assert.equal(duty.publicTour(gate),campTour);
+  assert.ok(!duty.publicTour({...gate,flying:true}));
+  assert.equal(duty.journal.at,-1);
+  const reader=parts.filter(m=>m.userData.sentry!==undefined||m.userData.passRack);
+  function verify(mode){
+    for(const item of reader)duty.showPass(item);
+    const active=reader.filter(m=>m.visible).map(m=>m.userData);
+    assert.deepEqual([...new Set(active.map(d=>d.sentry).filter(k=>k!==undefined))],[mode]);
+    assert.equal(active.some(d=>d.passRack),mode!==1);
+  }
+  verify(0);
+  const trip=duty.start();
+  assert.equal(duty.publicTour(gate),null);
+  verify(0);
+  duty.journal.at=1;
+  verify(1);
+  duty.journal.at=trip.stops.length-1;
+  verify(2);
+  assert.equal(duty.route(gate),undefined);
+  verify(2);
+  duty.start();
+  verify(0);
+}
 const pick=kind=>parts.filter(m=>m.userData.architecture===kind);
 const solid=pick('shell'),glass=pick('glass'),lamps=pick('light');
 let rays=0,steps=0;
@@ -42,6 +73,14 @@ function ray(set,x,y,z,u,v,w,d){
   const ray=new Raycaster(new Vector3(x,y,z),new Vector3(u,v,w),.001,d);
   ray.layers.enableAll();
   return ray.intersectObjects(set,false)[0]?.distance;
+}
+// The upper steel cap used to clip the last character of the check-in sign.
+const {checkInSign}=await import('../../city/architecture/camp-shell.js');
+const [cx,cy,cz,cw,ch]=checkInSign(post.booth);
+for(const dx of [-cw/2,0,cw/2])for(const dy of [-ch/2,0,ch/2]){
+  const [x,z]=campEntry;
+  const v=new Vector3(cx+dx-x,cy+dy-1.76,cz-z),end=v.length()-.01;
+  assert.equal(ray(parts,x,1.76,z,...v.normalize().toArray(),end),undefined);
 }
 // Walk through the sheltered thresholds, but never lift through their roofs.
 // Ray distances come from the generated model, independently of campRoof.
