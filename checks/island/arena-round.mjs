@@ -11,6 +11,23 @@ assert.equal(ordinary.stops.length,13);
 const [,x,z,yaw,pitch]=ordinary.stops[0];
 const p={mode:'walk',x,z,yaw,pitch,elevation:0};
 assert.equal(fixtureAt(p)?.[0],'startRound');
+// Map arrival, walking over the threshold and walking out again should
+// describe different actions without moving the original tour stops.
+const portal=gym.pose(gym.entrances.sports);
+const street={...p,x:portal[0],z:portal[1]};
+assert.equal(ordinary.freeStep(street,0,false),0);
+assert.equal(ordinary.freeStep(p,0,false),1);
+assert.equal(ordinary.stops[ordinary.freeStep(p,1,false)][0],'到服務臺取號');
+assert.equal(ordinary.freeStep(street,1,false),0);
+assert.equal(ordinary.freeStep(street,6,true),0);
+assert.equal(ordinary.freeStep(p,3,true),3);
+const [,deskX,deskZ,deskYaw]=ordinary.stops[1];
+const desk={...p,x:deskX,z:deskZ,yaw:deskYaw};
+assert.equal(fixtureAt(desk)?.[0],'gymPass');
+assert.equal(ordinary.freeStep(desk,1,false),2);
+const upper=ordinary.stops[5];
+assert.equal(ordinary.freeStep({...p,x:upper[1],z:upper[2],elevation:upper[5]},1,false),6);
+console.log('PASS street and manual threshold, lobby, upper track, guided stop and walk back');
 const values=new Set();
 const machine={active:k=>values.has(k),setSwitch:(k,v=true)=>v?values.add(k):values.delete(k),
   clearSwitches:(...keys)=>keys.forEach(k=>values.delete(k))};

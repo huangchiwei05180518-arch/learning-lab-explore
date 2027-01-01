@@ -74,15 +74,18 @@ export function courtStop(key){
   return bay?visit.stops.findIndex(([label])=>label===bay.spec.caption):-1;
 }
 visit.near=p=>!!sportsZone(p.x,p.z,p.elevation)&&p.elevation>=0;
-visit.freeStep=(p,i)=>{
-  if(i)return i;
+visit.freeStep=(p,i,guided=true)=>{
+  // A walk-in has already crossed the doorway. Keep following the usual
+  // 13 stops when F is active, but reset the entrance when back outside.
+  if(!sportsFoot(p.x,p.z))return 0;
+  if(guided&&i)return i;
   const a=sportsFrom(p.x,p.z,p.elevation);
   if(a.level===2)return 6;
   const bay=sportsPlan.mounted.find(({frame})=>frame.reach(frame.id,a.x,a.z));
   if(bay)return visit.stops.findIndex(([label])=>label===bay.spec.caption)+1;
   if(a.x>18&&a.z<=14)return a.z>=7&&a.z<9.8||a.z< -16?10:9;
-  if(a.x< -18&&a.z>=-2)return 2;
-  return i;
+  if((a.x< -18&&a.z>=-2)||fixtureAt(p)?.[0]==='gymPass')return 2;
+  return 1;
 };
 export const walks=[visit];
 export function fixtureAt(p){
