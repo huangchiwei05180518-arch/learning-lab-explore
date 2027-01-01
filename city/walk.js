@@ -222,6 +222,20 @@ function frameExhibit(camera,place,height){
     return frameLookout(camera,place,height);
   if(!place.room&&!place.flying&&!place.elevation&&civic.within(place.x,place.z,civic.approach))
     return frameArch(camera,place,height);
+  // In a short portrait view the top controls cover the word on
+  // the exit lintel. Keep both the plate and the floor arrow visible.
+  // Fade around the actual sill, leaving saved poses and free look alone.
+  if(height<684&&camera.aspect<1.12&&!place.room&&!place.flying&&!place.elevation&&
+      clinic.within(place.x,place.z,clinic.base||clinic.footprint)){
+    const {x,z,yaw,pitch}=clinic.locate(place);
+    const ease=T.MathUtils.smoothstep;
+    const weight=(1-ease(height,430,684))*(1-ease(Math.hypot(x,z-hospitalPlan.inner+1.49),.3,1.17))*
+      ease(-Math.cos(yaw),.54,.96)*(1-ease(Math.abs(pitch+.208),.07,.57));
+    if(weight){
+      camera.fov+=weight*Math.max(0,127-camera.fov);
+      return .213*weight;
+    }
+  }
   // A short, embedded view puts the shop awning behind the inset.
   // Ease up only at the street arrival, before walking in to the racks.
   if(height<502&&!place.room&&!place.flying&&!place.elevation&&

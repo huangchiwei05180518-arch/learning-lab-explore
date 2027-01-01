@@ -3,7 +3,7 @@ from browser import pose, settle, act
 from visit_receipt import test_visit
 from window_route import start, capture
 from field_walk import go, forward, at
-from campus import press
+from campus import press, view
 from clinic_shift import card, choose
 from frame_samples import PROBE, collect
 from frontage_walk import night
@@ -45,6 +45,19 @@ def inspect(v):
     for tag in ['north','crossing','pool','toward-lock','indoor','leave','street','back']:
         p.evaluate('s=>window.sampleLeg=s',tag)
         forward(v,tag)
+        if v.w in (320,390) and tag=='leave':
+            # Same camera with the two sets of top controls. The shorter
+            # embedded viewport used to hide both exit characters.
+            saved=pose(p)
+            press(p,'#scene-fullscreen')
+            p.locator('#scene-fullscreen[aria-pressed=false]').wait_for()
+            view(p)
+            capture(v,'leave-short')
+            assert pose(p)==saved
+            press(p,'#scene-fullscreen')
+            p.locator('#scene-fullscreen[aria-pressed=true]').wait_for()
+            settle(p)
+            assert pose(p)==saved
         if v.w==390 and tag=='indoor':
             night(v,False)
             capture(v,'day')
