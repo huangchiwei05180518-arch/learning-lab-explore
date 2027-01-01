@@ -3,7 +3,8 @@ import {courtGear,changingGear,courtsideName,viewPoint} from './architecture/are
 import {sportsPlan} from './architecture/arena-zones.js';
 import {paving} from './ground-finish.js';
 import {biaStation,hitsBia,nearBia} from './body-composition-data.mjs';
-import {stair} from '../packages/sports-hall/v2/layout.mjs';
+import {barriers,stair} from '../packages/sports-hall/v2/layout.mjs';
+import {pool,swimMove} from '../packages/sports-hall/v2/activity.mjs';
 import {createSportsPhysics} from '../packages/sports-hall/v2/physics.mjs';
 
 // The workshop still owns its layout and dynamics. This city-only rigid
@@ -58,11 +59,29 @@ export const sportsAction=(x,z,elevation)=>{
 const [biaX,,biaZ]=worldSports(biaStation.spawnX,0,biaStation.spawnZ);
 const [biaTX,,biaTZ]=worldSports(biaStation.x,0,biaStation.z);
 export const biaApproach=Object.freeze({mode:'walk',x:biaX,z:biaZ,elevation:0,pitch:-.16,yaw:Math.atan2(biaX-biaTX,biaZ-biaTZ)});
+// The shared activity gives the reach of a swimmer's hands. Keep the
+// first-person eye behind them, including when entering at either ladder.
+// The same rim governs contact, re-entry and the public five-lane model.
+export const basin=barriers.find(b=>b.x1<pool.x1&&b.x2>pool.x2&&b.z1<pool.z1&&b.z2>pool.z2);
+export const poolWalls=barriers.filter(b=>b!==basin&&b.x1>0);
+const stroke=.88,side=.42;
+export const swimLimits={x1:pool.x1+side,x2:pool.x2-side,z1:pool.z1+stroke,z2:pool.z2-stroke};
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+export function waterPose(x,z,elevation){
+ const p=sportsFrom(x,z,elevation);
+ const pose=swimMove(p,p.x,p.z);
+ if(!pose||Math.abs(p.y-pose.y)>.001)return null;
+ const {x1,x2,z1,z2}=swimLimits;
+ const [u,v]=gym.world(clamp(p.x,x1,x2),clamp(p.z,z1,z2));
+ return {x:u,z:v,elevation};
+}
 export function sportsWater(x,z,elevation,action){
+ // A stale button or held input can never send the swimmer to the other bank.
+ if(!action||sportsAction(x,z,elevation)!==action)return null;
  const next=nativeCitySports.sportsWater(...cityToNative(x,z),elevation,action);
  if(!next)return null;
  const [xx,y,zz]=nativeToCity(next.x,next.elevation,next.z);
- return {x:xx,z:zz,elevation:y};
+ return y<0?waterPose(xx,zz,y):{x:xx,z:zz,elevation:y};
 }
 // City-only freestanding equipment and net posts, in the workshop frame.
 // The same mount centres feed the exercise aisles and the renderer.
@@ -150,14 +169,47 @@ function hitsStair({x,z,level}){
  if(z<stair.z1-pad||z>stair.z2+.08||x<stair.x1-pad||x>stair.x2+pad)return false;
  return (level===0&&z<stair.z1)||x<stair.x1+pad||x>stair.x2-pad;
 }
+// Close the gaps between collision samples. Sweep the eye clearance
+// along each actual move, leaving both open gates and the upper loop free.
+const padded=({x1,x2,z1,z2},r)=>[x1-r,x2+r,z1-r,z2+r];
+const wetSolids=[padded(basin,.34),...poolWalls.map(w=>padded(w,.6)),
+ ...changingGear.map(([l,r,n,f])=>[l-.42,r+.42,n-.42,f+.42])];
+const wetEdge=Math.min(...wetSolids.map(w=>w[0]));
+function crossesWetWall(a,b,x,z){
+ const dx=x-a,dz=z-b;
+ if(!dx&&!dz)return false; // The native point test still validates old saves.
+ for(const [l,r,n,f] of wetSolids){
+  if(Math.max(x,a)<=l||Math.min(x,a)>=r||Math.max(z,b)<=n||Math.min(z,b)>=f)continue;
+  if(a>l&&a<r&&b>n&&b<f){
+   // An older save can be in the extra margin. Allow retreat, never
+   // a shortcut through to the opposite side of the partition.
+   const d=Math.min(a-l,r-a,b-n,f-b);
+   if(a-l===d&&dx<=0||r-a===d&&dx>=0||b-n===d&&dz<=0||f-b===d&&dz>=0)continue;
+   return true;
+  }
+  // The x and z ranges overlap. The remaining separating axis is
+  // perpendicular to the segment. A corner miss stays walkable.
+  if(Math.abs(dx*(n+f-2*b)-dz*(l+r-2*a))<=Math.abs(dx)*(f-n)+Math.abs(dz)*(r-l))return true;
+ }
+ return false;
+}
 export function sportsAdvance(x0,z0,elevation,x1,z1){
  if(outsideFrame(x1,z1))return null;
  const [a,b]=cityToNative(x0,z0),[c,d]=cityToNative(x1,z1);
  // At the exact lintel seam treat the crossing as the first indoor step.
  const inside=z=>Math.abs(z)<1e-6?1e-6:z;
- if(nativeCitySports.sportsFoot(c,inside(d))){
+ const arriving=nativeCitySports.sportsFoot(c,inside(d));
+ if(arriving||nativeCitySports.sportsFoot(a,inside(b))){
   const next=nativeCitySports.sportsFrom(c,inside(d),elevation);
-  if(next.level===0||next.level===1){
+  if(next.level===3){
+   const s=swimLimits;
+   if(next.x<s.x1-1e-7||next.x>s.x2+1e-7||next.z<s.z1-1e-7||next.z>s.z2+1e-7)return null;
+  }
+  if(next.level===0&&(next.x>wetEdge||-a/CITY_SPORTS_SCALE>wetEdge)){
+   const prev=nativeCitySports.sportsFrom(a,inside(b),elevation);
+   if(crossesWetWall(prev.x,prev.z,next.x,next.z))return null;
+  }
+  if(arriving&&(next.level===0||next.level===1)){
    // Only the central flight changes height. The 2F loop above this
    // footprint and the main staircase keep the original workshop physics.
    const floor=standFloor(next.x,next.z);
@@ -167,7 +219,7 @@ export function sportsAdvance(x0,z0,elevation,x1,z1){
     return floor*CITY_SPORTS_SCALE;
    }
   }
-  if(hitsStair(next)||(next.level===0&&gymBlocked(next.x,next.z)))return null;
+  if(arriving&&(hitsStair(next)||(next.level===0&&gymBlocked(next.x,next.z))))return null;
  }
  return nativeCitySports.sportsAdvance(a,inside(b),elevation,c,inside(d));
 }

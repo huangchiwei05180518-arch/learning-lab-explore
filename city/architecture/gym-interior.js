@@ -1,8 +1,8 @@
 import {height,stair,barriers} from '../../packages/sports-hall/v2/layout.mjs';
 import {biaStation} from '../body-composition-data.mjs';
-import {trainers,nets,stand} from '../sports-integration.mjs?v=city-bia-visible-4';
+import {trainers,nets,stand,basin,poolWalls} from '../sports-integration.mjs?v=city-bia-visible-4';
 import {sideline,scoreEnds,showers} from './arena-fittings.js';
-import {courtside,rinseBay} from './arena-kit.js';
+import {courtside,rinseBay,screens} from './arena-kit.js';
 import {studio} from './studio.js';
 import {ink,oak,paper,wood,pi} from './campus-fit.js';
 
@@ -271,6 +271,34 @@ function courts(s){
   scoreEnds(s);
 }
 
+// The partition itself is part of the shared workshop. Put a narrow
+// water-coloured ceramic band on its two faces, using the very same
+// openings as the collision test. No decal, texture or separate draw call.
+function wetTrim(s){
+  const stripe=({x1,x2,z1,z2},stall=false)=>{
+    const dx=x2-x1,dz=z2-z1,w=Math.max(dx,dz)-.04;
+    const depth=Math.min(dx,dz)/2+.007;
+    const sections=Math.ceil(w/.68);
+    for(const side of [-1,1]){
+      s.group((x1+x2)/2,0,(z1+z2)/2,(dz>dx?pi/2:0)+(side<0?pi:0),()=>{
+        const wave=x=>1.59+.059*Math.sin(x*2.2);
+        const row=(color,a,b,lo,hi)=>{
+          s.face(color,[a,wave(a)+lo,depth],[b,wave(b)+lo,depth],
+            [b,wave(b)+hi,depth],[a,wave(a)+hi,depth]);
+        };
+        for(let i=0;i<sections;i++){
+          const u=w*(i/sections-.5),v=u+w/sections;
+          row(i%3?water:0x207d85,u,v,-.119,-.018);
+          row(i%4===0?0x8ad8d1:paper,u+.003,v-.003,-.018,.056);
+          row(stall?water:blue,u,v,.056,.087);
+        }
+      });
+    }
+  };
+  for(const wall of poolWalls)stripe(wall);
+  for(const [x1,x2,z1,z2] of screens)stripe({x1,x2,z1:z1+.1,z2:z2-.08},true);
+}
+
 function aquatics(s,{attendant}){
   const {box,group,tube,sign,part}=s;
   const [l,r,n,f]=rinseBay.cabinet;
@@ -300,14 +328,28 @@ function aquatics(s,{attendant}){
   for(const a of [16.29,19.23])box(ink,29.746,.226,a,.438,.479,.094);
   sign('置物櫃',30.371,2.381,17.514,2.017,.391,-pi/2,navy);
   box(ink,30.52,2.371,17.514,.268,.481,2.142);
+  wetTrim(s);
   showers(s);
   const entry=portal(s,18,21,true,water,'回大廳','更衣區');
   const wet=portal(s,24.5,14,false,water,'泳池','更衣區');
   floorLine(s,water,[[4.54,27.81],[14.664,27.81],[16.44,26.034],[16.44,22.14],
     entry,[wet[0],entry[1]],wet,[wet[0],8.35]]);
+  // Continue the T marks up each touch wall. The contrasting gutter
+  // remains visible above the water from the swimmer's eye height.
+  const span=basin.x2-basin.x1,lane=span/5,mid=(basin.x1+basin.x2)/2;
   for(const side of [-1,1]){
-    for(const x of [23.1,25.3,27.5,29.7,31.9]){
-      const z=side===1?6.358:-15.358;
+    const rim=side===1?basin.z2:basin.z1;
+    // Paint only the inward face and the top of the existing coping.
+    function mark(x,w,color,top,base){
+      const a=x+side*w/2,b=x-side*w/2;
+      const z=rim-side*(.163+base),rear=rim+side*.115,y=.103+base;
+      s.face(color,[a,.099,z],[a,-.091,z],[b,-.091,z],[b,.099,z]);
+      s.face(top,[a,y,z],[b,y,z],[b,y,rear],[a,y,rear]);
+    }
+    mark(mid,span-.31,blue,paper,0);
+    for(let i=0;i<5;i++){
+      const x=basin.x1+lane*(i+.5),z=rim-side*.642;
+      mark(x,.144,0x123d63,water,.005);
       box(0x123d63,x,-.093,z,.893,.011,.063);
       box(0x123d63,x,-.093,z-side*.431,.067,.011,.861);
     }

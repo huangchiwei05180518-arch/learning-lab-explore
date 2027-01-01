@@ -16,3 +16,13 @@
 ## 檢查
 
 在專案根目錄使用 `node checks/island/arena.mjs` 取樣門洞兩側、窗、跑道淨空、天窗開孔、揭頂分層、飛行界線和遠近用量。`node checks/island/campus.mjs` 驗證既有跨校園路徑和室內設備。實走時從圖書館沿步道進館，試取號、測量、球場、二樓、泳池與回正門，最後步行至體育館站，再沿原路回圖書館。以 esbuild 0.25.12 執行 `node checks/island/street-assets.mjs`，再以 `--check` 核對。
+
+## 泳池兩端與隔牆
+
+體育館右翼沿用[東京體育館平面圖](https://www.tef.or.jp/tmg_map02%20%20%200604.pdf)、[館內實景](https://www.tef.or.jp/tmg/pool/index.html)的乾濕分區。池壁、池緣與水面的對比取自[倫敦水上運動中心的池端](https://londonaquaticscentre.org/wp-content/uploads/2024/02/CSP7998_1-1470x827.jpg)。島內座標是模型單位，不能當成場地公尺數或競賽規格。
+
+`city/sports-integration.mjs` 由場地的泳池、實牆與淋浴隔板產生鏡頭可走範圍。游到兩端持續前進時，眼睛仍在池緣後方。只有在當前這一端選「上岸」才改到岸上高度。從乾區沿牆或斜向移動會檢查整段路線。門洞仍可雙向穿越。
+
+- `node checks/island/pool-walls.mjs` 驗兩扇門、斜切門柱、舊存檔、五道來回與實際場館網格的近裁切距離。
+- `python checks/island/pool_walls.py --out /tmp/gym-walk --width 1280 390 320` 由廣場選地圖的體育館，從正門步行穿過更衣區到池畔，下水游到另一端，持續前進、轉頭、上岸、再下水回游。離池後正面與斜向貼隔牆，390 另走沿牆和淋浴隔間，最後原路步行出館。可加 `--url` 與 `--source` 指定正式站及頁尾完整來源版號。
+- 另列補強項目。更衣動線應避開桌球與擊劍，沖淋與下水次序須有可辨提示，兩端要有池長與水深標示，出發台要保留通行、轉身和上下水空間。這些未計入本次碰撞修復。

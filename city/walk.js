@@ -55,7 +55,7 @@ import {cinemaVerticalZone,validMallElevation,stairEyeLevel,atStair,belt} from '
 import {mallRoomAt} from './mall-layout.js';
 import * as T from '../vendor/three.module.js';
 import {sportsPlan} from './architecture/arena-zones.js';
-import {stand,standLens,lobbyLift,onStandSteps,sportsAdvance,sportsFoot,sportsZone,sportsAction,sportsWater,sportsFrom,worldSports,sportsFlightArea,sportsGroundAt,sportsSkyFloor,CITY_SPORTS_SCALE} from './sports-integration.mjs?v=city-bia-visible-4';
+import {stand,standLens,lobbyLift,onStandSteps,sportsAdvance,sportsFoot,sportsZone,sportsAction,sportsWater,waterPose,swimLimits,sportsFrom,worldSports,sportsFlightArea,sportsGroundAt,sportsSkyFloor,CITY_SPORTS_SCALE} from './sports-integration.mjs?v=city-bia-visible-4';
 import {batchMeshes, batchedCampus, overview} from './world.js?v=island-streets-1';
 import {canWalk,halls,hallAt,plazaTargets,plazaStart,sportsDoor,doors,enterRoom,outsideDoor,roomWalkable,roomAdvance,roomStep,pavilionRoof,facingDoor} from './places.js?v=island-streets-1';
 import {skiSeal,droneSeal,fieldDesks} from './challenge-labels.js?v=1';
@@ -630,9 +630,9 @@ export async function startWalk(canvas, onChange, onLost, {stage,cards=new Map()
   const meterShell=viewer.querySelector('#city-sports-meter-shell'),meterNeedle=viewer.querySelector('#city-sports-needle');
   // A finished attempt can stay visible for another try at this station.
   // Do not take a court result upstairs, or a ladder notice into the lobby.
-  let shotStart=null,shotInput=null,sportsFlight=null,noticeAt='';
+  let shotStart=null,shotInput=null,sportsFlight=null,noticeAt='',swam=false;
   function clearSports(){
-    shotStart=null;shotInput=null;sportsFlight=null;noticeAt='';
+    shotStart=null;shotInput=null;sportsFlight=null;noticeAt='';swam=false;
     if(ballUI)ballUI.hidden=true;
     if(meterShell)meterShell.hidden=true;
     if(resultUI)resultUI.hidden=true;
@@ -643,6 +643,17 @@ export async function startWalk(canvas, onChange, onLost, {stage,cards=new Map()
       clearSports();notify();return;
     }
     if(!sportsFoot(place.x,place.z)||place.flying){clearSports();return;}
+    if(place.elevation<0){
+      const {z}=sportsFrom(place.x,place.z,place.elevation);
+      const end=Math.min(z-swimLimits.z1,swimLimits.z2-z);
+      if(end>.65)swam=true;
+      if(swam){
+        resultUI.hidden=end>.13;
+        const line='抵壁後仍在水中，可回游或上岸。';
+        if(!resultUI.hidden&&resultUI.textContent!==line)resultUI.textContent=line;
+      }
+      return;
+    }
     if(shotStart!==null&&meterShell&&meterNeedle){
       meterShell.hidden=false;meterUI.value=chargePower(time-shotStart);
       meterNeedle.style.left=(meterUI.value*100)+'%';
@@ -895,9 +906,10 @@ export async function startWalk(canvas, onChange, onLost, {stage,cards=new Map()
   // Panning can suppress a subsequent native click, including the one
   // to exit fullscreen. Use the same single-touch guard as F / E.
   for(const id of ['city-map-toggle','plaza','return-to-entry','scene-fullscreen'])bindAction(viewer.querySelector('#'+id));
-  // The near control is shared with press-and-hold basketball. Only
-  // translate a touch that started and ended facing the same plaza door.
-  bindAction(viewer.querySelector('#near-action'),null,()=>!place.room&&!!facingDoor(place));
+  // The near control also supports press-and-hold basketball. Only
+  // translate a touch on a door or an explicit pool entry/exit.
+  bindAction(viewer.querySelector('#near-action'),null,()=>!place.room&&!place.flying&&
+    (!!facingDoor(place)||/^(north|south)(Entry|Exit)$/.test(sportsAction(place.x,place.z,place.elevation))));
   bindAction(useButton,operate);
   const guide=viewer.querySelector('#building-visit');
   const visit=createVisit(place,guide,indoorAdvance,p=>arenaRound?.route(p)||duty.route(p)||rain.route(p)||care.route(p)||sale.itinerary(p)||blocks.walkAt(p));
@@ -2246,9 +2258,11 @@ export async function startWalk(canvas, onChange, onLost, {stage,cards=new Map()
       const next=sportsWater(place.x,place.z,place.elevation,action);
       if(!next)return false;
       Object.assign(place,next);
+      swam=false;
       if(next.elevation<-.015){
-       const [tx,,tz]=worldSports(24.5,0,action==='southEntry'?-15.4:6.4);
-       place.yaw=Math.atan2(place.x-tx,place.z-tz);place.pitch=-.12;
+       // Stay parallel to this lane, wherever the visitor got in.
+       place.yaw=gym.heading+(action==='southEntry'?0:-Math.PI);
+       place.pitch=-.12;
       }
       noticeAt=next.elevation<-.015?'':sportsAction(place.x,place.z,place.elevation);
       if(resultUI){resultUI.hidden=false;resultUI.textContent=next.elevation<-.015?'已下水。可游到另一端，靠梯上岸。':'已上岸';}
@@ -2481,6 +2495,13 @@ export async function startWalk(canvas, onChange, onLost, {stage,cards=new Map()
       if(room){
         if(!roomWalkable(room,saved.x,saved.z,elevation))return false;
       }else if(sportsFoot(saved.x,saved.z)){
+        if(elevation<0){
+          // Bring an old waterline save inside the new shoulder clearance.
+          const wet=waterPose(saved.x,saved.z,elevation);
+          if(!wet)return false;
+          saved={...saved,...wet};
+          swam=true;
+        }
         if(sportsAdvance(saved.x,saved.z,elevation,saved.x,saved.z)===null)return false;
       }else if(pierIn(saved.x,saved.z)){
         if(!Number.isFinite(elevation)||Math.abs(elevation-pierHeight(saved.x,saved.z))>.001)return false;
