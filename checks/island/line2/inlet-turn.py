@@ -1,6 +1,6 @@
 """Visit the rain court and approach the adjacent solar table on foot."""
 from foot import *
-from browser import check_arrival,USE
+from browser import choose_walk, check_arrival,USE
 from visit_receipt import test_visit
 import json,subprocess,math
 def table():
@@ -15,7 +15,7 @@ def check(v):
     plan=v.data['layout']=table()
     before=plan['target'][0]<14.36
     assert p.locator(USE).get_attribute('data-equipment')=='marketWalk'
-    act(p,'e')
+    choose_walk(p,'沿街去市場')
     p.wait_for_function("document.querySelector('#building-visit').innerText==='到入口取籃'",timeout=160000)
     settle(p)
     capture(v,'market')

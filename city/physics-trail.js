@@ -94,7 +94,8 @@ export function createRecall({engine,canvas,launch,session,guessPlate,openBench,
     const step=current(),view=text();
     const key=JSON.stringify([step.id,moving,view]);
     if(renderKey!==key){
-      ui.show({step,n:run.step+1,total:steps.length,moving,arrived,...view});
+      const walking=moving||!arrived||!!run.checked||step.id==='exit'&&run.sealed;
+      ui.show({step,n:run.step+1,total:steps.length,moving,arrived,walking,...view});
       renderKey=key;
     }
     if(focus){fit();ui.focus();}

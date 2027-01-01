@@ -40,7 +40,7 @@ def inspect(v, shortcut='#green-roof-shortcut'):
     along(v,'x',13.06,east)
     interior = capture(v,'inside')
     assert '綠坡展廊' in interior['where'] and interior['control']=='startRain',interior
-    assert interior['text']=='上屋頂試雨' and interior['near']==['grid']
+    assert interior['text']=='準備試雨' and interior['near']==['grid']
     run_trial(v)
     assert stamps(p)==signed
     look(p,-east,.115)

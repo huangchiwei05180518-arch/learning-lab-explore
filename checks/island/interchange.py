@@ -4,7 +4,7 @@ import os
 import shutil
 from pathlib import Path
 
-from browser import (capture, check_arrival, choose, follow, new_page, plaza, pose, server,
+from browser import (choose_walk, capture, check_arrival, choose, follow, new_page, plaza, pose, server,
                      settle, sync_playwright, visible_controls, GUIDE)
 from crossings import (INSTRUMENT, compact_trace, process_peak,
                        rail_trip, station_to_shuttle, transitions)
@@ -17,18 +17,14 @@ CHANGE='#rail-direction'
 def transfer(page, key, dest):
     width=page.viewport_size['width']
     expected={'rail':'步行轉火車','shuttle':'步行轉公車','metro':'步行轉捷運'}[key]
-    assert page.locator(CHANGE).inner_text()==expected
+    assert page.locator(CHANGE).inner_text()=='改往'+expected[3:]
     assert page.locator(CHANGE).get_attribute('aria-keyshortcuts')=='E'
     if key=='shuttle':
         assert page.locator(ACTION).is_hidden()
     visible_controls(page)
     before=pose(page)
     capture(page,dest,str(width)+'-'+key+'-departure')
-    if width<600:
-        push(page,CHANGE)
-    else:
-        page.locator('#world').focus()
-        page.keyboard.press('e')
+    choose_walk(page,expected,CHANGE)
     page.wait_for_function("document.querySelector('#building-visit').innerText==='停下來'")
     across=page.evaluate("""()=>new Promise(done=>{
         let steps=0,prev=null,gap=0,y=0;

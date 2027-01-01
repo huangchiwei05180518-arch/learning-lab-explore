@@ -1,7 +1,7 @@
 """Follow the public shop pavement, both stalls and the rain court."""
 import json,subprocess
 from foot import *
-from browser import USE,check_arrival,TOURS
+from browser import choose_walk, USE,check_arrival,TOURS
 from visit_receipt import test_visit
 from moving_camera import motion
 def layout():
@@ -53,7 +53,7 @@ def check(v):
     look(p,-.917,.064);capture(v,'approach')
     p.evaluate('islandMotion.watch()')
     def street():
-        act(p,'e')
+        choose_walk(p,'沿街去市場')
         p.wait_for_function("document.querySelector('#building-visit').innerText==='到入口取籃'",timeout=160000)
         p.wait_for_function("document.querySelector('#street-load').hidden")
     motion(v,'to-market',street)

@@ -585,9 +585,12 @@ body:has(.scene.scene-expanded){overflow:hidden}
 /* The key owns a column. Its width and gap do not depend on the font's
    space advances, which vary between fallback fonts on CJK desktops. */
 @media(min-width:701px) and (pointer:fine){
-  :is(#building-use,#building-visit,#rail-direction)[aria-keyshortcuts]{
+  /* The bus destination and the shortcut are two different pieces of information. */
+  #rail-action[data-to][aria-keyshortcuts]::before{content:attr(data-to);order:1;font-size:.82rem}
+  #rail-action[data-to][aria-keyshortcuts]::after{order:2}
+  :is(#building-use,#building-visit,#rail-direction,#near-action,#rail-action,#city-place-action,#recall-go)[aria-keyshortcuts]{
     display:inline-flex;align-items:center;justify-content:space-between;gap:12px;text-align:left}
-  :is(#building-use,#building-visit,#rail-direction)[aria-keyshortcuts]::after{
+  :is(#building-use,#building-visit,#rail-direction,#near-action,#rail-action,#city-place-action,#recall-go)[aria-keyshortcuts]::after{
     content:attr(aria-keyshortcuts);flex:none;display:inline-grid;place-items:center;
     border:1px solid currentColor;border-radius:5px;min-width:22px;height:22px;
     font:700 .78rem/1 system-ui;letter-spacing:normal;opacity:.9}
@@ -1398,11 +1401,6 @@ body:has(.scene.scene-expanded){overflow:hidden}
 }
 #viewer.museum-tour .viewer-bottom:has(#building-visit:not([hidden])) #near-action:not([hidden]){
   padding:5px 12px
-}
-@media(pointer:fine){
-  #viewer.museum-tour .viewer-bottom:has(#building-visit:not([hidden])) #near-action::after{
-    content:'E';display:inline-block;padding:0 .31em;border:1px solid #86b3a8;margin-inline-start:.58em;border-radius:5px
-  }
 }
 @media(max-width:650px){
   #viewer.museum-tour .viewer-bottom:has(#building-visit:not([hidden])){gap:5px}

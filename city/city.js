@@ -1,3 +1,4 @@
+import {walkControls,walkKey} from './walk-keys.js';
 import {rainAddress,atRainWing} from './architecture/rain-plan.js';
 import {display} from './display.js';
 import {recallSeal} from './challenge-labels.js?v=1';
@@ -30,6 +31,7 @@ import {createCityExpansion} from './expansion.js?v=island-streets-1';
 
 const $=id=>document.getElementById(id);
 const viewer=$('viewer'),canvas=$('world'),poster=$('view-poster'),markers=$('markers');
+const walking=walkControls(viewer);
 const walkButton=$('walk'),plaza=$('plaza'),nearButton=$('near-action'),pad=viewer.querySelector('.pad');
 const biaLook=$('bia-look'),biaPin=$('bia-machine-pin');
 const entryPrompts={
@@ -569,7 +571,7 @@ returnToEntry.addEventListener('click',()=>{
     // hidden reader before asking the walk controller to leave the room.
     finishExhibitClose();
     if(engine?.leaveRoom())canvas.focus({preventScroll:true});
-  }else visitPlace(entry);
+  }else if(!engine?.walkBack(entry))visitPlace(entry);
 });
 // Only a missing room or an unavailable close-up needs a still. The
 // catalogue and standalone exhibition retain their original cover.
@@ -789,9 +791,7 @@ function showState(next){
   const intro=display.simple&&inLab&&next.near&&!next.guiding&&!next.arriving&&!next.roomUnavailable&&!cameraMode;
   viewer.classList.toggle('slit-intro',!!intro);
   const touring=next.inRoom==='museum'||next.inRoom==='art-gallery'||inLab;
-  if(viewer.classList.toggle('museum-tour',touring)){
-    if(!nearButton.hasAttribute('aria-keyshortcuts'))nearButton.setAttribute('aria-keyshortcuts','E Enter');
-  }else nearButton.removeAttribute('aria-keyshortcuts');
+  viewer.classList.toggle('museum-tour',touring);
   if(whenReady&&!next.arriving){const fn=whenReady;whenReady=null;queueMicrotask(()=>fn(state));}
   if(next.mode==='walk'&&(next.power||next.inRoom==='physics'||next.inRoom==='museum'||next.door))startTrail();
   // A direct experiment link can start before the lab's lazy shell arrives.
@@ -818,11 +818,14 @@ function showState(next){
   railButton.hidden=!rideAction||!!cameraMode;
   const busName=id=>shuttleStops.find(s=>s.id===id)?.name;
   directionButton.hidden=(!next.connection&&!rail?.alternate&&!roadRide?.alternate)||!!cameraMode;
-  if(next.connection)directionButton.setAttribute('aria-keyshortcuts','E');
-  else directionButton.removeAttribute('aria-keyshortcuts');
-  if(roadRide?.phase==='ready')railButton.dataset.to='往'+busName(roadRide.to);
-  else delete railButton.dataset.to;
-  setText(directionButton,next.connection?next.connection:roadRide?.alternate?'搭往'+busName(roadRide.alternate):rail?.alternate?'改往'+stationName(rail.alternate):'');
+  if(roadRide?.phase==='ready'){
+    railButton.dataset.to='往'+busName(roadRide.to);
+    railButton.setAttribute('aria-description',railButton.dataset.to);
+  }else{
+    delete railButton.dataset.to;
+    railButton.removeAttribute('aria-description');
+  }
+  setText(directionButton,next.connection?(next.selectedWalk?'切回原路線':next.connection.replace(/^步行[到轉回]/,'改往')):roadRide?.alternate?'搭往'+busName(roadRide.alternate):rail?.alternate?'改往'+stationName(rail.alternate):'');
   setText(railButton,rideAction||'');
   setText($('rail-copy'),transitNote);
   stopCast.hidden=!!(aboard||cameraMode||!engine||next.flying||
@@ -863,7 +866,7 @@ function showState(next){
   const learned=!cameraMode&&!expansion.active&&next.arrival;
   const path=guided&&next.path;
   const gateHint=next.connection&&next.gate===1&&!next.guiding?
-    '選「步行到學校」走地面步道。':'';
+    '選「改往學校」，再走地面步道。':'';
   const inGallery=touring&&!inLab&&!focused&&!cameraMode&&!expansion.active&&!next.roomUnavailable;
   const museum=inGallery&&next.inRoom==='museum',art=inGallery&&!museum;
   const atPorch=museum&&next.museumShadow==='porch';
@@ -895,14 +898,14 @@ function showState(next){
   viewer.classList.toggle('entry-prompt',!!entryPrompt);
   const crossing=next.fireCrossing&&!guided&&!cameraMode&&!expansion.active;
   clinicCase.hidden=!engine||!next.clinicalEntry||!!cameraMode||expansion.active||!!path;
-  const order=engine&&!cameraMode&&!expansion.active&&!path&&next.sale;
+  const order=engine&&!cameraMode&&!expansion.active&&!path&&!next.selectedWalk&&next.sale;
   mallOrder.hidden=!order?.label;
   if(!mallOrder.hidden)setText(mallOrder,order.label);
   const patrol=engine&&!cameraMode&&!expansion.active&&!path&&!next.inspection&&next.arenaRound;
   roundAlt.hidden=!patrol?.alt;
   if(!roundAlt.hidden)setText(roundAlt,patrol.alt);
   roundQuit.hidden=!patrol?.note||patrol.done;
-  const cue=path?path.label:patrol?.note?patrol.note:order?.note?order.note:!clinicCase.hidden?(entryPrompt||'衛教走正門，急診在左側。'):entryPrompt||(next.door?'你在'+rooms[next.door].name+'門外，身後是中央廣場。':'')||wayNote||entrance||(guided?(next.roomUnavailable?'可以先按「觀察」閱讀，或重試載入室內。':
+  const cue=path?path.label:next.pausedWalk?(touchGuide?'已停步，點「下一步」繼續。':'已停步，按 F 繼續。'):next.selectedWalk?(touchGuide?'點「下一步」出發，再點一次停下。':'按 F 出發，再按一次停下。'):patrol?.note?patrol.note:order?.note?order.note:!clinicCase.hidden?(entryPrompt||'衛教走正門，急診在左側。'):entryPrompt||(next.door?'你在'+rooms[next.door].name+'門外，身後是中央廣場。':'')||wayNote||entrance||(guided?(next.roomUnavailable?'可以先按「觀察」閱讀，或重試載入室內。':
     waiting?'正在準備導覽，載入後可以跟著走。':next.guiding?'沿著走道前進，隨時可以停下來。':
     twoThumbs?'左手推搖桿，右側滑動轉向。按「下一步」跟著走。':
     touchGuide?'按「下一步」跟著走，也能用箭頭自由探索。':'按 F 跟著走，也能用方向鍵自由探索。'):
@@ -914,7 +917,7 @@ function showState(next){
   const completedRoom=next.door||next.inRoom;
   const leaving=actions[completedRoom]&&measured(actions[completedRoom]);
   const remaining=leaving&&firstPending();
-  const suggestion=next.atRack&&!next.guiding&&!cameraMode&&!recall?'點板去發射。':order||!cue||atPorch||path||cameraMode||expansion.active||next.inspection||next.flying||next.labWall&&next.labFeedback?''
+  const suggestion=next.pausedWalk||next.selectedWalk?'':next.atRack&&!next.guiding&&!cameraMode&&!recall?'點板去發射。':order||!cue||atPorch||path||cameraMode||expansion.active||next.inspection||next.flying||next.labWall&&next.labFeedback?''
     :inLab&&next.roomUnavailable?'可以重新載入，或用圖文備援。'
     :inLab&&!next.arriving?(next.near?'操作雙縫，或到左邊換狹縫板。':!$('building-use').hidden?'按「'+$('building-use').textContent+'」。':'按「出館」回到門口。')
     :art?(next.near?'按「試皮影」調整影偶距離。':next.arriving?'':!$('building-use').hidden?'按「'+$('building-use').textContent+'」。':'按「出館」回到門口。')
@@ -968,6 +971,7 @@ function showState(next){
   else if(gymAction)setText(nearButton,next.sportsAction==='bia'?'試測身體組成':next.sportsAction==='basket'?(next.sportsCharging?'放開出手':'按住投籃'):next.sportsAction.includes('Entry')?'下水':'上岸');
   else if(porch)setText(nearButton,'試皮影');
   else if(state.near)setText(nearButton,queuedPhysics?'正在載入 3D 實驗室…':rooms[state.near].action);
+  walking.sync(next);
   const civicInside=civicRoomById.get(next.civicRoom);
   const bay=next.fireZone==='車庫';
   const clinicArea=next.district==='hospital'?next.indoorArea:'';
@@ -996,7 +1000,7 @@ function showState(next){
       :next.district==='hospital'?'沿青綠標線直走，穿過正門進衛教大廳。'
       :next.metroExit?'沿出口指標走回地面。'
       :next.district?.startsWith('metro-')&&!rail?(next.subway==='B1'?'青綠色地標是候車區，沿出口指標上樓回街道。':'沿樓梯往下走到 B1 月台，或跟著下一步進站。')
-      :next.power==='sideDoor'?'沿箭頭走進西門，選「上屋頂試雨」。'
+      :next.power==='sideDoor'?'走進西門，先選「準備試雨」，再按「上屋頂試雨」。'
       :next.power==='gallery'?'東門上屋頂試雨，西門回城市步道。'
       :next.power==='roofGarden'?'沿木棧道上坡，分水閥和花園在坡腳。'
       :next.waferArea&&next.waferArea===siteFor.get('wafer-hall').extension?.flags?'沿著色帶回休息廊，再從原門回晶圓廠。'
@@ -1126,7 +1130,7 @@ viewer.addEventListener('click',event=>{
   }
 });
 directionButton.addEventListener('click',()=>{
-  if(state.connection){engine?.walkConnection();return;}
+  if(state.connection){engine?.switchWalk();return;}
   if(state.shuttle?.alternate){if(engine?.operateShuttle(true))canvas.focus({preventScroll:true});return;}
   if(engine?.changeTrain())railButton.focus({preventScroll:true});
 });
@@ -1240,7 +1244,7 @@ function physicsDisplay(){
 }
 // Same local lesson for the walk, the apparatus and the reader.
 const recallLaunch=$('recall-launch');
-const loadRecall=optional(()=>import('./physics-trail.js?v=1'),'./physics-trail.js');
+const loadRecall=optional(()=>import('./physics-trail.js?v=walk-keys-1'),'./physics-trail.js');
 let recall=null,recallProgress=null;
 function endRecall(){
   const task=recall;
@@ -1704,7 +1708,7 @@ nearButton.addEventListener('keyup',e=>{
 });
 nearButton.addEventListener('blur',()=>engine?.cancelSportsShot('button-key'));
 window.addEventListener('blur',()=>{for(const key of ['pointer','button-key','e'])engine?.cancelSportsShot(key);});
-window.addEventListener('keyup',e=>{if(e.key.toLowerCase()==='e')engine?.releaseSportsShot('e');});
+window.addEventListener('keyup',e=>{if(e.code==='KeyE'||e.key.toLowerCase()==='e')engine?.releaseSportsShot('e');});
 nearButton.onclick=e=>{
   if(state.hall==='sports'&&(!engine||state.roomUnavailable)){openBodyComposition(nearButton);return;}
   if(state.door){visitPlace(state.door);return;}
@@ -1716,17 +1720,23 @@ nearButton.onclick=e=>{
   if(state.sportsAction){engine?.operateSports();canvas.focus({preventScroll:true});return;}
   if(shadowReady())openShadow();else if(!dialog.open)openExhibit(state.near);
 };
+// Dispatch E and F once, via the same controls used for touch. Native
+// button Enter/Space and input fields keep their ordinary behaviour.
+viewer.addEventListener('keydown',e=>{
+  const key=walkKey(e);
+  if(!key||state.inspection||cameraMode||recall||dialog.open||focused||document.hidden||
+     canvas.inert||viewer.hasAttribute('data-glide')||viewer.classList.contains('city-studying')||
+     (!$('city-map').hidden||!$('city-place-controls').hidden)||
+     (e.target!==canvas&&!e.target.closest('.viewer-bottom button,.city-hud button,#scene-fullscreen')))return;
+  const button=walking.target(key);
+  if(!button)return;
+  e.preventDefault();
+  if(e.repeat)return;
+  if(button===nearButton&&state.sportsAction==='basket')engine?.beginSportsShot('e');
+  else button.click();
+});
 canvas.addEventListener('keydown',e=>{
-  if(state.inspection)return;
-  if(state.connection&&e.key.toLowerCase()==='e'&&!e.repeat&&!e.altKey&&!e.ctrlKey&&!e.metaKey){
-    e.preventDefault();engine?.walkConnection();return;
-  }
-  if(e.key.toLowerCase()==='e'&&!e.repeat&&!e.altKey&&!e.ctrlKey&&!e.metaKey&&state.sportsAction){
-    e.preventDefault();if(state.sportsAction==='bia')openBodyComposition(canvas);else if(state.sportsAction==='basket')engine?.beginSportsShot('e');else engine?.operateSports();return;
-  }
-  if((state.inRoom==='museum'||state.inRoom==='art-gallery'||state.inRoom==='physics')&&!nearButton.hidden&&e.key.toLowerCase()==='e'&&!e.repeat&&!e.altKey&&!e.ctrlKey&&!e.metaKey){
-    e.preventDefault();nearButton.click();return;
-  }
+  if(e.defaultPrevented||e.isComposing||state.inspection)return;
   if(e.key!=='Enter')return;
   if(state.sportsAction==='bia'){e.preventDefault();openBodyComposition(canvas);return;}
   if(state.rail?.action||state.shuttle?.action){e.preventDefault();railButton.click();}

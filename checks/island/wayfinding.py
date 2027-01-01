@@ -4,7 +4,7 @@ import shutil
 from argparse import ArgumentParser
 from contextlib import nullcontext
 from pathlib import Path
-from browser import (new_page, server, sync_playwright, pose, act, visible_controls, settle, GUIDE, plaza)
+from browser import (choose_walk, new_page, server, sync_playwright, pose, act, visible_controls, settle, GUIDE, plaza)
 from campus import press, save, touch
 from campus_recheck import ready, layout, jump
 from observatory import stage, LEAVE
@@ -183,10 +183,7 @@ def tour(browser, url, width, height, dest):
         capture('m2','步行到學校','過藍色校門')
         rotate('m2','步行到學校','過藍色校門')
         p.evaluate(WATCH)
-        if touch(p):press(p,'#rail-direction')
-        else:
-            g('#world').focus()
-            p.keyboard.press('e')
+        choose_walk(p,'步行到學校','#rail-direction')
         p.wait_for_function("document.querySelector('#walk-progress').value>10")
         capture('toward-school','步行到學校',walking=True)
         act(p,'f')

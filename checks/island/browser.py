@@ -132,9 +132,28 @@ def choose(page, place, block=None):
     settle(page)
 
 
+def choose_walk(page, destination, switch=USE):
+    """E or the same touch target changes the itinerary, only F moves."""
+    control = page.locator(switch)
+    guide = page.locator(GUIDE)
+    assert control.get_attribute('aria-keyshortcuts') == 'E'
+    assert guide.inner_text() != destination
+    before = pose(page)
+    if page.evaluate("matchMedia('(pointer:coarse)').matches"):
+        control.tap()
+    else:
+        page.locator('#world').focus()
+        page.keyboard.press('e')
+    settle(page)
+    assert pose(page) == before
+    assert guide.inner_text() == destination, (destination, guide.inner_text())
+    assert guide.get_attribute('aria-keyshortcuts') == 'F'
+    act(page, 'f')
+
+
 def transfer(page):
     page.locator(USE+'[data-equipment=toShuttle]').wait_for()
-    act(page,'e')
+    choose_walk(page, '往接駁站')
     page.wait_for_function("""()=>{
       const b=document.querySelector('#building-visit');
       return !b.hidden&&b.innerText==='進休息棚';
@@ -147,7 +166,7 @@ def arrive(page, place, block):
     if place == 'market':
         choose(page,'clothing-shop','mall')
         assert page.locator(USE).get_attribute('data-equipment')=='marketWalk'
-        act(page,'e')
+        choose_walk(page, '沿街去市場')
         page.wait_for_function("document.querySelector('#building-visit').innerText==='到入口取籃'")
         assert '?place=clothing-shop' in page.url
         settle(page)

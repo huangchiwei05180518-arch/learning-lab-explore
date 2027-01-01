@@ -1,7 +1,7 @@
 import {beauty,homeDeck,homeShelves} from './department-plan.js';
 import {fashionWing,boutiques,diningWing,kitchens,foodGate} from './annex-plan.js';
-import {turnout,reception,cleanup,refill,alarms,rescue,bookDesk,till,cafe,sewingBench} from './fixtures.js';
-import {fire,mall as arcade,busLine,stationSite,shopTransfer,metroLine,school,library,gym,skyDeck,spaceCentre} from './sites.js';
+import {turnout,reception,cleanup,refill,alarms,rescue,bookDesk,till,cafe,sewingBench,shelfAt} from './fixtures.js';
+import {fire,mall as arcade,marketSite,busLine,stationSite,shopTransfer,metroLine,school,library,gym,skyDeck,spaceCentre} from './sites.js';
 import {contains,cinemaTurns,pictureFloor} from './mall-plan.js';
 import {campGuide,campRooms} from '../camp-exhibition.js?v=city-camp-indoors-1';
 import {arrivalNote,controlLabel} from './guide-notes.js';
@@ -33,6 +33,7 @@ const mall=[[-12,38.363],[-12,37.348],[-12,35.458],[-14.434,35.36],[-12,33.52],[
   [-12,31.35],[-6.65,31.35],[-6.65,37.834],[-8.35,36.21],[-11,36.29],[-10.767,35.01]];
 const east=[[8,37.715],[8,35.238],[8,33],[8,31.35],[2.483,31.35],[2.481,33.287],[2.454,37.513],[-2,31.35]];
 
+const mallTurns=new Map();
 export const walks=[
   {
     // A direct approach to the driver's seat can otherwise graze the
@@ -160,6 +161,13 @@ export const walks=[
     near:({x,z,elevation=0})=>elevation===0&&((x>=4.7&&x<11.32&&z>29.968&&z<arcade.approach[3])||
       contains(x,z,arcade.shopLanding)),
     via:east,
+    freeStep(p,step){
+      const q=arcade.locate(p);
+      if(contains(q.x,q.z,arcade.shopLanding))return 0;
+      if(shelfAt(q))return 1;
+      if(sewingBench.reach('stitch',q.x,q.z))return 2;
+      return step;
+    },
     stops:[['進店看衣架',8.658,34.827,1.511,-.129],['看縫紉機',...sewingBench.views[0]],
       ['沿走廊喝咖啡',...cafe.views[0]]]
   },
@@ -169,8 +177,24 @@ export const walks=[
     via:east,
     stops:[['靠近咖啡機',...cafe.views[1]],['沿走廊看電影',-1.369,30.166,2.697,.088]]
   }
-].map(w=>w.id==='fire-station'?drillRoute(fire,w):arcade.route(w));
+].map(w=>{
+  if(w.id==='fire-station')return drillRoute(fire,w);
+  const route=arcade.route(w);
+  for(const point of route.via)mallTurns.set(point.join(','),point);
+  return route;
+});
 if(campRooms.length)walks.push(campGuide(campRooms));
+// Reverse walking reuses the same door, turn points and collision rules.
+export function mallExit(id){
+  const door=arcade.entrances[id];
+  if(!door)return;
+  const via=Array.from(mallTurns.values());
+  const label=id==='clothing-shop'?'走回服飾店門口':id==='cinema'?'走回影城入口':'回商場正門';
+  return {id:'mall-return',via,stops:[[label,...arcade.pose(door)]]};
+}
+export const toMarket={id:'marketWalk',via:[arcade.world(8,38.355),marketSite.world(11.881,38.382)],
+  stops:[['沿街去市場',...marketSite.pose(marketSite.entrances.market)]]};
+
 // The station entrance offers a direct transfer, independent of the hall tour.
 const stationCurb=busLine.pose(busLine.entrances['shuttle-old']);
 export const toShuttle={
@@ -182,15 +206,14 @@ const transfers=shopTransfer.map(([x,z],i)=>({
   stops:[[i?'步行轉公車':'步行轉捷運',...shopTransfer[1-i]]]
 }));
 // Visitors at the station curb may follow the service tour with F, or
-// retrace the rail-side walkway with E. Both end on the public forecourt.
+// select the rail-side walkway with E and follow it with F. Both end on the public forecourt.
 const [curbX,curbZ]=stationCurb;
 transfers.push({
   id:'rail-transfer',transfer:true,x:curbX,z:curbZ,clearance:toShuttle.clearance,
   via:toShuttle.via.slice().reverse(),
   stops:[['步行轉火車',...stationSite.pose(stationSite.entrances['island-station'])]]
 });
-// E joins the public doors. F remains the local tour, even for a first
-// visitor who has not visited either of the preceding buildings.
+// E selects another public door. F walks the selected path or the default local tour.
 // Follow the paving through the plaza, keeping clear of the outdoor A/B
 // shelves. The map can retrace each leg without taking another map arrival.
 const schoolTurn=school.world(0,-10.95),libraryTurn=library.world(-5.809,-5.75);
@@ -303,7 +326,7 @@ export function pathTo(place,walk,stop,advance){
 // Follow the walking path with the eyes, keeping the body on the tested
 // straight segments. At a bend look around it before reaching the corner.
 // In a narrow doorway let the view catch up before stepping into the room.
-const interiorTurns=new Set(['fire-station','police-station','shopping-centre','mall-balcony','cinema','clothing-shop','cafe',
+const interiorTurns=new Set(['fire-station','police-station','shopping-centre','mall-balcony','cinema','mall-return','clothing-shop','cafe',
   'food-street','fashion-street','beauty','homeware','sports','museum','aviation-terminal','air-collection','island-station',
   'hospital','clinical','box-office','market','marketWalk','camp-tour','camp-shift','wafer-hall',
   'school','library','school-footpath','library-footpath','metro-campus-footpath','sports-footpath','island-sports-footpath']);
@@ -325,7 +348,7 @@ function corridorView(place,route,goal,d,dx,dz){
 export const guideSpeed=2.72;
 export function createVisit(place,button,advance,local){
   let walk,step=0,route=null,blocked=false,lesson=null,arrival=null,guided=false;
-  let progress,total,travelled,previous;
+  let progress,total,travelled,previous,remaining;
   // Enter from the landing. On the way back, offer the street view before
   // the next circuit. Retain stop 0 for direct links and saved lessons.
   const firstStep=w=>w?.id==='hospital'||w?.id==='passenger-pier'?1:0;
@@ -371,14 +394,14 @@ export function createVisit(place,button,advance,local){
     return note;
   }
   function sync(enabled=true){
-    const next=enabled&&place.mode==='walk'&&!place.flying?route?walk:(local?.(place)||(!place.room&&walks.find(w=>w.near(place)))):null;
+    const next=enabled&&place.mode==='walk'&&!place.flying?(route||remaining)?walk:(local?.(place)||(!place.room&&walks.find(w=>w.near(place)))):null;
     if(walk!==next){
       // Cancel a short counter exercise where it started, then continue
       // the original tour. Do not restore a step after leaving that desk.
       const back=previous;
       previous=walk&&next?.rememberSource?
         {walk,step,guided,x:place.x,z:place.z,h:place.elevation}:null;
-      walk=next;route=null;lesson=null;step=firstStep(walk);blocked=false;guided=false;
+      walk=next;remaining=route=null;lesson=null;step=firstStep(walk);blocked=false;guided=false;
       if(walk?.id==='cinema'&&place.elevation===2.55){
         const [x]=arcade.local(place.x,place.z);
         if(x> -2.94)step=4;
@@ -387,7 +410,7 @@ export function createVisit(place,button,advance,local){
         step=back.step;guided=back.guided;
       }
     }
-    if(walk?.freeStep&&!route&&!blocked)step=walk.freeStep(place,step,guided);
+    if(walk?.freeStep&&!route&&!remaining&&!blocked)step=walk.freeStep(place,step,guided);
     if(!button)return;
     button.hidden=!walk;
     if(!walk)return;
@@ -395,12 +418,19 @@ export function createVisit(place,button,advance,local){
     controlLabel(button,copy,route||blocked?'':'下一步','F');
   }
   function cancel(){
-    if(route||blocked){route=null;lesson=null;blocked=false;sync();}
+    if(route||remaining||blocked){remaining=route=null;lesson=null;blocked=false;sync();}
   }
   function start(approach){
-    if(approach){walk=approach;step=firstStep(walk);route=null;lesson=null;blocked=false;}
+    if(approach){walk=approach;step=firstStep(walk);remaining=route=null;lesson=null;blocked=false;}
     if(!walk)return;
-    if(route){cancel();return;}
+    // F pauses an ordinary walk in place. A district boundary may have
+    // no tour of its own. Keep just the unused waypoints and progress,
+    // never re-enter the original route at the first corner.
+    if(route){
+      if(lesson){cancel();return;}
+      remaining=route;route=null;sync();return;
+    }
+    if(remaining){route=remaining;remaining=null;sync();return;}
     arrival=null;
     const nodes=pathTo(place,walk,walk.stops[step],advance);
     blocked=!nodes.length;
@@ -421,7 +451,7 @@ export function createVisit(place,button,advance,local){
     // cancellation rules. Do not redefine the lesson's stop ordering.
     const target=waypoint?index:walk?.lessonStops?.[index];
     if(route||walk?.id!==id||!Number.isInteger(target)||!walk.stops[target])return false;
-    step=target;start();
+    remaining=null;step=target;start();
     if(route)lesson={id,arrive};
     return !!route;
   }
@@ -457,7 +487,7 @@ export function createVisit(place,button,advance,local){
       }
     }
   }
-  return {sync,cancel,start,toStation,update,feedback,get progress(){return route?progress:null;},
+  return {sync,cancel,start,toStation,update,feedback,get held(){return remaining?walk:null;},get progress(){return route?progress:null;},
     // Read the next stop's floor, even if the visitor turns to use a machine.
     get toStreet(){return !!walk&&!blocked&&place.elevation<0&&(walk.stops[step][5]??0)===0;},
     get gate(){return gateStep();},get links(){return route&&walk?.links;},clearFeedback(){arrival=null;},get connection(){return route&&walk?.transfer?walk.stops[0][0]:'';},

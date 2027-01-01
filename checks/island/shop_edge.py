@@ -2,7 +2,7 @@
 that lost its shop guide in a portrait walk at (8.1944, 42.22733).
 """
 from math import atan2
-from browser import act
+from browser import choose_walk, act
 from sign_reading import WATCH, embedded, measure
 from campus import press
 from field_walk import at
@@ -45,11 +45,12 @@ def check(v):
     after=visible('05-stitched')
     assert after['pose']==t['pose']
     press(p,'#return-to-entry')
+    p.wait_for_function("document.querySelector('#building-visit').innerText==='進店看衣架'")
     at(p)
     back=visible('06-front')
     assert '服飾店' in back['where'] and back['control']=='marketWalk'
     v.weight('shop')
-    act(p,'e')
+    choose_walk(p,'沿街去市場')
     p.wait_for_function("document.querySelector('#building-visit').innerText==='到入口取籃'")
     result=visible('07-market')
     assert '鄰里市場' in result['where'] and result['near']==['market']

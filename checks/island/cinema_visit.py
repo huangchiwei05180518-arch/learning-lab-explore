@@ -130,6 +130,9 @@ def check(v,cross=False):
         if not j:
             assert not any('/counter.min.js' in row['url'] for row in initial+first)
         action(v)
+        settle(p)
+        assert pose(p)==start_pose and p.locator(GUIDE).inner_text()==('到二樓選片' if j else '到書店結帳')
+        press(p,GUIDE)
         if not j:
             till=arrival(v,tag+'-counter','購物中心','結帳找零')
             action(v)

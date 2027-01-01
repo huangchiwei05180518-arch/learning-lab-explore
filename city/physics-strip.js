@@ -1,3 +1,5 @@
+import {walkKey} from './walk-keys.js';
+import {controlLabel} from './architecture/guide-notes.js';
 import {recallSeal} from './challenge-labels.js?v=1';
 
 // Only mounted on request. Keep walking, prompts and in-room reading on
@@ -19,7 +21,6 @@ export function mountStrip(canvas,launch,act,choose,read,bind){
   viewer.after(panel);
   const go=document.createElement('button');
   go.type='button';go.id='recall-go';go.className='action-button';
-  go.setAttribute('aria-keyshortcuts','F E');
   go.setAttribute('aria-describedby','recall-panel');
   viewer.querySelector('#building-visit').before(go);
   const find=s=>panel.querySelector(s);
@@ -32,15 +33,15 @@ export function mountStrip(canvas,launch,act,choose,read,bind){
     target?.focus({preventScroll:true});
   };
   function key(e){
-    if(e.altKey||e.metaKey||e.ctrlKey||e.shiftKey||e.defaultPrevented||panel.hidden)return;
+    if(e.altKey||e.metaKey||e.ctrlKey||e.shiftKey||e.defaultPrevented||e.isComposing||panel.hidden)return;
     if(!guide.hidden&&e.key==='Escape'&&scene.contains(e.target)){
       guide.querySelector('.bg-close,button')?.click();
-    }else if((e.target===canvas||e.target===go||panel.contains(e.target))&&
-        (e.code==='KeyF'||e.code==='KeyE'||(e.target===canvas&&e.key==='Enter'))){
-      if(!e.repeat){
-        if(!guide.hidden)guide.querySelector('.bg-close,button')?.focus({preventScroll:true});
-        else if(go.hidden)focus();
-        else act();
+    }else if(e.target===canvas||e.target===go||panel.contains(e.target)){
+      const shortcut=walkKey(e);
+      if(!shortcut&&!(e.target===canvas&&e.key==='Enter'))return;
+      if(!e.repeat&&guide.hidden){
+        if(!shortcut&&go.hidden)focus();
+        else if(!go.hidden&&(!shortcut||shortcut===go.getAttribute('aria-keyshortcuts')))go.click();
       }
     }else return;
     e.preventDefault();e.stopImmediatePropagation();
@@ -53,7 +54,7 @@ export function mountStrip(canvas,launch,act,choose,read,bind){
   return {
     guide,focus,
     focusGuide(){reading.focus({preventScroll:true});},
-    show({step,n,total,moving,arrived,line,action,choices:buttons,quiz,wrong}){
+    show({step,n,total,moving,arrived,walking,line,action,choices:buttons,quiz,wrong}){
       panel.dataset.station=step.id;
       panel.toggleAttribute('data-arrived',arrived);
       panel.toggleAttribute('data-wrong',!!wrong);
@@ -64,7 +65,12 @@ export function mountStrip(canvas,launch,act,choose,read,bind){
       info.textContent=line;
       choices=!!buttons;
       go.hidden=choices;
-      go.textContent=action||'';
+      if(choices)go.removeAttribute('aria-keyshortcuts');
+      else{
+        const shortcut=walking?'F':'E';
+        go.setAttribute('aria-keyshortcuts',shortcut);
+        controlLabel(go,action,walking?'下一步':'互動',shortcut);
+      }
       options.replaceChildren();
       options.hidden=!choices;
       for(const [index,label]of (buttons||[]).entries()){
@@ -106,6 +112,9 @@ const css=`
     color:#fffdf1;background:#10574f;border:1px solid #e4ffef;min-height:46px;
     font-size:15px;font-weight:750;line-height:1.23;min-width:94px;letter-spacing:.01em;
     padding:6px 12px;box-shadow:0 2px 10px #152a313b;border-radius:11px;pointer-events:auto
+  }
+  @media(pointer:coarse){
+    #viewer #recall-go::before{content:attr(data-verb);display:block;font-size:12px;color:#baffea}
   }
   #recall-panel{display:block;flex:none;padding:8px 14px;border-top:1px solid #97aca4;
     border-left:5px solid var(--ink);background:#fffbef;color:#173838;font-size:15px;line-height:1.42}

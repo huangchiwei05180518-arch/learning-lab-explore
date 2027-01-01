@@ -96,7 +96,7 @@ export function createEquipment(place,button,refresh,local){
     source.buffer=line;source.loop=true;source.connect(sound.destination);source.start();
     values.set('music',true);
   }
-  function sync(enabled,moving=false){
+  function sync(enabled,moving=false,switched=false){
     senseBelt(enabled&&!moving&&!ride);
     fixture=enabled&&!ride&&!moving&&!shutter?(local?.(place,values,slides)||(!place.room&&fixtureAt(place))):null;
     if(!enabled||!inTheatre(...mall.local(place.x,place.z),place.elevation)||!values.get('projector'))quiet();
@@ -110,7 +110,8 @@ export function createEquipment(place,button,refresh,local){
     }
     if(!fixture)return;
     const [key,off,on]=fixture;
-    const text=values.get(key)&&on?on:off;
+    const text=key==='marketWalk'?(switched?'改回店內':'改往市場'):
+      key==='toShuttle'?(switched?'改回站內':'改往接駁站'):values.get(key)&&on?on:off;
     controlLabel(button,text,'互動','E');
     button.dataset.equipment=key;
   }

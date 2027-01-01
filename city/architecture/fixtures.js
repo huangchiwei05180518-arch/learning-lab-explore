@@ -81,6 +81,12 @@ export const stock=[
     aisle:apparelAisle,range:2.96,point:[x,z],view:[x-side*1.936,z,-side*half,-.108],height:2.156
   }))
 ];
+// The guide and the basket must agree when a visitor found a rack by hand.
+export function shelfAt(q){
+  if(q.elevation!==0)return;
+  return stock.find(a=>q.x>=a.aisle[0]&&q.x<=a.aisle[1]&&q.z>=a.aisle[2]&&q.z<=a.aisle[3]&&
+    inSight(q,a.point,.737)&&Math.hypot(q.x-a.point[0],q.z-a.point[1])<a.range);
+}
 export const priceTag=i=>stock[i].name+'  '+stock[i].price+' 元';
 export const bookDesk=fixture('books',[-14.569,.11,36.655,Math.PI],[-.689,.757,-.899,.275],{
   actions:{book:[-1.208,1.081,.212,1.888]},

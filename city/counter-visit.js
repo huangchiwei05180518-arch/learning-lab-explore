@@ -1,8 +1,8 @@
 // An optional transaction across the existing shopping and cinema tours.
 // Carry a paper slip between fixed desks. No item, booking or money persists.
 import {mall} from './architecture/sites.js';
-import {contains,inEastHouse,inGallery,inTheatre,films,screens} from './architecture/mall-plan.js';
-import {bookDesk,till,stock,inSight} from './architecture/fixtures.js';
+import {inEastHouse,inGallery,inTheatre,films,screens} from './architecture/mall-plan.js';
+import {bookDesk,till,stock,shelfAt,inSight} from './architecture/fixtures.js';
 import {walks} from './architecture/visits.js';
 
 export function createCounterVisit(){
@@ -43,8 +43,7 @@ export function createCounterVisit(){
   // the open aisle all have to agree; no picking from the street or above.
   function shelf(p){
     if(p.elevation!==0||!allowed(p)||step>0||paper.scanned||paper.paid)return;
-    const q=mall.locate(p);
-    return stock.find(a=>contains(q.x,q.z,a.aisle)&&inSight(q,a.point,.737)&&close(q,a.point,a.range));
+    return shelfAt(mall.locate(p));
   }
   function aisle(i){
     const {section,view}=stock[i];
@@ -84,7 +83,7 @@ export function createCounterVisit(){
     }
     const key=shot(p);
     if(key==='store')return ['startSale','買書結帳'];
-    if(key==='entry'||key==='east'||key==='window')return ['startSale','到售票台選片'];
+    if(key==='entry'||key==='east'||key==='window')return ['startSale','準備選片'];
   }
   function prompt(p){
     if(!allowed(p))return;
@@ -98,7 +97,7 @@ export function createCounterVisit(){
       const key=shot(p);
       if(key==='store')return {label:'逛貨架',note:'書店和服飾店都能選貨。',rack:0};
       if(!p.elevation&&close(mall.locate(p),mall.entrances['clothing-shop'],1.66))
-        return {label:'逛衣架',note:'選好後到書店櫃台結帳。',rack:2};
+        return {note:'選好後到書店櫃台結帳。'};
       if(key==='book')return {label:'買書結帳',note:'在這裡核對金額。'};
       if(key==='ticket'||key==='first')return {label:'選片劃位',note:'挑一張有座號的票。'};
     }else if(step<4){

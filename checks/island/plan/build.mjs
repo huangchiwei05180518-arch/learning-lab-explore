@@ -13,7 +13,11 @@ const here=name=>new URL(name,import.meta.url);
 const read=name=>readFileSync(here(name),'utf8');
 const out=here('../../../island-plan.html');
 const skill=read('../../../.agents/skills/knowledge-island-spatial-planning/SKILL.md');
-const version=skill.match(/規則版號 \*\*v([\d.]+)\*\*/)[1];
+// The authoritative revision starts a line in the main skill. A reference
+// can legitimately point back to an older edition of the acceptance rules.
+const editions=[...skill.matchAll(/^(?:規則版號 )?\*\*v(\d+\.\d+\.\d+)\*\*/gm)];
+assert.equal(editions.length,1,'Expected a single version heading in the spatial planning skill');
+const version=editions[0][1];
 const d=gaps(routes(survey(await openings(source()))));
 d.audit=audit(d);
 d.version=version;

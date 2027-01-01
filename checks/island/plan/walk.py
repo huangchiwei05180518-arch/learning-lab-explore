@@ -11,7 +11,7 @@ import sys
 island = Path(__file__).resolve().parent.parent
 sys.path[:0] = [str(island), str(island / 'line2')]
 
-from browser import GUIDE, USE, act, pose
+from browser import choose_walk, GUIDE, USE, act, pose
 from crossings import transitions
 from foot import along, capture, done, gate, guide, look
 from metro import ACTION, button
@@ -41,7 +41,7 @@ def check(v):
     p.set_default_timeout(180000)
     assert '服飾店' in p.locator('#location').inner_text()
     assert p.locator(USE).get_attribute('data-equipment') == 'marketWalk'
-    act(p, 'e')
+    choose_walk(p,'沿街去市場')
     p.wait_for_function("document.querySelector('#building-visit').innerText==='到入口取籃'")
     observe('02-market', 'market')
     v.weight('market')

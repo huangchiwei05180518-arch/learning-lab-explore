@@ -46,10 +46,16 @@ def check(v,fixture=None):
     def leg(name):
         p.evaluate('(name)=>window.sampleLeg=name',name)
     def do(selector=ACTION):
-        if selector==ACTION and not v.touch:
-            find(ACTION).focus()
-            p.keyboard.press('f')
-        else: press(p,selector)
+        if selector==ACTION:
+            action=find(ACTION)
+            action.wait_for()
+            expected='E' if action.inner_text() in ('操作雙縫','比較兩排','同量看圖','抄下讀值') else 'F'
+            assert action.get_attribute('aria-keyshortcuts')==expected,(expected,action.inner_text())
+            if not v.touch:
+                action.focus()
+                p.keyboard.press(expected.lower())
+                return
+        press(p,selector)
     def choice(n):
         do(CHOICE+':nth-child('+str(n)+')')
     def take(tag):
@@ -127,6 +133,15 @@ def check(v,fixture=None):
     assert not any(any(k in r['url'] for k in lazy[2:]) for r in files)
     start=arrive('labPlate')
     v.weight('guide')
+    # Shortcuts are never answer keys, even when an answer is focused.
+    if not v.touch:
+        before_prompt=find(PANEL).inner_text()
+        find(CHOICE).first.focus()
+        p.keyboard.press('e')
+        p.keyboard.press('f')
+        settle(p)
+        assert find(ACTION).is_hidden() and find(PANEL).inner_text()==before_prompt
+        assert pose(p)==start
     choice(2)
     assert '不會' in find(PANEL).inner_text()
     if v.w==390:

@@ -13,7 +13,7 @@ import {labKeys,benchStop,plateHit,labZone,labDevice,labLens,comparisonMonitor,t
 import {artZone,artWork,artLens} from './architecture/art-layout.js';
 import {model as shadowModel,measure as readShadow} from './shadow/model.mjs';
 import {galleryAt,galleryDevice,galleryLens} from './architecture/museum-layout.js';
-import {createVisit,indoorFloor,toShuttle,interchange,guideSpeed} from './architecture/visits.js';
+import {createVisit,indoorFloor,toShuttle,toMarket,interchange,guideSpeed,mallExit} from './architecture/visits.js';
 import {apronAt} from './architecture/priority-lane.js';
 import {fieldRoof,vergeAt} from './architecture/z01-ground.js';
 import {lawn} from './ground-finish.js';
@@ -844,21 +844,23 @@ export async function startWalk(canvas, onChange, onLost, {stage,cards=new Map()
   });
   function operate(){
     if(disposed||paused||labView||inTransit()||useButton?.hidden)return;
+    const key=useButton.dataset.equipment;
+    // A fork can still be in reach after F pauses. Read the saved
+    // destination before cancelling it so one E really switches back.
+    if(key==='toShuttle'||key==='marketWalk')return switchWalk();
     canvas.focus({preventScroll:true});visit.cancel();
     thumbs?.reset();keys.clear();tapKey='';lastTime=0;
-    const key=useButton.dataset.equipment;
     if((key==='waferAir'||key==='waferBox')&&equipment.pending(key))return;
     if(key==='startRound'){
       arenaRound=blocks.walkAt(place)?.beginRound?.(equipment);
-      if(arenaRound)visit.start(arenaRound.tour);
       notify();refresh();return;
     }
     if(key==='roundUse')return useRound();
-    if(key==='startCamp')return startCamp();
+    if(key==='startCamp')return startCamp(false);
     if(key==='startSale')return startSale(useButton);
     if(key==='studyShelf')return onStudy('studySale',useButton);
     if(key==='startRain'){
-      rain.begin(true);return followRain();
+      rain.begin(true);notify();refresh();return;
     }
     if(key.startsWith('study'))return onStudy(key,useButton);
     if(key==='labPlate'||key==='labCompare'||key==='labCopy'){
@@ -875,22 +877,14 @@ export async function startWalk(canvas, onChange, onLost, {stage,cards=new Map()
       notify();refresh();return;
     }
     if(key==='isleBoard')return onTimetable(useButton);
-    if(key==='toShuttle'){
-      visit.start(toShuttle);refresh();
-    }else if(key==='marketWalk'){
-      visit.start({id:'marketWalk',via:[mall.world(8,38.355),marketSite.world(11.881,38.382)],
-        stops:[['沿街去市場',...marketSite.pose(marketSite.entrances.market)]]});
-      refresh();
-    }else{
-      equipment.use();
-      if(key==='checkIn')care.counter(equipment.active(key));
-      if(key==='waferGown')equipment.clearMotion('waferAir','waferBox');
-      if(key.startsWith('isle')){
-        const active=equipment.active(key);
-        if(key==='isleTicket'&&active)equipment.clearSwitches('isleGate0');
-        islandLine.ticket.operate(key,active);
-        if(key==='isleOffice'&&!active)onTimetable(useButton);
-      }
+    equipment.use();
+    if(key==='checkIn')care.counter(equipment.active(key));
+    if(key==='waferGown')equipment.clearMotion('waferAir','waferBox');
+    if(key.startsWith('isle')){
+      const active=equipment.active(key);
+      if(key==='isleTicket'&&active)equipment.clearSwitches('isleGate0');
+      islandLine.ticket.operate(key,active);
+      if(key==='isleOffice'&&!active)onTimetable(useButton);
     }
     notify();
     const point=portEquipment.find(([unit])=>unit.id===key);
@@ -944,7 +938,36 @@ export async function startWalk(canvas, onChange, onLost, {stage,cards=new Map()
   // straight from one shelf to the next can suppress a native click here.
   bindAction(viewer.ownerDocument.getElementById('mall-order'));
   const guide=viewer.querySelector('#building-visit');
-  const visit=createVisit(place,guide,indoorAdvance,p=>arenaRound?.route(p)||duty.route(p)||rain.route(p)||care.route(p)||sale.itinerary(p)||blocks.walkAt(p));
+  // At a fork, E switches what F points to. Selecting a branch must not
+  // advance a step, equip anything or leave the current doorway.
+  let choice=null;
+  function localWalk(p){
+    if(choice&&(choice.x!==p.x||choice.z!==p.z||choice.y!==p.elevation))choice=null;
+    return choice?.path||arenaRound?.route(p)||duty.route(p)||rain.route(p)||care.route(p)||sale.itinerary(p)||blocks.walkAt(p);
+  }
+  const visit=createVisit(place,guide,indoorAdvance,localWalk);
+  function switchWalk(){
+    if(disposed||paused||labView||visit.moving||inTransit()||blocks.status(place))return;
+    const device=!useButton?.hidden&&useButton?.dataset.equipment;
+    const path=device==='toShuttle'?toShuttle:device==='marketWalk'?toMarket:interchange(place);
+    if(!path)return;
+    canvas.focus({preventScroll:true});
+    const revert=choice||visit.held===path;
+    stop();visit.clearFeedback();
+    choice=revert?null:{path,x:place.x,z:place.z,y:place.elevation};
+    notify();refresh();
+  }
+  function walkBack(id){
+    if(!blocks.atMall()||place.mode!=='walk'||place.flying||place.room)return false;
+    const route=mallExit(id);
+    if(!route)return false;
+    if(!disposed&&!paused&&!labView&&!inTransit()&&!blocks.status(place)){
+      canvas.focus({preventScroll:true});
+      stop();choice=null;visit.clearFeedback();
+      visit.start(route);notify();refresh();
+    }
+    return true;
+  }
   function leaveRound(){
     arenaRound?.leave();arenaRound=null;
   }
@@ -965,8 +988,9 @@ export async function startWalk(canvas, onChange, onLost, {stage,cards=new Map()
     const aisle=origin!==useButton&&sale.browse(place);
     if(aisle)return followSale(aisle);
     if(!sale.begin(place,equipment))return;
-    if(!sale.ready(place))return followSale();
-    notify();refresh();onStudy('studySale',origin);
+    notify();refresh();
+    if(sale.ready(place))onStudy('studySale',origin);
+    else if(origin!==useButton)followSale();
   }
   function followRain(){
     if(paused||disposed||inTransit()||!rain.route(place))return;
@@ -974,19 +998,21 @@ export async function startWalk(canvas, onChange, onLost, {stage,cards=new Map()
     if(!rain.fixture(place))visit.start();
     notify();refresh();
   }
-  function startCamp(){
+  function startCamp(walkNow=true){
     if(paused||disposed||labView||place.flying||inTransit()||
         districtAt(place.x,place.z,place.elevation)?.id!=='camp-visitor')return;
     canvas.focus({preventScroll:true});stop();
     const trip=duty.start();
-    if(!duty.workAt(place))visit.start(trip);
+    if(walkNow&&!duty.workAt(place))visit.start(trip);
     notify();refresh();
   }
   function follow(){
     if(disposed||paused||labView||inTransit()||guide?.hidden||guide?.disabled||equipment.riding)return;
     canvas.focus({preventScroll:true});
     thumbs?.reset();keys.clear();tapKey='';lastTime=0;
-    visit.start();notify();refresh();
+    const path=choice?.path;
+    choice=null;
+    visit.start(path);notify();refresh();
   }
   bindAction(guide,follow);
   // An enclosed view cannot see the rest of the island through solid walls.
@@ -1282,22 +1308,25 @@ export async function startWalk(canvas, onChange, onLost, {stage,cards=new Map()
     // Retain the active itinerary at a doorway even on a slow connection.
     // Free walking and stopping a guided move must remain possible.
     if(guide)guide.disabled=!!interior&&!visit.moving;
-    const crossing=status==='loading'&&visit.moving&&!paused&&!disposed&&!inTransit()&&!labView;
+    const crossing=status==='loading'&&(visit.moving||!!visit.held)&&!paused&&!disposed&&!inTransit()&&!labView;
     // The close-up borrows the same bench. Hide its walking controls
     // without throwing away the next stop on the visitor's route.
     if(labView&&!disposed&&guide)guide.hidden=true;
     else if(!paused||disposed)visit.sync((ready||crossing||!!interior)&&!equipment.riding);
-    equipment.sync(ready&&place.mode==='walk'&&!place.flying,visit.moving);
+    const alternative=choice?.path||visit.held;
+    equipment.sync(ready&&place.mode==='walk'&&!place.flying,visit.moving,alternative===toMarket||alternative===toShuttle);
     // Never offer a route through a closed leaf during a cycle. Free
     // visitors can back out before starting, or take the marked bypass.
     if(guide&&!visit.moving&&betweenAirDoors(place)&&
         (!equipment.active('waferAir')||equipment.pending('waferAir')))guide.hidden=true;
-    if(guide&&!visit.moving&&!useButton?.hidden&&
+    if(guide&&!visit.moving&&!visit.held&&!useButton?.hidden&&
        (['studyCampDuty','startCamp','studyRain','studySale','roundUse'].includes(useButton?.dataset.equipment)||
         care.working&&(useButton.dataset.equipment==='studyCare'||
           useButton.dataset.equipment==='checkIn'&&!equipment.active('checkIn'))||
         useButton?.dataset.equipment==='startRain'&&powerStage(place.x,place.z)==='roofGarden'))guide.hidden=true;
     const next=state(status);
+    if(choice||visit.held&&visit.held===interchange(place))next.selectedWalk=alternative.stops[0][0];
+    if(visit.held)next.pausedWalk=true;
     // Use the same place as the visit and Return buttons. Market stalls
     // share a reading source with the boutique, but have their own map ID.
     const here=districtById.get(next.district);
@@ -1993,7 +2022,7 @@ export async function startWalk(canvas, onChange, onLost, {stage,cards=new Map()
     const from=travel&&!paused&&!disposed&&!fixedExperiment&&!streetMap&&!reducedTravel.matches?
       (glide?.center||approach()):null;
     setGlide(null);
-    closeInspection();clearSports();stop();sale.leave();leaveRound();equipment.reset();visit.clearFeedback();visit.sync(false);labView=benchApproach=null;place.flying=false;place.lift=0;visualLift=0;place.elevation=0;
+    choice=null;closeInspection();clearSports();stop();sale.leave();leaveRound();equipment.reset();visit.clearFeedback();visit.sync(false);labView=benchApproach=null;place.flying=false;place.lift=0;visualLift=0;place.elevation=0;
     landing=id;place.room='';
     if(id==='plaza'){place.mode='overview';}
     else if(id==='walk'){Object.assign(place,{mode:'walk',...plazaStart});}
@@ -2049,7 +2078,7 @@ export async function startWalk(canvas, onChange, onLost, {stage,cards=new Map()
       place.elevation=0;
       place.flying=true;place.lift=5;place.pitch=Math.min(place.pitch,-.21);
     }
-    stop();notify();refresh();return true;
+    choice=null;stop();notify();refresh();return true;
   }
   const names={ArrowUp:'up',w:'up',ArrowDown:'down',s:'down',ArrowLeft:'left',ArrowRight:'right',a:'a',d:'d',' ':'rise',Shift:'sink'};
   const keyName=e=>names[e.key]||names[e.key.toLowerCase()];
@@ -2081,12 +2110,6 @@ export async function startWalk(canvas, onChange, onLost, {stage,cards=new Map()
       e.preventDefault();if(!e.repeat)onLab(labKeys[Number(e.key)-1],true);
       return;
     }
-    if(e.code==='KeyE'&&useButton&&!useButton.hidden&&!e.altKey&&!e.ctrlKey&&!e.metaKey){
-      e.preventDefault();if(!e.repeat)operate();return;
-    }
-    if(e.code==='KeyF'&&guide&&!guide.hidden&&!e.altKey&&!e.ctrlKey&&!e.metaKey){
-      e.preventDefault();if(!e.repeat)follow();return;
-    }
     const k=keyName(e);
     if(!k||k==='rise'||k==='sink'&&!place.flying||e.altKey||e.ctrlKey||e.metaKey)return;
     e.preventDefault();
@@ -2096,11 +2119,6 @@ export async function startWalk(canvas, onChange, onLost, {stage,cards=new Map()
     if(single&&keys.has(k)){tapKey=k;stepLeft=sprinting?footFrame/1.6:footFrame;}
   }
   canvas.addEventListener('keydown',walkingKey);
-  // Esc returns focus to the same accessible entry button. Its two
-  // advertised shortcuts must work before the visitor touches the canvas.
-  useButton?.addEventListener('keydown',e=>{
-    if(!e.isComposing&&useButton.dataset.equipment==='studyDrive'&&(e.code==='KeyE'||e.code==='KeyF'))walkingKey(e);
-  });
   document.addEventListener('keydown',e=>{
     if(inspection||e.code!=='Space'||e.defaultPrevented||paused||disposed||labView||e.ctrlKey||e.metaKey||e.altKey)return;
     if(e.target!==canvas&&e.target!==document.body)return;
@@ -2318,7 +2336,7 @@ export async function startWalk(canvas, onChange, onLost, {stage,cards=new Map()
   function cancelSportsShot(input){
     if(shotStart!==null&&input===shotInput){clearSports();notify();refresh();}
   }
-  return {go,state,
+  return {go,state,switchWalk,walkBack,
     streetMap(controller){
       if(controller&&(disposed||paused||place.mode!=='overview'))return false;
       if(controller&&glide){setGlide(null);notify();}

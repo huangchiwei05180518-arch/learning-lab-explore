@@ -5,7 +5,7 @@ import os
 from pathlib import Path
 import shutil
 
-from browser import (GUIDE, USE, act, check_arrival, choose, new_page, plaza, pose,
+from browser import (choose_walk, GUIDE, USE, act, check_arrival, choose, new_page, plaza, pose,
                      server, settle, sync_playwright, visible_controls)
 from crossings import INSTRUMENT, compact_trace, process_peak, transitions
 
@@ -62,13 +62,8 @@ def walk(p, i, reverse=False):
         assert p.locator(REVERSE).inner_text() == BACK[i-1]
         press(p, REVERSE)
     else:
-        assert p.locator(CHANGE).inner_text() == FORWARD[i]
-        assert p.locator(CHANGE).get_attribute('aria-keyshortcuts') == 'E'
-        if touch(p):
-            press(p, CHANGE)
-        else:
-            p.locator('#world').focus()
-            p.keyboard.press('e')
+        assert p.locator(CHANGE).inner_text() == '改往' + FORWARD[i][3:]
+        choose_walk(p, FORWARD[i], CHANGE)
     p.wait_for_function("document.querySelector('#building-visit').innerText==='停下來'")
     # A real walk can be interrupted. Snapshot the public resume pose, never
     # position the visitor or replace the time source to make the test pass.

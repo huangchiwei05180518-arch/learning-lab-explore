@@ -6,7 +6,7 @@ return and visible controls. Sport-specific play is covered by hoop_walk.py.
 import json
 import os
 from math import pi,atan2
-from browser import tour_length, tour_order, act, exercise, pose, settle
+from browser import choose_walk, tour_length, tour_order, act, exercise, pose, settle
 from campus import press
 from fire_walk import level
 from frontage_walk import approach, night
@@ -54,7 +54,7 @@ def market(v):
     approach(v,'clothing-shop','mall','shop')
     assert p.locator('#building-use').get_attribute('data-equipment')=='marketWalk'
     def shortcut():
-        act(p,'e')
+        choose_walk(p,'沿街去市場')
         p.wait_for_function("document.querySelector('#building-visit').innerText==='到入口取籃'",timeout=88000)
     motion(v,'along-street',shortcut)
     assert capture(v,'market')['near']==['market']

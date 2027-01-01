@@ -88,7 +88,11 @@ def inspect(v):
 def run_trial(v):
     """Begin inside the gallery, then return from a complete rain experiment."""
     p=v.page
+    before=pose(p)
     action(v)
+    settle(p)
+    assert pose(p)==before and p.locator('#building-visit').inner_text()=='上屋頂試雨'
+    press(p,'#building-visit')
     arrive(v,'roof','選一場雨')
     v.weight('ascent')
     action(v)

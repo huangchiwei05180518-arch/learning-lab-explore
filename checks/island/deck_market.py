@@ -1,5 +1,5 @@
 """Approach the orrery and operate the shared market service after a street move."""
-from browser import act,pose,settle,TOURS
+from browser import choose_walk, act,pose,settle,TOURS
 from campus import press
 from field_walk import at
 from line2.foot import capture
@@ -32,7 +32,7 @@ def check(v):
     enter(p,'clothing-shop','mall')
     assert capture(v,'awning')['control']=='marketWalk'
     v.weight('mall')
-    act(p,'e')
+    choose_walk(p,'沿街去市場')
     p.wait_for_function("document.querySelector('#building-visit').innerText==='到入口取籃'")
     settle(p)
     assert capture(v,'arch')['near']==['market']

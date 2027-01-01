@@ -1,6 +1,6 @@
 """Follow the two public transfer buttons through the garden crossing."""
 from foot import *
-from browser import check_arrival
+from browser import check_arrival,choose_walk
 from campus import at,CHANGE,REVERSE
 from visit_receipt import test_visit
 def check(v):
@@ -9,8 +9,9 @@ def check(v):
     for i in (0,1):
         if i:press(p,'#city-map-toggle')
         b=REVERSE if i else CHANGE
-        assert p.locator(b).inner_text()==('步行到圖書館' if i else '步行到體育館')
-        press(p,b)
+        assert p.locator(b).inner_text()==('步行到圖書館' if i else '改往體育館')
+        if i:press(p,b)
+        else:choose_walk(p,'步行到體育館',b)
         p.wait_for_function("document.querySelector('#building-visit').innerText==='停下來'")
         h=p.evaluate_handle("""()=>{
           const w={path:[],active:true};

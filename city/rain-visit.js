@@ -39,10 +39,10 @@ export function createRainVisit(){
       const [,label,x,z,yaw]=a.benches[Math.max(log.at,0)];
       if(Math.hypot(p.x-x,p.z-z)<.984&&Math.cos(p.yaw-yaw)>.51)
         return ['studyRain',label];
-      if(log.at<0)return ['startRain','上屋頂試雨'];
+      if(log.at<0)return ['startRain','準備試雨'];
     }else if(teachingInterior(e,p.x,p.z)&&!headingOut&&Math.abs(p.z-a.z)<4.16){
       if(log.at>=0)return ['startRain','繼續試雨'];
-      return ['startRain',log.past?'再試一場雨':'上屋頂試雨'];
+      return ['startRain',log.past?'再試一場雨':'準備試雨'];
     }
   }
   function begin(leaving=false){

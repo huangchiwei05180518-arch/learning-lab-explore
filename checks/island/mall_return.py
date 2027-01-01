@@ -80,6 +80,7 @@ def visit(v):
     p.wait_for_function("document.getElementById('building-use').innerText==='換一塊布'")
     assert capture(v,'worked')['text']=='換一塊布'
     press(p,'#return-to-entry')
+    p.wait_for_function("document.querySelector('#building-visit').innerText==='進店看衣架'")
     at(p)
     assert '服飾店' in capture(v,'front')['where']
     v.data['frames']=collect(p)

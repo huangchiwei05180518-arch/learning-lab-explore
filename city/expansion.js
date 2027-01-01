@@ -1,3 +1,4 @@
+import {walkKey} from './walk-keys.js';
 import {atRainWing,rainAddress} from './architecture/rain-plan.js';
 import {rainGate} from './power-hall.js?v=city-power-hall-1';
 import {twinkleSeal,fieldDesks,challenges} from './challenge-labels.js?v=1';
@@ -400,16 +401,17 @@ export function createCityExpansion({go,showDialog,getEngine,observationEntry,in
   // A place drawer supplies context for the current stop. A click, tap or
   // shortcut can carry on walking without finding a second Close control.
   viewer.addEventListener('click',event=>{
-    if(menu==='place'&&event.target.closest?.('#building-visit,#building-use,#rail-direction,#near-action'))
+    if(menu==='place'&&event.target.closest?.('#building-visit,#building-use,#rail-direction,#near-action,#rail-action'))
       closeMenu();
   },true);
   panel.addEventListener('keydown',event=>{
     if(menu!=='place'||event.defaultPrevented||event.altKey||event.ctrlKey||event.metaKey||
       event.target.closest('input,textarea,select,[contenteditable]')||panel.hasAttribute('data-city-open-exhibit'))return;
-    const key=event.code;
-    const button=key==='KeyF'?byId('building-visit'):key==='KeyE'?
-      (!byId('building-use').hidden?byId('building-use'):byId('rail-direction')):null;
-    if(!button||!button.getClientRects().length||(key==='KeyE'&&!button.hasAttribute('aria-keyshortcuts')))return;
+    if(event.isComposing)return;
+    const key=walkKey(event);
+    const button=key==='F'?byId('building-visit'):key==='E'?
+      viewer.querySelector('.viewer-bottom [aria-keyshortcuts~="E"]:not([hidden])'):null;
+    if(!button||button.disabled||!button.getClientRects().length)return;
     event.preventDefault();
     if(!event.repeat)button.click();
   });
@@ -867,7 +869,7 @@ export function createCityExpansion({go,showDialog,getEngine,observationEntry,in
       const title=slopeVisit?rainGate.name:place.name;
       if(localTitle.textContent!==title)localTitle.textContent=title;
       localNote.textContent=slopeVisit?(flatGallery?'圖文備援 · '+rainGate.summary:
-        '穿過西門，選「上屋頂試雨」。回程走西門，或沿休息廊走回電力站。'):
+        '穿過西門，先選「準備試雨」，再按「上屋頂試雨」。回程走西門，或沿休息廊走回電力站。'):
         flatGallery?'圖文備援・3D 展示未載入，可依序查看五站。':'走到燈形標記前看電力展示，或穿過後門到綠坡展廊。';
       if(!powerReady)syncPowerExhibit(null);
       else powerController?.setMoving(gridMoving);
@@ -1279,11 +1281,12 @@ export function createCityExpansion({go,showDialog,getEngine,observationEntry,in
       else{closePort();opener.focus({preventScroll:true});}
     }
     el.onkeydown=e=>{
-      if(e.repeat||e.ctrlKey||e.metaKey||e.altKey||e.defaultPrevented)return;
-      if(e.key==='Escape'||(!flat&&e.code==='KeyE'&&e.target.tagName!=='SELECT')){
+      if(e.repeat||e.ctrlKey||e.metaKey||e.altKey||e.defaultPrevented||e.isComposing)return;
+      if(e.key==='Escape'||(!flat&&walkKey(e)==='E')){
         e.preventDefault();e.stopPropagation();stop();
-      }else if(!flat&&e.code==='KeyF'&&e.target.tagName!=='SELECT'){
-        e.preventDefault();byId('building-visit').click();
+      }else if(!flat&&walkKey(e)==='F'){
+        const button=byId('building-visit');
+        if(!button.disabled&&button.getClientRects().length){e.preventDefault();button.click();}
       }
     };
     try{

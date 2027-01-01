@@ -80,8 +80,11 @@ def check(v):
     assert shot('lobby')['control']=='startRound'
     assert all(p.locator('#play-'+key).is_visible() for key in ('court','hoop','fence'))
     v.weight('hall')
+    lobby=pose(p)
     key('e')
-    reach(None,'desk','大廳')
+    settle(p)
+    assert pose(p)==lobby
+    reach('服務臺領班牌','desk','大廳')
     assert all(p.locator('#play-'+key).is_hidden() for key in ('court','hoop','fence'))
     do('07','pass')
     reach('記分臺','board','記分臺')
