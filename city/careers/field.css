@@ -52,7 +52,6 @@ h3{line-height:1.42;font-size:clamp(20px,2vw,25px);text-wrap:pretty}
 .route:hover,.route:focus-visible{background:#234d50;color:var(--gold)}
 .pair{display:grid;gap:8px}
 .pair button{text-align:left;line-height:1.36;min-height:48px}
-.pending{background:#162f34;color:#d7dfd5;border-left:3px solid #589086;font-size:14px;padding:9px 12px}
 .warn,.good{font-weight:600;color:var(--gold);line-height:1.46}
 .good{color:var(--mint)}
 .sources{display:grid;grid-template-columns:1fr 1fr;gap:26px}
@@ -86,8 +85,7 @@ h3{line-height:1.42;font-size:clamp(20px,2vw,25px);text-wrap:pretty}
   .sheet,.console,.scene{gap:8px}
   .route{padding:7px 9px;gap:8px;grid-template-columns:2em 1fr auto;font-size:16px}
   .route small{font-size:13px;margin:0}
-  .pending,.kind,.quiet{font-size:13px}
-  .pending{padding:4px 9px}
+  .kind,.quiet{font-size:13px}
   .kind{padding:0}
   .print{border-radius:10px}
   .print figcaption{font-size:13px;padding:5px 7px}
@@ -108,8 +106,8 @@ h3{line-height:1.42;font-size:clamp(20px,2vw,25px);text-wrap:pretty}
   .sheet{grid-template-columns:42fr 58fr;gap:17px}
   .scene,.console,.pair{gap:7px}
   h3{font-size:18px;line-height:1.29}
-  .kind,.quiet,.pending,.print figcaption{font-size:13px;line-height:1.37}
-  .pending,.print figcaption{padding:5px 9px}
+  .kind,.quiet,.print figcaption{font-size:13px;line-height:1.37}
+  .print figcaption{padding:5px 9px}
   .kind{padding:0}
   .print svg{max-height:calc(94dvh - 199px)}
   .print{border-radius:10px}

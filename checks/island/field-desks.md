@@ -16,7 +16,14 @@
 
 每張卡的「資料」可查 `city/careers/field-sources.js` 中的公開依據和簡化範圍。熱杯、球、熱點和海床都是原創示意圖，輪廓未按比例。入營與跟拍沒有現實資格判定用途。圖形遊戲只使用符號和點數，沒有真實偵測、武器或交戰模型。
 
-`field-prints.js` 的 `[data-clip="camp-compare"]` 留給起司的 30 秒短片。交片前只顯示製作狀態，不建立影音元件或請求。收片後要另外檢查授權、字幕、點擊才下載、關閉後回原頁及不靠播放自動蓋章。
+## 防空陣地短片
+
+從軍營中庭的「刺針與愛國者」首張卡、「防空陣地指揮官」簡介，或「進營區值勤」第 5 站警戒棚，點同一張「30 秒先看懂」封面。起司供片，片長約 32.5 秒，使用者核准在原 R2 網址播放。封面是島上自繪的向量示意圖。影片不放進倉庫、不轉傳其他平台。
+
+* `city/careers/field-films.js` 一筆資料關聯既有 `place`、`exhibit`、`stamp` 和選用的 `post`。另有標題、封面、作者、秒數、HTTPS 影片網址、逐段片上字幕與片尾題。更換同類展卡的影片或新增到既有展卡，僅在此處填一筆資料。字幕時間採秒，第一句由 0 開始，最後一句是片尾題。新增前核對穩定 ID、來源及授權。沿用原遊戲的蓋章判準，避免增加重複的護照項目。
+* `field-player.js` 在點封面後才建播放器並指定網址。片長由媒體決定，收到 `ended` 才顯示題目。顯示字幕稿時暫停，回片沿用剛才的播放狀態。關閉後釋放影片、恢復原按鈕焦點與底層進度。影片失敗可以讀稿、重試或關閉。島上展項與原遊戲各有自己的入口。
+* 短片中數字沿用原片，依裝備型別會有差異。片尾題只問能否從單一熱點下結論，答錯有提示。答對能進既有三輪抽象棋盤。僅通過遊戲才由原判分程式寫入 `camp-command`。值勤燈號、`camp-day` 及對照圖解的 `camp-compare` 獨立記錄。
+* 量測應分列 R2 的檔案大小、瀏覽器各次 Range 的實收本體和站內資源。沒有跨來源 Timing-Allow-Origin 時，Resource Timing 的 0 不代表沒下載。使用瀏覽器網路事件核對並剔除重看。24 MiB 指場景預算，不含解碼器及整機記憶體。
 
 ## 維護與抽查
 
@@ -31,6 +38,9 @@ node checks/island/camp-growth.mjs
 node checks/island/plan/build.mjs --check
 python checks/island/field_walk.py --out /tmp/field-walk --width 390 320 1280 800 844
 python checks/island/field_access.py --out /tmp/field-fallback
+# 以下兩項需要能連到核准的雲端影片
+python checks/island/field_film.py --out /tmp/field-film --width 390 320 1280 800
+python checks/island/field_film_shift.py --out /tmp/field-film-shift --width 390
 for item in day compare command heat hf3
 do
   python checks/island/challenge_search.py /tmp/find-field --width 390 --kind "$item" --links

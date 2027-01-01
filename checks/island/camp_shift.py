@@ -42,7 +42,8 @@ def check_card(v,tag,kind='task',expected=''):
     return record
 
 
-def inspect(v):
+def inspect(v,post=None):
+    prior=[]
     p=v.page
     v.weight('plaza')
     start(p)
@@ -60,7 +61,7 @@ def inspect(v):
         at(p)
         live=capture(v,tag)
         assert where in live['where'] and live['control']=='studyCampDuty' and p.locator(F).is_hidden(),live
-        assert not stamps(p)
+        assert stamps(p)==prior
         if i==1:v.weight('rear')
         if v.touch:press(p,E)
         else:
@@ -93,18 +94,19 @@ def inspect(v):
                 if k==0:check_card(v,'centre','pace','亮帶內')
                 press_desk(p,'foot',k%2)
         if i==4:
+            if post:prior=[post(v)]
             press_desk(p,'observe',1)
         if i==5:
             if v.w==390:
                 press_desk(p,'relay',0)
                 check_card(v,'recall',expected='不符')
-                assert not stamps(p)
+                assert stamps(p)==prior
             press_desk(p,'relay',1)
             check_card(v,'missing',expected='防噪耳罩')
-            assert not stamps(p)
+            assert stamps(p)==prior
             press_desk(p,'log',1)
         result=check_card(v,tag+'-done','done')
-        assert result['stamps']==(['camp-day'] if i==5 else [])
+        assert result['stamps']==prior+(['camp-day'] if i==5 else [])
         press_desk(p,'next')
     # Trace the 33 m leg even on slow software WebGL. Fail on a stalled
     # pose, a discontinuity, or a missing return to the original tour.
@@ -133,7 +135,7 @@ def inspect(v):
     assert capture(v,'returned')['control']=='studyField'
     foot=pose(p)
     assert abs(foot['x']-1)<.1 and abs(foot['z']-58.5)<.1
-    assert stamps(p)==['camp-day']
+    assert stamps(p)==prior+['camp-day']
     v.weight('return')
     press(p,'#plaza')
     at(p)

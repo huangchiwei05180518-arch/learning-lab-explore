@@ -4,6 +4,7 @@ import {readFileSync} from 'node:fs';
 import {districtById,districtAt} from '../../city/districts.js';
 import {challenges,fieldDesks} from '../../city/challenge-labels.js';
 import {notes} from '../../city/careers/field-sources.js';
+import {films,filmAt,cueAt,poster} from '../../city/careers/field-films.js';
 import {begin as gallery} from '../../city/careers/field-prints.js';
 import * as day from '../../city/careers/cadet-model.js';
 import * as game from '../../city/careers/tokens-model.js';
@@ -29,17 +30,46 @@ const labels=file(articleMap.split('?')[0]).match(/from '(\.\/city\/challenge-la
 const imports=JSON.parse(file('knowledge-city.html').match(/<script type="importmap">([\s\S]+?)<\/script>/)[1]).imports;
 for(const k of ['1','3'])assert.equal(imports['./city/challenge-labels.js?v='+k],labels);
 
+const clips=new Set();
+for(const film of films){
+  const table=fieldDesks.find(d=>d.place===film.place);
+  for(const id of [film.exhibit,film.stamp]){
+    assert.ok(table.seals.some(s=>s.id===id));
+    assert.equal(filmAt(table.place,id),film);
+  }
+  assert.equal(filmAt(film.place,film.post),film);
+  assert.equal(filmAt('plaza',film.stamp),undefined);
+  const u=new URL(film.src);
+  assert.equal(u.protocol,'https:');
+  assert.ok(u.pathname.endsWith('.mp4'));
+  assert.ok(!clips.has(u.href));
+  clips.add(u.href);
+  assert.ok(film.title&&film.cover&&film.by&&film.seconds>0&&film.exercise.choices[film.exercise.answer]);
+  assert.equal(film.captions[0][0],0);
+  for(const [i,[t,text]] of film.captions.entries()){
+    assert.ok(text.trim()&&Number.isFinite(t));
+    assert.equal(cueAt(film,t),i);
+    if(i)assert.equal(cueAt(film,t-.001),i-1);
+  }
+}
+const short=filmAt('camp-visitor','camp-compare');
+assert.deepEqual([short.stamp,short.captions.length,short.seconds],['camp-command',9,30]);
+assert.ok(short.captions.at(-1)[1].includes('熱焰彈'));
+assert.equal(cueAt(short,32.5),8);
 for(const [id,answer] of [['camp-compare',1],['air-sidewinder',0],['port-hf3',1]]){
   let last,reward=0;
   const state={};
-  const p=gallery(id,state,{btn:k=>k,draw:o=>last=o,award:()=>reward++});
+  const cover=poster((k,text,extra)=>k+text+extra,filmAt(tasks.find(t=>t.id===id).place,id));
+  const p=gallery(id,state,{btn:k=>k,cover,draw:o=>last=o,award:()=>reward++});
   p.render();p.act('quiz');p.act('answer',answer);
   assert.equal(reward,0);
   assert.equal(last.page,'see');
   if(id==='camp-compare'){
-    assert.ok(last.body.includes('data-clip')&&!last.body.includes('<video'));
+    assert.ok(last.body.includes('data-clip')&&last.body.includes('30 秒先看懂'));
+    assert.doesNotMatch(last.body,/<video|\.mp4/);
     p.act('pair');assert.equal(state.index,0);
     p.act('flip');p.act('pair');assert.equal(state.index,1);
+    assert.ok(!last.body.includes('data-clip'));
   }
   p.act('flip');p.act('quiz');assert.equal(last.page,'quiz');
   p.act('answer',1-answer);

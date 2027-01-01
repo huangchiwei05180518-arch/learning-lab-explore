@@ -64,6 +64,26 @@ def check(browser,site,out,source):
         assert g(DIALOG).get_attribute('data-desk')=='camp-compare'
         assert '亮斑跟著' in g(DIALOG+' main').inner_text()
         shot('retained')
+        # No WebGL and no film. The readable transcript and interactive
+        # figure must still work, including retry and the first Escape.
+        p.route('**/*.mp4*',fail,times=2)
+        assert not g('#field-film').count()
+        button(p,'film')
+        retry='#field-film [data-do=toggle]:has-text("重試")'
+        g(retry).wait_for()
+        shot('no-movie')
+        press(p,'#field-film [data-do=script]')
+        assert g('#field-film .script li').count()==9
+        shot('captions')
+        press(p,'#field-film [data-do=script]')
+        press(p,retry)
+        g(retry).wait_for()
+        shot('movie-retry')
+        p.keyboard.press('Escape')
+        g('#field-film').wait_for(state='detached')
+        assert '亮斑跟著' in g(DIALOG+' main').inner_text() and not stamps(p)
+        assert len(res['blocked'])==5 and res['blocked'][-2]==res['blocked'][-1]
+        shot('after-movie')
         p.keyboard.press('Escape')
         g(DIALOG).wait_for(state='detached')
         assert g('#world').is_hidden()
@@ -77,9 +97,9 @@ def check(browser,site,out,source):
         shot('complete')
         button(p,'close')
         assert g('#viewer .poster').is_visible()
-        assert len(res['blocked'])==3 and not errors
+        assert len(res['blocked'])==5 and not errors
         res['passed']=True
-        print('PASS 320px poster, field retry, independent game retry, late import, Escape and one earned seal')
+        print('PASS 320px poster, field retry, film retry and transcript, independent game retry, late import, Escape and one earned seal')
     except Exception:
         shot('failure')
         raise

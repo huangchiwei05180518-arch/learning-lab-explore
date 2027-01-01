@@ -153,7 +153,7 @@ def exhibit(v,zone,n):
     if zone=='camp':button(p,'visit','camp-compare')
     body=screen(v,zone+'-print','see',n)
     if zone=='camp':
-        assert '起司製作中' in body
+        assert '30 秒先看懂' in body
         assert not p.locator(DIALOG+' video').count()
     if zone=='port':assert '非全球標準' in body
     button(p,'flip')

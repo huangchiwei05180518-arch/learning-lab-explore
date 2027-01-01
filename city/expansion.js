@@ -1092,11 +1092,14 @@ export function createCityExpansion({go,showDialog,getEngine,observationEntry,in
       if(!loading.open){mount.append(loading);loading.showModal();}
       const get=url=>import(new URL(url+(failures?'&retry='+failures:''),import.meta.url).href);
       try{
-        const [task,ui,labels]=await Promise.all([get('./careers/'+kind+'.min.js?v='+(kind==='counter'?2:kind==='traffic'||kind==='field'?2:1)),
-          get('./challenge-room.min.js?v=1'),get('./challenge-labels.js?v=3')]);
+        const taskUrl=name=>'./careers/'+name+'.min.js?v='+
+          (name==='field'?3:['counter','traffic','camp-round'].includes(name)?2:1);
+        const [task,ui,labels,field]=await Promise.all([get(taskUrl(kind)),
+          get('./challenge-room.min.js?v=1'),get('./challenge-labels.js?v=3'),
+          kind==='camp-round'&&goal.at===4?get(taskUrl('field')).catch(()=>null):null]);
         if(job!==ticket)return;
         if(ticket.place!==location)return close();
-        ticket.view=task.open(origin,ui,labels,close,ticket.place,goal,shift,walk?.nextDuty);
+        ticket.view=task.open(origin,ui,labels,close,ticket.place,goal,field||shift,walk?.nextDuty);
         loading.close();loading.remove();
       }catch(error){
         failures++;

@@ -11,13 +11,14 @@ const gear=['防噪耳罩','反光背心'];
 const rows=['前往營舍','到操場集合','走向訓練場','前往警戒棚','去指揮所交班','回營門'];
 const ticks=[.08,.25,.50,.76,.92];
 
-export function open(origin,ui,labels,close,place,journal,unused,next){
+export function open(origin,ui,labels,close,place,journal,field,next){
   const at=journal.at;
   if(place!=='camp-visitor'||!names[at])throw Error('Not at a duty station');
   const s=journal.cadet??=enlist();
   const btn=ui.button;
   const view=ui.room({id:'camp-round',title:names[at],origin,act,theme,mark:'',closeLabel:'回現場',
-    stop(){held=null;close();}});
+    stop(){held=null;post?.dispose();close();}});
+  const post=at===4?field?.atPost(view,ui,labels,place,'post-watch'):null;
   const {dialog,q}=view;
   dialog.querySelector('div').style.height='auto';
   dialog.style.cssText='position:fixed;inset:auto 0 max(10px,env(safe-area-inset-bottom,0px));margin:0 auto;width:min(468px,96vw);height:fit-content;max-height:calc(100dvh - 18px);overflow:auto;padding:0;border:1px solid #56746d;border-radius:16px;box-shadow:0 12px 48px #04192372;background:#123638';
@@ -69,6 +70,7 @@ export function open(origin,ui,labels,close,place,journal,unused,next){
       }
       if(hint)body+='<p class="warn" role="status">'+hint+'</p>';
     }
+    if(post&&!failed)body+=post.cover;
     view.draw({page,step:(at+1)+' / 6',body,actions,keep:!done&&!failed});
   }
   function finish(message){
@@ -86,6 +88,7 @@ export function open(origin,ui,labels,close,place,journal,unused,next){
     else if(!s.message.includes('踩中了'))hint=s.message;
   }
   function act(name,value,b){
+    if(name==='film'&&post)return post.play(b);
     if(done){
       if(name==='next'){view.dispose();next?.();}
       return;

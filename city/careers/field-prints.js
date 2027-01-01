@@ -49,19 +49,19 @@ const limits={
   'port-hf3':'臺灣研發案例 · 非全球標準 · 圖形比例經過簡化。'
 };
 
-export function begin(key,data,{btn,draw,award}){
+export function begin(key,data,{btn,draw,award,cover=''}){
   const page=sheets[key],original=()=>({index:0,swapped:false,tried:false,stage:'see',wrong:false});
   if(!data.stage)Object.assign(data,original());
   const plate=()=>page.views[data.index];
   function render(keep=false){
     const r=plate(),idx=+data.swapped,last=data.index===page.views.length-1;
     const see=data.stage==='see',test=data.stage==='quiz';
-    const slot=key==='camp-compare'&&!data.index&&see?
-      '<aside class="pending" data-clip="camp-compare">刺針短片 · 30 秒　起司製作中</aside>':'';
+    const flip=btn('flip',r.switch[idx],'class="ink"');
+    const tools=!data.index&&cover?'<div class="film-tools">'+flip+cover+'</div>':flip;
     const figure=`<figure class="print">${r.art(data.swapped)}<figcaption>${r.legend[idx]}</figcaption></figure>`;
     const body=see?`<h3>${r.title}</h3>
       <p class="copy" role="status">${data.tried?r.result:r.article}</p>
-      ${btn('flip',r.switch[idx],'class="ink"')}${slot}`:
+      ${tools}`:
       test?`<h3>${page.question}</h3>
         <div class="pair">${page.choices.map((c,i)=>btn('answer',c,`data-value="${i}"`)).join('')}</div>
         <p role="status" class="${data.wrong?'warn':'quiet'}">${data.wrong?page.help:'選一個答案，就能知道理由。'}</p>`:
