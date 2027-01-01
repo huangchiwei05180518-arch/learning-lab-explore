@@ -11,7 +11,7 @@ import {batchMeshes} from '../../city/world.js';
 import {createEquipment} from '../../city/architecture/equipment.js';
 import {disposeBlock,sceneBytes,limits} from '../../city/architecture/resources.js';
 import {PerspectiveCamera,Vector3} from '../../vendor/three.module.js';
-import {buildSlitParts,slitView} from '../../city/slit-apparatus.js';
+import {buildSlitParts,detector as screen,slitView} from '../../city/slit-apparatus.js';
 
 const id='physics',walk=labWalk(),p={...enterRoom(id),elevation:0};
 const free=(x,z,y=0)=>roomWalkable(id,x,z,y);
@@ -24,8 +24,9 @@ assert.equal(walk.stops.length,7);
 assert.equal(controlsAt[benchStop],'labBench');
 // Fit the complete front labels, including the lower left corner nearest
 // the observer. Also check the opposite upper corner of the screen.
-for(const aspect of [1.12,1.38,2.165,2.6]){
-  const {eye,at,fov}=slitView('apparatus',aspect);
+for(const [w,h] of [[292,235],[362,261],[390,670],[278,314],[458,354],[1188,549]]){
+  const aspect=w/h;
+  const {eye,at,fov}=slitView('apparatus',aspect,null,h);
   const lens=new PerspectiveCamera(fov,aspect,.01,100);
   lens.position.set(...eye);lens.lookAt(...at);lens.updateMatrixWorld();
   function framed(x,y,z){
@@ -36,6 +37,18 @@ for(const aspect of [1.12,1.38,2.165,2.6]){
   for(const center of [-1.25,0,1.3])for(const dx of [-.446,.446])for(const dy of [-.109,.109])
     framed(-8+center+dx,.704+dy,-5.2+.965);
   framed(-6.8,2.23,-6.08);
+  // All hits are inside the projecting rectangle. Check the whole
+  // boundary against reserved corner areas, including HUD enlargement.
+  for(const mode of ['apparatus','detector']){
+    const cam=slitView(mode,aspect,null,h);
+    lens.position.set(...cam.eye);lens.lookAt(...cam.at);lens.fov=cam.fov;
+    lens.updateProjectionMatrix();lens.updateMatrixWorld();
+    for(const dy of [-.59,.59])for(const dz of [-.75,.75]){
+      const point=new Vector3(screen.x-.021,screen.y+dy,screen.z+dz).project(lens);
+      const x=w*(1+point.x)/2,y=h*(1-point.y)/2;
+      assert.ok(x>0&&x<w&&y<h&&(y>56||x>100&&x<w-100),JSON.stringify({mode,w,h,x,y}));
+    }
+  }
 }
 // The 3D fixture turns sideways in this room. Test the bearing from both
 // sides of the visitor stop, in world coordinates, not DOM rectangles.

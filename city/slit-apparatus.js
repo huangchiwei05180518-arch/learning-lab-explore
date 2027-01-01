@@ -2,25 +2,29 @@ import * as T from '../vendor/three.module.js';
 import {halls} from './places.js';
 
 export const detector={x:halls.physics.x+1.219,y:1.52,z:-5.2,width:1.48,height:1.16};
-export function slitView(kind,aspect,monitor) {
+export function slitView(kind,aspect,monitor,height=Infinity) {
   if(kind==='waves'){
     const fov=2*Math.atan(Math.max(1.00,1.91/aspect)/2.7)*180/Math.PI;
     return {eye:[-8.14,3.72,-3.94],at:[-8.14,1.42,-5.2],fov};
   }
+  // The scene controls occupy the outer 52 CSS px on a phone. A 320 px
+  // phone and a tablet may share an aspect but have different clearances.
+  const halfReadout=.612/Math.max(.42,1-116/height);
   if(kind==='detector'&&monitor){
     const {x,y,z,yaw,scale}=monitor,d=scale*1.9;
-    const fov=2*Math.atan(Math.max(1.134,1.03/aspect)*scale/d)*180/Math.PI;
+    const fov=2*Math.atan(Math.max(1.134,1.03/aspect,halfReadout)*scale/d)*180/Math.PI;
     return {eye:[x+d*Math.sin(yaw),y,z+d*Math.cos(yaw)],at:[x,y,z],fov};
   }
   if(kind==='detector'){
-    const distance=.92, fov=2*Math.atan(Math.max(.96,.95/aspect)/distance)*180/Math.PI;
+    const distance=.92, fov=2*Math.atan(Math.max(.96,.95/aspect,halfReadout)/distance)*180/Math.PI;
     return {eye:[detector.x-distance,detector.y,detector.z],at:[detector.x,detector.y,detector.z],fov};
   }
   // Include the three labels on the front rail as well as the far
   // top corner of the detector. Portrait screens fit the width first.
-  const extent=Math.max(.339,.51/aspect);
+  const short=T.MathUtils.clamp((392-height)/120,0,1);
+  const extent=Math.max(.339+.034*short,.536/aspect);
   const fov=2*Math.atan(extent)*180/Math.PI;
-  const aim=1.107-Math.min(.19,(extent-.339)*2);
+  const aim=1.107+.212*short;
   return {eye:[-9.94,2.69,-1.05],at:[-8.22,aim,-4.98],fov};
 }
 

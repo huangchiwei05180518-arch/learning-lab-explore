@@ -142,6 +142,12 @@ def check(v):
     # More events in just one arm must not change the other arms or the
     # common prefix used for comparison. No whiteboard action is needed.
     press(p,'#lab-compare')
+    view(p)
+    boxes=p.evaluate("""()=>Object.fromEntries(['world','plaza','scene-fullscreen'].map(id=>{
+        const r=document.getElementById(id).getBoundingClientRect();
+        return [id,[r.left,r.top,r.width,r.height]];
+    }))""")
+    step('reopen',boxes=boxes,samples=groups[mode])
     press(p,'#lab-fire')
     p.wait_for_function("parseInt(document.querySelector('#lab-count').textContent)>400")
     press(p,'#lab-fire')

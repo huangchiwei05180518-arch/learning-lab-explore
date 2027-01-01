@@ -1058,7 +1058,7 @@ export async function startWalk(canvas, onChange, onLost, {stage,cards=new Map()
     readingBoard=false;
     if(inspection)inspection.aim(camera);
     else if(labView){
-      const view=slitView(labView,camera.aspect,lastExperiment[3]?.monitor);
+      const view=slitView(labView,camera.aspect,lastExperiment[3]?.monitor,viewHeight);
       camera.fov=view.fov;camera.position.fromArray(view.eye);camera.lookAt(...view.at);
       if(benchApproach){
         const {eye,rotation,fov,start}=benchApproach;
