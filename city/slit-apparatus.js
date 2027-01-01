@@ -12,7 +12,11 @@ export function panelMatrix(turn){
     .multiply(new T.Matrix4().makeTranslation(-x,-y,-z));
 }
 
-export function turnPanel(room,parts,turn){
+export function turnPanel(room,parts,turn,atDesk){
+  if(room&&(room.userData.atDesk??false)!==atDesk){
+    room.userData.atDesk=atDesk;
+    for(const mesh of room.children)if(mesh.userData.deskDirection)mesh.visible=!atDesk;
+  }
   let matrix;
   for(const group of [room,parts]){
     if(!group||turn===(group.userData.slitTurn??0))continue;

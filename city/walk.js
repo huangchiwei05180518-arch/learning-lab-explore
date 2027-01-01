@@ -1623,7 +1623,7 @@ export async function startWalk(canvas, onChange, onLost, {stage,cards=new Map()
     if(blocks.doorway()?.id!=='physics'||!blocks.doorwayModel())releaseLab();
     else{
       if(!apparatus)buildExperiment();
-      turnPanel(blocks.doorwayModel(),apparatus,turn);
+      turnPanel(blocks.doorwayModel(),apparatus,turn,!!labView&&!lastExperiment[3]?.monitor);
       if(!labView)blocks.present('physics',{session:getLab(),visitor:place,note:labNote,equal:equipment.active('labGraph')});
     }
     if(place.room==='art-gallery'||place.room==='museum')blocks.present(place.room,shadowDistance);

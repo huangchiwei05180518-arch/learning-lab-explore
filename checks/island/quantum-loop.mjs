@@ -11,7 +11,7 @@ import {batchMeshes} from '../../city/world.js';
 import {createEquipment} from '../../city/architecture/equipment.js';
 import {disposeBlock,sceneBytes,limits} from '../../city/architecture/resources.js';
 import {PerspectiveCamera,Vector3} from '../../vendor/three.module.js';
-import {buildSlitParts,detector as screen,slitView} from '../../city/slit-apparatus.js';
+import {buildSlitParts,detector as screen,slitView,turnPanel} from '../../city/slit-apparatus.js';
 
 const id='physics',walk=labWalk(),p={...enterRoom(id),elevation:0};
 const free=(x,z,y=0)=>roomWalkable(id,x,z,y);
@@ -154,6 +154,20 @@ const interior=await room(id),parts=[];
 for(const _ of interior.build(parts)){}
 const group=batchMeshes(parts),usage=sceneBytes(group);
 assert.ok(usage.total<=limits.resident);
+const behind=group.children.filter(m=>m.userData.deskDirection);
+assert.ok(behind.length>=4&&behind.every(m=>m.visible));
+const deskParts=buildSlitParts('double',[[.42,.49]]);
+const readout=[...group.children,...deskParts.children].filter(m=>m.userData.slitPanel);
+assert.ok(readout.some(m=>m.parent===group)&&readout.some(m=>m.parent===deskParts));
+const untouched=group.children.filter(m=>!m.userData.deskDirection).map(m=>[m,m.visible]);
+for(const active of [true,false]){
+  turnPanel(group,deskParts,Number(active),active);
+  assert.ok(behind.every(m=>m.visible===!active));
+  assert.ok(untouched.every(([m,visible])=>m.visible===visible));
+  assert.ok(readout.every(m=>m.matrix.equals(readout[0].matrix)));
+  assert.equal(readout[0].matrix.elements[0]===1,!active);
+}
+disposeBlock(deskParts);
 const controls=createEquipment(p,null,()=>{},interior.fixtureAt);
 group.traverse(mesh=>controls.register(mesh));
 move(walk.stops[3]);

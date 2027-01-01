@@ -96,6 +96,12 @@ function tunnel(s,side,z,n){
     s.sign(labs[n].room,0,3.191,-.204,2.335,.421,Math.PI,'#164959');
   });
 }
+// Keep ground-floor directions separate from the equipment labels. During
+// a bench shot only the latter belong in front of the instrument camera.
+function deskDirection(s,n,draw){
+  if(n===0)s.part({deskDirection:true},draw);
+  else draw();
+}
 function instrumentHall(s,n){
   const b=s.box,tint=[teal,0x386182,0xad622f][n],accent=[ice,0xc8eaff,gold][n];
   const y=n===2?6.9:R;
@@ -106,7 +112,7 @@ function instrumentHall(s,n){
   if(n!==1){
     const board=(n+1)+'F   '+labs[n].theme;
     b(dark,0,2.249,labBack+.262,5.919,3.187,.106);
-    s.sign(board,0,3.272,labBack+.325,4.073,.68,0,n?'#854624':'#155357');
+    deskDirection(s,n,()=>s.sign(board,0,3.272,labBack+.325,4.073,.68,0,n?'#854624':'#155357'));
     for(let j=-10;j<=10;j++){
       const h=.26+.717*(1+Math.cos(j*.92))*.5;
       b(j%3?teal:accent,j*.244,1.933,labBack+.335,.085,h,.058);
@@ -152,13 +158,13 @@ function instrumentHall(s,n){
     labWall+d*.223,3.341,z,1.988,.552,d*turn,'#143442');
   // A projecting direction blade remains readable at eye height from
   // the centre of each storey, on the solid pier beside the opening.
-  s.group(labWall-.167,0,n===1?-6.607:-3.841,-turn,()=>{
+  deskDirection(s,n,()=>s.group(labWall-.167,0,n===1?-6.607:-3.841,-turn,()=>{
     b(dark,0,2.173,0,2.377,1.627,.071);
     for(const [i,label] of ['3F  電磁與能源','2F  粒子與探測','1F  波與光'].entries()){
       s.sign(label,0,2.673-i*.493,.046,2.23,.444,0,n===2-i?'#a55524':'#123d49');
     }
     s.sign(n===1?'←  樓梯':'樓梯  →',0,1.138,.031,2.126,.391,0,'#00645b');
-  });
+  }));
   if(n<2){
     // A paired beam line hung from the slab, with octagonal magnet packs.
     const cy=3.842;
@@ -398,7 +404,7 @@ function workrooms(s,n){
     b(ink,x,3.752,labBack,2.084,1.628,.273);
     b(gold,x,2.94,labBack,.956*2,.068,.382);
     for(const t of sides)b(ink,x+t*.936,1.525,labBack,.133,3.025,.347);
-    s.sign('↑ '+film,x,3.349,labBack+.149,1.989,.509,0,'#173c4b');
+    deskDirection(s,n,()=>s.sign('↑ '+film,x,3.349,labBack+.149,1.989,.509,0,'#173c4b'));
     s.sign('↑ 回主廳',x,3.349,labBack-.149,1.985,.509,Math.PI,'#0b5557');
     b(tint,x,.106,labBack-.206,.131,.015,2.942);
   }
