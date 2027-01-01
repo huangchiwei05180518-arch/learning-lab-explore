@@ -83,22 +83,24 @@ for(const _ of inside.build(list)){}
 const model=gym.place(batchMeshes(list,'gym'));
 model.updateMatrixWorld(true);
 const solid=model.children.filter(m=>m.visible&&m.isMesh&&!m.material.transparent&&!m.userData.active);
-const corner=Math.max(...[[1280,900],[390,844],[320,568],[844,390]].map(([w,h])=>{
+const corner=Math.max(...[[1280,900],[390,844],[320,568],[844,390],[800,360]].map(([w,h])=>{
   const [x,z]=gym.world(24.5,edge.z2);
   const p={x,z,yaw:gym.heading-Math.PI,pitch:-.12,elevation:-1.24*gym.scale};
   const frame=q=>returnSwimFrame(q,w/h,h,T.MathUtils.smoothstep);
   const adjust=frame(p);
-  const camera=new T.PerspectiveCamera(w/h<1.1?72+(adjust?.extra||0):64,w/h,.08,300);
-  if(w<h){
+  const camera=new T.PerspectiveCamera((w/h<1.1?72:64)+adjust.extra,w/h,.08,300);
+  {
     const angle=p.pitch+adjust.tilt;
     const y=eyeHeight/gym.scale-1.24;
     const project=(level,distance)=>h*(1-Math.tan(Math.atan2(level-y,distance)-angle)/Math.tan(camera.fov*Math.PI/360))/2;
-    assert.ok(project(4.21,13.605-edge.z2)>110,'changing-room sign below HUD');
-    assert.ok(project(-.1,basin.z2-.16-edge.z2)<h-82,'water in frame');
+    assert.ok(project(4.21,13.605-edge.z2)>(w<h?110:36),'changing-room sign below HUD');
+    assert.ok(project(-.1,basin.z2-.16-edge.z2)<h-Math.min(82,h*.15),'water in frame');
     assert.equal(frame({...p,pitch:-.91}),undefined,'free downward look');
     assert.equal(frame({...p,yaw:gym.heading}),undefined,'no adjustment facing away');
     assert.equal(frame({...p,elevation:0}),undefined,'unchanged on deck');
-  }else assert.equal(adjust,undefined,'landscape view is unchanged');
+    const [midX,midZ]=gym.world(24.5,-5);
+    assert.equal(frame({...p,x:midX,z:midZ}),undefined,'mid-pool view unchanged');
+  }
   return new T.Vector3(1,1,-1).unproject(camera).length();
 }));
 let nearest=Infinity;

@@ -211,7 +211,7 @@ function frameArch(camera,place,height){
 function frameExhibit(camera,place,height){
   const swim=returnSwimFrame(place,camera.aspect,height,T.MathUtils.smoothstep);
   if(swim){
-    camera.fov=Math.max(camera.fov,72+swim.extra);
+    camera.fov+=swim.extra;
     return swim.tilt;
   }
   const lobby=lobbyLift(place,T.MathUtils.smoothstep);
