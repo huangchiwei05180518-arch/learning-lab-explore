@@ -529,6 +529,9 @@ trainSlip.hidden=true;
 trainSlip.setAttribute('aria-haspopup','dialog');
 campusWay.append(trainSlip);
 trainSlip.onclick=()=>openTimetable(trainSlip);
+const roundAlt=$('round-alt'),roundQuit=$('round-quit');
+roundAlt.onclick=()=>engine?.useRound(true);
+roundQuit.onclick=()=>engine?.useRound(false,true);
 const mallOrder=$('mall-order');
 mallOrder.onclick=()=>engine?.startSale(mallOrder);
 const clinicCase=$('clinic-case');
@@ -614,7 +617,7 @@ function syncCourt(s){
   cycleButton.hidden=!engine||!s.cycle||s.inspection||s.roomUnavailable;
   cycleButton.toggleAttribute('data-at-rack',s.cycle==='rack');
   if(!cycleButton.disabled&&!cycleButton.hidden)setText(cycleButton,s.cycle==='rack'?'上車換檔':'去騎腳踏車');
-  boardButton.hidden=!engine||s.arriving||s.inspection||s.roomUnavailable||s.flying||
+  boardButton.hidden=!engine||!!s.arenaRound||s.arriving||s.inspection||s.roomUnavailable||s.flying||
     s.sports!=='入口外'&&!s.skate;
   boardButton.toggleAttribute('data-at-track',!!s.skate);
   if(!boardButton.disabled&&!boardButton.hidden)setText(boardButton,s.skate?'上板出發':'滑板與跑酷');
@@ -626,7 +629,7 @@ function syncCourt(s){
   }else if(!s.sports&&!s.skate&&!s.guiding)trackGoal=null;
   for(const [key,{entry,go,start,tag}] of Object.entries(sports)){
     const here=onCourt(s,key);
-    entry.hidden=!engine||s.skate||!s.sports||s.flying||s.arriving||s.inspection||s.roomUnavailable||
+    entry.hidden=!engine||!!s.arenaRound||s.skate||!s.sports||s.flying||s.arriving||s.inspection||s.roomUnavailable||
       !here&&s.sports!=='1F · 大廳'&&(key==='basket'||s.sports!=='入口外');
     if(key==='basket'&&!entry.hasAttribute('aria-busy'))entry.disabled=!!busyShooting(s);
     entry.toggleAttribute(tag,here);
@@ -869,7 +872,11 @@ function showState(next){
   const order=engine&&!cameraMode&&!expansion.active&&!path&&next.sale;
   mallOrder.hidden=!order?.label;
   if(!mallOrder.hidden)setText(mallOrder,order.label);
-  const cue=path?path.label:order?.note?order.note:!clinicCase.hidden?'衛教走正門，急診在左側。':entryPrompt||(next.door?'你在'+rooms[next.door].name+'門外，身後是中央廣場。':'')||wayNote||entrance||(guided?(next.roomUnavailable?'可以先按「觀察」閱讀，或重試載入室內。':
+  const patrol=engine&&!cameraMode&&!expansion.active&&!path&&!next.inspection&&next.arenaRound;
+  roundAlt.hidden=!patrol?.alt;
+  if(!roundAlt.hidden)setText(roundAlt,patrol.alt);
+  roundQuit.hidden=!patrol?.note||patrol.done;
+  const cue=path?path.label:patrol?.note?patrol.note:order?.note?order.note:!clinicCase.hidden?'衛教走正門，急診在左側。':entryPrompt||(next.door?'你在'+rooms[next.door].name+'門外，身後是中央廣場。':'')||wayNote||entrance||(guided?(next.roomUnavailable?'可以先按「觀察」閱讀，或重試載入室內。':
     waiting?'正在準備導覽，載入後可以跟著走。':next.guiding?'沿著走道前進，隨時可以停下來。':
     twoThumbs?'左手推搖桿，右側滑動轉向。按「下一步」跟著走。':
     touchGuide?'按「下一步」跟著走，也能用箭頭自由探索。':'按 F 跟著走，也能用方向鍵自由探索。'):

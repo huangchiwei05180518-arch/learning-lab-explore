@@ -1,4 +1,5 @@
 import {gym,gymSign} from './architecture/sites.js';
+import {courtGear,changingGear,courtsideName,viewPoint} from './architecture/arena-kit.js';
 import {sportsPlan} from './architecture/arena-zones.js';
 import {paving} from './ground-finish.js';
 import {biaStation,hitsBia,nearBia} from './body-composition-data.mjs';
@@ -40,6 +41,8 @@ export function sportsZone(x,z,elevation){
   return '1F · 觀眾席'+(step%3?'階梯':'第'+step/3+'排');
  }
  if(!elevation){
+  const name=courtsideName(a.x,a.z);
+  if(name)return '1F · '+name;
   if(Math.abs(a.x+stand.lane)<.85&&a.z>=-stand.aisle&&a.z<stand.turn+.8)return '1F · 觀賽走道';
   for(const {frame,spec} of sportsPlan.mounted){
    if(spec.area&&frame.reach(frame.id,a.x,a.z))return '1F · '+spec.area;
@@ -69,6 +72,15 @@ export const nets=[-31,-23];
 // cross aisle in front of the chairs, with two intermediate treads up to it.
 export const stand=Object.freeze({front:11.56,depth:1.48,rise:.405,tread:.28,
  rows:3,aisle:1.27,end:7.77,seatDepth:.51,lane:10.46,turn:17.66,rail:9.88});
+// The reading angle belongs to the seat, including manual arrivals and
+// after closing a shift. Changing a HUD action never changes the zoom.
+const [seatX,seatZ]=viewPoint(stand);
+export function standLens(p,fov){
+ if(fov<=69||p.elevation<=0||p.elevation>stand.rows*stand.rise*gym.scale+.01)return fov;
+ const [x,z]=gym.local(p.x,p.z);
+ const near=Math.min(1,Math.max(0,(5-Math.hypot(x-seatX,z-seatZ))/4));
+ return fov-near*near*(3-2*near)*(fov-69);
+}
 // Slow down only on the central flight. Include one approach tread at
 // each end so even the first step on a delayed frame cannot skip a riser.
 export function onStandSteps(x,z,elevation){
@@ -101,7 +113,7 @@ const obstructions=[
  ...trainers.map(([x,z])=>[x-1.39,x+1.39,z-.818,z+.818]),
  ...nets.map(x=>[x-3.046,x+3.046,-12.196,-11.804]),
  ...[-14.1,14.1].map(z=>[-.264,.264,z-.268,z+.268]),
- [29.073,33.906,15.602,19.883],[24.534,30.118,28.48,29],
+ ...[...courtGear,...changingGear].map(([l,r,n,f])=>[l-.24,r+.24,n-.24,f+.24]),
  [-10.13,-5.342,24.22,26.036],[32.697,34.517,-6.96,-4.77],
  [-29.62,-27.474,9.223,10.131]
 ];

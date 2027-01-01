@@ -134,11 +134,12 @@ export function shell(list,x=0,y=0,z=0){
   function box(color,x,y,z,w,h,d,rx=0,ry=0,rz=0){
     emit(boxGeometry,color,x,y,z,w,h,d,rotation(rx,ry,rz));
   }
-  function tube(c,a,b,r,end=r,sides=10){
+  // Omit caps only when both ends are embedded in other solids.
+  function tube(c,a,b,r,end=r,sides=10,open=false){
     v.set(b[0]-a[0],b[1]-a[1],b[2]-a[2]);
     const length=v.length();
     if(!length)return;
-    const geo=shape(`cylinder/${sides}/${end/r}`,()=>new T.CylinderGeometry(end/r,1,1,sides));
+    const geo=shape(`cylinder/${sides}/${end/r}${open?'/open':''}`,()=>new T.CylinderGeometry(end/r,1,1,sides,1,open));
     quat.setFromUnitVectors(axis,v.normalize());
     emit(geo,c,(a[0]+b[0])/2,(a[1]+b[1])/2,(a[2]+b[2])/2,r,length,r,quat);
   }

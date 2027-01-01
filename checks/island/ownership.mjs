@@ -385,9 +385,15 @@ for(const [site,stop,key] of [[airfield,3,'airDesk'],[harbour,8,'deckLight'],[ai
     walk(here);
     const requests=()=>events.slice(start).filter(([p,id])=>p==='interior-request'&&id===site.id+'/inside');
     assert.equal(requests().length,0,'the street view must not rebuild the clinic');
-    // The next step from the map arrival should still prefetch the lobby.
-    walk({...here,x:here.x-.1*Math.sin(here.yaw),z:here.z-.1*Math.cos(here.yaw)});
+    // A visitor following the west wing signs crosses the first .24 of
+    // this apron. Only a sustained approach should warm the main lobby.
+    const ahead=d=>walk({...here,x:here.x-d*Math.sin(here.yaw),z:here.z-d*Math.cos(here.yaw)});
+    ahead(.1);ahead(.23);
+    assert.equal(requests().length,0,'keep the shared apron clear of lobby preloads');
+    ahead(.25);
     assert.equal(requests().length,1,'start warming the lobby on approach');
+    ahead(.4);
+    assert.equal(requests().length,1,'do not request it twice');
   }
   if(site===clinic||site===airfield&&key!=='tug'){
     assert.equal(loader.fixtureAt(target),undefined);

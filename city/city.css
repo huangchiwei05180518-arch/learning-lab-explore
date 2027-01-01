@@ -1569,6 +1569,18 @@ body:has(.scene.scene-expanded){overflow:hidden}
 @media(max-width:364px){#viewer #ride-board:not([hidden]){max-width:none}}
 #viewer #ride-board:not([hidden]){border-color:#d4feee;background:#b8f5df;color:#123538}
 #viewer #play-fence:not([hidden]){border-color:#e5faff;background:#b6e8ff;color:#113751}
+/* Pair the two score choices, keep ending a shift visually secondary. */
+#viewer .sport-choices #round-quit:not([hidden]){background:#143339e8;color:#fff;border:1px solid #f4eee1}
+#viewer .sport-choices #round-alt:not([hidden]){background:#92ebf7;color:#103141;border:1px solid #f0ffff}
+#viewer .viewer-bottom:has(#round-alt:not([hidden])) #building-use:not([hidden]){
+  color:#4b250c;background:#ffc672;border:1px solid #ffecd0;min-height:46px;min-width:84px
+}
+#viewer .viewer-bottom:has(#round-alt:not([hidden])) #building-use::before{color:#714018}
+#viewer:not([data-thumb]) .sport-choices:has(#round-alt:not([hidden])){left:0;justify-content:end;pointer-events:none}
+#viewer:not([data-thumb]) #round-alt:not([hidden]){position:absolute;bottom:-50px;left:111px;min-height:46px;min-width:82px}
+@media(max-width:600px){
+  #viewer:not([data-thumb]) #round-alt:not([hidden]){left:96px}
+}
 #viewer .sport-choices button:hover{filter:brightness(.91)}
 #viewer .sport-choices button:disabled{opacity:.86}
 #viewer #play-hoop:not([hidden]){border-color:#ffe7dd;background:#ffc197;color:#471f11}

@@ -1,0 +1,80 @@
+import assert from 'node:assert/strict';
+import {walks,fixtureAt} from '../../city/architecture/gym.js';
+import {gym} from '../../city/architecture/sites.js';
+import {streetStep} from '../../city/walk.js';
+import {createVisit,pathTo} from '../../city/architecture/visits.js';
+import {sportsZone,gymBlocked} from '../../city/sports-integration.mjs';
+import {courtGear,changingGear,rinsePoint,rinseBay,waterSwitch} from '../../city/architecture/arena-kit.js';
+
+const ordinary=walks[0];
+assert.equal(ordinary.stops.length,13);
+const [,x,z,yaw,pitch]=ordinary.stops[0];
+const p={mode:'walk',x,z,yaw,pitch,elevation:0};
+assert.equal(fixtureAt(p)?.[0],'startRound');
+const values=new Set();
+const machine={active:k=>values.has(k),setSwitch:(k,v=true)=>v?values.add(k):values.delete(k),
+  clearSwitches:(...keys)=>keys.forEach(k=>values.delete(k))};
+for(const [l,r,n,f] of [...courtGear,...changingGear]){
+  assert.ok(gymBlocked((l+r)/2,(n+f)/2),'solid equipment '+[l,r,n,f]);
+}
+assert.ok(!gymBlocked(...rinsePoint));
+for(let i=0;i<rinseBay.count;i++){
+  const x=rinseBay.start+rinseBay.width*(i+.5);
+  const [u,v]=gym.world(x,rinsePoint[1]);
+  assert.equal(fixtureAt({...p,x:u,z:v})[0],waterSwitch(i));
+  assert.ok(!gymBlocked(x,rinsePoint[1]));
+  assert.ok(gymBlocked(x+rinseBay.width/2,rinsePoint[1]));
+  assert.ok(gymBlocked(x,rinseBay.back));
+}
+for(const other of [false,true]){
+  const place={...p},round=ordinary.beginRound(machine);
+  const visit=createVisit(place,null,streetStep,p=>round.route(p));
+  const steps=[],areas=[];
+  for(let i=0;i<=6;i++){
+    const leg=round.tour,stop=leg.stops[0];
+    const nodes=pathTo(place,leg,stop,streetStep);
+    assert.equal(nodes.length,leg.via.length+1,stop[0]+' must use its marked aisle');
+    visit.sync();visit.start();
+    for(let j=0;j<7000&&visit.moving;j++){
+      if(i===2&&other&&j===437){
+        const stopped=[place.x,place.z];
+        visit.cancel();visit.sync();
+        assert.deepEqual([place.x,place.z],stopped);
+        const resumed=round.route(place);
+        assert.ok(resumed.ordered&&resumed.via.length<leg.via.length,'do not backtrack to the scorer');
+        visit.start();
+      }
+      const before={...place};
+      visit.update(.024);
+      assert.ok(Math.hypot(place.x-before.x,place.z-before.z)<.07,'position jumped');
+      assert.ok(Math.abs(place.elevation-before.elevation)<.15,'skipped a tread');
+      if(before.elevation!==place.elevation)steps.push(Math.sign(place.elevation-before.elevation));
+    }
+    assert.ok(!visit.moving&&Math.hypot(place.x-stop[1],place.z-stop[2])<.001,stop[0]+' blocked');
+    areas.push(sportsZone(place.x,place.z,place.elevation));
+    if(i===6){assert.ok(!round.contains(place));break;}
+    assert.equal(round.fixture(place)[0],'roundUse');
+    if(i===2){
+      round.use(place,!other);assert.equal(round.tour,leg);
+      assert.match(round.prompt(place).note,/再看/);
+    }
+    round.use(place,(i===1||i===2)&&other);
+    if(i===0)assert.ok(values.has('gymPass'));
+    if(i===1)assert.ok(values.has(other?'scoreAway':'scoreHome'));
+    if(i===3||i===4){
+      const key=i===3?'locker':'shower';
+      assert.ok(values.has(key));assert.equal(round.tour,leg);
+      round.use(place);assert.ok(!values.has(key));
+    }
+    assert.notEqual(round.tour,leg);
+  }
+  assert.deepEqual(steps,[1,1,1,1,1,1,-1,-1,-1,-1,-1,-1]);
+  assert.equal(values.size,0);
+  round.leave();assert.equal(values.size,0);
+  console.log('PASS',other?'away':'home',areas.join(' → '));
+}
+machine.setSwitch('locker');
+const shift=ordinary.beginRound(machine);
+assert.equal(values.size,0);shift.leave();
+assert.deepEqual([...values],['locker']);
+console.log('PASS cancelled patrol restores previous equipment, 13 public stops intact');

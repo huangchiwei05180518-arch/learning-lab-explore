@@ -55,7 +55,7 @@ import {cinemaVerticalZone,validMallElevation,stairEyeLevel,atStair,belt} from '
 import {mallRoomAt} from './mall-layout.js';
 import * as T from '../vendor/three.module.js';
 import {sportsPlan} from './architecture/arena-zones.js';
-import {stand,onStandSteps,sportsAdvance,sportsFoot,sportsZone,sportsAction,sportsWater,sportsFrom,worldSports,sportsFlightArea,sportsGroundAt,sportsSkyFloor,CITY_SPORTS_SCALE} from './sports-integration.mjs?v=city-bia-visible-4';
+import {stand,standLens,onStandSteps,sportsAdvance,sportsFoot,sportsZone,sportsAction,sportsWater,sportsFrom,worldSports,sportsFlightArea,sportsGroundAt,sportsSkyFloor,CITY_SPORTS_SCALE} from './sports-integration.mjs?v=city-bia-visible-4';
 import {batchMeshes, batchedCampus, overview} from './world.js?v=island-streets-1';
 import {canWalk,halls,hallAt,plazaStart,sportsDoor,doors,enterRoom,outsideDoor,roomWalkable,roomAdvance,roomStep,pavilionRoof,facingDoor} from './places.js?v=island-streets-1';
 import {skiSeal,droneSeal,fieldDesks} from './challenge-labels.js?v=1';
@@ -676,9 +676,10 @@ export async function startWalk(canvas, onChange, onLost, {stage,cards=new Map()
       if(districtAt(p.x,p.z,p.elevation)?.id===place)return ['studyField',button];
     }
   }
+  let arenaRound=null;
   const duty=createCampShift(),rain=createRainVisit(),care=createCareVisit(),sale=createCounterVisit();
   let movie=null;
-  const equipment=createEquipment(place,useButton,refresh,(p,v,s)=>duty.fixture(p)||rain.fixture(p)||care.fixture(p)||sale.fixture(p)||blocks.fixtureAt(p,v,s)||exhibitAt(p));
+  const equipment=createEquipment(place,useButton,refresh,(p,v,s)=>arenaRound?arenaRound.fixture(p):duty.fixture(p)||rain.fixture(p)||care.fixture(p)||sale.fixture(p)||blocks.fixtureAt(p,v,s)||exhibitAt(p));
   const common=sceneBytes([campus,car,van,trails,street,ground],!context);
   let studyBudget=null,photoBytes=0,overlayBytes=0;
   // An observation can run on top of an open telescope. Never overwrite
@@ -806,6 +807,12 @@ export async function startWalk(canvas, onChange, onLost, {stage,cards=new Map()
     thumbs?.reset();keys.clear();tapKey='';lastTime=0;
     const key=useButton.dataset.equipment;
     if((key==='waferAir'||key==='waferBox')&&equipment.pending(key))return;
+    if(key==='startRound'){
+      arenaRound=blocks.walkAt(place)?.beginRound?.(equipment);
+      if(arenaRound)visit.start(arenaRound.tour);
+      notify();refresh();return;
+    }
+    if(key==='roundUse')return useRound();
     if(key==='startCamp')return startCamp();
     if(key==='startSale')return startSale(useButton);
     if(key==='startRain'){
@@ -891,7 +898,16 @@ export async function startWalk(canvas, onChange, onLost, {stage,cards=new Map()
   bindAction(viewer.querySelector('#near-action'),null,()=>!place.room&&!!facingDoor(place));
   bindAction(useButton,operate);
   const guide=viewer.querySelector('#building-visit');
-  const visit=createVisit(place,guide,indoorAdvance,p=>duty.route(p)||rain.route(p)||care.route(p)||sale.itinerary(p)||blocks.walkAt(p));
+  const visit=createVisit(place,guide,indoorAdvance,p=>arenaRound?.route(p)||duty.route(p)||rain.route(p)||care.route(p)||sale.itinerary(p)||blocks.walkAt(p));
+  function leaveRound(){
+    arenaRound?.leave();arenaRound=null;
+  }
+  function useRound(other=false,quit=false){
+    if(!arenaRound||paused||disposed||visit.moving||inTransit())return;
+    stop();canvas.focus({preventScroll:true});
+    if(quit)leaveRound();else arenaRound.use(place,other);
+    visit.clearFeedback();notify();refresh();
+  }
   function followSale(){
     if(paused||disposed||inTransit()||!sale.itinerary(place))return;
     canvas.focus({preventScroll:true});stop();notify();
@@ -1038,8 +1054,9 @@ export async function startWalk(canvas, onChange, onLost, {stage,cards=new Map()
       camera.fov=view.fov;camera.position.fromArray(view.eye);camera.lookAt(...view.at);
     }else{
       camera.fov=camera.aspect<1.1?72:64;
-      if(!place.room&&guide&&(glide||!guide.hidden||fireCrossing(place)||blocks.status(place))){
+      if(!place.room&&guide&&(glide||arenaRound||!guide.hidden||fireCrossing(place)||blocks.status(place))){
         camera.fov=streetLens(place,camera.aspect,camera.fov);
+        camera.fov=standLens(place,camera.fov);
       }
       if(!place.room)camera.fov=doorwayLens(place,camera.aspect,camera.fov,viewHeight);
       if(viewer.classList.contains('city-demo'))camera.fov=Math.max(camera.fov,81);
@@ -1148,9 +1165,10 @@ export async function startWalk(canvas, onChange, onLost, {stage,cards=new Map()
       portWalk:portWalk?portWalk.stops[0][0]:'',
       trainTicket:onFoot&&(localRide||stationIndoorAt(place.x,place.z))?islandLine.ticket:null,
       railwayDevice:useButton&&!useButton.hidden?useButton.dataset.equipment:'',
-      changing:visit.connection,sideTrip:sideTrip?sideTrip.stops[0][0]:'',backPath:backPath?backPath.stops[0][0]:'',connection:connection?connection.stops[0][0]:'',door:onFoot&&!inTransit()?facingDoor(place):'',sportsCharging:shotStart!==null,sportsInAir:!!sportsFlight,sports:onFoot?sportsZone(place.x,place.z,place.elevation):'',sportsAction:onFoot&&!visit.moving&&!status?sportsAction(place.x,place.z,place.elevation):'',rail,shuttle:ride,museumShadow,waferArea:district?.id==='wafer-hall'&&onFoot?waferAreaAt(place.x,place.z):'',waferStation:district?.id==='wafer-hall'&&!place.flying?waferStationAt(place.x,place.z):'',stationIndoor:onFoot&&stationIndoorAt(place.x,place.z),hospital:onFoot&&hospitalInteriorAt(place.x,place.z),campIndoor:onFoot?(atPost(place.x,place.z)||campIndoorAt(place.x,place.z)):'',fireLookout:place.mode==='walk'&&!place.flying&&!rail?.aboard&&!ride?.aboard?fireLookoutAt(place.x,place.z):'',readingNook:place.mode==='walk'&&!place.flying&&!rail?.aboard&&!ride?.aboard?readingAt(place.x,place.z):'',parallax:place.mode==='walk'&&!place.flying&&!rail?.aboard&&!ride?.aboard?plazaParallaxAt(place.x,place.z):'',court:place.mode==='walk'&&!place.flying&&!rail?.aboard&&!ride?.aboard?courtAt(place.x,place.z):'',market:place.mode==='walk'&&!place.flying&&!rail?.aboard&&!ride?.aboard?marketAt(place.x,place.z,place.elevation):'',publicRest:place.mode==='walk'&&!place.flying&&!rail?.aboard&&!ride?.aboard?forecourtRestAt(place.x,place.z):'',centerWay:place.mode==='walk'&&!place.flying&&!rail?.aboard&&!ride?.aboard?centerWayAt(place.x,place.z):'',campusWay:place.mode==='walk'&&!place.flying&&!rail?.aboard&&!ride?.aboard?campusWayAt(place.x,place.z):'',shoreRoute:place.mode==='walk'&&!place.flying?shoreRouteStage(place.x,place.z):'',power:place.mode==='walk'&&!place.flying?powerStage(place.x,place.z):'',wafer:place.mode==='walk'&&!place.flying?waferStage(place.x,place.z):'',pier:place.mode==='walk'&&!place.flying?pierStage(place.x,place.z):'',aviation:district?.id==='aviation-terminal'&&!place.flying?(landsideIndoor(place.x,place.z)?'landside':aviationCheckpoint(place.x,place.z)):'',hall:place.mode==='overview'?'plaza':hall,near:near?hall:null,mode:place.mode,district:localRide?(localRide.at==='island-sports'?'island-sports':'island-station'):rail?.aboard?(rail.phase==='arrived'?rail.to:rail.at):district?.id,
+      changing:visit.connection,sideTrip:sideTrip?sideTrip.stops[0][0]:'',backPath:backPath?backPath.stops[0][0]:'',connection:connection?connection.stops[0][0]:'',door:onFoot&&!inTransit()?facingDoor(place):'',sportsCharging:shotStart!==null,sportsInAir:!!sportsFlight,sports:onFoot?sportsZone(place.x,place.z,place.elevation):'',sportsAction:onFoot&&!arenaRound&&!visit.moving&&!status?sportsAction(place.x,place.z,place.elevation):'',rail,shuttle:ride,museumShadow,waferArea:district?.id==='wafer-hall'&&onFoot?waferAreaAt(place.x,place.z):'',waferStation:district?.id==='wafer-hall'&&!place.flying?waferStationAt(place.x,place.z):'',stationIndoor:onFoot&&stationIndoorAt(place.x,place.z),hospital:onFoot&&hospitalInteriorAt(place.x,place.z),campIndoor:onFoot?(atPost(place.x,place.z)||campIndoorAt(place.x,place.z)):'',fireLookout:place.mode==='walk'&&!place.flying&&!rail?.aboard&&!ride?.aboard?fireLookoutAt(place.x,place.z):'',readingNook:place.mode==='walk'&&!place.flying&&!rail?.aboard&&!ride?.aboard?readingAt(place.x,place.z):'',parallax:place.mode==='walk'&&!place.flying&&!rail?.aboard&&!ride?.aboard?plazaParallaxAt(place.x,place.z):'',court:place.mode==='walk'&&!place.flying&&!rail?.aboard&&!ride?.aboard?courtAt(place.x,place.z):'',market:place.mode==='walk'&&!place.flying&&!rail?.aboard&&!ride?.aboard?marketAt(place.x,place.z,place.elevation):'',publicRest:place.mode==='walk'&&!place.flying&&!rail?.aboard&&!ride?.aboard?forecourtRestAt(place.x,place.z):'',centerWay:place.mode==='walk'&&!place.flying&&!rail?.aboard&&!ride?.aboard?centerWayAt(place.x,place.z):'',campusWay:place.mode==='walk'&&!place.flying&&!rail?.aboard&&!ride?.aboard?campusWayAt(place.x,place.z):'',shoreRoute:place.mode==='walk'&&!place.flying?shoreRouteStage(place.x,place.z):'',power:place.mode==='walk'&&!place.flying?powerStage(place.x,place.z):'',wafer:place.mode==='walk'&&!place.flying?waferStage(place.x,place.z):'',pier:place.mode==='walk'&&!place.flying?pierStage(place.x,place.z):'',aviation:district?.id==='aviation-terminal'&&!place.flying?(landsideIndoor(place.x,place.z)?'landside':aviationCheckpoint(place.x,place.z)):'',hall:place.mode==='overview'?'plaza':hall,near:near?hall:null,mode:place.mode,district:localRide?(localRide.at==='island-sports'?'island-sports':'island-station'):rail?.aboard?(rail.phase==='arrived'?rail.to:rail.at):district?.id,
       subway:onFoot?metroLevel(place.x,place.z,place.elevation):'',
       busStop:onFoot&&!inTransit()?busLine.zones.findIndex(r=>busLine.within(place.x,place.z,r)):-1,
+      arenaRound:arenaRound&&(connecting?arenaRound.prompt(place):{}),
       sale:connecting?sale.prompt(place):null,
       clinicalEntry:district?.id==='hospital'&&onFoot&&!status&&!visit.moving&&!inTransit()&&care.entry?.(place),
       travelling:visit.travelling,
@@ -1197,6 +1215,7 @@ export async function startWalk(canvas, onChange, onLost, {stage,cards=new Map()
   let insetStop,thumbs=null;
   function notify(){
     const status=blocks.status(place);
+    if(arenaRound&&!inspection&&!visit.moving&&!arenaRound.contains(place))leaveRound();
     const ready=!glide&&(!place.room||!!blocks.walkAt(place))&&!fixedExperiment&&!labView&&!inTransit()&&!disposed&&!paused&&!status;
     const interior=status&&blocks.interiorAt(place);
     showLoading(status,interior);
@@ -1214,7 +1233,7 @@ export async function startWalk(canvas, onChange, onLost, {stage,cards=new Map()
     if(guide&&!visit.moving&&betweenAirDoors(place)&&
         (!equipment.active('waferAir')||equipment.pending('waferAir')))guide.hidden=true;
     if(guide&&!visit.moving&&!useButton?.hidden&&
-       (['studyCampDuty','startCamp','studyRain','studySale'].includes(useButton?.dataset.equipment)||
+       (['studyCampDuty','startCamp','studyRain','studySale','roundUse'].includes(useButton?.dataset.equipment)||
         care.working&&(useButton.dataset.equipment==='studyCare'||
           useButton.dataset.equipment==='checkIn'&&!equipment.active('checkIn'))||
         useButton?.dataset.equipment==='startRain'&&powerStage(place.x,place.z)==='roofGarden'))guide.hidden=true;
@@ -1859,7 +1878,7 @@ export async function startWalk(canvas, onChange, onLost, {stage,cards=new Map()
     const from=travel&&!paused&&!disposed&&!fixedExperiment&&!streetMap&&!reducedTravel.matches?
       (glide?.center||approach()):null;
     setGlide(null);
-    closeInspection();clearSports();stop();sale.leave();equipment.reset();visit.clearFeedback();visit.sync(false);labView=null;place.flying=false;place.lift=0;visualLift=0;place.elevation=0;
+    closeInspection();clearSports();stop();sale.leave();leaveRound();equipment.reset();visit.clearFeedback();visit.sync(false);labView=null;place.flying=false;place.lift=0;visualLift=0;place.elevation=0;
     landing=id;place.room='';
     if(id==='plaza'){place.mode='overview';}
     else if(id==='walk'){Object.assign(place,{mode:'walk',...plazaStart});}
@@ -2235,6 +2254,7 @@ export async function startWalk(canvas, onChange, onLost, {stage,cards=new Map()
     startCamp,
     nextDuty:follow,
     startSale,
+    useRound,
     saleDesk(){
       if(disposed)return;
       const desk=sale.deskAt(place,equipment,followSale,()=>{

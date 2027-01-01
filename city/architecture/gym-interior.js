@@ -1,6 +1,8 @@
 import {height,stair,barriers} from '../../packages/sports-hall/v2/layout.mjs';
 import {biaStation} from '../body-composition-data.mjs';
 import {trainers,nets,stand} from '../sports-integration.mjs?v=city-bia-visible-4';
+import {sideline,scoreEnds,showers} from './arena-fittings.js';
+import {courtside,rinseBay} from './arena-kit.js';
 import {studio} from './studio.js';
 import {ink,oak,paper,wood,pi} from './campus-fit.js';
 
@@ -8,7 +10,7 @@ const flame=0xc85430,blue=0x19485a,water=0x258f9c,cream='#fff4d9',navy='#163e50'
 
 export function* arrange(list,devices,resources){
   resources.sportsFloor(list);yield;
-  for(const draw of [lobby,fitness,courts,spectators,aquatics]){
+  for(const draw of [lobby,fitness,courts,spectators,aquatics,sideline]){
     const s=studio(list,0,0,0,49);
     draw(s,resources);
     if(draw===lobby)devices(s);
@@ -172,9 +174,10 @@ function spectators(s){
         box(0x326076,bank,y-.216,z+.009,width,.228,.025);
         const seat=z-depth+seatDepth/2;
         box(ink,bank,y+.255,seat,width-.18,.105,.15);
-        for(let n=0;n<10;n++){
-          const x=side*(aisle+width*(n+.5)/10);
-          const color=n===0||n===9?gold:[0x19888c,0x147188,0x28607a][i];
+        for(let n=0;n<courtside.count;n++){
+          const x=side*(aisle+width*(n+.5)/courtside.count);
+          const pick=side<0&&i+1===courtside.row&&n+1===courtside.seat;
+          const color=pick?0xe96534:n===0||n===courtside.count-1?gold:[0x19888c,0x147188,0x28607a][i];
           box(blue,x,y+.174,seat,.097,.348,.184);
           box(color,x,y+.388,seat,.566,.101,.46);
           s.soft(color,x,y+.63,seat-.183,.562,.466,.087,.071,-.128);
@@ -265,24 +268,24 @@ function courts(s){
     box(0x7e3727,x,4.631,z,1.817,.024,.619);
     for(const a of [-1,1])box(paper,x+a*.184,4.657,z,.05,.026,.442,0,Math.sign(x)*a*.783);
   }
-  for(const [line,y] of [['主場       客場',8.199],['00    00',7.246]]){
-    box(ink,0,y,-23.139,7.256,1.006,.37);
-    sign(line,0,y,-22.927,6.796,.936,0,navy,y>8?cream:'#ffab4e');
-  }
+  scoreEnds(s);
 }
 
 function aquatics(s,{attendant}){
   const {box,group,tube,sign,part}=s;
+  const [l,r,n,f]=rinseBay.cabinet;
   for(let i=0;i<7;i++){
-    const z=15.91+i*.584;
-    box(blue,31.161,1.035,z,1.598,2.07,.589);
+    const z=n+.34+i*(f-n-.696)/6;
+    box(blue,r-.799,1.035,z,1.598,2.07,.589);
     for(let j=0;j<2;j++){
       const draw=()=>{
-        box((i+j)%3?0x3a868e:0x21727d,0,0,.264,.563,.973,.086);
+        const selected=i===3&&j===1;
+        box(selected?0xe9a342:(i+j)%3?0x3a868e:0x21727d,0,0,.264,.563,.973,.086);
+        if(selected)sign('07',-.033,.096,.317,.269,.198,0,'#ffecca',navy);
         box(ink,.187,-.036,.313,.069,.194,.03);
         for(let k=-1;k<=1;k++)box(blue,0,.316+k*.048,.311,.228,.016,.026);
       };
-      group(30.346,.537+j,z,-pi/2,()=>{
+      group(l+.306,.537+j,z,-pi/2,()=>{
         if(i!==3||!j){draw();return;}
         part({channel:'locker',active:false},draw);
         part({channel:'locker',active:true},()=>{
@@ -297,11 +300,7 @@ function aquatics(s,{attendant}){
   for(const a of [16.29,19.23])box(ink,29.746,.226,a,.438,.479,.094);
   sign('置物櫃',30.371,2.381,17.514,2.017,.391,-pi/2,navy);
   box(ink,30.52,2.371,17.514,.268,.481,2.142);
-  for(const x of [27.63,28.726,29.79]){
-    tube(water,[x,.313,28.557],[x,2.054,28.557],.034);
-    tube(blue,[x,2.054,28.557],[x,2.053,28.119],.033);
-    tube(0x8bb7c3,[x,2.011,28.119],[x,2.06,28.119],.149,.101,12);
-  }
+  showers(s);
   const entry=portal(s,18,21,true,water,'回大廳','更衣區');
   const wet=portal(s,24.5,14,false,water,'泳池','更衣區');
   floorLine(s,water,[[4.54,27.81],[14.664,27.81],[16.44,26.034],[16.44,22.14],

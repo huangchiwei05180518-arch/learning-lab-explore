@@ -1,5 +1,7 @@
 import {canopy,ribs,portico,reach as end,pieces as panels,pitch as step,bays as spans} from './arena-forms.js';
 import {skateLane} from './skate-lane.js';
+import {openRound} from './arena-round.js';
+import {rinseBay,courtside,waterSwitch} from './arena-kit.js';
 import {shell} from './shell.js';
 import {overviewOf} from './building-view.js';
 import {height,stair} from '../../packages/sports-hall/v2/layout.mjs';
@@ -62,6 +64,7 @@ const visit=gym.route({
     ['循大廳回正門',...gym.entrances.sports]
   ]
 });
+visit.beginRound=equipment=>openRound(equipment,visit);
 visit.start=outside.slice(0,2);
 // Reuse the demonstration's own approach. Moving the bay or inserting
 // a new stop ahead of it must move the playing entrance as well.
@@ -85,6 +88,12 @@ export const walks=[visit];
 export function fixtureAt(p){
   if(!visit.near(p)||p.elevation!==0)return null;
   const a=gym.locate(p);
+  if(Math.abs(a.x)<2.74&&a.z>=27.05&&a.z<=29.47)return ['startRound','開館巡查'];
+  if(a.z>rinseBay.front&&a.z<rinseBay.back){
+    const i=Math.floor((a.x-rinseBay.start)/rinseBay.width);
+    if(i>=0&&i<rinseBay.count)return [waterSwitch(i),'打開淋浴','關閉淋浴'];
+  }
+  if(a.x>courtside.test[0]-1&&a.x<courtside.desk[0]&&Math.abs(a.z)<2.16&&inSight(a,[13.1,0]))return ['scoreHome','主隊試記兩分','記分歸零'];
   if(a.x>25.183&&a.x<29.12&&a.z>16&&a.z<19.8&&inSight(a,[30.19,17.477]))return ['locker','打開置物櫃','關上櫃門'];
   if(a.x< -20&&a.x> -26.05&&a.z< -7&&a.z> -11.69&&inSight(a,[-23,-12]))return ['netLine','標出網子高度','收起高度線'];
   if(a.z>26&&a.z<=28.6&&a.x>=-10&&a.x< -5&&inSight(a,[-7.36,25.7]))return ['gymPass','領示範號碼牌','交還號碼牌'];
@@ -120,8 +129,8 @@ function roof(s){
     box(blue,m,k-.613,z,w+.032,.155,.239,0,0,rad);
     box(0x31575b,m,k-1.293,z,w+.061,.101,.159,0,0,rad);
     const a=[l,y-1.29,z],b=[l,y-.62,z],c=[r,v-1.29,z],d=[r,v-.62,z];
-    tube(0x4c7777,a,b,.053,.053,5);
-    tube(0x3a6467,i%2?a:b,i%2?d:c,.045,.045,5);
+    tube(0x4c7777,a,b,.053,.053,5,true);
+    tube(0x3a6467,i%2?a:b,i%2?d:c,.045,.045,5,true);
   }
   for(const z of spans){
     for(let i=0;i<panels;i++)chord(i,z);
@@ -246,7 +255,8 @@ function concourse(s){
     ctx.fillStyle=navy;ctx.fillRect(-3,-3,w+6,h+6);
     ctx.fillStyle=orange;ctx.fillRect(w/2,0,w/2,56);
     ctx.fillStyle='#006468';ctx.fillRect(0,0,w/2,56);
-    ctx.fillStyle='#14534f';ctx.fillRect(0,118,w,56);
+    ctx.fillStyle='#14534f';ctx.fillRect(0,118,w/2,56);
+    ctx.fillStyle='#215b8b';ctx.fillRect(w/2,118,w/2,56);
     ctx.fillStyle=cream;ctx.textAlign='center';ctx.textBaseline='middle';
     ctx.font='bold 42px "Noto Sans CJK TC","PingFang TC","Microsoft JhengHei",sans-serif';
     ctx.fillText('↖ 觀眾席',w/4,28,214);

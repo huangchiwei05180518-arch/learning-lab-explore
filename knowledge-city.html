@@ -8,7 +8,7 @@
   <meta name="description" content="從中央廣場走進實驗樓、美術館、博物館、教學醫院和臺灣生態步道，也能從觀月台飛往太陽系。">
   <link rel="stylesheet" href="quantum.css">
   <link rel="stylesheet" href="article-card-return.css">
-  <link rel="stylesheet" href="city/city.min.css?v=box-office-1">
+  <link rel="stylesheet" href="city/city.min.css?v=arena-shift-1">
   <link rel="stylesheet" href="city/overlay.css?v=city-wafer-overlay-1">
   <link rel="stylesheet" href="city/wafer-line.css?v=wafer-yield-1">
   <link rel="stylesheet" href="city/wafer-line-expose.css?v=wafer-yield-1">
@@ -64,7 +64,7 @@
       "./city/challenge-labels.js?v=1":"./city/challenge-labels.js?v=maze-entry-1",
       "./city/challenge-labels.js?v=3":"./city/challenge-labels.js?v=maze-entry-1",
       "./city/flight/lunar-base.min.js?v=1":"./city/flight/lunar-base.min.js?v=loop-1",
-      "./city/sports-integration.mjs?v=city-bia-visible-4":"./city/sports-integration.mjs?v=line2-stands-1",
+      "./city/sports-integration.mjs?v=city-bia-visible-4":"./city/sports-integration.mjs?v=arena-shift-1",
       "./city/architecture/building-view.js":"./city/architecture/building-view.js?v=line2-walk-1",
       "./city/taiwan-sky.js":"./city/taiwan-sky.js?v=island-lift-1",
       "./city/architecture/campus-wing.js":"./city/architecture/campus-wing.js?v=island-rooms-1",
@@ -90,7 +90,7 @@
       "./city/architecture/market-hall.js":"./city/architecture/market-hall.js?v=island-market-1",
       "./city/architecture/terminal-forms.js":"./city/architecture/terminal-forms.min.js?v=island-rail-rim-2",
       "./city/architecture/arena-forms.js":"./city/architecture/arena-forms.min.js?v=line2-wave-1",
-      "./city/architecture/gym-interior.js":"./city/architecture/gym-interior.js?v=line2-stands-1",
+      "./city/architecture/gym-interior.js":"./city/architecture/gym-interior.js?v=arena-shift-1",
       "./city/architecture/arena-zones.js":"./city/architecture/arena-zones.js?v=island-games-1",
       "./city/architecture/sports-program.js":"./city/architecture/sports-program.js?v=line2-gates-1",
       "./city/architecture/fencing.js":"./city/architecture/fencing.js?v=piste-1",
@@ -100,7 +100,7 @@
       "./city/architecture/cycle-rack.js":"./city/architecture/cycle-rack.js?v=1",
       "./city/architecture/skate-plan.js":"./city/architecture/skate-plan.js?v=1",
       "./city/architecture/skate-lane.js":"./city/architecture/skate-lane.js?v=1",
-      "./city/architecture/gym.js":"./city/architecture/gym.js?v=line2-stands-1",
+      "./city/architecture/gym.js":"./city/architecture/gym.js?v=arena-shift-1",
       "./city/architecture/campus-forms.js":"./city/architecture/campus-forms.min.js?v=line2-learning-1",
       "./city/campus-reading.js?v=city-campus-reading-1-sign-1":"./city/campus-reading.js?v=aisle-3",
       "./city/sky-tags.js":"./city/sky-tags.min.js?v=green-door-1",
@@ -114,7 +114,7 @@
       "./city/mall-world.js":"./city/mall-world.js?v=box-office-1",
       "./city/mall-stairs.js":"./city/mall-stairs.js?v=box-office-1",
       "./city/architecture/shops.js":"./city/architecture/shops.js?v=box-office-1",
-      "./city/architecture/shell.js":"./city/architecture/shell.min.js?v=island-air-atlas-1",
+      "./city/architecture/shell.js":"./city/architecture/shell.min.js?v=arena-shift-1",
       "./city/architecture/plaza-forms.js":"./city/architecture/plaza-forms.min.js?v=line2-learning-1",
       "./city/architecture/street-forms.js":"./city/architecture/street-forms.min.js?v=box-office-1",
       "./city/architecture/blocks.js":"./city/architecture/blocks.min.js?v=camp-post-1",
@@ -274,7 +274,7 @@
       "./city/architecture/rail-hall.js":"./city/architecture/rail-hall.js?v=island-rail-note-1",
       "./city/station-line.js":"./city/station-line.js?v=island-rail-note-1",
       "./city/map-path.js":"./city/map-path.js?v=2",
-      "./city/walk.js?v=island-streets-1":"./city/walk.min.js?v=box-office-1",
+      "./city/walk.js?v=island-streets-1":"./city/walk.min.js?v=arena-shift-1",
       "./city/world.js?v=island-streets-1":"./city/world.min.js?v=island-curb-1",
       "./city/world.js?v=ribbon-edge-1":"./city/world.min.js?v=island-curb-1"
     },"scopes":{"./city/flight/":{
@@ -291,7 +291,7 @@
   <script src="content-route-data.js?v=wafer-yield-1" defer></script><script src="article-card-return.js" defer></script>
   <script src="experiment-search-return.js?v=island-station-1" defer></script>
   <link rel="stylesheet" href="city/first-route.css">
-  <script type="module" src="city/city.js?v=box-office-1"></script>
+  <script type="module" src="city/city.js?v=arena-shift-1"></script>
   <link rel="stylesheet" href="city/power/embed/city-station.css?v=city-power-compact-1">
   <link rel="stylesheet" href="city/shadow/embed.css?v=island-porch-1">
   <link rel="stylesheet" href="city/island-handoff.css">
@@ -434,6 +434,8 @@
           <button class="action-button" id="near-action" hidden>操作展項</button>
           <button class="action-button" type="button" id="bia-look" hidden>看向分析儀</button>
           <div class="sport-choices" role="group" aria-label="運動體驗">
+            <button class="action-button" id="round-alt" type="button" hidden>客隊 ＋2</button>
+            <button class="action-button" id="round-quit" type="button" hidden>結束巡查</button>
             <button class="action-button" id="play-drone" type="button" hidden>無人機取景</button>
             <button class="action-button" id="play-ski" type="button" hidden>滑雪過旗門</button>
             <button class="action-button" id="play-plane" type="button" hidden>去開飛機</button>

@@ -2,12 +2,13 @@
 // never another editable copy of a venue, address, link or coordinate.
 import {blocks,createBlocks,approachRange} from '../../../city/architecture/blocks.js';
 import {siteFor,street,frontage,healthLane,stationSite as rail,metroLine as metro,busLine as bus,
-  fire,mall,airfield,spaceCentre,skyDeck,harbour} from '../../../city/architecture/sites.js';
+  fire,mall,gym,airfield,spaceCentre,skyDeck,harbour} from '../../../city/architecture/sites.js';
 import {streetWings,northPassages,rear} from '../../../city/architecture/annex-plan.js';
 import {canopies} from '../../../city/architecture/shuttle-plan.js';
 import {trainingStair,units,waterPoints,incidentStaging} from '../../../city/architecture/fire-plan.js';
 import {mallRooms,mallStreetDoorHalf} from '../../../city/mall-layout.js';
-import {sportsFrontPaving,worldSports} from '../../../city/sports-integration.mjs';
+import {courtside,rinseBay,rinseArea,teamSeats} from '../../../city/architecture/arena-kit.js';
+import {sportsFrontPaving,worldSports,stand} from '../../../city/sports-integration.mjs';
 import {barriers,postBarriers,inner,outer} from '../../../packages/sports-hall/v2/layout.mjs';
 import {apron,airPoles} from '../../../city/architecture/air-plan.js';
 import {drillHeight} from '../../../city/architecture/drill-plan.js';
@@ -134,6 +135,16 @@ function planShapes(){
       add('cinema',s,[belt.left,right,bottom,top],'upper','梯道','stair');
       add('cinema',s,screenBase,'upper','銀幕','object');
       add('cinema',s,projectorBase,'upper','放映機','object');
+    }else if(s===gym){
+      draw(s.footprint);
+      draw(courtside.desk,'記分臺','object');
+      draw(courtside.board,'場邊記分板','object');
+      for(const row of teamSeats)draw(row,'球員席','object');
+      draw(rinseBay.cabinet,'置物櫃','object');
+      draw(rinseBay.bench,'更衣長椅','object');
+      area(rinseArea,'淋浴間');
+      const {front,depth,rows,end,aisle}=stand;
+      for(const [a,b] of [[-end,-aisle],[aisle,end]])draw([-front-depth*rows,-front,a,b],'觀眾席','object');
     }else if(s===fire){
       draw(s.footprint);
       for(const r of s.upperZones||[])add(id,s,r,'upper','二樓展廊','deck');
