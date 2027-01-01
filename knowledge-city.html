@@ -223,12 +223,12 @@
       "./city/architecture/art-layout.js":"./city/architecture/art-layout.min.js?v=island-porch-2",
       "./city/architecture/art-interior.js":"./city/architecture/art-interior.js?v=line2-exhibits-1",
       "./city/architecture/art-objects.js":"./city/architecture/art-objects.js?v=island-light-1",
-      "./city/slit-apparatus.js":"./city/slit-apparatus.js?v=plates-3",
-      "./city/slit-lesson.js":"./city/slit-lesson.min.js?v=plates-2",
+      "./city/slit-apparatus.js":"./city/slit-apparatus.js?v=desk-1",
+      "./city/slit-lesson.js":"./city/slit-lesson.min.js?v=desk-1",
       "./city/physics-cues.js":"./city/physics-cues.js?v=voice-1",
       "./city/architecture/quantum-layout.js":"./city/architecture/quantum-layout.js?v=plates-1",
       "./city/architecture/quantum-interior.js":"./city/architecture/quantum-interior.js?v=lab-recall-1",
-      "./city/architecture/quantum-objects.js":"./city/architecture/quantum-objects.js?v=plates-2",
+      "./city/architecture/quantum-objects.js":"./city/architecture/quantum-objects.js?v=desk-1",
       "./city/power/line-model.js":"./city/power/line-model.js?v=power-1",
       "./city/power/line-bench.js":"./city/power/line-bench.js?v=power-1",
       "./city/lab-note.js":"./city/lab-note.js?v=slit-board-1",
@@ -287,7 +287,7 @@
       "./city/architecture/rail-hall.js":"./city/architecture/rail-hall.js?v=island-rail-note-1",
       "./city/station-line.js":"./city/station-line.js?v=island-rail-note-1",
       "./city/map-path.js":"./city/map-path.js?v=2",
-      "./city/walk.js?v=island-streets-1":"./city/walk.min.js?v=crop-signs-1",
+      "./city/walk.js?v=island-streets-1":"./city/walk.min.js?v=desk-1",
       "./city/world.js?v=island-streets-1":"./city/world.min.js?v=z01a-1",
       "./city/world.js?v=ribbon-edge-1":"./city/world.min.js?v=z01a-1"
     },"scopes":{"./city/flight/":{
@@ -304,7 +304,7 @@
   <script src="content-route-data.js?v=field-readings-1" defer></script><script src="article-card-return.js?v=field-readings-1" defer></script>
   <script src="experiment-search-return.js?v=island-station-1" defer></script>
   <link rel="stylesheet" href="city/first-route.css">
-  <script type="module" src="city/city.js?v=north-water-2"></script>
+  <script type="module" src="city/city.js?v=desk-1"></script>
   <link rel="stylesheet" href="city/power/embed/city-station.css?v=city-power-compact-1">
   <link rel="stylesheet" href="city/shadow/embed.css?v=island-porch-1">
   <link rel="stylesheet" href="city/island-handoff.css">
@@ -530,7 +530,8 @@
           <button type="button" id="lab-fill" hidden>各組補到 400</button>
           <button type="button" id="lab-marker" hidden>實驗二・觀測效應</button>
           <button type="button" id="lab-exit">離開實驗</button>
-          <output id="lab-count" aria-live="off">0 個落點</output>
+          <button type="button" id="lab-record" title="把三組點數抄到實驗紀錄牆" hidden>記點數</button>
+          <div id="lab-tally"><output id="lab-count" aria-live="off">0 個落點</output><small id="lab-prior" hidden></small></div>
           <p id="lab-live" role="status" class="lab-sr-only"></p>
           <ol id="lab-comparison-legend" class="lab-comparison-legend" hidden aria-label="螢幕由上至下"><li>上｜單縫</li><li>中｜雙縫</li><li>下｜雙縫＋路徑標記</li></ol>
           <a id="lab-article-return" hidden>回原來的圖解</a>

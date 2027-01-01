@@ -39,7 +39,7 @@ export function mountSlits(way,legend,choose){
     li.style.color='#'+distributionColors[i].toString(16).padStart(6,'0');
     li.innerHTML='<span><b>'+position[i]+'</b>'+labels[i]+'</span>'+
       '<svg role="img" viewBox="0 0 '+(4*columns)+' 40" preserveAspectRatio="none">'+
-      '<path stroke="#88a6ad" stroke-dasharray="1 3" opacity=".55" d="M0 20H'+(4*columns)+'"/><path fill="currentColor"/></svg>';
+      '<path stroke="#88a6ad" stroke-dasharray="1 3" opacity=".55" d="M0 20H'+(4*columns)+'"/><path fill="currentColor"/></svg><small hidden></small>';
     return li.querySelector('svg');
   });
   return {
@@ -47,13 +47,20 @@ export function mountSlits(way,legend,choose){
       rack.hidden=!mode;
       if(mode)keys.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.rackMode===mode)));
     },
-    compare(session,visible){
+    compare(session,visible,saved){
       note.hidden=!visible;
       panel.toggleAttribute('data-histogram',visible);
       if(!visible)return;
-      const {data,peak,common}=countColumns(session,true);
+      const {data,peak,common,counts}=countColumns(session,true);
+      const totals=!!saved||counts.some(n=>n!==common);
       for(const [row,values] of data.entries()){
-        const svg=plots[row];
+        const svg=plots[row],line=svg.nextElementSibling;
+        line.hidden=!totals;
+        if(totals){
+          const now=counts[row],prior=saved?.[row];
+          line.textContent=prior==null?'現在 '+now+' 點':prior===now?'已記 '+now+' 點':prior+' → '+now+' 點';
+          line.title=(prior==null?'':'上次抄錄 '+prior+' 點，')+'現在 '+now+' 點';
+        }
         const bars=values.map((n,i)=>n?'M'+(4*i)+' 40v-'+(40*n/peak).toFixed(2)+'h3.35V40Z':'').join('');
         svg.lastElementChild.setAttribute('d',bars);
         svg.setAttribute('aria-label',labels[row]+'，'+(common?'每欄由左到右 '+values.join('、')+' 點':'還沒有等量樣本'));
@@ -85,7 +92,19 @@ const css=`
 #viewer.lab-active>.lesson-trail{display:none}
 #city-lab[data-histogram]:not([data-pair],[data-reading]) .lab-simple-controls{align-items:center;gap:6px}
 #city-lab[data-histogram] #distribution-title{order:-4;font-size:14px;font-weight:680}
-#city-lab[data-histogram] #lab-count{order:-3;margin-left:auto;flex-basis:auto}
+#city-lab #lab-tally{display:grid;align-content:center;line-height:1.4;white-space:nowrap}
+#lab-tally #lab-count{margin:0}
+#lab-prior{font-size:13px;color:#385651;font-variant-numeric:tabular-nums}
+#city-lab #lab-record{background:transparent;border-color:#94aba2;font-weight:620;min-width:4.1em}
+#city-lab #lab-record:enabled{border-color:#54796b;color:#103e34}
+@media(orientation:portrait) and (max-width:700px){
+  #city-scene:is(:fullscreen,.scene-expanded) #city-lab:not([data-reading],[data-pair]){
+    max-height:min(61dvh,calc(100dvh - 224px));
+    padding-bottom:max(6px,env(safe-area-inset-bottom))
+  }
+}
+#city-lab[data-histogram] #lab-tally{order:-3;margin-left:auto}
+#lab-comparison-legend small{color:#dcebe9;font-size:12px;line-height:1.28;text-align:center;font-variant-numeric:tabular-nums}
 #city-lab[data-histogram] #lab-comparison-legend:not([hidden]){
   order:-2;width:100%;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;
   background:#466167;border:1px solid #152e34;border-radius:8px;overflow:hidden;
@@ -121,6 +140,8 @@ const css=`
   #lab-comparison-legend li{padding:5px 3px}
   #lab-comparison-legend b{font-size:11px;margin-right:2px}
   #city-lab[data-histogram] #lab-marker{padding-inline:5px}
+  #city-lab:not([data-pair]) .lab-secondary{gap:3px}
+  #city-lab:not([data-pair]) .lab-secondary :is(button,a){padding-inline:1px}
   #city-lab[data-histogram] button{padding-inline:5px}
 }
 @media(orientation:landscape) and (max-height:505px){
@@ -134,7 +155,8 @@ const css=`
 @media(orientation:landscape) and (max-height:505px) and (max-width:640px){
   #city-lab[data-histogram] #distribution-title{font-size:12px;letter-spacing:0}
   #city-lab[data-histogram] #lab-comparison-legend:not([hidden]){font-size:12px}
-  #lab-comparison-legend li{padding:4px 1px}
+  #lab-comparison-legend li{padding:3px 0;gap:2px}
+  #city-scene:has(>#viewer.lab-active) #city-lab[data-histogram]{padding-inline:6px}
   #lab-comparison-legend b{margin-right:1px}
   #city-lab[data-histogram] #lab-feedback{line-height:1.36}
 }

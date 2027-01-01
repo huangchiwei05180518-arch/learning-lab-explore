@@ -67,7 +67,7 @@ import {districtMeshes, trailMeshes, streetMeshes, metroMeshes, shuttleMeshes} f
 import {canFlyAt,coastline,seaLevel,eyeHeight,oceanDepth,oceanStage,walkingHeight,terrainHeight} from './terrain.js?v=city-seabed-2';
 
 import {buildWavePulse} from './wave-pulse.js';
-import {buildSlitParts,slitView} from './slit-apparatus.js';
+import {buildSlitParts,slitView,turnPanel,detector} from './slit-apparatus.js';
 import {createBlocks,streamedPlaces} from './architecture/blocks.js';
 import {addWaymarks,signLayer} from './architecture/waymarks.js';
 import {hudRects,fits} from './path-hud.js';
@@ -1136,20 +1136,31 @@ export async function startWalk(canvas, onChange, onLost, {stage,cards=new Map()
       ...nearby.flatMap(district=>districtGroups.get(key(district)).children)]);
     measure('scene','');
   }
-  let readingBoard=false,benchApproach=null;
+  let readingBoard=false,benchApproach=null,turn=0,turnSlide=null;
+  function benchView(){
+    const comparison=lastExperiment[3];
+    // Keep the separate two-window observation instrument and the upper
+    // floor's own console. The ground-floor comparison never leaves the desk.
+    const desk=labView==='detector'&&!comparison?.monitor&&comparison?.rows?.length===3;
+    const target=Number(desk);
+    if(!labView||comparison?.monitor||comparison?.rows?.length===2||reducedTravel.matches){
+      turnSlide=null;turn=target;
+    }else if(target!==(turnSlide?.target??turn)){
+      turnSlide={start:performance.now(),from:turn,target};
+    }
+    if(turnSlide){
+      const t=Math.min(1,(performance.now()-turnSlide.start)/360);
+      turn=T.MathUtils.lerp(turnSlide.from,target,t*t*(3-2*t));
+      if(t===1){turn=target;turnSlide=null;}
+    }
+    return desk?'apparatus':labView;
+  }
   function viewpoint(){
     readingBoard=false;
     if(inspection)inspection.aim(camera);
     else if(labView){
-      const view=slitView(labView,camera.aspect,lastExperiment[3]?.monitor,viewHeight);
+      const view=slitView(benchView(),camera.aspect,lastExperiment[3]?.monitor,viewHeight,turn);
       camera.fov=view.fov;camera.position.fromArray(view.eye);camera.lookAt(...view.at);
-      if(benchApproach){
-        const {eye,rotation,fov,start}=benchApproach;
-        const t=Math.min(1,(performance.now()-start)/530),a=1-t*t*(3-2*t);
-        camera.position.lerp(eye,a);camera.quaternion.slerp(rotation,a);
-        camera.fov+=(fov-camera.fov)*a;
-        if(t===1)benchApproach=null;
-      }
     }else if(shuttle.aboard()){
       const {x,y,z,yaw}=shuttle.pose;
       if(onboard){
@@ -1205,6 +1216,13 @@ export async function startWalk(canvas, onChange, onLost, {stage,cards=new Map()
         pitch=T.MathUtils.clamp(pitch-weight*face*(face>0?.586:.455),-1.08,1.08);
       }
       camera.rotation.set(pitch,place.yaw,0,'YXZ');
+    }
+    if(benchApproach){
+      const {eye,rotation,fov,start}=benchApproach;
+      const t=Math.min(1,(performance.now()-start)/530),a=1-t*t*(3-2*t);
+      camera.position.lerp(eye,a);camera.quaternion.slerp(rotation,a);
+      camera.fov+=(fov-camera.fov)*a;
+      if(t===1)benchApproach=null;
     }
     if(movie)movie.aim(camera,mall);
     if(glide){
@@ -1605,6 +1623,7 @@ export async function startWalk(canvas, onChange, onLost, {stage,cards=new Map()
     if(blocks.doorway()?.id!=='physics'||!blocks.doorwayModel())releaseLab();
     else{
       if(!apparatus)buildExperiment();
+      turnPanel(blocks.doorwayModel(),apparatus,turn);
       if(!labView)blocks.present('physics',{session:getLab(),visitor:place,note:labNote,equal:equipment.active('labGraph')});
     }
     if(place.room==='art-gallery'||place.room==='museum')blocks.present(place.room,shadowDistance);
@@ -1895,19 +1914,30 @@ export async function startWalk(canvas, onChange, onLost, {stage,cards=new Map()
     return !!ray.ray.intersectBox(bounds,new T.Vector3());
   }
   function pickLab(clientX,clientY){
-    if(labView!=='apparatus'||paused)return null;
+    if(!labView||paused||lastExperiment[3]?.monitor||lastExperiment[3]?.rows?.length===2)return null;
     const r=canvas.getBoundingClientRect();
     const ray=new T.Raycaster();
     ray.setFromCamera(new T.Vector2((clientX-r.left)/r.width*2-1,1-(clientY-r.top)/r.height*2),camera);
+    // Hit the actual face after the swivel, not its former footprint.
+    const screen=blocks.doorwayModel()?.children.find(m=>m.userData.slitPanel);
+    const x=halls.physics.x,z=detector.z;
     const components=[
-      ['fire',[-9.67,.92,-5.50],[-8.84,1.41,-4.90]],
-      ['mode',[-8.10,.90,-5.88],[-7.75,1.98,-4.52]],
-      ['detector',[-6.81,.83,-6.06],[-6.62,2.23,-4.34]]
+      ['fire',[x-1.78,.92,z-.32],[x-.82,1.48,z+.32]],
+      ['mode',[x-.10,.90,z-.68],[x+.23,1.98,z+.68]]
     ];
+    for(const [id,center] of [['fire',-1.25],['mode',0],['detector',1.30]])
+      components.push([id,[x+center-.46,.58,z+.88],[x+center+.46,.823,z+.97]]);
     let best=Infinity,action=null;
     for(const [id,a,b] of components){
       const p=ray.ray.intersectBox(new T.Box3(new T.Vector3(...a),new T.Vector3(...b)),new T.Vector3());
       if(p&&ray.ray.origin.distanceTo(p)<best){best=ray.ray.origin.distanceTo(p);action=id;}
+    }
+    if(screen){
+      screen.updateWorldMatrix(true,false);
+      const panel=new T.Box3(new T.Vector3(detector.x-.02,.81,z-.87),new T.Vector3(detector.x+.17,2.24,z+.87));
+      const local=ray.ray.clone().applyMatrix4(screen.matrixWorld.clone().invert());
+      const p=local.intersectBox(panel,new T.Vector3());
+      if(p&&local.origin.distanceTo(p)<best)return 'detector';
     }
     return action;
   }
@@ -2066,14 +2096,14 @@ export async function startWalk(canvas, onChange, onLost, {stage,cards=new Map()
         dirty=true;
       }
     }
-    if(dirty||benchApproach){
+    if(dirty||benchApproach||turnSlide){
       draw();dirty=false;
       if(glide?.done){setGlide(null);notify();refresh();}
       // WebKit can composite a cleared canvas even after a successful draw
       // at a new size. Present once more at that size before going idle.
       if(context&&resized)refresh();
     }
-    if(!frame&&(benchApproach||leavingLab||(glide&&!glide.waiting)||streetMap?.moving()||equipment.moving||visit.moving||keys.size||thumbs?.height||visualLift!==place.lift||metro.moving()||
+    if(!frame&&(benchApproach||turnSlide||leavingLab||(glide&&!glide.waiting)||streetMap?.moving()||equipment.moving||visit.moving||keys.size||thumbs?.height||visualLift!==place.lift||metro.moving()||
         islandLine.moving()||shuttle.riding()||sportsFlight||shotStart!==null))frame=requestAnimationFrame(tick);
   }
   window.addEventListener('island-display',refresh);
@@ -2089,7 +2119,7 @@ export async function startWalk(canvas, onChange, onLost, {stage,cards=new Map()
     const from=travel&&!paused&&!disposed&&!fixedExperiment&&!streetMap&&!reducedTravel.matches?
       (glide?.center||approach()):null;
     setGlide(null);
-    choice=null;closeInspection();clearSports();stop();sale.leave();leaveRound();equipment.reset();visit.clearFeedback();visit.sync(false);labView=benchApproach=null;place.flying=false;place.lift=0;visualLift=0;place.elevation=0;
+    choice=null;closeInspection();clearSports();stop();sale.leave();leaveRound();equipment.reset();visit.clearFeedback();visit.sync(false);labView=benchApproach=turnSlide=null;turn=0;place.flying=false;place.lift=0;visualLift=0;place.elevation=0;
     landing=id;place.room='';
     if(id==='plaza'){place.mode='overview';}
     else if(id==='walk'){Object.assign(place,{mode:'walk',...plazaStart});}
@@ -2331,7 +2361,7 @@ export async function startWalk(canvas, onChange, onLost, {stage,cards=new Map()
     measure('experiment','physics');
   }
   function showExperiment(...settings){
-    if(settings[3]?.rows){
+    if(settings[3]?.rows||settings[3]?.waiting){
       const monitor=comparisonMonitor(place);
       if(monitor)settings[3]={...settings[3],monitor};
     }
@@ -2619,9 +2649,13 @@ export async function startWalk(canvas, onChange, onLost, {stage,cards=new Map()
     },
     benchStop,
     labCamera(value,approach=false){
-      benchApproach=approach&&!reducedTravel.matches?{
-        eye:camera.position.clone(),rotation:camera.quaternion.clone(),fov:camera.fov,start:performance.now()
-      }:null;
+      const atDesk=place.room==='physics'&&!place.elevation&&place.z>detector.z+1.1;
+      if(approach||atDesk&&!!labView!==!!value){
+        benchApproach=reducedTravel.matches?null:{
+          eye:camera.position.clone(),rotation:camera.quaternion.clone(),fov:camera.fov,start:performance.now()
+        };
+      }
+      if(!value){turn=0;turnSlide=null;}
       labView=value;stop();notify();refresh();
     },
     pause(value,repaint=false){

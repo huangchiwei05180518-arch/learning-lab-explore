@@ -58,6 +58,7 @@ const dialogTitle=$('exhibit-title'),dialogHall=$('exhibit-hall'),closeExhibit=$
 const labDock=$('city-lab'),labModes=[...labDock.querySelectorAll('[data-slit-mode]')];
 const labFire=$('lab-fire'),labCount=$('lab-count'),labLive=$('lab-live');
 const labCompare=$('lab-compare'),labFill=$('lab-fill'),labLegend=$('lab-comparison-legend');
+const labRecord=$('lab-record'),labPrior=$('lab-prior');
 const labFeedback=document.createElement('p');
 labFeedback.id='lab-feedback';labFeedback.hidden=true;labFeedback.style.cssText='margin:0;flex-basis:100%';
 labLegend.after(labFeedback);
@@ -144,7 +145,14 @@ setupFullscreen($('city-scene'),$('scene-fullscreen'),dialog,document,()=>{
 },fitWalk);
 function fitWalk(){
   const scene=viewer.parentElement;
-  if((cameraMode&&!recall)||dialog.open||document.fullscreenElement||scene.classList.contains('scene-expanded'))return;
+  if(dialog.open||document.fullscreenElement||scene.classList.contains('scene-expanded'))return;
+  if(cameraMode&&!recall){
+    // Native fullscreen can restore the top of the page on exit. Keep the
+    // tabletop AND the controls visible without changing the visitor pose.
+    if(!focused&&Math.abs(viewer.getBoundingClientRect().top)>1)
+      viewer.scrollIntoView({block:'start',behavior:'instant'});
+    return;
+  }
   if(expansion.active){
     if(scene.classList.contains('orrery-active'))scene.scrollIntoView({block:'start',behavior:'instant'});
     return;
@@ -507,7 +515,12 @@ async function showLabNote(trigger){
       if(!holder.isConnected||!dialog.open)return;
       if(!engine){holder.textContent='3D 畫面中斷。可關閉白板，改看平面備援。';return;}
       sheet.mount(holder,labSession,notebook,{
-        record:engine.recordSlits,wall:trigger===wallNote,detector:cameraMode==='detector',
+        record(copy){
+          const saved=engine.recordSlits(copy);
+          if(copy&&cameraMode)syncLedger();
+          return saved;
+        },
+        wall:trigger===wallNote,detector:!!state.elevation,
         apply:key=>{dialog.close();if(engine)selectMode(key);}
       });
       askExhibit('city-double-slit',plate=>{
@@ -764,7 +777,7 @@ function prepareSlits(){
   loadSlits().then(({mountSlits})=>{
     slitTools=mountSlits(campusWay,labLegend,operateLab);
     syncPlates();
-    if(labSession&&!paired)slitTools.compare(labSession,cameraMode==='detector');
+    if(labSession&&!paired)syncLedger();
   }).catch(()=>{
     // The original controls and detector still work. Retry on the next
     // equipment action, never on every walking frame.
@@ -1110,10 +1123,33 @@ document.querySelectorAll('[data-go]').forEach(control=>control.addEventListener
 // at pointerup for the west entrance, solar desk and slit rack. Never advance
 // again on the compatibility click from this tap.
 let touchPicked=false;
-canvas.addEventListener('pointerdown',()=>{touchPicked=false;});
+let benchTap;
+canvas.addEventListener('pointerdown',e=>{
+  touchPicked=false;
+  benchTap=cameraMode&&e.isPrimary&&e.button===0?[e.clientX,e.clientY]:null;
+});
 const canTouchScene=()=>!cameraMode&&!expansion.active&&!state.inspection&&
   !recall&&$('city-map').hidden&&$('city-place-controls').hidden;
+// A tap on the real equipment takes exactly the same path as the visible
+// controls. A tap can never choose a prediction, fill missing data or issue a stamp.
+function touchInstrument(event){
+  if(!engine||!cameraMode||paired||dialog.open||!readDock.hidden||!forecast.hidden)return false;
+  if(!benchTap||Math.hypot(event.clientX-benchTap[0],event.clientY-benchTap[1])>12)return false;
+  const hit=engine.pickLab(event.clientX,event.clientY);
+  if(!hit)return false;
+  if(hit==='detector')labCompare.click();
+  if(hit==='fire'){
+    if(cameraMode==='detector')labCompare.click();
+    labFire.click();
+  }
+  if(hit==='mode'){
+    const i=labModes.findIndex(b=>b.dataset.slitMode===labSession.mode);
+    labModes[(i+1)%labModes.length].click();
+  }
+  return true;
+}
 canvas.addEventListener('pointerup',event=>{
+  if(event.pointerType==='touch'&&event.isPrimary&&cameraMode)touchPicked=touchInstrument(event);
   if(event.pointerType==='touch'&&event.isPrimary&&canTouchScene())
     touchPicked=engine?.pickEquipment?.(event.clientX,event.clientY,$('building-use').dataset.equipment!=='studySolar');
 });
@@ -1128,6 +1164,7 @@ canvas.addEventListener('touchend',event=>{
 },{passive:false});
 viewer.addEventListener('click',event=>{
   if(touchPicked&&event.target===canvas){touchPicked=false;return;}
+  if(event.target===canvas&&cameraMode){touchInstrument(event);return;}
   if(state.inspection||event.target===canvas&&expansion.closeMenu?.())return;
   if(recall&&event.target===canvas)return;
   if(engine && state.mode==='overview' && (event.target===canvas||event.target===poster)){
@@ -1474,6 +1511,26 @@ function readPrediction(){
   if(recall?.guess)return '你猜雙縫'+recall.guess+'有條紋';
   return prediction?'你猜'+modeNames.get(prediction):'';
 }
+// The table, whiteboard and physical log wall use the same three tallies.
+function syncLedger(){
+  const saved=engine?.recordSlits(false);
+  const current=labModes.map(b=>labSession.experiments[b.dataset.slitMode].hits.length);
+  const same=saved?.every((n,i)=>n===current[i]);
+  labRecord.hidden=!forecast.hidden||!cameraMode;
+  labRecord.disabled=!current.some(Boolean);
+  setText(labRecord,same?'已記錄':saved?'重記':'記點數');
+  const chart=!labLegend.hidden;
+  labPrior.hidden=chart||!saved;
+  if(saved&&!chart)setText(labPrior,'上次 '+saved[labModes.findIndex(b=>b.dataset.slitMode===labSession.mode)]+' 點');
+  slitTools?.compare(labSession,chart,saved);
+}
+labRecord.onclick=()=>{
+  if(!cameraMode||paired||!forecast.hidden||!engine||labRecord.disabled)return;
+  if(firing)stopShots();
+  const saved=engine.recordSlits();
+  syncLedger();
+  setText(labLive,'已抄到紀錄牆。'+labModes.map((b,i)=>b.textContent+' '+saved[i]+' 點').join('、')+'。');
+};
 function updateLab() {
   if(paired){
     if(paired.view)engine?.showExperiment('double',[],null,paired.view,null);
@@ -1501,7 +1558,7 @@ function updateLab() {
   labCompare.disabled=asking||!!recall&&!comparison&&(firing||!hits.length);
   labLegend.hidden=!comparison;
   if(comparison&&!slitTools)prepareSlits();
-  slitTools?.compare(labSession,!!comparison);
+  syncLedger();
   // Keep the physical controls available. Only one step gets emphasis.
   const simple=display.simple;
   const ready=Object.values(experiments).every(e=>e.hits.length>=400);
@@ -1520,11 +1577,11 @@ function updateLab() {
     delete caption.dataset.beat;
     setText(caption,'先猜哪一組會出現明暗細條紋？');
   }else if(fresh&&!firing){
-    setText(caption,answer+'。已裝'+modeNames.get(mode)+'。');
+    setText(caption,answer+'。已裝'+modeNames.get(mode)+'。點電子源發射，點板換組。');
   }else if(simple){
     const cue=firing?'看亮點累積，先停下來。':
       ready?'自由操作，換狹縫板或試觀測效應。':
-      hits.length?'用同樣點數，比較三組落點。':
+      hits.length?'點偵測屏，用相同點數比較三組。':
       '已裝'+modeNames.get(mode)+'，發射後看這一組的落點。';
     setText(caption,cue);
   }else{
@@ -1534,7 +1591,7 @@ function updateLab() {
   const primary=asking?null:recall&&ready?$('lab-exit'):comparison?(labFill.hidden?$('lab-exit'):labFill):!firing&&hits.length?labCompare:labFire;
   for(const b of [labFire,labCompare,labFill,$('lab-exit')])b.toggleAttribute('data-primary',(simple||!!recall)&&b===primary);
   labCompare.setAttribute('aria-pressed',String(Boolean(comparison)));
-  setText(labCompare,comparison?(ready&&simple?'自由操作':'回器材桌'):'同量比較');
+  setText(labCompare,comparison?'回到選板':'同量比較');
   labFire.disabled=asking||hits.length>=limit&&!firing;
   setText(labFire,firing?'停止發射':hits.length>=limit?'已達上限':'開始發射');
   setText(labCount,comparison?'每組 '+fmt(comparison.count)+' 個落點':fmt(hits.length)+' 個落點');
@@ -1543,7 +1600,10 @@ function updateLab() {
     (answer?answer+'。':'')+'補到每組 400 點，用相同點數比較。':
     comparison.count<400?'先讓三組各有 400 點，再找出明暗交錯的那一排。':
     (answer?answer+'。':'')+'雙縫有干涉條紋。單縫亮點集中在中央，加上路徑標記後雙縫的條紋消失。');
-  engine?.showExperiment(mode,comparison?[]:hits,null,comparison??false,null);
+  // A first visit directly to the upstairs console stays on its own empty
+  // monitor until the visitor chooses. The sample buffers remain untouched.
+  const waiting=asking&&cameraMode==='detector'&&state.elevation;
+  engine?.showExperiment(mode,comparison?[]:hits,null,comparison??(waiting?{waiting:true}:false),null);
 }
 function countMessage(){
   if(paired)return paired.trial.current?paired.reading(paired.trial.current):'上排不標記，先預測下排。';
@@ -1578,8 +1638,7 @@ function enterLab(view='apparatus',approach=false) {
   cameraMode=view;engine.labCamera(cameraMode,approach);
   setText($('lab-exit'),recall?'回路線':'離開實驗');
   labDock.hidden=false;showState(state);updateLab();
-  if(!focused&&!document.fullscreenElement&&viewer.getBoundingClientRect().top<0)
-    viewer.scrollIntoView({block:'start',behavior:'instant'});
+  fitWalk();
   setText(labLive,'');
   if(!forecast.hidden){focusQuestion();return;}
   (display.simple?labDock.querySelector('[data-primary]'):labModes.find(b=>b.dataset.slitMode===labSession.mode))?.focus({preventScroll:true});
@@ -1669,7 +1728,7 @@ $('lab-screenshot').onclick=()=>{
     const img=append('img',null,figure);
     img.alt=paired?'偵測屏上下兩排與兩個計數框':'電子源、狹縫與偵測屏的 3D 模擬畫面';
     img.src=src;
-    append('figcaption',captured+(paired?'兩排都是模擬落點。':'橙點是模擬落點。'),figure);
+    append('figcaption',captured+(paired?'兩排都是模擬落點。':cameraMode==='detector'?'三排都是模擬落點。':'橙點是模擬落點。'),figure);
   }else append('p','沒有擷取到 3D 畫面。關閉後可再試一次。');
 };
 function openBodyComposition(trigger){

@@ -155,13 +155,20 @@ export function apparatus(s){
       -.859,.047,i%2?.055:.1,.053,0,0,a-q);
   }
   for(const x of [-1.565,-1.055])s.ring(brass,x,1.15,0,.306,.032,0,q);
-  s.soft(ink,1.307,1.52,0,1.712,1.395,.137,.067,0,-q);
-  b(0x0d2330,1.232,1.52,0,.019,1.237,1.547);
-  for(const d of sides){
-    b(chrome,1.415,1.331,d*.628,.062,.928,.064);
-    b(steel,1.318,.914,d*.667,.312,.107,.195);
-    b(teal,1.303,1.52,d*.865,.108,1.021,.025);
-  }
+  // One face on a swivel. Its base and the names stay on the bench.
+  // The same transform is applied to the registered hits, including in software.
+  s.part({slitPanel:true,localGeometry:true},()=>{
+    s.soft(ink,1.307,1.52,0,1.712,1.395,.137,.067,0,-q);
+    b(0x0d2330,1.232,1.52,0,.019,1.237,1.547);
+    for(const d of sides){
+      b(teal,1.303,1.52,d*.865,.108,1.021,.025);
+      b(ice,1.238,1.52,d*.807,.008,.233,.018);
+    }
+  });
+  b(dark,1.515,.97,.389,.59,.112,.416);
+  b(chrome,1.564,1.136,.386,.114,.31,.114);
+  b(teal,1.564,1.241,.386,.14,.071,.14);
+  for(const d of sides)b(steel,1.318,.92,d*.651,.312,.107,.195);
   for(const [x,tag] of [[-1.25,'電子源'],[0,'狹縫'],[1.3,'偵測屏']]){
     b(dark,x,.701,.921,.926,.231,.066);
     s.sign(tag,x,.704,.965,.892,.217,0,'#143648');

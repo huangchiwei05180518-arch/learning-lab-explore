@@ -2,7 +2,31 @@ import * as T from '../vendor/three.module.js';
 import {halls} from './places.js';
 
 export const detector={x:halls.physics.x+1.219,y:1.52,z:-5.2,width:1.48,height:1.16};
-export function slitView(kind,aspect,monitor,height=Infinity) {
+// The receiving surface stays fixed during a run. Only after emission
+// stops can it turn on its stand to show three rows to the observer.
+export function panelMatrix(turn){
+  const {x,y,z}=detector;
+  return new T.Matrix4().makeTranslation(x+.245*turn,y+.228*turn,z+.411*turn)
+    .multiply(new T.Matrix4().makeRotationY(.86*turn))
+    .multiply(new T.Matrix4().makeRotationZ(-.175*turn))
+    .multiply(new T.Matrix4().makeTranslation(-x,-y,-z));
+}
+
+export function turnPanel(room,parts,turn){
+  let matrix;
+  for(const group of [room,parts]){
+    if(!group||turn===(group.userData.slitTurn??0))continue;
+    group.userData.slitTurn=turn;
+    matrix??=panelMatrix(turn);
+    for(const mesh of group.children)if(mesh.userData.slitPanel){
+      mesh.matrixAutoUpdate=false;
+      mesh.matrix.copy(matrix);
+      mesh.matrixWorldNeedsUpdate=true;
+    }
+  }
+}
+
+export function slitView(kind,aspect,monitor,height=Infinity,turn=0) {
   if(kind==='waves'){
     const fov=2*Math.atan(Math.max(1.00,1.91/aspect)/2.7)*180/Math.PI;
     return {eye:[-8.14,3.72,-3.94],at:[-8.14,1.42,-5.2],fov};
@@ -22,10 +46,10 @@ export function slitView(kind,aspect,monitor,height=Infinity) {
   // Include the three labels on the front rail as well as the far
   // top corner of the detector. Portrait screens fit the width first.
   const short=T.MathUtils.clamp((392-height)/120,0,1);
-  const extent=Math.max(.339+.034*short,.536/aspect);
+  const extent=T.MathUtils.lerp(Math.max(.339+.034*short,.536/aspect),Math.max(.397,.565/aspect),turn);
   const fov=2*Math.atan(extent)*180/Math.PI;
-  const aim=1.107+.212*short;
-  return {eye:[-9.94,2.69,-1.05],at:[-8.22,aim,-4.98],fov};
+  const aim=T.MathUtils.lerp(1.107+.212*short,1.49,turn);
+  return {eye:[-9.94,2.69,-1.05],at:[-8.22+.286*turn,aim,-4.98],fov};
 }
 
 // One set of screen colours serves both the real-time dots and their bars.
@@ -115,7 +139,8 @@ export function buildSlitParts(mode,hits,weight=null,comparison=false,histogram=
     }
   }
   if(hits.length||comparison?.rows?.some(row=>row.length)){
-    const radius=comparison?.rows?.length?.008:hits.length===1?.033:hits.length<10?.022:hits.length<100?.013:.009;
+    const dot=three&&!monitor&&comparison.count<=400?.012:.008;
+    const radius=comparison?.rows?.length?dot:hits.length===1?.033:hits.length<10?.022:hits.length<100?.013:.009;
     const groups=comparison?.rows??[hits];
     const clouds=groups.map(()=>[]);
     for(const [row,samples] of groups.entries()){
@@ -146,6 +171,11 @@ export function buildSlitParts(mode,hits,weight=null,comparison=false,histogram=
       .multiply(new T.Matrix4().makeScale(scale,scale,scale))
       .multiply(new T.Matrix4().makeTranslation(-detector.x,-detector.y,-detector.z));
     for(const m of group.children.slice(projection))m.geometry.applyMatrix4(matrix);
+  }else{
+    for(const m of group.children.slice(projection)){
+      m.userData.slitPanel=true;
+      m.userData.localGeometry=true;
+    }
   }
   return group;
 }
