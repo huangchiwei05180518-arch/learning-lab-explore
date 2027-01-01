@@ -10,7 +10,8 @@ import {room} from '../../city/architecture/campus-room.js';
 import {batchMeshes} from '../../city/world.js';
 import {createEquipment} from '../../city/architecture/equipment.js';
 import {disposeBlock,sceneBytes,limits} from '../../city/architecture/resources.js';
-import {buildSlitParts} from '../../city/slit-apparatus.js';
+import {PerspectiveCamera,Vector3} from '../../vendor/three.module.js';
+import {buildSlitParts,slitView} from '../../city/slit-apparatus.js';
 
 const id='physics',walk=labWalk(),p={...enterRoom(id),elevation:0};
 const free=(x,z,y=0)=>roomWalkable(id,x,z,y);
@@ -21,6 +22,21 @@ const wings=['prepare','bench','detector','detector','log','electric','bench'];
 assert.equal(labDevice(p)[0],'labBench');
 assert.equal(walk.stops.length,7);
 assert.equal(controlsAt[benchStop],'labBench');
+// Fit the complete front labels, including the lower left corner nearest
+// the observer. Also check the opposite upper corner of the screen.
+for(const aspect of [1.12,1.38,2.165,2.6]){
+  const {eye,at,fov}=slitView('apparatus',aspect);
+  const lens=new PerspectiveCamera(fov,aspect,.01,100);
+  lens.position.set(...eye);lens.lookAt(...at);lens.updateMatrixWorld();
+  function framed(x,y,z){
+    const q=new Vector3(x,y,z).project(lens);
+    assert.ok(Math.abs(q.x)<.95&&Math.abs(q.y)<.94&&Math.abs(q.z)<1,
+      JSON.stringify({x,y,z,aspect,q}));
+  }
+  for(const center of [-1.25,0,1.3])for(const dx of [-.446,.446])for(const dy of [-.109,.109])
+    framed(-8+center+dx,.704+dy,-5.2+.965);
+  framed(-6.8,2.23,-6.08);
+}
 // The 3D fixture turns sideways in this room. Test the bearing from both
 // sides of the visitor stop, in world coordinates, not DOM rectangles.
 const rack=labPlan.mounted.find(b=>b.frame.id==='labPlate');

@@ -16,9 +16,12 @@ export function slitView(kind,aspect,monitor) {
     const distance=.92, fov=2*Math.atan(Math.max(.96,.95/aspect)/distance)*180/Math.PI;
     return {eye:[detector.x-distance,detector.y,detector.z],at:[detector.x,detector.y,detector.z],fov};
   }
-  // Start close enough to read the detector while keeping the source and slit in frame.
-  const fov=2*Math.atan(Math.max(.282,.504/aspect))*180/Math.PI;
-  return {eye:[-10.1,2.82,-2.1],at:[-8.15,1.47,-5.2],fov};
+  // Include the three labels on the front rail as well as the far
+  // top corner of the detector. Portrait screens fit the width first.
+  const extent=Math.max(.339,.51/aspect);
+  const fov=2*Math.atan(extent)*180/Math.PI;
+  const aim=1.107-Math.min(.19,(extent-.339)*2);
+  return {eye:[-9.94,2.69,-1.05],at:[-8.22,aim,-4.98],fov};
 }
 
 // One set of screen colours serves both the real-time dots and their bars.

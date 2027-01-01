@@ -57,7 +57,7 @@ const labDock=$('city-lab'),labModes=[...labDock.querySelectorAll('[data-slit-mo
 const labFire=$('lab-fire'),labCount=$('lab-count'),labLive=$('lab-live');
 const labCompare=$('lab-compare'),labFill=$('lab-fill'),labLegend=$('lab-comparison-legend');
 const labFeedback=document.createElement('p');
-labFeedback.id='lab-feedback';labFeedback.hidden=true;labFeedback.style.cssText='margin:0;line-height:1.45;flex-basis:100%';
+labFeedback.id='lab-feedback';labFeedback.hidden=true;labFeedback.style.cssText='margin:0;flex-basis:100%';
 labLegend.after(labFeedback);
 let labSession=null, cameraMode=null, booting=true, queuedPhysics=false;
 const photonKey='city-single-photon-v1';
@@ -1447,9 +1447,9 @@ function updateLab() {
     const cue=firing?'看亮點累積，先停下來。':
       ready?'自由操作，換狹縫板或試觀測效應。':
       hits.length?'用同樣點數，比較三組落點。':
-      mode==='single'?'先用一道縫當基準，亮點集中在哪裡？':
-      mode==='marked'?'兩道縫都開，記下經過哪道，還有條紋嗎？':
-      recall?'雙縫已裝上，開始發射。':'多開一道縫，亮點會排成明暗條紋嗎？';
+      mode==='single'?'一道縫當基準，亮點集中在哪？':
+      mode==='marked'?'雙縫加上路徑標記，還有條紋嗎？':
+      recall?'雙縫已裝上，開始發射。':'多開一道縫，會有明暗條紋嗎？';
     setText(caption,cue);
   }else if(caption.firstChild!==fullCaption[0])caption.replaceChildren(...fullCaption);
   const primary=recall&&ready?$('lab-exit'):comparison?(labFill.hidden?$('lab-exit'):labFill):!firing&&hits.length?labCompare:labFire;
@@ -1463,7 +1463,7 @@ function updateLab() {
   setText(labFeedback,!comparison?'':!comparison.count?
     '還有組別沒有落點。補到每組 400 點，就能用相同點數比較。':
     comparison.count<400?'先讓三組各有 400 點，再找出明暗交錯的那一排。':
-    '單縫的亮點集中在中央，雙縫出現干涉條紋，記下經過哪道縫後，條紋就消失了。');
+    '單縫亮點集中在中央，雙縫出現干涉條紋，標記路徑後條紋消失。');
   engine?.showExperiment(mode,comparison?[]:hits,null,comparison??false,null);
 }
 function countMessage(){

@@ -31,7 +31,7 @@ export function mountSlits(way,legend,choose){
   const panel=legend.closest('#city-lab');
   const note=document.createElement('span');
   note.id='distribution-title';
-  note.textContent='直方圖 · 柱越高，落點越多';
+  note.textContent='直方圖 · 柱高代表點數';
   note.hidden=true;
   legend.before(note);
   legend.setAttribute('aria-label','落點直方圖，三組使用同一高度刻度');
@@ -95,7 +95,7 @@ const css=`
 #lab-comparison-legend li span{font-weight:670;text-align:center}
 #lab-comparison-legend b{font-size:.9em;font-weight:450;color:#e7f3ee;margin-right:.52em}
 #lab-comparison-legend svg{display:block;width:100%;height:clamp(36px,6.1vh,64px);border-bottom:1px solid #789599}
-#city-lab[data-histogram] #lab-feedback{order:-1;font-weight:590;max-width:none;text-align:left}
+#city-lab[data-histogram] #lab-feedback{order:-1;font-weight:590;line-height:1.45;max-width:none;text-align:left}
 @media(max-width:760px),(max-height:515px){
   #campus-wayfinding:has(#plate-choices:not([hidden])){gap:5px;padding:6px 8px}
   #plate-choices{gap:4px}
@@ -130,5 +130,12 @@ const css=`
   #city-lab[data-histogram] #lab-feedback{font-size:13px}
   #city-lab[data-histogram] #lab-count{font-size:12px}
   #lab-comparison-legend svg{height:30px}
+}
+@media(orientation:landscape) and (max-height:505px) and (max-width:640px){
+  #city-lab[data-histogram] #distribution-title{font-size:12px;letter-spacing:0}
+  #city-lab[data-histogram] #lab-comparison-legend:not([hidden]){font-size:12px}
+  #lab-comparison-legend li{padding:4px 1px}
+  #lab-comparison-legend b{margin-right:1px}
+  #city-lab[data-histogram] #lab-feedback{line-height:1.36}
 }
 `;
