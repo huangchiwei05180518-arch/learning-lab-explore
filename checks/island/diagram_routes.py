@@ -6,12 +6,12 @@ from contextlib import nullcontext
 import json
 from pathlib import Path
 import shutil
-from urllib.parse import urlsplit, urljoin
+from urllib.parse import urlsplit, urljoin, parse_qs
 from browser import server, settle, sync_playwright
 
 
 ACTIONS={
-    'ecosystem-alpine-story':'button[data-alpine-choice=context]',
+    'ecosystem-alpine-story':'#alpine-inline-bird > summary',
     'ecosystem-forest-story':'button[data-fm-mode=conifer]',
     'ecosystem-freshwater-story':'button[data-fresh-choice=deep]',
     'ecosystem-estuary-story':'button[data-ed-mode=roots]',
@@ -109,7 +109,26 @@ def run(b, site, args):
                     frame.locator('input#tide-high').press('Space')
                 else:act(action)
                 settle(p)
-                if key=='ecosystem-estuary-shorebirds.html':
+                if key=='ecosystem-alpine-story.html':
+                    # JS-on: the native details stays closed; its card is moved into the popover portal.
+                    assert action.get_attribute('aria-expanded')=='true'
+                    assert action.get_attribute('aria-controls')=='alpine-r76-card-bird'
+                    portal=frame.locator('#alpine-r76-card-bird')
+                    assert portal.is_visible()
+                    card_link=portal.get_by_role('link',name='閱讀金翼白眉知識卡',exact=True)
+                    assert card_link.is_visible()
+                    page_url=frame.locator('main#diagram').evaluate('e=>e.ownerDocument.location.href')
+                    destination=urlsplit(urljoin(page_url,card_link.get_attribute('href')))
+                    current=urlsplit(page_url)
+                    assert (destination.scheme,destination.netloc)==(current.scheme,current.netloc)
+                    assert destination.path.rsplit('/',1)[-1]=='eco-cards.html' and destination.fragment=='bird'
+                    return_values=parse_qs(destination.query).get('return',[])
+                    assert len(return_values)==1 and return_values[0]
+                    return_page=urlsplit(urljoin(page_url,return_values[0]))
+                    assert (return_page.scheme,return_page.netloc,return_page.path)==(current.scheme,current.netloc,current.path)
+                    assert frame.locator('[data-alpine-choice]').count()==0
+                    assert frame.locator('#alpine-observation').count()==1
+                elif key=='ecosystem-estuary-shorebirds.html':
                     assert frame.locator('input#tide-high').is_checked()
                 elif key in ('contact-area-pressure.html','helicopter-hover.html','medical-triage.html'):
                     assert frame.locator('#observe details[open] p').first.is_visible()
