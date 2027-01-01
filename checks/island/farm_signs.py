@@ -78,7 +78,7 @@ def visit(v):
         look(p,normal['yaw'],normal['pitch'])
     press(p,'#scene-fullscreen')
     p.locator('#scene-fullscreen[aria-pressed=true]').wait_for()
-    full=shot('full',*centre)
+    full=shot('full',*front)
     assert all(abs(outside['pose'][q]-full['pose'][q])<.03 for q in ('x','z','yaw','pitch'))
     next_stop(p,'garden',1)
     shot('rows',*front)
@@ -87,14 +87,15 @@ def visit(v):
     next_stop(p,'garden',3)
     first=shot('nursery')
     assert p.locator(USE).get_attribute('data-equipment')=='seedling'
+    assert not first['labels'] and p.locator('#nearby-map').is_visible()
     act(p,'e')
     flipped=shot('turned')
     assert flipped['action']!=first['action'] and flipped['pose']==first['pose']
     act(p,'e')
     assert shot('return-action')['action']==first['action']
     press(p,'#return-to-entry');at(p)
-    street=shot('exit',*centre)
-    assert street['pose']==outside['pose']
+    street=shot('exit',*front)
+    assert street['pose']==outside['pose'] and street['labels']
     v.weight('back')
     press(p,'#plaza');at(p)
     assert shot('plaza')['where']=='中央廣場'

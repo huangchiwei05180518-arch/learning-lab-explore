@@ -1,4 +1,5 @@
 import {telescope as skyScope,log as skyLog,orrery,ends as meridianEnds,pier,meter} from './architecture/sky-plan.js';
+import {tables as farmTables,rowSigns} from './architecture/farm-plan.js';
 import {school,library,gym,clinic,skyDeck,spaceCentre,fire,mall,civic,marketSite,sites,waferLab,gridHall,metroLine,busLine,stationSite,farm,airfield,harbour} from './architecture/sites.js';
 import {vergeBlocked} from './architecture/port-verge.js';
 import {cycleAccess,rackWalk,rackBlocked} from './architecture/cycle-plan.js';
@@ -80,13 +81,18 @@ import {softwareRenderer} from './software.js?v=island-streets-1';
 
 // Derive the wide-angle stops from each site's pose, including rotation.
 const dockZ=harbour.entrances['passenger-pier'][1];
+// Size the entrance shot from the angled row plaques. Only widen a
+// landscape view that would crop the outer letters in fullscreen.
+const [gateX,gateZ]=farm.entrances.garden;
+const farmSpan=Math.max(...rowSigns.map(([,x,,z,w,,a])=>
+  (Math.abs(x-gateX)+w/2+.12)/(gateZ-z-w/2*Math.abs(Math.sin(a)))));
 const wideViews=[
   [spaceCentre,spaceCentre.entrances.spaceport,.98,2.292],
   [spaceCentre,[-5.97,-.81],.45,1.35],[spaceCentre,[.012,-.31],.611,1.9],
   [school,school.entrances.school,.7,4.3],[library,library.entrances.library,.7,3.24],
   [gym,gym.entrances.sports,1.84,6.3],
   [metroLine,metroLine.entrances['metro-campus'],.42,2.4],
-  [farm,farm.entrances.garden,1.12,2.09],[farm,farm.views.rows,.659,1.47],
+  [farm,farm.entrances.garden,1.12,2.09,farmSpan],[farm,farm.views.rows,.659,1.47],
   [civic,civic.entrances['police-station'],.64,2.55],
   [mall,mall.entrances['shopping-centre'],1,3.15],[mall,mall.views.atrium,.591,2.416],
   [mall,mall.views.atriumReturn,.48,1.575],[mall,[-4.104,31.35],.685,1.997],
@@ -95,7 +101,7 @@ const wideViews=[
   [harbour,harbour.entrances['passenger-pier'],2.684,4.46],
   [harbour,[harbour.views.shelter,dockZ],.693,2.595],
   [harbour,[harbour.views.ship,dockZ],1.73,4.1]
-].map(([site,[x,z],reach,fade])=>[...site.world(x,z),reach*site.scale,fade*site.scale]);
+].map(([site,[x,z],reach,fade,span=0])=>[...site.world(x,z),reach*site.scale,fade*site.scale,span]);
 
 // Roof projections can overlap at a street edge. The rail shelter, for
 // example, continues under the gym eaves. Clear the highest surface first.
@@ -406,6 +412,12 @@ const courtFrames=sportsPlan.mounted.filter(b=>b.spec.viewSize).map(({frame,spec
 const signViews=[
   [harbour,ferryCounter,.96,.72],[harbour,passageChart,.952,.746],
   [harbour,helm,1.067,.704],
+  // At the four workbenches keep distant badges off the readouts.
+  // Include the second washing-table view, beside the tap.
+  ...farmTables.flatMap(table=>table.views.map(([u,v],i)=>{
+    const [x,z]=table.local(u,v),[l,r]=table.footprint;
+    return [farm,table,Math.max(x-l,r-x)/z,.76,i];
+  })),
   [school,board,.84,.56],[clinic,clinicDesk,.697,.73],[clinic,bed,.657,.62,1],
   [airfield,airBelt,.687,.73],[airfield,airBoard,.957,.734],
   ...airPlan.mounted.filter(item=>item.id==='tray-belt'||item.id==='claim-1')
@@ -571,12 +583,15 @@ function streetLens(place,aspect,base){
   // Frame all three appliance doors from the opposite pavement in
   // portrait. Ease back into the normal lens before entering the garage.
   const apron=wide*T.MathUtils.smoothstep(Math.cos(f.yaw),.74,.98);
-  for(const [x,z,reach,fade] of wideViews){
+  let span=0;
+  for(const [x,z,reach,fade,width] of wideViews){
     const dx=place.x-x,dz=place.z-z;
     if(Math.abs(dx)>=fade||Math.abs(dz)>=fade)continue;
-    wide=Math.max(wide,1-T.MathUtils.smoothstep(Math.hypot(dx,dz),reach,fade));
+    const weight=1-smooth(Math.hypot(dx,dz),reach,fade);
+    wide=Math.max(wide,weight);
+    span=Math.max(span,width*weight);
   }
-  const vertical=2*Math.atan((.902+wide*.29)/aspect)*180/Math.PI;
+  const vertical=2*Math.atan(Math.max(.902+wide*.29,span)/aspect)*180/Math.PI;
   const standard=Math.min(98+wide*10,Math.max(base+wide*16,vertical));
   const turnout=Math.min(137,Math.max(84,2*Math.atan(1.195/aspect)*180/Math.PI));
   const entrance=T.MathUtils.lerp(standard,Math.max(standard,turnout),apron);
