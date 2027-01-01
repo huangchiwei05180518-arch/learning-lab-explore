@@ -33,9 +33,11 @@ export const pictureWalls=[
 ];
 // x of first seat, row depth, pitches, columns and rows, aisle x, screen centre.
 // Row letters run from the screen back. The two dots are the ticketed aisle stops.
+// A programme may run in either room. Geometry and ticket row limits belong to the room.
+export const films=['燈塔來信','雨後的列車'];
 export const screens=[
- {title:'燈塔來信',seat:[-1.042,34.338,.747,.788,3,2],aisle:[-2.218,35.949],screen:[-.571,4.135,32.872,3.609,2.021]},
- {title:'雨後的列車',seat:[6.866,34.502,.907,1.036,4,3],aisle:[eastDoor,37.215],screen:[7.992,5.188,32.88,4.786,2.692]}
+ {seat:[-1.042,34.338,.747,.788,3,2],aisle:[-2.218,35.949],screen:[-.571,4.135,32.872,3.609,2.021]},
+ {seat:[6.866,34.502,.907,1.036,4,3],aisle:[eastDoor,37.215],screen:[7.992,5.188,32.88,4.786,2.692]}
 ];
 export const promenade=(southDeck[2]+southDeck[3])*.5;
 export const eastCap=[west-.145,east+.247,north-.039,south+.189,9.916];

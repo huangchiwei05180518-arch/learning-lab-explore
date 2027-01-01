@@ -28,11 +28,11 @@ export function chairView(house,row,column,aspect,scale=1){
 // Reuse the one street camera and renderer while the normal walk is paused.
 // Distance along the aisle, crossing a row, and sitting down are reversible.
 export function takeSeat(desk,finish){
-  const {job:{row,seat,index},screens}=desk,house=screens[index];
+  const {job:{row,seat,index,film},screens}=desk,house=screens[index];
   let raf=0,at=0,start,previous=0,otherEnd=0,exitTime=0,back=false,closed=false,buffer;
   const seconds=8,walk=1.66;
   const shot={
-    index,phase:0,
+    index,film,phase:0,
     // One reusable canvas plus a transient getImageData read, with gutter.
     bytes:2*326*186*4,
     get ctx(){

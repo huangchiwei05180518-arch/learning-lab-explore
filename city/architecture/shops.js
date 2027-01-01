@@ -1,6 +1,7 @@
 import {bookFloors} from './bookshop.js';
-import {bookcase,bookDesk,cafe,sewingBench} from './fixtures.js';
+import {bookcase,bookDesk,cafe,sewingBench,garmentRails,priceTag} from './fixtures.js';
 import {studio} from './studio.js';
+import {terminalSheet} from './terminal-batches.js';
 import {attendant} from './people.js';
 import {mallFloor} from '../mall-world.js';
 import {planter,hangingLight,rampSign} from './finishes.js';
@@ -28,7 +29,7 @@ function bookshop(s){
     tube(ink,[.041,1.032,-.153],[.042,1.257,.047],.038,.063);
     soft(steel,.048,1.241,.066,.16,.093,.12,.032,.28);
     part({channel:'book',active:true},()=>{
-      sign('已掃描  1 本',-.333,1.432,-.049,.46,.186,0,'#124638');
+      sign('掃描完成',-.333,1.432,-.049,.46,.186,0,'#124638');
       box(0xe34927,-.119,1.077,.124,.267,.012,.012);
       box(cream,-.49,1.102,.067,.183,.176,.025,.253);
     });
@@ -51,7 +52,7 @@ function compass(s){
   }
 }
 export function atrium(list){
-  const s=studio(list,0,0,0,48),{box,soft,ring,tube,sign,oval}=s;
+  const s=studio(list,0,0,0,44),{box,soft,ring,tube,sign,oval}=s;
   box(0xb0a78d,-12,.04,35.173,8.694,.104,5.439);
   mallFloor(list,'atrium',[-16.179,-7.797,32.431,37.907],.106,'#e3d8c0','#cdc0ac',[
     [-14.51,33.98,1.33,.915],[-9.608,35.221,1.249,.835],[-14.59,36.928,1.336,.764],[-16.02,36.047,.626,1.926]
@@ -92,7 +93,7 @@ export function atrium(list){
     rampSign(s,'島嶼書店',-13.911,2.201,35.077,1.634,half,'#654433');
     rampSign(s,'電梯  →',-8.966,2.127,34.594,1.302);
   });
-  s.finish();
+  s.finish(terminalSheet);
 }
 
 function blouse(s,x,y,z,color,angle=0,scale=1){
@@ -143,16 +144,15 @@ function sewing(s){
   });
 }
 export function clothing(list){
-  const s=studio(list,0,0,0,48),{box,soft,tube,group,ring}=s;
+  const s=studio(list,0,0,0,44),{box,soft,tube,group,ring}=s;
   box(0xc4976e,8,.051,34.788,6.535,.087,4.701);
   mallFloor(list,'cloth',[4.812,11.181,32.432,37.033],.102,'#d3ab83','#bf9771',[[5.88,34.665,1.18,1.89],[10.039,34.648,1.24,1.74]],.717);
   // The soffit and track lamps now meet the 2.55 m film deck. Never
   // leave the former single-storey ceiling inside the blue seating bank.
   box(0xffedcf,8,2.428,34.774,6.72,.129,4.733);
-  for(const a of [-1,1]){
-    const x=8+a*2.077;
-    box(0x946b4d,x,.158,34.696,1.245,.126,2.427);
-    box(0xe2b78a,x,.239,34.696,1.226,.076,2.413);
+  for(const [i,{x,z,side:a}] of garmentRails.entries()){
+    box(0x946b4d,x,.158,z,1.245,.126,2.427);
+    box(0xe2b78a,x,.239,z,1.226,.076,2.413);
     for(const z of [33.619,35.779])tube(ink,[x,.231,z],[x,1.929,z],.037);
     tube(brass,[x,1.901,33.603],[x,1.901,35.802],.04);
     for(let i=0;i<5;i++){
@@ -161,15 +161,17 @@ export function clothing(list){
       for(const d of [-1,1])tube(oak,[x,1.799,z],[x+d*.214,1.65,z],.021);
       blouse(s,x,1.362,z,[0xb05337,0x266466,0xe5ae54,0x5d6880,0xdbc8aa][a===1?i:4-i],-a*.498,1.169);
     }
+    box(ink,x-a*.122,1.927,z,.064,.254,1.511);
+    s.sign(priceTag(i+2),x-a*.16,1.927,z,1.456,.235,-a*half,'#ffda90','#223936');
     box(ink,8+a*3.034,1.471,34.664,.082,2.211,2.819);
     s.sign(a===1?'上 衣':'襯 衫',8+a*2.984,2.174,34.663,1.592,.378,-a*half,'#9f462d');
-    hangingLight(s,x,2.356,34.807,.095);
+    hangingLight(s,x,2.383,z+.92,.071);
     box(0xe8d2b5,8+a*3.162,2.249,34.809,.129,.43,4.713);
     box(0xe6cbad,8+a*2.312,2.324,32.507,2.337,.227,.127);
   }
   rampSign(s,'往中庭   ←',8,2.13,32.684,1.848,0,'#9a422e');
   sewing(s);
-  s.finish();
+  s.finish(terminalSheet);
 }
 
 export function coffeeStand(list){
@@ -213,5 +215,5 @@ export function coffeeStand(list){
     attendant(s,.742,0,-.644,-.129,{coat:0x495e58});
     for(const x of [-.989,1.196])hangingLight(s,x,2.482,0,.202);
   });
-  s.finish();
+  s.finish(terminalSheet);
 }

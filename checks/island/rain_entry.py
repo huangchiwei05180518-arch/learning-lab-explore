@@ -21,11 +21,11 @@ def sign(v, tag):
     return pose(p)
 
 
-def inspect(v):
+def inspect(v, shortcut='#green-roof-shortcut'):
     p = v.page
     v.weight('plaza')
     signed = stamps(p)
-    press(p,'#green-roof-shortcut')
+    press(p,shortcut)
     assert 'place=green-roof' in p.url,p.url
     outside = sign(v,'west')
     v.weight('gallery')

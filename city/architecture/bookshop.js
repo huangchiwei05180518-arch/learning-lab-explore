@@ -1,4 +1,5 @@
 import {natureShelf,natureTable,pictureHouses,armchairs,readingBar,seatTable,bookDeck} from './book-plan.js';
+import {priceTag} from './fixtures.js';
 import {hangingLight} from './finishes.js';
 const oak=0xbd7951,nut=0x663b2d,ink=0x213345,forest=0x186153,honey=0xe9aa54,
   coral=0xe66548,lagoon=0x2e8e9c,cream=0xffebc5,yellow=0xffc644,lilac=0x9268a5;
@@ -59,6 +60,10 @@ function subjects(s,bookcase){
       for(const a of ends)row(s,a*.659,h+.026,-.055,1.235,9,[0x934135,ink,honey,0x8d4434,0xcab5a8,0x594e60],i+3*a+6);
     }
     for(const x of [-1.302,0,1.302])b(oak,x,1.106,.034,.052,2.172,.388);
+    // Face the featured copy and its shelf ticket into the open aisle.
+    cover(s,.702,1.532,.231,.298,.345,1,lagoon);
+    b(forest,.698,1.254,.293,1.212,.233,.053);
+    sign(priceTag(0),.698,1.254,.323,1.175,.204,0,'#ffda90','#223936');
     b(nut,0,2.058,.158,2.642,.264,.117);
     sign('文 學  ・  藝 術',0,2.059,.224,1.802,.241,0,'#663a32');
   });
@@ -78,6 +83,8 @@ function subjects(s,bookcase){
   group(u,.107,v,0,()=>{
     b(forest,0,.342,0,1.452,.684,.57);
     b(oak,0,.707,0,1.668,.083,.743);
+    b(forest,0,.596,.355,1.482,.257,.044);
+    sign(priceTag(1),0,.596,.381,1.354,.221,0,'#ffda90','#223936');
     for(let i=0;i<3;i++){
       const x=(i-1)*.483;
       for(let j=0;j<=i+1;j++){

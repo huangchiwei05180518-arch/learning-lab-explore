@@ -216,7 +216,8 @@ def walk(browser, url, width, out, software):
         press(p,'#plaza')
         p.locator('#markers').wait_for()
         p.wait_for_function("()=>!performance.getEntriesByName('island:residency').at(-1).detail.some(r=>r.lod==='near')")
-        assert p.locator('#markers [data-go] svg').count()==5
+        assert p.locator('#markers [data-go] svg').count()==6
+        assert p.locator('#markers [data-go="green-roof"] svg').count()==1
         assert p.locator('#markers [data-go="library"] svg').count()==1
         overview=capture('overview')
         assert not overview['tags'] and not overview['visible'], overview

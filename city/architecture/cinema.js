@@ -5,7 +5,7 @@ import * as T from '../../vendor/three.module.js';
 import {studio} from './studio.js';
 import {attendant} from './people.js';
 import {rampSign} from './finishes.js';
-import {screens,eastHall,wideBank,southDeck,promenade,eastDoor,linkX,pictureWalls,waitingBench,foyer,theatreWalls,auditoriumSeats,projectorBase} from './mall-plan.js';
+import {films,screens,eastHall,wideBank,southDeck,promenade,eastDoor,linkX,pictureWalls,waitingBench,foyer,theatreWalls,auditoriumSeats,projectorBase} from './mall-plan.js';
 import {mallFloor,slab} from '../mall-world.js';
 
 const ink=0x191929,plum=0x412840,brass=0xda944c,paper=0xffebc7,velvet=0x9e2836,
@@ -50,9 +50,10 @@ function poster(s,x,y,z,yaw,alt){
   s.group(x,y,z,yaw,()=>{
     s.soft(brass,0,0,0,.925,1.452,.087,.05);
     s.art('poster'+alt,0,0,.052,.858,1.369,0,168,266,(c,w,h)=>{
-      seascape(c,w,h,alt);
-      c.font='bold 26px sans-serif';c.fillStyle='#ffecd3';
-      c.textAlign='center';c.fillText(alt?'岸 邊 星 光':'潮 汐 之 島',w/2,h*.181);
+      if(alt)railway(c,w,h,.52);else seascape(c,w,h,false,.33);
+      c.fillStyle='#162d42';c.fillRect(-3,0,w+6,h*.24);
+      c.font='bold 25px sans-serif';c.fillStyle='#ffecd3';
+      c.textAlign='center';c.fillText(films[Number(alt)],w/2,h*.16,w*.92);
       c.font='bold 14px sans-serif';c.fillText('島 嶼 電 影 院',w/2,h*.946);
     },alt?0x465a8b:0xff9468);
   });
@@ -386,7 +387,7 @@ function display(list,index){
 
 // The visit owns one temporary paint surface and no geometry references.
 // Each tick only changes the selected screen. Restore its poster on standing.
-export function project(model,{index,ctx,phase}){
+export function project(model,{index,film=index,ctx,phase}){
   const panel=model.children.find(m=>m.userData.film===index+1);
   const tex=panel?.material.map;
   if(!tex||!ctx)return;
@@ -395,7 +396,7 @@ export function project(model,{index,ctx,phase}){
     ctx.canvas.width=width;ctx.canvas.height=height;
   }
   ctx.save();ctx.translate((width-frameW)/2,(height-frameH)/2);
-  paintFrame(index,ctx,frameW,frameH,phase??(index?.52:0));ctx.restore();
+  paintFrame(phase==null?index:film,ctx,frameW,frameH,phase??(index?.52:0));ctx.restore();
   const rgba=ctx.getImageData(0,0,width,height).data;
   for(let i=0,j=height-1;j>=0;j--){
     for(let k=width*j,end=k+width;k<end;k++,i+=4)
@@ -445,8 +446,8 @@ function transferGallery(s){
     [3.149,37.938,2.071,'#0e4756','← 1 廳　2 廳 →',0],
     [eastDoor,n+.047,.738,'#07546a','2 廳',0],
     [eastDoor,37.691,1.18,'#135645','出口',Math.PI],
-    [8.164,37.971,2.89,'#125365','2 廳　'+screens[1].title,0],
-    [-3.971,37.945,2.427,'#472844','1 廳　'+screens[0].title,0]
+    [8.164,37.971,2.89,'#125365','2 廳　藍座・三排',0],
+    [-3.971,37.945,2.427,'#472844','1 廳　紅座・兩排',0]
   ])rampSign(s,text,x,4.751,z,w,yaw,bg);
   // The two faces share a backing but always read from their own side.
   for(const [x,label,back]of [[.12,'2 廳 ↑','樓梯・1 廳'],[3.562,'前方左轉','回售票廳'],[7.071,'← 2 廳','售票廳 ↑']]){

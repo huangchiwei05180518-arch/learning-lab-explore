@@ -3,7 +3,7 @@ import {northSolids,rearWallRuns,fashionWing,diningWing} from './architecture/an
 import {natureShelf,natureTable} from './architecture/book-plan.js';
 import {mall} from './architecture/sites.js';
 import {liftWalls,waitingBench,contains as inRect} from './architecture/mall-plan.js';
-import {bookcase,bookDesk,cafe,sewingBench} from './architecture/fixtures.js';
+import {bookcase,bookDesk,cafe,sewingBench,garmentRails} from './architecture/fixtures.js';
 // Visible directions and the canvas description share the same entrances.
 export const mallDirections=Object.freeze({
  passage:'青綠門回中庭，橘門進服飾店。看電影可走樓梯、搭電扶梯或中庭電梯上二樓。',
@@ -45,7 +45,7 @@ export const mallPassageWalls=[
 export const mallProps={
  'shopping-centre':[natureShelf,natureTable,[-10.4,-8.8,34.8,35.65],bookcase,bookDesk,...liftWalls,cafe],
  'cinema':[waitingBench,scents,jewels],
- 'clothing-shop':[[5.10,6.62,33.43,36.03],[9.35,10.88,33.43,36.03],sewingBench]
+ 'clothing-shop':[...garmentRails.map(r=>r.bounds),sewingBench]
 };
 const solids=[...northSolids,...mallPassageWalls,...mallRooms.flatMap(mallRoomWalls),...Object.values(mallProps).flat()];
 export const mallRoomAt=(x,z)=>roomInPlan(...mall.local(x,z));

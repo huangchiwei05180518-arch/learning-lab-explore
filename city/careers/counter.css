@@ -23,11 +23,13 @@ p{margin-bottom:0}
 .stub strong{flex:none;font-size:24px;font-weight:720;padding:7px 0 7px 13px;border-left:2px dashed #bc9467}
 .stub i{display:block;height:27px;width:71px;background:repeating-linear-gradient(90deg,#1d3540 0 2px,transparent 2px 4px,#1d3540 4px 5px,transparent 5px 8px,#1d3540 8px 12px,transparent 12px 14px,#1d3540 14px 15px,transparent 15px 17px)}
 .pick{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.goods{list-style:none;padding:0;margin-block:5px}
+.goods li{display:flex;align-items:center;justify-content:space-between;padding-block:3px;border-bottom:1px dashed #58747a}
+.houses button{font-weight:650}
 .poster{padding:0;text-align:left;overflow:hidden}
 .poster svg{display:block;width:100%;aspect-ratio:2.25}
-.poster span,.poster b{display:block;padding:5px 9px 0}
+.poster b{display:block;padding:5px 9px 0}
 .poster b{font-size:17px;padding-bottom:9px}
-.poster span{font-size:13px;color:#c7e8e5}
 .seats{display:grid;gap:5px;width:min(100%,325px);margin:10px auto 3px}
 .seats button{min-height:44px;padding:6px 4px;border-radius:13px 13px 6px 6px;border-bottom-width:4px}
 .seats button:not(:disabled){background:#34738a;color:#fff}
@@ -53,7 +55,10 @@ p{margin-bottom:0}
 }
 @media(max-height:425px){
  header,footer{min-height:0;padding-block:3px}
- .screen{margin-top:3px}
+ .houses{margin-top:4px}
+ .houses button{padding:3px}
+ .screen{margin-top:3px;height:15px;line-height:1}
+ .goods li{padding:0;font-size:14px}
  .seats{margin-top:5px}
  main{padding-block:7px}
  .poster svg{max-height:52px}

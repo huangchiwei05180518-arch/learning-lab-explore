@@ -1065,11 +1065,21 @@ document.querySelectorAll('[data-go]').forEach(control=>control.addEventListener
 // again on the compatibility click from this tap.
 let touchPicked=false;
 canvas.addEventListener('pointerdown',()=>{touchPicked=false;});
+const canTouchScene=()=>!cameraMode&&!expansion.active&&!state.inspection&&
+  !recall&&$('city-map').hidden&&$('city-place-controls').hidden;
 canvas.addEventListener('pointerup',event=>{
-  if(event.pointerType==='touch'&&event.isPrimary&&!cameraMode&&!expansion.active&&!state.inspection&&
-      !recall&&$('city-map').hidden&&$('city-place-controls').hidden)
+  if(event.pointerType==='touch'&&event.isPrimary&&canTouchScene())
     touchPicked=engine?.pickEquipment?.(event.clientX,event.clientY,$('building-use').dataset.equipment!=='studySolar');
 });
+// On a phone, the first tap after turning can have no compatibility click.
+// Consume the shelf tap at touchend so it cannot also hit the dialog underneath.
+canvas.addEventListener('touchend',event=>{
+  if(touchPicked||!event.cancelable||event.touches.length||event.changedTouches.length!==1||
+      $('building-use').dataset.equipment!=='studyShelf'||!canTouchScene())return;
+  const tap=event.changedTouches[0];
+  touchPicked=engine?.pickEquipment?.(tap.clientX,tap.clientY);
+  if(touchPicked)event.preventDefault();
+},{passive:false});
 viewer.addEventListener('click',event=>{
   if(touchPicked&&event.target===canvas){touchPicked=false;return;}
   if(state.inspection||event.target===canvas&&expansion.closeMenu?.())return;

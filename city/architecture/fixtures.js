@@ -1,4 +1,5 @@
 import {defineSite} from './sites.js';
+import {natureTable} from './book-plan.js';
 
 // Position and yaw in the building plan. Body, actions, views and anchors
 // are relative to that single mount. Inverse tests keep an angled object
@@ -59,6 +60,28 @@ export const rescue=fixture('rescue',[-34.022,.101,31.889,half],[-.646,.638,-.14
 });
 
 export const bookcase=fixture('shelves',[-15.935,.103,36.117,half],[-1.343,1.26,-.205,.241]);
+// Shop-local positions drive the display, collision, picking and optional aisle walk.
+// The practice prices are session props, never a product catalogue or a real order.
+export const garmentRails=[-1,1].map(side=>({
+  x:8+side*2.077,z:34.696,side,
+  bounds:[...(side<0?[5.10,6.62]:[9.35,10.88]),33.43,36.03]
+}));
+const tableX=(natureTable[0]+natureTable[1])/2;
+// Clip reach to the shared aisle between the table, counter and two rails.
+const bookAisle=[bookcase.bounds(bookcase.footprint)[1],natureTable[1]+.55,natureTable[3],36.32];
+const [westRail,eastRail]=garmentRails.map(r=>r.bounds);
+const apparelAisle=[westRail[1],eastRail[0],westRail[2]-.32,westRail[3]];
+export const stock=[
+  {name:'海岸手帳',price:135,section:'文藝書架',aisle:bookAisle,range:2.35,box:bookcase.bounds(bookcase.footprint),
+    point:bookcase.world(.702,.19),view:bookcase.pose([.702,1.518,0,-.232]),height:2.29},
+  {name:'觀察筆記',price:165,section:'自然書桌',aisle:bookAisle,range:2.35,box:natureTable,
+    point:[tableX,natureTable[3]],view:[tableX,natureTable[3]+1.31,0,-.327],height:1.521},
+  ...garmentRails.map(({x,z,side,bounds})=>({
+    name:side<0?'棉布襯衫':'暖黃上衣',price:side<0?185:155,section:side<0?'襯衫架':'上衣架',box:bounds,
+    aisle:apparelAisle,range:2.96,point:[x,z],view:[x-side*1.936,z,-side*half,-.108],height:2.156
+  }))
+];
+export const priceTag=i=>stock[i].name+'  '+stock[i].price+' 元';
 export const bookDesk=fixture('books',[-14.569,.11,36.655,Math.PI],[-.689,.757,-.899,.275],{
   actions:{book:[-1.208,1.081,.212,1.888]},
   views:[[-.136,1.621,0,-.24]]

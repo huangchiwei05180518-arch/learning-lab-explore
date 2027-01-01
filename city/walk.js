@@ -833,6 +833,7 @@ export async function startWalk(canvas, onChange, onLost, {stage,cards=new Map()
     if(key==='roundUse')return useRound();
     if(key==='startCamp')return startCamp();
     if(key==='startSale')return startSale(useButton);
+    if(key==='studyShelf')return onStudy('studySale',useButton);
     if(key==='startRain'){
       rain.begin(true);return followRain();
     }
@@ -927,14 +928,17 @@ export async function startWalk(canvas, onChange, onLost, {stage,cards=new Map()
     if(quit)leaveRound();else arenaRound.use(place,other);
     visit.clearFeedback();notify();refresh();
   }
-  function followSale(){
-    if(paused||disposed||inTransit()||!sale.itinerary(place))return;
+  function followSale(aisle){
+    if(paused||disposed||inTransit()||(!aisle&&!sale.itinerary(place)))return;
     canvas.focus({preventScroll:true});stop();notify();
-    if(!sale.ready(place))visit.start();
+    if(aisle||!sale.ready(place))visit.start(aisle);
     notify();refresh();
   }
   function startSale(origin){
-    if(paused||disposed||inTransit()||visit.moving||!sale.begin(place,equipment))return;
+    if(paused||disposed||inTransit()||visit.moving)return;
+    const aisle=origin!==useButton&&sale.browse(place);
+    if(aisle)return followSale(aisle);
+    if(!sale.begin(place,equipment))return;
     if(!sale.ready(place))return followSale();
     notify();refresh();onStudy('studySale',origin);
   }
@@ -1636,7 +1640,21 @@ export async function startWalk(canvas, onChange, onLost, {stage,cards=new Map()
     if(dragMoved||paused||place.flying||inTransit())return false;
     if(rainGate&&place.mode==='walk'&&!place.room&&!place.elevation&&!visit.moving&&
         pickWestDoor(clientX,clientY))return true;
+    // Shelf activation comes from a click or the end of a single touch.
+    // A pointerup reserved for a doorway cannot open a purchase dialog.
     if(doorOnly||!useButton||useButton.hidden)return false;
+    if(useButton.dataset.equipment==='studyShelf'&&!visit.moving){
+      const item=sale.shelf(place);
+      if(!item)return false;
+      const r=canvas.getBoundingClientRect(),cast=new T.Raycaster();
+      cast.setFromCamera(new T.Vector2((clientX-r.left)/r.width*2-1,1-(clientY-r.top)/r.height*2),camera);
+      const local=p=>{const [x,z]=mall.local(p.x,p.z);return new T.Vector3(x,p.y,z);};
+      const a=local(cast.ray.origin),b=local(cast.ray.at(1,new T.Vector3()));
+      const [l,h,n,f]=item.box;
+      if(!new T.Ray(a,b.sub(a).normalize()).intersectsBox(new T.Box3(
+        new T.Vector3(l-.1,.1,n-.1),new T.Vector3(h+.1,item.height,f+.1))))return false;
+      operate();return true;
+    }
     // Let a visitor tap only a device already in reach. The loan desk can
     // hold a borrowed copy of C03 and the return slot doubles as a book cart.
     const deck=skyDeck.within(place.x,place.z,skyDeck.approach)&&!place.elevation;

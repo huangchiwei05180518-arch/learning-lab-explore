@@ -432,6 +432,14 @@ body:has(.scene.scene-expanded){overflow:hidden}
 .sports-pin[data-edge-shortcut]{left:14px!important;top:auto;bottom:61px;transform:none}
 .sports-pin[data-edge-shortcut] i{display:none}
 .sports-pin[data-edge-shortcut] .sports-west{display:inline}
+/* South gate is behind the overview camera. No leader onto the library roof. */
+#markers .rain-pin{right:14px;top:auto;bottom:65px;transform:none;background:#106047}
+#markers .rain-pin::after{display:none}
+@media(max-width:700px){
+  #markers .rain-pin{right:auto;bottom:57px;left:46%;transform:translateX(-50%)}
+  .rain-pin .rain-south{display:none}
+}
+#viewer[data-thumb] #markers .rain-pin{left:auto;right:14px;bottom:73px;transform:none}
 
 @media(max-width:700px){
   /* Keep the same target for the map while the flight control loads. */

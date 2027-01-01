@@ -92,15 +92,35 @@ def play(v,prefix):
     assert mean>20 and changed>55
     card(v,prefix+'-recall','recall','哪一幕')
 
-def check(v):
+def film_colour(v,tag,choice):
+    # Sample the playing screen, away from captions, controls and chair fabric.
+    # The sea short has a band of warm sunset. The railway has a cyan sky.
+    with Image.open(v.dest/(tag+'-frame1.png')) as img:
+        w,h=img.size
+        band=img.convert('RGB').crop((w//4,int(h*.4),w*3//4,int(h*.57)))
+    pixels=band.load()
+    amber=teal=0
+    for y in range(band.height):
+        for x in range(band.width):
+            r,g,b=pixels[x,y]
+            amber+=r>180 and r>g+15 and g>b+12
+            teal+=g>r+19 and b>r+18 and r>70
+    v.data['films'][-1].update(amber=amber,teal=teal,film=choice)
+    assert (teal>amber if choice else amber>teal),(tag,choice,amber,teal)
+
+
+def check(v,cross=False):
     p=v.page
     initial=v.weight('plaza')
     start(p)
     both=v.w==390 and not v.data['software']
     cases=[1,0] if both else [0] if v.w in (320,844) else [1]
+    if cross and not both:cases=[1-cases[0]]
     v.data['films']=[]
     for j,i in enumerate(cases):
         tag='blue' if i else 'red'
+        choice=1-i if cross else i
+        title=['燈塔來信','雨後的列車'][choice]
         entry='shopping-centre' if not j else 'cinema'
         enter(p,entry,'mall')
         start_pose=pose(p)
@@ -132,13 +152,20 @@ def check(v):
             choose(v,'film',0)
             card(v,'change-mind','chairs','燈塔')
             choose(v,'again')
-        choose(v,'film',i)
-        card(v,tag+'-rows','chairs','已售')
+        choose(v,'film',choice)
+        if cross:
+            card(v,tag+'-default','chairs',title)
+            choose(v,'house',i)
+        result=card(v,tag+'-rows','chairs','已售')
+        assert title in result['copy']
+        assert p.locator(desk+' [data-do=house][aria-pressed=true]').get_attribute('data-value')==str(i)
+        assert p.locator(desk+' [data-do=chair]').count()==(12 if i else 6)
         assert p.locator(desk+' button[data-do=chair][data-value="1"]').is_disabled()
         seat=10 if i else 0 if v.w==320 else 4
         label='C3' if i else 'A1' if not seat else 'B2'
         choose(v,'chair',seat)
-        assert card(v,tag+'-ticket','ticket',label)['pose']==movie
+        printed=card(v,tag+'-ticket','ticket',label)
+        assert printed['pose']==movie and title in printed['copy'] and str(i+1)+' 廳' in printed['copy']
         choose(v,'show')
         aisle=arrival(v,tag+'-aisle','2 廳' if i else '二樓電影院','入座看片')
         action(v)
@@ -149,11 +176,14 @@ def check(v):
             choose(v,'stand')
             assert card(v,'stand','seat',label)['pose']==aisle
         play(v,tag)
+        film_colour(v,tag,choice)
         if both and i:
-            choose(v,'answer',0)
-            card(v,tag+'-other','recall','另一廳')
-        choose(v,'answer',i)
-        assert card(v,tag+'-answer','done','連續')['pose']==aisle
+            choose(v,'answer',1-choice)
+            card(v,tag+'-other','recall','另一部')
+        choose(v,'answer',choice)
+        conclusion=card(v,tag+'-answer','done','連續')
+        assert conclusion['pose']==aisle and title in conclusion['copy']
+        assert ('車廂' if choice else '小船') in conclusion['copy']
         choose(v,'out')
         p.wait_for_function("""()=>{const e=document.querySelector('#building-use');
           return !e.hidden&&e.dataset.equipment==='startSale'&&!document.querySelector('#mall-counter')

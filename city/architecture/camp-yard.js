@@ -220,7 +220,7 @@ function watch(s){
   }
   for(const a of [-1,1]){
     box(night,x+a*3.426,2.694,z,.091,.526,2.447);
-    sign('警戒棚',x+a*3.426+a*.062,2.695,z,1.93,.448,a*pi/2,ink);
+    sign('防空陣地',x+a*3.426+a*.062,2.695,z,2.165,.448,a*pi/2,ink);
   }
   const [u,v]=centre(post.display);
   slab(s,post.display,night,.559,1.056);
@@ -228,6 +228,9 @@ function watch(s){
   s.group(u,0,v,pi,()=>{
     box(steel,0,1.72,-.34,3.14,1.176,.116);
     box(night,0,1.696,-.24,2.936,1.04,.09);
+    // Keep the station and instrument legible together at the duty stop.
+    box(night,0,2.53,-.284,1.78,.424,.124);
+    sign('防空陣地',0,2.53,-.211,1.693,.338,0,'#ffcf69','#163841');
     sign('本班燈號',0,2.133,-.182,1.56,.289,0,ink);
     for(const a of [0,1,2]){
       const x=(a-1)*.806;
