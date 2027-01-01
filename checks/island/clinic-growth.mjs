@@ -9,7 +9,7 @@ if(deep||empty)registerHooks({load(url,context,next){
   const result=next(url,context);
   // A stress-only wing of 18 simultaneous exhibits cannot occupy the
   // plaza. Use a separate empty plot for this synthetic footprint. Do
-  // not alter the real three-table route or its fourth spare position.
+  // not alter the real three-table route or the opposing torso stand.
   if(deep&&url.endsWith('/architecture/sites.js'))return {...result,
     source:String(result.source).replace('position:[-25,8],heading:0','position:[-180,-120],heading:0')};
   if(!url.endsWith('/health-collection.js'))return result;
@@ -130,6 +130,14 @@ if(empty){
   console.log('PASS no empty annex, original lessons and crossing open');
 }else{
   const {rear,aisle,items,back}=e;
+  // Sample the two arms above the centre stripe, near the tip. The green
+  // lane leads north to the garden and the gold one back to reception.
+  const arrowZ=e.room.bounds[3]-2*1.343;
+  for(const d of [-1,1])for(const arm of [-1,1]){
+    const x=d*.318+arm*.024;
+    assert.ok(hit(solid,-x,.166,-(arrowZ+d*.076),0,-1,0,.036),'missing arrow tip '+[x,d]);
+    assert.equal(hit(solid,-x,.166,-(arrowZ-d*.076),0,-1,0,.036),undefined,'reversed arrow '+[x,d]);
+  }
   function readable([u,v],[a,y,b],alongWall){
     for(const dx of [-.467,0,.467])for(const dy of [-.13,0,.13]){
       const d=new Vector3(a-u+(alongWall?0:dx),y-1.76+dy,b-v+(alongWall?dx:0));

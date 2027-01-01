@@ -85,6 +85,12 @@ function vestibule(s,near,urgent=false){
           box(porcelain,x,1.203,z+d*.058,entry-.118,.086,.016);
           box(steel,x,.415,z+d*.058,entry-.119,.247,.018);
           box(ice,side*.073,1.384,z+d*.065,.039,2.057,.024);
+          // Paired outward chevrons on the moving leaves, also legible
+          // from inside. Mark the second door with the hall's teal stripe.
+          const u=side*.224;
+          box(inside?marine:ink,u,1.666,z+d*.071,.202,.236,.009);
+          for(const up of [-1,1])
+            box(inside?ice:apricot,u,1.666+.036*up,z+d*.078,.12,.032,.005,0,0,-up*side*.754);
           box(inside?marine:apricot,x,1.1,z+d*.056,entry-.119,.032,.02);
         }
       };

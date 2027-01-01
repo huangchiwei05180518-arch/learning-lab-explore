@@ -848,7 +848,7 @@ function showState(next){
   // The shared café corridor returns to the main arcade entrance, not
   // to the last store. Name the destination before the visitor leaves.
   const mallExit=next.indoors==='mall-passage'&&entry==='shopping-centre';
-  setText(returnToEntry,next.inRoom?'出館':mallExit?'回商場正門':'回到入口');
+  setText(returnToEntry,next.inRoom?'出館':entry==='hospital'&&next.indoorArea?'走回醫院正門':mallExit?'回商場正門':'回到入口');
   returnToEntry.hidden=!!next.door||focused||overview||!engine||!!aboard||!!cameraMode||expansion.active;
   const flatGym=next.hall==='sports'&&!overview&&!cameraMode&&(!engine||next.roomUnavailable);
   const gymGuide=!focused&&!overview&&!cameraMode&&!expansion.active&&!next.changing&&(flatGym||!!next.sports);
@@ -994,7 +994,7 @@ function showState(next){
       :next.indoors==='mall-passage'?mallDirections.passage
       :next.indoors?'後方門框接共用走廊，原門可回街。用方向鍵移動，也可拖曳環視。'
       :clinicArea==='花園'?'沿金黃線回醫院北門。橫向步道通往圖書館和體育館。'
-      :clinicArea==='衛教大廳'?(siteFor.get('hospital').gallery?'繞過人體模型，沿青綠線到衛教操作區。金黃線通往正門。':'大廳中央是人體展示。沿金黃線走回正門。')
+      :clinicArea==='衛教大廳'?(siteFor.get('hospital').gallery?'左邊報到，右邊候診。沿青綠線直走到衛教操作區。金黃線回正門。':'大廳中央是人體展示。沿金黃線走回正門。')
       :clinicArea==='衛教操作區'?'靠近桌面，面向模型按互動。金黃線回大廳，青綠線通往花園。'
       :clinicArea?'循房間色帶回西翼走道，往東接衛教大廳。'
       :next.district==='hospital'?'沿青綠標線直走，穿過正門進衛教大廳。'

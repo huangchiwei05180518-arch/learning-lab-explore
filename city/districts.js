@@ -77,7 +77,7 @@ import {portDecision} from './architecture/port-plan.js';
 export {moonDeck};
 const landmarks = [
   {id:'hospital', name:'教學醫院', kind:'human', x:hospitalLobby.x,z:hospitalLobby.z, entry:hospitalLobby.entry,
-    summary:'虛構的公共衛教大廳。進門看人體模型，跟著血液或食物走一趟。'},
+    summary:'正門左側報到，直走到衛教操作區看人體模型，跟著血液或食物走一趟。'},
   {id:'observatory', name:'觀月台', kind:'space', x:moonDeck.x,z:moonDeck.z, entry:moonDeck.entry,
     summary:'從西側步道走上觀月台，沿金色子午線朝北或朝南。也能從望遠鏡飛到地月軌道和太陽系。'},
   {id:'spaceport',name:'太空中心',kind:'flight',districtGroup:'航太探索',

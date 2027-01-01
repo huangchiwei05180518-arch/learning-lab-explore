@@ -89,6 +89,19 @@ function roomFinish(s){
     // A warmer finish to the ends of the two clinical screens.
     box(0xbc865a,d*1.106,1.966,n+plan.hall.screen,.196,3.74,.064);
   }
+  // Keep the centre of the waiting hall free for through traffic. Give an
+  // arriving visitor one junction to read from the door, in either direction.
+  if(plan.site.gallery){
+    const z=-3.65;
+    box(marine,0,2.616,z,2.598,.426,.106);
+    for(const side of [-1,1]){
+      tube(steel,[side*.964,2.818,z],[side*.964,3.917,z],.018);
+      box(side<0?sea:amber,side*1.233,2.615,z+.058,.066,.377,.018);
+      box(side<0?sea:amber,side*.318,.122,n/2,.081,.009,-n);
+    }
+    sign('← 報到    候診 →',0,2.618,z+.061,2.304,.359,0,'#10565f');
+    sign('正門  ↑',0,2.618,z-.061,1.788,.353,Math.PI,'#10565f');
+  }
   mainStreet(s);
   bedside(s);
 }

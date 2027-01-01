@@ -157,8 +157,9 @@ export function* education(list,area){
     const color=d>0?0xefac3e:jade;
     const x=d*.318;
     box(color,x,.122,area.mid+.61,.081,.009,f-n+.506);
+    // In the room frame -Z leads to the garden, +Z to reception.
     for(let k=0;k<5;k++)for(const a of [-1,1])
-      box(color,x+a*.09,.128,f-k*1.343,.048,.008,.317,0,d*a*.72);
+      box(color,x+a*.09,.128,f-k*1.343,.048,.008,.317,0,-d*a*.72);
     box(steel,d*1.077,3.25,area.mid,.157,.178,f-n);
     box(oak,d*1.077,3.144,area.mid,.132,.053,f-n);
     for(const z of [n+1.34,area.mid,f-1.34])

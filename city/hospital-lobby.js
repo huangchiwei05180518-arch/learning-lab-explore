@@ -10,7 +10,7 @@ const [l,r,n,f]=site.enclosure,[,b]=site.door,half=Math.PI/2;
 export const hospitalLobby=Object.freeze({
   x:site.position[0],z:site.position[1],entry:site.pose(site.entrances.hospital),
   left:l,right:r,back:n,front:f,opening:b,wall:plan.wall,height:3.746,
-  route:(plan.services?'正門選「院內路線」，可到衛教操作桌、看診領藥或練習交班。':'')+'沿青綠線穿過兩道自動門，就能看人體展示。'+(site.gallery?'繞過人體模型，到後方衛教操作區試三張桌。':'')+'看完循金黃箭頭走原門回街道。',
+  route:(plan.services?'正門選「院內路線」，可到衛教操作桌、看診領藥或練習交班。':'')+'正門內左邊報到，右邊候診。'+(site.gallery?'沿青綠線直行，到衛教操作區看人體模型、試三張桌。':'')+'看完循金黃箭頭走原門回街道。',
   fallback:'平面備援，可操作人體模型。'+(plan.services?'門診依序掛號、候診、看診、領藥。急診另有入口，依檢傷優先序交接。步行任務需要 3D。':'不提供 3D 步行。')
 });
 
@@ -19,7 +19,7 @@ export const clinicDesk=fixture('admission',admissions,[-1.21,1.168,-.847,.396],
   views:[[-.051,1.823,0,-.04]],actions:{checkIn:[-1.493,1.233,.161,1.981]},
   ports:{reception:[.45,1.198,.314],dispatch:[-.664,1.134,.122],call:[.037,2.267,-.42]}
 });
-export const torso=fixture('anatomy',body,[-.823,.823,-.472,.601],{
+export const torso=fixture('anatomy',site.gallery?.anatomy??body,[-.823,.823,-.472,.601],{
   views:[[0,2.085,0,-.154],[1.735,.209,1.47,-.116]],
   actions:{studyBody:[-1.86,1.975,-.568,2.281]},
   ports:{anatomy:[0,1.387,.141]}

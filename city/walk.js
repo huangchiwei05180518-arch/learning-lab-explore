@@ -977,10 +977,15 @@ export async function startWalk(canvas, onChange, onLost, {stage,cards=new Map()
     notify();refresh();
   }
   function walkBack(id){
-    if(!blocks.atMall()||place.mode!=='walk'||place.flying||place.room)return false;
-    const route=mallExit(id);
+    if(place.mode!=='walk'||place.flying||place.room)return false;
+    // An occupied building may opt in with its own public entrance.
+    // Use its full walk, even when a short task currently owns F.
+    const local=blocks.walkAt(place);
+    const route=blocks.atMall()?mallExit(id):local?.id===id&&local.backAt&&
+      {id:'door-return',via:local.via,clearance:.014,stops:[local.backAt]};
     if(!route)return false;
-    if(!disposed&&!paused&&!labView&&!inTransit()&&!blocks.status(place)){
+    const retreat=route.id==='door-return'&&blocks.interiorAt(place);
+    if(!disposed&&!paused&&!labView&&!inTransit()&&(retreat||!blocks.status(place))){
       canvas.focus({preventScroll:true});
       stop();choice=null;visit.clearFeedback();
       visit.start(route);notify();refresh();
@@ -1971,7 +1976,7 @@ export async function startWalk(canvas, onChange, onLost, {stage,cards=new Map()
       // Keep sharp indoor turns legible on a slow frame. No catch-up jump.
       const limit=nearLabSteps(place)?labTread/guideSpeed:.16;
       let dt=visit.corridor?Math.min(elapsed,limit):elapsed;
-      dt=Math.min(dt,blocks.frameLimit(place,true)??dt);
+      dt=Math.min(dt,blocks.frameLimit(place,true,visit.waypoint)??dt);
       while(dt>.0001&&visit.moving){const step=Math.min(dt,.024);visit.update(step);dt-=step;}
       notify();dirty=true;
     }

@@ -2,7 +2,7 @@
 // west hospital street. Walk and fly through the same public functions.
 import assert from 'node:assert/strict';
 import {clinic as site,stationSite} from '../../city/architecture/sites.js';
-import {interior,walks} from '../../city/architecture/clinic.js';
+import {interior,walks,fixtureAt} from '../../city/architecture/clinic.js';
 import {hospitalPlan as plan} from '../../city/architecture/civic-landmarks/hospital-plan.js';
 import {hospitalAreaAt,hospitalInteriorAt} from '../../city/hospital-lobby.js';
 import {createCareVisit} from '../../city/care-visit.js';
@@ -28,6 +28,28 @@ const free=(a,b)=>{
   const [x,z]=site.world(a,b);
   return streetStep(x,z,0,x,z)===0;
 };
+// Enter through the real doorway and walk the public spine all the
+// way to the empty centre of the health workshop. The human exhibit
+// belongs to the side bay, opposite the eye, not to the door approach.
+const tour=walks[0],gallery=site.gallery;
+for(const x of [-.77,0,.77]){
+  for(const z of [plan.outer,plan.inner,-.515,-2.773,site.enclosure[2],gallery.mid]){
+    assert.ok(free(x,z),'keep the centre aisle clear '+[x,z]);
+  }
+}
+assert.equal(gallery.anatomy[0],gallery.items[2].x);
+for(const stop of tour.stops.slice(9,11)){
+  assert.equal(hospitalAreaAt(stop[1],stop[2]),gallery.flags);
+  assert.equal(interior.contains({x:stop[1],z:stop[2],elevation:0}),true);
+  const action=fixtureAt(
+    {x:stop[1],z:stop[2],yaw:stop[3],elevation:0});
+  assert.equal(action?.[0],'studyBody');
+}
+assert.deepEqual(tour.backAt.slice(1),site.pose(site.entrances.hospital));
+const exit={via:tour.via,clearance:.014};
+for(const [,x,z] of tour.stops){
+  assert.ok(pathTo({x,z,elevation:0},exit,tour.backAt,streetStep).length,'cannot walk to gate '+[x,z]);
+}
 assert.equal(care.rooms.length,5);
 assert.deepEqual(care.fittings.map(f=>f.kind),['chart','family','curtain','wash','visitor','couch']);
 for(const {id,kind,bounds:[l,r,n,f]} of care.fittings){

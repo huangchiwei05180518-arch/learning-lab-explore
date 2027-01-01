@@ -680,7 +680,10 @@ export function createBlocks({scene,software,equipment,refresh,frameInlay,measur
     return rec?.threshold?.(rec.site,place,rec.lod==='near',!!rec.child?.model,x,z);
   }
   return {update,status,setDisplay,holdStep,targetAt,
-    frameLimit:(place,guided)=>guided&&holdStep(place)?0:
+    // A guided retreat must be able to back away from an unloaded room
+    // just like a manual step. Only the inward direction needs the lock.
+    frameLimit:(place,guided,target)=>guided&&holdStep(place)&&
+      (!target||holdStep(place,target[0],target[1]))?0:
       libraryCrossing(connecting())??program()?.frameLimit?.(place,guided),
     interiorAt:place=>entered(active.get(owner),place),
     atMall:()=>owner===mall.id,

@@ -328,7 +328,7 @@ export function pathTo(place,walk,stop,advance){
 // In a narrow doorway let the view catch up before stepping into the room.
 const interiorTurns=new Set(['fire-station','police-station','shopping-centre','mall-balcony','cinema','mall-return','clothing-shop','cafe',
   'food-street','fashion-street','beauty','homeware','sports','museum','aviation-terminal','air-collection','island-station',
-  'hospital','clinical','box-office','market','marketWalk','camp-tour','camp-shift','wafer-hall',
+  'hospital','clinical','door-return','box-office','market','marketWalk','camp-tour','camp-shift','wafer-hall',
   'school','library','school-footpath','library-footpath','metro-campus-footpath','sports-footpath','island-sports-footpath']);
 function corridorView(place,route,goal,d,dx,dz){
   const [x,z,y=0]=route[0],next=route[1];
@@ -487,7 +487,7 @@ export function createVisit(place,button,advance,local){
       }
     }
   }
-  return {sync,cancel,start,toStation,update,feedback,get held(){return remaining?walk:null;},get progress(){return route?progress:null;},
+  return {sync,cancel,start,toStation,update,feedback,get waypoint(){return route?.[0];},get held(){return remaining?walk:null;},get progress(){return route?progress:null;},
     // Read the next stop's floor, even if the visitor turns to use a machine.
     get toStreet(){return !!walk&&!blocked&&place.elevation<0&&(walk.stops[step][5]??0)===0;},
     get gate(){return gateStep();},get links(){return route&&walk?.links;},clearFeedback(){arrival=null;},get connection(){return route&&walk?.transfer?walk.stops[0][0]:'';},

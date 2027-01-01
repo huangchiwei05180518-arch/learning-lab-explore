@@ -14,16 +14,19 @@ function doorFrame(x,z,t=z){
   return [x,z,t];
 }
 
-// Keep the interlock visible even when one frame would normally span most
-// of the vestibule. End the approach before the second door can open, then
-// take short steps through the centre (guide 2.72, fastest walker 6.24).
+// One limit for hand, sprint and guide. On a long frame the first step
+// used to cover most of the opening stroke. Show the moving leaves *before*
+// reaching the sill. Don't pay for extra frames elsewhere in the street.
+const stroke=1.84,halfLock=(outer-inner)/2;
+const eased=t=>t<=0?0:t>=1?1:t*t*(3-2*t);
 export function passageFrame(site,place,guided){
   const normal=guided?.125:undefined;
   if(place.flying||place.room||place.mode!=='walk'||place.elevation)return normal;
   const [x,z]=doorFrame(...site.local(place.x,place.z)),distance=Math.abs(z-mid);
-  if(Math.abs(x)>entry+.1||distance>.82)return normal;
-  const approach=(distance-.215)/(guided?2.72:6.24);
-  return Math.min(normal??.128,Math.max(.013,approach));
+  if(Math.abs(x)>entry+.44||distance>halfLock+stroke)return normal;
+  const speed=guided?2.72:6.24;
+  const step=distance>halfLock+.37?.19:Math.max(.013*speed,distance-.215);
+  return Math.min(normal??.128,step/speed);
 }
 
 export function waitAtDoor(site,place,near,ready,tx,tz){
@@ -35,15 +38,15 @@ export function waitAtDoor(site,place,near,ready,tx,tz){
 }
 
 export function doorTravel(x,z,gate,ready){
-  if(Math.abs(x)>entry+.37||gate==='inner'&&!ready)return 0;
-  const outerDoor=gate==='outer';
-  const distance=outerDoor?z-outer:inner-z;
-  // Interlock at the centre of the vestibule. There is never a sight
-  // line from the lane to the stations, in either direction of travel.
-  const t=Math.min(1,Math.max(0,distance<0?
-    ((outerDoor?z-mid:mid-z)-.022)/.387:
-    (1.27-distance)/.886));
-  return t*t*(3-2*t);
+  if(gate==='inner'&&!ready)return 0;
+  const side=eased((entry+.77-Math.abs(x))/.61);
+  if(!side)return 0;
+  const distance=gate==='outer'?z-outer:inner-z;
+  // Both leaves close at the centre, even on reversal. The active set is
+  // fully open throughout the eye's crossing, including the edge lane.
+  return side*eased(distance<0?
+    (halfLock+distance-.022)/.404:
+    (stroke-distance)/(stroke-.58));
 }
 
 export function positionDoors(model,site,place,ready){

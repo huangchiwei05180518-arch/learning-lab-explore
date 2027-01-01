@@ -33,7 +33,7 @@ export function hospitalWindows({site,course,near,model,hits,canWalk}){
   if(edu){
     const [x,z]=site.world(0,-8.42);
     assert.ok(course.interior.contains({x,z}),'indoor access through the old north wall');
-    assert.ok(!hits([0,1.64,-8.42],[0,1.32,-2.773]),'open arch back to the torso');
+    assert.ok(!hits([0,1.64,-8.42],[0,1.32,-2.773]),'open arch back to the lobby');
   }
   for(const z of [outer+1.36,outer+.3,outer,mid+.22,mid,mid-.22,inner,inner-.23,-.64]){
     for(const ready of [false,true]){

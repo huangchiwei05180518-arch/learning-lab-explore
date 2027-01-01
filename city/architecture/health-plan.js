@@ -9,8 +9,9 @@ export const gardenPaths=healthWorks.length?
 
 // Two facing tables share each pocket off one clear east-west aisle.
 // New pairs lengthen that aisle eastwards, never north across the street.
-// The first four fit within the existing plot. Further bays would require
-// a new site-plan clearance, not a silent move of the planted crossing.
+// The fourth pocket belongs to the human model. Extending the catalogue
+// must leave that stand and the two original pairs of sight lines intact.
+const sideBay=2.965;
 function benches(works,n,south){
   const items=[],ids=new Set(),mid=(n+south)/2;
   let right=4.72;
@@ -19,10 +20,11 @@ function benches(works,n,south){
     if(!id||ids.has(id)||!work.note||!work.name||![w,d,h].every(v=>Number.isFinite(v)&&v>0)
         ||d>1.39||h>1.68)throw Error('Invalid hospital exhibit '+id);
     ids.add(id);
-    const dir=i===0||i>1&&i%2?-1:1;
+    const slot=i>=3?i+1:i;
+    const dir=slot===0||slot>1&&slot%2?-1:1;
     const width=Math.max(3.47,w+.43);
-    const pair=i%2?items[i-1]:null;
-    const x=pair?pair.x:i===0?-2.965:i===2?2.965:right+width/2;
+    const pair=slot%2?items[i-1]:null;
+    const x=pair?pair.x:slot===0?-sideBay:slot===2?sideBay:right+width/2;
     const z=(dir===1?n:south)+dir*(d*.5+.97);
     const yaw=dir===1?0:Math.PI;
     const bounds=[x-w*.5-.08,x+w*.5+.08,z-d*.5-.079,z+d*.5+.079];
@@ -51,7 +53,9 @@ export function clinicPlan(mainBack,wall){
   const orchard=[-2.25,2.25,back+.923,back+2.33];
   const planting=[...beds,orchard].map(([l,r,n,f])=>[-r,-l,-f,-n]);
   const furniture=[...items.map(t=>t.bounds),...supports,...planting];
-  const gallery={room,items,mid,terrace,beds,posts,orchard,rear,back,aisle,gap,furniture,
+  // The torso faces the eye exhibit across the same transverse aisle.
+  const anatomy=[sideBay,.108,south-1.571,Math.PI];
+  const gallery={room,items,anatomy,mid,terrace,beds,posts,orchard,rear,back,aisle,gap,furniture,
     flags:'衛教操作區',finalLabel:'沿水池看花園'};
   const [a,b,c,d]=room.bounds;
   const indoor=[a-.37,b+.37,c-.37,d+.37];
@@ -76,13 +80,13 @@ export function clinicRoute(site,guide,focus){
   const {stops,observations,stop}=galleryStops(guide);
   const via=[[0,-4.194],[0,room.bounds[3]+.4],[0,mid],[0,-rear+1.812],[0,-rear+.655],
     [0,-rear-.379],[0,-aisle],...items.map(o=>[o.x,mid])];
-  stop('走到衛教操作區','先看人體全貌，再到桌前動手試髖關節、脊柱和眼睛。',0,room.bounds[3]-.876,.333,-.04);
+  stop('走到衛教區中央','先從人體找出骨盆，再走近看髖關節。',0,mid,2.18,-.067);
   for(const {work,view} of items)stop('看'+work.name,work.note,...view);
   stop('走到醫院北門','沿青綠線穿過自動門可以去花園，沿金黃線回正門。',0,-rear+3.875,0,.022);
   stop('走到橫向步道','往左通體育館，往前是水池花園。',0,-aisle,0,.094);
   stop(finalLabel,'水池旁的座位和樹蔭讓候診的人可以在戶外休息。',.234,-aisle-4.105,1.537,-.316);
   stop('沿金黃線回醫院','前方是醫院北門，經過操作桌與人體模型就到大廳。',0,-aisle,Math.PI,.081);
-  stop('回到診間走廊','原路穿過衛教區，正門在人體模型後方。',0,room.bounds[3]-.381,Math.PI,.015);
+  stop('回到診間走廊','順著金黃線穿過大廳，前方是正門。',0,room.bounds[3]-.381,Math.PI,.015);
   const educationStep=guide.stops.length-1;
   function freeStep(place,step){
     // Free exploration can approach any station first. From behind an

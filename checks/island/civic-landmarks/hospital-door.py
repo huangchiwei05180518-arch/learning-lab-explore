@@ -140,6 +140,20 @@ def test(b,url,w):
     wait_at_lock()
     waiting=record('guided')
     assert len(stalled)==1
+    if w==390:
+        # The real return control must work even while the guided entry
+        # is held in the lock. A retry must not be necessary for leaving.
+        press(p,'#return-to-entry')
+        p.wait_for_function("document.querySelector('#building-visit').innerText==='沿青綠線進大廳'")
+        assert record('guided-back-out')==start
+        assert not rows[-1]['busy'] and 'clinic/inside' not in rows[-1]['active']
+        transit=capture('guided-cancel')
+        assert sum(back<r['z']<front for r in transit)>=4
+        p.evaluate('islandMotion.begin()')
+        act(p,'f')
+        wait_at_lock()
+        record('second-wait')
+        assert len(stalled)==1
     if w==320:
         # A deliberately rejected local import must keep the street alive.
         stalled[0].abort('failed')

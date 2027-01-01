@@ -7,13 +7,14 @@ from contextlib import nullcontext
 from campus import press
 from browser import server,new_page,sync_playwright,settle,pose
 from field_walk import go,at
-from window_route import start
+from window_route import start,next_stop
 from crossings import INSTRUMENT
 from health import PROBE,STATUS,STAGE,CLOSE
 parser=argparse.ArgumentParser()
 parser.add_argument('--url')
 parser.add_argument('--width',nargs='+',type=int,default=[390])
 parser.add_argument('--source')
+parser.add_argument('--from-stand',action='store_true',help='Walk the full lobby tour to the real stand before opening the study')
 parser.add_argument('--out',type=Path,required=True)
 args=parser.parse_args()
 def check(b,url,w,d):
@@ -33,6 +34,14 @@ def check(b,url,w,d):
         assert p.locator('#building-use').get_attribute('data-equipment')=='studyBody'
         assert p.locator('#location').inner_text()=='教學醫院・衛教大廳'
         shot('inside')
+        if args.from_stand:
+            for i in range(2,11):
+                next_stop(p,'hospital',i)
+                if i in (2,8,9,10):shot('walk-'+str(i))
+            assert p.locator('#location').inner_text()=='教學醫院・衛教操作區'
+            assert p.locator('#building-use').inner_text()=='操作人體模型'
+            pr=pose(p)
+            assert pr['x']>-24 and pr['z']<0
         t=len(res())
         press(p,'#building-use')
         p.wait_for_function("s=>document.querySelector(s)?.textContent.includes('拖曳')",arg=STATUS,timeout=45000)
@@ -74,7 +83,7 @@ def check(b,url,w,d):
         peak=max(visits,key=lambda r:r['total'])
         assert peak['total']<=24*1024**2 and any(r['local']and r['study']for r in visits)
         print('PASS',w,peak['total'],sum(t['body']for t in traffic if t['transfer']),buffers,flush=True)
-        ans=dict(physical=False,width=w,url=p.url,href=href,passed=True,original=pr,peak=peak,steps=steps,traffic=traffic,buffers=buffers)
+        ans=dict(fromStand=args.from_stand,physical=False,width=w,url=p.url,href=href,passed=True,original=pr,peak=peak,steps=steps,traffic=traffic,buffers=buffers)
         (dest/'body.json').write_text(json.dumps(ans,indent=1,ensure_ascii=False))
     except Exception:
         print('errors',errors)

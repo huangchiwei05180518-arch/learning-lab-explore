@@ -63,7 +63,7 @@ export function anatomy(s){
     for(const a of [-1,1])tube(metal,[.329*a,.161,.201],[.355*a,.489,.426],.025);
     // A sight line to the rear window, not an opaque backdrop.
     box(ink,0,2.644,0,1.506,.33,.122);
-    sign('衛教展示',0,2.645,.067,1.421,.282,0,teal);
+    sign('人體衛教',0,2.645,.067,1.421,.282,0,teal);
     for(const a of [-1,1])tube(metal,[a*.546,2.798,0],[a*.546,4.651,0],.012);
   });
 }

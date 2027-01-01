@@ -61,17 +61,20 @@ export function fixtureAt(place){
   const bench=healthFocus(place);
   if(bench)return [bench.input,...bench.control];
   const local=site.locate(place);
-  if(local.z<site.enclosure[2]||!contains(local.x,local.z,site.approach))return null;
+  if(!contains(local.x,local.z,site.approach))return null;
   const nearby=controls.filter(([d])=>inSight(local,d.position));
   const direct=facingControl(nearby,local);
   if(direct)return direct;
-  // Preserve the original street shortcut to the separate anatomy study.
-  return Math.abs(local.x)<site.door[1]&&local.z>-.992&&inSight(local,torso.position,.81)?study:null;
+  // The doorway has a preview shortcut, not an interaction through a wall.
+  return Math.abs(local.x)<site.door[1]&&local.z>-.992&&
+    inSight(local,[0,site.enclosure[2]],.81)?['studyBody','預覽人體模型']:null;
 }
 export const walks=[clinicRoute(site,{
+  backAt:['走回醫院正門',...site.pose(site.entrances.hospital)],
   id:'hospital',near:({x,z})=>contains(x,z,site.approach)||
     !!site.annexes?.some(r=>contains(x,z,r)),
   observations:new Map([
+    ...(!site.gallery?[['沿青綠線進大廳','人體模型在大廳中央。']]:[]),
     ['從街上回望大廳','兩道自動門依序關閉，從街道看不見室內的病床和衛教站。'],
     ...units.map(({room})=>[room.caption,room.note])
   ]),
