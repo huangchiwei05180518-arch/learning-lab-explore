@@ -1,8 +1,9 @@
 import {height,stair,barriers} from '../../packages/sports-hall/v2/layout.mjs';
 import {biaStation} from '../body-composition-data.mjs';
 import {trainers,nets,stand,basin,poolWalls} from '../sports-integration.mjs?v=city-bia-visible-4';
-import {sideline,scoreEnds,showers} from './arena-fittings.js';
-import {courtside,rinseBay,screens} from './arena-kit.js';
+import {sideline,scoreEnds,showers,bathHouse} from './arena-fittings.js';
+import {courtside,rinseBay,screens,changing,dryApproach,hallTurns,poolTurns,showerTurns,returnTurns,rinsePoint} from './arena-kit.js';
+import {shareCorners} from './compact-facets.js';
 import {studio} from './studio.js';
 import {ink,oak,paper,wood,pi} from './campus-fit.js';
 
@@ -14,7 +15,12 @@ export function* arrange(list,devices,resources){
     const s=studio(list,0,0,0,49);
     draw(s,resources);
     if(draw===lobby)devices(s);
-    s.finish();yield;
+    // Same exact-corner sharing as the arcade. Compact this part only,
+    // before handing it to the streamer. Label atlases retain their UVs.
+    const start=list.length;
+    s.finish();
+    for(let i=start;i<list.length;i++)shareCorners(list[i]);
+    yield;
   }
 }
 
@@ -100,7 +106,7 @@ function fitness(s,{attendant,bodyAnalyzer}){
 
 // Place both jambs on solid walls, outside the free span of the actual
 // collision plan. Return the opening centre for the continuous floor line.
-function portal(s,x,z,alongZ,tint,name,back=name){
+function portal(s,x,z,alongZ,tint,name,back=name,lintel,inset=0){
   const cross=alongZ?'x':'z',axis=alongZ?'z':'x';
   const cut=alongZ?x:z,aim=alongZ?z:x;
   const walls=barriers.filter(b=>b[cross+'1']<cut&&cut<b[cross+'2']);
@@ -112,6 +118,14 @@ function portal(s,x,z,alongZ,tint,name,back=name){
   const {box,sign}=s;
   s.group(center[0],0,center[1],alongZ?pi/2:0,()=>{
     box(ink,0,3.891,0,width+.57,.732,.764);
+    // Hang both faces below the changing-room lid. At the pool approach
+    // the name also needs to clear the top row of controls on short screens.
+    const {y,height:letter}=lintel||{y:3.91,height:.581};
+    if(lintel){
+      box(ink,0,y,inset,width,letter+.128,inset?.12:.764);
+      const drop=3.55-y;
+      for(const side of [-1,1])box(wood,(width/2-.36)*side,y+drop*.5,inset,.107,drop,.207);
+    }
     box(tint,0,.036,0,width,.018,.69);
     for(const d of [-1,1]){
       const edge=d*(width/2+.112);
@@ -119,8 +133,9 @@ function portal(s,x,z,alongZ,tint,name,back=name){
       box(tint,edge,1.738,0,.086,3.476,.788);
       box(wood,edge,.171,0,.184,.342,.812);
       box(paper,0,3.55,d*.383,width-.08,.025,.02);
-      sign(d===1?name:back,0,3.91,d*.395,2.805,.581,d===1?0:pi,navy);
-      for(const end of [-1,1])box(tint,end*(width/2-.21),3.91,d*.394,.518,.043,.031);
+      const face=inset?inset+d*.072:d*.395;
+      sign(d===1?name:back,0,y,face,2.805,letter,d===1?0:pi,navy);
+      for(const end of [-1,1])box(tint,end*(width/2-.21),y,face,.518,.043,.031);
     }
   });
   return center;
@@ -330,10 +345,15 @@ function aquatics(s,{attendant}){
   box(ink,30.52,2.371,17.514,.268,.481,2.142);
   wetTrim(s);
   showers(s);
-  const entry=portal(s,18,21,true,water,'回大廳','更衣區');
-  const wet=portal(s,24.5,14,false,water,'泳池','更衣區');
-  floorLine(s,water,[[4.54,27.81],[14.664,27.81],[16.44,26.034],[16.44,22.14],
-    entry,[wet[0],entry[1]],wet,[wet[0],8.35]]);
+  bathHouse(s);
+  const entry=portal(s,...changing.entry,true,water,'回大廳','更衣區',changing.lintel,changing.inset);
+  const wet=portal(s,...changing.deck,false,water,'泳池','更衣區',changing.lintel);
+  floorLine(s,water,[[4.54,dryApproach[0][1]],...dryApproach.slice(1),
+    entry,...hallTurns,...poolTurns,wet,[wet[0],8.35]]);
+  // Short, distinct branches to the numbered locker and the shower aisle.
+  floorLine(s,0xbd652f,[poolTurns[0],showerTurns[0],changing.locker]);
+  floorLine(s,0x2874a1,[...showerTurns,...returnTurns,poolTurns[0]]);
+  floorLine(s,0x2874a1,[showerTurns.at(-1),rinsePoint]);
   // Continue the T marks up each touch wall. The contrasting gutter
   // remains visible above the water from the swimmer's eye height.
   const span=basin.x2-basin.x1,lane=span/5,mid=(basin.x1+basin.x2)/2;

@@ -165,6 +165,14 @@ export function createEquipment(place,button,refresh,local){
     values.set('upperLift',place.elevation>level*.5);
     for(const part of parts){
       const {channel,active,motion}=part.userData;
+      // A walk-through fixture reacts only while the visitor is on its
+      // floor. Guides and manual footsteps use the same position.
+      if(motion==='proximity'){
+        const [l,r,n,f,y]=part.userData.area;
+        part.visible=!place.room&&!place.flying&&Math.abs(place.elevation-y)<.08&&
+          place.x>=l&&place.x<=r&&place.z>=n&&place.z<=f;
+        continue;
+      }
       if(channel)part.visible=!!values.get(channel)===active;
       if(motion==='slide'){
         const {input,path,pivot}=part.userData;

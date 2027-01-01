@@ -1,7 +1,7 @@
 """Walk from the gym portal to the pool, hold forward, explicitly climb out."""
 import json,subprocess
 from math import pi,hypot
-from browser import pose,settle,GUIDE
+from browser import act,pose,settle,GUIDE
 from campus import NEAR,press
 from visit_receipt import test_visit
 from line2.foot import walk,along,look
@@ -13,8 +13,9 @@ plan=json.loads(subprocess.check_output(['node','--input-type=module','-e',"""
 import {gym} from './city/architecture/sites.js'
 import {swimLimits as pool} from './city/sports-integration.mjs'
 import {barriers} from './packages/sports-hall/v2/layout.mjs'
+import {hallTurns,poolTurns,changing,showerTurns,rinseBay,rinsePoint,returnTurns} from './city/architecture/arena-kit.js'
 const {heading,origin,position,scale}=gym;
-console.log(JSON.stringify({heading,origin,position,scale,pool,barriers}))
+console.log(JSON.stringify({heading,origin,position,scale,pool,barriers,hallTurns,poolTurns,changing,showerTurns,rinseBay,rinsePoint,returnTurns}))
 """],text=True))
 scale=plan['scale']
 ox,oz=plan['origin']
@@ -49,7 +50,32 @@ def xleg(v,val,**kw):
     p=v.page
     along(v,'z',toZ(val),0 if toZ(val)<pose(p)['z'] else pi,**kw)
 
-def enter(v):
+turns=plan['hallTurns']
+gate=plan['poolTurns']
+bench=plan['changing']['locker']
+show=plan['showerTurns']
+rinse=plan['rinsePoint']
+bayWidth=plan['rinseBay']['width']
+back=plan['returnTurns']
+
+def point(v,q,horizontal):
+    if horizontal:xleg(v,q[0])
+    else:zleg(v,q[1])
+
+def switch(v,key,device,tag):
+    start=pose(v.page)
+    for step in ['off','on','closed']:
+        a=save(v,tag+'-'+step)
+        label='關上櫃門' if key=='locker' and step=='on' else device
+        assert a['control']==key and label in a['text'],a
+        assert ('關' if step=='on' else '開') in a['text']
+        assert pose(v.page)==start
+        if step!='closed':
+            act(v.page,'e')
+            settle(v.page)
+
+
+def approach(v):
     p=v.page
     p.set_default_timeout(85000)
     v.weight('plaza')
@@ -65,10 +91,57 @@ def enter(v):
     zleg(v,21.11)
     look(p,0)
     save(v,'locker-door')
-    xleg(v,24.48)
+    # The old straight walk is a hard stop at a real opaque screen.
+    walk(v,'z',toZ(24.48),wall=True)
+    wall=save(v,'blocked')
+    assert 20.24<wall['local'][0]<20.49 and not wall['control'],wall
+    assert '07' in wall['next']
+
+def enter(v):
+    p=v.page
+    approach(v)
+    point(v,turns[0],True)
+    look(p,-pi/2)
+    save(v,'elbow')
+    for i,q in enumerate(turns[1:]):
+        point(v,q,i==1)
+    look(p,0)
+    assert '07' in save(v,'locker')['next']
+    # Walk the dry bench aisle and return to the protected shower aisle
+    # through the other opening, avoiding the playing and changing spaces.
+    xleg(v,bench[0])
+    zleg(v,bench[1])
+    look(p,0,-.095)
+    switch(v,'locker','置物櫃','07')
+    for i,q in enumerate(show[:3]):
+        point(v,q,i==1)
+    look(p,pi)
+    save(v,'service')
+    if v.w==390:
+        for j in (2,0):
+            xleg(v,rinse[0]+(j-1)*bayWidth)
+            zleg(v,rinse[1]+.38)
+            look(p,-pi/2,-.31)
+            switch(v,'shower'+str(j),'淋浴','stall-'+str(j+1))
+            zleg(v,show[3][1])
+    xleg(v,rinse[0])
+    zleg(v,rinse[1]+.38)
+    look(p,-pi/2,-.31)
+    switch(v,'shower','淋浴','centre')
+    zleg(v,show[3][1])
+    xleg(v,back[0][0])
     look(p,pi/2)
-    save(v,'locker')
+    save(v,'passage')
+    zleg(v,back[1][1])
+    xleg(v,gate[0][0])
+    look(p,pi/2)
+    save(v,'arch')
+    zleg(v,17.98)
+    look(p,pi/2,-.18)
+    assert '感應沖身' in save(v,'automatic')['where']
     zleg(v,11.15)
+    xleg(v,24.5)
+    look(p,pi/2)
     save(v,'deck')
     zleg(v,8.55)
     look(p,pi/2,-.33)
@@ -164,20 +237,32 @@ def test(v):
         save(v,'long')
         xleg(v,20.85)
         zleg(v,10.42)
-    xleg(v,24.63)
-    zleg(v,20.81)
+    xleg(v,gate[0][0])
+    zleg(v,11.95)
+    look(p,-pi/2)
+    save(v,'back-door')
+    zleg(v,15.18)
+    look(p,-pi/2,-.21)
+    save(v,'return-sensor')
+    zleg(v,gate[0][1])
     assert '更衣' in save(v,'gate')['where']
     if v.w==390:
-        xleg(v,27.88)
-        zleg(v,22.37)
-        xleg(v,29.08)
-        zleg(v,26.281)
+        xleg(v,back[1][0])
+        zleg(v,back[0][1])
+        xleg(v,rinse[0])
+        zleg(v,rinse[1]+.54)
         assert '淋浴' in save(v,'rinse')['text']
         x,_,_=contact(v,'screen',0,'z',toZ(31.8))
         assert 29.65<x<=29.811
-        xleg(v,29.06)
-        zleg(v,21.72)
+        xleg(v,rinse[0])
+        zleg(v,show[3][1])
+        xleg(v,back[0][0])
+        zleg(v,back[1][1])
 
+    for i,q in enumerate(reversed(turns)):
+        point(v,q,i%2==0)
+    look(p,pi)
+    save(v,'rejoin')
     # Return on foot through both open doorways. No navigation shortcut.
     xleg(v,16.5)
     zleg(v,27.53)

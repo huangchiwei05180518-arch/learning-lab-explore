@@ -2,12 +2,12 @@
 // basketball simulation and programme slots continue to own their stops.
 import {gym} from './sites.js';
 import {stand,sportsFoot} from '../sports-integration.mjs?v=city-bia-visible-4';
-import {courtside,viewPoint,rinsePoint,rinseBay,waterSwitch} from './arena-kit.js';
+import {courtside,viewPoint,rinsePoint,rinseBay,waterSwitch,dryApproach,hallTurns,showerTurns,returnTurns} from './arena-kit.js';
 
 const side=['主隊','客隊'],digits=['scoreHome','scoreAway'];
 const [sx,sz,sy]=viewPoint(stand),[tx,tz]=courtside.test;
 const lobby=[-3.99,27.3],bend=[lobby[0],stand.turn],corner=[-stand.lane,stand.turn];
-const east=[16.44,21],wet=rinseBay.turning,basin=[rinsePoint[0],wet[1]];
+const east=dryApproach.at(-1);
 const aisle=[corner,[-stand.lane,0],...Array.from({length:courtside.row},(_,i)=>
   [-stand.front-i*stand.depth-.48,0,(i+1)*stand.rise*gym.scale])];
 const variables=['gymPass','locker',...Array.from({length:rinseBay.count},(_,i)=>waterSwitch(i)),...digits];
@@ -30,9 +30,9 @@ export function openRound(equipment,visit){
     leg('到服務臺領班牌',desk),
     leg('沿場邊到記分臺',[tx,tz,-Math.PI/2,.008],[lobby,bend,lane,cornerSeat]),
     leg('到 A 區第 2 排',[sx,sz,Math.atan2(sx-courtside.board[0],sz),-.004,sy*gym.scale],[cornerSeat,lane,...aisle]),
-    leg('到更衣區試櫃',locker,[...aisle.slice().reverse(),[east[0],stand.turn],east,[wet[0],east[1]]]),
-    leg('進中間淋浴間',[...rinsePoint,Math.PI,-.291],[[locker[0],wet[1]],basin]),
-    leg('回服務臺交班',desk,[basin,wet,east,[east[0],26.03],[14.66,27.81],[0,27.81]]),
+    leg('到更衣區試櫃',locker,[...aisle.slice().reverse(),[east[0],stand.turn],east,...hallTurns,showerTurns[0]]),
+    leg('進中間淋浴間',[...rinsePoint,Math.PI,-.291],showerTurns),
+    leg('回服務臺交班',desk,[showerTurns.at(-1),...returnTurns,...hallTurns.slice().reverse(),...dryApproach.slice().reverse()]),
     leg('出正門回街上',gym.entrances.sports,[[0,27.87]])
   ];
   const shortcuts=[...visit.via,...legs.flatMap(leg=>leg.via)];

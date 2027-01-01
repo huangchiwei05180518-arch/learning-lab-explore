@@ -277,6 +277,9 @@ export function pathTo(place,walk,stop,advance){
   const from=[place.x,place.z,place.elevation];
   const end=[stop[1],stop[2],stop[5]||0];
   const points=[from,end,...walk.via];
+  // A guide can reserve a clear lane around a working area without
+  // making that floor impassable to visitors exploring on foot.
+  const onLane=walk.guideLane?.(from,end);
   function clear(a,b){
     let [x,z,y=0]=a;
     const distance=length(a,b),n=Math.max(1,Math.ceil(distance/.083));
@@ -285,7 +288,7 @@ export function pathTo(place,walk,stop,advance){
     for(let i=1;i<=n;i++){
       const tx=a[0]+(b[0]-a[0])*i/n,tz=a[1]+(b[1]-a[1])*i/n;
       y=advance(x,z,y,tx,tz);
-      if(y===null)return false;
+      if(y===null||onLane&&!onLane(tx,tz,y))return false;
       // A diagonal can graze the corner of a machine between samples.
       // Leave room on both sides, tapering at a user-chosen start point.
       if(margin){

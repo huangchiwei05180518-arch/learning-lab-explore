@@ -259,8 +259,11 @@ export const sportsYard=Object.freeze([
 const inside=(x,z,[l,r,n,s])=>x>=l&&x<=r&&z>=n&&z<=s;
 export const sportsGroundAt=(x,z)=>!outsideFrame(x,z)&&(sportsPaved(x,z)||
  (!inside(x,z,sportsBounds)&&sportsYard.some(rect=>inside(x,z,rect))));
+// The forecourt and the pool wing share an air boundary. The approach
+// formerly ended two metres inside the actual apron, trapping lateral flight.
+export const sportsAirspace=(x,z)=>inside(x,z,sportsYard[0]);
 export const sportsFlightArea=(x,z)=>sportsPaved(x,z)||
- inside(x,z,[west-10,-43,north-10,south+2.45]);
+ inside(x,z,[west-10,sportsYard[0][1],north-10,south+2.45]);
 
 
 function subtractRect(rect,mask){

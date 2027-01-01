@@ -1,7 +1,7 @@
 import {canopy,ribs,portico,reach as end,pieces as panels,pitch as step,bays as spans} from './arena-forms.js';
 import {skateLane} from './skate-lane.js';
 import {openRound} from './arena-round.js';
-import {rinseBay,courtside,waterSwitch} from './arena-kit.js';
+import {changing,changingEntrance,rinseBay,courtside,waterSwitch,footBath} from './arena-kit.js';
 import {shell} from './shell.js';
 import {overviewOf} from './building-view.js';
 import {height,stair} from '../../packages/sports-hall/v2/layout.mjs';
@@ -57,13 +57,26 @@ const visit=gym.route({
     [basketStop,...court],
     ['上樓進跑道',0,18.66,-1.483,-.138,h],
     ['沿跑道過彎',13.428,18.828,.176,.036,h],
-    ['下樓到更衣區',26.858,17.566,-pi/2,-.041],
+    ['下樓到更衣區',...changing.locker,-pi/2,-.041],
     ['到泳池看屋頂',25.389,12.632,.034,.337],
     ['到池邊試游',24.5,8.514,0,-.323],
     ...sportsPlan.stops,
     ['循大廳回正門',...gym.entrances.sports]
   ]
 });
+// Only the game being joined or left may be entered. All other practice
+// areas stay clear of through-traffic, independently of which bays are in use.
+visit.guideLane=(from,to)=>{
+  const ends=[from,to].filter(([,,h])=>!h).map(([x,z])=>gym.local(x,z));
+  const reserved=sportsPlan.mounted.filter(({frame,spec})=>
+    !ends.some(([u,v])=>frame.within(u,v,spec.reach,.05)));
+  if(!reserved.length)return;
+  return (x,z,height)=>{
+    if(height)return true;
+    const [u,v]=gym.local(x,z);
+    return !reserved.some(({frame,spec})=>frame.within(u,v,spec.reach,.05));
+  };
+};
 visit.beginRound=equipment=>openRound(equipment,visit);
 visit.start=outside.slice(0,2);
 // Reuse the demonstration's own approach. Moving the bay or inserting
@@ -74,12 +87,28 @@ export function courtStop(key){
   return bay?visit.stops.findIndex(([label])=>label===bay.spec.caption):-1;
 }
 visit.near=p=>!!sportsZone(p.x,p.z,p.elevation)&&p.elevation>=0;
+const lockerIndex=visit.stops.findIndex(([title])=>title==='下樓到更衣區');
+visit.entranceLabel=(p,i)=>{
+  if(p.elevation===0&&i===lockerIndex)return '到 07 置物櫃';
+  if(i===lockerIndex+1)return '經沖身道到泳池';
+};
 visit.freeStep=(p,i,guided=true)=>{
   // A walk-in has already crossed the doorway. Keep following the usual
   // 13 stops when F is active, but reset the entrance when back outside.
   if(!sportsFoot(p.x,p.z))return 0;
-  if(guided&&i)return i;
   const a=sportsFrom(p.x,p.z,p.elevation);
+  if(a.level===0&&(changingEntrance(a.x,a.z)||a.x>changing.entry[0]&&a.z>changing.deck[1])){
+    // Returning from the deck, even after a guided arrival, takes the
+    // dry aisle to the door. An early turn must not skip the locker.
+    if(i>lockerIndex+1)return visit.stops.length-1;
+    if(guided&&i>=lockerIndex)return i;
+    const [,fold,shield,left,right]=changing.walls;
+    const pastLocker=a.x>=changing.locker[0]-.5||
+      (a.x>fold[1]&&a.z>=shield[2])||
+      (a.x>left[1]&&a.x<right[0]&&a.z<=left[3]);
+    return i===lockerIndex+1||pastLocker?lockerIndex+1:lockerIndex;
+  }
+  if(guided&&i)return i;
   if(a.level===2)return 6;
   const bay=sportsPlan.mounted.find(({frame})=>frame.reach(frame.id,a.x,a.z));
   if(bay)return visit.stops.findIndex(([label])=>label===bay.spec.caption)+1;
@@ -97,7 +126,7 @@ export function fixtureAt(p){
     if(i>=0&&i<rinseBay.count)return [waterSwitch(i),'打開淋浴','關閉淋浴'];
   }
   if(a.x>courtside.test[0]-1&&a.x<courtside.desk[0]&&Math.abs(a.z)<2.16&&inSight(a,[13.1,0]))return ['scoreHome','主隊試記兩分','記分歸零'];
-  if(a.x>25.183&&a.x<29.12&&a.z>16&&a.z<19.8&&inSight(a,[30.19,17.477]))return ['locker','打開置物櫃','關上櫃門'];
+  if(a.x>footBath[1]+.36&&a.x<29.12&&a.z>16&&a.z<19.8&&inSight(a,[30.19,17.477]))return ['locker','打開置物櫃','關上櫃門'];
   if(a.x< -20&&a.x> -26.05&&a.z< -7&&a.z> -11.69&&inSight(a,[-23,-12]))return ['netLine','標出網子高度','收起高度線'];
   if(a.z>26&&a.z<=28.6&&a.x>=-10&&a.x< -5&&inSight(a,[-7.36,25.7]))return ['gymPass','領示範號碼牌','交還號碼牌'];
   if(a.z>=10.61&&a.z<13.16&&a.x>=22.43&&a.x<=27.089&&inSight(a,[25.4,-7]))return ['span','標出屋梁','收起標記'];

@@ -1,6 +1,7 @@
 // Indoor-only. The sideline faces the stands across the playing floor.
 // Moving either display does not move the game or change its rules.
-import {courtside,teamSeats,rinseBay,screens,waterSwitch} from './arena-kit.js';
+import {gym} from './sites.js';
+import {courtside,teamSeats,rinseBay,screens,waterSwitch,changing,footBath,rinseSensor} from './arena-kit.js';
 import {ink,oak,wood,paper,pi} from './campus-fit.js';
 
 const deep=0x14374d,black=0x102538,foam=0xf6eed7,rim=0xe8a54a;
@@ -164,7 +165,7 @@ export function showers(s){
   box(deep,center(screen),1.292,center(screen.slice(2)),screen[1]-screen[0],2.584,screen[3]-screen[2]);
   box(oak,screen[0]-.048,2.473,center(screen.slice(2)),.108,.139,screen[3]-screen[2]);
   for(const side of [1,-1])for(let j=0;j<4;j++){
-    const z=side===1?20.04:14.99;
+    const z=side===1?screen[3]-.45:14.99;
     box(j%2?wood:oak,screen[0]-.083,.944,z+.135*j,.154,1.873,.114);
   }
   // A side aisle, not a door in the exterior wall. All stalls open onto the
@@ -227,13 +228,99 @@ export function showers(s){
   panel(s,0x318c92,m,.023,front-.424,end-start,.692);
   // Drain / dry boundary tread and a low reflected light strip.
   for(let i=-9;i<=9;i++)panel(s,foam,m+i*.35,.025,front-.421,.119,.354);
-  floorLineWet(s);
 }
 
-function floorLineWet(s){
-  const sky=0x277fa5;
-  const [x,z]=rinseBay.turning,bay=rinseBay.start+1.5*rinseBay.width;
-  panel(s,sky,(x+bay)/2,.025,z,bay-x+.14,.14);
-  panel(s,sky,x,.025,(21+z)/2,.142,z-21);
-  panel(s,sky,bay,.025,(24.376+z)/2,.142,24.376-z);
+// The cover belongs to the inner changing block. It stays in the room
+// when the large span roof opens. Metal louvers on top are not holes.
+export function bathHouse(s){
+  const {box,group,tube,sign}=s;
+  const {walls,top}=changing;
+  const tile=0xc3dcd8,stone=0xe9e7d7,skirt=0x226878,teal=0x10828b;
+  const end=walls.at(-1),side=walls.at(-2);
+  const midX=center(end),midZ=center(side.slice(2));
+  const w=end[1]-end[0],d=side[3]-side[2];
+  // Stop short of the outside faces of the two public lintels.
+  box(0xa4bbb7,midX,top,midZ,w,.192,d);
+  box(0xeee6cf,midX,top-.106,midZ,w-.04,.032,d-.04);
+  for(const [i,[l,r,n,f]] of walls.entries()){
+    const a=(l+r)*.5,b=(n+f)*.5;
+    box(i<2?stone:tile,a,top/2,b,r-l,top,f-n);
+    box(skirt,a,.147,b,r-l+.02,.294,f-n+.02);
+    box(i<2?oak:teal,a,2.95,b,r-l+.025,.16,f-n+.025);
+    box(deep,a,top+.073,b,r-l+.03,.236,f-n+.03);
+  }
+  // Conceal the bench and the glass at the ends of both approach aisles.
+  // Narrow timber fins and a rounded handrail give the two returns depth.
+  for(const [i,z] of [[0,21],[1,24.31]]){
+    const [l]=walls[i];
+    group(l,0,z,-pi/2,()=>{
+      for(let k=-7;k<=7;k++)box(k%3?wood:oak,k*.183,1.59,.028,.121,2.546,.047);
+      for(const k of [-1,1])box(deep,k*.997,.924,.094,.067,.14,.087);
+      tube(ink,[-1.223,.947,.145],[1.223,.947,.145],.039,.039,8);
+      box(deep,0,2.43,.08,2.056,.544,.073);
+      sign(i?'← 置物櫃':'更衣 →',0,2.43,.119,1.974,.454,0,'#14374d');
+    });
+  }
+  const [l,r,n,f]=walls[2],sx=(r+l)*.5;
+  // Two physical faces with separate fronts. The shower signs only face
+  // the inside of the return and never show backwards through the tile.
+  for(const k of [-1,1]){
+    const z=k<0?n:f,yaw=k<0?pi:0;
+    box(deep,sx,1.87,z+k*.031,2.672,.545,.061);
+    sign(k<0?'← 淋浴   泳池 →':'← 預沖往泳池',sx,1.87,z+k*.066,2.574,.466,yaw,'#14374d');
+    tube(skirt,[l+.23,.893,z+k*.09],[r-.23,.893,z+k*.09],.041,.041,8);
+  }
+  sign('← 往大廳',walls[0][1]+.006,1.85,21,1.518,.423,pi/2,'#815332');
+  sign('← 置物櫃',19.573,1.843,end[2]-.006,1.732,.405,pi,'#14374d');
+  sign('回大廳 →',22.008,1.843,end[2]-.006,1.737,.41,pi,'#815332');
+  for(const x of [19.6,24.85,28.47,33.43]){
+    box(skirt,x,top+.105,midZ,.091,.085,d-.12);
+    for(const z of [17.64,21.12,24.05]){
+      box(0x83999a,x,top-.157,z,.554,.074,1.549);
+      box(0xfff8dd,x,top-.198,z,.439,.033,1.421);
+    }
+  }
+  for(const x of [21.92,31.13]){
+    box(0x56767a,x,top+.184,20.72,2.38,.206,2.22);
+    for(let j=-3;j<=3;j++)box(tile,x,top+.362,20.72+j*.278,2.22,.087,.246,.38);
+  }
+  preSwim(s);
+}
+
+// The shower aisle is for changing and individual controls. Both ways
+// onto the deck pass through the same hands-free rinse and slotted drain.
+function preSwim(s){
+  const {box,tube,sign,part}=s;
+  const [l,r,n,f]=footBath;
+  const x=(l+r)*.5,z=(n+f)*.5,w=r-l;
+  const metal=0x8eacb5;
+  box(0x619ea6,x,.013,z,w,.016,f-n);
+  for(const k of [-1,1]){
+    const wall=k<0?l:r;
+    box(0x235c6a,wall,1.37,z,.115,2.74,.643);
+    box(oak,wall-k*.064,1.37,z,.029,2.72,.25);
+    box(deep,x,.035,z+.76*k,w,.018,.133);
+    for(let j=-7;j<=7;j++)box(metal,x+j*.115,.05,z+.76*k,.046,.017,.118);
+    tube(metal,[wall,1.97,z],[wall-.15*k,2,z],.085,.062,9);
+  }
+  box(deep,x,2.68,z,w,.429,.553);
+  for(const k of [-1,1])sign('感應沖身',x,2.683,z+k*.282,w-.16,.389,k>0?0:pi,'#154961');
+  for(const k of [-1,1]){
+    box(metal,x+k*.496,2.413,z,.442,.102,.406);
+    box(foam,x+k*.496,2.351,z,.397,.04,.379);
+  }
+  const area=[...gym.bounds(rinseSensor),0];
+  part({motion:'proximity',area},()=>{
+    for(const k of [-1,1]){
+      box(0x80f3e5,x,2.457,z+k*.277,w-.22,.049,.035);
+      for(let i=0;i<7;i++){
+        // Spray onto the shoulders, keeping the guided eye line clear
+        // on both the outbound and the slightly angled return path.
+        const px=x+k*(.412+i*.049),pz=z+Math.sin(i*2.76)*.514;
+        const origin=i>3?[x+k*(w/2-.164),1.988,z]:[x+k*.496,2.33,z+.076*k];
+        tube(i%3?0x99daf6:0xe1fbff,origin,[px,.082,pz],.009,.014,4,true);
+        box(0xe1fbff,px,.063,pz,.077,.052,.077,0,i);
+      }
+    }
+  });
 }

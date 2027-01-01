@@ -57,7 +57,7 @@ import {cinemaVerticalZone,validMallElevation,stairEyeLevel,atStair,belt} from '
 import {mallRoomAt} from './mall-layout.js';
 import * as T from '../vendor/three.module.js';
 import {sportsPlan} from './architecture/arena-zones.js';
-import {stand,standLens,lobbyLift,onStandSteps,sportsAdvance,sportsFoot,sportsZone,sportsAction,sportsWater,waterPose,swimLimits,returnSwimFrame,sportsFrom,worldSports,sportsFlightArea,sportsGroundAt,sportsSkyFloor,CITY_SPORTS_SCALE} from './sports-integration.mjs?v=city-bia-visible-4';
+import {stand,standLens,lobbyLift,onStandSteps,sportsAdvance,sportsFoot,sportsZone,sportsAction,sportsWater,waterPose,swimLimits,returnSwimFrame,sportsFrom,worldSports,sportsAirspace,sportsFlightArea,sportsGroundAt,sportsSkyFloor,CITY_SPORTS_SCALE} from './sports-integration.mjs?v=city-bia-visible-4';
 import {batchMeshes, batchedCampus, overview} from './world.js?v=island-streets-1';
 import {canWalk,halls,hallAt,plazaTargets,plazaStart,sportsDoor,doors,enterRoom,outsideDoor,roomWalkable,roomAdvance,roomStep,pavilionRoof,facingDoor} from './places.js?v=island-streets-1';
 import {skiSeal,droneSeal,fieldDesks} from './challenge-labels.js?v=1';
@@ -2105,10 +2105,10 @@ export async function startWalk(canvas, onChange, onLost, {stage,cards=new Map()
       &&!newInteriorAt(x,z)&&!forecourtRestCovered(x,z)&&pierStage(x,z)!=='service'
       &&!landsideIndoor(x,z)&&!waferInteriorAt(x,z)&&!powerInteriorAt(x,z)&&!mallRoomAt(x,z)));
   }
-  // Refuse an obstructed landing over the guardhouse, drill yard or planted roof.
+  // Refuse an obstructed landing over the camp, sports hall or planted roof.
   // Stay above that point so the visitor can move to the adjacent grass.
   function landingZone(){
-    return campAirspace(place.x,place.z)||!!rainDeck&&gridHall.within(place.x,place.z,rainDeck.yard,2);
+    return campAirspace(place.x,place.z)||sportsAirspace(place.x,place.z)||!!rainDeck&&gridHall.within(place.x,place.z,rainDeck.yard,2);
   }
   function postHold(){
     return place.flying&&landingZone()&&

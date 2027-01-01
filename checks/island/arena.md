@@ -25,4 +25,13 @@
 
 - `node checks/island/pool-walls.mjs` 驗兩扇門、斜切門柱、舊存檔、五道來回與實際場館網格的近裁切距離。
 - `python checks/island/pool_walls.py --out /tmp/gym-walk --width 1280 390 320` 由廣場選地圖的體育館，從正門步行穿過更衣區到池畔，下水游到另一端，持續前進、轉頭、上岸、再下水回游。離池後正面與斜向貼隔牆，390 另走沿牆和淋浴隔間，最後原路步行出館。可加 `--url` 與 `--source` 指定正式站及頁尾完整來源版號。
-- 另列補強項目。更衣動線應避開桌球與擊劍，沖淋與下水次序須有可辨提示，兩端要有池長與水深標示，出發台要保留通行、轉身和上下水空間。這些未計入本次碰撞修復。
+- 兩端池長、水深與出發台另列。應先核實可游淨長、設備尺度與安全空間，再放標示和設備。
+
+## 從大廳到池畔
+
+沿正門側的藍綠線往右走。經過練習區的外緣，在「更衣」入口向右轉，繞過木隔屏再向左。沿橘線到 07 櫃。以 E 開關櫃門，循藍線到淋浴間，每間都可以各自開關。沿「預沖往泳池」回到感應沖身道，穿過水簾才到池畔。池邊往回走時，預沖道另一端可折回大廳，無須穿過任何淋浴隔間。按 F 可銜接原本的導覽。
+
+- 參照上列東京體育館的平面圖與實景，分開泳池入口、更衣座椅和通過走道。參照 Sport England [共融場館指引](https://www.sportengland.org/guidance-and-support/facilities-and-planning/design-and-cost-guidance/accessible-inclusive) Part D 第 47–48 頁與第 93 頁的轉折遮蔽和外部視線，以及[泳池指引](https://www.sportengland.org/guidance-and-support/facilities-and-planning/design-and-cost-guidance/swimming-pools)的入池前沖洗。島上為教學場景，無實體建物法規認證。
+- `arena-kit.js` 是櫃體、隔屏、低天花、進出轉折、三個淋浴間、感應區與動線的共同座標。F 導覽沿服務走道繞過未參訪的練習區。邊界讀取當前設備的互動範圍。自由步行仍可入內。更動時同時檢查淨寬和上下樓的視線。揭頂與旋轉只移除大屋頂。更衣區維持固定內蓋，池岸和大廳各有實牆擋視線。體育館上空沿用受阻時的「移至空地」，飛回門前才可降落。
+- `node checks/island/bath-privacy.mjs` 對已組裝的場館從跑道、大廳、池邊、揭頂和外牆抽驗遮蔽，並檢查該看得見的門口和隔間內部。另驗三間銜接導覽、感應水流、雙向通行與低空阻擋。
+- 在 `checks/island/` 用 `bath_views.py` 走全程 13 站並揭頂旋轉。以 `bath_rail.py` 從二樓繞到欄杆回望，`bath_flight.py` 由街上起飛、試降和沿外側回來，`bath_guide.py` 在第一道隔屏與第一間淋浴接續 F。以 `arena_shift.py` 驗證計分、看台覆核、開關櫃門及淋浴和最後交班。各自使用獨立的 `--out` 資料夾。
