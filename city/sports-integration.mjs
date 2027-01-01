@@ -75,6 +75,17 @@ export function waterPose(x,z,elevation){
  const [u,v]=gym.world(clamp(p.x,x1,x2),clamp(p.z,z1,z2));
  return {x:u,z:v,elevation};
 }
+// As the return swimmer approaches the changing-room door, keep its
+// lintel below the portrait controls and water in the lower frame.
+// Never move the eye or save a different orientation. Fade out on tilt.
+export function returnSwimFrame(p,aspect,height,ease){
+ if(p.room||p.flying||!(p.elevation<0)||aspect>=1.1||!sportsFoot(p.x,p.z))return;
+ const {z,yaw,pitch}=gym.locate(p);
+ const facing=ease(-Math.cos(yaw),.52,.94);
+ const near=ease(z,swimLimits.z2-6,swimLimits.z2-.2);
+ const weight=near*facing*(1-ease(Math.abs(pitch+.12),.085,.49))*(1-ease(aspect,.85,1.1));
+ if(weight)return {tilt:weight*.105,extra:11*weight*(1-ease(height,566,835))};
+}
 export function sportsWater(x,z,elevation,action){
  // A stale button or held input can never send the swimmer to the other bank.
  if(!action||sportsAction(x,z,elevation)!==action)return null;

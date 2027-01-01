@@ -55,7 +55,7 @@ import {cinemaVerticalZone,validMallElevation,stairEyeLevel,atStair,belt} from '
 import {mallRoomAt} from './mall-layout.js';
 import * as T from '../vendor/three.module.js';
 import {sportsPlan} from './architecture/arena-zones.js';
-import {stand,standLens,lobbyLift,onStandSteps,sportsAdvance,sportsFoot,sportsZone,sportsAction,sportsWater,waterPose,swimLimits,sportsFrom,worldSports,sportsFlightArea,sportsGroundAt,sportsSkyFloor,CITY_SPORTS_SCALE} from './sports-integration.mjs?v=city-bia-visible-4';
+import {stand,standLens,lobbyLift,onStandSteps,sportsAdvance,sportsFoot,sportsZone,sportsAction,sportsWater,waterPose,swimLimits,returnSwimFrame,sportsFrom,worldSports,sportsFlightArea,sportsGroundAt,sportsSkyFloor,CITY_SPORTS_SCALE} from './sports-integration.mjs?v=city-bia-visible-4';
 import {batchMeshes, batchedCampus, overview} from './world.js?v=island-streets-1';
 import {canWalk,halls,hallAt,plazaTargets,plazaStart,sportsDoor,doors,enterRoom,outsideDoor,roomWalkable,roomAdvance,roomStep,pavilionRoof,facingDoor} from './places.js?v=island-streets-1';
 import {skiSeal,droneSeal,fieldDesks} from './challenge-labels.js?v=1';
@@ -209,6 +209,11 @@ function frameArch(camera,place,height){
   return weight*clamp(top-edge+.13,near,.52);
 }
 function frameExhibit(camera,place,height){
+  const swim=returnSwimFrame(place,camera.aspect,height,T.MathUtils.smoothstep);
+  if(swim){
+    camera.fov=Math.max(camera.fov,72+swim.extra);
+    return swim.tilt;
+  }
   const lobby=lobbyLift(place,T.MathUtils.smoothstep);
   if(lobby)return lobby;
   if(!place.room&&!place.flying&&!place.elevation&&fireLookoutAt(place.x,place.z)==='observe')
