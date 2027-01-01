@@ -233,6 +233,17 @@ for(const block of blocks.filter(b=>b.preview)){
   for(const _ of build(pieces)){/* finish every room */}
   // The rear yard streams separately but shares the two gallery buildings'
   // world coordinates. Its work stations must follow the longer gallery.
+  if(block.id==='water-tower'){
+    const {tower}=await import('../../city/architecture/z01-ground.js');
+    const {lots:{W:[west,north,east,south]}}=await import('../../city/architecture/reserves.js');
+    assert.deepEqual(block.bounds,[west,east,north,south]);
+    const bounds=new T.Box3().setFromObject(batchMeshes(pieces));
+    assert.ok(bounds.min.x>=west&&bounds.max.x<=east&&bounds.min.z>=north);
+    // The southern pair of bollards straddles the threshold by its radius.
+    assert.ok(bounds.max.z<=south+.124&&Math.abs(bounds.max.y-tower.top)<.001);
+    assert.ok(canWalk(tower.axis,tower.service)&&!canWalk(tower.x,tower.z));
+    continue;
+  }
   if(!block.site){
     const {post}=await import('../../city/camp-exhibition.js');
     assert.equal(block.id,'camp-yard');

@@ -1,34 +1,34 @@
 import {lawn,paving} from './ground-finish.js';
-import {approaches,earth,northWalk,rise,gauges,fork} from './architecture/z01-ground.js';
+import {approaches,earth,northWalk,waterWalk,rise,gauges,fork,tower,waterBed} from './architecture/z01-ground.js';
 import {emergencyApron,notch,dockX,refugeX,responseRoute,traceLine} from './architecture/priority-lane.js';
 
 const charcoal=0x294844,oak=0xad7850,brass=0xe6b25b,blue=0x276da4;
 const turf=(x,z)=>[x,rise(x,z)-.015,z];
 // A continuous edge, mitered at the bends. Neither route is a row of
 // overlapping boxes. The two inlays meet at the fork north of the grove.
-function greenway(surface){
-  const points=northWalk.map(([x,z])=>[x,z>0?-.28:z]);
+function greenway(surface,spur=false){
+  const points=spur?[...waterWalk,[tower.axis,tower.desk-.4]]:northWalk.map(([x,z])=>[x,z>0?-.28:z]);
   const unit=(i,j)=>{
     const dx=points[j][0]-points[i][0],dz=points[j][1]-points[i][1],d=Math.hypot(dx,dz);
     return [dz/d,-dx/d];
   };
-  const bands=[-.746,-.702,-.609,.609,.702,.746];
+  const bands=spur?[-.723,-.68,-.575,.575,.68,.723]:[-.746,-.702,-.609,.609,.702,.746];
   const strips=points.map(([x,z],i)=>{
     const [a,b]=i?unit(i-1,i):unit(0,1);
     const [c,d]=i<points.length-1?unit(i,i+1):[a,b],k=1+a*c+b*d;
     return bands.map(w=>{
       const u=x+w*(a+c)/k,v=z+w*(b+d)/k;
-      return [u,rise(u,v)+(z> -1?.098:.046),v];
+      return [u,rise(u,v)+(spur?.055:z> -1?.098:.046),v];
     });
   });
-  for(const side of [0,1]){
+  for(const side of spur?[0]:[0,1]){
     const panel=[[],[],[]];
     for(let i=1;i<strips.length;i++){
       if(Number(points[i][0]>0)!==side)continue;
       const p=strips[i-1],q=strips[i];
       for(let k=0;k<5;k++)panel[Math.min(k,4-k)].push(...p[k],...q[k],...p[k+1],...p[k+1],...q[k],...q[k+1]);
     }
-    surface(panel[0],charcoal);surface(panel[1],approaches[side].color);surface(panel[2],paving);
+    surface(panel[0],charcoal);surface(panel[1],spur?tower.color:approaches[side].color);surface(panel[2],paving);
   }
 }
 export function surveyGround(b,surface){
@@ -40,9 +40,32 @@ export function surveyGround(b,surface){
     }
     surface(mesh,lawn);
   }
-  greenway(surface);
+  greenway(surface);greenway(surface,true);
+  const [splitX,splitZ]=waterWalk[0];
+  b.rod(paving,splitX,.043,splitZ,1.081,.064,1.081);
+  b.rod(charcoal,splitX,.078,splitZ,.341,.014,.341);
+  b.rod(brass,splitX,.089,splitZ,.257,.011,.257);
+  // A low planted edge gives a visible boundary behind the meter.
+  const {x:bx,z:bz,w,d,h}=waterBed;
+  b.box(0xb3ab8e,bx,.413,bz,w,.435,d);
+  b.box(charcoal,bx,.641,bz,w,.049,d);
+  b.rod(0x8d6644,bx-.584,1.364,bz,.108,1.413,.108);
+  b.ball(0x387866,bx-.601,h-.942,bz,.643,.942,.418);
+  b.ball(0x639355,bx-.228,2.242,bz,.534,.537,.4);
+  for(const [dx,r,leaf]of [[-.872,.375,0x5f8649],[-.37,.26,0x8dac54],[.275,.405,0x558354],[.836,.349,0x758e42]])
+    b.ball(leaf,bx+dx,.627+r*.655,bz,r,r*1.44,r);
+  // The low cross-pipe is the fixed +0.88 m datum. It also marks the
+  // closest safe reading position, even while the detail is streaming.
+  const {axis,desk,outlet}=tower;
+  const tap=desk+.796;
+  b.rod(charcoal,axis,outlet,tap,.068,1.153,.068,0,0,Math.PI/2);
+  for(const side of [-1,1]){
+    const u=axis+.501*side;
+    b.rod(blue,u,.57,tap,.073,.652,.073);
+    for(const y of [.421,.829])b.rod(brass,u,y,tap,.084,.073,.084);
+  }
   // Low datum posts. Both faces use the existing street sign atlas.
-  for(const {x,z,color} of approaches){
+  for(const {x,z,color,id} of approaches){
     const y=rise(x,z);
     b.box(charcoal,x,y+.72,z,1.153,1.49,.159);
     for(const sign of [-1,1]){
@@ -54,7 +77,12 @@ export function surveyGround(b,surface){
     for(const face of [-1,1]){
       const plate=(u,v,w,h,tint,angle=0)=>
         b.box(tint,x+u,y+v,z+face*.093,w,h,.012,0,0,angle);
-      if(x===0){
+      if(id==='water-path'){
+        // The common face is read from opposite sides. Point west
+        // towards the waterworks and east towards the return walk.
+        plate(0,.824,.66,.068,paving);
+        for(const side of [-1,1])plate(-face*.219,.824+side*.112,.346,.069,paving,face*side*.786);
+      }else if(x===0){
         plate(0,.613,.064,.441,paving);
         for(const side of [-1,1]){
           plate(side*.148,.921,.404,.084,side<0?0x6bdbb7:0xffba76,side*.72);

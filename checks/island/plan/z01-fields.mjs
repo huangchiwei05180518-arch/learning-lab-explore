@@ -8,7 +8,7 @@ import {rainGate} from '../../../city/power-hall.js';
 import {terrainHeight} from '../../../city/terrain.js';
 import {streetStep,roofAt,flightClear} from '../../../city/walk.js';
 import {airfield} from '../../../city/architecture/sites.js';
-import {northWalk,approaches,grove} from '../../../city/architecture/z01-ground.js';
+import {northWalk,approaches,grove,tower,towerBlocked} from '../../../city/architecture/z01-ground.js';
 import {lots,sewer,feed} from '../../../city/architecture/reserves.js';
 
 const plan=source();
@@ -57,7 +57,12 @@ for(const [id,[l,n,r,b]] of Object.entries(lots)){
   for(let x=l+.125;x<r;x+=.25)for(let z=n+.125;z<b;z+=.25){
     const y=terrainHeight(x,z);
     if(streetStep(x,z,0,x,z)!==0)blocked.push([x,z,roofAt(x,z)]);
-    assert.ok(flightClear(x,z,4),id+' air survey');
+    const crown=id==='W'&&Math.hypot(tower.x-x,tower.z-z)<tower.r+.23;
+    assert.equal(flightClear(x,z,4),!crown,id+' air survey');
+    if(id==='W'){
+      assert.ok(flightClear(x,z,tower.top),'water tank overflight');
+      assert.equal(streetStep(x,z,0,x,z)===null,towerBlocked(x,z),'supply parcel at '+[x,z]);
+    }
     highest=Math.max(highest,roofAt(x,z));
     high=Math.max(y,high);low=Math.min(y,low);samples++;
   }
@@ -67,6 +72,7 @@ for(const [id,[l,n,r,b]] of Object.entries(lots)){
   // Existing pillars at the east edge of the parking reservation must
   // remain clear. Keep the original tree line inside the future park.
   if(id==='K')assert.ok(blocked.every(([x,z])=>x>=-51&&z>=48&&z<=51));
+  else if(id==='W')assert.ok(blocked.length>0&&highest===tower.top);
   else if(id!=='P')assert.deepEqual(blocked,[],id);
 }
 const gravity=linear(sewer),supply=linear(feed);

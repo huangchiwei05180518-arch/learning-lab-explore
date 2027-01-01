@@ -22,7 +22,8 @@ const near={
 // from the same records as the map icons, as per-vertex attributes. The
 // cropped badge is reused on side walls and at close range. No font loads.
 const leaf='M12 21V11M12 16C4 16 3 11 3 5C9 5 12 8 12 13M12 17C21 16 21 9 21 3C15 4 12 7 12 13';
-const park=approaches.map(p=>({...p,path:leaf}));
+const drop='M12 2C10 6 4 10 4 14A8 8 0 0 0 20 14C20 10 14 6 12 2ZM8 14Q8 18 12 18';
+const park=approaches.map(p=>({...p,path:p.id.startsWith('water-')?drop:leaf}));
 const back={name:'回廣場',color:0xa35b2b,path:'M12 21V3M5 10L12 3L19 10'};
 let sheet;
 function lettering(){

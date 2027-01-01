@@ -2,6 +2,7 @@ import {fireLookoutAt} from '../fire-lookout.js?v=island-streets-1';
 import {post,onCampWalk} from '../camp-exhibition.js?v=city-camp-indoors-1';
 import {cleanProfile} from './wafer-forms.js';
 import {greenSlope,teachingSilhouette} from './slope-forms.js';
+import {tower,rise,bollards} from './z01-ground.js';
 import {roomAsset} from './interior-plan.js';
 import {marketSilhouette} from './garden-forms.js';
 import {hospitalStreet} from './civic-landmarks/hospital-exterior.js';
@@ -174,10 +175,26 @@ function postProfile(b){
   for(const u of post.posts)rect(u,0x214353,1.55,3.1);
   rect(post.shade,0x2e5261,3.067,.182);
 }
+// The same drum, cap, desk and gate stay visible during a slow import.
+function towerProfile(b){
+  const {x,z,axis,desk,entrance,r}=tower,teal=0x196978,ivory=0xefe9d3;
+  b.rod(0x203e46,x,.241,z,1.25,.418,1.25);
+  b.rod(ivory,x,1.87,z,.626,2.85,.626);
+  b.rod(teal,x,3.29,z,1.24,.31,1.24);
+  b.rod(ivory,x,4.77,z,1.32,2.69,1.32);
+  b.rod(teal,x,4.98,z,1.337,1.255,1.337);
+  b.rod(0x203e46,x,6.12,z,r,.115,r);
+  b.cone(teal,x,6.356,z,1.399,.382,1.399);
+  b.box(teal,axis,1.226,desk,1.17,.878,.405);
+  for(const u of [-.5,.5])b.box(0x203e46,axis+u,.711,desk,.115,.952,.307);
+  for(const u of bollards)b.rod(0x203e46,u,rise(u,entrance)+.49,entrance,.116,.98,.116);
+}
 // Use the same lazy request and retry policy for outdoor and indoor
 // entries. The district owner alone decides whether a response may mount.
 export const blocks=[
-  {id:'camp-yard',places:[],bounds:post.bounds,range:9.45,preview:postProfile,
+  {id:tower.id,places:[],bounds:tower.bounds,range:7,preview:towerProfile,statusName:tower.name,
+    load:roomAsset('./water-tower.js')},
+  {id:'camp-yard',places:[],bounds:post.bounds,statusName:'軍營',range:9.45,preview:postProfile,
     load:roomAsset('./camp-yard.js')},
   {id:spaceCentre.id,site:spaceCentre,places:['spaceport'],range:5.81,frontDoor:true,
     preview:launchProfile,load:roomAsset('./spaceport.js')},
@@ -645,7 +662,7 @@ export function createBlocks({scene,software,equipment,refresh,frameInlay,measur
     }
     if(target===shuttleBlock){
       if(!besideBus(place))return '';
-    }else if(!target?.places.length&&target?.id!=='camp-yard')return '';
+    }else if(!target?.places.length&&!target?.statusName)return '';
     // A map arrival on the signed approach already belongs to its door.
     // Reserve the guide before the near module arrives, including on the
     // outer part of the lane where passing traffic needs no loading UI.
@@ -684,6 +701,7 @@ export function createBlocks({scene,software,equipment,refresh,frameInlay,measur
       load(room,rec.child,false);
       return true;
     },
+    statusName:()=>blocks.find(b=>b.id===owner)?.statusName,
     doorway:()=>rooms.get(owner)?.door,
     doorwayModel:()=>rooms.has(owner)?active.get(owner)?.model:null,
     showing:id=>!!active.get(id)?.model?.visible,

@@ -15,7 +15,7 @@ import {model as shadowModel,measure as readShadow} from './shadow/model.mjs';
 import {galleryAt,galleryDevice,galleryLens} from './architecture/museum-layout.js';
 import {createVisit,indoorFloor,toShuttle,toMarket,interchange,guideSpeed,mallExit} from './architecture/visits.js';
 import {apronAt} from './architecture/priority-lane.js';
-import {fieldRoof,vergeAt} from './architecture/z01-ground.js';
+import {fieldRoof,vergeAt,tower} from './architecture/z01-ground.js';
 import {lawn} from './ground-finish.js';
 import {biaStation} from './body-composition-data.mjs';
 import {shotFor,positionInFlight} from '../packages/sports-hall/v2/activity.mjs';
@@ -1311,7 +1311,7 @@ export async function startWalk(canvas, onChange, onLost, {stage,cards=new Map()
     const door=blocks.doorway();
     if(door)return halls[door.id].name;
     if(landing==='sports')return '體育館';
-    return districtById.get(landing)?.name||districtAt(place.x,place.z,place.elevation)?.name;
+    return blocks.statusName()||districtById.get(landing)?.name||districtAt(place.x,place.z,place.elevation)?.name;
   }
   function showLoading(status,room){
     if(loading){
@@ -1387,6 +1387,9 @@ export async function startWalk(canvas, onChange, onLost, {stage,cards=new Map()
   // previous image while another scene loads or owns the same canvas.
   let resizePending=true,viewWidth,viewHeight;
   const skyTags=createSkyTags(viewer,refresh);
+  // The compass is mounted by createSkyTags, after the fixed HUD keys.
+  // Keep its first tap after a pan, without turning a drag into a click.
+  bindAction(viewer.querySelector('#nearby-map'));
   const inSight=owner=>owner==='plaza'?campus.visible:owner==='camp-visitor'?
     (districtGroups.get('camp-visitor/low')?.visible||districtGroups.get('camp-visitor/far')?.visible):blocks.showing(owner);
   function streetside({x,z}){
@@ -1595,6 +1598,7 @@ export async function startWalk(canvas, onChange, onLost, {stage,cards=new Map()
       if(item.userData.lintel)frameInlay(item);
       else duty.showPass(item);
     }
+    if(blocks.showing(tower.id))blocks.present(tower.id,arenaRound?.waterLevel??0);
     if(blocks.showing('camp-yard'))blocks.present('camp-yard',duty.journal);
     if(!movie&&blocks.showing('mall'))blocks.present('mall',sale);
     if(blocks.showing('grid'))blocks.present('grid',rain.log.sample);

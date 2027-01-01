@@ -869,8 +869,10 @@ function showState(next){
   const guided=(!next.inRoom||touring)&&!overview&&!next.flying&&!aboard&&!cameraMode&&!expansion.active&&
     (waiting||next.roomUnavailable||!$('building-visit').hidden);
   const twoThumbs=viewer.hasAttribute('data-thumb');
+  // A choice can temporarily replace F. Retain the walking header until
+  // the round ends so its line count cannot move the embedded viewport.
   if(lead)setText(lead,!engine&&!booting?'圖文備援｜3D 未載入。點選場館或開啟地圖直達，再點展項操作。'
-    :twoThumbs?'左手推搖桿移動，右手滑動轉向。':guided?walkLead:originalLead);
+    :twoThumbs?'左手推搖桿移動，右手滑動轉向。':(guided||next.arenaRound)?walkLead:originalLead);
   const learned=!cameraMode&&!expansion.active&&next.arrival;
   const path=guided&&next.path;
   const gateHint=next.connection&&next.gate===1&&!next.guiding?
@@ -890,7 +892,7 @@ function showState(next){
   const device=next.railwayDevice;
   const check=slip&&ticket.arrived&&rail?.at===ticket.arrived.id?
     ticket.complete?'票面和下車站相同。':'下車站與票面不同，可搭回大廳月台。':'';
-  const wayNote=next.inspection||check||(!cameraMode&&!next.guiding&&next.labFeedback)||(art&&next.artFeedback)||pressResult||learned||gateHint||((!cameraMode&&!expansion.active&&(readingNote(next.readingNook)||fireLookoutNote(next.fireLookout)||museumShadowNote(next.museumShadow)))||previousWay);
+  const wayNote=next.inspection||check||(!cameraMode&&!next.guiding&&next.labFeedback)||(art&&next.artFeedback)||pressResult||learned||(!cameraMode&&!expansion.active&&(device==='startRound'&&next.verge?.id==='water-tower'?'靜水壓示意。留意指針和藍色水柱。':next.verge?.note))||gateHint||((!cameraMode&&!expansion.active&&(readingNote(next.readingNook)||fireLookoutNote(next.fireLookout)||museumShadowNote(next.museumShadow)))||previousWay);
   readingDock.hidden=!engine||!!cameraMode||expansion.active||next.readingNook!=='read';
   campusWay.classList.toggle('market-note',!!(next.market||next.court));
   // A walk in progress owns the strip even when it passes another route.
@@ -912,7 +914,7 @@ function showState(next){
   const patrol=engine&&!cameraMode&&!expansion.active&&!path&&!next.inspection&&next.arenaRound;
   roundAlt.hidden=!patrol?.alt;
   if(!roundAlt.hidden)setText(roundAlt,patrol.alt);
-  roundQuit.hidden=!patrol?.note||patrol.done;
+  roundQuit.hidden=!patrol?.note||patrol.done||patrol.quit===false;
   const flatLab=inLab&&next.roomUnavailable&&next.near==='physics';
   const recovery=flatLab?'可先讀圖解，或按「原地重試」。'
     :touring?'可按「原地重試」，或先回廣場。':'可先按「觀察」閱讀，或按「原地重試」。';
@@ -1020,6 +1022,7 @@ function showState(next){
       :next.waferArea==='良率監控室'?'先在牆邊檢查良率，再到交接臺回想合格顆數。'
       :next.wafer==='hall'||next.wafer==='observation'?'走近地面編號操作設備，完成後循原門回街道。'
       :next.verge?.id==='urgent-turn'?'沿斑馬紋走到紅棚。藍線留給救護車。'
+      :next.verge?.note?next.verge.note
       :next.verge?'沿綠邊走西口、橘邊走東口，兩側都能繞回廣場。'
       :next.shoreRoute?'沿青綠標線走到客運棧橋；循金黃標線可走回市中心站街側。'
       :expansion.place?.observations?.length?'點眼前的生物或開啟觀察選單。用箭頭移動，連按兩下空白鍵起飛。'
