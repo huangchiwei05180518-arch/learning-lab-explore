@@ -600,10 +600,10 @@ body:has(#alpine-board) .article-header,body:has(#alpine-board) main.article-flo
 </style><style id="alpine-r73-inline">
 #diagram .r73-context{margin:.75rem 0;line-height:1.65;min-width:0;overflow-wrap:anywhere}
 #diagram .r73-term{display:inline;margin:0;padding:0;border:0;background:none;color:inherit;scroll-margin-top:5rem}
-#diagram .r73-term>summary{display:inline;list-style:none;cursor:pointer;color:#236252;font-weight:700;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.2em;white-space:normal}
+#diagram .r73-term>summary{display:inline;list-style:none;cursor:pointer;font:inherit;color:inherit;letter-spacing:inherit;text-decoration:none;white-space:normal;padding:0;margin:0;border:0;background:none;vertical-align:baseline}
 #diagram .r73-term>summary::-webkit-details-marker{display:none}
-#diagram .r73-term>summary::after{content:" ＋";font-size:.78em}
-#diagram .r73-term[open]>summary::after{content:" −"}
+#diagram .r73-term>summary::after,#diagram .r73-term[open]>summary::after{content:none}
+#diagram .r73-term>summary:hover{background:#e5efe7;border-radius:2px}
 #diagram .r73-term>summary:focus-visible,#diagram .r73-close:focus-visible{outline:2px solid currentColor;outline-offset:3px;border-radius:2px}
 #diagram .r73-card-body{display:block;box-sizing:border-box;width:100%;max-width:100%;min-width:0;margin:.45rem 0 .7rem;padding:.7rem .85rem;border:1px solid #b8c8bc;border-left:3px solid #54816c;border-radius:.5rem;background:#f4f8f3;color:#243c32;overflow-wrap:anywhere;font-size:.94em;line-height:1.6}
 #diagram .r73-card-body p{margin:0 0 .4rem}
@@ -612,6 +612,12 @@ body:has(#alpine-board) .article-header,body:has(#alpine-board) main.article-flo
 #diagram .r73-close:not([hidden]){display:inline-block;margin:.5rem 0 0 .5rem;min-height:36px;padding:.2rem .65rem;border:1px solid currentColor;border-radius:.3rem;background:transparent;color:inherit;cursor:pointer;font:inherit}
 #diagram .r73-reading{margin:1rem 0;max-width:100%;min-width:0}
 @media(max-width:780px){#diagram .r73-card-body{padding:.63rem .7rem}}
+/* Native details remain unchanged in script-off. Enhanced summaries are always closed;
+   existing card nodes are moved, not copied, to a fixed sibling at the end of #diagram. */
+#diagram .r76-portal{position:fixed!important;inset:auto;left:var(--r75-left,12px);top:var(--r75-top,12px);width:var(--r75-width,min(380px,calc(100vw - 24px)));max-width:calc(100vw - 24px);max-height:var(--r75-height,calc(100vh - 24px));min-width:0;margin:0!important;overflow:auto;overscroll-behavior:contain;z-index:1000;box-shadow:0 8px 28px #17392b33;border:1px solid #9db4a4;border-radius:8px;background:#fff;color:#243c32}
+#diagram .r76-portal[hidden],#diagram .r76-portal[popover]:not(:popover-open){display:none!important}
+#diagram .r76-portal:not([hidden]){display:block}
+@media(max-width:780px){#diagram .r76-portal{padding:.7rem .75rem}}
 </style>
 <style id="alpine-r74-real-photo">
 #diagram .r4-main-art.r74-photo-main{position:relative;overflow:hidden;max-width:100%;min-width:0}
@@ -780,13 +786,92 @@ body:has(#alpine-board) .article-header,body:has(#alpine-board) main.article-flo
 })();
 </script><script id="alpine-r73-inline-focus">
 (()=>{'use strict';
- const bind=()=>document.querySelectorAll('details[data-inline-knowledge]').forEach(card=>{
-  const term=card.querySelector(':scope > summary'),close=card.querySelector(':scope > .r73-card-body > .r73-close');
-  if(!term||!close)return;
-  const shut=()=>{card.open=false;term.focus({preventScroll:true});const r=term.getBoundingClientRect();if(r.top<0||r.bottom>innerHeight)term.scrollIntoView({block:'nearest'});};
-  close.hidden=false;close.addEventListener('click',shut);
-  card.addEventListener('keydown',e=>{if(e.key==='Escape'&&card.open){e.preventDefault();e.stopPropagation();shut();}});
- });
+ const bind=()=>{
+  const host=document.getElementById('diagram');if(!host)return;
+  const cards=[...host.querySelectorAll('details[data-inline-knowledge]')],states=[];let active=null,frame=0,observer=null,pendingOutside=null;
+  const modalOpen=()=>Boolean(document.querySelector('dialog[open]'));
+  const owns=(state,node)=>Boolean(node&&(state.card.contains(node)||state.body.contains(node)));
+  const vw=()=>{const v=window.visualViewport;return {x:v?.offsetLeft||0,y:v?.offsetTop||0,w:v?.width||innerWidth,h:v?.height||innerHeight};};
+  const apply=(state)=>{
+   if(active!==state||state.body.hidden)return;const a=state.term.getBoundingClientRect(),v=vw(),pad=12;
+   const width=Math.min(380,Math.max(1,v.w-2*pad)),heightBound=Math.min(460,Math.max(1,v.h-2*pad));
+   const left=Math.max(v.x+pad,Math.min(a.left,v.x+v.w-width-pad));
+   const body=state.body;body.style.setProperty('--r75-width',width+'px');body.style.setProperty('--r75-height',heightBound+'px');
+   const height=Math.min(heightBound,body.getBoundingClientRect().height||heightBound);
+   const below=v.y+v.h-pad-(a.bottom+8),above=a.top-8-(v.y+pad);
+   let top=below>=height?(a.bottom+8):above>=height?(a.top-8-height):Math.max(v.y+pad,Math.min(a.bottom+8,v.y+v.h-pad-height));
+   top=Math.max(v.y+pad,Math.min(top,v.y+v.h-pad-height));body.style.setProperty('--r75-left',left+'px');body.style.setProperty('--r75-top',top+'px');
+  };
+  const schedule=()=>{if(frame)return;frame=requestAnimationFrame(()=>{frame=0;if(active)apply(active);});};
+  const restore=(state)=>{if(state?.term.isConnected)state.term.focus({preventScroll:true});};
+  const close=(state,returnFocus=false)=>{
+   if(!state)return;if(active===state)active=null;
+   if(observer){observer.disconnect();observer=null;}
+   if(state.topLayer){try{if(state.body.matches(':popover-open'))state.body.hidePopover()}catch{}}
+   state.body.hidden=true;state.card.open=false;state.term.setAttribute('aria-expanded','false');
+   if(returnFocus)restore(state);
+  };
+  const open=(state,focus=false)=>{
+   if(active&&active!==state)close(active,false);active=state;
+   // Never open the inline details in enhanced mode: that native layout caused a line-box jump.
+   state.card.open=false;state.term.setAttribute('aria-expanded','true');state.body.hidden=false;
+   if(state.topLayer){try{if(!state.body.matches(':popover-open'))state.body.showPopover()}catch{state.body.removeAttribute('popover');state.topLayer=false;}}
+   apply(state);schedule();
+   if(observer)observer.disconnect();if(typeof ResizeObserver==='function'){observer=new ResizeObserver(schedule);observer.observe(state.body);}
+   if(focus)state.close.focus({preventScroll:true});
+  };
+  for(const card of cards){
+   const term=card.querySelector(':scope > summary'),body=card.querySelector(':scope > .r73-card-body'),button=body?.querySelector(':scope > .r73-close');
+   if(!term||!body||!button)continue;
+   const wasOpen=card.open;
+   const state={card,term,body,close:button,topLayer:typeof body.showPopover==='function'&&typeof body.hidePopover==='function'};
+   // Preserve actual old node, IDs, listeners, images and URLs; no cloned HTML, no duplicate data.
+   body.hidden=true;body.classList.add('r76-portal');
+   if(!body.id)body.id='alpine-r76-card-'+card.dataset.inlineKnowledge;
+   if(state.topLayer)body.setAttribute('popover','manual');
+   host.append(body);card.open=false;button.hidden=false;term.setAttribute('aria-controls',body.id);term.setAttribute('aria-expanded','false');
+   states.push(state);
+   term.addEventListener('click',e=>{e.preventDefault();if(active===state)close(state,true);else open(state,true);});
+   button.addEventListener('click',()=>close(state,true));
+   // External legacy ancestor reveal is still supported, without the native open layout.
+   card.addEventListener('toggle',()=>{if(card.open){card.open=false;if(active!==state)open(state,false);}});
+   if(wasOpen)open(state,false);
+  }
+  const hashReveal=()=>{
+   let id;try{id=decodeURIComponent(location.hash.slice(1))}catch{return}
+   if(!id)return;const target=document.getElementById(id);if(!target)return;
+   const state=states.find(s=>s.card===target||s.body===target||s.body.contains(target));if(!state)return;
+   for(let p=state.card.parentElement;p;p=p.parentElement)if(p.tagName==='DETAILS')p.open=true;
+   open(state,false);state.term.scrollIntoView({block:'nearest'});schedule();
+   if(target!==state.card&&target!==state.body&&state.body.contains(target))target.scrollIntoView({block:'nearest'});
+  };
+  document.addEventListener('pointerdown',e=>{
+   pendingOutside=null;if(!active||modalOpen()||owns(active,e.target))return;
+   const interactive=e.target?.closest?.('a,button,input,select,textarea,summary,[tabindex]');
+   pendingOutside={state:active,restore:!interactive};
+  },true);
+  document.addEventListener('pointercancel',()=>{pendingOutside=null},true);
+  // Click follows native pointer focus. Restore noninteractive outside clicks after that native focus,
+  // even if focusin already closed the prior panel; interactive outside targets retain their focus.
+  document.addEventListener('click',e=>{
+   if(modalOpen()){pendingOutside=null;return;}
+   const pending=pendingOutside;pendingOutside=null;
+   if(pending&&!owns(pending.state,e.target)){
+    if(active===pending.state)close(pending.state,false);
+    if(pending.restore&&!active)restore(pending.state);
+    return;
+   }
+   if(active&&!owns(active,e.target)){
+    const interactive=e.target?.closest?.('a,button,input,select,textarea,summary,[tabindex]');
+    close(active,!interactive);
+   }
+  },true);
+  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&active&&!modalOpen()){pendingOutside=null;e.preventDefault();e.stopPropagation();close(active,true);}},true);
+  document.addEventListener('focusin',e=>{if(active&&!modalOpen()&&!owns(active,e.target))close(active,false);});
+  addEventListener('hashchange',hashReveal);hashReveal();
+  addEventListener('resize',schedule,{passive:true});addEventListener('scroll',schedule,{passive:true});
+  if(window.visualViewport){visualViewport.addEventListener('resize',schedule,{passive:true});visualViewport.addEventListener('scroll',schedule,{passive:true});}
+ };
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',bind,{once:true});else bind();
 })();
 </script>
