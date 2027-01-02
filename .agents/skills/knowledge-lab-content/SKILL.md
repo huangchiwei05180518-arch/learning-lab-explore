@@ -1,11 +1,11 @@
 ---
 name: knowledge-lab-content
-description: 互動知識實驗室的文章、觀念頁與知識卡寫作、三種內容的分工、圖解與版面規範：標題與章節結構、通用不過期的內容、引用、用詞與學名、原創圖解、照片授權、共用樣式、文末區塊、發布流程與檢查清單。限 learning-lab-explore 的文章頁，不適用知識島空間工程。
+description: 互動知識實驗室的文章、觀念卡與知識卡寫作、三種內容的分工、圖解與版面規範：標題與章節結構、通用不過期的內容、引用、用詞與學名、原創圖解、照片授權、共用樣式、文末區塊、發布流程與檢查清單。限 learning-lab-explore 的文章頁，不適用知識島空間工程。
 ---
 
 # 知識文章寫作與版面規範
 
-**v1.3.0**。以 [Git 正本](https://github.com/huangchiwei05180518-arch/learning-lab-explore/blob/main/.agents/skills/knowledge-lab-content/SKILL.md) 為準。改任何一篇文章（生態、宇宙、人體、物理、農業）、觀念頁或知識卡之前先讀全文，改完用文末的檢查清單逐項核對。知識島的建築、地形與場景用 [knowledge-island-spatial-planning](../knowledge-island-spatial-planning/SKILL.md)。
+**v1.4.0**。以 [Git 正本](https://github.com/huangchiwei05180518-arch/learning-lab-explore/blob/main/.agents/skills/knowledge-lab-content/SKILL.md) 為準。改任何一篇文章（生態、宇宙、人體、物理、農業）、觀念卡或知識卡之前先讀全文，改完用文末的檢查清單逐項核對。知識島的建築、地形與場景用 [knowledge-island-spatial-planning](../knowledge-island-spatial-planning/SKILL.md)。
 
 版型基準是高山篇 `ecosystem-alpine-story.html`；先定版共用元件，再分批套用。重點是清楚，不是每篇都填滿所有區塊。
 
@@ -119,34 +119,33 @@ description: 互動知識實驗室的文章、觀念頁與知識卡寫作、三�
 
 **改完同步**：執行 `node tools/sync-knowledge-cards.mjs [批次.json]`。它會檢查字數、圖片和欄位，並更新搜尋資料（`unified-search-data.js`）、資料庫的文字目錄（`articles.html`）、文章裡的文中小卡與 `content-catalog.js`。改過資料檔，記得把引用它的頁面 `?v=` 一起更新。
 
-## 十一、三種內容與觀念頁
+## 十一、三種內容與觀念卡
 
 ### 三種內容怎麼分
 
 | 類型 | 回答什麼 | 篇幅 | 放在哪裡 |
 |---|---|---|---|
 | 知識卡 | 一個名詞是什麼 | 定義加解釋 80～150 字 | `knowledge-card-data.js`（第十節） |
-| 觀念 | 一個原理怎麼運作 | 約 300～600 字，一張核心圖解或互動 | 獨立頁面 `concept-*.html`（本節） |
+| 觀念卡 | 一個原理怎麼運作 | 約 300～600 字，一張核心圖解或互動 | `data/concept-pages.json`，原地打開（本節） |
 | 文章 | 一個問題帶出的完整故事 | 依內容，分章節 | 文章頁（第一～九節） |
 
 - 只是定義一個名詞、一張圖就說完的，是**知識卡**，不放進觀念區。
-- 要一步步推理、能畫成一張原理圖的，是**觀念**。
-- 有開場問題、多個章節、實地例子的，是**文章**。文章引用觀念頁，不把整個觀念重講一遍。
+- 要一步步推理、能畫成一張原理圖的，是**觀念卡**。
+- 有開場問題、多個章節、實地例子的，是**文章**。文章引用觀念卡，不把整個觀念重講一遍。
 
-### 觀念頁的固定結構
+### 觀念卡的固定結構
 
-每個觀念一頁，檔名 `concept-<主題>-<id>.html`（通用的數學觀念可省主題，如 `concept-probability-density.html`）。頁面由 `tools/build-concept-pages.py` 依 `data/concept-pages.json` 產生，不手改 HTML；要改內容就改 JSON 再重跑。順序固定：
+觀念卡和知識卡一樣在原地打開，不跳頁：桌機是置中的卡片，手機從下方滑出、占滿畫面。內容正本是 `data/concept-pages.json`，改完執行 `python3 tools/build-concept-cards.py`，它會產生 `concept-card-data.js`、舊網址的轉址頁和專題頁的觀念路線；不手改產生的檔案。卡片由 `concept-card.js`、`concept-card.css` 顯示。順序固定：
 
-1. **標題與一句話原理**：`h1` 是觀念名稱，副標是這頁要回答的一個問題；導言只用一句話說出原理。
-2. **一張核心圖解或互動**：原創 SVG 放在 `assets/concept-diagrams/`，圖說開頭寫「原創示意｜」。一張圖講得清，就不加第二張。
-3. **一步步看懂**：兩到三步，每步一兩句，照推導或因果順序排，段末寫依據。
-4. **常見誤解**：一個最常見的錯誤想法，寫成「誤解」加「其實」兩句。
-5. **相關觀念與知識卡**：先備觀念（附為什麼要先讀）、接著會用到它的觀念、相關知識卡與文章。
-6. **來源**：收合的 `details.eco-sources`，每一步都要能在來源中找到依據。
+1. **標題與一句話原理**：觀念名稱，副標是這張卡要回答的一個問題，下面一句話說出原理。
+2. **核心圖解與步驟**：一張原創 SVG（`assets/concept-diagrams/`，圖說開頭寫「原創示意｜」），旁邊兩到三步，每步一兩句，照推導或因果順序排。這兩部分一打開就看得到。
+3. **收合的部分**：「常見誤解」（誤解加其實兩句）、「相關觀念」（先備、接著會用到它、對照，點了在同一張卡裡換成那個觀念）、「相關文章」、「來源」。每一步都要能在來源中找到依據。
+4. **路線**：卡片底部有上一站、下一站、「在量子觀念路線中看」和「在量子知識圖中看」。
 
-- 同一條學習路線上的觀念（例如量子力學），頁首寫「第 n 站，共 N 站」，頁尾有上一站與下一站；路線總覽放在專題頁（如 `series-quantum.html#concept-route`），由同一支工具產生。
-- 搜尋列表的觀念項目用一句話原理當摘要，縮圖用核心圖解。
-- 拆頁時，舊的錨點連結（如 `quantum.html#concept-phase`）要繼續能用。
+- **在哪裡打開**：任何連結加上 `data-concept-card="id"` 就會在原地打開觀念卡；`href` 寫 `series-quantum.html?concept=id#route-id`，沒有執行程式時也能到路線上打開同一張卡。文章裡提到觀念時用 `<a class="concept-term" …>`，樣式和知識卡的詞一樣是虛線底線，每篇每個觀念只標第一次。頁面要載入 `concept-card.css`、`concept-card-data.js`、`concept-card.js`，新頁面要加進 JSON 的 `cardPages`。
+- **路線總覽**：同一條學習路線的觀念，依順序列在專題頁（如 `series-quantum.html#concept-route`），每一項點了就打開觀念卡。
+- **搜尋列表**：觀念項目用一句話原理當摘要、核心圖解當縮圖，點了在列表上打開觀念卡。
+- **舊網址**：以前的 `concept-*.html` 保留成轉址頁，打開路線上對應的觀念卡；`quantum.html#concept-…` 仍打開知識圖。
 
 ## 十二、發布與驗收清單
 
@@ -161,7 +160,7 @@ description: 互動知識實驗室的文章、觀念頁與知識卡寫作、三�
 - [ ] 正文圖說沒有作者和授權；`data-zoom-caption` 有；來源區收合，數量正確。
 - [ ] 只用共用樣式與設計變數；改過共用 CSS 時，所有頁面的 `?v=` 都已更新。
 - [ ] 文末依序是回到開頭＋標為讀完、相關閱讀與探索、收合的來源區。
-- [ ] 內容放對類型：名詞是知識卡、原理是觀念頁、完整故事是文章；觀念頁照固定結構，由 `tools/build-concept-pages.py` 產生。
+- [ ] 內容放對類型：名詞是知識卡、原理是觀念卡、完整故事是文章；觀念卡照固定結構，由 `tools/build-concept-cards.py` 產生，文章裡的觀念用 `data-concept-card` 原地打開。
 - [ ] 已跑 `tools/index-diagrams.py`；搜尋和文章列表顯示新標題。
 - [ ] 知識卡有六個部分、定義 30 字內、正文 80–150 字、每張有圖；合併的卡有轉址；已跑 `tools/sync-knowledge-cards.mjs`。
 - [ ] 作者自測後已合併部署；非作者正式站桌機、390px、320px抽驗，版號及未驗項已記。

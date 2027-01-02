@@ -780,6 +780,8 @@ function toggleInlineCard(id){
 }
 let conceptDialog, conceptTrigger;
 function openConceptCard(item, trigger){
+  // 觀念卡（concept-card.js）載入時，觀念一律用它在原地打開。
+  if(item?.type==='concept'&&window.ConceptCard?.has(item.id))return window.ConceptCard.open(item.id,trigger);
   if(!item?.inlineConcept||typeof HTMLDialogElement==='undefined')return false;
   if(!conceptDialog){
     conceptDialog=el('dialog','concept-card-dialog');
