@@ -92,3 +92,10 @@
 .ds-list > li{border-bottom:1px solid var(--color-line)}
 
 :where(.ds-link,.ds-button,.ds-list a):focus-visible{outline:3px solid var(--color-focus);outline-offset:2px}
+
+/* ---- Subject colours: each subject changes only its accent (the 10%) and tints; everything else stays shared ---- */
+.theme-mars{--color-accent:#9a3b1f;--color-accent-hover:#7a2d16;--color-accent-soft:#f4e4dc;--color-surface:#f5efe9;--color-line:#e4d9cf;--color-line-strong:#cbb8a8}
+.theme-moon{--color-accent:#2c5470;--color-accent-hover:#1f3f55;--color-accent-soft:#e1eaf0;--color-surface:#eef2f4;--color-line:#d8e0e5;--color-line-strong:#b4c3cd}
+.theme-quantum{--color-accent:#4b3f8f;--color-accent-hover:#382e6e;--color-accent-soft:#e7e4f3;--color-surface:#f1f0f7;--color-line:#dedbeb;--color-line-strong:#bfb9d8}
+.theme-human{--color-accent:#8c2f4b;--color-accent-hover:#6e2238;--color-accent-soft:#f3e1e6;--color-surface:#f6eff1;--color-line:#e6d8dc;--color-line-strong:#cdb6bd}
+.theme-farm{--color-accent:#5b6a1c;--color-accent-hover:#465214;--color-accent-soft:#eceedc;--color-surface:#f3f4ea;--color-line:#dfe2cd;--color-line-strong:#c1c6a2}
