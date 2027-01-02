@@ -2,13 +2,35 @@
 fetching it, using the same entrance as the independent 22-stop walk."""
 from math import pi
 from browser import pose,settle
-from campus import press
+from campus import press,view as scroll_view
 from clinic_shift import entry,card,choose
 from field_walk import at,forward,go
 from frame_samples import PROBE,collect
 from line2.foot import look
 from visit_receipt import test_visit
 from window_route import start,capture
+
+
+def sign_clearance(v,tag):
+    """Read the hanging board in the screenshot below the actual HUD."""
+    from PIL import Image
+    rect=v.page.evaluate("""()=>{
+      const root=document.querySelector('#viewer'),r=root.getBoundingClientRect();
+      const x=r.x+r.width/2,d=.09*r.height;
+      const rows=[...root.querySelectorAll('button')].map(b=>b.getBoundingClientRect())
+        .filter(b=>b.height&&b.left<x+d&&b.right>x-d&&b.top<r.top+.24*r.height);
+      return [x,d,Math.max(0,r.top,...rows.map(b=>b.bottom)),r.top+.38*r.height]
+    }""")
+    mid,r,stop,end=map(round,rect)
+    with Image.open(v.dest/(tag+'.png')) as img:
+        pixels=img.convert('RGB').load()
+        ink=[]
+        for y in range(stop,end):
+            row=[pixels[x,y] for x in range(mid-r,mid+r)]
+            if sum(a<58 and b<130 and c<137 and c>=a+9 for a,b,c in row)>.9*r:
+                ink.append(y)
+    assert len(ink)>=8 and ink[0]-stop>=6,(tag,rect,ink)
+    v.data.setdefault('signs',{})[tag]=dict(controls=stop,top=ink[0],gap=ink[0]-stop)
 
 
 def check(v):
@@ -62,6 +84,15 @@ def check(v):
     assert stand['where'].endswith('衛教操作區') and stand['control']=='studyBody'
     assert abs(view['x']+22.035)<.01 and abs(view['z']+2.244)<.01
     assert p.locator('.city-body-stage').count()==0
+    sign_clearance(v,'model')
+    for mode in ('false','true'):
+        press(p,'#scene-fullscreen')
+        p.locator(f'#scene-fullscreen[aria-pressed={mode}]').wait_for()
+        scroll_view(p)
+        if mode=='false':
+            assert capture(v,'model-inline')['control']=='studyBody'
+            sign_clearance(v,'model-inline')
+        assert pose(p)==view
     v.weight('education')
     if v.w==390:
         look(p,pi/2)

@@ -23,7 +23,7 @@ import {shotFor,positionInFlight} from '../packages/sports-hall/v2/activity.mjs'
 import {chargePower,shootingWindow} from '../packages/sports-hall/v2/shot-controls.mjs';
 import {stationIndoorAt,stationZoneAt,stationFlightArea} from './island-station.js';
 import {hospitalPlan} from './architecture/civic-landmarks/hospital-plan.js';
-import {hospitalAreaAt,hospitalInteriorAt,clinicDesk,bed,healthFocus} from './hospital-lobby.js?v=city-hospital-lobby-1';
+import {hospitalAreaAt,hospitalInteriorAt,clinicDesk,bed,torso,healthFocus} from './hospital-lobby.js?v=city-hospital-lobby-1';
 import {createCampShift} from './camp-shift.js';
 import {inGarden,atRainWing} from './architecture/rain-plan.js';
 import {createCareVisit} from './care-visit.js';
@@ -464,6 +464,12 @@ if(hospitalPlan.services){
   const [x,z,yaw]=clinic.pose([door.axis,clinic.entrances.hospital[1]-.733,0]);
   signViews.push({x,z,yaw,w:.989,h:1.179,r:.74*clinic.scale,edge:.56});
 }
+if(clinic.gallery){
+  // Keep the sign above the head and the label below the feet visible
+  // together. Reserve the two HUD rows in a short embedded viewer.
+  const [x,z,yaw]=clinic.pose(torso.views[0]);
+  signViews.push({x,z,yaw,w:.54,h:.82,headroom:109,r:.49*clinic.scale,edge:.66});
+}
 for(const {view} of clinic.gallery?.items||[]){
   const [x,z,yaw]=clinic.pose(view);
   signViews.push({x,z,yaw,w:.955,h:.915,r:.77*clinic.scale,edge:.556});
@@ -523,11 +529,11 @@ if(spaceCentre.gallery){
 // The desks are closer together than the walking camera's easing
 // distance. Keep the widest requested frame through a turn, rather than
 // resetting to the street lens between two neighbouring controls.
-function frameReadout(camera,place){
+function frameReadout(camera,place,height){
   if(place.elevation||place.flying)return false;
   const {aspect,fov}=camera;
   let reading=false;
-  for(const {x,z,yaw,w,h,r,edge=-.87} of signViews){
+  for(const {x,z,yaw,w,h,r,edge=-.87,headroom} of signViews){
     const dx=place.x-x,dz=place.z-z;
     if(Math.abs(dx)>2.92*r||Math.abs(dz)>2.92*r)continue;
     // Walking backwards puts more of a sign in view. Allow a wider
@@ -537,7 +543,8 @@ function frameReadout(camera,place){
     const weight=(1-T.MathUtils.smoothstep(reach,.46,2.92))*
       T.MathUtils.smoothstep(Math.cos(place.yaw-yaw),edge,.9);
     if(!weight)continue;
-    const angle=Math.min(131,2*Math.atan(Math.max(h,w/aspect))*180/Math.PI);
+    const half=headroom&&height>0?h/(1-2*Math.min(.27,headroom/height)):h;
+    const angle=Math.min(131,2*Math.atan(Math.max(half,w/aspect))*180/Math.PI);
     camera.fov=Math.max(camera.fov,T.MathUtils.lerp(fov,angle,weight));
     if(weight>.44)reading=true;
   }
@@ -1228,7 +1235,7 @@ export async function startWalk(canvas, onChange, onLost, {stage,cards=new Map()
       if(viewer.classList.contains('city-demo'))camera.fov=Math.max(camera.fov,81);
       if(!place.room){
         camera.fov=activityLens(place,camera.aspect,camera.fov);
-        readingBoard=frameReadout(camera,place);
+        readingBoard=frameReadout(camera,place,viewHeight);
       }
       camera.rotation.order='YXZ';
       const below=metroLevel(place.x,place.z,place.elevation);
