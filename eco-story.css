@@ -760,8 +760,14 @@ body:has(.eco-story) .article-header{
   color:var(--alp-muted);
 }
 #diagram .eco-src-list > li.eco-src-text{grid-template-columns:minmax(0,1fr)}
-#diagram .eco-src-num{
+#diagram .eco-src-list .eco-src-num{
   display:inline-grid;
+  box-sizing:border-box;
+  padding:0;
+  border:0;
+  min-height:0;
+  min-width:0;
+  line-height:1;
   place-items:center;
   width:1.7rem;
   height:1.7rem;
@@ -773,7 +779,7 @@ body:has(.eco-story) .article-header{
   font-weight:800;
   text-decoration:none!important;
 }
-a.eco-src-num:hover{background:#cfe0d2}
+#diagram .eco-src-list a.eco-src-num:hover{background:#cfe0d2}
 #diagram .eco-src-list strong{display:block;color:var(--alp-ink);font-size:.92rem;line-height:1.4}
 #diagram .eco-src-list strong a{color:#1f4f3b;text-underline-offset:3px;overflow-wrap:anywhere}
 #diagram .eco-src-list .eco-src-use{display:block}
@@ -867,3 +873,4 @@ a.eco-src-num:hover{background:#cfe0d2}
   #diagram details.eco-sources > summary{padding:.5rem .8rem}
   #diagram .eco-sources-body{padding:.1rem .8rem .9rem}
 }
+#diagram .alp-ending-box .article-recommendation-link :is(.alpine-standalone-return-label,.alpine-embedded-return-label){color:inherit;font-size:inherit;font-weight:inherit}
