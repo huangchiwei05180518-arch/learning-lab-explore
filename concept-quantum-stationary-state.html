@@ -10,7 +10,7 @@
   <link rel="stylesheet" href="diagram-reader.css?v=1">
   <link rel="stylesheet" href="site-design.css?v=2">
   <link rel="stylesheet" href="eco-story.css?v=13">
-  <link rel="stylesheet" href="concept-page.css?v=1">
+  <link rel="stylesheet" href="concept-page.css?v=2">
   <script src="diagram-reader.js?v=1" defer></script>
 </head>
 <body class="continuous-article diagram-edition concept-page theme-quantum" data-reading-mode="scroll">
@@ -19,20 +19,23 @@
   <nav class="article-classification" aria-label="觀念分類"><a href="articles.html?content=concept&amp;topic=physics#search">物理觀念</a></nav>
   <article class="eco-story" id="quantum-stationary-state" aria-labelledby="concept-title">
     <header class="alp-hero-head">
-      <p class="alp-eyebrow">觀念｜物理　量子力學觀念路線第 16 站，共 28 站</p>
+      <p class="alp-eyebrow">量子力學觀念路線　第 16 站，共 28 站</p>
       <h1 class="alp-title" id="concept-title">定態<span>波函數隨時間在變，落點分布為什麼可能不變？</span></h1>
       <p class="alp-lead">能量本徵態隨時間只多了一個整體相位，所以 |ψ|² 和位置的機率分布保持不變。</p>
     </header>
 
-    <figure class="alp-diagram-card concept-figure" id="concept-diagram">
-      <div class="alp-visual"><img src="assets/concept-diagrams/quantum-stationary-state.svg" alt="能量本徵態隨時間增加整體相位，但前後位置密度曲線相同。" width="640" height="320" decoding="async"></div>
-      <figcaption class="alp-caption"><span>原創示意｜能量本徵態隨時間增加整體相位，但前後位置密度曲線相同。</span><a class="alp-zoom-link" href="assets/concept-diagrams/quantum-stationary-state.svg" data-diagram-asset aria-label="放大圖解：定態" data-zoom-caption="能量本徵態隨時間增加整體相位，但前後位置密度曲線相同。 · 本站原創示意">放大圖解 <span aria-hidden="true">↗</span></a></figcaption>
-    </figure>
-
     <section class="alp-section" id="concept-steps" aria-labelledby="concept-steps-title">
-      <div class="alp-section-head"><span class="alp-step">01</span><h2 id="concept-steps-title">一步步看懂</h2></div>
-      <ol class="est-steps concept-steps"><li><b>1</b><span>位能不隨時間改變時，能量為 E 的解可以寫成 Ψ(x,t) = ψ(x)·e^(−iEt/ℏ)。</span></li><li><b>2</b><span>取大小平方時，|e^(−iEt/ℏ)|² = 1，時間因子消失。</span></li><li><b>3</b><span>因此 |Ψ(x,t)|² = |ψ(x)|²，任何時刻測位置，分布都一樣。</span></li></ol>
-      <p class="concept-cite">（依據：<a href="#source-os-73">OpenStax 7.3</a>）</p>
+      <div class="alp-section-head"><span class="alp-step">01</span><h2 id="concept-steps-title">看圖，一步步看懂</h2></div>
+      <div class="alp-figure-row concept-core">
+        <figure class="alp-diagram-card concept-figure" id="concept-diagram">
+          <div class="alp-visual"><img src="assets/concept-diagrams/quantum-stationary-state.svg" alt="能量本徵態隨時間增加整體相位，但前後位置密度曲線相同。" width="640" height="320" decoding="async"></div>
+          <figcaption class="alp-caption"><span>原創示意｜能量本徵態隨時間增加整體相位，但前後位置密度曲線相同。</span><a class="alp-zoom-link" href="assets/concept-diagrams/quantum-stationary-state.svg" data-diagram-asset aria-label="放大圖解：定態" data-zoom-caption="能量本徵態隨時間增加整體相位，但前後位置密度曲線相同。 · 本站原創示意">放大 <span aria-hidden="true">↗</span></a></figcaption>
+        </figure>
+        <div class="alp-question concept-steps-box">
+          <ol class="est-steps concept-steps"><li><b>1</b><span>位能不隨時間改變時，能量為 E 的解可以寫成 Ψ(x,t) = ψ(x)·e^(−iEt/ℏ)。</span></li><li><b>2</b><span>取大小平方時，|e^(−iEt/ℏ)|² = 1，時間因子消失。</span></li><li><b>3</b><span>因此 |Ψ(x,t)|² = |ψ(x)|²，任何時刻測位置，分布都一樣。</span></li></ol>
+          <p class="concept-cite">（依據：<a href="#source-os-73">OpenStax 7.3</a>）</p>
+        </div>
+      </div>
       
     </section>
 
@@ -46,7 +49,7 @@
 
     <section class="alp-section" id="concept-related" aria-labelledby="concept-related-title">
       <div class="alp-section-head"><span class="alp-step">03</span><h2 id="concept-related-title">相關觀念與知識卡</h2></div>
-      <h3>先讀這些</h3><ul class="concept-links"><li><a href="concept-quantum-schrodinger-equation.html">薛丁格方程</a><span>從定態方程找能量本徵態，再由含時方程讀出整體相位因子。</span></li></ul><h3>接著會用到它</h3><ul class="concept-links"><li><a href="concept-quantum-energy-levels.html">離散能階</a><span>先區分一個定態的能量與任意疊加態的能量測量結果。</span></li><li><a href="concept-quantum-infinite-well.html">無限深位能井</a><span>逐個求井內的定態，再用兩端 ψ＝0 篩出可能的能量。</span></li><li><a href="concept-quantum-finite-well.html">有限深位能井</a><span>束縛定態的能量決定井內振盪與井外衰減。</span></li></ul>
+      <div class="concept-related-grid"><div><h3>先讀這些</h3><ul class="concept-links"><li><a href="concept-quantum-schrodinger-equation.html">薛丁格方程</a><span>從定態方程找能量本徵態，再由含時方程讀出整體相位因子。</span></li></ul></div><div><h3>接著會用到它</h3><ul class="concept-links"><li><a href="concept-quantum-energy-levels.html">離散能階</a><span>先區分一個定態的能量與任意疊加態的能量測量結果。</span></li><li><a href="concept-quantum-infinite-well.html">無限深位能井</a><span>逐個求井內的定態，再用兩端 ψ＝0 篩出可能的能量。</span></li><li><a href="concept-quantum-finite-well.html">有限深位能井</a><span>束縛定態的能量決定井內振盪與井外衰減。</span></li></ul></div></div>
     </section>
   </article>
 

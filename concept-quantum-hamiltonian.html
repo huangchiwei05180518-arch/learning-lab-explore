@@ -10,7 +10,7 @@
   <link rel="stylesheet" href="diagram-reader.css?v=1">
   <link rel="stylesheet" href="site-design.css?v=2">
   <link rel="stylesheet" href="eco-story.css?v=13">
-  <link rel="stylesheet" href="concept-page.css?v=1">
+  <link rel="stylesheet" href="concept-page.css?v=2">
   <script src="diagram-reader.js?v=1" defer></script>
 </head>
 <body class="continuous-article diagram-edition concept-page theme-quantum" data-reading-mode="scroll">
@@ -19,20 +19,23 @@
   <nav class="article-classification" aria-label="觀念分類"><a href="articles.html?content=concept&amp;topic=physics#search">物理觀念</a></nav>
   <article class="eco-story" id="quantum-hamiltonian" aria-labelledby="concept-title">
     <header class="alp-hero-head">
-      <p class="alp-eyebrow">觀念｜物理　量子力學觀念路線第 14 站，共 28 站</p>
+      <p class="alp-eyebrow">量子力學觀念路線　第 14 站，共 28 站</p>
       <h1 class="alp-title" id="concept-title">哈密頓算符<span>方程裡哪一部分代表系統的能量？</span></h1>
       <p class="alp-lead">哈密頓算符 Ĥ 對應系統的總能量，一維粒子的 Ĥ 是動能項加上位能項。</p>
     </header>
 
-    <figure class="alp-diagram-card concept-figure" id="concept-diagram">
-      <div class="alp-visual"><img src="assets/concept-diagrams/quantum-hamiltonian.svg" alt="一維模型的哈密頓算符由動能算符與位能項相加。" width="640" height="320" decoding="async"></div>
-      <figcaption class="alp-caption"><span>原創示意｜一維模型的哈密頓算符由動能算符與位能項相加。</span><a class="alp-zoom-link" href="assets/concept-diagrams/quantum-hamiltonian.svg" data-diagram-asset aria-label="放大圖解：哈密頓算符" data-zoom-caption="一維模型的哈密頓算符由動能算符與位能項相加。 · 本站原創示意">放大圖解 <span aria-hidden="true">↗</span></a></figcaption>
-    </figure>
-
     <section class="alp-section" id="concept-steps" aria-labelledby="concept-steps-title">
-      <div class="alp-section-head"><span class="alp-step">01</span><h2 id="concept-steps-title">一步步看懂</h2></div>
-      <ol class="est-steps concept-steps"><li><b>1</b><span>不考慮相對論時，粒子的能量是 E = p²/2m + U(x)，也就是動能加位能。</span></li><li><b>2</b><span>量子力學裡，動能改寫成對位置取兩次微分的 −(ℏ²/2m) d²/dx²，位能 U(x) 直接乘上波函數。</span></li><li><b>3</b><span>兩項合起來就是 Ĥ。它出現在薛丁格方程中，也決定狀態隨時間怎麼變。</span></li></ol>
-      <p class="concept-cite">（依據：<a href="#source-os-73">OpenStax 7.3</a>）</p>
+      <div class="alp-section-head"><span class="alp-step">01</span><h2 id="concept-steps-title">看圖，一步步看懂</h2></div>
+      <div class="alp-figure-row concept-core">
+        <figure class="alp-diagram-card concept-figure" id="concept-diagram">
+          <div class="alp-visual"><img src="assets/concept-diagrams/quantum-hamiltonian.svg" alt="一維模型的哈密頓算符由動能算符與位能項相加。" width="640" height="320" decoding="async"></div>
+          <figcaption class="alp-caption"><span>原創示意｜一維模型的哈密頓算符由動能算符與位能項相加。</span><a class="alp-zoom-link" href="assets/concept-diagrams/quantum-hamiltonian.svg" data-diagram-asset aria-label="放大圖解：哈密頓算符" data-zoom-caption="一維模型的哈密頓算符由動能算符與位能項相加。 · 本站原創示意">放大 <span aria-hidden="true">↗</span></a></figcaption>
+        </figure>
+        <div class="alp-question concept-steps-box">
+          <ol class="est-steps concept-steps"><li><b>1</b><span>不考慮相對論時，粒子的能量是 E = p²/2m + U(x)，也就是動能加位能。</span></li><li><b>2</b><span>量子力學裡，動能改寫成對位置取兩次微分的 −(ℏ²/2m) d²/dx²，位能 U(x) 直接乘上波函數。</span></li><li><b>3</b><span>兩項合起來就是 Ĥ。它出現在薛丁格方程中，也決定狀態隨時間怎麼變。</span></li></ol>
+          <p class="concept-cite">（依據：<a href="#source-os-73">OpenStax 7.3</a>）</p>
+        </div>
+      </div>
       
     </section>
 
@@ -46,7 +49,7 @@
 
     <section class="alp-section" id="concept-related" aria-labelledby="concept-related-title">
       <div class="alp-section-head"><span class="alp-step">03</span><h2 id="concept-related-title">相關觀念與知識卡</h2></div>
-      <h3>接著會用到它</h3><ul class="concept-links"><li><a href="concept-quantum-schrodinger-equation.html">薛丁格方程</a><span>先認得方程右側的能量算符 Ĥ，才能知道什麼決定時間演化。</span></li></ul>
+      <div class="concept-related-grid"><div><h3>接著會用到它</h3><ul class="concept-links"><li><a href="concept-quantum-schrodinger-equation.html">薛丁格方程</a><span>先認得方程右側的能量算符 Ĥ，才能知道什麼決定時間演化。</span></li></ul></div></div>
     </section>
   </article>
 

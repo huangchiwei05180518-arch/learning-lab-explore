@@ -10,7 +10,7 @@
   <link rel="stylesheet" href="diagram-reader.css?v=1">
   <link rel="stylesheet" href="site-design.css?v=2">
   <link rel="stylesheet" href="eco-story.css?v=13">
-  <link rel="stylesheet" href="concept-page.css?v=1">
+  <link rel="stylesheet" href="concept-page.css?v=2">
   <script src="diagram-reader.js?v=1" defer></script>
 </head>
 <body class="continuous-article diagram-edition concept-page theme-quantum" data-reading-mode="scroll">
@@ -19,20 +19,23 @@
   <nav class="article-classification" aria-label="觀念分類"><a href="articles.html?content=concept&amp;topic=physics#search">物理觀念</a></nav>
   <article class="eco-story" id="quantum-schrodinger-equation" aria-labelledby="concept-title">
     <header class="alp-hero-head">
-      <p class="alp-eyebrow">觀念｜物理　量子力學觀念路線第 15 站，共 28 站</p>
+      <p class="alp-eyebrow">量子力學觀念路線　第 15 站，共 28 站</p>
       <h1 class="alp-title" id="concept-title">薛丁格方程<span>知道現在的狀態，怎麼算出之後的樣子？</span></h1>
       <p class="alp-lead">含時薛丁格方程 iℏ ∂Ψ/∂t = ĤΨ 說明，量子態隨時間的變化由哈密頓算符決定。</p>
     </header>
 
-    <figure class="alp-diagram-card concept-figure" id="concept-diagram">
-      <div class="alp-visual"><img src="assets/concept-diagrams/quantum-schrodinger-equation.svg" alt="給定初態與哈密頓算符，薛丁格方程決定狀態隨時間如何變化。" width="640" height="320" decoding="async"></div>
-      <figcaption class="alp-caption"><span>原創示意｜給定初態與哈密頓算符，薛丁格方程決定狀態隨時間如何變化。</span><a class="alp-zoom-link" href="assets/concept-diagrams/quantum-schrodinger-equation.svg" data-diagram-asset aria-label="放大圖解：薛丁格方程" data-zoom-caption="給定初態與哈密頓算符，薛丁格方程決定狀態隨時間如何變化。 · 本站原創示意">放大圖解 <span aria-hidden="true">↗</span></a></figcaption>
-    </figure>
-
     <section class="alp-section" id="concept-steps" aria-labelledby="concept-steps-title">
-      <div class="alp-section-head"><span class="alp-step">01</span><h2 id="concept-steps-title">一步步看懂</h2></div>
-      <ol class="est-steps concept-steps"><li><b>1</b><span>給定某一刻的波函數和系統的位能，方程決定之後每一刻的波函數。</span></li><li><b>2</b><span>位能不隨時間改變時，可以把波函數拆成空間部分和時間部分相乘。</span></li><li><b>3</b><span>空間部分滿足定態方程 Ĥψ = Eψ，解出的 E 就是系統允許的能量。</span></li></ol>
-      <p class="concept-cite">（依據：<a href="#source-os-73">OpenStax 7.3</a>）</p>
+      <div class="alp-section-head"><span class="alp-step">01</span><h2 id="concept-steps-title">看圖，一步步看懂</h2></div>
+      <div class="alp-figure-row concept-core">
+        <figure class="alp-diagram-card concept-figure" id="concept-diagram">
+          <div class="alp-visual"><img src="assets/concept-diagrams/quantum-schrodinger-equation.svg" alt="給定初態與哈密頓算符，薛丁格方程決定狀態隨時間如何變化。" width="640" height="320" decoding="async"></div>
+          <figcaption class="alp-caption"><span>原創示意｜給定初態與哈密頓算符，薛丁格方程決定狀態隨時間如何變化。</span><a class="alp-zoom-link" href="assets/concept-diagrams/quantum-schrodinger-equation.svg" data-diagram-asset aria-label="放大圖解：薛丁格方程" data-zoom-caption="給定初態與哈密頓算符，薛丁格方程決定狀態隨時間如何變化。 · 本站原創示意">放大 <span aria-hidden="true">↗</span></a></figcaption>
+        </figure>
+        <div class="alp-question concept-steps-box">
+          <ol class="est-steps concept-steps"><li><b>1</b><span>給定某一刻的波函數和系統的位能，方程決定之後每一刻的波函數。</span></li><li><b>2</b><span>位能不隨時間改變時，可以把波函數拆成空間部分和時間部分相乘。</span></li><li><b>3</b><span>空間部分滿足定態方程 Ĥψ = Eψ，解出的 E 就是系統允許的能量。</span></li></ol>
+          <p class="concept-cite">（依據：<a href="#source-os-73">OpenStax 7.3</a>）</p>
+        </div>
+      </div>
       
     </section>
 
@@ -46,7 +49,7 @@
 
     <section class="alp-section" id="concept-related" aria-labelledby="concept-related-title">
       <div class="alp-section-head"><span class="alp-step">03</span><h2 id="concept-related-title">相關觀念與知識卡</h2></div>
-      <h3>先讀這些</h3><ul class="concept-links"><li><a href="concept-quantum-wave-function.html">波函數</a><span>先認得方程中描述的狀態 ψ。</span></li><li><a href="concept-quantum-hamiltonian.html">哈密頓算符</a><span>先認得方程右側的能量算符 Ĥ，才能知道什麼決定時間演化。</span></li></ul><h3>接著會用到它</h3><ul class="concept-links"><li><a href="concept-quantum-stationary-state.html">定態</a><span>從定態方程找能量本徵態，再由含時方程讀出整體相位因子。</span></li><li><a href="concept-quantum-boundary-matching.html">邊界條件</a><span>要先有分段解，才知道界面兩邊要接起來的是什麼。</span></li><li><a href="concept-quantum-tunneling.html">量子穿隧</a><span>用定態方程寫三區解；當 E &lt; V₀，障壁內的解是指數型的。</span></li></ul>
+      <div class="concept-related-grid"><div><h3>先讀這些</h3><ul class="concept-links"><li><a href="concept-quantum-wave-function.html">波函數</a><span>先認得方程中描述的狀態 ψ。</span></li><li><a href="concept-quantum-hamiltonian.html">哈密頓算符</a><span>先認得方程右側的能量算符 Ĥ，才能知道什麼決定時間演化。</span></li></ul></div><div><h3>接著會用到它</h3><ul class="concept-links"><li><a href="concept-quantum-stationary-state.html">定態</a><span>從定態方程找能量本徵態，再由含時方程讀出整體相位因子。</span></li><li><a href="concept-quantum-boundary-matching.html">邊界條件</a><span>要先有分段解，才知道界面兩邊要接起來的是什麼。</span></li><li><a href="concept-quantum-tunneling.html">量子穿隧</a><span>用定態方程寫三區解；當 E &lt; V₀，障壁內的解是指數型的。</span></li></ul></div></div>
     </section>
   </article>
 

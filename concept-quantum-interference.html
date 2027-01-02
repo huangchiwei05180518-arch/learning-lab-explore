@@ -10,7 +10,7 @@
   <link rel="stylesheet" href="diagram-reader.css?v=1">
   <link rel="stylesheet" href="site-design.css?v=2">
   <link rel="stylesheet" href="eco-story.css?v=13">
-  <link rel="stylesheet" href="concept-page.css?v=1">
+  <link rel="stylesheet" href="concept-page.css?v=2">
   <script src="diagram-reader.js?v=1" defer></script>
 </head>
 <body class="continuous-article diagram-edition concept-page theme-quantum" data-reading-mode="scroll">
@@ -19,20 +19,23 @@
   <nav class="article-classification" aria-label="觀念分類"><a href="articles.html?content=concept&amp;topic=physics#search">物理觀念</a></nav>
   <article class="eco-story" id="quantum-interference" aria-labelledby="concept-title">
     <header class="alp-hero-head">
-      <p class="alp-eyebrow">觀念｜物理　量子力學觀念路線第 4 站，共 28 站</p>
+      <p class="alp-eyebrow">量子力學觀念路線　第 4 站，共 28 站</p>
       <h1 class="alp-title" id="concept-title">量子干涉<span>電子一顆顆抵達，為什麼最後會累積出條紋？</span></h1>
       <p class="alp-lead">通往同一落點的路徑無法分辨時，要先相加振幅再平方，相位差讓某些位置增強、某些位置抵消。</p>
     </header>
 
-    <figure class="alp-diagram-card concept-figure" id="concept-diagram">
-      <div class="alp-visual"><img src="assets/concept-diagrams/quantum-interference.svg" alt="兩條不可區分的相干路徑匯到偵測屏，振幅相加後形成強弱相間的條紋。" width="640" height="320" decoding="async"></div>
-      <figcaption class="alp-caption"><span>原創示意｜兩條不可區分的相干路徑匯到偵測屏，振幅相加後形成強弱相間的條紋。</span><a class="alp-zoom-link" href="assets/concept-diagrams/quantum-interference.svg" data-diagram-asset aria-label="放大圖解：量子干涉" data-zoom-caption="兩條不可區分的相干路徑匯到偵測屏，振幅相加後形成強弱相間的條紋。 · 本站原創示意">放大圖解 <span aria-hidden="true">↗</span></a></figcaption>
-    </figure>
-
     <section class="alp-section" id="concept-steps" aria-labelledby="concept-steps-title">
-      <div class="alp-section-head"><span class="alp-step">01</span><h2 id="concept-steps-title">一步步看懂</h2></div>
-      <ol class="est-steps concept-steps"><li><b>1</b><span>每顆電子在螢幕上只留下一個點，單看一顆看不出條紋。</span></li><li><b>2</b><span>對螢幕上的每個位置，把經過兩條縫的振幅相加；兩者的相位差隨位置改變。</span></li><li><b>3</b><span>振幅同向的位置機率高，反向的位置機率接近零。累積很多顆以後，這個機率分布就顯成明暗條紋。</span></li></ol>
-      <p class="concept-cite">（依據：<a href="#source-feynman-1">費曼物理學講義 III-1</a>）</p>
+      <div class="alp-section-head"><span class="alp-step">01</span><h2 id="concept-steps-title">看圖，一步步看懂</h2></div>
+      <div class="alp-figure-row concept-core">
+        <figure class="alp-diagram-card concept-figure" id="concept-diagram">
+          <div class="alp-visual"><img src="assets/concept-diagrams/quantum-interference.svg" alt="兩條不可區分的相干路徑匯到偵測屏，振幅相加後形成強弱相間的條紋。" width="640" height="320" decoding="async"></div>
+          <figcaption class="alp-caption"><span>原創示意｜兩條不可區分的相干路徑匯到偵測屏，振幅相加後形成強弱相間的條紋。</span><a class="alp-zoom-link" href="assets/concept-diagrams/quantum-interference.svg" data-diagram-asset aria-label="放大圖解：量子干涉" data-zoom-caption="兩條不可區分的相干路徑匯到偵測屏，振幅相加後形成強弱相間的條紋。 · 本站原創示意">放大 <span aria-hidden="true">↗</span></a></figcaption>
+        </figure>
+        <div class="alp-question concept-steps-box">
+          <ol class="est-steps concept-steps"><li><b>1</b><span>每顆電子在螢幕上只留下一個點，單看一顆看不出條紋。</span></li><li><b>2</b><span>對螢幕上的每個位置，把經過兩條縫的振幅相加；兩者的相位差隨位置改變。</span></li><li><b>3</b><span>振幅同向的位置機率高，反向的位置機率接近零。累積很多顆以後，這個機率分布就顯成明暗條紋。</span></li></ol>
+          <p class="concept-cite">（依據：<a href="#source-feynman-1">費曼物理學講義 III-1</a>）</p>
+        </div>
+      </div>
       
     </section>
 
@@ -46,7 +49,7 @@
 
     <section class="alp-section" id="concept-related" aria-labelledby="concept-related-title">
       <div class="alp-section-head"><span class="alp-step">03</span><h2 id="concept-related-title">相關觀念與知識卡</h2></div>
-      <h3>先讀這些</h3><ul class="concept-links"><li><a href="concept-quantum-phase.html">相位</a><span>兩條不可區分路徑的相對相位決定振幅增強或抵消。</span></li><li><a href="concept-quantum-born-rule.html">波恩規則</a><span>先加振幅，再用大小平方把合成振幅換成偵測機率。</span></li></ul><h3>接著會用到它</h3><ul class="concept-links"><li><a href="concept-quantum-measurement.html">路徑標記與測量</a><span>先理解沒有路徑標記時如何形成條紋，才能比較加入標記後的變化。</span></li><li><a href="concept-quantum-electron-diffraction.html">電子繞射</a><span>晶體不同位置散射的波要能相干相加，才會在特定方向出現峰值。</span></li></ul><h3>知識卡</h3><ul class="concept-links"><li><a href="articles.html?content=card&amp;card=quantum-interference#found-card-quantum-interference">雙縫干涉</a></li></ul><h3>文章</h3><ul class="concept-links"><li><a href="quantum-double-slit.html">電子一顆顆抵達，為什麼最後有條紋？</a></li><li><a href="quantum-probability-amplitude.html">機率振幅怎麼算出暗帶？</a></li></ul>
+      <div class="concept-related-grid"><div><h3>先讀這些</h3><ul class="concept-links"><li><a href="concept-quantum-phase.html">相位</a><span>兩條不可區分路徑的相對相位決定振幅增強或抵消。</span></li><li><a href="concept-quantum-born-rule.html">波恩規則</a><span>先加振幅，再用大小平方把合成振幅換成偵測機率。</span></li></ul></div><div><h3>接著會用到它</h3><ul class="concept-links"><li><a href="concept-quantum-measurement.html">路徑標記與測量</a><span>先理解沒有路徑標記時如何形成條紋，才能比較加入標記後的變化。</span></li><li><a href="concept-quantum-electron-diffraction.html">電子繞射</a><span>晶體不同位置散射的波要能相干相加，才會在特定方向出現峰值。</span></li></ul></div><div><h3>文章</h3><ul class="concept-links"><li><a href="quantum-double-slit.html">電子一顆顆抵達，為什麼最後有條紋？</a></li><li><a href="quantum-probability-amplitude.html">機率振幅怎麼算出暗帶？</a></li></ul></div></div>
     </section>
   </article>
 

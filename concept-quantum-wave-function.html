@@ -10,7 +10,7 @@
   <link rel="stylesheet" href="diagram-reader.css?v=1">
   <link rel="stylesheet" href="site-design.css?v=2">
   <link rel="stylesheet" href="eco-story.css?v=13">
-  <link rel="stylesheet" href="concept-page.css?v=1">
+  <link rel="stylesheet" href="concept-page.css?v=2">
   <script src="diagram-reader.js?v=1" defer></script>
 </head>
 <body class="continuous-article diagram-edition concept-page theme-quantum" data-reading-mode="scroll">
@@ -19,20 +19,23 @@
   <nav class="article-classification" aria-label="觀念分類"><a href="articles.html?content=concept&amp;topic=physics#search">物理觀念</a></nav>
   <article class="eco-story" id="quantum-wave-function" aria-labelledby="concept-title">
     <header class="alp-hero-head">
-      <p class="alp-eyebrow">觀念｜物理　量子力學觀念路線第 9 站，共 28 站</p>
+      <p class="alp-eyebrow">量子力學觀念路線　第 9 站，共 28 站</p>
       <h1 class="alp-title" id="concept-title">波函數<span>波函數、機率密度和區間機率有什麼不同？</span></h1>
       <p class="alp-lead">位置波函數 ψ(x) 給每個位置一個機率振幅，取大小平方得到機率密度，再對區間積分才是機率。</p>
     </header>
 
-    <figure class="alp-diagram-card concept-figure" id="concept-diagram">
-      <div class="alp-visual"><img src="assets/concept-diagrams/quantum-wave-function.svg" alt="示意實數波函數 ψ(x) 有正有負；取大小平方後，位置機率密度 |ψ(x)|² 不為負。" width="640" height="320" decoding="async"></div>
-      <figcaption class="alp-caption"><span>原創示意｜示意實數波函數 ψ(x) 有正有負；取大小平方後，位置機率密度 |ψ(x)|² 不為負。</span><a class="alp-zoom-link" href="assets/concept-diagrams/quantum-wave-function.svg" data-diagram-asset aria-label="放大圖解：波函數" data-zoom-caption="示意實數波函數 ψ(x) 有正有負；取大小平方後，位置機率密度 |ψ(x)|² 不為負。 · 本站原創示意">放大圖解 <span aria-hidden="true">↗</span></a></figcaption>
-    </figure>
-
     <section class="alp-section" id="concept-steps" aria-labelledby="concept-steps-title">
-      <div class="alp-section-head"><span class="alp-step">01</span><h2 id="concept-steps-title">一步步看懂</h2></div>
-      <ol class="est-steps concept-steps"><li><b>1</b><span>ψ(x) 可以是負數或複數，它本身不是機率。</span></li><li><b>2</b><span>|ψ(x)|² 是位置 x 附近每單位長度的機率，也就是位置的機率密度。</span></li><li><b>3</b><span>把 |ψ(x)|² 從 a 積分到 b，得到粒子出現在 a 和 b 之間的機率。</span></li></ol>
-      <p class="concept-cite">（依據：<a href="#source-os-71">OpenStax 7.1</a>）</p>
+      <div class="alp-section-head"><span class="alp-step">01</span><h2 id="concept-steps-title">看圖，一步步看懂</h2></div>
+      <div class="alp-figure-row concept-core">
+        <figure class="alp-diagram-card concept-figure" id="concept-diagram">
+          <div class="alp-visual"><img src="assets/concept-diagrams/quantum-wave-function.svg" alt="示意實數波函數 ψ(x) 有正有負；取大小平方後，位置機率密度 |ψ(x)|² 不為負。" width="640" height="320" decoding="async"></div>
+          <figcaption class="alp-caption"><span>原創示意｜示意實數波函數 ψ(x) 有正有負；取大小平方後，位置機率密度 |ψ(x)|² 不為負。</span><a class="alp-zoom-link" href="assets/concept-diagrams/quantum-wave-function.svg" data-diagram-asset aria-label="放大圖解：波函數" data-zoom-caption="示意實數波函數 ψ(x) 有正有負；取大小平方後，位置機率密度 |ψ(x)|² 不為負。 · 本站原創示意">放大 <span aria-hidden="true">↗</span></a></figcaption>
+        </figure>
+        <div class="alp-question concept-steps-box">
+          <ol class="est-steps concept-steps"><li><b>1</b><span>ψ(x) 可以是負數或複數，它本身不是機率。</span></li><li><b>2</b><span>|ψ(x)|² 是位置 x 附近每單位長度的機率，也就是位置的機率密度。</span></li><li><b>3</b><span>把 |ψ(x)|² 從 a 積分到 b，得到粒子出現在 a 和 b 之間的機率。</span></li></ol>
+          <p class="concept-cite">（依據：<a href="#source-os-71">OpenStax 7.1</a>）</p>
+        </div>
+      </div>
       
     </section>
 
@@ -46,7 +49,7 @@
 
     <section class="alp-section" id="concept-related" aria-labelledby="concept-related-title">
       <div class="alp-section-head"><span class="alp-step">03</span><h2 id="concept-related-title">相關觀念與知識卡</h2></div>
-      <h3>先讀這些</h3><ul class="concept-links"><li><a href="concept-quantum-amplitude.html">機率振幅</a><span>位置波函數給的是不同位置的機率振幅。</span></li></ul><h3>接著會用到它</h3><ul class="concept-links"><li><a href="concept-probability-density.html">機率密度</a><span>在位置表示中，對波函數取絕對值平方才得到位置機率密度。</span></li><li><a href="concept-quantum-uncertainty.html">海森堡不確定性原理</a><span>同一個量子態有位置與動量兩種表示；比較的是同一態的兩個分布。</span></li><li><a href="concept-quantum-schrodinger-equation.html">薛丁格方程</a><span>先認得方程中描述的狀態 ψ。</span></li></ul>
+      <div class="concept-related-grid"><div><h3>先讀這些</h3><ul class="concept-links"><li><a href="concept-quantum-amplitude.html">機率振幅</a><span>位置波函數給的是不同位置的機率振幅。</span></li></ul></div><div><h3>接著會用到它</h3><ul class="concept-links"><li><a href="concept-probability-density.html">機率密度</a><span>在位置表示中，對波函數取絕對值平方才得到位置機率密度。</span></li><li><a href="concept-quantum-uncertainty.html">海森堡不確定性原理</a><span>同一個量子態有位置與動量兩種表示；比較的是同一態的兩個分布。</span></li><li><a href="concept-quantum-schrodinger-equation.html">薛丁格方程</a><span>先認得方程中描述的狀態 ψ。</span></li></ul></div></div>
     </section>
   </article>
 

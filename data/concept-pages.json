@@ -1,44 +1,137 @@
 {
   "note": "觀念頁的內容正本。改這個檔案後執行 python3 tools/build-concept-pages.py 產生 concept-*.html；不要直接改產生的 HTML。",
   "sources": {
-    "feynman-1": {"title": "The Feynman Lectures on Physics III 第 1 章｜Quantum Behavior", "href": "https://www.feynmanlectures.caltech.edu/III_01.html"},
-    "feynman-3": {"title": "The Feynman Lectures on Physics III 第 3 章｜Probability Amplitudes", "href": "https://www.feynmanlectures.caltech.edu/III_03.html"},
-    "feynman-6": {"title": "The Feynman Lectures on Physics III 第 6 章｜Spin One-Half", "href": "https://www.feynmanlectures.caltech.edu/III_06.html"},
-    "hitachi": {"title": "Hitachi｜The double-slit experiment", "href": "https://www.hitachi.com/rd/research/materials/quantum/doubleslit/"},
-    "os-young": {"title": "OpenStax University Physics Vol. 3｜3.1 Young's Double-Slit Interference", "href": "https://openstax.org/books/university-physics-volume-3/pages/3-1-youngs-double-slit-interference"},
-    "os-65": {"title": "OpenStax University Physics Vol. 3｜6.5 De Broglie's Matter Waves", "href": "https://openstax.org/books/university-physics-volume-3/pages/6-5-de-broglies-matter-waves"},
-    "os-71": {"title": "OpenStax University Physics Vol. 3｜7.1 Wave Functions", "href": "https://openstax.org/books/university-physics-volume-3/pages/7-1-wave-functions"},
-    "os-72": {"title": "OpenStax University Physics Vol. 3｜7.2 The Heisenberg Uncertainty Principle", "href": "https://openstax.org/books/university-physics-volume-3/pages/7-2-the-heisenberg-uncertainty-principle"},
-    "os-73": {"title": "OpenStax University Physics Vol. 3｜7.3 The Schrödinger Equation", "href": "https://openstax.org/books/university-physics-volume-3/pages/7-3-the-schrodinger-equation"},
-    "os-74": {"title": "OpenStax University Physics Vol. 3｜7.4 The Quantum Particle in a Box", "href": "https://openstax.org/books/university-physics-volume-3/pages/7-4-the-quantum-particle-in-a-box"},
-    "os-75": {"title": "OpenStax University Physics Vol. 3｜7.5 The Quantum Harmonic Oscillator", "href": "https://openstax.org/books/university-physics-volume-3/pages/7-5-the-quantum-harmonic-oscillator"},
-    "os-76": {"title": "OpenStax University Physics Vol. 3｜7.6 The Quantum Tunneling of Particles through Potential Barriers", "href": "https://openstax.org/books/university-physics-volume-3/pages/7-6-the-quantum-tunneling-of-particles-through-potential-barriers"},
-    "libre-finite": {"title": "Physics LibreTexts｜Bound States and Free States（Chong, Quantum Mechanics III）", "href": "https://phys.libretexts.org/Bookshelves/Quantum_Mechanics/Quantum_Mechanics_III_(Chong)/02%3A_Resonances/2.01%3A_Bound_States_and_Free_States"},
-    "mit-16": {"title": "MIT 8.04 Quantum Physics I（2016）第 16 講講義｜散射態、邊界條件與機率流", "href": "https://ocw.mit.edu/courses/8-04-quantum-physics-i-spring-2016/2cfb1c11b0f9093bb8b452c5cebf24dd_MIT8_04S16_LecNotes16.pdf"},
-    "qft-sg": {"title": "qm.qft.org｜Stern–Gerlach experiment", "href": "https://qm.qft.org/experiments/stern-gerlach-experiment/"},
-    "ibm-single": {"title": "IBM Quantum Learning｜Basics of quantum information：Single systems", "href": "https://quantum.cloud.ibm.com/learning/en/courses/basics-of-quantum-information/single-systems/quantum-information"},
-    "ibm-multiple": {"title": "IBM Quantum Learning｜Basics of quantum information：Multiple systems", "href": "https://quantum.cloud.ibm.com/learning/en/courses/basics-of-quantum-information/multiple-systems/quantum-information"},
-    "os-stat-51": {"title": "OpenStax Introductory Statistics 2e｜5.1 Continuous Probability Functions", "href": "https://openstax.org/books/introductory-statistics-2e/pages/5-1-continuous-probability-functions"},
-    "os-stat-42": {"title": "OpenStax Introductory Statistics 2e｜4.2 Mean or Expected Value and Standard Deviation", "href": "https://openstax.org/books/introductory-statistics-2e/pages/4-2-mean-or-expected-value-and-standard-deviation"}
+    "feynman-1": {
+      "title": "The Feynman Lectures on Physics III 第 1 章｜Quantum Behavior",
+      "href": "https://www.feynmanlectures.caltech.edu/III_01.html"
+    },
+    "feynman-3": {
+      "title": "The Feynman Lectures on Physics III 第 3 章｜Probability Amplitudes",
+      "href": "https://www.feynmanlectures.caltech.edu/III_03.html"
+    },
+    "feynman-6": {
+      "title": "The Feynman Lectures on Physics III 第 6 章｜Spin One-Half",
+      "href": "https://www.feynmanlectures.caltech.edu/III_06.html"
+    },
+    "hitachi": {
+      "title": "Hitachi｜The double-slit experiment",
+      "href": "https://www.hitachi.com/rd/research/materials/quantum/doubleslit/"
+    },
+    "os-young": {
+      "title": "OpenStax University Physics Vol. 3｜3.1 Young's Double-Slit Interference",
+      "href": "https://openstax.org/books/university-physics-volume-3/pages/3-1-youngs-double-slit-interference"
+    },
+    "os-65": {
+      "title": "OpenStax University Physics Vol. 3｜6.5 De Broglie's Matter Waves",
+      "href": "https://openstax.org/books/university-physics-volume-3/pages/6-5-de-broglies-matter-waves"
+    },
+    "os-71": {
+      "title": "OpenStax University Physics Vol. 3｜7.1 Wave Functions",
+      "href": "https://openstax.org/books/university-physics-volume-3/pages/7-1-wave-functions"
+    },
+    "os-72": {
+      "title": "OpenStax University Physics Vol. 3｜7.2 The Heisenberg Uncertainty Principle",
+      "href": "https://openstax.org/books/university-physics-volume-3/pages/7-2-the-heisenberg-uncertainty-principle"
+    },
+    "os-73": {
+      "title": "OpenStax University Physics Vol. 3｜7.3 The Schrödinger Equation",
+      "href": "https://openstax.org/books/university-physics-volume-3/pages/7-3-the-schrodinger-equation"
+    },
+    "os-74": {
+      "title": "OpenStax University Physics Vol. 3｜7.4 The Quantum Particle in a Box",
+      "href": "https://openstax.org/books/university-physics-volume-3/pages/7-4-the-quantum-particle-in-a-box"
+    },
+    "os-75": {
+      "title": "OpenStax University Physics Vol. 3｜7.5 The Quantum Harmonic Oscillator",
+      "href": "https://openstax.org/books/university-physics-volume-3/pages/7-5-the-quantum-harmonic-oscillator"
+    },
+    "os-76": {
+      "title": "OpenStax University Physics Vol. 3｜7.6 The Quantum Tunneling of Particles through Potential Barriers",
+      "href": "https://openstax.org/books/university-physics-volume-3/pages/7-6-the-quantum-tunneling-of-particles-through-potential-barriers"
+    },
+    "libre-finite": {
+      "title": "Physics LibreTexts｜Bound States and Free States（Chong, Quantum Mechanics III）",
+      "href": "https://phys.libretexts.org/Bookshelves/Quantum_Mechanics/Quantum_Mechanics_III_(Chong)/02%3A_Resonances/2.01%3A_Bound_States_and_Free_States"
+    },
+    "mit-16": {
+      "title": "MIT 8.04 Quantum Physics I（2016）第 16 講講義｜散射態、邊界條件與機率流",
+      "href": "https://ocw.mit.edu/courses/8-04-quantum-physics-i-spring-2016/2cfb1c11b0f9093bb8b452c5cebf24dd_MIT8_04S16_LecNotes16.pdf"
+    },
+    "qft-sg": {
+      "title": "qm.qft.org｜Stern–Gerlach experiment",
+      "href": "https://qm.qft.org/experiments/stern-gerlach-experiment/"
+    },
+    "ibm-single": {
+      "title": "IBM Quantum Learning｜Basics of quantum information：Single systems",
+      "href": "https://quantum.cloud.ibm.com/learning/en/courses/basics-of-quantum-information/single-systems/quantum-information"
+    },
+    "ibm-multiple": {
+      "title": "IBM Quantum Learning｜Basics of quantum information：Multiple systems",
+      "href": "https://quantum.cloud.ibm.com/learning/en/courses/basics-of-quantum-information/multiple-systems/quantum-information"
+    },
+    "os-stat-51": {
+      "title": "OpenStax Introductory Statistics 2e｜5.1 Continuous Probability Functions",
+      "href": "https://openstax.org/books/introductory-statistics-2e/pages/5-1-continuous-probability-functions"
+    },
+    "os-stat-42": {
+      "title": "OpenStax Introductory Statistics 2e｜4.2 Mean or Expected Value and Standard Deviation",
+      "href": "https://openstax.org/books/introductory-statistics-2e/pages/4-2-mean-or-expected-value-and-standard-deviation"
+    }
   },
   "paths": {
     "quantum": {
       "title": "量子力學觀念路線",
       "overview": "series-quantum.html#concept-route",
       "overviewTitle": "量子力學專題",
-      "order": ["quantum-amplitude","quantum-phase","quantum-born-rule","quantum-interference","quantum-measurement","quantum-de-broglie-wavelength","quantum-electron-diffraction","quantum-superposition","quantum-wave-function","math-probability-density","quantum-normalization","math-expectation-value","quantum-uncertainty","quantum-hamiltonian","quantum-schrodinger-equation","quantum-stationary-state","quantum-infinite-well","quantum-energy-levels","quantum-harmonic-oscillator","quantum-boundary-matching","quantum-finite-well","quantum-potential-barrier","quantum-probability-current","quantum-tunneling","quantum-spin","quantum-stern-gerlach","quantum-qubit","quantum-entanglement"]
+      "order": [
+        "quantum-amplitude",
+        "quantum-phase",
+        "quantum-born-rule",
+        "quantum-interference",
+        "quantum-measurement",
+        "quantum-de-broglie-wavelength",
+        "quantum-electron-diffraction",
+        "quantum-superposition",
+        "quantum-wave-function",
+        "math-probability-density",
+        "quantum-normalization",
+        "math-expectation-value",
+        "quantum-uncertainty",
+        "quantum-hamiltonian",
+        "quantum-schrodinger-equation",
+        "quantum-stationary-state",
+        "quantum-infinite-well",
+        "quantum-energy-levels",
+        "quantum-harmonic-oscillator",
+        "quantum-boundary-matching",
+        "quantum-finite-well",
+        "quantum-potential-barrier",
+        "quantum-probability-current",
+        "quantum-tunneling",
+        "quantum-spin",
+        "quantum-stern-gerlach",
+        "quantum-qubit",
+        "quantum-entanglement"
+      ]
     }
   },
   "articles": {
-    "double-slit": {"title": "電子一顆顆抵達，為什麼最後有條紋？", "href": "quantum-double-slit.html"},
-    "probability-amplitude": {"title": "機率振幅怎麼算出暗帶？", "href": "quantum-probability-amplitude.html"}
+    "double-slit": {
+      "title": "電子一顆顆抵達，為什麼最後有條紋？",
+      "href": "quantum-double-slit.html"
+    },
+    "probability-amplitude": {
+      "title": "機率振幅怎麼算出暗帶？",
+      "href": "quantum-probability-amplitude.html"
+    }
   },
-  "cards": {
-    "quantum-interference": {"title": "雙縫干涉", "href": "articles.html?content=card&card=quantum-interference#found-card-quantum-interference"}
-  },
+  "cards": {},
   "concepts": [
     {
-      "id": "quantum-amplitude", "graph": "amplitude", "name": "機率振幅", "topic": "physics",
+      "id": "quantum-amplitude",
+      "graph": "amplitude",
+      "name": "機率振幅",
+      "topic": "physics",
       "question": "振幅和機率差在哪裡？",
       "principle": "機率振幅是帶相位的複數，取大小的平方才是機率。",
       "steps": [
@@ -48,12 +141,30 @@
       ],
       "mistake": "振幅只是機率換個名字。",
       "truth": "機率不會是負的，振幅卻能互相抵消。兩個都不為零的振幅相加後，機率也可能是零。",
-      "sources": [["feynman-3", "步驟 1～3：每條途徑給一個複數振幅，不可區分時先相加振幅，再取絕對值平方得到機率。"], ["feynman-1", "常見誤解：兩條路都打開時，落點分布不等於兩條路各自機率的和。"]],
-      "related": ["quantum-superposition", "quantum-wave-function"],
-      "articles": ["probability-amplitude", "double-slit"]
+      "sources": [
+        [
+          "feynman-3",
+          "步驟 1～3：每條途徑給一個複數振幅，不可區分時先相加振幅，再取絕對值平方得到機率。"
+        ],
+        [
+          "feynman-1",
+          "常見誤解：兩條路都打開時，落點分布不等於兩條路各自機率的和。"
+        ]
+      ],
+      "related": [
+        "quantum-superposition",
+        "quantum-wave-function"
+      ],
+      "articles": [
+        "probability-amplitude",
+        "double-slit"
+      ]
     },
     {
-      "id": "quantum-phase", "graph": "phase", "name": "相位", "topic": "physics",
+      "id": "quantum-phase",
+      "graph": "phase",
+      "name": "相位",
+      "topic": "physics",
       "question": "兩支等長的振幅箭頭，什麼時候會完全抵消？",
       "principle": "相位是振幅箭頭的方向，兩個振幅相加的結果取決於它們的相位差。",
       "steps": [
@@ -63,12 +174,28 @@
       ],
       "mistake": "多開一條路，打到某個位置的機率一定變大。",
       "truth": "機率要看合成後的箭頭。兩條路的振幅反向時會抵消，那個位置反而變成暗帶。",
-      "sources": [["feynman-3", "步驟 1～3：振幅是複數，相加後取絕對值平方，相位決定合成大小。"], ["os-young", "步驟 2～3、常見誤解：路程差讓兩道波同相增強或反相相消，形成亮紋與暗紋。"]],
-      "related": ["quantum-superposition"],
-      "articles": ["probability-amplitude"]
+      "sources": [
+        [
+          "feynman-3",
+          "步驟 1～3：振幅是複數，相加後取絕對值平方，相位決定合成大小。"
+        ],
+        [
+          "os-young",
+          "步驟 2～3、常見誤解：路程差讓兩道波同相增強或反相相消，形成亮紋與暗紋。"
+        ]
+      ],
+      "related": [
+        "quantum-superposition"
+      ],
+      "articles": [
+        "probability-amplitude"
+      ]
     },
     {
-      "id": "quantum-born-rule", "graph": "born-rule", "name": "波恩規則", "topic": "physics",
+      "id": "quantum-born-rule",
+      "graph": "born-rule",
+      "name": "波恩規則",
+      "topic": "physics",
       "question": "知道振幅後，怎麼換成測量結果的機率？",
       "principle": "測到某個結果的機率，等於量子態在該結果上的振幅取大小的平方。",
       "steps": [
@@ -78,12 +205,28 @@
       ],
       "mistake": "振幅是 1/√2，機率就是 1/√2。",
       "truth": "要取大小的平方，機率是 1/2。振幅是負數或複數時，取大小平方後同樣得到正的機率。",
-      "sources": [["ibm-single", "步驟 1～3、常見誤解：在標準基底測量時，每個結果的機率是對應分量的絕對值平方，所有分量的絕對值平方和是 1。"], ["feynman-3", "步驟 3：機率等於振幅絕對值的平方。"]],
-      "related": ["quantum-qubit"],
-      "articles": ["probability-amplitude"]
+      "sources": [
+        [
+          "ibm-single",
+          "步驟 1～3、常見誤解：在標準基底測量時，每個結果的機率是對應分量的絕對值平方，所有分量的絕對值平方和是 1。"
+        ],
+        [
+          "feynman-3",
+          "步驟 3：機率等於振幅絕對值的平方。"
+        ]
+      ],
+      "related": [
+        "quantum-qubit"
+      ],
+      "articles": [
+        "probability-amplitude"
+      ]
     },
     {
-      "id": "quantum-interference", "graph": "interference", "name": "量子干涉", "topic": "physics",
+      "id": "quantum-interference",
+      "graph": "interference",
+      "name": "量子干涉",
+      "topic": "physics",
       "question": "電子一顆顆抵達，為什麼最後會累積出條紋？",
       "principle": "通往同一落點的路徑無法分辨時，要先相加振幅再平方，相位差讓某些位置增強、某些位置抵消。",
       "steps": [
@@ -93,14 +236,35 @@
       ],
       "mistake": "條紋是很多電子互相碰撞、彼此干擾造成的。",
       "truth": "實驗裝置裡一次只有一顆電子，累積後仍出現條紋。干涉來自每顆電子自己的兩個振幅相加。",
-      "sources": [["feynman-1", "步驟 1～3：電子整顆抵達；兩縫都開時要先加振幅再平方，分布不等於兩縫各自相加。"], ["hitachi", "常見誤解：電子雙稜鏡實驗中，裝置裡一次最多只有一顆電子，累積後仍出現干涉條紋。"]],
-      "related": ["quantum-electron-diffraction"],
-      "articles": ["double-slit", "probability-amplitude"],
-      "cards": ["quantum-interference"],
-      "explore": [["到模擬比較單縫、雙縫的落點", "quantum.html#experiment"]]
+      "sources": [
+        [
+          "feynman-1",
+          "步驟 1～3：電子整顆抵達；兩縫都開時要先加振幅再平方，分布不等於兩縫各自相加。"
+        ],
+        [
+          "hitachi",
+          "常見誤解：電子雙稜鏡實驗中，裝置裡一次最多只有一顆電子，累積後仍出現干涉條紋。"
+        ]
+      ],
+      "related": [
+        "quantum-electron-diffraction"
+      ],
+      "articles": [
+        "double-slit",
+        "probability-amplitude"
+      ],
+      "explore": [
+        [
+          "到模擬比較單縫、雙縫的落點",
+          "quantum.html#experiment"
+        ]
+      ]
     },
     {
-      "id": "quantum-measurement", "graph": "measurement", "name": "路徑標記與測量", "topic": "physics",
+      "id": "quantum-measurement",
+      "graph": "measurement",
+      "name": "路徑標記與測量",
+      "topic": "physics",
       "question": "如果能分辨電子走哪條縫，條紋會怎麼變？",
       "principle": "兩條路徑一旦留下可以分辨的標記，就改成把兩條路的機率相加，不再相加振幅，干涉條紋因而消失。",
       "steps": [
@@ -110,14 +274,35 @@
       ],
       "mistake": "要有人讀了記錄，條紋才會消失。",
       "truth": "只要標記原則上能分辨路徑，把結果合在一起看就沒有條紋，與有沒有人讀取無關。標記只留下部分資訊時，條紋變淡，不一定全部消失。",
-      "sources": [["feynman-1", "步驟 1、3：打光看電子走哪條縫時，落點分布變成兩縫各自分布的和。"], ["feynman-3", "步驟 2、常見誤解：最終狀態原則上可以分辨時要加機率；只有部分資訊時，結果介於兩者之間。"]],
-      "related": ["quantum-born-rule", "quantum-stern-gerlach"],
-      "articles": ["double-slit"],
-      "cards": ["quantum-interference"],
-      "explore": [["到模擬比較記錄路徑前後的落點", "quantum.html#experiment"]]
+      "sources": [
+        [
+          "feynman-1",
+          "步驟 1、3：打光看電子走哪條縫時，落點分布變成兩縫各自分布的和。"
+        ],
+        [
+          "feynman-3",
+          "步驟 2、常見誤解：最終狀態原則上可以分辨時要加機率；只有部分資訊時，結果介於兩者之間。"
+        ]
+      ],
+      "related": [
+        "quantum-born-rule",
+        "quantum-stern-gerlach"
+      ],
+      "articles": [
+        "double-slit"
+      ],
+      "explore": [
+        [
+          "到模擬比較記錄路徑前後的落點",
+          "quantum.html#experiment"
+        ]
+      ]
     },
     {
-      "id": "quantum-de-broglie-wavelength", "graph": "de-broglie-wavelength", "name": "德布羅意波長", "topic": "physics",
+      "id": "quantum-de-broglie-wavelength",
+      "graph": "de-broglie-wavelength",
+      "name": "德布羅意波長",
+      "topic": "physics",
       "question": "電子的波長和它的動量有什麼關係？",
       "principle": "動量為 p 的粒子具有波長 λ = h/p，動量越大，波長越短。",
       "steps": [
@@ -127,12 +312,22 @@
       ],
       "mistake": "只有電子這類微小粒子才有物質波。",
       "truth": "任何有動量的物體都有 λ = h/p。球這類日常物體的動量大得多，波長小到無法量測，也不影響它的運動。",
-      "sources": [["os-65", "步驟 1～3、常見誤解：λ = h/p；Davisson–Germer 實驗用約 54 伏特加速的電子照射鎳晶體；宏觀物體的波長小到測不到。"]],
-      "related": ["quantum-electron-diffraction"],
+      "sources": [
+        [
+          "os-65",
+          "步驟 1～3、常見誤解：λ = h/p；Davisson–Germer 實驗用約 54 伏特加速的電子照射鎳晶體；宏觀物體的波長小到測不到。"
+        ]
+      ],
+      "related": [
+        "quantum-electron-diffraction"
+      ],
       "articles": []
     },
     {
-      "id": "quantum-electron-diffraction", "graph": "electron-diffraction", "name": "電子繞射", "topic": "physics",
+      "id": "quantum-electron-diffraction",
+      "graph": "electron-diffraction",
+      "name": "電子繞射",
+      "topic": "physics",
       "question": "晶體怎麼讓電子集中在某些角度？",
       "principle": "電子被晶體中規則排列的原子散射，各處散射的振幅相加，只在相位對齊的方向增強，形成繞射峰。",
       "steps": [
@@ -142,12 +337,26 @@
       ],
       "mistake": "繞射峰表示電子被晶體拆成好幾束小電子。",
       "truth": "偵測器每次都接到一整顆電子。峰值是很多電子累積出的機率分布，表示某些方向特別容易偵測到電子。",
-      "sources": [["os-65", "步驟 1～3：鎳晶體散射電子，在特定角度出現最大值，由此檢驗電子波長。"], ["feynman-1", "常見誤解：電子總是整顆抵達偵測器，分布是許多次抵達累積的結果。"]],
-      "related": ["quantum-interference"],
+      "sources": [
+        [
+          "os-65",
+          "步驟 1～3：鎳晶體散射電子，在特定角度出現最大值，由此檢驗電子波長。"
+        ],
+        [
+          "feynman-1",
+          "常見誤解：電子總是整顆抵達偵測器，分布是許多次抵達累積的結果。"
+        ]
+      ],
+      "related": [
+        "quantum-interference"
+      ],
       "articles": []
     },
     {
-      "id": "quantum-superposition", "graph": "superposition", "name": "量子疊加", "topic": "physics",
+      "id": "quantum-superposition",
+      "graph": "superposition",
+      "name": "量子疊加",
+      "topic": "physics",
       "question": "把兩個量子態疊在一起，疊的是什麼？",
       "principle": "量子態可以寫成幾個基底態的線性組合，相加的是帶相位的複數係數，不是機率。",
       "steps": [
@@ -157,12 +366,23 @@
       ],
       "mistake": "疊加就是「一半機率是 0，一半機率是 1」。",
       "truth": "|+⟩ 和 |−⟩ 直接測 0、1 時分布完全一樣，先做 Hadamard 運算再測，卻能百分之百區分。疊加態的相對相位是真實的差別。",
-      "sources": [["ibm-single", "步驟 1～3、常見誤解：量子態向量的分量是複數；改變分量的相位可以明顯改變狀態；|+⟩ 和 |−⟩ 直接測量分布相同，經 Hadamard 運算後可完全區分。"]],
-      "related": ["quantum-qubit", "quantum-born-rule"],
+      "sources": [
+        [
+          "ibm-single",
+          "步驟 1～3、常見誤解：量子態向量的分量是複數；改變分量的相位可以明顯改變狀態；|+⟩ 和 |−⟩ 直接測量分布相同，經 Hadamard 運算後可完全區分。"
+        ]
+      ],
+      "related": [
+        "quantum-qubit",
+        "quantum-born-rule"
+      ],
       "articles": []
     },
     {
-      "id": "quantum-wave-function", "graph": "wave-function", "name": "波函數", "topic": "physics",
+      "id": "quantum-wave-function",
+      "graph": "wave-function",
+      "name": "波函數",
+      "topic": "physics",
       "question": "波函數、機率密度和區間機率有什麼不同？",
       "principle": "位置波函數 ψ(x) 給每個位置一個機率振幅，取大小平方得到機率密度，再對區間積分才是機率。",
       "steps": [
@@ -172,13 +392,25 @@
       ],
       "mistake": "波函數是粒子的實際形狀，電子像一團雲散在空間裡。",
       "truth": "每次偵測，電子都整顆出現在一個位置。波函數給的是各個位置出現的機率。",
-      "sources": [["os-71", "步驟 1～3、常見誤解：波函數本身不可直接觀測；|Ψ|² 是機率密度，對區間積分得到機率；單顆粒子在螢幕上留下一個點。"]],
-      "related": ["quantum-uncertainty", "quantum-schrodinger-equation"],
+      "sources": [
+        [
+          "os-71",
+          "步驟 1～3、常見誤解：波函數本身不可直接觀測；|Ψ|² 是機率密度，對區間積分得到機率；單顆粒子在螢幕上留下一個點。"
+        ]
+      ],
+      "related": [
+        "quantum-uncertainty",
+        "quantum-schrodinger-equation"
+      ],
       "articles": []
     },
     {
-      "id": "math-probability-density", "graph": "probability-density", "name": "機率密度", "topic": "mathematics",
-      "file": "concept-probability-density.html", "anchor": "probability-density",
+      "id": "math-probability-density",
+      "graph": "probability-density",
+      "name": "機率密度",
+      "topic": "mathematics",
+      "file": "concept-probability-density.html",
+      "anchor": "probability-density",
       "question": "密度曲線的高度是機率嗎？",
       "principle": "把機率密度在一段區間上積分，也就是取曲線下方的面積，才得到落在這段區間的機率。",
       "steps": [
@@ -189,12 +421,27 @@
       "mistake": "密度的高度就是機率，所以不會大於 1。",
       "truth": "密度是每單位長度的機率。在 0 到 0.5 秒之間均勻選一個時間，密度是每秒 2，落在前 0.1 秒的機率是 2 × 0.1 = 0.2。",
       "application": "量子力學中，正規化波函數的 |ψ(x)|² 就是粒子位置的機率密度。",
-      "sources": [["os-stat-51", "步驟 1～3：連續分布的機率等於曲線下的面積，總面積為 1，單一值的機率為 0。"], ["os-71", "量子力學的應用：|Ψ|² 是位置的機率密度。"]],
-      "related": ["math-expectation-value", "quantum-normalization"],
+      "sources": [
+        [
+          "os-stat-51",
+          "步驟 1～3：連續分布的機率等於曲線下的面積，總面積為 1，單一值的機率為 0。"
+        ],
+        [
+          "os-71",
+          "量子力學的應用：|Ψ|² 是位置的機率密度。"
+        ]
+      ],
+      "related": [
+        "math-expectation-value",
+        "quantum-normalization"
+      ],
       "articles": []
     },
     {
-      "id": "quantum-normalization", "graph": "normalization", "name": "正規化", "topic": "physics",
+      "id": "quantum-normalization",
+      "graph": "normalization",
+      "name": "正規化",
+      "topic": "physics",
       "question": "為什麼波函數要先乘上一個常數？",
       "principle": "把波函數乘上適當的常數，使 |ψ|² 在所有位置的積分等於 1，總機率才是 100%。",
       "steps": [
@@ -204,13 +451,24 @@
       ],
       "mistake": "正規化會改變波函數的形狀。",
       "truth": "乘上常數只是把整條曲線等比例放大或縮小，各位置之間機率的比例不變。",
-      "sources": [["os-71", "步驟 1～3：波函數必須滿足正規化條件，|Ψ|² 對全部空間積分等於 1。"]],
-      "related": ["math-probability-density"],
+      "sources": [
+        [
+          "os-71",
+          "步驟 1～3：波函數必須滿足正規化條件，|Ψ|² 對全部空間積分等於 1。"
+        ]
+      ],
+      "related": [
+        "math-probability-density"
+      ],
       "articles": []
     },
     {
-      "id": "math-expectation-value", "graph": "expectation-value", "name": "期望值", "topic": "mathematics",
-      "file": "concept-expectation-value.html", "anchor": "expectation-value",
+      "id": "math-expectation-value",
+      "graph": "expectation-value",
+      "name": "期望值",
+      "topic": "mathematics",
+      "file": "concept-expectation-value.html",
+      "anchor": "expectation-value",
       "question": "期望值是下一次最可能得到的結果嗎？",
       "principle": "期望值是依機率加權算出的平均，描述重複很多次之後的長期平均。",
       "steps": [
@@ -221,12 +479,27 @@
       "mistake": "期望值就是單次最可能出現的值。",
       "truth": "一半機率得 0 分、一半機率得 10 分，期望值是 5 分，但做一次只會拿到 0 分或 10 分。",
       "application": "量子力學中，期望值描述同一量子態重複測量的平均，不預測某一次的結果。",
-      "sources": [["os-stat-42", "步驟 1、常見誤解：期望值是長期平均，離散情形把每個值乘上機率再加總。"], ["os-71", "步驟 2～3：位置的期望值由 x 乘上 |Ψ|² 後對全部空間積分，是多次測量的平均。"]],
-      "related": ["math-probability-density", "quantum-uncertainty"],
+      "sources": [
+        [
+          "os-stat-42",
+          "步驟 1、常見誤解：期望值是長期平均，離散情形把每個值乘上機率再加總。"
+        ],
+        [
+          "os-71",
+          "步驟 2～3：位置的期望值由 x 乘上 |Ψ|² 後對全部空間積分，是多次測量的平均。"
+        ]
+      ],
+      "related": [
+        "math-probability-density",
+        "quantum-uncertainty"
+      ],
       "articles": []
     },
     {
-      "id": "quantum-uncertainty", "graph": "uncertainty", "name": "海森堡不確定性原理", "topic": "physics",
+      "id": "quantum-uncertainty",
+      "graph": "uncertainty",
+      "name": "海森堡不確定性原理",
+      "topic": "physics",
       "question": "位置分布變窄時，動量分布會怎樣？",
       "principle": "同一量子態的位置標準差 Δx 和動量標準差 Δp，乘積不會小於 ℏ/2。",
       "steps": [
@@ -236,12 +509,23 @@
       ],
       "mistake": "測不準是因為儀器不夠精密。",
       "truth": "即使儀器完美，兩個分布的寬度仍受這條關係限制，它來自物質的波動性。",
-      "sources": [["os-72", "步驟 1～3、常見誤解：Δx、Δp 取標準差；ΔxΔp ≥ ℏ/2，高斯波包達到下限；完美儀器也無法消除。"]],
-      "related": ["quantum-wave-function", "math-expectation-value"],
+      "sources": [
+        [
+          "os-72",
+          "步驟 1～3、常見誤解：Δx、Δp 取標準差；ΔxΔp ≥ ℏ/2，高斯波包達到下限；完美儀器也無法消除。"
+        ]
+      ],
+      "related": [
+        "quantum-wave-function",
+        "math-expectation-value"
+      ],
       "articles": []
     },
     {
-      "id": "quantum-hamiltonian", "graph": "hamiltonian", "name": "哈密頓算符", "topic": "physics",
+      "id": "quantum-hamiltonian",
+      "graph": "hamiltonian",
+      "name": "哈密頓算符",
+      "topic": "physics",
       "question": "方程裡哪一部分代表系統的能量？",
       "principle": "哈密頓算符 Ĥ 對應系統的總能量，一維粒子的 Ĥ 是動能項加上位能項。",
       "steps": [
@@ -251,12 +535,22 @@
       ],
       "mistake": "哈密頓算符就是一個能量數值。",
       "truth": "它是作用在波函數上的運算。只有能量本徵態滿足 Ĥψ = Eψ，其他狀態經 Ĥ 作用後，不是原函數乘上一個常數。",
-      "sources": [["os-73", "步驟 1～3、常見誤解：由 E = p²/2m + U 得到薛丁格方程的動能項與位能項；定態方程寫成能量 E 乘上 ψ。"]],
-      "related": ["quantum-schrodinger-equation"],
+      "sources": [
+        [
+          "os-73",
+          "步驟 1～3、常見誤解：由 E = p²/2m + U 得到薛丁格方程的動能項與位能項；定態方程寫成能量 E 乘上 ψ。"
+        ]
+      ],
+      "related": [
+        "quantum-schrodinger-equation"
+      ],
       "articles": []
     },
     {
-      "id": "quantum-schrodinger-equation", "graph": "schrodinger-equation", "name": "薛丁格方程", "topic": "physics",
+      "id": "quantum-schrodinger-equation",
+      "graph": "schrodinger-equation",
+      "name": "薛丁格方程",
+      "topic": "physics",
       "question": "知道現在的狀態，怎麼算出之後的樣子？",
       "principle": "含時薛丁格方程 iℏ ∂Ψ/∂t = ĤΨ 說明，量子態隨時間的變化由哈密頓算符決定。",
       "steps": [
@@ -266,12 +560,23 @@
       ],
       "mistake": "薛丁格方程算出的是粒子的運動軌跡。",
       "truth": "它算出的是波函數，再由波函數得到各位置的機率。同一個狀態重複測量，每次的位置仍可能不同。",
-      "sources": [["os-73", "步驟 1～3、常見誤解：含時方程描述波函數；位能與時間無關時可分離變數，得到定態方程；預測只依賴 |Ψ|²。"]],
-      "related": ["quantum-stationary-state", "quantum-boundary-matching"],
+      "sources": [
+        [
+          "os-73",
+          "步驟 1～3、常見誤解：含時方程描述波函數；位能與時間無關時可分離變數，得到定態方程；預測只依賴 |Ψ|²。"
+        ]
+      ],
+      "related": [
+        "quantum-stationary-state",
+        "quantum-boundary-matching"
+      ],
       "articles": []
     },
     {
-      "id": "quantum-stationary-state", "graph": "stationary-state", "name": "定態", "topic": "physics",
+      "id": "quantum-stationary-state",
+      "graph": "stationary-state",
+      "name": "定態",
+      "topic": "physics",
       "question": "波函數隨時間在變，落點分布為什麼可能不變？",
       "principle": "能量本徵態隨時間只多了一個整體相位，所以 |ψ|² 和位置的機率分布保持不變。",
       "steps": [
@@ -281,12 +586,23 @@
       ],
       "mistake": "定態就是粒子靜止不動。",
       "truth": "「定」指的是機率分布不隨時間改變。兩個不同能量的定態疊加後，相對相位會隨時間改變，分布就會跟著變化。",
-      "sources": [["os-73", "步驟 1～3：位能與時間無關時，波函數可分成空間部分與時間調變因子相乘；預測只依賴 |Ψ|²；定態的線性組合也是解。"]],
-      "related": ["quantum-energy-levels", "quantum-infinite-well"],
+      "sources": [
+        [
+          "os-73",
+          "步驟 1～3：位能與時間無關時，波函數可分成空間部分與時間調變因子相乘；預測只依賴 |Ψ|²；定態的線性組合也是解。"
+        ]
+      ],
+      "related": [
+        "quantum-energy-levels",
+        "quantum-infinite-well"
+      ],
       "articles": []
     },
     {
-      "id": "quantum-infinite-well", "graph": "infinite-well", "name": "無限深位能井", "topic": "physics",
+      "id": "quantum-infinite-well",
+      "graph": "infinite-well",
+      "name": "無限深位能井",
+      "topic": "physics",
       "question": "盒子變窄時，能量會變高還是變低？",
       "principle": "粒子被關在長度 L 的區間內，兩端波函數為零，只有剛好容納整數個半波長的波形能存在，能量與 n²/L² 成正比。",
       "steps": [
@@ -296,12 +612,23 @@
       ],
       "mistake": "能量最低時，粒子可以靜止在盒子裡，能量是 0。",
       "truth": "n 從 1 開始，最低能量不是 0。在基態，粒子最可能出現在盒子中央。",
-      "sources": [["os-74", "步驟 1～3、常見誤解：波函數在井壁為零、形成駐波；能量只能取離散值且與 n² 成正比；最低能量不為零；基態最可能在盒子中央。"]],
-      "related": ["quantum-energy-levels", "quantum-finite-well"],
+      "sources": [
+        [
+          "os-74",
+          "步驟 1～3、常見誤解：波函數在井壁為零、形成駐波；能量只能取離散值且與 n² 成正比；最低能量不為零；基態最可能在盒子中央。"
+        ]
+      ],
+      "related": [
+        "quantum-energy-levels",
+        "quantum-finite-well"
+      ],
       "articles": []
     },
     {
-      "id": "quantum-energy-levels", "graph": "energy-levels", "name": "離散能階", "topic": "physics",
+      "id": "quantum-energy-levels",
+      "graph": "energy-levels",
+      "name": "離散能階",
+      "topic": "physics",
       "question": "為什麼有些系統的能量只能取某些值？",
       "principle": "被束縛的粒子，波函數必須符合邊界條件，只有特定波形合格，能量因此只能取分開的值。",
       "steps": [
@@ -311,12 +638,31 @@
       ],
       "mistake": "不管處在哪個量子態，量測能量都會得到一個固定的值。",
       "truth": "只有能量本徵態才有確定的能量。疊加態每次量測只會得到其中一個允許能階，得到哪一個是機率性的。",
-      "sources": [["os-74", "步驟 1～3：盒中粒子只能有離散能量，與 n² 成正比。"], ["os-75", "步驟 3：簡諧振子的能階等距。"], ["os-73", "常見誤解：能量本徵態的線性組合也是方程的解。"]],
-      "related": ["quantum-harmonic-oscillator", "quantum-infinite-well"],
+      "sources": [
+        [
+          "os-74",
+          "步驟 1～3：盒中粒子只能有離散能量，與 n² 成正比。"
+        ],
+        [
+          "os-75",
+          "步驟 3：簡諧振子的能階等距。"
+        ],
+        [
+          "os-73",
+          "常見誤解：能量本徵態的線性組合也是方程的解。"
+        ]
+      ],
+      "related": [
+        "quantum-harmonic-oscillator",
+        "quantum-infinite-well"
+      ],
       "articles": []
     },
     {
-      "id": "quantum-harmonic-oscillator", "graph": "harmonic-oscillator", "name": "量子簡諧振子", "topic": "physics",
+      "id": "quantum-harmonic-oscillator",
+      "graph": "harmonic-oscillator",
+      "name": "量子簡諧振子",
+      "topic": "physics",
       "question": "換成拋物線形的位能，能階間距會怎樣？",
       "principle": "量子簡諧振子的能量是 Eₙ = (n + ½)ℏω，能階等距，每格都相差 ℏω。",
       "steps": [
@@ -326,12 +672,22 @@
       ],
       "mistake": "振子能量最低時，會靜止在平衡點。",
       "truth": "基態能量是 ℏω/2，不是 0。基態時粒子最可能出現在中央；古典振子則在兩端轉折點附近停留得最久。",
-      "sources": [["os-75", "步驟 1～3、常見誤解：位能是拋物線；Eₙ = (n + ½)ℏω、能階等距；基態能量 ℏω/2；量子基態機率在中央最大，古典振子在轉折點最大。"]],
-      "related": ["quantum-energy-levels"],
+      "sources": [
+        [
+          "os-75",
+          "步驟 1～3、常見誤解：位能是拋物線；Eₙ = (n + ½)ℏω、能階等距；基態能量 ℏω/2；量子基態機率在中央最大，古典振子在轉折點最大。"
+        ]
+      ],
+      "related": [
+        "quantum-energy-levels"
+      ],
       "articles": []
     },
     {
-      "id": "quantum-boundary-matching", "graph": "boundary-matching", "name": "邊界條件", "topic": "physics",
+      "id": "quantum-boundary-matching",
+      "graph": "boundary-matching",
+      "name": "邊界條件",
+      "topic": "physics",
       "question": "位能突然改變的地方，波函數要怎麼接起來？",
       "principle": "位能只有有限跳躍時，界面兩側的 ψ 和它的一階導數都必須連續。",
       "steps": [
@@ -341,12 +697,23 @@
       ],
       "mistake": "任何邊界都要求 ψ 和斜率連續。",
       "truth": "無限高的井壁只要求 ψ = 0，斜率可以突然改變。斜率連續只適用於有限的位能跳躍。",
-      "sources": [["mit-16", "步驟 1～3、常見誤解：分段位能的解在有限跳躍處要求 ψ 與 ψ′ 連續，據此求反射與穿透係數。"]],
-      "related": ["quantum-finite-well", "quantum-tunneling"],
+      "sources": [
+        [
+          "mit-16",
+          "步驟 1～3、常見誤解：分段位能的解在有限跳躍處要求 ψ 與 ψ′ 連續，據此求反射與穿透係數。"
+        ]
+      ],
+      "related": [
+        "quantum-finite-well",
+        "quantum-tunneling"
+      ],
       "articles": []
     },
     {
-      "id": "quantum-finite-well", "graph": "finite-well", "name": "有限深位能井", "topic": "physics",
+      "id": "quantum-finite-well",
+      "graph": "finite-well",
+      "name": "有限深位能井",
+      "topic": "physics",
       "question": "井壁不是無限高時，波函數會留在井內嗎？",
       "principle": "有限深井的束縛態波函數會延伸到井外，在井外呈指數衰減，而且束縛能階只有有限個。",
       "steps": [
@@ -356,12 +723,27 @@
       ],
       "mistake": "波函數伸到井外，表示粒子會慢慢漏出去。",
       "truth": "束縛態的尾巴隨距離衰減到零，機率分布不隨時間改變，粒子不會離開。另一側要有能到達的區域，才談得上穿隧。",
-      "sources": [["libre-finite", "步驟 1～3、常見誤解：有限深井的束縛態在井外呈指數衰減，能量離散且數量有限。"], ["mit-16", "步驟 3：界面兩側接合 ψ 與 ψ′。"]],
-      "related": ["quantum-infinite-well", "quantum-tunneling"],
+      "sources": [
+        [
+          "libre-finite",
+          "步驟 1～3、常見誤解：有限深井的束縛態在井外呈指數衰減，能量離散且數量有限。"
+        ],
+        [
+          "mit-16",
+          "步驟 3：界面兩側接合 ψ 與 ψ′。"
+        ]
+      ],
+      "related": [
+        "quantum-infinite-well",
+        "quantum-tunneling"
+      ],
       "articles": []
     },
     {
-      "id": "quantum-potential-barrier", "graph": "potential-barrier", "name": "位能障壁", "topic": "physics",
+      "id": "quantum-potential-barrier",
+      "graph": "potential-barrier",
+      "name": "位能障壁",
+      "topic": "physics",
       "question": "在位能圖上，障壁的高度和厚度各是什麼？",
       "principle": "一段位能高於兩側的區域就是障壁；粒子能量 E 低於障壁高度 V₀ 時，古典粒子進不去。",
       "steps": [
@@ -371,12 +753,22 @@
       ],
       "mistake": "障壁是一道實體的牆，「高度」是它在空間中有多高。",
       "truth": "障壁是位能隨位置的變化。圖上的高度是能量，不是空間中的長度。",
-      "sources": [["os-76", "步驟 1～3：矩形障壁以高度與寬度描述，粒子能量低於障壁時的情況；能穿透多少取決於障壁寬度與高度。"]],
-      "related": ["quantum-tunneling"],
+      "sources": [
+        [
+          "os-76",
+          "步驟 1～3：矩形障壁以高度與寬度描述，粒子能量低於障壁時的情況；能穿透多少取決於障壁寬度與高度。"
+        ]
+      ],
+      "related": [
+        "quantum-tunneling"
+      ],
       "articles": []
     },
     {
-      "id": "quantum-probability-current", "graph": "probability-current", "name": "機率流", "topic": "physics",
+      "id": "quantum-probability-current",
+      "graph": "probability-current",
+      "name": "機率流",
+      "topic": "physics",
       "question": "波函數不為零，就表示機率在往前流嗎？",
       "principle": "機率流 j 描述每單位時間淨通過某一點的機率，和描述「有多少」的機率密度是兩回事。",
       "steps": [
@@ -386,12 +778,23 @@
       ],
       "mistake": "某處的波函數不為零，就有機率流過那裡。",
       "truth": "實數的駐波或衰減尾巴，|ψ|² 不為零，淨機率流卻是零。",
-      "sources": [["mit-16", "步驟 1～3、常見誤解：機率流的定義與平面波的機率流；穿透率是透射流與入射流的比；實數波函數的機率流為零。"]],
-      "related": ["math-probability-density", "quantum-tunneling"],
+      "sources": [
+        [
+          "mit-16",
+          "步驟 1～3、常見誤解：機率流的定義與平面波的機率流；穿透率是透射流與入射流的比；實數波函數的機率流為零。"
+        ]
+      ],
+      "related": [
+        "math-probability-density",
+        "quantum-tunneling"
+      ],
       "articles": []
     },
     {
-      "id": "quantum-tunneling", "graph": "tunneling", "name": "量子穿隧", "topic": "physics",
+      "id": "quantum-tunneling",
+      "graph": "tunneling",
+      "name": "量子穿隧",
+      "topic": "physics",
       "question": "障壁變厚時，穿透機率往哪個方向變？",
       "principle": "能量低於障壁高度的粒子，仍有機率出現在有限厚障壁的另一側；障壁越厚，機率越低。",
       "steps": [
@@ -401,12 +804,27 @@
       ],
       "mistake": "只要障壁裡有衰減的尾巴，就是發生了穿隧。",
       "truth": "半無限長的位能階也有尾巴，但另一側沒有可去的區域，淨透射流是零。障壁厚度有限、另一側有透射流，才算穿隧。",
-      "sources": [["os-76", "步驟 1～3：障壁內的解是逐漸衰減的指數函數；穿隧強烈依賴障壁寬度；α 衰變、穿隧二極體與掃描穿隧顯微鏡。"], ["mit-16", "常見誤解：位能階的衰減區與機率流。"]],
-      "related": ["quantum-potential-barrier", "quantum-probability-current"],
+      "sources": [
+        [
+          "os-76",
+          "步驟 1～3：障壁內的解是逐漸衰減的指數函數；穿隧強烈依賴障壁寬度；α 衰變、穿隧二極體與掃描穿隧顯微鏡。"
+        ],
+        [
+          "mit-16",
+          "常見誤解：位能階的衰減區與機率流。"
+        ]
+      ],
+      "related": [
+        "quantum-potential-barrier",
+        "quantum-probability-current"
+      ],
       "articles": []
     },
     {
-      "id": "quantum-spin", "graph": "spin", "name": "自旋", "topic": "physics",
+      "id": "quantum-spin",
+      "graph": "spin",
+      "name": "自旋",
+      "topic": "physics",
       "question": "沿一個方向測量電子自旋，會得到哪些結果？",
       "principle": "自旋是粒子內在的角動量；自旋 1/2 的粒子沿任何指定方向測量，分量只有 +ℏ/2 或 −ℏ/2 兩種結果。",
       "steps": [
@@ -416,12 +834,27 @@
       ],
       "mistake": "電子像小陀螺一樣自轉，轉軸指向任何角度都行，量到的分量應該連續變化。",
       "truth": "實驗看到的是分開的兩束，不是連續的一片。自旋分量只有兩個可能的值。",
-      "sources": [["feynman-6", "步驟 1～3：自旋 1/2 粒子通過 Stern–Gerlach 裝置分成兩束，沒有「零」狀態。"], ["qft-sg", "常見誤解：古典圖像預測連續分布，實驗卻分成離散的兩束。"]],
-      "related": ["quantum-stern-gerlach", "quantum-qubit"],
+      "sources": [
+        [
+          "feynman-6",
+          "步驟 1～3：自旋 1/2 粒子通過 Stern–Gerlach 裝置分成兩束，沒有「零」狀態。"
+        ],
+        [
+          "qft-sg",
+          "常見誤解：古典圖像預測連續分布，實驗卻分成離散的兩束。"
+        ]
+      ],
+      "related": [
+        "quantum-stern-gerlach",
+        "quantum-qubit"
+      ],
       "articles": []
     },
     {
-      "id": "quantum-stern-gerlach", "graph": "stern-gerlach", "name": "史登－革拉赫實驗", "topic": "physics",
+      "id": "quantum-stern-gerlach",
+      "graph": "stern-gerlach",
+      "name": "史登－革拉赫實驗",
+      "topic": "physics",
       "question": "磁場梯度怎麼把磁矩的分量變成不同落點？",
       "principle": "銀原子束通過不均勻磁場後分成兩束，顯示磁矩沿磁場方向的分量只有兩個可能值。",
       "steps": [
@@ -431,12 +864,27 @@
       ],
       "mistake": "用均勻磁場也能把原子分開。",
       "truth": "均勻磁場對磁矩的合力是零，原子不會偏移；要有磁場梯度，才會依分量把原子推向不同方向。",
-      "sources": [["qft-sg", "步驟 1～3、常見誤解：中性銀原子束通過不均勻磁場；古典預測是連續分布，實驗分成兩條帶；磁場必須不均勻才會分開。"], ["feynman-6", "步驟 3：自旋 1/2 的粒子束分成兩束。"]],
-      "related": ["quantum-spin", "quantum-measurement"],
+      "sources": [
+        [
+          "qft-sg",
+          "步驟 1～3、常見誤解：中性銀原子束通過不均勻磁場；古典預測是連續分布，實驗分成兩條帶；磁場必須不均勻才會分開。"
+        ],
+        [
+          "feynman-6",
+          "步驟 3：自旋 1/2 的粒子束分成兩束。"
+        ]
+      ],
+      "related": [
+        "quantum-spin",
+        "quantum-measurement"
+      ],
       "articles": []
     },
     {
-      "id": "quantum-qubit", "graph": "qubit", "name": "量子位元", "topic": "physics",
+      "id": "quantum-qubit",
+      "graph": "qubit",
+      "name": "量子位元",
+      "topic": "physics",
       "question": "從兩個振幅，怎麼算出讀到 0 和 1 的機率？",
       "principle": "量子位元的純態寫成 α|0⟩ + β|1⟩，在 0、1 基底測量，讀到 0 和 1 的機率分別是 |α|² 和 |β|²。",
       "steps": [
@@ -446,12 +894,23 @@
       ],
       "mistake": "量一次，就能知道 α 和 β。",
       "truth": "一次測量只會讀到 0 或 1 其中一個。要估出機率，得反覆準備同一個狀態、測很多次；相對相位還要換一種測量方式才看得出來。",
-      "sources": [["ibm-single", "步驟 1～3、常見誤解：量子態向量分量的絕對值平方和為 1；標準基底測量的機率是分量的絕對值平方；例子 (1+2i)/3|0⟩ − (2/3)|1⟩；相位需經其他操作才能區分。"]],
-      "related": ["quantum-superposition", "quantum-entanglement"],
+      "sources": [
+        [
+          "ibm-single",
+          "步驟 1～3、常見誤解：量子態向量分量的絕對值平方和為 1；標準基底測量的機率是分量的絕對值平方；例子 (1+2i)/3|0⟩ − (2/3)|1⟩；相位需經其他操作才能區分。"
+        ]
+      ],
+      "related": [
+        "quantum-superposition",
+        "quantum-entanglement"
+      ],
       "articles": []
     },
     {
-      "id": "quantum-entanglement", "graph": "entanglement", "name": "量子糾纏", "topic": "physics",
+      "id": "quantum-entanglement",
+      "graph": "entanglement",
+      "name": "量子糾纏",
+      "topic": "physics",
       "question": "兩個量子位元的結果有關聯，就是糾纏嗎？",
       "principle": "糾纏的純態不能拆成兩個系統各自狀態的乘積，兩邊的測量結果因此互相關聯。",
       "steps": [
@@ -461,8 +920,15 @@
       ],
       "mistake": "測量一邊，就能立刻把訊息傳到另一邊。",
       "truth": "單獨一邊的結果機率，和另一邊有沒有被測量無關，所以不能拿來做超光速通訊。關聯要把兩邊的結果放在一起比對才看得出來。",
-      "sources": [["ibm-multiple", "步驟 1～3、常見誤解：乘積態與糾纏態的定義；(|00⟩ + |11⟩)/√2 是貝爾態；一邊的機率不能取決於另一邊有沒有測量，否則可以超光速通訊。"]],
-      "related": ["quantum-qubit"],
+      "sources": [
+        [
+          "ibm-multiple",
+          "步驟 1～3、常見誤解：乘積態與糾纏態的定義；(|00⟩ + |11⟩)/√2 是貝爾態；一邊的機率不能取決於另一邊有沒有測量，否則可以超光速通訊。"
+        ]
+      ],
+      "related": [
+        "quantum-qubit"
+      ],
       "articles": []
     }
   ]

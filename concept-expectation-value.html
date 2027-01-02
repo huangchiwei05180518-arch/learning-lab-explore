@@ -10,7 +10,7 @@
   <link rel="stylesheet" href="diagram-reader.css?v=1">
   <link rel="stylesheet" href="site-design.css?v=2">
   <link rel="stylesheet" href="eco-story.css?v=13">
-  <link rel="stylesheet" href="concept-page.css?v=1">
+  <link rel="stylesheet" href="concept-page.css?v=2">
   <script src="diagram-reader.js?v=1" defer></script>
 </head>
 <body class="continuous-article diagram-edition concept-page " data-reading-mode="scroll">
@@ -19,20 +19,23 @@
   <nav class="article-classification" aria-label="觀念分類"><a href="articles.html?content=concept&amp;topic=mathematics#search">數學觀念</a></nav>
   <article class="eco-story" id="expectation-value" aria-labelledby="concept-title">
     <header class="alp-hero-head">
-      <p class="alp-eyebrow">觀念｜數學　量子力學觀念路線第 12 站，共 28 站</p>
+      <p class="alp-eyebrow">量子力學觀念路線　第 12 站，共 28 站</p>
       <h1 class="alp-title" id="concept-title">期望值<span>期望值是下一次最可能得到的結果嗎？</span></h1>
       <p class="alp-lead">期望值是依機率加權算出的平均，描述重複很多次之後的長期平均。</p>
     </header>
 
-    <figure class="alp-diagram-card concept-figure" id="concept-diagram">
-      <div class="alp-visual"><img src="assets/concept-diagrams/math-expectation-value.svg" alt="結果 0 和 10 各有一半機率，平衡點在 5；單次不會得到 5。" width="640" height="320" decoding="async"></div>
-      <figcaption class="alp-caption"><span>原創示意｜結果 0 和 10 各有一半機率，平衡點在 5；單次不會得到 5。</span><a class="alp-zoom-link" href="assets/concept-diagrams/math-expectation-value.svg" data-diagram-asset aria-label="放大圖解：期望值" data-zoom-caption="結果 0 和 10 各有一半機率，平衡點在 5；單次不會得到 5。 · 本站原創示意">放大圖解 <span aria-hidden="true">↗</span></a></figcaption>
-    </figure>
-
     <section class="alp-section" id="concept-steps" aria-labelledby="concept-steps-title">
-      <div class="alp-section-head"><span class="alp-step">01</span><h2 id="concept-steps-title">一步步看懂</h2></div>
-      <ol class="est-steps concept-steps"><li><b>1</b><span>結果是一個個分開的值時，把每個值乘上它的機率，再全部加起來。</span></li><li><b>2</b><span>結果是連續的量時，把每個值乘上密度，再對全部範圍積分。</span></li><li><b>3</b><span>量子力學中，反覆準備同一個量子態並測位置，平均位置是 ∫ x |ψ(x)|² dx。</span></li></ol>
-      <p class="concept-cite">（依據：<a href="#source-os-stat-42">OpenStax 統計 4.2</a>、<a href="#source-os-71">OpenStax 7.1</a>）</p>
+      <div class="alp-section-head"><span class="alp-step">01</span><h2 id="concept-steps-title">看圖，一步步看懂</h2></div>
+      <div class="alp-figure-row concept-core">
+        <figure class="alp-diagram-card concept-figure" id="concept-diagram">
+          <div class="alp-visual"><img src="assets/concept-diagrams/math-expectation-value.svg" alt="結果 0 和 10 各有一半機率，平衡點在 5；單次不會得到 5。" width="640" height="320" decoding="async"></div>
+          <figcaption class="alp-caption"><span>原創示意｜結果 0 和 10 各有一半機率，平衡點在 5；單次不會得到 5。</span><a class="alp-zoom-link" href="assets/concept-diagrams/math-expectation-value.svg" data-diagram-asset aria-label="放大圖解：期望值" data-zoom-caption="結果 0 和 10 各有一半機率，平衡點在 5；單次不會得到 5。 · 本站原創示意">放大 <span aria-hidden="true">↗</span></a></figcaption>
+        </figure>
+        <div class="alp-question concept-steps-box">
+          <ol class="est-steps concept-steps"><li><b>1</b><span>結果是一個個分開的值時，把每個值乘上它的機率，再全部加起來。</span></li><li><b>2</b><span>結果是連續的量時，把每個值乘上密度，再對全部範圍積分。</span></li><li><b>3</b><span>量子力學中，反覆準備同一個量子態並測位置，平均位置是 ∫ x |ψ(x)|² dx。</span></li></ol>
+          <p class="concept-cite">（依據：<a href="#source-os-stat-42">OpenStax 統計 4.2</a>、<a href="#source-os-71">OpenStax 7.1</a>）</p>
+        </div>
+      </div>
       <p class="concept-application"><strong>在量子力學中：</strong>量子力學中，期望值描述同一量子態重複測量的平均，不預測某一次的結果。（依據：<a href="#source-os-71">OpenStax 7.1</a>）</p>
     </section>
 
@@ -46,7 +49,7 @@
 
     <section class="alp-section" id="concept-related" aria-labelledby="concept-related-title">
       <div class="alp-section-head"><span class="alp-step">03</span><h2 id="concept-related-title">相關觀念與知識卡</h2></div>
-      <h3>先讀這些</h3><ul class="concept-links"><li><a href="concept-probability-density.html">機率密度</a><span>計算平均位置時，用位置機率密度做加權。</span></li></ul><h3>接著會用到它</h3><ul class="concept-links"><li><a href="concept-quantum-uncertainty.html">海森堡不確定性原理</a><span>Δx 和 Δp 都是標準差，必須以各自的期望值為中心計算。</span></li></ul>
+      <div class="concept-related-grid"><div><h3>先讀這些</h3><ul class="concept-links"><li><a href="concept-probability-density.html">機率密度</a><span>計算平均位置時，用位置機率密度做加權。</span></li></ul></div><div><h3>接著會用到它</h3><ul class="concept-links"><li><a href="concept-quantum-uncertainty.html">海森堡不確定性原理</a><span>Δx 和 Δp 都是標準差，必須以各自的期望值為中心計算。</span></li></ul></div></div>
     </section>
   </article>
 
