@@ -581,91 +581,113 @@ const knowledgeExploreRecords = [
   },
   {
     "id": "mountain-band-rong",
-    "cover": "assets/catalog-covers/lowland-forest-floor.webp",
-    "caption": "AI 情境示意・非實拍",
+    "cover": "assets/scenes/mountain-belts.svg?v=1",
+    "caption": "原創示意",
     "publishedOn": "2026-11-17",
     "href": "ecosystem-mountain-band.html?zone=rong",
     "type": "scene",
-    "name": "榕楠林帶介紹",
-    "summary": "先別急著爬高。低處的森林讓我們看見溫暖環境裡的常綠樹冠。榕楠林帶是臺灣植群分帶的低海拔起點，不代表每片林地只長榕樹和楠木。",
+    "name": "山地植群帶：低海拔常綠闊葉林",
+    "summary": "山腳最溫暖，常綠闊葉樹長成濃密的樹冠；臺灣的例子是榕楠林帶。",
     "aliases": [
       "榕楠林帶",
-      "山地植群帶"
+      "榕楠林帶介紹",
+      "低海拔闊葉林",
+      "山地植群帶",
+      "植群帶",
+      "垂直分帶"
     ],
     "topic": "生態"
   },
   {
     "id": "mountain-band-nan-oak",
-    "cover": "assets/forest-panorama-ai-v1-small.webp",
-    "caption": "AI 情境示意・非實拍",
+    "cover": "assets/scenes/mountain-belts.svg?v=1",
+    "caption": "原創示意",
     "publishedOn": "2026-11-17",
     "href": "ecosystem-mountain-band.html?zone=nan-oak",
     "type": "scene",
-    "name": "楠櫧／櫟林帶介紹",
-    "summary": "往上走，森林不會在某條刻度突然換裝。玉山的楠櫧林帶約在500–1,500公尺，櫟林帶約在1,500–2,500公尺。櫟林帶不是「全是櫟樹」：闊葉林、檜木林與混合林可以鑲嵌在不同坡面。",
+    "name": "山地植群帶：山地常綠闊葉林",
+    "summary": "較涼、常有雲霧，櫟樹和樟科樹多；臺灣的例子是楠櫧林帶和櫟林帶。",
     "aliases": [
       "楠櫧／櫟林帶",
-      "山地植群帶"
+      "楠櫧林帶",
+      "櫟林帶",
+      "楠櫧／櫟林帶介紹",
+      "山地植群帶",
+      "植群帶",
+      "垂直分帶"
     ],
     "topic": "生態"
   },
   {
     "id": "mountain-band-mixed",
-    "cover": "assets/catalog-covers/mixed-leaves.webp",
-    "caption": "AI 情境示意・非實拍",
+    "cover": "assets/scenes/mountain-belts.svg?v=1",
+    "caption": "原創示意",
     "publishedOn": "2026-11-17",
     "href": "ecosystem-mountain-band.html?zone=mixed",
     "type": "scene",
-    "name": "針闊混合林介紹",
-    "summary": "這次換一個問題：不是問森林有多高，而是問哪些樹一起生長。針葉樹與闊葉樹共同組成的森林稱為針闊混合林；雲霧、坡向與演替都會影響組成。它和「櫟林帶」描述的是不同分類軸。",
+    "name": "山地植群帶：針闊葉混生林",
+    "summary": "針葉樹和闊葉樹長在同一片林子；這是林型，不是固定的一段高度。",
     "aliases": [
       "針闊混合林",
-      "山地植群帶"
+      "針闊混合林介紹",
+      "山地植群帶",
+      "植群帶",
+      "垂直分帶"
     ],
     "topic": "生態"
   },
   {
     "id": "mountain-band-tsuga",
-    "cover": "assets/catalog-covers/tsuga-canopy.webp",
-    "caption": "AI 情境示意・非實拍",
+    "cover": "assets/scenes/mountain-belts.svg?v=1",
+    "caption": "原創示意",
     "publishedOn": "2026-11-17",
     "href": "ecosystem-mountain-band.html?zone=tsuga",
     "type": "scene",
-    "name": "鐵杉雲杉林帶介紹",
-    "summary": "在這一帶，針葉樹更顯眼，但鐵杉與雲杉不是冷杉的別名。玉山資料記載，鐵杉林與雲杉林向下也可延伸，並混入更多闊葉樹；所以林帶邊界不是一條整齊直線。",
+    "name": "山地植群帶：亞高山針葉林（鐵杉、雲杉）",
+    "summary": "又冷、生長季又短，尖窄的針葉樹為主；臺灣的例子是鐵杉雲杉林帶。",
     "aliases": [
       "鐵杉雲杉林帶",
-      "山地植群帶"
+      "鐵杉雲杉林帶介紹",
+      "山地植群帶",
+      "植群帶",
+      "垂直分帶"
     ],
     "topic": "生態"
   },
   {
     "id": "mountain-band-fir",
-    "cover": "assets/catalog-covers/fir-cones.webp",
-    "caption": "AI 情境示意・非實拍",
+    "cover": "assets/scenes/mountain-belts.svg?v=1",
+    "caption": "原創示意",
     "publishedOn": "2026-11-17",
     "href": "ecosystem-mountain-band.html?zone=fir",
     "type": "scene",
-    "name": "冷杉林帶介紹",
-    "summary": "再往上，來到冷杉形成的森林。林下仍可能有玉山箭竹，上緣也會和玉山圓柏交錯。先看高大的樹，再看腳邊的植物，就能發現森林和開闊植群並非截然分開。",
+    "name": "山地植群帶：亞高山針葉林（冷杉）",
+    "summary": "越接近林線，針葉樹越矮；臺灣的例子是冷杉林帶。",
     "aliases": [
       "冷杉林帶",
-      "山地植群帶"
+      "冷杉林帶介紹",
+      "山地植群帶",
+      "植群帶",
+      "垂直分帶"
     ],
     "topic": "生態"
   },
   {
     "id": "mountain-band-alpine",
-    "cover": "assets/mountain-realistic-ai-20261117-preview.webp",
-    "caption": "AI 情境示意・非實拍",
+    "cover": "assets/scenes/mountain-belts.svg?v=1",
+    "caption": "原創示意",
     "publishedOn": "2026-11-17",
     "href": "ecosystem-mountain-band.html?zone=alpine",
     "type": "scene",
-    "name": "高山植群介紹",
-    "summary": "風更強、土更薄，植物常以低矮的姿態生活。從這裡選擇草坡或岩稜繼續觀察；箭竹草坡也會出現在林線附近及較低的開闊地，不等於只存在高山植群帶。",
+    "name": "山地植群帶：高山灌叢與草坡",
+    "summary": "林線以上樹長不高，只剩矮灌叢、貼地的針葉樹和草本。",
     "aliases": [
       "高山植群",
-      "山地植群帶"
+      "高山植群介紹",
+      "高山植群帶",
+      "山地植群帶",
+      "植群帶",
+      "垂直分帶"
     ],
     "topic": "生態"
   },
