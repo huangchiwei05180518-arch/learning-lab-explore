@@ -23,6 +23,19 @@ report.waited=Math.round((Date.now()-began)/1000);
 
 const browser=await chromium.launch(process.env.PLAYWRIGHT?{channel:'chrome',args:['--enable-unsafe-swiftshader','--use-angle=swiftshader']}:{args:['--enable-unsafe-swiftshader','--use-angle=swiftshader']});
 const context=await browser.newContext({viewport:{width:390,height:844},deviceScaleFactor:2,isMobile:true,hasTouch:true,locale:'zh-TW'});
+// raw.githack.com shows each browser its own notice once a day. Press the
+// button a reader would press, and report that it was there.
+{
+  const page=await context.newPage();
+  await page.goto(address+WALL,{waitUntil:'load',timeout:90000}).catch(()=>{});
+  const go=page.getByRole('button',{name:'Open the page'});
+  report.notice=root.hostname==='raw.githack.com'&&await go.isVisible();
+  if(report.notice){
+    await page.screenshot({path:join(out,'notice.png')});
+    await Promise.all([page.waitForURL(address+WALL,{waitUntil:'load'}),go.tap()]);
+  }
+  await page.close();
+}
 async function visit(name,path,action){
   const page=await context.newPage(),bad=[];
   page.on('pageerror',e=>bad.push('程式錯誤：'+e.message));
