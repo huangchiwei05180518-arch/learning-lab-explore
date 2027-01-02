@@ -149,7 +149,15 @@ function resultDestination(item,resultId,href=item.href,parameter=item.type==='c
   dest.searchParams.set(parameter,result.pathname+result.search+result.hash);
   return dest.pathname+dest.search+dest.hash;
 }
+// Merged knowledge cards keep their old ids as redirects, so old links still open the merged card.
+const cardRedirects=typeof knowledgeCardRedirects==='undefined'?{}:knowledgeCardRedirects;
 function read(){
+  const redirectFrom=params().get('card')||(location.hash.startsWith('#found-card-')?location.hash.slice(12):'');
+  if(Object.hasOwn(cardRedirects,redirectFrom)){
+    const u=new URL(location.href),to=cardRedirects[redirectFrom];
+    if(u.searchParams.has('card'))u.searchParams.set('card',to);
+    u.hash='found-card-'+to;history.replaceState(history.state,'',u);
+  }
   const p=params();
   const id=p.get('card');
   const legacyConceptId=cardRecords.get(id)?.conceptSearchId;
@@ -596,6 +604,8 @@ function inlineCardImageAlt(item,record,diagramFirst){
 }
 function makeInlineCard(item,resultId){
  const r=cardRecords.get(item.id);
+ // Cards written in the six-part format (definition, explanation, look, examples, related, sources).
+ if(r.definition)return makeFormattedCard(item,resultId,r);
  // These three existing covers intentionally use the diagram, not the photo.
  // Keep the original searchable SVG first and offer the actual credited photo in the supplement.
  const diagramFirst=['lunar-mare','intertidal-zone','stolon'].includes(item.id)&&r.photo&&r.diagram&&item.src===r.diagram.path;
@@ -642,6 +652,78 @@ function makeInlineCard(item,resultId){
  if(item.placements?.length)extra.append(habitatShortcuts(item,resultId,'',activeHabitat()));
  if(r.reference)extra.append(el('p',null));if(r.reference)extra.lastElementChild.append(route(el('a',null,'參考資料 ↗'),r.reference));
  body.append(extra);
+ const backlink=legacyArticleReturn(r.id);if(backlink)body.append(backlink);
+ if(item.src)panel.append(head,media,body);
+ else{panel.classList.add('no-media');panel.append(head,body);}
+ return panel;
+}
+// Six-part card: title (+ scientific name for organisms), definition, explanation,
+// what to look for in the image, examples, and related cards / articles / sources.
+function makeFormattedCard(item,resultId,r){
+ const panel=el('section','inline-card-panel card-format');panel.id='inline-card-'+item.id;
+ panel.setAttribute('aria-labelledby',panel.id+'-title');
+ const head=el('div','inline-card-head'),titles=el('div','inline-card-titles'),title=el('h3',null,r.name),close=el('button',null,'收起');
+ title.id=panel.id+'-title';close.type='button';close.dataset.closeCard=item.id;titles.append(title);
+ if(r.latin&&r.kind==='organism')titles.append(el('i','inline-card-latin',r.latin));
+ head.append(titles,close);
+ const media=el('div','inline-card-media');
+ if(item.src)appendPreview(item,media,el('div')).alt=inlineCardImageAlt(item,r,false);
+ const body=el('div','inline-card-reading');body.tabIndex=0;body.setAttribute('role','region');body.setAttribute('aria-label',r.name+'：內文可上下捲動');
+ body.append(el('p','card-definition',r.definition),el('p','card-explanation',r.explanation));
+ if(r.note)body.append(el('p','card-note',r.note));
+ const section=(label,cls)=>{const box=el('section','card-part '+cls);box.append(el('h4',null,label));body.append(box);return box};
+ if(r.look?.length){
+  const box=section('看圖重點','card-look'),list=el('ul');
+  for(const line of r.look)list.append(el('li',null,line));
+  box.append(list);
+  // The grid preview shows one image; a second one (diagram beside a photo) follows the hints.
+  const shown=item.src, second=[r.photo,r.diagram,r.comparisonPhoto].filter(p=>p&&p.path!==shown)[0];
+  if(second){
+   const figure=el('figure','card-second-figure'),pic=el('img');pic.src=second.path;pic.alt=second.alt;pic.loading='lazy';pic.decoding='async';figure.append(pic);
+   figure.append(el('figcaption',null,second.source?'實拍':'原創圖解・非實拍'));
+   box.append(figure);
+  }
+ }
+ if(r.examples?.length){
+  const box=section('例子','card-examples'),list=el('ul');
+  for(const line of r.examples)list.append(el('li',null,line));
+  box.append(list);
+ }
+ if(r.handling){
+  const box=el('aside','inline-card-handling'); box.append(el('strong',null,r.handling.title),el('p',null,r.handling.text));
+  if(r.handling.reference)box.append(route(el('a',null,r.handling.sourceName||'處理建議'),r.handling.reference));
+  body.append(box);
+ }
+ const more=section('相關','card-related');
+ const related=(r.related??[]).filter(id=>cardRecords.has(id));
+ if(related.length){
+  const line=el('p');line.append(el('span','card-label','相關卡片'));
+  related.forEach((id,i)=>{if(i)line.append('、');line.append(route(el('a',null,cardRecords.get(id).name),canonicalCard(id)))});
+  more.append(line);
+ }
+ const articles=[];
+ if(r.article)articles.push({href:r.article,title:r.articleTitle});
+ if(typeof ecologyCardArticles!=='undefined')for(const link of ecologyCardArticles[r.id]??[]){
+  const page=link.href.split(/[?#]/)[0];
+  if(!articles.some(a=>a.href.split(/[?#]/)[0]===page))articles.push(link);
+ }
+ if(articles.length){
+  const line=el('p');line.append(el('span','card-label','出現在'));
+  articles.forEach((link,i)=>{
+   if(i)line.append('、');
+   const article=new URL(link.href,location.href);article.searchParams.set('fromCard',r.id);
+   line.append(route(el('a','inline-card-article',link.title),resultDestination(item,resultId,article.pathname+article.search+article.hash,'searchReturn')));
+  });
+  more.append(line);
+ }
+ if(r.tool){const line=el('p');line.append(el('span','card-label','動手試'),route(el('a',null,r.tool.label+' →'),r.tool.href));more.append(line);}
+ if(item.placements?.length)more.append(habitatShortcuts(item,resultId,'',activeHabitat()));
+ const sources=r.sources??(r.reference?[{name:'參考資料',url:r.reference}]:[]);
+ if(sources.length){
+  const line=el('p','card-sources');line.append(el('span','card-label','來源'));
+  sources.forEach((s,i)=>{if(i)line.append('、');line.append(route(el('a',null,s.name),s.url))});
+  more.append(line);
+ }
  const backlink=legacyArticleReturn(r.id);if(backlink)body.append(backlink);
  if(item.src)panel.append(head,media,body);
  else{panel.classList.add('no-media');panel.append(head,body);}
