@@ -447,6 +447,9 @@ body[data-article-layout] .toc-position { color: var(--muted, var(--ql-muted, #b
   border-top: 1px solid var(--recommend-line);
 }
 .article-more:not(.alp-ending-grid) li, .reading-series ul > li, .reading-series ol > li { border-bottom: 1px solid var(--recommend-line); }
+/* one list style: older page rules painted each row as a filled box */
+body[data-article-layout] .article-footer .article-more:not(.alp-ending-grid) :is(li,.reading-progress-card,.article-recommendation-link) { background: transparent !important; border-inline: 0 !important; border-radius: 0 !important; box-shadow: none !important; }
+body[data-article-layout] .article-footer .article-more:not(.alp-ending-grid) .article-recommendation-link { border: 0 !important; padding-inline: 0 !important; }
 .reading-series ol { counter-reset: reading-order; }
 .reading-series ol li { counter-increment: reading-order; }
 .reading-series ol .article-recommendation-link strong::before {
@@ -469,7 +472,7 @@ body[data-article-layout] .toc-position { color: var(--muted, var(--ql-muted, #b
 .article-recommendation-link strong { color: var(--recommend-accent); font-size: var(--fs-body); font-weight: var(--fw-bold); }
 .article-recommendation-link:hover strong { text-decoration: underline; text-underline-offset: .25em; }
 .article-recommendation-link span { color: var(--recommend-muted); font-size: var(--fs-sm); }
-.article-recommendation-link .article-recommendation-reason { padding: 0 var(--space-8); border-radius: var(--radius-sm); background: color-mix(in srgb, var(--recommend-accent) 14%, transparent); color: var(--recommend-accent); font-size: var(--fs-xs); font-weight: var(--fw-medium); line-height: 1.8; }
+.article-recommendation-link .article-recommendation-reason { padding: 0 var(--space-8); border-radius: var(--radius-sm); background: color-mix(in srgb, var(--recommend-muted) 14%, transparent); color: var(--recommend-accent); font-size: var(--fs-xs); font-weight: var(--fw-medium); line-height: 1.8; }
 .article-recommendation-link :is(.series-starter-label,.reading-finished-label) {
   justify-self: start;
   color: var(--recommend-accent);
