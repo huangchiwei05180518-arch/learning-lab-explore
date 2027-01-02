@@ -415,7 +415,7 @@ function findAt(x,y){
   if(nearest)return nearest;
   if(state.layer==='ground'&&state.overlay==='base'&&!state.route){
     const [u,v]=world(x,y);
-    for(const p of data.parts.filter(p=>p.layer==='ground')){
+    for(const p of data.parts.filter(p=>p.layer==='ground'&&places.has(p.id))){
       let inside=false;
       for(let j=0;j<p.poly.length;j++){
         const [a,b]=p.poly[j],[c,d]=p.poly[(j+1)%p.poly.length];

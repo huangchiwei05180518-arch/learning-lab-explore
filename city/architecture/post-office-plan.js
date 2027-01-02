@@ -19,12 +19,14 @@ export const postMetrics=Object.freeze({
 });
 
 // Local rectangles [left, right, northZ, southZ] in postOffice frame.
+// Outer faces (+/-2.66 X, +/-4.06 Z) match the exterior pilasters so the 0.28 m
+// buffer applies from the outermost masonry projection, while inner faces stay +/-2.40 / +/-3.80.
 export const postWalls=[
-  [-hw,-hw+.2,-hd,hd],
-  [hw-.2,hw,-hd,hd],
-  [-hw,hw,-hd,-hd+.2],
-  [-hw,-.8,hd-.2,hd],
-  [.8,hw,hd-.2,hd],
+  [-hw-.06,-hw+.2,-hd-.06,hd+.06],
+  [hw-.2,hw+.06,-hd-.06,hd+.06],
+  [-hw-.06,hw+.06,-hd-.06,-hd+.2],
+  [-hw-.06,-.8,hd-.2,hd+.06],
+  [.8,hw+.06,hd-.2,hd+.06],
   // Low oak portal wings dividing lobby and back-of-house (2.30 m open passage).
   [-hw+.2,-1.15,-1.45,-1.25],
   [1.15,hw-.2,-1.45,-1.25]
@@ -60,8 +62,8 @@ export const postStampCounter=fixture('buyStamp',[1.85,0,-.05,-half],[-1.0,1.0,-
   ports:{stamps:[0,1.06,.35],stamper:[-.42,1.06,.35]}
 });
 export const postSortWall=fixture('sortMail',[-1.98,0,-2.65,half],[-.90,.90,-.40,.40],{
-  actions:{sortMail:[-1.0,1.0,.38,1.95]},
-  views:[[-.10,1.63,0,-.08]],
+  actions:{sortMail:[-1.0,1.0,.38,2.35]},
+  views:[[0,2.10,0,-.04]],
   ports:{pigeonholes:[0,1.35,.32]}
 });
 export const postBagCart=fixture('handoverBag',[1.90,0,-2.70,-half],[-.85,.85,-.45,.45],{
@@ -92,14 +94,14 @@ export const postOffice=defineSite({
     ['進廳抽號並填單封箱',.45,2.05,-half,-.14],
     ['到1號窗包裹秤重',-.18,-.05,half,-.14],
     ['到2號窗買郵票蓋戳',.18,-.05,-half,-.14],
-    ['到後場地區分揀格',-.35,-2.55,half,-.08],
+    ['到後場地區分揀格',.12,-2.65,half,-.04],
     ['到郵袋推車核對交接',.25,-2.55,-half,-.12],
     ['沿原路走出南門',0,5.95,Math.PI,-.06]
   ],
   via:[
     [0,6.25],[0,5.45],[0,4.55],[0,3.25],[0,2.05],
     [.45,2.05],[0,1.10],[0,-.05],[-.18,-.05],[.18,-.05],
-    [0,-1.35],[0,-2.55],[-.35,-2.55],[.25,-2.55]
+    [0,-1.35],[0,-2.55],[.12,-2.65],[.25,-2.55]
   ]
 });
 
@@ -113,7 +115,7 @@ const inRect=(x,z,[l,r,n,s],pad=0)=>x>=l-pad&&x<=r+pad&&z>=n-pad&&z<=s+pad;
 export function postOfficeBlocked(x,z){
   const [u,v]=postOffice.local(x,z);
   const pad=postMetrics.pad;
-  if(u<-hw-pad-.3||u>hw+pad+.3||v<-hd-pad-.3||v>hd+pad+.65)return false;
+  if(u<-hw-pad-.5||u>hw+pad+.5||v<-hd-pad-.5||v>hd+pad+.65)return false;
   if(postWalls.some(rect=>inRect(u,v,rect,pad)))return true;
   return postFixtures.some(f=>f.within(u,v,f.footprint,pad));
 }

@@ -222,17 +222,19 @@ export function fixtureAt(place){
   return null;
 }
 
-// Lazy interior definition: preloads when approaching within 2.5 m of the south door,
-// unloads immediately after exiting beyond hysteresis.
+// Lazy interior definition: preloads only inside the south doorway funnel
+// (|x| <= 0.95 m, within 1.15 m of the sill), keeping passers-by along waterWalk
+// (+/-0.8 m) unloaded; releases once outside |x| > 1.25 m or > 1.65 m south of sill.
 export const interior={
   name:'島嶼郵局室內',
   load:roomAsset('./post-inside.js'),
-  entries:[{left:-1.15,right:1.15,sill:site.front,inward:-1,reach:1.95}],
+  entries:[{left:-.95,right:.95,sill:site.front,inward:-1,reach:1.15}],
   prepare(place,loaded){
     if(place.elevation||place.flying||place.room)return false;
     const {x,z}=site.locate(place);
-    const reach=loaded?2.25:1.75;
-    return Math.abs(x)<=(loaded?2.65:1.95)&&z>=site.footprint[2]&&z<=site.front+reach;
+    if(z<site.front)return x>=site.footprint[0]-.1&&x<=site.footprint[1]+.1&&z>=site.footprint[2]-.1;
+    const reach=loaded?1.65:1.15,halfWidth=loaded?1.25:.95;
+    return Math.abs(x)<=halfWidth&&z<=site.front+reach;
   },
   contains(place){
     if(place.elevation||place.flying||place.room)return false;

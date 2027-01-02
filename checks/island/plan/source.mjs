@@ -109,8 +109,8 @@ function planShapes(){
   }
   for(const b of blocks){
     const s=b.site;
-    if(!s||!b.places.length)continue;
-    const id=b.places[0];
+    const id=b.places[0]||(s===postOffice?s.id:'');
+    if(!s||!id)continue;
     const draw=(rect,label='',type='building')=>add(id,s,rect,'ground',label,type);
     const area=(rect,kind)=>zones.push({id,poly:project(s,rect),kind});
     if(s===rail){
@@ -188,6 +188,9 @@ function planShapes(){
         }else if(a&&r===a.mini)draw(r,'步道模型','object');
         else draw(r);
       }
+    }else if(s===postOffice){
+      draw(s.footprint,s.name);
+      if(s.eaves)draw(s.eaves,'南側雨遮','cover');
     }else draw(s.footprint);
   }
   for(const room of campRooms)add('camp-visitor',null,room.bounds);
@@ -268,8 +271,8 @@ export async function openings(d){
   }
   const lanes=[];
   for(const b of blocks){
-    if(b.room||!b.site||!b.places.length)continue;
-    const site=b.site,id=b.places[0];
+    const site=b.site,id=b.places[0]||(site===postOffice?site.id:'');
+    if(b.room||!site||!id)continue;
     const module=await b.load();
     for(const {left,right,sill,inward,reach} of module.interior?.entries||[]){
       const start=sill-inward*reach;
@@ -283,7 +286,7 @@ export async function openings(d){
         const {gap,rear}=site.gallery;
         opening(id,site,-gap,gap,-rear,'醫院北門');
       }
-    }else if(site.door&&Number.isFinite(site.front))opening(id,site,...site.door,site.front);
+    }else if(site.door&&Number.isFinite(site.front))opening(id,site,...site.door,site.front,site===postOffice?'南門':'門口');
     if(site.extension?.sideDoor){
       const {x,z,lo,hi}=site.extension.sideDoor;
       // This door is a public destination in its own right. It shares

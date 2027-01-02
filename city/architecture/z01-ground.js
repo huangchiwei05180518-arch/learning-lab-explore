@@ -64,10 +64,20 @@ export const approaches=[
 const postYard={id:postOffice.id,name:postOffice.name,color:postOffice.color,
   x:postOffice.position[0],z:postOffice.position[1]+postOffice.front+1.45,
   note:'南門外有郵筒與自助取件櫃，進廳可抽號、秤重、買郵票與分揀交接。'};
+function nearWaterWalk(x,z,margin){
+  for(let i=1;i<waterWalk.length;i++){
+    const [a,b]=waterWalk[i-1],[c,d]=waterWalk[i],dx=c-a,dz=d-b;
+    const t=clip(((x-a)*dx+(z-b)*dz)/(dx*dx+dz*dz));
+    if(Math.hypot(x-a-t*dx,z-b-t*dz)<=margin)return true;
+  }
+  return false;
+}
 // These are local map captions and two-faced physical markers only.
 // They must never add destinations to the lesson or passport indexes.
 export function vergeAt(x,z){
-  if(x>=-19.5&&x<=-13.3&&z>=-29.4&&z<=-19.15)return postYard;
+  if(!nearWaterWalk(x,z,.85)&&
+    ((x>=-19.4&&x<=-13.4&&z>=-29.4&&z<=-20.1)||(x>=-17.55&&x<=-15.25&&z>=-20.1&&z<=-19.2)))
+    return postYard;
   if(x< -11.6&&z< -16.62){
     if(x>west-.5&&x<east+1.4&&z>=north-.45&&z<entrance+3.1)return yard;
     if(Math.abs(x-junction.x)<1.21&&Math.abs(z-junction.z)<1.49)return junction;

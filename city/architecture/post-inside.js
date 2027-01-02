@@ -217,9 +217,9 @@ function station5SortingWall(s){
     box(walnut,0,1.50,-.32,1.74,1.18,.08);
     for(let i=0;i<=3;i++)box(oak,-.84+i*.56,1.50,-.08,.05,1.18,.48);
     for(let j=0;j<=2;j++)box(oak,0,.94+j*.56,-.08,1.74,.05,.48);
-    // Zone headers A / B / C
-    const zones=[[-.56,'A 廣場','#1d6572'],[0,'B 商業','#8d4d2a'],[.56,'C 港埠','#1c684b']];
-    for(const [u,label,bg] of zones)sign(label,u,2.20,.14,.50,.18,0,bg,'#fff4d6');
+    // Zone headers A / B / C (compact span above top shelf y=2.085 so 390px & 320px stay unclipped)
+    const zones=[[-.46,'A 廣場','#1d6572'],[0,'B 商業','#8d4d2a'],[.46,'C 港埠','#1c684b']];
+    for(const [u,label,bg] of zones)sign(label,u,2.18,.14,.42,.15,0,bg,'#fff4d6');
 
     for(const active of [false,true]){
       part({channel:'sortMail',active},()=>{
@@ -230,11 +230,11 @@ function station5SortingWall(s){
             box(col,u,1.19,-.04,.33,.03,.08);
             box(paper,u,1.64,-.04,.28,.16,.24);
           }
-          sign('分揀完成 · A/B/C 就緒',0,2.46,.14,1.46,.20,0,'#135a3b','#b8ffda');
+          sign('分揀完成 · A/B/C 就緒',-.08,2.36,.14,1.04,.15,0,'#135a3b','#b8ffda');
         }else{
           // Unsorted mail stack waiting in tray on the sorting counter
           for(let k=0;k<3;k++)box(k%2?cream:paper,-.18+k*.20,.99+k*.04,.16,.22,.07,.16,0,k*.12);
-          sign('待分揀信件 3 疊',0,2.46,.14,1.46,.20,0,'#263b47','#fff4d6');
+          sign('待分揀信件 3 疊',-.08,2.36,.14,1.04,.15,0,'#263b47','#fff4d6');
         }
       });
     }

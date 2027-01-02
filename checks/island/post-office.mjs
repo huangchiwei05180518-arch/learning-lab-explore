@@ -88,12 +88,37 @@ for(const trace of [routeToDoor,[...routeToDoor].reverse()]){
   }
 }
 
-// 4. Verify walls & fixtures really block with 0.28 m buffer (cannot clip through walls).
+// 4. Verify walls, outer pilasters & fixtures block with 0.28 m buffer (cannot clip through walls).
 for(const [l,r,n,s] of postWalls){
   const [wx,wz]=site.world((l+r)/2,(n+s)/2);
   assert.equal(streetStep(wx,wz,0,wx,wz),null,'wall not blocked');
   assert.equal(postOfficeBlocked(wx,wz),true);
 }
+// Check outer pilaster buffer >= 0.25 m on all four sides (pilaster outer faces at +/-2.66 X, +/-4.06 Z).
+function approachGap(startX,startZ,dx,dz,facePos,axis){
+  let [x,z]=[startX,startZ];
+  for(let step=0;step<300;step++){
+    const nx=x+dx,nz=z+dz;
+    const [wx0,wz0]=site.world(x,z),[wx1,wz1]=site.world(nx,nz);
+    if(streetStep(wx0,wz0,0,wx1,wz1)!==0)break;
+    x=nx;z=nz;
+  }
+  return Math.abs(facePos-(axis==='x'?x:z));
+}
+const outerGaps={
+  west:approachGap(-3.5,0,.01,0,-2.66,'x'),
+  east:approachGap(3.5,0,-.01,0,2.66,'x'),
+  north:approachGap(0,-4.9,0,.01,-4.06,'z'),
+  southWest:approachGap(-2.55,4.9,0,-.01,4.06,'z'),
+  southEast:approachGap(2.60,4.6,0,-.01,4.06,'z')
+};
+for(const [side,gap] of Object.entries(outerGaps)){
+  assert.ok(gap>=.25&&gap<=.30,`outer pilaster ${side} buffer out of [0.25, 0.30]: ${gap.toFixed(3)} m`);
+}
+// Check bare indoor east wall collision at local z = 3.42 (clear of postKiosk <= 3.33 and south wall >= 3.52).
+const bareEastWallGap=approachGap(0,3.42,.01,0,2.40,'x');
+assert.ok(bareEastWallGap>=.25&&bareEastWallGap<=.30,
+  `bare east wall gap at z=3.42 out of [0.25, 0.30]: ${bareEastWallGap.toFixed(3)} m`);
 // Check doorway width with 0.28 m buffer: |lx| <= 0.50 passes, |lx| >= 0.55 blocks.
 for(const lx of [-.48,0,.48]){
   const [wx,wz]=site.world(lx,site.front);
@@ -104,19 +129,41 @@ for(const lx of [-.60,.60]){
   assert.equal(streetStep(wx,wz+.1,0,wx,wz),null,'doorway jamb buffer should block at lx='+lx);
 }
 
-// 5. Verify roof height, overflight clearance, verge detection, and waterWalk passer-by preload isolation.
+// 5. Verify roof height, overflight clearance, verge detection, and full waterWalk +/-0.8 m passer-by isolation.
 const [cx,cz]=site.position;
 assert.equal(roofAt(cx,cz),site.top);
 assert.ok(!flightClear(cx,cz,0)&&flightClear(cx,cz,site.top));
 assert.equal(vergeAt(...site.world(0,5.45)).id,site.id);
 assert.equal(vergeAt(cx,cz).id,site.id);
-// Passer-by on waterWalk does NOT trigger interior preload and still reads water-path.
+// Sample every segment of waterWalk at 0.20 m steps with +/-0.8 m lateral offsets plus Claude's exact point (-17.97, -19.39).
+let waterWalkSamples=0;
+const lateralOffsets=[-.8,-.6,-.4,0,.4,.6,.8];
+function assertPasserClear(x,z){
+  const p={x,z,elevation:0,flying:false,room:'',mode:'walk',yaw:Math.PI/2};
+  assert.equal(interior.prepare(p,false),false,`waterWalk passer-by [${x.toFixed(2)},${z.toFixed(2)}] falsely preloaded interior`);
+  assert.notEqual(vergeAt(x,z)?.id,site.id,`waterWalk passer-by [${x.toFixed(2)},${z.toFixed(2)}] falsely read 島嶼郵局`);
+  waterWalkSamples++;
+}
+assertPasserClear(-17.97,-19.39);
+for(let i=1;i<waterWalk.length;i++){
+  const [x0,z0]=waterWalk[i-1],[x1,z1]=waterWalk[i];
+  const len=Math.hypot(x1-x0,z1-z0);
+  const nx=-(z1-z0)/len,nz=(x1-x0)/len;
+  const steps=Math.ceil(len/.2);
+  for(let k=0;k<=steps;k++){
+    const bx=x0+(x1-x0)*k/steps,bz=z0+(z1-z0)*k/steps;
+    for(const off of lateralOffsets)assertPasserClear(bx+nx*off,bz+nz*off);
+  }
+}
 const passer={x:postWalk[0][0],z:postWalk[0][1],elevation:0,flying:false,room:'',mode:'walk',yaw:Math.PI/2};
-assert.equal(interior.prepare(passer,false),false,'passer-by on waterWalk must not preload interior');
 assert.equal(vergeAt(passer.x,passer.z).id,'water-path');
-// Approaching south door triggers interior preload; exiting back to waterWalk drops it.
-const approaching={x:cx,z:cz+5.2,elevation:0,flying:false,room:'',mode:'walk',yaw:0};
-assert.equal(interior.prepare(approaching,false),true,'approaching south door should preload interior');
+// Forecourt Station 1 (lz = 5.45) stays shell-only; approaching within 1.15 m of doorway (lz <= 5.15) preloads; leaving beyond 1.65 m (lz > 5.65) unloads.
+const forecourt={x:cx,z:cz+5.45,elevation:0,flying:false,room:'',mode:'walk',yaw:0};
+const approaching={x:cx,z:cz+5.10,elevation:0,flying:false,room:'',mode:'walk',yaw:0};
+const retreated={x:cx,z:cz+5.75,elevation:0,flying:false,room:'',mode:'walk',yaw:Math.PI};
+assert.equal(interior.prepare(forecourt,false),false,'forecourt at lz=5.45 should stay shell-only');
+assert.equal(interior.prepare(approaching,false),true,'approaching south door within 1.15 m should preload interior');
+assert.equal(interior.prepare(retreated,true),false,'leaving > 1.65 m past south door must unload interior');
 assert.equal(interior.prepare(passer,true),false,'leaving onto waterWalk must unload interior');
 
 // 6. Verify far/near/interior geometry fits inside Lot D + south canopy envelope and height cap.
