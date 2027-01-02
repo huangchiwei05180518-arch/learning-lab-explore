@@ -5,6 +5,6 @@ const figure=document.querySelector(".slits-amplitude"),buttons=[...document.que
     const same=b.dataset.slitsChoice==="same";
     buttons.forEach(button=>button.setAttribute("aria-pressed",String(button===b)));
     figure.hidden=false;figure.dataset.slitsState=same?"same":"opposite";arrow.textContent=same?"→":"←";sum.textContent=same?"→→":"0";
-    result.textContent=same?"等長同向的振幅加成，兩支振幅的合成長度變成單支的兩倍。":"等長反向的振幅抵銷，理想情況下總振幅為零；這個位置形成暗帶。";
+    result.textContent=same?"等長同向的振幅疊加，合成長度是單支的兩倍，機率變成單開一條縫時的 4 倍：這裡是亮帶。":"等長反向的振幅互相抵銷，合成長度為零，理想情況下電子不會落在這裡：這裡是暗帶。";
   });});
 })();
