@@ -14,7 +14,7 @@
   <link rel="stylesheet" href="reader-rail-pilot.css?v=caption-1">
   <link rel="stylesheet" href="diagram-reader.css?v=1">
   <link rel="stylesheet" href="site-design.css?v=2">
-  <link rel="stylesheet" href="eco-story.css?v=10">
+  <link rel="stylesheet" href="eco-story.css?v=11">
   <script src="diagram-reader.js?v=1" defer></script>
   <style id="moon-research-page-extra">
 /* Widgets use only shared tokens. --moon-sky is the one photo backdrop colour (space behind the NASA photos). */
@@ -32,9 +32,10 @@
 #diagram .alp-takeaways .lake-controls{margin:0 0 var(--space-16)}
 
 /* opening photo board */
-#diagram .mm-photo-frame{position:relative;aspect-ratio:1;background:var(--moon-sky);border-radius:var(--radius);overflow:hidden}
+#diagram .mm-photo-frame{position:relative;aspect-ratio:4/3;background:var(--moon-sky);border-radius:var(--radius);overflow:hidden}
 #diagram .mm-photo-frame>a{display:block;width:100%;height:100%}
 #diagram .mm-photo-frame img{display:block;width:100%;height:100%;object-fit:contain}
+#diagram .mm-photo-frame img[src*="earth-moon"]{object-fit:cover}
 #diagram .mm-photo-frame:is([data-state="loading"],[data-state="failed"]) img{visibility:hidden}
 #diagram .mm-photo-status:not([hidden]){position:absolute;inset:0;display:grid;place-items:center;margin:0;padding:var(--space-16);text-align:center;color:var(--moon-sky-text);font-size:var(--fs-sm)}
 
@@ -100,7 +101,7 @@
         </figure>
         <aside class="alp-takeaways" aria-label="月球的三個條件">
           <h3>月球的三個條件</h3>
-          <div class="mm-current" aria-live="polite"><strong id="mm-explain-label">從月球回看地球</strong><p id="mm-explain-text">月球只有極稀薄的大氣，磁場很弱，又總是同一面朝向地球。這三個條件，讓它成為研究地球和宇宙的特別地點。</p><a id="mm-deep" href="#soil">從月壤開始看 →</a></div>
+          <div class="mm-current" aria-live="polite"><strong id="mm-explain-label">從月球回看地球</strong><p id="mm-explain-text">前景較暗的是月球，後方藍白的是地球。兩者同樣被太陽照著，月球沒有雲和海洋反光，表面看起來暗得多。</p><a id="mm-deep" href="#soil">從月壤開始看 →</a></div>
           <ol>
             <li><b>1</b><span><strong>沒有大氣和強磁場擋著</strong>：太陽和地球送來的粒子直接打進月壤（第 01、02 節）。</span></li>
             <li><b>2</b><span><strong>背面永遠背對地球</strong>：月球本身擋住地球的無線電雜訊（第 03、04 節）。</span></li>
@@ -346,7 +347,7 @@
 <p class="eco-src-use">本頁為獨立學習文章，非 NASA 官方網站；NASA 圖片依其媒體使用指引作教育用途。內容核對日期：2027-01-02。</p></section></details>
   </footer>
 </main>
-<script src="moon-magazine.js?v=2"></script>
+<script src="moon-magazine.js?v=3"></script>
 <script src="moon-research.js?v=2"></script>
 <script src="galaxy-return.js?v=4"></script>
 <script src="reader-rail-pilot.js?v=caption-1" defer></script>

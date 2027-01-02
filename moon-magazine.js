@@ -8,7 +8,7 @@ const states={
   zoom:'伽利略號拍攝的地球與月球 · NASA／JPL',
   caption:'實拍｜伽利略號飛離地球時拍下的地球與月球，月球在前景。顏色和對比經過增強。',
   title:'從月球回看地球',
-  copy:'月球只有極稀薄的大氣，磁場很弱，又總是同一面朝向地球。這三個條件，讓它成為研究地球和宇宙的特別地點。',
+  copy:'前景較暗的是月球，後方藍白的是地球。兩者同樣被太陽照著，月球沒有雲和海洋反光，表面看起來暗得多。',
   deep:'#soil',deepText:'從月壤開始看 →'},
  far:{src:'assets/research-farside.gif',thumb:'assets/diagram-thumbs/research-farside.webp',w:702,h:720,
   alt:'阿波羅 16 號拍攝的月球背面與正面東緣，整面正受陽光照亮。',
