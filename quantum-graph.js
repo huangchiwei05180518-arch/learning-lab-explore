@@ -310,10 +310,12 @@
     goal.hidden = !concept.goal;
     if (page) {
       // Each concept has its own page (tools/build-concept-pages.py); the two maths concepts keep their general names.
-      const file = {'probability-density':'concept-probability-density.html','expectation-value':'concept-expectation-value.html'}[id] || `concept-quantum-${id}.html`;
+      // 觀念卡在原地打開（concept-card.js）；沒有載入時連到觀念路線並打開同一張卡。
+      const card = {'probability-density':'math-probability-density','expectation-value':'math-expectation-value'}[id] || `quantum-${id}`;
       const pageLink = page.querySelector('a');
-      pageLink.href = file;
-      pageLink.textContent = `讀「${concept.title}」觀念頁 →`;
+      pageLink.href = `series-quantum.html?concept=${card}#route-${card}`;
+      pageLink.dataset.conceptCard = card;
+      pageLink.textContent = `打開「${concept.title}」觀念卡`;
       page.hidden = false;
     }
     goal.querySelector('span').textContent = concept.goal ?? '';

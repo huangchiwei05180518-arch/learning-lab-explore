@@ -41,7 +41,7 @@
 #diagram .slits-note{margin:0;font-size:var(--fs-sm);line-height:var(--lh-snug);color:var(--color-muted)}
 #diagram .alp-question .est-steps{margin:var(--space-8) 0 var(--space-16)}
   </style>
-</head>
+<link rel="stylesheet" href="concept-card.css?v=cards-1"><script src="concept-card-data.js?v=cards-1" defer></script><script src="concept-card.js?v=cards-1" defer></script></head>
 <body class="continuous-article reader-rail-pilot slits-editorial diagram-edition theme-quantum" data-reading-mode="scroll" data-article-layout>
 <header class="article-header"><a class="article-brand" href="index.html">互動知識實驗室</a><nav aria-label="圖解導覽"><span data-article-context><a class="back" href="quantum-interference.html#concept-interference"><span aria-hidden="true">←</span>回量子干涉知識圖</a></span><a href="#sources" data-diagram-sources>圖片與來源</a></nav></header>
 <main class="article-flow wrap book-main" id="diagram">
@@ -175,7 +175,7 @@
       </div>
       <p class="alp-section-sub">暗帶是怎麼「抵銷」出來的？</p>
       <div class="alp-prose">
-        <p>量子力學的算法是：電子從電子源到螢幕上某一格，每一條可能的路徑都有一個<strong>機率振幅</strong>，可以想成一支有長度、有方向的箭頭。兩條路徑無法分辨時，先把兩支箭頭加起來，合成箭頭長度的平方，才是落在那一格的機率（依據：<a href="#source-feynman-1">費曼講義 III-1</a>）。</p>
+        <p>量子力學的算法是：電子從電子源到螢幕上某一格，每一條可能的路徑都有一個<strong><a class="concept-term" href="series-quantum.html?concept=quantum-amplitude#route-quantum-amplitude" data-concept-card="quantum-amplitude">機率振幅</a></strong>，可以想成一支有長度、有方向的箭頭。兩條路徑無法分辨時，先把兩支箭頭加起來，合成箭頭長度的平方，才是落在那一格的機率（依據：<a href="#source-feynman-1">費曼講義 III-1</a>）。</p>
         <p>箭頭的方向跟走過的路程有關。兩條路到某一格的路程差剛好是半個波長時，兩支箭頭方向相反，抵銷成零，那一格就是暗帶；路程差是整數個波長時，兩支同向，疊成亮帶。這和光波的雙縫條件一樣（依據：<a href="#source-openstax-young">OpenStax 3.1</a>）。</p>
       </div>
       <div class="alp-figure-row">
@@ -214,7 +214,7 @@
       </div>
       <p class="alp-section-sub">看電子一眼，為什麼會改變落點？</p>
       <div class="alp-prose">
-        <p>費曼講義設想在兩條縫後面打光：電子經過時會散射一點光，看閃光出現在哪條縫旁邊，就知道它走哪條縫。結果每顆電子都只在其中一條縫被看見；合看所有落點，分布正好是兩條縫各自分布的相加，條紋不見了（依據：<a href="#source-feynman-1">費曼講義 III-1</a>）。第 02 節的圖切到「記錄走哪條縫」，就是這個結果。</p>
+        <p>費曼講義設想在兩條縫後面打光：電子經過時會散射一點光，看閃光出現在哪條縫旁邊，就知道它走哪條縫，這就是一種<a class="concept-term" href="series-quantum.html?concept=quantum-measurement#route-quantum-measurement" data-concept-card="quantum-measurement">路徑標記</a>。結果每顆電子都只在其中一條縫被看見；合看所有落點，分布正好是兩條縫各自分布的相加，條紋不見了（依據：<a href="#source-feynman-1">費曼講義 III-1</a>）。第 02 節的圖切到「記錄走哪條縫」，就是這個結果。</p>
       </div>
       <figure class="alp-diagram-card">
           <div class="alp-visual"><svg class="alp-svg" viewBox="0 0 660 290" role="img" aria-labelledby="qds-path-title qds-path-desc"><title id="qds-path-title">在縫後打光、看電子走哪條縫的設想示意</title><desc id="qds-path-desc">左邊是電子源，中間擋板上有兩條縫。擋板後方有一盞燈照亮縫的出口。電子經過縫 1 時，旁邊出現一個閃光。右邊螢幕上的分布是兩個分開的峰直接相加，沒有亮暗相間的條紋。</desc>

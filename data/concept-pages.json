@@ -1,5 +1,13 @@
 {
-  "note": "觀念頁的內容正本。改這個檔案後執行 python3 tools/build-concept-pages.py 產生 concept-*.html；不要直接改產生的 HTML。",
+  "note": "觀念卡的內容正本。改這個檔案後執行 python3 tools/build-concept-cards.py，產生 concept-card-data.js、舊網址轉址頁與專題頁的觀念路線；不要直接改產生的檔案。",
+  "cardPages": [
+    "series-quantum.html",
+    "articles.html",
+    "quantum.html",
+    "quantum-interference.html",
+    "quantum-double-slit.html",
+    "quantum-probability-amplitude.html"
+  ],
   "sources": {
     "feynman-1": {
       "title": "The Feynman Lectures on Physics III 第 1 章｜Quantum Behavior",
@@ -125,7 +133,6 @@
       "href": "quantum-probability-amplitude.html"
     }
   },
-  "cards": {},
   "concepts": [
     {
       "id": "quantum-amplitude",

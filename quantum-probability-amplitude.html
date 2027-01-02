@@ -42,7 +42,7 @@
 #diagram .amp-note{margin:0;font-size:var(--fs-sm);line-height:var(--lh-snug);color:var(--color-muted)}
 #diagram .alp-question .est-steps{margin:var(--space-8) 0 var(--space-16)}
   </style>
-</head>
+<link rel="stylesheet" href="concept-card.css?v=cards-1"><script src="concept-card-data.js?v=cards-1" defer></script><script src="concept-card.js?v=cards-1" defer></script></head>
 <body class="continuous-article reader-rail-pilot amp-editorial diagram-edition theme-quantum" data-reading-mode="scroll" data-article-layout>
 <header class="article-header"><a class="article-brand" href="index.html">互動知識實驗室</a><nav aria-label="圖解導覽"><span data-article-context><a class="back" href="quantum-interference.html#concept-amplitude"><span aria-hidden="true">←</span>回機率振幅知識圖</a></span><a href="#sources" data-diagram-sources>圖片與來源</a></nav></header>
 <main class="article-flow wrap book-main" id="diagram">
@@ -95,7 +95,7 @@
       </div>
       <p class="alp-section-sub">機率為什麼是「長度的平方」？</p>
       <div class="alp-prose">
-        <p>量子力學不直接給每條路徑一個機率，而是給一個<strong>機率振幅</strong>。它在數學上是一個複數，可以畫成平面上的一支箭頭：有長度，也有方向，方向稱為<strong>相位</strong>（依據：<a href="#source-feynman-1">費曼講義 III-1</a>）。</p>
+        <p>量子力學不直接給每條路徑一個機率，而是給一個<strong><a class="concept-term" href="series-quantum.html?concept=quantum-amplitude#route-quantum-amplitude" data-concept-card="quantum-amplitude">機率振幅</a></strong>。它在數學上是一個複數，可以畫成平面上的一支箭頭：有長度，也有方向，方向稱為<strong><a class="concept-term" href="series-quantum.html?concept=quantum-phase#route-quantum-phase" data-concept-card="quantum-phase">相位</a></strong>（依據：<a href="#source-feynman-1">費曼講義 III-1</a>）。</p>
         <p>偵測到的機率，等於箭頭長度的平方。長度 0.1 的箭頭，機率是 0.1² = 0.01，也就是 1%；長度變成兩倍，機率變成四倍。用波函數描述電子時也是同樣的規則：找到電子的機率密度等於波函數絕對值的平方（依據：<a href="#source-openstax-wave">OpenStax 7.1</a>）。</p>
       </div>
       <div class="alp-figure-row">
@@ -175,7 +175,7 @@
       </div>
       <p class="alp-section-sub">路徑被記錄，為什麼暗帶就不暗了？</p>
       <div class="alp-prose">
-        <p>如果裝置在電子經過時留下記號，例如散射一顆光子，指出它走哪條縫，情況就不同了。「電子落在這格、記號指向縫 1」和「電子落在這格、記號指向縫 2」是兩種可以分辨的結果。規則是：不同的最終結果，振幅不能相加；要各自平方成機率，再把機率相加。不管有沒有人去讀那個記號，都是這樣（依據：<a href="#source-feynman-3">費曼講義 III-3</a>）。於是這格的機率變成 1% + 1% = 2%，暗帶消失。</p>
+        <p>如果裝置在電子經過時留下記號，例如散射一顆光子，指出它走哪條縫，情況就不同了。「電子落在這格、記號指向縫 1」和「電子落在這格、記號指向縫 2」是兩種可以分辨的結果。規則是：不同的最終結果，振幅不能相加；要各自平方成機率，再把機率相加（見<a class="concept-term" href="series-quantum.html?concept=quantum-measurement#route-quantum-measurement" data-concept-card="quantum-measurement">路徑標記與測量</a>）。不管有沒有人去讀那個記號，都是這樣（依據：<a href="#source-feynman-3">費曼講義 III-3</a>）。於是這格的機率變成 1% + 1% = 2%，暗帶消失。</p>
       </div>
       <div class="alp-figure-row">
         <figure class="alp-diagram-card">
