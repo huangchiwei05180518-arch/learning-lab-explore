@@ -47,6 +47,7 @@
   const figure = graph.querySelector('[data-graph-concept-diagram]');
   const goal = graph.querySelector('[data-graph-goal]');
   const next = graph.querySelector('[data-graph-next]');
+  const page = graph.querySelector('[data-graph-page]');
   const relatedTitle = graph.querySelector('#graph-related-title');
   const neighbors = graph.querySelector('[data-graph-neighbors]');
   const extra = graph.querySelector('[data-graph-extra]');
@@ -307,6 +308,14 @@
       if(art){image.src=art.src; image.alt=art.alt; figure.querySelector('figcaption').textContent=art.credit;}
     }
     goal.hidden = !concept.goal;
+    if (page) {
+      // Each concept has its own page (tools/build-concept-pages.py); the two maths concepts keep their general names.
+      const file = {'probability-density':'concept-probability-density.html','expectation-value':'concept-expectation-value.html'}[id] || `concept-quantum-${id}.html`;
+      const pageLink = page.querySelector('a');
+      pageLink.href = file;
+      pageLink.textContent = `讀「${concept.title}」觀念頁 →`;
+      page.hidden = false;
+    }
     goal.querySelector('span').textContent = concept.goal ?? '';
     const links = trace.get(id);
     const suggested = links.find(link => link.id === concept.next);
