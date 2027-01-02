@@ -208,6 +208,7 @@ body[data-scene-guided] .profile-intro { margin-bottom: 8px; }
 .profile-pin-number > span { display: inline-flex; align-items: center; }
 .profile-scene-art { position: relative; border-radius: 14px; overflow: hidden; outline: 1px solid var(--line); background: #dfe9e0; }
 .profile-art-canvas { position: relative; }
+.profile-figure[data-art] .profile-caption { display: none; }
 .profile-art-canvas > svg { display: block; width: 100%; height: auto; }
 .profile-art-marker { position: absolute; transform: translate(-50%, -50%); display: inline-flex; align-items: center; gap: .3rem;
   min-height: 34px; padding: .15rem .6rem .15rem .2rem; border-radius: 999px; background: #18302cee; color: #f3f3ea;

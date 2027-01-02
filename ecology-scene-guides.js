@@ -11,7 +11,7 @@
 window.ecologySceneGuides = {
   'ecosystem-estuary': {
     lead: '河水和海水在這裡交會，潮水每天漲退，退潮後露出大片軟泥。',
-    art: {src: 'assets/scenes/estuary.svg?v=1', viewBox: [0, 150, 1344, 470],
+    art: {src: 'assets/scenes/estuary.svg?v=2', viewBox: [0, 150, 1344, 470],
       note: '原創剖面示意，非比例；小動物放大畫出。'},
     environment: [
       {chip: '鹽度會變', text: '淡水和海水在這裡混合，鹽度隨潮汐和天氣改變，一天之內就可能不同。', source: 'noaa-estuary'},
@@ -20,7 +20,7 @@ window.ecologySceneGuides = {
     ],
     highlights: [
       {card: 'vivipary', title: '胎生苗', line: '種子在樹上就發芽，掉下來已是幼苗。', example: '水筆仔', point: 'estuary-kandelia', at: [470, 330]},
-      {card: 'fiddler-crab', title: '招潮蟹', line: '退潮後出洞，把泥送進口中濾出藻類。', point: 'estuary-crab', at: [654, 398]},
+      {card: 'fiddler-crab', title: '招潮蟹', line: '退潮後出洞，把泥送進口中濾出藻類。', point: 'estuary-crab', at: [656, 366]},
       {card: 'black-faced-spoonbill', title: '水鳥', line: '跟著潮水進退，在淺水和泥面找食物。', example: '黑面琵鷺', point: 'estuary-spoonbill', at: [1096, 250]}
     ],
     sources: {

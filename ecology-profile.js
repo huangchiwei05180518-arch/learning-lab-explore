@@ -622,6 +622,7 @@ function applySceneArt() {
   const useArt = Boolean(art) && !guideShowAll;
   stage.hidden = useArt;
   byId('profile-camera').toggleAttribute('data-guided-art', useArt);
+  stage.closest('figure')?.toggleAttribute('data-art', useArt);
   sceneArt.hidden = !useArt;
   if (!useArt) return;
   const key = art.src;
