@@ -10,7 +10,7 @@
   <link rel="stylesheet" href="ecosystem-reader.css">
   <link rel="stylesheet" href="article-card-return.css">
   <link rel="stylesheet" href="article-reading-theme.css?v=11">
-  <link rel="stylesheet" href="reader-rail-pilot.css">
+  <link rel="stylesheet" href="reader-rail-pilot.css?v=caption-1">
   <link rel="stylesheet" href="alpine-photo-recall.css">
   <link rel="stylesheet" href="alpine-board.css?v=reference-grid-r1">
   <link rel="stylesheet" href="diagram-reader.css?v=1">
@@ -342,6 +342,7 @@ body:has(#alpine-board) .article-header{
   margin:.9rem 0;
   align-items:stretch;
 }
+#diagram .alp-world-swipe{display:none;margin:.2rem 0 -.35rem;font-size:.82rem;color:var(--alp-muted)}
 #diagram .alp-world-card{
   margin:0;
   min-width:0;
@@ -435,28 +436,39 @@ body:has(#alpine-board) .article-header{
 }
 #diagram .alp-flow-chips i{font-style:normal;color:#5f7f67}
 
-#diagram .r3-root-steps{
+#diagram .r3-root-steps{margin:.65rem 0}
+#diagram .r3-root-art{
+  border:1px solid #dadfce;
+  border-radius:8px;
+  overflow:hidden;
+  background:#eef3ea;
+}
+#diagram .r3-root-art svg{display:block;width:100%;height:auto}
+#diagram .r3-root-list{
   display:grid;
   grid-template-columns:repeat(3,minmax(0,1fr));
   gap:.55rem;
-  margin:.65rem 0;
+  margin:.5rem 0 0;
+  padding:0;
+  list-style:none;
 }
-#diagram .r3-root-steps > div{
-  background:#f7f6ee;
-  border:1px solid #dadfce;
-  border-radius:8px;
-  padding:.45rem;
-  min-width:0;
+#diagram .r3-root-list li{display:flex;gap:.45rem;align-items:flex-start;min-width:0;margin:0}
+#diagram .r3-root-list b{
+  flex:none;
+  display:grid;place-items:center;
+  width:1.5rem;height:1.5rem;
+  border:2px solid #8a5a2b;border-radius:50%;
+  background:#fffef6;color:#7a4a1f;
+  font-size:.82rem;line-height:1;
 }
-#diagram .r3-root-steps svg{display:block;width:100%;height:auto;border-radius:4px}
-#diagram .r3-root-steps strong{
+#diagram .r3-root-list strong{
   display:block;
-  margin:.3rem 0 .12rem;
+  margin:.05rem 0 .12rem;
   font-size:.85rem;
   line-height:1.35;
   color:var(--alp-ink);
 }
-#diagram .r3-root-steps span{
+#diagram .r3-root-list span{
   display:block;
   font-size:.8rem;
   line-height:1.45;
@@ -834,16 +846,22 @@ body:has(#alpine-board) .article-header{
   #diagram #sources .diagram-plates{
     grid-template-columns:minmax(0,1fr);
   }
+  /* 03: keep the three places side by side as a swipeable row. */
+  #diagram .alp-world-grid{
+    grid-template-columns:none;
+    grid-auto-flow:column;
+    grid-auto-columns:min(82%,330px);
+    gap:.75rem;
+    overflow-x:auto;
+    overscroll-behavior-x:contain;
+    scroll-snap-type:x mandatory;
+    padding-bottom:.55rem;
+  }
+  #diagram .alp-world-card{scroll-snap-align:start}
+  #diagram .alp-world-swipe{display:block}
   #diagram .r4-art-pin{width:24px;height:24px;font-size:13px}
   #diagram .alp-visual-tag{font-size:.74rem;max-width:42%;padding:.15rem .32rem}
-  #diagram .r3-root-steps{grid-template-columns:minmax(0,1fr);gap:.5rem}
-  #diagram .r3-root-steps > div{
-    display:grid;
-    grid-template-columns:minmax(84px,34%) minmax(0,1fr);
-    column-gap:.65rem;
-    align-items:center;
-  }
-  #diagram .r3-root-steps svg{grid-row:1 / 3}
+  #diagram .r3-root-list{grid-template-columns:minmax(0,1fr);gap:.4rem}
 }
 @media(max-width:360px){
   #diagram .alp-chapter-nav a{font-size:.82rem;padding:.18rem .55rem}
@@ -901,7 +919,7 @@ body:has(#alpine-board) .article-header{
         </ol>
         <figcaption class="alp-caption">
           <span>真實照片｜美國科羅拉多州 Guanella Pass · MichaelKirsh（<a href="#source-photo-guanella">CC BY-SA 4.0，出處與標註說明</a>）</span>
-          <a class="alp-zoom-link" href="assets/diagram-thumbs/alpine-guanella-pass-ridges.jpg" data-diagram-asset aria-label="放大原始照片：美國 Guanella Pass 高山林線景觀">放大原圖 <span aria-hidden="true">↗</span></a>
+          <a class="alp-zoom-link" href="assets/diagram-thumbs/alpine-guanella-pass-ridges.jpg" data-diagram-asset aria-label="放大原始照片：美國 Guanella Pass 高山林線景觀" data-zoom-caption="美國科羅拉多州 Guanella Pass · 攝影 MichaelKirsh · CC BY-SA 4.0">放大原圖 <span aria-hidden="true">↗</span></a>
         </figcaption>
       </figure>
     </section>
@@ -978,7 +996,7 @@ body:has(#alpine-board) .article-header{
       </div>
       <p class="alp-section-sub">森林與草坡的界線：什麼是林線？</p>
       <div class="alp-prose">
-        <div class="alp-p">當高處的生長季太冷或太短，高大喬木難以長出足夠的新枝並加粗樹幹，成片森林便逐漸疏開，過渡為低矮灌叢與草本植被——這段由連續森林轉為無林植被的過渡帶，稱為<details class="r73-term" data-inline-knowledge="treeline"><summary>林線</summary><div class="r73-card-body" id="terms"><p>區分成片森林的邊緣和最高的個別樹木。</p><a href="eco-cards.html#treeline" aria-label="閱讀林線知識卡">閱讀林線知識卡</a><button type="button" hidden class="r73-close">收起說明</button></div></details>。</div>
+        <div class="alp-p">當高處的生長季太冷或太短，高大喬木難以長出足夠的新枝並加粗樹幹，成片森林便逐漸疏開，過渡為低矮灌叢與草本植被——這段由連續森林轉為無林植被的過渡帶，稱為<details class="r73-term" data-inline-knowledge="treeline"><summary>林線</summary><div class="r73-card-body" id="terms"><p>區分成片森林的邊緣和最高的個別樹木。</p><a href="eco-cards.html?topic=ecology#treeline" aria-label="閱讀林線知識卡">閱讀林線知識卡</a><button type="button" hidden class="r73-close">收起說明</button></div></details>。</div>
         <p>林線不是畫在固定海拔上的一條直線。風、霜、積雪、乾燥、土壤與坡地歷史都會左右局部森林的邊界；反過來說，<strong>在山上看見一片草坡，也不代表它一定位在林線以上</strong>。</p>
       </div>
       <div class="alp-figure-row">
@@ -1022,7 +1040,7 @@ body:has(#alpine-board) .article-header{
         </aside>
       </div>
       <div class="alp-prose">
-        <div class="alp-p">以臺灣高山為例，接近高海拔森林上界時，常能遠望樹冠呈尖塔狀、成片分布的<details class="r73-term" id="alpine-inline-taiwan-fir" data-inline-knowledge="taiwan-fir"><summary>臺灣冷杉</summary><div class="r73-card-body"><p>從尖塔狀樹冠的輪廓辨認臺灣高海拔針葉林。</p><img class="alpine-related-thumb" src="assets/eco-fir.webp" alt="玉山臺灣冷杉林實拍" loading="lazy" decoding="async"><a href="eco-cards.html#taiwan-fir" aria-label="閱讀臺灣冷杉知識卡">閱讀臺灣冷杉知識卡</a><details class="alpine-related-photo"><summary>圖片出處</summary><div><a href="assets/eco-fir.webp" data-diagram-asset aria-label="放大圖片 · 玉山臺灣冷杉林實拍">看圖 2</a><div class="alpine-source-caption"><strong>玉山｜臺灣冷杉林</strong><p class="alpine-source-credit"><a href="https://commons.wikimedia.org/wiki/File:Abies_kawakamii_forest.jpg">HK James Ho</a> · <a href="https://creativecommons.org/licenses/by-sa/2.0/">CC BY-SA 2.0</a></p></div></div></details><button type="button" hidden class="r73-close">收起說明</button></div></details>；再往風強、碎石裸露的稜線走，高大喬木退場後，仍有機會遇見枝叢低矮貼地的<details class="r73-term" id="alpine-inline-taiwan-juniper" data-inline-knowledge="taiwan-juniper"><summary>玉山圓柏</summary><div class="r73-card-body"><p>實拍可觀察低矮枝叢及短而尖的針葉（延伸認識臺灣物種，非上方概念圖的物種判定）。</p><img class="alpine-related-thumb" src="assets/eco-juniper.jpg" alt="玉山山頂附近，一叢低矮的玉山圓柏沿著碎石坡展開" loading="lazy" decoding="async"><a href="eco-cards.html#taiwan-juniper" aria-label="閱讀玉山圓柏知識卡">閱讀玉山圓柏知識卡</a><details class="alpine-related-photo"><summary>更多實拍與出處</summary><div id="plate-5"><div id="page=habitat-2"><a href="assets/eco-juniper.jpg" data-diagram-asset aria-label="放大圖片 · 玉山山頂附近，左下方一叢低矮的玉山圓柏沿著碎石坡展開，後方是雲海。">看圖 5</a><div class="alpine-source-caption"><strong>玉山近頂｜玉山圓柏</strong><p class="alpine-source-credit"><a href="https://commons.wikimedia.org/wiki/File:Juniperus_morrisonicola.jpg">HK James Ho</a> · <a href="https://creativecommons.org/licenses/by-sa/2.0/">CC BY-SA 2.0</a></p></div></div></div><div id="plate-6"><div><a href="assets/eco-proof-juniper-needles.webp" data-diagram-asset aria-label="放大圖片 · 玉山圓柏的枝梢近照，短而尖的藍綠色針葉向四周伸出">看圖 6</a><div class="alpine-source-caption"><strong>花蓮秀林｜玉山圓柏枝梢</strong><p>原紀錄用中文名「香青」；TaiCOL 接受名為 Juniperus squamata。看中央枝梢上一根根短而尖的針葉。本站等比縮圖並轉為 WebP。</p><p class="alpine-source-credit"><a href="https://www.inaturalist.org/photos/698916708">Ben Costamagna・原圖</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></p></div></div></div></details><button type="button" hidden class="r73-close">收起說明</button></div></details>與耐寒灌叢狀的<details class="r73-term" id="alpine-inline-yushan-rhododendron" data-inline-knowledge="yushan-rhododendron"><summary>玉山杜鵑</summary><div class="r73-card-body"><p>臺灣高山常見灌叢植物，淺色花冠內可見紅色細斑（非上方概念圖指定物種）。</p><img class="alpine-related-thumb" src="assets/eco-evidence-rhodo.webp" alt="玉山杜鵑近照，淺色花冠內可見紅色細斑" loading="lazy" decoding="async"><a href="eco-cards.html#yushan-rhododendron" aria-label="閱讀玉山杜鵑知識卡">閱讀玉山杜鵑知識卡</a><details class="alpine-related-photo"><summary>圖片出處</summary><div><a href="assets/eco-evidence-rhodo.webp" data-diagram-asset aria-label="放大圖片 · 玉山杜鵑近照，淺色花冠內可見紅色細斑">看圖 7</a><div class="alpine-source-caption"><strong>合歡北峰｜玉山杜鵑</strong><p>站內等比縮圖並轉為 WebP。</p><p class="alpine-source-credit"><a href="https://www.inaturalist.org/photos/60630240">Cheng-Tao Lin</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></p></div></div></details><button type="button" hidden class="r73-close">收起說明</button></div></details>。</div>
+        <div class="alp-p">以臺灣高山為例，接近高海拔森林上界時，常能遠望樹冠呈尖塔狀、成片分布的<details class="r73-term" id="alpine-inline-taiwan-fir" data-inline-knowledge="taiwan-fir"><summary>臺灣冷杉</summary><div class="r73-card-body"><p>從尖塔狀樹冠的輪廓辨認臺灣高海拔針葉林。</p><img class="alpine-related-thumb" src="assets/eco-fir.webp" alt="玉山臺灣冷杉林實拍" loading="lazy" decoding="async" data-zoom-caption="玉山臺灣冷杉林 · 攝影 HK James Ho · CC BY-SA 2.0"><a href="eco-cards.html?topic=ecology#taiwan-fir" aria-label="閱讀臺灣冷杉知識卡">閱讀臺灣冷杉知識卡</a><details class="alpine-related-photo"><summary>圖片出處</summary><div><a href="assets/eco-fir.webp" data-diagram-asset aria-label="放大圖片 · 玉山臺灣冷杉林實拍" data-zoom-caption="玉山臺灣冷杉林 · 攝影 HK James Ho · CC BY-SA 2.0">看圖 2</a><div class="alpine-source-caption"><strong>玉山｜臺灣冷杉林</strong><p class="alpine-source-credit"><a href="https://commons.wikimedia.org/wiki/File:Abies_kawakamii_forest.jpg">HK James Ho</a> · <a href="https://creativecommons.org/licenses/by-sa/2.0/">CC BY-SA 2.0</a></p></div></div></details><button type="button" hidden class="r73-close">收起說明</button></div></details>；再往風強、碎石裸露的稜線走，高大喬木退場後，仍有機會遇見枝叢低矮貼地的<details class="r73-term" id="alpine-inline-taiwan-juniper" data-inline-knowledge="taiwan-juniper"><summary>玉山圓柏</summary><div class="r73-card-body"><p>實拍可觀察低矮枝叢及短而尖的針葉（延伸認識臺灣物種，非上方概念圖的物種判定）。</p><img class="alpine-related-thumb" src="assets/eco-juniper.jpg" alt="玉山山頂附近，一叢低矮的玉山圓柏沿著碎石坡展開" loading="lazy" decoding="async" data-zoom-caption="玉山近頂的玉山圓柏 · 攝影 HK James Ho · CC BY-SA 2.0"><a href="eco-cards.html?topic=ecology#taiwan-juniper" aria-label="閱讀玉山圓柏知識卡">閱讀玉山圓柏知識卡</a><details class="alpine-related-photo"><summary>更多實拍與出處</summary><div id="plate-5"><div id="page=habitat-2"><a href="assets/eco-juniper.jpg" data-diagram-asset aria-label="放大圖片 · 玉山山頂附近，左下方一叢低矮的玉山圓柏沿著碎石坡展開，後方是雲海。" data-zoom-caption="玉山近頂的玉山圓柏 · 攝影 HK James Ho · CC BY-SA 2.0">看圖 5</a><div class="alpine-source-caption"><strong>玉山近頂｜玉山圓柏</strong><p class="alpine-source-credit"><a href="https://commons.wikimedia.org/wiki/File:Juniperus_morrisonicola.jpg">HK James Ho</a> · <a href="https://creativecommons.org/licenses/by-sa/2.0/">CC BY-SA 2.0</a></p></div></div></div><div id="plate-6"><div><a href="assets/eco-proof-juniper-needles.webp" data-diagram-asset aria-label="放大圖片 · 玉山圓柏的枝梢近照，短而尖的藍綠色針葉向四周伸出" data-zoom-caption="花蓮秀林的玉山圓柏枝梢 · 攝影 Ben Costamagna · CC BY 4.0">看圖 6</a><div class="alpine-source-caption"><strong>花蓮秀林｜玉山圓柏枝梢</strong><p>原紀錄用中文名「香青」；TaiCOL 接受名為 Juniperus squamata。看中央枝梢上一根根短而尖的針葉。本站等比縮圖並轉為 WebP。</p><p class="alpine-source-credit"><a href="https://www.inaturalist.org/photos/698916708">Ben Costamagna・原圖</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></p></div></div></div></details><button type="button" hidden class="r73-close">收起說明</button></div></details>與耐寒灌叢狀的<details class="r73-term" id="alpine-inline-yushan-rhododendron" data-inline-knowledge="yushan-rhododendron"><summary>玉山杜鵑</summary><div class="r73-card-body"><p>臺灣高山常見灌叢植物，淺色花冠內可見紅色細斑（非上方概念圖指定物種）。</p><img class="alpine-related-thumb" src="assets/eco-evidence-rhodo.webp" alt="玉山杜鵑近照，淺色花冠內可見紅色細斑" loading="lazy" decoding="async" data-zoom-caption="合歡北峰的玉山杜鵑 · 攝影 Cheng-Tao Lin · CC BY 4.0"><a href="eco-cards.html?topic=ecology#yushan-rhododendron" aria-label="閱讀玉山杜鵑知識卡">閱讀玉山杜鵑知識卡</a><details class="alpine-related-photo"><summary>圖片出處</summary><div><a href="assets/eco-evidence-rhodo.webp" data-diagram-asset aria-label="放大圖片 · 玉山杜鵑近照，淺色花冠內可見紅色細斑" data-zoom-caption="合歡北峰的玉山杜鵑 · 攝影 Cheng-Tao Lin · CC BY 4.0">看圖 7</a><div class="alpine-source-caption"><strong>合歡北峰｜玉山杜鵑</strong><p>站內等比縮圖並轉為 WebP。</p><p class="alpine-source-credit"><a href="https://www.inaturalist.org/photos/60630240">Cheng-Tao Lin</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></p></div></div></details><button type="button" hidden class="r73-close">收起說明</button></div></details>。</div>
       </div>
     </section>
 
@@ -1036,10 +1054,11 @@ body:has(#alpine-board) .article-header{
       <div class="alp-prose">
         <p>即使都面對高處的低溫與短生長季，不同山脈的緯度、雨水與演化歷史各異，發展出的高山植群也截然不同。比較以下三處獨立的高山實拍，可以看出它們並沒有套用同一條高度軸：</p>
       </div>
+      <p class="alp-world-swipe" aria-hidden="true">左右滑動，看三地照片 →</p>
       <div class="alp-world-grid">
         <figure class="alp-world-card">
           <div class="alp-world-media">
-            <img class="r62-world-photo" src="assets/diagram-thumbs/alpine-fuorn-pass-treeline-photo.webp" width="1200" height="902" alt="瑞士 Fuorn Pass 南坡實拍：針葉林與上方稀疏植被、裸岩，以及前景草坡" loading="lazy">
+            <img class="r62-world-photo" src="assets/diagram-thumbs/alpine-fuorn-pass-treeline-photo.webp" width="1200" height="902" alt="瑞士 Fuorn Pass 南坡實拍：針葉林與上方稀疏植被、裸岩，以及前景草坡" loading="lazy" data-zoom-caption="瑞士 Fuorn Pass 南坡 · 攝影 Chris.urs-o · CC BY-SA 3.0">
           </div>
           <figcaption>
             <strong>瑞士阿爾卑斯｜Fuorn Pass</strong>
@@ -1049,7 +1068,7 @@ body:has(#alpine-board) .article-header{
         </figure>
         <figure class="alp-world-card">
           <div class="alp-world-media">
-            <img class="r62-world-photo" src="assets/diagram-thumbs/alpine-cajas-paramo-photo.webp" width="1200" height="900" alt="厄瓜多 El Cajas 國家公園實拍：前景叢生草、高山湖和遠方岩山" loading="lazy">
+            <img class="r62-world-photo" src="assets/diagram-thumbs/alpine-cajas-paramo-photo.webp" width="1200" height="900" alt="厄瓜多 El Cajas 國家公園實拍：前景叢生草、高山湖和遠方岩山" loading="lazy" data-zoom-caption="厄瓜多 El Cajas 國家公園 · 攝影 Diegoarielvega · CC BY-SA 4.0">
           </div>
           <figcaption>
             <strong>厄瓜多安地斯｜Cajas</strong>
@@ -1059,7 +1078,7 @@ body:has(#alpine-board) .article-header{
         </figure>
         <figure class="alp-world-card">
           <div class="alp-world-media">
-            <img srcset="assets/diagram-thumbs/eco-alpine.webp 1x" src="assets/eco-alpine.webp" width="1440" height="960" alt="臺灣合歡山稜線山坡實拍：山地景觀及低矮植被" loading="lazy">
+            <img srcset="assets/diagram-thumbs/eco-alpine.webp 1x" src="assets/eco-alpine.webp" width="1440" height="960" alt="臺灣合歡山稜線山坡實拍：山地景觀及低矮植被" loading="lazy" data-zoom-caption="合歡山稜線 · 攝影 Weifukuo · CC BY-SA 4.0">
           </div>
           <figcaption>
             <strong>臺灣中央山脈｜合歡山</strong>
@@ -1088,7 +1107,7 @@ body:has(#alpine-board) .article-header{
       </div>
       <p class="alp-section-sub">為什麼相近高度有森林，也有整片箭竹？</p>
       <div class="alp-prose">
-        <div class="alp-p">在臺灣合歡山，常能看到耐人尋味的景觀：<strong>明明在相近的海拔高度，一邊長著成片臺灣冷杉林，隔壁山坡卻是大片的</strong><details class="r73-term" id="alpine-inline-bamboo" data-inline-knowledge="bamboo"><summary>玉山箭竹</summary><div class="r73-card-body"><p>臺灣高山常見竹類，可從細枝上狹長的葉片與叢生竹稈認識它。</p><img class="alpine-related-thumb" src="assets/eco-bamboo.webp" alt="合歡山小風口玉山箭竹細枝上狹長的葉片" loading="lazy" decoding="async"><a href="eco-cards.html#bamboo" aria-label="閱讀玉山箭竹知識卡">閱讀玉山箭竹知識卡</a><details class="alpine-related-photo"><summary>圖片出處</summary><div><a href="assets/eco-bamboo.webp" data-diagram-asset aria-label="放大圖片 · 合歡山小風口玉山箭竹細枝上狹長的葉片">看圖 3</a><div class="alpine-source-caption"><strong>合歡山小風口｜玉山箭竹</strong><p class="alpine-source-credit"><a href="https://commons.wikimedia.org/wiki/File:Yushania_niitakayamensis_leaves.jpg">Cheng-Tao Lin</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></p></div></div></details><button type="button" hidden class="r73-close">收起說明</button></div></details><strong>草坡。</strong>既然冷杉能在相近高度成林，代表這片草坡並不是單純因為「超過林線、太冷長不出樹」——要解開這個現象，得同時看<strong>坡地歷史</strong>與<strong>土裡的構造</strong>：</div>
+        <div class="alp-p">在臺灣合歡山，常能看到耐人尋味的景觀：<strong>明明在相近的海拔高度，一邊長著成片臺灣冷杉林，隔壁山坡卻是大片的</strong><details class="r73-term" id="alpine-inline-bamboo" data-inline-knowledge="bamboo"><summary>玉山箭竹</summary><div class="r73-card-body"><p>臺灣高山常見竹類，可從細枝上狹長的葉片與叢生竹稈認識它。</p><img class="alpine-related-thumb" src="assets/eco-bamboo.webp" alt="合歡山小風口玉山箭竹細枝上狹長的葉片" loading="lazy" decoding="async" data-zoom-caption="合歡山小風口的玉山箭竹 · 攝影 Cheng-Tao Lin · CC BY 4.0"><a href="eco-cards.html?topic=ecology#bamboo" aria-label="閱讀玉山箭竹知識卡">閱讀玉山箭竹知識卡</a><details class="alpine-related-photo"><summary>圖片出處</summary><div><a href="assets/eco-bamboo.webp" data-diagram-asset aria-label="放大圖片 · 合歡山小風口玉山箭竹細枝上狹長的葉片" data-zoom-caption="合歡山小風口的玉山箭竹 · 攝影 Cheng-Tao Lin · CC BY 4.0">看圖 3</a><div class="alpine-source-caption"><strong>合歡山小風口｜玉山箭竹</strong><p class="alpine-source-credit"><a href="https://commons.wikimedia.org/wiki/File:Yushania_niitakayamensis_leaves.jpg">Cheng-Tao Lin</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></p></div></div></details><button type="button" hidden class="r73-close">收起說明</button></div></details><strong>草坡。</strong>既然冷杉能在相近高度成林，代表這片草坡並不是單純因為「超過林線、太冷長不出樹」——要解開這個現象，得同時看<strong>坡地歷史</strong>與<strong>土裡的構造</strong>：</div>
       </div>
 
       <div class="alp-case-grid">
@@ -1105,21 +1124,15 @@ body:has(#alpine-board) .article-header{
         <article class="alp-case-card">
           <p class="alp-case-kicker">線索二｜地下構造</p>
           <h3>箭竹靠土裡的「地下莖」橫向擴展</h3>
-          <div class="r3-root-steps" aria-label="玉山箭竹地下莖三步示意">
-            <div>
-              <svg viewBox="0 0 160 85" aria-hidden="true"><path d="M0 47h160v38H0" fill="#d9c4a0"/><path d="M0 47h160" stroke="#a18a60" stroke-width="2"/><path d="M54 62V12m0 12-24-6m24 15 23-6" stroke="#477c59" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M54 58q13 15 34 12" stroke="#ae6b31" stroke-width="6" fill="none" stroke-linecap="round"/><path d="M54 64l-12 16m17-13 5 14" stroke="#9a7b4c" stroke-width="2"/></svg>
-              <strong>1 地下莖向外延伸</strong><span>從舊稈基部在土中向外延伸。</span>
-            </div>
-            <div>
-              <svg viewBox="0 0 160 85" aria-hidden="true"><path d="M0 47h160v38H0" fill="#d9c4a0"/><path d="M0 47h160" stroke="#a18a60" stroke-width="2"/><path d="M45 62V12m0 12-20-6m20 15 20-6" stroke="#477c59" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M45 58q15 15 55 12t18-20" stroke="#ae6b31" stroke-width="6" fill="none" stroke-linecap="round"/><path d="m118 47 0-16m-7 7 7-7 7 7" stroke="#477c59" stroke-width="4" fill="none" stroke-linecap="round"/></svg>
-              <strong>2 頂芽長成新稈</strong><span>地下莖末端向上冒出地面。</span>
-            </div>
-            <div>
-              <svg viewBox="0 0 160 85" aria-hidden="true"><path d="M0 47h160v38H0" fill="#d9c4a0"/><path d="M0 47h160" stroke="#a18a60" stroke-width="2"/><path d="M37 62V12m0 12-18-6m18 15 15-6M105 62V10m0 10-20-6m20 12 22-7M89 61V27m0 9-13-8m44 33V24m0 9 15-8" stroke="#477c59" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M37 58q15 15 58 12t10-18m0 15-16-8m15 8 16-8" stroke="#ae6b31" stroke-width="5" fill="none" stroke-linecap="round"/></svg>
-              <strong>3 稈基側芽成叢</strong><span>新稈基部再萌芽長成一叢。</span>
-            </div>
+          <div class="r3-root-steps" role="group" aria-label="玉山箭竹地下莖剖面示意：舊稈基部的地下莖在土中向右延伸，末端冒出新稈，新稈基部再萌芽成叢">
+            <div class="r3-root-art"><svg viewBox="0 0 440 156" aria-hidden="true" focusable="false"><rect width="440" height="156" fill="#eef3ea"/><path d="M0 78h440v78H0z" fill="#d9c4a0"/><path d="M0 78h440" stroke="#a18a60" stroke-width="2"/><circle cx="30" cy="140" r="1.6" fill="#b89b6c"/><circle cx="95" cy="160" r="1.6" fill="#b89b6c"/><circle cx="150" cy="150" r="1.6" fill="#b89b6c"/><circle cx="220" cy="158" r="1.6" fill="#b89b6c"/><circle cx="260" cy="128" r="1.6" fill="#b89b6c"/><circle cx="330" cy="160" r="1.6" fill="#b89b6c"/><circle cx="405" cy="146" r="1.6" fill="#b89b6c"/><circle cx="455" cy="124" r="1.6" fill="#b89b6c"/><circle cx="20" cy="104" r="1.6" fill="#b89b6c"/><circle cx="440" cy="158" r="1.6" fill="#b89b6c"/><circle cx="360" cy="120" r="1.6" fill="#b89b6c"/><path d="M76 100l-12 18m16 -16 4 20m-14 -30 -16 8" stroke="#9a7b4c" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M78 92C120 114 200 118 256 110S296 98 300 86" stroke="#ae6b31" stroke-width="7" fill="none" stroke-linecap="round"/><path d="M125 101v12" stroke="#7f4a1d" stroke-width="2"/><path d="M175 107v12" stroke="#7f4a1d" stroke-width="2"/><path d="M225 107v12" stroke="#7f4a1d" stroke-width="2"/><path d="M178 138h64m-9 -6 9 6 -9 6" stroke="#8a5a2b" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M302 92q14 10 26 2q4 -4 4 -12M302 96q26 16 46 4q6 -6 6 -16" stroke="#ae6b31" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M76 84V14" stroke="#477c59" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M72 59h8" stroke="#2f5d40" stroke-width="2" stroke-linecap="round"/><path d="M76 59q13 -11 22 -4" stroke="#5f9a6c" stroke-width="3.5" fill="none" stroke-linecap="round"/><path d="M72 41h8" stroke="#2f5d40" stroke-width="2" stroke-linecap="round"/><path d="M76 41q-11 -10 -19 -4" stroke="#5f9a6c" stroke-width="3.5" fill="none" stroke-linecap="round"/><path d="M72 26h8" stroke="#2f5d40" stroke-width="2" stroke-linecap="round"/><path d="M76 26q10 -8 16 -3" stroke="#5f9a6c" stroke-width="3.5" fill="none" stroke-linecap="round"/><path d="M76 14q-8 -6 -14 -4M76 14q8 -7 15 -4" stroke="#5f9a6c" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M300 84V24" stroke="#477c59" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M296 62h8" stroke="#2f5d40" stroke-width="2" stroke-linecap="round"/><path d="M300 62q13 -11 22 -4" stroke="#5f9a6c" stroke-width="3.5" fill="none" stroke-linecap="round"/><path d="M296 47h8" stroke="#2f5d40" stroke-width="2" stroke-linecap="round"/><path d="M300 47q-11 -10 -19 -4" stroke="#5f9a6c" stroke-width="3.5" fill="none" stroke-linecap="round"/><path d="M296 34h8" stroke="#2f5d40" stroke-width="2" stroke-linecap="round"/><path d="M300 34q10 -8 16 -3" stroke="#5f9a6c" stroke-width="3.5" fill="none" stroke-linecap="round"/><path d="M300 24q-8 -6 -14 -4M300 24q8 -7 15 -4" stroke="#5f9a6c" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M332 84V44" stroke="#477c59" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M328 68h8" stroke="#2f5d40" stroke-width="2" stroke-linecap="round"/><path d="M332 68q13 -11 22 -4" stroke="#5f9a6c" stroke-width="3.5" fill="none" stroke-linecap="round"/><path d="M328 58h8" stroke="#2f5d40" stroke-width="2" stroke-linecap="round"/><path d="M332 58q-11 -10 -19 -4" stroke="#5f9a6c" stroke-width="3.5" fill="none" stroke-linecap="round"/><path d="M328 50h8" stroke="#2f5d40" stroke-width="2" stroke-linecap="round"/><path d="M332 50q10 -8 16 -3" stroke="#5f9a6c" stroke-width="3.5" fill="none" stroke-linecap="round"/><path d="M332 44q-8 -6 -14 -4M332 44q8 -7 15 -4" stroke="#5f9a6c" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M354 84V56" stroke="#477c59" stroke-width="3.5" fill="none" stroke-linecap="round"/><path d="M350 71h8" stroke="#2f5d40" stroke-width="2" stroke-linecap="round"/><path d="M354 71q13 -11 22 -4" stroke="#5f9a6c" stroke-width="3.5" fill="none" stroke-linecap="round"/><path d="M350 65h8" stroke="#2f5d40" stroke-width="2" stroke-linecap="round"/><path d="M354 65q-11 -10 -19 -4" stroke="#5f9a6c" stroke-width="3.5" fill="none" stroke-linecap="round"/><path d="M350 60h8" stroke="#2f5d40" stroke-width="2" stroke-linecap="round"/><path d="M354 60q10 -8 16 -3" stroke="#5f9a6c" stroke-width="3.5" fill="none" stroke-linecap="round"/><path d="M354 56q-8 -6 -14 -4M354 56q8 -7 15 -4" stroke="#5f9a6c" stroke-width="3" fill="none" stroke-linecap="round"/><circle cx="156" cy="138" r="13" fill="#fffef6" stroke="#8a5a2b" stroke-width="2"/><text x="156" y="143.5" text-anchor="middle" font-size="16" font-weight="700" font-family="system-ui,sans-serif" fill="#7a4a1f">1</text><circle cx="264" cy="26" r="13" fill="#fffef6" stroke="#8a5a2b" stroke-width="2"/><text x="264" y="31.5" text-anchor="middle" font-size="16" font-weight="700" font-family="system-ui,sans-serif" fill="#7a4a1f">2</text><circle cx="398" cy="48" r="13" fill="#fffef6" stroke="#8a5a2b" stroke-width="2"/><text x="398" y="53.5" text-anchor="middle" font-size="16" font-weight="700" font-family="system-ui,sans-serif" fill="#7a4a1f">3</text></svg></div>
+            <ol class="r3-root-list">
+              <li><b aria-hidden="true">1</b><div><strong>地下莖向外延伸</strong><span>從舊稈基部在土中向外延伸。</span></div></li>
+              <li><b aria-hidden="true">2</b><div><strong>頂芽長成新稈</strong><span>地下莖末端向上冒出地面。</span></div></li>
+              <li><b aria-hidden="true">3</b><div><strong>稈基側芽成叢</strong><span>新稈基部再萌芽長成一叢。</span></div></li>
+            </ol>
           </div>
-          <div class="alp-p">玉山箭竹在土壤裡長著橫向延伸的<details class="r73-term" id="alpine-inline-rhizome" data-inline-knowledge="rhizome"><summary>地下莖</summary><div class="r73-card-body"><p>生長在土裡的莖（不等於吸收水分的細根），能靠芽點長出地上的新竹稈。</p><a href="eco-cards.html#rhizome" aria-label="閱讀地下莖知識卡">閱讀地下莖知識卡</a><button type="button" hidden class="r73-close">收起說明</button></div></details>（土裡的莖，不等於細根）。即使地上的竹稈曾遭火燒，土中的地下莖仍能向外延伸、向上冒出新稈並成叢連片（依據：<a href="#source-bamboo">玉山箭竹形態</a>、<a href="#source-rhizome">竹類地下莖分類</a>、<a href="#source-fire">小奇萊火後紀錄</a>）。</div>
+          <div class="alp-p">玉山箭竹在土壤裡長著橫向延伸的<details class="r73-term" id="alpine-inline-rhizome" data-inline-knowledge="rhizome"><summary>地下莖</summary><div class="r73-card-body"><p>生長在土裡的莖（不等於吸收水分的細根），能靠芽點長出地上的新竹稈。</p><a href="eco-cards.html?topic=ecology#rhizome" aria-label="閱讀地下莖知識卡">閱讀地下莖知識卡</a><button type="button" hidden class="r73-close">收起說明</button></div></details>（土裡的莖，不等於細根）。即使地上的竹稈曾遭火燒，土中的地下莖仍能向外延伸、向上冒出新稈並成叢連片（依據：<a href="#source-bamboo">玉山箭竹形態</a>、<a href="#source-rhizome">竹類地下莖分類</a>、<a href="#source-fire">小奇萊火後紀錄</a>）。</div>
         </article>
       </div>
 
@@ -1130,15 +1143,15 @@ body:has(#alpine-board) .article-header{
           <p>遠景照片只能看出植被高矮外觀，認不出物種也看不見土裡的地下莖；必須搭配葉片近照與植物資料才能確認：</p>
           <div class="alp-field-grid">
             <div class="alp-field-item">
-              <noscript data-defer-photo><img srcset="assets/diagram-thumbs/eco-alpine.webp 1x" src="assets/eco-alpine.webp" width="1440" height="960" alt="合歡山稜線上，步道沿右側深綠植叢延伸，左側坡面有較平整的綠色植被" loading="lazy"></noscript>
+              <noscript data-defer-photo><img srcset="assets/diagram-thumbs/eco-alpine.webp 1x" src="assets/eco-alpine.webp" width="1440" height="960" alt="合歡山稜線上，步道沿右側深綠植叢延伸，左側坡面有較平整的綠色植被" loading="lazy" data-zoom-caption="合歡山稜線 · 攝影 Weifukuo · CC BY-SA 4.0"></noscript>
               <p><strong>遠景｜合歡山稜線步道</strong>：可見低矮草坡與灌叢外觀，單憑遠景顏色無法直接辨種。<br><a href="https://commons.wikimedia.org/wiki/File:Grandiose_Landscape_of_Mountain_He-Huan%28WDPA_9287%29_by_WEI-FU-KUO_04.jpg">Weifukuo</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a></p>
             </div>
             <div class="alp-field-item">
-              <noscript data-defer-photo><img srcset="assets/diagram-thumbs/eco-fir.webp 1x" src="assets/eco-fir.webp" width="1280" height="853" alt="玉山臺灣冷杉林實拍" loading="lazy"></noscript>
+              <noscript data-defer-photo><img srcset="assets/diagram-thumbs/eco-fir.webp 1x" src="assets/eco-fir.webp" width="1280" height="853" alt="玉山臺灣冷杉林實拍" loading="lazy" data-zoom-caption="玉山臺灣冷杉林 · 攝影 HK James Ho · CC BY-SA 2.0"></noscript>
               <p><strong>遠景｜玉山臺灣冷杉林</strong>：觀察成片尖塔狀樹冠的輪廓與分布（與左圖非同坡對照）。<br><a href="https://commons.wikimedia.org/wiki/File:Abies_kawakamii_forest.jpg">HK James Ho</a> · <a href="https://creativecommons.org/licenses/by-sa/2.0/">CC BY-SA 2.0</a></p>
             </div>
             <div class="alp-field-item">
-              <noscript data-defer-photo><img srcset="assets/diagram-thumbs/eco-bamboo.webp 1x" src="assets/eco-bamboo.webp" width="1280" height="854" alt="合歡山小風口玉山箭竹細枝上狹長的葉片" loading="lazy"></noscript>
+              <noscript data-defer-photo><img srcset="assets/diagram-thumbs/eco-bamboo.webp 1x" src="assets/eco-bamboo.webp" width="1280" height="854" alt="合歡山小風口玉山箭竹細枝上狹長的葉片" loading="lazy" data-zoom-caption="合歡山小風口的玉山箭竹 · 攝影 Cheng-Tao Lin · CC BY 4.0"></noscript>
               <p><strong>近照｜合歡山小風口玉山箭竹</strong>：拉近才能核對細枝上狹長的葉形；地下莖則埋在土表之下。<br><a href="https://commons.wikimedia.org/wiki/File:Yushania_niitakayamensis_leaves.jpg">Cheng-Tao Lin</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></p>
             </div>
           </div>
@@ -1154,7 +1167,7 @@ body:has(#alpine-board) .article-header{
       </div>
       <p class="alp-section-sub">林線與草坡間的生命</p>
       <div class="alp-prose">
-        <div class="alp-p">高山交錯的森林邊緣、箭竹灌叢與裸露岩坡，也為不同習性的高山鳥類提供了覓食與藏身空間。例如在臺灣高山灌叢與林緣活動的<details class="r73-term" id="alpine-inline-bird" data-inline-knowledge="bird"><summary>金翼白眉</summary><div class="r73-card-body"><p>實拍可辨識眼上白紋與灰藍翅膀上的金黃色斑塊。</p><img class="alpine-related-thumb" src="assets/eco-alpine-bird.webp" alt="側身停在枝上的金翼白眉，眼上有一道白紋，翅膀上有金黃色斑塊" loading="lazy" decoding="async"><a href="eco-cards.html#bird" aria-label="閱讀金翼白眉知識卡">閱讀金翼白眉知識卡</a><details class="alpine-related-photo"><summary>圖片出處</summary><div id="plate-4"><div id="page=alpine-bird"><a href="assets/eco-alpine-bird.webp" data-diagram-asset aria-label="放大圖片 · 側身停在枝上的金翼白眉，眼上有一道白紋，灰藍色翅膀上有金黃色斑塊">看圖 4</a><div class="alpine-source-caption"><strong>臺灣｜金翼白眉</strong><p>本站縮圖。</p><p class="alpine-source-credit"><a href="https://commons.wikimedia.org/wiki/File:Trochalopteron_morrisonianum_-Taiwan-8.jpg">Charles Lam</a> · <a href="https://creativecommons.org/licenses/by-sa/2.0/">CC BY-SA 2.0</a></p></div></div></div></details><button type="button" hidden class="r73-close">收起說明</button></div></details>，常在低矮枝叢與地面間跳躍覓食；而在更開闊的碎石坡與岩稜地帶，則有機會觀察到常停在岩石上、頭頸灰色而身側栗紅的<details class="r73-term" id="alpine-inline-alpine-accentor" data-inline-knowledge="alpine-accentor"><summary>岩鷚</summary><div class="r73-card-body"><p>高海拔岩坡與矮灌間活動的鳥類，先看灰色頭頸，再看身側栗紅色羽毛（照片非前文風景照的現地紀錄）。</p><img class="alpine-related-thumb" src="assets/eco-evidence-accentor.webp" alt="岩鷚站在裸岩上，灰色頭頸與栗紅色身側清楚可見" loading="lazy" decoding="async"><a href="eco-cards.html#alpine-accentor" aria-label="閱讀岩鷚知識卡">閱讀岩鷚知識卡</a><details class="alpine-related-photo"><summary>圖片出處</summary><div><a href="assets/eco-evidence-accentor.webp" data-diagram-asset aria-label="放大圖片 · 岩鷚站在裸岩上，灰色頭頸與栗紅色身側清楚可見">看圖 8</a><div class="alpine-source-caption"><strong>臺灣｜岩鷚</strong><p>站內等比縮圖並轉為 WebP。</p><p class="alpine-source-credit"><a href="https://www.inaturalist.org/photos/234140987">yijie</a> · <a href="https://creativecommons.org/publicdomain/zero/1.0/">CC0 1.0</a></p></div></div></details><button type="button" hidden class="r73-close">收起說明</button></div></details>。兩種鳥各有偏好的位置，也呼應前面說的：相近的高度，並不只有一種環境。</div>
+        <div class="alp-p">高山交錯的森林邊緣、箭竹灌叢與裸露岩坡，也為不同習性的高山鳥類提供了覓食與藏身空間。例如在臺灣高山灌叢與林緣活動的<details class="r73-term" id="alpine-inline-bird" data-inline-knowledge="bird"><summary>金翼白眉</summary><div class="r73-card-body"><p>實拍可辨識眼上白紋與灰藍翅膀上的金黃色斑塊。</p><img class="alpine-related-thumb" src="assets/eco-alpine-bird.webp" alt="側身停在枝上的金翼白眉，眼上有一道白紋，翅膀上有金黃色斑塊" loading="lazy" decoding="async" data-zoom-caption="金翼白眉 · 攝影 Charles Lam · CC BY-SA 2.0"><a href="eco-cards.html?topic=ecology#bird" aria-label="閱讀金翼白眉知識卡">閱讀金翼白眉知識卡</a><details class="alpine-related-photo"><summary>圖片出處</summary><div id="plate-4"><div id="page=alpine-bird"><a href="assets/eco-alpine-bird.webp" data-diagram-asset aria-label="放大圖片 · 側身停在枝上的金翼白眉，眼上有一道白紋，灰藍色翅膀上有金黃色斑塊" data-zoom-caption="金翼白眉 · 攝影 Charles Lam · CC BY-SA 2.0">看圖 4</a><div class="alpine-source-caption"><strong>臺灣｜金翼白眉</strong><p>本站縮圖。</p><p class="alpine-source-credit"><a href="https://commons.wikimedia.org/wiki/File:Trochalopteron_morrisonianum_-Taiwan-8.jpg">Charles Lam</a> · <a href="https://creativecommons.org/licenses/by-sa/2.0/">CC BY-SA 2.0</a></p></div></div></div></details><button type="button" hidden class="r73-close">收起說明</button></div></details>，常在低矮枝叢與地面間跳躍覓食；而在更開闊的碎石坡與岩稜地帶，則有機會觀察到常停在岩石上、頭頸灰色而身側栗紅的<details class="r73-term" id="alpine-inline-alpine-accentor" data-inline-knowledge="alpine-accentor"><summary>岩鷚</summary><div class="r73-card-body"><p>高海拔岩坡與矮灌間活動的鳥類，先看灰色頭頸，再看身側栗紅色羽毛（照片非前文風景照的現地紀錄）。</p><img class="alpine-related-thumb" src="assets/eco-evidence-accentor.webp" alt="岩鷚站在裸岩上，灰色頭頸與栗紅色身側清楚可見" loading="lazy" decoding="async" data-zoom-caption="岩鷚 · 攝影 yijie · CC0 1.0"><a href="eco-cards.html?topic=ecology#alpine-accentor" aria-label="閱讀岩鷚知識卡">閱讀岩鷚知識卡</a><details class="alpine-related-photo"><summary>圖片出處</summary><div><a href="assets/eco-evidence-accentor.webp" data-diagram-asset aria-label="放大圖片 · 岩鷚站在裸岩上，灰色頭頸與栗紅色身側清楚可見" data-zoom-caption="岩鷚 · 攝影 yijie · CC0 1.0">看圖 8</a><div class="alpine-source-caption"><strong>臺灣｜岩鷚</strong><p>站內等比縮圖並轉為 WebP。</p><p class="alpine-source-credit"><a href="https://www.inaturalist.org/photos/234140987">yijie</a> · <a href="https://creativecommons.org/publicdomain/zero/1.0/">CC0 1.0</a></p></div></div></details><button type="button" hidden class="r73-close">收起說明</button></div></details>。兩種鳥各有偏好的位置，也呼應前面說的：相近的高度，並不只有一種環境。</div>
       </div>
 
     </section>
@@ -1195,14 +1208,14 @@ body:has(#alpine-board) .article-header{
         <h2 id="diagram-sources-title"><span id="page=sources">圖片與資料來源</span></h2>
         <h3>照片出處與處理說明</h3>
         <ol class="diagram-plates">
-          <li id="plate-1"><div id="page=start"><a href="assets/eco-alpine.webp" data-diagram-asset aria-label="放大圖片 · 合歡山稜線上，步道沿右側深綠植叢延伸，左側坡面有較平整的綠色植被">看圖 1</a><div class="alpine-source-caption"><strong>合歡山稜線</strong><p>用於照片對照：步道旁低矮植被的外觀。不能單憑遠景辨種或判定林線。本站縮圖。</p><p class="alpine-source-credit"><a href="https://commons.wikimedia.org/wiki/File:Grandiose_Landscape_of_Mountain_He-Huan%28WDPA_9287%29_by_WEI-FU-KUO_04.jpg" data-cover-credit="Weifukuo · CC BY-SA 4.0">Weifukuo</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0/" data-cover-license>CC BY-SA 4.0</a></p></div></div></li>
-          <li id="plate-2"><div id="page=concept-1"><a href="assets/eco-fir.webp" data-diagram-asset aria-label="放大圖片 · 玉山臺灣冷杉林實拍">看圖 2</a><div class="alpine-source-caption"><strong>玉山臺灣冷杉林</strong><p>用於照片對照：成片冷杉的尖塔狀樹冠輪廓。與合歡山照片並非同坡實測。本站縮圖。</p><p class="alpine-source-credit"><a href="https://commons.wikimedia.org/wiki/File:Abies_kawakamii_forest.jpg">HK James Ho</a> · <a href="https://creativecommons.org/licenses/by-sa/2.0/">CC BY-SA 2.0</a></p></div></div></li>
-          <li id="plate-3"><div id="habitats"><a href="assets/eco-bamboo.webp" data-diagram-asset aria-label="放大圖片 · 合歡山小風口的玉山箭竹近照，綠葉沿著細枝展開，葉片狹長，尖端收窄">看圖 3</a><div class="alpine-source-caption"><strong>合歡山小風口｜玉山箭竹</strong><p>用於近照觀察：狹長葉形。不能由地表照片直接看到地下莖。本站縮圖。</p><p class="alpine-source-credit"><a href="https://commons.wikimedia.org/wiki/File:Yushania_niitakayamensis_leaves.jpg">Cheng-Tao Lin</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></p></div></div></li>
-          <li><div><a href="assets/eco-alpine-bird.webp" data-diagram-asset aria-label="放大圖片 · 側身停在枝上的金翼白眉">看圖 4</a><div class="alpine-source-caption"><strong>臺灣｜金翼白眉</strong><p>用於第五節小卡。本站縮圖。</p><p class="alpine-source-credit"><a href="https://commons.wikimedia.org/wiki/File:Trochalopteron_morrisonianum_-Taiwan-8.jpg">Charles Lam</a> · <a href="https://creativecommons.org/licenses/by-sa/2.0/">CC BY-SA 2.0</a></p></div></div></li>
-          <li><div><a href="assets/eco-juniper.jpg" data-diagram-asset aria-label="放大圖片 · 玉山近頂的玉山圓柏">看圖 5</a><div class="alpine-source-caption"><strong>玉山近頂｜玉山圓柏</strong><p>用於第二節小卡：低伏的樹形。</p><p class="alpine-source-credit"><a href="https://commons.wikimedia.org/wiki/File:Juniperus_morrisonicola.jpg">HK James Ho</a> · <a href="https://creativecommons.org/licenses/by-sa/2.0/">CC BY-SA 2.0</a></p></div></div></li>
-          <li><div><a href="assets/eco-proof-juniper-needles.webp" data-diagram-asset aria-label="放大圖片 · 玉山圓柏的枝梢近照">看圖 6</a><div class="alpine-source-caption"><strong>花蓮秀林｜玉山圓柏枝梢</strong><p>用於第二節小卡：短而尖的針葉。原紀錄用中文名「香青」；TaiCOL 接受名為 Juniperus squamata。本站等比縮圖並轉為 WebP。</p><p class="alpine-source-credit"><a href="https://www.inaturalist.org/photos/698916708">Ben Costamagna・原圖</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></p></div></div></li>
-          <li><div><a href="assets/eco-evidence-rhodo.webp" data-diagram-asset aria-label="放大圖片 · 玉山杜鵑近照">看圖 7</a><div class="alpine-source-caption"><strong>合歡北峰｜玉山杜鵑</strong><p>用於第二節小卡：花冠內的紅色細斑。站內等比縮圖並轉為 WebP。</p><p class="alpine-source-credit"><a href="https://www.inaturalist.org/photos/60630240">Cheng-Tao Lin</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></p></div></div></li>
-          <li><div><a href="assets/eco-evidence-accentor.webp" data-diagram-asset aria-label="放大圖片 · 站在裸岩上的岩鷚">看圖 8</a><div class="alpine-source-caption"><strong>臺灣｜岩鷚</strong><p>用於第五節小卡：灰色頭頸與栗紅色身側。站內等比縮圖並轉為 WebP。</p><p class="alpine-source-credit"><a href="https://www.inaturalist.org/photos/234140987">yijie</a> · <a href="https://creativecommons.org/publicdomain/zero/1.0/">CC0 1.0</a></p></div></div></li>
+          <li id="plate-1"><div id="page=start"><a href="assets/eco-alpine.webp" data-diagram-asset aria-label="放大圖片 · 合歡山稜線上，步道沿右側深綠植叢延伸，左側坡面有較平整的綠色植被" data-zoom-caption="合歡山稜線 · 攝影 Weifukuo · CC BY-SA 4.0">看圖 1</a><div class="alpine-source-caption"><strong>合歡山稜線</strong><p>用於照片對照：步道旁低矮植被的外觀。不能單憑遠景辨種或判定林線。本站縮圖。</p><p class="alpine-source-credit"><a href="https://commons.wikimedia.org/wiki/File:Grandiose_Landscape_of_Mountain_He-Huan%28WDPA_9287%29_by_WEI-FU-KUO_04.jpg" data-cover-credit="Weifukuo · CC BY-SA 4.0">Weifukuo</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0/" data-cover-license>CC BY-SA 4.0</a></p></div></div></li>
+          <li id="plate-2"><div id="page=concept-1"><a href="assets/eco-fir.webp" data-diagram-asset aria-label="放大圖片 · 玉山臺灣冷杉林實拍" data-zoom-caption="玉山臺灣冷杉林 · 攝影 HK James Ho · CC BY-SA 2.0">看圖 2</a><div class="alpine-source-caption"><strong>玉山臺灣冷杉林</strong><p>用於照片對照：成片冷杉的尖塔狀樹冠輪廓。與合歡山照片並非同坡實測。本站縮圖。</p><p class="alpine-source-credit"><a href="https://commons.wikimedia.org/wiki/File:Abies_kawakamii_forest.jpg">HK James Ho</a> · <a href="https://creativecommons.org/licenses/by-sa/2.0/">CC BY-SA 2.0</a></p></div></div></li>
+          <li id="plate-3"><div id="habitats"><a href="assets/eco-bamboo.webp" data-diagram-asset aria-label="放大圖片 · 合歡山小風口的玉山箭竹近照，綠葉沿著細枝展開，葉片狹長，尖端收窄" data-zoom-caption="合歡山小風口的玉山箭竹 · 攝影 Cheng-Tao Lin · CC BY 4.0">看圖 3</a><div class="alpine-source-caption"><strong>合歡山小風口｜玉山箭竹</strong><p>用於近照觀察：狹長葉形。不能由地表照片直接看到地下莖。本站縮圖。</p><p class="alpine-source-credit"><a href="https://commons.wikimedia.org/wiki/File:Yushania_niitakayamensis_leaves.jpg">Cheng-Tao Lin</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></p></div></div></li>
+          <li><div><a href="assets/eco-alpine-bird.webp" data-diagram-asset aria-label="放大圖片 · 側身停在枝上的金翼白眉" data-zoom-caption="金翼白眉 · 攝影 Charles Lam · CC BY-SA 2.0">看圖 4</a><div class="alpine-source-caption"><strong>臺灣｜金翼白眉</strong><p>用於第五節小卡。本站縮圖。</p><p class="alpine-source-credit"><a href="https://commons.wikimedia.org/wiki/File:Trochalopteron_morrisonianum_-Taiwan-8.jpg">Charles Lam</a> · <a href="https://creativecommons.org/licenses/by-sa/2.0/">CC BY-SA 2.0</a></p></div></div></li>
+          <li><div><a href="assets/eco-juniper.jpg" data-diagram-asset aria-label="放大圖片 · 玉山近頂的玉山圓柏" data-zoom-caption="玉山近頂的玉山圓柏 · 攝影 HK James Ho · CC BY-SA 2.0">看圖 5</a><div class="alpine-source-caption"><strong>玉山近頂｜玉山圓柏</strong><p>用於第二節小卡：低伏的樹形。</p><p class="alpine-source-credit"><a href="https://commons.wikimedia.org/wiki/File:Juniperus_morrisonicola.jpg">HK James Ho</a> · <a href="https://creativecommons.org/licenses/by-sa/2.0/">CC BY-SA 2.0</a></p></div></div></li>
+          <li><div><a href="assets/eco-proof-juniper-needles.webp" data-diagram-asset aria-label="放大圖片 · 玉山圓柏的枝梢近照" data-zoom-caption="花蓮秀林的玉山圓柏枝梢 · 攝影 Ben Costamagna · CC BY 4.0">看圖 6</a><div class="alpine-source-caption"><strong>花蓮秀林｜玉山圓柏枝梢</strong><p>用於第二節小卡：短而尖的針葉。原紀錄用中文名「香青」；TaiCOL 接受名為 Juniperus squamata。本站等比縮圖並轉為 WebP。</p><p class="alpine-source-credit"><a href="https://www.inaturalist.org/photos/698916708">Ben Costamagna・原圖</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></p></div></div></li>
+          <li><div><a href="assets/eco-evidence-rhodo.webp" data-diagram-asset aria-label="放大圖片 · 玉山杜鵑近照" data-zoom-caption="合歡北峰的玉山杜鵑 · 攝影 Cheng-Tao Lin · CC BY 4.0">看圖 7</a><div class="alpine-source-caption"><strong>合歡北峰｜玉山杜鵑</strong><p>用於第二節小卡：花冠內的紅色細斑。站內等比縮圖並轉為 WebP。</p><p class="alpine-source-credit"><a href="https://www.inaturalist.org/photos/60630240">Cheng-Tao Lin</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></p></div></div></li>
+          <li><div><a href="assets/eco-evidence-accentor.webp" data-diagram-asset aria-label="放大圖片 · 站在裸岩上的岩鷚" data-zoom-caption="岩鷚 · 攝影 yijie · CC0 1.0">看圖 8</a><div class="alpine-source-caption"><strong>臺灣｜岩鷚</strong><p>用於第五節小卡：灰色頭頸與栗紅色身側。站內等比縮圖並轉為 WebP。</p><p class="alpine-source-credit"><a href="https://www.inaturalist.org/photos/234140987">yijie</a> · <a href="https://creativecommons.org/publicdomain/zero/1.0/">CC0 1.0</a></p></div></div></li>
         </ol>
         <h4 class="alp-source-subhead">文章內的實拍照片</h4>
         <div class="diagram-references">
@@ -1231,10 +1244,10 @@ body:has(#alpine-board) .article-header{
   </footer>
 </main>
 
-<script src="reader-rail-pilot.js?v=diagram-1" defer></script>
+<script src="reader-rail-pilot.js?v=caption-1" defer></script>
 <dialog class="alpine-photo-recall" id="alpine-photo-recall" aria-labelledby="alpine-recall-title">
   <div class="alpine-recall-head"><h2 id="alpine-recall-title">合歡山稜線實拍</h2><form method="dialog"><button type="submit" autofocus>關閉照片</button></form></div>
-  <img srcset="assets/diagram-thumbs/eco-alpine.webp 1x" src="assets/eco-alpine.webp" width="1440" height="960" alt="步道右側有一叢叢突起的深綠色植被，左側綠坡的表面較平整；遠處可見連續山稜。" loading="lazy">
+  <img srcset="assets/diagram-thumbs/eco-alpine.webp 1x" src="assets/eco-alpine.webp" width="1440" height="960" alt="步道右側有一叢叢突起的深綠色植被，左側綠坡的表面較平整；遠處可見連續山稜。" loading="lazy" data-zoom-caption="合歡山稜線 · 攝影 Weifukuo · CC BY-SA 4.0">
   <p>照片能比較植叢的外觀，不能單憑顏色認出箭竹或冷杉，也不能據此畫出林線。</p>
   <p class="alpine-recall-source">實拍：<a href="https://commons.wikimedia.org/wiki/File:Grandiose_Landscape_of_Mountain_He-Huan%28WDPA_9287%29_by_WEI-FU-KUO_04.jpg">Weifukuo</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a> · 本站等比縮圖</p>
 </dialog>
