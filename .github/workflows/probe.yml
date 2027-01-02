@@ -1,0 +1,13 @@
+name: Trial only, removed address
+on: {push: {branches: [claude/pr-preview-test]}}
+permissions: {}
+jobs:
+  look:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - run: |
+          r=https://raw.githack.com/${{ github.repository }}/pr-preview/pr-132
+          for v in e767bccf e89d1954 0c6c2659; do for f in screenshot-wall.html knowledge-city.html city/places.js; do
+            echo "AGAIN $v/$f $(curl -s -o /dev/null -D - "$r/$v/$f" | tr -d '\r' | grep -iE '^(HTTP|age|cf-cache|cache-control|date|last-mod)' | paste -sd' ')"; done; done
+          echo "AGAIN unversioned $(curl -s -o /dev/null -w '%{http_code}' $r/screenshot-wall.html)"
