@@ -1,12 +1,12 @@
 """Walk from the gym portal to the pool, hold forward, explicitly climb out."""
 import json,subprocess
 from math import pi,hypot
-from browser import act,pose,settle,GUIDE
+from browser import act,card,pose,settle,GUIDE
 from campus import NEAR,press
 from visit_receipt import test_visit
 from line2.foot import walk,along,look
 from field_walk import at,go
-from window_route import start,capture
+from window_route import start,capture,next_stop
 
 # Read the site transform and bounds. All motion uses the viewer controls.
 plan=json.loads(subprocess.check_output(['node','--input-type=module','-e',"""
@@ -86,6 +86,10 @@ def approach(v):
     at(p)
     save(v,'inside')
     v.weight('lobby')
+    # A card from the desk opens the turnstiles.
+    next_stop(p,'sports',2)
+    next_stop(p,'sports',3)
+    card(p)
     # Through the middle turnstile, then along the apron to the changing bend.
     xleg(v,plan['dryApproach'][1][0])
     save(v,'gates')

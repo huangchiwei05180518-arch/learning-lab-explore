@@ -176,11 +176,12 @@ export function createEquipment(place,button,refresh,local){
       // A walk-through fixture reacts only while the visitor is on its
       // floor. Guides and manual footsteps use the same position.
       if(motion==='proximity'){
-        const [l,r,n,f,y]=part.userData.area;
-        const near=!place.room&&!place.flying&&Math.abs(place.elevation-y)<.08&&
+        const {area,lock,exit}=part.userData;
+        const near=([l,r,n,f])=>!place.room&&!place.flying&&Math.abs(place.elevation-area[4])<.08&&
           place.x>=l&&place.x<=r&&place.z>=n&&place.z<=f;
-        // A turnstile flap is the opposite case: shut until someone is there.
-        part.visible=near!==!!part.userData.away;
+        // A turnstile flap is the opposite case: shut until a swiped card
+        // is there, or someone on the way out.
+        part.visible=lock?!(near(exit)||values.get(lock)&&near(area)):near(area);
         continue;
       }
       if(channel)part.visible=!!values.get(channel)===active;

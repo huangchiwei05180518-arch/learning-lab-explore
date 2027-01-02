@@ -65,7 +65,7 @@ for(const z of [11.1548,11.39]){
 const [walk]=programme.walks;
 const user=(u,v)=>{const [x,z]=gym.world(u,v);return{x,z,elevation:0,mode:'walk',yaw:0,pitch:0};};
 const place=user(0,0),equipment=createEquipment(place);
-const water=model.children.filter(m=>m.userData.motion==='proximity'&&!m.userData.away);
+const water=model.children.filter(m=>m.userData.motion==='proximity'&&!m.userData.lock);
 assert.equal(water.length,1);
 equipment.register(water[0]);
 function running(x,z,h=0,flying=false){

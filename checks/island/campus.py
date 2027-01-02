@@ -251,7 +251,8 @@ def visit(p, i, dest):
         act(p,'f')
         p.wait_for_function("""label=>{
             const b=document.querySelector('#building-visit');
-            return !b.hidden&&![label,'停下來'].includes(b.innerText);
+            return !b.hidden&&![label,'停下來'].includes(b.innerText)||
+              b.hidden&&document.querySelector('#building-use:not([hidden])[data-equipment=gymGate]')!==null;
         }""",arg=label,timeout=110000)
         assert p.locator(GUIDE).inner_text() != '靠近走道再試', label
         settle(p)

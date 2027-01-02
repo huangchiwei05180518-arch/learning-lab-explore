@@ -8,9 +8,16 @@ export const turnstile={
   rails:[[-16.2,-10.1,line-.07,line+.07],[-5.4,-1.5*pitch-body,line-.07,line+.07],
     [1.5*pitch+body,3.82,line-.07,line+.07],[3.68,3.82,line,29.2]]
 };
-// Each pair of flaps retracts while someone stands at its own reader.
+// Each pair of flaps retracts for a swiped card at its own reader. From the
+// hall it always opens, so nobody can be shut in.
+const front=line+.24;
 export const gateSensor=x=>[x-pitch/2,x+pitch/2,line-1.75,line+1.75];
+export const gateExit=x=>[x-pitch/2,x+pitch/2,line-1.75,front-.01];
 export const atGate=(x,z)=>Math.abs(x)<1.5*pitch&&z>line-1.75&&z<27.05;
+export const inFoyer=(x,z)=>z>=line&&x<=turnstile.rails.at(-1)[1];
+// Stop a body in front of the shut flaps. A visitor on the way out who
+// turns round before clearing them still meets the line itself.
+export const entersHall=(z,to)=>[front,line].some(h=>z>=h&&to<h);
 // Local equipment positions shared by the 1F renderer, walking bounds and shift.
 export const courtside = {
   // desk, rear board and flanking low team benches

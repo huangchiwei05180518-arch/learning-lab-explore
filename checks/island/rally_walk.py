@@ -1,5 +1,5 @@
 """End-to-end with real browser input. Never writes a score, pose or gameplay clock."""
-from browser import act,choose,follow,plaza,pose,settle,visible_controls,USE,GUIDE
+from browser import act,card_in,choose,follow,plaza,pose,settle,visible_controls,USE,GUIDE
 from campus import at,press,view
 from visit_receipt import test_visit
 
@@ -33,6 +33,7 @@ def check(v):
     v.weight('gym')
     if v.w==320:
         follow(p);note('lobby')
+    card_in(p,ENTRY)
     press(p,ENTRY)
     g(ENTRY+'[data-at-table]').wait_for(timeout=89000)
     settle(p)

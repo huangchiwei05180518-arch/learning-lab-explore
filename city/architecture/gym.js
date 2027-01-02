@@ -1,12 +1,12 @@
 import {canopy,ribs,portico,edgeAt,pieces as panels,pitch as step,bays as spans} from './arena-forms.js';
 import {skateLane} from './skate-lane.js';
 import {openRound} from './arena-round.js';
-import {changing,changingEntrance,rinseBay,courtside,waterSwitch,footBath,turnstile,gateSensor,atGate,viewPoint} from './arena-kit.js';
+import {changing,changingEntrance,rinseBay,courtside,waterSwitch,footBath,turnstile,gateSensor,gateExit,atGate,inFoyer,viewPoint} from './arena-kit.js';
 import {shell} from './shell.js';
 import {overviewOf} from './building-view.js';
 import {court as lines,tank,shuttleCourt,wings} from '../../packages/sports-hall/v2/layout.mjs';
 import {sportsPlan} from './arena-zones.js';
-import {lobbyView as home,sportsZone,sportsFrom,sportsFoot,stand,coachDesk,guardChair} from '../sports-integration.mjs?v=city-bia-visible-4';
+import {lobbyView as home,sportsZone,sportsFrom,sportsFoot,gateStage,stand,coachDesk,guardChair} from '../sports-integration.mjs?v=city-bia-visible-4';
 import {biaStation} from '../body-composition-data.mjs';
 import {gym,gymSpan} from './sites.js';
 import {inSight} from './fixtures.js';
@@ -42,7 +42,7 @@ const visit=gym.route({
   id:'sports',clearance:.052,
   observations:new Map([...sportsPlan.observations,
     ['進館看分區','先到左前方的服務臺領卡，再從中間的閘門刷卡進場。'],
-    [gateStop,'卡片靠近讀卡面，燈變綠，擋板縮進機身後再走。'],
+    [gateStop,'擋板已縮進機身，往前走就進到場內。'],
     [standStop,'從第 2 排看球場，兩端籃框和對面的大記分板都沒有被擋住。']
   ]),
   // A visitor who steps out of the tour can rejoin it from either bank
@@ -96,11 +96,33 @@ visit.entranceLabel=(p,i)=>{
   if(p.elevation===0&&i===lockerIndex)return '到 07 置物櫃';
   if(i===lockerIndex+1)return '經沖身道到泳池';
 };
+// The gate needs a card from the desk. Without one F goes back for it, and
+// a game chosen in the foyer waits until the flaps are open. A swipe lasts
+// while its owner is at the readers or inside.
+let controls;
+const last=visit.stops.length-1,deskLabel='到服務臺取號',desk=stopIndex(deskLabel);
+const forCard=gym.route({id:'sports',clearance:.052,near:()=>true,
+  observations:new Map([['回服務臺領卡','先領示範號碼牌，再回中間的閘門刷卡。']]),
+  via:[[0,27.723]],stops:[['回服務臺領卡',-7.251,27.866,.021,-.153]]});
+const atReaders=p=>atGate(...gym.local(p.x,p.z));
+const waiting=p=>!sportsFoot(p.x,p.z)||inFoyer(...gym.local(p.x,p.z));
+visit.admit=(p,equipment)=>{
+  controls=equipment;
+  if(equipment.active('gymGate')&&waiting(p)&&!atReaders(p))equipment.clearSwitches('gymGate');
+  return gateStage(p,equipment)==='card'?forCard:visit;
+};
+visit.detour=(p,i,equipment)=>i<inside||i===last||!waiting(p)||equipment.active('gymGate')?i:
+  equipment.active('gymPass')?inside-1:desk;
 visit.freeStep=(p,i,guided=true)=>{
   // A walk-in has already crossed the doorway. Keep following the usual
   // stops when F is active, but reset the entrance when back outside.
   if(!sportsFoot(p.x,p.z))return 0;
   const a=sportsFrom(p.x,p.z,p.elevation);
+  const held=controls?.active('gymPass');
+  if(controls&&a.level===0&&i!==last&&inFoyer(a.x,a.z)){
+    if(controls.active('gymGate')){if(atReaders(p))return Math.max(i,inside);}
+    else if(i>=inside)return held?inside-1:desk;
+  }
   if(a.level===0&&(changingEntrance(a.x,a.z)||a.x>changing.entry[0]&&a.z>changing.deck[1])){
     // Returning from the deck, even after a guided arrival, takes the
     // dry aisle to the door. An early turn must not skip the locker.
@@ -118,14 +140,19 @@ visit.freeStep=(p,i,guided=true)=>{
   if(bay)return visit.stops.findIndex(([label])=>label===bay.spec.caption)+1;
   if(a.x>wings.east&&a.z<=14)return a.z>=tank.z2&&a.z<tank.z2+1.6||a.z<tank.z1?lockerIndex+3:lockerIndex+2;
   // Inside the turnstiles the desk is behind the visitor.
-  if(a.z<turnstile.z||a.x>turnstile.rails.at(-1)[1])return inside;
-  return fixtureAt(p)?.[0]==='gymPass'?inside-1:1;
+  if(!inFoyer(a.x,a.z))return inside;
+  return held||fixtureAt(p)?.[0]==='gymPass'?inside-1:desk;
 };
 export const walks=[visit];
-export function fixtureAt(p){
+export function fixtureAt(p,values){
   if(!visit.near(p)||p.elevation!==0)return null;
   const a=gym.locate(p);
-  if(atGate(a.x,a.z))return ['gymGate','刷卡進場','刷卡離場'];
+  if(atGate(a.x,a.z)){
+    const foyer=inFoyer(a.x,a.z);
+    // No card, nothing to swipe. The cue sends the visitor to the desk.
+    if(values&&!values.get('gymGate')&&!(foyer&&values.get('gymPass')))return null;
+    return ['gymGate','刷卡進場',foyer?'取消進場':'刷卡離場'];
+  }
   if(Math.abs(a.x)<2.74&&a.z>=27.05&&a.z<=29.47)return ['startRound','開館巡查'];
   if(a.z>rinseBay.front&&a.z<rinseBay.back){
     const i=Math.floor((a.x-rinseBay.start)/rinseBay.width);
@@ -293,7 +320,7 @@ export function gates(s,live=false){
   if(!live)return;
   for(const x of turnstile.lanes){
     // A pair of flaps meets in the middle of each lane.
-    part({motion:'proximity',away:true,area:[...gym.bounds(gateSensor(x)),0]},()=>{
+    part({motion:'proximity',lock:'gymGate',area:[...gym.bounds(gateSensor(x)),0],exit:gym.bounds(gateExit(x))},()=>{
       for(const d of [-1,1]){
         box(flame,x+d*.27,.62,z,.48,.56,.035);
         box(paper,x+d*.27,.79,z,.4,.05,.045);

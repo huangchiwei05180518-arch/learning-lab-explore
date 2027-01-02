@@ -1,5 +1,5 @@
 import {gym,gymSign} from './architecture/sites.js';
-import {courtGear,changingGear,courtsideName,viewPoint,turnstile} from './architecture/arena-kit.js';
+import {courtGear,changingGear,courtsideName,viewPoint,turnstile,atGate,inFoyer,entersHall} from './architecture/arena-kit.js';
 import {sportsPlan} from './architecture/arena-zones.js';
 import {paving} from './ground-finish.js';
 import {biaStation,hitsBia,nearBia} from './body-composition-data.mjs';
@@ -228,6 +228,21 @@ export function sportsAdvance(x0,z0,elevation,x1,z1){
   if(arriving&&next.level===0&&gymBlocked(next.x,next.z))return null;
  }
  return nativeCitySports.sportsAdvance(a,inside(b),elevation,c,inside(d));
+}
+
+// The turnstiles hold anyone coming in without a swiped card, on foot or
+// with the guide. Leaving needs none.
+export function closedGate(x,z,tx,tz,controls){
+ if(!sportsFoot(tx,tz)||controls.active('gymGate'))return false;
+ const [u,to]=gym.local(tx,tz);
+ return Math.abs(u)<turnstile.posts.at(-1)[1]&&entersHall(gym.local(x,z)[1],to);
+}
+// What a visitor in front of the flaps has to do next.
+export function gateStage(place,controls){
+ if(place.room||place.flying||place.elevation)return '';
+ const [u,v]=gym.local(place.x,place.z);
+ if(!inFoyer(u,v)||!atGate(u,v))return '';
+ return controls.active('gymGate')?'open':controls.active('gymPass')?'swipe':'card';
 }
 
 // These three contiguous slabs use the same colour and walking datum. Start

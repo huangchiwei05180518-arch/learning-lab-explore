@@ -1,7 +1,7 @@
 """Follow the public tour, leaving the turnstiles on foot to climb the west stand."""
 import json,subprocess
 from foot import *
-from browser import check_arrival,USE
+from browser import check_arrival,card,USE
 from visit_receipt import test_visit
 
 def plan():
@@ -84,6 +84,8 @@ def check(v):
             act(p,'e');settle(p)
             tested.add(key)
             assert active['text']!=snap['text'] and p.locator(USE).inner_text()==snap['text']
+            # Keep the card, and the gate open, for the rest of the tour.
+            card(p)
         if key=='gymGate':
             stand_walk(v,layout)
             v.weight('spectators')

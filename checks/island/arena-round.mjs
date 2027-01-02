@@ -1,10 +1,11 @@
 import assert from 'node:assert/strict';
 import {MathUtils} from '../../vendor/three.module.js';
-import {walks,fixtureAt,lobbyBoard} from '../../city/architecture/gym.js';
+import {walks,fixtureAt,lobbyBoard,courtStop} from '../../city/architecture/gym.js';
 import {gym} from '../../city/architecture/sites.js';
 import {streetStep} from '../../city/walk.js';
 import {createVisit,pathTo} from '../../city/architecture/visits.js';
-import {sportsZone,gymBlocked,lobbyLift} from '../../city/sports-integration.mjs';
+import {createEquipment} from '../../city/architecture/equipment.js';
+import {sportsZone,gymBlocked,lobbyLift,closedGate,gateStage} from '../../city/sports-integration.mjs';
 import {courtGear,changingGear,rinsePoint,rinseBay,waterSwitch,turnstile} from '../../city/architecture/arena-kit.js';
 
 const ordinary=walks[0];
@@ -89,6 +90,8 @@ console.log('PASS street and manual threshold, lobby, turnstiles, seats, guided 
 const values=new Set();
 const machine={active:k=>values.has(k),setSwitch:(k,v=true)=>v?values.add(k):values.delete(k),
   clearSwitches:(...keys)=>keys.forEach(k=>values.delete(k))};
+// The same rule the street applies to every step, on foot or guided.
+const step=(x,z,h,u,v)=>h===0&&closedGate(x,z,u,v,machine)?null:streetStep(x,z,h,u,v);
 for(const [l,r,n,f] of [...courtGear,...changingGear]){
   assert.ok(gymBlocked((l+r)/2,(n+f)/2),'solid equipment '+[l,r,n,f]);
 }
@@ -103,12 +106,12 @@ for(let i=0;i<rinseBay.count;i++){
 }
 for(const other of [false,true]){
   const place={...p},round=ordinary.beginRound(machine);
-  const visit=createVisit(place,null,streetStep,p=>round.route(p));
+  const visit=createVisit(place,null,step,p=>round.route(p));
   const steps=[],areas=[];
   const marks=[];
   for(let i=0;i<=8;i++){
     const from=[place.x,place.z],leg=round.tour,stop=leg.stops[0];
-    const nodes=pathTo(place,leg,stop,streetStep);
+    const nodes=pathTo(place,leg,stop,step);
     assert.equal(nodes.length,leg.via.length+1,stop[0]+' must use its marked aisle');
     visit.sync();visit.start();
     for(let j=0;j<7000&&visit.moving;j++){
@@ -158,3 +161,79 @@ const shift=ordinary.beginRound(machine);
 assert.equal(values.size,0);shift.leave();
 assert.deepEqual([...values],['locker']);
 console.log('PASS cancelled patrol restores previous equipment, 14 public stops intact');
+values.clear();
+
+// No card, no way in. Push at every lane on foot, straight and slanting, at
+// the walking and the sprinting step, then along the flaps.
+const front=z=>gym.world(0,z);
+function push(x,z,dx,dz,size){
+  let [u,v]=gym.world(x,z);
+  for(let i=0;i<400;i++){
+    const a=gym.world(...[0,1].map(k=>gym.local(u,v)[k]+[dx,dz][k]*size));
+    if(step(u,v,0,a[0],v)!==null)u=a[0];
+    if(step(u,v,0,u,a[1])!==null)v=a[1];
+  }
+  return gym.local(u,v);
+}
+for(const card of [false,true]){
+  values.clear();machine.setSwitch('gymPass',card);
+  for(const size of [.04,.083,.19])for(const x of turnstile.lanes)for(const dx of [-.7,0,.7]){
+    const [,z]=push(x,26.9,dx,-1,size);
+    // A slanting walker may end up against a cabinet or the rail instead.
+    assert.ok(z>=turnstile.z+.24&&(dx||z<turnstile.z+.24+size*1.05),JSON.stringify({card,x,dx,size,z}));
+  }
+  // Anyone already inside walks straight out.
+  for(const x of turnstile.lanes)assert.ok(push(x,23.6,0,1,.083)[1]>26.4,'shut in at '+x);
+  const q={...p,x:front(26.2)[0],z:front(26.2)[1]};
+  assert.equal(gateStage(q,machine),card?'swipe':'card');
+  assert.equal(pathTo(q,ordinary,ordinary.stops[3],step).length,0,'the guide must not plan through shut flaps');
+  assert.ok(pathTo({...p,x:front(23.5)[0],z:front(23.5)[1]},ordinary,ordinary.stops.at(-1),step).length);
+}
+values.clear();machine.setSwitch('gymPass');machine.setSwitch('gymGate');
+for(const x of turnstile.lanes)assert.ok(push(x,26.9,0,-1,.083)[1]<24,'a swiped card opens lane '+x);
+console.log('PASS three shut lanes without a card or a swipe, open ones after it, free way out');
+
+// The real equipment drives E and the flaps, the real visit drives F.
+{
+  values.clear();
+  const place={...p};
+  const gear=createEquipment(place,null,()=>{},(p,v)=>fixtureAt(p,v));
+  const flap={userData:{motion:'proximity',lock:'gymGate',
+    area:[...gym.bounds([-.65,.65,turnstile.z-1.75,turnstile.z+1.75]),0],exit:gym.bounds([-.65,.65,turnstile.z-1.75,turnstile.z+.23])},visible:true};
+  gear.register(flap);
+  const walk=(x,z,h,u,v)=>h===0&&closedGate(x,z,u,v,gear)?null:streetStep(x,z,h,u,v);
+  const guide=createVisit(place,null,walk,p=>ordinary.admit(p,gear));
+  const shut=()=>{gear.apply();return flap.visible;};
+  const go=()=>{guide.sync();guide.start();const name=guide.progress?.label;
+    for(let i=0;i<9000&&guide.moving;i++)guide.update(.024);guide.sync();gear.sync(true);return name;};
+  const at=()=>gym.local(place.x,place.z);
+  const aim=(x,z)=>{[place.x,place.z]=gym.world(x,z);guide.sync();gear.sync(true);};
+  assert.equal(go(),'到服務臺取號');
+  // Skip E at the desk. F reaches the gate, then goes back for the card.
+  assert.equal(go(),'刷卡進場');
+  assert.ok(shut()&&gateStage(place,gear)==='card');
+  gear.use();assert.ok(!gear.active('gymGate'),'E has no card to swipe');
+  assert.equal(go(),'回服務臺領卡');
+  gear.use();assert.ok(gear.active('gymPass'));
+  // A game picked now still waits for the readers.
+  assert.equal(ordinary.detour(place,courtStop('fence'),gear),2);
+  assert.equal(go(),'刷卡進場');
+  assert.ok(shut()&&gateStage(place,gear)==='swipe');
+  assert.equal(go(),'刷卡進場');assert.ok(at()[1]>turnstile.z+1,'F may not pass before the swipe');
+  gear.use();assert.ok(gear.active('gymGate')&&!shut(),'flaps open for the swiped card');
+  assert.equal(ordinary.detour(place,courtStop('fence'),gear),courtStop('fence'));
+  assert.equal(go(),'到分析儀前');
+  assert.ok(at()[1]<turnstile.z);
+  // Out through the lane, then back in: the swipe has been used up.
+  aim(0,25);assert.ok(!shut());aim(0,26.6);assert.ok(gear.active('gymGate'));
+  aim(0,28);assert.ok(!gear.active('gymGate')&&gear.active('gymPass'));
+  aim(0,26.6);assert.ok(shut()&&gateStage(place,gear)==='swipe');
+  // Without a swipe the flaps still give way to someone leaving.
+  aim(0,24.4);assert.ok(!shut());
+  assert.equal(gateStage(place,gear),'');
+  aim(...gym.local(street.x,street.z));
+  assert.equal(ordinary.detour(place,courtStop('serve'),gear),2);
+  gear.clearSwitches('gymPass');
+  assert.equal(ordinary.detour(place,courtStop('serve'),gear),1);
+  console.log('PASS F and E through desk, readers, hall, way out and a second visit');
+}

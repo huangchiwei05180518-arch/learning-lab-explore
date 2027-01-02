@@ -1,7 +1,7 @@
 """From the gym door to a stamped lesson with genuine keyboard/pointer input."""
 import json,subprocess
 from PIL import Image
-from browser import choose,plaza,pose,settle,visible_controls,GUIDE
+from browser import card_in,choose,plaza,pose,settle,visible_controls,GUIDE
 from campus import at,press,view,throw_ball,NEAR
 from window_route import next_stop
 from visit_receipt import test_visit
@@ -110,6 +110,7 @@ def check(v):
     next_stop(p,'sports',1)
     note('lobby')
     assert all(g('#play-'+sport).is_visible() for sport in ('court','fence','hoop'))
+    card_in(p,ENTRY)
     press(p,ENTRY)
     g(ENTRY+'[data-at-hoop]').wait_for(timeout=109000)
     settle(p)

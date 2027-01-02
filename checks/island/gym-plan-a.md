@@ -22,9 +22,9 @@
 
 | 設備 | 做法 | 依據 |
 | --- | --- | --- |
-| 籃球場 | 界線內 28 × 15 m，籃框高 3.05 m、內徑 0.45 m，三分線 6.75 m，罰球線離籃板面 4.6 m | [FIBA 規則 2026](https://assets.fiba.basketball/image/upload/documents-corporate-fiba-official-rules-2026-v1-0.pdf)、[FIBA 器材 2026](https://assets.fiba.basketball/image/upload/documents-corporate-fiba-official-rules-2026-equipment-v1-0.pdf) |
+| 籃球場 | 界線內 28 × 15 m，籃框高 3.05 m、內徑 0.45 m，三分線 6.75 m，罰球線離籃板面 4.6 m。0.45 m 是計分用的框口，畫面上籃圈的內緣約 0.37 m | [FIBA 規則 2026](https://assets.fiba.basketball/image/upload/documents-corporate-fiba-official-rules-2026-v1-0.pdf)、[FIBA 器材 2026](https://assets.fiba.basketball/image/upload/documents-corporate-fiba-official-rules-2026-equipment-v1-0.pdf) |
 | 羽球場 | 1 面，13.4 × 6.1 m，網高邊 1.55 m、中 1.524 m | [sportscotland 羽球場](https://sportscotland.org.uk/media/ucxd30mw/021_-_badminton_court.pdf) |
-| 泳池 | 25 m 淨長、5 道，每道約 2.25 m。教學池，未達競賽規格 | [Sport England 泳池指引](https://www.sportengland.org/guidance-and-support/facilities-and-planning/design-and-cost-guidance/swimming-pools) |
+| 泳池 | 25 m 淨長、5 道，中間三道 2.31 m、外側兩道 2.15 m。教學池，未達競賽規格 | [Sport England 泳池指引](https://www.sportengland.org/guidance-and-support/facilities-and-planning/design-and-cost-guidance/swimming-pools) |
 
 這些文件的原網站在施工環境連不上，數字取自搜尋摘要，合併前需由人開原文核對。
 
@@ -32,13 +32,15 @@
 
 - 參觀 14 站：大廳 → 服務臺領卡 → 刷卡閘門 → 分析儀 → 羽球網 → 投籃 → 看台 → 記分臺 → 置物櫃 → 淋浴與沖身道 → 泳池 → 擊劍 → 桌球 → 正門。
 - 反向巡查 8 站：領牌 → 刷卡 → 07 櫃 → 淋浴 → 池邊淨空 → **06 看台 A 區第 2 排 07 位** → **07 記分臺** → 交班。在看台先確認大板是 00，再到記分臺加分。
-- 閘門擋板在有人靠近時自動縮進，不會因為沒刷卡而擋人。「刷卡」是操作步驟，館內保持通行，避免舊存檔或直接移動的人被關在裡面。
+- 閘門會擋人。沒領卡或沒刷卡，走路和 F 導覽都停在擋板前，提示下一步該領卡還是刷卡。沒卡時 F 帶回服務臺，有卡時只留 E 刷卡。刷卡後擋板打開，走回門廳或出館就重新上鎖。
+- 往外走不用刷卡，館內的舊存檔也走得出去。擊劍、桌球、投籃的快捷鈕和護照目標在沒刷卡時先帶到服務臺，再到閘門。
 
 ## 續做
 
 - [x] 拆 2F 跑道、樓梯、落柱；館界、分區、碰撞與殼體改為 3,082 m²
 - [x] 刷卡閘門、06 看台、07 記分臺、反向巡查；節點檢查更新
 - [x] 三寬走完 14 站、同版記憶體對照
+- [x] 閘門沒刷卡要擋人；1280 與 390 走過擋下、刷卡、進場、出場
 - [ ] 取得 `a3dee2b628`，逐點比對座標與巡查路長
 - [ ] 非作者檢查、實機與 Safari
 - [ ] 廁所、器材室、第 2 批內容
