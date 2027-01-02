@@ -23,7 +23,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 DATA = json.loads((ROOT / 'data/concept-pages.json').read_text(encoding='utf-8'))
 ROUTE_PAGE = 'series-quantum.html'
-CARD_VERSION = 'cards-5'
+CARD_VERSION = 'cards-6'
 CARD_ASSETS = (f'<link rel="stylesheet" href="concept-card.css?v={CARD_VERSION}">'
                f'<script src="concept-card-data.js?v={CARD_VERSION}" defer></script>'
                f'<script src="concept-card.js?v={CARD_VERSION}" defer></script>')
@@ -42,23 +42,18 @@ def js_object(path, name):
     raise ValueError(name)
 
 
-def graph_prerequisites():
-    text = (ROOT / 'quantum-graph-data.js').read_text(encoding='utf-8')
-    block = text[text.index('prerequisites:'):text.index('concepts:')]
-    out = {}
-    for m in re.finditer(r"^\s{4}('?[\w-]+'?):\s*\{(.*?)\},?\s*$", block, re.M | re.S):
-        out[m.group(1).strip("'")] = {k.strip("'"): v for k, v in re.findall(r"('[\w-]+'|[\w-]+)\s*:\s*'([^']*)'", m.group(2))}
-    return out
-
-
 diagrams = json.loads(js_object('concept-diagram-data.js', 'conceptDiagramData'))
 GRAPH_START = re.search(r"start:\s*'([\w-]+)'", (ROOT / 'quantum-graph-data.js').read_text(encoding='utf-8')).group(1)
-PREREQ = graph_prerequisites()
 concepts = DATA['concepts']
 by_id = {c['id']: c for c in concepts}
 by_graph = {c['graph']: c for c in concepts}
 route = DATA['paths']['quantum']['order']
 assert sorted(route) == sorted(by_id), 'route must list every concept once'
+# 先備觀念（卡片 id → 理由）；知識圖用的是圖上的 id。
+PREREQ = {c['graph']: {by_id[p['id']]['graph']: p['why'] for p in c.get('prerequisites', [])} for c in concepts}
+for c in concepts:
+    assert all(p['id'] in by_id for p in c.get('prerequisites', [])), c['id']
+    assert c.get('next') in (None, *by_id), c['id']
 
 
 def old_file(c):
@@ -100,6 +95,8 @@ def card_data():
             'name': c['name'], 'graph': c['graph'], 'question': c['question'], 'principle': c['principle'],
             'src': art['src'], 'alt': art['alt'], 'steps': c['steps'], 'mistake': c['mistake'], 'truth': c['truth'],
             'related': related(c),
+            'prerequisites': c.get('prerequisites', []),
+            'next': c.get('next') or (route[route.index(c['id']) + 1] if route.index(c['id']) + 1 < len(route) else None),
             'articles': [DATA['articles'][k] for k in c.get('articles', [])],
             'experiments': [experiment(c, k) for k in c.get('experiments', [])],
             'sources': [{'title': DATA['sources'][k]['title'], 'href': DATA['sources'][k]['href'], 'use': use} for k, use in c['sources']],
@@ -191,6 +188,22 @@ def update_graph():
     block = (GRAPH_START_MARK + ' 由 tools/build-concept-cards.py 從 data/concept-pages.json 產生，不要直接改。\n'
              '  concepts: {\n' + ',\n'.join(rows) + '\n  },\n' + GRAPH_END_MARK)
     text = text[:start] + block + text[end:]
+    # 先備觀念也由觀念資料產生。
+    pre_start, pre_end = '  // prerequisites:start', '  // prerequisites:end'
+    rows = []
+    for k in keys:
+        inner = ', '.join(f"{json.dumps(t)}: {json.dumps(why, ensure_ascii=False)}" for t, why in PREREQ[k].items())
+        rows.append(f"    {json.dumps(k)}: {{{inner}}}")
+    pblock = (pre_start + ' 由 tools/build-concept-cards.py 從 data/concept-pages.json 產生，不要直接改。\n'
+              '  // Directed instructional dependencies, not the undirected exploration links below.\n'
+              '  prerequisites: {\n' + ',\n'.join(rows) + '\n  },\n' + pre_end)
+    if pre_start in text:
+        a, b = text.index(pre_start), text.index(pre_end) + len(pre_end)
+    else:
+        a = text.index('  // Directed instructional dependencies')
+        b = text.index('  // concepts:start')
+        pblock += '\n'
+    text = text[:a] + pblock + text[b:]
     path.write_text(text, encoding='utf-8')
 
 

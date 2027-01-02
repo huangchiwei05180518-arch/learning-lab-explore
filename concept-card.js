@@ -4,7 +4,7 @@
 (()=>{'use strict';
  const D=typeof conceptCardData==='undefined'?null:conceptCardData;if(!D||typeof HTMLDialogElement==='undefined')return;
  const order=D.order,concepts=D.concepts;
- let dialog=null,trigger=null,current='';
+ let dialog=null,trigger=null,current='',side=null;
  const el=(tag,cls,text)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(text!=null)n.textContent=text;return n;};
  const routeHref=id=>`${D.route}#route-${id}`;
  const link=(id,label)=>{const a=el('a','cc-link',label??concepts[id].name);a.href=`${D.route}?concept=${id}#route-${id}`;a.dataset.conceptCard=id;return a;};
@@ -19,7 +19,8 @@
    if(a&&!a.dataset.conceptCard&&!e.defaultPrevented){const u=new URL(a.href,location.href);if(u.pathname===location.pathname&&u.search===location.search)dialog.close();}
   });
   dialog.addEventListener('close',()=>{
-   current='';
+   current='';if(!dialog.open)dialog.classList.remove('cc-side','cc-expanded');
+   const s=side;side=null;s?.onClose?.();
    const url=new URL(location.href);
    if(url.searchParams.has('concept')){url.searchParams.delete('concept');history.replaceState(history.state,'',url);}
    if(trigger?.isConnected)trigger.focus({preventScroll:true});trigger=null;
@@ -47,6 +48,8 @@
    const line=el('p','cc-try'),go=el('a','cc-link',x.title+' →');go.href=x.href;
    line.append(el('span','cc-try-label','動手試'),go,el('small',null,x.summary));card.append(line);
   }
+  // 在知識圖上打開時，加上圖上才用得到的「先備觀念」與「建議下一步」。
+  if(side)card.append(mapBox(id));
 
   const more=(title,body,open=false)=>{const d=el('details','cc-more');d.open=open;d.append(el('summary',null,title),body);return d;};
   const mistake=el('div','cc-mistake');
@@ -75,60 +78,55 @@
   const all=el('a','cc-route','在量子觀念路線中看 →');all.href=routeHref(id);
   all.addEventListener('click',()=>{if(onRoutePage())dialog.close();});
   const graph=el('a','cc-route','在量子知識圖中看 →');graph.href=`quantum.html#concept-${c.graph}`;
-  nav.append(all,graph);card.append(nav);
+  nav.append(all);if(!side)nav.append(graph);card.append(nav);
+  if(side){
+   const grow=el('button','cc-grow','展開');grow.type='button';grow.setAttribute('aria-expanded',String(dialog.classList.contains('cc-expanded')));
+   grow.addEventListener('click',()=>{const on=dialog.classList.toggle('cc-expanded');grow.setAttribute('aria-expanded',String(on));grow.textContent=on?'收小':'展開';});
+   if(dialog.classList.contains('cc-expanded'))grow.textContent='收小';
+   head.insertBefore(grow,close);
+  }
   dialog.replaceChildren(card);
   return close;
  }
 
- function open(id,from){
-  if(!concepts[id])return false;
-  if(!dialog)build();
-  if(from&&!dialog.open)trigger=from;
-  const close=render(id);
-  if(!dialog.open)dialog.showModal();
-  dialog.scrollTop=0;close.focus({preventScroll:true});
-  return true;
+ function mapBox(id){
+  const c=concepts[id],box=el('section','cc-map');box.setAttribute('aria-label','在知識圖上');
+  const go=(cid,text)=>{const a=link(cid,text);a.classList.add('cc-map-link');return a;};
+  if(c.prerequisites?.length){
+   const list=el('ul','cc-map-list');
+   for(const p of c.prerequisites){const li=el('li');li.append(go(p.id),el('small',null,p.why));list.append(li);}
+   box.append(el('h3',null,'先備觀念'),list);
+  }
+  if(c.next&&concepts[c.next]){
+   const line=el('p','cc-map-next');line.append(el('span',null,'建議下一步'),go(c.next,concepts[c.next].name+' →'));box.append(line);
+  }
+  return box;
  }
 
- // 知識卡內文提到觀念時（data/concept-pages.json 的 cardMentions），把那幾個字接到觀念卡。
- // 知識卡本身的元件不改：搜尋頁的卡片（#inline-card-ID）與文章裡的卡片（#eco-card-ID）出現後才加連結。
- const mentions=D.mentions||{};
- const SKIP='a,button,summary,h2,h3,h4,figure,figcaption,.card-label';
- function linkText(root,text,id){
-  const walk=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);
-  for(let n=walk.nextNode();n;n=walk.nextNode()){
-   const at=n.data.indexOf(text);
-   if(at<0||n.parentElement.closest(SKIP))continue;
-   const rest=n.splitText(at);rest.splitText(text.length);
-   const a=el('a','concept-term',text);a.href=`${D.route}?concept=${id}#route-${id}`;a.dataset.conceptCard=id;
-   a.setAttribute('aria-label',`${text}：打開「${concepts[id].name}」觀念卡`);
-   rest.replaceWith(a);return true;
-  }
-  return false;
+ function open(id,from,opts){
+  if(!concepts[id])return false;
+  if(!dialog)build();
+  // opts.side：浮在一側、不擋住頁面（知識圖用）；不傳就是置中的卡片。
+  const wantSide=Boolean(opts?.side);
+  if(dialog.open&&Boolean(side)!==wantSide){side=null;dialog.close();}
+  if(wantSide)side=opts;
+  if(from&&!dialog.open)trigger=from;
+  dialog.classList.toggle('cc-side',wantSide);
+  const close=render(id);
+  if(!dialog.open){if(wantSide)dialog.show();else dialog.showModal();}
+  dialog.scrollTop=0;close.focus({preventScroll:true});
+  side?.onOpen?.(id);
+  return true;
  }
- function linkCard(node,cardId){
-  if(node.dataset.conceptLinked)return;node.dataset.conceptLinked='1';
-  const body=node.querySelector('.inline-card-reading')||node;
-  for(const m of mentions[cardId]||[]){
-   if(!concepts[m.concept]||body.querySelector(`[data-concept-card="${m.concept}"]`))continue;
-   for(const t of m.text)if(linkText(body,t,m.concept))break;
-  }
- }
- function scanCards(){
-  for(const cardId of Object.keys(mentions)){
-   for(const node of document.querySelectorAll(`#inline-card-${CSS.escape(cardId)},#eco-card-${CSS.escape(cardId)}`))linkCard(node,cardId);
-  }
- }
- if(Object.keys(mentions).length){
-  const start=()=>{scanCards();new MutationObserver(scanCards).observe(document.body,{childList:true,subtree:true});};
-  if(document.readyState==='loading')addEventListener('DOMContentLoaded',start,{once:true});else start();
- }
- window.ConceptCard={open,has:id=>Boolean(concepts[id])};
+ const closeCard=()=>{if(dialog?.open)dialog.close();};
+ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&side&&dialog?.open){e.preventDefault();closeCard();}});
+ window.ConceptCard={open,close:closeCard,has:id=>Boolean(concepts[id]),isOpen:()=>Boolean(dialog?.open),current:()=>current};
 
  document.addEventListener('click',e=>{
   if(e.defaultPrevented||e.button!==0||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;
   const t=e.target.closest?.('[data-concept-card]');if(!t)return;
-  if(open(t.dataset.conceptCard,t))e.preventDefault();
+  if(side?.navigate&&dialog?.open&&dialog.contains(t)&&concepts[t.dataset.conceptCard]){e.preventDefault();side.navigate(t.dataset.conceptCard,t);return;}
+  if(open(t.dataset.conceptCard,t,side&&dialog?.contains(t)?side:undefined))e.preventDefault();
  });
  const fromUrl=()=>{const id=new URLSearchParams(location.search).get('concept');if(id&&concepts[id])open(id,document.getElementById('route-'+id));};
  if(document.readyState==='loading')addEventListener('DOMContentLoaded',fromUrl,{once:true});else fromUrl();
