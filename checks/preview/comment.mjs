@@ -6,7 +6,7 @@ const json=(s,or)=>{try{return JSON.parse(s);}catch{return or;}};
 const code=s=>'`'+String(s).replace(/[`\r\n]/g,' ')+'`';
 export function body(state,env){
   const sha=(env.HEAD_SHA||'').slice(0,8);
-  if(state==='removed')return `${MARK}\n### PR 預覽已移除\n\n這個 PR 已關閉，預覽和截圖牆都已刪除。看過的頁面在主機快取裡可能再留幾分鐘。\n`;
+  if(state==='removed')return `${MARK}\n### PR 預覽已移除\n\n這個 PR 已關閉，預覽和截圖牆都已刪除。看過的網址在主機快取裡可能再留二十分鐘左右，甚至更久。\n`;
   const pages=json(env.PAGES,[]),venues=json(env.VENUES,[]),problems=json(env.PROBLEMS,null),loose=Number(env.LOOSE)||0;
   const link=p=>`[${p.replace(/[[\]]/g,'')}](${env.ADDRESS}${encodeURI(p)})`;
   const list=venues.map(v=>`- ${v.name}：${v.shots} 張${v.missing.length?'，缺'+v.missing.join('、'):''}`);
