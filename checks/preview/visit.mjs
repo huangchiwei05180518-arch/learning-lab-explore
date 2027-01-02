@@ -32,7 +32,9 @@ const context=await browser.newContext({viewport:{width:390,height:844},deviceSc
   report.notice=root.hostname==='raw.githack.com'&&await go.isVisible();
   if(report.notice){
     await page.screenshot({path:join(out,'notice.png')});
-    await Promise.all([page.waitForURL(address+WALL,{waitUntil:'load'}),go.tap()]);
+    await go.tap();
+    // The address does not change, so wait for the wall itself.
+    await page.locator('body[data-sha]').waitFor({timeout:60000}).catch(()=>report.problems.push('按了提醒頁的按鈕仍進不去'));
   }
   await page.close();
 }
