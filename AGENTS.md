@@ -4,4 +4,10 @@
 
 [總平面圖與配置規則](checks/island/plan/README.md) 說明如何查找位置來源、重建圖面和驗收。規則以本倉庫的 Skill 為準。修改規則先更新 Git 正本與版號，再同步到[原 Notion Skill](https://app.notion.com/p/4437507a362e8170acedf40401dc3627)。
 
-上述範圍限知識島嶼空間工程。教學內容與地標研究分別沿用 `knowledge-lab-content`、`knowledge-island-landmarks`。
+上述範圍限知識島嶼空間工程。
+
+# 知識文章
+
+改任何一篇文章（生態、宇宙、人體、物理、農業）的文字、圖解或版面前，先讀 [knowledge-lab-content](.agents/skills/knowledge-lab-content/SKILL.md) 全文，改完照文末的檢查清單核對後再合併上線。
+
+真實地標研究用的 `knowledge-island-landmarks` 尚未寫成；在它寫好之前，地標的事實與圖片授權沿用 knowledge-lab-content 的引用與授權規則。

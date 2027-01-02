@@ -27,7 +27,7 @@ import {platforms,subwayY} from '../../../city/architecture/metro-plan.js';
 import {transportLinks} from '../../../city/transport-districts.js';
 import {plazaCivicApproach,civicCrossing} from '../../../city/urban-walkway.js';
 import {shoreRoute} from '../../../city/shore-route.js';
-import {northWalk,waterWalk,grove,tower} from '../../../city/architecture/z01-ground.js';
+import {northWalk,waterWalk,grove,tower,postOffice,postWalk} from '../../../city/architecture/z01-ground.js';
 import {lots,sewer,feed} from '../../../city/architecture/reserves.js';
 import {responseUnit,emergencyApron,notch,traceLine,responseRoute,returnRoute,refugeX} from '../../../city/architecture/priority-lane.js';
 import {landscape,habitatTrails,coastline,terrainHeight,eyeHeight} from '../../../city/terrain.js';
@@ -109,8 +109,8 @@ function planShapes(){
   }
   for(const b of blocks){
     const s=b.site;
-    if(!s)continue;
-    const id=b.places[0];
+    const id=b.places[0]||(s===postOffice?s.id:'');
+    if(!s||!id)continue;
     const draw=(rect,label='',type='building')=>add(id,s,rect,'ground',label,type);
     const area=(rect,kind)=>zones.push({id,poly:project(s,rect),kind});
     if(s===rail){
@@ -188,6 +188,9 @@ function planShapes(){
         }else if(a&&r===a.mini)draw(r,'步道模型','object');
         else draw(r);
       }
+    }else if(s===postOffice){
+      draw(s.footprint,s.name);
+      if(s.eaves)draw(s.eaves,'南側雨遮','cover');
     }else draw(s.footprint);
   }
   for(const room of campRooms)add('camp-visitor',null,room.bounds);
@@ -237,7 +240,9 @@ export function source(){
   const course=legs=>traceLine(legs,.22).filter((p,i)=>p.m||!i).map(p=>[p.x,p.z,p.yaw]);
   const body=vehicleSections(responseUnit).map(([w,a,b])=>
     [w,a+wheelFrame.rear,b+wheelFrame.rear].map(n=>n*responseUnit.scale));
-  const z01={body,lots,sewer,feed,northWalk,waterWalk,tower,red:course(responseRoute),back:course(returnRoute),refugeX,
+  const postMeta={id:postOffice.id,name:postOffice.name,x:postOffice.position[0],z:postOffice.position[1],
+    south:postOffice.position[1]+postOffice.front,door:postOffice.door,top:postOffice.top};
+  const z01={body,lots,sewer,feed,northWalk,waterWalk,tower,postOffice:postMeta,postWalk,red:course(responseRoute),back:course(returnRoute),refugeX,
     anchors:['plaza','physics','museum','power-hall']};
   return {entries,parts,zones,extent,transit,z01,details:details(),
     services:{waterPoints,incidentStaging,vehicles:units.map(u=>({id:u.id,name:u.name,point:fire.world(u.x,u.z)}))},
@@ -247,7 +252,7 @@ export function source(){
     paving:[polygon([emergencyApron[0],emergencyApron[1],emergencyApron[2],notch[1]]),
       polygon([emergencyApron[0],notch[0],notch[1],emergencyApron[3]]),...sportsFrontPaving.map(polygon),...street.sidewalks.map(r=>project(frontage,r)),...healthLane.paths.map(r=>project(healthLane,r)),
       project(rail,rail.square),project(rail,rail.northWalk),project(skyDeck,skyDeck.lane),project(spaceCentre,spaceCentre.lane)],
-    paths:[northWalk,waterWalk,plazaCivicApproach,civicCrossing,stationPath,shoreRoute.points,...transportLinks.map(t=>t.points),...habitatTrails],
+    paths:[northWalk,waterWalk,postWalk,plazaCivicApproach,civicCrossing,stationPath,shoreRoute.points,...transportLinks.map(t=>t.points),...habitatTrails],
     coast:Array.from({length:south-north+1},(_,i)=>[coastline(north+i),north+i]),landscape};
 }
 
@@ -266,8 +271,8 @@ export async function openings(d){
   }
   const lanes=[];
   for(const b of blocks){
-    if(b.room||!b.site)continue;
-    const site=b.site,id=b.places[0];
+    const site=b.site,id=b.places[0]||(site===postOffice?site.id:'');
+    if(b.room||!site||!id)continue;
     const module=await b.load();
     for(const {left,right,sill,inward,reach} of module.interior?.entries||[]){
       const start=sill-inward*reach;
@@ -281,7 +286,7 @@ export async function openings(d){
         const {gap,rear}=site.gallery;
         opening(id,site,-gap,gap,-rear,'醫院北門');
       }
-    }else if(site.door&&Number.isFinite(site.front))opening(id,site,...site.door,site.front);
+    }else if(site.door&&Number.isFinite(site.front))opening(id,site,...site.door,site.front,site===postOffice?'南門':'門口');
     if(site.extension?.sideDoor){
       const {x,z,lo,hi}=site.extension.sideDoor;
       // This door is a public destination in its own right. It shares

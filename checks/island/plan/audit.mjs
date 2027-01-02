@@ -107,9 +107,10 @@ export function audit(d){
     assert.equal(access.href,'knowledge-city.html?place='+access.id);
     assert.ok(canWalk(...access.landing)&&districtAt(...access.landing)?.id===id,'blocked portal '+access.id);
   }
+  const known=new Set([...required,...(d.z01?.postOffice?[d.z01.postOffice.id]:[])]);
   const owners=new Set(d.owners);
   for(const p of [...d.parts,...d.zones,...d.doors,...d.prefetch,...d.galleries]){
-    assert.ok(required.has(p.id),'unknown geometry ID '+p.id);
+    assert.ok(known.has(p.id),'unknown geometry ID '+p.id);
     if(p.poly)assert.ok(p.poly.length>=3&&p.poly.every(q=>q.every(Number.isFinite)),'invalid outline '+p.id);
     if(p.edge)assert.ok(distance(...p.edge)>0&&distance(p.point,[(p.edge[0][0]+p.edge[1][0])/2,
       (p.edge[0][1]+p.edge[1][1])/2])<1e-6,'invalid opening '+p.id);
@@ -135,7 +136,7 @@ export function audit(d){
   }
   const ground=d.parts.filter(part=>part.layer==='ground'&&part.type!=='cover');
   for(const [i,a] of ground.entries()){
-    assert.ok(required.has(a.id)&&a.poly.every(p=>p.every(Number.isFinite)));
+    assert.ok(known.has(a.id)&&a.poly.every(p=>p.every(Number.isFinite)));
     for(const b of ground.slice(i+1)){
       if(a.id!==b.id&&overlaps(a.poly,b.poly))conflicts.push([a.id,b.id]);
     }
