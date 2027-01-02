@@ -51,10 +51,39 @@ export function landsideIndoor(x,z){
   if(site.within(x,z,site.envelope))return true;
   return !!e&&(site.within(x,z,e.link)||site.within(x,z,e.hall));
 }
+// The bends in the airport approach leave planted strips outside both
+// walking networks. Two offset openings preserve the path to the terminal.
+// All lengths are in the airport plan. Draw the same section in both LODs.
+// The public ground west of the terminal reaches these beds, so the walk
+// reads the same strips as the planting.
+export const plantedEdges=[
+  // start x,z • end x,z • half-depth • hedge top • crown count • optional tip heights
+  [-44.08,48.338,-20.55,48.338,1.533,2.564,11],
+  // End behind the east return, clear of the neighbouring clean-gallery
+  // terrace and wall. Leave the apron-side kerb at x = -18.44.
+  // The island street meets the west tip at eye level. Step the hedge up
+  // towards the east, where the high screen backs the upper mall windows.
+  [-29.62,54.817,-17.276,54.817,.493,4.02,7,[1.008,1.064,1.167,3.174]],
+  [-17.881,54.889,-17.881,77.36,.559,2.58,9],
+  [-44.618,56.76,-44.618,77.55,1.09,2.28,9],
+  ...(site.gallery?[
+    [-44.63,77.5,site.gallery.hall[0]-.749,77.5,.82,1.21,2],
+    [site.gallery.hall[1]+.825,77.5,-17.836,77.5,.82,1.21,7]
+  ]:[[-44.63,77.5,-17.836,77.5,.82,1.21,8]])
+];
+const hedges=plantedEdges.map(([a,b,c,d,w])=>{
+  const length=Math.hypot(c-a,d-b);
+  return {a,b,u:(c-a)/length,v:(d-b)/length,length,w};
+});
+export const hedgeAt=(x,z,gap=0)=>hedges.some(({a,b,u,v,length,w})=>{
+  const along=(x-a)*u+(z-b)*v;
+  return along>=-gap&&along<=length+gap&&Math.abs((x-a)*v-(z-b)*u)<=w+gap;
+});
 const desks=[airCounter,airBelt,airBoard];
 export function landsideDecision(x,z){
   const onApron=site.within(x,z,site.footprint);
   if(site.shifted)[x,z]=site.local(x,z);
+  if(hedgeAt(x,z,.12))return false;
   if(aviationWing(e,x,z))return aviationAccess(e,x,z);
   if(!onApron)return null;
   if(x>p.left&&x<p.right&&z>p.front&&z<f+.1){

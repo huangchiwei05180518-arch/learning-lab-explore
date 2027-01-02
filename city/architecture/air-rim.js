@@ -3,7 +3,8 @@
 import * as T from '../../vendor/three.module.js';
 import {shell,shape} from './shell.js';
 import {airfield} from './sites.js';
-import {landsidePlan,airSeats,rainBasin,section,vehicles,apron} from '../airport-landside.js?v=city-airport-landside-1';
+import {landsidePlan,airSeats,rainBasin,section,vehicles,apron,plantedEdges} from '../airport-landside.js?v=city-airport-landside-1';
+export {plantedEdges};
 
 const {cx,doorZ}=landsidePlan;
 const {x:bx,z:bz}=rainBasin;
@@ -188,24 +189,6 @@ function apronProfile(s){
     s.face(lagoon,...[finProfile[0],...finProfile.slice(3)].reverse());
   });
 }
-// The bends in the airport approach leave planted strips outside both
-// walking networks. Two offset openings preserve the path to the terminal.
-// All lengths are in the airport plan. Draw the same section in both LODs.
-export const plantedEdges=[
-  // start x,z • end x,z • half-depth • hedge top • crown count • optional tip heights
-  [-44.08,48.338,-20.55,48.338,1.533,2.564,11],
-  // End behind the east return, clear of the neighbouring clean-gallery
-  // terrace and wall. Leave the apron-side kerb at x = -18.44.
-  // The island street meets the west tip at eye level. Step the hedge up
-  // towards the east, where the high screen backs the upper mall windows.
-  [-29.62,54.817,-17.276,54.817,.493,4.02,7,[1.008,1.064,1.167,3.174]],
-  [-17.881,54.889,-17.881,77.36,.559,2.58,9],
-  [-44.618,56.76,-44.618,77.55,1.09,2.28,9],
-  ...(airfield.gallery?[
-    [-44.63,77.5,airfield.gallery.hall[0]-.749,77.5,.82,1.21,2],
-    [airfield.gallery.hall[1]+.825,77.5,-17.836,77.5,.82,1.21,7]
-  ]:[[-44.63,77.5,-17.836,77.5,.82,1.21,8]])
-];
 // One indexed, twelve-vertex crown. The renderer bakes the instances
 // into the existing colour batch with no per-plant texture or draw call.
 function foliage(small=false){
