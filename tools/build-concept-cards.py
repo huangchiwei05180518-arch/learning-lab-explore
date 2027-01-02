@@ -23,7 +23,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 DATA = json.loads((ROOT / 'data/concept-pages.json').read_text(encoding='utf-8'))
 ROUTE_PAGE = 'series-quantum.html'
-CARD_VERSION = 'cards-1'
+CARD_VERSION = 'cards-2'
 CARD_ASSETS = (f'<link rel="stylesheet" href="concept-card.css?v={CARD_VERSION}">'
                f'<script src="concept-card-data.js?v={CARD_VERSION}" defer></script>'
                f'<script src="concept-card.js?v={CARD_VERSION}" defer></script>')
