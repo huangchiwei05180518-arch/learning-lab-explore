@@ -33,7 +33,7 @@ def upper_floor(v,aim):
         assert abs(r['elevation']-(0 if i==7 else 2.55))<.001
         assert not r['flying'] and r['mode']=='walk' and q['near']==['mall']
         if i==1:
-            assert q['control']=='ticket'
+            assert q['control']=='startSale'
             v.weight('cinema-up')
         if i in (3,4):
             x,z,h=aim

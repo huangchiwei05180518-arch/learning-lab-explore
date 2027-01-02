@@ -402,8 +402,8 @@ TOURS = {
     'aviation-terminal': ('air',18,{4:'airDesk',5:'airBelt',6:'airBoard',7:'airTray',8:'airGate',9:'airClaim',14:'cabinBin',16:'tug'}),
     'passenger-pier': ('port',12,{3:'ferryTicket',4:'ferryMap',5:'rudder',9:'deckLight'}),
     'market': ('market',8,{1:'basket',3:'bag',4:'weigh',5:'stock',6:'inlet'}),
-    'shopping-centre': ('mall', 8, {2:'book', 4:'lift', 7:'projector', 8:'music'}),
-    'cinema': ('mall', 7, {1:'ticket', 2:'corn', 5:'projector', 6:'music'}),
+    'shopping-centre': ('mall', 8, {4:'lift', 7:'projector', 8:'music'}),
+    'cinema': ('mall', 7, {2:'corn', 5:'projector', 6:'music'}),
     'clothing-shop': ('mall', 5, {2:'stitch', 3:'brew', 4:'brew'}),
 }
 
@@ -594,7 +594,8 @@ def check_recovery(browser, url, width, dpr, dest):
     assert page.locator('#location').inner_text() == '商場共用走廊'
     entry = pose(page)
     follow(page)
-    exercise(page, 'ticket')
+    follow(page)
+    exercise(page, 'corn')
     label = page.locator(USE).inner_text()
     seat = pose(page)
     page.locator('#city-place-toggle').click()

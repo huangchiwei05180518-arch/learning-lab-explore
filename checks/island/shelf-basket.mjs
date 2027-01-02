@@ -2,6 +2,8 @@
 import assert from 'node:assert/strict';
 import {present as project} from '../../city/architecture/cinema.js';
 import {mall} from '../../city/architecture/sites.js';
+import {screens as houses} from '../../city/architecture/mall-plan.js';
+import {fixtureAt} from '../../city/architecture/equipment.js';
 import {bookDesk,stock,till,sewingBench} from '../../city/architecture/fixtures.js';
 import {pathTo,walks} from '../../city/architecture/visits.js';
 import {createCounterVisit} from '../../city/counter-visit.js';
@@ -53,6 +55,7 @@ for(const item of stock){
   desk(p).toggle();
 }
 const bill=desk(counterAt);
+assert.equal(bill.page,'checkout');
 assert.deepEqual(bill.bag,[0,1,2,3]);
 assert.equal(bill.total(),640);
 bill.scan();
@@ -85,9 +88,63 @@ ticket.next('show');
 assert.match(counter.prompt(tickets).note,/2 廳.*C4.*燈塔來信/);
 counter.leave();
 show(screens,0);
-bill.scan(0);
+bill.scan();
 const fresh=desk(place(stock[0].view));
 assert.equal(fresh.total(),0);
 assert.ok(!eq.active('book'));
 assert.notEqual(fresh.job,bill.job);
-console.log('PASS shop floor · 4 shelves, two entrances, facing, floor, returns, bill, sold seat, programme transfer, reset');
+
+// Goods before the till, a ticket before the seats.
+const aisles=houses.map(s=>place([...s.aisle,-.5,0],2.55));
+const gallery=place([2,38.7,0,0],2.55);
+const use=p=>(counter.fixture(p)||fixtureAt(p)||[]).slice(0,2).join(' ');
+for(const p of [door,place(mall.views.atrium),place(mall.entrances.cinema),place([-2,38.063,0,0])]){
+  assert.equal(use(p),'','a door sells nothing');
+  assert.equal(counter.begin(p,eq),undefined);
+}
+assert.match(counter.prompt(place(mall.entrances.cinema)).note,/售票台/);
+// An empty bag reaches the till, is told so and is never scanned.
+assert.equal(use(counterAt),'studySale 結帳');
+assert.match(counter.prompt(counterAt).note,/提袋是空的/);
+assert.equal(counter.begin(counterAt,eq),undefined);
+const none=desk(counterAt);
+assert.equal(none.page,'empty');
+for(const i of [undefined,0,1])none.scan(i);
+assert.deepEqual([none.total(),none.job.scanned,eq.active('book')],[0,undefined,false]);
+none.next('counter');none.next('cinema');
+assert.equal(desk(counterAt).page,'empty');
+// Without a ticket no house offers a seat, only the way to the box office.
+for(const p of [...aisles,gallery]){
+  assert.ok(!/studySale|startSale/.test(use(p)),use(p));
+  assert.equal(desk(p),undefined);
+  assert.match(counter.prompt(p).note,/還沒有票/);
+  assert.equal(counter.prompt(p).label,'去售票台');
+}
+// Unpaid goods go back to the till before the box office.
+desk(place(stock[0].view)).toggle();
+for(const p of [tickets,...aisles]){
+  assert.ok(!/Sale|ticket/.test(use(p)),use(p));
+  assert.equal(counter.begin(p,eq),undefined);
+  assert.match(counter.prompt(p).note,/還沒結帳/);
+}
+assert.equal(use(counterAt),'studySale 結帳找零');
+const paid=desk(counterAt);
+paid.scan();paid.job.paid=true;
+assert.equal(use(tickets),'startSale 選片劃位');
+counter.leave();
+// The chip in a house leads to the same desk and a film comes before a seat.
+assert.ok(counter.begin(aisles[1],eq));
+reaches(aisles[1],counter.itinerary(aisles[1]));
+assert.equal(desk(aisles[1]),undefined);
+assert.match(counter.prompt(aisles[1]).note,/還沒有票/);
+assert.equal(use(tickets),'studySale 選片劃位');
+const box=desk(tickets);
+assert.equal(box.page,'choose');
+box.next('show');
+assert.equal(desk(aisles[0]),undefined);
+box.issue(0,1,1);box.next('show');
+assert.equal(use(aisles[0]),'studySale 入座看片');
+assert.equal(desk(aisles[1]),undefined);
+assert.equal(use(tickets),'');
+counter.leave();
+console.log('PASS shop floor · 4 shelves, two entrances, facing, floor, returns, bill, sold seat, programme transfer, reset, goods before till, ticket before seat');

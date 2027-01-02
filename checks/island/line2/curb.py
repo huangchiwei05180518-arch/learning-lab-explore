@@ -119,7 +119,7 @@ def check(v):
     a=guide(v,'court');check_arrival(p,'shopping-centre',1)
     assert abs(a['pose']['z']-37.441)<.02 and '天窗' in p.locator('#campus-wayfinding').inner_text()
     b=guide(v,'books');check_arrival(p,'shopping-centre',2)
-    assert b['pose']['z']<37.1 and b['control']=='book'
+    assert b['pose']['z']<37.1 and b['control']=='studyShelf'
     assert p.evaluate("crossings.filter(r=>r.id==='shuttle'&&r.phase==='release').length")==1
     done(v)
 

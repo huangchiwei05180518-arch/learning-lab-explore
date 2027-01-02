@@ -216,7 +216,7 @@ for(const walk of [...walks,...programs.flatMap(m=>m.walks)]){
     steps++;
   }
 }
-for(const key of ['shutter','water','lift','ticket','corn','stitch','book','brew','projector','music',
+for(const key of ['shutter','water','lift','corn','stitch','brew','projector','music',
   'queue','parcel','crossing','dispatch','kit','communityLight','basket','bag','weigh','stock','inlet',
   'airDesk','airBelt','airBoard','airTray','airGate','airClaim','cabinBin','tug','ferryTicket','ferryMap','rudder','deckLight',
   'shuttleOffice','oldBusPlan','oldBusCall','plazaBusPlan','plazaBusCall','shopsBusPlan','shopsBusCall',

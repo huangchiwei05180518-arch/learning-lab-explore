@@ -24,7 +24,7 @@ def check(v):
                 before=pose(p)
                 p.set_viewport_size({'width':844,'height':390})
                 settle(p)
-                assert sample(v,'landscape')['control']=='ticket'
+                assert sample(v,'landscape')['control']=='startSale'
                 p.set_viewport_size({'width':390,'height':844})
                 settle(p)
                 assert pose(p)==before

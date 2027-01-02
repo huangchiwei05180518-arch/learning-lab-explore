@@ -19,7 +19,8 @@ assert.equal(districtAt(...till.views[0].slice(0,2),h).id,'cinema');
 for(let x=-2.5;x<.57;x+=.2)for(let z=33;z<=36.86;z+=.2)
   assert.equal(control(x,z,0),undefined,'residual ground-floor control');
 for(const [i,[x,z]] of till.views.entries()){
-  assert.equal(control(x,z,h),['ticket','corn'][i]);
+  // The film is chosen at the till first, so no loose ticket print here.
+  assert.equal(control(x,z,h),[undefined,'corn'][i]);
   assert.equal(control(x,z,0),undefined,'counters must not be operable from below');
   blocked(x,36.65,h);
 }
