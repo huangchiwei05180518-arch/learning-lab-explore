@@ -49,7 +49,7 @@ jobs:
           mkdir -p "$PLAYWRIGHT" && (cd "$PLAYWRIGHT" && npm init -y >/dev/null && npm install --no-audit --no-fund playwright-core@1.56.1)
           mapfile -t pages < <(jq -r '.[] | select(. != "knowledge-city.html")' <<<"$PAGES" | head -3)
           node checks/preview/visit.mjs "$ADDRESS" "$HEAD_SHA" "$RUNNER_TEMP/visit" "${pages[@]}"
-          cd "$RUNNER_TEMP/visit"; for f in island wall wall-full notice; do convert $f.png -resize 390x -quality 72 $f.jpg; echo "SHOT $f $(base64 -w0 $f.jpg)"; done
+          node checks/preview/print.mjs "$RUNNER_TEMP/visit"
       - uses: actions/upload-artifact@v4
         if: always() && steps.publish.outcome == 'success'
         with:
