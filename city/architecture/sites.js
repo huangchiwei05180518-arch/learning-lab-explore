@@ -171,7 +171,8 @@ export const fire=defineSite({
     [drillTower.watchX-1.3,drillTower.watchX+1.3,30.987,33.84,8.568],[-25.274,-19.71,34.26,39.28,7.134]],
   entrances:{'fire-station':[-27.448,44.551,0,.357]},
   // Keep the diagram and both hose couplings within the portrait lens.
-  views:{pump:[-24.352,33.699,1.601,-.082],roll:[-26.374,36.986,2.121,-.117]},
+  views:{pump:[-24.352,33.699,1.601,-.082],roll:[-26.374,36.986,2.121,-.117],
+    cab:[-24.526,35.995,1.073,-.201],medical:[-29.327,40.474,0,.072],ladder:[-32.372,40.846,.033,.1],street:[-24,42.034,0,.145]},
   // All front doors open onto the same street apron.
   hall:[-24,7.4,6.4,0xad3a3b],apron:[-34.33,-24.961,37.784,39.345],
   lookout:{x:-35.105,y:1.46,z:37.51,width:1.16,height:.70,margin:.03},

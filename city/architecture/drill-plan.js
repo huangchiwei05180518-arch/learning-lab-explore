@@ -19,6 +19,7 @@ export function drillPlan(){
   const gallery={...row,orchard:null,lesson,props:[...row.items.map(t=>t.base),lesson.base],flags:'防災展廊',exit:'回訓練塔',finalLabel:'走到展廊後窗',
     // Both bridge signs fit between the guard rails, below the top beam.
     title:[pivot,2.685,row.front-.113],bridgeBoard:[.87,.238],
+    windowView:[-pivot,-row.end+1.537,0,.059],
     raised:true,planted:true,turnBack:'回訓練塔 ↶',floor,link,gap,landing:rear,height:drillHeight};
   return {gallery,upperZones:[floor,link],zones:[[-34.36,-20.3,rear,37.7],floor,link],
     wingRoof:[[floor[0]-.311,floor[1]+.311,floor[2]-.27,front+.71,drillHeight+4.03],
@@ -41,7 +42,7 @@ export function drillWalk(e,x,z){
 export function drillRoute(site,guide){
   const e=site.gallery;
   if(!e)return site.route(guide);
-  const {x,items,front,end,finalLabel,height:h}=e;
+  const {x,items,front,finalLabel,height:h}=e;
   const {stops,observations,stop:append}=galleryStops(guide);
   function stop(label,text,...point){append(label,text,...point,h);}
   const via=[[-x,30.172,h],[-x,29.526,h],[-x,28.78,h],[-x,-front+.459,h],
@@ -52,7 +53,7 @@ export function drillRoute(site,guide){
     stop('看'+work.name,work.note,-u,-v,yaw+Math.PI,p);
     if(item===items[0])stop('找街屋出口',e.lesson.note,...e.lesson.view);
   }
-  stop(finalLabel,'從窗邊沿著淺色走道回到訓練塔。',-x,-end+1.537,0,.059);
+  stop(finalLabel,'從窗邊沿著淺色走道回到訓練塔。',...e.windowView);
   stop('走過小橋回訓練塔','轉過樓梯口，沿牆往備勤室走。',-x,29.734,Math.PI,.019);
   const index=guide.stops.findIndex(s=>s[0]==='走上訓練塔')+1;
   // Keep an active visit intact. A free walk or page restore on the upper
