@@ -239,7 +239,7 @@ def route_section():
         tag = '　<small>數學工具</small>' if c['topic'] == 'mathematics' else ''
         items.append(f'<li><a class="article-recommendation-link" href="{e(file_of(c))}"><strong>{e(c["name"])}{tag}</strong><span>{e(c["principle"])}</span></a></li>')
     return ('<!-- concept-route:start --><section id="concept-route" aria-labelledby="concept-route-title">'
-            '<style>.concept-route-list{columns:2 18rem;column-gap:2rem}.concept-route-list li{break-inside:avoid}</style>'
+            '<style>.reading-series ol.concept-route-list{display:grid!important;grid-template-columns:repeat(auto-fill,minmax(min(100%,18rem),1fr));column-gap:2rem}</style>'
             '<h2 id="concept-route-title">觀念路線</h2>'
             f'<p>{len(route)} 個觀念依學習順序排列，每一站都有一張核心圖解、兩三個步驟和一個常見誤解。前面的觀念是後面的先備；'
             '也可以到<a href="quantum.html">量子知識圖</a>看它們怎麼連在一起。</p>'
