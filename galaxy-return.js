@@ -17,7 +17,7 @@
     const target=new URL(link.href,location.href);
     if(target.origin!==location.origin||!pages.has(leaf(target.pathname))||leaf(target.pathname)===leaf(here.pathname))return;
     const current=new URL(location.href);if(current.href.length>2500)current.searchParams.delete('returnTo');
-    const section=link.closest?.('main > section[id], #article-more');
+    const section=link.closest?.('main > section[id], main .alp-section[id], #article-more');
     // The galaxy selector records the active topic as its fragment.
     if(section&&(leaf(current.pathname)!=='galaxy.html'||!current.hash))current.hash=section.id;
     if(link.hasAttribute?.('data-phase-continuation')){

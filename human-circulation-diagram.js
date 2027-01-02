@@ -2,7 +2,7 @@
 'use strict';
 const root=document.querySelector('.circulation-diagram');if(!root)return;
 const steps=[
-{key:'tissue',name:'組織',text:'細胞利用氧氣，產生二氧化碳。血液交出氧、帶走二氧化碳，接著沿體靜脈回到右心。'},
+{key:'tissue',name:'組織',text:'細胞利用氧氣，產生二氧化碳。血液交出氧、帶走二氧化碳，再經靜脈匯入上、下腔靜脈，回到右心。'},
 {key:'right',name:'右心',text:'含氧較低的血回到右心房，再進入右心室；右心室從肺動脈將血送往肺。'},
 {key:'lungs',name:'肺',text:'肺泡周圍的微血管發生氣體交換：氧氣進入血液，二氧化碳進入肺泡並呼出。血液沿肺靜脈回左心。'},
 {key:'left',name:'左心',text:'含氧較高的血進入左心房，再由左心室經主動脈送到組織。接著又進入下一輪循環。'}
