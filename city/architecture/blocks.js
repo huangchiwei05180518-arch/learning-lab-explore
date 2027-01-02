@@ -274,7 +274,7 @@ const paint=()=>new Promise(resolve=>requestAnimationFrame(resolve));
 
 // Streets where the boards give way to whatever stands in front of them.
 // A room streamed in behind the front door follows its own street.
-const lettered=new Set(['fire','civic','farm','market','sky','school','library','clinic','air','port','spaceport','grid','wafer']);
+const lettered=new Set(['fire','civic','farm','market','sky','school','library','clinic','air','port','spaceport','grid','wafer','metro','shuttle','rail',tower.id,'camp-yard']);
 const fades=rec=>lettered.has((rec.parent||rec).id);
 export function createBlocks({scene,software,equipment,refresh,frameInlay,measure=()=>0,used=()=>measure('usage',''),connecting=()=>false}){
   const active=new Map();
