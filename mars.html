@@ -14,12 +14,12 @@
   <link rel="stylesheet" href="reader-rail-pilot.css?v=caption-1">
   <link rel="stylesheet" href="diagram-reader.css?v=1">
   <link rel="stylesheet" href="site-design.css?v=2">
-  <link rel="stylesheet" href="eco-story.css?v=11">
+  <link rel="stylesheet" href="eco-story.css?v=12">
   <script src="diagram-reader.js?v=1" defer></script>
   <style id="mars-page-extra">
 #diagram .mars-cover-art{max-width:560px}
 #diagram .mars-cover-art img{aspect-ratio:1;object-fit:contain;background:#05070b}
-#diagram .mars-track-art img{aspect-ratio:502/426;object-fit:cover}
+#diagram .mars-track-art img{aspect-ratio:4/3;object-fit:cover;object-position:60% 55%}
 #diagram .mars-dust-art svg{display:block;width:100%;height:auto}
 #diagram .mars-process{list-style:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--space-24);margin:var(--space-24) 0 0;padding:0}
 #diagram .mars-process li{min-width:0;border-top:2px solid var(--color-line-strong);padding:var(--space-16) 0 0}
@@ -28,7 +28,6 @@
 #diagram .mars-process svg{display:block;width:100%;height:auto;margin:0 0 var(--space-8);border-radius:var(--radius);background:var(--color-surface)}
 #diagram .mars-process svg text{font-family:var(--font-sans);font-size:14px;fill:var(--color-ink)}
 #diagram .mars-process svg .sm{font-size:12px;fill:var(--color-muted)}
-#diagram .alp-figure-note{margin:var(--space-8) 0 0;font-size:var(--fs-xs);line-height:var(--lh-snug);color:var(--color-muted)}
 #diagram .mars-spectrum{margin:var(--space-16) 0}
 #diagram .mars-spectrum svg{display:block;width:100%;height:auto}
 #diagram .mars-spectrum svg text{font-family:var(--font-sans);font-size:14px;fill:var(--color-ink)}
@@ -102,32 +101,40 @@
       <div class="alp-prose">
         <p>風可以把細塵揚起，讓它隨氣流移動，再落到別處。火星上的<strong>塵旋風</strong>是捲起細塵的旋轉氣流。它經過時，有時會移走覆蓋地表的薄塵，露出較暗的下層，沿著移動的路線留下一道深色痕跡（依據：<a href="#source-tracks">NASA 塵旋風痕跡說明</a>）。</p>
       </div>
-      <div class="alp-figure-row">
+      <div class="alp-figure-row alp-pair">
         <figure class="alp-diagram-card">
           <div class="alp-visual mars-track-art">
             <a href="assets/mars-dust-devil.jpg" data-diagram-asset aria-label="放大圖片 · 火星塵旋風與深色痕跡" data-zoom-caption="火星勘測軌道器 HiRISE 影像 · NASA／JPL-Caltech／亞利桑那大學"><img srcset="city/orrery/plates/mars-dust-devil.webp 1x" src="assets/mars-dust-devil.jpg" alt="從軌道俯視火星地表，中央有淺色塵柱，右下方拖出一條深色痕跡。" width="502" height="426" loading="lazy"></a>
           </div>
-          <figcaption>實拍｜從軌道往下看：中央是淺色塵柱，右下方是它經過後留下的深色痕跡。</figcaption>
         </figure>
         <figure class="alp-diagram-card">
           <div class="alp-visual mars-dust-art">
-            <svg viewBox="0 0 640 304" role="img" aria-labelledby="dust-diagram-title dust-diagram-description">
-              <title id="dust-diagram-title">細塵覆蓋與露出較暗地表的剖面對照</title>
-              <desc id="dust-diagram-description">上圖紅褐色薄塵連續覆蓋深灰色下層。下圖有一段細塵被移走，較暗的下層直接露出。</desc>
-              <rect width="640" height="304" fill="#f5efe9"/>
-              <g fill="#1f352c" font-family="system-ui, sans-serif" font-size="30" font-weight="600">
-                <text x="28" y="47">細塵覆蓋地表</text>
-                <text x="28" y="170">塵旋風帶走部分細塵</text>
-                <text x="226" y="292">較暗地表露出</text>
+            <svg viewBox="0 0 640 480" role="img" aria-labelledby="dust-diagram-title dust-diagram-description">
+              <title id="dust-diagram-title">塵旋風經過前、經過時與經過後的地表剖面</title>
+              <desc id="dust-diagram-description">三層剖面由上而下。第一層：紅褐色薄塵連續蓋住深灰色的下層。第二層：一道旋轉的塵柱經過，把中間的細塵捲到空中。第三層：中間的細塵不見了，較暗的下層露出，成為深色痕跡。</desc>
+              <rect width="640" height="480" fill="#f5efe9"/>
+              <g fill="#1f352c" font-family="system-ui, sans-serif" font-weight="600" font-size="26">
+                <text x="28" y="44">① 細塵蓋住地表</text>
+                <text x="28" y="196">② 塵旋風經過，捲起細塵</text>
+                <text x="28" y="348">③ 留下較暗的痕跡</text>
               </g>
-              <path d="M28 83h584v40H28zm0 127h584v40H28z" fill="#57626e"/>
-              <path d="M28 66h584v17H28zm0 127h196v17H28zm388 0h196v17H416z" fill="#c9824f"/>
-              <path d="M320 262v-10m-8 8 8-8 8 8" stroke="#9a3b1f" stroke-width="3" fill="none"/>
+              <path d="M28 82h584v40H28zM28 234h584v40H28zM28 386h584v40H28z" fill="#57626e"/>
+              <path d="M28 66h584v16H28zM28 218h216v16H28zm168 0h0M416 218h196v16H416zM28 370h216v16H28zm360 0h224v16H388z" fill="#c9824f"/>
+              <g fill="none" stroke="#c9824f" stroke-width="5" stroke-linecap="round" opacity=".9">
+                <path d="M262 226c0-18 76-18 76 0s-76 18-76 0"/>
+                <path d="M270 204c0-14 60-14 60 0s-60 14-60 0"/>
+                <path d="M280 184c0-10 40-10 40 0s-40 10-40 0"/>
+              </g>
+              <g fill="#c9824f"><circle cx="352" cy="176" r="4"/><circle cx="366" cy="196" r="3"/><circle cx="248" cy="186" r="3"/><circle cx="238" cy="206" r="3.5"/><circle cx="372" cy="214" r="3"/></g>
+              <path d="M396 208h52m-10-10 10 10-10 10" stroke="#9a3b1f" stroke-width="3" fill="none"/>
+              <text x="456" y="214" fill="#4d6157" font-family="system-ui, sans-serif" font-size="20">移動方向</text>
+              <path d="M316 440v-10m-8 8 8-8 8 8" stroke="#9a3b1f" stroke-width="3" fill="none"/>
+              <text x="316" y="468" text-anchor="middle" fill="#1f352c" font-family="system-ui, sans-serif" font-size="22" font-weight="600">較暗的下層露出</text>
             </svg>
           </div>
-          <figcaption>原創剖面示意｜紅褐色是薄塵，深灰色是下方較暗的物質；厚度放大，方便比較。</figcaption>
         </figure>
       </div>
+      <p class="alp-figure-note">左：實拍，從軌道往下看，中央是淺色塵柱，右下方是它經過後留下的深色痕跡。右：原創剖面示意，紅褐色是薄塵，深灰色是下方較暗的物質，厚度放大。</p>
       <details class="alp-more">
         <summary>細塵重新落在深色痕跡上，痕跡會怎麼變？</summary>
         <div class="alp-more-body"><p>在光照相近的條件下，痕跡和周圍的對比會減弱。原本露出的較暗地表又被紅褐色細塵蓋住，兩邊看起來就更接近，痕跡也就慢慢淡去。</p></div>
