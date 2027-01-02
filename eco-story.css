@@ -55,7 +55,7 @@ body:has(.eco-story) .article-header{
 
 /* ---------- Opening header ---------- */
 #diagram .alp-hero-head{
-  padding:0 0 var(--space-32);
+  padding:0 0 var(--space-24);
   margin:0 0 var(--space-32);
   border-bottom:1px solid var(--color-line-strong);
 }
@@ -121,8 +121,8 @@ body:has(.eco-story) .article-header{
 
 /* ---------- Section rhythm: small gaps inside a section, large gaps between sections ---------- */
 #diagram .alp-section{
-  margin:0 0 var(--space-48);
-  padding:0 0 var(--space-48);
+  margin:0 0 var(--space-32);
+  padding:0 0 var(--space-32);
   border-bottom:1px solid var(--color-line);
   min-width:0;
 }
@@ -155,7 +155,7 @@ body:has(.eco-story) .article-header{
 #diagram .alp-section-sub{margin:0 0 var(--space-16);font-size:var(--fs-h3);line-height:var(--lh-snug);font-weight:var(--fw-medium);color:var(--color-muted)}
 #diagram .alp-prose{
   max-width:var(--measure);
-  margin:var(--space-16) 0 var(--space-24);
+  margin:var(--space-8) 0 var(--space-16);
   font-size:var(--fs-body);
   line-height:var(--lh-body);
   color:var(--color-text);
@@ -261,11 +261,15 @@ body:has(.eco-story) .article-header{
 /* ---------- Diagram + side notes ---------- */
 #diagram .alp-figure-row{
   display:grid;
-  grid-template-columns:minmax(0,1.75fr) minmax(0,1fr);
-  gap:var(--space-24);
-  align-items:start;
-  margin:var(--space-24) 0;
+  grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);
+  gap:var(--space-16);
+  align-items:stretch;
+  margin:var(--space-16) 0 var(--space-24);
 }
+#diagram .alp-figure-row > .alp-diagram-card{align-self:start}
+/* a panel beside a figure fills the figure's height and spreads its points, so no empty block is left under it */
+#diagram .alp-figure-row > :is(.alp-takeaways,aside,.alp-question){display:flex;flex-direction:column;justify-content:flex-start;margin:0}
+#diagram .alp-figure-row > .alp-takeaways :is(ul,ol){flex:1;align-content:space-evenly;font-size:var(--fs-body);gap:var(--space-16)}
 #diagram .alp-diagram-card{margin:0;min-width:0}
 #diagram .alp-visual svg{display:block;width:100%;height:auto}
 #diagram .alp-visual-tag{
@@ -283,7 +287,7 @@ body:has(.eco-story) .article-header{
 
 /* panel: surface fill, no frame */
 #diagram :is(.alp-takeaways,.alp-question){
-  padding:var(--card-pad-lg);
+  padding:var(--space-16) var(--space-24);
   background:var(--color-surface);
   border:0;
   border-radius:var(--radius);
@@ -316,7 +320,7 @@ body:has(.eco-story) .article-header{
   display:grid;
   grid-template-columns:repeat(3,minmax(0,1fr));
   gap:var(--space-16);
-  margin:var(--space-24) 0;
+  margin:var(--space-16) 0;
   align-items:stretch;
 }
 #diagram .alp-world-swipe{display:none;margin:0 0 var(--space-8);font-size:var(--fs-sm);color:var(--color-muted)}
@@ -337,7 +341,7 @@ body:has(.eco-story) .article-header{
 }
 #diagram .alp-world-media img{display:block;width:100%;height:100%;object-fit:cover}
 #diagram .alp-world-card figcaption{
-  padding:var(--card-pad);
+  padding:var(--space-8) var(--space-16) var(--space-16);
   display:flex;
   flex-direction:column;
   gap:var(--space-4);
@@ -447,7 +451,7 @@ body:has(.eco-story) .article-header{
 
 /* ---------- Collapsed extras: a divider line and a text toggle, no box ---------- */
 #diagram details.alp-more{
-  margin:var(--space-24) 0 0;
+  margin:var(--space-16) 0 0;
   border:0;
   border-top:1px solid var(--color-line);
   border-bottom:1px solid var(--color-line);
@@ -607,7 +611,7 @@ body:has(.eco-story) .article-header{
   align-items:center;
   justify-content:space-between;
   gap:var(--space-8) var(--space-16);
-  margin:0 0 var(--space-32);
+  margin:0 0 var(--space-16);
   padding:0;
   border:0;
 }
@@ -631,11 +635,18 @@ body:has(.eco-story) .article-header{
 #diagram .eco-end-bar .article-reading-done:focus-visible{outline:3px solid var(--color-focus);outline-offset:2px}
 
 #diagram .alp-ending-grid{
-  display:flex;
-  flex-direction:column;
-  gap:var(--space-24);
-  margin:0 0 var(--space-48);
+  display:grid;
+  grid-template-columns:auto minmax(0,1fr);
+  align-items:baseline;
+  gap:var(--space-8) var(--space-32);
+  margin:0 0 var(--space-24);
 }
+/* the related-reading box lends its heading, list and "more" link to the grid, so the habitat links sit on the same line as "more" */
+#diagram .alp-ending-grid > .alp-ending-box:has(.reading-progress-card){display:contents}
+#diagram .alp-ending-grid > .alp-ending-box:has(.reading-progress-card) > :is(h2,ul){grid-column:1/-1}
+#diagram .alp-ending-grid > .alp-ending-box:has(.reading-progress-card) > .eco-more-link{grid-column:1;margin:0}
+#diagram .alp-ending-grid > .alp-ending-box:not(:has(.reading-progress-card)){grid-column:2}
+#diagram .alp-ending-grid > .alp-ending-box:not(:has(.reading-progress-card)):first-child{grid-column:1/-1}
 #diagram .alp-ending-grid > section + section{margin-top:0}
 #diagram .alp-ending-box{
   display:block;
@@ -655,16 +666,18 @@ body:has(.eco-story) .article-header{
 /* related reading: a plain list split by thin lines */
 #diagram .alp-ending-box:has(.reading-progress-card) ul{
   list-style:none;
-  margin:0;
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:0 var(--space-32);
+  margin:0 0 var(--space-8);
   padding:0;
-  border-top:1px solid var(--color-line);
 }
-#diagram .alp-ending-box:has(.reading-progress-card) li{border-bottom:1px solid var(--color-line)}
+#diagram .alp-ending-box:has(.reading-progress-card) li{border-top:1px solid var(--color-line)}
 #diagram .alp-ending-box .article-recommendation-link{
   display:grid;
   gap:var(--space-4);
   justify-items:start;
-  padding:var(--space-16) 0;
+  padding:var(--space-8) 0 var(--space-16);
   border:0;
   border-radius:0;
   background:transparent;
@@ -806,7 +819,7 @@ body:has(.eco-story) .article-header{
   display:grid;
   grid-template-columns:repeat(2,minmax(0,1fr));
   gap:var(--space-16);
-  margin:var(--space-24) 0;
+  margin:var(--space-16) 0;
   align-items:stretch;
 }
 #diagram .alp-photo-row.alp-three{grid-template-columns:repeat(3,minmax(0,1fr))}
@@ -860,9 +873,9 @@ body:has(.eco-story) .article-header{
 #diagram .est-steps b{display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--color-accent);color:#fff;font-size:var(--fs-xs)}
 
 /* portrait diagrams and photos: narrower picture column */
-#diagram .alp-figure-row.alp-tall{grid-template-columns:minmax(0,1fr) minmax(0,1.15fr)}
+#diagram .alp-figure-row.alp-tall{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
 #diagram .alp-visual.alp-photo{background:var(--color-surface)}
-#diagram .alp-visual.alp-photo img,#diagram .alp-visual.alp-fit img{width:100%;max-height:560px;object-fit:contain}
+#diagram .alp-visual.alp-photo img,#diagram .alp-visual.alp-fit img{width:100%;max-height:480px;object-fit:contain}
 #diagram .alp-more-body .alp-p{margin:var(--space-8) 0}
 
 /* ---------- Page header: back button uses the one button style ---------- */
@@ -898,7 +911,7 @@ body:has(.eco-story) .article-header [data-article-context] a:hover{border-color
     max-width:none!important;
   }
   #diagram .alp-hero-head{padding-bottom:var(--space-24);margin-bottom:var(--space-24)}
-  #diagram .alp-section{margin-bottom:var(--space-32);padding-bottom:var(--space-32)}
+  #diagram .alp-section{margin-bottom:var(--space-24);padding-bottom:var(--space-24)}
   #diagram .alp-pin-list,
   #diagram .alp-figure-row,
   #diagram .alp-figure-row.alp-tall,
@@ -908,6 +921,11 @@ body:has(.eco-story) .article-header [data-article-context] a:hover{border-color
     grid-template-columns:minmax(0,1fr);
   }
   #diagram .alp-case-grid{gap:var(--space-24)}
+  #diagram .alp-figure-row{gap:var(--space-8)}
+  #diagram .alp-figure-row > .alp-takeaways :is(ul,ol){font-size:var(--fs-sm);gap:var(--space-8)}
+  #diagram .alp-ending-grid{grid-template-columns:minmax(0,1fr)}
+  #diagram .alp-ending-grid > .alp-ending-box:not(:has(.reading-progress-card)){grid-column:1}
+  #diagram .alp-ending-box:has(.reading-progress-card) ul{grid-template-columns:minmax(0,1fr)}
   /* photo rows: keep side by side as a swipeable row */
   #diagram .alp-world-grid,
   #diagram .alp-photo-row,#diagram .alp-photo-row.alp-three{
