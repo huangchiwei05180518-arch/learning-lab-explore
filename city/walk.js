@@ -710,7 +710,7 @@ export async function startWalk(canvas, onChange, onLost, {stage,cards=new Map()
     ['lake-dragonfly',.19],['lake-dragonfly-nymph',.19]
   ]);
   const place={room:'',mode:'overview',...plazaStart,flying:false,lift:0,elevation:0};
-  let frame=0,lastTime=0,dirty=true,paused=false,disposed=false,drag=null,dragMoved=false,labView=null,apparatus=null,pulse=null;
+  let frame=0,lastTime=0,dirty=true,paused=false,disposed=false,drag=null,dragMoved=false,stopTap=false,labView=null,apparatus=null,pulse=null;
   const biaPin=viewer.querySelector('#bia-machine-pin');
   const ballUI=viewer.querySelector('#city-sports-ball'), meterUI=viewer.querySelector('#city-sports-meter'), resultUI=viewer.querySelector('#city-sports-result');
   const meterShell=viewer.querySelector('#city-sports-meter-shell'),meterNeedle=viewer.querySelector('#city-sports-needle');
@@ -1835,7 +1835,8 @@ export async function startWalk(canvas, onChange, onLost, {stage,cards=new Map()
         pickWestDoor(clientX,clientY))return true;
     // Shelf activation comes from a click or the end of a single touch.
     // A pointerup reserved for a doorway cannot open a purchase dialog.
-    if(!useButton||useButton.hidden)return false;
+    // The tap that stops a walk only stops it. What it uncovers waits for the next.
+    if(stopTap||!useButton||useButton.hidden)return false;
     if(useButton.dataset.equipment==='labPlate'&&!visit.moving&&!labView&&place.room==='physics'){
       const r=canvas.getBoundingClientRect(),cast=new T.Raycaster();
       cast.setFromCamera(new T.Vector2((clientX-r.left)/r.width*2-1,1-2*(clientY-r.top)/r.height),camera);
@@ -1914,6 +1915,7 @@ export async function startWalk(canvas, onChange, onLost, {stage,cards=new Map()
     }
     if(atCampus(place.x,place.z))return false;
     if(district.id==='spaceport'){
+      if(stopTap)return false;
       const [u,v]=spaceCentre.pad;
       const local=p=>{const [x,z]=spaceCentre.local(p.x,p.z);return new T.Vector3(x,p.y,z);};
       const start=local(ray.ray.origin),to=local(ray.ray.at(40,new T.Vector3()));
@@ -2320,7 +2322,9 @@ export async function startWalk(canvas, onChange, onLost, {stage,cards=new Map()
     // Activating the stop button must not first cancel the walk on blur,
     // otherwise its click immediately starts a fresh trip.
     if(event.relatedTarget!==guide&&event.relatedTarget?.id!=='recall-go'){
-      const travelling=visit.travelling;stop();if(travelling)notify();
+      const walking=visit.moving||visit.held;stop();
+      // Focus can also move from inside an update. Let that one finish first.
+      if(walking)queueMicrotask(()=>{if(!disposed)notify();});
     }
   });
   document.addEventListener('visibilitychange',()=>{stop();equipment.quiet();if(!document.hidden){notify();refresh();}});
@@ -2328,7 +2332,11 @@ export async function startWalk(canvas, onChange, onLost, {stage,cards=new Map()
     // In either vehicle, dragging changes only the passenger view.
     if(glide||fixedExperiment||place.mode!=='walk'||labView||paused||e.button!==0||drag||
        (!e.isPrimary&&!(thumbs&&e.pointerType==='touch')))return;
-    if(visit.travelling){visit.cancel();notify();}else visit.cancel();
+    const walking=visit.moving||visit.held;
+    stopTap=visit.moving&&!visit.travelling;
+    visit.cancel();
+    // Offer E and the next stop again wherever the walk was broken off.
+    if(walking)notify();
     dragMoved=false;
     canvas.focus({preventScroll:true});canvas.setPointerCapture(e.pointerId);drag={id:e.pointerId,x:e.clientX,y:e.clientY,startX:e.clientX,startY:e.clientY};
   });
