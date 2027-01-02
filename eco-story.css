@@ -268,8 +268,11 @@ body:has(.eco-story) .article-header{
 }
 #diagram .alp-figure-row > .alp-diagram-card{align-self:start}
 /* a panel beside a figure fills the figure's height and spreads its points, so no empty block is left under it */
-#diagram .alp-figure-row > :is(.alp-takeaways,aside,.alp-question){display:flex;flex-direction:column;justify-content:flex-start;margin:0}
-#diagram .alp-figure-row > .alp-takeaways :is(ul,ol){flex:1;align-content:space-evenly;font-size:var(--fs-body);gap:var(--space-16)}
+#diagram .alp-figure-row > :is(.alp-takeaways,aside,.alp-question){display:flex;flex-direction:column;justify-content:center;margin:0}
+#diagram .alp-figure-row > .alp-takeaways :is(ul,ol){font-size:var(--fs-body);gap:var(--space-16)}
+/* a photo beside a short list: equal columns and a lower photo, so the two come out about the same height */
+#diagram .alp-figure-row:not(.alp-tall):has(.alp-photo){grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+#diagram .alp-figure-row:not(.alp-tall) .alp-visual.alp-photo img{max-height:340px;object-fit:cover;object-position:center}
 #diagram .alp-diagram-card{margin:0;min-width:0}
 #diagram .alp-visual svg{display:block;width:100%;height:auto}
 #diagram .alp-visual-tag{
