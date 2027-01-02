@@ -49,8 +49,8 @@ function checkCard(id, c) {
   const body = len(c.definition + c.explanation);
   if (body < 80 || body > 150) problems.push('body ' + body + ' not in 80–150');
   if (!c.look?.length || c.look.length > 2) problems.push('look needs 1–2 lines');
-  if (!c.examples?.length) problems.push('no examples');
-  if (!c.related?.length || c.related.length > 3) problems.push('related needs 1–3');
+  if (!c.examples?.length && !c.sections?.length) problems.push('no examples');
+  if ((!c.related?.length && !c.standalone) || c.related?.length > 3) problems.push('related needs 1–3');
   if (!c.sources?.length || c.sources.length > 2) problems.push('sources needs 1–2');
   if (!c.photo && !c.diagram) problems.push('no image');
   if (c.latin && c.kind !== 'organism') problems.push('latin on a non-organism card');
