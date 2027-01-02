@@ -1,17 +1,24 @@
-// One tabletop on the first classroom bay's window side, opposite the riser.
+// The drill table sits on the first bay's window side, opposite the riser.
 // Dimensions include trim. Local +Z faces the aisle.
-export const trainingDesk={name:'街屋模型',room:'防災教育室',width:2.36,depth:.60,
-  note:'順著模型找出口，想想遇到濃煙時怎麼離開。',
-  roofs:[[-.91,.31],[-.38,.47],[.2,.36],[.73,.42]]};
+export const trainingDesk={name:'街區演練桌',room:'訓練教室',width:2.36,depth:.60,
+  note:'順著桌上的街區找出口，想想遇到濃煙時怎麼離開。',
+  roofs:[[-.91,.13],[-.38,.19],[.2,.15],[.73,.17]]};
 
-// The upper drill gallery grows away from the stair. Append to this list.
-// Size is [width across the case, depth, height], in island metres.
-// New models can be assembled from normalized parts (see line2/fire.md).
+// Low pieces below the windows of the other two bays.
+export const crewFurniture=[
+  {kind:'settle',bay:1,width:1.5,depth:.36},
+  {kind:'sideboard',bay:2,width:1.3,depth:.4}
+];
+
+// The upper room grows away from the stair. Append to this list.
+// Size is [width along the wall, depth, height], in island metres. Anything
+// without mount:'floor' stands on a workbench. New equipment can also be
+// assembled from normalized parts (see line2/fire.md).
 export const fireWorks=[
-  {id:'riser',name:'樓層送水',model:'riser',size:[2.036,1.092,1.557],
-    note:'沿紅管往上看，各層都有接水帶的出水口。'},
-  {id:'detector',name:'天花板偵煙',model:'detector',size:[2.294,1.145,1.423],
-    note:'煙先在天花板下聚集，偵煙器裝在高處。'},
-  {id:'ladder',name:'雲梯支腿',model:'outrigger',size:[2.581,1.323,1.435],
-    note:'伸出的支腿讓雲梯車有更寬的支撐範圍。'}
+  {id:'riser',name:'水帶接口',mount:'floor',model:'riser',size:[2.036,.62,1.557],
+    note:'紅管穿過每一層樓，隊員在樓層裡接上水帶就有水可用。'},
+  {id:'detector',name:'偵煙器檢修',mount:'floor',model:'detector',size:[2.294,.72,1.423],
+    note:'煙會先聚在天花板下，所以偵煙器裝在高處，用長桿舉上去測試。'},
+  {id:'ladder',name:'支腿墊板',mount:'floor',model:'outrigger',size:[2.581,.9,1.435],
+    note:'支腿踩在墊板上，重量分散開來，雲梯車才站得穩。'}
 ];

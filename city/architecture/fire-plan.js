@@ -16,7 +16,6 @@ export const units=[
   {id:'medical',name:'救護車',role:'緊急救護',x:-29.327,z:34.225,scale:.863,door:[-30.74,-27.92]},
   {id:'ladder',name:'雲梯車',role:'高處救援',x:-32.576,z:34.426,scale:.956,door:[-34,-31.15]}
 ];
-export const bayLabel=unit=>unit.name+' · '+unit.role;
 export const insideBay=(x,z)=>x<-24.33&&z>31.54&&z<37.48;
 // Local service ports move with the independent water tender.
 export const pumpPorts={hose:[1.096,1.525,-.81],inlet:[1.091,1.219,.189],outlet:[1.091,1.219,-.139]};
@@ -90,7 +89,7 @@ export function fireLevelAt(x,z,y){
   if(y>0)return z<32?'訓練塔':x< -31?'備勤室':'寢室';
   if(x>=-28.132&&x< -27.44&&z<30.91)return '訓練塔樓梯';
   if(x>=-31.429&&x<=-30.576&&z<33.62)return '水帶晾曬區';
-  if(z<31.61||x< -24.36&&x> -27.6&&z<31.886)return x<-28.1?'水帶晾曬區':x< -23.01?'清消補給區':'防火教育區';
+  if(z<31.61||x< -24.36&&x> -27.6&&z<31.886)return x<-28.1?'水帶晾曬區':x< -23.01?'清消補給區':'宣導用品區';
   if(insideBay(x,z))return '車庫';
   if(radioDesk.reach('dockRadio',x,z))return '值勤室';
   return turnout.within(x,z,[-1,1,.607,3.68])?'裝備區':'值勤室';

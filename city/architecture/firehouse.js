@@ -2,7 +2,8 @@ import {turnout,reception,radioDesk} from './fixtures.js';
 import {fire} from './sites.js';
 import {floor} from './finishes.js';
 import * as T from '../../vendor/three.module.js';
-import {units,turnoutSequence,bayLabel} from './fire-plan.js';
+import {units,turnoutSequence} from './fire-plan.js';
+import {tag,mug,clipboard} from './workroom.js';
 import {fireWing} from './fire-wing.js';
 import {studio} from './studio.js';
 import {attendant} from './people.js';
@@ -14,12 +15,12 @@ const scarlet=0xb92c30, brick=0x7e292d, cream=0xfff1dc, steel=0x40505b,
 const turn=Math.PI/2;
 
 function coatRack(s){
-  const {box,tube,oval,soft,sign,group}=s;
+  const {box,tube,oval,soft,group}=s;
   group(...turnout.mount(fire.origin),()=>{
     box(charcoal,0,1.172,0,1.97,2.34,.116);
     for(const y of [.09,1.789,2.262])box(steel,0,y,.3,1.98,.07,.63);
     for(const x of [-.964,0,.964])box(steel,x,1.17,.283,.058,2.16,.578);
-    sign('02   著裝',0,2.449,.52,1.62,.309,0,'#a7302c');
+    tag(s,'裝備櫃',0,2.262,.626);
     for(const x of [-.482,.482])group(x,0,.256,0,()=>{
       // Helmet shell, visor, neck guard and identification stripe.
       oval(gold,0,1.947,.046,.235,.221,.235);
@@ -37,7 +38,6 @@ function coatRack(s){
         tube(0x253445,[.224,.696,.199],[.311,1.159,.188],.032);
         oval(0x2c3641,.262,1.281,.204,.104,.166,.132);
         oval(0x639097,.262,1.301,.306,.071,.098,.058);
-        sign('空氣呼吸器',0,.405,.219,.823,.174,0,'#29465b');
         return;
       }
       const coat=0x324454;
@@ -62,12 +62,14 @@ function coatRack(s){
 }
 const alloy=0xbdc9cf;
 function dispatchDesk(s){
-  const {box,group,soft,sign,tube}=s;
+  const {box,group,soft,tube}=s;
   group(...reception.mount(fire.origin),()=>{
     soft(0x844838,0,.502,0,1.793,.924,.53,.074);
     box(timber,0,.997,0,1.868,.097,.663);
     for(let i=-6;i<=6;i++)box(0x9f5a41,i*.129,.492,.274,.058,.817,.041);
-    sign('01    接報',0,.705,.307,1.277,.343,0,'#86252b');
+    tag(s,'值班臺',0,.79,.315);
+    mug(s,.79,1.045,.08);clipboard(s,-.14,1.046,.12,.12);
+    box(0xf3d27e,-.79,1.049,.1,.1,.008,.1,0,.2);
     for(const x of [-.57,.613]){
       tube(steel,[x,1.036,0],[x,1.32,0],.034);
       soft(charcoal,x,1.322,.018,.478,.339,.059,.029);
@@ -79,10 +81,17 @@ function dispatchDesk(s){
     box(steel,0,1.424,-1.905,1.777,1.848,.044);
     tube(0xb83232,[.685,2.044,-1.855],[.685,2.044,-1.703],.141);
     tube(0xffcb6b,[.685,2.043,-1.715],[.685,2.043,-1.672],.043);
-    sign('派遣看板',-.044,2.099,-1.873,1.356,.297);
-    for(const [i,label] of ['01    接報','02    著裝','03    出車'].entries()){
-      sign(label,-.364,1.736-i*.331,-1.871,.953,.287,0,'#f3e7ce','#77272c');
+    // Who is on which vehicle today, kept by hand with magnets.
+    box(0xf5f3ea,-.2,1.63,-1.877,1.22,1.2,.008);
+    tag(s,'今日勤務',-.45,2.1,-1.864);
+    for(const [i,u] of units.entries()){
+      const y=1.83-i*.24;
+      tag(s,u.name,-.5,y,-1.864,0,{h:.13});
+      for(const k of [0,1,2])tube([0x2f7f90,0xd9a441,0x3f8f68][k],[-.13+k*.12,y,-1.873],[-.13+k*.12,y,-1.855],.036,.036,10);
+      box(0xb8c0c0,-.2,y-.12,-1.872,1.1,.008,.004);
     }
+    clipboard(s,.26,2.02,-1.85,0,Math.PI/2);
+    box(0xf3d27e,-.1,1.16,-1.87,.13,.13,.005,0,0,.1);box(0xbcd9cf,.1,1.14,-1.87,.13,.13,.005,0,0,-.08);
   });
 }
 
@@ -134,11 +143,12 @@ function handover(s){
       sign(active?'3 / 3':'2 / 3',.486,1.292,-.044,.531,.208,0,active?'#11574c':'#82352a');
     });
   });
-  // Set the board against the rear service rail, above the desk's sightline.
-  box(steel,1.731,2.135,-2.916,2.348,.439,.074);
-  for(const u of [.627,2.835])box(steel,u,1.388,-2.918,.057,1.124,.047);
-  box(timber,1.731,1.91,-2.911,2.35,.029,.096);
-  sign('無線電交接',1.731,2.135,-2.871,2.252,.375,0,'#803028');
+  // Shift notes on a cork board, above the desk's sightline.
+  box(timber,1.34,1.66,-2.93,1.16,.74,.03);box(0xc9a271,1.34,1.66,-2.912,1.1,.68,.008);
+  for(const [a,b,w,h,c] of [[-.37,.12,.21,.28,chalk],[-.1,.16,.24,.18,0xf3d27e],[.2,.1,.2,.28,chalk],
+    [-.3,-.19,.26,.17,0xbcd9cf],[.02,-.14,.2,.26,chalk],[.37,-.17,.19,.2,0xe9b9a4]])
+    box(c,1.34+a,1.66+b,-2.906,w,h,.004,0,0,a*.13);
+  tag(s,'無線電',1.34,2.14,-2.915);
   // The low seat faces the bay from the back wall.
   soft(0x885b3f,.57,.339,-2.688,1.61,.459,.436,.045);
   soft(0xf2d4a3,.57,.594,-2.688,1.612,.082,.448,.039);
@@ -221,20 +231,18 @@ function envelope(s){
   // One lintel, two directions. Keep the lower edge above the visitor.
   box(steel,0,2.346,3.726,1.893,.347,.111);
   s.part({streetSign:true},()=>{
-    sign('值勤室',0,2.346,3.793,1.815,.297,0,'#283744');
+    sign('值勤室',0,2.346,3.793,.84,.21,0,'#283744');
   });
-  sign('街道 ↑',0,2.346,3.659,1.068,.281,Math.PI,'#244e4c');
-  for(const side of [-1,1])box(gold,side*.729,2.346,3.66,.237,.031,.032);
+  tag(s,'街道 ↑',0,2.346,3.66,Math.PI,{back:'#1f6a50',ink:'#f6fff4'});
   box(0xd6c6ac,0,.095,3.496,1.773,.033,1.106);
   // Overhead beam only. The truck aisle opens directly onto the duty room.
   box(steel,-.992,2.995,0,.158,1.159,6.054);
 
   box(0x747876,-2.199,.106,0,2.374,.018,5.95);
   for(const x of [-3.34,-1.105])box(gold,x,.12,0,.051,.012,5.676);
-  sign('03   出車',-.9,2.715,1.146,1.777,.325,turn,'#9a2b27');
   const tank=units.find(u=>u.id==='water');
   s.part({streetSign:true},()=>{
-    sign(bayLabel(tank),tank.x+24,3.155,3.252,2.031,.354,0,'#8d2c27');
+    sign(tank.name,tank.x+24,3.155,3.252,.92,.23,0,'#8d2c27');
   });
   for(const x of [-2.196,.014,2.216]){
     for(const z of [-1.641,1.167]){

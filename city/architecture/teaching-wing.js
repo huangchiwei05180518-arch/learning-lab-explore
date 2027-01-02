@@ -42,6 +42,31 @@ export function exhibitHall(works,x,front,side){
   return {x,side,front,gate,half,inside,lip,items,walls,props,orchard,hall,end,back,
     title:[x,2.81,front+lip/2-.668]};
 }
+// The same bays as a working room instead of a display. Only furniture is
+// added: low pieces below the windows, which take their place in the plan
+// (bay is an index). See workroom.js for the walls, tags and equipment.
+export function workRoom(works,x,front,side,furniture=[]){
+  const row=exhibitHall(works,x,front,side);
+  if(!row)return null;
+  const fittings=furniture.filter(f=>row.items[f.bay]).map(f=>{
+    const u=x-side*(row.inside-.03-f.depth/2),z=row.items[f.bay].z;
+    return {...f,x:u,z,base:[u-f.depth/2,u+f.depth/2,z-f.width/2,z+f.width/2]};
+  });
+  // No boards above or below the equipment. Each piece carries its own tag.
+  const items=row.items.map(({plate,high,...item})=>item);
+  return {...row,items,fittings,props:[...row.props,...fittings.map(f=>f.base)],workroom:true};
+}
+// A visitor who walks up to a stop and faces it reads the same sentence as
+// the guide gives on arrival, also from the middle of the aisle. Returns
+// the name of the stop.
+export function standingAt(stops,{x,z,yaw=0,elevation=0},range=1.35){
+  let name='',best=range;
+  for(const [label,u,v,facing,,h=0] of stops){
+    const d=Math.hypot(x-u,z-v);
+    if(d<best&&Math.abs(h-elevation)<.05&&Math.cos(yaw-facing)>.8){best=d;name=label;}
+  }
+  return name;
+}
 export function teachingWing(id,works,rear){
   if(!works.length)return null;
   const grid=id==='grid',side=grid?1:-1;

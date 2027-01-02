@@ -52,7 +52,13 @@ export function drillOutline(s,e){
       s.box(cream,u,.515,z,.171,.934,len);
       s.box(red,u,3.103,z,.175,1.061,len);
       if(e.side===a)s.box(cream,u,1.772,z,.17,1.606,len);
-      else s.pane(u,1.774,z,len,1.613,Math.PI/2,blue);
+      else for(const {at,end} of items){
+        // One ordinary window per bay, like the near model.
+        const d=end-at,c=(at+end)/2,w=Math.min(1.56,d-.86);
+        for(const b of [-1,1])s.box(cream,u,1.772,c+b*(d+w)/4,.17,1.606,(d-w)/2);
+        s.pane(u,1.64,c,w,1.4,Math.PI/2,blue);
+        s.box(cream,u,2.46,c,.17,.24,w);
+      }
       for(const t of items)s.box(steel,u,1.821,t.at,.247,3.568,.153);
     }
   });

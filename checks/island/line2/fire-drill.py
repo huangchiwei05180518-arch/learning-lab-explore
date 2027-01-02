@@ -34,7 +34,7 @@ def check(v):
         q=s['pose']
         if layout['display']:
             area=layout['display']['flags']
-            if stop[0]=='從訓練塔進防災展廊':
+            if stop[0]=='過橋到訓練器材室':
                 assert s['where']=='消防局・訓練塔連橋',s
             if stop[0]==layout['display']['finalLabel'] or any(
                     stop[0]=='看'+item['work']['name'] for item in layout['display']['items']):
@@ -44,7 +44,7 @@ def check(v):
         assert abs(q['elevation']-(stop[5] if len(stop)>5 else 0))<.001
         if i in controls:assert s['control']==controls[i],s
         area={'進門看接報':'值勤室','看消防裝備':'裝備區','到水箱車駕駛座':'車庫',
-              '找街屋出口':'防災教育室','下樓回值勤室':'值勤室'}.get(stop[0])
+              '找街屋出口':'訓練教室','下樓回值勤室':'值勤室'}.get(stop[0])
         if area:assert s['where']=='消防局・'+area,s
         device={'找街屋出口':'streetExit','下樓回值勤室':'dockRadio'}.get(stop[0])
         if device:
@@ -65,6 +65,15 @@ def check(v):
             assert end+.108<=landed['z']<end+.48 and abs(landed['elevation']-gallery['height'])<.001
             capture(v,'wall')
             look(p,pi,.04);capture(v,'back')
+            # Walk back without the guide and turn to the equipment. The
+            # panel explains it, and stops when the visitor looks away.
+            item=gallery['items'][-1];note=item['work']['note']
+            walk(v,'z',-item['z'],height=gallery['height'],margin=.2)
+            assert capture(v,'passing')['cue']!=note
+            look(p,pi/2,-.06)
+            assert capture(v,'near')['cue']==note
+            look(p,pi,.04)
+            assert capture(v,'away')['cue']!=note
             look(p,stop[3],stop[4])
         if i==1:
             look(p,-2.049,.031);capture(v,'window-a')

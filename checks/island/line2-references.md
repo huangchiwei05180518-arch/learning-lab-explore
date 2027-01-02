@@ -217,15 +217,15 @@
 
 三輛皆以虛構車型配合原街寬與門洞。車身尺寸、行駛空間屬島內模型，並非真實消防工程規格。車輛出庫在獨立測試場景中重現，站內開放步行和既有控制。
 
-## 35b　訓練塔防災展廊 · fire-station
+## 35b　訓練器材室 · fire-station
 
 | 參照 | 島內採用 |
 |---|---|
 | [德國消防站 · ZHA](https://www.zha.com/projects/architecture/vitra-fire-station) | 沿用層疊牆板和清楚的出勤動線。二樓從訓練塔接上有遮蔽的連橋，地面車道保持暢通。 |
-| [倫敦消防博物館](https://www.london-fire.gov.uk/museum/) | 用設備模型說明消防器材和火災預防。從原有備勤動線可步行參觀，沒有挪用館藏圖。 |
-| [美國消防署 · 住家偵煙器](https://www.usfa.fema.gov/prevention/home-fires/prepare-for-fire/smoke-alarms/) · [紐約消防局 · 立管系統](https://www.nyc.gov/site/fdny/business/all-certifications/cof-s13.page) · [Pierce · 雲梯車](https://www.piercemfg.com/fire-trucks/aerials) | 透過房間剖面、立管和支腿底座，分別辨認天花板偵煙、樓層送水與支撐寬度。室內尺寸與模型比例是島內教學示意。 |
+| [倫敦消防博物館](https://www.london-fire.gov.uk/museum/) | 器材說明放在面板，走近才看得到。房間是隊員練習和整理器材的地方，沒有挪用館藏圖。 |
+| [美國消防署 · 住家偵煙器](https://www.usfa.fema.gov/prevention/home-fires/prepare-for-fire/smoke-alarms/) · [紐約消防局 · 立管系統](https://www.nyc.gov/site/fdny/business/all-certifications/cof-s13.page) · [Pierce · 雲梯車](https://www.piercemfg.com/fire-trucks/aerials) | 立管與水帶箱、檢修桌上的偵煙器和測試桿、器材架上的支腿墊板，都用一比一的大小。規格是島內示意。 |
 
-連橋、二樓展廊及其伸長方向是島內原創配置。可加展的防火門只在驗證副本出現。
+連橋、二樓器材室及其伸長方向是島內原創配置。可加展的防火門只在驗證副本出現。
 
 ## 38　體育館 · sports
 

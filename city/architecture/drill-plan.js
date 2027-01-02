@@ -1,12 +1,12 @@
-import {fireWorks,trainingDesk} from './fire-collection.js';
-import {exhibitHall,galleryStops} from './teaching-wing.js';
+import {fireWorks,trainingDesk,crewFurniture} from './fire-collection.js';
+import {workRoom,galleryStops,standingAt} from './teaching-wing.js';
 
 // +Z in a case is north in this building. The 1.66 m bridge clears the
 // police station's eave and leaves the farm approach underneath at grade.
 export const drillHeight=3.78;
 const pivot=33.508,rear=29.16,front=27.5,gap=.486;
 export function drillPlan(){
-  const row=exhibitHall(fireWorks,pivot,-front,1);
+  const row=workRoom(fireWorks,pivot,-front,1,crewFurniture);
   if(!row)return {};
   const {half,back}=row;
   const floor=[-pivot-half,-pivot+half,-back,front],link=[-pivot-.664,-pivot+.664,front,rear+.408];
@@ -16,11 +16,11 @@ export function drillPlan(){
   const x=pivot-row.inside+.055+d/2,z=row.items[0].z;
   const lesson={...trainingDesk,x,z,base:[x-d/2,x+d/2,z-w/2,z+w/2],
     view:[-pivot-.528,-z,-Math.PI/2,-.188]};
-  const gallery={...row,orchard:null,lesson,props:[...row.items.map(t=>t.base),lesson.base],flags:'防災展廊',exit:'往訓練塔',finalLabel:'走到展廊後窗',
-    // Both bridge signs fit between the guard rails, below the top beam.
-    title:[pivot,2.685,row.front-.113],bridgeBoard:[.87,.238],
+  const gallery={...row,orchard:null,lesson,props:[...row.items.map(t=>t.base),...row.fittings.map(t=>t.base),lesson.base],flags:'訓練器材室',exit:'往訓練塔',finalLabel:'走到器材室後窗',
+    // The tag fits between the guard rails, below the top beam.
+    doorTag:[pivot,2.66,row.front-.022],
     windowView:[-pivot,-row.end+1.537,0,.059],
-    raised:true,planted:true,turnBack:'轉身往訓練塔',floor,link,gap,landing:rear,height:drillHeight};
+    raised:true,floor,link,gap,landing:rear,height:drillHeight};
   return {gallery,upperZones:[floor,link],zones:[[-34.36,-20.3,rear,37.7],floor,link],
     wingRoof:[[floor[0]-.311,floor[1]+.311,floor[2]-.27,front+.71,drillHeight+4.03],
       [-pivot-.903,-pivot+.903,front,rear+.072,drillHeight+3.463]]};
@@ -44,17 +44,17 @@ export function drillRoute(site,guide){
   if(!e)return site.route(guide);
   const {x,items,front,finalLabel,height:h}=e;
   const {stops,observations,stop:append}=galleryStops(guide);
-  observations.set('走上訓練塔','沿橋去防災教室，和樓下出車的路線分開。');
+  observations.set('走上訓練塔','沿橋去訓練器材室，和樓下出車的路線分開。');
   function stop(label,text,...point){append(label,text,...point,h);}
   const via=[[-x,30.172,h],[-x,29.526,h],[-x,28.78,h],[-x,-front+.459,h],
     [-x,-front-.444,h],...items.map(t=>[-x,-t.z,h])];
-  stop('從訓練塔進防災展廊','小橋跨過地面步道，通到防災展廊。',-x,e.landing-.186,0,.373);
+  stop('過橋到訓練器材室','小橋跨過地面步道，隊員從這裡去練習和整理器材。',-x,e.landing-.186,0,.13);
   for(const item of items){
     const {work,view:[u,v,yaw,p]}=item;
     stop('看'+work.name,work.note,-u,-v,yaw+Math.PI,p);
     if(item===items[0])stop('找街屋出口',e.lesson.note,...e.lesson.view);
   }
-  stop(finalLabel,'從窗邊沿著淺色走道回到訓練塔。',...e.windowView);
+  stop(finalLabel,'從後窗轉身，直走過橋就回到訓練塔。',...e.windowView);
   stop('走過小橋回訓練塔','轉過樓梯口，沿牆往備勤室走。',-x,29.734,Math.PI,.019);
   const index=guide.stops.findIndex(s=>s[0]==='走上訓練塔')+1;
   // Keep an active visit intact. A free walk or page restore on the upper
@@ -73,6 +73,7 @@ export function drillRoute(site,guide){
     const ahead=stops.findIndex(([,u,v])=>p.z>=v-.09);
     return index+(ahead<0?exit:ahead);
   }
-  return site.route({...guide,observations,freeStep,near:p=>guide.near(p)||p.elevation===h&&underHall(e,p.x,p.z),
-    via:[...guide.via,...via],stops:[...guide.stops.slice(0,index),...stops,...guide.stops.slice(index)]});
+  const all=[...guide.stops.slice(0,index),...stops,...guide.stops.slice(index)];
+  return site.route({...guide,observations,freeStep,closeUp:p=>standingAt(all,site.locate(p)),near:p=>guide.near(p)||p.elevation===h&&underHall(e,p.x,p.z),
+    via:[...guide.via,...via],stops:all});
 }

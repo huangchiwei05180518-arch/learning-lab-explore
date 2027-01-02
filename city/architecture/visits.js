@@ -62,10 +62,10 @@ export const walks=[
       ['看救援工具',...rescue.views[0]],
       ['回局看清消',...cleanup.views[0]],
       ['看裝備補充',...refill.views[0]],
-      ['看防火教育區',...alarms.views[0]],
+      ['看宣導用品',...alarms.views[0]],
       ['看水帶晾曬',-30.93,33.411,.023,.298],
       ['到訓練塔樓梯',-27.559,30.161,half,.315],
-      ['走上訓練塔',-33.503,30.277,0,.456,3.78],
+      ['走上訓練塔',-33.503,30.277,0,.11,3.78],
       ['走進備勤室',-32.139,32.168,2.805,-.286,3.78],
       ['走進寢室',-30.507,33.762,-1.881,-.315,3.78],
       ['下樓回值勤室',...radioDesk.views[0]],
@@ -389,7 +389,9 @@ export function createVisit(place,button,advance,local){
   // A completed stop can hand off directly to another guide (e.g. the
   // corridor). Keep only the caption and position, never a district object.
   function feedback(){
-    if(!arrival)return '';
+    // In a working room the panel explains what a visitor has walked up to,
+    // with or without the guide. Nothing is written on large boards.
+    if(!arrival)return walk?.closeUp&&!route&&!place.room&&!place.flying?arrivalNote(walk.closeUp(place),walk):'';
     const {x,z,y,note}=arrival;
     if(place.mode!=='walk'||place.flying||Math.hypot(place.x-x,place.z-z,place.elevation-y)>.79){
       arrival=null;return '';
