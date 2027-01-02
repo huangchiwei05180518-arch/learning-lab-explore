@@ -8,7 +8,7 @@ import {rainGate} from '../../../city/power-hall.js';
 import {terrainHeight} from '../../../city/terrain.js';
 import {streetStep,roofAt,flightClear} from '../../../city/walk.js';
 import {airfield} from '../../../city/architecture/sites.js';
-import {northWalk,approaches,grove,tower,towerBlocked} from '../../../city/architecture/z01-ground.js';
+import {northWalk,approaches,grove,tower,towerBlocked,postOffice,postOfficeBlocked} from '../../../city/architecture/z01-ground.js';
 import {lots,sewer,feed} from '../../../city/architecture/reserves.js';
 
 const plan=source();
@@ -63,6 +63,10 @@ for(const [id,[l,n,r,b]] of Object.entries(lots)){
       assert.ok(flightClear(x,z,tower.top),'water tank overflight');
       assert.equal(streetStep(x,z,0,x,z)===null,towerBlocked(x,z),'supply parcel at '+[x,z]);
     }
+    if(id==='D'){
+      assert.ok(flightClear(x,z,postOffice.top),'post office overflight');
+      assert.equal(streetStep(x,z,0,x,z)===null,postOfficeBlocked(x,z),'post office parcel at '+[x,z]);
+    }
     highest=Math.max(highest,roofAt(x,z));
     high=Math.max(y,high);low=Math.min(y,low);samples++;
   }
@@ -73,6 +77,7 @@ for(const [id,[l,n,r,b]] of Object.entries(lots)){
   // remain clear. Keep the original tree line inside the future park.
   if(id==='K')assert.ok(blocked.every(([x,z])=>x>=-51&&z>=48&&z<=51));
   else if(id==='W')assert.ok(blocked.length>0&&highest===tower.top);
+  else if(id==='D')assert.ok(blocked.length>0&&blocked.length<samples&&highest===postOffice.top);
   else if(id!=='P')assert.deepEqual(blocked,[],id);
 }
 const gravity=linear(sewer),supply=linear(feed);

@@ -1,6 +1,8 @@
 // Z01 • public ground, island metres. Keep the park approaches (not a
 // building or a passport destination) in the same frame as the plaza.
 import {lots} from './reserves.js';
+import {postOffice,postWalk,postOfficeBlocked,postOfficeRoof} from './post-office-plan.js';
+export {postOffice,postWalk,postOfficeBlocked,postOfficeRoof};
 const clip=v=>Math.min(1,Math.max(0,v));
 export const rise=(x,z)=>{
   if(z< -16&&z>=-45&&x>=-41&&x<=16){
@@ -59,9 +61,13 @@ export const approaches=[
   {id:'park-east',x:14.205,z:-4.12,name:'公園東口',color:0xad552d},
   {id:'park-fork',x:0,z:-22.22,name:'北側分流',color:0x17786d},junction,yard
 ];
+const postYard={id:postOffice.id,name:postOffice.name,color:postOffice.color,
+  x:postOffice.position[0],z:postOffice.position[1]+postOffice.front+1.45,
+  note:'南門外有郵筒與自助取件櫃，進廳可抽號、秤重、買郵票與分揀交接。'};
 // These are local map captions and two-faced physical markers only.
 // They must never add destinations to the lesson or passport indexes.
 export function vergeAt(x,z){
+  if(x>=-19.5&&x<=-13.3&&z>=-29.4&&z<=-19.15)return postYard;
   if(x< -11.6&&z< -16.62){
     if(x>west-.5&&x<east+1.4&&z>=north-.45&&z<entrance+3.1)return yard;
     if(Math.abs(x-junction.x)<1.21&&Math.abs(z-junction.z)<1.49)return junction;
@@ -82,6 +88,7 @@ export function towerBlocked(x,z){
     atPost(x,z)||atDesk(x,z)||byBed(x,z);
 }
 export function fieldBlocked(x,z){
+  if(postOfficeBlocked(x,z))return true;
   if(z< -26&&x<east+1)return towerBlocked(x,z)||
     (Math.abs(x-yard.x)<.856&&Math.abs(z-yard.z)<.324);
   if(z> -3||z< -23||Math.abs(x)>19)return false;
@@ -90,6 +97,8 @@ export function fieldBlocked(x,z){
     approaches.some(p=>Math.abs(x-p.x)<.856&&Math.abs(z-p.z)<.324);
 }
 export function fieldRoof(x,z){
+  const postTop=postOfficeRoof(x,z);
+  if(postTop)return postTop;
   if(x<east+1&&z< -26){
     if((x-tower.x)**2+(z-tower.z)**2<(tower.r+.23)**2)return tower.top;
     if(byBed(x,z))return waterBed.h;
