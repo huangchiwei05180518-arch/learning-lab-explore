@@ -1,7 +1,7 @@
 """Measure a cold plaza start, work at the three stops and return via the normal map."""
 from campus import press
 from camp_shift import check_card,press_desk
-from clinic_shift import action,arrival,card,choose,station
+from clinic_shift import action,entry,arrival,card,choose,station
 from field_walk import at,button,forward,go,use
 from visit_receipt import test_visit
 from window_route import capture,start
@@ -46,7 +46,7 @@ def ticket(v):
 
 def handoff(v):
     p=v.page
-    press(p,'#clinic-case')
+    entry(v)
     card(v,'cases','entry')
     choose(v,'handoff')
     p.locator('#building-visit').filter(has_text='進急診').wait_for(timeout=97000)

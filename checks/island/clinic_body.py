@@ -9,12 +9,12 @@ from browser import server,new_page,sync_playwright,settle,pose
 from field_walk import go,at
 from window_route import start,next_stop
 from crossings import INSTRUMENT
-from health import PROBE,STATUS,STAGE,CLOSE
+from health import PROBE,STATUS,STAGE,CLOSE,walk_to_model
 parser=argparse.ArgumentParser()
 parser.add_argument('--url')
 parser.add_argument('--width',nargs='+',type=int,default=[390])
 parser.add_argument('--source')
-parser.add_argument('--from-stand',action='store_true',help='Walk the full lobby tour to the real stand before opening the study')
+parser.add_argument('--from-stand',action='store_true',help='Take the full 10-stop walk instead of the guided walk straight to the same stand')
 parser.add_argument('--out',type=Path,required=True)
 args=parser.parse_args()
 def check(b,url,w,d):
@@ -28,20 +28,26 @@ def check(b,url,w,d):
     def res():return p.evaluate("""()=>performance.getEntriesByType('resource').filter(e=>e.name.startsWith('http')).map(e=>({url:e.name,body:e.encodedBodySize,transfer:e.transferSize}))""")
     try:
         start(p);go(p,'hospital')
-        press(p,'#building-visit')
-        p.locator('#building-visit').filter(has_text='走到報到櫃台').wait_for()
-        at(p);pr=pose(p)
-        assert p.locator('#building-use').get_attribute('data-equipment')=='studyBody'
-        assert p.locator('#location').inner_text()=='教學醫院・衛教大廳'
-        shot('inside')
+        shot('gate')
         if args.from_stand:
+            press(p,'#building-visit')
+            p.locator('#building-visit').filter(has_text='走到報到櫃台').wait_for()
+            at(p)
+            assert p.locator('#building-use').is_hidden()
+            assert p.locator('#location').inner_text()=='教學醫院・衛教大廳'
+            shot('inside')
             for i in range(2,11):
                 next_stop(p,'hospital',i)
                 if i in (2,8,9,10):shot('walk-'+str(i))
-            assert p.locator('#location').inner_text()=='教學醫院・衛教操作區'
-            assert p.locator('#building-use').inner_text()=='操作人體模型'
-            pr=pose(p)
-            assert pr['x']>-24 and pr['z']<0
+        else:
+            walk_to_model(p)
+        assert p.locator('#location').inner_text()=='教學醫院・衛教操作區'
+        assert p.locator('#building-use').get_attribute('data-equipment')=='studyBody'
+        assert p.locator('#building-use').inner_text()=='操作人體模型'
+        pr=pose(p)
+        assert pr['x']>-24 and pr['z']<0
+        shot('model')
+        assert not any('assets/human/' in x['url'] for x in res())
         t=len(res())
         press(p,'#building-use')
         p.wait_for_function("s=>document.querySelector(s)?.textContent.includes('拖曳')",arg=STATUS,timeout=45000)
@@ -78,8 +84,14 @@ def check(b,url,w,d):
         buffers=p.evaluate('studyBuffers')
         assert not buffers['bytes'] and buffers['created']==buffers['deleted'] and buffers['created']
         assert not errors
+        press(p,'#return-to-entry')
+        p.locator('#building-use').filter(has_text='選院內路線').wait_for()
+        at(p);shot('gate-return')
         press(p,'#plaza');at(p)
+        p.wait_for_function("()=>!performance.getEntriesByName('island:residency').at(-1)?.detail.some(r=>r.lod==='near')")
         visits=p.evaluate('crossings')
+        assert not visits[-1]['near'] and not visits[-1]['study'] and not visits[-1]['glStudy']
+        (dest/'events.json').write_text(json.dumps(visits,ensure_ascii=False))
         peak=max(visits,key=lambda r:r['total'])
         assert peak['total']<=24*1024**2 and any(r['local']and r['study']for r in visits)
         print('PASS',w,peak['total'],sum(t['body']for t in traffic if t['transfer']),buffers,flush=True)

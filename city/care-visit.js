@@ -26,7 +26,7 @@ export function createCareVisit(){
     visit:['ticket','wait','consult','pharmacy','street'],
     handoff:['west','triage','theatre','ward','exit','street']
   };
-  const actions={wait:'核對叫號',consult:'跟醫師說明',pharmacy:'核對藥袋',
+  const actions={entry:'選院內路線',wait:'核對叫號',consult:'跟醫師說明',pharmacy:'核對藥袋',
     triage:'看檢傷順序',theatre:'團隊確認',ward:'完成床邊交班'};
   const shifts={};
   let kind='',at=0,signed=false;
@@ -79,7 +79,7 @@ export function createCareVisit(){
       // The guide remains available anywhere on the public pavement.
       return;
     }
-    if(within(q,street,1.56))return 'entry';
+    if(within(q,street,1.56)&&Math.cos(q.yaw-street[2])>.4)return 'entry';
     if(within(q,west,1.832))return 'urgent';
     if(near('wait'))return 'wait';
     if(near('triage'))return 'triage';
@@ -90,7 +90,7 @@ export function createCareVisit(){
   }
   function fixture(p){
     const id=event(p);
-    if(id&&id!=='entry')return ['studyCare',actions[id]||(id==='urgent'?'體驗急診交班':'門診或急診任務')];
+    if(id)return ['studyCare',actions[id]||(id==='urgent'?'體驗急診交班':'門診或急診任務')];
   }
   function desk(p,equipment,follow,paint){
     const id=event(p);

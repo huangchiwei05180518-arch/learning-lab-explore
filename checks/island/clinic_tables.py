@@ -4,7 +4,7 @@ from visit_receipt import test_visit
 from window_route import start, capture
 from field_walk import go, forward, at
 from campus import press, view
-from clinic_shift import card, choose
+from clinic_shift import card, choose, entry
 from frame_samples import PROBE, collect
 from frontage_walk import night
 from line2.foot import look,walk
@@ -19,7 +19,7 @@ def inspect(v):
     gate=pose(p)
     capture(v,'gate')
     assert not any('clinic-shift' in f['url'] for f in v.weight('gate'))
-    press(p,'#clinic-case')
+    entry(v)
     card(v,'routes','entry','衛教操作')
     assert any('clinic-shift' in f['url'] for f in v.weight('routes'))
     choose(v,'education')

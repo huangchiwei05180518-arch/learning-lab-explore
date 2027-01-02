@@ -189,7 +189,9 @@ def walk_course(page, plan, cycles, legs):
                 # A tap in the straight gallery now walks .499 m. Do
                 # not oscillate between adjacent footfalls. Each control
                 # still has to be reachable from the actual recorded pose.
-                tolerance=.251 if axis=='z' and plan['place']=='power-hall' and 'wafer' in plan['blocks'] else .124
+                gallery=axis=='z' and plan['place']=='power-hall' and 'wafer' in plan['blocks']
+                workshop=plan['place']=='hospital'
+                tolerance=.251 if gallery or workshop else .124
                 if abs(delta)<tolerance:
                     break
                 if off_train:
@@ -221,7 +223,15 @@ def walk_course(page, plan, cycles, legs):
                 rail_trip(page,destination)
                 legs.append(pose(page))
             off_train=True
+        if len(target)>4 and target[4]=='clearAisle':
+            assert not page.locator(USE).is_visible()
         if len(target)>4 and target[4]=='studyBody':
+            from line2.foot import look
+            from math import pi
+            # The model now faces north across the teaching aisle.
+            facing=current
+            look(page,pi,-.15)
+            current=pose(page)
             assert page.locator(USE).get_attribute('data-equipment')=='studyBody'
             before=page.locator(GUIDE).inner_text()
             act(page,'e')
@@ -232,6 +242,7 @@ def walk_course(page, plan, cycles, legs):
             settle(page)
             assert page.locator(GUIDE).inner_text()==before and pose(page)==current
             assert not page.locator('.city-body-stage canvas').count()
+            look(page,facing['yaw'],facing['pitch'])
         if len(target)>4 and target[4]=='waferAir':
             if page.locator(USE).is_visible():
                 assert page.locator(USE).get_attribute('data-equipment')=='waferAir'

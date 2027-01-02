@@ -8,7 +8,7 @@ from field_walk import at,go
 from window_route import start,capture
 from visit_receipt import test_visit
 from line2.foot import walk,along,look
-from clinic_shift import choose
+from clinic_shift import choose,entry
 from frame_samples import PROBE,collect
 
 
@@ -27,7 +27,7 @@ def inspect(v):
     start(p);go(p,'hospital')
     v.weight('arrival')
     p.evaluate(PROBE)
-    press(p,'#clinic-case');choose(v,'education')
+    entry(v);choose(v,'education')
     p.locator('#building-use[data-equipment="health-joint"]').wait_for(timeout=98000)
     at(p)
     v.weight('entry')

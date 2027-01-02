@@ -32,6 +32,15 @@ const free=(a,b)=>{
 // way to the empty centre of the health workshop. The human exhibit
 // belongs to the side bay, opposite the eye, not to the door approach.
 const tour=walks[0],gallery=site.gallery;
+const doorVisit=createCareVisit(),front=location(site.entrances.hospital);
+assert.equal(tour.stops[tour.modelStep][0],'正面看人體模型');
+assert.ok(pathTo(front,tour,tour.stops[tour.modelStep],streetStep).length);
+assert.equal(doorVisit.fixture({...front,yaw:front.yaw+Math.PI}),undefined);
+for(const point of [front,location([0,-.515]),location([0,gallery.mid])]){
+  for(const yaw of [0,Math.PI/2,Math.PI,-Math.PI/2]){
+    assert.notEqual(fixtureAt({...point,yaw})?.[0],'studyBody','the lobby cannot open the model');
+  }
+}
 for(const x of [-.77,0,.77]){
   for(const z of [plan.outer,plan.inner,-.515,-2.773,site.enclosure[2],gallery.mid]){
     assert.ok(free(x,z),'keep the centre aisle clear '+[x,z]);
@@ -92,7 +101,8 @@ for(const shift of [-.74,0,.74]){
 for(const kind of ['visit','handoff']){
   const p=location(site.entrances.hospital);
   const visit=createCareVisit(),equipment={active:()=>false,setSwitch(){}};
-  assert.ok(!visit.fixture(p)&&visit.entry(p));
+  assert.equal(visit.entry(p),true);
+  assert.deepEqual(visit.fixture(p),['studyCare','選院內路線']);
   visit.desk(p,equipment,()=>{}).start(kind);
   let legs=0;
   while(visit.working){
