@@ -29,7 +29,7 @@
 
 ## 驗收
 
-以 [島嶼檢查環境](README.md)執行 `node checks/island/terminal.mjs`，抽驗門寬、天窗、側窗、時鐘跨小時、月台邊緣和兩種細節的高度。既有 `node checks/island/station.mjs` 另驗列車車門、軌道淨空與接駁動線。[rail-trees.mjs](rail-trees.mjs) 用全線車體掃過每棵樹，並看座位前方軌道有沒有被樹遮住。搬樹、搬館或改軌道後都要跑。[rail_trees.py](rail_trees.py) 從體育館站實際往返一趟，修改前後畫面見 [1280](proof/rail-trees-1280.webp) 與 [390](proof/rail-trees-390.webp)。改動共用模組後執行 `node checks/island/street-assets.mjs` 與 `node checks/island/street-assets.mjs --check`。
+以 [島嶼檢查環境](README.md)執行 `node checks/island/terminal.mjs`，抽驗門寬、天窗、側窗、時鐘跨小時、月台邊緣和兩種細節的高度。既有 `node checks/island/station.mjs` 另驗列車車門、軌道淨空與接駁動線。[rail-trees.mjs](rail-trees.mjs) 用全線車體掃過每棵樹，並看座位前方軌道有沒有被樹遮住。搬樹、搬館或改軌道後都要跑。列車過彎會切進警察局西牆，處理方案見[評估](rail-police.md)。[touch_tap.py](touch_tap.py) 檢查甩動視角後立刻點按鈕有沒有反應。[rail_trees.py](rail_trees.py) 從體育館站實際往返一趟，修改前後畫面見 [1280](proof/rail-trees-1280.webp) 與 [390](proof/rail-trees-390.webp)。改動共用模組後執行 `node checks/island/street-assets.mjs` 與 `node checks/island/street-assets.mjs --check`。
 
 實走由廣場地圖選知識島嶼站，找服務臺查月台、列印票、打開觀察再回原處、看座位、刷票和確認方向。站上月台搭車到體育館站再折返，沿通廊回大廳、回站前確認轉乘，最後回廣場。另看夜景入口、黃線、鐘面和站內招牌。
 
