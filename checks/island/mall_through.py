@@ -75,7 +75,7 @@ def promenade(v):
     face(p,pi)
     before=look('junction')
     assert '二樓' in before['next'],before
-    for i,(tag,key) in enumerate((('tickets','ticket'),('snack','corn'),('foyer',None),
+    for i,(tag,key) in enumerate((('tickets',None),('snack','corn'),('foyer',None),
               ('door',None),('projection','projector'),('screen','music'),('arcade-down',None)),1):
         s=guide('cinema',i,tag,2.55 if i!=7 else 0)
         assert not p.evaluate('live.sounds')

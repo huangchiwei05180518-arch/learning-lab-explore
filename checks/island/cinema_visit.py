@@ -58,12 +58,18 @@ def ticket_label(v,tag):
     v.data.setdefault('lettering',[]).append(dict(tag=tag,box=[l,t,r,b],gap=gap,ui=controls))
     print('receipt label',v.w,[l,t,r,b],'gap',round(gap,1),flush=True)
 
+def returned(p,door):
+    # The round ends where it began, with the door's own next step.
+    p.wait_for_function("""t=>{const e=document.querySelector('#building-visit');
+      return !e.hidden&&e.innerText===t&&!document.querySelector('#mall-counter')
+    }""",arg=door,timeout=125000)
+
 def arrival(v,tag,where,label):
     p=v.page
     p.wait_for_function("""a=>{
       const u=document.querySelector('#building-use'),f=document.querySelector('#building-visit');
       if(!f.hidden&&f.innerText==='靠近走道再試')return true;
-      return !u.hidden&&u.innerText.includes(a)&&u.dataset.equipment==='studySale';
+      return !u.hidden&&u.innerText.includes(a)&&['studySale','startSale'].includes(u.dataset.equipment);
     }""",arg=label,timeout=118000)
     r=capture(v,tag)
     assert where in r['where'] and label in r['text'] and r['near']==['mall'],r
@@ -125,27 +131,36 @@ def check(v,cross=False):
         enter(p,entry,'mall')
         start_pose=pose(p)
         r=capture(v,tag+'-door')
-        assert r['control']=='startSale',r
+        # Nothing can be bought at either door.
+        assert r['control']=='' and ('售票台' if j else '選貨') in r['cue'],r
+        door=r['next']
         first=v.weight('mall' if not j else 'revisit')
         if not j:
             assert not any('/counter.min.js' in row['url'] for row in initial+first)
-        action(v)
-        settle(p)
-        assert pose(p)==start_pose and p.locator(GUIDE).inner_text()==('到二樓選片' if j else '到書店結帳')
+        if not j:
+            press(p,'#mall-order')
+            p.locator(USE+'[data-equipment=studyShelf]').wait_for(timeout=118000)
+            settle(p)
+            action(v)
+            card(v,tag+'-pick','shelf','海岸手帳')
+            choose(v,'toggle')
+            p.locator(desk).wait_for(state='detached')
+            settle(p)
+            assert p.locator(GUIDE).inner_text()=='到書店結帳'
         press(p,GUIDE)
         if not j:
             till=arrival(v,tag+'-counter','購物中心','結帳找零')
             action(v)
-            card(v,tag+'-order','scan','掃描')
+            card(v,tag+'-order','scan','提袋 1 件')
             assets=v.weight('counter')
             assert any('/counter.min.js' in row['url'] for row in assets)
-            choose(v,'scan',i)
-            card(v,tag+'-change','change','165' if i else '135')
+            choose(v,'scan')
+            card(v,tag+'-change','change','135')
             if both:
                 choose(v,'change',55)
                 card(v,tag+'-fix','change','再算一次')
-            choose(v,'change',35 if i else 65)
-            assert card(v,tag+'-paid','receipt','找 '+('35' if i else '65'))['pose']==till
+            choose(v,'change',65)
+            assert card(v,tag+'-paid','receipt','找 65')['pose']==till
             choose(v,'cinema')
         movie=arrival(v,tag+'-box','二樓迴廊','選片劃位')
         ticket_label(v,tag+'-box')
@@ -188,9 +203,7 @@ def check(v,cross=False):
         assert conclusion['pose']==aisle and title in conclusion['copy']
         assert ('車廂' if choice else '小船') in conclusion['copy']
         choose(v,'out')
-        p.wait_for_function("""()=>{const e=document.querySelector('#building-use');
-          return !e.hidden&&e.dataset.equipment==='startSale'&&!document.querySelector('#mall-counter')
-        }""",timeout=125000)
+        returned(p,door)
         capture(v,tag+'-back')
         exit_pose=pose(p)
         assert exit_pose==start_pose,(exit_pose,start_pose)

@@ -9,6 +9,7 @@ import {streetStep} from '../../city/walk.js';
 import {inspection} from './mall-clearance.mjs';
 import {districtAt} from '../../city/districts.js';
 import {chairView} from '../../city/careers/movie-view.js';
+import {stock} from '../../city/architecture/fixtures.js';
 import {createCounterVisit} from '../../city/counter-visit.js';
 import {pathTo} from '../../city/architecture/visits.js';
 const h=2.55;
@@ -37,8 +38,11 @@ report();
 const walk=createCounterVisit();
 const p={mode:'walk',elevation:0,x:-12,z:42.034};
 const equipment={active:()=>false,setSwitch(){},clearSwitches(){}};
-assert.ok(walk.begin(p,equipment));
-const trip=walk.itinerary(p);
+assert.equal(walk.begin(p,equipment),undefined,'nothing to buy at the door');
+const [rx,rz,ryaw]=mall.pose(stock[0].view);
+const rack={...p,x:rx,z:rz,yaw:ryaw};
+walk.deskAt(rack,equipment,()=>{},()=>{}).toggle();
+const trip=walk.itinerary(rack);
 const at=id=>{
   const [,x,z,yaw,pitch,elevation=0]=trip.stops[id];
   return {x,z,yaw,pitch,elevation,mode:'walk'};
@@ -50,7 +54,7 @@ for(const [i,j] of [[0,1],[1,2],[1,3],[3,4],[3,5],[2,4],[2,5]]){
 }
 assert.equal(walk.deskAt(p,equipment),undefined);
 const sale=walk.deskAt(at(0),equipment,()=>{},()=>{});
-sale.job.paid=true;sale.next('cinema');
+sale.scan();sale.job.paid=true;sale.next('cinema');
 const ticket=walk.deskAt(at(1),equipment,()=>{},()=>{});
 ticket.issue(1,0,1);
 assert.equal(ticket.job.code,undefined,'sold chair');

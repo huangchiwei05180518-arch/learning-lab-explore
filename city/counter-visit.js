@@ -62,11 +62,14 @@ export function createCounterVisit(){
     }
     return route;
   }
+  const atDesk=p=>shot(p)==='book'&&!shelf(p);
+  // The till answers an empty bag too, but only to send it to the racks.
+  const empty=p=>step<0&&atDesk(p)&&inSight(mall.locate(p),bookDesk.position);
+  // A paid or finished round may go on to the box office. Unpaid goods may not.
+  const queueing=p=>shot(p)==='ticket'&&(step<0||step>=4||step===0&&!!paper.paid);
+  const inHouse=key=>key==='first'||key==='east'||key==='window';
   function ready(p){
-    if(step===0){
-      const q=mall.locate(p);
-      return shot(p)==='book'&&!shelf(p)&&(!bag.length||paper.scanned||inSight(q,bookDesk.position));
-    }
+    if(step===0)return atDesk(p)&&(paper.scanned||inSight(mall.locate(p),bookDesk.position));
     if(step===1)return shot(p)==='ticket';
     if(step===2||step===3){
       const q=mall.locate(p);
@@ -77,13 +80,9 @@ export function createCounterVisit(){
   function fixture(p){
     const item=shelf(p);
     if(item)return ['studyShelf',(bag.includes(stock.indexOf(item))?'放回':'選')+item.name];
-    if(step>=0){
-      if(ready(p))return ['studySale',step===0?'結帳找零':step===1?'選片劃位':paper.seen?'回想電影':'入座看片'];
-      return;
-    }
-    const key=shot(p);
-    if(key==='store')return ['startSale','買書結帳'];
-    if(key==='entry'||key==='east'||key==='window')return ['startSale','準備選片'];
+    if(empty(p))return ['studySale','結帳'];
+    if(queueing(p))return ['startSale','選片劃位'];
+    if(ready(p))return ['studySale',step===0?'結帳找零':step===1?'選片劃位':paper.seen?'回想電影':'入座看片'];
   }
   function prompt(p){
     if(!allowed(p))return;
@@ -93,38 +92,42 @@ export function createCounterVisit(){
       const rack=(stock.indexOf(item)+1)%stock.length;
       return {label:'去'+stock[rack].section,note:held?held+'。':item.name+'售價 '+item.price+' 元。',rack};
     }
+    const key=shot(p);
+    if(queueing(p))return {note:'先選片，再選廳和座位，印好票才進場。'};
     if(step<0){
-      const key=shot(p);
       if(key==='store')return {label:'逛貨架',note:'書店和服飾店都能選貨。',rack:0};
       if(!p.elevation&&close(mall.locate(p),mall.entrances['clothing-shop'],1.66))
         return {note:'選好後到書店櫃台結帳。'};
-      if(key==='book')return {label:'買書結帳',note:'在這裡核對金額。'};
-      if(key==='ticket'||key==='first')return {label:'選片劃位',note:'挑一張有座號的票。'};
+      if(key==='book')return {label:'逛貨架',note:'提袋是空的，先到貨架選商品，再回櫃台結帳。',rack:0};
+      if(key==='entry')return {note:'先上二樓售票台選片、選座，再帶票進場。'};
+      if(inHouse(key))return {label:'去售票台',note:'還沒有票，先到售票台選片、選座。'};
     }else if(step<4){
-      if(step===0&&held&&!paper.scanned)return {note:held+(ready(p)?'，掃描結帳。':'，可繼續選貨。')};
-      if(step===0)return {note:paper.paid?'收據已印好。':paper.scanned?'接著核對找零。':'到結帳桌掃一本書。'};
-      if(step===1)return {note:paper.code?'票已印好，帶著票進場。':ready(p)?'在這裡選片、選座。':'售票台在二樓。'};
+      if(step===0&&!paper.paid&&(key==='ticket'||inHouse(key)))
+        return {note:'提袋還沒結帳，先回一樓書店櫃台。'};
+      if(step===0&&!paper.scanned)return {note:held+(ready(p)?'，掃描結帳。':'，可繼續選貨。')};
+      if(step===0)return {note:paper.paid?'收據已印好。':'接著核對找零。'};
+      if(step===1)return {note:paper.code?'票已印好，帶著票進場。':ready(p)?'在這裡選片、選座。':
+        inHouse(key)?'還沒有票，先到售票台選片、選座。':'售票台在二樓。'};
       return {note:(paper.index+1)+' 廳 · '+paper.code+'　'+films[paper.film]};
     }
   }
   function begin(p,equipment){
-    const key=shot(p);
-    if(!key||step>=0)return;
-    exit=key==='store'||key==='book'?4:5;
-    step=exit===4?0:1;
-    paper={scanned:step===0&&equipment.active('book')};
-    if(paper.scanned)bag=[0];
-    if(step===1)equipment.setSwitch('ticket',false);
+    // Goods start at a rack and a ticket starts at the box office. Without
+    // one, the button in a picture house only leads back to that counter.
+    if(!queueing(p)&&!(step<0&&inHouse(shot(p))))return;
+    exit=paper.paid?4:5;
+    step=1;paper={};bag=[];
+    equipment.clearSwitches('book','ticket');
     return true;
   }
   function deskAt(p,equipment,follow,paint){
     const item=shelf(p);
-    if(!allowed(p)||(!item&&!ready(p)))return;
+    if(!allowed(p)||(!item&&!ready(p)&&!empty(p)))return;
     const job=paper;
     const current=step;
     const valid=()=>job===paper&&current===step;
     return {
-      job,screens,films,stock,bag,total,item,page:item?'shelf':step===0?'checkout':step===1?'choose':'seat',
+      job,screens,films,stock,bag,total,item,page:item?'shelf':step<0?'empty':step===0?'checkout':step===1?'choose':'seat',
       toggle(){
         if(!valid()||!item||job.scanned)return;
         const i=stock.indexOf(item);
@@ -134,12 +137,8 @@ export function createCounterVisit(){
         step=bag.length?0:-1;
         exit=4;paint();
       },
-      scan(i){
-        if(!valid()||item||step!==0||job.scanned)return;
-        if(!bag.length){
-          if(!Number.isInteger(i)||i<0||i>1)return;
-          bag.push(i);
-        }
+      scan(){
+        if(!valid()||item||step!==0||job.scanned||!bag.length)return;
         equipment.setSwitch('book',true);
         job.scanned=true;paint();
       },
@@ -156,7 +155,7 @@ export function createCounterVisit(){
       },
       next(action){
         if(!valid())return;
-        if(action==='browse'&&step===0&&!job.paid){
+        if(action==='browse'&&step<1&&!job.paid){
           equipment.clearSwitches('book');job.scanned=false;
           return follow(aisle(bag.length?(bag.at(-1)+1)%stock.length:0));
         }

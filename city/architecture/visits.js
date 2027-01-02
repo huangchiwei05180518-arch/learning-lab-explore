@@ -1,6 +1,6 @@
 import {beauty,homeDeck,homeShelves} from './department-plan.js';
 import {fashionWing,boutiques,diningWing,kitchens,foodGate} from './annex-plan.js';
-import {turnout,reception,radioDesk,cleanup,refill,alarms,rescue,bookDesk,till,cafe,sewingBench,shelfAt} from './fixtures.js';
+import {turnout,reception,radioDesk,cleanup,refill,alarms,rescue,till,cafe,sewingBench,shelfAt,stock} from './fixtures.js';
 import {fire,mall as arcade,marketSite,busLine,stationSite,shopTransfer,metroLine,school,library,gym,skyDeck,spaceCentre} from './sites.js';
 import {contains,cinemaTurns,pictureFloor} from './mall-plan.js';
 import {campTour,campRooms} from '../camp-exhibition.js?v=city-camp-indoors-1';
@@ -123,7 +123,7 @@ export const walks=[
     id:'shopping-centre',
     near:({x,z})=>x>=-16.4&&x< -5.64&&z>29.968&&z<arcade.approach[3],
     via:mall,
-    stops:[['走進中庭',...arcade.views.atrium],['看書店結帳',...bookDesk.views[0]],
+    stops:[['走進中庭',...arcade.views.atrium],['到書架選書',...stock[0].view],
       ['找電梯',-12.479,33.91,-1.443,.073],['走進電梯',-8.958,33.635,half,-.082],
       ['回到中庭',...arcade.views.atriumReturn]]
   },
