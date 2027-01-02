@@ -268,7 +268,7 @@ body:has(.eco-story) .article-header{
 }
 #diagram .alp-figure-row > .alp-diagram-card{align-self:start}
 /* a panel beside a figure fills the figure's height and spreads its points, so no empty block is left under it */
-#diagram .alp-figure-row > :is(.alp-takeaways,aside,.alp-question){display:flex;flex-direction:column;justify-content:center;margin:0}
+#diagram .alp-figure-row > :is(.alp-takeaways,aside,.alp-question){display:flex;flex-direction:column;justify-content:center;align-self:center;margin:0}
 #diagram .alp-figure-row > .alp-takeaways :is(ul,ol){font-size:var(--fs-body);gap:var(--space-16)}
 /* a photo beside a short list: equal columns and a lower photo, so the two come out about the same height */
 #diagram .alp-figure-row:not(.alp-tall):has(.alp-photo){grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
@@ -296,6 +296,7 @@ body:has(.eco-story) .article-header{
   border-radius:var(--radius);
   min-width:0;
 }
+#diagram details.alp-more + :is(.alp-takeaways,.alp-question,aside){margin-top:var(--space-24)}
 #diagram .alp-takeaways h3{
   margin:0 0 var(--space-8)!important;
   font-size:var(--fs-h3)!important;
