@@ -48,6 +48,7 @@ jobs:
         run: |
           mkdir -p "$PLAYWRIGHT" && (cd "$PLAYWRIGHT" && npm init -y >/dev/null && npm install --no-audit --no-fund playwright-core@1.56.1)
           mapfile -t pages < <(jq -r '.[] | select(. != "knowledge-city.html")' <<<"$PAGES" | head -3)
+          node checks/preview/probe.mjs "$ADDRESS"
           node checks/preview/visit.mjs "$ADDRESS" "$HEAD_SHA" "$RUNNER_TEMP/visit" "${pages[@]}"
       - uses: actions/upload-artifact@v4
         if: always() && steps.publish.outcome == 'success'
