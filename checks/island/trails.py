@@ -52,6 +52,22 @@ def check(b, site, w, path, cabin, *, visit=None):
         result=p.evaluate("""() => {
           const panel=document.querySelector('.station-tour .trail-panel,.lesson-trail:not([hidden])');
           const bad=[];
+          // The narrow gallery strip and its captions occupy adjacent rows.
+          // Include the text below the viewer, not only the buttons within it.
+          let clearance=null;
+          if(panel?.offsetWidth&&innerWidth<=1024&&panel.closest('#viewer.at-sculpture')){
+            const a=panel.getBoundingClientRect();
+            for(const e of document.querySelectorAll('#walking-cue,#walk-next')){
+              if(!e.offsetWidth||!e.textContent.trim())continue;
+              const range=document.createRange();
+              range.selectNodeContents(e);
+              for(const r of range.getClientRects()){
+                const gap=Math.max(r.top-a.bottom,r.left-a.right);
+                clearance=Math.min(clearance??gap,gap);
+                if(gap<1)bad.push([e.id,gap]);
+              }
+            }
+          }
           for(const el of document.querySelectorAll('.lesson-trail,.trail-pin,.station-place')){
             const a=el.getBoundingClientRect();
             if(!a.height||!a.width)continue;
@@ -63,7 +79,7 @@ def check(b, site, w, path, cabin, *, visit=None):
                  Math.min(r.bottom,a.bottom)-Math.max(r.top,a.top)>1)bad.push([el.className,b.id||b.outerHTML.slice(0,64)]);
             }
           }
-          return {bad,text:panel?.offsetWidth?panel.innerText:'',line:panel?.querySelector('.trail-map path:nth-child(2)')?.getAttribute('d'),
+          return {bad,clearance,text:panel?.offsetWidth?panel.innerText:'',line:panel?.querySelector('.trail-map path:nth-child(2)')?.getAttribute('d'),
              distance:panel?.querySelector('.trail-leg')?.innerText,
              pin:Array.from(document.querySelectorAll('.trail-pin')).filter(x=>x.offsetWidth).map(x=>x.innerText),
              complete:document.querySelectorAll('.first-route a[data-learned]').length}
