@@ -16,7 +16,9 @@ const git=(args,{input,env,quiet}={})=>execFileSync('git',['-c','core.quotepath=
 const lines=s=>s?s.split('\n'):[];
 
 export function tree({number,head,base,title,repo,root,entry}){
-  const address=`${root}${entry}/`,path=new URL(address).pathname;
+  // The host caches an address for minutes. A folder per version is new at
+  // once, and never mixes modules from two versions.
+  const version=head.slice(0,8),address=`${root}${entry}/${version}/`,path=new URL(address).pathname;
   const files=lines(git(['ls-tree','-r',head])).map(l=>{const [meta,name]=l.split('\t'),[mode,,sha]=meta.split(' ');return {mode,sha,name};})
     .filter(f=>!f.name.startsWith('.github/'));
   const changed=lines(git(['diff','--name-only','--diff-filter=d',`${base}...${head}`]));
@@ -37,7 +39,8 @@ export function tree({number,head,base,title,repo,root,entry}){
     swap.push(`100644 ${git(['hash-object','-w','--stdin'],{input:wall})}\t${WALL}`);
     for(const p of lines(git(['ls-files'],{env:index})))if(p.startsWith('.github/'))swap.push(`0 ${'0'.repeat(40)}\t${p}`);
     git(['update-index','--index-info'],{env:index,input:swap.join('\n')+'\n'});
-    return {id:git(['write-tree'],{env:index}),plan,changed,address,wall:address+WALL,rewritten:swap.length};
+    const site=git(['write-tree'],{env:index});
+    return {id:git(['mktree'],{input:`040000 tree ${site}\t${version}\n`}),version,plan,changed,address,wall:address+WALL,rewritten:swap.length};
   }finally{rmSync(dir,{recursive:true,force:true});}
 }
 
