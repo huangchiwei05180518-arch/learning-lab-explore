@@ -273,7 +273,9 @@ const unavailable=rec=>!!(rec?.failed||rec?.deferred);
 const paint=()=>new Promise(resolve=>requestAnimationFrame(resolve));
 
 // Streets where the boards give way to whatever stands in front of them.
-const lettered=['fire','civic','farm','market','sky'];
+// A room streamed in behind the front door follows its own street.
+const lettered=new Set(['fire','civic','farm','market','sky','school','library','clinic','air','port','spaceport','grid','wafer']);
+const fades=rec=>lettered.has((rec.parent||rec).id);
 export function createBlocks({scene,software,equipment,refresh,frameInlay,measure=()=>0,used=()=>measure('usage',''),connecting=()=>false}){
   const active=new Map();
   let revision=0,owner='',aloft=false;
@@ -360,7 +362,7 @@ export function createBlocks({scene,software,equipment,refresh,frameInlay,measur
       for(const sign of signs)model.add(sign);
       rec.site.place(model);
     }
-    if(lettered.includes(rec.id))letterPlates(model);
+    if(fades(rec))letterPlates(model);
     const size=sceneBytes(model,software);
     const resident=size.total+(rec.parent?.size.total||0);
     // The preview is still drawn while the replacement CPU buffers and
@@ -751,7 +753,7 @@ export function createBlocks({scene,software,equipment,refresh,frameInlay,measur
     doorwayModel:()=>rooms.has(owner)?active.get(owner)?.model:null,
     showing:id=>!!active.get(id)?.model?.visible,
     model:id=>active.get(id)?.model||null,
-    get lettered(){return lettered.map(id=>active.get(id)).filter(r=>r?.model&&r.visible).map(r=>r.model);},
+    get lettered(){return [...active.values()].filter(r=>r.model&&r.visible&&fades(r)).map(r=>r.model);},
     // Live transport reads the existing controller; the block owns only
     // a view. Once released no mesh, event or callback is retained here.
     present(id,state){
