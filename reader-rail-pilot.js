@@ -12,7 +12,20 @@
  const detail=control('放大細節',()=>resize(true));
  const media=document.createElement('div');
  media.className='pilot-image-viewport';media.setAttribute('role','region');
- dialog.append(close,fit,detail,media);document.body.append(dialog);
+ // Opt-in credit line: only shown when the page marks a trigger or image
+ // with data-zoom-caption, so other articles keep the same viewer.
+ const note=document.createElement('p');
+ note.className='pilot-image-caption';note.hidden=true;
+ dialog.append(close,fit,detail,media,note);document.body.append(dialog);
+ function setCaption(...from){
+  let text='';
+  for(const node of from){
+   text=node?.closest?.('[data-zoom-caption]')?.getAttribute('data-zoom-caption')||'';
+   if(text)break;
+  }
+  note.textContent=text;note.hidden=!text;
+  dialog.classList.toggle('has-caption',!!text);
+ }
  let opener,returnPosition;
  function remember(trigger){
   opener=trigger;
@@ -105,7 +118,7 @@
  }
  dialog.addEventListener('close',()=>{
   if(dialog.open)return;
-  media.replaceChildren();media.removeAttribute('aria-busy');
+  media.replaceChildren();media.removeAttribute('aria-busy');setCaption();
   if(opener?.isConnected){
    opener.focus({preventScroll:true});
    // A rotation can reset the document scroll even inside a modal.
@@ -221,6 +234,7 @@
    resize(false);
    if(bounds)showDiagram(graphic);
    else showPhoto(asset?.href||graphic.dataset.fullSrc||graphic.src||graphic.currentSrc,label());
+   setCaption(trigger,graphic);
    dialog.showModal();media.scrollTo(0,0);
   };
   trigger.addEventListener('click',activate);
@@ -258,6 +272,7 @@
    resize(false);
    if(isImage)showPhoto(imageLink?.href||graphic.src||graphic.currentSrc,graphic.alt);
    else showDiagram(graphic);
+   setCaption(from,graphic);
    dialog.showModal();media.scrollTo(0,0);
   };
   button.onclick=()=>open(button);decorate(button);host.append(button);
