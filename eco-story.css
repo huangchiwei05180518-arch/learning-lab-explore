@@ -965,3 +965,11 @@ body:has(.eco-story) .article-header [data-article-context] a:hover{border-color
 /* a figure beside a panel: centre the shorter column so no one-sided gap */
 #diagram .alp-figure-row:not(.alp-pair) > .alp-diagram-card{align-self:center}
 @media (max-width:780px){#diagram .alp-figure-row.alp-pair{grid-template-columns:minmax(0,1fr)}}
+
+/* inline original diagrams */
+#diagram svg.alp-svg{display:block;width:100%;height:auto}
+#diagram svg.alp-svg text{font-family:var(--font-sans);font-size:16px;fill:var(--color-ink)}
+#diagram svg.alp-svg .sm{font-size:14px;fill:var(--color-muted)}
+#diagram svg.alp-svg .lt{fill:#fff}
+#diagram svg.alp-svg .b{font-weight:600}
+#diagram .alp-section > .alp-diagram-card{margin:var(--space-16) 0}
