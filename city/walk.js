@@ -71,8 +71,8 @@ import {buildSlitParts,slitView,turnPanel,detector} from './slit-apparatus.js';
 import {createBlocks,streamedPlaces} from './architecture/blocks.js';
 import {addWaymarks,signLayer} from './architecture/waymarks.js';
 import {hudRects,fits} from './path-hud.js';
-import {readSigns} from './architecture/sign-legibility.js';
-import {createSkyTags,arrivalFocus} from './sky-tags.js';
+import {readSigns,tagFade,solids} from './architecture/sign-legibility.js';
+import {createSkyTags,arrivalFocus,ownWall} from './sky-tags.js';
 import {buildingById} from './landmarks.js';
 import {mapPath} from './map-path.js';
 import {disposeBlock,sceneBytes,reportBudget,templateBytes,limits} from './architecture/resources.js';
@@ -1528,6 +1528,18 @@ export async function startWalk(canvas, onChange, onLost, {stage,cards=new Map()
        spaceCentre.within(x,z,spaceCentre.hall)||oceanDepth(x,camera.position.y,z))return false;
     return ![school,library,fire,civic,clinic].some(s=>s.within(x,z));
   }
+  // What the eye can meet in this view, by owner. Collected once per
+  // drawing and only when a label or a board asks for it.
+  let solid=null;
+  const standing=()=>solid??=scene.children.filter(o=>o.visible).map(o=>{
+    o.updateMatrixWorld();
+    return [o,solids([o])];
+  });
+  const tagCover=(d,box,roof)=>{
+    const own=blocks.model(d.owner)||districtGroups.get(d.owner+'/low')||districtGroups.get(d.owner+'/far');
+    return tagFade(camera,viewWidth,viewHeight,box,[d.x,roof,d.z],
+      standing().flatMap(([o,list])=>o===own?[]:list),ownWall(camera.position,d));
+  };
   let routeFrame,streetMap;
   const projectTarget=(x,y,z)=>projected.set(x,y,z).project(camera);
   // Time spent studying a street or room counts before opening a photo.
@@ -1714,14 +1726,16 @@ export async function startWalk(canvas, onChange, onLost, {stage,cards=new Map()
     }
     if(hideStreetSigns||roomLens)camera.layers.disable(signLayer);
     else camera.layers.enable(signLayer);
-    if(!glide&&!waitingForWing&&streetside(place))skyTags.update(place,camera,projectTarget,inSight,viewWidth,viewHeight,hideStreetSigns,insetStop,readingBoard);
+    if(!glide&&!waitingForWing&&streetside(place))skyTags.update(place,camera,projectTarget,inSight,viewWidth,viewHeight,hideStreetSigns,insetStop,readingBoard,tagCover);
     else skyTags.hide();
     // After the tags, so the inset and the buttons are where they will be
     // painted. Nearby boards are read from this same eye and lens.
     if(place.mode==='walk'&&!place.room){
       const models=blocks.lettered;
-      if(models.length)readSigns(models,camera,viewWidth,viewHeight,hudRects(viewer,'#nearby-map'));
+      if(models.length)readSigns(models,camera,viewWidth,viewHeight,hudRects(viewer,'#nearby-map'),null,standing().flatMap(([,list])=>list));
     }
+    // A block may be released before the next drawing. Keep no mesh of it.
+    solid=null;
     if(blocks.doorway()?.id!=='physics'||!blocks.doorwayModel())releaseLab();
     else{
       if(!apparatus)buildExperiment();

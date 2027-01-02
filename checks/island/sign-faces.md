@@ -44,8 +44,14 @@ python checks/island/sign_pairs.py --out /tmp/signs-fallback --width 390 --sourc
 
 ## 看不全的牌淡出
 
-[sign-legibility.js](../../city/architecture/sign-legibility.js) 在每次繪製前取樣近處牌面的文字範圍，逐點檢查是否落在畫布外、操作鈕或小地圖下、或實體三角面後方。遮住約半個字就把整塊字淡回牌面底色。底板、場景、鏡頭和停點不動，視線恢復後字也恢復。目前用於消防局和警察局，在 `blocks.js` 的 `lettered` 加入街區 ID 即可擴用。出口銅牌沿用原有的淡出。
+[sign-legibility.js](../../city/architecture/sign-legibility.js) 在每次繪製前取樣近處牌面的文字範圍，逐點檢查是否落在畫布外、操作鈕或小地圖下、或實體三角面後方。遮住約半個字就把整塊字淡回牌面底色。底板、場景、鏡頭和停點不動，視線恢復後字也恢復。目前用於消防局、警察局、番茄田、鄰里市場和觀月台，在 `blocks.js` 的 `lettered` 加入街區 ID 即可擴用。出口銅牌沿用原有的淡出。
 
 `studio.js` 的 `sign` 直接畫出 `↶`，不依賴裝置字型。遠看的牌避免以「回」開頭，小字會糊成空方框。
 
 `node checks/island/sign-legibility.mjs` 用實際消防局模型核對遮擋、按鈕與畫布邊三種情況。`python checks/island/sign_fade.py --width 1280 390 --out DIR` 從地圖走到第 7 站，量牌面像素是否仍有字。
+
+屋頂上的浮動館名用同一個判斷。`sky-tags.js` 先照舊用各館外框和按鈕位置選標籤，再把標籤在畫面上的矩形放回屋頂的距離，檢查前方有沒有樹、平台、車或牆。遮住約四成就不顯示，也不占位置。館名自己的建築不算遮擋。
+
+`python checks/island/tag_fade.py --width 1280 390 --out DIR --part tag` 從學校走向醫院，讓行道樹擋住再讓開，來回兩次，並在觀月台面向圖書館背牆。`--part boards` 沿導覽量番茄田、市場和觀月台的牌。兩段可同時執行。
+
+商場尚未套用。它的牌多半指向電梯和樓層，被切掉一部分時整塊淡出會少掉指路資訊，需先決定保留哪些。

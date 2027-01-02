@@ -76,7 +76,8 @@ function near(x,y,z,r,ex,ey,ez,cx,cy,cz,size){
   return a*a+b*b+c*c<=reach*reach;
 }
 // Close every open line of sight that meets a solid triangle on the way.
-function cover(mesh,size){
+// Stop just short of the plate, which has a back of its own.
+function cover(mesh,size,end=.985){
   const {geometry}=mesh;
   if(!geometry.boundingSphere)geometry.computeBoundingSphere();
   ball.copy(geometry.boundingSphere).applyMatrix4(mesh.matrixWorld);
@@ -109,8 +110,7 @@ function cover(mesh,size){
         const dx=ray[3*i],dy=ray[3*i+1],dz=ray[3*i+2],det=-(nx*dx+ny*dy+nz*dz);
         if(Math.abs(det)<1e-9)continue;
         const t=height/det;
-        // Stop just short of the plate, which has a back of its own.
-        if(t<=.002||t>=.985)continue;
+        if(t<=.002||t>=end)continue;
         const s=(rx*dx+ry*dy+rz*dz)/det,w=(qx*dx+qy*dy+qz*dz)/det;
         if(s<0||w<0||s+w>1)continue;
         open[i]=0;closed++;
@@ -121,15 +121,44 @@ function cover(mesh,size){
 }
 const solid=m=>m.isMesh&&!m.isInstancedMesh&&!m.material.transparent&&
   !['signs','glass','light','learning-rail'].includes(m.userData.architecture);
+export function solids(models){
+  const list=[];
+  for(const model of models)model.traverseVisible(m=>{if(solid(m))list.push(m);});
+  return list;
+}
+
+// A floating tag is painted over the whole picture. Hold its rectangle at
+// the depth of the roof it points to, and return how far it has to fade
+// behind whatever is nearer. The mark's own building never hides it: pass
+// the share of the way to the roof at which that building begins.
+const right=new T.Vector3(),up=new T.Vector3(),ahead=new T.Vector3();
+export function tagFade(camera,width,height,[l,t,r,b],roof,blockers,end=.985){
+  const p=camera.projectionMatrix.elements;
+  eye.setFromMatrixPosition(camera.matrixWorld);
+  camera.matrixWorld.extractBasis(right,up,ahead);
+  const depth=-point.fromArray(roof).sub(eye).dot(ahead);
+  if(depth<=camera.near)return 0;
+  const at=(x,y)=>point.copy(eye).addScaledVector(ahead,-depth)
+    .addScaledVector(right,depth*(2*x/width-1+p[8])/p[0]).addScaledVector(up,depth*(1-2*y/height+p[9])/p[5]);
+  for(let i=0;i<samples;i++){
+    at(l+(r-l)*(i%columns+.5)/columns,t+(b-t)*((i/columns|0)+.5)/rows.length).toArray(world,3*i);
+    open[i]=1;
+  }
+  centre.copy(at((l+r)/2,(t+b)/2));
+  const size=at(l,t).distanceTo(centre);
+  let lost=0;
+  for(const m of blockers){
+    if(lost>=allowance[1]*samples)break;
+    lost+=cover(m,size,end);
+  }
+  return T.MathUtils.smoothstep(lost/samples,...allowance);
+}
 
 // Returns the boards that were examined, for the checks. Nothing here
 // depends on the previous frame, so the same view always reads the same.
-export function readSigns(models,camera,width,height,zones,report){
-  const blockers=[],boards=[];
-  for(const model of models)model.traverseVisible(m=>{
-    if(m.geometry?.attributes.plate)boards.push(m);
-    else if(solid(m))blockers.push(m);
-  });
+export function readSigns(models,camera,width,height,zones,report,blockers=solids(models)){
+  const boards=[];
+  for(const model of models)model.traverseVisible(m=>{if(m.geometry?.attributes.plate)boards.push(m);});
   eye.setFromMatrixPosition(camera.matrixWorld);
   view.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse);
   const e=view.elements,focal=camera.projectionMatrix.elements[5]*height*.5;
