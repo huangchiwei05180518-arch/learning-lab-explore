@@ -55,6 +55,13 @@ dialog.pilot-image-dialog:not(:has(.show-detail)){
 .pilot-image-dialog .pilot-image-viewport.show-detail>:is(img,svg){
   width:var(--detail-width);min-width:130%;height:auto;max-width:none;max-height:none
 }
+/* Optional credit line below the picture (pages opt in with data-zoom-caption). */
+dialog.pilot-image-dialog.has-caption{--height:calc(var(--limit) - 54px - 4.6em - 2 * var(--pad))}
+.pilot-image-dialog .pilot-image-caption{
+  grid-column:1/-1;margin:0;padding:0 2px;max-height:3.2em;overflow:auto;
+  font:500 14px/1.55 system-ui;color:#35564d;overflow-wrap:anywhere
+}
+.pilot-image-dialog .pilot-image-caption[hidden]{display:none}
 .pilot-image-viewport[aria-busy=true]::after{
   content:"正在載入大圖…";position:absolute;inset:0;display:grid;place-items:center;
   background:#e8ede7;color:#22544c;font:600 16px/1.6 system-ui

@@ -1,158 +1,396 @@
 <!DOCTYPE html>
-
 <html lang="zh-Hant">
 <head>
 <script src="search-hit-reveal.js?v=2" defer></script><script src="article-resume-index.js?v=diagram-1" defer></script><script src="reading-progress.js?v=4" defer></script><script src="article-flow.js?v=diagram-1" defer></script>
-<meta charset="utf-8"/>
-<meta content="width=device-width, initial-scale=1" name="viewport"/>
-<meta content="臺灣生態系教學。為什麼上山時，看到的樹一路在變？" name="description"/>
-<title>為什麼上山時，看到的樹一路在變？｜互動知識實驗室</title>
-<link href="ecosystems.css" rel="stylesheet"/>
-<link href="forest-story-scroll.css?v=20261117-sidebar" rel="stylesheet"/><link rel="stylesheet" href="article-reading-theme.css?v=11"><link rel="stylesheet" href="reader-rail-pilot.css"><link rel="stylesheet" href="article-card-return.css"><link rel="stylesheet" href="forest-magazine.css?v=diagram-1">  <link rel="stylesheet" href="diagram-reader.css?v=1">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="臺灣生態系教學。為什麼上山時，看到的樹一路在變？從葉形、林型到氣溫、霧、坡向與季風，認識沿山坡改變的森林。">
+  <title>森林生態系：為什麼上山時，看到的樹一路在變？｜互動知識實驗室</title>
+  <link rel="stylesheet" href="ecosystems.css">
+  <link rel="stylesheet" href="ecosystem-reader.css">
+  <link rel="stylesheet" href="article-card-return.css">
+  <link rel="stylesheet" href="article-reading-theme.css?v=11">
+  <link rel="stylesheet" href="reader-rail-pilot.css?v=caption-1">
+  <link rel="stylesheet" href="diagram-reader.css?v=1">
+  <link rel="stylesheet" href="eco-story.css?v=5">
   <script src="diagram-reader.js?v=1" data-ecology defer></script>
-<style id="forest-editorial-r2">
-.forest-mag .fm-hero{padding:10px 0 22px;border-bottom:3px solid #315c4f;margin-bottom:18px}
-.forest-mag .fm-kicker span{color:#526c61;font-weight:600;letter-spacing:0}
-.forest-mag .fm-hero h1{max-width:970px}
-.forest-mag .fm-editorial{grid-template-columns:minmax(0,1.48fr) minmax(0,1fr);gap:0;background:#e5ebdf;border-radius:6px;overflow:hidden;border:1px solid #c1c8b8}
-.forest-mag .fm-editorial .fm-feature{border:0;border-radius:0;background:transparent;padding:14px 16px;justify-content:flex-start}
-.forest-mag .fm-editorial .fm-layer-frame{width:min(100%,600px);border-radius:8px}
-.forest-mag .fm-feature-label{font-size:.92rem}
-.forest-mag .fm-marker{position:absolute;display:grid;place-items:center;left:89%;transform:translate(-50%,-50%);width:32px;height:32px;border:2px solid #fff;border-radius:50%;color:#fff;font-size:17px;font-weight:850;box-shadow:0 1px 4px #1235;pointer-events:none}
-.forest-mag .fm-marker-1{top:27%;background:#225963}.forest-mag .fm-marker-2{top:48.9%;background:#55794d}.forest-mag .fm-marker-3{top:73.1%;background:#956629}
-.forest-mag .fm-reading-rail{min-width:0;padding:28px 24px 22px;border-left:1px solid #b5c7b5;display:flex;flex-direction:column;justify-content:center}
-.forest-mag .fm-eyebrow{color:#9e4734;font-size:.78rem;letter-spacing:.07em;font-weight:800;margin:0 0 8px}
-.forest-mag .fm-reading-rail ol{list-style:none;margin:0;padding:0}
-.forest-mag .fm-reading-rail li{display:grid;grid-template-columns:35px minmax(0,1fr);gap:11px;border-top:1px solid #b7c6b3;padding:15px 0}
-.forest-mag .fm-number{color:#fff;width:30px;height:30px;display:grid;place-items:center;font-weight:850;border-radius:50%;font-size:16px}
-.forest-mag .n1{background:#225963}.forest-mag .n2{background:#55794d}.forest-mag .n3{background:#956629}
-.forest-mag .fm-reading-rail h2{font:800 1.3rem/1.25 inherit;font-family:inherit;font-size:1.31rem;line-height:1.25;margin:1px 0 4px;padding:0;border:0;color:#193c42}
-.forest-mag .fm-reading-rail p{margin:0;line-height:1.45}.forest-mag .fm-reading-rail li p{font-size:.94rem}
-.forest-mag .fm-reading-bottom{margin-top:7px!important;padding:12px 0 0;border-top:2px solid #315c4f;font-size:.9rem;color:#38584d}
-.forest-mag .fm-observe-spread{display:grid;grid-template-columns:1.3fr 1fr;gap:30px;background:#faf7ed;border-bottom:2px solid #315c4f;padding:24px 0 21px}
-.forest-mag .fm-observe-spread .fm-guide{display:flex}
-.forest-mag .fm-observe-spread .fm-photo-frame{height:240px;background:#dae4d7}
-.forest-mag .fm-guide .fm-photo-frame:not([data-state]) > img{opacity:1}
-.forest-mag .fm-factor{border-top:0;border-left:1px solid #c5c3b6;padding:0 0 0 22px;align-self:start}
-.forest-mag .fm-factor h2{font-size:1.45rem;margin:0 0 12px}
-.forest-mag .fm-factor p{font-size:1rem;line-height:1.6}
-.forest-mag .fm-conditions{display:flex;flex-wrap:wrap;gap:7px;margin:14px 0}
-.forest-mag .fm-conditions span{background:#e5ebdf;border-left:3px solid #55794d;padding:6px 8px;color:#345a4b;font-size:.82rem;font-weight:700}
-.forest-mag .fm-links{grid-template-columns:repeat(3,1fr);margin:16px 0 18px;padding:5px 0 0;border-top:0;gap:9px}
-.forest-mag .fm-links strong{grid-column:1/-1}
-.forest-mag .fm-links a{border-bottom:1px solid #c5c3b6!important;min-height:44px}
-body.forest-mag-page #sources .fm-references{display:block}
-body.forest-mag-page #sources .fm-primary-refs{display:grid;gap:4px}
-body.forest-mag-page #sources .fm-source-more,body.forest-mag-page #sources .forest-aside{border:1px solid #c1c8b8;border-radius:4px;background:#f2eee3;padding:0 12px;margin:10px 0}
-body.forest-mag-page #sources .fm-source-more summary,body.forest-mag-page #sources .forest-aside summary{cursor:pointer;min-height:44px;padding:10px 0;font-weight:700;color:#235b66}
-body.forest-mag-page #sources .fm-source-list{display:grid;gap:4px;padding:4px 0 12px}
-body.forest-mag-page #sources .fm-source-list p,body.forest-mag-page #sources .fm-source-list ul{margin:4px 0}
-@media(min-width:1000px){body.forest-mag-page #sources .diagram-plates{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:18px;align-items:start}body.forest-mag-page #sources .fm-source-list{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}body.forest-mag-page #sources .fm-source-list :is(details,ul){grid-column:1/-1}}
-@media(max-width:760px){.forest-mag .fm-hero{margin-bottom:12px;padding:6px 0 12px}.forest-mag .fm-editorial{display:block}.forest-mag .fm-editorial .fm-feature{padding:8px}.forest-mag .fm-marker{width:25px;height:25px;font-size:14px}.forest-mag .fm-reading-rail{padding:13px 11px;border-left:0;border-top:1px solid #b5c7b5}.forest-mag .fm-reading-rail li{padding:10px 0;grid-template-columns:29px minmax(0,1fr);gap:9px}.forest-mag .fm-number{width:25px;height:25px;font-size:14px}.forest-mag .fm-reading-rail h2{font-size:1.13rem}.forest-mag .fm-reading-rail li p{font-size:.9rem}.forest-mag .fm-observe-spread{display:block;padding:18px 0 10px}.forest-mag .fm-observe-spread .fm-guide{display:flex;gap:9px}.forest-mag .fm-observe-spread .fm-photo-frame{height:215px}.forest-mag .fm-factor{border-left:0;border-top:1px solid #c5c3b6;margin:15px 0 0;padding:14px 0 0}.forest-mag .fm-factor h2{font-size:1.25rem}.forest-mag .fm-links{grid-template-columns:1fr;margin:13px 0}.forest-mag .fm-links a{grid-column:1/-1}.forest-mag .fm-figure-note{font-size:.82rem}}
-@media(min-width:761px){.forest-mag .fm-factor .fm-links{display:grid;grid-template-columns:1fr;margin:22px 0 0;padding-top:11px;border-top:1px solid #c5c3b6;gap:3px}.forest-mag .fm-factor .fm-links a{min-height:44px}}
-</style>
 </head>
-<body class="continuous-article reader-rail-pilot forest-mag-page diagram-edition" data-reading-mode="scroll" data-article-layout>
+<body class="continuous-article reader-rail-pilot diagram-edition" data-reading-mode="scroll" data-article-layout>
 <header class="article-header"><a class="article-brand" href="index.html">互動知識實驗室</a><nav aria-label="圖解導覽"><span data-article-context><a class="back" href="ecosystems.html"><span aria-hidden="true">←</span>返回生態系總圖</a></span><a href="#sources" data-diagram-sources>圖片與來源</a></nav></header>
-<main class="article-flow wrap scroll-main forest-mag-main" id="diagram">
-    <!-- article-classification:start --><nav class="article-classification" aria-label="文章分類" data-reading-article="ecosystem-forest-story.html">
-      <a href="articles.html?topic=ecology">生態</a>
-    </nav><!-- article-classification:end --><span id="article-toc" aria-hidden="true" style="display:block!important;box-sizing:border-box;width:1px;height:1px!important;min-height:0!important;margin:0!important;padding:0!important;border:0!important;background:transparent!important;scroll-margin-top:16px;pointer-events:none"></span><span id="forest-mag-original" aria-hidden="true" style="display:block!important;box-sizing:border-box;width:1px;height:1px!important;min-height:0!important;margin:0!important;padding:0!important;border:0!important;background:transparent!important;scroll-margin-top:16px;pointer-events:none"></span>
-<div class="forest-mag" id="forest-mag" aria-labelledby="fm-title">
-<header class="fm-hero"><p class="fm-kicker">生態大圖解 <span>｜森林・沿高度觀察</span></p><h1 id="fm-title">為什麼上山時，看到的樹一路在變？</h1><p>先認葉形，再看一片森林裡哪類樹占多數。高度影響生長條件，卻不是林型的唯一答案。</p></header>
-<div class="fm-spread fm-editorial"><section class="fm-feature" id="story-concept-1" aria-label="主圖：森林植群帶">
-<p class="fm-feature-label">主圖｜沿山坡讀森林植群帶 <span>概略趨勢</span></p>
-<div class="fm-layer-frame"><img id="fm-layer" src="assets/forest-story-layers.svg" width="600" height="650" alt="林型隨高度變化的概略示意"><p class="fm-layer-status" hidden role="status">圖解暫時無法載入，請查看原圖。</p><span class="fm-marker fm-marker-1" aria-hidden="true">1</span><span class="fm-marker fm-marker-2" aria-hidden="true">2</span><span class="fm-marker fm-marker-3" aria-hidden="true">3</span></div>
-<p class="fm-figure-note">原創圖解｜概略示意，非實測或固定界線。<a href="assets/forest-story-layers.svg" target="_blank" rel="noopener">查看原圖</a> · <a href="https://www.ysnp.gov.tw/StaticPage/Plant">玉山國家公園｜植物與植群</a></p></section>
-<aside class="fm-reading-rail" aria-label="沿山坡讀三種林型"><p class="fm-eyebrow">沿著山坡由高往低讀</p><ol><li><span class="fm-number n1">1</span><div><h2>針葉林</h2><p>遠看成片尖塔狀樹冠，再近看枝葉；不能單憑樹冠就判定每一棵樹。</p></div></li><li><span class="fm-number n2">2</span><div><h2>混生林</h2><p>闊葉樹與針葉樹共同生長，林型之間沒有整齊分界。</p></div></li><li><span class="fm-number n3">3</span><div><h2>闊葉林</h2><p>先辨認展開的葉片，再觀察整片森林，而不是從一片葉子判定林型。</p></div></li></ol><p class="fm-reading-bottom"><strong>重點：</strong>海拔升高影響生長條件；林型會交錯，不能畫成固定海拔線。</p></aside></div><div class="fm-observe-spread"><aside class="fm-guide" aria-label="原照觀察與解說"><h2 class="fm-heading">實拍對照｜選一種林型，看線索</h2>
-<div class="fm-controls" role="group" aria-label="切換林型"><button data-fm-mode="broad" aria-pressed="true">闊葉林</button><button data-fm-mode="mixed" aria-pressed="false">混生林</button><button data-fm-mode="conifer" aria-pressed="false">針葉林</button></div>
-<div class="fm-photo-group"><div class="fm-photo-frame"><img id="fm-photo" srcset="assets/diagram-thumbs/forest-quercus-glauca-preview.webp 1x" src="assets/forest-quercus-glauca-preview.webp" width="720" height="540" alt="青剛櫟展開的綠色闊葉"><p class="fm-photo-status" role="status" hidden>照片載入中。</p></div>
-<p id="fm-observation" class="fm-observation" aria-live="polite">青剛櫟枝葉：看看展開的葉面、中脈；這是近看葉片的證據。</p>
-<p class="fm-credit" id="fm-credit"><a id="fm-origin" href="https://commons.wikimedia.org/wiki/File:Quercus_Glauca.jpg">chiuluan・原照</a> · <a id="fm-license" href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> · <span id="fm-credit-note">青剛櫟枝葉；本站縮圖，未在本圖再裁切。</span></p><a class="fm-deep" id="fm-deep" href="#plate-6">看闊葉林的影像依據 →</a></div>
-<p class="fm-caution">三張實照的拍攝地點和觀察尺度不同，不是同一山坡的連續測量，也不是同一樣本。</p>
-</aside><section class="fm-factor" id="story-soil"><p class="fm-eyebrow">為什麼不是直線分界？</p><h2>同一高度，林相也可能不同</h2><p>氣溫通常隨高度降低，但坡向、日照、霧水、土壤與擾動亦會影響樹木。先記錄線索，再比較林型。</p><a href="#plate-18">看迎風與背風坡示意 →</a><div class="fm-conditions" aria-label="觀察其他環境線索"><span>坡向／日照</span><span>霧水／土壤</span><span>擾動</span></div>
-<nav class="fm-links" aria-label="延伸閱讀"><strong>繼續探索</strong><a href="#plate-12">樹幹與樹梢的生活空間</a><a href="#plate-19">森林植群帶圖例</a><a href="#sources">資料來源</a></nav>
-</section></div></div>
+<main class="article-flow wrap book-main" id="diagram">
+  <!-- article-classification:start --><nav class="article-classification" aria-label="文章分類" data-reading-article="ecosystem-forest-story.html">
+    <a href="articles.html?topic=ecology">生態</a>
+  </nav><!-- article-classification:end -->
 
-    <nav class="diagram-cards" id="terms" aria-label="相關知識卡">
-      <h2>相關知識卡</h2>
-      <div><a href="eco-cards.html#ring-cupped-oak">青剛櫟</a>
-        <a href="eco-cards.html#red-cypress">紅檜</a>
-        <a href="eco-cards.html#camphor-tree">樟樹</a>
-        <a href="eco-cards.html#forest-type">闊葉林</a>
-        <a href="eco-cards.html#cupule">殼斗</a>
-        <a href="eco-cards.html#swinhoes-pheasant">藍腹鷴</a>
-        <a href="eco-cards.html#mixed-forest">針闊葉混生林</a>
-        <a href="eco-cards.html#taiwan-maple">臺灣紅榨槭</a>
-        <a href="eco-cards.html#mikado-pheasant">帝雉</a>
-        <a href="eco-cards.html#epiphyte">附生</a>
-        <a href="eco-cards.html#bird-nest-fern-antiquum">山蘇花</a>
-        <a href="eco-cards.html#pallas-squirrel">赤腹松鼠</a>
-        <a href="eco-cards.html#formosan-macaque">臺灣獼猴</a>
-        <a href="eco-cards.html#taiwan-fir">臺灣冷杉</a>
-        <a href="eco-cards.html#seed-cone">毬果</a>
-        <a href="eco-cards.html#vascular-cambium">形成層</a>
-        <a href="eco-cards.html#slope-aspect">坡向</a>
-        <a href="eco-cards.html#forest-vegetation-belt">森林植群帶</a></div>
-    </nav>
-    <section class="diagram-sources" id="sources" aria-labelledby="diagram-sources-title">
-      <h2 id="diagram-sources-title"><span id="story-sources">圖片與資料來源</span></h2>
-      <h3>照片與圖解出處</h3>
-      <ol class="diagram-plates">
-        <li id="plate-1"><div id="story-start"><a href="assets/forest-quercus-glauca.jpg" data-diagram-asset aria-label="放大圖片 · 青剛櫟展開的葉片與明顯中脈">看圖 1</a><span>實拍｜Quercus glauca · <a data-cover-credit="chiuluan · CC BY 4.0" href="https://commons.wikimedia.org/wiki/File:Quercus_Glauca.jpg">chiuluan</a> · <a data-cover-license href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> · 本站縮圖；點圖查看原圖</span></div></li>
-        <li id="plate-2"><div><a href="assets/forest-red-cypress-leaves.jpg" data-diagram-asset aria-label="放大圖片 · 紅檜細小綠色鱗片葉相互重疊貼著小枝，枝端另有黃褐色雄毬花">看圖 2</a><span>實拍｜Chamaecyparis formosensis · <a href="https://commons.wikimedia.org/wiki/File:紅檜_(比扁柏分枝多)_1_Chamaecyparis_formosensis.jpg">天問 小窩</a> · <a href="https://creativecommons.org/licenses/by/2.0/">CC BY 2.0</a> · 本站縮圖；點圖查看原圖</span></div></li>
-        <li id="plate-3"><div id="story-forest-choices"><a href="assets/forest-quercus-glauca-preview.webp" data-diagram-asset aria-label="放大圖片 · 青剛櫟展開的綠色闊葉">看圖 3</a><span><a class="chapter-link" href="#story-habitats">看闊葉林 →</a><strong>近看葉片</strong><span>先從青剛櫟展開的葉片，認識闊葉樹的模樣。</span><small>實拍｜青剛櫟枝葉 · <a href="https://commons.wikimedia.org/wiki/File:Quercus_Glauca.jpg">chiuluan</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> · 本站縮圖、卡片裁切</small></span></div></li>
-        <li id="plate-4"><div><a href="assets/eco-forest.webp" data-diagram-asset aria-label="放大圖片 · 阿里山紅檜與林下植被的真實照片">看圖 4</a><span><a class="chapter-link" href="#story-habitat-2">看混生林 →</a><strong>走進林內</strong><span>看巨木與林下植被，再回到枝葉近照辨認兩類樹木。</span><small>實拍｜阿里山。<a href="https://commons.wikimedia.org/wiki/File:Red_Cypress_Alishan.jpg">Naplee12</a> · <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a> · 本站縮圖</small></span></div></li>
-        <li id="plate-5"><div><a href="assets/eco-fir.webp" data-diagram-asset aria-label="放大圖片 · 玉山坡地成片生長的臺灣冷杉">看圖 5</a><span><a class="chapter-link" href="#story-habitat-3">看針葉林 →</a><strong>遠看山坡</strong><span>看坡地上反覆出現的尖塔狀樹冠。</span><small>實拍｜玉山。<a href="https://commons.wikimedia.org/wiki/File:Abies_kawakamii_forest.jpg">HK James Ho</a> · <a href="https://creativecommons.org/licenses/by-sa/2.0/">CC BY-SA 2.0</a> · 本站縮圖</small></span></div></li>
-        <li id="plate-6"><div id="story-habitats"><a href="assets/eco-oak.jpg" data-diagram-asset aria-label="放大圖片 · 臺灣實拍青剛櫟，葉片與綠色橡實">看圖 6</a><span>實拍 · <a href="https://commons.wikimedia.org/wiki/File:Quercus_Glauca.jpg">chiuluan</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>。臺灣實拍。從枝葉間找一顆綠色橡實，再看果實底部的殼斗。</span></div></li>
-        <li id="plate-7"><div><a href="assets/forest-quercus-glauca.jpg" data-diagram-asset aria-label="放大圖片 · 青剛櫟的展開葉片，中央果實下方可見帶環紋的殼斗">看圖 7</a><span>實拍｜青剛櫟（Quercus glauca）。 <a href="https://commons.wikimedia.org/wiki/File:Quercus_Glauca.jpg">chiuluan</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> · 臺灣，2022。</span></div></li>
-        <li id="plate-8"><div><a href="assets/eco-forest-bird.webp" data-diagram-asset aria-label="放大圖片 · 臺灣大雪山的藍腹鷴">看圖 8</a><span>實拍｜大雪山的藍腹鷴。<br/>
-<a href="https://commons.wikimedia.org/wiki/File:2014-03-28_Lophura_swinhoii_%28Swinhoe%27s_Pheasant%29.jpg">Cataloging Nature</a> · <a href="https://creativecommons.org/licenses/by/2.0/">CC BY 2.0</a> · 本站縮圖</span></div></li>
-        <li id="plate-9"><div><a href="assets/eco-proof-camphor-leaf.webp" data-diagram-asset aria-label="放大圖片 · 樟樹的深綠葉片與淺綠新葉，左下成熟葉的葉基可見中脈與兩條向外彎的側脈">看圖 9</a><span>雲林北港實拍。從左下深綠葉的葉柄看進葉面，可辨中脈與兩條彎曲的側脈。本站等比縮圖並轉為 WebP，沿用原授權。<span class="book-attribution"><a href="https://www.inaturalist.org/photos/114133601">chen ying-hsiao・原圖</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a></span></span></div></li>
-        <li id="plate-10"><div id="story-habitat-2"><a href="assets/eco-evidence-cypress.webp" data-diagram-asset aria-label="放大圖片 · 紅檜扁平小枝近照，細小鱗片葉貼著小枝排列">看圖 10</a><span>實拍 · <a href="https://www.inaturalist.org/photos/386832041">曾昱承 Yu-Cheng Zeng</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>。臺灣觀察照。沿扁平小枝的邊緣找一片片貼合的鱗片葉。 站內等比縮圖並轉為 WebP。</span></div></li>
-        <li id="plate-11"><div><a href="assets/eco-forest.webp" data-diagram-asset aria-label="放大圖片 · 霧中的阿里山紅檜與林下植被">看圖 11</a><span>實拍｜阿里山森林遊樂區的紅檜與林下植被。<br/>
-<a href="https://commons.wikimedia.org/wiki/File:Red_Cypress_Alishan.jpg">Naplee12</a> · <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a> · 本站縮圖</span></div></li>
-        <li id="plate-12"><div id="story-forest-lives"><a href="assets/forest-dorrigo-epiphyte-757.webp" data-diagram-asset aria-label="放大圖片 · 右側樹幹從低處到高處長著好幾叢鳥巢蕨，每叢的長葉從靠近樹幹的位置向外張開。">看圖 12</a><span>實拍｜澳洲多里戈國家公園，2008 年。可對照蕨類附生的位置。<span class="book-attribution"><a href="https://commons.wikimedia.org/wiki/File:Asplenium_nidus.jpg">Cgoodwin</a> · <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a> · 本站等比縮圖，未裁切</span></span></div></li>
-        <li id="plate-13"><div><a href="assets/eco-proof-squirrel-belly.webp" data-diagram-asset aria-label="放大圖片 · 一隻赤腹松鼠頭朝下攀在樹幹上，靠近樹皮的腹側露出紅棕毛">看圖 13</a><span>實拍｜臺北赤腹松鼠頭朝下攀在樹幹上，可看見靠樹皮一側的紅棕色腹毛。本站等比縮圖並轉為 WebP。<span class="book-attribution"><a href="https://www.inaturalist.org/photos/411386901">W Rao・原圖</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></span></span></div></li>
-        <li id="plate-14"><div id="story-habitat-3"><a href="assets/eco-fir.webp" data-diagram-asset aria-label="放大圖片 · 玉山坡地成片生長的臺灣冷杉">看圖 14</a><span>實拍｜玉山冷杉林景觀。<span class="book-attribution"><a href="https://commons.wikimedia.org/wiki/File:Abies_kawakamii_forest.jpg">HK James Ho</a> · <a href="https://creativecommons.org/licenses/by-sa/2.0/">CC BY-SA 2.0</a> · 本站縮圖</span></span></div></li>
-        <li id="plate-15"><div id="story-fir-leaves"><a href="assets/eco-fir.webp" data-diagram-asset aria-label="放大圖片 · 玉山臺灣冷杉林實拍">看圖 15</a><span>實拍 · <a href="https://commons.wikimedia.org/wiki/File:Abies_kawakamii_forest.jpg">HK James Ho</a> · <a href="https://creativecommons.org/licenses/by-sa/2.0/">CC BY-SA 2.0</a>。玉山冷杉林實拍。遠景適合看樹冠的輪廓與分布。本站縮圖。</span></div></li>
-        <li id="plate-16"><div><a href="assets/forest-fir-foliage.jpg" data-diagram-asset aria-label="放大圖片 · 武嶺臺灣冷杉的細長綠葉與向上直立的紫紅幼毬果">看圖 16</a><span>實拍｜臺灣冷杉（Abies kawakamii），武嶺，2010 年。 <a href="https://commons.wikimedia.org/wiki/File:Abies_kawakamii.jpg">Yel D’ohan；MPF 調光調色</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a> · 本站縮圖</span></div></li>
-        <li id="plate-17"><div id="story-water"><a href="assets/forest-temperature-water.svg" data-diagram-asset aria-label="放大圖片 · 山坡剖面示意：低處較暖、高處較涼；潮濕空氣上升冷卻形成霧，枝葉攔下水滴，水進入土壤">看圖 17</a><span>原創圖解｜概略示意，非實測或固定界線；點圖可放大。</span></div></li>
-        <li id="plate-18"><div id="story-concept-2"><a href="assets/forest-story-monsoon.svg" data-diagram-asset aria-label="放大圖片 · 迎風坡與背風坡示意">看圖 18</a><span>原創圖解｜概略示意，非實測或固定界線；點圖可放大。</span></div></li>
-        <li id="plate-19"><div id="story-comparison"><a href="assets/forest-story-layers.svg" data-diagram-asset aria-label="放大圖片 · 林型隨高度變化的概略示意">看圖 19</a><span>原創圖解｜概略示意，非實測或固定界線；點圖可放大。</span></div></li>
-        <li id="plate-20"><div id="story-habitat-4"><a href="assets/forest-story-hengchun.svg" data-diagram-asset aria-label="放大圖片 · 南仁山上圖的迎風林較矮、樹冠有空隙，下圖的背風林較高、樹冠相連">看圖 20</a><span>林相示意｜看上、下兩幅的樹梢，哪一側的樹冠連成一片？依科博館的南仁山林相描述繪製，圖中樹高未按比例。</span></div></li>
-        <li id="plate-21"><div id="story-practice"><a href="assets/forest-story-observe.svg" data-diagram-asset aria-label="放大圖片 · 觀察森林樹冠、樹幹與地面">看圖 21</a><span>示意圖｜可從樹冠、樹幹和地面觀察森林。 原創圖解。</span></div></li>
-      </ol>
-      <h3>資料依據</h3>
-      <div class="diagram-references fm-references"><div class="fm-primary-refs"><p class="source-item"><a href="https://www.taiwan.nps.gov.tw/home/zh-tw/topic/18794">臺灣國家公園｜玉山植群帶</a></p><p class="source-item"><a href="https://www.forest.gov.tw/file/80785">林業及自然保育署｜臺灣森林樣貌與植群帶</a></p><p class="source-item"><a href="https://www.taroko.gov.tw/ch/sglarticle/biodiversity">太魯閣國家公園｜森林及其代表生物</a></p></div><details class="fm-source-more"><summary>查看完整資料來源</summary><div class="fm-source-list">
-        <p class="source-item"><a href="https://www.ysnp.gov.tw/UploadPlugin?Caption=%E7%8E%89%E5%B1%B1%E4%B8%BB%E5%B3%B0%E7%B7%9A%E6%AD%A5%E9%81%93%E8%AA%BF%E6%9F%A5&amp;file=f3IQy1pLHzLZpYHVOiJELXwqRtBE%2FVzQO2w4DU%2BvhVy4P0%2BZ66JOIFXC36itxniEPM%2FB36PqRptDFMdplMnYXA%3D%3D">玉山主峰線步道調查</a></p><p class="source-item"><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC3669308/">福山｜附生蕨保水試驗</a></p><p class="source-item"><a href="https://kmweb.moa.gov.tw/knowledge_view.php?id=13696">農業知識入口網｜青帶鳳蝶食草</a></p><p class="source-item"><a href="https://ejournal.sinica.edu.tw/bbas/content/2011/3/Bot523-11/Bot523-11.html">亞熱帶森林的種子取食研究</a></p><p class="source-item"><a href="https://maec.nsysu.edu.tw/static/file/270/1270/img/350912325.pdf#page=45">玉山大分｜青剛櫟橡實野外實驗</a></p><p class="source-item"><a href="https://subjectweb.forest.gov.tw/species/twtrees/book5/33.htm">林業保育署｜臺灣紅榨槭</a></p><p class="source-item"><a href="https://kmweb.moa.gov.tw/redirect_files.php?id=574487&amp;theme=knowledgebase">林業試驗所｜臺灣山地霧林的分布與型態（雲霧形成）</a> · <a href="https://www.moa.gov.tw/ws.php?id=2446493">農業部｜森林對酸沉降之緩衝效能－以臺灣北部文山林場為例（穿落水與土壤水）</a> · <a href="https://www.forest.gov.tw/file/62800">林業及自然保育署｜植群調查的環境因子與坡向</a></p><p class="source-item"><a href="https://recreation.forest.gov.tw/Trail/RT?tr_id=094">林業及自然保育署｜阿里山巨木與附生植物</a></p><p class="source-item"><a href="https://www.taiwan.nps.gov.tw/home/zh-tw/eco-gallery/21315.html">臺灣國家公園｜藍腹鷴的食性與棲所</a></p><p class="source-item"><a href="https://www.taiwan.nps.gov.tw/home/zh-tw/trails/21220">臺灣國家公園｜南仁山步道與生態</a></p><p class="source-item"><a href="https://pweb.cwa.gov.tw/PopularScience/wt/wt_3.html">中央氣象署｜季風介紹</a></p><p class="source-item"> ·  · <a href="https://www.taiwan.nps.gov.tw/home/zh-tw/eco-gallery/21525.html">臺灣國家公園｜檜木鱗葉</a></p>
-<details class="forest-aside"><summary>敘事方式延伸參考</summary><p><a href="https://scitechvista.nat.gov.tw/Article/C000003/detail?ID=a0921a79-deac-4130-a5f6-b166f8520553">科技大觀園｜高山森林的向上遷移</a></p><p><a href="https://research.sinica.edu.tw/sinica-ecology-forest-pond/">研之有物｜漫遊中研院自然生態樂園，拜訪野生好朋友</a></p><p><a href="https://pansci.asia/archives/135521">泛科學｜頭下腳上種植的「倒頭榕」為何還能生長呢？</a></p><p>參考其從具體觀察帶入解釋的敘事方式；本文未引用其照片或照錄文字。</p></details>
-      <p class="source-item"><a href="https://ws.tfri.gov.tw/001/Upload/OldFile/files/05_%E6%A3%AE%E6%9E%97%E8%A3%A1%E7%9A%84%E5%8F%A2%E6%9E%9D%E8%8F%8C%E6%A0%B9%E8%8F%8C.pdf">林業試驗所｜紅檜林的叢枝菌根菌</a></p><p class="source-item"><a href="https://catalog.digitalarchives.tw/item/00/5b/8f/07.html">數位典藏｜靛色琉灰蝶的幼蟲寄主</a></p><p class="source-item"><a href="https://dearlep.tw/hosts?page=15">臺灣產蝶蛾食草資料｜臺灣紅榨槭</a></p>
-<p class="source-item"><a href="https://www.tfri.gov.tw/en/News_Content2.aspx?n=7589&amp;s=14288">林業試驗所｜臺北植物園赤腹松鼠食物研究</a></p>
-        <ul><li><a href="https://sci.thu.edu.tw/upload/sci/upload_files/vol_14_04.pdf" target="_blank" rel="noopener noreferrer">臺灣獼猴種子傳播研究</a></li>
-        <li><a href="https://www.nmns.edu.tw/ch/research/specimen/featured/Collection-000315/" target="_blank" rel="noopener noreferrer">科博館｜白面鼯鼠</a></li>
-        <li><a href="https://zoolstud.sinica.edu.tw/Journals/24.1/39.pdf" target="_blank" rel="noopener noreferrer">臺北植物園的行為研究</a></li>
-        <li><a href="https://www.taiwan.nps.gov.tw/home/zh-tw/eco-gallery/21362" target="_blank" rel="noopener noreferrer">臺灣國家公園｜火冠戴菊鳥</a></li>
-        <li><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC2803384/" target="_blank" rel="noopener noreferrer">Gričar 等，2006，樹幹局部溫度與木材形成</a></li>
-        <li><a href="https://www.nps.gov/places/cloud-forest.htm" target="_blank" rel="noopener noreferrer">NPS｜雲霧林</a></li>
-        <li><a href="https://cloudatlas.wmo.int/en/orographic-influences-on-the-windward-side.html" target="_blank" rel="noopener noreferrer">世界氣象組織｜地形抬升</a></li>
-        <li><a href="https://www.ysnp.gov.tw/StaticPage/Plant" target="_blank" rel="noopener noreferrer">玉山國家公園｜植物與植群帶</a></li>
-        <li><a href="https://www.nmns.edu.tw/ch/exhibitions/galleries/botanical-garden/monsoon-rain-forest/index.html" target="_blank" rel="noopener noreferrer">國立自然科學博物館｜季風雨林區</a></li></ul>
-      </div></details></div>
+  <div class="alpine-board eco-story" id="forest-board" role="region" aria-labelledby="forest-board-title">
+    <header class="alp-hero-head"><span id="article-toc" aria-hidden="true"></span><span id="forest-mag-original" aria-hidden="true"></span><span id="forest-mag" aria-hidden="true"></span><span id="terms" aria-hidden="true"></span>
+      <p class="alp-eyebrow">森林生態｜從低處的闊葉林到高處的冷杉林</p>
+      <h1 class="alp-title" id="forest-board-title">森林生態系<span>為什麼上山時，看到的樹一路在變？</span></h1>
+      <p class="alp-lead">沿著山路往上走，頭頂的樹冠會從層層疊疊的寬闊葉片，換成一整片尖塔形的樹冠。先從葉形認出闊葉樹與針葉樹，再看一片林子裡哪類樹占多數，最後整理氣溫、霧、坡向與季風怎麼讓林相改變。</p>
+      <p class="alp-hint-note alp-lead-hint">文中帶虛線底線的詞彙，點一下可展開小卡。</p>
+      <ul class="alp-chapter-nav" aria-label="章節快速跳轉">
+        <li><a href="#story-habitats">01 闊葉林</a></li>
+        <li><a href="#story-habitat-2">02 混生林</a></li>
+        <li><a href="#story-forest-lives">03 樹上的生活</a></li>
+        <li><a href="#story-habitat-3">04 針葉林</a></li>
+        <li><a href="#story-concept-1">05 氣溫與霧</a></li>
+        <li><a href="#story-concept-2">06 坡向與季風</a></li>
+        <li><a href="#story-comparison">07 森林植群帶</a></li>
+      </ul>
+    </header>
+
+    <section class="alp-section" id="story-start" tabindex="-1" aria-labelledby="story-start-title"><span id="story-forest-choices" aria-hidden="true"></span>
+      <div class="alp-section-head">
+        <span class="alp-step">開篇觀察</span>
+        <h2 id="story-start-title">兩種葉子，差在哪裡？</h2>
+      </div>
+      <div class="alp-prose">
+        <div class="alp-p">先把<details class="r73-term" data-inline-knowledge="ring-cupped-oak"><summary>青剛櫟</summary><div class="r73-card-body"><p>從葉子上半部的鋸齒和橡實找辨識線索。</p><img class="alpine-related-thumb" src="assets/eco-oak.jpg" alt="臺灣實拍青剛櫟，葉片與綠色橡實" loading="lazy" decoding="async" data-zoom-caption="青剛櫟 · 攝影 chiuluan · CC BY 4.0"><a href="eco-cards.html?topic=ecology#ring-cupped-oak" aria-label="閱讀青剛櫟知識卡">閱讀青剛櫟知識卡</a><button type="button" hidden class="r73-close">收起說明</button></div></details>和<details class="r73-term" data-inline-knowledge="red-cypress"><summary>紅檜</summary><div class="r73-card-body"><p>沿著扁平的小枝找細小的鱗片狀葉。</p><img class="alpine-related-thumb" src="assets/eco-evidence-cypress.webp" alt="紅檜扁平小枝近照，細小鱗片葉貼著小枝排列" loading="lazy" decoding="async" data-zoom-caption="紅檜 · 攝影 曾昱承 Yu-Cheng Zeng · CC BY 4.0"><a href="eco-cards.html?topic=ecology#red-cypress" aria-label="閱讀紅檜知識卡">閱讀紅檜知識卡</a><button type="button" hidden class="r73-close">收起說明</button></div></details>的枝葉放在一起看。兩張照片不是等比例拍攝，比的是葉片的形狀，不是實際大小。</div>
+      </div>
+      <p class="alp-world-swipe" aria-hidden="true">左右滑動，看兩種葉子 →</p>
+      <div class="alp-photo-row">
+        <figure class="alp-world-card">
+          <div class="alp-world-media"><a href="assets/forest-quercus-glauca.jpg" data-zoom-caption="青剛櫟的葉片 · 攝影 chiuluan · CC BY 4.0"><img src="assets/forest-quercus-glauca-preview.webp" width="720" height="540" alt="青剛櫟展開的葉片與明顯中脈" loading="lazy" decoding="async" data-zoom-caption="青剛櫟的葉片 · 攝影 chiuluan · CC BY 4.0"></a></div>
+          <figcaption><strong>青剛櫟｜展開的闊葉</strong><span>看中央偏上的葉片：展開的葉面中間，有一條較明顯的中脈。</span><small>實拍</small></figcaption>
+        </figure>
+        <figure class="alp-world-card">
+          <div class="alp-world-media"><a href="assets/forest-red-cypress-leaves.jpg" data-zoom-caption="紅檜的鱗片葉 · 攝影 天問 小窩 · CC BY 2.0"><img src="assets/forest-red-cypress-preview.webp" width="720" height="540" alt="紅檜細小的綠色鱗片葉相互重疊貼著小枝，枝端另有黃褐色雄毬花" loading="lazy" decoding="async" data-zoom-caption="紅檜的鱗片葉 · 攝影 天問 小窩 · CC BY 2.0"></a></div>
+          <figcaption><strong>紅檜｜貼著小枝的鱗片葉</strong><span>細小的葉片像鱗片一樣重疊貼在綠色小枝上；枝端黃褐色的部分是雄毬花，不是葉片。</span><small>實拍</small></figcaption>
+        </figure>
+      </div>
     </section>
-<script src="forest-magazine.js?v=diagram-1"></script>
+
+    <section class="alp-section" id="story-habitats" tabindex="-1" aria-labelledby="story-habitats-title">
+      <div class="alp-section-head">
+        <span class="alp-step">01</span>
+        <h2 id="story-habitats-title">闊葉林</h2>
+      </div>
+      <p class="alp-section-sub">較低處，先看展開的葉片</p>
+      <div class="alp-prose">
+        <div class="alp-p">較溫暖的山坡上，<details class="r73-term" data-inline-knowledge="camphor-tree"><summary>樟樹</summary><div class="r73-card-body"><p>從葉片靠近基部的地方找三條明顯的脈。</p><img class="alpine-related-thumb" src="assets/eco-proof-camphor-leaf.webp" alt="樟樹的深綠葉片與淺綠新葉，左下成熟葉的葉基可見中脈與兩條向外彎的側脈" loading="lazy" decoding="async" data-zoom-caption="樟樹 · 攝影 chen ying-hsiao · CC BY-SA 4.0"><a href="eco-cards.html?topic=ecology#camphor-tree" aria-label="閱讀樟樹知識卡">閱讀樟樹知識卡</a><button type="button" hidden class="r73-close">收起說明</button></div></details>、青剛櫟把寬闊的葉片伸向陽光，一棵樹的樹冠和旁邊的樹冠交疊在一起。葉片寬而扁平的樹稱為闊葉樹；當它們在一片森林裡占多數，就形成闊葉林。像這樣用主要的樹木組成來描述一片森林，稱為<details class="r73-term" data-inline-knowledge="forest-type"><summary>林型</summary><div class="r73-card-body"><p>只看一片林子，怎麼用主要樹種描述它？</p><img class="alpine-related-thumb eco-thumb-diagram" src="assets/forest-story-layers.svg" alt="闊葉林、針闊葉混生林和針葉林的樹冠比較，沿山坡漸變。" loading="lazy" decoding="async" data-zoom-caption="林型 · 原創圖解"><a href="eco-cards.html?topic=ecology#forest-type" aria-label="閱讀林型知識卡">閱讀林型知識卡</a><button type="button" hidden class="r73-close">收起說明</button></div></details>。</div>
+      </div>
+      <p class="alp-world-swipe" aria-hidden="true">左右滑動，看三張照片 →</p>
+      <div class="alp-photo-row alp-three">
+        <figure class="alp-world-card">
+          <div class="alp-world-media"><a href="assets/eco-oak.jpg" data-zoom-caption="青剛櫟的葉片與橡實 · 攝影 chiuluan · CC BY 4.0"><img src="assets/diagram-thumbs/eco-oak.webp" width="960" height="720" alt="青剛櫟的葉片與綠色橡實" loading="lazy" decoding="async" data-zoom-caption="青剛櫟的葉片與橡實 · 攝影 chiuluan · CC BY 4.0"></a></div>
+          <figcaption><strong>青剛櫟｜橡實與殼斗</strong><span>從枝葉間找一顆綠色橡實；托住果實、帶一圈圈環紋的部分就是殼斗。</span><small>實拍</small></figcaption>
+        </figure>
+        <figure class="alp-world-card">
+          <div class="alp-world-media"><img src="assets/eco-proof-camphor-leaf.webp" width="750" height="1000" alt="樟樹的深綠葉片與淺綠新葉，左下成熟葉的葉基可見中脈與兩條向外彎的側脈" loading="lazy" decoding="async" data-zoom-caption="雲林北港的樟樹葉 · 攝影 chen ying-hsiao · CC BY-SA 4.0"></div>
+          <figcaption><strong>樟樹｜葉基的三條脈</strong><span>雲林北港實拍。從左下深綠葉的葉柄看進葉面，可找到中脈和兩條向外彎的側脈。</span><small>實拍</small></figcaption>
+        </figure>
+        <figure class="alp-world-card">
+          <div class="alp-world-media"><img src="assets/eco-forest-bird.webp" width="1080" height="720" alt="大雪山林下的雄藍腹鷴" loading="lazy" decoding="async" data-zoom-caption="大雪山的藍腹鷴 · 攝影 Cataloging Nature · CC BY 2.0"></div>
+          <figcaption><strong>藍腹鷴｜林下覓食</strong><span>大雪山實拍。雄鳥紅色的眼周和白色的尾羽，是照片裡較明顯的辨認線索。</span><small>實拍</small></figcaption>
+        </figure>
+      </div>
+      <div class="alp-prose">
+        <div class="alp-p">青剛櫟的果實帶著一個像小帽子的<details class="r73-term" data-inline-knowledge="cupule"><summary>殼斗</summary><div class="r73-card-body"><p>青剛櫟果實底下，那個帶環紋的小帽子是什麼？</p><img class="alpine-related-thumb" src="assets/forest-quercus-glauca-preview.webp" alt="青剛櫟枝葉中的綠色堅果，底部有帶環紋的殼斗。" loading="lazy" decoding="async" data-zoom-caption="殼斗 · 攝影 chiuluan · CC BY 4.0"><a href="eco-cards.html?topic=ecology#cupule" aria-label="閱讀殼斗知識卡">閱讀殼斗知識卡</a><button type="button" hidden class="r73-close">收起說明</button></div></details>，托住裡面的堅果。玉山大分的野外相機記錄到水鹿和鼠類取食擺在地面的青剛櫟橡實（依據：<a href="#src-dafen">玉山大分橡實實驗</a>）。</div>
+        <div class="alp-p">林間若出現鳥影，不妨先安靜等一等。<details class="r73-term" data-inline-knowledge="swinhoes-pheasant"><summary>藍腹鷴</summary><div class="r73-card-body"><p>從落葉間找白色羽冠和長長的白色中央尾羽。</p><img class="alpine-related-thumb" src="assets/eco-forest-bird.webp" alt="臺灣大雪山藍腹鷴實拍" loading="lazy" decoding="async" data-zoom-caption="藍腹鷴 · 攝影 Cataloging Nature · CC BY 2.0"><a href="eco-cards.html?topic=ecology#swinhoes-pheasant" aria-label="閱讀藍腹鷴知識卡">閱讀藍腹鷴知識卡</a><button type="button" hidden class="r73-close">收起說明</button></div></details>會在林地地面覓食，吃野莓和嫩芽，也會翻動腐植層找蚯蚓等小動物（依據：<a href="#src-pheasant">藍腹鷴的食性與棲所</a>）。</div>
+      </div>
+    </section>
+
+    <section class="alp-section" id="story-habitat-2" tabindex="-1" aria-labelledby="story-habitat-2-title">
+      <div class="alp-section-head">
+        <span class="alp-step">02</span>
+        <h2 id="story-habitat-2-title">混生林</h2>
+      </div>
+      <p class="alp-section-sub">霧林裡，兩種葉子的模樣相遇</p>
+      <div class="alp-prose">
+        <p>在阿里山的中海拔森林，可以見到檜木與闊葉樹一起生長。檜木屬於針葉樹，葉片卻不一定像一根針：紅檜與臺灣扁柏的小葉像鱗片一樣貼在小枝上（依據：<a href="#src-scale">檜木鱗葉</a>）。</p>
+        <div class="alp-p">針葉樹和闊葉樹混在一起生長的森林，稱為<details class="r73-term" data-inline-knowledge="mixed-forest"><summary>針闊葉混生林</summary><div class="r73-card-body"><p>當針葉樹和闊葉樹都在同一片林子裡，怎麼辨認？</p><img class="alpine-related-thumb" src="assets/eco-forest.webp" alt="阿里山林中高大的紅檜與下方植被。" loading="lazy" decoding="async" data-zoom-caption="針闊葉混生林 · 攝影 Naplee12 · CC BY-SA 3.0"><a href="eco-cards.html?topic=ecology#mixed-forest" aria-label="閱讀針闊葉混生林知識卡">閱讀針闊葉混生林知識卡</a><button type="button" hidden class="r73-close">收起說明</button></div></details>。有些地方檜木較多，有些地方則是闊葉樹占多數。</div>
+      </div>
+      <div class="alp-figure-row alp-tall">
+        <figure class="alp-diagram-card">
+          <div class="alp-visual alp-photo"><img src="assets/eco-forest.webp" width="600" height="800" alt="霧中的阿里山紅檜巨木與林下植被" loading="lazy" decoding="async" data-zoom-caption="阿里山的紅檜與林下植被 · 攝影 Naplee12 · CC BY-SA 3.0"></div>
+          <figcaption>實拍｜阿里山森林遊樂區的紅檜巨木與林下植被。只憑遠景，不能把每一團綠葉都認成闊葉樹。</figcaption>
+        </figure>
+        <aside class="alp-takeaways" aria-label="在混生林裡比一比">
+          <h3>在混生林裡比一比</h3>
+          <ul>
+            <li><strong>紅檜</strong>：扁平小枝上貼著一片片鱗片葉。</li>
+            <li><details class="r73-term" data-inline-knowledge="taiwan-maple"><summary>臺灣紅榨槭</summary><div class="r73-card-body"><p>先找葉緣的淺裂口，再找連接葉片的葉柄。</p><img class="alpine-related-thumb" src="assets/eco-maple-specimen.jpg" alt="來源標為臺灣紅榨槭的兩片葉標本實拍，非活株現地照片" loading="lazy" decoding="async" data-zoom-caption="臺灣紅榨槭 · 攝影 Echoecoeco · CC BY-SA 4.0"><a href="eco-cards.html?topic=ecology#taiwan-maple" aria-label="閱讀臺灣紅榨槭知識卡">閱讀臺灣紅榨槭知識卡</a><button type="button" hidden class="r73-close">收起說明</button></div></details>：葉片寬，輪廓淺裂，葉緣有鋸齒。</li>
+            <li><details class="r73-term" data-inline-knowledge="mikado-pheasant"><summary>帝雉</summary><div class="r73-card-body"><p>從尾羽上的白色橫紋認出雄帝雉。</p><img class="alpine-related-thumb" src="assets/eco-mikado-real.jpg" alt="臺灣雄帝雉實拍，藍黑羽毛與帶白色橫紋的長尾" loading="lazy" decoding="async" data-zoom-caption="帝雉 · 攝影 pondhawk · CC BY 2.0"><a href="eco-cards.html?topic=ecology#mikado-pheasant" aria-label="閱讀帝雉知識卡">閱讀帝雉知識卡</a><button type="button" hidden class="r73-close">收起說明</button></div></details>（黑長尾雉）：雄鳥長尾上有一條條淺色橫紋；雄藍腹鷴則是醒目的白色中央尾羽。</li>
+          </ul>
+        </aside>
+      </div>
+      <div class="alp-prose">
+        <p>林業試驗所從紅檜根部檢出與根共生的叢枝菌根菌（依據：<a href="#src-amf">紅檜林的叢枝菌根菌</a>）。臺灣紅榨槭是臺灣特有樹種，也是靛色琉灰蝶幼蟲的寄主植物，幼蟲會取食新芽和嫩葉（依據：<a href="#src-maple">臺灣紅榨槭</a>、<a href="#src-lycaenid">靛色琉灰蝶的幼蟲寄主</a>）。</p>
+      </div>
+    </section>
+
+    <section class="alp-section" id="story-forest-lives" tabindex="-1" aria-labelledby="story-forest-lives-title">
+      <div class="alp-section-head">
+        <span class="alp-step">03</span>
+        <h2 id="story-forest-lives-title">樹上的生活</h2>
+      </div>
+      <p class="alp-section-sub">樹幹與樹梢，還有哪些生活空間？</p>
+      <div class="alp-prose">
+        <div class="alp-p">巨木底下有植物，抬頭看，連離地好幾公尺的樹幹上也有。下面這張澳洲的近照裡，樹幹上長著好幾叢向外張開的長葉，那是鳥巢蕨。植物附著在另一棵樹上生長、但不是寄生，這樣的生長方式稱為<details class="r73-term" data-inline-knowledge="epiphyte"><summary>附生</summary><div class="r73-card-body"><p>鳥巢蕨長在樹上，水分和養分從哪裡來？</p><img class="alpine-related-thumb" src="assets/forest-dorrigo-epiphyte-454.webp" alt="數叢鳥巢蕨從樹幹不同高度向外展開。" loading="lazy" decoding="async" data-zoom-caption="附生 · 攝影 Cgoodwin · CC BY-SA 3.0"><a href="eco-cards.html?topic=ecology#epiphyte" aria-label="閱讀附生知識卡">閱讀附生知識卡</a><button type="button" hidden class="r73-close">收起說明</button></div></details>。</div>
+        <div class="alp-p">臺灣的森林裡也能在樹幹上找到<details class="r73-term" data-inline-knowledge="bird-nest-fern-antiquum"><summary>山蘇花</summary><div class="r73-card-body"><p>沿樹幹找到放射展開的一叢長帶狀葉。</p><img class="alpine-related-thumb" src="assets/eco-evidence-fern.webp" alt="臺灣野外的山蘇花附著在樹幹上，長帶狀葉由中心向外展開" loading="lazy" decoding="async" data-zoom-caption="山蘇花 · 攝影 Cheng-Te Hsu · CC BY 4.0"><a href="eco-cards.html?topic=ecology#bird-nest-fern-antiquum" aria-label="閱讀山蘇花知識卡">閱讀山蘇花知識卡</a><button type="button" hidden class="r73-close">收起說明</button></div></details>。福山的野外試驗顯示，山蘇花累積的腐植質可以保水，減輕鄰近一種附生蕨的缺水壓力（依據：<a href="#src-fern">附生蕨保水試驗</a>）。</div>
+        <div class="alp-p">把視線往上移，<details class="r73-term" data-inline-knowledge="pallas-squirrel"><summary>赤腹松鼠</summary><div class="r73-card-body"><p>看樹幹上那條蓬鬆的尾巴。</p><img class="alpine-related-thumb" src="assets/eco-evidence-squirrel.webp" alt="赤腹松鼠在樹枝上轉頭，側面可見蓬鬆長尾及前肢內側紅棕色毛" loading="lazy" decoding="async" data-zoom-caption="赤腹松鼠 · 攝影 Yung-Lun Lin · CC BY 4.0"><a href="eco-cards.html?topic=ecology#pallas-squirrel" aria-label="閱讀赤腹松鼠知識卡">閱讀赤腹松鼠知識卡</a><button type="button" hidden class="r73-close">收起說明</button></div></details>能沿樹幹攀上樹冠，<details class="r73-term" data-inline-knowledge="formosan-macaque"><summary>臺灣獼猴</summary><div class="r73-card-body"><p>順著較粗的枝條找臺灣獼猴的身影。</p><img class="alpine-related-thumb" src="assets/eco-evidence-macaque.webp" alt="臺灣獼猴站在草地上，長尾明顯向上彎起" loading="lazy" decoding="async" data-zoom-caption="臺灣獼猴 · 攝影 Yung-Lun Lin · CC BY 4.0"><a href="eco-cards.html?topic=ecology#formosan-macaque" aria-label="閱讀臺灣獼猴知識卡">閱讀臺灣獼猴知識卡</a><button type="button" hidden class="r73-close">收起說明</button></div></details>也會利用伸出的粗枝活動。臺灣的野外研究記錄到，獼猴會把吃下的部分種子帶到離母樹一段距離的地方（依據：<a href="#src-macaque">臺灣獼猴種子傳播研究</a>）。</div>
+      </div>
+      <p class="alp-world-swipe" aria-hidden="true">左右滑動，看兩張照片 →</p>
+      <div class="alp-photo-row">
+        <figure class="alp-world-card">
+          <div class="alp-world-media"><a href="assets/forest-dorrigo-epiphyte-757.webp" data-zoom-caption="澳洲多里戈國家公園樹幹上的鳥巢蕨 · 攝影 Cgoodwin · CC BY-SA 3.0"><img src="assets/forest-dorrigo-epiphyte-454.webp" width="454" height="750" alt="右側樹幹從低處到高處長著好幾叢鳥巢蕨，每叢的長葉從靠近樹幹的位置向外張開" loading="lazy" decoding="async" data-zoom-caption="澳洲多里戈國家公園樹幹上的鳥巢蕨 · 攝影 Cgoodwin · CC BY-SA 3.0"></a></div>
+          <figcaption><strong>鳥巢蕨｜長在樹幹上</strong><span>澳洲多里戈國家公園。右側樹幹從低處到高處長著好幾叢，長葉從靠近樹幹的中心向外張開。</span><small>實拍</small></figcaption>
+        </figure>
+        <figure class="alp-world-card">
+          <div class="alp-world-media"><img src="assets/eco-proof-squirrel-belly.webp" width="1200" height="900" alt="一隻赤腹松鼠頭朝下攀在樹幹上，靠近樹皮的腹側露出紅棕毛" loading="lazy" decoding="async" data-zoom-caption="臺北的赤腹松鼠 · 攝影 W Rao · CC BY 4.0"></div>
+          <figcaption><strong>赤腹松鼠｜頭朝下攀樹</strong><span>臺北實拍。頭朝下攀在樹幹上時，靠樹皮一側露出紅棕色的腹毛。</span><small>實拍</small></figcaption>
+        </figure>
+      </div>
+      <details class="alp-more">
+        <summary>松鼠帶走的種子，後來會發芽嗎？</summary>
+        <div class="alp-more-body">
+          <p>一項印度苦櫧研究在樹冠拍到赤腹松鼠取食種子；研究另外追蹤擺在地面的試驗種子，其中有種子萌發，但沒有紀錄把這些種子連到赤腹松鼠（依據：<a href="#src-castanopsis">亞熱帶森林的種子取食研究</a>）。</p>
+          <p>臺北植物園的行為研究曾記錄赤腹松鼠把食物藏進表層土裡（依據：<a href="#src-tbg-behavior">臺北植物園的行為研究</a>）。要知道被帶走的種子後來有沒有萌發，還得持續追蹤同一顆種子。</p>
+        </div>
+      </details>
+      <details class="alp-more">
+        <summary>白面鼯鼠怎麼從這棵樹移到另一棵？</summary>
+        <div class="alp-more-body">
+          <p>白面鼯鼠白天多在樹洞休息，夜裡才到樹梢活動。牠不像鳥一樣拍動翅膀，而是張開前後肢之間的皮膜，從枝頭滑翔到另一棵樹。觀察時，除了找動物，也可以留意起跳的枝條、落腳的樹，以及樹與樹之間的空間（依據：<a href="#src-flying-squirrel">科博館｜白面鼯鼠</a>）。</p>
+        </div>
+      </details>
+    </section>
+
+    <section class="alp-section" id="story-habitat-3" tabindex="-1" aria-labelledby="story-habitat-3-title"><span id="story-fir-leaves" aria-hidden="true"></span>
+      <div class="alp-section-head">
+        <span class="alp-step">04</span>
+        <h2 id="story-habitat-3-title">針葉林</h2>
+      </div>
+      <p class="alp-section-sub">再往高處，針葉樹成了主角</p>
+      <div class="alp-prose">
+        <div class="alp-p">到了更高的山地，有些坡面大半是<details class="r73-term" data-inline-knowledge="taiwan-fir"><summary>臺灣冷杉</summary><div class="r73-card-body"><p>遠看尖塔樹冠，近看站在枝上的雌毬果。</p><img class="alpine-related-thumb" src="assets/eco-fir.webp" alt="玉山臺灣冷杉林實拍" loading="lazy" decoding="async" data-zoom-caption="臺灣冷杉 · 攝影 HK James Ho · CC BY-SA 2.0"><a href="eco-cards.html?topic=ecology#taiwan-fir" aria-label="閱讀臺灣冷杉知識卡">閱讀臺灣冷杉知識卡</a><button type="button" hidden class="r73-close">收起說明</button></div></details>或鐵杉。原先高低、寬窄各異的樹冠，在這些針葉林裡常呈現相似的尖塔形輪廓。</div>
+      </div>
+      <p class="alp-world-swipe" aria-hidden="true">左右滑動，比較遠景與近景 →</p>
+      <div class="alp-photo-row">
+        <figure class="alp-world-card">
+          <div class="alp-world-media"><img src="assets/eco-fir.webp" width="1280" height="853" alt="玉山坡地成片生長的臺灣冷杉" loading="lazy" decoding="async" data-zoom-caption="玉山的臺灣冷杉林 · 攝影 HK James Ho · CC BY-SA 2.0"></div>
+          <figcaption><strong>遠景｜玉山冷杉林</strong><span>尖塔形的樹冠一棵挨著一棵，直到林緣才露出開闊的坡面。</span><small>實拍</small></figcaption>
+        </figure>
+        <figure class="alp-world-card">
+          <div class="alp-world-media"><img src="assets/forest-fir-foliage.jpg" width="1100" height="729" alt="武嶺臺灣冷杉的細長綠葉與向上直立的紫紅幼毬果" loading="lazy" decoding="async" data-zoom-caption="武嶺的臺灣冷杉枝葉 · 攝影 Yel D’ohan；MPF 調光調色 · CC BY-SA 4.0"></div>
+          <figcaption><strong>近景｜武嶺的臺灣冷杉</strong><span>沿小枝找細長的葉，再找向上直立的紫紅色幼毬果。</span><small>實拍</small></figcaption>
+        </figure>
+      </div>
+      <div class="alp-prose">
+        <div class="alp-p">走到枝條旁邊，先沿小枝找一片細長的葉，再找直立的紫紅色<details class="r73-term" data-inline-knowledge="seed-cone"><summary>毬果</summary><div class="r73-card-body"><p>冷杉枝條上直立的紫紅色「小塔」，種子藏在哪裡？</p><img class="alpine-related-thumb" src="assets/forest-fir-foliage.jpg" alt="綠色冷杉枝葉間有數個向上直立的紫紅色幼毬果。" loading="lazy" decoding="async" data-zoom-caption="毬果 · 攝影 Yel D’ohan；MPF 調光調色 · CC BY-SA 4.0"><a href="eco-cards.html?topic=ecology#seed-cone" aria-label="閱讀毬果知識卡">閱讀毬果知識卡</a><button type="button" hidden class="r73-close">收起說明</button></div></details>。這是還在生長的雌毬果，種子會在鱗片上發育；點圖放大，可以看見鱗片一片片疊起來。</div>
+        <p>遠景和近景回答不同的問題：遠景看這片山坡是否有成片的尖塔形樹冠，近景才看得到一片葉和一枚毬果。兩張照片拍自不同地點，近照不是遠景中某棵樹的放大。</p>
+      </div>
+      <details class="alp-more">
+        <summary>枝葉間的火冠戴菊鳥</summary>
+        <div class="alp-more-body">
+          <p>針葉林不只有樹。火冠戴菊鳥是臺灣特有種，會出現在中、高海拔的針葉林，主要吃昆蟲（依據：<a href="#src-regulus">火冠戴菊鳥</a>）。若在枝葉間看見一隻小鳥，可以先觀察牠停在哪裡、正在啄食什麼，再留意臉頰和頭頂的顏色，不要只憑一瞬間的鳥影判定種類。</p>
+        </div>
+      </details>
+    </section>
+
+    <section class="alp-section" id="story-concept-1" tabindex="-1" aria-labelledby="story-concept-1-title"><span id="story-water" aria-hidden="true"></span>
+      <div class="alp-section-head">
+        <span class="alp-step">05</span>
+        <h2 id="story-concept-1-title">氣溫與霧</h2>
+      </div>
+      <p class="alp-section-sub">氣溫變低、霧氣變多，樹的生長怎麼變？</p>
+      <div class="alp-prose">
+        <p>從青剛櫟、紅檜一路看到冷杉，葉片幫我們認出了不同的樹。為什麼一路上換了這麼多樹？海拔升高時，先改變的是樹生活的環境。</p>
+        <div class="alp-p">同一座山往上走，氣溫通常會下降。適合溫暖坡地的樹到了高處可能長得很慢，較能適應低溫的樹反而有機會在這裡長成一片森林。樹幹要變粗，必須產生新的細胞；樹皮內側有一層能分裂出新細胞的組織，叫作<details class="r73-term" data-inline-knowledge="vascular-cambium"><summary>形成層</summary><div class="r73-card-body"><p>樹幹怎麼慢慢長粗？到樹皮內側找這圈薄薄的形成層。</p><img class="alpine-related-thumb eco-thumb-diagram" src="assets/card-diagrams/vascular-cambium.svg" alt="樹幹橫切示意。形成層是綠色薄環，朝內產生木質部，朝外產生韌皮部。" loading="lazy" decoding="async" data-zoom-caption="形成層 · 原創圖解"><a href="eco-cards.html?topic=ecology#vascular-cambium" aria-label="閱讀形成層知識卡">閱讀形成層知識卡</a><button type="button" hidden class="r73-close">收起說明</button></div></details>。一項挪威雲杉的小規模實驗將一段樹幹持續降溫，約一個月後，該處形成層的活動減弱，正在膨大的新細胞也變少（依據：<a href="#src-cambium">Gričar 等，2006</a>）。這說明低溫會影響新組織的生長，但不能直接當成臺灣每種樹的溫度界線。</div>
+      </div>
+      <div class="alp-figure-row alp-tall">
+        <figure class="alp-diagram-card">
+          <div class="alp-visual alp-fit"><img src="assets/forest-temperature-water.svg" width="600" height="760" alt="兩格示意圖：上格濕潤空氣沿山坡上升、冷卻，山頂附近可能成霧；下格枝葉攔下霧滴，部分水滴落到地面" loading="lazy" decoding="async" data-zoom-caption="森林 · 霧水進入森林的兩個過程 · 原創概念圖"></div>
+          <figcaption>原創概念圖｜概略示意，非實測。</figcaption>
+        </figure>
+        <aside class="alp-takeaways" aria-label="水不只來自下雨">
+          <h3>水不只來自下雨</h3>
+          <ol>
+            <li><b>1</b><span>濕潤空氣沿坡上升、冷卻，水氣足夠時可能成霧。</span></li>
+            <li><b>2</b><span>枝葉攔下霧裡的小水滴，部分水再滴到地面。</span></li>
+            <li><b>3</b><span>常起霧的地方較潮濕、日照較少，也影響哪些樹能在這裡生長。</span></li>
+          </ol>
+        </aside>
+      </div>
+      <div class="alp-prose">
+        <p>水分並不只看下了多少雨。潮濕空氣沿山坡上升、冷卻，在適合的條件下形成雲霧；枝葉攔下霧裡的小水滴後，部分水再滴到地面，進入土壤（依據：<a href="#src-cloudforest">山地霧林</a>、<a href="#src-nps-cloud">NPS｜雲霧林</a>、<a href="#src-throughfall">穿落水與土壤水</a>）。</p>
+      </div>
+    </section>
+
+    <section class="alp-section" id="story-concept-2" tabindex="-1" aria-labelledby="story-concept-2-title"><span id="story-soil" aria-hidden="true"></span><span id="story-habitat-4" aria-hidden="true"></span>
+      <div class="alp-section-head">
+        <span class="alp-step">06</span>
+        <h2 id="story-concept-2-title">坡向與季風</h2>
+      </div>
+      <p class="alp-section-sub">同樣的高度，一定長著相同的樹嗎？</p>
+      <div class="alp-prose">
+        <p>想像翻過山脊，走到海拔相近的另一側。原先迎面吹來的濕風被山擋住了，即使高度幾乎沒變，樹木得到的水分也可能不同。</p>
+        <div class="alp-p">山坡朝向哪個方向，稱為<details class="r73-term" data-inline-knowledge="slope-aspect"><summary>坡向</summary><div class="r73-card-body"><p>海拔差不多，為什麼山脊兩側的森林還是不一樣？</p><img class="alpine-related-thumb eco-thumb-diagram" src="assets/forest-story-monsoon.svg" alt="濕潤空氣從左方吹來，沿迎風坡升高，再往右側背風坡下降的示意。" loading="lazy" decoding="async" data-zoom-caption="坡向 · 原創圖解"><a href="eco-cards.html?topic=ecology#slope-aspect" aria-label="閱讀坡向知識卡">閱讀坡向知識卡</a><button type="button" hidden class="r73-close">收起說明</button></div></details>。朝向不同，一天之中曬到陽光的時間可能不同，土壤乾得也有快有慢；哪一面容易起霧，還要看當季的風從哪裡來（依據：<a href="#src-aspect">植群調查的環境因子與坡向</a>）。</div>
+      </div>
+      <div class="alp-figure-row alp-tall">
+        <figure class="alp-diagram-card">
+          <div class="alp-visual alp-fit"><img src="assets/forest-story-monsoon.svg" width="600" height="580" alt="迎風坡與背風坡示意：濕潤氣流由左吹來，沿迎風坡上升冷卻、可能形成雲雨；越過山脊後下沉增溫，背風側可能較乾" loading="lazy" decoding="async" data-zoom-caption="森林 · 迎風坡與背風坡 · 原創概念圖"></div>
+          <figcaption>原創概念圖｜假設濕潤氣流由左吹來，概略示意。</figcaption>
+        </figure>
+        <aside class="alp-takeaways" aria-label="迎風側與背風側">
+          <h3>迎風側與背風側</h3>
+          <ul>
+            <li><strong>迎風側</strong>：空氣上升冷卻，水氣充足時可形成雲雨。</li>
+            <li><strong>背風側</strong>：越過山脊的空氣下沉增溫，可能較乾。</li>
+            <li><strong>實際情形</strong>：仍受風向、水氣與天氣系統影響（依據：<a href="#src-wmo">地形抬升</a>）。</li>
+          </ul>
+        </aside>
+      </div>
+      <div class="alp-prose">
+        <p>腳下的土也重要。雨落到地上，有的水很快就沿土層排走，有的會留下來讓樹根吸收；即使兩處山坡下了同樣多的雨，根能得到的水也可能不同。過去的颱風或山火，還可能讓原本長在坡上的樹換了一批。</p>
+      </div>
+      <div class="alp-figure-row alp-tall">
+        <figure class="alp-diagram-card">
+          <div class="alp-visual alp-fit"><img src="assets/forest-story-hengchun.svg" width="480" height="620" alt="南仁山上圖的迎風林較矮、樹冠有空隙，下圖的背風林較高、樹冠相連" loading="lazy" decoding="async" data-zoom-caption="南仁山迎風林與背風林 · 林相示意"></div>
+          <figcaption>林相示意｜依科博館的南仁山林相描述繪製，圖中樹高未按比例。</figcaption>
+        </figure>
+        <aside class="alp-takeaways" aria-label="南仁山林相重點">
+          <h3>南仁山：迎風的一側比較矮</h3>
+          <ul>
+            <li>恆春半島的南仁山，冬半年東北季風吹上山坡（依據：<a href="#src-monsoon">季風介紹</a>、<a href="#src-nanren">南仁山步道與生態</a>）。</li>
+            <li>長期迎風的一側樹冠較低，樹與樹之間留有空隙；背風處的樹較高，樹冠連得較密。</li>
+            <li>科博館記錄的迎風林約高 3–5 公尺，背風林可達 15–20 公尺（依據：<a href="#src-nmns-monsoon">季風雨林區</a>）。要估計風對樹高的影響，還得比較兩側的海拔、土壤與樹種。</li>
+          </ul>
+        </aside>
+      </div>
+    </section>
+
+    <section class="alp-section" id="story-comparison" tabindex="-1" aria-labelledby="story-comparison-title">
+      <div class="alp-section-head">
+        <span class="alp-step">07</span>
+        <h2 id="story-comparison-title">森林植群帶</h2>
+      </div>
+      <p class="alp-section-sub">把沿途的變化整理起來</p>
+      <div class="alp-prose">
+        <div class="alp-p">眼前這片林子主要長著哪些樹？闊葉林、針葉林和針闊葉混生林，都是用樹木組成描述一片森林的林型。把視線拉遠，沿山坡整理森林群落的帶狀分布，就得到<details class="r73-term" data-inline-knowledge="forest-vegetation-belt"><summary>森林植群帶</summary><div class="r73-card-body"><p>沿同一座山往上走，森林為什麼會呈帶狀分布？</p><img class="alpine-related-thumb eco-thumb-diagram" src="assets/forest-story-layers.svg" alt="示意山坡上森林組成沿海拔逐漸變化，分布彼此交錯。" loading="lazy" decoding="async" data-zoom-caption="森林植群帶 · 原創圖解"><a href="eco-cards.html?topic=ecology#forest-vegetation-belt" aria-label="閱讀森林植群帶知識卡">閱讀森林植群帶知識卡</a><button type="button" hidden class="r73-close">收起說明</button></div></details>，例如榕楠林帶、櫟林帶與冷杉林帶；玉山的櫟林帶內，就能見到常綠闊葉林、檜木針葉林與混生林交錯（依據：<a href="#src-ysnp-plant">玉山國家公園｜植物與植群帶</a>、<a href="#src-belt">玉山植群帶</a>）。</div>
+      </div>
+      <div class="alp-figure-row alp-tall">
+        <figure class="alp-diagram-card">
+          <div class="alp-visual alp-fit"><img src="assets/forest-story-layers.svg" width="600" height="650" alt="林型隨海拔變化的概略示意：由低到高為闊葉林、混生林、針葉林，林型之間以波浪虛線表示交錯" loading="lazy" decoding="async" data-zoom-caption="森林 · 林型隨海拔的概略趨勢 · 原創概念圖"></div>
+          <figcaption>原創概念圖｜概略趨勢，非實測或固定界線。</figcaption>
+        </figure>
+        <aside class="alp-takeaways" aria-label="三種林型">
+          <h3>沿著山坡由高往低讀</h3>
+          <ol>
+            <li><b>1</b><span><strong>針葉林</strong>：遠看成片尖塔狀樹冠，再近看枝葉確認。</span></li>
+            <li><b>2</b><span><strong>混生林</strong>：闊葉樹與針葉樹一起生長，兩邊沒有整齊分界。</span></li>
+            <li><b>3</b><span><strong>闊葉林</strong>：先認展開的葉片，再看整片林子哪類樹最多。</span></li>
+          </ol>
+        </aside>
+      </div>
+      <div class="alp-question" id="story-practice">
+        <h3>下次走進森林，可以怎麼看？</h3>
+        <p>挑兩處高度相近的山坡，各記下最常見的葉形、樹冠的高度，以及站在林下能感受到多少陽光。只看一處很難解釋的事，放在一起往往比較容易看出差別。</p>
+        <p>假設一側常起霧、另一側日照較多，兩邊長的樹也不同。要弄清楚水分和光照各起了什麼作用，你會在兩側各記錄什麼？</p>
+      <details class="alp-more">
+        <summary>看一種參考想法</summary>
+        <div class="alp-more-body">
+          <p>常起霧的一側，枝葉可攔截霧滴，光照條件也可能不同；這些差異可能讓適應潮濕或耐陰的樹種較有優勢。要檢查這個解釋，可以記錄兩側的起霧頻率、林下光照、土壤濕度與樹種組成，也要比較土壤、風勢和擾動歷史，不能只看到霧，就認定它是唯一原因。</p>
+        </div>
+      </details>
+      </div>
+    </section>
+  </div>
+
   <footer class="article-footer">
-      <!-- article-more:start --><aside class="article-more" id="article-more" aria-label="閱讀與探索">
-        <section><h2>相關生態閱讀</h2><ul><li><div class="reading-progress-card" data-recommendation-article="ecosystem-alpine-story.html"><a class="article-recommendation-link" href="ecosystem-alpine-story.html" id="recommend-ecosystem-alpine-story" data-reading-recommendation>
-      <span class="reading-finished-label" data-reading-finished hidden>已讀完</span><strong>高山：為什麼有些山坡只見箭竹？</strong><span>從草坡到岩稜，看看高山的植物、鳥類與生長條件。</span><span class="article-recommendation-reason">共同觀念：臺灣冷杉</span>
-    </a>
-      <a class="reading-card-continue" data-reading-resume hidden></a>
-    </div></li></ul></section>
-        <a class="article-series-all" href="articles.html?topic=ecology&amp;content=article">看更多生態文章</a>
-        <section><h2>去棲地探索</h2><ul><li><a class="article-recommendation-link" href="ecosystem-forest.html">森林</a></li></ul></section>
-      </aside><!-- article-more:end -->
-      <p class="article-toc-return"><a href="#diagram">回到圖解開頭</a></p>
-</footer>
-  </main>
-<script src="reader-rail-pilot.js?v=diagram-1" defer></script></body>
+    <div class="eco-end-bar"><p class="article-toc-return"><a href="#diagram">↑ 回到文章開頭</a></p><span data-eco-done-slot></span></div>
+    <!-- article-more:start --><aside class="article-more alp-ending-grid" id="article-more" aria-label="延伸閱讀與探索">
+      <section class="alp-ending-box">
+        <h2>相關生態閱讀</h2>
+        <ul>
+          <li><div class="reading-progress-card" data-recommendation-article="ecosystem-alpine-story.html">
+              <a class="article-recommendation-link" href="ecosystem-alpine-story.html" id="recommend-ecosystem-alpine-story" data-reading-recommendation>
+                <span class="reading-finished-label" data-reading-finished hidden>已讀完</span>
+                <strong>高山：為什麼有些山坡只見箭竹？</strong>
+                <span>從草坡到岩稜，看看高山的植物、鳥類與生長條件。</span>
+                <span class="article-recommendation-reason">共同觀念：臺灣冷杉</span>
+              </a>
+              <a class="reading-card-continue" data-reading-resume hidden></a>
+            </div></li>
+        </ul>
+        <p class="eco-more-link"><a class="article-series-all" href="articles.html?topic=ecology&amp;content=article">看更多生態文章 →</a></p>
+      </section>
+      <section class="alp-ending-box">
+        <h2>去棲地場景探索</h2>
+        <ul>
+          <li><a class="article-recommendation-link" href="ecosystem-forest.html">走進森林棲地場景 →</a></li>
+          <li><a class="article-recommendation-link" href="ecosystem-alpine.html">往上走到高山場景 →</a></li>
+        </ul>
+      </section>
+    </aside><!-- article-more:end -->
+    <details class="eco-sources" id="sources" tabindex="-1"><summary><h2 id="diagram-sources-title"><span id="page=sources">圖片與資料來源</span></h2><span class="eco-sources-count">照片 18 · 圖解 5 · 資料 33</span></summary><div class="eco-sources-body"><span id="story-sources" aria-hidden="true"></span><h3>照片</h3><ol class="eco-src-list">
+<li id="plate-1"><a class="eco-src-num" href="assets/forest-quercus-glauca.jpg" data-diagram-asset aria-label="放大圖片 · 青剛櫟｜展開的闊葉" data-zoom-caption="青剛櫟｜展開的闊葉 · 攝影 chiuluan · CC BY 4.0">1</a><div><span id="plate-3" aria-hidden="true"></span><span id="plate-7" aria-hidden="true"></span><strong>青剛櫟｜展開的闊葉</strong><span class="eco-src-use">開篇觀察：葉面與中脈。本站縮圖。</span><span class="eco-src-credit"><a href="https://commons.wikimedia.org/wiki/File:Quercus_Glauca.jpg">chiuluan</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></span></div></li>
+<li id="plate-2"><a class="eco-src-num" href="assets/forest-red-cypress-leaves.jpg" data-diagram-asset aria-label="放大圖片 · 紅檜｜貼著小枝的鱗片葉" data-zoom-caption="紅檜｜貼著小枝的鱗片葉 · 攝影 天問 小窩 · CC BY 2.0">2</a><div><strong>紅檜｜貼著小枝的鱗片葉</strong><span class="eco-src-use">開篇觀察：鱗片葉與雄毬花。本站縮圖。</span><span class="eco-src-credit"><a href="https://commons.wikimedia.org/wiki/File:紅檜_(比扁柏分枝多)_1_Chamaecyparis_formosensis.jpg">天問 小窩</a> · <a href="https://creativecommons.org/licenses/by/2.0/">CC BY 2.0</a></span></div></li>
+<li id="plate-6"><a class="eco-src-num" href="assets/eco-oak.jpg" data-diagram-asset aria-label="放大圖片 · 青剛櫟｜橡實與殼斗" data-zoom-caption="青剛櫟｜橡實與殼斗 · 攝影 chiuluan · CC BY 4.0">3</a><div><strong>青剛櫟｜橡實與殼斗</strong><span class="eco-src-use">第一節：臺灣實拍，橡實底部的殼斗。本站縮圖。</span><span class="eco-src-credit"><a href="https://commons.wikimedia.org/wiki/File:Quercus_Glauca.jpg">chiuluan</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></span></div></li>
+<li id="plate-9"><a class="eco-src-num" href="assets/eco-proof-camphor-leaf.webp" data-diagram-asset aria-label="放大圖片 · 雲林北港｜樟樹葉" data-zoom-caption="雲林北港｜樟樹葉 · 攝影 chen ying-hsiao · CC BY-SA 4.0">4</a><div><strong>雲林北港｜樟樹葉</strong><span class="eco-src-use">第一節與樟樹小卡：葉基的中脈與側脈。本站等比縮圖並轉為 WebP。</span><span class="eco-src-credit"><a href="https://www.inaturalist.org/photos/114133601">chen ying-hsiao</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a></span></div></li>
+<li id="plate-8"><a class="eco-src-num" href="assets/eco-forest-bird.webp" data-diagram-asset aria-label="放大圖片 · 大雪山｜藍腹鷴" data-zoom-caption="大雪山｜藍腹鷴 · 攝影 Cataloging Nature · CC BY 2.0">5</a><div><strong>大雪山｜藍腹鷴</strong><span class="eco-src-use">第一節與藍腹鷴小卡。本站縮圖。</span><span class="eco-src-credit"><a href="https://commons.wikimedia.org/wiki/File:2014-03-28_Lophura_swinhoii_%28Swinhoe%27s_Pheasant%29.jpg">Cataloging Nature</a> · <a href="https://creativecommons.org/licenses/by/2.0/">CC BY 2.0</a></span></div></li>
+<li id="plate-4"><a class="eco-src-num" href="assets/eco-forest.webp" data-diagram-asset aria-label="放大圖片 · 阿里山｜紅檜與林下植被" data-zoom-caption="阿里山｜紅檜與林下植被 · 攝影 Naplee12 · CC BY-SA 3.0">6</a><div><span id="plate-11" aria-hidden="true"></span><strong>阿里山｜紅檜與林下植被</strong><span class="eco-src-use">第二節與混生林小卡。本站縮圖。</span><span class="eco-src-credit"><a href="https://commons.wikimedia.org/wiki/File:Red_Cypress_Alishan.jpg">Naplee12</a> · <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a></span></div></li>
+<li id="plate-10"><a class="eco-src-num" href="assets/eco-evidence-cypress.webp" data-diagram-asset aria-label="放大圖片 · 臺灣｜紅檜扁平小枝" data-zoom-caption="臺灣｜紅檜扁平小枝 · 攝影 曾昱承 Yu-Cheng Zeng · CC BY 4.0">7</a><div><strong>臺灣｜紅檜扁平小枝</strong><span class="eco-src-use">紅檜小卡：貼合小枝的鱗片葉。站內等比縮圖並轉為 WebP。</span><span class="eco-src-credit"><a href="https://www.inaturalist.org/photos/386832041">曾昱承 Yu-Cheng Zeng</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></span></div></li>
+<li id="plate-12"><a class="eco-src-num" href="assets/forest-dorrigo-epiphyte-757.webp" data-diagram-asset aria-label="放大圖片 · 澳洲多里戈國家公園｜樹幹上的鳥巢蕨" data-zoom-caption="澳洲多里戈國家公園｜樹幹上的鳥巢蕨 · 攝影 Cgoodwin · CC BY-SA 3.0">8</a><div><strong>澳洲多里戈國家公園｜樹幹上的鳥巢蕨</strong><span class="eco-src-use">第三節與附生小卡，2008 年拍攝。本站等比縮圖，未裁切。</span><span class="eco-src-credit"><a href="https://commons.wikimedia.org/wiki/File:Asplenium_nidus.jpg">Cgoodwin</a> · <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a></span></div></li>
+<li id="plate-13"><a class="eco-src-num" href="assets/eco-proof-squirrel-belly.webp" data-diagram-asset aria-label="放大圖片 · 臺北｜赤腹松鼠" data-zoom-caption="臺北｜赤腹松鼠 · 攝影 W Rao · CC BY 4.0">9</a><div><strong>臺北｜赤腹松鼠</strong><span class="eco-src-use">第三節：靠樹皮一側的紅棕色腹毛。本站等比縮圖並轉為 WebP。</span><span class="eco-src-credit"><a href="https://www.inaturalist.org/photos/411386901">W Rao</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></span></div></li>
+<li id="plate-5"><a class="eco-src-num" href="assets/eco-fir.webp" data-diagram-asset aria-label="放大圖片 · 玉山｜臺灣冷杉林" data-zoom-caption="玉山｜臺灣冷杉林 · 攝影 HK James Ho · CC BY-SA 2.0">10</a><div><span id="plate-14" aria-hidden="true"></span><span id="plate-15" aria-hidden="true"></span><strong>玉山｜臺灣冷杉林</strong><span class="eco-src-use">第四節與臺灣冷杉小卡：遠景的樹冠輪廓。本站縮圖。</span><span class="eco-src-credit"><a href="https://commons.wikimedia.org/wiki/File:Abies_kawakamii_forest.jpg">HK James Ho</a> · <a href="https://creativecommons.org/licenses/by-sa/2.0/">CC BY-SA 2.0</a></span></div></li>
+<li id="plate-16"><a class="eco-src-num" href="assets/forest-fir-foliage.jpg" data-diagram-asset aria-label="放大圖片 · 武嶺｜臺灣冷杉枝葉與幼毬果" data-zoom-caption="武嶺｜臺灣冷杉枝葉與幼毬果 · 攝影 Yel D’ohan；MPF 調光調色 · CC BY-SA 4.0">11</a><div><strong>武嶺｜臺灣冷杉枝葉與幼毬果</strong><span class="eco-src-use">第四節與毬果小卡，2010 年拍攝。本站縮圖。</span><span class="eco-src-credit"><a href="https://commons.wikimedia.org/wiki/File:Abies_kawakamii.jpg">Yel D’ohan；MPF 調光調色</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a></span></div></li>
+<li><a class="eco-src-num" href="assets/forest-quercus-glauca-preview.webp" data-diagram-asset aria-label="放大圖片 · 青剛櫟枝葉中的綠色堅果，底部有帶環紋的殼斗。" data-zoom-caption="殼斗 · 攝影 chiuluan · CC BY 4.0">12</a><div><strong>殼斗</strong><span class="eco-src-use">殼斗小卡。先找畫面中央的綠色堅果，再看底下托著它的環紋。臺灣實拍，本站縮圖。</span><span class="eco-src-credit"><a href="https://commons.wikimedia.org/wiki/File:Quercus_Glauca.jpg">chiuluan</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></span></div></li>
+<li><a class="eco-src-num" href="assets/eco-maple-specimen.jpg" data-diagram-asset aria-label="放大圖片 · 來源標為臺灣紅榨槭的兩片葉標本實拍，非活株現地照片" data-zoom-caption="臺灣紅榨槭 · 攝影 Echoecoeco · CC BY-SA 4.0">13</a><div><strong>臺灣紅榨槭</strong><span class="eco-src-use">臺灣紅榨槭小卡。來源記載為拉拉山採集標本。葉色會隨乾燥改變。本站使用 Commons 縮圖。</span><span class="eco-src-credit"><a href="https://commons.wikimedia.org/wiki/File:台灣紅榨槭_標本.jpg">Echoecoeco</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a></span></div></li>
+<li><a class="eco-src-num" href="assets/eco-mikado-real.jpg" data-diagram-asset aria-label="放大圖片 · 臺灣雄帝雉實拍，藍黑羽毛與帶白色橫紋的長尾" data-zoom-caption="帝雉 · 攝影 pondhawk · CC BY 2.0">14</a><div><strong>帝雉</strong><span class="eco-src-use">帝雉小卡。臺灣實拍的雄帝雉。沿尾羽看白色橫紋。採用 Commons 的裁切與調光版本。</span><span class="eco-src-credit"><a href="https://commons.wikimedia.org/wiki/File:Syrmaticus_mikado_male_Taiwan.jpg">pondhawk</a> · <a href="https://creativecommons.org/licenses/by/2.0/">CC BY 2.0</a></span></div></li>
+<li><a class="eco-src-num" href="assets/forest-dorrigo-epiphyte-454.webp" data-diagram-asset aria-label="放大圖片 · 數叢鳥巢蕨從樹幹不同高度向外展開。" data-zoom-caption="附生 · 攝影 Cgoodwin · CC BY-SA 3.0">15</a><div><strong>附生</strong><span class="eco-src-use">附生小卡。澳洲多里戈國家公園的鳥巢蕨實拍。沿右側樹幹往上看，找出長葉從哪裡向外展開。本站等比縮圖，未裁切。</span><span class="eco-src-credit"><a href="https://commons.wikimedia.org/wiki/File:Asplenium_nidus.jpg">Cgoodwin</a> · <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a></span></div></li>
+<li><a class="eco-src-num" href="assets/eco-evidence-fern.webp" data-diagram-asset aria-label="放大圖片 · 臺灣野外的山蘇花附著在樹幹上，長帶狀葉由中心向外展開" data-zoom-caption="山蘇花 · 攝影 Cheng-Te Hsu · CC BY 4.0">16</a><div><strong>山蘇花</strong><span class="eco-src-use">山蘇花小卡。花蓮萬榮觀察照。沿長葉找到聚攏的中心，再看附著的樹幹。 站內等比縮圖並轉為 WebP。</span><span class="eco-src-credit"><a href="https://www.inaturalist.org/photos/48146470">Cheng-Te Hsu</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></span></div></li>
+<li><a class="eco-src-num" href="assets/eco-evidence-squirrel.webp" data-diagram-asset aria-label="放大圖片 · 赤腹松鼠在樹枝上轉頭，側面可見蓬鬆長尾及前肢內側紅棕色毛" data-zoom-caption="赤腹松鼠 · 攝影 Yung-Lun Lin · CC BY 4.0">17</a><div><strong>赤腹松鼠</strong><span class="eco-src-use">赤腹松鼠小卡。宜蘭羅東觀察照。前肢內側可與背毛比較，腹部只露出一部分。 站內等比縮圖並轉為 WebP。</span><span class="eco-src-credit"><a href="https://www.inaturalist.org/photos/260673246">Yung-Lun Lin</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></span></div></li>
+<li><a class="eco-src-num" href="assets/eco-evidence-macaque.webp" data-diagram-asset aria-label="放大圖片 · 臺灣獼猴站在草地上，長尾明顯向上彎起" data-zoom-caption="臺灣獼猴 · 攝影 Yung-Lun Lin · CC BY 4.0">18</a><div><strong>臺灣獼猴</strong><span class="eco-src-use">臺灣獼猴小卡。南投鹿谷觀察照。從身體後方沿著向上彎的尾巴看到尾尖。 站內等比縮圖並轉為 WebP。</span><span class="eco-src-credit"><a href="https://www.inaturalist.org/photos/558327920">Yung-Lun Lin</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></span></div></li>
+</ol>
+<h3>原創圖解</h3><ol class="eco-src-list">
+<li id="plate-17"><a class="eco-src-num" href="assets/forest-temperature-water.svg" data-diagram-asset aria-label="放大圖片 · 霧水進入森林的兩個過程" data-zoom-caption="霧水進入森林 · 原創概念圖">19</a><div><strong>霧水進入森林</strong><span class="eco-src-use">第五節。原創圖解，概略示意。</span></div></li>
+<li id="plate-18"><a class="eco-src-num" href="assets/forest-story-monsoon.svg" data-diagram-asset aria-label="放大圖片 · 迎風坡與背風坡示意" data-zoom-caption="迎風坡與背風坡 · 原創概念圖">20</a><div><strong>迎風坡與背風坡</strong><span class="eco-src-use">第六節與坡向小卡。原創圖解，概略示意。</span></div></li>
+<li id="plate-20"><a class="eco-src-num" href="assets/forest-story-hengchun.svg" data-diagram-asset aria-label="放大圖片 · 南仁山迎風林與背風林示意" data-zoom-caption="南仁山迎風林與背風林 · 林相示意">21</a><div><strong>南仁山迎風林與背風林</strong><span class="eco-src-use">第六節。依科博館的南仁山林相描述繪製，樹高未按比例。</span></div></li>
+<li id="plate-19"><a class="eco-src-num" href="assets/forest-story-layers.svg" data-diagram-asset aria-label="放大圖片 · 林型隨海拔變化的概略示意" data-zoom-caption="林型隨海拔的概略趨勢 · 原創概念圖">22</a><div><strong>林型隨海拔的概略趨勢</strong><span class="eco-src-use">第七節與林型、森林植群帶小卡。原創圖解。</span></div></li>
+<li id="plate-21"><a class="eco-src-num" href="assets/forest-story-observe.svg" data-diagram-asset aria-label="放大圖片 · 觀察森林樹冠、樹幹與地面" data-zoom-caption="從樹冠看到落葉層 · 原創概念圖">23</a><div><strong>從樹冠看到落葉層</strong><span class="eco-src-use">舊版觀察練習用圖。原創圖解。</span></div></li>
+</ol>
+<h3>研究資料</h3><ul class="eco-src-list">
+<li class="eco-src-text" id="src-forest-belt"><div><strong><a href="https://www.forest.gov.tw/file/80785">林業及自然保育署｜臺灣森林樣貌與植群帶</a></strong><span class="eco-src-use">第一、二、四節：闊葉林、混生林與針葉林的概況。</span></div></li>
+<li class="eco-src-text" id="src-taroko"><div><strong><a href="https://www.taroko.gov.tw/ch/sglarticle/biodiversity">太魯閣國家公園｜森林及其代表生物</a></strong><span class="eco-src-use">各節的代表樹種與動物。</span></div></li>
+<li class="eco-src-text" id="src-dafen"><div><strong><a href="https://maec.nsysu.edu.tw/static/file/270/1270/img/350912325.pdf#page=45">玉山大分｜青剛櫟橡實野外實驗</a></strong><span class="eco-src-use">第一節：水鹿和鼠類取食地面的青剛櫟橡實。</span></div></li>
+<li class="eco-src-text" id="src-pheasant"><div><strong><a href="https://www.taiwan.nps.gov.tw/home/zh-tw/eco-gallery/21315.html">臺灣國家公園｜藍腹鷴的食性與棲所</a></strong><span class="eco-src-use">第一節：藍腹鷴在林地覓食。</span></div></li>
+<li class="eco-src-text" id="src-papilio"><div><strong><a href="https://kmweb.moa.gov.tw/knowledge_view.php?id=13696">農業知識入口網｜青帶鳳蝶食草</a></strong><span class="eco-src-use">樟樹小卡：樟樹是青帶鳳蝶幼蟲的食草之一。</span></div></li>
+<li class="eco-src-text" id="src-scale"><div><strong><a href="https://www.taiwan.nps.gov.tw/home/zh-tw/eco-gallery/21525.html">臺灣國家公園｜檜木鱗葉</a></strong><span class="eco-src-use">第二節：紅檜與臺灣扁柏的鱗片葉。</span></div></li>
+<li class="eco-src-text" id="src-alishan"><div><strong><a href="https://recreation.forest.gov.tw/Trail/RT?tr_id=094">林業及自然保育署｜阿里山巨木與附生植物</a></strong><span class="eco-src-use">第二、三節：阿里山的巨木與附生植物。</span></div></li>
+<li class="eco-src-text" id="src-amf"><div><strong><a href="https://ws.tfri.gov.tw/001/Upload/OldFile/files/05_%E6%A3%AE%E6%9E%97%E8%A3%A1%E7%9A%84%E5%8F%A2%E6%9E%9D%E8%8F%8C%E6%A0%B9%E8%8F%8C.pdf">林業試驗所｜紅檜林的叢枝菌根菌</a></strong><span class="eco-src-use">第二節：紅檜根部的叢枝菌根菌。</span></div></li>
+<li class="eco-src-text" id="src-maple"><div><strong><a href="https://subjectweb.forest.gov.tw/species/twtrees/book5/33.htm">林業及自然保育署｜臺灣紅榨槭</a></strong><span class="eco-src-use">第二節：臺灣特有樹種與葉形。</span></div></li>
+<li class="eco-src-text" id="src-lycaenid"><div><strong><a href="https://catalog.digitalarchives.tw/item/00/5b/8f/07.html">數位典藏｜靛色琉灰蝶的幼蟲寄主</a></strong><span class="eco-src-use">第二節：靛色琉灰蝶的寄主植物。</span></div></li>
+<li class="eco-src-text" id="src-dearlep"><div><strong><a href="https://dearlep.tw/hosts?page=15">臺灣產蝶蛾食草資料｜臺灣紅榨槭</a></strong><span class="eco-src-use">臺灣紅榨槭小卡：幼蟲取食新芽和嫩葉。</span></div></li>
+<li class="eco-src-text" id="src-fern"><div><strong><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC3669308/">福山｜附生蕨保水試驗</a></strong><span class="eco-src-use">第三節：山蘇花的腐植質保水。</span></div></li>
+<li class="eco-src-text" id="src-castanopsis"><div><strong><a href="https://ejournal.sinica.edu.tw/bbas/content/2011/3/Bot523-11/Bot523-11.html">亞熱帶森林的種子取食研究</a></strong><span class="eco-src-use">第三節：印度苦櫧種子與赤腹松鼠。</span></div></li>
+<li class="eco-src-text" id="src-tbg-behavior"><div><strong><a href="https://zoolstud.sinica.edu.tw/Journals/24.1/39.pdf">臺北植物園的行為研究</a></strong><span class="eco-src-use">第三節：赤腹松鼠把食物藏進表層土。</span></div></li>
+<li class="eco-src-text" id="src-tbg-food"><div><strong><a href="https://www.tfri.gov.tw/en/News_Content2.aspx?n=7589&amp;s=14288">林業試驗所｜臺北植物園赤腹松鼠食物研究</a></strong><span class="eco-src-use">赤腹松鼠小卡：食物種類。</span></div></li>
+<li class="eco-src-text" id="src-macaque"><div><strong><a href="https://sci.thu.edu.tw/upload/sci/upload_files/vol_14_04.pdf">臺灣獼猴種子傳播研究</a></strong><span class="eco-src-use">第三節：獼猴把部分種子帶離母樹。</span></div></li>
+<li class="eco-src-text" id="src-flying-squirrel"><div><strong><a href="https://www.nmns.edu.tw/ch/research/specimen/featured/Collection-000315/">科博館｜白面鼯鼠</a></strong><span class="eco-src-use">第三節：白面鼯鼠的滑翔。</span></div></li>
+<li class="eco-src-text" id="src-trail"><div><strong><a href="https://www.ysnp.gov.tw/UploadPlugin?Caption=%E7%8E%89%E5%B1%B1%E4%B8%BB%E5%B3%B0%E7%B7%9A%E6%AD%A5%E9%81%93%E8%AA%BF%E6%9F%A5&amp;file=f3IQy1pLHzLZpYHVOiJELXwqRtBE%2FVzQO2w4DU%2BvhVy4P0%2BZ66JOIFXC36itxniEPM%2FB36PqRptDFMdplMnYXA%3D%3D">玉山國家公園｜玉山主峰線步道調查</a></strong><span class="eco-src-use">第四節：高海拔的冷杉與鐵杉林。</span></div></li>
+<li class="eco-src-text" id="src-regulus"><div><strong><a href="https://www.taiwan.nps.gov.tw/home/zh-tw/eco-gallery/21362">臺灣國家公園｜火冠戴菊鳥</a></strong><span class="eco-src-use">第四節：火冠戴菊鳥的棲所與食性。</span></div></li>
+<li class="eco-src-text" id="src-cambium"><div><strong><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC2803384/">Gričar 等，2006｜樹幹局部溫度與木材形成</a></strong><span class="eco-src-use">第五節：降溫使形成層活動減弱。</span></div></li>
+<li class="eco-src-text" id="src-cloudforest"><div><strong><a href="https://kmweb.moa.gov.tw/redirect_files.php?id=574487&amp;theme=knowledgebase">林業試驗所｜臺灣山地霧林的分布與型態</a></strong><span class="eco-src-use">第五節：雲霧的形成。</span></div></li>
+<li class="eco-src-text" id="src-throughfall"><div><strong><a href="https://www.moa.gov.tw/ws.php?id=2446493">農業部｜森林對酸沉降之緩衝效能：以臺灣北部文山林場為例</a></strong><span class="eco-src-use">第五節：穿過林冠落下的水與土壤水。</span></div></li>
+<li class="eco-src-text" id="src-nps-cloud"><div><strong><a href="https://www.nps.gov/places/cloud-forest.htm">NPS｜雲霧林</a></strong><span class="eco-src-use">第五節圖解：枝葉攔下霧滴。</span></div></li>
+<li class="eco-src-text" id="src-aspect"><div><strong><a href="https://www.forest.gov.tw/file/62800">林業及自然保育署｜植群調查的環境因子與坡向</a></strong><span class="eco-src-use">第六節：坡向影響日照與水分。</span></div></li>
+<li class="eco-src-text" id="src-wmo"><div><strong><a href="https://cloudatlas.wmo.int/en/orographic-influences-on-the-windward-side.html">世界氣象組織｜地形抬升</a></strong><span class="eco-src-use">第六節圖解：迎風坡的上升與成雲。</span></div></li>
+<li class="eco-src-text" id="src-monsoon"><div><strong><a href="https://pweb.cwa.gov.tw/PopularScience/wt/wt_3.html">中央氣象署｜季風介紹</a></strong><span class="eco-src-use">第六節：東北季風。</span></div></li>
+<li class="eco-src-text" id="src-nanren"><div><strong><a href="https://www.taiwan.nps.gov.tw/home/zh-tw/trails/21220">臺灣國家公園｜南仁山步道與生態</a></strong><span class="eco-src-use">第六節：南仁山的季風林。</span></div></li>
+<li class="eco-src-text" id="src-nmns-monsoon"><div><strong><a href="https://www.nmns.edu.tw/ch/exhibitions/galleries/botanical-garden/monsoon-rain-forest/index.html">國立自然科學博物館｜季風雨林區</a></strong><span class="eco-src-use">第六節：迎風林與背風林的樹高。</span></div></li>
+<li class="eco-src-text" id="src-ysnp-plant"><div><strong><a href="https://www.ysnp.gov.tw/StaticPage/Plant">玉山國家公園｜植物與植群帶</a></strong><span class="eco-src-use">第七節：玉山的植群帶與櫟林帶內的林型。</span></div></li>
+<li class="eco-src-text" id="src-belt"><div><strong><a href="https://www.taiwan.nps.gov.tw/home/zh-tw/topic/18794">臺灣國家公園｜玉山植群帶</a></strong><span class="eco-src-use">第七節：森林植群帶。</span></div></li>
+</ul>
+<h3>敘事方式參考</h3><ul class="eco-src-list">
+<li class="eco-src-text" id="src-narr-1"><div><strong><a href="https://scitechvista.nat.gov.tw/Article/C000003/detail?ID=a0921a79-deac-4130-a5f6-b166f8520553">科技大觀園｜高山森林的向上遷移</a></strong><span class="eco-src-use">參考其從具體觀察帶入解釋的寫法；本文未引用其照片或文字。</span></div></li>
+<li class="eco-src-text" id="src-narr-2"><div><strong><a href="https://research.sinica.edu.tw/sinica-ecology-forest-pond/">研之有物｜漫遊中研院自然生態樂園，拜訪野生好朋友</a></strong><span class="eco-src-use">同上，敘事方式參考。</span></div></li>
+<li class="eco-src-text" id="src-narr-3"><div><strong><a href="https://pansci.asia/archives/135521">泛科學｜頭下腳上種植的「倒頭榕」為何還能生長呢？</a></strong><span class="eco-src-use">同上，敘事方式參考。</span></div></li>
+</ul></div></details>
+  </footer>
+</main>
+
+<script src="reader-rail-pilot.js?v=caption-1" defer></script>
+<script src="eco-story.js?v=2"></script>
+</body>
 </html>
