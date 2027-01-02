@@ -1,5 +1,5 @@
 import {lawn,paving} from './ground-finish.js';
-import {approaches,earth,northWalk,waterWalk,rise,gauges,fork,tower,waterBed} from './architecture/z01-ground.js';
+import {approaches,earth,northWalk,waterWalk,rise,gauges,fork,tower,waterBed,postOffice,postWalk} from './architecture/z01-ground.js';
 import {emergencyApron,notch,dockX,refugeX,responseRoute,traceLine} from './architecture/priority-lane.js';
 
 const charcoal=0x294844,oak=0xad7850,brass=0xe6b25b,blue=0x276da4;
@@ -31,6 +31,20 @@ function greenway(surface,spur=false){
     surface(panel[0],charcoal);surface(panel[1],spur?tower.color:approaches[side].color);surface(panel[2],paving);
   }
 }
+function postSpur(surface){
+  const [x,z0]=postWalk[0],[,z1]=postWalk.at(-1);
+  const bands=[-.84,-.78,-.66,.66,.78,.84];
+  const panel=[[],[],[]];
+  const row=z=>bands.map(w=>[x+w,rise(x+w,z)+.058,z]);
+  const p=row(z0),q=row(z1);
+  for(let k=0;k<5;k++)panel[Math.min(k,4-k)].push(...p[k],...q[k],...p[k+1],...p[k+1],...q[k],...q[k+1]);
+  // Forecourt paving apron in front of the postboxes and parcel locker
+  const [fx0,fx1,fz0,fz1]=[x-2.45,x+2.45,z1+.05,z1+1.55];
+  const c0=[fx0,rise(fx0,fz0)+.052,fz0],c1=[fx1,rise(fx1,fz0)+.052,fz0],
+    c2=[fx0,rise(fx0,fz1)+.052,fz1],c3=[fx1,rise(fx1,fz1)+.052,fz1];
+  panel[2].push(...c0,...c2,...c1,...c1,...c2,...c3);
+  surface(panel[0],charcoal);surface(panel[1],postOffice.color);surface(panel[2],paving);
+}
 export function surveyGround(b,surface){
   for(const [xs,zs] of earth){
     const mesh=[];
@@ -40,7 +54,7 @@ export function surveyGround(b,surface){
     }
     surface(mesh,lawn);
   }
-  greenway(surface);greenway(surface,true);
+  greenway(surface);greenway(surface,true);postSpur(surface);
   const [splitX,splitZ]=waterWalk[0];
   b.rod(paving,splitX,.043,splitZ,1.081,.064,1.081);
   b.rod(charcoal,splitX,.078,splitZ,.341,.014,.341);
