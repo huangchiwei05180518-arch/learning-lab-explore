@@ -1,6 +1,6 @@
 // Actual walk graph + shelf/desk boundaries. Never writes to the catalogue.
 import assert from 'node:assert/strict';
-import {project} from '../../city/architecture/cinema.js';
+import {present as project} from '../../city/architecture/cinema.js';
 import {mall} from '../../city/architecture/sites.js';
 import {bookDesk,stock,till,sewingBench} from '../../city/architecture/fixtures.js';
 import {pathTo,walks} from '../../city/architecture/visits.js';

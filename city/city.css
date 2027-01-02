@@ -606,6 +606,10 @@ body:has(.scene.scene-expanded){overflow:hidden}
 #street-load.recover{max-width:min(19rem,calc(100% - 36px));text-wrap:balance}
 #street-load.recover span{display:block}
 #street-load.recover button{font-weight:680;margin:8px auto 0;padding-inline:18px}
+/* In the air only the silhouette is waiting. Leave the view ahead clear. */
+#street-load.aloft{top:auto;bottom:128px;transform:translateX(-50%);padding:.5rem .9rem;
+  max-width:min(21rem,calc(100% - 36px))}
+#street-load:is(.aloft,.recover){word-break:keep-all;overflow-wrap:anywhere}
 /* Keep outdoor previews visible. A room has no interior geometry yet,
    so reuse the already downloaded island view behind the room name. */
 #viewer:has(> #street-load.room-entry:not([hidden])){background:linear-gradient(#8bad9e,#adc6bc)}

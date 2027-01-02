@@ -1,12 +1,12 @@
 import {terminalSheet} from './terminal-batches.js';
-import {beautyCounters} from './department.js';
 import {till} from './fixtures.js';
 import * as T from '../../vendor/three.module.js';
 import {studio} from './studio.js';
 import {attendant} from './people.js';
 import {rampSign} from './finishes.js';
-import {films,screens,eastHall,wideBank,southDeck,promenade,eastDoor,linkX,pictureWalls,waitingBench,foyer,theatreWalls,auditoriumSeats,projectorBase} from './mall-plan.js';
-import {mallFloor,slab} from '../mall-world.js';
+import {films,screens,eastHall,wideBank,southDeck,promenade,eastDoor,linkX,pictureWalls,foyer,auditoriumSeats,projectorBase} from './mall-plan.js';
+import {slab} from './floor-slab.js';
+import {shareCorners} from './compact-facets.js';
 
 const ink=0x191929,plum=0x412840,brass=0xda944c,paper=0xffebc7,velvet=0x9e2836,
   steel=0x515463,light=0xffca72,half=Math.PI/2;
@@ -97,37 +97,6 @@ function concessions(s){
     });
   });
 }
-function southHall(s){
-  const {box,soft,sign}=s;
-  slab(s,0xdac8aa,[-5.595,1.507,32.44,37.454],0,.093);
-  // Continue the concourse paving and the floor guide to the stairs.
-  for(const x of [-2.644,-1.367])box(brass,x,.121,34.92,.034,.017,4.77);
-  for(let i=0;i<4;i++){
-    const x=-2.006,z=33.012+i*1.219;
-    box(0x24605c,x,.119,z,.392,.013,.392,0,Math.PI/4);
-    box(0xffe4a2,x,.128,z,.216,.009,.216,0,Math.PI/4);
-  }
-  // A waiting bench faces the mall entrance. It has no ticket equipment.
-  const [l,r,n,f]=waitingBench,x=(l+r)/2,z=(n+f)/2;
-  box(0x2b5453,x,.436,z,r-l,.139,f-n);
-  for(let i=0;i<3;i++){
-    const v=n+.362+i*.69;
-    soft(0x357670,x-.037,.574,v,.596,.126,.658,.046);
-    soft(0x285057,r-.085,.817,v,.151,.63,.656,.052,0,0,-.117);
-    for(const u of [l+.089,r-.115])box(0x79533b,u,.244,v,.057,.308,.433);
-  }
-  for(const v of [n+.026,f-.026])box(brass,x,.707,v,.581,.064,.047);
-  for(const v of [33.416,35.056,36.597])box(0xfff0ca,-1.587,2.348,v,1.747,.043,.169);
-  rampSign(s,'商場   南口',-1.991,2.151,33.58,1.514,Math.PI,'#185c54');
-  rampSign(s,'←  2F 影城    美食街  →',-1.947,2.151,33.748,2.341,0,'#185c54');
-  s.group(1.431,1.712,35.715,-half,()=>{
-    soft(ink,0,0,0,1.601,1.476,.064,.054);
-    sign('樓 層 指 南',0,.495,.044,1.286,.276,0,'#155f59');
-    sign('2F  童書・家居・影城',0,.033,.044,1.419,.264,0,'#55314b');
-    sign('1F   百貨・書店・餐飲',0,-.391,.044,1.434,.249,0,'#185c54');
-  });
-}
-
 function skyLobby(s,posters){
   const {box,tube,ring,sign}=s;
   const [l,r,n,f]=foyer;
@@ -179,12 +148,8 @@ function skyLobby(s,posters){
   sign('2F',-4.031,4.066,37.705,.511,.318,Math.PI,'#412840');
 }
 
-export function lobby(list){
+function lobby(list){
   const s=studio(list,0,0,0,43),posters=studio(list);
-  mallFloor(list,'south',[-5.566,1.566,32.442,37.404],.102,'#e6d2b6','#b8a690',[
-    [1.026,35.62,.987,2.302],[-3.917,34.824,1.67,2.784]],.992);
-  southHall(s);
-  beautyCounters(s);
   skyLobby(s,posters);
   posters.finish(terminalSheet);
   s.finish(terminalSheet);
@@ -250,7 +215,6 @@ function booth(s){
 }
 function auditorium(s){
   const {box,tube,soft,part,sign,group}=s;
-  for(const wall of theatreWalls.slice(0,-1))slab(s,ink,wall,2.55,3.349);
   box(ink,-.526,5.618,34.601,4.529,.166,4.012);
   box(0x261d32,-.607,2.567,34.616,4.269,.036,3.944);
   for(let i=0;i<8;i++){
@@ -312,7 +276,7 @@ function auditorium(s){
   box(ink,-2.207,5.253,36.621,1.153,1.048,.122);
   box(ink,-.94,5.305,37.172,.136,1.058,1.204);
 }
-export function filmHall(list){
+function filmHall(list){
   const s=studio(list,0,0,0,48);
   display(list,0);
   s.part({channel:'projector',active:true},()=>s.box(0xedbd8e,-.571,3.056,32.839,3.577,.026,.039));
@@ -388,7 +352,7 @@ function display(list,index){
 // The two stills have equal UVs. Exchange the existing textures on ticket
 // issue or return, including after a room reload. Never retain a mesh in the
 // ticket or allocate another poster. Playback updates just the chosen still.
-export function project(model,state){
+function project(model,state){
   const {swapped,index,film=index,ctx,phase}=state;
   if(swapped!=null){
     if(swapped===!!model.userData.swapped)return;
@@ -431,12 +395,6 @@ function transferGallery(s){
     if(i>2&&i<9)for(const a of [-1,1])
       box(0x99d2d7,x,2.588,promenade+a*.096,.289,.011,.087,0,a*.69);
   }
-  for(const [u,v,b,d] of pictureWalls.slice(0,2)){
-    if(v-u<1)slab(s,0x51343b,[u,v,b,d],2.55,3.28);
-    else slab(s,0x245965,[u,v,b,d],2.55,.749);
-  }
-  // Coat the end wall on the inside as well as the stone exterior.
-  slab(s,0x184654,pictureWalls[2],2.55,3.24);
   for(const side of [-1,1]){
     const end=r-.192,v=promenade+side*.486;
     box(brass,end,4.057,v,.043,2.829,.064);
@@ -448,7 +406,6 @@ function transferGallery(s){
   rampSign(s,'← 2 廳',linkX,4.209,f-.263,1.259,Math.PI,'#0d4651');
   // A second window over the café looks up the real glass vault.
   const [a,b,z0,z1]=pictureWalls[3],x=(a+b)*.5;
-  slab(s,0x214243,pictureWalls[3],2.55,.67);
   s.pane(x,4.527,(z0+z1)/2,b-a,2.605);
   for(let i=0;i<=4;i++)box(brass,a+i*(b-a)/4,4.517,z1,.041,2.584,.067);
   box(brass,x,3.228,z1,b-a,.048,.061);
@@ -477,12 +434,10 @@ function transferGallery(s){
   box(0x228f96,eastDoor,2.578,n,1.087,.018,.322);
 }
 
-export function wideHouse(list){
+function wideHouse(list){
   const s=studio(list,0,0,0,34);
   const {box,soft,tube}=s,[l,r,n,b]=eastHall;
   const {seat,screen}=screens[1],[sx,sy,sz,sw,sh]=screen;
-  // Acoustic box. Its back wall and door are shared with the gallery.
-  for(const a of pictureWalls.slice(4))slab(s,0x142333,a,2.55,3.598);
   slab(s,0x22263b,eastHall,2.55,.022);
   const step=(r-l)/14;
   const rise=i=>6.12+1.823*Math.sin(i*Math.PI/14);
@@ -536,3 +491,19 @@ export function wideHouse(list){
   s.finish(terminalSheet);
   display(list,1);
 }
+
+// The box office, both houses and their gallery are one visit. The mall
+// requests them on the stairs or at the foyer, never from the street.
+// Walls seen from the arcade stay with the mall, in mall-passage.js.
+export function* build(list){
+  for(const room of [lobby,filmHall,wideHouse]){
+    const start=list.length;
+    room(list);
+    for(const mesh of list.slice(start)){
+      mesh.userData.shop='cinema';
+      shareCorners(mesh);
+    }
+    yield;
+  }
+}
+export {project as present};

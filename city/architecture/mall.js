@@ -6,9 +6,13 @@ import * as T from '../../vendor/three.module.js';
 import {buildMall} from '../mall-world.js';
 import {makeKaykitFurnitureMeshes} from '../kaykit-table-local.js';
 import {atrium,clothing,coffeeStand} from './shops.js';
-import {lobby,filmHall,wideHouse,project} from './cinema.js';
+import {southPassage} from './mall-passage.js';
+import {roomAsset} from './interior-plan.js';
+import {mall as site} from './sites.js';
+import {cinemaFloor,contains} from './mall-plan.js';
+import {cinemaStair,stairFloorAt} from '../mall-stairs.js';
 
-// One load unit for all connected rooms. A visitor can see across the
+// One load unit for all connected shops. A visitor can see across the
 // balcony or come in through any of the original doors.
 export function* mall(list){
   let first=list.length;
@@ -29,8 +33,21 @@ export function* mall(list){
   pack();yield;
   shop('clothing-shop',clothing);shop('cafe',coffeeStand);
   pack();yield;
-  shop('cinema',lobby);shop('cinema',filmHall);
-  pack();yield;
-  shop('cinema',wideHouse);pack();
+  shop('cinema',southPassage);pack();
 }
-mall.present=project;
+
+// The shops never pay for the upstairs cinema. Start it on the stairs or a
+// step from the foyer, and keep it while a visitor turns round at the edge.
+const near=(p,pad)=>{
+  const {x,z}=site.locate(p);
+  return p.elevation===cinemaStair.level&&cinemaFloor.some(r=>contains(x,z,r,pad));
+};
+mall.interior={
+  name:'影城',load:roomAsset('./cinema.js'),
+  contains:p=>near(p,0),
+  prepare(p,held){
+    if(near(p,held?1.9:.9))return true;
+    const {x,z}=site.locate(p);
+    return p.elevation>0&&stairFloorAt(x,z)!==null;
+  }
+};

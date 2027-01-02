@@ -15,6 +15,15 @@
 - 直連 `knowledge-city.html?exhibit=double-slit`，延後量子室程式。等候期間只有一個載入提示，實驗桌未就緒前不能發射。失敗時關閉圖文備援，再從「開啟雙縫備援」重開。檢查窄版「互動」小字的對比和按鈕可點範圍，按「原地重試」後應先猜再操作，最後能回廣場。
 - 街景引擎不可用時，先由廣場圖打開物理實驗樓，點進雙縫圖解，關閉後返回。只有整個入口程式都沒下載到，才以「重新進島」重開頁面。
 
+## 用量不足時延後載入
+
+場景上限固定 24 MiB。模型放得進上限、只是當下剩餘空間不夠時，記為「延後」。模型本身就超過上限、下載中斷或建模出錯，仍記為「失敗」，由使用者按「原地重試」。
+
+- 延後的街區或室內記住當次需要的用量。其他區釋放後，只要放得下就自動重載。降落時另外固定補試一次，仍放不下就繼續等，不會反覆重建。
+- 飛行中顯示「先顯示外觀，記憶體騰出或降落後自動載入」。地面上仍有「原地重試」。
+- 影城樓上的售票廳、兩間放映廳和展廊另成室內單元，上影城樓梯或靠近二樓前廳時才載入。一樓南側通道、櫃台和從街上看得到的牆面留在商場近景，不進影城也完整。
+- `ownership.mjs` 重播超出上限、降回可容納、降落三種情形。`mall_deferral.py` 在測試頁內調低上限，走完飛行拒載、提示、降落恢復和上樓進影城。正式程式的上限不變。
+
 ## 可重跑的抽驗
 
 在倉庫根目錄使用已有 Chromium 和 Playwright 的 Python 環境。輸出另放暫存目錄。預設使用本機伺服器，要驗正式站時加上 `--url` 和完整的島嶼網址。正式站實走前，先確認頁尾指向這次要驗的程式提交。
@@ -25,6 +34,7 @@ python checks/island/district_walk.py --out "$out/normal" --width 1280 390 320
 python checks/island/rooms.py --width 390 --recovery
 python checks/island/mall_recovery.py --out "$out/mall" --width 390 --mode manual cancel
 python checks/island/terminal_door.py "$out/terminal" --width 390 --cases retry late
+python checks/island/mall_deferral.py --out "$out/deferral" --width 1280 390 320
 node checks/island/ownership.mjs
 ```
 

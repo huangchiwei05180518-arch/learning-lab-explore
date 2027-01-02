@@ -1,3 +1,4 @@
+import {slab} from './architecture/floor-slab.js';
 import {terminalSheet} from './architecture/terminal-batches.js';
 import {homeDeck} from './architecture/department-plan.js';
 import {northWalls,rearWallRuns,northPassages,rear,foodGate} from './architecture/annex-plan.js';
@@ -18,9 +19,6 @@ const gold=0xeab573,brass=0xb67c46,ivory=0xe9e0cc,ink=0x253445,stone=0xbcb5a4,
 const {marketDome,colonnade,shadeReach=()=>1.389}=frontage;
 const {level,top,bottom}=cinemaStair;
 const half=Math.PI/2;
-export function slab(s,c,[l,r,n,f],y,h){
-  s.box(c,(l+r)/2,y+h/2,(n+f)/2,r-l,h,f-n);
-}
 
 // Floor art has a different aspect ratio from the narrow labels. Keep
 // each large plate tightly cropped, at its native resolution and on the

@@ -57,15 +57,20 @@ export const cinemaTurns=[
 // the opposite auditorium by a pedestrian bridge over the south entry.
 export const waitingBench=[.771,1.424,34.575,36.675];
 export const foyer=[-11.068,-7.65,34.74,37.897];
+const pictureDecks=[
+  [-7.65,-5.63,32.45,36.68],
+  [-7.65,-.98,36.68,37.897],
+  [-2.85,1.70,32.45,36.68],
+  [-.98,1.70,36.68,37.897],southDeck,eastHall
+];
+// Setting foot on any of these requests the picture houses.
+export const cinemaFloor=[foyer,...pictureDecks];
 export const mezzanine=[
   foyer,
   bookDeck,
   [-16.4,homeDeck[0],29.7,32.45],homeDeck,
   [-11.69,-10.19,32.45,34.74],
-  [-7.65,-5.63,32.45,36.68],
-  [-7.65,-.98,36.68,37.897],
-  [-2.85,1.70,32.45,36.68],
-  [-.98,1.70,36.68,37.897],southDeck,eastHall
+  ...pictureDecks
 ];
 export const deckRails=[
   [-16.4,-16.24,29.7,32.45],[-16.4,-5.63,29.7,29.884],

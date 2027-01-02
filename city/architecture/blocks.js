@@ -262,11 +262,18 @@ function inApproach(place,block){
   const lane=block.lane||block.site?.lane;
   return lane&&block.site.within(place.x,place.z,lane);
 }
+// A model that fits the limit but not the space left right now. Anything
+// larger than the limit itself can never fit and stays a plain failure.
+class NoRoom extends RangeError{
+  constructor(message,need){super(message);this.need=need;}
+}
+const refusal=(message,need)=>need>limits.active?new RangeError(message):new NoRoom(message,need);
+const unavailable=rec=>!!(rec?.failed||rec?.deferred);
 const paint=()=>new Promise(resolve=>requestAnimationFrame(resolve));
 
-export function createBlocks({scene,software,equipment,refresh,frameInlay,measure=()=>0,connecting=()=>false}){
+export function createBlocks({scene,software,equipment,refresh,frameInlay,measure=()=>0,used=()=>measure('usage',''),connecting=()=>false}){
   const active=new Map();
-  let revision=0,owner='';
+  let revision=0,owner='',aloft=false;
   function abandon(rec){
     rec.iterator?.return?.();
     if(rec.pieces?.length){
@@ -362,7 +369,8 @@ export function createBlocks({scene,software,equipment,refresh,frameInlay,measur
       const installed=before-(preview?.gpu||0)+size.total;
       if(resident>limits.resident||Math.max(preparing,installed)>limits.active){
         disposeBlock(model);
-        throw new RangeError(rec.id+' exceeds the remaining scene budget');
+        const need=Math.max(size.cpu,size.total-(preview?.gpu||0));
+        throw refusal(rec.id+' exceeds the remaining scene budget',resident>limits.resident?Infinity:need);
       }
     }
     if(rec.model)disposeBlock(rec.model,equipment);
@@ -395,7 +403,7 @@ export function createBlocks({scene,software,equipment,refresh,frameInlay,measur
     const {cpu}=sceneBytes(parts);
     const scratch=rec.meter.peak;
     rec.partial={cpu,gpu:0,scratch,total:cpu+scratch};
-    if(mark(rec,'build')>limits.active)throw new RangeError(rec.id+' construction budget');
+    if(mark(rec,'build')>limits.active)throw refusal(rec.id+' construction budget',rec.partial.total);
   }
   async function load(block,rec,retry=true){
     rec.loading=true;
@@ -438,13 +446,39 @@ export function createBlocks({scene,software,equipment,refresh,frameInlay,measur
       replaceDisplay(rec);
     }catch(error){
       if(!rec.cancelled){
-        abandon(rec);rec.failed=true;
-        mark(rec,'failed');
-        console.warn('District unavailable',block.id,error);
+        abandon(rec);
+        if(error instanceof NoRoom){
+          // A later stage can need more than the one refused before.
+          rec.need=Math.max(rec.need||0,error.need);
+          rec.deferred=true;
+          mark(rec,'deferred');
+          console.warn('District deferred',rec.id,error);
+        }else{
+          rec.failed=true;
+          mark(rec,'failed');
+          console.warn('District unavailable',rec.id,error);
+        }
       }
     }finally{
       rec.loading=false;
       if(!rec.cancelled)refresh();
+    }
+  }
+  function again(rec,retry){
+    rec.failed=rec.deferred=false;
+    load(rec.parent?rec.parent.program.interior:blocks.find(b=>b.id===rec.id),rec,retry);
+  }
+  // Resume a deferred load as soon as its known need fits. Landing always
+  // earns one attempt: the wide ring of flight silhouettes has just gone.
+  function resume(place){
+    const landed=aloft&&!place.flying;
+    aloft=!!place.flying;
+    const rec=active.get(owner);
+    for(const r of [rec,rec?.child]){
+      if(!r?.deferred||r.loading||!landed&&used()+r.need>limits.active)continue;
+      again(r);
+      // Replace the notice once the current frame has been drawn.
+      queueMicrotask(()=>{if(!r.cancelled)refresh();});
     }
   }
   function entered(rec,place){
@@ -489,6 +523,8 @@ export function createBlocks({scene,software,equipment,refresh,frameInlay,measur
       const [,z]=gym.local(place.x,place.z);
       if(z<gym.footprint[3]+(rec.child?7:6))room=rec.program.interior;
     }
+    if(!room&&place.mode==='walk'&&!place.flying&&!place.room&&
+        rec.program.interior.prepare?.(place,!!rec.child))room=rec.program.interior;
     if(!room){
       if(rec.child)discard(rec.child);
       return;
@@ -648,7 +684,14 @@ export function createBlocks({scene,software,equipment,refresh,frameInlay,measur
         }
       }
     }
+    resume(place);
     return revision;
+  }
+  // Shown in the air as well, where status() leaves the controls alone.
+  function waiting(place){
+    const rec=active.get(owner);
+    if(!rec?.deferred&&!rec?.child?.deferred||nearest(place)?.id!==owner)return false;
+    return !!rec.deferred||!!entered(rec,place);
   }
   function status(place){
     if(place.mode!=='walk'||place.flying)return '';
@@ -658,7 +701,7 @@ export function createBlocks({scene,software,equipment,refresh,frameInlay,measur
       const [x,z]=door.site.local(place.x,place.z);
       if(Math.abs(x)>door.half||z>=.82)return '';
       const rec=active.get(target.id);
-      return rec?.failed?'failed':rec?.loading?'loading':'';
+      return unavailable(rec)?'failed':rec?.loading?'loading':'';
     }
     if(target===shuttleBlock){
       if(!besideBus(place))return '';
@@ -671,15 +714,15 @@ export function createBlocks({scene,software,equipment,refresh,frameInlay,measur
     else if(distance(place,target)>=approachRange(target)-1.42&&
       !((target.frontDoor||target.site?.extension?.sideDoor)&&inApproach(place,target)))return '';
     const rec=active.get(target.id);
-    if(entered(rec,place))return rec.child?.failed?'failed':rec.child?.model?'':'loading';
-    return rec?.failed?'failed':rec?.lod==='near'?'':'loading';
+    if(entered(rec,place))return unavailable(rec.child)?'failed':rec.child?.model?'':'loading';
+    return unavailable(rec)?'failed':rec?.lod==='near'?'':'loading';
   }
   const program=()=>active.get(owner)?.program;
   function holdStep(place,x,z){
     const rec=active.get(owner);
     return rec?.threshold?.(rec.site,place,rec.lod==='near',!!rec.child?.model,x,z);
   }
-  return {update,status,setDisplay,holdStep,targetAt,
+  return {update,status,waiting,setDisplay,holdStep,targetAt,
     // A guided retreat must be able to back away from an unloaded room
     // just like a manual step. Only the inward direction needs the lock.
     frameLimit:(place,guided,target)=>guided&&holdStep(place)&&
@@ -689,16 +732,14 @@ export function createBlocks({scene,software,equipment,refresh,frameInlay,measur
     atMall:()=>owner===mall.id,
     retryHere(place){
       const rec=active.get(owner),room=entered(rec,place);
-      if(rec?.failed&&!rec.loading){
+      if(unavailable(rec)&&!rec.loading){
         const block=blocks.find(b=>b.id===owner);
         if(!block||!rec.requested||nearest(place)!==block)return false;
-        rec.failed=false;
-        load(block,rec,false);
+        again(rec,false);
         return true;
       }
-      if(!room||!rec.child?.failed||rec.child.loading)return false;
-      rec.child.failed=false;
-      load(room,rec.child,false);
+      if(!room||!unavailable(rec.child)||rec.child.loading)return false;
+      again(rec.child,false);
       return true;
     },
     statusName:()=>blocks.find(b=>b.id===owner)?.statusName,

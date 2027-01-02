@@ -13,6 +13,7 @@ import {limits} from '../../city/architecture/resources.js';
 import {fixtureAt} from '../../city/architecture/equipment.js';
 import {marketAt} from '../../city/neighborhood-market.js';
 import {walks as visits} from '../../city/architecture/visits.js';
+import {cinemaStair} from '../../city/mall-stairs.js';
 
 const pending=[],events=[],scene=new T.Scene(),camera=new T.PerspectiveCamera();
 globalThis.requestAnimationFrame=cb=>pending.push(cb);
@@ -26,8 +27,9 @@ const equipment={
   },
   unregister(mesh){bindings.delete(mesh);}
 };
-let artificialLoad=0,reserveAtSwap=0;
-const loader=createBlocks({scene,software:false,equipment,refresh(){},measure(phase,id){
+let artificialLoad=0,reserveAtSwap=0,peak=0;
+const used=()=>loader.sizes().reduce((sum,r)=>sum+r.total,artificialLoad);
+const loader=createBlocks({scene,software:false,equipment,refresh(){},used,measure(phase,id){
   const sizes=loader.sizes();
   if(reserveAtSwap&&phase==='preflight'&&id==='mall')artificialLoad=reserveAtSwap;
   const live=sizes.filter(r=>['near','build'].includes(r.lod)&&!r.id.endsWith('/inside'));
@@ -39,7 +41,9 @@ const loader=createBlocks({scene,software:false,equipment,refresh(){},measure(ph
     assert.equal(bindings.size,0);
   }
   events.push([phase,id]);
-  return sizes.reduce((sum,r)=>sum+r.total,artificialLoad);
+  const total=used();
+  peak=Math.max(peak,total);
+  return total;
 }});
 const enter=site=>({mode:'walk',x:site.position[0],z:site.position[1],lift:0,elevation:0});
 const atFire=enter(fire),atMall=enter(mall);
@@ -466,7 +470,8 @@ try{
   assert.ok(reserveAtSwap>1);
   const first=events.length;
   await until(()=>loader.status(atMall)==='failed');
-  assert.deepEqual(events.slice(-2),[['preflight','mall'],['failed','mall']]);
+  assert.deepEqual(events.slice(-2),[['preflight','mall'],['deferred','mall']]);
+  assert.equal(loader.waiting(atMall),true);
   assert.ok(errors.length===2&&errors[1] instanceof RangeError);
   assert.deepEqual(scene.children,skyline);
   assert.equal(bindings.size,0);
@@ -482,8 +487,121 @@ try{
   assert.equal(loader.sizes().reduce((sum,r)=>sum+r.total,artificialLoad),limits.active-preview.cpu);
   assert.equal(loader.retryHere(atMall),false);
   reserveAtSwap=artificialLoad=0;
+
+  // The audited flight: 24.255 MiB asked for, then 23.764 MiB, above the
+  // same shop all along. Nobody presses a button and the owner never changes.
+  const MiB=1024**2,aloft={...atMall,flying:true,lift:12};
+  const requests=from=>events.slice(from).filter(([p,id])=>p==='request'&&id==='mall').length;
+  async function settled(){for(let i=0;i<8;i++){await frame();walk(aloft);}}
+  // Meter one unrestricted arrival in the air. Its highest total, staging
+  // included, is what the same arrival asks for on top of any other load.
+  walk({mode:'overview'});
+  peak=0;
+  walk(aloft);
+  await until(()=>loader.sizes().some(r=>r.id==='mall'&&r.lod==='near'));
+  const arrival=peak;
+  const demand=mib=>{artificialLoad=mib*MiB-arrival;};
+  walk({mode:'overview'});
+  walk(aloft);
+  demand(24.255);
+  await until(()=>loader.waiting(aloft));
+  assert.equal(loader.status(aloft),'','flight controls stay available');
+  assert.ok(errors.at(-1) instanceof RangeError);
+  assert.ok(loader.sizes().some(r=>r.id==='mall'&&r.lod==='far'),'silhouette lost');
+  let mark=events.length;
+  await settled();
+  assert.equal(requests(mark),0,'rebuilt without any new room');
+  demand(23.764);
+  walk(aloft);
+  assert.equal(requests(mark),1,'no retry after the usage dropped');
+  assert.equal(loader.waiting(aloft),false);
+  await until(()=>loader.sizes().some(r=>r.id==='mall'&&r.lod==='near'));
+  assert.equal(requests(mark),1);
+
+  // Landing earns exactly one attempt, even if the meter has not moved yet.
+  walk({mode:'overview'});
+  artificialLoad=0;
+  walk(aloft);
+  demand(24.255);
+  await until(()=>loader.waiting(aloft));
+  mark=events.length;
+  walk(atMall);
+  assert.equal(requests(mark),1,'no retry on landing');
+  await until(()=>loader.waiting(atMall));
+  assert.equal(loader.status(atMall),'failed');
+  for(let i=0;i<8;i++){await frame();walk(atMall);}
+  assert.equal(requests(mark),1,'landing must not loop');
+  artificialLoad=0;
+  walk(atMall);
+  await ready(atMall,'mall');
+  assert.equal(loader.waiting(atMall),false);
+
+  // A real fault is not a shortage. It waits for the visitor, as before.
+  walk({mode:'overview'});
+  const shop=blocks.find(b=>b.site===mall),load=shop.load;
+  shop.load=async()=>{throw new Error('broken model');};
+  walk(aloft);
+  await until(()=>events.at(-1)[0]==='failed');
+  shop.load=load;
+  mark=events.length;
+  await settled();
+  walk(atMall);
+  assert.equal(requests(mark),0);
+  assert.equal(loader.waiting(atMall),false);
+  assert.equal(loader.status(atMall),'failed');
+  assert.equal(loader.retryHere(atMall),true);
+  await ready(atMall,'mall');
+
+  // The cinema belongs to visitors upstairs. Shops, the south passage and
+  // the bookshop balcony never ask for it. The stairs do.
+  const cinema=()=>loader.sizes().find(r=>r.id==='mall/inside'&&r.lod==='local');
+  const inMall=(u,v,elevation=0)=>{const [x,z]=mall.world(u,v);return {...atMall,x,z,elevation};};
+  const {level,bottom,top,steps}=cinemaStair;
+  const door=used();
+  mark=events.length;
+  for(const p of [inMall(-12,35),inMall(-2,35),inMall(8,35),inMall(-4,bottom-.2),
+      inMall(-15,35,level),inMall(-10.5,31.3,level)]){
+    walk(p);await frame();walk(p);
+    assert.equal(loader.status(p),'');
+  }
+  assert.deepEqual(events.slice(mark),[],'cinema requested from the shops');
+  walk(inMall(-4,bottom+.05,level/steps));
+  assert.deepEqual(events.slice(mark).map(([p,id])=>p+' '+id),['interior-request mall/inside']);
+  const box=inMall(-4,top+.4,level);
+  walk(box);
+  assert.equal(loader.status(box),'loading');
+  const shops=used();
+  await until(cinema);
+  walk(box);
+  assert.equal(loader.status(box),'');
+  assert.ok(loader.showing('mall/inside'));
+  assert.ok(loader.present('mall/inside',{swapped:true}));
+  const upstairs=cinema().total;
+  assert.equal(used(),shops+upstairs);
+  for(const key of ['ticket','corn','projector'])
+    assert.ok([...bindings].some(m=>m.userData.channel===key),'missing '+key);
+  walk(atMall);
+  assert.equal(used(),door,'cinema retained after leaving');
+  assert.ok(![...bindings].some(m=>m.userData.channel==='ticket'));
+
+  // The same deferral protects it. The shops stay up, and it arrives by itself.
+  artificialLoad=limits.active-shops-Math.ceil(upstairs/2);
+  walk(box);
+  await until(()=>loader.waiting(box));
+  assert.equal(loader.status(box),'failed');
+  assert.ok(loader.sizes().some(r=>r.id==='mall'&&r.lod==='near'));
+  mark=events.length;
+  for(let i=0;i<5;i++){await frame();walk(box);}
+  assert.deepEqual(events.slice(mark),[]);
+  artificialLoad=0;
+  walk(box);
+  await until(cinema);
+  walk(box);
+  assert.equal(loader.status(box),'');
+  console.log('cinema',(upstairs/MiB).toFixed(3),'MiB of geometry kept out of the shops');
+  walk({mode:'overview'});
 }finally{console.warn=warn;}
 loader.close();
 assert.equal(scene.children.length,0);
 assert.equal(loader.sizes().length,0);
-console.log('OK import cancellation, mid-build turnaround, release, seam, vehicle and route detachment, budget refusal and recovery at the exact cap, close');
+console.log('OK import cancellation, mid-build turnaround, release, seam, vehicle and route detachment, budget refusal and recovery at the exact cap, deferred flight and landing, cinema on entry, close');
