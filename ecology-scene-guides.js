@@ -80,29 +80,33 @@ window.ecologySceneGuides = {
   },
   'ecosystem-dune': {
     lead: '開闊的草坡和海岸鬆沙都沒有樹遮擋，植物得抓住會被沖刷、被掩埋的地面。',
+    art: {src: 'assets/scenes/dune.svg?v=1', viewBox: [0, 0, 1344, 470],
+      note: '原創剖面示意，非比例；小動物放大畫出。'},
     environment: [
       {chip: '雨會沖土', text: '雨水會沖走表層的土，細根密布的草才能把土粒抓住。', card: 'fibrous-roots'},
       {chip: '沙會掩埋', text: '沙粒不黏在一起，沙地上的植物可能被沙掩埋，也得在沙裡扎根。', card: 'beach-morning-glory'},
       {chip: '又鹹又乾', text: '海邊的沙地又鹹又乾，長在這裡的植物要耐鹽、耐旱。', card: 'beach-morning-glory'}
     ],
     highlights: [
-      {card: 'fibrous-roots', title: '鬚根', line: '一叢細根密布在表土，把土粒抓住。', example: '芒草', point: 'dune-miscanthus'},
-      {card: 'stolon', title: '匍匐莖', line: '莖貼著沙面爬，節上長根，被埋了還能長。', example: '馬鞍藤', point: 'dune-vine'},
-      {card: 'antlion', title: '蟻獅', line: '在鬆沙挖漏斗坑，等小蟲滑下來。', point: 'dune-antlion'}
+      {card: 'fibrous-roots', title: '鬚根', line: '一叢細根密布在表土，把土粒抓住。', example: '芒草', point: 'dune-miscanthus', at: [300, 250]},
+      {card: 'stolon', title: '匍匐莖', line: '莖貼著沙面爬，節上長根，被埋了還能長。', example: '馬鞍藤', point: 'dune-vine', at: [955, 222]},
+      {card: 'antlion', title: '蟻獅', line: '在鬆沙挖漏斗坑，等小蟲滑下來。', point: 'dune-antlion', at: [744, 292]}
     ],
     sources: {}
   },
   'ecosystem-nearshore': {
     lead: '靠近海岸的清澈淺海，珊瑚的骨骼一層層堆成礁，礁縫裡住滿了動物。',
+    art: {src: 'assets/scenes/nearshore.svg?v=1', viewBox: [0, 0, 1344, 470],
+      note: '原創剖面示意，非比例；小動物放大畫出。'},
     environment: [
       {chip: '要有光', text: '造礁珊瑚體內的共生藻要靠光製造食物，所以海水要清，光才照得進去。', source: 'noaa-coral-water'},
       {chip: '要夠暖', text: '造礁珊瑚不耐冷，水溫低於約 18°C 就難以生長，多數在 23～29°C 長得最好。', source: 'noaa-coral-water'},
       {chip: '礁有縫隙', text: '骨骼堆成的礁有許多縫隙，成了魚、蝦和海膽的藏身處。', card: 'reef-building-coral'}
     ],
     highlights: [
-      {card: 'reef-building-coral', title: '造礁石珊瑚', line: '分泌碳酸鈣骨骼，一層層累積成礁。', point: 'nearshore-stony-coral'},
-      {card: 'diadema-sea-urchin', title: '海膽', line: '白天躲在礁縫露出長棘，夜裡出來刮藻。', example: '刺冠海膽', point: 'nearshore-diadema'},
-      {card: 'indo-pacific-sergeant', title: '礁魚', line: '在礁面上方成群吃浮游動物和藻類。', example: '條紋豆娘魚', point: 'nearshore-sergeant'}
+      {card: 'reef-building-coral', title: '造礁石珊瑚', line: '分泌碳酸鈣骨骼，一層層累積成礁。', point: 'nearshore-stony-coral', at: [596, 250]},
+      {card: 'diadema-sea-urchin', title: '海膽', line: '白天躲在礁縫露出長棘，夜裡出來刮藻。', example: '刺冠海膽', point: 'nearshore-diadema', at: [770, 330]},
+      {card: 'indo-pacific-sergeant', title: '礁魚', line: '在礁面上方成群吃浮游動物和藻類。', example: '條紋豆娘魚', point: 'nearshore-sergeant', at: [1114, 244]}
     ],
     sources: {
       'noaa-coral-water': {name: 'NOAA｜珊瑚生活在什麼樣的水裡', url: 'https://oceanservice.noaa.gov/facts/coralwaters.html'}
@@ -110,15 +114,17 @@ window.ecologySceneGuides = {
   },
   'ecosystem-ocean': {
     lead: '從有陽光的海面一路往下到漆黑的海床，水越深，光越少、水越冷。',
+    art: {src: 'assets/scenes/ocean.svg?v=1', viewBox: [0, 0, 1344, 470],
+      note: '原創剖面示意，深度大幅壓縮；小動物放大畫出。'},
     environment: [
       {chip: '200 公尺下很暗', text: '光很少能照到 200 公尺以下，再往下就無法行光合作用；超過 1,000 公尺完全沒有光。', source: 'noaa-light'},
       {chip: '深海約 4°C', text: '深海平均只有約 4°C，水壓約是地面大氣壓力的 40 到 110 多倍。', source: 'noaa-deep'},
       {chip: '食物從上沉下', text: '陽光照不到的深海很少能自己製造食物，多半靠上層沉下來的有機物。', card: 'marine-snow'}
     ],
     highlights: [
-      {card: 'diatoms', title: '矽藻', line: '在有光的上層行光合作用，是食物的起點。', point: 'ocean-diatom'},
-      {card: 'deep-sea-anglerfish', title: '發光的誘餌', line: '頭前的細菌會發光，把獵物引到嘴邊。', example: '深海鮟鱇魚', point: 'ocean-anglerfish'},
-      {card: 'giant-tubeworm', title: '熱泉管蟲', line: '體內細菌用熱泉的硫化氫製造養分。', point: 'ocean-tubeworm'}
+      {card: 'diatoms', title: '矽藻', line: '在有光的上層行光合作用，是食物的起點。', point: 'ocean-diatom', at: [930, 96]},
+      {card: 'deep-sea-anglerfish', title: '發光的誘餌', line: '頭前的細菌會發光，把獵物引到嘴邊。', example: '深海鮟鱇魚', point: 'ocean-anglerfish', at: [560, 352]},
+      {card: 'giant-tubeworm', title: '熱泉管蟲', line: '體內細菌用熱泉的硫化氫製造養分。', point: 'ocean-tubeworm', at: [1206, 384]}
     ],
     sources: {
       'noaa-light': {name: 'NOAA｜光在海裡能照多深', url: 'https://oceanservice.noaa.gov/facts/light_travel.html'},
