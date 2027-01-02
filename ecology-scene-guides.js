@@ -88,9 +88,9 @@ window.ecologySceneGuides = {
       {chip: '又鹹又乾', text: '海邊的沙地又鹹又乾，長在這裡的植物要耐鹽、耐旱。', card: 'beach-morning-glory'}
     ],
     highlights: [
-      {card: 'fibrous-roots', title: '鬚根', line: '一叢細根密布在表土，把土粒抓住。', example: '芒草', point: 'dune-miscanthus', at: [300, 250]},
+      {card: 'fibrous-roots', title: '鬚根', line: '一叢細根密布在表土，把土粒抓住。', example: '芒草', point: 'dune-miscanthus', at: [150, 290]},
       {card: 'stolon', title: '匍匐莖', line: '莖貼著沙面爬，節上長根，被埋了還能長。', example: '馬鞍藤', point: 'dune-vine', at: [955, 222]},
-      {card: 'antlion', title: '蟻獅', line: '在鬆沙挖漏斗坑，等小蟲滑下來。', point: 'dune-antlion', at: [744, 292]}
+      {card: 'antlion', title: '蟻獅', line: '在鬆沙挖漏斗坑，等小蟲滑下來。', point: 'dune-antlion', at: [540, 318]}
     ],
     sources: {}
   },
@@ -104,8 +104,8 @@ window.ecologySceneGuides = {
       {chip: '礁有縫隙', text: '骨骼堆成的礁有許多縫隙，成了魚、蝦和海膽的藏身處。', card: 'reef-building-coral'}
     ],
     highlights: [
-      {card: 'reef-building-coral', title: '造礁石珊瑚', line: '分泌碳酸鈣骨骼，一層層累積成礁。', point: 'nearshore-stony-coral', at: [596, 250]},
-      {card: 'diadema-sea-urchin', title: '海膽', line: '白天躲在礁縫露出長棘，夜裡出來刮藻。', example: '刺冠海膽', point: 'nearshore-diadema', at: [770, 330]},
+      {card: 'reef-building-coral', title: '造礁石珊瑚', line: '分泌碳酸鈣骨骼，一層層累積成礁。', point: 'nearshore-stony-coral', at: [600, 200]},
+      {card: 'diadema-sea-urchin', title: '海膽', line: '白天躲在礁縫露出長棘，夜裡出來刮藻。', example: '刺冠海膽', point: 'nearshore-diadema', at: [640, 360]},
       {card: 'indo-pacific-sergeant', title: '礁魚', line: '在礁面上方成群吃浮游動物和藻類。', example: '條紋豆娘魚', point: 'nearshore-sergeant', at: [1114, 244]}
     ],
     sources: {
@@ -124,7 +124,7 @@ window.ecologySceneGuides = {
     highlights: [
       {card: 'diatoms', title: '矽藻', line: '在有光的上層行光合作用，是食物的起點。', point: 'ocean-diatom', at: [930, 96]},
       {card: 'deep-sea-anglerfish', title: '發光的誘餌', line: '頭前的細菌會發光，把獵物引到嘴邊。', example: '深海鮟鱇魚', point: 'ocean-anglerfish', at: [560, 352]},
-      {card: 'giant-tubeworm', title: '熱泉管蟲', line: '體內細菌用熱泉的硫化氫製造養分。', point: 'ocean-tubeworm', at: [1206, 384]}
+      {card: 'giant-tubeworm', title: '熱泉管蟲', line: '體內細菌用熱泉的硫化氫製造養分。', point: 'ocean-tubeworm', at: [1160, 330]}
     ],
     sources: {
       'noaa-light': {name: 'NOAA｜光在海裡能照多深', url: 'https://oceanservice.noaa.gov/facts/light_travel.html'},
@@ -133,71 +133,81 @@ window.ecologySceneGuides = {
   },
   'ecosystem-broadleaf': {
     lead: '以闊葉樹為主的森林，樹冠、樹幹和落葉層各是一種生活空間。',
+    art: {src: 'assets/scenes/broadleaf.svg?v=1', viewBox: [0, 0, 1344, 470],
+      note: '原創剖面示意，非比例；小動物放大畫出。'},
     environment: [
       {chip: '山坡較低處', text: '沿山坡往上氣溫下降，能適應的樹種跟著改變；闊葉林多在較低、較溫暖的一段。', card: 'forest-vegetation-belt'},
       {chip: '潮濕多霧', text: '長在樹幹上的植物，水分來自雨水、霧氣和空氣中的濕氣。', card: 'epiphyte'},
       {chip: '坡向不同', text: '同一個高度，朝南和朝北的坡曬到的陽光不同，森林也可能不同。', card: 'slope-aspect'}
     ],
     highlights: [
-      {card: 'cupule', title: '殼斗', line: '托住橡實的杯狀構造，橡實是動物的食物。', example: '青剛櫟', point: 'broadleaf-oak'},
-      {card: 'epiphyte', title: '附生植物', line: '長在樹幹上，只借樹支撐，不吸樹的養分。', example: '山蘇花', point: 'broadleaf-fern'},
-      {card: 'swinhoes-pheasant', title: '林下的雉類', line: '翻動落葉層找蚯蚓等小動物。', example: '藍腹鷴', point: 'broadleaf-swinhoe'}
+      {card: 'cupule', title: '殼斗', line: '托住橡實的杯狀構造，橡實是動物的食物。', example: '青剛櫟', point: 'broadleaf-oak', at: [960, 110]},
+      {card: 'epiphyte', title: '附生植物', line: '長在樹幹上，只借樹支撐，不吸樹的養分。', example: '山蘇花', point: 'broadleaf-fern', at: [530, 150]},
+      {card: 'swinhoes-pheasant', title: '林下的雉類', line: '翻動落葉層找蚯蚓等小動物。', example: '藍腹鷴', point: 'broadleaf-swinhoe', at: [860, 296]}
     ],
     sources: {}
   },
   'ecosystem-mixed': {
     lead: '針葉樹和闊葉樹一起長的森林，同一片林子裡有兩種很不同的葉形。',
+    art: {src: 'assets/scenes/mixed.svg?v=1', viewBox: [0, 0, 1344, 470],
+      note: '原創剖面示意，非比例；小動物放大畫出。'},
     environment: [
       {chip: '兩類樹都多', text: '針葉樹和闊葉樹都占相當份量，才叫針闊葉混生林；要看整片林子，不能只看一棵樹。', card: 'forest-type'},
       {chip: '雲霧與坡向', text: '雲霧、坡向和地形會讓森林的組成不同。', card: 'forest-vegetation-belt'},
       {chip: '不是固定高度', text: '同一段海拔也可能出現不同林型，混生林不是固定夾在兩條帶之間的一層。', card: 'forest-type'}
     ],
     highlights: [
-      {card: 'red-cypress', title: '鱗片狀的葉', line: '葉像小鱗片緊貼在扁平的小枝上。', example: '紅檜', point: 'mixed-cypress'},
-      {card: 'taiwan-maple', title: '會變色的寬葉', line: '落葉的槭樹，秋冬轉紅或黃。', example: '臺灣紅榨槭', point: 'mixed-maple'},
-      {card: 'mikado-pheasant', title: '林下的雉類', line: '在林下地面找嫩芽、果實和小蟲。', example: '帝雉', point: 'mixed-pheasant'}
+      {card: 'red-cypress', title: '鱗片狀的葉', line: '葉像小鱗片緊貼在扁平的小枝上。', example: '紅檜', point: 'mixed-cypress', at: [900, 110]},
+      {card: 'taiwan-maple', title: '會變色的寬葉', line: '落葉的槭樹，秋冬轉紅或黃。', example: '臺灣紅榨槭', point: 'mixed-maple', at: [540, 110]},
+      {card: 'mikado-pheasant', title: '林下的雉類', line: '在林下地面找嫩芽、果實和小蟲。', example: '帝雉', point: 'mixed-pheasant', at: [560, 300]}
     ],
     sources: {}
   },
   'ecosystem-conifer': {
     lead: '以針葉樹為主的森林，樹冠尖窄像高塔；在臺灣是山上最高處的一段森林。',
+    art: {src: 'assets/scenes/conifer.svg?v=1', viewBox: [0, 0, 1344, 470],
+      note: '原創剖面示意，非比例；小動物放大畫出。'},
     environment: [
       {chip: '又冷又高', text: '越往高處氣溫越低，生長季也越短。', card: 'treeline'},
       {chip: '林下多竹', text: '樹冠下常密生矮竹，一叢就能擴展成一大片。', card: 'bamboo'},
       {chip: '種子靠風', text: '毬果成熟時鱗片散開，許多針葉樹的種子帶翅，能隨風飄遠。', card: 'seed-cone'}
     ],
     highlights: [
-      {card: 'seed-cone', title: '直立的毬果', line: '毬果朝上長，成熟後鱗片散落放出種子。', example: '臺灣冷杉', point: 'conifer-fir'},
-      {card: 'rhizome', title: '地下莖', line: '竹子靠土裡的莖擴展，凍死了還能再長。', example: '玉山箭竹', point: 'conifer-bamboo'},
-      {card: 'mikado-pheasant', title: '林下的雉類', line: '在林下地面找嫩芽、果實和小蟲。', example: '帝雉', point: 'conifer-pheasant'}
+      {card: 'seed-cone', title: '直立的毬果', line: '毬果朝上長，成熟後鱗片散落放出種子。', example: '臺灣冷杉', point: 'conifer-fir', at: [400, 60]},
+      {card: 'rhizome', title: '地下莖', line: '竹子靠土裡的莖擴展，凍死了還能再長。', example: '玉山箭竹', point: 'conifer-bamboo', at: [880, 360]},
+      {card: 'mikado-pheasant', title: '林下的雉類', line: '在林下地面找嫩芽、果實和小蟲。', example: '帝雉', point: 'conifer-pheasant', at: [880, 262]}
     ],
     sources: {}
   },
   'ecosystem-grass': {
     lead: '森林上方又冷又多風的開闊坡面，樹長不起來，地面由矮竹和灌叢覆蓋。',
+    art: {src: 'assets/scenes/grass.svg?v=1', viewBox: [0, 0, 1344, 470],
+      note: '原創剖面示意，非比例；小動物放大畫出。'},
     environment: [
       {chip: '過了林線', text: '越往高處，氣溫越低、風越強、生長季越短，樹木長不高也長不密。', card: 'treeline'},
       {chip: '寒風強光', text: '開闊的坡面沒有樹遮擋，植物直接面對寒風和強光。', card: 'yushan-rhododendron'},
       {chip: '生長季短', text: '高處生長季短，森林先變成矮樹和灌叢，再換成草坡。', card: 'treeline'}
     ],
     highlights: [
-      {card: 'bamboo', title: '成片的矮竹', line: '地下莖橫向延伸，一叢擴成一大片。', example: '玉山箭竹', point: 'grass-bamboo'},
-      {card: 'yushan-rhododendron', title: '耐風的灌木', line: '厚而硬的葉，在寒風強光中少失水。', example: '玉山杜鵑', point: 'grass-rhodo'},
-      {card: 'bird', title: '灌叢邊的鳥', line: '在灌叢邊的地面翻找昆蟲和果實。', example: '金翼白眉', point: 'grass-gold'}
+      {card: 'bamboo', title: '成片的矮竹', line: '地下莖橫向延伸，一叢擴成一大片。', example: '玉山箭竹', point: 'grass-bamboo', at: [700, 210]},
+      {card: 'yushan-rhododendron', title: '耐風的灌木', line: '厚而硬的葉，在寒風強光中少失水。', example: '玉山杜鵑', point: 'grass-rhodo', at: [1060, 110]},
+      {card: 'bird', title: '灌叢邊的鳥', line: '在灌叢邊的地面翻找昆蟲和果實。', example: '金翼白眉', point: 'grass-gold', at: [760, 160]}
     ],
     sources: {}
   },
   'ecosystem-ridge': {
     lead: '山頂附近裸露的岩石和碎石坡，風最強、土最薄，植物只能矮矮地貼著石頭長。',
+    art: {src: 'assets/scenes/ridge.svg?v=1', viewBox: [0, 0, 1344, 470],
+      note: '原創剖面示意，非比例；小動物放大畫出。'},
     environment: [
       {chip: '風最強', text: '風強又寒冷，矮而密的樹形比較能抵擋強風。', card: 'taiwan-juniper'},
       {chip: '土很薄', text: '岩縫和碎石間的土很薄，能扎根的植物很少。', card: 'taiwan-juniper'},
       {chip: '寒風強光', text: '寒風和強光下，植物要減少水分散失。', card: 'yushan-rhododendron'}
     ],
     highlights: [
-      {card: 'taiwan-juniper', title: '貼地的針葉樹', line: '枝條沿地面伸展，矮而密能擋強風。', example: '玉山圓柏', point: 'ridge-juniper'},
-      {card: 'yushan-rhododendron', title: '岩縫裡的灌木', line: '厚葉能減少水分散失。', example: '玉山杜鵑', point: 'ridge-rhodo'},
-      {card: 'alpine-accentor', title: '岩石間的鳥', line: '在岩石間跳著覓食，夏天吃蟲。', example: '岩鷚', point: 'ridge-accentor'}
+      {card: 'taiwan-juniper', title: '貼地的針葉樹', line: '枝條沿地面伸展，矮而密能擋強風。', example: '玉山圓柏', point: 'ridge-juniper', at: [720, 122]},
+      {card: 'yushan-rhododendron', title: '岩縫裡的灌木', line: '厚葉能減少水分散失。', example: '玉山杜鵑', point: 'ridge-rhodo', at: [500, 196]},
+      {card: 'alpine-accentor', title: '岩石間的鳥', line: '在岩石間跳著覓食，夏天吃蟲。', example: '岩鷚', point: 'ridge-accentor', at: [1090, 180]}
     ],
     sources: {}
   }
