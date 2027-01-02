@@ -2,19 +2,15 @@
 // (or a supplied transcript) enters the page. Do not mount its images,
 // scripts, links or styles a second time.
 let textRequest;
-function excerpt(root,selector){
-  const el=root.querySelector(selector);
-  if(!el)throw Error('Missing diagram excerpt');
-  el.querySelectorAll('br').forEach(b=>b.replaceWith('　'));
-  return el.textContent.trim();
-}
 async function readParts(){
   const result=await fetch(new URL('../quantum-double-slit.html',import.meta.url));
   if(!result.ok)throw Error('Missing diagram');
   const template=document.createElement('template');
   template.innerHTML=await result.text();
-  const root=template.content;
-  return [excerpt(root,'.slits-real-text > p'),excerpt(root,'.slits-guide li:nth-child(2)'),excerpt(root,'#path-markers')];
+  // The article marks its own three passages, so a new layout can't lose them.
+  const parts=[...template.content.querySelectorAll('[data-bench-guide]')].map(el=>el.textContent.trim());
+  if(parts.length!==3||!parts.every(Boolean))throw Error('Missing diagram excerpt');
+  return parts;
 }
 // No media requests or audio elements before a deliberate press. The two
 // entrances to the apparatus share a page and a playhead, never a decoder.
