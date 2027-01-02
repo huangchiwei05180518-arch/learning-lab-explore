@@ -92,7 +92,7 @@ def check(v):
     p.evaluate(PROBE)
     segment(v,'approach','z',40.18,0)
     segment(v,'apron','x',-24,-pi/2)
-    for i,(destination,block,label) in enumerate([(-24,'fire','防災教育室'),(-12,'mall','購物中心'),(-24,'fire','防災教育室')]):
+    for i,(destination,block,label) in enumerate([(-24,'fire','值勤室'),(-12,'mall','購物中心'),(-24,'fire','值勤室')]):
         if i:
             segment(v,'exit-'+str(i),'z',39.92,0,True)
             segment(v,'walk-'+str(i),'x',destination,-pi/2 if i==1 else pi/2)

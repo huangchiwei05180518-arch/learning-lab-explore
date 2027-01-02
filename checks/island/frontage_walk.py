@@ -62,7 +62,7 @@ def check(v):
             r=sample(v,zone+'-'+str(i))
             assert r['near']==[zone]
         if zone=='fire':
-            assert '防災教育室' in r['where'] and r['control']=='studyIntake'
+            assert '值勤室' in r['where'] and r['control']=='studyIntake'
         if zone=='mall':
             assert abs(before['x']-pose(p)['x'])<.02
             assert r['control']=='stitch'

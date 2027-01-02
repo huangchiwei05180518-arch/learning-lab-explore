@@ -1,4 +1,4 @@
-import {fireWorks} from './fire-collection.js';
+import {fireWorks,trainingDesk} from './fire-collection.js';
 import {exhibitHall,galleryStops} from './teaching-wing.js';
 
 // +Z in a case is north in this building. The 1.66 m bridge clears the
@@ -10,7 +10,13 @@ export function drillPlan(){
   if(!row)return {};
   const {half,back}=row;
   const floor=[-pivot-half,-pivot+half,-back,front],link=[-pivot-.664,-pivot+.664,front,rear+.408];
-  const gallery={...row,orchard:null,props:row.items.map(t=>t.base),flags:'防災展廊',exit:'回訓練塔',finalLabel:'走到展廊後窗',
+  // Fit the classroom table into the existing glazed flank. Both the original
+  // view of the riser and the centre aisle stay open, even if only one case remains.
+  const {width:w,depth:d}=trainingDesk;
+  const x=pivot-row.inside+.055+d/2,z=row.items[0].z;
+  const lesson={...trainingDesk,x,z,base:[x-d/2,x+d/2,z-w/2,z+w/2],
+    view:[-pivot-.528,-z,-Math.PI/2,-.188]};
+  const gallery={...row,orchard:null,lesson,props:[...row.items.map(t=>t.base),lesson.base],flags:'防災展廊',exit:'回訓練塔',finalLabel:'走到展廊後窗',
     // Both bridge signs fit between the guard rails, below the top beam.
     title:[pivot,2.685,row.front-.113],bridgeBoard:[.87,.238],
     raised:true,planted:true,turnBack:'回訓練塔 ↶',floor,link,gap,landing:rear,height:drillHeight};
@@ -23,13 +29,13 @@ const inside=([l,r,n,f],x,z,p=0)=>x>l-p&&x<r+p&&z>n-p&&z<f+p;
 export const underHall=(e,x,z)=>!!e&&(inside(e.floor,x,z,.16)||inside(e.link,x,z,.16));
 export function drillWalk(e,x,z){
   if(!e)return false;
-  const {x:axis,front,end,landing,gate,items,inside:w,gap,lip}=e;
+  const {x:axis,front,end,landing,gate,props,inside:w,gap,lip}=e;
   if(z>landing+.403||z<=-end+.115)return false;
   const dx=Math.abs(x+axis);
   if(z>=-front-.005)return dx<gap-.11;
   if(dx>=w-.115)return false;
   if(z>-front-lip-.115&&dx>=gate-.115)return false;
-  return !items.some(t=>inside(t.base,-x,-z,.115));
+  return !props.some(t=>inside(t,-x,-z,.115));
 }
 
 export function drillRoute(site,guide){
@@ -41,7 +47,11 @@ export function drillRoute(site,guide){
   const via=[[-x,30.172,h],[-x,29.526,h],[-x,28.78,h],[-x,-front+.459,h],
     [-x,-front-.444,h],...items.map(t=>[-x,-t.z,h])];
   stop('從訓練塔進防災展廊','小橋跨過地面步道，通到防災展廊。',-x,e.landing-.186,0,.373);
-  for(const {work,view:[u,v,yaw,p]} of items)stop('看'+work.name,work.note,-u,-v,yaw+Math.PI,p);
+  for(const item of items){
+    const {work,view:[u,v,yaw,p]}=item;
+    stop('看'+work.name,work.note,-u,-v,yaw+Math.PI,p);
+    if(item===items[0])stop('找街屋出口',e.lesson.note,...e.lesson.view);
+  }
   stop(finalLabel,'從窗邊沿著淺色走道回到訓練塔。',-x,-end+1.537,0,.059);
   stop('走過小橋回訓練塔','轉過樓梯口，沿牆往備勤室走。',-x,29.734,Math.PI,.019);
   const index=guide.stops.findIndex(s=>s[0]==='走上訓練塔')+1;

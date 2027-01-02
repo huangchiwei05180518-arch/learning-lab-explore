@@ -1,6 +1,6 @@
 import {beauty,homeDeck,homeShelves} from './department-plan.js';
 import {fashionWing,boutiques,diningWing,kitchens,foodGate} from './annex-plan.js';
-import {turnout,reception,cleanup,refill,alarms,rescue,bookDesk,till,cafe,sewingBench,shelfAt} from './fixtures.js';
+import {turnout,reception,radioDesk,cleanup,refill,alarms,rescue,bookDesk,till,cafe,sewingBench,shelfAt} from './fixtures.js';
 import {fire,mall as arcade,marketSite,busLine,stationSite,shopTransfer,metroLine,school,library,gym,skyDeck,spaceCentre} from './sites.js';
 import {contains,cinemaTurns,pictureFloor} from './mall-plan.js';
 import {campTour,campRooms} from '../camp-exhibition.js?v=city-camp-indoors-1';
@@ -68,7 +68,7 @@ export const walks=[
       ['走上訓練塔',-33.503,30.277,-1.967,.284,3.78],
       ['走進備勤室',-32.139,32.168,2.805,-.286,3.78],
       ['走進寢室',-30.507,33.762,-1.881,-.315,3.78],
-      ['下樓看防災模型',-22.996,34.91,.097,-.223],
+      ['下樓回值勤室',...radioDesk.views[0]],
       ['從行人門回街',-24,42.034,0,.145]
     ]
   },

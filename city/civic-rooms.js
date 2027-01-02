@@ -10,7 +10,7 @@ export const civicRooms=Object.freeze([
     ...waiting.map(bounds=>[0x466687,...bounds,.47])
   ]),
   // The fire wing has its own irregular floor plan and rolling doors.
-  room('fire-station','防災教育室',...fire.hall,0xe0ceb1,[])
+  room('fire-station','值勤室',...fire.hall,0xe0ceb1,[])
 ]);
 export const civicRoomById=new Map(civicRooms.map(r=>[r.id,r]));
 export function roomWalls(r){
@@ -62,5 +62,5 @@ export function civicInteriorLabel(x,z){
 }
 export const roomCopy=Object.freeze({
   'police-station':'這是虛構的市民資訊廳。看藍色詢問櫃台和等候座位；轉身沿原正門回街道。',
-  'fire-station':'這是虛構的防災教育室。看橘色示意模型和牆圖；轉身沿原正門回街道。'
+  'fire-station':'先看接報桌，再沿裝備櫃走向車庫。街屋模型在二樓，回街道請走行人門。'
 });

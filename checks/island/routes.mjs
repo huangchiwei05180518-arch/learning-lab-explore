@@ -119,6 +119,13 @@ for(const walk of [...walks,...local]){
       const atDesk=stop[0]==='進門看接報';
       assert.equal(fixtureAt(here)?.[0]==='studyIntake',atDesk,message);
       assert.equal(fixtureAt(here)?.[0]==='studyDrive',stop[0]==='到水箱車駕駛座',message);
+      for(const [name,key] of [['下樓回值勤室','dockRadio'],['找街屋出口','streetExit']]){
+        assert.equal(fixtureAt(here)?.[0]===key,stop[0]===name,message);
+        if(stop[0]===name){
+          assert.notEqual(fixtureAt({...here,yaw:here.yaw+Math.PI})?.[0],key,message+' facing away');
+          assert.notEqual(fixtureAt({...here,elevation:here.elevation?0:3.78})?.[0],key,message+' wrong storey');
+        }
+      }
       if(atDesk||stop[0]==='到水箱車駕駛座'){
         const turn=fixtureAt({...here,yaw:here.yaw+Math.PI});
         assert.equal(turn?.[0]==='studyIntake',!atDesk,message+' reversed');

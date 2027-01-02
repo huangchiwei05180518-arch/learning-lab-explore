@@ -1,6 +1,7 @@
-// Four roofs form ONE street model on the existing reception-room desk.
-// Coordinates of its parts are relative to the desk, not future cases.
-export const trainingDesk={x:1.34,z:-1.54,width:2.82,depth:.71,
+// One tabletop on the first classroom bay's window side, opposite the riser.
+// Dimensions include trim. Local +Z faces the aisle.
+export const trainingDesk={name:'街屋模型',room:'防災教育室',width:2.36,depth:.60,
+  note:'順著模型找出口，想想遇到濃煙時怎麼離開。',
   roofs:[[-.91,.31],[-.38,.47],[.2,.36],[.73,.42]]};
 
 // The upper drill gallery grows away from the stair. Append to this list.
