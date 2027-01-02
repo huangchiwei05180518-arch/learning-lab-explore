@@ -38,7 +38,11 @@ async function visit(name,path,action){
     const note=await action(page);
     await page.screenshot({path:join(out,name+'.png')});
     report.checks.push({name,url:page.url(),note});
-  }catch(error){bad.push(error.message.split('\n')[0]);await page.screenshot({path:join(out,name+'.png')}).catch(()=>{});}
+  }catch(error){
+    bad.push(error.message.split('\n')[0]);
+    const seen=await page.evaluate(()=>document.title+'｜'+document.body.innerText.replace(/\s+/g,' ').slice(0,300)).catch(()=>'讀不到頁面');
+    console.log(name,'stopped at',page.url(),seen);
+    await page.screenshot({path:join(out,name+'.png')}).catch(()=>{});}
   report.problems.push(...[...new Set(bad)].slice(0,6).map(b=>name+'：'+b));
   await page.close();
 }
