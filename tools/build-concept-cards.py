@@ -129,8 +129,8 @@ def route_section():
 def add_assets(name):
     path = ROOT / name
     text = path.read_text(encoding='utf-8')
-    text = re.sub(r'<link rel="stylesheet" href="concept-card\.css[^"]*">|<script src="concept-card(?:-data)?\.js[^"]*" defer></script>', '', text)
-    text = text.replace('</head>', CARD_ASSETS + '\n</head>', 1)
+    text = re.sub(r'\n?<link rel="stylesheet" href="concept-card\.css[^"]*">(?:<script src="concept-card(?:-data)?\.js[^"]*" defer></script>)*', '', text)
+    text = text.replace('</head>', '\n' + CARD_ASSETS + '</head>', 1)
     path.write_text(text, encoding='utf-8')
 
 
