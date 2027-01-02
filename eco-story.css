@@ -1,0 +1,869 @@
+/* Shared layout for the ecology articles, taken from the alpine article. */
+html:has(.eco-story),body:has(.eco-story){background:#fbfaf6!important;color:#21372e!important}
+body:has(.eco-story) .article-header,
+body:has(.eco-story) main.article-flow{
+  width:min(1040px,calc(100% - 2.5rem))!important;
+  max-width:1040px!important;
+  margin-inline:auto!important;
+  background:transparent!important;
+  box-shadow:none!important;
+  border-radius:0!important;
+  box-sizing:border-box;
+}
+body:has(.eco-story) .article-header{
+  padding:.55rem 0!important;
+  border-bottom:1px solid #d5ded5!important;
+}
+#diagram{
+  --alp-ink:#20362d;
+  --alp-muted:#4e6357;
+  --alp-accent:#295f48;
+  --alp-border:#d4ded4;
+  --alp-surface:#f3f6f0;
+  --alp-card:#ffffff;
+  color:var(--alp-ink);
+}
+#diagram :is(.alp-section,#terms,#sources,#article-toc){
+  scroll-margin-top:4.5rem;
+}
+#diagram > .article-classification{
+  margin:.9rem 0 .25rem!important;
+  padding:0!important;
+  font-size:.85rem;
+}
+#diagram > .article-classification a{color:var(--alp-accent)!important;text-decoration:none;font-weight:700}
+
+#diagram .eco-story{
+  background:transparent!important;
+  border:0!important;
+  border-radius:0!important;
+  box-shadow:none!important;
+  padding:0!important;
+  margin:.2rem 0 0!important;
+  color:var(--alp-ink);
+  line-height:1.76;
+}
+
+/* Opening Header */
+#diagram .alp-hero-head{
+  padding:0 0 1.25rem;
+  margin:0 0 1.35rem;
+  border-bottom:2px solid #486e56;
+}
+#diagram .alp-eyebrow{
+  margin:0 0 .35rem;
+  font-size:.86rem;
+  font-weight:750;
+  letter-spacing:.08em;
+  color:#486e56;
+}
+#diagram .eco-story h1.alp-title{
+  margin:0 0 .75rem!important;
+  font-size:clamp(1.95rem,3.8vw,2.85rem)!important;
+  line-height:1.18!important;
+  letter-spacing:-.02em!important;
+  font-weight:820!important;
+  color:var(--alp-ink)!important;
+}
+#diagram .eco-story h1.alp-title span{
+  display:block;
+  margin-top:.28rem;
+  font-size:.58em;
+  font-weight:650;
+  line-height:1.38;
+  letter-spacing:0;
+  color:#355645;
+}
+#diagram .alp-lead{
+  max-width:46rem;
+  margin:0;
+  font-size:clamp(1.02rem,1.35vw,1.14rem);
+  line-height:1.75;
+  color:#31493d;
+}
+#diagram .alp-chapter-nav{
+  display:flex;
+  flex-wrap:wrap;
+  gap:.45rem .6rem;
+  margin:1rem 0 0;
+  padding:0;
+  list-style:none;
+}
+#diagram .alp-chapter-nav a{
+  display:inline-flex;
+  align-items:center;
+  min-height:40px;
+  padding:.2rem .7rem;
+  border:1px solid #c5d4c6;
+  border-radius:999px;
+  background:#fff;
+  color:var(--alp-accent);
+  font-size:.88rem;
+  font-weight:650;
+  text-decoration:none;
+}
+#diagram .alp-chapter-nav a:hover{background:#eaf1eb;border-color:#8eb097}
+#diagram .alp-chapter-nav a:focus-visible,
+.article-header [data-article-context] a:focus-visible{
+  outline:3px solid #136e87;
+  outline-offset:2px;
+}
+
+/* Shared Section Rhythm */
+#diagram .alp-section{
+  margin:0 0 2.4rem;
+  padding:0 0 2.1rem;
+  border-bottom:1px solid var(--alp-border);
+  min-width:0;
+}
+#diagram .alp-section-head{
+  display:flex;
+  align-items:baseline;
+  gap:.65rem;
+  margin:0 0 .75rem;
+}
+#diagram .alp-step{
+  display:inline-block;
+  padding:.12rem .5rem;
+  border-radius:5px;
+  background:#e2ece3;
+  color:#25553f;
+  font-size:.84rem;
+  font-weight:800;
+  letter-spacing:.06em;
+  flex:none;
+}
+#diagram .alp-section-head h2{
+  margin:0!important;
+  font-size:clamp(1.35rem,2.2vw,1.72rem)!important;
+  line-height:1.35!important;
+  font-weight:780!important;
+  color:var(--alp-ink)!important;
+}
+#diagram .alp-section-sub{margin:-.35rem 0 .7rem;font-size:1.08rem;line-height:1.5;font-weight:650;color:#3d5b4e}
+#diagram .alp-prose{
+  max-width:46rem;
+  margin:.55rem 0 .95rem;
+  font-size:1.04rem;
+  line-height:1.78;
+  color:#283f34;
+}
+#diagram .alp-prose p,#diagram .alp-prose .alp-p{margin:0 0 .75rem}
+#diagram .alp-prose :is(p,.alp-p):last-child{margin-bottom:0}
+#diagram .alp-hint-note{
+  font-size:.9rem;
+  color:var(--alp-muted);
+}
+
+/* Opening Guanella Pass Real Photo */
+#diagram .alp-opening-figure{margin:.6rem 0 0;min-width:0}
+#diagram .r4-main-art{
+  position:relative;
+  overflow:hidden;
+  border-radius:10px;
+  background:#dfe7dc;
+  border:1px solid #cad6c9;
+}
+#diagram .r4-landscape{
+  display:block;
+  width:100%;
+  height:auto!important;
+  aspect-ratio:2500/1667;
+  max-width:100%;
+}
+#diagram .r4-art-pin{
+  position:absolute;
+  display:grid;
+  place-items:center;
+  width:30px;
+  height:30px;
+  border:2px solid #fff;
+  border-radius:50%;
+  background:#23533f;
+  color:#fff;
+  font-size:15px;
+  font-weight:850;
+  line-height:1;
+  transform:translate(-50%,-50%);
+  box-shadow:0 2px 7px rgba(17,40,31,.45);
+  pointer-events:none;
+  z-index:2;
+}
+#diagram .alp-pin-list{
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:.75rem;
+  margin:.8rem 0 .55rem;
+  padding:0;
+  list-style:none;
+}
+#diagram .alp-pin-list li{
+  display:grid;
+  grid-template-columns:1.65rem minmax(0,1fr);
+  gap:.5rem;
+  align-items:start;
+  padding:.65rem .75rem;
+  background:var(--alp-card);
+  border:1px solid var(--alp-border);
+  border-radius:8px;
+  min-width:0;
+}
+#diagram .alp-pin-badge{
+  display:inline-grid;
+  place-items:center;
+  width:1.5rem;
+  height:1.5rem;
+  border-radius:50%;
+  background:#23533f;
+  color:#fff;
+  font-size:.85rem;
+  font-weight:800;
+  margin-top:.1rem;
+}
+#diagram .alp-pin-list li:nth-child(2) .alp-pin-badge{background:#8e5129}
+#diagram .alp-pin-list li:nth-child(3) .alp-pin-badge{background:#22647a}
+#diagram .alp-pin-list strong{display:block;font-size:.97rem;line-height:1.35;color:var(--alp-ink)}
+#diagram .alp-pin-list span{display:block;margin-top:.18rem;font-size:.88rem;line-height:1.5;color:var(--alp-muted)}
+
+#diagram .alp-caption{
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  justify-content:space-between;
+  gap:.35rem .9rem;
+  margin:.35rem 0 0;
+  font-size:.84rem;
+  line-height:1.55;
+  color:var(--alp-muted);
+}
+#diagram .alp-caption a{color:var(--alp-accent)}
+#diagram .alp-zoom-link{
+  display:inline-flex;
+  align-items:center;
+  min-height:44px;
+  gap:.25rem;
+  font-weight:700;
+  color:var(--alp-accent);
+  text-decoration:underline;
+  text-underline-offset:3px;
+}
+
+/* Concept Diagram + Side Takeaways */
+#diagram .alp-figure-row{
+  display:grid;
+  grid-template-columns:minmax(0,1.75fr) minmax(0,1fr);
+  gap:1.25rem;
+  align-items:start;
+  margin:.85rem 0;
+}
+#diagram .alp-diagram-card{margin:0;min-width:0}
+#diagram .alp-visual{
+  position:relative;
+  min-width:0;
+  border-radius:9px;
+  overflow:hidden;
+  border:1px solid #cbd7cb;
+  background:#eef3ef;
+}
+#diagram .alp-visual svg{display:block;width:100%;height:auto}
+#diagram .alp-visual-tag{
+  position:absolute;
+  background:rgba(251,253,249,.92);
+  color:#234638;
+  border-left:3px solid #4d7b5c;
+  box-shadow:0 1px 4px rgba(0,0,0,.08);
+  padding:.2rem .45rem;
+  line-height:1.35;
+  font-size:clamp(.72rem,1.1vw,.88rem);
+  font-weight:700;
+  max-width:34%;
+  pointer-events:none;
+}
+
+#diagram .alp-takeaways{
+  padding:.85rem 1rem;
+  background:var(--alp-surface);
+  border:1px solid var(--alp-border);
+  border-left:4px solid #4f7c5d;
+  border-radius:8px;
+  min-width:0;
+}
+#diagram .alp-takeaways h3{
+  margin:0 0 .55rem!important;
+  font-size:1.05rem!important;
+  line-height:1.4!important;
+  color:#234c39;
+}
+#diagram .alp-takeaways ul{
+  margin:0;
+  padding:0 0 0 1.15rem;
+  display:grid;
+  gap:.45rem;
+  font-size:.93rem;
+  line-height:1.58;
+  color:#2e473b;
+}
+
+/* World Comparison 3-Card Grid */
+#diagram .alp-world-grid{
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:1rem;
+  margin:.9rem 0;
+  align-items:stretch;
+}
+#diagram .alp-world-swipe{display:none;margin:.2rem 0 -.35rem;font-size:.82rem;color:var(--alp-muted)}
+#diagram .alp-world-card{
+  margin:0;
+  min-width:0;
+  display:flex;
+  flex-direction:column;
+  background:var(--alp-card);
+  border:1px solid var(--alp-border);
+  border-radius:9px;
+  overflow:hidden;
+}
+#diagram .alp-world-media{
+  background:#e2eae0;
+  aspect-ratio:4/3;
+  overflow:hidden;
+}
+#diagram .alp-world-media img{
+  display:block;
+  width:100%;
+  height:100%;
+  object-fit:cover;
+}
+#diagram .alp-world-card figcaption{
+  padding:.7rem .8rem .8rem;
+  display:flex;
+  flex-direction:column;
+  gap:.25rem;
+  flex:1;
+  font-size:.88rem;
+  line-height:1.55;
+  color:var(--alp-muted);
+}
+#diagram .alp-world-card figcaption strong{
+  font-size:.98rem;
+  color:var(--alp-ink);
+}
+#diagram .alp-world-card figcaption small{
+  margin-top:auto;
+  padding-top:.3rem;
+  font-size:.8rem;
+}
+
+/* Taiwan Hehuanshan Case (Two Visible Clues) */
+#diagram .alp-case-grid{
+  display:grid;
+  grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);
+  gap:1.15rem;
+  margin:1rem 0;
+  align-items:stretch;
+}
+#diagram .alp-case-card{
+  background:var(--alp-card);
+  border:1px solid var(--alp-border);
+  border-radius:10px;
+  padding:1rem 1.05rem;
+  min-width:0;
+}
+#diagram .alp-case-kicker{
+  margin:0 0 .25rem;
+  font-size:.8rem;
+  font-weight:800;
+  letter-spacing:.07em;
+  color:#486e56;
+}
+#diagram .alp-case-card h3{
+  margin:0 0 .55rem!important;
+  font-size:1.14rem!important;
+  line-height:1.38!important;
+  color:var(--alp-ink);
+}
+#diagram .alp-case-card p,#diagram .alp-case-card .alp-p{
+  margin:.5rem 0 0;
+  font-size:.95rem;
+  line-height:1.68;
+  color:#2d4539;
+}
+#diagram .alp-flow-chips{
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  gap:.4rem;
+  margin:.65rem 0;
+  font-size:.88rem;
+  font-weight:700;
+  color:#244f3b;
+}
+#diagram .alp-flow-chips span{
+  padding:.28rem .58rem;
+  border-radius:6px;
+  background:#e7efe7;
+  border:1px solid #c5d6c7;
+}
+#diagram .alp-flow-chips i{font-style:normal;color:#5f7f67}
+
+#diagram .r3-root-steps{margin:.65rem 0}
+#diagram .r3-root-art{
+  border:1px solid #dadfce;
+  border-radius:8px;
+  overflow:hidden;
+  background:#eef3ea;
+}
+#diagram .r3-root-art svg{display:block;width:100%;height:auto}
+#diagram .r3-root-list{
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:.55rem;
+  margin:.5rem 0 0;
+  padding:0;
+  list-style:none;
+}
+#diagram .r3-root-list li{display:flex;gap:.45rem;align-items:flex-start;min-width:0;margin:0}
+#diagram .r3-root-list b{
+  flex:none;
+  display:grid;place-items:center;
+  width:1.5rem;height:1.5rem;
+  border:2px solid #8a5a2b;border-radius:50%;
+  background:#fffef6;color:#7a4a1f;
+  font-size:.82rem;line-height:1;
+}
+#diagram .r3-root-list strong{
+  display:block;
+  margin:.05rem 0 .12rem;
+  font-size:.85rem;
+  line-height:1.35;
+  color:var(--alp-ink);
+}
+#diagram .r3-root-list span{
+  display:block;
+  font-size:.8rem;
+  line-height:1.45;
+  color:var(--alp-muted);
+}
+
+/* Supplemental Field Photos Grid inside progressive details */
+#diagram .alp-field-grid{
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:.9rem;
+  margin:.75rem 0;
+}
+#diagram .alp-field-item{
+  background:var(--alp-card);
+  border:1px solid var(--alp-border);
+  border-radius:8px;
+  padding:.55rem;
+  min-width:0;
+}
+#diagram .alp-field-item img{
+  display:block;
+  width:100%;
+  height:auto;
+  aspect-ratio:3/2;
+  object-fit:cover;
+  border-radius:5px;
+  background:#e3eae0;
+}
+#diagram .alp-field-item p{
+  margin:.45rem 0 0;
+  font-size:.83rem;
+  line-height:1.5;
+  color:var(--alp-muted);
+}
+
+/* Clean Single-Level Progressive Disclosure (<details>) */
+#diagram details.alp-more{
+  margin:.85rem 0 0;
+  border:1px solid var(--alp-border);
+  border-radius:8px;
+  background:#f6f8f3;
+  padding:0 .9rem;
+  min-width:0;
+  box-sizing:border-box;
+}
+#diagram details.alp-more > summary{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:.6rem;
+  min-height:46px;
+  padding:.45rem 0;
+  cursor:pointer;
+  font-size:.93rem;
+  font-weight:700;
+  color:var(--alp-accent);
+  list-style:none;
+}
+#diagram details.alp-more > summary::-webkit-details-marker{display:none}
+#diagram details.alp-more > summary::after{content:"展開 ＋";font-size:.82rem;color:#52745e;flex:none}
+#diagram details.alp-more[open] > summary::after{content:"收起 −"}
+#diagram details.alp-more > summary:focus-visible{outline:2px solid #136e87;outline-offset:2px}
+#diagram .alp-more-body{
+  padding:.2rem 0 .85rem;
+  border-top:1px solid #dce4db;
+  font-size:.94rem;
+  line-height:1.68;
+  color:#31493d;
+}
+#diagram .alp-more-body p{margin:.5rem 0}
+#diagram .alp-more-body dl{margin:.5rem 0 0;display:grid;gap:.45rem}
+#diagram .alp-more-body dl > div{padding:.4rem 0;border-bottom:1px solid #e2e9e1}
+#diagram .alp-more-body dl > div:last-child{border-bottom:0}
+#diagram .alp-more-body dt{font-weight:750;color:#264e3b}
+#diagram .alp-more-body dd{margin:.15rem 0 0;color:var(--alp-muted)}
+
+/* Discoverable, Non-Disruptive Inline Term Triggers & Portal */
+#diagram .r73-term{
+  display:inline;
+  margin:0;
+  padding:0;
+  border:0;
+  background:none;
+  color:inherit;
+  scroll-margin-top:5rem;
+}
+#diagram .r73-term:not([open])::details-content{display:none}
+#diagram .r73-term > summary{
+  display:inline;
+  list-style:none;
+  cursor:pointer;
+  font:inherit;
+  font-weight:650;
+  color:#1d563f;
+  text-decoration:underline dotted #3e7a5e;
+  text-decoration-thickness:1.5px;
+  text-underline-offset:.24em;
+  padding:.04em .14em;
+  margin:0;
+  border:0;
+  border-radius:3px;
+  background:rgba(46,110,79,.06);
+  vertical-align:baseline;
+  transition:background-color .15s ease;
+}
+#diagram .r73-term > summary::-webkit-details-marker{display:none}
+#diagram .r73-term > summary::after,#diagram .r73-term[open] > summary::after{content:none}
+#diagram .r73-term > summary:hover,
+#diagram .r73-term > summary[aria-expanded="true"]{
+  background:#dcebe1;
+  color:#143f2e;
+}
+#diagram .r73-term > summary:focus-visible,#diagram .r73-close:focus-visible{
+  outline:2px solid #136e87;
+  outline-offset:2px;
+  border-radius:3px;
+}
+#diagram .r73-card-body{
+  display:block;
+  box-sizing:border-box;
+  width:100%;
+  max-width:100%;
+  min-width:0;
+  margin:.45rem 0 .7rem;
+  padding:.75rem .9rem;
+  border:1px solid #b8c8bc;
+  border-left:3px solid #54816c;
+  border-radius:.5rem;
+  background:#f4f8f3;
+  color:#243c32;
+  overflow-wrap:anywhere;
+  font-size:.94rem;
+  line-height:1.6;
+}
+#diagram .r73-card-body p{margin:0 0 .45rem}
+#diagram .r73-card-body a{color:#225b4a;font-weight:650}
+#diagram :is(.r73-card-body,.r76-portal) a[data-term-card]{
+  border-bottom:0!important;
+  background:none!important;
+  padding:0!important;
+  text-decoration:underline;
+  text-underline-offset:3px;
+}
+#diagram .r73-close:not([hidden]){
+  display:inline-block;
+  margin:.5rem 0 0 .5rem;
+  min-height:36px;
+  padding:.2rem .65rem;
+  border:1px solid #486e56;
+  border-radius:.35rem;
+  background:#fff;
+  color:#204936;
+  cursor:pointer;
+  font:inherit;
+  font-size:.88rem;
+}
+#diagram .r76-portal{
+  position:fixed!important;
+  inset:auto;
+  left:var(--r75-left,12px);
+  top:var(--r75-top,12px);
+  width:var(--r75-width,min(380px,calc(100vw - 24px)));
+  max-width:calc(100vw - 24px);
+  max-height:var(--r75-height,calc(100vh - 24px));
+  min-width:0;
+  margin:0!important;
+  overflow:auto;
+  overscroll-behavior:contain;
+  z-index:1000;
+  box-shadow:0 10px 30px rgba(20,52,39,.22);
+  border:1px solid #96b09e;
+  border-left:4px solid #2e6b50;
+  border-radius:9px;
+  background:#fff;
+  color:#243c32;
+}
+#diagram .r76-portal[hidden],#diagram .r76-portal[popover]:not(:popover-open){display:none!important}
+#diagram .r76-portal:not([hidden]){display:block}
+
+/* End of article: one row for progress, two balanced cards, one sources panel */
+#diagram .article-footer{
+  display:block!important;
+  max-width:none!important;
+  margin:0!important;
+  padding:0 0 2rem!important;
+  background:transparent!important;
+}
+#diagram .eco-end-bar{
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  justify-content:space-between;
+  gap:.6rem 1rem;
+  margin:0 0 1rem;
+  padding:.2rem 0 .9rem;
+  border-bottom:1px solid var(--alp-border);
+}
+#diagram .eco-end-bar p{margin:0;font-size:.95rem;color:var(--alp-muted)}
+#diagram .eco-end-bar .article-toc-return{font-size:.92rem}
+#diagram .eco-end-bar .article-toc-return a{color:var(--alp-accent);font-weight:650;text-underline-offset:3px}
+#diagram .eco-end-bar .article-reading-done{
+  display:inline-flex;
+  align-items:center;
+  min-height:42px;
+  padding:.35rem .9rem;
+  border:1px solid #265d48;
+  border-radius:999px;
+  background:#fff;
+  color:#265d48;
+  font:650 .9rem/1.3 inherit;
+  font-family:inherit;
+  cursor:pointer;
+}
+#diagram .eco-end-bar .article-reading-done[data-finished]{background:#265d48;color:#fff}
+#diagram .alp-ending-grid{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:1rem;
+  margin:0 0 1.1rem;
+  align-items:stretch;
+}
+#diagram .alp-ending-box{
+  display:flex;
+  flex-direction:column;
+  background:var(--alp-card);
+  border:1px solid var(--alp-border);
+  border-radius:10px;
+  padding:.95rem 1.05rem 1rem;
+  min-width:0;
+}
+#diagram .alp-ending-box h2{
+  margin:0 0 .6rem!important;
+  font-size:1.05rem!important;
+  line-height:1.4!important;
+  color:var(--alp-ink);
+}
+#diagram .alp-ending-box ul{
+  list-style:none;
+  margin:0;
+  padding:0;
+  display:grid;
+  gap:.5rem;
+  flex:1;
+  align-content:start;
+}
+#diagram .alp-ending-box .article-recommendation-link{
+  display:grid;
+  gap:.15rem;
+  min-height:44px;
+  padding:.6rem .8rem;
+  border:1px solid #cfdccf;
+  border-radius:8px;
+  background:#f6f9f4;
+  color:var(--alp-ink);
+  text-decoration:none;
+  font-size:.95rem;
+  font-weight:650;
+  line-height:1.45;
+}
+#diagram .alp-ending-box .article-recommendation-link:hover{background:#eaf1eb;border-color:#8eb097}
+#diagram .alp-ending-box .article-recommendation-link strong{color:#1f4f3b;font-size:.98rem}
+#diagram .alp-ending-box .article-recommendation-link span{color:var(--alp-muted);font-size:.86rem;font-weight:500}
+#diagram .alp-ending-box .article-recommendation-link .reading-finished-label{color:#2e6b50;font-weight:700}
+#diagram .alp-ending-box .eco-more-link{margin:.7rem 0 0;font-size:.9rem}
+#diagram .alp-ending-box .eco-more-link a{color:var(--alp-accent);font-weight:650;text-underline-offset:3px}
+.alpine-embedded-return-label{display:none}
+.island-diagram .alpine-embedded-return-label{display:inline}
+.island-diagram .alpine-standalone-return-label{display:none}
+
+/* Sources: one collapsible panel, one heading, compact two-column list */
+#diagram details.eco-sources{
+  margin:0;
+  border:1px solid var(--alp-border);
+  border-radius:10px;
+  background:#f7f9f5;
+  min-width:0;
+}
+#diagram details.eco-sources > summary{
+  display:flex;
+  align-items:center;
+  gap:.5rem .8rem;
+  min-height:52px;
+  padding:.5rem 1rem;
+  cursor:pointer;
+  list-style:none;
+}
+#diagram details.eco-sources > summary::-webkit-details-marker{display:none}
+#diagram details.eco-sources > summary h2{margin:0!important;font-size:1.05rem!important;line-height:1.4!important;color:var(--alp-ink)}
+#diagram details.eco-sources > summary .eco-sources-count{font-size:.85rem;color:var(--alp-muted)}
+#diagram details.eco-sources > summary::after{content:"展開 ＋";margin-left:auto;font-size:.85rem;font-weight:650;color:var(--alp-accent)}
+#diagram details.eco-sources[open] > summary::after{content:"收起 −"}
+#diagram details.eco-sources > summary:focus-visible{outline:3px solid #136e87;outline-offset:2px;border-radius:10px}
+#diagram .eco-sources-body{padding:.15rem 1rem 1rem;border-top:1px solid #dce4db}
+#diagram .eco-sources-body h3{
+  margin:.9rem 0 .35rem!important;
+  font-size:.9rem!important;
+  letter-spacing:.04em;
+  color:#486e56;
+}
+#diagram .eco-src-list{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:0 1.5rem;
+  margin:0;
+  padding:0;
+  list-style:none;
+}
+#diagram .eco-src-list > li{
+  display:grid;
+  grid-template-columns:1.9rem minmax(0,1fr);
+  gap:.55rem;
+  align-items:start;
+  padding:.55rem 0;
+  border-bottom:1px solid #e2e8e0;
+  min-width:0;
+  font-size:.86rem;
+  line-height:1.5;
+  color:var(--alp-muted);
+}
+#diagram .eco-src-list > li.eco-src-text{grid-template-columns:minmax(0,1fr)}
+#diagram .eco-src-num{
+  display:inline-grid;
+  place-items:center;
+  width:1.7rem;
+  height:1.7rem;
+  margin-top:.05rem;
+  border-radius:50%;
+  background:#e2ece3;
+  color:#25553f!important;
+  font-size:.78rem;
+  font-weight:800;
+  text-decoration:none!important;
+}
+a.eco-src-num:hover{background:#cfe0d2}
+#diagram .eco-src-list strong{display:block;color:var(--alp-ink);font-size:.92rem;line-height:1.4}
+#diagram .eco-src-list strong a{color:#1f4f3b;text-underline-offset:3px;overflow-wrap:anywhere}
+#diagram .eco-src-list .eco-src-use{display:block}
+#diagram .eco-src-list .eco-src-credit{display:block;font-size:.82rem}
+#diagram .eco-src-list .eco-src-credit a{color:var(--alp-accent)}
+#diagram .eco-src-list :target,#diagram .eco-src-list > li:target{background:#fff4cc;box-shadow:0 0 0 4px #fff4cc;border-radius:.3rem;transition:background-color .6s ease}
+
+/* r80 proofread pass: popover thumbnails, clearer toggles, source highlight */
+#diagram .alp-lead-hint{margin:.35rem 0 0}
+#diagram :is(.r73-card-body,.r76-portal) .alpine-related-thumb{display:block;width:100%;height:140px;object-fit:cover;border-radius:.4rem;margin:.1rem 0 .5rem;background:#e6ede6}
+@media(max-width:780px){
+  body:has(.eco-story) .article-header,
+  body:has(.eco-story) main.article-flow{
+    width:calc(100% - 1.5rem)!important;
+    max-width:none!important;
+  }
+  #diagram .alp-section{margin-bottom:1.85rem;padding-bottom:1.6rem}
+  #diagram .alp-pin-list,
+  #diagram .alp-figure-row,
+  #diagram .alp-world-grid,
+  #diagram .alp-case-grid,
+  #diagram .alp-field-grid,
+  #diagram .alp-ending-grid,
+      grid-template-columns:minmax(0,1fr);
+  }
+  /* 03: keep the three places side by side as a swipeable row. */
+  #diagram .alp-world-grid{
+    grid-template-columns:none;
+    grid-auto-flow:column;
+    grid-auto-columns:min(82%,330px);
+    gap:.75rem;
+    overflow-x:auto;
+    overscroll-behavior-x:contain;
+    scroll-snap-type:x mandatory;
+    padding-bottom:.55rem;
+  }
+  #diagram .alp-world-card{scroll-snap-align:start}
+  #diagram .alp-world-swipe{display:block}
+  #diagram .r4-art-pin{width:24px;height:24px;font-size:13px}
+  #diagram .alp-visual-tag{font-size:.74rem;max-width:42%;padding:.15rem .32rem}
+  #diagram .r3-root-list{grid-template-columns:minmax(0,1fr);gap:.4rem}
+}
+@media(max-width:360px){
+  #diagram .alp-chapter-nav a{font-size:.82rem;padding:.18rem .55rem}
+}
+
+/* Generic pieces shared by the ecology articles */
+#diagram .alp-visual img{display:block;width:100%;height:auto}
+#diagram .alp-photo-row{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:1rem;
+  margin:.9rem 0;
+  align-items:stretch;
+}
+#diagram .alp-photo-row.alp-three{grid-template-columns:repeat(3,minmax(0,1fr))}
+#diagram .alp-note{
+  margin:.75rem 0 0;
+  padding:.6rem .8rem;
+  border-left:3px solid #c89b4a;
+  background:#fbf6ea;
+  border-radius:0 6px 6px 0;
+  font-size:.92rem;
+  line-height:1.6;
+  color:#4a4030;
+}
+#diagram .alp-question{
+  margin:.9rem 0 0;
+  padding:.8rem 1rem;
+  background:#eef4ec;
+  border:1px solid #bfd1c0;
+  border-radius:10px;
+}
+#diagram .alp-question h3{margin:0 0 .35rem!important;font-size:1.05rem!important;color:var(--alp-ink)}
+#diagram .alp-question p{margin:.3rem 0;font-size:.95rem;line-height:1.65}
+#diagram .alp-question details.alp-more{background:#fff}
+@media(max-width:780px){
+  #diagram .alp-ending-grid,
+  #diagram .eco-src-list{grid-template-columns:minmax(0,1fr)}
+  #diagram .alp-photo-row,#diagram .alp-photo-row.alp-three{
+    grid-template-columns:none;
+    grid-auto-flow:column;
+    grid-auto-columns:min(82%,330px);
+    gap:.75rem;
+    overflow-x:auto;
+    overscroll-behavior-x:contain;
+    scroll-snap-type:x mandatory;
+    padding-bottom:.55rem;
+  }
+  #diagram .alp-photo-row > *{scroll-snap-align:start}
+  #diagram details.eco-sources > summary{padding:.5rem .8rem}
+  #diagram .eco-sources-body{padding:.1rem .8rem .9rem}
+}

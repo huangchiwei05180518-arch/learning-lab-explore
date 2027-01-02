@@ -16,857 +16,21 @@
   <link rel="stylesheet" href="diagram-reader.css?v=1">
   <script src="diagram-reader.js?v=1" data-ecology defer></script>
   <script src="diagram-art.js?v=1" data-spread=".r4-main-art" defer></script>
-<style id="alpine-editorial-clean">
-html:has(#alpine-board),body:has(#alpine-board){background:#fbfaf6!important;color:#21372e!important}
-body:has(#alpine-board) .article-header,
-body:has(#alpine-board) main.article-flow{
-  width:min(1040px,calc(100% - 2.5rem))!important;
-  max-width:1040px!important;
-  margin-inline:auto!important;
-  background:transparent!important;
-  box-shadow:none!important;
-  border-radius:0!important;
-  box-sizing:border-box;
-}
-body:has(#alpine-board) .article-header{
-  padding:.55rem 0!important;
-  border-bottom:1px solid #d5ded5!important;
-}
-#diagram{
-  --alp-ink:#20362d;
-  --alp-muted:#4e6357;
-  --alp-accent:#295f48;
-  --alp-border:#d4ded4;
-  --alp-surface:#f3f6f0;
-  --alp-card:#ffffff;
-  color:var(--alp-ink);
-}
-#diagram :is(#alpine-main-line,#alpine-environment,#alpine-treeline-explanation,#alpine-world-examples,#alpine-board-roots,#alpine-history,#alpine-photos,#alpine-observation,#terms,#sources,#article-toc){
-  scroll-margin-top:4.5rem;
-}
-#diagram > .article-classification{
-  margin:.9rem 0 .25rem!important;
-  padding:0!important;
-  font-size:.85rem;
-}
-#diagram > .article-classification a{color:var(--alp-accent)!important;text-decoration:none;font-weight:700}
-
-#diagram #alpine-board{
-  background:transparent!important;
-  border:0!important;
-  border-radius:0!important;
-  box-shadow:none!important;
-  padding:0!important;
-  margin:.2rem 0 0!important;
-  color:var(--alp-ink);
-  line-height:1.76;
-}
-
-/* Opening Header */
-#diagram .alp-hero-head{
-  padding:0 0 1.25rem;
-  margin:0 0 1.35rem;
-  border-bottom:2px solid #486e56;
-}
-#diagram .alp-eyebrow{
-  margin:0 0 .35rem;
-  font-size:.86rem;
-  font-weight:750;
-  letter-spacing:.08em;
-  color:#486e56;
-}
-#diagram #alpine-board-title{
-  margin:0 0 .75rem!important;
-  font-size:clamp(1.95rem,3.8vw,2.85rem)!important;
-  line-height:1.18!important;
-  letter-spacing:-.02em!important;
-  font-weight:820!important;
-  color:var(--alp-ink)!important;
-}
-#diagram #alpine-board-title span{
-  display:block;
-  margin-top:.28rem;
-  font-size:.58em;
-  font-weight:650;
-  line-height:1.38;
-  letter-spacing:0;
-  color:#355645;
-}
-#diagram .alp-lead{
-  max-width:46rem;
-  margin:0;
-  font-size:clamp(1.02rem,1.35vw,1.14rem);
-  line-height:1.75;
-  color:#31493d;
-}
-#diagram .alp-chapter-nav{
-  display:flex;
-  flex-wrap:wrap;
-  gap:.45rem .6rem;
-  margin:1rem 0 0;
-  padding:0;
-  list-style:none;
-}
-#diagram .alp-chapter-nav a{
-  display:inline-flex;
-  align-items:center;
-  min-height:40px;
-  padding:.2rem .7rem;
-  border:1px solid #c5d4c6;
-  border-radius:999px;
-  background:#fff;
-  color:var(--alp-accent);
-  font-size:.88rem;
-  font-weight:650;
-  text-decoration:none;
-}
-#diagram .alp-chapter-nav a:hover{background:#eaf1eb;border-color:#8eb097}
-#diagram .alp-chapter-nav a:focus-visible,
-#diagram .alpine-page-button:focus-visible,
-.article-header [data-article-context] a:focus-visible{
-  outline:3px solid #136e87;
-  outline-offset:2px;
-}
-
-/* Shared Section Rhythm */
-#diagram .alp-section{
-  margin:0 0 2.4rem;
-  padding:0 0 2.1rem;
-  border-bottom:1px solid var(--alp-border);
-  min-width:0;
-}
-#diagram .alp-section-head{
-  display:flex;
-  align-items:baseline;
-  gap:.65rem;
-  margin:0 0 .75rem;
-}
-#diagram .alp-step{
-  display:inline-block;
-  padding:.12rem .5rem;
-  border-radius:5px;
-  background:#e2ece3;
-  color:#25553f;
-  font-size:.84rem;
-  font-weight:800;
-  letter-spacing:.06em;
-  flex:none;
-}
-#diagram .alp-section-head h2{
-  margin:0!important;
-  font-size:clamp(1.35rem,2.2vw,1.72rem)!important;
-  line-height:1.35!important;
-  font-weight:780!important;
-  color:var(--alp-ink)!important;
-}
-#diagram .alp-section-sub{margin:-.35rem 0 .7rem;font-size:1.08rem;line-height:1.5;font-weight:650;color:#3d5b4e}
-#diagram .alp-prose{
-  max-width:46rem;
-  margin:.55rem 0 .95rem;
-  font-size:1.04rem;
-  line-height:1.78;
-  color:#283f34;
-}
-#diagram .alp-prose p,#diagram .alp-prose .alp-p{margin:0 0 .75rem}
-#diagram .alp-prose :is(p,.alp-p):last-child{margin-bottom:0}
-#diagram .alp-hint-note{
-  font-size:.9rem;
-  color:var(--alp-muted);
-}
-
-/* Opening Guanella Pass Real Photo */
-#diagram .alp-opening-figure{margin:.6rem 0 0;min-width:0}
-#diagram .r4-main-art{
-  position:relative;
-  overflow:hidden;
-  border-radius:10px;
-  background:#dfe7dc;
-  border:1px solid #cad6c9;
-}
-#diagram .r4-landscape{
-  display:block;
-  width:100%;
-  height:auto!important;
-  aspect-ratio:2500/1667;
-  max-width:100%;
-}
-#diagram .r4-art-pin{
-  position:absolute;
-  display:grid;
-  place-items:center;
-  width:30px;
-  height:30px;
-  border:2px solid #fff;
-  border-radius:50%;
-  background:#23533f;
-  color:#fff;
-  font-size:15px;
-  font-weight:850;
-  line-height:1;
-  transform:translate(-50%,-50%);
-  box-shadow:0 2px 7px rgba(17,40,31,.45);
-  pointer-events:none;
-  z-index:2;
-}
-#diagram .r4-art-pin-1{left:15%;top:60%}
-#diagram .r4-art-pin-2{left:58%;top:56%;background:#8e5129}
-#diagram .r4-art-pin-3{left:55%;top:40%;background:#22647a}
-#diagram .alp-pin-list{
-  display:grid;
-  grid-template-columns:repeat(3,minmax(0,1fr));
-  gap:.75rem;
-  margin:.8rem 0 .55rem;
-  padding:0;
-  list-style:none;
-}
-#diagram .alp-pin-list li{
-  display:grid;
-  grid-template-columns:1.65rem minmax(0,1fr);
-  gap:.5rem;
-  align-items:start;
-  padding:.65rem .75rem;
-  background:var(--alp-card);
-  border:1px solid var(--alp-border);
-  border-radius:8px;
-  min-width:0;
-}
-#diagram .alp-pin-badge{
-  display:inline-grid;
-  place-items:center;
-  width:1.5rem;
-  height:1.5rem;
-  border-radius:50%;
-  background:#23533f;
-  color:#fff;
-  font-size:.85rem;
-  font-weight:800;
-  margin-top:.1rem;
-}
-#diagram .alp-pin-list li:nth-child(2) .alp-pin-badge{background:#8e5129}
-#diagram .alp-pin-list li:nth-child(3) .alp-pin-badge{background:#22647a}
-#diagram .alp-pin-list strong{display:block;font-size:.97rem;line-height:1.35;color:var(--alp-ink)}
-#diagram .alp-pin-list span{display:block;margin-top:.18rem;font-size:.88rem;line-height:1.5;color:var(--alp-muted)}
-
-#diagram .alp-caption{
-  display:flex;
-  flex-wrap:wrap;
-  align-items:center;
-  justify-content:space-between;
-  gap:.35rem .9rem;
-  margin:.35rem 0 0;
-  font-size:.84rem;
-  line-height:1.55;
-  color:var(--alp-muted);
-}
-#diagram .alp-caption a{color:var(--alp-accent)}
-#diagram .alp-zoom-link{
-  display:inline-flex;
-  align-items:center;
-  min-height:44px;
-  gap:.25rem;
-  font-weight:700;
-  color:var(--alp-accent);
-  text-decoration:underline;
-  text-underline-offset:3px;
-}
-
-/* Concept Diagram + Side Takeaways */
-#diagram .alp-figure-row{
-  display:grid;
-  grid-template-columns:minmax(0,1.75fr) minmax(0,1fr);
-  gap:1.25rem;
-  align-items:start;
-  margin:.85rem 0;
-}
-#diagram .alp-diagram-card{margin:0;min-width:0}
-#diagram .alp-visual{
-  position:relative;
-  min-width:0;
-  border-radius:9px;
-  overflow:hidden;
-  border:1px solid #cbd7cb;
-  background:#eef3ef;
-}
-#diagram .alp-visual svg{display:block;width:100%;height:auto}
-#diagram .alp-visual-tag{
-  position:absolute;
-  background:rgba(251,253,249,.92);
-  color:#234638;
-  border-left:3px solid #4d7b5c;
-  box-shadow:0 1px 4px rgba(0,0,0,.08);
-  padding:.2rem .45rem;
-  line-height:1.35;
-  font-size:clamp(.72rem,1.1vw,.88rem);
-  font-weight:700;
-  max-width:34%;
-  pointer-events:none;
-}
+<link rel="stylesheet" href="eco-story.css?v=1">
+<style id="alpine-page-extra">
 #diagram .alp-air-1{left:5%;top:4%}
 #diagram .alp-air-2{left:4%;bottom:5%}
 #diagram .alp-air-3{right:4%;top:7%}
 #diagram .alp-air-4{left:42%;top:44%}
+#diagram .alp-air-5{right:5%;bottom:9%}
 #diagram .alp-tree-1{left:4%;top:12%}
 #diagram .alp-tree-2{left:47%;top:10%}
 #diagram .alp-tree-3{right:4%;top:14%}
 #diagram .alp-tree-4{left:63%;top:45%}
-
-#diagram .alp-takeaways{
-  padding:.85rem 1rem;
-  background:var(--alp-surface);
-  border:1px solid var(--alp-border);
-  border-left:4px solid #4f7c5d;
-  border-radius:8px;
-  min-width:0;
-}
-#diagram .alp-takeaways h3{
-  margin:0 0 .55rem!important;
-  font-size:1.05rem!important;
-  line-height:1.4!important;
-  color:#234c39;
-}
-#diagram .alp-takeaways ul{
-  margin:0;
-  padding:0 0 0 1.15rem;
-  display:grid;
-  gap:.45rem;
-  font-size:.93rem;
-  line-height:1.58;
-  color:#2e473b;
-}
-
-/* World Comparison 3-Card Grid */
-#diagram .alp-world-grid{
-  display:grid;
-  grid-template-columns:repeat(3,minmax(0,1fr));
-  gap:1rem;
-  margin:.9rem 0;
-  align-items:stretch;
-}
-#diagram .alp-world-swipe{display:none;margin:.2rem 0 -.35rem;font-size:.82rem;color:var(--alp-muted)}
-#diagram .alp-world-card{
-  margin:0;
-  min-width:0;
-  display:flex;
-  flex-direction:column;
-  background:var(--alp-card);
-  border:1px solid var(--alp-border);
-  border-radius:9px;
-  overflow:hidden;
-}
-#diagram .alp-world-media{
-  background:#e2eae0;
-  aspect-ratio:4/3;
-  overflow:hidden;
-}
-#diagram .alp-world-media img{
-  display:block;
-  width:100%;
-  height:100%;
-  object-fit:cover;
-}
-#diagram .alp-world-card figcaption{
-  padding:.7rem .8rem .8rem;
-  display:flex;
-  flex-direction:column;
-  gap:.25rem;
-  flex:1;
-  font-size:.88rem;
-  line-height:1.55;
-  color:var(--alp-muted);
-}
-#diagram .alp-world-card figcaption strong{
-  font-size:.98rem;
-  color:var(--alp-ink);
-}
-#diagram .alp-world-card figcaption small{
-  margin-top:auto;
-  padding-top:.3rem;
-  font-size:.8rem;
-}
-
-/* Taiwan Hehuanshan Case (Two Visible Clues) */
-#diagram .alp-case-grid{
-  display:grid;
-  grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);
-  gap:1.15rem;
-  margin:1rem 0;
-  align-items:stretch;
-}
-#diagram .alp-case-card{
-  background:var(--alp-card);
-  border:1px solid var(--alp-border);
-  border-radius:10px;
-  padding:1rem 1.05rem;
-  min-width:0;
-}
-#diagram .alp-case-kicker{
-  margin:0 0 .25rem;
-  font-size:.8rem;
-  font-weight:800;
-  letter-spacing:.07em;
-  color:#486e56;
-}
-#diagram .alp-case-card h3{
-  margin:0 0 .55rem!important;
-  font-size:1.14rem!important;
-  line-height:1.38!important;
-  color:var(--alp-ink);
-}
-#diagram .alp-case-card p,#diagram .alp-case-card .alp-p{
-  margin:.5rem 0 0;
-  font-size:.95rem;
-  line-height:1.68;
-  color:#2d4539;
-}
-#diagram .alp-flow-chips{
-  display:flex;
-  flex-wrap:wrap;
-  align-items:center;
-  gap:.4rem;
-  margin:.65rem 0;
-  font-size:.88rem;
-  font-weight:700;
-  color:#244f3b;
-}
-#diagram .alp-flow-chips span{
-  padding:.28rem .58rem;
-  border-radius:6px;
-  background:#e7efe7;
-  border:1px solid #c5d6c7;
-}
-#diagram .alp-flow-chips i{font-style:normal;color:#5f7f67}
-
-#diagram .r3-root-steps{margin:.65rem 0}
-#diagram .r3-root-art{
-  border:1px solid #dadfce;
-  border-radius:8px;
-  overflow:hidden;
-  background:#eef3ea;
-}
-#diagram .r3-root-art svg{display:block;width:100%;height:auto}
-#diagram .r3-root-list{
-  display:grid;
-  grid-template-columns:repeat(3,minmax(0,1fr));
-  gap:.55rem;
-  margin:.5rem 0 0;
-  padding:0;
-  list-style:none;
-}
-#diagram .r3-root-list li{display:flex;gap:.45rem;align-items:flex-start;min-width:0;margin:0}
-#diagram .r3-root-list b{
-  flex:none;
-  display:grid;place-items:center;
-  width:1.5rem;height:1.5rem;
-  border:2px solid #8a5a2b;border-radius:50%;
-  background:#fffef6;color:#7a4a1f;
-  font-size:.82rem;line-height:1;
-}
-#diagram .r3-root-list strong{
-  display:block;
-  margin:.05rem 0 .12rem;
-  font-size:.85rem;
-  line-height:1.35;
-  color:var(--alp-ink);
-}
-#diagram .r3-root-list span{
-  display:block;
-  font-size:.8rem;
-  line-height:1.45;
-  color:var(--alp-muted);
-}
-
-/* Supplemental Field Photos Grid inside progressive details */
-#diagram .alp-field-grid{
-  display:grid;
-  grid-template-columns:repeat(3,minmax(0,1fr));
-  gap:.9rem;
-  margin:.75rem 0;
-}
-#diagram .alp-field-item{
-  background:var(--alp-card);
-  border:1px solid var(--alp-border);
-  border-radius:8px;
-  padding:.55rem;
-  min-width:0;
-}
-#diagram .alp-field-item img{
-  display:block;
-  width:100%;
-  height:auto;
-  aspect-ratio:3/2;
-  object-fit:cover;
-  border-radius:5px;
-  background:#e3eae0;
-}
-#diagram .alp-field-item p{
-  margin:.45rem 0 0;
-  font-size:.83rem;
-  line-height:1.5;
-  color:var(--alp-muted);
-}
-
-/* Clean Single-Level Progressive Disclosure (<details>) */
-#diagram details.alp-more{
-  margin:.85rem 0 0;
-  border:1px solid var(--alp-border);
-  border-radius:8px;
-  background:#f6f8f3;
-  padding:0 .9rem;
-  min-width:0;
-  box-sizing:border-box;
-}
-#diagram details.alp-more > summary{
-  display:flex;
-  align-items:center;
-  justify-content:space-between;
-  gap:.6rem;
-  min-height:46px;
-  padding:.45rem 0;
-  cursor:pointer;
-  font-size:.93rem;
-  font-weight:700;
-  color:var(--alp-accent);
-  list-style:none;
-}
-#diagram details.alp-more > summary::-webkit-details-marker{display:none}
-#diagram details.alp-more > summary::after{content:"展開 ＋";font-size:.82rem;color:#52745e;flex:none}
-#diagram details.alp-more[open] > summary::after{content:"收起 −"}
-#diagram details.alp-more > summary:focus-visible{outline:2px solid #136e87;outline-offset:2px}
-#diagram .alp-more-body{
-  padding:.2rem 0 .85rem;
-  border-top:1px solid #dce4db;
-  font-size:.94rem;
-  line-height:1.68;
-  color:#31493d;
-}
-#diagram .alp-more-body p{margin:.5rem 0}
-#diagram .alp-more-body dl{margin:.5rem 0 0;display:grid;gap:.45rem}
-#diagram .alp-more-body dl > div{padding:.4rem 0;border-bottom:1px solid #e2e9e1}
-#diagram .alp-more-body dl > div:last-child{border-bottom:0}
-#diagram .alp-more-body dt{font-weight:750;color:#264e3b}
-#diagram .alp-more-body dd{margin:.15rem 0 0;color:var(--alp-muted)}
-
-/* Interactive Observation Box */
-#diagram .alpine-observe{
-  margin:1.1rem 0 0;
-  padding:1.1rem 1.2rem;
-  background:#eef4ec;
-  border:1px solid #bfd1c0;
-  border-radius:10px;
-}
-#diagram .alpine-observe h3{
-  margin:.2rem 0 .45rem!important;
-  font-size:1.22rem!important;
-  color:var(--alp-ink);
-}
-#diagram .alpine-observe p{margin:.35rem 0}
-#diagram .alpine-controls:not([hidden]){
-  display:flex;
-  flex-wrap:wrap;
-  gap:.55rem;
-  margin:.75rem 0;
-}
-#diagram .alpine-controls button{
-  min-height:44px;
-  padding:.4rem .85rem;
-  border-radius:8px;
-  border:1px solid #48745a;
-  background:#fff;
-  color:#214b37;
-  font:inherit;
-  font-size:.95rem;
-  font-weight:700;
-  cursor:pointer;
-}
-#diagram .alpine-controls button[aria-pressed="true"]{
-  background:#265b44;
-  color:#fff;
-}
-#diagram .alpine-controls button:focus-visible{outline:3px solid #136e87;outline-offset:2px}
-#diagram .alpine-result{
-  margin-top:.65rem;
-  padding:.75rem .9rem;
-  background:#fff;
-  border-left:4px solid #3c7356;
-  border-radius:6px;
-}
-#diagram #alpine-result-title{font-weight:780;color:#1e4936;margin:0 0 .25rem}
-#diagram #alpine-result-text{margin:0 0 .35rem;color:#31493d;line-height:1.65}
-
-/* Discoverable, Non-Disruptive Inline Term Triggers & Portal */
-#diagram .r73-term{
-  display:inline;
-  margin:0;
-  padding:0;
-  border:0;
-  background:none;
-  color:inherit;
-  scroll-margin-top:5rem;
-}
-#diagram .r73-term:not([open])::details-content{display:none}
-#diagram .r73-term > summary{
-  display:inline;
-  list-style:none;
-  cursor:pointer;
-  font:inherit;
-  font-weight:650;
-  color:#1d563f;
-  text-decoration:underline dotted #3e7a5e;
-  text-decoration-thickness:1.5px;
-  text-underline-offset:.24em;
-  padding:.04em .14em;
-  margin:0;
-  border:0;
-  border-radius:3px;
-  background:rgba(46,110,79,.06);
-  vertical-align:baseline;
-  transition:background-color .15s ease;
-}
-#diagram .r73-term > summary::-webkit-details-marker{display:none}
-#diagram .r73-term > summary::after,#diagram .r73-term[open] > summary::after{content:none}
-#diagram .r73-term > summary:hover,
-#diagram .r73-term > summary[aria-expanded="true"]{
-  background:#dcebe1;
-  color:#143f2e;
-}
-#diagram .r73-term > summary:focus-visible,#diagram .r73-close:focus-visible{
-  outline:2px solid #136e87;
-  outline-offset:2px;
-  border-radius:3px;
-}
-#diagram .r73-card-body{
-  display:block;
-  box-sizing:border-box;
-  width:100%;
-  max-width:100%;
-  min-width:0;
-  margin:.45rem 0 .7rem;
-  padding:.75rem .9rem;
-  border:1px solid #b8c8bc;
-  border-left:3px solid #54816c;
-  border-radius:.5rem;
-  background:#f4f8f3;
-  color:#243c32;
-  overflow-wrap:anywhere;
-  font-size:.94rem;
-  line-height:1.6;
-}
-#diagram .r73-card-body p{margin:0 0 .45rem}
-#diagram .r73-card-body a{color:#225b4a;font-weight:650}
-#diagram :is(.r73-card-body,.r76-portal) a[data-term-card]{
-  border-bottom:0!important;
-  background:none!important;
-  padding:0!important;
-  text-decoration:underline;
-  text-underline-offset:3px;
-}
-#diagram .r73-card-body .alpine-related-photo{
-  width:100%;
-  margin:.45rem 0 0;
-  padding-top:.45rem;
-  border-top:1px solid #d4dfd3;
-  font-size:.88rem;
-  min-width:0;
-}
-#diagram .r73-card-body .alpine-related-photo summary{
-  min-height:40px;
-  cursor:pointer;
-  display:flex;
-  align-items:center;
-  color:#295c46;
-  font-weight:650;
-}
-#diagram .r73-close:not([hidden]){
-  display:inline-block;
-  margin:.5rem 0 0 .5rem;
-  min-height:36px;
-  padding:.2rem .65rem;
-  border:1px solid #486e56;
-  border-radius:.35rem;
-  background:#fff;
-  color:#204936;
-  cursor:pointer;
-  font:inherit;
-  font-size:.88rem;
-}
-#diagram .r76-portal{
-  position:fixed!important;
-  inset:auto;
-  left:var(--r75-left,12px);
-  top:var(--r75-top,12px);
-  width:var(--r75-width,min(380px,calc(100vw - 24px)));
-  max-width:calc(100vw - 24px);
-  max-height:var(--r75-height,calc(100vh - 24px));
-  min-width:0;
-  margin:0!important;
-  overflow:auto;
-  overscroll-behavior:contain;
-  z-index:1000;
-  box-shadow:0 10px 30px rgba(20,52,39,.22);
-  border:1px solid #96b09e;
-  border-left:4px solid #2e6b50;
-  border-radius:9px;
-  background:#fff;
-  color:#243c32;
-}
-#diagram .r76-portal[hidden],#diagram .r76-portal[popover]:not(:popover-open){display:none!important}
-#diagram .r76-portal:not([hidden]){display:block}
-
-/* Footer, Further Reading & Sources */
-#diagram .article-footer{
-  max-width:none!important;
-  margin:0!important;
-  padding:0 0 2rem!important;
-  background:transparent!important;
-}
-#diagram .alp-ending-grid{
-  display:grid;
-  grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);
-  gap:1.15rem;
-  margin:0 0 1.25rem;
-}
-#diagram .alp-ending-box{
-  background:var(--alp-card);
-  border:1px solid var(--alp-border);
-  border-radius:10px;
-  padding:1rem 1.1rem;
-  min-width:0;
-}
-#diagram .alp-ending-box h2{
-  margin:0 0 .65rem!important;
-  font-size:1.12rem!important;
-  color:var(--alp-ink);
-}
-#diagram .alp-ending-box ul{
-  list-style:none;
-  margin:0;
-  padding:0;
-  display:grid;
-  gap:.55rem;
-}
-#diagram .alpine-page-button,
-.article-header [data-article-context] a{
-  display:inline-flex;
-  align-items:center;
-  min-height:44px;
-  box-sizing:border-box;
-  border:1px solid #265d48;
-  border-radius:7px;
-  padding:.4rem .75rem;
-  font-weight:700;
-  color:#265d48;
-  background:#fff;
-  text-decoration:none;
-}
-.alpine-embedded-return-label{display:none}
-.island-diagram .alpine-embedded-return-label{display:inline}
-.island-diagram .alpine-standalone-return-label{display:none}
-
-#diagram #sources{
-  padding:1rem 0 .4rem;
-  background:transparent;
-}
-#diagram #sources h2{margin:0 0 .8rem;font-size:1.2rem}
-#diagram #sources h3{
-  font-size:1rem;
-  margin:1rem 0 .6rem;
-  padding-bottom:.35rem;
-  border-bottom:1px solid #c8d5c9;
-}
-#diagram #sources .diagram-plates{
-  display:grid;
-  grid-template-columns:repeat(2,minmax(0,1fr));
-  gap:.6rem .8rem;
-  margin:0;
-  padding:0;
-  list-style:none;
-}
-#diagram #sources .diagram-plates > li{
-  padding:.7rem .75rem;
-  border:1px solid #dce4da;
-  border-radius:8px;
-  background:#fff;
-  min-width:0;
-}
-#diagram #sources .diagram-plates > li > div{
-  display:grid;
-  grid-template-columns:auto minmax(0,1fr);
-  gap:.65rem;
-  align-items:start;
-  min-width:0;
-}
-#diagram #sources .diagram-plates a[data-diagram-asset]{
-  display:inline-flex;
-  align-items:center;
-  justify-content:center;
-  min-height:44px;
-  min-width:54px;
-  padding:.3rem .55rem;
-}
-#diagram #sources .alpine-source-caption{display:block;min-width:0}
-#diagram #sources .alpine-source-caption > strong{display:block;font-size:.96rem;color:#193f38;margin:0 0 .18rem}
-#diagram #sources .alpine-source-caption > p{font-size:.84rem;line-height:1.55;margin:.15rem 0;color:#435b56}
-#diagram #sources .diagram-references{display:grid;gap:.35rem;margin:0}
-#diagram #sources .diagram-references > .source-item{
-  margin:0;
-  padding:.42rem 0;
-  border-bottom:1px solid #e2e7df;
-  min-width:0;
-  font-size:.89rem;
-  line-height:1.5;
-}
-#diagram #sources .diagram-references > .source-item > a{overflow-wrap:anywhere;font-weight:650}
-#diagram #sources .source-item span{display:block;font-size:.85rem;color:#4b6159;margin-top:.15rem}
-
-
-/* r80 proofread pass: popover thumbnails, clearer toggles, source highlight */
-#diagram .alp-lead-hint{margin:.35rem 0 0}
-#diagram .alp-air-5{right:5%;bottom:9%}
+#diagram .r4-art-pin-1{left:15%;top:60%}
+#diagram .r4-art-pin-2{left:58%;top:56%;background:#8e5129}
+#diagram .r4-art-pin-3{left:55%;top:40%;background:#22647a}
 #diagram #alpine-inline-bamboo > summary{font-weight:700}
-#diagram :is(.r73-card-body,.r76-portal) .alpine-related-thumb{display:block;width:100%;height:140px;object-fit:cover;border-radius:.4rem;margin:.1rem 0 .5rem;background:#e6ede6}
-#diagram :is(.r73-card-body,.r76-portal) .alpine-related-photo > summary::-webkit-details-marker{display:none}
-#diagram :is(.r73-card-body,.r76-portal) .alpine-related-photo > summary{list-style:none}
-#diagram :is(.r73-card-body,.r76-portal) .alpine-related-photo > summary::after{content:"展開 ＋";margin-left:auto;padding-left:.75rem;font-size:.82rem;font-weight:600;color:#4b6159}
-#diagram :is(.r73-card-body,.r76-portal) .alpine-related-photo[open] > summary::after{content:"收起 −"}
-#diagram #sources .alp-source-subhead{margin:1rem 0 .3rem;font-size:.95rem;color:#2f5547}
-#diagram #sources :is(.source-item,.diagram-plates > li):target{background:#fff4cc;box-shadow:0 0 0 3px #fff4cc;border-radius:.3rem;transition:background-color .6s ease}
-@media(max-width:780px){
-  body:has(#alpine-board) .article-header,
-  body:has(#alpine-board) main.article-flow{
-    width:calc(100% - 1.5rem)!important;
-    max-width:none!important;
-  }
-  #diagram .alp-section{margin-bottom:1.85rem;padding-bottom:1.6rem}
-  #diagram .alp-pin-list,
-  #diagram .alp-figure-row,
-  #diagram .alp-world-grid,
-  #diagram .alp-case-grid,
-  #diagram .alp-field-grid,
-  #diagram .alp-ending-grid,
-  #diagram #sources .diagram-plates{
-    grid-template-columns:minmax(0,1fr);
-  }
-  /* 03: keep the three places side by side as a swipeable row. */
-  #diagram .alp-world-grid{
-    grid-template-columns:none;
-    grid-auto-flow:column;
-    grid-auto-columns:min(82%,330px);
-    gap:.75rem;
-    overflow-x:auto;
-    overscroll-behavior-x:contain;
-    scroll-snap-type:x mandatory;
-    padding-bottom:.55rem;
-  }
-  #diagram .alp-world-card{scroll-snap-align:start}
-  #diagram .alp-world-swipe{display:block}
-  #diagram .r4-art-pin{width:24px;height:24px;font-size:13px}
-  #diagram .alp-visual-tag{font-size:.74rem;max-width:42%;padding:.15rem .32rem}
-  #diagram .r3-root-list{grid-template-columns:minmax(0,1fr);gap:.4rem}
-}
-@media(max-width:360px){
-  #diagram .alp-chapter-nav a{font-size:.82rem;padding:.18rem .55rem}
-  #diagram .alpine-observe{padding:.85rem}
-}
 </style>
 </head>
 <body class="continuous-article reader-rail-pilot diagram-edition" data-reading-mode="scroll" data-article-layout>
@@ -877,10 +41,10 @@ body:has(#alpine-board) .article-header{
   </nav><!-- article-classification:end -->
   <span id="alpine-reading" aria-hidden="true" style="display:block;width:1px;height:1px;overflow:hidden;pointer-events:none"></span>
 
-  <div class="alpine-board" id="alpine-board" role="region" aria-labelledby="alpine-board-title">
+  <div class="alpine-board eco-story" id="alpine-board" role="region" aria-labelledby="alpine-board-title">
     <header class="alp-hero-head">
       <p class="alp-eyebrow">高山生態｜從森林上界到草坡與岩稜</p>
-      <h1 id="alpine-board-title">高山生態系<span>生命如何在高處生存？</span></h1>
+      <h1 class="alp-title" id="alpine-board-title">高山生態系<span>生命如何在高處生存？</span></h1>
       <p class="alp-lead">往高山走，高大的森林為什麼會漸漸退開，換成低矮的草坡、灌叢與裸岩？順著山坡往上讀，從海拔環境、林線過渡帶，一路追到臺灣合歡山的箭竹草坡與高山鳥類。</p>
       <p class="alp-hint-note alp-lead-hint">文中帶虛線底線的詞彙，點一下可展開小卡。</p>
       <ul class="alp-chapter-nav" aria-label="章節快速跳轉">
@@ -918,7 +82,7 @@ body:has(#alpine-board) .article-header{
           <li><b class="alp-pin-badge">3</b><div><strong>岩坡與岩稜</strong><span>上方露出大片灰岩，高大喬木已難以在此成林。</span></div></li>
         </ol>
         <figcaption class="alp-caption">
-          <span>真實照片｜美國科羅拉多州 Guanella Pass · MichaelKirsh（<a href="#source-photo-guanella">CC BY-SA 4.0，出處與標註說明</a>）</span>
+          <span>實拍｜美國科羅拉多州 Guanella Pass</span>
           <a class="alp-zoom-link" href="assets/diagram-thumbs/alpine-guanella-pass-ridges.jpg" data-diagram-asset aria-label="放大原始照片：美國 Guanella Pass 高山林線景觀" data-zoom-caption="美國科羅拉多州 Guanella Pass · 攝影 MichaelKirsh · CC BY-SA 4.0">放大原圖 <span aria-hidden="true">↗</span></a>
         </figcaption>
       </figure>
@@ -1040,7 +204,7 @@ body:has(#alpine-board) .article-header{
         </aside>
       </div>
       <div class="alp-prose">
-        <div class="alp-p">以臺灣高山為例，接近高海拔森林上界時，常能遠望樹冠呈尖塔狀、成片分布的<details class="r73-term" id="alpine-inline-taiwan-fir" data-inline-knowledge="taiwan-fir"><summary>臺灣冷杉</summary><div class="r73-card-body"><p>從尖塔狀樹冠的輪廓辨認臺灣高海拔針葉林。</p><img class="alpine-related-thumb" src="assets/eco-fir.webp" alt="玉山臺灣冷杉林實拍" loading="lazy" decoding="async" data-zoom-caption="玉山臺灣冷杉林 · 攝影 HK James Ho · CC BY-SA 2.0"><a href="eco-cards.html?topic=ecology#taiwan-fir" aria-label="閱讀臺灣冷杉知識卡">閱讀臺灣冷杉知識卡</a><details class="alpine-related-photo"><summary>圖片出處</summary><div><a href="assets/eco-fir.webp" data-diagram-asset aria-label="放大圖片 · 玉山臺灣冷杉林實拍" data-zoom-caption="玉山臺灣冷杉林 · 攝影 HK James Ho · CC BY-SA 2.0">看圖 2</a><div class="alpine-source-caption"><strong>玉山｜臺灣冷杉林</strong><p class="alpine-source-credit"><a href="https://commons.wikimedia.org/wiki/File:Abies_kawakamii_forest.jpg">HK James Ho</a> · <a href="https://creativecommons.org/licenses/by-sa/2.0/">CC BY-SA 2.0</a></p></div></div></details><button type="button" hidden class="r73-close">收起說明</button></div></details>；再往風強、碎石裸露的稜線走，高大喬木退場後，仍有機會遇見枝叢低矮貼地的<details class="r73-term" id="alpine-inline-taiwan-juniper" data-inline-knowledge="taiwan-juniper"><summary>玉山圓柏</summary><div class="r73-card-body"><p>實拍可觀察低矮枝叢及短而尖的針葉（延伸認識臺灣物種，非上方概念圖的物種判定）。</p><img class="alpine-related-thumb" src="assets/eco-juniper.jpg" alt="玉山山頂附近，一叢低矮的玉山圓柏沿著碎石坡展開" loading="lazy" decoding="async" data-zoom-caption="玉山近頂的玉山圓柏 · 攝影 HK James Ho · CC BY-SA 2.0"><a href="eco-cards.html?topic=ecology#taiwan-juniper" aria-label="閱讀玉山圓柏知識卡">閱讀玉山圓柏知識卡</a><details class="alpine-related-photo"><summary>更多實拍與出處</summary><div id="plate-5"><div id="page=habitat-2"><a href="assets/eco-juniper.jpg" data-diagram-asset aria-label="放大圖片 · 玉山山頂附近，左下方一叢低矮的玉山圓柏沿著碎石坡展開，後方是雲海。" data-zoom-caption="玉山近頂的玉山圓柏 · 攝影 HK James Ho · CC BY-SA 2.0">看圖 5</a><div class="alpine-source-caption"><strong>玉山近頂｜玉山圓柏</strong><p class="alpine-source-credit"><a href="https://commons.wikimedia.org/wiki/File:Juniperus_morrisonicola.jpg">HK James Ho</a> · <a href="https://creativecommons.org/licenses/by-sa/2.0/">CC BY-SA 2.0</a></p></div></div></div><div id="plate-6"><div><a href="assets/eco-proof-juniper-needles.webp" data-diagram-asset aria-label="放大圖片 · 玉山圓柏的枝梢近照，短而尖的藍綠色針葉向四周伸出" data-zoom-caption="花蓮秀林的玉山圓柏枝梢 · 攝影 Ben Costamagna · CC BY 4.0">看圖 6</a><div class="alpine-source-caption"><strong>花蓮秀林｜玉山圓柏枝梢</strong><p>原紀錄用中文名「香青」；TaiCOL 接受名為 Juniperus squamata。看中央枝梢上一根根短而尖的針葉。本站等比縮圖並轉為 WebP。</p><p class="alpine-source-credit"><a href="https://www.inaturalist.org/photos/698916708">Ben Costamagna・原圖</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></p></div></div></div></details><button type="button" hidden class="r73-close">收起說明</button></div></details>與耐寒灌叢狀的<details class="r73-term" id="alpine-inline-yushan-rhododendron" data-inline-knowledge="yushan-rhododendron"><summary>玉山杜鵑</summary><div class="r73-card-body"><p>臺灣高山常見灌叢植物，淺色花冠內可見紅色細斑（非上方概念圖指定物種）。</p><img class="alpine-related-thumb" src="assets/eco-evidence-rhodo.webp" alt="玉山杜鵑近照，淺色花冠內可見紅色細斑" loading="lazy" decoding="async" data-zoom-caption="合歡北峰的玉山杜鵑 · 攝影 Cheng-Tao Lin · CC BY 4.0"><a href="eco-cards.html?topic=ecology#yushan-rhododendron" aria-label="閱讀玉山杜鵑知識卡">閱讀玉山杜鵑知識卡</a><details class="alpine-related-photo"><summary>圖片出處</summary><div><a href="assets/eco-evidence-rhodo.webp" data-diagram-asset aria-label="放大圖片 · 玉山杜鵑近照，淺色花冠內可見紅色細斑" data-zoom-caption="合歡北峰的玉山杜鵑 · 攝影 Cheng-Tao Lin · CC BY 4.0">看圖 7</a><div class="alpine-source-caption"><strong>合歡北峰｜玉山杜鵑</strong><p>站內等比縮圖並轉為 WebP。</p><p class="alpine-source-credit"><a href="https://www.inaturalist.org/photos/60630240">Cheng-Tao Lin</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></p></div></div></details><button type="button" hidden class="r73-close">收起說明</button></div></details>。</div>
+        <div class="alp-p">以臺灣高山為例，接近高海拔森林上界時，常能遠望樹冠呈尖塔狀、成片分布的<details class="r73-term" id="alpine-inline-taiwan-fir" data-inline-knowledge="taiwan-fir"><summary>臺灣冷杉</summary><div class="r73-card-body"><p>從尖塔狀樹冠的輪廓辨認臺灣高海拔針葉林。</p><img class="alpine-related-thumb" src="assets/eco-fir.webp" alt="玉山臺灣冷杉林實拍" loading="lazy" decoding="async" data-zoom-caption="玉山臺灣冷杉林 · 攝影 HK James Ho · CC BY-SA 2.0"><a href="eco-cards.html?topic=ecology#taiwan-fir" aria-label="閱讀臺灣冷杉知識卡">閱讀臺灣冷杉知識卡</a><button type="button" hidden class="r73-close">收起說明</button></div></details>；再往風強、碎石裸露的稜線走，高大喬木退場後，仍有機會遇見枝叢低矮貼地的<details class="r73-term" id="alpine-inline-taiwan-juniper" data-inline-knowledge="taiwan-juniper"><summary>玉山圓柏</summary><div class="r73-card-body"><p>實拍可觀察低矮枝叢及短而尖的針葉（延伸認識臺灣物種，非上方概念圖的物種判定）。</p><img class="alpine-related-thumb" src="assets/eco-juniper.jpg" alt="玉山山頂附近，一叢低矮的玉山圓柏沿著碎石坡展開" loading="lazy" decoding="async" data-zoom-caption="玉山近頂的玉山圓柏 · 攝影 HK James Ho · CC BY-SA 2.0"><a href="eco-cards.html?topic=ecology#taiwan-juniper" aria-label="閱讀玉山圓柏知識卡">閱讀玉山圓柏知識卡</a><span id="plate-5" aria-hidden="true"></span><span id="page=habitat-2" aria-hidden="true"></span><span id="plate-6" aria-hidden="true"></span><button type="button" hidden class="r73-close">收起說明</button></div></details>與耐寒灌叢狀的<details class="r73-term" id="alpine-inline-yushan-rhododendron" data-inline-knowledge="yushan-rhododendron"><summary>玉山杜鵑</summary><div class="r73-card-body"><p>臺灣高山常見灌叢植物，淺色花冠內可見紅色細斑（非上方概念圖指定物種）。</p><img class="alpine-related-thumb" src="assets/eco-evidence-rhodo.webp" alt="玉山杜鵑近照，淺色花冠內可見紅色細斑" loading="lazy" decoding="async" data-zoom-caption="合歡北峰的玉山杜鵑 · 攝影 Cheng-Tao Lin · CC BY 4.0"><a href="eco-cards.html?topic=ecology#yushan-rhododendron" aria-label="閱讀玉山杜鵑知識卡">閱讀玉山杜鵑知識卡</a><button type="button" hidden class="r73-close">收起說明</button></div></details>。</div>
       </div>
     </section>
 
@@ -1063,7 +227,7 @@ body:has(#alpine-board) .article-header{
           <figcaption>
             <strong>瑞士阿爾卑斯｜Fuorn Pass</strong>
             <span>連續針葉林往上漸漸疏開，銜接山地矮灌叢、草坡與灰白裸岩。</span>
-            <small>實拍 · <a href="#source-photo-fuorn">Chris.urs-o（CC BY-SA 3.0）</a></small>
+            <small>實拍</small>
           </figcaption>
         </figure>
         <figure class="alp-world-card">
@@ -1073,7 +237,7 @@ body:has(#alpine-board) .article-header{
           <figcaption>
             <strong>厄瓜多安地斯｜Cajas</strong>
             <span>熱帶高海拔的 páramo 草地，湖畔以一叢叢的叢生草與低矮植被為主。</span>
-            <small>實拍 · <a href="#source-photo-cajas">Diegoarielvega（CC BY-SA 4.0）</a></small>
+            <small>實拍</small>
           </figcaption>
         </figure>
         <figure class="alp-world-card">
@@ -1083,7 +247,7 @@ body:has(#alpine-board) .article-header{
           <figcaption>
             <strong>臺灣中央山脈｜合歡山</strong>
             <span>坡面鋪著大片低矮植被，卻常與冷杉林在相近高度交錯出現。</span>
-            <small>實拍 · <a href="#plate-1">Weifukuo（CC BY-SA 4.0）</a></small>
+            <small>實拍</small>
           </figcaption>
         </figure>
       </div>
@@ -1107,7 +271,7 @@ body:has(#alpine-board) .article-header{
       </div>
       <p class="alp-section-sub">為什麼相近高度有森林，也有整片箭竹？</p>
       <div class="alp-prose">
-        <div class="alp-p">在臺灣合歡山，常能看到耐人尋味的景觀：<strong>明明在相近的海拔高度，一邊長著成片臺灣冷杉林，隔壁山坡卻是大片的</strong><details class="r73-term" id="alpine-inline-bamboo" data-inline-knowledge="bamboo"><summary>玉山箭竹</summary><div class="r73-card-body"><p>臺灣高山常見竹類，可從細枝上狹長的葉片與叢生竹稈認識它。</p><img class="alpine-related-thumb" src="assets/eco-bamboo.webp" alt="合歡山小風口玉山箭竹細枝上狹長的葉片" loading="lazy" decoding="async" data-zoom-caption="合歡山小風口的玉山箭竹 · 攝影 Cheng-Tao Lin · CC BY 4.0"><a href="eco-cards.html?topic=ecology#bamboo" aria-label="閱讀玉山箭竹知識卡">閱讀玉山箭竹知識卡</a><details class="alpine-related-photo"><summary>圖片出處</summary><div><a href="assets/eco-bamboo.webp" data-diagram-asset aria-label="放大圖片 · 合歡山小風口玉山箭竹細枝上狹長的葉片" data-zoom-caption="合歡山小風口的玉山箭竹 · 攝影 Cheng-Tao Lin · CC BY 4.0">看圖 3</a><div class="alpine-source-caption"><strong>合歡山小風口｜玉山箭竹</strong><p class="alpine-source-credit"><a href="https://commons.wikimedia.org/wiki/File:Yushania_niitakayamensis_leaves.jpg">Cheng-Tao Lin</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></p></div></div></details><button type="button" hidden class="r73-close">收起說明</button></div></details><strong>草坡。</strong>既然冷杉能在相近高度成林，代表這片草坡並不是單純因為「超過林線、太冷長不出樹」——要解開這個現象，得同時看<strong>坡地歷史</strong>與<strong>土裡的構造</strong>：</div>
+        <div class="alp-p">在臺灣合歡山，常能看到耐人尋味的景觀：<strong>明明在相近的海拔高度，一邊長著成片臺灣冷杉林，隔壁山坡卻是大片的</strong><details class="r73-term" id="alpine-inline-bamboo" data-inline-knowledge="bamboo"><summary>玉山箭竹</summary><div class="r73-card-body"><p>臺灣高山常見竹類，可從細枝上狹長的葉片與叢生竹稈認識它。</p><img class="alpine-related-thumb" src="assets/eco-bamboo.webp" alt="合歡山小風口玉山箭竹細枝上狹長的葉片" loading="lazy" decoding="async" data-zoom-caption="合歡山小風口的玉山箭竹 · 攝影 Cheng-Tao Lin · CC BY 4.0"><a href="eco-cards.html?topic=ecology#bamboo" aria-label="閱讀玉山箭竹知識卡">閱讀玉山箭竹知識卡</a><button type="button" hidden class="r73-close">收起說明</button></div></details><strong>草坡。</strong>既然冷杉能在相近高度成林，代表這片草坡並不是單純因為「超過林線、太冷長不出樹」——要解開這個現象，得同時看<strong>坡地歷史</strong>與<strong>土裡的構造</strong>：</div>
       </div>
 
       <div class="alp-case-grid">
@@ -1144,15 +308,15 @@ body:has(#alpine-board) .article-header{
           <div class="alp-field-grid">
             <div class="alp-field-item">
               <noscript data-defer-photo><img srcset="assets/diagram-thumbs/eco-alpine.webp 1x" src="assets/eco-alpine.webp" width="1440" height="960" alt="合歡山稜線上，步道沿右側深綠植叢延伸，左側坡面有較平整的綠色植被" loading="lazy" data-zoom-caption="合歡山稜線 · 攝影 Weifukuo · CC BY-SA 4.0"></noscript>
-              <p><strong>遠景｜合歡山稜線步道</strong>：可見低矮草坡與灌叢外觀，單憑遠景顏色無法直接辨種。<br><a href="https://commons.wikimedia.org/wiki/File:Grandiose_Landscape_of_Mountain_He-Huan%28WDPA_9287%29_by_WEI-FU-KUO_04.jpg">Weifukuo</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a></p>
+              <p><strong>遠景｜合歡山稜線步道</strong>：可見低矮草坡與灌叢外觀，單憑遠景顏色無法直接辨種。</p>
             </div>
             <div class="alp-field-item">
               <noscript data-defer-photo><img srcset="assets/diagram-thumbs/eco-fir.webp 1x" src="assets/eco-fir.webp" width="1280" height="853" alt="玉山臺灣冷杉林實拍" loading="lazy" data-zoom-caption="玉山臺灣冷杉林 · 攝影 HK James Ho · CC BY-SA 2.0"></noscript>
-              <p><strong>遠景｜玉山臺灣冷杉林</strong>：觀察成片尖塔狀樹冠的輪廓與分布（與左圖非同坡對照）。<br><a href="https://commons.wikimedia.org/wiki/File:Abies_kawakamii_forest.jpg">HK James Ho</a> · <a href="https://creativecommons.org/licenses/by-sa/2.0/">CC BY-SA 2.0</a></p>
+              <p><strong>遠景｜玉山臺灣冷杉林</strong>：觀察成片尖塔狀樹冠的輪廓與分布（與左圖非同坡對照）。</p>
             </div>
             <div class="alp-field-item">
               <noscript data-defer-photo><img srcset="assets/diagram-thumbs/eco-bamboo.webp 1x" src="assets/eco-bamboo.webp" width="1280" height="854" alt="合歡山小風口玉山箭竹細枝上狹長的葉片" loading="lazy" data-zoom-caption="合歡山小風口的玉山箭竹 · 攝影 Cheng-Tao Lin · CC BY 4.0"></noscript>
-              <p><strong>近照｜合歡山小風口玉山箭竹</strong>：拉近才能核對細枝上狹長的葉形；地下莖則埋在土表之下。<br><a href="https://commons.wikimedia.org/wiki/File:Yushania_niitakayamensis_leaves.jpg">Cheng-Tao Lin</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></p>
+              <p><strong>近照｜合歡山小風口玉山箭竹</strong>：拉近才能核對細枝上狹長的葉形；地下莖則埋在土表之下。</p>
             </div>
           </div>
         </div>
@@ -1167,7 +331,7 @@ body:has(#alpine-board) .article-header{
       </div>
       <p class="alp-section-sub">林線與草坡間的生命</p>
       <div class="alp-prose">
-        <div class="alp-p">高山交錯的森林邊緣、箭竹灌叢與裸露岩坡，也為不同習性的高山鳥類提供了覓食與藏身空間。例如在臺灣高山灌叢與林緣活動的<details class="r73-term" id="alpine-inline-bird" data-inline-knowledge="bird"><summary>金翼白眉</summary><div class="r73-card-body"><p>實拍可辨識眼上白紋與灰藍翅膀上的金黃色斑塊。</p><img class="alpine-related-thumb" src="assets/eco-alpine-bird.webp" alt="側身停在枝上的金翼白眉，眼上有一道白紋，翅膀上有金黃色斑塊" loading="lazy" decoding="async" data-zoom-caption="金翼白眉 · 攝影 Charles Lam · CC BY-SA 2.0"><a href="eco-cards.html?topic=ecology#bird" aria-label="閱讀金翼白眉知識卡">閱讀金翼白眉知識卡</a><details class="alpine-related-photo"><summary>圖片出處</summary><div id="plate-4"><div id="page=alpine-bird"><a href="assets/eco-alpine-bird.webp" data-diagram-asset aria-label="放大圖片 · 側身停在枝上的金翼白眉，眼上有一道白紋，灰藍色翅膀上有金黃色斑塊" data-zoom-caption="金翼白眉 · 攝影 Charles Lam · CC BY-SA 2.0">看圖 4</a><div class="alpine-source-caption"><strong>臺灣｜金翼白眉</strong><p>本站縮圖。</p><p class="alpine-source-credit"><a href="https://commons.wikimedia.org/wiki/File:Trochalopteron_morrisonianum_-Taiwan-8.jpg">Charles Lam</a> · <a href="https://creativecommons.org/licenses/by-sa/2.0/">CC BY-SA 2.0</a></p></div></div></div></details><button type="button" hidden class="r73-close">收起說明</button></div></details>，常在低矮枝叢與地面間跳躍覓食；而在更開闊的碎石坡與岩稜地帶，則有機會觀察到常停在岩石上、頭頸灰色而身側栗紅的<details class="r73-term" id="alpine-inline-alpine-accentor" data-inline-knowledge="alpine-accentor"><summary>岩鷚</summary><div class="r73-card-body"><p>高海拔岩坡與矮灌間活動的鳥類，先看灰色頭頸，再看身側栗紅色羽毛（照片非前文風景照的現地紀錄）。</p><img class="alpine-related-thumb" src="assets/eco-evidence-accentor.webp" alt="岩鷚站在裸岩上，灰色頭頸與栗紅色身側清楚可見" loading="lazy" decoding="async" data-zoom-caption="岩鷚 · 攝影 yijie · CC0 1.0"><a href="eco-cards.html?topic=ecology#alpine-accentor" aria-label="閱讀岩鷚知識卡">閱讀岩鷚知識卡</a><details class="alpine-related-photo"><summary>圖片出處</summary><div><a href="assets/eco-evidence-accentor.webp" data-diagram-asset aria-label="放大圖片 · 岩鷚站在裸岩上，灰色頭頸與栗紅色身側清楚可見" data-zoom-caption="岩鷚 · 攝影 yijie · CC0 1.0">看圖 8</a><div class="alpine-source-caption"><strong>臺灣｜岩鷚</strong><p>站內等比縮圖並轉為 WebP。</p><p class="alpine-source-credit"><a href="https://www.inaturalist.org/photos/234140987">yijie</a> · <a href="https://creativecommons.org/publicdomain/zero/1.0/">CC0 1.0</a></p></div></div></details><button type="button" hidden class="r73-close">收起說明</button></div></details>。兩種鳥各有偏好的位置，也呼應前面說的：相近的高度，並不只有一種環境。</div>
+        <div class="alp-p">高山交錯的森林邊緣、箭竹灌叢與裸露岩坡，也為不同習性的高山鳥類提供了覓食與藏身空間。例如在臺灣高山灌叢與林緣活動的<details class="r73-term" id="alpine-inline-bird" data-inline-knowledge="bird"><summary>金翼白眉</summary><div class="r73-card-body"><p>實拍可辨識眼上白紋與灰藍翅膀上的金黃色斑塊。</p><img class="alpine-related-thumb" src="assets/eco-alpine-bird.webp" alt="側身停在枝上的金翼白眉，眼上有一道白紋，翅膀上有金黃色斑塊" loading="lazy" decoding="async" data-zoom-caption="金翼白眉 · 攝影 Charles Lam · CC BY-SA 2.0"><a href="eco-cards.html?topic=ecology#bird" aria-label="閱讀金翼白眉知識卡">閱讀金翼白眉知識卡</a><span id="plate-4" aria-hidden="true"></span><span id="page=alpine-bird" aria-hidden="true"></span><button type="button" hidden class="r73-close">收起說明</button></div></details>，常在低矮枝叢與地面間跳躍覓食；而在更開闊的碎石坡與岩稜地帶，則有機會觀察到常停在岩石上、頭頸灰色而身側栗紅的<details class="r73-term" id="alpine-inline-alpine-accentor" data-inline-knowledge="alpine-accentor"><summary>岩鷚</summary><div class="r73-card-body"><p>高海拔岩坡與矮灌間活動的鳥類，先看灰色頭頸，再看身側栗紅色羽毛（照片非前文風景照的現地紀錄）。</p><img class="alpine-related-thumb" src="assets/eco-evidence-accentor.webp" alt="岩鷚站在裸岩上，灰色頭頸與栗紅色身側清楚可見" loading="lazy" decoding="async" data-zoom-caption="岩鷚 · 攝影 yijie · CC0 1.0"><a href="eco-cards.html?topic=ecology#alpine-accentor" aria-label="閱讀岩鷚知識卡">閱讀岩鷚知識卡</a><button type="button" hidden class="r73-close">收起說明</button></div></details>。兩種鳥各有偏好的位置，也呼應前面說的：相近的高度，並不只有一種環境。</div>
       </div>
 
     </section>
@@ -1175,72 +339,58 @@ body:has(#alpine-board) .article-header{
 
 
   <footer class="article-footer">
+    <div class="eco-end-bar"><p class="article-toc-return"><a href="#diagram">↑ 回到文章開頭</a></p><span data-eco-done-slot></span></div>
     <!-- article-more:start --><aside class="article-more alp-ending-grid" id="article-more" aria-label="延伸閱讀與探索">
       <section class="alp-ending-box">
         <h2>相關生態閱讀</h2>
         <ul>
-          <li>
-            <div class="reading-progress-card" data-recommendation-article="ecosystem-forest-story.html">
-              <a class="article-recommendation-link" href="ecosystem-forest-story-scroll.html" id="recommend-ecosystem-forest-story" data-reading-recommendation>
-                <span class="reading-finished-label" data-reading-finished hidden>已讀完</span>
-                <strong>森林：為什麼上山時看到的樹一路在變？</strong>
-                <span>沿著山路，比較闊葉林、混合林與較高處的冷杉林。</span>
-                <span class="article-recommendation-reason">共同觀念：臺灣冷杉</span>
-              </a>
-              <a class="reading-card-continue" data-reading-resume hidden></a>
-            </div>
-          </li>
+          <li><div class="reading-progress-card" data-recommendation-article="ecosystem-forest-story.html">
+<a class="article-recommendation-link" data-reading-recommendation="" href="ecosystem-forest-story-scroll.html" id="recommend-ecosystem-forest-story">
+<span class="reading-finished-label" data-reading-finished="" hidden="">已讀完</span>
+<strong>森林：為什麼上山時看到的樹一路在變？</strong>
+<span>沿著山路，比較闊葉林、混合林與較高處的冷杉林。</span>
+<span class="article-recommendation-reason">共同觀念：臺灣冷杉</span>
+</a>
+<a class="reading-card-continue" data-reading-resume="" hidden=""></a>
+</div></li>
         </ul>
-        <p style="margin:.65rem 0 0"><a class="article-series-all" href="articles.html?topic=ecology&amp;content=article">看更多生態文章 →</a></p>
+        <p class="eco-more-link"><a class="article-series-all" href="articles.html?topic=ecology&amp;content=article">看更多生態文章 →</a></p>
       </section>
       <section class="alp-ending-box">
         <h2>去棲地場景探索</h2>
         <ul>
-          <li><a class="article-recommendation-link alpine-page-button" href="ecosystem-alpine.html"><span class="alpine-standalone-return-label">回高山探索場景 →</span><span class="alpine-embedded-return-label">沿山路探索（另開）</span></a></li>
+          <li><a class="article-recommendation-link" href="ecosystem-alpine.html"><span class="alpine-standalone-return-label">回高山探索場景 →</span><span class="alpine-embedded-return-label">沿山路探索（另開）</span></a></li>
           <li><a class="article-recommendation-link" href="ecosystem-forest.html">走進森林棲地場景 →</a></li>
         </ul>
       </section>
     </aside><!-- article-more:end -->
-
-    <details class="alp-more" data-previous-summary="圖片出處與資料來源|更多閱讀與探索地點|圖片、資料來源與探索入口">
-      <summary>圖片出處與研究資料來源（點擊展開）</summary>
-      <section class="diagram-sources" id="sources" tabindex="-1" aria-labelledby="diagram-sources-title">
-        <h2 id="diagram-sources-title"><span id="page=sources">圖片與資料來源</span></h2>
-        <h3>照片出處與處理說明</h3>
-        <ol class="diagram-plates">
-          <li id="plate-1"><div id="page=start"><a href="assets/eco-alpine.webp" data-diagram-asset aria-label="放大圖片 · 合歡山稜線上，步道沿右側深綠植叢延伸，左側坡面有較平整的綠色植被" data-zoom-caption="合歡山稜線 · 攝影 Weifukuo · CC BY-SA 4.0">看圖 1</a><div class="alpine-source-caption"><strong>合歡山稜線</strong><p>用於照片對照：步道旁低矮植被的外觀。不能單憑遠景辨種或判定林線。本站縮圖。</p><p class="alpine-source-credit"><a href="https://commons.wikimedia.org/wiki/File:Grandiose_Landscape_of_Mountain_He-Huan%28WDPA_9287%29_by_WEI-FU-KUO_04.jpg" data-cover-credit="Weifukuo · CC BY-SA 4.0">Weifukuo</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0/" data-cover-license>CC BY-SA 4.0</a></p></div></div></li>
-          <li id="plate-2"><div id="page=concept-1"><a href="assets/eco-fir.webp" data-diagram-asset aria-label="放大圖片 · 玉山臺灣冷杉林實拍" data-zoom-caption="玉山臺灣冷杉林 · 攝影 HK James Ho · CC BY-SA 2.0">看圖 2</a><div class="alpine-source-caption"><strong>玉山臺灣冷杉林</strong><p>用於照片對照：成片冷杉的尖塔狀樹冠輪廓。與合歡山照片並非同坡實測。本站縮圖。</p><p class="alpine-source-credit"><a href="https://commons.wikimedia.org/wiki/File:Abies_kawakamii_forest.jpg">HK James Ho</a> · <a href="https://creativecommons.org/licenses/by-sa/2.0/">CC BY-SA 2.0</a></p></div></div></li>
-          <li id="plate-3"><div id="habitats"><a href="assets/eco-bamboo.webp" data-diagram-asset aria-label="放大圖片 · 合歡山小風口的玉山箭竹近照，綠葉沿著細枝展開，葉片狹長，尖端收窄" data-zoom-caption="合歡山小風口的玉山箭竹 · 攝影 Cheng-Tao Lin · CC BY 4.0">看圖 3</a><div class="alpine-source-caption"><strong>合歡山小風口｜玉山箭竹</strong><p>用於近照觀察：狹長葉形。不能由地表照片直接看到地下莖。本站縮圖。</p><p class="alpine-source-credit"><a href="https://commons.wikimedia.org/wiki/File:Yushania_niitakayamensis_leaves.jpg">Cheng-Tao Lin</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></p></div></div></li>
-          <li><div><a href="assets/eco-alpine-bird.webp" data-diagram-asset aria-label="放大圖片 · 側身停在枝上的金翼白眉" data-zoom-caption="金翼白眉 · 攝影 Charles Lam · CC BY-SA 2.0">看圖 4</a><div class="alpine-source-caption"><strong>臺灣｜金翼白眉</strong><p>用於第五節小卡。本站縮圖。</p><p class="alpine-source-credit"><a href="https://commons.wikimedia.org/wiki/File:Trochalopteron_morrisonianum_-Taiwan-8.jpg">Charles Lam</a> · <a href="https://creativecommons.org/licenses/by-sa/2.0/">CC BY-SA 2.0</a></p></div></div></li>
-          <li><div><a href="assets/eco-juniper.jpg" data-diagram-asset aria-label="放大圖片 · 玉山近頂的玉山圓柏" data-zoom-caption="玉山近頂的玉山圓柏 · 攝影 HK James Ho · CC BY-SA 2.0">看圖 5</a><div class="alpine-source-caption"><strong>玉山近頂｜玉山圓柏</strong><p>用於第二節小卡：低伏的樹形。</p><p class="alpine-source-credit"><a href="https://commons.wikimedia.org/wiki/File:Juniperus_morrisonicola.jpg">HK James Ho</a> · <a href="https://creativecommons.org/licenses/by-sa/2.0/">CC BY-SA 2.0</a></p></div></div></li>
-          <li><div><a href="assets/eco-proof-juniper-needles.webp" data-diagram-asset aria-label="放大圖片 · 玉山圓柏的枝梢近照" data-zoom-caption="花蓮秀林的玉山圓柏枝梢 · 攝影 Ben Costamagna · CC BY 4.0">看圖 6</a><div class="alpine-source-caption"><strong>花蓮秀林｜玉山圓柏枝梢</strong><p>用於第二節小卡：短而尖的針葉。原紀錄用中文名「香青」；TaiCOL 接受名為 Juniperus squamata。本站等比縮圖並轉為 WebP。</p><p class="alpine-source-credit"><a href="https://www.inaturalist.org/photos/698916708">Ben Costamagna・原圖</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></p></div></div></li>
-          <li><div><a href="assets/eco-evidence-rhodo.webp" data-diagram-asset aria-label="放大圖片 · 玉山杜鵑近照" data-zoom-caption="合歡北峰的玉山杜鵑 · 攝影 Cheng-Tao Lin · CC BY 4.0">看圖 7</a><div class="alpine-source-caption"><strong>合歡北峰｜玉山杜鵑</strong><p>用於第二節小卡：花冠內的紅色細斑。站內等比縮圖並轉為 WebP。</p><p class="alpine-source-credit"><a href="https://www.inaturalist.org/photos/60630240">Cheng-Tao Lin</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></p></div></div></li>
-          <li><div><a href="assets/eco-evidence-accentor.webp" data-diagram-asset aria-label="放大圖片 · 站在裸岩上的岩鷚" data-zoom-caption="岩鷚 · 攝影 yijie · CC0 1.0">看圖 8</a><div class="alpine-source-caption"><strong>臺灣｜岩鷚</strong><p>用於第五節小卡：灰色頭頸與栗紅色身側。站內等比縮圖並轉為 WebP。</p><p class="alpine-source-credit"><a href="https://www.inaturalist.org/photos/234140987">yijie</a> · <a href="https://creativecommons.org/publicdomain/zero/1.0/">CC0 1.0</a></p></div></div></li>
-        </ol>
-        <h4 class="alp-source-subhead">文章內的實拍照片</h4>
-        <div class="diagram-references">
-          <p class="source-item" id="source-photo-guanella"><a href="https://commons.wikimedia.org/w/index.php?title=File:Guanella_Pass_Ridges.jpg&amp;oldid=1286508709">Guanella Pass Ridges.jpg｜MichaelKirsh</a><span>美國科羅拉多州 Guanella Pass，2010-08-14 拍攝 · <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a> · <a href="https://upload.wikimedia.org/wikipedia/commons/0/0b/Guanella_Pass_Ridges.jpg">原始照片檔</a>。本站等比顯示未裁切或改色；圖上 1–3 觀察標記為本站另加（同授權），不代表原作者測量或物種鑑定。</span></p>
-          <p class="source-item" id="source-photo-fuorn"><a href="https://commons.wikimedia.org/w/index.php?title=File:Treeline.JPG&amp;oldid=1324817576">Treeline.JPG｜Chris.urs-o</a><span>瑞士恩加丁谷 Fuorn Pass 南坡，Plaun da l’Aua，拍攝 2010-09-16。<a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a> · <a href="https://upload.wikimedia.org/wikipedia/commons/8/86/Treeline.JPG">原照片版本</a> · 本站等比例縮圖及 WebP 壓縮，未裁切、未調色。</span></p>
-          <p class="source-item" id="source-photo-cajas"><a href="https://commons.wikimedia.org/w/index.php?title=File:Paisaje_Parque_Nacional_El_Cajas.jpg&amp;oldid=1169249036">Paisaje Parque Nacional El Cajas.jpg｜Diegoarielvega</a><span>厄瓜多 El Cajas 國家公園，拍攝 2012-01-25。<a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a> · <a href="https://upload.wikimedia.org/wikipedia/commons/archive/d/d4/20210112151819%21Paisaje_Parque_Nacional_El_Cajas.jpg">原照片版本</a> · 本站等比例縮圖及 WebP 壓縮，未裁切、未調色。</span></p>
-        </div>
-        <h3>研究資料依據</h3>
-        <div class="diagram-references">
-          <p class="source-item" id="source-stillberg"><a href="https://www.slf.ch/en/about-the-slf/instrumented-field-sites-and-laboratories/mountain-ecosystem-research-sites/stillberg-afforestation-research/stillberg-instrumented-field-site-and-infrastructure/">瑞士 SLF｜Stillberg 研究場</a><span>用於世界比較：落葉松／瑞士石松林與阿爾卑斯矮灌叢的過渡地帶。</span></p>
-          <p class="source-item" id="source-cajas"><a href="https://www.unesco.org/en/mab/macizo-del-cajas">UNESCO｜Macizo del Cajas</a><span>用於世界比較：熱帶安地斯 páramo 叢生草及較低處灌叢過渡。</span></p>
-          <p class="source-item" id="source-atmosphere"><a href="https://www1.grc.nasa.gov/beginners-guide-to-aeronautics/air-properties-definitions/">NASA Glenn｜Air Properties Definitions</a><span>用於第一節：低層大氣中氣壓與空氣密度隨高度降低。</span></p>
-          <p class="source-item" id="source-troposphere"><a href="https://forecast.weather.gov/glossary.php?word=TROPOSPHERE">NOAA／NWS｜Troposphere</a><span>用於第一節：對流層氣溫通常隨高度下降，存在逆溫例外。</span></p>
-          <p class="source-item" id="source-microclimate"><a href="https://www.slf.ch/en/mountain-ecosystems/plant-ecology-and-biodiversity/">瑞士 SLF｜Plant ecology and biodiversity</a><span>用於第一節：低溫、強日照與風，以及微氣候、土壤、積雪和地形差異。</span></p>
-          <p class="source-item" id="source-forestlines"><a href="https://www.slf.ch/en/mountain-ecosystems/forest-lines/">瑞士 SLF｜Forest lines</a><span>用於第二節：上部林線的熱量限制、過渡性及地方風雪、土地利用等因子。</span></p>
-          <p class="source-item" id="source-treeline"><a href="https://www.taroko.gov.tw/ch/trailsAttractions/trail-list/69">太魯閣國家公園｜合歡東峰步道</a><span>用於林線段落：成片冷杉林邊緣與更高處低矮植被的對比。</span></p>
-          <p class="source-item" id="source-mosaic"><a href="https://www.taroko.gov.tw/ch/planlist/research-reports/452">太魯閣國家公園｜合歡山高山生態研究</a><span>用於合歡山案例：合歡山箭竹草坡與冷杉林交錯分布。</span></p>
-          <p class="source-item" id="source-fire"><a href="https://www.taroko.gov.tw/ch/trailsAttractions/trail-list/67">太魯閣國家公園｜小奇萊步道</a><span>用於第四節兩條線索：小奇萊原為臺灣冷杉分布地，經四、五次以上森林火災後，箭竹地下莖四處延展；不能外推到所有草坡。</span></p>
-          <p class="source-item" id="source-environment"><a href="https://mf.ntu.edu.tw/taroko-info.html">臺大山地實驗農場｜合歡山復育</a><span>用於高山環境條件：低溫、強風與土壤不足可能限制植物建立。</span></p>
-          <p class="source-item" id="source-bamboo"><a href="https://subjectweb.forest.gov.tw/species/twtrees/book5/206.htm">林業及自然保育署｜玉山箭竹</a><span>用於地下莖及近照段落：玉山箭竹的生長型、狹長葉與成片群叢。</span></p>
-          <p class="source-item" id="source-rhizome"><a href="https://kmweb.moa.gov.tw/subject/subject.php?id=21637&amp;print=Y">農業知識入口網｜竹類地下莖分類</a><span>用於三步圖解：玉山箭竹（該頁稱玉山矢竹）的地下莖頂芽成稈，再由稈基側芽成叢。</span></p>
-        </div>
-      </section>
-    </details>
-    <p class="article-toc-return" style="margin-top:1rem"><a href="#diagram">↑ 回到文章開頭</a></p>
+    <details class="eco-sources" id="sources" tabindex="-1"><summary><h2 id="diagram-sources-title"><span id="page=sources">圖片與資料來源</span></h2><span class="eco-sources-count">照片 11 · 資料 12</span></summary><div class="eco-sources-body diagram-sources"><h3>照片</h3><ol class="eco-src-list">
+<li id="source-photo-guanella"><a class="eco-src-num" href="assets/diagram-thumbs/alpine-guanella-pass-ridges.jpg" data-diagram-asset aria-label="放大圖片 · 美國科羅拉多州 Guanella Pass｜林線景觀" data-zoom-caption="美國科羅拉多州 Guanella Pass · 攝影 MichaelKirsh · CC BY-SA 4.0">1</a><div><strong>美國科羅拉多州 Guanella Pass｜林線景觀</strong><span class="eco-src-use">開篇觀察主圖。美國科羅拉多州 Guanella Pass，2010-08-14 拍攝 · <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a> · <a href="https://upload.wikimedia.org/wikipedia/commons/0/0b/Guanella_Pass_Ridges.jpg">原始照片檔</a>。本站等比顯示未裁切或改色；圖上 1–3 觀察標記為本站另加（同授權），不代表原作者測量或物種鑑定。</span><span class="eco-src-credit"><a href="https://commons.wikimedia.org/w/index.php?title=File:Guanella_Pass_Ridges.jpg&oldid=1286508709">Guanella Pass Ridges.jpg｜MichaelKirsh</a></span></div></li>
+<li id="source-photo-fuorn"><a class="eco-src-num" href="assets/diagram-thumbs/alpine-fuorn-pass-treeline-photo.webp" data-diagram-asset aria-label="放大圖片 · 瑞士阿爾卑斯｜Fuorn Pass" data-zoom-caption="瑞士 Fuorn Pass 南坡 · 攝影 Chris.urs-o · CC BY-SA 3.0">2</a><div><strong>瑞士阿爾卑斯｜Fuorn Pass</strong><span class="eco-src-use">第三節世界對照。瑞士恩加丁谷 Fuorn Pass 南坡，Plaun da l’Aua，拍攝 2010-09-16。<a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a> · <a href="https://upload.wikimedia.org/wikipedia/commons/8/86/Treeline.JPG">原照片版本</a> · 本站等比例縮圖及 WebP 壓縮，未裁切、未調色。</span><span class="eco-src-credit"><a href="https://commons.wikimedia.org/w/index.php?title=File:Treeline.JPG&oldid=1324817576">Treeline.JPG｜Chris.urs-o</a></span></div></li>
+<li id="source-photo-cajas"><a class="eco-src-num" href="assets/diagram-thumbs/alpine-cajas-paramo-photo.webp" data-diagram-asset aria-label="放大圖片 · 厄瓜多安地斯｜Cajas" data-zoom-caption="厄瓜多 El Cajas 國家公園 · 攝影 Diegoarielvega · CC BY-SA 4.0">3</a><div><strong>厄瓜多安地斯｜Cajas</strong><span class="eco-src-use">第三節世界對照。厄瓜多 El Cajas 國家公園，拍攝 2012-01-25。<a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a> · <a href="https://upload.wikimedia.org/wikipedia/commons/archive/d/d4/20210112151819%21Paisaje_Parque_Nacional_El_Cajas.jpg">原照片版本</a> · 本站等比例縮圖及 WebP 壓縮，未裁切、未調色。</span><span class="eco-src-credit"><a href="https://commons.wikimedia.org/w/index.php?title=File:Paisaje_Parque_Nacional_El_Cajas.jpg&oldid=1169249036">Paisaje Parque Nacional El Cajas.jpg｜Diegoarielvega</a></span></div></li>
+<li id="plate-1"><span id="page=start" aria-hidden="true"></span><a class="eco-src-num" href="assets/eco-alpine.webp" data-diagram-asset aria-label="放大圖片 · 合歡山稜線上，步道沿右側深綠植叢延伸，左側坡面有較平整的綠色植被" data-zoom-caption="合歡山稜線 · 攝影 Weifukuo · CC BY-SA 4.0">4</a><div><strong>合歡山稜線</strong><span class="eco-src-use">用於照片對照：步道旁低矮植被的外觀。不能單憑遠景辨種或判定林線。本站縮圖。</span><span class="eco-src-credit"><a data-cover-credit="Weifukuo · CC BY-SA 4.0" href="https://commons.wikimedia.org/wiki/File:Grandiose_Landscape_of_Mountain_He-Huan%28WDPA_9287%29_by_WEI-FU-KUO_04.jpg">Weifukuo</a> · <a data-cover-license="" href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a></span></div></li>
+<li id="plate-2"><span id="page=concept-1" aria-hidden="true"></span><a class="eco-src-num" href="assets/eco-fir.webp" data-diagram-asset aria-label="放大圖片 · 玉山臺灣冷杉林實拍" data-zoom-caption="玉山臺灣冷杉林 · 攝影 HK James Ho · CC BY-SA 2.0">5</a><div><strong>玉山臺灣冷杉林</strong><span class="eco-src-use">用於照片對照：成片冷杉的尖塔狀樹冠輪廓。與合歡山照片並非同坡實測。本站縮圖。</span><span class="eco-src-credit"><a href="https://commons.wikimedia.org/wiki/File:Abies_kawakamii_forest.jpg">HK James Ho</a> · <a href="https://creativecommons.org/licenses/by-sa/2.0/">CC BY-SA 2.0</a></span></div></li>
+<li id="plate-3"><span id="habitats" aria-hidden="true"></span><a class="eco-src-num" href="assets/eco-bamboo.webp" data-diagram-asset aria-label="放大圖片 · 合歡山小風口的玉山箭竹近照，綠葉沿著細枝展開，葉片狹長，尖端收窄" data-zoom-caption="合歡山小風口的玉山箭竹 · 攝影 Cheng-Tao Lin · CC BY 4.0">6</a><div><strong>合歡山小風口｜玉山箭竹</strong><span class="eco-src-use">用於近照觀察：狹長葉形。不能由地表照片直接看到地下莖。本站縮圖。</span><span class="eco-src-credit"><a href="https://commons.wikimedia.org/wiki/File:Yushania_niitakayamensis_leaves.jpg">Cheng-Tao Lin</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></span></div></li>
+<li><a class="eco-src-num" href="assets/eco-alpine-bird.webp" data-diagram-asset aria-label="放大圖片 · 側身停在枝上的金翼白眉" data-zoom-caption="金翼白眉 · 攝影 Charles Lam · CC BY-SA 2.0">7</a><div><strong>臺灣｜金翼白眉</strong><span class="eco-src-use">用於第五節小卡。本站縮圖。</span><span class="eco-src-credit"><a href="https://commons.wikimedia.org/wiki/File:Trochalopteron_morrisonianum_-Taiwan-8.jpg">Charles Lam</a> · <a href="https://creativecommons.org/licenses/by-sa/2.0/">CC BY-SA 2.0</a></span></div></li>
+<li><a class="eco-src-num" href="assets/eco-juniper.jpg" data-diagram-asset aria-label="放大圖片 · 玉山近頂的玉山圓柏" data-zoom-caption="玉山近頂的玉山圓柏 · 攝影 HK James Ho · CC BY-SA 2.0">8</a><div><strong>玉山近頂｜玉山圓柏</strong><span class="eco-src-use">用於第二節小卡：低伏的樹形。</span><span class="eco-src-credit"><a href="https://commons.wikimedia.org/wiki/File:Juniperus_morrisonicola.jpg">HK James Ho</a> · <a href="https://creativecommons.org/licenses/by-sa/2.0/">CC BY-SA 2.0</a></span></div></li>
+<li><a class="eco-src-num" href="assets/eco-proof-juniper-needles.webp" data-diagram-asset aria-label="放大圖片 · 玉山圓柏的枝梢近照" data-zoom-caption="花蓮秀林的玉山圓柏枝梢 · 攝影 Ben Costamagna · CC BY 4.0">9</a><div><strong>花蓮秀林｜玉山圓柏枝梢</strong><span class="eco-src-use">用於第二節小卡：短而尖的針葉。原紀錄用中文名「香青」；TaiCOL 接受名為 Juniperus squamata。本站等比縮圖並轉為 WebP。</span><span class="eco-src-credit"><a href="https://www.inaturalist.org/photos/698916708">Ben Costamagna・原圖</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></span></div></li>
+<li><a class="eco-src-num" href="assets/eco-evidence-rhodo.webp" data-diagram-asset aria-label="放大圖片 · 玉山杜鵑近照" data-zoom-caption="合歡北峰的玉山杜鵑 · 攝影 Cheng-Tao Lin · CC BY 4.0">10</a><div><strong>合歡北峰｜玉山杜鵑</strong><span class="eco-src-use">用於第二節小卡：花冠內的紅色細斑。站內等比縮圖並轉為 WebP。</span><span class="eco-src-credit"><a href="https://www.inaturalist.org/photos/60630240">Cheng-Tao Lin</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></span></div></li>
+<li><a class="eco-src-num" href="assets/eco-evidence-accentor.webp" data-diagram-asset aria-label="放大圖片 · 站在裸岩上的岩鷚" data-zoom-caption="岩鷚 · 攝影 yijie · CC0 1.0">11</a><div><strong>臺灣｜岩鷚</strong><span class="eco-src-use">用於第五節小卡：灰色頭頸與栗紅色身側。站內等比縮圖並轉為 WebP。</span><span class="eco-src-credit"><a href="https://www.inaturalist.org/photos/234140987">yijie</a> · <a href="https://creativecommons.org/publicdomain/zero/1.0/">CC0 1.0</a></span></div></li>
+</ol>
+<h3>研究資料</h3><ul class="eco-src-list">
+<li class="eco-src-text" id="source-stillberg"><div><strong><a href="https://www.slf.ch/en/about-the-slf/instrumented-field-sites-and-laboratories/mountain-ecosystem-research-sites/stillberg-afforestation-research/stillberg-instrumented-field-site-and-infrastructure/">瑞士 SLF｜Stillberg 研究場</a></strong><span class="eco-src-use">用於世界比較：落葉松／瑞士石松林與阿爾卑斯矮灌叢的過渡地帶。</span></div></li>
+<li class="eco-src-text" id="source-cajas"><div><strong><a href="https://www.unesco.org/en/mab/macizo-del-cajas">UNESCO｜Macizo del Cajas</a></strong><span class="eco-src-use">用於世界比較：熱帶安地斯 páramo 叢生草及較低處灌叢過渡。</span></div></li>
+<li class="eco-src-text" id="source-atmosphere"><div><strong><a href="https://www1.grc.nasa.gov/beginners-guide-to-aeronautics/air-properties-definitions/">NASA Glenn｜Air Properties Definitions</a></strong><span class="eco-src-use">用於第一節：低層大氣中氣壓與空氣密度隨高度降低。</span></div></li>
+<li class="eco-src-text" id="source-troposphere"><div><strong><a href="https://forecast.weather.gov/glossary.php?word=TROPOSPHERE">NOAA／NWS｜Troposphere</a></strong><span class="eco-src-use">用於第一節：對流層氣溫通常隨高度下降，存在逆溫例外。</span></div></li>
+<li class="eco-src-text" id="source-microclimate"><div><strong><a href="https://www.slf.ch/en/mountain-ecosystems/plant-ecology-and-biodiversity/">瑞士 SLF｜Plant ecology and biodiversity</a></strong><span class="eco-src-use">用於第一節：低溫、強日照與風，以及微氣候、土壤、積雪和地形差異。</span></div></li>
+<li class="eco-src-text" id="source-forestlines"><div><strong><a href="https://www.slf.ch/en/mountain-ecosystems/forest-lines/">瑞士 SLF｜Forest lines</a></strong><span class="eco-src-use">用於第二節：上部林線的熱量限制、過渡性及地方風雪、土地利用等因子。</span></div></li>
+<li class="eco-src-text" id="source-treeline"><div><strong><a href="https://www.taroko.gov.tw/ch/trailsAttractions/trail-list/69">太魯閣國家公園｜合歡東峰步道</a></strong><span class="eco-src-use">用於林線段落：成片冷杉林邊緣與更高處低矮植被的對比。</span></div></li>
+<li class="eco-src-text" id="source-mosaic"><div><strong><a href="https://www.taroko.gov.tw/ch/planlist/research-reports/452">太魯閣國家公園｜合歡山高山生態研究</a></strong><span class="eco-src-use">用於合歡山案例：合歡山箭竹草坡與冷杉林交錯分布。</span></div></li>
+<li class="eco-src-text" id="source-fire"><div><strong><a href="https://www.taroko.gov.tw/ch/trailsAttractions/trail-list/67">太魯閣國家公園｜小奇萊步道</a></strong><span class="eco-src-use">用於第四節兩條線索：小奇萊原為臺灣冷杉分布地，經四、五次以上森林火災後，箭竹地下莖四處延展；不能外推到所有草坡。</span></div></li>
+<li class="eco-src-text" id="source-environment"><div><strong><a href="https://mf.ntu.edu.tw/taroko-info.html">臺大山地實驗農場｜合歡山復育</a></strong><span class="eco-src-use">用於高山環境條件：低溫、強風與土壤不足可能限制植物建立。</span></div></li>
+<li class="eco-src-text" id="source-bamboo"><div><strong><a href="https://subjectweb.forest.gov.tw/species/twtrees/book5/206.htm">林業及自然保育署｜玉山箭竹</a></strong><span class="eco-src-use">用於地下莖及近照段落：玉山箭竹的生長型、狹長葉與成片群叢。</span></div></li>
+<li class="eco-src-text" id="source-rhizome"><div><strong><a href="https://kmweb.moa.gov.tw/subject/subject.php?id=21637&amp;print=Y">農業知識入口網｜竹類地下莖分類</a></strong><span class="eco-src-use">用於三步圖解：玉山箭竹（該頁稱玉山矢竹）的地下莖頂芽成稈，再由稈基側芽成叢。</span></div></li>
+</ul></div></details>
   </footer>
 </main>
 
@@ -1252,97 +402,6 @@ body:has(#alpine-board) .article-header{
   <p class="alpine-recall-source">實拍：<a href="https://commons.wikimedia.org/wiki/File:Grandiose_Landscape_of_Mountain_He-Huan%28WDPA_9287%29_by_WEI-FU-KUO_04.jpg">Weifukuo</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a> · 本站等比縮圖</p>
 </dialog>
 <script src="alpine-photo-recall.js" defer></script>
-<script id="alpine-r7-anchor-reveal">
-(()=>{'use strict';
- const reveal=()=>{let id;try{id=decodeURIComponent(location.hash.slice(1))}catch{return}if(!id)return;const t=document.getElementById(id);if(!t)return;let p=t;while(p){if(p.tagName==='DETAILS'&&!p.hasAttribute('data-inline-knowledge'))p.open=true;p=p.parentElement;}};
- addEventListener('hashchange',reveal);addEventListener('DOMContentLoaded',reveal,{once:true});reveal();
-})();
-</script>
-<script id="alpine-r73-inline-focus">
-(()=>{'use strict';
- const bind=()=>{
-  const host=document.getElementById('diagram');if(!host)return;
-  const cards=[...host.querySelectorAll('details[data-inline-knowledge]')],states=[];let active=null,frame=0,observer=null,pendingOutside=null;
-  const modalOpen=()=>Boolean(document.querySelector('dialog[open]'));
-  const owns=(state,node)=>Boolean(node&&(state.card.contains(node)||state.body.contains(node)));
-  const vw=()=>{const v=window.visualViewport;return {x:v?.offsetLeft||0,y:v?.offsetTop||0,w:v?.width||innerWidth,h:v?.height||innerHeight};};
-  const apply=(state)=>{
-   if(active!==state||state.body.hidden)return;const a=state.term.getBoundingClientRect(),v=vw(),pad=12;
-   const width=Math.min(380,Math.max(1,v.w-2*pad)),heightBound=Math.min(460,Math.max(1,v.h-2*pad));
-   const left=Math.max(v.x+pad,Math.min(a.left,v.x+v.w-width-pad));
-   const body=state.body;body.style.setProperty('--r75-width',width+'px');body.style.setProperty('--r75-height',heightBound+'px');
-   const height=Math.min(heightBound,body.getBoundingClientRect().height||heightBound);
-   const below=v.y+v.h-pad-(a.bottom+8),above=a.top-8-(v.y+pad);
-   let top=below>=height?(a.bottom+8):above>=height?(a.top-8-height):Math.max(v.y+pad,Math.min(a.bottom+8,v.y+v.h-pad-height));
-   top=Math.max(v.y+pad,Math.min(top,v.y+v.h-pad-height));body.style.setProperty('--r75-left',left+'px');body.style.setProperty('--r75-top',top+'px');
-  };
-  const schedule=()=>{if(frame)return;frame=requestAnimationFrame(()=>{frame=0;if(active)apply(active);});};
-  const restore=(state)=>{if(state?.term.isConnected)state.term.focus({preventScroll:true});};
-  const close=(state,returnFocus=false)=>{
-   if(!state)return;if(active===state)active=null;
-   if(observer){observer.disconnect();observer=null;}
-   if(state.topLayer){try{if(state.body.matches(':popover-open'))state.body.hidePopover()}catch{}}
-   state.body.hidden=true;state.card.open=false;state.term.setAttribute('aria-expanded','false');
-   if(returnFocus)restore(state);
-  };
-  const open=(state,focus=false)=>{
-   if(active&&active!==state)close(active,false);active=state;
-   state.card.open=false;state.term.setAttribute('aria-expanded','true');state.body.hidden=false;
-   if(state.topLayer){try{if(!state.body.matches(':popover-open'))state.body.showPopover()}catch{state.body.removeAttribute('popover');state.topLayer=false;}}
-   apply(state);schedule();
-   if(observer)observer.disconnect();if(typeof ResizeObserver==='function'){observer=new ResizeObserver(schedule);observer.observe(state.body);}
-   if(focus)state.close.focus({preventScroll:true});
-  };
-  for(const card of cards){
-   const term=card.querySelector(':scope > summary'),body=card.querySelector(':scope > .r73-card-body'),button=body?.querySelector(':scope > .r73-close');
-   if(!term||!body||!button)continue;
-   const wasOpen=card.open;
-   const state={card,term,body,close:button,topLayer:typeof body.showPopover==='function'&&typeof body.hidePopover==='function'};
-   body.hidden=true;body.classList.add('r76-portal');
-   if(!body.id)body.id='alpine-r76-card-'+card.dataset.inlineKnowledge;
-   if(state.topLayer)body.setAttribute('popover','manual');
-   host.append(body);card.open=false;button.hidden=false;term.setAttribute('aria-controls',body.id);term.setAttribute('aria-expanded','false');
-   states.push(state);
-   term.addEventListener('click',e=>{e.preventDefault();if(active===state)close(state,true);else open(state,true);});
-   button.addEventListener('click',()=>close(state,true));
-   card.addEventListener('toggle',()=>{if(card.open){card.open=false;if(active!==state)open(state,false);}});
-   if(wasOpen)open(state,false);
-  }
-  const hashReveal=()=>{
-   let id;try{id=decodeURIComponent(location.hash.slice(1))}catch{return}
-   if(!id)return;const target=document.getElementById(id);if(!target)return;
-   const state=states.find(s=>s.card===target||s.body===target||s.body.contains(target));if(!state)return;
-   for(let p=state.card.parentElement;p;p=p.parentElement)if(p.tagName==='DETAILS'&&!p.hasAttribute('data-inline-knowledge'))p.open=true;
-   open(state,false);state.term.scrollIntoView({block:'nearest'});schedule();
-   if(target!==state.card&&target!==state.body&&state.body.contains(target))target.scrollIntoView({block:'nearest'});
-  };
-  document.addEventListener('pointerdown',e=>{
-   pendingOutside=null;if(!active||modalOpen()||owns(active,e.target))return;
-   const interactive=e.target?.closest?.('a,button,input,select,textarea,summary,[tabindex]');
-   pendingOutside={state:active,restore:!interactive};
-  },true);
-  document.addEventListener('pointercancel',()=>{pendingOutside=null},true);
-  document.addEventListener('click',e=>{
-   if(modalOpen()){pendingOutside=null;return;}
-   const pending=pendingOutside;pendingOutside=null;
-   if(pending&&!owns(pending.state,e.target)){
-    if(active===pending.state)close(pending.state,false);
-    if(pending.restore&&!active)restore(pending.state);
-    return;
-   }
-   if(active&&!owns(active,e.target)){
-    const interactive=e.target?.closest?.('a,button,input,select,textarea,summary,[tabindex]');
-    close(active,!interactive);
-   }
-  },true);
-  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&active&&!modalOpen()){pendingOutside=null;e.preventDefault();e.stopPropagation();close(active,true);}},true);
-  document.addEventListener('focusin',e=>{if(active&&!modalOpen()&&!owns(active,e.target))close(active,false);});
-  addEventListener('hashchange',hashReveal);hashReveal();
-  addEventListener('resize',schedule,{passive:true});addEventListener('scroll',schedule,{passive:true});
-  if(window.visualViewport){visualViewport.addEventListener('resize',schedule,{passive:true});visualViewport.addEventListener('scroll',schedule,{passive:true});}
- };
- if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',bind,{once:true});else bind();
-})();
-</script>
+<script src="eco-story.js?v=1"></script>
 </body>
 </html>
