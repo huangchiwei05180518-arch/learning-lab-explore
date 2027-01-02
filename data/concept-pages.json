@@ -1,5 +1,5 @@
 {
-  "note": "觀念卡的內容正本。改這個檔案後執行 python3 tools/build-concept-cards.py，產生 concept-card-data.js、舊網址轉址頁與專題頁的觀念路線；不要直接改產生的檔案。",
+  "note": "觀念卡的內容正本，也是量子知識圖、搜尋與列表裡觀念文字的唯一來源。改這個檔案後執行 python3 tools/build-concept-cards.py，產生 concept-card-data.js、知識圖的觀念名稱（quantum-graph-data.js 的 concepts 區塊）、搜尋項目、舊網址轉址頁與專題頁的觀念路線；不要直接改產生的內容。知識圖只自己維護觀念之間的關係（prerequisites、relations）。",
   "cardPages": [
     "series-quantum.html",
     "articles.html",
@@ -8,6 +8,25 @@
     "quantum-double-slit.html",
     "quantum-probability-amplitude.html"
   ],
+  "cardMentionsNote": "知識卡內文提到觀念時，列在 cardMentions：卡片 id → [{concept, text:[先找的字, 找不到再找的字]}]。每個觀念只連第一次出現的字。",
+  "cardMentions": {
+    "quantum-interference": [
+      {
+        "concept": "quantum-amplitude",
+        "text": [
+          "機率振幅",
+          "振幅"
+        ]
+      },
+      {
+        "concept": "quantum-phase",
+        "text": [
+          "相對相位",
+          "相位"
+        ]
+      }
+    ]
+  },
   "sources": {
     "feynman-1": {
       "title": "The Feynman Lectures on Physics III 第 1 章｜Quantum Behavior",
@@ -131,6 +150,29 @@
     "probability-amplitude": {
       "title": "機率振幅怎麼算出暗帶？",
       "href": "quantum-probability-amplitude.html"
+    },
+    "dark-fringes": {
+      "title": "讀暗帶如何對應振幅相消",
+      "href": "quantum-double-slit.html#amplitudes"
+    },
+    "path-markers": {
+      "title": "讀加上路徑標記之後",
+      "href": "quantum-double-slit.html#path-markers"
+    },
+    "amplitude-phase": {
+      "title": "看振幅箭頭的長度與相位",
+      "href": "quantum-probability-amplitude.html#phase"
+    },
+    "amplitude-rule": {
+      "title": "從合成振幅算出偵測機率",
+      "href": "quantum-probability-amplitude.html#add-then-square"
+    }
+  },
+  "experiments": {
+    "electron-slits": {
+      "title": "電子雙縫模擬",
+      "summary": "切換狹縫和路徑標記，觀察落點分布",
+      "href": "quantum.html#experiment"
     }
   },
   "concepts": [
@@ -162,9 +204,18 @@
         "quantum-superposition",
         "quantum-wave-function"
       ],
+      "prerequisites": [],
+      "next": "quantum-wave-function",
       "articles": [
         "probability-amplitude",
-        "double-slit"
+        "dark-fringes"
+      ],
+      "aliases": [
+        "概率振幅",
+        "probability amplitude"
+      ],
+      "experiments": [
+        "electron-slits"
       ]
     },
     {
@@ -194,8 +245,15 @@
       "related": [
         "quantum-superposition"
       ],
+      "prerequisites": [
+        {
+          "id": "quantum-amplitude",
+          "why": "先認得複數振幅，再比較它們的相對相位。"
+        }
+      ],
       "articles": [
-        "probability-amplitude"
+        "amplitude-phase",
+        "dark-fringes"
       ]
     },
     {
@@ -225,8 +283,19 @@
       "related": [
         "quantum-qubit"
       ],
+      "prerequisites": [
+        {
+          "id": "quantum-amplitude",
+          "why": "先知道測量結果對應的振幅，再取其絕對值平方。"
+        }
+      ],
       "articles": [
+        "amplitude-rule",
         "probability-amplitude"
+      ],
+      "aliases": [
+        "玻恩規則",
+        "Born rule"
       ]
     },
     {
@@ -256,6 +325,17 @@
       "related": [
         "quantum-electron-diffraction"
       ],
+      "prerequisites": [
+        {
+          "id": "quantum-phase",
+          "why": "兩條不可區分路徑的相對相位決定振幅增強或抵消。"
+        },
+        {
+          "id": "quantum-born-rule",
+          "why": "先加振幅，再用大小平方把合成振幅換成偵測機率。"
+        }
+      ],
+      "next": "quantum-amplitude",
       "articles": [
         "double-slit",
         "probability-amplitude"
@@ -265,6 +345,9 @@
           "到模擬比較單縫、雙縫的落點",
           "quantum.html#experiment"
         ]
+      ],
+      "experiments": [
+        "electron-slits"
       ]
     },
     {
@@ -295,7 +378,14 @@
         "quantum-born-rule",
         "quantum-stern-gerlach"
       ],
+      "prerequisites": [
+        {
+          "id": "quantum-interference",
+          "why": "先理解沒有路徑標記時如何形成條紋，才能比較加入標記後的變化。"
+        }
+      ],
       "articles": [
+        "path-markers",
         "double-slit"
       ],
       "explore": [
@@ -303,6 +393,9 @@
           "到模擬比較記錄路徑前後的落點",
           "quantum.html#experiment"
         ]
+      ],
+      "experiments": [
+        "electron-slits"
       ]
     },
     {
@@ -328,6 +421,7 @@
       "related": [
         "quantum-electron-diffraction"
       ],
+      "prerequisites": [],
       "articles": []
     },
     {
@@ -357,6 +451,16 @@
       "related": [
         "quantum-interference"
       ],
+      "prerequisites": [
+        {
+          "id": "quantum-de-broglie-wavelength",
+          "why": "電子動量決定波長，波長影響晶體繞射的角度。"
+        },
+        {
+          "id": "quantum-interference",
+          "why": "晶體不同位置散射的波要能相干相加，才會在特定方向出現峰值。"
+        }
+      ],
       "articles": []
     },
     {
@@ -382,6 +486,12 @@
       "related": [
         "quantum-qubit",
         "quantum-born-rule"
+      ],
+      "prerequisites": [
+        {
+          "id": "quantum-amplitude",
+          "why": "要分清楚疊加的是帶複數係數的振幅，不是直接相加機率。"
+        }
       ],
       "articles": []
     },
@@ -409,6 +519,13 @@
         "quantum-uncertainty",
         "quantum-schrodinger-equation"
       ],
+      "prerequisites": [
+        {
+          "id": "quantum-amplitude",
+          "why": "位置波函數給的是不同位置的機率振幅。"
+        }
+      ],
+      "next": "quantum-schrodinger-equation",
       "articles": []
     },
     {
@@ -442,6 +559,12 @@
         "math-expectation-value",
         "quantum-normalization"
       ],
+      "prerequisites": [
+        {
+          "id": "quantum-wave-function",
+          "why": "在位置表示中，對波函數取絕對值平方才得到位置機率密度。"
+        }
+      ],
       "articles": []
     },
     {
@@ -466,6 +589,12 @@
       ],
       "related": [
         "math-probability-density"
+      ],
+      "prerequisites": [
+        {
+          "id": "math-probability-density",
+          "why": "先知道區間下的面積是機率，才看得出全域面積為何必須是 1。"
+        }
       ],
       "articles": []
     },
@@ -500,6 +629,12 @@
         "math-probability-density",
         "quantum-uncertainty"
       ],
+      "prerequisites": [
+        {
+          "id": "math-probability-density",
+          "why": "計算平均位置時，用位置機率密度做加權。"
+        }
+      ],
       "articles": []
     },
     {
@@ -526,6 +661,16 @@
         "quantum-wave-function",
         "math-expectation-value"
       ],
+      "prerequisites": [
+        {
+          "id": "quantum-wave-function",
+          "why": "同一個量子態有位置與動量兩種表示；比較的是同一態的兩個分布。"
+        },
+        {
+          "id": "math-expectation-value",
+          "why": "Δx 和 Δp 都是標準差，必須以各自的期望值為中心計算。"
+        }
+      ],
       "articles": []
     },
     {
@@ -551,6 +696,7 @@
       "related": [
         "quantum-schrodinger-equation"
       ],
+      "prerequisites": [],
       "articles": []
     },
     {
@@ -577,6 +723,17 @@
         "quantum-stationary-state",
         "quantum-boundary-matching"
       ],
+      "prerequisites": [
+        {
+          "id": "quantum-wave-function",
+          "why": "先認得方程中描述的狀態 ψ。"
+        },
+        {
+          "id": "quantum-hamiltonian",
+          "why": "先認得方程右側的能量算符 Ĥ，才能知道什麼決定時間演化。"
+        }
+      ],
+      "next": "quantum-stationary-state",
       "articles": []
     },
     {
@@ -597,12 +754,23 @@
         [
           "os-73",
           "步驟 1～3：位能與時間無關時，波函數可分成空間部分與時間調變因子相乘；預測只依賴 |Ψ|²；定態的線性組合也是解。"
+        ],
+        [
+          "os-74",
+          "延伸閱讀：盒中粒子的定態波函數與能階。"
         ]
       ],
       "related": [
         "quantum-energy-levels",
         "quantum-infinite-well"
       ],
+      "prerequisites": [
+        {
+          "id": "quantum-schrodinger-equation",
+          "why": "從定態方程找能量本徵態，再由含時方程讀出整體相位因子。"
+        }
+      ],
+      "next": "quantum-infinite-well",
       "articles": []
     },
     {
@@ -629,6 +797,13 @@
         "quantum-energy-levels",
         "quantum-finite-well"
       ],
+      "prerequisites": [
+        {
+          "id": "quantum-stationary-state",
+          "why": "逐個求井內的定態，再用兩端 ψ＝0 篩出可能的能量。"
+        }
+      ],
+      "next": "quantum-energy-levels",
       "articles": []
     },
     {
@@ -663,6 +838,12 @@
         "quantum-harmonic-oscillator",
         "quantum-infinite-well"
       ],
+      "prerequisites": [
+        {
+          "id": "quantum-stationary-state",
+          "why": "先區分一個定態的能量與任意疊加態的能量測量結果。"
+        }
+      ],
       "articles": []
     },
     {
@@ -687,6 +868,12 @@
       ],
       "related": [
         "quantum-energy-levels"
+      ],
+      "prerequisites": [
+        {
+          "id": "quantum-energy-levels",
+          "why": "先知道什麼是允許的能量，再比較為什麼這裡的相鄰能階等距。"
+        }
       ],
       "articles": []
     },
@@ -714,7 +901,18 @@
         "quantum-finite-well",
         "quantum-tunneling"
       ],
-      "articles": []
+      "prerequisites": [
+        {
+          "id": "quantum-schrodinger-equation",
+          "why": "要先有分段解，才知道界面兩邊要接起來的是什麼。"
+        }
+      ],
+      "articles": [],
+      "aliases": [
+        "波函數接合",
+        "matching conditions",
+        "boundary conditions"
+      ]
     },
     {
       "id": "quantum-finite-well",
@@ -744,6 +942,16 @@
         "quantum-infinite-well",
         "quantum-tunneling"
       ],
+      "prerequisites": [
+        {
+          "id": "quantum-stationary-state",
+          "why": "束縛定態的能量決定井內振盪與井外衰減。"
+        },
+        {
+          "id": "quantum-boundary-matching",
+          "why": "井壁是有限的，要接合井內外的 ψ 和一階導數。"
+        }
+      ],
       "articles": []
     },
     {
@@ -769,7 +977,12 @@
       "related": [
         "quantum-tunneling"
       ],
-      "articles": []
+      "prerequisites": [],
+      "articles": [],
+      "aliases": [
+        "位能屏障",
+        "potential barrier"
+      ]
     },
     {
       "id": "quantum-probability-current",
@@ -795,7 +1008,19 @@
         "math-probability-density",
         "quantum-tunneling"
       ],
-      "articles": []
+      "prerequisites": [
+        {
+          "id": "math-probability-density",
+          "why": "機率密度描述量有多少，機率流描述它朝哪裡流；兩者不能互相取代。"
+        }
+      ],
+      "articles": [],
+      "aliases": [
+        "透射率",
+        "機率通量",
+        "probability current",
+        "probability flux"
+      ]
     },
     {
       "id": "quantum-tunneling",
@@ -824,6 +1049,24 @@
       "related": [
         "quantum-potential-barrier",
         "quantum-probability-current"
+      ],
+      "prerequisites": [
+        {
+          "id": "quantum-potential-barrier",
+          "why": "比較 E 和 V₀，辨認古典禁區，並分清障壁高度與寬度。"
+        },
+        {
+          "id": "quantum-schrodinger-equation",
+          "why": "用定態方程寫三區解；當 E < V₀，障壁內的解是指數型的。"
+        },
+        {
+          "id": "quantum-boundary-matching",
+          "why": "在有限障壁的兩個界面接合波函數和它的一階導數，求出透射振幅。"
+        },
+        {
+          "id": "quantum-probability-current",
+          "why": "用透射機率流除以入射機率流，才得到穿透率。"
+        }
       ],
       "articles": []
     },
@@ -855,6 +1098,7 @@
         "quantum-stern-gerlach",
         "quantum-qubit"
       ],
+      "prerequisites": [],
       "articles": []
     },
     {
@@ -885,6 +1129,12 @@
         "quantum-spin",
         "quantum-measurement"
       ],
+      "prerequisites": [
+        {
+          "id": "quantum-spin",
+          "why": "先認得指定方向的自旋分量有離散結果，才能解讀銀原子的兩束落點。"
+        }
+      ],
       "articles": []
     },
     {
@@ -911,6 +1161,16 @@
         "quantum-superposition",
         "quantum-entanglement"
       ],
+      "prerequisites": [
+        {
+          "id": "quantum-superposition",
+          "why": "一個量子位元的純態可由兩個基底態疊加。"
+        },
+        {
+          "id": "quantum-born-rule",
+          "why": "兩個係數的絕對值平方，才是這組基底下的測量機率。"
+        }
+      ],
       "articles": []
     },
     {
@@ -936,7 +1196,17 @@
       "related": [
         "quantum-qubit"
       ],
-      "articles": []
+      "prerequisites": [
+        {
+          "id": "quantum-qubit",
+          "why": "要先會寫單個量子位元，再判斷雙量子位元的純態能否拆成兩個單態的乘積。"
+        }
+      ],
+      "articles": [],
+      "aliases": [
+        "量子纏結",
+        "quantum entanglement"
+      ]
     }
   ]
 }

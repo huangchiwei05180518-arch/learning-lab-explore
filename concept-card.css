@@ -57,3 +57,37 @@
 }
 @keyframes cc-up{from{transform:translateY(100%)}to{transform:none}}
 @media (prefers-reduced-motion:reduce){.cc-dialog[open]{animation:none}}
+/* 頁面自己的 header、figure、nav 樣式不要帶進卡片 */
+.cc-dialog .cc-head,.cc-dialog .cc-nav,.cc-dialog .cc-figure{position:static;background:none;box-shadow:none;min-height:0;color:inherit}
+
+.cc-try{display:flex;flex-wrap:wrap;align-items:baseline;gap:.35rem .6rem;margin:.75rem 0 0;padding:.55rem .75rem;border-radius:10px;background:var(--cc-surface)}
+.cc-try-label{font-weight:700;font-size:14px;color:var(--cc-accent)}
+.cc-try small{color:var(--cc-muted)}
+
+/* 知識圖上：卡片浮在右側，不擠壓知識圖；手機從下方升到半高，可以再展開。 */
+.cc-dialog.cc-side{position:fixed;inset:16px 16px auto auto;z-index:40;margin:0;width:min(380px,calc(100vw - 32px));max-height:calc(100dvh - 32px);box-shadow:0 12px 40px rgba(6,13,23,.45)}
+.cc-side .cc-card{padding:16px 18px 18px}
+.cc-side .cc-head{gap:10px}
+.cc-side .cc-head h2{font-size:22px}
+.cc-side .cc-question{font-size:15px}
+.cc-side .cc-principle{font-size:16px;margin:6px 0 12px}
+.cc-side .cc-core{grid-template-columns:minmax(0,1fr);gap:10px;margin-bottom:12px}
+.cc-side .cc-steps{padding:12px;gap:8px}
+.cc-side .cc-steps li{font-size:14px}
+.cc-side .cc-close,.cc-grow{min-height:40px;padding:0 12px}
+.cc-grow{display:none;flex:none;border:1px solid var(--cc-line);border-radius:8px;background:#fff;color:var(--cc-accent);font:inherit;font-weight:700;cursor:pointer}
+.cc-map{margin:12px 0;padding:12px;border:1px solid var(--cc-line);border-radius:10px}
+.cc-map h3{margin:0 0 6px;font-size:14px;color:var(--cc-accent)}
+.cc-map-list{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.cc-map-list li{display:grid;gap:2px;font-size:14px;line-height:1.5;color:var(--cc-muted)}
+.cc-map-link{font-weight:700;text-decoration:none}
+.cc-map-next{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline;margin:10px 0 0;font-size:14px}
+.cc-map>.cc-map-next:first-child{margin-top:0}
+.cc-map-next span{font-weight:700;color:var(--cc-accent)}
+.cc-map h3+.cc-map-list+.cc-map-next{padding-top:10px;border-top:1px solid var(--cc-line)}
+@media (max-width:640px){
+  .cc-dialog.cc-side{inset:auto 0 0 0;width:100vw;max-width:100vw;height:50dvh;max-height:50dvh;border-radius:16px 16px 0 0;animation:cc-up .22s ease-out}
+  .cc-dialog.cc-side.cc-expanded{height:92dvh;max-height:92dvh}
+  .cc-grow{display:inline-block}
+}
+@media (prefers-reduced-motion:reduce){.cc-dialog.cc-side{animation:none}}

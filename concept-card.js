@@ -4,7 +4,7 @@
 (()=>{'use strict';
  const D=typeof conceptCardData==='undefined'?null:conceptCardData;if(!D||typeof HTMLDialogElement==='undefined')return;
  const order=D.order,concepts=D.concepts;
- let dialog=null,trigger=null,current='';
+ let dialog=null,trigger=null,current='',side=null;
  const el=(tag,cls,text)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(text!=null)n.textContent=text;return n;};
  const routeHref=id=>`${D.route}#route-${id}`;
  const link=(id,label)=>{const a=el('a','cc-link',label??concepts[id].name);a.href=`${D.route}?concept=${id}#route-${id}`;a.dataset.conceptCard=id;return a;};
@@ -12,9 +12,15 @@
 
  function build(){
   dialog=el('dialog','cc-dialog');dialog.setAttribute('aria-labelledby','cc-title');
-  dialog.addEventListener('click',e=>{if(e.target===dialog)dialog.close();});
+  dialog.addEventListener('click',e=>{
+   if(e.target===dialog)return dialog.close();
+   // 連到同一頁的其他位置（例如知識圖上的同一個觀念）時，讓出畫面。
+   const a=e.target.closest?.('a[href]');
+   if(a&&!a.dataset.conceptCard&&!e.defaultPrevented){const u=new URL(a.href,location.href);if(u.pathname===location.pathname&&u.search===location.search)dialog.close();}
+  });
   dialog.addEventListener('close',()=>{
-   current='';
+   current='';if(!dialog.open)dialog.classList.remove('cc-side','cc-expanded');
+   const s=side;side=null;s?.onClose?.();
    const url=new URL(location.href);
    if(url.searchParams.has('concept')){url.searchParams.delete('concept');history.replaceState(history.state,'',url);}
    if(trigger?.isConnected)trigger.focus({preventScroll:true});trigger=null;
@@ -24,8 +30,8 @@
 
  function render(id){
   const c=concepts[id],pos=order.indexOf(id);current=id;
-  const card=el('article','cc-card');
-  const head=el('header','cc-head'),titles=el('div');
+  const card=el('div','cc-card');card.setAttribute('role','document');
+  const head=el('div','cc-head'),titles=el('div');
   titles.append(el('p','cc-kicker',`觀念｜${D.routeTitle}第 ${pos+1} 站，共 ${order.length} 站`));
   const h=el('h2',null,c.name);h.id='cc-title';titles.append(h,el('p','cc-question',c.question));
   const close=el('button','cc-close','關閉');close.type='button';close.addEventListener('click',()=>dialog.close());
@@ -38,6 +44,12 @@
   const steps=el('ol','cc-steps');
   c.steps.forEach((s,i)=>{const li=el('li');li.append(el('b',null,String(i+1)),el('span',null,s));steps.append(li);});
   core.append(fig,steps);card.append(core);
+  for(const x of c.experiments||[]){
+   const line=el('p','cc-try'),go=el('a','cc-link',x.title+' →');go.href=x.href;
+   line.append(el('span','cc-try-label','動手試'),go,el('small',null,x.summary));card.append(line);
+  }
+  // 在知識圖上打開時，加上圖上才用得到的「先備觀念」與「建議下一步」。
+  if(side)card.append(mapBox(id));
 
   const more=(title,body,open=false)=>{const d=el('details','cc-more');d.open=open;d.append(el('summary',null,title),body);return d;};
   const mistake=el('div','cc-mistake');
@@ -66,26 +78,55 @@
   const all=el('a','cc-route','在量子觀念路線中看 →');all.href=routeHref(id);
   all.addEventListener('click',()=>{if(onRoutePage())dialog.close();});
   const graph=el('a','cc-route','在量子知識圖中看 →');graph.href=`quantum.html#concept-${c.graph}`;
-  nav.append(all,graph);card.append(nav);
+  nav.append(all);if(!side)nav.append(graph);card.append(nav);
+  if(side){
+   const grow=el('button','cc-grow','展開');grow.type='button';grow.setAttribute('aria-expanded',String(dialog.classList.contains('cc-expanded')));
+   grow.addEventListener('click',()=>{const on=dialog.classList.toggle('cc-expanded');grow.setAttribute('aria-expanded',String(on));grow.textContent=on?'收小':'展開';});
+   if(dialog.classList.contains('cc-expanded'))grow.textContent='收小';
+   head.insertBefore(grow,close);
+  }
   dialog.replaceChildren(card);
   return close;
  }
 
- function open(id,from){
+ function mapBox(id){
+  const c=concepts[id],box=el('div','cc-map');box.setAttribute('role','group');box.setAttribute('aria-label','在知識圖上');
+  const go=(cid,text)=>{const a=link(cid,text);a.classList.add('cc-map-link');return a;};
+  if(c.prerequisites?.length){
+   const list=el('ul','cc-map-list');
+   for(const p of c.prerequisites){const li=el('li');li.append(go(p.id),el('small',null,p.why));list.append(li);}
+   box.append(el('h3',null,'先備觀念'),list);
+  }
+  if(c.next&&concepts[c.next]){
+   const line=el('p','cc-map-next');line.append(el('span',null,'建議下一步'),go(c.next,concepts[c.next].name+' →'));box.append(line);
+  }
+  return box;
+ }
+
+ function open(id,from,opts){
   if(!concepts[id])return false;
   if(!dialog)build();
+  // opts.side：浮在一側、不擋住頁面（知識圖用）；不傳就是置中的卡片。
+  const wantSide=Boolean(opts?.side);
+  if(dialog.open&&Boolean(side)!==wantSide){side=null;dialog.close();}
+  if(wantSide)side=opts;
   if(from&&!dialog.open)trigger=from;
+  dialog.classList.toggle('cc-side',wantSide);
   const close=render(id);
-  if(!dialog.open)dialog.showModal();
+  if(!dialog.open){if(wantSide)dialog.show();else dialog.showModal();}
   dialog.scrollTop=0;close.focus({preventScroll:true});
+  side?.onOpen?.(id);
   return true;
  }
- window.ConceptCard={open,has:id=>Boolean(concepts[id])};
+ const closeCard=()=>{if(dialog?.open)dialog.close();};
+ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&side&&dialog?.open){e.preventDefault();closeCard();}});
+ window.ConceptCard={open,close:closeCard,has:id=>Boolean(concepts[id]),isOpen:()=>Boolean(dialog?.open),current:()=>current};
 
  document.addEventListener('click',e=>{
   if(e.defaultPrevented||e.button!==0||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;
   const t=e.target.closest?.('[data-concept-card]');if(!t)return;
-  if(open(t.dataset.conceptCard,t))e.preventDefault();
+  if(side?.navigate&&dialog?.open&&dialog.contains(t)&&concepts[t.dataset.conceptCard]){e.preventDefault();side.navigate(t.dataset.conceptCard,t);return;}
+  if(open(t.dataset.conceptCard,t,side&&dialog?.contains(t)?side:undefined))e.preventDefault();
  });
  const fromUrl=()=>{const id=new URLSearchParams(location.search).get('concept');if(id&&concepts[id])open(id,document.getElementById('route-'+id));};
  if(document.readyState==='loading')addEventListener('DOMContentLoaded',fromUrl,{once:true});else fromUrl();

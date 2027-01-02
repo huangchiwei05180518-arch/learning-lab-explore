@@ -230,7 +230,7 @@
     addExperimentReturn();
     const conceptId = slug === 'quantum' && current.hash.match(/^#concept-([a-z0-9-]+)$/)?.[1];
     if (conceptId && typeof quantumGraph !== 'undefined' && Object.hasOwn(quantumGraph.concepts, conceptId)) {
-      addDestinationSearch({type:'concept', id:'quantum-'+conceptId});
+      addDestinationSearch({type:'concept', id:quantumGraph.concepts[conceptId].card||'quantum-'+conceptId});
     }
     // Match only the three explicitly published guide roots, never arbitrary
     // scene routes or the similarly named series. Keep the existing profile path.
