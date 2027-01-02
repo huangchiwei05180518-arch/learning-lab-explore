@@ -538,6 +538,10 @@ function appendPreview(item,li,meta,useThumbnail=false){
   }
   const diagramCover=!item.thumb&&item.type==='article'&&diagramEntry(item.id)&&diagramCovers.get(item.src);
   img.src=preview&&useThumbnail?preview.src:item.thumb||diagramCover||item.src;
+  // Per-card tile framing (photo.tile in knowledge-card-data.js) keeps the subject inside the 2:1 tile.
+  const tile=item.type==='card'&&(item.thumb||preview)&&cardRecords.get(item.id)?.photo?.tile;
+  if(tile?.position)img.style.objectPosition=tile.position;
+  if(tile?.fit==='contain'){img.style.objectFit='contain';if(tile.background)art.style.setProperty('--diagram-surface',tile.background);}
   art.append(img);
   if(photo||item.type==='card'){
     const figure=el('figure','result-preview');
