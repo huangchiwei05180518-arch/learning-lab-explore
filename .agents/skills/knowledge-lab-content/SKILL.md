@@ -5,7 +5,7 @@ description: 互動知識實驗室的文章寫作、圖解與版面規範：標�
 
 # 知識文章寫作與版面規範
 
-**v1.1**。以 [Git 正本](https://github.com/huangchiwei05180518-arch/learning-lab-explore/blob/main/.agents/skills/knowledge-lab-content/SKILL.md) 為準。改任何一篇文章（生態、宇宙、人體、物理、農業）之前先讀全文，改完用文末的檢查清單逐項核對。知識島的建築、地形與場景用 [knowledge-island-spatial-planning](../knowledge-island-spatial-planning/SKILL.md)。
+**v1.1.1**。以 [Git 正本](https://github.com/huangchiwei05180518-arch/learning-lab-explore/blob/main/.agents/skills/knowledge-lab-content/SKILL.md) 為準。改任何一篇文章（生態、宇宙、人體、物理、農業）之前先讀全文，改完用文末的檢查清單逐項核對。知識島的建築、地形與場景用 [knowledge-island-spatial-planning](../knowledge-island-spatial-planning/SKILL.md)。
 
 版型基準是高山篇 `ecosystem-alpine-story.html`；先定版共用元件，再分批套用。重點是清楚，不是每篇都填滿所有區塊。
 
@@ -96,7 +96,7 @@ description: 互動知識實驗室的文章寫作、圖解與版面規範：標�
 7. GitHub Pages 部署成功後，由非作者在**桌機、390px、320px**正式站依影響範圍抽驗：版面、圖文重疊、文中小卡、來源／導覽與有實際用到的互動。記版號、路徑、寬度、JS、PASS/FAIL/未驗；模擬不當作實機。
 8. 有問題立即開小 PR 狹修、部署後針對缺陷及影響區複驗；不擋其他獨立文章。合併不等於驗收通過。
 
-## 十、發布前檢查清單
+## 十、發布與驗收清單
 
 - [ ] `h1` 是一個清楚的問題，和 `<title>` 一致；導言先講原理。
 - [ ] 章節導覽短名清楚；不用的觀察題、總結、裝飾圖或互動已刪。
