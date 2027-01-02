@@ -28,7 +28,7 @@ READ="""()=>{
     over:[document.documentElement.scrollWidth-innerWidth,win.scrollHeight-win.clientHeight,
           tools.scrollHeight-tools.clientHeight,tools.scrollWidth-tools.clientWidth],
     repeats:win.querySelectorAll('canvas,img').length,
-    answer:q('#city-shadow-feedback').innerText,stageName:q('#exhibit-hall').innerText,
+    guess:q('.shadow-guess').innerText,answer:q('#city-shadow-feedback').innerText,stageName:q('#exhibit-hall').innerText,
     focus:document.activeElement.id,scroll:scrollY
   };
 }"""
@@ -149,9 +149,23 @@ def check(v):
         print(v.w,row['tag'],row['distance'],row['screen'],flush=True)
         return row['screen']['px']
     mid=measure(middle)
+    def predict(which):
+        sel='.shadow-guess [data-guess="'+str(which)+'"]'
+        btn=g(sel)
+        assert btn.evaluate("""b=>{const r=b.getBoundingClientRect();
+          return Math.min(r.width,r.height)>=44 && b.contains(document.elementFromPoint(
+           r.x+r.width/2,r.y+r.height/2))}""")
+        tap(sel)
+        assert btn.get_attribute('aria-pressed')=='true'
+        assert not g('.shadow-guess button:last-child').is_visible()
+    predict(4)
+    guess=shot('predict',3)
+    assert '你猜靠幕' in guess['guess'] and g('#city-shadow-feedback').is_hidden()
+    assert abs(guess['rule'][3]-middle['rule'][3])<1
     pull(middle,2)
     near=shot('light',2)
     big=measure(near)
+    assert '猜靠幕，實際靠燈大' in near['guess']
     pull(near,4)
     far=shot('cloth',4)
     small=measure(far)
@@ -180,7 +194,13 @@ def check(v):
     back(entry)
     capture('returned')
     enter()
-    assert shot('retained',2)['pose']==entry
+    retained=shot('retained',2)
+    assert retained['pose']==entry and retained['guess']==near['guess']
+    tap('.shadow-guess button:last-child')
+    assert '先猜' in g('.shadow-guess').inner_text()
+    reading(p,2)
+    predict(2)
+    reading(p,2)
     back(entry)
     if v.w==390:
         # Cancel during the approach and immediately re-open at the same distance.
@@ -198,8 +218,10 @@ def check(v):
     enter()
     art=shot('art-start',2)
     assert '美術館' in art['stageName']
+    assert '你猜靠燈' in art['guess']
     pull(art,4)
     final=shot('art-screen',4)
+    assert '猜對了，靠燈影子大' in final['guess']
     assert final['pose']==entry and abs(final['rule'][3]*2-art['rule'][3])<1
     back(entry)
     capture('art-returned')

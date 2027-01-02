@@ -1829,6 +1829,7 @@ function shadowReady(){
   return !!engine&&!dialog.open&&!cameraMode&&!expansion.active&&!state.near&&['porch','theatre'].includes(state.museumShadow);
 }
 let clearShadowPuppet=null,shadowDistance=3;
+const shadowGuess={};
 const shadowControls=optional(()=>import('./shadow/mount.mjs?v=city-museum-shadow-1'),'./shadow/mount.mjs');
 const shadowRoom=optional(()=>import('./shadow/room.mjs?v=stage-1'),'./shadow/room.mjs');
 function openShadow(){
@@ -1870,7 +1871,7 @@ async function showShadow(trigger){
     engine?.setShadowDistance(shadowDistance);
   };
   slider.addEventListener('input',current);
-  const unmount=controls?.mountShadowPuppet(host);
+  const unmount=controls?.mountShadowPuppet(host,shadowGuess);
   const available=!host.querySelector('#city-shadow-interactive').hidden;
   askExhibit('city-museum-shadow',()=>{
     if(available)return slider;

@@ -58,6 +58,9 @@ const skin=`
   #exhibit.in-room #city-shadow-interactive p{margin-top:4px;font-size:13px;line-height:1.35}
   .puppet-stage .pull-tab{font-size:12px;padding:3px 6px}
 }
+@media(max-height:335px){
+  #exhibit.in-room .work-tools.kc-shadow{padding-block:2px}
+}
 @media(min-aspect-ratio:6/5) and (min-height:541px){
   #exhibit.in-room .work-tools.kc-shadow{padding:24px;gap:24px}
   #exhibit.in-room .kc-shadow-prompt{font-size:20px;line-height:1.55}

@@ -2,7 +2,7 @@ import {measure} from './model.mjs';
 import {shadowFeedback} from './feedback.mjs?v=d3-shadow-1';
 // Scoped bridge around the same renderer used by the verified trial. On
 // failure restore the intact original SVG and three examples, not a stale UI.
-export function mountShadowPuppet(host){
+export function mountShadowPuppet(host,card={}){
   // The room keeps the side diagram in the explanation drawer.
   const parts=new Map(Array.from(host.querySelectorAll('[id]'),n=>[n.id,n]));
   const byId=id=>parts.get('city-shadow-'+id);
@@ -43,5 +43,57 @@ export function mountShadowPuppet(host){
   feedback.id='city-shadow-feedback';feedback.className='kc-shadow-explain';feedback.hidden=true;feedback.setAttribute('role','status');
   byId('live-result').after(feedback);
   const clearFeedback=shadowFeedback(slider,feedback);
-  return ()=>{slider?.removeEventListener('input',refresh);clearFeedback();};
+  const clearGuess=prediction(host,slider,card);
+  return ()=>{slider?.removeEventListener('input',refresh);clearFeedback();clearGuess();};
+}
+
+// A prediction belongs to this visit. Never infer it from the drag or
+// change the apparatus on behalf of a visitor who makes a choice.
+function prediction(host,slider,card){
+  const row=host.querySelector('.kc-shadow-prompt');
+  row.setAttribute('role','group');
+  row.setAttribute('aria-label',row.textContent);
+  const question=document.createElement('span');
+  question.setAttribute('aria-live','polite');
+  row.replaceChildren(question);
+  row.classList.add('shadow-guess');
+  const labels=new Map([[2,'靠燈'],[4,'靠幕']]);
+  const answer=measure(2).shadowHeight>measure(4).shadowHeight?2:4;
+  function control(label,act){
+    const b=document.createElement('button');
+    b.type='button';b.textContent=label;b.onclick=act;
+    row.append(b);
+    return b;
+  }
+  const choices=[];
+  for(const [d,name]of labels){
+    const b=control(name,()=>{card.choice=d;render();});
+    b.dataset.guess=d;
+    choices.push(b);
+  }
+  const again=control('再猜一次',()=>{
+    card.choice=null;card.checked=false;
+    render();
+    choices[0].focus({preventScroll:true});
+  });
+  function render(){
+    const chosen=labels.get(card.choice);
+    question.textContent=!chosen?'先猜哪邊影子大？':!card.checked?'你猜'+chosen+'，移動影偶':
+      card.choice===answer?'猜對了，'+chosen+'影子大':'猜'+chosen+'，實際'+labels.get(answer)+'大';
+    for(const b of choices){
+      b.hidden=!!card.checked;
+      b.setAttribute('aria-pressed',String(+b.dataset.guess===card.choice));
+    }
+    again.hidden=!card.checked;
+  }
+  let last=slider.value;
+  function compare(){
+    if(slider.value===last)return;
+    last=slider.value;
+    if(!card.choice||card.checked)return;
+    card.checked=true;render();
+  }
+  render();
+  slider.addEventListener('input',compare);
+  return ()=>slider.removeEventListener('input',compare);
 }
