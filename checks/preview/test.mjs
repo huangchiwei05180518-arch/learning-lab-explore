@@ -41,12 +41,12 @@ try{
   git('init','-q','--bare',home);
   const head=git('rev-parse','HEAD'),made=tree({number:7,head,base:head,title:'t',repo:'o/r',root:'https://host/o/r/pr-preview/',entry:'pr-7'});
   const remote={remote:home},names=()=>git('-C',home,'ls-tree','--name-only','pr-preview').split('\n');
-  const show=p=>git('-C',home,'show','pr-preview:'+p);
+  const show=p=>git('-C',home,'show',`pr-preview:pr-7/${made.version}/${p}`);
   assert.deepEqual(put('pr-7',made.id,remote),['pr-7']);
   put('pr-8',made.id,remote);
   assert.deepEqual(names(),['README.md','pr-7','pr-8']);
-  assert.ok(show('pr-7/articles/index.html').includes(base+'articles.html')&&show('pr-7/articles/index.html').includes(tag));
-  assert.ok(show('pr-7/screenshot-wall.html').includes('noindex'));
+  assert.ok(show('articles/index.html').includes(`${base}${made.version}/articles.html`)&&show('articles/index.html').includes(tag));
+  assert.ok(show('screenshot-wall.html').includes('noindex'));
   const pages=git('-C',home,'ls-tree','-r','--name-only','pr-preview','pr-7').split('\n');
   assert.ok(!pages.some(p=>p.includes('/.github/')));
   const shown=new Set(git('-C',home,'grep','-l','content="noindex','pr-preview','--','pr-7/*.html').split('\n').map(l=>l.split(':')[1]));
