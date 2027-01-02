@@ -3,7 +3,7 @@
 // of the canvas hides part of it. The board, the scene and the lens stay put.
 import * as T from '../../vendor/three.module.js';
 
-const columns=16,rows=[-.27,0,.27],samples=columns*rows.length;
+const gap=.02,columns=16,rows=[-.27,0,.27],samples=columns*rows.length;
 const run=24,reach=22,smallest=5;
 // How much of one character may be hidden before a board starts to fade,
 // and how much leaves nothing of it. The same for short and long names.
@@ -76,7 +76,8 @@ function near(x,y,z,r,ex,ey,ez,cx,cy,cz,size){
   return a*a+b*b+c*c<=reach*reach;
 }
 // Close every open line of sight that meets a solid triangle on the way.
-// Stop just short of the plate, which has a back of its own.
+// Stop just short of the plate, which has a back of its own. A column can
+// stand proud of a board by a few centimetres, so the gap stays small.
 function cover(mesh,size,end=.985){
   const {geometry}=mesh;
   if(!geometry.boundingSphere)geometry.computeBoundingSphere();
@@ -193,7 +194,7 @@ export function readSigns(models,camera,width,height,zones,report,blockers=solid
       const cut=lost;
       for(const m of blockers){
         if(lost>=full)break;
-        lost+=cover(m,size);
+        lost+=cover(m,size,Math.max(.985,1-gap/distance));
       }
       const fade=T.MathUtils.smoothstep(lost/samples*letters,...allowance);
       report?.({mesh,first,fade,cut:cut/samples,lost:lost/samples,distance});

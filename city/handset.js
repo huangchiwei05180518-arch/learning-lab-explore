@@ -56,6 +56,8 @@ export function handset(viewer,canvas,{begin,end,canJump,wake}){
     steer(e);
   };
   stick.onpointermove=steer;
+  // As on the canvas, a drag here would fling and swallow the next tap.
+  stick.addEventListener('touchmove',e=>{if(e.cancelable)e.preventDefault();},{passive:false});
   stick.onlostpointercapture=stick.onpointercancel=stick.onpointerup=e=>{
     if(e.pointerId===owner)free();
   };

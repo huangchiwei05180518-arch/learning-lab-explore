@@ -1,137 +1,235 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="zh-Hant">
 <head>
+<script src="search-hit-reveal.js?v=2" defer></script><script src="article-resume-index.js?v=eco-3" defer></script><script src="reading-progress.js?v=4" defer></script><script src="article-flow.js?v=diagram-1" defer></script>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="從小白鷺伸嘴、黑面琵鷺掃水和東方環頸鴴啄食，看河口水位如何改變鳥能利用的覓食空間。">
-  <title>潮水漲退，水鳥去哪裡找食物？｜互動知識實驗室</title>
-  <link rel="stylesheet" href="ecosystems.css?v=2">
+  <meta name="description" content="生態系教學。潮水漲退改變河口泥灘露出的範圍。比較小白鷺、黑面琵鷺和東方環頸鴴在淺水與泥面上怎麼找食物。">
+  <title>河口水鳥：潮水漲退，水鳥去哪裡找食物？｜互動知識實驗室</title>
+  <link rel="stylesheet" href="ecosystems.css">
+  <link rel="stylesheet" href="ecosystem-reader.css">
   <link rel="stylesheet" href="article-card-return.css">
-  <link rel="stylesheet" href="article-reading-theme.css?v=11">
-  <link rel="stylesheet" href="reader-rail-pilot.css">
-  <script src="search-hit-reveal.js?v=2" defer></script>
-  <script src="article-resume-index.js?v=diagram-1" defer></script><script src="reading-progress.js?v=4" defer></script>
-  <script src="article-flow.js?v=diagram-2" defer></script>
+  <link rel="stylesheet" href="article-reading-theme.css?v=14">
+  <link rel="stylesheet" href="reader-rail-pilot.css?v=caption-1">
   <link rel="stylesheet" href="diagram-reader.css?v=1">
+  <link rel="stylesheet" href="site-design.css?v=1">
+<link rel="stylesheet" href="eco-story.css?v=10">
   <script src="diagram-reader.js?v=1" data-ecology defer></script>
-  <script src="reader-rail-pilot.js?v=diagram-1" defer></script>
-
-
-
-<style>
-#birds-diagram{max-width:850px;margin:1rem auto;padding:clamp(.8rem,3vw,1.6rem);box-sizing:border-box;background:#f4f8f2;color:#234535;border:1px solid #b8cfb5;border-radius:17px;line-height:1.65}#birds-diagram h1{font-size:clamp(1.4rem,4vw,2rem);margin:.35rem 0;color:#234535;line-height:1.35}#birds-diagram h2{font-size:1.15rem;margin:.8rem 0 .4rem;color:#234535}#birds-diagram .birds-kicker{font-weight:700;font-size:.9rem;color:#406d4b;margin:0}#birds-diagram .birds-lead{margin:.6rem 0}
-#birds-diagram .birds-actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.7rem}#birds-diagram .bird-action-card{margin:0;min-width:0;background:#fff;border:1px solid #bacfcb;border-radius:12px;padding:.4rem}#birds-diagram .birds-actions svg{width:100%;height:auto;display:block}#birds-diagram figcaption,#birds-diagram .bird-caption{margin:.35rem 0;color:#35574a;font-size:.92rem}#birds-diagram .bird-caption span,#birds-diagram .bird-caption a{display:block}#birds-diagram .estuary-tide{margin:.55rem auto;width:100%;max-width:480px}#birds-diagram .estuary-tide legend{color:#234535;font-weight:700}#birds-diagram .estuary-tide fieldset{min-width:0;box-sizing:border-box}#birds-diagram .estuary-tide .tide-mark{font-size:13px}#birds-diagram .birds-limit{font-size:.87rem;color:#35574a;margin:.65rem 0}#birds-diagram a{color:#245c49;text-decoration:underline;overflow-wrap:anywhere}#birds-diagram #birds-tide-result{padding:.6rem .8rem;background:#e4efe4;border-radius:10px;margin:.5rem 0}#birds-reading{margin:1rem auto;min-width:0}#birds-reading>summary{padding:.8rem;border:1px solid #a6b9a6;background:#edf2e7;color:#244538;border-radius:10px;cursor:pointer;font-weight:700}#birds-reading:not([open]){display:block}
-@media(max-width:600px){#birds-diagram{margin:.65rem 0;padding:.65rem}#birds-diagram .birds-actions{grid-template-columns:minmax(0,1fr)}#birds-diagram .bird-action-card{display:grid;grid-template-columns:minmax(0,1fr);gap:.25rem;align-items:center}#birds-diagram .birds-actions svg{width:min(100%,200px);justify-self:center}}
-</style><link rel="stylesheet" href="shorebirds-magazine.css">
-<style id="shorebird-editorial-r2">
-body.shorebird-mag-page #birds-diagram{border-top:5px solid #315c4f}
-#birds-diagram .birds-kicker span{color:#42605b;font-weight:600;letter-spacing:0}
-body.shorebird-mag-page #birds-diagram .sb-title{border-bottom:2px solid #315c4f;margin-bottom:14px;padding:5px 0 0}
-body.shorebird-mag-page #birds-diagram .sb-tide-spread{background:#e5ebe4;border:1px solid #c2ccbb;border-radius:5px;padding:14px;gap:18px;margin-bottom:22px}
-#birds-diagram .sb-main-label{display:flex;justify-content:space-between;align-items:baseline;gap:7px;font-size:.86rem;font-weight:800;color:#315c4f;margin:0 0 8px}
-#birds-diagram .sb-main-label span{font-size:.75rem;color:#52675e;font-weight:550}
-#birds-diagram .sb-tide-main .estuary-tide{margin:0;max-width:none}
-#birds-diagram .sb-tide-side .sb-eyebrow{font-size:1.13rem}
-#birds-diagram .sb-water-guides{display:grid;gap:7px;margin:8px 0}
-#birds-diagram .sb-water-guides>div{border-left:3px solid #986c3c;padding:4px 7px;background:#f9f5eb}
-#birds-diagram .sb-water-guides>div:nth-child(2){border-color:#28788b}
-#birds-diagram .sb-water-guides b{color:#193c42;font-size:.9rem}
-#birds-diagram .sb-water-guides p{font-size:.87rem;margin:0;line-height:1.4}
-#birds-diagram .sb-actions-head{margin:0 0 12px}
-#birds-diagram .sb-actions-head .sb-eyebrow{color:#a23f2d;font-size:.84rem;letter-spacing:.06em;font-weight:800;margin:0 0 5px}
-#birds-diagram .sb-actions-head h2{font-size:clamp(1.25rem,3vw,1.9rem);margin:0 0 5px}
-#birds-diagram .sb-actions-head>p:last-child{font-size:.9rem;line-height:1.45;color:#405a5a;margin:0}
-body.shorebird-mag-page #birds-diagram .birds-actions{gap:18px;align-items:start}
-body.shorebird-mag-page #birds-diagram .bird-action-card{border-top:3px solid #315c4f;padding-top:8px}
-body.shorebird-mag-page #birds-diagram .bird-action-card[data-bird-action=spoonbill]{border-top-color:#28788b}
-body.shorebird-mag-page #birds-diagram .bird-action-card[data-bird-action=plover]{border-top-color:#986c3c}
-#birds-diagram .sb-action-tag{display:flex;align-items:center;gap:7px;font-weight:750;font-size:.87rem;color:#193c42;margin:0 0 7px}
-#birds-diagram .sb-action-tag span{display:grid;place-items:center;background:#315c4f;color:white;border-radius:50%;width:27px;height:27px;font-size:.76rem}
-#birds-diagram [data-bird-action=spoonbill] .sb-action-tag span{background:#28788b}
-#birds-diagram [data-bird-action=plover] .sb-action-tag span{background:#986c3c}
-#birds-diagram .sb-evidence-boundary{border-left:3px solid #ba533a;background:#eee7d7;padding:7px 9px;font-size:.85rem;line-height:1.45;color:#425d5d;margin:13px 0 0}
-#birds-diagram .sb-source-more{border:1px solid #b9b5a5;border-radius:4px;background:#f3f0e5;margin:10px 0;padding:0 10px}
-#birds-diagram .sb-source-more summary{cursor:pointer;min-height:44px;padding:10px 0;font-weight:700;color:#235b66}
-@media(max-width:760px){body.shorebird-mag-page #birds-diagram .sb-tide-spread{padding:9px;margin-bottom:16px}.sb-main-label{flex-wrap:wrap}#birds-diagram .sb-water-guides{grid-template-columns:1fr 1fr;gap:6px}#birds-diagram .sb-water-guides>div{padding:5px}.sb-water-guides p{font-size:.83rem}#birds-diagram .sb-action-tag span{width:25px;height:25px}.sb-actions-head h2{font-size:1.25rem}}
-</style>
+  <style id="shorebirds-page-extra">
+#diagram .tide-box svg{display:block;width:100%;height:auto}
+#diagram .tide-svg[data-water="low"] .tide-high,#diagram .tide-svg[data-water="high"] .tide-low{display:none}
+#diagram .bird-svg svg{display:block;width:100%;max-width:320px;height:auto;margin:.6rem auto .4rem}
+#diagram .bird-panel h3 .r73-term{font:inherit}
+  </style>
 </head>
-<body class="diagram-edition continuous-article reader-rail-pilot shorebird-mag-page" data-reading-mode="scroll" data-article-layout>
-  <header class="article-header">
-    <a class="article-brand" href="index.html">互動知識實驗室</a>
-    <nav aria-label="文章導覽">
-      <span data-article-context><a href="ecosystems.html">← 返回生態導覽</a></span>
-      <a href="#article-toc" data-article-toc-jump>跳至圖解目錄</a>
-    </nav>
-  </header>
-  <main class="article-flow" id="diagram">
-    <!-- article-classification:start --><nav class="article-classification" aria-label="文章分類" data-reading-article="ecosystem-estuary-shorebirds.html">
-      <a href="articles.html?topic=ecology">生態</a>
-    </nav><!-- article-classification:end -->
-    <div id="birds-reading"><div id="birds-diagram" role="region" aria-labelledby="birds-diagram-title"><section class="story-section sb-title" id="estuary-bird-start" data-section-index="0"><p class="birds-kicker">生態大圖解 <span>｜河口水鳥・潮水與覓食</span></p><h1 id="birds-diagram-title">潮水漲退，水鳥去哪裡找食物？</h1><p class="birds-lead">退潮後泥面露出，潮溝還可能有淺水。水位變化會改變能覓食的位置；還要看那裡有沒有食物。泥灘間較低的水道叫作潮溝；隨潮水交替露出與淹沒的區域叫作<a href="eco-cards.html#intertidal-zone" data-term-anchor="estuary-tide-zone">潮間帶</a>。</p></section><div data-article-toc-sidebar>
-      <details class="article-toc" id="article-toc">
-        <summary>圖解目錄</summary>
-        <nav aria-label="圖解目錄">
-          <p class="article-toc-heading" aria-hidden="true">圖解目錄</p>
+<body class="continuous-article reader-rail-pilot diagram-edition" data-reading-mode="scroll" data-article-layout>
+<header class="article-header"><a class="article-brand" href="index.html">互動知識實驗室</a><nav aria-label="圖解導覽"><span data-article-context><a class="back" href="ecosystems.html"><span aria-hidden="true">←</span>返回生態系總圖</a></span><a href="#sources" data-diagram-sources>圖片與來源</a></nav></header>
+<main class="article-flow wrap book-main" id="diagram">
+  <!-- article-classification:start --><nav class="article-classification" aria-label="文章分類" data-reading-article="ecosystem-estuary-shorebirds.html">
+    <a href="articles.html?topic=ecology">生態</a>
+  </nav><!-- article-classification:end -->
+
+  <div class="alpine-board eco-story" id="birds-diagram" role="region" aria-labelledby="birds-diagram-title">
+    <header class="alp-hero-head"><span id="article-toc" aria-hidden="true"></span><span id="estuary-bird-start" aria-hidden="true"></span><span id="birds-reading" aria-hidden="true"></span>
+      <p class="alp-eyebrow">河口濕地｜潮水與覓食</p>
+      <h1 class="alp-title" id="birds-diagram-title">河口水鳥<span>潮水漲退，水鳥去哪裡找食物？</span></h1>
+      <p class="alp-lead">退潮後泥面露出，潮溝裡還留著淺水；漲潮時，水邊又往高處移。水位一變，水鳥能覓食的位置也跟著變。先看同一段泥灘在兩種水位下的樣子，再比較三種水鳥各自在哪裡、用什麼方式找食物。</p>
+      <p class="alp-hint-note alp-lead-hint">文中帶虛線底線的詞彙，點一下可展開小卡。</p>
+      <ul class="alp-chapter-nav" aria-label="章節快速跳轉">
+        <li><a href="#estuary-water-level">01 水位與泥面</a></li>
+        <li><a href="#estuary-shallow">02 淺水裡找魚</a></li>
+        <li><a href="#estuary-mudflat-birds">03 泥面上啄食</a></li>
+      </ul>
+    </header>
+
+    <section class="alp-section" id="estuary-water-level" tabindex="-1" aria-labelledby="estuary-water-level-title">
+      <div class="alp-section-head">
+        <span class="alp-step">01</span>
+        <h2 id="estuary-water-level-title">水位與泥面</h2>
+      </div>
+      <p class="alp-section-sub">水位一升，哪裡還能覓食？</p>
+      <div class="alp-prose">
+        <div class="alp-p">泥灘之間較低的水道叫作潮溝。隨潮水漲退、一下淹沒一下露出的地帶，是<details class="r73-term" data-inline-knowledge="intertidal-zone"><summary>潮間帶</summary><div class="r73-card-body"><p>一下被海水淹沒、一下露出水面，生物如何在這裡生活？</p><img class="alpine-related-thumb" src="assets/eco-shore-pools.webp" alt="基隆和平島的岩岸一部分露出水面，低窪處還留著海水。" loading="lazy" decoding="async" data-zoom-caption="潮間帶 · 攝影 氏子 · CC BY-SA 4.0"><a href="eco-cards.html?topic=ecology#intertidal-zone" aria-label="閱讀潮間帶知識卡">閱讀潮間帶知識卡</a><button type="button" hidden class="r73-close">收起說明</button></div></details>。切換下面兩種水位，看露出的泥面和淺水帶怎麼移動。</div>
+      </div>
+      <div class="alp-figure-row">
+        <figure class="alp-diagram-card tide-card">
+          <div class="lake-controls" role="group" aria-label="切換示意水位"><button type="button" data-tide="low" aria-pressed="true">較低水位</button><button type="button" data-tide="high" aria-pressed="false">較高水位</button></div>
+          <div class="alp-visual alp-fit tide-box"><svg class="tide-svg" data-water="low" viewBox="0 0 360 190" role="img" aria-labelledby="tide-svg-title tide-svg-desc">
+  <title id="tide-svg-title">同一段泥灘在兩種水位下的剖面示意</title>
+  <desc id="tide-svg-desc">左側泥面較高，往右降到潮溝。較低水位時，潮溝有水，左側露出一大段泥面，水邊是淺水帶；較高水位時，水先蓋住潮溝旁較低的泥面，露出的泥面縮向左側，淺水帶跟著往左移。</desc>
+  <rect width="360" height="190" rx="12" fill="#eef5f0"/>
+  <rect class="tide-low" x="0" y="140" width="360" height="50" fill="#8acbd9"/>
+  <rect class="tide-high" x="0" y="108" width="360" height="82" fill="#8acbd9"/>
+  <path d="M0 80 Q110 88 180 110 Q240 128 270 150 Q292 170 312 158 Q336 142 360 132 V190 H0Z" fill="#9b7a58"/>
+  <path d="M0 80 Q110 88 180 110 Q240 128 270 150 Q292 170 312 158 Q336 142 360 132" fill="none" stroke="#6f5436" stroke-width="2.5"/>
+  <g class="tide-low"><path d="M0 140H360" stroke="#225465" stroke-width="2" stroke-dasharray="6 4"/><text x="354" y="128" text-anchor="end" font-size="12" font-weight="800" fill="#225465">較低水位</text>
+    <path d="M270 128L262 143" stroke="#225465" stroke-width="1.5"/><rect x="250" y="106" width="48" height="22" rx="5" fill="#fffef5"/><text x="274" y="122" text-anchor="middle" font-size="12" font-weight="800" fill="#225465">淺水</text>
+    <rect x="52" y="48" width="92" height="24" rx="5" fill="#fffef5"/><text x="98" y="65" text-anchor="middle" font-size="13" font-weight="800" fill="#5a3f22">露出的泥面</text></g>
+  <g class="tide-high"><path d="M0 108H360" stroke="#225465" stroke-width="2" stroke-dasharray="6 4"/><text x="354" y="102" text-anchor="end" font-size="12" font-weight="800" fill="#225465">較高水位</text>
+    <path d="M176 100L184 113" stroke="#225465" stroke-width="1.5"/><rect x="150" y="78" width="48" height="22" rx="5" fill="#fffef5"/><text x="174" y="94" text-anchor="middle" font-size="12" font-weight="800" fill="#225465">淺水</text>
+    <rect x="30" y="48" width="92" height="24" rx="5" fill="#fffef5"/><text x="76" y="65" text-anchor="middle" font-size="13" font-weight="800" fill="#5a3f22">露出的泥面</text></g>
+  <text x="292" y="184" text-anchor="middle" font-size="12" font-weight="800" fill="#fff8e7">潮溝</text>
+</svg></div>
+          <p class="lake-current" aria-live="polite" aria-atomic="true"><strong id="tide-label">較低水位：</strong><span id="tide-text">潮溝還有水，潮溝邊緣是淺水，左側露出一大段泥面。</span></p>
+          <figcaption>原創概念圖｜泥灘剖面示意，地形與水位都不照比例。</figcaption>
+        </figure>
+        <aside class="alp-takeaways" aria-label="兩種水位的差別">
+          <h3>同一段泥灘，兩種水位</h3>
           <ol>
-            <li><a href="#estuary-water-level">水位一升，哪裡還能覓食？</a></li>
-            <li><a href="#estuary-shallow">同一片淺水，兩種找魚的方式</a></li>
-            <li><a href="#estuary-mudflat-birds">泥面露出後，東方環頸鴴在找什麼？</a></li>
-
-            <li><a href="#sources">資料來源</a></li>
+            <li><b>1</b><span><strong>較低水位</strong>：更多泥面露出，潮溝邊緣仍有淺水。</span></li>
+            <li><b>2</b><span><strong>較高水位</strong>：水先蓋住潮溝旁較低的泥面，露出的泥面縮小，淺水帶跟著水邊往高處移。</span></li>
+            <li><b>3</b><span><strong>還要看食物</strong>：位置露出來或有淺水，還不夠；那裡要有獵物，鳥才有機會覓食。</span></li>
           </ol>
-        </nav>
+        </aside>
+      </div>
+      <details class="alp-more">
+        <summary>自查：水位升高後，哪裡還能覓食？</summary>
+        <div class="alp-more-body">
+          <p>潮溝旁較低的泥面先被水蓋住，露出的泥面縮向左側高處，東方環頸鴴能在泥面啄食的範圍跟著變小。淺水帶也往左移；對小白鷺和黑面琵鷺來說，那裡還要有獵物才有覓食機會。要確認鳥是否真的移動，可以比較兩個潮位下牠們實際覓食的位置。</p>
+        </div>
       </details>
-    </div><section class="story-section sb-tide-spread" id="estuary-water-level" data-section-index="3"><div class="sb-tide-main"><p class="sb-main-label">主圖｜水位改變可利用的泥面與淺水 <span>地形非實測</span></p><div id="birds-tide-mount"><figure class="tide estuary-tide">
-        <fieldset>
-          <legend>看同一段泥灘在兩種水位下的樣子</legend>
-          <input type="radio" name="tide" id="tide-low" checked>
-          <label for="tide-low">較低水位</label>
-          <input type="radio" name="tide" id="tide-high">
-          <label for="tide-high">較高水位</label>
-          <div class="tide-scene" aria-hidden="true">
-            <i class="ground"></i><i class="water"></i>
-            <span class="tide-mark tide-mud">泥面</span>
-            <span class="tide-mark tide-shallow">淺水</span>
-            <span class="tide-mark tide-channel">潮溝</span>
-          </div>
-          <p class="low-description">右側的潮溝還有水。潮溝邊緣水較淺，左側有一段露出的泥面。</p>
-          <p class="high-description">水先蓋住潮溝旁較低的泥面。露出的泥面縮小，淺水帶跟著水邊往左移。</p>
-        </fieldset>
-        <figcaption>泥灘剖面示意。褐色是泥面，藍色是水。地形和水位皆未按比例繪製。</figcaption>
-      </figure><p id="birds-tide-home" hidden aria-hidden="true"></p></div><noscript><style>#birds-tide-result{display:none!important}</style></noscript></div><div class="sb-tide-side"><p class="sb-eyebrow">同一段泥灘的兩種水位</p><p id="birds-tide-result" aria-live="polite">請比較兩種水位；泥面與淺水會隨水位改變。</p><div class="sb-water-guides"><div><b>較低水位</b><p>更多泥面露出；潮溝邊緣仍有淺水。</p></div><div><b>較高水位</b><p>露出的泥面縮小，淺水帶跟著水邊移動。</p></div></div><p class="sb-side-note">這是地形與水位的示意比較，不按比例。還要看覓食的位置是否有獵物。</p></div></section><header class="sb-actions-head"><p class="sb-eyebrow">原理對照｜嘴形、動作與位置</p><h2>三種鳥，三種找食物的方式</h2><p>上方是覓食動作示意；下方原照只辨外形或實際所處位置，不能拿照片當成完整覓食動作記錄。</p></header><div class="birds-actions"><section class="story-section bird-action-card" data-bird-action="egret" id="estuary-shallow" data-section-index="1"><p class="sb-action-tag"><span>01</span>淺水｜迅速伸嘴</p><svg viewBox="0 0 240 105" role="img" aria-label="小白鷺細尖嘴由上往水中伸向小魚，箭頭指出伸嘴方向"><rect width="240" height="105" rx="10" fill="#eef5e8"/><path d="M0 70H240V105H0Z" fill="#99ccd7"/><g stroke="#57717a" stroke-width="2" fill="none"><path d="M0 70H240" stroke-dasharray="6 3"/></g><path d="M60 53Q52 30 75 18Q94 7 114 20L128 31L117 39Q100 25 89 38L83 68Z" fill="white" stroke="#455c58" stroke-width="2.1"/><path d="M118 30L186 67L125 40Z" fill="#34484a"/><path d="M55 55L53 96M70 55L70 96" stroke="#4a554e" stroke-width="2.6"/><g fill="#446978"><path d="M181 84q10-6 20 0q-10 6-20 0l-8-6v12Z"/></g><path d="M139 46L176 67" fill="none" stroke="#b36428" stroke-width="3" stroke-dasharray="4 3"/><path d="M176 67l-12-1l7-9Z" fill="#b36428"/></svg><div class="bird-caption"><b>小白鷺｜淺水</b><span>看見小魚 → 迅速伸嘴捕捉</span><a href="eco-cards.html#little-egret" data-term-anchor="estuary-egret">小白鷺詞卡</a></div><div class="sb-photo-example"><p class="sb-photo-label">實照｜辨認位置與外形</p><div class="sb-photo-frame" data-sb-state="ready"><img srcset="assets/diagram-thumbs/eco-little-egret.webp 1x" src="assets/eco-little-egret.webp" width="1040" height="780" alt="停在柱頂的小白鷺，可見黑嘴、黑腳和露出的黃綠色腳趾" loading="lazy"><p class="sb-photo-status" role="status" hidden>照片載入中。</p></div><p class="sb-photo-caption">柱頂實拍可看細黑嘴和黃綠色腳趾；伸嘴捕魚來自行為觀察，不是這張照片。</p><p class="sb-credit"><a href="https://commons.wikimedia.org/wiki/File:%E5%B0%8F%E7%99%BD%E9%B7%BA_Egretta_garzetta_-_panoramio.jpg">lienyuan lee</a> · <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a> · 站內裁切並轉為 WebP。</p></div></section>
-<div class="bird-action-card" data-bird-action="spoonbill"><p class="sb-action-tag"><span>02</span>淺水｜左右掃水</p><svg viewBox="0 0 240 105" role="img" aria-label="黑面琵鷺匙形嘴伸入淺水，雙箭頭示意左右掃動"><rect width="240" height="105" rx="10" fill="#eef5e8"/><path d="M0 70H240V105H0Z" fill="#99ccd7"/><path d="M0 70H240" stroke="#57717a" stroke-dasharray="6 3"/><path d="M60 54Q50 29 75 18Q94 7 112 24L124 42L109 44Q99 26 87 40L83 66Z" fill="#fff" stroke="#455c58" stroke-width="2"/><path d="M108 27Q122 22 127 34L145 62L154 72Q168 75 173 84L168 91Q155 90 148 83L121 44Z" fill="#354b50"/><path d="M55 55L55 96M70 55L70 96" stroke="#4a554e" stroke-width="2.6"/><path d="M141 94Q164 101 192 92" fill="none" stroke="#b36428" stroke-width="3" stroke-dasharray="4 3"/><path d="M139 94l10-7v12ZM195 91l-9-4l1 11Z" fill="#b36428"/></svg><div class="bird-caption"><b>黑面琵鷺｜淺水</b><span>匙形嘴伸入水中左右掃 → 碰到獵物就夾住</span><a href="eco-cards.html#black-faced-spoonbill" data-term-anchor="estuary-spoonbill">黑面琵鷺詞卡</a></div><div class="sb-photo-example"><p class="sb-photo-label">實照｜辨認位置與外形</p><div class="sb-photo-frame" data-sb-state="ready"><img srcset="assets/diagram-thumbs/estuary-spoonbill.webp 1x" src="assets/estuary-spoonbill.jpg" width="960" height="640" alt="鰲鼓濕地兩隻黑面琵鷺，左鳥向右伸出的黑喙在末端變寬" loading="lazy"><p class="sb-photo-status" role="status" hidden>照片載入中。</p></div><p class="sb-photo-caption">鰲鼓濕地的理羽照片可辨認匙形嘴輪廓；左右掃水來自台江行為觀察。</p><p class="sb-credit"><a href="https://commons.wikimedia.org/wiki/File:黑面琵鷺.jpg">HSIAO,MING-CHANG</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a> · 鰲鼓濕地實拍。</p></div></div>
-<section class="story-section bird-action-card" data-bird-action="plover" id="estuary-mudflat-birds" data-section-index="2"><p class="sb-action-tag"><span>03</span>露出泥面｜停下啄食</p><svg viewBox="0 0 240 105" role="img" aria-label="東方環頸鴴短嘴朝露出泥面，箭頭表示停下啄食"><rect width="240" height="105" rx="10" fill="#eaf2df"/><path d="M0 83H240V105H0Z" fill="#bba17e"/><path d="M20 57Q58 31 90 44L108 46L126 69Q115 83 90 82L62 76Q32 80 20 57Z" fill="#bea58a" stroke="#56655d" stroke-width="2"/><path d="M82 53Q98 43 107 49Q120 49 127 62L116 76Q100 76 90 72Z" fill="white"/><path d="M107 47Q122 33 137 42L151 55L143 63L126 59Z" fill="#b4a18c" stroke="#56655d" stroke-width="2"/><path d="M145 57l23 17l-26-12Z" fill="#3d4b4d"/><path d="M79 75v17h9M93 76v17h8" stroke="#495b52" stroke-width="2.4" fill="none"/><circle cx="166" cy="85" r="3" fill="#765f40"/><path d="M177 63L167 81" stroke="#b36428" stroke-width="3" stroke-dasharray="4 3"/><path d="M167 81l1-11l9 5Z" fill="#b36428"/></svg><div class="bird-caption"><b>東方環頸鴴｜泥面</b><span>快走、停下 → 啄取泥面小型生物</span><a href="eco-cards.html#kentish-plover" data-term-anchor="estuary-plover">東方環頸鴴詞卡</a></div><div class="sb-photo-example"><p class="sb-photo-label">實照｜辨認位置與外形</p><div class="sb-photo-frame" data-sb-state="ready"><img data-article-cover="photo" srcset="assets/diagram-thumbs/eco-kentish-plover.webp 1x" src="assets/eco-kentish-plover.webp" width="1200" height="900" alt="東方環頸鴴站在泥面上，背景仍可見淺水" loading="lazy"><p class="sb-photo-status" role="status" hidden>照片載入中。</p></div><p class="sb-photo-caption">七股實拍是站在泥面的位置；快走、停下啄食的過程，由野外紀錄補上。</p><p class="sb-credit"><a href="https://commons.wikimedia.org/wiki/File:Charadrius_alexandrinus_nihonensis,_Qigu,_Tainan,_Taiwan_1.jpg" data-cover-credit="minhsuan">minhsuan</a> · <a href="https://creativecommons.org/licenses/by/4.0/" data-cover-license>CC BY 4.0</a> · 本站等比縮圖。</p></div></section></div><p class="sb-evidence-boundary">原照在不同位置拍攝，不能視為同一段河口或同一潮位的連續紀錄；動作與原照各有自己的證據。</p><p class="birds-limit">鳥形與嘴部動作為簡圖，不能拿來鑑定物種或推算覓食距離；潮位、獵物、水深及其他環境條件共同影響牠們在哪裡活動。</p><p class="birds-limit">資料：<a href="https://www.tjnp.gov.tw/ch/titlelist/black-faced-spoonbill-news/2447">台江國家公園｜兩種淺水鳥的覓食動作</a> · <a href="https://www.taiwan.nps.gov.tw/home/zh-tw/eco-gallery/21679">臺灣國家公園｜環頸鴴棲地與覓食</a> · <a href="#sources">完整來源</a></p><section class="sb-observations"><h2>延伸觀察</h2><ul class="article-observation-menu"><li><details class="article-inline-observation" data-scene="ecosystem-estuary" data-scene-observation="little-egret" data-observation-note="柱頂的實拍可用來辨認細黑嘴和黃綠色腳趾。台江的野外觀察還記到，小白鷺有時會先拍打水面，讓魚游動，再出嘴捕捉。"><summary>河口潮溝的小白鷺</summary><!-- observation-preview:start --><p class="article-observation-note">柱頂的實拍可用來辨認細黑嘴和黃綠色腳趾。台江的野外觀察還記到，小白鷺有時會先拍打水面，讓魚游動，再出嘴捕捉。</p><!-- observation-preview:end --></details></li><li><details class="article-inline-observation" data-scene="ecosystem-estuary" data-scene-observation="spoonbill" data-observation-note="鰲鼓的照片看得出嘴端像匙子一樣展寬。照片記錄的是理羽。左右掃水找魚的動作來自台江的行為觀察。"><summary>比較淺水裡的黑面琵鷺</summary><!-- observation-preview:start --><p class="article-observation-note">鰲鼓的照片看得出嘴端像匙子一樣展寬。照片記錄的是理羽。左右掃水找魚的動作來自台江的行為觀察。</p><!-- observation-preview:end --></details></li><li><details class="article-inline-observation" data-scene="ecosystem-lake" data-scene-observation="little-egret" data-observation-view="note" data-observation-note="池塘岸邊也有小白鷺能站立覓食的淺水。要比較牠在池塘和河口是否用同樣的方式找魚，可以記下水深，以及牠伸嘴前的動作。"><summary>池塘淺岸的小白鷺</summary><!-- observation-preview:start --><p class="article-observation-note">池塘岸邊也有小白鷺能站立覓食的淺水。要比較牠在池塘和河口是否用同樣的方式找魚，可以記下水深，以及牠伸嘴前的動作。</p><!-- observation-preview:end --></details></li><li><details class="article-inline-observation" data-scene="ecosystem-estuary" data-scene-observation="kentish-plover" data-observation-view="note" data-observation-note="開頭的七股照片拍到東方環頸鴴站在露出的泥面。要辨認牠，可對照照片中的短黑嘴、白腹和胸側斑。"><summary>泥面上的東方環頸鴴</summary><!-- observation-preview:start --><p class="article-observation-note">開頭的七股照片拍到東方環頸鴴站在露出的泥面。要辨認牠，可對照照片中的短黑嘴、白腹和胸側斑。</p><!-- observation-preview:end --></details></li></ul></section><div class="sb-check"><details>
-        <summary>同一片泥灘下次來時被水蓋住，從哪裡重新找？</summary>
-        <p>可以在固定的觀察位置，把同一段岸邊在不同水位時畫下來，標出還露著的泥面，以及鳥實際啄食或掃水的位置。這樣比較的是覓食地點有沒有隨著水邊移動。</p>
-      </details><details class="practice">
-        <summary>自查｜水位升高後，哪裡還能覓食？</summary>
-        <p>試著用一句話說明哪一段先被淹、露出的泥面往哪裡縮，以及啄食和掃水可以在哪裡進行。</p>
-        <details>
-          <summary>看解析</summary>
-          <p>潮溝旁較低的泥面先被水蓋住，露出的泥面縮向左側高處，東方環頸鴴可在泥面啄食的範圍因此變小。淺水帶也往左移。對小白鷺和黑面琵鷺來說，那裡還要有獵物，才有覓食機會。要確認鳥是否真的移動，可以比較兩個潮位下實際啄食或掃水的位置。</p>
-        </details>
-      </details></div><section class="story-section sb-source-section" id="sources" data-section-index="4">
-      <h2>主要資料依據</h2>
-        <ul><li><a href="https://www.tjnp.gov.tw/ch/titlelist/black-faced-spoonbill-news/2447">台江國家公園｜小白鷺與黑面琵鷺的覓食動作</a></li><li><a href="https://www.taiwan.nps.gov.tw/home/zh-tw/eco-gallery/21679">臺灣國家公園｜東方環頸鴴的棲地與覓食</a></li><li><a href="https://www.tjnp.gov.tw/ch/titlelist/feature-stories/4436">台江國家公園｜河口潮汐、泥灘與候鳥棲地</a></li></ul><details class="sb-source-more"><summary>查看完整資料來源</summary><ul><li><a href="https://www.taiwan.nps.gov.tw/home/zh-tw/eco-gallery/21403.html">臺灣國家公園｜小白鷺的辨識線索</a></li><li><a href="https://www.tjnp.gov.tw/ch/titlelist/black-faced-spoonbill-news/2456">台江國家公園｜魚塭中的黑面琵鷺與鷺科鳥類</a></li><li><a href="https://www.e-info.org.tw/node/236876">環境資訊中心｜台江友善魚塭的水位管理</a></li></ul></details>
+    </section>
 
-    </section></div></div><script src="shorebirds-diagram.js"></script><script>
-(()=>{'use strict';const root=document.querySelector('#birds-diagram');if(!root)return;root.querySelectorAll('.sb-photo-example').forEach(card=>{const frame=card.querySelector('.sb-photo-frame'),img=frame.querySelector('img'),status=frame.querySelector('.sb-photo-status'),caption=card.querySelector('.sb-photo-caption'),original=caption.textContent;function sync(){const state=!img.complete?'loading':img.naturalWidth>0?'ready':'failed';frame.dataset.sbState=state;status.hidden=state==='ready';status.textContent=state==='failed'?'照片暫時無法載入，請查看原署名連結。':'照片載入中。';caption.textContent=state==='ready'?original:state==='failed'?'照片暫時無法載入，不能據此觀察。':'照片尚未載入。'}img.addEventListener('load',sync);img.addEventListener('error',sync);sync()})})();
-</script><footer class="article-footer">
-      <!-- article-more:start --><aside class="article-more" id="article-more" aria-label="閱讀與探索">
-        <section><h2>相關生態閱讀</h2><ul><li><div class="reading-progress-card" data-recommendation-article="ecosystem-estuary-story.html"><a class="article-recommendation-link" href="ecosystem-estuary-story.html" id="recommend-ecosystem-estuary-story" data-reading-recommendation>
-      <span class="reading-finished-label" data-reading-finished hidden>已讀完</span><strong>河口：紅樹林的根為什麼伸出泥地？</strong><span>看看潮水怎麼改變河口，紅樹林的根與幼苗怎麼適應泥地。</span><span class="article-recommendation-reason">同一棲地：河口濕地</span>
-    </a>
-      <a class="reading-card-continue" data-reading-resume hidden></a>
-    </div></li><li><div class="reading-progress-card" data-recommendation-article="ecosystem-coast-story.html"><a class="article-recommendation-link" href="ecosystem-coast-story.html" id="recommend-ecosystem-coast-story" data-reading-recommendation>
-      <span class="reading-finished-label" data-reading-finished hidden>已讀完</span><strong>海岸：退潮後岩岸生物怎麼撐過去？</strong><span>從潮間帶到近岸淺海，觀察乾濕交替、浪與光如何影響生物。</span><span class="article-recommendation-reason">共同觀念：潮間帶</span>
-    </a>
-      <a class="reading-card-continue" data-reading-resume hidden></a>
-    </div></li></ul></section>
-        <a class="article-series-all" href="articles.html?topic=ecology&amp;content=article">看更多生態文章</a>
-        <section><h2>去棲地探索</h2><ul><li><a class="article-recommendation-link" href="ecosystem-estuary.html">河口濕地</a></li></ul></section>
-      </aside><!-- article-more:end -->
-      <p class="article-toc-return"><a href="#article-toc">回到圖解目錄</a></p>
-    </footer>
-  </main>
+    <section class="alp-section" id="estuary-shallow" tabindex="-1" aria-labelledby="estuary-shallow-title">
+      <div class="alp-section-head">
+        <span class="alp-step">02</span>
+        <h2 id="estuary-shallow-title">淺水裡找魚</h2>
+      </div>
+      <p class="alp-section-sub">同一片淺水，兩種找魚的方式</p>
+      <div class="alp-prose">
+        <div class="alp-p"><details class="r73-term" data-inline-knowledge="little-egret"><summary>小白鷺</summary><div class="r73-card-body"><p>順著黑色細腳往下看，小白鷺的趾是什麼顏色？</p><img class="alpine-related-thumb" src="assets/eco-little-egret.webp" alt="停在柱頂的小白鷺，可見黑嘴、黑腳和露出的黃綠色腳趾" loading="lazy" decoding="async" data-zoom-caption="小白鷺 · 攝影 lienyuan lee · CC BY 3.0"><a href="eco-cards.html?topic=ecology#little-egret" aria-label="閱讀小白鷺知識卡">閱讀小白鷺知識卡</a><button type="button" hidden class="r73-close">收起說明</button></div></details>和<details class="r73-term" data-inline-knowledge="black-faced-spoonbill"><summary>黑面琵鷺</summary><div class="r73-card-body"><p>黑色長喙最前端為什麼像一把扁湯匙？</p><img class="alpine-related-thumb" src="assets/estuary-spoonbill.jpg" alt="鰲鼓濕地兩隻黑面琵鷺，左鳥向右伸出的黑喙在末端變寬" loading="lazy" decoding="async" data-zoom-caption="黑面琵鷺 · 攝影 HSIAO,MING-CHANG · CC BY-SA 4.0"><a href="eco-cards.html?topic=ecology#black-faced-spoonbill" aria-label="閱讀黑面琵鷺知識卡">閱讀黑面琵鷺知識卡</a><button type="button" hidden class="r73-close">收起說明</button></div></details>都在淺水裡找食物，方法卻不一樣。下面的簡圖畫的是覓食動作；照片只用來辨認外形，照片裡的鳥沒有在覓食。</div>
+      </div>
+      <div class="alp-case-grid">
+        <article class="alp-case-card bird-panel">
+          <p class="alp-case-kicker">A｜淺水｜擾動後捕捉</p>
+          <h3>小白鷺</h3>
+          <div class="bird-svg"><svg viewBox="0 0 240 130" role="img" aria-label="小白鷺側面：白色身體，S 形頸子伸向前下方，黑色細嘴朝向水面的小魚，黑腳黃趾站在淺水中；橘色箭頭表示迅速伸嘴捕捉"><rect width="240" height="130" rx="10" fill="#eef5e8"/><path d="M76 64 L73 82 L77 112" fill="none" stroke="#1f2a2b" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M77.0 112.0L72.0 110.5M77.0 112.0L84.0 113.0M77.0 112.0L82.0 115.5" fill="none" stroke="#e0bf2c" stroke-width="1.8" stroke-linecap="round"/><path d="M86 64 L88 82 L90 112" fill="none" stroke="#1f2a2b" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M90.0 112.0L85.0 110.5M90.0 112.0L97.0 113.0M90.0 112.0L95.0 115.5" fill="none" stroke="#e0bf2c" stroke-width="1.8" stroke-linecap="round"/><g fill="#3d514d" stroke="#3d514d" stroke-width="3.2" stroke-linejoin="round"><path d="M40 63 Q52 56 60 45 Q74 35 96 38 Q110 41 108 52 Q104 64 82 67 Q62 69 40 63Z"/><ellipse cx="150" cy="57" rx="8.5" ry="6" transform="rotate(38 150 57)"/></g><path d="M88 44 C106 40 108 24 122 25 C134 26 134 44 146 54" fill="none" stroke="#3d514d" stroke-width="10.7" stroke-linecap="round"/><g fill="#fff"><path d="M40 63 Q52 56 60 45 Q74 35 96 38 Q110 41 108 52 Q104 64 82 67 Q62 69 40 63Z"/><ellipse cx="150" cy="57" rx="8.5" ry="6" transform="rotate(38 150 57)"/></g><path d="M88 44 C106 40 108 24 122 25 C134 26 134 44 146 54" fill="none" stroke="#fff" stroke-width="7.5" stroke-linecap="round"/><path d="M146 52 Q136 44 128 46M147 53 Q138 48 131 51" fill="none" stroke="#c9d3cf" stroke-width="1.1" stroke-linecap="round"/><path d="M154 60.5 L186 84.5 L156.5 64.2 Z" fill="#1f2a2b" stroke="#1f2a2b" stroke-width=".8" stroke-linejoin="round"/><path d="M151.2 59.5 L155.5 61.8" stroke="#c9b64a" stroke-width="2"/><circle cx="150.6" cy="56.6" r="1.9" fill="#e7c63a"/><circle cx="150.8" cy="56.7" r="1" fill="#1f2a2b"/><path d="M196 106 q8 -5 16 0 q-8 5 -16 0Z M196 106 l-6 -4 v8Z" fill="#446978"/><circle cx="208" cy="105.2" r=".9" fill="#eef5e8"/><path d="M0 88H240V130H0Z" fill="#8fc6d3" fill-opacity=".5"/><path d="M0 88H240" stroke="#57717a" stroke-width="1.6" stroke-dasharray="6 4"/><path d="M164 52 L188 70" fill="none" stroke="#b36428" stroke-width="3" stroke-dasharray="4 3" stroke-linecap="round"/><path d="M194 74.5 l-12.5 -1.5 l6.5 -8.6Z" fill="#b36428"/></svg></div>
+          <ol class="est-steps"><li><b>1</b><span>把腳伸進水裡攪動，讓小魚蝦游動。</span></li><li><b>2</b><span>看見獵物後，迅速伸出細長的嘴捕捉。</span></li></ol>
+        </article>
+        <article class="alp-case-card bird-panel">
+          <p class="alp-case-kicker">B｜淺水｜左右撈動</p>
+          <h3>黑面琵鷺</h3>
+          <div class="bird-svg"><svg viewBox="0 0 240 130" role="img" aria-label="黑面琵鷺側面：白色身體，黑色臉部連著長長的黑嘴，嘴端扁平變寬像湯匙，伸進淺水；橘色雙箭頭表示在水中左右撈動"><rect width="240" height="130" rx="10" fill="#eef5e8"/><path d="M74 65 L71 84 L75 114" fill="none" stroke="#1f2a2b" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M75.0 114.0L70.0 112.5M75.0 114.0L82.0 115.0M75.0 114.0L80.0 117.5" fill="none" stroke="#1f2a2b" stroke-width="1.8" stroke-linecap="round"/><path d="M86 65 L88 84 L90 114" fill="none" stroke="#1f2a2b" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M90.0 114.0L85.0 112.5M90.0 114.0L97.0 115.0M90.0 114.0L95.0 117.5" fill="none" stroke="#1f2a2b" stroke-width="1.8" stroke-linecap="round"/><g fill="#3d514d" stroke="#3d514d" stroke-width="3.2" stroke-linejoin="round"><path d="M38 62 Q50 55 58 44 Q72 34 96 37 Q112 40 110 52 Q106 65 82 68 Q60 70 38 62Z"/><ellipse cx="138" cy="71" rx="9" ry="6.8" transform="rotate(48 138 71)"/></g><path d="M90 44 C112 38 122 44 126 55 C128 61 130 65 134 68" fill="none" stroke="#3d514d" stroke-width="12.2" stroke-linecap="round"/><g fill="#fff"><path d="M38 62 Q50 55 58 44 Q72 34 96 37 Q112 40 110 52 Q106 65 82 68 Q60 70 38 62Z"/><ellipse cx="138" cy="71" rx="9" ry="6.8" transform="rotate(48 138 71)"/></g><path d="M90 44 C112 38 122 44 126 55 C128 61 130 65 134 68" fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round"/><path d="M134.5 66 Q142 64 146.5 73 Q145 78.5 139.5 79 Q136 73 134.5 66Z" fill="#1f2a2b"/><circle cx="139.2" cy="69.4" r="1.6" fill="#8a2f2f"/><circle cx="139.2" cy="69.4" r=".7" fill="#111"/><path d="M141.5 76.5 Q146 82 150.5 89 L155 96.5 Q156 98.4 157.8 99.2 Q163 100.6 167.5 104.5 Q171 108.2 167.2 110.4 Q162.5 112.4 158.6 108.6 Q155.4 105.2 154 101.2 L149.2 92.5 Q145 85 139.8 78.6Z" fill="#1f2a2b"/><path d="M146 84 Q151 91 155 98.5" fill="none" stroke="#55696a" stroke-width=".9"/><path d="M188 104 q6 -4 12 0 q-6 4 -12 0Z M188 104 l-4.5 -3 v6Z" fill="#446978"/><path d="M0 88H240V130H0Z" fill="#8fc6d3" fill-opacity=".5"/><path d="M0 88H240" stroke="#57717a" stroke-width="1.6" stroke-dasharray="6 4"/><path d="M146 119 Q163 125 182 119" fill="none" stroke="#b36428" stroke-width="3" stroke-dasharray="4 3" stroke-linecap="round"/><path d="M138 116.5 l11 -3 l-2 10.5Z M190 116.5 l-11 -3 l2 10.5Z" fill="#b36428"/></svg></div>
+          <ol class="est-steps"><li><b>1</b><span>把扁平的匙狀嘴伸進淺水。</span></li><li><b>2</b><span>左右撈動，尋找魚類等食物。</span></li></ol>
+        </article>
+      </div>
+      <p class="alp-note">原創簡圖｜鳥形與嘴部動作都是簡化示意，不能用來鑑定物種或推算覓食距離（依據：<a href="#src-nps-egret">臺灣國家公園｜小白鷺</a>、<a href="#src-nps-spoonbill">臺灣國家公園｜黑面琵鷺</a>）。</p>
+      <p class="alp-world-swipe" aria-hidden="true">左右滑動，比較兩種鳥 →</p>
+      <div class="alp-photo-row">
+        <figure class="alp-world-card">
+          <div class="alp-world-media"><img src="assets/eco-little-egret.webp" width="1040" height="780" alt="停在柱頂的小白鷺，可見黑嘴、黑腳和露出的黃綠色腳趾" loading="lazy" decoding="async" data-zoom-caption="小白鷺 · 攝影 lienyuan lee · CC BY 3.0"></div>
+          <figcaption><strong>A｜小白鷺</strong><span>停在柱頂，看得清黑嘴、黑腳和黃色的腳趾。</span><small>實拍</small></figcaption>
+        </figure>
+        <figure class="alp-world-card">
+          <div class="alp-world-media"><img src="assets/estuary-spoonbill.jpg" width="960" height="640" alt="鰲鼓濕地兩隻黑面琵鷺，左鳥向右伸出的黑喙在末端變寬" loading="lazy" decoding="async" data-zoom-caption="黑面琵鷺（鰲鼓濕地） · 攝影 HSIAO,MING-CHANG · CC BY-SA 4.0"></div>
+          <figcaption><strong>B｜黑面琵鷺｜嘉義鰲鼓濕地</strong><span>左邊那隻的黑嘴末端變寬，像一支湯匙。兩隻鳥正在理羽，不是在覓食。</span><small>實拍</small></figcaption>
+        </figure>
+      </div>
+      <details class="alp-more">
+        <summary>怎麼分辨這兩種白色的鳥？</summary>
+        <div class="alp-more-body">
+          <p>先看嘴：小白鷺的嘴黑而細尖，黑面琵鷺的嘴前端扁平變寬。再看腳：小白鷺的腳是黑色，腳趾是黃色（依據：<a href="#src-nps-egret">臺灣國家公園｜小白鷺</a>）。</p>
+          <p>實地例子｜臺灣是黑面琵鷺主要的度冬地，常見於臺南曾文溪口北岸一帶（依據：<a href="#src-nps-spoonbill">臺灣國家公園｜黑面琵鷺</a>）。</p>
+        </div>
+      </details>
+    </section>
+
+    <section class="alp-section" id="estuary-mudflat-birds" tabindex="-1" aria-labelledby="estuary-mudflat-birds-title">
+      <div class="alp-section-head">
+        <span class="alp-step">03</span>
+        <h2 id="estuary-mudflat-birds-title">泥面上啄食</h2>
+      </div>
+      <p class="alp-section-sub">泥面露出後，東方環頸鴴在找什麼？</p>
+      <div class="alp-prose">
+        <div class="alp-p"><details class="r73-term" data-inline-knowledge="kentish-plover"><summary>東方環頸鴴</summary><div class="r73-card-body"><p>在泥面上跑幾步又停住的小鳥，停下來時在看哪裡？</p><img class="alpine-related-thumb" src="assets/eco-kentish-plover.webp" alt="東方環頸鴴站在泥面上，側面可見短黑嘴、白腹與深色胸側斑" loading="lazy" decoding="async" data-zoom-caption="東方環頸鴴 · 攝影 minhsuan · CC BY 4.0"><a href="eco-cards.html?topic=ecology#kentish-plover" aria-label="閱讀東方環頸鴴知識卡">閱讀東方環頸鴴知識卡</a><button type="button" hidden class="r73-close">收起說明</button></div></details>常在沿海濕地、沙洲和魚塭活動，臺灣各地都看得到。牠覓食時快速往前走，再啄食泥地上的小型生物，所以需要露出的泥面（依據：<a href="#src-nps-plover">臺灣國家公園｜東方環頸鴴</a>）。</div>
+      </div>
+      <div class="alp-figure-row">
+        <figure class="alp-diagram-card">
+          <div class="alp-visual alp-photo"><img src="assets/eco-kentish-plover.webp" width="1200" height="900" alt="東方環頸鴴站在泥面上，側面可見短黑嘴、白腹與深色胸側斑" loading="lazy" decoding="async" data-zoom-caption="東方環頸鴴（臺南七股） · 攝影 minhsuan · CC BY 4.0"></div>
+          <figcaption>實拍｜臺南七股的東方環頸鴴，站在露出的泥面上。</figcaption>
+        </figure>
+        <aside class="alp-takeaways" aria-label="從照片找辨認線索">
+          <h3>從照片找辨認線索</h3>
+          <ol>
+            <li><b>1</b><span><strong>嘴</strong>：短而直，黑色。</span></li>
+            <li><b>2</b><span><strong>胸腹</strong>：胸、腹部白色。</span></li>
+            <li><b>3</b><span><strong>頸環</strong>：黑色的頸環在胸前沒有連起來，只在胸側留下深色斑。</span></li>
+          </ol>
+        </aside>
+      </div>
+      <div class="alp-question" id="birds-practice">
+        <h3>把觀察帶到泥灘</h3>
+        <p>同一片泥灘，下次來時可能已經被水蓋住。站在固定的位置，把同一段岸邊在不同水位時畫下來，標出還露著的泥面，以及鳥實際啄食或撈動的位置。</p>
+      <details class="alp-more">
+        <summary>這樣記錄，比較的是什麼？</summary>
+        <div class="alp-more-body">
+          <p>比較的是覓食的位置有沒有跟著水邊移動。還要記下日期和時間，才能和潮汐資料對照。</p>
+        </div>
+      </details>
+      </div>
+    </section>
+  </div>
+
+  <footer class="article-footer">
+    <div class="eco-end-bar"><p class="article-toc-return"><a href="#diagram">↑ 回到文章開頭</a></p><span data-eco-done-slot></span></div>
+    <!-- article-more:start --><aside class="article-more alp-ending-grid" id="article-more" aria-label="延伸閱讀與探索">
+      <section class="alp-ending-box">
+        <h2>相關生態閱讀</h2>
+        <ul>
+          <li><div class="reading-progress-card" data-recommendation-article="ecosystem-estuary-story.html">
+              <a class="article-recommendation-link" href="ecosystem-estuary-story.html" id="recommend-ecosystem-estuary-story" data-reading-recommendation>
+                <span class="reading-finished-label" data-reading-finished hidden>已讀完</span>
+                <strong>河口生態系：泥裡的細棒，是根還是幼苗？</strong>
+                <span>比較海茄苳的呼吸根和水筆仔的胎生苗，看細棒接在哪裡。</span>
+                <span class="article-recommendation-reason">同一棲地：河口濕地</span>
+              </a>
+              <a class="reading-card-continue" data-reading-resume hidden></a>
+            </div></li>
+          <li><div class="reading-progress-card" data-recommendation-article="ecosystem-coast-story.html">
+              <a class="article-recommendation-link" href="ecosystem-coast-story.html" id="recommend-ecosystem-coast-story" data-reading-recommendation>
+                <span class="reading-finished-label" data-reading-finished hidden>已讀完</span>
+                <strong>海岸：退潮後岩岸生物怎麼撐過去？</strong>
+                <span>從潮間帶到近岸淺海，觀察乾濕交替、浪與光如何影響生物。</span>
+                <span class="article-recommendation-reason">共同觀念：潮間帶</span>
+              </a>
+              <a class="reading-card-continue" data-reading-resume hidden></a>
+            </div></li>
+        </ul>
+        <p class="eco-more-link"><a class="article-series-all" href="articles.html?topic=ecology&amp;content=article">看更多生態文章 →</a></p>
+      </section>
+      <section class="alp-ending-box">
+        <h2>去棲地場景探索</h2>
+        <ul>
+          <li><a class="article-recommendation-link" href="ecosystem-estuary.html">走進河口濕地場景 →</a></li>
+        </ul>
+      </section>
+    </aside><!-- article-more:end -->
+    <details class="eco-sources" id="sources-panel"><summary><h2 id="diagram-sources-title"><span id="page=sources">圖片與資料來源</span></h2><span class="eco-sources-count">照片 4 · 圖解 2 · 資料 5</span></summary><section class="eco-sources-body" id="sources" tabindex="-1" aria-labelledby="diagram-sources-title"><h3>照片</h3><ol class="eco-src-list">
+<li><a class="eco-src-num" href="assets/eco-little-egret.webp" data-diagram-asset aria-label="放大圖片 · 停在柱頂的小白鷺，可見黑嘴、黑腳和露出的黃綠色腳趾" data-zoom-caption="小白鷺 · 攝影 lienyuan lee · CC BY 3.0">1</a><div><strong>小白鷺｜停在柱頂</strong><span class="eco-src-use">第二節 A 與小卡：停在柱頂的小白鷺。站內裁切並轉為 WebP。</span><span class="eco-src-credit"><a href="https://commons.wikimedia.org/wiki/File:%E5%B0%8F%E7%99%BD%E9%B7%BA_Egretta_garzetta_-_panoramio.jpg">lienyuan lee</a> · <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a></span></div></li>
+<li><a class="eco-src-num" href="assets/estuary-spoonbill.jpg" data-diagram-asset aria-label="放大圖片 · 鰲鼓濕地兩隻黑面琵鷺，左鳥向右伸出的黑喙在末端變寬" data-zoom-caption="黑面琵鷺 · 攝影 HSIAO,MING-CHANG · CC BY-SA 4.0">2</a><div><strong>黑面琵鷺｜嘉義鰲鼓濕地</strong><span class="eco-src-use">第二節 B 與小卡：嘉義鰲鼓濕地。等比縮圖，未裁切。</span><span class="eco-src-credit"><a href="https://commons.wikimedia.org/wiki/File:黑面琵鷺.jpg">HSIAO,MING-CHANG</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a></span></div></li>
+<li><a class="eco-src-num" href="assets/eco-kentish-plover.webp" data-diagram-asset aria-label="放大圖片 · 東方環頸鴴站在泥面上，側面可見短黑嘴、白腹與深色胸側斑" data-zoom-caption="東方環頸鴴 · 攝影 minhsuan · CC BY 4.0">3</a><div><strong>東方環頸鴴｜臺南七股</strong><span class="eco-src-use">第三節與小卡：臺南七股。本站等比縮圖並轉為 WebP。</span><span class="eco-src-credit"><a href="https://commons.wikimedia.org/wiki/File:Charadrius_alexandrinus_nihonensis,_Qigu,_Tainan,_Taiwan_1.jpg">minhsuan</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></span></div></li>
+<li><a class="eco-src-num" href="assets/eco-shore-pools.webp" data-diagram-asset aria-label="放大圖片 · 基隆和平島的岩岸一部分露出水面，低窪處還留著海水。" data-zoom-caption="潮間帶 · 攝影 氏子 · CC BY-SA 4.0">4</a><div><strong>潮間帶｜基隆和平島</strong><span class="eco-src-use">潮間帶小卡：基隆和平島的岩岸。</span><span class="eco-src-credit"><a href="https://commons.wikimedia.org/wiki/File:和平島公園潮間帶.jpg">氏子</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a></span></div></li>
+</ol>
+<h3>原創圖解</h3><ol class="eco-src-list">
+<li><span class="eco-src-num">5</span><div><strong>同一段泥灘的兩種水位</strong><span class="eco-src-use">第一節。原創剖面示意，兩種水位可切換。</span></div></li>
+<li><span class="eco-src-num">6</span><div><strong>三種水鳥的覓食動作</strong><span class="eco-src-use">第二、三節。原創簡圖，沿用本站舊版圖解。</span></div></li>
+</ol>
+<h3>研究資料</h3><ul class="eco-src-list">
+<li class="eco-src-text" id="src-noaa-intertidal"><div><strong><a href="https://oceanservice.noaa.gov/facts/intertidal-zone.html">NOAA｜什麼是潮間帶</a></strong><span class="eco-src-use">第一節：潮間帶隨潮水淹沒與露出。</span></div></li>
+<li class="eco-src-text" id="src-nps-egret"><div><strong><a href="https://www.taiwan.nps.gov.tw/home/zh-tw/eco-gallery/21403.html">臺灣國家公園｜小白鷺</a></strong><span class="eco-src-use">第二節：以腳擾動、捕食游動的小魚蝦；嘴、腳與腳趾的顏色。</span></div></li>
+<li class="eco-src-text" id="src-nps-spoonbill"><div><strong><a href="https://www.taiwan.nps.gov.tw/home/zh-tw/eco-gallery/21356.html">臺灣國家公園｜黑面琵鷺</a></strong><span class="eco-src-use">第二節：匙狀嘴在淺水中左右撈動；在臺灣度冬。</span></div></li>
+<li class="eco-src-text" id="src-nps-plover"><div><strong><a href="https://www.taiwan.nps.gov.tw/home/zh-tw/eco-gallery/21679">臺灣國家公園｜東方環頸鴴</a></strong><span class="eco-src-use">第三節：棲地、覓食方式與外形。</span></div></li>
+<li class="eco-src-text" id="src-tjnp-feeding"><div><strong><a href="https://www.tjnp.gov.tw/ch/titlelist/black-faced-spoonbill-news/2447">台江國家公園｜小白鷺與黑面琵鷺的覓食動作</a></strong><span class="eco-src-use">舊版引用的台江行為觀察，2027 年 1 月查核時網站無法連線。</span></div></li>
+</ul></section></details>
+  </footer>
+</main>
+
+<script src="reader-rail-pilot.js?v=caption-1" defer></script>
+<script>
+(()=>{const s=document.querySelector('#diagram .tide-svg');if(!s)return;const l=document.getElementById('tide-label'),t=document.getElementById('tide-text'),b=[...document.querySelectorAll('#diagram [data-tide]')];
+const st={low:['較低水位：','潮溝還有水，潮溝邊緣是淺水，左側露出一大段泥面。'],high:['較高水位：','水先蓋住潮溝旁較低的泥面，露出的泥面縮小，淺水帶跟著水邊往左移。']};
+b.forEach(x=>x.addEventListener('click',()=>{const m=x.dataset.tide;if(!st[m])return;s.dataset.water=m;b.forEach(y=>y.setAttribute('aria-pressed',String(y===x)));l.textContent=st[m][0];t.textContent=st[m][1]}))})();
+</script>
+<script src="eco-story.js?v=2"></script>
 </body>
 </html>

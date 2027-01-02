@@ -115,10 +115,12 @@ export function studio(list,x=0,y=0,z=0,signHeight=66){
     const geo=shape(`ring/${g/r}`,()=>new T.TorusGeometry(1,g/r,5,16));
     piece(geo,c,x,y,z,r,r,r,rx,ry,rz);
   }
-  function art(key,x,y,z,w,h,yaw,iw,ih,paint,fallback=0x273448,pitch=0,span=0){
+  function art(key,x,y,z,w,h,yaw,iw,ih,paint,fallback=0x273448,pitch=0,line=0){
     atlas??=signSheet();
     const uv=atlas?.draw(key,iw,ih,paint);
-    piece(sheet,fallback,x,y,z,w,h,1,pitch,yaw,0,uv&&span?[...uv,span]:uv);
+    // Plates with the same words share the first tile drawn, whatever its
+    // proportions. Measure the text on that tile, not on this plate.
+    piece(sheet,fallback,x,y,z,w,h,1,pitch,yaw,0,uv&&line?[...uv,Math.min(.91,line/(uv[2]*atlas.size))]:uv);
   }
   function sign(text,x,y,z,w,h,yaw=0,back='#253449',fg='#fff1cf'){
     // Choose one texel density per sheet. The footprint in metres and
@@ -129,7 +131,7 @@ export function studio(list,x=0,y=0,z=0,signHeight=66){
       c.textAlign='center';c.textBaseline='middle';
       c.font='bold '+Math.round(H*2/3)+'px "Noto Sans CJK TC","PingFang TC","Microsoft JhengHei",sans-serif';
       c.fillStyle=fg;letter(c,text,W,H);
-    },new T.Color(back).getHex(),0,Math.min(.91,columns(text)*signHeight*2/3/width));
+    },new T.Color(back).getHex(),0,columns(text)*signHeight*2/3);
   }
   // A continuous bronze rail stays in the doorway. Only its lettering
   // fades when the viewer can no longer see the complete destination.
