@@ -292,7 +292,7 @@ const knowledgeExploreRecords = [
   },
   {
     "id": "ecosystem-estuary",
-    "cover": "assets/scenes/estuary.svg?v=1",
+    "cover": "assets/scenes/estuary.svg?v=2",
     "caption": "原創示意",
     "publishedOn": "2026-11-16",
     "href": "ecosystem-estuary.html",
