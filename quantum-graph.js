@@ -36,7 +36,9 @@
   placeholder.hidden = false;
   graph.classList.add('ql-panel-ready');
   openDetail.hidden = closeDetail.hidden = false;
-  openDetail.addEventListener('click', () => showDetail(openDetail, true));
+  openDetail.addEventListener('click', () => {
+    if (active && cardReady()) openConcept(active, openDetail); else showDetail(openDetail, true);
+  });
   closeDetail.addEventListener('click', hideDetail);
   graph.addEventListener('keydown', event => {
     if (event.key === 'Escape' && !event.defaultPrevented && !detail.hidden) {
@@ -286,9 +288,56 @@
   }
 
   // 在知識圖上點觀念，直接在原地打開它的觀念卡；觀念卡沒有載入時才打開旁邊的說明欄。
+  // 觀念卡浮在知識圖一側（concept-card.js 的 side 模式），知識圖保持全寬；
+  // 卡片蓋住目前觀念時，把知識圖往左移到看得見的地方。
+  const viewport = graph.querySelector('[data-map-viewport]');
+  const mapSize = viewport?.querySelector('.ql-mind-size');
+  const cardToGraph = new Map(Object.entries(concepts).map(([id, c]) => [c.card, id]));
+  const cardReady = () => Boolean(window.ConceptCard);
+  function unpan() { if (mapSize) mapSize.style.transform = ''; }
+  function pan() {
+    const sheet = document.querySelector('.cc-dialog.cc-side[open]');
+    const node = viewport?.querySelector('[aria-current="location"]');
+    if (!sheet || !node || !mapSize) return;
+    mapSize.style.transition = 'none';
+    unpan();
+    const box = node.getBoundingClientRect(), card = sheet.getBoundingClientRect(), view = viewport.getBoundingClientRect();
+    if (matchMedia('(max-width: 640px)').matches) {
+      // 手機：卡片在下半部，讓目前觀念停在上半部。
+      viewport.scrollLeft += box.left + box.width / 2 - (view.left + view.width / 2);
+      const room = card.top - 12;
+      if (box.bottom > room || box.top < 8) window.scrollBy({top: box.top - Math.max(8, (room - box.height) / 2), behavior: 'smooth'});
+    } else {
+      // 桌機：目前觀念和它的先備觀念盡量都留在卡片左邊。
+      let right = box.right, left = box.left;
+      for (const other of viewport.querySelectorAll('.is-direct-prereq')) {
+        const r = other.getBoundingClientRect(); right = Math.max(right, r.right); left = Math.min(left, r.left);
+      }
+      const limit = card.left - 24;
+      let dx = right > limit ? right - limit : 0;
+      if (left - dx < view.left + 8) dx = Math.max(0, Math.min(box.right - limit, box.left - view.left - 8));
+      requestAnimationFrame(() => {
+        mapSize.style.transition = 'transform .25s ease';
+        if (dx > 0) mapSize.style.transform = `translateX(${-Math.round(dx)}px)`;
+      });
+      if (box.top < 0 || box.bottom > innerHeight) node.scrollIntoView({block: 'center', behavior: 'smooth'});
+    }
+  }
+  const sideCard = {
+    side: true,
+    onOpen: () => pan(),
+    onClose: unpan,
+    navigate(card, from) {
+      const id = cardToGraph.get(card);
+      if (!trace.has(id)) return window.ConceptCard.open(card, from, sideCard);
+      if (location.hash !== hashPrefix + id) history.pushState(null, '', hashPrefix + id);
+      render(true);
+      openConcept(id, from);
+    }
+  };
   function openConcept(id, opener, focusHeading) {
     const card = concepts[id]?.card;
-    if (card && window.ConceptCard?.has(card)) return window.ConceptCard.open(card, opener);
+    if (card && window.ConceptCard?.has(card)) return window.ConceptCard.open(card, opener, sideCard);
     showDetail(opener, focusHeading);
   }
 
@@ -308,6 +357,11 @@
   graph.addEventListener('click', event => {
     if (event.defaultPrevented || event.button !== 0 ||
         event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+    // 點知識圖的空白處，收起觀念卡。
+    if (viewport?.contains(event.target) && !event.target.closest('a,button') && window.ConceptCard?.isOpen()) {
+      window.ConceptCard.close();
+      return;
+    }
     const link = event.target.closest('a');
     const hash = link?.getAttribute('href');
     if (!hash?.startsWith(hashPrefix) || !trace.has(hash.slice(hashPrefix.length))) return;
@@ -321,7 +375,14 @@
   });
   showFirstVisit();
   render();
-  window.addEventListener('hashchange', () => render());
+  window.addEventListener('hashchange', () => {
+    render();
+    const id = hashId();
+    if (trace.has(id) && window.ConceptCard?.isOpen()) openConcept(id);
+  });
+  addEventListener('resize', () => { if (window.ConceptCard?.isOpen()) pan(); });
+  const markCardMode = () => { if (cardReady()) graph.classList.add('ql-card-mode'); };
+  if (document.readyState === 'loading') addEventListener('DOMContentLoaded', markCardMode, {once: true}); else markCardMode();
   // concept-card.js 在這支程式之後載入，所以等整頁的程式都跑完再打開。
   if (location.hash.startsWith(hashPrefix)) {
     const arrive = () => { const id = hashId(); if (trace.has(id)) openConcept(id); else showDetail(); };
