@@ -10,7 +10,7 @@
   <link rel="stylesheet" href="diagram-reader.css?v=1">
   <link rel="stylesheet" href="site-design.css?v=2">
   <link rel="stylesheet" href="eco-story.css?v=13">
-  <link rel="stylesheet" href="concept-page.css?v=1">
+  <link rel="stylesheet" href="concept-page.css?v=2">
   <script src="diagram-reader.js?v=1" defer></script>
 </head>
 <body class="continuous-article diagram-edition concept-page " data-reading-mode="scroll">
@@ -19,20 +19,23 @@
   <nav class="article-classification" aria-label="觀念分類"><a href="articles.html?content=concept&amp;topic=mathematics#search">數學觀念</a></nav>
   <article class="eco-story" id="probability-density" aria-labelledby="concept-title">
     <header class="alp-hero-head">
-      <p class="alp-eyebrow">觀念｜數學　量子力學觀念路線第 10 站，共 28 站</p>
+      <p class="alp-eyebrow">量子力學觀念路線　第 10 站，共 28 站</p>
       <h1 class="alp-title" id="concept-title">機率密度<span>密度曲線的高度是機率嗎？</span></h1>
       <p class="alp-lead">把機率密度在一段區間上積分，也就是取曲線下方的面積，才得到落在這段區間的機率。</p>
     </header>
 
-    <figure class="alp-diagram-card concept-figure" id="concept-diagram">
-      <div class="alp-visual"><img src="assets/concept-diagrams/math-probability-density.svg" alt="曲線在 a 至 b 的陰影面積，才是 X 落入該區間的機率。" width="640" height="320" decoding="async"></div>
-      <figcaption class="alp-caption"><span>原創示意｜曲線在 a 至 b 的陰影面積，才是 X 落入該區間的機率。</span><a class="alp-zoom-link" href="assets/concept-diagrams/math-probability-density.svg" data-diagram-asset aria-label="放大圖解：機率密度" data-zoom-caption="曲線在 a 至 b 的陰影面積，才是 X 落入該區間的機率。 · 本站原創示意">放大圖解 <span aria-hidden="true">↗</span></a></figcaption>
-    </figure>
-
     <section class="alp-section" id="concept-steps" aria-labelledby="concept-steps-title">
-      <div class="alp-section-head"><span class="alp-step">01</span><h2 id="concept-steps-title">一步步看懂</h2></div>
-      <ol class="est-steps concept-steps"><li><b>1</b><span>連續量剛好等於某一個值的機率是 0，要問的是落在一段範圍內的機率。</span></li><li><b>2</b><span>這段範圍的機率，等於密度曲線在區間下方的面積。</span></li><li><b>3</b><span>整條曲線下的總面積一定是 1，代表所有可能結果的機率合起來是 100%。</span></li></ol>
-      <p class="concept-cite">（依據：<a href="#source-os-stat-51">OpenStax 統計 5.1</a>）</p>
+      <div class="alp-section-head"><span class="alp-step">01</span><h2 id="concept-steps-title">看圖，一步步看懂</h2></div>
+      <div class="alp-figure-row concept-core">
+        <figure class="alp-diagram-card concept-figure" id="concept-diagram">
+          <div class="alp-visual"><img src="assets/concept-diagrams/math-probability-density.svg" alt="曲線在 a 至 b 的陰影面積，才是 X 落入該區間的機率。" width="640" height="320" decoding="async"></div>
+          <figcaption class="alp-caption"><span>原創示意｜曲線在 a 至 b 的陰影面積，才是 X 落入該區間的機率。</span><a class="alp-zoom-link" href="assets/concept-diagrams/math-probability-density.svg" data-diagram-asset aria-label="放大圖解：機率密度" data-zoom-caption="曲線在 a 至 b 的陰影面積，才是 X 落入該區間的機率。 · 本站原創示意">放大 <span aria-hidden="true">↗</span></a></figcaption>
+        </figure>
+        <div class="alp-question concept-steps-box">
+          <ol class="est-steps concept-steps"><li><b>1</b><span>連續量剛好等於某一個值的機率是 0，要問的是落在一段範圍內的機率。</span></li><li><b>2</b><span>這段範圍的機率，等於密度曲線在區間下方的面積。</span></li><li><b>3</b><span>整條曲線下的總面積一定是 1，代表所有可能結果的機率合起來是 100%。</span></li></ol>
+          <p class="concept-cite">（依據：<a href="#source-os-stat-51">OpenStax 統計 5.1</a>）</p>
+        </div>
+      </div>
       <p class="concept-application"><strong>在量子力學中：</strong>量子力學中，正規化波函數的 |ψ(x)|² 就是粒子位置的機率密度。（依據：<a href="#source-os-71">OpenStax 7.1</a>）</p>
     </section>
 
@@ -46,7 +49,7 @@
 
     <section class="alp-section" id="concept-related" aria-labelledby="concept-related-title">
       <div class="alp-section-head"><span class="alp-step">03</span><h2 id="concept-related-title">相關觀念與知識卡</h2></div>
-      <h3>先讀這些</h3><ul class="concept-links"><li><a href="concept-quantum-wave-function.html">波函數</a><span>在位置表示中，對波函數取絕對值平方才得到位置機率密度。</span></li></ul><h3>接著會用到它</h3><ul class="concept-links"><li><a href="concept-quantum-normalization.html">正規化</a><span>先知道區間下的面積是機率，才看得出全域面積為何必須是 1。</span></li><li><a href="concept-expectation-value.html">期望值</a><span>計算平均位置時，用位置機率密度做加權。</span></li><li><a href="concept-quantum-probability-current.html">機率流</a><span>機率密度描述量有多少，機率流描述它朝哪裡流；兩者不能互相取代。</span></li></ul>
+      <div class="concept-related-grid"><div><h3>先讀這些</h3><ul class="concept-links"><li><a href="concept-quantum-wave-function.html">波函數</a><span>在位置表示中，對波函數取絕對值平方才得到位置機率密度。</span></li></ul></div><div><h3>接著會用到它</h3><ul class="concept-links"><li><a href="concept-quantum-normalization.html">正規化</a><span>先知道區間下的面積是機率，才看得出全域面積為何必須是 1。</span></li><li><a href="concept-expectation-value.html">期望值</a><span>計算平均位置時，用位置機率密度做加權。</span></li><li><a href="concept-quantum-probability-current.html">機率流</a><span>機率密度描述量有多少，機率流描述它朝哪裡流；兩者不能互相取代。</span></li></ul></div></div>
     </section>
   </article>
 

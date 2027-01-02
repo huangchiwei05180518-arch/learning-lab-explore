@@ -19,7 +19,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 DATA = json.loads((ROOT / 'data/concept-pages.json').read_text(encoding='utf-8'))
-ASSET_VERSION = '1'
+ASSET_VERSION = "2"
 
 SHORT_NAMES = {
     'feynman-1': '費曼物理學講義 III-1', 'feynman-3': '費曼物理學講義 III-3', 'feynman-6': '費曼物理學講義 III-6',
@@ -110,20 +110,20 @@ def render(c):
 
     related_html = []
     if prereq:
-        related_html.append(f'<h3>先讀這些</h3><ul class="concept-links">{rows(prereq)}</ul>')
+        related_html.append(f'<div><h3>先讀這些</h3><ul class="concept-links">{rows(prereq)}</ul></div>')
     if builds:
-        related_html.append(f'<h3>接著會用到它</h3><ul class="concept-links">{rows(builds)}</ul>')
+        related_html.append(f'<div><h3>接著會用到它</h3><ul class="concept-links">{rows(builds)}</ul></div>')
     if extra:
-        related_html.append('<h3>也可以對照</h3><ul class="concept-links">' +
-                            ''.join(f'<li>{link(x)}<span>{e(x["principle"])}</span></li>' for x in extra) + '</ul>')
+        related_html.append('<div><h3>也可以對照</h3><ul class="concept-links">' +
+                            ''.join(f'<li>{link(x)}<span>{e(x["principle"])}</span></li>' for x in extra) + '</ul></div>')
     cards = [DATA['cards'][k] for k in c.get('cards', [])]
     if cards:
-        related_html.append('<h3>知識卡</h3><ul class="concept-links">' +
-                            ''.join(f'<li><a href="{e(k["href"])}">{e(k["title"])}</a></li>' for k in cards) + '</ul>')
+        related_html.append('<div><h3>知識卡</h3><ul class="concept-links">' +
+                            ''.join(f'<li><a href="{e(k["href"])}">{e(k["title"])}</a></li>' for k in cards) + '</ul></div>')
     articles = [DATA['articles'][k] for k in c.get('articles', [])]
     if articles:
-        related_html.append('<h3>文章</h3><ul class="concept-links">' +
-                            ''.join(f'<li><a href="{e(a["href"])}">{e(a["title"])}</a></li>' for a in articles) + '</ul>')
+        related_html.append('<div><h3>文章</h3><ul class="concept-links">' +
+                            ''.join(f'<li><a href="{e(a["href"])}">{e(a["title"])}</a></li>' for a in articles) + '</ul></div>')
 
     application = ''
     if c.get('application'):
@@ -148,7 +148,7 @@ def render(c):
     list_href = f"articles.html?content=concept&amp;topic={c['topic']}#search"
     back = ('<a class="back" href="series-quantum.html#concept-route"><span aria-hidden="true">←</span>量子力學觀念路線</a>'
             if c['topic'] == 'physics' else f'<a class="back" href="{list_href}"><span aria-hidden="true">←</span>回數學觀念清單</a>')
-    eyebrow = f'觀念｜{topic_name}　量子力學觀念路線第 {pos + 1} 站，共 {len(route)} 站'
+    eyebrow = f'量子力學觀念路線　第 {pos + 1} 站，共 {len(route)} 站'
 
     return f'''<!doctype html>
 <html lang="zh-Hant">
@@ -176,15 +176,18 @@ def render(c):
       <p class="alp-lead">{e(c['principle'])}</p>
     </header>
 
-    <figure class="alp-diagram-card concept-figure" id="concept-diagram">
-      <div class="alp-visual"><img src="{e(art['src'])}" alt="{e(art['alt'])}" width="640" height="320" decoding="async"></div>
-      <figcaption class="alp-caption"><span>原創示意｜{e(art['alt'])}</span><a class="alp-zoom-link" href="{e(art['src'])}" data-diagram-asset aria-label="放大圖解：{e(name)}" data-zoom-caption="{e(art['alt'])} · 本站原創示意">放大圖解 <span aria-hidden="true">↗</span></a></figcaption>
-    </figure>
-
     <section class="alp-section" id="concept-steps" aria-labelledby="concept-steps-title">
-      <div class="alp-section-head"><span class="alp-step">01</span><h2 id="concept-steps-title">一步步看懂</h2></div>
-      <ol class="est-steps concept-steps">{steps}</ol>
-      <p class="concept-cite">{cite(step_keys)}</p>
+      <div class="alp-section-head"><span class="alp-step">01</span><h2 id="concept-steps-title">看圖，一步步看懂</h2></div>
+      <div class="alp-figure-row concept-core">
+        <figure class="alp-diagram-card concept-figure" id="concept-diagram">
+          <div class="alp-visual"><img src="{e(art['src'])}" alt="{e(art['alt'])}" width="640" height="320" decoding="async"></div>
+          <figcaption class="alp-caption"><span>原創示意｜{e(art['alt'])}</span><a class="alp-zoom-link" href="{e(art['src'])}" data-diagram-asset aria-label="放大圖解：{e(name)}" data-zoom-caption="{e(art['alt'])} · 本站原創示意">放大 <span aria-hidden="true">↗</span></a></figcaption>
+        </figure>
+        <div class="alp-question concept-steps-box">
+          <ol class="est-steps concept-steps">{steps}</ol>
+          <p class="concept-cite">{cite(step_keys)}</p>
+        </div>
+      </div>
       {application}
     </section>
 
@@ -198,7 +201,7 @@ def render(c):
 
     <section class="alp-section" id="concept-related" aria-labelledby="concept-related-title">
       <div class="alp-section-head"><span class="alp-step">03</span><h2 id="concept-related-title">相關觀念與知識卡</h2></div>
-      {''.join(related_html)}
+      <div class="concept-related-grid">{''.join(related_html)}</div>
     </section>
   </article>
 

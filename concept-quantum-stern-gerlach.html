@@ -10,7 +10,7 @@
   <link rel="stylesheet" href="diagram-reader.css?v=1">
   <link rel="stylesheet" href="site-design.css?v=2">
   <link rel="stylesheet" href="eco-story.css?v=13">
-  <link rel="stylesheet" href="concept-page.css?v=1">
+  <link rel="stylesheet" href="concept-page.css?v=2">
   <script src="diagram-reader.js?v=1" defer></script>
 </head>
 <body class="continuous-article diagram-edition concept-page theme-quantum" data-reading-mode="scroll">
@@ -19,20 +19,23 @@
   <nav class="article-classification" aria-label="觀念分類"><a href="articles.html?content=concept&amp;topic=physics#search">物理觀念</a></nav>
   <article class="eco-story" id="quantum-stern-gerlach" aria-labelledby="concept-title">
     <header class="alp-hero-head">
-      <p class="alp-eyebrow">觀念｜物理　量子力學觀念路線第 26 站，共 28 站</p>
+      <p class="alp-eyebrow">量子力學觀念路線　第 26 站，共 28 站</p>
       <h1 class="alp-title" id="concept-title">史登－革拉赫實驗<span>磁場梯度怎麼把磁矩的分量變成不同落點？</span></h1>
       <p class="alp-lead">銀原子束通過不均勻磁場後分成兩束，顯示磁矩沿磁場方向的分量只有兩個可能值。</p>
     </header>
 
-    <figure class="alp-diagram-card concept-figure" id="concept-diagram">
-      <div class="alp-visual"><img src="assets/concept-diagrams/quantum-stern-gerlach.svg" alt="銀原子束通過有梯度的磁場後，在螢幕分成上下兩束。" width="640" height="320" decoding="async"></div>
-      <figcaption class="alp-caption"><span>原創示意｜銀原子束通過有梯度的磁場後，在螢幕分成上下兩束。</span><a class="alp-zoom-link" href="assets/concept-diagrams/quantum-stern-gerlach.svg" data-diagram-asset aria-label="放大圖解：史登－革拉赫實驗" data-zoom-caption="銀原子束通過有梯度的磁場後，在螢幕分成上下兩束。 · 本站原創示意">放大圖解 <span aria-hidden="true">↗</span></a></figcaption>
-    </figure>
-
     <section class="alp-section" id="concept-steps" aria-labelledby="concept-steps-title">
-      <div class="alp-section-head"><span class="alp-step">01</span><h2 id="concept-steps-title">一步步看懂</h2></div>
-      <ol class="est-steps concept-steps"><li><b>1</b><span>不均勻的磁場會推動帶磁矩的原子，推力的方向和大小取決於磁矩沿梯度方向的分量。</span></li><li><b>2</b><span>如果分量可以連續取值，沉積在屏上的應該是一條連續的帶狀分布。</span></li><li><b>3</b><span>1922 年的銀原子實驗卻看到分開的兩條帶，表示這個分量只有兩種，分別偏向上和偏向下。</span></li></ol>
-      <p class="concept-cite">（依據：<a href="#source-qft-sg">qm.qft.org</a>、<a href="#source-feynman-6">費曼物理學講義 III-6</a>）</p>
+      <div class="alp-section-head"><span class="alp-step">01</span><h2 id="concept-steps-title">看圖，一步步看懂</h2></div>
+      <div class="alp-figure-row concept-core">
+        <figure class="alp-diagram-card concept-figure" id="concept-diagram">
+          <div class="alp-visual"><img src="assets/concept-diagrams/quantum-stern-gerlach.svg" alt="銀原子束通過有梯度的磁場後，在螢幕分成上下兩束。" width="640" height="320" decoding="async"></div>
+          <figcaption class="alp-caption"><span>原創示意｜銀原子束通過有梯度的磁場後，在螢幕分成上下兩束。</span><a class="alp-zoom-link" href="assets/concept-diagrams/quantum-stern-gerlach.svg" data-diagram-asset aria-label="放大圖解：史登－革拉赫實驗" data-zoom-caption="銀原子束通過有梯度的磁場後，在螢幕分成上下兩束。 · 本站原創示意">放大 <span aria-hidden="true">↗</span></a></figcaption>
+        </figure>
+        <div class="alp-question concept-steps-box">
+          <ol class="est-steps concept-steps"><li><b>1</b><span>不均勻的磁場會推動帶磁矩的原子，推力的方向和大小取決於磁矩沿梯度方向的分量。</span></li><li><b>2</b><span>如果分量可以連續取值，沉積在屏上的應該是一條連續的帶狀分布。</span></li><li><b>3</b><span>1922 年的銀原子實驗卻看到分開的兩條帶，表示這個分量只有兩種，分別偏向上和偏向下。</span></li></ol>
+          <p class="concept-cite">（依據：<a href="#source-qft-sg">qm.qft.org</a>、<a href="#source-feynman-6">費曼物理學講義 III-6</a>）</p>
+        </div>
+      </div>
       
     </section>
 
@@ -46,7 +49,7 @@
 
     <section class="alp-section" id="concept-related" aria-labelledby="concept-related-title">
       <div class="alp-section-head"><span class="alp-step">03</span><h2 id="concept-related-title">相關觀念與知識卡</h2></div>
-      <h3>先讀這些</h3><ul class="concept-links"><li><a href="concept-quantum-spin.html">自旋</a><span>先認得指定方向的自旋分量有離散結果，才能解讀銀原子的兩束落點。</span></li></ul><h3>也可以對照</h3><ul class="concept-links"><li><a href="concept-quantum-measurement.html">路徑標記與測量</a><span>兩條路徑一旦留下可以分辨的標記，就改成把兩條路的機率相加，不再相加振幅，干涉條紋因而消失。</span></li></ul>
+      <div class="concept-related-grid"><div><h3>先讀這些</h3><ul class="concept-links"><li><a href="concept-quantum-spin.html">自旋</a><span>先認得指定方向的自旋分量有離散結果，才能解讀銀原子的兩束落點。</span></li></ul></div><div><h3>也可以對照</h3><ul class="concept-links"><li><a href="concept-quantum-measurement.html">路徑標記與測量</a><span>兩條路徑一旦留下可以分辨的標記，就改成把兩條路的機率相加，不再相加振幅，干涉條紋因而消失。</span></li></ul></div></div>
     </section>
   </article>
 

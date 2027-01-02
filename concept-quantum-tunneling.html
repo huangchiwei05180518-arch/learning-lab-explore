@@ -10,7 +10,7 @@
   <link rel="stylesheet" href="diagram-reader.css?v=1">
   <link rel="stylesheet" href="site-design.css?v=2">
   <link rel="stylesheet" href="eco-story.css?v=13">
-  <link rel="stylesheet" href="concept-page.css?v=1">
+  <link rel="stylesheet" href="concept-page.css?v=2">
   <script src="diagram-reader.js?v=1" defer></script>
 </head>
 <body class="continuous-article diagram-edition concept-page theme-quantum" data-reading-mode="scroll">
@@ -19,20 +19,23 @@
   <nav class="article-classification" aria-label="觀念分類"><a href="articles.html?content=concept&amp;topic=physics#search">物理觀念</a></nav>
   <article class="eco-story" id="quantum-tunneling" aria-labelledby="concept-title">
     <header class="alp-hero-head">
-      <p class="alp-eyebrow">觀念｜物理　量子力學觀念路線第 24 站，共 28 站</p>
+      <p class="alp-eyebrow">量子力學觀念路線　第 24 站，共 28 站</p>
       <h1 class="alp-title" id="concept-title">量子穿隧<span>障壁變厚時，穿透機率往哪個方向變？</span></h1>
       <p class="alp-lead">能量低於障壁高度的粒子，仍有機率出現在有限厚障壁的另一側；障壁越厚，機率越低。</p>
     </header>
 
-    <figure class="alp-diagram-card concept-figure" id="concept-diagram">
-      <div class="alp-visual"><img src="assets/concept-diagrams/quantum-tunneling.svg" alt="能量低於有限寬障壁時，左側入射、障壁內有衰減、右側有非零透射流。" width="640" height="320" decoding="async"></div>
-      <figcaption class="alp-caption"><span>原創示意｜能量低於有限寬障壁時，左側入射、障壁內有衰減、右側有非零透射流。</span><a class="alp-zoom-link" href="assets/concept-diagrams/quantum-tunneling.svg" data-diagram-asset aria-label="放大圖解：量子穿隧" data-zoom-caption="能量低於有限寬障壁時，左側入射、障壁內有衰減、右側有非零透射流。 · 本站原創示意">放大圖解 <span aria-hidden="true">↗</span></a></figcaption>
-    </figure>
-
     <section class="alp-section" id="concept-steps" aria-labelledby="concept-steps-title">
-      <div class="alp-section-head"><span class="alp-step">01</span><h2 id="concept-steps-title">一步步看懂</h2></div>
-      <ol class="est-steps concept-steps"><li><b>1</b><span>在障壁內，方程的解不再振盪，而是隨深度指數衰減。</span></li><li><b>2</b><span>障壁厚度有限時，衰減到另一側仍留下不為零的振幅，接上一支向外前進的透射波。</span></li><li><b>3</b><span>穿透機率對厚度非常敏感。α 衰變和掃描穿隧顯微鏡都和這個效應有關。</span></li></ol>
-      <p class="concept-cite">（依據：<a href="#source-os-76">OpenStax 7.6</a>）</p>
+      <div class="alp-section-head"><span class="alp-step">01</span><h2 id="concept-steps-title">看圖，一步步看懂</h2></div>
+      <div class="alp-figure-row concept-core">
+        <figure class="alp-diagram-card concept-figure" id="concept-diagram">
+          <div class="alp-visual"><img src="assets/concept-diagrams/quantum-tunneling.svg" alt="能量低於有限寬障壁時，左側入射、障壁內有衰減、右側有非零透射流。" width="640" height="320" decoding="async"></div>
+          <figcaption class="alp-caption"><span>原創示意｜能量低於有限寬障壁時，左側入射、障壁內有衰減、右側有非零透射流。</span><a class="alp-zoom-link" href="assets/concept-diagrams/quantum-tunneling.svg" data-diagram-asset aria-label="放大圖解：量子穿隧" data-zoom-caption="能量低於有限寬障壁時，左側入射、障壁內有衰減、右側有非零透射流。 · 本站原創示意">放大 <span aria-hidden="true">↗</span></a></figcaption>
+        </figure>
+        <div class="alp-question concept-steps-box">
+          <ol class="est-steps concept-steps"><li><b>1</b><span>在障壁內，方程的解不再振盪，而是隨深度指數衰減。</span></li><li><b>2</b><span>障壁厚度有限時，衰減到另一側仍留下不為零的振幅，接上一支向外前進的透射波。</span></li><li><b>3</b><span>穿透機率對厚度非常敏感。α 衰變和掃描穿隧顯微鏡都和這個效應有關。</span></li></ol>
+          <p class="concept-cite">（依據：<a href="#source-os-76">OpenStax 7.6</a>）</p>
+        </div>
+      </div>
       
     </section>
 
@@ -46,7 +49,7 @@
 
     <section class="alp-section" id="concept-related" aria-labelledby="concept-related-title">
       <div class="alp-section-head"><span class="alp-step">03</span><h2 id="concept-related-title">相關觀念與知識卡</h2></div>
-      <h3>先讀這些</h3><ul class="concept-links"><li><a href="concept-quantum-potential-barrier.html">位能障壁</a><span>比較 E 和 V₀，辨認古典禁區，並分清障壁高度與寬度。</span></li><li><a href="concept-quantum-schrodinger-equation.html">薛丁格方程</a><span>用定態方程寫三區解；當 E &lt; V₀，障壁內的解是指數型的。</span></li><li><a href="concept-quantum-boundary-matching.html">邊界條件</a><span>在有限障壁的兩個界面接合波函數和它的一階導數，求出透射振幅。</span></li><li><a href="concept-quantum-probability-current.html">機率流</a><span>用透射機率流除以入射機率流，才得到穿透率。</span></li></ul>
+      <div class="concept-related-grid"><div><h3>先讀這些</h3><ul class="concept-links"><li><a href="concept-quantum-potential-barrier.html">位能障壁</a><span>比較 E 和 V₀，辨認古典禁區，並分清障壁高度與寬度。</span></li><li><a href="concept-quantum-schrodinger-equation.html">薛丁格方程</a><span>用定態方程寫三區解；當 E &lt; V₀，障壁內的解是指數型的。</span></li><li><a href="concept-quantum-boundary-matching.html">邊界條件</a><span>在有限障壁的兩個界面接合波函數和它的一階導數，求出透射振幅。</span></li><li><a href="concept-quantum-probability-current.html">機率流</a><span>用透射機率流除以入射機率流，才得到穿透率。</span></li></ul></div></div>
     </section>
   </article>
 

@@ -10,7 +10,7 @@
   <link rel="stylesheet" href="diagram-reader.css?v=1">
   <link rel="stylesheet" href="site-design.css?v=2">
   <link rel="stylesheet" href="eco-story.css?v=13">
-  <link rel="stylesheet" href="concept-page.css?v=1">
+  <link rel="stylesheet" href="concept-page.css?v=2">
   <script src="diagram-reader.js?v=1" defer></script>
 </head>
 <body class="continuous-article diagram-edition concept-page theme-quantum" data-reading-mode="scroll">
@@ -19,20 +19,23 @@
   <nav class="article-classification" aria-label="觀念分類"><a href="articles.html?content=concept&amp;topic=physics#search">物理觀念</a></nav>
   <article class="eco-story" id="quantum-energy-levels" aria-labelledby="concept-title">
     <header class="alp-hero-head">
-      <p class="alp-eyebrow">觀念｜物理　量子力學觀念路線第 18 站，共 28 站</p>
+      <p class="alp-eyebrow">量子力學觀念路線　第 18 站，共 28 站</p>
       <h1 class="alp-title" id="concept-title">離散能階<span>為什麼有些系統的能量只能取某些值？</span></h1>
       <p class="alp-lead">被束縛的粒子，波函數必須符合邊界條件，只有特定波形合格，能量因此只能取分開的值。</p>
     </header>
 
-    <figure class="alp-diagram-card concept-figure" id="concept-diagram">
-      <div class="alp-visual"><img src="assets/concept-diagrams/quantum-energy-levels.svg" alt="以無限深井為例，前三個能階和 1、4、9 成正比，並非任意或等間隔。" width="640" height="320" decoding="async"></div>
-      <figcaption class="alp-caption"><span>原創示意｜以無限深井為例，前三個能階和 1、4、9 成正比，並非任意或等間隔。</span><a class="alp-zoom-link" href="assets/concept-diagrams/quantum-energy-levels.svg" data-diagram-asset aria-label="放大圖解：離散能階" data-zoom-caption="以無限深井為例，前三個能階和 1、4、9 成正比，並非任意或等間隔。 · 本站原創示意">放大圖解 <span aria-hidden="true">↗</span></a></figcaption>
-    </figure>
-
     <section class="alp-section" id="concept-steps" aria-labelledby="concept-steps-title">
-      <div class="alp-section-head"><span class="alp-step">01</span><h2 id="concept-steps-title">一步步看懂</h2></div>
-      <ol class="est-steps concept-steps"><li><b>1</b><span>以無限深位能井為例，兩端必須是 0，只有容納 n 個半波長的波形合格。</span></li><li><b>2</b><span>每個合格的波形對應一個能量，前三個能階的比例是 1 : 4 : 9。</span></li><li><b>3</b><span>能階間隔不一定相同：無限深井越往上越寬，簡諧振子則是等距。</span></li></ol>
-      <p class="concept-cite">（依據：<a href="#source-os-74">OpenStax 7.4</a>、<a href="#source-os-75">OpenStax 7.5</a>）</p>
+      <div class="alp-section-head"><span class="alp-step">01</span><h2 id="concept-steps-title">看圖，一步步看懂</h2></div>
+      <div class="alp-figure-row concept-core">
+        <figure class="alp-diagram-card concept-figure" id="concept-diagram">
+          <div class="alp-visual"><img src="assets/concept-diagrams/quantum-energy-levels.svg" alt="以無限深井為例，前三個能階和 1、4、9 成正比，並非任意或等間隔。" width="640" height="320" decoding="async"></div>
+          <figcaption class="alp-caption"><span>原創示意｜以無限深井為例，前三個能階和 1、4、9 成正比，並非任意或等間隔。</span><a class="alp-zoom-link" href="assets/concept-diagrams/quantum-energy-levels.svg" data-diagram-asset aria-label="放大圖解：離散能階" data-zoom-caption="以無限深井為例，前三個能階和 1、4、9 成正比，並非任意或等間隔。 · 本站原創示意">放大 <span aria-hidden="true">↗</span></a></figcaption>
+        </figure>
+        <div class="alp-question concept-steps-box">
+          <ol class="est-steps concept-steps"><li><b>1</b><span>以無限深位能井為例，兩端必須是 0，只有容納 n 個半波長的波形合格。</span></li><li><b>2</b><span>每個合格的波形對應一個能量，前三個能階的比例是 1 : 4 : 9。</span></li><li><b>3</b><span>能階間隔不一定相同：無限深井越往上越寬，簡諧振子則是等距。</span></li></ol>
+          <p class="concept-cite">（依據：<a href="#source-os-74">OpenStax 7.4</a>、<a href="#source-os-75">OpenStax 7.5</a>）</p>
+        </div>
+      </div>
       
     </section>
 
@@ -46,7 +49,7 @@
 
     <section class="alp-section" id="concept-related" aria-labelledby="concept-related-title">
       <div class="alp-section-head"><span class="alp-step">03</span><h2 id="concept-related-title">相關觀念與知識卡</h2></div>
-      <h3>先讀這些</h3><ul class="concept-links"><li><a href="concept-quantum-stationary-state.html">定態</a><span>先區分一個定態的能量與任意疊加態的能量測量結果。</span></li></ul><h3>接著會用到它</h3><ul class="concept-links"><li><a href="concept-quantum-harmonic-oscillator.html">量子簡諧振子</a><span>先知道什麼是允許的能量，再比較為什麼這裡的相鄰能階等距。</span></li></ul><h3>也可以對照</h3><ul class="concept-links"><li><a href="concept-quantum-infinite-well.html">無限深位能井</a><span>粒子被關在長度 L 的區間內，兩端波函數為零，只有剛好容納整數個半波長的波形能存在，能量與 n²/L² 成正比。</span></li></ul>
+      <div class="concept-related-grid"><div><h3>先讀這些</h3><ul class="concept-links"><li><a href="concept-quantum-stationary-state.html">定態</a><span>先區分一個定態的能量與任意疊加態的能量測量結果。</span></li></ul></div><div><h3>接著會用到它</h3><ul class="concept-links"><li><a href="concept-quantum-harmonic-oscillator.html">量子簡諧振子</a><span>先知道什麼是允許的能量，再比較為什麼這裡的相鄰能階等距。</span></li></ul></div><div><h3>也可以對照</h3><ul class="concept-links"><li><a href="concept-quantum-infinite-well.html">無限深位能井</a><span>粒子被關在長度 L 的區間內，兩端波函數為零，只有剛好容納整數個半波長的波形能存在，能量與 n²/L² 成正比。</span></li></ul></div></div>
     </section>
   </article>
 

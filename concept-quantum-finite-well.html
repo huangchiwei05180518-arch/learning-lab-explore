@@ -10,7 +10,7 @@
   <link rel="stylesheet" href="diagram-reader.css?v=1">
   <link rel="stylesheet" href="site-design.css?v=2">
   <link rel="stylesheet" href="eco-story.css?v=13">
-  <link rel="stylesheet" href="concept-page.css?v=1">
+  <link rel="stylesheet" href="concept-page.css?v=2">
   <script src="diagram-reader.js?v=1" defer></script>
 </head>
 <body class="continuous-article diagram-edition concept-page theme-quantum" data-reading-mode="scroll">
@@ -19,20 +19,23 @@
   <nav class="article-classification" aria-label="觀念分類"><a href="articles.html?content=concept&amp;topic=physics#search">物理觀念</a></nav>
   <article class="eco-story" id="quantum-finite-well" aria-labelledby="concept-title">
     <header class="alp-hero-head">
-      <p class="alp-eyebrow">觀念｜物理　量子力學觀念路線第 21 站，共 28 站</p>
+      <p class="alp-eyebrow">量子力學觀念路線　第 21 站，共 28 站</p>
       <h1 class="alp-title" id="concept-title">有限深位能井<span>井壁不是無限高時，波函數會留在井內嗎？</span></h1>
       <p class="alp-lead">有限深井的束縛態波函數會延伸到井外，在井外呈指數衰減，而且束縛能階只有有限個。</p>
     </header>
 
-    <figure class="alp-diagram-card concept-figure" id="concept-diagram">
-      <div class="alp-visual"><img src="assets/concept-diagrams/quantum-finite-well.svg" alt="有限深井的基態在井內延展，井外仍有指數衰減的非零尾巴。" width="640" height="320" decoding="async"></div>
-      <figcaption class="alp-caption"><span>原創示意｜有限深井的基態在井內延展，井外仍有指數衰減的非零尾巴。</span><a class="alp-zoom-link" href="assets/concept-diagrams/quantum-finite-well.svg" data-diagram-asset aria-label="放大圖解：有限深位能井" data-zoom-caption="有限深井的基態在井內延展，井外仍有指數衰減的非零尾巴。 · 本站原創示意">放大圖解 <span aria-hidden="true">↗</span></a></figcaption>
-    </figure>
-
     <section class="alp-section" id="concept-steps" aria-labelledby="concept-steps-title">
-      <div class="alp-section-head"><span class="alp-step">01</span><h2 id="concept-steps-title">一步步看懂</h2></div>
-      <ol class="est-steps concept-steps"><li><b>1</b><span>在井內，粒子能量高於位能，波函數像正弦一樣振盪。</span></li><li><b>2</b><span>在井外，能量低於位能，古典粒子到不了，方程的解是隨距離指數衰減的尾巴。</span></li><li><b>3</b><span>在井壁接合 ψ 和斜率，只有特定能量接得起來；井的寬度和深度固定時，這樣的能量只有有限個。</span></li></ol>
-      <p class="concept-cite">（依據：<a href="#source-libre-finite">Physics LibreTexts</a>、<a href="#source-mit-16">MIT 8.04 第 16 講</a>）</p>
+      <div class="alp-section-head"><span class="alp-step">01</span><h2 id="concept-steps-title">看圖，一步步看懂</h2></div>
+      <div class="alp-figure-row concept-core">
+        <figure class="alp-diagram-card concept-figure" id="concept-diagram">
+          <div class="alp-visual"><img src="assets/concept-diagrams/quantum-finite-well.svg" alt="有限深井的基態在井內延展，井外仍有指數衰減的非零尾巴。" width="640" height="320" decoding="async"></div>
+          <figcaption class="alp-caption"><span>原創示意｜有限深井的基態在井內延展，井外仍有指數衰減的非零尾巴。</span><a class="alp-zoom-link" href="assets/concept-diagrams/quantum-finite-well.svg" data-diagram-asset aria-label="放大圖解：有限深位能井" data-zoom-caption="有限深井的基態在井內延展，井外仍有指數衰減的非零尾巴。 · 本站原創示意">放大 <span aria-hidden="true">↗</span></a></figcaption>
+        </figure>
+        <div class="alp-question concept-steps-box">
+          <ol class="est-steps concept-steps"><li><b>1</b><span>在井內，粒子能量高於位能，波函數像正弦一樣振盪。</span></li><li><b>2</b><span>在井外，能量低於位能，古典粒子到不了，方程的解是隨距離指數衰減的尾巴。</span></li><li><b>3</b><span>在井壁接合 ψ 和斜率，只有特定能量接得起來；井的寬度和深度固定時，這樣的能量只有有限個。</span></li></ol>
+          <p class="concept-cite">（依據：<a href="#source-libre-finite">Physics LibreTexts</a>、<a href="#source-mit-16">MIT 8.04 第 16 講</a>）</p>
+        </div>
+      </div>
       
     </section>
 
@@ -46,7 +49,7 @@
 
     <section class="alp-section" id="concept-related" aria-labelledby="concept-related-title">
       <div class="alp-section-head"><span class="alp-step">03</span><h2 id="concept-related-title">相關觀念與知識卡</h2></div>
-      <h3>先讀這些</h3><ul class="concept-links"><li><a href="concept-quantum-stationary-state.html">定態</a><span>束縛定態的能量決定井內振盪與井外衰減。</span></li><li><a href="concept-quantum-boundary-matching.html">邊界條件</a><span>井壁是有限的，要接合井內外的 ψ 和一階導數。</span></li></ul><h3>也可以對照</h3><ul class="concept-links"><li><a href="concept-quantum-infinite-well.html">無限深位能井</a><span>粒子被關在長度 L 的區間內，兩端波函數為零，只有剛好容納整數個半波長的波形能存在，能量與 n²/L² 成正比。</span></li><li><a href="concept-quantum-tunneling.html">量子穿隧</a><span>能量低於障壁高度的粒子，仍有機率出現在有限厚障壁的另一側；障壁越厚，機率越低。</span></li></ul>
+      <div class="concept-related-grid"><div><h3>先讀這些</h3><ul class="concept-links"><li><a href="concept-quantum-stationary-state.html">定態</a><span>束縛定態的能量決定井內振盪與井外衰減。</span></li><li><a href="concept-quantum-boundary-matching.html">邊界條件</a><span>井壁是有限的，要接合井內外的 ψ 和一階導數。</span></li></ul></div><div><h3>也可以對照</h3><ul class="concept-links"><li><a href="concept-quantum-infinite-well.html">無限深位能井</a><span>粒子被關在長度 L 的區間內，兩端波函數為零，只有剛好容納整數個半波長的波形能存在，能量與 n²/L² 成正比。</span></li><li><a href="concept-quantum-tunneling.html">量子穿隧</a><span>能量低於障壁高度的粒子，仍有機率出現在有限厚障壁的另一側；障壁越厚，機率越低。</span></li></ul></div></div>
     </section>
   </article>
 

@@ -61,7 +61,7 @@ const related={
   'art-gallery':['experiment:city-museum-shadow'],
   'hospital':['diagram:human-circulation.html','card:heart-valves','card:pulmonary-circuit','diagram:human-digestion.html'],
   'wafer-hall':['experiment:city-wafer-line',...['loading','film-resist','alignment-exposure','pattern-transfer','inspection-sorting','dicing','packaging','final-test'].map(k=>'card:wafer-'+k)],
-  'sports':['concept:bioelectrical-impedance'],
+  'sports':['card:bioelectrical-impedance'],
   'garden':['card:ipm','card:natural-enemies'],
   'observatory':['experiment:city-observatory-sky','experiment:moon-phase','diagram:moon.html','card:moon-phase'],
   'spaceport':['experiment:radio','diagram:moon-research.html','card:synchronous-rotation','diagram:mars.html'],

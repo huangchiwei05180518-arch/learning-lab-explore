@@ -352,7 +352,7 @@ const verifiedSearchPreviewFailures=new Map([
   ['scene:ecosystem-coast',['assets/shore-v148-rock-460.webp','仍可進入場景',null]],
   ['scene:mountain-band-fir',['assets/catalog-covers/fir-cones.webp','仍可進入場景',null]],
   ['card:deep-sea-anglerfish',['assets/eco-anglerfish.webp','仍可查看知識卡',null]],
-  ['concept:bioelectrical-impedance',['assets/card-diagrams/bioelectrical-impedance.svg','仍可查看觀念',null]],
+  ['card:bioelectrical-impedance',['assets/card-diagrams/bioelectrical-impedance.svg','仍可查看知識卡',null]],
   ['concept:quantum-interference',['assets/concept-diagrams/quantum-interference.svg','仍可查看觀念',null]],
   ['concept:quantum-amplitude',['assets/concept-diagrams/quantum-amplitude.svg','仍可查看觀念',null]],
   ['concept:quantum-phase',['assets/concept-diagrams/quantum-phase.svg','仍可查看觀念',null]],

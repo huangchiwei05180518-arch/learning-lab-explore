@@ -10,7 +10,7 @@
   <link rel="stylesheet" href="diagram-reader.css?v=1">
   <link rel="stylesheet" href="site-design.css?v=2">
   <link rel="stylesheet" href="eco-story.css?v=13">
-  <link rel="stylesheet" href="concept-page.css?v=1">
+  <link rel="stylesheet" href="concept-page.css?v=2">
   <script src="diagram-reader.js?v=1" defer></script>
 </head>
 <body class="continuous-article diagram-edition concept-page theme-quantum" data-reading-mode="scroll">
@@ -19,20 +19,23 @@
   <nav class="article-classification" aria-label="觀念分類"><a href="articles.html?content=concept&amp;topic=physics#search">物理觀念</a></nav>
   <article class="eco-story" id="quantum-boundary-matching" aria-labelledby="concept-title">
     <header class="alp-hero-head">
-      <p class="alp-eyebrow">觀念｜物理　量子力學觀念路線第 20 站，共 28 站</p>
+      <p class="alp-eyebrow">量子力學觀念路線　第 20 站，共 28 站</p>
       <h1 class="alp-title" id="concept-title">邊界條件<span>位能突然改變的地方，波函數要怎麼接起來？</span></h1>
       <p class="alp-lead">位能只有有限跳躍時，界面兩側的 ψ 和它的一階導數都必須連續。</p>
     </header>
 
-    <figure class="alp-diagram-card concept-figure" id="concept-diagram">
-      <div class="alp-visual"><img src="assets/concept-diagrams/quantum-boundary-matching.svg" alt="有限跳躍且質量固定時，障壁界面兩側的 ψ 值和斜率接合。" width="640" height="320" decoding="async"></div>
-      <figcaption class="alp-caption"><span>原創示意｜有限跳躍且質量固定時，障壁界面兩側的 ψ 值和斜率接合。</span><a class="alp-zoom-link" href="assets/concept-diagrams/quantum-boundary-matching.svg" data-diagram-asset aria-label="放大圖解：邊界條件" data-zoom-caption="有限跳躍且質量固定時，障壁界面兩側的 ψ 值和斜率接合。 · 本站原創示意">放大圖解 <span aria-hidden="true">↗</span></a></figcaption>
-    </figure>
-
     <section class="alp-section" id="concept-steps" aria-labelledby="concept-steps-title">
-      <div class="alp-section-head"><span class="alp-step">01</span><h2 id="concept-steps-title">一步步看懂</h2></div>
-      <ol class="est-steps concept-steps"><li><b>1</b><span>把位能分成幾區，例如矩形障壁的前、內、後三區，各區分別寫出方程的解。</span></li><li><b>2</b><span>在每個界面，要求左右兩側的 ψ 相等，斜率 dψ/dx 也相等。</span></li><li><b>3</b><span>兩個界面各有兩個條件，用來定出各區解的係數，再算出反射和穿透。</span></li></ol>
-      <p class="concept-cite">（依據：<a href="#source-mit-16">MIT 8.04 第 16 講</a>）</p>
+      <div class="alp-section-head"><span class="alp-step">01</span><h2 id="concept-steps-title">看圖，一步步看懂</h2></div>
+      <div class="alp-figure-row concept-core">
+        <figure class="alp-diagram-card concept-figure" id="concept-diagram">
+          <div class="alp-visual"><img src="assets/concept-diagrams/quantum-boundary-matching.svg" alt="有限跳躍且質量固定時，障壁界面兩側的 ψ 值和斜率接合。" width="640" height="320" decoding="async"></div>
+          <figcaption class="alp-caption"><span>原創示意｜有限跳躍且質量固定時，障壁界面兩側的 ψ 值和斜率接合。</span><a class="alp-zoom-link" href="assets/concept-diagrams/quantum-boundary-matching.svg" data-diagram-asset aria-label="放大圖解：邊界條件" data-zoom-caption="有限跳躍且質量固定時，障壁界面兩側的 ψ 值和斜率接合。 · 本站原創示意">放大 <span aria-hidden="true">↗</span></a></figcaption>
+        </figure>
+        <div class="alp-question concept-steps-box">
+          <ol class="est-steps concept-steps"><li><b>1</b><span>把位能分成幾區，例如矩形障壁的前、內、後三區，各區分別寫出方程的解。</span></li><li><b>2</b><span>在每個界面，要求左右兩側的 ψ 相等，斜率 dψ/dx 也相等。</span></li><li><b>3</b><span>兩個界面各有兩個條件，用來定出各區解的係數，再算出反射和穿透。</span></li></ol>
+          <p class="concept-cite">（依據：<a href="#source-mit-16">MIT 8.04 第 16 講</a>）</p>
+        </div>
+      </div>
       
     </section>
 
@@ -46,7 +49,7 @@
 
     <section class="alp-section" id="concept-related" aria-labelledby="concept-related-title">
       <div class="alp-section-head"><span class="alp-step">03</span><h2 id="concept-related-title">相關觀念與知識卡</h2></div>
-      <h3>先讀這些</h3><ul class="concept-links"><li><a href="concept-quantum-schrodinger-equation.html">薛丁格方程</a><span>要先有分段解，才知道界面兩邊要接起來的是什麼。</span></li></ul><h3>接著會用到它</h3><ul class="concept-links"><li><a href="concept-quantum-finite-well.html">有限深位能井</a><span>井壁是有限的，要接合井內外的 ψ 和一階導數。</span></li><li><a href="concept-quantum-tunneling.html">量子穿隧</a><span>在有限障壁的兩個界面接合波函數和它的一階導數，求出透射振幅。</span></li></ul>
+      <div class="concept-related-grid"><div><h3>先讀這些</h3><ul class="concept-links"><li><a href="concept-quantum-schrodinger-equation.html">薛丁格方程</a><span>要先有分段解，才知道界面兩邊要接起來的是什麼。</span></li></ul></div><div><h3>接著會用到它</h3><ul class="concept-links"><li><a href="concept-quantum-finite-well.html">有限深位能井</a><span>井壁是有限的，要接合井內外的 ψ 和一階導數。</span></li><li><a href="concept-quantum-tunneling.html">量子穿隧</a><span>在有限障壁的兩個界面接合波函數和它的一階導數，求出透射振幅。</span></li></ul></div></div>
     </section>
   </article>
 

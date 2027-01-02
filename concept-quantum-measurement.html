@@ -10,7 +10,7 @@
   <link rel="stylesheet" href="diagram-reader.css?v=1">
   <link rel="stylesheet" href="site-design.css?v=2">
   <link rel="stylesheet" href="eco-story.css?v=13">
-  <link rel="stylesheet" href="concept-page.css?v=1">
+  <link rel="stylesheet" href="concept-page.css?v=2">
   <script src="diagram-reader.js?v=1" defer></script>
 </head>
 <body class="continuous-article diagram-edition concept-page theme-quantum" data-reading-mode="scroll">
@@ -19,20 +19,23 @@
   <nav class="article-classification" aria-label="觀念分類"><a href="articles.html?content=concept&amp;topic=physics#search">物理觀念</a></nav>
   <article class="eco-story" id="quantum-measurement" aria-labelledby="concept-title">
     <header class="alp-hero-head">
-      <p class="alp-eyebrow">觀念｜物理　量子力學觀念路線第 5 站，共 28 站</p>
+      <p class="alp-eyebrow">量子力學觀念路線　第 5 站，共 28 站</p>
       <h1 class="alp-title" id="concept-title">路徑標記與測量<span>如果能分辨電子走哪條縫，條紋會怎麼變？</span></h1>
       <p class="alp-lead">兩條路徑一旦留下可以分辨的標記，就改成把兩條路的機率相加，不再相加振幅，干涉條紋因而消失。</p>
     </header>
 
-    <figure class="alp-diagram-card concept-figure" id="concept-diagram">
-      <div class="alp-visual"><img src="assets/concept-diagrams/quantum-measurement.svg" alt="不可區分路徑時有條紋；路徑完全可區分且合併計數時，干涉條紋消失。" width="640" height="320" decoding="async"></div>
-      <figcaption class="alp-caption"><span>原創示意｜不可區分路徑時有條紋；路徑完全可區分且合併計數時，干涉條紋消失。</span><a class="alp-zoom-link" href="assets/concept-diagrams/quantum-measurement.svg" data-diagram-asset aria-label="放大圖解：路徑標記與測量" data-zoom-caption="不可區分路徑時有條紋；路徑完全可區分且合併計數時，干涉條紋消失。 · 本站原創示意">放大圖解 <span aria-hidden="true">↗</span></a></figcaption>
-    </figure>
-
     <section class="alp-section" id="concept-steps" aria-labelledby="concept-steps-title">
-      <div class="alp-section-head"><span class="alp-step">01</span><h2 id="concept-steps-title">一步步看懂</h2></div>
-      <ol class="est-steps concept-steps"><li><b>1</b><span>在縫旁加上能記下路徑的裝置，例如打光看電子從哪一條縫出來。</span></li><li><b>2</b><span>這時最終結果包含「落在哪裡」和「標記顯示哪條縫」，兩條路徑成了可以分辨的不同結果。</span></li><li><b>3</b><span>可以分辨的結果各自算機率再相加，干涉項消失，落點變成兩個單縫分布的和。</span></li></ol>
-      <p class="concept-cite">（依據：<a href="#source-feynman-1">費曼物理學講義 III-1</a>、<a href="#source-feynman-3">費曼物理學講義 III-3</a>）</p>
+      <div class="alp-section-head"><span class="alp-step">01</span><h2 id="concept-steps-title">看圖，一步步看懂</h2></div>
+      <div class="alp-figure-row concept-core">
+        <figure class="alp-diagram-card concept-figure" id="concept-diagram">
+          <div class="alp-visual"><img src="assets/concept-diagrams/quantum-measurement.svg" alt="不可區分路徑時有條紋；路徑完全可區分且合併計數時，干涉條紋消失。" width="640" height="320" decoding="async"></div>
+          <figcaption class="alp-caption"><span>原創示意｜不可區分路徑時有條紋；路徑完全可區分且合併計數時，干涉條紋消失。</span><a class="alp-zoom-link" href="assets/concept-diagrams/quantum-measurement.svg" data-diagram-asset aria-label="放大圖解：路徑標記與測量" data-zoom-caption="不可區分路徑時有條紋；路徑完全可區分且合併計數時，干涉條紋消失。 · 本站原創示意">放大 <span aria-hidden="true">↗</span></a></figcaption>
+        </figure>
+        <div class="alp-question concept-steps-box">
+          <ol class="est-steps concept-steps"><li><b>1</b><span>在縫旁加上能記下路徑的裝置，例如打光看電子從哪一條縫出來。</span></li><li><b>2</b><span>這時最終結果包含「落在哪裡」和「標記顯示哪條縫」，兩條路徑成了可以分辨的不同結果。</span></li><li><b>3</b><span>可以分辨的結果各自算機率再相加，干涉項消失，落點變成兩個單縫分布的和。</span></li></ol>
+          <p class="concept-cite">（依據：<a href="#source-feynman-1">費曼物理學講義 III-1</a>、<a href="#source-feynman-3">費曼物理學講義 III-3</a>）</p>
+        </div>
+      </div>
       
     </section>
 
@@ -46,7 +49,7 @@
 
     <section class="alp-section" id="concept-related" aria-labelledby="concept-related-title">
       <div class="alp-section-head"><span class="alp-step">03</span><h2 id="concept-related-title">相關觀念與知識卡</h2></div>
-      <h3>先讀這些</h3><ul class="concept-links"><li><a href="concept-quantum-interference.html">量子干涉</a><span>先理解沒有路徑標記時如何形成條紋，才能比較加入標記後的變化。</span></li></ul><h3>也可以對照</h3><ul class="concept-links"><li><a href="concept-quantum-born-rule.html">波恩規則</a><span>測到某個結果的機率，等於量子態在該結果上的振幅取大小的平方。</span></li><li><a href="concept-quantum-stern-gerlach.html">史登－革拉赫實驗</a><span>銀原子束通過不均勻磁場後分成兩束，顯示磁矩沿磁場方向的分量只有兩個可能值。</span></li></ul><h3>知識卡</h3><ul class="concept-links"><li><a href="articles.html?content=card&amp;card=quantum-interference#found-card-quantum-interference">雙縫干涉</a></li></ul><h3>文章</h3><ul class="concept-links"><li><a href="quantum-double-slit.html">電子一顆顆抵達，為什麼最後有條紋？</a></li></ul>
+      <div class="concept-related-grid"><div><h3>先讀這些</h3><ul class="concept-links"><li><a href="concept-quantum-interference.html">量子干涉</a><span>先理解沒有路徑標記時如何形成條紋，才能比較加入標記後的變化。</span></li></ul></div><div><h3>也可以對照</h3><ul class="concept-links"><li><a href="concept-quantum-born-rule.html">波恩規則</a><span>測到某個結果的機率，等於量子態在該結果上的振幅取大小的平方。</span></li><li><a href="concept-quantum-stern-gerlach.html">史登－革拉赫實驗</a><span>銀原子束通過不均勻磁場後分成兩束，顯示磁矩沿磁場方向的分量只有兩個可能值。</span></li></ul></div><div><h3>知識卡</h3><ul class="concept-links"><li><a href="articles.html?content=card&amp;card=quantum-interference#found-card-quantum-interference">雙縫干涉</a></li></ul></div><div><h3>文章</h3><ul class="concept-links"><li><a href="quantum-double-slit.html">電子一顆顆抵達，為什麼最後有條紋？</a></li></ul></div></div>
     </section>
   </article>
 
