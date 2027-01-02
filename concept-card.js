@@ -12,7 +12,12 @@
 
  function build(){
   dialog=el('dialog','cc-dialog');dialog.setAttribute('aria-labelledby','cc-title');
-  dialog.addEventListener('click',e=>{if(e.target===dialog)dialog.close();});
+  dialog.addEventListener('click',e=>{
+   if(e.target===dialog)return dialog.close();
+   // 連到同一頁的其他位置（例如知識圖上的同一個觀念）時，讓出畫面。
+   const a=e.target.closest?.('a[href]');
+   if(a&&!a.dataset.conceptCard&&!e.defaultPrevented){const u=new URL(a.href,location.href);if(u.pathname===location.pathname&&u.search===location.search)dialog.close();}
+  });
   dialog.addEventListener('close',()=>{
    current='';
    const url=new URL(location.href);
@@ -38,6 +43,10 @@
   const steps=el('ol','cc-steps');
   c.steps.forEach((s,i)=>{const li=el('li');li.append(el('b',null,String(i+1)),el('span',null,s));steps.append(li);});
   core.append(fig,steps);card.append(core);
+  for(const x of c.experiments||[]){
+   const line=el('p','cc-try'),go=el('a','cc-link',x.title+' →');go.href=x.href;
+   line.append(el('span','cc-try-label','動手試'),go,el('small',null,x.summary));card.append(line);
+  }
 
   const more=(title,body,open=false)=>{const d=el('details','cc-more');d.open=open;d.append(el('summary',null,title),body);return d;};
   const mistake=el('div','cc-mistake');

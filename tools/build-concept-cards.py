@@ -23,7 +23,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 DATA = json.loads((ROOT / 'data/concept-pages.json').read_text(encoding='utf-8'))
 ROUTE_PAGE = 'series-quantum.html'
-CARD_VERSION = 'cards-4'
+CARD_VERSION = 'cards-5'
 CARD_ASSETS = (f'<link rel="stylesheet" href="concept-card.css?v={CARD_VERSION}">'
                f'<script src="concept-card-data.js?v={CARD_VERSION}" defer></script>'
                f'<script src="concept-card.js?v={CARD_VERSION}" defer></script>')
@@ -52,6 +52,7 @@ def graph_prerequisites():
 
 
 diagrams = json.loads(js_object('concept-diagram-data.js', 'conceptDiagramData'))
+GRAPH_START = re.search(r"start:\s*'([\w-]+)'", (ROOT / 'quantum-graph-data.js').read_text(encoding='utf-8')).group(1)
 PREREQ = graph_prerequisites()
 concepts = DATA['concepts']
 by_id = {c['id']: c for c in concepts}
@@ -82,6 +83,15 @@ def related(c):
     return rows
 
 
+def experiment(c, key):
+    x = DATA['experiments'][key]
+    href = x['href']
+    # 知識圖的實驗區會記住是從哪個觀念來的（quantum.html?concept=圖上的 id#experiment）。
+    if href.startswith('quantum.html#') and c['graph'] != GRAPH_START:
+        href = f"quantum.html?concept={c['graph']}#" + href.split('#', 1)[1]
+    return {'title': x['title'], 'summary': x['summary'], 'href': href}
+
+
 def card_data():
     out = {}
     for c in concepts:
@@ -91,6 +101,7 @@ def card_data():
             'src': art['src'], 'alt': art['alt'], 'steps': c['steps'], 'mistake': c['mistake'], 'truth': c['truth'],
             'related': related(c),
             'articles': [DATA['articles'][k] for k in c.get('articles', [])],
+            'experiments': [experiment(c, k) for k in c.get('experiments', [])],
             'sources': [{'title': DATA['sources'][k]['title'], 'href': DATA['sources'][k]['href'], 'use': use} for k, use in c['sources']],
         }
     mentions = DATA.get('cardMentions', {})
@@ -150,6 +161,39 @@ def update_series():
     path.write_text(text, encoding='utf-8')
 
 
+GRAPH_START_MARK = '  // concepts:start'
+GRAPH_END_MARK = '  // concepts:end'
+
+
+def update_graph():
+    """知識圖的觀念名稱與別名從 concept-pages.json 產生；圖只自己維護觀念之間的關係。"""
+    path = ROOT / 'quantum-graph-data.js'
+    text = path.read_text(encoding='utf-8')
+    if GRAPH_START_MARK in text:
+        start = text.index(GRAPH_START_MARK)
+        end = text.index(GRAPH_END_MARK) + len(GRAPH_END_MARK)
+        old = text[start:end]
+    else:
+        start = text.index('  concepts: {')
+        end = text.index('\n  relations:', start)
+        old = text[start:end]
+    own = old.split('\n  resources:')[0]
+    keys = [k.strip("'\"") for k in re.findall(r"^\s{4}('?\"?[\w-]+\"?'?): \{", own, re.M)]
+    keys += [c['graph'] for c in concepts if c['graph'] not in keys]
+    assert sorted(keys) == sorted(by_graph), 'every graph concept needs a concept card'
+    rows = []
+    for k in keys:
+        c = by_graph[k]
+        entry = {'title': c['name'], 'card': c['id']}
+        if c.get('aliases'):
+            entry['aliases'] = c['aliases']
+        rows.append(f"    {json.dumps(k)}: {json.dumps(entry, ensure_ascii=False)}")
+    block = (GRAPH_START_MARK + ' 由 tools/build-concept-cards.py 從 data/concept-pages.json 產生，不要直接改。\n'
+             '  concepts: {\n' + ',\n'.join(rows) + '\n  },\n' + GRAPH_END_MARK)
+    text = text[:start] + block + text[end:]
+    path.write_text(text, encoding='utf-8')
+
+
 def update_search():
     path = ROOT / 'unified-search-data.js'
     text = path.read_text(encoding='utf-8')
@@ -159,8 +203,14 @@ def update_search():
     assert len(slots) == len(by_id), 'every concept needs a search item'
     for i in slots:
         c = by_id[items[i]['id']]
+        art = diagrams[c['id']]
         items[i]['href'] = card_href(c)
+        items[i]['name'] = c['name']
         items[i]['summary'] = c['principle']
+        items[i]['aliases'] = c.get('aliases', [])
+        items[i]['src'], items[i]['alt'] = art['src'], art['alt']
+        # 搜尋列表看到 inlineConcept 就在原地打開；內容由觀念卡（concept-card.js）提供，這裡不另存說明。
+        items[i]['inlineConcept'] = {}
     ordered = sorted((items[i] for i in slots), key=lambda it: route.index(it['id']))
     for i, it in zip(slots, ordered):
         items[i] = it
@@ -173,6 +223,7 @@ def update_search():
         new = e(card_href(c))
         for old in (f'href="quantum.html#concept-{c["graph"]}"', f'href="{old_file(c)}"'):
             text = text.replace(old, f'href="{new}"')
+        text = re.sub(f'(<a href="{re.escape(new)}">)[^<]*(</a>)', lambda m: m.group(1) + e(c['name']) + m.group(2), text)
     path.write_text(text, encoding='utf-8')
 
 
@@ -184,6 +235,7 @@ def main():
     for c in concepts:
         (ROOT / old_file(c)).write_text(redirect_page(c), encoding='utf-8')
     update_series()
+    update_graph()
     update_search()
     for name in DATA.get('cardPages', []):
         add_assets(name)

@@ -2,7 +2,8 @@
   const graph = document.querySelector('[data-quantum-graph]');
   if (!graph) return;
 
-  const {start, concepts, resources, relations, prerequisites = {}} = quantumGraph;
+  // 觀念的名稱與內容只在 data/concept-pages.json（觀念卡）；這裡只有觀念之間的關係。
+  const {start, concepts, relations, prerequisites = {}} = quantumGraph;
   const hashPrefix = '#concept-';
   const trace = new Map(Object.keys(concepts).map(id => [id, []]));
   for (const {from, to, forward, reverse} of relations) {
@@ -43,10 +44,6 @@
       hideDetail();
     }
   });
-  const summary = graph.querySelector('[data-graph-summary]');
-  const figure = graph.querySelector('[data-graph-concept-diagram]');
-  const goal = graph.querySelector('[data-graph-goal]');
-  const next = graph.querySelector('[data-graph-next]');
   const page = graph.querySelector('[data-graph-page]');
   const relatedTitle = graph.querySelector('#graph-related-title');
   const neighbors = graph.querySelector('[data-graph-neighbors]');
@@ -60,7 +57,6 @@
   const query = search.querySelector('[data-graph-query]');
   const searchStatus = search.querySelector('[data-graph-search-status]');
   const results = search.querySelector('[data-graph-results]');
-  const reading = graph.querySelector('[data-graph-reading]');
   const experiment = document.getElementById('experiment');
   const returnLink = experiment?.querySelector('[data-return-concept]');
   const updateMindMap = createQuantumMindMap(graph, concepts, relations, hashPrefix, prerequisites);
@@ -206,48 +202,6 @@
     }));
   }
 
-  // Only existing graph reading edges may carry the originating concept.
-  const quantumReadingReturns = {
-    amplitude: ['quantum-probability-amplitude.html','quantum-double-slit.html#amplitudes'],
-    phase: ['quantum-probability-amplitude.html#phase','quantum-double-slit.html#amplitudes'],
-    measurement: ['quantum-double-slit.html#path-markers'],
-    'born-rule': ['quantum-probability-amplitude.html#add-then-square']
-  };
-  function withConcept(href, id) {
-    const destination = new URL(href, location.href);
-    if (destination.origin === location.origin && destination.hash === '#experiment' && id !== start) {
-      destination.searchParams.set('concept', id);
-    }
-    const allowed = Object.hasOwn(quantumReadingReturns, id) ? quantumReadingReturns[id] : [];
-    const root = '/learning-lab-explore/';
-    if (destination.origin === location.origin && !destination.username && !destination.password &&
-        allowed.some(raw => root + raw === destination.pathname + destination.hash)) {
-      destination.searchParams.set('graphConcept', id);
-      if (location.pathname === root + 'quantum-interference.html') destination.searchParams.set('graphReader','legacy');
-      // Reuse only the existing same-site search result that opened this node.
-      const raw = new URL(location.href).searchParams.get('searchReturn');
-      if (raw && raw.length <= 2000) try {
-        const search = new URL(raw, location.href);
-        if (search.origin === location.origin && !search.username && !search.password &&
-            /^\/learning-lab-explore\/articles(?:\.html)?$/.test(search.pathname) &&
-            search.hash === '#found-concept-quantum-' + id) {
-          destination.searchParams.set('searchReturn', search.pathname + search.search + search.hash);
-        }
-      } catch {}
-    }
-    return destination.href;
-  }
-
-  function renderResources(section, ids, id) {
-    section.hidden = !ids?.length;
-    section.querySelector('ul').replaceChildren(...(ids ?? []).map(key => {
-      const resource = resources[key];
-      const item = document.createElement('li');
-      item.append(makeLink(resource.title, withConcept(resource.href, id)));
-      return item;
-    }));
-  }
-
   function makeNeighbor(title, href, reason, kind) {
     const item = document.createElement('li');
     const link = makeLink(title, href);
@@ -275,6 +229,10 @@
     experiment.scrollIntoView({block: 'start', inline: 'nearest', behavior: 'instant'});
   }
 
+  function hashId() {
+    return location.hash.startsWith(hashPrefix) ? location.hash.slice(hashPrefix.length) : '';
+  }
+
   function render(focusLocal = false) {
     const hashId = location.hash.startsWith(hashPrefix) ? location.hash.slice(hashPrefix.length) : '';
     const carried = new URLSearchParams(location.search).get('concept');
@@ -300,54 +258,38 @@
     const concept = concepts[id];
     heading.id = 'graph-concept-detail';
     heading.textContent = concept.title;
-    summary.textContent = concept.summary;
-    if(figure){
-      const art = conceptDiagramData[conceptGraphDiagramIds[id] || 'quantum-'+id];
-      const image=figure.querySelector('img');
-      figure.hidden=!art;
-      if(art){image.src=art.src; image.alt=art.alt; figure.querySelector('figcaption').textContent=art.credit;}
-    }
-    goal.hidden = !concept.goal;
     if (page) {
-      // Each concept has its own page (tools/build-concept-pages.py); the two maths concepts keep their general names.
-      // 觀念卡在原地打開（concept-card.js）；沒有載入時連到觀念路線並打開同一張卡。
-      const card = {'probability-density':'math-probability-density','expectation-value':'math-expectation-value'}[id] || `quantum-${id}`;
+      // 點觀念時在原地打開觀念卡（concept-card.js）；沒有載入時連到觀念路線並打開同一張卡。
       const pageLink = page.querySelector('a');
-      pageLink.href = `series-quantum.html?concept=${card}#route-${card}`;
-      pageLink.dataset.conceptCard = card;
+      pageLink.href = `series-quantum.html?concept=${concept.card}#route-${concept.card}`;
+      pageLink.dataset.conceptCard = concept.card;
       pageLink.textContent = `打開「${concept.title}」觀念卡`;
       page.hidden = false;
     }
-    goal.querySelector('span').textContent = concept.goal ?? '';
     const links = trace.get(id);
-    const suggested = links.find(link => link.id === concept.next);
-    next.hidden = !suggested;
-    if (suggested) {
-      const link = next.querySelector('a');
-      link.href = hashPrefix + suggested.id;
-      link.textContent = concepts[suggested.id].title;
-    }
     const requirements=prerequisites[id]??{};
     prereq.querySelector('ul').replaceChildren(...Object.entries(requirements).map(([target,reason])=>
       makeNeighbor(concepts[target].title,hashPrefix+target,reason)));
     prereq.hidden=!Object.keys(requirements).length;
-    const choices = links.filter(link => link !== suggested && !Object.hasOwn(requirements,link.id)).map(({id: target, reason}) =>
+    const choices = links.filter(link => !Object.hasOwn(requirements,link.id)).map(({id: target, reason}) =>
       makeNeighbor(concepts[target].title, hashPrefix + target, reason));
-    const demos = (concept.experiments ?? []).map(key => {
-      const resource = resources[key];
-      return makeNeighbor(resource.title, withConcept(resource.href, id), resource.summary, 'experiment');
-    });
-    const visible = choices.slice(0, Math.max(1, 4 - demos.length)).concat(demos.slice(0, 3));
-    const overflow = choices.slice(Math.max(1, 4 - demos.length)).concat(demos.slice(3));
+    const visible = choices.slice(0, 4);
+    const overflow = choices.slice(4);
     relatedTitle.hidden = !visible.length;
-    relatedTitle.textContent = demos.length ? '延伸概念與實驗' : '延伸概念';
+    relatedTitle.textContent = '延伸概念';
     const extraList = extra.querySelector('ul');
     neighbors.replaceChildren(...visible);
     neighbors.style.setProperty('--neighbor-count', visible.length);
     extraList.replaceChildren(...overflow);
     extra.hidden = !overflow.length;
     extra.open = false;
-    renderResources(reading, concept.reading, id);
+  }
+
+  // 在知識圖上點觀念，直接在原地打開它的觀念卡；觀念卡沒有載入時才打開旁邊的說明欄。
+  function openConcept(id, opener, focusHeading) {
+    const card = concepts[id]?.card;
+    if (card && window.ConceptCard?.has(card)) return window.ConceptCard.open(card, opener);
+    showDetail(opener, focusHeading);
   }
 
   find.addEventListener('click', () => setSearchOpen(search.hidden));
@@ -375,10 +317,14 @@
     // Keep shareable concept URLs and history without scrolling to the fragment.
     if (location.hash !== hash) history.pushState(null, '', hash);
     render(true);
-    showDetail(link, event.detail === 0 || detail.contains(link));
+    openConcept(hashId(), link, event.detail === 0 || detail.contains(link));
   });
   showFirstVisit();
   render();
   window.addEventListener('hashchange', () => render());
-  if (location.hash.startsWith(hashPrefix)) showDetail();
+  // concept-card.js 在這支程式之後載入，所以等整頁的程式都跑完再打開。
+  if (location.hash.startsWith(hashPrefix)) {
+    const arrive = () => { const id = hashId(); if (trace.has(id)) openConcept(id); else showDetail(); };
+    if (document.readyState === 'loading') addEventListener('DOMContentLoaded', arrive, {once: true}); else arrive();
+  }
 })();
