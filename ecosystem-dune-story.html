@@ -1,192 +1,212 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="zh-Hant">
 <head>
-<script src="search-hit-reveal.js?v=2" defer></script><script src="article-resume-index.js?v=diagram-1" defer></script><script src="reading-progress.js?v=4" defer></script><script src="article-flow.js?v=diagram-1" defer></script>
+<script src="search-hit-reveal.js?v=2" defer></script><script src="article-resume-index.js?v=eco-3" defer></script><script src="reading-progress.js?v=4" defer></script><script src="article-flow.js?v=diagram-1" defer></script>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="臺灣生態系教學。強風吹過草坡和沙丘，植物怎麼站穩？">
-  <title>強風吹過草坡和沙丘，植物怎麼站穩？｜互動知識實驗室</title>
+  <meta name="description" content="臺灣生態系教學。草坡的禾草從基部長出鬚根，沙丘的馬鞍藤沿貼地的莖在節上長根。比較兩種抓住地面的方式。">
+  <title>草坡與沙丘：強風吹過，植物怎麼站穩？｜互動知識實驗室</title>
   <link rel="stylesheet" href="ecosystems.css">
-<link rel="stylesheet" href="ecosystem-reader.css"><link rel="stylesheet" href="article-card-return.css"><link rel="stylesheet" href="article-reading-theme.css?v=11"><link rel="stylesheet" href="reader-rail-pilot.css"><link rel="stylesheet" href="dune-root-reader.css"><style>
-  /* Reserve the existing crop and both instances of the root diagram independently. */
-  .dune-cover-image .dune-cover-slot{position:relative;aspect-ratio:2.12;width:100%;min-width:0}
-  .dune-root-pair .dune-root-slot{position:relative;aspect-ratio:760/280;width:100%;min-width:0}
-  .dune-cover-slot>[data-image-fallback]:not([hidden]),.dune-root-slot>[data-image-fallback]:not([hidden]){position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;align-items:center;box-sizing:border-box;margin:0;text-align:center;color:#245343;background:#edf2e7}
-  .dune-cover-slot>[data-image-fallback] br{display:none}
-  .dune-root-slot>[data-image-fallback]:not([hidden]){padding:.35rem;gap:.15rem;font-size:.85rem;line-height:1.35}
-  .dune-alt-for-reader{position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
-</style><style>
-#dune-diagram{max-width:850px;margin:1rem auto;padding:clamp(.75rem,3vw,1.5rem);box-sizing:border-box;color:#244538;background:#f7f8ee;border:1px solid #b7c8a7;border-radius:18px;line-height:1.65}
-#dune-diagram h1{font-size:clamp(1.4rem,4vw,2.15rem);line-height:1.3;margin:.35rem 0 .65rem;color:#244538}#dune-diagram h2{font-size:1.15rem;color:#244538;margin:.25rem 0 .5rem}
-#dune-diagram .dune-kicker{margin:0;font-size:.88rem;color:#476b42;font-weight:700}#dune-diagram .dune-lead{font-size:1rem;margin:.5rem 0 1rem}
-#dune-diagram .dune-compare{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem}#dune-diagram figure{min-width:0;margin:0;padding:.7rem;background:#fff;border:1px solid #d3dec9;border-radius:12px}#dune-diagram svg{display:block;width:100%;height:auto;overflow:hidden}#dune-diagram figcaption{font-size:.94rem;margin:.4rem 0 0;color:#35543c}
-#dune-diagram .dune-test{border-top:1px solid #c4d1b5;margin-top:1rem;padding-top:.7rem}#dune-diagram [data-dune-controls]:not([hidden]){display:flex;flex-wrap:wrap;gap:.5rem}#dune-diagram button{min-height:44px;padding:.5rem 1rem;border:1px solid #548759;border-radius:8px;background:#fff;color:#244538;font:600 1rem inherit;cursor:pointer}#dune-diagram button[aria-pressed=true]{background:#2c6444;color:#fff}#dune-diagram button:focus-visible{outline:3px solid #ba733d;outline-offset:3px}#dune-diagram [hidden]{display:none!important}#dune-diagram [data-dune-root="C"].exposed{stroke:#8b7657;stroke-dasharray:5 3}
-#dune-diagram .dune-limit,#dune-diagram .dune-sources{font-size:.88rem;margin:.5rem 0;color:#44604d}#dune-diagram a{color:#275f46;text-decoration:underline;overflow-wrap:anywhere}
-#dune-reading{margin:1rem auto;min-width:0}#dune-reading>summary{padding:.75rem;border:1px solid #a6b9a6;background:#edf2e7;color:#244538;border-radius:10px;cursor:pointer;font-weight:700}#dune-reading:not([open]){display:block}
-@media(max-width:600px){#dune-diagram .dune-compare{grid-template-columns:minmax(0,1fr);gap:.65rem}#dune-diagram figure{padding:.45rem}#dune-diagram{padding:.65rem;margin:.65rem 0}}
-</style><link rel="stylesheet" href="dune-editorial-board.css?v=reference-grid-r1">  <link rel="stylesheet" href="diagram-reader.css?v=1">
+  <link rel="stylesheet" href="ecosystem-reader.css">
+  <link rel="stylesheet" href="article-card-return.css">
+  <link rel="stylesheet" href="article-reading-theme.css?v=11">
+  <link rel="stylesheet" href="reader-rail-pilot.css?v=caption-1">
+  <link rel="stylesheet" href="diagram-reader.css?v=1">
+  <link rel="stylesheet" href="eco-story.css?v=6">
   <script src="diagram-reader.js?v=1" data-ecology defer></script>
-<style id="dune-source-editorial-r1">
-#diagram #sources{padding:clamp(14px,2.25vw,24px);border-radius:14px;background:#fbfaf6}
-#diagram #sources h3{font-size:1.06rem;margin:1.2rem 0 .7rem;padding-bottom:.4rem;border-bottom:2px solid #d8d5ba}
-#diagram #sources .diagram-plates{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.55rem .8rem;margin:0}
-#diagram #sources .diagram-plates>li{padding:.72rem .75rem;margin:0;border:1px solid #e0dfce;border-radius:.65rem;background:#fff;min-width:0}
-#diagram #sources .diagram-plates>li>div{display:grid;grid-template-columns:auto minmax(0,1fr);gap:.65rem;align-items:start;min-width:0}
-#diagram #sources .diagram-plates a[data-diagram-asset]{min-height:44px;min-width:54px;justify-content:center;padding:.32rem .55rem}
-#diagram #sources .diagram-plates [data-dune-original-preview]{max-width:100%;min-width:0}
-#diagram #sources .diagram-plates .book-attribution{display:block;margin-top:.35rem}
-#diagram #sources .diagram-references{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 .9rem;margin:0}
-#diagram #sources .diagram-references>.source-item{margin:0;padding:.38rem 0;border-bottom:1px solid #e4e0d2;min-width:0;font-size:.91rem}
-#diagram #sources .diagram-references>.source-item>a{padding:0;max-width:100%;overflow-wrap:anywhere}
-#diagram #sources .dune-source-more{grid-column:1/-1;margin:.45rem 0 0;border:1px solid #dedbc6;background:#fff;border-radius:.6rem;min-width:0}
-#diagram #sources .dune-source-more>summary{font-weight:650;color:#285747;cursor:pointer;padding:.7rem .8rem;min-height:44px;box-sizing:border-box}
-#diagram #sources .dune-source-more>summary:focus-visible{outline:2px solid #125849;outline-offset:3px}
-#diagram #sources .dune-source-rest{padding:0 .8rem .7rem}
-@media(max-width:700px){#diagram #sources .diagram-plates,#diagram #sources .diagram-references{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:360px){#diagram #sources .diagram-plates>li{padding:.65rem .5rem}#diagram #sources .diagram-plates>li>div{gap:.5rem}}
-</style>
-<style id="dune-story-r2">
-#dune-diagram .dune-story-surface{margin:1rem 0 1.3rem}
-#dune-diagram .dune-story-kicker{font-size:.84rem;font-weight:750;letter-spacing:.04em;color:#a46a35;margin:.2rem 0}
-#dune-diagram .dune-story-surface h2,#dune-diagram .dune-story-stage h2{font-size:clamp(1.15rem,2.4vw,1.5rem);color:#294c43;margin:.2rem 0 .75rem}
-#dune-diagram .dune-story-photos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
-#dune-diagram .dune-story-photos figure{margin:0;padding:8px;background:#fbfaf5;border:1px solid #e1dbc8;border-radius:12px;min-width:0}
-#dune-diagram .dune-story-photos img{display:block;width:100%;aspect-ratio:3/2;height:auto;object-fit:contain;background:#e9ebdd;border-radius:8px}
-#dune-diagram .dune-story-photos figcaption{display:flex;flex-direction:column;gap:.25rem;line-height:1.5;margin:.5rem 0 0;color:#40534a;font-size:.91rem}
-#dune-diagram .dune-story-photos strong{color:#234c44;font-size:1.03rem}
-#dune-diagram .dune-story-photos small{font-size:.82rem;color:#53685c}
-#dune-diagram .dune-story-note{font-size:.84rem;color:#56655c;line-height:1.55;margin:.65rem 0}
-#dune-diagram .dune-story-stage{margin:1.2rem 0 .55rem;padding:.65rem .9rem;border-left:4px solid #a7a779;background:#f3f2e7}
-#dune-diagram .dune-story-stage h2{margin:.15rem 0 .35rem}
-#dune-diagram .dune-story-stage p:last-child{margin:0;font-size:.93rem;line-height:1.5}
-#dune-diagram .dune-story-answer{margin:1rem 0;padding:.8rem 1rem;background:#e5ecda;border-left:4px solid #72916b;border-radius:7px;color:#294d3d}
-#dune-diagram .dune-story-answer p{margin:.35rem 0 0;line-height:1.6}
-@media(max-width:700px){#dune-diagram .dune-story-photos{gap:7px}#dune-diagram .dune-story-photos figure{padding:5px}#dune-diagram .dune-story-photos figcaption{font-size:.82rem}#dune-diagram .dune-story-photos strong{font-size:.92rem}#dune-diagram .dune-story-photos small{font-size:.78rem}}
-@media(max-width:360px){#dune-diagram .dune-story-photos{grid-template-columns:minmax(0,1fr)}#dune-diagram .dune-story-photos figcaption{font-size:.87rem}}
-
-/* Preserve the actual visual story order instead of the older test-first grid. */
-#dune-diagram{grid-template-areas:"kicker" "title" "lead" "storysurface" "storystage" "compare" "test" "storyanswer" "limit" "sources"}
-#dune-diagram>.dune-story-surface{grid-area:storysurface}
-#dune-diagram>.dune-story-stage{grid-area:storystage}
-#dune-diagram>.dune-story-answer{grid-area:storyanswer}
-#dune-diagram .dune-test{display:block}
-#dune-diagram .dune-test h2{margin:.2rem 0 .45rem}
-#dune-diagram .dune-test #dune-result{margin:.6rem 0 0}
-#dune-diagram .dune-story-photos>figure{order:0}
-#dune-diagram .dune-compare>figure{order:0}
-@media(max-width:760px){
-#dune-diagram .dune-story-photos>figure:first-child,#dune-diagram .dune-story-photos>figure:last-child{border:1px solid #e1dbc8;padding:5px;order:0}
-#dune-diagram .dune-compare>figure:first-child{border:0;padding:.2rem 0;order:0}
-#dune-diagram .dune-compare>figure:last-child{border:0;border-top:1px solid #d8cec0;padding:.75rem 0 .2rem;order:0}
-}
-</style>
-
-<style id="dune-magazine-r3">
-#dune-diagram{--dune-r3-paper:#f5efe1;--dune-r3-ink:#21483f;--dune-r3-olive:#507145;--dune-r3-rust:#a34d31;grid-template-areas:"kicker" "title" "lead" "storystage" "compare" "rootstrip" "test" "storysurface" "storyanswer" "limit" "sources"!important;background:var(--dune-r3-paper)!important}
-#dune-diagram>.dune-kicker{color:var(--dune-r3-rust);font-weight:850;letter-spacing:.1em;padding:8px 0 0;border-top:8px solid var(--dune-r3-ink);margin:0}
-#dune-diagram h1#dune-diagram-title{font-size:clamp(2rem,4.2vw,3.8rem)!important;font-weight:900;line-height:1.1!important;letter-spacing:-.03em;margin:6px 0 4px;color:#21483f}
-#dune-diagram .dune-lead{font-size:clamp(1rem,1.65vw,1.2rem);line-height:1.45;font-weight:650;padding:0 0 11px;border-bottom:1px solid #aeb69f;margin:0}
-#dune-diagram .dune-story-stage{grid-area:storystage!important;background:none!important;border:0!important;margin:12px 0 0!important;padding:0!important}
-#dune-diagram .dune-story-stage h2{font-size:clamp(1.4rem,2.7vw,2.25rem)!important;font-weight:900;color:#21483f;margin:.25rem 0 .4rem!important}
-#dune-diagram .dune-story-stage .dune-story-kicker,#dune-diagram .dune-story-surface .dune-story-kicker,#dune-diagram .dune-test .dune-story-kicker{font-weight:900;color:#a34d31;letter-spacing:.07em}
-#dune-diagram>.dune-compare{grid-area:compare!important;display:grid!important;grid-template-columns:minmax(0,.94fr) minmax(0,1.06fr)!important;gap:19px!important;align-items:start;margin:0;padding:0}
-#dune-diagram>.dune-compare>figure{min-width:0!important;display:block!important;background:none!important;border:0!important;border-radius:0!important;box-shadow:none!important;padding:0!important;margin:0!important;order:0!important}
-#dune-diagram>.dune-compare>figure h2{font-size:clamp(1.12rem,2vw,1.55rem)!important;font-weight:900;color:#21483f;border-top:5px solid #507145;padding:7px 0 5px;margin:0!important;line-height:1.2}
-#dune-diagram>.dune-compare>figure:nth-child(2) h2{border-color:#a34d31}
-#dune-diagram>.dune-compare svg{width:100%!important;height:auto!important;max-width:none!important;display:block}
-#dune-diagram .dune-r3-caption{display:block!important;margin:4px 0 0!important;padding:0!important;font-size:.96rem;color:#40564b;line-height:1.45}
-#dune-diagram .dune-r3-callout{display:flex;align-items:center;gap:8px;padding:5px 0;border-bottom:1px solid #c9cdb9}
-#dune-diagram .dune-r3-callout b{display:grid;place-items:center;width:30px;height:30px;min-width:30px;border:2px solid #fff;border-radius:50%;background:#285543;color:#fff;font-size:17px;font-weight:900;line-height:1;box-sizing:border-box}
-#dune-diagram .dune-r3-caption>p{margin:.4rem 0 0;font-size:.92rem;font-weight:700;color:#285543;line-height:1.4}
-#dune-diagram>.dune-r3-strip{grid-area:rootstrip;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:9px;padding:9px 13px;background:#31584b;color:#fff;border-left:7px solid #ecbd72;margin:0 0 12px;font-size:.92rem;line-height:1.35}
-#dune-diagram>.dune-r3-strip>b{color:#ffdb8b;font-size:1rem;text-align:center}
-#dune-diagram>.dune-r3-strip>span:last-child{text-align:right}
-#dune-diagram .dune-test{grid-area:test!important;background:#e6e8d7!important;border:0!important;border-top:4px solid #507145!important;border-radius:0!important;padding:10px 14px!important;margin:0 0 15px!important}
-#dune-diagram .dune-test h2{font-size:clamp(1.2rem,2.3vw,1.65rem)!important;font-weight:850;margin:.15rem 0 .4rem!important}
-#dune-diagram .dune-test #dune-result{line-height:1.45}
-#dune-diagram .dune-story-surface{grid-area:storysurface!important;border-top:3px solid #a34d31;padding:8px 0 0;margin:8px 0 0!important}
-#dune-diagram .dune-story-surface h2{font-size:1.25rem!important;font-weight:850;margin:.15rem 0 .55rem!important}
-#dune-diagram .dune-story-photos{gap:12px!important}
-#dune-diagram .dune-story-photos>figure{padding:0!important;border:0!important;border-radius:0!important;background:none!important;order:0!important}
-#dune-diagram .dune-story-photos>figure img{border-radius:0!important;aspect-ratio:auto!important;width:100%;height:clamp(160px,20vw,240px)!important;object-fit:contain;background:#e7e7d7}
-#dune-diagram .dune-story-photos>figure figcaption{margin:4px 0!important;font-size:.89rem;line-height:1.4}
-#dune-diagram .dune-story-answer{grid-area:storyanswer!important;border-radius:0!important;border-left:6px solid #a34d31!important;background:#31584b!important;color:#fff!important;margin:10px 0!important;padding:.9rem 1rem!important}
-#dune-diagram .dune-story-answer strong{color:#ffdc91}
-#dune-diagram .dune-limit,#dune-diagram .dune-sources{font-size:.85rem;line-height:1.5}
-@media(max-width:760px){
-#dune-diagram>.dune-kicker{border-top-width:6px}
-#dune-diagram h1#dune-diagram-title{font-size:clamp(1.85rem,7vw,2.4rem)!important}
-#dune-diagram>.dune-compare{grid-template-columns:minmax(0,1fr)!important;gap:14px!important}
-#dune-diagram>.dune-compare>figure:first-child,#dune-diagram>.dune-compare>figure:last-child{padding:0!important;border:0!important}
-#dune-diagram .dune-r3-callout b{width:25px;height:25px;min-width:25px;font-size:15px}
-#dune-diagram>.dune-r3-strip{display:block;padding:8px 10px;font-size:.9rem}
-#dune-diagram>.dune-r3-strip>b,#dune-diagram>.dune-r3-strip>span{display:block;text-align:left!important;margin:3px 0}
-#dune-diagram>.dune-r3-strip>b{color:#ffdc91}
-#dune-diagram .dune-story-photos{grid-template-columns:minmax(0,1fr)!important;gap:10px!important}
-#dune-diagram .dune-story-photos>figure img{height:auto!important}
-}
-</style></head>
+  <style id="dune-page-extra">
+#diagram .lake-controls{display:flex;gap:.5rem;margin:0 0 .6rem}
+#diagram .lake-controls button{flex:1;min-height:44px;border:1px solid #91baaa;border-radius:10px;background:#fff;color:#234c3d;font:inherit;font-weight:700;cursor:pointer}
+#diagram .lake-controls button[aria-pressed="true"]{background:#236a55;border-color:#236a55;color:#fff}
+#diagram .lake-controls button:focus-visible{outline:3px solid #c5872d;outline-offset:2px}
+#diagram .lake-current{margin:.6rem 0 0;padding:.55rem .7rem;border-radius:10px;background:#e3f0ee;color:#204c45;font-size:.95rem;line-height:1.55}
+#diagram .dune-svg svg{display:block;width:100%;max-width:420px;height:auto;margin:.5rem auto}
+#diagram .est-steps{list-style:none;margin:.4rem 0 0;padding:0;display:grid;gap:.4rem}
+#diagram .est-steps li{display:grid;grid-template-columns:1.5rem 1fr;gap:.5rem;align-items:start;font-size:.95rem;line-height:1.6}
+#diagram .est-steps b{display:grid;place-items:center;width:1.5rem;height:1.5rem;border-radius:50%;background:#245b48;color:#fff;font-size:.8rem}
+#diagram .dune-panel-note{margin:.6rem 0 0;font-size:.9rem;color:var(--alp-muted,#4a6360)}
+  </style>
+</head>
 <body class="continuous-article reader-rail-pilot diagram-edition" data-reading-mode="scroll" data-article-layout>
 <header class="article-header"><a class="article-brand" href="index.html">互動知識實驗室</a><nav aria-label="圖解導覽"><span data-article-context><a class="back" href="ecosystems.html"><span aria-hidden="true">←</span>返回生態系總圖</a></span><a href="#sources" data-diagram-sources>圖片與來源</a></nav></header>
 <main class="article-flow wrap book-main" id="diagram">
-    <!-- article-classification:start --><nav class="article-classification" aria-label="文章分類" data-reading-article="ecosystem-dune-story.html">
-      <a href="articles.html?topic=ecology">生態</a>
-    </nav><!-- article-classification:end --><span id="article-toc" aria-hidden="true" style="display:block!important;box-sizing:border-box;width:1px;height:1px!important;min-height:0!important;margin:0!important;padding:0!important;border:0!important;background:transparent!important;scroll-margin-top:16px;pointer-events:none"></span>
-  <span id="dune-reading" aria-hidden="true" style="display:block!important;box-sizing:border-box;width:1px;height:1px!important;min-height:0!important;margin:0!important;padding:0!important;border:0!important;background:transparent!important;scroll-margin-top:16px;pointer-events:none"></span><section id="dune-diagram" class="dune-diagram" aria-labelledby="dune-diagram-title"><p class="dune-kicker">草坡與沙丘｜圖解</p><h1 id="dune-diagram-title">強風吹過草坡和沙丘，植物怎麼站穩？</h1><p class="dune-lead">都要抓住地面，有的根聚在草叢基部，有的根沿著貼地的莖長出。先看地下的根，再回到原始實拍。</p>
-<div class="dune-story-stage"><p class="dune-story-kicker">01｜根從哪裡開始</p><h2>看根從哪裡長出</h2><p>淺色是根、綠色是莖葉。兩個簡化機制圖用 A/B、C/D 標示根的起點與位置。</p></div><div class="dune-compare"><figure><h2>成叢禾草</h2><svg viewBox="0 0 300 210" role="img" aria-label="A 是草叢基部，鬚根向四周土壤分散；B 是根末端"><defs><pattern id="dune-earth" width="18" height="14" patternUnits="userSpaceOnUse"><path d="M3 4l4 1m8 6l-3 1" stroke="#967d4d" stroke-width="1.4"/></pattern></defs><rect width="300" height="210" rx="14" fill="#e8f1e3"/><path d="M0 90H300V210H0Z" fill="#cbb58a"/><path d="M0 90H300V210H0Z" fill="url(#dune-earth)"/><path d="M145 90Q104 28 66 25Q108 38 133 70Q105 18 124 8L146 67Q146 14 162 8L158 72Q188 15 213 20Q186 49 170 87Q219 50 244 57Q195 72 174 90Z" fill="#558554"/><g fill="none" stroke="#fff2cc" stroke-width="3.6" stroke-linecap="round"><path d="M144 90Q132 121 81 151T64 180M145 90Q116 117 105 154T82 190M149 90Q150 128 134 151T128 199M151 90Q157 133 155 161T169 194M155 90Q168 125 187 151T196 190M159 89Q186 121 225 145T251 170M160 90Q191 110 246 123"/><path d="M130 157l-16 10m62-19l12 17m-75-23l-17 6m99 5l24 5"/></g><g fill="#244d38" stroke="#fff" stroke-width="2"><circle cx="108" cy="81" r="15"/><circle cx="201" cy="190" r="15"/></g><g fill="#fff" font-weight="bold" font-size="17" text-anchor="middle"><text x="108" y="87">A</text><text x="201" y="196">B</text></g><path d="m123 83 22 7" stroke="#244d38" stroke-width="2"/></svg><figcaption class="dune-r3-caption"><div class="dune-r3-callout"><b>A</b><span>草叢基部發出多條鬚根。</span></div><div class="dune-r3-callout"><b>B</b><span>一條根的末端。</span></div><p>根集中從草叢基部伸入土裡。</p></figcaption></figure><figure><h2>馬鞍藤</h2><svg viewBox="0 0 300 210" role="img" aria-label="馬鞍藤的匍匐莖沿沙面延伸，C 是莖節的根，D 是沒有根的節間；右側另一節有根"><defs><pattern id="dune-grain" width="16" height="13" patternUnits="userSpaceOnUse"><g fill="#a87d40"><circle cx="4" cy="4" r="1.2"/><circle cx="12" cy="10" r="1"/></g></pattern></defs><rect width="300" height="210" rx="14" fill="#edf5e5"/><g data-dune-sand="intact"><path d="M0 90H300V210H0Z" fill="#dac18e"/><path d="M0 90H300V210H0Z" fill="url(#dune-grain)"/></g><g data-dune-sand="lost" hidden><path d="M0 90H12Q18 170 64 180Q106 170 119 90H300V210H0Z" fill="#dac18e"/><path d="M0 90H12Q18 170 64 180Q106 170 119 90H300V210H0Z" fill="url(#dune-grain)"/><path d="M14 90H118" stroke="#93683c" stroke-width="2" stroke-dasharray="5 4"/></g><g fill="none" stroke="#fff2cc" stroke-width="4" stroke-linecap="round"><path data-dune-root="C" d="M52 86q-5 22 0 40t-7 46M52 118q-13 9-13 24m13-8 15 19"/><path d="M151 87q-9 25 0 46t-8 50m7-43 15 17m-16-5-17 12M255 87q-5 23-8 39t5 56m-5-43-17 14m18-4 16 17"/></g><path d="M8 85Q30 89 52 86T151 87T255 87L290 84" stroke="#4d854b" stroke-width="5" fill="none" stroke-linecap="round"/><g fill="#65a957" stroke="#387348" stroke-width="1.4"><path d="M52 86L65 48Q38 44 41 28Q45 16 60 28Q70 12 82 25Q91 40 65 48Z"/><path d="M151 87L140 49Q111 48 116 30Q122 16 136 28Q148 12 159 26Q170 43 140 49Z"/><path d="M255 87L243 48Q219 46 220 30Q225 15 241 28Q250 13 263 25Q275 39 243 48Z"/></g><g fill="#f5ffd9" stroke="#4e8147" stroke-width="2"><circle cx="52" cy="86" r="4"/><circle cx="151" cy="87" r="4"/><circle cx="255" cy="87" r="4"/></g><g fill="#244d38" stroke="white" stroke-width="2"><circle cx="27" cy="70" r="15"/><circle cx="208" cy="57" r="15"/></g><g fill="white" font-weight="bold" font-size="17" text-anchor="middle"><text x="27" y="76">C</text><text x="208" y="63">D</text></g><path d="M39 78L52 86M208 72V86" stroke="#244d38" stroke-width="2"/><g data-dune-sand="lost" hidden><ellipse cx="255" cy="133" rx="28" ry="53" stroke="#337443" stroke-width="3" stroke-dasharray="5 3" fill="none"/><text x="255" y="201" font-size="16" text-anchor="middle" font-weight="bold" fill="#214a32">仍有支撐</text></g></svg><figcaption class="dune-r3-caption"><div class="dune-r3-callout"><b>C</b><span>莖節長根。</span></div><div class="dune-r3-callout"><b>D</b><span>兩節之間不是根。</span></div><p>莖貼地延伸，可在多個節長出根。</p></figcaption></figure></div><div class="dune-r3-strip"><span>禾草｜根從基部集中伸出</span><b>兩種起點</b><span>馬鞍藤｜沿貼地的莖，多個節可以長根</span></div><div class="dune-test"><p class="dune-story-kicker">02｜少了一處沙會怎樣？</p><h2>想一想：C 下方的沙被吹走，哪裡還可能抓住沙？</h2><p class="dune-story-note">切換前後只比較根與沙的接觸，不是在量實際風力或抗拔力。</p><div data-dune-controls hidden><button type="button" data-dune-mode="intact" aria-pressed="true">沙都在</button><button type="button" data-dune-mode="lost" aria-pressed="false">C 的沙移走</button></div><p id="dune-result" role="status" aria-live="polite">原本 C 和遠處的節都連著沙。切換條件，比較哪一處的根仍有沙支撐。</p><noscript><p>C 的沙移走後，右邊仍埋在沙中的根可能拉住同一株；D 是節間，並不是根。</p></noscript></div><div class="dune-story-surface"><p class="dune-story-kicker">03｜回到原始照片</p><h2>地上的線索，地下的證據</h2><div class="dune-story-photos">
-<figure><img src="assets/eco-grassland.webp" alt="擎天崗晨霧草坡、低矮植被與步道" loading="eager"><figcaption><strong>擎天崗草坡｜實拍</strong><span>草坡覆滿低矮植被。照片不足以辨認草種或看見地下根。</span><small>Junyu-K · CC BY 4.0 · <a href="#plate-1">完整出處</a></small></figcaption></figure>
-<figure><img src="assets/eco-dune.webp" alt="宜蘭海邊馬鞍藤，枝葉沿沙面生長" loading="eager"><figcaption><strong>宜蘭海邊馬鞍藤｜實拍</strong><span>沿葉找到貼地伸展的莖；沙下的根要靠圖解和植物資料理解。</span><small>蒹瑜 · CC0 1.0 · <a href="#plate-2">完整出處</a></small></figcaption></figure></div><p class="dune-story-note">不同地點的原實拍，不是同一株植物或同一風速下的對照實驗。</p></div>
-<div class="dune-story-answer"><strong>回到問題：站穩的方式不只一種</strong><p>草叢從基部長出多條根；馬鞍藤則靠貼地的莖，在不同節長出根。根可以與周圍土粒、沙粒接觸，有助固定植物與土粒，但不能從示意判斷哪一種抗風力更強。</p></div><p class="dune-limit">示意圖不依比例，不能讀出實測根深、根密度、固沙量或吹蝕速率。左圖不代表已辨識擎天崗草種；右圖不代表已量測一株馬鞍藤的固定力。</p><p class="dune-sources">依據：<a href="https://forages.oregonstate.edu/regrowth/developmental-phases/vegetative-phase/crown">奧勒岡州立大學｜禾草基部構造</a> · <a href="https://www.taiwan.nps.gov.tw/home/zh-tw/eco-gallery/21644.html">臺灣國家公園｜馬鞍藤莖節與根</a> · <a href="#sources">完整來源</a> · <a href="#plate-3">查看沙丘圖與實拍</a></p></section>
-    <nav class="diagram-cards" id="terms" aria-label="相關知識卡">
-      <h2>相關知識卡</h2>
-      <div><a href="eco-cards.html#beach-morning-glory">馬鞍藤</a>
-        <a href="eco-cards.html#stolon">匍匐莖</a>
-        <a href="eco-cards.html#fibrous-roots">鬚根</a>
-        <a href="eco-cards.html#miscanthus">芒草</a>
-        <a href="eco-cards.html#oriental-skylark">小雲雀</a>
-        <a href="eco-cards.html#antlion">蟻獅</a></div>
-    </nav>
-    <section class="diagram-sources" id="sources" aria-labelledby="diagram-sources-title">
-      <h2 id="diagram-sources-title"><span id="page=sources">圖片與資料來源</span></h2>
-      <h3>圖片出處</h3>
-      <ol class="diagram-plates">
-        <li id="plate-1"><div id="page=start"><a href="assets/eco-grassland.webp" data-diagram-asset aria-label="放大圖片 · 擎天崗的草坡與圍欄步道，上方罩著晨霧">看圖 1</a><span>實拍｜晨霧中的擎天崗。請看前景的草坡，再沿著步道看向後方。<span class="book-attribution"><a data-cover-credit="Junyu-K · CC BY 4.0" href="https://commons.wikimedia.org/wiki/File:202506_%E6%97%A9%E6%99%A8%E8%B5%B7%E9%9C%A7%E7%9A%84%E6%93%8E%E5%A4%A9%E5%B4%97%E8%8D%89%E5%8E%9F_02.jpg">Junyu-K｜原始照片</a> · <a data-cover-license href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> · 本站縮圖，頁面預覽略裁</span></span></div></li>
-        <li id="plate-2"><div id="page=concept-1"><a href="assets/eco-dune.webp" data-diagram-asset aria-label="放大圖片 · 宜蘭海邊的馬鞍藤，枝葉沿著地表生長">看圖 2</a><span>實拍｜宜蘭海邊的馬鞍藤。沿葉柄找貼地的莖；照片看不見沙下的根。<br>
-    <a href="https://commons.wikimedia.org/wiki/File:%E6%B5%B7%E9%82%8A_%E9%A6%AC%E9%9E%8D%E8%97%A4_%28Ipomoea_pes-caprae%29.jpg">蒹瑜</a> · <a href="https://creativecommons.org/publicdomain/zero/1.0/">CC0 1.0</a> · 本站縮圖</span></div></li>
-        <li id="plate-3"><div id="dune-root-origins"><a href="assets/dune-root-origins.svg" data-diagram-asset aria-label="放大圖片 · 兩幅地下剖面。在左圖，細根從 A 所在的草叢基部向土裡伸展，B 標在一條根的末端。右圖的橫莖在數個位置連著葉柄和下方的根，C 指其中一處；D 指兩處之間的莖段。">看圖 3</a><span><span data-dune-original-preview="roots" style="display:block"><a href="assets/dune-root-origins.svg" aria-label="查看完整地下剖面" style="display:block"><img src="assets/dune-root-origins.svg" width="760" height="280" loading="lazy" alt="兩幅地下剖面。在左圖，細根從 A 所在的草叢基部向土裡伸展，B 標在一條根的末端。右圖的橫莖在數個位置連著葉柄和下方的根，C 指其中一處；D 指兩處之間的莖段。" style="display:block;max-width:100%;width:100%;height:auto;max-inline-size:20rem;margin:0 0 .45rem;object-fit:contain"></a></span>淺色是根，綠色是莖葉。構造示意，不依比例。</span></div></li>
-        <li id="plate-4"><div id="habitats"><a href="assets/dune-switchgrass-full.webp" data-diagram-asset aria-label="放大圖片 · 平放的柳枝稷，右側草莖基部連著向左散開的許多細根。">看圖 4</a><span><span data-dune-original-preview="switchgrass" style="display:block"><a href="assets/dune-switchgrass-full.webp" aria-label="查看柳枝稷全株原圖" style="display:block"><img src="assets/dune-switchgrass-detail.webp" width="960" height="450" loading="lazy" alt="平放的柳枝稷，右側草莖基部連著向左散開的許多細根。" style="display:block;max-width:100%;width:100%;height:auto;max-inline-size:20rem;margin:0 0 .45rem;object-fit:contain"></a></span>實拍｜柳枝稷（<i lang="la">Panicum virgatum</i>）的鬚根。圖中植株平放，右側是莖葉。取自美國 The Land Institute 的植株影像。<span class="book-attribution"><a href="https://commons.wikimedia.org/wiki/File:Switchgrass_roots.jpg">Dehaan／原圖來源 Steve Renich</a> · <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a> · 局部裁切，點圖可看全株。</span></span></div></li>
-        <li id="plate-5"><div><a href="assets/eco-evidence-miscanthus.webp" data-diagram-asset aria-label="放大圖片 · 五節芒長葉向外彎，莖頂展開多枝羽毛狀花序">看圖 5</a><span>實拍 · <a href="https://www.inaturalist.org/photos/324131894">潘立傑 LICHIEH_PAN</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>。臺中觀察照，作為五節芒花序的對照。成叢禾草示意不指定到種，也不能據此認定擎天崗草種。 站內等比縮圖並轉為 WebP。</span></div></li>
-        <li id="plate-6"><div id="page=habitat-2"><a href="assets/dune-antlion-pit-880.webp" data-diagram-asset aria-label="放大圖片 · 鬆沙上有幾個圓坑，坑壁從邊緣斜向中央低處；看不見幼蟲。">看圖 6</a><span><span data-dune-original-preview="antlion" style="display:block"><a href="assets/dune-antlion-pit-880.webp" aria-label="查看蟻蛉坑大圖" style="display:block"><img src="assets/dune-antlion-pit-440.webp" srcset="assets/dune-antlion-pit-440.webp 440w, assets/dune-antlion-pit-880.webp 880w" sizes="(max-width: 600px) 80vw, 440px" width="440" height="354" alt="鬆沙上有幾個圓坑，坑壁從邊緣斜向中央低處；看不見幼蟲。" loading="lazy" style="display:block;max-width:100%;width:100%;height:auto;max-inline-size:20rem;margin:0 0 .45rem;object-fit:contain"></a></span>實拍｜匈牙利基什孔國家公園，非臺灣現地。<span class="book-attribution"><a href="https://commons.wikimedia.org/wiki/File:Funnel_trap_antilon_larva_Fangtrichter_Ameisenl%C3%B6we.jpg">Mike Duchstein</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a> · 等比縮圖，未裁切。</span></span></div></li>
-        <li id="plate-7"><div><a href="assets/dune-antlion-larva-880.webp" data-diagram-asset aria-label="放大圖片 · 手掌上的一隻蟻蛉幼蟲，頭部前方伸出一對向內彎的大顎。">看圖 7</a><span>實拍 · <a href="https://commons.wikimedia.org/wiki/File:Myrmeleon_bore_larva_on_hand.jpg">Anders Endrestøl／Norsk institutt for naturforskning</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>。頭前方可見一對彎曲的大顎。照片中是 Myrmeleon bore 的幼蟲，拍攝地未註明。本站等比縮圖。</span></div></li>
-        <li id="plate-8"><div id="page=practice"><a href="assets/dune-root-origins.svg" data-diagram-asset aria-label="放大圖片 · 兩幅地下剖面。在左圖，細根從 A 所在的草叢基部向土裡伸展，B 標在一條根的末端。右圖的橫莖在數個位置連著葉柄和下方的根，C 指其中一處；D 指兩處之間的莖段。">看圖 8</a><span>回到前面的根系示意。這次比較 C 附近的沙移走後，其他根的位置。</span></div></li>
-      </ol>
-      <h3>資料依據</h3>
-      <div class="diagram-references"><p class="source-item"><a href="https://forages.oregonstate.edu/regrowth/developmental-phases/vegetative-phase/crown">奧勒岡州立大學｜禾草的基部構造</a></p>
-<p class="source-item"><a href="https://www.taiwan.nps.gov.tw/home/zh-tw/eco-gallery/21644.html">臺灣國家公園｜馬鞍藤的莖節與根</a></p>
-<p class="source-item"><a href="https://www.nlma.gov.tw/ch/titlelist/embedded/15109">國土管理署｜沙岸植物與分布</a></p>
-<details class="dune-source-more"><summary>查看完整來源（另11項）</summary><div class="diagram-references dune-source-rest">
-<p class="source-item"><a href="https://plant.tbn.org.tw/data/query?ft=taxonbioidplus%3A8091">臺灣維管束植物觀察｜芒屬</a></p>
-<p class="source-item"><a href="https://www.links.taichung.gov.tw/837108/2758517/2758582/2758864/2758894">臺中市海岸資源漁業發展所｜馬鞍藤的形態與固沙作用</a></p>
-<p class="source-item">教材｜《高中基礎生物（下）》6-3，頁 144–146</p>
-<p class="source-item"><a href="https://www.ymsnp.gov.tw/ch/specialreport/recreation/1096">陽明山國家公園｜擎天崗的草原環境與鳥類</a></p>
-<p class="source-item"><a href="https://www.taiwan.nps.gov.tw/home/zh-tw/live/30184.html">臺灣國家公園｜擎天崗的放牧歷史與草原變化</a></p>
-<p class="source-item"><a href="https://extension.okstate.edu/fact-sheets/turfgrass-a-middle-school-curriculum">奧克拉荷馬州立大學推廣部｜草根如何減少土壤流失</a></p>
-<p class="source-item"><a href="https://www.forest.gov.tw/file/62196">林務局｜濱海植群樣區調查</a></p>
-<p class="source-item"><a href="https://agris.fao.org/search/en/providers/122535/records/65dfc0b54c5aef494fe50b56">北門海岸｜沙丘復育試驗（FAO AGRIS 摘要）</a></p>
-<p class="source-item"><a href="https://jmstt.ntou.edu.tw/journal/vol24/iss5/15/">國立臺灣海洋大學期刊｜四草海岸沙丘復育試驗</a></p>
-<p class="source-item"><a href="https://forestry.kinmen.gov.tw/cp.aspx?n=C51C5EC7256B52B6" target="_blank" rel="noopener noreferrer">金門的海岸植群資料</a></p>
-<p class="source-item"><a href="https://nhuir.nhu.edu.tw/ir/handle/987654321/30111" target="_blank" rel="noopener noreferrer">南投九份二山的崩塌地研究</a></p>
-</div></details>
-</div>
+  <!-- article-classification:start --><nav class="article-classification" aria-label="文章分類" data-reading-article="ecosystem-dune-story.html">
+    <a href="articles.html?topic=ecology">生態</a>
+  </nav><!-- article-classification:end -->
+
+  <div class="alpine-board eco-story" id="dune-diagram" role="region" aria-labelledby="dune-diagram-title">
+    <header class="alp-hero-head"><span id="article-toc" aria-hidden="true"></span><span id="dune-reading" aria-hidden="true"></span>
+      <p class="alp-eyebrow">草坡與沙丘｜根怎麼抓住地面</p>
+      <h1 class="alp-title" id="dune-diagram-title">草坡與沙丘<span>強風吹過，植物怎麼站穩？</span></h1>
+      <p class="alp-lead">草坡和沙丘上的植物，都要抓住腳下的土或沙。有的根聚在草叢基部，有的根沿著貼地的莖一節一節長出。先看兩張實拍，再看地下的根從哪裡開始。</p>
+      <p class="alp-hint-note alp-lead-hint">文中帶虛線底線的詞彙，點一下可展開小卡。</p>
+      <ul class="alp-chapter-nav" aria-label="章節快速跳轉">
+        <li><a href="#dune-root-origins">01 根從哪裡長出</a></li>
+        <li><a href="#dune-test">02 少了一處沙</a></li>
+        <li><a href="#dune-answer">03 站穩的方式</a></li>
+      </ul>
+    </header>
+
+    <section class="alp-section" id="dune-opening" tabindex="-1" aria-labelledby="dune-opening-title"><span id="page=start" aria-hidden="true"></span>
+      <div class="alp-section-head">
+        <span class="alp-step">開篇觀察</span>
+        <h2 id="dune-opening-title">地上看得到的，地下看不到</h2>
+      </div>
+      <div class="alp-prose">
+        <p>兩張照片分別拍在陽明山擎天崗的草坡，和宜蘭海邊的沙地。它們不是同一株植物，也不是在同樣風速下的對照；先看地面上的線索，再到下一節看地下的根。</p>
+      </div>
+      <p class="alp-world-swipe" aria-hidden="true">左右滑動，看兩張照片 →</p>
+      <div class="alp-photo-row">
+        <figure class="alp-world-card">
+          <div class="alp-world-media"><img src="assets/eco-grassland.webp" width="1280" height="720" alt="擎天崗晨霧草坡、低矮植被與步道" loading="lazy" decoding="async" data-zoom-caption="陽明山擎天崗的草坡 · 攝影 Junyu-K｜原始照片 · CC BY 4.0"></div>
+          <figcaption><strong>草坡｜陽明山擎天崗</strong><span>草坡覆滿低矮的植被。照片不足以辨認草種，也看不到地下的根。</span><small>實拍</small></figcaption>
+        </figure>
+        <figure class="alp-world-card">
+          <div class="alp-world-media"><img src="assets/eco-dune.webp" width="1440" height="960" alt="宜蘭海邊馬鞍藤，枝葉沿沙面生長" loading="lazy" decoding="async" data-zoom-caption="宜蘭海邊的馬鞍藤 · 攝影 蒹瑜 · CC0 1.0"></div>
+          <figcaption><strong>沙地｜宜蘭海邊的馬鞍藤</strong><span>沿著葉柄找到貼地伸展的莖；沙下的根要靠圖解和植物資料來理解。</span><small>實拍</small></figcaption>
+        </figure>
+      </div>
     </section>
-<script src="dune-diagram.js?v=diagram-1"></script>
+
+    <section class="alp-section" id="dune-root-origins" tabindex="-1" aria-labelledby="dune-root-origins-title"><span id="page=concept-1" aria-hidden="true"></span>
+      <div class="alp-section-head">
+        <span class="alp-step">01</span>
+        <h2 id="dune-root-origins-title">根從哪裡長出</h2>
+      </div>
+      <p class="alp-section-sub">兩種抓住地面的起點</p>
+      <div class="alp-prose">
+        <div class="alp-p">禾草的根從草叢基部長出。這個基部叫作「冠部」，新的分櫱和不定根都從這裡的芽長出，所以會看到很多條<details class="r73-term" data-inline-knowledge="fibrous-roots"><summary>鬚根</summary><div class="r73-card-body"><p>草叢的細根從哪裡長出來？對照柳枝稷實拍。</p><img class="alpine-related-thumb" src="assets/dune-switchgrass-detail.webp" alt="平放的柳枝稷，右側草莖基部連著向左散開的許多細根。" loading="lazy" decoding="async" data-zoom-caption="鬚根 · 攝影 Dehaan／原圖來源 Steve Renich · CC BY 3.0"><a href="eco-cards.html?topic=ecology#fibrous-roots" aria-label="閱讀鬚根知識卡">閱讀鬚根知識卡</a><button type="button" hidden class="r73-close">收起說明</button></div></details>集中往下伸（依據：<a href="#src-oregon-crown">奧勒岡州立大學｜禾草的冠部</a>）。</div>
+        <div class="alp-p"><details class="r73-term" data-inline-knowledge="beach-morning-glory"><summary>馬鞍藤</summary><div class="r73-card-body"><p>順著哪條構造，能找到好幾個扎根的位置？</p><img class="alpine-related-thumb" src="assets/eco-dune.webp" alt="宜蘭海邊馬鞍藤的貼地莖、葉片與粉紅花" loading="lazy" decoding="async" data-zoom-caption="馬鞍藤 · 攝影 蒹瑜 · CC0 1.0"><a href="eco-cards.html?topic=ecology#beach-morning-glory" aria-label="閱讀馬鞍藤知識卡">閱讀馬鞍藤知識卡</a><button type="button" hidden class="r73-close">收起說明</button></div></details>則不同。它的<details class="r73-term" data-inline-knowledge="stolon"><summary>莖</summary><div class="r73-card-body"><p>一條貼地伸展的莖，如何讓植物向外擴展？</p><img class="alpine-related-thumb" src="assets/eco-dune.webp" alt="宜蘭海邊馬鞍藤的莖沿沙地橫向伸展" loading="lazy" decoding="async" data-zoom-caption="匍匐莖 · 攝影 蒹瑜 · CC0 1.0"><a href="eco-cards.html?topic=ecology#stolon" aria-label="閱讀匍匐莖知識卡">閱讀匍匐莖知識卡</a><button type="button" hidden class="r73-close">收起說明</button></div></details>長長地貼著沙面匍匐生長，莖的節上會長出根（依據：<a href="#src-nps-ipomoea">臺灣國家公園｜馬鞍藤</a>）。</div>
+      </div>
+      <div class="alp-case-grid">
+        <article class="alp-case-card dune-panel">
+          <p class="alp-case-kicker">A／B｜根從基部集中伸出</p>
+          <h3>成叢禾草</h3>
+          <div class="dune-svg"><svg viewBox="0 0 300 210" role="img" aria-label="A 是草叢基部，鬚根向四周土壤分散；B 是根末端"><defs><pattern id="dune-earth" width="18" height="14" patternUnits="userSpaceOnUse"><path d="M3 4l4 1m8 6l-3 1" stroke="#967d4d" stroke-width="1.4"/></pattern></defs><rect width="300" height="210" rx="14" fill="#e8f1e3"/><path d="M0 90H300V210H0Z" fill="#cbb58a"/><path d="M0 90H300V210H0Z" fill="url(#dune-earth)"/><path d="M145 90Q104 28 66 25Q108 38 133 70Q105 18 124 8L146 67Q146 14 162 8L158 72Q188 15 213 20Q186 49 170 87Q219 50 244 57Q195 72 174 90Z" fill="#558554"/><g fill="none" stroke="#fff2cc" stroke-width="3.6" stroke-linecap="round"><path d="M144 90Q132 121 81 151T64 180M145 90Q116 117 105 154T82 190M149 90Q150 128 134 151T128 199M151 90Q157 133 155 161T169 194M155 90Q168 125 187 151T196 190M159 89Q186 121 225 145T251 170M160 90Q191 110 246 123"/><path d="M130 157l-16 10m62-19l12 17m-75-23l-17 6m99 5l24 5"/></g><g fill="#244d38" stroke="#fff" stroke-width="2"><circle cx="108" cy="81" r="15"/><circle cx="201" cy="190" r="15"/></g><g fill="#fff" font-weight="bold" font-size="17" text-anchor="middle"><text x="108" y="87">A</text><text x="201" y="196">B</text></g><path d="m123 83 22 7" stroke="#244d38" stroke-width="2"/></svg></div>
+          <ol class="est-steps"><li><b>A</b><span>草叢基部發出多條鬚根。</span></li><li><b>B</b><span>一條根的末端。</span></li></ol>
+          <p class="dune-panel-note">根集中從草叢基部伸入土裡。</p>
+        </article>
+        <article class="alp-case-card dune-panel">
+          <p class="alp-case-kicker">C／D｜沿貼地的莖，節上長根</p>
+          <h3>馬鞍藤</h3>
+          <div class="dune-svg"><svg viewBox="0 0 300 210" role="img" aria-label="馬鞍藤的匍匐莖沿沙面延伸，C 是莖節的根，D 是沒有根的節間；右側另一節有根"><defs><pattern id="dune-grain" width="16" height="13" patternUnits="userSpaceOnUse"><g fill="#a87d40"><circle cx="4" cy="4" r="1.2"/><circle cx="12" cy="10" r="1"/></g></pattern></defs><rect width="300" height="210" rx="14" fill="#edf5e5"/><g data-dune-sand="intact"><path d="M0 90H300V210H0Z" fill="#dac18e"/><path d="M0 90H300V210H0Z" fill="url(#dune-grain)"/></g><g fill="none" stroke="#fff2cc" stroke-width="4" stroke-linecap="round"><path data-dune-root="C" d="M52 86q-5 22 0 40t-7 46M52 118q-13 9-13 24m13-8 15 19"/><path d="M151 87q-9 25 0 46t-8 50m7-43 15 17m-16-5-17 12M255 87q-5 23-8 39t5 56m-5-43-17 14m18-4 16 17"/></g><path d="M8 85Q30 89 52 86T151 87T255 87L290 84" stroke="#4d854b" stroke-width="5" fill="none" stroke-linecap="round"/><g fill="#65a957" stroke="#387348" stroke-width="1.4"><path d="M52 86L65 48Q38 44 41 28Q45 16 60 28Q70 12 82 25Q91 40 65 48Z"/><path d="M151 87L140 49Q111 48 116 30Q122 16 136 28Q148 12 159 26Q170 43 140 49Z"/><path d="M255 87L243 48Q219 46 220 30Q225 15 241 28Q250 13 263 25Q275 39 243 48Z"/></g><g fill="#f5ffd9" stroke="#4e8147" stroke-width="2"><circle cx="52" cy="86" r="4"/><circle cx="151" cy="87" r="4"/><circle cx="255" cy="87" r="4"/></g><g fill="#244d38" stroke="white" stroke-width="2"><circle cx="27" cy="70" r="15"/><circle cx="208" cy="57" r="15"/></g><g fill="white" font-weight="bold" font-size="17" text-anchor="middle"><text x="27" y="76">C</text><text x="208" y="63">D</text></g><path d="M39 78L52 86M208 72V86" stroke="#244d38" stroke-width="2"/></svg></div>
+          <ol class="est-steps"><li><b>C</b><span>莖節長出的根。</span></li><li><b>D</b><span>兩節之間的莖，不是根。</span></li></ol>
+          <p class="dune-panel-note">莖貼地延伸，可以在好幾個節長出根。</p>
+        </article>
+      </div>
+      <p class="alp-note">原創概念圖｜淺色是根、綠色是莖葉。構造示意，不依比例，看不出實際的根深或根的密度。</p>
+    </section>
+
+    <section class="alp-section" id="dune-test" tabindex="-1" aria-labelledby="dune-test-title">
+      <div class="alp-section-head">
+        <span class="alp-step">02</span>
+        <h2 id="dune-test-title">少了一處沙</h2>
+      </div>
+      <p class="alp-section-sub">C 下方的沙被吹走，哪裡還抓得住沙？</p>
+      <div class="alp-prose">
+        <p>馬鞍藤在好幾個節都長根。想一想：如果其中一個節下方的沙被風吹走，還有哪裡能抓住沙？</p>
+      </div>
+      <div class="alp-figure-row">
+        <figure class="alp-diagram-card dune-test-card">
+          <div class="lake-controls" role="group" aria-label="切換沙的狀態"><button type="button" data-dune-mode="intact" aria-pressed="true">沙都在</button><button type="button" data-dune-mode="lost" aria-pressed="false">C 的沙移走</button></div>
+          <div class="alp-visual alp-fit dune-svg"><svg class="dune-test-svg" viewBox="0 0 300 210" role="img" aria-label="馬鞍藤的匍匐莖沿沙面延伸，C 是莖節的根，D 是沒有根的節間；右側另一節有根"><defs><pattern id="dune-grain-2" width="16" height="13" patternUnits="userSpaceOnUse"><g fill="#a87d40"><circle cx="4" cy="4" r="1.2"/><circle cx="12" cy="10" r="1"/></g></pattern></defs><rect width="300" height="210" rx="14" fill="#edf5e5"/><g data-dune-sand="intact"><path d="M0 90H300V210H0Z" fill="#dac18e"/><path d="M0 90H300V210H0Z" fill="url(#dune-grain-2)"/></g><g data-dune-sand="lost" hidden><path d="M0 90H12Q18 170 64 180Q106 170 119 90H300V210H0Z" fill="#dac18e"/><path d="M0 90H12Q18 170 64 180Q106 170 119 90H300V210H0Z" fill="url(#dune-grain-2)"/><path d="M14 90H118" stroke="#93683c" stroke-width="2" stroke-dasharray="5 4"/></g><g fill="none" stroke="#fff2cc" stroke-width="4" stroke-linecap="round"><path data-dune-root="C" d="M52 86q-5 22 0 40t-7 46M52 118q-13 9-13 24m13-8 15 19"/><path d="M151 87q-9 25 0 46t-8 50m7-43 15 17m-16-5-17 12M255 87q-5 23-8 39t5 56m-5-43-17 14m18-4 16 17"/></g><path d="M8 85Q30 89 52 86T151 87T255 87L290 84" stroke="#4d854b" stroke-width="5" fill="none" stroke-linecap="round"/><g fill="#65a957" stroke="#387348" stroke-width="1.4"><path d="M52 86L65 48Q38 44 41 28Q45 16 60 28Q70 12 82 25Q91 40 65 48Z"/><path d="M151 87L140 49Q111 48 116 30Q122 16 136 28Q148 12 159 26Q170 43 140 49Z"/><path d="M255 87L243 48Q219 46 220 30Q225 15 241 28Q250 13 263 25Q275 39 243 48Z"/></g><g fill="#f5ffd9" stroke="#4e8147" stroke-width="2"><circle cx="52" cy="86" r="4"/><circle cx="151" cy="87" r="4"/><circle cx="255" cy="87" r="4"/></g><g fill="#244d38" stroke="white" stroke-width="2"><circle cx="27" cy="70" r="15"/><circle cx="208" cy="57" r="15"/></g><g fill="white" font-weight="bold" font-size="17" text-anchor="middle"><text x="27" y="76">C</text><text x="208" y="63">D</text></g><path d="M39 78L52 86M208 72V86" stroke="#244d38" stroke-width="2"/><g data-dune-sand="lost" hidden><ellipse cx="255" cy="133" rx="28" ry="53" stroke="#337443" stroke-width="3" stroke-dasharray="5 3" fill="none"/><text x="255" y="201" font-size="16" text-anchor="middle" font-weight="bold" fill="#214a32">仍有支撐</text></g></svg></div>
+          <p class="lake-current" id="dune-result" aria-live="polite" aria-atomic="true">原本 C 和右邊的節都連著沙。切換看看，哪一處的根還有沙支撐。</p>
+          <figcaption>原創概念圖｜只比較根和沙有沒有接觸，不是量風力或抓地力。</figcaption>
+        </figure>
+        <aside class="alp-takeaways" aria-label="看圖的重點">
+          <h3>切換後看哪裡</h3>
+          <ol>
+            <li><b>1</b><span><strong>C</strong>：下方的沙被吹走，這個節的根少了支撐。</span></li>
+            <li><b>2</b><span><strong>右邊的節</strong>：根仍埋在沙裡，可能還拉得住同一株。</span></li>
+            <li><b>3</b><span><strong>D</strong>：是兩節之間的莖，本來就沒有根。</span></li>
+          </ol>
+        </aside>
+      </div>
+    </section>
+
+    <section class="alp-section" id="dune-answer" tabindex="-1" aria-labelledby="dune-answer-title"><span id="habitats" aria-hidden="true"></span><span id="page=habitat-2" aria-hidden="true"></span><span id="page=practice" aria-hidden="true"></span>
+      <div class="alp-section-head">
+        <span class="alp-step">03</span>
+        <h2 id="dune-answer-title">站穩的方式</h2>
+      </div>
+      <p class="alp-section-sub">站穩的方式不只一種</p>
+      <div class="alp-prose">
+        <p>草叢從基部長出許多條鬚根；馬鞍藤靠貼地的莖，在不同的節長出根。禾草的鬚根細而多分枝，能緊緊抓住周圍的土，長滿草的土壤也比較不容易被沖走（依據：<a href="#src-okstate">奧克拉荷馬州立大學推廣部｜草根與土壤流失</a>）。馬鞍藤常是海邊沙地最早長出來、也最占優勢的植物，是很好的定沙植物（依據：<a href="#src-nps-ipomoea">臺灣國家公園｜馬鞍藤</a>）。</p>
+        <p>不過，示意圖不能告訴我們哪一種比較抗風。擎天崗的照片也不代表已經辨認出那裡的草種，沙地的照片也沒有量過一株馬鞍藤的抓地力。</p>
+      </div>
+      <div class="alp-question" id="dune-practice">
+        <h3>把觀察帶到海邊</h3>
+        <p>到沙灘時，沿著馬鞍藤的葉柄找到貼地的莖，再看莖上每隔一段是否有節。只看、不拔：把節的位置畫下來，比較哪些節還埋在沙裡。</p>
+      <details class="alp-more">
+        <summary>為什麼只看、不拔？</summary>
+        <div class="alp-more-body">
+          <p>拔起來會破壞正在固定沙子的根，也看不出它原本在沙裡的樣子。畫下節的位置，就能比較哪些節還埋在沙裡、哪些已經露出。</p>
+        </div>
+      </details>
+      </div>
+    </section>
+  </div>
+
   <footer class="article-footer">
-      <!-- article-more:start --><aside class="article-more" id="article-more" aria-label="閱讀與探索">
-        <a class="article-series-all" href="articles.html?topic=ecology&amp;content=article">看更多生態文章</a>
-        <section><h2>去棲地探索</h2><ul><li><a class="article-recommendation-link" href="ecosystem-dune.html">草坡與沙丘</a></li><li><a class="article-recommendation-link" href="ecosystem-estuary.html">河口濕地</a></li></ul></section>
-      </aside><!-- article-more:end -->
-      <p class="article-toc-return"><a href="#diagram">回到圖解開頭</a></p>
-    </footer>
-  </main>
-<script src="reader-rail-pilot.js?v=diagram-1" defer></script></body>
+    <div class="eco-end-bar"><p class="article-toc-return"><a href="#diagram">↑ 回到文章開頭</a></p><span data-eco-done-slot></span></div>
+    <!-- article-more:start --><aside class="article-more alp-ending-grid" id="article-more" aria-label="延伸閱讀與探索">
+      <section class="alp-ending-box">
+        <h2>相關生態閱讀</h2>
+        <ul>
+          <li><div class="reading-progress-card" data-recommendation-article="ecosystem-coast-story.html">
+              <a class="article-recommendation-link" href="ecosystem-coast-story.html" id="recommend-ecosystem-coast-story" data-reading-recommendation>
+                <span class="reading-finished-label" data-reading-finished hidden>已讀完</span>
+                <strong>海岸：退潮後岩岸生物怎麼撐過去？</strong>
+                <span>從潮間帶到近岸淺海，觀察乾濕交替、浪與光如何影響生物。</span>
+                <span class="article-recommendation-reason">鄰近棲地：海岸</span>
+              </a>
+              <a class="reading-card-continue" data-reading-resume hidden></a>
+            </div></li>
+          <li><div class="reading-progress-card" data-recommendation-article="ecosystem-alpine-story.html">
+              <a class="article-recommendation-link" href="ecosystem-alpine-story.html" id="recommend-ecosystem-alpine-story" data-reading-recommendation>
+                <span class="reading-finished-label" data-reading-finished hidden>已讀完</span>
+                <strong>高山生態系：為什麼有些山坡只見箭竹？</strong>
+                <span>看玉山箭竹的地下莖，怎麼在高山草坡上成片生長。</span>
+                <span class="article-recommendation-reason">共同觀念：地下的莖與根</span>
+              </a>
+              <a class="reading-card-continue" data-reading-resume hidden></a>
+            </div></li>
+        </ul>
+        <p class="eco-more-link"><a class="article-series-all" href="articles.html?topic=ecology&amp;content=article">看更多生態文章 →</a></p>
+      </section>
+      <section class="alp-ending-box">
+        <h2>去棲地場景探索</h2>
+        <ul>
+          <li><a class="article-recommendation-link" href="ecosystem-dune.html">走進草坡與沙丘場景 →</a></li>
+          <li><a class="article-recommendation-link" href="ecosystem-estuary.html">到河口濕地場景 →</a></li>
+        </ul>
+      </section>
+    </aside><!-- article-more:end -->
+    <details class="eco-sources" id="sources-panel"><summary><h2 id="diagram-sources-title">圖片與資料來源</h2><span class="eco-sources-count">照片 3 · 圖解 2 · 資料 5</span></summary><section class="eco-sources-body" id="sources" tabindex="-1" aria-labelledby="diagram-sources-title"><span id="page=sources" aria-hidden="true"></span><span id="terms" aria-hidden="true"></span><h3>照片</h3><ol class="eco-src-list">
+<li id="plate-1"><a class="eco-src-num" href="assets/eco-grassland.webp" data-diagram-asset aria-label="放大圖片 · 陽明山｜擎天崗的草坡" data-zoom-caption="陽明山｜擎天崗的草坡 · 攝影 Junyu-K｜原始照片 · CC BY 4.0">1</a><div><strong>陽明山｜擎天崗的草坡</strong><span class="eco-src-use">開篇觀察。本站縮圖，頁面預覽略裁。</span><span class="eco-src-credit"><a href="https://commons.wikimedia.org/wiki/File:202506_%E6%97%A9%E6%99%A8%E8%B5%B7%E9%9C%A7%E7%9A%84%E6%93%8E%E5%A4%A9%E5%B4%97%E8%8D%89%E5%8E%9F_02.jpg">Junyu-K｜原始照片</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></span></div></li>
+<li id="plate-2"><a class="eco-src-num" href="assets/eco-dune.webp" data-diagram-asset aria-label="放大圖片 · 宜蘭海邊｜馬鞍藤" data-zoom-caption="宜蘭海邊｜馬鞍藤 · 攝影 蒹瑜 · CC0 1.0">2</a><div><strong>宜蘭海邊｜馬鞍藤</strong><span class="eco-src-use">開篇觀察與馬鞍藤、匍匐莖小卡。本站縮圖。</span><span class="eco-src-credit"><a href="https://commons.wikimedia.org/wiki/File:%E6%B5%B7%E9%82%8A_%E9%A6%AC%E9%9E%8D%E8%97%A4_%28Ipomoea_pes-caprae%29.jpg">蒹瑜</a> · <a href="https://creativecommons.org/publicdomain/zero/1.0/">CC0 1.0</a></span></div></li>
+<li><a class="eco-src-num" href="assets/dune-switchgrass-detail.webp" data-diagram-asset aria-label="放大圖片 · 平放的柳枝稷，右側草莖基部連著向左散開的許多細根。" data-zoom-caption="鬚根 · 攝影 Dehaan／原圖來源 Steve Renich · CC BY 3.0">3</a><div><strong>柳枝稷｜鬚根</strong><span class="eco-src-use">鬚根小卡：柳枝稷的鬚根，取自美國 The Land Institute 的植株影像。</span><span class="eco-src-credit"><a href="https://commons.wikimedia.org/wiki/File:Switchgrass_roots.jpg">Dehaan／原圖來源 Steve Renich</a> · <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a></span></div></li>
+</ol>
+<h3>原創圖解</h3><ol class="eco-src-list">
+<li id="plate-3"><span class="eco-src-num">4</span><div><strong>成叢禾草與馬鞍藤的根</strong><span class="eco-src-use">第一節。原創構造示意，不依比例。</span></div></li>
+<li id="plate-8"><span class="eco-src-num">5</span><div><strong>C 的沙移走前後</strong><span class="eco-src-use">第二節。原創示意，可切換兩種狀態。</span></div></li>
+</ol>
+<h3>研究資料</h3><ul class="eco-src-list">
+<li class="eco-src-text" id="src-oregon-crown"><div><strong><a href="https://forages.oregonstate.edu/regrowth/developmental-phases/vegetative-phase/crown">奧勒岡州立大學｜禾草的冠部</a></strong><span class="eco-src-use">第一節：分櫱和不定根從冠部的芽長出。</span></div></li>
+<li class="eco-src-text" id="src-nps-ipomoea"><div><strong><a href="https://www.taiwan.nps.gov.tw/home/zh-tw/eco-gallery/21644.html">臺灣國家公園｜馬鞍藤</a></strong><span class="eco-src-use">第一、三節：莖匍匐地面、節處生根；沙地的先驅與定沙植物。</span></div></li>
+<li class="eco-src-text" id="src-okstate"><div><strong><a href="https://extension.okstate.edu/fact-sheets/turfgrass-a-middle-school-curriculum">奧克拉荷馬州立大學推廣部｜草根如何減少土壤流失</a></strong><span class="eco-src-use">第三節：鬚根抓住周圍的土，長草的土壤較不易流失。</span></div></li>
+<li class="eco-src-text" id="src-nlma"><div><strong><a href="https://www.nlma.gov.tw/ch/titlelist/embedded/15109">國土管理署｜沙岸植物與分布</a></strong><span class="eco-src-use">延伸：臺灣沙岸植物。</span></div></li>
+<li class="eco-src-text" id="src-taichung-ipomoea"><div><strong><a href="https://www.links.taichung.gov.tw/837108/2758517/2758582/2758864/2758894">臺中市海岸資源漁業發展所｜馬鞍藤的形態與固沙作用</a></strong><span class="eco-src-use">延伸：馬鞍藤的固沙作用。</span></div></li>
+</ul></section></details>
+  </footer>
+</main>
+
+<script src="reader-rail-pilot.js?v=caption-1" defer></script>
+<script>
+(()=>{const svg=document.querySelector('#diagram .dune-test-svg');if(!svg)return;const out=document.getElementById('dune-result'),b=[...document.querySelectorAll('#diagram [data-dune-mode]')];
+const txt={intact:'原本 C 和右邊的節都連著沙。切換看看，哪一處的根還有沙支撐。',lost:'C 下方的沙移走後，右邊仍埋在沙裡的根，可能還拉得住同一株；D 是節間，本來就不是根。'};
+b.forEach(x=>x.addEventListener('click',()=>{const m=x.dataset.duneMode;if(!txt[m])return;svg.querySelectorAll('[data-dune-sand]').forEach(g=>{g.hidden=g.dataset.duneSand!==m});b.forEach(y=>y.setAttribute('aria-pressed',String(y===x)));out.textContent=txt[m]}))})();
+</script>
+<script src="eco-story.js?v=2"></script>
+</body>
 </html>
