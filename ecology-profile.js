@@ -50,6 +50,11 @@ const guideEnv = byId('profile-guide-env');
 const guideHighlights = byId('profile-guide-highlights');
 const guideReading = byId('profile-guide-reading');
 const guideIsland = byId('profile-guide-island');
+const guideNext = byId('profile-guide-next');
+const guideAll = byId('profile-guide-all');
+const sceneArt = byId('profile-scene-art');
+const artCache = new Map();
+let guideShowAll = false;
 const guideSourcesSummary = byId('profile-guide-sources-summary');
 const guideSourcesBody = byId('profile-guide-sources-body');
 const smaller = byId('profile-smaller');
@@ -225,7 +230,8 @@ let showAllObservations = false;
 
 function drawMapPins(extra) {
   for (const pin of mapPins) pin.element.remove();
-  const regular = representativePins.get(selected?.id) ?? [];
+  const numbered = !guideShowAll && guidePins(selected);
+  const regular = numbered || (representativePins.get(selected?.id) ?? []);
   mapPins = extra && !regular.includes(extra)
     ? [...regular.slice(0, REPRESENTATIVE_LIMIT - 1), extra]
     : regular;
@@ -567,22 +573,8 @@ observationMore?.addEventListener('click', () => {
   if (!showAllObservations) observationTitle.scrollIntoView({block:'nearest'});
 });
 
-function guideArt(art) {
-  const [set, id] = String(art ?? '').split(':');
-  const file = {life: 'assets/ecology-profile-life.svg?v=3', guide: 'assets/scene-guide-art.svg?v=1'}[set];
-  const box = html('span', '');
-  box.className = 'profile-guide-art';
-  box.setAttribute('aria-hidden', 'true');
-  if (!file) return box;
-  const icon = document.createElementNS(svgNS, 'svg');
-  icon.setAttribute('viewBox', '0 0 64 64');
-  const use = document.createElementNS(svgNS, 'use');
-  use.setAttribute('href', file + '#' + id);
-  use.setAttribute('width', '64');
-  use.setAttribute('height', '64');
-  icon.append(use);
-  box.append(icon);
-  return box;
+function guideFor(scene = selected) {
+  return scene ? guides[scene.id] : undefined;
 }
 
 function guideCardLink(id, label) {
@@ -598,84 +590,134 @@ function articleTitle(id) {
   return record?.listingTitle ?? id;
 }
 
+function markerLink(item, index, className) {
+  const anchor = guideCardLink(item.card, '');
+  anchor.className = className;
+  anchor.setAttribute('aria-label', `${index + 1} ${item.title}，開啟知識卡`);
+  const number = html('b', String(index + 1));
+  number.setAttribute('aria-hidden', 'true');
+  const name = html('span', item.title);
+  name.setAttribute('aria-hidden', 'true');
+  anchor.append(number, name);
+  return anchor;
+}
+
+// Numbered markers on the shared profile: one per highlight, placed on its observation point.
+function guidePins(scene) {
+  const data = guideFor(scene);
+  if (!data) return null;
+  return data.highlights.flatMap((item, index) => {
+    const pin = observationById.get(item.point);
+    if (!pin) return [];
+    const element = markerLink(item, index, 'profile-pin profile-pin-species profile-pin-number');
+    element.toggleAttribute('data-above', Boolean(pin.observation.above));
+    element.hidden = true;
+    return [{...pin, element}];
+  });
+}
+
+// A scene with its own illustration replaces the zoomed profile with that drawing.
+function applySceneArt() {
+  const art = guideFor()?.art;
+  const useArt = Boolean(art) && !guideShowAll;
+  stage.hidden = useArt;
+  byId('profile-camera').toggleAttribute('data-guided-art', useArt);
+  sceneArt.hidden = !useArt;
+  if (!useArt) return;
+  const key = art.src;
+  const mount = svgText => {
+    if (guideFor()?.art?.src !== key) return;
+    const canvas = html('div', '');
+    canvas.className = 'profile-art-canvas';
+    canvas.innerHTML = svgText;
+    sceneArt.replaceChildren(canvas);
+    const drawing = canvas.querySelector('svg');
+    drawing?.setAttribute('data-tide', waterByScene.get(selected.id) ?? 'low');
+    const [x0, y0, width, height] = art.viewBox;
+    canvas.append(...guideFor().highlights.map((item, index) => [item, index]).filter(([item]) => item.at).map(([item, index]) => {
+      const marker = markerLink(item, index, 'profile-art-marker');
+      marker.style.left = ((item.at[0] - x0) / width * 100) + '%';
+      marker.style.top = ((item.at[1] - y0) / height * 100) + '%';
+      return marker;
+    }));
+    const note = html('p', art.note);
+    note.className = 'profile-art-note';
+    sceneArt.append(note);
+  };
+  if (artCache.has(key)) mount(artCache.get(key));
+  else fetch(key).then(response => response.ok ? response.text() : Promise.reject())
+    .then(text => { artCache.set(key, text); mount(text); })
+    .catch(() => { sceneArt.hidden = true; stage.hidden = false; measure(); paint(sceneCamera(selected)); });
+}
+
 function drawGuide(entry, route) {
-  const data = selected && guides[selected.id];
+  const data = guideFor();
   guide.hidden = !data;
-  sceneLink.toggleAttribute('data-guided', Boolean(data));
-  relatedReading?.toggleAttribute('data-guided', Boolean(data));
-  grassCityLink.toggleAttribute('data-guided', Boolean(data));
-  cityLink.toggleAttribute('data-guided', Boolean(data));
+  document.body.toggleAttribute('data-scene-guided', Boolean(data));
+  for (const node of [sceneLink, relatedReading, grassCityLink, cityLink, subscenes, observationJump,
+    byId('profile-scene-detail')]) node?.toggleAttribute('data-guided', Boolean(data) && !(guideShowAll && node.id === 'profile-scene-detail'));
   if (!data) return;
 
   const sources = new Map();
-  const cite = item => {
-    if (!item) return;
-    sources.set(item.url, item);
-  };
+  const cite = item => { if (item) sources.set(item.url, item); };
   const cardSources = id => (cardsById.get(id)?.sources ?? []).forEach(cite);
 
-  guideEnv.replaceChildren(...data.environment.flatMap(({label, text, source, card}) => {
+  guideEnv.replaceChildren(...data.environment.map(({chip, text, source, card}) => {
     if (source) cite(data.sources?.[source]);
     if (card) cardSources(card);
-    return [html('dt', label), html('dd', text)];
+    const li = html('li', '');
+    const label = card ? guideCardLink(card, chip) : html('span', chip);
+    label.title = text;
+    li.append(label);
+    return li;
   }));
 
-  const here = pinsByScene.get(selected.id) ?? [];
   guideHighlights.replaceChildren(...data.highlights.map(item => {
     cardSources(item.card);
-    for (const id of item.also ?? []) cardSources(id);
-    const row = html('li', '');
-    const body = html('div', '');
-    const head = html('p', '');
-    head.className = 'profile-guide-head';
-    head.append(guideCardLink(item.card, item.title));
-    body.append(head, html('p', item.text));
-    if (item.example) {
-      const example = html('p', '實地例子：' + item.example);
-      example.className = 'profile-guide-example';
-      body.append(example);
-    }
-    row.append(guideArt(item.art), body);
-    const pin = here.find(p => p.observation.card === item.card ||
-      (item.also ?? []).includes(p.observation.card));
-    if (pin) {
-      const locate = html('button', '定位');
-      locate.type = 'button';
-      locate.className = 'profile-guide-locate';
-      locate.setAttribute('aria-label', '在地圖定位' + pin.observation.label);
-      locate.addEventListener('click', () => {
-        locateObservation(pin.observation.id);
-        stage.scrollIntoView({block: 'nearest', behavior: 'instant'});
-      });
-      row.append(locate);
-    }
-    return row;
+    const li = html('li', '');
+    li.append(guideCardLink(item.card, item.title), html('span', '：' + item.line + (item.example ? `（${item.example}）` : '')));
+    return li;
   }));
 
   const articles = [];
   if (entry?.reading?.article) articles.push(entry.reading.article);
   for (const item of route?.related ?? []) if (!articles.includes(item.article)) articles.push(item.article);
   guideReading.replaceChildren();
+  guideReading.hidden = !articles.length;
   if (articles.length) {
-    guideReading.append(html('h3', '延伸閱讀'));
-    const list = html('ul', '');
-    list.append(...articles.map(id => {
-      const li = html('li', '');
+    guideReading.append('延伸閱讀：');
+    articles.slice(0, 2).forEach((id, index) => {
+      if (index) guideReading.append(' · ');
       const link = html('a', articleTitle(id));
       link.href = labContentRoutes.articles[id] ?? id;
-      li.append(link);
-      return li;
-    }));
-    guideReading.append(list);
+      guideReading.append(link);
+    });
   }
 
   const island = islandHref();
   guideIsland.hidden = !island;
   if (island) guideIsland.href = island;
+  const next = selected.next ?? [];
+  guideNext.replaceChildren();
+  if (next.length) {
+    guideNext.append(island ? '　往：' : '往：');
+    next.forEach(([id], index) => {
+      if (index) guideNext.append(' · ');
+      const target = sceneById.get(id);
+      const button = html('button', sceneName(target));
+      button.type = 'button';
+      button.addEventListener('click', () => visitScene(id));
+      guideNext.append(button);
+    });
+  }
+
+  const here = pinsByScene.get(selected.id) ?? [];
+  guideAll.hidden = here.length <= data.highlights.length;
+  guideAll.textContent = guideShowAll ? '收起觀察點清單' : `看圖上全部 ${here.length} 個生物`;
+  guideAll.setAttribute('aria-expanded', String(guideShowAll));
 
   const rows = [...sources.values()];
   guideSourcesSummary.textContent = `圖片與資料來源（圖解 1 · 資料 ${rows.length}）`;
-  const figures = html('p', '圖：本站原創｜生態剖面與生物圖示，非比例。');
   const list = html('ul', '');
   list.append(...rows.map(({name, url}) => {
     const li = html('li', '');
@@ -686,8 +728,20 @@ function drawGuide(entry, route) {
     li.append(link);
     return li;
   }));
-  guideSourcesBody.replaceChildren(html('h4', '照片與圖解'), figures, html('h4', '研究資料'), list);
+  guideSourcesBody.replaceChildren(
+    html('p', data.art ? '圖：本站原創｜' + data.art.note : '圖：本站原創｜生態剖面與生物圖示，非比例。'), list);
 }
+
+guideAll.addEventListener('click', () => {
+  guideShowAll = !guideShowAll;
+  showAllObservations = guideShowAll;
+  applySceneArt();
+  measure();
+  drawMapPins();
+  drawInspector();
+  paint(sceneCamera(selected));
+  if (guideShowAll) observationTitle.scrollIntoView({block: 'nearest'});
+});
 
 function islandHref() {
   const id = selected?.id;
@@ -809,6 +863,7 @@ function drawWaterControls() {
   cityLink.textContent = '進 3D ' + route.label;
   cityLink.href = 'knowledge-city.html?' + target;
   if (!guideIsland.hidden) guideIsland.href = cityLink.getAttribute('href');
+  sceneArt.querySelector('svg')?.setAttribute('data-tide', value);
 }
 
 function setWaterLevel(value) {
@@ -832,6 +887,8 @@ function showScene(id, animate = true, {index = trailIndex, mapEntry, completed 
   located = null;
   selected = sceneById.get(id) ?? null;
   showAllObservations = false;
+  guideShowAll = false;
+  applySceneArt();
   drawMapPins();
   trailIndex = index;
   trailCompleted = completed;
