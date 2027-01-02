@@ -1,6 +1,7 @@
 // Indoor-only. The sideline faces the stands across the playing floor.
 // Moving either display does not move the game or change its rules.
-import {gym} from './sites.js';
+import {gym,gymSpan} from './sites.js';
+import {court} from '../../packages/sports-hall/v2/layout.mjs';
 import {courtside,teamSeats,rinseBay,screens,waterSwitch,changing,footBath,rinseSensor} from './arena-kit.js';
 import {ink,oak,wood,paper,pi} from './campus-fit.js';
 
@@ -38,7 +39,7 @@ function score(s,x,y,z,width,height){
   }
 }
 export function scoreEnds(s){
-  s.group(0,7.72,-23.018,0,()=>{
+  s.group(0,7.72,gymSpan.rear+.582,0,()=>{
     s.box(deep,0,0,-.16,7.44,2.32,.24);
     score(s,0,0,0,7.26,2.14);
   });
@@ -58,17 +59,18 @@ export function sideline(s){
     }
   }
   for(const side of [-1,1]){
-    panel(s,deep,side*10.11,.016,0,.94,30.71);
-    panel(s,deep,0,.016,side*14.52,19.32,1.62);
-    panel(s,0x277889,0,.017,side*11.11,4.86,4.64);
+    // The painted margin is the two-metre run-off around a 28 x 15 m court.
+    panel(s,deep,side*(court.side+.99),.016,0,1.9,2*court.end+3.96);
+    panel(s,deep,0,.016,side*(court.end+1.01),2*court.side+.08,1.94);
+    panel(s,0x277889,0,.017,side*(court.end+court.foul)/2,2*court.key,court.end-court.foul);
     for(let k=0;k<20;k++){
       const a=k*pi/20,b=(k+1)*pi/20;
-      const arc=(t,r)=>[Math.cos(t)*r,.036,(8.7-Math.sin(t)*r)*side];
-      const quad=[arc(a,1.79),arc(b,1.79),arc(b,1.87),arc(a,1.87)];
+      const arc=(t,r)=>[Math.cos(t)*r,.036,(court.foul-Math.sin(t)*r)*side];
+      const quad=[arc(a,court.circle-.05),arc(b,court.circle-.05),arc(b,court.circle),arc(a,court.circle)];
       s.face(foam,...(side>0?quad.reverse():quad));
     }
-    for(const x of [-2.73,2.73])for(let j=0;j<4;j++)
-      panel(s,foam,x,.04,side*(9.4+j*.9),.34,.068);
+    for(const x of [-1,1])for(let j=0;j<4;j++)
+      panel(s,foam,x*(court.key+.13),.04,side*(court.foul+.95+j*.9),.2,.068);
   }
   const {desk,board}=courtside;
   // Banks of tilted backs, spare water and individual seat pads.
@@ -88,7 +90,7 @@ export function sideline(s){
       }
       sign(i?'客隊席':'主隊席',0,.196,.504,1.348,.264,0,night,led[i]);
     });
-    // Timber fins, colour wayfinding and a continuous light under the deck.
+    // Timber fins and colour wayfinding behind each bench.
     const z=(a+b)/2;
     box(deep,17.6,1.813,z,.077,3.603,b-a-1.39);
     for(let j=-8;j<=8;j++)
@@ -96,10 +98,6 @@ export function sideline(s){
     box(hue,17.469,1.387,z,.076,2.28,2.007);
     box(black,17.413,1.39,z,.062,.622,1.94);
     sign(i?'客隊':'主隊',17.373,1.39,z,1.89,.602,-pi/2,night,led[i]);
-    box(deep,13.27,4.17,z,2.94,.159,.266);
-    box(foam,13.27,4.075,z,2.8,.057,.218);
-    box(hue,10.808,4.02,z,.111,.507,b-a);
-    for(let j=-2;j<=2;j++)box(foam,10.747,4.012,z+j*.342,.022,.425,.081,.36);
   });
   const depth=desk[1]-desk[0],width=desk[3]-desk[2];
   group(center(desk),0,0,-pi/2,()=>{
@@ -126,27 +124,12 @@ export function sideline(s){
     box(wood,0,1.236,.167,span,.059,.045);
     score(s,0,2.706,.211,span-.218,2.612);
   });
-  for(const side of [-1,1]){
-    box(ink,10.78,4.036,side*1.9,.128,.447,3.8);
-    box(oak,10.755,3.793,side*1.9,.149,.072,3.8);
-  }
-  // Lamella soffit, recessed edge lights and seat block bands. The
-  // underside stays above the nine risers, clear of the upper track.
-  for(const d of [-1,1]){
-    for(let i=0;i<11;i++){
-      const x=d*(10.98+i*.471);
-      const light=i===2||i===9;
-      box(light?deep:i%2?wood:oak,x,4.247,0,.381,.061,30.98);
-      if(light)for(let z=-12;z<=12;z+=4)
-        box(foam,x,4.201,z,.139,.042,3.52);
-    }
-    for(let z=-14;z<=14;z+=4)box(deep,d*13.38,4.112,z,5.138,.093,.114);
-  }
   floorLineToCourt(s);
 }
 function floorLineToCourt(s){
   const amber=0xe88537,x=courtside.lane;
-  panel(s,amber,3.208,.028,17.72,13.264,.149);
+  panel(s,amber,0,.028,18.66,.14,1.9);
+  panel(s,amber,4.92,.028,17.72,9.98,.149);
   panel(s,amber,x,.028,8.86,.14,17.8);
   panel(s,amber,10.76,.029,17.72,1.9,.141);
   panel(s,amber,(x+10.54)/2,.031,0,x-10.54,.163);
@@ -273,7 +256,7 @@ export function bathHouse(s){
   sign('← 往大廳',walls[0][1]+.006,1.85,21,1.518,.423,pi/2,'#815332');
   sign('← 置物櫃',19.573,1.843,end[2]-.006,1.732,.405,pi,'#14374d');
   sign('回大廳 →',22.008,1.843,end[2]-.006,1.737,.41,pi,'#815332');
-  for(const x of [19.6,24.85,28.47,33.43]){
+  for(const x of [19.6,24.85,28.47,32.8]){
     box(skirt,x,top+.105,midZ,.091,.085,d-.12);
     for(const z of [17.64,21.12,24.05]){
       box(0x83999a,x,top-.157,z,.554,.074,1.549);

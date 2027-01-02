@@ -27,7 +27,7 @@ const fact=(k,v)=>v!=null?row(k,v):'';
 const note=txt=>'<p class="warn">'+txt+'</p>';
 const control=(label,attrs,secondary=true)=>'<button class="pill'+(secondary?' secondary':'')+'" '+attrs+'>'+label+'</button>';
 const presetsForLevel=()=>state.layer==='upper'?
-  {all:['上層全覽',[]],hall:['商場與消防局',['cinema','fire-station']],rim:['體育館跑道',['sports']]}:
+  {all:['上層全覽',[]],hall:['商場與消防局',['cinema','fire-station']]}:
   state.layer==='basement'?{all:['B1 全覽',[]],m1:['市中心站',['metro-centre']],m2:['校園站',['metro-campus']]}:presets;
 function layerPoints(id){
   if(state.layer==='basement'){
@@ -35,7 +35,6 @@ function layerPoints(id){
     return [onMap(id),p.boarding,p.train,p.stair,p.end,...p.fixtures.flat()];
   }
   if(state.layer==='upper'){
-    if(id==='sports')return data.details.loop[0];
     return [...data.parts.filter(q=>q.layer==='upper'&&q.id===id).flatMap(q=>q.poly),...floorStops(id).flatMap(t=>t.line)];
   }
   return [onMap(id),...groupParts(id).flatMap(q=>q.poly),...data.zones.filter(q=>q.id===id).flatMap(q=>q.poly)];
@@ -201,8 +200,7 @@ function listRoutes(p){
   return text+'</section>';
 }
 const floorFor=p=>p.owner==='metro'?['basement',p.id,'看 B1 樓梯與轉乘']:
-  p.owner==='mall'?['upper','cinema','看二樓影城動線']:p.id==='sports'?['upper',p.id,'看上層跑道']:
-  p.id==='fire-station'?['upper',p.id,'看二樓展廊']:null;
+  p.owner==='mall'?['upper','cinema','看二樓影城動線']:p.id==='fire-station'?['upper',p.id,'看二樓展廊']:null;
 function floorInfo(p){
   if(state.layer==='basement'){
     const q=data.transit.subway.find(s=>s.id===p.id);
@@ -213,10 +211,9 @@ function floorInfo(p){
   }
   if(state.layer==='upper'){
     const legs=data.galleries.find(g=>g.id===p.id)?.legs.filter(k=>k.line.some(v=>v[2]>0));
-    const k=p.id==='cinema'?'mall':p.id==='sports'?'gym':'fire';
+    const k=p.id==='cinema'?'mall':'fire';
     return '<section><h3>上層 · +'+one(data.clearance[k])+' m</h3>'+
-      (legs?'<p>以館內導覽順序列出跨層和樓上路段。</p><ol>'+legs.map(t=>'<li>'+escapeHTML(t.label)+'</li>').join('')+'</ol>':
-        '<p>橘色為跑道樓梯。淺藍為上層可站立取樣，地面球場另看地面層。</p>')+'</section>';
+      '<p>以館內導覽順序列出跨層和樓上路段。</p><ol>'+(legs||[]).map(t=>'<li>'+escapeHTML(t.label)+'</li>').join('')+'</ol></section>';
   }
   return '';
 }
@@ -292,7 +289,7 @@ const legend={
   gap:[['留白待核','#d99725'],['已建範圍','#fcfaf2'],['落點',tint,'dot']],
   near:[['近景分區','#559c97'],['預載範圍','#bc5f20','dash'],['入口','#ca6929','stroke']],
   basement:[['候車區','#9fd9c5'],['樓梯','#cc7626'],['軌道','#616285','stroke'],['設備','#939da1']],
-  upper:[['展廊','#fbcdab'],['影城','#afded0'],['跑道','#abd3e0'],['梯道／電梯','#efa762']],
+  upper:[['展廊','#fbcdab'],['影城','#afded0'],['梯道／電梯','#efa762']],
   roof:[['< 4 m','#d9dc99'],['4–8 m','#efb268'],['8–12 m','#dd7748'],['≥ 12 m','#9d4655']],
   air:[['可通過','#88c7bd'],['高度不足','#ba4f2e'],['未確認','#94a5b5']]
 };
@@ -304,7 +301,7 @@ const explanations={
   near:'每格採用朝北、初次到達的近景選擇。相同顏色可能重用，點圖可查 ID。選取場館時綠色為所選單位，深虛框是接近區，橘色虛框是室內預載帶。',
   gap:'橘色只表示既有城區格心周圍 '+data.gap+' m 方形緩衝帶避開已知占地、路網及取樣遮擋。仍須複核景觀、車輛與未登記設施，不能據此決定建地。',
   basement:'由空心圓地面入口下橘色樓梯，抵達高度 '+one(data.clearance.subwayY)+' m 的月台。設備與軌道不可穿越。背景淡化的是上方地面。',
-  upper:'本層顯示有獨立通行規則的影城、消防局展廊和體育館跑道。選地點後可以查標高和樓上導覽。其餘裝飾樓層待核。',
+  upper:'本層顯示有獨立通行規則的影城和消防局展廊。選地點後可以查標高和樓上導覽。其餘裝飾樓層待核。',
   roof:'色帶是飛行避障用的上蓋高度，每格取到 0.1 m 上界。空白表示沒有可讀的上蓋值，實際屋面造型和著陸條件仍待核。',
   air:'選抬升量查看飛行通行取樣。抬升加眼高 '+one(data.clearance.eyeHeight)+' m 參與原判定。灰區在五個測試高度均未通過。起降與載具航線要另驗。'
 };
@@ -398,7 +395,7 @@ function describe([x,z]){
   else if(key==='gap')s=f('gaps')?'留白待核':'未列留白';
   else if(key==='air')s=airText(f('air'));
   else if(key==='roof')s=roofText(f('roof'));
-  else if(key==='upper')s=f('deck')===1?'消防局展廊':f('deck')===2?'影城':f('track')?'上層跑道':'無上層取樣';
+  else if(key==='upper')s=f('deck')===1?'消防局展廊':f('deck')===2?'影城':'無上層取樣';
   else if(key==='basement')s=f('basement')?'月台可走':'月台外或阻擋';
   else s=f('pass')?'地面可站立':'阻擋或待核';
   return 'X '+one(x,1)+' · Z '+one(z,1)+'　'+s;

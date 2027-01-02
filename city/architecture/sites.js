@@ -9,6 +9,7 @@ import {teachingWing,teachingPlan,workshopBack} from './teaching-wing.js';
 import {eastCap,southDeck} from './mall-plan.js';
 import {streetWings,northOpenings,wingRoof,campusPaving} from './annex-plan.js';
 import {deckElevation} from '../sky-frame.js';
+import {hall as gymHall} from '../../packages/sports-hall/v2/layout.mjs';
 // Spatial parameters for the island renderer, independent of the learning
 // catalogue. Each plan retains its original drawing coordinates. To move the
 // whole group edit only position, heading (radians about +Y) and scale. The
@@ -103,7 +104,7 @@ export function defineSite({id,origin,position,heading=0,scale=1,parent,...plan}
     });
   }
   function treeAt(x,z,crown=false){
-    if(!plan.trees||!within(x,z,plan.footprint,7))return 0;
+    if(!plan.trees||!within(x,z,plan.plot||plan.footprint,7))return 0;
     const [u,v]=local(x,z);
     for(const [a,b,h] of plan.trees){
       const radius=crown?h*.334+.12:.584;
@@ -436,10 +437,17 @@ export const library=defineSite({
 // scale, court, pool and shooting geometry must stay in the same proportion.
 const rimScale=3.05/2.90;
 export const gymSign=Object.freeze([0,4.19,30.38]);
+// Option A is off centre: the door keeps its place on the street, the dry
+// wing and the pool wing have different widths. Roof spans use the middle.
+const {x1:gymL,x2:gymR,z1:gymN,z2:gymS}=gymHall;
+export const gymSpan=Object.freeze({middle:(gymL+gymR)/2,reach:(gymR-gymL)/2+.2,rear:gymN});
 export const gym=defineSite({
-  id:'gym',origin:[0,29.4],position:[-52,-8.35],heading:Math.PI/2,scale:rimScale,heightScale:rimScale,
-  footprint:[-37,37,-23.6,29.4],entrances:{sports:[0,38.4,0,.094]},
-  lane:[-2.83,2.83,29.4,38.7],zones:[[-37,37,-23.6,29.4],[-2.83,2.83,29.4,38.7]],
+  id:'gym',origin:[0,gymS],position:[-52,-8.35],heading:Math.PI/2,scale:rimScale,heightScale:rimScale,
+  footprint:[gymL,gymR,gymN,gymS],entrances:{sports:[0,38.4,0,.094]},
+  // The lot keeps its surveyed size. Ground released by the smaller hall
+  // stays lawn around it, with the same boundary trees and flight edge.
+  plot:[-37.1,37.1,-23.75,29.55],
+  lane:[-2.83,2.83,29.4,38.7],zones:[[gymL,gymR,gymN,gymS],[-2.83,2.83,29.4,38.7]],
   // Keep the eastbound rail approach and the public entrance clear.
   trees:[[-9.81,33.64,5.661],[-18.68,33.783,6.838],[-29.245,34.2,6.384],
     [-40.828,20.8,6.61],[-40.1,3.311,6.036],[-40.2,-14.56,6.192],
@@ -447,11 +455,11 @@ export const gym=defineSite({
   // The crest shifts across the playing floor and falls away over the pool.
   // Both exterior profiles and the teaching trusses sample this surface.
   ceiling(x,z=2.8){
-    const u=x/37.2,v=(z-2.8)/28.6;
-    return 10.18+3.26*Math.cos(x*.11)+.62*Math.sin(x*.201)
-      +(1.42*v*v+.93*v)*(1-.48*u*u)+2.23*Math.sin(3.91*u+.33)*v;
+    const t=(x-gymSpan.middle)/gymSpan.reach,w=37.2*t,v=(z-2.8)/28.6;
+    return 10.18+3.26*Math.cos(w*.11)+.62*Math.sin(w*.201)
+      +(1.42*v*v+.93*v)*(1-.48*t*t)+2.23*Math.sin(3.91*t+.33)*v;
   },
-  eaves:[-37.65,37.65,-25.3,31.58],canopy:[-7.88,7.88,29.4,32.64],
+  eaves:[gymL-.65,gymR+.65,gymN-1.7,31.58],canopy:[-7.88,7.88,gymS,32.64],
   roofs:[],roof:18.12*rimScale
 });
 // The meridian is a survey reference. The open instrument terrace sits

@@ -1,15 +1,18 @@
 // One continuous roof over the gym, court and pool. The street mesh uses
 // every other station on both axes of the same surface as the indoor frame.
-import {gym,gymSign} from './sites.js';
+import {gym,gymSign,gymSpan} from './sites.js';
 import {shell} from './shell.js';
 
 const pale=0xfff5dc,foam=0xebf1ee,deep=0x103c54,lagoon=0x157889,copper=0xd06831,
   sun=0xffbc56,cedar=0xbf7844;
-export const bays=[-23.159,-16.5,-10.5,-3.5,3.5,10.5,17.5,23.534,29.12];
-export const reach=37.2,pieces=28,pitch=2*reach/pieces;
+export const bays=[gymSpan.rear+.441,-10.5,-3.5,3.5,10.5,17.5,23.534,29.12];
+const {middle,rear}=gymSpan;
+export const reach=gymSpan.reach,pieces=28,pitch=2*reach/pieces;
+// Panel edges run from the dry wing to the pool, about the hall's own middle.
+export const edgeAt=i=>middle-reach+i*pitch;
 const level=gym.ceiling;
-const along=x=>1-(x/reach)**2;
-const rim=(x,side)=>side>0?30.09+1.29*along(x):-24.13-.96*along(x);
+export const along=x=>1-((x-middle)/reach)**2;
+const rim=(x,side)=>side>0?30.09+1.29*along(x):rear-.53-.96*along(x);
 const point=(x,z,h=0)=>[x,level(x,z)+h,z];
 
 // Separate the ivory edge and the shaded timber soffit with a recessed
@@ -25,7 +28,7 @@ function lip(s,x,z,r,w,close){
 // surface, while the folded timber lining stops at the outer glazing.
 function wave(s,x,z,r,w,side,close){
   const rail=(u,v)=>{
-    const y=level(u,v),inner=side>0?29.96:-23.93;
+    const y=level(u,v),inner=side>0?29.96:rear-.33;
     const dip=.33+Math.min(1.49,(y-5.7)*.318)*(1-.42*Math.cos(.169*u+side));
     const row=(h,t)=>[u,y-h,v+(inner-v)*t];
     return [row(-.28,0),[u,y-.11,v+.145*side],row(.19+dip*.53,.11),
@@ -48,17 +51,17 @@ function wave(s,x,z,r,w,side,close){
       }
     }
   }
-  for(const edge of [a,b])if(Math.abs(edge[0][0])>reach-.001){
+  for(const edge of [a,b])if(Math.abs(edge[0][0]-middle)>reach-.001){
     const p=edge===a?[...edge].reverse():edge;
     for(let i=1;i<p.length-1;i++)s.face(deep,p[0],p[i],p[i+1]);
   }
 }
 export function canopy(s,close){
   const skip=close?1:2;
-  const rows=close?bays:bays.filter((_,i)=>!(i%2));
+  const rows=close?bays:bays.filter((_,i)=>!i||i%2===1);
   const profile=x=>[rim(x,-1),...rows,rim(x,1)];
   for(let i=0;i<pieces;i+=skip){
-    const l=i*pitch-reach,r=(i+skip)*pitch-reach,a=profile(l),b=profile(r);
+    const l=edgeAt(i),r=edgeAt(i+skip),a=profile(l),b=profile(r);
     for(let k=1;k<a.length;k++){
       const p=h=>point(l,a[k-1],h),q=h=>point(l,a[k],h),
         u=h=>point(r,b[k-1],h),v=h=>point(r,b[k],h);
@@ -70,7 +73,7 @@ export function canopy(s,close){
       const centre=a[k-1]===-10.5?-7:a[k]===17.5?14:null;
       const slit=centre!==null&&i>=4&&i+skip<=pieces-4;
       if(slit){
-        const opening=(x,dir,h)=>point(x,centre+dir*1.97*Math.max(0,1-(x/(pitch*10))**2),h);
+        const opening=(x,dir,h)=>point(x,centre+dir*1.97*Math.max(0,1-((x-middle)/(pitch*10))**2),h);
         const A=h=>opening(l,-1,h),B=h=>opening(l,1,h),
           C=h=>opening(r,-1,h),D=h=>opening(r,1,h);
         s.face(colour,p(.28),A(.28),C(.28),u(.28));
@@ -155,11 +158,13 @@ export function portico(s,close){
 // The two folded ribbons meet at supports behind the exterior sill.
 export function ribs(s,close){
   for(const dir of [-1,1]){
-    const z=dir>0?29.605:-23.69;
-    for(const x of [-30,-18,-6,6,18,30]){
+    const z=dir>0?29.605:rear-.09;
+    // Bays either side of the door. No foot may land in front of it.
+    const west=gym.footprint[0]/4,east=gym.footprint[1]/6;
+    for(const [x,arm] of [[3*west,west],[west,west],[east,east],[3*east,east],[5*east,east]]){
       const foot=[x,.958,z];
       for(const side of [-1,1]){
-        const r=x+side*5.87;
+        const r=x+side*(Math.abs(arm)-.13);
         const high=[r,level(r,z)-.43,z+dir*.207];
         s.tube(pale,foot,high,.294,.144,close?7:4);
         if(close){
@@ -176,19 +181,19 @@ export function gymProfile(builder){
     const s=shell(list,x,y,z);
     canopy(s,false);
     for(const dir of [-1,1]){
-      const edge=dir>0?29.4:-23.497;
+      const edge=dir>0?29.4:rear+.103;
       for(let i=0;i<pieces;i+=2){
-        const l=dir*(i*pitch-reach),r=dir*((i+2)*pitch-reach);
-        const base=dir>0&&l<3.3&&r>-3.3?4.92:0;
+        const a=edgeAt(i),b=edgeAt(i+2),l=dir>0?a:b,r=dir>0?b:a;
+        const base=dir>0&&a<3.3&&b>-3.3?4.92:0;
         s.face(i%4===0?0x276279:0x367987,[l,base,edge],[r,base,edge],point(r,edge,-.346),point(l,edge,-.346));
       }
       for(const side of [-1,1]){
-        const gap=dir>0?3.3:0,h=(reach-gap)/2,m=side*(h+gap);
+        const gap=dir>0?3.3:0,end=middle+side*reach,h=(Math.abs(end)-gap)/2,m=side*(h+gap);
         s.box(copper,m,4.614,edge+dir*.104,h*2,.493,.171);
         s.box(cedar,m,.48,edge+dir*.066,h*2,.96,.158);
       }
-      const end=dir*reach;
-      for(const [l,r] of [[-23.497,2.8],[2.8,29.4]]){
+      const end=middle+dir*reach;
+      for(const [l,r] of [[rear+.103,2.8],[2.8,29.4]]){
         const a=dir>0?r:l,b=dir>0?l:r;
         s.face(0x215263,[end,0,a],[end,0,b],point(end,b,-.301),point(end,a,-.301));
       }

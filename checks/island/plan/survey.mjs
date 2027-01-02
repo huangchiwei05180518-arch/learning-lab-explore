@@ -6,8 +6,6 @@ import {floorAbove} from '../../../city/architecture/fire-plan.js';
 import {mezzanine} from '../../../city/architecture/mall-plan.js';
 import {canWalkCinemaUpper} from '../../../city/mall-stairs.js';
 import {metroFoot} from '../../../city/architecture/metro-plan.js';
-import {height,stair,outer} from '../../../packages/sports-hall/v2/layout.mjs';
-import {worldSports,CITY_SPORTS_SCALE} from '../../../city/sports-integration.mjs';
 import {streetStep,roofAt,flightClear} from '../../../city/walk.js';
 import {terrainHeight,landscape,riverX} from '../../../city/terrain.js';
 import {districts} from '../../../city/districts.js';
@@ -87,13 +85,6 @@ function pond(){
   });
 }
 
-function gymRect({x1,x2,z1,z2}){
-  return polygon([x1,x2,z1,z2]).map(([u,v])=>{
-    const [x,,z]=worldSports(u,0,v);
-    return [x,z];
-  });
-}
-
 export function survey(d){
   const {west,east,north,south}=landscape;
   const near=sampler(),names=blocks.map(b=>b.id),step=.5;
@@ -114,12 +105,8 @@ export function survey(d){
   const gallery=box([...(fire.upperZones||[]),fire.footprint,mall.footprint,...mezzanine]
     .flatMap(r=>polygon(r).map(p=>(r===mall.footprint||mezzanine.includes(r)?mall:fire).world(...p))));
   const deck=field(gallery,.1,(x,z)=>floorAbove(...fire.local(x,z))?1:canWalkCinemaUpper(...mall.local(x,z))?2:0);
-  const gymLevel=height*CITY_SPORTS_SCALE,loop=gymRect(outer),stairs=gymRect(stair);
-  const track=field(box(loop),.25,(x,z)=>+(Math.abs((streetStep(x,z,gymLevel,x,z)??-1)-gymLevel)<1e-5));
-  d.clearance.gym=gymLevel;
-  d.parts.push({id:'sports',type:'stair',label:'跑道樓梯',layer:'upper',poly:stairs});
   d.river=banks();d.pond=pond();
-  d.fields={pass,stream,roof,air,basement,deck,track,terrain};
+  d.fields={pass,stream,roof,air,basement,deck,terrain};
   d.owners=names;
   d.lifts=lifts;
   return d;

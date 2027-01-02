@@ -2,10 +2,11 @@ import assert from 'node:assert/strict';
 import {worldSports as world,stand,onStandSteps,sportsZone,sportsAdvance,CITY_SPORTS_SCALE as scale} from '../../city/sports-integration.mjs';
 import {marketBlocked,marketScreens} from '../../city/neighborhood-market.js';
 import {marketSite} from '../../city/architecture/sites.js';
+import {concourse} from '../../city/architecture/arena-kit.js';
 import {walks,courtStop} from '../../city/architecture/gym.js';
 
 const {lane,front,turn,rise,depth,rows,end}=stand;
-const route=[[0,28.726],[-3.99,27.3],[-3.99,turn],[-lane,turn],[-lane,0]];
+const route=[[0,28.726],[0,concourse],[-lane,concourse],[-lane,turn],[-lane,0]];
 for(let i=0;i<rows;i++)route.push([-front-i*depth-.48,0]);
 let current=world(route[0][0],0,route[0][1]),level=0;
 const seen=new Set();
@@ -39,7 +40,7 @@ for(const [x,z] of route.slice(0,5).reverse())along(x,z);
 assert.equal(level,0);
 assert.equal(onStandSteps(current[0],current[2],level),false,'keep the lobby at normal pace');
 assert.equal(walks[0].stops[courtStop('basket')][0],'到籃球場試投');
-assert.equal(walks[0].stops[courtStop('basket')+1][0],'上樓進跑道');
+assert.equal(walks[0].stops[courtStop('basket')+1][0],'到看台看球場');
 for(const [l,r,n,s] of marketScreens){
   for(const z of [n,(n+s)/2,s])assert.ok(marketBlocked(...marketSite.world((l+r)/2,z)));
 }

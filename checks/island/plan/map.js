@@ -26,7 +26,7 @@ const floorStops=id=>data.galleries.find(g=>g.id===id)?.legs.filter(t=>t.line.so
 const boundary={
   ground:data.extent,roof:data.extent,air:data.extent,
   basement:pad(frame([...data.transit.tunnel,...data.transit.subway.flatMap(p=>[onMap(p.id),p.stair])]),1.4),
-  upper:pad(frame([...data.parts.filter(p=>p.layer==='upper').flatMap(p=>p.poly),...data.details.loop[0]]),2)
+  upper:pad(frame([...data.parts.filter(p=>p.layer==='upper').flatMap(p=>p.poly)]),2)
 };
 const presets={
   all:['全島總覽',[]],centre:['中央廣場與校園',['physics','library','hospital','school','metro-campus']],
@@ -37,11 +37,10 @@ const presets={
   forest:['山林與溪流',data.entries.filter(p=>p.eco&&p.point[1]<0).map(p=>p.id)],
   sea:['河口至海底',['ecosystem-estuary','ecosystem-nearshore','ecosystem-ocean','passenger-pier']]
 };
-const namesFor=layer=>layer==='basement'?['metro-centre','metro-campus']:layer==='upper'?['cinema','fire-station','sports']:null;
+const namesFor=layer=>layer==='basement'?['metro-centre','metro-campus']:layer==='upper'?['cinema','fire-station']:null;
 const focusAt=id=>{
   if(state.layer==='basement')return data.transit.subway.find(p=>p.id===id)?.boarding||onMap(id);
   if(state.layer==='upper'){
-    if(id==='sports')return mid(frame(data.details.loop[0]));
     return floorStops(id)[0]?.line[0]||onMap(id);
   }
   return onMap(id);
@@ -115,7 +114,6 @@ const sourceLayers={
   gaps:fieldLayer('gaps',v=>v?'#d99725':null),
   basement:fieldLayer('basement',v=>v?'#9fd9c5':null),
   deck:fieldLayer('deck',v=>v===2?'#afded0':v?'#fbcdab':null),
-  track:fieldLayer('track',v=>v?'#abd3e0':null),
   roof:fieldLayer('roof',v=>!v?null:v<40?'#d9dc99':v<80?'#efb268':v<120?'#dd7748':'#9d4655')
 };
 function raster(layer,alpha=1){
@@ -195,7 +193,6 @@ function built(){
     shape(p.poly,chosen?'#ffd9a7':fill,chosen?'#b35421':'#67827b',chosen?1.9:limit(s*.13,.85,1.6),true,p.type==='cover'?[4,3]:[]);
   }
   for(const p of data.details.walls)shape(p,'#859e9c','#98b0aa',.65);
-  for(const p of data.details.loop)shape(p,null,'#99b0a9',1,true,[3,3]);
   const [x,z,r]=data.details.well;
   circle(xs(x),zs(z),s*r,'#badfd8','#577c7a');
   for(const f of data.details.street)shape(f,null,'#668b8866',1);
@@ -332,7 +329,7 @@ function belowGround(){
 }
 function upstairs(){
   const {s}=viewport;
-  raster(sourceLayers.deck);raster(sourceLayers.track);
+  raster(sourceLayers.deck);
   const captions=[];
   for(const p of data.parts.filter(p=>p.layer==='upper')){
     if(p.type==='stair')shape(p.poly,'#efa762','#a8591f',1);

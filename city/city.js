@@ -1966,8 +1966,8 @@ if(sportsGuide){
   sportsGuide.append(goBia,status);
   // Coordinates are in the same local model as the sports collision geometry.
   const stops=[
-    ['到籃球場投籃點',-5,11,0,12.3],
-    ['到泳池南側梯前乾岸',24.5,8.5,24.5,6.4],
+    ['到籃球場投籃點',-5,9.07,0,11.81],
+    ['到泳池南側梯前乾岸',24.5,11.04,24.5,8.93],
     ['到健身區',-20,7,-22.75,11.55]
   ];
   for(const [label,x,z,tx,tz] of stops){

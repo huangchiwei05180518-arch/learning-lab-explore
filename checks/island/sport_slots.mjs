@@ -17,7 +17,7 @@ assert.equal(blank.byId.size,3);
 assert.deepEqual([blank.stops,blank.ports,blank.mounted],[[],[],[]]);
 assert.equal(visit.stops.at(-1)[0],'循大廳回正門');
 assert.equal(visit.stops.at(-2)[0],spec.caption);
-assert.equal(visit.stops.length,13);
+assert.equal(visit.stops.length,14);
 assert.equal(visit.stops.at(-3)[0],programme['east-inner'].caption);
 assert.throws(()=>mountSports(arenaZones,{lost:spec}),/Unknown/);
 assert.throws(()=>mountSports(arenaZones,{'east-centre':spec,'east-outer':spec}),/Duplicate/);
@@ -29,11 +29,13 @@ async function show(plan){
   const g=new T.Group();if(list.length)g.add(...list);
   return g;
 }
-// Even with three modules of this size, their full padded bounds fit
-// between the stair rail and the original changing-room wall.
-const limits=[...blank.byId.values()].map(({pose:[x,,z]})=>{
-  const [l,r,n,f]=spec.body;
-  assert.ok(x+l-.09>2.06&&x+r+.09<17.64&&z+n-.09>21&&z+f+.09<25);
+// Even with three modules of this size, their full padded bounds fit: two
+// between the foyer rail and the changing-room aisle, the spare one
+// between the west wall, the desk line and the spectator route.
+const limits=[...blank.byId.values()].map(({pose:[x,,z,yaw]})=>{
+  const [l,r,a,b]=spec.body,[n,f]=yaw?[-b,-a]:[a,b];
+  const [west,east,north,south]=x<0?[-16.16,-10.13,18.5,25.13]:[3.82,14.9,20.3,27];
+  assert.ok(x+l-.09>west&&x+r+.09<east&&z+n-.09>north&&z+f+.09<south);
   return [x+l-.09,x+r+.09];
 }).sort((a,b)=>a[0]-b[0]);
 assert.ok(limits.every(([start],i)=>!i||limits[i-1][1]<start));
@@ -56,7 +58,7 @@ for(const key of ['east-inner','east-centre','east-outer','rotated']){
       assert.equal(plan.blocked(a,b),id===key,'only the selected bay is solid');
     }
     assert.equal(gymBlocked(x,z),key==='east-centre'||key==='east-inner','production bay');
-    for(const point of [[x,27.42],[x,21.29],[x-2.485,z],[x+2.485,z]]){
+    for(const point of [[x,x<0?19.4:27.42],[x,x<0?24.95:21.29],[x-2.485,z],[x+2.485,z]]){
       assert.ok(!plan.blocked(...point),'aisle '+point);
     }
   }
@@ -84,13 +86,13 @@ const visitor={x,z,yaw,pitch,elevation:0,mode:'walk'};
 assert.deepEqual(fixtureAt(visitor),spec.action);
 assert.ok(sportsZone(x,z,0).endsWith(spec.area));
 assert.ok(interior.contains(visitor));
-assert.equal(visit.freeStep(visitor,0),12);
+assert.equal(visit.freeStep(visitor,0),visit.stops.length-1);
 assert.deepEqual(sportsPlan.mounted.map(b=>b.frame.id),['fence','serve']);
 const [,u,v,turn,tilt]=visit.stops.at(-3);
 const guest={...visitor,x:u,z:v,yaw:turn,pitch:tilt};
 assert.deepEqual(fixtureAt(guest),programme['east-inner'].action);
 assert.ok(sportsZone(u,v,0).endsWith(programme['east-inner'].area));
-assert.equal(visit.freeStep(guest,0),11);
+assert.equal(visit.freeStep(guest,0),visit.stops.length-2);
 const hall=await show(sportsPlan);
 assert.ok(hall.children.some(m=>m.userData.practice==='fence'));
 assert.ok(hall.children.some(m=>m.userData.channel==='fence'&&m.userData.active));

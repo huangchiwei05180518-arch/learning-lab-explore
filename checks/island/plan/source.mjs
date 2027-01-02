@@ -9,7 +9,7 @@ import {trainingStair,units,waterPoints,incidentStaging,vehicleSections,wheelFra
 import {mallRooms,mallStreetDoorHalf} from '../../../city/mall-layout.js';
 import {courtside,rinseBay,rinseArea,teamSeats} from '../../../city/architecture/arena-kit.js';
 import {sportsFrontPaving,worldSports,stand} from '../../../city/sports-integration.mjs';
-import {barriers,postBarriers,inner,outer} from '../../../packages/sports-hall/v2/layout.mjs';
+import {barriers} from '../../../packages/sports-hall/v2/layout.mjs';
 import {apron,airPoles} from '../../../city/architecture/air-plan.js';
 import {drillHeight} from '../../../city/architecture/drill-plan.js';
 import {lift,mezzanine,screenBase,projectorBase,wideScreen,eastHall,southDeck,wideBank} from '../../../city/architecture/mall-plan.js';
@@ -215,7 +215,7 @@ function details(){
   });
   const {x,z,width:w,length:h}=apron;
   return {
-    walls:[...barriers,...postBarriers].map(sportsPart),loop:[outer,inner].map(sportsPart),
+    walls:barriers.map(sportsPart),
     paving:project(airfield,[x-w/2,x+w/2,z-h/2,z+h/2]),
     poles:airPoles.map(p=>airfield.world(...p)),
     trees:[...grove.map(([x,z,h])=>[x,z,h]),

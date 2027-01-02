@@ -1,33 +1,34 @@
-import {canopy,ribs,portico,reach as end,pieces as panels,pitch as step,bays as spans} from './arena-forms.js';
+import {canopy,ribs,portico,edgeAt,pieces as panels,pitch as step,bays as spans} from './arena-forms.js';
 import {skateLane} from './skate-lane.js';
 import {openRound} from './arena-round.js';
-import {changing,changingEntrance,rinseBay,courtside,waterSwitch,footBath} from './arena-kit.js';
+import {changing,changingEntrance,rinseBay,courtside,waterSwitch,footBath,turnstile,gateSensor,atGate,viewPoint} from './arena-kit.js';
 import {shell} from './shell.js';
 import {overviewOf} from './building-view.js';
-import {height,stair} from '../../packages/sports-hall/v2/layout.mjs';
+import {court as lines,tank,shuttleCourt,wings} from '../../packages/sports-hall/v2/layout.mjs';
 import {sportsPlan} from './arena-zones.js';
-import {lobbyView as home,sportsZone,sportsFrom,sportsFoot,stand} from '../sports-integration.mjs?v=city-bia-visible-4';
+import {lobbyView as home,sportsZone,sportsFrom,sportsFoot,stand,coachDesk,guardChair} from '../sports-integration.mjs?v=city-bia-visible-4';
 import {biaStation} from '../body-composition-data.mjs';
-import {gym} from './sites.js';
+import {gym,gymSpan} from './sites.js';
 import {inSight} from './fixtures.js';
 import {roomAsset} from './interior-plan.js';
 import {workshop,ink,oak,light,paper,wood,pi} from './campus-fit.js';
 
-const h=height*gym.scale;
+const {middle,rear}=gymSpan,[west,east]=gym.footprint;
 const outside=gym.pose(gym.entrances.sports);
 const flame=0xc85430,blue=0x19485a,navy='#163e50';
-const basketStop='到籃球場試投';
-const court=[-5,9.56,Math.atan2(-5,9.56-12.3),.226];
+const basketStop='到籃球場試投',gateStop='刷卡進場',standStop='到看台看球場',lockerStop='到更衣區';
+const court=[-5,9.07,Math.atan2(-5,9.07-lines.ring),.226];
+const [seatX,seatZ,seatY]=viewPoint(stand),[keysX,keysZ]=courtside.test;
 export const lobbyBoard=Object.freeze({z:spans.at(-3),y:9.93,tilt:.385,width:8.65,h:3.216});
 export const inspect=overviewOf(gym,{
-  side:1,focus:[0,5.5,3.147],range:92.1,span:55.1,azimuth:.318,tilt:.345,
+  side:1,focus:[middle,5.5,6.4],range:78.4,span:46.9,azimuth:.318,tilt:.345,
   whole:'轉動視角，看看起伏的屋頂怎麼跨過三個場地。',
   cut:'沿著三角形桁架找支點，泳道和球場中間都沒立柱。'
 });
 export const duty=[...sportsPlan.ports,['attendant',-7.35,1.291,24.824],['booking',-6.648,1.18,25.6],
-  ['test-scale',biaStation.x,.21,biaStation.z],['coach',-28.51,1.57,9.742],
-  ['pool-watch',33.976,1.84,-5.972],['scoreboard',0,7.746,-23.103],
-  ['swim-south',24.5,.164,7.06],['swim-north',24.5,.164,-16.13],['locker',30.169,1.036,17.48]];
+  ['test-scale',biaStation.x,.21,biaStation.z],['coach',coachDesk[0]+.02,1.57,coachDesk[1]+.07],
+  ['pool-watch',guardChair[0],1.84,guardChair[1]],['scoreboard',0,7.746,rear+.497],
+  ['swim-south',24.5,.164,tank.z2+.06],['swim-north',24.5,.164,tank.z1-.13],['locker',30.169,1.036,17.48]];
 export function* build(list){
   // Opaque seams and transparent roof lights are both removed in cutaway.
   // The truss model and wall glazing remain visible underneath.
@@ -40,8 +41,9 @@ export function* build(list){
 const visit=gym.route({
   id:'sports',clearance:.052,
   observations:new Map([...sportsPlan.observations,
-    ['進館看分區','觀賽請沿服務臺旁的綠線入席，中央樓梯通往二樓跑道。'],
-    ['上樓進跑道','沿內圈開始跑，看看跑道怎麼繞過挑高球場。']
+    ['進館看分區','先到左前方的服務臺領卡，再從中間的閘門刷卡進場。'],
+    [gateStop,'卡片靠近讀卡面，燈變綠，擋板縮進機身後再走。'],
+    [standStop,'從第 2 排看球場，兩端籃框和對面的大記分板都沒有被擋住。']
   ]),
   // A visitor who steps out of the tour can rejoin it from either bank
   // of seats. Each row leads straight back to the central flight.
@@ -52,14 +54,15 @@ const visit=gym.route({
   stops:[
     ['進館看分區',...home],
     ['到服務臺取號',-7.251,27.866,.021,-.153],
+    [gateStop,...turnstile.stop,0,-.12],
     ['到分析儀前',biaStation.spawnX,biaStation.spawnZ,pi/2,-.135],
-    ['看羽球網',-23.455,-8.885,.021,.024],
+    ['看羽球網',shuttleCourt.x-.4,shuttleCourt.z+3.13,.021,.024],
     [basketStop,...court],
-    ['上樓進跑道',0,18.66,-1.483,-.138,h],
-    ['沿跑道過彎',13.428,18.828,.176,.036,h],
-    ['下樓到更衣區',...changing.locker,-pi/2,-.041],
+    [standStop,seatX,seatZ,Math.atan2(seatX-courtside.board[0],seatZ),-.004,seatY*gym.scale],
+    ['到記分臺',keysX,keysZ,-pi/2,.008],
+    [lockerStop,...changing.locker,-pi/2,-.041],
     ['到泳池看屋頂',25.389,12.632,.034,.337],
-    ['到池邊試游',24.5,8.514,0,-.323],
+    ['到池邊試游',24.5,tank.z2+1.51,0,-.323],
     ...sportsPlan.stops,
     ['循大廳回正門',...gym.entrances.sports]
   ]
@@ -87,14 +90,15 @@ export function courtStop(key){
   return bay?visit.stops.findIndex(([label])=>label===bay.spec.caption):-1;
 }
 visit.near=p=>!!sportsZone(p.x,p.z,p.elevation)&&p.elevation>=0;
-const lockerIndex=visit.stops.findIndex(([title])=>title==='下樓到更衣區');
+const stopIndex=name=>visit.stops.findIndex(([title])=>title===name);
+const lockerIndex=stopIndex(lockerStop),inside=stopIndex(gateStop)+1,score=stopIndex(standStop)+1;
 visit.entranceLabel=(p,i)=>{
   if(p.elevation===0&&i===lockerIndex)return '到 07 置物櫃';
   if(i===lockerIndex+1)return '經沖身道到泳池';
 };
 visit.freeStep=(p,i,guided=true)=>{
   // A walk-in has already crossed the doorway. Keep following the usual
-  // 13 stops when F is active, but reset the entrance when back outside.
+  // stops when F is active, but reset the entrance when back outside.
   if(!sportsFoot(p.x,p.z))return 0;
   const a=sportsFrom(p.x,p.z,p.elevation);
   if(a.level===0&&(changingEntrance(a.x,a.z)||a.x>changing.entry[0]&&a.z>changing.deck[1])){
@@ -109,17 +113,19 @@ visit.freeStep=(p,i,guided=true)=>{
     return i===lockerIndex+1||pastLocker?lockerIndex+1:lockerIndex;
   }
   if(guided&&i)return i;
-  if(a.level===2)return 6;
+  if(a.level===1)return score;
   const bay=sportsPlan.mounted.find(({frame})=>frame.reach(frame.id,a.x,a.z));
   if(bay)return visit.stops.findIndex(([label])=>label===bay.spec.caption)+1;
-  if(a.x>18&&a.z<=14)return a.z>=7&&a.z<9.8||a.z< -16?10:9;
-  if((a.x< -18&&a.z>=-2)||fixtureAt(p)?.[0]==='gymPass')return 2;
-  return 1;
+  if(a.x>wings.east&&a.z<=14)return a.z>=tank.z2&&a.z<tank.z2+1.6||a.z<tank.z1?lockerIndex+3:lockerIndex+2;
+  // Inside the turnstiles the desk is behind the visitor.
+  if(a.z<turnstile.z||a.x>turnstile.rails.at(-1)[1])return inside;
+  return fixtureAt(p)?.[0]==='gymPass'?inside-1:1;
 };
 export const walks=[visit];
 export function fixtureAt(p){
   if(!visit.near(p)||p.elevation!==0)return null;
   const a=gym.locate(p);
+  if(atGate(a.x,a.z))return ['gymGate','刷卡進場','刷卡離場'];
   if(Math.abs(a.x)<2.74&&a.z>=27.05&&a.z<=29.47)return ['startRound','開館巡查'];
   if(a.z>rinseBay.front&&a.z<rinseBay.back){
     const i=Math.floor((a.x-rinseBay.start)/rinseBay.width);
@@ -127,7 +133,7 @@ export function fixtureAt(p){
   }
   if(a.x>courtside.test[0]-1&&a.x<courtside.desk[0]&&Math.abs(a.z)<2.16&&inSight(a,[13.1,0]))return ['scoreHome','主隊試記兩分','記分歸零'];
   if(a.x>footBath[1]+.36&&a.x<29.12&&a.z>16&&a.z<19.8&&inSight(a,[30.19,17.477]))return ['locker','打開置物櫃','關上櫃門'];
-  if(a.x< -20&&a.x> -26.05&&a.z< -7&&a.z> -11.69&&inSight(a,[-23,-12]))return ['netLine','標出網子高度','收起高度線'];
+  if(Math.abs(a.x-shuttleCourt.x)<3.05&&a.z>shuttleCourt.z+.3&&a.z<shuttleCourt.z+5&&inSight(a,[shuttleCourt.x,shuttleCourt.z]))return ['netLine','標出網子高度','收起高度線'];
   if(a.z>26&&a.z<=28.6&&a.x>=-10&&a.x< -5&&inSight(a,[-7.36,25.7]))return ['gymPass','領示範號碼牌','交還號碼牌'];
   if(a.z>=10.61&&a.z<13.16&&a.x>=22.43&&a.x<=27.089&&inSight(a,[25.4,-7]))return ['span','標出屋梁','收起標記'];
   return sportsPlan.at(a);
@@ -145,7 +151,7 @@ export const interior={
   }
 };
 
-const aRoof=Array.from({length:panels+1},(_,i)=>-end+i*step);
+const aRoof=Array.from({length:panels+1},(_,i)=>edgeAt(i));
 const ridge=gym.ceiling;
 function roof(s){
   const {box,tube,part}=s;
@@ -166,16 +172,16 @@ function roof(s){
   }
   for(const z of spans){
     for(let i=0;i<panels;i++)chord(i,z);
-    for(const x of [-36.91,-18,18,36.91]){
+    for(const x of [west+.09,wings.west,wings.east,east-.09]){
       const y=ridge(x,z)-.485;
       // Lift the uprights clear of the existing gym and locker-room doors.
-      const open=x===18&&z>19&&z<23||x===-18&&((z>9&&z<14)||(z> -12&&z< -7));
+      const open=x===wings.east&&z>19&&z<23||x===wings.west&&((z>9&&z<14)||(z> -12&&z< -7));
       const base=open?3.738:0;
       box(ink,x,(base+y)/2,z,.298,y-base,.311);
     }
   }
-  for(const x of [-29,-13.32,0,13.32,28.69]){
-    for(const z of [-19,-12,-5,2,9,16,22.24,27.34]){
+  for(const x of [-21.5,-13.32,0,13.32,26.1]){
+    for(const z of [-13.4,-7,0,7,14,20.6,27.34]){
       const y=ridge(x,z)-1.612;
       box(ink,x,y,z,.483,.152,3.03);
       box(light,x,y-.104,z,.412,.087,2.998);
@@ -184,7 +190,7 @@ function roof(s){
   part({channel:'span',active:true},()=>{
     for(const z of [-10.5,3.5]){
       for(let i=20;i<panels;i++)chord(i,z,true);
-      for(const x of [18,36.854]){
+      for(const x of [wings.east,east-.146]){
         const y=ridge(x,z)-1.21;
         box(0xffce3c,x,y/2,z,.352,y,.366);
       }
@@ -198,7 +204,7 @@ function roof(s){
 function clerestory(s){
   const {box,tube,glassFace}=s;
   for(const dir of [-1,1]){
-    const z=dir>0?29.395:-23.464;
+    const z=dir>0?29.395:rear+.136;
     for(let i=0;i<panels;i++){
       const l=aRoof[i],r=aRoof[i+1],y=ridge(l,z),v=ridge(r,z);
       const m=(l+r)/2,k=(y+v)/2,rad=Math.atan2(v-y,step),w=Math.hypot(step,v-y);
@@ -223,9 +229,9 @@ function facade(s){
   const {box,pane,sign,glassFace,tube}=s;
   ribs(s,true);clerestory(s);portico(s,true);
   for(const side of [-1,1]){
-    const end=side*36.944;
-    box(0x61818b,end,.467,2.971,.303,.946,53.013);
-    const cuts=[-23.489,...spans.slice(1,-1),29.417];
+    const end=side>0?east-.056:west+.056,centre=(rear+29.4)/2,depth=29.4-rear;
+    box(0x61818b,end,.467,centre,.303,.946,depth);
+    const cuts=[rear+.111,...spans.slice(1,-1),29.417];
     for(let i=1;i<cuts.length;i++){
       const l=cuts[i-1],r=cuts[i],y=ridge(end,l),v=ridge(end,r);
       const upper=(z,h)=>[end,h-.438,z];
@@ -241,15 +247,16 @@ function facade(s){
       const start=[end+.136*side,.976,(l+r)/2];
       for(const z of [l,r])tube(paper,start,[end+.163*side,ridge(end,z)-1.418,z],.166,.093,6);
     }
-    for(const h of [.955,3.393])box(ink,end,h,2.971,.318,.123,52.931);
+    for(const h of [.955,3.393])box(ink,end,h,centre,.318,.123,depth-.07);
     for(const dir of [-1,1]){
-      const z=dir>0?29.397:-23.487,u=dir>0?3.307:0;
-      const w=36.969-u,m=side*(w/2+u);
+      const z=dir>0?29.397:rear+.113,u=dir>0?3.307:0;
+      const w=Math.abs(side>0?east:west)-.031-u,m=side*(w/2+u);
       box(0xd5b582,m,.507,z,w,1.02,.284);
       pane(m,2.672,z,w,3.315);
       box(blue,m,4.443,z,w,.236,.371);
-      for(let i=0;i<12;i++){
-        const x=side*(u+i*w/11);
+      const mullions=Math.round(w/3.2);
+      for(let i=0;i<=mullions;i++){
+        const x=side*(u+i*w/mullions);
         box(ink,x,2.687,z,.124,3.38,.269);
         if(i)box(0xb46538,x,2.555,z+dir*.21,.111,3.765,.361,0,side*.375);
       }
@@ -268,14 +275,49 @@ function facade(s){
 }
 
 
-// Low-detail view through the real glazing. Keep a floor, a stair, the
-// upper deck and the pool at their final heights until the full court
-// replaces them in a single frame. No sheet in front of the windows.
+// The same cabinets, rails and flaps stand in the street view and the full
+// room, so nothing at the entrance moves when the hall finishes loading.
+export function gates(s,live=false){
+  const {box,tube,part}=s,z=turnstile.z;
+  for(const [l,r,n,f] of turnstile.posts){
+    const x=(l+r)/2,w=r-l,d=f-n;
+    box(blue,x,.5,z,w,1,d);
+    box(0xcfdcd9,x,1.02,z,w+.03,.05,d+.03);
+  }
+  for(const [l,r,n,f] of turnstile.rails){
+    const x=(l+r)/2,y=(n+f)/2,w=r-l,d=f-n;
+    box(0x7fb0b8,x,.56,y,Math.max(.03,w-.08),.86,Math.max(.03,d-.08));
+    box(oak,x,1.03,y,w,.08,d);
+    box(blue,x,.06,y,w,.12,d);
+  }
+  if(!live)return;
+  for(const x of turnstile.lanes){
+    // A pair of flaps meets in the middle of each lane.
+    part({motion:'proximity',away:true,area:[...gym.bounds(gateSensor(x)),0]},()=>{
+      for(const d of [-1,1]){
+        box(flame,x+d*.27,.62,z,.48,.56,.035);
+        box(paper,x+d*.27,.79,z,.4,.05,.045);
+      }
+    });
+    // Reader on the right-hand cabinet, for both directions of travel.
+    for(const d of [-1,1]){
+      const u=x+d*.65,v=z+d*.42;
+      box(ink,u,1.09,v,.2,.1,.3,d*.34);
+      for(const active of [false,true])part({channel:'gymGate',active},()=>{
+        box(active?0x49e08a:0xffb13d,u,1.15,v,.15,.02,.2,d*.34);
+        tube(active?0x49e08a:0xffb13d,[u,1.05,z],[u,1.09,z],.05,.05,8);
+      });
+    }
+  }
+}
+
+// Low-detail view through the real glazing. Keep the floors, the partitions,
+// the turnstiles and the desk in place until the full room replaces them in
+// a single frame. No sheet in front of the windows.
 function concourse(s){
   const {box,tube}=s,orange='#b44522',cream='#fff4d9';
-  // Hang the directory beneath the truss beyond the stair. Close to
-  // the door a higher board clears both sloping rails. Keep the same
-  // texture and enlarge its frame to maintain the reading angle.
+  // Hang the directory beneath the truss beyond the turnstiles, high
+  // enough to be read over people queueing at the gates.
   const {z:boardZ,y,tilt,width,h}=lobbyBoard;
   const dz=Math.sin(tilt),dy=Math.cos(tilt),rise=h/2+.084;
   for(const d of [-1,1]){
@@ -293,7 +335,7 @@ function concourse(s){
     ctx.fillStyle=cream;ctx.textAlign='center';ctx.textBaseline='middle';
     ctx.font='bold 42px "Noto Sans CJK TC","PingFang TC","Microsoft JhengHei",sans-serif';
     ctx.fillText('↖ 觀眾席',w/4,28,214);
-    ctx.fillText('↑ 2F 跑道',w*3/4,28,214);
+    ctx.fillText('↑ 刷卡進場',w*3/4,28,214);
     ctx.fillText('↖  羽球場',w/4,87,214);
     ctx.fillText('籃球場  ↗',w*3/4,87,214);
     ctx.fillText('←  健身房',w/4,145,214);
@@ -301,28 +343,15 @@ function concourse(s){
     ctx.fillRect(w/2-1,64,2,103);
   },ink,tilt);
   s.part({fromStreet:true},()=>{
-    box(0xd5ddc8,0,-.287,3,74,.544,54);
-    box(0xc2caa9,0,-.011,24.9,34,.02,9);
+    box(0xd5ddc8,middle,-.287,(rear+30)/2,east-west,.544,30-rear);
+    box(0xc2caa9,.6,-.011,22.5,34,.02,13.8);
     box(0xc79463,0,-.005,0,21.5,.02,31.1);
-    box(0x669680,-27,-.006,-12,16,.018,18);
-    box(0x78848c,-27,-.006,9.5,16,.018,20);
-    box(0x389fb0,27.5,-.006,-4.5,11,.018,23);
-    for(const side of [-1,1]){
-      box(0xc66a44,0,height-.156,18.3*side,32,.31,5.4);
-      box(0xc66a44,13.4*side,height-.156,0,5.2,.31,31.2);
-      for(const z of [-20.04,20.04])box(ink,15.38*side,height/2,z,.86,height,.86);
-      for(const z of [4.5,26])box(side<0?0x809988:0x719e95,18*side,1.83,z,.71,3.66,z>23?6:13);
-    }
-    // Match the original tread count and rails on both sides of the
-    // loading boundary. The observer sees the same flight through the door.
-    const count=23,run=stair.z2-stair.z1;
-    for(let i=0;i<count;i++){
-      const rise=height*(i+1)/count;
-      box(0xa5ac89,0,rise/2,stair.z2-(i+.5)*run/count,4,rise,run/count+.02);
-      box(0xe3debc,0,rise+.008,stair.z2-(i+.87)*run/count,3.86,.012,.028);
-    }
-    for(const x of [-1.96,1.96])box(0x436c5b,x,height/2+.95,(stair.z1+stair.z2)/2,
-      .085,.085,Math.hypot(height,run),Math.atan2(height,run));
+    box(0x669680,(west-16.84)/2,-.006,rear/2,-16.84-west,.018,-rear);
+    box(0x78848c,(west-16.84)/2,-.006,15.1,-16.84-west,.018,28.5);
+    box(0x389fb0,(tank.x1+tank.x2)/2,-.006,(tank.z1+tank.z2)/2,tank.x2-tank.x1,.018,tank.z2-tank.z1);
+    for(const [side,x] of [[-1,wings.west],[1,wings.east]])for(const z of side<0?[1,21.5]:[4.5,26])
+      box(side<0?0x809988:0x719e95,x,1.83,z,.68,3.66,z>20?(side<0?15:6):side<0?16:13);
+    gates(s);
     box(blue,-7.787,.51,25.366,4.118,1.06,.759);
     box(oak,-7.787,1.065,25.366,4.239,.126,.89);
   });

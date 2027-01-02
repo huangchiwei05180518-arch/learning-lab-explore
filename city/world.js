@@ -82,8 +82,9 @@ export function buildCampus() {
   apron(school,0,-.438,12.012,.877);
   apron(library,-1.491,-2.339,6.857,4.678);
   apron(library,3.939,-.378,4.006,.756);
-  apron(gym,0,30.264,73.928,1.56);
-  apron(gym,-17.928,32.044,34.119,2.001);
+  const [gymWest,gymEast]=gym.footprint;
+  apron(gym,(gymWest+gymEast)/2,30.264,gymEast-gymWest-.072,1.56);
+  apron(gym,(gymWest-.868)/2,32.044,-.868-gymWest,2.001);
   // Keep the campus stem inside the transverse plaza; the gym now has a west path.
   box(0,.04,5.3,4.6,.09,13.4,paving);
   for(const [x,z,w,d] of sportsYardGround())box(x,-.68,z,w,1.33,d,p.lawn).name='sports-west-ground';

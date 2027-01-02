@@ -1,3 +1,16 @@
+// Staffed entrance. The desk, one line of turnstiles and two rails close the
+// foyer, so every way into the hall passes a card reader. Lanes are 1.09 m
+// clear between their cabinets.
+const pitch=1.3,line=25.2,body=.13,reach=.65;
+export const turnstile={
+  z:line,lanes:[-pitch,0,pitch],stop:[0,26.62],inner:[0,23.5],
+  posts:[-1.5,-.5,.5,1.5].map(i=>[i*pitch-body,i*pitch+body,line-reach,line+reach]),
+  rails:[[-16.2,-10.1,line-.07,line+.07],[-5.4,-1.5*pitch-body,line-.07,line+.07],
+    [1.5*pitch+body,3.82,line-.07,line+.07],[3.68,3.82,line,29.2]]
+};
+// Each pair of flaps retracts while someone stands at its own reader.
+export const gateSensor=x=>[x-pitch/2,x+pitch/2,line-1.75,line+1.75];
+export const atGate=(x,z)=>Math.abs(x)<1.5*pitch&&z>line-1.75&&z<27.05;
 // Local equipment positions shared by the 1F renderer, walking bounds and shift.
 export const courtside = {
   // desk, rear board and flanking low team benches
@@ -31,7 +44,7 @@ export const changing={
     [24.6,31.3,22.28,22.46],
     [23.74,23.92,14.18,19.57], [25.82,26,14.18,19.57],
     [21.94,23.92,14.12,14.34], [25.82,27.1,14.12,14.34],
-    [36.55,36.83,14.08,29.38], [17.8,36.83,29.17,29.39]
+    [33.52,33.8,14.08,29.38], [17.8,33.8,29.17,29.39]
   ]
 };
 const [elbow,fold,shield,left,right]=changing.walls;
@@ -42,7 +55,9 @@ const first=middle(18.36,elbow[0]),second=middle(elbow[1],fold[0]);
 const cross=middle(Math.max(left[3],rinseBay.screen[3]),shield[2]);
 const neck=middle(fold[1],shield[0]),bend=middle(shield[1],changing.walls.at(-2)[0]);
 const point=middle(left[1],right[0]),service=middle(shield[3],rinseBay.front);
-export const dryApproach=[[0,27.81],[14.664,27.81],[16.44,26.034],[16.44,changing.entry[1]]];
+// From the turnstiles, behind the practice bays and clear of the end line.
+export const concourse=19.6;
+export const dryApproach=[turnstile.inner,[0,concourse],[16.44,concourse],[16.44,changing.entry[1]]];
 export const hallTurns=[
   [first,changing.entry[1]],[first,24.31],[second,24.31],[second,cross]
 ];
@@ -73,6 +88,7 @@ export const rinseArea=[rinseBay.start,rinseBay.start+rinseBay.count*rinseBay.wi
 export const changingEntrance=(x,z)=>x>changing.entry[0]-2.09&&x<=changing.entry[0]&&Math.abs(z-changing.entry[1])<1.48;
 export function courtsideName(x,z){
   if(changingEntrance(x,z))return '更衣入口';
+  if(atGate(x,z))return '刷卡閘門';
   if(x>rinseSensor[0]&&x<rinseSensor[1]&&z>rinseSensor[2]&&z<rinseSensor[3])return '感應沖身';
   if(x>=rinseArea[0]&&x<=rinseArea[1]&&z>=rinseArea[2]&&z<=rinseArea[3])return '淋浴間';
   if(x<9||x>courtside.board[0])return '';

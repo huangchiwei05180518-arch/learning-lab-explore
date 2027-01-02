@@ -2,7 +2,7 @@ import {Vector3} from '../../vendor/three.module.js';
 import {gym} from '../architecture/sites.js';
 import {light,motionDetail} from '../display.js';
 import {ballAt,flying,station} from './shots.js';
-import {shotFor} from '../../packages/sports-hall/v2/activity.mjs';
+import {shotFor,netRows,ball as leatherRadius} from '../../packages/sports-hall/v2/activity.mjs';
 
 const tau=Math.PI*2,blend=t=>t*t*(3-2*t);
 const mix=(a,b,t)=>a+(b-a)*t;
@@ -10,7 +10,7 @@ const mix=(a,b,t)=>a+(b-a)*t;
 // Draw the visible half of four seams wrapped onto a rotating sphere.
 // Cache the court itself in its existing canvas between camera moves.
 function leather(c,[x,y,f],roll){
-  const r=.119*f;
+  const r=leatherRadius*f;
   c.save();c.translate(x,y);c.scale(r,r);
   c.beginPath();c.arc(0,0,1,0,tau);
   const skin=c.createRadialGradient(-.38,-.49,.05,-.12,-.21,1.22);
@@ -112,8 +112,7 @@ export function basketView(host,s,sign,surface,meter,reduce){
   // Match the cord tiers on the existing mesh. Redraw only the strands
   // closer than the ball, so the basket passes in front of a made shot.
   function net([x,y,z]){
-    const {targetZ,targetY}=s.ball;
-    const rows=[[targetY,.33,0],[2.74,.28,.5],[2.57,.24,0],[2.36,.21,.5]];
+    const {targetZ}=s.ball,rows=netRows;
     const point=(i,j)=>{
       const [b,r,u]=rows[i],theta=(j+u)*tau/12;
       return [r*Math.cos(theta),b,targetZ+r*Math.sin(theta)];

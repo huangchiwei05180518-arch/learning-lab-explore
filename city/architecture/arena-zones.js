@@ -1,25 +1,23 @@
-// Same local coordinates as the original workshop. Level changes, water
-// and stairs remain under its physics. The three unobstructed service
-// bays are reached from the east aisle, not across the foot of the stairs.
-import {gym} from './sites.js';
-import {height} from '../../packages/sports-hall/v2/layout.mjs';
+// Same local coordinates as the original workshop. Water and seating steps
+// remain under its physics. The service bays stand between the turnstiles
+// and the changing rooms; visitors reach them from the end nearest the door.
 import {fitInterior} from './interior-plan.js';
-import {dryApproach,hallTurns,poolTurns,showerTurns,returnTurns,showerExits} from './arena-kit.js';
+import {concourse,turnstile,dryApproach,hallTurns,poolTurns,showerTurns,returnTurns,showerExits} from './arena-kit.js';
 import {programme} from './sports-program.js';
 
-const h=height*gym.scale;
-const practice=[
-  ['east-inner',4.875,0,22.956,0],['east-centre',9.895,0,22.956,0],['east-outer',14.915,0,22.956,0]
-];
+// The first bay clears the foyer rail, with a full reach in front of both.
+// The spare stands behind the service desk and faces the court.
+const practice=[['east-inner',6.5,0,22.956,0],['east-centre',11.62,0,22.956,0],
+  ['east-outer',-12.9,0,23.6,Math.PI]];
+const bench=27.81;
 export const arenaZones=[
-  {id:'entrance',bays:[],via:[[0,31.06],[0,27.723],[-4.538,27.618],[-4.314,20.052],[-12.64,27.677],[-16.664,26.55]]},
-  {id:'fitness',bays:[],via:[[-16.613,16.66],[-16.534,11.553],[-19.69,11.62],[-19.37,17.68],[-25.51,11.77],[-34.756,10.772]]},
-  {id:'badminton',bays:[],via:[[-16.515,-9.237],[-19.43,-9.582],[-34.872,-9.668],[-33.954,-20.49],[-25.072,-20.956],[-19.685,-19.523]]},
-  {id:'basketball',bays:[],via:[[-13.05,17.63],[-13.39,-9.808],[0,17.555],[5.813,15.78],[4.96,25.301]]},
-  {id:'track',bays:[],via:[[0,19.755,h],[13.618,19.187,h],[13.509,-18.174,h],[-13.494,-18.38,h],[-13.565,19.244,h]]},
+  {id:'entrance',bays:[],via:[[0,31.06],[0,27.723],turnstile.stop,turnstile.inner,[0,concourse]]},
+  {id:'fitness',bays:[],via:[[-14.1,17.66],[-14.1,11.553],[-17.6,11.62],[-17.6,17.8],[-17.6,24.2],[-17.6,2.1]]},
+  {id:'badminton',bays:[],via:[[-10.46,-9.5],[-14.1,-9.5],[-17.65,-9.5],[-17.65,-4.9],[-22,-4.9],[-17.65,-15.2]]},
+  {id:'basketball',bays:[],via:[[-8.4,17.55],[-5,15.9],[8.4,17.55],[11.659,17.66],[11.659,0]]},
   {id:'changing',bays:[],via:[...dryApproach,...hallTurns,...poolTurns,...showerTurns,...returnTurns,...showerExits]},
-  {id:'pool',bays:[],via:[[24.55,11.6],[20.426,9.301],[20.429,-18.764],[24.418,-18.731],[34.672,-18.233],[34.971,10.352]]},
-  {id:'east',via:practice.map(([,x])=>[x,dryApproach[0][1]]),bays:practice}
+  {id:'pool',bays:[],via:[[24.55,11.6],[19.56,11.2],[19.56,-15.37],[24.5,-15.37],[32.5,-15.37],[32.5,10.5]]},
+  {id:'east',via:[[15.25,concourse],[15.25,bench],...practice.map(([,x,,,yaw])=>[x,yaw?concourse-.4:bench])],bays:practice}
 ];
 export const mountSports=(zones,modules)=>fitInterior(zones,modules,{lookAt:true});
 export const sportsPlan=mountSports(arenaZones,programme);

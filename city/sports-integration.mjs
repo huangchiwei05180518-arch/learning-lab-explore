@@ -1,9 +1,9 @@
 import {gym,gymSign} from './architecture/sites.js';
-import {courtGear,changingGear,courtsideName,viewPoint} from './architecture/arena-kit.js';
+import {courtGear,changingGear,courtsideName,viewPoint,turnstile} from './architecture/arena-kit.js';
 import {sportsPlan} from './architecture/arena-zones.js';
 import {paving} from './ground-finish.js';
 import {biaStation,hitsBia,nearBia} from './body-composition-data.mjs';
-import {barriers,stair} from '../packages/sports-hall/v2/layout.mjs';
+import {tank as basin,barriers,shuttleCourt} from '../packages/sports-hall/v2/layout.mjs';
 import {pool,swimMove} from '../packages/sports-hall/v2/activity.mjs';
 import {createSportsPhysics} from '../packages/sports-hall/v2/physics.mjs';
 
@@ -23,9 +23,9 @@ const cityToNative=(x,z)=>[(x-frontX)*c-(z-centerZ)*s,(z-centerZ)*c+(x-frontX)*s
 export function worldSports(x,y,z){return nativeToCity(...nativeCitySports.worldSports(x,y,z));}
 const rear=nativeSite.innerFront-nativeSite.rear/CITY_SPORTS_SCALE;
 export const sportsSite=Object.freeze({frontX,centerZ,rearX:gym.world(0,rear)[0],
-  halfWidth:nativeSite.maxX,doorHalfWidth:(nativeSite.doorway-.6)*CITY_SPORTS_SCALE});
+  doorHalfWidth:(nativeSite.doorway-.6)*CITY_SPORTS_SCALE});
 const margin=.16/CITY_SPORTS_SCALE;
-export const sportsBounds=Object.freeze(gym.bounds([-37.1,37.1,rear-margin,nativeSite.innerFront+margin]));
+export const sportsBounds=Object.freeze(gym.bounds([gym.footprint[0]-.1,gym.footprint[1]+.1,rear-margin,nativeSite.innerFront+margin]));
 export const sportsRoofTop=gym.roof;
 const [doorX,doorZ,doorYaw,doorPitch]=gym.pose(gym.entrances.sports);
 export const sportsDoor=Object.freeze({x:doorX,z:doorZ,yaw:doorYaw,pitch:doorPitch});
@@ -62,7 +62,7 @@ export const biaApproach=Object.freeze({mode:'walk',x:biaX,z:biaZ,elevation:0,pi
 // The shared activity gives the reach of a swimmer's hands. Keep the
 // first-person eye behind them, including when entering at either ladder.
 // The same rim governs contact, re-entry and the public five-lane model.
-export const basin=barriers.find(b=>b.x1<pool.x1&&b.x2>pool.x2&&b.z1<pool.z1&&b.z2>pool.z2);
+export {basin};
 export const poolWalls=barriers.filter(b=>b!==basin&&b.x1>0);
 const stroke=.88,side=.42;
 export const swimLimits={x1:pool.x1+side,x2:pool.x2-side,z1:pool.z1+stroke,z2:pool.z2-stroke};
@@ -98,22 +98,24 @@ export function sportsWater(x,z,elevation,action){
 }
 // City-only freestanding equipment and net posts, in the workshop frame.
 // The same mount centres feed the exercise aisles and the renderer.
-export const trainers=[-31,-25,-20.5].flatMap(x=>[3,9,15].map(z=>[x,z]));
-export const nets=[-31,-23];
+export const trainers=[-24.4,-19.6].flatMap(x=>[3,9,15,20.5].map(z=>[x,z]));
+export const coachDesk=[-21.6,25.6];
+// The lifeguard sits at the dry end of the deck, facing down the lanes.
+export const guardChair=[32.55,12.35];
 // Use the same point for the guided look and the walk through the door.
 // Pitch is a render offset only: turning, dragging or leaving still uses
 // the visitor's own heading. The ramp ends before the upper landing.
 export const lobbyView=Object.freeze([0,28.726,0,.441]);
-const entryZone=[-3,3,stair.z2-2.8,gym.origin[1]+5.6];
+const entryZone=[-3,3,24,gym.origin[1]+5.6];
 export function lobbyLift(p,ease){
  if(p.room||p.flying||p.elevation>2.55||!gym.within(p.x,p.z,entryZone))return 0;
  const {x,z,yaw,pitch}=gym.locate(p);
- const along=ease(z,entryZone[2],stair.z2+.34)*(1-ease(z,gym.origin[1]-.4,entryZone[3]));
+ const along=ease(z,entryZone[2],27.14)*(1-ease(z,gym.origin[1]-.4,entryZone[3]));
  const facing=ease(Math.cos(yaw),.67,.982)*(1-ease(Math.abs(x),.57,entryZone[1]));
  // Keep vertical drag strictly monotone even at full assistance.
  return along*facing*ease(pitch,-.54,.084)*Math.max(0,Math.min(.224,(lobbyView[3]-pitch)*.643));
 }
-// West sideline, underneath the running deck. Each landing has an open
+// West sideline. Each landing has an open
 // cross aisle in front of the chairs, with two intermediate treads up to it.
 export const stand=Object.freeze({front:11.56,depth:1.48,rise:.405,tread:.28,
  rows:3,aisle:1.27,end:7.77,seatDepth:.51,lane:10.46,turn:17.66,rail:9.88});
@@ -130,7 +132,7 @@ export function standLens(p,fov){
 // each end so even the first step on a delayed frame cannot skip a riser.
 export function onStandSteps(x,z,elevation){
  const a=sportsFrom(x,z,elevation),d=-a.x-stand.front;
- return a.level<2&&Math.abs(a.z)<stand.aisle&&d>=-3*stand.tread&&
+ return Math.abs(a.z)<stand.aisle&&d>=-3*stand.tread&&
    d<=(stand.rows-1)*stand.depth+stand.tread;
 }
 // undefined delegates to the hall, null blocks a rail, chair or drop.
@@ -156,11 +158,11 @@ const obstructions=[
  // in the spectator aisle. The court is open beyond either end.
  [-stand.rail-.265,-stand.rail+.265,-stand.end-.23,stand.end+.23],
  ...trainers.map(([x,z])=>[x-1.39,x+1.39,z-.818,z+.818]),
- ...nets.map(x=>[x-3.046,x+3.046,-12.196,-11.804]),
+ [shuttleCourt.x-shuttleCourt.side-.146,shuttleCourt.x+shuttleCourt.side+.146,shuttleCourt.z-.196,shuttleCourt.z+.196],
  ...[-14.1,14.1].map(z=>[-.264,.264,z-.268,z+.268]),
- ...[...courtGear,...changingGear].map(([l,r,n,f])=>[l-.24,r+.24,n-.24,f+.24]),
- [-10.13,-5.342,24.22,26.036],[32.697,34.517,-6.96,-4.77],
- [-29.62,-27.474,9.223,10.131]
+ ...[...courtGear,...changingGear,...turnstile.posts,...turnstile.rails].map(([l,r,n,f])=>[l-.24,r+.24,n-.24,f+.24]),
+ [-10.13,-5.342,24.22,26.036],[guardChair[0]-.95,guardChair[0]+.95,guardChair[1]-1.05,guardChair[1]+1.05],
+ [coachDesk[0]-1.02,coachDesk[0]+1.12,coachDesk[1]-.45,coachDesk[1]+.46]
 ];
 export const gymBlocked=(x,z)=>hitsBia(x,z)||sportsPlan.blocked(x,z)||obstructions.some(([l,r,n,f])=>x>=l&&x<=r&&z>=n&&z<=f);
 // At eye level the branching doorway piers project farther than the
@@ -174,16 +176,8 @@ function outsideFrame(x,z){
  const margin=d<4.83?1.31:.891;
  return u>=l-.725&&u<=r+.725&&v>=n-.752&&v<=f+margin;
 }
-// The workshop treats the stair as a sloping walking surface. In the
-// city its solid risers and handrails also need clearance at eye level.
-// Keep the centre open on the flight and at the upstairs landing.
-function hitsStair({x,z,level}){
- const pad=.34;
- if(z<stair.z1-pad||z>stair.z2+.08||x<stair.x1-pad||x>stair.x2+pad)return false;
- return (level===0&&z<stair.z1)||x<stair.x1+pad||x>stair.x2-pad;
-}
 // Close the gaps between collision samples. Sweep the eye clearance
-// along each actual move, leaving both open gates and the upper loop free.
+// along each actual move, leaving both open gates free.
 const padded=({x1,x2,z1,z2},r)=>[x1-r,x2+r,z1-r,z2+r];
 const wetSolids=[padded(basin,.34),...poolWalls.map(w=>padded(w,.6)),
  ...changingGear.map(([l,r,n,f])=>[l-.42,r+.42,n-.42,f+.42])];
@@ -223,8 +217,7 @@ export function sportsAdvance(x0,z0,elevation,x1,z1){
    if(crossesWetWall(prev.x,prev.z,next.x,next.z))return null;
   }
   if(arriving&&(next.level===0||next.level===1)){
-   // Only the central flight changes height. The 2F loop above this
-   // footprint and the main staircase keep the original workshop physics.
+   // Only the central flight of the seating changes height.
    const floor=standFloor(next.x,next.z);
    if(floor!==undefined){
     if(floor===null||Math.abs(floor-next.y)>stand.rise/3+.001)return null;
@@ -232,7 +225,7 @@ export function sportsAdvance(x0,z0,elevation,x1,z1){
     return floor*CITY_SPORTS_SCALE;
    }
   }
-  if(arriving&&(hitsStair(next)||(next.level===0&&gymBlocked(next.x,next.z))))return null;
+  if(arriving&&next.level===0&&gymBlocked(next.x,next.z))return null;
  }
  return nativeCitySports.sportsAdvance(a,inside(b),elevation,c,inside(d));
 }
@@ -251,7 +244,7 @@ export const sportsUnderRoof=(x,z)=>gym.within(x,z,gym.eaves,.13)||gym.within(x,
 export const sportsSkyFloor=(x,z)=>sportsUnderRoof(x,z)?sportsRoofTop+.25:gym.treeAt(x,z,true);
 // The west lot is solid ground, not an air bridge. Keep its southern edge
 // clear of the existing station; the other sides have room to fly around.
-const [west,,north,south]=sportsBounds;
+const [west,,north,south]=gym.bounds(gym.plot);
 export const sportsYard=Object.freeze([
  [west-9,-41,north-8,south+1.4],
  [-41,-17,centerZ-6.5,centerZ+6.5]

@@ -177,8 +177,10 @@ export function createEquipment(place,button,refresh,local){
       // floor. Guides and manual footsteps use the same position.
       if(motion==='proximity'){
         const [l,r,n,f,y]=part.userData.area;
-        part.visible=!place.room&&!place.flying&&Math.abs(place.elevation-y)<.08&&
+        const near=!place.room&&!place.flying&&Math.abs(place.elevation-y)<.08&&
           place.x>=l&&place.x<=r&&place.z>=n&&place.z<=f;
+        // A turnstile flap is the opposite case: shut until someone is there.
+        part.visible=near!==!!part.userData.away;
         continue;
       }
       if(channel)part.visible=!!values.get(channel)===active;
