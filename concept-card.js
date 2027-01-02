@@ -1,8 +1,8 @@
-/* 觀念卡：在原地打開的觀念說明。資料在 concept-card-data.js（由 tools/build-concept-pages.py 產生）。
+/* 觀念卡：在原地打開的觀念說明。資料在 concept-card-data.js（由 tools/build-concept-cards.py 產生）。
    任何帶 data-concept-card="id" 的連結或按鈕，點一下就在目前頁面打開對應的觀念卡；
    網址帶 ?concept=id 時，載入後直接打開。桌機是置中的卡片，手機從下方滑出、占滿畫面。 */
 (()=>{'use strict';
- const D=window.conceptCardData;if(!D||typeof HTMLDialogElement==='undefined')return;
+ const D=typeof conceptCardData==='undefined'?null:conceptCardData;if(!D||typeof HTMLDialogElement==='undefined')return;
  const order=D.order,concepts=D.concepts;
  let dialog=null,trigger=null,current='';
  const el=(tag,cls,text)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(text!=null)n.textContent=text;return n;};
