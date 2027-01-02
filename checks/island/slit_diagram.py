@@ -100,11 +100,11 @@ def verify(browser,site,out,width,entry,fault):
             assert board.locator('[data-slits-sum]').inner_text()==value
             result[choice]=board.locator('[data-slits-result]').inner_text()
             save(choice)
-        press(board.get_by_role('link',name='看機率振幅圖解',exact=True))
+        press(board.locator('#compare a[href^="quantum-probability-amplitude.html"]'))
         next_board=root.frame_locator('.city-diagram:not([hidden]) iframe')
         press(next_board.locator('[data-amp-choice=marked]'))
         result['related']=next_board.locator('[data-amp-result]').inner_text()
-        assert '完整路徑' in result['related']
+        assert '記下路徑' in result['related']
         save('related')
         press(root.locator('#city-reader-back'))
         assert board.locator('[data-slits-choice=same]').get_attribute('aria-pressed')=='true'
