@@ -6,7 +6,7 @@ return and visible controls. Sport-specific play is covered by hoop_walk.py.
 import json
 import os
 from math import pi,atan2
-from browser import choose_walk, tour_length, tour_order, act, exercise, pose, settle
+from browser import card, choose_walk, tour_length, tour_order, act, exercise, pose, settle
 from campus import press
 from fire_walk import level
 from frontage_walk import approach, night
@@ -91,12 +91,13 @@ def stands(v):
                 backwards=(target-end[axis])*(target-old[axis])<0
                 end=motion(v,tag+'-nudge'+str(i),lambda:step(v,backwards))['end']
         return end
-    walk('desk-turn',-54.2,-4.154)
-    here=pose(p)
-    face(p,atan2(here['x']+57.498,here['z']+4.285))
+    # Take and swipe a card, then follow the teal line from the middle lane.
+    station(v,'sports','gym',2)
+    station(v,'sports','gym',3)
+    card(p)
     capture(v,'stand-sign')
     level(v)
-    walk('desk-side',-64.347,-4.154)
+    walk('gate-lane',-64.347,-8.35)
     walk('west-bend',-64.347,2.651)
     face(p,pi/2)
     capture(v,'court-side')
@@ -122,9 +123,8 @@ def stands(v):
         jumps=[abs(a-b) for a,b in zip(levels,levels[1:])]
         assert len(set(round(h,3) for h in levels))==10 and max(jumps)<.143,(key,levels)
     walk('lane-back',-64.347,2.651)
-    walk('desk-return',-64.347,-4.154)
-    walk('lobby-return',-54.24,-4.154)
-    walk('main-aisle',-53.4,-8.35)
+    walk('gate-turn',-64.347,-8.35)
+    walk('gate-out',-53.4,-8.35)
     walk('street',-42.534,-8.35)
     face(p,pi/2)
     assert '入口外' in capture(v,'gym-out')['where']

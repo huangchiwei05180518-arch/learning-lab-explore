@@ -319,11 +319,14 @@ export function gates(s,live=false){
   }
   if(!live)return;
   for(const x of turnstile.lanes){
-    // A pair of flaps meets in the middle of each lane.
+    // A pair of tall flaps meets in the middle of each lane. The open frame
+    // on top stays in sight of whoever is stopped, and shows the hall behind.
     part({motion:'proximity',lock:'gymGate',area:[...gym.bounds(gateSensor(x)),0],exit:gym.bounds(gateExit(x))},()=>{
       for(const d of [-1,1]){
         box(flame,x+d*.27,.62,z,.48,.56,.035);
         box(paper,x+d*.27,.79,z,.4,.05,.045);
+        box(flame,x+d*.27,1.46,z,.48,.1,.05);
+        for(const u of [.055,.485])box(flame,x+d*u,1.16,z,.05,.52,.035);
       }
     });
     // Reader on the right-hand cabinet, for both directions of travel.

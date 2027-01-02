@@ -25,7 +25,7 @@ def push(v,tag):
     look(p,pi/2,-.1)
     walk(v,'x',toX(22),wall=True)
     r=save(v,tag)
-    assert LINE+.24<=r['local'][1]<LINE+.6,r
+    assert LINE+.85<=r['local'][1]<LINE+1.2,r
     assert '閘門關著' in r['cue'] and '刷卡閘門' in r['where'],r
     return r
 

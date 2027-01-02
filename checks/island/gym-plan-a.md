@@ -53,6 +53,7 @@ node checks/island/arena.mjs
 
 ```bash
 python checks/island/arena_shift.py --out /tmp/shift --width 1280 390 320
+python checks/island/hall_gate.py --out /tmp/gate --width 1280 390 320
 ```
 
 其餘指令見 [arena.md](arena.md) 和 [court.md](court.md)。

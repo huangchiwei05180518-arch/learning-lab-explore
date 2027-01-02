@@ -180,7 +180,7 @@ for(const card of [false,true]){
   for(const size of [.04,.083,.19])for(const x of turnstile.lanes)for(const dx of [-.7,0,.7]){
     const [,z]=push(x,26.9,dx,-1,size);
     // A slanting walker may end up against a cabinet or the rail instead.
-    assert.ok(z>=turnstile.z+.24&&(dx||z<turnstile.z+.24+size*1.05),JSON.stringify({card,x,dx,size,z}));
+    assert.ok(dx?z>=turnstile.z+.24:z>=turnstile.z+.85&&z<turnstile.z+.85+size*1.05,JSON.stringify({card,x,dx,size,z}));
   }
   // Anyone already inside walks straight out.
   for(const x of turnstile.lanes)assert.ok(push(x,23.6,0,1,.083)[1]>26.4,'shut in at '+x);

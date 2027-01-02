@@ -47,6 +47,9 @@ function index(model){
     for(const {t,min,max,key} of grid.get(Math.floor(x)*2048+Math.floor(z))||[]){
       if(x<min.x-best||x>max.x+best||z<min.z-best||z>max.z+best)continue;
       if(key.channel&&key.active!==(key.channel==='upperLift'&&h>1.275))continue;
+      // The tour crosses a turnstile on a swiped card. Its own flaps are open,
+      // the neighbouring lanes stay shut.
+      if(key.lock&&x>=key.area[0]&&x<=key.area[1]&&z>=key.area[2]&&z<=key.area[3])continue;
       const a=key.motion==='cab'?y-h:y;
       if(a<min.y-best||a>max.y+best)continue;
       eye.set(x,a,z);
