@@ -441,7 +441,7 @@ export const gym=defineSite({
   footprint:[-37,37,-23.6,29.4],entrances:{sports:[0,38.4,0,.094]},
   lane:[-2.83,2.83,29.4,38.7],zones:[[-37,37,-23.6,29.4],[-2.83,2.83,29.4,38.7]],
   // Keep the eastbound rail approach and the public entrance clear.
-  trees:[[-9.81,33.64,5.661],[-18.68,33.783,6.838],[-29.245,34.2,6.384],
+  trees:[[40.6,19.7,5.661],[40.1,2.6,6.838],[40.35,-14.9,6.384],
     [-40.828,20.8,6.61],[-40.1,3.311,6.036],[-40.2,-14.56,6.192],
     [-23.51,-27.473,5.992],[0,-27.582,6.316],[24.363,-27.627,6.873]],
   // The crest shifts across the playing floor and falls away over the pool.
