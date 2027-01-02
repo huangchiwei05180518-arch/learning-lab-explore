@@ -2,7 +2,8 @@
   const graph = document.querySelector('[data-quantum-graph]');
   if (!graph) return;
 
-  const {start, concepts, resources, relations, prerequisites = {}} = quantumGraph;
+  // 觀念的名稱與內容只在 data/concept-pages.json（觀念卡）；這裡只有觀念之間的關係。
+  const {start, concepts, relations, prerequisites = {}} = quantumGraph;
   const hashPrefix = '#concept-';
   const trace = new Map(Object.keys(concepts).map(id => [id, []]));
   for (const {from, to, forward, reverse} of relations) {
@@ -35,7 +36,9 @@
   placeholder.hidden = false;
   graph.classList.add('ql-panel-ready');
   openDetail.hidden = closeDetail.hidden = false;
-  openDetail.addEventListener('click', () => showDetail(openDetail, true));
+  openDetail.addEventListener('click', () => {
+    if (active && cardReady()) openConcept(active, openDetail); else showDetail(openDetail, true);
+  });
   closeDetail.addEventListener('click', hideDetail);
   graph.addEventListener('keydown', event => {
     if (event.key === 'Escape' && !event.defaultPrevented && !detail.hidden) {
@@ -43,10 +46,7 @@
       hideDetail();
     }
   });
-  const summary = graph.querySelector('[data-graph-summary]');
-  const figure = graph.querySelector('[data-graph-concept-diagram]');
-  const goal = graph.querySelector('[data-graph-goal]');
-  const next = graph.querySelector('[data-graph-next]');
+  const page = graph.querySelector('[data-graph-page]');
   const relatedTitle = graph.querySelector('#graph-related-title');
   const neighbors = graph.querySelector('[data-graph-neighbors]');
   const extra = graph.querySelector('[data-graph-extra]');
@@ -59,7 +59,6 @@
   const query = search.querySelector('[data-graph-query]');
   const searchStatus = search.querySelector('[data-graph-search-status]');
   const results = search.querySelector('[data-graph-results]');
-  const reading = graph.querySelector('[data-graph-reading]');
   const experiment = document.getElementById('experiment');
   const returnLink = experiment?.querySelector('[data-return-concept]');
   const updateMindMap = createQuantumMindMap(graph, concepts, relations, hashPrefix, prerequisites);
@@ -205,48 +204,6 @@
     }));
   }
 
-  // Only existing graph reading edges may carry the originating concept.
-  const quantumReadingReturns = {
-    amplitude: ['quantum-probability-amplitude.html','quantum-double-slit.html#amplitudes'],
-    phase: ['quantum-probability-amplitude.html#phase','quantum-double-slit.html#amplitudes'],
-    measurement: ['quantum-double-slit.html#path-markers'],
-    'born-rule': ['quantum-probability-amplitude.html#add-then-square']
-  };
-  function withConcept(href, id) {
-    const destination = new URL(href, location.href);
-    if (destination.origin === location.origin && destination.hash === '#experiment' && id !== start) {
-      destination.searchParams.set('concept', id);
-    }
-    const allowed = Object.hasOwn(quantumReadingReturns, id) ? quantumReadingReturns[id] : [];
-    const root = '/learning-lab-explore/';
-    if (destination.origin === location.origin && !destination.username && !destination.password &&
-        allowed.some(raw => root + raw === destination.pathname + destination.hash)) {
-      destination.searchParams.set('graphConcept', id);
-      if (location.pathname === root + 'quantum-interference.html') destination.searchParams.set('graphReader','legacy');
-      // Reuse only the existing same-site search result that opened this node.
-      const raw = new URL(location.href).searchParams.get('searchReturn');
-      if (raw && raw.length <= 2000) try {
-        const search = new URL(raw, location.href);
-        if (search.origin === location.origin && !search.username && !search.password &&
-            /^\/learning-lab-explore\/articles(?:\.html)?$/.test(search.pathname) &&
-            search.hash === '#found-concept-quantum-' + id) {
-          destination.searchParams.set('searchReturn', search.pathname + search.search + search.hash);
-        }
-      } catch {}
-    }
-    return destination.href;
-  }
-
-  function renderResources(section, ids, id) {
-    section.hidden = !ids?.length;
-    section.querySelector('ul').replaceChildren(...(ids ?? []).map(key => {
-      const resource = resources[key];
-      const item = document.createElement('li');
-      item.append(makeLink(resource.title, withConcept(resource.href, id)));
-      return item;
-    }));
-  }
-
   function makeNeighbor(title, href, reason, kind) {
     const item = document.createElement('li');
     const link = makeLink(title, href);
@@ -274,6 +231,10 @@
     experiment.scrollIntoView({block: 'start', inline: 'nearest', behavior: 'instant'});
   }
 
+  function hashId() {
+    return location.hash.startsWith(hashPrefix) ? location.hash.slice(hashPrefix.length) : '';
+  }
+
   function render(focusLocal = false) {
     const hashId = location.hash.startsWith(hashPrefix) ? location.hash.slice(hashPrefix.length) : '';
     const carried = new URLSearchParams(location.search).get('concept');
@@ -299,44 +260,88 @@
     const concept = concepts[id];
     heading.id = 'graph-concept-detail';
     heading.textContent = concept.title;
-    summary.textContent = concept.summary;
-    if(figure){
-      const art = conceptDiagramData[conceptGraphDiagramIds[id] || 'quantum-'+id];
-      const image=figure.querySelector('img');
-      figure.hidden=!art;
-      if(art){image.src=art.src; image.alt=art.alt; figure.querySelector('figcaption').textContent=art.credit;}
+    if (page) {
+      // 點觀念時在原地打開觀念卡（concept-card.js）；沒有載入時連到觀念路線並打開同一張卡。
+      const pageLink = page.querySelector('a');
+      pageLink.href = `series-quantum.html?concept=${concept.card}#route-${concept.card}`;
+      pageLink.dataset.conceptCard = concept.card;
+      pageLink.textContent = `打開「${concept.title}」觀念卡`;
+      page.hidden = false;
     }
-    goal.hidden = !concept.goal;
-    goal.querySelector('span').textContent = concept.goal ?? '';
     const links = trace.get(id);
-    const suggested = links.find(link => link.id === concept.next);
-    next.hidden = !suggested;
-    if (suggested) {
-      const link = next.querySelector('a');
-      link.href = hashPrefix + suggested.id;
-      link.textContent = concepts[suggested.id].title;
-    }
     const requirements=prerequisites[id]??{};
     prereq.querySelector('ul').replaceChildren(...Object.entries(requirements).map(([target,reason])=>
       makeNeighbor(concepts[target].title,hashPrefix+target,reason)));
     prereq.hidden=!Object.keys(requirements).length;
-    const choices = links.filter(link => link !== suggested && !Object.hasOwn(requirements,link.id)).map(({id: target, reason}) =>
+    const choices = links.filter(link => !Object.hasOwn(requirements,link.id)).map(({id: target, reason}) =>
       makeNeighbor(concepts[target].title, hashPrefix + target, reason));
-    const demos = (concept.experiments ?? []).map(key => {
-      const resource = resources[key];
-      return makeNeighbor(resource.title, withConcept(resource.href, id), resource.summary, 'experiment');
-    });
-    const visible = choices.slice(0, Math.max(1, 4 - demos.length)).concat(demos.slice(0, 3));
-    const overflow = choices.slice(Math.max(1, 4 - demos.length)).concat(demos.slice(3));
+    const visible = choices.slice(0, 4);
+    const overflow = choices.slice(4);
     relatedTitle.hidden = !visible.length;
-    relatedTitle.textContent = demos.length ? '延伸概念與實驗' : '延伸概念';
+    relatedTitle.textContent = '延伸概念';
     const extraList = extra.querySelector('ul');
     neighbors.replaceChildren(...visible);
     neighbors.style.setProperty('--neighbor-count', visible.length);
     extraList.replaceChildren(...overflow);
     extra.hidden = !overflow.length;
     extra.open = false;
-    renderResources(reading, concept.reading, id);
+  }
+
+  // 在知識圖上點觀念，直接在原地打開它的觀念卡；觀念卡沒有載入時才打開旁邊的說明欄。
+  // 觀念卡浮在知識圖一側（concept-card.js 的 side 模式），知識圖保持全寬；
+  // 卡片蓋住目前觀念時，把知識圖往左移到看得見的地方。
+  const viewport = graph.querySelector('[data-map-viewport]');
+  const mapSize = viewport?.querySelector('.ql-mind-size');
+  const cardToGraph = new Map(Object.entries(concepts).map(([id, c]) => [c.card, id]));
+  const cardReady = () => Boolean(window.ConceptCard);
+  // 這支程式是 defer 載入、在 concept-card.js 之前執行（此時 readyState 已是 interactive），
+  // 所以等 DOMContentLoaded（所有 defer 程式跑完）再找觀念卡。
+  const afterScripts = fn => document.readyState === 'complete' ? fn() : addEventListener('DOMContentLoaded', fn, {once: true});
+  function unpan() { if (mapSize) mapSize.style.transform = ''; }
+  function pan() {
+    const sheet = document.querySelector('.cc-dialog.cc-side[open]');
+    const node = viewport?.querySelector('[aria-current="location"]');
+    if (!sheet || !node || !mapSize) return;
+    mapSize.style.transition = 'none';
+    unpan();
+    const box = node.getBoundingClientRect(), card = sheet.getBoundingClientRect(), view = viewport.getBoundingClientRect();
+    if (matchMedia('(max-width: 640px)').matches) {
+      // 手機：卡片在下半部，讓目前觀念停在上半部。
+      viewport.scrollLeft += box.left + box.width / 2 - (view.left + view.width / 2);
+      const room = card.top - 12;
+      if (box.bottom > room || box.top < 8) window.scrollBy({top: box.top - Math.max(8, (room - box.height) / 2), behavior: 'smooth'});
+    } else {
+      // 桌機：目前觀念和它的先備觀念盡量都留在卡片左邊。
+      let right = box.right, left = box.left;
+      for (const other of viewport.querySelectorAll('.is-direct-prereq')) {
+        const r = other.getBoundingClientRect(); right = Math.max(right, r.right); left = Math.min(left, r.left);
+      }
+      const limit = card.left - 24;
+      let dx = right > limit ? right - limit : 0;
+      if (left - dx < view.left + 8) dx = Math.max(0, Math.min(box.right - limit, box.left - view.left - 8));
+      requestAnimationFrame(() => {
+        mapSize.style.transition = 'transform .25s ease';
+        if (dx > 0) mapSize.style.transform = `translateX(${-Math.round(dx)}px)`;
+      });
+      if (box.top < 0 || box.bottom > innerHeight) node.scrollIntoView({block: 'center', behavior: 'smooth'});
+    }
+  }
+  const sideCard = {
+    side: true,
+    onOpen: () => pan(),
+    onClose: unpan,
+    navigate(card, from) {
+      const id = cardToGraph.get(card);
+      if (!trace.has(id)) return window.ConceptCard.open(card, from, sideCard);
+      if (location.hash !== hashPrefix + id) history.pushState(null, '', hashPrefix + id);
+      render(true);
+      openConcept(id, from);
+    }
+  };
+  function openConcept(id, opener, focusHeading) {
+    const card = concepts[id]?.card;
+    if (card && window.ConceptCard?.has(card)) return window.ConceptCard.open(card, opener, sideCard);
+    showDetail(opener, focusHeading);
   }
 
   find.addEventListener('click', () => setSearchOpen(search.hidden));
@@ -355,6 +360,11 @@
   graph.addEventListener('click', event => {
     if (event.defaultPrevented || event.button !== 0 ||
         event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+    // 點知識圖的空白處，收起觀念卡。
+    if (viewport?.contains(event.target) && !event.target.closest('a,button') && window.ConceptCard?.isOpen()) {
+      window.ConceptCard.close();
+      return;
+    }
     const link = event.target.closest('a');
     const hash = link?.getAttribute('href');
     if (!hash?.startsWith(hashPrefix) || !trace.has(hash.slice(hashPrefix.length))) return;
@@ -364,10 +374,21 @@
     // Keep shareable concept URLs and history without scrolling to the fragment.
     if (location.hash !== hash) history.pushState(null, '', hash);
     render(true);
-    showDetail(link, event.detail === 0 || detail.contains(link));
+    openConcept(hashId(), link, event.detail === 0 || detail.contains(link));
   });
   showFirstVisit();
   render();
-  window.addEventListener('hashchange', () => render());
-  if (location.hash.startsWith(hashPrefix)) showDetail();
+  window.addEventListener('hashchange', () => {
+    render();
+    const id = hashId();
+    if (trace.has(id) && window.ConceptCard?.isOpen()) openConcept(id);
+  });
+  addEventListener('resize', () => { if (window.ConceptCard?.isOpen()) pan(); });
+  const markCardMode = () => { if (cardReady()) graph.classList.add('ql-card-mode'); };
+  afterScripts(markCardMode);
+  // concept-card.js 在這支程式之後載入，所以等整頁的程式都跑完再打開。
+  if (location.hash.startsWith(hashPrefix)) {
+    const arrive = () => { const id = hashId(); if (trace.has(id)) openConcept(id); else showDetail(); };
+    afterScripts(arrive);
+  }
 })();
