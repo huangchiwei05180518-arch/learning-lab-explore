@@ -71,6 +71,7 @@ import {buildSlitParts,slitView,turnPanel,detector} from './slit-apparatus.js';
 import {createBlocks,streamedPlaces} from './architecture/blocks.js';
 import {addWaymarks,signLayer} from './architecture/waymarks.js';
 import {hudRects,fits} from './path-hud.js';
+import {readSigns} from './architecture/sign-legibility.js';
 import {createSkyTags,arrivalFocus} from './sky-tags.js';
 import {buildingById} from './landmarks.js';
 import {mapPath} from './map-path.js';
@@ -1715,6 +1716,12 @@ export async function startWalk(canvas, onChange, onLost, {stage,cards=new Map()
     else camera.layers.enable(signLayer);
     if(!glide&&!waitingForWing&&streetside(place))skyTags.update(place,camera,projectTarget,inSight,viewWidth,viewHeight,hideStreetSigns,insetStop,readingBoard);
     else skyTags.hide();
+    // After the tags, so the inset and the buttons are where they will be
+    // painted. Nearby boards are read from this same eye and lens.
+    if(place.mode==='walk'&&!place.room){
+      const models=blocks.lettered;
+      if(models.length)readSigns(models,camera,viewWidth,viewHeight,hudRects(viewer,'#nearby-map'));
+    }
     if(blocks.doorway()?.id!=='physics'||!blocks.doorwayModel())releaseLab();
     else{
       if(!apparatus)buildExperiment();

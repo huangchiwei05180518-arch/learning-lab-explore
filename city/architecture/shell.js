@@ -73,7 +73,7 @@ function writer(Type){
   return {push,take,get length(){return length;}};
 }
 function buffer(){
-  return {positions:writer(Float32Array),colors:writer(Uint8Array),uv:writer(Float32Array),indices:writer(Uint32Array)};
+  return {positions:writer(Float32Array),colors:writer(Uint8Array),uv:writer(Float32Array),indices:writer(Uint32Array),lettering:writer(Float32Array)};
 }
 
 export function shell(list,x=0,y=0,z=0){
@@ -92,6 +92,8 @@ export function shell(list,x=0,y=0,z=0){
     const c=pigment(color);
     const count=index?index.count:a.position.count;
     const offset=data.positions.length/3;
+    // First corner of a lettered plate and the width of its text.
+    if(uv?.[4])data.lettering.push(offset,uv[4]);
     for(let i=0;i<count;i++)data.indices.push(offset+(index?index.getX(i):i));
     for(let j=0;j<a.position.count;j++){
       v.fromBufferAttribute(a.position,j).applyMatrix4(mat);
@@ -235,6 +237,7 @@ export function shell(list,x=0,y=0,z=0){
         mesh.material=ink;
       }
       mesh.userData.architecture=name;
+      if(data.lettering.length)mesh.userData.lettering=data.lettering.take();
       if(name==='light')mesh.layers.set(lightLayer);
       if(behavior)Object.assign(mesh.userData,behavior);
       if(behavior?.motion==='shutter')mesh.name='shutter-'+behavior.bay;

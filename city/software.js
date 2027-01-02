@@ -18,7 +18,7 @@ export function softwareRenderer(canvas, campus, {useCameraNear=false,worldMatri
     const tint=mesh.geometry.attributes.color;
     const atlas=mesh.material.map?.image;
     const isSign=mesh.userData.architecture==='signs'&&atlas;
-    const texture=isSign?{data:atlas.data,size:atlas.width,rows:atlas.height,uv:mesh.geometry.attributes.uv.array}:null;
+    const texture=isSign?{data:atlas.data,size:atlas.width,rows:atlas.height,uv:mesh.geometry.attributes.uv.array,plate:mesh.geometry.attributes.plate?.array}:null;
     const count=indices?.length??positions.length/3;
     const colors=new Uint32Array(count/3);
     const normal=worldMatrices&&normals?mesh.position.clone():null;
@@ -159,6 +159,9 @@ export function softwareRenderer(canvas, campus, {useCameraNear=false,worldMatri
         if(texture)for(let k=0;k<3;k++){
           const j=(indices?indices[n+k]:n+k)*2;
           uv[k*2]=texture.uv[j];uv[k*2+1]=texture.uv[j+1];
+          // No blending here. Faded lettering becomes the blank plate.
+          const p=texture.plate,v=j*1.5;
+          if(p?.[v+2]>.5){uv[k*2]=p[v];uv[k*2+1]=p[v+1];}
         }
         if(za>=near && zb>=near && zc>=near){
           triangle(hw+fx*q[a]/za,hh-fy*q[a+1]/za,1/za,hw+fx*q[b]/zb,hh-fy*q[b+1]/zb,1/zb,hw+fx*q[c]/zc,hh-fy*q[c+1]/zc,1/zc,color,opacity,frontOnly,texture,uv);

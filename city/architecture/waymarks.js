@@ -77,7 +77,7 @@ export function addWaymarks(list,owner,lod='far'){
   const group=facades.filter(d=>!detail||near[d.id]);
   if(!group.length)return;
   const {width,height,tiles,material}=sheet??=lettering();
-  const positions=[],colors=[],uv=[],index=[];
+  const positions=[],colors=[],uv=[],index=[],names=[];
   const tone=new T.Color();
   function mount(d,x,y,z,yaw,w,h,badge=false){
     const c=Math.cos(yaw),s=Math.sin(yaw);
@@ -117,7 +117,11 @@ export function addWaymarks(list,owner,lod='far'){
       finish();
     }
     panel(d.color,l,l+h,b,t,u,u+th);
-    if(!badge)panel(0x14343e,l+h,r,b,t,u+th,u+tw);
+    if(!badge){
+      // The lettering is centred on its plate, clear of the emblem.
+      names.push(positions.length/3,Math.min(1,.675*h*d.name.length/(w-h)));
+      panel(0x14343e,l+h,r,b,t,u+th,u+tw);
+    }
     if(inlay)finish(true);
   }
   if(plaza)for(const d of park){
@@ -161,6 +165,7 @@ export function addWaymarks(list,owner,lod='far'){
     const mesh=new T.Mesh(geo,material);
     mesh.layers.set(signLayer);
     mesh.userData.architecture='signs';mesh.userData.budgetOwner=owner;
+    if(names.length)Object.assign(mesh.userData,{lettering:names.slice(),corners:[3,2,0]});
     if(inlay){
       geo.computeBoundingSphere();
       mesh.material=material.clone();
@@ -171,6 +176,6 @@ export function addWaymarks(list,owner,lod='far'){
       mesh.userData.localGeometry=true;
     }
     list.push(mesh);
-    positions.length=colors.length=uv.length=index.length=0;
+    positions.length=colors.length=uv.length=index.length=names.length=0;
   }
 }
