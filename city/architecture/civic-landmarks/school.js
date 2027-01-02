@@ -134,38 +134,52 @@ function classroom(s){
       tube(cream,top,[top[0]+.013*j,top[1]+.055,top[2]],.018,.002,5);
     }
   }
-  // A set square, ruler and compass hang on the board frame, outside the
-  // question and both lines of its answer. Neither side changes with E.
+  // Realistic classroom chalk compass and wooden meter stick tucked on the
+  // board rail, clear of the chalk handwriting. Neither side changes with E.
   group(...board.mount(),()=>{
     box(wood,0,2.546,.072,4.212,.083,.119);
-    box(gold,-1.688,2.237,.152,.551,.061,.045);
-    box(gold,-1.933,2.005,.152,.061,.451,.045);
-    box(gold,-1.69,2.002,.152,.684,.061,.045,0,0,.75);
-    box(cream,-1.929,1.402,.138,.108,.679,.047);
-    for(let j=0;j<11;j++)box(wood,-1.9,1.098+j*.059,.167,j%5?.04:.067,.012,.021);
-    for(const d of [-1,1])tube(d<0?gold:cream,[1.587,2.277,.141],[1.587+.159*d,1.879,.141],.028,.013,6);
-    ring(gold,1.587,2.32,.141,.061,.017);
+    box(cream,-1.84,1.28,.134,.082,.56,.032);
+    for(let j=0;j<9;j++)box(wood,-1.82,1.03+j*.058,.154,j%4?.032:.054,.01,.016);
+    for(const d of [-1,1])tube(d<0?gold:cream,[1.72,2.22,.135],[1.72+.115*d,1.92,.135],.022,.01,6);
+    ring(gold,1.72,2.255,.135,.046,.014);
     for(let j=0;j<4;j++)box([red,gold,teal,paper][j],-.543+j*.127,.659,.163,.106,.044,.041);
   });
 }
 
-// A scale model sits on the existing elevation board. Children can match
-// its two vents and gable to the full-size facade on the way back out.
-function maquette({box,tube}){
-  box(ink,0,2.077,2.446,1.86,.059,.24);
-  box(cream,0,2.19,2.45,1.567,.175,.179);
-  for(const d of [-1,1]){
-    box(red,d*.72,2.268,2.449,.219,.328,.203);
-    box(ink,d*.72,2.432,2.449,.246,.038,.227);
-    box(teal,d*.34,2.334,2.447,.693,.052,.221,0,0,-d*.225);
-    for(let i=0;i<3;i++)box(blue,d*(.213+.146*i),2.193,2.354,.088,.099,.029);
+// Lived-in foyer credenza items: sign-in register, small brass desk bell,
+// lost-and-found basket with a yellow cap, folded umbrellas, and a potted fern.
+function foyerLife({box,tube,soft,oval,ring}){
+  const top=.953,z=2.45;
+  // Open attendance & visitor sign-in register with pen cup (east/left from door).
+  box(teal,.54,top+.014,z,.38,.024,.24,0,.08);
+  box(paper,.54,top+.027,z,.34,.012,.21,0,.08);
+  box(ink,.54,top+.034,z,.012,.008,.21,0,.08);
+  tube(wood,[.24,top,.01+z],[.24,top+.11,.01+z],.042,.048,8);
+  tube(red,[.23,top+.07,z+.01],[.20,top+.18,z+.02],.011,.008,5);
+  tube(blue,[.25,top+.07,z],[.28,top+.17,z-.01],.011,.008,5);
+  // Small brass reception bell beside the register.
+  tube(ink,[.05,top,z-.03],[.05,top+.018,z-.03],.065,.065,12);
+  oval(gold,.05,top+.034,z-.03,.058,.038,.058);
+  tube(ink,[.05,top+.068,z-.03],[.05,top+.082,z-.03],.014,.014,8);
+  // Woven lost-and-found tray with a folded yellow sun-hat & blue pencil pouch.
+  box(wood,-.16,top+.04,z,.34,.08,.22);
+  box(0x8e5936,-.16,top+.06,z,.29,.055,.17);
+  oval(gold,-.21,top+.095,z-.01,.11,.055,.09);
+  soft(blue,-.07,top+.085,z+.02,.13,.045,.075,.018);
+  // Ceramic planter with leafy fern + stacked class newsletters (west/right from door).
+  box(cream,-.52,top+.02,z+.02,.24,.036,.18,0,-.12);
+  box(paper,-.52,top+.044,z+.01,.22,.018,.16,0,.05);
+  tube(0xb35337,[-.74,top,z],[-.74,top+.17,z],.082,.108,10);
+  tube(0x543d30,[-.74,top+.16,z],[-.74,top+.175,z],.096,.096,10);
+  for(let i=0;i<6;i++){
+    const a=i*1.05;
+    oval(i%2?0x3e8361:leaf,-.74+.08*Math.sin(a),top+.27+.02*(i%3),z+.08*Math.cos(a),.045,.13,.036,.55,a,0);
   }
-  box(red,0,2.26,2.445,.296,.308,.212);
-  box(ink,0,2.189,2.33,.099,.169,.029);
-  tube(cream,[0,2.342,2.35],[0,2.342,2.311],.059,.059,12);
-  box(ink,0,2.36,2.307,.011,.045,.01);
-  box(ink,-.014,2.348,2.306,.032,.01,.011,0,0,-.46);
-  for(const d of [-1,1])for(const a of [-1,1])box(ink,.72*d+.042*a,2.351,2.342,.023,.088,.014);
+  // Two folded umbrellas tucked in the lower right cubby recess.
+  for(const [dx,col] of [[.49,blue],[.61,gold]]){
+    tube(col,[dx,.15,2.39],[dx+.03,.78,2.38],.032,.024,8);
+    ring(wood,dx+.03,.81,2.38,.028,.01);
+  }
 }
 
 export function schoolCourts(s){
@@ -174,5 +188,5 @@ export function schoolCourts(s){
   bell(s);
   globe(s);
   classroom(s);
-  maquette(s);
+  foyerLife(s);
 }
