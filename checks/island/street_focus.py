@@ -95,6 +95,8 @@ def check(v):
     press(p, '#return-to-entry')
     p.wait_for_function("""()=>!document.querySelector('#viewer[data-glide]') &&
       document.querySelector('#location').innerText==='購物中心'""", timeout=60000)
+    # The button walks the visitor back along the aisle. Wait until it stops.
+    p.wait_for_function("document.querySelector('#building-visit').innerText!=='停下來'")
     focus('mall', 'shopping-centre', '購物中心')
     assert p.locator('#return-to-entry').inner_text() == '回到入口'
     assert '進購物中心中庭' in p.locator(GUIDE).inner_text()
