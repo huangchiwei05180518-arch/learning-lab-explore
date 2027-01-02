@@ -900,3 +900,24 @@ body:has(.eco-story) .article-header{
 }
 #diagram :is(.r73-card-body,.r76-portal) .eco-thumb-diagram{object-fit:contain;background:#f3f6f0}
 #diagram .alp-more-body .alp-p{margin:.5rem 0}
+
+/* Light page theme and header (the alpine page also gets these from alpine-board.css) */
+body:has(.eco-story){color-scheme:light;--ink:#193c42;--quiet:#42605b;--line:#d5ded5;--accent:#a54b38;--green:#2c6451;--muted:#42605b}
+body:has(.eco-story) .article-header{color:#193c42;border-color:#d5ded5}
+body:has(.eco-story) .article-header a{color:#245b48;text-decoration:none}
+body:has(.eco-story) .article-header .article-brand{color:#20362d}
+body:has(.eco-story) .article-header [data-article-context] a{
+  display:inline-flex;
+  align-items:center;
+  min-height:44px;
+  box-sizing:border-box;
+  border:1px solid #265d48;
+  border-radius:7px;
+  padding:.4rem .75rem;
+  font-weight:700;
+  color:#265d48;
+  background:#fff;
+  text-decoration:none;
+}
+body:has(.eco-story) .article-header [data-article-context] a:focus-visible{outline:3px solid #136e87;outline-offset:2px}
+#diagram .alp-photo-row:not(.alp-three) .alp-world-media{aspect-ratio:3/2}
