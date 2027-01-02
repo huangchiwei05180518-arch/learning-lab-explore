@@ -237,8 +237,9 @@ def route_section():
     for i, cid in enumerate(route, 1):
         c = by_id[cid]
         tag = '　<small>數學工具</small>' if c['topic'] == 'mathematics' else ''
-        items.append(f'<li><a class="article-recommendation-link" href="{e(file_of(c))}"><strong>{i:02d}　{e(c["name"])}{tag}</strong><span>{e(c["principle"])}</span></a></li>')
+        items.append(f'<li><a class="article-recommendation-link" href="{e(file_of(c))}"><strong>{e(c["name"])}{tag}</strong><span>{e(c["principle"])}</span></a></li>')
     return ('<!-- concept-route:start --><section id="concept-route" aria-labelledby="concept-route-title">'
+            '<style>.concept-route-list{columns:2 18rem;column-gap:2rem}.concept-route-list li{break-inside:avoid}</style>'
             '<h2 id="concept-route-title">觀念路線</h2>'
             f'<p>{len(route)} 個觀念依學習順序排列，每一站都有一張核心圖解、兩三個步驟和一個常見誤解。前面的觀念是後面的先備；'
             '也可以到<a href="quantum.html">量子知識圖</a>看它們怎麼連在一起。</p>'
@@ -265,6 +266,13 @@ def update_links():
         pat = re.compile(r'("type":"concept","id":"' + re.escape(c['id']) + r'","href":")[^"]*(","name":"[^"]*","summary":")[^"]*(")')
         text, n = pat.subn(lambda m: m.group(1) + href + m.group(2) + c['principle'].replace('"', '\\"') + m.group(3), text)
         assert n == 1, c['id']
+    m = re.search(r'^const unifiedSearchItems=(\[.*\]);$', text, re.M)
+    items = json.loads(m.group(1))
+    slots = [i for i, it in enumerate(items) if it['type'] == 'concept' and it['id'] in by_id]
+    ordered = sorted((items[i] for i in slots), key=lambda it: route.index(it['id']))
+    for i, it in zip(slots, ordered):
+        items[i] = it
+    text = text.replace(m.group(0), 'const unifiedSearchItems=' + json.dumps(items, ensure_ascii=False, separators=(',', ':')) + ';')
     path.write_text(text, encoding='utf-8')
 
     path = ROOT / 'articles.html'
