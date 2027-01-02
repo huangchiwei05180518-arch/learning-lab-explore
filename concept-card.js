@@ -24,8 +24,8 @@
 
  function render(id){
   const c=concepts[id],pos=order.indexOf(id);current=id;
-  const card=el('article','cc-card');
-  const head=el('header','cc-head'),titles=el('div');
+  const card=el('div','cc-card');card.setAttribute('role','document');
+  const head=el('div','cc-head'),titles=el('div');
   titles.append(el('p','cc-kicker',`觀念｜${D.routeTitle}第 ${pos+1} 站，共 ${order.length} 站`));
   const h=el('h2',null,c.name);h.id='cc-title';titles.append(h,el('p','cc-question',c.question));
   const close=el('button','cc-close','關閉');close.type='button';close.addEventListener('click',()=>dialog.close());
