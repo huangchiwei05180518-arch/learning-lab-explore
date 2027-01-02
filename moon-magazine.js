@@ -4,7 +4,7 @@ const root=document.querySelector('#moon-mag');
 if(!root)return;
 const states={
  earth:{src:'assets/earth-moon.jpg',thumb:'city/orrery/plates/earth-moon.webp',w:1571,h:1580,
-  alt:'黑色太空中，右上方是藍白相間的地球，左下方是較小、較暗的月球。',
+  alt:'黑色太空中，左上方是較小、較暗的月球，右邊是藍白相間的地球。',
   zoom:'伽利略號拍攝的地球與月球 · NASA／JPL',
   caption:'實拍｜伽利略號飛離地球時拍下的地球與月球，月球在前景。顏色和對比經過增強。',
   title:'從月球回看地球',
