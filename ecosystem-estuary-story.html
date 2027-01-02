@@ -4,23 +4,22 @@
 <script src="search-hit-reveal.js?v=2" defer></script><script src="article-resume-index.js?v=eco-3" defer></script><script src="reading-progress.js?v=4" defer></script><script src="article-flow.js?v=diagram-1" defer></script>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="臺灣生態系教學。河口紅樹林泥灘上的細棒，是海茄苳的呼吸根，還是水筆仔的胎生苗？看連接方向來分辨。">
+  <meta name="description" content="臺灣生態系教學。河口紅樹林泥灘上的細棒，是海茄苳的呼吸根，還是水筆仔的胎生苗？看連接方向來分辨，再看落葉如何進入食物網，以及彈塗魚和招潮蟹怎麼在泥灘覓食。">
   <title>河口生態系：泥裡的細棒，是根還是幼苗？｜互動知識實驗室</title>
   <link rel="stylesheet" href="ecosystems.css">
   <link rel="stylesheet" href="ecosystem-reader.css">
   <link rel="stylesheet" href="article-card-return.css">
-  <link rel="stylesheet" href="article-reading-theme.css?v=11">
+  <link rel="stylesheet" href="article-reading-theme.css?v=13">
   <link rel="stylesheet" href="reader-rail-pilot.css?v=caption-1">
   <link rel="stylesheet" href="diagram-reader.css?v=1">
-  <link rel="stylesheet" href="eco-story.css?v=6">
+  <link rel="stylesheet" href="site-design.css?v=1">
+<link rel="stylesheet" href="eco-story.css?v=8">
   <script src="diagram-reader.js?v=1" data-ecology defer></script>
   <style id="estuary-page-extra">
 #diagram .est-svg svg{display:block;width:100%;max-width:240px;height:auto;margin:.6rem auto .4rem}
-#diagram .est-steps{list-style:none;margin:.4rem 0 0;padding:0;display:grid;gap:.4rem}
-#diagram .est-steps li{display:grid;grid-template-columns:1.5rem 1fr;gap:.5rem;align-items:start;font-size:.95rem;line-height:1.6}
-#diagram .est-steps b{display:grid;place-items:center;width:1.5rem;height:1.5rem;border-radius:50%;background:var(--alp-accent,#245b48);color:#fff;font-size:.8rem}
 #diagram .est-panel-link{margin:.6rem 0 0;font-size:.9rem}
 #diagram .est-key{margin-top:1rem}
+#diagram .est-flow{margin:1rem 0;flex-wrap:wrap}
   </style>
 </head>
 <body class="continuous-article reader-rail-pilot diagram-edition" data-reading-mode="scroll" data-article-layout>
@@ -39,7 +38,10 @@
       <ul class="alp-chapter-nav" aria-label="章節快速跳轉">
         <li><a href="#estuary-mechanism">01 根與幼苗</a></li>
         <li><a href="#estuary-comparison">02 實拍對照</a></li>
-        <li><a href="#estuary-observation">03 觀察練習</a></li>
+        <li><a href="#estuary-food-web">03 落葉與食物網</a></li>
+        <li><a href="#estuary-mudskipper">04 彈塗魚</a></li>
+        <li><a href="#estuary-fiddler-crab">05 招潮蟹</a></li>
+        <li><a href="#estuary-observation">06 觀察練習</a></li>
       </ul>
     </header>
 
@@ -150,12 +152,87 @@
       </div>
     </section>
 
-    <section class="alp-section" id="estuary-observation" tabindex="-1" aria-labelledby="estuary-observation-title"><span id="habitats" aria-hidden="true"></span><span id="page=habitat-2" aria-hidden="true"></span><span id="page=practice" aria-hidden="true"></span><span id="page=concept-3" aria-hidden="true"></span>
+    <section class="alp-section" id="estuary-food-web" tabindex="-1" aria-labelledby="estuary-food-web-title"><span id="page=food-web" aria-hidden="true"></span>
       <div class="alp-section-head">
         <span class="alp-step">03</span>
+        <h2 id="estuary-food-web-title">落葉與食物網</h2>
+      </div>
+      <p class="alp-section-sub">紅樹林的落葉，最後餵了誰？</p>
+      <div class="alp-prose">
+        <div class="alp-p">紅樹林的落葉掉進水裡，泡軟後慢慢碎成小片。藻類、真菌和細菌長在這些小碎片上，它們合起來就是<details class="r73-term" data-inline-knowledge="organic-detritus"><summary>有機碎屑</summary><div class="r73-card-body"><p>落葉、殘骸和排泄物碎成的小片。微生物長在上面，讓它成為小動物的食物。</p><img class="alpine-related-thumb eco-thumb-diagram" src="assets/card-diagrams/organic-detritus.svg" alt="落葉進入溪水，碎成小片。有些微生物在葉片上生長，水生昆蟲可取食葉片或表面的微生物。" loading="lazy" decoding="async" data-zoom-caption="有機碎屑 · 原創圖解"><a href="eco-cards.html?topic=ecology#organic-detritus" aria-label="閱讀有機碎屑知識卡">閱讀有機碎屑知識卡</a><button type="button" hidden class="r73-close">收起說明</button></div></details>。</div>
+        <p>河口的小動物吃下碎屑和上面的微生物，小魚和蟹又靠這些小動物長大。所以紅樹林除了擋浪、固泥，也把養分送進河口的食物鏈（依據：<a href="#src-fldep">佛羅里達州環境保護局｜夏洛特港保護區經營計畫</a>）。</p>
+      </div>
+      <div class="alp-flow-chips est-flow" aria-label="從落葉開始的取食順序"><span>紅樹林落葉</span><i aria-hidden="true">→</i><span>碎屑與微生物</span><i aria-hidden="true">→</i><span>泥灘小動物</span><i aria-hidden="true">→</i><span>小魚、蟹</span><i aria-hidden="true">→</i><span>水鳥</span></div>
+      <div class="alp-prose">
+        <div class="alp-p">這條線只是其中一條路。一種動物通常有好幾種食物，也會被不同動物吃掉，把這些關係連起來，就成了一張<details class="r73-term" data-inline-knowledge="food-web"><summary>食物網</summary><div class="r73-card-body"><p>把誰吃誰連起來，常是交錯的網；箭頭由食物指向取食者。</p><img class="alpine-related-thumb eco-thumb-diagram" src="assets/card-diagrams/food-web.svg" alt="多條取食關係連成網，箭頭由食物指向取食者而非反向" loading="lazy" decoding="async" data-zoom-caption="食物網 · 原創圖解"><a href="eco-cards.html?topic=ecology#food-web" aria-label="閱讀食物網知識卡">閱讀食物網知識卡</a><button type="button" hidden class="r73-close">收起說明</button></div></details>。接下來的彈塗魚和招潮蟹，都住在這張網裡。</div>
+      </div>
+    </section>
+
+    <section class="alp-section" id="estuary-mudskipper" tabindex="-1" aria-labelledby="estuary-mudskipper-title"><span id="page=mudskipper" aria-hidden="true"></span><span id="habitats" aria-hidden="true"></span>
+      <div class="alp-section-head">
+        <span class="alp-step">04</span>
+        <h2 id="estuary-mudskipper-title">彈塗魚</h2>
+      </div>
+      <p class="alp-section-sub">退潮後，這尾魚怎麼在泥上移動？</p>
+      <div class="alp-figure-row">
+        <figure class="alp-diagram-card">
+          <div class="alp-visual alp-photo"><img src="assets/estuary-mudskipper.webp" width="1100" height="978" alt="日本藤前干潟的彈塗魚停在濕泥上，頭頂的眼睛凸起，身體前方兩側的胸鰭撐在泥面" loading="lazy" decoding="async" data-zoom-caption="彈塗魚（日本藤前干潟） · 攝影 Alpsdake · CC BY-SA 3.0"></div>
+          <figcaption>實拍｜日本藤前干潟的彈塗魚，不是臺灣現場。</figcaption>
+        </figure>
+        <aside class="alp-takeaways" aria-label="從照片找線索">
+          <h3>從照片找線索</h3>
+          <ol>
+            <li><b>1</b><span><strong>胸鰭</strong>：頭後方兩側的鰭撐在泥面上，像前腳一樣支起身體。</span></li>
+            <li><b>2</b><span><strong>眼睛</strong>：長在頭頂、向上凸起，露出泥面時也能看四周。</span></li>
+            <li><b>3</b><span><strong>濕泥</strong>：牠停的地方已經露出水面，旁邊低窪處還有積水。</span></li>
+          </ol>
+        </aside>
+      </div>
+      <div class="alp-prose">
+        <div class="alp-p"><details class="r73-term" data-inline-knowledge="mudskipper"><summary>彈塗魚</summary><div class="r73-card-body"><p>退潮後，這尾魚用哪裡撐住身體，沿著濕泥往前走？</p><img class="alpine-related-thumb" src="assets/eco-evidence-mudskipper.webp" alt="彈塗魚在潮濕底質上用胸鰭支撐身體，頭頂眼睛凸出" loading="lazy" decoding="async" data-zoom-caption="彈塗魚 · 攝影 葉子（leaf0605） · CC0 1.0"><a href="eco-cards.html?topic=ecology#mudskipper" aria-label="閱讀彈塗魚知識卡">閱讀彈塗魚知識卡</a><button type="button" hidden class="r73-close">收起說明</button></div></details>住在河口潮間帶的泥灘。退潮時，牠靠胸鰭的基部在泥灘上跳動覓食，可以長時間離開水（依據：<a href="#src-nmmba">國立海洋生物博物館｜彈塗魚</a>）。</div>
+        <p>台江國家公園的調查解剖了彈塗魚，在胃裡找到疑似螞蟻的腳、頭和胸腹部。調查也指出，彈塗魚同時是水鳥和魚類的食物（依據：<a href="#src-tj-mudskipper">台江國家公園調查｜彈塗魚胃內含物</a>）。牠吃別的動物，也被別的動物吃，正好是食物網裡的一個結。</p>
+      </div>
+    </section>
+
+    <section class="alp-section" id="estuary-fiddler-crab" tabindex="-1" aria-labelledby="estuary-fiddler-crab-title"><span id="page=habitat-2" aria-hidden="true"></span><span id="page=fiddler-crab" aria-hidden="true"></span>
+      <div class="alp-section-head">
+        <span class="alp-step">05</span>
+        <h2 id="estuary-fiddler-crab-title">招潮蟹</h2>
+      </div>
+      <p class="alp-section-sub">招潮蟹從泥沙裡吃到什麼？</p>
+      <div class="alp-figure-row alp-tall">
+        <figure class="alp-diagram-card">
+          <div class="alp-visual alp-photo"><img src="assets/eco-mudflat-crab.webp" width="353" height="780" alt="高美濕地泥灘上的雄招潮蟹，蟹殼顏色接近泥地，一隻大螯是紅色的" loading="lazy" decoding="async" data-zoom-caption="招潮蟹（臺中高美濕地） · 攝影 Nicknss321 · CC BY-SA 4.0"></div>
+          <figcaption>實拍｜臺中高美濕地的雄招潮蟹。</figcaption>
+        </figure>
+        <aside class="alp-takeaways" aria-label="先認出招潮蟹">
+          <h3>先認出招潮蟹</h3>
+          <ol>
+            <li><b>1</b><span><strong>一大一小的螯</strong>：雄蟹有一隻特別大的螯，照片裡的這隻是紅色。</span></li>
+            <li><b>2</b><span><strong>蟹殼顏色</strong>：和泥地相近，不動的時候不容易看見。</span></li>
+            <li><b>3</b><span><strong>洞口</strong>：牠常在洞口附近覓食，受驚就躲回洞裡。</span></li>
+          </ol>
+        </aside>
+      </div>
+      <div class="alp-prose">
+        <div class="alp-p">八里挖子尾的泥灘退潮時，可以看見一大群<details class="r73-term" data-inline-knowledge="fiddler-crab"><summary>乳白南方招潮</summary><div class="r73-card-body"><p>退潮後在泥灘覓食的招潮蟹，用小螯把泥沙送進嘴裡，濾出藻類和微生物。</p><img class="alpine-related-thumb" src="assets/eco-evidence-crab.webp" alt="泥灘上的乳白南方招潮，左側小螯與右側白色大螯同框" loading="lazy" decoding="async" data-zoom-caption="招潮蟹 · 攝影 葉子（leaf0605） · CC0 1.0"><a href="eco-cards.html?topic=ecology#fiddler-crab" aria-label="閱讀招潮蟹知識卡">閱讀招潮蟹知識卡</a><button type="button" hidden class="r73-close">收起說明</button></div></details>在泥上覓食（依據：<a href="#src-oca">海洋保育署｜乳白南方招潮</a>）。</div>
+        <p>牠用小螯把泥沙夾進嘴裡，濾出其中的藻類和微生物來吃，剩下的泥沙放回灘地，成了一顆顆直徑約 0.1 到 0.3 公分的小泥球，叫作擬糞（依據：<a href="#src-taieol-crab">臺灣生命大百科｜乳白南方招潮</a>）。所以泥面上一片密密的小泥球，就是招潮蟹吃過飯的痕跡。</p>
+      </div>
+      <details class="alp-more">
+        <summary>研究怎麼查招潮蟹吃了多少？</summary>
+        <div class="alp-more-body">
+          <p>在日本宮崎一葉潟，研究人員比較原來的底泥和招潮蟹留下的泥丸，估計三種優勢的沙蟹科螃蟹（包括乳白南方招潮）從底泥吃進多少有機碳和氮（依據：<a href="#src-jstage">日本水產學會誌｜一葉潟沙蟹科螃蟹與碳氮循環</a>）。</p>
+          <p>在臺中大肚溪口，研究人員採了低、中、高三個潮位帶的表層泥，發現靠水線的低潮帶有機物最多（依據：<a href="#src-dadu">大肚溪口乳白南方招潮研究</a>）。這量的是泥裡的有機物，不是蟹吃進去的量；挖子尾的招潮蟹實際吃了哪些、各占多少，還要在當地量測。</p>
+        </div>
+      </details>
+    </section>
+
+    <section class="alp-section" id="estuary-observation" tabindex="-1" aria-labelledby="estuary-observation-title"><span id="page=practice" aria-hidden="true"></span><span id="page=concept-3" aria-hidden="true"></span>
+      <div class="alp-section-head">
+        <span class="alp-step">06</span>
         <h2 id="estuary-observation-title">觀察練習</h2>
       </div>
-      <p class="alp-section-sub">只看一根細棒，能分辨根和幼苗嗎？</p>
+      <p class="alp-section-sub">退潮後，要怎麼在泥灘上找線索？</p>
       <div class="alp-question">
         <h3>觀察題</h3>
         <p>假如照片只拍到一根直立的細棒，沒有拍到它的基部，下一步該看哪裡？</p>
@@ -163,6 +240,16 @@
         <summary>查看答案</summary>
         <div class="alp-more-body">
           <p>看細棒連接的位置：基部通往泥下，還是上端連著枝上的果實。基部被遮住時，單憑外形還不能判斷，可以換個角度再拍一張。</p>
+        </div>
+      </details>
+      </div>
+      <div class="alp-question">
+        <h3>觀察題</h3>
+        <p>退潮後走近泥灘，泥面上有一片密密的小泥球，附近還有許多小洞。這可能是誰留下的？</p>
+      <details class="alp-more">
+        <summary>查看答案</summary>
+        <div class="alp-more-body">
+          <p>很可能是招潮蟹。牠們在洞口附近吃泥沙，把濾過的泥沙做成小泥球（擬糞）留在泥面。站著不動等幾分鐘，躲回洞裡的蟹常會再爬出來。</p>
         </div>
       </details>
       </div>
@@ -204,21 +291,33 @@
         </ul>
       </section>
     </aside><!-- article-more:end -->
-    <details class="eco-sources" id="sources-panel"><summary><h2 id="diagram-sources-title"><span id="page=sources">圖片與資料來源</span></h2><span class="eco-sources-count">照片 5 · 圖解 1 · 資料 5</span></summary><section class="eco-sources-body" id="sources" tabindex="-1" aria-labelledby="diagram-sources-title"><h3>照片</h3><ol class="eco-src-list">
+    <details class="eco-sources" id="sources-panel"><summary><h2 id="diagram-sources-title"><span id="page=sources">圖片與資料來源</span></h2><span class="eco-sources-count">照片 9 · 圖解 2 · 資料 12</span></summary><section class="eco-sources-body" id="sources" tabindex="-1" aria-labelledby="diagram-sources-title"><h3>照片</h3><ol class="eco-src-list">
 <li id="plate-1"><a class="eco-src-num" href="assets/eco-estuary.webp" data-diagram-asset aria-label="放大圖片 · 淡水河口｜紅樹林" data-zoom-caption="淡水河口｜紅樹林 · 攝影 Pieceofr · CC BY-SA 4.0">1</a><div><strong>淡水河口｜紅樹林</strong><span class="eco-src-use">開篇觀察。本站縮圖。</span><span class="eco-src-credit"><a href="https://commons.wikimedia.org/wiki/File:%E6%B7%A1%E6%B0%B4%E7%B4%85%E6%A8%B9%E6%9E%97.jpg">Pieceofr</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a></span></div></li>
 <li id="plate-2"><a class="eco-src-num" href="assets/eco-avicennia-roots.webp" data-diagram-asset aria-label="放大圖片 · 海茄苳｜呼吸根（印度）" data-zoom-caption="海茄苳｜呼吸根（印度） · 攝影 Dinesh Valke，2022 · CC BY-SA 2.0">2</a><div><strong>海茄苳｜呼吸根（印度）</strong><span class="eco-src-use">第二節 A。等比縮圖、轉 WebP，未裁切；衍生圖同授權。</span><span class="eco-src-credit"><a href="https://commons.wikimedia.org/wiki/File:Avicennia_marina_(Forssk.)_Vierh._(52075225149).jpg">Dinesh Valke，2022</a> · <a href="https://creativecommons.org/licenses/by-sa/2.0/">CC BY-SA 2.0</a></span></div></li>
 <li id="plate-4"><a class="eco-src-num" href="assets/eco-kandelia-propagules.webp" data-diagram-asset aria-label="放大圖片 · 水筆仔｜胎生苗（日本南伊豆）" data-zoom-caption="水筆仔｜胎生苗（日本南伊豆） · 攝影 Anonymous Powered，2008 · CC BY 3.0">3</a><div><strong>水筆仔｜胎生苗（日本南伊豆）</strong><span class="eco-src-use">第二節 B 與胎生苗小卡。等比縮圖、轉 WebP，未裁切。</span><span class="eco-src-credit"><a href="https://commons.wikimedia.org/wiki/File:Kandelia_obovata_Propagules.jpg">Anonymous Powered，2008</a> · <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a></span></div></li>
 <li><a class="eco-src-num" href="assets/eco-breathing-roots.webp" data-diagram-asset aria-label="放大圖片 · 孟加拉紅樹林露出泥面的根" data-zoom-caption="呼吸根 · 攝影 Sirajum Munir Galib · CC BY-SA 4.0">4</a><div><strong>紅樹林｜露出泥面的根</strong><span class="eco-src-use">呼吸根小卡：紅樹林露出泥面的根。</span><span class="eco-src-credit"><a href="https://commons.wikimedia.org/wiki/File:Breathing_roots_of_Mangrove_forest.jpg">Sirajum Munir Galib</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a></span></div></li>
 <li><a class="eco-src-num" href="assets/eco-evidence-kandelia.webp" data-diagram-asset aria-label="放大圖片 · 水筆仔枝條，葉柄在同一節向兩側伸出，綠葉間另有帶宿存萼的幼果" data-zoom-caption="水筆仔 · 攝影 葉子（leaf0605） · CC0 1.0">5</a><div><strong>水筆仔｜枝葉（臺灣）</strong><span class="eco-src-use">水筆仔小卡：臺灣觀察照的枝葉。站內等比縮圖並轉為 WebP。</span><span class="eco-src-credit"><a href="https://www.inaturalist.org/photos/457209371">葉子（leaf0605）</a> · <a href="https://creativecommons.org/publicdomain/zero/1.0/">CC0 1.0</a></span></div></li>
+<li id="plate-8"><a class="eco-src-num" href="assets/estuary-mudskipper.webp" data-diagram-asset aria-label="放大圖片 · 彈塗魚（日本藤前干潟）" data-zoom-caption="彈塗魚（日本藤前干潟） · 攝影 Alpsdake · CC BY-SA 3.0">6</a><div><strong>彈塗魚（日本藤前干潟）</strong><span class="eco-src-use">第四節。等比縮圖；衍生圖同授權。</span><span class="eco-src-credit"><a href="https://commons.wikimedia.org/wiki/File:Periophthalmus_modestus_in_Fujimae-higata.JPG">Alpsdake</a> · <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a></span></div></li>
+<li><a class="eco-src-num" href="assets/eco-evidence-mudskipper.webp" data-diagram-asset aria-label="放大圖片 · 彈塗魚在潮濕底質上用胸鰭支撐身體，頭頂眼睛凸出" data-zoom-caption="彈塗魚 · 攝影 葉子（leaf0605） · CC0 1.0">7</a><div><strong>彈塗魚</strong><span class="eco-src-use">彈塗魚小卡：臺灣觀察照。站內等比縮圖並轉為 WebP。</span><span class="eco-src-credit"><a href="https://www.inaturalist.org/photos/457163806">葉子（leaf0605）</a> · <a href="https://creativecommons.org/publicdomain/zero/1.0/">CC0 1.0</a></span></div></li>
+<li id="plate-10"><a class="eco-src-num" href="assets/eco-mudflat-crab.webp" data-diagram-asset aria-label="放大圖片 · 招潮蟹（臺中高美濕地）" data-zoom-caption="招潮蟹（臺中高美濕地） · 攝影 Nicknss321 · CC BY-SA 4.0">8</a><div><strong>招潮蟹（臺中高美濕地）</strong><span class="eco-src-use">第五節。本站縮圖。</span><span class="eco-src-credit"><a href="https://commons.wikimedia.org/wiki/File:%E9%AB%98%E7%BE%8E%E6%BF%95%E5%9C%B0%E8%9F%B9%E8%9F%B9%E6%B3%A5.jpg">Nicknss321</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a></span></div></li>
+<li><a class="eco-src-num" href="assets/eco-evidence-crab.webp" data-diagram-asset aria-label="放大圖片 · 泥灘上的乳白南方招潮，左側小螯與右側白色大螯同框" data-zoom-caption="招潮蟹 · 攝影 葉子（leaf0605） · CC0 1.0">9</a><div><strong>招潮蟹</strong><span class="eco-src-use">乳白南方招潮小卡：新北泥灘觀察照。站內等比縮圖並轉為 WebP。</span><span class="eco-src-credit"><a href="https://www.inaturalist.org/photos/27990651">葉子（leaf0605）</a> · <a href="https://creativecommons.org/publicdomain/zero/1.0/">CC0 1.0</a></span></div></li>
 </ol>
 <h3>原創圖解</h3><ol class="eco-src-list">
-<li><span class="eco-src-num">6</span><div><strong>海茄苳呼吸根與水筆仔胎生苗</strong><span class="eco-src-use">第一節。原創機制示意，不照比例。</span></div></li>
+<li><span class="eco-src-num">10</span><div><strong>海茄苳呼吸根與水筆仔胎生苗</strong><span class="eco-src-use">第一節。原創機制示意，不照比例。</span></div></li>
+<li><span class="eco-src-num">11</span><div><strong>從落葉開始的取食順序</strong><span class="eco-src-use">第三節。文字流程示意，只畫出其中一條取食路線。</span></div></li>
 </ol>
 <h3>研究資料</h3><ul class="eco-src-list">
 <li class="eco-src-text" id="src-tamsui"><div><strong><a href="https://www.forest.gov.tw/0007950">林業及自然保育署｜淡水河紅樹林自然保留區</a></strong><span class="eco-src-use">開篇觀察：保留區以水筆仔為主要保護對象。</span></div></li>
 <li class="eco-src-text" id="src-nparks"><div><strong><a href="https://nparks.gov.sg/florafaunaweb/flora/6/4/6453">新加坡國家公園局｜海茄苳（Avicennia marina）</a></strong><span class="eco-src-use">第一節：呼吸根從泥地直立伸出，吸取氧氣。</span></div></li>
 <li class="eco-src-text" id="src-csiro"><div><strong><a href="https://www.publish.csiro.au/FP/PP9850097">海茄苳根內的氣體移動研究（Functional Plant Biology）</a></strong><span class="eco-src-use">第一節：氧氣能在根系內順暢移動。</span></div></li>
 <li class="eco-src-text" id="src-nps-kandelia"><div><strong><a href="https://www.taiwan.nps.gov.tw/home/zh-tw/eco-gallery/21654.html">臺灣國家公園｜水筆仔</a></strong><span class="eco-src-use">第一節：胎生苗在枝上伸長、隔年春天掉落、能漂流數月。</span></div></li>
+<li class="eco-src-text" id="src-fldep"><div><strong><a href="https://floridadep.gov/sites/default/files/06.15.07%20Approved%20Plan.pdf">佛羅里達州環境保護局｜夏洛特港保護區經營計畫（PDF，第 40 頁）</a></strong><span class="eco-src-use">第三節：紅樹林落葉碎成小顆粒，藻類、真菌和細菌長在上面，再被其他動物吃下，支持幼魚和蟹。</span></div></li>
+<li class="eco-src-text" id="src-nmmba"><div><strong><a href="https://www.nmmba.gov.tw/cp.aspx?n=1B9564664158991B&amp;s=29F23D208704F27A">國立海洋生物博物館｜彈塗魚</a></strong><span class="eco-src-use">第四節：棲於河口泥灘，退潮時借胸鰭基柄在泥灘跳動覓食，可長時間離水。</span></div></li>
+<li class="eco-src-text" id="src-tj-mudskipper"><div><strong><a href="https://ws.moi.gov.tw/Download.ashx?icon=..pdf&amp;n=MjAxMzExMjYxNTU2MDgwOTYzMDkucGRm&amp;u=LzAwMS9VcGxvYWQvT2xkRmlsZV9USk5QL0ZpbGVVcGxvYWRMaXN0LzIwMTMxMTI2MTU1NjA4MDk2MzA5LnBkZg%3D%3D">台江國家公園｜黑面琵鷺族群生態及棲地經營管理計畫（2012，PDF）</a></strong><span class="eco-src-use">第四節：彈塗魚胃內含物分析（圖 3-4-11，疑似螞蟻的身體部位）；彈塗魚也是水鳥與魚類的食物（第 2 頁）。</span></div></li>
+<li class="eco-src-text" id="src-oca"><div><strong><a href="https://www.oca.gov.tw/ch/home.jsp?dataserno=202202220025&amp;id=522&amp;mcustomize=ocamaritime_view.jsp&amp;parentpath=0%2C298">海洋保育署｜臺灣百種海洋動物圖鑑 II：乳白南方招潮</a></strong><span class="eco-src-use">第五節：八里挖子尾退潮時，一大群乳白南方招潮在泥灘覓食（圖說）。</span></div></li>
+<li class="eco-src-text" id="src-taieol-crab"><div><strong><a href="https://taieol.tw/pages/126170/articles">臺灣生命大百科｜乳白南方招潮</a></strong><span class="eco-src-use">第五節與觀察題：小螯夾泥沙入口，濾食藻類與微生物，殘渣形成擬糞；受驚回洞，數分鐘後再出來。</span></div></li>
+<li class="eco-src-text" id="src-jstage"><div><strong><a href="https://www.jstage.jst.go.jp/article/suisan/78/2/78_2_220/_article">日本水產學會誌｜一葉潟沙蟹科螃蟹在碳氮循環中的角色（2012）</a></strong><span class="eco-src-use">第五節：比較底泥與覓食泥丸的有機碳、氮，估計攝取量。</span></div></li>
+<li class="eco-src-text" id="src-dadu"><div><strong><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC9745573/">大肚溪口乳白南方招潮研究（Zoological Studies, 2022）</a></strong><span class="eco-src-use">第五節：低、中、高潮位帶表層泥的有機物含量。</span></div></li>
 <li class="eco-src-text" id="src-taijiang"><div><strong><a href="https://ws.moi.gov.tw/Download.ashx?icon=..pdf&amp;n=MjAxMzExMjYxNTU4NTM5OTA5NjcucGRm&amp;u=LzAwMS9VcGxvYWQvT2xkRmlsZV9USk5QL1Jlc3VsdC8yMDEzMTEyNjE1NTg1Mzk5MDk2Ny5wZGY%3D">台江國家公園調查｜海寮海茄苳林的生產力（PDF）</a></strong><span class="eco-src-use">呼吸根小卡引用的台江海茄苳林調查。</span></div></li>
 </ul></section></details>
   </footer>

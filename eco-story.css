@@ -1,8 +1,8 @@
-/* Shared layout for the ecology articles, taken from the alpine article. */
-html:has(.eco-story),body:has(.eco-story){background:#fbfaf6!important;color:#21372e!important}
+/* Shared layout for the ecology articles. Every size, gap and colour comes from site-design.css. */
+html:has(.eco-story),body:has(.eco-story){background:var(--color-bg)!important;color:var(--color-text)!important}
 body:has(.eco-story) .article-header,
 body:has(.eco-story) main.article-flow{
-  width:min(1040px,calc(100% - 2.5rem))!important;
+  width:min(1040px,calc(100% - 2 * var(--space-24)))!important;
   max-width:1040px!important;
   margin-inline:auto!important;
   background:transparent!important;
@@ -11,27 +11,27 @@ body:has(.eco-story) main.article-flow{
   box-sizing:border-box;
 }
 body:has(.eco-story) .article-header{
-  padding:.55rem 0!important;
-  border-bottom:1px solid #d5ded5!important;
+  padding:var(--space-8) 0!important;
+  border-bottom:1px solid var(--color-line)!important;
 }
 #diagram{
-  --alp-ink:#20362d;
-  --alp-muted:#4e6357;
-  --alp-accent:#295f48;
-  --alp-border:#d4ded4;
-  --alp-surface:#f3f6f0;
-  --alp-card:#ffffff;
-  color:var(--alp-ink);
+  /* older names, still used by the page-level styles */
+  --alp-ink:var(--color-ink);
+  --alp-muted:var(--color-muted);
+  --alp-accent:var(--color-accent);
+  --alp-border:var(--color-line);
+  --alp-surface:var(--color-surface);
+  --alp-card:var(--color-card);
+  color:var(--color-text);
+  font-family:var(--font-sans);
 }
-#diagram :is(.alp-section,#terms,#sources,#article-toc){
-  scroll-margin-top:4.5rem;
-}
+#diagram :is(.alp-section,#terms,#sources,#article-toc){scroll-margin-top:72px}
 #diagram > .article-classification{
-  margin:.9rem 0 .25rem!important;
+  margin:var(--space-16) 0 var(--space-4)!important;
   padding:0!important;
-  font-size:.85rem;
+  font-size:var(--fs-sm);
 }
-#diagram > .article-classification a{color:var(--alp-accent)!important;text-decoration:none;font-weight:700}
+#diagram > .article-classification a{color:var(--color-accent)!important;text-decoration:none;font-weight:var(--fw-bold)}
 
 #diagram .eco-story{
   background:transparent!important;
@@ -39,138 +39,139 @@ body:has(.eco-story) .article-header{
   border-radius:0!important;
   box-shadow:none!important;
   padding:0!important;
-  margin:.2rem 0 0!important;
-  color:var(--alp-ink);
-  line-height:1.76;
+  margin:var(--space-4) 0 0!important;
+  color:var(--color-text);
+  line-height:var(--lh-body);
 }
 
-/* Base rules the alpine page gets from alpine-board.css, kept at the same low weight */
-#diagram :where(.eco-story){box-sizing:border-box;line-height:1.76;overflow-wrap:break-word}
+/* Base rules, kept at low weight so page rules can build on them */
+#diagram :where(.eco-story){box-sizing:border-box;line-height:var(--lh-body);overflow-wrap:break-word}
 #diagram :where(.eco-story) *{box-sizing:border-box}
-#diagram :where(.eco-story) :is(h1,h2,h3){font-family:system-ui,"Noto Sans TC",sans-serif;line-height:1.3;margin:0}
+#diagram :where(.eco-story) :is(h1,h2,h3){font-family:var(--font-sans);line-height:var(--lh-heading);margin:0;color:var(--color-ink)}
 #diagram :where(.eco-story) p{margin:0}
 #diagram :where(.eco-story) img{display:block;max-width:100%;height:auto}
-#diagram :where(.eco-story) a{color:#245b40;text-decoration:underline;text-underline-offset:.15em;overflow-wrap:anywhere}
+#diagram :where(.eco-story) a{color:var(--color-accent);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.25em;overflow-wrap:anywhere}
+#diagram :where(.eco-story) a:hover{color:var(--color-accent-hover)}
 
-/* Opening Header */
+/* ---------- Opening header ---------- */
 #diagram .alp-hero-head{
-  padding:0 0 1.25rem;
-  margin:0 0 1.35rem;
-  border-bottom:2px solid #486e56;
+  padding:0 0 var(--space-32);
+  margin:0 0 var(--space-32);
+  border-bottom:1px solid var(--color-line-strong);
 }
 #diagram .alp-eyebrow{
-  margin:0 0 .35rem;
-  font-size:.86rem;
-  font-weight:750;
-  letter-spacing:.08em;
-  color:#486e56;
+  margin:0 0 var(--space-8);
+  font-size:var(--fs-sm);
+  font-weight:var(--fw-bold);
+  letter-spacing:.06em;
+  color:var(--color-accent);
 }
 #diagram .eco-story h1.alp-title{
-  margin:0 0 .75rem!important;
-  font-size:clamp(1.95rem,3.8vw,2.85rem)!important;
-  line-height:1.18!important;
-  letter-spacing:-.02em!important;
-  font-weight:820!important;
-  color:var(--alp-ink)!important;
+  margin:0 0 var(--space-16)!important;
+  font-size:var(--fs-h1)!important;
+  line-height:var(--lh-title)!important;
+  letter-spacing:-.01em!important;
+  font-weight:var(--fw-bold)!important;
+  color:var(--color-ink)!important;
 }
 #diagram .eco-story h1.alp-title span{
   display:block;
-  margin-top:.28rem;
-  font-size:.58em;
-  font-weight:650;
-  line-height:1.38;
+  margin-top:var(--space-8);
+  font-size:.6em;
+  font-weight:var(--fw-medium);
+  line-height:var(--lh-heading);
   letter-spacing:0;
-  color:#355645;
+  color:var(--color-muted);
 }
 #diagram .alp-lead{
-  max-width:46rem;
+  max-width:var(--measure);
   margin:0;
-  font-size:clamp(1.02rem,1.35vw,1.14rem);
-  line-height:1.75;
-  color:#31493d;
+  font-size:var(--fs-lead);
+  line-height:1.7;
+  color:var(--color-text);
 }
+#diagram .alp-hint-note{font-size:var(--fs-sm);line-height:var(--lh-snug);color:var(--color-muted)}
+#diagram .alp-lead-hint{margin:var(--space-8) 0 0}
+/* chapter buttons: the one button style */
 #diagram .alp-chapter-nav{
   display:flex;
   flex-wrap:wrap;
-  gap:.45rem .6rem;
-  margin:1rem 0 0;
+  gap:var(--space-8);
+  margin:var(--space-24) 0 0;
   padding:0;
   list-style:none;
 }
 #diagram .alp-chapter-nav a{
   display:inline-flex;
   align-items:center;
-  min-height:40px;
-  padding:.2rem .7rem;
-  border:1px solid #c5d4c6;
-  border-radius:999px;
-  background:#fff;
-  color:var(--alp-accent);
-  font-size:.88rem;
-  font-weight:650;
+  min-height:var(--control-h);
+  padding:0 var(--space-16);
+  border:1px solid var(--color-line-strong);
+  border-radius:var(--radius);
+  background:var(--color-card);
+  color:var(--color-accent);
+  font-size:var(--fs-sm);
+  font-weight:var(--fw-medium);
+  line-height:1.3;
   text-decoration:none;
 }
-#diagram .alp-chapter-nav a:hover{background:#eaf1eb;border-color:#8eb097}
+#diagram .alp-chapter-nav a:hover{border-color:var(--color-accent);color:var(--color-accent-hover)}
 #diagram .alp-chapter-nav a:focus-visible,
-.article-header [data-article-context] a:focus-visible{
-  outline:3px solid #136e87;
-  outline-offset:2px;
-}
+.article-header [data-article-context] a:focus-visible{outline:3px solid var(--color-focus);outline-offset:2px}
 
-/* Shared Section Rhythm */
+/* ---------- Section rhythm: small gaps inside a section, large gaps between sections ---------- */
 #diagram .alp-section{
-  margin:0 0 2.4rem;
-  padding:0 0 2.1rem;
-  border-bottom:1px solid var(--alp-border);
+  margin:0 0 var(--space-48);
+  padding:0 0 var(--space-48);
+  border-bottom:1px solid var(--color-line);
   min-width:0;
 }
 #diagram .alp-section-head{
   display:flex;
-  align-items:baseline;
-  gap:.65rem;
-  margin:0 0 .75rem;
+  align-items:center;
+  gap:var(--space-8) var(--space-16);
+  margin:0 0 var(--space-8);
 }
+/* tag: section number, kicker, related-reading reason */
 #diagram .alp-step{
   display:inline-block;
-  padding:.12rem .5rem;
-  border-radius:5px;
-  background:#e2ece3;
-  color:#25553f;
-  font-size:.84rem;
-  font-weight:800;
-  letter-spacing:.06em;
+  padding:0 var(--space-8);
+  border-radius:var(--radius-sm);
+  background:var(--color-accent-soft);
+  color:var(--color-accent);
+  font-size:var(--fs-xs);
+  font-weight:var(--fw-bold);
+  line-height:1.8;
+  letter-spacing:.04em;
   flex:none;
 }
 #diagram .alp-section-head h2{
   margin:0!important;
-  font-size:clamp(1.35rem,2.2vw,1.72rem)!important;
-  line-height:1.35!important;
-  font-weight:780!important;
-  color:var(--alp-ink)!important;
+  font-size:var(--fs-h2)!important;
+  line-height:var(--lh-heading)!important;
+  font-weight:var(--fw-bold)!important;
+  color:var(--color-ink)!important;
 }
-#diagram .alp-section-sub{margin:-.35rem 0 .7rem;font-size:1.08rem;line-height:1.5;font-weight:650;color:#3d5b4e}
+#diagram .alp-section-sub{margin:0 0 var(--space-16);font-size:var(--fs-h3);line-height:var(--lh-snug);font-weight:var(--fw-medium);color:var(--color-muted)}
 #diagram .alp-prose{
-  max-width:46rem;
-  margin:.55rem 0 .95rem;
-  font-size:1.04rem;
-  line-height:1.78;
-  color:#283f34;
+  max-width:var(--measure);
+  margin:var(--space-16) 0 var(--space-24);
+  font-size:var(--fs-body);
+  line-height:var(--lh-body);
+  color:var(--color-text);
 }
-#diagram .alp-prose p,#diagram .alp-prose .alp-p{margin:0 0 .75rem}
+#diagram .alp-prose p,#diagram .alp-prose .alp-p{margin:0 0 var(--space-16)}
 #diagram .alp-prose :is(p,.alp-p):last-child{margin-bottom:0}
-#diagram .alp-hint-note{
-  font-size:.9rem;
-  color:var(--alp-muted);
-}
 
-/* Opening Guanella Pass Real Photo */
-#diagram .alp-opening-figure{margin:.6rem 0 0;min-width:0}
-#diagram .r4-main-art{
+/* ---------- Figures: one frame (1px line, 8px radius, surface fill) ---------- */
+#diagram .alp-opening-figure{margin:var(--space-16) 0 0;min-width:0}
+#diagram :is(.r4-main-art,.alp-visual,.r3-root-art){
   position:relative;
+  min-width:0;
   overflow:hidden;
-  border-radius:10px;
-  background:#dfe7dc;
-  border:1px solid #cad6c9;
+  border:1px solid var(--color-line);
+  border-radius:var(--radius);
+  background:var(--color-surface);
 }
 #diagram .r4-landscape{
   display:block;
@@ -183,288 +184,254 @@ body:has(.eco-story) .article-header{
   position:absolute;
   display:grid;
   place-items:center;
-  width:30px;
-  height:30px;
+  width:32px;
+  height:32px;
   border:2px solid #fff;
   border-radius:50%;
-  background:#23533f;
+  background:var(--color-accent);
   color:#fff;
-  font-size:15px;
-  font-weight:850;
+  font-size:var(--fs-sm);
+  font-weight:var(--fw-bold);
   line-height:1;
   transform:translate(-50%,-50%);
-  box-shadow:0 2px 7px rgba(17,40,31,.45);
+  box-shadow:0 2px 8px rgba(17,40,31,.45);
   pointer-events:none;
   z-index:2;
 }
 #diagram .alp-pin-list{
   display:grid;
   grid-template-columns:repeat(3,minmax(0,1fr));
-  gap:.75rem;
-  margin:.8rem 0 .55rem;
+  gap:var(--space-16);
+  margin:var(--space-16) 0 var(--space-8);
   padding:0;
   list-style:none;
 }
 #diagram .alp-pin-list li{
   display:grid;
-  grid-template-columns:1.65rem minmax(0,1fr);
-  gap:.5rem;
+  grid-template-columns:24px minmax(0,1fr);
+  gap:var(--space-8);
   align-items:start;
-  padding:.65rem .75rem;
-  background:var(--alp-card);
-  border:1px solid var(--alp-border);
-  border-radius:8px;
+  padding:var(--card-pad);
+  background:var(--color-card);
+  border:1px solid var(--color-line);
+  border-radius:var(--radius);
   min-width:0;
 }
 #diagram .alp-pin-badge{
   display:inline-grid;
   place-items:center;
-  width:1.5rem;
-  height:1.5rem;
+  width:24px;
+  height:24px;
   border-radius:50%;
-  background:#23533f;
+  background:var(--color-accent);
   color:#fff;
-  font-size:.85rem;
-  font-weight:800;
-  margin-top:.1rem;
+  font-size:var(--fs-xs);
+  font-weight:var(--fw-bold);
+  margin-top:2px;
 }
 #diagram .alp-pin-list li:nth-child(2) .alp-pin-badge{background:#8e5129}
 #diagram .alp-pin-list li:nth-child(3) .alp-pin-badge{background:#22647a}
-#diagram .alp-pin-list strong{display:block;font-size:.97rem;line-height:1.35;color:var(--alp-ink)}
-#diagram .alp-pin-list span{display:block;margin-top:.18rem;font-size:.88rem;line-height:1.5;color:var(--alp-muted)}
+#diagram .alp-pin-list strong{display:block;font-size:var(--fs-body);line-height:var(--lh-snug);font-weight:var(--fw-medium);color:var(--color-ink)}
+#diagram .alp-pin-list span{display:block;margin-top:var(--space-4);font-size:var(--fs-sm);line-height:var(--lh-snug);color:var(--color-muted)}
 
+/* caption: one style everywhere */
+#diagram :is(.alp-caption,.alp-diagram-card figcaption,.alp-diagram-card .alp-caption){
+  margin:var(--space-8) 0 0;
+  font-size:var(--fs-sm);
+  line-height:var(--lh-snug);
+  color:var(--color-muted);
+}
 #diagram .alp-caption{
   display:flex;
   flex-wrap:wrap;
   align-items:center;
   justify-content:space-between;
-  gap:.35rem .9rem;
-  margin:.35rem 0 0;
-  font-size:.84rem;
-  line-height:1.55;
-  color:var(--alp-muted);
+  gap:var(--space-4) var(--space-16);
 }
-#diagram .alp-caption a{color:var(--alp-accent)}
+#diagram .alp-caption a{color:var(--color-accent)}
 #diagram .alp-zoom-link{
   display:inline-flex;
   align-items:center;
-  min-height:44px;
-  gap:.25rem;
-  font-weight:700;
-  color:var(--alp-accent);
-  text-decoration:underline;
-  text-underline-offset:3px;
+  min-height:var(--control-h);
+  gap:var(--space-4);
+  font-weight:var(--fw-medium);
+  color:var(--color-accent);
 }
 
-/* Concept Diagram + Side Takeaways */
+/* ---------- Diagram + side notes ---------- */
 #diagram .alp-figure-row{
   display:grid;
   grid-template-columns:minmax(0,1.75fr) minmax(0,1fr);
-  gap:1.25rem;
+  gap:var(--space-24);
   align-items:start;
-  margin:.85rem 0;
+  margin:var(--space-24) 0;
 }
 #diagram .alp-diagram-card{margin:0;min-width:0}
-#diagram .alp-visual{
-  position:relative;
-  min-width:0;
-  border-radius:9px;
-  overflow:hidden;
-  border:1px solid #cbd7cb;
-  background:#eef3ef;
-}
 #diagram .alp-visual svg{display:block;width:100%;height:auto}
 #diagram .alp-visual-tag{
   position:absolute;
   background:rgba(251,253,249,.92);
-  color:#234638;
-  border-left:3px solid #4d7b5c;
-  box-shadow:0 1px 4px rgba(0,0,0,.08);
-  padding:.2rem .45rem;
+  color:var(--color-ink);
+  border-left:3px solid var(--color-accent);
+  padding:2px var(--space-8);
   line-height:1.35;
-  font-size:clamp(.72rem,1.1vw,.88rem);
-  font-weight:700;
+  font-size:clamp(.75rem,1.1vw,.875rem);
+  font-weight:var(--fw-bold);
   max-width:34%;
   pointer-events:none;
 }
 
-#diagram .alp-takeaways{
-  padding:.85rem 1rem;
-  background:var(--alp-surface);
-  border:1px solid var(--alp-border);
-  border-left:4px solid #4f7c5d;
-  border-radius:8px;
+/* panel: surface fill, no frame */
+#diagram :is(.alp-takeaways,.alp-question){
+  padding:var(--card-pad-lg);
+  background:var(--color-surface);
+  border:0;
+  border-radius:var(--radius);
   min-width:0;
 }
 #diagram .alp-takeaways h3{
-  margin:0 0 .55rem!important;
-  font-size:1.05rem!important;
-  line-height:1.4!important;
-  color:#234c39;
+  margin:0 0 var(--space-8)!important;
+  font-size:var(--fs-h3)!important;
+  line-height:var(--lh-heading)!important;
+  font-weight:var(--fw-bold)!important;
+  color:var(--color-ink);
 }
 #diagram .alp-takeaways ul{
   margin:0;
-  padding:0 0 0 1.15rem;
+  padding:0 0 0 var(--space-16);
   display:grid;
-  gap:.45rem;
-  font-size:.93rem;
-  line-height:1.58;
-  color:#2e473b;
+  gap:var(--space-8);
+  font-size:var(--fs-sm);
+  line-height:var(--lh-snug);
+  color:var(--color-text);
 }
+#diagram .alp-takeaways ol{margin:0;padding:0;list-style:none;display:grid;gap:var(--space-8);font-size:var(--fs-sm);line-height:var(--lh-snug);color:var(--color-text)}
+#diagram .alp-takeaways ol li{display:grid;grid-template-columns:24px minmax(0,1fr);gap:var(--space-8);align-items:start}
+#diagram .alp-takeaways ol b{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--color-accent);color:#fff;font-size:var(--fs-xs)}
+#diagram .alp-takeaways ol li:nth-child(2) b{background:#55794d}
+#diagram .alp-takeaways ol li:nth-child(3) b{background:#956629}
 
-/* World Comparison 3-Card Grid */
+/* ---------- Photo cards (the one card style) ---------- */
 #diagram .alp-world-grid{
   display:grid;
   grid-template-columns:repeat(3,minmax(0,1fr));
-  gap:1rem;
-  margin:.9rem 0;
+  gap:var(--space-16);
+  margin:var(--space-24) 0;
   align-items:stretch;
 }
-#diagram .alp-world-swipe{display:none;margin:.2rem 0 -.35rem;font-size:.82rem;color:var(--alp-muted)}
+#diagram .alp-world-swipe{display:none;margin:0 0 var(--space-8);font-size:var(--fs-sm);color:var(--color-muted)}
 #diagram .alp-world-card{
   margin:0;
   min-width:0;
   display:flex;
   flex-direction:column;
-  background:var(--alp-card);
-  border:1px solid var(--alp-border);
-  border-radius:9px;
+  background:var(--color-card);
+  border:1px solid var(--color-line);
+  border-radius:var(--radius);
   overflow:hidden;
 }
 #diagram .alp-world-media{
-  background:#e2eae0;
+  background:var(--color-surface);
   aspect-ratio:4/3;
   overflow:hidden;
 }
-#diagram .alp-world-media img{
-  display:block;
-  width:100%;
-  height:100%;
-  object-fit:cover;
-}
+#diagram .alp-world-media img{display:block;width:100%;height:100%;object-fit:cover}
 #diagram .alp-world-card figcaption{
-  padding:.7rem .8rem .8rem;
+  padding:var(--card-pad);
   display:flex;
   flex-direction:column;
-  gap:.25rem;
+  gap:var(--space-4);
   flex:1;
-  font-size:.88rem;
-  line-height:1.55;
-  color:var(--alp-muted);
+  font-size:var(--fs-sm);
+  line-height:var(--lh-snug);
+  color:var(--color-muted);
 }
-#diagram .alp-world-card figcaption strong{
-  font-size:.98rem;
-  color:var(--alp-ink);
-}
-#diagram .alp-world-card figcaption small{
-  margin-top:auto;
-  padding-top:.3rem;
-  font-size:.8rem;
-}
+#diagram .alp-world-card figcaption strong{font-size:var(--fs-body);font-weight:var(--fw-medium);color:var(--color-ink)}
+#diagram .alp-world-card figcaption small{margin-top:auto;padding-top:var(--space-4);font-size:var(--fs-xs)}
 
-/* Taiwan Hehuanshan Case (Two Visible Clues) */
+/* ---------- Two clues side by side: open columns under a rule, no boxes ---------- */
 #diagram .alp-case-grid{
   display:grid;
   grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);
-  gap:1.15rem;
-  margin:1rem 0;
-  align-items:stretch;
+  gap:var(--space-32);
+  margin:var(--space-24) 0;
+  align-items:start;
 }
 #diagram .alp-case-card{
-  background:var(--alp-card);
-  border:1px solid var(--alp-border);
-  border-radius:10px;
-  padding:1rem 1.05rem;
+  background:transparent;
+  border:0;
+  border-top:2px solid var(--color-line-strong);
+  border-radius:0;
+  padding:var(--space-16) 0 0;
   min-width:0;
 }
-#diagram .alp-case-kicker{
-  margin:0 0 .25rem;
-  font-size:.8rem;
-  font-weight:800;
-  letter-spacing:.07em;
-  color:#486e56;
+#diagram .alp-case-card .alp-case-kicker,#diagram .alp-case-kicker{
+  margin:0 0 var(--space-4);
+  font-size:var(--fs-xs);
+  font-weight:var(--fw-bold);
+  letter-spacing:.06em;
+  color:var(--color-accent);
 }
 #diagram .alp-case-card h3{
-  margin:0 0 .55rem!important;
-  font-size:1.14rem!important;
-  line-height:1.38!important;
-  color:var(--alp-ink);
+  margin:0 0 var(--space-8)!important;
+  font-size:var(--fs-h3)!important;
+  line-height:var(--lh-heading)!important;
+  font-weight:var(--fw-bold)!important;
+  color:var(--color-ink);
 }
 #diagram .alp-case-card p,#diagram .alp-case-card .alp-p{
-  margin:.5rem 0 0;
-  font-size:.95rem;
-  line-height:1.68;
-  color:#2d4539;
+  margin:var(--space-8) 0 0;
+  font-size:var(--fs-body);
+  line-height:var(--lh-body);
+  color:var(--color-text);
 }
 #diagram .alp-flow-chips{
   display:flex;
   flex-wrap:wrap;
   align-items:center;
-  gap:.4rem;
-  margin:.65rem 0;
-  font-size:.88rem;
-  font-weight:700;
-  color:#244f3b;
+  gap:var(--space-8);
+  margin:var(--space-16) 0;
+  font-size:var(--fs-sm);
+  font-weight:var(--fw-medium);
+  color:var(--color-accent);
 }
-#diagram .alp-flow-chips span{
-  padding:.28rem .58rem;
-  border-radius:6px;
-  background:#e7efe7;
-  border:1px solid #c5d6c7;
-}
-#diagram .alp-flow-chips i{font-style:normal;color:#5f7f67}
+#diagram .alp-flow-chips span{padding:var(--space-4) var(--space-8);border-radius:var(--radius-sm);background:var(--color-accent-soft)}
+#diagram .alp-flow-chips i{font-style:normal;color:var(--color-muted)}
 
-#diagram .r3-root-steps{margin:.65rem 0}
-#diagram .r3-root-art{
-  border:1px solid #dadfce;
-  border-radius:8px;
-  overflow:hidden;
-  background:#eef3ea;
-}
+#diagram .r3-root-steps{margin:var(--space-16) 0}
 #diagram .r3-root-art svg{display:block;width:100%;height:auto}
 #diagram .r3-root-list{
   display:grid;
   grid-template-columns:repeat(3,minmax(0,1fr));
-  gap:.55rem;
-  margin:.5rem 0 0;
+  gap:var(--space-8) var(--space-16);
+  margin:var(--space-8) 0 0;
   padding:0;
   list-style:none;
 }
-#diagram .r3-root-list li{display:flex;gap:.45rem;align-items:flex-start;min-width:0;margin:0}
+#diagram .r3-root-list li{display:flex;gap:var(--space-8);align-items:flex-start;min-width:0;margin:0}
 #diagram .r3-root-list b{
   flex:none;
   display:grid;place-items:center;
-  width:1.5rem;height:1.5rem;
+  width:24px;height:24px;
   border:2px solid #8a5a2b;border-radius:50%;
   background:#fffef6;color:#7a4a1f;
-  font-size:.82rem;line-height:1;
+  font-size:var(--fs-xs);line-height:1;
 }
-#diagram .r3-root-list strong{
-  display:block;
-  margin:.05rem 0 .12rem;
-  font-size:.85rem;
-  line-height:1.35;
-  color:var(--alp-ink);
-}
-#diagram .r3-root-list span{
-  display:block;
-  font-size:.8rem;
-  line-height:1.45;
-  color:var(--alp-muted);
-}
+#diagram .r3-root-list strong{display:block;margin:0 0 2px;font-size:var(--fs-sm);line-height:var(--lh-snug);color:var(--color-ink)}
+#diagram .r3-root-list span{display:block;font-size:var(--fs-xs);line-height:var(--lh-snug);color:var(--color-muted)}
 
-/* Supplemental Field Photos Grid inside progressive details */
+/* ---------- Extra photos inside a collapsed section ---------- */
 #diagram .alp-field-grid{
   display:grid;
   grid-template-columns:repeat(3,minmax(0,1fr));
-  gap:.9rem;
-  margin:.75rem 0;
+  gap:var(--space-16);
+  margin:var(--space-16) 0;
 }
 #diagram .alp-field-item{
-  background:var(--alp-card);
-  border:1px solid var(--alp-border);
-  border-radius:8px;
-  padding:.55rem;
+  background:var(--color-card);
+  border:1px solid var(--color-line);
+  border-radius:var(--radius);
+  padding:var(--space-8);
   min-width:0;
 }
 #diagram .alp-field-item img{
@@ -473,23 +440,20 @@ body:has(.eco-story) .article-header{
   height:auto;
   aspect-ratio:3/2;
   object-fit:cover;
-  border-radius:5px;
-  background:#e3eae0;
+  border-radius:var(--radius-sm);
+  background:var(--color-surface);
 }
-#diagram .alp-field-item p{
-  margin:.45rem 0 0;
-  font-size:.83rem;
-  line-height:1.5;
-  color:var(--alp-muted);
-}
+#diagram .alp-field-item p{margin:var(--space-8) 0 0;font-size:var(--fs-sm);line-height:var(--lh-snug);color:var(--color-muted)}
 
-/* Clean Single-Level Progressive Disclosure (<details>) */
+/* ---------- Collapsed extras: a divider line and a text toggle, no box ---------- */
 #diagram details.alp-more{
-  margin:.85rem 0 0;
-  border:1px solid var(--alp-border);
-  border-radius:8px;
-  background:#f6f8f3;
-  padding:0 .9rem;
+  margin:var(--space-24) 0 0;
+  border:0;
+  border-top:1px solid var(--color-line);
+  border-bottom:1px solid var(--color-line);
+  border-radius:0;
+  background:transparent;
+  padding:0;
   min-width:0;
   box-sizing:border-box;
 }
@@ -497,34 +461,36 @@ body:has(.eco-story) .article-header{
   display:flex;
   align-items:center;
   justify-content:space-between;
-  gap:.6rem;
-  min-height:46px;
-  padding:.45rem 0;
+  gap:var(--space-16);
+  min-height:var(--control-h);
+  padding:var(--space-8) 0;
   cursor:pointer;
-  font-size:.93rem;
-  font-weight:700;
-  color:var(--alp-accent);
+  font-size:var(--fs-body);
+  font-weight:var(--fw-medium);
+  line-height:var(--lh-snug);
+  color:var(--color-ink);
   list-style:none;
 }
 #diagram details.alp-more > summary::-webkit-details-marker{display:none}
-#diagram details.alp-more > summary::after{content:"展開 ＋";font-size:.82rem;color:#52745e;flex:none}
+#diagram details.alp-more > summary::after{content:"展開 ＋";font-size:var(--fs-sm);font-weight:var(--fw-medium);color:var(--color-accent);flex:none}
 #diagram details.alp-more[open] > summary::after{content:"收起 −"}
-#diagram details.alp-more > summary:focus-visible{outline:2px solid #136e87;outline-offset:2px}
+#diagram details.alp-more > summary:hover::after{text-decoration:underline;text-underline-offset:.25em}
+#diagram details.alp-more > summary:focus-visible{outline:3px solid var(--color-focus);outline-offset:2px}
 #diagram .alp-more-body{
-  padding:.2rem 0 .85rem;
-  border-top:1px solid #dce4db;
-  font-size:.94rem;
-  line-height:1.68;
-  color:#31493d;
+  padding:var(--space-8) 0 var(--space-24);
+  border-top:0;
+  font-size:var(--fs-body);
+  line-height:var(--lh-body);
+  color:var(--color-text);
 }
-#diagram .alp-more-body p{margin:.5rem 0}
-#diagram .alp-more-body dl{margin:.5rem 0 0;display:grid;gap:.45rem}
-#diagram .alp-more-body dl > div{padding:.4rem 0;border-bottom:1px solid #e2e9e1}
+#diagram .alp-more-body p,#diagram .alp-more-body .alp-p{margin:var(--space-8) 0}
+#diagram .alp-more-body dl{margin:var(--space-8) 0 0;display:grid;gap:0}
+#diagram .alp-more-body dl > div{padding:var(--space-8) 0;border-bottom:1px solid var(--color-line)}
 #diagram .alp-more-body dl > div:last-child{border-bottom:0}
-#diagram .alp-more-body dt{font-weight:750;color:#264e3b}
-#diagram .alp-more-body dd{margin:.15rem 0 0;color:var(--alp-muted)}
+#diagram .alp-more-body dt{font-weight:var(--fw-bold);color:var(--color-ink)}
+#diagram .alp-more-body dd{margin:var(--space-4) 0 0;color:var(--color-muted)}
 
-/* Discoverable, Non-Disruptive Inline Term Triggers & Portal */
+/* ---------- Inline term cards ---------- */
 #diagram .r73-term{
   display:inline;
   margin:0;
@@ -532,7 +498,7 @@ body:has(.eco-story) .article-header{
   border:0;
   background:none;
   color:inherit;
-  scroll-margin-top:5rem;
+  scroll-margin-top:80px;
 }
 #diagram .r73-term:not([open])::details-content{display:none}
 #diagram .r73-term > summary{
@@ -540,30 +506,27 @@ body:has(.eco-story) .article-header{
   list-style:none;
   cursor:pointer;
   font:inherit;
-  font-weight:650;
-  color:#1d563f;
-  text-decoration:underline dotted #3e7a5e;
+  font-weight:var(--fw-medium);
+  color:var(--color-accent);
+  text-decoration:underline dotted var(--color-accent);
   text-decoration-thickness:1.5px;
-  text-underline-offset:.24em;
-  padding:.04em .14em;
+  text-underline-offset:.28em;
+  padding:0 2px;
   margin:0;
   border:0;
-  border-radius:3px;
-  background:rgba(46,110,79,.06);
+  border-radius:var(--radius-sm);
+  background:transparent;
   vertical-align:baseline;
   transition:background-color .15s ease;
 }
 #diagram .r73-term > summary::-webkit-details-marker{display:none}
 #diagram .r73-term > summary::after,#diagram .r73-term[open] > summary::after{content:none}
 #diagram .r73-term > summary:hover,
-#diagram .r73-term > summary[aria-expanded="true"]{
-  background:#dcebe1;
-  color:#143f2e;
-}
+#diagram .r73-term > summary[aria-expanded="true"]{background:var(--color-accent-soft);color:var(--color-accent-hover)}
 #diagram .r73-term > summary:focus-visible,#diagram .r73-close:focus-visible{
-  outline:2px solid #136e87;
+  outline:3px solid var(--color-focus);
   outline-offset:2px;
-  border-radius:3px;
+  border-radius:var(--radius-sm);
 }
 #diagram .r73-card-body{
   display:block;
@@ -571,39 +534,41 @@ body:has(.eco-story) .article-header{
   width:100%;
   max-width:100%;
   min-width:0;
-  margin:.45rem 0 .7rem;
-  padding:.75rem .9rem;
-  border:1px solid #b8c8bc;
-  border-left:3px solid #54816c;
-  border-radius:.5rem;
-  background:#f4f8f3;
-  color:#243c32;
+  margin:var(--space-8) 0 var(--space-16);
+  padding:var(--card-pad);
+  border:1px solid var(--color-line);
+  border-radius:var(--radius);
+  background:var(--color-card);
+  color:var(--color-text);
   overflow-wrap:anywhere;
-  font-size:.94rem;
-  line-height:1.6;
+  font-size:var(--fs-sm);
+  line-height:var(--lh-snug);
 }
-#diagram .r73-card-body p{margin:0 0 .45rem}
-#diagram .r73-card-body a{color:#225b4a;font-weight:650}
+#diagram .r73-card-body p{margin:0 0 var(--space-8)}
+#diagram .r73-card-body a{color:var(--color-accent);font-weight:var(--fw-medium)}
 #diagram :is(.r73-card-body,.r76-portal) a[data-term-card]{
   border-bottom:0!important;
   background:none!important;
   padding:0!important;
   text-decoration:underline;
-  text-underline-offset:3px;
+  text-underline-offset:.25em;
 }
 #diagram .r73-close:not([hidden]){
-  display:inline-block;
-  margin:.5rem 0 0 .5rem;
+  display:inline-flex;
+  align-items:center;
+  margin:var(--space-8) 0 0 var(--space-8);
   min-height:36px;
-  padding:.2rem .65rem;
-  border:1px solid #486e56;
-  border-radius:.35rem;
-  background:#fff;
-  color:#204936;
+  padding:0 var(--space-16);
+  border:1px solid var(--color-line-strong);
+  border-radius:var(--radius);
+  background:var(--color-card);
+  color:var(--color-accent);
   cursor:pointer;
   font:inherit;
-  font-size:.88rem;
+  font-size:var(--fs-sm);
+  font-weight:var(--fw-medium);
 }
+/* floating card: shadow instead of a frame */
 #diagram .r76-portal{
   position:fixed!important;
   inset:auto;
@@ -617,22 +582,23 @@ body:has(.eco-story) .article-header{
   overflow:auto;
   overscroll-behavior:contain;
   z-index:1000;
-  box-shadow:0 10px 30px rgba(20,52,39,.22);
-  border:1px solid #96b09e;
-  border-left:4px solid #2e6b50;
-  border-radius:9px;
-  background:#fff;
-  color:#243c32;
+  box-shadow:var(--shadow-float);
+  border:0;
+  border-radius:var(--radius);
+  background:var(--color-card);
+  color:var(--color-text);
 }
 #diagram .r76-portal[hidden],#diagram .r76-portal[popover]:not(:popover-open){display:none!important}
 #diagram .r76-portal:not([hidden]){display:block}
+#diagram :is(.r73-card-body,.r76-portal) .alpine-related-thumb{display:block;width:100%;height:140px;object-fit:cover;border-radius:var(--radius-sm);margin:0 0 var(--space-8);background:var(--color-surface)}
+#diagram :is(.r73-card-body,.r76-portal) .eco-thumb-diagram{object-fit:contain;background:var(--color-surface)}
 
-/* End of article: one row for progress, two balanced cards, one sources panel */
+/* ---------- End of article: one bar, one list, one row of links, one sources toggle ---------- */
 #diagram .article-footer{
   display:block!important;
   max-width:none!important;
   margin:0!important;
-  padding:0 0 2rem!important;
+  padding:0 0 var(--space-64)!important;
   background:transparent!important;
 }
 #diagram .eco-end-bar{
@@ -640,132 +606,172 @@ body:has(.eco-story) .article-header{
   flex-wrap:wrap;
   align-items:center;
   justify-content:space-between;
-  gap:.6rem 1rem;
-  margin:0 0 1rem;
-  padding:.2rem 0 .9rem;
-  border-bottom:1px solid var(--alp-border);
+  gap:var(--space-8) var(--space-16);
+  margin:0 0 var(--space-32);
+  padding:0;
+  border:0;
 }
-#diagram .eco-end-bar p{margin:0;font-size:.95rem;color:var(--alp-muted)}
-#diagram .eco-end-bar .article-toc-return{font-size:.92rem}
-#diagram .eco-end-bar .article-toc-return a{color:var(--alp-accent);font-weight:650;text-underline-offset:3px}
+#diagram .eco-end-bar p{margin:0;font-size:var(--fs-sm);color:var(--color-muted)}
+#diagram .eco-end-bar .article-toc-return{font-size:var(--fs-sm)}
+#diagram .eco-end-bar .article-toc-return a{color:var(--color-accent);font-weight:var(--fw-medium)}
 #diagram .eco-end-bar .article-reading-done{
   display:inline-flex;
   align-items:center;
-  min-height:42px;
-  padding:.35rem .9rem;
-  border:1px solid #265d48;
-  border-radius:999px;
-  background:#fff;
-  color:#265d48;
-  font:650 .9rem/1.3 inherit;
-  font-family:inherit;
+  min-height:var(--control-h);
+  padding:0 var(--space-16);
+  border:1px solid var(--color-line-strong);
+  border-radius:var(--radius);
+  background:var(--color-card);
+  color:var(--color-accent);
+  font:var(--fw-medium) var(--fs-sm)/1.3 var(--font-sans);
   cursor:pointer;
 }
-#diagram .eco-end-bar .article-reading-done[data-finished]{background:#265d48;color:#fff}
+#diagram .eco-end-bar .article-reading-done:hover{border-color:var(--color-accent)}
+#diagram .eco-end-bar .article-reading-done[data-finished]{background:var(--color-accent);border-color:var(--color-accent);color:var(--color-on-accent)}
+#diagram .eco-end-bar .article-reading-done:focus-visible{outline:3px solid var(--color-focus);outline-offset:2px}
+
 #diagram .alp-ending-grid{
-  display:grid;
-  grid-template-columns:repeat(2,minmax(0,1fr));
-  gap:1rem;
-  margin:0 0 1.1rem;
-  align-items:stretch;
-}
-#diagram .alp-ending-box{
   display:flex;
   flex-direction:column;
-  background:var(--alp-card);
-  border:1px solid var(--alp-border);
-  border-radius:10px;
-  padding:.95rem 1.05rem 1rem;
+  gap:var(--space-24);
+  margin:0 0 var(--space-48);
+}
+#diagram .alp-ending-grid > section + section{margin-top:0}
+#diagram .alp-ending-box{
+  display:block;
+  background:transparent;
+  border:0;
+  border-radius:0;
+  padding:0;
   min-width:0;
 }
 #diagram .alp-ending-box h2{
-  margin:0 0 .6rem!important;
-  font-size:1.05rem!important;
-  line-height:1.4!important;
-  color:var(--alp-ink);
+  margin:0 0 var(--space-8)!important;
+  font-size:var(--fs-h3)!important;
+  line-height:var(--lh-heading)!important;
+  font-weight:var(--fw-bold)!important;
+  color:var(--color-ink);
 }
-#diagram .alp-ending-box ul{
+/* related reading: a plain list split by thin lines */
+#diagram .alp-ending-box:has(.reading-progress-card) ul{
   list-style:none;
   margin:0;
   padding:0;
-  display:grid;
-  gap:.5rem;
-  flex:1;
-  align-content:start;
+  border-top:1px solid var(--color-line);
 }
+#diagram .alp-ending-box:has(.reading-progress-card) li{border-bottom:1px solid var(--color-line)}
 #diagram .alp-ending-box .article-recommendation-link{
   display:grid;
-  gap:.15rem;
-  min-height:44px;
-  padding:.6rem .8rem;
-  border:1px solid #cfdccf;
-  border-radius:8px;
-  background:#f6f9f4;
-  color:var(--alp-ink);
+  gap:var(--space-4);
+  justify-items:start;
+  padding:var(--space-16) 0;
+  border:0;
+  border-radius:0;
+  background:transparent;
+  color:var(--color-text);
   text-decoration:none;
-  font-size:.95rem;
-  font-weight:650;
-  line-height:1.45;
+  font-size:var(--fs-sm);
+  font-weight:var(--fw-regular);
+  line-height:var(--lh-snug);
 }
-#diagram .alp-ending-box .article-recommendation-link:hover{background:#eaf1eb;border-color:#8eb097}
-#diagram .alp-ending-box .article-recommendation-link strong{color:#1f4f3b;font-size:.98rem}
-#diagram .alp-ending-box .article-recommendation-link span{color:var(--alp-muted);font-size:.86rem;font-weight:500}
-#diagram .alp-ending-box .article-recommendation-link .reading-finished-label{color:#2e6b50;font-weight:700}
-#diagram .alp-ending-box .eco-more-link{margin:.7rem 0 0;font-size:.9rem}
-#diagram .alp-ending-box .eco-more-link a{color:var(--alp-accent);font-weight:650;text-underline-offset:3px}
+#diagram .alp-ending-box .article-recommendation-link strong{color:var(--color-accent);font-size:var(--fs-body);font-weight:var(--fw-bold);line-height:var(--lh-snug)}
+#diagram .alp-ending-box .article-recommendation-link:hover strong{color:var(--color-accent-hover);text-decoration:underline;text-underline-offset:.25em}
+#diagram .alp-ending-box:has(.reading-progress-card) .article-recommendation-link span{color:var(--color-muted);font-size:var(--fs-sm);font-weight:var(--fw-regular)}
+#diagram .alp-ending-box .article-recommendation-link .article-recommendation-reason{
+  margin-top:var(--space-4);
+  padding:0 var(--space-8);
+  border-radius:var(--radius-sm);
+  background:var(--color-accent-soft);
+  color:var(--color-accent);
+  font-size:var(--fs-xs);
+  font-weight:var(--fw-medium);
+  line-height:1.8;
+}
+#diagram .alp-ending-box .article-recommendation-link .reading-finished-label{color:var(--color-accent);font-size:var(--fs-xs);font-weight:var(--fw-bold)}
+#diagram .alp-ending-box .article-recommendation-link:focus-visible{outline:3px solid var(--color-focus);outline-offset:2px}
+#diagram .alp-ending-box .reading-card-continue:not([hidden]){display:inline-block;margin:0 0 var(--space-16);font-size:var(--fs-sm);font-weight:var(--fw-medium);color:var(--color-accent)}
+#diagram .alp-ending-box .eco-more-link{margin:var(--space-16) 0 0;font-size:var(--fs-sm)}
+#diagram .alp-ending-box .eco-more-link a,
+#diagram .alp-ending-box:not(:has(.reading-progress-card)) .article-recommendation-link{
+  display:inline;
+  padding:0;
+  color:var(--color-accent);
+  font-size:var(--fs-sm);
+  font-weight:var(--fw-medium);
+  text-decoration:underline;
+  text-decoration-thickness:1px;
+  text-underline-offset:.25em;
+}
+#diagram .alp-ending-box .eco-more-link a:hover,
+#diagram .alp-ending-box:not(:has(.reading-progress-card)) .article-recommendation-link:hover{color:var(--color-accent-hover);text-decoration-thickness:2px}
+/* habitat scenes: one row of links under the list */
+#diagram .alp-ending-box:not(:has(.reading-progress-card)){
+  display:flex;
+  flex-wrap:wrap;
+  align-items:baseline;
+  gap:var(--space-8) var(--space-24);
+}
+#diagram .alp-ending-box:not(:has(.reading-progress-card)) h2{margin:0!important;font-size:var(--fs-sm)!important;font-weight:var(--fw-medium)!important;color:var(--color-muted)}
+#diagram .alp-ending-box:not(:has(.reading-progress-card)) ul{display:flex;flex-wrap:wrap;gap:var(--space-8) var(--space-24);list-style:none;margin:0;padding:0}
+#diagram .alp-ending-box :is(.alpine-standalone-return-label,.alpine-embedded-return-label){color:inherit;font-size:inherit;font-weight:inherit}
 .alpine-embedded-return-label{display:none}
 .island-diagram .alpine-embedded-return-label{display:inline}
 .island-diagram .alpine-standalone-return-label{display:none}
 
-/* Sources: one collapsible panel, one heading, compact two-column list */
+/* sources: a divider line and a text toggle, list opens below */
 #diagram details.eco-sources{
   margin:0;
-  border:1px solid var(--alp-border);
-  border-radius:10px;
-  background:#f7f9f5;
+  border:0;
+  border-top:1px solid var(--color-line);
+  border-bottom:1px solid var(--color-line);
+  border-radius:0;
+  background:transparent;
   min-width:0;
 }
 #diagram details.eco-sources > summary{
   display:flex;
-  align-items:center;
-  gap:.5rem .8rem;
-  min-height:52px;
-  padding:.5rem 1rem;
+  flex-wrap:wrap;
+  align-items:baseline;
+  gap:var(--space-4) var(--space-16);
+  min-height:var(--control-h);
+  padding:var(--space-16) 0;
   cursor:pointer;
   list-style:none;
 }
 #diagram details.eco-sources > summary::-webkit-details-marker{display:none}
-#diagram details.eco-sources > summary h2{margin:0!important;font-size:1.05rem!important;line-height:1.4!important;color:var(--alp-ink)}
-#diagram details.eco-sources > summary .eco-sources-count{font-size:.85rem;color:var(--alp-muted)}
-#diagram details.eco-sources > summary::after{content:"展開 ＋";margin-left:auto;font-size:.85rem;font-weight:650;color:var(--alp-accent)}
+#diagram details.eco-sources > summary h2{margin:0!important;font-size:var(--fs-h3)!important;line-height:var(--lh-heading)!important;font-weight:var(--fw-bold)!important;color:var(--color-ink)}
+#diagram details.eco-sources > summary .eco-sources-count{font-size:var(--fs-sm);color:var(--color-muted)}
+#diagram details.eco-sources > summary::after{content:"展開 ＋";margin-left:auto;font-size:var(--fs-sm);font-weight:var(--fw-medium);color:var(--color-accent)}
 #diagram details.eco-sources[open] > summary::after{content:"收起 −"}
-#diagram details.eco-sources > summary:focus-visible{outline:3px solid #136e87;outline-offset:2px;border-radius:10px}
-#diagram .eco-sources-body{padding:.15rem 1rem 1rem;border-top:1px solid #dce4db}
+#diagram details.eco-sources > summary:hover::after{text-decoration:underline;text-underline-offset:.25em}
+#diagram details.eco-sources > summary:focus-visible{outline:3px solid var(--color-focus);outline-offset:2px}
+#diagram .eco-sources-body{padding:0 0 var(--space-24);border-top:0}
 #diagram .eco-sources-body h3{
-  margin:.9rem 0 .35rem!important;
-  font-size:.9rem!important;
+  margin:var(--space-16) 0 var(--space-8)!important;
+  font-size:var(--fs-sm)!important;
+  font-weight:var(--fw-bold)!important;
   letter-spacing:.04em;
-  color:#486e56;
+  color:var(--color-accent);
 }
 #diagram .eco-src-list{
   display:grid;
   grid-template-columns:repeat(2,minmax(0,1fr));
-  gap:0 1.5rem;
+  gap:0 var(--space-24);
   margin:0;
   padding:0;
   list-style:none;
 }
 #diagram .eco-src-list > li{
   display:grid;
-  grid-template-columns:1.9rem minmax(0,1fr);
-  gap:.55rem;
+  grid-template-columns:28px minmax(0,1fr);
+  gap:var(--space-8);
   align-items:start;
-  padding:.55rem 0;
-  border-bottom:1px solid #e2e8e0;
+  padding:var(--space-8) 0;
+  border-bottom:1px solid var(--color-line);
   min-width:0;
-  font-size:.86rem;
-  line-height:1.5;
-  color:var(--alp-muted);
+  font-size:var(--fs-sm);
+  line-height:var(--lh-snug);
+  color:var(--color-muted);
 }
 #diagram .eco-src-list > li.eco-src-text{grid-template-columns:minmax(0,1fr)}
 #diagram .eco-src-list .eco-src-num{
@@ -777,150 +783,151 @@ body:has(.eco-story) .article-header{
   min-width:0;
   line-height:1;
   place-items:center;
-  width:1.7rem;
-  height:1.7rem;
-  margin-top:.05rem;
+  width:28px;
+  height:28px;
   border-radius:50%;
-  background:#e2ece3;
-  color:#25553f!important;
-  font-size:.78rem;
-  font-weight:800;
+  background:var(--color-accent-soft);
+  color:var(--color-accent)!important;
+  font-size:var(--fs-xs);
+  font-weight:var(--fw-bold);
   text-decoration:none!important;
 }
 #diagram .eco-src-list a.eco-src-num:hover{background:#cfe0d2}
-#diagram .eco-src-list strong{display:block;color:var(--alp-ink);font-size:.92rem;line-height:1.4}
-#diagram .eco-src-list strong a{color:#1f4f3b;text-underline-offset:3px;overflow-wrap:anywhere}
+#diagram .eco-src-list strong{display:block;color:var(--color-ink);font-size:var(--fs-sm);font-weight:var(--fw-medium);line-height:var(--lh-snug)}
+#diagram .eco-src-list strong a{color:var(--color-accent);overflow-wrap:anywhere}
 #diagram .eco-src-list .eco-src-use{display:block}
-#diagram .eco-src-list .eco-src-credit{display:block;font-size:.82rem}
-#diagram .eco-src-list .eco-src-credit a{color:var(--alp-accent)}
-#diagram .eco-src-list :target,#diagram .eco-src-list > li:target{background:#fff4cc;box-shadow:0 0 0 4px #fff4cc;border-radius:.3rem;transition:background-color .6s ease}
+#diagram .eco-src-list .eco-src-credit{display:block;font-size:var(--fs-xs)}
+#diagram .eco-src-list .eco-src-credit a{color:var(--color-accent)}
+#diagram .eco-src-list :target,#diagram .eco-src-list > li:target{background:var(--color-highlight);box-shadow:0 0 0 4px var(--color-highlight);border-radius:var(--radius-sm);transition:background-color .6s ease}
 
-/* r80 proofread pass: popover thumbnails, clearer toggles, source highlight */
-#diagram .alp-lead-hint{margin:.35rem 0 0}
-#diagram :is(.r73-card-body,.r76-portal) .alpine-related-thumb{display:block;width:100%;height:140px;object-fit:cover;border-radius:.4rem;margin:.1rem 0 .5rem;background:#e6ede6}
-@media(max-width:780px){
-  body:has(.eco-story) .article-header,
-  body:has(.eco-story) main.article-flow{
-    width:calc(100% - 1.5rem)!important;
-    max-width:none!important;
-  }
-  #diagram .alp-section{margin-bottom:1.85rem;padding-bottom:1.6rem}
-  #diagram .alp-pin-list,
-  #diagram .alp-figure-row,
-  #diagram .alp-world-grid,
-  #diagram .alp-case-grid,
-  #diagram .alp-field-grid,
-  #diagram .alp-ending-grid{
-    grid-template-columns:minmax(0,1fr);
-  }
-  /* 03: keep the three places side by side as a swipeable row. */
-  #diagram .alp-world-grid{
-    grid-template-columns:none;
-    grid-auto-flow:column;
-    grid-auto-columns:min(82%,330px);
-    gap:.75rem;
-    overflow-x:auto;
-    overscroll-behavior-x:contain;
-    scroll-snap-type:x mandatory;
-    padding-bottom:.55rem;
-  }
-  #diagram .alp-world-card{scroll-snap-align:start}
-  #diagram .alp-world-swipe{display:block}
-  #diagram .r4-art-pin{width:24px;height:24px;font-size:13px}
-  #diagram .alp-visual-tag{font-size:.74rem;max-width:42%;padding:.15rem .32rem}
-  #diagram .r3-root-list{grid-template-columns:minmax(0,1fr);gap:.4rem}
-}
-@media(max-width:360px){
-  #diagram .alp-chapter-nav a{font-size:.82rem;padding:.18rem .55rem}
-}
-
-/* Generic pieces shared by the ecology articles */
+/* ---------- Pieces several articles share ---------- */
 #diagram .alp-visual img{display:block;width:100%;height:auto}
 #diagram .alp-photo-row{
   display:grid;
   grid-template-columns:repeat(2,minmax(0,1fr));
-  gap:1rem;
-  margin:.9rem 0;
+  gap:var(--space-16);
+  margin:var(--space-24) 0;
   align-items:stretch;
 }
 #diagram .alp-photo-row.alp-three{grid-template-columns:repeat(3,minmax(0,1fr))}
+#diagram .alp-photo-row:not(.alp-three) .alp-world-media{aspect-ratio:3/2}
+#diagram .alp-photo-row .alp-world-card figcaption strong{font-size:var(--fs-body)}
+/* a reminder: left rule only */
 #diagram .alp-note{
-  margin:.75rem 0 0;
-  padding:.6rem .8rem;
-  border-left:3px solid #c89b4a;
-  background:#fbf6ea;
-  border-radius:0 6px 6px 0;
-  font-size:.92rem;
-  line-height:1.6;
+  max-width:var(--measure);
+  margin:var(--space-16) 0 0;
+  padding:var(--space-8) var(--space-16);
+  border-left:3px solid var(--color-note);
+  background:var(--color-note-soft);
+  border-radius:0 var(--radius-sm) var(--radius-sm) 0;
+  font-size:var(--fs-sm);
+  line-height:var(--lh-snug);
   color:#4a4030;
 }
-#diagram .alp-question{
-  margin:.9rem 0 0;
-  padding:.8rem 1rem;
-  background:#eef4ec;
-  border:1px solid #bfd1c0;
-  border-radius:10px;
+#diagram .alp-question{margin:var(--space-24) 0 0}
+#diagram .alp-question h3{margin:0 0 var(--space-8)!important;font-size:var(--fs-h3)!important;font-weight:var(--fw-bold)!important;color:var(--color-ink)}
+#diagram .alp-question p{margin:var(--space-8) 0;font-size:var(--fs-body);line-height:var(--lh-body)}
+#diagram .alp-question details.alp-more{margin-top:var(--space-16);background:transparent}
+
+/* toggle buttons above a diagram (tide, water level, sand, etc.) */
+#diagram .lake-controls{display:flex;flex-wrap:wrap;gap:var(--space-8);margin:0 0 var(--space-16)}
+#diagram .lake-controls button{
+  flex:1;
+  min-height:var(--control-h);
+  padding:0 var(--space-16);
+  border:1px solid var(--color-line-strong);
+  border-radius:var(--radius);
+  background:var(--color-card);
+  color:var(--color-accent);
+  font:var(--fw-medium) var(--fs-sm)/1.3 var(--font-sans);
+  cursor:pointer;
 }
-#diagram .alp-question h3{margin:0 0 .35rem!important;font-size:1.05rem!important;color:var(--alp-ink)}
-#diagram .alp-question p{margin:.3rem 0;font-size:.95rem;line-height:1.65}
-#diagram .alp-question details.alp-more{background:#fff}
+#diagram .lake-controls button:hover{border-color:var(--color-accent)}
+#diagram .lake-controls button[aria-pressed="true"]{background:var(--color-accent);border-color:var(--color-accent);color:var(--color-on-accent)}
+#diagram .lake-controls button:focus-visible{outline:3px solid var(--color-focus);outline-offset:2px}
+#diagram .lake-current{
+  margin:var(--space-16) 0 0;
+  padding:var(--space-8) var(--space-16);
+  border-radius:var(--radius);
+  background:var(--color-surface);
+  color:var(--color-text);
+  font-size:var(--fs-sm);
+  line-height:var(--lh-snug);
+}
+/* numbered steps under a diagram */
+#diagram .est-steps{list-style:none;margin:var(--space-8) 0 0;padding:0;display:grid;gap:var(--space-8)}
+#diagram .est-steps li{display:grid;grid-template-columns:24px 1fr;gap:var(--space-8);align-items:start;font-size:var(--fs-sm);line-height:var(--lh-snug)}
+#diagram .est-steps b{display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--color-accent);color:#fff;font-size:var(--fs-xs)}
+
+/* portrait diagrams and photos: narrower picture column */
+#diagram .alp-figure-row.alp-tall{grid-template-columns:minmax(0,1fr) minmax(0,1.15fr)}
+#diagram .alp-visual.alp-photo{background:var(--color-surface)}
+#diagram .alp-visual.alp-photo img,#diagram .alp-visual.alp-fit img{width:100%;max-height:560px;object-fit:contain}
+#diagram .alp-more-body .alp-p{margin:var(--space-8) 0}
+
+/* ---------- Page header: back button uses the one button style ---------- */
+body:has(.eco-story){color-scheme:light;--ink:var(--color-ink);--quiet:var(--color-muted);--line:var(--color-line);--accent:#a54b38;--green:var(--color-accent);--muted:var(--color-muted)}
+body:has(.eco-story) .article-header{color:var(--color-ink);border-color:var(--color-line)}
+body:has(.eco-story) .article-header a{color:var(--color-accent);text-decoration:none;font-size:var(--fs-sm)}
+body:has(.eco-story) .article-header a:hover{text-decoration:underline;text-underline-offset:.25em}
+body:has(.eco-story) .article-header .article-brand{color:var(--color-ink);font-weight:var(--fw-bold)}
+body:has(.eco-story) .article-header [data-article-context] a{
+  display:inline-flex;
+  align-items:center;
+  gap:var(--space-4);
+  min-height:var(--control-h);
+  box-sizing:border-box;
+  border:1px solid var(--color-line-strong);
+  border-radius:var(--radius);
+  padding:0 var(--space-16);
+  font-weight:var(--fw-medium);
+  color:var(--color-accent);
+  background:var(--color-card);
+  text-decoration:none;
+}
+body:has(.eco-story) .article-header [data-article-context] a:hover{border-color:var(--color-accent);text-decoration:none}
+
+/* sections reached by a link get focus for screen readers; no box around the whole section */
+#diagram .eco-story [tabindex="-1"]:focus:not(:focus-visible),#diagram .alp-section:focus,#diagram #sources:focus{outline:0}
+
+/* ---------- Narrow screens ---------- */
 @media(max-width:780px){
-  #diagram .alp-ending-grid,
-  #diagram .eco-src-list{grid-template-columns:minmax(0,1fr)}
+  body:has(.eco-story) .article-header,
+  body:has(.eco-story) main.article-flow{
+    width:calc(100% - 2 * var(--space-16))!important;
+    max-width:none!important;
+  }
+  #diagram .alp-hero-head{padding-bottom:var(--space-24);margin-bottom:var(--space-24)}
+  #diagram .alp-section{margin-bottom:var(--space-32);padding-bottom:var(--space-32)}
+  #diagram .alp-pin-list,
+  #diagram .alp-figure-row,
+  #diagram .alp-figure-row.alp-tall,
+  #diagram .alp-case-grid,
+  #diagram .alp-field-grid,
+  #diagram .eco-src-list{
+    grid-template-columns:minmax(0,1fr);
+  }
+  #diagram .alp-case-grid{gap:var(--space-24)}
+  /* photo rows: keep side by side as a swipeable row */
+  #diagram .alp-world-grid,
   #diagram .alp-photo-row,#diagram .alp-photo-row.alp-three{
     grid-template-columns:none;
     grid-auto-flow:column;
     grid-auto-columns:min(82%,330px);
-    gap:.75rem;
+    gap:var(--space-16);
     overflow-x:auto;
     overscroll-behavior-x:contain;
     scroll-snap-type:x mandatory;
-    padding-bottom:.55rem;
+    padding-bottom:var(--space-8);
   }
-  #diagram .alp-photo-row > *{scroll-snap-align:start}
-  #diagram details.eco-sources > summary{padding:.5rem .8rem}
-  #diagram .eco-sources-body{padding:.1rem .8rem .9rem}
-}
-#diagram .alp-ending-box .article-recommendation-link :is(.alpine-standalone-return-label,.alpine-embedded-return-label){color:inherit;font-size:inherit;font-weight:inherit}
-
-/* Portrait diagrams and photos: narrower picture column */
-#diagram .alp-figure-row.alp-tall{grid-template-columns:minmax(0,1fr) minmax(0,1.15fr)}
-#diagram .alp-visual.alp-photo{background:#e2eae0}
-#diagram .alp-visual.alp-photo img,#diagram .alp-visual.alp-fit img{width:100%;max-height:560px;object-fit:contain}
-#diagram .alp-diagram-card figcaption,#diagram .alp-diagram-card .alp-caption{margin-top:.35rem;font-size:.84rem;line-height:1.55;color:var(--alp-muted)}
-#diagram .alp-photo-row .alp-world-card figcaption strong{font-size:.98rem}
-#diagram .alp-takeaways ol{margin:0;padding:0;list-style:none;display:grid;gap:.5rem;font-size:.93rem;line-height:1.58;color:#2e473b}
-#diagram .alp-takeaways ol li{display:grid;grid-template-columns:1.6rem minmax(0,1fr);gap:.45rem;align-items:start}
-#diagram .alp-takeaways ol b{display:inline-grid;place-items:center;width:1.5rem;height:1.5rem;border-radius:50%;background:#23533f;color:#fff;font-size:.8rem}
-#diagram .alp-takeaways ol li:nth-child(2) b{background:#55794d}
-#diagram .alp-takeaways ol li:nth-child(3) b{background:#956629}
-@media(max-width:780px){
-  #diagram .alp-figure-row.alp-tall{grid-template-columns:minmax(0,1fr)}
+  #diagram .alp-world-card,#diagram .alp-photo-row > *{scroll-snap-align:start}
+  #diagram .alp-world-swipe{display:block}
+  #diagram .r4-art-pin{width:24px;height:24px;font-size:var(--fs-xs)}
+  #diagram .alp-visual-tag{font-size:.75rem;max-width:42%;padding:2px var(--space-4)}
+  #diagram .r3-root-list{grid-template-columns:minmax(0,1fr);gap:var(--space-8)}
+  #diagram :is(.alp-takeaways,.alp-question){padding:var(--card-pad)}
   #diagram .alp-visual.alp-photo img,#diagram .alp-visual.alp-fit img{max-height:440px}
 }
-#diagram :is(.r73-card-body,.r76-portal) .eco-thumb-diagram{object-fit:contain;background:#f3f6f0}
-#diagram .alp-more-body .alp-p{margin:.5rem 0}
-
-/* Light page theme and header (the alpine page also gets these from alpine-board.css) */
-body:has(.eco-story){color-scheme:light;--ink:#193c42;--quiet:#42605b;--line:#d5ded5;--accent:#a54b38;--green:#2c6451;--muted:#42605b}
-body:has(.eco-story) .article-header{color:#193c42;border-color:#d5ded5}
-body:has(.eco-story) .article-header a{color:#245b48;text-decoration:none}
-body:has(.eco-story) .article-header .article-brand{color:#20362d}
-body:has(.eco-story) .article-header [data-article-context] a{
-  display:inline-flex;
-  align-items:center;
-  min-height:44px;
-  box-sizing:border-box;
-  border:1px solid #265d48;
-  border-radius:7px;
-  padding:.4rem .75rem;
-  font-weight:700;
-  color:#265d48;
-  background:#fff;
-  text-decoration:none;
+@media(max-width:360px){
+  #diagram .alp-chapter-nav a{padding:0 var(--space-8)}
 }
-body:has(.eco-story) .article-header [data-article-context] a:focus-visible{outline:3px solid #136e87;outline-offset:2px}
-#diagram .alp-photo-row:not(.alp-three) .alp-world-media{aspect-ratio:3/2}
-
-/* sections reached by a link get focus for screen readers; no box around the whole section */
-#diagram .eco-story [tabindex="-1"]:focus:not(:focus-visible),#diagram .alp-section:focus,#diagram #sources:focus{outline:0}
