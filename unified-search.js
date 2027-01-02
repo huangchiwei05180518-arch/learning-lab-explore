@@ -542,7 +542,9 @@ function appendPreview(item,li,meta,useThumbnail=false){
   if(photo||item.type==='card'){
     const figure=el('figure','result-preview');
     const cap=el('figcaption','photo-attribution');
-    if(photo){
+    // Knowledge cards credit their photos inside the opened card (sources line and enlarged view).
+    if(photo&&item.type==='card'&&cardRecords.get(item.id)?.definition)cap.append(el('span','preview-type','實拍'));
+    else if(photo){
     const original=el('a','photo-original',item.credit.replace(/^實拍：/u,''));
     original.title=original.textContent;
     original.href=item.source;
@@ -657,6 +659,34 @@ function makeInlineCard(item,resultId){
  else{panel.classList.add('no-media');panel.append(head,body);}
  return panel;
 }
+function appendCredit(node,p){
+ node.append(route(el('a',null,p.credit),p.source));
+ if(p.license)node.append(' · ',route(el('a',null,p.licenseLabel||'授權'),p.license));
+}
+// One figure of a formatted card. Tapping it opens the full image with its credit.
+function cardFigure(p,name,cls){
+ const figure=el('figure',cls),button=el('button','card-zoom-trigger'),pic=el('img');
+ button.type='button';button.setAttribute('aria-label','放大圖片：'+p.alt);
+ pic.src=p.path;pic.alt=p.alt;pic.decoding='async';
+ button.append(pic);figure.append(button);
+ figure.append(el('figcaption',null,p.source?'實拍 · 點圖放大':'原創圖解・非實拍 · 點圖放大'));
+ button.addEventListener('click',()=>openCardZoom(p,name));
+ return figure;
+}
+let cardZoom;
+function openCardZoom(p,name){
+ if(!cardZoom){
+  cardZoom=el('dialog','card-zoom');
+  const close=el('button','card-zoom-close','關閉');close.type='button';close.addEventListener('click',()=>cardZoom.close());
+  cardZoom.addEventListener('click',e=>{if(e.target===cardZoom)cardZoom.close()});
+  cardZoom.append(close,el('img'),el('p','card-zoom-caption'));
+  document.body.append(cardZoom);
+ }
+ const img=cardZoom.querySelector('img'),cap=cardZoom.querySelector('.card-zoom-caption');
+ img.src=p.path;img.alt=p.alt;cap.replaceChildren(p.alt);
+ if(p.source){cap.append(' · 攝影 ');appendCredit(cap,p);}else cap.append(' · '+name+'｜本站原創圖解');
+ cardZoom.showModal();
+}
 // Six-part card: title (+ scientific name for organisms), definition, explanation,
 // what to look for in the image, examples, and related cards / articles / sources.
 function makeFormattedCard(item,resultId,r){
@@ -666,9 +696,12 @@ function makeFormattedCard(item,resultId,r){
  title.id=panel.id+'-title';close.type='button';close.dataset.closeCard=item.id;titles.append(title);
  if(r.latin&&r.kind==='organism')titles.append(el('i','inline-card-latin',r.latin));
  head.append(titles,close);
- const media=el('div','inline-card-media');
- if(item.src)appendPreview(item,media,el('div')).alt=inlineCardImageAlt(item,r,false);
  const body=el('div','inline-card-reading');body.tabIndex=0;body.setAttribute('role','region');body.setAttribute('aria-label',r.name+'：內文可上下捲動');
+ // The image keeps its own proportions (never stretched or cropped) and is shown at full
+ // resolution, not the search thumbnail. Credits go to the enlarged view and the sources line.
+ const media=[r.photo,r.diagram,r.comparisonPhoto].filter(Boolean);
+ const main=media.find(p=>p.path===item.src)??(item.src?{path:item.src,alt:inlineCardImageAlt(item,r,false)}:null);
+ if(main)body.append(cardFigure(main,r.name,'card-figure'));
  body.append(el('p','card-definition',r.definition),el('p','card-explanation',r.explanation));
  if(r.note)body.append(el('p','card-note',r.note));
  const section=(label,cls)=>{const box=el('section','card-part '+cls);box.append(el('h4',null,label));body.append(box);return box};
@@ -677,16 +710,17 @@ function makeFormattedCard(item,resultId,r){
   for(const line of r.look)list.append(el('li',null,line));
   box.append(list);
   // The grid preview shows one image; a second one (diagram beside a photo) follows the hints.
-  const shown=item.src, second=[r.photo,r.diagram,r.comparisonPhoto].filter(p=>p&&p.path!==shown)[0];
-  if(second){
-   const figure=el('figure','card-second-figure'),pic=el('img');pic.src=second.path;pic.alt=second.alt;pic.loading='lazy';pic.decoding='async';figure.append(pic);
-   figure.append(el('figcaption',null,second.source?'實拍':'原創圖解・非實拍'));
-   box.append(figure);
-  }
+  const second=media.find(p=>p!==main&&p.path!==main?.path);
+  if(second)box.append(cardFigure(second,r.name,'card-second-figure'));
  }
- if(r.examples?.length){
-  const box=section('例子','card-examples'),list=el('ul');
-  for(const line of r.examples)list.append(el('li',null,line));
+ if(r.examples?.length||r.sections?.length){
+  const box=section(r.sections?.length?'分情況看':'例子','card-examples'),list=el('ul');
+  for(const line of r.examples??[])list.append(el('li',null,line));
+  for(const part of r.sections??[]){
+   const li=el('li');li.append(el('strong',null,part.title+'：'),part.text+' ');
+   if(part.reference)li.append(route(el('a',null,part.sourceName||'來源'),part.reference));
+   list.append(li);
+  }
   box.append(list);
  }
  if(r.handling){
@@ -724,9 +758,14 @@ function makeFormattedCard(item,resultId,r){
   sources.forEach((s,i)=>{if(i)line.append('、');line.append(route(el('a',null,s.name),s.url))});
   more.append(line);
  }
+ const credited=media.filter(p=>p.source&&body.querySelector('img[src="'+CSS.escape(p.path)+'"]'));
+ if(credited.length){
+  const line=el('p','card-sources');line.append(el('span','card-label','圖片'));
+  credited.forEach((p,i)=>{if(i)line.append('；');appendCredit(line,p)});
+  more.append(line);
+ }
  const backlink=legacyArticleReturn(r.id);if(backlink)body.append(backlink);
- if(item.src)panel.append(head,media,body);
- else{panel.classList.add('no-media');panel.append(head,body);}
+ panel.append(head,body);
  return panel;
 }
 function toggleInlineCard(id){

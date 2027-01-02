@@ -353,15 +353,23 @@
 .card-label{display:inline-block;margin-right:.5em;color:#4f5f55;font-size:.85rem}
 .card-sources{font-size:.9rem}
 .card-second-figure{margin:.45rem 0 0}
-.card-second-figure img{display:block;width:100%;max-height:190px;object-fit:contain;border-radius:6px;background:#f1f4ee}
 .card-second-figure figcaption{margin-top:2px;font-size:.78rem;color:#4f5f55}
 .card-format .result-habitats{margin:.2rem 0 .3rem}
 @media(min-width:751px){
  #items[data-content="card"]:not(.list){grid-auto-flow:row dense}
  #items[data-content="card"]:not(.list) > li[data-inline-open]:has(.card-format){grid-column:span 2}
- .inline-card-panel.card-format{grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);grid-template-rows:auto minmax(0,1fr)}
- .inline-card-panel.card-format > .inline-card-head{grid-column:1 / -1}
- .inline-card-panel.card-format > .inline-card-reading{border-top:0;border-left:1px solid #d5dfd4}
- .inline-card-panel.card-format.no-media{grid-template-columns:minmax(0,1fr)}
+ .card-format .card-figure{float:left;width:min(46%,380px);margin:2px 18px 8px 0}
+ .card-format .card-figure img{max-height:440px}
 }
+.inline-card-panel.card-format{grid-template-rows:auto minmax(0,1fr)}
+.card-format .card-part{display:flow-root}
+.card-figure{margin:0 0 10px}
+.card-figure img,.card-second-figure img{display:block;width:100%;height:auto;max-height:320px;object-fit:contain;border-radius:6px;background:#f1f4ee}
+.card-figure figcaption,.card-second-figure figcaption{margin-top:3px;font-size:.78rem;color:#4f5f55}
+.card-zoom-trigger{display:block;width:100%;padding:0;border:0;background:none;cursor:zoom-in}
+.card-zoom{max-width:min(94vw,1100px);padding:12px;border:0;border-radius:10px;background:#fffefa}
+.card-zoom::backdrop{background:rgb(0 0 0 / .72)}
+.card-zoom img{display:block;max-width:100%;max-height:78vh;margin:0 auto;object-fit:contain}
+.card-zoom-caption{margin:8px 0 0;font-size:.9rem;color:#2d3d33}
+.card-zoom-close{float:right;min-height:44px;padding:0 10px;border:1px solid #9fb0a2;border-radius:8px;background:#fff}
 #items .card-part li{min-width:0;background:none;border:0;border-radius:0;overflow:visible;list-style:disc}

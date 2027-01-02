@@ -6,7 +6,7 @@
   const old = new URL(location.href);
   if(!/^\/learning-lab-explore\/eco-cards(?:\.html)?$/.test(old.pathname))return;
   const dest = new URL('/learning-lab-explore/articles.html?content=card',old);
-  const topics = new Set(/* legacy-topics:start */["all","ecology","universe","agriculture","human","physics","interdisciplinary"]/* legacy-topics:end */);
+  const topics = new Set(/* legacy-topics:start */["all","ecology","universe","agriculture","human","physics","semiconductor","interdisciplinary"]/* legacy-topics:end */);
   let filters = old.searchParams;
   try {
     const raw = old.searchParams.get('returnTo');
