@@ -74,7 +74,7 @@ import {hudRects,fits} from './path-hud.js';
 import {createSkyTags,arrivalFocus} from './sky-tags.js';
 import {buildingById} from './landmarks.js';
 import {mapPath} from './map-path.js';
-import {disposeBlock,sceneBytes,reportBudget,limits} from './architecture/resources.js';
+import {disposeBlock,sceneBytes,reportBudget,templateBytes,limits} from './architecture/resources.js';
 import {dusk,lightLayer} from './architecture/shell.js';
 import {frameClock,light,hideStreetSigns,nightPreview,motionDetail} from './display.js';
 import {softwareRenderer} from './software.js?v=island-streets-1';
@@ -811,7 +811,7 @@ export async function startWalk(canvas, onChange, onLost, {stage,cards=new Map()
     measure(bytes?'photo':'photo-close','camera');
     return bytes;
   }
-  function measure(phase,id){
+  function residents(){
     const detail=[{id:'island',lod:'base',...common},...blocks.sizes()];
     for(const [key,g] of districtGroups){
       g.userData.budget??=sceneBytes(g,!context);
@@ -826,7 +826,16 @@ export async function startWalk(canvas, onChange, onLost, {stage,cards=new Map()
     if(movie)detail.push({id:'cinema-frame',lod:'local',cpu:0,gpu:0,scratch:movie.bytes,total:movie.bytes});
     if(overlayBytes)detail.push({id:'twinkle',lod:'local',cpu:0,gpu:0,scratch:overlayBytes,total:overlayBytes});
     if(photoBytes)detail.push({id:'field-camera',lod:'local',cpu:0,gpu:0,scratch:photoBytes,total:photoBytes});
-    return reportBudget(place,detail,phase,id);
+    return detail;
+  }
+  let lastTotal=0;
+  function measure(phase,id){
+    const total=reportBudget(place,residents(),phase,id);
+    // A deferred district checks for room on the next frame. Without this
+    // a still visitor would never draw one after memory is given back.
+    if(total<lastTotal&&blocks.waiting(place))refresh();
+    lastTotal=total;
+    return total;
   }
   // The study replaces the view, but the paused room is still resident.
   // Retain only numbers, so this meter can never pin an inactive 3D view.
@@ -843,7 +852,8 @@ export async function startWalk(canvas, onChange, onLost, {stage,cards=new Map()
     const total=measure(studyBudget?'study':'study-close',region);
     if(studyBudget&&total>limits.active)throw new RangeError('Study scene budget');
   }
-  const blocks=createBlocks({scene,software:!context,equipment,measure,frameInlay,connecting:()=>visit.links||visit.connection,refresh(){
+  const blocks=createBlocks({scene,software:!context,equipment,measure,frameInlay,
+    used:()=>residents().reduce((sum,r)=>sum+r.total,templateBytes()),connecting:()=>visit.links||visit.connection,refresh(){
     if(disposed)return;
     notify();
     // Draw the paused room once behind a reader opened by a bookmark.
@@ -1403,14 +1413,22 @@ export async function startWalk(canvas, onChange, onLost, {stage,cards=new Map()
       loading.classList.toggle('landing',pending&&!glide&&!room&&!!(landing||place.room)&&!visit.moving);
       loading.classList.toggle('room-entry',pending&&!!place.room);
       loading.classList.toggle('recover',status==='failed');
+      loading.classList.toggle('aloft',status==='waiting');
       if(canvas.getAttribute('aria-busy')!==String(pending))canvas.setAttribute('aria-busy',String(pending));
       waitingForWing=!loading.hidden&&!room&&!place.room&&
         ['gallery','sideDoor'].includes(powerStage(place.x,place.z));
       const target=status&&loadingName(room)||'街區';
-      const copy=status==='failed'
+      const street=(blocks.atMall()&&!target.startsWith('商場')?'商場・':'')+target;
+      const copy=status==='waiting'
+        ?street+'先顯示外觀，記憶體騰出或降落後自動載入。'
+        :status==='failed'&&blocks.waiting(place)
+        ?(room?target+'｜室內設備等候載入，記憶體騰出後自動補上。'
+          :place.room?target+' 3D 等候載入，可先看圖文。'
+          :street+'等候載入，記憶體騰出後自動補上，可沿路繼續走。')
+        :status==='failed'
         ?(room?target+'｜室內設備未載入，可回門口。'
           :place.room?target+' 3D 未載入，可先看圖文。'
-          :(blocks.atMall()&&!target.startsWith('商場')?'商場・':'')+target+'尚未載入，可沿路繼續走。')
+          :street+'尚未載入，可沿路繼續走。')
         :'正在載入'+(/^\d/.test(target)?' ':'')+target+'…';
       const label=loading.querySelector('span');
       if(status&&label.textContent!==copy)label.textContent=copy;
@@ -1424,7 +1442,7 @@ export async function startWalk(canvas, onChange, onLost, {stage,cards=new Map()
     if(arenaRound&&!inspection&&!visit.moving&&!arenaRound.contains(place))leaveRound();
     const ready=!glide&&(!place.room||!!blocks.walkAt(place))&&!fixedExperiment&&!labView&&!inTransit()&&!disposed&&!paused&&!status;
     const interior=status&&blocks.interiorAt(place);
-    showLoading(status,interior);
+    showLoading(status||(place.flying&&!glide&&blocks.waiting(place)?'waiting':''),interior);
     // Retain the active itinerary at a doorway even on a slow connection.
     // Free walking and stopping a guided move must remain possible.
     if(guide)guide.disabled=!!interior&&!visit.moving;
@@ -1681,7 +1699,7 @@ export async function startWalk(canvas, onChange, onLost, {stage,cards=new Map()
     }
     if(blocks.showing(tower.id))blocks.present(tower.id,arenaRound?.waterLevel??0);
     if(blocks.showing('camp-yard'))blocks.present('camp-yard',duty.journal);
-    if(!movie&&blocks.showing('mall'))blocks.present('mall',sale);
+    if(!movie&&blocks.showing('mall/inside'))blocks.present('mall/inside',sale);
     if(blocks.showing('grid'))blocks.present('grid',rain.log.sample);
     blocks.present('rail',islandLine);
     if(blocks.showing('rail/inside'))blocks.present('rail/inside',{ticket:islandLine.ticket,printing:equipment.active('isleTicket')});
@@ -2557,14 +2575,14 @@ export async function startWalk(canvas, onChange, onLost, {stage,cards=new Map()
         if(disposed||!paused)return false;
         if(!frame){
           if(!movie)return true;
-          blocks.present('mall',{index:movie.index,film:movie.film,ctx:movie.ctx,phase:null});
+          blocks.present('mall/inside',{index:movie.index,film:movie.film,ctx:movie.ctx,phase:null});
           movie=null;measure('close','cinema-frame');draw();return true;
         }
         if(!movie){
           if(measure('check','cinema-frame')+frame.bytes>limits.active)return false;
           movie=frame;measure('play','cinema-frame');
         }
-        if(!blocks.present('mall',frame))return false;
+        if(!blocks.present('mall/inside',frame))return false;
         draw();return true;
       };
       return desk;

@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import {PerspectiveCamera,Vector3,Raycaster,MeshBasicMaterial,DoubleSide} from '../../vendor/three.module.js';
 import {mall as build} from '../../city/architecture/mall.js';
+import {build as cinema} from '../../city/architecture/cinema.js';
 import {mall} from '../../city/architecture/sites.js';
 import {screens,wideBank,eastDoor,pictureWalls,promenade,linkX} from '../../city/architecture/mall-plan.js';
 import {canWalkCinemaUpper,cinemaVerticalZone} from '../../city/mall-stairs.js';
@@ -59,7 +60,7 @@ assert.equal(walk.deskAt(at(3),equipment).job.code,'C3');
 // Project the seat corners in three aspect ratios. Cast into the real room,
 // ignoring the target sheet itself, the translucent beam and alternate props.
 const list=[];
-for(const _ of build(list)){}
+for(const part of [build,cinema])for(const _ of part(list)){}
 const solids=list.filter(m=>m.userData.architecture!=='light'&&m.userData.architecture!=='glass'&&
   !m.userData.channel&&!m.userData.film);
 for(const m of solids){

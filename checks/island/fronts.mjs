@@ -68,6 +68,8 @@ for(const id of ['fire','civic','mall']){
     if(high){
       const area=await b.load();
       for(const _ of (area.build||area)(list)){}
+      // The cinema upstairs is requested separately and shares this roof.
+      if(id==='mall')for(const _ of (await area.interior.load()).build(list)){}
     }else b.preview(builder(list));
     const model=site.place(batchMeshes(list,b.tile));
     model.updateMatrixWorld(true);

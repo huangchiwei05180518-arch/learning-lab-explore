@@ -1,13 +1,15 @@
 import assert from 'node:assert/strict';
 import {Vector3,Raycaster,DoubleSide,MeshBasicMaterial} from '../../vendor/three.module.js';
 import {mall as build} from '../../city/architecture/mall.js';
+import {build as cinema} from '../../city/architecture/cinema.js';
 import {canWalk} from '../../city/places.js';
 import {mall} from '../../city/architecture/sites.js';
 import {canWalkCinemaUpper} from '../../city/mall-stairs.js';
 
 export function inspection(){
   const list=[];
-  for(const _ of build(list)){}
+  // Upstairs visitors see the shops and the cinema together.
+  for(const part of [build,cinema])for(const _ of part(list)){}
   const meshes=list.filter(m=>m.userData.architecture!=='light'&&!m.userData.active);
   for(const m of meshes){
     m.material=new MeshBasicMaterial({side:DoubleSide});

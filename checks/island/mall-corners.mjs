@@ -9,10 +9,10 @@ import {fashion} from '../../city/architecture/boutiques.js';
 import {foodStreet} from '../../city/architecture/food-street.js';
 import {homeFloor} from '../../city/architecture/home-floor.js';
 import {atrium,clothing,coffeeStand} from '../../city/architecture/shops.js';
-import {lobby,filmHall} from '../../city/architecture/cinema.js';
+import {southPassage} from '../../city/architecture/mall-passage.js';
 
 const meshes=[],meter={bytes:0,peak:0};
-for(const make of [buildMall,fashion,foodStreet,homeFloor,atrium,clothing,coffeeStand,lobby,filmHall])make(meshes);
+for(const make of [buildMall,fashion,foodStreet,homeFloor,atrium,clothing,coffeeStand,southPassage])make(meshes);
 let before=sceneBytes(meshes),corners=0;
 // A tiny difference to the number of opaque vertices can double the
 // entire index buffer. In Node the sign fallback adds solid faces that
