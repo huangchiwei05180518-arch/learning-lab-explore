@@ -364,3 +364,4 @@
  .inline-card-panel.card-format > .inline-card-reading{border-top:0;border-left:1px solid #d5dfd4}
  .inline-card-panel.card-format.no-media{grid-template-columns:minmax(0,1fr)}
 }
+#items .card-part li{min-width:0;background:none;border:0;border-radius:0;overflow:visible;list-style:disc}
