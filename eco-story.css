@@ -921,3 +921,6 @@ body:has(.eco-story) .article-header [data-article-context] a{
 }
 body:has(.eco-story) .article-header [data-article-context] a:focus-visible{outline:3px solid #136e87;outline-offset:2px}
 #diagram .alp-photo-row:not(.alp-three) .alp-world-media{aspect-ratio:3/2}
+
+/* sections reached by a link get focus for screen readers; no box around the whole section */
+#diagram .eco-story [tabindex="-1"]:focus:not(:focus-visible),#diagram .alp-section:focus,#diagram #sources:focus{outline:0}
