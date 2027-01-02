@@ -1428,6 +1428,35 @@ body:has(.scene.scene-expanded){overflow:hidden}
   }
 }
 #viewer.museum-tour:has(#building-visit:not([hidden]))>.lesson-trail:not([hidden]){bottom:77px}
+/* On a narrow gallery walk the onward route shares the existing caption
+   rail. Its live map, destination and distance never cover the title. */
+@media(max-width:1024px){
+  #city-scene #viewer.at-sculpture>.lesson-trail:not([hidden],[data-action],[data-goal=museum]){
+    top:100%;left:0;bottom:auto;width:100%;max-width:none;min-height:32px;
+    border:none;border-radius:0;box-shadow:none;background:#062827;color:white;
+    display:flex;align-items:center;justify-content:center;gap:7px;
+    padding:2px 5px;font-size:13px;line-height:1.3
+  }
+  #city-scene #viewer.at-sculpture>.lesson-trail:not([data-goal=museum]) .trail-map{
+    display:block;position:static;width:28px;height:28px;transform:none;border-radius:4px
+  }
+  #city-scene #viewer.at-sculpture>.lesson-trail:not([data-goal=museum]) .trail-leg{font-size:13px}
+  #viewer.at-sculpture>.lesson-trail:not([data-goal=museum]) .trail-building{display:none}
+  #viewer.at-sculpture:has(>.lesson-trail:not([hidden],[data-action],[data-goal=museum]))+#campus-wayfinding{
+    padding-top:36px;padding-bottom:4px
+  }
+}
+@media(max-width:375px),(max-height:430px) and (max-width:640px){
+  #viewer.at-sculpture>.lesson-trail:not([data-action],[data-goal=museum]) strong{position:absolute;clip-path:inset(50%)}
+}
+@media(min-width:500px) and (max-width:1024px) and (max-height:430px){
+  #city-scene #viewer.at-sculpture>.lesson-trail:not([hidden],[data-action],[data-goal=museum]){
+    width:clamp(268px,56%,422px);min-height:52px
+  }
+  #viewer.at-sculpture:has(>.lesson-trail:not([hidden],[data-action],[data-goal=museum]))+#campus-wayfinding{
+    padding:4px 5px 4px calc(clamp(268px,56%,422px) + 8px);min-height:52px;line-height:1.3
+  }
+}
 
 #press-more,.press-note button{flex:none;min-height:44px;padding:.3rem .6rem;color:#fff;background:#205449;border:1px solid #245346;border-radius:8px;font:inherit;font-weight:650}
 .press-note p{line-height:1.75}

@@ -23,7 +23,16 @@ READ="""()=>{
  };
  const out={world:box('#world'),inner:[innerWidth,innerHeight],scrollY,
    extra:document.documentElement.scrollWidth-innerWidth,dialog:dialog.open};
- if(!dialog.open)return out;
+ if(!dialog.open){
+   const panel=q('.lesson-trail:not([hidden])');
+   const cue=q('#walking-cue');
+   if(panel){
+     const a=panel.getBoundingClientRect(),map=panel.querySelector('.trail-map');
+     out.route={text:panel.innerText,rect:box('.lesson-trail'),over:panel.scrollWidth-panel.clientWidth,
+       cue:box('#walking-cue'),mini:map?.getBoundingClientRect().width};
+   }
+   return out;
+ }
  const stage=box('.work-aperture');
  const dot=mid('.ribbon-trace-dot'),start=mid('.ribbon-trace-start');
  const test=['#close-exhibit','.ribbon-trace-action','.rim-slide input',
@@ -83,6 +92,16 @@ def check(v):
         assert world.evaluate("n=>n===document.querySelector('#world')&&n.isConnected")
         assert row['inner']==[v.w,v.data['height']] and row['extra']<=1,row
         assert row['dialog']==open_
+        if tag in ('back','forward','rear','rear-back','revisit-back'):
+            route=row['route']
+            assert '物理實驗樓' in route['text'] and '秒' in route['text']
+            assert route['over']<=1 and route['mini']>=27
+            if v.w<=1024:
+                x,y,w,h=route['rect']
+                a,b,u,t=row['world']
+                left,top,cw,ch=route['cue']
+                assert y>=b+t-1 and y+h<=row['inner'][1]+1,route
+                assert top+ch<=row['inner'][1]+1 and (top>=y+h-1 or left>=x+w-1),route
         if open_:
             assert row['duplicate']==0
             assert max(abs(x-y)for x,y in zip(row['world'],row['stage']))<=1
@@ -164,10 +183,13 @@ def check(v):
     closed=snap('resumed')
     assert closed['progress']==200 and closed['dot']==second['dot']
     finish('back',entry)
+    walk(p)
+    end=snap('forward',False)
+    assert end['pose']['z']<-2.6
     if v.w==390:
-        for i in range(4):
+        for i in range(3):
             walk(p)
-            if i==1:assert g('#near-action').inner_text()=='試皮影'
+            if i==0:assert g('#near-action').inner_text()=='試皮影'
         back=snap('rear',False)
         assert back['pose']['z']<-8 and '迴帶' in g('#near-action').inner_text()
         flipped=open_view('rear-start')

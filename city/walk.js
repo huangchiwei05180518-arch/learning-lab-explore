@@ -13,7 +13,7 @@ import {devices as portEquipment,walks as portWalks} from './architecture/port-p
 import {labKeys,benchStop,plateHit,labZone,labDevice,labLens,comparisonMonitor,tallies,labEyeHeight,nearLabSteps,labTread} from './architecture/quantum-layout.js';
 import {artZone,artWork,artLens} from './architecture/art-layout.js';
 import {model as shadowModel,measure as readShadow} from './shadow/model.mjs';
-import {galleryAt,galleryDevice,galleryLens} from './architecture/museum-layout.js';
+import {galleryAt,galleryDevice,galleryLens,exhibits,museumFloor} from './architecture/museum-layout.js';
 import {createVisit,indoorFloor,toShuttle,toMarket,interchange,guideSpeed,mallExit} from './architecture/visits.js';
 import {apronAt} from './architecture/priority-lane.js';
 import {fieldRoof,vergeAt,tower} from './architecture/z01-ground.js';
@@ -217,6 +217,32 @@ function frameArch(camera,place,height){
   const near=.4*(1-smoothstep(distance,1.22,1.83));
   return weight*clamp(top-edge+.13,near,.52);
 }
+// Derive the pedestal sightline from the mounted object, on both sides.
+// Reserve the thumb row below the two title plates without changing the
+// recorded stop, eye height or pointing gesture. Free look fades out the fit.
+const plinth=exhibits.mounted.find(m=>m.id==='plinth')?.frame;
+function framePlinth(camera,place,height){
+  if(!plinth||place.elevation||!height)return 0;
+  const {x,z,yaw,pitch}=plinth.locate(museumFloor.locate(place));
+  const sin=Math.sin(yaw),cos=Math.cos(yaw),range=x*sin+z*cos;
+  const smooth=T.MathUtils.smoothstep;
+  const weight=(1-smooth(Math.abs(x),1.24,2.35))*smooth(range,1.86,3.04)*
+    (1-smooth(range,4.42,5.46))*(1-smooth(Math.abs(x*cos-z*sin),.18,1.42))*
+    (1-smooth(Math.abs(pitch-.139),.09,.49));
+  if(!weight)return 0;
+  // Nearest lower corner of the real name plate (in mount coordinates).
+  const near=range-Math.abs(cos)*.774-Math.abs(sin)*.589;
+  const edge=Math.atan2(eyeHeight-.523,near);
+  const width=height*camera.aspect;
+  const low=1-smooth(height,285,430);
+  const clearance=105-46*smooth(width,820,1020)-16*low;
+  const gap=Math.max(.27,1-2*clearance/height);
+  const field=Math.min(99,360/Math.PI*Math.atan(Math.tan(edge+.05-.09*low)/gap));
+  const lens=Math.max(camera.fov,field);
+  camera.fov+=weight*(lens-camera.fov);
+  return weight*Math.min(0,Math.atan(gap*Math.tan(lens*Math.PI/360))-edge-pitch);
+}
+
 function frameExhibit(camera,place,height){
   const swim=returnSwimFrame(place,camera.aspect,height,T.MathUtils.smoothstep);
   if(swim){
@@ -281,6 +307,7 @@ function frameExhibit(camera,place,height){
     const frame=galleryLens(place,camera.aspect);
     if(frame)camera.fov=T.MathUtils.lerp(camera.fov,Math.max(frame,camera.fov),T.MathUtils.smoothstep(-place.z,0,.91));
   }
+  if(place.room==='museum')return framePlinth(camera,place,height);
   // At each desk, keep the physical progress rail inside the frame and
   // above the thumb controls. Fade out on departure or free look without
   // moving the saved pose or shifting the painted floor markers.

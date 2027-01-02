@@ -807,6 +807,7 @@ function showState(next){
   viewer.classList.toggle('slit-intro',!!intro);
   const touring=next.inRoom==='museum'||next.inRoom==='art-gallery'||inLab;
   viewer.classList.toggle('museum-tour',touring);
+  viewer.classList.toggle('at-sculpture',next.inRoom==='museum'&&next.galleryId==='sculpture');
   if(whenReady&&!next.arriving){const fn=whenReady;whenReady=null;queueMicrotask(()=>fn(state));}
   if(next.mode==='walk'&&(next.power||next.inRoom==='physics'||next.inRoom==='museum'||next.door))startTrail();
   // Reuse the first-load queue for a direct link or an early click at the
