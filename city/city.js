@@ -551,8 +551,6 @@ roundAlt.onclick=()=>engine?.useRound(true);
 roundQuit.onclick=()=>engine?.useRound(false,true);
 const mallOrder=$('mall-order');
 mallOrder.onclick=()=>engine?.startSale(mallOrder);
-const clinicCase=$('clinic-case');
-clinicCase.onclick=()=>expansion.openAtFixture('studyCare',clinicCase);
 let failedNotes=0;
 function openTimetable(trigger){
   const ticket=state.trainTicket;
@@ -924,7 +922,6 @@ function showState(next){
     (next.sports==='入口外'&&!wayNote?'從正門進去，到服務臺取號。':''));
   viewer.classList.toggle('entry-prompt',!!entryPrompt);
   const crossing=next.fireCrossing&&!guided&&!cameraMode&&!expansion.active;
-  clinicCase.hidden=!engine||!next.clinicalEntry||!!cameraMode||expansion.active||!!path;
   const order=engine&&!cameraMode&&!expansion.active&&!path&&!next.selectedWalk&&next.sale;
   mallOrder.hidden=!order?.label;
   if(!mallOrder.hidden)setText(mallOrder,order.label);
@@ -935,7 +932,7 @@ function showState(next){
   const flatLab=inLab&&next.roomUnavailable&&next.near==='physics';
   const recovery=flatLab?'可先讀圖解，或按「原地重試」。'
     :touring?'可按「原地重試」，或先回廣場。':'可先按「觀察」閱讀，或按「原地重試」。';
-  const cue=path?path.label:next.pausedWalk?(touchGuide?'已停步，點「下一步」繼續。':'已停步，按 F 繼續。'):next.selectedWalk?(touchGuide?'點「下一步」出發，再點一次停下。':'按 F 出發，再按一次停下。'):patrol?.note?patrol.note:order?.note?order.note:!clinicCase.hidden?(entryPrompt||'衛教走正門，急診在左側。'):entryPrompt||(next.door?'你在'+rooms[next.door].name+'門外，身後是中央廣場。':'')||wayNote||entrance||(guided?(next.roomUnavailable?recovery:
+  const cue=path?path.label:next.pausedWalk?(touchGuide?'已停步，點「下一步」繼續。':'已停步，按 F 繼續。'):next.selectedWalk?(touchGuide?'點「下一步」出發，再點一次停下。':'按 F 出發，再按一次停下。'):patrol?.note?patrol.note:order?.note?order.note:next.clinicalEntry?(entryPrompt||'門診和衛教走正門，急診在左側。'):entryPrompt||(next.door?'你在'+rooms[next.door].name+'門外，身後是中央廣場。':'')||wayNote||entrance||(guided?(next.roomUnavailable?recovery:
     waiting?'正在準備導覽，載入後可以跟著走。':next.guiding?'沿著走道前進，隨時可以停下來。':
     twoThumbs?'左手推搖桿，右側滑動轉向。按「下一步」跟著走。':
     touchGuide?'按「下一步」跟著走，也能用箭頭自由探索。':'按 F 跟著走，也能用方向鍵自由探索。'):

@@ -49,10 +49,25 @@ STATUS='.city-study-controls [role=status]'
 DETAIL='.city-study-detail'
 
 
+def walk_to_model(page):
+    from campus import press
+    gate=page.locator(USE)
+    gate.filter(has_text='選院內路線').wait_for()
+    assert gate.get_attribute('data-equipment')=='studyCare'
+    act(page,'e')
+    press(page,'#clinic-shift [data-do="model"]')
+    gate.filter(has_text='操作人體模型').wait_for(timeout=95000)
+    settle(page)
+    assert page.locator('#location').inner_text()=='教學醫院・衛教操作區'
+    assert not page.locator(STAGE).is_visible()
+    assert not any('assets/human/' in f['url'] or 'human-study.js' in f['url'] for f in resources(page))
+
+
 def test(b,url,width,software,dest,early_frame=False):
     errors=[]
     page=new_page(b,url,width,errors,2 if width==390 else 1,PROBE)
     choose(page,'hospital','clinic')
+    walk_to_model(page)
     page.locator('#viewer').scroll_into_view_if_needed()
     header=page.locator(GUIDE)
     button=page.locator(USE)
@@ -181,9 +196,10 @@ def test(b,url,width,software,dest,early_frame=False):
     press(page.locator('#close-exhibit'))
     assert page.locator('[data-organ][aria-pressed=true]').inner_text()=='小腸'
     leave()
-    assert header.inner_text()=='沿青綠線進大廳'
+    assert header.inner_text()=='走到衛教區中央'
     follow(page)
-    assert header.inner_text()=='走到報到櫃台'
+    assert page.locator('#location').inner_text()=='教學醫院・衛教操作區'
+    assert header.inner_text().startswith('看髖')
     plaza(page)
     assert not errors,errors
     data=page.evaluate("""()=>({buffers:studyBuffers,peak:Math.max(...studySamples.map(s=>s.total)),
@@ -198,6 +214,7 @@ def slow_controls(b,url,width):
     errors=[]
     page=new_page(b,url,width,errors,2 if width==390 else 1)
     choose(page,'hospital','clinic')
+    walk_to_model(page)
     page.locator('#viewer').scroll_into_view_if_needed()
     original=pose(page)
     before=[]
@@ -232,6 +249,7 @@ def interruption(b,url,width,software):
     errors=[]
     page=new_page(b,url,width,errors,2 if width==390 else 1,PROBE)
     choose(page,'hospital','clinic')
+    walk_to_model(page)
     here=pose(page)
     outline='**/model-outline.glb'
     page.evaluate("""()=>{

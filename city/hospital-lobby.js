@@ -10,7 +10,7 @@ const [l,r,n,f]=site.enclosure,[,b]=site.door,half=Math.PI/2;
 export const hospitalLobby=Object.freeze({
   x:site.position[0],z:site.position[1],entry:site.pose(site.entrances.hospital),
   left:l,right:r,back:n,front:f,opening:b,wall:plan.wall,height:3.746,
-  route:(plan.services?'正門選「院內路線」，可到衛教操作桌、看診領藥或練習交班。':'')+'正門內左邊報到，右邊候診。'+(site.gallery?'沿青綠線直行，到衛教操作區看人體模型、試三張桌。':'')+'看完循金黃箭頭走原門回街道。',
+  route:(plan.services?'在正門按「選院內路線」，可到門診、急診或衛教區。':'')+'正門內左邊報到，右邊候診。'+(site.gallery?'沿青綠線直行，到衛教操作區看人體模型、試三張桌。':'')+'看完循金黃箭頭走原門回街道。',
   fallback:'平面備援，可操作人體模型。'+(plan.services?'門診依序掛號、候診、看診、領藥。急診另有入口，依檢傷優先序交接。步行任務需要 3D。':'不提供 3D 步行。')
 });
 

@@ -45,6 +45,19 @@ def action(v):
         p.keyboard.press('e')
 
 
+def entry(v):
+    # One visible action owns E and the matching touch affordance.
+    p=v.page
+    gate=p.locator(USE+'[data-equipment="studyCare"]')
+    gate.filter(has_text='選院內路線').wait_for(timeout=97000)
+    at(p)
+    assert gate.get_attribute('aria-keyshortcuts')=='E'
+    assert gate.evaluate("""b=>{const r=b.getBoundingClientRect();return r.height>=44&&r.right<=innerWidth&&
+      r.bottom<=innerHeight+1&&b.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2))}""")
+    assert not p.locator('#clinic-case').is_visible()
+    action(v)
+
+
 def arrival(v,tag,where,action):
     p=v.page
     target=p.locator(USE+':not([hidden])')
@@ -106,17 +119,10 @@ def inspect(v):
     start(p);go(p,'hospital')
     initial=capture(v,'gate')
     landing=pose(p)
-    assert initial['control']=='studyBody',initial
+    assert initial['control']=='studyCare' and '選院內路線' in initial['text'],initial
     v.weight('arrival')
     assert not any('clinic-shift'in t['url'] for s in v.data['traffic']for t in s['files'])
-    def enter():
-        gate=p.locator('#clinic-case')
-        gate.wait_for(timeout=97000)
-        at(p)
-        assert gate.evaluate("""b=>{const r=b.getBoundingClientRect();return r.height>=44&&r.right<=innerWidth&&
-          r.bottom<=innerHeight+1&&b.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2))}""")
-        press(p,'#clinic-case')
-    enter()
+    entry(v)
     card(v,'cases','entry')
     assert any('clinic-shift.min.js'in t['url']for t in v.weight('case'))
     choose(v,'visit')
@@ -132,12 +138,12 @@ def inspect(v):
     station(v,'consult',1,'領藥單 06')
     arrival(v,'pharmacy','藥局','藥袋')
     station(v,'pharmacy',1,'同號異名',v.w==390)
-    p.locator('#clinic-case').wait_for(timeout=97000)
+    p.locator(USE).filter(has_text='選院內路線').wait_for(timeout=97000)
     at(p)
     assert pose(p)==landing,pose(p)
     capture(v,'out')
     v.weight('prescription')
-    enter();choose(v,'handoff')
+    entry(v);choose(v,'handoff')
     p.locator('#building-visit').filter(has_text='進急診').wait_for(timeout=97000)
     at(p);capture(v,'urgent')
     forward(v,'triage')
@@ -152,12 +158,14 @@ def inspect(v):
     assert pose(p)==landing,pose(p)
     assert not [item for item in v.weight('return')if item['transfer']]
     press(p,'#plaza');at(p);capture(v,'home')
-    assert not any(p.locator(s).is_visible() for s in ('#clinic-case','#building-visit','#clinic-shift'))
+    assert not any(p.locator(s).is_visible() for s in (USE,'#building-visit','#clinic-shift'))
     v.weight('back');v.peak()
     arrivals=p.evaluate("crossings.filter(t=>t.id==='clinic/inside').map(t=>t.phase)")
     for phase in ('interior-request','interior-ready','interior-release'):
         assert arrivals.count(phase)==2,arrivals
     assert 'interior-cancel' not in arrivals
+    assert all('/assets/human/' not in item['url'] and 'human-study.js' not in item['url']
+               for phase in v.data['traffic'] for item in phase['files'])
     assert sum(b['encoded']for b in v.data['traffic']if b['phase'] not in ['plaza','back'])<96*1024
 
 

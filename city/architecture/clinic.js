@@ -62,13 +62,27 @@ export function fixtureAt(place){
   if(bench)return [bench.input,...bench.control];
   const local=site.locate(place);
   if(!contains(local.x,local.z,site.approach))return null;
-  const nearby=controls.filter(([d])=>inSight(local,d.position));
-  const direct=facingControl(nearby,local);
-  if(direct)return direct;
-  // The doorway has a preview shortcut, not an interaction through a wall.
-  return Math.abs(local.x)<site.door[1]&&local.z>-.992&&
-    inSight(local,[0,site.enclosure[2]],.81)?['studyBody','預覽人體模型']:null;
+  const nearby=controls.filter(([d])=>inSight(local,d.position)&&
+    (d!==torso||!site.gallery||contains(local.x,local.z,site.gallery.room.bounds)));
+  return facingControl(nearby,local);
 }
+const model=['正面看人體模型',...torso.views[0]];
+const stops=[
+  ['退到街邊看正門',.108,5.482,.022,.149],
+  ['沿青綠線進大廳',0,-.515,0,.017],
+  ['走到報到櫃台',...clinicDesk.views[0]],
+  ['看候診區與叫號',...clinicSeats.views[0]],
+  ['到輪椅停放處',...chair.views[0]],
+  ['進診間看病床',...bed.views[0]],
+  ['近看床邊監視器',...bed.views[1]],
+  ['到觀片台',...imaging.views[0]],
+  ['觀察洗手台',...wash.views[0]],
+  ['從側面看人體',...torso.views[1]],
+  model,
+  ...units.map(unit=>unit.stop),
+  ['循金黃箭頭出門',0,-1.277,Math.PI,-.208],
+  ['從街上回望大廳',...site.entrances.hospital]
+];
 export const walks=[clinicRoute(site,{
   backAt:['走回醫院正門',...site.pose(site.entrances.hospital)],
   id:'hospital',near:({x,z})=>contains(x,z,site.approach)||
@@ -79,20 +93,5 @@ export const walks=[clinicRoute(site,{
     ...units.map(({room})=>[room.caption,room.note])
   ]),
   via:[...units.flatMap(({room})=>room.via),...plan.via],
-  stops:[
-    ['退到街邊看正門',.108,5.482,.022,.149],
-    ['沿青綠線進大廳',0,-.515,0,.017],
-    ['走到報到櫃台',...clinicDesk.views[0]],
-    ['看候診區與叫號',...clinicSeats.views[0]],
-    ['到輪椅停放處',...chair.views[0]],
-    ['進診間看病床',...bed.views[0]],
-    ['近看床邊監視器',...bed.views[1]],
-    ['到觀片台',...imaging.views[0]],
-    ['觀察洗手台',...wash.views[0]],
-    ['從側面看人體',...torso.views[1]],
-    ['正面看人體模型',...torso.views[0]],
-    ...units.map(unit=>unit.stop),
-    ['循金黃箭頭出門',0,-1.277,Math.PI,-.208],
-    ['從街上回望大廳',...site.entrances.hospital]
-  ]
+  stops,modelStep:stops.indexOf(model)
 },healthFocus)];

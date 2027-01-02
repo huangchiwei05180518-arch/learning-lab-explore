@@ -2564,11 +2564,14 @@ export async function startWalk(canvas, onChange, onLost, {stage,cards=new Map()
       },()=>{
         if(!disposed&&paused&&blocks.showing('clinic'))draw();
       });
-      // Select the existing first bench, using the normal indoor walk.
-      // The standard guide resumes at the second table on arrival.
+      // Both choices use the actual hospital tour. Reaching the stand
+      // does not open a study or download any anatomy models.
       const route=desk?.id==='entry'&&blocks.walkAt(place);
-      if(route?.id==='hospital'&&Number.isInteger(route.educationStep)){
-        desk.education=()=>this.toStation(route.id,route.educationStep,null,true);
+      if(route?.id==='hospital'){
+        for(const key of ['education','model']){
+          const index=route[key+'Step'];
+          if(Number.isInteger(index)&&index>=0)desk[key]=()=>this.toStation(route.id,index,null,true);
+        }
       }
       return desk;
     },

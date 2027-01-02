@@ -35,6 +35,8 @@ export function open(origin,ui,labels,close,place,desk){
   let signed=desk.signed,miss=false;
   const view=ui.room({id:'clinic-shift',title,theme,mark:'',origin,act,closeLabel:'回現場',stop:close});
   const {dialog}=view,btn=ui.button;
+  // Keep all routes visible on a narrow screen without shrinking tap areas.
+  if(desk.model)view.q('footer').style.cssText='display:grid;grid-template-columns:repeat(2,minmax(0,1fr))';
   dialog.querySelector('div').style.height='auto';
   dialog.style.cssText='position:fixed;inset:auto 0 max(10px,env(safe-area-inset-bottom,0px));margin:0 auto;width:min(442px,96vw);height:fit-content;max-height:calc(100dvh - 18px);overflow:auto;padding:0;border:1px solid #548883;border-radius:16px;box-shadow:0 12px 40px #061b216b;background:#0d3034';
   dialog.querySelector('style').textContent+='#clinic-shift::backdrop{background:#06182320}@media(max-height:510px) and (min-width:660px){#clinic-shift{inset:0 0 0 auto!important;margin:auto 10px auto auto!important;width:min(41vw,400px)!important}}';
@@ -43,10 +45,11 @@ export function open(origin,ui,labels,close,place,desk){
     const main=(key,title)=>btn(key,title,'class="gold"');
     if(!started){
       body='<h3>'+(id==='wait'?'先回櫃台拿號碼單':id==='urgent'?'從檢傷台接班':'這次從哪裡開始？')+'</h3>'+
-        (desk.education?'<p class="sub">選「衛教操作」試髖關節、脊柱和眼睛。門診與急診是虛構案例。</p>':
+        (desk.education?'<p class="sub">門診和急診是練習案例。衛教操作區有髖關節、脊柱、眼睛和人體模型。</p>':
           '<p class="sub">兩個獨立的虛構案例。只練習流程與核對。</p>');
       actions=(id==='urgent'?'':main('visit',hasTicket?'繼續候診':'門診掛號'))+
-        (id==='wait'?'':btn('handoff','急診交班'))+(desk.education?btn('education','衛教操作'):'');
+        (id==='wait'?'':btn('handoff','急診交班'))+(desk.education?btn('education','衛教操作'):'')+
+        (desk.model?btn('model','到人體模型'):'');
     }else{
       const [,index,prompt,detail,choices,,hint,result,destination]=card;
       step=index;
@@ -71,7 +74,7 @@ export function open(origin,ui,labels,close,place,desk){
     }
     if(key==='leave'){desk.leave();view.dispose();return;}
     view.dispose();
-    if(key==='education')desk.education();
+    if(key==='education'||key==='model')desk[key]();
     else if(key==='next')desk.next();
     else desk.start(key);
   }

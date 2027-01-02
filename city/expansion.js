@@ -890,6 +890,12 @@ export function createCityExpansion({go,showDialog,getEngine,observationEntry,in
     pins.hidden=!place||!!activeStudy||inLab||state.flying;
     action.hidden=transitAboard||observingCourt||slopeVisit||!place||(!study&&!['agriculture','urban'].includes(place.kind))||!!activeStudy||inLab||state.flying;
     if(study&&!action.hidden)action.textContent=place.id==='observatory'&&state.mode==='walk'?'操作望遠鏡':study;
+    if(place?.kind==='human'&&!action.hidden){
+      // On foot only the physical stand can open the model. Keep the
+      // direct accessible action when the hospital itself cannot load.
+      action.hidden=!!getEngine()&&state.mode!=='still'&&!state.roomUnavailable;
+      if(!action.hidden)action.textContent='平面備援 · 看人體';
+    }
     if(place?.kind==='flight'&&!action.hidden){
       // An arrival is not a completed trial. The shortcut never visits
       // these instruments and must not populate an imaginary control log.
@@ -1346,7 +1352,7 @@ export function createCityExpansion({go,showDialog,getEngine,observationEntry,in
       if(place.id==='island-sports')return {src:place.fallbackPoster,alt:'地面火車從知識島嶼站沿彎道前往體育館站。'};
       if(place.id==='island-station')return {src:place.fallbackPoster,alt:'知識島嶼站平面導覽。由站前廣場進入，左邊售票、右邊候車，經驗票口到大廳月台，站前東側可轉乘接駁車。'};
       if(place.kind==='urban')return place.fallbackPoster?{src:place.fallbackPoster,alt:place.id==='power-hall'?'虛構電力教學站：由原門走到燈具前看展示、沿原門回街':place.id==='wafer-hall'?'虛構晶圓館：原門和 1 至 8 號設備示意，走同一扇門回市政街':place.id==='aviation-terminal'?'航空區：由步道入口經等候點進公共等候室，再循原門返回':place.metro?'虛構捷運的市中心站、校園站與物理實驗樓路線示意':place.id==='cinema'?'電影院・2樓，放映區與座位的示意圖':place.name+'・示意圖'}:null;
-      if(place.id==='hospital')return {src:'city/hospital-lobby.svg',alt:'衛教大廳示意：由街道跨入正門，中央是人體展示台；看完走原門回街道。'};
+      if(place.id==='hospital')return {src:'city/hospital-lobby.svg?v=care-doors-1',alt:'門診和衛教走正門。左邊報到，右邊候診，直走到衛教操作區再向右看人體模型。急診在正門左側，另有入口。'};
       // A direct space link shows a poster while the shared 3D engine starts.
       // Reuse the reader's small copy. Keep the original on the article.
       const moonPoster='city/orrery/plates/full-moon.webp';
