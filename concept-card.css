@@ -57,3 +57,5 @@
 }
 @keyframes cc-up{from{transform:translateY(100%)}to{transform:none}}
 @media (prefers-reduced-motion:reduce){.cc-dialog[open]{animation:none}}
+/* 頁面自己的 header、figure、nav 樣式不要帶進卡片 */
+.cc-dialog .cc-head,.cc-dialog .cc-nav,.cc-dialog .cc-figure{position:static;background:none;box-shadow:none;min-height:0;color:inherit}
