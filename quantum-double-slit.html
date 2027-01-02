@@ -15,7 +15,7 @@
   <link rel="stylesheet" href="reader-rail-pilot.css?v=caption-1">
   <link rel="stylesheet" href="diagram-reader.css?v=1">
   <link rel="stylesheet" href="site-design.css?v=2">
-  <link rel="stylesheet" href="eco-story.css?v=12">
+  <link rel="stylesheet" href="eco-story.css?v=13">
   <script src="diagram-reader.js?v=1" defer></script>
   <style id="slits-page-extra">
 /* Double-slit widgets use only shared tokens; SVG internals keep their own colours. */
@@ -98,6 +98,21 @@
         <p>電子源一秒只放出約 10 顆電子，每顆電子穿過約 1 公尺長的裝置只要一億分之一秒，所以裝置裡一次最多只有一顆電子。條紋不是電子彼此碰撞或推擠造成的。</p>
         <div class="alp-p">偵測器幾乎每顆電子都記得到，而且每顆都只在一個位置留下一個亮點，不會分成兩半落在兩處（依據：<a href="#source-hitachi">Hitachi 實驗說明</a>、<a href="#source-feynman-1">費曼講義 III-1</a>）。同樣的條件下，下一顆會落在哪裡無法事先算出，能算的只有「落在各處的機率」。點越多，這個機率分布就越清楚，最後顯出<details class="r73-term" data-inline-knowledge="quantum-interference"><summary>雙縫干涉</summary><div class="r73-card-body"><p>通往同一個結果的兩條路徑無法分辨時，振幅先相加；相位讓某些位置增強、某些位置減弱，累積後成為條紋。</p><a href="eco-cards.html#quantum-interference" aria-label="閱讀雙縫干涉知識卡">閱讀雙縫干涉知識卡</a><button type="button" hidden class="r73-close">收起說明</button></div></details>的條紋（依據：<a href="#source-openstax-wave">OpenStax 7.1</a>）。</div>
       </div>
+      <figure class="alp-diagram-card">
+        <div class="alp-visual"><svg class="alp-svg" viewBox="0 0 660 260" role="img" aria-labelledby="qds-setup-title qds-setup-desc"><title id="qds-setup-title">電子雙稜鏡實驗的側視示意</title><desc id="qds-setup-desc">左邊是電子源，一次放出一顆電子。中間上下各有一片電極板，中央拉一條極細的細絲。電子可以從細絲的上方或下方繞過，最後打在右邊的偵測螢幕上，每顆只留下一個點。</desc>
+<circle cx="60" cy="130" r="22" fill="#e8e5f3" stroke="#4b3f8f" stroke-width="2"/><circle cx="60" cy="130" r="6" fill="#4b3f8f"/>
+<text x="60" y="180" text-anchor="middle" class="b">電子源</text><text x="60" y="200" text-anchor="middle" class="sm">一秒約 10 顆</text>
+<path d="M250 46h120M250 214h120" stroke="#4d6157" stroke-width="6" stroke-linecap="round"/>
+<text x="310" y="32" text-anchor="middle" class="sm">電極板</text><text x="310" y="242" text-anchor="middle" class="sm">電極板</text>
+<circle cx="310" cy="130" r="5" fill="#b98a3c"/><text x="322" y="150" class="sm">細絲（比 1 微米還細）</text>
+<path d="M84 130C180 130 240 84 310 84S470 110 600 124" stroke="#4b3f8f" stroke-width="2.5" fill="none" stroke-dasharray="7 6"/>
+<path d="M84 130C180 130 240 176 310 176S470 150 600 136" stroke="#4b3f8f" stroke-width="2.5" fill="none" stroke-dasharray="7 6"/>
+<text x="310" y="72" text-anchor="middle" class="sm">從上方繞過</text><text x="310" y="198" text-anchor="middle" class="sm">從下方繞過</text>
+<rect x="600" y="44" width="30" height="172" rx="4" fill="#1c1838"/><g fill="#f1f4ee"><circle cx="604" cy="62" r="2.6"/><circle cx="611" cy="88" r="2.6"/><circle cx="618" cy="104" r="2.6"/><circle cx="625" cy="118" r="2.6"/><circle cx="610" cy="131" r="2.6"/><circle cx="617" cy="139" r="2.6"/><circle cx="624" cy="150" r="2.6"/><circle cx="609" cy="161" r="2.6"/><circle cx="616" cy="172" r="2.6"/><circle cx="623" cy="186" r="2.6"/><circle cx="608" cy="199" r="2.6"/><circle cx="615" cy="214" r="2.6"/></g>
+<text x="615" y="240" text-anchor="middle" class="b">螢幕</text>
+</svg></div>
+        <figcaption>原創示意｜電子雙稜鏡的側視。兩條虛線是電子可能繞過細絲的兩條路；裝置長約 1 公尺，大小不按比例。</figcaption>
+      </figure>
       <div class="alp-flow-chips" aria-label="從單顆到條紋"><span>一顆電子</span><i aria-hidden="true">→</i><span>一個點</span><i aria-hidden="true">→</i><span>累積很多點</span><i aria-hidden="true">→</i><span>看出機率分布</span></div>
       <details class="alp-more">
         <summary>換成光，也會一顆一顆累積出條紋嗎？</summary>
@@ -201,6 +216,23 @@
       <div class="alp-prose">
         <p>費曼講義設想在兩條縫後面打光：電子經過時會散射一點光，看閃光出現在哪條縫旁邊，就知道它走哪條縫。結果每顆電子都只在其中一條縫被看見；合看所有落點，分布正好是兩條縫各自分布的相加，條紋不見了（依據：<a href="#source-feynman-1">費曼講義 III-1</a>）。第 02 節的圖切到「記錄走哪條縫」，就是這個結果。</p>
       </div>
+      <figure class="alp-diagram-card">
+          <div class="alp-visual"><svg class="alp-svg" viewBox="0 0 660 280" role="img" aria-labelledby="qds-path-title qds-path-desc"><title id="qds-path-title">在縫後打光、看電子走哪條縫的設想示意</title><desc id="qds-path-desc">左邊是電子源，中間擋板上有兩條縫。擋板後方有一盞燈照亮縫的出口。電子經過縫 1 時，旁邊出現一個閃光。右邊螢幕上的分布是兩個分開的峰直接相加，沒有亮暗相間的條紋。</desc>
+<circle cx="50" cy="140" r="18" fill="#e8e5f3" stroke="#4b3f8f" stroke-width="2"/><circle cx="50" cy="140" r="5" fill="#4b3f8f"/><text x="50" y="186" text-anchor="middle" class="sm">電子源</text>
+<path d="M240 20v80M240 116v48M240 180v80" stroke="#4d6157" stroke-width="8"/>
+<text x="222" y="113" text-anchor="end" class="sm">縫 1</text><text x="222" y="177" text-anchor="end" class="sm">縫 2</text>
+<path d="M68 140L240 108" stroke="#4b3f8f" stroke-width="2.5" stroke-dasharray="7 6"/>
+<path d="M248 108L540 140" stroke="#4b3f8f" stroke-width="2.5" stroke-dasharray="7 6"/>
+<path d="M272 108l6-14 6 14 14 6-14 6-6 14-6-14-14-6z" fill="#f2b33d"/>
+<text x="300" y="86" class="b">閃光：這顆走縫 1</text>
+<rect x="286" y="232" width="44" height="26" rx="6" fill="#b98a3c"/><path d="M308 232 278 122M308 232 284 180" stroke="#f2b33d" stroke-width="2" opacity=".8"/><text x="340" y="252" class="sm">光源照亮縫的出口</text>
+<rect x="540" y="20" width="14" height="240" fill="#1c1838"/>
+<path d="M556 30C560 30 566 60 590 104C600 122 604 132 606 140C604 148 600 158 590 176C566 220 560 250 556 250" stroke="#4b3f8f" stroke-width="3" fill="none"/>
+<path d="M556 30C562 30 572 80 606 108M556 250C562 250 572 200 606 172" stroke="#8a8a8a" stroke-width="1.5" stroke-dasharray="4 4" fill="none"/>
+<text x="600" y="272" text-anchor="middle" class="sm">兩個峰相加，沒有條紋</text>
+</svg></div>
+          <figcaption>原創示意｜費曼講義的設想實驗：閃光指出路徑之後，螢幕上只剩兩條縫各自分布的相加（灰色虛線是各自的峰）。</figcaption>
+        </figure>
       <div class="alp-case-grid">
         <div class="alp-case-card">
           <p class="alp-case-kicker">沒有路徑資訊</p>
@@ -250,10 +282,12 @@
         </ul>
       </section>
     </aside><!-- article-more:end -->
-    <details class="eco-sources" id="sources-panel"><summary><h2 id="diagram-sources-title"><span id="page=sources">圖片與資料來源</span></h2><span class="eco-sources-count">照片 1 · 原創示意 2 · 資料 8</span></summary><section class="eco-sources-body" id="sources" tabindex="-1" aria-labelledby="diagram-sources-title"><h3>照片與圖解</h3><ol class="eco-src-list">
+    <details class="eco-sources" id="sources-panel"><summary><h2 id="diagram-sources-title"><span id="page=sources">圖片與資料來源</span></h2><span class="eco-sources-count">照片 1 · 原創示意 4 · 資料 8</span></summary><section class="eco-sources-body" id="sources" tabindex="-1" aria-labelledby="diagram-sources-title"><h3>照片與圖解</h3><ol class="eco-src-list">
 <li id="source-photo-tonomura"><a class="eco-src-num" href="assets/quantum-tonomura.jpg" data-diagram-asset aria-label="放大圖片 · 電子落點逐步累積成干涉條紋" data-zoom-caption="電子雙稜鏡實驗的落點累積 · 外村彰、Belsazar · CC BY-SA 3.0">1</a><div><strong>電子雙稜鏡｜落點累積四格</strong><span class="eco-src-use">開篇觀察。外村彰團隊的實驗影像。</span><span class="eco-src-credit"><a href="https://commons.wikimedia.org/wiki/File:Double-slit_experiment_results_Tonomura_four.jpg" data-cover-credit="外村彰與 Belsazar">外村彰、Belsazar</a> · <a href="https://creativecommons.org/licenses/by-sa/3.0/" data-cover-license>CC BY-SA 3.0</a></span></div></li>
+<li class="eco-src-text"><div><strong>本站原創｜電子雙稜鏡側視</strong><span class="eco-src-use">第 01 節示意圖，依 Hitachi 實驗說明畫出裝置的排列，大小不按比例。</span></div></li>
 <li class="eco-src-text"><div><strong>本站原創｜落點分布三種情況</strong><span class="eco-src-use">第 02 節示意圖。兩條縫各自的分布取相同寬度的鐘形曲線，合成時依「先加振幅再平方」計算；落點由曲線隨機抽樣，非實驗數據。</span></div></li>
 <li class="eco-src-text"><div><strong>本站原創｜振幅方向互動</strong><span class="eco-src-use">第 03 節互動，只比較等長同向與等長反向兩種理想情況。</span></div></li>
+<li class="eco-src-text"><div><strong>本站原創｜打光看路徑的設想實驗</strong><span class="eco-src-use">第 04 節示意圖，依費曼講義 III-1 的描述畫出，分布形狀只作示意。</span></div></li>
 </ol>
 <h3>研究資料</h3><ul class="eco-src-list">
 <li class="eco-src-text" id="source-tonomura"><div><strong><a href="https://doi.org/10.1119/1.16104">Tonomura 等人｜Demonstration of single-electron buildup of an interference pattern</a></strong><span class="eco-src-use">American Journal of Physics 57, 117（1989）。開篇影像所屬的原始論文。</span></div></li>
