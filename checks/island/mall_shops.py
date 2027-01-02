@@ -94,8 +94,6 @@ def walk(v):
         steps('beauty',[('香氛','fragrance'),('珠寶','jewelry'),('中庭','arcade-back')])
     else:
         steps('shopping-centre',[('中庭','atrium'),('書店','books')])
-        exercise(p,'book')
-        look('book-sale')
         face(p,2.272)
         tilt(v,-.062)
         look('literature')

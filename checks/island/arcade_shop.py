@@ -6,7 +6,7 @@ from field_walk import at,forward
 from line2.foot import look
 from window_route import start,capture,enter
 from visit_receipt import test_visit
-from cinema_visit import card,action,choose,desk
+from cinema_visit import card,action,choose,desk,returned
 
 items=['海岸手帳','觀察筆記','棉布襯衫','暖黃上衣']
 
@@ -64,7 +64,7 @@ def shopping(v):
     start(p)
     enter(p,'shopping-centre','mall')
     gate=pose(p)
-    capture(v,'door')
+    door=capture(v,'door')['next']
     loads=v.weight('mall')
     chip(v,'逛貨架')
     shelf(v,0,'west')
@@ -102,7 +102,7 @@ def shopping(v):
     paid=card(v,'receipt','receipt','找 180 元')['copy']
     assert all(s in paid for s in ('海岸手帳','棉布襯衫','320'))
     choose(v,'out')
-    p.locator('#building-use[data-equipment=startSale]').wait_for(timeout=85000)
+    returned(p,door)
     at(p)
     assert pose(p)==gate
     capture(v,'street')

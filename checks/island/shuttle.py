@@ -124,7 +124,7 @@ def tour(browser,url,width,dest,software=False,quick=False):
         assert abs(pose(page)['z']-37.441)<.02 and '天窗' in page.locator('#campus-wayfinding').inner_text()
         follow(page)
         check_arrival(page,'shopping-centre',2)
-        assert pose(page)['z']<37.1 and page.locator(USE).get_attribute('data-equipment')=='book'
+        assert pose(page)['z']<37.1 and page.locator(USE).get_attribute('data-equipment')=='studyShelf'
         assert page.evaluate("crossings.filter(r=>r.phase==='release'&&r.id==='shuttle').length") == 1
     plaza(page)
     assert not page.evaluate("assets.maps")

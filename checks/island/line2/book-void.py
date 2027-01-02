@@ -18,7 +18,7 @@ def check(v):
             capture(v,key+'-plaque')
             look(p,atan2(x+12.512,z-34.941),1.061)
             capture(v,key+'-glass')
-        if i==2:assert rec['control']=='book'
+        if i==2:assert rec['control']=='studyShelf'
         if i==4:assert rec['control']=='lift'
     along(v,'x',origin['x'],pi/2)
     along(v,'z',origin['z'],pi)

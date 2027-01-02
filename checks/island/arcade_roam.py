@@ -7,7 +7,7 @@ from line2.foot import along,look
 from window_route import start,capture
 from visit_receipt import test_visit
 from arcade_shop import shelf,take
-from cinema_visit import action,card,choose,desk
+from cinema_visit import action,card,choose,desk,returned
 
 
 def shop(v):
@@ -17,7 +17,7 @@ def shop(v):
     go(p,'shopping-centre')
     v.weight('mall')
     door=pose(p)
-    capture(v,'entry')
+    gate=capture(v,'entry')['next']
     along(v,'z',35.36,0,tol=.27)
     capture(v,'floor')
     along(v,'x',-14.49,pi/2,tol=.27)
@@ -43,7 +43,7 @@ def shop(v):
     choose(v,'change',200)
     assert '海岸手帳' in card(v,'paid','receipt','找 200')['copy']
     choose(v,'out')
-    p.locator('#building-use[data-equipment=startSale]').wait_for(timeout=65000)
+    returned(p,gate)
     at(p)
     assert pose(p)==door
     capture(v,'return')
