@@ -1925,12 +1925,16 @@ nearButton.onclick=e=>{
 };
 // Dispatch E and F once, via the same controls used for touch. Native
 // button Enter/Space and input fields keep their ordinary behaviour.
+// Controls floating over the scene keep the focus after a click, while
+// E and F stay on show. An activity or map dialog owns its own keys.
+const walkFocus='.viewer-bottom button,.city-hud button,#scene-fullscreen,#nearby-map,#plaza,#shuttle-view,'+
+  '#bia-machine-pin,#city-observation-pins button,#street-load button';
 viewer.addEventListener('keydown',e=>{
   const key=walkKey(e);
   if(!key||state.inspection||cameraMode||recall||dialog.open||focused||document.hidden||
      canvas.inert||viewer.hasAttribute('data-glide')||viewer.classList.contains('city-studying')||
      (!$('city-map').hidden||!$('city-place-controls').hidden)||
-     (e.target!==canvas&&!e.target.closest('.viewer-bottom button,.city-hud button,#scene-fullscreen')))return;
+     (e.target!==canvas&&!e.target.closest(walkFocus)))return;
   const button=walking.target(key);
   if(!button)return;
   e.preventDefault();
