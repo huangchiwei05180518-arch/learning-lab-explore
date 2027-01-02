@@ -51,7 +51,6 @@ const guideHighlights = byId('profile-guide-highlights');
 const guideReading = byId('profile-guide-reading');
 const guideIsland = byId('profile-guide-island');
 const guideNext = byId('profile-guide-next');
-const guideAll = byId('profile-guide-all');
 const sceneArt = byId('profile-scene-art');
 const artCache = new Map();
 let guideShowAll = false;
@@ -619,7 +618,8 @@ function guidePins(scene) {
 // A scene with its own illustration replaces the zoomed profile with that drawing.
 function applySceneArt() {
   const art = guideFor()?.art;
-  const useArt = Boolean(art) && !guideShowAll;
+  const useArt = Boolean(art);
+  document.body.toggleAttribute('data-scene-art', useArt);
   stage.hidden = useArt;
   byId('profile-camera').toggleAttribute('data-guided-art', useArt);
   stage.closest('figure')?.toggleAttribute('data-art', useArt);
@@ -712,11 +712,6 @@ function drawGuide(entry, route) {
     });
   }
 
-  const here = pinsByScene.get(selected.id) ?? [];
-  guideAll.hidden = here.length <= data.highlights.length;
-  guideAll.textContent = guideShowAll ? '收起觀察點清單' : `看圖上全部 ${here.length} 個生物`;
-  guideAll.setAttribute('aria-expanded', String(guideShowAll));
-
   const rows = [...sources.values()];
   guideSourcesSummary.textContent = `圖片與資料來源（圖解 1 · 資料 ${rows.length}）`;
   const list = html('ul', '');
@@ -732,17 +727,6 @@ function drawGuide(entry, route) {
   guideSourcesBody.replaceChildren(
     html('p', data.art ? '圖：本站原創｜' + data.art.note : '圖：本站原創｜生態剖面與生物圖示，非比例。'), list);
 }
-
-guideAll.addEventListener('click', () => {
-  guideShowAll = !guideShowAll;
-  showAllObservations = guideShowAll;
-  applySceneArt();
-  measure();
-  drawMapPins();
-  drawInspector();
-  paint(sceneCamera(selected));
-  if (guideShowAll) observationTitle.scrollIntoView({block: 'nearest'});
-});
 
 function islandHref() {
   const id = selected?.id;
