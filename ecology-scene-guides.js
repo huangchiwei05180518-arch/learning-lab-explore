@@ -29,29 +29,33 @@ window.ecologySceneGuides = {
   },
   'ecosystem-coast': {
     lead: '高潮線和低潮線之間的岩面，每天輪流被海水淹沒、又露出來。',
+    art: {src: 'assets/scenes/coast.svg?v=1', viewBox: [0, 0, 1344, 470],
+      note: '原創剖面示意，非比例；小動物放大畫出。'},
     environment: [
       {chip: '越高露越久', text: '越靠高處的岩面露出越久，生物常依耐乾的程度由上到下分層。', card: 'intertidal-zone'},
       {chip: '退潮又乾又熱', text: '退潮後露出的岩面可能變乾、變熱，也可能被雨淋到淡水。', card: 'intertidal-zone'},
       {chip: '漲潮浪打', text: '漲潮時浪直接打上岩面，生物得固定住或抓牢岩石。', card: 'intertidal-zone'}
     ],
     highlights: [
-      {card: 'barnacle', title: '藤壺', line: '黏在岩面不動，退潮時合起殼板封住水。', point: 'coast-barnacle'},
-      {card: 'tide-pool', title: '潮池', line: '凹處留住海水，但日曬時水溫升高、氧氣變少。', point: 'coast-ulva'},
-      {card: 'limpet', title: '笠螺', line: '足像吸盤貼緊岩石，刮食岩面的藻膜。', point: 'coast-limpet'}
+      {card: 'barnacle', title: '藤壺', line: '黏在岩面不動，退潮時合起殼板封住水。', point: 'coast-barnacle', at: [450, 200]},
+      {card: 'tide-pool', title: '潮池', line: '凹處留住海水，但日曬時水溫升高、氧氣變少。', point: 'coast-ulva', at: [702, 222]},
+      {card: 'limpet', title: '笠螺', line: '足像吸盤貼緊岩石，刮食岩面的藻膜。', point: 'coast-limpet', at: [880, 222]}
     ],
     sources: {}
   },
   'ecosystem-freshwater': {
     lead: '山裡的溪水沿坡往下流，急流和深潭輪流出現，水冷又流得快。',
+    art: {src: 'assets/scenes/freshwater.svg?v=1', viewBox: [0, 0, 1344, 470],
+      note: '原創剖面示意，非比例；小動物放大畫出。'},
     environment: [
       {chip: '急流和深潭', text: '淺瀨水淺流急，深潭水深流緩，兩種溪段沿著溪交替出現。', source: 'usgs-pool-riffle'},
       {chip: '冷水氧氣多', text: '冷水能溶進較多氧氣；流得快的山溪，水裡的溶氧通常也多。', source: 'usgs-oxygen'},
       {chip: '石縫能躲', text: '石塊和石縫擋住急流，水生昆蟲附在這裡，有的做護管，有的結網。', card: 'caddisfly-larva'}
     ],
     highlights: [
-      {card: 'caddisfly-larva', title: '石蠶蛾幼蟲', line: '用絲把砂粒黏成護管，藏住柔軟的腹部。', point: 'stream-caddis'},
-      {card: 'brown-dipper', title: '會潛水的鳥', line: '潛進急流，抓著石頭在水底找幼蟲。', example: '河烏', point: 'stream-dipper'},
-      {card: 'formosan-landlocked-salmon', title: '冷水魚', line: '只住在水冷、氧氣多又清澈的溪段。', example: '櫻花鉤吻鮭', point: 'stream-salmon'}
+      {card: 'caddisfly-larva', title: '石蠶蛾幼蟲', line: '用絲把砂粒黏成護管，藏住柔軟的腹部。', point: 'stream-caddis', at: [1078, 78]},
+      {card: 'brown-dipper', title: '會潛水的鳥', line: '潛進急流，抓著石頭在水底找幼蟲。', example: '河烏', point: 'stream-dipper', at: [236, 256]},
+      {card: 'formosan-landlocked-salmon', title: '冷水魚', line: '只住在水冷、氧氣多又清澈的溪段。', example: '櫻花鉤吻鮭', point: 'stream-salmon', at: [820, 334]}
     ],
     sources: {
       'usgs-pool-riffle': {name: 'USGS｜深潭、淺瀨與平瀨的水流和河床（PDF）', url: 'https://pubs.usgs.gov/of/1993/0408/report.pdf'},
@@ -60,15 +64,17 @@ window.ecologySceneGuides = {
   },
   'ecosystem-lake': {
     lead: '水幾乎不流動的淡水水域，從岸邊淺水到較深的水，長的植物都不一樣。',
+    art: {src: 'assets/scenes/lake.svg?v=1', viewBox: [0, 0, 1344, 470],
+      note: '原創剖面示意，非比例；小動物放大畫出。'},
     environment: [
       {chip: '水深分層', text: '岸邊淺水、水面和水底，分別長著挺出水面、浮在水面和整株沉在水裡的植物。', card: 'cattail'},
       {chip: '水位會起伏', text: '淺水濕地的水位隨季節起伏，葉有時泡在水下，有時露出水面。', card: 'taiwan-quillwort'},
       {chip: '混濁擋光', text: '水越混濁，光越難穿透，沉在水裡的植物能用的光就越少。', card: 'turbidity'}
     ],
     highlights: [
-      {card: 'cattail', title: '挺水植物', line: '根埋在泥裡，長葉挺出水面。', example: '香蒲', point: 'lake-cattail'},
-      {card: 'taiwan-quillwort', title: '沉水植物', line: '整株沉在水裡，水位低時葉會露出。', example: '臺灣水韭', point: 'lake-quillwort'},
-      {card: 'dragonfly-nymph', title: '蜻蜓水蠆', line: '在水裡長大，下唇能迅速伸出抓獵物。', point: 'lake-dragonfly-nymph'}
+      {card: 'cattail', title: '挺水植物', line: '根埋在泥裡，長葉挺出水面。', example: '香蒲', point: 'lake-cattail', at: [312, 190]},
+      {card: 'taiwan-quillwort', title: '沉水植物', line: '整株沉在水裡，水位低時葉會露出。', example: '臺灣水韭', point: 'lake-quillwort', at: [470, 262]},
+      {card: 'dragonfly-nymph', title: '蜻蜓水蠆', line: '在水裡長大，下唇能迅速伸出抓獵物。', point: 'lake-dragonfly-nymph', at: [870, 322]}
     ],
     sources: {}
   },
