@@ -114,8 +114,8 @@ const put=(el,text)=>{if(el.textContent!==text)el.textContent=text;};
 export function badgeOpacity(distance,blocked=false){
   return blocked ? .53 : Math.min(1,Math.max(.61,1-(distance-24)/100));
 }
-function shade(tag,distance,blocked=false){
-  const opacity=String(+badgeOpacity(distance,blocked).toFixed(2));
+function shade(tag,distance,blocked=false,fade=0){
+  const opacity=String(+(badgeOpacity(distance,blocked)*(1-fade)).toFixed(2));
   if(tag.style.opacity!==opacity)tag.style.opacity=opacity;
 }
 
@@ -240,6 +240,18 @@ export function screened(eye,mark,others){
     if(end>start&&eye.y+(mark.top-eye.y)*(eye.y<mark.top?start:end)<=d.top)return true;
   }
   return false;
+}
+
+// The campus buildings share one batch of meshes. Where along the sight
+// line does the mark's own building begin? Nothing beyond that hides it.
+export function ownWall(eye,mark){
+  if(!mark.rect||mark.owner!=='plaza')return .985;
+  const dx=mark.x-eye.x,dz=mark.z-eye.z,[l,r,n,s]=mark.rect;
+  if(!dx&&(eye.x<l||eye.x>r)||!dz&&(eye.z<n||eye.z>s))return .985;
+  const a=dx?(l-eye.x)/dx:0,b=dx?(r-eye.x)/dx:1;
+  const c=dz?(n-eye.z)/dz:0,e=dz?(s-eye.z)/dz:1;
+  const start=Math.max(0,Math.min(a,b),Math.min(c,e));
+  return start<Math.min(1,Math.max(a,b),Math.max(c,e))?Math.min(.985,start):.985;
 }
 
 // The directory keeps the exact same controls, IDs and visit text, including
@@ -488,14 +500,14 @@ export function createSkyTags(viewer,refresh){
   // When the next building is hidden, the top-row bearing is the only
   // cue. Show the direction and range quietly, never a name on a wall.
   let previous;
-  function direction(place,eye,w,big,keep,limit,boxes){
+  function direction(place,eye,w,big,keep,limit,boxes,behind){
     const next=ahead(place,keep);
     if(!next)return;
     const {d,distance,label}=next;
     const y=w<680?8:15;
     const {left,space}=topSlot(w,y,boxes);
     if(space<32)return;
-    const blocked=!!d.mount&&screened(eye,d,sites);
+    const blocked=behind.has(d)||!!d.mount&&screened(eye,d,sites);
     const n=label.length*(big?16:w<680?13:14),tag=tags.get(d);
     const mode=!blocked&&space>=n+106?'wide':!blocked&&space>=n+46&&!big?'stack':space>=90?'range':'icon';
     const metres=String(Math.round(distance));
@@ -530,7 +542,7 @@ export function createSkyTags(viewer,refresh){
     if(!host.hidden)host.hidden=true;
     inset.hide();
   }
-  function update(place,camera,project,hasModel,w,h,hideLabels=false,stop,readingBoard=false){
+  function update(place,camera,project,hasModel,w,h,hideLabels=false,stop,readingBoard=false,cover=()=>0){
     const eye=camera.position,narrow=w<680,big=document.documentElement.hasAttribute('data-large-hud');
     const aim=viewer.querySelector('.lesson-trail:not([hidden])');
     const near=[],possible=[];
@@ -555,7 +567,7 @@ export function createSkyTags(viewer,refresh){
     if(!near.length)return hide();
     possible.sort((a,b)=>a.priority-b.priority);
     const clear=possible.filter(item=>!screened(eye,item.d,near));
-    const limit=narrow?4:7,keep=new Set();
+    const limit=narrow?4:7,keep=new Set(),behind=new Set();
     const used=[[0,0,w,big?111:narrow?99:109],[0,h-65,w,h]];
     // The inset remains tappable. Restore the street labels as soon
     // as the visitor steps away from a route board or its call button.
@@ -632,17 +644,23 @@ export function createSkyTags(viewer,refresh){
         for(const a of [x,x-room,x+room]){
           const zone=[a-half,y-2*r-18,a+half,y+1];
           if(zone[0]<6||zone[2]>w-6||Math.abs(a-px)>room||collision(zone,used))continue;
-          used.push(zone);chosen={a,y,name};break;
+          chosen={a,y,name,zone};break;
         }
         if(chosen)break;
       }
       if(!chosen)continue;
+      // The outlines above know roofs, not trees, decks, gantries or a
+      // passing bus. Check the patch of the picture the tag will cover.
+      const {zone:[l,t,right]}=chosen,fade=cover(d,[l+4,t+6,right-4,chosen.y],roof);
+      // Leave the space and the bearing in the top row to what can be seen.
+      if(fade>.9){behind.add(d);continue;}
+      used.push(chosen.zone);
       keep.add(d);
       tag.style.left=chosen.a+'px';tag.style.top=chosen.y+'px';
       tag.toggleAttribute('data-name',chosen.name);
-      shade(tag,distance);
+      shade(tag,distance,false,fade);
     }
-    const compass=!aim&&!lead&&!inset.expanded&&direction(place,eye,w,big,keep,limit,buttons);
+    const compass=!aim&&!lead&&!inset.expanded&&direction(place,eye,w,big,keep,limit,buttons,behind);
     if(previous&&previous!==compass){
       put(previous.lastElementChild,buildingById.get(previous.dataset.id).name);
       delete previous.dataset.bearing;

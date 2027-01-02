@@ -8,7 +8,7 @@ const pen=new Proxy(text,{get:(t,k)=>t[k]??(()=>({addColorStop(){}})),set:()=>tr
 globalThis.document={createElement:()=>({getContext:()=>pen})};
 globalThis.Path2D=class{};
 const {firehouse}=await import('../../city/architecture/firehouse.js');
-const {letterPlates,readSigns}=await import('../../city/architecture/sign-legibility.js');
+const {letterPlates,readSigns,tagFade,solids}=await import('../../city/architecture/sign-legibility.js');
 const {eyeHeight}=await import('../../city/terrain.js');
 const {walks}=await import('../../city/architecture/visits.js');
 const {addWaymarks}=await import('../../city/architecture/waymarks.js');
@@ -99,6 +99,29 @@ const look=(dx)=>{
   let r;readSigns([group],camera,W,H,[],s=>{if(s.first===first)r=s;});return r;
 };
 clear(look(0),'nameplate in view');gone(look(9.5),'nameplate across the canvas edge');
+
+// A roof label belongs at the depth of its roof. A tree in front hides it,
+// one behind or glass does not, and its own building never does.
+{
+  const {ownWall}=await import('../../city/sky-tags.js');
+  const {buildingById}=await import('../../city/landmarks.js');
+  const tree=new T.Mesh(new T.SphereGeometry(1.2,12,8),new T.MeshBasicMaterial());
+  const scene=new T.Group();scene.add(tree);
+  camera.position.set(0,1.76,0);camera.rotation.set(0,0,0);camera.updateMatrixWorld(true);
+  const roof=[0,5,-20],q=new T.Vector3(...roof).project(camera),x=(1+q.x)*W/2,y=(1-q.y)*H/2,box=[x-17,y-34,x+17,y];
+  const fade=(px,py,pz,end)=>{tree.position.set(px,py,pz);scene.updateMatrixWorld(true);return tagFade(camera,W,H,box,roof,solids([scene]),end);};
+  assert.equal(fade(0,3.7,-10),1);assert.equal(fade(0,6,-24),0);assert.equal(fade(6,3.7,-10),0);passed++;
+  // Halfway behind the crown it is neither shown nor gone.
+  const edge=[];for(let i=0;i<30;i++)edge.push(fade(.08*i,3.7,-10));
+  assert.ok(edge.some(f=>f>.1&&f<.9));assert.ok(edge.every((f,i)=>!i||f<=edge[i-1]+1e-9));assert.equal(edge.at(-1),0);passed++;
+  assert.equal(fade(0,3.7,-10,.3),0);passed++;
+  tree.material.transparent=true;assert.equal(fade(0,3.7,-10),0);passed++;
+  const museum=buildingById.get('museum'),[l,r,n]=museum.rect;
+  const from=ownWall({x:museum.x,z:n-10},museum);
+  assert.ok(from>.3&&from<.985,String(from));
+  assert.equal(ownWall({x:museum.x,z:museum.z+10},museum),.985);
+  assert.equal(ownWall({x:0,z:0},buildingById.get('hospital')),.985);passed++;
+}
 
 const t=performance.now();let n=0;
 for(let i=0;i<12;i++)for(const s of walk.stops){stand(s[1],s[2],s[3]+i*.03,s[4],s[5]);readSigns([model],camera,W,H,[]);n++;}
