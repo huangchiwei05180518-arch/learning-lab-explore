@@ -87,24 +87,28 @@ def check(v):
     reach('服務臺領班牌','desk','大廳')
     assert all(p.locator('#play-'+key).is_hidden() for key in ('court','hoop','fence'))
     do('07','pass')
-    reach('記分臺','board','記分臺')
-    away=v.w in (390,844)
-    team='客隊' if away else '主隊'
-    other='主隊' if away else '客隊'
-    do(team,'plus',away)
-    assert p.locator(ALT).is_hidden()
-    reach('第 2 排','seat','觀眾席第2排')
-    assert .8<pose(p)['elevation']<.9
-    wrong=do(other,'mismatch',not away)
-    assert '再看' in wrong['cue'] and p.locator(GUIDE).is_hidden()
-    do(team,'matched',away)
+    reach('刷卡進場','gate','刷卡閘門')
+    do('刷 07','open')
     reach('試櫃','cabinet','更衣')
-    assert pose(p)['elevation']==0
     do('試開','unlock')
     do('關上','locked')
     reach('淋浴間','basin','淋浴間')
     do('打開','water')
     do('關閉','dry')
+    reach('池邊','pool','游泳池')
+    do('淨空','clear')
+    v.weight('pool')
+    away=v.w in (390,844)
+    team='客隊' if away else '主隊'
+    reach('第 2 排','seat','觀眾席第2排')
+    assert .8<pose(p)['elevation']<.9
+    wrong=do('02','mismatch',True)
+    assert '再看' in wrong['cue'] and p.locator(GUIDE).is_hidden()
+    do('00','matched')
+    reach('記分臺','board','記分臺')
+    assert pose(p)['elevation']==0
+    do(team,'plus',away)
+    assert p.locator(ALT).is_hidden()
     reach('交班','handover','大廳')
     final=do('交班','signed')
     assert '歸零' in final['cue'] and team in final['cue'] and p.locator(QUIT).is_hidden()

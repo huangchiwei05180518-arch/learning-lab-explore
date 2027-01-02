@@ -12,7 +12,7 @@
 | --- | --- |
 | [服飾店](https://huangchiwei05180518-arch.github.io/learning-lab-explore/island-plan.html#ground/clothing-shop/near) → [鄰里市場](https://huangchiwei05180518-arch.github.io/learning-lab-explore/island-plan.html#ground/market/near) | 調整街角前先看沿街接近區與近景切換。兩處共用部分教材，各有自己的落點、辨識與近景。站在市場入口要讀到市場。 |
 | [市中心站](https://huangchiwei05180518-arch.github.io/learning-lab-explore/island-plan.html#basement/metro-centre) → [校園站](https://huangchiwei05180518-arch.github.io/learning-lab-explore/island-plan.html#basement/metro-campus) | 由地面經樓梯到 B1，候車後進車廂。到站走回地面。相同 X、Z 之上的太空中心、觀月台與地下月台各自判定。 |
-| [影城](https://huangchiwei05180518-arch.github.io/learning-lab-explore/island-plan.html#upper/cinema) · [消防訓練塔](https://huangchiwei05180518-arch.github.io/learning-lab-explore/island-plan.html#upper/fire-station) · [上層跑道](https://huangchiwei05180518-arch.github.io/learning-lab-explore/island-plan.html#upper/sports) | 查樓梯、標高與上層可通行範圍。影城保留在商場。塔樓步道和跑道不重複計作地面占地。 |
+| [影城](https://huangchiwei05180518-arch.github.io/learning-lab-explore/island-plan.html#upper/cinema) · [消防訓練塔](https://huangchiwei05180518-arch.github.io/learning-lab-explore/island-plan.html#upper/fire-station) | 查樓梯、標高與上層可通行範圍。影城保留在商場。塔樓步道不重複計作地面占地。 |
 | [屋頂](https://huangchiwei05180518-arch.github.io/learning-lab-explore/island-plan.html#roof) → [空中抬升 12 公尺](https://huangchiwei05180518-arch.github.io/learning-lab-explore/island-plan.html#air//12) | 看飛行避障上界與選定抬升量的判定。另驗起降、移動相機及車輛通道。 |
 | [海面到深海](https://huangchiwei05180518-arch.github.io/learning-lab-explore/island-plan.html#ground/ecosystem-ocean/network) | 生態地點以觀察落點與步道連接。到海床再折返，沒開「場景資料」就不該請求封面。 |
 
@@ -41,7 +41,7 @@
 
 ## 圖面能證明什麼
 
-- 地面檢查可切換 **步行碰撞、近景載入、留白初篩、步行連線**。網格是格心取樣。地表、屋頂、近景及飛行間隔 0.5 m，捷運和展廊 0.1 m，跑道 0.25 m，地形 1 m。狹縫、邊界和門後動線仍以原判斷和實走為準。
+- 地面檢查可切換 **步行碰撞、近景載入、留白初篩、步行連線**。網格是格心取樣。地表、屋頂、近景及飛行間隔 0.5 m，捷運和展廊 0.1 m，地形 1 m。狹縫、邊界和門後動線仍以原判斷和實走為準。
 - 步行網保留既有導覽折點。補充路段用地面取樣找轉折，再以每步不超過 0.08 m 雙向驗證。標示距離為平面折線長，未計可動公車、等車時間和各館的室內動線。選「看中央廣場步行連線」顯示這張網上的最短連線，沒有改動遊戲導航。
 - 載入圖是無前區、無車、地面向北時的首次選擇。點落點可另查原始面向下的首選。已載入區保留、導覽、室內與交通中的優先順序由原引擎決定。個別接近範圍與預載入口可能重疊。
 - 屋頂圖為飛行避障判定上界，向上取至 0.1 m。空中圖依五個抬升量和原眼高計算通行。真實屋面、飛行中鏡頭平滑與降落條件另驗。

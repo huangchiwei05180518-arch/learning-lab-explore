@@ -1,17 +1,19 @@
 """Visible door, equipment and sightline checks. No pose restoration."""
 from math import remainder,pi
-from browser import GUIDE,USE,TOURS,act,check_arrival,exercise,pose,settle,visible_controls
+from browser import GUIDE,USE,TOURS,act,card,check_arrival,exercise,pose,settle,visible_controls
 from campus import press,view
 from career import turn_in_aisle,check_taps
 from crossings import transitions
 from visit_receipt import test_visit
 
 def next_stop(p,id,i,timeout=85000):
+    card(p)
     previous=p.locator(GUIDE).inner_text()
     act(p,'f')
     p.wait_for_function("""prev=>{
       const b=document.querySelector('#building-visit');
-      return !b.hidden&&![prev,'停下來'].includes(b.innerText);
+      return !b.hidden&&![prev,'停下來'].includes(b.innerText)||
+        b.hidden&&document.querySelector('#building-use:not([hidden])[data-equipment=gymGate]')!==null;
     }""",arg=previous,timeout=timeout)
     assert p.locator(GUIDE).inner_text()!='靠近走道再試'
     settle(p)

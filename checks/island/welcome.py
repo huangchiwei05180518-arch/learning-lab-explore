@@ -154,7 +154,7 @@ def measure(v):
             press(p, "#close-exhibit")
         else:
             row["route"] = []
-            for j in range(3):
+            for j in range(4):
                 row["route"].append(g("#building-visit").inner_text())
                 follow(p)
                 if j == 0:

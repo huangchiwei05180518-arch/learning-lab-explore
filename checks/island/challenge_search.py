@@ -6,7 +6,7 @@ from pathlib import Path
 import shutil
 from urllib.parse import urljoin, urlsplit, parse_qs
 
-from browser import server, sync_playwright, settle
+from browser import card_in, server, sync_playwright, settle
 from campus import press, save
 
 # These literals are the expected public labels, independent of the index.
@@ -211,12 +211,16 @@ def run(browser,site,width,out,kind,links):
                     assert '上車換檔' in row['action'],row
                     assert p.locator('#building-visit').is_visible()
                 if kind=='hoop':
+                    card_in(p,'#play-hoop',True)
+                    press(p,'#play-hoop')
                     go=p.locator('#play-hoop[data-at-hoop]')
                     go.wait_for(timeout=89000)
                     row['action']=go.inner_text()
                     assert '三站投籃' in row['action'],row
                     assert p.locator('#near-action:has-text("投籃")').is_visible()
                 if kind=='fence':
+                    card_in(p,'#play-fence',True)
+                    press(p,'#play-fence')
                     go=p.locator('#play-fence[data-at-piste]')
                     go.wait_for(timeout=78000)
                     row['action']=go.inner_text()
@@ -234,6 +238,8 @@ def run(browser,site,width,out,kind,links):
                     row['action']=go.inner_text()
                     assert '上板出發' in row['action'],row
                 if kind=='rally':
+                    card_in(p,'#play-court',True)
+                    press(p,'#play-court')
                     go=p.locator('#play-court[data-at-table]')
                     go.wait_for(timeout=78000)
                     row['action']=go.inner_text()

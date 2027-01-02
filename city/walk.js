@@ -58,7 +58,7 @@ import {cinemaVerticalZone,validMallElevation,stairEyeLevel,atStair,belt} from '
 import {mallRoomAt} from './mall-layout.js';
 import * as T from '../vendor/three.module.js';
 import {sportsPlan} from './architecture/arena-zones.js';
-import {stand,standLens,lobbyLift,onStandSteps,sportsAdvance,sportsFoot,sportsZone,sportsAction,sportsWater,waterPose,swimLimits,returnSwimFrame,sportsFrom,worldSports,sportsAirspace,sportsFlightArea,sportsGroundAt,sportsSkyFloor,CITY_SPORTS_SCALE} from './sports-integration.mjs?v=city-bia-visible-4';
+import {stand,standLens,lobbyLift,onStandSteps,sportsAdvance,sportsFoot,closedGate,gateStage,sportsZone,sportsAction,sportsWater,waterPose,swimLimits,returnSwimFrame,sportsFrom,worldSports,sportsAirspace,sportsFlightArea,sportsGroundAt,sportsSkyFloor,CITY_SPORTS_SCALE} from './sports-integration.mjs?v=city-bia-visible-4';
 import {batchMeshes, batchedCampus, overview} from './world.js?v=island-streets-1';
 import {canWalk,halls,hallAt,plazaTargets,plazaStart,sportsDoor,doors,enterRoom,outsideDoor,roomWalkable,roomAdvance,roomStep,pavilionRoof,facingDoor} from './places.js?v=island-streets-1';
 import {skiSeal,droneSeal,fieldDesks} from './challenge-labels.js?v=1';
@@ -799,7 +799,7 @@ export async function startWalk(canvas, onChange, onLost, {stage,cards=new Map()
 
   function indoorAdvance(x,z,elevation,tx,tz){
     if(place.room)return roomAdvance(place.room,x,z,elevation,tx,tz);
-    if(elevation===0&&closedAirDoor(x,z,tx,tz,equipment))return null;
+    if(elevation===0&&(closedAirDoor(x,z,tx,tz,equipment)||closedGate(x,z,tx,tz,equipment)))return null;
     return shuttle.blocks(tx,tz)?null:streetStep(x,z,elevation,tx,tz);
   }
   const useButton=viewer.querySelector('#building-use');
@@ -1049,7 +1049,10 @@ export async function startWalk(canvas, onChange, onLost, {stage,cards=new Map()
   let choice=null;
   function localWalk(p){
     if(choice&&(choice.x!==p.x||choice.z!==p.z||choice.y!==p.elevation))choice=null;
-    return choice?.path||arenaRound?.route(p)||duty.route(p)||rain.route(p)||care.route(p)||sale.itinerary(p)||blocks.walkAt(p);
+    const own=choice?.path||arenaRound?.route(p)||duty.route(p)||rain.route(p)||care.route(p)||sale.itinerary(p);
+    if(own)return own;
+    const walk=blocks.walkAt(p);
+    return walk?.admit?walk.admit(p,equipment):walk;
   }
   const visit=createVisit(place,guide,indoorAdvance,localWalk);
   function switchWalk(){
@@ -1402,6 +1405,7 @@ export async function startWalk(canvas, onChange, onLost, {stage,cards=new Map()
       sale:connecting?sale.prompt(place):null,
       clinicalEntry:district?.id==='hospital'&&onFoot&&!status&&!visit.moving&&!inTransit()&&care.entry?.(place),
       travelling:visit.travelling,
+      entryGate:connecting&&!arenaRound?gateStage(place,equipment):'',
       fireCrossing:onFoot&&!inTransit()&&fireCrossing(place),
       arriving:status==='loading'||visit.moving,
       guiding:visit.moving,path:visit.progress,gate:visit.gate,
@@ -1488,6 +1492,8 @@ export async function startWalk(canvas, onChange, onLost, {stage,cards=new Map()
     // visitors can back out before starting, or take the marked bypass.
     if(guide&&!visit.moving&&betweenAirDoors(place)&&
         (!equipment.active('waferAir')||equipment.pending('waferAir')))guide.hidden=true;
+    // The card is in hand. Swiping it is the only way on.
+    if(guide&&!visit.moving&&!visit.held&&!arenaRound&&gateStage(place,equipment)==='swipe')guide.hidden=true;
     if(guide&&!visit.moving&&!visit.held&&!useButton?.hidden&&
        (['studyCampDuty','startCamp','studyRain','studySale','roundUse'].includes(useButton?.dataset.equipment)||
         care.working&&(useButton.dataset.equipment==='studyCare'||
@@ -2672,7 +2678,11 @@ export async function startWalk(canvas, onChange, onLost, {stage,cards=new Map()
     wearingGown(){return equipment.active('waferGown');},
     bindAction,
     toStation(id,index,arrive,waypoint=false){
-      if(disposed||paused||labView||place.flying||!visit.toStation(id,index,arrive,waypoint))return false;
+      if(disposed||paused||labView||place.flying)return false;
+      const here=waypoint&&blocks.walkAt(place),stop=here&&here.id===id&&here.detour?.(place,index,equipment);
+      // Sent for a card first. Keep the keys on the scene, where E is next.
+      if(Number.isInteger(stop)&&stop!==index){index=stop;arrive=undefined;}
+      if(!visit.toStation(id,index,arrive,waypoint))return false;
       thumbs?.reset();keys.clear();tapKey='';lastTime=0;notify();refresh();return true;
     },
     stopAtStation(){

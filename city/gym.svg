@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="800" height="500" viewBox="0 0 800 500" role="img" aria-labelledby="title desc">
   <title id="title">知識島嶼體育館　正門示意</title>
-  <desc id="desc">白色波浪屋頂跨過球場和泳池。進門左邊是健身房，正前方樓梯上二樓，右邊經更衣區到泳池。</desc>
+  <desc id="desc">白色波浪屋頂跨過球場和泳池。進門先領卡，正前方刷卡進場，左邊是健身房，右邊經更衣區到泳池。</desc>
   <defs>
     <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#8cc7cd"/><stop offset="1" stop-color="#f6f4ce"/></linearGradient>
     <linearGradient id="glass" x2="0" y2="1"><stop stop-color="#1e515f"/><stop offset="1" stop-color="#6b9e9e"/></linearGradient>
@@ -22,12 +22,12 @@
   <path d="M311 276H490L477 364H324Z" fill="#173d49"/>
   <path d="M301 296H500L474 270H326Z" fill="#dc6936"/><path d="M301 296H500" stroke="#f2d697" stroke-width="6"/>
   <path d="M333 301V365M467 301V365" stroke="#de8346" stroke-width="13"/>
-  <path d="M355 365 383 320H417L445 365" fill="#669892"/>
-  <path d="M372 339H428M365 350H435M359 361H441" stroke="#e8c78e" stroke-width="4"/>
+  <path d="M360 334V365M386 334V365M414 334V365M440 334V365" stroke="#669892" stroke-width="8"/>
+  <path d="M365 346H381M391 346H409M419 346H435" stroke="#e8c78e" stroke-width="5"/>
   <g text-anchor="middle" font-family="system-ui,sans-serif" font-weight="750">
     <text x="400" y="108" font-size="45" fill="#164151">體育館</text>
     <g fill="#143e4a" font-size="29">
-      <text x="172" y="436">健身房</text><text x="400" y="436">上樓跑道</text><text x="632" y="436">游泳池</text>
+      <text x="172" y="436">健身房</text><text x="400" y="436">刷卡進場</text><text x="632" y="436">游泳池</text>
     </g>
   </g>
 </svg>

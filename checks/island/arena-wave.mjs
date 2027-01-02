@@ -7,8 +7,9 @@ import {blocks} from '../../city/architecture/blocks.js';
 import {builder} from '../../city/district-world.js';
 import {batchMeshes} from '../../city/world.js';
 import {sceneBytes,disposeBlock} from '../../city/architecture/resources.js';
-import {pitch,reach} from '../../city/architecture/arena-forms.js';
+import {edgeAt,along} from '../../city/architecture/arena-forms.js';
 import {sportsAdvance,sportsZone,stand as a,sportsSkyFloor} from '../../city/sports-integration.mjs';
+import {court} from '../../packages/sports-hall/v2/layout.mjs';
 import {roofAt} from '../../city/walk.js';
 
 // Test the actual flight query at both edges where the rail roof used to
@@ -47,9 +48,9 @@ for(const near of [false,true]){
     assert.ok(y>4.951&&y<rise-.466,'wave returns to the outer jamb '+y);
     edge.push(y);
     for(const pos of [2,4,6,8,10,12]){
-      const x=pos*pitch-reach+.012;
-      const taper=1-(x/reach)**2;
-      const end=sign>0?30.09+1.29*taper:-24.13-.96*taper;
+      const x=sign*(edgeAt(pos+14)-edgeAt(14))+edgeAt(14)+.012;
+      const taper=along(x);
+      const end=sign>0?30.09+1.29*taper:gym.footprint[2]-.53-.96*taper;
       for(const drop of [.328,.696]){
         const p=hit(x,gym.ceiling(x,end)-drop,end+sign,0,0,-sign*1.388);
         assert.ok(p,'open edge '+[x,end,drop]);
@@ -103,7 +104,7 @@ for(const sign of [-1,1]){
 console.log('PASS',feet,'spectator steps on both sides, three rows, barriers and return');
 
 // Check both nominal seated height and the walking camera against the
-// actual indoor meshes, including chair backs, guardrail and track soffit.
+// actual indoor meshes, including chair backs, guardrail and block signs.
 const list=[];
 const room=await block.load();
 for(const _ of room.build(list)){}
@@ -120,7 +121,7 @@ for(const side of [-1,1]){
     for(const z of [1.85,4.02,5.89,7.43]){
       for(const eye of [1.24,1.76]){
         const from=new Vector3(x,(i+1)*a.rise+eye/gym.heightScale,z*side);
-        for(const end of [[0,.201,0],[0,1.68,11.72],[0,1.68,-11.72],[-6.62,.33,1.548],[6.62,.33,1.548]]){
+        for(const end of [[0,.201,0],[0,1.68,court.ring-.6],[0,1.68,.6-court.ring],[-6.62,.33,1.548],[6.62,.33,1.548]]){
           const v=new Vector3(...end).sub(from);
           const ray=new Raycaster(from,v.clone().normalize(),.025,v.length());
           ray.layers.enableAll();rays++;

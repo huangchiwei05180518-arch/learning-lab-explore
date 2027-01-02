@@ -12,7 +12,8 @@ import {streetStep,flightClear,roofAt} from '../../city/walk.js';
 import {sportsPlan} from '../../city/architecture/arena-zones.js';
 import {pathTo} from '../../city/architecture/visits.js';
 import {createEquipment} from '../../city/architecture/equipment.js';
-import {changing,rinseBay,rinsePoint,footBath,hallTurns,poolTurns,showerTurns,returnTurns} from '../../city/architecture/arena-kit.js';
+import {basin} from '../../city/sports-integration.mjs';
+import {turnstile,concourse,changing,rinseBay,rinsePoint,footBath,hallTurns,poolTurns,showerTurns,returnTurns} from '../../city/architecture/arena-kit.js';
 
 const list=[];
 const programme=await blocks.find(b=>b.site===gym).load();
@@ -37,11 +38,12 @@ function seen(p,q){
 const targets=[[26.66,26.22],[29.08,26.22],[31.50,26.22],[29.08,28.47],[28.51,17.61],[26.881,17.56]]
   .flatMap(([x,z])=>[.58,1.37,1.84].map(h=>[x,z,h]));
 for(const [where,probes] of Object.entries({
-  track:[[13.428,18.828,4.6],[15.3,18.82,4.6],[15.3,14.45,4.6],[15.3,12,4.6],[15.3,17.5,4.6],[15.27,8,4.6],[15.34,1,4.6]],
+  // The concourse replaces the old upper track, seen from every approach.
+  concourse:[[0,19.6],[8,19.6],[15.25,19.6],[15.25,24],[16.44,19.6],[13.6,27.8],[11.659,0],[-15.5,0,3*.405]],
   lobby:[[16.44,21],[16.44,20.8],[16.44,19.9],[16.44,20.56],[16.44,22.1],[16.44,22.5]],
-  deck:[[24.5,8.51],[24.46,12.29],[25.36,12.66],[24.65,12.99],[26.34,12.35],[22.81,12.5]],
+  deck:[[24.5,11.04],[19.56,-15.3],[32.5,-15.3],[32.5,10.4],[24.46,12.29],[25.36,12.66],[24.65,12.99],[26.34,12.35],[22.81,12.5]],
   cutaway:[[30,18,18],[29.5,26,18],[26,28,12]],
-  facade:[[27,31,0],[38,24,2],[38,23.2,4]]
+  facade:[[27,31,0],[35,24,2],[35,23.2,4],[35.4,18,3],[31,31,5]]
 })){
   for(const p of probes)for(const dest of targets)
     assert.ok(!seen(p,dest),where+' open line '+p+' to '+dest);
@@ -63,7 +65,7 @@ for(const z of [11.1548,11.39]){
 const [walk]=programme.walks;
 const user=(u,v)=>{const [x,z]=gym.world(u,v);return{x,z,elevation:0,mode:'walk',yaw:0,pitch:0};};
 const place=user(0,0),equipment=createEquipment(place);
-const water=model.children.filter(m=>m.userData.motion==='proximity');
+const water=model.children.filter(m=>m.userData.motion==='proximity'&&!m.userData.lock);
 assert.equal(water.length,1);
 equipment.register(water[0]);
 function running(x,z,h=0,flying=false){
@@ -84,7 +86,9 @@ assert.equal(inside.fixtureAt(user(...changing.locker))[0],'locker');
 
 // Observe the generated route, not a copy of the corners. Ignore the
 // bay at which the walk actually ends. Free walking still reaches both.
-for(const [from,to] of [[6,7],[9,10],[7,12]]){
+const at=name=>walk.stops.findIndex(([label])=>label===name);
+const locker=at('到更衣區'),out=walk.stops.length-1;
+for(const [from,to] of [[locker-1,locker],[locker+2,locker+3],[locker,out]]){
   const [,x,z,,,elevation=0]=walk.stops[from],goal=walk.stops[to];
   const route=pathTo({x,z,elevation},walk,goal,streetStep);
   assert.ok(route.length);
@@ -101,7 +105,7 @@ for(const [from,to] of [[6,7],[9,10],[7,12]]){
   console.log('PASS dry route',goal[0],route.length,'legs');
 }
 const lobby=[16.44,21],pool=[24.5,11.15];
-const route=[lobby,...hallTurns,showerTurns[0],changing.locker,...showerTurns,rinsePoint,
+const route=[turnstile.stop,turnstile.inner,[0,concourse],[16.44,concourse],lobby,...hallTurns,showerTurns[0],changing.locker,...showerTurns,rinsePoint,
   showerTurns.at(-1),...returnTurns,...poolTurns,pool];
 function pass(from,to){
   assert.equal(streetStep(...gym.world(...from),0,...gym.world(...to)),0,'turn '+from+' to '+to);
@@ -114,16 +118,16 @@ for(const start of [lobby,pool,[20.41,21],...Array.from({length:rinseBay.count},
   [rinseBay.start+(i+.5)*rinseBay.width,rinsePoint[1]+.38])]){
   const p=user(...start);
   const index=walk.freeStep(p,1,false);
-  assert.ok([7,8,9].includes(index),'wayfinding at '+start);
+  assert.ok([locker,locker+1,locker+2].includes(index),'wayfinding at '+start);
   const steps=pathTo(p,walk,walk.stops[index],streetStep);
   assert.ok(steps.length,'guide from '+start);
   console.log('PASS manual to guide',start,walk.entranceLabel(p,index)||walk.stops[index][0]);
 }
-assert.equal(walk.freeStep(user(px,21),7,false),7,'keep 07 until reaching the bench');
-assert.equal(walk.freeStep(user(...changing.locker),7,false),8);
+assert.equal(walk.freeStep(user(px,21),locker,false),locker,'keep 07 until reaching the bench');
+assert.equal(walk.freeStep(user(...changing.locker),locker,false),locker+1);
 for(const guided of [false,true]){
-  assert.equal(walk.freeStep(user(px,16),9,guided),12,'outbound to the front door');
-  assert.equal(walk.freeStep(user(px,21),8,guided),8,'returning to the pool');
+  assert.equal(walk.freeStep(user(px,16),locker+2,guided),out,'outbound to the front door');
+  assert.equal(walk.freeStep(user(px,21),locker+1,guided),locker+1,'returning to the pool');
 }
 for(const [from,to] of [[[17,21],[25,21]],[[23.5,12],[29.08,26.16]],[[20,24],[24,24]]]){
   for(const [a,b] of [[from,to],[to,from]])

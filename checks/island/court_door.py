@@ -80,7 +80,7 @@ def run(browser, url, dest, case, version, width):
             follow(p)
         else:
             # The request must start on the approach. The door and the
-            # same three-dimensional stair stay visible while it is held.
+            # same turnstile line stay visible while it is held.
             walk(p,'w','x',-48.01,-1)
             p.wait_for_function("crossings.some(m=>m.phase==='interior-request')")
             assert len(held)==1

@@ -1,43 +1,39 @@
-export const height=4.6;
+// Option A: one compact ground floor, 3,082 m² in the city at 1.0517 m to
+// one unit. The front door stays at z 29.4. Zone edges below are derived
+// from court and pool sizes; checks/island/gym-plan-a.md lists the sources.
+export const hall={x1:-26.57,x2:34,z1:-16.6,z2:29.4};
 export const spawn={x:0,z:27.7,level:0};
-export const stair={x1:-2,x2:2,z1:21,z2:26.8};
-export const outer={x1:-16,x2:16,z1:-21,z2:21};
-export const inner={x1:-10.8,x2:10.8,z1:-15.6,z2:15.6};
-export const ground={x1:-36.8,x2:36.8,z1:-23.4,z2:29.4};
-export const trackPosts=Object.freeze([-1,1].flatMap(x=>[-1,1].map(z=>({x:x*15.38,z:z*20.04,width:.86}))));
-export const postBarriers=trackPosts.map(p=>({x1:p.x-p.width/2,x2:p.x+p.width/2,z1:p.z-p.width/2,z2:p.z+p.width/2}));
+export const ground={x1:hall.x1+.2,x2:hall.x2-.2,z1:hall.z1+.2,z2:hall.z2};
+// Half sizes from the court centre: 28 x 15 m, ring centre 1.575 m inside
+// the end line, free-throw line at 5.8 m and a 6.75 m three-point arc.
+export const court={side:7.13,end:13.31,ring:11.81,rim:.214,ringY:2.9,key:2.33,foul:7.795,
+  circle:1.711,arc:6.418,corner:6.275};
+// One 13.4 x 6.1 m court with its net across the middle.
+export const shuttleCourt={x:-21.6,z:-8.06,side:2.9,end:6.37,single:2.463,short:1.883,long:5.648,post:1.474,middle:1.449};
+// The far face of each partition also bounds the two side wings.
+export const wings={west:-16.5,east:18,divider:.5};
 export const barriers=[
- {x1:17.64,x2:18.36,z1:-23,z2:19},{x1:17.64,x2:18.36,z1:23,z2:29},
- {x1:18,x2:22,z1:13.65,z2:14.35},{x1:27,x2:36.8,z1:13.65,z2:14.35},
- {x1:22,x2:33,z1:-16,z2:7},
- {x1:-18.34,x2:-17.66,z1:-23,z2:-12},{x1:-18.34,x2:-17.66,z1:-7,z2:9},
- {x1:-18.34,x2:-17.66,z1:14,z2:29},{x1:-36.8,x2:-18,z1:-2.34,z2:-1.66}
+ {x1:17.64,x2:18.36,z1:-16.4,z2:19},{x1:17.64,x2:18.36,z1:23,z2:29},
+ {x1:18,x2:22,z1:13.65,z2:14.35},{x1:27,x2:33.8,z1:13.65,z2:14.35},
+ // Pool coping. The clear length between the two touch walls is 25 m.
+ {x1:20.5,x2:31.5,z1:-14.55,z2:9.53},
+ {x1:-16.84,x2:-16.16,z1:-16.4,z2:-12},{x1:-16.84,x2:-16.16,z1:-7,z2:9},
+ {x1:-16.84,x2:-16.16,z1:14,z2:29},{x1:-26.37,x2:-16.5,z1:.16,z2:.84}
 ];
+export const tank=barriers[4];
 const is=(x,z,b)=>x>b.x1&&x<b.x2&&z>b.z1&&z<b.z2;
 export function step(p,x,z){
- const upper=p.level!==0;
- const slope=x>stair.x1&&x<stair.x2&&z>=stair.z1&&z<stair.z2;
- if(slope&&(p.level===1||(p.level===0&&p.z>=stair.z2-.18)||(p.level===2&&p.z<=stair.z1+.18)))return{x,z,level:1,y:height*(stair.z2-z)/(stair.z2-stair.z1)};
- if(slope)return null;
- if(upper){
-  if(p.level===1&&z>=stair.z2&&is(x,z,ground))return{x,z,level:0,y:0};
-  if((p.level===2||z<=stair.z1)&&is(x,z,outer)&&!is(x,z,inner))return{x,z,level:2,y:height};
-  return null;
- }
- if(is(x,z,ground)&&!barriers.some(b=>is(x,z,b))&&!postBarriers.some(b=>is(x,z,b)))return{x,z,level:0,y:0};
- return null;
+ // Only the spectator seating rises above this floor; it has its own steps.
+ if(p.level!==0||!is(x,z,ground)||barriers.some(b=>is(x,z,b)))return null;
+ return {x,z,level:0,y:0};
 }
-export function area(p){
- if(p.level===2)return'2F · 環形跑道';
- if(p.level===1)return'樓梯';
- const {x,z}=p;
- if(x>18&&z<14)return'1F · 游泳池';
- if(x>18&&z<25)return'1F · 更衣與淋浴';
- if(x<-18&&z<-2)return'1F · 羽球場';
- if(x<-18&&z>=-2)return'1F · 健身房';
- if(Math.abs(x)<12&&z>-17&&z<16)return'1F · 籃球場';
- if(z>21)return'1F · 大廳';
+export function area({x,z}){
+ if(x>wings.east&&z<14)return'1F · 游泳池';
+ if(x>wings.east)return'1F · 更衣與淋浴';
+ if(x<wings.west)return z<wings.divider?'1F · 羽球場':'1F · 健身房';
+ if(Math.abs(x)<10.5&&z>-16&&z<15.6)return'1F · 籃球場';
+ if(z>17.4)return'1F · 大廳';
  return'1F · 共用走廊';
 }
 // The guided tour uses the same movement and floor constraints as free walking.
-export const route=[[-5,27.4,'離開大廳，從樓梯側邊進球場'],[-5,11,'到籃球場，往上看到二樓欄杆'],[-5,27.6,'回大廳，準備上樓'],[0,27.6,'沿樓梯上二樓'],[0,19.5,'開始沿著挑高球場繞行'],[13.4,19.2,'二樓跑道：往樓下可以看球場'],[13.4,-18.6,'沿外圈繼續走'],[-13.4,-18.6,'轉過北端'],[-13.4,19.1,'回到南端'],[0,19.5,'完成一圈，回原樓梯'],[0,27.8,'從同一座樓梯回到一樓'],[15.5,25.4,'循大廳東側往更衣區'],[16.8,21,'從乾區進更衣區'],[23.5,21,'通過更衣區和淋浴通道'],[24.5,11.4,'來到泳池南側，看見池邊'],[24.5,20.7,'循更衣區回程'],[16.8,21,'沿走廊回大廳'],[15.5,25.4,'返回大廳'],[0,27.7,'試走完成：球場、跑道和泳池皆可到達']];
+export const route=[[0,27.7,'從正門進大廳'],[0,19.6,'通過刷卡閘門'],[-5,11,'到籃球場'],[0,19.6,'回到閘門內側'],[16.44,19.6,'往更衣區'],[24.5,11.4,'來到泳池南側，看見池邊'],[16.44,19.6,'循更衣區回程'],[0,27.7,'通過閘門回大廳']];

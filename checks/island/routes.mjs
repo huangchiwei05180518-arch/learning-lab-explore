@@ -103,7 +103,7 @@ for(const walk of [...walks,...local]){
       assert.equal(metroLevel(current.x,current.z,current.elevation),'B1',message);
     }else if(walk.id==='sports'){
       const p=sportsFrom(current.x,current.z,current.elevation);
-      assert.equal(p.level,current.elevation===0?0:2,message);
+      assert.equal(p.level,current.elevation===0?0:1,message);
     }else assert.ok(validMallElevation(current.x,current.z,current.elevation),message);
     if(walk.id==='police-station'){
       const here={...current,yaw:stop[3]},atBoard=stop[0]==='玩路口棋盤';

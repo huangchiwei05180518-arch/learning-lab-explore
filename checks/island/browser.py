@@ -342,13 +342,34 @@ def act(page, key):
         page.keyboard.press(key)
 
 
+def card(page):
+    """The sports hall stays shut until a card is taken and swiped."""
+    use = page.locator(USE)
+    if use.is_visible() and use.inner_text() in ('領示範號碼牌', '刷卡進場'):
+        act(page, 'e')
+        settle(page)
+
+
+def card_in(page, entry, going=False):
+    """Pick a game in the foyer: its button leads to the desk, then the gate."""
+    button = page.locator(entry)
+    for key in ('gymPass', 'gymGate'):
+        if not going:
+            button.tap() if page.evaluate('navigator.maxTouchPoints') else button.click()
+        going = False
+        page.locator(USE+'[data-equipment='+key+']').wait_for(timeout=90000)
+        settle(page)
+        card(page)
+
+
 def follow(page):
+    card(page)
     previous = page.locator(GUIDE).inner_text()
     act(page, 'f')
     page.wait_for_function("""label=>{
        const b=document.querySelector('#building-visit');
        return !b.hidden&&![label,'停下來'].includes(b.innerText)||
-         b.hidden&&document.querySelector('#building-use:not([hidden])[data-equipment="waferAir"]')!==null;
+         b.hidden&&document.querySelector('#building-use:not([hidden]):is([data-equipment="waferAir"],[data-equipment="gymGate"])')!==null;
     }""", arg=previous, timeout=33000)
     settle(page)
     assert page.locator(GUIDE).inner_text() != '靠近走道再試', previous

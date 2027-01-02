@@ -1,6 +1,6 @@
 """From the gym door to a stamped lesson with genuine keyboard/pointer input."""
 from PIL import Image
-from browser import act,choose,follow,plaza,pose,settle,visible_controls,USE,GUIDE
+from browser import act,card_in,choose,follow,plaza,pose,settle,visible_controls,USE,GUIDE
 from campus import at,press,view
 from visit_receipt import test_visit
 
@@ -68,6 +68,7 @@ def check(v):
     v.weight('gym')
     if v.w==320:
         follow(p);note('lobby')
+    card_in(p,ENTRY)
     press(p,ENTRY)
     g(ENTRY+'[data-at-piste]').wait_for(timeout=109000)
     settle(p)

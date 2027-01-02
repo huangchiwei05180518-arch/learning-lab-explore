@@ -7,6 +7,7 @@ import {gym} from '../../city/architecture/sites.js';
 import {blocks} from '../../city/architecture/blocks.js';
 import {disposeBlock} from '../../city/architecture/resources.js';
 import {batchMeshes} from '../../city/world.js';
+import {changing} from '../../city/architecture/arena-kit.js';
 import {eyeHeight,walkingHeight} from '../../city/terrain.js';
 import {streetStep} from '../../city/walk.js';
 import {basin,returnSwimFrame,sportsAdvance,sportsAction,sportsFrom,sportsWater,swimLimits,waterPose} from '../../city/sports-integration.mjs';
@@ -16,7 +17,7 @@ for(const [name,a,b,expected] of [
   ['changing partition',[20.4,12.81],[20.4,15.07],null],
   ['shower stall',[29,26.4],[31.41,26.4],null],
   ['cut the corner',[18.63,19.36],[18.72,19.285],null],
-  ['dry crossing of basin',[24.35,8.2],[24.35,-17.2],null],
+  ['dry crossing of basin',[24.35,10.9],[24.35,-15.2],null],
   ['clear the jamb',[18.99,19.56],[18.85,19.81],0],
   ['changing door',[20.4,20.88],[16.6,20.88],0],
   ['pool door',[24.5,12.81],[24.5,15.07],0]
@@ -33,13 +34,13 @@ const saved=gym.world(18.73,11.13);
 assert.equal(streetStep(...saved,0,...gym.world(18.88,11.13)),0);
 assert.equal(streetStep(...saved,0,...gym.world(18.71,11.13)),null);
 assert.equal(streetStep(...saved,0,...gym.world(16,11.13)),null);
-assert.equal(streetStep(...gym.world(24.35,9.2),0,...gym.world(24.35,6.99)),null);
+assert.equal(streetStep(...gym.world(24.35,basin.z2+2.2),0,...gym.world(24.35,basin.z2-.01)),null);
 console.log('PASS wet wing: two-way sweeps, short diagonal, saved clearance and two open gates');
 
 const edge=swimLimits,span=basin.x2-basin.x1;
 const xyz=p=>[p.x,p.z,p.elevation];
 for(let lane=0;lane<5;lane++)for(const fromSouth of [true,false]){
-  const u=basin.x1+span*(lane+.5)/5,z=fromSouth?8.6:-16.7;
+  const u=basin.x1+span*(lane+.5)/5,z=fromSouth?basin.z2+1.6:basin.z1-.7;
   const here=fromSouth?'south':'north',there=fromSouth?'north':'south';
   const bank=[...gym.world(u,z),0];
   assert.equal(sportsAction(...bank),here+'Entry');
@@ -93,7 +94,7 @@ const corner=Math.max(...[[1280,900],[390,844],[320,568],[844,390],[800,360]].ma
     const angle=p.pitch+adjust.tilt;
     const y=eyeHeight/gym.scale-1.24;
     const project=(level,distance)=>h*(1-Math.tan(Math.atan2(level-y,distance)-angle)/Math.tan(camera.fov*Math.PI/360))/2;
-    assert.ok(project(4.21,13.605-edge.z2)>(w<h?110:36),'changing-room sign below HUD');
+    assert.ok(project(changing.lintel.y+changing.lintel.height/2,13.605-edge.z2)>(w<h?110:36),'changing-room sign below HUD');
     assert.ok(project(-.1,basin.z2-.16-edge.z2)<h-Math.min(82,h*.15),'water in frame');
     assert.equal(frame({...p,pitch:-.91}),undefined,'free downward look');
     assert.equal(frame({...p,yaw:gym.heading}),undefined,'no adjustment facing away');

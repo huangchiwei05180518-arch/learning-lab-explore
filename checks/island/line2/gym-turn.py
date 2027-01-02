@@ -1,7 +1,7 @@
-"""Follow the public tour, leaving the desk on foot to climb the west stand."""
+"""Follow the public tour, leaving the turnstiles on foot to climb the west stand."""
 import json,subprocess
 from foot import *
-from browser import check_arrival,USE
+from browser import check_arrival,card,USE
 from visit_receipt import test_visit
 
 def plan():
@@ -29,7 +29,7 @@ def stand_walk(v,layout):
         allowed=lambda y:-.001<=y<=m['rows']*m['rise']*k+.001 and abs(y-round(y*3/(k*m['rise']))*m['rise']*k/3)<.001
         pos=walk(v,key,goal,margin=.25,height=allowed if stairs else h)
         assert abs(pos[key]-goal)<.266 and abs(pos['elevation']-h)<.001,(goal,pos)
-    go('x',-3.99);go('z',m['turn']);go('x',-m['lane'])
+    go('z',m['turn']);go('x',-m['lane'])
     look(p,pi/2,.04);capture(v,'walkway')
     go('z',0)
     look(p,pi,.052);capture(v,'riser')
@@ -60,11 +60,13 @@ def check(v):
     look(p,1.369,.415);capture(v,'brim')
     look(p,initial['yaw'],initial['pitch'])
     # Training bays precede the exit. Their number can change.
-    equipment={'gymPass','netLine','locker','span','fence','serve'}
+    equipment={'gymPass','gymGate','netLine','locker','span','fence','serve'}
     tested=set()
     for i,stop in enumerate(layout['stops'],1):
         button=p.locator(GUIDE).inner_text()
-        assert button==stop[0],(button,stop)
+        # Two legs are announced by the landmark on the way, not the stop's name.
+        said={'到更衣區':'到 07 置物櫃','到泳池看屋頂':'經沖身道到泳池'}.get(stop[0],stop[0])
+        assert button==said,(button,stop)
         snap=guide(v,'stop-%02d'%i)
         check_arrival(p,'sports',i)
         q=snap['pose']
@@ -82,14 +84,16 @@ def check(v):
             act(p,'e');settle(p)
             tested.add(key)
             assert active['text']!=snap['text'] and p.locator(USE).inner_text()==snap['text']
-        if key=='gymPass':
+            # Keep the card, and the gate open, for the rest of the tour.
+            card(p)
+        if key=='gymGate':
             stand_walk(v,layout)
             v.weight('spectators')
-        for tag,a,b in {1:[('outside',-pi/2,.17)],6:[('gallery',-.137,-.28),('roof',-pi/2,.52)],
-                        7:[('end-window',-pi/2,.163)],9:[('pool-window',.012,.164)],
+        for tag,a,b in {1:[('outside',-pi/2,.17)],7:[('gallery',-.137,-.28),('roof',-pi/2,.52)],
+                        8:[('end-window',-pi/2,.163)],10:[('pool-window',.012,.164)],
                         len(layout['stops']):[('street',1.552,.628)]}.get(i,[]):
             look(p,a,b);capture(v,tag)
-        if i in (1,6,7,9):look(p,stop[3],stop[4])
+        if i in (1,7,8,10):look(p,stop[3],stop[4])
     q=pose(p)
     assert tested==equipment,tested
     assert v.data['steps'][-1]['tag']=='street'

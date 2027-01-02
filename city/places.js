@@ -18,7 +18,7 @@ export const halls = {
   physics: {name:'物理實驗樓', room:'量子實驗室', title:'電子雙縫實驗', action:'操作雙縫實驗', image:'bench', alt:'側看操作台上的電子源、狹縫隔板與偵測屏。', x:labFloor.position[0], station:labFloor.world(0,-5.2)},
   museum: {name:'博物館', room:'雕塑展廳', title:'迴帶', action:'近看《迴帶》', image:'ribbon', alt:'銅色的扭帶雕塑陳列在博物館展座上。', x:8, station:[8,-6]},
   'art-gallery':{name:'美術館',room:'光影展廳',title:'皮影小試驗',action:'試皮影',image:'art-gallery',alt:'光影展廳內的燈、影偶和投影幕。',x:0,station:[0,-5.8]},
-  sports: {name:'體育館',room:'入口',title:'體育館',action:'朝門口前進',image:'gym',alt:'體育館波浪屋頂和正門示意。入門左邊是健身房，樓梯上跑道，右邊經更衣區到泳池。',x:sportsDoor.x,sign:sportsSign,pickBounds:[sportsBounds[0],sportsBounds[1],sportsBounds[2],sportsBounds[3],sportsRoofTop],station:[sportsDoor.x,sportsDoor.z]}
+  sports: {name:'體育館',room:'入口',title:'體育館',action:'朝門口前進',image:'gym',alt:'體育館波浪屋頂和正門示意。進門在服務臺領卡，中間閘門刷卡進場，左邊是健身房，右邊經更衣區到泳池。',x:sportsDoor.x,sign:sportsSign,pickBounds:[sportsBounds[0],sportsBounds[1],sportsBounds[2],sportsBounds[3],sportsRoofTop],station:[sportsDoor.x,sportsDoor.z]}
 };
 
 export const plazaStart={x:-6.8,z:7.6,yaw:Math.atan2(1.2,7.6),pitch:.015};

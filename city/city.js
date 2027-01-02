@@ -645,7 +645,7 @@ function syncCourt(s){
   for(const [key,{entry,go,start,tag}] of Object.entries(sports)){
     const here=onCourt(s,key);
     entry.hidden=!engine||!!s.arenaRound||s.skate||!s.sports||s.flying||s.arriving||s.inspection||s.roomUnavailable||
-      !here&&s.sports!=='1F · 大廳'&&(key==='basket'||s.sports!=='入口外');
+      !here&&s.sports!=='1F · 大廳'&&s.entryGate!=='open'&&(key==='basket'||s.sports!=='入口外');
     if(key==='basket'&&!entry.hasAttribute('aria-busy'))entry.disabled=!!busyShooting(s);
     entry.toggleAttribute(tag,here);
     if(!entry.hidden&&!entry.disabled)setText(entry,here?start:go);
@@ -929,10 +929,12 @@ function showState(next){
   roundAlt.hidden=!patrol?.alt;
   if(!roundAlt.hidden)setText(roundAlt,patrol.alt);
   roundQuit.hidden=!patrol?.note||patrol.done||patrol.quit===false;
+  const gateNote=engine&&!cameraMode&&!expansion.active&&!next.inspection&&
+    ({card:'閘門關著，先到左邊服務臺領卡再回來刷。',swipe:'閘門關著，按「刷卡進場」等燈變綠再走。'})[next.entryGate];
   const flatLab=inLab&&next.roomUnavailable&&next.near==='physics';
   const recovery=flatLab?'可先讀圖解，或按「原地重試」。'
     :touring?'可按「原地重試」，或先回廣場。':'可先按「觀察」閱讀，或按「原地重試」。';
-  const cue=path?path.label:next.pausedWalk?(touchGuide?'已停步，點「下一步」繼續。':'已停步，按 F 繼續。'):next.selectedWalk?(touchGuide?'點「下一步」出發，再點一次停下。':'按 F 出發，再按一次停下。'):patrol?.note?patrol.note:order?.note?order.note:next.clinicalEntry?(entryPrompt||'門診和衛教走正門，急診在左側。'):entryPrompt||(next.door?'你在'+rooms[next.door].name+'門外，身後是中央廣場。':'')||wayNote||entrance||(guided?(next.roomUnavailable?recovery:
+  const cue=path?path.label:next.pausedWalk?(touchGuide?'已停步，點「下一步」繼續。':'已停步，按 F 繼續。'):next.selectedWalk?(touchGuide?'點「下一步」出發，再點一次停下。':'按 F 出發，再按一次停下。'):patrol?.note?patrol.note:gateNote?gateNote:order?.note?order.note:next.clinicalEntry?(entryPrompt||'門診和衛教走正門，急診在左側。'):entryPrompt||(next.door?'你在'+rooms[next.door].name+'門外，身後是中央廣場。':'')||wayNote||entrance||(guided?(next.roomUnavailable?recovery:
     waiting?'正在準備導覽，載入後可以跟著走。':next.guiding?'沿著走道前進，隨時可以停下來。':
     twoThumbs?'左手推搖桿，右側滑動轉向。按「下一步」跟著走。':
     touchGuide?'按「下一步」跟著走，也能用箭頭自由探索。':'按 F 跟著走，也能用方向鍵自由探索。'):
@@ -1966,8 +1968,8 @@ if(sportsGuide){
   sportsGuide.append(goBia,status);
   // Coordinates are in the same local model as the sports collision geometry.
   const stops=[
-    ['到籃球場投籃點',-5,11,0,12.3],
-    ['到泳池南側梯前乾岸',24.5,8.5,24.5,6.4],
+    ['到籃球場投籃點',-5,9.07,0,11.81],
+    ['到泳池南側梯前乾岸',24.5,11.04,24.5,8.93],
     ['到健身區',-20,7,-22.75,11.55]
   ];
   for(const [label,x,z,tx,tz] of stops){
