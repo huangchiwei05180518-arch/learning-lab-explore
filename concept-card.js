@@ -80,6 +80,40 @@
   dialog.scrollTop=0;close.focus({preventScroll:true});
   return true;
  }
+
+ // 知識卡內文提到觀念時（data/concept-pages.json 的 cardMentions），把那幾個字接到觀念卡。
+ // 知識卡本身的元件不改：搜尋頁的卡片（#inline-card-ID）與文章裡的卡片（#eco-card-ID）出現後才加連結。
+ const mentions=D.mentions||{};
+ const SKIP='a,button,summary,h2,h3,h4,figure,figcaption,.card-label';
+ function linkText(root,text,id){
+  const walk=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);
+  for(let n=walk.nextNode();n;n=walk.nextNode()){
+   const at=n.data.indexOf(text);
+   if(at<0||n.parentElement.closest(SKIP))continue;
+   const rest=n.splitText(at);rest.splitText(text.length);
+   const a=el('a','concept-term',text);a.href=`${D.route}?concept=${id}#route-${id}`;a.dataset.conceptCard=id;
+   a.setAttribute('aria-label',`${text}：打開「${concepts[id].name}」觀念卡`);
+   rest.replaceWith(a);return true;
+  }
+  return false;
+ }
+ function linkCard(node,cardId){
+  if(node.dataset.conceptLinked)return;node.dataset.conceptLinked='1';
+  const body=node.querySelector('.inline-card-reading')||node;
+  for(const m of mentions[cardId]||[]){
+   if(!concepts[m.concept]||body.querySelector(`[data-concept-card="${m.concept}"]`))continue;
+   for(const t of m.text)if(linkText(body,t,m.concept))break;
+  }
+ }
+ function scanCards(){
+  for(const cardId of Object.keys(mentions)){
+   for(const node of document.querySelectorAll(`#inline-card-${CSS.escape(cardId)},#eco-card-${CSS.escape(cardId)}`))linkCard(node,cardId);
+  }
+ }
+ if(Object.keys(mentions).length){
+  const start=()=>{scanCards();new MutationObserver(scanCards).observe(document.body,{childList:true,subtree:true});};
+  if(document.readyState==='loading')addEventListener('DOMContentLoaded',start,{once:true});else start();
+ }
  window.ConceptCard={open,has:id=>Boolean(concepts[id])};
 
  document.addEventListener('click',e=>{
