@@ -3,19 +3,20 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="description" content="在同一張互動生態剖面上從高山看向海底，近看溪湖、草坡與沙丘、河口、潮間帶、淺海礁面與深海熱泉。">
+  <meta name="description" content="在同一張生態剖面上從高山看到深海，近看森林、溪湖、草坡與沙丘、河口、潮間帶、淺海礁面與深海熱泉的環境和生物。以臺灣的山海為例。">
   <meta name="color-scheme" content="dark">
-  <title>臺灣生態剖面｜互動知識實驗室</title>
-  <link rel="stylesheet" href="ecology-profile.css?v=7">
+  <title>生態剖面：從高山到深海｜互動知識實驗室</title>
+  <link rel="stylesheet" href="ecology-profile.css?v=8">
   <link rel="stylesheet" href="article-card-return.css">
   <script src="content-catalog.js?v=card-format-3" defer></script>
   <script src="knowledge-card-data.js?v=card-format-4" defer></script>
   <script src="scene-observations.js" defer></script>
+  <script src="ecology-scene-guides.js?v=1" defer></script>
   <script src="mountain-bands-data.js" defer></script>
   <script src="content-route-data.js" defer></script><script src="article-card-return.js?v=5" defer></script>
   <script src="ecosystem-map-return.js" defer></script>
   <script src="ecology-reading-context.js?v=return-base-1" defer></script>
-  <script src="ecology-profile.js?v=habitat-entry-1" type="module"></script>
+  <script src="ecology-profile.js?v=scene-guide-1" type="module"></script>
 </head>
 <body>
   <header class="profile-site">
@@ -30,8 +31,8 @@
   <main class="profile-main" data-profile-card-links>
     <div class="profile-intro">
       <div>
-        <h1>從高山到深海：臺灣生態剖面</h1>
-        <p>沿著地圖從高山走到海底，看看動植物住的地方（棲地）有什麼不同。點地圖上的位置近看，也可以按名稱找。</p>
+        <h1>生態剖面：從高山到深海</h1>
+        <p>從高山、森林、溪湖到河口、岩岸和深海，光、水和溫度都不一樣，住在那裡的生物也跟著不同。點地圖上的一處，看那裡的環境和生物。這張剖面以臺灣的山海為例。</p>
       </div>
       <button id="profile-trail-start" type="button" hidden>走一遍山海路線</button>
     </div>
@@ -110,7 +111,7 @@
             <span class="profile-desktop-hint">拖曳或按方向鍵移動，按＋、－縮放。</span>
             <span class="profile-touch-hint">按「操作地圖」即可拖曳或用雙指縮放，再按一次恢復滑頁。</span>
           </span>
-          <span>臺灣棲地示意，地形、海拔、水深和生物大小經過簡化。</span>
+          <span>原創示意，以臺灣的山海為例；地形、海拔、水深和生物大小經過簡化。</span>
         </figcaption>
       </figure>
       <section class="profile-inspector" id="profile-inspector" aria-labelledby="profile-location" hidden>
@@ -142,8 +143,29 @@
         </div>
       </section>
     </div>
+    <section class="profile-guide" id="profile-guide" aria-labelledby="profile-guide-title" hidden>
+      <h2 class="profile-sr" id="profile-guide-title">認識這裡</h2>
+      <div class="profile-guide-grid">
+        <div class="profile-guide-env">
+          <h3>這裡的環境</h3>
+          <dl id="profile-guide-env"></dl>
+        </div>
+        <div class="profile-guide-see">
+          <h3>在這裡會看到</h3>
+          <ul id="profile-guide-highlights"></ul>
+        </div>
+      </div>
+      <div class="profile-guide-next">
+        <div id="profile-guide-reading" class="profile-guide-reading"></div>
+        <a id="profile-guide-island" class="profile-guide-island" hidden>到知識島走進去 →</a>
+      </div>
+      <details class="profile-guide-sources" id="profile-guide-sources">
+        <summary id="profile-guide-sources-summary">圖片與資料來源</summary>
+        <div id="profile-guide-sources-body"></div>
+      </details>
+    </section>
     <p id="profile-status" class="profile-sr" role="status"></p>
-    <noscript><p>可在上方看完整剖面，也能用<a href="ecosystems.html">臺灣生態系導覽</a>進入各場景。拖曳、縮放與知識卡需要 JavaScript。</p></noscript>
+    <noscript><p>可在上方看完整剖面，也能用<a href="ecosystems.html">生態系導覽</a>進入各場景。拖曳、縮放與知識卡需要 JavaScript。</p></noscript>
   </main>
 </body>
 </html>

@@ -4,14 +4,14 @@ const knowledgeExploreRecords = [
     "id": "ecosystems",
     "type": "guide",
     "href": "ecology-profile.html",
-    "name": "臺灣生態系",
+    "name": "生態剖面",
     "aliases": [
       "臺灣",
       "台灣",
       "生態系",
       "生態剖面"
     ],
-    "summary": "在同一張圖上探索從高山到深海的棲地，也能跟著入門路線沿途觀察。",
+    "summary": "在同一張圖上從高山走到深海，看每一處的環境和生物；以臺灣的山海為例。",
     "topic": "生態"
   },
   {
