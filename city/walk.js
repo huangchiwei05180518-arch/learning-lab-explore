@@ -2376,7 +2376,7 @@ export async function startWalk(canvas, onChange, onLost, {stage,cards=new Map()
       notify();refresh();return;
     }
     if(thumbs)return;
-    import('./handset.min.js?v=1').then(({handset})=>{
+    import('./handset.min.js?v=2').then(({handset})=>{
       if(!useThumbs()||disposed||thumbs)return;
       thumbs=handset(viewer,canvas,{
         begin(){
@@ -2427,6 +2427,11 @@ export async function startWalk(canvas, onChange, onLost, {stage,cards=new Map()
     }
     drag.x=e.clientX;drag.y=e.clientY;refresh();
   });
+  // Chromium flings a dragged canvas even though it cannot scroll. The next
+  // tap then only stops the fling, and the button under it gets no click.
+  canvas.addEventListener('touchmove',e=>{
+    if(e.cancelable&&viewer.classList.contains('walking'))e.preventDefault();
+  },{passive:false});
   canvas.addEventListener('lostpointercapture',e=>{
     if(drag?.id!==e.pointerId)return;
     const turned=dragMoved;
