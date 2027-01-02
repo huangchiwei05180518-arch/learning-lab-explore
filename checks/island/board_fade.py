@@ -10,7 +10,7 @@
     python checks/island/board_fade.py --width 1280 390 --out /tmp/island-board-fade --part camp
 
 Follows the guide, puts on the clean suit where the guide asks for it, rides
-the train to the sports hall and back, walks the rear yard of the camp, and
+the train to the sports hall and back and the shuttle to the plaza, walks the rear yard of the camp, and
 reads painted pixels like sign_fade.py. Boxes are measured from the corner of
 the canvas at the guide's own stops. The parts can run side by side. Leave out
 --part to run them all.
@@ -68,7 +68,8 @@ STOPS = {
                 8: [('往 體育館站 after the return trip', (386, 46, 802, 122), CLEAR)]}},
         'bus': {
             'shuttle-old': {
-                3: [('行車單 across the left edge', (4, 300, 66, 340), FADED), ('車站前・轉火車', (394, 122, 794, 178), CLEAR)]},
+                3: [('行車單 across the left edge', (4, 300, 66, 340), FADED), ('車站前・轉火車', (394, 122, 794, 178), CLEAR)],
+                6: [('往 中央廣場 from the seat', (458, 88, 730, 148), CLEAR)], 7: []},
             'shuttle-plaza': {
                 1: [('中央廣場', (436, 140, 738, 195), CLEAR)],
                 2: [('中央廣場 under the buttons', (260, 12, 440, 46), FADED), ('按燈', (539, 233, 649, 284), CLEAR)]},
@@ -118,7 +119,8 @@ STOPS = {
                 8: [('往 體育館站 after the return trip', (90, 118, 276, 149), CLEAR)]}},
         'bus': {
             'shuttle-old': {
-                4: [('車站前 across the left edge', (3, 138, 45, 160), FADED), ('按燈', (155, 217, 201, 240), CLEAR)]},
+                4: [('車站前 across the left edge', (3, 138, 45, 160), FADED), ('按燈', (155, 217, 201, 240), CLEAR)],
+                6: [('往 中央廣場 from the seat', (89, 105, 273, 145), CLEAR)], 7: []},
             'shuttle-plaza': {
                 2: [('中央廣場 across the left edge', (4, 102, 112, 130), FADED), ('按燈', (156, 201, 206, 224), CLEAR)]},
             'shuttle-shops': {
@@ -132,6 +134,8 @@ STOPS = {
 # From the hall platform to the sports hall and back. The destination over
 # the door changes while the train is standing, and nothing moves after it.
 RIDES = {('island-station', 7): '體育館站', ('island-station', 8): '大廳月台'}
+# The shuttle leaves on boarding. Look from the seat, then get off.
+BUS = {('shuttle-old', 6): '搭接駁車', ('shuttle-old', 7): '下車'}
 # The guide stops at the gate. The yard behind it is walked by hand.
 YARD = [[], [('z', 73.62, pi, .02)], [('z', 86.13, pi, .02)], [('x', 9.12, -pi/2, -.09)], [('x', 1, pi/2, .02), ('z', 86, 0, .02)]]
 PARTS = list(STOPS[1280])
@@ -168,6 +172,12 @@ def advance(v, place, i):
             look(p, yaw, pitch)
     elif (place, i) in RIDES:
         ride(p, RIDES[place, i])
+    elif (place, i) in BUS:
+        p.wait_for_function("t=>document.querySelector('#rail-action:not([hidden])')?.innerText.startsWith(t)", arg=BUS[place, i])
+        press(p, '#rail-action')
+        settle(p)
+        if i == 6:
+            press(p, '#shuttle-view')
     else:
         dress(p)
         follow(p)

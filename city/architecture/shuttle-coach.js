@@ -142,9 +142,10 @@ function cabin(s){
       tube(steel,[i*.505,.755,.656],[i*.505,1.058,.656],.019);
       tube(honey,[i*.505,1.058,.656],[i*.505,1.058,1.063],.027);
     }
-    soft(ink,0,1.94,1.127,1.078,.236,.092,.037);
+    // Below the lining of the roof at 1.98, so that it cuts no lettering.
+    soft(ink,0,1.87,1.127,1.078,.236,.092,.037);
     for(const i of [0,1,2])part({busDestination:i},()=>{
-      sign('往  '+shuttleStops[i].name,0,1.939,1.076,.883,.188,Math.PI,'#173742','#ffebad');
+      sign('往  '+shuttleStops[i].name,0,1.869,1.076,.883,.188,Math.PI,'#173742','#ffebad');
     });
     tube(honey,[.49,1.916,-1.062],[.49,1.916,1.062],.02);
     for(const z of [-.779,.779]){

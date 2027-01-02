@@ -56,9 +56,9 @@ python checks/island/sign_pairs.py --out /tmp/signs-fallback --width 390 --sourc
 
 `python checks/island/tag_fade.py --width 1280 390 --out DIR --part tag` 從學校走向醫院，讓行道樹擋住再讓開，來回兩次，並在觀月台面向圖書館背牆。`--part boards` 沿導覽量番茄田、市場和觀月台的牌。兩段可同時執行。
 
-`python checks/island/board_fade.py --width 1280 390 --out DIR --part campus` 沿導覽量學校、圖書館和醫院。`--part shore` 是碼頭、太空中心和航空，`--part works` 是電力館，`--part wafer` 會穿上無塵衣走完晶圓館產線。`--part metro` 是捷運兩站，`--part rail` 走到月台後搭火車往返體育館站，`--part bus` 是接駁車三站，`--part camp` 徒步走營區後場。八段可同時執行，水塔用 `water_walk.py` 走查。
+`python checks/island/board_fade.py --width 1280 390 --out DIR --part campus` 沿導覽量學校、圖書館和醫院。`--part shore` 是碼頭、太空中心和航空，`--part works` 是電力館，`--part wafer` 會穿上無塵衣走完晶圓館產線。`--part metro` 是捷運兩站，`--part rail` 走到月台後搭火車往返體育館站，`--part bus` 是接駁車三站，並從座位看車內目的地牌，`--part camp` 徒步走營區後場。八段可同時執行，水塔用 `water_walk.py` 走查。
 
-車門上的目的地牌會在列車停著時換字，之後畫面可能不再重畫。因此 `walk.js` 要等車輛、門和換字牌都就定位才判斷牌面，順序顛倒會留下空白牌。`--part rail` 的回程站核對這一點。
+車門上的目的地牌會在列車停著時換字，之後畫面可能不再重畫。因此 `walk.js` 要等車輛、門和換字牌都就定位才判斷牌面，順序顛倒會留下空白牌。`--part rail` 的回程站核對這一點。接駁車內的目的地牌原本有一截埋進車頂內襯，已下移 7 公分。
 
 手機小地圖有方形和寬形兩種。寬形只用在門楣前和窄通道，其他地方要維持方形，否則會蓋住下一塊指路牌。電力館第 9 站和晶圓館第 13 站會核對這一點。
 
