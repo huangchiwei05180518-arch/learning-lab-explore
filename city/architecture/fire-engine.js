@@ -198,7 +198,7 @@ function chassis(s,unit){
       // Use the front lip of the coupling tray. The lower paint stripe is
       // behind the touch controls in portrait and below the wide viewport.
       box(steel,1.054,1.25,reel,.088,.154,.68);
-      sign('水帶與接頭',1.099,1.25,reel,.661,.143,Math.PI/2,'#a32823');
+      sign('水帶與接頭',1.099,1.25,reel,.5,.1,Math.PI/2,'#a32823');
       // Exposed pump manifold, gauges, hose ports and the blue tank stripe.
       box(0x203b47,.972,1.364,.064,.071,.581,.711);
       for(const dz of [-.139,.189]){
@@ -207,7 +207,7 @@ function chassis(s,unit){
         tube(0xdec382,[1.006,1.219,dz],[1.084,1.219,dz],.096);
         tube(0x273946,[1.087,1.219,dz],[1.091,1.219,dz],.066);
       }
-      sign('幫浦',1.013,1.752,.066,.603,.176,Math.PI/2,'#16586e');
+      sign('幫浦',1.013,1.752,.066,.3,.12,Math.PI/2,'#16586e');
       s.part({channel:'water',active:true},()=>{
         const blue=0x45c9e7;
         soft(0x152f40,1.037,1.939,-.54,1.528,.215,.052,.034,0,Math.PI/2);

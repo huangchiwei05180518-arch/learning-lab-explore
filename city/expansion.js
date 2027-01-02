@@ -626,7 +626,7 @@ export function createCityExpansion({go,showDialog,getEngine,observationEntry,in
     localTitle.textContent=cinemaFallback?'電影院・2樓':shared?.name??place.name;
     localNote.textContent=!getEngine()&&place.id==='island-station'?'圖文版｜金屬折頂下是車站大廳，左側售票，正前方通往島內線月台，站外右側可轉乘接駁車。'
       :!getEngine()&&place.id==='police-station'?'藍白門廊與市民資訊廳是虛構的公共空間。'
-      :!getEngine()&&place.id==='fire-station'?'中央行人門通往值勤室，左側是車庫。從訓練塔過橋可到二樓防災教育室。圖文版不提供步行。'
+      :!getEngine()&&place.id==='fire-station'?'中央行人門通往值勤室，左側是車庫。從訓練塔過橋可到二樓訓練器材室。圖文版不提供步行。'
       :place.summary||'看這一帶的植被，再沿步道往其他棲地。';
     const tour=itinerary(shared);
     if(tour){

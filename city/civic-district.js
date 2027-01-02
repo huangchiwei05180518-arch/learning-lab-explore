@@ -10,7 +10,7 @@ const dimensions=id=>{
 };
 const places = [
  ['police-station','警察局','市政街',...civic.hall,'藍白門廊的原正門通往虛構的市民資訊廳。看完從同一扇門回街。'],
- ['fire-station','消防局','市政街',...fire.hall,'人行門進值勤室，跟著接報、著裝、出車走進左側車庫。訓練塔二樓過橋看防災模型，原路可回街。'],
+ ['fire-station','消防局','市政街',...fire.hall,'人行門進值勤室，跟著接報、著裝、出車走進左側車庫。訓練塔二樓過橋到訓練器材室，原路可回街。'],
  ['shopping-centre','購物中心','商業街',...dimensions('shopping-centre'),'從青綠色大門走進中庭，書店旁有電梯。一樓逛服飾街、美食街，二樓有童書和影城。'],
  ['cinema','電影院','商業街',...dimensions('cinema'),'從商場樓梯或中庭電梯上二樓。售票大廳有爆米花，過連橋可到放映室和影廳。'],
  ['clothing-shop','服飾店','商業街',...dimensions('clothing-shop'),'從橘白條紋雨棚進店，可看兩側衣架；後門接商場共用走廊，前門回街道。']

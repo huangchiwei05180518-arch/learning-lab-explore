@@ -2,8 +2,9 @@ import {cleanup,refill,alarms,rescue} from './fixtures.js';
 import {fire} from './sites.js';
 import {engineRoof} from './street-forms.js';
 import {studio} from './studio.js';
-import {floor,rampSign} from './finishes.js';
-import {fireWalls,units,bayLabel,localHydrant,upperWalls,trainingStair,hoseTower} from './fire-plan.js';
+import {floor} from './finishes.js';
+import {tag,mug,clipboard} from './workroom.js';
+import {fireWalls,units,localHydrant,upperWalls,trainingStair,hoseTower} from './fire-plan.js';
 
 const iron=0x394957,metal=0x90a7ae,orange=0xeb803a,red=0xc3332c,brick=0x8d2931,ink=0x203242,
   pale=0xddd3bf,paper=0xffedc2,amber=0xfec051,wood=0x9f6746,aqua=0x36838a,half=Math.PI/2;
@@ -63,8 +64,8 @@ function garage(s){
     if(u.id!=='water'){
       box(iron,x,2.849,37.593,w,.112,.209);
       s.part({streetSign:true},()=>{
-        soft(brick,x,3.241,37.823,w-.235,.532,.118,.064);
-        sign(bayLabel(u),x,3.235,37.891,w-.253,.389,0,'#892e32');
+        soft(brick,x,3.241,37.823,1.1,.33,.118,.064);
+        sign(u.name,x,3.24,37.891,.96,.24,0,'#892e32');
       });
       for(const a of [-1,1])box(amber,x+a*1.152,.122,34.478,.051,.014,5.995);
       for(const z of [32.798,35.803]){
@@ -72,7 +73,6 @@ function garage(s){
         box(paper,x,3.453,z,1.547,.027,.321);
       }
     }
-    sign(bayLabel(u),x,2.965,37.414,w-.284,.354,Math.PI,'#5a3535');
     box(0xe9e2cf,l-.061,1.393,37.802,.117,.31,.057);
     tube(aqua,[l-.061,1.467,37.818],[l-.061,1.467,37.844],.039);
     tube(0xa73637,[l-.061,1.331,37.818],[l-.061,1.331,37.844],.039);
@@ -102,9 +102,18 @@ function serviceRoom(s){
       tube(x===.491?0xc8d86f:aqua,[x,.981,0],[x,1.289,0],.107,.091);
       tube(paper,[x,1.289,0],[x,1.351,0],.061);
     }
-    box(0xd8e4da,0,1.862,-.263,2.477,.652,.063);
-    sign('回局清消',0,1.934,-.217,2.07,.333,0,'#23655e');
-    sign('清洗   →   消毒   →   晾乾',0,1.658,-.209,2.378,.189,0,'#e6eadd','#225c59');
+    // Splashback, a rail of things drying and a shelf within arm's reach.
+    box(0xd8e4da,0,1.44,-.263,2.477,.96,.05);
+    for(let i=0;i<6;i++)box(0xb9cac2,-1.03+i*.412,1.44,-.236,.008,.96,.004);
+    box(metal,-.52,1.79,-.13,1.28,.03,.24);
+    for(const [x,c] of [[-1.0,0xd1e0e4],[-.84,0xf0c75a],[-.68,0xd1e0e4]])tube(c,[x,1.805,-.13],[x,1.98,-.13],.05,.04,8);
+    soft(0x6f99a3,-.3,1.86,-.13,.3,.1,.2,.03);
+    tube(metal,[.14,1.74,-.17],[1.16,1.74,-.17],.014);
+    for(const [x,c] of [[.3,0xd9a441],[.44,0xd9a441],[.98,0x2b3540],[1.1,0x2b3540]]){
+      box(c,x,1.61,-.17,.1,.22,.05);box(c,x,1.47,-.17,.085,.08,.045);
+    }
+    box(0xe9e1cc,.7,1.56,-.17,.3,.36,.02);
+    tag(s,'清消槽',-.99,1.3,-.226);
   });
   group(...refill.mount(),()=>{
     for(const x of [-.773,.773])box(iron,x,1.079,.127,.079,2.137,.553);
@@ -113,35 +122,45 @@ function serviceRoom(s){
       soft(i===1?aqua:wood,(i-1)*.486,.452,.102,.406,.454,.44,.034);
       soft(paper,(i-1)*.486,.471,.331,.145,.064,.019,.021);
       for(let j=0;j<3;j++)soft(j%2?amber:pale,(i-1)*.484,.951+j*.123,.09,.415,.114,.412,.054);
-      tube(aqua,[(i-1)*.45,1.64,.137],[(i-1)*.45,1.974,.137],.119,.132,12);
+      tube(aqua,[(i-1)*.45,1.545,.137],[(i-1)*.45,1.88,.137],.119,.132,12);
     }
-    sign('裝備補充',0,2.13,.431,1.568,.291,0,'#24635f');
+    tag(s,'補給架',0,2.103,.42);
+    clipboard(s,.62,1.24,.42,0,Math.PI/2);
   });
-  // Civilian fire prevention exhibit, using original illustrative props.
+  // What the crew packs for a school or a neighbourhood visit: real
+  // extinguishers and alarms in reach, leaflets and a crate to carry them.
   group(...alarms.mount(),()=>{
-    box(aqua,0,1.288,-.073,1.789,2.413,.148);
-    sign('防火教育',0,2.31,.019,1.516,.314,0,'#14595b');
-    box(pale,-.427,1.31,.046,.717,1.346,.139);
-    tube(red,[-.436,.751,.216],[-.436,1.423,.216],.132,.128,12);
-    tube(brick,[-.436,1.405,.214],[-.436,1.554,.214],.13,.049);
-    tube(iron,[-.536,1.57,.213],[-.256,1.57,.213],.031);
-    tube(ink,[-.54,1.548,.217],[-.643,1.163,.269],.021);
-    box(paper,-.438,1.126,.349,.169,.246,.011);
-    sign('滅火器',-.426,1.817,.143,.673,.151,0,'#8a3027');
-    tube(paper,[.423,1.615,.027],[.423,1.615,.173],.241,.216,14);
-    tube(0xb5c5c1,[.423,1.615,.173],[.423,1.615,.194],.132);
-    sign('住警器',.412,1.991,.092,.661,.156,0,'#175259');
-    // A section model: the smoke layer is high, a green exit is to the side.
-    box(0x213743,.419,.946,.047,.705,.699,.069);
-    for(let i=0;i<4;i++)oval(i%2?0x74828a:0x556270,.179+i*.143,1.136,.133,.112,.112,.052);
-    box(0x5eb387,.656,.818,.104,.112,.289,.057);
-    tube(amber,[.226,.744,.108],[.513,.744,.108],.019);
-    sign('濃煙逃生',.421,.519,.109,.762,.177,0,'#173e46');
+    for(const x of [-.84,0,.84])box(iron,x,.98,.03,.045,1.9,.34);
+    for(const y of [.14,.74,1.3,1.88])box(wood,0,y,.03,1.72,.035,.36);
+    for(const x of [-.64,-.4,-.16]){
+      tube(red,[x,.16,.05],[x,.52,.05],.085,.083,12);
+      tube(brick,[x,.52,.05],[x,.58,.05],.083,.03);
+      box(iron,x+.03,.605,.06,.15,.025,.03);
+      tube(ink,[x-.05,.58,.06],[x-.1,.34,.11],.013);
+      box(paper,x,.36,.132,.085,.13,.008);
+    }
+    soft(aqua,.43,.33,.04,.6,.34,.3,.03);box(paper,.43,.36,.195,.22,.1,.006);
+    // Alarms, one out of its box for the demonstration.
+    for(let i=0;i<5;i++)box(i%2?0xe9e4d6:0xd7e0dc,-.62+i%3*.25,.81+Math.floor(i/3)*.11,.02,.22,.1,.22);
+    tube(paper,[.3,.76,.06],[.3,.81,.06],.11,.1,14);tube(0xb5c5c1,[.3,.81,.06],[.3,.825,.06],.06);
+    box(0xb7352f,.34,.82,.13,.015,.012,.015);
+    soft(0xd9623a,.62,.87,.04,.3,.24,.2,.05);
+    for(const [x,c] of [[-.66,0xe8c86a],[-.47,0x86b6b4],[-.28,0xe4a98c],[-.09,0xe9e1cc]]){
+      box(c,x,1.44,.07,.15,.22,.05,-.2);box(c,x,1.37,.14,.15,.06,.05,-.2);
+    }
+    box(0x2e4a5c,.3,1.46,.03,.05,.28,.22);box(0x8b3c33,.36,1.45,.03,.05,.26,.22);box(0x3f7a66,.42,1.46,.03,.05,.28,.22);
+    mug(s,.66,1.318,.08);
+    for(const x of [-.5,.34])soft(0xc39a67,x,2.01,.03,.52,.22,.3,.02);
+    tag(s,'宣導用品',0,1.3,.222);
   });
   // Hydraulic rescue tool on an open cradle by the vehicle lane.
   group(...rescue.mount(),()=>{
     box(iron,0,1.166,-.064,1.29,2.159,.185);
-    sign('油壓剪',0,1.874,.048,1.105,.24);
+    for(const [x,c,h] of [[-.5,wood,.62],[-.34,metal,.56],[-.18,wood,.5]]){
+      tube(c,[x,1.5,.05],[x,1.5+h*.7,.05],.018,.018,7);box(red,x+.03,1.5+h*.7,.05,.13,.07,.03);
+    }
+    for(const x of [.16,.44]){s.soft(0xd9a441,x,1.72,.06,.2,.26,.06,.04);box(ink,x,1.88,.05,.05,.06,.03);}
+    tag(s,'破壞器材',0,.94,.045);
     tube(orange,[-.469,1.252,.088],[.173,1.252,.088],.117);
     ring(ink,-.226,1.252,.091,.191,.027,0,half);
     for(const a of [-1,1])tube(metal,[.132,1.252,.091],[.484,1.252+a*.154,.091],.069,.026);
@@ -190,14 +209,12 @@ function training(s){
   }
   // The upper hoist and balconies are shared with the distant profile.
   s.part({streetSign:true},()=>{
-    sign('訓練塔',-32.132,9.779,31.806,2.534,.639,0,'#9a3429');
+    sign('訓練塔',-32.132,9.779,31.806,1.28,.34,0,'#9a3429');
   });
-  rampSign(s,'訓練塔 ↑',-30.589,2.794,29.466,2.026,0,'#94332d');
-  rampSign(s,'水帶晾曬',-31.003,2.169,31.429,1.627);
+  tag(s,'訓練塔 ↑',-30.589,2.5,29.43);
   if(fire.gallery){
-    rampSign(s,'防災展廊',-fire.gallery.x,6.388,29.48,1.392);
-    rampSign(s,'備勤室  →',-31.785,5.91,29.48,1.621);
-  }else rampSign(s,'備勤室  →',-33.347,5.91,29.48,1.621);
+    tag(s,'備勤室 →',-31.785,5.7,29.43);
+  }else tag(s,'備勤室 →',-33.347,5.7,29.43);
 }
 function crew(s){
   const {box,sign,soft,tube}=s;
@@ -247,7 +264,7 @@ function crew(s){
     soft(paper,-28.094,h+.713,z,.413,.166,.692,.075);
   }
   box(wood,-31.016,h+2.62,33.734,.148,.931,1.281);
-  rampSign(s,'寢 室',-31.114,h+2.352,33.711,1.126,-half,'#593e37');
+  tag(s,'寢室',-31.1,h+2.34,33.711,-half);
   soft(0x33555d,-33.767,h+.367,33.855,.644,.567,2.672,.126);
   soft(0x48757a,-33.975,h+.771,33.855,.174,.689,2.678,.087);
   for(let i=0;i<3;i++)soft(0x597f79,-33.681,h+.644,32.966+i*.89,.491,.161,.848,.055);
@@ -259,7 +276,7 @@ function crew(s){
   box(iron,-33.274,h+1.314,37.093,.705,.52,.516);
   box(ink,-33.276,h+1.336,36.826,.521,.31,.017);
   tube(aqua,[-31.777,h+1.057,37.149],[-31.777,h+1.427,37.149],.164);
-  rampSign(s,'備 勤 室',-32.59,h+2.523,37.227,1.679,Math.PI,'#8b332e');
+  mug(s,-32.1,h+1.08,37.02);clipboard(s,-32.45,h+1.082,37.03,.2);
   for(const x of [-32.589,-29.516])box(paper,x,6.627,34.847,.219,.067,3.604);
 }
 

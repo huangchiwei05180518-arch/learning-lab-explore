@@ -15,8 +15,9 @@ if(deep||empty)registerHooks({load(url,context,next){
   return {...result,source:String(result.source)+'\n{'+modify+'}'};
 }});
 const {fire:site}=await import('../../city/architecture/sites.js');
-const {fireWorks}=await import('../../city/architecture/fire-collection.js');
-const {exhibitHall}=await import('../../city/architecture/teaching-wing.js');
+const {fireWorks,crewFurniture}=await import('../../city/architecture/fire-collection.js');
+const {tagLimit}=await import('../../city/architecture/workroom.js');
+const {workRoom,standingAt}=await import('../../city/architecture/teaching-wing.js');
 const {firehouse}=await import('../../city/architecture/firehouse.js');
 const {civicRoomAt}=await import('../../city/civic-rooms.js');
 const {fireFloorValid,fireLevelAt,onDrillDeck}=await import('../../city/architecture/fire-plan.js');
@@ -61,7 +62,7 @@ if(empty){
 }else{
   const {side,x,lip,half,landing,front,items,end,back}=e;
   assert.equal(items.length,fireWorks.length);
-  const next=exhibitHall([...fireWorks,{...fireWorks[0],id:'one-more'}],x,front,side);
+  const next=workRoom([...fireWorks,{...fireWorks[0],id:'one-more'}],x,front,side,crewFurniture);
   assert.deepEqual(next.items.slice(0,-1),items);assert.equal(next.items.at(-1).at,end);
   // A collection can grow to include an existing name. The previously
   // installed item, its observation and the ground-floor action must survive.
@@ -80,7 +81,7 @@ if(empty){
   for(let z=-landing-.52;z<end-.143;z+=.054)for(const u of [-.326,0,.331])step(x+u,z);
   // The sign faces must be visible through the narrow bridge opening,
   // including both end letters. Sample just short of the ink layer.
-  const enter=tour.stops.find(([name])=>name==='從訓練塔進防災展廊');
+  const enter=tour.stops.find(([name])=>name==='過橋到訓練器材室');
   // Resume on the bridge or at a case, on the rear wall, and beneath
   // the wing. The ground-floor tour and a guided visit keep their step.
   for(const item of [enter,...tour.stops.filter(s=>s[0]===e.finalLabel||s[0]==='找街屋出口'||items.some(t=>s[0]==='看'+t.work.name))]){
@@ -92,8 +93,8 @@ if(empty){
     assert.equal(tour.freeStep({...standing,elevation:0},0),0);
     assert.equal(tour.stops[tour.freeStep({...standing,yaw:Math.PI},0)][0],'走過小橋回訓練塔');
   }
-  const [bw,bh]=e.bridgeBoard;
-  for(const [from,cy,cz] of [[-enter[2],e.title[1],e.title[2]], [front-.381,2.676,-landing+.005]]){
+  const [bw,bh]=[.5,.15];
+  for(const [from,cy,cz] of [[-enter[2],e.doorTag[1],e.doorTag[2]], [front-.381,2.66,-landing+.006]]){
     const eye=1.76+h-base;
     for(const u of [-.43,0,.43])for(const v of [-.39,0,.39]){
       const ray=new Vector3(u*bw,cy+v*bh-eye,cz-from);
@@ -150,7 +151,8 @@ if(empty){
   assert.ok(hit(solid,x,.9,desk.z,-1,0,0,2.35)>1.39,'walkable aisle to street exhibit');
   let at=front+lip;
   for(const item of items){
-    const {work,z,view,lights,plate}=item;
+    const {work,z,view,lights}=item;
+    assert.equal(item.plate,undefined);
     assert.equal(item.at,at);assert.ok(item.end>item.at);
     assert.equal(districtAt(-x,-z,h).id,'fire-station');
     assert.equal(fireLevelAt(-x,-z,h),e.flags);
@@ -164,29 +166,80 @@ if(empty){
       assert.ok(hit(solid,x+a*(half-.231),.417,z,a,0,0,.4)<.218);
     }
     assert.ok(hit(solid,x,1.763,z,0,-1,0,1.73)>1.53);
-    assert.ok(hit(solid,x-side*1.357,1.943,z,0,1,0,2.411)>1.314);
-    assert.ok(hit(glass,x+.061,1.74,z,0,1,0,2.45)>2.133);
-    assert.ok(hit(glass,x,1.66,z,-side,0,0,2.395)>2.149);
-    // Tall models have a suspended front label, viewed from the actual
-    // stopping point. Confirm that the nearest hit is the placard.
-    const from=item.high?view[0]:x;
-    const board=hit(solid,from,plate[1],z,side,0,0,3.21);
-    assert.ok(board>1.75&&Math.abs(board-Math.abs(plate[0]-from))<.086);
+    // An ordinary ceiling, not a skylight, over the whole width.
+    for(const u of [-1.9,-1.357,.061,1.3]){
+      assert.ok(hit(solid,x-side*u,2.45,z+.21,0,1,0,2.411)>.28);
+      assert.equal(hit(glass,x-side*u,1.74,z+.21,0,1,0,2.45),undefined);
+    }
+    // One window in the wall across the aisle. Solid piers stand on both
+    // sides of it and a sill runs below. No glass behind the equipment.
+    const width=Math.min(1.56,item.end-item.at-.86)/2;
+    for(const u of [-width+.2,width-.2])
+      assert.ok(hit(glass,x,1.66,z+u,-side,0,0,2.395)>2.149);
+    for(const u of [-width-.1,width+.1]){
+      assert.equal(hit(glass,x,1.66,z+u,-side,0,0,2.395),undefined);
+      assert.ok(hit(solid,x-side*1.9,1.66,z+u,-side,0,0,.5)<.34);
+    }
+    assert.ok(hit(solid,x-side*1.9,.9,z,-side,0,0,.5)<.34);
+    for(const u of [-.8,0,.8])assert.equal(hit(glass,x,2.3,z+u,side,0,0,2.395),undefined);
+    // The equipment is the first thing in front of the visitor.
+    assert.ok(hit(solid,view[0],1.76,z,side,0,0,4)>1.75);
     for(const light of lights){
       assert.ok(light>item.at&&light<item.end);
-      assert.ok(hit(lamps,x+side*.565,1.732,light,0,1,0,1.51)>1.227);
+      assert.ok(hit(lamps,x,1.732,light,0,1,0,1.6)>1.35);
     }
+    // Walk up to it without the guide. The panel has the sentence, and it
+    // goes away again when the visitor turns round or steps back.
+    const stop=tour.stops.find(([name])=>name==='看'+work.name);
+    const here={x:stop[1],z:stop[2],yaw:stop[3],elevation:h};
+    assert.equal(arrivalNote(tour.closeUp(here),tour),work.note);
+    assert.equal(arrivalNote(tour.closeUp({...here,x:here.x+.4,yaw:here.yaw+.4}),tour),work.note);
+    assert.equal(tour.closeUp({...here,elevation:0}),'');
+    assert.notEqual(tour.closeUp({...here,yaw:here.yaw+Math.PI}),stop[0]);
     at=item.end;
   }
   assert.equal(at,end);assert.equal(end+lip,back);
   assert.ok(!fireFloorValid(-x,-end-.028,h));
   assert.ok(hit(glass,x+.216,1.783,end-.555,0,0,1,.74)>.53);
+  for(const u of [-1.5,1.5])assert.equal(hit(glass,x+u,1.783,end-.555,0,0,1,.74),undefined);
   // Aim through the centre of the end cap, including the ridge trim.
   for(const [list,crest] of [[solid,3.955+.136/2],[preview,3.817+.271/2]]){
     const top=6-hit(list,x,6,back-.052,0,-1,0,3.577);
     assert.ok(Math.abs(top-crest)<.001,'rear cap height '+top);
     assert.equal(hit(list,x,6,back+.338,0,-1,0,3.577),undefined);
   }
+  // Every upright lettered plate upstairs stays within the tag limit.
+  // Floor finishes share the atlas and lie flat.
+  let tags=0;
+  const a=new Vector3(),b=new Vector3(),c=new Vector3();
+  // Lettering needs a canvas. Stub the artwork only, for a second build.
+  const pen=new Proxy({measureText:s=>({width:20*s.length}),getImageData:(x,y,w,h)=>({data:new Uint8ClampedArray(w*h*4)})},
+    {get:(t,k)=>t[k]??(()=>({addColorStop(){}})),set:()=>true});
+  globalThis.document={createElement:()=>({getContext:()=>pen})};
+  const lettered=[];
+  for(const _ of firehouse(lettered)){}
+  delete globalThis.document;
+  const plates=batchMeshes(lettered);plates.updateMatrixWorld(true);
+  for(const mesh of plates.children.filter(m=>m.userData.architecture==='signs')){
+    const {position:p}=mesh.geometry.attributes;
+    for(let i=0;i<p.count;i+=4){
+      a.fromBufferAttribute(p,i).applyMatrix4(mesh.matrixWorld);
+      b.fromBufferAttribute(p,i+1).applyMatrix4(mesh.matrixWorld);
+      c.fromBufferAttribute(p,i+2).applyMatrix4(mesh.matrixWorld);
+      if(a.y<h||a.z>28||Math.abs(a.y-c.y)<.01)continue;
+      const w=a.distanceTo(b),t=a.distanceTo(c);tags++;
+      assert.ok(w<=tagLimit[0]+1e-6&&t<=tagLimit[1]+1e-6,'large board '+[w,t,a.x,a.y,a.z]);
+    }
+  }
+  assert.ok(tags>=items.length-(deep?0:1),'tags '+tags);
+  // Furniture under the windows is solid and leaves the aisle alone.
+  assert.equal(e.fittings.length,crewFurniture.length);
+  for(const f of e.fittings){
+    assert.equal(fireFloorValid(-f.x,-f.z,h),false);
+    assert.ok(Math.abs(f.x-x)-f.depth/2>1.6);
+    assert.ok(hit(solid,f.x,1.5,f.z,0,-1,0,1.4)<1.2);
+  }
+  assert.equal(standingAt(tour.stops,{x:0,z:0}),'');
   if(deep)assert.ok(back>25);
   console.log(e.flags,items.length,'works',+(back-front).toFixed(3),'metres, rear',-back.toFixed(4));
 }

@@ -44,15 +44,21 @@ let passed=0;
 const clear=(r,name)=>{assert.ok(r&&r.fade<.05,name+' should stay: '+JSON.stringify(r&&[r.fade,r.lost]));passed++;};
 const gone=(r,name)=>{assert.ok(r&&r.fade>.95,name+' should fade: '+JSON.stringify(r&&[r.fade,r.lost]));passed++;};
 
-// 01: the third row of the dispatch board is behind the officer and a screen.
+// 01: the whole duty board is in the open at the stop. Half a step aside,
+// the officer stands in front of its third row.
 at('進門看接報');
 let find=read();
-clear(find(-22.83,.81,36.42)||find(-22.827,.705,36.42),'front of the dispatch desk');
-gone(find(-20.65,1.18,36.06),'03 on the dispatch board');
+clear(find(-22.835,.895,36.425),'front of the dispatch desk');
+clear(find(-20.656,1.455,35.925),'the ladder truck on the duty board');
+{
+  const [,x,z,yaw,pitch]=walk.stops[0];
+  stand(x,z-.4,yaw,pitch);
+  gone(read()(-20.656,1.455,35.925),'the ladder truck behind the officer');
+}
 // 02: from the kit racks the same row is in the open.
 at('看消防裝備');
 find=read();
-clear(find(-20.65,1.18,36.06),'03 seen from the racks');
+clear(find(-20.656,1.455,35.925),'the ladder truck seen from the racks');
 // 03: the tender stands in front of the cleaning counter.
 at('到水箱車駕駛座');
 find=read();
@@ -67,7 +73,7 @@ find=read();
 clear(find(-29.33,3.24,37.89),'ambulance bay');
 const open=find(-26.36,3.15,37.75);
 // A button across the last two characters, wherever this lens puts them.
-const mark=new T.Vector3(-25.6,3.155,37.75).project(camera);
+const mark=new T.Vector3(-26.02,3.155,37.75).project(camera);
 const bx=(1+mark.x)*W/2,by=(1-mark.y)*H/2,box=[bx-45,by-25,bx+45,by+25],middle=[-29.33,3.24,37.89];
 find=read([box]);
 assert.ok(find(-26.36,3.15,37.75).cut>open.cut+.1,'a button over the next bay');passed++;

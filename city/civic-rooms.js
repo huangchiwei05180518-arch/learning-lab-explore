@@ -62,5 +62,5 @@ export function civicInteriorLabel(x,z){
 }
 export const roomCopy=Object.freeze({
   'police-station':'這是虛構的市民資訊廳。看藍色詢問櫃台和等候座位；轉身沿原正門回街道。',
-  'fire-station':'先看接報桌，再沿裝備櫃走向車庫。街屋模型在二樓，回街道請走行人門。'
+  'fire-station':'先看接報桌，再沿裝備櫃走向車庫。訓練器材室在二樓，回街道請走行人門。'
 });
