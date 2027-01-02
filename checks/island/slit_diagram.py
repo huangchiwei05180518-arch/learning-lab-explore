@@ -19,8 +19,10 @@ def verify(browser,site,out,width,entry,fault):
     prefix=out/f'{width}-{entry}'
     def press(el):
         el.wait_for(state="visible")
-        if mobile:el.tap()
-        else:el.press('Enter')
+        if mobile:return el.tap()
+        # A disabled button cannot take focus, so Enter would reach 關閉 outside.
+        el.element_handle().wait_for_element_state('enabled')
+        el.press('Enter')
     def save(name):
         settle(p)
         p.screenshot(path=str(prefix)+'-'+name+'.png',scale='css')

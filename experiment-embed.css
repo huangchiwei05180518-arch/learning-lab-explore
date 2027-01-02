@@ -3,3 +3,50 @@
 .lab-embed .ribbon-lab header,.lab-embed .experiment-focus .focused-title,.lab-embed .kc-power-page .power-intro{display:none!important}
 .lab-embed .city-page .city-shell,.lab-embed .ribbon-lab{margin-top:.2rem;padding-top:.35rem}
 .lab-embed body:has(.observatory)>header,.lab-embed body:has(.observatory) .destinations{display:none!important}
+
+/* Station view: the apparatus on the left, its controls on the right. */
+[data-lab-station],[data-lab-station] body{height:100%;margin:0;overflow:hidden}
+[data-lab-station] .city-page .city-shell{box-sizing:border-box;width:100%;max-width:none;height:100%;margin:0;padding:0}
+[data-lab-station] .city-shell>:not(#city-scene,dialog),[data-lab-station] #scene-fullscreen,[data-lab-station] .city-page-end{display:none!important}
+[data-lab-station] #city-scene{box-sizing:border-box;height:100%;max-height:none;margin:0;border:0;border-radius:0}
+[data-lab-station=museum-ribbon] #close-exhibit,[data-lab-station=museum-ribbon] #exhibit .city-resources{display:none}
+/* Nobody walks on from here, so the distance to the next hall goes. */
+[data-lab-station] :is(.lesson-transfer,.lesson-trail){display:none!important}
+[data-lab-station] #exhibit .work-key{visibility:visible!important}
+[data-lab-station]:not([data-lab-station=double-slit]) #city-scene{overflow:auto}
+@media(min-width:760px) and (min-height:506px),(orientation:landscape) and (min-width:500px){
+ [data-lab-station] #city-scene:has(>#viewer.city-studying){
+  display:grid;grid-template-columns:minmax(0,1fr) clamp(300px,36%,460px);grid-template-rows:minmax(0,1fr);overflow:hidden
+ }
+ [data-lab-station] #viewer.city-studying{height:100%;max-height:none;min-height:0}
+ [data-lab-station] #city-study-controls{min-height:0;overflow:auto;border:0}
+}
+@media(min-width:760px) and (min-height:506px){
+ [data-lab-station] #city-scene:has(>#viewer.lab-active){
+  display:grid;grid-template-columns:minmax(0,1fr) clamp(320px,32%,460px);grid-template-rows:minmax(0,1fr)
+ }
+ [data-lab-station=double-slit] #viewer{height:100%;max-height:none;min-height:0}
+ [data-lab-station=double-slit] #city-lab{
+  box-sizing:border-box;grid-area:1/2;min-width:0;overflow:auto;display:flex;flex-direction:column;justify-content:safe center;
+  padding:20px;border:0;border-left:1px solid #b8c7be;background:#fffdf4;font-size:1rem
+ }
+ [data-lab-station=double-slit] #city-lab[hidden]{display:none}
+ [data-lab-station=double-slit] #lab-caption{font-size:1.3rem;font-weight:700;line-height:1.4;margin:0 0 18px;text-wrap:balance}
+ [data-lab-station=double-slit] .lab-simple-controls{gap:10px}
+ [data-lab-station=double-slit] :is(#lab-forecast,.lab-group){display:grid;gap:8px;width:100%}
+ [data-lab-station=double-slit] :is(#lab-forecast,.lab-group)[hidden]{display:none}
+ [data-lab-station=double-slit] #city-lab button{font-size:1rem}
+ [data-lab-station=double-slit] :is(#lab-forecast,.lab-group) button{min-height:52px}
+ [data-lab-station=double-slit] :is(#lab-fire,#lab-compare,#lab-fill,#lab-marker){flex:1 0 100%;min-height:52px}
+ [data-lab-station=double-slit] #lab-feedback{background:#e4f1e8;border-radius:6px;padding:8px 12px}
+ [data-lab-station=double-slit] .lab-secondary{flex:1 0 100%;margin:12px 0 0;padding-top:6px;border-top:1px solid #c8cfc2;justify-content:space-around}
+ [data-lab-station] .marker-bench :is(.mb-ask,.mb-test){grid-template-columns:minmax(0,1fr);gap:12px}
+ [data-lab-station] .marker-bench :is(.mb-ask,.mb-test)>*{grid-column:auto;grid-row:auto}
+}
+/* Upright phones give the bench the space above its controls. The panel
+   keeps one height, so the picture does not jump between steps. */
+@media(max-width:759px) and (orientation:portrait){
+ [data-lab-station=double-slit] #city-scene:has(>#viewer.lab-active){display:flex;flex-direction:column}
+ [data-lab-station=double-slit] #viewer.lab-active{flex:1 1 0;height:auto;max-height:none;min-height:200px}
+ [data-lab-station=double-slit] #city-lab:not([hidden]){box-sizing:border-box;flex:0 0 auto;min-height:256px;max-height:60%;overflow:auto}
+}

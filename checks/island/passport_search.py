@@ -120,7 +120,7 @@ def run(browser, site, width, out, terms, board):
             assert p.locator('#q').input_value()==result['goals'][item]
         enter('city-museum-ribbon')
         box=p.frame_locator('.lab-inline-frame')
-        advance=box.locator('#ribbon-lab-advance')
+        advance=box.locator('.ribbon-trace-action')
         advance.wait_for(state='visible')
         result['laps']=[]
         for label,stop in [('再沿邊走一圈','相對側'),('再追一次','回到起點')]:
@@ -128,7 +128,7 @@ def run(browser, site, width, out, terms, board):
             else:
                 advance.press('Enter')
             box.get_by_role('button',name=label,exact=True).wait_for()
-            lap=box.locator('#ribbon-lab-status').evaluate("""el=>{
+            lap=box.locator('.ribbon-trace-status').evaluate("""el=>{
                 const r=el.getBoundingClientRect();
                 return {text:el.innerText,scroll:scrollY,
                         space:Math.min(r.top,innerHeight-r.bottom,r.left,innerWidth-r.right)};
