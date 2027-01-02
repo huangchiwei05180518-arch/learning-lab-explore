@@ -16,7 +16,7 @@ a('<defs><linearGradient id="fw-sky" x2="0" y2="1"><stop stop-color="#d7e6dc"/><
   '<marker id="fw-arrow" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10z" fill="#1f4f5e"/></marker></defs>')
 a(f'<rect width="{W}" height="{H}" fill="url(#fw-sky)"/>')
 # far bank and forest
-a('<path d="M0 150 C160 120 320 130 520 150 C720 170 900 168 1100 190 C1200 200 1280 206 1344 214 V330 H0Z" fill="#9db894"/>')
+a('<path d="M0 150 C160 120 320 130 520 150 C720 170 900 168 1100 190 C1200 200 1280 206 1344 214 V420 H0Z" fill="#9db894"/>')
 a('<g fill="#6f9470">' + ''.join(f'<ellipse cx="{x}" cy="{y}" rx="{r}" ry="{r * .7:.0f}"/>' for x, y, r in
   [(560, 146, 40), (640, 150, 34), (760, 160, 44), (880, 168, 36), (990, 178, 42), (1110, 190, 34), (1220, 198, 40)]) + '</g>')
 # alder tree on the near-left bank
@@ -29,7 +29,7 @@ a('<path d="M0 196 C60 190 140 192 220 204 L240 240 L0 240Z" fill="#7f7557"/>')
 # water body: fill between surface and bed
 water_d = surface.path() + f' L{W} {H} L0 {H}Z'
 a(f'<clipPath id="fw-clip"><path d="{water_d}"/></clipPath>')
-a(f'<g clip-path="url(#fw-clip)"><rect width="{W}" height="{H}" fill="url(#fw-water)"/><rect x="590" y="300" width="440" height="170" fill="url(#fw-pool)" opacity=".85"/></g>')
+a(f'<g clip-path="url(#fw-clip)"><rect width="{W}" height="{H}" fill="url(#fw-water)"/></g>')
 # bed
 a(f'<path d="{bed.fill(H)}" fill="#6e6250"/>')
 a(f'<path d="{bed.path()}" fill="none" stroke="#8d806a" stroke-width="3"/>')
@@ -53,7 +53,6 @@ for x in range(1050, 1344, 40):
 bub = ''.join(f'<circle cx="{x}" cy="{surface.gy(x) + random.randint(10, 40)}" r="{random.choice((2, 2.5, 3))}" fill="none" stroke="#eaf7f7" stroke-width="1.4"/>' for x in range(30, 540, 22))
 a(rip + bub)
 # flow arrows
-a(f'<path d="M700 330 L800 330" stroke="#1f4f5e" stroke-width="2" stroke-dasharray="5 4" marker-end="url(#fw-arrow)"/>')
 # caddis cases on stones
 cad = ''
 for x in (112, 204, 388):
@@ -77,10 +76,10 @@ a(f'<g><path d="M{sx - 46} {sy} C{sx - 30} {sy - 16} {sx + 20} {sy - 18} {sx + 4
 a(label(280, 196, '淺瀨：水淺、流急', w=150))
 a(label(810, 292, '深潭：水深、流緩', w=150, color='#f4fbfb').replace('fill="#fffdf4" fill-opacity=".93"', 'fill="#1f4f5e" fill-opacity=".75"'))
 a(label(1200, 340, '淺瀨', w=52))
-a(label(560, 250, '水往下游流 →', w=122))
+a(label(968, 270, '水往下游流 →', w=122))
 a(leader(80, 118, 50, 150) + label(44, 168, '赤楊', w=52, color='#35562e'))
 a(leader(150, bed.gy(150) + 8, 170, 430) + label(190, 448, '石縫：水生昆蟲附著、躲急流', w=230, color='#3b2f22'))
-a(label(470, 400, '水花把空氣打進水裡', w=168))
+a(label(470, 236, '水花把空氣打進水裡', w=168))
 # caddis larva inset
 cin = ('<rect x="1080" y="60" width="160" height="150" fill="#9fcbd3"/><ellipse cx="1160" cy="200" rx="90" ry="40" fill="#a39c87"/>'
        '<g transform="rotate(-10 1160 120)"><rect x="1110" y="104" width="80" height="30" rx="14" fill="#c2a877" stroke="#6d5a3c" stroke-width="2"/>'
