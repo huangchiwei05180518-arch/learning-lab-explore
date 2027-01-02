@@ -619,7 +619,8 @@ function guidePins(scene) {
 // A scene with its own illustration replaces the zoomed profile with that drawing.
 function applySceneArt() {
   const art = guideFor()?.art;
-  const useArt = Boolean(art) && !guideShowAll;
+  const useArt = Boolean(art);
+  document.body.toggleAttribute('data-scene-art', useArt);
   stage.hidden = useArt;
   byId('profile-camera').toggleAttribute('data-guided-art', useArt);
   stage.closest('figure')?.toggleAttribute('data-art', useArt);
@@ -736,11 +737,14 @@ function drawGuide(entry, route) {
 guideAll.addEventListener('click', () => {
   guideShowAll = !guideShowAll;
   showAllObservations = guideShowAll;
-  applySceneArt();
-  measure();
-  drawMapPins();
-  drawInspector();
-  paint(sceneCamera(selected));
+  if (guideFor()?.art) {
+    drawInspector();
+  } else {
+    measure();
+    drawMapPins();
+    drawInspector();
+    paint(sceneCamera(selected));
+  }
   if (guideShowAll) observationTitle.scrollIntoView({block: 'nearest'});
 });
 
