@@ -805,6 +805,18 @@ body:has(#alpine-board) .article-header{
 #diagram #sources .diagram-references > .source-item > a{overflow-wrap:anywhere;font-weight:650}
 #diagram #sources .source-item span{display:block;font-size:.85rem;color:#4b6159;margin-top:.15rem}
 
+
+/* r80 proofread pass: popover thumbnails, clearer toggles, source highlight */
+#diagram .alp-lead-hint{margin:.35rem 0 0}
+#diagram .alp-air-5{right:5%;bottom:9%}
+#diagram #alpine-inline-bamboo > summary{font-weight:700}
+#diagram :is(.r73-card-body,.r76-portal) .alpine-related-thumb{display:block;width:100%;height:140px;object-fit:cover;border-radius:.4rem;margin:.1rem 0 .5rem;background:#e6ede6}
+#diagram :is(.r73-card-body,.r76-portal) .alpine-related-photo > summary::-webkit-details-marker{display:none}
+#diagram :is(.r73-card-body,.r76-portal) .alpine-related-photo > summary{list-style:none}
+#diagram :is(.r73-card-body,.r76-portal) .alpine-related-photo > summary::after{content:"展開 ＋";margin-left:auto;padding-left:.75rem;font-size:.82rem;font-weight:600;color:#4b6159}
+#diagram :is(.r73-card-body,.r76-portal) .alpine-related-photo[open] > summary::after{content:"收起 −"}
+#diagram #sources .alp-source-subhead{margin:1rem 0 .3rem;font-size:.95rem;color:#2f5547}
+#diagram #sources :is(.source-item,.diagram-plates > li):target{background:#fff4cc;box-shadow:0 0 0 3px #fff4cc;border-radius:.3rem;transition:background-color .6s ease}
 @media(max-width:780px){
   body:has(#alpine-board) .article-header,
   body:has(#alpine-board) main.article-flow{
@@ -850,13 +862,14 @@ body:has(#alpine-board) .article-header{
     <header class="alp-hero-head">
       <p class="alp-eyebrow">高山生態｜從森林上界到草坡與岩稜</p>
       <h1 id="alpine-board-title">高山生態系<span>生命如何在高處生存？</span></h1>
-      <p class="alp-lead">往高山走，高大的森林為什麼會漸漸退開，換成低矮的草坡、灌叢與裸岩？順著山坡往上讀，從海拔環境、林線過渡帶，一路追到臺灣合歡山的箭竹草坡與高山居民。</p>
+      <p class="alp-lead">往高山走，高大的森林為什麼會漸漸退開，換成低矮的草坡、灌叢與裸岩？順著山坡往上讀，從海拔環境、林線過渡帶，一路追到臺灣合歡山的箭竹草坡與高山鳥類。</p>
+      <p class="alp-hint-note alp-lead-hint">文中帶虛線底線的詞彙，點一下可展開小卡。</p>
       <ul class="alp-chapter-nav" aria-label="章節快速跳轉">
-        <li><a href="#alpine-environment">01 海拔與微氣候</a></li>
-        <li><a href="#alpine-treeline-explanation">02 林線過渡帶</a></li>
+        <li><a href="#alpine-environment">01 海拔改變了什麼</a></li>
+        <li><a href="#alpine-treeline-explanation">02 什麼是林線</a></li>
         <li><a href="#alpine-world-examples">03 世界高山對照</a></li>
         <li><a href="#alpine-board-roots">04 合歡山與箭竹</a></li>
-        <li><a href="#alpine-observation">05 高山生命</a></li>
+        <li><a href="#alpine-observation">05 林線與草坡間的生命</a></li>
       </ul>
     </header>
 
@@ -900,7 +913,7 @@ body:has(#alpine-board) .article-header{
         <h2 id="alpine-environment-title"><span id="alpine-first-title">海拔改變了什麼？</span></h2>
       </div>
       <div class="alp-prose">
-        <p>山地位於接近地表的對流層。隨著海拔升高，空氣變得稀薄、氣壓與空氣密度下降，氣溫通常也跟著降低，留給植物溫暖生長的季節隨之縮短。</p>
+        <p>高山仍位在大氣最底層的對流層。隨著海拔升高，空氣變得稀薄、氣壓與空氣密度下降，氣溫通常也跟著降低，留給植物溫暖生長的季節隨之縮短。</p>
         <p>不過，<strong>同一高度的山坡並不是處處一樣冷</strong>：迎風的裸露山脊直接承受強風與日照；幾步之外的背風凹地、向陽坡或積雪較厚處，卻能留住不同的熱量與水分，在咫尺之間形成差異明顯的「微氣候」。</p>
       </div>
       <div class="alp-figure-row">
@@ -908,7 +921,7 @@ body:has(#alpine-board) .article-header{
           <div class="alp-visual">
             <svg viewBox="0 0 1000 520" role="img" aria-labelledby="r6a-title r6a-desc" xmlns="http://www.w3.org/2000/svg">
               <title id="r6a-title">海拔與高山環境的概念圖</title>
-              <desc id="r6a-desc">左側點群示意空氣密度隨海拔上升降低，非實際粒子比例；右側山脊、凹地、向陽坡和積雪呈現局部微氣候差異。</desc>
+              <desc id="r6a-desc">左側點群示意空氣密度隨海拔上升降低，非實際粒子比例；右側以風向箭頭、積雪、太陽與坡面紋理示意山脊、背風凹地和向陽坡的局部微氣候差異。</desc>
               <defs>
                 <linearGradient id="r6a-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d9e8ef"/><stop offset="1" stop-color="#f6f3e9"/></linearGradient>
                 <linearGradient id="r6a-slope" x1="0" y1="1" x2="0.8" y2="0"><stop offset="0" stop-color="#224a3d"/><stop offset=".42" stop-color="#6e855d"/><stop offset=".7" stop-color="#a9b0a0"/><stop offset="1" stop-color="#e0e7e3"/></linearGradient>
@@ -927,18 +940,21 @@ body:has(#alpine-board) .article-header{
               <g fill="none" stroke="#446a71" stroke-width="2.2"><path d="M31 456V62l-8 12m8-12 8 12"/><path d="M52 137H164M52 272H164M52 434H164" stroke="#9caeb2" stroke-width="1" stroke-dasharray="4 6"/></g>
               <circle cx="77" cy="94" r="3.1" fill="#527586" opacity="0.55"/><circle cx="98" cy="94" r="3.1" fill="#527586" opacity="0.55"/><circle cx="119" cy="94" r="3.1" fill="#527586" opacity="0.55"/><circle cx="140" cy="94" r="3.1" fill="#527586" opacity="0.55"/><circle cx="84" cy="114" r="3.1" fill="#527586" opacity="0.55"/><circle cx="105" cy="114" r="3.1" fill="#527586" opacity="0.55"/><circle cx="126" cy="114" r="3.1" fill="#527586" opacity="0.55"/><circle cx="147" cy="114" r="3.1" fill="#527586" opacity="0.55"/><circle cx="72" cy="207" r="3.1" fill="#527586" opacity="0.67"/><circle cx="90" cy="207" r="3.1" fill="#527586" opacity="0.67"/><circle cx="108" cy="207" r="3.1" fill="#527586" opacity="0.67"/><circle cx="126" cy="207" r="3.1" fill="#527586" opacity="0.67"/><circle cx="144" cy="207" r="3.1" fill="#527586" opacity="0.67"/><circle cx="79" cy="226" r="3.1" fill="#527586" opacity="0.67"/><circle cx="97" cy="226" r="3.1" fill="#527586" opacity="0.67"/><circle cx="115" cy="226" r="3.1" fill="#527586" opacity="0.67"/><circle cx="133" cy="226" r="3.1" fill="#527586" opacity="0.67"/><circle cx="151" cy="226" r="3.1" fill="#527586" opacity="0.67"/><circle cx="72" cy="245" r="3.1" fill="#527586" opacity="0.67"/><circle cx="90" cy="245" r="3.1" fill="#527586" opacity="0.67"/><circle cx="108" cy="245" r="3.1" fill="#527586" opacity="0.67"/><circle cx="126" cy="245" r="3.1" fill="#527586" opacity="0.67"/><circle cx="144" cy="245" r="3.1" fill="#527586" opacity="0.67"/><circle cx="57" cy="348" r="3.1" fill="#527586" opacity="0.79"/><circle cx="72" cy="348" r="3.1" fill="#527586" opacity="0.79"/><circle cx="87" cy="348" r="3.1" fill="#527586" opacity="0.79"/><circle cx="102" cy="348" r="3.1" fill="#527586" opacity="0.79"/><circle cx="117" cy="348" r="3.1" fill="#527586" opacity="0.79"/><circle cx="132" cy="348" r="3.1" fill="#527586" opacity="0.79"/><circle cx="147" cy="348" r="3.1" fill="#527586" opacity="0.79"/><circle cx="64" cy="364" r="3.1" fill="#527586" opacity="0.79"/><circle cx="79" cy="364" r="3.1" fill="#527586" opacity="0.79"/><circle cx="94" cy="364" r="3.1" fill="#527586" opacity="0.79"/><circle cx="109" cy="364" r="3.1" fill="#527586" opacity="0.79"/><circle cx="124" cy="364" r="3.1" fill="#527586" opacity="0.79"/><circle cx="139" cy="364" r="3.1" fill="#527586" opacity="0.79"/><circle cx="154" cy="364" r="3.1" fill="#527586" opacity="0.79"/><circle cx="57" cy="380" r="3.1" fill="#527586" opacity="0.79"/><circle cx="72" cy="380" r="3.1" fill="#527586" opacity="0.79"/><circle cx="87" cy="380" r="3.1" fill="#527586" opacity="0.79"/><circle cx="102" cy="380" r="3.1" fill="#527586" opacity="0.79"/><circle cx="117" cy="380" r="3.1" fill="#527586" opacity="0.79"/><circle cx="132" cy="380" r="3.1" fill="#527586" opacity="0.79"/><circle cx="147" cy="380" r="3.1" fill="#527586" opacity="0.79"/><circle cx="64" cy="396" r="3.1" fill="#527586" opacity="0.79"/><circle cx="79" cy="396" r="3.1" fill="#527586" opacity="0.79"/><circle cx="94" cy="396" r="3.1" fill="#527586" opacity="0.79"/><circle cx="109" cy="396" r="3.1" fill="#527586" opacity="0.79"/><circle cx="124" cy="396" r="3.1" fill="#527586" opacity="0.79"/><circle cx="139" cy="396" r="3.1" fill="#527586" opacity="0.79"/><circle cx="154" cy="396" r="3.1" fill="#527586" opacity="0.79"/>
               <g stroke="#fff" stroke-width="1.5" fill="none" opacity=".85"><path d="M520 277l46-58h62"/><path d="M748 160l-30-49h-44"/></g>
+              <g class="r6a-sun" opacity=".9"><circle cx="560" cy="78" r="24" fill="#f3c65a"/><g stroke="#e3a93a" stroke-width="3" stroke-linecap="round"><path d="M560 38v-12M560 130v-12M520 78h-12M612 78h-12M532 50l-8-8M596 114l-8-8M588 50l8-8M524 114l8-8"/></g></g>
+              <path d="M592 100L700 300" stroke="#e3a93a" stroke-width="2" stroke-dasharray="6 7" opacity=".55" fill="none"/>
             </svg>
             <span class="alp-visual-tag alp-air-1">高處空氣較稀薄</span>
             <span class="alp-visual-tag alp-air-2">海拔上升</span>
             <span class="alp-visual-tag alp-air-3">山脊強風與積雪</span>
             <span class="alp-visual-tag alp-air-4">坡地與背風凹地</span>
+            <span class="alp-visual-tag alp-air-5">向陽坡較暖</span>
           </div>
           <figcaption class="alp-caption">原創概念圖｜點群與色階示意海拔與地形差異的趨勢，並非單一山坡實測值。</figcaption>
         </figure>
         <aside class="alp-takeaways" aria-label="海拔環境三個重點">
           <h3>高處生存的三道門檻</h3>
           <ul>
-            <li><strong>氣壓與空氣密度下降</strong>：隨高度增加而遞減。</li>
+            <li><strong>氣壓與空氣密度下降</strong>：海拔愈高，空氣愈稀薄。</li>
             <li><strong>溫暖生長季變短</strong>：低溫限制樹木每年長新枝與加粗的時間。</li>
             <li><strong>地形造就微氣候</strong>：坡向、風雪與土壤深淺讓同海拔出現不同棲位。</li>
           </ul>
@@ -956,11 +972,11 @@ body:has(#alpine-board) .article-header{
     <section class="alp-section" id="alpine-treeline-explanation" aria-labelledby="alpine-treeline-heading">
       <div class="alp-section-head">
         <span class="alp-step">02</span>
-        <h2 id="alpine-treeline-heading">森林與草原的界線：什麼是林線？</h2>
+        <h2 id="alpine-treeline-heading">森林與草坡的界線：什麼是林線？</h2>
       </div>
       <div class="alp-prose">
-        <div class="alp-p">當高處的生長季太冷或太短，高大喬木難以長出足夠的新枝並加粗樹幹，成片森林便逐漸疏開，過渡為低矮灌叢與草本植被——這段由連續森林轉為無林植被的過渡帶，稱為<details class="r73-term" data-inline-knowledge="treeline"><summary>林線</summary><div class="r73-card-body" id="terms"><p>區分成片森林的邊緣和最高的個別樹木。</p><a href="eco-cards.html#treeline" aria-label="閱讀林線知識卡">閱讀林線知識卡</a><button type="button" hidden class="r73-close">收起說明</button></div></details><span class="alp-hint-note">（點選帶底線的詞彙可展開小卡）</span>。</div>
-        <p>林線不是畫在固定海拔上的一條直線。風、霜、積雪、乾燥、土壤與坡地歷史都會左右局部森林的邊界；反過來說，<strong>在山上看見一片草原，也不代表它一定位在林線以上</strong>。</p>
+        <div class="alp-p">當高處的生長季太冷或太短，高大喬木難以長出足夠的新枝並加粗樹幹，成片森林便逐漸疏開，過渡為低矮灌叢與草本植被——這段由連續森林轉為無林植被的過渡帶，稱為<details class="r73-term" data-inline-knowledge="treeline"><summary>林線</summary><div class="r73-card-body" id="terms"><p>區分成片森林的邊緣和最高的個別樹木。</p><a href="eco-cards.html#treeline" aria-label="閱讀林線知識卡">閱讀林線知識卡</a><button type="button" hidden class="r73-close">收起說明</button></div></details>。</div>
+        <p>林線不是畫在固定海拔上的一條直線。風、霜、積雪、乾燥、土壤與坡地歷史都會左右局部森林的邊界；反過來說，<strong>在山上看見一片草坡，也不代表它一定位在林線以上</strong>。</p>
       </div>
       <div class="alp-figure-row">
         <figure class="alp-diagram-card">
@@ -1003,7 +1019,7 @@ body:has(#alpine-board) .article-header{
         </aside>
       </div>
       <div class="alp-prose">
-        <div class="alp-p">以臺灣高山為例，接近高海拔森林上界時，常能遠望樹冠呈尖塔狀、成片分布的<details class="r73-term" id="alpine-inline-taiwan-fir" data-inline-knowledge="taiwan-fir"><summary>臺灣冷杉</summary><div class="r73-card-body"><p>從尖塔狀樹冠的輪廓辨認臺灣高海拔針葉林。</p><a href="eco-cards.html#taiwan-fir" aria-label="閱讀臺灣冷杉知識卡">閱讀臺灣冷杉知識卡</a><button type="button" hidden class="r73-close">收起說明</button></div></details>；再往風強、碎石裸露的稜線走，高大喬木退場後，仍有機會遇見枝叢低矮貼地的<details class="r73-term" id="alpine-inline-taiwan-juniper" data-inline-knowledge="taiwan-juniper"><summary>玉山圓柏</summary><div class="r73-card-body"><p>實拍可觀察低矮枝叢及短而尖的針葉（延伸認識臺灣物種，非上方概念圖的物種判定）。</p><a href="eco-cards.html#taiwan-juniper" aria-label="閱讀玉山圓柏知識卡">閱讀玉山圓柏知識卡</a><details class="alpine-related-photo"><summary>延伸實拍與出處</summary><div id="plate-5"><div id="page=habitat-2"><a href="assets/eco-juniper.jpg" data-diagram-asset aria-label="放大圖片 · 玉山山頂附近，左下方一叢低矮的玉山圓柏沿著碎石坡展開，後方是雲海。">看圖 5</a><div class="alpine-source-caption"><strong>玉山近頂｜玉山圓柏</strong><p class="alpine-source-credit"><a href="https://commons.wikimedia.org/wiki/File:Juniperus_morrisonicola.jpg">HK James Ho</a> · <a href="https://creativecommons.org/licenses/by-sa/2.0/">CC BY-SA 2.0</a></p></div></div></div><div id="plate-6"><div><a href="assets/eco-proof-juniper-needles.webp" data-diagram-asset aria-label="放大圖片 · 玉山圓柏的枝梢近照，短而尖的藍綠色針葉向四周伸出">看圖 6</a><div class="alpine-source-caption"><strong>花蓮秀林｜玉山圓柏枝梢</strong><p>原紀錄用學名 Juniperus squamata。看中央枝梢上一根根短而尖的針葉。本站等比縮圖並轉為 WebP。</p><p class="alpine-source-credit"><a href="https://www.inaturalist.org/photos/698916708">Ben Costamagna・原圖</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></p></div></div></div></details><button type="button" hidden class="r73-close">收起說明</button></div></details>與耐寒灌叢狀的<details class="r73-term" id="alpine-inline-yushan-rhododendron" data-inline-knowledge="yushan-rhododendron"><summary>玉山杜鵑</summary><div class="r73-card-body"><p>臺灣高山常見灌叢植物；辨識線索另見知識卡，非上方概念圖指定物種。</p><a href="eco-cards.html#yushan-rhododendron" aria-label="閱讀玉山杜鵑知識卡">閱讀玉山杜鵑知識卡</a><button type="button" hidden class="r73-close">收起說明</button></div></details>。</div>
+        <div class="alp-p">以臺灣高山為例，接近高海拔森林上界時，常能遠望樹冠呈尖塔狀、成片分布的<details class="r73-term" id="alpine-inline-taiwan-fir" data-inline-knowledge="taiwan-fir"><summary>臺灣冷杉</summary><div class="r73-card-body"><p>從尖塔狀樹冠的輪廓辨認臺灣高海拔針葉林。</p><img class="alpine-related-thumb" src="assets/eco-fir.webp" alt="玉山臺灣冷杉林實拍" loading="lazy" decoding="async"><a href="eco-cards.html#taiwan-fir" aria-label="閱讀臺灣冷杉知識卡">閱讀臺灣冷杉知識卡</a><details class="alpine-related-photo"><summary>圖片出處</summary><div><a href="assets/eco-fir.webp" data-diagram-asset aria-label="放大圖片 · 玉山臺灣冷杉林實拍">看圖 2</a><div class="alpine-source-caption"><strong>玉山｜臺灣冷杉林</strong><p class="alpine-source-credit"><a href="https://commons.wikimedia.org/wiki/File:Abies_kawakamii_forest.jpg">HK James Ho</a> · <a href="https://creativecommons.org/licenses/by-sa/2.0/">CC BY-SA 2.0</a></p></div></div></details><button type="button" hidden class="r73-close">收起說明</button></div></details>；再往風強、碎石裸露的稜線走，高大喬木退場後，仍有機會遇見枝叢低矮貼地的<details class="r73-term" id="alpine-inline-taiwan-juniper" data-inline-knowledge="taiwan-juniper"><summary>玉山圓柏</summary><div class="r73-card-body"><p>實拍可觀察低矮枝叢及短而尖的針葉（延伸認識臺灣物種，非上方概念圖的物種判定）。</p><img class="alpine-related-thumb" src="assets/eco-juniper.jpg" alt="玉山山頂附近，一叢低矮的玉山圓柏沿著碎石坡展開" loading="lazy" decoding="async"><a href="eco-cards.html#taiwan-juniper" aria-label="閱讀玉山圓柏知識卡">閱讀玉山圓柏知識卡</a><details class="alpine-related-photo"><summary>更多實拍與出處</summary><div id="plate-5"><div id="page=habitat-2"><a href="assets/eco-juniper.jpg" data-diagram-asset aria-label="放大圖片 · 玉山山頂附近，左下方一叢低矮的玉山圓柏沿著碎石坡展開，後方是雲海。">看圖 5</a><div class="alpine-source-caption"><strong>玉山近頂｜玉山圓柏</strong><p class="alpine-source-credit"><a href="https://commons.wikimedia.org/wiki/File:Juniperus_morrisonicola.jpg">HK James Ho</a> · <a href="https://creativecommons.org/licenses/by-sa/2.0/">CC BY-SA 2.0</a></p></div></div></div><div id="plate-6"><div><a href="assets/eco-proof-juniper-needles.webp" data-diagram-asset aria-label="放大圖片 · 玉山圓柏的枝梢近照，短而尖的藍綠色針葉向四周伸出">看圖 6</a><div class="alpine-source-caption"><strong>花蓮秀林｜玉山圓柏枝梢</strong><p>原紀錄用中文名「香青」；TaiCOL 接受名為 Juniperus squamata。看中央枝梢上一根根短而尖的針葉。本站等比縮圖並轉為 WebP。</p><p class="alpine-source-credit"><a href="https://www.inaturalist.org/photos/698916708">Ben Costamagna・原圖</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></p></div></div></div></details><button type="button" hidden class="r73-close">收起說明</button></div></details>與耐寒灌叢狀的<details class="r73-term" id="alpine-inline-yushan-rhododendron" data-inline-knowledge="yushan-rhododendron"><summary>玉山杜鵑</summary><div class="r73-card-body"><p>臺灣高山常見灌叢植物，淺色花冠內可見紅色細斑（非上方概念圖指定物種）。</p><img class="alpine-related-thumb" src="assets/eco-evidence-rhodo.webp" alt="玉山杜鵑近照，淺色花冠內可見紅色細斑" loading="lazy" decoding="async"><a href="eco-cards.html#yushan-rhododendron" aria-label="閱讀玉山杜鵑知識卡">閱讀玉山杜鵑知識卡</a><details class="alpine-related-photo"><summary>圖片出處</summary><div><a href="assets/eco-evidence-rhodo.webp" data-diagram-asset aria-label="放大圖片 · 玉山杜鵑近照，淺色花冠內可見紅色細斑">看圖 7</a><div class="alpine-source-caption"><strong>合歡北峰｜玉山杜鵑</strong><p>站內等比縮圖並轉為 WebP。</p><p class="alpine-source-credit"><a href="https://www.inaturalist.org/photos/60630240">Cheng-Tao Lin</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></p></div></div></details><button type="button" hidden class="r73-close">收起說明</button></div></details>。</div>
       </div>
     </section>
 
@@ -1011,7 +1027,7 @@ body:has(#alpine-board) .article-header{
     <section class="alp-section" id="alpine-world-examples" aria-labelledby="alpine-world-title">
       <div class="alp-section-head">
         <span class="alp-step">03</span>
-        <h2 id="alpine-world-title">世界觀察：高山並非同一種草原</h2>
+        <h2 id="alpine-world-title">世界觀察：高山植被並非處處相同</h2>
       </div>
       <div class="alp-prose">
         <p>即使都面對高處的低溫與短生長季，不同山脈的緯度、雨水與演化歷史各異，發展出的高山植群也截然不同。比較以下三處獨立的高山實拍，可以看出它們並沒有套用同一條高度軸：</p>
@@ -1029,11 +1045,11 @@ body:has(#alpine-board) .article-header{
         </figure>
         <figure class="alp-world-card">
           <div class="alp-world-media">
-            <img class="r62-world-photo" src="assets/diagram-thumbs/alpine-cajas-paramo-photo.webp" width="1200" height="900" alt="厄瓜多爾 El Cajas 國家公園實拍：前景叢生草、高山湖和遠方岩山" loading="lazy">
+            <img class="r62-world-photo" src="assets/diagram-thumbs/alpine-cajas-paramo-photo.webp" width="1200" height="900" alt="厄瓜多 El Cajas 國家公園實拍：前景叢生草、高山湖和遠方岩山" loading="lazy">
           </div>
           <figcaption>
             <strong>厄瓜多安地斯｜Cajas</strong>
-            <span>熱帶高海拔的 páramo 草地，湖畔以一叢叢叢生草與低矮植被為主。</span>
+            <span>熱帶高海拔的 páramo 草地，湖畔以一叢叢的叢生草與低矮植被為主。</span>
             <small>實拍 · <a href="#source-photo-cajas">Diegoarielvega（CC BY-SA 4.0）</a></small>
           </figcaption>
         </figure>
@@ -1052,7 +1068,7 @@ body:has(#alpine-board) .article-header{
         <summary>補充比較：三地研究場與植群背景（Stillberg、Cajas、合歡山）</summary>
         <div class="alp-more-body">
           <dl>
-            <div><dt>瑞士阿爾卑斯｜Stillberg 研究場（鄰近區域研究，非上圖拍攝點）</dt><dd>位於落葉松、瑞士石松林與山地矮灌叢的林線過渡帶（<a href="#source-stillberg">瑞士 SLF 資料</a>）。</dd></div>
+            <div><dt>瑞士阿爾卑斯｜Stillberg 研究場（同屬瑞士阿爾卑斯的研究場，非上圖拍攝點）</dt><dd>位於落葉松、瑞士石松林與山地矮灌叢的林線過渡帶（<a href="#source-stillberg">瑞士 SLF 資料</a>）。</dd></div>
             <div><dt>厄瓜多安地斯｜Cajas 高地</dt><dd>高山 páramo 以叢生草為主，往較低處與山地森林之間有灌叢過渡（<a href="#source-cajas">UNESCO 資料</a>）。</dd></div>
             <div><dt>臺灣中央山脈｜合歡山</dt><dd>常見箭竹草坡與臺灣冷杉林交錯鑲嵌，屬於地方植群案例，不能當成全球高山通則。</dd></div>
           </dl>
@@ -1064,10 +1080,10 @@ body:has(#alpine-board) .article-header{
     <section class="alp-section" id="alpine-board-roots" tabindex="-1" aria-labelledby="page=concept-2">
       <div class="alp-section-head">
         <span class="alp-step">04</span>
-        <h2 id="page=concept-2">臺灣合歡山案例：為什麼同高度有森林，也有整片箭竹？</h2>
+        <h2 id="page=concept-2">臺灣合歡山案例：為什麼相近高度有森林，也有整片箭竹？</h2>
       </div>
       <div class="alp-prose">
-        <div class="alp-p">在臺灣合歡山，常能看到耐人尋味的景觀：<strong>明明在相近的海拔高度，一邊長著成片臺灣冷杉林，隔壁山坡卻是一望無際的</strong><details class="r73-term" id="alpine-inline-bamboo" data-inline-knowledge="bamboo"><summary>玉山箭竹</summary><div class="r73-card-body"><p>臺灣高山常見竹類，可從細枝上狹長的葉片與叢生竹稈認識它。</p><a href="eco-cards.html#bamboo" aria-label="閱讀玉山箭竹知識卡">閱讀玉山箭竹知識卡</a><button type="button" hidden class="r73-close">收起說明</button></div></details><strong>草坡。</strong>既然冷杉能在同一高度成林，代表這片草坡並不是單純因為「超過林線、太冷長不出樹」——要解開這個現象，得同時看<strong>坡地歷史</strong>與<strong>土裡的構造</strong>：</div>
+        <div class="alp-p">在臺灣合歡山，常能看到耐人尋味的景觀：<strong>明明在相近的海拔高度，一邊長著成片臺灣冷杉林，隔壁山坡卻是大片的</strong><details class="r73-term" id="alpine-inline-bamboo" data-inline-knowledge="bamboo"><summary>玉山箭竹</summary><div class="r73-card-body"><p>臺灣高山常見竹類，可從細枝上狹長的葉片與叢生竹稈認識它。</p><img class="alpine-related-thumb" src="assets/eco-bamboo.webp" alt="合歡山小風口玉山箭竹細枝上狹長的葉片" loading="lazy" decoding="async"><a href="eco-cards.html#bamboo" aria-label="閱讀玉山箭竹知識卡">閱讀玉山箭竹知識卡</a><details class="alpine-related-photo"><summary>圖片出處</summary><div><a href="assets/eco-bamboo.webp" data-diagram-asset aria-label="放大圖片 · 合歡山小風口玉山箭竹細枝上狹長的葉片">看圖 3</a><div class="alpine-source-caption"><strong>合歡山小風口｜玉山箭竹</strong><p class="alpine-source-credit"><a href="https://commons.wikimedia.org/wiki/File:Yushania_niitakayamensis_leaves.jpg">Cheng-Tao Lin</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></p></div></div></details><button type="button" hidden class="r73-close">收起說明</button></div></details><strong>草坡。</strong>既然冷杉能在相近高度成林，代表這片草坡並不是單純因為「超過林線、太冷長不出樹」——要解開這個現象，得同時看<strong>坡地歷史</strong>與<strong>土裡的構造</strong>：</div>
       </div>
 
       <div class="alp-case-grid">
@@ -1075,10 +1091,10 @@ body:has(#alpine-board) .article-header{
           <p class="alp-case-kicker">線索一｜坡地歷史</p>
           <h3 id="r3-cause-title">林火等擾動，曾打開森林空隙</h3>
           <div class="alp-flow-chips" aria-label="小奇萊地方紀錄的時間順序">
-            <span>林火擾動</span><i aria-hidden="true">→</i><span>原有林地開闊</span><i aria-hidden="true">→</i><span>箭竹率先更新</span>
+            <span>林火擾動</span><i aria-hidden="true">→</i><span>林冠打開</span><i aria-hidden="true">→</i><span>箭竹率先更新</span>
           </div>
-          <p>使原有植被改變的事件稱為「擾動」。太魯閣國家公園小奇萊等地曾有林火後箭竹更新的紀錄：當火災打開林冠空隙、樹木苗木較慢恢復時，耐受開闊環境的箭竹便能搶先鋪滿坡面，形成森林與草坡交錯鑲嵌的地景。</p>
-          <p class="alp-hint-note">提醒：這說明地點歷史會影響植被分布，並不代表每一片高山草坡都曾發生火災（依據：<a href="#source-mosaic">合歡山林草交錯研究</a>、<a href="#source-fire">小奇萊紀錄</a>）。</p>
+          <p>使原有植被改變的事件稱為「擾動」。太魯閣國家公園的解說資料提到，小奇萊原是臺灣冷杉的分布地，先後經歷四、五次以上森林火災，火後玉山箭竹的地下莖四處延展。當火災打開林冠空隙、樹苗較慢恢復時，耐受開闊環境的箭竹便能搶先鋪滿坡面，形成森林與草坡交錯鑲嵌的地景。</p>
+          <p class="alp-hint-note">提醒：這說明地點歷史會影響植被分布，並不代表每一片高山草坡都曾發生火災（依據：<a href="#source-mosaic">合歡山高山生態研究</a>、<a href="#source-fire">小奇萊紀錄</a>）。</p>
         </article>
 
         <article class="alp-case-card">
@@ -1087,7 +1103,7 @@ body:has(#alpine-board) .article-header{
           <div class="r3-root-steps" aria-label="玉山箭竹地下莖三步示意">
             <div>
               <svg viewBox="0 0 160 85" aria-hidden="true"><path d="M0 47h160v38H0" fill="#d9c4a0"/><path d="M0 47h160" stroke="#a18a60" stroke-width="2"/><path d="M54 62V12m0 12-24-6m24 15 23-6" stroke="#477c59" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M54 58q13 15 34 12" stroke="#ae6b31" stroke-width="6" fill="none" stroke-linecap="round"/><path d="M54 64l-12 16m17-13 5 14" stroke="#9a7b4c" stroke-width="2"/></svg>
-              <strong>1 地下莖走出</strong><span>從舊稈基部在土中向外延伸。</span>
+              <strong>1 地下莖向外延伸</strong><span>從舊稈基部在土中向外延伸。</span>
             </div>
             <div>
               <svg viewBox="0 0 160 85" aria-hidden="true"><path d="M0 47h160v38H0" fill="#d9c4a0"/><path d="M0 47h160" stroke="#a18a60" stroke-width="2"/><path d="M45 62V12m0 12-20-6m20 15 20-6" stroke="#477c59" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M45 58q15 15 55 12t18-20" stroke="#ae6b31" stroke-width="6" fill="none" stroke-linecap="round"/><path d="m118 47 0-16m-7 7 7-7 7 7" stroke="#477c59" stroke-width="4" fill="none" stroke-linecap="round"/></svg>
@@ -1098,7 +1114,7 @@ body:has(#alpine-board) .article-header{
               <strong>3 稈基側芽成叢</strong><span>新稈基部再萌芽長成一叢。</span>
             </div>
           </div>
-          <div class="alp-p">玉山箭竹在土壤裡長著橫向延伸的<details class="r73-term" id="alpine-inline-rhizome" data-inline-knowledge="rhizome"><summary>地下莖</summary><div class="r73-card-body"><p>生長在土裡的莖（不等於吸收水分的細根），能靠芽點長出地上的新竹稈。</p><a href="eco-cards.html#rhizome" aria-label="閱讀地下莖知識卡">閱讀地下莖知識卡</a><button type="button" hidden class="r73-close">收起說明</button></div></details>（土裡的莖，不等於細根）。即使地表受強風吹拂或曾遭火燒，土中的地下莖仍能向外走出、向上冒出新稈並成叢連片（依據：<a href="#source-bamboo">玉山箭竹形態</a>、<a href="#source-rhizome">竹類地下莖分類</a>）。</div>
+          <div class="alp-p">玉山箭竹在土壤裡長著橫向延伸的<details class="r73-term" id="alpine-inline-rhizome" data-inline-knowledge="rhizome"><summary>地下莖</summary><div class="r73-card-body"><p>生長在土裡的莖（不等於吸收水分的細根），能靠芽點長出地上的新竹稈。</p><a href="eco-cards.html#rhizome" aria-label="閱讀地下莖知識卡">閱讀地下莖知識卡</a><button type="button" hidden class="r73-close">收起說明</button></div></details>（土裡的莖，不等於細根）。即使地上的竹稈曾遭火燒，土中的地下莖仍能向外延伸、向上冒出新稈並成叢連片（依據：<a href="#source-bamboo">玉山箭竹形態</a>、<a href="#source-rhizome">竹類地下莖分類</a>、<a href="#source-fire">小奇萊火後紀錄</a>）。</div>
         </article>
       </div>
 
@@ -1132,7 +1148,7 @@ body:has(#alpine-board) .article-header{
         <h2 id="alp-life-heading"><span id="page=practice">林線與草坡間的生命</span></h2>
       </div>
       <div class="alp-prose">
-        <div class="alp-p">高山交錯的森林邊緣、箭竹灌叢與裸露岩坡，也為不同習性的高山鳥類提供了覓食與藏身空間。例如在臺灣高山灌叢與林緣活動的<details class="r73-term" id="alpine-inline-bird" data-inline-knowledge="bird"><summary>金翼白眉</summary><div class="r73-card-body"><p>實拍可辨識眼上白紋與灰藍翅膀上的金黃色斑塊。</p><a href="eco-cards.html#bird" aria-label="閱讀金翼白眉知識卡">閱讀金翼白眉知識卡</a><details class="alpine-related-photo"><summary>延伸實拍與出處</summary><div id="plate-4"><div id="page=alpine-bird"><a href="assets/eco-alpine-bird.webp" data-diagram-asset aria-label="放大圖片 · 側身停在枝上的金翼白眉，眼上有一道白紋，灰藍色翅膀上有金黃色斑塊">看圖 4</a><div class="alpine-source-caption"><strong>臺灣｜金翼白眉</strong><p>本站縮圖。</p><p class="alpine-source-credit"><a href="https://commons.wikimedia.org/wiki/File:Trochalopteron_morrisonianum_-Taiwan-8.jpg">Charles Lam</a> · <a href="https://creativecommons.org/licenses/by-sa/2.0/">CC BY-SA 2.0</a></p></div></div></div></details><button type="button" hidden class="r73-close">收起說明</button></div></details>，常在低矮枝叢與地面間跳躍覓食；而在更開闊的碎石坡與岩稜地帶，則有機會觀察到保護色貼近岩石的<details class="r73-term" id="alpine-inline-alpine-accentor" data-inline-knowledge="alpine-accentor"><summary>岩鷚</summary><div class="r73-card-body"><p>高海拔岩坡與矮灌間活動的鳥類；辨識線索與出處見物種知識卡（非前文風景照的現地紀錄）。</p><a href="eco-cards.html#alpine-accentor" aria-label="閱讀岩鷚知識卡">閱讀岩鷚知識卡</a><button type="button" hidden class="r73-close">收起說明</button></div></details>。</div>
+        <div class="alp-p">高山交錯的森林邊緣、箭竹灌叢與裸露岩坡，也為不同習性的高山鳥類提供了覓食與藏身空間。例如在臺灣高山灌叢與林緣活動的<details class="r73-term" id="alpine-inline-bird" data-inline-knowledge="bird"><summary>金翼白眉</summary><div class="r73-card-body"><p>實拍可辨識眼上白紋與灰藍翅膀上的金黃色斑塊。</p><img class="alpine-related-thumb" src="assets/eco-alpine-bird.webp" alt="側身停在枝上的金翼白眉，眼上有一道白紋，翅膀上有金黃色斑塊" loading="lazy" decoding="async"><a href="eco-cards.html#bird" aria-label="閱讀金翼白眉知識卡">閱讀金翼白眉知識卡</a><details class="alpine-related-photo"><summary>圖片出處</summary><div id="plate-4"><div id="page=alpine-bird"><a href="assets/eco-alpine-bird.webp" data-diagram-asset aria-label="放大圖片 · 側身停在枝上的金翼白眉，眼上有一道白紋，灰藍色翅膀上有金黃色斑塊">看圖 4</a><div class="alpine-source-caption"><strong>臺灣｜金翼白眉</strong><p>本站縮圖。</p><p class="alpine-source-credit"><a href="https://commons.wikimedia.org/wiki/File:Trochalopteron_morrisonianum_-Taiwan-8.jpg">Charles Lam</a> · <a href="https://creativecommons.org/licenses/by-sa/2.0/">CC BY-SA 2.0</a></p></div></div></div></details><button type="button" hidden class="r73-close">收起說明</button></div></details>，常在低矮枝叢與地面間跳躍覓食；而在更開闊的碎石坡與岩稜地帶，則有機會觀察到常停在岩石上、頭頸灰色而身側栗紅的<details class="r73-term" id="alpine-inline-alpine-accentor" data-inline-knowledge="alpine-accentor"><summary>岩鷚</summary><div class="r73-card-body"><p>高海拔岩坡與矮灌間活動的鳥類，先看灰色頭頸，再看身側栗紅色羽毛（照片非前文風景照的現地紀錄）。</p><img class="alpine-related-thumb" src="assets/eco-evidence-accentor.webp" alt="岩鷚站在裸岩上，灰色頭頸與栗紅色身側清楚可見" loading="lazy" decoding="async"><a href="eco-cards.html#alpine-accentor" aria-label="閱讀岩鷚知識卡">閱讀岩鷚知識卡</a><details class="alpine-related-photo"><summary>圖片出處</summary><div><a href="assets/eco-evidence-accentor.webp" data-diagram-asset aria-label="放大圖片 · 岩鷚站在裸岩上，灰色頭頸與栗紅色身側清楚可見">看圖 8</a><div class="alpine-source-caption"><strong>臺灣｜岩鷚</strong><p>站內等比縮圖並轉為 WebP。</p><p class="alpine-source-credit"><a href="https://www.inaturalist.org/photos/234140987">yijie</a> · <a href="https://creativecommons.org/publicdomain/zero/1.0/">CC0 1.0</a></p></div></div></details><button type="button" hidden class="r73-close">收起說明</button></div></details>。兩種鳥各有偏好的位置，也呼應前面說的：相近的高度，並不只有一種環境。</div>
       </div>
 
     </section>
@@ -1173,27 +1189,35 @@ body:has(#alpine-board) .article-header{
         <h2 id="diagram-sources-title"><span id="page=sources">圖片與資料來源</span></h2>
         <h3>照片出處與處理說明</h3>
         <ol class="diagram-plates">
-          <li id="plate-1"><div id="page=start"><a href="assets/eco-alpine.webp" data-diagram-asset aria-label="放大圖片 · 合歡山稜線上，步道沿右側深綠植叢延伸，左側坡面有較平整的綠色植被">看圖 1</a><div class="alpine-source-caption"><strong>合歡山稜線</strong><p>支撐照片對照：步道旁低矮植被的外觀。不能單據遠景辨種或判定林線。本站縮圖。</p><p class="alpine-source-credit"><a href="https://commons.wikimedia.org/wiki/File:Grandiose_Landscape_of_Mountain_He-Huan%28WDPA_9287%29_by_WEI-FU-KUO_04.jpg" data-cover-credit="Weifukuo · CC BY-SA 4.0">Weifukuo</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0/" data-cover-license>CC BY-SA 4.0</a></p></div></div></li>
-          <li id="plate-2"><div id="page=concept-1"><a href="assets/eco-fir.webp" data-diagram-asset aria-label="放大圖片 · 玉山臺灣冷杉林實拍">看圖 2</a><div class="alpine-source-caption"><strong>玉山臺灣冷杉林</strong><p>支撐照片對照：成片冷杉的尖塔狀樹冠輪廓。與合歡山照片並非同坡實測。本站縮圖。</p><p class="alpine-source-credit"><a href="https://commons.wikimedia.org/wiki/File:Abies_kawakamii_forest.jpg">HK James Ho</a> · <a href="https://creativecommons.org/licenses/by-sa/2.0/">CC BY-SA 2.0</a></p></div></div></li>
-          <li id="plate-3"><div id="habitats"><a href="assets/eco-bamboo.webp" data-diagram-asset aria-label="放大圖片 · 合歡山小風口的玉山箭竹近照，綠葉沿著細枝展開，葉片狹長，尖端收窄">看圖 3</a><div class="alpine-source-caption"><strong>合歡山小風口｜玉山箭竹</strong><p>支撐近照觀察：狹長葉形。不能由地表照片直接看到地下莖。本站縮圖。</p><p class="alpine-source-credit"><a href="https://commons.wikimedia.org/wiki/File:Yushania_niitakayamensis_leaves.jpg">Cheng-Tao Lin</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></p></div></div></li>
+          <li id="plate-1"><div id="page=start"><a href="assets/eco-alpine.webp" data-diagram-asset aria-label="放大圖片 · 合歡山稜線上，步道沿右側深綠植叢延伸，左側坡面有較平整的綠色植被">看圖 1</a><div class="alpine-source-caption"><strong>合歡山稜線</strong><p>用於照片對照：步道旁低矮植被的外觀。不能單憑遠景辨種或判定林線。本站縮圖。</p><p class="alpine-source-credit"><a href="https://commons.wikimedia.org/wiki/File:Grandiose_Landscape_of_Mountain_He-Huan%28WDPA_9287%29_by_WEI-FU-KUO_04.jpg" data-cover-credit="Weifukuo · CC BY-SA 4.0">Weifukuo</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0/" data-cover-license>CC BY-SA 4.0</a></p></div></div></li>
+          <li id="plate-2"><div id="page=concept-1"><a href="assets/eco-fir.webp" data-diagram-asset aria-label="放大圖片 · 玉山臺灣冷杉林實拍">看圖 2</a><div class="alpine-source-caption"><strong>玉山臺灣冷杉林</strong><p>用於照片對照：成片冷杉的尖塔狀樹冠輪廓。與合歡山照片並非同坡實測。本站縮圖。</p><p class="alpine-source-credit"><a href="https://commons.wikimedia.org/wiki/File:Abies_kawakamii_forest.jpg">HK James Ho</a> · <a href="https://creativecommons.org/licenses/by-sa/2.0/">CC BY-SA 2.0</a></p></div></div></li>
+          <li id="plate-3"><div id="habitats"><a href="assets/eco-bamboo.webp" data-diagram-asset aria-label="放大圖片 · 合歡山小風口的玉山箭竹近照，綠葉沿著細枝展開，葉片狹長，尖端收窄">看圖 3</a><div class="alpine-source-caption"><strong>合歡山小風口｜玉山箭竹</strong><p>用於近照觀察：狹長葉形。不能由地表照片直接看到地下莖。本站縮圖。</p><p class="alpine-source-credit"><a href="https://commons.wikimedia.org/wiki/File:Yushania_niitakayamensis_leaves.jpg">Cheng-Tao Lin</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></p></div></div></li>
+          <li><div><a href="assets/eco-alpine-bird.webp" data-diagram-asset aria-label="放大圖片 · 側身停在枝上的金翼白眉">看圖 4</a><div class="alpine-source-caption"><strong>臺灣｜金翼白眉</strong><p>用於第五節小卡。本站縮圖。</p><p class="alpine-source-credit"><a href="https://commons.wikimedia.org/wiki/File:Trochalopteron_morrisonianum_-Taiwan-8.jpg">Charles Lam</a> · <a href="https://creativecommons.org/licenses/by-sa/2.0/">CC BY-SA 2.0</a></p></div></div></li>
+          <li><div><a href="assets/eco-juniper.jpg" data-diagram-asset aria-label="放大圖片 · 玉山近頂的玉山圓柏">看圖 5</a><div class="alpine-source-caption"><strong>玉山近頂｜玉山圓柏</strong><p>用於第二節小卡：低伏的樹形。</p><p class="alpine-source-credit"><a href="https://commons.wikimedia.org/wiki/File:Juniperus_morrisonicola.jpg">HK James Ho</a> · <a href="https://creativecommons.org/licenses/by-sa/2.0/">CC BY-SA 2.0</a></p></div></div></li>
+          <li><div><a href="assets/eco-proof-juniper-needles.webp" data-diagram-asset aria-label="放大圖片 · 玉山圓柏的枝梢近照">看圖 6</a><div class="alpine-source-caption"><strong>花蓮秀林｜玉山圓柏枝梢</strong><p>用於第二節小卡：短而尖的針葉。原紀錄用中文名「香青」；TaiCOL 接受名為 Juniperus squamata。本站等比縮圖並轉為 WebP。</p><p class="alpine-source-credit"><a href="https://www.inaturalist.org/photos/698916708">Ben Costamagna・原圖</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></p></div></div></li>
+          <li><div><a href="assets/eco-evidence-rhodo.webp" data-diagram-asset aria-label="放大圖片 · 玉山杜鵑近照">看圖 7</a><div class="alpine-source-caption"><strong>合歡北峰｜玉山杜鵑</strong><p>用於第二節小卡：花冠內的紅色細斑。站內等比縮圖並轉為 WebP。</p><p class="alpine-source-credit"><a href="https://www.inaturalist.org/photos/60630240">Cheng-Tao Lin</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></p></div></div></li>
+          <li><div><a href="assets/eco-evidence-accentor.webp" data-diagram-asset aria-label="放大圖片 · 站在裸岩上的岩鷚">看圖 8</a><div class="alpine-source-caption"><strong>臺灣｜岩鷚</strong><p>用於第五節小卡：灰色頭頸與栗紅色身側。站內等比縮圖並轉為 WebP。</p><p class="alpine-source-credit"><a href="https://www.inaturalist.org/photos/234140987">yijie</a> · <a href="https://creativecommons.org/publicdomain/zero/1.0/">CC0 1.0</a></p></div></div></li>
         </ol>
-        <h3>研究與影像資料依據</h3>
+        <h4 class="alp-source-subhead">文章內的實拍照片</h4>
         <div class="diagram-references">
           <p class="source-item" id="source-photo-guanella"><a href="https://commons.wikimedia.org/w/index.php?title=File:Guanella_Pass_Ridges.jpg&amp;oldid=1286508709">Guanella Pass Ridges.jpg｜MichaelKirsh</a><span>美國科羅拉多州 Guanella Pass，2010-08-14 拍攝 · <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a> · <a href="https://upload.wikimedia.org/wikipedia/commons/0/0b/Guanella_Pass_Ridges.jpg">原始照片檔</a>。本站等比顯示未裁切或改色；圖上 1–3 觀察標記為本站另加（同授權），不代表原作者測量或物種鑑定。</span></p>
-          <p class="source-item" id="source-stillberg"><a href="https://www.slf.ch/en/about-the-slf/instrumented-field-sites-and-laboratories/mountain-ecosystem-research-sites/stillberg-afforestation-research/stillberg-instrumented-field-site-and-infrastructure/">瑞士 SLF｜Stillberg 研究場</a><span>支撐世界比較：落葉松／瑞士石松林與阿爾卑斯矮灌叢的過渡地帶。</span></p>
-          <p class="source-item" id="source-cajas"><a href="https://www.unesco.org/en/mab/macizo-del-cajas">UNESCO｜Macizo del Cajas</a><span>支撐世界比較：熱帶安地斯 páramo 叢生草及較低處灌叢過渡。</span></p>
           <p class="source-item" id="source-photo-fuorn"><a href="https://commons.wikimedia.org/w/index.php?title=File:Treeline.JPG&amp;oldid=1324817576">Treeline.JPG｜Chris.urs-o</a><span>瑞士恩加丁谷 Fuorn Pass 南坡，Plaun da l’Aua，拍攝 2010-09-16。<a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a> · <a href="https://upload.wikimedia.org/wikipedia/commons/8/86/Treeline.JPG">原照片版本</a> · 本站等比例縮圖及 WebP 壓縮，未裁切、未調色。</span></p>
-          <p class="source-item" id="source-photo-cajas"><a href="https://commons.wikimedia.org/w/index.php?title=File:Paisaje_Parque_Nacional_El_Cajas.jpg&amp;oldid=1169249036">Paisaje Parque Nacional El Cajas.jpg｜Diegoarielvega</a><span>厄瓜多爾 El Cajas 國家公園，拍攝 2012-01-25。<a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a> · <a href="https://upload.wikimedia.org/wikipedia/commons/archive/d/d4/20210112151819%21Paisaje_Parque_Nacional_El_Cajas.jpg">原照片版本</a> · 本站等比例縮圖及 WebP 壓縮，未裁切、未調色。</span></p>
-          <p class="source-item" id="source-atmosphere"><a href="https://www1.grc.nasa.gov/beginners-guide-to-aeronautics/air-properties-definitions/">NASA Glenn｜Air Properties Definitions</a><span>支撐第一節：低層大氣中氣壓與空氣密度隨高度降低。</span></p>
-          <p class="source-item" id="source-troposphere"><a href="https://forecast.weather.gov/glossary.php?word=TROPOSPHERE">NOAA／NWS｜Troposphere</a><span>支撐第一節：對流層氣溫通常隨高度下降，存在逆溫例外。</span></p>
-          <p class="source-item" id="source-microclimate"><a href="https://www.slf.ch/en/mountain-ecosystems/plant-ecology-and-biodiversity/">瑞士雪與雪崩研究所 SLF｜Plant ecology and biodiversity</a><span>支撐第一節：低溫、強日照與風，以及微氣候、土壤、積雪和地形差異。</span></p>
-          <p class="source-item" id="source-forestlines"><a href="https://www.slf.ch/en/mountain-ecosystems/forest-lines/">瑞士 SLF｜Forest lines</a><span>支撐第二節：上部林線的熱量限制、過渡性及地方風雪、土地利用等因子。</span></p>
-          <p class="source-item" id="source-treeline"><a href="https://www.taroko.gov.tw/ch/trailsAttractions/trail-list/69">太魯閣國家公園｜合歡東峰步道</a><span>支撐林線段落：成片冷杉林邊緣與更高處低矮植被的對比。</span></p>
-          <p class="source-item" id="source-mosaic"><a href="https://www.taroko.gov.tw/ch/planlist/research-reports/452">太魯閣國家公園｜合歡山高山生態研究</a><span>支撐合歡山案例：合歡山箭竹草原與冷杉林交錯分布。</span></p>
-          <p class="source-item" id="source-fire"><a href="https://www.taroko.gov.tw/ch/trailsAttractions/trail-list/67">太魯閣國家公園｜小奇萊步道</a><span>支撐歷史段落：該地有林火後箭竹更新的紀錄，不能外推所有草坡。</span></p>
-          <p class="source-item" id="source-environment"><a href="https://mf.ntu.edu.tw/taroko-info.html">臺大山地實驗農場｜合歡山復育</a><span>支撐高山環境條件：低溫、強風與土壤不足可能限制植物建立。</span></p>
-          <p class="source-item" id="source-bamboo"><a href="https://subjectweb.forest.gov.tw/species/twtrees/book5/206.htm">林業及自然保育署｜玉山箭竹</a><span>支撐地下莖及近照段落：玉山箭竹的生長型、狹長葉與成片群叢。</span></p>
-          <p class="source-item" id="source-rhizome"><a href="https://kmweb.moa.gov.tw/subject/subject.php?id=21637&amp;print=Y">農業知識入口網｜竹類地下莖分類</a><span>支撐三步圖解：玉山矢竹的地下莖頂芽成稈，再由稈基側芽成叢。</span></p>
+          <p class="source-item" id="source-photo-cajas"><a href="https://commons.wikimedia.org/w/index.php?title=File:Paisaje_Parque_Nacional_El_Cajas.jpg&amp;oldid=1169249036">Paisaje Parque Nacional El Cajas.jpg｜Diegoarielvega</a><span>厄瓜多 El Cajas 國家公園，拍攝 2012-01-25。<a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a> · <a href="https://upload.wikimedia.org/wikipedia/commons/archive/d/d4/20210112151819%21Paisaje_Parque_Nacional_El_Cajas.jpg">原照片版本</a> · 本站等比例縮圖及 WebP 壓縮，未裁切、未調色。</span></p>
+        </div>
+        <h3>研究資料依據</h3>
+        <div class="diagram-references">
+          <p class="source-item" id="source-stillberg"><a href="https://www.slf.ch/en/about-the-slf/instrumented-field-sites-and-laboratories/mountain-ecosystem-research-sites/stillberg-afforestation-research/stillberg-instrumented-field-site-and-infrastructure/">瑞士 SLF｜Stillberg 研究場</a><span>用於世界比較：落葉松／瑞士石松林與阿爾卑斯矮灌叢的過渡地帶。</span></p>
+          <p class="source-item" id="source-cajas"><a href="https://www.unesco.org/en/mab/macizo-del-cajas">UNESCO｜Macizo del Cajas</a><span>用於世界比較：熱帶安地斯 páramo 叢生草及較低處灌叢過渡。</span></p>
+          <p class="source-item" id="source-atmosphere"><a href="https://www1.grc.nasa.gov/beginners-guide-to-aeronautics/air-properties-definitions/">NASA Glenn｜Air Properties Definitions</a><span>用於第一節：低層大氣中氣壓與空氣密度隨高度降低。</span></p>
+          <p class="source-item" id="source-troposphere"><a href="https://forecast.weather.gov/glossary.php?word=TROPOSPHERE">NOAA／NWS｜Troposphere</a><span>用於第一節：對流層氣溫通常隨高度下降，存在逆溫例外。</span></p>
+          <p class="source-item" id="source-microclimate"><a href="https://www.slf.ch/en/mountain-ecosystems/plant-ecology-and-biodiversity/">瑞士 SLF｜Plant ecology and biodiversity</a><span>用於第一節：低溫、強日照與風，以及微氣候、土壤、積雪和地形差異。</span></p>
+          <p class="source-item" id="source-forestlines"><a href="https://www.slf.ch/en/mountain-ecosystems/forest-lines/">瑞士 SLF｜Forest lines</a><span>用於第二節：上部林線的熱量限制、過渡性及地方風雪、土地利用等因子。</span></p>
+          <p class="source-item" id="source-treeline"><a href="https://www.taroko.gov.tw/ch/trailsAttractions/trail-list/69">太魯閣國家公園｜合歡東峰步道</a><span>用於林線段落：成片冷杉林邊緣與更高處低矮植被的對比。</span></p>
+          <p class="source-item" id="source-mosaic"><a href="https://www.taroko.gov.tw/ch/planlist/research-reports/452">太魯閣國家公園｜合歡山高山生態研究</a><span>用於合歡山案例：合歡山箭竹草坡與冷杉林交錯分布。</span></p>
+          <p class="source-item" id="source-fire"><a href="https://www.taroko.gov.tw/ch/trailsAttractions/trail-list/67">太魯閣國家公園｜小奇萊步道</a><span>用於第四節兩條線索：小奇萊原為臺灣冷杉分布地，經四、五次以上森林火災後，箭竹地下莖四處延展；不能外推到所有草坡。</span></p>
+          <p class="source-item" id="source-environment"><a href="https://mf.ntu.edu.tw/taroko-info.html">臺大山地實驗農場｜合歡山復育</a><span>用於高山環境條件：低溫、強風與土壤不足可能限制植物建立。</span></p>
+          <p class="source-item" id="source-bamboo"><a href="https://subjectweb.forest.gov.tw/species/twtrees/book5/206.htm">林業及自然保育署｜玉山箭竹</a><span>用於地下莖及近照段落：玉山箭竹的生長型、狹長葉與成片群叢。</span></p>
+          <p class="source-item" id="source-rhizome"><a href="https://kmweb.moa.gov.tw/subject/subject.php?id=21637&amp;print=Y">農業知識入口網｜竹類地下莖分類</a><span>用於三步圖解：玉山箭竹（該頁稱玉山矢竹）的地下莖頂芽成稈，再由稈基側芽成叢。</span></p>
         </div>
       </section>
     </details>
