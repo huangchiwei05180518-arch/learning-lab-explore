@@ -79,7 +79,7 @@ def visit(v):
     assert p.evaluate("!crossings.some(t=>t.id==='mall/inside')")
     next_stop(p,'cinema',1)
     upstairs=capture(v,'tickets')
-    assert upstairs['control']=='ticket',upstairs
+    assert upstairs['control']=='startSale',upstairs
     files=v.weight('cinema')
     assert sum('/cinema.min.js' in f['url'] for f in files)==1
     loaded=p.evaluate("performance.getEntriesByName('island:residency').at(-1).detail.find(r=>r.id==='mall/inside')")

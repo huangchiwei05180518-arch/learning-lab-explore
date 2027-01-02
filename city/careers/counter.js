@@ -21,9 +21,9 @@ function cover(index){
 export function open(origin,ui,labels,close,place,desk){
   const {job,screens,films,stock,bag,total,item}=desk;
   let movie,msg='';
-  const book=desk.page==='checkout';
+  const book=desk.page==='checkout'||desk.page==='empty';
   const title=item?item.section:book?'書店結帳':'二樓影城';
-  let page=item?'shelf':book?(job.paid?'receipt':job.scanned?'change':'scan'):
+  let page=item||desk.page==='empty'?desk.page:book?(job.paid?'receipt':job.scanned?'change':'scan'):
     desk.page==='seat'?(job.seen?'recall':'seat'):(job.code?'ticket':job.index==null?'choose':'chairs');
   const view=ui.room({id:'mall-counter',title,theme,mark:'',origin,act,closeLabel:'回現場',stop(){
     movie?.release();close();
@@ -65,14 +65,12 @@ export function open(origin,ui,labels,close,place,desk){
       actions=held?btn('toggle','放回貨架')+main('counter','帶去結帳'):main('toggle','放進提袋');
     }else if(page==='scan'){
       step='模擬收銀';
-      if(bag.length){
-        body='<h3>提袋 '+bag.length+' 件</h3>'+lines()+'<p>合計 <em>'+price+' 元</em>　模擬結帳</p>';
-        actions=btn('browse','繼續逛')+main('scan','掃描商品');
-      }else{
-        body='<h3>把一本書交給收銀員掃描</h3><div class="pick">'+stock.slice(0,2).map(({name,price},i)=>
-          value('scan',name+'<br>'+price+' 元',i)).join('')+'</div><p class="sub">練習金額，沒有實際交易。</p>';
-        actions=btn('cancel','先不結帳')+main('browse','先逛貨架');
-      }
+      body='<h3>提袋 '+bag.length+' 件</h3>'+lines()+'<p>合計 <em>'+price+' 元</em>　模擬結帳</p>';
+      actions=btn('browse','繼續逛')+main('scan','掃描商品');
+    }else if(page==='empty'){
+      step='還不能結帳';
+      body='<h3>提袋是空的</h3><p>先到貨架選商品，放進提袋，再回櫃台結帳。</p>';
+      actions=main('browse','去逛貨架');
     }else if(page==='change'){
       step='核對金額';
       const due=cash-price;
@@ -131,7 +129,7 @@ export function open(origin,ui,labels,close,place,desk){
     msg='';
     if(key==='cancel'){desk.cancel();view.dispose();return;}
     if(key==='toggle'){desk.toggle();view.dispose();return;}
-    if(key==='scan'){desk.scan(Number(data));page='change';}
+    if(key==='scan'){desk.scan();page='change';}
     if(key==='change'){
       const sum=total()+Number(data),cash=payment(total());
       if(sum===cash){job.paid=true;page='receipt';}
