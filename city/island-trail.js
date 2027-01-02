@@ -22,7 +22,7 @@ const style=`
   max-width:calc(100% - 119px);padding:4px 6px
 }
 @media(max-width:435px),(min-width:500px) and (max-height:460px){
-  #viewer.museum-tour>.lesson-trail[data-action] strong{
+  #viewer.museum-tour>.lesson-trail[data-action]:not([data-result]) strong{
     position:absolute;clip-path:inset(50%);white-space:nowrap;width:1px;height:1px;overflow:hidden
   }
 }
@@ -36,6 +36,30 @@ const style=`
 }
 @media(max-width:520px){
   [data-large-hud] #viewer.museum-tour:has(#building-visit:not([hidden]))>.lesson-trail[data-action]{bottom:120px;max-width:calc(100% - 43px)}
+}
+/* Reuse the live route above the desk only after a completed comparison.
+   Keep the middle of the top button row clear for both normal and expanded views. */
+#city-scene:where(:not([data-recall])):where(:not(:has(#city-lab:is([data-reading],[data-pair]))))
+#viewer.lab-active>.lesson-trail[data-result]:not([hidden]){
+  display:block;top:12px;bottom:auto;left:50%;transform:translateX(-50%);white-space:nowrap;
+  width:max-content;min-height:0;padding:4px 8px;font-size:14px;line-height:1.3;
+  text-align:center;border-radius:9px
+}
+#city-scene #viewer.lab-active>.lesson-trail[data-result] .trail-leg{
+  display:block;margin:1px 0 0;font-size:13px;line-height:1.25
+}
+@media(max-width:700px){
+  #viewer.lab-active:has(>.lesson-trail[data-result]:not([hidden])) :is(#plaza,#scene-fullscreen){padding-inline:4px;min-width:48px}
+  #viewer.lab-active:has(>.lesson-trail[data-result]:not([hidden])) .plaza-button span{display:none}
+  #city-scene #viewer.lab-active>.lesson-trail[data-result]:not([hidden]){
+    top:8px;max-width:calc(100% - 134px);padding:3px 5px;font-size:13px
+  }
+  #city-scene:is(:fullscreen,.scene-expanded) #viewer.lab-active>.lesson-trail[data-result]:not([hidden]){
+    left:calc(50% - 14px);max-width:calc(100% - 156px)
+  }
+}
+@media(max-width:370px),(max-height:430px) and (max-width:620px){
+  #city-scene #viewer.lab-active>.lesson-trail[data-result] .trail-leg{font-size:12px}
 }
 #exhibit[open]:has(.ribbon-trace-action){
   display:grid;grid-template-rows:auto minmax(0,1fr) auto;overflow:hidden
@@ -189,7 +213,9 @@ export function mountTrail(viewer,engine,lesson,state,lab){
   function card(id,copy,atDesk=false,bend=''){
     const group=routeStops();
     const number=group.findIndex(row=>row[0]===id)+1;
-    const title=bend?number+'/'+group.length+' · '+bend:number?'下一步 '+number+' / '+group.length:'目前展項';
+    const result=atDesk&&id!=='physics'&&!!lab()&&lesson.comparison>=400;
+    panel.toggleAttribute('data-result',result);
+    const title=result?'下一站':bend?number+'/'+group.length+' · '+bend:number?'下一步 '+number+' / '+group.length:'目前展項';
     if(heading.textContent!==title)heading.textContent=title;
     if(tip.textContent!==copy)tip.textContent=copy;
     panel.hidden=false;panel.dataset.goal=id;
@@ -281,7 +307,8 @@ export function mountTrail(viewer,engine,lesson,state,lab){
       const [u,v]=halls[id].station;
       const physics=id==='physics';
       const canUse=!!s.near;
-      card(id,(canUse?'':'靠近後，')+(physics?'發射電子':'近看《迴帶》，沿邊走兩圈'),physics&&canUse);
+      const cue=physics?'發射電子':canUse?'沿著《迴帶》走兩圈':'沿邊走兩圈';
+      card(id,(canUse?'':'靠近後，')+cue,physics&&canUse);
       const end=[u,v+1.7],path=[end];
       if(z<v+1.3)path.unshift([u+(x<u?-2.36:2.36),v+1.7]);
       if(z<v-1.25&&Math.abs(x-u)<2.36)path.unshift([path[0][0],z]);

@@ -13,6 +13,7 @@ from shuttle import wait_area
 from slit_choice import predict
 from slit_plates import MODES,plots
 from visit_receipt import test_visit
+from trails import compare_transfer
 
 
 def read_face(p,face,offset):
@@ -46,6 +47,10 @@ def check(v):
     def step(tag,**extra):
         settle(p)
         dock=p.evaluate(DOCK)
+        if tag in ('results','update','full','normal'):
+            extra['transfer']=compare_transfer(p)
+        elif tag in ('prediction','open','fold'):
+            assert not loc('#viewer .lesson-trail[data-result]').is_visible()
         v.shot(tag)
         out=dict(tag=tag,dock=dock,pose=pose(p),**extra)
         v.data['steps'].append(out)

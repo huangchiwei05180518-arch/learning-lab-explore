@@ -10,15 +10,45 @@ from mission_labs import key
 import gallery, flight, station_deck as deck
 
 
-def check(b, site, w, path, cabin):
-    errors=[]
-    p=new_page(b,site,w,errors,2 if w==390 else 1,height={320:568,390:844}.get(w,820))
+def compare_transfer(page):
+    """Only the earned comparison gets a two-line hint between the top buttons."""
+    panel=page.locator('#viewer.lab-active>.lesson-trail[data-result]')
+    panel.wait_for(timeout=5000)
+    row=panel.evaluate("""el=>{
+      const selectors=['#plaza','#scene-fullscreen'];
+      const [a,b]=selectors.map(s=>document.querySelector(s).getBoundingClientRect());
+      const r=el.getBoundingClientRect();
+      const lines=['strong','.trail-leg'].map(s=>{
+        const n=el.querySelector(s),box=n.getBoundingClientRect();
+        return {text:n.innerText,top:box.top,bottom:box.bottom,width:box.width};
+      });
+      return {text:el.innerText,goal:el.dataset.goal,lines,over:el.scrollWidth-el.clientWidth,
+        margins:[r.left-a.right,b.left-r.right],bounds:[r.y,r.bottom,innerHeight]};
+    }""")
+    top,bottom,height=row['bounds']
+    a,b=row['lines']
+    assert row['goal']=='museum' and '下一站' in a['text'] and '博物館' in row['text'],row
+    assert ' m' in b['text'] and '秒' in b['text'] and a['width']>32,row
+    assert top>=-1 and bottom<=height and bottom-top<53 and a['bottom']<=b['top']+2,row
+    assert min(row['margins'])>=3 and row['over']<=1,row
+    return row
+
+
+def check(b, site, w, path, cabin, *, visit=None):
+    errors=visit.data['errors'] if visit else []
+    p=visit.page if visit else new_page(b,site,w,errors,2 if w==390 else 1,height={320:568,390:844}.get(w,820))
     p.set_default_timeout(45000)
     path.mkdir(parents=True,exist_ok=True)
     data=dict(url=p.url,source=p.locator('#island-version').get_attribute('href'),width=w,physical=False,errors=errors)
+    def retain(name):
+        if visit:
+            visit.shot(name)
+            visit.data['steps'].append(dict(tag=name))
+        else:
+            save(p,path,name)
     def snap(name,active=True):
         settle(p)
-        save(p,path,name)
+        retain(name)
         result=p.evaluate("""() => {
           const panel=document.querySelector('.station-tour .trail-panel,.lesson-trail:not([hidden])');
           const bad=[];
@@ -33,11 +63,12 @@ def check(b, site, w, path, cabin):
                  Math.min(r.bottom,a.bottom)-Math.max(r.top,a.top)>1)bad.push([el.className,b.id||b.outerHTML.slice(0,64)]);
             }
           }
-          return {bad,text:panel?.innerText,line:panel?.querySelector('.trail-map path:nth-child(2)')?.getAttribute('d'),
+          return {bad,text:panel?.offsetWidth?panel.innerText:'',line:panel?.querySelector('.trail-map path:nth-child(2)')?.getAttribute('d'),
              distance:panel?.querySelector('.trail-leg')?.innerText,
              pin:Array.from(document.querySelectorAll('.trail-pin')).filter(x=>x.offsetWidth).map(x=>x.innerText),
              complete:document.querySelectorAll('.first-route a[data-learned]').length}
         }""")
+        if visit:visit.data['steps'][-1].update(result)
         data[name]=result
         print(name,result,flush=True)
         assert not result['bad'],result
@@ -67,7 +98,8 @@ def check(b, site, w, path, cabin):
               return status.getBoundingClientRect().bottom<=parent.bottom+1 && button.top>=parent.top-1;
             }""")
             data[tag]=dict(text=rect[3],distance=card.locator('.trail-leg').inner_text())
-            save(p,path,tag)
+            retain(tag)
+            if visit:visit.data['steps'][-1].update(data[tag])
         else:
             snap(tag)
             if tag.startswith('out-'):
@@ -102,6 +134,7 @@ def check(b, site, w, path, cabin):
             press(p,deck.EXIT);flight.at(p,'docked');press(p,'#plaza')
             p.locator('#mission').wait_for(state='detached')
         else:
+            if visit:visit.weight('plaza')
             from learner_desks import full_panel
             full_panel(p)
             press(p,'#walk');view(p)
@@ -119,6 +152,7 @@ def check(b, site, w, path, cabin):
             press(p,'#lab-fire');snap('fired',False)
             press(p,'#lab-compare');press(p,'#lab-fill')
             count(1)
+            data['transfer']=compare_transfer(p)
             leg=next_leg('compare','museum','博物館')
             press(p,'#lab-exit')
             assert leg==next_leg('exit-lab','museum','博物館')
@@ -126,6 +160,7 @@ def check(b, site, w, path, cabin):
             p.locator('#return-to-entry').wait_for(state='hidden')
             settle(p)
             assert leg==next_leg('out-physics','museum','博物館')
+            if visit:visit.weight('physics')
             select(2);snap('museum')
             press(p,'#near-action')
             for i,text in enumerate(['相對側','回到起點']):
@@ -141,27 +176,33 @@ def check(b, site, w, path, cabin):
             p.locator('#return-to-entry').wait_for(state='hidden')
             settle(p)
             assert leg==next_leg('out-museum','power-hall','電力教學站')
+            if visit:visit.weight('museum')
             select(3);snap('power-hall')
             for _ in range(3):follow(p)
             act(p,'e');p.locator(gallery.GRID).wait_for()
-            save(p,path,'power-1')
+            retain('power-1')
             for i in range(2,6):
                 gallery.arrive(p,gallery.GRID,f"document.querySelector('{gallery.STEP}').textContent.startsWith('{i}/5')")
-            count(3);save(p,path,'fixture')
+            count(3);retain('fixture')
+            if visit:visit.weight('power-hall')
             p.locator('.lesson-trail').wait_for(state='hidden')
             press(p,gallery.CLOSE);press(p,'#plaza')
             p.evaluate("window.scrollTo({top:0,behavior:'instant'})")
-            settle(p);save(p,path,'earned')
+            settle(p);retain('earned')
+            if visit:
+                p.wait_for_function("!performance.getEntriesByName('island:residency').at(-1).detail.some(i=>i.lod==='near')")
+                visit.weight('return')
+                visit.peak()
             p.reload(wait_until='domcontentloaded');count(3)
             assert p.locator('.first-route [data-learned]').count()==3
         assert not errors,errors
         data['status']='PASS'
     except Exception:
-        save(p,path,'error')
+        retain('error')
         raise
     finally:
         flight.record(path/f'{w}-{"station" if cabin else "beginner"}.json',data)
-        p.context.close()
+        if not visit:p.context.close()
 
 
 if __name__=='__main__':
