@@ -30,7 +30,11 @@ assert.ok(read('checks/island/coach-clearance.mjs').includes(`box.max.x<=${sizes
 assert.equal(world.count,50);
 assert.equal(new Set(world.entries.map(e=>e.id)).size,world.entries.length);
 const post=world.entries.find(e=>e.id==='post-office'),[l,n,r,s]=lots.D;
-if(!data.z01.postOffice)assert.equal(post.status,'施工中・PR #93');
+assert.ok(data.z01.postOffice);
+assert.equal(post.status,'已開放・支線');
+// A survey from before the post office opened still reads as unfinished.
+const earlier=createWorld({...data,z01:{...data.z01,postOffice:undefined}});
+assert.equal(earlier.entries.find(e=>e.id==='post-office').status,'施工中・PR #93');
 close(world.units.get('post-office').area,(r-l)*(s-n));
 for(const id of ['physics','museum','power-hall'])assert.ok(world.units.get(id).anchor,id);
 for(const e of world.entries)if(!e.unit)assert.ok(e.eco||e.id==='plaza',e.id+' has no building');
@@ -86,6 +90,23 @@ assert.ok(inspect(world,'library',at('library',...pivot('library'),90)).some(i=>
 // Moving out of an old conflict never raises it again as a new one.
 assert.ok(inspect(world,'police-station',at('police-station',pivot('police-station')[0]+.5,pivot('police-station')[1])).find(i=>i.code==='rail').existing);
 
+// The same conflict at another place is a new one, however deep the old one was.
+const shifted=(id,x,z)=>new Map([[id,{x,z,turn:0}]]);
+const train=(x,z)=>inspect(world,'police-station',shifted('police-station',x,z)).find(i=>i.code==='rail');
+const distant=train(-24.2,12);
+assert.ok(distant.level==='error'&&!distant.existing&&Math.abs(distant.gap+.21)<.006,'27 m away: '+JSON.stringify(distant));
+assert.ok(!train(-12,-24).existing&&!train(0,-27).existing,'another stretch of the same track');
+for(const [x,z] of [[0,0],[.5,0],[.3,-.3]])assert.ok(train(x,z).existing,'the old cut, no deeper: '+[x,z]);
+assert.ok(!train(-.3,0).existing,'the old cut, deeper');
+// Once a unit has left its ground, nothing around it can predate the move.
+let moves=0;
+for(const [id,u] of world.units)for(let a=0;a<360;a+=15){
+  const reach=Math.hypot(...u.size)+3.5,t=a*Math.PI/180;
+  for(const i of inspect(world,id,shifted(id,Math.cos(t)*reach,Math.sin(t)*reach)))
+    assert.ok(!i.existing,`${id} at ${a} degrees: ${i.text}`);
+  moves++;
+}
+
 // 6. The proposal carries old and new positions and the same findings.
 const poses=new Map([['library',{x:-8,z:0,turn:15}],['school',{x:0,z:0,turn:0}]]);
 const plan=proposal(world,poses,{sha256:'0'.repeat(64),created:'2027-01-03T00:00:00.000Z'}),[c]=plan.changes;
@@ -101,4 +122,4 @@ for(const part of ['圖書館（library）','舊座標：X 8、Z 19.56','新座�
 // 7. The workshop stays out of the game page, and the game out of it.
 for(const page of ['knowledge-city.html','index.html'])assert.ok(!read(page).includes('island-workshop'),page);
 for(const file of ['rules.js','app.js'])for(const m of read('city/workshop/'+file).matchAll(/from '([^']+)'/g))assert.equal(m[1],'./rules.js');
-console.log('OK',world.count,'destinations,',world.units.size,'movable units,',data.links.length,'walks,',caught,'deliberate mistakes caught');
+console.log('OK',world.count,'destinations,',world.units.size,'movable units,',data.links.length,'walks,',caught,'deliberate mistakes caught,',moves,'moves clear of home');

@@ -168,6 +168,7 @@ export const place=(unit,pose=still)=>([x,z])=>{
   const [a,b]=spin([x,z],pose.turn,unit.pivot);
   return [a+pose.x,b+pose.z];
 };
+const back=(unit,pose=still)=>([x,z])=>spin([x-pose.x,z-pose.z],-pose.turn,unit.pivot);
 const setting=(unit,pose)=>{
   const at=place(unit,pose),solids=unit.solids.map(p=>p.map(at));
   return {solids,zones:unit.zones.map(z=>({kind:z.kind,poly:z.poly.map(at)})),box:frame(solids.flat()),
@@ -199,63 +200,102 @@ const samples=solids=>solids.flatMap(p=>edges(p).flatMap(([[a,b],[c,d]])=>{
   return Array.from({length:n},(_,i)=>[a+(c-a)*i/n,b+(d-b)*i/n]);
 }));
 
-// Raw findings for one unit. Each has a stable key and a signed measure, so a
-// condition that was already there can be told from one the move created.
+const depth=(p,shapes)=>Math.min(...shapes.map(s=>
+  s.length>2?gap([p],s):toSegment(p,s[0],s[1]||s[0])));
+const along=(shape,step)=>shape.length<2?shape:[...edges(shape).flatMap(([[a,b],[c,d]])=>{
+  const n=Math.ceil(Math.hypot(c-a,d-b)/step);
+  return Array.from({length:n},(_,i)=>[a+(c-a)*i/n,b+(d-b)*i/n]);
+}),shape.at(-1)];
+const same=.01;
+// The three ways to ask whether a conflict was there before the move, each at
+// its own place. A matching depth somewhere else is another conflict.
+// Ground: nothing may be covered that the unit did not cover at home.
+const covered=(points,home,undo)=>points.every(p=>depth(undo(p),home)<same);
+function pressed(mine,home,targets,undo=p=>p){
+  return targets.every(t=>mine.every(shape=>{
+    const side=Math.sign(signed(t));
+    let piece=shape;
+    for(const [a,b] of edges(t))if(piece.length>2)piece=clip(piece,a,b,side);
+    return piece.length<3||Math.abs(signed(piece))<1e-7||covered(along(piece,.25),home,undo);
+  }));
+}
+// Clearance: no point of the neighbour may have come closer than it was.
+function cleared(mine,home,targets,reach,undo=p=>p){
+  const box=frame(mine.flat());
+  const spots=targets.filter(t=>!far(box,frame(t),reach)).flatMap(t=>along(t,.1)).map(p=>[p,depth(p,mine)]);
+  const limit=Math.max(reach,Math.min(...spots.map(s=>s[1]))+1e-9);
+  return spots.every(([p,d])=>d>=limit||d>=depth(undo(p),home)-same);
+}
+// Vehicles: no position along the route may be hit harder than it was.
+const passed=(mine,home,polys)=>polys.every(({poly,box})=>{
+  if(far(box,frame(mine.flat()),sizes.vehicle))return true;
+  const reach=shapes=>Math.min(...shapes.map(s=>gap(s,poly))),now=reach(mine);
+  return now>=sizes.vehicle||now>=reach(home)-same;
+});
+
+// Raw findings for one unit. Each has a stable key, a signed measure and a test
+// of its place, so a condition that was already there can be told from one the
+// move created.
 function measure(world,id,poses){
   const {data,units}=world,unit=units.get(id),own=setting(unit,poses.get(id)),list=[];
-  const {solids,box}=own,found=(code,level,who,value)=>list.push({key:code+':'+who,code,level,who:String(who),gap:value});
+  const {solids,box}=own,home=setting(unit);
+  const found=(code,level,who,value,known)=>list.push({key:code+':'+who,code,level,who:String(who),gap:value,known});
   for(const other of units.values()){
     if(other.id===id)continue;
-    const there=setting(other,poses.get(other.id));
+    const there=setting(other,poses.get(other.id)),undo=back(other,poses.get(other.id));
     const between=closest(solids,box,there.solids,sizes.passage);
-    if(between<-1e-6)found('overlap','error',other.id,between);
-    else if(between<sizes.passage)found('narrow','warn',other.id,between);
-    const doorway=(code,mine,holes)=>{
+    if(between<-1e-6)found('overlap','error',other.id,between,()=>pressed(solids,home.solids,there.solids,undo));
+    else if(between<sizes.passage)found('narrow','warn',other.id,between,
+      ()=>cleared(solids,home.solids,there.solids,sizes.passage,undo));
+    const doorway=(code,mine,holes,known)=>{
       const room=closest(mine,frame(mine.flat()),holes,sizes.doorway);
-      if(room<sizes.doorway)found(code,room<sizes.body?'error':'warn',other.id,room);
+      if(room<sizes.doorway)found(code,room<sizes.body?'error':'warn',other.id,room,known);
     };
-    doorway('door',solids,there.openings);
-    doorway('exit',there.solids,own.openings);
-    const yard=(code,mine,zones)=>{
-      const depth=closest(mine,frame(mine.flat()),zones.map(z=>z.poly),0);
-      if(depth<-1e-6)found(code,'warn',other.id,depth);
+    doorway('door',solids,there.openings,()=>cleared(solids,home.solids,there.openings,sizes.doorway,undo));
+    doorway('exit',there.solids,own.openings,()=>cleared(own.openings,home.openings,there.solids,sizes.doorway,undo));
+    const yard=(code,mine,before,ground)=>{
+      const sunk=closest(mine,frame(mine.flat()),ground,0);
+      if(sunk<-1e-6)found(code,'warn',other.id,sunk,()=>pressed(mine,before,ground,undo));
     };
-    yard('yard',solids,there.zones);
-    if(own.zones.length)yard('apron',there.solids,own.zones);
+    const plots=u=>u.zones.map(z=>z.poly);
+    yard('yard',solids,home.solids,plots(there));
+    if(own.zones.length)yard('apron',plots(own),plots(home),there.solids);
   }
   const road=closest(solids,box,data.street,0);
-  if(road<-1e-6)found('road','error','street',road);
+  if(road<-1e-6)found('road','error','street',road,()=>pressed(solids,home.solids,data.street));
   for(const lane of world.lanes){
     let best=Infinity;
     for(const {poly,box:b} of lane.polys)if(!far(box,b,sizes.vehicle))for(const s of solids)best=Math.min(best,gap(s,poly));
-    if(best<sizes.vehicle)found(lane.code,best<0?'error':'warn',lane.name,best);
+    if(best<sizes.vehicle)found(lane.code,best<0?'error':'warn',lane.name,best,()=>passed(solids,home.solids,lane.polys));
   }
   for(const [tag,lot] of Object.entries(data.z01.lots)){
     const holder=[...units.values()].find(u=>u.lot===tag);
     if(holder?.id===id||holder&&!moved(poses.get(holder.id)))continue;
-    const depth=closest(solids,box,[rect(lot)],0);
-    if(depth<-1e-6)found('lot','warn',tag,depth);
+    const sunk=closest(solids,box,[rect(lot)],0);
+    if(sunk<-1e-6)found('lot','warn',tag,sunk,()=>pressed(solids,home.solids,[rect(lot)]));
   }
-  const line=(points,reach)=>closest(solids,box,points.slice(1).map((p,i)=>[points[i],p]),reach);
+  const parts=points=>points.slice(1).map((p,i)=>[points[i],p]);
+  const line=(points,reach)=>closest(solids,box,parts(points),reach);
+  const open=(points,reach)=>()=>cleared(solids,home.solids,parts(points),reach);
   for(const link of data.links){
     if(unit.members.includes(link.from)||unit.members.includes(link.to))continue;
     const room=line(link.line,sizes.body);
-    if(room<sizes.body)found('link','error',link.from+'/'+link.to,room);
+    if(room<sizes.body)found('link','error',link.from+'/'+link.to,room,open(link.line,sizes.body));
   }
   for(const [i,path] of data.paths.entries()){
     const room=line(path,sizes.doorway);
-    if(room<sizes.doorway)found('path',room<sizes.body?'error':'warn',i,room);
+    if(room<sizes.doorway)found('path',room<sizes.body?'error':'warn',i,room,open(path,sizes.doorway));
   }
   for(const [i,p] of data.paving.entries()){
-    const depth=closest(solids,box,[p],0);
-    if(depth<-1e-6)found('paving','warn',i,depth);
+    const sunk=closest(solids,box,[p],0);
+    if(sunk<-1e-6)found('paving','warn',i,sunk,()=>pressed(solids,home.solids,[p]));
   }
   const points=samples(solids);
-  const wet=points.filter(p=>p[0]>shoreline(data,p[1])||inside(p,data.river)||inside(p,data.pond)).length+
-    [...data.river,...data.pond].filter(p=>solids.some(s=>inside(p,s))).length;
-  if(wet)found('water','error','water',-wet);
+  const wet=[...points.filter(p=>p[0]>shoreline(data,p[1])||inside(p,data.river)||inside(p,data.pond)),
+    ...[...data.river,...data.pond].filter(p=>solids.some(s=>inside(p,s)))];
+  if(wet.length)found('water','error','water',-wet.length,()=>covered(wet,home.solids,p=>p));
   const level=points.map(heights(data)),rise=Math.max(...level)-Math.min(...level);
-  if(rise>sizes.slope)found('slope','warn','ground',-rise);
+  if(rise>sizes.slope)found('slope','warn','ground',-rise,()=>covered(points,home.solids,p=>p));
   return list;
 }
 
@@ -280,7 +320,7 @@ export function inspect(world,id,poses){
   const unit=world.units.get(id),pose=poses.get(id),base=world.base.get(id),name=i=>world.names.get(i)||i;
   const list=[],groups={link:[],path:[],paving:[]};
   for(const item of measure(world,id,poses)){
-    const before=base.get(item.key),existing=before!==undefined&&item.gap>=before-.01;
+    const before=base.get(item.key),existing=before!==undefined&&item.gap>=before-same&&item.known();
     if(groups[item.code]){if(!existing)groups[item.code].push(item);continue;}
     const lane=world.lanes.some(l=>l.code===item.code),known=world.units.has(item.who);
     list.push({code:item.code,level:item.level,with:known?[item.who]:[],gap:near(item.gap),existing,

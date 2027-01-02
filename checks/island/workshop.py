@@ -11,6 +11,12 @@ from browser import ROOT, server
 
 HOOK = "import('./city/workshop/app.js')"
 BUDGET = 896 * 1024
+REST = """()=>new Promise((done,fail)=>{
+  const read=()=>[scrollX,scrollY,...[...document.querySelectorAll('*')].flatMap(e=>e.scrollTop||e.scrollLeft?[e.scrollTop,e.scrollLeft]:[])].join();
+  let last=read(),since=performance.now();const began=since;
+  const look=now=>{const at=read();if(at!==last){last=at;since=now}
+    if(now-since>180)done();else if(now-began>5000)fail(new Error('still scrolling'));else requestAnimationFrame(look)};
+  requestAnimationFrame(look)})"""
 
 
 def run(browser, base, width, out):
@@ -63,6 +69,9 @@ def run(browser, base, width, out):
 
     def press(selector):
         target = p.locator(selector)
+        # A tap during a scroll only stops the scroll, so let it come to rest.
+        target.scroll_into_view_if_needed()
+        p.evaluate(REST)
         target.tap() if touch else target.click()
         frame()
 
@@ -105,13 +114,13 @@ def run(browser, base, width, out):
     assert state('sports')['pose'] == dict(x=0, z=0, turn=0)
     done('tap shows area, coordinates and status')
 
-    # The post office is marked as unfinished. Ecology points cannot move.
+    # The post office opened with its survey. Ecology points cannot move.
     find('post-office')
-    assert '施工中・PR #93' in p.locator('#info').inner_text() and '41.6 m²' in p.locator('#facts').inner_text()
+    assert '已開放・支線' in p.locator('#info').inner_text() and '41.6 m²' in p.locator('#facts').inner_text()
     shot('post-office')
     find('ecosystem-lake')
     assert '沒有建築可以搬' in p.locator('#info').inner_text() and not p.locator('#at-x').count()
-    done('construction and fixed places')
+    done('branch building and fixed places')
 
     # Drag the library west, onto the school. This is the deliberate overlap.
     find('library')
@@ -166,6 +175,17 @@ def run(browser, base, width, out):
     press('#restore')
     assert p.locator('#count').inner_text() == '2' and p.locator('#restore').is_disabled()
     done('anchor notice and return to the original place')
+
+    # The same track, cut 27 m from the old cut, is a new conflict.
+    find('police-station')
+    p.fill('#at-x', '-66.27')
+    p.fill('#at-z', '44.86')
+    fresh = p.locator('#findings > ul').inner_text()
+    assert '擋到列車的行進範圍，深 0.21 m' in fresh, fresh
+    assert not p.locator('#findings details .error').count()
+    shot('rail')
+    press('#restore')
+    done('a conflict at another place is new')
 
     press('#tab-export')
     tidy()
