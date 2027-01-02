@@ -82,6 +82,7 @@
 .cc-map-list li{display:grid;gap:2px;font-size:14px;line-height:1.5;color:var(--cc-muted)}
 .cc-map-link{font-weight:700;text-decoration:none}
 .cc-map-next{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline;margin:10px 0 0;font-size:14px}
+.cc-map>.cc-map-next:first-child{margin-top:0}
 .cc-map-next span{font-weight:700;color:var(--cc-accent)}
 .cc-map h3+.cc-map-list+.cc-map-next{padding-top:10px;border-top:1px solid var(--cc-line)}
 @media (max-width:640px){

@@ -294,6 +294,9 @@
   const mapSize = viewport?.querySelector('.ql-mind-size');
   const cardToGraph = new Map(Object.entries(concepts).map(([id, c]) => [c.card, id]));
   const cardReady = () => Boolean(window.ConceptCard);
+  // 這支程式是 defer 載入、在 concept-card.js 之前執行（此時 readyState 已是 interactive），
+  // 所以等 DOMContentLoaded（所有 defer 程式跑完）再找觀念卡。
+  const afterScripts = fn => document.readyState === 'complete' ? fn() : addEventListener('DOMContentLoaded', fn, {once: true});
   function unpan() { if (mapSize) mapSize.style.transform = ''; }
   function pan() {
     const sheet = document.querySelector('.cc-dialog.cc-side[open]');
@@ -382,10 +385,10 @@
   });
   addEventListener('resize', () => { if (window.ConceptCard?.isOpen()) pan(); });
   const markCardMode = () => { if (cardReady()) graph.classList.add('ql-card-mode'); };
-  if (document.readyState === 'loading') addEventListener('DOMContentLoaded', markCardMode, {once: true}); else markCardMode();
+  afterScripts(markCardMode);
   // concept-card.js 在這支程式之後載入，所以等整頁的程式都跑完再打開。
   if (location.hash.startsWith(hashPrefix)) {
     const arrive = () => { const id = hashId(); if (trace.has(id)) openConcept(id); else showDetail(); };
-    if (document.readyState === 'loading') addEventListener('DOMContentLoaded', arrive, {once: true}); else arrive();
+    afterScripts(arrive);
   }
 })();

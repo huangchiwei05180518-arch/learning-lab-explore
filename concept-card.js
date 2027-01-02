@@ -90,7 +90,7 @@
  }
 
  function mapBox(id){
-  const c=concepts[id],box=el('section','cc-map');box.setAttribute('aria-label','在知識圖上');
+  const c=concepts[id],box=el('div','cc-map');box.setAttribute('role','group');box.setAttribute('aria-label','在知識圖上');
   const go=(cid,text)=>{const a=link(cid,text);a.classList.add('cc-map-link');return a;};
   if(c.prerequisites?.length){
    const list=el('ul','cc-map-list');
