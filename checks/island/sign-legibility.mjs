@@ -123,6 +123,28 @@ clear(look(0),'nameplate in view');gone(look(9.5),'nameplate across the canvas e
   assert.equal(ownWall({x:0,z:0},buildingById.get('hospital')),.985);passed++;
 }
 
+// Two boards with the same words share one tile, so the text takes the same
+// share of both, whatever their proportions. And a column that stands a few
+// centimetres proud of a board four metres away still cuts its words.
+{
+  const {studio}=await import('../../city/architecture/studio.js');
+  const list=[],s=studio(list);
+  s.sign('黃光觀察',0,1.76,-4,1.9,.33);s.sign('黃光觀察',4,1.76,-4,1.4,.33);
+  s.box(0x223344,0,1.76,-4.04,1.9,.4,.072);s.finish();
+  const signs=list.find(m=>m.userData.lettering),{lettering}=signs.userData;
+  assert.equal(lettering.length,4);assert.equal(lettering[1],lettering[3]);passed++;
+  const board=new T.Group();board.add(...list);letterPlates(board);
+  const column=new T.Mesh(new T.BoxGeometry(.16,3,.1),new T.MeshBasicMaterial());
+  board.add(column);
+  camera.position.set(0,1.76,0);camera.rotation.set(0,0,0);camera.updateMatrixWorld(true);
+  const front=z=>{
+    column.position.set(.2,1.76,z-.05);board.updateMatrixWorld(true);
+    let r;readSigns([board],camera,W,H,[],s=>{if(s.first===lettering[0])r=s;});return r;
+  };
+  gone(front(-3.95),'board cut by a column 5 cm proud');
+  clear(front(-4.02),'board in front of the same column');
+}
+
 const t=performance.now();let n=0;
 for(let i=0;i<12;i++)for(const s of walk.stops){stand(s[1],s[2],s[3]+i*.03,s[4],s[5]);readSigns([model],camera,W,H,[]);n++;}
 console.log('PASS',passed,'checks ·',((performance.now()-t)/n).toFixed(2),'ms per view');
