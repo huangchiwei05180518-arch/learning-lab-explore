@@ -202,7 +202,7 @@ function syncInlineCards(data) {
   for (const name of fs.readdirSync(root).filter(n => n.endsWith('.html'))) {
     const src = read(name);
     if (!src.includes('data-inline-knowledge=')) continue;
-    const out = src.replace(/(<details class="r73-term" data-inline-knowledge="([a-z0-9-]+)"><summary>[^<]*<\/summary><div class="r73-card-body"><p>)([^<]*)(<\/p>[\s\S]*?<a href=")([^"]*)(" aria-label=")[^"]*(">)[^<]*(<\/a>)/g,
+    const out = src.replace(/(<details class="r73-term"[^>]*? data-inline-knowledge="([a-z0-9-]+)"[^>]*><summary>[^<]*<\/summary><div class="r73-card-body"[^>]*><p>)([^<]*)(<\/p>[\s\S]*?<a href=")([^"]*)(" aria-label=")[^"]*(">)[^<]*(<\/a>)/g,
       (all, open, id, text, mid, href, aria, close, end) => {
         const to = data.knowledgeCardRedirects[id] ?? id, card = byId.get(to);
         if (!card?.definition) return all;
