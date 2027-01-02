@@ -1728,12 +1728,6 @@ export async function startWalk(canvas, onChange, onLost, {stage,cards=new Map()
     else camera.layers.enable(signLayer);
     if(!glide&&!waitingForWing&&streetside(place))skyTags.update(place,camera,projectTarget,inSight,viewWidth,viewHeight,hideStreetSigns,insetStop,readingBoard,tagCover);
     else skyTags.hide();
-    // After the tags, so the inset and the buttons are where they will be
-    // painted. Nearby boards are read from this same eye and lens.
-    if(place.mode==='walk'&&!place.room){
-      const models=blocks.lettered;
-      if(models.length)readSigns(models,camera,viewWidth,viewHeight,hudRects(viewer,'#nearby-map'),null,standing().flatMap(([,list])=>list));
-    }
     // A block may be released before the next drawing. Keep no mesh of it.
     solid=null;
     if(blocks.doorway()?.id!=='physics'||!blocks.doorwayModel())releaseLab();
@@ -1761,6 +1755,14 @@ export async function startWalk(canvas, onChange, onLost, {stage,cards=new Map()
     }else{car.position.z=metro.z;renderer.setVehicleZ?.(metro.z);}
     if(blocks.present('shuttle',shuttle))van.visible=false;
     const pose=shuttle.pose;van.position.set(pose.x,pose.y,pose.z);van.rotation.y=pose.yaw;renderer.setShuttlePose?.(pose);
+    // After the tags, so the inset and the buttons are where they will be
+    // painted, and after every vehicle, door and changing board has taken
+    // its place. A stop may not be drawn again. Same eye and lens.
+    if(place.mode==='walk'&&!place.room){
+      const models=blocks.lettered;
+      if(models.length)readSigns(models,camera,viewWidth,viewHeight,hudRects(viewer,'#nearby-map'),null,standing().flatMap(([,list])=>list));
+      solid=null;
+    }
     const {x,y,z}=camera.position, depth=oceanDepth(x,y,z);
     scene.userData.oceanDepth=depth;
     const night=nightPreview&&!depth&&!place.room;
