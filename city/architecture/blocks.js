@@ -2,7 +2,7 @@ import {fireLookoutAt} from '../fire-lookout.js?v=island-streets-1';
 import {post,onCampWalk} from '../camp-exhibition.js?v=city-camp-indoors-1';
 import {cleanProfile} from './wafer-forms.js';
 import {greenSlope,teachingSilhouette} from './slope-forms.js';
-import {tower,rise,bollards} from './z01-ground.js';
+import {tower,rise,bollards,postOffice} from './z01-ground.js';
 import {roomAsset} from './interior-plan.js';
 import {marketSilhouette} from './garden-forms.js';
 import {hospitalStreet} from './civic-landmarks/hospital-exterior.js';
@@ -190,11 +190,24 @@ function towerProfile(b){
   for(const u of [-.5,.5])b.box(0x203e46,axis+u,.711,desk,.115,.952,.307);
   for(const u of bollards)b.rod(0x203e46,u,rise(u,entrance)+.49,entrance,.116,.98,.116);
 }
+function postOfficeProfile(b){
+  const g=rise(...postOffice.position);
+  b.box(0x6f746f,0,g+.06,0,5.2,.18,8.0);
+  b.box(0xefe8d6,0,g+1.82,0,5.2,3.48,8.0);
+  b.box(0x384b52,0,g+3.64,0,5.34,.22,8.14);
+  b.box(0x0f4031,0,g+4.10,-.2,2.7,.86,4.8);
+  b.box(0x165a44,0,g+2.88,4.33,5.28,.20,.72);
+  b.box(0xc43c2b,-1.88,g+.68,4.24,.34,1.28,.34);
+  b.box(0x1c754d,-1.44,g+.68,4.24,.34,1.28,.34);
+  b.box(0x165a44,1.74,g+.96,4.24,1.02,1.86,.38);
+}
 // Use the same lazy request and retry policy for outdoor and indoor
 // entries. The district owner alone decides whether a response may mount.
 export const blocks=[
   {id:tower.id,places:[],bounds:tower.bounds,range:7,preview:towerProfile,statusName:tower.name,
     load:roomAsset('./water-tower.js')},
+  {id:postOffice.id,site:postOffice,places:[],range:7,preview:postOfficeProfile,statusName:postOffice.name,
+    load:roomAsset('./post-office.js')},
   {id:'camp-yard',places:[],bounds:post.bounds,statusName:'軍營',range:9.45,preview:postProfile,
     load:roomAsset('./camp-yard.js')},
   {id:spaceCentre.id,site:spaceCentre,places:['spaceport'],range:5.81,frontDoor:true,

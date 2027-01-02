@@ -230,13 +230,15 @@ function drawTransport(){
 
 const airMasks=new Map(),streamMasks=new Map();
 const selectedOwner=()=>places.get(state.active)?.owner;
-const lotNames={R1:'住宅西街',R2:'東街留白',P:'公園',D:'行政',Q:'靜思庭',W:'供水',S:'污水',U:'變電',G:'回收',K:'轉乘'};
+const lotNames={R1:'住宅西街',R2:'東街留白',P:'公園',D:'郵局',Q:'靜思庭',W:'供水',S:'污水',U:'變電',G:'回收',K:'轉乘'};
 function z01Lines(){
-  const {body,lots,northWalk,waterWalk,tower,red,back,sewer,feed,refugeX,anchors}=data.z01;
+  const {body,lots,northWalk,waterWalk,tower,postOffice,postWalk,red,back,sewer,feed,refugeX,anchors}=data.z01;
   const {s}=viewport;
   for(const [tag,[l,n,r,b]]of Object.entries(lots)){
-    const color=tag==='W'?'#116684':tag==='R2'?'#686862':'#92521a';
-    shape([[l,n],[r,n],[r,b],[l,b]],tag==='W'?'#92dbec80':tag==='R2'?'#d3d8d760':'#f4d69883',color,1.2,true,tag==='W'?[]:[4,3]);
+    const built=tag==='W'||tag==='D';
+    const color=tag==='W'?'#116684':tag==='D'?'#165a44':tag==='R2'?'#686862':'#92521a';
+    const fill=tag==='W'?'#92dbec80':tag==='D'?'#9cdbc488':tag==='R2'?'#d3d8d760':'#f4d69883';
+    shape([[l,n],[r,n],[r,b],[l,b]],fill,color,1.2,true,built?[]:[4,3]);
     const x=xs((l+r)/2),y=zs((n+b)/2);
     if(s>1.5)label((r-l)*s>86?tag+' '+lotNames[tag]:tag,x,y,12,color);
   }
@@ -246,9 +248,14 @@ function z01Lines(){
   stroke(northWalk.slice(0,8),'#117469',3);
   stroke(northWalk.slice(7),'#b55828',3);
   stroke(waterWalk,'#136a90',3);
+  if(postWalk)stroke(postWalk,'#165a44',3);
   if(s>4){
     ctx.beginPath();ctx.arc(xs(tower.x),zs(tower.z),tower.r*s,0,2*Math.PI);
     ctx.strokeStyle='#136a90';ctx.lineWidth=1.4;ctx.stroke();
+    if(postOffice){
+      const [dl,dr]=postOffice.door;
+      path([[postOffice.x+dl,postOffice.south],[postOffice.x+dr,postOffice.south]],'#165a44',3);
+    }
   }
   // Use the actual vehicle sections, including the outboard mirrors.
   // Fill their union once so a slow turn is no darker than a straight.
