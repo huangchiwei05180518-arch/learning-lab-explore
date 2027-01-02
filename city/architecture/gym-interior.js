@@ -138,13 +138,13 @@ function spectators(s){
   const {lane,turn,rail}=stand;
   floorLine(s,teal,[[-.34,turnstile.inner[1]],[-.34,turn+.6],[-.94,turn],
     [-lane+.74,turn],[-lane,turn-.74],[-lane,0],[-front+.48,0]]);
-  // The sign over the desk lane has an exit face in the other direction.
-  sign('←  觀眾席',-3.986,3.629,20.845,2.66,.591,0,green);
-  for(const x of [-5.32,-2.41])tube(ink,[x,3.23,24.11],[x,3.91,20.83],.038);
-  box(dark,-3.865,2.94,24.11,3.31,.71,.104);
-  sign('↖  1F 觀眾席',-3.865,2.94,24.172,3.25,.665,0,green);
-  sign('大廳  ↑',-3.865,2.94,24.048,3.25,.665,pi,green);
-  box(gold,-3.865,2.555,24.11,3.31,.06,.112);
+  // Past the gates, hung from the truss where the green line turns off.
+  const bx=-4.2,bz=18.3;
+  for(const d of [-1,1])tube(ink,[bx+d*1.18,3.8,bz],[bx+d*1.18,gym.ceiling(bx+d*1.18,bz)-1.29,bz],.029);
+  box(dark,bx,3.5,bz,2.96,.7,.104);
+  box(gold,bx,3.12,bz,2.96,.05,.112);
+  sign('←  觀眾席',bx,3.5,bz+.058,2.86,.62,0,green);
+  sign('大廳  ↑',bx,3.5,bz-.058,2.86,.62,pi,green);
   for(const [x,z,a] of [[-.34,20.6,0],[-6.97,turn,pi/2],[-lane,13,0],[-lane,6,0]]){
     group(x,0,z,a,()=>{
       for(const d of [-1,1])box(teal,d*.142,.04,0,.093,.012,.433,0,d*.716);

@@ -1,4 +1,5 @@
 """From the gym door to a stamped lesson with genuine keyboard/pointer input."""
+import json,subprocess
 from PIL import Image
 from browser import choose,plaza,pose,settle,visible_controls,GUIDE
 from campus import at,press,view,throw_ball,NEAR
@@ -10,6 +11,15 @@ ENTRY='#play-hoop'
 GRIP=GAME+' [data-grip]'
 NEXT=GAME+' [data-next]'
 
+
+# The marks come from the court plan. Read them instead of copying figures.
+ranges,times=json.loads(subprocess.check_output(['node','--input-type=module','-e',"""
+import {station} from './city/play/shots.js'
+import {gym} from './city/architecture/sites.js'
+const marks=[0,1,2].map(i=>station(i,1));
+console.log(JSON.stringify([marks.map(m=>(m.range*gym.scale).toFixed(1)+' m'),marks.map(m=>m.targetTime.toFixed(2))]))
+"""],text=True))
+print(ranges,times)
 
 def check(v):
     p=v.page
@@ -103,7 +113,7 @@ def check(v):
     press(p,ENTRY)
     g(ENTRY+'[data-at-hoop]').wait_for(timeout=109000)
     settle(p)
-    assert g(GUIDE).inner_text()=='上樓進跑道'
+    assert g(GUIDE).inner_text()=='到看台看球場'
     note('court')
     throw_ball(p,v.dest,'existing')
     p.wait_for_function("!document.querySelector('#play-hoop').disabled")
@@ -135,19 +145,19 @@ def check(v):
     shoot(0,True);note('miss')
     assert not stamp()
     for i,label in enumerate(('first','second','award')):
-        assert ['3.5 m','6.4 m','10.1 m'][i] in g(GAME+' strong').inner_text()
+        assert ranges[i] in g(GAME+' strong').inner_text()
         shoot(i)
         note(label)
         assert pixels==resolution()
         if i<2:
-            assert ['0.77','0.88'][i] in g(GAME).inner_text()
+            assert times[i] in g(GAME).inner_text()
             assert not stamp()
             press(p,NEXT)
             phase('walk');p.wait_for_timeout(325)
             v.shot('moving'+str(i))
             phase('ready');note('spot'+str(i+2))
     assert stamp()==['sport-shot']
-    assert g('.shot-times b').all_inner_texts()==['0.77 秒','0.88 秒','1.02 秒']
+    assert g('.shot-times b').all_inner_texts()==[t+' 秒' for t in times]
     assert g('#city-map-content [data-place-id=sports]').first.get_attribute('data-lamp')=='1'
     press(p,NEXT);phase('ready');note('fast')
     assert '原速' in g(GAME).inner_text()
@@ -160,14 +170,14 @@ def check(v):
     assert pixels==resolution()
     assert p.evaluate("document.activeElement.id==='play-hoop'")
     assert before==pose(p) and result==g('#city-sports-result').inner_text()
-    assert '投籃' in g(NEAR).inner_text() and g(GUIDE).inner_text()=='上樓進跑道'
+    assert '投籃' in g(NEAR).inner_text() and g(GUIDE).inner_text()=='到看台看球場'
     next_stop(p,'sports',6)
-    note('upstairs')
+    note('seats')
     assert pixels==resolution()
     v.data.update(resting=pixels,buffers=p.evaluate('courtFrames'))
     assert not g(ENTRY).is_visible() and not g('#city-sports-result').is_visible()
-    assert g(GUIDE).inner_text()=='沿跑道過彎'
-    v.weight('upstairs')
+    assert g(GUIDE).inner_text()=='到記分臺'
+    v.weight('seats')
     plaza(p);v.weight('return')
     press(p,'.island-tools [data-passport]')
     g('[data-seal="sport-shot"]').wait_for()

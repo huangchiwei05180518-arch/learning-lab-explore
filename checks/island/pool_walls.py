@@ -12,10 +12,10 @@ from window_route import start,capture
 plan=json.loads(subprocess.check_output(['node','--input-type=module','-e',"""
 import {gym} from './city/architecture/sites.js'
 import {swimLimits as pool} from './city/sports-integration.mjs'
-import {barriers} from './packages/sports-hall/v2/layout.mjs'
-import {hallTurns,poolTurns,changing,showerTurns,rinseBay,rinsePoint,returnTurns} from './city/architecture/arena-kit.js'
+import {barriers,tank} from './packages/sports-hall/v2/layout.mjs'
+import {hallTurns,poolTurns,changing,showerTurns,rinseBay,rinsePoint,returnTurns,dryApproach} from './city/architecture/arena-kit.js'
 const {heading,origin,position,scale}=gym;
-console.log(JSON.stringify({heading,origin,position,scale,pool,barriers,hallTurns,poolTurns,changing,showerTurns,rinseBay,rinsePoint,returnTurns}))
+console.log(JSON.stringify({heading,origin,position,scale,pool,tank,barriers,hallTurns,poolTurns,changing,showerTurns,rinseBay,rinsePoint,returnTurns,dryApproach}))
 """],text=True))
 scale=plan['scale']
 ox,oz=plan['origin']
@@ -86,9 +86,13 @@ def approach(v):
     at(p)
     save(v,'inside')
     v.weight('lobby')
-    xleg(v,16.47)
+    # Through the middle turnstile, then along the apron to the changing bend.
+    xleg(v,plan['dryApproach'][1][0])
+    save(v,'gates')
+    zleg(v,plan['dryApproach'][1][1])
+    xleg(v,plan['dryApproach'][2][0])
     save(v,'turn')
-    zleg(v,21.11)
+    zleg(v,plan['dryApproach'][3][1])
     look(p,0)
     save(v,'locker-door')
     # The old straight walk is a hard stop at a real opaque screen.
@@ -143,7 +147,7 @@ def enter(v):
     xleg(v,24.5)
     look(p,pi/2)
     save(v,'deck')
-    zleg(v,8.55)
+    zleg(v,plan['tank']['z2']+1.51)
     look(p,pi/2,-.33)
     s=save(v,'ready')
     assert '下水' in s['button'],s
@@ -164,7 +168,7 @@ def swim(v,tag,north):
     # than inferring immersion from the message at the end.
     x,z,y=local(pose(v.page))
     assert y<0
-    walk(v,'x',toX(-20 if north else 9),wall=True,height=y*scale)
+    walk(v,'x',toX(-20 if north else 12),wall=True,height=y*scale)
     s=save(v,tag)
     bound=plan['pool']
     limit=bound['z1' if north else 'z2']
@@ -202,7 +206,7 @@ def test(v):
     look(p,pi/2,-.44)
     swim(v,'press',True)
     s=water(v,'out')
-    assert s['local'][2]==0 and s['local'][1]<-16 and '已上岸' in s['message'],s
+    assert s['local'][2]==0 and s['local'][1]<plan['tank']['z1'] and '已上岸' in s['message'],s
     look(p,-pi/2,-.39)
     s=save(v,'bank')
     assert '下水' in s['button']
@@ -212,7 +216,7 @@ def test(v):
     look(p,-pi/2,-1.015)
     save(v,'south-down')
     s=water(v,'leave')
-    assert s['local'][2]==0 and s['local'][1]>7 and '已上岸' in s['message'],s
+    assert s['local'][2]==0 and s['local'][1]>plan['tank']['z2'] and '已上岸' in s['message'],s
     v.weight('swim')
 
     # From the same deck, approach the wet/dry partition, then the
@@ -235,7 +239,7 @@ def test(v):
         zleg(v,1.31)
         look(p,pi+.07,-.13)
         save(v,'long')
-        xleg(v,20.85)
+        xleg(v,19.5)
         zleg(v,10.42)
     xleg(v,gate[0][0])
     zleg(v,11.95)
@@ -264,8 +268,8 @@ def test(v):
     look(p,pi)
     save(v,'rejoin')
     # Return on foot through both open doorways. No navigation shortcut.
-    xleg(v,16.5)
-    zleg(v,27.53)
+    xleg(v,plan['dryApproach'][2][0])
+    zleg(v,plan['dryApproach'][1][1])
     xleg(v,0)
     zleg(v,38.36)
     look(p,pi/2,.094)

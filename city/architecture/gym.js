@@ -135,7 +135,7 @@ export function fixtureAt(p){
   if(a.x>footBath[1]+.36&&a.x<29.12&&a.z>16&&a.z<19.8&&inSight(a,[30.19,17.477]))return ['locker','打開置物櫃','關上櫃門'];
   if(Math.abs(a.x-shuttleCourt.x)<3.05&&a.z>shuttleCourt.z+.3&&a.z<shuttleCourt.z+5&&inSight(a,[shuttleCourt.x,shuttleCourt.z]))return ['netLine','標出網子高度','收起高度線'];
   if(a.z>26&&a.z<=28.6&&a.x>=-10&&a.x< -5&&inSight(a,[-7.36,25.7]))return ['gymPass','領示範號碼牌','交還號碼牌'];
-  if(a.z>=10.61&&a.z<13.16&&a.x>=22.43&&a.x<=27.089&&inSight(a,[25.4,-7]))return ['span','標出屋梁','收起標記'];
+  if(a.z>=11.7&&a.z<13.16&&a.x>=22.43&&a.x<=27.089&&inSight(a,[25.4,-7]))return ['span','標出屋梁','收起標記'];
   return sportsPlan.at(a);
 }
 
