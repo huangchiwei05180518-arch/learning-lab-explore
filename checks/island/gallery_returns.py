@@ -38,7 +38,8 @@ def check(v):
             reading(p, 2)
             snap(v, "shorter")
         else:
-            assert g(".ribbon-stage canvas").is_visible()
+            g(".ribbon-stage[data-ready]").wait_for()
+            assert g(".viewing-work #world").is_visible() and not g("#exhibit canvas").count()
         press(p, "#close-exhibit")
         g("#exhibit").wait_for(state="hidden")
         g("#near-action").wait_for()

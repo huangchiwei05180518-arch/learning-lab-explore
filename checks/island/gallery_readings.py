@@ -18,14 +18,15 @@ LOC = """() => {
   const b=n.getBoundingClientRect(),cx=b.left+b.width/2,cy=b.top+b.height/2;
   const inset=e.open&&e.contains(n)&&!n.closest('.dialog-head')?document.querySelector('.dialog-head').getBoundingClientRect().bottom:0;
   return {x:b.x,y:b.y,w:b.width,h:b.height,copy:n.innerText,
-    clip:Math.max(0,inset-b.y,b.bottom-(e.open?floor:innerHeight),-b.x,b.right-innerWidth),
+    clip:Math.max(0,inset-b.y,b.bottom-(e.open&&!n.matches('.lesson-transfer')?floor:innerHeight),-b.x,b.right-innerWidth),
     hit:n.contains(document.elementFromPoint(cx,cy))};
  };
  return {loc:document.querySelector('#location').innerText,
   hall:data('#exhibit-hall'),banner:data('#walking-cue'),
   action:data('#near-action'),next:data('#building-visit'),close:data('#close-exhibit'),
   leave:data('#return-to-entry'),pageY:scrollY,
-  prompt:data('#exhibit-body>p,.kc-shadow-prompt'),caption:data('.museum-view figcaption'),
+  prompt:data('#exhibit-body>p,.work-tools>p:first-child,.kc-shadow-prompt'),
+  caption:data('.lesson-transfer:not([hidden])')||data('.work-key,.museum-view figcaption'),
   edge:data('.ribbon-trace-action'),message:data('.ribbon-trace-status'),slider:data('#city-shadow-distance'),
   measure:data('#city-shadow-live-result'),answer:data('#city-shadow-feedback'),summary:data('.kc-shadow summary'),
   image:data('.kc-shadow svg'),hint:data('.kc-shadow-hint'),why:data('#exhibit-body details:not(.ask-exhibit)[open] p'),
@@ -160,6 +161,9 @@ def main(v):
     v.weight("museum")
     press(p, "#near-action")
     g(EDGE).wait_for()
+    g("#city-scene.viewing-work #world").wait_for()
+    g(".work-aperture[data-ready]").wait_for()
+    assert not g("#exhibit canvas").count()
     snap(v, "start")
     v.weight("trace")
     for tag, message in [("first", "相對側"), ("second", "回到起點")]:

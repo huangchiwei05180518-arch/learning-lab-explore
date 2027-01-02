@@ -608,8 +608,10 @@ body:has(.scene.scene-expanded){overflow:hidden}
 #street-load.recover button{font-weight:680;margin:8px auto 0;padding-inline:18px}
 /* Keep outdoor previews visible. A room has no interior geometry yet,
    so reuse the already downloaded island view behind the room name. */
-#viewer:has(> #street-load.room-entry:not([hidden])){background:
-  linear-gradient(#11393252,#11393242),url(campus.webp) center/cover,#adc6bc}
+#viewer:has(> #street-load.room-entry:not([hidden])){background:linear-gradient(#8bad9e,#adc6bc)}
+#viewer:has(> #street-load.room-entry:not([hidden])) #view-poster[src$="city/campus.webp"]{
+  display:block!important;filter:brightness(.8);pointer-events:none
+}
 #viewer:has(> #street-load.room-entry:not([hidden])) #world{opacity:0}
 /* Keep the rendered island in view during map travel. Keep the map,
    full screen and return buttons available for a change of destination. */

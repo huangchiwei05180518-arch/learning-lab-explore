@@ -64,7 +64,9 @@ def visit(browser, url, width, case, out):
         message = p.locator('.ribbon-trace-status')
         p.locator('.ribbon-stage:not([aria-busy])').wait_for()
         if case == 'trace':
-            p.locator('.ribbon-stage canvas').wait_for()
+            p.locator('.viewing-work #world').wait_for()
+            p.locator('.ribbon-stage[data-ready]').wait_for()
+            assert not p.locator('#exhibit canvas').count()
             assert not p.locator('.museum-view img').count()
             for target, label in [('相對側', 'one'), ('回到起點', 'two')]:
                 push(p, button)

@@ -24,26 +24,39 @@ const reports=[
 
 export function createRibbonPlayback({draw,report,frame,cancel,reduced,duration=2600}){
   let turns=0,step=0,handle=null,alive=true;
-  function show(){draw(turns);report({...reports[step],running:false});}
+  function show(){
+    draw(turns);
+    const message=turns===step?reports[step]:{
+      button:step?'走完第二圈':'走完第一圈',status:'青點停在亮邊上。可以往回拉，也可以繼續。'
+    };
+    report({...message,running:false});
+  }
+  function seek(to){
+    if(!alive||!Number.isFinite(to))return;
+    if(handle!==null)cancel(handle);
+    handle=null;
+    turns=Math.max(0,Math.min(2,to));
+    step=Math.floor(turns);
+    show();
+  }
   function advance(){
     if(!alive||handle!==null)return;
     if(step===2){step=0;turns=0;draw(turns);}
-    const from=step,to=step+1;
+    const from=turns,to=step+1;
     if(reduced()){step=to;turns=to;show();return;}
     report({button:'沿邊前進中…',status:'正在沿同一條邊前進。',running:true});
     let start=null;
     function tick(now){
       if(!alive)return;
       start??=now;
-      const part=Math.min(1,(now-start)/duration);
-      turns=from+part;
-      if(part===1){handle=null;step=to;show();}
+      turns=Math.min(to,from+(now-start)/duration);
+      if(turns===to){handle=null;step=to;show();}
       else {draw(turns);handle=frame(tick);}
     }
     handle=frame(tick);
   }
   show();
-  return {advance,stop(){
+  return {advance,seek,stop(){
     alive=false;
     if(handle!==null)cancel(handle);
     handle=null;

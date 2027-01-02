@@ -1136,7 +1136,12 @@ export async function startWalk(canvas, onChange, onLost, {stage,cards=new Map()
       ...nearby.flatMap(district=>districtGroups.get(key(district)).children)]);
     measure('scene','');
   }
-  let readingBoard=false,benchApproach=null,turn=0,turnSlide=null;
+  let readingBoard=false,benchApproach=null,turn=0,turnSlide=null,roomLens=null;
+  function blendCamera(){
+    benchApproach=reducedTravel.matches?null:{
+      eye:camera.position.clone(),rotation:camera.quaternion.clone(),fov:camera.fov,start:performance.now()
+    };
+  }
   function benchView(){
     const comparison=lastExperiment[3];
     // Keep the separate two-window observation instrument and the upper
@@ -1217,6 +1222,7 @@ export async function startWalk(canvas, onChange, onLost, {stage,cards=new Map()
       }
       camera.rotation.set(pitch,place.yaw,0,'YXZ');
     }
+    roomLens?.(camera);
     if(benchApproach){
       const {eye,rotation,fov,start}=benchApproach;
       const t=Math.min(1,(performance.now()-start)/530),a=1-t*t*(3-2*t);
@@ -1532,7 +1538,7 @@ export async function startWalk(canvas, onChange, onLost, {stage,cards=new Map()
     const room=blocks.doorwayModel();
     if(!room||labView){renderer.render(scene,camera);return;}
     const door=blocks.doorway(),indoors=place.room===door.id;
-    if(indoors&&door.id!=='physics')frameInlay(room.children.find(m=>m.userData.lintel));
+    if(indoors&&!roomLens&&door.id!=='physics')frameInlay(room.children.find(m=>m.userData.lintel));
     const {street,room:inner}=frames.get(door.id);
     const visible=(!indoors||!place.elevation)&&seesOpening(indoors?inner:street);
     const {opening,middle,outside}=indoors?street:inner;
@@ -1597,7 +1603,8 @@ export async function startWalk(canvas, onChange, onLost, {stage,cards=new Map()
   }
   function draw(){
     if(resizePending){
-      const w=viewer.clientWidth,h=viewer.clientHeight;
+      const surface=roomLens?canvas:viewer;
+      const w=surface.clientWidth,h=surface.clientHeight;
       camera.aspect=w/Math.max(1,h);
       // The portal and its drawing ratio can change in the same frame.
       // Allocate the final buffer once, before drawing anything into it.
@@ -1616,7 +1623,7 @@ export async function startWalk(canvas, onChange, onLost, {stage,cards=new Map()
         ink.visible=true;ink.material.opacity=1;
       }else frameInlay(ink);
     }
-    if(hideStreetSigns)camera.layers.disable(signLayer);
+    if(hideStreetSigns||roomLens)camera.layers.disable(signLayer);
     else camera.layers.enable(signLayer);
     if(!glide&&!waitingForWing&&streetside(place))skyTags.update(place,camera,projectTarget,inSight,viewWidth,viewHeight,hideStreetSigns,insetStop,readingBoard);
     else skyTags.hide();
@@ -2651,12 +2658,27 @@ export async function startWalk(canvas, onChange, onLost, {stage,cards=new Map()
     labCamera(value,approach=false){
       const atDesk=place.room==='physics'&&!place.elevation&&place.z>detector.z+1.1;
       if(approach||atDesk&&!!labView!==!!value){
-        benchApproach=reducedTravel.matches?null:{
-          eye:camera.position.clone(),rotation:camera.quaternion.clone(),fov:camera.fov,start:performance.now()
-        };
+        blendCamera();
       }
       if(!value){turn=0;turnSlide=null;}
       labView=value;stop();notify();refresh();
+    },
+    // A stationary exhibit borrows the current renderer and room. Project
+    // cues against this same camera. Walking coordinates never change.
+    roomView(){
+      const model=blocks.doorwayModel();
+      if(!model||!place.room||disposed||!paused)return null;
+      return {model,camera,
+        paint(aim){
+          if(disposed||!paused||model!==blocks.doorwayModel())return false;
+          if(!roomLens)blendCamera();
+          roomLens=aim;resizePending=true;draw();
+          return !!benchApproach;
+        },
+        release(){
+          if(roomLens&&!disposed)blendCamera();
+          roomLens=null;resizePending=true;
+        }};
     },
     pause(value,repaint=false){
       if(value&&!paused&&place.room&&blocks.status(place)==='loading')draw();

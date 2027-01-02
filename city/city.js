@@ -168,7 +168,7 @@ let engine=null,state={mode:'overview',hall:'plaza',near:null}, activeExhibit=''
 // Leave the outdoor plan out of the plaza, transport and launch downloads.
 let trailRequest;
 const lesson={power:new Set(),stage:-1,hits:0,comparison:null};
-let whenReady,openingTool=false;
+let whenReady,openingTool=false,openingWork=null;
 // A failed import is cached by URL, including across the two planner buttons.
 // Keep one successful module per tool; only retry the file that failed.
 function optional(load,file){
@@ -177,6 +177,7 @@ function optional(load,file){
     .catch(error=>{promise=null;failed=true;throw error;});
 }
 const mazeEntries=document.querySelectorAll('.island-intro [data-maze],#city-map [data-maze]');
+const plinthModule=optional(()=>import('./ribbon-room.js?v=original-1'),'./ribbon-room.js');
 const plannerModule=optional(()=>import('./itinerary.js?v=maze-entry-1'),'./itinerary.js');
 const passportModule=optional(()=>import('./passport.js'),'./passport.js');
 const plazaModule=optional(()=>import('./plaza-recall.js?v=1'),'./plaza-recall.js');
@@ -794,6 +795,7 @@ function showState(next){
   const inLab=next.inRoom===recallSeal.place;
   const newStop=next.inRoom!==state.inRoom||state.roomUnavailable||next.atRack&&!state.atRack;
   state=next;
+  if(next.near!=='museum'||next.guiding)openingWork=null;
   if(inLab&&newStop&&!next.roomUnavailable)prepareSlits();
   for(const entry of mazeEntries)entry.disabled=!engine||focused||!!cameraMode||
     !!next.rail?.aboard||!!next.shuttle?.aboard;
@@ -1103,7 +1105,7 @@ function go(id,fromDirectory=false){
   closeCourt?.(true);
   if(state.rail?.aboard||state.shuttle?.aboard)return;
   exitOverlook?.();
-  whenReady=null;interacted=true;queuedPhysics=false;
+  whenReady=openingWork=null;interacted=true;queuedPhysics=false;
   expansion.closeMenu?.();
   expansion.leave();
   if(cameraMode)exitLab(false);
@@ -1217,7 +1219,49 @@ function appendExperimentSearch(exhibitId, keyword, parent=body, type='experimen
 }
 
 let clearRibbonTrace=null;
-function museumDisplay(){
+function artworkNotes(target){
+  askExhibit('city-museum-ribbon',()=>{
+    const control=target();
+    if(control)return control;
+    details.open=true;
+    return details.firstElementChild;
+  });
+  const details=append('details');append('summary','看作品解說',details);
+  details.append(document.querySelector('#ribbon-guide>p').cloneNode(true));
+  append('p','《迴帶》是本站為這座展廳設計的數位雕塑習作。',details);
+  return details;
+}
+
+async function openPlinth(){
+  if(!engine||state.roomUnavailable){openDialog('museum');return;}
+  if(state.arriving){
+    // A quick arrival and an old deep link can both beat the indoor chunk.
+    // Only resume at the original sculpture. Walking away cancels the request.
+    whenReady=next=>{if(next.near==='museum'&&!dialog.open)openPlinth();};
+    return;
+  }
+  if(openingWork||dialog.open||state.near!=='museum')return;
+  const request=openingWork={};
+  setText(nearButton,'準備沿邊操作…');
+  let tools;
+  try{tools=await plinthModule();}catch{/* Keep the original reading and retry path. */}
+  if(openingWork!==request)return;
+  openingWork=null;
+  setText(nearButton,rooms.museum.action);
+  if(dialog.open||state.near!=='museum'||expansion.active)return;
+  if(!tools||!engine){openDialog('museum',!tools);return;}
+  engine.pause(true);
+  const view=engine.roomView(),rim=view&&tools.rimPoints(view.model);
+  if(!rim){openDialog('museum',true);return;}
+  showDialog('museum',rooms.museum.title,nearButton,roomCaption('museum',rooms.museum.name));
+  const work=tools.mountPlinth({dialog,view,rim,append,onComplete:()=>complete(actions.museum)});
+  clearRibbonTrace=work.stop;
+  const notes=artworkNotes(()=>work.button);
+  appendExperimentSearch('city-museum-ribbon','莫比烏斯帶',notes);
+  work.button.focus({preventScroll:true});
+}
+
+function museumDisplay(stillOnly){
   const prompt=append('p','沿著亮邊走，幾圈能回到起點？');
   const figure=append('figure');figure.className='museum-view';
   const stage=append('div',null,figure);stage.className='ribbon-stage';
@@ -1261,7 +1305,8 @@ function museumDisplay(){
     button.onclick=load;
     load();
   }
-  import('./ribbon-view.js?v=ribbon-edge-1').then(({mountRibbonTrace})=>{
+  if(stillOnly)unavailable();
+  else import('./ribbon-view.js?v=ribbon-edge-1').then(({mountRibbonTrace})=>{
     if(!dialog.open||activeExhibit!=='museum'||!figure.isConnected)return;
     ribbonCanvas.hidden=false;
     clearRibbonTrace=mountRibbonTrace({stage,canvas:ribbonCanvas,start,marker,button,status,
@@ -1273,14 +1318,7 @@ function museumDisplay(){
   }).catch(()=>{
     if(dialog.open&&activeExhibit==='museum'&&figure.isConnected)unavailable();
   });
-  askExhibit('city-museum-ribbon',()=>{
-    if(clearRibbonTrace)return button;
-    details.open=true;
-    return details.firstElementChild;
-  });
-  const details=append('details');append('summary','看作品解說',details);
-  details.append(document.querySelector('#ribbon-guide>p').cloneNode(true));
-  append('p','《迴帶》是本站為這座展廳設計的數位雕塑習作。',details);
+  artworkNotes(()=>clearRibbonTrace&&button);
   if(!engine){
     const still=$('city-shadow-museum-still')?.cloneNode(true);
     if(still){still.removeAttribute('id');body.append(still);}
@@ -1744,6 +1782,7 @@ function openBodyComposition(trigger){
 }
 function openExhibit(id){
   if(id==='art-gallery'){showShadow(nearButton);return;}
+  if(id==='museum'){openPlinth();return;}
   if(id==='sports'){
     if(!engine||state.roomUnavailable)openBodyComposition(nearButton);
     else canvas.focus({preventScroll:true});
@@ -1760,12 +1799,13 @@ function openExhibit(id){
 function roomCaption(id,fallback){
   return state.inRoom===id&&state.roomArea?rooms[id].name+'・'+state.roomArea:fallback;
 }
-function openDialog(id){
+function openDialog(id,stillOnly=false){
   if(!rooms[id]||dialog.open)return;
   const room=rooms[id];
   engine?.pause(true);
-  showDialog(id,id==='physics'?'電子雙縫｜3D 未載入':room.title,document.activeElement,roomCaption(id,room.name+' / '+room.room));
-  if(id==='physics')physicsDisplay();else museumDisplay();
+  const title=id==='physics'?'電子雙縫｜3D 未載入':room.title+(stillOnly?'｜圖文備援':'｜平面備援');
+  showDialog(id,title,document.activeElement,roomCaption(id,room.name+' / '+room.room));
+  if(id==='physics')physicsDisplay();else museumDisplay(stillOnly);
 }
 let nativeReturnFocus=null;
 function showDialog(id,title,trigger,hall=''){
@@ -1936,7 +1976,7 @@ function releaseExhibit(){
   clearRibbonTrace?.();clearRibbonTrace=null;
   const wasShadow=dialog.classList.contains('city-shadow-dialog');
   clearShadowPuppet?.();clearShadowPuppet=null;
-  if(activeExhibit==='screenshot'||activeExhibit==='reader'||activeExhibit==='physics'||activeExhibit==='resource')body.replaceChildren();
+  if(activeExhibit==='museum'||activeExhibit==='screenshot'||activeExhibit==='reader'||activeExhibit==='physics'||activeExhibit==='resource')body.replaceChildren();
   dialog.classList.remove('lab-reader-dialog','lab-capture-dialog','city-resource-dialog');
   dialog.classList.remove('city-shadow-dialog');
   activeExhibit='';nativeReturnFocus=null;
@@ -1948,8 +1988,9 @@ function finishExhibitClose(){
   // target chosen in the meantime, even within the same instrument panel.
   const focus=document.activeElement;
   const restore=focus===document.body||focus===nativeReturnFocus||dialog.contains(focus);
+  const inRoom=dialog.classList.contains('in-room');
   releaseExhibit();
-  engine?.pause(expansion.active);
+  engine?.pause(expansion.active,inRoom);
   const returnFocus=cameraMode||engine||!state.near?opener:nearButton;
   if(restore)returnFocus?.focus({preventScroll:true});
 }
@@ -1963,6 +2004,9 @@ function lose3D(previous){
   exitOverlook?.();
   $('street-load').hidden=true;canvas.removeAttribute('aria-busy');
   engine=null;if(cameraMode)exitLab(false);canvas.hidden=true;poster.hidden=false;
+  if(dialog.classList.contains('in-room')){
+    dialog.close();finishExhibitClose();openDialog('museum');
+  }
   if(previous.shuttle?.aboard){
     // A lost graphics context must not leave somebody stranded in traffic.
     const bus=previous.shuttle,stop=bus.phase==='arrived'?bus.to:bus.stop;
@@ -2040,7 +2084,7 @@ function stage(detail){
       // Fit the scene before the modal prevents the page from scrolling.
       go(shadow&&engine?'museum-shadow':'museum',true);
       if(shadow)showShadow(nearButton);
-      else openDialog('museum');
+      else openPlinth();
     }else if(initialMetro&&!interacted){
       if(engine?.startMetroLesson())canvas.focus({preventScroll:true});
       else {go('metro-centre');expansion.openAction();}

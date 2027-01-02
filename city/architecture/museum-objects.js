@@ -6,6 +6,12 @@ export function ribbon(list,x,z){
     const mesh=new T.Mesh(shape,new T.MeshStandardMaterial({color,side:T.DoubleSide,roughness:.5,metalness:.19}));
     mesh.position.set(x,ribbonPose.y,z);
     mesh.rotation.set(...ribbonPose.rotation);
+    // The assembled mesh keeps its material. Use its real ring vertices,
+    // already in room coordinates, for tracing on either side of the plinth.
+    if(color===ribbonFinish.edge){
+      const {radialSegments,tubularSegments}=shape.parameters;
+      mesh.material.userData.trace={radialSegments,tubularSegments,center:mesh.position.toArray()};
+    }
     mesh.updateMatrix();list.push(mesh);
   }
 }
@@ -22,7 +28,7 @@ export function plinth(s,frame){
   b(bronze,0,.897,0,2.74,.03,1.55);
   s.soft(0x553a31,0,.959,0,2.946,.121,1.702,.056);
   for(const d of [-1,1]){
-    s.sign('《迴帶》',0,.681,.774*d,1.178,.316,d<0?Math.PI:0,'#342928','#ffdda4');
+    s.part({workLabel:true},()=>s.sign('《迴帶》',0,.681,.774*d,1.178,.316,d<0?Math.PI:0,'#342928','#ffdda4'));
     for(const x of [-.862,.862])b(bronze,x,.677,.768*d,.042,.261,.017);
   }
 }

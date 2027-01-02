@@ -263,7 +263,9 @@ function shell(s,zone){
     if(!zone.centre){
       const other=collections[zone.level].halls[1+d];
       passage(s,zone,other,d);
-      baffle(s,other,3.507*d,-8.984,-.357*d);
+      const hang=()=>baffle(s,other,3.507*d,-8.984,-.357*d);
+      if(!zone.level)s.part({galleryDirections:true},hang);
+      else hang();
     }
     for(const z of columnStations(zone.centre||d))
       column(s,d*4.966,z,zone.centre?zone.accent:bone);
@@ -298,8 +300,12 @@ function connection(s,n){
       b(j%2?zone.accent:0xbb875c,x,2.246,z+.183,.163,4.5,.208);
     }
     const x=d*2.974;
-    b(zone.accent,x,2.112,z+.303,2.179,1.127,.122);
-    sign((d<0?'← ':'')+halls[1+d].name+(d>0?' →':''),x,2.136,z+.373,2.126,.577,0,halls[1+d].ink);
+    const directions=()=>{
+      b(zone.accent,x,2.112,z+.303,2.179,1.127,.122);
+      sign((d<0?'← ':'')+halls[1+d].name+(d>0?' →':''),x,2.136,z+.373,2.126,.577,0,halls[1+d].ink);
+    };
+    if(!n)s.part({galleryDirections:true},directions);
+    else directions();
     b(gold,d*1.216,.108,z, .047,.006,2.897);
   }
   b(zone.wall,0,(3.213+h)/2,z,port*2+.036,h-3.186,.256);

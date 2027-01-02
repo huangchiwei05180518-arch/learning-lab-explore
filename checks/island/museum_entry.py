@@ -47,11 +47,19 @@ def visit(browser, url, width, out, from_plaza, early):
         assert '正在準備' in before['cue'] and '近看' in before['cue']
         if early:
             push(p, '#near-action')
-            p.locator('.ribbon-stage canvas').wait_for()
+            # An early action waits for the room. It must not create a
+            # second model while the original is still arriving.
+            assert not p.locator('#exhibit[open]').count()
             snap('early')
-            push(p, '#close-exhibit')
         held[0].continue_()
         wait_area(p, 'museum')
+        if early:
+            p.locator('.ribbon-stage[data-ready]').wait_for()
+            assert p.locator('.viewing-work #world').is_visible()
+            assert not p.locator('#exhibit canvas').count()
+            snap('queued-open')
+            push(p, '#close-exhibit')
+            p.locator('#exhibit').wait_for(state='hidden')
         settle(p)
         visible_controls(p)
         p.wait_for_timeout(350)
