@@ -136,21 +136,16 @@ export function clockPorch(s,near=true){
 
 export const schoolProfile=outer(s=>{
   const {box}=s;
-  // Keep a real recess at street distance. Include the first thing a walker
-  // sees after the threshold, the elevation board at the centre of the hall.
+  // Keep a real recess at street distance with the low foyer credenza so far
+  // and near sightlines match seamlessly.
   box(clay,0,1.543,4.948,11.981,3.086,3.776);
   box(ink,0,1.486,3.043,2.23,2.971,.05);
   box(limestone,0,.047,1.457,2.242,.094,3.261);
-  box(cedar,0,1.127,2.46,1.837,1.853,.215);
-  box(limestone,0,1.453,2.34,1.71,1.074,.03);
-  box(ink,0,.646,2.333,1.479,.296,.046);
-  box(clay,0,1.349,2.301,1.457,.263,.056);
-  box(ink,0,1.333,2.265,.159,.248,.044);
+  box(cedar,0,.49,2.45,1.76,.82,.26);
+  box(oak,0,.925,2.45,1.82,.055,.32);
   box(ink,0,2.902,1.569,2.194,.384,3.058);
   for(const a of [-1,1]){
     box(clay,3.544*a,1.543,1.554,4.893,3.086,3.032);
-    box(clay,.621*a,1.559,2.301,.21,.388,.05);
-    box(clay,.143*a,1.603,2.301,.376,.102,.05,0,0,-a*.471);
     box(0x487981,2.722*a,1.701,-.106,3.106,1.872,.127);
     for(const y of [1.657,2.327])box(ink,2.722*a,y,-.191,3.156,.041,.067);
     for(let j=0;j<5;j++)box(ink,(1.273+j*.718)*a,1.713,-.217,.07,1.895,.134);

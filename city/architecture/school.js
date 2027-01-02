@@ -34,10 +34,10 @@ export const walks=[site.route({
     [-2.875,3.71],[0,3.42],[0,5.09],[1.451,1.736],[1.447,3.044],[1.45,5.285],
     [3.392,1.652],[3.341,2.662],[4.935,2.822],[4.98,5.582]],
   stops:[
-    ['進校舍看立面圖',0,.571,pi,-.077],
+    ['走進校舍穿堂',0,.571,pi,-.077],
     ['到教室看提問',...board.views[0]],
     ['用秤比較水量',...balance.views[0]],
-    ['看屋頂通風模型',...airModel.views[0]],
+    ['到窗邊測自然通風',...airModel.views[0]],
     ['抬頭找雙層屋頂',2.186,2.039,pi+.238,.683],
     ...schoolPlan.stops,
     ['走回校舍前庭',...site.entrances.school]
@@ -45,7 +45,7 @@ export const walks=[site.route({
 })];
 
 function building(s){
-  const {box,sign,tube,group,pane}=s;
+  const {box,tube,group,pane}=s;
   deck(s,site,0xdab281);
   // A clerestory above the blackboard and measurement bench matches the
   // south face of the truss. Recess each vent between brick piers.
@@ -64,7 +64,7 @@ function building(s){
       lights(s,0,0,4.26,3.106,.972,2.726,5,brick);
       for(const a of [-1,1])box(brick,a*2.756,1.545,0,1.301,3.095,.244);
     });
-    // Twin brick bookends preserve the old front-elevation exercise.
+    // Twin brick bookends preserve the school's ventilated tower silhouette.
     box(brick,5.158*side,1.73,.25,1.674,3.464,1.271);
     box(ink,5.158*side,2.12,-.393,1.038,1.634,.06);
     for(let j=-2;j<=2;j++)box(0xb98055,5.158*side+j*.183,2.104,-.446,.078,1.652,.118,0,-.35);
@@ -112,16 +112,15 @@ function building(s){
       }else if(vent)box(stone,2.96,3.026,z,5.92,.119,width);
     }
   }
-  // A teaching bay exposes the two skins, truss and ventilation path at
-  // eye level from the demonstration desk. The arrows follow the model.
+  // Open timber ceiling slats reveal the real ventilated roof cavity above the
+  // science corner. Lightweight telltale ribbons lift when airFlow is active.
   for(const x of [1.477,4.273])box(wood,x,3.051,3.852,.147,.17,2.444);
   for(const z of [2.718,4.988])box(wood,2.875,3.051,z,2.802,.17,.133);
   for(let i=0;i<5;i++)box(oak,1.976+i*.465,3.052,3.852,.053,.082,2.24);
-  sign('通風口',2.816,2.864,4.942,1.104,.308,pi,navy,cream);
   s.part({channel:'airFlow',active:true},()=>{
-    for(const x of [2.238,3.142]){
-      tube(0xed6535,[x,2.587,3.58],[x,3.213,3.58],.036);
-      tube(0xe45c25,[x,3.209,3.58],[x,3.516,3.58],.13,.002);
+    for(const [x,z] of [[2.22,3.52],[2.88,3.96],[3.54,3.62]]){
+      tube(0xef7d45,[x,2.68,z],[x+.04,3.26,z-.03],.022,.018,8);
+      tube(0xe45c25,[x+.04,3.25,z-.03],[x+.06,3.54,z-.05],.075,.002,8);
     }
   });
   s.part({roofPanel:true},()=>{
@@ -132,29 +131,26 @@ function building(s){
 }
 
 function porch(s){
-  const {box,art,sign,group}=s;
-  // The same front gable can be identified outside and on the school board.
-  box(wood,0,1.126,2.462,1.824,1.851,.216);
-  art('elevation',0,1.451,2.343,1.713,1.079,pi,348,213,(c,w,h)=>{
-    tile(c,w,h,'#fff0cf');
-    paintText(c,'找出山牆與雙塔',w/2,32,25,navy,w-16);
-    c.fillStyle='#be6749';c.fillRect(23,122,302,42);
-    for(const x of [23,w-69]){
-      c.fillRect(x,74,46,88);c.fillStyle='#723932';c.fillRect(x-3,71,52,8);
-      c.fillStyle='#be6749';
-    }
-    c.beginPath();c.moveTo(111,122);c.lineTo(174,71);c.lineTo(237,122);c.fill();
-    c.fillStyle='#295661';c.fillRect(160,119,28,46);
-    for(const x of [46,174,302])paintText(c,x===174?'山牆':'塔',x,185,21,navy,72);
-  });
-  sign('教室   →',0,.657,2.349,1.482,.302,pi,navy);
-  sign('量測桌   →',0,1.537,2.578,1.622,.379,0,navy);
+  const {box,group}=s;
+  // Waist-high oak foyer credenza (keeps exact collision box [-0.913, 0.913, 2.342, 2.559])
+  // so sunlight and sightlines flow straight from the doorway into the classroom & lab.
+  box(0xc4a57c,0,.074,2.45,1.84,.012,.34);
+  box(wood,0,.49,2.45,1.76,.82,.26);
+  box(oak,0,.925,2.45,1.82,.055,.32);
+  box(ink,0,.11,2.45,1.72,.08,.24);
+  // Three front cubby bays & recessed cabinet doors with brass pulls.
+  for(const u of [-.56,0,.56]){
+    box(0x9b623c,u,.52,2.322,.48,.66,.024);
+    box(oak,u,.66,2.308,.42,.26,.02);
+    box(0xe0a143,u,.66,2.292,.09,.022,.024);
+  }
+  for(const u of [-.86,-.28,.28,.86])box(ink,u,.52,2.325,.03,.76,.03);
   for(const [x,z] of benches){
     box(wood,x,.242,z,.842,.359,.327);
     box(oak,x,.431,z,.874,.097,.396);
   }
-  // Real tabletops and the question board are visible through the
-  // clerestory and front panes. The writing and tools arrive up close.
+  // Real tabletops and the classroom chalkboard are visible through the
+  // front windows and open foyer. Detailed props arrive up close.
   for(const [x,z] of desks)table(s,x,z,1.302,.618,.807);
   table(s,-4.99,5.62,1.28,.613);
   table(s,...balance.position,2.453,1.016,.864);

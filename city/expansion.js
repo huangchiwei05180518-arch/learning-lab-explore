@@ -681,7 +681,7 @@ export function createCityExpansion({go,showDialog,getEngine,observationEntry,in
           ['甘多小學 · Kéré Architecture','https://www.kerearchitecture.com/work/building/gando-primary-school-3']:
           ['北投分館 · 臺北市立圖書館','https://tpml.gov.taipei/News_Content.aspx?n=4F66F55F388033A7&s=8D29886CA91B88A4&sms=CFFFC938B352678A'];
         localActions.append(element('p',school?
-          '先猜一猜，喝水後體重上升，脂肪也會增加嗎？秤能量到重量的變化，要找體脂估算的線索，請讀 C03。':
+          '今日課堂探究：先猜一猜，喝下 0.5 kg 水後體重上升，脂肪也會增加嗎？到自然角將量杯歸零後加水，觀察電子秤直接量到的總重變化；想查體脂估算原理，請點下方 C03。':
           '查書名，按架號取書。借書時核對書號，還書後由館員分類上架。A、B 兩架在門外也能找到。',{class:'city-local-note'}));
         for(const [code,title,key,card] of readingList){
           if(school&&!card)continue;
@@ -702,8 +702,15 @@ export function createCityExpansion({go,showDialog,getEngine,observationEntry,in
         const ref=element('details',null,{class:'campus-design'});
         const figure=element('img',null,{[panel.hidden?'data-panel-src':'src']:place.fallbackPoster,width:'800',height:'500',
           loading:'lazy',alt:school?'空氣從側窗進入，穿過天花開口，從上方屋簷排出。':'由門口看進去，左邊是閱覽席和人體書架，右邊是還書口。'});
-        ref.append(element('summary','看建築設計與來源'),figure,
-          element('p',school?'抬頭找天花和金屬屋頂間的空隙，觀察教室怎麼通風。':'從閱讀桌望向步道，看看深屋簷和直立木格柵怎麼遮陽。'),
+        ref.append(element('summary',school?'校舍構造、自然通風與設計來源':'看建築設計與來源'),figure);
+        if(school){
+          ref.append(
+            element('p','正門立面：中央為單一紅磚三角山牆與大鐘，左右對稱兩座紅磚通風塔，門廊下方懸掛校鈴。'),
+            element('p','自然對流通風：涼風自兩側窗戶進入教室，室內暖空氣穿過天花板木條開縫上升，由外層挑高金屬遮陽屋頂下方排出；可在東窗實驗桌開啟氣流示範，或按上方「觀察 → 揭開屋頂」檢視夾層。'));
+        }else{
+          ref.append(element('p','從閱讀桌望向步道，看看深屋簷和直立木格柵怎麼遮陽。'));
+        }
+        ref.append(
           element('p','此處為島上原創的教學建築，空間和設備均為示意。'),
           element('a',source[0],{href:source[1],target:'_blank',rel:'noopener noreferrer'}));
         if(!school)ref.append(element('p','抬頭看入口的木拱，再找窗外一格格的六角框。'),

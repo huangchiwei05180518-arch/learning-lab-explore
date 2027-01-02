@@ -35,7 +35,7 @@ const walking=walkControls(viewer);
 const walkButton=$('walk'),plaza=$('plaza'),nearButton=$('near-action'),pad=viewer.querySelector('.pad');
 const biaLook=$('bia-look'),biaPin=$('bia-machine-pin');
 const entryPrompts={
-  school:'看正門上的山牆，再到裡面對照立面圖。',
+  school:'穿過紅磚鐘樓門廊，進教室看今日提問並到自然角量測。',
   library:'在查詢機找「身體組成」放在哪一架。',
   'police-station':'先領號碼牌，再到等候區對號。',
   'shopping-centre':'先進中庭，找找通往二樓影城的電梯。'
