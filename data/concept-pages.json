@@ -1,5 +1,5 @@
 {
-  "note": "觀念卡的內容正本。改這個檔案後執行 python3 tools/build-concept-cards.py，產生 concept-card-data.js、舊網址轉址頁與專題頁的觀念路線；不要直接改產生的檔案。",
+  "note": "觀念卡的內容正本，也是量子知識圖、搜尋與列表裡觀念文字的唯一來源。改這個檔案後執行 python3 tools/build-concept-cards.py，產生 concept-card-data.js、知識圖的觀念名稱（quantum-graph-data.js 的 concepts 區塊）、搜尋項目、舊網址轉址頁與專題頁的觀念路線；不要直接改產生的內容。知識圖只自己維護觀念之間的關係（prerequisites、relations）。",
   "cardPages": [
     "series-quantum.html",
     "articles.html",
@@ -150,6 +150,29 @@
     "probability-amplitude": {
       "title": "機率振幅怎麼算出暗帶？",
       "href": "quantum-probability-amplitude.html"
+    },
+    "dark-fringes": {
+      "title": "讀暗帶如何對應振幅相消",
+      "href": "quantum-double-slit.html#amplitudes"
+    },
+    "path-markers": {
+      "title": "讀加上路徑標記之後",
+      "href": "quantum-double-slit.html#path-markers"
+    },
+    "amplitude-phase": {
+      "title": "看振幅箭頭的長度與相位",
+      "href": "quantum-probability-amplitude.html#phase"
+    },
+    "amplitude-rule": {
+      "title": "從合成振幅算出偵測機率",
+      "href": "quantum-probability-amplitude.html#add-then-square"
+    }
+  },
+  "experiments": {
+    "electron-slits": {
+      "title": "電子雙縫模擬",
+      "summary": "切換狹縫和路徑標記，觀察落點分布",
+      "href": "quantum.html#experiment"
     }
   },
   "concepts": [
@@ -183,7 +206,14 @@
       ],
       "articles": [
         "probability-amplitude",
-        "double-slit"
+        "dark-fringes"
+      ],
+      "aliases": [
+        "概率振幅",
+        "probability amplitude"
+      ],
+      "experiments": [
+        "electron-slits"
       ]
     },
     {
@@ -214,7 +244,8 @@
         "quantum-superposition"
       ],
       "articles": [
-        "probability-amplitude"
+        "amplitude-phase",
+        "dark-fringes"
       ]
     },
     {
@@ -245,7 +276,12 @@
         "quantum-qubit"
       ],
       "articles": [
+        "amplitude-rule",
         "probability-amplitude"
+      ],
+      "aliases": [
+        "玻恩規則",
+        "Born rule"
       ]
     },
     {
@@ -284,6 +320,9 @@
           "到模擬比較單縫、雙縫的落點",
           "quantum.html#experiment"
         ]
+      ],
+      "experiments": [
+        "electron-slits"
       ]
     },
     {
@@ -315,6 +354,7 @@
         "quantum-stern-gerlach"
       ],
       "articles": [
+        "path-markers",
         "double-slit"
       ],
       "explore": [
@@ -322,6 +362,9 @@
           "到模擬比較記錄路徑前後的落點",
           "quantum.html#experiment"
         ]
+      ],
+      "experiments": [
+        "electron-slits"
       ]
     },
     {
@@ -616,6 +659,10 @@
         [
           "os-73",
           "步驟 1～3：位能與時間無關時，波函數可分成空間部分與時間調變因子相乘；預測只依賴 |Ψ|²；定態的線性組合也是解。"
+        ],
+        [
+          "os-74",
+          "延伸閱讀：盒中粒子的定態波函數與能階。"
         ]
       ],
       "related": [
@@ -733,7 +780,12 @@
         "quantum-finite-well",
         "quantum-tunneling"
       ],
-      "articles": []
+      "articles": [],
+      "aliases": [
+        "波函數接合",
+        "matching conditions",
+        "boundary conditions"
+      ]
     },
     {
       "id": "quantum-finite-well",
@@ -788,7 +840,11 @@
       "related": [
         "quantum-tunneling"
       ],
-      "articles": []
+      "articles": [],
+      "aliases": [
+        "位能屏障",
+        "potential barrier"
+      ]
     },
     {
       "id": "quantum-probability-current",
@@ -814,7 +870,13 @@
         "math-probability-density",
         "quantum-tunneling"
       ],
-      "articles": []
+      "articles": [],
+      "aliases": [
+        "透射率",
+        "機率通量",
+        "probability current",
+        "probability flux"
+      ]
     },
     {
       "id": "quantum-tunneling",
@@ -955,7 +1017,11 @@
       "related": [
         "quantum-qubit"
       ],
-      "articles": []
+      "articles": [],
+      "aliases": [
+        "量子纏結",
+        "quantum entanglement"
+      ]
     }
   ]
 }

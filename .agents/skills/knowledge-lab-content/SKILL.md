@@ -5,7 +5,7 @@ description: 互動知識實驗室的文章、觀念卡與知識卡寫作、三�
 
 # 知識文章寫作與版面規範
 
-**v1.4.0**。以 [Git 正本](https://github.com/huangchiwei05180518-arch/learning-lab-explore/blob/main/.agents/skills/knowledge-lab-content/SKILL.md) 為準。改任何一篇文章（生態、宇宙、人體、物理、農業）、觀念卡或知識卡之前先讀全文，改完用文末的檢查清單逐項核對。知識島的建築、地形與場景用 [knowledge-island-spatial-planning](../knowledge-island-spatial-planning/SKILL.md)。
+**v1.5.0**。以 [Git 正本](https://github.com/huangchiwei05180518-arch/learning-lab-explore/blob/main/.agents/skills/knowledge-lab-content/SKILL.md) 為準。改任何一篇文章（生態、宇宙、人體、物理、農業）、觀念卡或知識卡之前先讀全文，改完用文末的檢查清單逐項核對。知識島的建築、地形與場景用 [knowledge-island-spatial-planning](../knowledge-island-spatial-planning/SKILL.md)。
 
 版型基準是高山篇 `ecosystem-alpine-story.html`；先定版共用元件，再分批套用。重點是清楚，不是每篇都填滿所有區塊。
 
@@ -135,7 +135,7 @@ description: 互動知識實驗室的文章、觀念卡與知識卡寫作、三�
 
 ### 觀念卡的固定結構
 
-觀念卡和知識卡一樣在原地打開，不跳頁：桌機是置中的卡片，手機從下方滑出、占滿畫面。內容正本是 `data/concept-pages.json`，改完執行 `python3 tools/build-concept-cards.py`，它會產生 `concept-card-data.js`、舊網址的轉址頁和專題頁的觀念路線；不手改產生的檔案。卡片由 `concept-card.js`、`concept-card.css` 顯示。順序固定：
+觀念卡和知識卡一樣在原地打開，不跳頁：桌機是置中的卡片，手機從下方滑出、占滿畫面。**每個觀念只維護一份**：正本是 `data/concept-pages.json`（名稱、別名、原理、步驟、誤解、文章、來源、動手試的實驗），改完執行 `python3 tools/build-concept-cards.py`，它會產生 `concept-card-data.js`、量子知識圖的觀念名稱（`quantum-graph-data.js` 的 concepts 區塊）、搜尋項目與列表、舊網址的轉址頁和專題頁的觀念路線；不手改產生的內容，也不在別的檔案另寫一份觀念說明。知識圖只自己維護觀念之間的關係（先備與延伸）。卡片由 `concept-card.js`、`concept-card.css` 顯示。順序固定：
 
 1. **標題與一句話原理**：觀念名稱，副標是這張卡要回答的一個問題，下面一句話說出原理。
 2. **核心圖解與步驟**：一張原創 SVG（`assets/concept-diagrams/`，圖說開頭寫「原創示意｜」），旁邊兩到三步，每步一兩句，照推導或因果順序排。這兩部分一打開就看得到。
@@ -145,7 +145,9 @@ description: 互動知識實驗室的文章、觀念卡與知識卡寫作、三�
 - **在哪裡打開**：任何連結加上 `data-concept-card="id"` 就會在原地打開觀念卡；`href` 寫 `series-quantum.html?concept=id#route-id`，沒有執行程式時也能到路線上打開同一張卡。文章裡提到觀念時用 `<a class="concept-term" …>`，樣式和知識卡的詞一樣是虛線底線，每篇每個觀念只標第一次。頁面要載入 `concept-card.css`、`concept-card-data.js`、`concept-card.js`，新頁面要加進 JSON 的 `cardPages`。
 - **路線總覽**：同一條學習路線的觀念，依順序列在專題頁（如 `series-quantum.html#concept-route`），每一項點了就打開觀念卡。
 - **搜尋列表**：觀念項目用一句話原理當摘要、核心圖解當縮圖，點了在列表上打開觀念卡。
-- **舊網址**：以前的 `concept-*.html` 保留成轉址頁，打開路線上對應的觀念卡；`quantum.html#concept-…` 仍打開知識圖。
+- **知識圖**：在量子知識圖上點觀念（或帶 `#concept-…` 的網址），直接在原地打開它的觀念卡；旁邊的欄位只列先備與延伸觀念，方便在圖上走下一步。
+- **知識卡內文**：知識卡提到觀念時，在 JSON 的 `cardMentions` 寫「卡片 id → 觀念與要連的字」，`concept-card.js` 會在卡片打開後把那幾個字接到觀念卡；不改知識卡元件。
+- **舊網址**：以前的 `concept-*.html` 保留成轉址頁，打開路線上對應的觀念卡。
 
 ## 十二、發布與驗收清單
 
