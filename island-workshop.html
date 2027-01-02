@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0e3b40">
+<meta name="robots" content="noindex">
+<title>知識島嶼 · 建築工坊</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23fff9e9'/%3E%3Cpath fill='%23264e49' d='M5 15l6-1v12l-6 1zm16-8 6-1v17l-6 1z'/%3E%3Cpath fill='%23d16a43' d='M13 6l6-1v20l-6 1z'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="city/workshop/workshop.css">
+<link rel="modulepreload" href="city/workshop/rules.js">
+<script type="module" src="city/workshop/app.js"></script>
+</head>
+<body>
+<header class="mast">
+ <h1>建築工坊</h1>
+ <p>只產生提案，不會改動正式站</p>
+ <nav aria-label="相關連結"><a href="island-plan.html">總平面圖</a><a href="knowledge-city.html">進入島嶼</a></nav>
+</header>
+<main>
+ <section class="map" aria-label="全島平面圖">
+  <canvas id="atlas" tabindex="0" aria-describedby="how" aria-label="全島平面圖"></canvas>
+  <p id="how" class="sr">點建築查看資料，拖曳可搬移。方向鍵移動已選建築 0.1 公尺，加 Shift 為 1 公尺。沒有選取時，方向鍵移動畫面。加減鍵縮放，Home 鍵看全島。</p>
+  <div class="zoom" role="group" aria-label="縮放">
+   <button id="zoom-in" aria-label="放大">＋</button><button id="zoom-out" aria-label="縮小">－</button><button id="zoom-all" aria-label="看全島">全島</button>
+  </div>
+  <p id="hint"></p>
+  <div id="scale" aria-hidden="true"></div>
+  <div id="loading" role="status"><p>讀取總平面圖…</p><button id="retry" hidden>再試一次</button></div>
+ </section>
+ <section class="panel" aria-label="建築與提案">
+  <div class="tabs" role="tablist" aria-label="面板">
+   <button role="tab" id="tab-list" aria-controls="list" aria-selected="true">地點</button>
+   <button role="tab" id="tab-info" aria-controls="info" aria-selected="false" tabindex="-1">建築</button>
+   <button role="tab" id="tab-export" aria-controls="export" aria-selected="false" tabindex="-1">提案 <span id="count">0</span></button>
+  </div>
+  <div id="list" role="tabpanel" aria-labelledby="tab-list">
+   <label class="search"><span class="sr">搜尋地點</span><input id="query" type="search" autocomplete="off" placeholder="搜尋名稱或 ID"></label>
+   <p id="total" role="status"></p>
+   <div id="rows"></div>
+  </div>
+  <div id="info" role="tabpanel" aria-labelledby="tab-info" hidden></div>
+  <div id="export" role="tabpanel" aria-labelledby="tab-export" hidden></div>
+ </section>
+</main>
+<p class="sr" id="notice" role="status"></p>
+<noscript><p>工坊需要 JavaScript。<a href="island-plan.html">先看總平面圖</a></p></noscript>
+</body>
+</html>
