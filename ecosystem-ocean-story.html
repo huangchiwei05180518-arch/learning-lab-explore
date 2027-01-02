@@ -1,153 +1,324 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="zh-Hant">
 <head>
-<script src="search-hit-reveal.js?v=2" defer></script><script src="article-resume-index.js?v=diagram-1" defer></script><script src="reading-progress.js?v=4" defer></script><script src="article-flow.js?v=diagram-2" defer></script>
+<script src="search-hit-reveal.js?v=2" defer></script><script src="article-resume-index.js?v=eco-3" defer></script><script src="reading-progress.js?v=4" defer></script><script src="article-flow.js?v=diagram-1" defer></script>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="臺灣生態系教學。深海沒有陽光，熱泉旁的管蟲靠什麼活？">
-  <title>深海沒有陽光，熱泉旁的管蟲靠什麼活？｜互動知識實驗室</title>
+  <meta name="description" content="臺灣生態系教學。深海的食物有些是從海面沉下來的海雪，熱泉旁的管蟲則靠體內共生細菌用化學反應製造養分。">
+  <title>海洋生態系：深海沒有陽光，熱泉旁的管蟲靠什麼活？｜互動知識實驗室</title>
   <link rel="stylesheet" href="ecosystems.css">
-<link rel="stylesheet" href="ecosystem-reader.css"><link rel="stylesheet" href="article-card-return.css"><link rel="stylesheet" href="article-reading-theme.css?v=11"><link rel="stylesheet" href="reader-rail-pilot.css"><link rel="stylesheet" href="ocean-descent.css"><link rel="stylesheet" href="ocean-editorial-board.css?v=source-grid-r1"><style id="ocean-source-editorial-r1">
-.ocean-proof-sources .ocean-source-more{grid-column:1/-1;margin:.6rem 0 0;min-width:0;border:1px solid #c9d8df;border-radius:.6rem;background:#f6fafc;color:#204a5a}
-.ocean-proof-sources .ocean-source-more>summary{font-weight:650;color:#20576c;cursor:pointer;padding:.7rem .8rem;min-height:44px;box-sizing:border-box}
-.ocean-proof-sources .ocean-source-more>summary:focus-visible{outline:2px solid #1c637c;outline-offset:3px}
-.ocean-proof-sources .ocean-source-rest{padding:0 .8rem .7rem;display:grid;gap:.35rem;min-width:0}
-.ocean-proof-sources .ocean-source-rest>.source-item{margin:0;min-width:0;overflow-wrap:anywhere}
-@media(min-width:1000px){.ocean-proof-sources .ocean-source-rest{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 24px}}
-</style>
-
-<style id="ocean-magazine-r2">
-#ocean-board{--ocean-r2-art:url("assets/diagram-thumbs/ocean-board-r1.webp");--or2-paper:#f2f0e5;--or2-ink:#123a4a;--or2-surface:#2b7284;--or2-vent:#a44a34}
-#ocean-board .ocean-mast{display:block!important;grid-template-columns:minmax(0,1fr)!important;margin:0!important}
-#ocean-board .ocean-title-section{border-top:8px solid var(--or2-ink);border-bottom:1px solid #a3b2ab;padding:14px 0 7px;margin:0 0 10px!important}
-#ocean-board .ocean-title h1{font-size:clamp(2rem,4.2vw,3.7rem)!important;line-height:1.1!important;font-weight:900;letter-spacing:-.03em}
-#ocean-board .ocean-title .ocean-kicker{color:#a44a34;font-weight:850;letter-spacing:.1em}
-#ocean-board .ocean-title .ocean-lead{font-size:clamp(1rem,1.7vw,1.18rem);line-height:1.45}
-#ocean-board .ocean-title .ocean-core{font-weight:750;margin:4px 0 0;padding:6px 0!important;border-radius:0!important;background:none!important}
-#ocean-board .ocean-magazine-feature{display:block!important;margin:0 0 16px!important;min-width:0;grid-column:1/-1;background:var(--or2-paper);border:none!important;padding:0!important}
-#ocean-board .ocean-r2-header{padding:3px 0 9px;border-bottom:1px solid #a3b2ab;margin:0 0 10px}
-#ocean-board .ocean-r2-kicker{font-size:.88rem;letter-spacing:.075em;font-weight:900;color:#a44a34;margin:0}
-#ocean-board .ocean-r2-header h2{font-size:clamp(1.5rem,2.7vw,2.3rem);line-height:1.2;color:var(--or2-ink);margin:3px 0;font-weight:900}
-#ocean-board .ocean-r2-header>p:last-child{font-size:.84rem;line-height:1.42;margin:3px 0;color:#48615d}
-#ocean-board .ocean-r2-spread{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:16px;align-items:start}
-#ocean-board .ocean-r2-column{min-width:0;margin:0;padding:0;border:none;background:none}
-#ocean-board .ocean-r2-column h3{font-weight:900;color:var(--or2-ink);font-size:clamp(1.1rem,2vw,1.5rem);line-height:1.15;padding:7px 0;margin:0;border-top:5px solid var(--or2-surface)}
-#ocean-board .ocean-r2-column h3>span{color:var(--or2-surface);margin-right:.25em;font-size:1.1em}
-#ocean-board .ocean-r2-vent h3{border-color:var(--or2-vent)}
-#ocean-board .ocean-r2-vent h3>span{color:var(--or2-vent)}
-#ocean-board .ocean-r2-art{width:100%;aspect-ratio:4/5;position:relative;overflow:hidden;background-image:var(--ocean-r2-art);background-size:200% 100%;background-repeat:no-repeat;background-color:#172f3b}
-#ocean-board .ocean-r2-art-surface{background-position:left center}
-#ocean-board .ocean-r2-art-vent{background-position:right center}
-#ocean-board .ocean-r2-art-disclaimer{position:absolute;left:2%;top:2%;font-size:.8rem;font-weight:800;background:#123a4ae9;color:white;padding:5px 7px;line-height:1.1}
-#ocean-board .ocean-r2-pin,#ocean-board .ocean-r2-key b{display:grid;place-items:center;width:31px;height:31px;line-height:1;border:2px solid #fff;border-radius:50%;background:#23677b;color:#fff;font-size:18px;font-weight:900;flex:none}
-#ocean-board .ocean-r2-pin{position:absolute;transform:translate(-50%,-50%);box-shadow:0 1px 7px #0b2437c0}
-#ocean-board .ocean-r2-pin.p1{left:45%;top:16%;background:#f6d26b;color:#163a48}
-#ocean-board .ocean-r2-pin.p2{left:68%;top:42%;background:#2c8190}
-#ocean-board .ocean-r2-pin.p3{left:43%;top:72%;background:#385e8b}
-#ocean-board .ocean-r2-pin.p4{left:68%;top:24%;background:#ac5337}
-#ocean-board .ocean-r2-pin.p5{left:32%;top:48%;background:#52745c}
-#ocean-board .ocean-r2-energy{display:flex;align-items:center;gap:8px;padding:8px 10px;background:#193e4e;color:#fff;font-size:.89rem;line-height:1.35}
-#ocean-board .ocean-r2-energy>b{color:#f4d773}
-#ocean-board .ocean-r2-energy>span{font-weight:900;color:#d7eae1}
-#ocean-board .ocean-r2-energy>strong{font-size:.92rem}
-#ocean-board .ocean-r2-vent .ocean-r2-energy{background:#543d35}
-#ocean-board .ocean-r2-key{list-style:none;display:grid;gap:4px;margin:6px 0 0;padding:0}
-#ocean-board .ocean-r2-key li{display:flex;align-items:flex-start;gap:8px;font-size:.94rem;line-height:1.45;border-bottom:1px solid #c5cdbd;padding:5px 0}
-#ocean-board .ocean-r2-key strong{color:#183f4b}
-#ocean-board .ocean-r2-surface .ocean-r2-key li:nth-child(1) b{background:#f6d26b;color:#163a48}
-#ocean-board .ocean-r2-surface .ocean-r2-key li:nth-child(2) b{background:#2c8190}
-#ocean-board .ocean-r2-surface .ocean-r2-key li:nth-child(3) b{background:#385e8b}
-#ocean-board .ocean-r2-vent .ocean-r2-key li:nth-child(1) b{background:#ac5337}
-#ocean-board .ocean-r2-vent .ocean-r2-key li:nth-child(2) b{background:#52745c}
-#ocean-board .ocean-r2-caption{font-size:.83rem;color:#516861;line-height:1.45;margin:8px 0}
-#ocean-board .ocean-r2-fact{background:#173f50;border-left:7px solid #f4d26c;color:#fff;padding:10px 14px;display:flex;gap:10px;align-items:center;line-height:1.4}
-#ocean-board .ocean-r2-fact>b{white-space:nowrap;color:#f4d26c}
-#ocean-board .ocean-r2-fact>strong{font-size:1.08rem}
-#ocean-board .ocean-r2-fact>span{font-size:.9rem;color:#e1ebe7}
-#ocean-board .ocean-section-title{border-radius:0!important}
-#ocean-board .ocean-pathways{margin:8px 0 15px}
-#ocean-board .ocean-pathways>.ocean-path{border-radius:0!important;border-top:4px solid #397889!important}
-#ocean-board .ocean-pathways>.ocean-path:nth-child(2){border-top-color:#ba6748!important}
-#ocean-board .ocean-evidence{border-radius:0!important;border-top:3px solid #2b7284!important}
-#ocean-board .ocean-evidence-photos{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:12px}
-#ocean-board .ocean-evidence-photos>div{min-width:0;border-radius:0!important}
-#ocean-board .ocean-evidence-photos>.ocean-hero{width:auto!important;max-width:none!important;margin:0!important;align-self:start}
-#ocean-board .ocean-evidence-photos .ocean-media{border-radius:0!important}
-@media(max-width:700px){
-#ocean-board .ocean-title-section{border-top:6px solid #123a4a;padding:10px 0 6px}
-#ocean-board .ocean-title h1{font-size:clamp(1.85rem,7vw,2.4rem)!important}
-#ocean-board .ocean-r2-spread{grid-template-columns:minmax(0,1fr);gap:16px}
-#ocean-board .ocean-r2-pin,#ocean-board .ocean-r2-key b{width:26px;height:26px;font-size:15px}
-#ocean-board .ocean-r2-art-disclaimer{font-size:.72rem}
-#ocean-board .ocean-r2-energy{padding:7px 8px;flex-wrap:wrap}
-#ocean-board .ocean-r2-fact{display:block;padding:8px 10px}
-#ocean-board .ocean-r2-fact>b,#ocean-board .ocean-r2-fact>strong,#ocean-board .ocean-r2-fact>span{display:block;margin:.2rem 0}
-#ocean-board .ocean-evidence-photos{grid-template-columns:minmax(0,1fr)!important}
-}
-</style><script src="diagram-art.js?v=1" data-spread=".ocean-r2-art" defer></script></head>
-<body class="diagram-edition continuous-article reader-rail-pilot" data-reading-mode="scroll" data-article-layout>
-<header class="article-header"><a class="article-brand" href="index.html">互動知識實驗室</a><nav aria-label="文章導覽"><span data-article-context><a class="back" href="ecosystems.html"><span aria-hidden="true">←</span>返回生態系總圖</a></span><a href="#article-toc" data-article-toc-jump>跳至圖解目錄</a></nav></header>
-<main class="article-flow wrap book-main" id="diagram">
-    <!-- article-classification:start --><nav class="article-classification" aria-label="文章分類" data-reading-article="ecosystem-ocean-story.html">
-      <a href="articles.html?topic=ecology">生態</a>
-    </nav><!-- article-classification:end -->
-  <div id="ocean-reading"><div id="ocean-board" role="region" aria-labelledby="ocean-board-title"><section class="book-spread ocean-title-section" data-spread="start" id="page=start"><div class="ocean-mast"><div class="ocean-title"><p class="ocean-kicker">自然觀察 · 大洋與深海</p><h1 id="ocean-board-title">深海沒有陽光，熱泉旁的管蟲靠什麼活？</h1><p class="ocean-lead">黑暗並不等於沒有養分。一般深海有些食物來自海面下沉的碎屑；熱泉附近，住在管蟲體內的細菌則能利用化學反應製造養分。</p><p class="ocean-core">一眼看懂：同樣是製造有機物，兩條路使用的能源與製造的位置不同。</p></div></div></section><section class="ocean-magazine-feature" aria-labelledby="ocean-r2-title">
-<header class="ocean-r2-header"><p class="ocean-r2-kicker">沿著兩份養分地圖</p><h2 id="ocean-r2-title">深海的食物，從哪裡開始？</h2><p>原創 AI 生成概念示意｜海面的水層與熱泉近景是兩個獨立畫面，非實景、同地採樣、深度比例或物種鑑定。</p></header>
-<div class="ocean-r2-spread">
-<article class="ocean-r2-column ocean-r2-surface"><h3><span>01</span> 從有光的海面向下</h3><div class="ocean-r2-art ocean-r2-art-surface" role="img" aria-label="上方陽光照入海水，有機碎屑顆粒向下沉落的概念示意。非量測。"><span class="ocean-r2-art-disclaimer">AI 示意｜有光水層至深海</span><span class="ocean-r2-pin p1" aria-label="1 日光">1</span><span class="ocean-r2-pin p2" aria-label="2 海雪">2</span><span class="ocean-r2-pin p3" aria-label="3 下沉與分解">3</span></div>
-<div class="ocean-r2-energy"><b>能源：日光</b><span>→</span><strong>浮游藻類製造有機物</strong></div>
-<ol class="ocean-r2-key"><li><b>1</b><span><strong>從有光水域開始</strong>　浮游藻類利用日光將無機碳製成有機物。</span></li><li><b>2</b><span><strong>海雪往下落</strong>　生物碎屑、糞粒等有機物可沉入更深水層。</span></li><li><b>3</b><span><strong>沿途有消耗</strong>　一些顆粒被取食或分解，只有部分可能到海床。</span></li></ol></article>
-<article class="ocean-r2-column ocean-r2-vent"><h3><span>02</span> 在海底熱泉旁製造</h3><div class="ocean-r2-art ocean-r2-art-vent" role="img" aria-label="與左圖獨立的海底熱泉和管蟲概念近景；白色管壁與羽狀鰓可提示管蟲外形，不呈現體內細菌。"><span class="ocean-r2-art-disclaimer">AI 示意｜獨立熱泉近景</span><span class="ocean-r2-pin p4" aria-label="4 熱泉">4</span><span class="ocean-r2-pin p5" aria-label="5 管蟲">5</span></div>
-<div class="ocean-r2-energy"><b>能源：化學反應</b><span>→</span><strong>共生細菌固定碳</strong></div>
-<ol class="ocean-r2-key" start="4"><li><b>4</b><span><strong>熱泉帶來原料</strong>　細菌利用硫化物與氧之間的化學反應取得能量；並非靠熱直接變成食物。</span></li><li><b>5</b><span><strong>管蟲由細菌供養</strong>　巨型管蟲成蟲沒有嘴和消化道；原料經鰓與血液送到共生細菌所在的組織。圖只示外觀，體內過程看下方原交換圖。</span></li></ol></article>
-</div><p class="ocean-r2-caption">左圖的顆粒與右圖的管蟲僅為概念示意；不作顆粒濃度、特定深度、物種外形或現場觀察證據。</p>
-<div class="ocean-r2-fact"><b>你知道嗎？</b><strong>黑暗不等於沒有養分。</strong><span>兩條路都能製造有機物，差別在於能源與製造的位置，而不是「熱越高，食物越多」。</span></div>
-</section><div data-article-toc-sidebar><details class="article-toc" id="article-toc"><summary>圖解目錄</summary><nav aria-label="圖解目錄"><p class="article-toc-heading" aria-hidden="true">圖解目錄</p><ol><li><a href="#habitats">有陽光的海面，食物從藻類開始</a></li><li><a href="#page=concept-1">海雪一路下沉，也一路變少</a></li><li><a href="#page=habitat-2">從海雪到深海裡的捕食者</a></li><li><a href="#page=habitat-3">管蟲聚在熱泉旁的海床上</a></li><li><a href="#page=concept-2">住在管蟲體內的細菌製造養分</a></li><li><a href="#page=practice">海面和熱泉，各有一條養分來源</a></li><li><a href="#page=sources">資料來源</a></li></ol></nav></details></div>
-<div class="ocean-section-title"><p class="ocean-kicker">兩條來源</p><h2>從海面送來，或在熱泉旁製出</h2><p>概念圖比較能量與養分去向，不以照片拼成同一個深度剖面。</p></div>
-<div class="ocean-pathways"><div class="ocean-path" data-ocean-path="surface"><div class="ocean-path-title"><span>01</span><div><h3>從海面送下來</h3><p>日光 → 浮游藻類 → 部分有機碎屑下沉</p></div></div>
-<svg class="ocean-route-graphic" viewBox="0 0 320 236" role="img" aria-labelledby="ocean-board-surface-title ocean-board-surface-desc"><title id="ocean-board-surface-title">從有光水域到深海的食物來源</title><desc id="ocean-board-surface-desc">上層陽光供藻類製造有機物，海雪向下沉；有些被動物吃掉或微生物分解，部分繼續下沉至海床。示意，不代表深度或比例。</desc><defs><linearGradient id="ob-water" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#4b9bb0"/><stop offset="1" stop-color="#142e3c"/></linearGradient><marker id="ob-arrow" viewBox="0 0 10 10" markerWidth="5" markerHeight="5" refX="9" refY="5" orient="auto"><path d="M0 0L10 5 0 10z" fill="#e8e0be"/></marker></defs><rect width="320" height="236" rx="10" fill="url(#ob-water)"/><path d="M0 32H320" stroke="#f4ecd3" stroke-width="2"/><circle cx="37" cy="18" r="11" fill="#f6d993"/><g stroke="#f6d993" stroke-width="2" stroke-linecap="round"><path d="M37 3V0M19 18H15M54 18H59M49 6l5-4M25 6l-5-4"/></g><text x="63" y="23" font-size="17" font-weight="bold" fill="#f4edda">有光的上層水域</text><g fill="#b4d69a" stroke="#e3eec3" stroke-width="1.5"><ellipse cx="34" cy="60" rx="7" ry="4"/><ellipse cx="52" cy="65" rx="6" ry="6"/><ellipse cx="76" cy="56" rx="8" ry="3.5"/><ellipse cx="88" cy="70" rx="5" ry="5"/></g><text x="105" y="65" font-size="17" fill="#fff5e0">浮游藻類製造有機物</text><path d="M76 79Q83 98 78 115" fill="none" stroke="#e8e0be" stroke-width="2.5" marker-end="url(#ob-arrow)"/><g fill="#eee4bd"><circle cx="71" cy="119" r="3"/><circle cx="91" cy="127" r="2.6"/><circle cx="77" cy="142" r="2.4"/></g><text x="103" y="121" font-size="17" fill="#f9efda" font-weight="bold">海雪</text><path d="M94 131Q122 142 155 142" stroke="#e8e0be" stroke-width="2.3" stroke-dasharray="5 4" marker-end="url(#ob-arrow)" fill="none"/><text x="158" y="147" fill="#fff2d6" font-size="16">半途取食／分解</text><path d="M76 151V187" stroke="#e8e0be" stroke-width="2.5" marker-end="url(#ob-arrow)"/><path d="M0 212Q66 203 144 210T320 207V236H0Z" fill="#716e59"/><g fill="#eee4bd"><circle cx="76" cy="203" r="3"/><circle cx="82" cy="208" r="2"/></g><text x="102" y="198" font-size="16" fill="#f9efda">部分抵達海床</text><text x="225" y="228" font-size="14" fill="#f7edd9">示意・非比例</text></svg><p class="ocean-caption"><strong>示意｜海雪的去向</strong>　下沉的生物碎屑有些沿途被取食或分解；抵達海床的是其中一部分。<a href="#page=concept-1">看海雪觀察</a></p></div>
-<div class="ocean-path" data-ocean-path="vent"><div class="ocean-path-title"><span>02</span><div><h3>在熱泉旁製出養分</h3><p>化學反應供能 → 共生細菌固定碳 → 供管蟲利用</p></div></div><div class="ocean-exchange"><p class="ocean-energy-state" id="ocean-vent-state">熱泉中的硫化物與氧供能</p><div class="ocean-media" style="--ocean-media-ratio:360 / 164"><img src="assets/ocean-tubeworm-exchange.svg" width="360" height="164" alt="共生細菌用氧氧化硫化物來取能；虛線表示供能，不搬運碳。另一條路把溶解無機碳固定成有機物，供管蟲利用。"><p class="ocean-image-notice" data-ocean-image-status hidden role="status">圖像暫時無法載入。 <a href="assets/ocean-tubeworm-exchange.svg">重開原共生細菌交換圖 ↗</a></p><span class="ocean-image-loading" aria-hidden="true">圖像載入中…</span></div><p>虛線＝供能，實線＝碳的去向</p></div><p class="ocean-caption"><strong>原示意｜管蟲共生細菌</strong>　不是熱直接變成食物。巨型管蟲的鰓與血液把原料送往細菌所在組織。<a href="#page=concept-2">看共生交換研究</a></p></div></div>
-<div class="ocean-evidence"><div class="ocean-section-title"><p class="ocean-kicker">證據來自不同觀察</p><h2>原始照片｜海雪與熱泉管蟲</h2><p>這三張照片來自不同的紀錄，不能拼成同一地點的採樣剖面。已記錄的深度只適用各張照片的來源說明。</p></div><div class="ocean-evidence-photos"><div class="ocean-hero"><div class="ocean-media" style="--ocean-media-ratio:1440 / 939"><noscript data-defer-photo><img loading="lazy" data-article-cover="photo" srcset="assets/diagram-thumbs/eco-deep.webp 1x" src="assets/eco-deep.webp" width="1440" height="939" alt="潛水器的燈光照出太平洋海床上一簇簇淺色的管蟲管壁"></noscript><p class="ocean-image-notice" data-ocean-image-status hidden role="status">圖像暫時無法載入。 <a href="https://commons.wikimedia.org/wiki/File:Nur04507.jpg">重開原熱泉實拍 ↗</a></p><span class="ocean-image-loading" aria-hidden="true">圖像載入中…</span></div><p class="ocean-caption"><strong>實拍｜太平洋海床管叢</strong>　原檔僅標太平洋，非臺灣現場，亦不據此辨認到種。<br><a data-cover-credit="NOAA／OAR／NURP · 公有領域" href="https://commons.wikimedia.org/wiki/File:Nur04507.jpg">NOAA／OAR／NURP</a> · 公有領域</p></div><div><div class="ocean-media" style="--ocean-media-ratio:1120 / 630"><noscript data-defer-photo><img srcset="assets/diagram-thumbs/ocean-marine-snow-640.webp 1x" src="assets/ocean-marine-snow-640.jpg" data-full-src="assets/ocean-marine-snow-full.jpg" width="1120" height="630" loading="lazy" alt="暗藍水域右下有一隻水母，水中散著細小亮點"></noscript><p class="ocean-image-notice" data-ocean-image-status hidden role="status">圖像暫時無法載入。 <a href="assets/ocean-marine-snow-full.jpg">重開海雪原圖 ↗</a></p><span class="ocean-image-loading" aria-hidden="true">圖像載入中…</span></div><p class="ocean-caption"><b>海雪｜美國東南部外海</b>　2018 年原紀錄水深 880 公尺。有亮點的水域是觀察顆粒的線索。<br><a href="https://oceanexplorer.noaa.gov/multimedia/daily-image-media-20210319/">NOAA Ocean Exploration, Windows to the Deep 2018</a> · <a href="https://oceanexplorer.noaa.gov/faqs/">Public Domain</a> · <a href="assets/ocean-marine-snow-full.jpg">查看完整海雪原圖</a></p></div><div><div class="ocean-media" style="--ocean-media-ratio:1280 / 960"><noscript data-defer-photo><img srcset="assets/diagram-thumbs/eco-riftia-gills.webp 1x" src="assets/eco-riftia-gills.webp" width="1280" height="960" loading="lazy" alt="巨型管蟲的粉紅至深紅羽狀鰓，中央白色觸手屬於海葵"></noscript><p class="ocean-image-notice" data-ocean-image-status hidden role="status">圖像暫時無法載入。 <a href="https://commons.wikimedia.org/wiki/File:Branchies_de_vers_g%C3%A9ants_(Riftia_Pachyptila)_et_an%C3%A9mones_(Ifremer_00569-68062).jpg">重開原管蟲實拍 ↗</a></p><span class="ocean-image-loading" aria-hidden="true">圖像載入中…</span></div><p class="ocean-caption"><b>巨型管蟲｜東太平洋海隆</b>　原紀錄約 2,630 公尺深。紅色羽狀鰓是觀察重點，中央白色觸手是海葵。<br><a href="https://commons.wikimedia.org/wiki/File:Branchies_de_vers_g%C3%A9ants_(Riftia_Pachyptila)_et_an%C3%A9mones_(Ifremer_00569-68062).jpg">Ifremer・Océanothèque</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></p></div></div></div>
-<div class="ocean-predict"><div><p class="ocean-kicker">想像一個條件改變</p><h2>海雪供應不變，熱泉的硫化物減少呢？</h2><div data-ocean-controls hidden><button type="button" data-ocean-choice="normal" aria-pressed="true">原本的條件</button><button type="button" data-ocean-choice="reduced" aria-pressed="false">硫化物減少</button></div></div><div class="ocean-readout"><p id="ocean-result-title">兩條來源，不同能源</p><p id="ocean-result" role="status">一條由日光支持浮游藻類，另一條由共生細菌在熱泉旁利用化學能。</p><noscript><p>若海雪供應不變，熱泉硫化物減少，細菌能製造的養分也可能減少。</p></noscript></div></div>
-<div class="ocean-end"><p><b>延伸觀察</b>　<a href="#habitats">上層浮游藻類</a> · <a href="#page=habitat-2">深海捕食者</a> · <a href="#page=habitat-3">熱泉管叢與共生</a> · <a href="#page=practice">兩種來源比較</a></p><p><b>主要資料</b>　<a href="https://oceanexplorer.noaa.gov/ocean-fact/marinesnow/">NOAA｜海雪</a> · <a href="https://oceanexplorer.noaa.gov/wp-content/uploads/2023/02/chemosynthesis-fact-sheet.pdf">NOAA｜化學合成</a> · <a href="#page=sources">完整來源</a></p></div><section class="book-spread ocean-proof" data-spread="habitats" id="habitats"><h2>海面：顯微照片看浮游藻類</h2><p>有光水域的<a href="eco-cards.html#diatoms" data-term-anchor="ocean-diatoms">矽藻</a>進行<a href="eco-cards.html#photosynthesis" data-term-anchor="photosynthesis-1">光合作用</a>，利用日光將無機碳製成有機物。<a href="eco-cards.html#copepods" data-term-anchor="ocean-copepods">橈腳類</a>吃掉部分藻類，藻的殘骸和小動物糞粒成為<a href="eco-cards.html#organic-detritus" data-term-anchor="organic-detritus-1">有機碎屑</a>。兩張顯微照片是不同海域、不同鑑定層級，不能混成同一物種。</p><div class="ocean-proof-grid"><figure class="photo ocean-field-photo"><noscript data-defer-photo><img srcset="assets/diagram-thumbs/eco-proof-diatoms.webp 1x" src="assets/eco-proof-diatoms.webp" alt="數個圓盤狀矽藻細胞排列成鏈，螢光顯微影像可見紅色葉綠體" width="1200" height="880" loading="lazy"></noscript><figcaption>顯微實拍｜南極半島近海採集的 Thalassiosira 屬矽藻。沿著鏈可辨認一個個細胞，紅色訊號標出葉綠體。原圖只鑑定到屬。本站等比縮圖並轉為 WebP。<span class="book-attribution"><a href="https://link.springer.com/article/10.1186/s12898-020-00310-w#MOESM6">Luca Santangeli（Arendt Lab, EMBL Heidelberg）・原圖</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></span></figcaption></figure><figure class="photo ocean-field-photo"><noscript data-defer-photo><img srcset="assets/diagram-thumbs/eco-proof-diatoms-identified.webp 1x" src="assets/eco-proof-diatoms-identified.webp" alt="黃海分離培養的 Thalassiosira rotula 顯微照，圓盤狀細胞內有淡黃褐色小點，右下有 10 微米比例尺" width="1166" height="1000" loading="lazy"></noscript><figcaption>顯微實拍｜以黃海採樣分離的 Thalassiosira rotula 培養株 CNS00051 拍攝。右下角是 10 微米比例尺。擷取研究圖 1B(b) 並轉為 WebP。<span class="book-attribution"><a href="https://www.frontiersin.org/journals/marine-science/articles/10.3389/fmars.2021.788307/full#F1">Liu、Chen、Cui、Liu、Xu 與 Chen（Frontiers in Marine Science，2021）・原圖</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></span></figcaption></figure></div><div class="article-observation-group"><details class="article-inline-observation"><summary>看上層水域的矽藻</summary><!-- observation-preview:start --><div class="article-observation-preview" style="display:block"><div><p><strong>觀察線索</strong>　有光的上層水域</p><p>矽藻可在有光的上層水域行光合作用。往下的顯微照可看到鏈上的一個個細胞。</p></div></div><!-- observation-preview:end --></details></div></section><section class="book-spread ocean-proof" data-spread="concept-1" id="page=concept-1"><h2>海雪下沉途中到哪裡去了</h2><p>上方海雪實拍攝於美國東南部外海880公尺。探照燈下的亮點提供觀察顆粒的線索，不等同於成分的鑑定。<a href="eco-cards.html#marine-snow" data-term-anchor="marine-snow-1">海雪</a>有些沿途被取食，有些被微生物分解，只有剩下的部分可能繼續下沉。<a href="https://oceanexplorer.noaa.gov/ocean-fact/marinesnow/">阿拉斯加灣的海雪影像</a>。</p><dl class="ocean-fates"><div><dt>動物攔食</dt><dd>顆粒還懸在水中，就可能被動物吃掉。</dd></div><div><dt>微生物分解</dt><dd>附在顆粒上的微生物也利用其中的有機物，一部分碳在呼吸時又變回二氧化碳。</dd></div><div><dt>繼續下沉</dt><dd>剩下的部分才可能落到海床，供底棲動物取食。</dd></div></dl></section><section class="book-spread ocean-proof" data-spread="habitat-2" id="page=habitat-2"><h2>深海標本與活體觀察</h2><p>北大西洋熊海山採得的<a href="eco-cards.html#deep-sea-anglerfish" data-term-anchor="ocean-anglerfish">鮟鱇魚</a>標本，可以看嘴與誘餌細桿；它不是水下發光照。鮟鱇魚吃的是獵物，食物來源可能透過食物網間接來自海面。</p><div class="ocean-proof-pair"><figure class="photo ocean-field-photo"><noscript data-defer-photo><img srcset="assets/diagram-thumbs/eco-anglerfish.webp 1x" src="assets/eco-anglerfish.webp" alt="深海鮟鱇魚標本側面，嘴在左側，頭頂的誘餌細桿伸向右上方" width="600" height="450" loading="lazy"></noscript><figcaption>實拍｜北大西洋熊海山，2002 年採集的鮟鱇魚標本，非水下發光照。<span class="book-attribution"><a href="https://commons.wikimedia.org/wiki/File:Himantolophus_sp.jpg">Jon Moore／NOAA Ocean Explorer</a> · 公有領域 · 本站縮圖。</span></figcaption></figure><div><p>蒙特雷灣另有活體發光誘餌觀察，可與標本外形對照，但不等於同一個體。<a href="https://www.mbari.org/news/amazing-black-sea-devil-anglerfish-observed-in-monterey-bay/">MBARI｜活體觀察影片</a></p><p>Himantolophus 屬標本研究曾在雌魚胃裡找到頭足類；照片這個體的食物與活體行為仍待查。</p></div></div><details class="practice">
-        <summary>同一座海山的標本，怎麼和照片對上？</summary>
-        <p>本文原照的圖說把標本追到 2002 年的熊海山航次，鑑定到 <i>Himantolophus</i> 屬。<a href="https://www.researchgate.net/publication/233718857_Selected_fauna_of_Bear_Seamount_New_England_Seamount_chain_and_the_presence_of_natural_invader_species">該航次的採集報告</a>在表 2 列了兩件 <i>Himantolophus albinares</i>，航次編號是 DE02-06。</p>
-        <p><a href="https://doi.org/10.2307/3858285">新英格蘭深水魚目錄</a>也列出熊海山附近採集的同種標本，例如<a href="https://mczbase.mcz.harvard.edu/media/8791">哈佛比較動物學博物館的 MCZ:Ich:161522</a>。這張館藏照附有館號，本文原照仍缺能對到個別標本的編號，因此照片中的魚只標到屬。</p>
-      </details></section><section class="book-spread ocean-proof" data-spread="habitat-3" id="page=habitat-3"><h2>熱泉是另一條食物網起點</h2><p><a href="eco-cards.html#hydrothermal-vent" data-term-anchor="hydrothermal-vent-1">海底熱泉</a>是海床湧出熱水的地方。局部熱泉附近的細菌可利用化學反應取得能量，使這裡的<a href="eco-cards.html#food-web" data-term-anchor="food-web-1">食物網</a>具有不同於海面藻類的起點。開頭的海床照片只標太平洋，近照來自另一次東太平洋海隆記錄，不是同一地點的採樣剖面。</p><div class="article-observation-group"><details class="article-inline-observation"><summary>看熱泉旁的管蟲</summary><!-- observation-preview:start --><div class="article-observation-preview" style="display:block"><div><p><strong>觀察線索</strong>　熱泉附近的海床</p><p>下面的海床實拍呈現靠近熱泉的管叢分布，再用近照看羽狀鰓。</p></div></div><!-- observation-preview:end --></details></div></section><section class="book-spread ocean-proof" data-spread="concept-2" id="page=concept-2"><h2>共生細菌怎麼供應管蟲養分</h2><p><a href="eco-cards.html#giant-tubeworm" data-term-anchor="giant-tubeworm-1">巨型管蟲</a> <i lang="la">Riftia pachyptila</i> 成蟲沒有嘴和消化道，養分由體內細菌供應。上方交換圖的虛線只標供能、實線才標碳的去向；熱並不是直接變成食物。</p><ol class="ocean-exchange-steps"><li>羽狀鰓吸收原料，血液運至細菌居住的營養體。</li><li>細菌利用化學反應取得能量。</li><li>細菌固定無機碳製造有機養分，供管蟲利用，稱為<a href="eco-cards.html#chemosynthesis" data-term-anchor="chemosynthesis-1">化學合成</a>。</li></ol><p>原理：<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC8789280/">管蟲解剖與研究</a> · <a href="https://origin.oceanexplorer.noaa.gov/wp-content/uploads/2025/04/vent-food-web.pdf">NOAA 熱泉教材的管蟲頁</a> · <a data-cover-credit="NOAA／OAR／NURP · 公有領域" href="https://commons.wikimedia.org/wiki/File:Nur04507.jpg">NOAA／OAR／NURP</a></p><details class="practice"><summary>怎麼知道碳進了管蟲體內？</summary><p>研究者用帶標記的碳追蹤養分的去向。標記先出現在細菌居住的營養體，後來連沒有共生菌的管蟲組織也測到標記，顯示細菌製成的有機養分確實進了管蟲的組織。</p></details></section><section class="book-spread ocean-proof" data-spread="practice" id="page=practice"><h2>比較兩種養分來源</h2><p>兩條來源都把無機碳變成有機物；差異是能量的來源和製造的位置。海雪供應固定時，熱泉供能原料減少可能影響管蟲體內共生細菌，不能由這個概念題推出任何數值。</p><details class="practice"><summary>同樣在黑暗中，熱泉旁和一般深海的食物來源有什麼差別？</summary><p>假設海雪供應不變，熱泉流出的硫化物減少時，管蟲體內的細菌會少一種能量來源。牠們能供給管蟲的養分也可能跟著減少。</p>
-        <figure class="eco-flow"><div><strong>從海面送來</strong><span>能源：日光</span><span>造出有機物：浮游藻類</span><span>去向：海雪、食物網</span></div><div><strong>在熱泉旁造出</strong><span>能源：硫化物氧化</span><span>造出有機物：共生細菌</span><span>去向：供應管蟲養分</span></div><figcaption>兩條路都能用無機碳製造有機物，不同的是能源和製造的地方。</figcaption></figure>
-      </details></section><section data-spread="sources" class="book-spread ocean-proof ocean-proof-sources" id="page=sources"><h2 id="sources">資料依據</h2>
-<p class="source-item"><a href="https://oceanexplorer.noaa.gov/wp-content/uploads/2023/02/chemosynthesis-fact-sheet.pdf">NOAA｜熱泉與化學合成</a></p>
-<p class="source-item"><a href="https://oceanexplorer.noaa.gov/ocean-fact/marinesnow/">NOAA｜海雪的組成與去向</a></p>
-<p class="source-item"><a href="https://oceanservice.noaa.gov/facts/phyto.html">NOAA｜浮游植物</a></p>
-<details class="ocean-source-more"><summary>查看完整來源（另9項）</summary><div class="ocean-source-rest">
-<p class="source-item"><a href="https://www.mbari.org/news/amazing-black-sea-devil-anglerfish-observed-in-monterey-bay/">MBARI｜深海鮟鱇魚活體與發光誘餌</a></p>
-<p class="source-item">《高中基礎生物（下）》6-3，頁 156–157</p>
-<p class="source-item"><a href="https://www.fisheries.noaa.gov/feature-story/copepods-cows-sea">NOAA Fisheries｜橈腳類在海洋食物網中的位置</a></p>
-<p class="source-item"><a href="https://oceanexplorer.noaa.gov/ocean-fact/deep-habitat/">NOAA｜深海環境特徵</a></p>
-<p class="source-item"><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC8789280/">巨型管蟲基因組｜羽鰓與營養體</a></p>
-<p class="source-item"><a href="https://pubmed.ncbi.nlm.nih.gov/29303639/">Childress 等｜管蟲吸收原料的實驗</a></p>
-<p class="source-item"><a href="https://pure.psu.edu/en/publications/an-autoradiographic-examination-of-carbon-fixation-transfer-and-u/">Bright 等｜追蹤碳如何進入管蟲組織</a></p>
-<p class="source-item"><a href="https://eurekamag.com/research/006/612/006612402.php">Bertelsen 與 Krefft｜Himantolophus 屬標本與胃內容物研究摘要</a></p>
-<p class="source-item"><a href="https://upload.wikimedia.org/wikipedia/commons/e/e9/Nur04507.jpg">回看 NOAA 熱泉實拍（站外）</a></p>
-</div></details></section></div></div>
-  <footer class="article-footer">
-      <!-- article-more:start --><aside class="article-more" id="article-more" aria-label="閱讀與探索">
-        <section><h2>相關生態閱讀</h2><ul><li><div class="reading-progress-card" data-recommendation-article="ecosystem-freshwater-story.html"><a class="article-recommendation-link" href="ecosystem-freshwater-story.html" id="recommend-ecosystem-freshwater-story" data-reading-recommendation>
-      <span class="reading-finished-label" data-reading-finished hidden>已讀完</span><strong>淡水：跟著水走，溪流裡藏著什麼？</strong><span>從七家灣溪到夢幻湖，看看水流和光線如何改變淡水棲地。</span><span class="article-recommendation-reason">共同觀念：光合作用、食物網</span>
-    </a>
-      <a class="reading-card-continue" data-reading-resume hidden></a>
-    </div></li><li><div class="reading-progress-card" data-recommendation-article="ecosystem-estuary-story.html"><a class="article-recommendation-link" href="ecosystem-estuary-story.html" id="recommend-ecosystem-estuary-story" data-reading-recommendation>
-      <span class="reading-finished-label" data-reading-finished hidden>已讀完</span><strong>河口：紅樹林的根為什麼伸出泥地？</strong><span>看看潮水怎麼改變河口，紅樹林的根與幼苗怎麼適應泥地。</span><span class="article-recommendation-reason">共同觀念：食物網、有機碎屑</span>
-    </a>
-      <a class="reading-card-continue" data-reading-resume hidden></a>
-    </div></li></ul></section>
-        <a class="article-series-all" href="articles.html?topic=ecology&amp;content=article">看更多生態文章</a>
-        <section><h2>去棲地探索</h2><ul><li><a class="article-recommendation-link" href="ecosystem-ocean.html">海面到深海</a></li><li><a class="article-recommendation-link" href="ecosystem-coast.html">潮間帶</a></li></ul></section>
-      </aside><!-- article-more:end -->
-      <p class="article-toc-return"><a href="#article-toc">回到圖解目錄</a></p>
-    </footer>
-  </main>
-<link rel="stylesheet" href="diagram-reader.css?v=1">
+  <link rel="stylesheet" href="ecosystem-reader.css">
+  <link rel="stylesheet" href="article-card-return.css">
+  <link rel="stylesheet" href="article-reading-theme.css?v=11">
+  <link rel="stylesheet" href="reader-rail-pilot.css?v=caption-1">
+  <link rel="stylesheet" href="diagram-reader.css?v=1">
+  <link rel="stylesheet" href="eco-story.css?v=6">
   <script src="diagram-reader.js?v=1" data-ecology defer></script>
-  <script src="reader-rail-pilot.js?v=diagram-2" defer></script><script src="ocean-editorial-board.js?v=near" defer></script></body>
+  <style id="ocean-page-extra">
+#diagram .lake-controls{display:flex;gap:.5rem;margin:0 0 .6rem}
+#diagram .lake-controls button{flex:1;min-height:44px;border:1px solid #91baaa;border-radius:10px;background:#fff;color:#234c3d;font:inherit;font-weight:700;cursor:pointer}
+#diagram .lake-controls button[aria-pressed="true"]{background:#236a55;border-color:#236a55;color:#fff}
+#diagram .lake-controls button:focus-visible{outline:3px solid #c5872d;outline-offset:2px}
+#diagram .lake-current{margin:0 0 1rem;padding:.55rem .7rem;border-radius:10px;background:#e3f0ee;color:#204c45;font-size:.95rem;line-height:1.55}
+#diagram .ocean-predict{margin-top:.6rem}
+  </style>
+</head>
+<body class="continuous-article reader-rail-pilot diagram-edition" data-reading-mode="scroll" data-article-layout>
+<header class="article-header"><a class="article-brand" href="index.html">互動知識實驗室</a><nav aria-label="圖解導覽"><span data-article-context><a class="back" href="ecosystems.html"><span aria-hidden="true">←</span>返回生態系總圖</a></span><a href="#sources" data-diagram-sources>圖片與來源</a></nav></header>
+<main class="article-flow wrap book-main" id="diagram">
+  <!-- article-classification:start --><nav class="article-classification" aria-label="文章分類" data-reading-article="ecosystem-ocean-story.html">
+    <a href="articles.html?topic=ecology">生態</a>
+  </nav><!-- article-classification:end -->
+
+  <div class="alpine-board eco-story" id="ocean-board" role="region" aria-labelledby="ocean-board-title">
+    <header class="alp-hero-head"><span id="article-toc" aria-hidden="true"></span><span id="ocean-reading" aria-hidden="true"></span>
+      <p class="alp-eyebrow">大洋與深海｜食物從哪裡來</p>
+      <h1 class="alp-title" id="ocean-board-title">海洋生態系<span>深海沒有陽光，熱泉旁的管蟲靠什麼活？</span></h1>
+      <p class="alp-lead">黑暗不等於沒有養分。一般深海有些食物，是從有光的海面一路沉下來的碎屑；海底熱泉附近，住在管蟲體內的細菌則能用化學反應自己製造養分。先看兩條路的差別，再從海面一路往下走到熱泉。</p>
+      <p class="alp-hint-note alp-lead-hint">文中帶虛線底線的詞彙，點一下可展開小卡。</p>
+      <ul class="alp-chapter-nav" aria-label="章節快速跳轉">
+        <li><a href="#habitats">01 海面的藻類</a></li>
+        <li><a href="#page=concept-1">02 海雪下沉</a></li>
+        <li><a href="#page=habitat-2">03 深海的捕食者</a></li>
+        <li><a href="#page=habitat-3">04 熱泉旁的管蟲</a></li>
+        <li><a href="#page=concept-2">05 體內的細菌</a></li>
+        <li><a href="#page=practice">06 兩條養分來源</a></li>
+      </ul>
+    </header>
+
+    <section class="alp-section" id="ocean-two-routes" tabindex="-1" aria-labelledby="ocean-two-routes-title"><span id="page=start" aria-hidden="true"></span>
+      <div class="alp-section-head">
+        <span class="alp-step">開篇觀察</span>
+        <h2 id="ocean-two-routes-title">兩條養分的起點</h2>
+      </div>
+      <div class="alp-prose">
+        <p>兩條路都是把無機碳做成有機物，差別在能量從哪裡來、在哪裡製造，而不是「熱越高，食物越多」。</p>
+      </div>
+      <div class="alp-case-grid">
+        <article class="alp-case-card">
+          <p class="alp-case-kicker">A｜從海面送下來</p>
+          <h3>能源是日光</h3>
+          <div class="alp-flow-chips" aria-label="從海面送下來的順序"><span>日光</span><i aria-hidden="true">→</i><span>浮游藻類</span><i aria-hidden="true">→</i><span>海雪下沉</span></div>
+          <p>有光的海面上，浮游藻類製造有機物；一部分碎屑往下沉，成為深海的食物。</p>
+        </article>
+        <article class="alp-case-card">
+          <p class="alp-case-kicker">B｜在熱泉旁製造</p>
+          <h3>能源是化學反應</h3>
+          <div class="alp-flow-chips" aria-label="熱泉旁製造養分的順序"><span>硫化物與氧</span><i aria-hidden="true">→</i><span>共生細菌</span><i aria-hidden="true">→</i><span>管蟲</span></div>
+          <p>熱泉湧出的硫化物，讓細菌取得能量、固定碳；住在管蟲體內的細菌再供應管蟲養分。</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="alp-section" id="habitats" tabindex="-1" aria-labelledby="habitats-title">
+      <div class="alp-section-head">
+        <span class="alp-step">01</span>
+        <h2 id="habitats-title">海面的藻類</h2>
+      </div>
+      <p class="alp-section-sub">有陽光的海面，食物從藻類開始</p>
+      <div class="alp-prose">
+        <div class="alp-p">有光的上層海水裡，<details class="r73-term" data-inline-knowledge="diatoms"><summary>矽藻</summary><div class="r73-card-body"><p>顯微鏡下，看看矽藻的單個細胞和相連的細胞鏈。</p><img class="alpine-related-thumb" src="assets/eco-proof-diatoms.webp" alt="數個圓盤狀矽藻細胞排列成鏈，螢光顯微影像可見紅色葉綠體" loading="lazy" decoding="async" data-zoom-caption="矽藻 · 攝影 Luca Santangeli（Arendt Lab, EMBL Heidelberg） · CC BY 4.0"><a href="eco-cards.html?topic=ecology#diatoms" aria-label="閱讀矽藻知識卡">閱讀矽藻知識卡</a><button type="button" hidden class="r73-close">收起說明</button></div></details>等浮游藻類進行<details class="r73-term" data-inline-knowledge="photosynthesis"><summary>光合作用</summary><div class="r73-card-body"><p>植物與藻類如何利用光能，把二氧化碳變成糖類？</p><img class="alpine-related-thumb eco-thumb-diagram" src="assets/card-diagrams/photosynthesis.svg" alt="光能進入藻類，二氧化碳作原料，形成糖類有機物" loading="lazy" decoding="async" data-zoom-caption="光合作用 · 原創圖解"><a href="eco-cards.html?topic=ecology#photosynthesis" aria-label="閱讀光合作用知識卡">閱讀光合作用知識卡</a><button type="button" hidden class="r73-close">收起說明</button></div></details>，用日光把無機碳做成有機物（依據：<a href="#src-noaa-phyto">NOAA｜浮游植物</a>）。<details class="r73-term" data-inline-knowledge="copepods"><summary>橈腳類</summary><div class="r73-card-body"><p>頭上伸出很長的觸角，身體後端又分成幾節？</p><img class="alpine-related-thumb" src="assets/ocean-copepod.jpg" alt="南極橈腳類 Calanoides acutus 的顯微照片，頭部有兩根細長觸角" loading="lazy" decoding="async" data-zoom-caption="橈腳類 · 攝影 Valerie Loeb／NOAA，檔案作者欄 Sean Linehan · 公有領域"><a href="eco-cards.html?topic=ecology#copepods" aria-label="閱讀橈腳類知識卡">閱讀橈腳類知識卡</a><button type="button" hidden class="r73-close">收起說明</button></div></details>吃掉一部分藻類，藻的殘骸和小動物的糞粒，成了<details class="r73-term" data-inline-knowledge="organic-detritus"><summary>有機碎屑</summary><div class="r73-card-body"><p>一片落葉掉進溪裡，怎麼變成其他生物的食物？</p><img class="alpine-related-thumb eco-thumb-diagram" src="assets/card-diagrams/organic-detritus.svg" alt="落葉進入溪水，碎成小片。有些微生物在葉片上生長，水生昆蟲可取食葉片或表面的微生物。" loading="lazy" decoding="async" data-zoom-caption="有機碎屑 · 原創圖解"><a href="eco-cards.html?topic=ecology#organic-detritus" aria-label="閱讀有機碎屑知識卡">閱讀有機碎屑知識卡</a><button type="button" hidden class="r73-close">收起說明</button></div></details>（依據：<a href="#src-noaa-copepod">NOAA Fisheries｜橈腳類</a>）。</div>
+      </div>
+      <p class="alp-world-swipe" aria-hidden="true">左右滑動，看兩張顯微照 →</p>
+      <div class="alp-photo-row">
+        <figure class="alp-world-card">
+          <div class="alp-world-media"><img src="assets/eco-proof-diatoms.webp" width="1200" height="880" alt="數個圓盤狀矽藻細胞排列成鏈，螢光顯微影像可見紅色葉綠體" loading="lazy" decoding="async" data-zoom-caption="Thalassiosira 屬矽藻（南極半島近海） · 攝影 Luca Santangeli（Arendt Lab, EMBL Heidelberg） · CC BY 4.0"></div>
+          <figcaption><strong>Thalassiosira 屬｜南極半島近海</strong><span>沿著鏈一個個數細胞，紅色訊號標出葉綠體。原圖只鑑定到屬。</span><small>顯微實拍</small></figcaption>
+        </figure>
+        <figure class="alp-world-card">
+          <div class="alp-world-media"><img src="assets/eco-proof-diatoms-identified.webp" width="1166" height="1000" alt="黃海分離培養的 Thalassiosira rotula 顯微照，圓盤狀細胞內有淡黃褐色小點，右下有 10 微米比例尺" loading="lazy" decoding="async" data-zoom-caption="Thalassiosira rotula 培養株 · 攝影 Liu、Chen、Cui、Liu、Xu 與 Chen（Frontiers in Marine Science，2021） · CC BY 4.0"></div>
+          <figcaption><strong>Thalassiosira rotula｜黃海的培養株</strong><span>用黃海採樣分離的培養株 CNS00051 拍攝，右下角是 10 微米比例尺。</span><small>顯微實拍</small></figcaption>
+        </figure>
+      </div>
+      <p class="alp-note">兩張顯微照片來自不同海域，鑑定的層級也不同，不能當成同一種。</p>
+    </section>
+
+    <section class="alp-section" id="page=concept-1" tabindex="-1" aria-labelledby="page=concept-1-title">
+      <div class="alp-section-head">
+        <span class="alp-step">02</span>
+        <h2 id="page=concept-1-title">海雪下沉</h2>
+      </div>
+      <p class="alp-section-sub">海雪一路下沉，也一路變少</p>
+      <div class="alp-prose">
+        <div class="alp-p"><details class="r73-term" data-inline-knowledge="marine-snow"><summary>海雪</summary><div class="r73-card-body"><p>深海沒有陽光，從上方飄落的碎屑如何送來食物？</p><img class="alpine-related-thumb" src="assets/card-marine-snow.webp" alt="黑底實拍組圖中有六個形狀各異的海雪絮團，右下角的白線長度代表 1 毫米。" loading="lazy" decoding="async" data-zoom-caption="海雪 · 攝影 Saskia Rühl、Klas Ove Möller · CC BY 4.0"><a href="eco-cards.html?topic=ecology#marine-snow" aria-label="閱讀海雪知識卡">閱讀海雪知識卡</a><button type="button" hidden class="r73-close">收起說明</button></div></details>主要由浮游藻類和微生物組成，往下沉時還會黏上排泄物和死去動物的碎片。它從上層海水一路飄向海床，途中不斷被生物吃掉、被分解；最後落到海床的部分，是深海動物重要的食物（依據：<a href="#src-noaa-snow">NOAA｜海雪</a>）。</div>
+      </div>
+      <div class="alp-figure-row">
+        <figure class="alp-diagram-card">
+          <div class="alp-visual alp-photo"><img src="assets/ocean-marine-snow-640.jpg" width="640" height="360" alt="暗藍水域右下有一隻水母，水中散著細小亮點" loading="lazy" decoding="async" data-zoom-caption="美國東南部外海的海雪（水深 880 公尺） · 攝影 NOAA Ocean Exploration, Windows to the Deep 2018 · Public Domain"></div>
+          <figcaption>實拍｜美國東南部外海，2018 年原紀錄水深 880 公尺。</figcaption>
+        </figure>
+        <aside class="alp-takeaways" aria-label="海雪的三種去向">
+          <h3>海雪的三種去向</h3>
+          <ol>
+            <li><b>1</b><span><strong>動物攔食</strong>：顆粒還懸在水中，就可能被動物吃掉。</span></li>
+            <li><b>2</b><span><strong>微生物分解</strong>：附在顆粒上的微生物利用其中的有機物，一部分碳在呼吸時又變回二氧化碳。</span></li>
+            <li><b>3</b><span><strong>繼續下沉</strong>：剩下的部分才可能落到海床，供底棲動物取食。</span></li>
+          </ol>
+        </aside>
+      </div>
+      <p class="alp-note">探照燈下的亮點是觀察顆粒的線索，不等於鑑定了成分。</p>
+    </section>
+
+    <section class="alp-section" id="page=habitat-2" tabindex="-1" aria-labelledby="page=habitat-2-title">
+      <div class="alp-section-head">
+        <span class="alp-step">03</span>
+        <h2 id="page=habitat-2-title">深海的捕食者</h2>
+      </div>
+      <p class="alp-section-sub">從海雪到深海裡的捕食者</p>
+      <div class="alp-prose">
+        <div class="alp-p"><details class="r73-term" data-inline-knowledge="deep-sea-anglerfish"><summary>深海鮟鱇魚</summary><div class="r73-card-body"><p>在暗處，頭頂的小誘餌和嘴的位置有什麼關係？</p><img class="alpine-related-thumb" src="assets/eco-anglerfish.webp" alt="Himantolophus 屬鮟鱇魚的標本側面，頭頂伸出細長的誘餌柄" loading="lazy" decoding="async" data-zoom-caption="深海鮟鱇魚 · 攝影 Jon Moore／NOAA Ocean Explorer · 公有領域"><a href="eco-cards.html?topic=ecology#deep-sea-anglerfish" aria-label="閱讀深海鮟鱇魚知識卡">閱讀深海鮟鱇魚知識卡</a><button type="button" hidden class="r73-close">收起說明</button></div></details>吃的是其他動物。牠的食物來源，可能經過食物網，間接來自海面。蒙特雷灣研究所拍過活體用發光誘餌的畫面，可以和下面的標本外形對照（依據：<a href="#src-mbari">MBARI｜活體觀察</a>）。</div>
+      </div>
+      <div class="alp-figure-row">
+        <figure class="alp-diagram-card">
+          <div class="alp-visual alp-photo"><img src="assets/eco-anglerfish.webp" width="600" height="450" alt="深海鮟鱇魚標本側面，嘴在左側，頭頂的誘餌細桿伸向右上方" loading="lazy" decoding="async" data-zoom-caption="鮟鱇魚標本（北大西洋熊海山） · 攝影 Jon Moore／NOAA Ocean Explorer · 公有領域"></div>
+          <figcaption>實拍｜北大西洋熊海山，2002 年採集的標本，不是水下發光照。</figcaption>
+        </figure>
+        <aside class="alp-takeaways" aria-label="從標本找線索">
+          <h3>從標本找線索</h3>
+          <ol>
+            <li><b>1</b><span><strong>嘴</strong>：在左側，開口很大。</span></li>
+            <li><b>2</b><span><strong>誘餌細桿</strong>：從頭頂伸向右上方。</span></li>
+            <li><b>3</b><span><strong>鑑定</strong>：照片只標到 <i>Himantolophus</i> 屬；這個屬的標本研究曾在雌魚胃裡找到頭足類（依據：<a href="#src-bertelsen">Bertelsen 與 Krefft</a>）。</span></li>
+          </ol>
+        </aside>
+      </div>
+      <details class="alp-more">
+        <summary>同一座海山的標本，怎麼和照片對上？</summary>
+        <div class="alp-more-body">
+          <p>照片的圖說把標本追到 2002 年的熊海山航次，鑑定到 <i>Himantolophus</i> 屬。<a href="#src-bear-seamount">該航次的採集報告</a>在表 2 列了兩件 <i>Himantolophus albinares</i>，航次編號是 DE02-06。</p>
+          <p><a href="#src-ne-fish">新英格蘭深水魚目錄</a>也列出熊海山附近採集的同種標本，例如<a href="#src-mcz">哈佛比較動物學博物館的 MCZ:Ich:161522</a>。那張館藏照附有館號，本文的照片缺少能對到個別標本的編號，所以只標到屬。</p>
+        </div>
+      </details>
+    </section>
+
+    <section class="alp-section" id="page=habitat-3" tabindex="-1" aria-labelledby="page=habitat-3-title">
+      <div class="alp-section-head">
+        <span class="alp-step">04</span>
+        <h2 id="page=habitat-3-title">熱泉旁的管蟲</h2>
+      </div>
+      <p class="alp-section-sub">管蟲聚在熱泉旁的海床上</p>
+      <div class="alp-prose">
+        <div class="alp-p"><details class="r73-term" data-inline-knowledge="hydrothermal-vent"><summary>海底熱泉</summary><div class="r73-card-body"><p>海床下的海水怎麼變熱，又從哪裡湧回海裡？</p><img class="alpine-related-thumb eco-thumb-diagram" src="assets/card-diagrams/hydrothermal-vent.svg" alt="海床剖面示意。左側冷海水沿裂縫向下，受岩石加熱後，沿右側裂縫從熱泉口往上湧入海中。" loading="lazy" decoding="async" data-zoom-caption="海底熱泉 · 原創圖解"><a href="eco-cards.html?topic=ecology#hydrothermal-vent" aria-label="閱讀海底熱泉知識卡">閱讀海底熱泉知識卡</a><button type="button" hidden class="r73-close">收起說明</button></div></details>是海床湧出熱水的地方，熱水裡有大量硫化氫。熱泉附近的微生物利用化學能，把無機碳做成有機物；有些就住在管蟲這類動物的體內（依據：<a href="#src-noaa-chemo">NOAA｜化學合成</a>）。這讓熱泉旁的<details class="r73-term" data-inline-knowledge="food-web"><summary>食物網</summary><div class="r73-card-body"><p>把「誰吃誰」連起來，為什麼會形成一張網？</p><img class="alpine-related-thumb eco-thumb-diagram" src="assets/card-diagrams/food-web.svg" alt="多條取食關係連成網，箭頭由食物指向取食者而非反向" loading="lazy" decoding="async" data-zoom-caption="食物網 · 原創圖解"><a href="eco-cards.html?topic=ecology#food-web" aria-label="閱讀食物網知識卡">閱讀食物網知識卡</a><button type="button" hidden class="r73-close">收起說明</button></div></details>，有一個和海面藻類不同的起點。</div>
+      </div>
+      <div class="alp-figure-row">
+        <figure class="alp-diagram-card">
+          <div class="alp-visual alp-photo"><img src="assets/eco-deep.webp" width="1440" height="939" alt="潛水器的燈光照出太平洋海床上一簇簇淺色的管蟲管壁" loading="lazy" decoding="async" data-zoom-caption="太平洋海床的管叢 · 攝影 NOAA／OAR／NURP · 公有領域"></div>
+          <figcaption>實拍｜太平洋海床上的管叢。原檔只標太平洋，不據此辨認到種。</figcaption>
+        </figure>
+        <aside class="alp-takeaways" aria-label="從照片找線索">
+          <h3>從照片找線索</h3>
+          <ol>
+            <li><b>1</b><span><strong>管叢</strong>：燈光照出一簇簇淺色的管壁。</span></li>
+            <li><b>2</b><span><strong>位置</strong>：聚在熱泉附近的海床上。</span></li>
+            <li><b>3</b><span><strong>照片的限制</strong>：這張和下一節的近照來自不同紀錄，不是同一地點的採樣。</span></li>
+          </ol>
+        </aside>
+      </div>
+    </section>
+
+    <section class="alp-section" id="page=concept-2" tabindex="-1" aria-labelledby="page=concept-2-title">
+      <div class="alp-section-head">
+        <span class="alp-step">05</span>
+        <h2 id="page=concept-2-title">體內的細菌</h2>
+      </div>
+      <p class="alp-section-sub">住在管蟲體內的細菌製造養分</p>
+      <div class="alp-prose">
+        <div class="alp-p"><details class="r73-term" data-inline-knowledge="giant-tubeworm"><summary>巨型管蟲</summary><div class="r73-card-body"><p>深海的巨型管蟲沒有嘴，從哪裡得到養分？</p><img class="alpine-related-thumb" src="assets/eco-riftia-gills.webp" alt="巨型管蟲露出粉紅至深紅色羽狀鰓，中央白色有觸手的動物是海葵" loading="lazy" decoding="async" data-zoom-caption="巨型管蟲 · 攝影 Ifremer・Océanothèque · CC BY 4.0"><a href="eco-cards.html?topic=ecology#giant-tubeworm" aria-label="閱讀巨型管蟲知識卡">閱讀巨型管蟲知識卡</a><button type="button" hidden class="r73-close">收起說明</button></div></details>（<i>Riftia pachyptila</i>）的成蟲完全沒有嘴、消化道和肛門，養分要靠體內的共生細菌。紅色的羽狀鰓從海水吸收氧、硫化物和溶解的無機碳，特化的血紅素把它們送到體內的營養體，也就是細菌住的地方（依據：<a href="#src-riftia-genome">巨型管蟲基因組研究</a>）。細菌這樣製造養分，叫作<details class="r73-term" data-inline-knowledge="chemosynthesis"><summary>化學合成</summary><div class="r73-card-body"><p>沒有陽光，有些微生物仍能靠化學反應製造有機物。</p><img class="alpine-related-thumb eco-thumb-diagram" src="assets/card-diagrams/chemosynthesis.svg" alt="熱泉化學物質經微生物利用化學能形成有機物" loading="lazy" decoding="async" data-zoom-caption="化學合成 · 原創圖解"><a href="eco-cards.html?topic=ecology#chemosynthesis" aria-label="閱讀化學合成知識卡">閱讀化學合成知識卡</a><button type="button" hidden class="r73-close">收起說明</button></div></details>。</div>
+      </div>
+      <div class="alp-figure-row">
+        <figure class="alp-diagram-card">
+          <div class="alp-visual alp-fit"><img src="assets/ocean-tubeworm-exchange.svg" width="360" height="164" alt="共生細菌用氧氧化硫化物來取能；虛線表示供能，不搬運碳。另一條路把溶解無機碳固定成有機物，供管蟲利用。" loading="lazy" decoding="async" data-zoom-caption="管蟲與共生細菌的交換 · 原創概念圖"></div>
+          <figcaption>原創概念圖｜虛線表示供能，實線表示碳的去向。熱不是直接變成食物。</figcaption>
+        </figure>
+        <aside class="alp-takeaways" aria-label="三個步驟">
+          <h3>三個步驟</h3>
+          <ol>
+            <li><b>1</b><span>羽狀鰓吸收原料，血液把原料送到細菌住的營養體。</span></li>
+            <li><b>2</b><span>細菌利用硫化物和氧的化學反應取得能量。</span></li>
+            <li><b>3</b><span>細菌固定無機碳，做成有機養分，供管蟲利用。</span></li>
+          </ol>
+        </aside>
+      </div>
+      <div class="alp-figure-row">
+        <figure class="alp-diagram-card">
+          <div class="alp-visual alp-photo"><img src="assets/eco-riftia-gills.webp" width="1280" height="960" alt="巨型管蟲的粉紅至深紅羽狀鰓，中央白色觸手屬於海葵" loading="lazy" decoding="async" data-zoom-caption="巨型管蟲的羽狀鰓（東太平洋海隆） · 攝影 Ifremer・Océanothèque · CC BY 4.0"></div>
+          <figcaption>實拍｜東太平洋海隆，原紀錄約 2,630 公尺深。</figcaption>
+        </figure>
+        <aside class="alp-takeaways" aria-label="從照片找線索">
+          <h3>從照片找線索</h3>
+          <ol>
+            <li><b>1</b><span><strong>紅色羽狀鰓</strong>：吸收原料的地方，是這張照片的觀察重點。</span></li>
+            <li><b>2</b><span><strong>白色觸手</strong>：中央那一叢屬於海葵，不是管蟲。</span></li>
+            <li><b>3</b><span><strong>看不到的</strong>：細菌住在體內的營養體，照片只拍到外觀。</span></li>
+          </ol>
+        </aside>
+      </div>
+      <details class="alp-more">
+        <summary>怎麼知道碳進了管蟲體內？</summary>
+        <div class="alp-more-body">
+          <p>研究者用帶標記的碳追蹤養分的去向。標記先出現在細菌住的營養體，後來連沒有共生菌的管蟲組織也測到標記，表示細菌做出來的有機養分確實進了管蟲的組織（依據：<a href="#src-bright">Bright 等的研究</a>）。</p>
+        </div>
+      </details>
+    </section>
+
+    <section class="alp-section" id="page=practice" tabindex="-1" aria-labelledby="page=practice-title">
+      <div class="alp-section-head">
+        <span class="alp-step">06</span>
+        <h2 id="page=practice-title">兩條養分來源</h2>
+      </div>
+      <p class="alp-section-sub">海面和熱泉，各有一條養分來源</p>
+      <div class="alp-prose">
+        <p>想像一個條件改變：海雪的供應不變，但熱泉流出的硫化物減少了。按下面的按鈕比較看看。</p>
+      </div>
+      <div class="ocean-predict">
+        <div class="lake-controls" role="group" aria-label="切換條件"><button type="button" data-ocean-choice="normal" aria-pressed="true">原本的條件</button><button type="button" data-ocean-choice="reduced" aria-pressed="false">硫化物減少</button></div>
+        <p class="lake-current" aria-live="polite" aria-atomic="true"><strong id="ocean-result-title">兩條來源，不同能源：</strong><span id="ocean-result">一條由日光支持浮游藻類，另一條由共生細菌在熱泉旁利用化學能。</span></p>
+      </div>
+      <div class="alp-question" id="ocean-practice">
+        <h3>同樣在黑暗中，有什麼差別？</h3>
+        <p>熱泉旁和一般深海都照不到陽光，但食物的起點不同。試著用一句話說出兩者的能源和製造養分的地方。</p>
+      <details class="alp-more">
+        <summary>看解析</summary>
+        <div class="alp-more-body">
+          <p>一般深海的食物有些來自海面，能源是日光，由浮游藻類製造；熱泉旁的能源是硫化物的化學反應，由共生細菌製造。假設海雪供應不變，熱泉的硫化物減少時，細菌少了一種能量來源，能供給管蟲的養分也可能跟著減少；這個概念題推不出任何數值。</p>
+        </div>
+      </details>
+      </div>
+    </section>
+  </div>
+
+  <footer class="article-footer">
+    <div class="eco-end-bar"><p class="article-toc-return"><a href="#diagram">↑ 回到文章開頭</a></p><span data-eco-done-slot></span></div>
+    <!-- article-more:start --><aside class="article-more alp-ending-grid" id="article-more" aria-label="延伸閱讀與探索">
+      <section class="alp-ending-box">
+        <h2>相關生態閱讀</h2>
+        <ul>
+          <li><div class="reading-progress-card" data-recommendation-article="ecosystem-freshwater-story.html">
+              <a class="article-recommendation-link" href="ecosystem-freshwater-story.html" id="recommend-ecosystem-freshwater-story" data-reading-recommendation>
+                <span class="reading-finished-label" data-reading-finished hidden>已讀完</span>
+                <strong>淡水生態系：跟著水走，溪流裡藏著什麼？</strong>
+                <span>從七家灣溪到夢幻湖，看水流和光線如何改變淡水棲地。</span>
+                <span class="article-recommendation-reason">共同觀念：光合作用、食物網</span>
+              </a>
+              <a class="reading-card-continue" data-reading-resume hidden></a>
+            </div></li>
+          <li><div class="reading-progress-card" data-recommendation-article="ecosystem-coast-story.html">
+              <a class="article-recommendation-link" href="ecosystem-coast-story.html" id="recommend-ecosystem-coast-story" data-reading-recommendation>
+                <span class="reading-finished-label" data-reading-finished hidden>已讀完</span>
+                <strong>海岸生態系：海水退了，岩岸生物怎麼撐過去？</strong>
+                <span>切換漲潮與退潮，比較藤壺、潮池和近岸的珊瑚。</span>
+                <span class="article-recommendation-reason">鄰近棲地：海岸</span>
+              </a>
+              <a class="reading-card-continue" data-reading-resume hidden></a>
+            </div></li>
+        </ul>
+        <p class="eco-more-link"><a class="article-series-all" href="articles.html?topic=ecology&amp;content=article">看更多生態文章 →</a></p>
+      </section>
+      <section class="alp-ending-box">
+        <h2>去棲地場景探索</h2>
+        <ul>
+          <li><a class="article-recommendation-link" href="ecosystem-ocean.html">走進海面到深海場景 →</a></li>
+          <li><a class="article-recommendation-link" href="ecosystem-coast.html">往岸邊到潮間帶場景 →</a></li>
+        </ul>
+      </section>
+    </aside><!-- article-more:end -->
+    <details class="eco-sources" id="sources-panel"><summary><h2 id="diagram-sources-title">圖片與資料來源</h2><span class="eco-sources-count">照片 8 · 圖解 1 · 資料 13</span></summary><section class="eco-sources-body" id="sources" tabindex="-1" aria-labelledby="diagram-sources-title"><span id="page=sources" aria-hidden="true"></span><h3>照片</h3><ol class="eco-src-list">
+<li><a class="eco-src-num" href="assets/eco-proof-diatoms.webp" data-diagram-asset aria-label="放大圖片 · 數個圓盤狀矽藻細胞排列成鏈，螢光顯微影像可見紅色葉綠體" data-zoom-caption="矽藻 · 攝影 Luca Santangeli（Arendt Lab, EMBL Heidelberg） · CC BY 4.0">1</a><div><strong>Thalassiosira 屬｜南極半島近海</strong><span class="eco-src-use">第一節：南極半島近海的 Thalassiosira 屬矽藻。本站等比縮圖並轉為 WebP。</span><span class="eco-src-credit"><a href="https://link.springer.com/article/10.1186/s12898-020-00310-w#MOESM6">Luca Santangeli（Arendt Lab, EMBL Heidelberg）</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></span></div></li>
+<li><a class="eco-src-num" href="assets/eco-proof-diatoms-identified.webp" data-diagram-asset aria-label="放大圖片 · Thalassiosira rotula｜黃海培養株" data-zoom-caption="Thalassiosira rotula｜黃海培養株 · 攝影 Liu、Chen、Cui、Liu、Xu 與 Chen（Frontiers in Marine Science，2021） · CC BY 4.0">2</a><div><strong>Thalassiosira rotula｜黃海培養株</strong><span class="eco-src-use">第一節：擷取研究圖 1B(b) 並轉為 WebP。</span><span class="eco-src-credit"><a href="https://www.frontiersin.org/journals/marine-science/articles/10.3389/fmars.2021.788307/full#F1">Liu、Chen、Cui、Liu、Xu 與 Chen（Frontiers in Marine Science，2021）</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></span></div></li>
+<li><a class="eco-src-num" href="assets/ocean-copepod.jpg" data-diagram-asset aria-label="放大圖片 · 南極橈腳類 Calanoides acutus 的顯微照片，頭部有兩根細長觸角" data-zoom-caption="橈腳類 · 攝影 Valerie Loeb／NOAA，檔案作者欄 Sean Linehan · 公有領域">3</a><div><strong>橈腳類</strong><span class="eco-src-use">橈腳類小卡。</span><span class="eco-src-credit"><a href="https://commons.wikimedia.org/wiki/File:Calanoides_acutus.jpg">Valerie Loeb／NOAA，檔案作者欄 Sean Linehan</a> · <a href="https://commons.wikimedia.org/wiki/File:Calanoides_acutus.jpg#Licensing">公有領域</a></span></div></li>
+<li><a class="eco-src-num" href="assets/ocean-marine-snow-full.jpg" data-diagram-asset aria-label="放大圖片 · 海雪｜美國東南部外海" data-zoom-caption="海雪｜美國東南部外海 · 攝影 NOAA Ocean Exploration, Windows to the Deep 2018 · Public Domain">4</a><div><strong>海雪｜美國東南部外海</strong><span class="eco-src-use">第二節：2018 年原紀錄水深 880 公尺。</span><span class="eco-src-credit"><a href="https://oceanexplorer.noaa.gov/multimedia/daily-image-media-20210319/">NOAA Ocean Exploration, Windows to the Deep 2018</a> · <a href="https://oceanexplorer.noaa.gov/faqs/">Public Domain</a></span></div></li>
+<li><a class="eco-src-num" href="assets/card-marine-snow.webp" data-diagram-asset aria-label="放大圖片 · 黑底實拍組圖中有六個形狀各異的海雪絮團，右下角的白線長度代表 1 毫米。" data-zoom-caption="海雪 · 攝影 Saskia Rühl、Klas Ove Möller · CC BY 4.0">5</a><div><strong>海雪｜波羅的海</strong><span class="eco-src-use">海雪小卡：波羅的海的海雪絮團。</span><span class="eco-src-credit"><a href="https://plymsea.ac.uk/id/eprint/10198/1/1-s2.0-S0272771424001550-main.pdf#page=10">Saskia Rühl、Klas Ove Möller</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></span></div></li>
+<li><a class="eco-src-num" href="assets/eco-anglerfish.webp" data-diagram-asset aria-label="放大圖片 · Himantolophus 屬鮟鱇魚的標本側面，頭頂伸出細長的誘餌柄" data-zoom-caption="深海鮟鱇魚 · 攝影 Jon Moore／NOAA Ocean Explorer · 公有領域">6</a><div><strong>鮟鱇魚｜北大西洋熊海山</strong><span class="eco-src-use">第三節：北大西洋熊海山的標本。本站縮圖。</span><span class="eco-src-credit"><a href="https://commons.wikimedia.org/wiki/File:Himantolophus_sp.jpg">Jon Moore／NOAA Ocean Explorer</a> · <a href="https://commons.wikimedia.org/wiki/File:Himantolophus_sp.jpg#Licensing">公有領域</a></span></div></li>
+<li><a class="eco-src-num" href="assets/eco-deep.webp" data-diagram-asset aria-label="放大圖片 · 太平洋海床｜管叢" data-zoom-caption="太平洋海床｜管叢 · 攝影 NOAA／OAR／NURP · 公有領域">7</a><div><strong>太平洋海床｜管叢</strong><span class="eco-src-use">第四節。</span><span class="eco-src-credit"><a href="https://commons.wikimedia.org/wiki/File:Nur04507.jpg">NOAA／OAR／NURP</a> · 公有領域</span></div></li>
+<li><a class="eco-src-num" href="assets/eco-riftia-gills.webp" data-diagram-asset aria-label="放大圖片 · 巨型管蟲露出粉紅至深紅色羽狀鰓，中央白色有觸手的動物是海葵" data-zoom-caption="巨型管蟲 · 攝影 Ifremer・Océanothèque · CC BY 4.0">8</a><div><strong>巨型管蟲｜東太平洋海隆</strong><span class="eco-src-use">第五節：東太平洋海隆。</span><span class="eco-src-credit"><a href="https://commons.wikimedia.org/wiki/File:Branchies_de_vers_g%C3%A9ants_(Riftia_Pachyptila)_et_an%C3%A9mones_(Ifremer_00569-68062).jpg">Ifremer・Océanothèque</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></span></div></li>
+</ol>
+<h3>原創圖解</h3><ol class="eco-src-list">
+<li><a class="eco-src-num" href="assets/ocean-tubeworm-exchange.svg" data-diagram-asset aria-label="放大圖片 · 管蟲與共生細菌的交換" data-zoom-caption="管蟲與共生細菌的交換 · 原創概念圖">9</a><div><strong>管蟲與共生細菌的交換</strong><span class="eco-src-use">第五節。原創圖解。</span></div></li>
+</ol>
+<h3>研究資料</h3><ul class="eco-src-list">
+<li class="eco-src-text" id="src-noaa-phyto"><div><strong><a href="https://oceanservice.noaa.gov/facts/phyto.html">NOAA｜浮游植物</a></strong><span class="eco-src-use">第一節：浮游藻類用日光行光合作用。</span></div></li>
+<li class="eco-src-text" id="src-noaa-copepod"><div><strong><a href="https://www.fisheries.noaa.gov/feature-story/copepods-cows-sea">NOAA Fisheries｜橈腳類在海洋食物網中的位置</a></strong><span class="eco-src-use">第一節：橈腳類吃浮游藻類。</span></div></li>
+<li class="eco-src-text" id="src-noaa-snow"><div><strong><a href="https://oceanexplorer.noaa.gov/ocean-fact/marinesnow/">NOAA｜海雪的組成與去向</a></strong><span class="eco-src-use">第二節：海雪的組成、下沉途中被取食與分解。</span></div></li>
+<li class="eco-src-text" id="src-mbari"><div><strong><a href="https://www.mbari.org/news/amazing-black-sea-devil-anglerfish-observed-in-monterey-bay/">MBARI｜深海鮟鱇魚活體與發光誘餌</a></strong><span class="eco-src-use">第三節：活體觀察。</span></div></li>
+<li class="eco-src-text" id="src-bertelsen"><div><strong><a href="https://eurekamag.com/research/006/612/006612402.php">Bertelsen 與 Krefft｜Himantolophus 屬標本與胃內容物研究摘要</a></strong><span class="eco-src-use">第三節：雌魚胃裡的頭足類。</span></div></li>
+<li class="eco-src-text" id="src-bear-seamount"><div><strong><a href="https://www.researchgate.net/publication/233718857_Selected_fauna_of_Bear_Seamount_New_England_Seamount_chain_and_the_presence_of_natural_invader_species">熊海山的動物採集報告</a></strong><span class="eco-src-use">第三節：表 2 的 Himantolophus albinares。</span></div></li>
+<li class="eco-src-text" id="src-ne-fish"><div><strong><a href="https://doi.org/10.2307/3858285">新英格蘭深水魚目錄</a></strong><span class="eco-src-use">第三節：熊海山附近的同種標本。</span></div></li>
+<li class="eco-src-text" id="src-mcz"><div><strong><a href="https://mczbase.mcz.harvard.edu/media/8791">哈佛比較動物學博物館｜MCZ:Ich:161522</a></strong><span class="eco-src-use">第三節：有館號的標本照。</span></div></li>
+<li class="eco-src-text" id="src-noaa-chemo"><div><strong><a href="https://oceanexplorer.noaa.gov/wp-content/uploads/2023/02/chemosynthesis-fact-sheet.pdf">NOAA｜熱泉與化學合成（PDF）</a></strong><span class="eco-src-use">第四節：熱泉的硫化氫、微生物固定碳、管蟲體內的共生菌。</span></div></li>
+<li class="eco-src-text" id="src-riftia-genome"><div><strong><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC8789280/">巨型管蟲基因組研究（Molecular Biology and Evolution，2021）</a></strong><span class="eco-src-use">第五節：沒有嘴和消化道、羽狀鰓、血紅素與營養體。</span></div></li>
+<li class="eco-src-text" id="src-childress"><div><strong><a href="https://pubmed.ncbi.nlm.nih.gov/29303639/">Childress 等｜管蟲吸收原料的實驗</a></strong><span class="eco-src-use">第五節：延伸。</span></div></li>
+<li class="eco-src-text" id="src-bright"><div><strong><a href="https://pure.psu.edu/en/publications/an-autoradiographic-examination-of-carbon-fixation-transfer-and-u/">Bright 等｜追蹤碳如何進入管蟲組織</a></strong><span class="eco-src-use">第五節：標記碳的去向。</span></div></li>
+<li class="eco-src-text" id="src-noaa-deep"><div><strong><a href="https://oceanexplorer.noaa.gov/ocean-fact/deep-habitat/">NOAA｜深海環境特徵</a></strong><span class="eco-src-use">延伸：深海的環境。</span></div></li>
+</ul></section></details>
+  </footer>
+</main>
+
+<script src="reader-rail-pilot.js?v=caption-1" defer></script>
+<script>
+(()=>{const b=[...document.querySelectorAll('#diagram [data-ocean-choice]')];if(!b.length)return;const t=document.getElementById('ocean-result-title'),r=document.getElementById('ocean-result');
+const st={normal:['兩條來源，不同能源：','一條由日光支持浮游藻類，另一條由共生細菌在熱泉旁利用化學能。'],reduced:['硫化物減少：','海雪照樣往下沉；但熱泉旁的細菌少了一種能量來源，能供給管蟲的養分也可能跟著減少。']};
+b.forEach(x=>x.addEventListener('click',()=>{const k=x.dataset.oceanChoice;if(!st[k])return;b.forEach(y=>y.setAttribute('aria-pressed',String(y===x)));t.textContent=st[k][0];r.textContent=st[k][1]}))})();
+</script>
+<script src="eco-story.js?v=2"></script>
+</body>
 </html>
