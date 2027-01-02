@@ -44,6 +44,7 @@ export function drillRoute(site,guide){
   if(!e)return site.route(guide);
   const {x,items,front,finalLabel,height:h}=e;
   const {stops,observations,stop:append}=galleryStops(guide);
+  observations.set('走上訓練塔','沿橋去防災教室，和樓下出車的路線分開。');
   function stop(label,text,...point){append(label,text,...point,h);}
   const via=[[-x,30.172,h],[-x,29.526,h],[-x,28.78,h],[-x,-front+.459,h],
     [-x,-front-.444,h],...items.map(t=>[-x,-t.z,h])];
