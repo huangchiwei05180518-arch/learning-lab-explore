@@ -1,17 +1,16 @@
 'use strict';
 function pressed(attr,value){document.querySelectorAll(`[${attr}]`).forEach(b=>b.setAttribute('aria-pressed',b.getAttribute(attr)===value?'true':'false'))}
-const reports={detected:['有檢出，不一定不合格。','先核對檢出的是哪種農藥、用在哪種作物，再把含量與適用規定比較。單看「檢出」兩字，還不能判定合不合格。'],over:['超標應依法處理，風險另須評估。','不合格產品應依查驗或召回處置；健康影響還要看農藥種類與實際暴露。清洗不能替不合格食品重新發合格證。'],unlisted:['查不到限量，不代表可以任意使用。','臺灣對未訂容許量的項目，原則上不得檢出，但依法免訂的項目另有規定。判斷時要查適用標準，不能直接套用別的國家數值。']};
-const washes={leaf:['葉片撥開，才能洗到縫隙。','小葉菜一片片撥開清洗，留意凹面與葉柄間的泥沙。'],tomato:['先洗表面，再去蒂、切塊。','番茄、甜椒等果菜，先清洗後再去除蒂頭；表面不平整處可用軟毛刷輕刷沖洗。'],berry:['草莓洗乾淨，再去蒂。','保持果實完整清洗，洗完再去除蒂頭；清洗不是保證所有殘留歸零。']};
+const reports={detected:['有檢出，不等於不合格。','先看檢出的是哪一種農藥、用在哪一種作物，再把測到的含量和那一項的容許量比較。只看「檢出」兩個字，還判斷不了合不合格。'],over:['超過容許量：違規，但不一定有健康風險。','超標的產品不能販售，要依規定下架或召回。容許量通常比健康參考值低很多，所以超標不一定代表吃了會出問題；風險要看是哪一種農藥、實際吃進多少。清洗也不能讓不合格的產品變合格。'],unlisted:['查不到容許量，不代表可以隨便用。','沒有專門訂定容許量的農藥，各地另有規定，例如歐盟對這類農藥一律採 0.01 mg/kg 的預設上限。判斷時要查銷售地適用的標準，不能直接套用別國的數值。']};
+const washes={leaf:['先去外葉，再撥開沖洗。','先去掉最外層的葉子，再在流動的清水下沖洗。葉柄相疊處容易卡泥沙，可以一片片撥開沖到。'],tomato:['先沖洗，再去蒂、切開。','在流動的清水下一邊輕搓一邊沖洗，不需要用清潔劑。洗好再去蒂、切開，免得刀子把表面的髒東西帶進果肉。表皮較硬的瓜果，例如小黃瓜，可以用乾淨的刷子刷洗。'],berry:['要吃之前再洗，洗好再去蒂。','草莓放在濾籃裡用清水沖，不要長時間泡水。保持整顆清洗，洗好再去蒂，道理和「先洗再削皮」一樣。']};
 
 const washPhotos={
- leaf:{src:'assets/pesticide-bok.jpg',alt:'整把小白菜，白色葉柄緊密相疊',caption:'小白菜實拍：葉柄相疊的縫隙也要撥開清洗。',credit:'Jeffery Martin / Ksarasola · CC0 ↗',url:'https://commons.wikimedia.org/wiki/File:Bok_choy_bunches.jpg'},
- tomato:{src:'assets/pesticide-tomatoes.jpg',alt:'帶有蒂頭的番茄實拍',caption:'番茄表面與蒂頭實拍。',credit:'Ivan Timov · CC0 ↗',url:'https://commons.wikimedia.org/wiki/File:Healthy_Vegetables_(Unsplash).jpg'},
- berry:{src:'assets/pesticide-strawberries.jpg',alt:'保留綠色蒂頭的草莓實拍',caption:'草莓實拍：清洗時先保留蒂頭。',credit:'MartinThoma · CC0 ↗',url:'https://commons.wikimedia.org/wiki/File:Strawberries-1.jpg'}
+ leaf:{src:'assets/pesticide-bok.jpg',alt:'整把小白菜，白色葉柄一層層緊密相疊',caption:'實拍｜小白菜的葉柄一層層相疊，縫隙裡容易卡泥沙。',zoom:'小白菜 · 攝影 Jeffery Martin · CC0'},
+ tomato:{src:'assets/pesticide-tomatoes.jpg',alt:'帶有綠色蒂頭的番茄',caption:'實拍｜番茄表皮光滑，綠色的萼片貼在蒂頭周圍，縫隙處要沖到。',zoom:'番茄與蔬菜 · 攝影 Ivan Timov · CC0'},
+ berry:{src:'assets/pesticide-strawberries.jpg',alt:'保留綠色蒂頭的草莓',caption:'實拍｜草莓表面布滿一粒粒小種子和凹窩，蒂頭還留著。',zoom:'草莓 · 攝影 MartinThoma · CC0'}
 };
 const washFigure = document.getElementById('washFigure');
 const washPhoto = document.getElementById('washPhoto');
 const washLink = document.getElementById('washPhotoLink');
-const washCredit = document.getElementById('washPhotoCredit');
 const washRecovery = document.createElement('div');
 const washOriginal = document.createElement('a');
 washRecovery.id = 'washRecovery';
@@ -62,10 +61,9 @@ function updateWashPhoto(key) {
   washRecovery.hidden = true;
   washPhoto.alt = photo.alt;
   washLink.href = washOriginal.href = photo.src;
-  washLink.setAttribute('aria-label', '放大圖片：' + photo.alt);
+  washLink.setAttribute('aria-label', '放大圖片 · ' + photo.alt);
   document.getElementById('washPhotoCaption').textContent = photo.caption;
-  washCredit.textContent = photo.credit;
-  washCredit.href = photo.url;
+  washFigure.dataset.zoomCaption = photo.zoom;
   if (retry || washPhoto.getAttribute('src') !== photo.src) washPhoto.src = photo.src;
   else settleWashPhoto();
 }
