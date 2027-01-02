@@ -83,7 +83,7 @@ if(empty){
   const enter=tour.stops.find(([name])=>name==='從訓練塔進防災展廊');
   // Resume on the bridge or at a case, on the rear wall, and beneath
   // the wing. The ground-floor tour and a guided visit keep their step.
-  for(const item of [enter,...tour.stops.filter(s=>s[0]===e.finalLabel||items.some(t=>s[0]==='看'+t.work.name))]){
+  for(const item of [enter,...tour.stops.filter(s=>s[0]===e.finalLabel||s[0]==='找街屋出口'||items.some(t=>s[0]==='看'+t.work.name))]){
     const [,px,pz,yaw,,elevation]=item;
     const standing={x:px,z:pz,yaw,elevation};
     assert.equal(tour.freeStep(standing,0),tour.stops.indexOf(item)+1);
@@ -128,17 +128,26 @@ if(empty){
       assert.equal(site.distance({x:cx,z:cz,elevation:h}),0);
     }
   }
-  // Sample the existing walk under the east side and the hospital crossing.
-  for(let z=1;z<28.727;z+=.073)for(const u of [31.326,32.454]){
+  // The old line at (−32.454, 1) now hits the west clinic's visitor seat.
+  // Keep the crossing, skirt that wing, then join both farm-side lanes and
+  // walk beneath the classroom. The seat and walls must still block the old cut.
+  assert.equal(districtAt(-32.454,1,0)?.id,'hospital');
+  assert.ok(!canWalk(-32.454,1));
+  for(const u of [41.91,42.45])for(let z=-8.35;z<14.81;z+=.063){
+    assert.ok(canWalk(-u,z),'west public path blocked '+[u,z]);steps++;
+  }
+  for(let z=9.2;z<28.727;z+=.073)for(const u of [31.326,32.454]){
     assert.ok(canWalk(-u,z),'farm footpath blocked '+[u,z]);steps++;
   }
-  for(let x=-37.9;x< -16.4;x+=.027){
-    assert.ok(canWalk(x,-8.35),'public crossing blocked '+x);steps++;
+  for(const z of [-8.35,14.8])for(let x=-42.45;x< -16.4;x+=.027){
+    assert.ok(canWalk(x,z),'public crossing blocked '+[x,z]);steps++;
   }
-  for(const u of [31.407,32.287])for(const y of [.261,1.29,2.04]){
-    assert.equal(hit(solid,u,y-base,-28.81,0,0,1,27.66),undefined,'low brace');
-    assert.equal(hit(solid,36.25,y-base,8.35,-1,0,0,5.43),undefined,'low cantilever');
-  }
+  const desk=e.lesson;
+  step(-desk.view[0],-desk.view[1]);
+  assert.equal(fireLevelAt(...desk.view.slice(0,2),h),desk.room);
+  assert.equal(fireFloorValid(-desk.x,-desk.z,h),false);
+  assert.ok(canWalk(-desk.x,-desk.z),'classroom table must not block street below');
+  assert.ok(hit(solid,x,.9,desk.z,-1,0,0,2.35)>1.39,'walkable aisle to street exhibit');
   let at=front+lip;
   for(const item of items){
     const {work,z,view,lights,plate}=item;

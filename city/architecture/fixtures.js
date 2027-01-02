@@ -42,6 +42,10 @@ export const reception=fixture('reception',[-22.52,.105,36.425,-half],[-.941,.94
   actions:{studyIntake:[-1.03,1.03,.536,2.231]},views:[[-.085,1.765,-.046,-.076]],
   ports:{bell:[.685,2.044,-1.703],dispatch:[0,1.736,-1.87]}
 });
+// The charge cradle and handover tray form one desk in the ground-floor duty room.
+export const radioDesk=fixture('radio',[-22.66,.11,32.96,0],[-1.08,1.08,-.34,.34],{
+  actions:{dockRadio:[-1.09,1.09,.36,2.23]},views:[[-.336,1.95,-.158,-.299]]
+});
 export const turnout=fixture('turnout',[-20.63,.105,34.46,-half],[-.987,.983,-.091,.637],{
   views:[[.12,3.558,.015,-.138]],
   ports:{coat:[.482,1.046,.424],air:[-.482,1.292,.434]}

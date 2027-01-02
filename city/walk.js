@@ -27,7 +27,7 @@ import {hospitalAreaAt,hospitalInteriorAt,clinicDesk,bed,torso,healthFocus} from
 import {createCampShift} from './camp-shift.js';
 import {inGarden,atRainWing} from './architecture/rain-plan.js';
 import {createCareVisit} from './care-visit.js';
-import {till,sewingBench} from './architecture/fixtures.js';
+import {till,sewingBench,reception} from './architecture/fixtures.js';
 import {createCounterVisit} from './counter-visit.js';
 import {createRainVisit} from './rain-visit.js';
 import {campAirspace,campAir,atPost,campIndoorAt,campRoof,campRooms,campEntry,campOrigin} from './camp-exhibition.js?v=city-camp-indoors-1';
@@ -243,7 +243,37 @@ function framePlinth(camera,place,height){
   return weight*Math.min(0,Math.atan(gap*Math.tan(lens*Math.PI/360))-edge-pitch);
 }
 
+// The map overlaps the lintels on short screens. Thumb controls sit below
+// the desk and door names. Ease off on manual turns and at the edge of each
+// viewing area. Never mutate the walking pose, the tour or the driving camera.
+function frameDuty(camera,place,height){
+  if(place.room||place.flying)return 0;
+  const e=fire.gallery,upper=e&&place.elevation===e.height;
+  if(upper){
+    if(!onDrillDeck(place.x,place.z,e.height))return 0;
+  }else if(place.elevation||!fire.within(place.x,place.z,fire.approach))return 0;
+  const {x,z,yaw,pitch}=fire.locate(place),smooth=T.MathUtils.smoothstep;
+  const portrait=1-smooth(camera.aspect,1.04,1.22);
+  function focus([u,v,a,p],span=1.34){
+    return (1-smooth(Math.hypot(u-x,v-z),.18,span))*smooth(Math.cos(yaw-a),.54,.967)*
+      (1-smooth(Math.abs(pitch-p),.084,1.29));
+  }
+  if(upper){
+    const w=focus(e.windowView);
+    camera.fov+=w*Math.max(0,76-camera.fov);
+    return .088*w*portrait*(1-smooth(height,420,539));
+  }
+  const {medical,ladder,street,cab}=fire.views,desk=focus(reception.views[0]);
+  camera.fov+=Math.max(desk,focus(cab))*Math.max(0,77-camera.fov);
+  if(!portrait||height>=714)return 0;
+  const apron=Math.max(focus(medical,2.15),focus(ladder,2.15))*(1-smooth(height,405,714));
+  camera.fov+=portrait*apron*Math.max(0,107-camera.fov);
+  return portrait*(.458*apron+.245*focus(street,1.76)*(1-smooth(height,405,582))-
+    .173*desk*(1-smooth(height,409,569)));
+}
 function frameExhibit(camera,place,height){
+  const duty=frameDuty(camera,place,height);
+  if(duty)return duty;
   const swim=returnSwimFrame(place,camera.aspect,height,T.MathUtils.smoothstep);
   if(swim){
     camera.fov+=swim.extra;

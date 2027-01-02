@@ -1,5 +1,5 @@
 import {controlLabel} from './guide-notes.js';
-import {inSight,reception,bookDesk,till,cafe,sewingBench} from './fixtures.js';
+import {inSight,reception,radioDesk,bookDesk,till,cafe,sewingBench} from './fixtures.js';
 import {fire,mall} from './sites.js';
 import {doorAt,rollDoors,units,doorwayOccupied,wheelFrame} from './fire-plan.js';
 // Equipment state lives only in this visit. Nothing here writes to the shared
@@ -17,8 +17,16 @@ export function fixtureAt(place){
     if(till.reach('ticket',x,z))return ['ticket','印電影票','取走票券'];
     if(till.reach('corn',x,z))return ['corn','裝爆米花','取走爆米花'];
   }
-  if(y!==0)return null;
   const visitor=fire.locate(place),{x:u,z:v}=visitor;
+  const gallery=fire.gallery;
+  if(gallery&&y===gallery.height){
+    const {x,z,width,base}=gallery.lesson;
+    if(u<-base[1]&&u>=-gallery.x-.8&&Math.abs(v+z)<width/2&&inSight(visitor,[-x,-z],.72))
+      return ['streetExit','亮起出口標記','收起出口標記'];
+  }
+  if(y!==0)return null;
+  if(radioDesk.reach('dockRadio',u,v)&&inSight(visitor,radioDesk.position,.71))
+    return ['dockRadio','放回無線電','取下無線電'];
   // The driver's seat and reception share this aisle, facing opposite ways.
   if(reception.reach('studyIntake',u,v)&&inSight(visitor,reception.position))
     return ['studyIntake','體驗消防接報'];

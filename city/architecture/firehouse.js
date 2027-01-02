@@ -1,4 +1,4 @@
-import {turnout,reception} from './fixtures.js';
+import {turnout,reception,radioDesk} from './fixtures.js';
 import {fire} from './sites.js';
 import {floor} from './finishes.js';
 import * as T from '../../vendor/three.module.js';
@@ -6,7 +6,6 @@ import {units,turnoutSequence,bayLabel} from './fire-plan.js';
 import {fireWing} from './fire-wing.js';
 import {studio} from './studio.js';
 import {attendant} from './people.js';
-import {trainingDesk} from './fire-collection.js';
 import {drillGallery} from './drill-gallery.js';
 import {fireEngine} from './fire-engine.js';
 
@@ -87,23 +86,59 @@ function dispatchDesk(s){
   });
 }
 
-// One street model on the original teaching desk.
-function education(s){
-  const {box,soft,sign}=s;
-  const {x:cx,z,width:w,depth:d,roofs}=trainingDesk;
-  box(0x9a684a,cx,.57,z,w,.92,d);
-  box(0x564e40,cx,1.054,z,w+.029,.094,d+.04);
-  box(0xeacb9b,cx,1.106,z,w-.051,.013,d-.018);
-  for(const [u,h] of roofs){
-    const x=cx+u;
-    box(0xf1ca9b,x,1.11+h/2,z,.34,h,.32);
-    box(0xc15d37,x,1.123+h,z,.41,.063,.4);
-    for(const dx of [-.088,.088])box(0x986440,x+dx,1.278,z+.165,.056,.119,.019);
-  }
-  box(0xc4794d,.84,1.84,-2.9,2.49,1.06,.06);
-  box(0xf4dec0,.84,1.83,-2.86,2.3,.86,.032);
-  for(let i=0;i<3;i++)box(0xa95843,.13+i*.7,1.68+i*.13,-2.835,.43,.34,.022);
-  sign('防災教育室',.84,2.619,-2.87,2.158,.373,0,'#82352a');
+// Charge bays sit behind the handover tray, facing the return from the stair.
+// Only the loose handset, its indicator and count change when it docks.
+function handover(s){
+  const {box,soft,sign,group}=s;
+  group(...radioDesk.mount(fire.origin),()=>{
+    box(charcoal,0,.465,0,2.038,.908,.591);
+    for(const x of [-.662,0,.662]){
+      box(steel,x,.51,.292,.638,.77,.042);
+      box(chalk,x,.801,.318,.202,.026,.021);
+    }
+    box(timber,0,.955,0,2.16,.083,.68);
+    box(steel,0,1.012,-.091,1.724,.036,.306);
+    // Numbered slots and a separate return tray.
+    box(0x4c3629,.567,1.008,.201,.765,.02,.219);
+    box(gold,.567,1.009,.309,.765,.021,.018);
+    function handset(x,y,z,ink,yaw=0){
+      group(x,y,z,yaw,()=>{
+        box(charcoal,0,.151,0,.151,.286,.079);
+        box(ink,0,.238,.043,.144,.041,.016);
+        box(0x9ad0c1,0,.176,.043,.114,.056,.016);
+        for(const v of [.065,.088,.111])box(steel,0,v,.042,.101,.012,.014);
+        box(charcoal,-.047,.354,0,.021,.16,.021);
+        box(steel,.047,.307,0,.042,.038,.031);
+      });
+    }
+    const green=0x93ffc3;
+    for(const [i,x] of [-.601,-.293,.015].entries()){
+      box(charcoal,x,1.086,-.091,.246,.104,.19);
+      box(0x141e2a,x,1.141,-.091,.165,.006,.091);
+      if(i!==2){
+        handset(x,1.134,-.091,cream);
+        box(green,x,1.094,.007,.097,.031,.012);
+      }
+    }
+    // Wire-bound log, pencil and shift board.
+    box(0x80352b,-.391,1.008,.185,.454,.021,.23);
+    box(cream,-.391,1.022,.185,.407,.011,.2);
+    for(let k=0;k<4;k++)box(steel,-.391,1.029,.126+k*.035,.311,.003,.008);
+    box(gold,-.112,1.009,.193,.021,.021,.184,0,.122);
+    box(steel,.486,1.303,-.094,.592,.504,.086);
+    box(cream,.486,1.493,-.046,.495,.047,.023);
+    for(const active of [false,true])s.part({channel:'dockRadio',active},()=>{
+      if(active)handset(.015,1.134,-.091,gold);
+      else handset(.846,1.013,.201,gold,-.272);
+      box(active?green:gold,.015,1.094,.007,.097,.031,.012);
+      sign(active?'3 / 3':'2 / 3',.486,1.292,-.044,.531,.208,0,active?'#11574c':'#82352a');
+    });
+  });
+  // Set the board against the rear service rail, above the desk's sightline.
+  box(steel,1.731,2.135,-2.916,2.348,.439,.074);
+  for(const u of [.627,2.835])box(steel,u,1.388,-2.918,.057,1.124,.047);
+  box(timber,1.731,1.91,-2.911,2.35,.029,.096);
+  sign('無線電交接',1.731,2.135,-2.871,2.252,.375,0,'#803028');
   // The low seat faces the bay from the back wall.
   soft(0x885b3f,.57,.339,-2.688,1.61,.459,.436,.045);
   soft(0xf2d4a3,.57,.594,-2.688,1.612,.082,.448,.039);
@@ -134,7 +169,7 @@ function envelope(s){
   const {box,soft,tube,sign,group,oval}=s;
   box(0xb4aca1,0,.048,0,7.4,.111,6.4);
   box(chalk,1.585,1.847,-3.08,4.23,3.69,.24);
-  floor(s,'education',[-.965,3.467,-2.958,2.971],.113,'#d5ccba','#b8ad9b',
+  floor(s,'fire-duty',[-.965,3.467,-2.958,2.971],.113,'#d5ccba','#b8ad9b',
     [[1.346,-1.541,1.883,.719],[1.67,1.953,1.133,1.377],[3.221,-.096,.779,1.589]]);
   floor(s,'fire-bay',[-10.147,-.962,-3.042,2.932],.117,'#70777a','#777f83',
     units.map(u=>[u.x+24,u.z-34.5,1.371,2.943]),1.42);
@@ -186,12 +221,12 @@ function envelope(s){
   // One lintel, two directions. Keep the lower edge above the visitor.
   box(steel,0,2.346,3.726,1.893,.347,.111);
   s.part({streetSign:true},()=>{
-    sign('防災教育室',0,2.346,3.793,1.815,.297,0,'#283744');
+    sign('值勤室',0,2.346,3.793,1.815,.297,0,'#283744');
   });
   sign('街道 ↑',0,2.346,3.659,1.068,.281,Math.PI,'#244e4c');
   for(const side of [-1,1])box(gold,side*.729,2.346,3.66,.237,.031,.032);
   box(0xd6c6ac,0,.095,3.496,1.773,.033,1.106);
-  // Overhead beam only. The truck aisle opens directly onto the teaching room.
+  // Overhead beam only. The truck aisle opens directly onto the duty room.
   box(steel,-.992,2.995,0,.158,1.159,6.054);
 
   box(0x747876,-2.199,.106,0,2.374,.018,5.95);
@@ -237,7 +272,7 @@ export function* firehouse(list){
   s.detail(()=>{
     dispatchDesk(s);
     coatRack(s);
-    education(s);
+    handover(s);
   });
   s.finish();
   if(fire.gallery)yield* drillGallery(list,fire.gallery);

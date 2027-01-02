@@ -52,7 +52,7 @@ def check(v):
         if i==7:
             look(p,.687,.225);capture(v,'rigs')
             look(p,stop[3],stop[4])
-        if stop[0]=='下樓看防災模型':
+        if stop[0]=='下樓回值勤室':
             look(p,-2.049,.031);capture(v,'window-b')
             look(p,stop[3],stop[4])
     v.weight('indoor')

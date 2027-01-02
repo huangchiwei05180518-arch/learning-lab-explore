@@ -21,7 +21,7 @@ def check(v):
     level(v)
     p.evaluate(PROBE)
     for i,(x,block,label) in enumerate([(-12,'mall','購物中心'),
-                                       (-24,'fire','防災教育室'),(-12,'mall','購物中心')]):
+                                       (-24,'fire','值勤室'),(-12,'mall','購物中心')]):
         if i:
             segment(v,'exit-'+str(i),'z',39.92,0,True)
             segment(v,'walk-'+str(i),'x',x,pi/2 if i==1 else -pi/2)

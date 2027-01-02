@@ -63,8 +63,35 @@ function model(s,work){
     tube(steel,[.406,.626,0],[.406,.833,0],.235,.22,12);
   }else throw Error('Unknown fire exhibit '+work.id);
 }
+// The desk is in the classroom across from the first case, at full walking scale.
+// Four roofs are one diagram. The open alley and the street share an axis.
+function classroom(s,{x,z,width:w,depth:d,roofs,room}){
+  const {box,sign}=s;
+  s.group(x,0,z,Math.PI/2,()=>{
+    box(steel,0,.521,0,w-.127,.784,d-.116);
+    box(0xad6c47,0,.968,0,w,.11,d);
+    box(0x455965,0,1.039,0,w-.043,.034,d-.028);
+    for(const [u,h] of roofs){
+      box(0xf1ca9b,u,1.056+h/2,-.058,.351,h,.336);
+      box(red,u,1.074+h,-.058,.412,.051,.388);
+      box(0x79523b,u-.083,1.157,.117,.082,.202,.024);
+      box(0x467782,u+.077,1.209,.117,.079,.081,.024);
+      if(h>.35)box(0x467782,u,1.338,.117,.23,.071,.024);
+    }
+    box(steel,0,2.12,-.243,w,.39,.078);
+    sign(room,0,2.12,-.199,w-.099,.34,0,'#79392a');
+    for(const u of [-1,1])box(steel,u*(w/2-.04),1.47,-.243,.048,.922,.047);
+    sign('街屋縮尺模型',0,.686,d/2-.053,1.895,.256,0,'#224454');
+    s.part({channel:'streetExit',active:true},()=>{
+      box(0x96ffb4,-.091,1.062,.011,.128,.01,.552);
+      sign('出口 ↓',-.091,.964,d/2+.005,.687,.216,0,'#046444');
+      for(const a of [-1,1])box(0xfff6bc,-.091+.034*a,1.072,.164,.035,.012,.127,0,.663*a);
+    });
+  });
+}
 function approach(s,e){
   bridge(s,e);
+  classroom(s,e.lesson);
   const mid=(e.front-e.landing)/2;
   s.box(light,e.x,2.891,mid,1.013,.049,.186);
   const [w,h]=e.bridgeBoard;

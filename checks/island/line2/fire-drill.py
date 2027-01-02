@@ -43,6 +43,14 @@ def check(v):
         assert hypot(q['x']-stop[1],q['z']-stop[2])<.001
         assert abs(q['elevation']-(stop[5] if len(stop)>5 else 0))<.001
         if i in controls:assert s['control']==controls[i],s
+        area={'進門看接報':'值勤室','看消防裝備':'裝備區','到水箱車駕駛座':'車庫',
+              '找街屋出口':'防災教育室','下樓回值勤室':'值勤室'}.get(stop[0])
+        if area:assert s['where']=='消防局・'+area,s
+        device={'找街屋出口':'streetExit','下樓回值勤室':'dockRadio'}.get(stop[0])
+        if device:
+            assert s['control']==device,s
+            assert toggle(v,device+'-on')['text']!=s['text']
+            assert toggle(v,device+'-off')['text']==s['text']
         if i in (4,5):
             key=controls[i];toggle(v,key+'-on')
             if i==5:
@@ -68,7 +76,7 @@ def check(v):
         if i==7:
             look(p,.687,.225);capture(v,'rigs')
             look(p,stop[3],stop[4])
-        if stop[0]=='下樓看防災模型':
+        if stop[0]=='下樓回值勤室':
             look(p,-2.049,.031);capture(v,'window-b')
             look(p,stop[3],stop[4])
     v.weight('indoor')

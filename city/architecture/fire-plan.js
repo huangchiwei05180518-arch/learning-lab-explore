@@ -1,10 +1,9 @@
-import {turnout,reception,cleanup,refill,alarms,rescue} from './fixtures.js';
+import {turnout,reception,radioDesk,cleanup,refill,alarms,rescue} from './fixtures.js';
 // Local scene geometry only. No entries in the shared learning catalogue.
 // The three vehicles face +Z. Door jambs, step heights and wheel paths share
 // these dimensions in rendering, route previews and pedestrian collision.
 import {fire,placedPoint,street} from './sites.js';
 import {drillHeight,drillWalk,underHall} from './drill-plan.js';
-import {trainingDesk} from './fire-collection.js';
 import {contains} from './mall-plan.js';
 
 export const fireSite=fire.footprint;
@@ -34,10 +33,8 @@ export const fireWalls=[
   [-27.92,-27.59,37.46,37.7],[-25.055,-24.89,37.46,37.7],[-23.11,-20.3,37.46,37.7]
 ];
 export const hoseTower=[-31.803,-30.152,30.984,31.495];
-const deskX=fire.origin[0]+trainingDesk.x,deskZ=fire.origin[1]+trainingDesk.z;
-const halfDesk=trainingDesk.width/2+.005,halfTop=trainingDesk.depth/2+.017;
 export const garageObstacles=[cleanup,refill,alarms,hoseTower,rescue,
-  [deskX-halfDesk,deskX+halfDesk,deskZ-halfTop-.008,deskZ+halfTop-.008],
+  radioDesk,
   [-24.238,-22.628,31.588,32.037], // bench
   reception,turnout
 ];
@@ -82,14 +79,21 @@ export function fireAdvance(x,z,y,tx,tz){
   return 0;
 }
 export function fireLevelAt(x,z,y){
-  if(y===level&&drillWalk(fire.gallery,x,z))return z>-fire.gallery.front?'訓練塔連橋':fire.gallery.flags;
+  const e=fire.gallery;
+  if(y===level&&drillWalk(e,x,z)){
+    if(z>-e.front)return '訓練塔連橋';
+    if(x<-e.x&&Math.abs(z+e.lesson.z)<e.lesson.width/2)return e.lesson.room;
+    return e.flags;
+  }
   if(!contains(x,z,fireSite))return '';
   if(stair(x,z)!==null&&y>0)return '訓練塔樓梯';
   if(y>0)return z<32?'訓練塔':x< -31?'備勤室':'寢室';
   if(x>=-28.132&&x< -27.44&&z<30.91)return '訓練塔樓梯';
   if(x>=-31.429&&x<=-30.576&&z<33.62)return '水帶晾曬區';
   if(z<31.61||x< -24.36&&x> -27.6&&z<31.886)return x<-28.1?'水帶晾曬區':x< -23.01?'清消補給區':'防火教育區';
-  return insideBay(x,z)?'車庫':'防災教育室';
+  if(insideBay(x,z))return '車庫';
+  if(radioDesk.reach('dockRadio',x,z))return '值勤室';
+  return turnout.within(x,z,[-1,1,.607,3.68])?'裝備區':'值勤室';
 }
 export const fireFloorValid=(x,z,y)=>y===0?fireAdvance(x,z,0,x,z)===0:Math.abs((stair(x,z)??(floorAbove(x,z)?level:-1))-y)<.00001;
 
