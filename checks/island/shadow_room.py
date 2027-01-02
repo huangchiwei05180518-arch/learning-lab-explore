@@ -142,7 +142,7 @@ def check(v):
     middle=shot('ready',3)
     assert g('#city-shadow-feedback').is_hidden()
     sx,sy,_,h=middle['rule']
-    fixed=[round(sx-.84*h),round(sy-.27*h),round(sx-.09*h),round(sy+1.27*h)]
+    fixed=[round(sx-h),round(sy-.27*h),round(sx-.09*h),round(sy+1.27*h)]
     def measure(row):
         row['screen']=silhouette(p,fixed,row['handle'])
         assert row['pose']==entry

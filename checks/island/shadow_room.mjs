@@ -20,6 +20,7 @@ for(const [id,walk] of [['museum',museumWalk()],['art-gallery',artWalk()]]){
   const rig=lightRail(group);
   const {lamp,screen,bird,image,marks,unit}=rig;
   assert.ok(sceneBytes(group).total<=limits.resident);
+  assert.equal(!!rig.marquee,id==='art-gallery');
   close(lamp.distanceTo(screen),6*unit);
   const levels=[];
   for(const [i,d]of [2,3,4].entries()){
@@ -32,11 +33,18 @@ for(const [id,walk] of [['museum',museumWalk()],['art-gallery',artWalk()]]){
     levels.push(image.scale.y);
   }
   const goal=new Vector3();
-  for(const [w,h]of [[320,252],[390,482],[870,848],[284,274],[560,344]]){
+  for(const [w,h]of [[320,252],[390,482],[870,848],[284,274],[560,344],[516,240]]){
     const camera=new PerspectiveCamera(60,w/h,.08,300);
     shadowLens(rig,{clientWidth:w,clientHeight:h})(camera);
     camera.updateProjectionMatrix();camera.updateMatrixWorld();
     goal.copy(camera.position);
+    if(rig.marquee){
+      const {min,max}=rig.marquee;
+      for(const x of [min.x,max.x])for(const y of [min.y,max.y]){
+        const pt=new Vector3(x,y,max.z).project(camera);
+        assert.ok(Math.abs(pt.x)<.98&&Math.abs(pt.y)<.92,'keep the title inside the aperture');
+      }
+    }
     let last=-1;
     for(const [i,centre]of [lamp,...marks,screen].entries()){
       const hw=i===0?.25:i===4?1.5:.54;

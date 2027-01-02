@@ -1,4 +1,4 @@
-import {Vector3} from '../../vendor/three.module.js';
+import {Box3,Vector3} from '../../vendor/three.module.js';
 import {model} from './model.mjs';
 import {focusWork} from '../gallery-focus.js?v=original-1';
 
@@ -78,7 +78,9 @@ export function lightRail(group){
   if(!(unit>0)||toward.length()<unit)return null;
   const lamp=toward.setLength(model.screenDistance*unit).add(screen);
   const marks=model.positions.map(n=>lamp.clone().lerp(screen,n/model.screenDistance));
-  return {lamp,marks,screen,unit,bird,image};
+  const label=group.children.find(m=>m.userData.workLabel==='puppet');
+  const marquee=label?new Box3().setFromObject(label):null;
+  return {lamp,marks,screen,unit,bird,image,marquee};
 }
 
 // Sample by travelled distance. Keep the exact tested bend at each doorway
@@ -113,7 +115,17 @@ export function shadowLens(rail,stage){
     point(screen,1.86,2.42),point(screen,1.86,-2.42)];
   const bearing=p=>Math.atan2(eye.x-p.x,eye.z-p.z);
   const angle=(bearing(bounds[0])+bearing(bounds[2]))*.5;
-  const look=eye.clone().addScaledVector(new Vector3(-Math.sin(angle),.013,-Math.cos(angle)),5);
+  const forward=new Vector3(-Math.sin(angle),0,-Math.cos(angle));
+  if(rail.marquee){
+    // Frame the installed plaque on short screens too. Aim halfway between
+    // its highest corner and the lowest point on the stage.
+    const {min,max}=rail.marquee;
+    for(const x of [min.x,max.x])for(const y of [min.y,max.y])
+      bounds.push(new Vector3(x,y,max.z));
+    const tilts=bounds.map(p=>Math.atan2(p.y-eye.y,p.clone().sub(eye).dot(forward)));
+    forward.y=Math.tan((Math.min(...tilts)+Math.max(...tilts))*.5);
+  }else forward.y=.013;
+  const look=eye.clone().addScaledVector(forward,5);
   const local=new Vector3();
   return camera=>{
     camera.position.copy(eye);camera.lookAt(look);camera.updateMatrixWorld();
@@ -121,7 +133,7 @@ export function shadowLens(rail,stage){
     let extent=0;
     for(const v of bounds){
       local.copy(v).applyMatrix4(camera.matrixWorldInverse);
-      extent=Math.max(extent,Math.abs(local.y/local.z)/.95,
+      extent=Math.max(extent,Math.abs(local.y/local.z)/(rail.marquee ? .90 : .95),
         Math.abs(local.x/local.z)/camera.aspect/factor);
     }
     camera.fov=360/Math.PI*Math.atan(extent);
@@ -168,8 +180,9 @@ export function play({dialog,host,slider,view}){
     move(glow,lx,ly);
     const [x,y]=xy(bird.getWorldPosition(actual),0,-unit*.53);
     move(pull,x,y+10);
-    const [sx,sy]=xy(screen,unit*1.44,height*.5);
-    const [,end]=xy(screen,unit*1.44,-height*.5);
+    // Leave a gap between the tip of the longest beak and the bracket.
+    const [sx,sy]=xy(screen,unit*1.69,height*.5);
+    const [,end]=xy(screen,unit*1.69,-height*.5);
     move(rule,sx,sy);rule.style.height=Math.max(0,end-sy)+'px';
     stops=marks.map(p=>xy(p)[0]);
     stage.setAttribute('aria-label','舞台上的鳥偶離燈 '+slider.value+' 格。可左右拖動，或以離燈距離滑桿移動。');
