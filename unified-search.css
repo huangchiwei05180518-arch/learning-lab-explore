@@ -371,5 +371,5 @@
 .card-zoom::backdrop{background:rgb(0 0 0 / .72)}
 .card-zoom img{display:block;max-width:100%;max-height:78vh;margin:0 auto;object-fit:contain}
 .card-zoom-caption{margin:8px 0 0;font-size:.9rem;color:#2d3d33}
-.card-zoom-close{float:right;min-height:44px;padding:0 10px;border:1px solid #9fb0a2;border-radius:8px;background:#fff}
+.card-zoom-close{display:block;margin:0 0 8px auto;min-height:44px;padding:0 10px;border:1px solid #9fb0a2;border-radius:8px;background:#fff}
 #items .card-part li{min-width:0;background:none;border:0;border-radius:0;overflow:visible;list-style:disc}
