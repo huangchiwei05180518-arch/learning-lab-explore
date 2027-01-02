@@ -88,3 +88,7 @@ jobs:
         run: |
           node checks/preview/publish.mjs remove
           node checks/preview/comment.mjs removed
+      - run: |
+          for i in $(seq 1 14); do
+            echo "GONE $((i*20-20))s $(for f in screenshot-wall.html knowledge-city.html city/places.js concept-expectation-value.html; do curl -s -o /dev/null -w "$f=%{http_code} " "${PREVIEW_ROOT}pr-$PR/${HEAD_SHA::8}/$f"; done)"; sleep 20
+          done
