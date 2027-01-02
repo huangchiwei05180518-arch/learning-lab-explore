@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="164" viewBox="0 0 360 164" role="img" aria-labelledby="title summary">
+ <title id="title">管蟲共生細菌的兩條路：取能與固碳</title>
+ <desc id="summary">共生細菌用氧氧化硫化物，得到化學能。化學能供固碳，不輸送碳。溶解無機碳經細菌固定成有機物，供給管蟲。</desc>
+ <defs>
+  <marker id="energy" markerWidth="5" markerHeight="5" refX="4.2" refY="2.5" orient="auto" viewBox="0 0 5 5"><path d="M0 0 5 2.5 0 5z" fill="#9b520f"/></marker>
+  <marker id="carbon" markerWidth="5" markerHeight="5" refX="4.2" refY="2.5" orient="auto" viewBox="0 0 5 5"><path d="M0 0 5 2.5 0 5z" fill="#155c58"/></marker>
+ </defs>
+ <rect x="1" y="1" width="358" height="162" rx="13" fill="#f7f6ed" stroke="#b8c7ba"/>
+ <rect x="137" y="9" width="107" height="146" rx="10" fill="#e6eee5" stroke="#8ca49b"/>
+ <g font-family="system-ui,'Noto Sans CJK TC',sans-serif" font-weight="650" fill="#162f2f">
+  <text x="190.5" y="29" font-size="16" text-anchor="middle">共生細菌</text>
+  <text x="13" y="34" font-size="17" fill="#793d0b">能量</text>
+  <text x="13" y="108" font-size="17" fill="#154f49">碳的去向</text>
+  <text x="13" y="63" font-size="20">硫化物＋氧</text>
+  <text x="190.5" y="63" font-size="20" text-anchor="middle">氧化取能</text>
+  <text x="198" y="94" font-size="16" fill="#793d0b">供能</text>
+  <text x="13" y="138" font-size="20">溶解無機碳</text>
+  <text x="190.5" y="138" font-size="20" text-anchor="middle">固定碳</text>
+  <text x="306" y="125" font-size="20" text-anchor="middle">有機物</text>
+  <text x="306" y="147" font-size="17" text-anchor="middle">供管蟲利用</text>
+ </g>
+ <path d="M115 56h24" fill="none" stroke="#9b520f" stroke-width="2.3" marker-end="url(#energy)"/>
+ <path d="M187 74v39" fill="none" stroke="#9b520f" stroke-width="2.3" stroke-dasharray="4 3" marker-end="url(#energy)"/>
+ <path d="M115 132h24M228 132h29" fill="none" stroke="#155c58" stroke-width="2.3" marker-end="url(#carbon)"/>
+</svg>

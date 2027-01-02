@@ -1,0 +1,50 @@
+/* City-only rail: a single current glyph, a short note and a primary action.
+   The long version uses native disclosure and never competes at first glance. */
+#city-place-controls[data-city-landmark="power-hall"]{
+  position:relative;inset:auto;width:auto;max-width:none;max-height:none;
+  min-width:0;gap:2px;margin:0;padding:5px 12px 7px;border:0;
+  border-top:1px solid #b8c7be;border-radius:0;background:#f7f7ee;box-shadow:none;
+  scroll-margin-block-start:5px;
+}
+#city-place-controls[data-city-landmark="power-hall"] .city-drawer-head{
+  gap:10px;top:0;padding:0 0 3px;min-width:0;
+}
+#city-place-controls[data-city-landmark="power-hall"] .city-drawer-head button{
+  flex:0 0 auto;min-height:44px;
+}
+#city-place-controls[data-city-landmark="power-hall"] .city-local-note{margin:0 0 5px}
+.scene:is(:fullscreen,.scene-expanded) > #city-place-controls[data-city-landmark="power-hall"]{
+  flex:0 0 auto;max-height:min(205px,58dvh);overflow:auto;overscroll-behavior:contain;
+}
+[data-city-power-station]{
+  display:grid;grid-template-columns:minmax(0,1fr) max-content;gap:3px 11px;align-items:center;
+  background:#eaf0e4;color:#193832;border-radius:8px;padding:6px 8px;min-width:0;
+}
+[data-city-power-station] .city-power-stepbox{min-width:0;display:grid;grid-template-columns:33px minmax(0,1fr);align-items:center;gap:8px}
+[data-city-power-station] .city-power-glyphs{
+  width:33px;height:33px;display:grid;place-items:center;color:#20574c;
+}
+[data-city-power-station] [data-city-power-glyph]{
+  display:block;width:32px;height:32px;stroke:currentColor;stroke-width:2.2;fill:none;stroke-linecap:round;stroke-linejoin:round;
+}
+[data-city-power-station] [data-city-power-glyph="fixture"]{fill:#ffe09a}
+[data-city-power-station] p{margin:0}
+[data-city-power-station] [data-city-power-step]{color:#1b564c;font-weight:800;font-size:.86rem;font-variant-numeric:tabular-nums}
+[data-city-power-station] [data-city-power-note]{font-size:.92rem;line-height:1.4;overflow-wrap:anywhere}
+#city-place-controls [data-city-power-next]{
+  min-height:44px;padding:5px 10px;border:1px solid #966b29;background:#ffe6aa;color:#2b2419;
+  border-radius:6px;font-weight:750;white-space:normal;text-align:center;max-width:100%;
+}
+[data-city-power-station] .city-power-detail{grid-column:1/-1;min-width:0;line-height:1.45;font-size:.86rem}
+[data-city-power-station] summary{
+  cursor:pointer;min-height:37px;align-content:center;width:fit-content;font-weight:700;color:#28554a;
+}
+[data-city-power-station] ol{margin:0 0 5px;padding-inline-start:1.3rem}
+[data-city-power-station] li+li{margin-top:3px}
+[data-city-power-station] a{color:#175647;overflow-wrap:anywhere}
+[data-city-power-station] :is(button,summary,a):focus-visible{outline:2px solid #396957;outline-offset:2px}
+@media(max-width:430px){
+  [data-city-power-station]{grid-template-columns:minmax(0,1fr)}
+  #city-place-controls [data-city-power-next]{width:100%}
+  #city-place-controls[data-city-landmark="power-hall"]{padding-inline:8px}
+}

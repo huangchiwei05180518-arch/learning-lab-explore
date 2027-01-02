@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" style="background:#fcfcf7" viewBox="0 0 340 152" role="img" aria-labelledby="visual-title visual-desc"><title id="visual-title">相同力，兩種日常接觸面積</title><desc id="visual-desc">兩支相同大小的向下箭頭，分別作用於窄的和寬的抽象接觸面；窄面色彩較深，表示平均壓力較大。非比例或實測圖。</desc>
+ <defs><marker id="arr" markerWidth="7" markerHeight="7" refX="5" refY="3.5" orient="auto"><path d="M0 0L7 3.5L0 7Z" fill="#315b47"/></marker></defs>
+ <g fill="none" stroke="#315b47" stroke-width="3" marker-end="url(#arr)"><path d="M84 34v43"/><path d="M256 34v43"/></g>
+ <g fill="#294b39" font-size="16" text-anchor="middle" font-weight="600"><text x="84" y="19">同力</text><text x="256" y="19">同力</text></g>
+ <rect x="8" y="100" width="152" height="31" rx="4" fill="#e8dfc9"/><rect x="180" y="100" width="152" height="31" rx="4" fill="#e8dfc9"/>
+ <rect x="61" y="84" width="46" height="16" rx="3" fill="#38483d"/><rect x="209" y="84" width="94" height="16" rx="3" fill="#38483d"/>
+ <rect x="61" y="100" width="46" height="5" fill="#a84e38"/><rect x="209" y="100" width="94" height="5" fill="#7ba587"/>
+ <path d="M61 138h46M209 138h94" stroke="#52675b" stroke-width="1.5"/><path d="M61 134v8m46-8v8m102-8v8m94-8v8" stroke="#52675b" stroke-width="1.5"/>
+ <style>text{font-family:system-ui,sans-serif}</style></svg>

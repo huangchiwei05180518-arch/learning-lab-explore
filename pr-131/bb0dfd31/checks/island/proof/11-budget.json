@@ -1,0 +1,95 @@
+{
+  "base": "08e8fd202fb0e48ccf264a584a56d15f9e30284e",
+  "scope": "Local pre-publication Chromium, gzip level 6 for text. Resource Timing in bytes. Before source stamp.",
+  "physicalDevice": null,
+  "width": 390,
+  "dpr": 2,
+  "site": {
+    "changed": 31,
+    "bytes": 547836,
+    "net": 147460,
+    "largest": 65504,
+    "name": "city/walk.js"
+  },
+  "first": {
+    "requests": 103,
+    "encoded": 872185,
+    "decoded": 3196833
+  },
+  "districtIncludingFlight": {
+    "requests": 11,
+    "encoded": 89287,
+    "decoded": 175287
+  },
+  "stops": {
+    "spaceport": {
+      "requests": 5,
+      "encoded": 17415,
+      "decoded": 41747,
+      "cached": 0
+    },
+    "board": {
+      "requests": 6,
+      "encoded": 71872,
+      "decoded": 133540,
+      "cached": 0
+    },
+    "cupola": {
+      "requests": 0,
+      "encoded": 0,
+      "decoded": 0,
+      "cached": 0
+    },
+    "re-enter": {
+      "requests": 0,
+      "encoded": 0,
+      "decoded": 0,
+      "cached": 2
+    }
+  },
+  "crossing": {
+    "route": "spaceport",
+    "cycles": 3,
+    "peak": {
+      "ms": 17556.6,
+      "phase": "study",
+      "id": "flight",
+      "x": 46.37,
+      "z": 23.57,
+      "total": 14297604,
+      "base": 4386512,
+      "local": 5586682,
+      "far": 126744,
+      "near": 4197666,
+      "build": 0,
+      "glAtlas": 1403676,
+      "glBuffer": 2974255,
+      "js": 27038801,
+      "study": 5294116,
+      "glStudy": 0
+    },
+    "exchanges": 6,
+    "releases": 7,
+    "events": 162,
+    "heap": 41535740,
+    "frame_heap": 41535740,
+    "event_heap": 39618163,
+    "rss": 201687040
+  },
+  "attachments": {
+    "bytes": 0,
+    "peak": 3534197,
+    "closed": [
+      0,
+      0,
+      0
+    ],
+    "types": {
+      "image-32856": 1586880,
+      "rb-33190": 1586880,
+      "texture-32856": 273056,
+      "texture-33321": 87381
+    }
+  },
+  "evidence": "11-flight-memory.json"
+}

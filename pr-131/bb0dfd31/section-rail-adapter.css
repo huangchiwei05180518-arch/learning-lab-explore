@@ -1,0 +1,34 @@
+/* Shared reading measure for the Moon and pesticide articles. */
+body.section-rail-adapted {
+  --green: var(--ink);
+  --quiet: var(--muted, #b8c7c3);
+  --accent: var(--gold, #e9c58e);
+  --surface: #ffffff12;
+}
+
+.section-rail-adapted .article-flow > .page {
+  min-width: 0;
+  min-height: 0;
+  height: auto;
+  overflow: visible;
+  border-bottom: 1px solid var(--line);
+}
+
+.section-rail-adapted:not([data-article-layout]) .page p,
+.section-rail-adapted:not([data-article-layout]) .story-copy p { font-size: 17px !important; line-height: 1.8 !important; }
+
+.section-rail-adapted figcaption { font-size: 14px !important; line-height: 1.65 !important; }
+.section-rail-adapted .intro-visual { height: 280px; }
+.section-rail-adapted .story-grid { min-width: 0; }
+.section-rail-adapted .article-flow > .page > .explain {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: var(--article-width);
+  margin-inline: auto;
+}
+
+@media (max-width: 700px) {
+  .section-rail-adapted:not([data-article-layout]) .page p,
+  .section-rail-adapted:not([data-article-layout]) .story-copy p { font-size: 16px !important; line-height: 1.75 !important; }
+  .section-rail-adapted .intro-visual { height: 220px; }
+}

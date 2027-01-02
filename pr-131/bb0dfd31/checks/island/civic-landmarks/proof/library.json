@@ -1,0 +1,377 @@
+{
+ "columns": [
+  "stop",
+  "x",
+  "z",
+  "elevation",
+  "yaw",
+  "pitch"
+ ],
+ "install": [
+  "id",
+  "before",
+  "added",
+  "upper"
+ ],
+ "runs": {
+  "library": [
+   {
+    "width": 1280,
+    "touch": false,
+    "dpr": 1,
+    "browser": "156.0.8078.79",
+    "software": false,
+    "physical": false,
+    "gzipBytes": {
+     "plaza": 752911,
+     "library-street": 16226,
+     "library-inside": 3833,
+     "library-activities": 816,
+     "return": 0,
+     "revisit-and-back": 0
+    },
+    "peak": 13117598,
+    "peakPhase": "scene",
+    "limit": 25165824,
+    "maxAdmission": 12876586,
+    "admissions": [
+     [
+      "library",
+      8314268,
+      1486716,
+      9800984
+     ],
+     [
+      "library/inside",
+      9473664,
+      3402922,
+      12876586
+     ],
+     [
+      "library",
+      8360624,
+      1486716,
+      9847340
+     ]
+    ],
+    "events": 56,
+    "releases": [
+     "library",
+     "library"
+    ],
+    "frames": 193,
+    "canvasSamples": 56,
+    "minMean": 113.69,
+    "largestStep": 0.4352,
+    "largestTurn": 0.3349,
+    "smoothnessWarnings": [],
+    "controls": [
+     "bookQuery",
+     "studyC03",
+     "studyC03",
+     "scanLoan",
+     "libraryShade",
+     "bookReturn"
+    ],
+    "routes": {
+     "library": [
+      [
+       "圖書館",
+       4.32,
+       13.19,
+       0,
+       3.1416,
+       0.173
+      ],
+      [
+       "進館查架號",
+       6.14,
+       18.156,
+       0,
+       3.1416,
+       -0.156
+      ],
+      [
+       "找到 C03",
+       12.293,
+       20.244,
+       0,
+       3.1416,
+       0.037
+      ],
+      [
+       "試自助借書",
+       7.184,
+       19.399,
+       0,
+       0,
+       -0.235
+      ],
+      [
+       "到窗邊看格柵",
+       12.234,
+       19.123,
+       0,
+       0,
+       -0.018
+      ],
+      [
+       "到櫃台還書",
+       4.784,
+       20.227,
+       0,
+       1.5708,
+       -0.252
+      ],
+      [
+       "從書架走回門外",
+       4.32,
+       13.19,
+       0,
+       3.1416,
+       0.173
+      ]
+     ]
+    }
+   },
+   {
+    "width": 320,
+    "touch": true,
+    "dpr": 2,
+    "browser": "156.0.8078.79",
+    "software": false,
+    "physical": false,
+    "gzipBytes": {
+     "plaza": 752911,
+     "library-street": 16226,
+     "library-inside": 3833,
+     "library-activities": 1632,
+     "return": 0,
+     "revisit-and-back": 0
+    },
+    "peak": 13117598,
+    "peakPhase": "scene",
+    "limit": 25165824,
+    "maxAdmission": 12876586,
+    "admissions": [
+     [
+      "library",
+      8314268,
+      1486716,
+      9800984
+     ],
+     [
+      "library/inside",
+      9473664,
+      3402922,
+      12876586
+     ],
+     [
+      "library",
+      8360624,
+      1486716,
+      9847340
+     ]
+    ],
+    "events": 56,
+    "releases": [
+     "library",
+     "library"
+    ],
+    "frames": 209,
+    "canvasSamples": 58,
+    "minMean": 119.87,
+    "largestStep": 0.4352,
+    "largestTurn": 0.3349,
+    "smoothnessWarnings": [],
+    "controls": [
+     "bookQuery",
+     "studyC03",
+     "studyC03",
+     "scanLoan",
+     "libraryShade",
+     "bookReturn"
+    ],
+    "routes": {
+     "library": [
+      [
+       "圖書館",
+       4.32,
+       13.19,
+       0,
+       3.1416,
+       0.173
+      ],
+      [
+       "進館查架號",
+       6.14,
+       18.156,
+       0,
+       3.1416,
+       -0.156
+      ],
+      [
+       "找到 C03",
+       12.293,
+       20.244,
+       0,
+       3.1416,
+       0.037
+      ],
+      [
+       "試自助借書",
+       7.184,
+       19.399,
+       0,
+       0,
+       -0.235
+      ],
+      [
+       "到窗邊看格柵",
+       12.234,
+       19.123,
+       0,
+       0,
+       -0.018
+      ],
+      [
+       "到櫃台還書",
+       4.784,
+       20.227,
+       0,
+       1.5708,
+       -0.252
+      ],
+      [
+       "從書架走回門外",
+       4.32,
+       13.19,
+       0,
+       3.1416,
+       0.173
+      ]
+     ]
+    }
+   },
+   {
+    "width": 390,
+    "touch": true,
+    "dpr": 2,
+    "browser": "156.0.8078.79",
+    "software": false,
+    "physical": false,
+    "gzipBytes": {
+     "plaza": 752911,
+     "library-street": 16226,
+     "library-inside": 3833,
+     "library-activities": 816,
+     "return": 0,
+     "revisit-and-back": 0
+    },
+    "peak": 13117598,
+    "peakPhase": "scene",
+    "limit": 25165824,
+    "maxAdmission": 12876586,
+    "admissions": [
+     [
+      "library",
+      8314268,
+      1486716,
+      9800984
+     ],
+     [
+      "library/inside",
+      9473664,
+      3402922,
+      12876586
+     ],
+     [
+      "library",
+      8216808,
+      1486716,
+      9703524
+     ]
+    ],
+    "events": 56,
+    "releases": [
+     "library",
+     "library"
+    ],
+    "frames": 208,
+    "canvasSamples": 55,
+    "minMean": 118.78,
+    "largestStep": 0.4352,
+    "largestTurn": 0.3349,
+    "smoothnessWarnings": [],
+    "controls": [
+     "bookQuery",
+     "studyC03",
+     "studyC03",
+     "scanLoan",
+     "libraryShade",
+     "bookReturn"
+    ],
+    "routes": {
+     "library": [
+      [
+       "圖書館",
+       4.32,
+       13.19,
+       0,
+       3.1416,
+       0.173
+      ],
+      [
+       "進館查架號",
+       6.14,
+       18.156,
+       0,
+       3.1416,
+       -0.156
+      ],
+      [
+       "找到 C03",
+       12.293,
+       20.244,
+       0,
+       3.1416,
+       0.037
+      ],
+      [
+       "試自助借書",
+       7.184,
+       19.399,
+       0,
+       0,
+       -0.235
+      ],
+      [
+       "到窗邊看格柵",
+       12.234,
+       19.123,
+       0,
+       0,
+       -0.018
+      ],
+      [
+       "到櫃台還書",
+       4.784,
+       20.227,
+       0,
+       1.5708,
+       -0.252
+      ],
+      [
+       "從書架走回門外",
+       4.32,
+       13.19,
+       0,
+       3.1416,
+       0.173
+      ]
+     ]
+    }
+   }
+  ]
+ }
+}

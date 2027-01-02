@@ -1,0 +1,92 @@
+/* Pilot media roles: preserve source framing; diagrams are not photo crops. */
+.reader-rail-pilot figure.photo{max-width:100%;margin:24px auto}
+.reader-rail-pilot figure.photo img{display:block;width:100%;height:auto;object-fit:contain;max-height:560px}
+.reader-rail-pilot figure.portrait-photo{max-width:420px}
+.reader-rail-pilot .leaf-comparison{margin-inline:auto;align-items:start}
+.reader-rail-pilot .leaf-comparison figure.photo{width:100%;margin:16px 0}
+.reader-rail-pilot figure.photo:has(img.teaching-diagram){max-width:560px}
+.reader-rail-pilot figure.photo img.teaching-diagram{max-height:none}
+.reader-rail-pilot figcaption{font-size:14px;line-height:1.65}
+@media(max-width:700px){.reader-rail-pilot figure.photo{max-width:100%;margin:20px auto}.reader-rail-pilot figure.photo img{max-height:none}.reader-rail-pilot figure.portrait-photo{max-width:380px}.reader-rail-pilot .leaf-comparison{grid-template-columns:1fr}.reader-rail-pilot figcaption{font-size:14px}}
+
+.reader-rail-pilot .pilot-zoom{display:block;margin:8px 0 0 auto;padding:8px 12px;min-height:44px;border:1px solid currentColor;border-radius:8px;background:transparent;color:inherit;font:inherit;cursor:pointer}
+/* The toolbar has its own row. Only the detail viewport is scrollable. */
+body:has(.pilot-image-dialog[open]){overflow:hidden}
+dialog.pilot-image-dialog{
+  --pad:clamp(6px,1.5vw,14px);--limit:94vh;
+  --height:calc(var(--limit) - 54px - 2 * var(--pad));
+  box-sizing:border-box;width:min(1400px,calc(100vw - 24px));max-width:100%;
+  height:fit-content;max-height:var(--limit);
+  margin:auto;border:1px solid #7c9289;border-radius:14px;
+  background:#f8f7ed;color:#173c35;overflow:hidden;overscroll-behavior:contain;
+  padding:var(--pad);box-shadow:0 12px 52px #071f2855
+}
+@supports(height:1dvh){dialog.pilot-image-dialog{--limit:94dvh}}
+dialog.pilot-image-dialog:not(:has(.show-detail)){
+  width:min(100vw - 24px,1400px,max(294px,var(--height) * var(--ratio,1) + 2 * var(--pad) + 2px))
+}
+.pilot-image-dialog[open]{
+  display:grid;grid-template-columns:minmax(0,1fr) auto auto;
+  grid-template-rows:auto minmax(0,1fr);gap:8px 4px
+}
+.pilot-image-dialog::backdrop{background:#071c20be}
+.pilot-image-dialog button,.pilot-photo-error button{
+  position:static;display:block;box-sizing:border-box;margin:0;min-height:44px;min-width:44px;
+  padding:6px clamp(7px,1.2vw,16px);color:#17443b;background:#fffef9;border:1px solid #91aba1;
+  border-radius:8px;cursor:pointer;font:650 clamp(14px,3.7vw,16px)/1.35 system-ui
+}
+.pilot-image-dialog>button:first-child{justify-self:start}
+.pilot-image-dialog button[aria-pressed=true],.pilot-photo-error button{
+  background:#18594b;border-color:#18594b;color:white
+}
+.pilot-image-dialog button:disabled{opacity:.64;cursor:default}
+.pilot-image-dialog :focus-visible{outline:3px solid #dc872d;outline-offset:-3px}
+.pilot-image-dialog .pilot-image-viewport{
+  grid-column:1/-1;min-width:0;min-height:0;overflow:hidden;overscroll-behavior:contain;
+  width:100%;aspect-ratio:var(--ratio,1);max-height:var(--height);
+  border-radius:7px;position:relative;background:#e8ede7;scroll-behavior:auto
+}
+.pilot-image-dialog .pilot-image-viewport>:is(img,svg){
+  box-sizing:border-box;display:block;min-width:0;min-height:0;max-width:100%;max-height:100%;
+  width:100%;height:100%;object-position:center;object-fit:contain;margin:0;padding:0
+}
+.pilot-image-dialog .pilot-image-viewport:not(.show-detail)>:is(img,svg){position:absolute;inset:0}
+.pilot-image-dialog .pilot-image-viewport.show-detail{overflow:auto;height:var(--height);aspect-ratio:auto}
+.pilot-image-dialog .pilot-image-viewport.show-detail>:is(img,svg){
+  width:var(--detail-width);min-width:130%;height:auto;max-width:none;max-height:none
+}
+/* Optional credit line below the picture (pages opt in with data-zoom-caption). */
+dialog.pilot-image-dialog.has-caption{--height:calc(var(--limit) - 54px - 4.6em - 2 * var(--pad))}
+.pilot-image-dialog .pilot-image-caption{
+  grid-column:1/-1;margin:0;padding:0 2px;max-height:3.2em;overflow:auto;
+  font:500 14px/1.55 system-ui;color:#35564d;overflow-wrap:anywhere
+}
+.pilot-image-dialog .pilot-image-caption[hidden]{display:none}
+.pilot-image-viewport[aria-busy=true]::after{
+  content:"正在載入大圖…";position:absolute;inset:0;display:grid;place-items:center;
+  background:#e8ede7;color:#22544c;font:600 16px/1.6 system-ui
+}
+.pilot-image-dialog .pilot-image-viewport:has(.pilot-photo-error){
+  display:flex;overflow:auto;align-items:safe center;justify-content:center;aspect-ratio:auto;min-height:min(180px,var(--height))
+}
+.pilot-photo-error{
+  box-sizing:border-box;max-width:32em;margin:auto;padding:16px;text-align:center;
+  overflow-wrap:anywhere;font:500 16px/1.55 system-ui;color:#173c35;background:#e8ede7
+}
+.pilot-photo-error strong{font-size:1.1em}
+.pilot-photo-error p{margin:6px 0 12px}
+.pilot-photo-error button{margin:auto}
+.reader-rail-pilot .pilot-media-frame[hidden]{display:none}
+
+/* Keep standalone callouts aligned with the chapter text. */
+.reader-rail-pilot main :is(details.forest-aside,details.practice,details.forest-extension,.quiz){box-sizing:border-box;width:100%;max-width:var(--article-width);margin-inline:auto}
+.reader-rail-pilot main :is(details.forest-aside,details.practice,details.forest-extension,.quiz)>:is(p,h2,h3){max-width:none;margin-left:0;margin-right:0}
+
+/* Zoom affordance on the visual; original SVG/canvas gestures are not intercepted. */
+.reader-rail-pilot .pilot-media-frame{position:relative;min-width:0}
+.reader-rail-pilot .pilot-media-frame>a{display:block}
+.reader-rail-pilot .pilot-media-frame>.pilot-zoom{position:absolute;z-index:2;top:8px;right:8px;display:grid;place-items:center;width:44px;height:44px;min-height:44px;padding:10px;margin:0;border:1px solid #ffffff70;border-radius:50%;background:#142922b8;color:#fff;line-height:1;box-shadow:0 1px 5px #0003;cursor:pointer}
+.reader-rail-pilot .pilot-media-frame>.pilot-zoom svg{display:block;width:22px;height:22px;max-height:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
+.reader-rail-pilot .pilot-photo-trigger{cursor:zoom-in}
+.reader-rail-pilot :is(.pilot-photo-trigger,.pilot-zoom):focus-visible{outline:3px solid #efad55;outline-offset:3px}
+.reader-rail-pilot .pilot-media-frame>.pilot-zoom:hover{background:#142922ee}

@@ -1,0 +1,66 @@
+.scene:not(:fullscreen,.scene-expanded):has(#viewer.playing .ski) #campus-wayfinding{
+  display:flex;visibility:hidden
+}
+#viewer .island-game:has(.ski)::before{display:none}
+.ski{
+  --ink:#0a2946;--navy:#0b2845ef;--amber:#ffc657;--ice:#c4e8f5;--mint:#91fce0;
+  position:absolute;inset:0;display:flex;flex-direction:column;justify-content:space-between;
+  padding:12px;touch-action:none;font-variant-numeric:tabular-nums;color:#faffff;
+  background:linear-gradient(to bottom,#0b32502f,transparent 16%,transparent 78%,#0c2e4d50)
+}
+.ski-head,.ski-ticket,.ski-controls{display:flex;align-items:center;gap:7px}
+.ski-ticket{margin-right:auto;border-radius:25px;background:var(--navy);padding:6px 12px 6px 8px}
+.ski-ticket svg{width:32px;flex:none}
+.ski-ticket output{color:var(--mint);min-width:4em;text-align:right;font-size:14px;font-weight:650}
+.ski-head button,.ski-controls button{background:var(--navy);font-weight:750;touch-action:none}
+.ski-deck{
+  display:grid;align-self:center;text-align:center;gap:8px;
+  background:var(--navy);width:min(100%,391px);padding:12px;border-radius:20px;
+  border:1px solid #ceecff5e;box-shadow:0 4px 16px #19334936
+}
+.ski strong,.ski small{display:block}
+.ski[data-leg=done] small{text-wrap:balance}
+.ski strong{font-size:17px;letter-spacing:.02em}
+.ski small{font-size:14px;color:var(--ice);margin-top:3px;line-height:1.42;font-weight:550}
+.ski-controls button{flex:1;min-height:48px;padding-inline:7px;background:#225678;border-color:#f1fcff72}
+.ski-controls button[data-style]{flex:1.4}
+.ski-controls [data-go]{background:var(--amber);color:var(--ink);border-color:#fff4c4}
+.ski-controls [data-go]:hover{background:#ffe399}
+.island-game .ski-controls [data-aim],.island-game .ski-controls [data-aim]:hover{color:var(--ink);background:#bfefff}
+.ski button:disabled{opacity:.73}
+.island-game .ski[data-stop] [data-brake]{background:var(--mint);color:var(--ink)}
+.ski[data-stop] strong,.ski[data-leg=done] strong{color:var(--mint)}
+.ski[data-leg=miss] strong{color:var(--amber)}
+.ski[data-leg=lift] .ski-deck{width:auto}
+.ski[data-leg=lift] .ski-controls{display:none}
+@container (width < 446px) or (height < 458px){
+  .ski{padding:7px;font-size:15px}
+  .ski-deck{padding:8px;gap:6px;border-radius:15px}
+  .ski-head,.ski-ticket,.ski-controls{gap:5px}
+  .ski-head button{padding-inline:9px;font-size:14px}
+  .ski-ticket{font-size:14px;padding:6px 9px}
+  .ski-ticket svg{width:24px}
+  .ski-ticket output{font-size:13px}
+  .ski strong{font-size:16px}
+  .ski small{font-size:13px}
+  .ski-controls button{min-height:45px}
+}
+@container (width < 368px){
+  .ski-ticket{padding:6px 8px;font-size:13px}
+  .ski:not([data-leg=ready]) svg{display:none}
+  .ski-controls button{padding-inline:4px;font-size:14px}
+  .ski-deck{gap:4px;padding:7px}
+  .ski-head button{padding-inline:7px}
+}
+@container (height < 408px){
+  .ski{padding:4px}
+  .ski-deck{gap:4px;padding:4px 7px}
+  .ski small{margin:0;line-height:1.25}
+  .ski[data-leg=run] small{display:none}
+}
+@container (height < 425px) and (width > 513px){
+  .ski-deck{width:min(100%,670px);display:flex;justify-content:space-between;align-items:center;text-align:left;padding:6px 10px}
+  .ski-controls{min-width:34%;flex:none}
+  .ski[data-leg=run] .ski-controls{min-width:46%}
+  .ski[data-leg=done] .ski-controls{min-width:45%}
+}

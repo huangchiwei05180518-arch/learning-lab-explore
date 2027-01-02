@@ -1,0 +1,1442 @@
+{
+ "read": {
+  "1280": {
+   "width": 1280,
+   "touch": false,
+   "physical": false,
+   "peak": 13117598,
+   "warnings": [],
+   "positions": [
+    {
+     "tag": "A01",
+     "title": "跟著水走，溪流裡藏著什麼？",
+     "pose": {
+      "room": "",
+      "mode": "walk",
+      "x": 7.499750189388216,
+      "z": 20.23516358605123,
+      "yaw": 3.141592653589793,
+      "pitch": 0.173,
+      "flying": false,
+      "lift": 0,
+      "elevation": 0
+     },
+     "returned": true
+    },
+    {
+     "tag": "B02",
+     "title": "為什麼上山時，看到的樹一路在變？",
+     "pose": {
+      "room": "",
+      "mode": "walk",
+      "x": 9.753934025870452,
+      "z": 20.243700057349752,
+      "yaw": 3.141592653589793,
+      "pitch": 0.173,
+      "flying": false,
+      "lift": 0,
+      "elevation": 0
+     },
+     "returned": true
+    },
+    {
+     "tag": "outdoor-B02",
+     "title": "為什麼上山時，看到的樹一路在變？",
+     "pose": {
+      "room": "",
+      "mode": "walk",
+      "x": 8.474953587813324,
+      "z": 14.14867464121462,
+      "yaw": 3.1551131614022956,
+      "pitch": 0.173,
+      "flying": false,
+      "lift": 0,
+      "elevation": 0
+     },
+     "returned": true
+    }
+   ],
+   "motion": [
+    {
+     "tag": "to-A01",
+     "images": 18,
+     "frames": 51,
+     "smallestRange": 204.66666666666666,
+     "lowestMean": 112.68609572176054,
+     "gap": 0.4991999999999995,
+     "spin": 0.13670074462890636
+    },
+    {
+     "tag": "to-B02",
+     "images": 8,
+     "frames": 31,
+     "smallestRange": 206.33333333333334,
+     "lowestMean": 124.53720375500154,
+     "gap": 0.4992000000000006,
+     "spin": 0.13058438110351567
+    },
+    {
+     "tag": "to-door",
+     "images": 23,
+     "frames": 81,
+     "smallestRange": 198,
+     "lowestMean": 123.98599569098184,
+     "gap": 0.49920000000000087,
+     "spin": 0.14894100952148448
+    },
+    {
+     "tag": "to-nook",
+     "images": 10,
+     "frames": 39,
+     "smallestRange": 182.66666666666666,
+     "lowestMean": 99.77665493357557,
+     "gap": 0.49920000000000025,
+     "spin": 0.13285842895507827
+    },
+    {
+     "tag": "to-library",
+     "images": 17,
+     "frames": 59,
+     "smallestRange": 191.33333333333334,
+     "lowestMean": 115.39959669288163,
+     "gap": 0.49920000000000037,
+     "spin": 0.14885848999023477
+    }
+   ],
+   "traffic": {
+    "plaza": 752911,
+    "street": 16226,
+    "guide": 30182,
+    "shelves": 32118,
+    "reading-nook": 9806,
+    "return": 0
+   },
+   "back": {
+    "room": "",
+    "mode": "walk",
+    "x": 4.595116552251486,
+    "z": 13.187371346973208,
+    "yaw": 9.424778139429645,
+    "pitch": 0.173,
+    "flying": false,
+    "lift": 0,
+    "elevation": 0
+   },
+   "waypoints": [
+    [
+     {
+      "room": "",
+      "mode": "walk",
+      "x": 4.32,
+      "z": 20.456869999999995,
+      "yaw": 3.141592653589793,
+      "pitch": 0.173,
+      "flying": false,
+      "lift": 0,
+      "elevation": 0
+     },
+     {
+      "room": "",
+      "mode": "walk",
+      "x": 7.499750189388216,
+      "z": 20.23516358605123,
+      "yaw": 4.782000795679638,
+      "pitch": 0.173,
+      "flying": false,
+      "lift": 0,
+      "elevation": 0
+     }
+    ],
+    [
+     {
+      "room": "",
+      "mode": "walk",
+      "x": 9.753934025870452,
+      "z": 20.243700057349752,
+      "yaw": 4.708602053003855,
+      "pitch": 0.173,
+      "flying": false,
+      "lift": 0,
+      "elevation": 0
+     }
+    ],
+    [
+     {
+      "room": "",
+      "mode": "walk",
+      "x": 4.418042550968921,
+      "z": 20.27443649294244,
+      "yaw": 1.5765565818124503,
+      "pitch": 0.173,
+      "flying": false,
+      "lift": 0,
+      "elevation": 0
+     },
+     {
+      "room": "",
+      "mode": "walk",
+      "x": 4.320798963488605,
+      "z": 13.247699341689763,
+      "yaw": 0.013838198023388065,
+      "pitch": 0.173,
+      "flying": false,
+      "lift": 0,
+      "elevation": 0
+     }
+    ],
+    [
+     {
+      "room": "",
+      "mode": "walk",
+      "x": 8.46145512408458,
+      "z": 13.150365895646916,
+      "yaw": 4.735891420679638,
+      "pitch": 0.173,
+      "flying": false,
+      "lift": 0,
+      "elevation": 0
+     },
+     {
+      "room": "",
+      "mode": "walk",
+      "x": 8.474953587813324,
+      "z": 14.14867464121462,
+      "yaw": 3.1551131614022956,
+      "pitch": 0.173,
+      "flying": false,
+      "lift": 0,
+      "elevation": 0
+     }
+    ],
+    [
+     {
+      "room": "",
+      "mode": "walk",
+      "x": 8.476999321413377,
+      "z": 13.150276737083187,
+      "yaw": 6.281136293726519,
+      "pitch": 0.173,
+      "flying": false,
+      "lift": 0,
+      "elevation": 0
+     },
+     {
+      "room": "",
+      "mode": "walk",
+      "x": 4.595116552251486,
+      "z": 13.187371346973208,
+      "yaw": 7.863537172632771,
+      "pitch": 0.173,
+      "flying": false,
+      "lift": 0,
+      "elevation": 0
+     }
+    ]
+   ]
+  },
+  "320": {
+   "width": 320,
+   "touch": true,
+   "physical": false,
+   "peak": 13117598,
+   "warnings": [],
+   "positions": [
+    {
+     "tag": "A01",
+     "title": "跟著水走，溪流裡藏著什麼？",
+     "pose": {
+      "room": "",
+      "mode": "walk",
+      "x": 7.2854912753440955,
+      "z": 20.248879630554818,
+      "yaw": 3.141592653589792,
+      "pitch": 0.173,
+      "flying": false,
+      "lift": 0,
+      "elevation": 0
+     },
+     "returned": true
+    },
+    {
+     "tag": "B02",
+     "title": "為什麼上山時，看到的樹一路在變？",
+     "pose": {
+      "room": "",
+      "mode": "walk",
+      "x": 9.97375634398284,
+      "z": 20.243730491020226,
+      "yaw": 9.424778139429627,
+      "pitch": 0.173,
+      "flying": false,
+      "lift": 0,
+      "elevation": 0
+     },
+     "returned": true
+    },
+    {
+     "tag": "outdoor-B02",
+     "title": "為什麼上山時，看到的樹一路在變？",
+     "pose": {
+      "room": "",
+      "mode": "walk",
+      "x": 8.475910684592904,
+      "z": 14.31092043176166,
+      "yaw": 3.1415926535897887,
+      "pitch": 0.173,
+      "flying": false,
+      "lift": 0,
+      "elevation": 0
+     },
+     "returned": true
+    }
+   ],
+   "motion": [
+    {
+     "tag": "to-A01",
+     "images": 15,
+     "frames": 68,
+     "smallestRange": 192.33333333333334,
+     "lowestMean": 125.63411529368976,
+     "gap": 0.4992000000000001,
+     "spin": 0.10165622711181665
+    },
+    {
+     "tag": "to-B02",
+     "images": 16,
+     "frames": 70,
+     "smallestRange": 187,
+     "lowestMean": 120.79281081408742,
+     "gap": 0.4992000000000003,
+     "spin": 0.11219978332519531
+    },
+    {
+     "tag": "to-door",
+     "images": 25,
+     "frames": 109,
+     "smallestRange": 185.33333333333334,
+     "lowestMean": 124.02097351033522,
+     "gap": 0.4992000000000004,
+     "spin": 0.11219978332519531
+    },
+    {
+     "tag": "to-nook",
+     "images": 12,
+     "frames": 52,
+     "smallestRange": 177.66666666666666,
+     "lowestMean": 98.15996847911742,
+     "gap": 0.49920000000000003,
+     "spin": 0.10618230438232423
+    },
+    {
+     "tag": "to-library",
+     "images": 17,
+     "frames": 75,
+     "smallestRange": 178.66666666666666,
+     "lowestMean": 113.41183476801473,
+     "gap": 0.49920000000000087,
+     "spin": 0.11216625976562523
+    }
+   ],
+   "traffic": {
+    "plaza": 752911,
+    "street": 16226,
+    "guide": 30182,
+    "shelves": 32118,
+    "reading-nook": 9806,
+    "return": 0
+   },
+   "back": {
+    "room": "",
+    "mode": "walk",
+    "x": 4.14051056806341,
+    "z": 13.192119076181088,
+    "yaw": 9.424778139429643,
+    "pitch": 0.173,
+    "flying": false,
+    "lift": 0,
+    "elevation": 0
+   },
+   "waypoints": [
+    [
+     {
+      "room": "",
+      "mode": "walk",
+      "x": 4.32,
+      "z": 20.08793,
+      "yaw": 3.141592653589793,
+      "pitch": 0.173,
+      "flying": false,
+      "lift": 0,
+      "elevation": 0
+     },
+     {
+      "room": "",
+      "mode": "walk",
+      "x": 7.2854912753440955,
+      "z": 20.248879630554818,
+      "yaw": 4.768091890650339,
+      "pitch": 0.173,
+      "flying": false,
+      "lift": 0,
+      "elevation": 0
+     }
+    ],
+    [
+     {
+      "room": "",
+      "mode": "walk",
+      "x": 9.97375634398284,
+      "z": 20.243730491020226,
+      "yaw": 7.855895784693302,
+      "pitch": 0.173,
+      "flying": false,
+      "lift": 0,
+      "elevation": 0
+     }
+    ],
+    [
+     {
+      "room": "",
+      "mode": "walk",
+      "x": 4.5091599231833595,
+      "z": 20.27395399489702,
+      "yaw": 7.859512361841732,
+      "pitch": 0.173,
+      "flying": false,
+      "lift": 0,
+      "elevation": 0
+     },
+     {
+      "room": "",
+      "mode": "walk",
+      "x": 4.322118220689122,
+      "z": 13.269320796903287,
+      "yaw": 3.168290102320256,
+      "pitch": 0.173,
+      "flying": false,
+      "lift": 0,
+      "elevation": 0
+     }
+    ],
+    [
+     {
+      "room": "",
+      "mode": "walk",
+      "x": 8.592027813259982,
+      "z": 13.146696736576704,
+      "yaw": 4.741099275904242,
+      "pitch": 0.173,
+      "flying": false,
+      "lift": 0,
+      "elevation": 0
+     },
+     {
+      "room": "",
+      "mode": "walk",
+      "x": 8.475910684592904,
+      "z": 14.31092043176166,
+      "yaw": 3.0421835959726016,
+      "pitch": 0.173,
+      "flying": false,
+      "lift": 0,
+      "elevation": 0
+     }
+    ],
+    [
+     {
+      "room": "",
+      "mode": "walk",
+      "x": 8.477008347554793,
+      "z": 13.140920946660907,
+      "yaw": 6.282247133570261,
+      "pitch": 0.173,
+      "flying": false,
+      "lift": 0,
+      "elevation": 0
+     },
+     {
+      "room": "",
+      "mode": "walk",
+      "x": 4.14051056806341,
+      "z": 13.192119076181088,
+      "yaw": 7.865787416773382,
+      "pitch": 0.173,
+      "flying": false,
+      "lift": 0,
+      "elevation": 0
+     }
+    ]
+   ]
+  },
+  "390": {
+   "width": 390,
+   "touch": true,
+   "physical": false,
+   "peak": 13117598,
+   "warnings": [],
+   "positions": [
+    {
+     "tag": "A01",
+     "title": "跟著水走，溪流裡藏著什麼？",
+     "pose": {
+      "room": "",
+      "mode": "walk",
+      "x": 7.2022642584701435,
+      "z": 20.248511216387826,
+      "yaw": 3.1415926535897936,
+      "pitch": 0.173,
+      "flying": false,
+      "lift": 0,
+      "elevation": 0
+     },
+     "returned": true
+    },
+    {
+     "tag": "B02",
+     "title": "為什麼上山時，看到的樹一路在變？",
+     "pose": {
+      "room": "",
+      "mode": "walk",
+      "x": 10.0207901139713,
+      "z": 20.243677711305118,
+      "yaw": 3.141592653589794,
+      "pitch": 0.173,
+      "flying": false,
+      "lift": 0,
+      "elevation": 0
+     },
+     "returned": true
+    },
+    {
+     "tag": "outdoor-B02",
+     "title": "為什麼上山時，看到的樹一路在變？",
+     "pose": {
+      "room": "",
+      "mode": "walk",
+      "x": 8.478209834195908,
+      "z": 14.309527530775991,
+      "yaw": 3.141592653589791,
+      "pitch": 0.173,
+      "flying": false,
+      "lift": 0,
+      "elevation": 0
+     },
+     "returned": true
+    }
+   ],
+   "motion": [
+    {
+     "tag": "to-A01",
+     "images": 14,
+     "frames": 62,
+     "smallestRange": 206,
+     "lowestMean": 121.65667658049263,
+     "gap": 0.49919999999999953,
+     "spin": 0.09982562255859406
+    },
+    {
+     "tag": "to-B02",
+     "images": 9,
+     "frames": 41,
+     "smallestRange": 192.66666666666666,
+     "lowestMean": 121.56653702432699,
+     "gap": 0.49920000000000037,
+     "spin": 0.09828195190429723
+    },
+    {
+     "tag": "to-door",
+     "images": 25,
+     "frames": 107,
+     "smallestRange": 195.33333333333334,
+     "lowestMean": 120.85985893897578,
+     "gap": 0.49920000000000087,
+     "spin": 0.11219978332519531
+    },
+    {
+     "tag": "to-nook",
+     "images": 11,
+     "frames": 52,
+     "smallestRange": 178.66666666666666,
+     "lowestMean": 98.45599509352958,
+     "gap": 0.49920000000000087,
+     "spin": 0.09750476074218728
+    },
+    {
+     "tag": "to-library",
+     "images": 17,
+     "frames": 76,
+     "smallestRange": 196,
+     "lowestMean": 106.77312201476336,
+     "gap": 0.49920000000000003,
+     "spin": 0.11216249084472674
+    }
+   ],
+   "traffic": {
+    "plaza": 752911,
+    "street": 16226,
+    "guide": 30182,
+    "shelves": 32118,
+    "reading-nook": 9806,
+    "return": 0
+   },
+   "back": {
+    "room": "",
+    "mode": "walk",
+    "x": 4.424017887926299,
+    "z": 13.188737060092762,
+    "yaw": 3.1415926535897896,
+    "pitch": 0.173,
+    "flying": false,
+    "lift": 0,
+    "elevation": 0
+   },
+   "waypoints": [
+    [
+     {
+      "room": "",
+      "mode": "walk",
+      "x": 4.32,
+      "z": 20.324659999999955,
+      "yaw": 3.141592653589793,
+      "pitch": 0.173,
+      "flying": false,
+      "lift": 0,
+      "elevation": 0
+     },
+     {
+      "room": "",
+      "mode": "walk",
+      "x": 7.2022642584701435,
+      "z": 20.248511216387826,
+      "yaw": 4.738802614527295,
+      "pitch": 0.173,
+      "flying": false,
+      "lift": 0,
+      "elevation": 0
+     }
+    ],
+    [
+     {
+      "room": "",
+      "mode": "walk",
+      "x": 10.0207901139713,
+      "z": 20.243677711305118,
+      "yaw": 4.7141038840585425,
+      "pitch": 0.173,
+      "flying": false,
+      "lift": 0,
+      "elevation": 0
+     }
+    ],
+    [
+     {
+      "room": "",
+      "mode": "walk",
+      "x": 4.340135861534517,
+      "z": 20.274890078611183,
+      "yaw": 1.576290773706983,
+      "pitch": 0.173,
+      "flying": false,
+      "lift": 0,
+      "elevation": 0
+     },
+     {
+      "room": "",
+      "mode": "walk",
+      "x": 4.319793297699237,
+      "z": 13.117248986114598,
+      "yaw": 3.1444348166757328,
+      "pitch": 0.173,
+      "flying": false,
+      "lift": 0,
+      "elevation": 0
+     }
+    ],
+    [
+     {
+      "room": "",
+      "mode": "walk",
+      "x": 8.330818826832404,
+      "z": 13.148848466198542,
+      "yaw": 4.704510988550729,
+      "pitch": 0.173,
+      "flying": false,
+      "lift": 0,
+      "elevation": 0
+     },
+     {
+      "room": "",
+      "mode": "walk",
+      "x": 8.478209834195908,
+      "z": 14.309527530775991,
+      "yaw": 3.2679034751229934,
+      "pitch": 0.173,
+      "flying": false,
+      "lift": 0,
+      "elevation": 0
+     }
+    ],
+    [
+     {
+      "room": "",
+      "mode": "walk",
+      "x": 8.476989165618182,
+      "z": 13.139528167541883,
+      "yaw": 0.0010433066659614465,
+      "pitch": 0.173,
+      "flying": false,
+      "lift": 0,
+      "elevation": 0
+     },
+     {
+      "room": "",
+      "mode": "walk",
+      "x": 4.424017887926299,
+      "z": 13.188737060092762,
+      "yaw": 1.5829371665292422,
+      "pitch": 0.173,
+      "flying": false,
+      "lift": 0,
+      "elevation": 0
+     }
+    ]
+   ]
+  }
+ },
+ "deck": {
+  "base": {
+   "width": 320,
+   "touch": true,
+   "physical": false,
+   "peak": 11403684,
+   "warnings": [
+    [
+     "to-sky",
+     "camera discontinuity",
+     0.6800000000000139,
+     0.7514912164572418
+    ],
+    [
+     "to-library",
+     "camera discontinuity",
+     0.6800000000000139,
+     0.7400063325626338
+    ]
+   ],
+   "positions": [
+    {
+     "tag": "start",
+     "pose": {
+      "room": "",
+      "mode": "walk",
+      "x": 4.32,
+      "z": 13.19,
+      "yaw": 3.141592653589793,
+      "pitch": 0.173,
+      "flying": false,
+      "lift": 0,
+      "elevation": 0
+     },
+     "where": "圖書館",
+     "cue": "在查詢機找「身體組成」放在哪一架。",
+     "control": "",
+     "text": "",
+     "next": "進館查架號",
+     "near": [
+      "library"
+     ],
+     "interior": false,
+     "overflow": 0
+    },
+    {
+     "tag": "at-sky",
+     "pose": {
+      "room": "",
+      "mode": "walk",
+      "x": 11.840000000000002,
+      "z": 27.96,
+      "yaw": -1.5707963267948966,
+      "pitch": 0.031,
+      "flying": false,
+      "lift": 0,
+      "elevation": 0
+     },
+     "where": "觀月台",
+     "cue": "朝東走上圓台，金色銅弧的兩端分別指向北與南。",
+     "control": "studySky",
+     "text": "操作望遠鏡",
+     "next": "到觀測桌",
+     "near": [
+      "sky"
+     ],
+     "interior": false,
+     "overflow": 0
+    },
+    {
+     "tag": "at-library",
+     "pose": {
+      "room": "",
+      "mode": "walk",
+      "x": 4.32,
+      "z": 13.19,
+      "yaw": 3.141592653589793,
+      "pitch": 0.173,
+      "flying": false,
+      "lift": 0,
+      "elevation": 0
+     },
+     "where": "圖書館",
+     "cue": "木平台是戶外閱覽角，圖書館的入口在格柵旁。",
+     "control": "",
+     "text": "",
+     "next": "進館查架號",
+     "near": [
+      "library"
+     ],
+     "interior": false,
+     "overflow": 0
+    }
+   ],
+   "motion": [
+    {
+     "tag": "to-sky",
+     "images": 32,
+     "frames": 93,
+     "smallestRange": 169.33333333333334,
+     "lowestMean": 136.91745909774917,
+     "gap": 0.6800000000000139,
+     "spin": 0.7514912164572418,
+     "distance": 35.112849558308696
+    },
+    {
+     "tag": "to-library",
+     "images": 32,
+     "frames": 91,
+     "smallestRange": 166.66666666666666,
+     "lowestMean": 96.61235376128992,
+     "gap": 0.6800000000000139,
+     "spin": 0.7400063325626338,
+     "distance": 34.836624604442655
+    }
+   ],
+   "traffic": {
+    "plaza": 743827,
+    "library": 12154,
+    "to-sky": 6821,
+    "to-library": 0,
+    "return": 0
+   }
+  },
+  "320": {
+   "width": 320,
+   "touch": true,
+   "physical": false,
+   "peak": 11391484,
+   "warnings": [],
+   "positions": [
+    {
+     "tag": "start",
+     "pose": {
+      "room": "",
+      "mode": "walk",
+      "x": 4.32,
+      "z": 13.19,
+      "yaw": 3.141592653589793,
+      "pitch": 0.173,
+      "flying": false,
+      "lift": 0,
+      "elevation": 0
+     },
+     "where": "圖書館",
+     "cue": "在查詢機找「身體組成」放在哪一架。",
+     "control": "",
+     "text": "",
+     "next": "進館查架號",
+     "near": [
+      "library"
+     ],
+     "interior": false,
+     "overflow": 0
+    },
+    {
+     "tag": "at-sky",
+     "pose": {
+      "room": "",
+      "mode": "walk",
+      "x": 11.840000000000002,
+      "z": 27.96,
+      "yaw": -1.5707963267948966,
+      "pitch": 0.031,
+      "flying": false,
+      "lift": 0,
+      "elevation": 0
+     },
+     "where": "觀月台",
+     "cue": "朝東走上圓台，金色銅弧的兩端分別指向北與南。",
+     "control": "studySky",
+     "text": "操作望遠鏡",
+     "next": "到觀測桌",
+     "near": [
+      "sky"
+     ],
+     "interior": false,
+     "overflow": 0
+    },
+    {
+     "tag": "at-library",
+     "pose": {
+      "room": "",
+      "mode": "walk",
+      "x": 4.32,
+      "z": 13.19,
+      "yaw": 3.141592653589793,
+      "pitch": 0.173,
+      "flying": false,
+      "lift": 0,
+      "elevation": 0
+     },
+     "where": "圖書館",
+     "cue": "木平台是戶外閱覽角，圖書館的入口在格柵旁。",
+     "control": "",
+     "text": "",
+     "next": "進館查架號",
+     "near": [
+      "library"
+     ],
+     "interior": false,
+     "overflow": 0
+    }
+   ],
+   "motion": [
+    {
+     "tag": "to-sky",
+     "images": 39,
+     "frames": 118,
+     "smallestRange": 169.33333333333334,
+     "lowestMean": 137.87221848685684,
+     "gap": 0.3808000000000078,
+     "spin": 0.42177421775657814,
+     "distance": 35.02706748847162
+    },
+    {
+     "tag": "to-library",
+     "images": 38,
+     "frames": 117,
+     "smallestRange": 161.33333333333334,
+     "lowestMean": 107.61199005879858,
+     "gap": 0.3808000000000078,
+     "spin": 0.4257772114970369,
+     "distance": 35.034413998848414
+    }
+   ],
+   "traffic": {
+    "plaza": 752911,
+    "library": 16226,
+    "to-sky": 6821,
+    "to-library": 0,
+    "return": 0
+   }
+  },
+  "390": {
+   "width": 390,
+   "touch": true,
+   "physical": false,
+   "peak": 11391484,
+   "warnings": [],
+   "positions": [
+    {
+     "tag": "start",
+     "pose": {
+      "room": "",
+      "mode": "walk",
+      "x": 4.32,
+      "z": 13.19,
+      "yaw": 3.141592653589793,
+      "pitch": 0.173,
+      "flying": false,
+      "lift": 0,
+      "elevation": 0
+     },
+     "where": "圖書館",
+     "cue": "在查詢機找「身體組成」放在哪一架。",
+     "control": "",
+     "text": "",
+     "next": "進館查架號",
+     "near": [
+      "library"
+     ],
+     "interior": false,
+     "overflow": 0
+    },
+    {
+     "tag": "at-sky",
+     "pose": {
+      "room": "",
+      "mode": "walk",
+      "x": 11.840000000000002,
+      "z": 27.96,
+      "yaw": -1.5707963267948966,
+      "pitch": 0.031,
+      "flying": false,
+      "lift": 0,
+      "elevation": 0
+     },
+     "where": "觀月台",
+     "cue": "朝東走上圓台，金色銅弧的兩端分別指向北與南。",
+     "control": "studySky",
+     "text": "操作望遠鏡",
+     "next": "到觀測桌",
+     "near": [
+      "sky"
+     ],
+     "interior": false,
+     "overflow": 0
+    },
+    {
+     "tag": "at-library",
+     "pose": {
+      "room": "",
+      "mode": "walk",
+      "x": 4.32,
+      "z": 13.19,
+      "yaw": 3.141592653589793,
+      "pitch": 0.173,
+      "flying": false,
+      "lift": 0,
+      "elevation": 0
+     },
+     "where": "圖書館",
+     "cue": "木平台是戶外閱覽角，圖書館的入口在格柵旁。",
+     "control": "",
+     "text": "",
+     "next": "進館查架號",
+     "near": [
+      "library"
+     ],
+     "interior": false,
+     "overflow": 0
+    }
+   ],
+   "motion": [
+    {
+     "tag": "to-sky",
+     "images": 39,
+     "frames": 114,
+     "smallestRange": 106.66666666666667,
+     "lowestMean": 150.1351430976431,
+     "gap": 0.3808000000000078,
+     "spin": 0.42651940734573524,
+     "distance": 35.00269385495957
+    },
+    {
+     "tag": "to-library",
+     "images": 39,
+     "frames": 118,
+     "smallestRange": 161.33333333333334,
+     "lowestMean": 90.15417049984667,
+     "gap": 0.3808000000000078,
+     "spin": 0.4147946484934215,
+     "distance": 35.05569391508331
+    }
+   ],
+   "traffic": {
+    "plaza": 752911,
+    "library": 16226,
+    "to-sky": 6821,
+    "to-library": 0,
+    "return": 0
+   }
+  },
+  "1280": {
+   "width": 1280,
+   "touch": false,
+   "physical": false,
+   "peak": 11391484,
+   "warnings": [],
+   "positions": [
+    {
+     "tag": "start",
+     "pose": {
+      "room": "",
+      "mode": "walk",
+      "x": 4.32,
+      "z": 13.19,
+      "yaw": 3.141592653589793,
+      "pitch": 0.173,
+      "flying": false,
+      "lift": 0,
+      "elevation": 0
+     },
+     "where": "圖書館",
+     "cue": "在查詢機找「身體組成」放在哪一架。",
+     "control": "",
+     "text": "",
+     "next": "進館查架號",
+     "near": [
+      "library"
+     ],
+     "interior": false,
+     "overflow": 0
+    },
+    {
+     "tag": "at-sky",
+     "pose": {
+      "room": "",
+      "mode": "walk",
+      "x": 11.840000000000002,
+      "z": 27.96,
+      "yaw": -1.5707963267948966,
+      "pitch": 0.031,
+      "flying": false,
+      "lift": 0,
+      "elevation": 0
+     },
+     "where": "觀月台",
+     "cue": "朝東走上圓台，金色銅弧的兩端分別指向北與南。",
+     "control": "studySky",
+     "text": "操作望遠鏡",
+     "next": "到觀測桌",
+     "near": [
+      "sky"
+     ],
+     "interior": false,
+     "overflow": 0
+    },
+    {
+     "tag": "at-library",
+     "pose": {
+      "room": "",
+      "mode": "walk",
+      "x": 4.32,
+      "z": 13.19,
+      "yaw": 3.141592653589793,
+      "pitch": 0.173,
+      "flying": false,
+      "lift": 0,
+      "elevation": 0
+     },
+     "where": "圖書館",
+     "cue": "木平台是戶外閱覽角，圖書館的入口在格柵旁。",
+     "control": "",
+     "text": "",
+     "next": "進館查架號",
+     "near": [
+      "library"
+     ],
+     "interior": false,
+     "overflow": 0
+    }
+   ],
+   "motion": [
+    {
+     "tag": "to-sky",
+     "images": 40,
+     "frames": 119,
+     "smallestRange": 98.33333333333333,
+     "lowestMean": 126.36638196368114,
+     "gap": 0.3808000000000078,
+     "spin": 0.42651940734573524,
+     "distance": 34.95069465791768
+    },
+    {
+     "tag": "to-library",
+     "images": 40,
+     "frames": 115,
+     "smallestRange": 107.33333333333333,
+     "lowestMean": 87.58764235149278,
+     "gap": 0.3808000000000078,
+     "spin": 0.4147946484934215,
+     "distance": 34.92941618937546
+    }
+   ],
+   "traffic": {
+    "plaza": 752911,
+    "library": 16226,
+    "to-sky": 6821,
+    "to-library": 0,
+    "return": 0
+   }
+  }
+ },
+ "noFolio": {
+  "1280": {
+   "width": 1280,
+   "image": "library-hidden-1280.png",
+   "pose": {
+    "room": "",
+    "mode": "walk",
+    "x": 4.32,
+    "z": 13.19,
+    "yaw": 3.141592653589793,
+    "pitch": 0.173,
+    "flying": false,
+    "lift": 0,
+    "elevation": 0
+   },
+   "sha256": "5854ea70553f51e689ab5053c278c24cbcfdac577db12572b2f336c82862ce81",
+   "choice": "圖書館",
+   "confidence": 5
+  },
+  "320": {
+   "width": 320,
+   "image": "library-hidden-320.png",
+   "pose": {
+    "room": "",
+    "mode": "walk",
+    "x": 4.32,
+    "z": 13.19,
+    "yaw": 3.141592653589793,
+    "pitch": 0.173,
+    "flying": false,
+    "lift": 0,
+    "elevation": 0
+   },
+   "sha256": "ace233feaa95be5a0db14a479662fcc704869c2ff2d928d32eca691f6c496aa0",
+   "choice": "圖書館",
+   "confidence": 5
+  },
+  "390": {
+   "width": 390,
+   "image": "library-hidden-390.png",
+   "pose": {
+    "room": "",
+    "mode": "walk",
+    "x": 4.32,
+    "z": 13.19,
+    "yaw": 3.141592653589793,
+    "pitch": 0.173,
+    "flying": false,
+    "lift": 0,
+    "elevation": 0
+   },
+   "sha256": "54484054e5cb9e369fa573fa61a4dc0128510b25be3be47058f252bf50819fda",
+   "choice": "圖書館",
+   "confidence": 5
+  }
+ },
+ "compatibility": {
+  "link-before": {
+   "width": 320,
+   "touch": true,
+   "physical": false,
+   "peak": 20843248,
+   "warnings": [],
+   "positions": [
+    {
+     "tag": "01-gate",
+     "pose": {
+      "room": "",
+      "mode": "walk",
+      "x": 4.32,
+      "z": 13.19,
+      "yaw": 3.141592653589793,
+      "pitch": 0.173,
+      "flying": false,
+      "lift": 0,
+      "elevation": 0
+     },
+     "where": "圖書館",
+     "cue": "在查詢機找「身體組成」放在哪一架。",
+     "control": "",
+     "text": "",
+     "next": "進館查架號",
+     "near": [
+      "library"
+     ],
+     "interior": false,
+     "overflow": 0
+    },
+    {
+     "tag": "02-blocked",
+     "pose": {
+      "room": "",
+      "mode": "walk",
+      "x": 4.32,
+      "z": 13.19,
+      "yaw": 3.141592653589793,
+      "pitch": 0.173,
+      "flying": false,
+      "lift": 0,
+      "elevation": 0
+     },
+     "where": "圖書館",
+     "cue": "在查詢機找「身體組成」放在哪一架。",
+     "control": "",
+     "text": "",
+     "next": "進館查架號",
+     "near": [
+      "library"
+     ],
+     "interior": false,
+     "overflow": 0
+    }
+   ],
+   "motion": [],
+   "traffic": {
+    "plaza": 762736,
+    "library": 39633,
+    "link": 0,
+    "return": 0
+   }
+  },
+  "link-joined": {
+   "width": 320,
+   "touch": true,
+   "physical": false,
+   "peak": 20850376,
+   "warnings": [],
+   "positions": [
+    {
+     "tag": "01-gate",
+     "pose": {
+      "room": "",
+      "mode": "walk",
+      "x": 4.32,
+      "z": 13.19,
+      "yaw": 3.141592653589793,
+      "pitch": 0.173,
+      "flying": false,
+      "lift": 0,
+      "elevation": 0
+     },
+     "where": "圖書館",
+     "cue": "在查詢機找「身體組成」放在哪一架。",
+     "control": "",
+     "text": "",
+     "next": "進館查架號",
+     "near": [
+      "library"
+     ],
+     "interior": false,
+     "overflow": 0
+    },
+    {
+     "tag": "02-bend",
+     "pose": {
+      "room": "",
+      "mode": "walk",
+      "x": 1.2620800000000003,
+      "z": 23.317,
+      "yaw": 4.5017838538147865,
+      "pitch": 5.091367798441599e-26,
+      "flying": false,
+      "lift": 0,
+      "elevation": 0
+     },
+     "where": "步行到觀月台",
+     "cue": "步行到觀月台",
+     "control": "",
+     "text": "",
+     "next": "停下來",
+     "near": [],
+     "interior": false,
+     "overflow": 0
+    },
+    {
+     "tag": "03-deck",
+     "pose": {
+      "room": "",
+      "mode": "walk",
+      "x": 11.840000000000002,
+      "z": 27.96,
+      "yaw": -1.5707963267948966,
+      "pitch": 0.031,
+      "flying": false,
+      "lift": 0,
+      "elevation": 0
+     },
+     "where": "觀月台",
+     "cue": "朝東走上圓台，金色銅弧的兩端分別指向北與南。",
+     "control": "studySky",
+     "text": "操作望遠鏡",
+     "next": "到觀測桌",
+     "near": [
+      "sky"
+     ],
+     "interior": false,
+     "overflow": 0
+    },
+    {
+     "tag": "04-bend",
+     "pose": {
+      "room": "",
+      "mode": "walk",
+      "x": 10.38017600000002,
+      "z": 23.317,
+      "yaw": 1.4700872775443747,
+      "pitch": 1.0421360685070752e-09,
+      "flying": false,
+      "lift": 0,
+      "elevation": 0
+     },
+     "where": "步行回圖書館",
+     "cue": "步行回圖書館",
+     "control": "",
+     "text": "",
+     "next": "停下來",
+     "near": [
+      "sky"
+     ],
+     "interior": false,
+     "overflow": 0
+    },
+    {
+     "tag": "05-back",
+     "pose": {
+      "room": "",
+      "mode": "walk",
+      "x": 4.32,
+      "z": 13.19,
+      "yaw": 3.141592653589793,
+      "pitch": 0.173,
+      "flying": false,
+      "lift": 0,
+      "elevation": 0
+     },
+     "where": "圖書館",
+     "cue": "木平台是戶外閱覽角，圖書館的入口在格柵旁。",
+     "control": "",
+     "text": "",
+     "next": "進館查架號",
+     "near": [
+      "library"
+     ],
+     "interior": false,
+     "overflow": 0
+    }
+   ],
+   "motion": [
+    {
+     "to": "sky",
+     "gap": 0.3808000000000078,
+     "distance": 33.54062580586904,
+     "frames": 99
+    },
+    {
+     "to": "library",
+     "gap": 0.3808000000000078,
+     "distance": 34.21295992625541,
+     "frames": 99
+    }
+   ],
+   "traffic": {
+    "plaza": 773007,
+    "library": 43782,
+    "link": 6821,
+    "return": 0
+   }
+  }
+ },
+ "sight": "765 clear landmark rays, 205 clear door rays",
+ "blockedAt": {
+  "room": "",
+  "mode": "walk",
+  "x": 6.098388863682053,
+  "z": 12.140482721833862,
+  "yaw": 1.5708766196542472,
+  "pitch": 0.173,
+  "flying": false,
+  "lift": 0,
+  "elevation": 0
+ }
+}

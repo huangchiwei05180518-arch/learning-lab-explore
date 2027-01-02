@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="480" height="270" viewBox="0 0 480 270"
+  text-anchor="middle" font-family="system-ui,sans-serif" font-size="20" font-weight="600">
+<title>教學醫院分流示意</title>
+<desc>由下往上看。門診與衛教共用正門，急診在左邊。向前直走，人體模型在衛教區右側。</desc>
+<rect width="480" height="270" fill="#f6f3e9"/>
+<text x="122" y="47" fill="#183b43" font-size="21">教學醫院・示意</text>
+<rect x="22" y="76" width="220" height="110" rx="5" fill="#fffdfa" stroke="#839e9a" stroke-width="2"/>
+<rect x="22" y="76" width="69" height="48" rx="5" fill="#e5ecec" stroke="#839e9a" stroke-width="2"/>
+<text x="57" y="107" fill="#183b43">病房</text>
+<rect x="95" y="76" width="72" height="48" rx="5" fill="#e5ecec" stroke="#839e9a" stroke-width="2"/>
+<text x="131" y="107" fill="#183b43">手術</text>
+<rect x="171" y="76" width="71" height="48" rx="5" fill="#e5ecec" stroke="#839e9a" stroke-width="2"/>
+<text x="206" y="107" fill="#183b43">門診</text>
+<rect x="22" y="146" width="133" height="40" rx="5" fill="#f9dbd2" stroke="#839e9a" stroke-width="2"/>
+<text x="72" y="173" fill="#183b43">檢傷</text>
+<rect x="158" y="146" width="84" height="40" rx="5" fill="#e5ecec" stroke="#839e9a" stroke-width="2"/>
+<text x="200" y="173" fill="#183b43">藥局</text>
+<rect x="246" y="105" width="208" height="81" rx="5" fill="#e4eee5" stroke="#839e9a" stroke-width="2"/>
+<rect x="252" y="17" width="196" height="86" rx="5" fill="#c9e8dd" stroke="#839e9a" stroke-width="2"/>
+<path d="M238 135h12" stroke="#fffdfa" stroke-width="10"/>
+<path d="M238 168h12" stroke="#fffdfa" stroke-width="10"/>
+<text x="282" y="159" fill="#183b43">報到</text>
+<text x="423" y="166" fill="#183b43">候診</text>
+<text x="350" y="48" fill="#126a66">衛教操作區</text>
+<text x="412" y="93" fill="#183b43">人體</text>
+<path d="M350 214V73m-10 10 10-10 10 10" fill="none" stroke="#126a66" stroke-linejoin="round" stroke-width="6"/>
+<text x="350" y="243" fill="#126a66">正門</text>
+<path d="M122 214V167m-10 10 10-10 10 10" fill="none" stroke="#a03b32" stroke-linejoin="round" stroke-width="6"/>
+<text x="122" y="243" fill="#a03b32">急診入口</text>
+</svg>

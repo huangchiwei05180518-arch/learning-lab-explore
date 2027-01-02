@@ -1,0 +1,23 @@
+const data={"salmon": {"name": "櫻花鉤吻鮭", "cardId": "formosan-landlocked-salmon", "text": "櫻花鉤吻鮭生活在冷水溪流，七家灣溪是重要棲地。牠會吃水生及落入水中的昆蟲。保護牠，不只是保護魚，也要照顧溪水與兩岸環境。", "img": "assets/eco-stream-salmon.webp", "alt": "武陵農場水中的櫻花鉤吻鮭", "credit": "實拍｜Thumbhero，武陵農場，CC BY-SA 4.0，本站縮圖", "photo": "https://commons.wikimedia.org/wiki/File:Formosan_Landlocked_Salmon_in_Wuling_Farm,_Taichung,_Taiwan.jpg", "source": "https://www.forest.gov.tw/0007996", "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/"}, "alder": {"name": "臺灣赤楊", "cardId": "formosan-alder", "text": "臺灣赤楊常見於溪流、河谷和崩塌地。它能較早在開闊地生長，這類植物稱為「先驅物種」。看近一點，葉片邊緣有細鋸齒。名字帶有臺灣，但它不是臺灣特有種。", "credit": "實拍｜如此甚好（sh_kung） · 宜蘭縣大同鄉太平村 · CC BY 4.0 · 原圖未裁切", "photo": "https://www.inaturalist.org/photos/749514173", "source": "https://taieol.tw/pages/42087/articles", "img": "assets/freshwater-alder-yilan.jpg", "alt": "臺灣赤楊葉片實拍，葉緣細鋸齒與部分蟲咬孔可見", "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"}, "dipper": {"name": "河烏", "cardId": "brown-dipper", "text": "河烏不是只在岸邊找食物。牠會潛進水裡，尋找石蠶蛾、蜉蝣等水生昆蟲。全身暗褐色，常停在溪中岩石上。這張照片攝於日本，用來對照河烏的外形，不是臺灣現地紀錄。", "credit": "實拍｜Se Lena · 日本栃木縣日光市 · CC BY 4.0 · 原圖未裁切", "photo": "https://www.inaturalist.org/photos/166749139", "source": "https://taieol.tw/pages/244684/articles", "img": "assets/freshwater-dipper-japan.jpg", "alt": "日本拍攝河烏停在溪石上的側面實拍", "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"}, "caddis": {"name": "石蠶蛾幼蟲", "cardId": "caddisfly-larva", "text": "石蠶蛾是毛翅目昆蟲，幼蟲在水中生活。先找硬質的頭部和頭後三對胸足，腹部柔軟且分節，照片裡大部分藏在護管中。不同種類可生活在溪流、泉水或靜水，有些取食藻類或有機碎屑，有些捕食小型無脊椎動物。幼蟲也會成為魚類的食物。有些種類會用絲黏合砂粒或植物碎片，做成可攜帶的護管。 先看左側管口露出的深色頭部和彎曲足。護管佔畫面大部分，腹部與其餘胸足未能清楚辨認。USGS 以美國大峽谷地區泉水生態介紹此照，供形態對照。", "credit": "實拍｜美國地質調查局（USGS） · Public Domain（公有領域） · 原圖未裁切", "photo": "https://www.usgs.gov/media/images/caddisfly-larva-limnephilus-sp", "source": "https://mdc.mo.gov/discover-nature/field-guide/caddisfly-larvae", "img": "assets/freshwater-caddis-usgs.jpg", "alt": "照片左側露出 Limnephilus 屬幼蟲的頭部與部分胸足，右方是砂粒及植物碎片組成的護管", "licenseUrl": "https://www.usgs.gov/media/images/caddisfly-larva-limnephilus-sp"}};
+if (typeof shareLegacyEcologyCards === "function") Object.assign(data, shareLegacyEcologyCards(data));
+const dialog=document.querySelector('#detail'),content=document.querySelector('#detail-content');
+const recordObservation=window.sceneObservations('freshwater-discoveries',Object.keys(data));
+const storySections={
+  alder:['habitats','閱讀文章：樹林和溪流'],
+  dipper:['habitats','閱讀文章：溪水與兩岸的生物'],
+  salmon:['habitats','閱讀文章：櫻花鉤吻鮭的棲地'],
+  caddis:['page=concept-1','閱讀文章：石縫與石蠶蛾']
+};
+function addStoryLink(id) {
+  const [section,label]=storySections[id];
+  const row=document.createElement('p');
+  const link=document.createElement('a');
+  link.href='ecosystem-freshwater-story.html#'+section;
+  link.dataset.ecoPoint=id;
+  link.textContent=label;
+  row.append(link);
+  content.append(row);
+}
+const sceneObservationNotes={"salmon":"保護牠，不只是保護魚，也要照顧溪水與兩岸環境。","alder":"看近一點，這張照片中的葉片邊緣有細鋸齒。","dipper":"這張照片攝於日本，用來對照河烏的外形，不是臺灣現地紀錄。","caddis":"先看左側管口露出的深色頭部和彎曲足。護管佔畫面大部分，腹部與其餘胸足未能清楚辨認。USGS 以美國大峽谷地區泉水生態介紹此照，供形態對照。"};
+function openSpecies(id){const d=data[id];if(!d)return;recordObservation(id);content.replaceChildren();const h=document.createElement('h2');h.id='detail-title';h.textContent=d.name;content.append(h);if(d.img){const img=document.createElement('img');img.src=d.img;img.alt=d.alt||d.credit;img.style.width='100%';img.onerror=()=>{img.replaceWith(document.createTextNode('照片未載入，可開啟下方來源。'))};content.append(img)}else{const note=document.createElement('p');note.textContent='照片暫時無法顯示，可開啟下方來源。';content.append(note)}for(const text of [d.credit,d.text,...(d.sharedEcology?[sceneObservationNotes[id]]:[])]){const p=document.createElement('p');p.textContent=text;content.append(p)}addStoryLink(id);for(const [label,url]of [['開啟實拍來源',d.photo],['圖片授權說明',d.licenseUrl],['閱讀科學來源',d.source]]){const a=document.createElement('a');a.href=url;a.target='_blank';a.rel='noopener';a.textContent=label;content.append(a,document.createElement('br'))}dialog.showModal();dialog.scrollTop=0;}
+document.querySelectorAll('[data-species]').forEach(b=>b.onclick=()=>openSpecies(b.dataset.species));document.querySelector('.close').onclick=()=>dialog.close();dialog.onclick=e=>{if(e.target===dialog){const r=dialog.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dialog.close()}};document.querySelector('#hint-toggle').onclick=e=>{const on=document.querySelector('#scene').classList.toggle('show-hints');e.currentTarget.setAttribute('aria-pressed',on);};document.querySelector('#overview').onclick=e=>{const on=document.querySelector('.scene-shell').classList.toggle('overview');e.currentTarget.setAttribute('aria-pressed',on);e.currentTarget.textContent=on?'走近探索':'看全景';};

@@ -1,0 +1,331 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head><meta name="robots" content="noindex,nofollow">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="從血液在肺和組織交換氣體開始，看懂心臟左右兩個幫浦、肺循環與體循環，以及動脈和靜脈怎麼命名。">
+  <title>血液為什麼要先經過肺？｜互動知識實驗室</title>
+  <script src="search-hit-reveal.js?v=2" defer></script>
+  <script src="article-resume-index.js?v=diagram-1" defer></script>
+  <script src="reading-progress.js?v=4" defer></script>
+  <script src="article-flow.js?v=diagram-1" defer></script>
+  <link rel="stylesheet" href="article-card-return.css">
+  <link rel="stylesheet" href="article-reading-theme.css?v=14">
+  <link rel="stylesheet" href="reader-rail-pilot.css?v=caption-1">
+  <link rel="stylesheet" href="diagram-reader.css?v=1">
+  <link rel="stylesheet" href="site-design.css?v=2">
+  <link rel="stylesheet" href="eco-story.css?v=13">
+  <script src="diagram-reader.js?v=1" defer></script>
+  <script type="module" src="human-reading-return.js?v=blood-return-2"></script>
+  <style id="circulation-page-extra">
+/* Circulation widgets use the shared tokens. --circ-low / --circ-high are the two diagram colours: relatively low and high oxygen. */
+#diagram{--circ-low:#2f6f95;--circ-high:#b5413a}
+#diagram .circ-photo img{aspect-ratio:1020/850;object-fit:cover}
+#diagram .circ-exchange svg,#diagram .circ-map svg{display:block;width:100%;height:auto}
+#diagram .circ-map{padding:var(--space-8) var(--space-8) 0;background:var(--color-card)}
+#diagram .circ-map svg{max-width:440px;margin:0 auto}
+#diagram .circ-legend{display:flex;flex-wrap:wrap;justify-content:center;gap:var(--space-4) var(--space-16);margin:0;padding:0;list-style:none;font-size:var(--fs-sm);line-height:var(--lh-snug);color:var(--color-text)}
+#diagram .circ-legend li{display:inline-flex;align-items:center;gap:var(--space-8)}
+#diagram .circ-legend i{display:inline-block;width:var(--space-24);height:var(--space-4);border-radius:var(--radius-sm)}
+#diagram .circ-legend .low{background:var(--circ-low)}
+#diagram .circ-legend .high{background:var(--circ-high)}
+/* the SVG map: light nodes, the active station takes the accent */
+#diagram .circ-map text{font-family:var(--font-sans)}
+#diagram .circ-map .node-shape{fill:var(--color-card);stroke:var(--color-line-strong);stroke-width:1.4;transition:stroke .25s,fill .25s}
+#diagram .circ-map .step-node.active .node-shape{fill:var(--color-accent-soft);stroke:var(--color-accent);stroke-width:3}
+#diagram .circ-map .node-title{font-size:20px;font-weight:var(--fw-bold);fill:var(--color-ink)}
+#diagram .circ-map .node-sub{font-size:14px;fill:var(--color-muted)}
+#diagram .circ-map .micro{font-size:14px;fill:var(--color-text)}
+#diagram .circ-map .channel{fill:none;stroke-width:5;stroke-linejoin:round;stroke-linecap:round;transition:stroke-width .25s}
+#diagram .circ-map .channel.low{stroke:var(--circ-low)}
+#diagram .circ-map .channel.high{stroke:var(--circ-high)}
+#diagram .circ-map .channel.active{stroke-width:8}
+#diagram .circ-map .channel-label{font-size:16px;font-weight:var(--fw-bold)}
+#diagram .circ-map .low-label{fill:var(--circ-low)}
+#diagram .circ-map .high-label{fill:var(--circ-high)}
+#diagram .circ-map .badge{fill:var(--color-card);stroke:var(--color-line-strong);stroke-width:1}
+#diagram .circ-map .node-num{font-size:13px;font-weight:var(--fw-bold);fill:var(--color-accent)}
+/* side panel: route list, then the controls */
+#diagram .circ-panel ol li:nth-child(-n+2) b{background:var(--circ-low)}
+#diagram .circ-panel ol li:nth-child(n+3) b{background:var(--circ-high)}
+#diagram .circ-panel ol strong{display:block;color:var(--color-ink)}
+#diagram .circ-panel .lake-controls{margin:var(--space-16) 0 0}
+#diagram .circ-panel .lake-controls button{padding:0 var(--space-8)}
+#diagram .circ-steps button[aria-current="step"]{background:var(--color-accent);border-color:var(--color-accent);color:var(--color-on-accent)}
+#diagram .circ-panel button:disabled{opacity:.5;cursor:not-allowed}
+#diagram .circ-panel .lake-current{background:var(--color-card)}
+#diagram .circ-panel .lake-current strong{display:block;font-size:var(--fs-xs);letter-spacing:.04em;color:var(--color-accent)}
+#diagram .circ-panel .lake-current p{margin:var(--space-4) 0 0}
+#diagram .circ-check .lake-controls{margin:var(--space-8) 0}
+#diagram .circ-check .lake-controls button{flex:0 1 auto;padding:0 var(--space-24)}
+#diagram .circ-check #feedback{margin:0;min-height:1.75em}
+@media(prefers-reduced-motion:reduce){#diagram .circ-map *{transition:none!important}}
+  </style>
+</head>
+<body class="continuous-article reader-rail-pilot diagram-edition theme-human mag-circulation" data-reading-mode="scroll" data-article-layout>
+<header class="article-header"><a class="article-brand" href="index.html">互動知識實驗室</a><nav aria-label="圖解導覽"><span data-article-context><a class="back" data-body-return href="human-body.html?system=circulation"><span aria-hidden="true">←</span>回到人體總圖</a></span><a href="#sources" data-diagram-sources>圖片與來源</a></nav></header>
+<main class="article-flow wrap book-main" id="diagram">
+  <!-- article-classification:start --><nav class="article-classification" aria-label="文章分類" data-reading-article="human-circulation.html">
+      <a href="articles.html?topic=human">人體</a>
+    </nav><!-- article-classification:end -->
+
+  <div class="alpine-board eco-story" id="circulation-board" role="region" aria-labelledby="circulation-title">
+    <header class="alp-hero-head" id="start"><span id="article-toc" aria-hidden="true"></span><span id="circulation-reading" aria-hidden="true"></span>
+      <p class="alp-eyebrow">人體大圖解｜血液循環</p>
+      <h1 class="alp-title" id="circulation-title">血液為什麼要先經過肺？<span>心臟的兩個幫浦與兩條迴路</span></h1>
+      <p class="alp-lead">全身的細胞都要用氧，也不斷產生二氧化碳。血液流過身體時把氧交出去，回到心臟時含氧已經變少，所以得先繞到肺換氣，才能再送往全身。先看氣體在哪裡交換，再看心臟怎麼用左右兩半推動兩條迴路，最後學會分辨動脈和靜脈。</p>
+      <p class="alp-hint-note alp-lead-hint" id="terms">帶底線的詞彙點一下可打開知識卡：<a href="eco-cards.html#heart-valves" data-term-anchor="heart-valves-lead">心臟瓣膜</a>、<a href="eco-cards.html#pulmonary-circuit" data-term-anchor="pulmonary-circuit-lead">肺循環</a>。</p>
+      <ul class="alp-chapter-nav" aria-label="章節快速跳轉">
+        <li><a href="#lung-exchange">01 氣體在哪裡交換</a></li>
+        <li><a href="#two-pumps">02 心臟的兩個幫浦</a></li>
+        <li><a href="#arteries-veins">03 動脈與靜脈</a></li>
+      </ul>
+    </header>
+
+    <section class="alp-section" id="circulation-opening" tabindex="-1" aria-labelledby="circulation-opening-title">
+      <div class="alp-section-head">
+        <span class="alp-step">開篇觀察</span>
+        <h2 id="circulation-opening-title">運氧的是紅血球</h2>
+      </div>
+      <div class="alp-figure-row alp-tall">
+        <figure class="alp-diagram-card">
+          <div class="alp-visual circ-photo">
+            <a href="assets/human/red-blood-cells.webp" data-diagram-asset aria-label="放大圖片 · 掃描電子顯微鏡下的紅血球" data-zoom-caption="掃描電子顯微照片：紅血球 · 攝影 Scootdive · CC BY-SA 3.0"><img id="sem-photo" srcset="assets/diagram-thumbs/red-blood-cells.webp 1x" src="assets/human/red-blood-cells.webp" width="1020" height="850" alt="掃描電子顯微鏡下的紅血球，每個都是扁圓盤，中央較凹。" data-article-cover="photo"></a>
+          </div>
+          <figcaption>實拍｜掃描電子顯微鏡下的紅血球，下方比例尺約 1 微米。</figcaption>
+        </figure>
+        <aside class="alp-takeaways" aria-label="照片上的三個線索">
+          <h3>從照片到整個循環</h3>
+          <ol>
+            <li><b>1</b><span><strong>扁圓盤、中央凹</strong>：這是紅血球的形狀。照片只顯示形狀，看不出含氧多少。</span></li>
+            <li><b>2</b><span><strong>血紅素帶氧</strong>：血液運送的氧，大部分和紅血球裡的血紅素結合（依據：<a href="#source-gas">OpenStax 氣體交換</a>）。</span></li>
+            <li><b>3</b><span><strong>氧會被用掉</strong>：細胞一直用氧，血流過組織就把氧交出去，必須再到肺補充（第 01 節）。</span></li>
+          </ol>
+        </aside>
+      </div>
+    </section>
+
+    <section class="alp-section" id="lung-exchange" aria-labelledby="lung-exchange-title">
+      <div class="alp-section-head">
+        <span class="alp-step">01</span>
+        <h2 id="lung-exchange-title">氣體在哪裡交換</h2>
+      </div>
+      <p class="alp-section-sub">血液在兩個地方換氣，方向剛好相反</p>
+      <div class="alp-prose">
+        <p>氣體會從分壓高的地方往分壓低的地方擴散。分壓可以想成某種氣體在那裡「有多擠」。交換都發生在最細的血管，也就是<strong>微血管</strong>：管壁很薄，氣體容易穿過（依據：<a href="#source-gas">OpenStax 氣體交換</a>）。</p>
+        <p><strong>在肺</strong>，肺泡裡的空氣氧多、二氧化碳少，氧進入血液，二氧化碳進入肺泡再被呼出。<strong>在組織</strong>，細胞一直用氧，那裡的氧少、二氧化碳多，於是氧離開血液進入細胞，二氧化碳進入血液。</p>
+      </div>
+      <figure class="alp-diagram-card">
+        <div class="alp-visual circ-exchange">
+          <svg viewBox="0 0 640 280" role="img" aria-labelledby="exchange-title exchange-desc">
+            <title id="exchange-title">肺與組織兩處微血管的氣體交換方向</title>
+            <desc id="exchange-desc">左圖：肺泡在上、微血管在下，氧向下進入血液，二氧化碳向上進入肺泡，血離開時含氧較高。右圖：微血管在上、細胞在下，氧向下進入細胞，二氧化碳向上進入血液，血離開時含氧較低。</desc>
+            <defs>
+              <marker id="ex-o2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5 0 10z" fill="#b5413a"/></marker>
+              <marker id="ex-co2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5 0 10z" fill="#2f6f95"/></marker>
+              <marker id="ex-flow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5 0 10z" fill="#4d6157"/></marker>
+              <linearGradient id="ex-lung-blood" x1="0" x2="1"><stop offset="0" stop-color="#d7e6f1"/><stop offset="1" stop-color="#f5d9d5"/></linearGradient>
+              <linearGradient id="ex-tissue-blood" x1="0" x2="1"><stop offset="0" stop-color="#f5d9d5"/><stop offset="1" stop-color="#d7e6f1"/></linearGradient>
+            </defs>
+            <rect width="640" height="280" fill="#fbf7f8"/>
+            <g font-family="system-ui, sans-serif" fill="#1f352c">
+              <text x="160" y="30" text-anchor="middle" font-size="20" font-weight="700">在肺：血取得氧</text>
+              <text x="480" y="30" text-anchor="middle" font-size="20" font-weight="700">在組織：血交出氧</text>
+            </g>
+            <path d="M320 16V264" stroke="#e6d8dc" stroke-width="2"/>
+            <!-- lung: alveolus above, capillary below -->
+            <rect x="40" y="48" width="240" height="70" rx="35" fill="#fdf0ee" stroke="#d9a9a6" stroke-width="1.5"/>
+            <text x="160" y="90" text-anchor="middle" font-family="system-ui, sans-serif" font-size="16" fill="#1f352c">肺泡（吸進的空氣）</text>
+            <rect x="24" y="172" width="272" height="40" rx="20" fill="url(#ex-lung-blood)" stroke="#b7a2a8" stroke-width="1.2"/>
+            <text x="160" y="198" text-anchor="middle" font-family="system-ui, sans-serif" font-size="16" fill="#1f352c">微血管</text>
+            <path d="M40 232H272" stroke="#4d6157" stroke-width="2" marker-end="url(#ex-flow)"/>
+            <text x="40" y="256" font-family="system-ui, sans-serif" font-size="14" fill="#4d6157">血流：含氧較低 → 較高</text>
+            <path d="M112 124V164" stroke="#b5413a" stroke-width="3" marker-end="url(#ex-o2)"/>
+            <text x="100" y="150" text-anchor="end" font-family="system-ui, sans-serif" font-size="16" font-weight="700" fill="#b5413a">O₂</text>
+            <path d="M208 166V126" stroke="#2f6f95" stroke-width="3" marker-end="url(#ex-co2)"/>
+            <text x="220" y="150" font-family="system-ui, sans-serif" font-size="16" font-weight="700" fill="#2f6f95">CO₂</text>
+            <!-- tissue: capillary above, cells below -->
+            <rect x="344" y="52" width="272" height="40" rx="20" fill="url(#ex-tissue-blood)" stroke="#b7a2a8" stroke-width="1.2"/>
+            <text x="480" y="78" text-anchor="middle" font-family="system-ui, sans-serif" font-size="16" fill="#1f352c">微血管</text>
+            <g fill="#f3e6d6" stroke="#b48a5c" stroke-width="1.4"><circle cx="400" cy="184" r="30"/><circle cx="480" cy="190" r="32"/><circle cx="560" cy="184" r="30"/></g>
+            <g fill="#8a6a52"><circle cx="400" cy="184" r="7"/><circle cx="480" cy="190" r="7"/><circle cx="560" cy="184" r="7"/></g>
+            <text x="480" y="244" text-anchor="middle" font-family="system-ui, sans-serif" font-size="16" fill="#1f352c">細胞：用氧、產生 CO₂</text>
+            <path d="M432 98V148" stroke="#b5413a" stroke-width="3" marker-end="url(#ex-o2)"/>
+            <text x="420" y="128" text-anchor="end" font-family="system-ui, sans-serif" font-size="16" font-weight="700" fill="#b5413a">O₂</text>
+            <path d="M528 150V100" stroke="#2f6f95" stroke-width="3" marker-end="url(#ex-co2)"/>
+            <text x="540" y="128" font-family="system-ui, sans-serif" font-size="16" font-weight="700" fill="#2f6f95">CO₂</text>
+            <text x="344" y="270" font-family="system-ui, sans-serif" font-size="14" fill="#4d6157">血流：含氧較高 → 較低</text>
+          </svg>
+        </div>
+        <figcaption>原創示意｜紅色箭頭是氧，藍色箭頭是二氧化碳；兩處的方向相反。非比例。</figcaption>
+      </figure>
+      <div class="alp-flow-chips" aria-label="血液為什麼先去肺"><span>組織用掉氧</span><i aria-hidden="true">→</i><span>含氧較低的血回到右心</span><i aria-hidden="true">→</i><span>先送去肺換氣</span><i aria-hidden="true">→</i><span>回到左心，再送全身</span></div>
+      <div class="alp-prose">
+        <p>這就是標題的答案：從身體回來的血已經交出一部分氧，直接再送回組織沒有用，得先經過肺。心臟因此分成左右兩半，各管一段路（第 02 節）。</p>
+      </div>
+    </section>
+
+    <div class="circulation-diagram" id="circulation-diagram" aria-label="血液循環互動圖解">
+    <section class="alp-section" id="two-pumps" aria-labelledby="two-pumps-title">
+      <div class="alp-section-head">
+        <span class="alp-step">02</span>
+        <h2 id="two-pumps-title">心臟的兩個幫浦</h2>
+      </div>
+      <p class="alp-section-sub">右心送血去肺，左心送血去全身</p>
+      <div class="alp-prose">
+        <p>心臟有四個腔室：左右各一個<strong>心房</strong>和一個<strong>心室</strong>。心房接收回來的血，心室把血推出去。左右兩半之間有一道牆（中隔）隔開，含氧較低和較高的血不會混在一起。心房和心室之間、心室的出口都有<a href="eco-cards.html#heart-valves" data-term-anchor="heart-valves-1">心臟瓣膜</a>，讓血只往一個方向流（依據：<a href="#source-openstax-heart">OpenStax 心臟構造</a>、<a href="#source-nhlbi">NHLBI 血流路徑</a>）。</p>
+        <p>右心把從身體回來的血送去肺，這段叫<a href="eco-cards.html#pulmonary-circuit" data-term-anchor="pulmonary-circuit-1">肺循環</a>；左心把從肺回來的血送往全身，這段叫<strong>體循環</strong>。兩段首尾相接，血液一直在跑，沒有固定的起點（依據：<a href="#source-double">OpenStax 雙循環</a>）。選一站，跟著箭頭走一圈。</p>
+      </div>
+      <div class="alp-figure-row alp-tall">
+        <div class="alp-diagram-card" data-interactive>
+          <div class="alp-visual circ-map">
+            <ul class="circ-legend" aria-label="圖例"><li><i class="low"></i>含氧較低</li><li><i class="high"></i>含氧較高</li></ul>
+            <svg class="map" viewBox="0 0 360 450" role="img" aria-labelledby="map-title map-desc">
+              <title id="map-title">血液連續流經組織、右心、肺與左心，再回到組織。</title>
+              <desc id="map-desc">組織用氧並產生二氧化碳，含氧較低的血經腔靜脈回右心，再經肺動脈送往肺。肺泡的氧進入血液，二氧化碳由血液進入肺泡。含氧較高的血經肺靜脈回左心，再經主動脈送往全身組織。循環沒有固定起點，藍色只代表相對低氧。</desc>
+              <defs>
+                <marker id="arrLow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="1.9" markerHeight="1.9" orient="auto-start-reverse"><path fill="#2f6f95" d="M0 0L10 5 0 10z"/></marker>
+                <marker id="arrHigh" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="1.9" markerHeight="1.9" orient="auto-start-reverse"><path fill="#b5413a" d="M0 0L10 5 0 10z"/></marker>
+              </defs>
+              <!-- The vessel paths remain visible in every state. -->
+              <path class="channel low" data-edge="right" d="M89 186 V83 Q89 73 101 73 H112" marker-end="url(#arrLow)"/>
+              <path class="channel high" data-edge="lungs" d="M248 73 H259 Q271 73 271 85 V186" marker-end="url(#arrHigh)"/>
+              <path class="channel high" data-edge="left" d="M271 270 V358 Q271 369 259 369 H248" marker-end="url(#arrHigh)"/>
+              <path class="channel low" data-edge="tissue" d="M112 369 H101 Q89 369 89 357 V270" marker-end="url(#arrLow)"/>
+              <!-- Labels name the vessel, not the colour of blood. -->
+              <text x="77" y="121" text-anchor="end" class="channel-label low-label">肺動脈</text><text x="77" y="140" text-anchor="end" class="node-sub">去肺</text>
+              <text x="281" y="121" class="channel-label high-label">肺靜脈</text><text x="281" y="140" class="node-sub">回左心</text>
+              <text x="77" y="306" text-anchor="end" class="channel-label low-label">腔靜脈</text><text x="77" y="325" text-anchor="end" class="node-sub">回右心</text>
+              <text x="281" y="306" class="channel-label high-label">主動脈</text><text x="281" y="325" class="node-sub">去全身</text>
+              <g class="step-node" data-node="lungs">
+                <rect class="node-shape" x="112" y="17" width="136" height="112" rx="13"/>
+                <text x="180" y="43" text-anchor="middle" class="node-title">肺</text><text x="180" y="61" text-anchor="middle" class="node-sub">肺泡換氣</text>
+                <rect x="123" y="71" width="38" height="42" rx="8" fill="#fdf0ee" stroke="#d9a9a6"/>
+                <rect x="199" y="71" width="38" height="42" rx="8" fill="#e3eef5" stroke="#9cbcd3"/>
+                <path d="M165 84H195" stroke="#b5413a" stroke-width="2.6" marker-end="url(#arrHigh)"/>
+                <text x="180" y="79" text-anchor="middle" font-size="12" font-weight="700" fill="#b5413a">O₂</text>
+                <path d="M195 101H165" stroke="#2f6f95" stroke-width="2.6" marker-end="url(#arrLow)"/>
+                <text x="180" y="116" text-anchor="middle" font-size="12" font-weight="700" fill="#2f6f95">CO₂</text>
+                <text x="142" y="96" text-anchor="middle" font-size="12" fill="#1f352c">肺泡</text><text x="218" y="96" text-anchor="middle" font-size="12" fill="#1f352c">血液</text>
+                <circle cx="242" cy="23" r="11" class="badge"/><text x="242" y="27" text-anchor="middle" class="node-num">3</text>
+              </g>
+              <g class="step-node" data-node="right">
+                <rect class="node-shape" x="20" y="186" width="138" height="84" rx="13"/>
+                <text x="89" y="216" text-anchor="middle" class="node-title">右心</text>
+                <text x="89" y="239" text-anchor="middle" class="node-sub">右心房 → 右心室</text><text x="89" y="258" text-anchor="middle" class="micro low-label">送血去肺</text>
+                <circle cx="26" cy="193" r="11" class="badge"/><text x="26" y="197" text-anchor="middle" class="node-num">2</text>
+              </g>
+              <g class="step-node" data-node="left">
+                <rect class="node-shape" x="202" y="186" width="138" height="84" rx="13"/>
+                <text x="271" y="216" text-anchor="middle" class="node-title">左心</text>
+                <text x="271" y="239" text-anchor="middle" class="node-sub">左心房 → 左心室</text><text x="271" y="258" text-anchor="middle" class="micro high-label">送血去全身</text>
+                <circle cx="334" cy="193" r="11" class="badge"/><text x="334" y="197" text-anchor="middle" class="node-num">4</text>
+              </g>
+              <g aria-hidden="true">
+                <path d="M180 196v64" stroke="#cdb6bd" stroke-width="3"/>
+                <text x="180" y="288" text-anchor="middle" class="node-sub">中隔</text>
+              </g>
+              <g class="step-node" data-node="tissue">
+                <rect class="node-shape" x="112" y="320" width="136" height="114" rx="13"/>
+                <g transform="translate(125 333)" fill="#f3e6d6" stroke="#b48a5c" stroke-width=".8"><circle cx="7" cy="7" r="6"/><circle cx="20" cy="7" r="6"/><circle cx="14" cy="19" r="6"/><g fill="#8a6a52" stroke="none"><circle cx="7" cy="7" r="2"/><circle cx="20" cy="7" r="2"/><circle cx="14" cy="19" r="2"/></g></g>
+                <text x="189" y="346" text-anchor="middle" class="node-title">組織</text><text x="184" y="365" text-anchor="middle" class="node-sub">細胞用氧</text><path d="M125 374H235" stroke="#e6d8dc"/>
+                <text x="180" y="394" text-anchor="middle" class="micro"><tspan fill="#b5413a" font-weight="700">O₂</tspan> 血液 → 細胞</text>
+                <text x="180" y="414" text-anchor="middle" class="micro"><tspan fill="#2f6f95" font-weight="700">CO₂</tspan> 細胞 → 血液</text>
+                <circle cx="118" cy="327" r="11" class="badge"/><text x="118" y="331" text-anchor="middle" class="node-num">1</text>
+              </g>
+            </svg>
+          </div>
+          <p class="alp-caption">原創示意｜心臟畫成左右兩塊，非人體比例；顏色只代表含氧高低。</p>
+        </div>
+        <aside class="alp-takeaways circ-panel" aria-label="四站血流與互動導覽">
+          <h3>選一站，追蹤血流</h3>
+          <ol aria-label="四站血流方向">
+            <li><b>1</b><span><strong>組織 → 右心</strong>細胞用掉氧，含氧較低的血經腔靜脈回到右心房。</span></li>
+            <li><b>2</b><span><strong>右心 → 肺</strong>右心室把血推進肺動脈，送往肺。</span></li>
+            <li><b>3</b><span><strong>肺 → 左心</strong>氧進血液、二氧化碳進肺泡，血經肺靜脈回到左心房。</span></li>
+            <li><b>4</b><span><strong>左心 → 組織</strong>左心室把血推進主動脈，分送全身。</span></li>
+          </ol>
+          <div class="lake-controls circ-steps" role="group" aria-label="選擇循環步驟"><button type="button" data-step="0">1 組織</button><button type="button" data-step="1">2 右心</button><button type="button" data-step="2">3 肺</button><button type="button" data-step="3">4 左心</button></div>
+          <div class="lake-current" id="reading" aria-live="polite" aria-atomic="true"><strong id="step-label">03 / 04 · 肺</strong><p id="step-text">肺泡周圍的微血管發生氣體交換：氧氣進入血液，二氧化碳進入肺泡並呼出。血液沿肺靜脈回左心。</p></div>
+          <div class="lake-controls circ-controls" role="group" aria-label="循環導覽控制"><button type="button" id="prev">← 上一站</button><button type="button" id="play" aria-pressed="false">▶ 自動導覽</button><button type="button" id="next">下一站 →</button></div>
+        </aside>
+      </div>
+      <details class="alp-more">
+        <summary>為什麼左心室的壁比右心室厚？</summary>
+        <div class="alp-more-body"><p>右心室只要把血送到旁邊的肺；左心室要把血推過遍布全身、路程長得多的體循環，需要更大的壓力。所以左心室的肌肉壁明顯比右心室厚（依據：<a href="#source-openstax-heart">OpenStax 心臟構造</a>、<a href="#source-nhlbi">NHLBI 血流路徑</a>）。</p></div>
+      </details>
+    </section>
+
+    <section class="alp-section" id="arteries-veins" aria-labelledby="arteries-veins-title">
+      <div class="alp-section-head">
+        <span class="alp-step">03</span>
+        <h2 id="arteries-veins-title">動脈與靜脈</h2>
+      </div>
+      <p class="alp-section-sub">命名看方向，不看含氧多少</p>
+      <div class="alp-figure-row">
+        <figure class="alp-diagram-card">
+          <div class="alp-visual">
+            <a href="assets/human/card-pulmonary.webp" data-diagram-asset aria-label="放大圖片 · 肺循環方向" data-zoom-caption="原創示意：肺循環方向 · 本站繪製"><img src="assets/human/card-pulmonary.webp" width="840" height="480" loading="lazy" alt="示意圖：右心經肺動脈到肺，再經肺靜脈回到左心。"></a>
+          </div>
+          <figcaption>原創示意｜肺循環：右心 → 肺動脈 → 肺 → 肺靜脈 → 左心。</figcaption>
+        </figure>
+        <aside class="alp-takeaways" aria-label="兩條迴路對照">
+          <h3>兩條迴路對照</h3>
+          <ol>
+            <li><b>1</b><span><strong>肺循環</strong>：右心室 → 肺動脈 → 肺 → 肺靜脈 → 左心房。</span></li>
+            <li><b>2</b><span><strong>體循環</strong>：左心室 → 主動脈 → 全身組織 → 上、下腔靜脈 → 右心房。</span></li>
+            <li><b>3</b><span><strong>命名規則</strong>：離開心臟的是動脈，回到心臟的是靜脈。</span></li>
+          </ol>
+        </aside>
+      </div>
+      <div class="alp-prose">
+        <p><strong>動脈</strong>把血帶離心臟，<strong>靜脈</strong>把血帶回心臟，命名只看方向。體循環的動脈含氧較高，容易讓人以為「動脈＝含氧多」；但肺動脈從右心出發，裝的是剛從身體回來、含氧較低的血。出生以後，肺動脈是唯一運送相對低氧血的動脈；反過來，肺靜脈帶回的是含氧較高的血（依據：<a href="#source-openstax-heart">OpenStax 心臟構造</a>、<a href="#source-nhlbi">NHLBI 血流路徑</a>）。</p>
+      </div>
+      <details class="alp-more circ-check" id="check">
+        <summary>想一想：肺動脈裡的血，含氧較高還是較低？</summary>
+        <div class="alp-more-body">
+          <div class="lake-controls choice" role="group" aria-label="選擇答案"><button type="button" data-answer="high">較高</button><button type="button" data-answer="low">較低</button></div>
+          <p id="feedback" role="status">選一個答案。</p>
+        </div>
+      </details>
+    </section>
+    </div>
+  </div>
+
+  <footer class="article-footer">
+    <div class="eco-end-bar"><p class="article-toc-return"><a href="#diagram">↑ 回到文章開頭</a></p><span data-eco-done-slot></span></div>
+    <!-- article-more:start --><aside class="article-more alp-ending-grid" id="article-more" aria-label="延伸閱讀與探索">
+      <section class="alp-ending-box">
+        <h2>相關閱讀</h2>
+        <ul>
+          <li><div class="reading-progress-card" data-recommendation-article="human-digestion.html"><a class="article-recommendation-link" data-reading-recommendation href="human-digestion.html" id="recommend-human-digestion"><span class="reading-finished-label" data-reading-finished hidden>已讀完</span><strong>一口食物吞下去後，會經過哪裡？</strong><span>追蹤一口吐司從食道到胃、小腸和大腸，分清移動、消化與吸收。</span><span class="article-recommendation-reason">共同觀念：血液運送物質</span></a><a class="reading-card-continue" data-reading-resume hidden></a></div></li>
+        </ul>
+        <p class="eco-more-link"><a class="article-series-all" href="articles.html?topic=human&amp;content=article">看更多人體文章 →</a></p>
+      </section>
+      <section class="alp-ending-box">
+        <h2>回到人體模型</h2>
+        <ul>
+          <li><a class="article-recommendation-link" data-body-return href="human-body.html?system=circulation">在人體總圖看循環系統 →</a></li>
+        </ul>
+      </section>
+    </aside><!-- article-more:end -->
+    <details class="eco-sources" id="sources-panel"><summary><h2 id="diagram-sources-title"><span id="page=sources">圖片與資料來源</span></h2><span class="eco-sources-count">照片 1 · 圖解 3 · 資料 4</span></summary><section class="eco-sources-body" id="sources" tabindex="-1" aria-labelledby="diagram-sources-title"><h3>照片與圖解</h3><ol class="eco-src-list">
+<li id="plate-1"><a class="eco-src-num" href="assets/human/red-blood-cells.webp" data-diagram-asset aria-label="放大圖片 · 掃描電子顯微鏡下的紅血球" data-zoom-caption="掃描電子顯微照片：紅血球 · 攝影 Scootdive · CC BY-SA 3.0">1</a><div><strong>掃描電子顯微照片｜紅血球</strong><span class="eco-src-use">開篇觀察。本站縮圖，未另裁切。</span><span class="eco-src-credit"><a href="https://commons.wikimedia.org/wiki/File:Red_blood_cells_(2).jpg" data-cover-credit="Scootdive · CC BY-SA 3.0">Scootdive／Wikimedia Commons 原圖</a> · <a href="https://creativecommons.org/licenses/by-sa/3.0/" data-cover-license>CC BY-SA 3.0</a></span></div></li>
+<li id="plate-2"><a class="eco-src-num" href="assets/human/card-pulmonary.webp" data-diagram-asset aria-label="放大圖片 · 肺循環方向" data-zoom-caption="原創示意：肺循環方向 · 本站繪製">2</a><div><strong>本站原創｜肺循環方向</strong><span class="eco-src-use">第 03 節，也用於「肺循環」知識卡。</span></div></li>
+<li class="eco-src-text"><div><strong>本站原創｜肺與組織的氣體交換</strong><span class="eco-src-use">第 01 節示意圖，非比例。</span></div></li>
+<li class="eco-src-text"><div><strong>本站原創｜互動循環圖</strong><span class="eco-src-use">第 02 節，心臟簡化成左右兩塊，非人體比例。</span></div></li>
+</ol>
+<h3>研究資料</h3><ul class="eco-src-list">
+<li class="eco-src-text" id="source-nhlbi"><div><strong><a href="https://www.nhlbi.nih.gov/health/heart/blood-flow">NHLBI｜How Blood Flows through the Heart</a></strong><span class="eco-src-use">用於第 02、03 節：血流經過的腔室、瓣膜與血管，肺動脈送低氧血去肺、肺靜脈帶高氧血回心，左心室產生送往全身的高壓。</span></div></li>
+<li class="eco-src-text" id="source-openstax-heart"><div><strong><a href="https://openstax.org/books/anatomy-and-physiology-2e/pages/19-1-heart-anatomy">OpenStax《Anatomy and Physiology 2e》19.1｜Heart Anatomy</a></strong><span class="eco-src-use">用於第 02、03 節：四個腔室、中隔、瓣膜讓血單向流動、左心室壁較厚的原因，以及肺動脈是出生後唯一運送相對低氧血的動脈。</span></div></li>
+<li class="eco-src-text" id="source-gas"><div><strong><a href="https://openstax.org/books/anatomy-and-physiology-2e/pages/22-4-gas-exchange">OpenStax《Anatomy and Physiology 2e》22.4｜Gas Exchange</a></strong><span class="eco-src-use">用於開篇與第 01 節：氣體依分壓差擴散、肺與組織兩處交換方向相反、氧大多和紅血球的血紅素結合。</span></div></li>
+<li class="eco-src-text" id="source-double"><div><strong><a href="https://openstax.org/books/concepts-biology/pages/16-3-circulatory-and-respiratory-systems">OpenStax《Concepts of Biology》16.3｜Circulatory and Respiratory Systems</a></strong><span class="eco-src-use">用於第 02 節：哺乳類的心臟以兩個幫浦推動肺循環與體循環（雙循環），微血管是交換物質的地方。</span></div></li>
+</ul><p class="alp-hint-note">本文是一般科學知識，不是醫療建議。</p></section></details>
+  </footer>
+</main>
+
+<script src="reader-rail-pilot.js?v=caption-1" defer></script>
+<script src="eco-story.js?v=2"></script>
+<script src="human-circulation-diagram.js?v=diagram-2"></script>
+</body>
+</html>

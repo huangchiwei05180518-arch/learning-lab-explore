@@ -1,0 +1,730 @@
+{
+ "commit": "f3d2f5419cd9dd9897fa51b10629751da260f3ee",
+ "main": "d2c6caa4a3ced3c09cc03e59591b1e91b174d0a6",
+ "purpose": "Airport-only map approach, every original stop, eight controls, exit and return to plaza. Separate from all five-stop-chain measurements. Chromium software graphics; no physical smartphone.",
+ "runs": [
+  {
+   "width": 1280,
+   "touch": false,
+   "dpr": 1,
+   "browser": "156.0.8078.79",
+   "software": false,
+   "physical": false,
+   "gzipBytes": {
+    "plaza": 810352,
+    "air-street": 19110,
+    "air-inside": 11520,
+    "air-activities": 0,
+    "return": 0,
+    "revisit-and-back": 0
+   },
+   "peak": 24656840,
+   "peakPhase": "interior-ready",
+   "limit": 25165824,
+   "maxAdmission": 24656840,
+   "admissions": [
+    [
+     "air",
+     10331436,
+     6545012,
+     16876448
+    ],
+    [
+     "air/inside",
+     16184112,
+     8472728,
+     24656840
+    ],
+    [
+     "air",
+     10359660,
+     6545012,
+     16904672
+    ]
+   ],
+   "retainedDistricts": [
+    {
+     "event": 23,
+     "id": "air/inside",
+     "background": [
+      "camp-visitor/far"
+     ],
+     "retained": 68336,
+     "doubleCountBound": 24725176
+    }
+   ],
+   "events": 76,
+   "releases": [
+    "air",
+    "air"
+   ],
+   "frames": 518,
+   "canvasSamples": 166,
+   "minMean": 77.47,
+   "largestStep": 0.4352,
+   "largestTurn": 0.3436,
+   "smoothnessWarnings": [],
+   "controls": [
+    "airDesk",
+    "airBelt",
+    "airBoard",
+    "airTray",
+    "airGate",
+    "airClaim",
+    "cabinBin",
+    "tug"
+   ],
+   "routes": {
+    "air": [
+     [
+      "航空交通區",
+      -31,
+      55.524,
+      0,
+      2.901,
+      0.207
+     ],
+     [
+      "走到等候框",
+      -31.031,
+      57.87,
+      0,
+      3.2796,
+      0.029
+     ],
+     [
+      "循箭頭到航廈",
+      -35.194,
+      61.525,
+      0,
+      2.243,
+      0.251
+     ],
+     [
+      "由正門進入",
+      -37.451,
+      64.22,
+      0,
+      2.831,
+      0.149
+     ],
+     [
+      "到服務台領票",
+      -38.39,
+      68.258,
+      0,
+      1.5708,
+      0.043
+     ],
+     [
+      "觀察行李輸送",
+      -36.064,
+      68.325,
+      0,
+      -1.6138,
+      -0.052
+     ],
+     [
+      "看航班看板",
+      -37.45,
+      66.226,
+      0,
+      3.1416,
+      0.201
+     ],
+     [
+      "送托盤過安檢",
+      -36.1,
+      71.032,
+      0,
+      -1.6298,
+      -0.123
+     ],
+     [
+      "到登機口核票",
+      -36.766,
+      74.422,
+      0,
+      -1.5708,
+      0.031
+     ],
+     [
+      "轉到抵達區找行李",
+      -39.64,
+      73.855,
+      0,
+      -0.073,
+      -0.101
+     ],
+     [
+      "坐席旁看窗外",
+      -34.201,
+      66.221,
+      0,
+      -1.913,
+      0.032
+     ],
+     [
+      "出正門到前庭",
+      -37.445,
+      61.844,
+      0,
+      -1.5708,
+      -0.059
+     ],
+     [
+      "看展示車位",
+      -38.37,
+      62.362,
+      0,
+      0.466,
+      -0.162
+     ],
+     [
+      "看客艙剖面",
+      -24.834,
+      55.729,
+      0,
+      3.1416,
+      0.275
+     ],
+     [
+      "進入展示走道",
+      -24.706,
+      59.264,
+      0,
+      2.2246,
+      0.223
+     ],
+     [
+      "看整架民航機",
+      -24.786,
+      62.263,
+      0,
+      3.0516,
+      -0.057
+     ],
+     [
+      "去行李拖車旁",
+      -31.062,
+      66.568,
+      0,
+      -0.168,
+      -0.293
+     ],
+     [
+      "側看機翼和引擎",
+      -31.498,
+      68.033,
+      0,
+      -1.778,
+      -0.075
+     ],
+     [
+      "循橘線回步道",
+      -31,
+      55.524,
+      0,
+      2.901,
+      0.207
+     ]
+    ]
+   },
+   "darkestJpeg": 76.461,
+   "geometry": [
+    "air 11190 nondegenerate triangles 833976 B including GPU",
+    "76972 low solid samples inside collision",
+    "1280 18 stops 4453 sweep samples, nearest added solid 1.1414 air-12"
+   ],
+   "same18": true,
+   "same8": true,
+   "margin": 508984,
+   "rawHashes": {
+    "walk.json": "f3ff7782ae76dfd5c63c4095e8b5968e208ffbbfdfe97ca2af59d475a0cc116b",
+    "events.json": "51c6b32553231511a39997b2d491faf1471937f029a543415032d0da5ce4aa76"
+   }
+  },
+  {
+   "width": 390,
+   "touch": true,
+   "dpr": 2,
+   "browser": "156.0.8078.79",
+   "software": false,
+   "physical": false,
+   "gzipBytes": {
+    "plaza": 810352,
+    "air-street": 19110,
+    "air-inside": 11520,
+    "air-activities": 0,
+    "return": 0,
+    "revisit-and-back": 0
+   },
+   "peak": 24656840,
+   "peakPhase": "interior-ready",
+   "limit": 25165824,
+   "maxAdmission": 24656840,
+   "admissions": [
+    [
+     "air",
+     10331436,
+     6545012,
+     16876448
+    ],
+    [
+     "air/inside",
+     16184112,
+     8472728,
+     24656840
+    ],
+    [
+     "air",
+     10359660,
+     6545012,
+     16904672
+    ]
+   ],
+   "retainedDistricts": [
+    {
+     "event": 23,
+     "id": "air/inside",
+     "background": [
+      "camp-visitor/far"
+     ],
+     "retained": 68336,
+     "doubleCountBound": 24725176
+    }
+   ],
+   "events": 76,
+   "releases": [
+    "air",
+    "air"
+   ],
+   "frames": 560,
+   "canvasSamples": 173,
+   "minMean": 97.12,
+   "largestStep": 0.4352,
+   "largestTurn": 0.3436,
+   "smoothnessWarnings": [],
+   "controls": [
+    "airDesk",
+    "airBelt",
+    "airBoard",
+    "airTray",
+    "airGate",
+    "airClaim",
+    "cabinBin",
+    "tug"
+   ],
+   "routes": {
+    "air": [
+     [
+      "航空交通區",
+      -31,
+      55.524,
+      0,
+      2.901,
+      0.207
+     ],
+     [
+      "走到等候框",
+      -31.031,
+      57.87,
+      0,
+      3.2796,
+      0.029
+     ],
+     [
+      "循箭頭到航廈",
+      -35.194,
+      61.525,
+      0,
+      2.243,
+      0.251
+     ],
+     [
+      "由正門進入",
+      -37.451,
+      64.22,
+      0,
+      2.831,
+      0.149
+     ],
+     [
+      "到服務台領票",
+      -38.39,
+      68.258,
+      0,
+      1.5708,
+      0.043
+     ],
+     [
+      "觀察行李輸送",
+      -36.064,
+      68.325,
+      0,
+      -1.6138,
+      -0.052
+     ],
+     [
+      "看航班看板",
+      -37.45,
+      66.226,
+      0,
+      3.1416,
+      0.201
+     ],
+     [
+      "送托盤過安檢",
+      -36.1,
+      71.032,
+      0,
+      -1.6298,
+      -0.123
+     ],
+     [
+      "到登機口核票",
+      -36.766,
+      74.422,
+      0,
+      -1.5708,
+      0.031
+     ],
+     [
+      "轉到抵達區找行李",
+      -39.64,
+      73.855,
+      0,
+      -0.073,
+      -0.101
+     ],
+     [
+      "坐席旁看窗外",
+      -34.201,
+      66.221,
+      0,
+      -1.913,
+      0.032
+     ],
+     [
+      "出正門到前庭",
+      -37.445,
+      61.844,
+      0,
+      -1.5708,
+      -0.059
+     ],
+     [
+      "看展示車位",
+      -38.37,
+      62.362,
+      0,
+      0.466,
+      -0.162
+     ],
+     [
+      "看客艙剖面",
+      -24.834,
+      55.729,
+      0,
+      3.1416,
+      0.275
+     ],
+     [
+      "進入展示走道",
+      -24.706,
+      59.264,
+      0,
+      2.2246,
+      0.223
+     ],
+     [
+      "看整架民航機",
+      -24.786,
+      62.263,
+      0,
+      3.0516,
+      -0.057
+     ],
+     [
+      "去行李拖車旁",
+      -31.062,
+      66.568,
+      0,
+      -0.168,
+      -0.293
+     ],
+     [
+      "側看機翼和引擎",
+      -31.498,
+      68.033,
+      0,
+      -1.778,
+      -0.075
+     ],
+     [
+      "循橘線回步道",
+      -31,
+      55.524,
+      0,
+      2.901,
+      0.207
+     ]
+    ]
+   },
+   "darkestJpeg": 99.016,
+   "geometry": [
+    "air 11190 nondegenerate triangles 833976 B including GPU",
+    "76972 low solid samples inside collision",
+    "390 18 stops 4483 sweep samples, nearest added solid 1.1414 air-12"
+   ],
+   "same18": true,
+   "same8": true,
+   "margin": 508984,
+   "rawHashes": {
+    "walk.json": "f449b7a34498425a86f7e19a66f6cfa1abdb30194b038d03a8a379da5290614b",
+    "events.json": "4aefe2a5804fa93c900ef9746280af957f2cc69dd49ae9dc33174152259d3a11"
+   }
+  },
+  {
+   "width": 320,
+   "touch": true,
+   "dpr": 2,
+   "browser": "156.0.8078.79",
+   "software": false,
+   "physical": false,
+   "gzipBytes": {
+    "plaza": 810352,
+    "air-street": 19110,
+    "air-inside": 11520,
+    "air-activities": 0,
+    "return": 0,
+    "revisit-and-back": 0
+   },
+   "peak": 24656840,
+   "peakPhase": "interior-ready",
+   "limit": 25165824,
+   "maxAdmission": 24656840,
+   "admissions": [
+    [
+     "air",
+     10331436,
+     6545012,
+     16876448
+    ],
+    [
+     "air/inside",
+     16184112,
+     8472728,
+     24656840
+    ],
+    [
+     "air",
+     10359660,
+     6545012,
+     16904672
+    ]
+   ],
+   "retainedDistricts": [
+    {
+     "event": 23,
+     "id": "air/inside",
+     "background": [
+      "camp-visitor/far"
+     ],
+     "retained": 68336,
+     "doubleCountBound": 24725176
+    }
+   ],
+   "events": 76,
+   "releases": [
+    "air",
+    "air"
+   ],
+   "frames": 551,
+   "canvasSamples": 171,
+   "minMean": 97.84,
+   "largestStep": 0.4352,
+   "largestTurn": 0.3436,
+   "smoothnessWarnings": [],
+   "controls": [
+    "airDesk",
+    "airBelt",
+    "airBoard",
+    "airTray",
+    "airGate",
+    "airClaim",
+    "cabinBin",
+    "tug"
+   ],
+   "routes": {
+    "air": [
+     [
+      "航空交通區",
+      -31,
+      55.524,
+      0,
+      2.901,
+      0.207
+     ],
+     [
+      "走到等候框",
+      -31.031,
+      57.87,
+      0,
+      3.2796,
+      0.029
+     ],
+     [
+      "循箭頭到航廈",
+      -35.194,
+      61.525,
+      0,
+      2.243,
+      0.251
+     ],
+     [
+      "由正門進入",
+      -37.451,
+      64.22,
+      0,
+      2.831,
+      0.149
+     ],
+     [
+      "到服務台領票",
+      -38.39,
+      68.258,
+      0,
+      1.5708,
+      0.043
+     ],
+     [
+      "觀察行李輸送",
+      -36.064,
+      68.325,
+      0,
+      -1.6138,
+      -0.052
+     ],
+     [
+      "看航班看板",
+      -37.45,
+      66.226,
+      0,
+      3.1416,
+      0.201
+     ],
+     [
+      "送托盤過安檢",
+      -36.1,
+      71.032,
+      0,
+      -1.6298,
+      -0.123
+     ],
+     [
+      "到登機口核票",
+      -36.766,
+      74.422,
+      0,
+      -1.5708,
+      0.031
+     ],
+     [
+      "轉到抵達區找行李",
+      -39.64,
+      73.855,
+      0,
+      -0.073,
+      -0.101
+     ],
+     [
+      "坐席旁看窗外",
+      -34.201,
+      66.221,
+      0,
+      -1.913,
+      0.032
+     ],
+     [
+      "出正門到前庭",
+      -37.445,
+      61.844,
+      0,
+      -1.5708,
+      -0.059
+     ],
+     [
+      "看展示車位",
+      -38.37,
+      62.362,
+      0,
+      0.466,
+      -0.162
+     ],
+     [
+      "看客艙剖面",
+      -24.834,
+      55.729,
+      0,
+      3.1416,
+      0.275
+     ],
+     [
+      "進入展示走道",
+      -24.706,
+      59.264,
+      0,
+      2.2246,
+      0.223
+     ],
+     [
+      "看整架民航機",
+      -24.786,
+      62.263,
+      0,
+      3.0516,
+      -0.057
+     ],
+     [
+      "去行李拖車旁",
+      -31.062,
+      66.568,
+      0,
+      -0.168,
+      -0.293
+     ],
+     [
+      "側看機翼和引擎",
+      -31.498,
+      68.033,
+      0,
+      -1.778,
+      -0.075
+     ],
+     [
+      "循橘線回步道",
+      -31,
+      55.524,
+      0,
+      2.901,
+      0.207
+     ]
+    ]
+   },
+   "darkestJpeg": 98.24,
+   "geometry": [
+    "air 11190 nondegenerate triangles 833976 B including GPU",
+    "76972 low solid samples inside collision",
+    "320 18 stops 4480 sweep samples, nearest added solid 1.1414 air-12"
+   ],
+   "same18": true,
+   "same8": true,
+   "margin": 508984,
+   "rawHashes": {
+    "walk.json": "b46aa1ba963fdd874dfd11612a27f9135c7f07563926c333867c65f5a2f96dfb",
+    "events.json": "146908a0195ed01c4133ea1a22f2ddeb40f84770b61d3028b5377cae884fe393"
+   }
+  }
+ ]
+}

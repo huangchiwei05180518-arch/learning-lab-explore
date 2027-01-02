@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="500" viewBox="0 0 800 500" role="img" aria-labelledby="title desc">
+  <title id="title">知識島嶼體育館　正門示意</title>
+  <desc id="desc">白色波浪屋頂跨過球場和泳池。進門左邊是健身房，正前方樓梯上二樓，右邊經更衣區到泳池。</desc>
+  <defs>
+    <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#8cc7cd"/><stop offset="1" stop-color="#f6f4ce"/></linearGradient>
+    <linearGradient id="glass" x2="0" y2="1"><stop stop-color="#1e515f"/><stop offset="1" stop-color="#6b9e9e"/></linearGradient>
+    <pattern id="windows" width="35" height="104" patternUnits="userSpaceOnUse">
+      <path d="M0 0V104M0 43H35" stroke="#183e4b" stroke-width="5"/>
+      <path d="M9 0V104" stroke="#db9858" stroke-width="6"/>
+    </pattern>
+  </defs>
+  <path fill="url(#sky)" d="M0 0H800V500H0Z"/>
+  <circle fill="#ffefd0" cx="589" cy="91" r="48"/>
+  <path fill="#669585" d="M0 251 100 146 252 299 373 240 484 307 717 139 800 258V406H0Z"/>
+  <path fill="#4d806f" d="M0 266 122 195 327 326 659 181 800 227V413H0Z"/>
+  <path fill="#9ab47a" d="M0 335H800V500H0Z"/><path fill="#e5d8b7" d="M0 352H800V384H0ZM343 371H457L575 500H225Z"/>
+  <path d="M50 233 75 241 100 243 125 241 150 237 175 230 200 222 225 213 250 204 275 194 300 184 325 173 350 163 375 154 400 148 425 146 450 149 475 157 500 170 525 187 550 205 575 222 600 236 625 246 650 249 675 247 700 241 725 230 750 218V354H50Z" fill="url(#glass)"/>
+  <path d="M50 233 75 241 100 243 125 241 150 237 175 230 200 222 225 213 250 204 275 194 300 184 325 173 350 163 375 154 400 148 425 146 450 149 475 157 500 170 525 187 550 205 575 222 600 236 625 246 650 249 675 247 700 241 725 230 750 218V354H50Z" fill="url(#windows)"/>
+  <path d="M50 233 75 241 100 243 125 241 150 237 175 230 200 222 225 213 250 204 275 194 300 184 325 173 350 163 375 154 400 148 425 146 450 149 475 157 500 170 525 187 550 205 575 222 600 236 625 246 650 249 675 247 700 241 725 230 750 218" fill="none" stroke="#174553" stroke-width="23" stroke-linecap="square"/>
+  <path d="M50 233 75 241 100 243 125 241 150 237 175 230 200 222 225 213 250 204 275 194 300 184 325 173 350 163 375 154 400 148 425 146 450 149 475 157 500 170 525 187 550 205 575 222 600 236 625 246 650 249 675 247 700 241 725 230 750 218" transform="translate(0 -6)" fill="none" stroke="#fff9e4" stroke-width="16" stroke-linecap="square"/>
+  <path stroke="#ca532d" stroke-width="12" d="M50 278H750"/><path stroke="#efd49f" stroke-width="15" d="M50 346H750"/>
+  <path d="M311 276H490L477 364H324Z" fill="#173d49"/>
+  <path d="M301 296H500L474 270H326Z" fill="#dc6936"/><path d="M301 296H500" stroke="#f2d697" stroke-width="6"/>
+  <path d="M333 301V365M467 301V365" stroke="#de8346" stroke-width="13"/>
+  <path d="M355 365 383 320H417L445 365" fill="#669892"/>
+  <path d="M372 339H428M365 350H435M359 361H441" stroke="#e8c78e" stroke-width="4"/>
+  <g text-anchor="middle" font-family="system-ui,sans-serif" font-weight="750">
+    <text x="400" y="108" font-size="45" fill="#164151">體育館</text>
+    <g fill="#143e4a" font-size="29">
+      <text x="172" y="436">健身房</text><text x="400" y="436">上樓跑道</text><text x="632" y="436">游泳池</text>
+    </g>
+  </g>
+</svg>

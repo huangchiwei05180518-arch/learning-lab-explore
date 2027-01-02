@@ -1,0 +1,86 @@
+Astronomy Engine 2.1.19
+Copyright Don Cross. MIT license, retained in astronomy-engine-2.1.19.js.
+https://github.com/cosinekitty/astronomy
+Distributed unchanged from the official npm package esm/astronomy.js.
+https://registry.npmjs.org/astronomy-engine/-/astronomy-engine-2.1.19.tgz
+
+HYG Database 4.1, David Nash / Astronomy Nexus
+https://github.com/astronexus/HYG-Database/tree/c7f7f883fe678cc7680169a50ccd7dcc49b060ce/hyg
+https://github.com/astronexus/HYG-Database/blob/c7f7f883fe678cc7680169a50ccd7dcc49b060ce/hyg/CURRENT/hygdata_v41.csv
+CC BY-SA 4.0, https://creativecommons.org/licenses/by-sa/4.0/
+
+assets/space/hyg-v41-mag6.json is adapted from the above catalogue and
+redistributed under the same CC BY-SA 4.0 license. The adaptation removes
+the Sun and records fainter than magnitude 6. Coordinates are converted and
+rounded. Each row contains J2000 right ascension and declination in degrees,
+visual magnitude, and proper motions in RA (including cos Dec) and Dec in
+milliarcseconds per year. An optional proper name is the last value.
+Regenerate with python build-city-star-catalog.py path/to/hygdata_v41.csv.
+
+Observatory display assets
+vendor/astronomy-sky-2.1.19.js is a reduced, bundled ESM build of the
+above Astronomy Engine, with the full MIT notice inline. It excludes the
+Pluto integrator and its state table. The island telescope uses the Sun,
+Moon and five naked-eye planets. The solar model uses heliocentric states,
+rotation axes, orbital periods and mass products for all eight planets.
+See checks/island/sky-assets.mjs. Both
+assets/space/hyg-v41-bright.bin and assets/space/hyg-v41-faint.bin
+are adaptations of hyg-v41-mag6.json. They split the display by magnitude
+and store quantized astrometry, including proper motion. The partitions
+and thumbnail rendered from them retain CC BY-SA 4.0. Credit David Nash /
+Astronomy Nexus, HYG 4.1. See checks/island/sky-assets.mjs to regenerate.
+The 24 stick figures are original diagrams for this sky viewer.
+The ground line is an original design inspired by the Royal Observatory
+Greenwich meridian, not a reconstruction of its buildings.
+https://www.rmg.co.uk/royal-observatory/attractions/stand-on-prime-meridian-line
+
+assets/space/orbit/ contains lighter versions of the existing NASA models
+used by the Earth-Moon and solar-system lessons. Their source materials
+were mapped onto a shared sphere with smaller WebP textures. The oblate
+shapes and ring radii use the original models. See checks/island/solar-assets.mjs.
+The five smaller distant maps in orbit/small are derived from those images
+using checks/island/orrery-assets.mjs. The brass tabletop, ticks, orbit
+projections, labels and angle tool are original diagrams. Surface longitude
+and lighting are illustrative. Positions are geometric, heliocentric, in
+J2000 ecliptic axes. Independent samples in checks/island/orrery-jpl.json
+are JPL Horizons vectors. See checks/island/orrery.md for the query.
+https://ssd.jpl.nasa.gov/horizons/
+https://ssd.jpl.nasa.gov/planets/phys_par.html
+https://ssd.jpl.nasa.gov/astro_par.html
+https://arxiv.org/abs/1510.07674 (IAU 2015 Resolution B3)
+https://science.nasa.gov/saturn/facts/
+Sun, Earth: NASA Science / Heliophysics Education
+https://science.nasa.gov/learn/heat/resource/sun-3d-model/
+https://science.nasa.gov/learn/heat/resource/earth-3d-model/
+Moon: NASA / VTAD https://science.nasa.gov/moon/facts/
+Mars: NASA/JPL-Caltech https://science.nasa.gov/resource/planet-mars-3d-model/
+Mercury, Venus, Jupiter, Saturn, Uranus, Neptune: NASA / VTAD
+https://science.nasa.gov/resource/mercury-3d-model/
+https://science.nasa.gov/resource/venus-3d-model/
+https://science.nasa.gov/resource/jupiter-3d-model/
+https://science.nasa.gov/resource/saturn-3d-model/
+https://science.nasa.gov/resource/uranus-3d-model/
+https://science.nasa.gov/resource/neptune-3d-model/
+https://www.nasa.gov/nasa-brand-center/images-and-media/
+Galaxy illustration (separate lesson): ESA/Gaia/DPAC, Stefan Payne-Wardenaar
+https://www.esa.int/media/the-best-milky-way-map-by-gaia
+https://creativecommons.org/licenses/by-sa/3.0/igo/
+
+Island reading-window previews (city/orrery/plates/*.webp)
+Resized and converted from the project's same-named assets by
+checks/island/orrery-assets.mjs. Full images, credits and links remain in
+mars.html and moon.html. No crops, recolouring or new annotations.
+card-lunar-mare: Gregory H. Revera, CC BY-SA 3.0. Resized preview released
+under the same licence https://creativecommons.org/licenses/by-sa/3.0/
+https://commons.wikimedia.org/wiki/File:FullMoon2010.jpg
+mars-viking-mosaic: NASA/JPL-Caltech/USGS
+https://science.nasa.gov/resource/mosaic-of-mars/
+mars-dust-devil: NASA/JPL-Caltech/University of Arizona
+https://science.nasa.gov/resource/martian-dust-devil-with-track-and-shadow/
+moon-interior: NASA / Vi Nguyen https://science.nasa.gov/moon/composition/
+moon-water: NASA https://science.nasa.gov/moon/moon-water-and-ices/
+earth-moon: NASA https://science.nasa.gov/resource/the-earth-moon-system/
+full-moon: NASA https://www.nasa.gov/image-article/full-moon-pictured-from-international-space-station-2/
+apollo-flag: NASA / Neil Armstrong https://www.nasa.gov/image-article/apollo-11-moonwalk/
+https://www.jpl.nasa.gov/jpl-image-use-policy/
+https://www.nasa.gov/nasa-brand-center/images-and-media/

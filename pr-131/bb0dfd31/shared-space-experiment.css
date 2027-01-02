@@ -1,0 +1,15 @@
+.shared-space-viewport{height:clamp(190px,41vw,380px);border-radius:.7rem;overflow:hidden;background:#0b1729}
+.shared-space-viewport .city-space-stage{position:relative;width:100%;height:100%;color:#e9f2fb}
+.shared-space-viewport .city-space-stage>canvas{display:block;width:100%;height:100%;touch-action:pan-y}
+.shared-space-viewport .city-space-mode{position:absolute;top:9px;left:10px;border-radius:5px;background:#18293cdd;border:1px solid #9bb2cc77;color:#eff6fe;font-size:.78rem;padding:3px 8px;pointer-events:none}
+.shared-space-viewport .city-phase-dial{position:absolute;bottom:8px;right:8px;display:flex;align-items:center;gap:.4rem;padding:.3rem .5rem;border:1px solid #9bb2cc77;border-radius:.38rem;background:#15263ce8;font-size:.8rem;pointer-events:none}
+.shared-space-viewport .city-phase-dial canvas{width:38px;height:38px}
+.shared-space-viewport .city-phase-dial p{margin:0}
+.shared-space-controls .city-study-row{display:flex;flex-wrap:wrap;gap:.35rem;margin:0 0 .55rem}
+.shared-space-controls button{min-height:44px;border:1px solid #66867b;border-radius:.35rem;background:#fff;color:#193c36;padding:.2rem .5rem;font:inherit}
+.shared-space-controls button[aria-pressed=true]{background:#245447;color:white}
+.shared-space-controls .city-phase-slider{display:grid;gap:.3rem}
+.shared-space-controls input{width:100%;min-height:28px;margin:0}
+.shared-space-controls [role=status]{background:#eaf0e9;border-radius:.4rem;padding:.5rem;margin-top:.45rem}
+.shared-space-controls .city-model-note{margin:.7rem 0 0;color:#50685e;font-size:.8rem}
+@media(max-width:380px){.shared-space-viewport .city-phase-dial{font-size:.74rem}.shared-space-viewport .city-phase-dial canvas{width:28px;height:28px}}

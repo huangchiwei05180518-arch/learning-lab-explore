@@ -1,0 +1,30 @@
+/* Applied only after the existing page has initialized, so a failed script remains readable. */
+html:has(body.sv-ready){height:100%;overflow:hidden}.sv-ready{height:100dvh;min-height:0;overflow:hidden;display:flex;flex-direction:column;margin:0}.sv-ready .sv-header{flex:0 0 auto;max-width:none;width:100%;min-height:44px;padding:5px 12px;margin:0;gap:8px;display:flex;align-items:center;flex-wrap:wrap;font-size:14px;line-height:1.3}.sv-header>a{min-height:36px;display:flex;align-items:center}.sv-header-title{margin-right:auto}.sv-ready>main{width:100%;max-width:none;min-height:0;flex:1;display:flex;flex-direction:column;padding:0 10px 8px;margin:0;gap:6px}.sv-ready .sv-title{font-size:clamp(17px,2.5vw,26px);font-weight:700;line-height:1.25;letter-spacing:0;margin:0;padding:0 3px;max-width:none;flex:0 0 auto}.sv-stage{position:relative;flex:1;min-height:0;width:100%;overflow:auto;display:flex;align-items:center;justify-content:center;overscroll-behavior:contain;border-radius:12px;background:#0a1c1c}.sv-stage.sv-zoomed{display:block}.sv-stage>.scene{position:relative;flex:none;margin:auto!important;max-width:none!important;aspect-ratio:auto!important;overflow:visible!important;border:0!important}.sv-stage .scene>img,.sv-stage .scene>svg{display:block!important;width:100%!important;height:100%!important;object-fit:fill!important;max-width:none!important;max-height:none!important}.sv-controls{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:5px;flex:0 0 auto;font-size:14px;line-height:1.2}.sv-controls button{font:inherit;min-height:44px;padding:6px 10px;color:#f1f4e7;background:#183b36;border:1px solid #8fa795;border-radius:8px;cursor:pointer}.sv-progress{font-size:12px;line-height:1.3;margin:0!important;padding:3px 5px}.sv-stage .hotspot,.sv-stage .spot{min-width:44px!important;min-height:44px!important;z-index:2}.sv-stage .hotspot i,.sv-stage .spot i{min-width:38px;min-height:38px}.sv-info{width:min(760px,calc(100% - 24px));max-height:90dvh;overflow:auto;background:#f5f2e5;color:#17372d;border:1px solid #8ba28e;border-radius:15px;padding:18px;line-height:1.7}.sv-info::backdrop{background:#061b1cd9}.sv-info a{color:#215b40}.sv-info p,.sv-info .eyebrow,.sv-info .note,.sv-info .art-note,.sv-info .lead{color:#375a48}.sv-info h1{font-size:26px}.sv-info h2{font-size:21px}.sv-info footer,.sv-info .intro,.sv-info section,.sv-info .reading{width:auto;margin:12px 0;padding:0;max-width:none}.sv-close{position:sticky;top:0;display:block;margin-left:auto;background:#173c32;color:white;z-index:3;min-height:44px;padding:8px 14px;border-radius:8px;border:0;cursor:pointer}.sv-info .scene-shell,.sv-info .viewport{display:none}.sv-info .toolbar:empty{display:none}.sv-ready>dialog:not(.sv-info){max-height:90dvh;overflow:auto}.sv-ready :focus-visible{outline:3px solid #e5c76d;outline-offset:2px}.sv-info :focus-visible{outline-color:#256347}.sv-stage>.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;width:100%;height:100%;margin:0}.sv-forest .card{display:flex;flex-direction:column;min-width:0;min-height:0}.sv-forest .card img{height:0;min-height:0;flex:1;object-fit:cover}.sv-forest .card div{padding:10px;flex:none}.sv-forest .card h2{font-size:clamp(16px,2vw,24px);margin:0 0 4px}.sv-forest .card strong{font-size:14px}
+@media(max-width:600px){.sv-ready .sv-header{font-size:12px;padding:4px 8px;gap:5px}.sv-ready .sv-title{font-size:18px}.sv-ready>main{padding:0 6px 6px;gap:4px}.sv-header-title{display:none}.sv-controls{gap:4px}.sv-controls button{font-size:13px;padding:6px 8px}.sv-progress{width:100%;text-align:center}.sv-stage>.grid{grid-template-columns:1fr;grid-template-rows:repeat(3,minmax(0,1fr));gap:6px}.sv-forest .card{flex-direction:row}.sv-forest .card img{width:45%;height:100%;flex:none}.sv-forest .card div{align-self:center;flex:1;padding:8px}.sv-forest .card h2{font-size:17px}.sv-stage .hotspot span,.sv-stage .spot span{font-size:12px!important}}
+@media(max-height:480px){.sv-ready .sv-title{font-size:16px}.sv-ready .sv-header{padding-block:1px}.sv-controls button{min-height:36px}.sv-progress{width:auto}.sv-stage>.grid{grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:1fr}.sv-forest .card{flex-direction:row}.sv-forest .card img{width:40%;height:100%;flex:none}.sv-forest .card h2{font-size:15px}.sv-forest .card strong{font-size:12px}}
+
+.sv-ready .scene-task {
+  flex: 0 0 auto;
+  margin: 0;
+  padding: 3px;
+  max-width: 65rem;
+  font-size: .925rem;
+  line-height: 1.45;
+}
+.sv-info [data-scene-directory] {
+  margin: .75rem 0;
+}
+.sv-info [data-scene-directory] button {
+  min-height: 44px;
+  max-width: 100%;
+}
+.sv-info .scene-place {
+  display: block;
+  margin-inline-start: .25rem;
+  font-size: .82rem;
+  line-height: 1.5;
+  color: inherit;
+}
+@media (max-height: 480px) {
+  .sv-ready .scene-task { font-size: .825rem; }
+}

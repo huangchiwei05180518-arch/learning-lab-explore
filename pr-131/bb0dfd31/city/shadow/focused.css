@@ -1,0 +1,12 @@
+.shadow-stage{position:relative;aspect-ratio:1.56;min-height:175px;max-height:54vh;background:#dbded7;overflow:hidden;border:1px solid #a9bbb4;border-radius:.7rem}
+.shadow-stage canvas{display:block;width:100%;height:100%}
+.shadow-constant,.shadow-note{font-size:.88rem}
+.shadow-reading{display:flex;gap:.55rem;flex-wrap:wrap;margin:.6rem 0 .75rem}
+.shadow-reading span{padding:.35rem .55rem;background:#edf5ef;border-radius:6px}
+.shadow-views{display:flex;flex-wrap:wrap;gap:.4rem}
+.shadow-views button{font:inherit;font-weight:650;padding:.36rem .55rem;min-height:44px;color:#14473b;background:#fff;border:1px solid #688c83;border-radius:.42rem}
+.shadow-views button[aria-pressed=true]{color:white;background:#225e50}
+.shadow-action .shadow-note,.shadow-lab .shadow-note{margin:.6rem 0 0}
+.lab-embed .shadow-lab header{display:none}
+.experiment-controls input[type=range]{display:block;width:100%;margin:.38rem 0;min-height:29px}
+@media(max-width:430px){.shadow-stage{max-height:min(31vh,210px);min-height:135px}.shadow-reading{margin:.45rem 0 0}.shadow-lab figcaption{font-size:.84rem}}

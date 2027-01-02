@@ -1,0 +1,7 @@
+/* Present only in the co-installed, reciprocal same-site candidate. */
+#knowledge-island-return {
+  display:inline-flex;align-items:center;min-height:44px;padding:5px 10px;
+  margin:1px 0 0 -10px;border-radius:6px;color:var(--ink);font-size:.91rem;
+  font-weight:650;text-decoration:underline;text-underline-offset:.18em;line-height:1.45;
+}
+#knowledge-island-return:hover { background:#e7ebe0; }

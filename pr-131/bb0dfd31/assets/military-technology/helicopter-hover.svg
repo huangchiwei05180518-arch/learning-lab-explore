@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" style="background:#fcfcf7" viewBox="0 0 600 300" role="img" aria-labelledby="hover-title hover-desc" preserveAspectRatio="xMidYMid meet">
+<title id="hover-title">直升機懸停的概念圖</title><desc id="hover-desc">左側是抽象民用直升機輪廓，虛線箭頭表示空氣向下流動。右側向上升力箭頭與向下重量箭頭等長，表示理想懸停時兩力平衡。非機型、非實拍、非工程圖。</desc>
+<rect width="600" height="300" rx="20" fill="#edf6f9"/>
+<rect x="322" y="12" width="266" height="276" rx="16" fill="#fff"/>
+<g font-family="system-ui, sans-serif" font-size="31" font-weight="700" fill="#173b54" text-anchor="middle">
+<text x="158" y="38">旋翼旋轉</text>
+<text x="455" y="38">力的平衡</text>
+</g>
+<!-- Abstract, deliberately unscaled civilian silhouette; no parts/geometry labels -->
+<g fill="#5f8293" stroke="#254d60" stroke-width="3" stroke-linejoin="round">
+<path d="M71 104 Q85 78 132 77 Q181 75 209 115 L282 92 L283 111 L216 139 Q187 164 128 162 Q82 161 65 137 Q56 120 71 104Z"/>
+<path d="M133 77 L133 65 L187 65 L187 77Z"/>
+<rect x="39" y="57" width="238" height="8" rx="4" fill="#254d60"/>
+<path d="M94 99 Q114 83 145 87 L145 123 L82 123 Q82 108 94 99Z" fill="#e4f2f5" stroke="none"/>
+</g>
+<g fill="none" stroke="#177c96" stroke-width="5" stroke-dasharray="9 7" stroke-linecap="round">
+<path d="M82 177 V236"/><path d="M158 177 V236"/><path d="M234 177 V236"/>
+</g><g fill="#177c96"><path d="M71 229 L82 245 L93 229Z"/><path d="M147 229 L158 245 L169 229Z"/><path d="M223 229 L234 245 L245 229Z"/></g>
+<text x="158" y="280" font-family="system-ui,sans-serif" font-size="30" font-weight="700" fill="#145e77" text-anchor="middle">空氣向下</text>
+<!-- two forces on one object, equal schematic arrow lengths -->
+<g fill="#17745a"><path d="M394 130 L394 78 L382 78 L406 52 L430 78 L418 78 L418 130Z"/></g>
+<g fill="#9a482e"><path d="M394 156 L394 208 L382 208 L406 234 L430 208 L418 208 L418 156Z"/></g>
+<rect x="382" y="136" width="48" height="14" rx="7" fill="#254d60"/>
+<g font-family="system-ui,sans-serif" font-size="30" font-weight="700" text-anchor="start">
+<text x="444" y="100" fill="#116149">升力</text><text x="444" y="128" fill="#116149" font-size="25">向上</text>
+<text x="444" y="195" fill="#87422c">重量</text><text x="444" y="223" fill="#87422c" font-size="25">向下</text>
+</g>
+<text x="455" y="272" font-family="system-ui,sans-serif" font-size="27" font-weight="700" fill="#173b54" text-anchor="middle">理想靜止懸停</text>
+<style>text{font-family:system-ui,sans-serif}</style></svg>

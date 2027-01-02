@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="680" height="410" viewBox="0 0 680 410" role="img" aria-labelledby="title desc">
+<title id="title">電力教學站｜虛構展示</title><desc id="desc">由市政街穿門，到觀察窗前看燈具和抽象展示件，再循原門回街。不是真實電力設施。</desc>
+<rect width="680" height="410" rx="23" fill="#e6e8d7"/>
+<path d="M38 337V220l91-49h414l99 55v135H38z" fill="#b4b9a0"/>
+<path d="M71 322V186h544v136z" fill="#c8b99c" stroke="#43505b" stroke-width="8"/>
+<path d="M73 181h540v36H73z" fill="#43505b"/>
+<path d="M105 243h161v42H105zm335 0h142v42H440z" fill="#627782"/>
+<path d="M296 227h89v94h-89z" fill="#334353"/>
+<path d="M288 325h104l45 56H243z" fill="#b88946"/>
+<circle cx="340" cy="199" r="13" fill="#f1d67f"/>
+<path d="M337 191v9h6v-9M337 206h6" fill="none" stroke="#43505b" stroke-width="3"/>
+<path d="M331 269h26l-6-9h-14z" fill="#ffd480"/><path d="M344 270v16m-8 0h16" stroke="#ffd480" stroke-width="4"/>
+<g font-family="system-ui,sans-serif" fill="#253e4b" font-weight="750">
+<text x="37" y="69" font-size="37">電力教學站</text><text x="39" y="110" font-size="21">虛構教學示意・非真實電力設施</text>
+<text x="38" y="382" font-size="16">看燈具，沿原門回街</text></g>
+</svg>

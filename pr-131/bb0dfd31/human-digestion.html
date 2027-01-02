@@ -1,0 +1,336 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head><meta name="robots" content="noindex,nofollow">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="追蹤一口吐司從口腔、食道到胃、小腸和大腸，分清移動、消化與吸收，看膽汁與胰液在哪裡加入、養分怎麼穿過腸壁。">
+  <title>一口食物吞下去後，會經過哪裡？｜互動知識實驗室</title>
+  <script src="search-hit-reveal.js?v=2" defer></script>
+  <script src="article-resume-index.js?v=diagram-1" defer></script>
+  <script src="reading-progress.js?v=4" defer></script>
+  <script src="article-flow.js?v=diagram-1" defer></script>
+  <link rel="stylesheet" href="article-card-return.css">
+  <link rel="stylesheet" href="article-reading-theme.css?v=14">
+  <link rel="stylesheet" href="reader-rail-pilot.css?v=caption-1">
+  <link rel="stylesheet" href="diagram-reader.css?v=1">
+  <link rel="stylesheet" href="site-design.css?v=2">
+  <link rel="stylesheet" href="eco-story.css?v=13">
+  <script src="diagram-reader.js?v=1" defer></script>
+  <script type="module" src="human-reading-return.js?v=blood-return-2"></script>
+  <style id="digestion-page-extra">
+/* Digestion widgets use the shared tokens. The three arrow colours (food, juice, absorption) are the diagram's own key. */
+#diagram{--dg-food:#9b4d25;--dg-juice:#226e70;--dg-abs:#77469a}
+#diagram .dg-map{padding:var(--space-8) var(--space-8) 0;background:var(--color-card)}
+#diagram .dg-legend{display:flex;flex-wrap:wrap;justify-content:center;gap:var(--space-4) var(--space-16);margin:0 0 var(--space-8);padding:0;list-style:none;font-size:var(--fs-sm);line-height:var(--lh-snug);color:var(--color-text)}
+#diagram .dg-legend li{display:inline-flex;align-items:center;gap:var(--space-8)}
+#diagram .dg-legend i{display:inline-block;width:var(--space-24);border-top:var(--space-4) solid var(--dg-food)}
+#diagram .dg-legend .juice-key{border-top:3px dashed var(--dg-juice)}
+#diagram .dg-legend .abs-key{border-top:3px solid var(--dg-abs)}
+#diagram .digest-svg{display:block;width:100%;max-width:400px;height:auto;margin:0 auto}
+#diagram .digest-svg text{font-family:var(--font-sans);font-size:16px;font-weight:var(--fw-medium);fill:var(--color-ink)}
+#diagram .digest-svg .caption{font-size:14px;font-weight:var(--fw-regular);fill:var(--color-muted)}
+#diagram .digest-svg .food-flow{stroke:var(--dg-food);stroke-width:4;fill:none;stroke-linecap:round;stroke-linejoin:round}
+#diagram .digest-svg .juice-flow{stroke:var(--dg-juice);stroke-width:3;stroke-dasharray:6 4;fill:none}
+#diagram .digest-svg .abs-flow{stroke:var(--dg-abs);stroke-width:2.8;fill:none}
+#diagram .digest-svg .organ{fill:#fff6e8;stroke:#a67555;stroke-width:1.7;transition:stroke .25s}
+#diagram .digest-svg .subbox{fill:#edf5eb;stroke:#8ab2a6;stroke-width:1.4}
+#diagram .digest-svg .absbox{fill:#f3eafb;stroke:#b49dc7;stroke-width:1.4}
+#diagram .digest-svg .station.active :is(.organ,.subbox,.absbox){stroke:var(--color-accent);stroke-width:3.5}
+#diagram .dg-panel ol li:nth-child(n) b{background:var(--dg-food)}
+#diagram .dg-panel ol li:nth-child(3) b{background:var(--dg-juice)}
+#diagram .dg-panel ol li:nth-child(4) b{background:var(--dg-abs)}
+#diagram .dg-panel ol strong{display:block;color:var(--color-ink)}
+#diagram .dg-panel .lake-controls{margin:var(--space-16) 0 0}
+#diagram .dg-panel .lake-controls button{padding:0 var(--space-8)}
+#diagram .lake-controls[hidden]{display:none}
+#diagram .dg-panel .lake-current{background:var(--color-card)}
+#diagram .dg-panel .lake-current strong{display:block;font-size:var(--fs-xs);letter-spacing:.04em;color:var(--color-accent)}
+#diagram .dg-panel .lake-current p{margin:var(--space-4) 0 0}
+#diagram .dg-histology img{aspect-ratio:4/3;object-fit:cover}
+/* three nutrients side by side, open columns under a rule */
+#diagram .dg-nutrients{list-style:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--space-24);margin:var(--space-16) 0 var(--space-24);padding:0}
+#diagram .dg-nutrients li{min-width:0;border-top:2px solid var(--color-line-strong);padding:var(--space-16) 0 0}
+#diagram .dg-nutrients h3{margin:0 0 var(--space-8)!important;font-size:var(--fs-h3)!important;color:var(--color-ink)}
+#diagram .dg-nutrients p{margin:0 0 var(--space-4);font-size:var(--fs-sm);line-height:var(--lh-snug);color:var(--color-text)}
+#diagram .dg-nutrients p:last-child{margin:var(--space-8) 0 0;font-weight:var(--fw-medium);color:var(--color-accent)}
+#diagram .dg-water svg{display:block;width:100%;height:auto}
+@media(max-width:780px){#diagram .dg-nutrients{grid-template-columns:minmax(0,1fr);gap:var(--space-16)}}
+@media(prefers-reduced-motion:reduce){#diagram .digest-svg *{transition:none!important}}
+  </style>
+</head>
+<body class="continuous-article reader-rail-pilot diagram-edition theme-human" data-reading-mode="scroll" data-article-layout>
+<header class="article-header"><a class="article-brand" href="index.html">互動知識實驗室</a><nav aria-label="圖解導覽"><span data-article-context><a class="back" data-body-return href="human-body.html?system=digestion"><span aria-hidden="true">←</span>回到人體總圖</a></span><a href="#sources" data-diagram-sources>圖片與來源</a></nav></header>
+<main class="article-flow wrap book-main" id="diagram">
+  <!-- article-classification:start --><nav class="article-classification" aria-label="文章分類" data-reading-article="human-digestion.html">
+      <a href="articles.html?topic=human">人體</a>
+    </nav><!-- article-classification:end -->
+
+  <div class="alpine-board eco-story" id="digestion-board" role="region" aria-labelledby="digestion-title">
+    <header class="alp-hero-head" id="start"><span id="article-toc" aria-hidden="true"></span><span id="digestion-reading" aria-hidden="true"></span>
+      <p class="alp-eyebrow">人體大圖解｜消化與吸收</p>
+      <h1 class="alp-title" id="digestion-title">一口食物吞下去後，會經過哪裡？<span>分清移動、消化與吸收</span></h1>
+      <p class="alp-lead">吃下一口吐司，它會走進一條從口腔通到肛門的長管子，也就是消化道。沿路有三件事：食物被推著往前（移動），大分子被切成小分子（消化），小分子穿過腸壁進入身體（吸收）。肝、膽囊和胰臟也屬於消化系統，但食物不經過它們，它們只把消化液送進小腸。</p>
+      <p class="alp-hint-note alp-lead-hint" id="terms">帶底線的詞彙點一下可打開知識卡：<a href="eco-cards.html#gut-peristalsis" data-term-anchor="gut-peristalsis-lead">蠕動</a>、<a href="eco-cards.html#intestinal-villi" data-term-anchor="intestinal-villi-lead">小腸絨毛</a>。</p>
+      <ul class="alp-chapter-nav" aria-label="章節快速跳轉">
+        <li><a href="#route">01 一條管子，三件事</a></li>
+        <li><a href="#mouth-stomach">02 從口腔到胃</a></li>
+        <li><a href="#small-gut">03 小腸：分解與吸收</a></li>
+        <li><a href="#large-gut">04 大腸：回收水分</a></li>
+      </ul>
+    </header>
+
+    <section class="alp-section" id="route" tabindex="-1" aria-labelledby="route-title">
+      <div class="alp-section-head">
+        <span class="alp-step">01</span>
+        <h2 id="route-title">一條管子，三件事</h2>
+      </div>
+      <p class="alp-section-sub">食物走的路，和消化液走的路不一樣</p>
+      <div class="alp-prose">
+        <p>消化道是一串中空器官連成的管子：口腔、食道、胃、小腸、大腸，最後到肛門。肝、胰臟和膽囊是實心的器官，從旁邊用細管把消化液送進小腸（依據：<a href="#source-niddk">NIDDK 消化系統</a>）。下圖的棕色實線是食物的路，綠色虛線是消化液，紫色是養分離開腸道的方向。</p>
+      </div>
+      <div class="alp-figure-row alp-tall" id="digestion-diagram" aria-label="食物消化與吸收互動圖解">
+        <div class="alp-diagram-card" data-interactive>
+          <div class="alp-visual dg-map">
+            <ul class="dg-legend" aria-label="三種箭頭圖例"><li><i aria-hidden="true"></i>食物路線</li><li><i class="juice-key" aria-hidden="true"></i>消化液加入</li><li><i class="abs-key" aria-hidden="true"></i>養分吸收</li></ul>
+    <svg class="digest-svg" viewBox="0 0 360 556" role="img" aria-labelledby="digest-title digest-desc">
+      <title id="digest-title">食物在一條相連的消化道向前移動，消化液從旁支加入，養分在小腸跨過上皮。</title>
+      <desc id="digest-desc">口腔咀嚼與唾液開始分解澱粉、食道蠕動推送到胃、胃攪拌成食糜，十二指腸接收肝與膽囊送出的膽汁以及胰臟的胰液。小腸繼續消化，在絨毛處葡萄糖跨過上皮進微血管，脂肪的消化產物主要經淋巴管。剩餘內容物進大腸回收剩下的大部分水與鹽，再通過直腸肛門。示意非人體比例。</desc>
+      <defs>
+        <marker id="digest-arr-food" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="2.2" markerHeight="2.2" orient="auto"><path fill="#9b4d25" d="M0 0L10 5 0 10Z"/></marker>
+        <marker id="digest-arr-juice" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="2.4" markerHeight="2.4" orient="auto"><path fill="#226e70" d="M0 0L10 5 0 10Z"/></marker>
+        <marker id="digest-arr-abs" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="2.6" markerHeight="2.6" orient="auto"><path fill="#77469a" d="M0 0L10 5 0 10Z"/></marker>
+      </defs>
+      <!-- Connected lumen: food never enters liver, gallbladder, pancreas or blood as a food bolus. -->
+      <g class="food-flow" marker-end="url(#digest-arr-food)">
+        <path d="M88 65V78"/><path d="M88 129V143"/><path d="M88 202V216"/>
+        <path d="M88 267V284"/><path d="M88 385V401"/><path d="M88 474V494"/>
+      </g>
+      <g class="station" data-digest-node="mouth">
+        <rect class="organ" x="12" y="13" width="152" height="52" rx="15"/>
+        <path d="M31 33Q50 22 67 33Q48 48 31 33Z" fill="#e4a184" stroke="#98563a" stroke-width="1.2"/>
+        <path d="M36 32H61" stroke="#fff8e9" stroke-width="2"/>
+        <text x="120" y="33" text-anchor="middle">口腔</text><text x="120" y="52" text-anchor="middle" class="caption">咀嚼、唾液</text>
+      </g>
+      <g class="station" data-digest-node="esophagus">
+        <rect class="organ" x="12" y="78" width="152" height="51" rx="12"/>
+        <path d="M25 87V119M42 87V119" stroke="#d29b7c" stroke-width="5" fill="none"/>
+        <path d="M26 96L33 102 41 96M26 108L33 114 41 108" stroke="#9b4d25" stroke-width="1.7" fill="none"/>
+        <text x="120" y="99" text-anchor="middle">食道</text><text x="120" y="118" text-anchor="middle" class="caption">蠕動推進</text>
+      </g>
+      <g class="station" data-digest-node="stomach">
+        <rect class="organ" x="12" y="143" width="152" height="59" rx="12"/>
+        <path d="M31 149V163Q20 181 35 194Q58 202 68 177Q72 159 55 158L48 153V149L40 149V162Q42 169 48 172Q52 181 40 185" fill="#e6a18a" stroke="#9c553c" stroke-width="1.6" stroke-linejoin="round"/>
+        <text x="120" y="168" text-anchor="middle">胃</text><text x="120" y="188" text-anchor="middle" class="caption">攪拌成食糜</text>
+      </g>
+      <g class="station" data-digest-node="duodenum">
+        <rect class="organ" x="12" y="216" width="152" height="51" rx="12"/>
+        <path d="M27 225Q45 225 45 236V246Q45 256 57 256H64" fill="none" stroke="#d29b7c" stroke-width="7" stroke-linecap="round"/>
+        <text x="120" y="236" text-anchor="middle">十二指腸</text><text x="120" y="255" text-anchor="middle" class="caption">小腸起點</text>
+      </g>
+      <g class="station" data-digest-node="secretions">
+        <rect class="subbox" x="204" y="125" width="145" height="64" rx="11"/>
+        <text x="276" y="148" text-anchor="middle">肝／膽囊</text>
+        <text x="276" y="169" text-anchor="middle" class="caption">膽汁：乳化脂肪</text>
+        <rect class="subbox" x="204" y="205" width="145" height="58" rx="11"/>
+        <text x="276" y="226" text-anchor="middle">胰臟</text>
+        <text x="276" y="247" text-anchor="middle" class="caption">胰液含消化酵素</text>
+        <path class="juice-flow" d="M204 155H184V233H164" marker-end="url(#digest-arr-juice)"/>
+        <path class="juice-flow" d="M204 235H164" marker-end="url(#digest-arr-juice)"/>
+        <text x="275" y="113" text-anchor="middle" class="caption">旁支只送消化液</text>
+      </g>
+      <g class="station" data-digest-node="small">
+        <rect class="organ" x="12" y="284" width="152" height="101" rx="13"/>
+        <text x="88" y="309" text-anchor="middle">小腸</text>
+        <path d="M33 322H130Q142 322 142 332Q142 342 130 342H42Q30 342 30 352Q30 362 42 362H143" fill="none" stroke="#dfb28b" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M35 322H129Q140 322 140 332Q140 342 129 342H43Q32 342 32 352Q32 362 43 362H138" fill="none" stroke="#9b4d25" stroke-width="2.5" stroke-linecap="round" marker-end="url(#digest-arr-food)"/>
+        <text x="88" y="379" text-anchor="middle" class="caption">消化與主要吸收</text>
+      </g>
+      <g class="station" data-digest-node="absorption">
+        <rect class="absbox" x="197" y="286" width="152" height="190" rx="12"/>
+        <text x="273" y="311" text-anchor="middle">小腸絨毛放大</text>
+        <text x="273" y="333" text-anchor="middle" class="caption">腸腔：葡萄糖</text>
+        <g fill="#9b4d25"><circle cx="223" cy="344" r="3.5"/><circle cx="235" cy="350" r="3.5"/><circle cx="247" cy="342" r="3.5"/></g>
+        <path d="M212 390V379Q218 349 227 349Q236 349 241 379Q248 349 258 349Q267 349 273 379Q280 349 290 349Q299 349 304 379Q313 349 324 349Q334 349 338 378V390Z" fill="#eabfa4" stroke="#9c6c54" stroke-width="1.7"/>
+        <path d="M230 377V358M257 377V358M291 377V358M324 377V358" stroke="#f5e2b6" stroke-width="4" stroke-linecap="round"/>
+        <path d="M229 378H320V399H226Z" fill="#bc7676" stroke="#9b5555" stroke-width="1.2"/>
+        <path d="M284 378V395H326" stroke="#719485" stroke-width="5" fill="none" stroke-linecap="round"/>
+        <path class="abs-flow" d="M231 346V390" marker-end="url(#digest-arr-abs)"/>
+        <text x="273" y="419" text-anchor="middle" class="caption">微血管 → 血流</text>
+        <text x="273" y="443" text-anchor="middle" class="caption">另有淋巴管</text>
+        <text x="273" y="465" text-anchor="middle" class="caption">養分跨過腸上皮</text>
+        <path d="M164 335H197" stroke="#85728b" stroke-width="1.4" stroke-dasharray="3 4" fill="none"/>
+      </g>
+      <g class="station" data-digest-node="large">
+        <rect class="organ" x="12" y="401" width="152" height="73" rx="12"/>
+        <text x="88" y="427" text-anchor="middle">大腸</text>
+        <text x="88" y="448" text-anchor="middle" class="caption">回收剩下的水、鹽</text>
+        <path class="abs-flow" d="M144 459H168" marker-end="url(#digest-arr-abs)"/>
+      </g>
+      <g class="station" data-digest-node="exit">
+        <rect class="organ" x="12" y="494" width="152" height="52" rx="14"/>
+        <text x="88" y="515" text-anchor="middle">直腸／肛門</text>
+        <text x="88" y="536" text-anchor="middle" class="caption">剩餘內容物排出</text>
+      </g>
+          </svg>
+          </div>
+          <p class="alp-caption">原創示意｜器官排成一直線方便對照，非人體比例與位置。</p>
+        </div>
+        <aside class="alp-takeaways dg-panel" aria-label="四站導讀與互動">
+          <h3>沿食物路線，選一站</h3>
+          <ol aria-label="循食物路線閱讀">
+            <li><b>1</b><span><strong>食道：往前送</strong>口腔咀嚼，唾液開始分解澱粉；食道靠蠕動把食團推向胃。</span></li>
+            <li><b>2</b><span><strong>胃：攪拌</strong>胃把食物和胃液混成稀糊狀的食糜，蛋白質開始分解。</span></li>
+            <li><b>3</b><span><strong>小腸：消化與吸收</strong>膽汁、胰液在十二指腸加入；大部分養分在小腸穿過腸壁。</span></li>
+            <li><b>4</b><span><strong>大腸：回收水分</strong>再吸收剩下的水和鹽，剩餘物變成糞便排出。</span></li>
+          </ol>
+          <div class="lake-controls" id="check" data-digest-controls hidden role="group" aria-label="選擇要觀察的器官"><button type="button" id="swallow" data-digest-step="push" aria-pressed="false">食道</button><button type="button" id="stomach" data-digest-step="mix" aria-pressed="false">胃</button><button type="button" id="small-intestine" data-digest-step="absorb" aria-pressed="false">小腸</button><button type="button" id="large-intestine" data-digest-step="water" aria-pressed="false">大腸</button></div>
+          <div class="lake-current" aria-live="polite" aria-atomic="true"><strong id="digest-step-label">先看整體</strong><p id="digest-step-text">移動是沿管子往前走；消化是把大分子分解成小分子；吸收是小分子穿過腸壁，進入血液或淋巴。</p></div>
+        </aside>
+      </div>
+    </section>
+
+    <section class="alp-section" id="mouth-stomach" aria-labelledby="mouth-stomach-title">
+      <div class="alp-section-head">
+        <span class="alp-step">02</span>
+        <h2 id="mouth-stomach-title">從口腔到胃</h2>
+      </div>
+      <p class="alp-section-sub">先切碎、往前推，再攪拌成食糜</p>
+      <div class="alp-prose">
+        <p>牙齒把吐司切碎，唾液把它弄濕、好吞嚥；唾液裡還有一種酵素，會開始分解吐司裡的澱粉。吞下去後，食團進入食道，食道靠<a href="eco-cards.html#gut-peristalsis" data-term-anchor="gut-peristalsis-1">蠕動</a>往前推（依據：<a href="#source-niddk">NIDDK 消化系統</a>）。</p>
+      </div>
+      <div class="alp-figure-row">
+        <figure class="alp-diagram-card">
+          <div class="alp-visual">
+            <a href="assets/human/card-peristalsis.webp" data-diagram-asset aria-label="放大圖片 · 蠕動示意" data-zoom-caption="原創示意：蠕動 · 本站繪製"><img src="assets/human/card-peristalsis.webp" width="840" height="480" loading="lazy" alt="示意圖：食團後方的管壁收縮變窄，前方較寬，箭頭指向胃。"></a>
+          </div>
+          <figcaption>原創示意｜食團後方的管壁縮緊，前方放鬆，食團被往胃推。</figcaption>
+        </figure>
+        <aside class="alp-takeaways" aria-label="蠕動的三個步驟">
+          <h3>蠕動怎麼推</h3>
+          <ol>
+            <li><b>1</b><span><strong>後方收縮</strong>：食團後面的一圈肌肉縮緊，把它往前擠。</span></li>
+            <li><b>2</b><span><strong>前方放鬆</strong>：前面的肌肉放鬆，讓出空間。</span></li>
+            <li><b>3</b><span><strong>一段接一段</strong>：收縮一路往前傳。整條消化道都用這種方式搬動內容物（依據：<a href="#source-niddk">NIDDK</a>）。</span></li>
+          </ol>
+        </aside>
+      </div>
+      <div class="alp-prose">
+        <p>到了胃，胃壁的肌肉用一波波的收縮，把食物和胃液混在一起，變成稀糊狀的<strong>食糜</strong>。胃液裡有胃酸和胃蛋白酶，蛋白質從這裡開始被分解；胃壁上有一層厚厚的黏液保護自己。胃的出口有一圈括約肌（幽門），每次只放一小口食糜進入小腸，一餐大約二到四小時才排空（依據：<a href="#source-stomach">OpenStax 胃</a>）。</p>
+      </div>
+      <details class="alp-more">
+        <summary>胃會吸收養分嗎？</summary>
+        <div class="alp-more-body"><p>胃能吸收酒精、阿斯匹靈等少數物質，但食物裡的養分不是在這裡吸收的。絕大部分的養分要等到小腸才穿過腸壁（依據：<a href="#source-stomach">OpenStax 胃</a>、<a href="#source-niddk">NIDDK 消化系統</a>）。</p></div>
+      </details>
+    </section>
+
+    <section class="alp-section" id="small-gut" aria-labelledby="small-gut-title">
+      <div class="alp-section-head">
+        <span class="alp-step">03</span>
+        <h2 id="small-gut-title">小腸：分解與吸收</h2>
+      </div>
+      <p class="alp-section-sub">消化液從旁加入，養分穿過腸壁</p>
+      <div class="alp-prose">
+        <p>小腸的第一段是<strong>十二指腸</strong>。膽汁由肝臟製造、平常存在膽囊；胰液由胰臟製造。兩條導管會合後，從同一個開口流進十二指腸，開口處有一圈括約肌控制流量（依據：<a href="#source-accessory">OpenStax 肝、胰、膽</a>、<a href="#source-intestines">OpenStax 小腸與大腸</a>）。</p>
+        <p>膽汁本身不含消化酵素。它的膽鹽像洗碗精，把大油滴打散成許多小油滴，讓分解脂肪的酵素有更多表面可以作用。胰液才含有分解澱粉、蛋白質和脂肪的酵素，還有碳酸氫鈉，可以中和從胃來的酸性食糜（依據：<a href="#source-accessory">OpenStax 肝、胰、膽</a>）。澱粉和蛋白質的最後一步，由小腸表面細胞上的酵素完成，切成能吸收的最小單位（依據：<a href="#source-intestines">OpenStax 小腸與大腸</a>）。</p>
+      </div>
+      <ol class="dg-nutrients" aria-label="三大類養分的分解與去向">
+        <li><h3>澱粉</h3><p>唾液先開始，胰液的澱粉酶做大部分工作，小腸表面的酵素收尾。</p><p>→ 葡萄糖，進入微血管</p></li>
+        <li><h3>蛋白質</h3><p>胃酸和胃蛋白酶先切成較短的片段，胰液的酵素接著分解，小腸表面的酵素收尾。</p><p>→ 胺基酸，進入微血管</p></li>
+        <li><h3>脂肪</h3><p>膽鹽先把油滴打散，胰液的脂肪酶再分解；產物在細胞內重新包裝。</p><p>→ 多數進入淋巴管（乳糜管）</p></li>
+      </ol>
+      <div class="alp-prose">
+        <p>吸收要有夠大的接觸面。小腸內壁有環狀皺褶，皺褶上長滿指狀的<a href="eco-cards.html#intestinal-villi" data-term-anchor="intestinal-villi-1">小腸絨毛</a>，絨毛表面的細胞又有更細的微絨毛，一層層把面積放大。每根絨毛裡都有微血管網和一條淋巴管（乳糜管）。葡萄糖、胺基酸這類溶於水的養分進入微血管，經肝門靜脈先送到肝；脂肪的產物則進入淋巴管（依據：<a href="#source-intestines">OpenStax 小腸與大腸</a>、<a href="#source-absorb">OpenStax 消化與吸收</a>、<a href="#source-niddk">NIDDK</a>）。</p>
+      </div>
+      <div class="alp-figure-row alp-pair">
+        <figure class="alp-diagram-card">
+          <div class="alp-visual dg-histology">
+            <a href="assets/human/jejunum-histology.webp" data-diagram-asset aria-label="放大圖片 · 人體空腸顯微切片" data-zoom-caption="人體空腸切片（低倍顯微鏡） · 攝影 Netha Hussain · CC BY-SA 3.0"><img srcset="assets/diagram-thumbs/jejunum-histology.webp 1x" src="assets/human/jejunum-histology.webp" width="1024" height="768" loading="lazy" decoding="async" alt="人體空腸的低倍顯微切片，染成粉紅色的黏膜有許多指狀突起伸向中央的腸腔。"></a>
+          </div>
+        </figure>
+        <figure class="alp-diagram-card">
+          <div class="alp-visual alp-fit">
+            <a href="assets/human/card-villi.webp" data-diagram-asset aria-label="放大圖片 · 小腸絨毛示意" data-zoom-caption="原創示意：小腸絨毛 · 本站繪製"><img src="assets/human/card-villi.webp" width="840" height="480" loading="lazy" alt="示意圖：絨毛向腸腔突出，每根裡面畫有紅色微血管與藍色淋巴管。"></a>
+          </div>
+        </figure>
+      </div>
+      <p class="alp-figure-note">左：實拍空腸切片，粉紅色的指狀突起就是絨毛，伸向中央的腸腔。右：原創示意，每根絨毛裡有微血管（紅）和淋巴管（藍）。</p>
+    </section>
+
+    <section class="alp-section" id="large-gut" aria-labelledby="large-gut-title">
+      <div class="alp-section-head">
+        <span class="alp-step">04</span>
+        <h2 id="large-gut-title">大腸：回收水分</h2>
+      </div>
+      <p class="alp-section-sub">小腸先吸走大部分的水，大腸再收剩下的</p>
+      <div class="alp-prose">
+        <p>進入小腸的液體，除了喝下的水，還有唾液、胃液、膽汁、胰液等消化液，每天合計約九公升。其中約九成在小腸就被吸收（依據：<a href="#source-absorb">OpenStax 消化與吸收</a>）。小腸末端和大腸之間有一道瓣膜，控制內容物進入大腸的速度（依據：<a href="#source-intestines">OpenStax 小腸與大腸</a>）。</p>
+        <p>大腸再吸收剩下的大部分水和鹽，把殘渣從液狀變成糞便，再由蠕動推向直腸。大腸裡住著大量細菌，它們分解剩下的部分養分，也會製造維生素 K（依據：<a href="#source-niddk">NIDDK 消化系統</a>、<a href="#source-intestines">OpenStax 小腸與大腸</a>）。</p>
+      </div>
+      <figure class="alp-diagram-card">
+        <div class="alp-visual dg-water">
+          <svg viewBox="0 0 640 150" role="img" aria-labelledby="water-title water-desc">
+            <title id="water-title">進入小腸的液體在哪裡被吸收</title>
+            <desc id="water-desc">一條代表每天進入小腸全部液體的長條。約九成在小腸吸收，剩下的大部分在大腸吸收，只有一小部分隨糞便排出。</desc>
+            <rect width="640" height="150" fill="#fbf7f8"/>
+            <text x="24" y="32" font-family="system-ui, sans-serif" font-size="17" font-weight="700" fill="#1f352c">每天進入小腸的液體（喝下的水＋消化液，約 9 公升）</text>
+            <rect x="24" y="50" width="536" height="44" rx="6" fill="#d9e8ec" stroke="#8fb1bb"/>
+            <rect x="560" y="50" width="44" height="44" fill="#e7ddef" stroke="#b49dc7"/>
+            <rect x="604" y="50" width="12" height="44" rx="3" fill="#d9c3ad" stroke="#a67555"/>
+            <text x="292" y="78" text-anchor="middle" font-family="system-ui, sans-serif" font-size="17" fill="#1f352c">小腸吸收　約九成</text>
+            <path d="M582 98V112H500" stroke="#77469a" stroke-width="1.5" fill="none"/>
+            <text x="494" y="117" text-anchor="end" font-family="system-ui, sans-serif" font-size="15" fill="#4a3a5c">大腸吸收剩下的大部分</text>
+            <path d="M610 98V136H500" stroke="#9b4d25" stroke-width="1.5" fill="none"/>
+            <text x="494" y="141" text-anchor="end" font-family="system-ui, sans-serif" font-size="15" fill="#5c3a22">少量隨糞便排出</text>
+          </svg>
+        </div>
+        <figcaption>原創示意｜小腸一段依資料畫成約九成，其餘兩段只示意先後大小。</figcaption>
+      </figure>
+      <aside class="alp-question" aria-labelledby="toast-title">
+        <h3 id="toast-title">回到開頭那口吐司</h3>
+        <p>吐司裡的澱粉，在口腔被唾液的酵素先分解一點；到了小腸，胰液的澱粉酶做大部分工作，小腸表面的酵素再把它切成葡萄糖。葡萄糖穿過絨毛的上皮，進入微血管，經肝門靜脈先到肝，再隨血液送往全身。沒被吸收的殘渣和剩下的水分，則繼續前進到大腸（依據：<a href="#source-absorb">OpenStax 消化與吸收</a>、<a href="#source-niddk">NIDDK</a>）。</p>
+        <details class="alp-more">
+          <summary>葡萄糖進了血液以後呢？</summary>
+          <div class="alp-more-body"><p>血液會把它帶到全身的微血管，細胞用它和氧產生能量。氧也是由血液送來的，這就接上了<a href="human-circulation.html">血液循環</a>那一篇。</p></div>
+        </details>
+      </aside>
+    </section>
+  </div>
+
+  <footer class="article-footer">
+    <div class="eco-end-bar"><p class="article-toc-return"><a href="#diagram">↑ 回到文章開頭</a></p><span data-eco-done-slot></span></div>
+    <!-- article-more:start --><aside class="article-more alp-ending-grid" id="article-more" aria-label="延伸閱讀與探索">
+      <section class="alp-ending-box">
+        <h2>相關閱讀</h2>
+        <ul>
+          <li><div class="reading-progress-card" data-recommendation-article="human-circulation.html"><a class="article-recommendation-link" data-reading-recommendation href="human-circulation.html" id="recommend-human-circulation"><span class="reading-finished-label" data-reading-finished hidden>已讀完</span><strong>血液為什麼要先經過肺？</strong><span>從氣體交換到心臟的兩個幫浦，弄懂肺循環、體循環與動靜脈。</span><span class="article-recommendation-reason">共同觀念：血液運送物質</span></a><a class="reading-card-continue" data-reading-resume hidden></a></div></li>
+        </ul>
+        <p class="eco-more-link"><a class="article-series-all" href="articles.html?topic=human&amp;content=article">看更多人體文章 →</a></p>
+      </section>
+      <section class="alp-ending-box">
+        <h2>回到人體模型</h2>
+        <ul>
+          <li><a class="article-recommendation-link" data-body-return href="human-body.html?system=digestion">在人體總圖看消化系統 →</a></li>
+        </ul>
+      </section>
+    </aside><!-- article-more:end -->
+    <details class="eco-sources" id="sources-panel"><summary><h2 id="diagram-sources-title"><span id="page=sources">圖片與資料來源</span></h2><span class="eco-sources-count">照片 1 · 圖解 4 · 資料 5</span></summary><section class="eco-sources-body" id="sources" tabindex="-1" aria-labelledby="diagram-sources-title"><h3>照片與圖解</h3><ol class="eco-src-list">
+<li id="plate-1"><a class="eco-src-num" href="assets/human/jejunum-histology.webp" data-diagram-asset aria-label="放大圖片 · 人體空腸顯微切片" data-zoom-caption="人體空腸切片（低倍顯微鏡） · 攝影 Netha Hussain · CC BY-SA 3.0">1</a><div><strong>顯微照片｜人體空腸切片</strong><span class="eco-src-use">第 03 節。本站轉檔。</span><span class="eco-src-credit"><a href="https://commons.wikimedia.org/wiki/File:Jejunum_histology.jpg" data-cover-credit="Netha Hussain · CC BY-SA 3.0">Netha Hussain／Wikimedia Commons 原圖</a> · <a href="https://creativecommons.org/licenses/by-sa/3.0/" data-cover-license>CC BY-SA 3.0</a></span></div></li>
+<li id="plate-2"><a class="eco-src-num" href="assets/human/card-peristalsis.webp" data-diagram-asset aria-label="放大圖片 · 蠕動示意" data-zoom-caption="原創示意：蠕動 · 本站繪製">2</a><div><strong>本站原創｜蠕動</strong><span class="eco-src-use">第 02 節，也用於「蠕動」知識卡。</span></div></li>
+<li id="plate-3"><a class="eco-src-num" href="assets/human/card-villi.webp" data-diagram-asset aria-label="放大圖片 · 小腸絨毛示意" data-zoom-caption="原創示意：小腸絨毛 · 本站繪製">3</a><div><strong>本站原創｜小腸絨毛</strong><span class="eco-src-use">第 03 節，也用於「小腸絨毛」知識卡。</span></div></li>
+<li class="eco-src-text"><div><strong>本站原創｜消化道互動圖、液體吸收長條</strong><span class="eco-src-use">第 01、04 節示意圖，非人體比例。</span></div></li>
+</ol>
+<h3>研究資料</h3><ul class="eco-src-list">
+<li class="eco-src-text" id="source-niddk"><div><strong><a href="https://www.niddk.nih.gov/health-information/digestive-diseases/digestive-system-how-it-works">NIDDK｜Your Digestive System &amp; How it Works</a></strong><span class="eco-src-use">用於全文：消化道器官的順序、蠕動、唾液分解澱粉、膽汁與胰液經導管進入小腸、小腸吸收大部分養分、大腸吸收水分並形成糞便、腸道細菌與維生素 K、養分經血液或淋巴運送。</span></div></li>
+<li class="eco-src-text" id="source-stomach"><div><strong><a href="https://openstax.org/books/anatomy-and-physiology-2e/pages/23-4-the-stomach">OpenStax《Anatomy and Physiology 2e》23.4｜The Stomach</a></strong><span class="eco-src-use">用於第 02 節：混合波形成食糜、胃酸與胃蛋白酶開始分解蛋白質、黏液保護胃壁、幽門每次放行少量食糜、約二到四小時排空、胃只吸收酒精與阿斯匹靈等少數物質。</span></div></li>
+<li class="eco-src-text" id="source-accessory"><div><strong><a href="https://openstax.org/books/anatomy-and-physiology-2e/pages/23-6-accessory-organs-in-digestion-the-liver-pancreas-and-gallbladder">OpenStax《Anatomy and Physiology 2e》23.6｜The Liver, Pancreas, and Gallbladder</a></strong><span class="eco-src-use">用於第 03 節：膽汁的成分與乳化作用、膽囊儲存膽汁、胰液的酵素與碳酸氫鈉、兩條導管在同一開口進入十二指腸。</span></div></li>
+<li class="eco-src-text" id="source-intestines"><div><strong><a href="https://openstax.org/books/anatomy-and-physiology-2e/pages/23-5-the-small-and-large-intestines">OpenStax《Anatomy and Physiology 2e》23.5｜The Small and Large Intestines</a></strong><span class="eco-src-use">用於第 03、04 節：十二指腸開口與括約肌、環狀皺褶、絨毛與微絨毛、絨毛內的微血管與乳糜管、表面酵素、迴盲瓣、大腸吸收水與鹽、腸道細菌合成維生素。</span></div></li>
+<li class="eco-src-text" id="source-absorb"><div><strong><a href="https://openstax.org/books/anatomy-and-physiology-2e/pages/23-7-chemical-digestion-and-absorption-a-closer-look">OpenStax《Anatomy and Physiology 2e》23.7｜Chemical Digestion and Absorption</a></strong><span class="eco-src-use">用於第 03、04 節：澱粉、蛋白質、脂肪的分解步驟與去向，溶於水的養分經肝門靜脈到肝，每天約九公升液體進入小腸、約九成在小腸吸收。</span></div></li>
+</ul><p class="alp-hint-note">本文是一般科學知識，不是醫療建議。</p></section></details>
+  </footer>
+</main>
+
+<script src="reader-rail-pilot.js?v=caption-1" defer></script>
+<script src="eco-story.js?v=2"></script>
+<script src="human-digestion-diagram.js?v=diagram-2"></script>
+</body>
+</html>

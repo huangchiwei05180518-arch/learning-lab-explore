@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 374" role="img" aria-labelledby="title desc">
+  <title id="title">海底熱泉的水從哪裡來？</title>
+  <desc id="desc">冷海水沿左側裂縫下滲，在熱岩上方受熱，再沿右側裂縫上升，帶著溶解物質進入海中。</desc>
+  <defs>
+    <marker id="cold" viewBox="0 0 10 10" markerWidth="6" markerHeight="6" refX="8" refY="5" orient="auto"><path d="M0 0l10 5-10 5z" fill="#265b81"/></marker>
+    <marker id="warm" viewBox="0 0 10 10" markerWidth="6" markerHeight="6" refX="8" refY="5" orient="auto"><path d="M0 0l10 5-10 5z" fill="#a44e30"/></marker>
+  </defs>
+  <rect width="520" height="374" rx="16" fill="#edf2e7"/>
+  <path d="M24 36h472v111l-54 8-46-8-32-23-28 23-58 5-47-8-59 10-61-6-87 6z" fill="#d2e7ec"/>
+  <path d="M24 154l87-6 61 6 59-10 47 8 58-5 28-23 32 23 46 8 54-8v168H24z" fill="#d8bd9f" stroke="#937661" stroke-width="2"/>
+  <path d="M153 315q35-66 106-66t104 66z" fill="#ca7c56" stroke="#8f4d36" stroke-width="2"/>
+  <path d="M120 141l9 32 23 14 8 30 43 13h39m-84-19 20-26m92 43 36-7 14-36 29-22 15-37m-50 78-25-19" fill="none" stroke="#9a7f6c" stroke-width="4" stroke-linejoin="round"/>
+  <path d="M103 95q12 15 17 46l9 32 23 14 8 30 43 13h38" fill="none" stroke="#265b81" stroke-width="4" stroke-linecap="round" marker-end="url(#cold)"/>
+  <path d="M257 230l49-9 14-36 29-22 15-37q2-28 37-44" fill="none" stroke="#a44e30" stroke-width="4" stroke-linecap="round" marker-end="url(#warm)"/>
+  <g font-family="system-ui,sans-serif" font-size="21" font-weight="650" fill="#263b34">
+    <text x="48" y="78" fill="#204d6d">冷海水下滲</text>
+    <text x="324" y="65" fill="#8e462f">熱水湧入海中</text>
+    <text x="72" y="266">海床下方</text>
+    <text x="257" y="298" text-anchor="middle" fill="#35231c">熱岩</text>
+    <text x="260" y="347" text-anchor="middle" font-size="17" font-weight="500">剖面示意・深度與距離不按比例</text>
+  </g>
+</svg>

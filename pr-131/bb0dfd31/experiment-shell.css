@@ -1,0 +1,19 @@
+:root{color:#193c36;background:#f5f7f2;font-family:system-ui,sans-serif}
+body{margin:0}
+.experiment-shell{width:min(1040px,calc(100% - 1.5rem));margin:clamp(.6rem,3vh,2.5rem) auto}
+.experiment-shell [hidden]{display:none!important}
+.experiment-shell-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:.5rem;margin-bottom:.8rem}
+.experiment-shell-head p,.experiment-visual figcaption{margin:0;font-size:.9rem}
+.experiment-shell-head h1{margin:.22rem 0 0;font-size:clamp(1.35rem,4vw,2rem);line-height:1.24}
+.experiment-shell a{color:#174e40}
+.experiment-work{display:grid;gap:.65rem;grid-template-areas:"visual" "controls" "more"}
+.experiment-visual,.experiment-controls,.experiment-more{min-width:0;margin:0}
+.experiment-visual{grid-area:visual}.experiment-controls{grid-area:controls}.experiment-more{grid-area:more}
+.experiment-visual figcaption{margin-top:.35rem}
+.experiment-controls,.experiment-more{border:1px solid #cad9d2;border-radius:.7rem;background:#fff;padding:.7rem}
+.experiment-controls{align-self:start}.experiment-controls p{margin:0 0 .55rem}
+.experiment-controls input{accent-color:#1b5e4a}
+.experiment-more summary{cursor:pointer;font-weight:700;color:#174e40}.experiment-more p{margin:.55rem 0 0}
+.experiment-shell :focus-visible{outline:3px solid #87521e;outline-offset:2px}
+.lab-embed .experiment-shell{margin:.5rem auto}.lab-embed .experiment-shell-head{display:none}
+@media(min-width:650px){.experiment-work{grid-template-columns:minmax(0,2fr) minmax(215px,1fr);grid-template-areas:"visual controls" "more more";gap:1rem}}

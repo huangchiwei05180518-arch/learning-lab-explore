@@ -1,0 +1,356 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head><meta name="robots" content="noindex,nofollow">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="月球沒有濃厚大氣、磁場很弱，又總是同一面朝向地球。從月壤裡的粒子、月背的無線電觀測到月球上走得比較快的鐘，看月球怎麼幫我們認識地球與宇宙。">
+  <title>到了月球，再回頭看地球。｜互動知識實驗室</title>
+  <script src="search-hit-reveal.js?v=2" defer></script>
+  <script src="article-resume-index.js?v=diagram-1" defer></script>
+  <script src="reading-progress.js?v=4" defer></script>
+  <script src="article-flow.js?v=diagram-1" defer></script>
+  <link rel="stylesheet" href="article-card-return.css">
+  <link rel="stylesheet" href="article-reading-theme.css?v=14">
+  <link rel="stylesheet" href="reader-rail-pilot.css?v=caption-1">
+  <link rel="stylesheet" href="diagram-reader.css?v=1">
+  <link rel="stylesheet" href="site-design.css?v=2">
+  <link rel="stylesheet" href="eco-story.css?v=13">
+  <script src="diagram-reader.js?v=1" defer></script>
+  <style id="moon-research-page-extra">
+/* Widgets use only shared tokens. --moon-sky is the one photo backdrop colour (space behind the NASA photos). */
+#diagram{--moon-sky:#0f1b2a;--moon-sky-text:#e9eef2}
+#diagram .moon-fine{margin:var(--space-8) 0 0;font-size:var(--fs-sm);line-height:var(--lh-snug);color:var(--color-muted)}
+#diagram .moon-widget{margin:var(--space-16) 0 var(--space-24)}
+#diagram .moon-widget h3{margin:0 0 var(--space-8)!important;font-size:var(--fs-h3)!important;line-height:var(--lh-heading)!important;font-weight:var(--fw-bold)!important;color:var(--color-ink)}
+#diagram .moon-widget .lake-controls{margin:0 0 var(--space-8)}
+#diagram .moon-art :is(svg,img){display:block;width:100%;height:auto}
+/* status block inside a side panel: the text the buttons change */
+#diagram .mm-current{margin:0 0 var(--space-16);padding:var(--space-8) var(--space-16);border-left:3px solid var(--color-accent);background:var(--color-card);border-radius:var(--radius-sm)}
+#diagram .mm-current strong{display:block;font-size:var(--fs-body);line-height:var(--lh-snug);color:var(--color-ink)}
+#diagram .mm-current p{margin:var(--space-4) 0 0;font-size:var(--fs-sm);line-height:var(--lh-snug);color:var(--color-text)}
+#diagram .mm-current a{display:inline-block;margin-top:var(--space-4);font-size:var(--fs-sm);font-weight:var(--fw-medium)}
+#diagram .alp-takeaways .lake-controls{margin:0 0 var(--space-16)}
+
+/* opening photo board */
+#diagram .mm-photo-frame{position:relative;aspect-ratio:4/3;background:var(--moon-sky);border-radius:var(--radius);overflow:hidden}
+#diagram .mm-photo-frame>a{display:block;width:100%;height:100%}
+#diagram .mm-photo-frame img{display:block;width:100%;height:100%;object-fit:contain}
+#diagram .mm-photo-frame img[src*="earth-moon"]{object-fit:cover}
+#diagram .mm-photo-frame:is([data-state="loading"],[data-state="failed"]) img{visibility:hidden}
+#diagram .mm-photo-status:not([hidden]){position:absolute;inset:0;display:grid;place-items:center;margin:0;padding:var(--space-16);text-align:center;color:var(--moon-sky-text);font-size:var(--fs-sm)}
+
+/* photo / diagram switch inside a widget */
+#diagram .mission-photo,#diagram .mechanism-view{margin:0}
+#diagram .mission-photo .alp-visual{background:var(--moon-sky)}
+#diagram .mission-photo img{display:block;width:100%;height:auto;max-height:360px;object-fit:contain}
+#diagram .mission-photo [data-image-fallback]:not([hidden]){display:grid;place-content:center;min-height:200px;margin:0;padding:var(--space-16);text-align:center;border-radius:var(--radius);background:var(--color-surface);color:var(--color-text);font-size:var(--fs-sm)}
+#diagram .mission-photo [data-image-fallback] a{display:inline-flex;align-items:center;min-height:var(--control-h)}
+
+/* lunar clock */
+#diagram .clock-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--space-16);margin:0 0 var(--space-16)}
+#diagram .clock-pair>div{display:grid;justify-items:center;gap:var(--space-4);padding:var(--space-16);border-radius:var(--radius);background:var(--color-surface);text-align:center}
+#diagram .clock-pair svg{width:72px;height:72px}
+#diagram .clock-pair span{font-size:var(--fs-sm);color:var(--color-muted)}
+#diagram .clock-pair strong{font-size:var(--fs-h2);line-height:var(--lh-heading);color:var(--color-ink)}
+#diagram .clock-range{display:block;margin:0 0 var(--space-4);font-size:var(--fs-sm);font-weight:var(--fw-medium);color:var(--color-ink)}
+#diagram #days{display:block;width:100%;min-height:var(--control-h);margin:0;accent-color:var(--color-accent)}
+@media(max-width:780px){#diagram .clock-pair{gap:var(--space-8)}}
+  </style>
+</head>
+<body class="continuous-article reader-rail-pilot diagram-edition theme-moon" data-reading-mode="scroll" data-article-layout>
+<header class="article-header"><a class="article-brand" href="index.html">互動知識實驗室</a><nav aria-label="圖解導覽"><span data-article-context><a class="back" data-moon-return href="series-moon.html"><span aria-hidden="true">←</span>回月球專題</a></span><a href="#sources" data-diagram-sources>圖片與來源</a></nav></header>
+<main class="article-flow wrap book-main" id="diagram">
+  <!-- article-classification:start --><nav class="article-classification" aria-label="文章分類" data-reading-article="moon-research.html">
+    <a href="universe.html">宇宙</a> <span aria-hidden="true">›</span> <a href="series-moon.html">月球專題</a>
+  </nav><!-- article-classification:end -->
+
+  <div class="alpine-board eco-story" id="moon-research-board" role="region" aria-labelledby="mm-title">
+    <header class="alp-hero-head" id="start"><span id="article-toc" aria-hidden="true"></span>
+      <p class="alp-eyebrow">天文大圖解｜月球研究</p>
+      <h1 class="alp-title" id="mm-title">到了月球，再回頭看地球<span>月壤、月背和月球上的鐘，能告訴我們什麼？</span></h1>
+      <p class="alp-lead">月球只有極稀薄的大氣，磁場很弱，又總是同一面朝向地球。這些條件讓它成了一座特別的觀測站：月壤記下從太陽和地球飄來的粒子，月背躲得開地球的無線電雜訊，連時鐘在月球上都走得不一樣。這篇依序看這三件事。</p>
+      <p class="alp-hint-note alp-lead-hint">文中帶虛線底線的詞彙，點一下可打開知識卡。</p>
+      <ul class="alp-chapter-nav" aria-label="章節快速跳轉">
+        <li><a href="#soil">01 月壤記下的粒子</a></li>
+        <li><a href="#magnetosphere">02 地球磁場也留下痕跡</a></li>
+        <li><a href="#farside">03 月背：躲開地球的電波</a></li>
+        <li><a href="#early-universe">04 聽見早期宇宙</a></li>
+        <li><a href="#clock">05 月球上的鐘</a></li>
+      </ul>
+    </header>
+
+    <section class="alp-section" id="moon-research-opening" tabindex="-1" aria-labelledby="moon-research-opening-title">
+      <span id="page=1" aria-hidden="true"></span>
+      <div class="alp-section-head">
+        <span class="alp-step">開篇觀察</span>
+        <h2 id="moon-research-opening-title">三張照片，三條線索</h2>
+      </div>
+      <p class="alp-section-sub">月球有什麼地球沒有的條件？</p>
+      <div class="moon-mag alp-figure-row alp-tall" id="moon-mag">
+        <figure class="alp-diagram-card">
+          <div class="lake-controls" role="group" aria-label="切換照片">
+            <button type="button" data-mm-mode="earth" aria-pressed="true">地球與月球</button>
+            <button type="button" data-mm-mode="far" aria-pressed="false">月球背面</button>
+            <button type="button" data-mm-mode="soil" aria-pressed="false">月壤樣本</button>
+          </div>
+          <div class="mm-photo-frame" data-state="ready">
+            <a id="mm-full" href="assets/earth-moon.jpg" data-diagram-asset aria-label="放大圖片 · 伽利略號拍攝的地球與月球" data-zoom-caption="伽利略號拍攝的地球與月球 · NASA／JPL"><img id="mm-photo" srcset="city/orrery/plates/earth-moon.webp 1x" src="assets/earth-moon.jpg" width="1571" height="1580" alt="黑色太空中，左上方是較小、較暗的月球，右邊是藍白相間的地球。" data-article-cover="photo"></a>
+            <p class="mm-photo-status" role="status" hidden>照片載入中。</p>
+          </div>
+          <figcaption id="mm-caption" aria-live="polite">實拍｜伽利略號飛離地球時拍下的地球與月球，月球在前景。顏色和對比經過增強。</figcaption>
+        </figure>
+        <aside class="alp-takeaways" aria-label="月球的三個條件">
+          <h3>月球的三個條件</h3>
+          <div class="mm-current" aria-live="polite"><strong id="mm-explain-label">從月球回看地球</strong><p id="mm-explain-text">前景較暗的是月球，後方藍白的是地球。兩者同樣被太陽照著，月球沒有雲和海洋反光，表面看起來暗得多。</p><a id="mm-deep" href="#soil">從月壤開始看 →</a></div>
+          <ol>
+            <li><b>1</b><span><strong>沒有大氣和強磁場擋著</strong>：太陽和地球送來的粒子直接打進月壤（第 01、02 節）。</span></li>
+            <li><b>2</b><span><strong>背面永遠背對地球</strong>：月球本身擋住地球的無線電雜訊（第 03、04 節）。</span></li>
+            <li><b>3</b><span><strong>重力比地球弱</strong>：月球上的鐘每天會比地球上的快一點（第 05 節）。</span></li>
+          </ol>
+        </aside>
+      </div>
+    </section>
+
+    <section class="alp-section" id="soil" aria-labelledby="soil-title">
+      <span id="page=2" aria-hidden="true"></span><span id="page=4" aria-hidden="true"></span>
+      <div class="alp-section-head">
+        <span class="alp-step">01</span>
+        <h2 id="soil-title">月壤記下的粒子</h2>
+      </div>
+      <p class="alp-section-sub">月球的土裡，怎麼會有太陽和地球的線索？</p>
+      <div class="alp-prose">
+        <p>月球表面幾乎整片蓋著一層灰色粉塵和碎石，叫做<a href="eco-cards.html#lunar-regolith" data-term-anchor="lunar-regolith-1">月壤</a>。月球只有極稀薄的大氣，磁場也很弱，擋不住從太空來的東西（依據：<a href="#source-moon-facts">NASA Moon Facts</a>）。</p>
+        <p>太陽不停向外吹出帶電粒子，這股粒子流叫<a href="eco-cards.html#solar-wind" data-term-anchor="solar-wind-1">太陽風</a>。在地球上，大氣和磁場替我們擋下它；在月球上，它直接打進月壤顆粒的表層。氦、氖、氙這類很少起化學反應的惰性氣體，就這樣被「埋」在顆粒裡。研究者在實驗室把樣本一步步加熱，看氣體在多高的溫度釋出、各種<a href="eco-cards.html#isotope" data-term-anchor="isotope-1">同位素</a>的比例是多少，就能推算粒子打得多深、從哪裡來（依據：<a href="#source-cas-ce6">中國科學院嫦娥六號樣本研究說明</a>）。</p>
+      </div>
+      <div class="alp-figure-row moon-widget" data-interactive>
+        <div class="alp-diagram-card">
+          <div class="lake-controls" role="group" aria-label="選擇顯示內容"><button aria-controls="soil-photo" aria-pressed="true" id="view-soil-photo" type="button">實拍照片</button><button aria-controls="soil-diagram" aria-pressed="false" id="view-soil-diagram" type="button">機制示意圖</button></div>
+          <figure class="mission-photo" id="soil-photo" data-zoom-caption="阿波羅 17 號帶回的橙色月壤（放大） · NASA">
+            <div class="alp-visual"><a aria-label="放大圖片 · 阿波羅 17 號帶回的橙色月壤" href="assets/research-soil.jpg" rel="noopener" target="_blank"><img alt="阿波羅 17 號帶回的橙色月壤顆粒，放大後可見一粒粒圓形小珠。" width="640" height="480" srcset="assets/diagram-thumbs/research-soil.webp 1x" src="assets/research-soil.jpg" loading="lazy"></a></div>
+            <p data-image-fallback hidden>月壤照片暫時無法載入。<a href="assets/research-soil.jpg" target="_blank" rel="noopener">開啟原圖</a></p>
+            <figcaption>實拍｜阿波羅 17 號帶回的橙色月壤顆粒（放大）。照片看不到氣體原子，要靠實驗室測量。</figcaption>
+          </figure>
+          <figure class="mechanism-view" id="soil-diagram" hidden>
+            <div class="alp-visual moon-art"><svg aria-label="太陽風粒子打進月壤顆粒的示意圖" id="grainDiagram" role="img" viewBox="0 0 640 230" xmlns="http://www.w3.org/2000/svg"><rect width="640" height="230" fill="#eef2f4"/><path d="M50 45L232 112M84 35L262 102M118 35L292 102" stroke="#c9822f" stroke-width="3" stroke-linecap="round"/><text id="grainDiagramLabel" x="24" y="24" fill="#1f352c" font-family="system-ui, sans-serif" font-size="18" font-weight="600">太陽風：太陽吹出的帶電粒子</text><path d="M170 180Q158 116 230 108L350 122Q396 128 386 188Z" fill="#8d8472" stroke="#5c5547" stroke-width="2"/><circle cx="238" cy="124" fill="#e0a33a" r="6"/><circle cx="270" cy="132" fill="#e0a33a" r="6"/><circle cx="300" cy="128" fill="#e0a33a" r="6"/><text x="214" y="214" fill="#1f352c" font-family="system-ui, sans-serif" font-size="17">月壤顆粒表層</text><path d="M306 126L420 90" stroke="#2c5470" stroke-dasharray="5 5" stroke-width="2"/><circle cx="486" cy="108" fill="#ffffff" r="60" stroke="#2c5470" stroke-width="2"/><circle cx="472" cy="100" fill="#e0a33a" r="11"/><circle cx="496" cy="100" fill="#e0a33a" r="11"/><circle cx="485" cy="121" fill="#5d8fb0" r="11"/><text x="420" y="196" fill="#1f352c" font-family="system-ui, sans-serif" font-size="17">放大：分辨是哪種原子</text></svg></div>
+            <figcaption>原創示意｜粒子只打進顆粒最外層；大小非比例。</figcaption>
+          </figure>
+        </div>
+        <aside class="alp-takeaways" aria-label="粒子來源">
+          <h3>粒子從哪裡來？</h3>
+          <div aria-label="選擇粒子來源" class="lake-controls" role="group"><button aria-pressed="true" data-grain="sun" type="button">太陽</button><button aria-pressed="false" data-grain="earth" type="button">地球</button></div>
+          <div aria-live="polite" class="mm-current"><strong id="grainTitle">太陽風：太陽一直在送粒子來。</strong><p id="grainText">太陽向外吹出的帶電粒子流叫太陽風。月球沒有濃厚的大氣，也沒有強磁場擋著，粒子直接打進月壤顆粒的表層。其中氦、氖這類很少起化學反應的氣體，能留在顆粒裡。</p></div>
+          <p class="moon-fine">按任一來源，左邊會換成機制示意圖。</p>
+        </aside>
+      </div>
+      <div class="alp-prose">
+        <p>月壤裡的粒子，不全來自太陽。阿波羅任務帶回的月壤含有氮等揮發性物質，其中氮的量多到單靠太陽風解釋不了。有研究用電腦模擬比較兩種情況，結果指出：太陽風會從地球高層大氣剝走一些帶電粒子，地球磁場再把其中一部分沿著磁力線導向月球（依據：<a href="#source-rochester">羅徹斯特大學研究說明</a>、<a href="#source-earthwind">研究論文</a>）。</p>
+        <p>如果這個推論成立，月壤就像一本存了幾十億年的紀錄簿，可能保存地球大氣過去的樣子。這目前仍以模擬為主，還需要更多樣本分析來檢驗。</p>
+      </div>
+    </section>
+
+    <section class="alp-section" id="magnetosphere" aria-labelledby="magnetosphere-title">
+      <span id="page=3" aria-hidden="true"></span>
+      <div class="alp-section-head">
+        <span class="alp-step">02</span>
+        <h2 id="magnetosphere-title">地球磁場也留下痕跡</h2>
+      </div>
+      <p class="alp-section-sub">同一顆月球，正面和背面吹到的太陽風一樣嗎？</p>
+      <div class="alp-prose">
+        <p>太陽風吹向地球時，先遇上地球磁場撐出的一大片空間，叫做<a href="eco-cards.html#magnetosphere" data-term-anchor="magnetosphere-1">磁層</a>。磁層前方形成<a href="eco-cards.html#magnetosheath" data-term-anchor="magnetosheath-1">弓形震波</a>，大部分太陽風粒子在這裡被減速、加熱，再繞著磁層流過去；磁層背對太陽的一側，被吹成長長的<a href="eco-cards.html#magnetotail" data-term-anchor="magnetotail-1">磁尾</a>（依據：<a href="#source-magnetosphere">NASA 磁層說明</a>）。月球每繞地球一圈，都有一小段路穿過磁尾，這時它暫時躲開直吹的太陽風（依據：<a href="#source-magnetotail">NASA 月球穿過磁尾的動畫說明</a>）。</p>
+      </div>
+      <div class="alp-figure-row">
+        <figure class="alp-diagram-card">
+          <div class="alp-visual moon-art">
+            <svg viewBox="0 0 720 320" role="img" aria-labelledby="mag-diagram-title mag-diagram-desc">
+              <title id="mag-diagram-title">地球磁層與月球軌道上的三個位置</title>
+              <desc id="mag-diagram-desc">左側太陽風向右吹。地球前方有一道弧形的弓形震波，內側是包住地球的磁層，向右拉成磁尾。月球軌道上標出三個位置：1 在弓形震波外的太陽風中，2 在弓形震波和磁層之間，3 在磁尾裡。</desc>
+              <rect width="720" height="320" fill="#eef2f4"/>
+              <g stroke="#c9822f" stroke-width="3" stroke-linecap="round" fill="none"><path d="M16 70h52m-10-7 10 7-10 7M16 160h52m-10-7 10 7-10 7M16 250h52m-10-7 10 7-10 7"/></g>
+              <path d="M480 10Q-80 160 480 310" fill="none" stroke="#2c5470" stroke-width="3" stroke-dasharray="8 6"/>
+              <path d="M330 90Q126 160 330 230" fill="#dbe6ee" stroke="#2c5470" stroke-width="2"/>
+              <path d="M330 90H712V230H330" fill="#dbe6ee" stroke="none"/>
+              <path d="M330 90H712M330 230H712" stroke="#2c5470" stroke-width="2"/>
+              <circle cx="250" cy="160" r="130" fill="none" stroke="#6d7b86" stroke-width="1.5" stroke-dasharray="3 5"/>
+              <circle cx="250" cy="160" r="16" fill="#3d83ae"/>
+              <g fill="#b9b6a9" stroke="#1f352c" stroke-width="1.5"><circle cx="120" cy="160" r="10"/><circle cx="342" cy="68" r="10"/><circle cx="380" cy="160" r="10"/></g>
+              <g font-family="system-ui, sans-serif" font-size="15" font-weight="700" fill="#ffffff"><circle cx="120" cy="136" r="11" fill="#2c5470"/><text x="115" y="141">1</text><circle cx="342" cy="44" r="11" fill="#55794d"/><text x="337" y="49">2</text><circle cx="404" cy="160" r="11" fill="#956629"/><text x="399" y="165">3</text></g>
+              <g fill="#1f352c" font-family="system-ui, sans-serif" font-size="17" font-weight="600">
+                <text x="16" y="40">太陽風</text>
+                <text x="268" y="200">地球</text>
+                <text x="470" y="30">弓形震波</text>
+                <text x="520" y="168">磁尾</text>
+                <text x="275" y="142">磁層</text>
+              </g>
+              <text x="16" y="306" fill="#4d6157" font-family="system-ui, sans-serif" font-size="13">太陽在左方畫面外；大小與距離都不按比例</text>
+            </svg>
+          </div>
+          <figcaption>原創示意｜月球繞一圈，會經過三種環境；數字對應右側說明。</figcaption>
+        </figure>
+        <aside class="alp-takeaways" aria-label="月球軌道上的三種環境">
+          <h3>月球繞一圈，經過三種環境</h3>
+          <ol>
+            <li><b>1</b><span><strong>太陽風中</strong>：在弓形震波外，太陽風直接吹到月面。</span></li>
+            <li><b>2</b><span><strong>減速的太陽風</strong>：在弓形震波和磁層之間，粒子已被減速、繞著磁層流動。</span></li>
+            <li><b>3</b><span><strong>磁尾裡</strong>：走到地球背對太陽的一側，暫時躲開直吹的太陽風。</span></li>
+          </ol>
+        </aside>
+      </div>
+      <div class="alp-prose">
+        <p>這些差別真的寫進了月壤。有研究比較兩批樣本：嫦娥五號從月球正面帶回，嫦娥六號從月球背面帶回。背面樣本裡的氙要加熱到更高溫才大量釋出，氖的同位素比例也和過去分析過的正面樣本都不同，表示粒子打得比較深。研究者的解釋是：被地球磁層減速的太陽風主要吹到正面，粒子埋得淺；永遠背對地球的背面，一直迎著沒被減速、能量較高的太陽風。他們估計正面採樣點約有四分之一的太陽風照射受到這種減速影響（依據：<a href="#source-cas-ce6">中國科學院嫦娥六號樣本研究說明</a>）。</p>
+        <p>地球的磁場不只保護地球，也在月球的土裡留下了記號。</p>
+      </div>
+    </section>
+
+    <section class="alp-section" id="farside" aria-labelledby="farside-title">
+      <span id="page=5" aria-hidden="true"></span>
+      <div class="alp-section-head">
+        <span class="alp-step">03</span>
+        <h2 id="farside-title">月背：躲開地球的電波</h2>
+      </div>
+      <p class="alp-section-sub">為什麼有人想把無線電望遠鏡放到月球背面？</p>
+      <div class="alp-prose">
+        <p>月球自轉一圈的時間，等於繞地球一圈的時間，這叫<a href="eco-cards.html#synchronous-rotation" data-term-anchor="synchronous-rotation-1">同步自轉</a>。所以月球總是同一面朝向地球，我們在地面永遠看不到背面。背面常被誤稱為「黑暗面」，其實它和正面一樣有白天和黑夜（依據：<a href="#source-moon-facts">NASA Moon Facts</a>）。</p>
+        <p>對<a href="eco-cards.html#radio-telescope" data-term-anchor="radio-telescope-1">無線電望遠鏡</a>來說，背面有兩個好處。第一，月球本體擋在中間，地球上廣播、通訊發出的無線電雜訊傳不過來。第二，頻率很低的宇宙無線電波，在地面會被地球大氣上層的<a href="eco-cards.html#ionosphere" data-term-anchor="ionosphere-1">電離層</a>擋住或扭曲，月球上沒有這層阻礙。如果在月背的夜晚觀測，還能避開太陽的干擾（依據：<a href="#source-burns">Burns 等人的月背天線陣列研究</a>、<a href="#source-farview">NASA FarView 概念研究</a>）。</p>
+      </div>
+      <div class="alp-figure-row moon-widget" data-interactive>
+        <div class="alp-diagram-card">
+          <div class="lake-controls" role="group" aria-label="選擇顯示內容"><button aria-controls="farside-photo" aria-pressed="true" id="view-farside-photo" type="button">實拍照片</button><button aria-controls="farside-diagram" aria-pressed="false" id="view-farside-diagram" type="button">機制示意圖</button></div>
+          <figure class="mission-photo" id="farside-photo" data-zoom-caption="阿波羅 16 號拍攝的月球背面與正面東緣 · NASA">
+            <div class="alp-visual"><a aria-label="放大圖片 · 阿波羅 16 號拍攝的月球背面" href="assets/research-farside.gif" rel="noopener" target="_blank"><img alt="阿波羅 16 號拍攝的月球背面與正面東緣，整面正受陽光照亮。" width="702" height="720" srcset="assets/diagram-thumbs/research-farside.webp 1x" src="assets/research-farside.gif" loading="lazy"></a></div>
+            <p data-image-fallback hidden>月背照片暫時無法載入。<a href="assets/research-farside.gif" target="_blank" rel="noopener">開啟原圖</a></p>
+            <figcaption>實拍｜阿波羅 16 號拍下的背面與正面東緣。這時背面正被太陽照亮。</figcaption>
+          </figure>
+          <figure class="mechanism-view" id="farside-diagram" hidden>
+            <div class="alp-visual moon-art"><svg aria-label="地球的無線電波被月球擋住的示意圖" role="img" viewBox="0 0 600 210" xmlns="http://www.w3.org/2000/svg"><rect width="600" height="210" fill="#eef2f4"/><path d="M360 60L600 20V190L360 150Z" fill="#d3dde5"/><path d="M115 50Q250 105 115 160M150 35Q325 105 150 175M185 20Q400 105 185 190" fill="none" stroke="#5d8fb0" stroke-width="3"/><circle cx="85" cy="105" fill="#3d83ae" r="35"/><circle cx="360" cy="105" fill="#b9b6a9" r="50" stroke="#6d6a66" stroke-width="1.5"/><g fill="#1f352c" font-family="system-ui, sans-serif" font-size="17" font-weight="600"><text text-anchor="middle" x="85" y="166">地球</text><text text-anchor="middle" x="360" y="178">月球</text><text x="440" y="50">月球擋住的區域</text></g><g id="receiver" transform="translate(290 105)"><circle fill="#b5651d" r="9"/><path d="M0-22V-9M-10-23Q0-10 10-23" fill="none" stroke="#b5651d" stroke-width="3"/></g></svg></div>
+            <figcaption>原創示意｜藍色弧線是地球發出的電波，淺灰藍色是月球擋住的區域；非比例。</figcaption>
+          </figure>
+        </div>
+        <aside class="alp-takeaways" aria-label="天線放在哪裡">
+          <h3>把天線放到哪一面？</h3>
+          <div aria-label="選擇觀測位置" class="lake-controls" role="group"><button aria-pressed="true" data-radio="near" type="button">月球正面</button><button aria-pressed="false" data-radio="far" type="button">月球背面</button></div>
+          <div aria-live="polite" class="mm-current"><strong id="radioTitle">在正面，天線一直對著地球。</strong><p id="radioText">地球上的廣播、電視和通訊設備不停發出無線電波。這些電波能穿過太空傳到月球，蓋過遙遠宇宙傳來的微弱訊號。</p></div>
+          <p class="moon-fine related-exploration"><a href="radio.html">相關探索：射電實驗，比較月球兩面與日夜的電波路徑 →</a></p>
+        </aside>
+      </div>
+    </section>
+
+    <section class="alp-section" id="early-universe" aria-labelledby="early-universe-title">
+      <span id="page=6" aria-hidden="true"></span>
+      <div class="alp-section-head">
+        <span class="alp-step">04</span>
+        <h2 id="early-universe-title">聽見早期宇宙</h2>
+      </div>
+      <p class="alp-section-sub">月背要收的微弱訊號，是從哪裡來的？</p>
+      <div class="alp-prose">
+        <p>宇宙很早的時候，第一批恆星還沒出現，空間裡充滿<a href="eco-cards.html#neutral-hydrogen" data-term-anchor="neutral-hydrogen-1">中性氫</a>，這段時期叫做「黑暗時代」。中性氫會放出<a href="eco-cards.html#wavelength" data-term-anchor="wavelength-1">波長</a>約 21 公分的無線電波。宇宙一直在膨脹，訊號在路上被拉長：從黑暗時代出發的訊號，抵達時已被拉長幾十倍到兩百多倍，頻率降到約 5 到 40 百萬赫（MHz），換算波長約 7.5 到 60 公尺。這一段訊號在地面收不到，只能到太空或月背去聽（依據：<a href="#source-burns">Burns 等人的月背天線陣列研究</a>）。</p>
+      </div>
+      <figure class="alp-diagram-card" id="researchWaveFigure">
+        <div class="alp-visual moon-art">
+          <svg viewBox="0 0 640 230" role="img" aria-labelledby="wave-diagram-title wave-diagram-desc" xmlns="http://www.w3.org/2000/svg">
+            <title id="wave-diagram-title">宇宙膨脹把 21 公分訊號拉長</title>
+            <desc id="wave-diagram-desc">左邊是波峰很密的短波，代表剛放出的 21 公分訊號。中間箭頭表示空間膨脹。右邊是波峰間距拉大的長波，代表抵達時的訊號。下方是排成一列的月背天線陣列。</desc>
+            <rect width="640" height="230" fill="#eef2f4"/>
+            <g fill="#1f352c" font-family="system-ui, sans-serif" font-size="17" font-weight="600"><text x="20" y="30">放出時：波長約 21 公分</text><text x="250" y="50">空間膨脹</text><text x="380" y="30">抵達時：波長拉長</text><text x="20" y="152">月背天線陣列</text></g>
+            <path d="M20 80q12-30 24 0t24 0t24 0t24 0t24 0t24 0t24 0" fill="none" stroke="#c9822f" stroke-width="3"/>
+            <path d="M250 80H330m-12-8 12 8-12 8" fill="none" stroke="#2c5470" stroke-width="2"/>
+            <path d="M380 80q40-30 80 0t80 0t80 0" fill="none" stroke="#2c5470" stroke-width="3"/>
+            <path d="M15 205Q320 172 625 205" fill="none" stroke="#8e8d87" stroke-width="2"/>
+            <g stroke="#b5651d" stroke-width="2" fill="none"><path d="M100 192v-26m-12-6q12 18 24 0"/><path d="M180 190v-26m-12-6q12 18 24 0"/><path d="M260 188v-26m-12-6q12 18 24 0"/><path d="M340 188v-26m-12-6q12 18 24 0"/><path d="M420 188v-26m-12-6q12 18 24 0"/><path d="M500 190v-26m-12-6q12 18 24 0"/><path d="M580 192v-26m-12-6q12 18 24 0"/></g>
+          </svg>
+        </div>
+        <figcaption>原創示意｜比較左右波峰的間距：波長拉長，每秒振動的次數（頻率）就變少。拉長的倍數沒有照比例畫。</figcaption>
+      </figure>
+      <div class="alp-case-grid">
+        <div class="alp-case-card">
+          <p class="alp-case-kicker">為什麼地面不行</p>
+          <h3>波太長，又被電離層擋住</h3>
+          <p>幾公尺到幾十公尺長的波，在地面會被電離層擋住或扭曲；能穿過的部分，也會被地球上的無線電雜訊蓋過。黑暗時代的訊號又非常微弱，所以要找一個兩種干擾都少的地方。</p>
+        </div>
+        <div class="alp-case-card" id="array">
+          <span id="page=7" aria-hidden="true"></span>
+          <p class="alp-case-kicker">怎麼收</p>
+          <h3>一片天線一起聽</h3>
+          <p>波長這麼長，單一支天線分不出訊號從哪個方向來。辦法是鋪開許多支天線，把它們收到的訊號合起來計算，稱為干涉觀測，組成<a href="eco-cards.html#antenna-array" data-term-anchor="antenna-array-1">天線陣列</a>。NASA 支持的概念研究 FarView，構想用月壤提煉出的金屬，在月背就地製造約十萬支天線，分布在約 200 平方公里的範圍（依據：<a href="#source-farview">NASA FarView 概念研究</a>）。這仍是構想，還沒有建造。</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="alp-section" id="clock" aria-labelledby="clock-title">
+      <span id="page=8" aria-hidden="true"></span>
+      <div class="alp-section-head">
+        <span class="alp-step">05</span>
+        <h2 id="clock-title">月球上的鐘</h2>
+      </div>
+      <p class="alp-section-sub">同樣精準的鐘，放到月球上為什麼會走快？</p>
+      <div class="alp-prose">
+        <p>依照愛因斯坦的相對論，重力會影響時間流逝的快慢：重力越弱，鐘走得越快。月球的重力比地球弱，所以放在月面的<a href="eco-cards.html#atomic-clock" data-term-anchor="atomic-clock-1">原子鐘</a>，每天會比地球上的快約 56 微秒（百萬分之一秒）（依據：<a href="#source-nist">NIST 月球時間說明</a>）。</p>
+        <p>56 微秒聽起來很少，但太空導航靠的正是計時。光在 1 微秒裡走約 300 公尺，時間差幾十微秒，位置就可能算錯十幾公里；NASA 估計這樣的誤差約 17 公里。所以月球任務需要一套自己的時間標準，由月面的多座原子鐘共同維持，而且能換算回地球使用的國際標準時間（依據：<a href="#source-nasa-time">NASA 月球時間說明</a>）。</p>
+      </div>
+      <div class="moon-widget" data-interactive>
+        <h3>兩座鐘差多少</h3>
+        <div class="clock-pair"><div><svg aria-hidden="true" viewBox="0 0 80 80" xmlns="http://www.w3.org/2000/svg"><circle cx="40" cy="40" fill="#ffffff" r="32" stroke="#2c5470" stroke-width="2"/><path d="M40 16V40L55 50M40 8V13M72 40H67M40 72V67M8 40H13" fill="none" stroke="#b5651d" stroke-width="3"/></svg><span>地球上的鐘</span><strong>基準</strong></div><div><svg aria-hidden="true" viewBox="0 0 80 80" xmlns="http://www.w3.org/2000/svg"><circle cx="40" cy="40" fill="#ffffff" r="32" stroke="#2c5470" stroke-width="2"/><path d="M40 16V40L55 50M40 8V13M72 40H67M40 72V67M8 40H13" fill="none" stroke="#b5651d" stroke-width="3"/></svg><span>月面的鐘多走了</span><strong id="clockDelta">56 μs</strong></div></div>
+        <label class="clock-range" for="days">經過 <output id="daysValue">1 天</output></label>
+        <input id="days" max="365" min="1" type="range" value="1" aria-describedby="days-help">
+        <p class="moon-fine" id="days-help">假設兩座鐘一開始對準。拖曳滑桿或用方向鍵選 1 到 365 天，看月面的鐘比地球的鐘多走多少（以每天 56 微秒計算）。</p>
+      </div>
+      <details class="alp-more">
+        <summary>為什麼有的說明寫 56 微秒，有的寫 58.7 微秒？</summary>
+        <div class="alp-more-body"><p>兩份說明選的比較方式不同。NIST 的估算是月面的鐘每天比地球上的鐘快約 56 微秒；NASA 的說明則是從月球看，地球上的鐘平均每天慢約 58.7 微秒。重點相同：每天差幾十微秒，不校正就會越差越多（依據：<a href="#source-nist">NIST</a>、<a href="#source-nasa-time">NASA</a>）。</p></div>
+      </details>
+      <aside class="alp-takeaways" aria-label="回到開頭的問題">
+        <h3>回到開頭：月球能告訴我們什麼</h3>
+        <ol>
+          <li><b>1</b><span><strong>月壤是粒子的紀錄簿</strong>：太陽風、甚至地球大氣的粒子，都可能留在顆粒裡。</span></li>
+          <li><b>2</b><span><strong>月背是安靜的收聽站</strong>：擋住地球雜訊，有機會聽見黑暗時代的微弱訊號。</span></li>
+          <li><b>3</b><span><strong>時間也要重新對準</strong>：重力較弱，月面的鐘每天快約 56 微秒。</span></li>
+        </ol>
+      </aside>
+    </section>
+  </div>
+
+  <footer class="article-footer">
+    <div class="eco-end-bar"><p class="article-toc-return"><a href="#diagram">↑ 回到文章開頭</a></p><span data-eco-done-slot></span></div>
+    <!-- article-more:start --><aside class="article-more alp-ending-grid" id="article-more" aria-label="延伸閱讀與探索">
+      <section class="alp-ending-box">
+        <h2>同專題延伸</h2>
+        <ul>
+          <li><div class="reading-progress-card" data-recommendation-article="moon.html"><a class="article-recommendation-link" data-reading-recommendation href="moon.html" id="recommend-moon"><span class="reading-finished-label" data-reading-finished hidden>已讀完</span><strong>月面灰斑藏著什麼？</strong><span>從月球的亮暗變化，到月海、撞擊坑與月球的形成。</span><span class="article-recommendation-reason">共同觀念：月球觀測</span></a><a class="reading-card-continue" data-reading-resume hidden></a></div></li>
+        </ul>
+        <p class="eco-more-link"><a class="article-series-all" href="series-moon.html">看全部月球文章 →</a></p>
+      </section>
+      <section class="alp-ending-box">
+        <h2>動手探索</h2>
+        <ul>
+          <li><a class="article-recommendation-link" href="radio.html">射電實驗：比較月球兩面的電波 →</a></li>
+          <li><a class="article-recommendation-link" href="galaxy.html#solar-moon">到太陽系導覽看月球 →</a></li>
+        </ul>
+      </section>
+    </aside><!-- article-more:end -->
+    <details class="eco-sources" id="sources-panel"><summary><h2 id="diagram-sources-title"><span id="page=sources">圖片與資料來源</span></h2><span class="eco-sources-count">照片 3 · 原創示意 5 · 資料 10</span></summary><section class="eco-sources-body" id="sources" tabindex="-1" aria-labelledby="diagram-sources-title"><h3>照片與圖解</h3><ol class="eco-src-list">
+<li id="source-photo-earthmoon"><a class="eco-src-num" href="assets/earth-moon.jpg" data-diagram-asset aria-label="放大圖片 · 伽利略號拍攝的地球與月球" data-zoom-caption="伽利略號拍攝的地球與月球 · NASA／JPL">1</a><div id="plate-earth"><strong>伽利略號｜地球與月球</strong><span class="eco-src-use">開篇觀察。1992 年 12 月 16 日，伽利略號在約 620 萬公里外拍攝；以紫光、紅光與紅外光影像合成，顏色和對比經過增強，月球在前景。</span><span class="eco-src-credit"><a href="https://science.nasa.gov/resource/the-earth-moon-system/" data-cover-credit="NASA／JPL">NASA／JPL</a> · <a href="https://www.nasa.gov/nasa-brand-center/images-and-media/" data-cover-license>影像使用說明</a></span></div></li>
+<li id="source-photo-farside"><a class="eco-src-num" href="assets/research-farside.gif" data-diagram-asset aria-label="放大圖片 · 阿波羅 16 號拍攝的月球背面" data-zoom-caption="阿波羅 16 號拍攝的月球背面與正面東緣 · NASA">2</a><div id="plate-2"><strong>阿波羅 16 號｜月球背面與正面東緣</strong><span class="eco-src-use">開篇觀察、第 03 節。影像編號 AS16-3021。</span><span class="eco-src-credit"><a href="https://nssdc.gsfc.nasa.gov/imgcat/html/object_page/a16_m_3021.html">NASA／NSSDCA</a> · <a href="https://www.nasa.gov/nasa-brand-center/images-and-media/">影像使用說明</a></span></div></li>
+<li id="source-photo-soil"><a class="eco-src-num" href="assets/research-soil.jpg" data-diagram-asset aria-label="放大圖片 · 阿波羅 17 號帶回的橙色月壤" data-zoom-caption="阿波羅 17 號帶回的橙色月壤（放大） · NASA">3</a><div id="plate-1"><strong>阿波羅 17 號｜橙色月壤</strong><span class="eco-src-use">開篇觀察、第 01 節。</span><span class="eco-src-credit"><a href="https://science.nasa.gov/image-article/apod-2001-may-23-strange-orange-soil-on-the-moon/">NASA</a> · <a href="https://www.nasa.gov/nasa-brand-center/images-and-media/">影像使用說明</a></span></div></li>
+<li class="eco-src-text"><div><strong>本站原創｜月壤顆粒、磁層與月球軌道、月背遮蔽、訊號拉長、兩座鐘</strong><span class="eco-src-use">第 01～05 節示意圖，皆非比例。</span></div></li>
+</ol>
+<h3>研究資料</h3><ul class="eco-src-list">
+<li class="eco-src-text" id="source-moon-facts"><div><strong><a href="https://science.nasa.gov/moon/facts/">NASA Science｜Moon Facts</a></strong><span class="eco-src-use">用於第 01、03 節：稀薄的外氣層、微弱的磁場、月壤、同步自轉與背面不是「黑暗面」。</span></div></li>
+<li class="eco-src-text" id="source-cas-ce6"><div><strong><a href="https://english.cas.cn/newsroom/research-news/202607/t20260715_1178483.shtml">中國科學院｜嫦娥六號樣本的惰性氣體紀錄</a></strong><span class="eco-src-use">用於第 01、02 節：太陽風離子植入月壤、加熱釋出氣體的分析；背面與正面樣本的氖、氙差異，以及磁層減速太陽風的解釋。原論文刊於 Nature Geoscience（2026）：<a href="https://www.nature.com/articles/s41561-026-02042-w">Deeper solar wind penetration on the Moon's farside from noble gas records</a>。</span></div></li>
+<li class="eco-src-text" id="source-rochester"><div><strong><a href="https://www.rochester.edu/newscenter/lunar-soil-surface-earth-atmospheric-particles-687602/">羅徹斯特大學｜地球大氣粒子與月壤</a></strong><span class="eco-src-use">用於第 01 節：阿波羅月壤的氮超出太陽風能解釋的量、地球磁場引導大氣粒子到月球的模擬結果，以及仍待驗證之處。</span></div></li>
+<li class="eco-src-text" id="source-earthwind"><div><strong><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC12698488/">Communications Earth &amp; Environment 研究論文（公開全文，2025）</a></strong><span class="eco-src-use">用於第 01 節：上述模擬研究的原文。</span></div></li>
+<li class="eco-src-text" id="source-magnetosphere"><div><strong><a href="https://science.nasa.gov/blogs/the-sun-spot/2023/09/26/earths-magnetosphere-and-plasmasheet/">NASA｜Earth's Magnetosphere and Plasma Sheet</a></strong><span class="eco-src-use">用於第 02 節：磁層、弓形震波減速加熱太陽風、磁鞘與磁尾。</span></div></li>
+<li class="eco-src-text" id="source-magnetotail"><div><strong><a href="https://svs.gsfc.nasa.gov/5623/">NASA SVS｜The Moon Passes Through Earth's Magnetotail</a></strong><span class="eco-src-use">用於第 02 節：月球軌道只有一小段穿過磁尾，期間暫時不受太陽風直吹。</span></div></li>
+<li class="eco-src-text" id="source-burns"><div><strong><a href="https://arxiv.org/abs/2103.08623">Burns 等人｜A Lunar Farside Low Radio Frequency Array for Dark Ages 21-cm Cosmology（預印本）</a></strong><span class="eco-src-use">用於第 03、04 節：黑暗時代 21 公分訊號約在 5～40 MHz、地面受電離層影響收不到；月背隔開地球無線電雜訊，夜間觀測避開太陽干擾。</span></div></li>
+<li class="eco-src-text" id="source-farview"><div><strong><a href="https://www.nasa.gov/general/farview-observatory-a-large-in-situ-manufactured-lunar-far-side-radio-array/">NASA NIAC｜FarView Observatory</a></strong><span class="eco-src-use">用於第 03、04 節：月背可隔開地球電離層與人為電波干擾；約十萬支天線、約 200 平方公里、用月壤金屬就地製造的概念研究。</span></div></li>
+<li class="eco-src-text" id="source-nist"><div><strong><a href="https://www.nist.gov/news-events/news/2024/08/what-time-it-moon">NIST｜What Time Is It on the Moon?</a></strong><span class="eco-src-use">用於第 05 節：重力較弱，月面原子鐘每天比地球快約 56 微秒。</span></div></li>
+<li class="eco-src-text" id="source-nasa-time"><div><strong><a href="https://www.nasa.gov/communicating-with-missions/lunar-time/">NASA｜Lunar Time</a></strong><span class="eco-src-use">用於第 05 節：從月球看地球鐘平均每天慢約 58.7 微秒、可能造成約 17 公里（10.5 英里）的導航誤差、月球時間標準須能換算回國際標準時間。</span></div></li>
+</ul>
+<p class="eco-src-use">本頁為獨立學習文章，非 NASA 官方網站；NASA 圖片依其媒體使用指引作教育用途。內容核對日期：2027-01-02。</p></section></details>
+  </footer>
+</main>
+<script src="moon-magazine.js?v=4"></script>
+<script src="moon-research.js?v=2"></script>
+<script src="galaxy-return.js?v=4"></script>
+<script src="reader-rail-pilot.js?v=caption-1" defer></script>
+<script src="eco-story.js?v=2"></script>
+</body>
+</html>

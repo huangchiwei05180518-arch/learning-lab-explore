@@ -1,0 +1,27 @@
+.shore-field{background:#0d292b;color:#eef4e6}.shore-field[data-view=reef]{background:#0a2633}
+.shore-field header,.shore-field main{max-width:1090px}.shore-field header{padding-block:.5rem}.shore-field header a,.shore-neighbour{display:inline-flex;min-height:44px;align-items:center}
+.shore-title,.shore-tools{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.35rem .8rem}
+.shore-title{margin-bottom:1rem}.shore-title h1{margin:0;font-size:clamp(1.8rem,4.5vw,3.1rem)}.shore-field .eyebrow{margin:0 0 .2em;font-size:.77rem;letter-spacing:.12em}
+.shore-badge{border:1px solid #90a496;border-radius:2em;padding:.2em .7em;color:#f5edc8;font-size:.82rem}
+.shore-columns{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(260px,1fr);align-items:start;gap:clamp(1.4rem,4vw,3.2rem)}
+.shore-figure{min-width:0;width:min(100%,calc(72svh * var(--aspect)));margin-inline:auto}
+.shore-frame{position:relative;aspect-ratio:var(--ratio);width:100%;overflow:auto;background:#102525;outline:1px solid #789b93;border-radius:13px;overscroll-behavior:contain;scrollbar-width:thin}
+.shore-board{position:relative;aspect-ratio:var(--ratio);width:100%}.shore-frame[data-zoom] .shore-board{width:min(180%,var(--native))}
+.scene-image,.shore-leaders{display:block;width:100%;height:100%}.shore-leaders{position:absolute;inset:0;pointer-events:none}
+.shore-leaders line{stroke:#fff2cb;stroke-width:1.6;vector-effect:non-scaling-stroke;filter:drop-shadow(0 1px 1px #244541)}
+.shore-leaders ellipse{fill:transparent;pointer-events:all;cursor:pointer}
+.shore-pin{position:absolute;display:grid;place-items:center;width:44px;height:44px;transform:translate(-50%,-50%);border:0;border-radius:50%;padding:0;background:transparent}.shore-pin:hover{background:#f1f6cf30}
+.shore-pin b,.shore-entry i{display:grid;place-items:center;width:25px;height:25px;flex:none;border-radius:50%;font:700 .9rem/1 system-ui;color:#203e34;background:#fff1c5;border:1.5px solid #23463f;box-shadow:0 0 0 1px #fffae3}
+.shore-pin.visited b,.shore-entry.visited i{background:#c9eee2}.shore-frame:focus-visible,.shore-pin:focus-visible{outline:3px solid #ffe391;outline-offset:2px}
+.shore-tools{margin:.65rem 0}.shore-tools button{min-height:44px;font-size:.9rem}#progress{color:#ccdfd2;font-size:.85rem}
+.shore-guide h2{font-size:clamp(1.4rem,3vw,2rem);line-height:1.35;margin:.25em 0}.shore-guide p{margin:.6em 0}.shore-entries{display:grid;gap:.5rem;margin:1em 0}
+.shore-entry{min-height:48px;display:flex;align-items:center;gap:.75rem;text-align:left}.shore-entry span:nth-child(2){flex:1}.shore-entry strong,.shore-entry small{display:block}.shore-entry small,.scope-note{color:#c8dad1;font-size:.87rem;line-height:1.5}
+.shore-field footer{max-width:none;margin-top:1.1rem;border-top:1px solid #49655e;padding:1rem 0 0}.shore-field footer img{max-width:100%;height:auto}.shore-field footer details{margin-top:.4rem}
+@media(max-width:660px){.shore-field header,.shore-field main{padding-inline:.85rem}.shore-field main{padding-top:.65rem}.shore-field header{font-size:.9rem}.shore-title{margin-bottom:.75rem}.shore-columns{display:block}.shore-figure{width:min(100%,calc(75svh * var(--aspect)))}.shore-guide{padding-top:.5rem}}
+
+.shore-title .scene-task {
+  max-width: 48rem;
+  margin: .4rem 0 0;
+  font-size: .95rem;
+  line-height: 1.6;
+}

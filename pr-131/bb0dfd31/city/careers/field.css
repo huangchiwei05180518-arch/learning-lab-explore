@@ -1,0 +1,123 @@
+:host{
+  --paper:#fff9ed;--line:#37575b;--muted:#bed0cf;--gold:#ffd17a;--mint:#88e6c3;
+  --polished:#152f36;--edge:#33565b;--oil:#10282e;
+  background:linear-gradient(135deg,#1b3f43,#0d242d 63%,#122e30);
+  font-size:17px;line-height:1.54;
+}
+header,footer{background:#0d2228;gap:12px;min-width:0}
+header h2{letter-spacing:.025em;font-size:20px;min-width:0}
+header span{white-space:nowrap;margin-right:0}
+header button,footer button{flex-shrink:0}
+footer{flex-wrap:nowrap;min-height:64px}
+footer .push{flex:1}
+footer .note{color:#ddede7;line-height:1.4}
+button{font-size:16px;background:#203f45;border-color:#527576;border-radius:10px;letter-spacing:.015em}
+button.main{background:var(--gold);color:#23271f;min-width:118px}
+button:active:not(:disabled){transform:translateY(1px)}
+button.ink{background:#225454;border-color:#6cb6a9;color:#c8fff0;justify-self:start}
+button.ink::after{content:' ⇄';font-weight:bold}
+button:focus-visible{outline-offset:2px}
+main{padding:16px clamp(13px,2vw,28px);scroll-padding:12px}
+.sheet{display:grid;min-height:100%;grid-template-columns:1.06fr 1fr;gap:clamp(18px,2.8vw,34px);align-items:center}
+.scene,.console,.sheet>*{min-width:0}
+.console,.scene{display:grid;gap:14px;align-content:center}
+h3{line-height:1.42;font-size:clamp(20px,2vw,25px);text-wrap:pretty}
+.copy{color:#f1f0df;text-wrap:pretty}
+.print{display:block;overflow:hidden;border-radius:15px;background:#0b242b;border:1px solid var(--edge);margin:0}
+.print svg{display:block;width:100%;overflow:hidden}
+.shelf{display:flex;gap:9px}
+.shelf>div{flex:1;display:grid;justify-items:center;align-items:center;gap:4px;padding:10px 5px;background:#0b242ba8;
+  border:1px solid var(--line);border-radius:12px;color:var(--muted);font-size:15px;line-height:1.35}
+.shelf svg{display:block;width:100%;height:48px}
+.shelf>div:only-child{display:flex;justify-content:space-evenly}
+.shelf>div:only-child svg{width:41%;max-width:170px}
+.shelf .viewing{color:#ffdb9b;border-color:#a7915c}
+.sources .shelf{margin-bottom:16px}
+@media(max-width:720px){
+ .shelf>div{font-size:14px;padding:7px 3px}
+ .shelf svg{height:39px}
+}
+@media(max-height:739px) and (orientation:portrait),(max-height:639px) and (orientation:landscape){
+ .sheet .shelf{display:none}
+}
+.print figcaption{padding:10px 14px;font-size:15px;color:#fff2cf;line-height:1.4}
+.kind,.quiet,.serial{font-size:15px;line-height:1.48}
+.kind{display:block;color:var(--muted);padding:0 6px}
+.route{padding:15px 16px;display:grid;grid-template-columns:2.5em 1fr auto;align-items:center;gap:10px;text-align:left;
+  background:linear-gradient(105deg,#204246,#19353d);font-size:19px;line-height:1.45}
+.route small{display:block;margin-top:3px;color:#cbdfdf;font-size:15px;font-weight:500}
+.serial{display:grid;place-items:center;height:auto;aspect-ratio:1;min-width:0;border:1px solid #86b5a6;
+  border-radius:50%;color:var(--mint);font-weight:700;font-family:ui-monospace,monospace}
+.chevron{font-size:28px;color:var(--gold)}
+.route:hover,.route:focus-visible{background:#234d50;color:var(--gold)}
+.pair{display:grid;gap:8px}
+.pair button{text-align:left;line-height:1.36;min-height:48px}
+.warn,.good{font-weight:600;color:var(--gold);line-height:1.46}
+.good{color:var(--mint)}
+.sources{display:grid;grid-template-columns:1fr 1fr;gap:26px}
+.sources h4{color:var(--gold);margin:0 0 5px;font-size:1.07em}
+.sources article+article,.sources .quiet{margin-top:14px}
+.sources a{display:flex;align-items:center;min-height:46px;border-bottom:1px solid var(--edge)}
+@media(max-width:720px) and (orientation:portrait),(max-width:570px){
+  :host{font-size:16px;line-height:1.48}
+  main{padding:13px 15px}
+  .sheet,.sources{grid-template-columns:minmax(0,1fr);align-content:start;gap:16px}
+  .scene,.console{gap:11px}
+  header h2{font-size:17px;gap:6px}
+  header,footer{padding:7px 11px;gap:6px}
+  header span{font-size:12px}
+  footer{min-height:58px}
+  button,button.main{font-size:15px;padding:7px 11px}
+  .route{font-size:17px;padding:12px 13px;grid-template-columns:2.3em minmax(0,1fr) auto}
+  .route small{font-size:14px}
+  .kind,.quiet{font-size:14px}
+  .print figcaption{font-size:14px;padding:8px 11px}
+}
+@media(max-width:370px),(max-height:660px) and (orientation:portrait){
+  :host{font-size:14px;line-height:1.43}
+  header,footer{padding:5px 8px;gap:5px;min-height:54px}
+  header h2{font-size:16px}
+  header h2 svg{width:21px;height:21px}
+  header span{margin-left:auto}
+  header button,footer button,button.main{font-size:14px;padding:6px 8px}
+  h3{font-size:18px;line-height:1.33}
+  main{padding:9px 11px}
+  .sheet,.console,.scene{gap:8px}
+  .route{padding:7px 9px;gap:8px;grid-template-columns:2em 1fr auto;font-size:16px}
+  .route small{font-size:13px;margin:0}
+  .kind,.quiet{font-size:13px}
+  .kind{padding:0}
+  .print{border-radius:10px}
+  .print figcaption{font-size:13px;padding:5px 7px}
+  .print{max-width:100%}
+  .print svg{max-height:132px}
+  .pair{gap:6px}
+  .pair button{font-size:14px;padding:5px 10px;min-height:44px}
+  footer .note{font-size:13px}
+}
+@media(max-height:540px) and (min-width:571px){
+  :host{font-size:14px;line-height:1.42}
+  header,footer{padding:3px 11px;gap:8px;min-height:50px}
+  header h2{font-size:17px}
+  header h2 svg{width:24px;height:24px}
+  header span{font-size:14px}
+  main{padding:8px 13px}
+  button,button.main,header button,.pair button{font-size:15px;min-height:44px;padding:5px 12px}
+  .sheet{grid-template-columns:42fr 58fr;gap:17px}
+  .scene,.console,.pair{gap:7px}
+  h3{font-size:18px;line-height:1.29}
+  .kind,.quiet,.print figcaption{font-size:13px;line-height:1.37}
+  .print figcaption{padding:5px 9px}
+  .kind{padding:0}
+  .print svg{max-height:calc(94dvh - 199px)}
+  .print{border-radius:10px}
+  .route{grid-template-columns:2em 1fr auto;padding:5px 13px;gap:9px;font-size:16px;line-height:1.35}
+  .route small{font-size:13px;line-height:1.35;margin-top:1px}
+  .route .serial{font-size:14px}
+  .gate svg{max-height:calc(94dvh - 168px)}
+  .sources{gap:18px}
+}
+@media(prefers-reduced-motion:no-preference){
+  .print svg{animation:develop .2s ease-out both}
+  @keyframes develop{from{opacity:.83;transform:scale(.985)}to{opacity:1;transform:none}}
+}

@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" width="800" height="500" role="img" aria-labelledby="title description">
+  <title id="title">學校　雙層屋頂剖面示意</title>
+  <desc id="description">金屬屋頂高於天花。窗戶引入空氣，氣流可穿過天花縫隙，從屋簷排出。入門左邊是量測桌，右邊是教室。</desc>
+  <defs>
+    <marker id="tip" markerWidth="4" markerHeight="4" refX="2.8" refY="2" orient="auto"><path d="M0 0 4 2 0 4Z" fill="#bf492f"/></marker>
+    <pattern id="masonry" width="42" height="22" patternUnits="userSpaceOnUse">
+      <rect width="42" height="22" fill="#bf6240"/><path d="M0 0H42M0 11H42M21 0v11M0 11v11" fill="none" stroke="#e9a36f" stroke-width="2"/>
+    </pattern>
+  </defs>
+  <rect width="800" height="500" fill="#e6f2ee"/>
+  <path d="M0 429H800V500H0" fill="#c5d7c1"/>
+  <path d="M102 392V194H698V392Z" fill="#fff8e8"/>
+  <path d="M82 197H149V251H82ZM82 319H149V399H82ZM651 197H718V251H651ZM651 319H718V399H651Z" fill="url(#masonry)"/>
+  <path d="M60 395H740" stroke="#974829" stroke-width="15"/>
+  <path d="M55 140 400 68 745 140" fill="none" stroke="#16434c" stroke-width="17"/>
+  <path d="M55 152 400 80 745 152" fill="none" stroke="#e1a455" stroke-width="6"/>
+  <path d="M113 192V139L184 192V126L248 192V112M687 192V139L616 192V126L552 192V112" stroke="#356267" fill="none" stroke-width="5"/>
+  <path d="M84 193H716" stroke="#7b553e" stroke-width="17" stroke-dasharray="62 9"/>
+  <path d="M189 334H330V385H189M472 221H623V310H472" fill="#1a5351" stroke="#b67744" stroke-width="7"/>
+  <path d="M208 389V351H312V389" fill="#f7ca8e"/><rect x="231" y="309" width="57" height="25" rx="4" fill="#334e59"/>
+  <path d="M243 307V254H274V307Z" fill="#7dcad3" stroke="#346378" stroke-width="4"/>
+  <path d="M26 284H119M770 284H679" stroke="#308697" stroke-width="9"/>
+  <path d="M147 284 111 266V302ZM653 284 689 302V266Z" fill="#308697"/>
+  <path d="M346 319Q392 319 396 253V148M450 146Q459 116 524 125M336 146Q304 125 267 128M211 158 62 172M586 158 735 172" fill="none" stroke="#bf492f" stroke-width="7" marker-end="url(#tip)"/>
+  <g font-family="system-ui,sans-serif" text-anchor="middle" font-size="30" font-weight="700" fill="#183f43">
+    <text x="400" y="43">抬高屋頂，留出風道</text>
+    <text x="267" y="242">天花開口</text>
+    <text x="547" y="276" fill="#fff4ce">教室</text>
+    <text x="254" y="460">量測桌</text><text x="548" y="460">提問板</text>
+  </g>
+</svg>

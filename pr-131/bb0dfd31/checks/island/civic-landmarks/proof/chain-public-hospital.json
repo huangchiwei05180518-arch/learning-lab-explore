@@ -1,0 +1,595 @@
+{
+ "integration": "af904ea20265dc09f806ffeb9f6514c56939e9f2",
+ "main": "ec501f26e7e4af575a9737f102cbdaba48cd42e6",
+ "sameCityAs": "f3d2f5419cd9dd9897fa51b10629751da260f3ee",
+ "remainingRuntime": {
+  "city/architecture/blocks.js": "f747d154ec4b91e1655ada7cfd13ebaa90a7981349e3a319e474bf9459a081e7",
+  "city/architecture/blocks.min.js": "38bb0616941567a3dd32f0bc410e211cae7e4b886a4d0c507703574acddf28e5",
+  "city/architecture/civic-landmarks/air-entry.js": "1d7cab05f08a85f3c0ba6cae5b5844c7505e0a4eb9e2e766b73cf2225671521d",
+  "city/architecture/civic-landmarks/air-front.js": "dbafc6cd5d3a9e73b1ef796a48cb7da396291b892731f52a5d76e5ae0e1305b4",
+  "city/architecture/civic-landmarks/air.js": "a99df5035fd3795a88dba6503d35af6579edc9fb1fe42fd83f0a56bb9ba7a1a5",
+  "city/architecture/civic-landmarks/library-crossing.js": "31bca5fd9046db56ee85ffe53263485b183ed49bd6398b83eb7da178b032b851",
+  "city/architecture/civic-landmarks/library-entry.js": "cf69c57ebc6c7eadd023fc2553a82921b8695e1120c14b2822a4158661fdc29d",
+  "city/architecture/civic-landmarks/library.js": "4c9d94ac25bcb8e31080791b4088f595306f1afd364887d8705fff2d9109cdfb",
+  "city/architecture/civic-landmarks/port-entry.js": "08a416dfd5cd1d498de3b316550764ed22e37fd9d5ad66b925e27e9038318c83",
+  "city/architecture/civic-landmarks/port-front.js": "36c70d81089ca507cfd5ab4174b75c43e3c584fc1d0efd3a362d6e614306fcdd",
+  "city/architecture/civic-landmarks/port.js": "e2f4c030c19a34129346d3df637875f344dbac057a02c7d51dca39eca37c17f7",
+  "city/architecture/civic-landmarks/school-entry.js": "9219beefc9b806f322c21bec22045b53c862c4df718683817f5fd86088815b34",
+  "city/architecture/civic-landmarks/school.js": "a55f9d1eecb94e63954a84646045e874f6ff54739f042afb3e22503297fef76b",
+  "knowledge-city.html": "84203b6f701e45da5eecd3707bba9af76f7fba54e3d24f370f358d3ab4e8fbd3"
+ },
+ "public": {
+  "kind": "HTTPS Pages",
+  "checkedUTC": "2026-12-27T01:51:07.962029+00:00",
+  "entry": "https://huangchiwei05180518-arch.github.io/learning-lab-explore/knowledge-city.html",
+  "publicFooter": "7761002249aac2d2f1ff75c6a511d3ae2e17967f",
+  "main": "ec501f26e7e4af575a9737f102cbdaba48cd42e6",
+  "testedBranchCode": "af904ea20265dc09f806ffeb9f6514c56939e9f2",
+  "files": [
+   {
+    "module": "knowledge-city.html",
+    "path": "knowledge-city.html",
+    "status": 200,
+    "matchMain": true,
+    "matchThirdLine": null,
+    "bytes": 52939,
+    "sha256": "6fd1d2b727f76c7dda0d5cfd5df2831bde1d9b909d27d589960ac8f169c70ce6"
+   },
+   {
+    "module": "city/walk.js?v=island-streets-1",
+    "path": "city/walk.min.js?v=line3-health-1",
+    "status": 200,
+    "matchMain": true,
+    "matchThirdLine": null,
+    "bytes": 58683,
+    "sha256": "1daf17b82d24e82f5214966c7da5eeb1ed1ebeb49b259fc0ad1f3ba14ca715b6"
+   },
+   {
+    "module": "city/city.js?v=glide-1",
+    "path": "city/city.js?v=glide-1",
+    "status": 200,
+    "matchMain": true,
+    "matchThirdLine": null,
+    "bytes": 85079,
+    "sha256": "e2cd53cbcc559667d7d2a95e681ea8836cc972690ff270e7c933a351ea80cfa0"
+   },
+   {
+    "module": "city/passport.js",
+    "path": "city/passport.js?v=stamps-1",
+    "status": 200,
+    "matchMain": true,
+    "matchThirdLine": null,
+    "bytes": 31422,
+    "sha256": "5490db0cd6874675e3f5fb15eff2f9dc846d152b5ccd9f5d6fbd616e996c802f"
+   },
+   {
+    "module": "city/architecture/resources.js",
+    "path": "city/architecture/resources.js?v=island-revisit-6",
+    "status": 200,
+    "matchMain": true,
+    "matchThirdLine": null,
+    "bytes": 4297,
+    "sha256": "4de1dbfd94b1825e7c5f2a54f5d26635cf23c6f6368f40a181f881ce9f37efc9"
+   },
+   {
+    "module": "city/architecture/blocks.js",
+    "path": "city/architecture/blocks.min.js?v=line3-health-1",
+    "status": 200,
+    "matchMain": true,
+    "matchThirdLine": null,
+    "bytes": 16792,
+    "sha256": "4611d703a478b55fa5c27469314daef4dcd0edc4fbeed2c7bc8745f613db7a1b"
+   },
+   {
+    "module": "city/architecture/clinic.js",
+    "path": "city/architecture/clinic.js?v=line3-health-1",
+    "status": 200,
+    "matchMain": true,
+    "matchThirdLine": null,
+    "bytes": 3953,
+    "sha256": "844312303fc7e2a0af193c7f632db4f02f597387a96e76852ad131970cc061c1"
+   },
+   {
+    "module": "city/architecture/school.js",
+    "path": "city/architecture/school.js?v=line2-learning-2",
+    "status": 200,
+    "matchMain": true,
+    "matchThirdLine": null,
+    "bytes": 7483,
+    "sha256": "c8534d743459828ed7cb2c99bcf90d2db5c590115d8e9d71f8d9c1413601b469"
+   },
+   {
+    "module": "city/architecture/library.js",
+    "path": "city/architecture/library.js?v=island-rooms-1",
+    "status": 200,
+    "matchMain": true,
+    "matchThirdLine": null,
+    "bytes": 6738,
+    "sha256": "341f9f075c56540180df1e36f20514c4cb0fe200ea583b911a8be277bbca3f59"
+   },
+   {
+    "module": "city/architecture/harbour.js",
+    "path": "city/architecture/harbour.js?v=cycle-1",
+    "status": 200,
+    "matchMain": true,
+    "matchThirdLine": null,
+    "bytes": 2683,
+    "sha256": "f98ddf4b2b060f2956bed01940ad00d9028608a0fbcdcb3e628d6b43d90094b7"
+   },
+   {
+    "module": "city/architecture/terminal.js",
+    "path": "city/architecture/terminal.js?v=island-sill-1",
+    "status": 200,
+    "matchMain": true,
+    "matchThirdLine": null,
+    "bytes": 4226,
+    "sha256": "3f58923d67e44b1958a5b4554438a33740878368a93aae5fcb7f046ce8b39dae"
+   },
+   {
+    "module": "city/architecture/clinic-hall.js",
+    "path": "city/architecture/clinic-hall.js?v=line2-clinic-1",
+    "status": 200,
+    "matchMain": true,
+    "matchThirdLine": null,
+    "bytes": 10330,
+    "sha256": "6ca8f35d0fdca45c0ca4df5fd0f323072f80153e876f79548709814581b77d05"
+   },
+   {
+    "module": "city/architecture/air-interior.js",
+    "path": "city/architecture/air-interior.js?v=line2-galleries-1",
+    "status": 200,
+    "matchMain": true,
+    "matchThirdLine": null,
+    "bytes": 11932,
+    "sha256": "c8f1a2caf103d64871e1273c3433ae1ebb5cd64fbf52fcc340fd3e3e72f5b46c"
+   },
+   {
+    "module": "city/architecture/school-interior.js",
+    "path": "city/architecture/school-interior.js?v=island-rooms-1",
+    "status": 200,
+    "matchMain": true,
+    "matchThirdLine": null,
+    "bytes": 4492,
+    "sha256": "2543b16a263e7765159b8433ece3efe40ce9a29aef61104aca8b163ab91fa8b3"
+   },
+   {
+    "module": "city/architecture/library-interior.js",
+    "path": "city/architecture/library-interior.js?v=island-rooms-1",
+    "status": 200,
+    "matchMain": true,
+    "matchThirdLine": null,
+    "bytes": 6400,
+    "sha256": "9df44ab40fdfa0c5b41a19172a0bc2de09660403c9935651f0d3fe54c5156afb"
+   },
+   {
+    "module": "city/architecture/visits.js",
+    "path": "city/architecture/visits.min.js?v=line2-fire-4",
+    "status": 200,
+    "matchMain": true,
+    "matchThirdLine": null,
+    "bytes": 14247,
+    "sha256": "0b839789024ae8fc364ca01ced776061c8bf5e1f04de6b2ef316595935c2eef3"
+   },
+   {
+    "module": "city/architecture/pier-deck.js",
+    "path": "city/architecture/pier-deck.js",
+    "status": 200,
+    "matchMain": true,
+    "matchThirdLine": null,
+    "bytes": 13094,
+    "sha256": "f7affa04585d001d491a1eef69b60a1dd083d23abd22ade0781e96f08089673f"
+   },
+   {
+    "module": "city/architecture/sites.js",
+    "path": "city/architecture/sites.min.js?v=line3-health-1",
+    "status": 200,
+    "matchMain": true,
+    "matchThirdLine": null,
+    "bytes": 16458,
+    "sha256": "b41ac421424abf832219ac37ed8d1dcea6b39d3ee5af29058e50631ad91ffbdf"
+   },
+   {
+    "module": "city/architecture/health-plan.js",
+    "path": "city/architecture/health-plan.js?v=line3-health-1",
+    "status": 200,
+    "matchMain": true,
+    "matchThirdLine": null,
+    "bytes": 3850,
+    "sha256": "ac176001b9be2290077c135979fd3a95fccd6f456a1a5fc94790b9a9c981cd5a"
+   },
+   {
+    "module": "city/architecture/health-collection.js",
+    "path": "city/architecture/health-collection.js?v=line2-clinic-1",
+    "status": 200,
+    "matchMain": true,
+    "matchThirdLine": null,
+    "bytes": 681,
+    "sha256": "5e7b9560ab97082aa6de213a99cc4de8711a40d294627a652f9f1ea9cda3a9dd"
+   },
+   {
+    "module": "city/architecture/health-gallery.js",
+    "path": "city/architecture/health-gallery.js?v=line2-clinic-1",
+    "status": 200,
+    "matchMain": true,
+    "matchThirdLine": null,
+    "bytes": 5834,
+    "sha256": "626c3dfe89d5042ecaf3b7d62e44e910f6b5a4b9f137e8c0b26158e0a215da2c"
+   },
+   {
+    "module": "city/hospital-lobby.js?v=city-hospital-lobby-1",
+    "path": "city/hospital-lobby.js?v=line3-health-1",
+    "status": 200,
+    "matchMain": true,
+    "matchThirdLine": null,
+    "bytes": 4001,
+    "sha256": "56f9cef669f9d0dd87944f67a6742a0369de04178f367338619dd7190defaac5"
+   },
+   {
+    "module": "city/architecture/civic-landmarks/clinic-bay.js",
+    "path": "city/architecture/civic-landmarks/clinic-bay.js",
+    "status": 200,
+    "matchMain": true,
+    "matchThirdLine": true,
+    "bytes": 2978,
+    "sha256": "3901cce79775384a6e8e6e702fd2e7c7ca285bc97428a3c59437d0b2044cffcb"
+   },
+   {
+    "module": "city/architecture/civic-landmarks/clinic.js",
+    "path": "city/architecture/civic-landmarks/clinic.js",
+    "status": 200,
+    "matchMain": true,
+    "matchThirdLine": true,
+    "bytes": 3935,
+    "sha256": "c5c80465de6fc002102e0b447219aacdf1fcb08c5212a24732ec54e5007778e4"
+   },
+   {
+    "module": "city/architecture/civic-landmarks/hospital-areas.js",
+    "path": "city/architecture/civic-landmarks/hospital-areas.js",
+    "status": 200,
+    "matchMain": true,
+    "matchThirdLine": true,
+    "bytes": 623,
+    "sha256": "92e6785f57b40870e336b9d2b84c7bec165854ff886fab0f758c9677662d1ef9"
+   },
+   {
+    "module": "city/architecture/civic-landmarks/hospital-exterior.js",
+    "path": "city/architecture/civic-landmarks/hospital-exterior.js",
+    "status": 200,
+    "matchMain": true,
+    "matchThirdLine": true,
+    "bytes": 9162,
+    "sha256": "8ee43d9243c140201a3cf53d32a368cf938ff95069b8b25d758b21b8eaa9fff2"
+   },
+   {
+    "module": "city/architecture/civic-landmarks/hospital-inside.js",
+    "path": "city/architecture/civic-landmarks/hospital-inside.js",
+    "status": 200,
+    "matchMain": true,
+    "matchThirdLine": true,
+    "bytes": 9457,
+    "sha256": "15444c72c8f69fc4a342e4622f77425b53e013220cf96c9ccc78c0b60596e377"
+   },
+   {
+    "module": "city/architecture/civic-landmarks/hospital-plan.js",
+    "path": "city/architecture/civic-landmarks/hospital-plan.js",
+    "status": 200,
+    "matchMain": true,
+    "matchThirdLine": true,
+    "bytes": 5853,
+    "sha256": "0745824a7648aa0342768d81182b82f45aaef3572b08a29ab70e3d4de123e38c"
+   },
+   {
+    "module": "city/architecture/civic-landmarks/hospital-threshold.js",
+    "path": "city/architecture/civic-landmarks/hospital-threshold.js",
+    "status": 200,
+    "matchMain": true,
+    "matchThirdLine": true,
+    "bytes": 2629,
+    "sha256": "0bec2cabe5b6dc68c5a9deec29177100495719bf5dba4fb9f7d10945e11419f1"
+   },
+   {
+    "module": "city/architecture/civic-landmarks/hospital-units.js",
+    "path": "city/architecture/civic-landmarks/hospital-units.js",
+    "status": 200,
+    "matchMain": true,
+    "matchThirdLine": true,
+    "bytes": 528,
+    "sha256": "82d416afce34d294df6065b5df01f89e87637bf20768728024b4d2500c000d1d"
+   }
+  ],
+  "reachable": {
+   "clinic": {
+    "hospital-plan.js": true,
+    "hospital-units.js": true,
+    "hospital-threshold.js": true,
+    "hospital-inside.js": true,
+    "civic-landmarks/clinic.js": true,
+    "gardenWalk": true,
+    "clinicRoute": true
+   },
+   "blocks": {
+    "hospital-exterior.js": true,
+    "hospital-threshold.js": true
+   },
+   "lobby": {
+    "hospital-plan.js": true,
+    "hospital-units.js": true,
+    "clinic-bay.js": true
+   }
+  },
+  "missingFromMain": [
+   "city/architecture/civic-landmarks/air-entry.js",
+   "city/architecture/civic-landmarks/air-front.js",
+   "city/architecture/civic-landmarks/air.js",
+   "city/architecture/civic-landmarks/library-crossing.js",
+   "city/architecture/civic-landmarks/library-entry.js",
+   "city/architecture/civic-landmarks/library.js",
+   "city/architecture/civic-landmarks/port-entry.js",
+   "city/architecture/civic-landmarks/port-front.js",
+   "city/architecture/civic-landmarks/port.js",
+   "city/architecture/civic-landmarks/school-entry.js",
+   "city/architecture/civic-landmarks/school.js"
+  ]
+ },
+ "door": {
+  "version": "7761002249aac2d2f1ff75c6a511d3ae2e17967f",
+  "main": "ec501f26e7e4af575a9737f102cbdaba48cd42e6",
+  "scope": "Public front-door hold, cancellation, entry, exit. Simulated network error at 320 px only. No phone hardware and no claim of a full live route. TLS verification using the workspace CA in a temporary test profile.",
+  "scriptSha256": "c9acc4102e1aaf384717c791e532b688bda957ed669fd692d9f800e48140244e",
+  "runs": [
+   {
+    "width": 1280,
+    "screenHeight": 900,
+    "events": 34,
+    "peak": 18379704,
+    "source": "https://github.com/huangchiwei05180518-arch/learning-lab-explore/commit/7761002249aac2d2f1ff75c6a511d3ae2e17967f",
+    "physical": false,
+    "minJpegMean": 128.158,
+    "path": [
+     [
+      "street",
+      -25,
+      12.739
+     ],
+     [
+      "waiting",
+      -25,
+      9.0563
+     ],
+     [
+      "back-out",
+      -25,
+      10.52343
+     ],
+     [
+      "guided",
+      -24.9729,
+      8.98962
+     ],
+     [
+      "inside",
+      -25,
+      7.485
+     ],
+     [
+      "street-again",
+      -25,
+      10.71083
+     ]
+    ],
+    "jpegCount": 78,
+    "maxStep": 0.4992,
+    "raw": {
+     "steps.json": "05989401145b6f2b9c349e35f209c65fcadad73ea27d0cd3f1e0c0acabf0194b",
+     "out/path.json": "0c90b34d27a52ecb59ea1f79ad13b5ccea928a8f3965aef688d1ee8b63b3a785",
+     "in/path.json": "bbfd37dfc6b795d4873a47ccf93e200faa906a292badbd5fab23e7d939274fd6",
+     "cancel/path.json": "02412b0a894a44bdb6b45122f04f042068c681854437af7af9a1da512588fbd1"
+    },
+    "passages": {
+     "cancel": {
+      "count": 21,
+      "minLight": 133.63457987072945,
+      "largestStep": 0.4991999999999983
+     },
+     "in": {
+      "count": 34,
+      "minLight": 123.26238842720836,
+      "largestStep": 0.34000000000000435
+     },
+     "out": {
+      "count": 23,
+      "minLight": 146.65658664204372,
+      "largestStep": 0.4991999999999992
+     }
+    }
+   },
+   {
+    "width": 390,
+    "screenHeight": 844,
+    "events": 34,
+    "peak": 18379704,
+    "source": "https://github.com/huangchiwei05180518-arch/learning-lab-explore/commit/7761002249aac2d2f1ff75c6a511d3ae2e17967f",
+    "physical": false,
+    "minJpegMean": 134.675,
+    "path": [
+     [
+      "street",
+      -25,
+      12.739
+     ],
+     [
+      "waiting",
+      -25,
+      9.0563
+     ],
+     [
+      "back-out",
+      -25,
+      10.80423
+     ],
+     [
+      "guided",
+      -24.9729,
+      8.98962
+     ],
+     [
+      "inside",
+      -25,
+      7.485
+     ],
+     [
+      "street-again",
+      -25,
+      10.72744
+     ]
+    ],
+    "jpegCount": 78,
+    "maxStep": 0.4992,
+    "raw": {
+     "steps.json": "425827bc79f7dc0610a9b66b07daec58f23b9f7bb490ddb14b31107b43768c96",
+     "out/path.json": "f83ef419c4b2e86416616e4f39a868c7aef682053bfdefaed6f1efd2b26760c9",
+     "in/path.json": "c653db1f54bc228210d793745df2ef77ee006edb9dceeb9a0fc511fb516c3da1",
+     "cancel/path.json": "7d301bddfef5dbceb4557d1bccedc52b57f47f9e204751e7c81016754859ec0e"
+    },
+    "passages": {
+     "cancel": {
+      "count": 22,
+      "minLight": 131.41226264012812,
+      "largestStep": 0.4991999999999983
+     },
+     "in": {
+      "count": 34,
+      "minLight": 134.71680466114688,
+      "largestStep": 0.34000000000000435
+     },
+     "out": {
+      "count": 22,
+      "minLight": 134.6161824143979,
+      "largestStep": 0.3899999999999988
+     }
+    }
+   },
+   {
+    "width": 320,
+    "screenHeight": 568,
+    "events": 36,
+    "peak": 18379704,
+    "source": "https://github.com/huangchiwei05180518-arch/learning-lab-explore/commit/7761002249aac2d2f1ff75c6a511d3ae2e17967f",
+    "physical": false,
+    "minJpegMean": 136.304,
+    "path": [
+     [
+      "street",
+      -25,
+      12.739
+     ],
+     [
+      "waiting",
+      -25,
+      9.0563
+     ],
+     [
+      "back-out",
+      -25,
+      10.80423
+     ],
+     [
+      "guided",
+      -24.9729,
+      8.98962
+     ],
+     [
+      "retry",
+      -24.9729,
+      8.98962
+     ],
+     [
+      "recovered",
+      -24.9729,
+      8.98962
+     ],
+     [
+      "inside",
+      -25,
+      7.485
+     ],
+     [
+      "street-again",
+      -25,
+      10.72744
+     ]
+    ],
+    "jpegCount": 78,
+    "maxStep": 0.4992,
+    "raw": {
+     "steps.json": "b2c61d9de26c41db368214b0f665166331f2d742538630cfe20782229ccb686c",
+     "out/path.json": "be74d54f19f75a14b58edfe0f82e10d123a20c8e7bd10cae3c277f23dfbba324",
+     "in/path.json": "c6076b19eac38d61b2a17ec2d39d0c32a2868b93bb1f5faefb5cd564c0d3c468",
+     "cancel/path.json": "fe70bc0d0f27cc219e8fa029376e02cc92e342759f0d9bd1af934ff8278e888d"
+    },
+    "passages": {
+     "cancel": {
+      "count": 22,
+      "minLight": 132.8667636539977,
+      "largestStep": 0.4991999999999983
+     },
+     "in": {
+      "count": 34,
+      "minLight": 133.60671637267382,
+      "largestStep": 0.34000000000000435
+     },
+     "out": {
+      "count": 22,
+      "minLight": 134.855185791356,
+      "largestStep": 0.3899999999999988
+     }
+    }
+   }
+  ]
+ },
+ "checks": {
+  "assets": [
+   "world.min.js 6527",
+   "district-world.min.js 11546",
+   "expansion.min.js 41929",
+   "city.min.css 88955",
+   "display.min.js 1808",
+   "walk.min.js 58683",
+   "architecture/blocks.min.js 17040",
+   "architecture/sites.min.js 16458",
+   "architecture/visits.min.js 14247",
+   "architecture/waymarks.min.js 4661",
+   "architecture/air-rim.min.js 8721",
+   "architecture/garden-forms.min.js 9730",
+   "architecture/terminal-forms.min.js 7258",
+   "architecture/arena-forms.min.js 5117",
+   "architecture/campus-forms.min.js 9977",
+   "architecture/plaza-forms.min.js 16516",
+   "architecture/shell.min.js 5546",
+   "architecture/street-forms.min.js 40867",
+   "architecture/spaceport.min.js 14985"
+  ],
+  "routes": [
+   "OK 282 stops, 7 swept departures, doors, equipment, lifts and resource ownership"
+  ],
+  "clinic-growth": [
+   "ceiling full 26007 margin 0.05299982833862327 at -0.449319988489151,5.695000171661377,-1.8683749437332153,5.748",
+   "ceiling distant 2012 margin 0.14999995040893577 at -5.14900016784668,5.5980000495910645,1.034999966621399,5.748",
+   "Rear directions: both sign faces and 54 sightlines",
+   "Rear airlock sightlines and both door passages checked",
+   "身體展廊 3 works 8.173 metres, back -26.799",
+   "PASS clinic 14355 rays 6865 walk positions 22 stops"
+  ],
+  "gardens": [
+   "market street 4.297 62976 B",
+   "market near 4.324 1863228 B",
+   "clinic street 5.598 157488 B",
+   "clinic near 5.695 2163384 B",
+   "882 street-to-station rays meet an opaque wall or door",
+   "PASS market, clinic, aisle, window stops, sign occlusion and flight clearance"
+  ],
+  "ownership": [
+   "OK import cancellation, mid-build turnaround, release, seam, vehicle and route detachment, budget refusal, close"
+  ]
+ }
+}

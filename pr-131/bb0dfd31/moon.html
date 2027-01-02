@@ -1,0 +1,423 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head><meta name="robots" content="noindex,nofollow">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="滿月上的灰黑斑塊不是影子，也不是海水。從地月距離、月相、月海與撞擊坑亮紋，一步步看懂月面兩種痕跡，再回到月球怎麼形成。">
+  <title>月面灰斑藏著什麼？｜互動知識實驗室</title>
+  <script src="search-hit-reveal.js?v=2" defer></script>
+  <script src="article-resume-index.js?v=diagram-1" defer></script>
+  <script src="reading-progress.js?v=4" defer></script>
+  <script src="article-flow.js?v=diagram-1" defer></script>
+  <link rel="stylesheet" href="article-card-return.css">
+  <link rel="stylesheet" href="article-reading-theme.css?v=14">
+  <link rel="stylesheet" href="reader-rail-pilot.css?v=caption-1">
+  <link rel="stylesheet" href="diagram-reader.css?v=1">
+  <link rel="stylesheet" href="site-design.css?v=2">
+  <link rel="stylesheet" href="eco-story.css?v=13">
+  <script src="diagram-reader.js?v=1" defer></script>
+  <style id="moon-page-extra">
+/* Moon widgets use only shared tokens. --moon-sky is the one diagram colour: the night sky behind the phase and 3D views. */
+#diagram{--moon-sky:#0f1b2a;--moon-sky-text:#e9eef2}
+#diagram .moon-fine{margin:var(--space-8) 0 0;font-size:var(--fs-sm);line-height:var(--lh-snug);color:var(--color-muted)}
+#diagram .moon-widget{margin:var(--space-32) 0 var(--space-24)}
+#diagram .moon-widget h3{margin:0 0 var(--space-8)!important;font-size:var(--fs-h3)!important;line-height:var(--lh-heading)!important;font-weight:var(--fw-bold)!important;color:var(--color-ink)}
+#diagram .moon-widget .lake-controls{margin:var(--space-16) 0}
+#diagram .moon-widget-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:var(--space-8) var(--space-16);margin:0 0 var(--space-8)}
+#diagram .moon-widget-head h3{margin:0!important}
+
+/* opening photo board */
+#diagram .mg-photo-frame{position:relative;width:100%;aspect-ratio:1178/1120;background:var(--moon-sky);border-radius:var(--radius);overflow:hidden}
+#diagram .mg-photo-frame>a{display:block;width:100%;height:100%}
+#diagram .mg-photo-frame img{display:block;width:100%;height:100%;object-fit:contain}
+#diagram .mg-photo-frame:is([data-mg-photo-state="loading"],[data-mg-photo-state="failed"]) :is(img,.mg-mark){visibility:hidden}
+#diagram .mg-photo-status:not([hidden]){position:absolute;inset:0;display:grid;place-items:center;margin:0;padding:var(--space-16);text-align:center;color:var(--moon-sky-text);font-size:var(--fs-sm)}
+#diagram .mg-mark{position:absolute;transform:translate(-50%,-50%);border:2px solid var(--color-card);border-radius:50%;pointer-events:none}
+#diagram .mg-mark>span{position:absolute;left:calc(100% + var(--space-4));top:50%;transform:translateY(-50%);padding:0 var(--space-4);border-radius:var(--radius-sm);background:var(--color-card);color:var(--color-ink);white-space:nowrap;font-size:var(--fs-xs);font-weight:var(--fw-bold);line-height:1.6}
+#diagram .mg-mare{left:46%;top:24%;width:19%;aspect-ratio:1.15}
+#diagram .mg-crater{left:39.4%;top:75.5%;width:6%;aspect-ratio:1}
+#diagram [data-mg-mode="mare"] .mg-crater,#diagram [data-mg-mode="crater"] .mg-mare{visibility:hidden}
+#diagram .mg-current{margin:0 0 var(--space-16);padding:var(--space-8) var(--space-16);border-left:3px solid var(--color-accent);background:var(--color-card);border-radius:var(--radius-sm)}
+#diagram .mg-current strong{display:block;font-size:var(--fs-body);color:var(--color-ink)}
+#diagram .mg-current p{margin:var(--space-4) 0 0;font-size:var(--fs-sm);line-height:var(--lh-snug);color:var(--color-text)}
+
+/* Earth–Moon scale */
+#diagram .scale-stage{background:var(--color-surface);border-radius:var(--radius);overflow:hidden}
+#diagram .scale-stage svg{display:block;width:100%;height:auto;max-height:290px}
+#diagram .scale-labels{display:flex;justify-content:space-between;padding:var(--space-16) 30% 0;font-size:var(--fs-sm);font-weight:var(--fw-medium);color:var(--color-ink);transition:padding .9s}
+#diagram .scale-stage.distance .scale-labels{padding-inline:4%}
+#diagram .scale-explanation{margin-top:var(--space-16)}
+#diagram .scale-explanation p{margin:var(--space-4) 0 0;font-size:var(--fs-body);line-height:var(--lh-body)}
+#diagram .scale-facts{display:flex;flex-wrap:wrap;gap:var(--space-8) var(--space-24);margin:var(--space-16) 0 0;padding:0;list-style:none;font-size:var(--fs-sm);color:var(--color-muted)}
+#diagram .scale-facts strong{color:var(--color-ink)}
+
+/* phase simulator */
+#diagram .phase-task{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:var(--space-8) var(--space-16);margin:var(--space-16) 0;padding:var(--space-8) var(--space-16);border-radius:var(--radius);background:var(--color-surface);font-size:var(--fs-sm);font-weight:var(--fw-medium);color:var(--color-ink)}
+#diagram .phase-task.done{background:var(--color-accent-soft);color:var(--color-accent)}
+#diagram .phase-grid{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:var(--space-8);align-items:stretch}
+#diagram .phase-panel{min-width:0;margin:0;padding:var(--space-8);border-radius:var(--radius);background:var(--moon-sky);color:var(--moon-sky-text)}
+#diagram .phase-panel>p{margin:0 0 var(--space-8);font-size:var(--fs-sm);text-align:center;color:var(--moon-sky-text)}
+#diagram #phaseOrbit{display:block;width:100%;height:auto;max-height:320px;touch-action:none;cursor:grab}
+#diagram .phase-ground{display:flex;flex-direction:column;align-items:center;gap:var(--space-4)}
+#diagram .phase-ground canvas{width:190px;max-width:100%;height:auto}
+#diagram .phase-ground strong{font-size:var(--fs-h3);color:var(--moon-sky-text)}
+#diagram .phase-ground span{font-size:var(--fs-sm);color:var(--moon-sky-text)}
+#diagram .phase-range{display:block;margin:var(--space-16) 0 var(--space-4);font-size:var(--fs-sm);font-weight:var(--fw-medium);color:var(--color-ink)}
+#diagram #phaseAngle{display:block;width:100%;min-height:var(--control-h);margin:0;accent-color:var(--color-accent)}
+#diagram #phaseStory{margin:0;font-size:var(--fs-body);line-height:var(--lh-body)}
+
+/* 3D model */
+#diagram .model-stage{position:relative;border-radius:var(--radius);background:var(--moon-sky);color:var(--moon-sky-text);overflow:hidden}
+#diagram .model-stage model-viewer{position:absolute;inset:0;display:block;width:100%;height:100%;opacity:0;touch-action:pan-y}
+#diagram .model-stage.loaded{height:420px}
+#diagram .model-stage.loaded model-viewer{opacity:1}
+#diagram .model-stage.loaded #modelFallback{display:none}
+#diagram #modelFallback{display:grid;place-content:center;min-height:200px;padding:var(--space-24);text-align:center}
+#diagram #modelFallback p{margin:0;font-size:var(--fs-body);line-height:var(--lh-snug);color:var(--moon-sky-text)}
+#diagram .model-controls{display:flex;flex-wrap:wrap;gap:var(--space-8);margin:var(--space-16) 0 var(--space-8)}
+#diagram #modelStatus{margin:0;font-size:var(--fs-sm);line-height:var(--lh-snug);color:var(--color-muted)}
+#diagram #missionCopy{margin:0;font-size:var(--fs-body);line-height:var(--lh-body)}
+#diagram .moon-missions small{display:block;margin-top:var(--space-4);font-size:var(--fs-xs);color:var(--color-muted)}
+
+/* formation stepper */
+#diagram .stage{border-radius:var(--radius);overflow:hidden}
+#diagram .stage svg{display:block;width:100%;height:auto;max-height:420px}
+#diagram .stage svg :is(circle,ellipse){transition:cx .75s,cy .75s,r .75s,opacity .75s}
+#diagram .step-tabs button span{display:block;margin-top:var(--space-4)}
+#diagram .formation-caption{display:grid;grid-template-columns:5em minmax(0,1fr);gap:var(--space-16);min-height:7.5em}
+#diagram .formation-caption>span{font-size:var(--fs-sm);font-weight:var(--fw-medium);color:var(--color-accent)}
+#diagram .formation-caption h3{margin:0!important}
+#diagram .formation-caption p{margin:var(--space-4) 0 0;font-size:var(--fs-body);line-height:var(--lh-body)}
+
+/* original diagrams and science figures */
+#diagram .moon-art :is(svg,img){display:block;width:100%;height:auto;border-radius:var(--radius)}
+
+/* dialogs opened by the info buttons */
+dialog:is(#formationNotes,#modelNotes){box-sizing:border-box;max-width:40em;width:calc(100% - var(--space-32));max-height:85dvh;overflow:auto;padding:var(--space-24);border:1px solid var(--color-line);border-radius:var(--radius);background:var(--color-card);color:var(--color-text);font-family:var(--font-sans)}
+dialog:is(#formationNotes,#modelNotes)::backdrop{background:rgba(15,27,42,.55)}
+dialog:is(#formationNotes,#modelNotes) h2{clear:both;margin:var(--space-16) 0 var(--space-8);font-size:var(--fs-h2);line-height:var(--lh-heading);color:var(--color-ink)}
+dialog:is(#formationNotes,#modelNotes) p{margin:var(--space-8) 0;font-size:var(--fs-body);line-height:var(--lh-body)}
+dialog:is(#formationNotes,#modelNotes) a{color:var(--color-accent)}
+dialog:is(#formationNotes,#modelNotes) .close-dialog{float:right}
+
+@media(max-width:780px){
+  #diagram .phase-grid{grid-template-columns:minmax(0,1fr)}
+  #diagram .model-stage.loaded{height:280px}
+  #diagram .formation-caption{grid-template-columns:minmax(0,1fr);gap:var(--space-4)}
+}
+@media(prefers-reduced-motion:reduce){#diagram .scale-labels,#diagram .stage svg :is(circle,ellipse){transition:none}}
+  </style>
+</head>
+<body class="continuous-article reader-rail-pilot diagram-edition theme-moon" data-reading-mode="scroll" data-article-layout>
+<header class="article-header"><a class="article-brand" href="index.html">互動知識實驗室</a><nav aria-label="圖解導覽"><span data-article-context><a class="back" data-moon-return href="series-moon.html"><span aria-hidden="true">←</span>回月球專題</a></span><a href="#sources" data-diagram-sources>圖片與來源</a></nav></header>
+<main class="article-flow wrap book-main" id="diagram">
+  <!-- article-classification:start --><nav class="article-classification" aria-label="文章分類" data-reading-article="moon.html">
+    <a href="universe.html">宇宙</a> <span aria-hidden="true">›</span> <a href="series-moon.html">月球專題</a>
+  </nav><!-- article-classification:end -->
+
+  <div class="alpine-board eco-story" id="moon-board" role="region" aria-labelledby="mg-title">
+    <header class="alp-hero-head" id="start"><span id="article-toc" aria-hidden="true"></span>
+      <p class="alp-eyebrow">天文大圖解｜月面地質</p>
+      <h1 class="alp-title" id="mg-title">月面灰斑藏著什麼？<span>分清暗色月海、亮色射紋與月相</span></h1>
+      <p class="alp-lead">抬頭看滿月，會看到一塊塊灰黑的斑。它們不是影子，也不是海水。這篇先在照片上找出兩種痕跡，再看月亮有多大、多遠，用月相排除「影子」的說法，接著認識灰斑是什麼岩石、亮紋從哪裡來，最後回到月球怎麼形成。</p>
+      <p class="alp-hint-note alp-lead-hint">文中帶虛線底線的詞彙，點一下可打開知識卡。</p>
+      <ul class="alp-chapter-nav" aria-label="章節快速跳轉">
+        <li><a href="#scale">01 月亮有多大、多遠</a></li>
+        <li><a href="#phases">02 亮面會變，灰斑不動</a></li>
+        <li><a href="#maria">03 暗色平原：月海</a></li>
+        <li><a href="#observe">04 亮色射紋：撞擊坑</a></li>
+        <li><a href="#formation">05 灰斑記錄的月球身世</a></li>
+      </ul>
+    </header>
+
+    <section class="alp-section" id="moon-opening" tabindex="-1" aria-labelledby="moon-opening-title">
+      <span id="page=1" aria-hidden="true"></span>
+      <div class="alp-section-head">
+        <span class="alp-step">開篇觀察</span>
+        <h2 id="moon-opening-title">先在滿月上找兩種痕跡</h2>
+      </div>
+      <p class="alp-section-sub">同樣照到太陽，為什麼有的地方暗、有的地方亮？</p>
+      <div class="alp-figure-row alp-tall" id="moon-gray-board">
+        <figure class="alp-diagram-card mg-photo">
+          <div class="lake-controls" role="group" aria-label="切換照片上的標記">
+            <button type="button" data-mg-mode="both" aria-pressed="true">兩處對照</button>
+            <button type="button" data-mg-mode="mare" aria-pressed="false">雨海</button>
+            <button type="button" data-mg-mode="crater" aria-pressed="false">第谷撞擊坑</button>
+          </div>
+          <div class="mg-photo-frame" data-mg-mode="both">
+            <a href="assets/card-lunar-mare.webp" data-diagram-asset aria-label="放大圖片 · 滿月正面" data-zoom-caption="滿月正面 · 攝影 Gregory H. Revera · CC BY-SA 3.0"><img srcset="city/orrery/plates/card-lunar-mare.webp 1x" src="assets/card-lunar-mare.webp" width="1178" height="1120" alt="滿月正面。上方偏左是一大片深色的雨海；下方偏左的第谷撞擊坑周圍，有一道道向外延伸的亮紋。" data-article-cover="photo"></a>
+            <p class="mg-photo-status" role="status" hidden>照片載入中。</p>
+            <span class="mg-mark mg-mare" aria-hidden="true"><span>雨海</span></span>
+            <span class="mg-mark mg-crater" aria-hidden="true"><span>第谷撞擊坑</span></span>
+          </div>
+          <figcaption class="mg-caption">實拍加標記｜上方圈出雨海的暗色平原，下方圈出第谷撞擊坑，亮紋從這裡向外散開。標記只為方便辨認，不是精確定位。</figcaption>
+        </figure>
+        <aside class="alp-takeaways" aria-label="照片上的兩種痕跡">
+          <h3>從照片找線索</h3>
+          <div class="mg-current" role="status" aria-live="polite"><strong>先看兩種痕跡</strong><p>雨海是暗色平原；第谷周圍有向外延伸的亮紋。兩者都在受光的月面上。</p></div>
+          <ol>
+            <li><b>1</b><span><strong>暗色平原</strong>：大片、平坦、顏色較深，例如雨海。第 03 節說明它是什麼岩石。</span></li>
+            <li><b>2</b><span><strong>放射狀亮紋</strong>：從一個圓坑向四面散開的亮線，例如第谷。第 04 節說明它從哪裡來。</span></li>
+            <li><b>3</b><span><strong>整面都受光</strong>：滿月時，面向我們的半球幾乎全被照亮，暗斑仍然暗。所以灰斑不像影子，第 02 節用月相來驗證。</span></li>
+          </ol>
+        </aside>
+      </div>
+    </section>
+
+    <section class="alp-section" id="scale" aria-labelledby="scale-title">
+      <span id="page=2" aria-hidden="true"></span>
+      <div class="alp-section-head">
+        <span class="alp-step">01</span>
+        <h2 id="scale-title">月亮有多大、多遠</h2>
+      </div>
+      <p class="alp-section-sub">不用望遠鏡，為什麼也看得到灰斑？</p>
+      <div class="alp-prose">
+        <p>月球的直徑約 3,475 公里，大約是地球的四分之一多一點。地球和月球的中心平均相距約 384,400 公里，中間差不多能排進 30 顆地球（依據：<a href="#source-nssdc">NASA 月球資料表</a>）。</p>
+        <p>這麼遠的距離，讓月亮在天上看起來只有約半度寬。不過月面上的暗斑本身非常大：雨海的直徑約 1,100 公里，接近月球直徑的三分之一（依據：<a href="#source-esa-imbrium">ESA 雨海影像說明</a>）。所以只靠肉眼，也能在滿月上分辨出一塊塊灰斑。</p>
+      </div>
+      <div class="moon-widget" data-interactive>
+        <h3>比一比地球和月球</h3>
+        <div class="lake-controls" role="group" aria-label="選擇地月比較視圖"><button type="button" aria-pressed="true" id="sizeView">① 大小對照</button><button type="button" aria-pressed="false" id="distanceView">② 真實平均距離</button></div>
+        <div class="scale-stage" id="scaleStage"><div class="scale-labels" aria-hidden="true"><span>地球</span><span>月球</span></div><svg aria-labelledby="scaleTitle scaleDesc" id="scaleSvg" role="img" viewBox="0 0 1000 280"><title id="scaleTitle">地球與月球直徑比較</title><desc id="scaleDesc">月球直徑是地球的約 0.273 倍；此視圖間距不按比例。</desc><defs><radialGradient id="scaleEarth"><stop stop-color="#6fcbdb"></stop><stop offset=".65" stop-color="#2e78ac"></stop><stop offset="1" stop-color="#123453"></stop></radialGradient><radialGradient id="scaleMoon"><stop stop-color="#ebe7dc"></stop><stop offset="1" stop-color="#737a88"></stop></radialGradient></defs><line id="centerLine" opacity="0" stroke="#2c5470" stroke-dasharray="5 5" stroke-width="2" x1="330" x2="670" y1="210" y2="210"></line><path d="M330 140V222 M670 140V222" fill="none" id="centerTicks" opacity="0" stroke="#2c5470" stroke-width="2"></path><circle cx="330" cy="140" fill="url(#scaleEarth)" id="scaleEarthBall" r="100"></circle><circle cx="670" cy="140" fill="url(#scaleMoon)" id="scaleMoonBall" r="27.3"></circle><circle cx="330" cy="140" fill="#ffffff" id="earthCenter" r="2"></circle><circle cx="670" cy="140" fill="#1f352c" id="moonCenter" r="1"></circle></svg></div>
+        <div aria-live="polite" class="scale-explanation"><h3 id="scaleHeading">地球直徑 1，月球約 0.273。</h3><p id="scaleCopy">如果地球是一顆直徑 10 公分的球，月球就是約 2.73 公分。這裡把它們移近，只比較大小。</p></div>
+        <ul class="scale-facts"><li>地球平均直徑約 <strong>12,742 km</strong></li><li>月球平均直徑約 <strong>3,475 km</strong></li><li>平均中心距離 <strong>384,400 km</strong></li></ul>
+        <p class="moon-fine">原創互動示意｜距離視圖中，球體與間距用同一個比例尺，虛線量到兩球中心。月球軌道是橢圓，這裡用平均距離。</p>
+      </div>
+    </section>
+
+    <section class="alp-section" id="phases" aria-labelledby="phases-title">
+      <span id="page=3" aria-hidden="true"></span>
+      <div class="alp-section-head">
+        <span class="alp-step">02</span>
+        <h2 id="phases-title">亮面會變，灰斑不動</h2>
+      </div>
+      <p class="alp-section-sub">灰斑會不會只是影子？</p>
+      <div class="alp-prose">
+        <p>太陽隨時照亮月球的一半。月球繞地球一圈約 29.5 天，途中我們從不同角度看那個受光的半球，看到的亮面就時多時少，這就是<a href="eco-cards.html#moon-phase" data-term-anchor="moon-phase-1">月相</a>（依據：<a href="#source-phases">NASA 月相說明</a>）。平常的月相不是地球的影子造成；地球的影子遮住月球是月食，只發生在少數幾次滿月（依據：<a href="#source-eclipses">NASA 月食說明</a>）。</p>
+        <p>月球自轉一圈的時間，正好等於它繞地球一圈的時間，所以總是同一面朝向地球（依據：<a href="#source-moon-facts">NASA Moon Facts</a>）。這帶來一個好檢驗：如果灰斑是影子，它應該跟著亮暗交界移動；實際上，從眉月到滿月，雨海一直在月面同一個位置，只差在有沒有被照亮。灰斑是月面本身的顏色。</p>
+      </div>
+      <div class="moon-widget" data-interactive>
+        <h3>操作月相</h3>
+        <p class="moon-fine" id="story-phase-help">先按「上弦」，看右圖的亮面是否占一半。也可以拖曳滑桿，或拖動左圖的小月球，對照位置與亮面。</p>
+        <div class="phase-task"><span id="phaseTask" role="status">挑戰 1/3：讓右圖只亮一半。</span><button class="ds-button" id="nextTask" type="button">換一題</button></div>
+        <div class="phase-grid">
+          <div class="phase-panel"><p>太空視角｜從北方往下看</p><svg aria-label="月球繞地球位置示意；可用下方滑桿操作" id="phaseOrbit" role="img" viewBox="0 0 420 320"><defs><linearGradient id="halfMoon"><stop offset="50%" stop-color="#293044"></stop><stop offset="50%" stop-color="#efe8cf"></stop></linearGradient></defs><rect width="420" height="320" fill="#0f1b2a"></rect><path d="M410 60H30 M410 160H30 M410 260H30" opacity=".22" stroke="#dfc084"></path><text fill="#e8c389" font-size="15" x="300" y="26">← 陽光來自右方</text><circle cx="200" cy="160" fill="none" r="112" stroke="#8a97ad" stroke-dasharray="4 5"></circle><circle cx="200" cy="160" fill="url(#halfMoon)" r="24"></circle><text fill="#ffffff" font-size="14" text-anchor="middle" x="200" y="204">地球</text><line id="phaseSight" stroke="#8db8da" stroke-dasharray="3 4" x1="200" x2="312" y1="160" y2="160"></line><circle cx="312" cy="160" fill="url(#halfMoon)" id="phaseSatellite" r="15" stroke="#f8d292" stroke-width="2"></circle></svg></div>
+          <div class="phase-panel phase-ground"><p>從地球看｜北半球、北方朝上</p><canvas aria-label="新月，亮面比例0%" height="220" id="phaseDisk" role="img" width="220"></canvas><strong id="phaseName">新月</strong><span id="phasePercent">可見圓面受光 0%</span></div>
+        </div>
+        <label class="phase-range" for="phaseAngle">月球在軌道上的位置 <output id="phaseDegrees">0°</output></label>
+        <input id="phaseAngle" aria-describedby="story-phase-help" max="360" min="0" step="1" type="range" value="0">
+        <div class="lake-controls phase-presets" role="group" aria-label="常見月相"><button type="button" data-phase="0">新月</button><button type="button" data-phase="90">上弦</button><button type="button" data-phase="180">滿月</button><button type="button" data-phase="270">下弦</button></div>
+        <p aria-live="polite" id="phaseStory">月球在太陽方向附近，亮面背向我們，所以看不見明亮的月面。</p>
+        <p class="moon-fine">原創互動示意｜軌道與球體未按比例；沒有畫出軌道傾斜和月面的輕微擺動（天秤動），也不模擬日食、月食。實際看到的亮面方向，會隨地點和時間轉動。</p>
+        <p class="moon-fine related-exploration"><a data-phase-continuation href="moon-phase.html">相關探索：用地月模型操作月相 →</a></p>
+      </div>
+      <details class="alp-more">
+        <summary>月球背面是「黑暗面」嗎？</summary>
+        <div class="alp-more-body"><p>不是。背面只是背向地球，不是背向太陽。它和正面一樣會經歷完整的亮暗循環；我們看到新月時，背面正好被太陽照亮（依據：<a href="#source-farside">NASA 月球背面影像說明</a>）。</p></div>
+      </details>
+      <details class="alp-more" id="page=5">
+        <summary>月面有沒有終年照不到陽光的地方？</summary>
+        <div class="alp-more-body">
+          <p>有，但那是另一種「暗」。月球的自轉軸只傾斜約 1.6 度，南北極附近有些深坑的坑底永遠照不到陽光，叫做永久陰影區。它們是太陽系最冷、最暗的地方之一，水分子飄進去可能被凍住保存，所以也被稱為<a href="eco-cards.html#cold-trap" data-term-anchor="cold-trap-1">冷阱</a>（依據：<a href="#source-psr">NASA 永久陰影區說明</a>）。多個探測任務的資料顯示，這些陰影區裡有水冰（依據：<a href="#source-water">NASA 月球的水與冰</a>）。</p>
+          <figure class="alp-diagram-card">
+            <div class="alp-visual moon-art"><a href="assets/moon-water.jpg" data-diagram-asset aria-label="放大圖片 · 月球南極可能有水冰的區域" data-zoom-caption="月球南極資料圖，藍色為可能的水冰沉積 · NASA"><img srcset="city/orrery/plates/moon-water.webp 1x" src="assets/moon-water.jpg" width="1280" height="720" loading="lazy" alt="月球南極附近的俯視地圖，圓形範圍內有許多藍色斑點。"></a></div>
+            <figcaption>資料圖｜月球南極附近，藍色標示可能有水冰沉積的位置。藍色是標記，不是冰本身的顏色。</figcaption>
+          </figure>
+          <p>這些坑底暗，是因為沒有陽光；月海暗，是因為岩石本身顏色深。兩種暗的原因完全不同。</p>
+        </div>
+      </details>
+    </section>
+
+    <section class="alp-section" id="maria" aria-labelledby="maria-title">
+      <div class="alp-section-head">
+        <span class="alp-step">03</span>
+        <h2 id="maria-title">暗色平原：月海</h2>
+      </div>
+      <p class="alp-section-sub">灰斑是哪一種岩石，怎麼形成？</p>
+      <div class="alp-prose">
+        <p>暗斑叫做「<a href="eco-cards.html#lunar-mare" data-term-anchor="lunar-mare-1">月海</a>」，名稱來自拉丁文的「海」（maria），但裡面沒有水。它們原本是巨大撞擊挖出的盆地，後來熔岩從地殼裂縫湧上來，把盆地填平，冷卻成大片平原。這些熔岩大約在 42 億到 12 億年前流出（依據：<a href="#source-moon-facts">NASA Moon Facts</a>、<a href="#source-formation">NASA 月球形成說明</a>）。</p>
+        <p>月海的岩石含有較多的鐵和鈦，顏色較深；周圍較高的<strong>高地</strong>富含鈣和鋁，看起來是偏白的亮灰色，年代也更老（依據：<a href="#source-composition">NASA 月球組成與結構</a>）。所以滿月上的明暗，主要是兩種岩石的顏色差別。</p>
+      </div>
+      <div class="alp-figure-row">
+        <figure class="alp-diagram-card">
+          <div class="alp-visual moon-art">
+            <svg viewBox="0 0 720 300" role="img" aria-labelledby="maria-diagram-title maria-diagram-desc">
+              <title id="maria-diagram-title">月海形成的三個步驟</title>
+              <desc id="maria-diagram-desc">第一格，小天體撞上亮色地殼，挖出碗形盆地。第二格，橘紅色熔岩從盆地下方的裂縫湧上來。第三格，熔岩填平盆地，冷卻成深灰色平原，兩側仍是亮色高地。</desc>
+              <rect width="720" height="300" fill="#f4f6f7"/>
+              <g fill="#1f352c" font-family="system-ui, sans-serif" font-size="20" font-weight="700">
+                <text x="20" y="40">① 撞擊挖出盆地</text>
+                <text x="260" y="40">② 熔岩沿裂縫湧上</text>
+                <text x="500" y="40">③ 冷卻成暗色平原</text>
+              </g>
+              <rect x="20" y="230" width="200" height="40" fill="#a08f7e"/>
+              <path d="M20 150H60Q120 250 180 150H220V230H20Z" fill="#d9d4c7"/>
+              <circle cx="176" cy="84" r="10" fill="#6d6a66"/>
+              <path d="M188 72l20-20M192 86l22-8" stroke="#6d6a66" stroke-width="3" stroke-linecap="round"/>
+              <rect x="260" y="230" width="200" height="40" fill="#a08f7e"/>
+              <path d="M260 150H300Q360 250 420 150H460V230H260Z" fill="#d9d4c7"/>
+              <path d="M350 230l4-31M370 230l-4-31" stroke="#c8572e" stroke-width="4"/>
+              <path d="M327 185Q360 215 393 185Z" fill="#c8572e"/>
+              <text x="400" y="214" font-size="16" fill="#1f352c" font-family="system-ui, sans-serif">熔岩</text>
+              <rect x="500" y="230" width="200" height="40" fill="#a08f7e"/>
+              <path d="M500 150H540Q600 250 660 150H700V230H500Z" fill="#d9d4c7"/>
+              <path d="M546 160Q600 240 654 160Z" fill="#4b5059"/>
+              <g font-family="system-ui, sans-serif" font-size="16" fill="#1f352c">
+                <text x="568" y="120">暗色月海</text>
+                <text x="504" y="92">亮色高地</text>
+              </g>
+              <path d="M600 126V168M524 98V148" stroke="#1f352c" stroke-width="2"/>
+              <text x="20" y="292" font-size="14" fill="#4d6157" font-family="system-ui, sans-serif">上方淺色為地殼，下方棕色為月幔；厚度與大小都放大，非比例</text>
+            </svg>
+          </div>
+          <figcaption>原創剖面示意｜盆地先被撞出來，熔岩後來才填進去；填平的部分，就是照片上的暗斑。</figcaption>
+        </figure>
+        <aside class="alp-takeaways" aria-label="月海與高地的比較">
+          <h3>月海和高地怎麼分</h3>
+          <ul>
+            <li><strong>月海</strong>：地勢低、表面平、顏色暗；熔岩冷卻成的岩石，含鐵和鈦較多。</li>
+            <li><strong>高地</strong>：地勢高、坑洞多、顏色亮；月球較早形成的地殼，富含鈣和鋁。</li>
+            <li><strong>分布</strong>：月海大多在面向地球的一側；背面缺少大片月海，滿布大大小小的撞擊坑（依據：<a href="#source-farside">NASA</a>；第 04 節可以轉到背面看）。</li>
+          </ul>
+        </aside>
+      </div>
+    </section>
+
+    <section class="alp-section" id="observe" aria-labelledby="observe-title">
+      <span id="page=4" aria-hidden="true"></span>
+      <div class="alp-section-head">
+        <span class="alp-step">04</span>
+        <h2 id="observe-title">亮色射紋：撞擊坑</h2>
+      </div>
+      <p class="alp-section-sub">第谷的亮紋從哪裡來，為什麼不會一直那麼亮？</p>
+      <div class="alp-prose">
+        <p>小行星、流星體和彗星撞上月面，會炸出圓形的<a href="eco-cards.html#lunar-impact-crater" data-term-anchor="lunar-impact-crater-1">撞擊坑</a>。第谷撞擊坑寬約 85 公里（依據：<a href="#source-moon-facts">NASA Moon Facts</a>）。撞擊的瞬間，大量物質被拋向四面八方，落到很遠的地方，排成一道道從坑口放射出去的亮紋，稱為射紋。第谷的射紋橫越正面的大片區域（依據：<a href="#source-tycho">NASA 第谷撞擊坑說明</a>）。</p>
+        <p>剛拋出的物質比周圍亮。它們長時間暴露在太空環境中，會慢慢變暗，最後和周圍融成一片。所以射紋還清楚可見，代表撞擊坑很年輕：第谷可能只有約一億年，而月球上許多大型撞擊坑約有 39 億年（依據：<a href="#source-tycho">NASA 第谷撞擊坑說明</a>）。</p>
+      </div>
+      <figure class="alp-diagram-card">
+        <div class="alp-visual moon-art">
+          <svg viewBox="0 0 720 300" role="img" aria-labelledby="rays-diagram-title rays-diagram-desc">
+            <title id="rays-diagram-title">射紋由亮變暗的對照</title>
+            <desc id="rays-diagram-desc">左圖是剛形成的撞擊坑，白色射紋從坑口向外放射，非常明顯。右圖是同一個撞擊坑經過很長時間，射紋變成和地面相近的灰色，幾乎看不出來。</desc>
+            <rect width="720" height="300" fill="#f4f6f7"/>
+            <g fill="#1f352c" font-family="system-ui, sans-serif" font-size="20" font-weight="700">
+              <text x="20" y="44">剛形成：射紋明亮</text>
+              <text x="380" y="44">很久以後：射紋變暗</text>
+            </g>
+            <rect x="20" y="70" width="320" height="220" rx="8" fill="#8e8d87"/>
+            <rect x="380" y="70" width="320" height="220" rx="8" fill="#8e8d87"/>
+            <path d="M206 189L299 195M201 201L256 220M193 208L248 261M178 211L173 234M164 205L100 249M157 197L92 214M154 185L55 184M158 171L105 155M167 162L112 113M179 159L177 132M193 162L238 123M203 172L272 153" stroke="#f6f3ea" stroke-width="5" stroke-linecap="round"/>
+            <path d="M566 189L659 195M561 201L616 220M553 208L608 261M538 211L533 234M524 205L460 249M517 197L452 214M514 185L415 184M518 171L465 155M527 162L472 113M539 159L537 132M553 162L598 123M563 172L632 153" stroke="#9c9b95" stroke-width="5" stroke-linecap="round"/>
+            <ellipse cx="180" cy="185" rx="28" ry="20" fill="#f6f3ea"/>
+            <ellipse cx="180" cy="187" rx="20" ry="13" fill="#55544f"/>
+            <ellipse cx="540" cy="185" rx="28" ry="20" fill="#a5a49e"/>
+            <ellipse cx="540" cy="187" rx="20" ry="13" fill="#5f5e59"/>
+          </svg>
+        </div>
+        <figcaption>原創俯視示意｜同一個撞擊坑的前後對照。射紋越清楚，通常代表撞擊發生得越晚。</figcaption>
+      </figure>
+
+      <div class="moon-widget" data-interactive>
+        <div class="moon-widget-head"><h3>用 3D 月球自己找</h3><button class="info-btn ds-button" type="button" data-dialog="modelNotes">觀察提示與模型來源</button></div>
+        <p class="moon-fine">載入 NASA 月球模型後，按任務按鈕，鏡頭會轉到月海、撞擊坑或背面。</p>
+        <div class="model-stage" id="modelStage"><div id="modelFallback"><p>按下方按鈕載入模型（約 4.3 MB）。<br>暫時無法載入時，可以回到開篇的滿月照片比對。</p></div></div>
+        <div class="model-controls"><button class="ds-button ds-button-primary" type="button" id="loadMoon">載入 NASA 月球模型 · 約 4.3 MB</button><button class="ds-button" type="button" disabled id="resetMoon">回到初始視角</button></div>
+        <p id="modelStatus" role="status">載入模型後，可以拖曳旋轉，或選擇觀察任務。</p>
+        <div class="moon-missions"><div aria-label="選擇觀察任務" class="lake-controls mission-buttons" role="group"><button type="button" aria-pressed="true" data-mission="0">找月海</button><button type="button" aria-pressed="false" data-mission="1">找撞擊坑</button><button type="button" aria-pressed="false" data-mission="2">比較背面</button></div><p aria-live="polite" id="missionCopy">大片深色、比較平滑的區域是月海，由古老熔岩填平盆地形成；在面向地球的一側特別多。</p><p class="moon-fine"><a href="https://science.nasa.gov/moon/facts/" id="missionSource" rel="noopener" target="_blank">這個任務的 NASA 對照資料 ↗</a></p><small>點選任務會自動轉向；地標依貼圖對到大致位置，不是測量定位。</small></div>
+      </div>
+    </section>
+
+    <section class="alp-section" id="formation" aria-labelledby="formation-title">
+      <span id="page=7" aria-hidden="true"></span>
+      <div class="alp-section-head">
+        <span class="alp-step">05</span>
+        <h2 id="formation-title">灰斑記錄的月球身世</h2>
+      </div>
+      <p class="alp-section-sub">亮色高地和暗色月海，各自是什麼時候留下的？</p>
+      <div class="alp-prose">
+        <p>目前最主要的解釋是<a href="eco-cards.html#giant-impact" data-term-anchor="giant-impact-1">大撞擊假說</a>：約 45 億年前，一個約火星大小的天體撞上年輕的地球，拋出大量熔融和氣化的物質，這些物質後來聚集成月球（依據：<a href="#source-formation">NASA 月球形成說明</a>）。阿波羅任務帶回的月岩，化學組成和地球岩石非常相似；月球的鐵核也很小，只占總質量的百分之二左右。假說必須同時解釋這些線索。</p>
+        <p>剛形成的月球表面覆蓋著一片岩漿海。較輕的礦物浮到上層，冷卻成最早的地殼，就是今天偏白的高地。之後的巨大撞擊挖出盆地，熔岩再從裂縫湧上來填平，才有暗色的月海（依據：<a href="#source-formation">NASA 月球形成說明</a>、<a href="#source-composition">NASA 月球組成與結構</a>）。所以滿月上的明與暗，是兩段不同時期留下的紀錄。</p>
+      </div>
+      <div class="moon-widget" data-interactive>
+        <div class="moon-widget-head"><h3>把大撞擊假說拆成四個階段</h3><button class="info-btn ds-button" type="button" data-dialog="formationNotes">月岩告訴我們什麼</button></div>
+        <div aria-label="月球形成概念動畫" class="stage"><svg aria-labelledby="svgtitle" role="img" viewBox="0 0 900 480"><title id="svgtitle">早期地球與撞擊天體</title><defs><radialGradient id="earth"><stop offset="0" stop-color="#e8b59c"></stop><stop offset=".45" stop-color="#ba775d"></stop><stop offset="1" stop-color="#493d43"></stop></radialGradient><radialGradient id="rock"><stop stop-color="#f0dfbd"></stop><stop offset="1" stop-color="#7f716e"></stop></radialGradient><radialGradient id="flash"><stop stop-color="#fff1ce"></stop><stop offset="1" stop-color="#ea894d" stop-opacity="0"></stop></radialGradient></defs><rect width="900" height="480" fill="#0f1b2a"></rect><g id="stars"></g><ellipse cx="430" cy="242" fill="none" id="orbit" opacity="0" rx="245" ry="93" stroke="#c0afa0" stroke-dasharray="4 9"></ellipse><g id="debris"></g><circle cx="430" cy="242" fill="url(#earth)" id="earthBall" r="89"></circle><circle cx="130" cy="144" fill="url(#rock)" id="impactor" r="39"></circle><circle cx="360" cy="205" fill="url(#flash)" id="burst" opacity="0" r="140"></circle><circle cx="670" cy="242" fill="url(#rock)" id="moon" opacity="0" r="25"></circle><g fill="#e9eef2" font-family="system-ui, sans-serif" font-size="22"><text id="earthLabel" text-anchor="middle" x="430" y="370">早期地球</text><text id="otherLabel" text-anchor="middle" x="130" y="82">撞擊天體</text></g><text x="24" y="462" font-size="15" fill="#b9c4cf" font-family="system-ui, sans-serif">原創概念示意；大小、距離與時間未按比例。</text></svg></div>
+        <div aria-label="選擇形成階段" class="lake-controls step-tabs" role="group"><button type="button" data-step="0">01 <span>相遇之前</span></button><button type="button" data-step="1">02 <span>巨大碰撞</span></button><button type="button" data-step="2">03 <span>碎屑環繞</span></button><button type="button" data-step="3">04 <span>聚集成月</span></button></div>
+        <div aria-live="polite" class="formation-caption"><span id="stepNo">01 / 04</span><div><h3 id="stepTitle">相遇之前</h3><p id="stepCopy">約 45 億年前，一個約火星大小的天體靠近年輕的地球。</p></div></div>
+        <div class="lake-controls"><button type="button" aria-label="上一個階段" id="prev">← 上一步</button><button type="button" id="play">自動播放 ▶</button><button type="button" aria-label="下一個階段" id="next">下一步 →</button></div>
+      </div>
+      <details class="alp-more" id="page=6">
+        <summary>看不到月球內部，怎麼知道它的鐵核很小？</summary>
+        <div class="alp-more-body">
+          <p>阿波羅太空人在月面放了地震儀，記錄到<a href="eco-cards.html#moonquake" data-term-anchor="moonquake-1">月震</a>，也從中得到月球內部構造的資訊（依據：<a href="#source-composition">NASA 月球組成與結構</a>）。震波在不同的分層裡走得快慢不同，比較震波抵達的時間和波形，就能推估內部怎麼分層。結果顯示，月球的核心只延伸到從中心到表面大約五分之一的位置，比地球的核心小得多。</p>
+          <figure class="alp-diagram-card">
+            <div class="alp-visual moon-art"><a href="assets/moon-interior.png" data-diagram-asset aria-label="放大圖片 · 地球與月球的內部分層" data-zoom-caption="地球與月球的內部分層 · NASA／Vi Nguyen"><img srcset="city/orrery/plates/moon-interior.webp 1x" src="assets/moon-interior.png" width="1920" height="900" loading="lazy" alt="左半比較地球與月球的實際大小；右半把兩者放成一樣大比較分層，月球的核心占比比地球小很多，外面有一圈藍色地殼。"></a></div>
+            <figcaption>科學示意圖｜左半比實際大小，右半把兩者放成一樣大來比分層。紅色是內核，橘色是外核，灰色是地函，藍色是地殼。</figcaption>
+          </figure>
+        </div>
+      </details>
+      <aside class="alp-takeaways" aria-label="回到開頭的問題">
+        <h3>回到開頭：灰斑藏著什麼</h3>
+        <ol>
+          <li><b>1</b><span><strong>不是影子</strong>：月相改變時，灰斑一直在月面同一處。</span></li>
+          <li><b>2</b><span><strong>是熔岩平原</strong>：撞擊盆地被熔岩填平，岩石含鐵和鈦較多，顏色深。</span></li>
+          <li><b>3</b><span><strong>亮紋是較新的撞擊痕跡</strong>：拋出的新鮮物質會隨時間慢慢變暗。</span></li>
+        </ol>
+      </aside>
+    </section>
+  </div>
+
+  <footer class="article-footer">
+    <div class="eco-end-bar"><p class="article-toc-return"><a href="#diagram">↑ 回到文章開頭</a></p><span data-eco-done-slot></span></div>
+    <!-- article-more:start --><aside class="article-more alp-ending-grid" id="article-more" aria-label="延伸閱讀與探索">
+      <section class="alp-ending-box">
+        <h2>接著讀</h2>
+        <ul>
+          <li><div class="reading-progress-card" data-recommendation-article="moon-research.html"><a class="article-recommendation-link article-recommendation-next" data-reading-recommendation href="moon-research.html" id="recommend-moon-research"><span class="reading-finished-label" data-reading-finished hidden>已讀完</span><strong>到了月球，再回頭看地球</strong><span>從月壤、月背電波到月球時間，看看月球環境如何影響觀測。</span><span class="article-recommendation-reason">共同觀念：月面環境與月球背面</span></a><a class="reading-card-continue" data-reading-resume hidden></a></div></li>
+        </ul>
+        <p class="eco-more-link"><a class="article-series-all" href="series-moon.html">看全部月球文章 →</a></p>
+      </section>
+      <section class="alp-ending-box">
+        <h2>動手探索</h2>
+        <ul>
+          <li><a class="article-recommendation-link" href="moon-phase.html">用地月模型操作月相 →</a></li>
+          <li><a class="article-recommendation-link" href="galaxy.html#solar-moon">到太陽系導覽看月球 →</a></li>
+        </ul>
+      </section>
+    </aside><!-- article-more:end -->
+    <details class="eco-sources" id="sources-panel"><summary><h2 id="diagram-sources-title"><span id="page=sources">圖片與資料來源</span></h2><span class="eco-sources-count">照片與圖 3 · 模型 1 · 原創示意 5 · 資料 12</span></summary><section class="eco-sources-body" id="sources" tabindex="-1" aria-labelledby="diagram-sources-title"><h3>照片、圖與模型</h3><ol class="eco-src-list">
+<li id="source-photo-fullmoon"><a class="eco-src-num" href="assets/card-lunar-mare.webp" data-diagram-asset aria-label="放大圖片 · 滿月正面" data-zoom-caption="滿月正面 · 攝影 Gregory H. Revera · CC BY-SA 3.0">1</a><div><strong>滿月正面實拍</strong><span class="eco-src-use">開篇觀察。本站縮圖並加上雨海、第谷的辨認標記；標記位置參考 NASA JPL 夜空網路的<a href="https://nightsky.jpl.nasa.gov/docs/moonmission05.pdf">月面地標對照圖</a>。</span><span class="eco-src-credit"><a href="https://commons.wikimedia.org/wiki/File:FullMoon2010.jpg" data-cover-credit="Gregory H. Revera · CC BY-SA 3.0">攝影 Gregory H. Revera</a> · <a href="https://creativecommons.org/licenses/by-sa/3.0/" data-cover-license>CC BY-SA 3.0</a></span></div></li>
+<li id="source-photo-polar"><a class="eco-src-num" href="assets/moon-water.jpg" data-diagram-asset aria-label="放大圖片 · 月球南極可能有水冰的區域" data-zoom-caption="月球南極資料圖，藍色為可能的水冰沉積 · NASA">2</a><div><strong>月球南極可能的水冰分布</strong><span class="eco-src-use">第 02 節補充。依月球勘測軌道器（LRO）資料繪製。</span><span class="eco-src-credit"><a href="https://science.nasa.gov/moon/moon-water-and-ices/">NASA</a> · <a href="https://www.nasa.gov/nasa-brand-center/images-and-media/">影像使用說明</a></span></div></li>
+<li id="source-photo-interior"><a class="eco-src-num" href="assets/moon-interior.png" data-diagram-asset aria-label="放大圖片 · 地球與月球的內部分層" data-zoom-caption="地球與月球的內部分層 · NASA／Vi Nguyen">3</a><div><strong>地球與月球的內部分層</strong><span class="eco-src-use">第 05 節補充。</span><span class="eco-src-credit"><a href="https://science.nasa.gov/moon/composition/">NASA／Vi Nguyen</a> · <a href="https://www.nasa.gov/nasa-brand-center/images-and-media/">影像使用說明</a></span></div></li>
+<li class="eco-src-text" id="source-model"><div><strong>NASA 月球三維模型</strong><span class="eco-src-use">第 04 節互動。表面影像模型，光照為展示效果。檢視器為 Google model-viewer（Apache 2.0）。</span><span class="eco-src-credit"><a href="https://science.nasa.gov/moon/facts/">NASA／VTAD</a></span></div></li>
+<li class="eco-src-text"><div><strong>本站原創示意</strong><span class="eco-src-use">地月比例（第 01 節）、月相模擬（第 02 節）、月海形成剖面（第 03 節）、射紋前後對照（第 04 節）、大撞擊四階段（第 05 節）。除地月比例的距離視圖外，皆不按比例。</span></div></li>
+</ol>
+<h3>研究資料</h3><ul class="eco-src-list">
+<li class="eco-src-text" id="source-nssdc"><div><strong><a href="https://nssdc.gsfc.nasa.gov/planetary/factsheet/moonfact.html">NASA NSSDC｜Moon Fact Sheet</a></strong><span class="eco-src-use">用於第 01 節：月球與地球的平均半徑、平均距離，以及月亮看起來約半度寬（平均視直徑約 1,896 角秒）。</span></div></li>
+<li class="eco-src-text" id="source-esa-imbrium"><div><strong><a href="https://www.esa.int/ESA_Multimedia/Images/2003/08/Surface_of_the_Moon">ESA｜Surface of the Moon</a></strong><span class="eco-src-use">用於第 01 節：雨海直徑約 1,100 公里。</span></div></li>
+<li class="eco-src-text" id="source-phases"><div><strong><a href="https://science.nasa.gov/moon/moon-phases/">NASA Science｜Moon Phases</a></strong><span class="eco-src-use">用於第 02 節：太陽總是照亮月球一半、月相週期約 29.5 天。</span></div></li>
+<li class="eco-src-text" id="source-eclipses"><div><strong><a href="https://science.nasa.gov/moon/eclipses/">NASA Science｜Eclipses</a></strong><span class="eco-src-use">用於第 02 節：地球影子遮住月球是月食，發生在滿月；因軌道傾斜，不是每次滿月都有。</span></div></li>
+<li class="eco-src-text" id="source-moon-facts"><div><strong><a href="https://science.nasa.gov/moon/facts/">NASA Science｜Moon Facts</a></strong><span class="eco-src-use">用於第 02～04 節：同一面朝向地球、月海是熔岩填平的撞擊盆地與年代、第谷寬約 85 公里。</span></div></li>
+<li class="eco-src-text" id="source-farside"><div><strong><a href="https://science.nasa.gov/resource/the-moon-from-the-other-side/">NASA Science｜The Moon from the Other Side</a></strong><span class="eco-src-use">用於第 02、03 節：背面也有完整的月相循環；背面缺少大片月海、撞擊坑密集。</span></div></li>
+<li class="eco-src-text" id="source-psr"><div><strong><a href="https://svs.gsfc.nasa.gov/4043">NASA SVS｜LRO Peers into Permanent Shadows</a></strong><span class="eco-src-use">用於第 02 節補充：自轉軸傾斜約 1.6 度、永久陰影區極冷，可能留住水等易揮發物質。</span></div></li>
+<li class="eco-src-text" id="source-water"><div><strong><a href="https://science.nasa.gov/moon/moon-water-and-ices/">NASA Science｜Water &amp; Ices</a></strong><span class="eco-src-use">用於第 02 節補充：多個任務的資料顯示永久陰影區有水冰。</span></div></li>
+<li class="eco-src-text" id="source-composition"><div><strong><a href="https://science.nasa.gov/moon/composition/">NASA Science｜Composition &amp; Structure</a></strong><span class="eco-src-use">用於第 03、05 節：月海含較多鐵和鈦、高地亮且富含鈣和鋁、阿波羅地震儀記錄月震、核心約占半徑五分之一。</span></div></li>
+<li class="eco-src-text" id="source-tycho"><div><strong><a href="https://science.nasa.gov/resource/tycho-crater-on-the-moon-labeled/">NASA Science｜Tycho Crater on the Moon (labeled)</a></strong><span class="eco-src-use">用於第 04 節：射紋是撞擊拋出的物質，暴露在太空環境中會慢慢變暗；第谷約一億年、許多大型撞擊坑約 39 億年。</span></div></li>
+<li class="eco-src-text" id="source-copernicus"><div><strong><a href="https://science.nasa.gov/resource/copernicus-from-lunar-orbiter/">NASA Science｜Copernicus from Lunar Orbiter</a></strong><span class="eco-src-use">第 04 節 3D 任務「找撞擊坑」的對照資料。</span></div></li>
+<li class="eco-src-text" id="source-formation"><div><strong><a href="https://science.nasa.gov/moon/formation/">NASA Science｜Moon Formation</a></strong><span class="eco-src-use">用於第 03、05 節：大撞擊假說、月岩與地球岩石相似、月核質量占比、岩漿海與最早的地殼、熔岩沿裂縫填滿盆地。</span></div></li>
+</ul>
+<p class="eco-src-use">本頁為獨立學習文章，非 NASA 官方網站；NASA 圖片依其媒體使用指引作教育用途。內容核對日期：2027-01-02。</p></section></details>
+  </footer>
+</main>
+<dialog id="formationNotes" aria-labelledby="formationNotes-title"><button type="button" aria-label="關閉補充說明" class="close-dialog ds-button">關閉</button><h2 id="formationNotes-title">月岩告訴我們什麼？</h2><p>阿波羅任務帶回的月岩，化學組成和地球岩石非常相似，連氧同位素都幾乎一致；月球的鐵核卻很小。大撞擊假說能同時解釋這兩點，所以是目前最主要的說法。</p><p>至於撞擊的角度、速度，以及碎屑怎麼聚集成月，仍有不同的模型在比較。任何改進或新的理論，都必須解釋同一批證據。</p><p><a href="https://science.nasa.gov/moon/formation/">來源：NASA Moon Formation ↗</a></p></dialog>
+<dialog id="modelNotes" aria-labelledby="modelNotes-title"><button type="button" aria-label="關閉觀察提示" class="close-dialog ds-button">關閉</button><h2 id="modelNotes-title">在 3D 月球上找什麼</h2><p>先找大片深色、平滑的區域，那是月海。再找邊緣清楚的圓坑，看看有沒有亮紋向外散開。最後轉到背面，比較大片月海是不是少了很多、撞擊坑是不是更密。</p><p>操作方式：拖曳旋轉，雙指或滾輪縮放；鍵盤聚焦模型後可用方向鍵。這是表面影像模型，光照是展示效果，不代表某一天的實際日照。</p><p>模型：NASA／VTAD · <a href="https://science.nasa.gov/moon/facts/">NASA Moon Facts ↗</a></p></dialog>
+<script src="moon-gray-editorial.js?v=diagram-2" defer></script>
+<script src="moon-app.js?v=2"></script>
+<script src="moon.js?v=2"></script>
+<script src="scale.js?v=2"></script>
+<script src="explore.js?v=phase-route-2"></script>
+<script src="phase-task.js?v=2"></script>
+<script src="galaxy-return.js?v=phase-route-2"></script>
+<script src="reader-rail-pilot.js?v=caption-1" defer></script>
+<script src="eco-story.js?v=2"></script>
+</body>
+</html>

@@ -1,0 +1,90 @@
+/* This sheet exists only while the exercise occupies the original fire desk. */
+main:has(.episode-page){padding:0;background:#fffaf1}
+.episode-page{
+  display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.08fr);min-height:100%;
+  font-size:16px;line-height:1.55;letter-spacing:.01em
+}
+.episode-page h3,.episode-page h4,.episode-page p,.episode-page dl,.episode-page dd{margin:0}
+.broadcast{display:flex;flex-direction:column;justify-content:center;min-width:0;
+  color:#fff9ea;background:linear-gradient(138deg,#183448,#102338)}
+.episode{display:flex;align-items:center;gap:16px;padding:20px 28px}
+.episode span{color:#ffc794;font-weight:700;letter-spacing:.07em;font-size:13px;white-space:nowrap}
+.episode h3{font-size:24px;color:inherit;font-weight:780;line-height:1.3;letter-spacing:.08em}
+.view{overflow:hidden;background:#223556}
+.view svg{display:block;width:100%;height:auto}
+.broadcast .handoff,.broadcast .logbook{margin:22px 28px 28px;font-size:16px}
+.broadcast .handoff{color:#ffe4c2;text-wrap:pretty}
+.logbook{display:grid;gap:5px}
+.logbook div{display:flex;gap:14px}
+.logbook dt{color:#a7c8d6;min-width:4.1em}
+.logbook dd{font-weight:690}
+.conversation,.conclusion{align-self:center;padding:26px 30px;display:grid;min-width:0;gap:17px}
+.source,.answers button{display:flex;align-items:center;gap:10px}
+.source{color:#a43621;letter-spacing:.045em}
+.source svg,.answers svg{width:22px;height:22px;flex:none}
+.source time,.source span{margin-left:auto;color:#576574;font:650 14px/1.5 system-ui;letter-spacing:.055em}
+.conversation p{font-size:23px;line-height:1.56;font-weight:720;text-wrap:pretty}
+.conversation h4{color:#3a5364;border-top:1px dashed #c5c1b5;padding-top:17px;font-size:16px}
+.answers{display:grid;gap:10px}
+.answers button{background:#fffdf9;text-align:left;font-size:16px;min-height:60px;border:1px solid #abada7;
+  padding:12px;line-height:1.45;box-shadow:0 3px 0 #eadfd0}
+.answers b{display:grid;place-items:center;width:29px;height:29px;flex:none;color:#943722;
+  border-radius:50%;background:#fae5cd;font-size:.9em}
+.answers svg{margin-left:auto;color:#9a503a;width:18px}
+.answers button:is(:hover,:focus-visible){background:#ffefd7;border-color:#9e3824}
+.answers button:active{transform:translateY(2px);box-shadow:none}
+.conclusion h4{font-size:29px;line-height:1.32;color:#143e4e}
+.conclusion p{font-size:18px;line-height:1.7}
+.conclusion strong{font-size:15px;color:#08695a}
+.conclusion button.main{font-size:16px;min-height:50px}
+:host header button{min-height:44px}
+:host footer button{min-height:44px}
+@media(max-width:720px) and (orientation:portrait){
+  .episode-page{display:flex;flex-direction:column}
+  .episode{padding:10px 15px;gap:13px}
+  .episode h3{font-size:19px}
+  .view svg{height:min(26dvh,54vw)}
+  .broadcast .handoff,.broadcast .logbook{margin:9px 15px 12px;font-size:14px;line-height:1.45}
+  .logbook{gap:2px}
+  .logbook div{gap:9px}
+  .conversation,.conclusion{padding:17px;gap:13px;align-self:stretch}
+  .source{font-size:15px;gap:7px}
+  .conversation p{font-size:18px}
+  .conversation h4{padding-top:10px;font-size:15px}
+  .answers button{padding:9px 10px;min-height:54px;font-size:15px;gap:8px}
+  .conclusion h4{font-size:23px}
+  .conclusion p{font-size:16px}
+  :host footer button{padding:4px 8px}
+}
+@media(max-width:370px),(max-height:720px) and (orientation:portrait),(max-height:510px){
+  .episode-page{font-size:14px}
+  .episode{padding:6px 11px;gap:8px}
+  .episode span{font-size:12px}
+  .episode h3{font-size:16px}
+  .logbook div{gap:4px}
+  .broadcast .handoff,.broadcast .logbook{font-size:13px;margin:6px 10px 8px;line-height:1.32}
+  .view svg{height:clamp(84px,17.5dvh,143px)}
+  .conversation,.conclusion{gap:6px;padding:10px 11px}
+  .source{font-size:14px;gap:6px}
+  .source time,.source span{font-size:13px}
+  .source svg{height:18px;width:18px}
+  .conversation p,.conclusion p{font-size:15px;line-height:1.4}
+  .conclusion h4{font-size:19px}
+  .conclusion strong,.conversation h4{font-size:14px;line-height:1.36}
+  .conversation h4{padding-top:6px}
+  .answers{gap:6px}
+  .answers button{padding:5px 7px;font-size:14px;line-height:1.35;min-height:44px;gap:6px;box-shadow:none}
+  .answers b{width:22px;height:22px}
+  .answers svg{width:14px;height:14px}
+  .conclusion button.main{font-size:15px;min-height:44px}
+  :host footer{gap:5px}
+  :host footer button{font-size:13px;padding-inline:6px}
+  :host footer aside{font-size:12px;line-height:1.37}
+}
+@media(orientation:landscape) and (max-height:510px){
+  .episode-page{grid-template-columns:41% 59%}
+  .view svg{height:clamp(75px,34dvh,165px)}
+  .conversation,.conclusion{gap:5px;padding:6px 12px}
+  .conversation h4{border-top:none;padding-top:0}
+}
+@media(prefers-reduced-motion:reduce){.answers button:active{transform:none}}

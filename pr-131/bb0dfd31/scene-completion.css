@@ -1,0 +1,15 @@
+[data-scene-next]:not([hidden]) {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-self: center;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 4px 12px;
+  border: 1px solid #ccd9ad;
+  border-radius: 8px;
+  color: #19312a;
+  background: #e5ebc9;
+  font-size: .9375rem;
+  font-weight: 650;
+}

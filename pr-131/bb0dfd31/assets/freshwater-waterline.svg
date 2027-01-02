@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 150">
+  <title>香蒲挺水、睡蓮浮水葉、豐水期沉水的臺灣水韭：三個獨立示例</title>
+  <desc>同一高度的參考水面橫跨三格。左格直立香蒲的葉尖露出水面。中格葉柄連著底泥中的根莖，圓葉貼著水面。右格水韭的細長葉叢完全在水下。</desc>
+  <!-- One shared horizontal water reference, not a habitat transect. -->
+  <path fill="#dce9de" d="M0 0h480v65H0z"/>
+  <path fill="#244d56" d="M0 64h480v86H0z"/>
+  <path fill="#483e32" d="M0 136h480v14H0z"/>
+  <g stroke="#90aca8" stroke-dasharray="3 5" opacity=".7"><path d="M160 0v150m160-150v150"/></g>
+  <path d="M0 64h480" fill="none" stroke="#ecfff9" stroke-width="3"/>
+  <!-- Emergent cattail: leaf blades and a distinct fruiting spike. -->
+  <g>
+    <path d="M77 138Q68 70 43 37Q68 54 80 137Z" fill="#8bad59"/>
+    <path d="M78 137Q61 39 65 20Q78 58 82 137Z" fill="#568542"/>
+    <path d="M77 138Q86 46 110 26Q95 55 81 138Z" fill="#689047"/>
+    <path d="M81 137Q98 78 122 61Q102 88 85 138Z" fill="#91af58"/>
+    <path d="M80 137Q86 67 86 8" fill="none" stroke="#446b42" stroke-width="3.5"/>
+    <rect x="82" y="14" width="8" height="27" rx="4" fill="#794528"/>
+  </g>
+  <!-- Rooted waterlily: one floating blade, not a drifting plant. -->
+  <path d="M239 135q12-24 0-43q-8-15 3-29" fill="none" stroke="#a0b56a" stroke-width="3.5"/>
+  <path d="M241 64l14 5c-14 5-46 2-49-4c-2-6 19-11 38-10c16 0 31 4 30 8c0 3-6 5-13 6Z" fill="#a7c65e" stroke="#3d633a" stroke-width="2"/>
+  <path d="M240 63l-24 1m24-1-11-5m11 5 17-5" fill="none" stroke="#6f933f" stroke-width="1.4"/>
+  <path d="M227 136q7-6 20-5l6 5q-18 5-26 0Z" fill="#92734e"/>
+  <g fill="none" stroke="#b09c77" stroke-width="1.4"><path d="M235 137l-6 8m11-8-2 8m7-8 7 7"/></g>
+  <!-- Quillwort: an underwater tuft of narrow tapering leaves rather than ribbons. -->
+  <g fill="#a6c96d">
+    <path d="M398 137Q380 111 364 105Q383 107 400 133Z"/>
+    <path d="M399 137Q378 97 377 88Q389 102 401 135Z"/>
+    <path d="M399 137Q387 90 392 79Q397 97 402 135Z"/>
+    <path d="M400 136Q402 96 414 83Q408 104 403 137Z"/>
+    <path d="M400 137Q411 105 430 94Q416 110 404 137Z"/>
+    <path d="M400 137Q420 116 438 112Q418 123 404 137Z"/>
+  </g>
+  <path fill="#c6dc8c" d="M400 137Q399 102 401 89Q406 108 403 137Z"/>
+</svg>

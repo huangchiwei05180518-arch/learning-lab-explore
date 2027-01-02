@@ -1,0 +1,72 @@
+.drive{
+  --paper:#fffcf1;--glass:#102e39ef;--go:#ffca58;--lit:#72ffd1;
+  color:var(--paper);position:absolute;inset:0;padding:12px;
+  display:flex;flex-direction:column;justify-content:space-between;
+  font-variant-numeric:tabular-nums;touch-action:none;
+}
+.drive button{font-weight:750;background:var(--glass);touch-action:none}
+.drive-head,.drive-speed,.drive-keys{display:flex;align-items:center;gap:7px}
+.drive-speed{margin-right:auto;padding:6px 12px 6px 8px;border-radius:26px;background:var(--glass);min-height:44px}
+.drive-speed svg{width:29px;color:var(--go)}
+.drive-speed output{font-size:15px;white-space:nowrap}
+.drive-mirror{
+  border:1px solid #e3f8f480;border-radius:19px;position:absolute;right:14px;top:72px;
+  width:clamp(106px,min(29cqw,23cqh),160px);pointer-events:none;
+  background:linear-gradient(#0d2d39e8,#0a222ce6);
+  box-shadow:0 3px 13px #0321324a;
+}
+.drive[data-turn] .drive-mirror{box-shadow:0 0 0 3px var(--lit)}
+.drive[data-trace] .drive-mirror,.drive[data-leg=rewind] .drive-mirror,.drive[data-leg=locked] .drive-mirror,.drive[data-leg=opening] .drive-mirror{display:none}
+.drive-dash{display:grid;gap:7px;width:min(100%,465px);align-self:center;z-index:1;text-align:center}
+.drive-tip{border-radius:17px;background:var(--glass);border:1px solid #fff3da54;box-shadow:0 3px 9px #11242e39;padding:10px 13px}
+.drive strong,.drive small{display:block;text-wrap:balance}
+.drive strong{font-size:18px;line-height:1.38}
+.drive small{font-size:14px;color:#d6ecec;line-height:1.5;margin-top:2px}
+.drive-keys:not(:has(button:not([hidden]))){display:none}
+.drive-keys button{background:#113e52;font-size:17px;flex:1;min-height:52px;padding-inline:6px;border-color:#deffff87}
+.drive[data-leg=done] [data-act=trace]{color:#0d3c43;background:var(--lit)}
+.drive-keys [data-act=go]:enabled{color:#102b38;background:var(--go);border-color:#ffe5a8}
+.drive-keys [data-act=brake]{background:#8d3029}
+.drive-keys button:disabled{background:#183540e8;color:#c4d5d5;cursor:default}
+.drive[data-turn] :is([data-act=left],[data-act=right]),.drive[data-cue] [data-act=brake]{color:#0d3c43;background:var(--lit)}
+.drive:is([data-cue],[data-turn],[data-leg=done]) strong{color:var(--lit)}
+.drive[data-leg=miss] strong{color:#ffc29f}
+@media(hover:hover){
+  .drive-keys button:hover:enabled{filter:brightness(1.12)}
+}
+@container (width < 460px){
+  .drive{padding:9px}
+  .drive-head,.drive-keys,.drive-speed{gap:5px}
+  .drive-head button{padding-inline:9px;font-size:15px}
+  .drive-speed{padding:5px 8px 5px 6px}
+  .drive-speed svg{width:24px}
+  .drive-speed output{font-size:14px}
+  .drive-mirror{top:65px;right:10px}
+  .drive strong{font-size:17px}
+  .drive-keys button{font-size:16px;min-height:49px}
+  .drive-dash{gap:6px}
+}
+@container (width < 336px){
+  .drive{padding:6px}
+  .drive-head button{padding-inline:6px;font-size:14px}
+  .drive-speed{padding-inline:6px}
+  .drive-speed svg{width:20px}
+  .drive-speed output{font-size:13px}
+  .drive-tip{padding:7px}
+  .drive small{font-size:13px}
+  .drive-mirror{right:7px;top:59px;width:93px;border-radius:14px}
+}
+@container (height < 485px){
+  .drive-mirror{width:86px;border-radius:13px;top:58px}
+  .drive-tip{padding-block:6px}
+  .drive small{line-height:1.32}
+  .drive-keys button{min-height:44px}
+}
+@container (height < 400px) and (width > 539px){
+  .drive{padding:6px}
+  .drive-dash{width:100%;display:flex;align-items:center;justify-content:center}
+  .drive-tip{flex:1;max-width:386px}
+  .drive-keys{width:40%;min-width:248px;gap:5px}
+  .drive-keys button{font-size:15px}
+  .drive small{font-size:13px}
+}

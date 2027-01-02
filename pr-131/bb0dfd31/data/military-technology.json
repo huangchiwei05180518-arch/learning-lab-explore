@@ -1,0 +1,93 @@
+{
+  "id": "military-technology",
+  "topic": "軍事科技",
+  "publishedOn": "2027-01-01",
+  "credit": "島上模型・非實拍",
+  "guide": {
+    "name": "軍事科技三站導覽",
+    "aliases": ["軍事科技導覽", "軍事科技路線", "軍事技術", "軍事科學"],
+    "summary": "在營門報到、去機場領票，再到急診交班。每一站要核對哪些資料？",
+    "action": "選一站出發",
+    "cover": "concourse.webp",
+    "alt": "知識島嶼航廈模型的航班看板、出發安檢入口和報到櫃台"
+  },
+  "stops": [
+    {
+      "id": "camp-visitor",
+      "subject": "坦克履帶",
+      "term": "履帶",
+      "aliases": ["軍營展示區", "營區", "營門", "戰車履帶", "履帶式戰車", "坦克車"],
+      "task": "核對報到單",
+      "action": "從營門按「到哨所報到」。",
+      "cue": "到哨所後，對照隊名和號碼，找出自己的報到單。",
+      "cover": "gate.webp",
+      "alt": "從島上步道望向軍營，營門左邊是值勤報到哨所",
+      "reading": {
+        "file": "contact-area-pressure.html",
+        "card": "wordcard-track",
+        "figure": "contact-figure",
+        "aliases": [
+          "履帶式車輛",
+          "接觸面",
+          "平均壓力"
+        ],
+        "terms": [
+          "履帶式車輛",
+          "戰車履帶"
+        ]
+      }
+    },
+    {
+      "id": "aviation-terminal",
+      "subject": "直升機停空",
+      "term": "旋翼",
+      "aliases": ["機場", "航廈", "直升機", "直升機懸停", "直升機滯空", "直昇機停空", "直升機空中停留", "懸停"],
+      "task": "從機票找班次",
+      "action": "按「走到等候框」，跟著箭頭進航廈。",
+      "cue": "到服務台「領取示範票」。記下座位和航班，到看板按「核對班次」。",
+      "cover": "terminal.webp",
+      "alt": "島上的民航機客艙剖面、行李拖車與玻璃圓頂航廈",
+      "reading": {
+        "file": "helicopter-hover.html",
+        "card": "rotor",
+        "figure": "hover-diagram",
+        "aliases": [
+          "直升機懸停",
+          "直升機滯空",
+          "直升機怎麼停在空中",
+          "直昇機停空"
+        ],
+        "terms": [
+          "Rotor",
+          "直升機旋翼"
+        ]
+      }
+    },
+    {
+      "id": "hospital",
+      "subject": "戰地醫學",
+      "term": "檢傷",
+      "aliases": ["醫院", "急診", "急診檢傷", "檢傷分類", "傷患分類", "戰場醫學", "戰地醫療"],
+      "task": "決定誰先交接",
+      "action": "選「院內路線」再按「急診交班」。",
+      "cue": "到檢傷台依護理師的評定排先後，再核對手環和交班單。",
+      "cover": "hospital.webp",
+      "alt": "島上教學醫院正門的十字標誌，旁邊停著救護車",
+      "reading": {
+        "file": "medical-triage.html",
+        "card": "card-triage",
+        "figure": "triage-figure",
+        "aliases": [
+          "戰地醫學與檢傷",
+          "人道醫療",
+          "大量傷患"
+        ],
+        "terms": [
+          "檢傷分類",
+          "急診檢傷分類",
+          "triage"
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,77 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="280" viewBox="0 0 760 280" role="img" aria-labelledby="title desc">
+<title id="title">甲圖禾草、乙圖馬鞍藤：根從哪裡長出？</title>
+<desc id="desc">同一條地面線左右並列，不依比例。左圖數條細根從草叢基部的 A 向下或向外分散，B 在一條根的末端。右圖的莖沿沙面延伸，根在長葉的節向下生長，C 指其中一節；D 指兩節之間。</desc>
+<defs>
+  <pattern id="soil" width="27" height="25" patternUnits="userSpaceOnUse"><path d="M4 7l4 1m12 8l2-2" stroke="#96734e" stroke-width="1.6" stroke-linecap="round" opacity=".55"/></pattern>
+  <pattern id="sand" width="18" height="16" patternUnits="userSpaceOnUse"><g fill="#d8b782" opacity=".65"><circle cx="3" cy="4" r="1"/><circle cx="12" cy="11" r=".8"/></g></pattern>
+  <clipPath id="left"><rect x="1" y="1" width="370" height="278" rx="13"/></clipPath>
+  <clipPath id="right"><rect x="389" y="1" width="370" height="278" rx="13"/></clipPath>
+</defs>
+<g clip-path="url(#left)">
+ <rect x="0" y="0" width="372" height="280" fill="#183834"/>
+ <rect x="0" y="117" width="372" height="163" fill="#534839"/>
+ <rect x="0" y="117" width="372" height="163" fill="url(#soil)"/>
+ <path d="M0 117H372" stroke="#c8bd88" stroke-width="3"/>
+ <g fill="#9ebc79" stroke="#87a86c" stroke-linejoin="round" stroke-width="1.6">
+  <path d="M162 116Q126 60 85 47Q119 51 153 85Q127 39 123 16Q143 46 163 83Q151 38 166 13Q162 44 172 75Q175 34 199 13Q181 46 181 84Q204 46 236 34Q208 63 187 98Q222 66 261 65Q223 79 187 114Z"/>
+ </g>
+ <g fill="#bdd193">
+  <path d="M164 114Q138 74 113 62Q142 71 171 107ZM170 117Q174 77 191 54Q181 86 178 117ZM178 116Q205 85 230 79Q204 94 186 117Z"/>
+ </g>
+ <g fill="none" stroke="#ead5a0" stroke-linecap="round" stroke-linejoin="round">
+<path d="M163 117C151 140 120 147 109 165S79 191 64 196" stroke-width="2.9"/>
+<path d="M164 117C159 140 138 151 130 183S108 213 101 232" stroke-width="3.1"/>
+<path d="M167 117C152 151 154 176 137 195S125 219 119 229" stroke-width="2.7"/>
+<path d="M169 117C166 144 155 168 159 190S147 220 149 245" stroke-width="2.8"/>
+<path d="M172 117C170 144 184 161 175 187S175 222 164 251" stroke-width="3.1"/>
+<path d="M175 117C183 147 192 153 191 176S205 216 201 229" stroke-width="2.7"/>
+<path d="M178 117C191 137 212 151 210 173S225 198 233 220" stroke-width="2.9"/>
+<path d="M181 117C201 139 222 130 236 154S261 175 278 180" stroke-width="2.7"/>
+<path d="M184 117C211 126 233 125 255 136S279 143 291 148" stroke-width="2.6"/>
+<path d="M159 118C141 124 143 136 116 139S91 154 75 157" stroke-width="2.4"/>
+<path d="M119 155q-4 15-22 18" stroke-width="1.6"/>
+<path d="M129 181q-16 3-23 15" stroke-width="1.6"/>
+<path d="M145 169q-8 5-18 9" stroke-width="1.6"/>
+<path d="M156 205q6 10 2 15" stroke-width="1.6"/>
+<path d="M176 183q-8 9-12 11" stroke-width="1.6"/>
+<path d="M187 155q14 4 17 11" stroke-width="1.6"/>
+<path d="M210 169q10 10 10 21" stroke-width="1.6"/>
+<path d="M238 158q14 3 23 9" stroke-width="1.6"/>
+<path d="M261 139q6 7 18 10" stroke-width="1.6"/>
+<path d="M116 139q-5 8-18 10" stroke-width="1.6"/>
+</g></g>
+<g clip-path="url(#right)">
+ <rect x="388" y="0" width="372" height="280" fill="#183834"/>
+ <rect x="388" y="117" width="372" height="163" fill="#786344"/>
+ <rect x="388" y="117" width="372" height="163" fill="url(#sand)"/>
+ <path d="M388 117H760" stroke="#debd86" stroke-width="3"/>
+ <g fill="none" stroke="#ebd6a1" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M438 112q-5 19 1 36t-5 43q-2 16-10 26M572 112q-7 20-2 41t-7 52q-4 8-5 19M708 114q-2 17-9 27t2 43q-1 13 7 26" stroke-width="3.8"/>
+  <path d="M438 140q-10 6-17 23m18-8q13 13 15 27m-19 5q-9 5-14 13m147-32q-10 12-11 26m13-46q11 9 16 22m-20 25q14 8 15 20m117-72q-9 3-17 12m19 12q12 6 18 20" stroke-width="2"/>
+ </g>
+ <g fill="none" stroke="#a7c889" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M395 110Q416 112 438 112Q469 105 506 109T572 112Q603 116 631 112T708 114Q733 113 752 108" stroke-width="6"/>
+  <path d="M438 112Q441 91 458 74M572 112Q570 88 559 73M708 114Q700 93 691 80" stroke-width="3.8"/>
+ </g>
+ <g fill="#95b980" stroke="#bfd5a1" stroke-width="1.8" stroke-linejoin="round">
+  <path d="M458 75C447 70 443 55 450 45Q460 33 470 45Q479 29 491 39C506 54 482 77 458 75Z"/>
+  <path d="M559 74C542 75 523 62 526 48C527 35 540 31 550 43Q558 28 569 36C585 47 573 66 559 74Z"/>
+  <path d="M691 80C679 82 658 74 655 60Q651 43 670 43Q678 44 682 49Q687 36 697 40C710 44 708 65 691 80Z"/>
+ </g>
+ <g fill="#d5e7bc"><circle cx="438" cy="112" r="4"/><circle cx="572" cy="112" r="4"/><circle cx="708" cy="114" r="4"/></g>
+</g>
+<g fill="none" stroke="#869c91" stroke-width="1.6"><rect x="1" y="1" width="370" height="278" rx="13"/><rect x="389" y="1" width="370" height="278" rx="13"/></g>
+<g stroke="#eef4e9" stroke-width="2.5" fill="none" stroke-linecap="round">
+ <path d="M93 102L153 116"/><path d="M227 247L170 251"/><path d="M464 183L442 120"/><path d="M647 70L631 106"/>
+</g>
+<g fill="#173637" stroke="#eef4e9" stroke-width="2.5">
+<circle cx="70" cy="97" r="20"/>
+<circle cx="251" cy="245" r="20"/>
+<circle cx="471" cy="202" r="20"/>
+<circle cx="655" cy="51" r="20"/>
+</g><g font-family="system-ui,sans-serif" font-size="30" font-weight="700" fill="#f4f7e7" text-anchor="middle">
+<text x="70" y="107">A</text>
+<text x="251" y="255">B</text>
+<text x="471" y="212">C</text>
+<text x="655" y="61">D</text>
+</g></svg>

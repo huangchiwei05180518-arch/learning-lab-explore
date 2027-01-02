@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 300" role="img" aria-labelledby="title desc">
+  <title id="title">條紋豆娘魚的五條深色縱帶</title>
+  <desc id="desc">條紋豆娘魚側面呈銀白色，背部帶黃，身體有五條深色縱帶，尾鰭分叉。</desc>
+  <rect width="520" height="300" rx="14" fill="#d8e7dc"/>
+  <path d="M31 173q30-9 65-5m306-71q42-9 81-5m-405 144q47-6 71-2m248 11 51 3" fill="none" stroke="#b3cec1" stroke-width="2.4" stroke-linecap="round"/>
+  <path d="M352 143 459 93l-26 53 26 55-109-38Z" fill="#c1c9ad" stroke="#56716e" stroke-width="2.8" stroke-linejoin="round"/>
+  <path d="m375 152 65-39m-53 43 46 19m-59-21 70 32" fill="none" stroke="#8d9e91" stroke-width="2.3"/>
+  <path d="m137 112 22-35 14 15 13-17 13 15 16-17 13 15 16-14c25 2 47 13 64 34m-99 94 31 27 33-21 19-22"
+    fill="#a3b399" stroke="#526c69" stroke-width="2.7" stroke-linejoin="round"/>
+  <path d="M68 158c36-44 106-70 171-67 57 3 81 26 126 63-41 36-80 53-135 59-69 8-128-10-162-45Z"
+    fill="#e8ede0" stroke="#4d6866" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M83 142c42-37 104-53 155-51 47 2 77 22 105 46-72-25-161-20-260 5Z" fill="#dbbe69"/>
+  <g fill="#39474a">
+    <path d="m131 111 23-9c-8 29-6 70 1 105l-18-5c-9-31-12-63-6-91Z"/>
+    <path d="m178 96 25-4c-6 36-1 84 10 122l-22 1c-13-36-19-80-13-119Z"/>
+    <path d="m231 91 24 2c-3 35 1 79 10 115l-21 4c-11-38-15-82-13-121Z"/>
+    <path d="m276 97 22 9c-2 31 4 68 12 87l-19 9c-10-28-18-69-15-105Z"/>
+    <path d="m319 119 25 19 21 16-18 16-12 7c-10-20-16-38-16-58Z"/>
+  </g>
+  <path d="M164 155c24-12 48-5 68 15-26 12-41 5-62-1" fill="#c6d0ba" stroke="#889f95" stroke-width="2.4" stroke-linecap="round"/>
+  <circle cx="103" cy="149" r="9.5" fill="#354b4b"/><circle cx="101" cy="146" r="2.8" fill="#f7f1d6"/>
+  <path d="M69 163q13 1 22-3" fill="none" stroke="#74928a" stroke-width="2.4" stroke-linecap="round"/>
+  <path d="M142 228v12h201v-12m-201 12h-16m217 0h18" fill="none" stroke="#4d6a5c" stroke-width="1.8" stroke-linecap="round"/>
+  <text x="245" y="268" fill="#29463d" text-anchor="middle" font-family="system-ui,sans-serif" font-size="19" font-weight="650">魚身上的五條深色縱帶</text>
+</svg>

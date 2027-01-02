@@ -1,0 +1,101 @@
+/*
+  site-design.css — 全站共用樣式（設計系統）
+  四套規則：字級、間距、顏色、卡片與控制項。
+  頁面樣式只引用這裡的變數，不再自己寫數字；要改全站外觀，改這一個檔。
+
+  1. 字級：內文 17px、行高 1.75；標題行高收緊，各層級字級與粗細明確拉開。
+  2. 間距：只用 4 與 8 的倍數（4/8/16/24/32/48/64）。組內用小間距，組與組之間用大間距。
+  3. 顏色 60/30/10：六成米白底、三成淺綠灰面與白卡、一成深綠強調色（只給連結、主要按鈕、標記）。
+  4. 卡片：白底、1px 細框、圓角 8px、不加陰影；卡片裡不再放卡片。
+     控制項只有三種：文字連結、按鈕（次要／主要）、小標籤。
+*/
+:root{
+  /* ---- 1. 字級 ---- */
+  --font-sans:system-ui,-apple-system,"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif;
+  --fs-xs:.8125rem;      /* 13px 標籤、計數 */
+  --fs-sm:.875rem;       /* 14px 圖說、按鈕、次要資訊 */
+  --fs-body:1.0625rem;   /* 17px 內文 */
+  --fs-lead:1.1875rem;   /* 19px 導言 */
+  --fs-h3:1.125rem;      /* 18px 小標 */
+  --fs-h2:clamp(1.375rem,1.1rem + 1vw,1.75rem);  /* 22–28px 章節標題 */
+  --fs-h1:clamp(2rem,1.4rem + 2.4vw,2.75rem);    /* 32–44px 文章標題 */
+  --lh-body:1.75;        /* 中文內文 */
+  --lh-snug:1.5;         /* 圖說、清單、卡片文字 */
+  --lh-heading:1.3;
+  --lh-title:1.2;
+  --fw-regular:400;
+  --fw-medium:600;       /* 按鈕、小標、強調 */
+  --fw-bold:700;         /* 標題 */
+  --measure:42em;        /* 內文欄寬：約每行 40 個中文字 */
+
+  /* ---- 2. 間距（4／8 的倍數）---- */
+  --space-4:4px;
+  --space-8:8px;
+  --space-16:16px;
+  --space-24:24px;
+  --space-32:32px;
+  --space-48:48px;
+  --space-64:64px;
+
+  /* ---- 3. 顏色 60／30／10 ---- */
+  --color-bg:#fbfaf6;          /* 60% 米白底 */
+  --color-surface:#f1f4ee;     /* 30% 淺綠灰面：重點整理、提示、收合區 */
+  --color-card:#ffffff;        /* 30% 白卡 */
+  --color-ink:#1f352c;         /* 標題與主要文字，對米白底 12.5:1 */
+  --color-text:#2a4036;        /* 內文 10.7:1 */
+  --color-muted:#4d6157;       /* 圖說、次要文字 6.4:1（AA 要 4.5） */
+  --color-line:#dbe3d9;        /* 分隔線、卡片框 */
+  --color-line-strong:#b7c7b9; /* 按鈕框 */
+  --color-accent:#23604a;      /* 10% 強調：連結、主要按鈕 7.1:1；白字壓在上面 7.4:1 */
+  --color-accent-hover:#174a38;
+  --color-accent-soft:#e3ede5; /* 標籤底色 */
+  --color-on-accent:#ffffff;
+  --color-note:#b98a3c;        /* 補充提醒的邊線（非文字） */
+  --color-note-soft:#faf5ea;
+  --color-focus:#136e87;
+  --color-highlight:#fff1c2;   /* 連結跳到的來源 */
+
+  /* ---- 4. 卡片與控制項 ---- */
+  --radius-sm:4px;             /* 標籤 */
+  --radius:8px;                /* 卡片、圖框、按鈕 */
+  --card-pad:var(--space-16);
+  --card-pad-lg:var(--space-24);
+  --control-h:44px;            /* 按鈕與可點列的最小高度 */
+  --shadow-float:0 8px 24px rgba(20,52,39,.18); /* 只給浮在畫面上的小卡 */
+}
+
+/* ---- 共用元件：新頁面直接套用這些 class ---- */
+.ds-link{color:var(--color-accent);font-weight:var(--fw-medium);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.25em}
+.ds-link:hover{color:var(--color-accent-hover);text-decoration-thickness:2px}
+
+.ds-button{
+  display:inline-flex;align-items:center;justify-content:center;gap:var(--space-8);
+  min-height:var(--control-h);box-sizing:border-box;
+  padding:0 var(--space-16);
+  border:1px solid var(--color-line-strong);border-radius:var(--radius);
+  background:var(--color-card);color:var(--color-accent);
+  font:var(--fw-medium) var(--fs-sm)/1.3 var(--font-sans);
+  text-decoration:none;cursor:pointer;
+}
+.ds-button:hover{border-color:var(--color-accent)}
+.ds-button-primary,.ds-button[aria-pressed="true"],.ds-button[data-finished]{background:var(--color-accent);border-color:var(--color-accent);color:var(--color-on-accent)}
+
+.ds-tag{display:inline-block;padding:0 var(--space-8);border-radius:var(--radius-sm);background:var(--color-accent-soft);color:var(--color-accent);font-size:var(--fs-xs);font-weight:var(--fw-medium);line-height:1.7}
+
+.ds-card{background:var(--color-card);border:1px solid var(--color-line);border-radius:var(--radius);padding:var(--card-pad)}
+.ds-panel{background:var(--color-surface);border-radius:var(--radius);padding:var(--card-pad)}
+.ds-figure{margin:0}
+.ds-figure > :first-child{border:1px solid var(--color-line);border-radius:var(--radius);overflow:hidden;background:var(--color-surface)}
+.ds-caption{margin-top:var(--space-8);font-size:var(--fs-sm);line-height:var(--lh-snug);color:var(--color-muted)}
+
+.ds-list{list-style:none;margin:0;padding:0;border-top:1px solid var(--color-line)}
+.ds-list > li{border-bottom:1px solid var(--color-line)}
+
+:where(.ds-link,.ds-button,.ds-list a):focus-visible{outline:3px solid var(--color-focus);outline-offset:2px}
+
+/* ---- Subject colours: each subject changes only its accent (the 10%) and tints; everything else stays shared ---- */
+.theme-mars{--color-accent:#9a3b1f;--color-accent-hover:#7a2d16;--color-accent-soft:#f4e4dc;--color-surface:#f5efe9;--color-line:#e4d9cf;--color-line-strong:#cbb8a8}
+.theme-moon{--color-accent:#2c5470;--color-accent-hover:#1f3f55;--color-accent-soft:#e1eaf0;--color-surface:#eef2f4;--color-line:#d8e0e5;--color-line-strong:#b4c3cd}
+.theme-quantum{--color-accent:#4b3f8f;--color-accent-hover:#382e6e;--color-accent-soft:#e7e4f3;--color-surface:#f1f0f7;--color-line:#dedbeb;--color-line-strong:#bfb9d8}
+.theme-human{--color-accent:#8c2f4b;--color-accent-hover:#6e2238;--color-accent-soft:#f3e1e6;--color-surface:#f6eff1;--color-line:#e6d8dc;--color-line-strong:#cdb6bd}
+.theme-farm{--color-accent:#5b6a1c;--color-accent-hover:#465214;--color-accent-soft:#eceedc;--color-surface:#f3f4ea;--color-line:#dfe2cd;--color-line-strong:#c1c6a2}

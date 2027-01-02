@@ -1,0 +1,11 @@
+{
+  "client_id": "https://huangchiwei05180518-arch.github.io/learning-lab-explore/oauth/suno-mcp-client.json",
+  "client_name": "Muse Suno MCP",
+  "redirect_uris": [
+    "https://agent.meta.ai/api/hatch/oauth/callback"
+  ],
+  "grant_types": ["authorization_code", "refresh_token"],
+  "response_types": ["code"],
+  "token_endpoint_auth_method": "none",
+  "scope": "api:v0 credits:spend download library:read library:search library:write offline_access profile:read"
+}

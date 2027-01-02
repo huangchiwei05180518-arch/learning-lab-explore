@@ -1,0 +1,245 @@
+[
+ {
+  "width": 1280,
+  "matchedAngles": [
+   "view-00.png",
+   "view-01.png",
+   "view-02.png",
+   "view-04.png"
+  ],
+  "crossing": [
+   {
+    "near": [
+     "library"
+    ],
+    "place": "圖書館",
+    "x": 4.32,
+    "z": 13.19
+   },
+   {
+    "near": [
+     "school"
+    ],
+    "place": "學校",
+    "x": -7.62,
+    "z": 16.82
+   },
+   {
+    "near": [
+     "library"
+    ],
+    "place": "圖書館",
+    "x": 4.32,
+    "z": 13.19
+   }
+  ],
+  "traffic": [
+   {
+    "leg": "plaza",
+    "gzipBytes": 752911
+   },
+   {
+    "leg": "start",
+    "gzipBytes": 16226
+   },
+   {
+    "leg": "library-to-school",
+    "gzipBytes": 7211
+   },
+   {
+    "leg": "school-to-library",
+    "gzipBytes": 0
+   },
+   {
+    "leg": "return",
+    "gzipBytes": 0
+   }
+  ],
+  "crossingPeak": 10520212,
+  "motion": [
+   {
+    "tag": "library-to-school",
+    "images": 19,
+    "frames": 69,
+    "smallestRange": 198.33333333333334,
+    "lowestMean": 132.01762080640196,
+    "gap": 0.4352000000000089,
+    "spin": 0.3213603674536587
+   },
+   {
+    "tag": "school-to-library",
+    "images": 24,
+    "frames": 74,
+    "smallestRange": 188.66666666666666,
+    "lowestMean": 128.77631578947367,
+    "gap": 0.4352000000000016,
+    "spin": 0.3193108800980442
+   }
+  ],
+  "releases": [
+   "library",
+   "school",
+   "library"
+  ]
+ },
+ {
+  "width": 320,
+  "matchedAngles": [
+   "view-00.png"
+  ],
+  "crossing": [
+   {
+    "near": [
+     "library"
+    ],
+    "place": "圖書館",
+    "x": 4.32,
+    "z": 13.19
+   },
+   {
+    "near": [
+     "school"
+    ],
+    "place": "學校",
+    "x": -7.62,
+    "z": 16.82
+   },
+   {
+    "near": [
+     "library"
+    ],
+    "place": "圖書館",
+    "x": 4.32,
+    "z": 13.19
+   }
+  ],
+  "traffic": [
+   {
+    "leg": "plaza",
+    "gzipBytes": 752911
+   },
+   {
+    "leg": "start",
+    "gzipBytes": 16226
+   },
+   {
+    "leg": "library-to-school",
+    "gzipBytes": 7211
+   },
+   {
+    "leg": "school-to-library",
+    "gzipBytes": 0
+   },
+   {
+    "leg": "return",
+    "gzipBytes": 0
+   }
+  ],
+  "crossingPeak": 10520212,
+  "motion": [
+   {
+    "tag": "library-to-school",
+    "images": 20,
+    "frames": 65,
+    "smallestRange": 192,
+    "lowestMean": 149.5300963811602,
+    "gap": 0.4352000000000089,
+    "spin": 0.3213603674536587
+   },
+   {
+    "tag": "school-to-library",
+    "images": 25,
+    "frames": 76,
+    "smallestRange": 184.33333333333334,
+    "lowestMean": 149.7208583378796,
+    "gap": 0.43520000000000536,
+    "spin": 0.3193108800980442
+   }
+  ],
+  "releases": [
+   "library",
+   "school",
+   "library"
+  ]
+ },
+ {
+  "width": 390,
+  "matchedAngles": [
+   "view-00.png"
+  ],
+  "crossing": [
+   {
+    "near": [
+     "library"
+    ],
+    "place": "圖書館",
+    "x": 4.32,
+    "z": 13.19
+   },
+   {
+    "near": [
+     "school"
+    ],
+    "place": "學校",
+    "x": -7.62,
+    "z": 16.82
+   },
+   {
+    "near": [
+     "library"
+    ],
+    "place": "圖書館",
+    "x": 4.32,
+    "z": 13.19
+   }
+  ],
+  "traffic": [
+   {
+    "leg": "plaza",
+    "gzipBytes": 752911
+   },
+   {
+    "leg": "start",
+    "gzipBytes": 16226
+   },
+   {
+    "leg": "library-to-school",
+    "gzipBytes": 7211
+   },
+   {
+    "leg": "school-to-library",
+    "gzipBytes": 0
+   },
+   {
+    "leg": "return",
+    "gzipBytes": 0
+   }
+  ],
+  "crossingPeak": 10520212,
+  "motion": [
+   {
+    "tag": "library-to-school",
+    "images": 19,
+    "frames": 64,
+    "smallestRange": 191.66666666666666,
+    "lowestMean": 149.45481583161748,
+    "gap": 0.4352000000000089,
+    "spin": 0.3213603674536587
+   },
+   {
+    "tag": "school-to-library",
+    "images": 26,
+    "frames": 72,
+    "smallestRange": 184,
+    "lowestMean": 150.64113768782582,
+    "gap": 0.4352000000000018,
+    "spin": 0.3193108800980442
+   }
+  ],
+  "releases": [
+   "library",
+   "school",
+   "library"
+  ]
+ }
+]

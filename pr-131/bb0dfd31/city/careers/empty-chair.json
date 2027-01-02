@@ -1,0 +1,144 @@
+{
+  "id": "empty-chair",
+  "episode": "01",
+  "title": "空著的琴椅",
+  "start": "square",
+  "variables": {
+    "place": "",
+    "person": "",
+    "lead": "",
+    "leftOpen": false,
+    "corrected": false
+  },
+  "labels": {
+    "place": {
+      "hall": "甲展館東門",
+      "clock": "鐘樓下",
+      "both": "鐘樓和東門"
+    },
+    "person": {
+      "arrived": "已抵達西廣場",
+      "west": "往西走，未確認抵達",
+      "other": "同名，身分待確認",
+      "unknown": "尚未確認",
+      "inside": "仍在館內",
+      "crowd": "全館人員已到齊",
+      "found": "老師已確認小羽抵達"
+    }
+  },
+  "nodes": {
+    "square": {
+      "time": "17:42", "scene": "clock", "speaker": "廣場來電",
+      "line": "「我站在鐘樓下，隔著廣場看見甲展館東門冒煙！」",
+      "ask": "哪裡冒煙？在交接單上標出地點。",
+      "choices": [
+        {"text": "鐘樓下", "set": {"place": "clock"}, "to": "readback"},
+        {"text": "甲展館東門", "set": {"place": "hall"}, "to": "chair"}
+      ]
+    },
+    "readback": {
+      "time": "17:42", "scene": "clock", "speaker": "來電者聽你複誦後",
+      "line": "「等一下！鐘樓是我站的地方。我只看見對面的東門有煙。」",
+      "ask": "你怎麼改這一筆？",
+      "choices": [
+        {"text": "把煙的位置改成甲展館東門", "set": {"place": "hall", "corrected": true}, "to": "chair"},
+        {"text": "在鐘樓和東門都標上煙", "set": {"place": "both"}, "to": "chair"}
+      ]
+    },
+    "chair": {
+      "time": "17:43", "scene": "violin", "speaker": "樂團帶隊老師",
+      "line": "「拉小提琴的小羽沒來集合。她把琴留在椅子上，人會不會還在裡面？」",
+      "ask": "桌上有兩則新消息。先聽哪一則？",
+      "choices": [
+        {"text": "同伴最後看見小羽的地方", "set": {"lead": "friend"}, "to": "friend"},
+        {"text": "西廣場的點名回報", "set": {"lead": "roll"}, "to": "roll"}
+      ]
+    },
+    "friend": {
+      "time": "17:44", "scene": "dusk", "speaker": "一起排練的同伴",
+      "line": "「她背著紅書包往西廣場走。我在轉角就看不見她了。」",
+      "ask": "你會怎麼記？",
+      "choices": [
+        {"text": "小羽已抵達西廣場", "set": {"person": "arrived"}, "to": "callback"},
+        {"text": "往西廣場走，還沒確認抵達", "set": {"person": "west", "leftOpen": true}, "to": "callback"}
+      ]
+    },
+    "roll": {
+      "time": "17:44", "scene": "list", "speaker": "西廣場點名員",
+      "line": "「名單上有個小羽。她剛來，正在找一起聽演出的家人。」",
+      "ask": "這個名字能告訴你什麼？",
+      "choices": [
+        {"text": "名字相同，還要確認是不是團員", "set": {"person": "other", "leftOpen": true}, "to": "callback"},
+        {"text": "小提琴手小羽已經到了", "set": {"person": "arrived"}, "to": "callback"}
+      ]
+    },
+    "callback": {
+      "routes": [
+        {"when": {"leftOpen": false}, "to": "challenge"},
+        {"when": {"lead": "roll"}, "to": "namesake"},
+        {"to": "teacher"}
+      ]
+    },
+    "challenge": {
+      "time": "17:45", "scene": "list", "speaker": "接班同事",
+      "line": "「交接單寫小羽到了。有人在集合點認出這位小提琴手了嗎？」",
+      "ask": "這條紀錄要保留嗎？",
+      "choices": [
+        {"text": "保留「已抵達」", "to": "handover"},
+        {"text": "更正為「尚未確認」", "set": {"person": "unknown", "corrected": true}, "to": "handover"}
+      ]
+    },
+    "namesake": {
+      "time": "17:45", "scene": "list", "speaker": "點名員再次來電",
+      "line": "「問清楚了，這位小羽是來聽演出的觀眾。團員那一欄還是空白。」",
+      "ask": "交班時，琴椅這條線索怎麼寫？",
+      "choices": [
+        {"text": "看見琴留在椅子上，人尚未確認", "set": {"person": "unknown"}, "to": "handover"},
+        {"text": "琴還在，團員也在館內", "set": {"person": "inside"}, "to": "handover"}
+      ]
+    },
+    "teacher": {
+      "time": "17:45", "scene": "dusk", "speaker": "帶隊老師再次來電",
+      "line": "「找到了！我認得她。拉小提琴的小羽現在和我一起站在西廣場。」",
+      "ask": "這通電話確認了哪件事？",
+      "choices": [
+        {"text": "所有人都已離開展館", "set": {"person": "crowd"}, "to": "handover"},
+        {"text": "老師確認小羽到了西廣場", "set": {"person": "found"}, "to": "handover"}
+      ]
+    },
+    "handover": {
+      "routes": [
+        {"when": {"place": "both"}, "to": "double"},
+        {"when": {"person": "found"}, "to": "found"},
+        {"when": {"person": "unknown"}, "to": "open"},
+        {"when": {"person": "crowd"}, "to": "all"},
+        {"when": {"person": "inside"}, "to": "case"},
+        {"to": "arrival"}
+      ]
+    },
+    "found": {
+      "end": "等到了第二通電話", "scene": "dusk", "tone": "clear",
+      "line": "老師親眼認出了小羽，接班員知道誰已到場。只更新這一人的紀錄，其他人的去向仍要各自確認。"
+    },
+    "open": {
+      "end": "留下一條待查消息", "scene": "list", "tone": "clear",
+      "line": "接班員接手核對小羽的去向。把還不知道的事寫清楚，下一班才知道要繼續問什麼。"
+    },
+    "double": {
+      "end": "交接單多了一處煙", "scene": "clock", "tone": "review",
+      "line": "同事在圖上看見兩個煙點。鐘樓只是來電者的位置，對方只看見甲展館東門有煙。再接一次，試著分開記。"
+    },
+    "case": {
+      "end": "琴留在原地，人呢？", "scene": "violin", "tone": "review",
+      "line": "同事追問誰看見了小羽。椅子上只有琴，這條線索無法證明人也在館內。"
+    },
+    "arrival": {
+      "end": "提早畫下的勾", "scene": "list", "tone": "review",
+      "line": "接班員以為可以停止核對。有人往那裡走，或名單上有相同的名字，都還不能確認這位團員到了。"
+    },
+    "all": {
+      "end": "一個名字變成了全館", "scene": "violin", "tone": "review",
+      "line": "接班員以為全館都已點名。老師只認出了小羽，沒有提到其他人。試著把消息的範圍縮回這一人。"
+    }
+  }
+}

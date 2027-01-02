@@ -1,0 +1,70 @@
+/* Freshwater shoreline comparison. The labels are live text; the drawing is decorative. */
+.lesson-book .fw-waterline,
+.lesson-book .fw-pond {
+  width: 100%;
+  margin-inline: auto;
+}
+.lesson-book .fw-waterline,
+.reader-rail-pilot.book-ready .book-visible .fw-waterline {
+  margin-block: 0;
+}
+.fw-waterline-art {
+  position: relative;
+  aspect-ratio: 480 / 150;
+  overflow: hidden;
+  border-radius: .6rem .6rem 0 0;
+  background: #173b40 url('assets/freshwater-waterline.svg') center / 100% 100% no-repeat;
+}
+.fw-waterline-art span {
+  position: absolute;
+  right: .3rem;
+  bottom: 57.33%; /* the surface lies at y=64 of 150 */
+  padding-inline: .25rem;
+  background: #e3eee4;
+  color: #193e42;
+  font-weight: 700;
+  font-size: .875rem;
+  line-height: 1.3;
+}
+.fw-waterline-labels {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0,1fr));
+  margin: 0;
+  border: 1px solid var(--line);
+  border-top: 0;
+  border-radius: 0 0 .6rem .6rem;
+  background: var(--surface);
+  text-align: center;
+}
+.fw-waterline-labels > div { padding: .35rem .04rem; }
+.fw-waterline-labels > div + div { border-inline-start: 1px solid var(--line); }
+.fw-waterline-labels dt { color: var(--ink); font-size: 1rem; font-weight: 700; }
+.fw-waterline-labels dd { margin: 0; color: var(--quiet); font-size: .875rem; }
+.fw-waterline-labels :is(dt,dd) { line-height: 1.5; overflow-wrap: anywhere; }
+.lesson-book .fw-waterline figcaption { margin: .5rem 0 0; line-height: 1.55; }
+.fw-pond { border-block: 1px solid var(--line); }
+.fw-pond > summary { min-height: 44px; padding: .5rem .25rem; color: var(--green); font-weight: 650; cursor: pointer; }
+.fw-pond > summary:focus-visible { outline-offset: -3px; }
+.fw-pond > p { color: var(--quiet); }
+
+.fw-light-comparison {
+  display: grid;
+  grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr);
+  gap: .75rem 1.5rem;
+  align-items: start;
+}
+.lesson-book .fw-light-comparison .fw-samples { margin: 0; }
+.lesson-book .fw-light-comparison img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: .45rem;
+}
+.fw-light-comparison p:first-child { margin-top: 0; }
+.fw-light-comparison p:last-child { margin-bottom: 0; }
+@media (max-width: 700px) {
+  .fw-light-comparison { grid-template-columns: 1fr; }
+  .lesson-book .fw-light-comparison .fw-samples { width: min(100%, 17rem); margin-inline: auto; }
+}
+
+.book-spread .fw-light-comparison { margin-block: .9rem; }

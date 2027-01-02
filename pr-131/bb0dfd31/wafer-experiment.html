@@ -1,0 +1,12 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta name="robots" content="noindex,nofollow"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>前往晶圓學習館｜八站產線</title></head>
+<body><main><h1>晶圓學習館｜八站產線</h1><a href="knowledge-city.html?exhibit=wafer-hall">進入知識島嶼的晶圓學習館</a></main>
+<script>
+const next=new URL(document.querySelector('main a').href);
+for(const [key,value] of new URLSearchParams(location.search)){
+  if(!['place','exhibit','goal','view'].includes(key))next.searchParams.append(key,value);
+}
+next.hash=location.hash;
+location.replace(next.href);
+</script></body></html>

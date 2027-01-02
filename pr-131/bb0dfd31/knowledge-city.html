@@ -1,0 +1,734 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head><meta name="robots" content="noindex,nofollow">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>知識島嶼｜互動知識實驗室</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23fff9e9'/%3E%3Cpath fill='%23264e49' d='M5 15l6-1v12l-6 1zm16-8 6-1v17l-6 1z'/%3E%3Cpath fill='%23d16a43' d='M13 6l6-1v20l-6 1z'/%3E%3C/svg%3E">
+  <meta name="description" content="從中央廣場走進實驗樓、美術館、博物館、教學醫院和臺灣生態步道，也能從觀月台飛往太陽系。">
+  <link rel="stylesheet" href="quantum.css">
+  <link rel="stylesheet" href="article-card-return.css">
+  <link rel="stylesheet" href="city/city.min.css?v=cinema-entry-1">
+  <link rel="stylesheet" href="city/overlay.css?v=city-wafer-overlay-1">
+  <link rel="stylesheet" href="city/wafer-line.css?v=wafer-yield-1">
+  <link rel="stylesheet" href="city/wafer-line-expose.css?v=wafer-yield-1">
+  <script type="importmap">
+    {"imports":{
+      "./city/reading.js?v=estuary-pilot":"./city/reading.js?v=island-card-frames-1",
+      "./city/architecture/sky-plan.js":"./city/architecture/sky-plan.js?v=street-passages-1",
+      "./city/architecture/wafer-machines.js":"./city/architecture/wafer-machines.js?v=fab-shift-1",
+      "./city/architecture/wafer-plant.js":"./city/architecture/wafer-plant.js?v=fab-shift-1",
+      "./city/camp-shift.js":"./city/camp-shift.js?v=duty-entrance-1",
+      "./city/architecture/camp-post.js":"./city/architecture/camp-post.js?v=rain-1",
+      "./city/architecture/camp-shell.js":"./city/architecture/camp-shell.js?v=duty-entrance-1",
+      "./city/architecture/camp-yard.js":"./city/architecture/camp-yard.js?v=watch-1",
+      "./city/architecture/rain-plan.js":"./city/architecture/rain-plan.js?v=roof-entry-1",
+      "./city/architecture/rain-garden.js":"./city/architecture/rain-garden.js?v=rain-1",
+      "./city/rain-visit.js":"./city/rain-visit.min.js?v=walk-keys-1",
+      "./city/architecture/rain-scale.js":"./city/architecture/rain-scale.js?v=rain-1",
+      "./city/architecture/civic-landmarks/care-plan.js":"./city/architecture/civic-landmarks/care-plan.js?v=care-boards-2",
+      "./city/architecture/civic-landmarks/care-equipment.js":"./city/architecture/civic-landmarks/care-equipment.js?v=health-1",
+      "./city/architecture/civic-landmarks/hospital-plan.js":"./city/architecture/civic-landmarks/hospital-plan.js?v=health-1",
+      "./city/architecture/civic-landmarks/hospital-areas.js":"./city/architecture/civic-landmarks/hospital-areas.js?v=care-1",
+      "./city/architecture/civic-landmarks/hospital-threshold.js":"./city/architecture/civic-landmarks/hospital-threshold.js?v=clinic-entry-1",
+      "./city/architecture/civic-landmarks/hospital-inside.js":"./city/architecture/civic-landmarks/hospital-inside.js?v=clinic-entry-1",
+      "./city/architecture/civic-landmarks/hospital-exterior.js":"./city/architecture/civic-landmarks/hospital-exterior.js?v=clinic-entry-1",
+      "./city/counter-visit.js":"./city/counter-visit.min.js?v=shop-order-1",
+      "./city/care-visit.js":"./city/care-visit.min.js?v=care-doors-1",
+      "./city/architecture/sky-studio.js":"./city/architecture/sky-studio.min.js?v=street-passages-1",
+      "./vendor/astronomy-sky-2.1.19.js":"./city/flight/astronomy-sky-extra.min.js?v=island-flightdeck-2",
+      "./city/flight/nav-core.min.js":"./city/flight/nav-core.min.js?v=island-flightdeck-2",
+      "./galaxy-models.js?v=island-meridian-1":"./galaxy-models.js?v=island-planets-1",
+      "./galaxy-software-renderer.js":"./galaxy-software-renderer.js?v=island-planets-1",
+      "./city/orbit-lod.js":"./city/orbit-lod.js?v=island-planets-1",
+      "./city/sky-study.min.js?v=island-lift-1":"./city/sky-study.min.js?v=island-twinkle-1",
+      "./city/flight/mission.min.js?v=island-lift-1":"./city/flight/mission.min.js?v=island-bench-1",
+      "./city/architecture/spaceport.js":"./city/architecture/spaceport.min.js?v=island-airlock-1",
+      "./city/flight/ground.min.js":"./city/flight/ground.min.js?v=island-flightdeck-5",
+      "./city/flight/lab-kit.js":"./city/flight/lab-kit.min.js?v=benches-2",
+      "./city/flight/mission-log.js":"./city/flight/mission-log.min.js?v=practice-1",
+      "./city/flight/station-physics.js":"./city/flight/station-physics.js?v=island-flightdeck-2",
+      "./city/flight/station-experiments.js":"./city/flight/station-experiments.js?v=island-bench-1",
+      "./city/sky-frame.js":"./city/sky-frame.js?v=island-lift-1",
+      "./city/terrain.js?v=city-seabed-2":"./city/terrain.js?v=z01a-1",
+      "./city/architecture/reserves.js":"./city/architecture/reserves.min.js?v=north-water-1",
+      "./city/architecture/water-tower.js":"./city/architecture/water-tower.min.js?v=north-water-1",
+      "./city/architecture/post-office-plan.js":"./city/architecture/post-office-plan.min.js?v=z01-post-2",
+      "./city/architecture/post-office.js":"./city/architecture/post-office.min.js?v=z01-post-2",
+      "./city/architecture/post-inside.js":"./city/architecture/post-inside.min.js?v=z01-post-2",
+      "./city/architecture/z01-ground.js":"./city/architecture/z01-ground.min.js?v=z01-post-2",
+      "./city/architecture/priority-lane.js":"./city/architecture/priority-lane.min.js?v=z01a-1",
+      "./city/z01-surfaces.js":"./city/z01-surfaces.min.js?v=z01-post-2",
+      "three":"./vendor/three.module.min.js",
+      "./vendor/three.module.js":"./vendor/three.module.min.js",
+      "./vendor/three.core.js":"./vendor/three.core.min.js",
+      "./city/architecture/equipment.js":"./city/architecture/equipment.js?v=shop-order-1",
+      "./city/architecture/fixtures.js":"./city/architecture/fixtures.js?v=fire-duty-1",
+      "./city/careers/clinic-shift.min.js?v=1":"./city/careers/clinic-shift.min.js?v=care-doors-1",
+      "./city/careers/counter.min.js?v=2":"./city/careers/counter.min.js?v=shop-order-1",
+      "./city/careers/traffic.min.js?v=2":"./city/careers/traffic.min.js?v=4",
+      "./city/careers/intake.min.js?v=1":"./city/careers/intake.min.js?v=radio-story-2",
+      "./city/short-lesson.js?v=1":"./city/short-lesson.min.js?v=shorts-1",
+      "./city/sky-twinkle.min.js?v=1":"./city/sky-twinkle.min.js?v=shorts-1",
+      "./city/learning-lights.js?v=1":"./city/learning-lights.js?v=lab-recall-1",
+      "./city/challenge-labels.js?v=1":"./city/challenge-labels.js?v=duty-entrance-1",
+      "./city/challenge-labels.js?v=3":"./city/challenge-labels.js?v=duty-entrance-1",
+      "./city/flight/lunar-base.min.js?v=1":"./city/flight/lunar-base.min.js?v=loop-1",
+      "./city/sports-integration.mjs?v=city-bia-visible-4":"./city/sports-integration.mjs?v=pool-privacy-1",
+      "./city/architecture/building-view.js":"./city/architecture/building-view.js?v=line2-walk-1",
+      "./city/taiwan-sky.js":"./city/taiwan-sky.js?v=island-lift-1",
+      "./city/architecture/campus-wing.js":"./city/architecture/campus-wing.js?v=island-rooms-1",
+      "./city/architecture/learning-plan.js":"./city/architecture/learning-plan.js?v=line2-learning-2",
+      "./city/architecture/school.js":"./city/architecture/school.js?v=line2-learning-2",
+      "./city/architecture/school-interior.js":"./city/architecture/school-interior.js?v=island-civic-view-1",
+      "./city/architecture/library.js":"./city/architecture/library.js?v=nook-reading-1",
+      "./city/architecture/library-interior.js":"./city/architecture/library-interior.js?v=island-rooms-1",
+      "./city/architecture/clinic-equipment.js":"./city/architecture/clinic-equipment.js?v=clinic-entry-1",
+      "./city/architecture/clinic-hall.js":"./city/architecture/clinic-hall.js?v=health-1",
+      "./city/neighborhood-market.js?v=city-neighborhood-market-1":"./city/neighborhood-market.js?v=shop-curb-1",
+      "./city/architecture/air-zones.js":"./city/architecture/air-zones.js?v=island-wing-1",
+      "./city/architecture/air-fittings.js":"./city/architecture/air-fittings.js?v=transport-read-1",
+      "./city/architecture/air-interior.js":"./city/architecture/air-interior.js?v=board-fade-1",
+      "./city/architecture/cloud-garden.js":"./city/architecture/cloud-garden.js?v=line2-air-1",
+      "./city/architecture/terminal.js":"./city/architecture/terminal.js?v=island-air-lane-1",
+      "./city/architecture/interior-plan.js":"./city/architecture/interior-plan.js?v=district-retry-1",
+      "./city/architecture/air-rim.js":"./city/architecture/air-rim.min.js?v=hedge-walk-1",
+      "./city/architecture/air-hall.js":"./city/architecture/air-hall.js?v=island-air-lane-1",
+      "./city/airport-landside.js?v=city-airport-landside-1":"./city/airport-landside.js?v=hedge-walk-1",
+      "./city/architecture/garden-forms.js":"./city/architecture/garden-forms.min.js?v=health-1",
+      "./city/architecture/market.js":"./city/architecture/market.js?v=line2-inlet-1",
+      "./city/architecture/market-hall.js":"./city/architecture/market-hall.js?v=island-market-1",
+      "./city/architecture/terminal-forms.js":"./city/architecture/terminal-forms.min.js?v=island-rail-rim-2",
+      "./city/architecture/arena-forms.js":"./city/architecture/arena-forms.min.js?v=line2-wave-1",
+      "./city/architecture/gym-interior.js":"./city/architecture/gym-interior.js?v=pool-privacy-1",
+      "./city/architecture/arena-kit.js":"./city/architecture/arena-kit.js?v=pool-privacy-1",
+      "./city/architecture/arena-round.js":"./city/architecture/arena-round.js?v=pool-privacy-1",
+      "./city/architecture/arena-fittings.js":"./city/architecture/arena-fittings.js?v=pool-privacy-1",
+      "./city/architecture/arena-zones.js":"./city/architecture/arena-zones.js?v=pool-privacy-1",
+      "./city/architecture/sports-program.js":"./city/architecture/sports-program.js?v=line2-gates-1",
+      "./city/architecture/fencing.js":"./city/architecture/fencing.js?v=piste-1",
+      "./city/architecture/table-tennis.js":"./city/architecture/table-tennis.js?v=rally-1",
+      "./city/architecture/harbour.js":"./city/architecture/harbour.js?v=island-civic-view-1",
+      "./city/architecture/cycle-plan.js":"./city/architecture/cycle-plan.js?v=1",
+      "./city/architecture/cycle-rack.js":"./city/architecture/cycle-rack.js?v=1",
+      "./city/architecture/skate-plan.js":"./city/architecture/skate-plan.js?v=1",
+      "./city/architecture/skate-lane.js":"./city/architecture/skate-lane.js?v=1",
+      "./city/architecture/gym.js":"./city/architecture/gym.js?v=pool-privacy-1",
+      "./city/architecture/campus-forms.js":"./city/architecture/campus-forms.min.js?v=line2-learning-1",
+      "./city/campus-reading.js?v=city-campus-reading-1-sign-1":"./city/campus-reading.js?v=aisle-3",
+      "./city/sky-tags.js":"./city/sky-tags.min.js?v=board-fade-1",
+      "./city/landmarks.js":"./city/landmarks.js?v=duty-entrance-1",
+      "./city/architecture/learning-rail.js?v=1":"./city/architecture/learning-rail.js?v=wafer-yield-1",
+      "./city/architecture/waymarks.js":"./city/architecture/waymarks.min.js?v=sign-read-1",
+      "./city/architecture/civic.js":"./city/architecture/civic.js?v=police-lintel-2",
+      "./city/architecture/fire-wing.js":"./city/architecture/fire-wing.js?v=line2-fire-1",
+      "./city/architecture/fire-engine.js":"./city/architecture/fire-engine.js?v=island-drive-3",
+      "./city/architecture/firehouse.js":"./city/architecture/firehouse.js?v=fire-duty-1",
+      "./city/mall-world.js":"./city/mall-world.js?v=cinema-entry-1",
+      "./city/mall-stairs.js":"./city/mall-stairs.js?v=box-office-1",
+      "./city/architecture/shops.js":"./city/architecture/shops.js?v=arcade-2",
+      "./city/architecture/sign-legibility.js":"./city/architecture/sign-legibility.min.js?v=board-fade-1",
+      "./city/architecture/shell.js":"./city/architecture/shell.min.js?v=sign-read-1",
+      "./city/architecture/plaza-forms.js":"./city/architecture/plaza-forms.min.js?v=line2-learning-1",
+      "./city/architecture/street-forms.js":"./city/architecture/street-forms.min.js?v=box-office-1",
+      "./city/architecture/blocks.js":"./city/architecture/blocks.min.js?v=z01-post-3",
+      "./city/architecture/port-verge.js":"./city/architecture/port-verge.js?v=1",
+      "./city/architecture/cinema.js":"./city/architecture/cinema.min.js?v=cinema-entry-1",
+      "./city/architecture/exhibition-data.js":"./city/architecture/exhibition-data.js?v=line2-exhibits-1",
+      "./city/architecture/exhibition-hall.js":"./city/architecture/exhibition-hall.js?v=line2-exhibits-1",
+      "./city/architecture/exhibition-plan.js":"./city/architecture/exhibition-plan.js?v=line2-exhibits-1",
+      "./city/architecture/museum-collections.js":"./city/architecture/museum-collections.js?v=line2-exhibits-1",
+      "./city/architecture/metro-train.js":"./city/architecture/metro-train.js?v=line2-coaches-2",
+      "./city/architecture/transport-studio.js":"./city/architecture/transport-studio.js?v=line2-coaches-1",
+      "./city/civic-district.js?v=island-streets-1":"./city/civic-district.js?v=fire-duty-1",
+      "./city/mall-layout.js":"./city/mall-layout.js?v=arcade-1",
+      "./city/architecture/annex-plan.js":"./city/architecture/annex-plan.js?v=line2-mall-1",
+      "./city/architecture/arcade.js":"./city/architecture/arcade.js?v=line2-mall-2",
+      "./city/architecture/book-plan.js":"./city/architecture/book-plan.js?v=line2-mall-1",
+      "./city/architecture/bookshop.js":"./city/architecture/bookshop.js?v=arcade-2",
+      "./city/architecture/boutiques.js":"./city/architecture/boutiques.js?v=line2-mall-1",
+      "./city/architecture/department-plan.js":"./city/architecture/department-plan.js?v=line2-mall-1",
+      "./city/architecture/department.js":"./city/architecture/department.js?v=line2-mall-1",
+      "./city/architecture/finishes.js":"./city/architecture/finishes.js?v=line2-mall-1",
+      "./city/architecture/food-street.js":"./city/architecture/food-street.js?v=line2-mall-1",
+      "./city/architecture/home-floor.js":"./city/architecture/home-floor.js?v=line2-mall-1",
+      "./city/architecture/mall-plan.js":"./city/architecture/mall-plan.js?v=cinema-entry-1",
+      "./city/architecture/mall.js":"./city/architecture/mall.min.js?v=cinema-entry-1",
+      "./city/architecture/metro-vault.js":"./city/architecture/metro-vault.js?v=concourse-signs-1",
+      "./city/architecture/camp-collection.js":"./city/architecture/camp-collection.js?v=line2-camp-1",
+      "./city/architecture/camp-hall.js":"./city/architecture/camp-hall.js?v=duty-entrance-1",
+      "./city/transport-districts.js?v=city-airport-landside-1-public-interiors-1":"./city/transport-districts.js?v=duty-entrance-1",
+      "./city/camp-exhibition.js?v=city-camp-indoors-1":"./city/camp-exhibition.js?v=duty-entrance-1",
+      "./city/architecture/clean-models.js":"./city/architecture/clean-models.js?v=line2-teaching-1",
+      "./city/architecture/gallery-plan.js":"./city/architecture/gallery-plan.js?v=line2-teaching-1",
+      "./city/architecture/gallery-shell.js":"./city/architecture/gallery-shell.js?v=fab-shift-1",
+      "./city/architecture/power-collection.js":"./city/architecture/power-collection.js?v=line2-teaching-1",
+      "./city/architecture/power-models.js":"./city/architecture/power-models.js?v=line2-teaching-2",
+      "./city/architecture/power-studio.js":"./city/architecture/power-studio.js?v=rain-1",
+      "./city/architecture/slope-forms.js":"./city/architecture/slope-forms.js?v=rain-1",
+      "./city/architecture/teaching-cases.js":"./city/architecture/teaching-cases.js?v=roof-entry-1",
+      "./city/architecture/teaching-wing.js":"./city/architecture/teaching-wing.js?v=roof-entry-1",
+      "./city/architecture/wafer-collection.js":"./city/architecture/wafer-collection.js?v=fab-shift-1",
+      "./city/architecture/wafer-forms.js":"./city/architecture/wafer-forms.js?v=wafer-yield-1",
+      "./city/architecture/wafer-locker.js":"./city/architecture/wafer-locker.js?v=fab-shift-1",
+      "./city/architecture/wafer-plan.js":"./city/architecture/wafer-plan.js?v=green-door-1",
+      "./city/architecture/wafer-studio.js":"./city/architecture/wafer-studio.js?v=fab-shift-1",
+      "./city/power-hall.js?v=city-power-hall-1":"./city/power-hall.js?v=roof-entry-1",
+      "./city/wafer-hall.js?v=v322-three-way-1":"./city/wafer-hall.js?v=fab-shift-1",
+      "./city/architecture/clinic.js":"./city/architecture/clinic.js?v=care-doors-1",
+      "./city/architecture/health-collection.js":"./city/architecture/health-collection.js?v=health-1",
+      "./city/architecture/health-plan.js":"./city/architecture/health-plan.js?v=clinic-entry-1",
+      "./city/architecture/health-garden.js":"./city/architecture/health-garden.js?v=health-1",
+      "./city/architecture/health-gallery.js":"./city/architecture/health-gallery.js?v=clinic-entry-1",
+      "./city/hospital-lobby.js?v=city-hospital-lobby-1":"./city/hospital-lobby.js?v=care-doors-1",
+      "./city/architecture/drill-forms.js":"./city/architecture/drill-forms.js?v=line2-fire-2",
+      "./city/architecture/drill-gallery.js":"./city/architecture/drill-gallery.js?v=fire-duty-1",
+      "./city/architecture/drill-plan.js":"./city/architecture/drill-plan.js?v=sign-read-1",
+      "./city/architecture/fire-collection.js":"./city/architecture/fire-collection.js?v=fire-duty-1",
+      "./city/architecture/fire-plan.js":"./city/architecture/fire-plan.js?v=fire-duty-1",
+      "./city/civic-rooms.js?v=island-streets-1":"./city/civic-rooms.js?v=fire-duty-1",
+      "./city/architecture/aircraft.js":"./city/architecture/aircraft.js?v=island-civic-view-1",
+      "./city/architecture/civic-plan.js":"./city/architecture/civic-plan.js?v=police-lintel-2",
+      "./city/architecture/civic-car.js":"./city/architecture/civic-car.js?v=island-police-2",
+      "./city/architecture/service-room.js":"./city/architecture/service-room.js?v=island-police-1",
+      "./city/architecture/market-inlay.js":"./city/architecture/market-inlay.js?v=island-market-1",
+      "./city/rain-court.js?v=city-rain-court-1":"./city/rain-court.js?v=island-market-1",
+      "./city/architecture/air-collection.js":"./city/architecture/air-collection.js?v=island-wing-1",
+      "./city/architecture/air-gallery.js":"./city/architecture/air-gallery.js?v=island-wing-1",
+      "./city/architecture/air-plan.js":"./city/architecture/air-plan.js?v=island-curb-1",
+      "./city/architecture/ground-service.js":"./city/architecture/ground-service.js?v=island-wing-2",
+      "./city/architecture/terminal-batches.js":"./city/architecture/terminal-batches.min.js?v=island-air-atlas-1",
+      "./city/architecture/ferry.js":"./city/architecture/ferry.js?v=island-port-view-1",
+      "./city/architecture/ferry-rim.js":"./city/architecture/ferry-rim.js?v=island-port-view-1",
+      "./city/architecture/pier-deck.js":"./city/architecture/pier-deck.js?v=aisle-2",
+      "./city/architecture/pier-vault.js":"./city/architecture/pier-vault.js?v=island-port-view-1",
+      "./city/architecture/compact-facets.js":"./city/architecture/compact-facets.js?v=island-port-view-1",
+      "./city/architecture/civic-landmarks/port.js":"./city/architecture/civic-landmarks/port.js?v=island-port-view-2",
+      "./city/architecture/grow-cover.js":"./city/architecture/grow-cover.js?v=island-carrier-2",
+      "./city/architecture/farm-plan.js":"./city/architecture/farm-plan.js?v=crop-signs-1",
+      "./city/architecture/farm.js":"./city/architecture/farm.js?v=island-farm-2",
+      "./city/architecture/greenhouse.js":"./city/architecture/greenhouse.js?v=crop-signs-1",
+      "./city/architecture/garden-tools.js":"./city/architecture/garden-tools.js?v=island-farm-1",
+      "./city/architecture/sky-housing.js":"./city/architecture/sky-housing.js?v=island-sky-dome-2",
+      "./city/architecture/port-plan.js":"./city/architecture/port-plan.js?v=island-transfer-1",
+      "./city/architecture/space-collection.js":"./city/architecture/space-collection.js?v=island-transfer-1",
+      "./city/architecture/space-gallery.js":"./city/architecture/space-gallery.js?v=island-transfer-2",
+      "./city/architecture/space-wing-forms.js":"./city/architecture/space-wing-forms.js?v=island-transfer-2",
+      "./city/architecture/space-wing-plan.js":"./city/architecture/space-wing-plan.js?v=island-transfer-2",
+      "./city/architecture/transfer-bay.js":"./city/architecture/transfer-bay.js?v=island-transfer-2",
+      "./city/architecture/shuttle-crowns.js":"./city/architecture/shuttle-crowns.js?v=island-street-pillars-1",
+      "./city/architecture/precinct-sign.js":"./city/architecture/precinct-sign.js?v=island-street-pillars-1",
+      "./city/architecture/metro-entry.js":"./city/architecture/metro-entry.js?v=island-rail-wheels-1",
+      "./city/architecture/museum-layout.js":"./city/architecture/museum-layout.min.js?v=island-porch-1",
+      "./city/architecture/museum-interior.js":"./city/architecture/museum-interior.js?v=plinth-1",
+      "./city/architecture/museum-objects.js":"./city/architecture/museum-objects.js?v=shadow-play-1",
+      "./city/qiaotou/press-rig.mjs":"./city/qiaotou/press-rig.mjs?v=island-museum-1",
+      "./city/qiaotou/press-notes.js":"./city/qiaotou/press-notes.js?v=island-museum-1",
+      "./city/qiaotou/press-model.mjs":"./city/qiaotou/press-model.mjs?v=island-museum-1",
+      "./city/architecture/art-layout.js":"./city/architecture/art-layout.min.js?v=island-porch-2",
+      "./city/architecture/art-interior.js":"./city/architecture/art-interior.js?v=line2-exhibits-1",
+      "./city/architecture/art-objects.js":"./city/architecture/art-objects.js?v=shadow-play-1",
+      "./city/slit-apparatus.js":"./city/slit-apparatus.js?v=desk-2",
+      "./city/slit-lesson.js":"./city/slit-lesson.min.js?v=desk-1",
+      "./city/physics-cues.js":"./city/physics-cues.js?v=voice-1",
+      "./city/architecture/quantum-layout.js":"./city/architecture/quantum-layout.js?v=plates-1",
+      "./city/architecture/quantum-interior.js":"./city/architecture/quantum-interior.js?v=desk-2",
+      "./city/architecture/quantum-objects.js":"./city/architecture/quantum-objects.js?v=desk-1",
+      "./city/power/line-model.js":"./city/power/line-model.js?v=power-1",
+      "./city/power/line-bench.js":"./city/power/line-bench.js?v=power-1",
+      "./city/lab-note.js":"./city/lab-note.js?v=slit-board-1",
+      "./city/transit-board.js":"./city/transit-board.js?v=metro-exit-2",
+      "./city/exhibit-questions.js":"./city/exhibit-questions.js?v=ask-1",
+      "./city/architecture/campus-room.js":"./city/architecture/campus-room.js?v=island-quantum-1",
+      "./city/architecture/guide-notes.js":"./city/architecture/guide-notes.js?v=shop-order-1",
+      "./city/architecture/metro-plan.js":"./city/architecture/metro-plan.js?v=metro-gate-1",
+      "./city/architecture/metro-stop.js":"./city/architecture/metro-stop.js?v=concourse-signs-1",
+      "./city/architecture/metro-studio.js":"./city/architecture/metro-studio.js?v=island-transit-1",
+      "./city/architecture/openings.js":"./city/architecture/openings.js?v=island-transit-1",
+      "./city/architecture/shuttle-coach.js":"./city/architecture/shuttle-coach.js?v=board-fade-2",
+      "./city/architecture/shuttle-stop.js":"./city/architecture/shuttle-stop.js?v=island-curb-1",
+      "./city/architecture/shuttle-studio.js":"./city/architecture/shuttle-studio.js?v=island-transit-2",
+      "./city/architecture/resources.js":"./city/architecture/resources.js?v=island-revisit-6",
+      "./city/architecture/sites.js":"./city/architecture/sites.min.js?v=rail-trees-1",
+      "./city/architecture/station-coach.js":"./city/architecture/station-coach.js?v=island-rail-wheels-1",
+      "./city/architecture/station-studio.js":"./city/architecture/station-studio.js?v=label-space-1",
+      "./city/architecture/studio.js":"./city/architecture/studio.min.js?v=board-fade-1",
+      "./city/architecture/visits.js":"./city/architecture/visits.min.js?v=shop-order-1",
+      "./city/campus-wayfinding.js?v=city-campus-way-1":"./city/campus-wayfinding.js?v=island-transit-1",
+      "./city/center-wayfinding.js?v=city-ground-1":"./city/center-wayfinding.js?v=island-transit-1",
+      "./city/district-world.js?v=island-streets-1":"./city/district-world.min.js?v=z01a-1",
+      "./city/districts.js?v=island-streets-1":"./city/districts.js?v=clinic-entry-1",
+      "./city/fire-lookout.js?v=island-streets-1":"./city/fire-lookout.js?v=street-passages-1",
+      "./city/expansion.js?v=island-streets-1":"./city/expansion.min.js?v=fire-duty-1",
+      "./city/museum-shadow.js?v=city-museum-shadow-1":"./city/museum-shadow.js?v=island-porch-1",
+      "./city/shadow/mount.mjs?v=city-museum-shadow-1":"./city/shadow/mount.mjs?v=stage-2",
+      "./city/passport.js":"./city/passport.js?v=fab-shift-1",
+      "./city/walk-keys.js":"./city/walk-keys.min.js?v=walk-keys-1",
+      "./city/physics-strip.js":"./city/physics-strip.js?v=walk-keys-1",
+      "./city/errands.js":"./city/errands.js?v=errands-1",
+      "./city/review-clock.js":"./city/review-clock.js?v=practice-1",
+      "./city/flight/deck-route.js":"./city/flight/deck-route.js?v=island-deck-brief-1",
+      "./city/learning-record.js":"./city/learning-record.js?v=stamps-1",
+      "./city/island-trail.js":"./city/island-trail.js?v=desk-leg-2",
+      "./city/ribbon-view.js?v=ribbon-edge-1":"./city/ribbon-view.js?v=plinth-1",
+      "./city/path-hud.js":"./city/path-hud.js?v=label-space-1",
+      "./city/first-route.js?v=island-streets-1":"./city/first-route.min.js?v=plaza-guide-2",
+      "./city/forecourt-rest.js?v=city-forecourt-rest-1":"./city/forecourt-rest.js?v=island-station-1",
+      "./city/display.js":"./city/display.min.js?v=court-motion-1",
+      "./city/display-tools.js":"./city/display-tools.js?v=island-learner-1",
+      "./human-body-view.js":"./human-body-view.js?v=island-revisit-3",
+      "./city/human-study.js":"./city/human-study.js?v=diagram-1",
+      "./city/wafer-line-ui.js?v=city-shared-batch-1":"./city/wafer-line-ui.js?v=fab-shift-1",
+      "./city/island-station.js":"./city/island-station.js?v=line2-rail-3",
+      "./city/metro.js":"./city/metro.js?v=island-rail-wheels-1",
+      "./city/places.js":"./city/places.js?v=z01a-1",
+      "./city/places.js?v=island-streets-1":"./city/places.js?v=z01a-1",
+      "./city/shore-route.js?v=city-shore-route-1":"./city/shore-route.js?v=island-transit-1",
+      "./city/shuttle.js?v=city-shuttle-1":"./city/shuttle.js?v=island-curb-1",
+      "./city/software.js":"./city/software.js?v=sign-read-1",
+      "./city/software.js?v=island-streets-1":"./city/software.js?v=sign-read-1",
+      "./city/rail-ticket.js":"./city/rail-ticket.js?v=island-rail-note-1",
+      "./city/rail-note.js":"./city/rail-note.js?v=island-rail-note-1",
+      "./city/architecture/rail-hall.js":"./city/architecture/rail-hall.js?v=island-rail-note-1",
+      "./city/station-line.js":"./city/station-line.js?v=island-rail-note-1",
+      "./city/map-path.js":"./city/map-path.js?v=2",
+      "./city/walk.js?v=island-streets-1":"./city/walk.min.js?v=board-fade-2",
+      "./city/world.js?v=island-streets-1":"./city/world.min.js?v=z01a-1",
+      "./city/world.js?v=ribbon-edge-1":"./city/world.min.js?v=z01a-1"
+    },"scopes":{"./city/flight/":{
+      "./city/taiwan-sky.js":"./city/flight/nav.min.js?v=island-flightdeck-2",
+      "./vendor/astronomy-sky-2.1.19.js":"./city/flight/nav.min.js?v=island-flightdeck-2"
+    }}}
+  </script>
+  <script src="quantum.js?v=electron-3d-1" defer></script>
+  <script src="quantum-graph-data.js?v=2" defer></script>
+  <script src="knowledge-card-data.js?v=card-format-4" defer></script>
+  <script src="city/article-links.js?v=field-readings-1" defer></script>
+  <script src="content-catalog.js?v=card-format-3" defer></script>
+  <script src="mountain-bands-data.js" defer></script>
+  <script src="content-route-data.js?v=field-readings-1" defer></script><script src="article-card-return.js?v=field-readings-1" defer></script>
+  <script src="experiment-search-return.js?v=island-station-1" defer></script>
+  <link rel="stylesheet" href="city/first-route.css">
+  <script type="module" src="city/city.js?v=fire-duty-1"></script>
+  <link rel="stylesheet" href="city/power/embed/city-station.css?v=city-power-compact-1">
+  <link rel="stylesheet" href="city/shadow/embed.css?v=stage-2">
+  <link rel="stylesheet" href="city/island-handoff.css">
+<link rel="stylesheet" href="/huangchiwei05180518-arch/learning-lab-explore/pr-preview/pr-131/bb0dfd31/experiment-embed.css?v=island-station-1"><script src="/huangchiwei05180518-arch/learning-lab-explore/pr-preview/pr-131/bb0dfd31/experiment-embed.js?v=1" defer></script></head>
+<body class="city-page">
+  <header class="mast"><div class="mast-inner">
+    <a class="brand" href="index.html"><span class="brand-icon" aria-hidden="true"><i></i><i></i><i></i></span>互動知識實驗室</a>
+    <nav aria-label="網站"><a href="explore.html">探索導覽</a><a href="articles.html">搜尋</a></nav>
+  </div></header>
+  <main class="city-shell">
+    <header class="city-title"><div><p class="eyebrow" lang="en">Knowledge Island</p><div class="island-heading"><h1>知識島嶼</h1><div class="island-tools"><button type="button" data-display aria-label="顯示設定" title="顯示設定" aria-haspopup="dialog"><svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M3 7h4m5 0h9M3 17h9m5 0h4"/><circle cx="9.5" cy="7" r="2.5"/><circle cx="14.5" cy="17" r="2.5"/></svg><span>顯示</span></button><button type="button" data-passport aria-haspopup="dialog">學習護照</button></div></div><a data-experiment-search-return hidden>回搜尋結果</a></div>
+      <p class="island-intro"><span>點站名直達，或從廣場開始漫步。<span>長按箭頭移動，拖曳轉向。</span></span>
+        <button type="button" data-maze title="物理實驗樓六站，出口回想蓋章">記憶迷宮</button>
+        <button type="button" data-itinerary aria-haspopup="dialog">排行程</button>
+        <span id="island-startup" hidden>
+          <span><b role="status">準備島嶼資料…</b><span id="warmup">暖身 · 卡門線高幾公里？</span></span>
+          <span role="group" aria-labelledby="warmup"><button type="button">100</button><button type="button">400</button></span>
+        </span>
+      </p>
+      <script>
+        // This part also works while the entry module and its imports are in flight.
+        (() => {
+          if(window.parent!==window&&new URLSearchParams(location.search).get('exhibit')==='wafer-hall')
+            document.documentElement.classList.add('wafer-entry');
+          const box=document.getElementById('island-startup');
+          const phase=box.querySelector('b'),question=document.getElementById('warmup');
+          let until=0;
+          box.hidden=false;
+          box.onclick=e=>{
+            if(e.target.tagName!=='BUTTON')return;
+            const right=e.target.textContent==='100';
+            question.textContent=right?'答對了 · 卡門線 100 km':'卡門線 100 km，太空站約 400 km';
+            question.setAttribute('role','status');
+            until=Date.now()+2400;
+          };
+          function finish(){
+            phase.textContent='可以出發了';
+            if(until>Date.now())setTimeout(()=>box.hidden=true,until-Date.now());
+            else box.hidden=true;
+          }
+          document.addEventListener('island-stage',e=>{
+            if(e.detail)phase.textContent=e.detail;
+            else finish();
+          });
+          // A failed entry module cannot install the island controls.
+          // The poster and material links remain available without it.
+          function entryFailed(){
+            box.hidden=true;
+            document.querySelector('.island-intro > span').textContent='可先往下看場館介紹，或選「搜尋」開圖解。';
+            document.querySelectorAll('.city-title button,#viewer button').forEach(b=>b.hidden=true);
+            const notice=document.getElementById('street-load');
+            const retry=notice.querySelector('button');
+            notice.className='recover';
+            notice.querySelector('span').textContent='島嶼未載入。請檢查連線再試。';
+            retry.textContent='重新進島';
+            retry.onclick=()=>location.reload();
+            notice.hidden=retry.hidden=false;
+          }
+          document.querySelector('script[src^="city/city.js"]').addEventListener('error',()=>{
+            if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',entryFailed,{once:true});
+            else entryFailed();
+          },{once:true});
+        })();
+      </script>
+    </header>
+    <div class="island-start">
+      <div id="island-stops"></div>
+      <nav class="island-express" aria-label="廣場直達">
+        <a id="campus-shortcut" href="knowledge-city.html?place=metro-campus" data-go="metro-campus">
+          <b>M2</b> 校園站 <small><i>東南側 · </i>學校、圖書館、體育館</small><span aria-hidden="true">↗</span>
+        </a>
+        <a id="port-shortcut" href="knowledge-city.html?place=spaceport" data-go="spaceport">
+          <svg aria-hidden="true" viewBox="0 0 24 24" width="26" height="26"><g transform="rotate(29 12 12)" fill="#a4f5df"><path d="M12 1Q6 5 8.8 17h6.4Q18 5 12 1M7.6 11 4 15v5l4-3M16.4 11 20 15v5l-4-3"/><circle cx="12" cy="9" r="2" fill="#15364d"/><path d="m10 18 2 5 2-5" fill="#ffce77"/></g></svg>
+          太空中心 <small>升空、停靠、登月</small><span aria-hidden="true">↗</span>
+        </a>
+        <a id="green-roof-shortcut" href="knowledge-city.html?place=green-roof" data-go="green-roof">
+          <svg aria-hidden="true" viewBox="0 0 24 24" width="24" height="24" fill="#a9efcf"><path d="M12 2Q5 10 5 14a7 7 0 1 0 14 0Q19 10 12 2Z"/><path d="M8 14q0 3 3 3" stroke="#08634c" stroke-width="2" fill="none"/></svg>
+          綠坡展廊 <small>上屋頂試雨</small><span aria-hidden="true">↗</span>
+        </a>
+      </nav>
+    </div>
+    <header class="focused-title"><div><p class="eyebrow">互動知識實驗室</p><h1 id="focused-title"></h1></div><a id="focused-back" href="articles.html?content=experiment#search">回實驗列表</a></header>
+    <section class="scene" id="city-scene" aria-label="沉浸園區">
+      <div class="viewer" id="viewer">
+        <img class="poster" id="view-poster" hidden width="1400" height="720" alt="從廣場望向三館，由左至右是物理實驗樓、美術館和博物館。">
+        <noscript><img width="1400" height="720" src="city/campus.webp" alt="從廣場望向三館，由左至右是物理實驗樓、美術館和博物館。"></noscript>
+        <canvas id="world" tabindex="0" aria-describedby="view-help" aria-label="園區 3D 視野，開始漫步後上、下鍵前進後退，左、右鍵轉向" hidden></canvas>
+        <div id="city-study-view" hidden></div>
+        <button type="button" class="bia-machine-pin" id="bia-machine-pin" hidden>身體組成分析儀</button>
+        <div class="city-sports-ball" id="city-sports-ball" aria-hidden="true" hidden></div>
+        <div class="city-sports-feedback"><div id="city-sports-meter-shell" hidden><div class="city-sports-good"></div><div id="city-sports-needle"></div><progress id="city-sports-meter" max="1" value="0" aria-label="投籃力度"></progress></div><p id="city-sports-result" role="status" hidden></p></div>
+        <div class="island-position">
+          <div class="location"><i></i><span id="location" role="status">中央廣場</span></div>
+          <span id="island-fps" hidden aria-hidden="true"></span>
+        </div>
+        <script>
+          // A model link can reuse the search thumbnail before the street module arrives.
+          (() => {
+            const query = new URLSearchParams(location.search);
+            const model = query.get('exhibit') === 'studySolar';
+            const poster = document.getElementById('view-poster');
+            poster.src = model ? 'city/orrery/saturn.jpg' : 'city/campus.webp';
+            if (model) poster.alt = '觀月台的土星模型與自轉軸，非實拍。';
+            poster.hidden = false;
+            if (!model && (query.get('place') !== 'ecosystem-estuary' || ['scene','world','exhibit'].some(k => query.has(k)))) return;
+            const entry = document.querySelector('script[type="module"][src^="city/city.js"]');
+            const label = document.getElementById('location');
+            const target = model ? '太陽系模型' : '河口';
+            label.textContent = target + '載入中…';
+            if (!model) poster.style.visibility = 'hidden';
+            const wait = document.createElement('div');
+            wait.style.cssText = 'position:absolute;inset:24% 12%;display:grid;place-items:center;background:linear-gradient(110deg,#ecf4eb55,#f6f8eaac,#ecf4eb55);border-radius:1rem';
+            if (model) wait.style.cssText = 'position:absolute;inset:auto 0 12%;display:grid;justify-content:center';
+            label.parentElement.after(wait);
+            function offerRetry() {
+              const retry = document.createElement('button');
+              retry.type = 'button';
+              retry.textContent = '重新載入' + target;
+              retry.onclick = () => location.reload();
+              wait.replaceChildren(retry);
+            }
+            const slow = setTimeout(offerRetry, 8000);
+            entry.addEventListener('error', () => {
+              clearTimeout(slow);
+              label.textContent = target + '暫時無法載入';
+              poster.style.removeProperty('visibility');
+              wait.remove();
+            }, {once:true});
+            entry.addEventListener('load', () => {
+              clearTimeout(slow);
+              wait.remove();
+              poster.style.removeProperty('visibility');
+            }, {once:true});
+          })();
+        </script>
+        <button id="plaza" class="plaza-button" type="button" aria-label="回廣場總覽" hidden>回廣場<span>總覽</span></button>
+        <button id="scene-fullscreen" class="scene-fullscreen" type="button" aria-pressed="false">全螢幕</button>
+        <div class="markers" id="markers" hidden>
+          <button data-go="physics" class="pin physics-pin"><i></i>物理實驗樓</button>
+          <button data-go="art-gallery" class="pin gallery-pin"><i></i>美術館</button>
+          <button data-go="museum" class="pin museum-pin"><i></i>博物館</button>
+          <button data-go="library" class="pin library-pin"><i></i>圖書館</button>
+          <button type="button" data-go="green-roof" class="pin rain-pin" data-edge-shortcut aria-label="綠坡展廊，往南側西門"><i aria-hidden="true"></i><span><span class="rain-south">南側・</span>綠坡展廊</span></button>
+          <button data-go="sports" class="pin sports-pin" data-edge-shortcut><i aria-hidden="true"></i><span><span class="sports-west">西側・</span>體育館</span></button>
+        </div>
+        <div id="city-observation-pins" class="city-observation-pins" aria-label="眼前的觀察物件" hidden></div>
+        <div class="city-hud" aria-label="探索選單">
+          <button id="city-map-toggle" type="button" aria-expanded="false" aria-controls="city-map" hidden>地圖</button>
+          <button id="recall-launch" type="button" aria-pressed="false" hidden>記憶迷宮</button>
+          <button id="city-place-toggle" type="button" aria-expanded="false" aria-controls="city-place-controls" hidden>觀察</button>
+          <button id="city-flight-toggle" type="button" aria-pressed="false" title="連按兩下空白鍵" hidden>飛行</button>
+          <button id="return-to-entry" type="button" hidden>回到入口</button>
+        </div>
+        <div id="street-load" hidden>
+          <span role="status"></span><button type="button" hidden>原地重試</button>
+        </div>
+        <div class="viewer-bottom">
+          <button class="walk-button" id="walk" hidden>開始漫步 <b aria-hidden="true">↗</b></button>
+          <div class="rail-controls" id="rail-controls" hidden>
+            <p id="rail-live" role="status" hidden><span id="ride-strip" hidden></span><span id="rail-copy"></span></p>
+            <button class="walk-button" type="button" id="rail-direction" hidden></button>
+            <button class="action-button" id="rail-action" type="button" hidden></button>
+          </div>
+          <button class="action-button" id="near-action" hidden>操作展項</button>
+          <button class="action-button" type="button" id="bia-look" hidden>看向分析儀</button>
+          <div class="sport-choices" role="group" aria-label="運動體驗">
+            <button class="action-button" id="round-alt" type="button" hidden>客隊 ＋2</button>
+            <button class="action-button" id="round-quit" type="button" hidden>結束巡查</button>
+            <button class="action-button" id="play-drone" type="button" hidden>無人機取景</button>
+            <button class="action-button" id="play-ski" type="button" hidden>滑雪過旗門</button>
+            <button class="action-button" id="play-plane" type="button" hidden>去開飛機</button>
+            <button class="action-button" id="ride-cycle" type="button" hidden>去騎腳踏車</button>
+            <button class="action-button" id="ride-board" type="button" hidden>滑板與跑酷</button>
+            <button class="action-button" id="play-vault" type="button" hidden>跑酷落點</button>
+            <button class="action-button" id="play-hoop" type="button" hidden>去投籃</button>
+            <button class="action-button" id="play-fence" type="button" hidden>去練擊劍</button>
+            <button class="action-button" id="play-court" type="button" hidden>去打桌球</button>
+          </div>
+          <button class="action-button" id="building-use" type="button" aria-keyshortcuts="E" hidden></button>
+          <button class="action-button" id="building-visit" type="button" title="跟著走或停下來（F）" aria-keyshortcuts="F" hidden></button>
+          <button class="action-button" id="city-place-action" type="button" hidden></button>
+          <div id="city-flight-controls" class="city-flight-controls" aria-label="飛行高度" hidden>
+            <button data-key="rise" type="button" aria-label="升高">升高</button>
+            <button data-key="sink" type="button" aria-label="降低">降低</button>
+          </div>
+          <div class="pad" aria-label="移動與轉向" hidden>
+            <button data-key="up" aria-label="前進"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21V3m-7 7 7-7 7 7"/></svg></button>
+            <button data-key="left" aria-label="向左轉"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 19v-4a6 6 0 0 0-6-6H4m6-6L4 9l6 6"/></svg></button>
+            <button data-key="down" aria-label="後退"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18m-7-7 7 7 7-7"/></svg></button>
+            <button data-key="right" aria-label="向右轉"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19v-4a6 6 0 0 1 6-6h10m-6-6 6 6-6 6"/></svg></button>
+          </div>
+        </div>
+      </div>
+      <div class="scene-tools" id="campus-wayfinding" hidden>
+        <div id="walk-lines" role="status" aria-atomic="true">
+          <span id="walking-cue"></span><span id="walk-next" hidden></span>
+        </div>
+        <button type="button" id="mall-order" hidden>逛貨架</button>
+        <div id="walk-meter" hidden>
+          <progress id="walk-progress" aria-label="這一段的步行進度" value="0" max="100"></progress>
+          <span id="walk-percent" aria-hidden="true"></span>
+        </div>
+        <button type="button" class="action-button" id="lab-wall-note" style="flex:none;white-space:nowrap;padding-inline:10px" aria-haspopup="dialog" hidden>讀白板</button>
+      </div>
+      <div class="scene-tools" id="campus-reading-dock" hidden><button type="button" class="action-button" id="campus-reading-open" aria-haspopup="dialog" aria-controls="exhibit">讀 B02</button></div>
+      <section class="city-lab" id="city-lab" aria-labelledby="lab-name" hidden>
+        <h2 id="lab-name" class="lab-sr-only">電子雙縫實驗</h2>
+        <section class="bench-guide" id="lab-reading" aria-label="實驗導讀" hidden></section>
+        <section class="marker-bench" id="lab-pair" aria-label="觀測效應" hidden></section>
+        <p id="lab-caption"><strong>先猜哪組會有條紋，再逐顆發射</strong>。路徑標記：模擬能分辨電子經過哪一道縫。同量比較：三組呈現相同數目的落點（不足可各組補到 400）。波前是示意，不是電子軌跡。</p>
+        <div class="lab-simple-controls">
+          <div id="lab-forecast" role="group" aria-labelledby="lab-caption" hidden></div>
+          <div role="group" aria-label="選擇狹縫" class="lab-group">
+            <button type="button" data-slit-mode="single" aria-pressed="false">單縫</button>
+            <button type="button" data-slit-mode="double" aria-pressed="true">雙縫</button>
+            <button type="button" data-slit-mode="marked" aria-pressed="false" title="模擬能分辨電子經過哪一道縫">雙縫＋標記</button>
+          </div>
+          <button type="button" id="lab-revise" hidden>改猜</button>
+          <button type="button" id="lab-note" aria-haspopup="dialog" aria-label="實驗白板">白板</button>
+          <button type="button" class="lab-primary-fire" id="lab-fire">開始發射</button>
+          <button type="button" id="lab-compare" aria-pressed="false" title="比較三組相同數目的落點">同量比較</button>
+          <button type="button" id="lab-fill" hidden>各組補到 400</button>
+          <button type="button" id="lab-marker" hidden>實驗二・觀測效應</button>
+          <button type="button" id="lab-exit">離開實驗</button>
+          <button type="button" id="lab-record" title="把三組點數抄到實驗紀錄牆" hidden>記點數</button>
+          <div id="lab-tally"><output id="lab-count" aria-live="off">0 個落點</output><small id="lab-prior" hidden></small></div>
+          <p id="lab-live" role="status" class="lab-sr-only"></p>
+          <ol id="lab-comparison-legend" class="lab-comparison-legend" hidden aria-label="螢幕由上至下"><li>上｜單縫</li><li>中｜雙縫</li><li>下｜雙縫＋路徑標記</li></ol>
+          <a id="lab-article-return" hidden>回原來的圖解</a>
+          <div class="lab-secondary" aria-label="實驗補充">
+            <button type="button" id="lab-brief" aria-controls="lab-reading" aria-expanded="false">導讀</button>
+            <a href="quantum-double-slit.html?from=city-double-slit#diagram" data-city-reader title="原地看雙縫圖解" aria-haspopup="dialog">詳細介紹</a>
+            <button type="button" id="lab-screenshot">截圖</button>
+          </div>
+        </div>
+      </section>
+      <template id="city-space-experiment-entries">
+        <button type="button" data-experiment-id="moon-phase" data-experiment-href="moon-phase-experiment.html">飛到地月軌道</button>
+        <button type="button" data-experiment-id="radio" data-experiment-href="radio-experiment.html">月背電波實驗</button>
+      </template>
+      <section id="city-study-controls" aria-label="展項操作" hidden></section>
+      <section id="sports-floor-guide" hidden aria-label="體育館一樓導覽">
+        <p style="margin:.55rem 0">以進正門、面向中央樓梯為準。直上樓梯是二樓跑道。</p>
+        <figure style="margin:.45rem 0;max-width:22rem">
+          <svg viewBox="0 0 300 164" role="img" aria-labelledby="sports-plan-title sports-plan-desc" style="display:block;width:100%;height:auto">
+            <title id="sports-plan-title">體育館一樓示意，以入門朝向為準</title>
+            <desc id="sports-plan-desc">正門在下方，正前方是中央樓梯。左側是健身房和分析儀，繞中央樓梯到籃球場，右側經更衣區到泳池。區塊不按比例。</desc>
+            <rect x="1" y="1" width="298" height="162" rx="8" fill="#fff" stroke="#9aada7"/>
+            <path d="M48 96V80 M251 96V80 M150 132v-11 M99 113V81 M201 113V81" fill="none" stroke="#53756b" stroke-width="2" stroke-dasharray="4 3"/>
+            <g fill="#dcebe5" stroke="#9aada7">
+              <rect x="8" y="28" width="80" height="51" rx="5"/><rect x="104" y="28" width="92" height="51" rx="5"/><rect x="212" y="28" width="80" height="51" rx="5"/>
+              <rect x="108" y="96" width="84" height="25" rx="5"/><rect x="212" y="96" width="80" height="25" rx="5"/>
+            </g>
+            <g fill="#15362d" text-anchor="middle" font-size="14" font-family="system-ui,sans-serif">
+              <text x="48" y="49">健身房</text><text x="48" y="68">分析儀</text><text x="150" y="58">籃球場</text><text x="252" y="58">泳池</text>
+              <text x="150" y="113">中央樓梯</text><text x="252" y="113">更衣區</text><text x="150" y="150">↑ 正門</text>
+            </g>
+          </svg>
+          <figcaption style="margin-top:.25rem">一樓示意，以入門朝向為準，不按比例。</figcaption>
+        </figure>
+        <ul style="margin:.4rem 0;padding-inline-start:1.25rem">
+          <li>往左經服務臺到健身房，房內有身體組成分析儀。</li>
+          <li>從樓梯兩側繞到一樓的籃球場。</li>
+          <li>往右經更衣區和淋浴區到泳池。</li>
+        </ul>
+        <p>站在泳池旁抬頭，找找跨過水面的梁。島上體育館為原創教學模型，起伏屋頂的設計參考<a href="https://www.zha.com/projects/architecture/london-aquatics-centre" rel="noopener noreferrer" target="_blank">倫敦水上運動中心</a>。</p>
+        <button type="button" id="sports-reading" hidden>圖文備援 · 試測身體組成</button>
+        <p style="margin:.5rem 0 0">要回島上街道，從原門出去。</p>
+      </section>
+      <div class="lab-sr-only" id="scene-tools"><span id="view-help">可從畫面上的地圖選擇地點。</span></div>
+      <section id="city-place-controls" class="city-place-controls city-drawer" aria-labelledby="city-place-title" hidden></section>
+      <section id="city-map" class="city-map city-drawer" aria-labelledby="city-map-title" hidden>
+        <header class="city-drawer-head"><h2 id="city-map-title">島嶼地圖</h2><button type="button" data-passport aria-haspopup="dialog">學習護照</button><button type="button" data-display aria-label="顯示設定" aria-haspopup="dialog">顯示</button><button id="city-map-close" type="button" aria-label="關閉地圖">關閉</button></header>
+        <div class="island-map-tools">
+          <button type="button" data-itinerary aria-haspopup="dialog">排行程 · 依主題算時間</button>
+          <button type="button" id="open-overlook" aria-haspopup="dialog" hidden>鳥瞰</button>
+          <button type="button" data-field-camera aria-haspopup="dialog" aria-keyshortcuts="P" title="拍下眼前的島嶼（P）">拍照</button>
+          <div class="island-map-guides">
+            <button type="button" data-maze>記憶迷宮 · 物理實驗樓六站 <span aria-hidden="true">→</span></button>
+            <button type="button" id="island-shorts" aria-haspopup="dialog">島上短片</button>
+          </div>
+          <div class="plaza-links">
+            <button type="button" data-broadcast aria-haspopup="dialog">交通播報 · 跟車看日夜</button>
+            <button type="button" data-first-guide hidden>收起主線</button>
+          </div>
+        </div>
+        <div id="city-map-content"></div>
+      </section>
+      <dialog id="exhibit" aria-labelledby="exhibit-title">
+    <header class="dialog-head"><div><p id="exhibit-hall"></p><h2 id="exhibit-title"></h2></div><div class="dialog-actions"><button id="city-reader-back" type="button" hidden>返回上一則</button><button id="close-exhibit" aria-label="關閉展項，回到剛才的位置">關閉 <span aria-hidden="true">×</span></button></div></header>
+    <div class="dialog-body" id="exhibit-body"></div>
+  </dialog>
+    </section>
+    <section class="hall-directory" aria-labelledby="hall-title">
+      <div class="hall-directory-head">
+        <h2 id="hall-title">精選場館</h2>
+        <button id="city-map-featured" type="button" aria-expanded="false" aria-controls="city-map" hidden>展開完整地圖</button>
+        <p id="city-map-summary">零基礎也能逛，順序不限。點卡片前往，或按 Tab 選館、Enter 進入。</p>
+      </div>
+      <div class="hall-cards">
+        <a class="hall-card physics" href="quantum.html#experiment" data-go="physics">
+          <img src="city/lab-card.webp" alt="" width="432" height="270" decoding="async"><div><span>廣場左前方 · 量子實驗室</span><h3>物理實驗樓 <b aria-hidden="true">→</b></h3><p>逐顆發射電子，比較單縫、雙縫、雙縫加標記的落點。</p></div>
+        </a>
+        <a class="hall-card museum" href="#ribbon-guide" data-go="museum">
+          <img src="city/museum-card.webp" alt="" width="432" height="270" decoding="async"><div><span>廣場右前方 · 一樓雕塑區</span><h3>博物館 <b aria-hidden="true">→</b></h3><p>進館近看《迴帶》，沿著亮邊回到起點。</p></div>
+        </a>
+        <a class="hall-card sports" href="#city-scene" data-go="sports">
+          <img src="city/gym.svg" alt="" width="800" height="500"><div><span>廣場西側 · 運動體驗</span><h3>體育館 <b aria-hidden="true">→</b></h3><p>進門左轉到健身房，比較喝水前後的體脂估值。</p></div>
+        </a>
+      </div>
+    </section>
+    <details id="ribbon-guide" class="static-guide"><summary>原地看圖文 · 《迴帶》和皮影</summary>
+      <figure><div class="ribbon-photo"><img loading="lazy" decoding="async" src="city/ribbon.webp" srcset="city/ribbon-preview.webp 640w" alt="銅色帶狀雕塑扭轉半圈後接回自身。" width="760" height="570"><button type="button" id="retry-ribbon" hidden>作品圖未載入，重試</button></div><figcaption>博物館一樓雕塑區 · 《迴帶》，本站設計的數位雕塑習作。</figcaption></figure>
+      <p>把帶子的一端扭轉半圈，再把兩端接起來，就成了莫比烏斯帶。沿邊走一圈會到另一側，第二圈才回到起點。看似分開的兩側，其實是同一條連續的邊。</p>
+
+      <section id="city-shadow-museum-still" class="kc-shadow-still" aria-label="門廊小試驗圖文">
+        <h3>博物館右側門廊 · 皮影小試驗</h3>
+        <p>演皮影戲時，薄薄的影偶擋住燈光，影子落在幕布上。用影偶的高度當 1&nbsp;格，燈到幕布有 6&nbsp;格。先猜猜，影偶靠近燈，影子會變大還是變小？</p>
+        <table><caption>影偶距離與幕上影高</caption>
+          <thead><tr><th scope="col">離燈</th><th scope="col">影高</th></tr></thead>
+          <tbody><tr><td>2 格</td><td>3 格</td></tr><tr><td>3 格</td><td>2 格</td></tr><tr><td>4 格</td><td>1.5 格</td></tr></tbody></table>
+        <p>同一個影偶越靠近點光源，固定幕布上的影子越大。格數只用來比較大小，和真實戲臺的尺寸無關。</p>
+      </section>
+    </details>
+    <noscript><p>雙縫實驗的原理也可閱讀〈<a href="quantum-double-slit.html">電子一顆顆抵達，為什麼最後有條紋？</a>〉。</p></noscript>
+    <noscript><section class="city-local-note"><h2>消防局接報桌</h2>
+      <p>遇火先保命，在安全處撥 119，告知地點和已知狀況，聽從執勤人員引導。未知的資訊不猜，也不要為了查證返回現場。</p>
+      <p>工單練習用兩類遊戲點數。某組選擇要 5 枚車輛圖示、4 枚水滴圖示。桌上只有 4 枚車圖與 7 枚水滴，還缺 1 枚車圖，不能互換。數值僅適用於桌上拼圖。</p>
+      <a href="https://www.nfa.gov.tw/cht/index.php?code=list&amp;ids=68">消防署報案要領</a></section></noscript>
+    <noscript><section class="city-local-note"><h2>警察局路口棋盤 · 交通棋盤示例</h2>
+      <p>每回合只選一列，最多移出兩枚。三列起初各一枚。第 1 回合全等，第 2 回合 A、B 各新增一枚，B 格關閉。這時移走 A 的兩枚，還剩 A 零枚、B 兩枚、行人一枚。留下三枚加上移出的兩枚，等於原有三枚加上新增兩枚。</p>
+      <p>棋子遊戲的回合與容量不能判斷道路安全。上路遵守標誌、標線、號誌和現場交通人員指示，駕車停讓穿越中的行人。</p>
+      <a href="https://168.motc.gov.tw/theme/pedestrian/post/1906121101815">交通部 168 · 行人的安全</a></section></noscript>
+    <p class="city-page-end"><a id="island-version" href="https://github.com/huangchiwei05180518-arch/learning-lab-explore/commit/afbab922352b8ad83e1e2a86dd57914d24c6de4f" target="_blank" rel="noopener noreferrer">知識島嶼 · 原始碼 afbab9223</a></p>
+  </main>
+
+<noscript><p class="city-local-note"><a href="city/power/index.html">閱讀電力教育站：發電、輸電、變電、配電與燈具</a></p></noscript>
+
+<template id="city-shadow-template">
+<section class="kc-shadow instrument" aria-label="皮影裝置與讀值">
+<p class="kc-shadow-prompt">先猜猜，影偶靠近燈或靠近幕布，哪一邊的影子比較大？</p>
+
+ <div class="scale-line"><span>側面看</span><span>影偶高 <b>1 格</b> · 燈到幕布 <b>6 格</b></span></div>
+ <svg viewBox="0 0 360 220" role="img" aria-labelledby="city-shadow-apparatus-title" aria-describedby="city-shadow-apparatus-desc">
+  <title id="city-shadow-apparatus-title">皮影側視：點光源、影偶、固定幕</title>
+  <desc id="city-shadow-apparatus-desc">從側面看：燈與幕相距 6 格，影偶高 1 格，現在離燈 3 格，幕上影子高 2 格。兩條直線從點光源通過影偶上下緣到固定幕上。</desc>
+  <path class="grid" d="M32 32v154 M80 32v154 M128 32v154 M176 32v154 M224 32v154 M272 32v154 M320 32v154"/>
+  <path class="axis" d="M32 104h288"/>
+  <polygon id="city-shadow-fan" class="fan" points="32,104 176,80 176,128"/>
+  <polygon id="city-shadow-shadow-cone" class="cone" points="176,80 320,56 320,152 176,128"/>
+  <line id="city-shadow-upper-ray" class="edge" x1="32" y1="104" x2="320" y2="56"/>
+  <line id="city-shadow-lower-ray" class="edge" x1="32" y1="104" x2="320" y2="152"/>
+  <circle class="glow" cx="32" cy="104" r="15"/><circle class="bulb" cx="32" cy="104" r="6"/>
+  <path class="ruler" d="M32 184H320 M32 179v10 M80 180v8 M128 180v8 M176 179v10 M224 180v8 M272 180v8 M320 179v10"/>
+  <line id="city-shadow-puppet-guide" class="guide" x1="176" y1="134" x2="176" y2="183"/>
+  <line id="city-shadow-puppet" class="puppet" x1="176" y1="80" x2="176" y2="128"/>
+  <line class="screen" x1="320" x2="320" y1="28" y2="181"/>
+  <line id="city-shadow-shadow" class="shadow" x1="320" y1="56" x2="320" y2="152"/>
+  <path id="city-shadow-measure-bar" class="bracket" d="M330 56h7m-3.5 0v96m-3.5 0h7"/>
+  <text class="figure-label light-label" x="32" y="23">點光源</text>
+  <text id="city-shadow-puppet-label" class="figure-label puppet-label" x="176" y="207">擋光的影偶</text>
+  <text class="figure-label" x="318" y="23">固定幕布</text>
+  <text class="figure-label shadow-label" x="319" y="207">幕上影子</text>
+ </svg>
+
+ <div id="city-shadow-interactive" hidden>
+  <div class="slider-zone">
+   <div class="slider-header"><label for="city-shadow-distance">移動影偶 · 離燈距離</label><span id="city-shadow-current-distance" aria-hidden="true">3 格</span></div>
+   <input id="city-shadow-distance" name="distance" type="range" min="2" max="4" value="3" step="1" aria-valuetext="3 格">
+   <div class="tick-labels" aria-hidden="true"><span>2 格 · 靠燈</span><span>3 格</span><span>4 格 · 靠幕</span></div>
+  </div>
+  <output for="city-shadow-distance" id="city-shadow-live-result" aria-live="polite" aria-atomic="true"><span>影子高 <strong id="city-shadow-measurement">2 格</strong></span><span>是影偶的 <strong id="city-shadow-magnification">2 倍</strong></span></output>
+  <p class="kc-shadow-hint kc-shadow-explain">影偶擋住燈光，影子就落在幕布上。把滑桿移一格，看看影子有多高。</p>
+ </div>
+ <div id="city-shadow-static">
+  <p>圖表版 · 影偶離燈 3 格。另兩種距離見下表。</p>
+  <table><caption>影偶離燈的距離與幕上影高</caption>
+   <thead><tr><th scope="col">離燈</th><th scope="col">影高</th></tr></thead>
+   <tbody><tr><td>2 格</td><td>3 格</td></tr><tr><td>3 格</td><td>2 格</td></tr><tr><td>4 格</td><td>1.5 格</td></tr></tbody>
+  </table>
+ </div>
+
+<details><summary>看原理解說</summary><p class="kc-shadow-explain">中間的短線代表擋光的薄影偶。影偶越靠近點光源，從燈經過它兩端的光線就張得越開，固定幕布上的影子也越大。用影偶的高度當 1 格，方便比較大小。</p></details>
+</section>
+</template>
+<template id="city-power-template">
+  <section data-city-power-station aria-label="電能的五個站點">
+    <div class="city-power-stepbox">
+      <div class="city-power-glyphs" aria-hidden="true">
+        <svg data-city-power-glyph="generation" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><path d="M6 40h36M13 40V24l9 4v-5l10 5v12M34 40V17h6v23M16 34h3m5 0h3M11 12h11m-5-5v10M38 12h2" /></svg>
+        <svg data-city-power-glyph="transmission" hidden viewBox="0 0 48 48" aria-hidden="true" focusable="false"><path d="M10 41h28M16 41l6-30h4l6 30M11 17h26M9 23h30M10 17v4m28-4v4M19 29l10 6m0-6-10 6M9 23v4m30-4v4" /></svg>
+        <svg data-city-power-glyph="substation" hidden viewBox="0 0 48 48" aria-hidden="true" focusable="false"><rect x="7" y="11" width="34" height="28" rx="4"/><path d="M3 23h10a4 4 0 1 1 0 8M45 23H35a4 4 0 1 0 0 8M23 18v17m4-17v17" /></svg>
+        <svg data-city-power-glyph="distribution" hidden viewBox="0 0 48 48" aria-hidden="true" focusable="false"><path d="M24 8v29M10 31v-8h28v8M10 38h1m13 0h1m13 0h1M24 8h1" />
+      <circle cx="10" cy="36" r="4"/><circle cx="24" cy="36" r="4"/><circle cx="38" cy="36" r="4" /></svg>
+        <svg data-city-power-glyph="fixture" hidden viewBox="0 0 48 48" aria-hidden="true" focusable="false"><path d="M24 4v4m15 4-3 3M9 12l3 3M7 25h4m26 0h4M19 40h10m-8 4h6M18 35c0-6-5-6-5-12a11 11 0 1 1 22 0c0 6-5 6-5 12z" /></svg>
+      </div>
+      <div role="status" aria-live="polite" aria-atomic="true">
+        <p data-city-power-step>1/5 · 發電</p>
+        <p data-city-power-note>發電設備把轉動、光等形式的能量轉成電能。</p>
+      </div>
+    </div>
+    <div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap">
+      <button type="button" data-line-open aria-haspopup="dialog" hidden style="min-height:44px;flex:1 0 auto;background:#18584e;color:white;border:0;padding:5px 10px;border-radius:7px">試試輸電</button>
+      <button type="button" data-plaza-recall aria-haspopup="dialog" hidden>回想三站</button>
+      <button type="button" data-city-power-next hidden style="flex:1 0 auto;width:auto">下一站：輸電</button>
+    </div>
+    <details class="city-power-detail">
+      <summary>看完整電力路線</summary>
+      <ol aria-label="五個站點的文字版">
+      <li><strong>發電：</strong>發電機可以把轉動轉成電能，太陽能板也可直接把光能轉成電能。送往遠方前，通常會先升高電壓。</li>
+      <li><strong>輸電：</strong>傳送相同功率時，提高電壓通常能降低電流，減少電線發熱造成的損耗。</li>
+      <li><strong>變電：</strong>利用變壓器調整電壓；真實輸送過程可能有多次轉換。變電不是新的發電來源。</li>
+      <li><strong>配電：</strong>將電分送到各街區；配電變壓器可再將電壓降到用戶設備適用的範圍。</li>
+      <li><strong>燈具：</strong>將電能變成光和熱。這是電能的輸送路徑，不是同一顆電子從電廠一路走到燈泡。</li>
+    </ol>
+      <p>這是簡化的教學路線，不是任何現實電網或設施，也不表示同一顆電子由電廠走到用戶。</p>
+      <p>流程參考：<a href="https://www.eia.gov/energyexplained/electricity/delivery-to-consumers.php">美國能源資訊管理局</a>；概念展示參考：<a href="https://service.taipower.com.tw/dsone/about">台電電幻1號所</a>。本站為原創，非官方展區。</p>
+    </details>
+  </section>
+</template>
+</body>
+</html>

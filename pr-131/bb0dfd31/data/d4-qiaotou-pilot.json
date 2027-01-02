@@ -1,0 +1,1819 @@
+{
+  "migration": "新建 D4 單一來源遷移清單。沿用原試點 URL，非恢復舊生成器。records 為實驗，articles 為文章，scenes 為生態場景清單顯示資料；只涵蓋已核實的顯示欄位及既有首頁入口或版型變體。場景地理、短地名、觀察旁白與閱讀路線另有既有用途，保持原樣；難度與分鐘無已核資料，不填。 觀念（量子 26 項與數學 2 項）已改由 data/concept-pages.json 與 tools/build-concept-cards.py 維護，不在這份清單。",
+  "records": [
+    {
+      "id": "qiaotou-sugar-press",
+      "name": "橋仔頭糖廠｜甘蔗怎麼出汁",
+      "summary": "試壓一束甘蔗，看蔗汁流入下方的槽裡、蔗渣從右邊排出。",
+      "cover": "assets/qiaotou-sugar-press.webp",
+      "href": "qiaotou-experiment.html",
+      "homeFallback": true
+    },
+    {
+      "id": "city-museum-ribbon",
+      "name": "《迴帶》｜沿一條扭轉帶的邊走",
+      "summary": "這條帶子扭半圈接起來，只有一條邊（莫比烏斯帶）。讓標記沿著雕塑的邊走兩圈，比較兩次停下的位置。",
+      "cover": "city/ribbon.webp",
+      "href": "ribbon-experiment.html",
+      "homeFallback": true
+    },
+    {
+      "id": "city-museum-shadow",
+      "name": "皮影小試驗｜移動影偶看影子大小",
+      "summary": "固定燈和幕的位置，改變影偶離燈距離，量一量幕上的影子。",
+      "cover": "assets/city-museum-shadow.webp",
+      "href": "shadow-experiment.html",
+      "homeFallback": true
+    },
+    {
+      "id": "city-power-five-stations",
+      "name": "點亮一盞燈｜電力五站",
+      "summary": "操作 3D 電力教具，跟著發電、輸電、變電、配電，一步步點亮燈具。",
+      "cover": "assets/city-power-five-stations.webp",
+      "href": "power-experiment.html",
+      "homeFallback": false
+    },
+    {
+      "id": "moon-phase",
+      "name": "月亮為什麼時圓時缺？",
+      "summary": "移動 3D 軌道上的月球，對照從地球看見的亮面。",
+      "href": "moon-phase-experiment.html",
+      "cover": "assets/search-thumbs/city-phase-model.webp",
+      "homeFallback": true
+    },
+    {
+      "id": "radio",
+      "name": "月球背面，安靜在哪裡？",
+      "summary": "切換月面天線位置與白天／月夜，觀察 3D 模型中地球與太陽的直接電波。",
+      "href": "radio-experiment.html",
+      "cover": "assets/search-thumbs/city-radio-model.webp",
+      "homeFallback": true
+    },
+    {
+      "id": "city-wafer-line",
+      "name": "晶圓學習館｜八站產線",
+      "summary": "直接操作八座 3D 製程教具，操作對準、量測分選，追蹤同一片晶圓到封裝終測。",
+      "href": "knowledge-city.html?exhibit=wafer-hall",
+      "cover": "city/wafer-hall.svg",
+      "homeFallback": false
+    },
+    {
+      "id": "electron-slits",
+      "name": "電子雙縫模擬",
+      "summary": "先預測，再發射電子，比較單縫、雙縫和加上路徑標記後的落點。",
+      "cover": "assets/quantum-guide-cover.webp",
+      "href": "knowledge-city.html?exhibit=double-slit&view=experiment#city-lab",
+      "homeFallback": true
+    },
+    {
+      "id": "city-observatory-sky",
+      "name": "知識島星空望遠鏡",
+      "summary": "切換地點或拉動緯度，比較北極星的高度。調整日期與時間，看星座、行星和月相怎麼變。",
+      "cover": "assets/city-observatory-sky.webp",
+      "href": "knowledge-city.html?exhibit=observatory-sky&view=experiment",
+      "homeFallback": true
+    }
+  ],
+  "articles": [
+    {
+      "id": "ecosystem-alpine-story.html",
+      "name": "高山：為什麼有些山坡只見箭竹？",
+      "summary": "從草坡到岩稜，看看高山的植物、鳥類與生長條件。",
+      "cover": "assets/eco-alpine.webp",
+      "href": "ecosystem-alpine-story.html",
+      "thumb": "assets/search-thumbs/eco-alpine.webp",
+      "reader": null,
+      "homeFallback": true
+    },
+    {
+      "id": "ecosystem-forest-story.html",
+      "name": "森林：為什麼上山時看到的樹一路在變？",
+      "summary": "沿著山路，比較闊葉林、混合林與較高處的冷杉林。",
+      "cover": "assets/forest-quercus-glauca-preview.webp",
+      "href": "ecosystem-forest-story.html",
+      "thumb": "assets/search-thumbs/forest-quercus-glauca-preview.webp",
+      "reader": "ecosystem-forest-story-scroll.html",
+      "homeFallback": true
+    },
+    {
+      "id": "moon-research.html",
+      "name": "到了月球，再回頭看地球",
+      "summary": "從月壤、月背電波到月球時間，看看月球環境如何影響觀測。",
+      "cover": "assets/earth-moon-article.webp",
+      "href": "moon-research.html",
+      "thumb": "assets/search-thumbs/earth-moon-article.webp",
+      "reader": null,
+      "homeFallback": true
+    },
+    {
+      "id": "pesticide.html",
+      "name": "農藥，不是一種藥",
+      "summary": "從農藥怎麼起作用，到田裡的害蟲防治與餐桌上的殘留。",
+      "cover": "assets/pesticide-garden.jpg",
+      "href": "pesticide.html",
+      "thumb": "assets/search-thumbs/pesticide-garden.webp",
+      "reader": null,
+      "homeFallback": true
+    },
+    {
+      "id": "ecosystem-dune-story.html",
+      "name": "草坡與沙丘：植物怎麼站穩？",
+      "summary": "在草坡與海岸沙丘比較植物抓住斜坡或鬆沙的方式。",
+      "cover": "assets/eco-grassland.webp",
+      "href": "ecosystem-dune-story.html",
+      "thumb": "assets/search-thumbs/eco-grassland.webp",
+      "reader": null,
+      "homeFallback": false
+    },
+    {
+      "id": "ecosystem-estuary-story.html",
+      "name": "河口：紅樹林的根為什麼伸出泥地？",
+      "summary": "看看潮水怎麼改變河口，紅樹林的根與幼苗怎麼適應泥地。",
+      "cover": "assets/eco-estuary.webp",
+      "href": "ecosystem-estuary-story.html",
+      "thumb": "assets/search-thumbs/eco-estuary.webp",
+      "reader": null,
+      "homeFallback": false
+    },
+    {
+      "id": "ecosystem-coast-story.html",
+      "name": "海岸：退潮後岩岸生物怎麼撐過去？",
+      "summary": "從潮間帶到近岸淺海，觀察乾濕交替、浪與光如何影響生物。",
+      "cover": "assets/eco-coast.webp",
+      "href": "ecosystem-coast-story.html",
+      "thumb": "assets/search-thumbs/eco-coast.webp",
+      "reader": null,
+      "homeFallback": false
+    },
+    {
+      "id": "ecosystem-ocean-story.html",
+      "name": "大洋：深海熱泉旁的管蟲靠什麼活？",
+      "summary": "從海面的食物怎麼到深海，讀到深海熱泉的微生物和管蟲。",
+      "cover": "assets/eco-deep.webp",
+      "href": "ecosystem-ocean-story.html",
+      "thumb": "assets/search-thumbs/eco-deep.webp",
+      "reader": null,
+      "homeFallback": false
+    },
+    {
+      "id": "ecosystem-freshwater-story.html",
+      "name": "淡水：跟著水走，溪流裡藏著什麼？",
+      "summary": "從七家灣溪到夢幻湖，看看水流和光線如何改變淡水棲地。",
+      "cover": "assets/eco-stream.webp",
+      "href": "ecosystem-freshwater-story.html",
+      "thumb": "assets/search-thumbs/eco-stream.webp",
+      "reader": null,
+      "homeFallback": true,
+      "homeSummary": "水流和光線，怎麼改變生物的家（棲地）？"
+    },
+    {
+      "id": "moon.html",
+      "name": "月面灰斑藏著什麼？",
+      "summary": "從月球的亮暗變化，到月海、水冰與月球的形成。",
+      "cover": "assets/card-lunar-mare.webp",
+      "href": "moon.html",
+      "thumb": "assets/search-thumbs/card-lunar-mare.webp",
+      "reader": null,
+      "homeFallback": false,
+      "catalogFields": [
+        "summary"
+      ]
+    },
+    {
+      "id": "ecosystem-lake-waterline.html",
+      "name": "湖泊與池塘：沿著水面線找生物",
+      "summary": "從夢幻湖照片找水面線，再用生態剖面比較香蒲和臺灣水韭的葉長在哪裡。",
+      "cover": "assets/eco-lake.webp",
+      "href": "ecosystem-lake-waterline.html",
+      "thumb": null,
+      "reader": null,
+      "homeFallback": false,
+      "catalogFields": [
+        "listingTitle"
+      ]
+    },
+    {
+      "id": "ecosystem-estuary-shorebirds.html",
+      "name": "河口：潮水漲退，水鳥去哪裡找食物？",
+      "summary": "從小白鷺伸嘴、黑面琵鷺掃水和東方環頸鴴啄食，看河口水位如何改變鳥能利用的覓食空間。",
+      "cover": "assets/eco-kentish-plover.webp",
+      "href": "ecosystem-estuary-shorebirds.html",
+      "thumb": null,
+      "reader": null,
+      "homeFallback": false,
+      "catalogFields": [
+        "listingTitle"
+      ]
+    },
+    {
+      "id": "ecosystem-pond-birds.html",
+      "name": "池塘岸邊，怎麼分辨游過的鳥？",
+      "summary": "用額頭、嘴尖和身側白紋分辨紅冠水雞與花嘴鴨，再用岸邊浮葉記錄觀察位置。",
+      "cover": "assets/eco-pond-lily.webp",
+      "href": "ecosystem-pond-birds.html",
+      "thumb": null,
+      "reader": null,
+      "homeFallback": false,
+      "catalogFields": [
+        "listingTitle"
+      ]
+    },
+    {
+      "id": "mars.html",
+      "name": "火星為什麼是紅色的？",
+      "summary": "從火星全貌和塵旋風的痕跡，理解含鐵礦物如何使火星偏紅，以及塵土如何留下古水的線索。",
+      "cover": "assets/mars-viking-mosaic.jpg",
+      "href": "mars.html",
+      "thumb": null,
+      "reader": null,
+      "homeFallback": false,
+      "catalogFields": []
+    },
+    {
+      "id": "human-circulation.html",
+      "name": "血液為什麼要先經過肺？",
+      "summary": "從心臟到肺，再循著血液走向全身，弄懂左右心、肺循環與動靜脈。",
+      "cover": "assets/human/red-blood-cells.webp",
+      "href": "human-circulation.html",
+      "thumb": null,
+      "reader": null,
+      "homeFallback": true,
+      "catalogFields": []
+    },
+    {
+      "id": "human-digestion.html",
+      "name": "一口食物吞下去後，會經過哪裡？",
+      "summary": "追蹤一口吐司從食道到胃、小腸和大腸，分清食物移動、消化與吸收。",
+      "cover": "assets/human/jejunum-histology.webp",
+      "href": "human-digestion.html",
+      "thumb": null,
+      "reader": null,
+      "homeFallback": false,
+      "catalogFields": []
+    },
+    {
+      "id": "quantum-probability-amplitude.html",
+      "name": "機率振幅怎麼算出暗帶？",
+      "summary": "用同一個偵測格算出雙縫暗帶，理解相位如何影響振幅相加，以及路徑標記怎麼改變落點分布。",
+      "cover": "assets/quantum-amplitude-cover.webp",
+      "href": "quantum-probability-amplitude.html",
+      "thumb": null,
+      "reader": null,
+      "homeFallback": false,
+      "catalogFields": []
+    },
+    {
+      "id": "quantum-double-slit.html",
+      "name": "電子一顆顆抵達，為什麼最後有條紋？",
+      "summary": "從單顆電子的落點到雙縫干涉，理解暗紋怎麼形成，以及路徑標記如何改變圖樣。",
+      "cover": "assets/quantum-tonomura.jpg",
+      "href": "quantum-double-slit.html",
+      "thumb": null,
+      "reader": null,
+      "homeFallback": false,
+      "catalogFields": []
+    }
+  ],
+  "scenes": [
+    {
+      "id": "ecosystem-forest",
+      "name": "森林探索",
+      "summary": "選擇闊葉林、混生林與針葉林。",
+      "cover": "assets/catalog-covers/forest-overview.webp",
+      "href": "ecosystem-forest.html",
+      "thumb": null,
+      "homeFallback": false
+    },
+    {
+      "id": "ecosystem-broadleaf",
+      "name": "闊葉林",
+      "summary": "走進樹蔭，觀察青剛櫟與林地生物。",
+      "cover": "assets/broadleaf-ai-forest-preview.webp",
+      "href": "ecosystem-broadleaf.html",
+      "thumb": "assets/search-thumbs/broadleaf-ai-forest-preview.webp",
+      "homeFallback": false
+    },
+    {
+      "id": "ecosystem-mixed",
+      "name": "針闊葉混生林",
+      "summary": "在同一片森林找出不同葉形與林下生物。",
+      "cover": "assets/mixed-scene-preview.webp",
+      "href": "ecosystem-mixed.html",
+      "thumb": "assets/search-thumbs/mixed-scene-preview.webp",
+      "homeFallback": false
+    },
+    {
+      "id": "ecosystem-conifer",
+      "name": "針葉林",
+      "summary": "從冷杉樹冠觀察高處森林的生活。",
+      "cover": "assets/conifer-scene-preview.webp",
+      "href": "ecosystem-conifer.html",
+      "thumb": "assets/search-thumbs/conifer-scene-preview.webp",
+      "homeFallback": false
+    },
+    {
+      "id": "ecosystem-alpine",
+      "name": "沿山路探索",
+      "summary": "沿著山路認識不同的山地植群帶。",
+      "cover": "assets/alpine-bamboo-slope-preview.webp",
+      "href": "ecosystem-alpine.html",
+      "thumb": "assets/search-thumbs/alpine-bamboo-slope-preview.webp",
+      "homeFallback": false
+    },
+    {
+      "id": "ecosystem-grass",
+      "name": "高山草坡",
+      "summary": "在箭竹與草坡間尋找高山生物。",
+      "cover": "assets/catalog-covers/highland-grass.webp",
+      "href": "ecosystem-grass.html",
+      "thumb": null,
+      "homeFallback": false
+    },
+    {
+      "id": "ecosystem-ridge",
+      "name": "岩稜與低矮灌叢",
+      "summary": "在森林之上觀察岩石間的生命。",
+      "cover": "assets/ridge-scene-preview.webp",
+      "href": "ecosystem-ridge.html",
+      "thumb": "assets/search-thumbs/ridge-scene-preview.webp",
+      "homeFallback": false
+    },
+    {
+      "id": "ecosystem-freshwater",
+      "name": "溪流探索",
+      "summary": "找出急流、石縫與小動物的生活線索。",
+      "cover": "assets/freshwater-scene-preview.webp",
+      "href": "ecosystem-freshwater.html",
+      "thumb": "assets/search-thumbs/freshwater-scene-preview.webp",
+      "homeFallback": false
+    },
+    {
+      "id": "ecosystem-lake",
+      "name": "湖泊探索",
+      "summary": "從香蒲長出的湖岸、花嘴鴨游過的水面，看到水線下的臺灣水韭和蜻蜓水蠆。",
+      "cover": "assets/lake-ai-shore-preview.webp",
+      "href": "ecosystem-lake.html",
+      "thumb": "assets/search-thumbs/lake-ai-shore-preview.webp",
+      "homeFallback": false
+    },
+    {
+      "id": "ecosystem-estuary",
+      "name": "河口探索",
+      "summary": "觀察泥灘、紅樹林與潮汐中的生物。",
+      "cover": "assets/estuary-ai-mudflat-preview.webp",
+      "href": "ecosystem-estuary.html",
+      "thumb": "assets/search-thumbs/estuary-ai-mudflat-preview.webp",
+      "homeFallback": true
+    },
+    {
+      "id": "ecosystem-dune",
+      "name": "草坡與沙丘",
+      "summary": "觀察植物如何在風吹的草坡與鬆沙中生長。",
+      "cover": "assets/dune-ai-habitat.webp",
+      "href": "ecosystem-dune.html",
+      "thumb": "assets/search-thumbs/dune-ai-habitat.webp",
+      "homeFallback": false
+    },
+    {
+      "id": "ecosystem-coast",
+      "name": "岩岸潮間帶",
+      "summary": "從潮池岩面找藤壺、石蓴與笠螺。",
+      "cover": "assets/shore-v148-rock-460.webp",
+      "href": "ecosystem-coast.html",
+      "thumb": null,
+      "homeFallback": false
+    },
+    {
+      "id": "ecosystem-nearshore",
+      "name": "近岸淺海",
+      "summary": "沿同一段礁坡比較珊瑚的附著面、海膽的岩縫和礁魚活動的水域。",
+      "cover": "assets/search-thumbs/nearshore-realistic-cover.webp",
+      "href": "ecosystem-nearshore.html",
+      "thumb": null,
+      "homeFallback": false
+    },
+    {
+      "id": "ecosystem-ocean",
+      "name": "海面到深海",
+      "summary": "沿著深度觀察光、食物與海洋生命。",
+      "cover": "assets/search-thumbs/ocean-realistic-cover.webp",
+      "href": "ecosystem-ocean.html",
+      "thumb": null,
+      "homeFallback": false
+    },
+    {
+      "id": "mountain-band-rong",
+      "name": "榕楠林帶介紹",
+      "summary": "先別急著爬高。低處的森林讓我們看見溫暖環境裡的常綠樹冠。榕楠林帶是臺灣植群分帶的低海拔起點，不代表每片林地只長榕樹和楠木。",
+      "cover": "assets/catalog-covers/lowland-forest-floor.webp",
+      "href": "ecosystem-mountain-band.html?zone=rong",
+      "thumb": null,
+      "homeFallback": false,
+      "bandKey": "rong"
+    },
+    {
+      "id": "mountain-band-nan-oak",
+      "name": "楠櫧／櫟林帶介紹",
+      "summary": "往上走，森林不會在某條刻度突然換裝。玉山的楠櫧林帶約在500–1,500公尺，櫟林帶約在1,500–2,500公尺。櫟林帶不是「全是櫟樹」：闊葉林、檜木林與混合林可以鑲嵌在不同坡面。",
+      "cover": "assets/forest-panorama-ai-v1-small.webp",
+      "href": "ecosystem-mountain-band.html?zone=nan-oak",
+      "thumb": null,
+      "homeFallback": false,
+      "bandKey": "nan-oak"
+    },
+    {
+      "id": "mountain-band-mixed",
+      "name": "針闊混合林介紹",
+      "summary": "這次換一個問題：不是問森林有多高，而是問哪些樹一起生長。針葉樹與闊葉樹共同組成的森林稱為針闊混合林；雲霧、坡向與演替都會影響組成。它和「櫟林帶」描述的是不同分類軸。",
+      "cover": "assets/catalog-covers/mixed-leaves.webp",
+      "href": "ecosystem-mountain-band.html?zone=mixed",
+      "thumb": null,
+      "homeFallback": false,
+      "bandKey": "mixed"
+    },
+    {
+      "id": "mountain-band-tsuga",
+      "name": "鐵杉雲杉林帶介紹",
+      "summary": "在這一帶，針葉樹更顯眼，但鐵杉與雲杉不是冷杉的別名。玉山資料記載，鐵杉林與雲杉林向下也可延伸，並混入更多闊葉樹；所以林帶邊界不是一條整齊直線。",
+      "cover": "assets/catalog-covers/tsuga-canopy.webp",
+      "href": "ecosystem-mountain-band.html?zone=tsuga",
+      "thumb": null,
+      "homeFallback": false,
+      "bandKey": "tsuga"
+    },
+    {
+      "id": "mountain-band-fir",
+      "name": "冷杉林帶介紹",
+      "summary": "再往上，來到冷杉形成的森林。林下仍可能有玉山箭竹，上緣也會和玉山圓柏交錯。先看高大的樹，再看腳邊的植物，就能發現森林和開闊植群並非截然分開。",
+      "cover": "assets/catalog-covers/fir-cones.webp",
+      "href": "ecosystem-mountain-band.html?zone=fir",
+      "thumb": null,
+      "homeFallback": false,
+      "bandKey": "fir"
+    },
+    {
+      "id": "mountain-band-alpine",
+      "name": "高山植群介紹",
+      "summary": "風更強、土更薄，植物常以低矮的姿態生活。從這裡選擇草坡或岩稜繼續觀察；箭竹草坡也會出現在林線附近及較低的開闊地，不等於只存在高山植群帶。",
+      "cover": "assets/mountain-realistic-ai-20261117-preview.webp",
+      "href": "ecosystem-mountain-band.html?zone=alpine",
+      "thumb": null,
+      "homeFallback": false,
+      "bandKey": "alpine"
+    }
+  ],
+  "guides": [
+    {
+      "id": "ecosystems",
+      "name": "臺灣生態系",
+      "summary": "在同一張圖上探索從高山到深海的棲地，也能跟著入門路線沿途觀察。",
+      "cover": "assets/ecology-profile-art.svg",
+      "href": "ecology-profile.html",
+      "homeLabel": "生態",
+      "action": "探索臺灣生態剖面"
+    },
+    {
+      "id": "human-body",
+      "name": "人體總圖",
+      "summary": "旋轉 3D 人體，點選器官看位置，也能沿著導覽追蹤血液和食物的路線。",
+      "cover": "assets/human/body-cover.webp",
+      "href": "human-body.html",
+      "homeLabel": "人體",
+      "action": "探索 3D 人體"
+    },
+    {
+      "id": "galaxy",
+      "name": "宇宙探索",
+      "summary": "從銀河系找到太陽系，再走近地球與月亮。",
+      "cover": "assets/galaxy-guide-cover.svg",
+      "href": "galaxy.html",
+      "homeLabel": null,
+      "action": "打開銀河系導覽 →"
+    },
+    {
+      "id": "quantum",
+      "name": "量子實驗室",
+      "summary": "發射電子、比較雙縫落點，再沿路線圖進入量子力學。",
+      "cover": "assets/catalog-covers/quantum-guide.webp",
+      "href": "quantum.html",
+      "homeLabel": "物理",
+      "action": "進入量子實驗室"
+    },
+    {
+      "id": "knowledge-city",
+      "name": "知識島嶼",
+      "summary": "漫步廣場、河口和山海步道，原地看生物、做實驗，或從觀月台飛往太陽系。",
+      "cover": "city/park.webp",
+      "href": "knowledge-city.html",
+      "homeLabel": "知識島嶼",
+      "action": "進入知識島嶼"
+    }
+  ],
+  "cardDisplays": [
+    {
+      "id": "bioelectrical-impedance",
+      "type": "concept",
+      "href": "articles.html?content=card&card=bioelectrical-impedance#found-card-bioelectrical-impedance",
+      "name": "生物電阻抗（BIA）",
+      "summary": "體脂計量的是阻抗，為什麼能估體脂？",
+      "detail": "儀器用手腳的電極送入微弱交流電，量身體對電流的阻礙。含較多水分與電解質的組織通常較容易導電。儀器再把阻抗和體重等資料帶入模型，推估身體水分、去脂體重與脂肪。體脂不是直接量到的；喝水、站姿或剛運動完都可能影響估值。比較進度時，用同一台、在相近條件下看趨勢，比解讀單次變動更有用。",
+      "cover": "assets/card-diagrams/bioelectrical-impedance.svg",
+      "alt": "手腳電極量到的是阻抗，右側顯示身體組成是模型估算。"
+    },
+    {
+      "id": "wafer-loading",
+      "type": "card",
+      "href": "articles.html?content=card&card=wafer-loading#found-card-wafer-loading",
+      "name": "晶圓進料",
+      "summary": "載具和機械手各做什麼？",
+      "detail": "載具讓多片晶圓依槽位安全存放。機械手從載具取出一片晶圓，送到下一台設備。教具從裸晶圓開始，用 W001 這樣的編號追蹤同一片晶圓。",
+      "cover": "assets/card-diagrams/wafer-loading.webp"
+    },
+    {
+      "id": "wafer-film-resist",
+      "type": "card",
+      "href": "articles.html?content=card&card=wafer-film-resist#found-card-wafer-film-resist",
+      "name": "薄膜與塗膠",
+      "summary": "薄膜和光阻都覆蓋晶圓，兩層各做什麼？",
+      "detail": "沉積先在晶圓表面形成待加工的薄膜。再覆上感光的光阻。後續由曝光與顯影在光阻上形成遮罩，再利用遮罩把圖樣轉移到薄膜。旋轉塗佈是使液態光阻在晶圓表面鋪展的方法之一。",
+      "cover": "assets/card-diagrams/wafer-film-resist.webp"
+    },
+    {
+      "id": "wafer-pattern-transfer",
+      "type": "card",
+      "href": "articles.html?content=card&card=wafer-pattern-transfer#found-card-wafer-pattern-transfer",
+      "name": "顯影、蝕刻與剝膠",
+      "summary": "曝光留下的圖樣，怎麼移到薄膜上？",
+      "detail": "本站以正光阻為例，顯影優先去除受光的光阻，讓部分薄膜露出。蝕刻移除露出的薄膜，受光阻保護的區域留下。剝膠再移除用完的光阻，晶圓上留下已轉移的薄膜圖樣。",
+      "cover": "assets/card-diagrams/wafer-pattern-transfer.webp"
+    },
+    {
+      "id": "wafer-dicing",
+      "type": "card",
+      "href": "articles.html?content=card&card=wafer-dicing#found-card-wafer-dicing",
+      "name": "晶圓切割",
+      "summary": "整片晶圓上的電路如何分成一顆顆裸晶？",
+      "detail": "晶圓上做出許多相同的晶粒，中間留有供切割的狹窄區域。沿切割道分離後，每片帶有單一晶粒電路的工件稱為裸晶。教具沿用分選圖的座標，只把選定且通過的裸晶送往下一站。",
+      "cover": "assets/card-diagrams/wafer-dicing.webp"
+    },
+    {
+      "id": "wafer-packaging",
+      "type": "card",
+      "href": "articles.html?content=card&card=wafer-packaging#found-card-wafer-packaging",
+      "name": "晶片封裝",
+      "summary": "裸晶要如何接到外部電路？",
+      "detail": "封裝把裸晶固定，形成通往外部的電氣連接，並保護裸晶。圖中以裸晶、基板和外部接點示意這些功能。不同產品可以使用不同的封裝結構。封裝後，同一顆工件會送到測試座。",
+      "cover": "assets/card-diagrams/wafer-packaging.webp"
+    },
+    {
+      "id": "wafer-final-test",
+      "type": "card",
+      "href": "articles.html?content=card&card=wafer-final-test#found-card-wafer-final-test",
+      "name": "成品終測",
+      "summary": "裸晶通過分選後，封裝成品為什麼還要測？",
+      "detail": "晶圓分選時，探針接觸的是未封裝裸晶的測試端點。終測用測試座接到封裝後的外部端子，檢查成品的電氣連接和規定功能。教具讓同一顆裸晶完成封裝後再接受終測，示意結果只反映教具設定。",
+      "cover": "assets/card-diagrams/wafer-final-test.webp"
+    },
+    {
+      "id": "wafer-inspection-sorting",
+      "type": "card",
+      "href": "articles.html?content=card&card=wafer-inspection-sorting#found-card-wafer-inspection-sorting",
+      "name": "光學量測與電性分選",
+      "summary": "圖樣的位置量得準，就能確定每顆裸晶的電路都正常嗎？",
+      "detail": "光學量測用光讀取晶圓上的標記或圖樣，檢查特徵的位置或尺寸。電性分選則讓探針卡接觸各顆裸晶的測試端點，送入測試訊號並判定電路是否符合測試條件。晶圓館第 5 站先檢查教具中的圖樣，通過後才按下探針做分選。格子的座標用來追蹤同一顆裸晶，通過者才送往切割。圖中的分選結果是教具預設，實際結果需要量測。",
+      "cover": "assets/card-diagrams/wafer-inspection-sorting.webp"
+    },
+    {
+      "id": "wafer-alignment-exposure",
+      "type": "card",
+      "href": "articles.html?content=card&card=wafer-alignment-exposure#found-card-wafer-alignment-exposure",
+      "name": "晶圓對準與曝光",
+      "summary": "每層圖案的位置都要對上。偏移時，上層接點還能落在下層焊墊內嗎？",
+      "detail": "對準是利用晶圓上的標記，讓這一次要印的圖案對齊先前做好的層。曝光則以光把光罩的圖案投到光阻上，改變受光區域的化學性質，讓下一站顯影時能留下所需的光阻圖樣。晶圓館第 3 站用上下兩個矩形示意層間偏移。接點完全落在焊墊內時，教具才判定為示意接通。滑桿的格數是教具尺度，實際晶片的接通須另外量測。",
+      "cover": "assets/card-diagrams/wafer-alignment-exposure.webp"
+    },
+    {
+      "id": "taro",
+      "type": "card",
+      "href": "articles.html?content=card&card=taro#found-card-taro",
+      "name": "芋頭",
+      "summary": "土裡長大的莖：我們吃的是球莖，不是根。",
+      "detail": "芋的葉柄往下連到地下的短莖。隨著植株生長，短莖逐漸膨大、儲存澱粉，成為我們吃的球莖。從球莖伸向土裡的細鬚才是根。中間的大球莖叫母芋，旁邊長出的小球莖叫子芋。有些品種主要收母芋，有些則以子芋為主。",
+      "cover": "assets/card-diagrams/taro-plant.svg"
+    },
+    {
+      "id": "fabric-blood-stain",
+      "type": "card",
+      "href": "articles.html?content=card&card=fabric-blood-stain#found-card-fabric-blood-stain",
+      "name": "布料血跡處理",
+      "summary": "為什麼先看洗標，而不是先用熱水？",
+      "detail": "血跡含有蛋白質，熱水可能讓污漬更難去除。但冷水不是每種布料都能用。先看洗標或家具廠商標籤，再分情境處理。",
+      "cover": "assets/card-diagrams/blood-stain-fabric.svg"
+    },
+    {
+      "id": "bath-itch",
+      "type": "card",
+      "href": "articles.html?content=card&card=bath-itch#found-card-bath-itch",
+      "name": "泡澡後皮膚搔癢",
+      "summary": "泡完就癢，和隔幾天才冒疹，不一樣。",
+      "detail": "先注意搔癢何時開始、皮膚有沒有一顆顆疹子，以及是否用過按摩池。時間和外觀是線索，不是確診。",
+      "cover": "assets/card-diagrams/bath-itch-timeline.svg"
+    },
+    {
+      "id": "platelets",
+      "type": "card",
+      "href": "articles.html?content=card&card=platelets#found-card-platelets",
+      "name": "血小板",
+      "summary": "血管破了，為什麼血小板會變形？",
+      "detail": "平時，血小板像扁平的小圓盤。血管受傷時，血小板會黏在破口附近，活化後伸出細小突起，並招來更多血小板。它們聚成一個暫時的塞子，先減少出血；纖維蛋白形成的網再把塞子加固。",
+      "cover": "assets/card-diagrams/platelets.svg"
+    },
+    {
+      "id": "cold-trap",
+      "type": "card",
+      "href": "articles.html?content=card&card=cold-trap#found-card-cold-trap",
+      "name": "冷阱",
+      "summary": "月球上的冰，為什麼能留在某些陰暗角落？",
+      "detail": "冷到能把水等容易揮發的物質長時間留住的地方。月球兩極有些坑底長年照不到陽光，水分子到那裡可能結成冰並保存。它不是人造陷阱，也不表示每個陰影坑都有冰。",
+      "cover": "assets/card-diagrams/cold-trap.svg",
+      "article": "moon.html#page=5",
+      "articleTitle": "月球上哪裡能找到冰？"
+    },
+    {
+      "id": "giant-impact",
+      "type": "card",
+      "href": "articles.html?content=card&card=giant-impact#found-card-giant-impact",
+      "name": "大撞擊假說",
+      "summary": "一次遠古撞擊，可能如何造就今天的月球？",
+      "detail": "解釋月球身世的一個主要假說：早期地球遭大型天體撞擊，拋出的物質後來形成月球。月岩與電腦模擬提供線索，但撞擊怎樣發生、月球如何聚集，細節仍在研究，並非已拍到的歷史。",
+      "cover": "assets/card-diagrams/giant-impact.svg",
+      "article": "moon.html#page=7",
+      "articleTitle": "月球是怎麼形成的？"
+    },
+    {
+      "id": "magnetosphere",
+      "type": "card",
+      "href": "articles.html?content=card&card=magnetosphere#found-card-magnetosphere",
+      "name": "磁層",
+      "summary": "地球周圍的磁場，如何影響太空中的帶電粒子？",
+      "detail": "行星周圍由它的磁場主導的區域。地球磁層會影響帶電粒子的運動；太陽風把朝日的一側壓縮，背日的一側則拉成長長的磁尾。它不是一層硬殼，形狀會隨太空環境改變。",
+      "cover": "assets/card-diagrams/magnetosphere.svg",
+      "article": "moon-research.html#page=3",
+      "articleTitle": "地球的磁場，也會改變月面的環境"
+    },
+    {
+      "id": "magnetotail",
+      "type": "card",
+      "href": "articles.html?content=card&card=magnetotail#found-card-magnetotail",
+      "name": "地球磁尾",
+      "summary": "太陽風如何讓地球背向太陽的磁場拉出長尾？",
+      "detail": "地球磁層背向太陽、向遠處拉長的部分，像彗星的長尾巴。它能伸到月球軌道以外，月球運行時會經過這個區域。這是地球磁場的一部分，不是月球自己拖著一條磁尾。",
+      "cover": "assets/card-diagrams/magnetotail.svg",
+      "article": "moon-research.html#page=3",
+      "articleTitle": "地球的磁場，也會改變月面的環境"
+    },
+    {
+      "id": "isotope",
+      "type": "card",
+      "href": "articles.html?content=card&card=isotope#found-card-isotope",
+      "name": "同位素",
+      "summary": "同一種元素的原子，為什麼可能有不同的質量？",
+      "detail": "同一種元素的原子，原子核裡的質子數相同，但中子數可以不同；這些不同版本叫同位素。例如碳-12與碳-14都是碳，卻有不同的中子數。不是每種同位素都有放射性。",
+      "cover": "assets/card-diagrams/isotope.svg",
+      "article": "moon-research.html#page=2",
+      "articleTitle": "月球的土裡，怎麼會有地球的線索？"
+    },
+    {
+      "id": "magnetosheath",
+      "type": "card",
+      "href": "articles.html?content=card&card=magnetosheath#found-card-magnetosheath",
+      "name": "磁鞘",
+      "summary": "太陽風穿過弓形震波後，會進入磁層外哪個區域？",
+      "detail": "太陽風通過地球前方的弓形震波後，繞過磁層外側的那片區域。許多粒子在震波處減速、升溫，再從磁鞘繞行。磁鞘和磁層不是同一區，文章用不同顏色幫你分辨。",
+      "cover": "assets/card-diagrams/magnetosheath.svg",
+      "article": "moon-research.html#page=3",
+      "articleTitle": "地球的磁場，也會改變月面的環境"
+    },
+    {
+      "id": "neutral-hydrogen",
+      "type": "card",
+      "href": "articles.html?content=card&card=neutral-hydrogen#found-card-neutral-hydrogen",
+      "name": "中性氫",
+      "summary": "氫原子帶著一個電子時，為什麼整體不帶電？",
+      "detail": "仍帶著一個電子的氫原子，電子的負電與原子核的正電相抵，因此整體不帶電。它不是兩個氫原子組成的氫分子。中性氫能發出特定的無線電訊號，讓天文學家追查看不見的氣體。",
+      "cover": "assets/card-diagrams/neutral-hydrogen.svg",
+      "article": "moon-research.html#page=6",
+      "articleTitle": "那些微弱訊號，能讓我們看見多早的宇宙？"
+    },
+    {
+      "id": "wavelength",
+      "type": "card",
+      "href": "articles.html?content=card&card=wavelength#found-card-wavelength",
+      "name": "波長",
+      "summary": "相鄰兩個波峰有多遠？這段距離就是波長。",
+      "detail": "相鄰兩個波峰之間的距離。想像把波形拉長，波峰就離得更遠；對在真空中傳播的電磁波，波長越長，頻率就越低。波長不是波峰有多高，也不是訊號有多強。",
+      "cover": "assets/card-diagrams/wavelength.svg",
+      "article": "moon-research.html#page=6",
+      "articleTitle": "那些微弱訊號，能讓我們看見多早的宇宙？"
+    },
+    {
+      "id": "solar-wind",
+      "type": "card",
+      "href": "articles.html?content=card&card=solar-wind#found-card-solar-wind",
+      "name": "太陽風",
+      "summary": "太陽送向太空的「風」，不是空氣，而是帶電粒子。",
+      "detail": "太陽持續向太空送出的帶電粒子流，屬於電漿。它不是地球上吹動樹葉的空氣，也不是陽光本身。遇上地球的磁場環境時，這股粒子流的路徑與狀態會改變。",
+      "cover": "assets/card-diagrams/solar-wind.svg",
+      "article": "moon-research.html#page=3",
+      "articleTitle": "地球的磁場，也會改變月面的環境"
+    },
+    {
+      "id": "ionosphere",
+      "type": "card",
+      "href": "articles.html?content=card&card=ionosphere#found-card-ionosphere",
+      "name": "電離層",
+      "summary": "高層大氣中的帶電粒子，如何改變無線電波的傳播？",
+      "detail": "地球高層大氣中，部分氣體受到太陽輻射而變成帶電粒子的區域。它會影響無線電波的傳播，有些頻率的波會被折返或吸收，有些可以穿過；不是所有訊號都被同樣擋住。",
+      "cover": "assets/card-diagrams/ionosphere.svg",
+      "article": "moon-research.html#page=6",
+      "articleTitle": "那些微弱訊號，能讓我們看見多早的宇宙？"
+    },
+    {
+      "id": "chemosynthesis",
+      "type": "card",
+      "href": "articles.html?content=card&card=chemosynthesis#found-card-chemosynthesis",
+      "name": "化學合成",
+      "summary": "沒有陽光，有些微生物仍能靠化學反應製造有機物。",
+      "detail": "有些微生物不用陽光當能源，而利用化學反應釋放的能量，把無機碳做成有機物。在部分海底熱泉與冷泉，這些微生物支撐食物網；不是所有深海生物都直接靠化學合成生活。",
+      "cover": "assets/card-diagrams/chemosynthesis.svg",
+      "article": "ecosystem-ocean-story.html#page=concept-2",
+      "articleTitle": "有些海底熱泉附近，微生物能在當地造食物"
+    },
+    {
+      "id": "photosynthesis",
+      "type": "card",
+      "href": "articles.html?content=card&card=photosynthesis#found-card-photosynthesis",
+      "name": "光合作用",
+      "summary": "植物與藻類如何利用光能，把二氧化碳變成糖類？",
+      "detail": "植物、藻類等生物利用光能，把二氧化碳等原料做成糖類有機物的過程。海面附近的浮游藻類也能這樣製造食物，支撐海洋食物網；不是只有陸地植物才會光合作用。",
+      "cover": "assets/card-diagrams/photosynthesis.svg",
+      "article": "ecosystem-ocean-story.html#habitats",
+      "articleTitle": "陽光照得到的上層水域"
+    },
+    {
+      "id": "food-web",
+      "type": "card",
+      "href": "articles.html?content=card&card=food-web#found-card-food-web",
+      "name": "食物網",
+      "summary": "把「誰吃誰」連起來，為什麼會形成一張網？",
+      "detail": "把一個生態系裡「誰吃誰」的關係連起來，往往不只是一條鏈，而是交錯的網。同一種生物可能有多種食物，也可能被不同生物吃掉。圖中的箭頭通常由食物指向取食者，表示能量流動的方向。",
+      "cover": "assets/card-diagrams/food-web.svg",
+      "article": "ecosystem-ocean-story.html#page=habitat-3",
+      "articleTitle": "海底熱泉周圍"
+    },
+    {
+      "id": "forest-type",
+      "type": "card",
+      "href": "articles.html?content=card&card=forest-type#found-card-forest-type",
+      "name": "林型",
+      "summary": "只看一片林子，怎麼用主要樹種描述它？",
+      "detail": "林型回答「這片森林主要長著哪些樹？」以闊葉樹為主，可稱闊葉林。以針葉樹為主，可稱針葉林。兩類樹都占有相當份量時，可稱針闊葉混生林。同一個森林植群帶，可以包含不同林型。",
+      "cover": "assets/forest-story-layers.svg",
+      "article": "ecosystem-forest-story-scroll.html#story-comparison",
+      "articleTitle": "森林篇｜林型與植群帶"
+    },
+    {
+      "id": "slope-aspect",
+      "type": "card",
+      "href": "articles.html?content=card&card=slope-aspect#found-card-slope-aspect",
+      "name": "坡向",
+      "summary": "海拔差不多，為什麼山脊兩側的森林還是不一樣？",
+      "detail": "坡向指山坡朝向哪個方位。同樣高度的兩面山坡，朝向不同，曬到的陽光和乾燥的速度也可能不同。「迎風坡」則是面向當時風來的那面坡。山坡的朝向固定，但風向會變。",
+      "cover": "assets/forest-story-monsoon.svg",
+      "article": "ecosystem-forest-story-scroll.html#story-concept-2",
+      "articleTitle": "那麼，同樣高度一定長著相同的樹嗎？"
+    },
+    {
+      "id": "vascular-cambium",
+      "type": "card",
+      "href": "articles.html?content=card&card=vascular-cambium#found-card-vascular-cambium",
+      "name": "形成層",
+      "summary": "樹幹怎麼慢慢長粗？到樹皮內側找這圈薄薄的形成層。",
+      "detail": "木本植物樹幹裡的維管形成層，位在木質部與韌皮部之間。它的細胞會分裂，往內產生新的木質部，往外產生新的韌皮部。木質部逐年累積，樹幹便愈來愈粗。看圖時，先找到綠色的薄環，再分辨內側的木質部和外側的韌皮部。",
+      "cover": "assets/card-diagrams/vascular-cambium.svg",
+      "article": "ecosystem-forest-story-scroll.html#story-concept-1",
+      "articleTitle": "氣溫變低，樹木的生長會怎麼變？"
+    },
+    {
+      "id": "hydrothermal-vent",
+      "type": "card",
+      "href": "articles.html?content=card&card=hydrothermal-vent#found-card-hydrothermal-vent",
+      "name": "海底熱泉",
+      "summary": "海床下的海水怎麼變熱，又從哪裡湧回海裡？",
+      "detail": "海水沿裂縫滲進海床下方，受深處的熱岩加熱，也和岩石交換物質。加熱後的水沿著裂縫往上，從海底熱泉湧回海中。有些熱泉帶出的含硫物質，能供周圍的微生物取能。看圖時，先找冷海水往哪裡流，再找含有溶解物質的熱水從哪裡出來。",
+      "cover": "assets/card-diagrams/hydrothermal-vent.svg",
+      "article": "ecosystem-ocean-story.html#page=habitat-3",
+      "articleTitle": "管蟲聚在熱泉旁的海床上"
+    },
+    {
+      "id": "synchronous-rotation",
+      "type": "card",
+      "href": "articles.html?content=card&card=synchronous-rotation#found-card-synchronous-rotation",
+      "name": "同步自轉",
+      "summary": "月球明明會自轉，為什麼總是大致以同一面朝向地球？",
+      "detail": "月球自轉一圈，和繞地球一圈花的時間相同，因此大致以同一面朝向地球。這不是月球不自轉；它一邊繞地球，一邊轉身，像一直面向舞伴的舞者。",
+      "cover": "assets/card-diagrams/synchronous-rotation.svg",
+      "article": "moon-research.html#page=5",
+      "articleTitle": "在月球背面，地球的訊號變弱了"
+    },
+    {
+      "id": "symbiotic-algae",
+      "type": "card",
+      "href": "articles.html?content=card&card=symbiotic-algae#found-card-symbiotic-algae",
+      "name": "共生藻",
+      "summary": "住在珊瑚體內的小小藻類，如何與珊瑚互相幫助？",
+      "detail": "這裡指住在許多造礁珊瑚組織內的微小藻類。藻類利用陽光製造糖，提供珊瑚養分；珊瑚則提供居所與二氧化碳。它們和珊瑚是不同生物，並不是珊瑚自己變成植物。",
+      "cover": "assets/card-diagrams/symbiotic-algae.svg",
+      "article": "ecosystem-coast-story.html#page=concept-2",
+      "articleTitle": "一直泡在水下的淺海，又有另一種挑戰"
+    },
+    {
+      "id": "rhizome",
+      "type": "card",
+      "href": "articles.html?content=card&card=rhizome#found-card-rhizome",
+      "name": "地下莖",
+      "summary": "箭竹一叢變一片，地下的莖是怎麼長的？",
+      "detail": "地下莖是長在土裡的莖。看玉山箭竹的剖面，橫向延伸的莖可在別處冒出新竹稈，細根則從莖附近伸進土裡。沿著地下莖看，就能理解地面上相隔一段距離的竹稈為何能彼此相連。",
+      "cover": "assets/card-diagrams/rhizome.svg",
+      "article": "ecosystem-alpine-story.html#page=concept-2",
+      "articleTitle": "火燒過的山坡，箭竹怎麼長成一片？"
+    },
+    {
+      "id": "organic-detritus",
+      "type": "card",
+      "href": "articles.html?content=card&card=organic-detritus#found-card-organic-detritus",
+      "name": "有機碎屑",
+      "summary": "一片落葉掉進溪裡，怎麼變成其他生物的食物？",
+      "detail": "落葉碎片、動植物的殘骸和排泄物，都可能成為水中的有機碎屑。溪裡的落葉泡軟後，細菌和真菌會在表面生長。有些水生昆蟲會撕碎葉片或吃下附著的微生物，原來留在落葉裡的養分便能沿著食物網傳下去。",
+      "cover": "assets/card-diagrams/organic-detritus.svg",
+      "article": "ecosystem-freshwater-story.html#habitats",
+      "articleTitle": "溪水不只屬於水裡的居民"
+    },
+    {
+      "id": "moonquake",
+      "type": "card",
+      "href": "articles.html?content=card&card=moonquake#found-card-moonquake",
+      "name": "月震",
+      "summary": "月球也會震動。科學家怎麼從地震儀記下的波看出內部的線索？",
+      "detail": "月球岩石發生的震動稱為月震。阿波羅任務留在月面的地震儀，記下震動產生的波。不同材料會讓震波以不同速度前進，遇到分層也可能改變路徑。科學家比較波抵達的時間和記錄下來的波形，就能推估月球內部的分層。",
+      "cover": "assets/card-diagrams/moonquake.svg",
+      "article": "moon.html#page=6",
+      "articleTitle": "不鑽穿月亮，怎麼知道裡面？"
+    },
+    {
+      "id": "heart-valves",
+      "type": "card",
+      "href": "articles.html?content=card&card=heart-valves#found-card-heart-valves",
+      "name": "心臟瓣膜",
+      "summary": "靠著前後壓力差，瓣膜怎麼讓血往前走？",
+      "detail": "瓣膜位於心房與心室之間，以及兩側心室的出口。兩側的壓力改變時，瓣膜開合。以上游壓力較大為例，瓣膜打開讓血向前流。下游壓力反過來較大時，瓣膜關閉，減少回流。",
+      "cover": "assets/human/card-valves.webp",
+      "article": "human-circulation.html#two-pumps",
+      "articleTitle": "右心和左心各把血送去哪裡？"
+    },
+    {
+      "id": "pulmonary-circuit",
+      "type": "card",
+      "href": "articles.html?content=card&card=pulmonary-circuit#found-card-pulmonary-circuit",
+      "name": "肺循環",
+      "summary": "血從右心去肺，取得氧氣後回到左心。",
+      "detail": "右心室經肺動脈把血送入肺。血在肺泡周圍的微血管交出二氧化碳並取得氧氣，沿肺靜脈回到左心房。判斷動脈或靜脈時，先找心臟並看血流的方向。",
+      "cover": "assets/human/card-pulmonary.webp",
+      "article": "human-circulation.html#lung-exchange",
+      "articleTitle": "血路過肺時，換了什麼？"
+    },
+    {
+      "id": "gut-peristalsis",
+      "type": "card",
+      "href": "articles.html?content=card&card=gut-peristalsis#found-card-gut-peristalsis",
+      "name": "蠕動",
+      "summary": "食團後面的管壁縮起來，前面放鬆，食物被推向胃。",
+      "detail": "消化道管壁的肌肉有次序地收縮與放鬆，讓內容物向前移動。吞嚥後，食道在食團後方收縮、前方放鬆，依序把食團向胃推進。這些動作也會在其他消化道段落幫忙運送內容物。",
+      "cover": "assets/human/card-peristalsis.webp",
+      "article": "human-digestion.html#swallow",
+      "articleTitle": "食道怎麼把吐司送下去？"
+    },
+    {
+      "id": "intestinal-villi",
+      "type": "card",
+      "href": "articles.html?content=card&card=intestinal-villi#found-card-intestinal-villi",
+      "name": "小腸絨毛",
+      "summary": "小腸表面有許多突起，讓養分有更大的接觸面。",
+      "detail": "絨毛是小腸黏膜伸向腸腔的小突起。養分先穿過表層的細胞。像葡萄糖這樣的養分主要進到絨毛中的微血管，多數長鏈脂肪的消化產物經處理後則進入其中的淋巴管。",
+      "cover": "assets/human/card-villi.webp",
+      "article": "human-digestion.html#small-intestine",
+      "articleTitle": "養分怎麼離開小腸？"
+    },
+    {
+      "id": "pesticide-resistance",
+      "type": "card",
+      "href": "articles.html?content=card&card=pesticide-resistance#found-card-pesticide-resistance",
+      "name": "抗藥性",
+      "summary": "害蟲族群的抗藥性，如何讓同樣的藥逐漸失去效果？",
+      "detail": "原本能控制害蟲的藥，後來效果變差，可能是族群對它變得較不敏感。原先較能耐受的個體容易存活並留下後代；這不是每一隻蟲都因為「練習吃藥」而變強。",
+      "cover": "assets/card-diagrams/pesticide-resistance.svg",
+      "article": "pesticide.html#page=4",
+      "articleTitle": "為什麼同樣的藥，後來可能不靈了？"
+    },
+    {
+      "id": "ipm",
+      "type": "card",
+      "href": "articles.html?content=card&card=ipm#found-card-ipm",
+      "name": "整合性有害生物管理",
+      "summary": "除了噴藥，還能怎麼處理田裡的害蟲？",
+      "detail": "先認清問題、持續觀察，再搭配栽培調整、物理阻隔、天敵與必要的藥劑，最後回頭確認效果。IPM 是一套判斷與管理方法，不是某一瓶藥，也不等於保證完全不用農藥。",
+      "cover": "assets/card-diagrams/ipm.svg",
+      "article": "pesticide.html#page=5",
+      "articleTitle": "防治害蟲，不只靠農藥。"
+    },
+    {
+      "id": "bt",
+      "type": "card",
+      "href": "articles.html?content=card&card=bt#found-card-bt",
+      "name": "蘇力菌",
+      "summary": "土壤裡的細菌，如何成為防治特定昆蟲的幫手？",
+      "detail": "一類可在土壤中找到的細菌，某些菌株產生的蛋白被敏感昆蟲幼蟲吃下後，會破壞腸道功能。不同菌株的防治對象不同，不能把所有 Bt 製劑當成同一種藥；天然來源也不等於完全無害。這裡談的是農藥製劑，不是 Bt 基改作物。",
+      "cover": "assets/card-diagrams/bt.svg",
+      "article": "pesticide.html#page=2",
+      "articleTitle": "有些農藥，來自細菌"
+    },
+    {
+      "id": "pesticide-fate",
+      "type": "card",
+      "href": "articles.html?content=card&card=pesticide-fate#found-card-pesticide-fate",
+      "name": "農藥環境流布",
+      "summary": "農藥噴下去之後，會移往哪裡，又如何分解？",
+      "detail": "追問農藥施用後「去了哪裡、變成什麼」：可能進入空氣、土壤或水體，被生物吸收，也可能受日光、水或微生物作用而分解。路徑與快慢取決於成分及環境，不能假設噴下去的藥都留在原處，或很快全部消失。",
+      "cover": "assets/card-diagrams/pesticide-fate.svg",
+      "article": "pesticide.html#page=6",
+      "articleTitle": "噴上去以後，農藥去了哪裡？"
+    },
+    {
+      "id": "pesticide-selectivity",
+      "type": "card",
+      "href": "articles.html?content=card&card=pesticide-selectivity#found-card-pesticide-selectivity",
+      "name": "選擇性",
+      "summary": "同一種農藥，為何對不同生物的影響不一樣？",
+      "detail": "在農藥的討論裡，指對不同生物的作用並不相同，可能對某些防治對象特別有效。以蘇力菌為例，不同菌株針對的昆蟲類群不同。「有選擇性」不等於對所有非目標生物都完全無害。",
+      "cover": "assets/card-diagrams/pesticide-selectivity.svg",
+      "article": "pesticide.html#page=2",
+      "articleTitle": "有些農藥，來自細菌"
+    },
+    {
+      "id": "preharvest-interval",
+      "type": "card",
+      "href": "articles.html?content=card&card=preharvest-interval#found-card-preharvest-interval",
+      "name": "安全採收期",
+      "summary": "最後一次施藥到採收，中間的時間要從哪裡算？",
+      "detail": "安全採收期是最後一次施藥到採收之間，按農藥核准用法須間隔的時間。看標示時先核對作物和產品，再從最後一次施藥往後算；若又施藥，就以新的最後施藥日為準。用量、次數等其他標示規定也要一起遵守。",
+      "cover": "assets/card-diagrams/preharvest-interval.svg",
+      "article": "pesticide.html#page=6",
+      "articleTitle": "噴上去以後，農藥去了哪裡？"
+    },
+    {
+      "id": "pesticide-mrl",
+      "type": "card",
+      "href": "articles.html?content=card&card=pesticide-mrl#found-card-pesticide-mrl",
+      "name": "農藥殘留容許量",
+      "summary": "檢驗單上寫了「檢出」，要看哪兩個數字才知道有沒有超標？",
+      "detail": "殘留容許量是某項農產品上特定農藥殘留的法定上限。讀報告時，先核對作物與農藥名稱，再確認檢驗值和容許量的單位相同，才比較兩個數字。卡上的數字全是虛構的，只用來練習讀法；實際判讀要查對適用的法規。",
+      "cover": "assets/card-diagrams/pesticide-mrl.svg",
+      "article": "pesticide.html#page=7",
+      "articleTitle": "留下多少，和吃進多少，是兩件事"
+    },
+    {
+      "id": "lunar-mare",
+      "type": "card",
+      "href": "articles.html?content=card&card=lunar-mare#found-card-lunar-mare",
+      "name": "月海",
+      "summary": "滿月照片上的灰斑，是陰影還是月面地形？",
+      "detail": "月海是古老熔岩冷卻後留下的大片暗色平原，不是海水。看滿月照時，先找雨海那片仍較暗的平原，再找第谷撞擊坑向外放射的亮紋。月海是月面地形；月相改變的是我們看得見的受光範圍。",
+      "cover": "assets/card-diagrams/lunar-mare.svg",
+      "article": "moon.html#observe",
+      "articleTitle": "月海與撞擊坑，長什麼樣？"
+    },
+    {
+      "id": "intertidal-zone",
+      "type": "card",
+      "href": "articles.html?content=card&card=intertidal-zone#found-card-intertidal-zone",
+      "name": "潮間帶",
+      "summary": "一下被海水淹沒、一下露出水面，生物如何在這裡生活？",
+      "detail": "海岸上介於高潮與低潮水位之間的區域，隨潮水漲退而反覆浸水、露出。它不只在岩石海岸，也可以是沙灘或泥灘；住在這裡的生物得面對乾濕與波浪等條件變化。",
+      "cover": "assets/card-diagrams/intertidal-zone.svg",
+      "article": "ecosystem-coast-story.html#page=start",
+      "articleTitle": "退潮之後，黏在岩石上的生物怎麼撐過去？"
+    },
+    {
+      "id": "stolon",
+      "type": "card",
+      "href": "articles.html?content=card&card=stolon#found-card-stolon",
+      "name": "匍匐莖",
+      "summary": "一條貼地伸展的莖，如何讓植物向外擴展？",
+      "detail": "沿著地面橫向伸展的莖，能在「節」的位置長出根或新芽，讓植物向外擴展。它是莖，不是躺在地上的根。文章中的馬鞍藤，就用貼地伸長、沿途扎根的方式，在多個位置抓住沙地。",
+      "cover": "assets/card-diagrams/stolon.svg",
+      "article": "ecosystem-dune-story.html#page=concept-1",
+      "articleTitle": "馬鞍藤怎麼抓住鬆沙？"
+    },
+    {
+      "id": "bamboo",
+      "type": "card",
+      "href": "articles.html?content=card&card=bamboo#found-card-bamboo",
+      "name": "玉山箭竹",
+      "summary": "高山草坡上成片的竹叢，如何從葉片認出玉山箭竹？",
+      "detail": "在高山草坡可成片生長，也見於森林中；細長葉片是辨識線索之一。 林業研究在太平溪溪源的水鹿排遺中辨認出玉山箭竹，它是該高海拔樣區的主要食草之一。",
+      "cover": "assets/eco-bamboo.webp",
+      "article": "ecosystem-alpine-story.html#habitats",
+      "articleTitle": "高山：為什麼有些山坡只見箭竹？"
+    },
+    {
+      "id": "bird",
+      "type": "card",
+      "href": "articles.html?content=card&card=bird#found-card-bird",
+      "name": "金翼白眉",
+      "summary": "金黃色翅斑與白色眉紋，是認識這隻高山鳥的線索。",
+      "detail": "高山灌叢和林緣可見的鳥。留意翅膀金黃色斑塊與臉側白紋。 牠常在林下找無脊椎動物，也會啄食植物果實。",
+      "cover": "assets/eco-alpine-bird.webp",
+      "article": "ecosystem-alpine-story.html#page=alpine-bird",
+      "articleTitle": "高山：金翼白眉怎麼認？"
+    },
+    {
+      "id": "epiphyte",
+      "type": "card",
+      "href": "articles.html?content=card&card=epiphyte#found-card-epiphyte",
+      "name": "附生",
+      "summary": "鳥巢蕨長在樹上，水分和養分從哪裡來？",
+      "detail": "有些植物會長在其他植物身上，借樹幹或枝條支撐自己，這種方式叫附生。像鳥巢蕨這類附生植物並不直接從支撐它的樹抽取養分。葉叢可接住雨水和落葉，落葉分解後也能提供養分。",
+      "cover": "assets/forest-dorrigo-epiphyte-454.webp",
+      "article": "ecosystem-forest-story-scroll.html#story-forest-lives",
+      "articleTitle": "樹幹與樹梢，還有哪些生活空間？"
+    },
+    {
+      "id": "turbidity",
+      "type": "card",
+      "href": "articles.html?content=card&card=turbidity#found-card-turbidity",
+      "name": "濁度",
+      "summary": "同樣是水，為什麼有一瓶看不清後面的背景？",
+      "detail": "濁度用來描述水的混濁程度。泥沙、微小藻類等物質會讓光散射，背景就比較難看清。儀器可以照一束光進水樣，測量散射光來比較濁度。只靠濁度，無法判斷水裡有哪些物質。",
+      "cover": "assets/freshwater-turbidity-usgs.jpg",
+      "article": "ecosystem-freshwater-story.html#page=concept-2",
+      "articleTitle": "離開急流，光又成了問題"
+    },
+    {
+      "id": "barnacle-cirri",
+      "type": "card",
+      "href": "articles.html?content=card&card=barnacle-cirri#found-card-barnacle-cirri",
+      "name": "蔓足",
+      "summary": "藤壺黏在岩石上，怎麼把水裡的食物送到嘴邊？",
+      "detail": "藤壺用蔓足從水中攔下食物。這些附肢張開時像小羽扇，會反覆伸出、收回，把攔到的食物帶到嘴邊。看照片時，可以從殼口找伸向水中的羽狀構造。",
+      "cover": "assets/coast-barnacle-patagonia.webp",
+      "article": "ecosystem-coast-story.html#page=concept-1",
+      "articleTitle": "能附著，也得能等海水回來"
+    },
+    {
+      "id": "tide-pool",
+      "type": "card",
+      "href": "articles.html?content=card&card=tide-pool#found-card-tide-pool",
+      "name": "潮池",
+      "summary": "退潮後，先找哪一處還蓄著海水。",
+      "detail": "潮池是退潮後留在岩岸凹處的一池海水。看照片，找出積水的邊界，再比旁邊已露出的岩面。這張照片能讓你區分有水和沒水的位置，但看不出水留了多久；要知道何時再接上外海，得比較不同潮位的同一處。",
+      "cover": "assets/eco-shore-pools.webp",
+      "article": "ecosystem-coast-story.html#habitats",
+      "articleTitle": "海水退了，哪裡還留著水？"
+    },
+    {
+      "id": "cattail",
+      "type": "card",
+      "href": "articles.html?content=card&card=cattail#found-card-cattail",
+      "name": "香蒲",
+      "summary": "從哪裡看得出香蒲的葉露出水面？",
+      "detail": "香蒲是多年生水生草本，細長的葉從淺水或濕泥裡挺出水面。照片的棕色圓柱是雌花序。開花時，上方的雄花序和下方的雌花序相接。水燭的兩段花序之間會露出一小截花莖。八德埤塘曾記錄紅冠水雞折彎香蒲屬植物的葉來遮巢，那叢植物仍缺能辨認到種的花序紀錄。",
+      "cover": "assets/lake-cattail.jpg",
+      "article": "ecosystem-freshwater-story.html#page=habitat-2",
+      "articleTitle": "在湖岸，再找一次光"
+    },
+    {
+      "id": "formosan-landlocked-salmon",
+      "type": "card",
+      "href": "articles.html?content=card&card=formosan-landlocked-salmon#found-card-formosan-landlocked-salmon",
+      "name": "櫻花鉤吻鮭",
+      "summary": "先看溪岸的樹蔭，再找水裡的鮭魚。",
+      "detail": "櫻花鉤吻鮭一生留在淡水。看場景時，先找岸邊樹冠遮住哪一段溪水，再看溪石、深潭和魚所在的位置。樹蔭能減少溪水受日照，但只看畫面不能讀出水溫或溶氧。文章比較築巢、魚卵孵化和養殖管理用到的不同證據。",
+      "cover": "assets/eco-stream-salmon.webp",
+      "article": "ecosystem-freshwater-story.html#habitats",
+      "articleTitle": "溪水不只屬於水裡的居民"
+    },
+    {
+      "id": "red-cypress",
+      "type": "card",
+      "href": "articles.html?content=card&card=red-cypress#found-card-red-cypress",
+      "name": "紅檜",
+      "summary": "沿著扁平的小枝找細小的鱗片狀葉。",
+      "detail": "紅檜是針葉樹。成熟葉貼在扁平的小枝上，一片片像鱗片。遠看是一簇相連的枝條，拉近才看得出小葉如何排列。山地森林裡可見它和闊葉樹一起生長。 林業試驗所從臺灣紅檜的根部檢出與根共生的叢枝菌根菌。",
+      "cover": "assets/eco-evidence-cypress.webp",
+      "article": "ecosystem-forest-story-scroll.html#story-habitat-2",
+      "articleTitle": "霧林裡，兩種葉子的模樣相遇"
+    },
+    {
+      "id": "ring-cupped-oak",
+      "type": "card",
+      "href": "articles.html?content=card&card=ring-cupped-oak#found-card-ring-cupped-oak",
+      "name": "青剛櫟",
+      "summary": "從葉子上半部的鋸齒和橡實找辨識線索。",
+      "detail": "青剛櫟是常綠闊葉樹。葉片上半部常見鋸齒。找到果實後，順著果實往下可看到托住它的殼斗。把上方較光滑的果實和殼斗外面的環紋一起比較。 玉山大分的野外相機記錄到水鹿和鼠類取食擺在地面的青剛櫟橡實。",
+      "cover": "assets/eco-oak.jpg",
+      "article": "ecosystem-forest-story-scroll.html#story-habitats",
+      "articleTitle": "較低處，先看展開的葉片"
+    },
+    {
+      "id": "camphor-tree",
+      "type": "card",
+      "href": "articles.html?content=card&card=camphor-tree#found-card-camphor-tree",
+      "name": "樟樹",
+      "summary": "從葉片靠近基部的地方找三條明顯的脈。",
+      "detail": "樟樹是常綠喬木。細看葉片的基部，通常有三條較明顯的脈伸開。看剖面上的放大葉片時，先找到連接葉柄的那一端，再把示意和照片中的葉脈對照。 樟樹的葉也是青帶鳳蝶幼蟲的食物之一。 北港近照的左下方深綠葉，可以一起看到中脈和兩條側脈。",
+      "cover": "assets/eco-proof-camphor-leaf.webp",
+      "article": "ecosystem-forest-story-scroll.html#story-habitats",
+      "articleTitle": "較低處，先看展開的葉片"
+    },
+    {
+      "id": "eastern-spot-billed-duck",
+      "type": "card",
+      "href": "articles.html?content=card&card=eastern-spot-billed-duck#found-card-eastern-spot-billed-duck",
+      "name": "花嘴鴨",
+      "summary": "哪一小塊顏色能幫你在水面辨認花嘴鴨？",
+      "detail": "花嘴鴨會利用池塘、沼澤等水域。牠游過開闊水面時，先找成鳥略深的喙，再留意嘴尖一小塊黃色。從旁觀察時，還可看到水紋從牠身體兩側向後展開。 牠以水生植物的種子和嫩芽等為食，也吃螺和水生昆蟲。",
+      "cover": "assets/lake-duck.jpg",
+      "article": "ecosystem-freshwater-story.html#lake-observers",
+      "articleTitle": "湖面和淺岸有哪些動物？"
+    },
+    {
+      "id": "wandering-glider",
+      "type": "card",
+      "href": "articles.html?content=card&card=wandering-glider#found-card-wandering-glider",
+      "name": "薄翅蜻蜓",
+      "summary": "水邊的細枝和淺水，各能讓蜻蜓做什麼？",
+      "detail": "薄翅蜻蜓的幼蟲可在池塘及暫時積水中成長。照片裡成蟲的後翅基部比前翅寬。竹石園曾記錄成蟲在雨前成群低飛捕食。臺灣另有捕食蚊、蚋的紀錄，印度研究也觀察到牠捕食其他蜻蜓。竹石園那批獵物的身分仍待辨認。",
+      "cover": "assets/lake-dragonfly.jpg",
+      "article": "ecosystem-freshwater-story.html#lake-observers",
+      "articleTitle": "湖面和淺岸有哪些動物？"
+    },
+    {
+      "id": "kandelia-obovata",
+      "type": "card",
+      "href": "articles.html?content=card&card=kandelia-obovata#found-card-kandelia-obovata",
+      "name": "水筆仔",
+      "summary": "從枝條上成對生長的厚葉，認識河口紅樹林的水筆仔。",
+      "detail": "水筆仔是常綠小喬木或灌木，可在河口潮間帶的泥地生長。葉片成對、厚而呈長橢圓形，葉緣平滑。叢生的根有助植株在鬆軟泥灘生長。沿枝節可以看見一對向兩側伸出的葉柄。長條形的胎生苗則可在文章中的另一張照片辨認。 臺灣河口的研究也記錄了水筆仔的落葉進入紅樹林的碎屑物質循環。",
+      "cover": "assets/eco-evidence-kandelia.webp",
+      "article": "ecosystem-estuary-story.html#page=concept-2",
+      "articleTitle": "河口：辨認水筆仔的枝葉"
+    },
+    {
+      "id": "miscanthus",
+      "type": "card",
+      "href": "articles.html?content=card&card=miscanthus#found-card-miscanthus",
+      "name": "芒草",
+      "summary": "怎麼從葉片和基部辨認一叢芒草？",
+      "detail": "芒草成叢生長，細長的葉從基部向外彎，開花時枝狀花序像羽毛。照片可用來看五節芒的花序。金門較避風的後線沙丘，可見五節芒與舖地黍、蘆竹混生。活體五節芒在天然沙丘上能攔住多少沙，仍待量測。",
+      "cover": "assets/eco-evidence-miscanthus.webp",
+      "article": "ecosystem-dune-story.html#habitats",
+      "articleTitle": "擎天崗的草根，怎麼留住坡上的土？"
+    },
+    {
+      "id": "beach-morning-glory",
+      "type": "card",
+      "href": "articles.html?content=card&card=beach-morning-glory#found-card-beach-morning-glory",
+      "name": "馬鞍藤",
+      "summary": "順著哪條構造，能找到好幾個扎根的位置？",
+      "detail": "馬鞍藤的莖貼在沙地上向外伸展，有些節會長根。沿著照片中的葉柄找到莖，再往前找下一片葉，就能看出莖如何一路向外延伸。葉片頂端常有凹缺，兩側向外圓展。 馬鞍藤在臺灣海岸沙地很常見，是能在濱海沙地伸展的優勢植物之一。",
+      "cover": "assets/eco-dune.webp",
+      "article": "ecosystem-dune-story.html#page=concept-1",
+      "articleTitle": "馬鞍藤怎麼抓住鬆沙？"
+    },
+    {
+      "id": "mixed-forest",
+      "type": "card",
+      "href": "articles.html?content=card&card=mixed-forest#found-card-mixed-forest",
+      "name": "針闊葉混生林",
+      "summary": "當針葉樹和闊葉樹都在同一片林子裡，怎麼辨認？",
+      "detail": "同一片林子裡，針葉樹和闊葉樹都占有相當份量，就可以描述為針闊葉混生林。紅檜的葉像小鱗片貼在枝上，仍屬於針葉樹。辨認混生林時，要看整片林子的組成，不能只看見一棵檜木就下判斷。",
+      "cover": "assets/eco-forest.webp",
+      "article": "ecosystem-forest-story-scroll.html#story-habitat-2",
+      "articleTitle": "森林篇｜霧林裡，兩種葉子的模樣相遇"
+    },
+    {
+      "id": "seed-cone",
+      "type": "card",
+      "href": "articles.html?content=card&card=seed-cone#found-card-seed-cone",
+      "name": "毬果",
+      "summary": "冷杉枝條上直立的紫紅色「小塔」，種子藏在哪裡？",
+      "detail": "照片中直立的是臺灣冷杉的雌毬果。細看表面，可以找到一片片重疊的鱗片。種子在鱗片上發育。臺灣冷杉的毬果成熟後，鱗片會鬆脫，帶翅的種子也隨之散出。下次看冷杉，可以把直立的毬果和沿著小枝伸出的細長葉片一起分辨。",
+      "cover": "assets/forest-fir-foliage.jpg",
+      "article": "ecosystem-forest-story-scroll.html#story-fir-leaves",
+      "articleTitle": "靠近冷杉，葉片和毬果怎麼看？"
+    },
+    {
+      "id": "deep-sea-anglerfish",
+      "type": "card",
+      "href": "articles.html?content=card&card=deep-sea-anglerfish#found-card-deep-sea-anglerfish",
+      "name": "深海鮟鱇魚",
+      "summary": "在暗處，頭頂的小誘餌和嘴的位置有什麼關係？",
+      "detail": "有些深海鮟鱇魚能用頭部延伸的發光誘餌吸引獵物。先看剖面上嘴前方的亮點，再從標本照的頭頂沿細桿找到誘餌。Himantolophus 屬的標本研究曾在雌魚胃裡找到頭足類。2002 年熊海山航次的採集表列了兩件 H. albinares。原照個體尚未對上館號，食物與活體行為也待查證。",
+      "cover": "assets/eco-anglerfish.webp",
+      "article": "ecosystem-ocean-story.html#page=habitat-2",
+      "articleTitle": "鮟鱇魚怎麼等到獵物？"
+    },
+    {
+      "id": "roots",
+      "type": "card",
+      "href": "articles.html?content=card&card=roots#found-card-roots",
+      "name": "呼吸根",
+      "summary": "泥地裡氧氣少，有些紅樹林植物如何用露出地面的根交換氣體？",
+      "detail": "有些紅樹林植物的根伸出泥面，露出水面時可與空氣交換氣體。照片僅示範根突出泥面的形態，不用來辨識海茄苳。",
+      "cover": "assets/eco-breathing-roots.webp",
+      "article": "ecosystem-estuary-story.html#page=concept-1",
+      "articleTitle": "河口：紅樹林的根為什麼伸出泥地？"
+    },
+    {
+      "id": "mudskipper",
+      "type": "card",
+      "href": "articles.html?content=card&card=mudskipper#found-card-mudskipper",
+      "name": "彈塗魚",
+      "summary": "退潮後，這尾魚用哪裡撐住身體，沿著濕泥往前走？",
+      "detail": "彈塗魚會在河口泥灘活動。退潮後，牠能離開水面到濕泥上覓食。胸鰭在頭部後方兩側，牠可以把胸鰭撐在泥上，推動身體往前。看照片時，找魚頭後方伸出的鰭，再想想照片裡牠的身體靠哪裡支撐。 照片中的彈塗魚（Periophthalmus modestus）也見於臺灣河口與紅樹林。 台江國家公園的野外調查在彈塗魚胃內容物中記錄到昆蟲及生物碎屑，照片裡的昆蟲部位暫判為螞蟻。",
+      "cover": "assets/eco-evidence-mudskipper.webp",
+      "article": "ecosystem-estuary-story.html#habitats",
+      "articleTitle": "彈塗魚用胸鰭在泥上移動"
+    },
+    {
+      "id": "yushan-rhododendron",
+      "type": "card",
+      "href": "articles.html?content=card&card=yushan-rhododendron#found-card-yushan-rhododendron",
+      "name": "玉山杜鵑",
+      "summary": "從花朵內側找出顏色較深的斑點。",
+      "detail": "玉山杜鵑可在高山草坡和岩稜附近的灌叢見到。花形像小鐘，淺色花冠內可見紅斑。雪山調查曾發現海拔較高的樣區較晚開花，另有秋季結實的紀錄。大雪山曾記錄升天鳳蝶訪花。若要確認牠是否傳粉，須追蹤花粉能不能被帶到同種花的柱頭。",
+      "cover": "assets/eco-evidence-rhodo.webp",
+      "article": "ecosystem-alpine-story.html#page=habitat-2",
+      "articleTitle": "岩稜和石縫的植物"
+    },
+    {
+      "id": "alpine-accentor",
+      "type": "card",
+      "href": "articles.html?content=card&card=alpine-accentor#found-card-alpine-accentor",
+      "name": "岩鷚",
+      "summary": "從裸岩上的身影找灰頭和栗紅色的身側。",
+      "detail": "岩鷚在高山岩地活動，會在岩石邊找昆蟲等食物。圖中畫出灰色頭頸和栗紅色身側。實拍可直接對照灰色頭頸和身側的栗紅色羽毛。 南橫埡口的鳥類調查也記錄到岩鷚成群在地面撿食種子與果實。",
+      "cover": "assets/eco-evidence-accentor.webp",
+      "article": "ecosystem-alpine-story.html#page=habitat-2",
+      "articleTitle": "看看岩稜和石縫的環境"
+    },
+    {
+      "id": "copepods",
+      "type": "card",
+      "href": "articles.html?content=card&card=copepods#found-card-copepods",
+      "name": "橈腳類",
+      "summary": "頭上伸出很長的觸角，身體後端又分成幾節？",
+      "detail": "橈腳類是小型甲殼動物。許多浮游種類會攝食藻類，也會被魚等較大的動物吃掉。看顯微照片時，可以先找頭部的兩根長觸角，再沿著身體看到尾端。",
+      "cover": "assets/ocean-copepod.jpg",
+      "article": "ecosystem-ocean-story.html#habitats",
+      "articleTitle": "浮游生物如何連起食物網？"
+    },
+    {
+      "id": "vivipary",
+      "type": "card",
+      "href": "articles.html?content=card&card=vivipary#found-card-vivipary",
+      "name": "胎生苗",
+      "summary": "水筆仔的幼苗，為什麼還掛在樹上就開始長？",
+      "detail": "水筆仔的胚在果實仍掛在母株時開始伸長，落下後可能在附近泥灘生長，也可能被潮水帶走。",
+      "cover": "assets/eco-kandelia-propagules.webp",
+      "article": "ecosystem-estuary-story.html#page=concept-2",
+      "articleTitle": "河口：水筆仔的幼苗在枝上就開始長"
+    },
+    {
+      "id": "moon-phase",
+      "type": "card",
+      "href": "articles.html?content=card&card=moon-phase#found-card-moon-phase",
+      "name": "月相",
+      "summary": "上弦月看起來只亮一半，另一半是被地球擋住嗎？",
+      "detail": "月相是我們從地球看見月球受光部分的形狀。看上弦月，先找陽光方向，再找地球視角：月球約有半個球面受日照，但地球上只看見其中一部分。平時的月相不是地球遮光；月球進入地球影子才會出現月食。",
+      "cover": "assets/card-moon-phases.webp",
+      "article": "moon.html#phases",
+      "articleTitle": "月亮為什麼時圓時缺？"
+    },
+    {
+      "id": "marine-snow",
+      "type": "card",
+      "href": "articles.html?content=card&card=marine-snow#found-card-marine-snow",
+      "name": "海雪",
+      "summary": "深海沒有陽光，從上方飄落的碎屑如何送來食物？",
+      "detail": "海水裡慢慢下沉、看起來像雪花的碎屑，常包括浮游生物、遺體和排泄物，途中也會黏上其他顆粒。它不是冰雪，而是把上層水域的有機物送往深處，供許多深海生物取食。",
+      "cover": "assets/card-marine-snow.webp",
+      "article": "ecosystem-ocean-story.html#page=concept-1",
+      "articleTitle": "不少深海生物靠海面送下來的食物"
+    },
+    {
+      "id": "lunar-regolith",
+      "type": "card",
+      "href": "articles.html?content=card&card=lunar-regolith#found-card-lunar-regolith",
+      "name": "月壤",
+      "summary": "月面的細塵與岩屑從哪裡來？為何不同於地球土壤？",
+      "detail": "覆蓋月面的鬆散岩屑與細塵，主要由撞擊把岩石打碎、反覆翻攪而形成。雖然常被叫作月球的「土」，它不像地球土壤那樣含有生物留下的有機物，也沒有雨水把顆粒邊緣磨圓。",
+      "cover": "assets/research-soil.jpg",
+      "article": "moon-research.html#page=2",
+      "articleTitle": "月球的土裡，怎麼會有地球的線索？"
+    },
+    {
+      "id": "caddisfly-case",
+      "type": "card",
+      "href": "articles.html?content=card&card=caddisfly-case#found-card-caddisfly-case",
+      "name": "護管",
+      "summary": "石蠶幼蟲如何用砂粒和植物碎片，做出保護身體的外套？",
+      "detail": "這裡指某些石蠶蛾幼蟲用絲把砂粒、碎石或植物碎片黏成的保護外套。幼蟲把柔軟的腹部藏在裡面，有的能帶著它移動。材料和形狀因種類而異，也不是每種石蠶蛾都會造護管。",
+      "cover": "assets/freshwater-caddis-usgs.jpg",
+      "article": "ecosystem-freshwater-story.html#page=concept-1",
+      "articleTitle": "石頭後面，有一個小小的家"
+    },
+    {
+      "id": "atomic-clock",
+      "type": "card",
+      "href": "articles.html?content=card&card=atomic-clock#found-card-atomic-clock",
+      "name": "原子鐘",
+      "summary": "原子如何幫我們把時間量得更準？",
+      "detail": "用原子吸收特定頻率電磁波的特性，校準一個非常穩定的計時節拍，再數這些節拍來量時間。不是看原子像鐘擺一樣搖晃，也不是靠放射性衰變計時。",
+      "cover": "assets/card-nist-f2.webp",
+      "article": "moon-research.html#page=8",
+      "articleTitle": "到了月球，鐘也得重新對準"
+    },
+    {
+      "id": "antenna-array",
+      "type": "card",
+      "href": "articles.html?content=card&card=antenna-array#found-card-antenna-array",
+      "name": "天線陣列",
+      "summary": "多支天線一起工作，能怎麼觀測遠方的訊號？",
+      "detail": "把多支天線安排成一組，共同接收訊號，而不是只靠一支巨大的天線。月球研究文章的 FarView 設想讓大量小天線在月背一起觀測；這是研究中的方案，不能把示意排列當成已建成的設備。",
+      "cover": "assets/card-alma-array.webp",
+      "article": "moon-research.html#page=7",
+      "articleTitle": "一片天線，一起接收遠方的訊號"
+    },
+    {
+      "id": "treeline",
+      "type": "card",
+      "href": "articles.html?content=card&card=treeline#found-card-treeline",
+      "name": "林線",
+      "summary": "往高山走，成片森林為什麼會在某個高度附近消失？",
+      "detail": "高山上，成片森林大致能延伸到的上界。越往高處，寒冷、強風與較短的生長季會限制樹木生長。它常是一段由森林漸變成矮樹、灌叢的過渡帶，不一定是一條整齊的線。",
+      "cover": "assets/card-xueshan-treeline.webp",
+      "article": "ecosystem-alpine-story.html#page=concept-1",
+      "articleTitle": "森林在哪裡停下來？"
+    },
+    {
+      "id": "coral-bleaching",
+      "type": "card",
+      "href": "articles.html?content=card&card=coral-bleaching#found-card-coral-bleaching",
+      "name": "珊瑚白化",
+      "summary": "珊瑚變白，就代表牠死了嗎？",
+      "detail": "白化是珊瑚在壓力下失去共生藻後變淡，不等於死亡。比較照片左側泛白分枝和右下棕褐色珊瑚，你能描述顏色差異；只憑這張照片，不能判定成因或之後能不能恢復。",
+      "cover": "assets/card-coral-bleaching.webp",
+      "article": "ecosystem-coast-story.html#page=concept-2",
+      "articleTitle": "淺海裡，珊瑚的顏色從哪裡來？"
+    },
+    {
+      "id": "radio-telescope",
+      "type": "card",
+      "href": "articles.html?content=card&card=radio-telescope#found-card-radio-telescope",
+      "name": "無線電望遠鏡",
+      "summary": "不用可見光，而用天體的無線電波來觀測天空。",
+      "detail": "用天線收集天體發出的無線電波，再由接收器與電腦處理訊號的觀測設備。它不是只能收聽人類廣播的收音機，也不一定是一個大碟盤；多支小天線也能組成共同觀測的陣列。",
+      "cover": "assets/card-radio-telescope.jpg",
+      "article": "moon-research.html#page=7",
+      "articleTitle": "一片天線，一起接收遠方的訊號"
+    },
+    {
+      "id": "fibrous-roots",
+      "type": "card",
+      "href": "articles.html?content=card&card=fibrous-roots#found-card-fibrous-roots",
+      "name": "鬚根",
+      "summary": "草叢的細根從哪裡長出來？對照柳枝稷實拍。",
+      "detail": "許多粗細相近的根從草株基部長出，向周圍土壤分散，形成鬚根系。對照一下馬鞍藤：它的貼地莖沿途也會生根，但根分別從相隔一段距離的莖節長出。比較這兩種植物，先找出根是在什麼位置開始長的。",
+      "cover": "assets/dune-switchgrass-detail.webp",
+      "article": "ecosystem-dune-story.html#dune-root-origins",
+      "articleTitle": "根從哪裡長出？"
+    },
+    {
+      "id": "giant-tubeworm",
+      "type": "card",
+      "href": "articles.html?content=card&card=giant-tubeworm#found-card-giant-tubeworm",
+      "name": "巨型管蟲",
+      "summary": "深海的巨型管蟲沒有嘴，從哪裡得到養分？",
+      "detail": "巨型管蟲住在海底熱泉附近。成體的羽狀鰓露出管口，從水中吸收原料，再透過血液送進體內的營養體。那裡住著共生細菌，能利用化學反應的能量製造養分。成體沒有嘴和消化道，靠這些細菌取得養分。",
+      "cover": "assets/eco-riftia-gills.webp",
+      "article": "ecosystem-ocean-story.html#page=concept-2",
+      "articleTitle": "住在管蟲體內的細菌製造養分"
+    },
+    {
+      "id": "diadema-sea-urchin",
+      "type": "card",
+      "href": "articles.html?content=card&card=diadema-sea-urchin#found-card-diadema-sea-urchin",
+      "name": "刺冠海膽",
+      "summary": "岩縫外伸出幾根像針的長棘。海膽的身體藏在哪裡？",
+      "detail": "刺冠海膽常躲在低潮線下的岩縫裡，身體即使藏進陰影，外頭仍可能看見細長的棘。夜間牠會離開岩縫，到岩面取食藻類。從與嘴相反的一面看，中央可見橙色的環，可以和向外伸展的長棘一起辨認。",
+      "cover": "assets/eco-diadema-ring.jpg",
+      "article": "ecosystem-coast-story.html#page=reef-neighbors",
+      "articleTitle": "礁縫和上方水域，誰在哪裡活動？"
+    },
+    {
+      "id": "indo-pacific-sergeant",
+      "type": "card",
+      "href": "articles.html?content=card&card=indo-pacific-sergeant#found-card-indo-pacific-sergeant",
+      "name": "條紋豆娘魚",
+      "summary": "抬頭看礁面上方。哪種礁魚身上有五條深色縱帶？",
+      "detail": "條紋豆娘魚生活在淺水岩礁和珊瑚礁等環境，常成群活動。可先找五條深色縱帶，再看帶紋間偏黃的背部。北臺灣潮池也有本種紀錄。 新北龜吼的淺礁調查記錄到護卵的雄魚游到礁面上方，捕食水流帶來的箭蟲與水螅水母。",
+      "cover": "assets/eco-indo-pacific-sergeant.jpg",
+      "article": "ecosystem-coast-story.html#page=reef-neighbors",
+      "articleTitle": "礁縫和上方水域，誰在哪裡活動？"
+    },
+    {
+      "id": "taiwan-quillwort",
+      "type": "card",
+      "href": "articles.html?content=card&card=taiwan-quillwort#found-card-taiwan-quillwort",
+      "name": "臺灣水韭",
+      "summary": "沿葉尖往下看，細葉從湖底長出，豐水期整叢葉都在水下。",
+      "detail": "臺灣水韭是臺灣特有植物，夢幻湖是它的野生棲地。細長的葉從泥上的基部成叢伸出。豐水期時，整叢葉可以沉在水裡。水位下降、底泥仍濕時，葉片也可能露出水面。 夢幻湖的長期觀測顯示，水深也會影響它和其他水生植物的競爭。",
+      "cover": "assets/eco-evidence-quillwort.webp",
+      "article": "ecosystem-freshwater-story.html#lake-underwater",
+      "articleTitle": "水面下有哪些生物？"
+    },
+    {
+      "id": "fiddler-crab",
+      "type": "card",
+      "href": "articles.html?content=card&card=fiddler-crab#found-card-fiddler-crab",
+      "name": "招潮蟹",
+      "summary": "退潮後露出的泥灘上，哪一隻螯特別大？",
+      "detail": "退潮後，乳白南方招潮會到泥灘上覓食。照片裡的雄蟹有一大一小兩隻螯。牠用小螯把泥沙送到嘴邊，濾出藻類和微生物來吃（濾食）。挑剩的泥沙在泥面上形成一顆顆小泥球（覓食泥丸）。八里挖子尾有牠覓食的紀錄。大肚溪口的研究測的是泥灘最上層的有機物（表層底泥有機物），不是蟹吃進去的量。要知道牠在挖子尾吃了什麼、各占多少，還得在當地量測。",
+      "cover": "assets/eco-evidence-crab.webp",
+      "article": "ecosystem-estuary-story.html#page=habitat-2",
+      "articleTitle": "招潮蟹在哪裡找食物？"
+    },
+    {
+      "id": "ulva",
+      "type": "card",
+      "href": "articles.html?content=card&card=ulva#found-card-ulva",
+      "name": "石蓴",
+      "summary": "潮池裡鮮綠色的薄片，邊緣透光時看起來有什麼變化？",
+      "detail": "石蓴是潮間帶常見的綠藻。看看鮮綠薄片的皺褶和附著處。外形相似的薄片可能來自不同種。基隆和平島和大坪的名錄有大野石蓴（Ulva ohnoi）。臺灣潮池草食魚胃裡的石蓴辨至屬。澎湖的光手滑面蟹也曾在實驗室攝食石蓴。野外攝食者究竟吃到哪一種石蓴，仍需連回原潮池的證據。",
+      "cover": "assets/coast-ulva.jpeg",
+      "article": "ecosystem-coast-story.html#habitats",
+      "articleTitle": "海水退了，哪裡還留著水？"
+    },
+    {
+      "id": "limpet",
+      "type": "card",
+      "href": "articles.html?content=card&card=limpet#found-card-limpet",
+      "name": "笠螺",
+      "summary": "笠形殼下面，哪個構造讓牠貼穩岩面？",
+      "detail": "笠螺的殼像一頂低矮的斗笠，身體下方有寬大的足，能緊貼岩面。牠可以在岩面上移動，照片中的普通笠螺會用齒舌刮食岩面的藻膜。剖面圖上可找從殼頂向外展開的殼紋，翻看實拍則能辨認足的位置。 臺灣潮間帶的花笠螺也會取食礁石上的海藻。腹面照片所示則是普通笠螺。",
+      "cover": "assets/coast-limpet.jpg",
+      "article": "ecosystem-coast-story.html#habitats",
+      "articleTitle": "比較潮池與露出的岩面"
+    },
+    {
+      "id": "taiwan-maple",
+      "type": "card",
+      "href": "articles.html?content=card&card=taiwan-maple#found-card-taiwan-maple",
+      "name": "臺灣紅榨槭",
+      "summary": "先找葉緣的淺裂口，再找連接葉片的葉柄。",
+      "detail": "臺灣紅榨槭的葉片較寬，常可辨認出淺裂的輪廓和鋸齒狀葉緣。葉柄可呈暗紅色。照片拍的是乾燥標本，適合用來比對葉片和葉柄的形狀。 它是臺灣特有樹種，常見於中高海拔森林，檜木林中尤其多。 臺灣紅榨槭也是靛色琉灰蝶的寄主植物。食草紀錄列出幼蟲取食新芽和嫩葉。",
+      "cover": "assets/eco-maple-specimen.jpg",
+      "article": "ecosystem-forest-story-scroll.html#story-habitat-2",
+      "articleTitle": "從闊葉看混生林"
+    },
+    {
+      "id": "formosan-macaque",
+      "type": "card",
+      "href": "articles.html?content=card&card=formosan-macaque#found-card-formosan-macaque",
+      "name": "臺灣獼猴",
+      "summary": "順著較粗的枝條找臺灣獼猴的身影。",
+      "detail": "臺灣獼猴會在樹上和地面活動。圖上畫的是抓著枝條的個體。照片可看到灰棕色的毛和裸露的面部，也可看見向上彎起的長尾。 牠會吃果實、種子、嫩葉與昆蟲。 在臺灣的野外研究中，研究者觀察到獼猴取食果實後，會把部分種子帶到離母樹有一段距離的地方。",
+      "cover": "assets/eco-evidence-macaque.webp",
+      "article": "ecosystem-forest-story-scroll.html#story-forest-lives",
+      "articleTitle": "樹幹與樹梢，還有哪些生活空間？"
+    },
+    {
+      "id": "dragonfly-nymph",
+      "type": "card",
+      "href": "articles.html?content=card&card=dragonfly-nymph#found-card-dragonfly-nymph",
+      "name": "蜻蜓水蠆",
+      "summary": "蜻蜓能飛以前，若蟲用三對足在水裡活動。",
+      "detail": "蜻蜓還在水中成長時，這個階段叫若蟲，也叫水蠆。留意頭後方的三對足和一節一節的腹部。捕食時，頭下方平時折起的下唇可往前伸，抓住水裡的獵物。像薄翅蜻蜓的若蟲，就能在池塘等靜水環境成長。圖解畫的是蜻蜓水蠆的一般外形。",
+      "cover": "assets/eco-evidence-nymph.webp",
+      "article": "ecosystem-freshwater-story.html#lake-underwater",
+      "articleTitle": "水面下有哪些生物？"
+    },
+    {
+      "id": "bird-nest-fern-antiquum",
+      "type": "card",
+      "href": "articles.html?content=card&card=bird-nest-fern-antiquum#found-card-bird-nest-fern-antiquum",
+      "name": "山蘇花",
+      "summary": "沿樹幹找到放射展開的一叢長帶狀葉。",
+      "detail": "山蘇花是蕨類，長葉在中央聚攏，再向四面展開。它可以利用樹幹和岩面作為附著的位置。看圖時，先找葉叢的中心，再看它貼在哪個表面。 福山的野外試驗顯示，山蘇花累積的腐植質可保水，減輕鄰近一種附生蕨的缺水壓力。",
+      "cover": "assets/eco-evidence-fern.webp",
+      "article": "ecosystem-forest-story-scroll.html#story-forest-lives",
+      "articleTitle": "樹幹與樹梢，還有哪些生活空間？"
+    },
+    {
+      "id": "antlion",
+      "type": "card",
+      "href": "articles.html?content=card&card=antlion#found-card-antlion",
+      "name": "蟻獅",
+      "summary": "沙地上出現小漏斗，埋伏在坑底的是誰？",
+      "detail": "蟻獅是蟻蛉的幼蟲。牠頭前有一對彎曲的大顎，可以夾住獵物。有些種類會在乾燥的鬆沙裡挖漏斗坑，再埋伏在坑底。小昆蟲踏上斜坡時，鬆沙可能連同牠一起滑下去。沙坑能提供行為線索，要辨認是哪一種蟻蛉，還要看幼蟲本身。",
+      "cover": "assets/dune-antlion-larva-880.webp",
+      "article": "ecosystem-dune-story.html#page=habitat-2",
+      "articleTitle": "鬆沙裡，誰把地面變成陷阱？"
+    },
+    {
+      "id": "barnacle",
+      "type": "card",
+      "href": "articles.html?content=card&card=barnacle#found-card-barnacle",
+      "name": "藤壺",
+      "summary": "岩面上的白殼，頂端有什麼構造能在退潮時關起來？",
+      "detail": "岩岸常見的藤壺是甲殼類動物。成年後固定在岩面等硬質表面，外殼由幾片殼板組成。退潮時牠能合攏殼口，減少水分散失。浸在海水中時，牠會伸出羽毛狀的蔓足來濾食。",
+      "cover": "assets/coast-barnacles.jpg",
+      "article": "ecosystem-coast-story.html#page=concept-1",
+      "articleTitle": "藤壺怎麼附著並撐過退潮？"
+    },
+    {
+      "id": "diatoms",
+      "type": "card",
+      "href": "articles.html?content=card&card=diatoms#found-card-diatoms",
+      "name": "矽藻",
+      "summary": "顯微鏡下，看看矽藻的單個細胞和相連的細胞鏈。",
+      "detail": "海洋裡的浮游矽藻能在光線足夠的水層行光合作用，形成有機物。許多小型動物會攝食浮游藻類，把這些養分傳進食物網。 顯微照片中，圓盤狀的 Thalassiosira 屬細胞排列成鏈。這份樣本來自南極半島近海。 可和另一張黃海分離培養的 Thalassiosira rotula 對照。黃海的樣本已鑑定到種。",
+      "cover": "assets/eco-proof-diatoms.webp",
+      "article": "ecosystem-ocean-story.html#habitats",
+      "articleTitle": "從藻類開始的食物網"
+    },
+    {
+      "id": "mikado-pheasant",
+      "type": "card",
+      "href": "articles.html?content=card&card=mikado-pheasant#found-card-mikado-pheasant",
+      "name": "帝雉",
+      "summary": "從尾羽上的白色橫紋認出雄帝雉。",
+      "detail": "帝雉可在中、高海拔的針葉林和針闊葉混生林活動。雄鳥的羽色偏藍黑，眼周有紅色裸皮，長尾上有一條條淺色橫紋。雌鳥的羽色偏褐。 牠在山林中邊走邊找嫩芽、果實、種子，也吃昆蟲和蚯蚓。",
+      "cover": "assets/eco-mikado-real.jpg",
+      "article": "ecosystem-forest-story-scroll.html#story-habitat-2",
+      "articleTitle": "比較帝雉的長尾與藍腹鷴的尾羽"
+    },
+    {
+      "id": "pallas-squirrel",
+      "type": "card",
+      "href": "articles.html?content=card&card=pallas-squirrel#found-card-pallas-squirrel",
+      "name": "赤腹松鼠",
+      "summary": "看樹幹上那條蓬鬆的尾巴。",
+      "detail": "赤腹松鼠沿枝幹攀爬。看臺北近照裡靠樹皮的紅棕色腹毛，再和側照裡的蓬鬆長尾比對。牠主要吃果實、種子、花和嫩葉，也覓食昆蟲。臺灣研究拍到牠在樹冠取食印度苦櫧種子，臺北植物園也記錄到牠把食物藏進表層土裡。由牠帶走的種子能否萌發，仍缺臺灣的追蹤資料。",
+      "cover": "assets/eco-evidence-squirrel.webp",
+      "article": "ecosystem-forest-story-scroll.html#story-forest-lives",
+      "articleTitle": "樹幹與樹梢，還有哪些生活空間？"
+    },
+    {
+      "id": "oriental-skylark",
+      "type": "card",
+      "href": "articles.html?content=card&card=oriental-skylark#found-card-oriental-skylark",
+      "name": "小雲雀",
+      "summary": "草坡上的叫聲，會從地面傳來還是從空中傳來？",
+      "detail": "小雲雀常在開闊的地方活動。雄鳥可以飛高鳴唱，也會站在稍高的地面發聲。照片可看到短尾和帶縱紋的胸羽。頭頂短羽在有些姿勢會立起來。",
+      "cover": "assets/eco-evidence-lark.webp",
+      "article": "ecosystem-dune-story.html?expand=擎天崗為什麼有這片開闊草坡？#habitats",
+      "articleTitle": "擎天崗的開闊草坡"
+    },
+    {
+      "id": "swinhoes-pheasant",
+      "type": "card",
+      "href": "articles.html?content=card&card=swinhoes-pheasant#found-card-swinhoes-pheasant",
+      "name": "藍腹鷴",
+      "summary": "從落葉間找白色羽冠和長長的白色中央尾羽。",
+      "detail": "藍腹鷴會在山地森林下層覓食。雄鳥的白冠、白背和中央的白色尾羽很明顯，眼周與腳偏紅。雌鳥多為帶斑紋的褐色，可在落葉之間留意牠的移動。 牠會吃野莓和嫩芽，也會翻動林地腐植層尋找蚯蚓等無脊椎動物。",
+      "cover": "assets/eco-forest-bird.webp",
+      "article": "ecosystem-forest-story-scroll.html?expand=林地上的藍腹鷴在找什麼？#story-habitats",
+      "articleTitle": "林地上的藍腹鷴在找什麼？"
+    },
+    {
+      "id": "natural-enemies",
+      "type": "card",
+      "href": "articles.html?content=card&card=natural-enemies#found-card-natural-enemies",
+      "name": "天敵",
+      "summary": "哪些生物能幫忙減少害蟲？",
+      "detail": "在害蟲管理裡，指會捕食害蟲、寄生在害蟲身上，或使害蟲生病的生物，能幫忙減少害蟲數量與損害。牠們不只包括會吃蟲的動物，也包括某些致病微生物；有些農藥也可能傷害這些幫手。",
+      "cover": "assets/pesticide-parasitoid.jpg",
+      "article": "pesticide.html#page=3",
+      "articleTitle": "番茄田裡，不只有害蟲"
+    },
+    {
+      "id": "soft-coral",
+      "type": "card",
+      "href": "articles.html?content=card&card=soft-coral#found-card-soft-coral",
+      "name": "軟珊瑚",
+      "summary": "柔軟的珊瑚枝叢由許多珊瑚蟲組成，並不是海底植物。",
+      "detail": "海雞冠是由許多珊瑚蟲組成的軟珊瑚，個別珊瑚蟲有八根觸手。看紅海近照裡展開的觸手，再對照墾丁照的整叢分枝。珊瑚蟲可用觸手捕捉水流帶來的食物。紅海研究測到其中一種會吃浮游植物。墾丁較深的礁緣有棘穗軟珊瑚屬的調查紀錄。獨立礁照片那一叢仍需骨針等細部資料才能進一步鑑定。",
+      "cover": "assets/eco-soft-coral.webp",
+      "article": "ecosystem-coast-story.html#page=reef-photo",
+      "articleTitle": "水下看見的海雞冠"
+    },
+    {
+      "id": "reef-building-coral",
+      "type": "card",
+      "href": "articles.html?content=card&card=reef-building-coral#found-card-reef-building-coral",
+      "name": "造礁石珊瑚",
+      "summary": "石珊瑚留下的硬骨骼，怎麼慢慢累成魚能藏身的礁？",
+      "detail": "多數造礁石珊瑚由許多小小的珊瑚蟲組成。珊瑚蟲在身體下方分泌碳酸鈣，形成硬骨骼。這些骨骼逐代累積，成為珊瑚礁的一部分。不同種類能長成團塊、片層或分枝，礁上的縫隙讓小魚與其他動物有地方躲藏。 在礁坡照比較團塊與片層的輪廓，在顯微照分辨一個個活體珊瑚蟲。兩張圖來自不同海域與樣本。",
+      "cover": "assets/eco-proof-stony-coral-polyps.webp",
+      "article": "ecosystem-coast-story.html#page=habitat-2",
+      "articleTitle": "珊瑚長成的礁，魚能躲在哪裡？"
+    },
+    {
+      "id": "taiwan-juniper",
+      "type": "card",
+      "href": "articles.html?content=card&card=taiwan-juniper#found-card-taiwan-juniper",
+      "name": "玉山圓柏",
+      "summary": "看玉山圓柏在岩稜上怎麼伸展。",
+      "detail": "先用花蓮秀林的近照找短而尖的針狀葉，再切到玉山全景看低伏的樹形。在風強、土薄的岩稜，枝條沿地面伸展；有遮蔽時也能長得較直立。玉山主峰線調查記錄山羌、水鹿等利用圓柏球果。TaiCOL 接受名為 Juniperus squamata（中文名香青），部分文獻仍把臺灣族群稱為 J. morrisonicola；原近照以「香青」記錄。",
+      "cover": "assets/eco-juniper.jpg",
+      "article": "ecosystem-alpine-story.html#page=habitat-2",
+      "articleTitle": "玉山岩稜上貼地生長的樹"
+    },
+    {
+      "id": "taiwan-fir",
+      "type": "card",
+      "href": "articles.html?content=card&card=taiwan-fir#found-card-taiwan-fir",
+      "name": "臺灣冷杉",
+      "summary": "遠看尖塔樹冠，近看站在枝上的雌毬果。",
+      "detail": "臺灣冷杉是高山針葉樹。遠景看成片的尖塔形樹冠，近景看細長葉和向上直立的雌毬果。樹冠能指引你先看哪棵；要辨認一棵樹，近看枝上的構造，比只猜它長在哪個海拔可靠。",
+      "cover": "assets/eco-fir.webp",
+      "article": "ecosystem-forest-story-scroll.html#story-fir-leaves",
+      "articleTitle": "靠近冷杉，葉片和毬果怎麼看？"
+    },
+    {
+      "id": "caddisfly-larva",
+      "type": "card",
+      "href": "articles.html?content=card&card=caddisfly-larva#found-card-caddisfly-larva",
+      "name": "石蠶蛾幼蟲",
+      "summary": "沿管口找深色頭部和彎曲的胸足，認識在溪底活動的水生昆蟲。",
+      "detail": "石蠶蛾是毛翅目昆蟲，幼蟲會在溪流、泉水或靜水裡成長。從全身照找硬質頭部、三對胸足和柔軟的分節腹部。臺中大里的側照辨至紋石蛾屬，種級鑑定需要更清楚的頭部特徵或標本。有些幼蟲在石縫結網，有些會用砂粒或植物碎片做護管。不同種類可吃藻類、碎屑或小型動物，幼蟲也會被魚吃。",
+      "cover": "assets/eco-caddis-larva-full.jpg",
+      "article": "ecosystem-freshwater-story.html#page=concept-1",
+      "articleTitle": "溪流：石蠶蛾幼蟲怎麼認？"
+    },
+    {
+      "id": "common-moorhen",
+      "type": "card",
+      "href": "articles.html?content=card&card=common-moorhen#found-card-common-moorhen",
+      "name": "紅冠水雞",
+      "summary": "暗色水鳥頭上的紅色，一直延伸到哪裡？",
+      "detail": "成鳥的身體大多呈暗色，體側有白紋。從前額往嘴尖看，紅色連到嘴基，最前端則呈黃色。牠會在農田、池塘與沼澤等濕地活動。遠看時，可以等牠轉過頭，再用額頭和嘴尖的色塊核對。",
+      "cover": "assets/eco-moorhen.webp"
+    },
+    {
+      "id": "little-egret",
+      "type": "card",
+      "href": "articles.html?content=card&card=little-egret#found-card-little-egret",
+      "name": "小白鷺",
+      "summary": "順著黑色細腳往下看，小白鷺的趾是什麼顏色？",
+      "detail": "辨認小白鷺時，可以一起看白色羽毛、黑色細嘴和黑腳，再找黃色或黃綠色的腳趾。牠在湖泊、沼澤、河口等水域活動，也會在淺水覓食。水遮住腳趾時，可以等牠走到露出腳趾的位置再確認。",
+      "cover": "assets/eco-little-egret.webp"
+    },
+    {
+      "id": "taiwan-pond-lily",
+      "type": "card",
+      "href": "articles.html?content=card&card=taiwan-pond-lily#found-card-taiwan-pond-lily",
+      "name": "臺灣萍蓬草",
+      "summary": "浮在水上的綠色葉片，葉柄接近哪一側的缺口？",
+      "detail": "臺灣萍蓬草在埤塘、水池等水域生長。深綠的浮水葉有明顯的基部缺口，開花時，花梗把黃花舉出水面。從岸上觀察，可以先找平貼水面的葉片，再看葉基和花。",
+      "cover": "assets/eco-pond-lily-close.webp"
+    },
+    {
+      "id": "kentish-plover",
+      "type": "card",
+      "href": "articles.html?content=card&card=kentish-plover#found-card-kentish-plover",
+      "name": "東方環頸鴴",
+      "summary": "在泥面上跑幾步又停住的小鳥，停下來時在看哪裡？",
+      "detail": "東方環頸鴴會在河口泥灘等濱海濕地活動。覓食時常快走幾步、停下，再低頭啄取泥面上的小型生物。辨認時可同時看短而直的嘴、白色腹部與胸側斑紋。照片中的個體能看清一側的深色胸斑。",
+      "cover": "assets/catalog-covers/kentish-plover-outline.webp"
+    },
+    {
+      "id": "black-faced-spoonbill",
+      "type": "card",
+      "href": "articles.html?content=card&card=black-faced-spoonbill#found-card-black-faced-spoonbill",
+      "name": "黑面琵鷺",
+      "summary": "黑色長喙最前端為什麼像一把扁湯匙？",
+      "detail": "黑面琵鷺會把寬扁的喙伸進淺水，左右掃動尋找小魚等食物。臺灣西南沿海的濕地是牠重要的度冬覓食場所。 蝦也是牠的食物。",
+      "cover": "assets/estuary-spoonbill.jpg",
+      "article": "ecosystem-estuary-story.html#page=habitat-2",
+      "articleTitle": "黑面琵鷺在哪裡覓食？"
+    },
+    {
+      "id": "forest-vegetation-belt",
+      "type": "card",
+      "href": "articles.html?content=card&card=forest-vegetation-belt#found-card-forest-vegetation-belt",
+      "name": "森林植群帶",
+      "summary": "沿同一座山往上走，森林為什麼會呈帶狀分布？",
+      "detail": "森林植群帶回答「沿山坡往上，哪些森林群落常出現在同一段高度？」把山坡多處的觀察放在一起，就能辨認大致的帶狀分布。例如，玉山的櫟林帶也可見檜木林。不同坡向和水氣會讓各帶的界線交錯。",
+      "cover": "assets/forest-story-conditions.svg",
+      "article": "ecosystem-forest-story-scroll.html#story-comparison",
+      "articleTitle": "森林篇｜林型與植群帶"
+    },
+    {
+      "id": "cupule",
+      "type": "card",
+      "href": "articles.html?content=card&card=cupule#found-card-cupule",
+      "name": "殼斗",
+      "summary": "青剛櫟果實底下，那個帶環紋的小帽子是什麼？",
+      "detail": "青剛櫟的堅果底部有個杯狀構造，像一頂倒過來的小帽子，把堅果托住。這就是殼斗。青剛櫟的殼斗外面有一圈圈橫紋，可以和上方較光滑的堅果對照。",
+      "cover": "assets/forest-story-leaf-acorn.svg",
+      "article": "ecosystem-forest-story-scroll.html?expand=%E9%9D%92%E5%89%9B%E6%AB%9F%E6%9E%9C%E5%AF%A6%E7%9A%84%E5%B0%8F%E5%B8%BD%E5%AD%90%E6%98%AF%E4%BB%80%E9%BA%BC%EF%BC%9F#story-habitats",
+      "articleTitle": "青剛櫟果實的小帽子是什麼？"
+    },
+    {
+      "id": "habitat",
+      "type": "card",
+      "href": "articles.html?content=card&card=habitat#found-card-habitat",
+      "name": "棲地",
+      "summary": "同一條溪裡，為什麼不同生物會待在不同位置？",
+      "detail": "棲地是生物生活的地方，也包括牠需要的條件，例如水流、溫度、食物和能躲藏的空間。一條溪裡就有許多種環境。比較同一塊石頭的迎水面和背面，你會發現相隔很近，水流條件也可能不同。",
+      "cover": "assets/catalog-covers/habitat-profile.webp",
+      "article": "ecosystem-freshwater-story.html#page=concept-1",
+      "articleTitle": "石頭後面，有一個小小的家"
+    },
+    {
+      "id": "lunar-impact-crater",
+      "type": "card",
+      "href": "articles.html?content=card&card=lunar-impact-crater#found-card-lunar-impact-crater",
+      "name": "撞擊坑",
+      "summary": "月面下方的一道道亮紋，怎麼幫我們找到第谷撞擊坑？",
+      "detail": "小天體高速撞上月面時，會挖出一個凹坑，也會把岩屑拋到四周。第谷撞擊坑周圍明亮的放射狀條紋，就是這次撞擊留下的噴出物。沿亮紋往回找，可以找到撞擊坑的位置。較老的撞擊坑，亮紋可能已很淡。",
+      "cover": "assets/catalog-covers/lunar-crater-section.webp",
+      "article": "moon.html#observe",
+      "articleTitle": "月海與撞擊坑，長什麼樣？"
+    },
+    {
+      "id": "brown-dipper",
+      "type": "card",
+      "href": "articles.html?content=card&card=brown-dipper#found-card-brown-dipper",
+      "name": "河烏",
+      "summary": "停在溪中石頭上的河烏，會到哪裡找食物？",
+      "detail": "河烏常停在溪流中的岩石上，警戒時會把尾巴翹起。牠能潛進水裡找石蠶蛾和蜉蝣等水生昆蟲，也會在水底行走。",
+      "cover": "assets/freshwater-dipper-japan.jpg",
+      "article": "ecosystem-freshwater-story.html#habitats",
+      "articleTitle": "溪水與兩岸的生物"
+    },
+    {
+      "id": "formosan-alder",
+      "type": "card",
+      "href": "articles.html?content=card&card=formosan-alder#found-card-formosan-alder",
+      "name": "臺灣赤楊",
+      "summary": "從溪岸的樹往上看，臺灣赤楊的葉緣有什麼形狀？",
+      "detail": "臺灣赤楊常見於溪流、河谷和崩塌形成的開闊地，是較早在擾動地生長的先驅植物。湊近看，葉片邊緣有一排細鋸齒。",
+      "cover": "assets/eco-evidence-alder.webp",
+      "article": "ecosystem-freshwater-story.html#habitats",
+      "articleTitle": "溪岸的樹與水裡的生物"
+    }
+  ],
+  "series": [
+    {
+      "id": "moon",
+      "type": "series",
+      "href": "series-moon.html",
+      "name": "月球專題",
+      "summary": "從月相和月面觀察出發，讀到月壤與月背研究。",
+      "cover": "assets/catalog-covers/moon-series.webp",
+      "credit": "原創圖解・非實拍"
+    },
+    {
+      "id": "quantum",
+      "type": "series",
+      "href": "series-quantum.html",
+      "name": "量子力學專題",
+      "summary": "從電子雙縫實驗開始，理解落點如何累積成干涉條紋。",
+      "cover": "assets/quantum-series-cover.webp",
+      "credit": "原創圖解・非實拍"
+    },
+    {
+      "id": "mars",
+      "type": "series",
+      "href": "series-mars.html",
+      "name": "火星專題",
+      "summary": "從火星全貌與沙塵痕跡，追查鐵礦物、風和古水環境留下的線索。",
+      "cover": "assets/catalog-covers/mars-series.webp",
+      "credit": "原創圖解・非實拍"
+    }
+  ]
+}

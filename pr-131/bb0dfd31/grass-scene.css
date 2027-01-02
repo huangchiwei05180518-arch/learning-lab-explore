@@ -1,0 +1,9 @@
+/* Number/leader geometry is defined in the approved 1536 × 1024 artwork's coordinates. */
+#scene .forest-leaders{width:100%;height:100%}
+#scene:not(.show-hints) .forest-leaders{display:none!important}
+#scene:not(.show-hints) .hotspot:not(:focus-visible) i{opacity:0}
+#scene.show-hints .hotspot i,#scene .hotspot:focus-visible i{opacity:1}
+.grass-index .forest-key{grid-template-columns:repeat(4,minmax(0,1fr))}
+.grass-index{max-width:min(100%,710px)}
+.grass-index .scene-limit{margin:4px 2px;font-size:14px;line-height:1.4;text-wrap:balance}
+@media(max-width:510px){.grass-index .forest-key{grid-template-columns:repeat(2,minmax(0,1fr))}.grass-index{max-width:100%;width:min(100%,440px)}}

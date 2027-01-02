@@ -1,0 +1,72 @@
+.fork-game{
+  display:grid;min-height:100%;grid-template-columns:minmax(0,1.74fr) minmax(310px,1fr);
+  grid-template-areas:"title title" "board queue" "board note" "board buttons";
+  gap:18px 23px;align-content:center;align-items:center
+}
+.fork-title{grid-area:title;display:flex;align-items:center;justify-content:space-between}
+.fork-title b{color:var(--mint);font-size:16px}
+.fork-mat{grid-area:board;background:#193945;overflow:hidden;border:1px solid #517484;border-radius:17px;box-shadow:0 4px #06131f}
+.fork-board{display:block;width:100%;height:auto}
+.fork-row{grid-area:queue;list-style:none;display:flex;gap:6px;margin:0;padding:0;text-align:center}
+.fork-row li{flex:1;display:grid;align-content:center;gap:4px;background:#19324b;min-height:82px;
+    border:1px solid #3c566f;border-radius:11px;color:#c7d8ec}
+.fork-row b{color:#9ce8d8;font-size:16px;white-space:nowrap}
+.fork-row span,.fork-row small{font-size:13px;line-height:1.1}
+.fork-row small{color:#ffd6ae;font-weight:700}
+.fork-row li[aria-current]{background:#fdd17a;border-color:white;color:#392519}
+.fork-row [aria-current] b,.fork-row [aria-current] small{color:inherit}
+.fork-note{grid-area:note;color:#dfebf7;line-height:1.58;min-height:104px}
+.fork-note strong{font-size:20px;color:#9fead7}
+.fork-note.jam strong{color:#ffc69f}
+.fork-note p{font-size:17px;margin-top:7px}
+.fork-controls{grid-area:buttons;display:flex;gap:12px}
+.fork-controls button{min-width:0;flex:1;min-height:56px;color:#092b39;font-size:17px}
+.fork-controls b{font-size:20px;margin-right:3px}
+.fork-A{background:#69e6d3}
+.fork-B{background:#ffcf70}
+.fork-controls button:disabled{color:#c2ced9;background:#233b50;opacity:1;border-color:#496579}
+.fork-controls button:enabled:hover{box-shadow:0 0 0 2px white}
+.fork-next{display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:14px}
+.fork-next button.main{padding-inline:10px;flex:none;white-space:nowrap}
+@media(max-width:850px){
+  .map:has(.tip.fork-next) .footerline{margin-block:6px}
+  .map:has(.tip.fork-next) .feedback{min-height:32px;padding-block:6px}
+}
+.tip.fork-next{margin-block:5px}
+footer:has([data-do="first-game"]){grid-template-columns:1fr auto auto}
+footer:has([data-do="first-game"]) button:last-child{grid-column:auto}
+@media(max-width:850px){
+  .fork-game{min-height:0;grid-template-columns:minmax(0,1fr);gap:17px;grid-template-areas:"title" "board" "queue" "note" "buttons"}
+  .fork-mat{width:100%;max-width:min(100%,52dvh);margin:auto}
+  .fork-row li{min-height:67px;gap:2px}
+  .fork-note{min-height:88px;line-height:1.5}
+  .fork-note p{font-size:16px;margin-top:3px}
+  .fork-title b,.fork-row b{font-size:15px}
+  footer:has([data-do="first-game"]){grid-template-columns:1fr 1fr}
+  .fork-next{font-size:13px}
+}
+@media(max-width:370px),(max-height:770px){
+  .fork-game{gap:5px}
+  .fork-title h3,.fork-note strong{font-size:17px}
+  .fork-title b{font-size:13px}
+  .fork-mat{max-width:min(100%,45dvh);border-radius:10px}
+  .fork-note{min-height:59px;line-height:1.3}
+  .fork-note p{font-size:14px;margin:0}
+  .fork-row{gap:4px}
+  .fork-row li{min-height:46px;gap:1px;border-radius:7px}
+  .fork-row span,.fork-row small{font-size:12px}
+  .fork-row b{font-size:13px;line-height:1.15}
+  .fork-controls button{min-height:44px;font-size:15px;padding-block:4px}
+  .fork-controls b{font-size:16px}
+  .fork-next{font-size:12px;line-height:1.3}
+  .fork-next button.main{font-size:13px;padding-inline:6px}
+  .stamp.fork-next{margin-top:5px}
+}
+@media(min-width:600px) and (max-height:510px){
+  .fork-game{grid-template-columns:minmax(0,1fr) minmax(274px,1fr);gap:4px 12px;grid-template-areas:"board title" "board queue" "board note" "board buttons"}
+  .fork-mat{max-width:75dvh}
+  .fork-note{min-height:48px}
+  .fork-title h3,.fork-note strong{font-size:14px}
+  .fork-note p{font-size:13px}
+  footer:has([data-do="first-game"]){grid-template-columns:1fr auto auto}
+}

@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 364 143" role="img">
+<title>虛構紅磚校舍正面：一座中央三角山牆，左右各一座突出塔體</title>
+<rect width="364" height="143" rx="8" fill="#e8e6d9"/>
+<path d="M0 122h364v21H0z" fill="#d4c6a9"/>
+<path d="M171 123h22l23 20h-68z" fill="#84614a"/>
+<path d="M45 50h274v74H45z" fill="#9f523e"/>
+<path d="M45 53h274m-274 33h274m-274 34h274" stroke="#e3d4bb" stroke-width="4"/>
+<path d="M45 48h274" stroke="#61544d" stroke-width="5"/>
+<path d="M144 124V48h76v76z" fill="#824233"/>
+<path d="m143 49 39-35 39 35z" fill="#a75944" stroke="#f0dfc4" stroke-width="4" stroke-linejoin="round"/>
+<path d="M62 124V32h43v92m154 0V32h43v92" fill="#a75944"/>
+<path d="M60 32h47m150 0h47" stroke="#61544d" stroke-width="7"/>
+<path d="M60 45h47m150 0h47" stroke="#e3d4bb" stroke-width="4"/>
+<g fill="#594240" stroke="#e3d4bb" stroke-width="3">
+<path id="w" d="M77 76V64a6.5 6.5 0 0 1 13 0v12z"/>
+<use href="#w" x="197"/><use href="#w" y="30"/><use href="#w" x="197" y="30"/>
+<use href="#w" x="37" y="1"/><use href="#w" x="160" y="1"/><use href="#w" x="37" y="29"/><use href="#w" x="160" y="29"/>
+<use href="#w" x="98" y="-2"/>
+<path d="M169 124V98a13 13 0 0 1 26 0v26z"/>
+</g>
+</svg>

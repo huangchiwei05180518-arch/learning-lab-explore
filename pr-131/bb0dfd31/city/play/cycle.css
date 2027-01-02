@@ -1,0 +1,45 @@
+.bike-lane{--sun:#ffd473;--deep:#092b3a;--mint:#93f4d9;position:absolute;inset:0;touch-action:none;cursor:grab}
+.bike-head,.bike-panel{position:absolute;left:10px;right:10px;display:flex;gap:7px}
+.bike-head{top:9px;align-items:center}
+.bike-gear,.bike-job{background:#092638f5;border:1px solid #b1ded966;color:#fff;border-radius:13px;box-shadow:0 3px 18px #122e4033}
+.bike-gear{display:flex;align-items:center;gap:9px;min-height:44px;padding:5px 11px;margin-right:auto;font-variant-numeric:tabular-nums}
+.bike-gear i{width:23px;height:23px;background:conic-gradient(#ffa84b var(--turn,0deg),#496478 0);border-radius:50%;display:grid;place-items:center}
+.bike-gear i:before{content:"";width:14px;height:14px;background:var(--deep);border-radius:50%;border:4px solid var(--deep);box-sizing:border-box}
+.bike-gear b{font-size:15px;color:var(--mint)}
+.bike-gear output{font-size:14px;color:white;min-width:56px}
+.bike-panel{bottom:10px;margin:auto;max-width:535px;flex-direction:column}
+.bike-job{position:relative;padding:12px 12px 8px;overflow:hidden}
+.bike-line{position:absolute;top:0;left:0;right:0;height:4px;background:#587381}
+.bike-line i{display:block;height:100%;background:var(--mint)}
+.bike-message :is(strong,small){display:block;line-height:1.42}
+.bike-message strong{color:var(--sun);font-size:16px}
+.bike-message small{font-size:14px;font-weight:570;color:#eefbf9}
+.bike-job:has(.bike-dist:not([hidden])) strong{padding-right:68px}
+.bike-dist{position:absolute;right:12px;top:13px;font-size:13px;color:var(--mint);font-variant-numeric:tabular-nums}
+.bike-actions{display:grid;grid-template-columns:1fr 1.15fr 1.15fr;gap:7px}
+.bike-actions button,.bike-panel button[data-next]{min-height:48px;font-weight:750;background:var(--deep);border-color:#f7fffb77}
+.bike-actions button[data-shift]{background:var(--mint);color:#063635}
+.bike-actions button[data-brake]{background:#ffdccc;color:#5d241c}
+.bike-panel button[data-next],[data-cue=pedal] .bike-actions [data-pedal],[data-cue=shift] .bike-actions [data-shift],[data-cue=brake] .bike-actions [data-brake]{background:var(--sun);color:#202c36}
+[data-cue=brake] .bike-actions button[data-brake]{outline:3px solid white;outline-offset:0}
+[data-slow] .bike-actions button[data-brake]{background:#0a645e;color:#fff}
+.bike-actions button:hover,.bike-panel [data-next]:hover{filter:brightness(1.06)}
+@container (width < 352px){
+  .bike-head,.bike-panel{left:6px;right:6px;gap:5px}
+  .bike-head button,.bike-actions button{font-size:15px;padding-inline:8px}
+  .bike-actions{gap:5px}
+  .bike-gear{padding-inline:7px;gap:6px}
+  .bike-gear i{width:21px;height:21px}
+  .bike-job{padding:9px 9px 6px}
+  .bike-message strong{font-size:15px}
+  .bike-dist{top:11px;right:9px}
+  .bike-message small{font-size:13px}
+}
+@container (height < 360px) and (width > 488px){
+  .bike-head{top:5px}
+  .bike-panel{bottom:6px;max-width:unset;flex-direction:row;align-items:end;justify-content:space-between}
+  .bike-panel button{min-width:65px;padding-inline:6px;font-size:15px}
+  .bike-message small{font-size:13px}
+  .bike-job{padding:8px 10px 5px;flex:1;max-width:512px}
+  .bike-dist{top:10px}
+}

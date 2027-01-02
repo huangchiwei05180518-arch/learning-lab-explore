@@ -1,0 +1,13 @@
+.island-gateway{display:grid;place-items:center;min-height:min(72svh,42rem);padding:clamp(1rem,5vw,3.5rem)}
+.island-gateway-card{width:min(100%,34rem);box-sizing:border-box;padding:clamp(1.3rem,5vw,3rem);border:1px solid #c6d9d3;border-radius:1.5rem;background:#f8fbf8;color:#173a35;box-shadow:0 12px 35px #123d3216}
+.island-gateway-card h2{margin:.45rem 0;font-size:clamp(1.45rem,5vw,2.25rem);line-height:1.25}
+.island-gateway-card p:not(.eyebrow){max-width:32ch;margin:1rem 0 1.25rem;line-height:1.65}
+.island-gateway-card #world-entry{position:static;display:inline-flex;padding:.8rem 1.2rem;min-height:44px;background:#165746;color:#fff;border-color:#165746}
+.island-gateway-card #world-entry:focus-visible{outline:3px solid #983f20;outline-offset:3px}
+
+/* Legacy entrance does not need a full-height blank stage. */
+.island-shell{block-size:auto;min-block-size:100svh;display:block}
+.island-gateway{place-items:start center;min-height:0;padding-block:clamp(1rem,5vh,3rem)}
+.island-gateway .eyebrow{color:#31604d}
+.island-gateway-card h2:focus:not(:focus-visible){outline:none}
+#island-fullscreen{display:none}

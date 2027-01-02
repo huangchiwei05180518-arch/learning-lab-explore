@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 580" role="img" aria-labelledby="t d"><title id="t">濕潤氣流翻越山坡的假設情境</title><desc id="d">風由左側吹向山坡，在迎風側沿坡上升冷卻，水氣足夠時形成雲雨；越過山脊後氣流下沉，背風側可能較乾。此為條件示意，不表示所有迎風坡都多雨。</desc><defs><marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#286b83"/></marker></defs><rect width="600" height="580" rx="22" fill="#edf3ea"/><g font-family="sans-serif" font-size="32" fill="#173f33">
+<text x="30" y="48" font-weight="bold">假設：濕潤氣流由左吹來</text>
+<path d="M20 400L300 205L580 400Z" fill="#91b39a"/><path d="M300 205L580 400H300Z" fill="#c4b899"/>
+<path d="M35 280Q125 235 235 140" fill="none" stroke="#286b83" stroke-width="9" marker-end="url(#arrow)"/>
+<path d="M350 145Q440 210 550 275" fill="none" stroke="#286b83" stroke-width="9" stroke-dasharray="12 8" marker-end="url(#arrow)"/>
+<g fill="#fff" stroke="#a2bfca" stroke-width="2"><ellipse cx="247" cy="100" rx="60" ry="25"/><ellipse cx="295" cy="86" rx="46" ry="30"/><ellipse cx="328" cy="110" rx="38" ry="20"/></g>
+<g stroke="#4b8caf" stroke-width="5" stroke-linecap="round"><path d="M220 155l-12 22M250 151l-12 22M280 150l-12 22"/></g>
+<text x="36" y="340">上升、冷卻</text><text x="350" y="340">下沉、增溫</text>
+<rect x="25" y="421" width="262" height="132" rx="12" fill="#d9e9e5"/><rect x="313" y="421" width="262" height="132" rx="12" fill="#e7e0cc"/>
+<text x="48" y="461" font-weight="bold">迎風側</text><text x="48" y="508">可能形成雲雨</text>
+<text x="336" y="461" font-weight="bold">背風側</text><text x="336" y="508">可能較乾</text></g></svg>

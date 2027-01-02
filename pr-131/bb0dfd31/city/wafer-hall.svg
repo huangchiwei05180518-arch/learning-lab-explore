@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="680" height="410" viewBox="0 0 680 410" role="img" aria-labelledby="title desc">
+<title id="title">晶圓學習館｜八站產線示意</title>
+<desc id="desc">街道前的正門連到 1 進料、2 薄膜與塗膠、3 對準曝光、4 顯影蝕刻剝膠、5 量測、6 切割、7 封裝與 8 終測。沿原門回市政街。</desc>
+<rect width="680" height="410" rx="24" fill="#e6eee7"/>
+<rect x="72" y="94" width="536" height="256" rx="16" fill="#d2e1dc" stroke="#446c70" stroke-width="5"/>
+<path d="M166 160V291H536V196M166 229H338" fill="none" stroke="#719f96" stroke-width="7" stroke-dasharray="10 8"/>
+<g fill="#2b6663" stroke="#f0fff3" stroke-width="3">
+ <circle cx="166" cy="141" r="27"/><circle cx="166" cy="204" r="27"/><circle cx="339" cy="202" r="27"/>
+ <circle cx="166" cy="264" r="27"/><circle cx="166" cy="325" r="22"/>
+ <circle cx="536" cy="325" r="22"/><circle cx="536" cy="265" r="27"/><circle cx="536" cy="202" r="27"/>
+</g>
+<g font-family="system-ui,sans-serif" fill="#fff" font-size="23" text-anchor="middle" font-weight="750">
+ <text x="166" y="149">1</text><text x="166" y="212">2</text><text x="339" y="210">3</text>
+ <text x="166" y="272">4</text><text x="166" y="333">5</text><text x="536" y="333">6</text>
+ <text x="536" y="273">7</text><text x="536" y="210">8</text>
+</g>
+<path d="M316 93h49" stroke="#e6eee7" stroke-width="13"/><path d="M339 96v39m-10-11 10 11 10-11" fill="none" stroke="#508079" stroke-width="4"/>
+<g font-family="system-ui,sans-serif" fill="#23434a" font-weight="700">
+ <text x="36" y="58" font-size="34">晶圓學習館</text>
+ <text x="254" y="58" font-size="17">八站教學產線 · 不是實際工廠</text>
+ <text x="38" y="388" font-size="17">圖文備援：不提供步行，仍可依序操作同一片晶圓。</text>
+</g>
+</svg>

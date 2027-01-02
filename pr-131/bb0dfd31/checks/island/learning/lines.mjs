@@ -1,0 +1,47 @@
+// A is the shipping route. B–J keep the order of the 2026-12-31 proposal.
+// A shared trailhead is an interchange, never another copy of that stop.
+import {stops} from '../../../city/first-route.js';
+import {plazaSeal} from '../../../city/challenge-labels.js';
+
+export const lines=[
+  ['A',plazaSeal.name,'plaza',stops.map(s=>s[0]),
+   '一點、一條邊、一盞燈。哪三個動作把它們串起來？',
+   '先把很多落點合起來看，再沿一條邊走，最後順著設備找電的去向。只要記住三個動作就能回來。',
+   '從燈具倒著想。前兩站分別要沿什麼走、看什麼累積？'],
+  ['B','觀察與測量','museum',['art-gallery','library','school','hospital'],
+   '怎麼讓下一個人也能核對你的發現？',
+   '從看得見的影子開始，用架號找同一本書，學會讀秤，再把路線讀法用在血液循環。',
+   '把幕上的影子、書背、秤盤和心臟放回各自的房間。哪個記號能讓人找到同一本書？'],
+  ['C','晶圓與商圈','power-hall',['wafer-hall','shopping-centre','cinema','clothing-shop','market'],
+   '一件東西從哪裡來，又怎麼交給下一個人？',
+   '從機台的批號到商店的貨架，再看電影、衣服與食材各經過哪些設備。中庭讓人重新辨認樓層。',
+   '不看圖說出圓片在哪裡終測、哪一層能看到放映機，最後在哪裡秤水果。'],
+  ['D','街區的分工','hospital',['garden','fire-station','police-station','aviation-terminal','camp-visitor'],
+   '輪到你接班，先查哪一件事？',
+   '先練分清觀察和推測，再比較幾種交接。櫃台、叫號燈和登機口外形不同，都能幫你核對下一步。',
+   '一片葉、一件外衣、一個號碼、一張票和一排足印，各提醒你查什麼？'],
+  ['E','公車接火車','shopping-centre',['shuttle-shops','shuttle-plaza','shuttle-old','island-station','island-sports','sports'],
+   '哪一段坐車，哪一段要下車走？',
+   '先在路邊確認行車方向，經廣場到車站前，再步行進站、搭地面火車。下車找球場，核對有沒有走對出口。',
+   '從球框倒推回商圈。在哪裡換車？站名前後都有「體育館」，下車後還要走哪一段？'],
+  ['F','從地下到天空','market',['metro-centre','metro-campus','observatory','spaceport'],
+   '換了高度，怎麼找回方向？',
+   '從街面下到月台，再上樓找北方。把地面的方向延伸到天上，最後用艙窗和儀表核對升空的變化。',
+   '回想哪一站要往下走、哪裡站在南北線上、在哪個窗口看到天空變暗。'],
+  ['G','六段林帶','metro-campus',['mountain-band-rong','mountain-band-nan-oak','mountain-band-mixed','mountain-band-tsuga','mountain-band-fir','mountain-band-alpine'],
+   '往上走，頭頂那片綠有什麼變化？',
+   '先辨寬闊樹冠，再比較混合林和針葉林，最後走出林冠。這是島上的觀察次序，實際植群的交界隨環境改變。',
+   '哪一站把相鄰的兩帶放在一起？哪一站說的是林子裡有哪些樹，不能當作固定的海拔刻度？'],
+  ['H','山稜到森林','mountain-band-alpine',['ecosystem-ridge','ecosystem-alpine','ecosystem-grass','ecosystem-conifer','ecosystem-mixed','ecosystem-forest','ecosystem-broadleaf'],
+   '遇到同一種生物，怎麼記得在哪裡看過牠？',
+   '從岩縫走向草坡、林下和樹冠。沿途記一個位置加一個辨識線索，最後比較相似的兩個地點。',
+   '從樹上的松鼠往回想。在哪兩種環境都能見到箭竹？哪一處要先找石縫？'],
+  ['I','淡水到潮間帶','ecosystem-forest',['ecosystem-freshwater','ecosystem-lake','ecosystem-estuary','ecosystem-dune','ecosystem-coast'],
+   '水和地面一變，你會換到哪裡找生物？',
+   '沿溪邊、池畔、泥灘、沙面與岩面比較。把觀察地點排在一起，並不表示島上的溪與池屬於同一水系。',
+   '說出河烏、香蒲、招潮蟹、芒草和藤壺各在什麼地方找到。哪一處要等潮位改變再比較？'],
+  ['J','循岸下潛','ecosystem-coast',['passenger-pier','ecosystem-nearshore','ecosystem-ocean'],
+   '離開岸邊，怎麼記住回去的路？',
+   '先在棧橋認回岸方向，走回岸邊再涉水，從礁體看到深處的光線變化。保留沿原路上浮回岸的選擇。',
+   '把深處的生物、礁體與岸上的棚子依回程排序，說出從哪裡上岸。']
+].map(([code,title,from,via,question,why,review])=>({code,title,from,via,question,why,review}));

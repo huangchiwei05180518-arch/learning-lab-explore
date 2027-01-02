@@ -1,0 +1,22 @@
+/* Two independent photographs, not a before-and-after tide sequence. */
+.barnacle-observation{min-width:0}
+.barnacle-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(.6rem,2vw,1.5rem);align-items:start}
+.lesson-book .barnacle-pair figure.photo{width:100%;margin:0;min-width:0}
+.lesson-book .barnacle-pair .pilot-media-frame{width:100%}
+.lesson-book .barnacle-pair figure.photo img{display:block;width:100%;height:auto;max-height:none;object-fit:contain}
+.lesson-book .barnacle-pair figcaption{margin:.35rem 0 0;line-height:1.45;font-size:1rem}
+.barnacle-pair figcaption strong,.barnacle-pair .book-attribution{display:block}
+.barnacle-pair .book-attribution{margin-top:.15rem;font-size:.875rem;line-height:1.4}
+.lesson-book .barnacle-note{margin:.65rem 0 .25rem;font-size:.94rem;line-height:1.45}
+.barnacle-tide>summary{padding:.65rem .25rem;min-height:44px;cursor:pointer;text-decoration:underline;text-underline-offset:.2em}
+.barnacle-tide>summary:focus-visible{outline:2px solid currentColor;outline-offset:2px}
+@media(min-width:701px){
+  .lesson-book .barnacle-pair{max-width:var(--article-width)}
+  .lesson-book .barnacle-pair figure.photo img{max-height:min(28vh,14rem)}
+}
+@media(max-width:700px){
+  .reader-rail-pilot.book-ready .book-visible:has(>.barnacle-observation){gap:.4rem;padding-block:.5rem}
+  .reader-rail-pilot.book-ready .book-visible:has(>.barnacle-observation)>*{margin-block:0}
+  .reader-rail-pilot.book-ready .book-visible:has(>.barnacle-observation)>p{font-size:1rem;line-height:1.5}
+  .lesson-book .barnacle-pair figcaption{margin:.25rem 0 0}
+}

@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 320" role="img" aria-labelledby="title desc">
+  <title id="title">太陽風通過弓形震波，進入磁鞘</title>
+  <desc id="desc">左側太陽風朝地球前進，先穿過外側的弓形震波，再沿內外兩道界線之間的磁鞘繞行。</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M0 0l10 5-10 5z" fill="#31595b"/>
+    </marker>
+  </defs>
+  <rect width="480" height="320" rx="16" fill="#edf2e7"/>
+  <path d="M465 62C213 12 103 50 103 153s110 141 362 91V221c-205 33-315-1-315-68s110-101 315-68z" fill="#edcb84"/>
+  <path d="M465 85c-205-33-315 1-315 68s110 101 315 68" fill="#d8e9e9" stroke="#568c95" stroke-width="4"/>
+  <path d="M465 62C213 12 103 50 103 153s110 141 362 91" fill="none" stroke="#9a6527" stroke-width="4"/>
+  <circle cx="292" cy="152" r="29" fill="#548fa1"/>
+  <path d="m282 129 16 3-2 16-11 5 3 12-8 9-10-14 2-13z" fill="#92b884"/>
+  <path d="M22 116h58m-58 37h70m-70 36h62m87-94q22-14 61-17m-55 137q21 11 56 14" fill="none" stroke="#31595b" stroke-width="3" marker-end="url(#arrow)"/>
+  <path d="M126 108l-19-22H45m317 123-19-21h-7m-92 88 20-31" fill="none" stroke="#31595b" stroke-width="2"/>
+  <g fill="#233e3b" font-family="system-ui,sans-serif" font-size="21" font-weight="650">
+    <text x="17" y="80">弓形震波</text>
+    <text x="16" y="226">太陽風</text>
+    <text x="345" y="177">磁層</text>
+    <text x="185" y="294">磁鞘</text>
+    <text x="462" y="302" text-anchor="end" font-size="15" font-weight="500">示意圖・不按比例</text>
+  </g>
+</svg>

@@ -1,0 +1,2 @@
+/* Generated from the shared catalogue and article listings. */
+const labSolarReading = {"moon":{"series":{"href":"series-moon.html","name":"月球"},"article":{"name":"月面灰斑藏著什麼？","summary":"從月球的亮暗變化，到月海、水冰與月球的形成。","href":"moon.html","introduction":true},"experiment":{"href":"moon-phase-experiment.html","name":"月亮為什麼時圓時缺？"}},"mars":{"series":{"href":"series-mars.html","name":"火星"},"article":{"name":"火星為什麼是紅色的？","summary":"從火星全貌和塵旋風的痕跡，理解含鐵礦物如何使火星偏紅，以及塵土如何留下古水的線索。","href":"mars.html","introduction":true}}};

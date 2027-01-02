@@ -1,0 +1,57 @@
+/* Static geology editorial layout only. Existing article text, figures, reader and original links preserved. */
+body.mars-editorial{color-scheme:light;background:#e8e2d6;color:#193c42;--ink:#193c42;--muted:#42595a;--line:#b9b5a5;--surface:#f9f5eb;--green:#245b48;--gold:#a54b38;--reader-ink:#193c42;--reader-accent:#245b48;--reader-line:#b9b5a5;--recommend-accent:#245b48;--recommend-muted:#42605b}
+body.mars-editorial .article-header{width:100%;max-width:none;box-sizing:border-box;margin:0;background:#173d35;color:#f9f5eb;padding:.75rem max(12px,calc((100% - 70rem)/2));border:0}
+body.mars-editorial .article-header a{color:#f9f5eb}
+body.mars-editorial main.article-flow{width:min(68rem,calc(100% - 1.5rem));max-width:none;padding:0}
+body.mars-editorial .article-classification a{color:#a54b38}
+body.mars-editorial main.article-flow>section.story-section{width:100%;max-width:none;box-sizing:border-box;padding:clamp(14px,3vw,30px);background:#f9f5eb;color:#193c42;border:1px solid #d8cec0;border-radius:6px;margin:.6rem 0 1rem;line-height:1.65}
+body.mars-editorial main.article-flow>section.story-section>p{max-width:none;margin:.4rem 0 .9rem;color:#193c42}
+body.mars-editorial .mars-story h1,body.mars-editorial .mars-story h2{color:#193c42;font-family:system-ui,"Noto Sans TC",sans-serif;line-height:1.2;text-wrap:balance}
+body.mars-editorial .mars-story h1{font-size:clamp(1.7rem,4.5vw,3.2rem);margin:0}
+body.mars-editorial .mars-story h2{font-size:clamp(1.32rem,2.4vw,1.9rem);margin:0 0 .6rem}
+body.mars-editorial .mars-story figure{min-width:0;width:100%;margin:.4rem 0 .65rem}
+body.mars-editorial .mars-story figcaption{font-size:.86rem;line-height:1.6;color:#405d5c}
+body.mars-editorial .mars-story figure img,body.mars-editorial .mars-diagram svg{border-radius:4px}
+body.mars-editorial .mars-story .mars-photo-slot>[data-image-fallback]:not([hidden]){color:#193c42;background:#e5e7dc}
+body.mars-editorial #start{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:.8rem 1.7rem;align-items:start}
+body.mars-editorial #start h1{grid-column:1/-1}
+body.mars-editorial #start>p{grid-column:1}
+body.mars-editorial #start .mars-cover{grid-column:2;grid-row:2/4;max-width:none;margin:0}
+body.mars-editorial .mars-geology-jump{grid-column:1;justify-self:start;align-self:start;display:inline-flex;align-items:center;min-height:44px;padding:.55rem .8rem;background:#193c42;color:#fff;border-radius:4px;text-decoration:none;font-weight:650}
+body.mars-editorial #wind{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:.8rem 1.4rem;align-items:start}
+body.mars-editorial #wind>h2,body.mars-editorial #wind>p,body.mars-editorial #wind>.mars-check{grid-column:1/-1}
+body.mars-editorial #wind>.mars-detail{grid-column:1;max-width:none}
+body.mars-editorial #wind>.mars-diagram{grid-column:2;max-width:none;align-self:center}
+body.mars-editorial .mars-check{border:1px solid #b9b5a5;background:#ede8db}
+body.mars-editorial .mars-check summary{color:#193c42}
+body.mars-editorial .article-footer a,body.mars-editorial .article-continue{color:#245b48}
+body.mars-editorial .article-reading-done,body.mars-editorial .article-continue{background:#f9f5eb;color:#193c42;border-color:#b9b5a5}
+body.mars-editorial .article-reading-done[data-finished]{color:#245b48}
+body.mars-editorial [data-article-toc-sidebar]{position:static!important;inset:auto!important;width:100%!important;margin:.8rem 0}
+body.mars-editorial [data-article-toc-sidebar] .article-toc{position:static!important;max-height:none!important;border:1px solid #b9b5a5;background:#f9f5eb;border-radius:6px;color:#193c42}
+body.mars-editorial [data-article-toc-sidebar] .article-toc a{color:#245b48}
+body.mars-editorial [data-article-toc-jump]{display:inline-flex;align-items:center;min-height:44px}
+@media(min-width:1280px){body.mars-editorial [data-toc-sidebar-ready] .article-toc ol{grid-template-columns:repeat(5,minmax(0,1fr));gap:.35rem}}
+@media(max-width:740px){
+ body.mars-editorial .article-header{padding:.55rem 12px}
+ body.mars-editorial main.article-flow>section.story-section{padding:14px}
+ body.mars-editorial #start,body.mars-editorial #wind{display:block}
+ body.mars-editorial .mars-story h1{font-size:clamp(1.55rem,7.3vw,1.78rem)}
+ body.mars-editorial #start .mars-cover{margin:.65rem 0 .2rem}
+ body.mars-editorial #wind .mars-detail,body.mars-editorial #wind .mars-diagram{margin:.7rem 0 1rem}
+}
+
+body.mars-editorial #start .mars-lead-block{grid-column:1;grid-row:2;align-self:center;min-width:0}
+body.mars-editorial #start .mars-cover{grid-column:2;grid-row:2;align-self:start}
+body.mars-editorial #start .mars-lead-block p{margin:0 0 .85rem;line-height:1.75}
+body.mars-editorial .mars-story .pilot-zoom{display:grid;place-items:center;background:#245b48;color:white;border:1px solid #193c42;border-radius:50%;width:44px;height:44px;padding:0;cursor:pointer}
+body.mars-editorial .mars-story .pilot-zoom svg{width:22px;height:22px;stroke:currentColor;fill:none}
+body.mars-editorial .mars-story .mars-photo-slot>.pilot-media-frame>.pilot-zoom{position:absolute;inset:auto 0 -49px auto}
+body.mars-editorial .mars-story :is(.mars-cover,.mars-detail)>figcaption{margin-block-start:55px}
+body.mars-editorial .mars-diagram .pilot-media-frame{display:grid;gap:5px;grid-template-columns:minmax(0,1fr)}
+body.mars-editorial .mars-diagram .pilot-media-frame>.pilot-zoom{position:static;justify-self:end}
+
+body.mars-editorial #start .mars-lead-block,body.mars-editorial #start .mars-cover{grid-row:1;}
+body.mars-editorial #start .mars-lead-block h1{margin:0 0 .9rem}
+body.mars-editorial .article-toc-quick{background:#173d35;color:#f9f5eb;border-color:#d2d7cb}
+@media(max-width:740px){body.mars-editorial #start .mars-lead-block h1{margin:0 0 .45rem}}
