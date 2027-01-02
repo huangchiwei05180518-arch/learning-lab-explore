@@ -19,6 +19,8 @@ export function body(state,env){
 - [進入預覽島嶼](${env.ADDRESS}knowledge-city.html)
 - [截圖牆](${env.WALL})
 ${pages.filter(p=>p!=='knowledge-city.html').length?'- 這次改到的頁面：'+pages.filter(p=>p!=='knowledge-city.html').map(link).join('、')+'\n':''}
+第一次開會先看到 raw.githack.com 的提醒頁，按「Open the page」就會進來，同一個瀏覽器一天一次。
+
 **截圖牆內容**
 
 ${list.join('\n')||'- 這個 PR 沒有改到場館，也沒有新增截圖。'}
