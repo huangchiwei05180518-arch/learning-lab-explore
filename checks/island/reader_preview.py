@@ -154,7 +154,7 @@ def verify(browser,url,w,out,extra):
             li.scroll_into_view_if_needed()
             message('search',li.locator('.preview-unavailable'),'仍可開啟實驗',t)
             press(li.locator('h3 a'))
-            p.frame_locator('.lab-inline-frame').locator('#ribbon-lab-advance').wait_for()
+            p.frame_locator('.lab-inline-frame').locator('.ribbon-trace-action').wait_for()
             save('still-opens')
         assert not errors,errors
         report['status']='PASS'
