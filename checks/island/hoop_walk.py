@@ -171,7 +171,7 @@ def check(v):
     assert p.evaluate("document.activeElement.id==='play-hoop'")
     assert before==pose(p) and result==g('#city-sports-result').inner_text()
     assert '投籃' in g(NEAR).inner_text() and g(GUIDE).inner_text()=='到看台看球場'
-    next_stop(p,'sports',6)
+    next_stop(p,'sports',7)
     note('seats')
     assert pixels==resolution()
     v.data.update(resting=pixels,buffers=p.evaluate('courtFrames'))

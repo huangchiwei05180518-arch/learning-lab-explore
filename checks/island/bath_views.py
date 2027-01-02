@@ -45,16 +45,16 @@ console.log(JSON.stringify(sportsPlan.mounted.map(({frame,spec})=>
 """],text=True))
 
 def follow(v,i):
-    if i not in (8,11):
+    if i not in (9,12):
         next_stop(v.page,'sports',i,165000)
         return
-    trace=motion(v,'to-locker' if i==8 else 'to-fence',lambda:next_stop(v.page,'sports',i,165000))
+    trace=motion(v,'to-locker' if i==9 else 'to-fence',lambda:next_stop(v.page,'sports',i,165000))
     # On the way back F may enter the next lesson's own operating area.
     for row in trace['samples']:
         if row['y']>1.85:continue
         x,z,_=local(dict(x=row['x'],z=row['z'],elevation=0))
         for label,(left,right,front,back) in areas:
-            if label=='看擊劍步法' and i==11:continue
+            if label=='看擊劍步法' and i==12:continue
             assert not (left<x<right and front<z<back),(i,label,x,z)
 
 def visit(v):
@@ -67,24 +67,24 @@ def visit(v):
     v.weight('arena')
     p.evaluate('islandMotion.watch()')
     above(v)
-    for i in range(1,8):
+    for i in range(1,9):
         next_stop(p,'sports',i,165000)
         if i==1: v.weight('hall')
         save(v,'04-f'+str(i))
-        if i==6:
+        if i==7:
             # From the seats, look back over the gates and at the two
             # bends that shield the changing rooms.
             assert .7<local(pose(p))[2]<.9
             point(v,0,25.2,1.1,'05-gates')
             point(v,29.08,26.26,1.1,'06-changing')
     v.weight('court')
-    for i in range(8,11):
+    for i in range(9,12):
         follow(v,i)
         a=save(v,'07-f'+str(i))
-        if i==8:assert '置物櫃' in a['text'],a
+        if i==9:assert '置物櫃' in a['text'],a
     point(v,29.08,27.3,1.4,'08-gate')
     v.weight('deck')
-    for i in range(11,14):
+    for i in range(12,15):
         follow(v,i)
         a=save(v,'09-f'+str(i))
     assert '入口外' in a['where'],a

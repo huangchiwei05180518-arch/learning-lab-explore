@@ -10,8 +10,8 @@ def check(v):
     p=v.page
     v.weight('plaza')
     start(p)
-    for id,block,count in [('fire-station','fire',5),('shopping-centre','mall',2),('sports','gym',4)]:
-        devices={2:'gymPass',4:'netLine'} if block=='gym' else TOURS[id][2]
+    for id,block,count in [('fire-station','fire',5),('shopping-centre','mall',2),('sports','gym',5)]:
+        devices={2:'gymPass',3:'gymGate',5:'netLine'} if block=='gym' else TOURS[id][2]
         enter(p,id,block)
         assert capture(v,block)['near']==[block]
         v.weight(block)
