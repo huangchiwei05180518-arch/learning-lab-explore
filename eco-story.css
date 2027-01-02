@@ -802,8 +802,8 @@ body:has(.eco-story) .article-header{
   #diagram .alp-world-grid,
   #diagram .alp-case-grid,
   #diagram .alp-field-grid,
-  #diagram .alp-ending-grid,
-      grid-template-columns:minmax(0,1fr);
+  #diagram .alp-ending-grid{
+    grid-template-columns:minmax(0,1fr);
   }
   /* 03: keep the three places side by side as a swipeable row. */
   #diagram .alp-world-grid{
