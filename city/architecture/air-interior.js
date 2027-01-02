@@ -48,9 +48,10 @@ function waitingRoom(s,{cloudGarden,floor,hangingLight}){
       }
     });
     const a=x<cx?-1:1;
-    box(ink,cx+a*4.205,2.533,z,.072,.408,1.942);
-    for(const v of [z-.697,z+.697])tube(steel,[cx+a*4.195,2.672,v],[cx+a*4.195,3.788,v],.019);
-    sign('公共等候區',cx+a*4.165,2.533,z,1.89,.327,-a*half,dark);
+    // Hung on the hall side of the facade column, which used to cut the words.
+    box(ink,cx+a*4.13,2.533,z,.072,.408,1.942);
+    for(const v of [z-.697,z+.697])tube(steel,[cx+a*4.12,2.672,v],[cx+a*4.12,3.788,v],.019);
+    sign('公共等候區',cx+a*4.09,2.533,z,1.89,.327,-a*half,dark);
   }
   for(const side of [-1,1]){
     const x=cx-side*.24;

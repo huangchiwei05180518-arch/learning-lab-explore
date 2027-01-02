@@ -419,7 +419,8 @@ function vicinity(viewer,refresh){
     signature=key;
     map.toggleAttribute('data-short',short&&!counter);
     map.toggleAttribute('data-counter',counter);
-    map.toggleAttribute('data-compact',compact);
+    // Undefined would flip the shape on every repaint.
+    map.toggleAttribute('data-compact',!!compact);
     map.toggleAttribute('data-portal',doorway);
     map.toggleAttribute('data-lookout',shelf);
     caption(focus);
