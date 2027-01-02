@@ -261,3 +261,6 @@ body[data-scene-guided] .profile-intro { margin-bottom: 8px; }
   .profile-directory-groups button { font-size: .875rem; }
   .profile-camera button { padding-inline: .43rem; font-size: .9rem; }
 }
+.profile-pin-number span::before { display: none !important; }
+body[data-scene-art] .profile-observation-row { grid-template-columns: 1fr; }
+body[data-scene-art] .profile-observation-row button { display: none; }
