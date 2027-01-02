@@ -46,6 +46,8 @@ jobs:
           PAGES: ${{ steps.publish.outputs.pages }}
           PLAYWRIGHT: ${{ runner.temp }}/browser
         run: |
+          # Chinese text is blank boxes in the screenshots without this.
+          (sudo apt-get update -qq && sudo apt-get install -y -qq fonts-noto-cjk) >/dev/null
           mkdir -p "$PLAYWRIGHT" && (cd "$PLAYWRIGHT" && npm init -y >/dev/null && npm install --no-audit --no-fund playwright-core@1.56.1)
           mapfile -t pages < <(jq -r '.[] | select(. != "knowledge-city.html")' <<<"$PAGES" | head -3)
           node checks/preview/visit.mjs "$ADDRESS" "$HEAD_SHA" "$RUNNER_TEMP/visit" "${pages[@]}"
