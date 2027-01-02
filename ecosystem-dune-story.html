@@ -206,7 +206,7 @@
 <script>
 (()=>{const svg=document.querySelector('#diagram .dune-test-svg');if(!svg)return;const out=document.getElementById('dune-result'),b=[...document.querySelectorAll('#diagram [data-dune-mode]')];
 const txt={intact:'原本 C 和右邊的節都連著沙。切換看看，哪一處的根還有沙支撐。',lost:'C 下方的沙移走後，右邊仍埋在沙裡的根，可能還拉得住同一株；D 是節間，本來就不是根。'};
-b.forEach(x=>x.addEventListener('click',()=>{const m=x.dataset.duneMode;if(!txt[m])return;svg.querySelectorAll('[data-dune-sand]').forEach(g=>{g.hidden=g.dataset.duneSand!==m});b.forEach(y=>y.setAttribute('aria-pressed',String(y===x)));out.textContent=txt[m]}))})();
+b.forEach(x=>x.addEventListener('click',()=>{const m=x.dataset.duneMode;if(!txt[m])return;svg.querySelectorAll('[data-dune-sand]').forEach(g=>{g.toggleAttribute('hidden',g.dataset.duneSand!==m)});b.forEach(y=>y.setAttribute('aria-pressed',String(y===x)));out.textContent=txt[m]}))})();
 </script>
 <script src="eco-story.js?v=2"></script>
 </body>
