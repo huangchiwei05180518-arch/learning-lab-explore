@@ -9,6 +9,7 @@ from pathlib import Path
 from urllib.parse import urljoin
 from browser import server, sync_playwright, settle
 from campus import press, save
+from crossings import INSTRUMENT
 
 STATIONS = {
     'electron-slits': ('#city-lab', '#world', '#city-lab'),
@@ -30,18 +31,22 @@ COVER = '.lab-inline-load'
 
 
 class Window:
-    def __init__(self, browser, site, width, height, out, errors):
+    def __init__(self, browser, site, width, height, out, errors, entry='articles.html?content=experiment', init=''):
         small = width < 600
         self.p = p = browser.new_page(viewport=dict(width=width, height=height), is_mobile=small,
             has_touch=small, device_scale_factor=2, locale='zh-TW')
         p.set_default_timeout(40000)
         p.on('pageerror', lambda e: errors.append(str(e)))
+        if init: p.add_init_script(init)
         self.small, self.out = small, out
         self.f = p.frame_locator('.lab-inline-frame')
-        p.goto(urljoin(site, 'articles.html?content=experiment'), wait_until='domcontentloaded')
+        p.goto(urljoin(site, entry), wait_until='domcontentloaded')
 
     def open(self, key):
-        self.link = self.p.locator(f'#items li[data-key="experiment:{key}"] h3 a')
+        self.follow(key, self.p.locator(f'#items li[data-key="experiment:{key}"] h3 a'))
+
+    def follow(self, key, link):
+        self.link = link
         self.link.evaluate("e=>e.scrollIntoView({block:'center',behavior:'instant'})")
         settle(self.p)
         self.top, self.url = self.p.evaluate('scrollY'), self.p.url
@@ -91,6 +96,21 @@ def layout(w, key):
     assert inside[0] <= 1 and inside[1] == 0, inside
 
 
+def guide(w, shot):
+    """The three passages come from the article, and must open again."""
+    f, pages = w.f, []
+    for _ in range(2):
+        w.tap(f.locator('#lab-brief'))
+        for k in (1, 2, 3):
+            f.locator('.bg-progress', has_text=f'{k} / 3').wait_for()
+            pages.append(f.locator('.bench-guide blockquote').inner_text())
+            if k == 1: layout(w, 'electron-slits'); shot('guide')
+            if k < 3: w.tap(f.locator('.bench-guide [data-page]'))
+        w.tap(f.locator('.bg-close'))
+        f.locator('.bench-guide').wait_for(state='hidden')
+    assert pages[:3] == pages[3:] and len(set(pages)) == 3 and min(map(len, pages)) > 20, pages
+
+
 def slits(w, shot):
     f = w.f
     w.tap(f.locator('#lab-forecast [data-prediction=double]'))
@@ -102,6 +122,7 @@ def slits(w, shot):
     w.tap(f.locator('#lab-compare')); w.tap(f.locator('#lab-fill'))
     f.locator('#lab-marker').wait_for()
     layout(w, 'electron-slits'); shot('compare')
+    guide(w, shot)
     w.tap(f.locator('#lab-marker'))
     f.locator('.mb-ask').wait_for()
     prompt = f.locator('.mb-ask .mb-prompt').bounding_box()
@@ -191,11 +212,41 @@ def flat(w, save_as):
         print('OK no WebGL', key, flush=True)
 
 
+def home(w, save_as):
+    """The front page opens the same window from its own cards."""
+    for key, href in (('electron-slits', 'exhibit=double-slit'), ('city-museum-ribbon', 'ribbon-experiment'),
+                      ('city-observatory-sky', 'exhibit=observatory-sky')):
+        w.follow(key, w.p.locator(f'a[href*="{href}"]:visible').first)
+        w.ready(key); layout(w, key); w.close()
+        print('OK home', key, flush=True)
+
+
+def memory(w, save_as):
+    """Three rounds of all three. Each window must release what it took."""
+    tops = {key: [] for key in STATIONS}
+    for _ in range(3):
+        for key, operate in (('electron-slits', slits), ('city-museum-ribbon', ribbon), ('city-observatory-sky', sky)):
+            # The bench keeps its finished run. Start each round from nothing.
+            w.p.evaluate('sessionStorage.clear();localStorage.clear()')
+            w.open(key); w.ready(key)
+            frame = w.p.locator('.lab-inline-frame').element_handle().content_frame()
+            peak = "Math.max(assets.peak,...crossings.map(r=>r.total))"
+            start = frame.evaluate(peak)
+            operate(w, lambda *_: None)
+            tops[key].append((start, frame.evaluate(peak)))
+            w.close()
+            assert len(w.p.frames) == 1 or w.p.frames[1].url == 'about:blank', [f.url for f in w.p.frames]
+    for key, rows in tops.items():
+        print(w.p.viewport_size['width'], key, 'ready/used', rows, flush=True)
+        assert max(r[1] for r in rows) <= 24 * 1024**2, rows
+        assert rows[2][1] <= rows[0][1] * 1.02, ('grows with every opening', rows)
+
+
 if __name__ == '__main__':
     a = argparse.ArgumentParser(description=__doc__)
     a.add_argument('--width', type=int, default=1280)
     a.add_argument('--height', type=int)
-    a.add_argument('--case', choices=['normal', 'fault', 'slow', 'flat'], default='normal')
+    a.add_argument('--case', choices=['normal', 'fault', 'slow', 'flat', 'home', 'memory'], default='normal')
     a.add_argument('--out', type=Path, default=Path('lab-stations'))
     a.add_argument('--url')
     o = a.parse_args()
@@ -203,18 +254,20 @@ if __name__ == '__main__':
     height = o.height or {1280: 800, 390: 844, 320: 640}.get(o.width, 800)
     with (nullcontext(o.url) if o.url else server()) as site, sync_playwright() as pw:
         b = pw.chromium.launch(args=['--disable-gpu', '--disable-software-rasterizer'] if o.case == 'flat' else []); errors = []
-        def window(): return Window(b, site, o.width, height, o.out, errors)
+        def window():
+            return Window(b, site, o.width, height, o.out, errors,
+                **({'entry': 'index.html'} if o.case == 'home' else {}), init=INSTRUMENT if o.case == 'memory' else '')
         w = window()
         shot = lambda name: save(w.p, o.out, name)
         try:
             if o.case == 'normal': normal(w, shot)
             elif o.case == 'slow': slow(w, shot)
-            elif o.case == 'flat': flat(w, shot)
+            elif o.case in ('flat', 'home', 'memory'): globals()[o.case](w, shot)
             else:
                 for key in STATIONS:
                     w = window(); fault(w, shot, key)
         except Exception:
             shot('failure'); raise
-        if o.case == 'normal': assert not errors, errors
+        if o.case in ('normal', 'home', 'memory'): assert not errors, errors
         print('PASS', o.width, o.case, flush=True)
         b.close()
