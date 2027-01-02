@@ -47,7 +47,7 @@ def index():
         assert main.xpath('./nav/@data-reading-article') == [key]
         assert resume[key]['href'] == href
         sources, = main.xpath('.//section[@id="sources" or @id="page=sources"]')
-        for node in main.xpath('.//script|.//style|.//noscript|./footer|./nav|.//details[@id="article-toc"]|./div[@data-article-toc-sidebar]'):
+        for node in main.xpath('.//script|.//style|.//noscript|./footer|./nav|.//details[@id="article-toc"]|./div[@data-article-toc-sidebar]|.//button[contains(@class, "r73-close")]'):
             node.drop_tree()
         sources.getparent().remove(sources)
         title, = main.xpath('.//h1')
@@ -55,6 +55,10 @@ def index():
         parts = []
         # A diagram may have distinct devices (e.g. the lunar phase slider).
         blocks = main.xpath('./div[@id]|./section[@id]')
+        # Ecology articles in the shared template keep their chapters inside one board.
+        boards = main.xpath('./div[contains(concat(" ", normalize-space(@class), " "), " eco-story ")]')
+        if boards:
+            blocks = [boards[0], *boards[0].xpath('./section[@id]')]
         for block in blocks[1:]:
             headings = block.xpath('.//h2|.//h3')
             if not headings:
