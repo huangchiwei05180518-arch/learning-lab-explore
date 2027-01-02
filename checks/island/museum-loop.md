@@ -20,6 +20,13 @@
 - [既有獨立實驗](../../ribbon-experiment.html) 和島上操作共用圈數與回饋。無法取得室內模型時仍可用標明的平面備援。若追蹤程式也載不到，可重試作品圖並閱讀解說。沿用 [MathWorld 對 Möbius Strip 的說明](https://mathworld.wolfram.com/MoebiusStrip.html)與原作品稿。
 - 驗收正面、背面、拖曳及下一站。另驗實驗室舊連結、展廊返回、同館的光影區、載入失敗重試與場館釋放。測試分開記錄首次進島、進館、打開操作後才下載的檔案。
 
+## 皮影小試驗
+
+從光影區或右側門廊選「試皮影」。燈和幕固定，在幕前左右拖鳥偶，看幕上影子變大或縮小。也能按方向鍵移動距離滑桿。離燈 2、3、4 格時，影子分別高 3、2、1.5 格。打開「看原理解說」才顯示側視圖。美術館沿用本次離燈距離，關閉會退回各自的參觀位置。
+
+- [舞台](../../city/shadow/room.mjs)從兩館既有的鳥偶和幕上影子取得位置，依[共用距離模型](../../city/shadow/model.mjs)取景，透過原來的畫布和館內通道靠近作品。狀態只保存當次操作，原有實驗與目錄不變。
+- 拖動、滑桿和說明使用同一個距離值。驗收依操作前後的畫面像素量影高。另在本機檢查右門廊載入途中取消、無 WebGL、繪圖中斷與模組重試。故障時可用有標記的平面操作或三組圖表。
+
 ## 展廊與載入
 
 - 廣場入口由 `places.js` 決定。館內的門洞、坡道、常設設備占地、觀察點及導覽使用 [museum-layout.js](../../city/architecture/museum-layout.js)。常設雕塑、影偶與壓榨機各有實際操作位置。
@@ -32,6 +39,9 @@
 ```sh
 node checks/island/museum-loop.mjs
 node checks/island/ribbon_room.mjs
+node checks/island/shadow_room.mjs
+python checks/island/shadow_room.py --out /tmp/shadow-room --width 1280 390 320 568 844
+python checks/island/shadow_recovery.py --out /tmp/shadow-recovery
 python checks/island/ribbon_room.py --out /tmp/ribbon-room --width 1280 390 320 568 844
 python checks/island/museum_load.py --out /tmp/ribbon-retry --width 320 --cases trace retry
 node checks/island/rooms.mjs

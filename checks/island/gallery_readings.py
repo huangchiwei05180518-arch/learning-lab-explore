@@ -28,8 +28,8 @@ LOC = """() => {
   prompt:data('#exhibit-body>p,.work-tools>p:first-child,.kc-shadow-prompt'),
   caption:data('.lesson-transfer:not([hidden])')||data('.work-key,.museum-view figcaption'),
   edge:data('.ribbon-trace-action'),message:data('.ribbon-trace-status'),slider:data('#city-shadow-distance'),
-  measure:data('#city-shadow-live-result'),answer:data('#city-shadow-feedback'),summary:data('.kc-shadow summary'),
-  image:data('.kc-shadow svg'),hint:data('.kc-shadow-hint'),why:data('#exhibit-body details:not(.ask-exhibit)[open] p'),
+  measure:data('#city-shadow-live-result'),answer:data('#city-shadow-feedback'),summary:data('.shadow-notes summary'),
+  image:data('.puppet-stage'),hint:data('.kc-shadow-hint'),why:data('#exhibit-body details:not(.ask-exhibit)[open] p'),
   horizontal:Math.max(document.documentElement.scrollWidth-innerWidth,e.scrollWidth-e.clientWidth),
   scroll:e.scrollTop+e.querySelector("#exhibit-body").scrollTop, height:e.clientHeight};
 }"""
@@ -37,6 +37,12 @@ LOC = """() => {
 
 def snap(v, tag):
     p = v.page
+    if p.locator("#exhibit[open] #city-shadow-distance").count():
+        p.locator(".puppet-stage[data-ready]").wait_for(timeout=12000)
+        assert p.locator(".viewing-work #world").is_visible()
+        assert not p.locator("#exhibit canvas").count()
+        diagram = p.locator(".shadow-notes svg")
+        assert diagram.count() == 1 and diagram.is_visible() == (tag == "explain")
     settle(p)
     state = p.evaluate(LOC)
     state["tag"] = tag
@@ -204,8 +210,8 @@ def main(v):
         assert "影子越大" in tested["answer"]["copy"]
     v.data["drift"] = max(ys) - min(ys)
     assert v.data["drift"] <= 1, ys
-    press(p, ".kc-shadow summary")
-    g(".kc-shadow details[open] p").scroll_into_view_if_needed()
+    press(p, ".shadow-notes summary")
+    g(".shadow-notes[open] p").first.scroll_into_view_if_needed()
     snap(v, "explain")
     back(v, before)
     snap(v, "stage")

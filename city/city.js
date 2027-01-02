@@ -168,7 +168,7 @@ let engine=null,state={mode:'overview',hall:'plaza',near:null}, activeExhibit=''
 // Leave the outdoor plan out of the plaza, transport and launch downloads.
 let trailRequest;
 const lesson={power:new Set(),stage:-1,hits:0,comparison:null};
-let whenReady,openingTool=false,openingWork=null;
+let whenReady,openingTool=false,openingWork=null,openingShadow=null;
 // A failed import is cached by URL, including across the two planner buttons.
 // Keep one successful module per tool; only retry the file that failed.
 function optional(load,file){
@@ -796,6 +796,7 @@ function showState(next){
   const newStop=next.inRoom!==state.inRoom||state.roomUnavailable||next.atRack&&!state.atRack;
   state=next;
   if(next.near!=='museum'||next.guiding)openingWork=null;
+  if(next.guiding||engine&&!atPuppet(next)&&!next.roomUnavailable)openingShadow=null;
   if(inLab&&newStop&&!next.roomUnavailable)prepareSlits();
   for(const entry of mazeEntries)entry.disabled=!engine||focused||!!cameraMode||
     !!next.rail?.aboard||!!next.shuttle?.aboard;
@@ -998,6 +999,7 @@ function showState(next){
   if(next.door)setText(nearButton,'進入'+rooms[next.door].name);
   else if(flatGym)setText(nearButton,'圖文備援 · 試測身體組成');
   else if(gymAction)setText(nearButton,next.sportsAction==='bia'?'試測身體組成':next.sportsAction==='basket'?(next.sportsCharging?'放開出手':'按住投籃'):next.sportsAction.includes('Entry')?'下水':'上岸');
+  else if(openingShadow)setText(nearButton,'準備影偶…');
   else if(porch)setText(nearButton,'試皮影');
   else if(state.near)setText(nearButton,flatLab?'開啟雙縫備援':rooms[state.near].action);
   walking.sync(next);
@@ -1106,7 +1108,7 @@ function go(id,fromDirectory=false){
   closeCourt?.(true);
   if(state.rail?.aboard||state.shuttle?.aboard)return;
   exitOverlook?.();
-  whenReady=openingWork=null;interacted=true;queuedPhysics=false;
+  whenReady=openingWork=openingShadow=null;interacted=true;queuedPhysics=false;
   expansion.closeMenu?.();
   expansion.leave();
   if(cameraMode)exitLab(false);
@@ -1827,41 +1829,71 @@ function shadowReady(){
   return !!engine&&!dialog.open&&!cameraMode&&!expansion.active&&!state.near&&['porch','theatre'].includes(state.museumShadow);
 }
 let clearShadowPuppet=null,shadowDistance=3;
+const shadowControls=optional(()=>import('./shadow/mount.mjs?v=city-museum-shadow-1'),'./shadow/mount.mjs');
+const shadowRoom=optional(()=>import('./shadow/room.mjs?v=stage-1'),'./shadow/room.mjs');
 function openShadow(){
   if(shadowReady())showShadow(nearButton);
 }
-function showShadow(trigger){
+function atPuppet(s){
+  return s.near==='art-gallery'||s.museumShadow==='theatre'||s.museumShadow==='porch';
+}
+async function showShadow(trigger){
   const tmpl=$('city-shadow-template');
-  if(!tmpl?.content)return;
+  if(!tmpl?.content||dialog.open||openingShadow||expansion.active)return;
+  // A direct link can arrive while the room is still being built. Keep
+  // walking active until it is ready and abandon a request on departure.
+  if(engine&&state.arriving){
+    const room=state.inRoom;
+    whenReady=s=>{if(s.inRoom===room&&(atPuppet(s)||s.roomUnavailable))showShadow(trigger);};
+    return;
+  }
+  const request=openingShadow={};
+  const inRoom=engine&&state.inRoom&&!state.roomUnavailable;
+  if(inRoom)setText(trigger,'準備影偶…');
+  const [controls,tools]=await Promise.all([
+    shadowControls().catch(()=>null),inRoom&&shadowRoom().catch(()=>null)
+  ]);
+  if(openingShadow!==request)return;
+  openingShadow=null;
+  if(dialog.open||expansion.active||cameraMode)return;
   const hallLabel=state.hall==='art-gallery'?roomCaption('art-gallery','美術館・光影展廳')
     :state.museumShadow==='theatre'?roomCaption('museum','博物館・光影廳'):porchLabel;
   showDialog('resource','皮影小試驗',trigger,hallLabel);
   dialog.classList.add('city-shadow-dialog');
   const host=tmpl.content.firstElementChild.cloneNode(true);
   body.append(host);
+  const slider=host.querySelector('#city-shadow-distance');
+  shadowDistance=engine?.getShadowDistance?.()??shadowDistance;
+  slider.value=String(shadowDistance);
+  const current=()=>{
+    shadowDistance=slider.valueAsNumber;
+    engine?.setShadowDistance(shadowDistance);
+  };
+  slider.addEventListener('input',current);
+  const unmount=controls?.mountShadowPuppet(host);
+  const available=!host.querySelector('#city-shadow-interactive').hidden;
   askExhibit('city-museum-shadow',()=>{
-    const slider=host.querySelector('#city-shadow-distance');
-    if(slider?.getClientRects().length)return slider;
+    if(available)return slider;
     const example=host.querySelector('#city-shadow-static');
     example.tabIndex=-1;
     return example;
   });
-  appendExperimentSearch('city-museum-shadow','皮影');
+  const notes=host.querySelector('details');
+  const live=available&&tools?tools.play({dialog,host,slider,view:engine?.roomView()}):null;
+  if(!live){
+    const plain=available?'平面備援 · 滑動影偶比較影高。':'圖文備援 · 可查看三組數據。';
+    const status=append('p',plain);
+    status.setAttribute('role','status');body.prepend(status);
+    if(inRoom||!available){
+      const again=append('button','重新載入操作',status);
+      again.className='retry';
+      again.onclick=()=>{dialog.close();finishExhibitClose();showShadow(trigger);};
+    }
+  }
+  appendExperimentSearch('city-museum-shadow','皮影',live?notes:body);
+  clearShadowPuppet=()=>{live?.();slider.removeEventListener('input',current);unmount?.();};
   showState(state);
-  // A finished import must never render into a later-opened exhibit.
-  import('./shadow/mount.mjs?v=city-museum-shadow-1').then(({mountShadowPuppet})=>{
-    if(!dialog.open||activeExhibit!=='resource'||body.firstElementChild!==host||!host.isConnected)return;
-    const slider=host.querySelector('#city-shadow-distance');
-    shadowDistance=engine?.getShadowDistance?.()??shadowDistance;
-    slider.value=String(shadowDistance);
-    const update=()=>{
-      shadowDistance=Number(slider.value);
-      engine?.setShadowDistance(shadowDistance);
-    };
-    slider.addEventListener('input',update);
-    const unmount=mountShadowPuppet(host);
-    clearShadowPuppet=()=>{slider.removeEventListener('input',update);unmount();};
-  }).catch(()=>{}); // the trusted static figure and three cases are already visible
+  if(available)slider.focus({preventScroll:true});
 }
 nearButton.addEventListener('pointerdown',e=>{
   if(e.button!==0||state.sportsAction!=='basket'||!engine?.beginSportsShot('pointer'))return;
@@ -2006,7 +2038,9 @@ function lose3D(previous){
   $('street-load').hidden=true;canvas.removeAttribute('aria-busy');
   engine=null;if(cameraMode)exitLab(false);canvas.hidden=true;poster.hidden=false;
   if(dialog.classList.contains('in-room')){
-    dialog.close();finishExhibitClose();openDialog('museum');
+    const puppet=dialog.classList.contains('city-shadow-dialog');
+    dialog.close();finishExhibitClose();
+    if(puppet)showShadow(nearButton);else openDialog('museum');
   }
   if(previous.shuttle?.aboard){
     // A lost graphics context must not leave somebody stranded in traffic.

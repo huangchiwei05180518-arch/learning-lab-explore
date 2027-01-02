@@ -14,7 +14,7 @@ import {labKeys,benchStop,plateHit,labZone,labDevice,labLens,comparisonMonitor,t
 import {artZone,artWork,artLens} from './architecture/art-layout.js';
 import {model as shadowModel,measure as readShadow} from './shadow/model.mjs';
 import {galleryAt,galleryDevice,galleryLens,exhibits,museumFloor} from './architecture/museum-layout.js';
-import {createVisit,indoorFloor,toShuttle,toMarket,interchange,guideSpeed,mallExit} from './architecture/visits.js';
+import {createVisit,pathTo,indoorFloor,toShuttle,toMarket,interchange,guideSpeed,mallExit} from './architecture/visits.js';
 import {apronAt} from './architecture/priority-lane.js';
 import {fieldRoof,vergeAt,tower} from './architecture/z01-ground.js';
 import {lawn} from './ground-finish.js';
@@ -1164,8 +1164,9 @@ export async function startWalk(canvas, onChange, onLost, {stage,cards=new Map()
     measure('scene','');
   }
   let readingBoard=false,benchApproach=null,turn=0,turnSlide=null,roomLens=null;
-  function blendCamera(){
+  function blendCamera(track,reverse=false){
     benchApproach=reducedTravel.matches?null:{
+      track,reverse,from:reverse?(benchApproach?.along??1):0,
       eye:camera.position.clone(),rotation:camera.quaternion.clone(),fov:camera.fov,start:performance.now()
     };
   }
@@ -1251,10 +1252,15 @@ export async function startWalk(canvas, onChange, onLost, {stage,cards=new Map()
     }
     roomLens?.(camera);
     if(benchApproach){
-      const {eye,rotation,fov,start}=benchApproach;
+      const {eye,rotation,fov,start,track,reverse,from}=benchApproach;
       const t=Math.min(1,(performance.now()-start)/530),a=1-t*t*(3-2*t);
       camera.position.lerp(eye,a);camera.quaternion.slerp(rotation,a);
       camera.fov+=(fov-camera.fov)*a;
+      if(track){
+        // Closing halfway through an approach retraces only the travelled part.
+        benchApproach.along=reverse?from*a:1-a;
+        track(camera.position,benchApproach.along);
+      }
       if(t===1)benchApproach=null;
     }
     if(movie)movie.aim(camera,mall);
@@ -2693,17 +2699,29 @@ export async function startWalk(canvas, onChange, onLost, {stage,cards=new Map()
     // A stationary exhibit borrows the current renderer and room. Project
     // cues against this same camera. Walking coordinates never change.
     roomView(){
+      // The room-ready callback can run before the next animation frame.
+      // Commit its actual eye and actor transforms before borrowing them.
+      if(paused&&place.room&&!disposed&&dirty&&!roomLens)draw();
       const model=blocks.doorwayModel();
       if(!model||!place.room||disposed||!paused)return null;
+      let track;
       return {model,camera,
+        // A view across two bays must use the same doorways as a visitor.
+        approach(goal,follow){
+          const walk=blocks.walkAt(place);
+          const steps=walk&&pathTo(place,walk,['',goal.x,goal.z],indoorAdvance);
+          if(!steps?.length)return false;
+          track=follow([[place.x,place.z],...steps]);
+          return true;
+        },
         paint(aim){
           if(disposed||!paused||model!==blocks.doorwayModel())return false;
-          if(!roomLens)blendCamera();
+          if(!roomLens)blendCamera(track);
           roomLens=aim;resizePending=true;draw();
           return !!benchApproach;
         },
         release(){
-          if(roomLens&&!disposed)blendCamera();
+          if(roomLens&&!disposed)blendCamera(track,true);
           roomLens=null;resizePending=true;
         }};
     },

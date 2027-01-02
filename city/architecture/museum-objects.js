@@ -52,7 +52,7 @@ export function theatre(s,frame){
   for(const yaw of [.313,-1.875]){
     s.sign('燈',-1.253+.136*Math.sin(yaw),1.478,-4.72+.136*Math.cos(yaw),.362,.312,yaw,'#ffd19c','#4c2234');
   }
-  s.tube(bronze,[.226,3.124,-8.181],[.226,3.763,-8.181],.039);
+  s.part({galleryDirections:true},()=>s.tube(bronze,[.226,3.124,-8.181],[.226,3.763,-8.181],.039));
   s.sign('幕',.208,3.143,-8.104,.669,.502,-.518,'#502337','#ffe8a6');
 }
 export function sugarPress(s,frame,{pressFrame,pressOutputs}){

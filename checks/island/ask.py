@@ -86,6 +86,7 @@ def check(v):
         origin=pose(p)
         do('#near-action')
         slider='#city-shadow-distance'
+        p.locator('.puppet-stage[data-ready]').wait_for()
         p.locator(slider).wait_for()
         art=room=='art-gallery'
         ask(room+'-shadow',3 if art else 1)
@@ -114,7 +115,11 @@ def check(v):
         if os.getenv('ASK_SHORT'):return
         walk()
         shadow('museum')
-        for _ in range(3):walk()
+        # From the stage, pass the wing, rear of the ribbon and ceramics.
+        for _ in range(4):
+            walk()
+            if p.locator('#press-more').is_visible():break
+        assert p.locator('#press-more').is_visible(),p.locator('#location').inner_text()
         start=pose(p)
         do('#press-more')
         ask('sugar',1)

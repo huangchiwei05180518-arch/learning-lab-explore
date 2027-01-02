@@ -3,7 +3,9 @@ import {shadowFeedback} from './feedback.mjs?v=d3-shadow-1';
 // Scoped bridge around the same renderer used by the verified trial. On
 // failure restore the intact original SVG and three examples, not a stale UI.
 export function mountShadowPuppet(host){
-  const byId=id=>host.querySelector('#city-shadow-'+id);
+  // The room keeps the side diagram in the explanation drawer.
+  const parts=new Map(Array.from(host.querySelectorAll('[id]'),n=>[n.id,n]));
+  const byId=id=>parts.get('city-shadow-'+id);
   const slider=byId('distance');
   const backup=host.cloneNode(true);
   const attributes=(id,attr)=>{for(const [key,value] of Object.entries(attr))byId(id).setAttribute(key,value);};
