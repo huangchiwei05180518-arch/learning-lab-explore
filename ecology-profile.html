@@ -6,17 +6,17 @@
   <meta name="description" content="在同一張生態剖面上從高山看到深海，近看森林、溪湖、草坡與沙丘、河口、潮間帶、淺海礁面與深海熱泉的環境和生物。以臺灣的山海為例。">
   <meta name="color-scheme" content="dark">
   <title>生態剖面：從高山到深海｜互動知識實驗室</title>
-  <link rel="stylesheet" href="ecology-profile.css?v=8">
+  <link rel="stylesheet" href="ecology-profile.css?v=11">
   <link rel="stylesheet" href="article-card-return.css">
   <script src="content-catalog.js?v=card-format-3" defer></script>
   <script src="knowledge-card-data.js?v=card-format-4" defer></script>
   <script src="scene-observations.js" defer></script>
-  <script src="ecology-scene-guides.js?v=1" defer></script>
+  <script src="ecology-scene-guides.js?v=3" defer></script>
   <script src="mountain-bands-data.js" defer></script>
   <script src="content-route-data.js" defer></script><script src="article-card-return.js?v=5" defer></script>
   <script src="ecosystem-map-return.js" defer></script>
   <script src="ecology-reading-context.js?v=return-base-1" defer></script>
-  <script src="ecology-profile.js?v=scene-guide-1" type="module"></script>
+  <script src="ecology-profile.js?v=scene-guide-4" type="module"></script>
 </head>
 <body>
   <header class="profile-site">
@@ -106,6 +106,7 @@
           </svg>
           <div id="profile-pins" class="profile-pins"></div>
         </div>
+        <div class="profile-scene-art" id="profile-scene-art" hidden></div>
         <figcaption class="profile-caption">
           <span id="profile-map-instructions" hidden>
             <span class="profile-desktop-hint">拖曳或按方向鍵移動，按＋、－縮放。</span>
@@ -118,6 +119,18 @@
         <div class="profile-scene-info">
           <h2 id="profile-location">選一處開始</h2>
           <p id="profile-summary">選一處拉近，看看圖上的生物住在哪裡。</p>
+          <div class="profile-guide" id="profile-guide" hidden>
+            <ul class="profile-guide-env" id="profile-guide-env" aria-label="這裡的環境"></ul>
+            <h3>在這裡會看到</h3>
+            <ol class="profile-guide-highlights" id="profile-guide-highlights"></ol>
+            <p class="profile-guide-reading" id="profile-guide-reading"></p>
+            <p class="profile-guide-links"><a id="profile-guide-island" hidden>到知識島走進去 →</a><span id="profile-guide-next"></span></p>
+            <button type="button" class="profile-guide-all" id="profile-guide-all" aria-expanded="false"></button>
+            <details class="profile-guide-sources">
+              <summary id="profile-guide-sources-summary">圖片與資料來源</summary>
+              <div id="profile-guide-sources-body"></div>
+            </details>
+          </div>
           <div id="profile-subscenes" class="profile-actions"></div>
           <details id="profile-belts" hidden>
             <summary>認識山地植群帶</summary>
@@ -125,7 +138,7 @@
             <div id="profile-belt-links" class="profile-actions"></div>
           </details>
         </div>
-        <div class="profile-scene-detail">
+        <div class="profile-scene-detail" id="profile-scene-detail">
           <div class="profile-observation-header">
             <h3 id="profile-observation-title" tabindex="-1" hidden>找生物</h3>
             <span id="profile-progress" role="status" hidden></span>
@@ -143,27 +156,6 @@
         </div>
       </section>
     </div>
-    <section class="profile-guide" id="profile-guide" aria-labelledby="profile-guide-title" hidden>
-      <h2 class="profile-sr" id="profile-guide-title">認識這裡</h2>
-      <div class="profile-guide-grid">
-        <div class="profile-guide-env">
-          <h3>這裡的環境</h3>
-          <dl id="profile-guide-env"></dl>
-        </div>
-        <div class="profile-guide-see">
-          <h3>在這裡會看到</h3>
-          <ul id="profile-guide-highlights"></ul>
-        </div>
-      </div>
-      <div class="profile-guide-next">
-        <div id="profile-guide-reading" class="profile-guide-reading"></div>
-        <a id="profile-guide-island" class="profile-guide-island" hidden>到知識島走進去 →</a>
-      </div>
-      <details class="profile-guide-sources" id="profile-guide-sources">
-        <summary id="profile-guide-sources-summary">圖片與資料來源</summary>
-        <div id="profile-guide-sources-body"></div>
-      </details>
-    </section>
     <p id="profile-status" class="profile-sr" role="status"></p>
     <noscript><p>可在上方看完整剖面，也能用<a href="ecosystems.html">生態系導覽</a>進入各場景。拖曳、縮放與知識卡需要 JavaScript。</p></noscript>
   </main>
