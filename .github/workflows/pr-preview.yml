@@ -1,0 +1,89 @@
+name: PR preview
+
+# Publishes each pull request to its own folder on the pr-preview branch. Pages
+# keeps serving main as before: nothing here writes to main or to its settings.
+on:
+  pull_request:
+    types: [opened, reopened, synchronize, closed]
+
+permissions: {}
+
+concurrency:
+  group: pr-preview-${{ github.event.number }}
+  cancel-in-progress: true
+
+env:
+  PR: ${{ github.event.number }}
+  REPO: ${{ github.repository }}
+  HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+  BASE_SHA: ${{ github.event.pull_request.base.sha }}
+  PREVIEW_ROOT: https://raw.githack.com/${{ github.repository }}/pr-preview/
+
+jobs:
+  publish:
+    # A fork's token cannot write here.
+    if: github.event.action != 'closed' && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      # The merge commit carries these scripts even when the branch is older.
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          filter: blob:none
+      - id: publish
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          TITLE: ${{ github.event.pull_request.title }}
+        run: node checks/preview/publish.mjs add
+      - id: visit
+        continue-on-error: true
+        env:
+          ADDRESS: ${{ steps.publish.outputs.address }}
+          PAGES: ${{ steps.publish.outputs.pages }}
+          PLAYWRIGHT: ${{ runner.temp }}/browser
+        run: |
+          # Chinese text is blank boxes in the screenshots without this.
+          (sudo apt-get update -qq && sudo apt-get install -y -qq fonts-noto-cjk) >/dev/null
+          mkdir -p "$PLAYWRIGHT" && (cd "$PLAYWRIGHT" && npm init -y >/dev/null && npm install --no-audit --no-fund playwright-core@1.56.1)
+          mapfile -t pages < <(jq -r '.[] | select(. != "knowledge-city.html")' <<<"$PAGES" | head -3)
+          node checks/preview/visit.mjs "$ADDRESS" "$HEAD_SHA" "$RUNNER_TEMP/visit" "${pages[@]}"
+      - uses: actions/upload-artifact@v4
+        if: always() && steps.publish.outcome == 'success'
+        with:
+          name: preview-visit
+          path: ${{ runner.temp }}/visit
+          retention-days: 14
+      - if: always() && steps.publish.outcome == 'success'
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          ADDRESS: ${{ steps.publish.outputs.address }}
+          WALL: ${{ steps.publish.outputs.wall }}
+          PAGES: ${{ steps.publish.outputs.pages }}
+          VENUES: ${{ steps.publish.outputs.venues }}
+          LOOSE: ${{ steps.publish.outputs.loose }}
+          PROBLEMS: ${{ steps.visit.outputs.problems }}
+        run: node checks/preview/comment.mjs ready
+      - if: steps.visit.outcome == 'failure'
+        run: echo "::error::The preview was published, but its phone check failed." && exit 1
+
+  remove:
+    if: github.event.action == 'closed' && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.base.ref }}
+          filter: blob:none
+      - env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          node checks/preview/publish.mjs remove
+          node checks/preview/comment.mjs removed
