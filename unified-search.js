@@ -149,7 +149,15 @@ function resultDestination(item,resultId,href=item.href,parameter=item.type==='c
   dest.searchParams.set(parameter,result.pathname+result.search+result.hash);
   return dest.pathname+dest.search+dest.hash;
 }
+// Merged knowledge cards keep their old ids as redirects, so old links still open the merged card.
+const cardRedirects=typeof knowledgeCardRedirects==='undefined'?{}:knowledgeCardRedirects;
 function read(){
+  const redirectFrom=params().get('card')||(location.hash.startsWith('#found-card-')?location.hash.slice(12):'');
+  if(Object.hasOwn(cardRedirects,redirectFrom)){
+    const u=new URL(location.href),to=cardRedirects[redirectFrom];
+    if(u.searchParams.has('card'))u.searchParams.set('card',to);
+    u.hash='found-card-'+to;history.replaceState(history.state,'',u);
+  }
   const p=params();
   const id=p.get('card');
   const legacyConceptId=cardRecords.get(id)?.conceptSearchId;
@@ -344,7 +352,7 @@ const verifiedSearchPreviewFailures=new Map([
   ['scene:ecosystem-coast',['assets/shore-v148-rock-460.webp','仍可進入場景',null]],
   ['scene:mountain-band-fir',['assets/catalog-covers/fir-cones.webp','仍可進入場景',null]],
   ['card:deep-sea-anglerfish',['assets/eco-anglerfish.webp','仍可查看知識卡',null]],
-  ['concept:bioelectrical-impedance',['assets/card-diagrams/bioelectrical-impedance.svg','仍可查看觀念',null]],
+  ['card:bioelectrical-impedance',['assets/card-diagrams/bioelectrical-impedance.svg','仍可查看知識卡',null]],
   ['concept:quantum-interference',['assets/concept-diagrams/quantum-interference.svg','仍可查看觀念',null]],
   ['concept:quantum-amplitude',['assets/concept-diagrams/quantum-amplitude.svg','仍可查看觀念',null]],
   ['concept:quantum-phase',['assets/concept-diagrams/quantum-phase.svg','仍可查看觀念',null]],
@@ -530,11 +538,17 @@ function appendPreview(item,li,meta,useThumbnail=false){
   }
   const diagramCover=!item.thumb&&item.type==='article'&&diagramEntry(item.id)&&diagramCovers.get(item.src);
   img.src=preview&&useThumbnail?preview.src:item.thumb||diagramCover||item.src;
+  // Per-card tile framing (photo.tile in knowledge-card-data.js) keeps the subject inside the 2:1 tile.
+  const tile=item.type==='card'&&cardRecords.get(item.id)?.photo?.tile;
+  if(tile?.position)img.style.objectPosition=tile.position;
+  if(tile?.fit==='contain'){img.style.objectFit='contain';if(tile.background)art.style.setProperty('--diagram-surface',tile.background);}
   art.append(img);
   if(photo||item.type==='card'){
     const figure=el('figure','result-preview');
     const cap=el('figcaption','photo-attribution');
-    if(photo){
+    // Knowledge cards credit their photos inside the opened card (sources line and enlarged view).
+    if(photo&&item.type==='card'&&cardRecords.get(item.id)?.definition)cap.append(el('span','preview-type','實拍'));
+    else if(photo){
     const original=el('a','photo-original',item.credit.replace(/^實拍：/u,''));
     original.title=original.textContent;
     original.href=item.source;
@@ -596,6 +610,8 @@ function inlineCardImageAlt(item,record,diagramFirst){
 }
 function makeInlineCard(item,resultId){
  const r=cardRecords.get(item.id);
+ // Cards written in the six-part format (definition, explanation, look, examples, related, sources).
+ if(r.definition)return makeFormattedCard(item,resultId,r);
  // These three existing covers intentionally use the diagram, not the photo.
  // Keep the original searchable SVG first and offer the actual credited photo in the supplement.
  const diagramFirst=['lunar-mare','intertidal-zone','stolon'].includes(item.id)&&r.photo&&r.diagram&&item.src===r.diagram.path;
@@ -647,6 +663,115 @@ function makeInlineCard(item,resultId){
  else{panel.classList.add('no-media');panel.append(head,body);}
  return panel;
 }
+function appendCredit(node,p){
+ node.append(route(el('a',null,p.credit),p.source));
+ if(p.license)node.append(' · ',route(el('a',null,p.licenseLabel||'授權'),p.license));
+}
+// One figure of a formatted card. Tapping it opens the full image with its credit.
+function cardFigure(p,name,cls){
+ const figure=el('figure',cls),button=el('button','card-zoom-trigger'),pic=el('img');
+ button.type='button';button.setAttribute('aria-label','放大圖片：'+p.alt);
+ pic.src=p.path;pic.alt=p.alt;pic.decoding='async';
+ button.append(pic);figure.append(button);
+ figure.append(el('figcaption',null,p.source?'實拍 · 點圖放大':'原創圖解・非實拍 · 點圖放大'));
+ button.addEventListener('click',()=>openCardZoom(p,name));
+ return figure;
+}
+let cardZoom;
+function openCardZoom(p,name){
+ if(!cardZoom){
+  cardZoom=el('dialog','card-zoom');
+  const close=el('button','card-zoom-close','關閉');close.type='button';close.addEventListener('click',()=>cardZoom.close());
+  cardZoom.addEventListener('click',e=>{if(e.target===cardZoom)cardZoom.close()});
+  cardZoom.append(close,el('img'),el('p','card-zoom-caption'));
+  document.body.append(cardZoom);
+ }
+ const img=cardZoom.querySelector('img'),cap=cardZoom.querySelector('.card-zoom-caption');
+ img.src=p.path;img.alt=p.alt;cap.replaceChildren(p.alt);
+ if(p.source){cap.append(' · 攝影 ');appendCredit(cap,p);}else cap.append(' · '+name+'｜本站原創圖解');
+ cardZoom.showModal();
+}
+// Six-part card: title (+ scientific name for organisms), definition, explanation,
+// what to look for in the image, examples, and related cards / articles / sources.
+function makeFormattedCard(item,resultId,r){
+ const panel=el('section','inline-card-panel card-format');panel.id='inline-card-'+item.id;
+ panel.setAttribute('aria-labelledby',panel.id+'-title');
+ const head=el('div','inline-card-head'),titles=el('div','inline-card-titles'),title=el('h3',null,r.name),close=el('button',null,'收起');
+ title.id=panel.id+'-title';close.type='button';close.dataset.closeCard=item.id;titles.append(title);
+ if(r.latin&&r.kind==='organism')titles.append(el('i','inline-card-latin',r.latin));
+ head.append(titles,close);
+ const body=el('div','inline-card-reading');body.tabIndex=0;body.setAttribute('role','region');body.setAttribute('aria-label',r.name+'：內文可上下捲動');
+ // The image keeps its own proportions (never stretched or cropped) and is shown at full
+ // resolution, not the search thumbnail. Credits go to the enlarged view and the sources line.
+ const media=[r.photo,r.diagram,r.comparisonPhoto].filter(Boolean);
+ const main=media.find(p=>p.path===item.src)??(item.src?{path:item.src,alt:inlineCardImageAlt(item,r,false)}:null);
+ if(main)body.append(cardFigure(main,r.name,'card-figure'));
+ body.append(el('p','card-definition',r.definition),el('p','card-explanation',r.explanation));
+ if(r.note)body.append(el('p','card-note',r.note));
+ const section=(label,cls)=>{const box=el('section','card-part '+cls);box.append(el('h4',null,label));body.append(box);return box};
+ if(r.look?.length){
+  const box=section('看圖重點','card-look'),list=el('ul');
+  for(const line of r.look)list.append(el('li',null,line));
+  box.append(list);
+  // The grid preview shows one image; a second one (diagram beside a photo) follows the hints.
+  const second=media.find(p=>p!==main&&p.path!==main?.path);
+  if(second)box.append(cardFigure(second,r.name,'card-second-figure'));
+ }
+ if(r.examples?.length||r.sections?.length){
+  const box=section(r.sections?.length?'分情況看':'例子','card-examples'),list=el('ul');
+  for(const line of r.examples??[])list.append(el('li',null,line));
+  for(const part of r.sections??[]){
+   const li=el('li');li.append(el('strong',null,part.title+'：'),part.text+' ');
+   if(part.reference)li.append(route(el('a',null,part.sourceName||'來源'),part.reference));
+   list.append(li);
+  }
+  box.append(list);
+ }
+ if(r.handling){
+  const box=el('aside','inline-card-handling'); box.append(el('strong',null,r.handling.title),el('p',null,r.handling.text));
+  if(r.handling.reference)box.append(route(el('a',null,r.handling.sourceName||'處理建議'),r.handling.reference));
+  body.append(box);
+ }
+ const more=section('相關','card-related');
+ const related=(r.related??[]).filter(id=>cardRecords.has(id));
+ if(related.length){
+  const line=el('p');line.append(el('span','card-label','相關卡片'));
+  related.forEach((id,i)=>{if(i)line.append('、');line.append(route(el('a',null,cardRecords.get(id).name),canonicalCard(id)))});
+  more.append(line);
+ }
+ const articles=[];
+ if(r.article)articles.push({href:r.article,title:r.articleTitle});
+ if(typeof ecologyCardArticles!=='undefined')for(const link of ecologyCardArticles[r.id]??[]){
+  const page=link.href.split(/[?#]/)[0];
+  if(!articles.some(a=>a.href.split(/[?#]/)[0]===page))articles.push(link);
+ }
+ if(articles.length){
+  const line=el('p');line.append(el('span','card-label','出現在'));
+  articles.forEach((link,i)=>{
+   if(i)line.append('、');
+   const article=new URL(link.href,location.href);article.searchParams.set('fromCard',r.id);
+   line.append(route(el('a','inline-card-article',link.title),resultDestination(item,resultId,article.pathname+article.search+article.hash,'searchReturn')));
+  });
+  more.append(line);
+ }
+ if(r.tool){const line=el('p');line.append(el('span','card-label','動手試'),route(el('a',null,r.tool.label+' →'),r.tool.href));more.append(line);}
+ if(item.placements?.length)more.append(habitatShortcuts(item,resultId,'',activeHabitat()));
+ const sources=r.sources??(r.reference?[{name:'參考資料',url:r.reference}]:[]);
+ if(sources.length){
+  const line=el('p','card-sources');line.append(el('span','card-label','來源'));
+  sources.forEach((s,i)=>{if(i)line.append('、');line.append(route(el('a',null,s.name),s.url))});
+  more.append(line);
+ }
+ const credited=media.filter(p=>p.source&&body.querySelector('img[src="'+CSS.escape(p.path)+'"]'));
+ if(credited.length){
+  const line=el('p','card-sources');line.append(el('span','card-label','圖片'));
+  credited.forEach((p,i)=>{if(i)line.append('；');appendCredit(line,p)});
+  more.append(line);
+ }
+ const backlink=legacyArticleReturn(r.id);if(backlink)body.append(backlink);
+ panel.append(head,body);
+ return panel;
+}
 function toggleInlineCard(id){
  if(!cardRecords.has(id))return;
  const opening=openedCard!==id;
@@ -659,6 +784,8 @@ function toggleInlineCard(id){
 }
 let conceptDialog, conceptTrigger;
 function openConceptCard(item, trigger){
+  // 觀念卡（concept-card.js）載入時，觀念一律用它在原地打開。
+  if(item?.type==='concept'&&window.ConceptCard?.has(item.id))return window.ConceptCard.open(item.id,trigger);
   if(!item?.inlineConcept||typeof HTMLDialogElement==='undefined')return false;
   if(!conceptDialog){
     conceptDialog=el('dialog','concept-card-dialog');

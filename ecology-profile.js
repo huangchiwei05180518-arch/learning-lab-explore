@@ -44,6 +44,14 @@ const cityHabitatLabels = new Map([
   ['ecosystem-nearshore','近岸淺海'], ['ecosystem-ocean','海面到深海']
 ]);
 const relatedReading = byId('profile-related-reading');
+const guide = byId('profile-guide');
+const guides = window.ecologySceneGuides ?? {};
+const guideEnv = byId('profile-guide-env');
+const guideHighlights = byId('profile-guide-highlights');
+const guideReading = byId('profile-guide-reading');
+const guideIsland = byId('profile-guide-island');
+const guideSourcesSummary = byId('profile-guide-sources-summary');
+const guideSourcesBody = byId('profile-guide-sources-body');
 const smaller = byId('profile-smaller');
 const larger = byId('profile-larger');
 const reset = byId('profile-reset');
@@ -559,13 +567,146 @@ observationMore?.addEventListener('click', () => {
   if (!showAllObservations) observationTitle.scrollIntoView({block:'nearest'});
 });
 
+function guideArt(art) {
+  const [set, id] = String(art ?? '').split(':');
+  const file = {life: 'assets/ecology-profile-life.svg?v=3', guide: 'assets/scene-guide-art.svg?v=1'}[set];
+  const box = html('span', '');
+  box.className = 'profile-guide-art';
+  box.setAttribute('aria-hidden', 'true');
+  if (!file) return box;
+  const icon = document.createElementNS(svgNS, 'svg');
+  icon.setAttribute('viewBox', '0 0 64 64');
+  const use = document.createElementNS(svgNS, 'use');
+  use.setAttribute('href', file + '#' + id);
+  use.setAttribute('width', '64');
+  use.setAttribute('height', '64');
+  icon.append(use);
+  box.append(icon);
+  return box;
+}
+
+function guideCardLink(id, label) {
+  const anchor = html('a', label);
+  anchor.href = 'eco-cards.html#' + id;
+  anchor.dataset.profileCard = id;
+  if (supportsCards) anchor.setAttribute('aria-haspopup', 'dialog');
+  return anchor;
+}
+
+function articleTitle(id) {
+  const record = labContentCatalog.articles?.[id];
+  return record?.listingTitle ?? id;
+}
+
+function drawGuide(entry, route) {
+  const data = selected && guides[selected.id];
+  guide.hidden = !data;
+  sceneLink.toggleAttribute('data-guided', Boolean(data));
+  relatedReading?.toggleAttribute('data-guided', Boolean(data));
+  grassCityLink.toggleAttribute('data-guided', Boolean(data));
+  cityLink.toggleAttribute('data-guided', Boolean(data));
+  if (!data) return;
+
+  const sources = new Map();
+  const cite = item => {
+    if (!item) return;
+    sources.set(item.url, item);
+  };
+  const cardSources = id => (cardsById.get(id)?.sources ?? []).forEach(cite);
+
+  guideEnv.replaceChildren(...data.environment.flatMap(({label, text, source, card}) => {
+    if (source) cite(data.sources?.[source]);
+    if (card) cardSources(card);
+    return [html('dt', label), html('dd', text)];
+  }));
+
+  const here = pinsByScene.get(selected.id) ?? [];
+  guideHighlights.replaceChildren(...data.highlights.map(item => {
+    cardSources(item.card);
+    for (const id of item.also ?? []) cardSources(id);
+    const row = html('li', '');
+    const body = html('div', '');
+    const head = html('p', '');
+    head.className = 'profile-guide-head';
+    head.append(guideCardLink(item.card, item.title));
+    body.append(head, html('p', item.text));
+    if (item.example) {
+      const example = html('p', '實地例子：' + item.example);
+      example.className = 'profile-guide-example';
+      body.append(example);
+    }
+    row.append(guideArt(item.art), body);
+    const pin = here.find(p => p.observation.card === item.card ||
+      (item.also ?? []).includes(p.observation.card));
+    if (pin) {
+      const locate = html('button', '定位');
+      locate.type = 'button';
+      locate.className = 'profile-guide-locate';
+      locate.setAttribute('aria-label', '在地圖定位' + pin.observation.label);
+      locate.addEventListener('click', () => {
+        locateObservation(pin.observation.id);
+        stage.scrollIntoView({block: 'nearest', behavior: 'instant'});
+      });
+      row.append(locate);
+    }
+    return row;
+  }));
+
+  const articles = [];
+  if (entry?.reading?.article) articles.push(entry.reading.article);
+  for (const item of route?.related ?? []) if (!articles.includes(item.article)) articles.push(item.article);
+  guideReading.replaceChildren();
+  if (articles.length) {
+    guideReading.append(html('h3', '延伸閱讀'));
+    const list = html('ul', '');
+    list.append(...articles.map(id => {
+      const li = html('li', '');
+      const link = html('a', articleTitle(id));
+      link.href = labContentRoutes.articles[id] ?? id;
+      li.append(link);
+      return li;
+    }));
+    guideReading.append(list);
+  }
+
+  const island = islandHref();
+  guideIsland.hidden = !island;
+  if (island) guideIsland.href = island;
+
+  const rows = [...sources.values()];
+  guideSourcesSummary.textContent = `圖片與資料來源（圖解 1 · 資料 ${rows.length}）`;
+  const figures = html('p', '圖：本站原創｜生態剖面與生物圖示，非比例。');
+  const list = html('ul', '');
+  list.append(...rows.map(({name, url}) => {
+    const li = html('li', '');
+    const link = html('a', name);
+    link.href = url;
+    link.rel = 'noopener';
+    link.target = '_blank';
+    li.append(link);
+    return li;
+  }));
+  guideSourcesBody.replaceChildren(html('h4', '照片與圖解'), figures, html('h4', '研究資料'), list);
+}
+
+function islandHref() {
+  const id = selected?.id;
+  const route = observationRoutes.get(id);
+  if (route) {
+    const target = new URLSearchParams({scene: id, [route.waterParam]: waterByScene.get(id) ?? 'low'});
+    if (fromIsland) target.set('ecoEntry', 'island');
+    return 'knowledge-city.html?' + target;
+  }
+  return cityHabitatLabels.has(id) ? 'knowledge-city.html?' + new URLSearchParams({place: id}) : '';
+}
+
 function drawInspector() {
   inspector.hidden = !selected;
   const entry = selected && catalogue.get(selected.id);
   const name = selected && sceneName(selected);
   byId('profile-location').textContent = name || '選一處開始';
   mapTitle.textContent = name ? '地圖上的' + name : overviewTitle;
-  byId('profile-summary').textContent = selected?.summary ?? entry?.summary ?? '選一處拉近，看看圖上的生物住在哪裡。';
+  byId('profile-summary').textContent = (selected && guides[selected.id]?.lead) ?? selected?.summary ?? entry?.summary ?? '選一處拉近，看看圖上的生物住在哪裡。';
   const related = selected
     ? selected.next ?? SCENES.filter(scene => scene.parent === selected.id).map(scene => [scene.id])
     : [];
@@ -620,6 +761,7 @@ function drawInspector() {
     grassCityLink.textContent = '進入 3D ' + cityLabel + ' →';
   }
   drawRelatedReading(readings);
+  drawGuide(entry, route);
   resetObservationFilters();
   drawObservationList();
 }
@@ -666,6 +808,7 @@ function drawWaterControls() {
   if (fromIsland) target.set('ecoEntry', 'island');
   cityLink.textContent = '進 3D ' + route.label;
   cityLink.href = 'knowledge-city.html?' + target;
+  if (!guideIsland.hidden) guideIsland.href = cityLink.getAttribute('href');
 }
 
 function setWaterLevel(value) {

@@ -337,3 +337,39 @@
 .topic-illustration .art,
 [data-key^="card:"].topic-illustration .art { aspect-ratio:2/1; background:#f5f7f2; }
 .topic-illustration .art img { object-fit:contain; }
+
+/* Six-part knowledge card (definition, explanation, 看圖重點, 例子, 相關). */
+.inline-card-titles{display:flex;flex-direction:column;min-width:0;padding:4px 0}
+.inline-card-latin{font-size:.8rem;line-height:1.3;color:#4f5f55}
+.card-format .inline-card-reading{padding:12px 14px}
+.card-format .card-definition{margin:0 0 .35rem;font-weight:650;color:#172b26}
+.card-format .card-explanation{margin:0 0 .45rem}
+.card-format .card-note{margin:.2rem 0 .45rem;padding:6px 8px;border-radius:6px;background:#f6f0db;font-size:.9rem}
+.card-part{margin-top:.5rem;padding-top:.45rem;border-top:1px solid #dce5d8}
+.card-part h4{margin:0 0 .15rem;font-size:.85rem;color:#245d3c}
+.card-part ul{margin:0;padding-left:1.15rem}
+.card-part li{margin:.08rem 0}
+.card-part p{margin:.12rem 0 .3rem}
+.card-label{display:inline-block;margin-right:.5em;color:#4f5f55;font-size:.85rem}
+.card-sources{font-size:.9rem}
+.card-second-figure{margin:.45rem 0 0}
+.card-second-figure figcaption{margin-top:2px;font-size:.78rem;color:#4f5f55}
+.card-format .result-habitats{margin:.2rem 0 .3rem}
+@media(min-width:751px){
+ #items[data-content="card"]:not(.list){grid-auto-flow:row dense}
+ #items[data-content="card"]:not(.list) > li[data-inline-open]:has(.card-format){grid-column:span 2}
+ .card-format .card-figure{float:left;width:min(46%,380px);margin:2px 18px 8px 0}
+ .card-format .card-figure img{max-height:440px}
+}
+.inline-card-panel.card-format{grid-template-rows:auto minmax(0,1fr)}
+.card-format .card-part{display:flow-root}
+.card-figure{margin:0 0 10px}
+.card-figure img,.card-second-figure img{display:block;width:100%;height:auto;max-height:320px;object-fit:contain;border-radius:6px;background:#f1f4ee}
+.card-figure figcaption,.card-second-figure figcaption{margin-top:3px;font-size:.78rem;color:#4f5f55}
+.card-zoom-trigger{display:block;width:100%;padding:0;border:0;background:none;cursor:zoom-in}
+.card-zoom{max-width:min(94vw,1100px);padding:12px;border:0;border-radius:10px;background:#fffefa}
+.card-zoom::backdrop{background:rgb(0 0 0 / .72)}
+.card-zoom img{display:block;max-width:100%;max-height:78vh;margin:0 auto;object-fit:contain}
+.card-zoom-caption{margin:8px 0 0;font-size:.9rem;color:#2d3d33}
+.card-zoom-close{display:block;margin:0 0 8px auto;min-height:44px;padding:0 10px;border:1px solid #9fb0a2;border-radius:8px;background:#fff}
+#items .card-part li{min-width:0;background:none;border:0;border-radius:0;overflow:visible;list-style:disc}
