@@ -16,11 +16,11 @@ export function drillPlan(){
   const x=pivot-row.inside+.055+d/2,z=row.items[0].z;
   const lesson={...trainingDesk,x,z,base:[x-d/2,x+d/2,z-w/2,z+w/2],
     view:[-pivot-.528,-z,-Math.PI/2,-.188]};
-  const gallery={...row,orchard:null,lesson,props:[...row.items.map(t=>t.base),lesson.base],flags:'防災展廊',exit:'回訓練塔',finalLabel:'走到展廊後窗',
+  const gallery={...row,orchard:null,lesson,props:[...row.items.map(t=>t.base),lesson.base],flags:'防災展廊',exit:'往訓練塔',finalLabel:'走到展廊後窗',
     // Both bridge signs fit between the guard rails, below the top beam.
     title:[pivot,2.685,row.front-.113],bridgeBoard:[.87,.238],
     windowView:[-pivot,-row.end+1.537,0,.059],
-    raised:true,planted:true,turnBack:'回訓練塔 ↶',floor,link,gap,landing:rear,height:drillHeight};
+    raised:true,planted:true,turnBack:'轉身往訓練塔',floor,link,gap,landing:rear,height:drillHeight};
   return {gallery,upperZones:[floor,link],zones:[[-34.36,-20.3,rear,37.7],floor,link],
     wingRoof:[[floor[0]-.311,floor[1]+.311,floor[2]-.27,front+.71,drillHeight+4.03],
       [-pivot-.903,-pivot+.903,front,rear+.072,drillHeight+3.463]]};

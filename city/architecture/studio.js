@@ -4,6 +4,26 @@ import * as T from '../../vendor/three.module.js';
 import {allocateScratch} from './resources.js';
 import {shell,shape,sheet} from './shell.js';
 
+// The return arrow is outside the character set of the common Chinese
+// fonts, so some devices print an empty box. Draw the stroke instead.
+const turn='↶';
+const columns=text=>[...text].reduce((n,c)=>n+(c===' '?.28:c.codePointAt(0)<0x2000?.57:1),0);
+function letter(c,text,W,H){
+  const size=Math.round(H*2/3),[head,tail]=text.split(turn);
+  if(tail===undefined){c.fillText(text,W/2,H*.51,W*.91);return;}
+  const before=c.measureText(head).width,after=c.measureText(tail).width;
+  const total=before+size+after,k=Math.min(1,W*.91/total);
+  c.save();c.translate(W/2,H*.51);c.scale(k,1);c.textAlign='left';
+  c.fillText(head,-total/2,0);
+  c.fillText(tail,total/2-after,0);
+  const x=before-total/2+size*.5,r=size*.3;
+  c.lineWidth=size*.12;c.strokeStyle=c.fillStyle;
+  c.beginPath();c.arc(x,size*.04,r,-Math.PI,.34);c.stroke();
+  c.beginPath();c.moveTo(x-r-size*.21,-size*.03);c.lineTo(x-r+size*.21,-size*.03);
+  c.lineTo(x-r,size*.3);c.fill();
+  c.restore();
+}
+
 // A sign atlas is local to the building, so visiting one place never loads
 // graphics for the rest of the island. All artwork is drawn here at runtime.
 function signSheet(){
@@ -95,10 +115,10 @@ export function studio(list,x=0,y=0,z=0,signHeight=66){
     const geo=shape(`ring/${g/r}`,()=>new T.TorusGeometry(1,g/r,5,16));
     piece(geo,c,x,y,z,r,r,r,rx,ry,rz);
   }
-  function art(key,x,y,z,w,h,yaw,iw,ih,paint,fallback=0x273448,pitch=0){
+  function art(key,x,y,z,w,h,yaw,iw,ih,paint,fallback=0x273448,pitch=0,span=0){
     atlas??=signSheet();
     const uv=atlas?.draw(key,iw,ih,paint);
-    piece(sheet,fallback,x,y,z,w,h,1,pitch,yaw,0,uv);
+    piece(sheet,fallback,x,y,z,w,h,1,pitch,yaw,0,uv&&span?[...uv,span]:uv);
   }
   function sign(text,x,y,z,w,h,yaw=0,back='#253449',fg='#fff1cf'){
     // Choose one texel density per sheet. The footprint in metres and
@@ -108,8 +128,8 @@ export function studio(list,x=0,y=0,z=0,signHeight=66){
       c.fillStyle=back;c.fillRect(-3,-3,W+6,H+6);
       c.textAlign='center';c.textBaseline='middle';
       c.font='bold '+Math.round(H*2/3)+'px "Noto Sans CJK TC","PingFang TC","Microsoft JhengHei",sans-serif';
-      c.fillStyle=fg;c.fillText(text,W/2,H*.51,W*.91);
-    },new T.Color(back).getHex());
+      c.fillStyle=fg;letter(c,text,W,H);
+    },new T.Color(back).getHex(),0,Math.min(.91,columns(text)*signHeight*2/3/width));
   }
   // A continuous bronze rail stays in the doorway. Only its lettering
   // fades when the viewer can no longer see the complete destination.
