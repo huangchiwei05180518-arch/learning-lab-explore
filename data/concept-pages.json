@@ -8,6 +8,25 @@
     "quantum-double-slit.html",
     "quantum-probability-amplitude.html"
   ],
+  "cardMentionsNote": "知識卡內文提到觀念時，列在 cardMentions：卡片 id → [{concept, text:[先找的字, 找不到再找的字]}]。每個觀念只連第一次出現的字。",
+  "cardMentions": {
+    "quantum-interference": [
+      {
+        "concept": "quantum-amplitude",
+        "text": [
+          "機率振幅",
+          "振幅"
+        ]
+      },
+      {
+        "concept": "quantum-phase",
+        "text": [
+          "相對相位",
+          "相位"
+        ]
+      }
+    ]
+  },
   "sources": {
     "feynman-1": {
       "title": "The Feynman Lectures on Physics III 第 1 章｜Quantum Behavior",
